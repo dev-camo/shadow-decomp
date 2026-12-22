@@ -37,7 +37,6 @@ using Chao::CSD::CNode;
 using Chao::CSD::CProject;
 using Chao::CSD::CScene;
 using Chao::CSD::RCPtr;
-using Chao::CSD::Vector2;
 using Sonicteam::System::CreateStatic;
 using Sonicteam::System::Singleton;
 

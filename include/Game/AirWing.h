@@ -30,7 +30,7 @@ class AirWing : public BirdBase {
      * position and its order-2 Euler angles (from transformed +Y and -Z axes) to rotation when
      * non-null. When either output is non-null, m_model->fn_802C8FC4(0) must return a valid matrix
      * pointer. */
-    virtual void GetPosition(Fn8040Vector3 *position, UnkRotation3 *rotation);
+    virtual void GetPosition(Vector3 *position, UnkRotation3 *rotation);
     /* Resets health/max-health to 14.0f, creates the model, runs BirdBase setup (fn_802CAD60),
      * clears field_0x9C and field_0xEC, and registers collision resources 0x53 and 0x54. */
     virtual void fn_801B634C();

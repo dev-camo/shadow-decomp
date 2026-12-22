@@ -68,7 +68,7 @@ void Bukuu::Update(float dt) {
     }
 
     UnkObject_80079F8C *object = fn_8006F8D0(m_player.get());
-    Fn8040Vector3 move;
+    Vector3 move;
     move.x = 10.0f * object->field_0x0.x;
     move.z = 10.0f * object->field_0x0.y;
     move.y = 0.0f;

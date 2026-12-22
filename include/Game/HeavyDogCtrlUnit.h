@@ -154,7 +154,7 @@ class HeavyDogCtrlUnit_Engine : public HeavyDogCtrlUnit {
      * effects only then. */
     /* 0x10 */ u8 m_flag;
     /* The translation of node m_node. */
-    /* 0x14 */ Fn8040Vector3 m_position;
+    /* 0x14 */ Vector3 m_position;
     /* The time argument of the last Update. */
     /* 0x20 */ float m_frameTime;
     /* The tilt of node m_node + 1 and its speed. */
@@ -237,8 +237,8 @@ class HeavyDogCtrlUnit_DestroyEffect : public HeavyDogCtrlUnit {
     /* The effect 0x228 created by the constructor at m_position, which Update keeps at the
      * translation of model node 4010; the destructor requests its stop. */
     /* 0x0C */ boost::weak_ptr<Effect::System::EffectElement> m_effect;
-    /* 0x14 */ Fn8040Vector3 m_position;
-    /* 0x20 */ Fn8040Vector3 m_rotation;
+    /* 0x14 */ Vector3 m_position;
+    /* 0x20 */ Vector3 m_rotation;
 };
 CHECK_SIZEOF(HeavyDogCtrlUnit_DestroyEffect, 0x3C);
 
@@ -246,7 +246,7 @@ CHECK_SIZEOF(HeavyDogCtrlUnit_DestroyEffect, 0x3C);
  * 0x10 (the parameter names and the type of arg are inferred). */
 class HeavyDogCtrlUnit_Barrier : public HeavyDogCtrlUnit, public AttackCallbackContainer {
   public:
-    HeavyDogCtrlUnit_Barrier(HeavyDogVarParam *param, const Fn8040Vector3 *position, bool arg);
+    HeavyDogCtrlUnit_Barrier(HeavyDogVarParam *param, const Vector3 *position, bool arg);
     virtual ~HeavyDogCtrlUnit_Barrier();
     virtual bool Update(float arg);
     /* Overrides container slot 0 (0x8024A74C; the container's vtable reaches it through the
@@ -259,7 +259,7 @@ class HeavyDogCtrlUnit_Barrier : public HeavyDogCtrlUnit, public AttackCallbackC
     /* 0x14 */ s32 m_state;
     /* 0x18 */ float m_time;
     /* 0x1C */ float m_radius;
-    /* 0x20 */ Fn8040Vector3 m_position;
+    /* 0x20 */ Vector3 m_position;
     /* 0x2C */ boost::weak_ptr<Effect::System::EffectElement> m_effect;
     /* The attack probe of the current update, replaced every update. */
     /* 0x34 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_probe;

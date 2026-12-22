@@ -95,7 +95,7 @@ void fn_80063154(UnkWeaponModel_800631FC *model);
 void fn_800631D0(UnkWeaponModel_800631FC *model);
 /* Stores *scale into m_parts[partIndex].m_scale of the owned object (USA (GUPE8P) 0x800631FC;
  * model, scale and partIndex are unchecked). */
-void fn_800631FC(UnkWeaponModel_800631FC *model, int partIndex, const Fn8040Vector3 *scale);
+void fn_800631FC(UnkWeaponModel_800631FC *model, int partIndex, const Vector3 *scale);
 /* Returns whether bit 1 of the owned object's flag word is set (USA (GUPE8P) 0x80063178, through
  * the getter at 0x800631A4). */
 bool fn_80063178(UnkWeaponModel_800631FC *model);
@@ -108,7 +108,7 @@ void fn_800631AC(UnkWeaponModel_800631FC *model);
  * at 0x4 (0x8006414C-0x80064154) and returns frame 0's matrix when the index is at or above the
  * count (0x8006416C-0x80064174); a negative index is not rejected. The result points into that
  * array, which is destroyed with the model (0x8006461C-0x80064624). */
-Fn8040Matrix34 *fn_80063234(UnkWeaponModel_800631FC *model, int index);
+Matrix34 *fn_80063234(UnkWeaponModel_800631FC *model, int index);
 /* fn_80064178: forwards model->field_0x0 and arg1 (behaviour from its body; Weapon::EggBazooka
  * and Weapon::EggGun pass 1 before playing shot effects). */
 void fn_80063258(UnkWeaponModel_800631FC *model, int arg1);
@@ -121,9 +121,9 @@ void fn_800632A0(UnkWeaponModel_800631FC *model, float dt);
  * modelling matrix of the frame at 0x18 of the owned object, updates that frame (fn_8048722C)
  * and calls fn_80063DAC. The const qualifier of matrix is inferred (fn_80064410 only reads it
  * through fn_800591F0). */
-void fn_800632C4(UnkWeaponModel_800631FC *model, const Fn8040Matrix34 *matrix);
+void fn_800632C4(UnkWeaponModel_800631FC *model, const Matrix34 *matrix);
 /* fn_800644DC: places the model (Weapon::Item passes a position and a rotation). */
-void fn_800632E8(UnkWeaponModel_800631FC *model, const Fn8040Vector3 *position,
+void fn_800632E8(UnkWeaponModel_800631FC *model, const Vector3 *position,
                  const UnkRotation3 *rotation);
 }
 

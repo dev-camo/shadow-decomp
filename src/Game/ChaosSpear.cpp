@@ -52,25 +52,25 @@ float ChaosSpear::fn_8005CF14() {
     return fn_802F1C08();
 }
 
-Fn8040Vector3 ChaosSpear::fn_8005CEF8() {
-    return Fn8040Vector3(0.0f, 0.0f, -3.1875f);
+Vector3 ChaosSpear::fn_8005CEF8() {
+    return Vector3(0.0f, 0.0f, -3.1875f);
 }
 
-float ChaosSpear::Shoot(const Fn8040Vector3 &arg) {
+float ChaosSpear::Shoot(const Vector3 &arg) {
     return -1.0f;
 }
 
-float ChaosSpear::ShootAt(const Fn8040Vector3 &arg, const Fn8040Vector3 &target) {
+float ChaosSpear::ShootAt(const Vector3 &arg, const Vector3 &target) {
     return -1.0f;
 }
 
-float ChaosSpear::fn_8005C0CC(const Fn8040Vector3 &arg) {
-    Fn8040Vector3 position;
+float ChaosSpear::fn_8005C0CC(const Vector3 &arg) {
+    Vector3 position;
     UnkRotation3 rotation(0.0f, 0.0f, 0.0f);
 
     fn_8005CF90(&position, &rotation);
 
-    Fn8040Vector3 direction(0.0f, 0.0f, 1.0f);
+    Vector3 direction(0.0f, 0.0f, 1.0f);
     direction = fn_8040D044(direction, rotation.z);
     direction = fn_8040D118(direction, rotation.x);
     direction = fn_8040D0AC(direction, rotation.y);
@@ -120,7 +120,7 @@ float ChaosSpear::fn_8005C0CC(const Fn8040Vector3 &arg) {
 
     fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), sound, 0, 0);
 
-    Fn8040Matrix34 matrix(fn_8040B034(position));
+    Matrix34 matrix(fn_8040B034(position));
     fn_8040B848(&matrix, rotation.y);
     fn_8040B884(&matrix, rotation.x);
     fn_8040B80C(&matrix, rotation.z);

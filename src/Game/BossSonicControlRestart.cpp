@@ -22,11 +22,11 @@ using Player::Npc::BossSonic::BossSonicWork;
 
 /* The four arena restart positions (name inferred), initialized at startup by
  * __sinit_BossSonicControlRestart_cpp. */
-static const Fn8040Vector3 s_restartPositions[4] = {
-    Fn8040Vector3(400.0f, 20.0f, 0.0f),
-    Fn8040Vector3(-400.0f, 20.0f, 0.0f),
-    Fn8040Vector3(0.0f, 20.0f, 400.0f),
-    Fn8040Vector3(0.0f, 20.0f, -400.0f),
+static const Vector3 s_restartPositions[4] = {
+    Vector3(400.0f, 20.0f, 0.0f),
+    Vector3(-400.0f, 20.0f, 0.0f),
+    Vector3(0.0f, 20.0f, 400.0f),
+    Vector3(0.0f, 20.0f, -400.0f),
 };
 
 namespace {
@@ -65,7 +65,7 @@ class ControlRestart : public ControlBase {
      * from m_work->m_target->m_position, or s_restartPositions[0] if m_target has expired (name
      * inferred). When m_target is not expired, it must remain live until lock() (the locked
      * CharInfo pointer is dereferenced without a null check). */
-    Fn8040Vector3 SelectRestartPosition();
+    Vector3 SelectRestartPosition();
 
     /* "BossSonicRestart", passed to ControlBase (name inferred). */
     static const char *s_name;
@@ -97,7 +97,7 @@ void ControlRestart::Update(float) {
     }
 }
 
-Fn8040Vector3 ControlRestart::SelectRestartPosition() {
+Vector3 ControlRestart::SelectRestartPosition() {
     if (m_work->m_target.expired()) {
         return s_restartPositions[0];
     }

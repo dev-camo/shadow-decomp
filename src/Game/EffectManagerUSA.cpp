@@ -7,7 +7,7 @@
  * order (deferred inlining emits functions last-defined first).
  *
  * Not matching: two compiler-made copies are placed differently. The out-of-line copy of
- * Fn8040Vector3's default constructor (USA (GUPE8P) 0x80028BA0, between the list pool's Instance
+ * Vector3's default constructor (USA (GUPE8P) 0x80028BA0, between the list pool's Instance
  * and fn_80437C14) is not produced: no function of this file calls it, in the RC1 build either. The
  * copy of the inline ~EffectManagerUSA that the vtable needs comes first in .text here and last in
  * the original (0x80028C3C): the compiler creates it when it emits the vtable at the end of the

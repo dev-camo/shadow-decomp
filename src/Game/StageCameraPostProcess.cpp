@@ -85,7 +85,7 @@ void StageCameraPostProcess::Update(float) {
         boost::shared_ptr<SonicteamUSA::System::Camera::CameraRequest> entry(
             GetActiveModeEntry(UnkManager_80009548::Instance(), index));
         if (entry.get() != 0 && entry->field_0x8 >= 0 && entry->field_0x8 <= 0x400) {
-            Fn8040Vector3 *camPos = fn_80010244(UnkManager_80009548::Instance(), index);
+            Vector3 *camPos = fn_80010244(UnkManager_80009548::Instance(), index);
             float dist = fn_8040CF50(player->m_position - *camPos);
             if (dist < s_fadeStartDist.value) {
                 float alpha;

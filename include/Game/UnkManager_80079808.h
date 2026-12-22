@@ -81,7 +81,7 @@ class UnkCheckpointEntry_8016F344 {
     /* Only the rotation is initialized here. */
     UnkCheckpointEntry_8016F344();
 
-    /* 0x00 */ Fn8040Vector3 m_position;
+    /* 0x00 */ Vector3 m_position;
     /* 0x0C */ UnkRotation3 m_rotation;
     /* 0x18 */ bool m_saved;
 };
@@ -103,14 +103,14 @@ class UnkCheckpoints_80178D9C {
      * higher index for the next spawn.
      * Matching workaround: the rotation reference is mutable. With a const reference MWCC
      * moves the three loads outside the loop. Revisit if a const form keeps them inside. */
-    bool SaveCheckpoint(const Fn8040Vector3 &position, UnkRotation3 &rotation, int index);
+    bool SaveCheckpoint(const Vector3 &position, UnkRotation3 &rotation, int index);
     int CountCheckpoints() const;
 
     /* Both players use the highest saved index, initially 0. SavePoint::OnSelect
      * also requests individual positions by index. Player and slot are unchecked. */
-    const Fn8040Vector3 &GetCurrentPosition(s32 player) const;
+    const Vector3 &GetCurrentPosition(s32 player) const;
     const UnkRotation3 &GetCurrentRotation(s32 player) const;
-    const Fn8040Vector3 &GetCheckpointPosition(int index, int player) const;
+    const Vector3 &GetCheckpointPosition(int index, int player) const;
 
     /* 0x000 */ int m_currentIndex;
     /* fn_80178B80 restores this clock on continue. */

@@ -14,7 +14,7 @@
  * of fn_80024AC8's size difference is 0.001 + radiusSq: this build computes it once for the test
  * before the region switch and keeps it in a register, while the original computes it again in
  * each of the six cases that test it, loading the constant and adding each time. The build also
- * emits weak copies the original keeps in other files (sqrtf, std::sqrt, Fn8040Vector3's copy
+ * emits weak copies the original keeps in other files (sqrtf, std::sqrt, Vector3's copy
  * constructor and assignment, CollisionResultList::fn_8001EDEC and UnkProbeIterator_80027374's
  * constructor). */
 #include "Game/RangeCapsule.h"
@@ -28,8 +28,8 @@
  * first), so these are used before they are defined. */
 extern "C" bool fn_80023B28(const RwV3d *center, RwV3d *motion, const RwV3d *edge, RwV3d *contact,
                             float *distance, int *kind, int *end, float radius);
-extern "C" bool fn_8002483C(const Fn8040Vector3 *point, const Fn8040Vector3 *direction,
-                            const Fn8040Vector3 *origin, const Fn8040Vector3 *normal);
+extern "C" bool fn_8002483C(const Vector3 *point, const Vector3 *direction, const Vector3 *origin,
+                            const Vector3 *normal);
 extern "C" float fn_80024968(const RwV3d *point, const RwV3d *end, RwV3d *nearest);
 extern "C" void fn_80024AA8(const RwV3d *edge1, const RwV3d *edge2, const RwV3d *point,
                             const RwV3d *normal, float *u, float *v);
@@ -55,8 +55,7 @@ extern "C" inline float fn_80024550(float x) {
  * plane, and the inline form gives their code more closely than the test written out. The corner
  * comes first: arguments are evaluated right to left, and in both the original loads each corner
  * after the call that returns the plane's normal. */
-static inline bool IsBehind(const RwV3d *corner, const Fn8040Vector3 &normal,
-                            const Fn8040Vector3 &point) {
+static inline bool IsBehind(const RwV3d *corner, const Vector3 &normal, const Vector3 &point) {
     return normal.x * (corner->x - point.x) + normal.y * (corner->y - point.y) +
                normal.z * (corner->z - point.z) <
            0.0001f;
@@ -170,9 +169,9 @@ bool fn_80025E2C(const RwV3d *point, const RwV3d *motion, const RwV3d *axis, RwV
     return true;
 }
 
-bool fn_800259C0(const Fn8040Vector3 *point, const Fn8040Vector3 *motion, const Fn8040Vector3 *axis,
-                 Fn8040Vector3 *result) {
-    Fn8040Vector3 end = *point + *motion;
+bool fn_800259C0(const Vector3 *point, const Vector3 *motion, const Vector3 *axis,
+                 Vector3 *result) {
+    Vector3 end = *point + *motion;
     float motionScale;
     float pointScale =
         std::max(std::max(fn_8000A980(point->x), fn_8000A980(point->y)), fn_8000A980(point->z));
@@ -180,7 +179,7 @@ bool fn_800259C0(const Fn8040Vector3 *point, const Fn8040Vector3 *motion, const 
         std::max(std::max(fn_8000A980(motion->x), fn_8000A980(motion->y)), fn_8000A980(motion->z));
     float axisScale =
         std::max(std::max(fn_8000A980(axis->x), fn_8000A980(axis->y)), fn_8000A980(axis->z));
-    Fn8040Vector3 cross = fn_8040CFB8(*axis, *motion);
+    Vector3 cross = fn_8040CFB8(*axis, *motion);
 
     float tolerance = 0.0001f * (axisScale * motionScale);
     if (fn_8000A980(cross.x) <= tolerance && fn_8000A980(cross.y) <= tolerance &&
@@ -227,13 +226,13 @@ bool fn_800259C0(const Fn8040Vector3 *point, const Fn8040Vector3 *motion, const 
         }
     }
 
-    Fn8040Vector3 normal = fn_8040CFB8(*axis, cross);
+    Vector3 normal = fn_8040CFB8(*axis, cross);
     float side = fn_8040CF90(*point, normal);
     if (side * fn_8040CF90(end, normal) > 0.0f) {
         return false;
     }
     normal = fn_8040CFB8(*motion, cross);
-    Fn8040Vector3 toAxis = *axis - *point;
+    Vector3 toAxis = *axis - *point;
     side = -fn_8040CF90(*point, normal);
     float after = fn_8040CF90(toAxis, normal);
     if (side * after > 0.0f) {
@@ -256,18 +255,18 @@ bool fn_80024AC8(RwSphere *sphere, RwV3d **corners, RwV3d *contact, float *dista
                  int *index, UnkProbeList_80023AF0 *list,
                  SonicteamUSA::System::Collision::CollisionResultList *previous, float radius,
                  RwV3d *motion, bool arg9, bool arg10) {
-    Fn8040Vector3 edge1;
+    Vector3 edge1;
     edge1.x = corners[1]->x - corners[0]->x;
     float relX = sphere->center.x - corners[0]->x;
     edge1.y = corners[1]->y - corners[0]->y;
     float relY = sphere->center.y - corners[0]->y;
     edge1.z = corners[1]->z - corners[0]->z;
     float relZ = sphere->center.z - corners[0]->z;
-    Fn8040Vector3 edge2;
+    Vector3 edge2;
     edge2.x = corners[2]->x - corners[0]->x;
     edge2.y = corners[2]->y - corners[0]->y;
     edge2.z = corners[2]->z - corners[0]->z;
-    Fn8040Vector3 normal;
+    Vector3 normal;
     normal.x = edge1.y * edge2.z - edge1.z * edge2.y;
     normal.y = edge1.z * edge2.x - edge1.x * edge2.z;
     normal.z = edge1.x * edge2.y - edge1.y * edge2.x;
@@ -281,7 +280,7 @@ bool fn_80024AC8(RwSphere *sphere, RwV3d **corners, RwV3d *contact, float *dista
                     IsBehind(corners[2], plane.normal, plane.point)) {
                     return false;
                 }
-            } else if (fn_8002483C(reinterpret_cast<const Fn8040Vector3 *>(corners[0]), &normal,
+            } else if (fn_8002483C(reinterpret_cast<const Vector3 *>(corners[0]), &normal,
                                    &plane.point, &plane.normal)) {
                 return false;
             }
@@ -297,7 +296,7 @@ bool fn_80024AC8(RwSphere *sphere, RwV3d **corners, RwV3d *contact, float *dista
                 if (!arg10) {
                     UnkProbeHit_8001E9BC *hit = node->hit;
                     if (hit != 0) {
-                        const Fn8040Vector3 *point = fn_8001E9BC(hit);
+                        const Vector3 *point = fn_8001E9BC(hit);
                         SonicteamUSA::System::Range::RangeTriangle *triangle =
                             static_cast<SonicteamUSA::System::Range::RangeTriangle *>(range);
                         if (IsBehind(corners[0], *triangle->fn_80035E2C(), *point) &&
@@ -309,9 +308,9 @@ bool fn_80024AC8(RwSphere *sphere, RwV3d **corners, RwV3d *contact, float *dista
                 } else {
                     UnkProbeHit_8001E9BC *hit = node->hit;
                     if (hit != 0) {
-                        const Fn8040Vector3 *point = fn_8001E9BC(hit);
-                        if (fn_8002483C(reinterpret_cast<const Fn8040Vector3 *>(corners[0]),
-                                        &normal, point, fn_800266D4(hit))) {
+                        const Vector3 *point = fn_8001E9BC(hit);
+                        if (fn_8002483C(reinterpret_cast<const Vector3 *>(corners[0]), &normal,
+                                        point, fn_800266D4(hit))) {
                             return false;
                         }
                     }
@@ -320,8 +319,8 @@ bool fn_80024AC8(RwSphere *sphere, RwV3d **corners, RwV3d *contact, float *dista
                 if (arg9) {
                     UnkProbeHit_8001E9BC *hit = node->hit;
                     if (hit != 0) {
-                        const Fn8040Vector3 *point = fn_8001E9BC(hit);
-                        const Fn8040Vector3 *hitNormal = fn_800266D4(hit);
+                        const Vector3 *point = fn_8001E9BC(hit);
+                        const Vector3 *hitNormal = fn_800266D4(hit);
                         if (IsBehind(corners[0], *hitNormal, *point) &&
                             IsBehind(corners[1], *hitNormal, *point) &&
                             IsBehind(corners[2], *hitNormal, *point)) {
@@ -332,9 +331,9 @@ bool fn_80024AC8(RwSphere *sphere, RwV3d **corners, RwV3d *contact, float *dista
             } else {
                 UnkProbeHit_8001E9BC *hit = node->hit;
                 if (hit != 0) {
-                    const Fn8040Vector3 *point = fn_8001E9BC(hit);
-                    if (fn_8002483C(reinterpret_cast<const Fn8040Vector3 *>(corners[0]), &normal,
-                                    point, fn_800266D4(hit))) {
+                    const Vector3 *point = fn_8001E9BC(hit);
+                    if (fn_8002483C(reinterpret_cast<const Vector3 *>(corners[0]), &normal, point,
+                                    fn_800266D4(hit))) {
                         return false;
                     }
                 }
@@ -355,7 +354,7 @@ bool fn_80024AC8(RwSphere *sphere, RwV3d **corners, RwV3d *contact, float *dista
     float projX;
     float projY;
     float projZ;
-    Fn8040Vector3 inPlane;
+    Vector3 inPlane;
     float projSq;
     float normalSq = normal.x * normal.x + normal.y * normal.y + normal.z * normal.z;
     if (normalSq > 0.001f) {
@@ -449,7 +448,7 @@ bool fn_80024AC8(RwSphere *sphere, RwV3d **corners, RwV3d *contact, float *dista
         region = 1;
     }
 
-    Fn8040Vector3 nearest;
+    Vector3 nearest;
     RwV3d onEdge;
     switch (region) {
     case 1:
@@ -650,10 +649,9 @@ bool fn_80024AC8(RwSphere *sphere, RwV3d **corners, RwV3d *contact, float *dista
  * in address order, where a function defined at this point is placed. */
 extern "C" void fn_80024AA8(const RwV3d *edge1, const RwV3d *edge2, const RwV3d *point,
                             const RwV3d *normal, float *u, float *v) {
-    fn_80020F48(reinterpret_cast<const Fn8040Vector3 *>(edge1),
-                reinterpret_cast<const Fn8040Vector3 *>(edge2),
-                reinterpret_cast<const Fn8040Vector3 *>(point),
-                reinterpret_cast<const Fn8040Vector3 *>(normal), u, v);
+    fn_80020F48(reinterpret_cast<const Vector3 *>(edge1), reinterpret_cast<const Vector3 *>(edge2),
+                reinterpret_cast<const Vector3 *>(point), reinterpret_cast<const Vector3 *>(normal),
+                u, v);
 }
 
 /* Returns the squared distance from point to the segment from the origin to end and stores the
@@ -702,14 +700,14 @@ extern "C" float fn_80024968(const RwV3d *point, const RwV3d *end, RwV3d *neares
  * direction . direction, so normal is taken to be of unit length) and point lies within the plane
  * through origin with that normal, up to 0.0001 of the largest coordinate of their difference
  * (behaviour from its body; names are placeholders). */
-extern "C" bool fn_8002483C(const Fn8040Vector3 *point, const Fn8040Vector3 *direction,
-                            const Fn8040Vector3 *origin, const Fn8040Vector3 *normal) {
+extern "C" bool fn_8002483C(const Vector3 *point, const Vector3 *direction, const Vector3 *origin,
+                            const Vector3 *normal) {
     float lengthSq =
         direction->x * direction->x + direction->y * direction->y + direction->z * direction->z;
     float along = direction->x * normal->x + direction->y * normal->y + direction->z * normal->z;
 
     if (along * along > 0.9999f * lengthSq) {
-        Fn8040Vector3 offset(point->x - origin->x, point->y - origin->y, point->z - origin->z);
+        Vector3 offset(point->x - origin->x, point->y - origin->y, point->z - origin->z);
         float tolerance = 0.0001f * std::max(std::max(fn_8000A980(offset.x), fn_8000A980(offset.y)),
                                              fn_8000A980(offset.z));
         return fn_8000A980(fn_8040CF90(*normal, offset)) < tolerance;
@@ -1267,7 +1265,7 @@ checked:;
             if (range->field_0x14 == -1) {
                 UnkProbeHit_8001E9BC *hit = node->hit;
                 if (hit != 0) {
-                    const Fn8040Vector3 *point = fn_8001E9BC(hit);
+                    const Vector3 *point = fn_8001E9BC(hit);
                     SonicteamUSA::System::Range::RangeTriangle *triangle =
                         static_cast<SonicteamUSA::System::Range::RangeTriangle *>(range);
                     if (IsBehind(corners[0], *triangle->fn_80035E2C(), *point) &&
@@ -1279,8 +1277,8 @@ checked:;
             } else if (arg10) {
                 UnkProbeHit_8001E9BC *hit = node->hit;
                 if (hit != 0) {
-                    const Fn8040Vector3 *point = fn_8001E9BC(hit);
-                    const Fn8040Vector3 *hitNormal = fn_800266D4(hit);
+                    const Vector3 *point = fn_8001E9BC(hit);
+                    const Vector3 *hitNormal = fn_800266D4(hit);
                     if (IsBehind(corners[0], *hitNormal, *point) &&
                         IsBehind(corners[1], *hitNormal, *point) &&
                         IsBehind(corners[2], *hitNormal, *point)) {

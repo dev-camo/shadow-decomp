@@ -85,7 +85,7 @@ bool Unk801A4430::fn_801A4810() {
     return stMtnControlWorkFlag(m_control, 0, 3, 1) != 0;
 }
 
-Fn8040Matrix34 *Unk801A4430::fn_801A46E4(unsigned int nodeId) {
+Matrix34 *Unk801A4430::fn_801A46E4(unsigned int nodeId) {
     MotionTransform *transform = fn_80415E70(m_control, nodeId);
     if (transform == 0) {
         return 0;
@@ -96,33 +96,33 @@ Fn8040Matrix34 *Unk801A4430::fn_801A46E4(unsigned int nodeId) {
     return &m_matrices[nodeId];
 }
 
-void Unk801A4430::fn_801A46C0(Fn8040Vector3 *vector) {
+void Unk801A4430::fn_801A46C0(Vector3 *vector) {
     fn_80415E34(m_control, vector);
 }
 
-void Unk801A4430::fn_801A469C(Fn8040Vector3 *vector) {
+void Unk801A4430::fn_801A469C(Vector3 *vector) {
     fn_80415DBC(m_control, vector);
 }
 
-void Unk801A4430::fn_801A4640(const Fn8040Vector3 &position, const UnkRotation3 &rotation) {
-    Fn8040Matrix34 matrix = fn_801A4430(rotation);
+void Unk801A4430::fn_801A4640(const Vector3 &position, const UnkRotation3 &rotation) {
+    Matrix34 matrix = fn_801A4430(rotation);
     fn_8040FA20(&matrix, position);
     fn_801A4604(matrix);
 }
 
-void Unk801A4430::fn_801A4604(const Fn8040Matrix34 &matrix) {
-    Fn8040Matrix34 converted;
+void Unk801A4430::fn_801A4604(const Matrix34 &matrix) {
+    Matrix34 converted;
     fn_800163F4(&converted, &matrix);
     fn_804172D8(m_control, &converted);
 }
 
-void Unk801A4430::fn_801A45E0(const Fn8040Vector3 *offset) {
+void Unk801A4430::fn_801A45E0(const Vector3 *offset) {
     fn_80415BDC(m_control, offset);
 }
 
 void Unk801A4430::fn_801A4584(const UnkRotation3 &rotation) {
-    Fn8040Matrix34 matrix = fn_801A4430(rotation);
-    Fn8040Matrix34 converted;
+    Matrix34 matrix = fn_801A4430(rotation);
+    Matrix34 converted;
     fn_800163F4(&converted, &matrix);
     fn_8041734C(m_control, &converted);
 }
@@ -140,8 +140,8 @@ unsigned short Unk801A4430::fn_801A4494() {
     return static_cast<unsigned short>(fn_80415CDC(m_control, 0) - m_firstMotionId + 1);
 }
 
-Fn8040Matrix34 Unk801A4430::fn_801A4430(const UnkRotation3 &rotation) {
-    Fn8040Matrix34 matrix;
+Matrix34 Unk801A4430::fn_801A4430(const UnkRotation3 &rotation) {
+    Matrix34 matrix;
     fn_8040B6F8(&matrix);
     fn_8040B848(&matrix, rotation.y);
     fn_8040B884(&matrix, rotation.x);

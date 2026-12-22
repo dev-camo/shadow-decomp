@@ -11,9 +11,9 @@ namespace System {
 struct UnkEffectShimmerData0 : UnkEffectShimmerData {
     /* 0x04 */ int field_0x4[2];
     /* 0x0C */ float field_0xC[2];
-    /* 0x14 */ Fn8040Vector2 amplitude;
-    /* 0x1C */ Fn8040Vector2 cycle;
-    /* 0x24 */ Fn8040Vector2 waveLength;
+    /* 0x14 */ Vector2 amplitude;
+    /* 0x1C */ Vector2 cycle;
+    /* 0x24 */ Vector2 waveLength;
 };
 CHECK_SIZEOF(UnkEffectShimmerData0, 0x2C);
 
@@ -30,7 +30,7 @@ CHECK_SIZEOF(UnkEffectShimmerData1, 0x24);
 /* Class identities and inheritance are recorded in the original RTTI. */
 class EffCmd2DAmplitudeExec : public EffCmdVector2Exec {
   public:
-    EffCmd2DAmplitudeExec(const UnkCommandData *command, unsigned int *flags, Fn8040Vector3 *target)
+    EffCmd2DAmplitudeExec(const UnkCommandData *command, unsigned int *flags, Vector3 *target)
         : EffCmdVector2Exec(command, flags, target) {}
     virtual ~EffCmd2DAmplitudeExec();
 };
@@ -38,7 +38,7 @@ CHECK_SIZEOF(EffCmd2DAmplitudeExec, 0x30);
 
 class EffCmd2DCycleExec : public EffCmdVector2Exec {
   public:
-    EffCmd2DCycleExec(const UnkCommandData *command, unsigned int *flags, Fn8040Vector3 *target)
+    EffCmd2DCycleExec(const UnkCommandData *command, unsigned int *flags, Vector3 *target)
         : EffCmdVector2Exec(command, flags, target) {}
     virtual ~EffCmd2DCycleExec();
 };
@@ -46,8 +46,7 @@ CHECK_SIZEOF(EffCmd2DCycleExec, 0x30);
 
 class EffCmd2DWaveLengthExec : public EffCmdVector2Exec {
   public:
-    EffCmd2DWaveLengthExec(const UnkCommandData *command, unsigned int *flags,
-                           Fn8040Vector3 *target)
+    EffCmd2DWaveLengthExec(const UnkCommandData *command, unsigned int *flags, Vector3 *target)
         : EffCmdVector2Exec(command, flags, target) {}
     virtual ~EffCmd2DWaveLengthExec();
 };

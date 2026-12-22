@@ -50,7 +50,7 @@ static const EventInfo s_events[] = {
 };
 
 /* The boss's position and rotation before an event that moves it (names inferred). */
-static Fn8040Vector3 s_savedPosition(0.0f, 0.0f, 0.0f);
+static Vector3 s_savedPosition(0.0f, 0.0f, 0.0f);
 static UnkRotation3 s_savedRotation(0.0f, 0.0f, 0.0f);
 /* Nothing in this file reads this float; the original only stores 300 in it at startup.
  * Matching workaround: UnkStartupFloat_800E2570 stands in for the original type of this variable
@@ -367,8 +367,8 @@ void Flee::Execute(EggLastMech *mech) {
     }
     fn_80311900(mech);
 
-    Fn8040Vector3 destination;
-    Fn8040Vector3 direction;
+    Vector3 destination;
+    Vector3 direction;
     //! @bug fn_8032D518 returns without writing either vector when its fn_80018150 call fails
     //! (USA (GUPE8P) 0x8032D568), and the code below reads both.
     /* Matching workaround: the original leaves both unset. Builds without SHADOW_MATCHING start
@@ -430,8 +430,8 @@ void Pursuit::Execute(EggLastMech *mech) {
     }
     fn_80311900(mech);
 
-    Fn8040Vector3 destination;
-    Fn8040Vector3 direction;
+    Vector3 destination;
+    Vector3 direction;
     //! @bug fn_8032D518 returns without writing either vector when its fn_80018150 call fails
     //! (USA (GUPE8P) 0x8032D568), and the code below reads both.
     /* Matching workaround: the original leaves both unset. Builds without SHADOW_MATCHING start

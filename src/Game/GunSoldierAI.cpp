@@ -405,7 +405,7 @@ void EnemyAIState_GunSoldierAI_Thanks::Update() {
         }
         break;
     case 1: {
-        const Fn8040Vector3 *position = m_ai->fn_8017C3C8();
+        const Vector3 *position = m_ai->fn_8017C3C8();
         if (!m_ai->m_enemy->m_boundary.fn_801A68C0(*position)) {
             float time = fn_8040EC80(5.0f, 15.0f);
             m_ai->SetTimer(time);
@@ -414,7 +414,7 @@ void EnemyAIState_GunSoldierAI_Thanks::Update() {
         break;
     }
     case 2: {
-        const Fn8040Vector3 *position = m_ai->fn_8017C3C8();
+        const Vector3 *position = m_ai->fn_8017C3C8();
         if (m_ai->m_enemy->m_boundary.fn_801A68C0(*position) || m_ai->IsTimeUp()) {
             m_ai->m_enemy->m_status->fn_8017B61C(13, true);
             m_ai->field_0x24 = 0;
@@ -455,7 +455,7 @@ void EnemyAIState_GunSoldierAI_ChaseTarget::Enter() {
 
 void EnemyAIState_GunSoldierAI_ChaseTarget::Update() {
     m_ai->field_0x60.fn_8019F53C(m_ai->field_0x38.fn_8019F65C());
-    const Fn8040Vector3 *position = m_ai->fn_8017C3C8();
+    const Vector3 *position = m_ai->fn_8017C3C8();
     if (!m_ai->m_enemy->m_boundary.fn_801A68C0(*position)) {
         m_ai->field_0x28.fn_8019F944(EnemyAIState_GunSoldierAI_GoHome::Instance());
     } else if (m_ai->field_0x38.fn_8019F710() < 15.0f) {
@@ -472,7 +472,7 @@ void EnemyAIState_GunSoldierAI_NearAttack::Enter() {
 
 void EnemyAIState_GunSoldierAI_NearAttack::Update() {
     m_ai->field_0x60.fn_8019F53C(m_ai->field_0x38.fn_8019F65C());
-    const Fn8040Vector3 *position = m_ai->fn_8017C3C8();
+    const Vector3 *position = m_ai->fn_8017C3C8();
     if (!m_ai->m_enemy->m_boundary.fn_801A68C0(*position)) {
         m_ai->field_0x28.fn_8019F944(EnemyAIState_GunSoldierAI_GoHome::Instance());
         return;
@@ -525,7 +525,7 @@ void EnemyAIState_GunSoldierAI_Attack::Update() {
         }
         break;
     }
-    const Fn8040Vector3 *position = m_ai->fn_8017C3C8();
+    const Vector3 *position = m_ai->fn_8017C3C8();
     if (!m_ai->m_enemy->m_boundary.fn_801A68C0(*position)) {
         m_ai->field_0x28.fn_8019F944(EnemyAIState_GunSoldierAI_GoHome::Instance());
     }
@@ -542,9 +542,9 @@ void EnemyAIState_GunSoldierAI_GoHome::Enter() {
 }
 
 void EnemyAIState_GunSoldierAI_GoHome::Update() {
-    Fn8040Vector3 direction = m_ai->m_enemy->field_0x6C - *fn_8017C690(m_ai->m_enemy);
+    Vector3 direction = m_ai->m_enemy->field_0x6C - *fn_8017C690(m_ai->m_enemy);
     m_ai->field_0x60.fn_8019F53C(&direction);
-    const Fn8040Vector3 *position = m_ai->fn_8017C3C8();
+    const Vector3 *position = m_ai->fn_8017C3C8();
     if (m_ai->m_enemy->m_boundary.fn_801A68C0(*position)) {
         m_ai->field_0x28.fn_8019F944(EnemyAIState_GunSoldierAI_Caution::Instance());
     } else {
@@ -563,7 +563,7 @@ void EnemyAIState_GunSoldierAI_AppearHome::Enter() {
 }
 
 void EnemyAIState_GunSoldierAI_AppearHome::Update() {
-    Fn8040Vector3 direction = m_ai->m_enemy->field_0x6C - *fn_8017C690(m_ai->m_enemy);
+    Vector3 direction = m_ai->m_enemy->field_0x6C - *fn_8017C690(m_ai->m_enemy);
     m_ai->field_0x60.fn_8019F53C(&direction);
     direction.y = 0.0f;
     if (fn_8040CF50(direction) < 10.0f) {

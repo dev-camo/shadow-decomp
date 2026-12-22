@@ -62,23 +62,23 @@ void RangeTriangle::operator delete(void *pointer) {
 
 RangeTriangle::~RangeTriangle() {}
 
-Fn8040Vector3 RangeTriangle::fn_80035F0C(int index) {
+Vector3 RangeTriangle::fn_80035F0C(int index) {
     return fn_800169F8(&field_0x38[index]);
 }
 
 /* The triangle's unit normal, computed from its vertices on first use when the constructor did
  * not copy one (the cross product of the edges from vertex 0 to vertices 1 and 2). */
-const Fn8040Vector3 *RangeTriangle::fn_80035E2C() {
+const Vector3 *RangeTriangle::fn_80035E2C() {
     if (!field_0x68) {
-        Fn8040Vector3 edge1 = fn_80035F0C(1) - fn_80035F0C(0);
-        Fn8040Vector3 edge2 = fn_80035F0C(2) - fn_80035F0C(0);
+        Vector3 edge1 = fn_80035F0C(1) - fn_80035F0C(0);
+        Vector3 edge2 = fn_80035F0C(2) - fn_80035F0C(0);
         field_0x5C = fn_8040CEE8(fn_8040CFB8(edge1, edge2));
         field_0x68 = 1;
     }
     return &field_0x5C;
 }
 
-bool RangeTriangle::UnkSlot13(const UnkSphere_80021C04 *sphere, Fn8040Vector3 *motion,
+bool RangeTriangle::UnkSlot13(const UnkSphere_80021C04 *sphere, Vector3 *motion,
                               UnkProbeHitPart_8001E9E8 *info) {
     return false;
 }
@@ -108,18 +108,17 @@ bool RangeTriangle::UnkSlot16(RangeBase *other) {
 
 void RangeTriangle::UnkSlot20() {}
 
-void RangeTriangle::UnkSlot18(const Fn8040Vector3 *position, const UnkRotation3 *rotation,
-                              int arg2) {}
+void RangeTriangle::UnkSlot18(const Vector3 *position, const UnkRotation3 *rotation, int arg2) {}
 
-void RangeTriangle::UnkSlot19(const Fn8040Matrix34 *matrix) {}
+void RangeTriangle::UnkSlot19(const Matrix34 *matrix) {}
 
 void RangeTriangle::UnkSlot8(float x, float y, float z) {}
 
-void RangeTriangle::UnkSlot7(const Fn8040Vector3 *vector) {}
+void RangeTriangle::UnkSlot7(const Vector3 *vector) {}
 
 void RangeTriangle::UnkSlot6(const UnkRotation3 *rotation) {}
 
-void RangeTriangle::UnkSlot5(const Fn8040Vector3 *center) {}
+void RangeTriangle::UnkSlot5(const Vector3 *center) {}
 
 void RangeTriangle::UnkSlot4(float *out0, float *out1, float *out2) {}
 
@@ -127,7 +126,7 @@ const UnkRotation3 *RangeTriangle::UnkSlot2() {
     return &lbl_805E07B8;
 }
 
-Fn8040Vector3 RangeTriangle::UnkSlot1() {
+Vector3 RangeTriangle::UnkSlot1() {
     return lbl_805E07A0;
 }
 

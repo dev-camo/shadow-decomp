@@ -31,12 +31,11 @@ namespace Boss {
 namespace Diablon {
 namespace Parts {
 
-Barrier::Barrier(PartsBase *parent, const boost::shared_ptr<Diablon> &diablon,
-                 Fn8040Matrix34 *matrix)
+Barrier::Barrier(PartsBase *parent, const boost::shared_ptr<Diablon> &diablon, Matrix34 *matrix)
     : PartsBase(parent, "Barrier", diablon) {
     m_matrixSrc = matrix;
     CreateCollision();
-    m_hitDir = Fn8040Vector3(0.0f, 1.0f, 0.0f);
+    m_hitDir = Vector3(0.0f, 1.0f, 0.0f);
     m_effectTimer = 0.0f;
     m_state = STATE_DISABLE;
     m_scale = 0.0f;
@@ -112,7 +111,7 @@ void Barrier::UpdateEffect(float dt) {
 
 void Barrier::UpdateMatrix() {
     m_matrix = fn_8040B034(m_position);
-    Fn8040Vector2 angles = fn_8040F760(m_hitDir);
+    Vector2 angles = fn_8040F760(m_hitDir);
     fn_8040B848(&m_matrix, angles.y);
     fn_8040B884(&m_matrix, angles.x);
     fn_8040B720(&m_matrix, m_scale, m_scale, m_scale);
@@ -132,7 +131,7 @@ void Barrier::CreateCollision() {
         DestroyCollision();
     }
 
-    Fn8040Vector3 pos;
+    Vector3 pos;
     m_probe = fn_800C7EA8(world, pos, s_baseRadius.value, 0x202, 4, 0, m_diablon, lbl_805E07A0);
     m_probe->SetField0x2C(1);
 
@@ -170,6 +169,6 @@ void Barrier::OnAttack(AttackCallbackParam &param) {
 
 extern "C" Boss::Diablon::Parts::PartsBase *
 fn_802E8938(Boss::Diablon::Parts::PartsBase *parent,
-            const boost::shared_ptr<Boss::Diablon::Diablon> &diablon, Fn8040Matrix34 *matrix) {
+            const boost::shared_ptr<Boss::Diablon::Diablon> &diablon, Matrix34 *matrix) {
     return new Boss::Diablon::Parts::Barrier(parent, diablon, matrix);
 }

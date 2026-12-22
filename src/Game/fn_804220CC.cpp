@@ -82,7 +82,7 @@ bool EffCmdSingleExec::Update(float deltaTime) {
 }
 
 EffCmdVector2Exec::EffCmdVector2Exec(const UnkCommandData *command, unsigned int *flags,
-                                     Fn8040Vector3 *target)
+                                     Vector3 *target)
     : EffectCommandExec(command), m_flags(flags), m_target(target), m_elapsed(0.0f) {
     const UnkVector2Data *data = static_cast<const UnkVector2Data *>(m_command);
     if (data->sharedRandom != 0) {
@@ -137,7 +137,7 @@ bool EffCmdVector2Exec::Update(float deltaTime) {
 }
 
 EffCmdVector3Exec::EffCmdVector3Exec(const UnkCommandData *command, unsigned int *flags,
-                                     Fn8040Vector3 *target)
+                                     Vector3 *target)
     : EffectCommandExec(command), m_flags(flags), m_target(target), m_elapsed(0.0f) {
     const UnkVector3Data *data = static_cast<const UnkVector3Data *>(m_command);
     if (data->sharedRandom != 0) {
@@ -193,7 +193,7 @@ bool EffCmdVector3Exec::Update(float deltaTime) {
 }
 
 EffCmdPtnAnimExec::EffCmdPtnAnimExec(const UnkCommandData *command, unsigned int *flags,
-                                     Fn8040Vector2 *lower, Fn8040Vector2 *upper)
+                                     Vector2 *lower, Vector2 *upper)
     : EffectCommandExec(command), m_flags(flags), m_lower(lower), m_upper(upper), m_current(0),
       m_elapsed(0.0f) {
     const UnkPtnAnimData *data = static_cast<const UnkPtnAnimData *>(m_command);
@@ -299,7 +299,7 @@ bool EffCmdGlareSWExec::Update(float) {
 }
 
 EffCmd3DSclExec::EffCmd3DSclExec(const UnkCommandData *command, unsigned int *flags,
-                                 Fn8040Vector3 *target)
+                                 Vector3 *target)
     : EffectCommandExec(command), m_flags(flags), m_target(target), m_elapsed(0.0f) {
     const UnkVector3Data *data = static_cast<const UnkVector3Data *>(m_command);
     if (data->sharedRandom != 0) {
@@ -360,7 +360,7 @@ bool EffCmd3DSclExec::Update(float deltaTime) {
 }
 
 EffCmd2DSclExec::EffCmd2DSclExec(const UnkCommandData *command, unsigned int *flags,
-                                 Fn8040Vector3 *target)
+                                 Vector3 *target)
     : EffectCommandExec(command), m_flags(flags), m_target(target), m_elapsed(0.0f) {
     const UnkVector2Data *data = static_cast<const UnkVector2Data *>(m_command);
     if (data->sharedRandom != 0) {

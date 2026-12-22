@@ -31,7 +31,7 @@ class ManagerTask : public Task {
      * entry and bit 0 of m_warpFlags. Sends the user the two commands, passes true to fn_80203970,
      * passes the object of fn_800BADE8 to fn_801E2F28 and fn_801E2EDC and clears its field_0x30,
      * and clears bit 1 of m_warpFlags. It calls through user without testing it. */
-    ManagerTask(Task *parent, const Fn8040Vector3 &position,
+    ManagerTask(Task *parent, const Vector3 &position,
                 const boost::shared_ptr<Player::Player> &user, int comId);
     /* Clears the table entry when bit 0 of m_warpFlags is set; unless the word at 0x8 of
      * UnkManager_80074470 is 6, passes false to fn_80203970 when fn_802E5810 is true (USA) or when
@@ -62,14 +62,13 @@ class ManagerTask : public Task {
     /* Create a ManagerTask under task layer 11 (names inferred). fn_80117668 calls the first, which
      * passes -1 as the com id, so that the task uses no entry of the table. The position and the
      * user are taken by reference (inferred: the bytes pass addresses). */
-    static void Create(const Fn8040Vector3 &position,
-                       const boost::shared_ptr<Player::Player> &user);
-    static void Create(const Fn8040Vector3 &position, const boost::shared_ptr<Player::Player> &user,
+    static void Create(const Vector3 &position, const boost::shared_ptr<Player::Player> &user);
+    static void Create(const Vector3 &position, const boost::shared_ptr<Player::Player> &user,
                        int comId);
 
     static const char *s_name;
 
-    /* 0x28 */ Fn8040Vector3 m_position; /* where the character is placed */
+    /* 0x28 */ Vector3 m_position; /* where the character is placed */
     /* 0x34 */ boost::weak_ptr<Player::Player> m_user;
     /* The com id whose table entry the task sets when it is 0 or more. */
     /* 0x3C */ s32 m_comId;
@@ -92,7 +91,7 @@ struct UnkPartnerSearch_8012A028 {
 
     /* 0x00 */ boost::weak_ptr<GadgetCharInfo> m_self; /* the warp hole's character info */
     /* 0x08 */ UnkGadgetOwner_800C9CD0 *m_owner;       /* the warp hole's owner */
-    /* 0x0C */ Fn8040Vector3 m_position;               /* the partner's position */
+    /* 0x0C */ Vector3 m_position;                     /* the partner's position */
     /* 0x18 */ boost::weak_ptr<CharInfo> m_user;       /* the character that used the hole */
     /* 0x20 */ bool m_found;
 };
@@ -135,7 +134,7 @@ class SetWarpHole : public Gadget {
      * used. In state 4 the update returns to 3 once the table entry of the com id is clear, and
      * state 5 finishes the gadget; nothing in this file sets 4 or 5 (inferred). */
     /* 0x48 */ s32 m_state;
-    /* 0x4C */ Fn8040Vector3 field_0x4C; /* ReadOwner passes it to fn_8040CE60; not read here */
+    /* 0x4C */ Vector3 field_0x4C; /* ReadOwner passes it to fn_8040CE60; not read here */
     /* 0x58 */ boost::weak_ptr<CharInfo> field_0x58; /* constructed and destroyed only */
     /* 0x60 */ s32 m_comId;                          /* the owner's com id (fn_800C9E50) */
 };

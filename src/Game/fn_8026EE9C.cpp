@@ -6,23 +6,23 @@
 
 using SonicteamUSA::System::Collision::CollisionResultList;
 
-bool fn_8026F204(Fn8040Vector3 *velocity, Fn8040Vector3 *position, Fn8040Vector3 *motion,
-                 UnkProbePredicate predicate, void *context, float radius) {
+bool fn_8026F204(Vector3 *velocity, Vector3 *position, Vector3 *motion, UnkProbePredicate predicate,
+                 void *context, float radius) {
     bool blocked = false;
     UnkWorld_80020D40 *world = ProbeWorldSingleton::Instance();
     CollisionResultList *hits = 0;
     CollisionResultList *previousHits;
     UnkSphere_80021C04 sphere(position, radius);
-    Fn8040Vector3 start(*position);
-    Fn8040Vector3 current(*position);
-    Fn8040Vector3 previous(current);
-    Fn8040Vector3 remaining(*motion);
-    Fn8040Vector3 lastRemaining(remaining);
+    Vector3 start(*position);
+    Vector3 current(*position);
+    Vector3 previous(current);
+    Vector3 remaining(*motion);
+    Vector3 lastRemaining(remaining);
 
     for (int i = 0; i < 5; i++) {
         lastRemaining = remaining;
 
-        Fn8040Vector3 step(remaining);
+        Vector3 step(remaining);
 
         previous = current;
         sphere.m_center = current;
@@ -35,7 +35,7 @@ bool fn_8026F204(Fn8040Vector3 *velocity, Fn8040Vector3 *position, Fn8040Vector3
 
         AddVector(&current, step);
         if (hits != 0) {
-            Fn8040Vector3 push = fn_8026EF38(hits);
+            Vector3 push = fn_8026EF38(hits);
 
             AddVector(&current, push);
         }
@@ -43,7 +43,7 @@ bool fn_8026F204(Fn8040Vector3 *velocity, Fn8040Vector3 *position, Fn8040Vector3
             break;
         }
 
-        Fn8040Vector3 left = remaining - (current - previous);
+        Vector3 left = remaining - (current - previous);
 
         remaining = fn_8026F0BC(velocity, &left, hits, &blocked);
         if (remaining.x * remaining.x + remaining.y * remaining.y + remaining.z * remaining.z <
@@ -62,14 +62,14 @@ bool fn_8026F204(Fn8040Vector3 *velocity, Fn8040Vector3 *position, Fn8040Vector3
     return blocked;
 }
 
-Fn8040Vector3 fn_8026F0BC(Fn8040Vector3 *velocity, const Fn8040Vector3 *motion,
-                          CollisionResultList *hits, bool *blocked) {
-    Fn8040Vector3 result(*motion);
+Vector3 fn_8026F0BC(Vector3 *velocity, const Vector3 *motion, CollisionResultList *hits,
+                    bool *blocked) {
+    Vector3 result(*motion);
     UnkProbeIterator_80027374 iterator;
 
     for (iterator = hits->fn_8001EE04(); iterator != hits->fn_8001EDEC();
          fn_80027374(&iterator, 0)) {
-        Fn8040Vector3 normal(*fn_800266D4(iterator.node->hit));
+        Vector3 normal(*fn_800266D4(iterator.node->hit));
         float motionAlong = fn_8040CF90(result, normal);
         float velocityAlong = fn_8040CF90(*velocity, normal);
 
@@ -83,20 +83,20 @@ Fn8040Vector3 fn_8026F0BC(Fn8040Vector3 *velocity, const Fn8040Vector3 *motion,
     return result;
 }
 
-Fn8040Vector3 fn_8026EF38(CollisionResultList *hits) {
+Vector3 fn_8026EF38(CollisionResultList *hits) {
     if (hits == 0 || hits->Size() == 0) {
         return lbl_805E07A0;
     }
 
     UnkProbeIterator_80027374 iterator;
-    Fn8040Vector3 offset(lbl_805E07A0);
-    Fn8040Vector3 push(lbl_805E07A0);
+    Vector3 offset(lbl_805E07A0);
+    Vector3 push(lbl_805E07A0);
 
     for (iterator = hits->fn_8001EE04(); iterator != hits->fn_8001EDEC();
          fn_80027374(&iterator, 0)) {
         UnkProbeHit_8001E9BC *hit = iterator.node->hit;
         UnkProbeHitPart_8001E9E8 *part = &hit->field_0xC;
-        Fn8040Vector3 normal(*fn_800266D4(hit));
+        Vector3 normal(*fn_800266D4(hit));
 
         if (fn_80099080(hit) == 1 && part->field_0x10 < 0.0f) {
             AddVector(&push, normal * -fn_8001E9E8(part));
@@ -108,10 +108,10 @@ Fn8040Vector3 fn_8026EF38(CollisionResultList *hits) {
     return push + offset;
 }
 
-bool fn_8026EE9C(Fn8040Vector3 *position, const Fn8040Vector3 *start, Fn8040Vector3 *velocity,
+bool fn_8026EE9C(Vector3 *position, const Vector3 *start, Vector3 *velocity,
                  UnkProbePredicate predicate, void *context, float radius) {
-    Fn8040Vector3 current(*start);
-    Fn8040Vector3 motion = *position - *start;
+    Vector3 current(*start);
+    Vector3 motion = *position - *start;
     bool result = fn_8026F204(velocity, &current, &motion, predicate, context, radius);
 
     *position = current;

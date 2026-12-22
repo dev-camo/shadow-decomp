@@ -15,7 +15,7 @@ SetParticle::SetParticle(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(
     /* The original passes the stored owner (m_owner), not the parameter. */
     CopyFromOwner(m_owner);
 
-    Fn8040Vector3 direction(0.0f, 1.0f, 0.0f);
+    Vector3 direction(0.0f, 1.0f, 0.0f);
 
     m_effect = fn_80168C48(&m_charInfo->m_position, &direction, m_params.number);
 
@@ -61,7 +61,7 @@ void SetParticle::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
             m_effect.reset();
         }
 
-        Fn8040Vector3 direction(0.0f, 1.0f, 0.0f);
+        Vector3 direction(0.0f, 1.0f, 0.0f);
 
         m_effect = fn_80168C48(&m_charInfo->m_position, &direction, m_params.number);
 

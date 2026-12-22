@@ -36,7 +36,7 @@ class AutoRifle : public Weapon::WeaponGunBase {
     virtual ~AutoRifle();
     /* Returns the rifle bullet factory's float. */
     virtual float fn_8005CF14();
-    virtual Fn8040Vector3 fn_8005CEF8();
+    virtual Vector3 fn_8005CEF8();
     virtual float fn_8005CED4() {
         return 0.5f;
     }
@@ -45,11 +45,11 @@ class AutoRifle : public Weapon::WeaponGunBase {
     }
     /* Both shoot from the player's muzzle node when the player still exists, play the shot
      * effects, count the shot and return 0.1 (the muzzle node's matrix must be valid). */
-    virtual float Shoot(const Fn8040Vector3 &arg);
-    virtual float ShootAt(const Fn8040Vector3 &arg, const Fn8040Vector3 &target);
+    virtual float Shoot(const Vector3 &arg);
+    virtual float ShootAt(const Vector3 &arg, const Vector3 &target);
 
     /* Plays sound 0x200A and effect 0x152 at muzzle and effect 0xD0 at second. */
-    void PlayShotEffects(Fn8040Matrix34 *muzzle, Fn8040Matrix34 *second);
+    void PlayShotEffects(Matrix34 *muzzle, Matrix34 *second);
 
     /* 0x3C */ boost::weak_ptr<Player::PlayerBase> m_player;
 };
@@ -69,7 +69,7 @@ class Bazooka : public Weapon::WeaponCannonBase {
     virtual ~Bazooka();
     /* Returns the bazooka bullet factory's float. */
     virtual float fn_8005CF14();
-    virtual Fn8040Vector3 fn_8005CEF8();
+    virtual Vector3 fn_8005CEF8();
     virtual float fn_8005CED4();
     virtual float fn_8005CEB0();
     /* Fires from the player's muzzle node when the player still exists (the node's matrix must
@@ -82,7 +82,7 @@ class Bazooka : public Weapon::WeaponCannonBase {
     virtual void PlayShotEffects();
 
     /* Plays sound 0x2015 and effect 0xF7 at muzzle. */
-    void PlayShotEffects(Fn8040Matrix34 *muzzle);
+    void PlayShotEffects(Matrix34 *muzzle);
 
     /* 0x3C */ boost::weak_ptr<Player::PlayerBase> m_player;
 };
@@ -102,11 +102,11 @@ float AutoRifle::fn_8005CF14() {
     return g_bulletGunFactory2.field_0x10;
 }
 
-Fn8040Vector3 AutoRifle::fn_8005CEF8() {
-    return Fn8040Vector3(0.0f, 0.0f, -3.1875f);
+Vector3 AutoRifle::fn_8005CEF8() {
+    return Vector3(0.0f, 0.0f, -3.1875f);
 }
 
-float AutoRifle::Shoot(const Fn8040Vector3 &arg) {
+float AutoRifle::Shoot(const Vector3 &arg) {
     if (!m_player.expired()) {
         Player::UnkMotionRecord_800AAB74 *muzzle =
             m_player.lock()->field_0x230->fn_800AA760(kMuzzleNode);
@@ -122,7 +122,7 @@ float AutoRifle::Shoot(const Fn8040Vector3 &arg) {
     return 0.1f;
 }
 
-float AutoRifle::ShootAt(const Fn8040Vector3 &arg, const Fn8040Vector3 &target) {
+float AutoRifle::ShootAt(const Vector3 &arg, const Vector3 &target) {
     if (!m_player.expired()) {
         Player::UnkMotionRecord_800AAB74 *muzzle =
             m_player.lock()->field_0x230->fn_800AA760(kMuzzleNode);
@@ -138,8 +138,8 @@ float AutoRifle::ShootAt(const Fn8040Vector3 &arg, const Fn8040Vector3 &target) 
     return 0.1f;
 }
 
-void AutoRifle::PlayShotEffects(Fn8040Matrix34 *muzzle, Fn8040Matrix34 *second) {
-    Fn8040Vector3 position = fn_8040FB08(muzzle);
+void AutoRifle::PlayShotEffects(Matrix34 *muzzle, Matrix34 *second) {
+    Vector3 position = fn_8040FB08(muzzle);
     fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x200A, &position, 0, 1);
     fn_8005E418(muzzle, 0x152, m_owner);
     fn_8005E418(second, 0xD0, m_owner);
@@ -159,8 +159,8 @@ float Bazooka::fn_8005CF14() {
     return g_bulletCannonFactory1.field_0x10;
 }
 
-Fn8040Vector3 Bazooka::fn_8005CEF8() {
-    return Fn8040Vector3(0.0f, 0.0f, -3.1875f);
+Vector3 Bazooka::fn_8005CEF8() {
+    return Vector3(0.0f, 0.0f, -3.1875f);
 }
 
 float Bazooka::fn_8005E07C() {
@@ -190,8 +190,8 @@ UnkResult_80051B58 Bazooka::fn_8005E014() {
 
 void Bazooka::PlayShotEffects() {}
 
-void Bazooka::PlayShotEffects(Fn8040Matrix34 *muzzle) {
-    Fn8040Vector3 position = fn_8040FB08(muzzle);
+void Bazooka::PlayShotEffects(Matrix34 *muzzle) {
+    Vector3 position = fn_8040FB08(muzzle);
     fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x2015, &position, 0, 1);
     fn_8005E418(muzzle, 0xF7, m_owner);
 }

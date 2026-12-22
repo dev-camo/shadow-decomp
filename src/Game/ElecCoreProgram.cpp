@@ -271,7 +271,7 @@ void ElecCoreProgram::CopyFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
 
 void ElecCoreProgram::UpdateModelMatrix() {
     if (m_model != 0) {
-        Fn8040Matrix34 matrix;
+        Matrix34 matrix;
 
         fn_8040C148(&matrix, &lbl_805E0720);
         fn_8040B59C(&matrix, m_charInfo->m_position);
@@ -282,9 +282,9 @@ void ElecCoreProgram::UpdateModelMatrix() {
         fn_800CCE38(m_target.get(), m_charInfo->m_position);
     }
     if (m_object2.get() != 0) {
-        Fn8040Vector3 offset(0.0f, 34.0f, 0.0f);
+        Vector3 offset(0.0f, 34.0f, 0.0f);
 
-        const Fn8040Vector3 &position = offset + m_charInfo->m_position;
+        const Vector3 &position = offset + m_charInfo->m_position;
         fn_802B44C8(m_object2.get(), &position);
     }
 }

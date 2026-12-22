@@ -38,7 +38,7 @@ struct UnkParticleEntry {
     /* 0x08 */ int flag;     /* ATTR_PTCL.PTCLFLAG; bit 1 set: keep the atomic visible */
     /* 0x0C */ int attrId;   /* ATTR_ID.ATTR_ID: the group the selectors compare */
     /* 0x10 */ RwFrame *frame;
-    /* 0x14 */ Fn8040Matrix34 matrix; /* the frame's matrix, transposed to rows */
+    /* 0x14 */ Matrix34 matrix; /* the frame's matrix, transposed to rows */
     /* 0x44 */ boost::weak_ptr<Effect::System::EffectElement> element;
 };
 CHECK_SIZEOF(UnkParticleEntry, 0x4C);

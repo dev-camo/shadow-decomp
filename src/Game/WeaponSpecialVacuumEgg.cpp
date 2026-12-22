@@ -66,8 +66,8 @@ class VacuumEgg : public Weapon::WeaponVacuumBase {
     virtual void fn_80239CEC();
     virtual void fn_80239CAC();
     virtual void fn_80239C8C(int count);
-    virtual void fn_80239A34(const Fn8040Vector3 *position);
-    virtual const Fn8040Matrix34 *fn_80277620();
+    virtual void fn_80239A34(const Vector3 *position);
+    virtual const Matrix34 *fn_80277620();
     virtual void fn_80225CA0(int count);
 
     void UpdateScale();
@@ -88,7 +88,7 @@ class VacuumEgg : public Weapon::WeaponVacuumBase {
     /* 0x64 */ boost::weak_ptr<Effect::System::EffectElement> m_effect;
     /* 0x6C */ float m_cooldown;
     /* 0x70 */ UnkSoundHandle_801D3DC8 m_soundHandle;
-    /* 0x8C */ Fn8040Vector3 m_muzzlePos;
+    /* 0x8C */ Vector3 m_muzzlePos;
 };
 CHECK_SIZEOF(VacuumEgg, 0x98);
 
@@ -167,12 +167,12 @@ void VacuumEgg::Update(float dt) {
             boost::shared_ptr<CharInfo> charInfo = target->m_info.lock();
             if (charInfo) {
                 if (charInfo->field_0x5C == 1) {
-                    const Fn8040Matrix34 *mat = fn_80063234(field_0x1C, 0);
-                    Fn8040Vector3 toMuzzle = fn_8040CD74(&m_muzzlePos, &charInfo->m_position);
-                    Fn8040Vector3 parallel;
-                    Fn8040Vector3 perp;
+                    const Matrix34 *mat = fn_80063234(field_0x1C, 0);
+                    Vector3 toMuzzle = fn_8040CD74(&m_muzzlePos, &charInfo->m_position);
+                    Vector3 parallel;
+                    Vector3 perp;
                     fn_8040F990(&parallel, &perp, toMuzzle,
-                                fn_8040B618(*mat, Fn8040Vector3(0.0f, 0.0f, 1.0f)));
+                                fn_8040B618(*mat, Vector3(0.0f, 0.0f, 1.0f)));
                     float dist = fn_8040CF50(parallel);
                     if (dist < 7.0f) {
                         charInfo->fn_801DC980(
@@ -268,11 +268,11 @@ void VacuumEgg::fn_80239C8C(int count) {
     UpdateScale();
 }
 
-void VacuumEgg::fn_80239A34(const Fn8040Vector3 *position) {
+void VacuumEgg::fn_80239A34(const Vector3 *position) {
     Weapon::WeaponVacuumBase::fn_80239A34(position);
 }
 
-const Fn8040Matrix34 *VacuumEgg::fn_80277620() {
+const Matrix34 *VacuumEgg::fn_80277620() {
     return fn_80063234(field_0x1C, 0);
 }
 
@@ -283,7 +283,7 @@ void VacuumEgg::fn_80225CA0(int count) {
 
 void VacuumEgg::UpdateScale() {
     m_scale = 0.08f * m_count + 1.0f;
-    Fn8040Vector3 scale(m_scale, m_scale, m_scale);
+    Vector3 scale(m_scale, m_scale, m_scale);
     fn_800631FC(field_0x1C, 1, &scale);
 }
 
@@ -307,7 +307,7 @@ void VacuumEggItem::fn_8005BBEC(int value) {
     field_0xC = value;
     int step = CalcFillStep(m_type, value);
     float s = 1.0f + 0.08f * step;
-    Fn8040Vector3 scale(s, s, s);
+    Vector3 scale(s, s, s);
     fn_800631FC(m_model, 1, &scale);
 }
 

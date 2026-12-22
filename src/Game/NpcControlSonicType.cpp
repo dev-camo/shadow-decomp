@@ -245,8 +245,8 @@ class NpcSonicType : public ControlBase {
     /* 0x34 */ UnkBitFlagWord<u32> m_flags;
     /* 0x38 */ int m_state;
     /* 0x3C */ AttackJump *m_attackJump;
-    /* 0x40 */ Fn8040Vector3 m_goalPos;
-    /* 0x4C */ Fn8040Vector3 m_anchorPos;
+    /* 0x40 */ Vector3 m_goalPos;
+    /* 0x4C */ Vector3 m_anchorPos;
 };
 CHECK_SIZEOF(NpcSonicType, 0x58);
 
@@ -398,17 +398,17 @@ void NpcSonicType::fn_8006EEF0() {
         if (!target) {
             return;
         }
-        Fn8040Vector3 up(fn_80079698(target.get()));
-        Fn8040Vector3 fwd(fn_800796DC(target.get()));
-        Fn8040Vector3 right(fn_8040CEE8(fn_8040CFB8(fwd, up)));
-        Fn8040Vector3 base(target->m_position + up * 0.0f);
+        Vector3 up(fn_80079698(target.get()));
+        Vector3 fwd(fn_800796DC(target.get()));
+        Vector3 right(fn_8040CEE8(fn_8040CFB8(fwd, up)));
+        Vector3 base(target->m_position + up * 0.0f);
         if (fn_8040CF90(right, m_npc->m_position - target->m_position) >= 0.0f) {
             AddVector(&base, right * 10.0f);
         } else {
             SubtractVector(&base, right * 10.0f);
         }
 
-        Fn8040Vector3 diff(m_goalPos - base);
+        Vector3 diff(m_goalPos - base);
         float proj = fn_8040CF90(diff, up);
         if (proj < 0.0f) {
             SubtractVector(&diff, up * proj);
@@ -442,8 +442,8 @@ void NpcSonicType::fn_8006EE70(float dt) {
 }
 
 void NpcSonicType::fn_8006E984(float) {
-    Fn8040Vector3 diff(m_goalPos - m_npc->m_position);
-    Fn8040Vector3 perp, par;
+    Vector3 diff(m_goalPos - m_npc->m_position);
+    Vector3 perp, par;
     fn_8040F990(&par, &perp, diff, fn_80079698(m_npc.get()));
     float totalDist = fn_8040CF50(diff);
     float horizDist = fn_8040CF50(perp);
@@ -519,7 +519,7 @@ void NpcSonicType::fn_8006E774(float) {
     }
     switch (m_state) {
     case 0: {
-        Fn8040Vector3 diff(target->m_position - m_npc->m_position);
+        Vector3 diff(target->m_position - m_npc->m_position);
         fn_8040F990(NULL, &diff, diff, fn_80079698(m_npc.get()));
         float dist = fn_8040CF50(diff);
         if (dist > 40.0f) {
@@ -536,8 +536,8 @@ void NpcSonicType::fn_8006E774(float) {
         m_state = 0;
         break;
     case 2: {
-        Fn8040Vector3 diff(m_goalPos - m_npc->m_position);
-        Fn8040Vector3 par;
+        Vector3 diff(m_goalPos - m_npc->m_position);
+        Vector3 par;
         fn_8040F990(&par, &diff, diff, fn_80079698(m_npc.get()));
         float dist = fn_8040CF50(diff);
         if (m_flags.Test(1)) {
@@ -559,7 +559,7 @@ void NpcSonicType::fn_8006E774(float) {
 }
 
 void NpcSonicType::fn_8006E6B0(float) {
-    Fn8040Vector3 diff(m_goalPos - m_npc->m_position);
+    Vector3 diff(m_goalPos - m_npc->m_position);
     fn_8040F990(NULL, &diff, diff, fn_80079698(m_npc.get()));
     float dist = fn_8040CF50(diff);
     switch (m_state) {
@@ -607,7 +607,7 @@ void NpcSonicType::fn_8006E4B8(float) {
     if (!m_npc) {
         return;
     }
-    Fn8040Vector3 dir(m_goalPos - m_npc->m_position);
+    Vector3 dir(m_goalPos - m_npc->m_position);
     fn_8040F990(NULL, &dir, dir, fn_80079698(m_npc.get()));
     float dist = fn_8040CF50(dir);
     fn_8040CE74(&dir);
@@ -631,7 +631,7 @@ void NpcSonicType::fn_8006E4B8(float) {
 void NpcSonicType::fn_8006E014(float dt) {
     boost::shared_ptr<PlayerBase> target = m_npc->fn_8007363C().lock();
     if (!m_npc->fn_80073A20() && target) {
-        Fn8040Vector3 diff(target->m_position - m_npc->m_position);
+        Vector3 diff(target->m_position - m_npc->m_position);
         float dot = Dot(fn_800796DC(target.get()), fn_8040CEE8(diff));
         if (dot > 0.26f) {
             float t = (dot - 0.26f) / 0.74f;
@@ -642,7 +642,7 @@ void NpcSonicType::fn_8006E014(float dt) {
             UnkPlayerRecord_80078CEC *rec = target->field_0x250->fn_800A82C8(0);
             if (fn_8006CD78(m_npc->field_0xA8.field_0x0, 2) &&
                 fn_8006CD78(rec->field_0x58.field_0x0, 2)) {
-                Fn8040Vector3 accel(rec->field_0x24 - target->field_0x100);
+                Vector3 accel(rec->field_0x24 - target->field_0x100);
                 fn_8040CE38(&accel, t);
                 m_npc->fn_801DC980(new AccelerateCommand(accel, 4));
                 fn_80093BA0(m_npc, fn_8040CEE8(accel), 10.0f * dt);
@@ -650,7 +650,7 @@ void NpcSonicType::fn_8006E014(float dt) {
                 m_npc->fn_801DC980(new AccelerateInputCommand(rec->field_0x0, 4));
             }
             if (fn_8006CD78(m_npc->field_0xA8.field_0x0, 2) && !m_npc->field_0xA4.Test(0)) {
-                Fn8040Vector3 pull(m_goalPos - m_npc->m_position);
+                Vector3 pull(m_goalPos - m_npc->m_position);
                 fn_8040F990(NULL, &pull, pull, fn_80079698(m_npc.get()));
                 m_npc->fn_801DC980(new AccelerateCommand(pull * 25.0f, 4));
             }
@@ -660,9 +660,9 @@ void NpcSonicType::fn_8006E014(float dt) {
 
 void NpcSonicType::fn_8006DE7C(const boost::shared_ptr<PlayerBase> &target) {
     if (!m_npc->fn_80073A20() && target) {
-        Fn8040Vector3 dir(fn_8040CEE8((target->m_position - m_npc->m_position)));
-        Fn8040Vector3 targetFwd(fn_800796DC(target.get()));
-        Fn8040Vector3 npcFwd(fn_800796DC(m_npc.get()));
+        Vector3 dir(fn_8040CEE8((target->m_position - m_npc->m_position)));
+        Vector3 targetFwd(fn_800796DC(target.get()));
+        Vector3 npcFwd(fn_800796DC(m_npc.get()));
         float dot = fn_8040CF90(dir, fn_800796DC(m_npc.get()));
         if (dot < 0.342f) {
             m_flags.Set(0);
@@ -673,7 +673,7 @@ void NpcSonicType::fn_8006DE7C(const boost::shared_ptr<PlayerBase> &target) {
             m_flags.Reset(0);
         }
         if (m_flags.Test(0)) {
-            Fn8040Vector3 input(dir * 0.1f);
+            Vector3 input(dir * 0.1f);
             m_npc->fn_801DC980(new AccelerateInputCommand(input, 4));
         }
     }

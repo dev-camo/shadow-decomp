@@ -38,8 +38,8 @@ class HealingBlast : public Task {
      * (fn_800C7EA8 with 0x40000, 3, 0, an empty owner and lbl_805E07A0), wraps it in the handle
      * target with OnCollision as its callback, starts the effect at the position with the direction
      * (0, 1, 0), stores amount, enters STATE_START with the timer at 1 and copies owner. */
-    HealingBlast(Task *parent, const boost::weak_ptr<CharInfo> &owner,
-                 const Fn8040Vector3 *position, int type, float amount);
+    HealingBlast(Task *parent, const boost::weak_ptr<CharInfo> &owner, const Vector3 *position,
+                 int type, float amount);
     /* Clears the effect's active flag while the effect exists, before the members are
      * destroyed. */
     virtual ~HealingBlast();
@@ -132,7 +132,7 @@ class HealingUnit : public GadgetPickup::PickupBase {
     /* Copies the position and rotation to the unit's own character info (PickupBase), and when the
      * model pointer is not null places the model at position, turned about the y axis by the
      * rotation's y. */
-    virtual void SetTransform(const Fn8040Vector3 *position, const UnkRotation3 *rotation);
+    virtual void SetTransform(const Vector3 *position, const UnkRotation3 *rotation);
     /* owner is not used. Clears m_flags and sets bit 1 of m_sweepFlags; builds m_charInfo
      * (PickupCharInfo(0x4E)), installs OnCommand as its command unit's handler, creates its target
      * (fn_801E4160 with 0x80 and 30), calls its fn_801DC984 with "HealingUnit" and installs
@@ -158,7 +158,7 @@ class HealingUnit : public GadgetPickup::PickupBase {
     virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
     /* When m_charInfo is not null, copies *position and *rotation to it; then enters STATE_START
      * and calls SetTransform with m_charInfo's position and rotation. */
-    virtual void ResetTransform(const Fn8040Vector3 *position, const UnkRotation3 *rotation);
+    virtual void ResetTransform(const Vector3 *position, const UnkRotation3 *rotation);
     /* True when bit 0 of flags and FLAG_PICKED are set, or bit 1 of flags and FLAG_DONE. */
     virtual bool TestFlags(const UnkBitFlags_80014E04 &flags);
 
@@ -202,10 +202,10 @@ class HealingUnit : public GadgetPickup::PickupBase {
     /* 0x74 */ boost::shared_ptr<PickupCharInfo> m_charInfo;
     /* 0x7C */ boost::shared_ptr<GadgetModelInfo> m_model;
     /* 0x84 */ boost::weak_ptr<CharInfo> m_picker; /* from the PickupCommand */
-    /* 0x8C */ float field_0x8C;         /* -320 after a throw or cast; scales field_0x90 */
-    /* 0x90 */ Fn8040Vector3 field_0x90; /* the vector of the ThrowCommand or CastCommand */
-    /* 0x9C */ Fn8040Vector3 m_previousPosition;
-    /* 0xA8 */ Fn8040Matrix34 m_grabMatrix;       /* the last matrix of the grab position handler */
+    /* 0x8C */ float field_0x8C;   /* -320 after a throw or cast; scales field_0x90 */
+    /* 0x90 */ Vector3 field_0x90; /* the vector of the ThrowCommand or CastCommand */
+    /* 0x9C */ Vector3 m_previousPosition;
+    /* 0xA8 */ Matrix34 m_grabMatrix;             /* the last matrix of the grab position handler */
     /* 0xD8 */ boost::weak_ptr<CharInfo> m_owner; /* from the second constructor */
     /* 0xE0 */ UnkBitFlags_80014E04 m_flags;      /* Flag bits */
     /* 0xE4 */ UnkBitFlags_80014E04 m_sweepFlags; /* passed to fn_801BFC28 */
@@ -218,13 +218,13 @@ extern "C" {
 /* Creates a HealingUnit::HealingBlast under task layer 11 (only when the allocation succeeds) with
  * owner, position, type and the amount 1. The unit and fn_8033EE64 pass type 0, fn_80053010 passes
  * 0 and 1. */
-void fn_80107060(const boost::weak_ptr<CharInfo> &owner, const Fn8040Vector3 *position, int type);
+void fn_80107060(const boost::weak_ptr<CharInfo> &owner, const Vector3 *position, int type);
 /* As fn_801072C4 (Game/fn_801072C4.h) for a unit without an owner: builds a HealingUnit in a shared
  * pointer, calls its Initialize with null and its ResetTransform with position and rotation,
  * creates a GadgetPickup::PickupBaseTask for it under task layer 11 (only when the allocation
  * succeeds) and calls SetRadius(radius) on the result without testing it for null. fn_8033E828 is
  * the caller. */
-void fn_801070CC(const Fn8040Vector3 *position, const UnkRotation3 *rotation, float radius);
+void fn_801070CC(const Vector3 *position, const UnkRotation3 *rotation, float radius);
 }
 
 #endif

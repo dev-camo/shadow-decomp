@@ -56,15 +56,15 @@ AirBolt::~AirBolt() {
     fn_802CC364();
 }
 
-void AirBolt::GetPosition(Fn8040Vector3 *position, UnkRotation3 *rotation) {
+void AirBolt::GetPosition(Vector3 *position, UnkRotation3 *rotation) {
     if (m_model != 0) {
-        Fn8040Matrix34 *matrix = m_model->fn_802C8FC4(0);
+        Matrix34 *matrix = m_model->fn_802C8FC4(0);
         if (position != 0) {
             *position = fn_8040FB08(matrix);
         }
         if (rotation != 0) {
-            Fn8040Vector3 up(fn_8040B618(*matrix, Fn8040Vector3(0.0f, 1.0f, 0.0f)));
-            Fn8040Vector3 forward(fn_8040B618(*matrix, Fn8040Vector3(0.0f, 0.0f, -1.0f)));
+            Vector3 up(fn_8040B618(*matrix, Vector3(0.0f, 1.0f, 0.0f)));
+            Vector3 forward(fn_8040B618(*matrix, Vector3(0.0f, 0.0f, -1.0f)));
             *rotation = fn_8040F5F4(&forward, &up, 2);
         }
     }
@@ -178,7 +178,7 @@ void AirBolt::fn_802CC464() {
 
     fn_801B65DC(0, &rotation);
 
-    Fn8040Vector3 position(fn_8040FB08(m_model->fn_802C8FC4(0)));
+    Vector3 position(fn_8040FB08(m_model->fn_802C8FC4(0)));
 
     m_weaponMatrices[6] = fn_8040FFBC(fn_8040B034(position), &rotation, 2);
     fn_8040B848(&m_weaponMatrices[6], DegreesToRadians(180.0f));

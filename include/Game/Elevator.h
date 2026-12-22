@@ -137,7 +137,7 @@ class Elevator : public Gadget {
     /* 0x54 */ s32 m_loadedModelIndex;
     /* 0x58 */ ElevatorParams m_params;
     /* 0x68 */ s32 m_state;                     /* a State */
-    /* 0x6C */ Fn8040Vector3 m_start;           /* the position ReadOwner read */
+    /* 0x6C */ Vector3 m_start;                 /* the position ReadOwner read */
     /* 0x78 */ s32 m_comId;                     /* the owner's com id (fn_800C9E50) */
     /* 0x7C */ u16 m_endSound;                  /* passed to fn_801D54F4 on arrival */
     /* 0x7E */ u16 m_loopSound;                 /* passed to fn_801D53C4 while moving */

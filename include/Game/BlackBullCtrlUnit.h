@@ -38,16 +38,16 @@ class EffectElement;
  * sqrt(1280000) from the origin (behaviour from the bodies; member names inferred). */
 class BlackBullCtrlUnit_WallFire : public BlackBullCtrlUnit, public AttackCallbackContainer {
   public:
-    BlackBullCtrlUnit_WallFire(BlackBullVarParam *param, const Fn8040Vector3 *position,
-                               const Fn8040Vector3 *velocity);
+    BlackBullCtrlUnit_WallFire(BlackBullVarParam *param, const Vector3 *position,
+                               const Vector3 *velocity);
     virtual ~BlackBullCtrlUnit_WallFire();
     virtual bool Update(float arg);
     virtual void fn_80233574(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
 
     /* 0x10 */ boost::weak_ptr<Effect::System::EffectElement> m_effect;
-    /* 0x18 */ Fn8040Vector3 m_position;
-    /* 0x24 */ Fn8040Vector3 m_start;
-    /* 0x30 */ Fn8040Vector3 m_velocity;
+    /* 0x18 */ Vector3 m_position;
+    /* 0x24 */ Vector3 m_start;
+    /* 0x30 */ Vector3 m_velocity;
     /* 0x3C */ float m_yaw;
     /* 0x40 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_probe;
 };
@@ -61,15 +61,14 @@ CHECK_SIZEOF(BlackBullCtrlUnit_WallFire, 0x58);
  * the bodies; member names inferred). */
 class BlackBullCtrlUnit_WaveRingFire : public BlackBullCtrlUnit, public AttackCallbackContainer {
   public:
-    BlackBullCtrlUnit_WaveRingFire(BlackBullVarParam *param, const Fn8040Vector3 *center,
-                                   int spawnWalls);
+    BlackBullCtrlUnit_WaveRingFire(BlackBullVarParam *param, const Vector3 *center, int spawnWalls);
     virtual ~BlackBullCtrlUnit_WaveRingFire();
     virtual bool Update(float arg);
     virtual void fn_80233574(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
 
     /* 0x10 */ boost::weak_ptr<Effect::System::EffectElement> m_effect;
-    /* 0x18 */ Fn8040Matrix34 m_matrix;
-    /* 0x48 */ Fn8040Vector3 m_center;
+    /* 0x18 */ Matrix34 m_matrix;
+    /* 0x48 */ Vector3 m_center;
     /* 0x54 */ float m_scale;
     /* 0x58 */ float m_growth;
     /* 0x5C */ int m_spawnWalls;
@@ -83,7 +82,7 @@ CHECK_SIZEOF(BlackBullCtrlUnit_WaveRingFire, 0x78);
  * (behaviour from the bodies; member names inferred). */
 class BlackBullCtrlUnit_FireExplosion : public BlackBullCtrlUnit, public AttackCallbackContainer {
   public:
-    BlackBullCtrlUnit_FireExplosion(BlackBullVarParam *param, const Fn8040Vector3 *center,
+    BlackBullCtrlUnit_FireExplosion(BlackBullVarParam *param, const Vector3 *center,
                                     float maxRadius);
     virtual ~BlackBullCtrlUnit_FireExplosion();
     virtual bool Update(float arg);
@@ -93,7 +92,7 @@ class BlackBullCtrlUnit_FireExplosion : public BlackBullCtrlUnit, public AttackC
     /* 0x14 */ float m_maxRadius;
     /* 0x18 */ float m_time;
     /* 0x1C */ boost::weak_ptr<Effect::System::EffectElement> m_effect;
-    /* 0x24 */ Fn8040Vector3 m_center;
+    /* 0x24 */ Vector3 m_center;
     /* 0x30 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_probe;
 };
 CHECK_SIZEOF(BlackBullCtrlUnit_FireExplosion, 0x48);
@@ -105,8 +104,8 @@ CHECK_SIZEOF(BlackBullCtrlUnit_FireExplosion, 0x48);
  * inferred). */
 class BlackBullCtrlUnit_FireBall : public BlackBullCtrlUnit, public AttackCallbackContainer {
   public:
-    BlackBullCtrlUnit_FireBall(BlackBullVarParam *param, const Fn8040Vector3 *position,
-                               const Fn8040Vector3 *velocity, int kind);
+    BlackBullCtrlUnit_FireBall(BlackBullVarParam *param, const Vector3 *position,
+                               const Vector3 *velocity, int kind);
     virtual ~BlackBullCtrlUnit_FireBall();
     virtual bool Update(float arg);
     virtual void fn_80233574(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
@@ -116,9 +115,9 @@ class BlackBullCtrlUnit_FireBall : public BlackBullCtrlUnit, public AttackCallba
     /* 0x14 */ float field_0x14;
     /* 0x18 */ int m_kind;
     /* 0x1C */ boost::weak_ptr<Effect::System::EffectElement> m_effect;
-    /* 0x24 */ Fn8040Vector3 m_velocity;
-    /* 0x30 */ Fn8040Vector3 m_start;
-    /* 0x3C */ Fn8040Vector3 m_position;
+    /* 0x24 */ Vector3 m_velocity;
+    /* 0x30 */ Vector3 m_start;
+    /* 0x3C */ Vector3 m_position;
     /* 0x48 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_probe;
 };
 CHECK_SIZEOF(BlackBullCtrlUnit_FireBall, 0x60);
@@ -202,7 +201,7 @@ CHECK_SIZEOF(BlackBullCtrlUnit_Move, 0x1C);
 
 /* Turns matrix so that it faces target, by at most maxAngle (defined with the BlackBull control
  * units; behaviour from its body). */
-void fn_80242F0C(Fn8040Matrix34 *matrix, const Fn8040Vector3 &target, float maxAngle);
+void fn_80242F0C(Matrix34 *matrix, const Vector3 &target, float maxAngle);
 
 /* BlackBullCtrlUnit_AdjustNeck (class name from RTTI): turns motion node 0x1392 (the neck,
  * inferred from the class name) towards the variables' field_0x138, at most pi / 6 and less when
@@ -243,11 +242,11 @@ CHECK_SIZEOF(BlackBullCtrlUnit_AdjustEye, 0x30);
  * arena the boss is nearest to (behaviour from the bodies; member names inferred). */
 class BlackBullCtrlUnit_KnockOff : public BlackBullCtrlUnit {
   public:
-    BlackBullCtrlUnit_KnockOff(BlackBullVarParam *param, const Fn8040Vector3 *velocity);
+    BlackBullCtrlUnit_KnockOff(BlackBullVarParam *param, const Vector3 *velocity);
     virtual ~BlackBullCtrlUnit_KnockOff();
     virtual bool Update(float arg);
 
-    /* 0x0C */ Fn8040Vector3 m_velocity;
+    /* 0x0C */ Vector3 m_velocity;
 };
 CHECK_SIZEOF(BlackBullCtrlUnit_KnockOff, 0x28);
 

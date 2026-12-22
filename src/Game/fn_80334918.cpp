@@ -115,9 +115,9 @@ bool Unk80334C78::fn_8033496C() {
     return false;
 }
 
-Fn8040Vector3 fn_80334918() {
+Vector3 fn_80334918() {
     if (lbl_8057D6A0.field_0xA8.field_0x4 == 40) {
-        return Fn8040Vector3(0.0f, 20.0f, 0.0f);
+        return Vector3(0.0f, 20.0f, 0.0f);
     }
     return lbl_805E07A0;
 }

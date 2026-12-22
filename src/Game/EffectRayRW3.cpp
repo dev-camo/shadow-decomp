@@ -51,18 +51,18 @@ void EffectRayRW3::Render() {
         EffectSystemRW3 *system = dynamic_cast<EffectSystemRW3 *>(fn_8042A5D0());
         RwCamera *camera = system->GetCamera();
         RwFrame *frame = static_cast<RwFrame *>(camera->object.parent);
-        Fn8040Vector3 cameraPosition(frame->modelling.pos.x, frame->modelling.pos.y,
-                                     frame->modelling.pos.z);
+        Vector3 cameraPosition(frame->modelling.pos.x, frame->modelling.pos.y,
+                               frame->modelling.pos.z);
         System::EffectRayExecUnit *ray = m_head;
         /* Both degenerate paths leave the slice unwritten; the later draw loop still submits it. */
         for (int i = 0; i < m_capacity; ++i, ray = ray->m_next) {
             if (ray == 0) {
                 break;
             }
-            Fn8040Vector3 position;
-            Fn8040Vector3 endpoint;
-            Fn8040Vector3 direction;
-            Fn8040Vector3 cameraDirection;
+            Vector3 position;
+            Vector3 endpoint;
+            Vector3 direction;
+            Vector3 cameraDirection;
             position = ray->m_position;
             direction = position - ray->m_origin;
             float length = fn_8040CF50(direction);
@@ -80,7 +80,7 @@ void EffectRayRW3::Render() {
             }
             direction = position - endpoint;
             cameraDirection = endpoint - cameraPosition;
-            Fn8040Vector3 side = fn_8040CFB8(direction, cameraDirection);
+            Vector3 side = fn_8040CFB8(direction, cameraDirection);
             if (fn_8040CF50(side) < 0.0001f) {
                 cameraDirection = position - cameraPosition;
                 side = fn_8040CFB8(direction, cameraDirection);

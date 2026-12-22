@@ -27,15 +27,15 @@ class LightShot : public WeaponGunBase {
     LightShot(const boost::weak_ptr<CharInfo> &owner);
     virtual ~LightShot();
     /* Forwards field_0x1C unchecked after construction; requires a live model. */
-    virtual void fn_8005CFF0(const Fn8040Vector3 *position, const UnkRotation3 *rotation);
+    virtual void fn_8005CFF0(const Vector3 *position, const UnkRotation3 *rotation);
     /* Forwards field_0x1C unchecked after construction; requires a live model. */
     virtual void Update(float dt);
     /* Fires a bullet from frame 0, plays shot effects, and advances shot state. Requires a live
      * field_0x1C model with usable frame-0 storage and the PlayShotEffects preconditions. */
-    virtual float Shoot(const Fn8040Vector3 &arg);
+    virtual float Shoot(const Vector3 &arg);
     /* Fires a targeted bullet from frame 0, plays shot effects, and advances shot state. Requires
      * a live field_0x1C model with usable frame-0 storage and the PlayShotEffects preconditions. */
-    virtual float ShootAt(const Fn8040Vector3 &arg, const Fn8040Vector3 &target);
+    virtual float ShootAt(const Vector3 &arg, const Vector3 &target);
 
     static WeaponBase *Create(const boost::weak_ptr<CharInfo> &owner);
     static Item *CreateItem();
@@ -89,7 +89,7 @@ LightShot::~LightShot() {
     delete field_0x1C;
 }
 
-void LightShot::fn_8005CFF0(const Fn8040Vector3 *position, const UnkRotation3 *rotation) {
+void LightShot::fn_8005CFF0(const Vector3 *position, const UnkRotation3 *rotation) {
     WeaponGunBase::fn_8005CFF0(position, rotation);
     fn_800632E8(field_0x1C, position, rotation);
 }
@@ -99,14 +99,14 @@ void LightShot::Update(float dt) {
     fn_800632A0(field_0x1C, dt);
 }
 
-float LightShot::Shoot(const Fn8040Vector3 &arg) {
+float LightShot::Shoot(const Vector3 &arg) {
     fn_80051C34(kLightShotBulletKind, fn_80069424(this, fn_80063234(field_0x1C, 0), arg));
     PlayShotEffects();
     fn_8005EB94(1);
     return 0.5f;
 }
 
-float LightShot::ShootAt(const Fn8040Vector3 &arg, const Fn8040Vector3 &target) {
+float LightShot::ShootAt(const Vector3 &arg, const Vector3 &target) {
     fn_80051C34(kLightShotBulletKind, fn_80069298(this, fn_80063234(field_0x1C, 0), arg, target));
     PlayShotEffects();
     fn_8005EB94(1);
@@ -117,8 +117,8 @@ void LightShot::PlayShotEffects() {
     /* Matching workaround: the frame's matrix is a named local so MWCC copies fn_80063234's
      * return value through r0 before setting up fn_8040FB08. Revisit when another form with the
      * same code is found. */
-    Fn8040Matrix34 *matrix = fn_80063234(field_0x1C, 0);
-    Fn8040Vector3 position = fn_8040FB08(matrix);
+    Matrix34 *matrix = fn_80063234(field_0x1C, 0);
+    Vector3 position = fn_8040FB08(matrix);
 
     fn_801D53C4(UnkSoundManagerSingleton_80053164::Instance(), 0x200F, &position, 0, 1, 0, 0);
     fn_8005E418(fn_80063234(field_0x1C, 0), 0x15E, m_owner);

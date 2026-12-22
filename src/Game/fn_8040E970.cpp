@@ -3,7 +3,7 @@
 #include "Game/fn_8040_vector_types.h"
 #include <cmath>
 
-Fn8040Vector2 lbl_805E07B0(0.0f, 0.0f);
+Vector2 lbl_805E07B0(0.0f, 0.0f);
 UnkRotation3 lbl_805E07B8(0.0f, 0.0f, 0.0f);
 
 extern "C" float fn_8040EA40(float value) {
@@ -27,7 +27,7 @@ float fn_8040E99C(float angle) {
     return wrapped;
 }
 
-void fn_8040E988(Fn8040Vector2 *vector) {
+void fn_8040E988(Vector2 *vector) {
     vector->x = vector->y = 0.0f;
 }
 

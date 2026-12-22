@@ -215,7 +215,7 @@ void EnemyAIState_BkNinjaAI_WaitWarp::Update() {
         }
         break;
     case 4: {
-        const Fn8040Vector3 *position = m_ai->fn_8017C3C8();
+        const Vector3 *position = m_ai->fn_8017C3C8();
         if (m_ai->m_enemy->m_boundary.fn_801A68C0(*position)) {
             m_ai->field_0x28.fn_8019F944(EnemyAIState_BkNinjaAI_AppearHome::Instance());
         } else if (m_ai->IsTimeUp()) {
@@ -277,8 +277,8 @@ void EnemyAIState_BkNinjaAI_MoveDisappear::Exit() {
 void EnemyAIState_BkNinjaAI_AppearHome::Enter() {
     m_ai->m_enemy->m_status->fn_8017B61C(1, true);
     /* Take the home address before looking up the current position. */
-    const Fn8040Vector3 &home = m_ai->m_enemy->field_0x48;
-    Fn8040Vector3 &current = *fn_8017C690(m_ai->m_enemy);
+    const Vector3 &home = m_ai->m_enemy->field_0x48;
+    Vector3 &current = *fn_8017C690(m_ai->m_enemy);
     current = home;
     *fn_8017C684(m_ai->m_enemy) = *fn_80183EAC(m_ai->m_enemy);
     fn_8017C684(m_ai->m_enemy)->y = m_ai->field_0x38.fn_8019F6D4();
@@ -305,7 +305,7 @@ void EnemyAIState_BkNinjaAI_AppearHome::Update() {
         break;
     case 2:
         if (m_ai->m_enemy->m_status->fn_8017B708()) {
-            const Fn8040Vector3 *position = m_ai->fn_8017C3C8();
+            const Vector3 *position = m_ai->fn_8017C3C8();
             if (!m_ai->m_enemy->m_boundary.fn_801A68C0(*position)) {
                 m_ai->fn_8019D428();
             } else {
@@ -342,7 +342,7 @@ void EnemyAIState_BkNinjaAI_GunAttack::Update() {
         break;
     case 1:
         if (m_ai->m_enemy->m_status->fn_8017B700()) {
-            const Fn8040Vector3 *position = m_ai->fn_8017C3C8();
+            const Vector3 *position = m_ai->fn_8017C3C8();
             if (!m_ai->m_enemy->m_boundary.fn_801A68C0(*position)) {
                 m_ai->fn_8019D428();
                 break;

@@ -20,8 +20,8 @@ using Effect::System::EffectElement;
  * and registers its destruction; the constructor and destructor are the implicit ones. */
 struct UnkFrameEffect_803285BC {
     /* 0x0 */ boost::weak_ptr<EffectElement> effect;
-    /* 0x8 */ RwMatrix *frameMatrix;  /* the frame's world matrix, owned by the frame */
-    /* 0xC */ Fn8040Matrix34 *matrix; /* a copy of it, allocated with new, that the effect reads */
+    /* 0x8 */ RwMatrix *frameMatrix; /* the frame's world matrix, owned by the frame */
+    /* 0xC */ Matrix34 *matrix;      /* a copy of it, allocated with new, that the effect reads */
 };
 CHECK_SIZEOF(UnkFrameEffect_803285BC, 0x10);
 
@@ -41,7 +41,7 @@ RwFrame *fn_803281B0(RwFrame *frame, void *data);
  * Returns true when it stored them and false when every entry is in use (return type
  * inferred). */
 bool fn_803280E8(const boost::weak_ptr<EffectElement> &effect, RwMatrix *frameMatrix,
-                 Fn8040Matrix34 *matrix);
+                 Matrix34 *matrix);
 }
 
 static const UnkFrameEffectKind_8050D888 s_kinds[] = {
@@ -120,7 +120,7 @@ extern "C" RwFrame *fn_803281B0(RwFrame *frame, void *) {
 
         if (s_kinds[i].frameId == fn_8044758C(frame)) {
             RwMatrix *frameMatrix = RwFrameGetLTM(frame);
-            Fn8040Matrix34 *matrix = new Fn8040Matrix34;
+            Matrix34 *matrix = new Matrix34;
 
             *matrix = fn_800635A4(frameMatrix);
             fn_803280E8(fn_801D2C28(s_kinds[i].launcherIndex, matrix, s_kinds[i].effectId, 0),
@@ -133,7 +133,7 @@ extern "C" RwFrame *fn_803281B0(RwFrame *frame, void *) {
 }
 
 extern "C" bool fn_803280E8(const boost::weak_ptr<EffectElement> &effect, RwMatrix *frameMatrix,
-                            Fn8040Matrix34 *matrix) {
+                            Matrix34 *matrix) {
     for (int i = 0; i < POOL_SIZE; i++) {
         boost::shared_ptr<EffectElement> used = s_pool[i].effect.lock();
 

@@ -13,7 +13,7 @@
  * inferred. The constructor reads center and rotation without a null check and copies their values,
  * so both must point to readable objects while it runs. */
 struct UnkCylinder_80034854 {
-    UnkCylinder_80034854(const Fn8040Vector3 *center, const UnkRotation3 *rotation, int arg2,
+    UnkCylinder_80034854(const Vector3 *center, const UnkRotation3 *rotation, int arg2,
                          float halfLength, float radius);
     /* Read the half length and the radius (names inferred). Matching workaround: no out-of-line
      * copy exists, so these inline accessors are inferred from the code they give. Reading the

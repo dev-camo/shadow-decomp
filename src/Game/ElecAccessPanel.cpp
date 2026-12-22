@@ -171,15 +171,15 @@ void ElecAccessPanel::fn_800CBC1C(float) {
 
 void ElecAccessPanel::UpdateModelMatrix() {
     if (m_model != 0) {
-        Fn8040Matrix34 matrix(fn_8040B034(m_charInfo->m_position));
+        Matrix34 matrix(fn_8040B034(m_charInfo->m_position));
         fn_8040B848(&matrix, m_charInfo->m_rotation.y);
         m_model->fn_801633DC(&matrix);
     }
 
     if (m_object.get() != 0) {
-        Fn8040Vector3 above(0.0f, 34.0f, 0.0f);
+        Vector3 above(0.0f, 34.0f, 0.0f);
 
-        const Fn8040Vector3 &position = above + m_charInfo->m_position;
+        const Vector3 &position = above + m_charInfo->m_position;
         fn_802B44C8(m_object.get(), &position);
     }
 }

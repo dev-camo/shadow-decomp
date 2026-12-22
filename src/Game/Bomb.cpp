@@ -178,7 +178,7 @@ void Bomb::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
     SetTransform(&m_charInfo->m_position, &m_charInfo->m_rotation);
 }
 
-void Bomb::ResetTransform(const Fn8040Vector3 *position, const UnkRotation3 *rotation) {
+void Bomb::ResetTransform(const Vector3 *position, const UnkRotation3 *rotation) {
     if (m_charInfo.get() != 0) {
         m_charInfo->m_position = *position;
         m_charInfo->m_rotation = *rotation;
@@ -189,11 +189,11 @@ void Bomb::ResetTransform(const Fn8040Vector3 *position, const UnkRotation3 *rot
     SetTransform(&m_charInfo->m_position, &m_charInfo->m_rotation);
 }
 
-void Bomb::SetTransform(const Fn8040Vector3 *position, const UnkRotation3 *rotation) {
+void Bomb::SetTransform(const Vector3 *position, const UnkRotation3 *rotation) {
     PickupBase::SetTransform(position, rotation);
 
     if (m_model.get() != 0) {
-        Fn8040Matrix34 matrix;
+        Matrix34 matrix;
 
         fn_8040C148(&matrix, &lbl_805E0720);
         fn_8040B59C(&matrix, *position);
@@ -229,8 +229,7 @@ void Bomb::OnCommand(CharCommand &command) {
             m_charInfo->m_position.y += 10.0f;
             fn_800494F8(&m_charInfo->m_rotation, &m_grabMatrix);
 
-            m_charInfo->field_0x18 =
-                fn_8040B618(m_grabMatrix, Fn8040Vector3(0.0f, 100.0f, -150.0f));
+            m_charInfo->field_0x18 = fn_8040B618(m_grabMatrix, Vector3(0.0f, 100.0f, -150.0f));
             m_state = STATE_FLYING;
             m_flags.Set(FLAG_ACCELERATE);
             m_flags.Set(FLAG_MOVING);
@@ -245,7 +244,7 @@ void Bomb::OnCommand(CharCommand &command) {
             fn_8040CE60(&m_charInfo->field_0x24);
             m_charInfo->m_position.y += 10.0f;
 
-            m_charInfo->field_0x18 = fn_8040B618(m_grabMatrix, Fn8040Vector3(0.0f, 100.0f, 0.0f));
+            m_charInfo->field_0x18 = fn_8040B618(m_grabMatrix, Vector3(0.0f, 100.0f, 0.0f));
             m_state = STATE_FLYING;
             m_flags.Set(FLAG_ACCELERATE);
             m_flags.Set(FLAG_MOVING);
@@ -278,7 +277,7 @@ void Bomb::UpdateHeldPosition() {
     m_charInfo->m_position = fn_800496F8(m_grabMatrix);
     PickupBase::SetTransform(&m_charInfo->m_position, &m_charInfo->m_rotation);
 
-    Fn8040Matrix34 matrix;
+    Matrix34 matrix;
 
     fn_8040C148(&matrix, &m_grabMatrix);
     fn_8040B52C(&matrix, 0.0f, 10.0f, 0.0f);
@@ -310,8 +309,8 @@ void Bomb::UpdateMotion(float dt) {
                 dt);
 
     if (m_flags.Test(FLAG_SWEEP)) {
-        Fn8040Vector3 movement = m_charInfo->m_position - m_previousPosition;
-        Fn8040Vector3 position = m_previousPosition;
+        Vector3 movement = m_charInfo->m_position - m_previousPosition;
+        Vector3 position = m_previousPosition;
 
         /* Matching workaround: the world getter is called on its own and its result is unused.
          * The original calls it at this point and discards r3 (USA (GUPE8P) 0x800EE8C0, before
@@ -331,7 +330,7 @@ void Bomb::UpdateMotion(float dt) {
     fn_8040CE60(&m_charInfo->field_0x24);
 }
 
-BombBlast::BombBlast(Task *parent, const Fn8040Vector3 *position) : Task(parent) {
+BombBlast::BombBlast(Task *parent, const Vector3 *position) : Task(parent) {
     m_name = s_name;
     m_position = *position;
 
@@ -341,7 +340,7 @@ BombBlast::BombBlast(Task *parent, const Fn8040Vector3 *position) : Task(parent)
 
     m_handle = fn_8015B8C4(probe);
 
-    Fn8040Vector3 direction(0.0f, 1.0f, 0.0f);
+    Vector3 direction(0.0f, 1.0f, 0.0f);
 
     fn_8015D7DC(&m_position, &direction, 0x19);
     m_state = STATE_START;
@@ -427,7 +426,7 @@ void Bomb::Bomb::Create(UnkGadgetOwner_800C9CD0 *owner) {
     new GadgetPickup::SetPickupBaseTask(parent, owner, unit);
 }
 
-extern "C" void fn_800EDA3C(const Fn8040Vector3 *position, const UnkRotation3 *rotation,
+extern "C" void fn_800EDA3C(const Vector3 *position, const UnkRotation3 *rotation,
                             const boost::weak_ptr<CharInfo> &owner, float radius) {
     boost::shared_ptr<GadgetPickup::PickupBase> unit =
         boost::shared_ptr<GadgetPickup::PickupBase>(new Bomb::Bomb(owner));
@@ -440,7 +439,7 @@ extern "C" void fn_800EDA3C(const Fn8040Vector3 *position, const UnkRotation3 *r
     task->SetRadius(radius);
 }
 
-extern "C" void fn_800ED9E8(const Fn8040Vector3 *position) {
+extern "C" void fn_800ED9E8(const Vector3 *position) {
     new Bomb::BombBlast(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), position);
 }
 

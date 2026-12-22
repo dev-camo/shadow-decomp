@@ -104,16 +104,16 @@ void EggLastMechFeverRing::Update(float dt) {
         return;
     }
 
-    Fn8040Vector3 horizontal(m_param.velocity);
+    Vector3 horizontal(m_param.velocity);
 
     horizontal.y = 0.0f;
     fn_804103E8(&m_param.position, &horizontal, &lbl_805E07A0, 0.3f, dt);
 
-    Fn8040Vector3 vertical(lbl_805E07A0);
+    Vector3 vertical(lbl_805E07A0);
 
     vertical.y = m_param.velocity.y;
 
-    Fn8040Vector3 gravity(0.0f, -100.0f, 0.0f);
+    Vector3 gravity(0.0f, -100.0f, 0.0f);
 
     fn_804103E8(&m_param.position, &vertical, &gravity, 0.0f, dt);
     m_param.velocity = horizontal + vertical;
@@ -191,12 +191,12 @@ void EggLastMechFeverRingGenerator::ThrowRing() {
      * (speed at 0x14, velocity at 0x20), as in ScatteringRing::Create; declared where it is
      * first assigned, the two swap places. Revisit if the original form of these locals is
      * identified. */
-    Fn8040Vector3 velocity;
+    Vector3 velocity;
     float outward = 30.0f * fn_8040EC80(0.3f, 1.0f);
     float upward = 80.0f * fn_8040EC80(1.5f, 2.0f);
-    Fn8040Vector3 speed(0.0f, upward, outward);
+    Vector3 speed(0.0f, upward, outward);
     float yaw = DegreesToRadians(360.0f * fn_8040EE90());
-    Fn8040Matrix34 matrix;
+    Matrix34 matrix;
 
     fn_8040C148(&matrix, &lbl_805E0720);
 

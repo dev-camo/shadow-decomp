@@ -28,7 +28,7 @@
 #include <cstdio>
 #include <cstring>
 
-AccelerateInputCommand::AccelerateInputCommand(const Fn8040Vector3 &vector, int arg1)
+AccelerateInputCommand::AccelerateInputCommand(const Vector3 &vector, int arg1)
     : CharCommand(1, arg1), m_vector(vector) {}
 
 std::string AccelerateInputCommand::fn_801D9CB0() const {
@@ -68,7 +68,7 @@ void SetAngleCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver) {
             info->m_rotation = m_angles;
         } else {
             /* Converts the angles from this command's rotation order to the character info's. */
-            Fn8040Vector4 converted(fn_804102F4(&m_angles, m_order));
+            Quat converted(fn_804102F4(&m_angles, m_order));
             info->m_rotation = fn_80410204(converted, fn_801DBD00(info->field_0x30));
         }
         m_flags |= 2;
@@ -139,7 +139,7 @@ const char *AccelerateCommand::fn_801D9CA8() const {
 DamageCommand::DamageCommand(float arg0, int arg1)
     : CharCommand(7, arg1), field_0x14(arg0), field_0x18(lbl_805E07A0) {}
 
-DamageCommand::DamageCommand(float arg0, const Fn8040Vector3 &vector, int arg1)
+DamageCommand::DamageCommand(float arg0, const Vector3 &vector, int arg1)
     : CharCommand(7, arg1), field_0x14(arg0), field_0x18(vector) {}
 
 const char *DamageCommand::fn_801D9CA8() const {
@@ -160,7 +160,7 @@ std::string SwitchCommand::fn_801D9CB0() const {
     return CharCommand::fn_801D9CB0() + text;
 }
 
-WallJumpCommand::WallJumpCommand(const boost::weak_ptr<CharInfo> &arg0, const Fn8040Vector3 &arg1)
+WallJumpCommand::WallJumpCommand(const boost::weak_ptr<CharInfo> &arg0, const Vector3 &arg1)
     : CharCommand(10, 4), field_0x14(arg0), field_0x1C(arg1) {}
 
 std::string WallJumpCommand::fn_801D9CB0() const {
@@ -173,7 +173,7 @@ const char *WallJumpCommand::fn_801D9CA8() const {
     return "WallJump";
 }
 
-RideCommand::RideCommand(const boost::weak_ptr<CharInfo> &rider, const Fn8040Vector3 *vector)
+RideCommand::RideCommand(const boost::weak_ptr<CharInfo> &rider, const Vector3 *vector)
     : CharCommand(11, 4), m_rider(rider), field_0x1C(*vector) {}
 
 std::string RideCommand::fn_801D9CB0() const {
@@ -186,7 +186,7 @@ const char *RideCommand::fn_801D9CA8() const {
     return "Ride";
 }
 
-LeaveCommand::LeaveCommand(const boost::weak_ptr<CharInfo> &arg0, const Fn8040Vector3 &arg1)
+LeaveCommand::LeaveCommand(const boost::weak_ptr<CharInfo> &arg0, const Vector3 &arg1)
     : CharCommand(12, 4), field_0x14(arg0), field_0x1C(arg1) {}
 
 std::string LeaveCommand::fn_801D9CB0() const {
@@ -229,22 +229,22 @@ const char *RecoverCommand::fn_801D9CA8() const {
     return "Recover";
 }
 
-PickupCommand::PickupCommand(const boost::weak_ptr<CharInfo> &picker, const Fn8040Vector3 &arg1,
-                             float arg2, const Fn8040Vector3 &arg3)
+PickupCommand::PickupCommand(const boost::weak_ptr<CharInfo> &picker, const Vector3 &arg1,
+                             float arg2, const Vector3 &arg3)
     : CharCommand(17, 4), field_0x14(arg1), field_0x20(arg2), m_picker(picker), field_0x2C(arg3) {}
 
 const char *PickupCommand::fn_801D9CA8() const {
     return "Pickup";
 }
 
-CastCommand::CastCommand(const boost::weak_ptr<CharInfo> &arg0, const Fn8040Vector3 &arg1)
+CastCommand::CastCommand(const boost::weak_ptr<CharInfo> &arg0, const Vector3 &arg1)
     : CharCommand(18, 4), field_0x14(arg0), field_0x1C(arg1) {}
 
 const char *CastCommand::fn_801D9CA8() const {
     return "Cast";
 }
 
-ThrowCommand::ThrowCommand(const boost::weak_ptr<CharInfo> &arg0, const Fn8040Vector3 &arg1)
+ThrowCommand::ThrowCommand(const boost::weak_ptr<CharInfo> &arg0, const Vector3 &arg1)
     : CharCommand(19, 4), field_0x14(arg0), field_0x1C(arg1) {}
 
 const char *ThrowCommand::fn_801D9CA8() const {
@@ -328,7 +328,7 @@ const char *SetLightCommand::fn_801D9CA8() const {
     return "SetLight";
 }
 
-GenerateCommand::GenerateCommand(const Fn8040Vector3 &arg0, UnkRotation3 &arg1)
+GenerateCommand::GenerateCommand(const Vector3 &arg0, UnkRotation3 &arg1)
     : CharCommand(0x19, 4), field_0x14(arg0), field_0x20(arg1) {}
 
 const char *GenerateCommand::fn_801D9CA8() const {

@@ -55,7 +55,7 @@ void CameraModeSetCamEdit::UnkSlot3(SonicteamUSA::System::Camera::CameraRequest 
  * original source held the value is not known. Revisit when the original form of these reads is
  * found. */
 void CameraModeSetCamEdit::fn_801C593C() {
-    Fn8040Vector3 end(m_points.m_end);
+    Vector3 end(m_points.m_end);
 
     if (field_0xC0 != 0 &&
         (UnkObjectSingleton_80051734::Instance()->field_0x28[0].field_0x4 & 0x10) == 0x10 &&
@@ -63,8 +63,8 @@ void CameraModeSetCamEdit::fn_801C593C() {
         (UnkObjectSingleton_80051734::Instance()->field_0x28[0].field_0x4 & 0x8000) == 0x8000) {
         float moveX = UnkObjectSingleton_80051734::Instance()->field_0x28[0].field_0x10.x;
         float moveZ = UnkObjectSingleton_80051734::Instance()->field_0x28[0].field_0x10.y;
-        Fn8040Vector3 move(moveX, 0.0f, moveZ);
-        Fn8040Vector3 view = fn_8000A3BC(&m_points);
+        Vector3 move(moveX, 0.0f, moveZ);
+        Vector3 view = fn_8000A3BC(&m_points);
 
         const float halfTurn = 180.0f * (lbl_805FAD38 / 180.0f);
         move = fn_8040D0AC(move, fn_80016260(view.x, view.z) - halfTurn);
@@ -98,16 +98,16 @@ void CameraModeSetCamEdit::fn_801C593C() {
     }
 
     if (field_0xC4 != 0) {
-        Fn8040Vector3 offset(0.0f, 0.0f, field_0xBC);
+        Vector3 offset(0.0f, 0.0f, field_0xBC);
 
         offset = fn_8040D118(offset, field_0xAC.x);
         offset = fn_8040D0AC(offset, field_0xAC.y);
 
-        const Fn8040Vector3 &start = offset + end;
+        const Vector3 &start = offset + end;
 
         fn_8000A5D4(&m_points, &start, &end);
     } else {
-        Fn8040Vector3 direction = m_points.m_start - end;
+        Vector3 direction = m_points.m_start - end;
 
         field_0xBC = fn_8040CF50(direction);
         fn_8040CE74(&direction);
@@ -130,13 +130,13 @@ void CameraModeSetCamEdit::fn_801C593C() {
  * fn_80016260 (0x801C5848), even with a named result. Revisit if the original angle conversion
  * is recovered. */
 void CameraModeSetCamEdit::fn_801C562C() {
-    Fn8040Vector3 end(m_points.m_end);
+    Vector3 end(m_points.m_end);
     int orbit = 0;
     float moveX = UnkObjectSingleton_80051734::Instance()->field_0x28[0].field_0x10.x;
     float moveZ = UnkObjectSingleton_80051734::Instance()->field_0x28[0].field_0x10.y;
     float turnY = UnkObjectSingleton_80051734::Instance()->field_0x28[0].field_0x1C.x;
     float turnX = UnkObjectSingleton_80051734::Instance()->field_0x28[0].field_0x1C.y;
-    Fn8040Vector2 turn(turnY, turnX);
+    Vector2 turn(turnY, turnX);
 
     if (fn_8040CCEC(&turn) > 0.25f ||
         (UnkObjectSingleton_80051734::Instance()->field_0x28[0].flags & 0x10) == 0x10) {
@@ -155,20 +155,20 @@ void CameraModeSetCamEdit::fn_801C562C() {
             field_0xBC += 0.4f * (moveZ * field_0xB8);
         }
 
-        Fn8040Vector3 offset(0.0f, 0.0f, field_0xBC);
+        Vector3 offset(0.0f, 0.0f, field_0xBC);
 
         offset = fn_8040D118(offset, field_0xAC.x);
         offset = fn_8040D0AC(offset, field_0xAC.y);
 
-        const Fn8040Vector3 &start = offset + end;
+        const Vector3 &start = offset + end;
 
         fn_8000A5D4(&m_points, &start, &end);
     } else {
         if ((UnkObjectSingleton_80051734::Instance()->field_0x28[0].field_0x4 & 0x10) == 0x10 &&
             (UnkObjectSingleton_80051734::Instance()->field_0x28[0].field_0x4 & 0x8) == 0x8 &&
             (UnkObjectSingleton_80051734::Instance()->field_0x28[0].field_0x4 & 0x8000) == 0x8000) {
-            Fn8040Vector3 move(moveX, 0.0f, moveZ);
-            Fn8040Vector3 view = fn_8000A3BC(&m_points);
+            Vector3 move(moveX, 0.0f, moveZ);
+            Vector3 view = fn_8000A3BC(&m_points);
 
             const float halfTurn = 180.0f * (lbl_805FAD38 / 180.0f);
             move = fn_8040D0AC(move, fn_80016260(view.x, view.z) - halfTurn);
@@ -180,7 +180,7 @@ void CameraModeSetCamEdit::fn_801C562C() {
             end.y += moveZ * -field_0xB8;
         }
 
-        Fn8040Vector3 direction = m_points.m_start - end;
+        Vector3 direction = m_points.m_start - end;
 
         field_0xBC = fn_8040CF50(direction);
         fn_8040CE74(&direction);

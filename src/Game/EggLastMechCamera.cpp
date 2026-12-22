@@ -38,10 +38,10 @@ class CameraTask : public Task {
 CHECK_SIZEOF(CameraTask, 0x30);
 
 /* The offsets and limits of the Lamborghini camera's two targets (names inferred). */
-static Fn8040Vector3 s_firstOffset = Fn8040Vector3(0.0f, 5.0f, 0.0f);
-static Fn8040Vector2 s_firstLimits = Fn8040Vector2(fn_8005AE20(1.0f), fn_8005AE20(2.0f));
-static Fn8040Vector3 s_secondOffset = Fn8040Vector3(0.0f, 40.0f, 0.0f);
-static Fn8040Vector2 s_secondLimits = Fn8040Vector2(fn_8005AE20(6.0f), fn_8005AE20(1.0f));
+static Vector3 s_firstOffset = Vector3(0.0f, 5.0f, 0.0f);
+static Vector2 s_firstLimits = Vector2(fn_8005AE20(1.0f), fn_8005AE20(2.0f));
+static Vector3 s_secondOffset = Vector3(0.0f, 40.0f, 0.0f);
+static Vector2 s_secondLimits = Vector2(fn_8005AE20(6.0f), fn_8005AE20(1.0f));
 
 CameraTask::CameraTask(EggLastMechCamera *camera)
     : Task(UnkTaskManager_8001C4F8::Instance()->GetLayer(15)), m_owner(0), m_camera(camera) {
@@ -104,8 +104,7 @@ EggLastMechCamera::~EggLastMechCamera() {
     }
 }
 
-void EggLastMechCamera::fn_8031309C(int id, const Fn8040Vector3 &position,
-                                    const UnkRotation3 &rotation) {
+void EggLastMechCamera::fn_8031309C(int id, const Vector3 &position, const UnkRotation3 &rotation) {
     m_motion = static_cast<UnkCameraMotion_80012510 *>(
         UnkResourceManager_800122D4::Instance()->GetChunk(RESOURCE_BOSS, id));
     if (m_motion != 0) {
@@ -151,7 +150,7 @@ void EggLastMechCamera::fn_803129C4(float dt) {
 bool EggLastMechCamera::fn_80312888() {
     if (!m_mech->fn_802FB1B8().expired()) {
         boost::shared_ptr<CharInfo> player = m_mech->fn_802FB1B8().lock();
-        Fn8040Vector3 position(player->m_position);
+        Vector3 position(player->m_position);
         position.y = 0.0f;
         if (!m_stopped) {
             if (fn_8040CF2C(position) < m_stopDistanceSquared) {

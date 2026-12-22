@@ -57,8 +57,8 @@ static const Vehicle::GunLiftSpeeds s_speeds[2] = {
 /* Points in the gun's space (names inferred): Update starts the shots at the first, and
  * OnCameraUpdate places the camera at the second and aims it at the first moved by (0, 1, 0)
  * turned by the gun's rotation. */
-static Fn8040Vector3 s_muzzleOffset(0.0f, 2.92f, -55.491f);
-static Fn8040Vector3 s_cameraOffset(0.0f, 13.039f, 0.3f);
+static Vector3 s_muzzleOffset(0.0f, 2.92f, -55.491f);
+static Vector3 s_cameraOffset(0.0f, 13.039f, 0.3f);
 
 namespace Vehicle {
 
@@ -154,13 +154,13 @@ void GunLift::fn_801B634C() {
     m_camera->m_callback = CameraUpdateCallback(boost::bind(&GunLift::OnCameraUpdate, this, _1));
 }
 
-void GunLift::SetPosition(const Fn8040Vector3 *position, const UnkRotation3 *rotation) {
+void GunLift::SetPosition(const Vector3 *position, const UnkRotation3 *rotation) {
     SetUpPath(position);
     UpdateMatrices(0.0f);
 }
 
-void GunLift::GetPosition(Fn8040Vector3 *position, UnkRotation3 *rotation) {
-    Fn8040Matrix34 matrix;
+void GunLift::GetPosition(Vector3 *position, UnkRotation3 *rotation) {
+    Matrix34 matrix;
 
     fn_8040C148(&matrix, &lbl_805E0720);
     fn_80169EF0(&matrix, m_turretModel, 1, 10);
@@ -352,8 +352,8 @@ void GunLift::Update(float dt) {
     UpdateMatrices(dt);
 
     if (field_0x70.Test(0)) {
-        Fn8040Vector3 muzzle;
-        Fn8040Vector3 direction(0.0f, 0.0f, -1.0f);
+        Vector3 muzzle;
+        Vector3 direction(0.0f, 0.0f, -1.0f);
 
         muzzle = m_gunMatrix * s_muzzleOffset;
         direction = fn_8040B618(m_gunMatrix, direction);
@@ -365,7 +365,7 @@ void GunLift::Update(float dt) {
             boost::shared_ptr<EffectElement> effect = m_effect.lock();
 
             if (effect) {
-                Fn8040Matrix34 matrix(m_gunMatrix);
+                Matrix34 matrix(m_gunMatrix);
 
                 fn_8040FA20(&matrix, result.field_0x0);
                 effect->ClearFlags(Effect::System::ELEMENT_FLAG_8);
@@ -409,7 +409,7 @@ static bool fn_8031675C(const UnkPathFilterRecord_8001CDA0 *record) {
     return (record->field_0x0 & 0x400000) != 0;
 }
 
-void GunLift::SetUpPath(const Fn8040Vector3 *position) {
+void GunLift::SetUpPath(const Vector3 *position) {
     UnkPathManager_8001B494::Instance()->fn_8001CDA0(&m_path, 0.0f, position, &lbl_805E07A0, 0,
                                                      fn_8031675C, 0);
 
@@ -420,7 +420,7 @@ void GunLift::SetUpPath(const Fn8040Vector3 *position) {
 
 void GunLift::UpdateMatrices(float dt) {
     if (fn_800ABDCC(&m_path)) {
-        Fn8040Vector3 previous(m_liftInfo->m_position);
+        Vector3 previous(m_liftInfo->m_position);
 
         m_liftInfo->m_position = m_path.fn_80018634();
         m_liftInfo->m_rotation = m_path.fn_80018434(1, 0);
@@ -432,7 +432,7 @@ void GunLift::UpdateMatrices(float dt) {
             m_liftInfo->field_0x18 = m_liftInfo->field_0x18 * (1.0f / dt);
         }
 
-        Fn8040Matrix34 matrix;
+        Matrix34 matrix;
 
         fn_8040C148(&matrix, &lbl_805E0720);
         fn_8040B59C(&matrix, m_liftInfo->m_position);
@@ -440,7 +440,7 @@ void GunLift::UpdateMatrices(float dt) {
         m_liftModel->fn_801633DC(&matrix);
     }
 
-    Fn8040Matrix34 matrix;
+    Matrix34 matrix;
 
     fn_8040C148(&matrix, &lbl_805E0720);
     fn_80169EF0(&matrix, m_liftModel, 0, 1);
@@ -515,16 +515,16 @@ void GunLift::OnCommand(CharCommand *command) {
 
 void GunLift::OnCameraUpdate(CameraUpdateEventArgs &args) {
     if (m_camera.get() != 0) {
-        Fn8040Vector3 eye;
+        Vector3 eye;
 
         eye = m_gunMatrix * s_cameraOffset;
         fn_8000DB78(m_camera.get(), &eye);
 
-        Fn8040Vector3 target;
+        Vector3 target;
 
         target = m_gunMatrix * s_muzzleOffset;
 
-        Fn8040Vector3 up(0.0f, 1.0f, 0.0f);
+        Vector3 up(0.0f, 1.0f, 0.0f);
 
         up = fn_8040B618(m_gunMatrix, up);
         AddVector(&target, up);
@@ -541,7 +541,7 @@ void GunLift::OnAttack(AttackCallbackParam &param) {
         boost::shared_ptr<CharInfo> character = fn_801B67C4().lock();
 
         if (character) {
-            character->fn_801DC980(new DamageCommand(1.0f, Fn8040Vector3(0.0f, 1.0f, 0.0f), 4));
+            character->fn_801DC980(new DamageCommand(1.0f, Vector3(0.0f, 1.0f, 0.0f), 4));
         }
         m_turretTarget->fn_80167448(0x1F5);
     }

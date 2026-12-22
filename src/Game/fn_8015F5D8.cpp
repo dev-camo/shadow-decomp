@@ -14,9 +14,9 @@ int fn_8015F6EC(boost::shared_ptr<CharInfo> target, int arg0, int arg1, int arg2
     return 1;
 }
 
-void fn_8015F5D8(const Fn8040Vector3 *center, float halfLength) {
-    Fn8040Vector3 start;
-    Fn8040Vector3 end;
+void fn_8015F5D8(const Vector3 *center, float halfLength) {
+    Vector3 start;
+    Vector3 end;
 
     start = end = *center;
     start.x -= halfLength;

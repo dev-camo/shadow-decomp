@@ -48,13 +48,13 @@ class WeaponVacuumBase;
  * would. */
 class SetPositionCommand : public CharCommand {
   public:
-    SetPositionCommand(const Fn8040Vector3 &position, int arg1)
+    SetPositionCommand(const Vector3 &position, int arg1)
         : CharCommand(2, arg1), m_position(position) {}
     virtual void fn_801D9CFC(boost::weak_ptr<CharInfo> receiver); /* 0x801DBD84 */
     virtual std::string fn_801D9CB0() const;                      /* 0x801DBD10 */
     virtual const char *fn_801D9CA8() const;                      /* 0x801DBD04 */
 
-    /* 0x14 */ Fn8040Vector3 m_position;
+    /* 0x14 */ Vector3 m_position;
 };
 CHECK_SIZEOF(SetPositionCommand, 0x20);
 
@@ -64,13 +64,13 @@ CHECK_SIZEOF(SetPositionCommand, 0x20);
  * uses because its body calls the vector's inline copy constructor. */
 class SetVelocityCommand : public CharCommand {
   public:
-    SetVelocityCommand(const Fn8040Vector3 *velocity, int arg1)
+    SetVelocityCommand(const Vector3 *velocity, int arg1)
         : CharCommand(5, arg1), m_velocity(*velocity) {}
     virtual void fn_801D9CFC(boost::weak_ptr<CharInfo> receiver); /* 0x801DBA50 */
     virtual std::string fn_801D9CB0() const;                      /* 0x801DB9DC */
     virtual const char *fn_801D9CA8() const;                      /* 0x801DB9D0 */
 
-    /* 0x14 */ Fn8040Vector3 m_velocity;
+    /* 0x14 */ Vector3 m_velocity;
 };
 CHECK_SIZEOF(SetVelocityCommand, 0x20);
 
@@ -90,11 +90,11 @@ CHECK_SIZEOF(ClrVelocityCommand, 0x14);
  * roll of its ride by the length of the vector and its direction. */
 class AccelerateInputCommand : public CharCommand {
   public:
-    AccelerateInputCommand(const Fn8040Vector3 &vector, int arg1);
+    AccelerateInputCommand(const Vector3 &vector, int arg1);
     virtual std::string fn_801D9CB0() const; /* 0x801DBE10 */
     virtual const char *fn_801D9CA8() const; /* 0x801DBE04 */
 
-    /* 0x14 */ Fn8040Vector3 m_vector;
+    /* 0x14 */ Vector3 m_vector;
 };
 CHECK_SIZEOF(AccelerateInputCommand, 0x20);
 
@@ -128,13 +128,13 @@ CHECK_SIZEOF(SetTransparentCommand, 0x20);
  * expression would. */
 class AccelerateCommand : public CharCommand {
   public:
-    AccelerateCommand(const Fn8040Vector3 &acceleration, int arg1)
+    AccelerateCommand(const Vector3 &acceleration, int arg1)
         : CharCommand(6, arg1), m_acceleration(acceleration) {}
     virtual void fn_801D9CFC(boost::weak_ptr<CharInfo> receiver); /* 0x801DB948 */
     virtual std::string fn_801D9CB0() const;                      /* 0x801DB8D4 */
     virtual const char *fn_801D9CA8() const;                      /* 0x801DB8C8 */
 
-    /* 0x14 */ Fn8040Vector3 m_acceleration;
+    /* 0x14 */ Vector3 m_acceleration;
 };
 CHECK_SIZEOF(AccelerateCommand, 0x20);
 
@@ -210,12 +210,12 @@ CHECK_SIZEOF(DeadCommand, 0x14);
 class WallJumpCommand : public CharCommand {
   public:
     /* The const references are inferred. */
-    WallJumpCommand(const boost::weak_ptr<CharInfo> &arg0, const Fn8040Vector3 &arg1);
+    WallJumpCommand(const boost::weak_ptr<CharInfo> &arg0, const Vector3 &arg1);
     virtual std::string fn_801D9CB0() const; /* 0x801DB6A8 */
     virtual const char *fn_801D9CA8() const; /* 0x801DB69C */
 
     /* 0x14 */ boost::weak_ptr<CharInfo> field_0x14;
-    /* 0x1C */ Fn8040Vector3 field_0x1C;
+    /* 0x1C */ Vector3 field_0x1C;
 };
 CHECK_SIZEOF(WallJumpCommand, 0x28);
 
@@ -320,14 +320,14 @@ CHECK_SIZEOF(StreamCommand, 0x18);
  * temporary, which a const reference would also produce. */
 class TouchHangCommand : public PlayerCommand {
   public:
-    TouchHangCommand(boost::weak_ptr<CharInfo> target, const Fn8040Vector3 *position,
+    TouchHangCommand(boost::weak_ptr<CharInfo> target, const Vector3 *position,
                      const UnkRotation3 *angles, int arg3, int arg4)
         : PlayerCommand(0x112, arg4), m_target(target), field_0x1C(position), field_0x20(angles),
           field_0x24(arg3) {}
     virtual void fn_801D9CFC(boost::weak_ptr<CharInfo> receiver); /* 0x8009BD80 */
 
     /* 0x14 */ boost::weak_ptr<CharInfo> m_target;
-    /* 0x1C */ const Fn8040Vector3 *field_0x1C;
+    /* 0x1C */ const Vector3 *field_0x1C;
     /* 0x20 */ const UnkRotation3 *field_0x20;
     /* 0x24 */ int field_0x24;
 };
@@ -375,11 +375,11 @@ CHECK_SIZEOF(GetItemCommand, 0x20);
  * and their "nocontrol time (sec)" parameter (meanings inferred from that use). */
 class ActingAccelerateCommand : public PlayerCommand {
   public:
-    ActingAccelerateCommand(const Fn8040Vector3 *vector, float seconds);
+    ActingAccelerateCommand(const Vector3 *vector, float seconds);
     virtual void fn_801D9CFC(boost::weak_ptr<CharInfo> receiver); /* 0x80099B18 */
 
     /* 0x14 */ float m_seconds;
-    /* 0x18 */ Fn8040Vector3 m_vector;
+    /* 0x18 */ Vector3 m_vector;
 };
 CHECK_SIZEOF(ActingAccelerateCommand, 0x24);
 
@@ -417,7 +417,7 @@ CHECK_SIZEOF(CancelBehaviorCommand, 0x14);
  * when it lets it go (meanings inferred from the names). */
 class StartExternalControlCommand : public PlayerCommand {
   public:
-    StartExternalControlCommand(boost::weak_ptr<CharInfo> target, const Fn8040Vector3 *position,
+    StartExternalControlCommand(boost::weak_ptr<CharInfo> target, const Vector3 *position,
                                 const UnkRotation3 *angles, int arg3, int arg4)
         : PlayerCommand(0x12B, arg4), m_target(target), m_position(position), m_angles(angles),
           field_0x24(arg3) {}
@@ -426,7 +426,7 @@ class StartExternalControlCommand : public PlayerCommand {
     virtual void fn_801D9CFC(boost::weak_ptr<CharInfo> receiver); /* 0x8009A414 */
 
     /* 0x14 */ boost::weak_ptr<CharInfo> m_target;
-    /* 0x1C */ const Fn8040Vector3 *m_position;
+    /* 0x1C */ const Vector3 *m_position;
     /* 0x20 */ const UnkRotation3 *m_angles;
     /* 0x24 */ int field_0x24;
 };
@@ -476,12 +476,12 @@ CHECK_SIZEOF(SetExternalMotionCommand, 0x24);
  * by address; the bytes do not show whether as a pointer or a reference. */
 class SetGravityCommand : public PlayerCommand {
   public:
-    SetGravityCommand(const Fn8040Vector3 *direction, int arg1);
+    SetGravityCommand(const Vector3 *direction, int arg1);
     virtual ~SetGravityCommand();
     virtual void fn_801D9CFC(boost::weak_ptr<CharInfo> receiver); /* 0x8009A298 */
     virtual std::string fn_801D9CB0() const;                      /* 0x8009A224 */
 
-    /* 0x14 */ Fn8040Vector3 m_direction;
+    /* 0x14 */ Vector3 m_direction;
 };
 CHECK_SIZEOF(SetGravityCommand, 0x20);
 
@@ -561,11 +561,11 @@ CHECK_SIZEOF(EndExternalControlCommand, 0x14);
  * not expanded at its uses because its body calls the vector's inline copy constructor. */
 class HomingJumpCommand : public PlayerCommand {
   public:
-    HomingJumpCommand(const Fn8040Vector3 &vector, int arg1)
+    HomingJumpCommand(const Vector3 &vector, int arg1)
         : PlayerCommand(0x10B, arg1), m_vector(vector) {}
     virtual void fn_801D9CFC(boost::weak_ptr<CharInfo> receiver); /* 0x8009C4FC */
 
-    /* 0x14 */ Fn8040Vector3 m_vector;
+    /* 0x14 */ Vector3 m_vector;
 };
 CHECK_SIZEOF(HomingJumpCommand, 0x20);
 
@@ -578,14 +578,14 @@ CHECK_SIZEOF(HomingJumpCommand, 0x20);
  * const reference is inferred. */
 class RideCommand : public CharCommand {
   public:
-    /* vector must not be null: the constructor passes it to Fn8040Vector3's copy constructor
+    /* vector must not be null: the constructor passes it to Vector3's copy constructor
      * without a check (0x801DB680). */
-    RideCommand(const boost::weak_ptr<CharInfo> &rider, const Fn8040Vector3 *vector);
+    RideCommand(const boost::weak_ptr<CharInfo> &rider, const Vector3 *vector);
     virtual std::string fn_801D9CB0() const; /* 0x801DB5C4 */
     virtual const char *fn_801D9CA8() const; /* 0x801DB5BC */
 
     /* 0x14 */ boost::weak_ptr<CharInfo> m_rider;
-    /* 0x1C */ Fn8040Vector3 field_0x1C;
+    /* 0x1C */ Vector3 field_0x1C;
 };
 CHECK_SIZEOF(RideCommand, 0x28);
 
@@ -618,11 +618,11 @@ CHECK_SIZEOF(TouchLineCommand, 0x24);
  * the const reference follows AirSaucer's call, which passes a named vector. */
 class SetLookAtPositionCommand : public PlayerCommand {
   public:
-    SetLookAtPositionCommand(const Fn8040Vector3 &position, float arg1);
+    SetLookAtPositionCommand(const Vector3 &position, float arg1);
     virtual ~SetLookAtPositionCommand();
     virtual void fn_801D9CFC(boost::weak_ptr<CharInfo> receiver); /* 0x80099C60 */
 
-    /* 0x14 */ Fn8040Vector3 m_position;
+    /* 0x14 */ Vector3 m_position;
     /* 0x20 */ float field_0x20;
 };
 CHECK_SIZEOF(SetLookAtPositionCommand, 0x24);
@@ -663,12 +663,12 @@ class StartJumpCommand : public PlayerCommand {
      * squared length of direction is below 0.0001 (behaviour from its body; the parameter name and
      * the reference spelling are inferred). Among its callers, the BatteryBlackKiller vehicle
      * sends it with 4. */
-    StartJumpCommand(const Fn8040Vector3 &direction, int arg1);
+    StartJumpCommand(const Vector3 &direction, int arg1);
     StartJumpCommand(int arg1);
     virtual void fn_801D9CFC(boost::weak_ptr<CharInfo> receiver); /* 0x8009C850 */
     virtual std::string fn_801D9CB0() const;                      /* 0x8009C7DC */
 
-    /* 0x14 */ Fn8040Vector3 field_0x14;
+    /* 0x14 */ Vector3 field_0x14;
 };
 CHECK_SIZEOF(StartJumpCommand, 0x20);
 
@@ -776,11 +776,11 @@ class DamageCommand : public CharCommand {
     /* The constructor at 0x801DB804 does the same, but copy-constructs vector at 0x18 instead of
      * the zero vector. The GunLift vehicle sends it with 1.0f, (0, 1, 0) and 4. The order of the
      * float and the other parameters and the reference spelling are inferred. */
-    DamageCommand(float arg0, const Fn8040Vector3 &vector, int arg1);
+    DamageCommand(float arg0, const Vector3 &vector, int arg1);
     virtual const char *fn_801D9CA8() const; /* 0x801DB7FC */
 
     /* 0x14 */ float field_0x14;
-    /* 0x18 */ Fn8040Vector3 field_0x18;
+    /* 0x18 */ Vector3 field_0x18;
 };
 CHECK_SIZEOF(DamageCommand, 0x24);
 
@@ -842,14 +842,14 @@ class PickupCommand : public CharCommand {
   public:
     /* The float arrives in f1, so its place among the parameters is inferred, and so are the
      * const references. */
-    PickupCommand(const boost::weak_ptr<CharInfo> &picker, const Fn8040Vector3 &arg1, float arg2,
-                  const Fn8040Vector3 &arg3);
+    PickupCommand(const boost::weak_ptr<CharInfo> &picker, const Vector3 &arg1, float arg2,
+                  const Vector3 &arg3);
     virtual const char *fn_801D9CA8() const; /* 0x801DB264 */
 
-    /* 0x14 */ Fn8040Vector3 field_0x14;
+    /* 0x14 */ Vector3 field_0x14;
     /* 0x20 */ float field_0x20;
     /* 0x24 */ boost::weak_ptr<CharInfo> m_picker;
-    /* 0x2C */ Fn8040Vector3 field_0x2C;
+    /* 0x2C */ Vector3 field_0x2C;
 };
 CHECK_SIZEOF(PickupCommand, 0x38);
 
@@ -859,11 +859,11 @@ CHECK_SIZEOF(PickupCommand, 0x38);
 class CastCommand : public CharCommand {
   public:
     /* The const references are inferred. */
-    CastCommand(const boost::weak_ptr<CharInfo> &arg0, const Fn8040Vector3 &arg1);
+    CastCommand(const boost::weak_ptr<CharInfo> &arg0, const Vector3 &arg1);
     virtual const char *fn_801D9CA8() const; /* 0x801DB1F8 */
 
     /* 0x14 */ boost::weak_ptr<CharInfo> field_0x14;
-    /* 0x1C */ Fn8040Vector3 field_0x1C;
+    /* 0x1C */ Vector3 field_0x1C;
 };
 CHECK_SIZEOF(CastCommand, 0x28);
 
@@ -873,11 +873,11 @@ CHECK_SIZEOF(CastCommand, 0x28);
 class ThrowCommand : public CharCommand {
   public:
     /* The const references are inferred. */
-    ThrowCommand(const boost::weak_ptr<CharInfo> &arg0, const Fn8040Vector3 &arg1);
+    ThrowCommand(const boost::weak_ptr<CharInfo> &arg0, const Vector3 &arg1);
     virtual const char *fn_801D9CA8() const; /* 0x801DB18C */
 
     /* 0x14 */ boost::weak_ptr<CharInfo> field_0x14;
-    /* 0x1C */ Fn8040Vector3 field_0x1C;
+    /* 0x1C */ Vector3 field_0x1C;
 };
 CHECK_SIZEOF(ThrowCommand, 0x28);
 
@@ -933,10 +933,10 @@ CHECK_SIZEOF(ReleaseCommand, 0x1C);
  * that it has just filled in. */
 class GenerateCommand : public CharCommand {
   public:
-    GenerateCommand(const Fn8040Vector3 &arg0, UnkRotation3 &arg1);
+    GenerateCommand(const Vector3 &arg0, UnkRotation3 &arg1);
     virtual const char *fn_801D9CA8() const; /* 0x801DA9D8 */
 
-    /* 0x14 */ Fn8040Vector3 field_0x14;
+    /* 0x14 */ Vector3 field_0x14;
     /* 0x20 */ UnkRotation3 field_0x20;
 };
 CHECK_SIZEOF(GenerateCommand, 0x2C);
@@ -975,12 +975,12 @@ CHECK_SIZEOF(CancelCommand, 0x1C);
  * to a character info to 0x14 and a vector to 0x1C. The const references are inferred. */
 class LeaveCommand : public CharCommand {
   public:
-    LeaveCommand(const boost::weak_ptr<CharInfo> &arg0, const Fn8040Vector3 &arg1);
+    LeaveCommand(const boost::weak_ptr<CharInfo> &arg0, const Vector3 &arg1);
     virtual std::string fn_801D9CB0() const; /* 0x801DB4E4 */
     virtual const char *fn_801D9CA8() const; /* 0x801DB4DC */
 
     /* 0x14 */ boost::weak_ptr<CharInfo> field_0x14;
-    /* 0x1C */ Fn8040Vector3 field_0x1C;
+    /* 0x1C */ Vector3 field_0x1C;
 };
 CHECK_SIZEOF(LeaveCommand, 0x28);
 

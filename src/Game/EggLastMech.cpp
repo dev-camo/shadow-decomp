@@ -227,9 +227,9 @@ void EggLastMech::Update(float dt) {
     fn_800BE2DC(m_health / 150.0f);
     field_0x105 = false;
 
-    Fn8040Vector3 position(m_position);
+    Vector3 position(m_position);
     position.y = 0.1f;
-    fn_80356400(position, Fn8040Vector3(0.0f, 1.0f, 0.0f), 25.0f);
+    fn_80356400(position, Vector3(0.0f, 1.0f, 0.0f), 25.0f);
 }
 
 void UnkStateMachine_802FD008::fn_802FD008(EggLastMechAIStateBase *state, std::intptr_t arg) {
@@ -421,7 +421,7 @@ void EggLastMech::fn_802FB8DC(AttackCallbackParam &param) {
 
     if (param.field_0x54 == 1) {
         fn_802FB7BC(param);
-        Fn8040Vector3 angles(lbl_805E07A0);
+        Vector3 angles(lbl_805E07A0);
         fn_8003B9E8(param.field_0x40, &angles.x, &angles.y);
         fn_801D2AFC(0, param.field_0x18, &angles, 0x225, field_0x60 + 1);
     } else {
@@ -516,13 +516,13 @@ Unk801A4430 *EggLastMech::fn_802FB5F4() {
     return m_model->fn_802CD588();
 }
 
-Fn8040Matrix34 *EggLastMech::fn_802FB5C0(unsigned int nodeId) {
+Matrix34 *EggLastMech::fn_802FB5C0(unsigned int nodeId) {
     return fn_802FB5F4()->fn_801A46E4(nodeId);
 }
 
 /* The vector from the boss to m_player's position, or the zero vector when m_player no longer
  * exists. */
-Fn8040Vector3 EggLastMech::fn_802FB504() {
+Vector3 EggLastMech::fn_802FB504() {
     if (boost::shared_ptr<CharInfo> player = fn_802FB1B8().lock()) {
         return player->m_position - m_position;
     }
@@ -562,10 +562,10 @@ void EggLastMech::fn_802FADB4(int kind, int index) {
             lockon->fn_80061054(target);
             lockon->fn_80060F70();
 
-            Fn8040Matrix34 *frame = m_model->fn_802CD560(s_shotFrames[index]);
-            Fn8040Vector3 position;
+            Matrix34 *frame = m_model->fn_802CD560(s_shotFrames[index]);
+            Vector3 position;
             fn_8040FAA0(&position, frame);
-            Fn8040Vector3 direction(0.0f, 0.0f, 1.0f);
+            Vector3 direction(0.0f, 0.0f, 1.0f);
             direction = fn_8040B618(*frame, direction);
             /* The argument is an int: passing the bool kind == 1 masks it to 8 bits (rlwinm)
              * where the original only shifts the comparison result (srwi). */
@@ -582,11 +582,11 @@ void EggLastMech::fn_802FADB4(int kind, int index) {
  * (0, 100, 0) plus half of field_0x18 when arg is 1, 10, true and 20 in field_0x1C) to
  * fn_80209B58 under task layer 14, and plays sound 0x6037 at that position. */
 void EggLastMech::fn_802FACE8(int arg) {
-    Fn8040Vector3 offset(0.0f, 100.0f, 0.0f);
+    Vector3 offset(0.0f, 100.0f, 0.0f);
     if (arg == 1) {
         AddVector(&offset, field_0x18 * 0.5f);
     }
-    Fn8040Vector3 position = m_model->fn_802CD508(kTargetFrame);
+    Vector3 position = m_model->fn_802CD508(kTargetFrame);
     UnkParams_80145B58 params(position, offset, 10.0f, true);
     params.field_0x1C = 20.0f;
     fn_80209B58(UnkTaskManager_8001C4F8::Instance()->GetLayer(14), 2, &params);

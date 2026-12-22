@@ -47,7 +47,7 @@ bool fn_8006DC80(const UnkProbeFilterRecord *record) {
     return (record->flags & 0x1A93) != 0;
 }
 
-Fn8040Vector3 fn_8006DA60(const boost::weak_ptr<PlayerBase> &weakPlayer, int index) {
+Vector3 fn_8006DA60(const boost::weak_ptr<PlayerBase> &weakPlayer, int index) {
     RwV3d offsets[4] = {};
     offsets[0].x = 15.0f;
     offsets[0].y = 20.0f;
@@ -66,9 +66,9 @@ Fn8040Vector3 fn_8006DA60(const boost::weak_ptr<PlayerBase> &weakPlayer, int ind
     if (npc) {
         boost::shared_ptr<PlayerBase> target = npc->fn_8007363C().lock();
         if (target) {
-            Fn8040Vector3 offset;
-            offset = fn_80079628(
-                target.get(), Fn8040Vector3(offsets[index].x, offsets[index].y, offsets[index].z));
+            Vector3 offset;
+            offset = fn_80079628(target.get(),
+                                 Vector3(offsets[index].x, offsets[index].y, offsets[index].z));
             return target->m_position + offset;
         }
         return npc->m_position;
@@ -84,7 +84,7 @@ class NpcRestartFollow : public ControlBase {
     virtual void fn_8009E17C(int nextId);
     virtual void Update(float dt);
 
-    bool fn_8006D3B4(const boost::shared_ptr<PlayerBase> &target, Fn8040Vector3 *outPos);
+    bool fn_8006D3B4(const boost::shared_ptr<PlayerBase> &target, Vector3 *outPos);
     void fn_8006D360();
     void fn_8006D2B0();
 
@@ -122,7 +122,7 @@ void NpcRestartFollow::Update(float) {
             fn_8006D360();
             return;
         }
-        Fn8040Vector3 pos;
+        Vector3 pos;
         if (fn_8006D3B4(target, &pos)) {
             fn_800B8000(boost::weak_ptr<CharInfo>(m_player->field_0x260), pos, target->m_rotation);
             m_npc->field_0xE8 = target->field_0xE8;
@@ -131,8 +131,7 @@ void NpcRestartFollow::Update(float) {
     }
 }
 
-bool NpcRestartFollow::fn_8006D3B4(const boost::shared_ptr<PlayerBase> &target,
-                                   Fn8040Vector3 *outPos) {
+bool NpcRestartFollow::fn_8006D3B4(const boost::shared_ptr<PlayerBase> &target, Vector3 *outPos) {
     if (!fn_8006CD78(target->field_0xA8.field_0x0, 2)) {
         return false;
     }
@@ -143,7 +142,7 @@ bool NpcRestartFollow::fn_8006D3B4(const boost::shared_ptr<PlayerBase> &target,
         return false;
     }
     for (int i = 0; i < 4; i++) {
-        Fn8040Vector3 cand = fn_8006DA60(m_player->field_0x260, i);
+        Vector3 cand = fn_8006DA60(m_player->field_0x260, i);
         UnkPlayerRecord_800A2FC8 rec;
         fn_800935B4(&rec, cand, m_npc->field_0xE8 * -50.0f, NULL);
         if (rec.field_0x24 != 0) {

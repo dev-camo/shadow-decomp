@@ -60,7 +60,7 @@ class RainEffect : public Gadget {
 
     static const char *s_name;
 
-    /* 0x30 */ Fn8040Vector3 m_position;
+    /* 0x30 */ Vector3 m_position;
     /* 0x3C */ UnkRotation3 m_rotation;
     /* 0x48 */ boost::shared_ptr<CharaColliBase> m_probe;
     /* 0x50 */ boost::shared_ptr<GadgetModelInfo> m_model;
@@ -84,7 +84,7 @@ RainEffect::RainEffect(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
     m_model->fn_80162790();
     ReadOwner(owner);
 
-    Fn8040Vector3 halfExtents(m_params.width, m_params.height, m_params.depth);
+    Vector3 halfExtents(m_params.width, m_params.height, m_params.depth);
 
     m_probe =
         fn_800C7D04(WorldSingleton::Instance(), m_position, halfExtents, m_rotation, 0, 0, 0xE, 0,
@@ -169,15 +169,15 @@ void RainEffect::UpdateModelMatrix() {
      * corresponding camera view window component times the distance. The camera must be live
      * (behaviour inferred). */
     float distance = 1.1f;
-    Fn8040Matrix34 matrix;
-    Fn8040Vector3 matrixPosition;
+    Matrix34 matrix;
+    Vector3 matrixPosition;
 
     fn_8040C148(&matrix, GetEntryMatrix(UnkManager_80009548::Instance(), 0));
     fn_8040FAA0(&matrixPosition, &matrix);
-    Fn8040Vector3 direction = *fn_800101F8(UnkManager_80009548::Instance(), 0) - matrixPosition;
+    Vector3 direction = *fn_800101F8(UnkManager_80009548::Instance(), 0) - matrixPosition;
     fn_8040CE74(&direction);
     fn_8040CE38(&direction, distance);
-    const Fn8040Vector3 &modelPosition = matrixPosition + direction;
+    const Vector3 &modelPosition = matrixPosition + direction;
     fn_8040FA20(&matrix, modelPosition);
 
     RwCamera *camera = UnkSingleton_8000DCC0::Instance()->field_0x0;

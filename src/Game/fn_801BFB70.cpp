@@ -92,14 +92,14 @@ static bool IsProbeTarget(const UnkProbeFilterRecord *record) {
  * directly in the loop or using a reference return and a reference local changes
  * 21 words. Assigning the node in the condition changes seven. Revisit when the
  * original iterator interface is known. */
-static bool fn_801BFFD8(Vehicle::TVehicleBase *vehicle, u32 mask, Fn8040Vector3 *position,
-                        Fn8040Vector3 *movement, bool slide, boost::weak_ptr<CharInfo> *hitOwner,
+static bool fn_801BFFD8(Vehicle::TVehicleBase *vehicle, u32 mask, Vector3 *position,
+                        Vector3 *movement, bool slide, boost::weak_ptr<CharInfo> *hitOwner,
                         int maxHits, float radius) {
     UnkWorld_80020D40 *world = ProbeWorldSingleton::Instance();
     CollisionResultList *hits;
     CollisionResultList *previousHits = 0;
     UnkSphere_80021C04 sphere(position, radius);
-    Fn8040Vector3 motion(*movement);
+    Vector3 motion(*movement);
     UnkProbeContext_801BFF9C context;
 
     context.mask = mask;
@@ -116,7 +116,7 @@ static bool fn_801BFFD8(Vehicle::TVehicleBase *vehicle, u32 mask, Fn8040Vector3 
     bool again;
     do {
         again = false;
-        Fn8040Vector3 start(motion);
+        Vector3 start(motion);
 
         /* The previous pass's list is passed on and deleted after the call. */
         hits = fn_80021934(world, &sphere, &motion, 3, 1, previousHits, IsProbeTarget,
@@ -132,17 +132,17 @@ static bool fn_801BFFD8(Vehicle::TVehicleBase *vehicle, u32 mask, Fn8040Vector3 
 
         if (hits != 0) {
             hit = true;
-            Fn8040Vector3 remaining = start - motion;
-            Fn8040Vector3 push(0.0f, 0.0f, 0.0f);
+            Vector3 remaining = start - motion;
+            Vector3 push(0.0f, 0.0f, 0.0f);
             float pushCount = 0.0f;
 
             for (UnkProbeIterator_80027374 iterator = hits->fn_8001EE04();
                  iterator != hits->fn_8001EDEC(); fn_80027374(&iterator, 0)) {
                 CollisionResult *node = *iterator;
                 UnkProbeHit_8001E9BC *probeHit = node->hit;
-                Fn8040Vector3 normal(*fn_800266D4(probeHit));
+                Vector3 normal(*fn_800266D4(probeHit));
                 /* Copied but not used afterwards, as in the original (0x801C0190). */
-                Fn8040Vector3 hitVector(*fn_8001E9C4(probeHit));
+                Vector3 hitVector(*fn_8001E9C4(probeHit));
 
                 float remainingAlong = fn_8040CF90(normal, remaining);
                 if (remainingAlong <= 0.0f) {
@@ -150,8 +150,8 @@ static bool fn_801BFFD8(Vehicle::TVehicleBase *vehicle, u32 mask, Fn8040Vector3 
                 }
 
                 if (fn_8040CF90(normal, *movement) <= 0.0f) {
-                    Fn8040Vector3 along;
-                    Fn8040Vector3 across;
+                    Vector3 along;
+                    Vector3 across;
 
                     fn_8040F990(&along, &across, *movement, normal);
                     if (vehicle != 0) {
@@ -163,7 +163,7 @@ static bool fn_801BFFD8(Vehicle::TVehicleBase *vehicle, u32 mask, Fn8040Vector3 
                         float cosine = fn_8040CF90(fn_8040CEE8(*movement), fn_8040CEE8(along));
                         /* The original rounds this product before the addition. */
                         float halfCosine = 0.5f * cosine;
-                        Fn8040Vector3 bounce = fn_80016284(along) * (1.0f + halfCosine);
+                        Vector3 bounce = fn_80016284(along) * (1.0f + halfCosine);
 
                         AddVector(movement, bounce);
                     } else {
@@ -173,12 +173,12 @@ static bool fn_801BFFD8(Vehicle::TVehicleBase *vehicle, u32 mask, Fn8040Vector3 
 
                 AddVector(&sphere.m_center, normal * s_hitSeparation);
                 if (fn_80099080(probeHit) == 1) {
-                    Fn8040Vector3 offset = sphere.m_center - *fn_8001E9BC(probeHit);
+                    Vector3 offset = sphere.m_center - *fn_8001E9BC(probeHit);
                     float offsetAlong = fn_8040CF90(offset, normal);
 
                     if (offsetAlong >= 0.0f &&
                         fn_8040CF2C(offset) < sphere.m_radius * sphere.m_radius) {
-                        Fn8040Vector3 depth = normal * (sphere.m_radius - offsetAlong);
+                        Vector3 depth = normal * (sphere.m_radius - offsetAlong);
 
                         AddVector(&sphere.m_center, depth);
                         AddVector(&push, depth);
@@ -202,7 +202,7 @@ static bool fn_801BFFD8(Vehicle::TVehicleBase *vehicle, u32 mask, Fn8040Vector3 
             }
 
             if (pushCount > 1.0f) {
-                Fn8040Vector3 excess = push * (1.0f / pushCount);
+                Vector3 excess = push * (1.0f / pushCount);
 
                 SubtractVector(&sphere.m_center, excess);
             }
@@ -234,8 +234,8 @@ static bool fn_801BFFD8(Vehicle::TVehicleBase *vehicle, u32 mask, Fn8040Vector3 
  * when not null. vehicle may be null. The list's first node comes from fn_8002735C, which returns
  * null when the first node has NON_OWNING set. The original reads the node's hit
  * without a null check, so a returned list must contain a result. */
-static float fn_801BFDD0(Vehicle::TVehicleBase *vehicle, Fn8040Vector3 *hitPoint,
-                         Fn8040Vector3 *hitNormal, const Line *segment, u32 mask, int arg5) {
+static float fn_801BFDD0(Vehicle::TVehicleBase *vehicle, Vector3 *hitPoint, Vector3 *hitNormal,
+                         const Line *segment, u32 mask, int arg5) {
     UnkWorld_80020D40 *world = ProbeWorldSingleton::Instance();
     UnkProbeContext_801BFF9C context;
 
@@ -272,9 +272,9 @@ static float fn_801BFDD0(Vehicle::TVehicleBase *vehicle, Fn8040Vector3 *hitPoint
 /* The owner that the sweep reports is not used. The up vector is a named local: the original
  * builds (0, 1, 0) in the slot above the scaled copy (0x801BFCFC-0x801BFD1C), where this compiler
  * places a local declared first; the second (0, 1, 0), for the dot product, is built anew. */
-bool fn_801BFC68(Fn8040Vector3 *hitPoint, Fn8040Vector3 *hitNormal, Vehicle::TVehicleBase *vehicle,
-                 Fn8040Vector3 *position, Fn8040Vector3 *movement, UnkBitFlags_80014E04 *flags,
-                 int mask, float radius) {
+bool fn_801BFC68(Vector3 *hitPoint, Vector3 *hitNormal, Vehicle::TVehicleBase *vehicle,
+                 Vector3 *position, Vector3 *movement, UnkBitFlags_80014E04 *flags, int mask,
+                 float radius) {
     u32 probeMask = mask | 0x1A93;
     boost::weak_ptr<CharInfo> hitOwner;
 
@@ -282,18 +282,18 @@ bool fn_801BFC68(Fn8040Vector3 *hitPoint, Fn8040Vector3 *hitNormal, Vehicle::TVe
     bool hit =
         fn_801BFFD8(vehicle, probeMask, position, movement, flags->Test(1), &hitOwner, 8, radius);
 
-    Fn8040Vector3 up(0.0f, 1.0f, 0.0f);
-    Fn8040Vector3 down = up * -(1.5f * radius);
+    Vector3 up(0.0f, 1.0f, 0.0f);
+    Vector3 down = up * -(1.5f * radius);
     Line segment(*position, *position + down);
 
     if (fn_801BFDD0(vehicle, hitPoint, hitNormal, &segment, probeMask, 1) >= 0.0f &&
-        fn_8040CF90(*movement, Fn8040Vector3(0.0f, 1.0f, 0.0f)) <= 0.1f) {
+        fn_8040CF90(*movement, Vector3(0.0f, 1.0f, 0.0f)) <= 0.1f) {
         flags->Set(0);
     }
     return hit;
 }
 
-bool fn_801BFC28(Vehicle::TVehicleBase *vehicle, Fn8040Vector3 *position, Fn8040Vector3 *movement,
+bool fn_801BFC28(Vehicle::TVehicleBase *vehicle, Vector3 *position, Vector3 *movement,
                  UnkBitFlags_80014E04 *flags, int mask, float radius) {
     return fn_801BFC68(0, 0, vehicle, position, movement, flags, mask, radius);
 }
@@ -306,8 +306,8 @@ bool fn_801BFB70(const Line &segment) {
 
     u32 attribute = 0;
     u32 kind = 0;
-    Fn8040Vector3 point;
-    Fn8040Vector3 normal;
+    Vector3 point;
+    Vector3 normal;
 
     fn_800979E8(boost::shared_ptr<Player::PlayerBase>(), &point, &normal, 0, &attribute, &kind,
                 &segment, 0, 0x20, 0x40000, 2);

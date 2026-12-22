@@ -27,8 +27,8 @@ boost::weak_ptr<Vibration::RequestHandle> fn_80169BB0(const boost::weak_ptr<Char
  * fn_8034DF48, which fn_80169BB0 calls with its kind and 0; FallRoad's call evaluates the float
  * before the position, so the float precedes the position here, but its exact place before it is
  * not known. */
-boost::weak_ptr<Vibration::RequestHandle> fn_8034DD24(int kind, float arg1,
-                                                      const Fn8040Vector3 *position, int pad);
+boost::weak_ptr<Vibration::RequestHandle> fn_8034DD24(int kind, float arg1, const Vector3 *position,
+                                                      int pad);
 /* Requests a vibration of the given kind on pad (-2 for every active pad) and returns a weak
  * pointer to its handle (behaviour inferred). fn_80169BB0 passes its kind and 0 and returns the
  * result to its caller; GravityChangeZone passes 5 and -2 when a character touches its zone, and
@@ -38,11 +38,10 @@ boost::weak_ptr<Vibration::RequestHandle> fn_8034DF48(int kind, int pad);
 /* Requests a vibration of the given kind at position on pad (-2 for every active pad) and
  * returns a weak pointer to its handle (behaviour inferred from its wrapper fn_80169B1C).
  * HeavyDogCtrlUnit_Barrier passes 8, its position and -2. */
-boost::weak_ptr<Vibration::RequestHandle> fn_8034DD9C(int kind, const Fn8040Vector3 *position,
-                                                      int pad);
+boost::weak_ptr<Vibration::RequestHandle> fn_8034DD9C(int kind, const Vector3 *position, int pad);
 /* Requests a vibration of the given kind at position: forwards to fn_8034DD9C with -2 as its last
  * argument (behaviour inferred from the 0x30-byte wrapper). SuctionPillar keeps the result. */
-boost::weak_ptr<Vibration::RequestHandle> fn_80169B1C(int kind, const Fn8040Vector3 *position);
+boost::weak_ptr<Vibration::RequestHandle> fn_80169B1C(int kind, const Vector3 *position);
 /* Stops the vibration: unless the handle has expired, passes a locked copy of it to
  * Vibration::Manager::Stop; then empties the weak pointer (behaviour inferred). SuctionPillar calls
  * it when it stops rising and from its destructor. */
@@ -51,7 +50,7 @@ void fn_8034DB60(boost::weak_ptr<Vibration::RequestHandle> &handle);
  * argument (behaviour inferred from the 0x30-byte wrapper). MagmaGuard passes 7 and 2.0 at its
  * character info's position when its health is used up and discards the result. */
 boost::weak_ptr<Vibration::RequestHandle> fn_80169AEC(int kind, float arg1,
-                                                      const Fn8040Vector3 *position);
+                                                      const Vector3 *position);
 /* As fn_8034DF48, except that it passes 1 instead of 0 in r7 to fn_8034B0A8 (behaviour inferred
  * from its body; purpose unknown). The Tornado gadget's towing task passes 7 and -2 and keeps the
  * result. */
@@ -65,18 +64,16 @@ boost::weak_ptr<Vibration::RequestHandle> fn_8034DE74(int kind, int pad, float a
  * function passes 1 to fn_8034AF24, on pad (-2 for every active pad) (behaviour inferred from the
  * two bodies). The ELEC_CORE gadget passes 9 and -2 at its character info's position when it breaks
  * and discards the result. */
-boost::weak_ptr<Vibration::RequestHandle> fn_8034DE08(int kind, const Fn8040Vector3 *position,
-                                                      int pad);
+boost::weak_ptr<Vibration::RequestHandle> fn_8034DE08(int kind, const Vector3 *position, int pad);
 /* Requests a vibration of the given kind at position: forwards to fn_8034DE08 with -2 as its last
  * argument (behaviour inferred from the 0x30-byte wrapper). The RAIL SWITCH gadget passes 9 at its
  * character info's position when an attack toggles it, and the BA GUNSHIP gadget passes 3 at its
  * character info's position when it breaks; both discard the result. */
-boost::weak_ptr<Vibration::RequestHandle> fn_80169B80(int kind, const Fn8040Vector3 *position);
+boost::weak_ptr<Vibration::RequestHandle> fn_80169B80(int kind, const Vector3 *position);
 /* Requests a vibration of the given kind at position on pad (-2 for every active pad), passing 1
  * to fn_8034AF24 where fn_8034DE08 passes 0 (behaviour inferred from the body). fn_80169B1C
  * forwards to it. */
-boost::weak_ptr<Vibration::RequestHandle> fn_8034DD9C(int kind, const Fn8040Vector3 *position,
-                                                      int pad);
+boost::weak_ptr<Vibration::RequestHandle> fn_8034DD9C(int kind, const Vector3 *position, int pad);
 /* Forwards kind and 0 to fn_8034DEE4 and returns its result; the body ignores target (behaviour
  * inferred from the 0x34-byte wrapper). The ROCKET gadget's rocket passes its rider and 11 when it
  * launches and keeps the result. */

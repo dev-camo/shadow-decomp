@@ -64,9 +64,9 @@ class TVehicleBase : public CharInfo {
 
     /* Stores the position and the rotation in m_position and m_rotation (0x801B663C; name
      * inferred). Vehicle::VehicleTask::fn_801B5D24 passes them on to this slot. */
-    virtual void SetPosition(const Fn8040Vector3 *position, const UnkRotation3 *rotation);
+    virtual void SetPosition(const Vector3 *position, const UnkRotation3 *rotation);
     /* Copies m_position and m_rotation to the non-null arguments (0x801B657C; name inferred). */
-    virtual void GetPosition(Fn8040Vector3 *position, UnkRotation3 *rotation);
+    virtual void GetPosition(Vector3 *position, UnkRotation3 *rotation);
     /* Empty here (0x801B634C). fn_801B6958 calls it after storing m_self. */
     virtual void fn_801B634C();
     /* Pure (name inferred). 0x801B6EDC calls it on the vehicle that the object at 0x98 keeps at
@@ -120,10 +120,10 @@ class TVehicleBase : public CharInfo {
     void fn_801B5FA4();
     /* Sends a new Player::StartJumpCommand (with 4, and the direction when it is not null) to the
      * character info at 0x80 unless it has expired (0x801B6030). */
-    void fn_801B6030(const Fn8040Vector3 *direction);
+    void fn_801B6030(const Vector3 *direction);
     /* Returns fn_80334DA8 of the CharaColliMove at 0x7C, or lbl_805E07A0 when there is none
      * (0x801B6108). */
-    Fn8040Vector3 fn_801B6108() const;
+    Vector3 fn_801B6108() const;
     /* Returns fn_80334DD0 of the CharaColliMove at 0x7C, or null when there is none
      * (0x801B6150). */
     UnkCharaColliMoveRecord_803334A4 *fn_801B6150() const;
@@ -170,7 +170,7 @@ class TVehicleBase : public CharInfo {
     /* Non-virtual copy of m_position and m_rotation (USA 0x801B65DC). Either output pointer may be
      * null (omitted); position and rotation are checked independently and written only when
      * non-null. */
-    void fn_801B65DC(Fn8040Vector3 *position, UnkRotation3 *rotation) const;
+    void fn_801B65DC(Vector3 *position, UnkRotation3 *rotation) const;
     /* Tests bit 4 of field_0x70 (0x801B6684). */
     bool fn_801B6684();
     /* Sets bit 4 of field_0x70 when value is true and resets it otherwise (0x801B66AC). */
@@ -213,7 +213,7 @@ class TVehicleBase : public CharInfo {
 
     /* Vehicle::AirSaucer keeps its position from the end of the previous update here and moves
      * from it to m_position. */
-    /* 0x64 */ Fn8040Vector3 field_0x64;
+    /* 0x64 */ Vector3 field_0x64;
     /* Bit 0 is set by fn_801B62C4 and reset by fn_801B6254. */
     /* 0x70 */ UnkBitFlags_80014E04 field_0x70;
     /* Each of these tasks stores itself here in its constructor; Vehicle::VehicleTask's

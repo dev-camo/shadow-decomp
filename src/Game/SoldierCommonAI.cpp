@@ -33,8 +33,8 @@ SoldierCommonAI::SoldierCommonAI() {
     field_0x78 = dynamic_cast<SoldierCommonBase *>(m_enemy->m_display);
 }
 
-Fn8040Vector3 SoldierCommonAI::fn_801892E0() {
-    Fn8040Vector3 forward(0.0f, 0.0f, -1.0f);
+Vector3 SoldierCommonAI::fn_801892E0() {
+    Vector3 forward(0.0f, 0.0f, -1.0f);
     forward = fn_8040D0AC(forward, m_enemy->field_0x60.y);
     return forward;
 }
@@ -79,7 +79,7 @@ void EnemyAIState_SoldierCommonAI_WaitAction_Standing::Update() {
         }
         break;
     }
-    const Fn8040Vector3 *position = m_ai->fn_8017C3C8();
+    const Vector3 *position = m_ai->fn_8017C3C8();
     if (m_ai->m_enemy->m_boundary.fn_801A68C0(*position)) {
         m_ai->fn_8019D278();
     }
@@ -119,12 +119,12 @@ void EnemyAIState_SoldierCommonAI_WaitAction_Moving::Enter() {
 }
 
 void EnemyAIState_SoldierCommonAI_WaitAction_Moving::Update() {
-    const Fn8040Vector3 *position = m_ai->fn_8017C3C8();
+    const Vector3 *position = m_ai->fn_8017C3C8();
     if (m_ai->m_enemy->m_boundary.fn_801A68C0(*position)) {
         m_ai->fn_8019D278();
         return;
     }
-    Fn8040Vector3 direction = m_ai->m_enemy->field_0x6C - *fn_8017C690(m_ai->m_enemy);
+    Vector3 direction = m_ai->m_enemy->field_0x6C - *fn_8017C690(m_ai->m_enemy);
     direction.y = 0.0f;
     switch (m_ai->field_0x24) {
     case 0:
@@ -132,8 +132,8 @@ void EnemyAIState_SoldierCommonAI_WaitAction_Moving::Update() {
             m_ai->m_enemy->m_display->fn_8017F234(false);
         } else {
             float speed =
-                fn_8040CF90(fn_8040CEE8(direction), fn_8040D0AC(Fn8040Vector3(0.0f, 0.0f, -1.0f),
-                                                                fn_8017C684(m_ai->m_enemy)->y));
+                fn_8040CF90(fn_8040CEE8(direction),
+                            fn_8040D0AC(Vector3(0.0f, 0.0f, -1.0f), fn_8017C684(m_ai->m_enemy)->y));
             if (speed < 0.0f) {
                 speed = 0.2f;
             }
@@ -164,7 +164,7 @@ void EnemyAIState_SoldierCommonAI_WaitAction_Moving::Update() {
         break;
     case 2: {
         m_ai->m_enemy->m_display->fn_80188E0C(0.2f);
-        const Fn8040Vector3 &front = m_ai->fn_801892E0();
+        const Vector3 &front = m_ai->fn_801892E0();
         if (m_ai->field_0x60.fn_8019F53C(&front)) {
             m_ai->field_0x24 = 3;
             m_ai->m_enemy->m_status->fn_8017B61C(

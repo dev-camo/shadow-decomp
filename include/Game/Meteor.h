@@ -56,10 +56,10 @@ class Meteor : public Gadget {
     /* 0x58 */ boost::shared_ptr<GadgetModelInfo> m_model;
     /* 0x60 */ boost::shared_ptr<Target> m_object;
     /* 0x68 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_target;
-    /* 0x70 */ s32 m_state;               /* 0 waiting, 1 moving, 2 breaking up (inferred) */
-    /* 0x74 */ Fn8040Vector3 m_direction; /* the unit direction of the movement (inferred) */
-    /* 0x80 */ float m_timer;             /* counts the lifetime down while moving (inferred) */
-    /* 0x84 */ float m_health;            /* 1 at start; attacks subtract strength (inferred) */
+    /* 0x70 */ s32 m_state;         /* 0 waiting, 1 moving, 2 breaking up (inferred) */
+    /* 0x74 */ Vector3 m_direction; /* the unit direction of the movement (inferred) */
+    /* 0x80 */ float m_timer;       /* counts the lifetime down while moving (inferred) */
+    /* 0x84 */ float m_health;      /* 1 at start; attacks subtract strength (inferred) */
 };
 CHECK_SIZEOF(Meteor, 0x88);
 

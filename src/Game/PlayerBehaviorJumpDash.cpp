@@ -62,7 +62,7 @@ void JumpDash::fn_802EB454(int) {
 }
 
 void JumpDash::Update(float dt) {
-    Fn8040Vector3 forward(fn_800796DC(m_player.get()));
+    Vector3 forward(fn_800796DC(m_player.get()));
     switch (m_state) {
     case 0:
         m_timer = 0.4f;
@@ -98,7 +98,7 @@ void JumpDash::fn_800880F8(CollisionEventArgs &event) {
     SonicteamUSA::System::Collision::CollisionResult *result = event.field_0x8;
     u32 attr = fn_80026588(result) & 0x0FFFFFFF;
     if ((attr & lbl_805E4518) == 0 && (attr & lbl_805E4514) != 0) {
-        Fn8040Vector3 normal(*fn_8001E9C4(result->hit));
+        Vector3 normal(*fn_8001E9C4(result->hit));
         if (m_player->field_0x22C->fn_800A7F14(InitializeArgsWallHang(normal, event.field_0xC))) {
             return;
         }

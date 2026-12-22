@@ -22,8 +22,8 @@ class Unk80015A7C {
     ~Unk80015A7C();
     /* Updates bound frame matrices and atomic world bounding spheres, optionally post-multiplying
      * each frame LTM by *transform (when non-null) or translating by *offset (when non-null). */
-    void fn_80015954(const Fn8040Matrix34 *transform);
-    void fn_80015980(const Fn8040Vector3 *offset);
+    void fn_80015954(const Matrix34 *transform);
+    void fn_80015980(const Vector3 *offset);
     void fn_800159AC();
     /* Returns the clump (inline; an out-of-line copy is at USA (GUPE8P) 0x8027E4D8, name
      * inferred). */
@@ -36,8 +36,8 @@ class Unk80015A7C {
     /* 0x08 */ Unk80015A7CNode *field_0x8;
     /* 0x0C */ Unk80015A7CNode *field_0xC;
     /* 0x10 */ RwMatrix *field_0x10;
-    /* 0x14 */ const Fn8040Vector3 *field_0x14;
-    /* 0x18 */ const Fn8040Matrix34 *field_0x18;
+    /* 0x14 */ const Vector3 *field_0x14;
+    /* 0x18 */ const Matrix34 *field_0x18;
 
   private:
     void fn_800158C4();

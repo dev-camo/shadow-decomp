@@ -44,14 +44,14 @@ struct UnkGeneralState_801C4594 {
     /* 0x801C33CC. */
     bool fn_801C33CC();
     /* 0x801C3534. */
-    bool fn_801C3534(const Fn8040Vector3 &direction, const Fn8040Vector3 &center, float limit);
+    bool fn_801C3534(const Vector3 &direction, const Vector3 &center, float limit);
     /* 0x801C36FC. */
-    void fn_801C36FC(Fn8040Vector3 *start, float dt);
+    void fn_801C36FC(Vector3 *start, float dt);
     /* 0x801C3994. */
     void fn_801C3994(float dt);
     /* 0x801C3AFC. */
-    void fn_801C3AFC(Fn8040Vector3 *result, const UnkCameraModePoints_8000AA70 *points,
-                     const Fn8040Vector3 &view, float dt);
+    void fn_801C3AFC(Vector3 *result, const UnkCameraModePoints_8000AA70 *points,
+                     const Vector3 &view, float dt);
     /* 0x801C3F44. */
     void fn_801C3F44(float dt);
     /* 0x801C4070. */
@@ -108,21 +108,21 @@ struct UnkGeneralState_801C4594 {
     /* 0xDC */ UnkBitFlags_80014E04 field_0xDC;
     /* 0xE0 */ UnkBitFlags_80014E04 field_0xE0;
     /* 0xE4 */ UnkBitFlags_80014E04 field_0xE4;
-    /* 0xE8 */ Fn8040Vector3 field_0xE8;
+    /* 0xE8 */ Vector3 field_0xE8;
     /* 0xF4 */ float field_0xF4;
     /* 0xF8 */ float field_0xF8;
     /* 0xFC */ float field_0xFC;
-    /* 0x100 */ Fn8040Vector3 field_0x100;
+    /* 0x100 */ Vector3 field_0x100;
     /* 0x10C */ float field_0x10C;
     /* 0x110 */ float field_0x110;
     /* 0x114 */ float field_0x114;
-    /* 0x118 */ Fn8040Vector2 field_0x118;
-    /* 0x120 */ Fn8040Vector2 field_0x120;
-    /* 0x128 */ Fn8040Vector2 field_0x128;
+    /* 0x118 */ Vector2 field_0x118;
+    /* 0x120 */ Vector2 field_0x120;
+    /* 0x128 */ Vector2 field_0x128;
     /* 0x130 */ float field_0x130;
     /* 0x134 */ float field_0x134;
-    /* 0x138 */ Fn8040Vector2 field_0x138;
-    /* 0x140 */ Fn8040Vector3 field_0x140;
+    /* 0x138 */ Vector2 field_0x138;
+    /* 0x140 */ Vector3 field_0x140;
     /* 0x14C */ float field_0x14C;
 
   private:

@@ -15,7 +15,7 @@
  * without a null check and copies their values, so both must point to readable objects while it
  * runs. */
 struct UnkCapsule_80030A5C {
-    UnkCapsule_80030A5C(const Fn8040Vector3 *center, const UnkRotation3 *rotation, int arg2,
+    UnkCapsule_80030A5C(const Vector3 *center, const UnkRotation3 *rotation, int arg2,
                         float halfLength, float radius);
 
     /* Read the half length and the radius (names inferred). Matching workaround: no out-of-line

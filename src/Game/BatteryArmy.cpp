@@ -169,7 +169,7 @@ void BatteryArmy::UpdateModel() {
     }
 
     if (m_model.get() != 0) {
-        Fn8040Matrix34 matrix;
+        Matrix34 matrix;
 
         fn_8040B6F8(&matrix);
         fn_8040B59C(&matrix, m_position);
@@ -188,11 +188,11 @@ void BatteryArmy::UpdateModel() {
     }
 }
 
-void BatteryArmy::SetPosition(const Fn8040Vector3 *position, const UnkRotation3 *rotation) {
+void BatteryArmy::SetPosition(const Vector3 *position, const UnkRotation3 *rotation) {
     TVehicleBase::SetPosition(position, rotation);
 }
 
-void BatteryArmy::GetPosition(Fn8040Vector3 *position, UnkRotation3 *rotation) {
+void BatteryArmy::GetPosition(Vector3 *position, UnkRotation3 *rotation) {
     if (position != 0) {
         RwMatrix *ltm = RwFrameGetLTM(m_frames[3]);
 
@@ -309,9 +309,9 @@ float BatteryArmy::Shoot() {
 
         fn_80482504(&forward, &forward, ltm);
 
-        UnkParams_80051D10 params(
-            fn_801B66EC(), 0, Fn8040Vector3(ltm->pos.x, ltm->pos.y, ltm->pos.z),
-            Fn8040Vector3(forward.x, forward.y, forward.z), Fn8040Vector3(0.0f, 0.0f, 0.0f));
+        UnkParams_80051D10 params(fn_801B66EC(), 0, Vector3(ltm->pos.x, ltm->pos.y, ltm->pos.z),
+                                  Vector3(forward.x, forward.y, forward.z),
+                                  Vector3(0.0f, 0.0f, 0.0f));
 
         fn_80051C34(0x1C, params);
         fn_8005B84C(0x1C, fn_800635A4(ltm));
@@ -328,9 +328,9 @@ void BatteryArmy::UpdateAimEffect() {
 
         fn_80482504(&forward, &forward, ltm);
 
-        UnkParams_80051D10 params(
-            fn_801B66EC(), 0, Fn8040Vector3(ltm->pos.x, ltm->pos.y, ltm->pos.z),
-            Fn8040Vector3(forward.x, forward.y, forward.z), Fn8040Vector3(0.0f, 0.0f, 0.0f));
+        UnkParams_80051D10 params(fn_801B66EC(), 0, Vector3(ltm->pos.x, ltm->pos.y, ltm->pos.z),
+                                  Vector3(forward.x, forward.y, forward.z),
+                                  Vector3(0.0f, 0.0f, 0.0f));
         UnkResult_80051B58 result = fn_80051AF0(0x1C, params, 5.0f);
 
         if (result.field_0x34 != 0) {
@@ -392,17 +392,17 @@ void BatteryArmy::UpdateShooting(float dt) {
 void BatteryArmy::Explode(float dt) {
     StartCrashEffect();
 
-    Fn8040Vector3 position(m_position);
+    Vector3 position(m_position);
 
     position.y += 20.0f;
-    fn_80221BA8(position, m_rotation, Fn8040Vector3(0.0f, 10.0f, 0.0f), 4, -1);
+    fn_80221BA8(position, m_rotation, Vector3(0.0f, 10.0f, 0.0f), 4, -1);
     fn_801B6944();
 }
 
 void BatteryArmy::OnCameraUpdate(CameraUpdateEventArgs &args) {
     if (m_camera.get() != 0) {
         RwMatrix *ltm = RwFrameGetLTM(m_cameraFrame);
-        Fn8040Vector3 eye(ltm->pos.x, ltm->pos.y, ltm->pos.z);
+        Vector3 eye(ltm->pos.x, ltm->pos.y, ltm->pos.z);
 
         eye.y += 0.5f;
         fn_8000DB78(m_camera.get(), &eye);
@@ -418,7 +418,7 @@ void BatteryArmy::OnCameraUpdate(CameraUpdateEventArgs &args) {
         forward.y += aim->pos.y;
         forward.z += aim->pos.z;
 
-        Fn8040Vector3 target(forward.x, forward.y, forward.z);
+        Vector3 target(forward.x, forward.y, forward.z);
 
         fn_8000DB50(m_camera.get(), &target);
         UpdateAimEffect();

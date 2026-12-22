@@ -39,7 +39,7 @@ class BkWingSmallBase : public FlyerCommonBase {
     virtual void fn_801919C0();
     virtual void fn_8019B3A8(float dt);
     virtual void fn_801812C8();
-    virtual void fn_8019B414(const Fn8040Vector3 &position, const Fn8040Vector3 &direction);
+    virtual void fn_8019B414(const Vector3 &position, const Vector3 &direction);
     virtual int fn_8017E14C() const;
     virtual int fn_8017EE98();
     virtual int fn_8019B4C8();

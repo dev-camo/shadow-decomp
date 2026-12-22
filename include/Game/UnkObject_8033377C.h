@@ -36,14 +36,14 @@ class UnkObject_8033377C {
      * the vehicle about the ground it stands on. ignored lists collision objects to pass through
      * (or null). Returns whether the sweep met ground at any point (see SweepSphere in
      * Game/fn_80333098.cpp), not whether the final position is on ground. */
-    bool fn_80333590(Fn8040Vector3 *position, Fn8040Vector3 *movement, bool checkLanding,
+    bool fn_80333590(Vector3 *position, Vector3 *movement, bool checkLanding,
                      const UnkContainer_80097D98 *ignored);
     /* Turns the collision effect on or off for later moves. */
     void fn_80333700(bool value);
     void fn_80333708(float dt);
 
-    /* 0x00 */ Fn8040Vector3 field_0x0; /* cleared by the constructor; no reader known */
-    /* 0x0C */ Fn8040Vector3 field_0xC; /* the ground normal of the last move */
+    /* 0x00 */ Vector3 field_0x0; /* cleared by the constructor; no reader known */
+    /* 0x0C */ Vector3 field_0xC; /* the ground normal of the last move */
     /* 0x18 */ Vehicle::TVehicleBase *m_vehicle;
     /* 0x1C */ UnkBitFlags_80014E04 m_flags;
     /* 0x20 */ CollisionEffect m_effect;

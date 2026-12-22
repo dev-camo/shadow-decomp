@@ -116,8 +116,8 @@ boost::weak_ptr<RequestHandle> Manager::fn_8034B0A8(int arg0, const Params &para
 }
 
 boost::weak_ptr<RequestHandle> Manager::fn_8034AF24(int arg0, const Params &params,
-                                                    const Fn8040Vector3 &position, int arg3,
-                                                    int arg4, int pad, float arg6) {
+                                                    const Vector3 &position, int arg3, int arg4,
+                                                    int pad, float arg6) {
     boost::shared_ptr<RequestHandle> handle;
     if (IsValidPad(pad) && m_state == 1) {
         handle = boost::shared_ptr<RequestHandle>(new RequestHandle);
@@ -142,8 +142,8 @@ void Manager::AddRequest(boost::shared_ptr<RequestHandle> handle, int unit, int 
 }
 
 void Manager::AddRequestWithPos(boost::shared_ptr<RequestHandle> handle, int unit, int arg2,
-                                const Params &params, const Fn8040Vector3 &position, int arg5,
-                                int arg6, float arg7) {
+                                const Params &params, const Vector3 &position, int arg5, int arg6,
+                                float arg7) {
     boost::shared_ptr<Request> request = boost::shared_ptr<Request>(
         new RequestWithPos(handle, unit, arg2, params, position, arg5, arg6, arg7));
     GetUnit(unit)->Add(request);

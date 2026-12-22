@@ -49,7 +49,7 @@ CHECK_SIZEOF(Ring, 0x18);
 
 /* Creates a Ring for command at position and rotation, and the VacuumObjectTask that keeps it
  * (name inferred, behaviour from its body). */
-void CreateRing(VacuumCommand *command, const Fn8040Vector3 *position, const UnkRotation3 *rotation,
+void CreateRing(VacuumCommand *command, const Vector3 *position, const UnkRotation3 *rotation,
                 bool flag) {
     boost::shared_ptr<VacuumObject> object =
         boost::shared_ptr<VacuumObject>(new Ring(command, flag));
@@ -83,7 +83,7 @@ void Ring::OnDraw(RednerDrawArgs &args) {
     UnkRenderManagerSingleton_800289B0::Instance()->SelectEntry(5);
     UnkRenderManagerSingleton_800289B0::Instance()->ApplySelectedEntry();
 
-    Fn8040Vector3 position = fn_802382B0();
+    Vector3 position = fn_802382B0();
     float angle = fn_80238248().y;
     RwSphere sphere;
 
@@ -106,7 +106,7 @@ void Ring::OnDraw(RednerDrawArgs &args) {
 } // namespace
 
 /* The callers pass the command of a VacuumCommand (id 0x14), so the downcast is unchecked. */
-extern "C" void fn_80238A78(CharCommand *command, const Fn8040Vector3 *position,
+extern "C" void fn_80238A78(CharCommand *command, const Vector3 *position,
                             const UnkRotation3 *rotation, bool arg3) {
     CreateRing(static_cast<VacuumCommand *>(command), position, rotation, arg3);
 }

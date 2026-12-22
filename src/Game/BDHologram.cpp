@@ -110,12 +110,12 @@ void BDHologram::UpdateBody(float dt) {
     case 1: {
         float triggerDistanceSquared = m_params.distance * m_params.distance;
 
-        Fn8040Vector3 *pointPosition = fn_80010244(UnkManager_80009548::Instance(), 0);
-        Fn8040Vector3 point = *pointPosition;
-        Fn8040Vector3 self = m_charInfo->m_position;
+        Vector3 *pointPosition = fn_80010244(UnkManager_80009548::Instance(), 0);
+        Vector3 point = *pointPosition;
+        Vector3 self = m_charInfo->m_position;
         self.y = 0.0f;
         point.y = 0.0f;
-        const Fn8040Vector3 &difference = point - self;
+        const Vector3 &difference = point - self;
 
         if (fn_8040CF2C(difference) < triggerDistanceSquared) {
             if (m_target.get() != 0) {
@@ -154,7 +154,7 @@ void BDHologram::CopyFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
 
 void BDHologram::UpdateModelMatrix() {
     if (m_model.get() != 0) {
-        Fn8040Matrix34 matrix;
+        Matrix34 matrix;
 
         fn_8040C148(&matrix, &lbl_805E0720);
         fn_8040B59C(&matrix, m_charInfo->m_position);

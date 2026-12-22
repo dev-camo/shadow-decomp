@@ -126,7 +126,7 @@ class AttackImpl {
     void UpdateTransform();
     void CreateCollision();
     void DestroyCollision();
-    void SetCollisionPosition(const Fn8040Vector3 *position);
+    void SetCollisionPosition(const Vector3 *position);
 
     /* Matching workaround: inline setter keeps boost::scoped_ptr<AttackImpl>::operator-> out of
      * line in fn_80077974 (USA (GUPE8P) 0x80077900); a direct member store expands operator-> in
@@ -264,7 +264,7 @@ void AttackImpl::DestroyCollision() {
 }
 
 /* position must be non-null while a collision exists (it is forwarded by reference). */
-void AttackImpl::SetCollisionPosition(const Fn8040Vector3 *position) {
+void AttackImpl::SetCollisionPosition(const Vector3 *position) {
     if (m_colli) {
         m_colli->SetPosition(*position);
     }

@@ -37,7 +37,7 @@ class EffectParticle3DRW3 : public System::EffectParticle {
     /* 0x140 */ RpClump *m_clump;     // Borrowed template for the per-particle clones.
     /* 0x144 */ RwTexture *m_texture; // Borrowed.
     /* 0x148 */ RpWorld *m_world;     // Borrowed.
-    /* 0x14C */ Fn8040Vector3 m_corners[4];
+    /* 0x14C */ Vector3 m_corners[4];
 };
 CHECK_SIZEOF(EffectParticle3DRW3, 0x17C);
 

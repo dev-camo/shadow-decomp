@@ -37,7 +37,7 @@ void Container::Update(float dt) {
     VacuumObject::Update(dt);
 
     float progress = fn_8023800C();
-    Fn8040Matrix34 *matrix = fn_80238000();
+    Matrix34 *matrix = fn_80238000();
     UnkRotation3 targetRotation =
         fn_8040F364(fn_8040B618(*matrix, m_forward), fn_8040B618(*matrix, m_up));
     UnkRotation3 rotation(0.0f, 0.0f, 0.0f);
@@ -66,10 +66,10 @@ void Container::Update(float dt) {
     }
 }
 
-void Container::fn_80238184(const Fn8040Vector3 *target) {
+void Container::fn_80238184(const Vector3 *target) {
     fn_802380B8()->Set(1);
 
-    Fn8040Matrix34 matrix;
+    Matrix34 matrix;
 
     fn_8040C148(&matrix, &lbl_805E0720);
     ApplyRotation(&matrix);
@@ -82,16 +82,16 @@ void Container::fn_80238184(const Fn8040Vector3 *target) {
                 target, m_eventId, lbl_805EFEE8, s_scale);
 }
 
-Fn8040Matrix34 Container::fn_80237EE4() {
-    Fn8040Matrix34 matrix = fn_80237F10();
-    Fn8040Vector3 offset(0.0f, 0.0f, 5.0f);
+Matrix34 Container::fn_80237EE4() {
+    Matrix34 matrix = fn_80237F10();
+    Vector3 offset(0.0f, 0.0f, 5.0f);
 
     fn_8040B59C(&matrix, offset);
     return matrix;
 }
 
 void Container::ChooseAxes() {
-    Fn8040Matrix34 *matrix = fn_80238000();
+    Matrix34 *matrix = fn_80238000();
 
     m_forward = fn_802382B0() - fn_8040FB08(matrix);
     m_forward = fn_8040D0AC(m_forward, -m_rotation.y);
@@ -104,14 +104,14 @@ void Container::ChooseAxes() {
 
     if (x > y) {
         if (z > x) {
-            m_forward = Fn8040Vector3(0.0f, 0.0f, m_forward.z >= 0.0f ? 1.0f : -1.0f);
+            m_forward = Vector3(0.0f, 0.0f, m_forward.z >= 0.0f ? 1.0f : -1.0f);
         } else {
-            m_forward = Fn8040Vector3(m_forward.x >= 0.0f ? 1.0f : -1.0f, 0.0f, 0.0f);
+            m_forward = Vector3(m_forward.x >= 0.0f ? 1.0f : -1.0f, 0.0f, 0.0f);
         }
     } else if (z > y) {
-        m_forward = Fn8040Vector3(0.0f, 0.0f, m_forward.z >= 0.0f ? 1.0f : -1.0f);
+        m_forward = Vector3(0.0f, 0.0f, m_forward.z >= 0.0f ? 1.0f : -1.0f);
     } else {
-        m_forward = Fn8040Vector3(0.0f, m_forward.y >= 0.0f ? 1.0f : -1.0f, 0.0f);
+        m_forward = Vector3(0.0f, m_forward.y >= 0.0f ? 1.0f : -1.0f, 0.0f);
     }
 
     m_up.x = m_forward.y;
@@ -119,7 +119,7 @@ void Container::ChooseAxes() {
     m_up.z = m_forward.x;
 }
 
-void Container::ApplyRotation(Fn8040Matrix34 *matrix) {
+void Container::ApplyRotation(Matrix34 *matrix) {
     UnkRotation3 rotation = fn_80238248();
 
     fn_8040B848(matrix, rotation.y);
@@ -131,11 +131,11 @@ void Container::ApplyRotation(Fn8040Matrix34 *matrix) {
 
 void Container::UpdateModelMatrix() {
     if (m_model.get() != 0) {
-        Fn8040Vector3 position = fn_802382B0();
+        Vector3 position = fn_802382B0();
         /* The original fetches the rotation here as well and leaves it unused (0x8025462C);
          * ApplyRotation fetches it again. */
         UnkRotation3 rotation = fn_80238248();
-        Fn8040Matrix34 matrix(fn_8040B034(position));
+        Matrix34 matrix(fn_8040B034(position));
         ApplyRotation(&matrix);
         fn_8040B720(&matrix, s_scale, s_scale, s_scale);
         m_model->fn_801633DC(&matrix);
@@ -145,7 +145,7 @@ void Container::UpdateModelMatrix() {
 } // namespace VacuumContainer
 
 void fn_80254384(VacuumCommand *command, const boost::shared_ptr<GadgetModelInfo> &model,
-                 int modelIndex, int select, int value, const Fn8040Vector3 *position,
+                 int modelIndex, int select, int value, const Vector3 *position,
                  const UnkRotation3 *rotation, int eventId) {
     VacuumContainer::Container *container =
         new VacuumContainer::Container(command, model, modelIndex, select, value, eventId);

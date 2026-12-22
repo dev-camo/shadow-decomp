@@ -13,8 +13,8 @@ struct UnkRangeDesc_80037668;
 /* Moves point along motion and stores in result where it meets the line through the origin along
  * axis, returning whether it does (USA (GUPE8P) 0x800259C0; placeholder name, parameter roles
  * inferred from RangeCapsule's sweep, its only caller). */
-extern "C" bool fn_800259C0(const Fn8040Vector3 *point, const Fn8040Vector3 *motion,
-                            const Fn8040Vector3 *axis, Fn8040Vector3 *result);
+extern "C" bool fn_800259C0(const Vector3 *point, const Vector3 *motion, const Vector3 *axis,
+                            Vector3 *result);
 
 namespace SonicteamUSA {
 namespace System {
@@ -31,7 +31,7 @@ class RangeCapsule : public RangeBase {
      * copies the capsule that desc.shape.data points to, then calls UnkSlot21, UnkSlot18
      * (position, rotation, order) and UnkSlot20 (0x80030938; parameter names inferred).
      * desc.shape.data must point to a UnkCapsule_80030A5C, unchecked. */
-    RangeCapsule(const UnkRangeDesc_80037668 &desc, const Fn8040Vector3 *position,
+    RangeCapsule(const UnkRangeDesc_80037668 &desc, const Vector3 *position,
                  const UnkRotation3 *rotation, int order,
                  boost::weak_ptr<CharaColli::CharaColliBase> owner);
 
@@ -39,7 +39,7 @@ class RangeCapsule : public RangeBase {
      * the owner's UnkSlot29, or in the capsule's own order when the owner no longer exists. */
     virtual UnkRotation3 UnkSlot0();
     /* The capsule's centre as a vector. */
-    virtual Fn8040Vector3 UnkSlot1();
+    virtual Vector3 UnkSlot1();
     /* The capsule's rotation. */
     virtual const UnkRotation3 *UnkSlot2();
     /* The capsule's rotation order (the word at 0x20 of the capsule). */
@@ -50,7 +50,7 @@ class RangeCapsule : public RangeBase {
     /* Converts center into the capsule, calls UnkSlot21 and, when the owner still exists,
      * UnkSlot18 with the owner's position, rotation and order. center must be non-null,
      * unchecked. */
-    virtual void UnkSlot5(const Fn8040Vector3 *center);
+    virtual void UnkSlot5(const Vector3 *center);
     /* Copies rotation into the capsule, calls UnkSlot21 and, when the owner still exists,
      * UnkSlot18 with the owner's position, rotation and order. rotation must be non-null,
      * unchecked. */
@@ -58,7 +58,7 @@ class RangeCapsule : public RangeBase {
     /* Multiplies the centre by vector component by component (through UnkSlot5), updates the
      * world placement, then scales the radius by vector's x and the half length by its z
      * (through UnkSlot8). vector must be non-null, unchecked. */
-    virtual void UnkSlot7(const Fn8040Vector3 *vector);
+    virtual void UnkSlot7(const Vector3 *vector);
     /* Sets the radius to x and the half length to z (y is not used), then calls UnkSlot20. */
     virtual void UnkSlot8(float x, float y, float z);
     virtual ~RangeCapsule();
@@ -76,7 +76,7 @@ class RangeCapsule : public RangeBase {
     virtual bool UnkSlot12(const UnkSphere_80021C04 &sphere, UnkProbeHitPart_8001E9E8 *info);
     /* Tests the sphere moving by motion against the capsule: false when the swept sphere stays
      * beyond the capsule's bounding sphere, else the result of fn_8002DFB4. */
-    virtual bool UnkSlot13(const UnkSphere_80021C04 *sphere, Fn8040Vector3 *motion,
+    virtual bool UnkSlot13(const UnkSphere_80021C04 *sphere, Vector3 *motion,
                            UnkProbeHitPart_8001E9E8 *info);
     /* Empty in this class. */
     virtual void UnkSlot14();
@@ -91,10 +91,10 @@ class RangeCapsule : public RangeBase {
     /* Rebuilds the world matrix from the capsule's centre and rotation placed at position and
      * rotation in the given order, stores its translation in RangeBase's vector at 0x4 and its
      * inverse at 0x80, then updates the axis (fn_8002F5BC). */
-    virtual void UnkSlot18(const Fn8040Vector3 *position, const UnkRotation3 *rotation, int arg2);
+    virtual void UnkSlot18(const Vector3 *position, const UnkRotation3 *rotation, int arg2);
     /* As UnkSlot18, with matrix in place of the position and rotation. matrix must be non-null,
      * unchecked. */
-    virtual void UnkSlot19(const Fn8040Matrix34 *matrix);
+    virtual void UnkSlot19(const Matrix34 *matrix);
     /* Sets RangeBase's float at 0x10 to the half length plus the radius (the radius of the
      * capsule's bounding sphere). */
     virtual void UnkSlot20();
@@ -106,7 +106,7 @@ class RangeCapsule : public RangeBase {
     static bool TestBox(RangeBase *range, RangeBase *other);
     /* The world matrix (0x80031EE4; placeholder name, const inferred). Only the cylinder's
      * test against a capsule calls it. It follows that test in Game/RangeCylinder.cpp. */
-    const Fn8040Matrix34 *fn_80031EE4() const;
+    const Matrix34 *fn_80031EE4() const;
     /* The half length (0x8002F2C0; placeholder name). */
     float fn_8002F2C0();
     /* Stores the axis in world space: the segment from the centre minus to the centre plus the
@@ -116,7 +116,7 @@ class RangeCapsule : public RangeBase {
     /* Tests segment against the cap of centre center facing direction (only the half where
      * the hit point lies at or beyond the centre along direction counts), for UnkSlot10
      * (0x8003022C; placeholder name). info may be null. */
-    bool fn_8003022C(const Fn8040Vector3 &center, const Fn8040Vector3 &direction,
+    bool fn_8003022C(const Vector3 &center, const Vector3 &direction,
                      const Sonicteam::System::Geometry::Line *segment,
                      UnkProbeHitPart_8001E9E8 *info);
     /* Tests segment against the cylinder between the caps, in the capsule's own space; sets
@@ -127,15 +127,15 @@ class RangeCapsule : public RangeBase {
     /* As fn_8003022C for UnkSlot11, but with RangeBase::fn_80028F64's nearest point and squared
      * distance, and backing off from the nearest point along y only (0x8002F97C; placeholder
      * name). info may be null. */
-    bool fn_8002F97C(const Fn8040Vector3 &center, const Fn8040Vector3 &direction,
+    bool fn_8002F97C(const Vector3 &center, const Vector3 &direction,
                      const Sonicteam::System::Geometry::Line *segment,
                      UnkProbeHitPart_8001E9E8 *info);
 
     /* 0x2C */ UnkCapsule_80030A5C m_capsule;
-    /* 0x50 */ Fn8040Matrix34 m_world;
-    /* 0x80 */ Fn8040Matrix34 m_inverseWorld;
+    /* 0x50 */ Matrix34 m_world;
+    /* 0x80 */ Matrix34 m_inverseWorld;
     /* 0xB0 */ Sonicteam::System::Geometry::Line m_axis;
-    /* 0xC8 */ Fn8040Vector3 m_direction;
+    /* 0xC8 */ Vector3 m_direction;
 };
 CHECK_OFFSETOF(RangeCapsule, m_capsule, 0x2C);
 CHECK_OFFSETOF(RangeCapsule, m_world, 0x50);

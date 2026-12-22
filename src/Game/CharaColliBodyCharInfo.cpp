@@ -48,6 +48,6 @@ void CharaColliBodyCharInfo::UnkSlot32() {
 
 void CharaColliBodyCharInfo::SetRotation(const UnkRotation3 &rotation) {}
 
-void CharaColliBodyCharInfo::SetPosition(const Fn8040Vector3 &position) {}
+void CharaColliBodyCharInfo::SetPosition(const Vector3 &position) {}
 
 CharaColliBodyCharInfo::~CharaColliBodyCharInfo() {}

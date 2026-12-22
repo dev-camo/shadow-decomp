@@ -53,7 +53,7 @@ void CameraModeFree::UnkSlot1(SonicteamUSA::System::Camera::CameraRequest *, flo
     }
 
     float yaw = fn_8000A610(&m_points).y;
-    Fn8040Vector3 move;
+    Vector3 move;
     float cosine;
     float sine;
 

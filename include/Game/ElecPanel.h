@@ -90,10 +90,10 @@ class ElecPanel : public Gadget {
     /* A move panel's state: 1 set up the move (ReadOwner sets it), 0 wait for the com id,
      * 2 move, 3 arrived. */
     /* 0x60 */ s32 m_moveState;
-    /* 0x64 */ Fn8040Vector3 m_velocity;
-    /* 0x70 */ Fn8040Vector3 m_acceleration; /* the move vector's direction times m_params.accel */
-    /* 0x7C */ f32 m_moveDistance;           /* the move vector's length */
-    /* 0x80 */ u8 m_tag;                     /* copied from the owner */
+    /* 0x64 */ Vector3 m_velocity;
+    /* 0x70 */ Vector3 m_acceleration; /* the move vector's direction times m_params.accel */
+    /* 0x7C */ f32 m_moveDistance;     /* the move vector's length */
+    /* 0x80 */ u8 m_tag;               /* copied from the owner */
     /* The panel's current colour; the manager compares it between the panels of a group. */
     /* 0x84 */ s32 m_colour;
     /* 0x88 */ f32 field_0x88;

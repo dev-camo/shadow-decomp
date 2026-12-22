@@ -208,7 +208,7 @@ void ArkCannon::SetupModel() {
 }
 
 void ArkCannon::UpdateModelMatrix() {
-    Fn8040Matrix34 matrix;
+    Matrix34 matrix;
 
     fn_8040C148(&matrix, &lbl_805E0720);
     fn_8040B59C(&matrix, m_charInfo->m_position);
@@ -228,7 +228,7 @@ void ArkCannon::UpdateModelMatrix() {
     const float step = DegreesToRadians(360.0f) / kObjectCount;
 
     for (u32 i = 0; it != m_objects.end(); ++i, ++it) {
-        Fn8040Vector3 offset(distance, 0.0f, 0.0f);
+        Vector3 offset(distance, 0.0f, 0.0f);
 
         offset = fn_8040D044(offset, step * i);
         offset = matrix * offset;
@@ -241,7 +241,7 @@ bool ArkCannon::IsTargetInRange() {
         fn_800A8A7C(UnkManager_80074194::Instance(), &m_charInfo->m_position).lock();
 
     if (nearest.get() != 0) {
-        Fn8040Vector3 distance = nearest->m_position - m_charInfo->m_position;
+        Vector3 distance = nearest->m_position - m_charInfo->m_position;
 
         if (fn_8040CF50(distance) < m_params.range) {
             return true;
@@ -252,14 +252,14 @@ bool ArkCannon::IsTargetInRange() {
 }
 
 bool ArkCannon::TurnToTarget(boost::shared_ptr<CharInfo> target, float dt) {
-    Fn8040Vector3 up(0.0f, 1.0f, 0.0f);
-    Fn8040Vector3 forward(0.0f, 0.0f, -1.0f);
+    Vector3 up(0.0f, 1.0f, 0.0f);
+    Vector3 forward(0.0f, 0.0f, -1.0f);
     bool facing = false;
-    Fn8040Vector3 direction = target->m_position - m_charInfo->m_position;
+    Vector3 direction = target->m_position - m_charInfo->m_position;
     UnkRotation3 ownerRotation;
-    Fn8040Matrix34 ownerMatrix;
-    Fn8040Matrix34 matrix;
-    Fn8040Matrix34 turn;
+    Matrix34 ownerMatrix;
+    Matrix34 matrix;
+    Matrix34 turn;
 
     fn_8040CE74(&direction);
 
@@ -298,7 +298,7 @@ bool ArkCannon::TurnToTarget(boost::shared_ptr<CharInfo> target, float dt) {
     }
     angle = Min(angle, DegreesToRadians(45.0f * dt));
 
-    Fn8040Vector3 axis = fn_8040CFB8(forward, direction);
+    Vector3 axis = fn_8040CFB8(forward, direction);
     fn_8040CE74(&axis);
 
     turn = fn_80049778(axis, angle);
@@ -311,7 +311,7 @@ bool ArkCannon::TurnToTarget(boost::shared_ptr<CharInfo> target, float dt) {
 }
 
 void ArkCannon::Fire(u32 index, boost::shared_ptr<CharInfo> target) {
-    Fn8040Matrix34 matrix;
+    Matrix34 matrix;
 
     if (fn_80169EF0(&matrix, m_model, 0, s_shotFrames[index])) {
         boost::shared_ptr<Weapon::LockonTarget> lockon(new Weapon::LockonTarget());

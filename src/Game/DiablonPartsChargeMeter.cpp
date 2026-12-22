@@ -30,7 +30,7 @@ static UnkChargeMeterDesc_80558B28 s_meters[2] = {
 };
 
 ChargeMeter::ChargeMeter(PartsBase *parent, const boost::shared_ptr<Diablon> &diablon, int index,
-                         Fn8040Matrix34 *matrix)
+                         Matrix34 *matrix)
     : ModelBase(parent, "ChargeMeter", diablon, s_meters[index].modelDesc, matrix) {
     m_level = -1;
     m_effectIds = s_meters[index].effectIds;
@@ -60,7 +60,7 @@ void ChargeMeter::Update(float dt) {
             m_effect.lock()->SetFlags(::Effect::System::ELEMENT_STOP_REQUESTED);
             m_effect.reset();
         }
-        Fn8040Matrix34 *matrix = fn_802DA7E8();
+        Matrix34 *matrix = fn_802DA7E8();
         m_effect = m_diablon->m_effect->fn_802DC998(matrix, m_effectIds[m_level]);
     }
 }
@@ -71,12 +71,12 @@ void ChargeMeter::Update(float dt) {
 
 extern "C" Boss::Diablon::Parts::PartsBase *
 fn_802D80A0(Boss::Diablon::Parts::PartsBase *parent,
-            const boost::shared_ptr<Boss::Diablon::Diablon> &diablon, Fn8040Matrix34 *matrix) {
+            const boost::shared_ptr<Boss::Diablon::Diablon> &diablon, Matrix34 *matrix) {
     return new Boss::Diablon::Parts::ChargeMeter(parent, diablon, 0, matrix);
 }
 
 extern "C" Boss::Diablon::Parts::PartsBase *
 fn_802D8044(Boss::Diablon::Parts::PartsBase *parent,
-            const boost::shared_ptr<Boss::Diablon::Diablon> &diablon, Fn8040Matrix34 *matrix) {
+            const boost::shared_ptr<Boss::Diablon::Diablon> &diablon, Matrix34 *matrix) {
     return new Boss::Diablon::Parts::ChargeMeter(parent, diablon, 1, matrix);
 }

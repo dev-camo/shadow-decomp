@@ -27,7 +27,7 @@ void PickupCharInfo::SetGrabPositionCallback::fn_801E4210(SetGrabPositionArgs &a
     }
 }
 
-void PickupCharInfo::fn_801E41C4(const Fn8040Matrix34 *matrix) {
+void PickupCharInfo::fn_801E41C4(const Matrix34 *matrix) {
     if (!m_grabHandler.fn_801E423C()) {
         SetGrabPositionArgs args;
         args.m_matrix = matrix;
@@ -40,6 +40,6 @@ void PickupCharInfo::fn_801E4160(const boost::weak_ptr<CharInfo> &owner, int fla
     m_target->SetField20(value);
 }
 
-void PickupCharInfo::fn_801E413C(const Fn8040Vector3 *position) {
+void PickupCharInfo::fn_801E413C(const Vector3 *position) {
     fn_800CCE38(m_target.get(), *position);
 }

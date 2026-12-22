@@ -59,7 +59,7 @@ void Sliding::fn_80072420(CharCommand *command) {
     switch (command->m_type) {
     case 0x104:
         if (fn_8008D888()) {
-            Fn8040Vector3 jumpDir(fn_80079698(m_player.get()) * 2.0f - fn_800796DC(m_player.get()));
+            Vector3 jumpDir(fn_80079698(m_player.get()) * 2.0f - fn_800796DC(m_player.get()));
             fn_8040CE74(&jumpDir);
             m_player->field_0x22C->fn_800A7F14(InitializeArgsJump(jumpDir));
         }
@@ -90,8 +90,8 @@ void Sliding::Update(float dt) {
         m_player->field_0xA0.Reset(1);
     }
 
-    Fn8040Vector3 perp;
-    Fn8040Vector3 parallel;
+    Vector3 perp;
+    Vector3 parallel;
     fn_8040F990(&parallel, &perp, m_player->field_0x18, m_player->field_0x1C8);
     if (fn_8040CF2C(parallel) > fn_8040CF2C(perp)) {
         if (fn_8006CD78(m_player->field_0xA8.field_0x0, 2)) {

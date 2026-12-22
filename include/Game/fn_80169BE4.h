@@ -7,7 +7,7 @@ extern "C" {
 /* Returns false when the squared distance from position to the vector that fn_80010244 returns for
  * index 0, or also for index 1 while the byte at 0xB2 of lbl_8057D6A0 is set, is below
  * squaredDistance (behaviour inferred from its body; the original name is unknown). */
-bool fn_80169BE4(const Fn8040Vector3 *position, float squaredDistance);
+bool fn_80169BE4(const Vector3 *position, float squaredDistance);
 }
 
 #endif

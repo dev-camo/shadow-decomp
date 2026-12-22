@@ -106,7 +106,7 @@ void SetSeOneShot::CreateCollision() {
         break;
     case 1: {
         /* Named: the original builds the half extents before the weak pointer argument. */
-        Fn8040Vector3 halfExtents(m_params.colliParam0, m_params.colliParam1, m_params.colliParam2);
+        Vector3 halfExtents(m_params.colliParam0, m_params.colliParam1, m_params.colliParam2);
 
         m_probe = fn_800C7C34(WorldSingleton::Instance(), boost::weak_ptr<CharInfo>(m_charInfo),
                               halfExtents, 0x50100, 0x10, 0, &lbl_805E07A0, &lbl_805E07B8, 0);

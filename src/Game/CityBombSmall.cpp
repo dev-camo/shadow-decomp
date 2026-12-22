@@ -56,7 +56,7 @@ const char *CityBombSmall::s_name = "CityBombSmall";
  * allocation succeeds (behaviour inferred; the original name is unknown). The signature is
  * inferred: the bytes give six integer register arguments, but not the pointer or reference
  * spellings or the const qualifiers. */
-static void fn_802F46E4(VacuumCommand *command, const Fn8040Vector3 *position,
+static void fn_802F46E4(VacuumCommand *command, const Vector3 *position,
                         const UnkRotation3 *rotation,
                         const boost::shared_ptr<GadgetModelInfo> &model,
                         const boost::shared_ptr<GiMissionTarget> &object2,
@@ -133,7 +133,7 @@ void CityBombSmall::UpdateBody(float dt) {
                 boost::shared_ptr<CharInfo> charInfo = node->charInfo.lock();
 
                 if (charInfo.get() != 0) {
-                    Fn8040Vector3 offset = m_charInfo->m_position - charInfo->m_position;
+                    Vector3 offset = m_charInfo->m_position - charInfo->m_position;
 
                     if (fn_8040CF50(offset) < m_range) {
                         m_stateFlags.Set(FLAG_TRIGGERED);
@@ -147,7 +147,7 @@ void CityBombSmall::UpdateBody(float dt) {
                 fn_800A8A7C(UnkManager_80074194::Instance(), &m_charInfo->m_position).lock();
 
             if (nearest.get() != 0) {
-                Fn8040Vector3 offset = m_charInfo->m_position - nearest->m_position;
+                Vector3 offset = m_charInfo->m_position - nearest->m_position;
 
                 if (fn_8040CF50(offset) < m_range) {
                     m_stateFlags.Set(FLAG_TRIGGERED);
@@ -222,7 +222,7 @@ void CityBombSmall::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
 }
 
 void CityBombSmall::UpdateModelMatrix() {
-    Fn8040Matrix34 matrix;
+    Matrix34 matrix;
 
     fn_8040C148(&matrix, &lbl_805E0720);
     fn_8040B59C(&matrix, m_charInfo->m_position);
@@ -235,9 +235,9 @@ void CityBombSmall::UpdateModelMatrix() {
     }
 
     if (m_object2.get() != 0) {
-        Fn8040Vector3 above(0.0f, s_object2Height.value, 0.0f);
+        Vector3 above(0.0f, s_object2Height.value, 0.0f);
 
-        const Fn8040Vector3 &position = above + m_charInfo->m_position;
+        const Vector3 &position = above + m_charInfo->m_position;
         fn_802B44C8(m_object2.get(), &position);
     }
 }
@@ -312,11 +312,11 @@ VacuumCityBombSmall::~VacuumCityBombSmall() {}
 void VacuumCityBombSmall::Update(float dt) {
     VacuumObject::Update(dt);
 
-    Fn8040Vector3 position = fn_802382B0();
+    Vector3 position = fn_802382B0();
     UnkRotation3 rotation = fn_80238248();
 
     if (m_model.get() != 0) {
-        Fn8040Matrix34 matrix(fn_8040B034(position));
+        Matrix34 matrix(fn_8040B034(position));
         fn_8040B848(&matrix, rotation.y);
         fn_8040B884(&matrix, rotation.x);
         fn_8040B80C(&matrix, rotation.z);
@@ -325,9 +325,9 @@ void VacuumCityBombSmall::Update(float dt) {
     }
 
     if (m_object2.get() != 0) {
-        Fn8040Vector3 above(0.0f, s_object2Height.value, 0.0f);
+        Vector3 above(0.0f, s_object2Height.value, 0.0f);
 
-        const Fn8040Vector3 &abovePosition = position + above;
+        const Vector3 &abovePosition = position + above;
         fn_802B44C8(m_object2.get(), &abovePosition);
     }
 
@@ -338,7 +338,7 @@ void VacuumCityBombSmall::Update(float dt) {
 
 void VacuumCityBombSmall::fn_80238180() {}
 
-static void fn_802F46E4(VacuumCommand *command, const Fn8040Vector3 *position,
+static void fn_802F46E4(VacuumCommand *command, const Vector3 *position,
                         const UnkRotation3 *rotation,
                         const boost::shared_ptr<GadgetModelInfo> &model,
                         const boost::shared_ptr<GiMissionTarget> &object2,

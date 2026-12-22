@@ -302,7 +302,7 @@ void fn_801D5D10(UnkSoundManager_80053164 *manager, s8 high, s8 low, s8 arg3, s8
 }
 
 UnkSound_801D9888 *fn_801D5B74(UnkSoundManager_80053164 *manager, u16 id, u8 priority,
-                               const Fn8040Vector3 *position) {
+                               const Vector3 *position) {
     UnkSound_801D9888 *sound;
     if (!CanStart(manager, id)) {
         return 0;
@@ -507,7 +507,7 @@ bool fn_801D560C(UnkSoundManager_80053164 *manager, u16 id, int arg2, const void
  * startup and zero-extends it in r4 for the sentinel test and owner lookup. Using id
  * throughout moves the extension into r0 before the register saves. Revisit when the
  * original lookup interface is known. */
-bool fn_801D54F4(UnkSoundManager_80053164 *manager, u16 id, const Fn8040Vector3 *position,
+bool fn_801D54F4(UnkSoundManager_80053164 *manager, u16 id, const Vector3 *position,
                  const void *owner, u16 arg4) {
     const u32 lookupId = id;
     if (lookupId == 0xFFFF) {
@@ -540,7 +540,7 @@ bool fn_801D54F4(UnkSoundManager_80053164 *manager, u16 id, const Fn8040Vector3 
 }
 
 /* See fn_801D54F4 for the separate lookup ID. */
-bool fn_801D53C4(UnkSoundManager_80053164 *manager, u16 id, const Fn8040Vector3 *position,
+bool fn_801D53C4(UnkSoundManager_80053164 *manager, u16 id, const Vector3 *position,
                  const void *owner, const u16 arg4, int arg5, const s16 arg6) {
     const u32 lookupId = id;
     if (lookupId == 0xFFFF) {

@@ -36,7 +36,7 @@ class UnkSoundHandle_801D3DC8 {
      * sound list, so AudioLoopManagerTask's Update no longer passes it; then clears the handle. */
     void fn_801D455C();
     /* Copies position into field_0xC (behaviour inferred from its body). */
-    void fn_800CCE14(const Fn8040Vector3 *position);
+    void fn_800CCE14(const Vector3 *position);
 
     /* The object that owns the sound: a task, or a falling stone of the STONE_POLE gadget. */
     /* 0x00 */ void *field_0x0;
@@ -47,8 +47,8 @@ class UnkSoundHandle_801D3DC8 {
     /* Bit 0x1: the sound has a position; bit 0x4: the position is field_0x18's pointee, otherwise
      * the copy in field_0xC (from fn_801D42B0's use of them). */
     /* 0x0B */ u8 field_0xB;
-    /* 0x0C */ Fn8040Vector3 field_0xC;
-    /* 0x18 */ const Fn8040Vector3 *field_0x18;
+    /* 0x0C */ Vector3 field_0xC;
+    /* 0x18 */ const Vector3 *field_0x18;
 };
 CHECK_SIZEOF(UnkSoundHandle_801D3DC8, 0x1C);
 
@@ -69,15 +69,15 @@ CHECK_SIZEOF(UnkSoundHandle_801D3DC8, 0x1C);
 extern "C" {
 /* Keeps the borrowed position pointer (field_0x18) and sets bits 0x3 of field_0x8 and 0x5 of
  * field_0xB. */
-UnkSoundHandle_801D3DC8 fn_801D3DC8(u16 id, const Fn8040Vector3 *position, void *owner);
+UnkSoundHandle_801D3DC8 fn_801D3DC8(u16 id, const Vector3 *position, void *owner);
 /* Copies *position into field_0xC (position must not be null) and sets bits 0x3 of field_0x8 and
  * 0x1 of field_0xB. */
-UnkSoundHandle_801D3DC8 fn_801D3E58(u16 id, const Fn8040Vector3 *position, void *owner);
+UnkSoundHandle_801D3DC8 fn_801D3E58(u16 id, const Vector3 *position, void *owner);
 /* Sets bit 0x2 of field_0x8 only: the handle has no position. */
 UnkSoundHandle_801D3DC8 fn_801D3EF0(u16 id, void *owner);
 /* Keeps the borrowed position pointer (field_0x18) and sets bits 0x43 of field_0x8 and 0x5 of
  * field_0xB. */
-UnkSoundHandle_801D3DC8 fn_801D3C38(u16 id, const Fn8040Vector3 *position, void *owner);
+UnkSoundHandle_801D3DC8 fn_801D3C38(u16 id, const Vector3 *position, void *owner);
 }
 
 #endif

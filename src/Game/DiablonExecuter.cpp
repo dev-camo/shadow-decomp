@@ -36,7 +36,7 @@ struct UnkExecuterState_802DA530 {
     boost::shared_ptr<Behavior::BehaviorBase> CreateBehavior(s32 id); // name inferred
 
     /* 0x00 */ boost::shared_ptr<Diablon> m_diablon;
-    /* 0x08 */ Fn8040Matrix34 m_matrix;
+    /* 0x08 */ Matrix34 m_matrix;
     /* 0x38 */ boost::shared_ptr<Behavior::BehaviorBase> m_behavior;
 };
 CHECK_SIZEOF(UnkExecuterState_802DA530, 0x40);

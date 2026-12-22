@@ -82,7 +82,7 @@ class ElecFootingRotate : public Gadget {
 
     static const char *s_name;
 
-    /* 0x30 */ Fn8040Vector3 m_position;
+    /* 0x30 */ Vector3 m_position;
     /* The circle's current angle in radians, advanced by UpdateBody. */
     /* 0x3C */ float m_angle;
     /* 0x40 */ ElecFootingRotateParams m_params;
@@ -131,9 +131,8 @@ void ElecFootingRotateObj::Reset() {
 void ElecFootingRotateObj::UpdatePosition() {
     float angle = m_holder->m_angle + m_angle;
     /* The offset from the centre: the radius along -z, turned about y by the footing's angle. */
-    Fn8040Vector3 offset =
-        fn_8040D0AC(Fn8040Vector3(0.0f, 0.0f, -m_holder->m_params.radius), angle);
-    Fn8040Vector3 previous = m_charInfo->m_position;
+    Vector3 offset = fn_8040D0AC(Vector3(0.0f, 0.0f, -m_holder->m_params.radius), angle);
+    Vector3 previous = m_charInfo->m_position;
     m_charInfo->m_position = m_holder->m_position + offset;
     m_charInfo->m_rotation.y = angle;
     m_charInfo->field_0x18 = m_charInfo->m_position - previous;
@@ -141,7 +140,7 @@ void ElecFootingRotateObj::UpdatePosition() {
 
 void ElecFootingRotateObj::UpdateModelMatrix() {
     if (m_model.get() != 0) {
-        Fn8040Matrix34 matrix(fn_8040B034(m_charInfo->m_position));
+        Matrix34 matrix(fn_8040B034(m_charInfo->m_position));
         fn_8040B848(&matrix, m_charInfo->m_rotation.y);
         m_model->fn_801633DC(&matrix);
     }

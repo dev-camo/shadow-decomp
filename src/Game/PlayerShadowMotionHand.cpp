@@ -105,18 +105,18 @@ bool HandPart::Update(int side, const UnkMotionRecord_800AAB74 *record, const fl
     if (m_anim == 0) {
         if (m_clump != 0) {
             RwFrame *frame = reinterpret_cast<RwFrame *>(m_clump->object.parent);
-            Fn8040Matrix34 matrix(*record->field_0x0);
+            Matrix34 matrix(*record->field_0x0);
             fn_8040B80C(&matrix, DegreesToRadians(180.0f));
             frame->modelling = fn_800591F0(matrix);
             fn_8048722C(frame);
         }
     } else if (record->field_0x0 != 0) {
-        Fn8040Matrix34 matrix(*record->field_0x0);
-        Fn8040Vector3 offset;
+        Matrix34 matrix(*record->field_0x0);
+        Vector3 offset;
         fn_80415E34(m_playWork, &offset);
         offset = record->field_0x4 - offset;
         fn_80415BDC(m_playWork, &offset);
-        Fn8040Matrix34 rwMatrix;
+        Matrix34 rwMatrix;
         fn_800163F4(&rwMatrix, &matrix);
         fn_8041734C(m_playWork, &rwMatrix);
         stMtnRequestFrameSpeed(m_playWork, 0, timeScale[1]);
@@ -168,12 +168,12 @@ class UnkMotionHandImpl_800B0C3C {
         first = m_playWorks[0];
         second = m_playWorks[1];
     }
-    Fn8040Matrix34 *FindNodeMatrix(int nodeId) {
+    Matrix34 *FindNodeMatrix(int nodeId) {
         for (u32 i = 0; i < 5; i++) {
             if (m_playWorks[i] != 0) {
                 MotionTransform *transform = fn_80415E70(m_playWorks[i], nodeId);
                 if (transform != 0) {
-                    return reinterpret_cast<Fn8040Matrix34 *>(transform);
+                    return reinterpret_cast<Matrix34 *>(transform);
                 }
             }
         }
@@ -477,7 +477,7 @@ void MotionHand::fn_800B00F0(float arg0) {
     m_impl->SetRequestedFrame(arg0);
 }
 
-Fn8040Matrix34 *MotionHand::fn_800B0084(int nodeId) {
+Matrix34 *MotionHand::fn_800B0084(int nodeId) {
     return m_impl.get()->FindNodeMatrix(nodeId);
 }
 

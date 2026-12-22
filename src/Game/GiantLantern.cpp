@@ -30,7 +30,7 @@ using SonicteamUSA::System::CharaColli::CharaColliAttack;
 
 /* The direction passed to fn_80168C48 with the effect's position (0, 0, -1), copied from a
  * temporary as the original's start-up function does. */
-static Fn8040Vector3 s_effectDirection = Fn8040Vector3(0.0f, 0.0f, -1.0f);
+static Vector3 s_effectDirection = Vector3(0.0f, 0.0f, -1.0f);
 
 /* The height of the object above the character info's position and the value passed to
  * its fn_802B4498 (names inferred from their uses).
@@ -100,9 +100,9 @@ GiantLantern::GiantLantern(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
         fn_802B4498(m_object.get(), s_objectValue.value);
         fn_802B4510(m_object.get(), 1);
 
-        Fn8040Vector3 above(0.0f, s_objectHeight.value, 0.0f);
+        Vector3 above(0.0f, s_objectHeight.value, 0.0f);
 
-        const Fn8040Vector3 &objectPosition = above + m_charInfo->m_position;
+        const Vector3 &objectPosition = above + m_charInfo->m_position;
         fn_802B44C8(m_object.get(), &objectPosition);
 
         boost::shared_ptr<CharaColliAttack> attack(
@@ -199,9 +199,9 @@ void GiantLantern::UpdatePositions() {
     }
 
     if (m_object.get() != 0) {
-        Fn8040Vector3 above(0.0f, s_objectHeight.value, 0.0f);
+        Vector3 above(0.0f, s_objectHeight.value, 0.0f);
 
-        const Fn8040Vector3 &objectPosition = above + m_charInfo->m_position;
+        const Vector3 &objectPosition = above + m_charInfo->m_position;
         fn_802B44C8(m_object.get(), &objectPosition);
     }
 }

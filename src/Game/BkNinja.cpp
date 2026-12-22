@@ -102,17 +102,17 @@ const int lbl_804FCF50[4] = {1, 2, 3, 4};
 static void fn_802ADAF0(_stMtnCallbackParam *data) {
     /* fn_801919C0 registers this callback with the ninja as its argument. */
     BkNinja *ninja = static_cast<BkNinja *>(data->argument);
-    Fn8040Matrix34 node;
+    Matrix34 node;
     fn_80016370(&node, data->matrix);
-    Fn8040Vector3 position(fn_8040FB08(&node));
-    Fn8040Vector2 angles(0.0f, 0.0f);
-    Fn8040Matrix34 body;
+    Vector3 position(fn_8040FB08(&node));
+    Vector2 angles(0.0f, 0.0f);
+    Matrix34 body;
     body = fn_8018F870(fn_8017C684(ninja), 0);
     if (ninja->fn_802AC26C()) {
-        Fn8040Vector3 target(ninja->m_control->fn_80196628(-1.0f));
+        Vector3 target(ninja->m_control->fn_80196628(-1.0f));
         fn_8040FA20(&body, position);
-        Fn8040Vector3 local(fn_8040B67C(fn_8040BEF8(&body), target));
-        Fn8040Vector3 direction(fn_8040CEE8(local));
+        Vector3 local(fn_8040B67C(fn_8040BEF8(&body), target));
+        Vector3 direction(fn_8040CEE8(local));
         angles = fn_8040F760(direction);
         float toRadians = lbl_805FAD38 / 180.0f;
         if (angles.x > 30.0f * toRadians) {
@@ -128,7 +128,7 @@ static void fn_802ADAF0(_stMtnCallbackParam *data) {
     }
     ninja->field_0x31C.x = fn_8040F314(ninja->field_0x31C.x, angles.x, 0.2f * fn_8018F860(ninja));
     ninja->field_0x31C.y = fn_8040F314(ninja->field_0x31C.y, angles.y, 0.2f * fn_8018F860(ninja));
-    Fn8040Matrix34 turn;
+    Matrix34 turn;
     fn_8040B6F8(&turn);
     fn_8040B848(&turn, ninja->field_0x31C.y + fn_8017C684(ninja)->y);
     fn_8040B884(&turn, ninja->field_0x31C.x);
@@ -168,14 +168,14 @@ BkNinja::~BkNinja() {
 }
 #pragma auto_inline reset
 
-Fn8040Vector3 BkNinja::fn_802AD840(int index) const {
+Vector3 BkNinja::fn_802AD840(int index) const {
     if (index == 0) {
-        return Fn8040Vector3(m_setData.pos0X, m_setData.pos0Y, m_setData.pos0Z);
+        return Vector3(m_setData.pos0X, m_setData.pos0Y, m_setData.pos0Z);
     }
-    return Fn8040Vector3(m_setData.pos1X, m_setData.pos1Y, m_setData.pos1Z);
+    return Vector3(m_setData.pos1X, m_setData.pos1Y, m_setData.pos1Z);
 }
 
-Fn8040Vector3 BkNinja::fn_802AD810() const {
+Vector3 BkNinja::fn_802AD810() const {
     return fn_802AD840(field_0x2D0);
 }
 
@@ -237,9 +237,9 @@ static bool fn_802AD62C(const UnkProbeFilterRecord *record) {
 
 /* Not matching: ours keeps -radius in a sixth saved float register across the loop, so its frame is
  * 0x10 bytes larger and the float registers are numbered differently. */
-Fn8040Vector3 BkNinja::fn_802AD404(const Fn8040Vector3 &center, float radius) {
+Vector3 BkNinja::fn_802AD404(const Vector3 &center, float radius) {
     for (int i = 0; i < 10; i++) {
-        Fn8040Vector3 point(0.0f, 0.0f, -radius);
+        Vector3 point(0.0f, 0.0f, -radius);
         point = fn_8040D0AC(point, fn_8040EC80(0.0f, 2.0f * lbl_805FAD38));
         fn_8040CFF8(&point, &center);
         if (!m_boundary.fn_801A6944(point)) {
@@ -251,8 +251,7 @@ Fn8040Vector3 BkNinja::fn_802AD404(const Fn8040Vector3 &center, float radius) {
             point.y = center.y;
             point.z += field_0x48.z;
         }
-        Line segment(point + Fn8040Vector3(0.0f, 100.0f, 0.0f),
-                     point + Fn8040Vector3(0.0f, -1000.0f, 0.0f));
+        Line segment(point + Vector3(0.0f, 100.0f, 0.0f), point + Vector3(0.0f, -1000.0f, 0.0f));
         CollisionResultList *hits =
             fn_80021FE4(ProbeWorldSingleton::Instance(), &segment, 1, 4, fn_802AD62C, 0);
         if (hits != 0) {
@@ -357,7 +356,7 @@ static inline float Approach(float current, float target, float step) {
     return next;
 }
 
-const Fn8040Matrix34 *BkNinja::fn_8019B3AC() {
+const Matrix34 *BkNinja::fn_8019B3AC() {
     if (field_0x314 <= 0.0f) {
         return 0;
     }
@@ -383,8 +382,8 @@ void BkNinja::fn_8019B3A8(float dt) {
         field_0x314 = Approach(field_0x314, 0.0f, dt / 0.1f);
     }
     if (field_0x314 < 1.0f) {
-        Fn8040Matrix34 *frame = fn_8019448C(fn_80192B58());
-        Fn8040Vector3 position(fn_8040FB08(frame));
+        Matrix34 *frame = fn_8019448C(fn_80192B58());
+        Vector3 position(fn_8040FB08(frame));
         field_0x2E4 = fn_8040B034(position);
         float height = 1.0f - (float)pow(field_0x314, 0.4f);
         fn_8040B720(&field_0x2E4, 1.5f * field_0x314 + 1.0f, height, 1.5f * field_0x314 + 1.0f);
@@ -489,11 +488,11 @@ void BkNinja::fn_801A8020(AttackCallbackParam *param) {
 }
 
 void BkNinja::fn_801812C8() {
-    const Fn8040Matrix34 *matrix = fn_8019448C(fn_80192B58());
+    const Matrix34 *matrix = fn_8019448C(fn_80192B58());
     if (matrix != 0) {
-        Fn8040Matrix34 raised;
+        Matrix34 raised;
         if (!field_0x2D8.expired()) {
-            raised = fn_8040B034(Fn8040Vector3(0.0f, 7.02f, 0.0f));
+            raised = fn_8040B034(Vector3(0.0f, 7.02f, 0.0f));
             fn_8040BAC4(&raised, *matrix);
             matrix = &raised;
         }
@@ -531,7 +530,7 @@ void BkNinja::fn_801A84DC() {
         if (fn_8017B780() == 1) {
             yaw = -yaw;
         }
-        Fn8040Vector3 offset = fn_8040D0AC(Fn8040Vector3(0.0f, 20.0f, 10.0f), yaw);
+        Vector3 offset = fn_8040D0AC(Vector3(0.0f, 20.0f, 10.0f), yaw);
         field_0x2CC->fn_801AA8A0(offset);
         delete field_0x2CC;
         field_0x2CC = 0;
@@ -547,7 +546,7 @@ void BkNinja::fn_801A84D4() {
 void BkNinja::fn_8019B43C(float deltaTime) {
     if (!field_0x2D8.expired()) {
         if (boost::shared_ptr<Vehicle::TVehicleBase> vehicle = field_0x2D8.lock()) {
-            Fn8040Vector3 position;
+            Vector3 position;
             UnkRotation3 rotation(0.0f, 0.0f, 0.0f);
             vehicle->fn_801B65DC(&position, &rotation);
             fn_8017C690(this)->y = position.y;

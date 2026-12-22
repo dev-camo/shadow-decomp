@@ -28,14 +28,14 @@ class ShadowRifle : public Weapon::WeaponGunBase {
     ShadowRifle(const boost::weak_ptr<CharInfo> &owner);
     virtual ~ShadowRifle();
     /* Also passes position and rotation to fn_800632E8 of the model. */
-    virtual void fn_8005CFF0(const Fn8040Vector3 *position, const UnkRotation3 *rotation);
+    virtual void fn_8005CFF0(const Vector3 *position, const UnkRotation3 *rotation);
     /* Also passes dt to fn_800632A0 of the model. */
     virtual void Update(float dt);
     /* Pass the bullet parameters that fn_80069424 (Shoot) or fn_80069298 (ShootAt) builds at the
      * model's frame 0 to fn_80051C34 with field_0x14 (the weapon type) as the bullet kind, call
      * PlayShotEffects, add 1 to field_0x38 and return 0.25. */
-    virtual float Shoot(const Fn8040Vector3 &arg);
-    virtual float ShootAt(const Fn8040Vector3 &arg, const Fn8040Vector3 &target);
+    virtual float Shoot(const Vector3 &arg);
+    virtual float ShootAt(const Vector3 &arg, const Vector3 &target);
 
     /* The functions of the weapon type's description. */
     static Weapon::WeaponBase *Create(const boost::weak_ptr<CharInfo> &owner);
@@ -87,7 +87,7 @@ ShadowRifle::~ShadowRifle() {
     delete field_0x1C;
 }
 
-void ShadowRifle::fn_8005CFF0(const Fn8040Vector3 *position, const UnkRotation3 *rotation) {
+void ShadowRifle::fn_8005CFF0(const Vector3 *position, const UnkRotation3 *rotation) {
     Weapon::WeaponGunBase::fn_8005CFF0(position, rotation);
     fn_800632E8(field_0x1C, position, rotation);
 }
@@ -97,14 +97,14 @@ void ShadowRifle::Update(float dt) {
     fn_800632A0(field_0x1C, dt);
 }
 
-float ShadowRifle::Shoot(const Fn8040Vector3 &arg) {
+float ShadowRifle::Shoot(const Vector3 &arg) {
     fn_80051C34(field_0x14, fn_80069424(this, fn_80063234(field_0x1C, 0), arg));
     PlayShotEffects();
     fn_8005EB94(1);
     return 0.25f;
 }
 
-float ShadowRifle::ShootAt(const Fn8040Vector3 &arg, const Fn8040Vector3 &target) {
+float ShadowRifle::ShootAt(const Vector3 &arg, const Vector3 &target) {
     fn_80051C34(field_0x14, fn_80069298(this, fn_80063234(field_0x1C, 0), arg, target));
     PlayShotEffects();
     fn_8005EB94(1);
@@ -119,8 +119,8 @@ void ShadowRifle::PlayShotEffects() {
      * (measured). The second fn_80063234 result below goes straight to r4 in the original
      * (0x80276FC0). Whether the original names the pointer is not known. Revisit when another
      * form with the same code is found. */
-    Fn8040Matrix34 *matrix = fn_80063234(field_0x1C, 0);
-    Fn8040Vector3 position = fn_8040FB08(matrix);
+    Matrix34 *matrix = fn_80063234(field_0x1C, 0);
+    Vector3 position = fn_8040FB08(matrix);
 
     fn_801D53C4(UnkSoundManagerSingleton_80053164::Instance(), 0xE030, &position, 0, 1, 0, 0);
     fn_8005E418(fn_80063234(field_0x1C, 0), 0x27D, m_owner);

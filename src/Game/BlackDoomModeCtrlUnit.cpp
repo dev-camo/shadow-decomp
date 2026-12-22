@@ -113,9 +113,9 @@ bool BlackDoomModeCtrlUnit_ATK_BOOMERANG::Update(float arg) {
     m_effectPosition = m_blackDoomParam->m_charInfo->m_position;
     m_effectPosition.y = 5.0f + (100.0f + m_blackDoomParam->field_0xF0.y);
     if (m_blackDoomParam->field_0x284) {
-        Fn8040Vector3 position(m_blackDoomParam->m_charInfo->m_position);
+        Vector3 position(m_blackDoomParam->m_charInfo->m_position);
         position.y = m_blackDoomParam->field_0xF0.y - 35.0f;
-        Fn8040Vector3 velocity(m_blackDoomParam->field_0x124 - position);
+        Vector3 velocity(m_blackDoomParam->field_0x124 - position);
         velocity.y = 0.0f;
         velocity = fn_8040CEE8(velocity) * m_blackDoomParam->m_params.field_0x58;
         m_blackDoomParam->AddCtrlUnit(
@@ -183,7 +183,7 @@ bool BlackDoomModeCtrlUnit_ATK_METEOR::Update(float arg) {
             m_blackDoomParam->field_0x14 = 3;
             return false;
         }
-        Fn8040Vector3 velocity(m_blackDoomParam->field_0x124 - m_points[m_point]);
+        Vector3 velocity(m_blackDoomParam->field_0x124 - m_points[m_point]);
         velocity = fn_8040CEE8(velocity) * m_blackDoomParam->m_params.field_0x54;
         m_blackDoomParam->AddCtrlUnit(
             new BlackDoomCtrlUnit_Meteor(m_blackDoomParam, &m_points[m_point], &velocity));
@@ -222,7 +222,7 @@ bool BlackDoomModeCtrlUnit_ATK_DISK::Update(float arg) {
     fn_801D53C4(UnkSoundManagerSingleton_80053164::Instance(), 0x8031,
                 &m_blackDoomParam->m_charInfo->m_position, this, 3, 0, 3);
     if (m_blackDoomParam->field_0x284) {
-        Fn8040Vector3 velocity(m_blackDoomParam->field_0x124 - m_hands[m_hand]);
+        Vector3 velocity(m_blackDoomParam->field_0x124 - m_hands[m_hand]);
         velocity.y = 0.0f;
         velocity = fn_8040CEE8(velocity) * m_blackDoomParam->m_params.field_0x48;
         m_blackDoomParam->AddCtrlUnit(

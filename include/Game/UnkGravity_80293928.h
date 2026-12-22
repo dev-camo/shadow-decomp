@@ -27,11 +27,11 @@ int fn_80293AC8(void);
  * object does not exist. */
 void fn_80293928(int index);
 /* The vector at index in the table of directions. */
-const Fn8040Vector3 *fn_80293B60(int index);
+const Vector3 *fn_80293B60(int index);
 /* The vector (0, 1, 0), built by the same start-up code (at 0x80293B74) that fills the table of
  * directions, whose first entry is a copy of it; GravitySignBoard takes it as the direction its
  * model faces when it is not turned (purpose inferred). */
-extern Fn8040Vector3 lbl_80584360;
+extern Vector3 lbl_80584360;
 }
 
 #endif

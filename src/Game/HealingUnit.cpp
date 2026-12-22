@@ -124,7 +124,7 @@ void HealingUnit::Update(float dt) {
         break;
     }
 
-    Fn8040Vector3 targetPosition = m_charInfo->m_position;
+    Vector3 targetPosition = m_charInfo->m_position;
     targetPosition.y += 8.0f;
     m_charInfo->fn_801E413C(&targetPosition);
 }
@@ -148,7 +148,7 @@ void HealingUnit::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
     SetTransform(&m_charInfo->m_position, &m_charInfo->m_rotation);
 }
 
-void HealingUnit::ResetTransform(const Fn8040Vector3 *position, const UnkRotation3 *rotation) {
+void HealingUnit::ResetTransform(const Vector3 *position, const UnkRotation3 *rotation) {
     if (m_charInfo.get() != 0) {
         m_charInfo->m_position = *position;
         m_charInfo->m_rotation = *rotation;
@@ -157,11 +157,11 @@ void HealingUnit::ResetTransform(const Fn8040Vector3 *position, const UnkRotatio
     SetTransform(&m_charInfo->m_position, &m_charInfo->m_rotation);
 }
 
-void HealingUnit::SetTransform(const Fn8040Vector3 *position, const UnkRotation3 *rotation) {
+void HealingUnit::SetTransform(const Vector3 *position, const UnkRotation3 *rotation) {
     PickupBase::SetTransform(position, rotation);
 
     if (m_model.get() != 0) {
-        Fn8040Matrix34 matrix;
+        Matrix34 matrix;
 
         fn_8040B6F8(&matrix);
         fn_8040B59C(&matrix, *position);
@@ -190,7 +190,7 @@ void HealingUnit::OnCommand(CharCommand &command) {
             fn_8040CE60(&m_charInfo->field_0x24);
             fn_800494F8(&m_charInfo->m_rotation, &m_grabMatrix);
 
-            m_charInfo->field_0x18 = fn_8040B618(m_grabMatrix, Fn8040Vector3(0.0f, 100.0f, -80.0f));
+            m_charInfo->field_0x18 = fn_8040B618(m_grabMatrix, Vector3(0.0f, 100.0f, -80.0f));
             m_state = STATE_FLYING;
             m_flags.Set(FLAG_ACCELERATE);
             m_flags.Set(FLAG_MOVING);
@@ -204,7 +204,7 @@ void HealingUnit::OnCommand(CharCommand &command) {
             field_0x8C = -320.0f;
             fn_8040CE60(&m_charInfo->field_0x24);
 
-            m_charInfo->field_0x18 = fn_8040B618(m_grabMatrix, Fn8040Vector3(0.0f, 100.0f, 0.0f));
+            m_charInfo->field_0x18 = fn_8040B618(m_grabMatrix, Vector3(0.0f, 100.0f, 0.0f));
             m_state = STATE_FLYING;
             m_flags.Set(FLAG_ACCELERATE);
             m_flags.Set(FLAG_MOVING);
@@ -247,8 +247,8 @@ void HealingUnit::UpdateMotion(float dt) {
                 dt);
 
     if (m_flags.Test(FLAG_SWEEP)) {
-        Fn8040Vector3 movement = m_charInfo->m_position - m_previousPosition;
-        Fn8040Vector3 position = m_previousPosition;
+        Vector3 movement = m_charInfo->m_position - m_previousPosition;
+        Vector3 position = m_previousPosition;
 
         /* Matching workaround: the world getter is called on its own and its result is unused.
          * The original calls it at this point and discards r3 (USA (GUPE8P) 0x80107FBC, before
@@ -280,7 +280,7 @@ static void fn_80107EAC(boost::shared_ptr<CharInfo> hit, void *arg) {
 }
 
 HealingBlast::HealingBlast(Task *parent, const boost::weak_ptr<CharInfo> &owner,
-                           const Fn8040Vector3 *position, int type, float amount)
+                           const Vector3 *position, int type, float amount)
     : Task(parent) {
     m_name = s_name;
     m_charInfo = fn_8015CB88(0x4E, 4, "HealingBlast");
@@ -307,7 +307,7 @@ HealingBlast::HealingBlast(Task *parent, const boost::weak_ptr<CharInfo> &owner,
     m_handle->field_0x0 =
         GadgetColliDetectCallback(boost::bind(&HealingBlast::OnCollision, this, _1));
 
-    Fn8040Vector3 up(0.0f, 1.0f, 0.0f);
+    Vector3 up(0.0f, 1.0f, 0.0f);
     m_effect = fn_8015D7DC(&m_charInfo->m_position, &up, effectId);
 
     m_amount = amount;
@@ -383,8 +383,8 @@ void HealingUnit::HealingUnit::Create(UnkGadgetOwner_800C9CD0 *owner) {
  * 0x28 (USA (GUPE8P) 0x80107384) to 0x1C, ahead of the two argument register copies and the
  * argument 0, so the four words at 0x1C-0x28 differ. Revisit when a caller of another shape or
  * the original helper is recovered. */
-static void fn_8010735C(boost::shared_ptr<GadgetPickup::PickupBase> &unit,
-                        const Fn8040Vector3 *position, const UnkRotation3 *rotation, float radius) {
+static void fn_8010735C(boost::shared_ptr<GadgetPickup::PickupBase> &unit, const Vector3 *position,
+                        const UnkRotation3 *rotation, float radius) {
     unit->Initialize(0);
     unit->ResetTransform(position, rotation);
 
@@ -393,7 +393,7 @@ static void fn_8010735C(boost::shared_ptr<GadgetPickup::PickupBase> &unit,
     task->SetRadius(radius);
 }
 
-extern "C" void fn_801072C4(const Fn8040Vector3 *position, const UnkRotation3 *rotation,
+extern "C" void fn_801072C4(const Vector3 *position, const UnkRotation3 *rotation,
                             const boost::weak_ptr<CharInfo> &owner, float radius) {
     boost::shared_ptr<GadgetPickup::PickupBase> unit =
         boost::shared_ptr<GadgetPickup::PickupBase>(new HealingUnit::HealingUnit(owner));
@@ -401,15 +401,14 @@ extern "C" void fn_801072C4(const Fn8040Vector3 *position, const UnkRotation3 *r
     fn_8010735C(unit, position, rotation, radius);
 }
 
-extern "C" void fn_801070CC(const Fn8040Vector3 *position, const UnkRotation3 *rotation,
-                            float radius) {
+extern "C" void fn_801070CC(const Vector3 *position, const UnkRotation3 *rotation, float radius) {
     boost::shared_ptr<GadgetPickup::PickupBase> unit =
         boost::shared_ptr<GadgetPickup::PickupBase>(new HealingUnit::HealingUnit());
 
     fn_8010735C(unit, position, rotation, radius);
 }
 
-extern "C" void fn_80107060(const boost::weak_ptr<CharInfo> &owner, const Fn8040Vector3 *position,
+extern "C" void fn_80107060(const boost::weak_ptr<CharInfo> &owner, const Vector3 *position,
                             int type) {
     Task *parent = UnkTaskManager_8001C4F8::Instance()->GetLayer(11);
 

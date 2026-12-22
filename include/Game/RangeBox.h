@@ -25,7 +25,7 @@ class RangeBox : public RangeBase {
      * copies the box that desc.shape.data points to, then calls UnkSlot21, UnkSlot18 (position,
      * rotation, order) and UnkSlot20 (0x8002DAA4; parameter names inferred). desc.shape.data
      * must point to a UnkBox_8002DBC8, unchecked. */
-    RangeBox(const UnkRangeDesc_80037668 &desc, const Fn8040Vector3 *position,
+    RangeBox(const UnkRangeDesc_80037668 &desc, const Vector3 *position,
              const UnkRotation3 *rotation, int order,
              boost::weak_ptr<CharaColli::CharaColliBase> owner);
 
@@ -33,7 +33,7 @@ class RangeBox : public RangeBase {
      * the owner's UnkSlot29, or in the box's own order when the owner no longer exists. */
     virtual UnkRotation3 UnkSlot0();
     /* The box's centre as a vector. */
-    virtual Fn8040Vector3 UnkSlot1();
+    virtual Vector3 UnkSlot1();
     /* The box's rotation. */
     virtual const UnkRotation3 *UnkSlot2();
     /* The box's rotation order (the word at 0x24 of the box). */
@@ -41,13 +41,13 @@ class RangeBox : public RangeBase {
     virtual void UnkSlot4(float *out0, float *out1, float *out2);
     /* Converts center into the box, calls UnkSlot21 and, when the owner still exists, UnkSlot18
      * with the owner's position, rotation and order. center must be non-null, unchecked. */
-    virtual void UnkSlot5(const Fn8040Vector3 *center);
+    virtual void UnkSlot5(const Vector3 *center);
     /* Copies rotation into the box, calls UnkSlot21 and, when the owner still exists, UnkSlot18
      * with the owner's position, rotation and order. rotation must be non-null, unchecked. */
     virtual void UnkSlot6(const UnkRotation3 *rotation);
     /* Multiplies the centre and then the half sizes by vector component by component (through
      * UnkSlot5 and UnkSlot8; vector must be non-null, unchecked). */
-    virtual void UnkSlot7(const Fn8040Vector3 *vector);
+    virtual void UnkSlot7(const Vector3 *vector);
     /* Sets the half sizes, then calls UnkSlot20. */
     virtual void UnkSlot8(float x, float y, float z);
     virtual ~RangeBox();
@@ -56,7 +56,7 @@ class RangeBox : public RangeBase {
     virtual bool UnkSlot11(const Sonicteam::System::Geometry::Line *segment,
                            UnkProbeHitPart_8001E9E8 *info);
     virtual bool UnkSlot12(const UnkSphere_80021C04 &sphere, UnkProbeHitPart_8001E9E8 *info);
-    virtual bool UnkSlot13(const UnkSphere_80021C04 *sphere, Fn8040Vector3 *motion,
+    virtual bool UnkSlot13(const UnkSphere_80021C04 *sphere, Vector3 *motion,
                            UnkProbeHitPart_8001E9E8 *info);
     /* Empty in this class. */
     virtual void UnkSlot14();
@@ -68,10 +68,10 @@ class RangeBox : public RangeBase {
     /* Rebuilds the world matrix from the box's centre and rotation placed at position and rotation
      * in the given order, stores its translation in RangeBase's vector at 0x4 and its inverse at
      * 0x84. */
-    virtual void UnkSlot18(const Fn8040Vector3 *position, const UnkRotation3 *rotation, int arg2);
+    virtual void UnkSlot18(const Vector3 *position, const UnkRotation3 *rotation, int arg2);
     /* As UnkSlot18, with matrix in place of the position and rotation. matrix must be non-null,
      * unchecked. */
-    virtual void UnkSlot19(const Fn8040Matrix34 *matrix);
+    virtual void UnkSlot19(const Matrix34 *matrix);
     /* Sets RangeBase's float at 0x10 to the length of the half-size vector (the radius of the
      * box's bounding sphere). */
     virtual void UnkSlot20();
@@ -82,7 +82,7 @@ class RangeBox : public RangeBase {
     virtual Sonicteam::System::Geometry::Line UnkSlot22(int index);
     /* Corner of the box in world space: bits 0, 1 and 2 of corner pick the positive half size
      * along the first, second and third axis (else the negative one). */
-    virtual Fn8040Vector3 UnkSlot23(int corner);
+    virtual Vector3 UnkSlot23(int corner);
 
     /* Tests range, a box, against other, a sphere (0x8002A67C; placeholder name, from the kinds it
      * tests). The box's table uses it for kind 0, and RangePlane's table calls it for kind 0 too
@@ -97,12 +97,12 @@ class RangeBox : public RangeBase {
     /* The world matrix (0x8002A674; placeholder name). RangeCapsule and RangeCylinder call
      * it too. The const qualifiers of these two getters are inferred from the read-only box
      * in RangeCylinder::TestBox. */
-    const Fn8040Matrix34 *fn_8002A674() const;
+    const Matrix34 *fn_8002A674() const;
     /* The box's half sizes as a vector (0x8002988C; placeholder name). RangeCapsule and
      * RangeCylinder call it too. */
-    Fn8040Vector3 fn_8002988C() const;
+    Vector3 fn_8002988C() const;
     /* Converts halfSize into the box (0x8002B34C; placeholder name). */
-    void fn_8002B34C(const Fn8040Vector3 *halfSize) {
+    void fn_8002B34C(const Vector3 *halfSize) {
         m_box.m_halfSize = fn_8001DFE8(*halfSize);
     }
     /* Clamps value to -limit..limit and stores in region whether it lay below (0), inside (1) or
@@ -121,21 +121,21 @@ class RangeBox : public RangeBase {
     }
     /* Classifies point (in the box's own space) per axis as fn_8002B2BC does and stores the three
      * results and their combination x + 3 * y + 9 * z (0x80029DA8; placeholder name). */
-    void fn_80029DA8(const Fn8040Vector3 *point, int *x, int *y, int *z, int *region);
+    void fn_80029DA8(const Vector3 *point, int *x, int *y, int *z, int *region);
     /* Tests the sphere of centre center (in the box's own space) and radius against the box
      * (0x8002A704; placeholder name). info may be null. */
-    bool fn_8002A704(const Fn8040Vector3 *center, UnkProbeHitPart_8001E9E8 *info, float radius);
+    bool fn_8002A704(const Vector3 *center, UnkProbeHitPart_8001E9E8 *info, float radius);
     /* The unit normal of the face of a box of half sizes halfSize nearest to point, both in the
      * box's own space (0x8002CD30; placeholder name). */
-    Fn8040Vector3 fn_8002CD30(const Fn8040Vector3 *point, const Fn8040Vector3 *halfSize);
+    Vector3 fn_8002CD30(const Vector3 *point, const Vector3 *halfSize);
     /* Tests segment (in the box's own space) against the box (0x8002CFAC; placeholder name). info
      * may be null. */
     bool fn_8002CFAC(const Sonicteam::System::Geometry::Line *segment,
                      UnkProbeHitPart_8001E9E8 *info);
 
     /* 0x2C */ UnkBox_8002DBC8 m_box;
-    /* 0x54 */ Fn8040Matrix34 m_world;
-    /* 0x84 */ Fn8040Matrix34 m_inverseWorld;
+    /* 0x54 */ Matrix34 m_world;
+    /* 0x84 */ Matrix34 m_inverseWorld;
 };
 CHECK_OFFSETOF(RangeBox, m_box, 0x2C);
 CHECK_OFFSETOF(RangeBox, m_world, 0x54);

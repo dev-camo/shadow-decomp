@@ -12,8 +12,7 @@ using Player::PlayerBase;
 using Player::Control::InitializeArgs;
 using Player::Npc::Npc;
 
-extern "C" bool fn_801F42C8(const boost::weak_ptr<PlayerBase> &player,
-                            const Fn8040Vector3 &position) {
+extern "C" bool fn_801F42C8(const boost::weak_ptr<PlayerBase> &player, const Vector3 &position) {
     boost::shared_ptr<Npc> npc = boost::dynamic_pointer_cast<Npc>(player.lock());
     if (npc.get() != 0) {
         if (npc->fn_80073914()) {

@@ -36,9 +36,9 @@ GunBuilding::GunBuilding(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(
     ReadOwner(owner);
 
     m_target = fn_801E7128(boost::weak_ptr<CharInfo>(m_charInfo), 0x12C00);
-    Fn8040Matrix34 matrix;
+    Matrix34 matrix;
     fn_8015CEA0(m_charInfo.get(), &matrix);
-    Fn8040Vector3 position = matrix * Fn8040Vector3(60.0f, 55.0f, 0.0f);
+    Vector3 position = matrix * Vector3(60.0f, 55.0f, 0.0f);
     fn_800CCE38(m_target.get(), position);
 
     UnkWorld_80021B08 *world = WorldSingleton::Instance();
@@ -115,7 +115,7 @@ void GunBuilding::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
 
 void GunBuilding::UpdateModelMatrix() {
     if (m_model != 0) {
-        Fn8040Matrix34 matrix(fn_8040B034(m_charInfo->m_position));
+        Matrix34 matrix(fn_8040B034(m_charInfo->m_position));
         fn_8040B848(&matrix, m_charInfo->m_rotation.y);
         m_model->fn_801633DC(&matrix);
     }

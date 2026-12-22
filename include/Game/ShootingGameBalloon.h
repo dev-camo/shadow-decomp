@@ -107,7 +107,7 @@ struct UnkBalloonParam_8013B2C0 {
         return *this;
     }
 
-    /* 0x00 */ Fn8040Vector3 m_position;
+    /* 0x00 */ Vector3 m_position;
     /* 0x0C */ float m_speed;  /* rise per unit of dt, scaled by 30 */
     /* 0x10 */ float m_height; /* the balloon is finished once it has risen this far */
     /* 0x14 */ ShootingGame::Kind::__Kind m_kind;

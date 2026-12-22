@@ -33,28 +33,28 @@ class PlayerTargetBase {
     /* Returns false in the base class (overridden by Player::Shadow::PlayerTarget). */
     virtual bool UnkSlot3();
     /* No-op in the base class (overridden by Player::Shadow::PlayerTarget). */
-    virtual void UnkSlot4(const Fn8040Vector3 &arg0, float arg1);
+    virtual void UnkSlot4(const Vector3 &arg0, float arg1);
     /* Returns the zero vector (lbl_805E07A0) in the base class. */
-    virtual Fn8040Vector3 UnkSlot5();
+    virtual Vector3 UnkSlot5();
     /* Returns the zero vector (lbl_805E07A0) in the base class. */
-    virtual Fn8040Vector3 UnkSlot6();
+    virtual Vector3 UnkSlot6();
     /* Returns an empty weak_ptr<Target> in the base class. */
     virtual boost::weak_ptr<Target> UnkSlot7();
     /* Returns an empty weak_ptr<Target> in the base class. */
     virtual boost::weak_ptr<Target> UnkSlot8();
     /* Transforms vector into world space via fn_80079628(m_owner.get(), vector) (behaviour from
      * body). */
-    virtual Fn8040Vector3 UnkSlot9(const Fn8040Vector3 &vector);
+    virtual Vector3 UnkSlot9(const Vector3 &vector);
 
     /* Returns the smoothed lean angle at 0x14 (behaviour from body; placeholder name). */
     float fn_80206AD4();
     /* Searches for the nearest target with flags 0x400 (excluding m_target) in the forward or
      * input-direction cone within range 150.0f (behaviour from body; placeholder name). */
-    boost::weak_ptr<Target> fn_80206814(const Fn8040Vector3 &direction);
+    boost::weak_ptr<Target> fn_80206814(const Vector3 &direction);
     /* Searches for the nearest target matching mask (excluding m_target) in the cone around
      * direction from position (behaviour from body; placeholder name). */
-    boost::weak_ptr<Target> fn_802065D8(const Fn8040Vector3 &position,
-                                        const Fn8040Vector3 &direction, u32 mask, float coneLimit);
+    boost::weak_ptr<Target> fn_802065D8(const Vector3 &position, const Vector3 &direction, u32 mask,
+                                        float coneLimit);
     /* Returns a weak_ptr to this player's own Target at 0x0C (behaviour from body). */
     boost::weak_ptr<Target> fn_80206574();
 

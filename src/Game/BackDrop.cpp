@@ -67,7 +67,7 @@ GadgetTypeInfo lbl_8054C790 = {
 };
 
 void BackDrop::UpdateBody(float dt) {
-    Fn8040Vector3 ownerPosition;
+    Vector3 ownerPosition;
 
     m_charInfo->m_position.y += s_riseSpeed.value * dt;
     fn_800C9F14(m_owner, &ownerPosition);
@@ -90,7 +90,7 @@ void BackDrop::CopyFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
 }
 
 void BackDrop::UpdateModelMatrix() {
-    Fn8040Matrix34 matrix;
+    Matrix34 matrix;
 
     fn_8040C148(&matrix, &lbl_805E0720);
     fn_8040B59C(&matrix, m_charInfo->m_position);

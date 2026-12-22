@@ -39,7 +39,7 @@ EnemyDispCommon::EnemyDispCommon() {
 
 EnemyDispCommon::~EnemyDispCommon() {}
 
-void EnemyDispCommon::fn_8019B404(const Fn8040Vector3 &position, UnkRotation3 rotation) {
+void EnemyDispCommon::fn_8019B404(const Vector3 &position, UnkRotation3 rotation) {
     if (field_0x14) {
         field_0x14->fn_802CD728(position, rotation);
         field_0x14->fn_802CD824(1.0f);
@@ -97,17 +97,17 @@ void EnemyDispCommon::fn_801A128C() {
     if (m_enemy->m_movement->fn_8019B440()) {
         return;
     }
-    Fn8040Vector3 position;
+    Vector3 position;
     Unk801A4430 *motion = m_enemy->m_display->fn_8017CC74();
-    Fn8040Matrix34 *frame;
+    Matrix34 *frame;
     if (motion && (frame = motion->fn_801A46E4(m_enemy->m_parameter->fn_80192B58())) != 0) {
         fn_8040FAA0(&position, frame);
     } else {
         position = *fn_8017C690(m_enemy);
     }
-    fn_80356544(Fn8040Vector3(position.x, m_enemy->m_movement->fn_8019B458(), position.z),
+    fn_80356544(Vector3(position.x, m_enemy->m_movement->fn_8019B458(), position.z),
                 *m_enemy->m_movement->fn_8017CAC8(),
-                fn_8040D0AC(Fn8040Vector3(0.0f, 0.0f, -1.0f), fn_8017C684(m_enemy)->y), field_0x38,
+                fn_8040D0AC(Vector3(0.0f, 0.0f, -1.0f), fn_8017C684(m_enemy)->y), field_0x38,
                 field_0x34);
 }
 
@@ -125,8 +125,8 @@ void EnemyDispCommon::fn_801A102C() {
             }
             field_0x24->SetValue(value);
 
-            Fn8040Matrix34 *frame = fn_8019448C(m_enemy->m_parameter->fn_80192B58());
-            Fn8040Vector3 position(*fn_8017C690(m_enemy));
+            Matrix34 *frame = fn_8019448C(m_enemy->m_parameter->fn_80192B58());
+            Vector3 position(*fn_8017C690(m_enemy));
             if (frame) {
                 fn_8040FAA0(&position, frame);
                 position.y += 0.5f * m_enemy->m_parameter->fn_8019B48C()[1];
@@ -138,8 +138,7 @@ void EnemyDispCommon::fn_801A102C() {
 
             if (field_0x2C) {
                 if (field_0x22) {
-                    const Fn8040Vector3 &markerPosition =
-                        position + Fn8040Vector3(0.0f, 5.0f, 0.0f);
+                    const Vector3 &markerPosition = position + Vector3(0.0f, 5.0f, 0.0f);
                     fn_802B44C8(field_0x2C.get(), &markerPosition);
                     if (!fn_802B4548(field_0x2C.get())) {
                         fn_802B4510(field_0x2C.get(), true);
@@ -171,7 +170,7 @@ void EnemyDispCommon::fn_8019B3A4(float dt) {
  * The timer field_0x1C counts down by dt. */
 void EnemyDispCommon::fn_8019B3A8(float dt) {
     if (field_0x14) {
-        Fn8040Vector3 offset(*fn_8017C690(m_enemy));
+        Vector3 offset(*fn_8017C690(m_enemy));
         if (m_enemy->m_status->fn_8017B6F8() != m_enemy->m_parameter->fn_8019B4D0() &&
             m_enemy->m_status->fn_8017B6F8() != m_enemy->m_parameter->fn_80180C58()) {
             if (m_enemy->m_status->fn_8017B738() && !m_enemy->m_status->fn_8017B760()) {
@@ -207,7 +206,7 @@ void EnemyDispCommon::fn_8019B3A8(float dt) {
 
         field_0x14->fn_802CD668(offset);
         field_0x14->fn_802CD6B8(*fn_8017C684(m_enemy));
-        const Fn8040Matrix34 *transform = fn_8019B3AC();
+        const Matrix34 *transform = fn_8019B3AC();
         if (transform) {
             field_0x14->fn_802CD7A4(transform);
         } else {
@@ -227,18 +226,18 @@ Unk801A35AC *EnemyDispCommon::fn_8019B3B4() {
     return field_0x14->fn_802CD5AC();
 }
 
-Fn8040Matrix34 *EnemyDispCommon::fn_8019448C(unsigned int frameId) {
+Matrix34 *EnemyDispCommon::fn_8019448C(unsigned int frameId) {
     if (field_0x14) {
         return field_0x14->fn_802CD560(frameId);
     }
     return 0;
 }
 
-/* fn_8019B3BC and fn_8019B3DC assign the model's vector to a local (Fn8040Vector3::operator=)
+/* fn_8019B3BC and fn_8019B3DC assign the model's vector to a local (Vector3::operator=)
  * and return a copy of it, as the original does. */
-Fn8040Vector3 EnemyDispCommon::fn_8019B3BC() {
+Vector3 EnemyDispCommon::fn_8019B3BC() {
     if (field_0x21 && field_0x14) {
-        Fn8040Vector3 result;
+        Vector3 result;
         result = field_0x14->fn_802CD4AC() * field_0x3C;
         return result;
     }
@@ -253,9 +252,9 @@ float EnemyDispCommon::fn_8019B3FC() {
     return field_0x3C;
 }
 
-Fn8040Vector3 EnemyDispCommon::fn_8019B3DC() {
+Vector3 EnemyDispCommon::fn_8019B3DC() {
     if (field_0x14) {
-        Fn8040Vector3 result;
+        Vector3 result;
         result = field_0x14->fn_802CD450();
         return result;
     }
@@ -283,8 +282,8 @@ bool EnemyDispCommon::fn_8019B40C(UnkEnemyDispEvent_8019B40C *) {
 
 /* Plays one of two sounds at random and an effect at position, turned towards direction; the
  * sounds and effect depend on the enemy kind as in fn_801834D4 (behaviour from the body). */
-void EnemyDispCommon::fn_8019B414(const Fn8040Vector3 &position, const Fn8040Vector3 &direction) {
-    Fn8040Vector3 angles(0.0f, 0.0f, 0.0f);
+void EnemyDispCommon::fn_8019B414(const Vector3 &position, const Vector3 &direction) {
+    Vector3 angles(0.0f, 0.0f, 0.0f);
     fn_8003B9E8(direction, &angles.x, &angles.y);
     switch (m_enemy->m_parameter->fn_8019B464()) {
     case 0:
@@ -335,7 +334,7 @@ void EnemyDispCommon::fn_8019B414(const Fn8040Vector3 &position, const Fn8040Vec
  * kind that parameter slot 0x08 returns (0, 1 or 2) and, for kind 0, by the enemy's kind
  * (behaviour from the body; the kinds' meaning is not recovered). */
 void EnemyDispCommon::fn_801834D4() {
-    Fn8040Matrix34 *frame = fn_8019448C(m_enemy->m_parameter->fn_80192B58());
+    Matrix34 *frame = fn_8019448C(m_enemy->m_parameter->fn_80192B58());
     if (frame) {
         switch (m_enemy->m_parameter->fn_8019B464()) {
         case 0:
@@ -366,7 +365,7 @@ void EnemyDispCommon::fn_801834D4() {
 
 /* As fn_8019B418, without the sound. */
 void EnemyDispCommon::fn_801812C8() {
-    Fn8040Matrix34 *frame = fn_8019448C(m_enemy->m_parameter->fn_80192B58());
+    Matrix34 *frame = fn_8019448C(m_enemy->m_parameter->fn_80192B58());
     if (frame) {
         fn_801A1ED8(frame, 0xE0);
     }
@@ -375,7 +374,7 @@ void EnemyDispCommon::fn_801812C8() {
 /* Plays effect 0xE0 at the frame that parameter slot 0x3C names and sound
  * 0xE015 (behaviour from the body). */
 void EnemyDispCommon::fn_8019B418() {
-    Fn8040Matrix34 *frame = fn_8019448C(m_enemy->m_parameter->fn_80192B58());
+    Matrix34 *frame = fn_8019448C(m_enemy->m_parameter->fn_80192B58());
     if (frame) {
         fn_801A1ED8(frame, 0xE0);
         fn_8019AA40(m_enemy, 0xE015, true);

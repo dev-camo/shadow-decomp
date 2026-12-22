@@ -52,11 +52,11 @@ class GravitySignBoard : public Gadget {
     /* 0x44 */ UnkBitFlags_80014E04 m_flags;
     /* 0x48 */ s32 m_gravityIndex; /* the gravity direction that the model is turned to */
     /* 0x4C */ UnkSoundHandle_801D3DC8 m_sound;
-    /* 0x68 */ float m_timer;             /* seconds into the current turn */
-    /* 0x6C */ Fn8040Matrix34 m_turn;     /* the turn from lbl_80584360 that the model shows */
-    /* 0x9C */ Fn8040Matrix34 m_turnFrom; /* the turn when the current turn started */
-    /* 0xCC */ Fn8040Matrix34 m_turnTo;   /* the turn to the new gravity direction */
-    /* 0xFC */ u32 field_0xFC;            /* never accessed; Create allocates 0x100 bytes */
+    /* 0x68 */ float m_timer;       /* seconds into the current turn */
+    /* 0x6C */ Matrix34 m_turn;     /* the turn from lbl_80584360 that the model shows */
+    /* 0x9C */ Matrix34 m_turnFrom; /* the turn when the current turn started */
+    /* 0xCC */ Matrix34 m_turnTo;   /* the turn to the new gravity direction */
+    /* 0xFC */ u32 field_0xFC;      /* never accessed; Create allocates 0x100 bytes */
 };
 CHECK_SIZEOF(GravitySignBoard, 0x100);
 
@@ -65,9 +65,9 @@ const char *GravitySignBoard::s_name = "GravitySignBoard";
 /* Builds the matrix that turns lbl_80584360 onto direction: the identity when they are the same,
  * otherwise the rotation about their cross product by the angle between them (behaviour inferred;
  * name inferred). */
-static void BuildTurnMatrix(Fn8040Matrix34 *matrix, const Fn8040Vector3 *direction) {
+static void BuildTurnMatrix(Matrix34 *matrix, const Vector3 *direction) {
     if (!fn_8000AD08(direction, &lbl_80584360)) {
-        Fn8040Vector3 axis = fn_8040CFB8(lbl_80584360, *direction);
+        Vector3 axis = fn_8040CFB8(lbl_80584360, *direction);
         *matrix = fn_8040FD8C(axis, fn_8040F8FC(&lbl_80584360, direction));
     } else {
         fn_8040C148(matrix, &lbl_805E0720);
@@ -145,7 +145,7 @@ void GravitySignBoard::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
     /* Draws a debug line from the character info's position to position - 50 * the current
      * gravity direction vector. */
 
-    Fn8040Vector3 direction = *fn_80293B60(m_gravityIndex);
+    Vector3 direction = *fn_80293B60(m_gravityIndex);
     fn_8040CE38(&direction, -50.0f);
     Line segment(m_charInfo->m_position, m_charInfo->m_position + direction);
 
@@ -161,8 +161,8 @@ void GravitySignBoard::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
 }
 
 void GravitySignBoard::UpdateModelMatrix() {
-    Fn8040Matrix34 rotation;
-    Fn8040Matrix34 placed;
+    Matrix34 rotation;
+    Matrix34 placed;
 
     fn_8040C148(&rotation, &lbl_805E0720);
     fn_800C9ED4(m_owner, &m_charInfo->m_rotation);

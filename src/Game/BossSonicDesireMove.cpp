@@ -50,9 +50,9 @@ CHECK_SIZEOF(Move, 0x1C);
  * horizontal plane (behaviour inferred). */
 static bool fn_80338DF8(const boost::shared_ptr<CharInfo> &from,
                         const boost::shared_ptr<CharInfo> &to, float angle) {
-    Fn8040Vector3 forward(0.0f, 0.0f, -1.0f);
+    Vector3 forward(0.0f, 0.0f, -1.0f);
     forward = fn_8040D0AC(forward, from->m_rotation.y);
-    Fn8040Vector3 direction(to->m_position - from->m_position);
+    Vector3 direction(to->m_position - from->m_position);
     direction.y = 0.0f;
     fn_8040CE74(&direction);
     float dot = fn_8040CF90(forward, direction);
@@ -62,16 +62,15 @@ static bool fn_80338DF8(const boost::shared_ptr<CharInfo> &from,
 /* Returns the horizontal distance between a and b (behaviour inferred). */
 static float fn_80338DAC(const boost::shared_ptr<CharInfo> &a,
                          const boost::shared_ptr<CharInfo> &b) {
-    Fn8040Vector3 offset(a->m_position - b->m_position);
+    Vector3 offset(a->m_position - b->m_position);
     offset.y = 0.0f;
     return fn_8040CF50(offset);
 }
 
 /* Returns offset turned by base's y rotation and moved to base's position, at height 0 (behaviour
  * inferred). */
-static Fn8040Vector3 fn_80338D38(const boost::shared_ptr<CharInfo> &base,
-                                 const Fn8040Vector3 &offset) {
-    Fn8040Vector3 position(fn_8040D0AC(offset, base->m_rotation.y));
+static Vector3 fn_80338D38(const boost::shared_ptr<CharInfo> &base, const Vector3 &offset) {
+    Vector3 position(fn_8040D0AC(offset, base->m_rotation.y));
     position += base->m_position;
     position.y = 0.0f;
     return position;
@@ -80,10 +79,10 @@ static Fn8040Vector3 fn_80338D38(const boost::shared_ptr<CharInfo> &base,
 /* Returns the candidate that lies furthest along the Npc's facing direction (fn_800796DC), or the
  * zero vector when none beats a dot product of -2 (behaviour inferred). count must be at least 1:
  * the loop tests it only after the first candidate. */
-static Fn8040Vector3 fn_80338C74(const boost::shared_ptr<Npc> &npc, const Fn8040Vector3 *candidates,
-                                 int count) {
-    Fn8040Vector3 forward(fn_800796DC(npc.get()));
-    const Fn8040Vector3 *best = 0;
+static Vector3 fn_80338C74(const boost::shared_ptr<Npc> &npc, const Vector3 *candidates,
+                           int count) {
+    Vector3 forward(fn_800796DC(npc.get()));
+    const Vector3 *best = 0;
     float bestDot = -2.0f;
     do {
         float dot = fn_8040CF90(forward, *candidates - npc->m_position);
@@ -97,7 +96,7 @@ static Fn8040Vector3 fn_80338C74(const boost::shared_ptr<Npc> &npc, const Fn8040
     if (best) {
         return *best;
     }
-    return Fn8040Vector3(0.0f, 0.0f, 0.0f);
+    return Vector3(0.0f, 0.0f, 0.0f);
 }
 
 Move::~Move() {}
@@ -134,16 +133,16 @@ void Move::fn_80338818() {
         boost::shared_ptr<CharInfo> target = m_work->m_target.lock();
         if (fn_80338DF8(partner, target, 90.0f * (lbl_805FAD38 / 180.0f)) &&
             fn_80338DAC(partner, target) < m_work->field_0x2C->field_0xC4) {
-            m_work->field_0x30 = fn_80338D38(partner, Fn8040Vector3(0.0f, 0.0f, -50.0f));
+            m_work->field_0x30 = fn_80338D38(partner, Vector3(0.0f, 0.0f, -50.0f));
         } else {
-            Fn8040Vector3 candidates[3];
+            Vector3 candidates[3];
             int count = 0;
-            Fn8040Vector3 midpoint;
+            Vector3 midpoint;
             midpoint = (partner->m_position + target->m_position) * 0.5f;
             candidates[count++] =
                 target->m_position + fn_8040CEE8(npc->m_position - target->m_position) * 10.0f;
-            Fn8040Vector3 side(fn_8040CFB8(fn_8040CEE8(candidates[0] - midpoint),
-                                           Fn8040Vector3(0.0f, 1.0f, 0.0f)));
+            Vector3 side(
+                fn_8040CFB8(fn_8040CEE8(candidates[0] - midpoint), Vector3(0.0f, 1.0f, 0.0f)));
             side = fn_8040CEE8(side) * m_work->field_0x2C->field_0xC8;
             candidates[count++] = midpoint + side;
             candidates[count++] = midpoint - side;
@@ -157,14 +156,14 @@ void Move::fn_80338560() {
         boost::shared_ptr<Npc> npc = m_work->m_npc.lock();
         boost::shared_ptr<CharInfo> partner = m_work->field_0x20.lock();
         boost::shared_ptr<CharInfo> target = m_work->m_target.lock();
-        Fn8040Vector3 candidates[3];
+        Vector3 candidates[3];
         int count = 0;
-        Fn8040Vector3 center;
-        center = fn_80338D38(partner, Fn8040Vector3(0.0f, 0.0f, -50.0f));
-        Fn8040Vector3 forward;
-        forward = Fn8040Vector3(0.0f, 0.0f, -1.0f);
+        Vector3 center;
+        center = fn_80338D38(partner, Vector3(0.0f, 0.0f, -50.0f));
+        Vector3 forward;
+        forward = Vector3(0.0f, 0.0f, -1.0f);
         forward = fn_8040D0AC(forward, partner->m_rotation.y);
-        Fn8040Vector3 side(fn_8040CFB8(forward, Fn8040Vector3(0.0f, 1.0f, 0.0f)));
+        Vector3 side(fn_8040CFB8(forward, Vector3(0.0f, 1.0f, 0.0f)));
         fn_8040CE74(&forward);
         candidates[count++] = center + side * m_work->field_0x2C->field_0xCC;
         candidates[count++] = center - side * m_work->field_0x2C->field_0xCC;

@@ -40,10 +40,10 @@ boost::shared_ptr<CharaColliBase> fn_801C8470(const UnkCameraShape_801C886C *sha
                             0, lbl_805EE698, lbl_805E07A0);
         break;
     case 1:
-        probe = fn_800C7D04(
-            WorldSingleton::Instance(), shape->GetPos(),
-            Fn8040Vector3(shape->m_size.v[0], shape->m_size.v[1], shape->m_size.v[2]),
-            shape->GetRot(), 1, 0, 0xE, 0, lbl_805EE698, lbl_805E07A0, &lbl_805E07B8, 0);
+        probe = fn_800C7D04(WorldSingleton::Instance(), shape->GetPos(),
+                            Vector3(shape->m_size.v[0], shape->m_size.v[1], shape->m_size.v[2]),
+                            shape->GetRot(), 1, 0, 0xE, 0, lbl_805EE698, lbl_805E07A0,
+                            &lbl_805E07B8, 0);
         break;
     case 3:
         probe = fn_800C7B4C(WorldSingleton::Instance(), shape->GetPos(), shape->GetRot(), 1, 0, 0xE,
@@ -57,9 +57,8 @@ boost::shared_ptr<CharaColliBase> fn_801C8470(const UnkCameraShape_801C886C *sha
         break;
     case 4:
         probe = fn_800C7D04(WorldSingleton::Instance(), shape->GetPos(),
-                            Fn8040Vector3(shape->m_size.v[0], shape->m_size.v[1], 0.0f),
-                            shape->GetRot(), 1, 0, 0xE, 0, lbl_805EE698, lbl_805E07A0,
-                            &lbl_805E07B8, 0);
+                            Vector3(shape->m_size.v[0], shape->m_size.v[1], 0.0f), shape->GetRot(),
+                            1, 0, 0xE, 0, lbl_805EE698, lbl_805E07A0, &lbl_805E07B8, 0);
         break;
     }
     return probe;

@@ -112,7 +112,7 @@ struct EventDesc {
  * initialiser 0x802D513C stores all 27 vector components, one lfs/stfs pair each, into a table
  * whose vectors are zero in .data. This compiler stores a member of a statically initialised
  * table at run time only when its initialiser is not a constant. A struct with a member that
- * has a constructor (such as Fn8040Vector3) gets an implicit constructor, and the compiler
+ * has a constructor (such as Vector3) gets an implicit constructor, and the compiler
  * rejects brace initialisation of such a struct. No form found here gives those stores. The
  * original table is probably const: with the table declared const, fn_802D3934 loads the
  * components before its stores through m_diablon as the original does (measured), and a const
@@ -302,7 +302,7 @@ void Event::OnUpdate(SonicteamUSA::System::Camera::CameraModeUser::UpdateEventAr
 
 void Event::fn_802D3ADC() {
     if (m_motion != 0) {
-        Fn8040Matrix34 matrix = fn_8040B034(m_diablon->m_position);
+        Matrix34 matrix = fn_8040B034(m_diablon->m_position);
         fn_8040B848(&matrix, m_diablon->m_rotation.y);
         fn_8000FBFC(m_cameraMode, m_motion, &matrix, m_time);
     }
@@ -320,16 +320,16 @@ void Event::fn_802D3934() {
     if (!character.expired()) {
         fn_800B8000(
             character,
-            Fn8040Vector3(event.m_characterPosition.x, event.m_characterPosition.y,
-                          event.m_characterPosition.z),
+            Vector3(event.m_characterPosition.x, event.m_characterPosition.y,
+                    event.m_characterPosition.z),
             UnkRotation3(DegreesToRadians(0.0f), DegreesToRadians(180.0f), DegreesToRadians(0.0f)));
     }
     boost::weak_ptr<CharInfo> target(m_diablon->m_target);
     if (!target.expired()) {
-        fn_800B8000(target,
-                    Fn8040Vector3(event.m_targetPosition.x, event.m_targetPosition.y,
-                                  event.m_targetPosition.z),
-                    lbl_805E07B8);
+        fn_800B8000(
+            target,
+            Vector3(event.m_targetPosition.x, event.m_targetPosition.y, event.m_targetPosition.z),
+            lbl_805E07B8);
     }
 }
 

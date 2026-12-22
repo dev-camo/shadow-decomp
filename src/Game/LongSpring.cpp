@@ -29,7 +29,7 @@ struct UnkHitContext_8010F588 {
     /* 0x00 */ boost::shared_ptr<UnkObject_801695B8> m_handle;
     /* 0x08 */ boost::weak_ptr<GadgetCharInfo> m_charInfo;
     /* 0x10 */ const LongSpringParams *m_params;
-    /* 0x14 */ const Fn8040Vector3 *m_launchPoints;
+    /* 0x14 */ const Vector3 *m_launchPoints;
     /* 0x18 */ bool m_hit;
 };
 CHECK_SIZEOF(UnkHitContext_8010F588, 0x1C);
@@ -58,12 +58,12 @@ static void fn_80110320(boost::shared_ptr<CharInfo> hit, void *arg) {
     hit->fn_801DC980(new Player::IgnoreInputCommand(1, context->m_params->noControlTime));
     hit->fn_801DC980(new ClrVelocityCommand(4));
 
-    Fn8040Vector3 direction;
+    Vector3 direction;
     float nearestDistanceSquared = 100000000.0f;
     int nearest = 0;
 
     for (int i = 0; i < 3; i++) {
-        const Fn8040Vector3 &difference = hit->m_position - context->m_launchPoints[i];
+        const Vector3 &difference = hit->m_position - context->m_launchPoints[i];
         float distanceSquared = fn_8040CF2C(difference);
 
         if (distanceSquared < nearestDistanceSquared) {
@@ -87,7 +87,7 @@ static void fn_80110320(boost::shared_ptr<CharInfo> hit, void *arg) {
 
     hit->fn_801DC980(new SetPositionCommand(context->m_launchPoints[nearest], 4));
 
-    Fn8040Matrix34 matrix;
+    Matrix34 matrix;
 
     fn_8040C148(&matrix, &lbl_805E0720);
     fn_8040B848(&matrix, springInfo->m_rotation.y);
@@ -162,13 +162,12 @@ void LongSpring::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
         m_model->fn_8016108C();
 
         /* Queues a debug line upwards from each launch point (behaviour inferred). */
-        static Fn8040Vector3 s_lineStarts[3] = {Fn8040Vector3(0.0f, 10.0f, 10.0f),
-                                                Fn8040Vector3(20.0f, 10.0f, 10.0f),
-                                                Fn8040Vector3(-20.0f, 10.0f, 10.0f)};
-        static Fn8040Vector3 s_lineEnds[3] = {Fn8040Vector3(0.0f, 1000000.0f, 10.0f),
-                                              Fn8040Vector3(20.0f, 1000000.0f, 10.0f),
-                                              Fn8040Vector3(-20.0f, 1000000.0f, 10.0f)};
-        Fn8040Matrix34 matrix;
+        static Vector3 s_lineStarts[3] = {Vector3(0.0f, 10.0f, 10.0f), Vector3(20.0f, 10.0f, 10.0f),
+                                          Vector3(-20.0f, 10.0f, 10.0f)};
+        static Vector3 s_lineEnds[3] = {Vector3(0.0f, 1000000.0f, 10.0f),
+                                        Vector3(20.0f, 1000000.0f, 10.0f),
+                                        Vector3(-20.0f, 1000000.0f, 10.0f)};
+        Matrix34 matrix;
 
         fn_8040C148(&matrix, &lbl_805E0720);
         fn_8040B59C(&matrix, m_charInfo->m_position);
@@ -177,8 +176,8 @@ void LongSpring::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
         fn_8040B80C(&matrix, m_charInfo->m_rotation.z);
 
         for (int i = 0; i < 3; i++) {
-            Fn8040Vector3 start;
-            Fn8040Vector3 end;
+            Vector3 start;
+            Vector3 end;
 
             start = matrix * s_lineStarts[i];
             end = matrix * s_lineEnds[i];
@@ -195,7 +194,7 @@ void LongSpring::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
 
 void LongSpring::UpdateModelMatrix() {
     if (m_model.get() != 0) {
-        Fn8040Matrix34 matrix;
+        Matrix34 matrix;
 
         fn_8040C148(&matrix, &lbl_805E0720);
         fn_8040B59C(&matrix, m_charInfo->m_position);
@@ -205,9 +204,9 @@ void LongSpring::UpdateModelMatrix() {
         m_model->fn_801633DC(&matrix);
 
         /* The launch points' offsets in the model's frame. */
-        static Fn8040Vector3 s_launchPointOffsets[3] = {Fn8040Vector3(0.0f, 10.0f, 10.0f),
-                                                        Fn8040Vector3(20.0f, 10.0f, 10.0f),
-                                                        Fn8040Vector3(-20.0f, 10.0f, 10.0f)};
+        static Vector3 s_launchPointOffsets[3] = {Vector3(0.0f, 10.0f, 10.0f),
+                                                  Vector3(20.0f, 10.0f, 10.0f),
+                                                  Vector3(-20.0f, 10.0f, 10.0f)};
 
         for (int i = 0; i < 3; i++) {
             m_launchPoints[i] = matrix * s_launchPointOffsets[i];

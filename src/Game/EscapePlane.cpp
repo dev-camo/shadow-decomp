@@ -41,7 +41,7 @@ static s32 s_frameIds[3] = {111, 222, 333};
 
 /* The offset that UpdateModelMatrix negates for the second model's matrix (name inferred). The
  * file's start-up function initialises it. */
-static Fn8040Vector3 s_modelOffset(0.186f, -59.141f, 6.969f);
+static Vector3 s_modelOffset(0.186f, -59.141f, 6.969f);
 
 /* The value that FindFrames stores in each Target's float at 0x20, and what UpdateModelMatrix adds
  * to the y of the character info's position for field_0x24 (names inferred).
@@ -193,7 +193,7 @@ void SetEscapePlane::Update(float dt) {
 
 void SetEscapePlane::UpdateModelMatrix() {
     if (field_0x14.get() != 0) {
-        Fn8040Matrix34 matrix;
+        Matrix34 matrix;
 
         fn_8040B6F8(&matrix);
         fn_8040B59C(&matrix, m_charInfo->m_position);
@@ -203,7 +203,7 @@ void SetEscapePlane::UpdateModelMatrix() {
     }
 
     if (m_model.get() != 0) {
-        Fn8040Matrix34 matrix;
+        Matrix34 matrix;
 
         fn_8040B6F8(&matrix);
         fn_8040B59C(&matrix, m_charInfo->m_position);
@@ -214,12 +214,12 @@ void SetEscapePlane::UpdateModelMatrix() {
     for (int i = 0; i < 3; i++) {
         if (m_frames[i] != 0) {
             RwMatrix *ltm = RwFrameGetLTM(m_frames[i]);
-            fn_800CCE38(m_targets[i].get(), Fn8040Vector3(ltm->pos.x, ltm->pos.y, ltm->pos.z));
+            fn_800CCE38(m_targets[i].get(), Vector3(ltm->pos.x, ltm->pos.y, ltm->pos.z));
         }
     }
 
     if (field_0x24.get() != 0) {
-        Fn8040Vector3 position(m_charInfo->m_position);
+        Vector3 position(m_charInfo->m_position);
 
         position.y += s_objectHeight;
         fn_802B44C8(field_0x24.get(), &position);

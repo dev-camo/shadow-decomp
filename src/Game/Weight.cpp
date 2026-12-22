@@ -36,9 +36,9 @@ using SonicteamUSA::System::CharaColli::CharaColliBase;
  * ApplyScale and the static initialiser use the start of .bss (USA (GUPE8P) 0x8057FFA8)
  * as their base. The attack list pool's 0xC-byte registration record precedes the three
  * vectors at offsets 0xC, 0x18 and 0x24. */
-static Fn8040Vector3 s_modelSize(30.0f, 15.0f, 20.0f);
-static Fn8040Vector3 s_triggerSize(30.0f, 15.0f, 20.0f);
-static Fn8040Vector3 s_pressSize(28.0f, 15.0f, 18.0f);
+static Vector3 s_modelSize(30.0f, 15.0f, 20.0f);
+static Vector3 s_triggerSize(30.0f, 15.0f, 20.0f);
+static Vector3 s_pressSize(28.0f, 15.0f, 18.0f);
 
 /* The fall and rise steps per update, the full health (set by ReadOwner and again by OnAttack when
  * the pause starts) and how far above the owner's height a caught character is placed (names
@@ -79,7 +79,7 @@ static void fn_8012C544(boost::shared_ptr<CharInfo> hit, void *arg) {
     }
 
     if (hit.get() != 0) {
-        Fn8040Vector3 position = hit->m_position;
+        Vector3 position = hit->m_position;
         position.y = s_catchHeight + context->m_height;
         hit->fn_801DC980(new SetPositionCommand(position, 4));
         hit->fn_801DC980(new DamageCommand(1.0f, 4));
@@ -113,7 +113,7 @@ Weight::Weight(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(parent, ow
     /* Each probe is a local of its own block: the original releases the press probe right after
      * its callback is set, before it creates the trigger probe. */
     {
-        Fn8040Vector3 pressSize = s_pressSize;
+        Vector3 pressSize = s_pressSize;
         boost::shared_ptr<CharaColliBase> probe =
             fn_800C7C34(WorldSingleton::Instance(), boost::weak_ptr<CharInfo>(m_charInfo),
                         pressSize, 4, 7, 0, &lbl_805E07A0, &lbl_805E07B8, 0);
@@ -124,7 +124,7 @@ Weight::Weight(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(parent, ow
     }
 
     {
-        Fn8040Vector3 triggerSize = s_triggerSize;
+        Vector3 triggerSize = s_triggerSize;
         boost::shared_ptr<CharaColliBase> probe =
             fn_800C7D04(WorldSingleton::Instance(), m_charInfo->m_position, triggerSize,
                         m_charInfo->m_rotation, 2, 0x40000, 7, 0,
@@ -294,18 +294,18 @@ void Weight::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
 
 void Weight::UpdateModelMatrix() {
     if (m_model.get() != 0) {
-        Fn8040Matrix34 matrix;
+        Matrix34 matrix;
 
         fn_8040C148(&matrix, &lbl_805E0720);
         fn_8040B59C(&matrix, m_charInfo->m_position);
         fn_8040B848(&matrix, m_charInfo->m_rotation.y);
 
-        fn_8040B790(&matrix, Fn8040Vector3(m_params.scaleX, m_params.scaleY, m_params.scaleZ));
+        fn_8040B790(&matrix, Vector3(m_params.scaleX, m_params.scaleY, m_params.scaleZ));
         m_model->fn_801633DC(&matrix);
     }
 
     if (m_triggerHandle.get() != 0) {
-        Fn8040Vector3 position;
+        Vector3 position;
         UnkRotation3 rotation(0.0f, 0.0f, 0.0f);
 
         if (m_owner != 0) {
@@ -320,32 +320,32 @@ void Weight::UpdateModelMatrix() {
 
 void Weight::ApplyScale() {
     if (m_model.get() != 0) {
-        Fn8040Vector3 size = s_modelSize;
+        Vector3 size = s_modelSize;
         size.x *= m_params.scaleX;
         size.y *= m_params.scaleY;
         size.z *= m_params.scaleZ;
         m_model->fn_801617D0(0, -2, size.x, size.y, size.z);
 
-        Fn8040Vector3 offset(0.0f, size.y, 0.0f);
+        Vector3 offset(0.0f, size.y, 0.0f);
 
         m_model->fn_80161740(0, &offset, -2);
     }
 
     if (m_pressHandle.get() != 0) {
-        Fn8040Vector3 size = s_pressSize;
+        Vector3 size = s_pressSize;
         size.x *= m_params.scaleX;
         size.z *= m_params.scaleZ;
         m_pressHandle->m_probe->SetSize(size.x, -2, size.y, size.z);
     }
 
     if (m_triggerHandle.get() != 0) {
-        Fn8040Vector3 size = s_triggerSize;
+        Vector3 size = s_triggerSize;
         size.x *= m_params.scaleX;
         size.y = 0.5f * m_params.height;
         size.z *= m_params.scaleZ;
         m_triggerHandle->m_probe->SetSize(size.x, -2, size.y, size.z);
 
-        Fn8040Vector3 offset(0.0f, size.y, 0.0f);
+        Vector3 offset(0.0f, size.y, 0.0f);
 
         m_triggerHandle->m_probe->UnkSlot17(&offset, -2);
     }
@@ -357,7 +357,7 @@ void Weight::OnPressCollision(ColliDetectArgs &args) {
 
         context.m_charInfo = m_charInfo;
 
-        Fn8040Vector3 position;
+        Vector3 position;
 
         fn_800C9F14(m_owner, &position);
         context.m_height = position.y;

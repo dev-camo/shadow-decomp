@@ -102,9 +102,9 @@ void Balloon::Update(float dt) {
             generator->fn_801DC980(new DeadCommand(4));
         }
 
-        Fn8040Vector3 position = m_charInfo->m_position;
+        Vector3 position = m_charInfo->m_position;
 
-        Fn8040Vector3 up(0.0f, 1.0f, 0.0f);
+        Vector3 up(0.0f, 1.0f, 0.0f);
         fn_80168C48(&position, &up, s_effects[m_param.m_kind]);
 
         if (m_param.m_kind == Kind::B || m_param.m_kind == Kind::N) {
@@ -135,13 +135,13 @@ void Balloon::Update(float dt) {
 }
 
 void Balloon::UpdateModelMatrix() {
-    Fn8040Matrix34 matrix;
+    Matrix34 matrix;
 
     fn_8015CEA0(m_charInfo.get(), &matrix);
     m_model->fn_801633DC(&matrix);
 
     if (m_target.get() != 0) {
-        Fn8040Vector3 position = m_charInfo->m_position;
+        Vector3 position = m_charInfo->m_position;
         position.y += 10.0f;
         fn_800CCE38(m_target.get(), position);
     }
@@ -227,7 +227,7 @@ void BalloonGenerator::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
 
     float halfHeight = 0.5f * m_params.height;
 
-    Fn8040Vector3 center = m_charInfo->m_position;
+    Vector3 center = m_charInfo->m_position;
     center.y += halfHeight;
     fn_802E0C60(center, rotation, 0, halfHeight, m_params.radius);
 }
@@ -277,8 +277,8 @@ void BalloonGenerator::Generate(int count) {
     angles->Shuffle();
 
     for (int i = 0; i < count; i++) {
-        Fn8040Matrix34 matrix;
-        Fn8040Vector3 position(0.0f, 0.0f, m_params.radius);
+        Matrix34 matrix;
+        Vector3 position(0.0f, 0.0f, m_params.radius);
 
         fn_8040B6F8(&matrix);
         fn_8040B59C(&matrix, m_charInfo->m_position);

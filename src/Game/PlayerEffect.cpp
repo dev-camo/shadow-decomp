@@ -320,7 +320,7 @@ class EffectImpl {
     void fn_800A30E0(Effect *effect);
     void fn_800A30C8();
     void fn_800A2FC8(int type);
-    void fn_800A2F74(int index, const Fn8040Vector3 *position, const Fn8040Vector3 *vector);
+    void fn_800A2F74(int index, const Vector3 *position, const Vector3 *vector);
     void fn_800A2F48(void *payload);
 
     void fn_800A2B78(Effect *effect) {
@@ -436,7 +436,7 @@ void CameraDemo::Update(float dt) {
 
 void CameraDemo::fn_800A6DF4() {
     if (m_motion != 0) {
-        Fn8040Matrix34 matrix = fn_8040B034(m_player->m_position);
+        Matrix34 matrix = fn_8040B034(m_player->m_position);
         matrix *= m_player->field_0x1E4;
         fn_8040B848(&matrix, m_player->m_rotation.y);
         fn_8040B884(&matrix, m_player->m_rotation.x);
@@ -494,7 +494,7 @@ void CameraDemo::fn_800A5E8C() {
 
 /* Stores value in the pair at 0x1C of the parameter block (behaviour from its body; fn_800A5C74 is
  * its only caller). */
-void fn_800A5E78(UnkCameraModeParams_8000EBB0 *params, const Fn8040Vector2 &value) {
+void fn_800A5E78(UnkCameraModeParams_8000EBB0 *params, const Vector2 &value) {
     params->field_0x0.field_0x1C = value.x;
     params->field_0x0.field_0x20 = value.y;
 }
@@ -1007,8 +1007,8 @@ void Footmark::Update(float) {
         fn_8006CD78(m_player->field_0xA8.field_0x0, 3)) {
         UnkMotionRecord_800AAB74 *right = m_player->field_0x230->fn_800AA760(0xA);
         UnkMotionRecord_800AAB74 *left = m_player->field_0x230->fn_800AA760(8);
-        Fn8040Vector3 position;
-        Fn8040Vector3 direction;
+        Vector3 position;
+        Vector3 direction;
         position = (right->field_0x4 + left->field_0x4) * 0.5f;
         direction = fn_8040CEE8((right->field_0x1C + left->field_0x1C) * -0.5f);
         int id = fn_800A3F18();
@@ -1022,9 +1022,9 @@ void Footmark::Update(float) {
             element = m_effect.lock();
         }
         if (element.get() != 0) {
-            Fn8040Vector2 angles = fn_8040F664(fn_80016284(direction));
+            Vector2 angles = fn_8040F664(fn_80016284(direction));
             fn_80425E4C(element.get(), position);
-            fn_80425D94(element.get(), Fn8040Vector3(angles.x, angles.y, 0.0f));
+            fn_80425D94(element.get(), Vector3(angles.x, angles.y, 0.0f));
             if (m_player->fn_80073A20()) {
                 element->SetFlags(Effect::System::ELEMENT_FLAG_8);
             } else {
@@ -1284,8 +1284,7 @@ void EffectImpl::fn_800A2FC8(int type) {
     }
 }
 
-void EffectImpl::fn_800A2F74(int index, const Fn8040Vector3 *position,
-                             const Fn8040Vector3 *vector) {
+void EffectImpl::fn_800A2F74(int index, const Vector3 *position, const Vector3 *vector) {
     int id = s_effects[index].field_0x8;
     if (id >= 0) {
         fn_800A27D4(m_player->field_0x23C, position, vector, id);
@@ -1401,8 +1400,8 @@ void fn_800A29C0(Player::Effect *effect, int arg0) {
     effect->m_impl->fn_800A2FC8(arg0);
 }
 
-void fn_800A299C(Player::Effect *effect, int index, const Fn8040Vector3 *position,
-                 const Fn8040Vector3 *vector) {
+void fn_800A299C(Player::Effect *effect, int index, const Vector3 *position,
+                 const Vector3 *vector) {
     effect->m_impl->fn_800A2F74(index, position, vector);
 }
 
@@ -1427,19 +1426,18 @@ boost::weak_ptr<EffectElement> fn_800A2854(Player::Effect *effect, int index, in
                        id);
 }
 
-boost::weak_ptr<EffectElement> fn_800A2814(Player::Effect *effect, const Fn8040Matrix34 *matrix,
-                                           int id) {
+boost::weak_ptr<EffectElement> fn_800A2814(Player::Effect *effect, const Matrix34 *matrix, int id) {
     return fn_801D2C28(0, matrix, id, effect->m_impl->m_player->field_0x60 + 1);
 }
 
-boost::weak_ptr<EffectElement> fn_800A27D4(Player::Effect *effect, const Fn8040Vector3 *position,
-                                           const Fn8040Vector3 *vector, int id) {
+boost::weak_ptr<EffectElement> fn_800A27D4(Player::Effect *effect, const Vector3 *position,
+                                           const Vector3 *vector, int id) {
     /* position must be non-null (unchecked, inferred precondition): fn_801D2AFC takes it by
      * reference. */
     return fn_801D2AFC(0, *position, vector, id, effect->m_impl->m_player->field_0x60 + 1);
 }
 
-boost::weak_ptr<EffectElement> fn_800A2794(Player::Effect *effect, const Fn8040Vector3 *position,
+boost::weak_ptr<EffectElement> fn_800A2794(Player::Effect *effect, const Vector3 *position,
                                            const UnkRotation3 *rotation, int id) {
     return fn_801D2B38(0, position, rotation, id, effect->m_impl->m_player->field_0x60 + 1);
 }

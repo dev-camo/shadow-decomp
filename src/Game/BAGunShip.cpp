@@ -74,7 +74,7 @@ BAGunShip::BAGunShip(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(pare
     }
 
     {
-        Fn8040Vector3 offset(0.0f, 0.0f, 0.0f);
+        Vector3 offset(0.0f, 0.0f, 0.0f);
         UnkRotation3 rotation(fn_8000AB90(90.0f), 0.0f, 0.0f);
         boost::shared_ptr<CharaColliBase> probe =
             fn_800C7A84(WorldSingleton::Instance(), boost::weak_ptr<CharInfo>(m_charInfo),
@@ -267,9 +267,9 @@ void BAGunShip::UpdateBody(float dt) {
 
         // Copies of the position and rotation are passed: passing the members directly gives a
         // stack frame 16 bytes smaller than the original's.
-        Fn8040Vector3 position = m_charInfo->m_position;
+        Vector3 position = m_charInfo->m_position;
         UnkRotation3 rotation = m_charInfo->m_rotation;
-        Fn8040Vector3 up(0.0f, 1.0f, 0.0f);
+        Vector3 up(0.0f, 1.0f, 0.0f);
         fn_80221BA8(position, rotation, up, 0x10, -1);
 
         if (m_object8027C3C4.get() != 0) {
@@ -334,7 +334,7 @@ void BAGunShip::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
 
 void BAGunShip::UpdateModelMatrix() {
     if (m_model.get() != 0) {
-        Fn8040Matrix34 matrix;
+        Matrix34 matrix;
 
         fn_8040C148(&matrix, &lbl_805E0720);
         fn_8040B59C(&matrix, m_charInfo->m_position);
@@ -396,7 +396,7 @@ void BAGunShip::StartCrashEffect() {
         UnkResourceManager_800122D4::Instance()->GetData(RESOURCE_STAGE_GADGET, s_crashFile));
 
     if (clump != 0) {
-        Fn8040Vector3 angles(0.0f, 0.0f, 0.0f);
+        Vector3 angles(0.0f, 0.0f, 0.0f);
         boost::weak_ptr<_stMtnPlayWork> motion = m_model->fn_801602B4(0);
 
         if (boost::shared_ptr<_stMtnPlayWork> work = motion.lock()) {
@@ -419,8 +419,8 @@ void BAGunShip::StartCrashEffect() {
 float BAGunShip::Shoot() {
     if (m_muzzleFrame != 0) {
         RwMatrix *ltm = RwFrameGetLTM(m_muzzleFrame);
-        Fn8040Vector3 muzzle(ltm->pos.x, ltm->pos.y, ltm->pos.z);
-        Fn8040Vector3 target(0.0f, 0.0f, 0.0f);
+        Vector3 muzzle(ltm->pos.x, ltm->pos.y, ltm->pos.z);
+        Vector3 target(0.0f, 0.0f, 0.0f);
         boost::weak_ptr<CharInfo> character =
             fn_800A8B74(UnkManager_80074194::Instance(), lbl_805EE588);
 
@@ -428,14 +428,14 @@ float BAGunShip::Shoot() {
             target = info->m_position;
         }
 
-        Fn8040Vector3 direction = target - muzzle;
+        Vector3 direction = target - muzzle;
 
         if (direction.y > 0.0f) {
             direction.y = 0.0f;
         }
 
         UnkParams_80051D10 params(boost::weak_ptr<CharInfo>(m_charInfo), 1, muzzle, direction,
-                                  Fn8040Vector3(0.0f, 0.0f, 0.0f));
+                                  Vector3(0.0f, 0.0f, 0.0f));
 
         fn_80051C34(0x1D, params);
         fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7930, &m_charInfo->m_position,

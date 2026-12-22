@@ -32,7 +32,7 @@ class CharaColliGeneralCharInfo : public CharaColliGeneral {
 
     /* Inline: the copies that the vtables use (0x800C384C and 0x800C3850) are emitted first in
      * CharaColliGeneralBone's file, which comes first in the link. */
-    virtual void SetPosition(const Fn8040Vector3 &position) {}
+    virtual void SetPosition(const Vector3 &position) {}
     virtual void SetRotation(const UnkRotation3 &rotation) {}
     virtual void UnkSlot32();
 };

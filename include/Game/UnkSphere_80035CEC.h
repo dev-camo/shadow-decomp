@@ -15,7 +15,7 @@
  * SonicteamUSA::System::DebugDispSphere converts it back with fn_800169F8 before drawing. */
 class UnkSphere_80035CEC {
   public:
-    UnkSphere_80035CEC(const Fn8040Vector3 &center, float radius);
+    UnkSphere_80035CEC(const Vector3 &center, float radius);
 
     /* 0x00 */ RwV3d m_center;
     /* 0x0C */ float m_radius;

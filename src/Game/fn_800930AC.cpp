@@ -44,23 +44,22 @@ extern "C" {
 
 void fn_80094070(void) {}
 
-Fn8040Vector3 fn_80093FC0(const boost::shared_ptr<Player::PlayerBase> &player) {
+Vector3 fn_80093FC0(const boost::shared_ptr<Player::PlayerBase> &player) {
     if (player->field_0x54 != -1) {
         UnkManager_80009548 *mgr = UnkManager_80009548::Instance();
-        Fn8040Vector3 dir = fn_80093F74(mgr, player->field_0x54);
+        Vector3 dir = fn_80093F74(mgr, player->field_0x54);
         fn_8040CE74(&dir);
-        Fn8040Vector3 right = fn_8040CFB8(player->field_0x1C8, dir);
+        Vector3 right = fn_8040CFB8(player->field_0x1C8, dir);
         return fn_8040CEE8(fn_8040CFB8(right, player->field_0x1C8));
     }
     return fn_800796DC(player.get());
 }
 
-Fn8040Vector3 fn_80093F74(UnkManager_80009548 *manager, int index) {
+Vector3 fn_80093F74(UnkManager_80009548 *manager, int index) {
     return fn_8000A3BC(&fn_8000D0F0(manager, index)->field_0x9C);
 }
 
-Fn8040Vector3 fn_80093DD0(const boost::shared_ptr<Player::PlayerBase> &player,
-                          const Fn8040Vector3 &vector) {
+Vector3 fn_80093DD0(const boost::shared_ptr<Player::PlayerBase> &player, const Vector3 &vector) {
     UnkManager_80009548 *mgr = UnkManager_80009548::Instance();
     s32 camIdx = player->field_0x54;
     if (camIdx == -1) {
@@ -69,19 +68,19 @@ Fn8040Vector3 fn_80093DD0(const boost::shared_ptr<Player::PlayerBase> &player,
     if (player->field_0x5C == 2) {
         camIdx = 0;
     }
-    Fn8040Vector3 dir = fn_80093F74(mgr, camIdx);
+    Vector3 dir = fn_80093F74(mgr, camIdx);
     fn_8040CE74(&dir);
     if (fn_8000A950(fn_8040CF2C(dir))) {
-        dir = Fn8040Vector3(0.0f, 0.0f, -1.0f);
+        dir = Vector3(0.0f, 0.0f, -1.0f);
     }
     float angle;
     if (player->field_0xA0.Test(0)) {
-        Fn8040Matrix34 inv = fn_8040BEF8(&player->field_0x1E4);
+        Matrix34 inv = fn_8040BEF8(&player->field_0x1E4);
         dir = fn_8040B67C(inv, dir);
         float offset = 180.0f * (lbl_805FAD38 / 180.0f);
         angle = fn_80016260(dir.x, dir.z) - offset;
     } else {
-        Fn8040Matrix34 inv = fn_8040BEF8(&player->field_0x11C);
+        Matrix34 inv = fn_8040BEF8(&player->field_0x11C);
         dir = fn_8040B67C(inv, dir);
         float offset = 180.0f * (lbl_805FAD38 / 180.0f);
         angle = fn_80016260(dir.x, dir.z) - offset;
@@ -89,33 +88,32 @@ Fn8040Vector3 fn_80093DD0(const boost::shared_ptr<Player::PlayerBase> &player,
     return fn_8040D0AC(vector, angle);
 }
 
-UnkRotation3 fn_80093D34(const boost::shared_ptr<Player::PlayerBase> &player,
-                         const Fn8040Vector3 &arg1, const Fn8040Vector3 &arg2) {
-    Fn8040Matrix34 inv = fn_8040BEF8(&player->field_0x11C);
-    Fn8040Vector3 localA = fn_8040B67C(inv, arg1);
-    Fn8040Vector3 localB = fn_8040B67C(inv, arg2);
+UnkRotation3 fn_80093D34(const boost::shared_ptr<Player::PlayerBase> &player, const Vector3 &arg1,
+                         const Vector3 &arg2) {
+    Matrix34 inv = fn_8040BEF8(&player->field_0x11C);
+    Vector3 localA = fn_8040B67C(inv, arg1);
+    Vector3 localB = fn_8040B67C(inv, arg2);
     return fn_8040F364(localA, localB);
 }
 
-int fn_80093C60(const boost::shared_ptr<Player::PlayerBase> &player,
-                const Fn8040Vector3 *direction) {
-    Fn8040Vector3 forward = fn_800796DC(player.get());
+int fn_80093C60(const boost::shared_ptr<Player::PlayerBase> &player, const Vector3 *direction) {
+    Vector3 forward = fn_800796DC(player.get());
     if (fn_8040CF90(forward, *direction) > 0.707f) {
         return 0;
     }
     if (fn_8040CF90(forward, *direction) < -0.707f) {
         return 3;
     }
-    Fn8040Vector3 right = fn_8040CEE8(fn_8040CFB8(forward, player->field_0x1C8));
+    Vector3 right = fn_8040CEE8(fn_8040CFB8(forward, player->field_0x1C8));
     if (fn_8040CF90(*direction, right) > 0.0f) {
         return 1;
     }
     return 2;
 }
 
-void fn_80093BA0(const boost::shared_ptr<Player::PlayerBase> &player,
-                 const Fn8040Vector3 &direction, float rate) {
-    Fn8040Vector3 localDir = fn_8040B67C(fn_8040BEF8(&player->field_0x1E4), direction);
+void fn_80093BA0(const boost::shared_ptr<Player::PlayerBase> &player, const Vector3 &direction,
+                 float rate) {
+    Vector3 localDir = fn_8040B67C(fn_8040BEF8(&player->field_0x1E4), direction);
     float pitch;
     float yaw;
     fn_8003B9E8(localDir, &pitch, &yaw);
@@ -128,7 +126,7 @@ void fn_80093BA0(const boost::shared_ptr<Player::PlayerBase> &player,
 }
 
 void fn_80093AF8(const boost::shared_ptr<Player::PlayerBase> &player, float rate) {
-    Fn8040Vector3 dir;
+    Vector3 dir;
     if (fn_8006CD78(player->field_0xA8.field_0x0, 0x1B)) {
         dir = player->field_0xB8;
     } else {
@@ -140,8 +138,8 @@ void fn_80093AF8(const boost::shared_ptr<Player::PlayerBase> &player, float rate
     fn_80093BA0(player, dir, rate);
 }
 
-void fn_800938CC(Fn8040Vector3 *position, Fn8040Vector3 *velocity,
-                 const Fn8040Vector3 *acceleration, float damping, float dt) {
+void fn_800938CC(Vector3 *position, Vector3 *velocity, const Vector3 *acceleration, float damping,
+                 float dt) {
     if (damping <= 0.0f) {
         *position = (*position + *velocity * dt) + ((*acceleration * dt) * dt) * 0.5f;
         *velocity = *velocity + *acceleration * dt;
@@ -163,9 +161,8 @@ UnkObject_800938C8::~UnkObject_800938C8() {}
 
 extern "C" {
 
-void fn_80093728(Fn8040Vector3 *position, Fn8040Vector3 *velocity,
-                 const Fn8040Vector3 *acceleration, const Fn8040Vector3 &up,
-                 const UnkBitFlagArray<3> *flags, float dt) {
+void fn_80093728(Vector3 *position, Vector3 *velocity, const Vector3 *acceleration,
+                 const Vector3 &up, const UnkBitFlagArray<3> *flags, float dt) {
     if (fn_8006CD78(flags->field_0x0, 7) || fn_8006CD78(flags->field_0x0, 9)) {
         fn_800938CC(position, velocity, acceleration, lbl_805E4590, dt);
     } else if (fn_8006CD78(flags->field_0x0, 2)) {
@@ -173,10 +170,10 @@ void fn_80093728(Fn8040Vector3 *position, Fn8040Vector3 *velocity,
     } else if (fn_8006CD78(flags->field_0x0, 0x1D)) {
         fn_800938CC(position, velocity, acceleration, lbl_805E4588, dt);
     } else {
-        Fn8040Vector3 velPerp;
-        Fn8040Vector3 velPara;
-        Fn8040Vector3 accPerp;
-        Fn8040Vector3 accPara;
+        Vector3 velPerp;
+        Vector3 velPara;
+        Vector3 accPerp;
+        Vector3 accPara;
         fn_8040F990(&velPara, &velPerp, *velocity, up);
         fn_8040F990(&accPara, &accPerp, *acceleration, up);
         fn_800938CC(position, &velPerp, &accPerp, lbl_805E4580, dt);
@@ -194,7 +191,7 @@ void fn_800936F4(const boost::shared_ptr<Player::PlayerBase> &player, float dt) 
 
 UnkPlayerRecord_800A2FC8::UnkPlayerRecord_800A2FC8() {
     fn_8040CE60(&field_0x0);
-    field_0xC = Fn8040Vector3(0.0f, 1.0f, 0.0f);
+    field_0xC = Vector3(0.0f, 1.0f, 0.0f);
     field_0x18 = 0;
     field_0x1C = 0;
     field_0x20 = 10000000.0f;
@@ -203,8 +200,8 @@ UnkPlayerRecord_800A2FC8::UnkPlayerRecord_800A2FC8() {
 
 extern "C" {
 
-void fn_800935B4(UnkPlayerRecord_800A2FC8 *record, const Fn8040Vector3 &position,
-                 const Fn8040Vector3 &direction, UnkContainer_80097D98 *ignored) {
+void fn_800935B4(UnkPlayerRecord_800A2FC8 *record, const Vector3 &position,
+                 const Vector3 &direction, UnkContainer_80097D98 *ignored) {
     Line seg(position, position + direction);
     float dist = fn_800979E8(boost::shared_ptr<Player::PlayerBase>(), &record->field_0x0,
                              &record->field_0xC, NULL, &record->field_0x18, &record->field_0x1C,
@@ -218,10 +215,10 @@ void fn_800935B4(UnkPlayerRecord_800A2FC8 *record, const Fn8040Vector3 &position
     }
 }
 
-Fn8040Vector4 fn_800934FC(const Fn8040Vector3 &vector) {
-    Fn8040Vector3 axis;
-    Fn8040Vector3 up(0.0f, 1.0f, 0.0f);
-    Fn8040Vector3 dir = fn_8040CEE8(vector);
+Quat fn_800934FC(const Vector3 &vector) {
+    Vector3 axis;
+    Vector3 up(0.0f, 1.0f, 0.0f);
+    Vector3 dir = fn_8040CEE8(vector);
     axis = fn_8040CFB8(up, dir);
     if (fn_8004962C(&axis)) {
         axis.Set(1.0f, 0.0f, 0.0f);
@@ -231,7 +228,7 @@ Fn8040Vector4 fn_800934FC(const Fn8040Vector3 &vector) {
     return fn_8040C874(&axis, fn_80015D68(fn_8040CF90(up, dir)));
 }
 
-void fn_8009339C(const boost::shared_ptr<Player::PlayerBase> &player, const Fn8040Vector3 *vec) {
+void fn_8009339C(const boost::shared_ptr<Player::PlayerBase> &player, const Vector3 *vec) {
     player->field_0x1C8 = *vec;
     player->field_0x1D4 = fn_800934FC(player->field_0x1C8);
     player->field_0x1E4 = fn_8040B228(player->field_0x1D4);
@@ -243,7 +240,7 @@ void fn_8009339C(const boost::shared_ptr<Player::PlayerBase> &player, const Fn80
     /* Matching workaround: binding fn_8040B67C's return value to a const reference before
      * assigning player->field_0x17C prevents pass-1 CSE from hoisting player.px across
      * fn_8040B67C into r31 (which otherwise reuses r31 for both fn_8040C958 calls below). */
-    const Fn8040Vector3 &up = fn_8040B67C(player->field_0x198, Fn8040Vector3(0.0f, 1.0f, 0.0f));
+    const Vector3 &up = fn_8040B67C(player->field_0x198, Vector3(0.0f, 1.0f, 0.0f));
     player->field_0x17C = up;
     fn_8040C958(&player->field_0x188);
     fn_8040C958(&player->field_0x1D4);
@@ -280,18 +277,17 @@ float fn_8009325C(const boost::shared_ptr<Player::PlayerBase> &player) {
     return lbl_805EE500.value * factor;
 }
 
-Fn8040Vector3 fn_80093230(const Fn8040Vector3 *vector, float factor) {
+Vector3 fn_80093230(const Vector3 *vector, float factor) {
     return fn_8040CDA8(vector, factor);
 }
 
-Fn8040Vector3 fn_800930AC(const Fn8040Vector3 &arg0, const Fn8040Vector3 &arg1,
-                          const Fn8040Vector3 &arg2, float t) {
-    Fn8040Vector3 para;
-    Fn8040Vector3 perp;
-    Fn8040Vector3 up = fn_80016284(fn_8040CEE8(arg2));
+Vector3 fn_800930AC(const Vector3 &arg0, const Vector3 &arg1, const Vector3 &arg2, float t) {
+    Vector3 para;
+    Vector3 perp;
+    Vector3 up = fn_80016284(fn_8040CEE8(arg2));
     float gravityLen = fn_8040CF50(arg2);
     fn_8040F990(&para, &perp, arg1 - arg0, up);
-    Fn8040Vector3 v0 = fn_8040CDA8(&up, 0.5f * gravityLen + fn_8040CF90(para, up));
+    Vector3 v0 = fn_8040CDA8(&up, 0.5f * gravityLen + fn_8040CF90(para, up));
     return (arg0 + perp * t) + (v0 * t + (fn_80093230(&arg2, 0.5f) * t) * t);
 }
 

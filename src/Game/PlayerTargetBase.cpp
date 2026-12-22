@@ -30,7 +30,7 @@ PlayerTargetBase::~PlayerTargetBase() {}
 void PlayerTargetBase::UnkSlot1() {
     if (m_target != 0) {
         if (!fn_8006CD78(m_owner->field_0xA8.field_0x0, 0x45)) {
-            Fn8040Vector3 pos;
+            Vector3 pos;
             if (fn_8006CD78(m_owner->field_0xA8.field_0x0, 0x10)) {
                 boost::shared_ptr<Vehicle::TVehicleBase> vehicle(m_owner->field_0x258.lock());
                 vehicle->GetPosition(&pos, 0);
@@ -73,16 +73,16 @@ bool PlayerTargetBase::UnkSlot3() {
     return false;
 }
 
-void PlayerTargetBase::UnkSlot4(const Fn8040Vector3 &arg0, float arg1) {
+void PlayerTargetBase::UnkSlot4(const Vector3 &arg0, float arg1) {
     (void)arg0;
     (void)arg1;
 }
 
-Fn8040Vector3 PlayerTargetBase::UnkSlot5() {
+Vector3 PlayerTargetBase::UnkSlot5() {
     return lbl_805E07A0;
 }
 
-Fn8040Vector3 PlayerTargetBase::UnkSlot6() {
+Vector3 PlayerTargetBase::UnkSlot6() {
     return lbl_805E07A0;
 }
 
@@ -94,7 +94,7 @@ boost::weak_ptr<Target> PlayerTargetBase::UnkSlot8() {
     return boost::weak_ptr<Target>();
 }
 
-Fn8040Vector3 PlayerTargetBase::UnkSlot9(const Fn8040Vector3 &vector) {
+Vector3 PlayerTargetBase::UnkSlot9(const Vector3 &vector) {
     return fn_80079628(m_owner.get(), vector);
 }
 
@@ -102,7 +102,7 @@ float PlayerTargetBase::fn_80206AD4() {
     return field_0x14;
 }
 
-boost::weak_ptr<Target> PlayerTargetBase::fn_80206814(const Fn8040Vector3 &direction) {
+boost::weak_ptr<Target> PlayerTargetBase::fn_80206814(const Vector3 &direction) {
     boost::shared_ptr<TargetSearchList> list;
     list.reset(UnkTargetManagerSingleton_80060058::Instance()->CreateSearchList());
     list->KeepFlags(0x400);
@@ -133,8 +133,8 @@ boost::weak_ptr<Target> PlayerTargetBase::fn_80206814(const Fn8040Vector3 &direc
     }
 }
 
-boost::weak_ptr<Target> PlayerTargetBase::fn_802065D8(const Fn8040Vector3 &position,
-                                                      const Fn8040Vector3 &direction, u32 mask,
+boost::weak_ptr<Target> PlayerTargetBase::fn_802065D8(const Vector3 &position,
+                                                      const Vector3 &direction, u32 mask,
                                                       float coneLimit) {
     boost::shared_ptr<TargetSearchList> list;
     list.reset(UnkTargetManagerSingleton_80060058::Instance()->CreateSearchList());

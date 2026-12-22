@@ -16,10 +16,10 @@ class UnkLocusSamples_802DF3B4 {
 
     /* Returns point of the sample added age additions ago (0 is the newest), or null when age is
      * not below the sample count (name inferred). point and a negative age are not checked. */
-    Fn8040Vector3 *Get(int point, int age);
+    Vector3 *Get(int point, int age);
     /* Makes the oldest slot the newest sample and copies pointCount points from points into it;
      * the sample count stops at capacity - 1 (name inferred). */
-    void Push(const Fn8040Vector3 *points);
+    void Push(const Vector3 *points);
     /* Returns the alpha of the sample added age additions ago, as UnkLocus_802DF0E0::Update last
      * set it: from 0 to 1 with two or more samples, a NaN with one (name inferred). The index is
      * not checked. */
@@ -27,7 +27,7 @@ class UnkLocusSamples_802DF3B4 {
     /* Returns the vertex buffer that UnkLocus_802DF0E0::Draw fills (name inferred). */
     RwIm3DVertex *GetVertices();
 
-    /* 0x00 */ boost::scoped_array<Fn8040Vector3> m_positions;
+    /* 0x00 */ boost::scoped_array<Vector3> m_positions;
     /* 0x04 */ boost::scoped_array<float> m_alphas;
     /* 0x08 */ boost::scoped_array<RwIm3DVertex> m_vertices;
     /* The slot of the newest sample. */
@@ -40,8 +40,8 @@ CHECK_SIZEOF(UnkLocusSamples_802DF3B4, 0x1C);
 
 class UnkLocus_802DF0E0 {
   public:
-    UnkLocus_802DF0E0(int capacity, int pointCount, const Fn8040Vector3 *points,
-                      const Fn8040Matrix34 *matrix, const UnkDebugColor_802E0E84 &color);
+    UnkLocus_802DF0E0(int capacity, int pointCount, const Vector3 *points, const Matrix34 *matrix,
+                      const UnkDebugColor_802E0E84 &color);
     ~UnkLocus_802DF0E0();
 
     /* While m_points is set, adds a sample of the points (transformed by m_matrix when it is set)
@@ -73,9 +73,9 @@ class UnkLocus_802DF0E0 {
     }
 
     /* The transformed points of the current sample, when there is a matrix. */
-    /* 0x00 */ boost::scoped_array<Fn8040Vector3> m_transformed;
-    /* 0x04 */ const Fn8040Vector3 *m_points;
-    /* 0x08 */ const Fn8040Matrix34 *m_matrix;
+    /* 0x00 */ boost::scoped_array<Vector3> m_transformed;
+    /* 0x04 */ const Vector3 *m_points;
+    /* 0x08 */ const Matrix34 *m_matrix;
     /* The first byte scales the alpha; the other three are the red, green and blue of every
      * vertex. */
     /* 0x0C */ UnkDebugColor_802E0E84 m_color;
@@ -86,14 +86,14 @@ CHECK_SIZEOF(UnkLocus_802DF0E0, 0x30);
 
 UnkLocusSamples_802DF3B4::UnkLocusSamples_802DF3B4(int capacity, int pointCount)
     : m_head(0), m_count(0), m_capacity(capacity), m_pointCount(pointCount) {
-    m_positions.reset(new Fn8040Vector3[capacity * m_pointCount]);
+    m_positions.reset(new Vector3[capacity * m_pointCount]);
     m_alphas.reset(new float[capacity]);
     m_vertices.reset(new RwIm3DVertex[capacity * 2]);
 }
 
 UnkLocusSamples_802DF3B4::~UnkLocusSamples_802DF3B4() {}
 
-void UnkLocusSamples_802DF3B4::Push(const Fn8040Vector3 *points) {
+void UnkLocusSamples_802DF3B4::Push(const Vector3 *points) {
     m_head++;
     if (m_head >= m_capacity) {
         m_head = 0;
@@ -107,7 +107,7 @@ void UnkLocusSamples_802DF3B4::Push(const Fn8040Vector3 *points) {
     }
 }
 
-Fn8040Vector3 *UnkLocusSamples_802DF3B4::Get(int point, int age) {
+Vector3 *UnkLocusSamples_802DF3B4::Get(int point, int age) {
     if (age >= m_count) {
         return 0;
     }
@@ -118,11 +118,10 @@ Fn8040Vector3 *UnkLocusSamples_802DF3B4::Get(int point, int age) {
     return &m_positions[point * m_capacity + slot];
 }
 
-UnkLocus_802DF0E0::UnkLocus_802DF0E0(int capacity, int pointCount, const Fn8040Vector3 *points,
-                                     const Fn8040Matrix34 *matrix,
-                                     const UnkDebugColor_802E0E84 &color)
+UnkLocus_802DF0E0::UnkLocus_802DF0E0(int capacity, int pointCount, const Vector3 *points,
+                                     const Matrix34 *matrix, const UnkDebugColor_802E0E84 &color)
     : m_points(points), m_matrix(matrix), m_color(color), m_samples(capacity, pointCount) {
-    m_transformed.reset(new Fn8040Vector3[pointCount]);
+    m_transformed.reset(new Vector3[pointCount]);
     m_hidden = false;
 }
 
@@ -198,7 +197,7 @@ void UnkLocus_802DF0E0::Draw() {
         int side = 0;
         for (int point = 0; point < pointCount; point++) {
             for (int age = 0; age < count; age++) {
-                const Fn8040Vector3 *position = m_samples.Get(point, age);
+                const Vector3 *position = m_samples.Get(point, age);
                 const float &alpha = m_samples.GetAlpha(age);
                 RwIm3DVertexSetPos(&vertices[side + age * 2], position->x, position->y,
                                    position->z);
@@ -225,9 +224,8 @@ void UnkLocus_802DF0E0::Draw() {
 
 namespace Test {
 
-EffLocusMultiVtx::EffLocusMultiVtx(int capacity, int pointCount, const Fn8040Vector3 *points,
-                                   const Fn8040Matrix34 *matrix,
-                                   const UnkDebugColor_802E0E84 &color)
+EffLocusMultiVtx::EffLocusMultiVtx(int capacity, int pointCount, const Vector3 *points,
+                                   const Matrix34 *matrix, const UnkDebugColor_802E0E84 &color)
     : Task(UnkLayerManager_80046178::Instance()->GetLevel(8)),
       m_locus(new UnkLocus_802DF0E0(capacity, pointCount, points, matrix, color)) {
     m_name = "Eff::LocusMultiVtx";

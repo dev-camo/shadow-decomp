@@ -64,13 +64,13 @@ class EffectElement {
     void SetTimeScale(float scale) {
         m_timeScale = scale;
     }
-    void SetMatrixSource(const Fn8040Matrix34 *matrix) {
+    void SetMatrixSource(const Matrix34 *matrix) {
         m_matrixSource = matrix;
     }
-    void SetTranslationSource(const Fn8040Vector3 *translation) {
+    void SetTranslationSource(const Vector3 *translation) {
         m_translationSource = translation;
     }
-    void SetRotationSource(const Fn8040Vector3 *rotation) {
+    void SetRotationSource(const Vector3 *rotation) {
         m_rotationSource = rotation;
     }
     void SetTimeScaleSource(const float *source) {
@@ -91,17 +91,17 @@ class EffectElement {
     /* 0x34 */ boost::shared_ptr<EffectElement> m_renderPrev;
     /* 0x3C */ boost::shared_ptr<EffectElement> m_renderNext;
     /* 0x44 */ const UnkEffectElementData *m_definition;
-    /* 0x48 */ const Fn8040Matrix34 *m_matrixSource;
-    /* 0x4C */ const Fn8040Vector3 *m_translationSource;
-    /* 0x50 */ const Fn8040Vector3 *m_rotationSource;
-    /* 0x54 */ Fn8040Matrix34 m_transform;
-    /* 0x84 */ Fn8040Matrix34 m_baseTransform;
-    /* 0xB4 */ Fn8040Vector3 m_previousTranslation;
-    /* 0xC0 */ Fn8040Vector3 m_translationVelocity;
-    /* 0xCC */ Fn8040Vector3 m_translation;
-    /* 0xD8 */ Fn8040Vector3 m_rotation;
-    /* 0xE4 */ Fn8040Vector3 m_scale;
-    /* 0xF0 */ Fn8040Vector3 m_velocity;
+    /* 0x48 */ const Matrix34 *m_matrixSource;
+    /* 0x4C */ const Vector3 *m_translationSource;
+    /* 0x50 */ const Vector3 *m_rotationSource;
+    /* 0x54 */ Matrix34 m_transform;
+    /* 0x84 */ Matrix34 m_baseTransform;
+    /* 0xB4 */ Vector3 m_previousTranslation;
+    /* 0xC0 */ Vector3 m_translationVelocity;
+    /* 0xCC */ Vector3 m_translation;
+    /* 0xD8 */ Vector3 m_rotation;
+    /* 0xE4 */ Vector3 m_scale;
+    /* 0xF0 */ Vector3 m_velocity;
 };
 CHECK_SIZEOF(EffectElement, 0xFC);
 
@@ -112,8 +112,8 @@ extern "C" {
 void fn_80425C34(Effect::System::EffectElement *effect, float deltaTime);
 /* Creates effect id from the global launch info at position, applies rotation derived
  * from the negated direction, and clears ELEMENT_FLAG_4 (behaviour inferred). */
-boost::weak_ptr<Effect::System::EffectElement> fn_80168C48(const Fn8040Vector3 *position,
-                                                           const Fn8040Vector3 *direction, int id);
+boost::weak_ptr<Effect::System::EffectElement> fn_80168C48(const Vector3 *position,
+                                                           const Vector3 *direction, int id);
 /* Creates effect id from the global launch info with matrix as its base transform (fn_80425E68),
  * and clears ELEMENT_FLAG_4 when the effect exists (behaviour inferred). The const reference is
  * inferred: the BK_TANK gadget passes the matrix that BKTank::SetBKTank::GetNodeMatrix returns by
@@ -121,10 +121,10 @@ boost::weak_ptr<Effect::System::EffectElement> fn_80168C48(const Fn8040Vector3 *
  * a name for that result: a named matrix adds a copy of it at each call (three instructions more),
  * and a named reference to it sets up the two arguments in the other order (two words differ at
  * each call) (both measured). */
-boost::weak_ptr<Effect::System::EffectElement> fn_80168A50(const Fn8040Matrix34 &matrix, int id);
+boost::weak_ptr<Effect::System::EffectElement> fn_80168A50(const Matrix34 &matrix, int id);
 /* Creates effect id from the global launch info at position with rotation, and clears
  * ELEMENT_FLAG_4 (behaviour inferred). */
-boost::weak_ptr<Effect::System::EffectElement> fn_80168B38(const Fn8040Vector3 *position,
+boost::weak_ptr<Effect::System::EffectElement> fn_80168B38(const Vector3 *position,
                                                            const UnkRotation3 *rotation, int id);
 /* These helpers write the base transform (names remain unknown). The const reference of
  * fn_80425D94 is inferred from fn_8030536C: the vector it passes (0x80305448, USA (GUPE8P)) is at
@@ -140,19 +140,19 @@ boost::weak_ptr<Effect::System::EffectElement> fn_80168B38(const Fn8040Vector3 *
  * reference of fn_80425E4C is inferred the same way from DevilDoomCtrlUnit_Bit::Break: the effect
  * pointer stays in r30 across the call at USA (GUPE8P) 0x803259D8 that returns the position by
  * value, and fn_80425E4C takes that result in place at 0x803259E4. */
-void fn_80425E4C(Effect::System::EffectElement *effect, const Fn8040Vector3 &position);
-void fn_80425E68(Effect::System::EffectElement *effect, const Fn8040Matrix34 &matrix);
-void fn_80425D94(Effect::System::EffectElement *effect, const Fn8040Vector3 &rotation);
+void fn_80425E4C(Effect::System::EffectElement *effect, const Vector3 &position);
+void fn_80425E68(Effect::System::EffectElement *effect, const Matrix34 &matrix);
+void fn_80425D94(Effect::System::EffectElement *effect, const Vector3 &rotation);
 /* Passes the word for arg0 of the table at 0x80581394 (8-byte entries) to fn_803054D0 with the
  * other arguments (behaviour inferred from its body; the GoalRing gadget creates its colour effect
  * with it, passing its position, its rotation and an effect id). */
-boost::weak_ptr<Effect::System::EffectElement> fn_801D2B38(int arg0, const Fn8040Vector3 *position,
+boost::weak_ptr<Effect::System::EffectElement> fn_801D2B38(int arg0, const Vector3 *position,
                                                            const UnkRotation3 *rotation, int id,
                                                            const float *timeScale);
 /* Passes the word for arg0 of the table at 0x80581394 (8-byte entries) to fn_803055F8 with the
  * other arguments and returns the effect it creates (behaviour inferred from its body). */
-boost::weak_ptr<Effect::System::EffectElement> fn_801D2B74(int arg0, const Fn8040Matrix34 *matrix,
-                                                           int id, const float *timeScale);
+boost::weak_ptr<Effect::System::EffectElement> fn_801D2B74(int arg0, const Matrix34 *matrix, int id,
+                                                           const float *timeScale);
 /* Passes the word for arg0 of the table at 0x80581394 (8-byte entries) to fn_803056F8 with id and
  * timeScale and returns the effect it creates (behaviour inferred from its body). */
 boost::weak_ptr<Effect::System::EffectElement> fn_801D2BB0(int arg0, int id,
@@ -160,15 +160,14 @@ boost::weak_ptr<Effect::System::EffectElement> fn_801D2BB0(int arg0, int id,
 /* Passes the word for arg0 of the table at 0x80581394 (8-byte entries) to fn_803057EC with the
  * other arguments and returns the effect it creates (behaviour inferred from its body; the
  * arguments are spelled as fn_803057EC takes them). */
-boost::weak_ptr<Effect::System::EffectElement> fn_801D2BEC(int arg0,
-                                                           const Fn8040Vector3 *translation,
-                                                           const Fn8040Vector3 *rotation, int id,
+boost::weak_ptr<Effect::System::EffectElement> fn_801D2BEC(int arg0, const Vector3 *translation,
+                                                           const Vector3 *rotation, int id,
                                                            const float *timeScale);
 /* Passes the word for arg0 of the table at 0x80581394 (8-byte entries) to fn_80305900 with the
  * other arguments and returns the effect it creates (behaviour inferred from its body; timeScale
  * is spelled as fn_80305900 takes it). */
-boost::weak_ptr<Effect::System::EffectElement> fn_801D2C28(int arg0, const Fn8040Matrix34 *matrix,
-                                                           int id, const float *timeScale);
+boost::weak_ptr<Effect::System::EffectElement> fn_801D2C28(int arg0, const Matrix34 *matrix, int id,
+                                                           const float *timeScale);
 /* Creates an effect (behaviour inferred). EnemyDispCommon's fn_801A1F54 passes 0, a position, a
  * second vector, an id and the address 0x24 bytes into lbl_8057D6A0; the EggLastMech boss passes
  * the same address through its character info's field_0x60. position is a reference (inferred):
@@ -177,19 +176,18 @@ boost::weak_ptr<Effect::System::EffectElement> fn_801D2C28(int arg0, const Fn804
  * forwarded to fn_8030536C, which reads position and vector only when the created effect locks
  * and tests neither for null (only arg4 is tested), so callers must pass a valid position even
  * when creation fails. */
-boost::weak_ptr<Effect::System::EffectElement> fn_801D2AFC(int arg0, const Fn8040Vector3 &position,
-                                                           const Fn8040Vector3 *vector, int id,
-                                                           const float *arg4);
+boost::weak_ptr<Effect::System::EffectElement>
+fn_801D2AFC(int arg0, const Vector3 &position, const Vector3 *vector, int id, const float *arg4);
 /* Passes position, direction and id (with 0 before position and after id) to fn_801D2AFC and
  * returns the effect it creates (behaviour inferred). */
-boost::weak_ptr<Effect::System::EffectElement> fn_8015D7DC(const Fn8040Vector3 *position,
-                                                           const Fn8040Vector3 *direction, int id);
+boost::weak_ptr<Effect::System::EffectElement> fn_8015D7DC(const Vector3 *position,
+                                                           const Vector3 *direction, int id);
 /* Calls fn_8015D7DC with the direction (0, 1, 0) (behaviour inferred; the GoalRing gadget
  * stores the result as an effect). */
-boost::weak_ptr<Effect::System::EffectElement> fn_8015D794(const Fn8040Vector3 *position, int id);
+boost::weak_ptr<Effect::System::EffectElement> fn_8015D794(const Vector3 *position, int id);
 /* Passes 0, matrix, id and 0 to fn_801D2B74 and returns the effect it creates (behaviour and
  * spellings inferred from its body; the SECRETDOOR gadget passes a frame's world matrix). */
-boost::weak_ptr<Effect::System::EffectElement> fn_8015D754(const Fn8040Matrix34 *matrix, int id);
+boost::weak_ptr<Effect::System::EffectElement> fn_8015D754(const Matrix34 *matrix, int id);
 }
 
 #endif

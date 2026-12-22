@@ -46,7 +46,7 @@ class Stick : public WeaponStickBase {
 
     virtual ~Stick();
     /* Forwards position and rotation to WeaponBase and the model (requires live field_0x1C). */
-    virtual void fn_8005CFF0(const Fn8040Vector3 *position, const UnkRotation3 *rotation);
+    virtual void fn_8005CFF0(const Vector3 *position, const UnkRotation3 *rotation);
     /* Advances the base stick and field_0x1C model by dt, then calls UpdateLine (requires live
      * field_0x1C with usable frame-0 storage). */
     virtual void Update(float dt);
@@ -73,7 +73,7 @@ class Stick : public WeaponStickBase {
     }
 
     /* 0x3C */ bool field_0x3C;
-    /* 0x40 */ Fn8040Vector3 m_points[2];
+    /* 0x40 */ Vector3 m_points[2];
     /* 0x58 */ Test::EffLocusMultiVtx *m_trail;
 };
 CHECK_SIZEOF(Weapon::Stick, 0x5C);
@@ -83,7 +83,7 @@ Stick::~Stick() {
     ReleaseTrail();
 }
 
-void Stick::fn_8005CFF0(const Fn8040Vector3 *position, const UnkRotation3 *rotation) {
+void Stick::fn_8005CFF0(const Vector3 *position, const UnkRotation3 *rotation) {
     WeaponStickBase::fn_8005CFF0(position, rotation);
     fn_800632E8(field_0x1C, position, rotation);
 }
@@ -129,8 +129,8 @@ void Stick::EndAttack() {
 }
 
 void Stick::UpdateLine() {
-    Fn8040Vector3 start = fn_8040FB08(fn_80063234(field_0x1C, 0));
-    Fn8040Vector3 end = fn_8040FB08(fn_80063234(field_0x1C, 1));
+    Vector3 start = fn_8040FB08(fn_80063234(field_0x1C, 0));
+    Vector3 end = fn_8040FB08(fn_80063234(field_0x1C, 1));
 
     SetLine(start, end);
 

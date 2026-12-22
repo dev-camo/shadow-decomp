@@ -105,13 +105,13 @@ static void fn_803210B8(CommandCollision::Args &args) {
 
                 case 2:
                     charInfo->fn_801DC980(new AccelerateCommand(
-                        Fn8040Vector3(params->field_0x14, 0.0f, params->field_0x10), 4));
+                        Vector3(params->field_0x14, 0.0f, params->field_0x10), 4));
                     break;
 
                 case 3: {
                     /* Stored member by member: the original stores x before it reads the sixth
                      * parameter (0x80321234-0x8032124C). */
-                    Fn8040Vector3 position;
+                    Vector3 position;
 
                     position.x = params->field_0x10;
                     position.y = params->field_0x14;

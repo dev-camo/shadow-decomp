@@ -37,7 +37,7 @@ class VacuumObject {
     VacuumObject(int kind, VacuumCommand *command);
     virtual ~VacuumObject();
     /* Passes position on to fn_802388B8 with the object at 0x4 (behaviour inferred). */
-    virtual void fn_802382E0(const Fn8040Vector3 *position);
+    virtual void fn_802382E0(const Vector3 *position);
     /* Copies the rotation into the object at 0x4 (0x6C-0x74), where fn_80238248 reads it
      * (behaviour inferred). */
     virtual void fn_80238268(const UnkRotation3 *rotation);
@@ -50,7 +50,7 @@ class VacuumObject {
      * override of the first passes its argument on as a pointer to a vector (see fn_8027B3E8), so
      * the parameter type is inferred from that; SetItem::VacuumItemBox's override of the second
      * uses no argument, so its arguments are unknown. */
-    virtual void fn_80238184(const Fn8040Vector3 *target);
+    virtual void fn_80238184(const Vector3 *target);
     virtual void fn_80238180();
     /* Returns fn_80238600 of the object at 0x4: true while the weak pointer at the object's 0x4
      * has not expired, otherwise whether the weak_ptr<CharInfo> at its 0xC has not expired. The
@@ -64,13 +64,13 @@ class VacuumObject {
      * expired, a matrix built from that character info (fn_8040B034, fn_8040FFBC); when both have
      * expired it returns without writing the result (0x80237F90). The return type is inferred
      * from the constructor, which copies the result with fn_8040C148. */
-    virtual Fn8040Matrix34 fn_80237EE4();
+    virtual Matrix34 fn_80237EE4();
 
     /* Returns what fn_8023851C returns for the object at 0x4 (the type is inferred from
      * SetItem::VacuumItemBox, which locks the result as a weak_ptr<CharInfo>). */
     boost::weak_ptr<CharInfo> fn_80238058();
     /* Returns the object's position (fn_80238880; behaviour inferred). */
-    Fn8040Vector3 fn_802382B0();
+    Vector3 fn_802382B0();
     /* Returns the rotation that fn_80238268 stores (behaviour inferred from its body). */
     UnkRotation3 fn_80238248();
     /* Returns 1 minus the length of the vector at 0x48 of the object at 0x4 divided by that
@@ -82,7 +82,7 @@ class VacuumObject {
      * (behaviour from their bodies; the pointer return types are inferred from the callers: the
      * matrix is passed on to matrix helpers and VacuumContainer::Container sets bit 1 of the
      * flags). */
-    Fn8040Matrix34 *fn_80238000();
+    Matrix34 *fn_80238000();
     UnkBitFlags_80014E04 *fn_802380B8();
     /* When the weak pointer to an Effect::System::EffectElement at 0x7C of the object at 0x4 has
      * not expired, sets bit 4 of the element's word at 0x18, clears its words at 0x48-0x50 and
@@ -90,7 +90,7 @@ class VacuumObject {
      * effect (behaviour inferred from its body). */
     void fn_802380C4(int effect);
     /* The matrix that the virtual fn_80237EE4 returns in VacuumObject (see there). */
-    Fn8040Matrix34 fn_80237F10();
+    Matrix34 fn_80237F10();
     /* Return the weapon that pulls the object (the state object's weak pointer at 0x4) and the
      * kind the constructor received (behaviour from their bodies). */
     const boost::weak_ptr<Weapon::WeaponVacuumBase> &fn_8023804C();

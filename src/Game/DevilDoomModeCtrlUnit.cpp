@@ -227,12 +227,12 @@ bool DevilDoomModeCtrlUnit_ATK_FIRE::Update(float arg) {
             } else {
                 transform = fn_80415E70(m_devilDoomParam->field_0x3C, 1028);
             }
-            Fn8040Vector3 translation;
+            Vector3 translation;
             fn_804114D0(&translation, &transform->matrix);
-            Fn8040Vector3 position;
+            Vector3 position;
             fn_80016350(&position, &translation);
             position.y = 0.0f;
-            Fn8040Vector3 direction = position - m_devilDoomParam->m_charInfo->m_position;
+            Vector3 direction = position - m_devilDoomParam->m_charInfo->m_position;
             direction.y = 0.0f;
             fn_8040CE74(&direction);
             AddVector(&position, direction * 30.0f);
@@ -280,7 +280,7 @@ bool DevilDoomModeCtrlUnit_CHAOS_CONTROL::Update(float arg) {
         /* When field_0x1D4 with y = 0 is longer than 0.0001, the character's position becomes
          * that vector scaled to length m_params.field_0x4, negated when field_0x1F4 is below
          * m_params.field_0x4. */
-        Fn8040Vector3 position(m_devilDoomParam->field_0x1D4);
+        Vector3 position(m_devilDoomParam->field_0x1D4);
         position.y = 0.0f;
         if (fn_8040CF50(position) > 0.0001) {
             position = fn_8040CEE8(position) * m_devilDoomParam->m_params.field_0x4;
@@ -290,8 +290,7 @@ bool DevilDoomModeCtrlUnit_CHAOS_CONTROL::Update(float arg) {
             m_devilDoomParam->m_charInfo->m_position = position;
         }
 
-        Fn8040Vector3 offset =
-            m_devilDoomParam->field_0x1D4 - m_devilDoomParam->m_charInfo->m_position;
+        Vector3 offset = m_devilDoomParam->field_0x1D4 - m_devilDoomParam->m_charInfo->m_position;
         m_devilDoomParam->field_0x1F0 = fn_80016260(-offset.x, -offset.z);
         m_devilDoomParam->field_0x1EC = m_devilDoomParam->field_0x1F0;
         if (m_devilDoomParam->field_0x18F) {

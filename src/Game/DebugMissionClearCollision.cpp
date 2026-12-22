@@ -42,14 +42,12 @@ static const float s_markHalfSize = UnkStartupFloat_800E2570(5.0f).value;
 static const float s_lineArg = UnkStartupFloat_800E2570(1.0f).value;
 
 /* The four lines of an M in the gadget's x-y plane. */
-static Line s_markLine0(Fn8040Vector3(-s_markHalfSize, -s_markHalfSize, 0.0f),
-                        Fn8040Vector3(-s_markHalfSize, s_markHalfSize, 0.0f));
-static Line s_markLine1(Fn8040Vector3(-s_markHalfSize, s_markHalfSize, 0.0f),
-                        Fn8040Vector3(0.0f, 0.0f, 0.0f));
-static Line s_markLine2(Fn8040Vector3(0.0f, 0.0f, 0.0f),
-                        Fn8040Vector3(s_markHalfSize, s_markHalfSize, 0.0f));
-static Line s_markLine3(Fn8040Vector3(s_markHalfSize, s_markHalfSize, 0.0f),
-                        Fn8040Vector3(s_markHalfSize, -s_markHalfSize, 0.0f));
+static Line s_markLine0(Vector3(-s_markHalfSize, -s_markHalfSize, 0.0f),
+                        Vector3(-s_markHalfSize, s_markHalfSize, 0.0f));
+static Line s_markLine1(Vector3(-s_markHalfSize, s_markHalfSize, 0.0f), Vector3(0.0f, 0.0f, 0.0f));
+static Line s_markLine2(Vector3(0.0f, 0.0f, 0.0f), Vector3(s_markHalfSize, s_markHalfSize, 0.0f));
+static Line s_markLine3(Vector3(s_markHalfSize, s_markHalfSize, 0.0f),
+                        Vector3(s_markHalfSize, -s_markHalfSize, 0.0f));
 
 /* The debug colours of the types 0 (DK), 1 (NM), 2 (HR) and 3 (BOSS), for the lines and for the
  * sphere. */
@@ -111,7 +109,7 @@ void DebugMissionClearCollision::UpdateBody(float dt) {
     boost::shared_ptr<CharInfo> character = fn_800A8C54(UnkManager_80074194::Instance(), 0).lock();
 
     if (character.get() != 0) {
-        Fn8040Vector3 distance = character->m_position - m_charInfo->m_position;
+        Vector3 distance = character->m_position - m_charInfo->m_position;
 
         if (fn_8040CF50(distance) < s_radius) {
             u32 type = m_params.type;
@@ -154,7 +152,7 @@ void DebugMissionClearCollision::CopyFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
 void DebugMissionClearCollision::DrawDebugMarker() {
     fn_802E0E84(&m_charInfo->m_position, *s_sphereColors[m_params.type], s_radius);
 
-    Fn8040Matrix34 matrix;
+    Matrix34 matrix;
 
     fn_8040C148(&matrix, &lbl_805E0720);
     fn_8040B59C(&matrix, m_charInfo->m_position);

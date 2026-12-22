@@ -60,8 +60,8 @@ void fn_80168D68(void) {
     UnkResourceManager_800122D4::Instance()->Remove(RESOURCE_STAGE_GADGET);
 }
 
-boost::weak_ptr<EffectElement> fn_80168C48(const Fn8040Vector3 *position,
-                                           const Fn8040Vector3 *direction, int id) {
+boost::weak_ptr<EffectElement> fn_80168C48(const Vector3 *position, const Vector3 *direction,
+                                           int id) {
     boost::weak_ptr<EffectElement> result;
 
     result = Effect::PJS::EffectManagerPJS::Instance()->Create(s_stageLaunchInfo.get(), id);
@@ -69,8 +69,8 @@ boost::weak_ptr<EffectElement> fn_80168C48(const Fn8040Vector3 *position,
     boost::shared_ptr<EffectElement> effect(result.lock());
 
     if (effect.get() != 0) {
-        const Fn8040Vector3 &negated = fn_80016284(*direction);
-        Fn8040Vector3 rotation;
+        const Vector3 &negated = fn_80016284(*direction);
+        Vector3 rotation;
 
         fn_8003B9E8(negated, &rotation.x, &rotation.y);
         rotation.z = 0.0f;
@@ -82,8 +82,8 @@ boost::weak_ptr<EffectElement> fn_80168C48(const Fn8040Vector3 *position,
     return result;
 }
 
-boost::weak_ptr<EffectElement> fn_80168B38(const Fn8040Vector3 *position,
-                                           const UnkRotation3 *rotation, int id) {
+boost::weak_ptr<EffectElement> fn_80168B38(const Vector3 *position, const UnkRotation3 *rotation,
+                                           int id) {
     boost::weak_ptr<EffectElement> result;
 
     result = Effect::PJS::EffectManagerPJS::Instance()->Create(s_stageLaunchInfo.get(), id);
@@ -92,14 +92,14 @@ boost::weak_ptr<EffectElement> fn_80168B38(const Fn8040Vector3 *position,
 
     if (effect.get() != 0) {
         fn_80425E4C(effect.get(), *position);
-        fn_80425D94(effect.get(), Fn8040Vector3(rotation->x, rotation->y, rotation->z));
+        fn_80425D94(effect.get(), Vector3(rotation->x, rotation->y, rotation->z));
         effect->ClearFlags(Effect::System::ELEMENT_FLAG_4);
     }
 
     return result;
 }
 
-boost::weak_ptr<EffectElement> fn_80168A50(const Fn8040Matrix34 &matrix, int id) {
+boost::weak_ptr<EffectElement> fn_80168A50(const Matrix34 &matrix, int id) {
     boost::weak_ptr<EffectElement> result;
 
     result = Effect::PJS::EffectManagerPJS::Instance()->Create(s_stageLaunchInfo.get(), id);

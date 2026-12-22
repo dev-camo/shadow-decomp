@@ -18,10 +18,10 @@
 /* Two vectors copied by the original constructor at 0x8001C4B8; type name unknown. */
 class UnkBss_80570B50 {
   public:
-    UnkBss_80570B50(const Fn8040Vector3 &first, const Fn8040Vector3 &second);
+    UnkBss_80570B50(const Vector3 &first, const Vector3 &second);
 
-    /* 0x00 */ Fn8040Vector3 field_0x0;
-    /* 0x0C */ Fn8040Vector3 field_0xC;
+    /* 0x00 */ Vector3 field_0x0;
+    /* 0x0C */ Vector3 field_0xC;
 };
 CHECK_SIZEOF(UnkBss_80570B50, 0x18);
 
@@ -36,9 +36,9 @@ struct JointPathData;
  * are known: PathCtrl::fn_80018030 compares the one at 0x1C with the current path at its start,
  * PathCtrl::fn_80017E2C the one at 0x24 at its end). */
 struct UnkPathLink_80017E2C {
-    /* 0x00 */ float field_0x0;       /* a length, returned by PathCtrl::fn_800183D8 */
-    /* 0x04 */ Fn8040Vector3 boxHigh; /* corners of the box around the linked paths */
-    /* 0x10 */ Fn8040Vector3 boxLow;
+    /* 0x00 */ float field_0x0; /* a length, returned by PathCtrl::fn_800183D8 */
+    /* 0x04 */ Vector3 boxHigh; /* corners of the box around the linked paths */
+    /* 0x10 */ Vector3 boxLow;
     /* 0x1C */ boost::weak_ptr<PathData> field_0x1C;
     /* 0x24 */ boost::weak_ptr<PathData> field_0x24;
     /* 0x2C */ std::list<boost::shared_ptr<PathData> > paths; /* searched by fn_8001A0EC */
@@ -66,8 +66,8 @@ struct UnkPathLink_80017E2C {
      * receives 0 when dir points along the chosen segment and 1 otherwise. The boxes are tested
      * against path's link record, which PathCtrl::fn_80018150 passes as this (behaviour from its
      * body; placeholder name). */
-    bool fn_8001A0EC(PathCtrl *path, const Fn8040Vector3 *pos, const Fn8040Vector3 *dir,
-                     int *outDir, float radius);
+    bool fn_8001A0EC(PathCtrl *path, const Vector3 *pos, const Vector3 *dir, int *outDir,
+                     float radius);
     /* Sets joint's rotation to the turn from data's direction at its start (atStart) or end to
      * the joined path's direction at the end the joint meets (behaviour from its body;
      * placeholder name). fn_80019E2C calls it for every start (PathData::field_0x34)
@@ -167,9 +167,8 @@ struct PathData {
     /* 0x04 */ u32 field_0x4;       /* the path number fn_8001C7B4 looks up */
     /* 0x08 */ float startDistance; /* the summed lengths of the paths before it in its link
                                        record's list (fn_8001A058) */
-    /* 0x0C */ Fn8040Vector3
-        boxHigh; /* corners of the box around the path's points (fn_8001A0EC) */
-    /* 0x18 */ Fn8040Vector3 boxLow;
+    /* 0x0C */ Vector3 boxHigh;     /* corners of the box around the path's points (fn_8001A0EC) */
+    /* 0x18 */ Vector3 boxLow;
     /* 0x24 */ UnkPathPoints_80016AAC *field_0x24;   /* the points PathCtrl::field_0x8 indexes */
     /* 0x28 */ std::vector<float> field_0x28;        /* one value per point (fn_80016478) */
     /* 0x34 */ UnkJointPathList_80019910 field_0x34; /* the joints at the start (inferred) */
@@ -289,7 +288,7 @@ class PathCtrl {
     /* The position at the current state: the current point, the next one, or a blend of the two
      * by the position within the segment; the zero vector without path data (behaviour from its
      * body; placeholder name). */
-    Fn8040Vector3 fn_80018634();
+    Vector3 fn_80018634();
     /* The rotation angles at the current state, from the current point and the position within
      * the segment; between points they are blended only when blend is set. Travelling backwards
      * turns the y angle by pi, wrapped back into range (behaviour from its body; placeholder
@@ -298,7 +297,7 @@ class PathCtrl {
     /* Searches for a path near pos along dir within radius, writing the direction to outDir
      * when not null; false when the path has no link record (behaviour from fn_8001A0EC and the
      * callers; placeholder name). */
-    bool fn_80018150(const Fn8040Vector3 *pos, const Fn8040Vector3 *dir, int *outDir, float radius);
+    bool fn_80018150(const Vector3 *pos, const Vector3 *dir, int *outDir, float radius);
     /* The path data, or null when it has expired. The pointer stays valid only while another
      * owner keeps the data (behaviour from its body; the name is a placeholder). */
     PathData *fn_80016B48() const {
@@ -360,13 +359,13 @@ class PathCtrl {
      * null when the end is not reached or a joint has no further path. A list with several joints
      * stops the walk; out, when not null, then receives that end point's position. A single joint
      * continues the walk on its path (behaviour from its body; the name is a placeholder). */
-    std::list<JointPathData> *fn_80016478(int direction, Fn8040Vector3 *out, float distance);
+    std::list<JointPathData> *fn_80016478(int direction, Vector3 *out, float distance);
     /* Runs the joint search (fn_80016478) and returns a new list, owned by the caller, of the
      * joints it found followed by the joints at the far end of the first one's path that lead back
      * to this path; null when there is no path data or no joint list. When the first joint's path
      * has expired, the new list is leaked and null is returned, as in the original (behaviour from
      * its body; the name is a placeholder). */
-    UnkJointPathList_80019910 *fn_80016BB4(float distance, int direction, Fn8040Vector3 *out);
+    UnkJointPathList_80019910 *fn_80016BB4(float distance, int direction, Vector3 *out);
     /* Moves to segment index in travel order, crossing onto the next path past the last segment
      * unless stayOnPath is set. As in the original, only backward travel (field_0x54) crosses, and
      * it tests for joints at the end of the path (field_0x40) although the next path then comes
@@ -438,7 +437,7 @@ class UnkPathManager_8001B494
     /* Moves position along the path by distance and returns whether the end was reached. The byte
      * type of flag is inferred: it is passed unchanged as arg1 of fn_80018434 (after the path),
      * which tests only its low byte (clrlwi.), and the callers pass 0, 1 or a loaded byte. */
-    bool fn_8001C91C(SonicteamUSA::System::PathCtrl *path, int reversed, Fn8040Vector3 *position,
+    bool fn_8001C91C(SonicteamUSA::System::PathCtrl *path, int reversed, Vector3 *position,
                      float distance, UnkRotation3 *rotation, u8 flag);
     /* Puts path on the point nearest to pos of any path of any link record, within radius (any
      * distance when radius is 0, which also skips the box tests), and returns whether one was
@@ -446,8 +445,8 @@ class UnkPathManager_8001B494
      * word and arg7, and a path for which it returns false is skipped. With a non-zero dir and
      * outDir not null, outDir receives 0 when dir points along the chosen segment and 1 otherwise.
      * It is UnkPathLink_80017E2C::fn_8001A0EC over every link record, with the filter. */
-    bool fn_8001CDA0(SonicteamUSA::System::PathCtrl *path, float radius, const Fn8040Vector3 *pos,
-                     const Fn8040Vector3 *dir, int *outDir,
+    bool fn_8001CDA0(SonicteamUSA::System::PathCtrl *path, float radius, const Vector3 *pos,
+                     const Vector3 *dir, int *outDir,
                      bool (*filter)(const UnkPathFilterRecord_8001CDA0 *record), int arg7);
     /* Makes path data for points (freed with them when ownsPoints is set) and adds it to every link
      * record it joins; when it joins none, starts a new link record for it, joined to itself at
@@ -462,7 +461,7 @@ class UnkPathManager_8001B494
      * then calls fn_8001A058 on every link record whose field_0x38 is clear and fn_80019E2C on
      * every link record (behaviour from its body). */
     void fn_8001D9C0(const SonicteamUSA::System::UnkPathPoints_80016AAC *const *resources,
-                     const Fn8040Vector3 *position, UnkRotation3 rotation, int rotationOrder,
+                     const Vector3 *position, UnkRotation3 rotation, int rotationOrder,
                      SonicteamUSA::System::PathCtrl *path, const UnkBss_80570B50 &mirror,
                      bool (*filter)(const UnkPathFilterRecord_8001CDA0 *record), int arg8);
     /* Copies the point record resource (a path file's payload: the record followed by its points)
@@ -472,7 +471,7 @@ class UnkPathManager_8001B494
      * segment flags and the box, and creates the path with fn_8001D514, putting path on its start
      * (behaviour from its body). The GrindGadget passes lbl_80570B50. */
     void fn_8001DB08(const SonicteamUSA::System::UnkPathPoints_80016AAC *resource,
-                     const Fn8040Vector3 *position, UnkRotation3 rotation, int rotationOrder,
+                     const Vector3 *position, UnkRotation3 rotation, int rotationOrder,
                      SonicteamUSA::System::PathCtrl *path, const UnkBss_80570B50 &mirror);
     /* Creates a path with fn_8001D514 for each point record of the null-terminated list pointsList,
      * then calls fn_8001A058 on every link record whose field_0x38 is clear and fn_80019E2C on
@@ -492,13 +491,13 @@ CHECK_SIZEOF(UnkPathManager_8001B494, 0xC);
 
 extern "C" {
 /* Copies vector into dst and returns dst (behaviour from its body).
- * Matching workaround: by-value `Fn8040Vector3 fn_8001DFCC(const RwV3d *)` makes MWCC emit a
+ * Matching workaround: by-value `Vector3 fn_8001DFCC(const RwV3d *)` makes MWCC emit a
  * temporary, an out-of-line copy-constructor call, and +0x10 stack in fn_8001DB08 (USA 0x8001DB08,
- * 94.50% vs 99.92%). A converting constructor `Fn8040Vector3(const RwV3d &)` would read `low` from
+ * 94.50% vs 99.92%). A converting constructor `Vector3(const RwV3d &)` would read `low` from
  * `0x4c(r1)` rather than `0/4/8(r3)` (USA 0x8001DE94-0x8001DEA0), would introduce an `RwV3d`
  * dependency into `fn_8040_vector_types.h`, and `fn_8001DFCC` sits out-of-line at USA 0x8001DFCC.
- * Revisit if `Fn8040Vector3` is found to define an `RwV3d` assignment/conversion operator. */
-Fn8040Vector3 *fn_8001DFCC(Fn8040Vector3 *dst, const RwV3d *vector);
+ * Revisit if `Vector3` is found to define an `RwV3d` assignment/conversion operator. */
+Vector3 *fn_8001DFCC(Vector3 *dst, const RwV3d *vector);
 
 /* True when the weak counter at 0x4 of path still counts a reference (behaviour inferred: it is
  * the negation of weak_ptr::expired at USA (GUPE8P) 0x80016980). */

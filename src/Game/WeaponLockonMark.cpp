@@ -53,13 +53,13 @@ class LockonMarkImpl {
     bool UpdateFadeIn(float dt);
     bool UpdateHold();
     bool UpdateFadeOut(float dt);
-    void BuildQuad(RwIm2DVertex *vertices, const Fn8040Vector3 &pos, float halfSize, float alpha);
+    void BuildQuad(RwIm2DVertex *vertices, const Vector3 &pos, float halfSize, float alpha);
     void OnDraw(RednerDrawArgs &args);
-    Fn8040Vector3 GetTargetPosition(const boost::weak_ptr<Target> &target);
+    Vector3 GetTargetPosition(const boost::weak_ptr<Target> &target);
 
     /* 0x00 */ boost::weak_ptr<Target> m_target;
-    /* 0x08 */ Fn8040Vector3 m_offset;
-    /* 0x14 */ Fn8040Vector3 m_position;
+    /* 0x08 */ Vector3 m_offset;
+    /* 0x14 */ Vector3 m_position;
     /* 0x20 */ float m_alpha;
     /* 0x24 */ float m_scale;
     /* 0x28 */ RwTexture *m_texture0;
@@ -166,7 +166,7 @@ bool LockonMarkImpl::UpdateFadeOut(float dt) {
 }
 #pragma auto_inline reset
 
-void LockonMarkImpl::BuildQuad(RwIm2DVertex *vertices, const Fn8040Vector3 &pos, float halfSize,
+void LockonMarkImpl::BuildQuad(RwIm2DVertex *vertices, const Vector3 &pos, float halfSize,
                                float alpha) {
     vertices[0].x = pos.x - halfSize;
     vertices[0].y = pos.y - halfSize;
@@ -224,8 +224,8 @@ namespace Weapon {
 void LockonMarkImpl::OnDraw(RednerDrawArgs &) {
     float nearZ = RwIm2DGetNearScreenZ();
     int index = UnkSingleton_8000DCC0::Instance()->fn_800623A8();
-    Fn8040Vector3 projected = fn_8000F654(m_position, index);
-    Fn8040Vector3 screenPos;
+    Vector3 projected = fn_8000F654(m_position, index);
+    Vector3 screenPos;
     screenPos.x = projected.x;
     screenPos.y = projected.y;
     screenPos.z = nearZ;
@@ -279,9 +279,9 @@ void LockonMarkImpl::OnDraw(RednerDrawArgs &) {
     RwRenderStateSet(rwRENDERSTATEDESTBLEND, reinterpret_cast<void *>(std::uintptr_t(dstBlend)));
 }
 
-Fn8040Vector3 LockonMarkImpl::GetTargetPosition(const boost::weak_ptr<Target> &target) {
+Vector3 LockonMarkImpl::GetTargetPosition(const boost::weak_ptr<Target> &target) {
     if (target.expired()) {
-        return Fn8040Vector3(0.0f, 0.0f, 0.0f);
+        return Vector3(0.0f, 0.0f, 0.0f);
     }
     boost::shared_ptr<Target> locked = target.lock();
     return locked->fn_801E73EC(&m_offset);
@@ -309,7 +309,7 @@ void LockonMark::Update(float dt) {
     }
 }
 
-void LockonMark::fn_80061D10(const Fn8040Vector3 &offset) {
+void LockonMark::fn_80061D10(const Vector3 &offset) {
     m_impl->m_offset = offset;
 }
 

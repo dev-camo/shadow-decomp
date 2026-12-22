@@ -198,7 +198,7 @@ void BkLarvaGenerator::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
     fn_8040B80C(&m_matrix, m_rotation.z);
     fn_8040B884(&m_matrix, m_rotation.x);
     fn_8040B848(&m_matrix, m_rotation.y);
-    m_up = fn_8040B67C(m_matrix, Fn8040Vector3(0.0f, 1.0f, 0.0f));
+    m_up = fn_8040B67C(m_matrix, Vector3(0.0f, 1.0f, 0.0f));
     fn_8040C148(&field_0xFC, &fn_8040BEF8(&m_matrix));
 }
 
@@ -214,7 +214,7 @@ void BkLarvaGenerator::UpdateBody(float dt) {
     case STATE_WAIT_RESOURCES:
         if (UnkResourceManager_800122D4::Instance()->GetLoadState(RESOURCE_BK_LARVA) == 3 &&
             fn_80177CF8()) {
-            Fn8040Vector3 position;
+            Vector3 position;
             fn_800C9F14(m_owner, &position);
             field_0x2C =
                 lbl_8051CE88[0]->fn_8003A380(reinterpret_cast<s16 **>(&m_buffer), &position);
@@ -278,7 +278,7 @@ void BkLarvaGenerator::UpdateBody(float dt) {
  * generator's boundary, then places its model: the shared motion's frame 10, lowered by 2, turned
  * by the character info's rotation and moved to its position; the target goes 5 above it. */
 void BkLarva::fn_8018B12C(float dt) {
-    Fn8040Vector3 previous(m_charInfo->m_position);
+    Vector3 previous(m_charInfo->m_position);
     m_charInfo->m_position += m_charInfo->field_0x18 * dt;
     m_charInfo->m_position += m_charInfo->field_0x9C;
     fn_8040CE60(&m_charInfo->field_0x9C);
@@ -314,7 +314,7 @@ void BkLarva::fn_8018B12C(float dt) {
     top.y = 5.0f;
     top.z = 0.0f;
     fn_80482458(&top, &top, modelling);
-    Fn8040Vector3 targetPosition(top.x, top.y, top.z);
+    Vector3 targetPosition(top.x, top.y, top.z);
     fn_800CCE38(m_target.get(), targetPosition);
 }
 
@@ -341,7 +341,7 @@ void BkLarva::fn_8018B3F0() {
     if (m_generator->m_setData.appearType == 1) {
         height = m_generator->m_setData.offsetY;
     }
-    Fn8040Vector3 offset(distance, height, 0.0f);
+    Vector3 offset(distance, height, 0.0f);
     offset = fn_8040D0AC(offset, fn_8040EC80(0.0f, 2.0f * lbl_805FAD38));
     offset = fn_8040B67C(m_generator->m_matrix, offset);
     m_charInfo->m_position = m_generator->m_position + offset;
@@ -370,7 +370,7 @@ BkLarva::BkLarva(BkLarvaGenerator *generator, int index) : Task(generator), m_ge
     fn_8018B3F0();
     {
         boost::weak_ptr<CharInfo> owner(m_charInfo);
-        Fn8040Vector3 offset(0.0f, 6.0f, 0.0f);
+        Vector3 offset(0.0f, 6.0f, 0.0f);
         m_collision = fn_800C7DEC(WorldSingleton::Instance(), owner, 6.0f, 0, 5, 0, &offset);
     }
     m_collision->SetField0x2C(1);
@@ -472,7 +472,7 @@ UnkParameters_8018A3D4::UnkParameters_8018A3D4()
  * does and moves to state 4. Parameter row 9 of the enemy tables is the larva's. */
 void BkLarva::fn_8018A41C(SonicteamUSA::System::CharaColli::AttackCallbackParam &param) {
     param.field_0x54 = 1;
-    Fn8040Vector3 velocity(0.0f, 0.0f, 0.0f);
+    Vector3 velocity(0.0f, 0.0f, 0.0f);
     if (m_generator->m_up.y > 0.8f) {
         velocity = param.field_0x34;
         velocity.y = 0.0f;
@@ -515,7 +515,7 @@ struct BkLarvaPush {
     BkLarvaPush() {}
 
     float depth;
-    Fn8040Vector3 direction;
+    Vector3 direction;
 };
 
 /* Pushes the larva out of what its collision sphere touches: each hit's normal is flattened in
@@ -537,7 +537,7 @@ void BkLarva::fn_8018A92C() {
             if (hit == 0 || fn_80026588(it.node) == 0 || (fn_80026588(it.node) & 0x140000) != 0) {
                 continue;
             }
-            Fn8040Vector3 direction = *fn_8001E9C4(hit);
+            Vector3 direction = *fn_8001E9C4(hit);
             direction = fn_8040B67C(m_generator->field_0xFC, direction);
             direction.y = 0.0f;
             float depth = hit->field_0xC.field_0x10;
@@ -596,7 +596,7 @@ void BkLarva::Update(float dt) {
                 boost::weak_ptr<CharInfo> player =
                     fn_800A8B74(UnkManager_80074194::Instance(), lbl_805EE588);
                 boost::shared_ptr<CharInfo> character = player.lock();
-                Fn8040Vector3 direction(0.0f, 0.0f, 0.0f);
+                Vector3 direction(0.0f, 0.0f, 0.0f);
                 if (character) {
                     direction = fn_8040CD74(&character->m_position, &m_charInfo->m_position);
                 }
@@ -610,8 +610,7 @@ void BkLarva::Update(float dt) {
                 m_charInfo->field_0x18 = m_generator->m_matrix * direction;
             } else {
                 float maxSpeed = m_generator->fn_8018B114();
-                Fn8040Vector3 velocity(fn_8040EC80(m_generator->fn_80189600(), maxSpeed), 0.0f,
-                                       0.0f);
+                Vector3 velocity(fn_8040EC80(m_generator->fn_80189600(), maxSpeed), 0.0f, 0.0f);
                 velocity = fn_8040D0AC(velocity, lbl_805FAD38 * (2.0f * fn_8040EE90()));
                 m_charInfo->field_0x18 = m_generator->m_matrix * velocity;
             }
@@ -651,7 +650,7 @@ void BkLarva::Update(float dt) {
         if (m_timer < 0.0f) {
             RwMatrix *modelling = &field_0x44.fn_801A3750()->modelling;
             if (modelling != 0) {
-                Fn8040Matrix34 matrix = fn_800635A4(modelling);
+                Matrix34 matrix = fn_800635A4(modelling);
                 fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x6009,
                             &m_charInfo->m_position, 0, 1);
                 fn_801A1ED8(&matrix, 0x78);
@@ -670,7 +669,7 @@ void BkLarva::Update(float dt) {
     }
     fn_8018B12C(dt);
     if (m_missionTarget && fn_802B4548(m_missionTarget.get())) {
-        const Fn8040Vector3 &position = m_charInfo->m_position + Fn8040Vector3(0.0f, 10.0f, 0.0f);
+        const Vector3 &position = m_charInfo->m_position + Vector3(0.0f, 10.0f, 0.0f);
         fn_802B44C8(m_missionTarget.get(), &position);
     }
     m_timer -= dt;

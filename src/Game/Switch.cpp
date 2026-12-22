@@ -89,7 +89,7 @@ void Switch::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
 }
 
 void Switch::UpdateModelMatrix() {
-    Fn8040Matrix34 matrix;
+    Matrix34 matrix;
 
     fn_8040C148(&matrix, &lbl_805E0720);
     fn_8040B59C(&matrix, m_charInfo->m_position);
@@ -110,7 +110,7 @@ void Switch::UpdateModelMatrix() {
     }
 
     if (m_target.get() != 0) {
-        Fn8040Vector3 position = m_charInfo->m_position;
+        Vector3 position = m_charInfo->m_position;
 
         position.y += 5.0f;
         fn_800CCE38(m_target.get(), position);

@@ -14,8 +14,8 @@ using Sonicteam::System::Geometry::Line;
 
 extern "C" {
 
-Fn8040Vector4 fn_804102F4(const UnkRotation3 *rotation, int order) {
-    Fn8040Matrix34 matrix;
+Quat fn_804102F4(const UnkRotation3 *rotation, int order) {
+    Matrix34 matrix;
     fn_8040C148(&matrix, &lbl_805E0720);
 
     switch (order) {
@@ -37,23 +37,23 @@ Fn8040Vector4 fn_804102F4(const UnkRotation3 *rotation, int order) {
     }
 
     /* Matching workaround: constructing the return value explicitly keeps the original's temporary
-     * and Fn8040Vector4 copy-constructor call at USA (GUPE8P) 0x804103D0; a bare
+     * and Quat copy-constructor call at USA (GUPE8P) 0x804103D0; a bare
      * return fn_8040C55C(&matrix) elides the copy into the return slot. Revisit if fn_8040C55C's
-     * original return type is distinguished from Fn8040Vector4. */
-    return Fn8040Vector4(fn_8040C55C(&matrix));
+     * original return type is distinguished from Quat. */
+    return Quat(fn_8040C55C(&matrix));
 }
 
 /* Every order except 2 gives the zero vector; cases 0 and 1 are empty in the original. */
-UnkRotation3 fn_80410204(const Fn8040Vector4 &quaternion, int order) {
-    Fn8040Matrix34 matrix(fn_8040B228(quaternion));
+UnkRotation3 fn_80410204(const Quat &quaternion, int order) {
+    Matrix34 matrix(fn_8040B228(quaternion));
 
     switch (order) {
     case 2: {
-        Fn8040Vector3 rotatedUp;
-        Fn8040Vector3 rotatedForward;
-        rotatedUp = matrix * Fn8040Vector3(0.0f, 1.0f, 0.0f);
+        Vector3 rotatedUp;
+        Vector3 rotatedForward;
+        rotatedUp = matrix * Vector3(0.0f, 1.0f, 0.0f);
 
-        rotatedForward = matrix * Fn8040Vector3(0.0f, 0.0f, -1.0f);
+        rotatedForward = matrix * Vector3(0.0f, 0.0f, -1.0f);
 
         return fn_8040F364(rotatedForward, rotatedUp);
     }
@@ -64,8 +64,8 @@ UnkRotation3 fn_80410204(const Fn8040Vector4 &quaternion, int order) {
     return UnkRotation3(0.0f, 0.0f, 0.0f);
 }
 
-Fn8040Vector3 fn_80410098(const Fn8040Vector3 &vector, const UnkRotation3 *rotation, int order) {
-    Fn8040Vector3 rotated = vector;
+Vector3 fn_80410098(const Vector3 &vector, const UnkRotation3 *rotation, int order) {
+    Vector3 rotated = vector;
 
     switch (order) {
     case 0: {
@@ -91,8 +91,8 @@ Fn8040Vector3 fn_80410098(const Fn8040Vector3 &vector, const UnkRotation3 *rotat
     return rotated;
 }
 
-Fn8040Matrix34 fn_8040FFBC(const Fn8040Matrix34 &matrix, const UnkRotation3 *rotation, int order) {
-    Fn8040Matrix34 rotated;
+Matrix34 fn_8040FFBC(const Matrix34 &matrix, const UnkRotation3 *rotation, int order) {
+    Matrix34 rotated;
     fn_8040C148(&rotated, &matrix);
 
     switch (order) {
@@ -116,8 +116,8 @@ Fn8040Matrix34 fn_8040FFBC(const Fn8040Matrix34 &matrix, const UnkRotation3 *rot
     return rotated;
 }
 
-Fn8040Matrix34 fn_8040FEBC(const Fn8040Matrix34 *matrix, const UnkRotation3 *rotation, int order) {
-    Fn8040Matrix34 rotated;
+Matrix34 fn_8040FEBC(const Matrix34 *matrix, const UnkRotation3 *rotation, int order) {
+    Matrix34 rotated;
     fn_8040C148(&rotated, matrix);
 
     switch (order) {
@@ -141,7 +141,7 @@ Fn8040Matrix34 fn_8040FEBC(const Fn8040Matrix34 *matrix, const UnkRotation3 *rot
     return rotated;
 }
 
-Fn8040Matrix34 fn_8040FD8C(const Fn8040Vector3 &axis, float angle) {
+Matrix34 fn_8040FD8C(const Vector3 &axis, float angle) {
     float x = axis.x;
     float y = axis.y;
     float z = axis.z;
@@ -149,19 +149,19 @@ Fn8040Matrix34 fn_8040FD8C(const Fn8040Vector3 &axis, float angle) {
     float cosine = std::cos(angle);
     float complement = 1.0f - cosine;
 
-    return Fn8040Matrix34(x * x * complement + cosine, x * y * complement - z * sine,
-                          z * x * complement + y * sine, 0.0f, x * y * complement + z * sine,
-                          y * y * complement + cosine, y * z * complement - x * sine, 0.0f,
-                          z * x * complement - y * sine, y * z * complement + x * sine,
-                          z * z * complement + cosine, 0.0f);
+    return Matrix34(x * x * complement + cosine, x * y * complement - z * sine,
+                    z * x * complement + y * sine, 0.0f, x * y * complement + z * sine,
+                    y * y * complement + cosine, y * z * complement - x * sine, 0.0f,
+                    z * x * complement - y * sine, y * z * complement + x * sine,
+                    z * z * complement + cosine, 0.0f);
 }
 
 /* The closest point of the segment to the point; fraction receives its position along the segment
  * (0 at the start, 1 at the end, outside that range when the point lies beyond an end) unless it
  * is null. A segment too short to have a direction counts as fraction 1. */
-Fn8040Vector3 fn_8040FC78(float *fraction, const Line *segment, const Fn8040Vector3 *point) {
-    Fn8040Vector3 direction(segment->end - segment->start);
-    Fn8040Vector3 toPoint(*point - segment->start);
+Vector3 fn_8040FC78(float *fraction, const Line *segment, const Vector3 *point) {
+    Vector3 direction(segment->end - segment->start);
+    Vector3 toPoint(*point - segment->start);
 
     float lengthSquared = fn_8040CF2C(direction);
     float t = fn_8000A950(lengthSquared) ? 1.0f : fn_8040CF90(direction, toPoint) / lengthSquared;
@@ -178,12 +178,12 @@ Fn8040Vector3 fn_8040FC78(float *fraction, const Line *segment, const Fn8040Vect
     }
 }
 
-Fn8040Vector3 fn_8040FC3C(const Line *segment, const Fn8040Vector3 *point) {
+Vector3 fn_8040FC3C(const Line *segment, const Vector3 *point) {
     return fn_8040FC78(0, segment, point);
 }
 
-bool fn_8040FB88(const Line *segment, const Fn8040Vector3 *point) {
-    Fn8040Vector3 direction = segment->end - segment->start;
+bool fn_8040FB88(const Line *segment, const Vector3 *point) {
+    Vector3 direction = segment->end - segment->start;
 
     if (fn_8040CF90(*point - segment->start, direction) < 0.0f) {
         return false;
@@ -195,27 +195,26 @@ bool fn_8040FB88(const Line *segment, const Fn8040Vector3 *point) {
     return true;
 }
 
-Fn8040Vector3 fn_8040FB08(Fn8040Matrix34 *matrix) {
-    return Fn8040Vector3(fn_8040C168(matrix, 0, 3), fn_8040C168(matrix, 1, 3),
-                         fn_8040C168(matrix, 2, 3));
+Vector3 fn_8040FB08(Matrix34 *matrix) {
+    return Vector3(fn_8040C168(matrix, 0, 3), fn_8040C168(matrix, 1, 3), fn_8040C168(matrix, 2, 3));
 }
 
-void fn_8040FAA0(Fn8040Vector3 *translation, Fn8040Matrix34 *matrix) {
+void fn_8040FAA0(Vector3 *translation, Matrix34 *matrix) {
     translation->x = fn_8040C168(matrix, 0, 3);
     translation->y = fn_8040C168(matrix, 1, 3);
     translation->z = fn_8040C168(matrix, 2, 3);
 }
 
-void fn_8040FA20(Fn8040Matrix34 *matrix, const Fn8040Vector3 &translation) {
+void fn_8040FA20(Matrix34 *matrix, const Vector3 &translation) {
     *fn_8040C17C(matrix, 0, 3) = translation.x;
     *fn_8040C17C(matrix, 1, 3) = translation.y;
     *fn_8040C17C(matrix, 2, 3) = translation.z;
 }
 
-void fn_8040F990(Fn8040Vector3 *parallel, Fn8040Vector3 *perpendicular, const Fn8040Vector3 &vector,
-                 const Fn8040Vector3 &onto) {
+void fn_8040F990(Vector3 *parallel, Vector3 *perpendicular, const Vector3 &vector,
+                 const Vector3 &onto) {
     float length = fn_8040CF90(vector, onto);
-    Fn8040Vector3 projection = onto * length;
+    Vector3 projection = onto * length;
 
     if (perpendicular) {
         *perpendicular = vector - projection;
@@ -225,9 +224,9 @@ void fn_8040F990(Fn8040Vector3 *parallel, Fn8040Vector3 *perpendicular, const Fn
     }
 }
 
-float fn_8040F8FC(const Fn8040Vector3 *a, const Fn8040Vector3 *b) {
-    Fn8040Vector3 normalizedA = fn_8040CEE8(*a);
-    Fn8040Vector3 normalizedB = fn_8040CEE8(*b);
+float fn_8040F8FC(const Vector3 *a, const Vector3 *b) {
+    Vector3 normalizedA = fn_8040CEE8(*a);
+    Vector3 normalizedB = fn_8040CEE8(*b);
 
     float cosine = fn_8040CF90(normalizedA, normalizedB);
     if (cosine > 1.0f) {
@@ -238,7 +237,7 @@ float fn_8040F8FC(const Fn8040Vector3 *a, const Fn8040Vector3 *b) {
     return std::acos(cosine);
 }
 
-UnkRotation3 fn_8040F7F8(const Fn8040Vector3 *direction) {
+UnkRotation3 fn_8040F7F8(const Vector3 *direction) {
     UnkRotation3 rotation;
     rotation.y = fn_80016260(direction->x, direction->z);
     float reference;
@@ -256,8 +255,8 @@ UnkRotation3 fn_8040F7F8(const Fn8040Vector3 *direction) {
     return rotation;
 }
 
-Fn8040Vector2 fn_8040F760(const Fn8040Vector3 &direction) {
-    Fn8040Vector2 rotation;
+Vector2 fn_8040F760(const Vector3 &direction) {
+    Vector2 rotation;
     float horizontalLength = std::sqrt(direction.x * direction.x + direction.z * direction.z);
     float yaw = fn_80016260(-direction.x, -direction.z);
     float pitch = fn_80016260(direction.y, horizontalLength);
@@ -266,8 +265,8 @@ Fn8040Vector2 fn_8040F760(const Fn8040Vector3 &direction) {
     return rotation;
 }
 
-Fn8040Vector2 fn_8040F664(const Fn8040Vector3 &direction) {
-    Fn8040Vector2 rotation;
+Vector2 fn_8040F664(const Vector3 &direction) {
+    Vector2 rotation;
     float yaw = fn_80016260(direction.x, direction.z);
     float pitch;
     float reference;
@@ -286,7 +285,7 @@ Fn8040Vector2 fn_8040F664(const Fn8040Vector3 &direction) {
     return rotation;
 }
 
-UnkRotation3 fn_8040F5F4(const Fn8040Vector3 *forward, const Fn8040Vector3 *up, int order) {
+UnkRotation3 fn_8040F5F4(const Vector3 *forward, const Vector3 *up, int order) {
     switch (order) {
     case 0:
         return fn_8040F450(forward, up);
@@ -297,11 +296,11 @@ UnkRotation3 fn_8040F5F4(const Fn8040Vector3 *forward, const Fn8040Vector3 *up, 
     }
 }
 
-UnkRotation3 fn_8040F450(const Fn8040Vector3 *forward, const Fn8040Vector3 *up) {
+UnkRotation3 fn_8040F450(const Vector3 *forward, const Vector3 *up) {
     UnkRotation3 rotation;
-    Fn8040Vector3 cross;
-    Fn8040Vector3 upCopy;
-    Fn8040Vector3 negatedForward;
+    Vector3 cross;
+    Vector3 upCopy;
+    Vector3 negatedForward;
     cross = fn_8040CFB8(*forward, *up);
     upCopy = *up;
     negatedForward = fn_80016284(*forward);
@@ -328,13 +327,13 @@ UnkRotation3 fn_8040F450(const Fn8040Vector3 *forward, const Fn8040Vector3 *up) 
     return rotation;
 }
 
-UnkRotation3 fn_8040F364(const Fn8040Vector3 &forward, const Fn8040Vector3 &up) {
+UnkRotation3 fn_8040F364(const Vector3 &forward, const Vector3 &up) {
     UnkRotation3 rotation;
     float horizontalLength = std::sqrt(forward.x * forward.x + forward.z * forward.z);
     float yaw = fn_80016260(-forward.x, -forward.z);
     float pitch = fn_80016260(forward.y, horizontalLength);
 
-    Fn8040Vector3 rotatedUp = fn_8040D0AC(up, -yaw);
+    Vector3 rotatedUp = fn_8040D0AC(up, -yaw);
     rotatedUp = fn_8040D118(rotatedUp, -pitch);
     float roll = fn_80016260(-rotatedUp.x, rotatedUp.y);
 

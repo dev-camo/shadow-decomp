@@ -8,34 +8,34 @@
 
 /* The zero vector that fn_8040CC6C stores for a vector too short to normalise. The constructor
  * call puts it in .sbss and initialises it at startup (a __sinit_ function and a .ctors entry). */
-Fn8040Vector2 lbl_805F1358(0.0f, 0.0f);
+Vector2 lbl_805F1358(0.0f, 0.0f);
 
 extern "C" {
 
 /* In-place addition. */
-void fn_8040CD3C(Fn8040Vector2 *left, const Fn8040Vector2 *right) {
+void fn_8040CD3C(Vector2 *left, const Vector2 *right) {
     left->x = left->x + right->x;
     left->y = left->y + right->y;
 }
 
 /* Dot product. */
-float fn_8040CD20(const Fn8040Vector2 *left, const Fn8040Vector2 *right) {
+float fn_8040CD20(const Vector2 *left, const Vector2 *right) {
     return left->x * right->x + left->y * right->y;
 }
 
 /* Length. */
-float fn_8040CCEC(const Fn8040Vector2 *vector) {
+float fn_8040CCEC(const Vector2 *vector) {
     return std::sqrt(vector->x * vector->x + vector->y * vector->y);
 }
 
 /* Squared length. */
-float fn_8040CCD4(const Fn8040Vector2 *vector) {
+float fn_8040CCD4(const Vector2 *vector) {
     return vector->x * vector->x + vector->y * vector->y;
 }
 
 /* Normalises the vector in place, or replaces it by the zero vector lbl_805F1358 when its length is
  * below 1e-6. */
-void fn_8040CC6C(Fn8040Vector2 *vector) {
+void fn_8040CC6C(Vector2 *vector) {
     float magnitude = fn_8040CCEC(vector);
 
     if (magnitude < 1e-6f) {
@@ -48,7 +48,7 @@ void fn_8040CC6C(Fn8040Vector2 *vector) {
 }
 
 /* Clears the vector. */
-void fn_8040CC5C(Fn8040Vector2 *vector) {
+void fn_8040CC5C(Vector2 *vector) {
     float zero = 0.0f;
 
     vector->y = zero;

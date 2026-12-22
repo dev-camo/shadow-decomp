@@ -22,7 +22,7 @@ void fn_80018F1C(SonicteamUSA::System::JointPathData *joint, SonicteamUSA::Syste
     *path = target;
 }
 
-void fn_800193B8(Fn8040Matrix34 *matrix, const UnkRotation3 *rotation, int order) {
+void fn_800193B8(Matrix34 *matrix, const UnkRotation3 *rotation, int order) {
     bool rotated = false;
     switch (order) {
     case 0:
@@ -136,7 +136,7 @@ void SonicteamUSA::System::UnkPathLink_80017E2C::fn_80019AFC(boost::shared_ptr<P
         }
     }
     /* Undo the first path's rotation, then apply the joined path's. */
-    Fn8040Matrix34 matrix;
+    Matrix34 matrix;
     matrix = fn_8040B138(-from.y);
     matrix *= fn_8040B1B0(-from.x);
     matrix *= fn_8040B0C0(-from.z);
@@ -337,9 +337,8 @@ bool SonicteamUSA::System::UnkPathLink_80017E2C::fn_8001AF0C(boost::shared_ptr<P
     return joined;
 }
 
-bool SonicteamUSA::System::UnkPathLink_80017E2C::fn_8001A0EC(PathCtrl *path,
-                                                             const Fn8040Vector3 *pos,
-                                                             const Fn8040Vector3 *dir, int *outDir,
+bool SonicteamUSA::System::UnkPathLink_80017E2C::fn_8001A0EC(PathCtrl *path, const Vector3 *pos,
+                                                             const Vector3 *dir, int *outDir,
                                                              float radius) {
     using namespace SonicteamUSA::System;
     boost::shared_ptr<PathData> best;
@@ -397,18 +396,18 @@ bool SonicteamUSA::System::UnkPathLink_80017E2C::fn_8001A0EC(PathCtrl *path,
                                 continue;
                             }
                         }
-                        Fn8040Vector3 segment(end->position.x - start->position.x,
-                                              end->position.y - start->position.y,
-                                              end->position.z - start->position.z);
-                        Fn8040Vector3 offset(pos->x - start->position.x, pos->y - start->position.y,
-                                             pos->z - start->position.z);
+                        Vector3 segment(end->position.x - start->position.x,
+                                        end->position.y - start->position.y,
+                                        end->position.z - start->position.z);
+                        Vector3 offset(pos->x - start->position.x, pos->y - start->position.y,
+                                       pos->z - start->position.z);
                         float fraction = fn_8040CF90(offset, segment);
                         float lengthSquared = fn_8040CF90(segment, segment);
                         if (0.0f <= fraction && fraction <= lengthSquared) {
                             fraction /= lengthSquared;
-                            Fn8040Vector3 nearest(segment.x * fraction + start->position.x,
-                                                  segment.y * fraction + start->position.y,
-                                                  segment.z * fraction + start->position.z);
+                            Vector3 nearest(segment.x * fraction + start->position.x,
+                                            segment.y * fraction + start->position.y,
+                                            segment.z * fraction + start->position.z);
                             float distance = fn_8040D180(*pos, nearest);
                             if (limit == -1.0f || distance <= limit) {
                                 best = data;
@@ -420,9 +419,8 @@ bool SonicteamUSA::System::UnkPathLink_80017E2C::fn_8001A0EC(PathCtrl *path,
                                 limit = distance;
                             }
                         } else if (fraction < 0.0f) {
-                            Fn8040Vector3 toStart(start->position.x - pos->x,
-                                                  start->position.y - pos->y,
-                                                  start->position.z - pos->z);
+                            Vector3 toStart(start->position.x - pos->x, start->position.y - pos->y,
+                                            start->position.z - pos->z);
                             float distance = fn_8040CF2C(toStart);
                             if (limit == -1.0f || distance <= limit) {
                                 best = data;
@@ -434,8 +432,8 @@ bool SonicteamUSA::System::UnkPathLink_80017E2C::fn_8001A0EC(PathCtrl *path,
                                 limit = distance;
                             }
                         } else if (i == points->count - 2) {
-                            Fn8040Vector3 toEnd(end->position.x - pos->x, end->position.y - pos->y,
-                                                end->position.z - pos->z);
+                            Vector3 toEnd(end->position.x - pos->x, end->position.y - pos->y,
+                                          end->position.z - pos->z);
                             float distance = fn_8040CF2C(toEnd);
                             if (limit == -1.0f || distance <= limit) {
                                 best = data;
@@ -459,9 +457,9 @@ bool SonicteamUSA::System::UnkPathLink_80017E2C::fn_8001A0EC(PathCtrl *path,
                 if (hasDirection && outDir != 0) {
                     UnkPathPoint_8001974C *start = &best->field_0x24->points[bestSegment];
                     UnkPathPoint_8001974C *end = &best->field_0x24->points[bestSegment + 1];
-                    Fn8040Vector3 segment(end->position.x - start->position.x,
-                                          end->position.y - start->position.y,
-                                          end->position.z - start->position.z);
+                    Vector3 segment(end->position.x - start->position.x,
+                                    end->position.y - start->position.y,
+                                    end->position.z - start->position.z);
                     if (fn_8040CF90(segment, *dir) >= 0.0f) {
                         *outDir = 0;
                     } else {

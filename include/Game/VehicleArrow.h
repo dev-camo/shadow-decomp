@@ -30,7 +30,7 @@ class VehicleArrow {
     void SetVisible(bool visible);
     /* Sets the 3D position that the arrow is drawn at once projected (the const reference is
      * inferred). */
-    void SetPosition(const Fn8040Vector3 &position);
+    void SetPosition(const Vector3 &position);
 
     /* 0x0 */ boost::scoped_ptr<VehicleArrowImpl> m_impl;
 };

@@ -89,9 +89,9 @@ SetSecurityLaser::SetSecurityLaser(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
         AttackCallback(boost::bind(&SetSecurityLaser::OnAttackCallback1, this, _1)), 1.0f);
 
     if (m_flags.Test(1)) {
-        Fn8040Vector3 position = m_charInfo->m_position;
+        Vector3 position = m_charInfo->m_position;
 
-        Fn8040Vector3 direction(0.0f, 0.0f, -1.0f);
+        Vector3 direction(0.0f, 0.0f, -1.0f);
 
         m_effect = fn_80168C48(&position, &direction, 0x4D);
     }
@@ -146,17 +146,17 @@ void SetSecurityLaser::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
         }
 
         /* Draws the beam at its full length and the line along which the gadget moves. */
-        Fn8040Vector3 end(0.0f, 0.0f, m_length);
-        Fn8040Matrix34 matrix;
+        Vector3 end(0.0f, 0.0f, m_length);
+        Matrix34 matrix;
 
         fn_8015CEA0(m_charInfo.get(), &matrix);
         end = matrix * end;
         fn_802E0B58(Line(m_charInfo->m_position, end), lbl_805F06D8);
 
-        Fn8040Vector3 move(m_moveX, m_moveY, m_moveZ);
-        Fn8040Vector3 back = fn_80016284(move);
-        Fn8040Vector3 lineStart = m_charInfo->m_position + move;
-        Fn8040Vector3 lineEnd = m_charInfo->m_position + back;
+        Vector3 move(m_moveX, m_moveY, m_moveZ);
+        Vector3 back = fn_80016284(move);
+        Vector3 lineStart = m_charInfo->m_position + move;
+        Vector3 lineEnd = m_charInfo->m_position + back;
         fn_802E0B58(Line(lineStart, lineEnd), lbl_805F06D8);
 
         m_model->fn_8016108C();
@@ -197,7 +197,7 @@ void SetSecurityLaser::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
 
 void SetSecurityLaser::UpdateModelMatrices() {
     if (m_model.get() != 0) {
-        Fn8040Matrix34 matrix;
+        Matrix34 matrix;
 
         fn_8015CEA0(m_charInfo.get(), &matrix);
         m_model->fn_801633DC(&matrix);
@@ -213,7 +213,7 @@ void SetSecurityLaser::UpdateModelMatrices() {
         m_beamFrame = search.frame;
     } else if (m_beamModel.get() != 0 && m_endModel.get() != 0) {
         RwMatrix *ltm = RwFrameGetLTM(m_beamFrame);
-        Fn8040Matrix34 matrix;
+        Matrix34 matrix;
 
         fn_8040B6F8(&matrix);
         fn_8040B52C(&matrix, ltm->pos.x, ltm->pos.y, ltm->pos.z);
@@ -235,7 +235,7 @@ void SetSecurityLaser::UpdateModelMatrices() {
 
         /* An original quirk: the u16 id is compared with -1, so the test always passes. */
         if (m_flags.Test(1) && m_loopSoundId != -1) {
-            Fn8040Vector3 position(0.0f, 0.0f, 0.0f);
+            Vector3 position(0.0f, 0.0f, 0.0f);
 
             position = matrix * position;
             fn_801D53C4(UnkSoundManagerSingleton_80053164::Instance(), m_loopSoundId, &position,
@@ -252,7 +252,7 @@ void SetSecurityLaser::UpdateMotion(float dt) {
         }
 
         float phase = m_moveSpeed * m_moveTimer;
-        Fn8040Vector3 move(m_moveX, m_moveY, m_moveZ);
+        Vector3 move(m_moveX, m_moveY, m_moveZ);
         float distance = fn_8040CF50(move);
 
         move = fn_8040CEE8(move);
@@ -285,9 +285,9 @@ void SetSecurityLaser::UpdateBeam() {
      * at the beam's end has flag 8 cleared then and set otherwise (the flag's meaning is unknown). */
     bool hit = false;
     RwMatrix *ltm = RwFrameGetLTM(m_beamFrame);
-    Fn8040Vector3 start(0.0f, 0.0f, 0.0f);
-    Fn8040Vector3 end(0.0f, 0.0f, m_beamLength);
-    Fn8040Matrix34 matrix;
+    Vector3 start(0.0f, 0.0f, 0.0f);
+    Vector3 end(0.0f, 0.0f, m_beamLength);
+    Matrix34 matrix;
 
     fn_8040B6F8(&matrix);
     fn_8040B52C(&matrix, ltm->pos.x, ltm->pos.y, ltm->pos.z);
@@ -307,8 +307,8 @@ void SetSecurityLaser::UpdateBeam() {
                                                 IsNotOwnColli, colli.get());
 
             if (node != 0) {
-                Fn8040Vector3 hitPosition = *fn_8001E9BC(node->hit);
-                const Fn8040Vector3 &difference = start - hitPosition;
+                Vector3 hitPosition = *fn_8001E9BC(node->hit);
+                const Vector3 &difference = start - hitPosition;
                 m_beamLength = fn_8040CF50(difference);
                 end = hitPosition;
                 hit = true;

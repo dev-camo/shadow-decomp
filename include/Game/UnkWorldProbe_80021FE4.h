@@ -63,19 +63,19 @@ typedef bool (*UnkProbePredicate)(const UnkProbeFilterRecord *record);
 struct UnkProbeHitPart_8001E9E8 {
     UnkProbeHitPart_8001E9E8();
     /* WIP (0x8001FF1C). */
-    UnkProbeHitPart_8001E9E8(const Fn8040Vector3 &point, const Fn8040Vector3 &normal, int arg2,
-                             int arg3, int arg4, const Fn8040Vector3 &arg5, float arg6, float arg7);
+    UnkProbeHitPart_8001E9E8(const Vector3 &point, const Vector3 &normal, int arg2, int arg3,
+                             int arg4, const Vector3 &arg5, float arg6, float arg7);
 
     /* Accessors of the vectors at 0x0, 0x14 and 0x20 and the float at 0xC (placeholder names). The
      * range files call them out of line; the copies they use are kept in RangeBox's object (USA
      * (GUPE8P) 0x8002B29C, 0x8002B278, 0x8002B24C and 0x8002B270). */
-    void fn_8002B29C(const Fn8040Vector3 &vector) {
+    void fn_8002B29C(const Vector3 &vector) {
         field_0x0 = vector;
     }
-    void fn_8002B278(const Fn8040Vector3 &vector) {
+    void fn_8002B278(const Vector3 &vector) {
         field_0x14 = vector;
     }
-    void fn_8002B24C(const Fn8040Vector3 &vector) {
+    void fn_8002B24C(const Vector3 &vector) {
         field_0x20 = vector;
     }
     /* Matching workaround: fn_8002B270 reads the float through a second inline accessor. Its
@@ -98,7 +98,7 @@ struct UnkProbeHitPart_8001E9E8 {
         return field_0x30;
     }
 
-    /* 0x00 */ Fn8040Vector3 field_0x0;
+    /* 0x00 */ Vector3 field_0x0;
     /* 0x0C */ float field_0xC;
     /* While this is negative, fn_8026EF38 adds the hit's vector at 0x20 times its negation; when
      * the hit's word at 0x38 is 0, 3 or 4, fn_8001E858 returns the vector of fn_8001E9C4 times
@@ -106,9 +106,9 @@ struct UnkProbeHitPart_8001E9E8 {
     /* 0x10 */ float field_0x10;
     /* The hit's vector at 0x20: fn_800266D4 returns it, and fn_8001E9C4 does unless the hit's
      * word at 0x38 is 1 or 2. */
-    /* 0x14 */ Fn8040Vector3 field_0x14;
+    /* 0x14 */ Vector3 field_0x14;
     /* The hit's vector at 0x2C: fn_8001E9C4 returns it when the hit's word at 0x38 is 1 or 2. */
-    /* 0x20 */ Fn8040Vector3 field_0x20;
+    /* 0x20 */ Vector3 field_0x20;
     /* The hit's word at 0x38, which fn_8001E9F0 returns. */
     /* 0x2C */ int field_0x2C;
     /* 0x30 */ int field_0x30;
@@ -121,7 +121,7 @@ CHECK_SIZEOF(UnkProbeHitPart_8001E9E8, 0x38);
 
 /* The unit vector along y (USA (GUPE8P) 0x80570C00), defined in Game/fn_8001E858.cpp. The range
  * tests store it as the hit's vector at 0x14 when the two centres coincide. */
-extern Fn8040Vector3 lbl_80570C00;
+extern Vector3 lbl_80570C00;
 
 /* What a node's pointer at 0x14 refers to: one hit of a collision test (placeholder name; the
  * class is not identified). CharaColliBody's UnkSlot30 creates hits of 0x48 bytes. */
@@ -425,10 +425,10 @@ fn_80021CA4(UnkWorld_80020D40 *world, const UnkSphere_80021C04 *sphere, int flag
  * a loop, passes the list that the previous call returned (null the first time) and deletes
  * that list after the call. */
 SonicteamUSA::System::Collision::CollisionResultList *
-fn_80021934(UnkWorld_80020D40 *world, const UnkSphere_80021C04 *sphere, Fn8040Vector3 *motion,
-            int flags, int arg4, SonicteamUSA::System::Collision::CollisionResultList *arg5,
+fn_80021934(UnkWorld_80020D40 *world, const UnkSphere_80021C04 *sphere, Vector3 *motion, int flags,
+            int arg4, SonicteamUSA::System::Collision::CollisionResultList *arg5,
             UnkProbePredicate predicate, void *context, bool arg8);
-Fn8040Vector3 *fn_8001E9C4(UnkProbeHit_8001E9BC *hit);
+Vector3 *fn_8001E9C4(UnkProbeHit_8001E9BC *hit);
 int fn_8001E9F0(UnkProbeHit_8001E9BC *hit);
 void fn_8001E9F8(SonicteamUSA::System::Collision::CollisionResultList *hits);
 /* Clears all nodes from a CollisionResultList (USA (GUPE8P) 0x80026A40). */
@@ -438,8 +438,8 @@ u32 fn_80026588(SonicteamUSA::System::Collision::CollisionResult *node);
  * fn_80024AC8, which reads the point at 0x8 and the normal at 0x14 of each list node, after the
  * node's two links). */
 struct UnkProbePlane_80023AF0 {
-    /* 0x0 */ Fn8040Vector3 point;
-    /* 0xC */ Fn8040Vector3 normal;
+    /* 0x0 */ Vector3 point;
+    /* 0xC */ Vector3 normal;
 };
 
 /* The list that the two triangle tests walk. The out-of-line copies of its end, begin and
@@ -450,9 +450,8 @@ typedef std::list<UnkProbePlane_80023AF0> UnkProbeList_80023AF0;
 
 /* Solves inPlane = e1 * t1 + e2 * t2 for a point in the plane with normal n (defined in
  * fn_8001E858.cpp; behaviour from its body). */
-extern "C" void fn_80020F48(const Fn8040Vector3 *e1, const Fn8040Vector3 *e2,
-                            const Fn8040Vector3 *inPlane, const Fn8040Vector3 *normal, float *t1,
-                            float *t2);
+extern "C" void fn_80020F48(const Vector3 *e1, const Vector3 *e2, const Vector3 *inPlane,
+                            const Vector3 *normal, float *t1, float *t2);
 
 /* The two triangle tests of fn_8001EE0C (signatures inferred from its calls and from how the
  * callees read their arguments; the meanings of list and of the trailing arguments, which come
@@ -469,8 +468,8 @@ bool fn_80024AC8(RwSphere *sphere, RwV3d **corners, RwV3d *contact, float *dista
                  int *index, UnkProbeList_80023AF0 *list,
                  SonicteamUSA::System::Collision::CollisionResultList *arg7, float radius,
                  RwV3d *motion, bool arg9, bool arg10);
-Fn8040Vector3 fn_8001E858(UnkWorld_80020D40 *world, UnkProbeHit_8001E9BC *hit,
-                          const Fn8040Vector3 *center, float radius);
+Vector3 fn_8001E858(UnkWorld_80020D40 *world, UnkProbeHit_8001E9BC *hit, const Vector3 *center,
+                    float radius);
 
 /* Moves the iterator to the next pointer of its node (behaviour inferred). */
 void fn_80027398(UnkProbeIterator_80027374 *iterator);
@@ -478,9 +477,9 @@ void fn_80027398(UnkProbeIterator_80027374 *iterator);
  * from the stores in its body; arg1 is the dummy int of a postfix operator). */
 UnkProbeIterator_80027374 fn_80027374(UnkProbeIterator_80027374 *iterator, int arg1);
 /* The vector stored at 0xC of the hit (behaviour inferred). */
-Fn8040Vector3 *fn_8001E9BC(UnkProbeHit_8001E9BC *hit);
+Vector3 *fn_8001E9BC(UnkProbeHit_8001E9BC *hit);
 /* The vector stored at 0x20 of the hit (behaviour inferred). */
-Fn8040Vector3 *fn_800266D4(UnkProbeHit_8001E9BC *hit);
+Vector3 *fn_800266D4(UnkProbeHit_8001E9BC *hit);
 /* The float at 0x10 of the part at 0xC of a hit. */
 float fn_8001E9E8(UnkProbeHitPart_8001E9E8 *part);
 /* The word at 0x40 of the hit. */
@@ -506,10 +505,9 @@ inline CollisionResult::CollisionResult(SonicteamUSA::System::Range::RangeBase *
 } // namespace System
 } // namespace SonicteamUSA
 
-inline UnkProbeHitPart_8001E9E8::UnkProbeHitPart_8001E9E8(const Fn8040Vector3 &point,
-                                                          const Fn8040Vector3 &normal, int arg2,
-                                                          int arg3, int arg4,
-                                                          const Fn8040Vector3 &arg5, float arg6,
+inline UnkProbeHitPart_8001E9E8::UnkProbeHitPart_8001E9E8(const Vector3 &point,
+                                                          const Vector3 &normal, int arg2, int arg3,
+                                                          int arg4, const Vector3 &arg5, float arg6,
                                                           float arg7)
     : field_0x0(point), field_0xC(arg6), field_0x10(arg7), field_0x14(normal), field_0x20(arg5),
       field_0x2C(arg2), field_0x30(arg3), field_0x34(arg4) {}

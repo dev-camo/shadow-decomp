@@ -121,7 +121,7 @@ UnkSoundHandle_801D3DC8 fn_801D3EF0(u16 id, void *owner) {
         ->fn_801D41F8(handle);
 }
 
-UnkSoundHandle_801D3DC8 fn_801D3E58(u16 id, const Fn8040Vector3 *position, void *owner) {
+UnkSoundHandle_801D3DC8 fn_801D3E58(u16 id, const Vector3 *position, void *owner) {
     UnkSoundHandle_801D3DC8 handle;
     if (id == 0xFFFF) {
         return handle;
@@ -135,7 +135,7 @@ UnkSoundHandle_801D3DC8 fn_801D3E58(u16 id, const Fn8040Vector3 *position, void 
         ->fn_801D41F8(handle);
 }
 
-UnkSoundHandle_801D3DC8 fn_801D3DC8(u16 id, const Fn8040Vector3 *position, void *owner) {
+UnkSoundHandle_801D3DC8 fn_801D3DC8(u16 id, const Vector3 *position, void *owner) {
     UnkSoundHandle_801D3DC8 handle;
     if (id == 0xFFFF) {
         return handle;
@@ -149,7 +149,7 @@ UnkSoundHandle_801D3DC8 fn_801D3DC8(u16 id, const Fn8040Vector3 *position, void 
         ->fn_801D41F8(handle);
 }
 
-UnkSoundHandle_801D3DC8 fn_801D3C38(u16 id, const Fn8040Vector3 *position, void *owner) {
+UnkSoundHandle_801D3DC8 fn_801D3C38(u16 id, const Vector3 *position, void *owner) {
     UnkSoundHandle_801D3DC8 handle;
     if (id == 0xFFFF) {
         return handle;

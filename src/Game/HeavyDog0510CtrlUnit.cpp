@@ -47,7 +47,7 @@ HeavyDog0510CtrlUnit_Move::~HeavyDog0510CtrlUnit_Move() {}
  * false. */
 bool HeavyDog0510CtrlUnit_Move::Update(float arg) {
     if (!m_heavyDog0510Param->field_0x114) {
-        Fn8040Vector3 previousVelocity(m_heavyDog0510Param->field_0x11C);
+        Vector3 previousVelocity(m_heavyDog0510Param->field_0x11C);
 
         /* The acceleration takes two statements here and for the angle below: the original
          * subtracts the damping product from the finished first product (fnmsubs), where a
@@ -61,7 +61,7 @@ bool HeavyDog0510CtrlUnit_Move::Update(float arg) {
         m_heavyDog0510Param->field_0x11C.y += acceleration * arg;
         m_heavyDog0510Param->m_charInfo->m_position.y += m_heavyDog0510Param->field_0x11C.y * arg;
 
-        Fn8040Vector3 horizontal(m_heavyDog0510Param->m_charInfo->m_position);
+        Vector3 horizontal(m_heavyDog0510Param->m_charInfo->m_position);
         horizontal.y = 0.0f;
         m_heavyDog0510Param->field_0x1F8 = fn_8040CF50(horizontal);
 
@@ -121,8 +121,8 @@ bool HeavyDog0510CtrlUnit_Move::Update(float arg) {
 }
 
 HeavyDog0510CtrlUnit_Bomb::HeavyDog0510CtrlUnit_Bomb(HeavyDog0510VarParam *param,
-                                                     const Fn8040Vector3 *position,
-                                                     const Fn8040Vector3 *velocity)
+                                                     const Vector3 *position,
+                                                     const Vector3 *velocity)
     : BossCtrlUnit(param), HeavyDog0510CtrlUnit(param) {
     field_0x4 = 2;
     m_bomb = fn_80209908(m_heavyDog0510Param->field_0x200, 0);

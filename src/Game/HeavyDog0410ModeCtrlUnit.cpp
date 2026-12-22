@@ -49,7 +49,7 @@ bool HeavyDog0410ModeCtrlUnit_ATK_BARRIER::Update(float arg) {
     case 0:
         if (m_timer > 1.5f && fn_8040CF50(m_heavyDog0410Param->field_0x11C) <
                                   m_heavyDog0410Param->m_params.field_0x14) {
-            Fn8040Vector3 position(m_heavyDog0410Param->m_charInfo->m_position);
+            Vector3 position(m_heavyDog0410Param->m_charInfo->m_position);
             if (m_heavyDog0410Param->field_0x194.y > 40.0f) {
                 position.y = 0.5f * m_heavyDog0410Param->m_params.field_0x60 + 40.0f;
             } else {
@@ -145,15 +145,15 @@ bool HeavyDog0410ModeCtrlUnit_GET_ATK::Update(float arg) {
 HeavyDog0410ModeCtrlUnit_ESCAPE::~HeavyDog0410ModeCtrlUnit_ESCAPE() {}
 
 bool HeavyDog0410ModeCtrlUnit_ESCAPE::Update(float arg) {
-    Fn8040Vector3 corners[4] = {
-        Fn8040Vector3(300.0f, 0.0f, 300.0f),
-        Fn8040Vector3(300.0f, 0.0f, -300.0f),
-        Fn8040Vector3(-300.0f, 0.0f, -300.0f),
-        Fn8040Vector3(-300.0f, 0.0f, 300.0f),
+    Vector3 corners[4] = {
+        Vector3(300.0f, 0.0f, 300.0f),
+        Vector3(300.0f, 0.0f, -300.0f),
+        Vector3(-300.0f, 0.0f, -300.0f),
+        Vector3(-300.0f, 0.0f, 300.0f),
     };
-    Fn8040Vector3 target;
-    Fn8040Vector3 offset;
-    Fn8040Vector3 cornerOffset;
+    Vector3 target;
+    Vector3 offset;
+    Vector3 cornerOffset;
     int chosen = -1;
     int nearest = -1;
     float bestDot;
@@ -198,7 +198,7 @@ bool HeavyDog0410ModeCtrlUnit_ESCAPE::Update(float arg) {
          * (the steps of ATK_MINE's constructor): an inline function holding either block, which
          * uses the inline vector operators, stays an out-of-line call under the one-level
          * inlining this code is built with, and the original makes no call there. */
-        Fn8040Vector3 direction(lbl_805E07A0);
+        Vector3 direction(lbl_805E07A0);
         if (angle > 0.5f * lbl_805FAD38) {
             direction.x = -1.0f;
             direction.z = 1.0f;
@@ -223,17 +223,17 @@ bool HeavyDog0410ModeCtrlUnit_ESCAPE::Update(float arg) {
 
     if (m_heavyDog0410Param->field_0x1B0 < m_heavyDog0410Param->m_params.field_0x5C) {
         if (m_heavyDog0410Param->field_0x118 > m_heavyDog0410Param->field_0x1D8) {
-            Fn8040Matrix34 matrix;
+            Matrix34 matrix;
             MotionTransform *transform = fn_80415E70(m_heavyDog0410Param->field_0x3C, 4500);
             fn_80016370(&matrix, &transform->matrix);
-            Fn8040Vector3 nodePosition4500 = fn_8040FB08(&matrix);
+            Vector3 nodePosition4500 = fn_8040FB08(&matrix);
             transform = fn_80415E70(m_heavyDog0410Param->field_0x3C, 4010);
             fn_80016370(&matrix, &transform->matrix);
-            Fn8040Vector3 nodePosition4010 = fn_8040FB08(&matrix);
-            Fn8040Vector3 minePoint = m_heavyDog0410Param->field_0x194 - nodePosition4010;
+            Vector3 nodePosition4010 = fn_8040FB08(&matrix);
+            Vector3 minePoint = m_heavyDog0410Param->field_0x194 - nodePosition4010;
             minePoint =
                 fn_8040CEE8(minePoint) * m_heavyDog0410Param->field_0x1DC + nodePosition4010;
-            Fn8040Vector3 mineVector = m_heavyDog0410Param->field_0x194 - nodePosition4010;
+            Vector3 mineVector = m_heavyDog0410Param->field_0x194 - nodePosition4010;
             mineVector.y = 0.0f;
             mineVector = fn_8040CEE8(mineVector) * m_heavyDog0410Param->field_0x1E0;
             mineVector.y = m_heavyDog0410Param->field_0x1E4;
@@ -253,7 +253,7 @@ HeavyDog0410ModeCtrlUnit_CHASE::~HeavyDog0410ModeCtrlUnit_CHASE() {}
 bool HeavyDog0410ModeCtrlUnit_CHASE::Update(float arg) {
     m_timer += arg;
 
-    Fn8040Vector3 direction(lbl_805E07A0);
+    Vector3 direction(lbl_805E07A0);
     if (m_heavyDog0410Param->field_0x1BC > 0.5f * lbl_805FAD38) {
         direction.x = -1.0f;
         direction.z = 1.0f;

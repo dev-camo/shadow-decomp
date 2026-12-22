@@ -129,7 +129,7 @@ void BASwitch::CopyFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
 }
 
 void BASwitch::UpdateModelMatrix() {
-    Fn8040Matrix34 matrix;
+    Matrix34 matrix;
 
     fn_8040C148(&matrix, &lbl_805E0720);
     fn_8040B59C(&matrix, m_charInfo->m_position);
@@ -142,13 +142,13 @@ void BASwitch::UpdateModelMatrix() {
     }
 
     if (m_object2.get() != 0) {
-        Fn8040Vector3 position = m_charInfo->m_position;
+        Vector3 position = m_charInfo->m_position;
         position.y += s_object2Height;
         fn_802B44C8(m_object2.get(), &position);
     }
 
     if (m_object.get() != 0) {
-        Fn8040Vector3 position = m_charInfo->m_position;
+        Vector3 position = m_charInfo->m_position;
         position.y += s_objectHeight;
         fn_800CCE38(m_object.get(), position);
     }

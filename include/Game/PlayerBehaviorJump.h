@@ -54,10 +54,10 @@ class Jump : public Behavior {
     void fn_80087128();
 
     /* 0x1C */ int m_state;
-    /* 0x20 */ Fn8040Vector3 m_jumpDir;
+    /* 0x20 */ Vector3 m_jumpDir;
     /* 0x2C */ float m_holdTimer;
     /* 0x30 */ UnkBitFlags_80014E04 m_flags;
-    /* 0x34 */ Fn8040Vector3 m_facing;
+    /* 0x34 */ Vector3 m_facing;
     /* 0x40 */ int m_noLandFrames;
 };
 CHECK_SIZEOF(Jump, 0x44);

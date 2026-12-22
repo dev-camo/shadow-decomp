@@ -38,18 +38,18 @@ class CEnemyVacuumObject : public VacuumObject {
     virtual void Update(float dt);
     /* Sets bit 0 of fn_802380B8's flags and throws the model out from the position, with the
      * rotation and target as its velocity (fn_8028CD0C). Requires target non-null. */
-    virtual void fn_80238184(const Fn8040Vector3 *target);
+    virtual void fn_80238184(const Vector3 *target);
     /* fn_80237F10's matrix, translated by (0, 0, 5); as in Container, the matrix may be one that
      * fn_80237F10 left unwritten. */
-    virtual Fn8040Matrix34 fn_80237EE4();
+    virtual Matrix34 fn_80237EE4();
 
     /* When there is a model, passes it the translation to the position turned by the rotation
      * angles about y, x and z, in that order. */
     void UpdateModelMatrix();
 
   private:
-    /* 0x08 */ Fn8040Vector3 m_forward;
-    /* 0x14 */ Fn8040Vector3 m_up;
+    /* 0x08 */ Vector3 m_forward;
+    /* 0x14 */ Vector3 m_up;
     /* The rotation that fn_80238268 was last given; the constructor zeroes it. */
     /* 0x20 */ UnkRotation3 m_rotation;
     /* 0x2C */ float m_spinX;
@@ -61,7 +61,7 @@ CHECK_SIZEOF(CEnemyVacuumObject, 0x3C);
 /* Creates a CEnemyVacuumObject, gives it position and rotation and effect 0x252 and starts a
  * VacuumObjectTask for it (behaviour from its body; name inferred). */
 void fn_8028D520(VacuumCommand *command, const boost::shared_ptr<EnemyRender> &model,
-                 const Fn8040Vector3 *position, const UnkRotation3 *rotation, bool flag) {
+                 const Vector3 *position, const UnkRotation3 *rotation, bool flag) {
     boost::shared_ptr<VacuumObject> object =
         boost::shared_ptr<VacuumObject>(new CEnemyVacuumObject(command, model, flag));
 
@@ -91,7 +91,7 @@ void CEnemyVacuumObject::Update(float dt) {
     VacuumObject::Update(dt);
 
     float progress = fn_8023800C();
-    Fn8040Matrix34 *matrix = fn_80238000();
+    Matrix34 *matrix = fn_80238000();
     UnkRotation3 targetRotation =
         fn_8040F364(fn_8040B618(*matrix, m_forward), fn_8040B618(*matrix, m_up));
     UnkRotation3 rotation(0.0f, 0.0f, 0.0f);
@@ -130,18 +130,18 @@ void CEnemyVacuumObject::Update(float dt) {
     }
 }
 
-void CEnemyVacuumObject::fn_80238184(const Fn8040Vector3 *target) {
+void CEnemyVacuumObject::fn_80238184(const Vector3 *target) {
     fn_802380B8()->Set(1);
 
-    Fn8040Vector3 position = fn_802382B0();
+    Vector3 position = fn_802382B0();
     UnkRotation3 rotation = fn_80238248();
 
     fn_8028CD0C(fn_80238058(), m_model, position, *target, &rotation);
 }
 
-Fn8040Matrix34 CEnemyVacuumObject::fn_80237EE4() {
-    Fn8040Matrix34 matrix = fn_80237F10();
-    Fn8040Vector3 offset(0.0f, 0.0f, 5.0f);
+Matrix34 CEnemyVacuumObject::fn_80237EE4() {
+    Matrix34 matrix = fn_80237F10();
+    Vector3 offset(0.0f, 0.0f, 5.0f);
 
     fn_8040B59C(&matrix, offset);
     return matrix;
@@ -149,9 +149,9 @@ Fn8040Matrix34 CEnemyVacuumObject::fn_80237EE4() {
 
 void CEnemyVacuumObject::UpdateModelMatrix() {
     if (m_model.get() != 0) {
-        Fn8040Vector3 position = fn_802382B0();
+        Vector3 position = fn_802382B0();
         UnkRotation3 rotation = fn_80238248();
-        Fn8040Matrix34 matrix(fn_8040B034(position));
+        Matrix34 matrix(fn_8040B034(position));
 
         fn_8040B848(&matrix, rotation.y);
         fn_8040B884(&matrix, rotation.x);
@@ -163,7 +163,7 @@ void CEnemyVacuumObject::UpdateModelMatrix() {
 } // namespace
 
 void fn_8028CFC4(VacuumCommand *command, const boost::shared_ptr<EnemyRender> &model,
-                 const Fn8040Vector3 *position, const UnkRotation3 *rotation, bool flag) {
+                 const Vector3 *position, const UnkRotation3 *rotation, bool flag) {
     fn_8028D520(command, model, position, rotation, flag);
 }
 

@@ -187,7 +187,7 @@ StartJumpCommand::StartJumpCommand(int arg1) : PlayerCommand(0x104, arg1) {
     fn_8040CE60(&field_0x14);
 }
 
-StartJumpCommand::StartJumpCommand(const Fn8040Vector3 &direction, int arg1)
+StartJumpCommand::StartJumpCommand(const Vector3 &direction, int arg1)
     : PlayerCommand(0x104, arg1) {
     if (!(direction.x * direction.x + direction.y * direction.y + direction.z * direction.z <
           0.0001f)) {
@@ -598,13 +598,13 @@ void StartExternalControlCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver
     }
 }
 
-SetGravityCommand::SetGravityCommand(const Fn8040Vector3 *direction, int arg1)
+SetGravityCommand::SetGravityCommand(const Vector3 *direction, int arg1)
     : PlayerCommand(0x12D, arg1) {
     if (!(direction->x * direction->x + direction->y * direction->y + direction->z * direction->z <
           0.0001f)) {
         m_direction = fn_8040CEE8(*direction);
     } else {
-        m_direction = Fn8040Vector3(0.0f, 1.0f, 0.0f);
+        m_direction = Vector3(0.0f, 1.0f, 0.0f);
     }
 }
 
@@ -672,7 +672,7 @@ void ElectricCircuitCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver) {
     }
 }
 
-SetLookAtPositionCommand::SetLookAtPositionCommand(const Fn8040Vector3 &position, float arg1)
+SetLookAtPositionCommand::SetLookAtPositionCommand(const Vector3 &position, float arg1)
     : PlayerCommand(0x133, 4), m_position(position), field_0x20(arg1) {}
 
 SetLookAtPositionCommand::~SetLookAtPositionCommand() {}
@@ -685,7 +685,7 @@ void SetLookAtPositionCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver) {
     }
 }
 
-ActingAccelerateCommand::ActingAccelerateCommand(const Fn8040Vector3 *vector, float seconds)
+ActingAccelerateCommand::ActingAccelerateCommand(const Vector3 *vector, float seconds)
     : PlayerCommand(0x134, 4), m_seconds(seconds), m_vector(*vector) {}
 
 void ActingAccelerateCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver) {

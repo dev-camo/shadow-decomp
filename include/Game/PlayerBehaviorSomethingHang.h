@@ -22,15 +22,14 @@ namespace Behavior {
  * Player::Behavior::SomethingHang. */
 class InitializeArgsSomethingHang : public InitializeArgs {
   public:
-    InitializeArgsSomethingHang(const boost::weak_ptr<CharInfo> &target,
-                                const Fn8040Vector3 *position, const UnkRotation3 *angles,
-                                u32 flags)
+    InitializeArgsSomethingHang(const boost::weak_ptr<CharInfo> &target, const Vector3 *position,
+                                const UnkRotation3 *angles, u32 flags)
         : InitializeArgs(0xF), m_target(target), m_position(position), m_angles(angles),
           m_flags(flags) {}
     virtual ~InitializeArgsSomethingHang() {}
 
     /* 0x08 */ boost::weak_ptr<CharInfo> m_target;
-    /* 0x10 */ const Fn8040Vector3 *m_position;
+    /* 0x10 */ const Vector3 *m_position;
     /* 0x14 */ const UnkRotation3 *m_angles;
     /* 0x18 */ u32 m_flags;
 };
@@ -89,14 +88,14 @@ class SomethingHang : public Behavior {
   private:
     /* Returns the local hang offset rotated by *m_angles (YXZ order). m_angles must be non-null
      * (unchecked). */
-    Fn8040Vector3 fn_8008E2C8() const;
+    Vector3 fn_8008E2C8() const;
     /* Moves m_player->m_position and m_player->m_rotation toward *m_position - fn_8008E2C8() and
      * *m_angles, snapping when m_blendTimer == 0.0f or blending by min(dt / m_blendTimer, 1.0f).
      * m_player, m_position and m_angles must be non-null (unchecked). */
     void fn_8008E16C(float dt);
 
     /* 0x1C */ boost::weak_ptr<CharInfo> m_target;
-    /* 0x24 */ const Fn8040Vector3 *m_position;
+    /* 0x24 */ const Vector3 *m_position;
     /* 0x28 */ const UnkRotation3 *m_angles;
     /* 0x2C */ float m_blendTimer;
     /* 0x30 */ u32 m_flags;

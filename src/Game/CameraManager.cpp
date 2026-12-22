@@ -44,17 +44,17 @@ UnkManager_80009548::~UnkManager_80009548() {
 }
 
 extern "C" void fn_8000DB78(SonicteamUSA::System::Camera::CameraModeUser *mode,
-                            const Fn8040Vector3 *start) {
+                            const Vector3 *start) {
     fn_8000A5D4(&mode->m_points, start, &mode->m_points.m_end);
 }
 
 extern "C" void fn_8000DB50(SonicteamUSA::System::Camera::CameraModeUser *mode,
-                            const Fn8040Vector3 *end) {
+                            const Vector3 *end) {
     fn_8000A5D4(&mode->m_points, &mode->m_points.m_start, end);
 }
 
-extern "C" void fn_8000DAB8(UnkManager_80009548 *manager, const Fn8040Vector3 *start,
-                            const Fn8040Vector3 *end, int index) {
+extern "C" void fn_8000DAB8(UnkManager_80009548 *manager, const Vector3 *start, const Vector3 *end,
+                            int index) {
     boost::shared_ptr<CameraMode> mode = fn_8000D0F0(manager, index)->fn_802709D8();
     if (mode) {
         mode->SetPoints(*start, *end);
@@ -79,7 +79,7 @@ extern "C" void fn_8000D988(UnkManager_80009548 *manager, int index, float angle
     }
 }
 
-extern "C" void fn_8000D968(UnkCameraModePoints_8000AA70 *points, const Fn8040Vector2 &pair) {
+extern "C" void fn_8000D968(UnkCameraModePoints_8000AA70 *points, const Vector2 &pair) {
     fn_8000AF60(points, pair);
 }
 

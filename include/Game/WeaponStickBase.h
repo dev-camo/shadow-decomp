@@ -29,7 +29,7 @@ class WeaponStickBase : public WeaponBase {
     virtual void PlaySound(int index);
 
     /* Sets the line the stick strikes along and keeps the previous one (name inferred). */
-    void SetLine(const Fn8040Vector3 &start, const Fn8040Vector3 &end);
+    void SetLine(const Vector3 &start, const Vector3 &end);
     /* The number of hits counted since the last update (name inferred). */
     int GetHitCount() const;
     /* The stretch scale of the stick's model, 1 at rest (name inferred). */

@@ -130,8 +130,8 @@ class HeavyDogVarParam : public BossVarParam {
 
     /* 0x074 */ UnkHeavyDogParams_8024EDFC m_params;
     /* 0x0E8 */ float field_0xE8;
-    /* 0x0EC */ Fn8040Vector3 field_0xEC;
-    /* 0x0F8 */ Fn8040Vector3 field_0xF8;
+    /* 0x0EC */ Vector3 field_0xEC;
+    /* 0x0F8 */ Vector3 field_0xF8;
     /* 0x104 */ float field_0x104; /* HEAVY_DOG_0510's Init copies field_0x110 here */
     /* HeavyDog0510CtrlUnit_Move's Update stores the magnitude of field_0xF8.y minus the
      * height of the boss here. */
@@ -146,8 +146,8 @@ class HeavyDogVarParam : public BossVarParam {
     /* The HEAVY_DOG_0410 mode units clear it and compare it with
      * HeavyDog0410VarParam::field_0x1D8. */
     /* 0x118 */ float field_0x118;
-    /* 0x11C */ Fn8040Vector3 field_0x11C;
-    /* 0x128 */ Fn8040Vector3 field_0x128;
+    /* 0x11C */ Vector3 field_0x11C;
+    /* 0x128 */ Vector3 field_0x128;
     /* 0x134 */ float field_0x134;
     /* 0x138 */ s32 field_0x138;
     /* 0x13C */ s32 field_0x13C;
@@ -164,10 +164,10 @@ class HeavyDogVarParam : public BossVarParam {
      * assigns the floats at 0x1B0-0x1BC without that check. The constructor does not set
      * field_0x17C, field_0x188 or field_0x194 (GetStatus's constructor seeds them in builds
      * without SHADOW_MATCHING). */
-    /* 0x17C */ Fn8040Vector3 field_0x17C;
-    /* 0x188 */ Fn8040Vector3 field_0x188;
+    /* 0x17C */ Vector3 field_0x17C;
+    /* 0x188 */ Vector3 field_0x188;
     /* HEAVY_DOG_0410's ESCAPE unit measures the points (+-300, 0, +-300) from it. */
-    /* 0x194 */ Fn8040Vector3 field_0x194;
+    /* 0x194 */ Vector3 field_0x194;
     /* 0x1A0 */ boost::shared_ptr<Target> field_0x1A0;
     /* 0x1A8 */ boost::shared_ptr<Weapon::LockonTarget> field_0x1A8;
     /* HEAVY_DOG_0410's ESCAPE unit compares it with m_params.field_0x5C, its CHASE unit with

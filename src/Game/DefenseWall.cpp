@@ -152,7 +152,7 @@ void SetDefenseWall::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
 
 void SetDefenseWall::UpdateModelMatrix() {
     if (m_model.get() != 0) {
-        Fn8040Matrix34 matrix;
+        Matrix34 matrix;
 
         fn_8015CEA0(m_charInfo.get(), &matrix);
         m_model->fn_801633DC(&matrix);
@@ -187,7 +187,7 @@ void SetDefenseWall::OnAttack(AttackCallbackParam &param) {
 }
 
 void SetDefenseWall::SetupProbe() {
-    Fn8040Vector3 sizes(m_params.width, m_params.height, m_params.depth);
+    Vector3 sizes(m_params.width, m_params.height, m_params.depth);
 
     boost::shared_ptr<CharaColliBase> probe =
         fn_800C7D04(WorldSingleton::Instance(), m_probePosition, sizes, m_probeRotation, 2, 0x40100,

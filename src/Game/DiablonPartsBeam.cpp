@@ -26,7 +26,7 @@ namespace Boss {
 namespace Diablon {
 namespace Parts {
 
-Beam::Beam(PartsBase *parent, const boost::shared_ptr<Diablon> &diablon, Fn8040Matrix34 *matrix)
+Beam::Beam(PartsBase *parent, const boost::shared_ptr<Diablon> &diablon, Matrix34 *matrix)
     : PartsBase(parent, "Beam", diablon), m_sourceMatrix(matrix) {
     m_targetPosition = fn_8040FB08(m_sourceMatrix);
     m_length = 0.0f;
@@ -81,11 +81,11 @@ void Beam::Update(float dt) {
 
         const UnkDiablonParams_80558710 *params = m_diablon->m_params;
         float angle = DegreesToRadians(dt * params->field_0x54 / params->field_0x58);
-        Fn8040Matrix34 rotation = fn_8040FD8C(m_axis, angle);
+        Matrix34 rotation = fn_8040FD8C(m_axis, angle);
         m_direction = rotation * m_direction;
 
-        Fn8040Vector3 position;
-        Fn8040Vector3 hitVector;
+        Vector3 position;
+        Vector3 hitVector;
         if (Probe(position, hitVector)) {
             UpdateHitEffect(position, hitVector);
         } else {
@@ -152,12 +152,12 @@ void Beam::UpdateTargetPosition() {
     if (target.get() != 0) {
         m_targetPosition = target->m_position;
     } else {
-        m_targetPosition = *m_sourceMatrix * Fn8040Vector3(0.0f, 0.0f, 1.0f);
+        m_targetPosition = *m_sourceMatrix * Vector3(0.0f, 0.0f, 1.0f);
     }
 }
 
 void Beam::Aim() {
-    Fn8040Vector3 offset(m_targetPosition - m_position);
+    Vector3 offset(m_targetPosition - m_position);
     m_direction.x = 0.0f;
     m_direction.y = offset.y;
     offset.y = 0.0f;
@@ -174,16 +174,15 @@ void Beam::Aim() {
     }
 
     m_direction = fn_8040D0AC(m_direction, m_diablon->m_rotation.y);
-    Fn8040Vector3 side(fn_8040CFB8(m_direction, Fn8040Vector3(0.0f, 1.0f, 0.0f)));
+    Vector3 side(fn_8040CFB8(m_direction, Vector3(0.0f, 1.0f, 0.0f)));
     m_axis = fn_8040CFB8(side, m_direction);
     fn_8040CE74(&m_axis);
 
-    Fn8040Matrix34 rotation =
-        fn_8040FD8C(m_axis, fn_8000AB90(-m_diablon->m_params->field_0x54 / 2.0f));
+    Matrix34 rotation = fn_8040FD8C(m_axis, fn_8000AB90(-m_diablon->m_params->field_0x54 / 2.0f));
     m_direction = rotation * m_direction;
 }
 
-bool Beam::Probe(Fn8040Vector3 &position, Fn8040Vector3 &hitVector) {
+bool Beam::Probe(Vector3 &position, Vector3 &hitVector) {
     UnkProbeHit_8001E9BC *hit;
     Line segment(m_position, m_position + m_direction * m_length);
     CollisionResultList *hits = fn_80021FE4(ProbeWorldSingleton::Instance(), &segment, 1, 6, 0, 0);
@@ -250,7 +249,7 @@ void Beam::StopChargeEffect() {
     }
 }
 
-void Beam::UpdateHitEffect(const Fn8040Vector3 &position, const Fn8040Vector3 &hitVector) {
+void Beam::UpdateHitEffect(const Vector3 &position, const Vector3 &hitVector) {
     if (m_hitEffect.expired()) {
         m_hitEffect = m_diablon->m_effect->fn_802DC95C(0x17);
     }
@@ -273,6 +272,6 @@ void Beam::StopHitEffect() {
 
 extern "C" Boss::Diablon::Parts::PartsBase *
 fn_8031C5C4(Boss::Diablon::Parts::PartsBase *parent,
-            const boost::shared_ptr<Boss::Diablon::Diablon> &diablon, Fn8040Matrix34 *matrix) {
+            const boost::shared_ptr<Boss::Diablon::Diablon> &diablon, Matrix34 *matrix) {
     return new Boss::Diablon::Parts::Beam(parent, diablon, matrix);
 }

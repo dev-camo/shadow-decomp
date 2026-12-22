@@ -74,7 +74,7 @@ class EggLastMechCamera {
      * motion: m_finished, the camera mode and the request keep their values. When it is found,
      * fn_80009704 must return a camera mode: only the callbacks depend on the mode, and the
      * request is made either way, where fn_801CED24 reads the mode's word at 0xA0 unchecked. */
-    void fn_8031309C(int id, const Fn8040Vector3 &position, const UnkRotation3 &rotation);
+    void fn_8031309C(int id, const Vector3 &position, const UnkRotation3 &rotation);
 
     /* 0x00 */ EggLastMech *m_mech;
     /* 0x04 */ Boss::Camera::Lamborghini *m_camera;
@@ -87,7 +87,7 @@ class EggLastMechCamera {
     /* 0x1C */ UnkCameraMotion_80012510 *m_motion;
     /* 0x20 */ float m_time;
     /* 0x24 */ u8 field_0x24[4];
-    /* 0x28 */ Fn8040Matrix34 m_matrix;
+    /* 0x28 */ Matrix34 m_matrix;
     /* 0x58 */ bool m_finished;
     /* 0x59 */ bool m_stopped;
     /* 0x5A */ bool field_0x5A;

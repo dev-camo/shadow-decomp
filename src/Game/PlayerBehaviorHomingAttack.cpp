@@ -95,7 +95,7 @@ void HomingAttack::Update(float dt) {
     }
 
     fn_80084EB0(dt);
-    Fn8040Vector3 forward(fn_800796DC(m_player.get()));
+    Vector3 forward(fn_800796DC(m_player.get()));
     AddVector(&m_player->field_0x24, forward * 1000.0f);
     m_player->field_0x18 = forward * fn_8040CF50(m_player->field_0x18);
     fn_80079720(m_player.get());
@@ -145,15 +145,15 @@ void HomingAttack::fn_80085170() {
 }
 
 void HomingAttack::fn_80084EB0(float dt) {
-    Fn8040Vector3 toTarget(
+    Vector3 toTarget(
         fn_8040CEE8(m_target.lock()->fn_801E73EC(&m_player->m_position) - m_player->m_position));
-    Fn8040Vector3 targetRight(fn_8040CEE8(fn_8040CFB8(toTarget, m_player->field_0x1C8)));
-    Fn8040Vector3 targetUp(fn_8040CEE8(fn_8040CFB8(targetRight, toTarget)));
+    Vector3 targetRight(fn_8040CEE8(fn_8040CFB8(toTarget, m_player->field_0x1C8)));
+    Vector3 targetUp(fn_8040CEE8(fn_8040CFB8(targetRight, toTarget)));
     UnkRotation3 targetRot = fn_8040F364(toTarget, targetUp);
 
-    Fn8040Vector3 forward(fn_800796DC(m_player.get()));
-    Fn8040Vector3 curRight(fn_8040CEE8(fn_8040CFB8(forward, m_player->field_0x1C8)));
-    Fn8040Vector3 curUp(fn_8040CEE8(fn_8040CFB8(curRight, forward)));
+    Vector3 forward(fn_800796DC(m_player.get()));
+    Vector3 curRight(fn_8040CEE8(fn_8040CFB8(forward, m_player->field_0x1C8)));
+    Vector3 curUp(fn_8040CEE8(fn_8040CFB8(curRight, forward)));
     UnkRotation3 curRot = fn_8040F364(forward, curUp);
 
     UnkRotation3 newRot(0.0f, 0.0f, 0.0f);
@@ -161,8 +161,8 @@ void HomingAttack::fn_80084EB0(float dt) {
     newRot.y = StepAngle(curRot.y, targetRot.y, m_turnRate * dt);
     newRot.z = StepAngle(curRot.z, targetRot.z, m_turnRate * dt);
 
-    Fn8040Vector3 newForward(0.0f, 0.0f, -1.0f);
-    Fn8040Vector3 newUp(0.0f, 1.0f, 0.0f);
+    Vector3 newForward(0.0f, 0.0f, -1.0f);
+    Vector3 newUp(0.0f, 1.0f, 0.0f);
     newForward = fn_80410098(newForward, &newRot, 2);
     newUp = fn_80410098(newUp, &newRot, 2);
     m_player->m_rotation = fn_80093D34(m_player, newForward, newUp);

@@ -61,8 +61,8 @@ void SetDoor::Init() {
     m_model->fn_8015FF60();
     m_model->fn_80161BD8(m_modelIndex, boost::weak_ptr<CharInfo>(m_charInfo), m_modelIndex);
 
-    Fn8040Vector3 center(m_params.x, m_params.y + m_params.height, m_params.z);
-    Fn8040Vector3 size(m_params.width, m_params.height, m_params.depth);
+    Vector3 center(m_params.x, m_params.y + m_params.height, m_params.z);
+    Vector3 size(m_params.width, m_params.height, m_params.depth);
 
     m_probe = fn_800C7C34(WorldSingleton::Instance(), boost::weak_ptr<CharInfo>(m_charInfo), size,
                           0x40000, 10, 0, &center, &lbl_805E07B8, 0);
@@ -175,7 +175,7 @@ void SetDoor::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
     }
 
     if (m_probe.get() != 0) {
-        Fn8040Vector3 center(m_params.x, m_params.y + m_params.height, m_params.z);
+        Vector3 center(m_params.x, m_params.y + m_params.height, m_params.z);
 
         m_probe->UnkSlot17(&center, -2);
         m_probe->SetSize(m_params.width, -2, m_params.height, m_params.depth);
@@ -193,7 +193,7 @@ void SetDoor::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
 
 void SetDoor::UpdateModelMatrix() {
     if (m_model.get() != 0) {
-        Fn8040Matrix34 matrix;
+        Matrix34 matrix;
 
         fn_8040C148(&matrix, &lbl_805E0720);
         fn_8040B59C(&matrix, m_charInfo->m_position);
@@ -266,7 +266,7 @@ void SetDoor::PlayStateSound(int sound) {
 
         UnkResourceRecord_80208848 *record = fn_80208888(m_resource, name);
         if (record != 0) {
-            Fn8040Vector3 position = m_charInfo->m_position;
+            Vector3 position = m_charInfo->m_position;
             position.x += record->field_0x10;
             position.y += record->field_0x14;
             position.z += record->field_0x18;
@@ -285,7 +285,7 @@ void SetDoor::PlayStateSound(int sound) {
 
         UnkResourceRecord_80208848 *record = fn_80208888(m_resource, name);
         if (record != 0) {
-            Fn8040Vector3 position = m_charInfo->m_position;
+            Vector3 position = m_charInfo->m_position;
             position.x += record->field_0x10;
             position.y += record->field_0x14;
             position.z += record->field_0x18;
@@ -304,7 +304,7 @@ void SetDoor::PlayStateSound(int sound) {
 
         UnkResourceRecord_80208848 *record = fn_80208888(m_resource, name);
         if (record != 0) {
-            Fn8040Vector3 position = m_charInfo->m_position;
+            Vector3 position = m_charInfo->m_position;
             position.x += record->field_0x10;
             position.y += record->field_0x14;
             position.z += record->field_0x18;
@@ -323,7 +323,7 @@ void SetDoor::PlayStateSound(int sound) {
 
         UnkResourceRecord_80208848 *record = fn_80208888(m_resource, name);
         if (record != 0) {
-            Fn8040Vector3 position = m_charInfo->m_position;
+            Vector3 position = m_charInfo->m_position;
             position.x += record->field_0x10;
             position.y += record->field_0x14;
             position.z += record->field_0x18;
@@ -430,8 +430,8 @@ void SetMorphDoor::Init() {
     m_model = fn_8015F800(RESOURCE_STAGE_GADGET, "MORPHDOOR.BIN");
     m_model->fn_80161FC8(m_modelIndex, boost::weak_ptr<CharInfo>(m_charInfo));
 
-    Fn8040Vector3 center(m_params.x, m_params.y + m_params.height, m_params.z);
-    Fn8040Vector3 size(m_params.width, m_params.height, m_params.depth);
+    Vector3 center(m_params.x, m_params.y + m_params.height, m_params.z);
+    Vector3 size(m_params.width, m_params.height, m_params.depth);
 
     m_probe = fn_800C7C34(WorldSingleton::Instance(), boost::weak_ptr<CharInfo>(m_charInfo), size,
                           0x40000, 10, 0, &center, &lbl_805E07B8, 0);

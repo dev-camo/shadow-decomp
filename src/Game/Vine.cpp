@@ -219,7 +219,7 @@ void Vine::UpdateModelMatrix() {
     static const float s_halfTurn = DegreesToRadians(180.0f);
 
     if (m_state == STATE_WAIT || m_state == STATE_ATTACK) {
-        Fn8040Matrix34 rotation;
+        Matrix34 rotation;
 
         fn_8040C148(&rotation, &lbl_805E0720);
         fn_8040B848(&rotation, m_charInfo->m_rotation.y);
@@ -227,7 +227,7 @@ void Vine::UpdateModelMatrix() {
         fn_8040B80C(&rotation, m_charInfo->m_rotation.z);
 
         /* The vine's up direction, then the direction to the target. */
-        Fn8040Vector3 direction(0.0f, 1.0f, 0.0f);
+        Vector3 direction(0.0f, 1.0f, 0.0f);
 
         direction = rotation * direction;
         if (direction.y < 0.0f) {
@@ -248,7 +248,7 @@ void Vine::UpdateModelMatrix() {
         }
     }
 
-    Fn8040Matrix34 matrix;
+    Matrix34 matrix;
 
     fn_8040C148(&matrix, &lbl_805E0720);
     fn_8040B59C(&matrix, m_charInfo->m_position);
@@ -264,7 +264,7 @@ void Vine::UpdateModelMatrix() {
     if (m_launchFrame != 0 && m_target.get() != 0) {
         RwMatrix *ltm = RwFrameGetLTM(m_launchFrame);
 
-        fn_800CCE38(m_target.get(), Fn8040Vector3(ltm->pos.x, ltm->pos.y, ltm->pos.z));
+        fn_800CCE38(m_target.get(), Vector3(ltm->pos.x, ltm->pos.y, ltm->pos.z));
     }
 }
 
@@ -312,14 +312,14 @@ bool Vine::UpdateTarget() {
         nearest = fn_800A8A7C(UnkManager_80074194::Instance(), &m_charInfo->m_position);
         if (!nearest.expired()) {
             boost::shared_ptr<CharInfo> info = nearest.lock();
-            Fn8040Vector3 infoPosition;
-            Fn8040Vector3 position;
+            Vector3 infoPosition;
+            Vector3 position;
 
             infoPosition = info->m_position;
             infoPosition.y = 0.0f;
             position = m_charInfo->m_position;
             position.y = 0.0f;
-            const Fn8040Vector3 &offset = infoPosition - position;
+            const Vector3 &offset = infoPosition - position;
             float radiusSq = m_params.radius * m_params.radius;
             if (fn_8040CF2C(offset) < radiusSq) {
                 m_targetInfo = info;
@@ -328,14 +328,14 @@ bool Vine::UpdateTarget() {
             }
         }
     } else if (boost::shared_ptr<CharInfo> info = m_targetInfo.lock()) {
-        Fn8040Vector3 infoPosition;
-        Fn8040Vector3 position;
+        Vector3 infoPosition;
+        Vector3 position;
 
         infoPosition = info->m_position;
         infoPosition.y = 0.0f;
         position = m_charInfo->m_position;
         position.y = 0.0f;
-        const Fn8040Vector3 &offset = infoPosition - position;
+        const Vector3 &offset = infoPosition - position;
         if (fn_8040CF2C(offset) > GetLoseDistanceSq()) {
             m_targetInfo.reset();
             return false;
@@ -633,9 +633,9 @@ void FireBall::Update(float dt) {
         m_state = 1;
         break;
     case 1: {
-        Fn8040Vector3 hit;
+        Vector3 hit;
 
-        Fn8040Vector3 end = m_charInfo->m_position + m_param.m_velocity;
+        Vector3 end = m_charInfo->m_position + m_param.m_velocity;
         if (fn_8015D61C(&hit, m_charInfo->m_position, end)) {
             m_charInfo->m_position = hit;
             m_state = 2;
@@ -688,7 +688,7 @@ void FireBall::Create(const FireBallParam_8014EDBC &param) {
 
 const char *FireBallBlast::s_name = "FireBallBlast";
 
-FireBallBlast::FireBallBlast(Task *parent, const Fn8040Vector3 *position) : Task(parent) {
+FireBallBlast::FireBallBlast(Task *parent, const Vector3 *position) : Task(parent) {
     m_name = s_name;
     m_position = *position;
 
@@ -698,7 +698,7 @@ FireBallBlast::FireBallBlast(Task *parent, const Fn8040Vector3 *position) : Task
 
     m_handle = fn_8015B8C4(probe);
 
-    Fn8040Vector3 direction(0.0f, 1.0f, 0.0f);
+    Vector3 direction(0.0f, 1.0f, 0.0f);
 
     fn_80168C48(&m_position, &direction, 0x1A);
     m_state = 0;
@@ -764,7 +764,7 @@ void FireBallBlast::Update(float dt) {
 
 void FireBallBlast::OnAttack(AttackCallbackParam &param) {}
 
-void FireBallBlast::Create(const Fn8040Vector3 *position) {
+void FireBallBlast::Create(const Vector3 *position) {
     Task *parent = UnkTaskManager_8001C4F8::Instance()->GetLayer(11);
 
     new FireBallBlast(parent, position);

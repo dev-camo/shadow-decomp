@@ -53,8 +53,8 @@ Arms::Arms(const boost::shared_ptr<Weapon::Item> &item, u32 bit) {
     }
 
     if (m_item.get() != 0) {
-        Fn8040Vector2 size = fn_8005B898(m_item->GetType());
-        Fn8040Vector3 offset(0.0f, 5.0f, 0.0f);
+        Vector2 size = fn_8005B898(m_item->GetType());
+        Vector3 offset(0.0f, 5.0f, 0.0f);
         boost::weak_ptr<CharaColliBase> probe = m_model->fn_80161614(0);
 
         if (boost::shared_ptr<CharaColliBase> collision = probe.lock()) {
@@ -90,7 +90,7 @@ bool Arms::IsFarFromPlayers(float squaredDistance) {
     return fn_80169BE4(&m_charInfo->m_position, squaredDistance);
 }
 
-void Arms::SetTransform(const Fn8040Vector3 *position, UnkRotation3 *rotation) {
+void Arms::SetTransform(const Vector3 *position, UnkRotation3 *rotation) {
     m_charInfo->m_position = *position;
     m_charInfo->m_rotation = *rotation;
     UpdateModels();
@@ -98,7 +98,7 @@ void Arms::SetTransform(const Fn8040Vector3 *position, UnkRotation3 *rotation) {
 
 void Arms::UpdateModels() {
     if (m_model.get() != 0) {
-        Fn8040Matrix34 matrix;
+        Matrix34 matrix;
 
         fn_8040C148(&matrix, &lbl_805E0720);
         fn_8040B59C(&matrix, m_charInfo->m_position);
@@ -109,7 +109,7 @@ void Arms::UpdateModels() {
     }
 
     if (m_item.get() != 0 && !m_flags.Test(1)) {
-        Fn8040Vector3 position = m_charInfo->m_position;
+        Vector3 position = m_charInfo->m_position;
         position.y += 5.0f;
         m_item->fn_8005F274(&position, &m_charInfo->m_rotation);
     }
@@ -282,10 +282,10 @@ static bool fn_8011EB7C(const UnkProbeFilterRecord *record) {
     return record->flags & 1;
 }
 
-extern "C" void fn_8011E938(int type, const Fn8040Vector3 *position, UnkRotation3 *rotation) {
-    Fn8040Vector3 ground = *position;
-    Fn8040Vector3 start;
-    Fn8040Vector3 end;
+extern "C" void fn_8011E938(int type, const Vector3 *position, UnkRotation3 *rotation) {
+    Vector3 ground = *position;
+    Vector3 start;
+    Vector3 end;
 
     start = end = *position;
     end.y -= 1000.0f;
@@ -316,8 +316,8 @@ extern "C" void fn_8011E938(int type, const Fn8040Vector3 *position, UnkRotation
     }
 }
 
-extern "C" void fn_8011E630(const boost::shared_ptr<Weapon::Item> &item,
-                            const Fn8040Vector3 *position, const Fn8040Vector3 *direction) {
+extern "C" void fn_8011E630(const boost::shared_ptr<Weapon::Item> &item, const Vector3 *position,
+                            const Vector3 *direction) {
     UnkRotation3 rotation(0.0f, 0.0f, 0.0f);
 
     fn_8003B8F4(direction, &rotation.x, &rotation.z);

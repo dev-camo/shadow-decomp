@@ -89,10 +89,10 @@ void fn_801D2D14(int index);
  * and, when timeScale is not null, store it as the effect's time-scale source (behaviour from
  * their bodies). */
 boost::weak_ptr<Effect::System::EffectElement> fn_80305900(Effect::PJS::Launcher *launcher,
-                                                           const Fn8040Matrix34 *matrix, int id,
+                                                           const Matrix34 *matrix, int id,
                                                            const float *timeScale);
 boost::weak_ptr<Effect::System::EffectElement> fn_803055F8(Effect::PJS::Launcher *launcher,
-                                                           const Fn8040Matrix34 *matrix, int id,
+                                                           const Matrix34 *matrix, int id,
                                                            const float *timeScale);
 /* Ask for an effect in the same way without a matrix. Only when the returned effect locks, both
  * clear bit 2 of its flags and store timeScale as above; fn_8030536C first passes position to
@@ -101,8 +101,8 @@ boost::weak_ptr<Effect::System::EffectElement> fn_803055F8(Effect::PJS::Launcher
 boost::weak_ptr<Effect::System::EffectElement> fn_803056F8(Effect::PJS::Launcher *launcher, int id,
                                                            const float *timeScale);
 boost::weak_ptr<Effect::System::EffectElement> fn_8030536C(Effect::PJS::Launcher *launcher,
-                                                           const Fn8040Vector3 *position,
-                                                           const Fn8040Vector3 *direction, int id,
+                                                           const Vector3 *position,
+                                                           const Vector3 *direction, int id,
                                                            const float *timeScale);
 /* Ask for an effect in the same way. Only when the returned effect locks, fn_803054D0 passes
  * position to fn_80425E4C and the x and y of rotation, with a zero z, to fn_80425D94, and
@@ -110,12 +110,12 @@ boost::weak_ptr<Effect::System::EffectElement> fn_8030536C(Effect::PJS::Launcher
  * both then clear bit 2 of the effect's flags and store timeScale as above (behaviour from their
  * bodies; the pointer spellings are inferred). */
 boost::weak_ptr<Effect::System::EffectElement> fn_803054D0(Effect::PJS::Launcher *launcher,
-                                                           const Fn8040Vector3 *position,
+                                                           const Vector3 *position,
                                                            const UnkRotation3 *rotation, int id,
                                                            const float *timeScale);
 boost::weak_ptr<Effect::System::EffectElement> fn_803057EC(Effect::PJS::Launcher *launcher,
-                                                           const Fn8040Vector3 *translation,
-                                                           const Fn8040Vector3 *rotation, int id,
+                                                           const Vector3 *translation,
+                                                           const Vector3 *rotation, int id,
                                                            const float *timeScale);
 }
 

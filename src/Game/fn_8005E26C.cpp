@@ -31,12 +31,12 @@ const float *fn_8005E4B8(const boost::weak_ptr<CharInfo> &owner) {
     return result;
 }
 
-boost::weak_ptr<Effect::System::EffectElement> fn_8005E468(const Fn8040Matrix34 *matrix, int id,
+boost::weak_ptr<Effect::System::EffectElement> fn_8005E468(const Matrix34 *matrix, int id,
                                                            const boost::weak_ptr<CharInfo> &owner) {
     return fn_801D2C28(0, matrix, id, fn_8005E4B8(owner));
 }
 
-boost::weak_ptr<Effect::System::EffectElement> fn_8005E418(const Fn8040Matrix34 *matrix, int id,
+boost::weak_ptr<Effect::System::EffectElement> fn_8005E418(const Matrix34 *matrix, int id,
                                                            const boost::weak_ptr<CharInfo> &owner) {
     return fn_801D2B74(0, matrix, id, fn_8005E4B8(owner));
 }
@@ -46,16 +46,16 @@ boost::weak_ptr<Effect::System::EffectElement> fn_8005E3D0(int id,
     return fn_801D2BB0(0, id, fn_8005E4B8(owner));
 }
 
-boost::weak_ptr<Effect::System::EffectElement> fn_8005E374(int arg0, const Fn8040Vector3 *position,
-                                                           const Fn8040Vector3 *direction, int id,
+boost::weak_ptr<Effect::System::EffectElement> fn_8005E374(int arg0, const Vector3 *position,
+                                                           const Vector3 *direction, int id,
                                                            const boost::weak_ptr<CharInfo> &owner) {
     /* position must be non-null (unchecked, inferred precondition): fn_801D2AFC takes it by
      * reference. */
     return fn_801D2AFC(arg0, *position, direction, id, fn_8005E4B8(owner));
 }
 
-boost::weak_ptr<Effect::System::EffectElement> fn_8005E32C(const Fn8040Vector3 &position,
-                                                           const Fn8040Vector3 &direction, int id,
+boost::weak_ptr<Effect::System::EffectElement> fn_8005E32C(const Vector3 &position,
+                                                           const Vector3 &direction, int id,
                                                            const boost::weak_ptr<CharInfo> &owner) {
     return fn_8005E374(0, &position, &direction, id, owner);
 }

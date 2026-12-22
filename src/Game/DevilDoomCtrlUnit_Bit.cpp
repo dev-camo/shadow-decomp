@@ -41,7 +41,7 @@ DevilDoomCtrlUnit_BitAttackControl::DevilDoomCtrlUnit_BitAttackControl(DevilDoom
     int slot;
     UnkDevilDoomEntry_8030C820 *entry;
     UnkDevilDoomSubEntry_8030C868 *slots;
-    Fn8040Matrix34 matrix;
+    Matrix34 matrix;
 
     field_0x4 = 2;
     m_timer = 0.0f;
@@ -64,12 +64,12 @@ DevilDoomCtrlUnit_BitAttackControl::DevilDoomCtrlUnit_BitAttackControl(DevilDoom
             entry->m_position.y = s_patternHeights[group];
             entry->m_rotation.z = 0.0f;
             entry->m_rotation.x = 0.0f;
-            entry->m_scale = Fn8040Vector3(1.0f, 1.0f, 1.0f);
+            entry->m_scale = Vector3(1.0f, 1.0f, 1.0f);
             entry->m_blend = 0.0f;
             slots = entry->m_slots;
             matrix = lbl_805E0720;
             for (slot = 0; slot < 8; slot++) {
-                slots[slot].m_position = matrix * Fn8040Vector3(0.0f, 0.0f, s_groupRadii[2]);
+                slots[slot].m_position = matrix * Vector3(0.0f, 0.0f, s_groupRadii[2]);
                 slots[slot].m_blend = 0.0f;
                 fn_8040B848(&matrix, 2.0f * lbl_805FAD38 / 8.0f);
             }
@@ -84,14 +84,14 @@ DevilDoomCtrlUnit_BitAttackControl::DevilDoomCtrlUnit_BitAttackControl(DevilDoom
             entry->m_position.y = 0.0f;
             entry->m_rotation.z = 0.0f;
             entry->m_rotation.x = 0.0f;
-            entry->m_scale = Fn8040Vector3(1.0f, 1.0f, 1.0f);
+            entry->m_scale = Vector3(1.0f, 1.0f, 1.0f);
             entry->m_blend = 0.0f;
             int turns = (int)(entry->m_rotation.y / (2.0f * lbl_805FAD38 / 8.0f));
             entry->m_rotation.y = 2.0f * lbl_805FAD38 / 8.0f * (turns + group / 3.0f);
             slots = entry->m_slots;
             matrix = lbl_805E0720;
             for (slot = 0; slot < 8; slot++) {
-                slots[slot].m_position = matrix * Fn8040Vector3(0.0f, 0.0f, s_groupRadii[1]);
+                slots[slot].m_position = matrix * Vector3(0.0f, 0.0f, s_groupRadii[1]);
                 slots[slot].m_blend = 0.0f;
                 fn_8040B848(&matrix, 2.0f * lbl_805FAD38 / 8.0f);
             }
@@ -207,13 +207,13 @@ void DevilDoomCtrlUnit_BitAttackControl::Finish() {
         entry->m_position.y = s_groupHeights[group];
         entry->m_rotation.z = 0.0f;
         entry->m_rotation.x = 0.0f;
-        entry->m_scale = Fn8040Vector3(1.0f, 1.0f, 1.0f);
+        entry->m_scale = Vector3(1.0f, 1.0f, 1.0f);
         entry->m_blend = 0.0f;
         entry->m_hold = 0;
         UnkDevilDoomSubEntry_8030C868 *slots = entry->m_slots;
-        Fn8040Matrix34 matrix(lbl_805E0720);
+        Matrix34 matrix(lbl_805E0720);
         for (slot = 0; slot < 8; slot++) {
-            slots[slot].m_position = matrix * Fn8040Vector3(0.0f, 0.0f, s_groupRadii[group]);
+            slots[slot].m_position = matrix * Vector3(0.0f, 0.0f, s_groupRadii[group]);
             slots[slot].m_blend = 0.0f;
             slots[slot].m_recall = 1;
             fn_8040B848(&matrix, 2.0f * lbl_805FAD38 / 8.0f);
@@ -237,13 +237,13 @@ DevilDoomCtrlUnit_BitGroupControl::DevilDoomCtrlUnit_BitGroupControl(DevilDoomVa
     UnkDevilDoomEntry_8030C820 *entry = &m_devilDoomParam->m_bitGroups[m_index];
     entry->m_blend = 1.0f;
     entry->m_position = entry->m_rotation = lbl_805E07A0;
-    entry->m_scale = Fn8040Vector3(1.0f, 1.0f, 1.0f);
+    entry->m_scale = Vector3(1.0f, 1.0f, 1.0f);
     entry->m_position.y = s_groupHeights[m_index];
     entry->m_hold = 0;
     UnkDevilDoomSubEntry_8030C868 *slots = entry->m_slots;
-    Fn8040Matrix34 matrix(lbl_805E0720);
+    Matrix34 matrix(lbl_805E0720);
     for (int slot = 0; slot < 8; slot++) {
-        slots[slot].m_position = matrix * Fn8040Vector3(0.0f, 0.0f, s_groupRadii[m_index]);
+        slots[slot].m_position = matrix * Vector3(0.0f, 0.0f, s_groupRadii[m_index]);
         slots[slot].m_blend = 0.0f;
         //! @bug The original leaves the slot angles unset until the bit's first Appear randomizes
         //! them. That Appear turns the bit's matrix by them first, and the first blend starts from
@@ -364,13 +364,13 @@ bool DevilDoomCtrlUnit_BitGroupControl::Update(float arg) {
         blend = 1.0f;
     }
 
-    Fn8040Vector3 position(entry->m_position);
+    Vector3 position(entry->m_position);
     if (blend < 1.0f) {
         position = position * blend + m_previousPosition * (1.0f - blend);
     }
     m_position = position;
 
-    Fn8040Matrix34 rotation(lbl_805E0720);
+    Matrix34 rotation(lbl_805E0720);
     fn_8040B80C(&rotation, entry->m_rotation.z);
     fn_8040B848(&rotation, entry->m_rotation.y);
     fn_8040B884(&rotation, entry->m_rotation.x);
@@ -379,7 +379,7 @@ bool DevilDoomCtrlUnit_BitGroupControl::Update(float arg) {
     }
     m_rotation = rotation;
 
-    Fn8040Vector3 scale(entry->m_scale);
+    Vector3 scale(entry->m_scale);
     if (blend < 1.0f) {
         scale = scale * blend + m_previousScale * (1.0f - blend);
     }
@@ -453,10 +453,10 @@ bool DevilDoomCtrlUnit_Bit::Update(float arg) {
                     break;
                 }
                 {
-                    Fn8040Vector3 toBit(fn_8040FB08(&m_matrix) -
-                                        m_devilDoomParam->m_charInfo->m_position);
-                    Fn8040Vector3 toPlayer(m_devilDoomParam->field_0x1D4 -
-                                           m_devilDoomParam->m_charInfo->m_position);
+                    Vector3 toBit(fn_8040FB08(&m_matrix) -
+                                  m_devilDoomParam->m_charInfo->m_position);
+                    Vector3 toPlayer(m_devilDoomParam->field_0x1D4 -
+                                     m_devilDoomParam->m_charInfo->m_position);
                     float limit = std::cos(DegreesToRadians(45.0f));
                     toPlayer.y = 0.0f;
                     toBit.y = 0.0f;
@@ -477,10 +477,9 @@ bool DevilDoomCtrlUnit_Bit::Update(float arg) {
                 break;
             case 3: {
                 /* Fires when the player is on the bit's side of the boss, else holds. */
-                Fn8040Vector3 toBit(fn_8040FB08(&m_matrix) -
-                                    m_devilDoomParam->m_charInfo->m_position);
-                Fn8040Vector3 toPlayer(m_devilDoomParam->field_0x1D4 -
-                                       m_devilDoomParam->m_charInfo->m_position);
+                Vector3 toBit(fn_8040FB08(&m_matrix) - m_devilDoomParam->m_charInfo->m_position);
+                Vector3 toPlayer(m_devilDoomParam->field_0x1D4 -
+                                 m_devilDoomParam->m_charInfo->m_position);
                 toPlayer.y = 0.0f;
                 toBit.y = 0.0f;
                 if (fn_8040CF90(fn_8040CEE8(toBit), fn_8040CEE8(toPlayer)) > 0.0f) {
@@ -499,7 +498,7 @@ bool DevilDoomCtrlUnit_Bit::Update(float arg) {
                     break;
                 }
                 {
-                    Fn8040Vector3 offset(m_devilDoomParam->field_0x1D4 - fn_8040FB08(&m_matrix));
+                    Vector3 offset(m_devilDoomParam->field_0x1D4 - fn_8040FB08(&m_matrix));
                     if (fn_8040CF50(offset) < m_devilDoomParam->m_params.field_0xAC) {
                         StartCharge();
                         m_state = 3;
@@ -536,7 +535,7 @@ bool DevilDoomCtrlUnit_Bit::Update(float arg) {
                 /* A laser that points down (up for a group below the boss) and follows the
                  * bit. */
                 m_laserStart = fn_8040FB08(&m_matrix);
-                m_laserTarget = Fn8040Vector3(0.0f, -1.0f, 0.0f);
+                m_laserTarget = Vector3(0.0f, -1.0f, 0.0f);
                 if (m_devilDoomParam->m_bitGroups[m_group].m_position.y < 0.0f) {
                     m_laserTarget.y = 1.0f;
                 }
@@ -569,9 +568,9 @@ bool DevilDoomCtrlUnit_Bit::Update(float arg) {
         switch (m_devilDoomParam->field_0x628) {
         case 2: {
             /* Ends when the bit is 100 further from the boss than the player. */
-            Fn8040Vector3 toBit(fn_8040FB08(&m_matrix) - m_devilDoomParam->m_charInfo->m_position);
-            Fn8040Vector3 toPlayer(m_devilDoomParam->field_0x1D4 -
-                                   m_devilDoomParam->m_charInfo->m_position);
+            Vector3 toBit(fn_8040FB08(&m_matrix) - m_devilDoomParam->m_charInfo->m_position);
+            Vector3 toPlayer(m_devilDoomParam->field_0x1D4 -
+                             m_devilDoomParam->m_charInfo->m_position);
             toPlayer.y = 0.0f;
             toBit.y = 0.0f;
             float limit = 100.0f + fn_8040CF50(toPlayer);
@@ -630,14 +629,14 @@ bool DevilDoomCtrlUnit_Bit::Update(float arg) {
         blend = 1.0f;
     }
 
-    Fn8040Vector3 position(place->m_position);
+    Vector3 position(place->m_position);
     if (blend < 1.0f) {
         position = position * blend + m_previousPosition * (1.0f - blend);
     }
     m_position = position;
 
     AddVector(&place->m_rotation, fn_80093230(&m_spin, arg));
-    Fn8040Matrix34 rotation(lbl_805E0720);
+    Matrix34 rotation(lbl_805E0720);
     fn_8040B80C(&rotation, place->m_rotation.z);
     fn_8040B848(&rotation, place->m_rotation.y);
     fn_8040B884(&rotation, place->m_rotation.x);
@@ -704,10 +703,10 @@ bool DevilDoomCtrlUnit_Bit::Appear() {
 
     /* Starts at the nearest of the three points of the boss's model, with an effect at each. */
     MotionTransform *transform;
-    Fn8040Vector3 point;
+    Vector3 point;
     int nearest = -1;
     float nearestDistance;
-    Fn8040Vector3 start;
+    Vector3 start;
     m_devilDoomParam->m_bitGroups[m_group].m_slots[m_slot].m_blend = 0.0f;
     for (int i = 0; i < 3; i++) {
         transform = fn_80415E70(m_devilDoomParam->field_0x3C, i + 0x42F);
@@ -726,7 +725,7 @@ bool DevilDoomCtrlUnit_Bit::Appear() {
                 ->Create(boost::shared_ptr<EffectLaunchInfo>(m_devilDoomParam->field_0x6C), 0x23)
                 .lock();
         if (effect) {
-            Fn8040Matrix34 matrix;
+            Matrix34 matrix;
             fn_80016370(&matrix, &transform->matrix);
             fn_80425E68(effect.get(), matrix);
             effect->SetTimeScaleSource(&lbl_8057D6A0.field_0xC.field_0x18);
@@ -819,8 +818,8 @@ void DevilDoomCtrlUnit_Bit::Remove() {
 }
 
 DevilDoomCtrlUnit_BitLaser::DevilDoomCtrlUnit_BitLaser(DevilDoomVarParam *param,
-                                                       const Fn8040Vector3 *startSource,
-                                                       const Fn8040Vector3 *directionSource,
+                                                       const Vector3 *startSource,
+                                                       const Vector3 *directionSource,
                                                        const u8 *stopFlag, float maxLength)
     : BossCtrlUnit(param), DevilDoomCtrlUnit(param) {
     m_startSource = startSource;
@@ -834,9 +833,8 @@ DevilDoomCtrlUnit_BitLaser::DevilDoomCtrlUnit_BitLaser(DevilDoomVarParam *param,
 }
 
 DevilDoomCtrlUnit_BitLaser::DevilDoomCtrlUnit_BitLaser(DevilDoomVarParam *param,
-                                                       const Fn8040Vector3 &start,
-                                                       const Fn8040Vector3 &direction,
-                                                       float maxLength)
+                                                       const Vector3 &start,
+                                                       const Vector3 &direction, float maxLength)
     : BossCtrlUnit(param), DevilDoomCtrlUnit(param) {
     m_startSource = 0;
     m_directionSource = 0;
@@ -936,11 +934,11 @@ bool DevilDoomCtrlUnit_BitLaser::Update(float arg) {
     m_length += arg * m_devilDoomParam->m_params.field_0xA0;
 
     /* The matrix's columns: right, up and forward along the direction. */
-    Fn8040Vector3 up(0.0f, 1.0f, 0.0f);
-    Fn8040Vector3 forward(fn_8040CEE8(m_direction));
-    Fn8040Vector3 right(fn_8040CFB8(up, forward));
+    Vector3 up(0.0f, 1.0f, 0.0f);
+    Vector3 forward(fn_8040CEE8(m_direction));
+    Vector3 right(fn_8040CFB8(up, forward));
     if (fn_8040CF50(right) < 0.0001) {
-        up = Fn8040Vector3(1.0f, 0.0f, 0.0f);
+        up = Vector3(1.0f, 0.0f, 0.0f);
         right = fn_8040CEE8(fn_8040CFB8(up, forward));
     } else {
         fn_8040CE74(&right);
@@ -976,7 +974,7 @@ bool DevilDoomCtrlUnit_BitLaser::Update(float arg) {
             effect->RequestStop();
         }
         overshoot = m_length - m_maxLength;
-        Fn8040Vector3 player(fn_8040B67C(fn_8040BEF8(&m_matrix), m_devilDoomParam->field_0x1D4));
+        Vector3 player(fn_8040B67C(fn_8040BEF8(&m_matrix), m_devilDoomParam->field_0x1D4));
         if (overshoot > m_devilDoomParam->m_params.field_0xA8 && overshoot > player.z) {
             m_stopping = 1;
         }
@@ -985,7 +983,7 @@ bool DevilDoomCtrlUnit_BitLaser::Update(float arg) {
     }
 
     fn_8040B720(&m_beamMatrix, m_width, m_width, length / 100.0f);
-    Fn8040Vector3 position(0.0f, 0.0f, 50.0f);
+    Vector3 position(0.0f, 0.0f, 50.0f);
     position = fn_8040B67C(m_beamMatrix, position);
     UnkRotation3 angles(0.0f, 0.0f, 0.0f);
     fn_80049290(&angles, &m_matrix);

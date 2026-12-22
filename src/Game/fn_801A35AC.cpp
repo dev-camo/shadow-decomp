@@ -42,7 +42,7 @@ void Unk801A35ACItem::fn_801A4298(int resourceKey, int index) {
     }
 }
 
-void Unk801A35ACItem::fn_801A41D8(const Fn8040Matrix34 &matrix) {
+void Unk801A35ACItem::fn_801A41D8(const Matrix34 &matrix) {
     if (m_frame != 0) {
         RwMatrix transform;
         transform.right.x = matrix.values[0][0];
@@ -281,7 +281,7 @@ void Unk801A35AC::fn_801A38E8() {
     }
 }
 
-void Unk801A35AC::fn_801A386C(const Fn8040Matrix34 *transform) {
+void Unk801A35AC::fn_801A386C(const Matrix34 *transform) {
     for (int i = 0; i < m_count; ++i) {
         Unk801A35ACItem *item = fn_801A366C(i);
         if (item->m_frame != 0) {
@@ -333,9 +333,9 @@ RwFrame *Unk801A35AC::fn_801A3704(int id) {
     return 0;
 }
 
-void Unk801A35AC::fn_801A367C(const Fn8040Vector3 &position, const UnkRotation3 &rotation) {
+void Unk801A35AC::fn_801A367C(const Vector3 &position, const UnkRotation3 &rotation) {
     if (m_count > 0) {
-        Fn8040Matrix34 matrix;
+        Matrix34 matrix;
         fn_8040C148(&matrix, &lbl_805E0720);
         fn_8040B59C(&matrix, position);
         fn_8040B848(&matrix, rotation.y);

@@ -6,7 +6,7 @@
 #include "layout_check.h"
 
 class CharInfo;
-struct Fn8040Vector3;
+struct Vector3;
 
 namespace SonicteamUSA {
 namespace System {
@@ -62,15 +62,15 @@ extern "C" {
 bool fn_8007646C(const UnkHandle_800ABCE8 *handle);
 UnkHandle_800ABCE8 &fn_80076A58(UnkHandle_800ABCE8 *dst, const UnkHandle_800ABCE8 &src);
 void fn_800ABAA4(UnkHandle_800ABCE8 *handle, bool flag);
-void fn_800ABAE8(const UnkHandle_800ABCE8 *handle, Fn8040Vector3 *position, Fn8040Vector3 *forward,
-                 Fn8040Vector3 *up);
+void fn_800ABAE8(const UnkHandle_800ABCE8 *handle, Vector3 *position, Vector3 *forward,
+                 Vector3 *up);
 bool fn_800ABB14(UnkHandle_800ABCE8 *handle, float distance);
 int fn_800ABB48(UnkHandle_800ABCE8 *handle);
 void fn_800ABB80(UnkHandle_800ABCE8 *handle);
 bool fn_800ABBA4(UnkHandle_800ABCE8 *handle, const boost::shared_ptr<Player::PlayerBase> &player);
 int fn_800ABBD8(UnkHandle_800ABCE8 *handle, const boost::shared_ptr<Player::PlayerBase> &player);
 int fn_800ABC0C(UnkHandle_800ABCE8 *handle, const boost::shared_ptr<Player::PlayerBase> &player,
-                const Fn8040Vector3 &pos, const Fn8040Vector3 &dir, float radius, bool arg5);
+                const Vector3 &pos, const Vector3 &dir, float radius, bool arg5);
 bool fn_800ABC68(UnkHandle_800ABCE8 *handle, const boost::shared_ptr<Player::PlayerBase> &player);
 void fn_8007684C(UnkHandle_800ABCE8 *handle);
 }

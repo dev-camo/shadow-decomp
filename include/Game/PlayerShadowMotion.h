@@ -78,8 +78,8 @@ class UnkIKRecord_800B1264 {
     UnkIKRecord_800B1264();
     ~UnkIKRecord_800B1264();
 
-    /* 0x00 */ Fn8040Matrix34 field_0x0[3];
-    /* 0x90 */ Fn8040Matrix34 field_0x90;
+    /* 0x00 */ Matrix34 field_0x0[3];
+    /* 0x90 */ Matrix34 field_0x90;
     /* 0xC0 */ UnkIKCallback_800B12C0 field_0xC0;
     /* 0xCC */ bool field_0xCC;
     /* 0xD0 */ float field_0xD0;
@@ -93,7 +93,7 @@ class UnkRotation_800B1618 {
     UnkRotation_800B1618();
     void fn_800B1308(_stMtnCallbackParam *data, float dt);
 
-    /* 0x0 */ Fn8040Vector4 field_0x0;
+    /* 0x0 */ Quat field_0x0;
 };
 CHECK_SIZEOF(UnkRotation_800B1618, 0x10);
 
@@ -117,7 +117,7 @@ class ShadowMotion : public PlayerMotion {
     virtual void fn_8006C090(int arg0);
     virtual void fn_8006C094(const UnkModelCommand_804CD558 &arg0, float arg1);
     virtual void fn_8006C098(int arg0);
-    virtual void fn_8006C09C(int arg0, const Fn8040Matrix34 &matrix);
+    virtual void fn_8006C09C(int arg0, const Matrix34 &matrix);
     virtual void fn_8006C09C(int arg0, const IKEventCallback &callback);
     virtual void fn_8006C0A4(int arg0, float arg1);
     virtual float fn_8006C0A8(int arg0);

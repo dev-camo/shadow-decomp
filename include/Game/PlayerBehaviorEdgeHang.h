@@ -19,8 +19,8 @@ namespace Behavior {
  * payload for EdgeHang (id 0xC). Member names and layout inferred from EdgeHang::fn_802EB4B8. */
 class InitializeArgsEdgeHang : public InitializeArgs {
   public:
-    /* 0x08 */ Fn8040Vector3 field_0x8;
-    /* 0x14 */ Fn8040Vector3 field_0x14;
+    /* 0x08 */ Vector3 field_0x8;
+    /* 0x14 */ Vector3 field_0x14;
     /* 0x20 */ boost::weak_ptr<CharInfo> field_0x20;
 };
 CHECK_SIZEOF(InitializeArgsEdgeHang, 0x28);
@@ -71,8 +71,8 @@ class EdgeHang : public Behavior {
     /* 0x24 */ int m_action;
     /* 0x28 */ float m_lockTimer;
     /* 0x2C */ float m_climbTimer;
-    /* 0x30 */ Fn8040Vector3 m_edgePos;
-    /* 0x3C */ Fn8040Vector3 m_edgeNormal;
+    /* 0x30 */ Vector3 m_edgePos;
+    /* 0x3C */ Vector3 m_edgeNormal;
     /* 0x48 */ boost::weak_ptr<CharInfo> m_edgeInfo;
 };
 CHECK_SIZEOF(EdgeHang, 0x50);

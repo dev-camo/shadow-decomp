@@ -69,7 +69,7 @@ FireRing::FireRing(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(parent
     }
 
     {
-        Fn8040Vector3 offset(0.0f, 0.0f, 14.0f);
+        Vector3 offset(0.0f, 0.0f, 14.0f);
         UnkRotation3 rotation = lbl_805E07B8;
         boost::shared_ptr<CharaColliBase> probe =
             fn_800C7A84(WorldSingleton::Instance(), boost::weak_ptr<CharInfo>(m_charInfo), 3.0f,
@@ -80,7 +80,7 @@ FireRing::FireRing(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(parent
     }
 
     {
-        Fn8040Vector3 offset(0.0f, 0.0f, -14.0f);
+        Vector3 offset(0.0f, 0.0f, -14.0f);
         UnkRotation3 rotation = lbl_805E07B8;
         boost::shared_ptr<CharaColliBase> probe =
             fn_800C7A84(WorldSingleton::Instance(), boost::weak_ptr<CharInfo>(m_charInfo), 3.0f,
@@ -184,7 +184,7 @@ void FireRing::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
 
 void FireRing::UpdateModelMatrix() {
     if (m_model.get() != 0) {
-        Fn8040Matrix34 matrix;
+        Matrix34 matrix;
 
         fn_8040C148(&matrix, &lbl_805E0720);
         fn_8040B59C(&matrix, m_charInfo->m_position);

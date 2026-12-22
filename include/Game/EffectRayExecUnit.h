@@ -29,9 +29,9 @@ class EffectRayExecUnit {
         fn_8042A444(fn_8042A5D0(), block);
     }
 
-    /* 0x04 */ Fn8040Vector3 m_position;
-    /* 0x10 */ Fn8040Vector3 m_origin;
-    /* 0x1C */ Fn8040Vector3 m_velocity;
+    /* 0x04 */ Vector3 m_position;
+    /* 0x10 */ Vector3 m_origin;
+    /* 0x1C */ Vector3 m_velocity;
     /* 0x28 */ unsigned int m_flags;
     /* 0x2C */ float m_elapsed;
     /* 0x30 */ float m_length;

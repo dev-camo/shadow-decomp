@@ -52,9 +52,9 @@ GiMissionTargetImpl *fn_802B4490(GiMissionTarget *object);
  * draw callback's test). */
 void fn_802B4498(GiMissionTarget *object, float farDistance);
 /* Sets the position that the target is drawn at. Unchecked contract: the position is set before
- * the target is first drawn while visible; until then it is the uninitialised Fn8040Vector3 of the
+ * the target is first drawn while visible; until then it is the uninitialised Vector3 of the
  * constructor (some users, such as ElecBomb, make the target visible before setting it). */
-void fn_802B44C8(GiMissionTarget *object, const Fn8040Vector3 *position);
+void fn_802B44C8(GiMissionTarget *object, const Vector3 *position);
 /* Sets whether the target is drawn (false until set) and returns the previous value. */
 u8 fn_802B4510(GiMissionTarget *object, u8 visible);
 /* Returns the visibility flag that fn_802B4510 sets (the draw callback's other conditions can

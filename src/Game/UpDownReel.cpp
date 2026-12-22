@@ -223,18 +223,18 @@ void UpDownReel::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
      * below the character info, and a debug line from (0, -14, 0) to (0, -14, 50) in a space 10 *
      * m_ropeLength below the character info, turned by its yaw and by "angle" about x (behaviour
      * inferred). */
-    Fn8040Matrix34 matrix;
+    Matrix34 matrix;
 
     fn_8040C148(&matrix, &lbl_805E0720);
     fn_8040B59C(&matrix, m_charInfo->m_position);
     fn_8040B52C(&matrix, 0.0f, 10.0f * -m_params.pos, 0.0f);
     fn_8040B848(&matrix, m_charInfo->m_rotation.y);
 
-    Fn8040Vector3 center(0.0f, 0.0f, 0.0f);
+    Vector3 center(0.0f, 0.0f, 0.0f);
     center = matrix * center;
 
-    Fn8040Vector3 start;
-    Fn8040Vector3 end;
+    Vector3 start;
+    Vector3 end;
 
     start = end = center;
     start.x -= 10.0f;
@@ -251,7 +251,7 @@ void UpDownReel::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
     end.z += 10.0f;
     fn_802E0B58(Line(start, end), lbl_805F06D8);
 
-    Fn8040Matrix34 launchMatrix;
+    Matrix34 launchMatrix;
 
     fn_8040C148(&launchMatrix, &lbl_805E0720);
     fn_8040B59C(&launchMatrix, m_charInfo->m_position);
@@ -259,8 +259,8 @@ void UpDownReel::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
     fn_8040B848(&launchMatrix, m_charInfo->m_rotation.y);
     fn_8040B884(&launchMatrix, DegreesToRadians(m_params.angle));
 
-    Fn8040Vector3 lineStart(0.0f, -14.0f, 0.0f);
-    Fn8040Vector3 lineEnd(0.0f, -14.0f, 50.0f);
+    Vector3 lineStart(0.0f, -14.0f, 0.0f);
+    Vector3 lineEnd(0.0f, -14.0f, 50.0f);
 
     lineStart = launchMatrix * lineStart;
     lineEnd = launchMatrix * lineEnd;
@@ -278,7 +278,7 @@ void UpDownReel::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
 }
 
 void UpDownReel::UpdateModelMatrix() {
-    Fn8040Matrix34 matrix;
+    Matrix34 matrix;
 
     fn_8040C148(&matrix, &lbl_805E0720);
 
@@ -302,13 +302,13 @@ void UpDownReel::UpdateModelMatrix() {
         m_models[1]->fn_801633DC(&matrix);
 
         if (m_handle.get() != 0) {
-            Fn8040Vector3 probePosition(0.0f, -8.0f, 0.0f);
+            Vector3 probePosition(0.0f, -8.0f, 0.0f);
             probePosition = matrix * probePosition;
             m_handle->m_probe->SetPosition(probePosition);
         }
 
-        Fn8040Vector3 right(10.0f, -14.0f, 0.0f);
-        Fn8040Vector3 left(-10.0f, -14.0f, 0.0f);
+        Vector3 right(10.0f, -14.0f, 0.0f);
+        Vector3 left(-10.0f, -14.0f, 0.0f);
 
         /* The call by name is inferred (the inline operator* reaches the same function): the
          * original loads m_line before each call (USA (GUPE8P) 0x80127940 and 0x80127954), the
@@ -395,13 +395,13 @@ void UpDownReel::Launch() {
     if (boost::shared_ptr<CharInfo> rider = m_rider.lock()) {
         rider->fn_801DC980(new ClrVelocityCommand(4));
 
-        Fn8040Matrix34 matrix;
+        Matrix34 matrix;
 
         fn_8040C148(&matrix, &lbl_805E0720);
         fn_8040B848(&matrix, m_charInfo->m_rotation.y);
         fn_8040B884(&matrix, DegreesToRadians(m_params.angle));
 
-        Fn8040Vector3 velocity(0.0f, 0.0f, 1.0f);
+        Vector3 velocity(0.0f, 0.0f, 1.0f);
 
         velocity = matrix * velocity;
         fn_8040CE38(&velocity, m_params.power);

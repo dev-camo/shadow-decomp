@@ -23,16 +23,16 @@ namespace {
  * inferred; initialized at startup at USA (GUPE8P) 0x8007EEF8 into .bss 0x80576780 and
  * 0x80576798). */
 struct HandOffset {
-    HandOffset(const Fn8040Vector3 &pos, const UnkRotation3 &rot) : position(pos), rotation(rot) {}
+    HandOffset(const Vector3 &pos, const UnkRotation3 &rot) : position(pos), rotation(rot) {}
 
-    /* 0x00 */ Fn8040Vector3 position;
+    /* 0x00 */ Vector3 position;
     /* 0x0C */ UnkRotation3 rotation;
 };
 
-const HandOffset s_handOffset0(Fn8040Vector3(2.0f, -4.15f, 2.0f),
+const HandOffset s_handOffset0(Vector3(2.0f, -4.15f, 2.0f),
                                UnkRotation3(DegreesToRadians(180.0f), DegreesToRadians(-35.0f),
                                             DegreesToRadians(0.0f)));
-const HandOffset s_handOffset1(Fn8040Vector3(-1.7f, -4.15f, -1.0f),
+const HandOffset s_handOffset1(Vector3(-1.7f, -4.15f, -1.0f),
                                UnkRotation3(DegreesToRadians(180.0f), DegreesToRadians(10.0f),
                                             DegreesToRadians(0.0f)));
 
@@ -191,7 +191,7 @@ void DriveVehicle::Update(float dt) {
 }
 
 void DriveVehicle::fn_8007E51C() {
-    Fn8040Vector3 pos;
+    Vector3 pos;
     UnkRotation3 rot;
     rot.x = 0.0f;
     rot.y = 0.0f;
@@ -201,23 +201,23 @@ void DriveVehicle::fn_8007E51C() {
     m_player->m_rotation = rot;
 }
 
-void DriveVehicle::fn_8007E28C(Fn8040Vector3 *outPos, UnkRotation3 *outRot) {
+void DriveVehicle::fn_8007E28C(Vector3 *outPos, UnkRotation3 *outRot) {
     boost::shared_ptr<Vehicle::TVehicleBase> vehicle = m_vehicle.lock();
     if (vehicle.get() != 0) {
         vehicle->GetPosition(outPos, outRot);
-        Fn8040Matrix34 mat(lbl_805E0720);
+        Matrix34 mat(lbl_805E0720);
         fn_8040B848(&mat, outRot->y);
         fn_8040B884(&mat, outRot->x);
         fn_8040B80C(&mat, outRot->z);
-        AddVector(outPos, mat * Fn8040Vector3(0.0f, m_player->fn_8007E514(), 0.0f));
+        AddVector(outPos, mat * Vector3(0.0f, m_player->fn_8007E514(), 0.0f));
         switch (vehicle->fn_801B6938()) {
         case 7:
             if (m_flags.Test(1)) {
-                Fn8040Matrix34 leftHand(fn_8040B034(*outPos));
+                Matrix34 leftHand(fn_8040B034(*outPos));
                 fn_8040B848(&leftHand, outRot->y);
                 fn_8040B884(&leftHand, outRot->x);
                 fn_8040B80C(&leftHand, outRot->z);
-                Fn8040Matrix34 rightHand(leftHand);
+                Matrix34 rightHand(leftHand);
                 fn_8040B59C(&leftHand, s_handOffsets[0]->position);
                 fn_8040B848(&leftHand, s_handOffsets[0]->rotation.y);
                 fn_8040B884(&leftHand, s_handOffsets[0]->rotation.x);
@@ -276,7 +276,7 @@ void DriveVehicle::fn_8007DDA4() {
 }
 
 void DriveVehicle::fn_8007DC60() {
-    Fn8040Vector3 targetPos;
+    Vector3 targetPos;
     UnkRotation3 targetRot;
     targetRot.x = 0.0f;
     targetRot.y = 0.0f;

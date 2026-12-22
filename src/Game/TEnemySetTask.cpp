@@ -29,7 +29,7 @@ void TEnemySetBase::fn_8019B360(UnkGadgetOwner_800C9CD0 *owner) {
 
 extern "C" {
 /* Stores pos at enemy->field_0x48 (unchecked non-null enemy). */
-void fn_801A735C(Enemy *enemy, const Fn8040Vector3 &pos) {
+void fn_801A735C(Enemy *enemy, const Vector3 &pos) {
     enemy->field_0x48 = pos;
 }
 
@@ -42,7 +42,7 @@ void fn_801A7340(Enemy *enemy, const UnkRotation3 &rot) {
 /* Initializes enemy position, rotation, and boundary from owner (requires non-null owner,
  * m_enemy, and fn_800C9D30(owner)). */
 void TEnemySetBase::fn_801A724C(UnkGadgetOwner_800C9CD0 *owner) {
-    Fn8040Vector3 pos;
+    Vector3 pos;
     UnkRotation3 rot;
     rot.x = 0.0f;
     rot.y = 0.0f;
@@ -73,7 +73,7 @@ void TEnemySetBase::fn_8019B364(float dt) {
         if (!fn_80177CF8()) {
             break;
         }
-        Fn8040Vector3 pos;
+        Vector3 pos;
         fn_800C9F14(fn_8017D788(), &pos);
         field_0xC = fn_8003A154(&pos);
         field_0x8 = 2;

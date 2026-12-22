@@ -29,8 +29,8 @@ class ProcessBase {
      * point it computed from its target object and that object's vector at 0x0; the code that
      * calls at 0x801B7924 passes the vector that its pointer at 0x18 refers to and its own vector
      * at 0x34. */
-    virtual bool UnkSlot1(SonicteamUSA::System::Camera::CameraMode *mode,
-                          const Fn8040Vector3 *first, const Fn8040Vector3 *second) = 0;
+    virtual bool UnkSlot1(SonicteamUSA::System::Camera::CameraMode *mode, const Vector3 *first,
+                          const Vector3 *second) = 0;
 };
 CHECK_SIZEOF(ProcessBase, 0x4);
 
@@ -49,16 +49,16 @@ class ProcessDeltaMoveNoLook : public ProcessBase {
      * start point. */
     virtual void UnkSlot0();
     /* 0x801C6D1C. */
-    virtual bool UnkSlot1(SonicteamUSA::System::Camera::CameraMode *mode,
-                          const Fn8040Vector3 *first, const Fn8040Vector3 *second);
+    virtual bool UnkSlot1(SonicteamUSA::System::Camera::CameraMode *mode, const Vector3 *first,
+                          const Vector3 *second);
     /* 0x801C6A98. */
-    bool fn_801C6A98(SonicteamUSA::System::Camera::CameraMode *mode, const Fn8040Vector3 *first,
-                     const Fn8040Vector3 *second);
+    bool fn_801C6A98(SonicteamUSA::System::Camera::CameraMode *mode, const Vector3 *first,
+                     const Vector3 *second);
 
     /* Bit 0 is set by UnkSlot0 and cleared by the next run (behaviour from those functions). */
     /* 0x4 */ UnkBitFlags_80014E04 m_flags;
     /* The mode's start point after the last run (name inferred). */
-    /* 0x8 */ Fn8040Vector3 m_lastStart;
+    /* 0x8 */ Vector3 m_lastStart;
 };
 CHECK_OFFSETOF(ProcessDeltaMoveNoLook, m_flags, 0x4);
 CHECK_OFFSETOF(ProcessDeltaMoveNoLook, m_lastStart, 0x8);
@@ -73,8 +73,8 @@ class ProcessRay2Eye : public ProcessBase {
     /* Does nothing (0x801C71C0). */
     virtual void UnkSlot0() {}
     /* 0x801C70D8. */
-    virtual bool UnkSlot1(SonicteamUSA::System::Camera::CameraMode *mode,
-                          const Fn8040Vector3 *first, const Fn8040Vector3 *second);
+    virtual bool UnkSlot1(SonicteamUSA::System::Camera::CameraMode *mode, const Vector3 *first,
+                          const Vector3 *second);
 };
 CHECK_SIZEOF(ProcessRay2Eye, 0x4);
 

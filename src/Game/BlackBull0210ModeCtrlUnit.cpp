@@ -22,11 +22,10 @@
 using Effect::System::EffectElement;
 using Effect::System::EffectLaunchInfo;
 
-Fn8040Vector3 lbl_80583CC8[8] = {
-    Fn8040Vector3(0.0f, 0.0f, 680.0f),  Fn8040Vector3(680.0f, 0.0f, 680.0f),
-    Fn8040Vector3(680.0f, 0.0f, 0.0f),  Fn8040Vector3(680.0f, 0.0f, -680.0f),
-    Fn8040Vector3(0.0f, 0.0f, -680.0f), Fn8040Vector3(-680.0f, 0.0f, -680.0f),
-    Fn8040Vector3(-680.0f, 0.0f, 0.0f), Fn8040Vector3(-680.0f, 0.0f, 680.0f),
+Vector3 lbl_80583CC8[8] = {
+    Vector3(0.0f, 0.0f, 680.0f),    Vector3(680.0f, 0.0f, 680.0f),  Vector3(680.0f, 0.0f, 0.0f),
+    Vector3(680.0f, 0.0f, -680.0f), Vector3(0.0f, 0.0f, -680.0f),   Vector3(-680.0f, 0.0f, -680.0f),
+    Vector3(-680.0f, 0.0f, 0.0f),   Vector3(-680.0f, 0.0f, 680.0f),
 };
 
 BlackBull0210ModeCtrlUnit_MOVETEST::~BlackBull0210ModeCtrlUnit_MOVETEST() {}
@@ -68,11 +67,11 @@ BlackBull0210ModeCtrlUnit_ATK_CLOSERANGE::~BlackBull0210ModeCtrlUnit_ATK_CLOSERA
  * ends. */
 bool BlackBull0210ModeCtrlUnit_ATK_CLOSERANGE::Update(float arg) {
     if (m_blackBull0210Param->field_0x184) {
-        Fn8040Vector3 translation;
+        Vector3 translation;
         fn_804114D0(&translation, &fn_80415E70(m_blackBull0210Param->field_0x3C, 5030)->matrix);
-        Fn8040Vector3 position;
+        Vector3 position;
         fn_80016350(&position, &translation);
-        Fn8040Vector3 velocity(0.0f, -1.0f, 0.0f);
+        Vector3 velocity(0.0f, -1.0f, 0.0f);
         fn_8040CE38(&velocity, m_blackBull0210Param->field_0xD0);
         m_blackBull0210Param->AddCtrlUnit(
             new BlackBullCtrlUnit_FireBall(m_blackBull0210Param, &position, &velocity, 1));
@@ -95,11 +94,11 @@ BlackBull0210ModeCtrlUnit_ATK_WAVERING::~BlackBull0210ModeCtrlUnit_ATK_WAVERING(
  * Requests WAIT when the motion ends. */
 bool BlackBull0210ModeCtrlUnit_ATK_WAVERING::Update(float arg) {
     if (m_blackBull0210Param->field_0x184) {
-        Fn8040Vector3 translation;
+        Vector3 translation;
         fn_804114D0(&translation, &fn_80415E70(m_blackBull0210Param->field_0x3C, 5030)->matrix);
-        Fn8040Vector3 position;
+        Vector3 position;
         fn_80016350(&position, &translation);
-        Fn8040Vector3 velocity(m_blackBull0210Param->m_charInfo->m_position);
+        Vector3 velocity(m_blackBull0210Param->m_charInfo->m_position);
         velocity.y -= 80.0f;
         fn_8040CE04(&velocity, &position);
         fn_8040CE74(&velocity);
@@ -134,12 +133,12 @@ BlackBull0210ModeCtrlUnit_ATK_BREATH::~BlackBull0210ModeCtrlUnit_ATK_BREATH() {}
 bool BlackBull0210ModeCtrlUnit_ATK_BREATH::Update(float arg) {
     if (m_blackBull0210Param->field_0x184) {
         MotionTransform *transform = fn_80415E70(m_blackBull0210Param->field_0x3C, 5030);
-        Fn8040Vector3 translation;
+        Vector3 translation;
         fn_804114D0(&translation, &transform->matrix);
-        Fn8040Vector3 position;
+        Vector3 position;
         fn_80016350(&position, &translation);
-        Fn8040Vector3 velocity(transform->matrix.values[0][2], transform->matrix.values[1][2],
-                               transform->matrix.values[2][2]);
+        Vector3 velocity(transform->matrix.values[0][2], transform->matrix.values[1][2],
+                         transform->matrix.values[2][2]);
         velocity = fn_80016284(velocity);
         fn_8040CE74(&velocity);
         fn_8040CE38(&velocity, m_blackBull0210Param->field_0xD0);
@@ -170,7 +169,7 @@ bool BlackBull0210ModeCtrlUnit_DEATH::Update(float arg) {
             boost::shared_ptr<EffectLaunchInfo>(m_blackBull0210Param->field_0x6C), 0);
         boost::shared_ptr<EffectElement> effect = field_0x10.lock();
         if (effect) {
-            Fn8040Vector3 position(m_blackBull0210Param->m_charInfo->m_position);
+            Vector3 position(m_blackBull0210Param->m_charInfo->m_position);
             position.y = 0.0f;
             fn_80425E4C(effect.get(), position);
             effect->SetTimeScaleSource(&lbl_8057D6A0.field_0xC.field_0x18);

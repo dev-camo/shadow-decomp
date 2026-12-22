@@ -129,17 +129,16 @@ bool fn_800CA408(UnkObject_800CB08C *object, GadgetTypeInfo **types, int stage);
  * 0x2 nor 0x20000 and fn_800CA588 accepts position; clears flags 0x40 and 0x80000 then. Returns
  * whether it created it. owner->field_0x10 must index m_types. */
 bool fn_800CA4F0(UnkObject_800CB08C *object, UnkGadgetOwner_800C9CD0 *owner,
-                 const Fn8040Vector3 *position);
+                 const Vector3 *position);
 /* Returns true when the record has flag 0x800 or 0x80000, or when position is within
  * 100 * field_0x23 of the record's position (squared lengths compared). */
 bool fn_800CA588(UnkObject_800CB08C *object, UnkGadgetOwner_800C9CD0 *owner,
-                 const Fn8040Vector3 *position);
+                 const Vector3 *position);
 /* The per-frame update for one or two players' positions: creates the gadgets of the inactive
  * records in range and re-activates records according to their flags (see the bodies). Does
  * nothing while m_types is null. */
-void fn_800CA644(UnkObject_800CB08C *object, const Fn8040Vector3 *position0,
-                 const Fn8040Vector3 *position1);
-void fn_800CA820(UnkObject_800CB08C *object, const Fn8040Vector3 *position);
+void fn_800CA644(UnkObject_800CB08C *object, const Vector3 *position0, const Vector3 *position1);
+void fn_800CA820(UnkObject_800CB08C *object, const Vector3 *position);
 /* Unlinks owner from id's list; does nothing when owner is null or in no list. Unchecked: id must
  * be the list the owner is in, in [0, LIST_COUNT). */
 void fn_800CA9C8(UnkObject_800CB08C *object, int id, UnkGadgetOwner_800C9CD0 *owner);

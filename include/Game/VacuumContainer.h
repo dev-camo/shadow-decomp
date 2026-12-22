@@ -40,12 +40,12 @@ class Container : public VacuumObject {
      * the model, the parameters, the object's position (fn_802382B0), the angles of its rotation
      * (ApplyRotation applied to the identity matrix, read back with fn_800494F8), target,
      * lbl_805EFEE8, s_scale and m_eventId to fn_8027B3E8 (behaviour inferred). */
-    virtual void fn_80238184(const Fn8040Vector3 *target);
+    virtual void fn_80238184(const Vector3 *target);
     /* Returns VacuumObject's matrix (fn_80237F10) moved by (0, 0, 5) in the matrix's own frame:
      * fn_8040B59C turns the offset by the matrix's rotation before adding it to the translation.
      * When both weak pointers that fn_80237F10 reads have expired, it returns without writing its
      * result (0x80237F90); this override still copies that unwritten matrix and translates it. */
-    virtual Fn8040Matrix34 fn_80237EE4();
+    virtual Matrix34 fn_80237EE4();
 
     /* When the model is not null, places it at the object's position (fn_802382B0), turned by
      * ApplyRotation and scaled by s_scale on all three axes (name inferred). */
@@ -53,7 +53,7 @@ class Container : public VacuumObject {
     /* Multiplies matrix by the rotations of the object's rotation (fn_80238248: about y, then x,
      * then z), then by the rotation about x by m_spin and the rotation about y by s_yaw (name
      * inferred). */
-    void ApplyRotation(Fn8040Matrix34 *matrix);
+    void ApplyRotation(Matrix34 *matrix);
     /* Takes the object's position minus the translation of the matrix that fn_80238000 returns,
      * turns it by the negated angles of m_rotation (about y, then x, then z) and replaces
      * m_forward with the axis along which that vector's component has the largest magnitude, as
@@ -62,8 +62,8 @@ class Container : public VacuumObject {
      * select y over x and z, and x over z. */
     void ChooseAxes();
 
-    /* 0x08 */ Fn8040Vector3 m_forward;
-    /* 0x14 */ Fn8040Vector3 m_up;
+    /* 0x08 */ Vector3 m_forward;
+    /* 0x14 */ Vector3 m_up;
     /* The rotation that fn_80238268 was last given; the constructor zeroes it. */
     /* 0x20 */ UnkRotation3 m_rotation;
     /* 0x2C */ boost::shared_ptr<GadgetModelInfo> m_model;
@@ -96,7 +96,7 @@ CHECK_SIZEOF(Container, 0x48);
  * The signature is inferred: the bytes give the eight integer register arguments, but not the
  * parameter types, the pointer or reference spellings or the const qualifiers. */
 extern "C" void fn_80254384(VacuumCommand *command, const boost::shared_ptr<GadgetModelInfo> &model,
-                            int modelIndex, int select, int value, const Fn8040Vector3 *position,
+                            int modelIndex, int select, int value, const Vector3 *position,
                             const UnkRotation3 *rotation, int eventId);
 
 #endif

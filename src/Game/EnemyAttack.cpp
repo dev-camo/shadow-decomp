@@ -16,7 +16,7 @@ EnemyAttack::~EnemyAttack() {
     ReleaseCollision();
 }
 
-void EnemyAttack::Request(const EnemyAttackParams &params, const Fn8040Vector3 *position) {
+void EnemyAttack::Request(const EnemyAttackParams &params, const Vector3 *position) {
     if (m_id != params.id) {
         m_id = params.id;
         ReleaseCollision();
@@ -65,7 +65,7 @@ void EnemyAttack::ReleaseCollision() {
 }
 
 /* position must be non-null while a collision exists (it is forwarded by reference). */
-void EnemyAttack::SetPosition(const Fn8040Vector3 *position) {
+void EnemyAttack::SetPosition(const Vector3 *position) {
     if (m_colli) {
         m_colli->SetPosition(*position);
     }

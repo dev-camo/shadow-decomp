@@ -115,9 +115,9 @@ class TVehicleCar : public TVehicleBase {
 
     /* Calls TVehicleBase's, then passes the same pointers to the car move's fn_801BABF8. Neither
      * may be null: TVehicleBase's copies both without a check. */
-    virtual void SetPosition(const Fn8040Vector3 *position, const UnkRotation3 *rotation);
+    virtual void SetPosition(const Vector3 *position, const UnkRotation3 *rotation);
     /* Copies the car move's position and rotation (fn_801B92D8) to the non-null arguments. */
-    virtual void GetPosition(Fn8040Vector3 *position, UnkRotation3 *rotation);
+    virtual void GetPosition(Vector3 *position, UnkRotation3 *rotation);
     /* Passes the command to the car move's fn_801BDD84, then to TVehicleBase's fn_801B6860 unless
      * bit 1 of its m_flags is set by then. command must not be null. */
     virtual void OnCommand(CharCommand *command);

@@ -45,7 +45,7 @@ class UnkSound_801D9888 {
      * mode 2). */
     s8 fn_801D93FC();
     /* Copies position when the slot has a position (flag 0x10) and position is not null. */
-    void fn_801D956C(const Fn8040Vector3 *position);
+    void fn_801D956C(const Vector3 *position);
     /* Sets the countdowns to time (the record's field_0xD when time is 0): with bit 0x4 of flags,
      * field_0xE and flag 0x4000; with bit 0x2, field_0xC and flag 0x2. */
     void fn_801D95A4(u16 flags, s16 time);
@@ -54,7 +54,7 @@ class UnkSound_801D9888 {
     bool fn_801D9608();
     /* With bit 0x1 of flags and a position: copies the position and sets flag 0x10, flag 0x40
      * unless bit 0x8 of the record's field_0xE is set, and flag 0x100 with bit 0x20 of flags. */
-    void fn_801D9688(u16 flags, const Fn8040Vector3 *position);
+    void fn_801D9688(u16 flags, const Vector3 *position);
     /* Sets field_0xC to time (the record's field_0xD when time is 0): with bit 0x4 of flags also
      * field_0xE and flag 0x4000, otherwise flag 0x2 with bit 0x2 of flags. */
     void fn_801D9714(u16 flags, s16 time);
@@ -114,7 +114,7 @@ class UnkSound_801D9888 {
      * sound starts (0x801D8A78) and while it counts down, for a positioned sound (0x801D8C14,
      * 0x801D8CB4) and a volume change (0x801D8D00); fn_801D9688 with bit 0x1 of flags and a
      * position (0x801D96D4); fn_801D95A4 and fn_801D9714 with time 0 (0x801D95B0, 0x801D9720). */
-    /* 0x1C */ Fn8040Vector3 m_position;
+    /* 0x1C */ Vector3 m_position;
     /* 0x28 */ float field_0x28;                /* the record's distance (fn_801D9BCC) */
     /* 0x2C */ float field_0x2C;                /* the last distance to player 0 (fn_801D9068) */
     /* 0x30 */ UnkSoundEntry_801D852C *m_entry; /* the record */
@@ -126,6 +126,6 @@ CHECK_SIZEOF(UnkSound_801D9888, 0x34);
  * player 0 is not there while that byte is clear. position must be valid whenever a player is
  * there: the subtraction for each player found reads it without a null test (the calls at USA
  * 0x801D9A14, 0x801D9AAC and 0x801D9B5C). */
-extern "C" float fn_801D9964(const Fn8040Vector3 *position);
+extern "C" float fn_801D9964(const Vector3 *position);
 
 #endif

@@ -43,9 +43,9 @@ MissionClearCollision::MissionClearCollision(Task *parent, UnkGadgetOwner_800C9C
         m_object = fn_802B4254(m_params.type, 0);
         fn_802B4510(m_object.get(), 1);
 
-        Fn8040Vector3 offset(0.0f, s_objectHeight, 0.0f);
+        Vector3 offset(0.0f, s_objectHeight, 0.0f);
 
-        const Fn8040Vector3 &position = m_charInfo->m_position + offset;
+        const Vector3 &position = m_charInfo->m_position + offset;
         fn_802B44C8(m_object.get(), &position);
     }
 }
@@ -84,7 +84,7 @@ void MissionClearCollision::UpdateBody(float dt) {
     boost::shared_ptr<CharInfo> character = fn_800A8C54(UnkManager_80074194::Instance(), 0).lock();
 
     if (character.get() != 0) {
-        Fn8040Vector3 distance = character->m_position - m_charInfo->m_position;
+        Vector3 distance = character->m_position - m_charInfo->m_position;
 
         if (fn_8040CF50(distance) < m_params.radius) {
             boost::shared_ptr<Mission::Mission> mission =

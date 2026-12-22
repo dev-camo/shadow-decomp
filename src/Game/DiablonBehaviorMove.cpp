@@ -18,7 +18,7 @@ class Move : public BehaviorBase {
 
     float GetTargetProjection();
 
-    /* 0x14 */ Fn8040Vector3 m_targetPos;
+    /* 0x14 */ Vector3 m_targetPos;
     /* 0x20 */ float m_dir;
     /* 0x24 */ s32 m_state;
 };
@@ -58,7 +58,7 @@ void Move::Exit(s32) {
  * m_targetPos, m_dir, and m_state; state 1 requires non-null m_diablon->field_0x68 when velocity
  * falls below the stop threshold. */
 void Move::Update(float dt) {
-    Fn8040Vector3 dir(0.0f, 0.0f, -1.0f * m_dir);
+    Vector3 dir(0.0f, 0.0f, -1.0f * m_dir);
     dir = fn_8040D0AC(dir, m_diablon->m_rotation.y);
     switch (m_state) {
     case 0: {
@@ -90,9 +90,9 @@ void Move::Update(float dt) {
 
 /* Precondition: m_diablon must be non-null. */
 float Move::GetTargetProjection() {
-    Fn8040Vector3 diff = m_targetPos - m_diablon->m_position;
+    Vector3 diff = m_targetPos - m_diablon->m_position;
     diff.y = 0.0f;
-    Fn8040Vector3 forward(0.0f, 0.0f, -1.0f);
+    Vector3 forward(0.0f, 0.0f, -1.0f);
     forward = fn_8040D0AC(forward, m_diablon->m_rotation.y);
     return fn_8000A980(fn_8040CF90(forward, diff));
 }

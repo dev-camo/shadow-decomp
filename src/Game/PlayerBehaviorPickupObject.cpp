@@ -20,7 +20,7 @@ namespace Behavior {
 static const char *s_name = "PickupObject";
 
 /* Grab offset in player local space passed to PickupCommand (USA (GUPE8P) .bss 0x805767B0). */
-static Fn8040Vector3 s_grabOffset(1.68f, 3.394f, 0.117f);
+static Vector3 s_grabOffset(1.68f, 3.394f, 0.117f);
 
 PickupObject::PickupObject(const boost::shared_ptr<PlayerBase> &player)
     : Behavior(player, s_name, 0x15) {}

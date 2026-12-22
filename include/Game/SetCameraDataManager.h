@@ -22,8 +22,8 @@ struct UnkCameraShape_801C886C {
           m_rotX(other.m_rotX), m_rotY(other.m_rotY), m_rotZ(other.m_rotZ), m_size(other.m_size) {}
     ~UnkCameraShape_801C886C();
 
-    Fn8040Vector3 GetPos() const {
-        return Fn8040Vector3(m_posX, m_posY, m_posZ);
+    Vector3 GetPos() const {
+        return Vector3(m_posX, m_posY, m_posZ);
     }
     UnkRotation3 GetRot() const {
         UnkRotation3 rot;

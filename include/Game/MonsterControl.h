@@ -44,7 +44,7 @@ class MonsterControl : public Gadget {
 
     static const char *s_name;
 
-    /* 0x30 */ Fn8040Vector3 m_position;
+    /* 0x30 */ Vector3 m_position;
     /* 0x3C */ UnkRotation3 m_rotation;
     /* 0x48 */ MonsterControlParams m_params;
     /* 0x58 */ boost::shared_ptr<GadgetCharCollision> m_handle;

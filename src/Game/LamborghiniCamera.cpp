@@ -51,19 +51,18 @@ class LamborghiniImpl {
     void Start(const UnkCameraParams_8000B31C *params);
     /* The offset setters copy the offset into the offset that GetPoint uses and into field_0x44
      * or field_0x5C, which this file does not read otherwise. */
-    void SetFirstOffset(const Fn8040Vector3 &offset);
-    void SetFirstLimits(const Fn8040Vector2 &limits);
-    void SetSecondOffset(const Fn8040Vector3 &offset);
-    void SetSecondLimits(const Fn8040Vector2 &limits);
+    void SetFirstOffset(const Vector3 &offset);
+    void SetFirstLimits(const Vector2 &limits);
+    void SetSecondOffset(const Vector3 &offset);
+    void SetSecondLimits(const Vector2 &limits);
     /* Returns point with its y clamped to target's y +- limits.y, then, when it is
      * more than limits.x from target, moved to target plus limits.x times the unit direction from
      * target to it. */
-    Fn8040Vector3 ClampPoint(const Fn8040Vector3 &point, const Fn8040Vector3 &target,
-                             const Fn8040Vector2 &limits);
+    Vector3 ClampPoint(const Vector3 &point, const Vector3 &target, const Vector2 &limits);
     /* Returns point unchanged when the character has expired, otherwise ClampPoint of point
      * towards the character's position plus offset (the lock is not checked). */
-    Fn8040Vector3 GetPoint(const Fn8040Vector3 &point, const boost::weak_ptr<CharInfo> &character,
-                           const Fn8040Vector3 &offset, const Fn8040Vector2 &limits);
+    Vector3 GetPoint(const Vector3 &point, const boost::weak_ptr<CharInfo> &character,
+                     const Vector3 &offset, const Vector2 &limits);
     /* When either character has expired, calls Stop and returns. Otherwise moves the follow point
      * after the first character (GetPoint), moves the look point by the same amount and then
      * after the second character, and limits the pitch of that new look point from the new follow
@@ -109,13 +108,13 @@ class LamborghiniImpl {
     /* 0x08 */ boost::shared_ptr<CameraModeUser> m_cameraMode;
     /* 0x10 */ boost::weak_ptr<CharInfo> m_first;
     /* 0x18 */ boost::weak_ptr<CharInfo> m_second;
-    /* 0x20 */ Fn8040Vector3 m_lookPoint;
-    /* 0x2C */ Fn8040Vector3 m_followPoint;
+    /* 0x20 */ Vector3 m_lookPoint;
+    /* 0x2C */ Vector3 m_followPoint;
     /* Added to the characters' positions to give the points' targets. */
-    /* 0x38 */ Fn8040Vector3 m_firstOffset;
-    /* 0x44 */ Fn8040Vector3 field_0x44;
-    /* 0x50 */ Fn8040Vector3 m_secondOffset;
-    /* 0x5C */ Fn8040Vector3 field_0x5C;
+    /* 0x38 */ Vector3 m_firstOffset;
+    /* 0x44 */ Vector3 field_0x44;
+    /* 0x50 */ Vector3 m_secondOffset;
+    /* 0x5C */ Vector3 field_0x5C;
     /* Set by the first update that turns the look point; cleared by the constructor, by an update
      * that gives both points their new values and by OnSwitchOn. */
     /* 0x68 */ bool m_turning;
@@ -126,13 +125,13 @@ class LamborghiniImpl {
      * when that y is >= 0. */
     /* 0x6C */ float m_turnSign;
     /* ClampPoint's limits: x is the distance, y the height. */
-    /* 0x70 */ Fn8040Vector2 m_firstLimits;
-    /* 0x78 */ Fn8040Vector2 m_secondLimits;
+    /* 0x70 */ Vector2 m_firstLimits;
+    /* 0x78 */ Vector2 m_secondLimits;
     /* The pitch limits in radians. */
     /* 0x80 */ float m_pitchLow;
     /* 0x84 */ float m_pitchHigh;
     /* 0x88 */ float m_distance;
-    /* 0x8C */ Fn8040Vector3 m_cameraOffset;
+    /* 0x8C */ Vector3 m_cameraOffset;
 
   private:
     /* Copying is disabled in this reconstructed interface because the copy contract is
@@ -165,7 +164,7 @@ LamborghiniImpl::LamborghiniImpl(const boost::weak_ptr<CharInfo> &first,
     m_pitchLow = DegreesToRadians(-45.0f);
     m_pitchHigh = DegreesToRadians(15.0f);
     m_distance = 70.0f;
-    m_cameraOffset = Fn8040Vector3(0.0f, 15.0f, 0.0f);
+    m_cameraOffset = Vector3(0.0f, 15.0f, 0.0f);
 
     m_followPoint = first.lock()->m_position;
     m_lookPoint = second.lock()->m_position;
@@ -195,46 +194,45 @@ void LamborghiniImpl::Start(const UnkCameraParams_8000B31C *params) {
     }
 }
 
-void LamborghiniImpl::SetFirstOffset(const Fn8040Vector3 &offset) {
+void LamborghiniImpl::SetFirstOffset(const Vector3 &offset) {
     field_0x44 = offset;
     m_firstOffset = offset;
 }
 
-void LamborghiniImpl::SetFirstLimits(const Fn8040Vector2 &limits) {
+void LamborghiniImpl::SetFirstLimits(const Vector2 &limits) {
     m_firstLimits = limits;
 }
 
-void LamborghiniImpl::SetSecondOffset(const Fn8040Vector3 &offset) {
+void LamborghiniImpl::SetSecondOffset(const Vector3 &offset) {
     field_0x5C = offset;
     m_secondOffset = offset;
 }
 
-void LamborghiniImpl::SetSecondLimits(const Fn8040Vector2 &limits) {
+void LamborghiniImpl::SetSecondLimits(const Vector2 &limits) {
     m_secondLimits = limits;
 }
 
-Fn8040Vector3 LamborghiniImpl::ClampPoint(const Fn8040Vector3 &point, const Fn8040Vector3 &target,
-                                          const Fn8040Vector2 &limits) {
-    Fn8040Vector3 result(point);
+Vector3 LamborghiniImpl::ClampPoint(const Vector3 &point, const Vector3 &target,
+                                    const Vector2 &limits) {
+    Vector3 result(point);
 
     result.y = Clamp(result.y, target.y - limits.y, target.y + limits.y);
 
-    Fn8040Vector3 offset = result - target;
+    Vector3 offset = result - target;
     if (fn_8040CF50(offset) > limits.x) {
         result = target + fn_8040CEE8(offset) * limits.x;
     }
     return result;
 }
 
-Fn8040Vector3 LamborghiniImpl::GetPoint(const Fn8040Vector3 &point,
-                                        const boost::weak_ptr<CharInfo> &character,
-                                        const Fn8040Vector3 &offset, const Fn8040Vector2 &limits) {
+Vector3 LamborghiniImpl::GetPoint(const Vector3 &point, const boost::weak_ptr<CharInfo> &character,
+                                  const Vector3 &offset, const Vector2 &limits) {
     if (character.expired()) {
         return point;
     }
 
     boost::shared_ptr<CharInfo> charInfo(character.lock());
-    Fn8040Vector3 target = charInfo->m_position + offset;
+    Vector3 target = charInfo->m_position + offset;
     return ClampPoint(point, target, limits);
 }
 
@@ -244,14 +242,14 @@ void LamborghiniImpl::UpdatePoints(float dt) {
         return;
     }
 
-    Fn8040Vector3 followPoint = GetPoint(m_followPoint, m_first, m_firstOffset, m_firstLimits);
-    Fn8040Vector3 move = followPoint - m_followPoint;
-    Fn8040Vector3 lookPoint = m_lookPoint + move;
+    Vector3 followPoint = GetPoint(m_followPoint, m_first, m_firstOffset, m_firstLimits);
+    Vector3 move = followPoint - m_followPoint;
+    Vector3 lookPoint = m_lookPoint + move;
     lookPoint = GetPoint(lookPoint, m_second, m_secondOffset, m_secondLimits);
-    Fn8040Vector3 oldDirection = m_lookPoint - m_followPoint;
-    Fn8040Vector3 newDirection = lookPoint - followPoint;
-    Fn8040Vector3 oldFlat(oldDirection.x, 0.0f, oldDirection.z);
-    Fn8040Vector3 newFlat(newDirection.x, 0.0f, newDirection.z);
+    Vector3 oldDirection = m_lookPoint - m_followPoint;
+    Vector3 newDirection = lookPoint - followPoint;
+    Vector3 oldFlat(oldDirection.x, 0.0f, oldDirection.z);
+    Vector3 newFlat(newDirection.x, 0.0f, newDirection.z);
 
     /* Unless the horizontal distance is 0 as fn_8000A950 judges it: when the height is >= 0 and
      * the slope is above tan(m_pitchHigh), or the height is below 0 (or not a number) and the slope
@@ -287,13 +285,13 @@ void LamborghiniImpl::UpdatePoints(float dt) {
                 boost::shared_ptr<CharInfo> charInfo(m_first.lock());
                 /* The original builds (0, 0, -1) twice, in forward and in the argument of
                  * fn_80410098 (USA (GUPE8P) 0x8031A678-0x8031A694). */
-                Fn8040Vector3 forward(0.0f, 0.0f, -1.0f);
+                Vector3 forward(0.0f, 0.0f, -1.0f);
                 /* Matching workaround: reading the rotation order here keeps its load before
                  * the three argument stores. Reading it in the call puts it after them.
                  * Revisit if the original rotation accessor is recovered. */
                 const s32 rotationOrder = charInfo->field_0x30;
-                forward = fn_80410098(Fn8040Vector3(0.0f, 0.0f, -1.0f), &charInfo->m_rotation,
-                                      rotationOrder);
+                forward =
+                    fn_80410098(Vector3(0.0f, 0.0f, -1.0f), &charInfo->m_rotation, rotationOrder);
                 if (fn_8040CFB8(newFlat, forward).y >= 0.0f) {
                     m_turnSign = 1.0f;
                 } else {
@@ -309,13 +307,13 @@ void LamborghiniImpl::UpdatePoints(float dt) {
         }
 
         if (angle > DegreesToRadians(45.0f)) {
-            Fn8040Vector3 offset = m_lookPoint - m_followPoint;
+            Vector3 offset = m_lookPoint - m_followPoint;
             offset = fn_8040D0AC(offset, maxTurn * m_turnSign);
             m_lookPoint = offset + followPoint;
         } else {
-            Fn8040Vector3 axis = fn_8040CEE8(fn_8040CFB8(oldDirection, newDirection));
-            Fn8040Matrix34 turn = fn_8040FD8C(axis, maxTurn);
-            Fn8040Vector3 offset = m_lookPoint - m_followPoint;
+            Vector3 axis = fn_8040CEE8(fn_8040CFB8(oldDirection, newDirection));
+            Matrix34 turn = fn_8040FD8C(axis, maxTurn);
+            Vector3 offset = m_lookPoint - m_followPoint;
             offset = turn * offset;
             m_lookPoint = offset + followPoint;
         }
@@ -343,9 +341,9 @@ void LamborghiniImpl::OnSwitchOff(CameraModeUser::SwitchEventArgs &args) {}
 void LamborghiniImpl::OnCameraUpdate(CameraUpdateEventArgs &args) {
     /* The original copies the look point first (USA 0x8031A2DC) and assigns position after the
      * sums (0x8031A33C). */
-    Fn8040Vector3 lookPoint(m_lookPoint);
-    Fn8040Vector3 position;
-    Fn8040Vector3 direction = m_followPoint - m_lookPoint;
+    Vector3 lookPoint(m_lookPoint);
+    Vector3 position;
+    Vector3 direction = m_followPoint - m_lookPoint;
     fn_8040CE74(&direction);
     position = m_followPoint + direction * m_distance + m_cameraOffset;
     m_cameraMode->SetPoints(position, lookPoint);
@@ -369,19 +367,19 @@ void Lamborghini::Update(float dt) {
     m_impl->Update(dt);
 }
 
-void Lamborghini::SetFirstOffset(const Fn8040Vector3 &offset) {
+void Lamborghini::SetFirstOffset(const Vector3 &offset) {
     m_impl->SetFirstOffset(offset);
 }
 
-void Lamborghini::SetFirstLimits(const Fn8040Vector2 &limits) {
+void Lamborghini::SetFirstLimits(const Vector2 &limits) {
     m_impl->SetFirstLimits(limits);
 }
 
-void Lamborghini::SetSecondOffset(const Fn8040Vector3 &offset) {
+void Lamborghini::SetSecondOffset(const Vector3 &offset) {
     m_impl->SetSecondOffset(offset);
 }
 
-void Lamborghini::SetSecondLimits(const Fn8040Vector2 &limits) {
+void Lamborghini::SetSecondLimits(const Vector2 &limits) {
     m_impl->SetSecondLimits(limits);
 }
 

@@ -121,7 +121,7 @@ void BossSonicExecuter::fn_80338FF4(CharCommand &command) {
                 DamageCommand &damage = static_cast<DamageCommand &>(command);
                 fn_800A7F14(Behavior::InitializeArgsDamage(damage.field_0x18));
             } else {
-                fn_800A7F14(Behavior::InitializeArgsDamage(Fn8040Vector3(0.0f, 1.0f, 0.0f)));
+                fn_800A7F14(Behavior::InitializeArgsDamage(Vector3(0.0f, 1.0f, 0.0f)));
             }
         }
         command.m_flags |= 2;

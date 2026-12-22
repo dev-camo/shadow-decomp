@@ -87,7 +87,7 @@ void UnkNpcTargetImpl_802074E0::Init(NpcTarget *parent, const boost::shared_ptr<
 
 void UnkNpcTargetImpl_802074E0::Update() {
     /* The original computes the parent's world forward direction and does not use it. */
-    Fn8040Vector3 forward = m_parent->UnkSlot9(Fn8040Vector3(0.0f, 0.0f, -1.0f));
+    Vector3 forward = m_parent->UnkSlot9(Vector3(0.0f, 0.0f, -1.0f));
 
     boost::shared_ptr<TargetSearchList> searchList;
     searchList.reset(UnkTargetManagerSingleton_80060058::Instance()->CreateSearchList());

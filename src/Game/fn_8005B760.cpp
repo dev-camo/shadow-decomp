@@ -183,15 +183,15 @@ extern "C" float fn_8005B8DC(int type) {
     return 0.0f;
 }
 
-extern "C" Fn8040Vector2 fn_8005B898(int type) {
+extern "C" Vector2 fn_8005B898(int type) {
     const UnkWeaponDescription_8005B9D4 *desc = lbl_8051DF38[type].desc;
     if (desc != 0) {
-        return Fn8040Vector2(desc->field_0x10, desc->field_0x14);
+        return Vector2(desc->field_0x10, desc->field_0x14);
     }
     return lbl_805F1358;
 }
 
-extern "C" void fn_8005B84C(int type, const Fn8040Matrix34 &matrix) {
+extern "C" void fn_8005B84C(int type, const Matrix34 &matrix) {
     const UnkWeaponDescription_8005B9D4 *desc = lbl_8051DF38[type].desc;
     if (desc != 0 && desc->field_0xC != 0) {
         desc->field_0xC(&matrix);

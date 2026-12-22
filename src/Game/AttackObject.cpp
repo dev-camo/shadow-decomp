@@ -119,7 +119,7 @@ void FlyingObject::fn_80198BE0(float dt) {
     }
     field_0x10 = m_position;
 
-    Fn8040Vector3 move(0.0f, 0.0f, dt * -fn_80190F8C());
+    Vector3 move(0.0f, 0.0f, dt * -fn_80190F8C());
     move = fn_8040D044(move, m_rotation.z);
     move = fn_8040D118(move, m_rotation.x);
     move = fn_8040D0AC(move, m_rotation.y);

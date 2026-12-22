@@ -135,7 +135,7 @@ void UnkSound_801D9888::fn_801D9714(u16 flags, s16 time) {
     }
 }
 
-void UnkSound_801D9888::fn_801D9688(u16 flags, const Fn8040Vector3 *position) {
+void UnkSound_801D9888::fn_801D9688(u16 flags, const Vector3 *position) {
     /* Matching workaround: the original checks bit 0, tests position and tests the same
      * masked value again (USA 0x801D96B0). Removing the second test drops two instructions.
      * Revisit if the original flag helpers are recovered. */
@@ -187,7 +187,7 @@ void UnkSound_801D9888::fn_801D95A4(u16 flags, s16 time) {
     }
 }
 
-void UnkSound_801D9888::fn_801D956C(const Fn8040Vector3 *position) {
+void UnkSound_801D9888::fn_801D956C(const Vector3 *position) {
     if ((field_0x14 & 0x10) && position != 0) {
         m_position = *position;
     }
@@ -246,8 +246,8 @@ s8 UnkSound_801D9888::fn_801D9214(s8 *rear) {
         return 0;
     }
 
-    Fn8040Vector3 camera;
-    Fn8040Vector3 offset(0.0f, 0.0f, 0.0f);
+    Vector3 camera;
+    Vector3 offset(0.0f, 0.0f, 0.0f);
     camera = *fn_80010244(UnkManager_80009548::Instance(), 0);
     float yaw = fn_80109B80(UnkManager_80009548::Instance(), 0).y;
     offset = m_position - camera;
@@ -287,7 +287,7 @@ s8 UnkSound_801D9888::fn_801D9214(s8 *rear) {
 }
 
 s16 UnkSound_801D9888::fn_801D9068() {
-    Fn8040Vector3 listener(0.0f, 0.0f, 0.0f);
+    Vector3 listener(0.0f, 0.0f, 0.0f);
     float pitch = field_0xA;
     boost::weak_ptr<CharInfo> player = fn_800A8B74(UnkManager_80074194::Instance(), lbl_805EE588);
     if (!player.expired()) {
@@ -295,7 +295,7 @@ s16 UnkSound_801D9888::fn_801D9068() {
         listener = character->m_position;
     }
 
-    Fn8040Vector3 offset;
+    Vector3 offset;
     offset = listener - m_position;
     float distance = fn_8040CF50(offset);
     if (0.0f == field_0x2C && 0.0f != distance) {

@@ -27,19 +27,19 @@ class UnkPlayerShadowTargetImpl_800B7538 {
 
     void Init(PlayerTarget *parent, const boost::shared_ptr<PlayerBase> &owner);
     void Update();
-    void SetOverride(const Fn8040Vector3 &position, float duration);
-    Fn8040Vector3 GetAimPos() const;
-    Fn8040Vector3 GetSmoothedAimPos() const;
-    Fn8040Vector3 ToWorldDir(const Fn8040Vector3 &localDir);
-    Fn8040Vector3 UpdateAimDirection(const Fn8040Vector3 &targetPos);
+    void SetOverride(const Vector3 &position, float duration);
+    Vector3 GetAimPos() const;
+    Vector3 GetSmoothedAimPos() const;
+    Vector3 ToWorldDir(const Vector3 &localDir);
+    Vector3 UpdateAimDirection(const Vector3 &targetPos);
     void SearchTargets();
 
     /* 0x00 */ UnkBitFlags_80014E04 m_flags;
     /* 0x04 */ float m_overrideTimer;
-    /* 0x08 */ Fn8040Vector3 m_overridePos;
-    /* 0x14 */ Fn8040Vector3 m_aimPos;
-    /* 0x20 */ Fn8040Vector3 m_smoothedAimPos;
-    /* 0x2C */ Fn8040Vector3 m_localAimDir;
+    /* 0x08 */ Vector3 m_overridePos;
+    /* 0x14 */ Vector3 m_aimPos;
+    /* 0x20 */ Vector3 m_smoothedAimPos;
+    /* 0x2C */ Vector3 m_localAimDir;
     /* 0x38 */ UnkRotation3 m_aimRotation;
     /* 0x44 */ boost::weak_ptr<Target> m_weaponTarget;
     /* 0x4C */ boost::weak_ptr<Target> m_nearestTarget;
@@ -54,7 +54,7 @@ UnkPlayerShadowTargetImpl_800B7538::UnkPlayerShadowTargetImpl_800B7538()
     m_flags.Clear();
     m_overrideTimer = 0.0f;
     m_weaponAimTimer = 0.0f;
-    m_localAimDir = Fn8040Vector3(0.0f, 0.0f, -1.0f);
+    m_localAimDir = Vector3(0.0f, 0.0f, -1.0f);
     m_aimRotation = lbl_805E07B8;
 }
 
@@ -113,39 +113,37 @@ void UnkPlayerShadowTargetImpl_800B7538::Update() {
     }
 }
 
-void UnkPlayerShadowTargetImpl_800B7538::SetOverride(const Fn8040Vector3 &position,
-                                                     float duration) {
+void UnkPlayerShadowTargetImpl_800B7538::SetOverride(const Vector3 &position, float duration) {
     m_overridePos = position;
     m_overrideTimer = duration;
 }
 
-Fn8040Vector3 UnkPlayerShadowTargetImpl_800B7538::GetAimPos() const {
+Vector3 UnkPlayerShadowTargetImpl_800B7538::GetAimPos() const {
     return m_aimPos;
 }
 
-Fn8040Vector3 UnkPlayerShadowTargetImpl_800B7538::GetSmoothedAimPos() const {
+Vector3 UnkPlayerShadowTargetImpl_800B7538::GetSmoothedAimPos() const {
     return m_smoothedAimPos;
 }
 
-Fn8040Vector3 UnkPlayerShadowTargetImpl_800B7538::ToWorldDir(const Fn8040Vector3 &localDir) {
+Vector3 UnkPlayerShadowTargetImpl_800B7538::ToWorldDir(const Vector3 &localDir) {
     if (fn_8006CD78(m_owner.get()->field_0xA8.field_0x0, 0x40)) {
         return fn_80079628(m_owner.get(), localDir);
     }
     return m_owner->field_0x198 * fn_8040D0AC(localDir, m_owner->m_rotation.y);
 }
 
-Fn8040Vector3
-UnkPlayerShadowTargetImpl_800B7538::UpdateAimDirection(const Fn8040Vector3 &targetPos) {
-    Fn8040Vector3 curDir = fn_80079628(m_owner.get(), m_localAimDir);
-    Fn8040Vector3 desiredDir = fn_8040CD74(&targetPos, &m_owner->m_position);
+Vector3 UnkPlayerShadowTargetImpl_800B7538::UpdateAimDirection(const Vector3 &targetPos) {
+    Vector3 curDir = fn_80079628(m_owner.get(), m_localAimDir);
+    Vector3 desiredDir = fn_8040CD74(&targetPos, &m_owner->m_position);
     float dist = fn_8040CF50(desiredDir);
     fn_8040CE74(&desiredDir);
 
     float maxAngle = DegreesToRadians(360.0f * (*m_owner->field_0x60));
     float cosLimit = std::cos(maxAngle);
     if (fn_8040CF90(curDir, desiredDir) < cosLimit) {
-        Fn8040Vector3 axis = fn_8040CEE8(fn_8040CFB8(curDir, desiredDir));
-        Fn8040Matrix34 rot;
+        Vector3 axis = fn_8040CEE8(fn_8040CFB8(curDir, desiredDir));
+        Matrix34 rot;
         rot = fn_8040FD8C(axis, maxAngle);
         desiredDir = fn_8040B67C(rot, curDir);
     }
@@ -157,7 +155,7 @@ UnkPlayerShadowTargetImpl_800B7538::UpdateAimDirection(const Fn8040Vector3 &targ
 }
 
 void UnkPlayerShadowTargetImpl_800B7538::SearchTargets() {
-    Fn8040Vector3 forward = Fn8040Vector3(0.0f, 0.0f, -1.0f);
+    Vector3 forward = Vector3(0.0f, 0.0f, -1.0f);
     forward = fn_8040D0AC(forward, m_parent->fn_80206AD4());
     forward = ToWorldDir(forward);
 
@@ -174,7 +172,7 @@ void UnkPlayerShadowTargetImpl_800B7538::SearchTargets() {
     m_flags.Reset(0);
 
     m_aimPos = m_owner.get()->m_position + forward * 1000.0f;
-    Fn8040Vector3 targetPos;
+    Vector3 targetPos;
     targetPos = m_aimPos;
 
     {
@@ -194,12 +192,10 @@ void UnkPlayerShadowTargetImpl_800B7538::SearchTargets() {
             searchList->KeepFlags(0x800);
             searchList->KeepInCone(m_owner->m_position, forward, 0.7071f);
 
-            Fn8040Vector3 leftPlane =
-                fn_80079628(m_owner.get(), Fn8040Vector3(0.9397f, 0.0f, -0.34202f));
+            Vector3 leftPlane = fn_80079628(m_owner.get(), Vector3(0.9397f, 0.0f, -0.34202f));
             searchList->KeepInCone(m_owner->m_position, leftPlane, 0.0f);
 
-            Fn8040Vector3 rightPlane =
-                fn_80079628(m_owner.get(), Fn8040Vector3(-0.9397f, 0.0f, -0.34202f));
+            Vector3 rightPlane = fn_80079628(m_owner.get(), Vector3(-0.9397f, 0.0f, -0.34202f));
             searchList->KeepInCone(m_owner->m_position, rightPlane, 0.0f);
 
             searchList->KeepInRange(m_owner->m_position, m_owner->field_0x238->UnkSlot7());
@@ -237,15 +233,15 @@ bool PlayerTarget::UnkSlot3() {
     return m_impl->m_flags.Test(0);
 }
 
-void PlayerTarget::UnkSlot4(const Fn8040Vector3 &position, float duration) {
+void PlayerTarget::UnkSlot4(const Vector3 &position, float duration) {
     m_impl->SetOverride(position, duration);
 }
 
-Fn8040Vector3 PlayerTarget::UnkSlot5() {
+Vector3 PlayerTarget::UnkSlot5() {
     return m_impl->GetAimPos();
 }
 
-Fn8040Vector3 PlayerTarget::UnkSlot6() {
+Vector3 PlayerTarget::UnkSlot6() {
     return m_impl->GetSmoothedAimPos();
 }
 
@@ -257,8 +253,8 @@ boost::weak_ptr<Target> PlayerTarget::UnkSlot8() {
     return m_impl->m_nearestTarget;
 }
 
-Fn8040Vector3 PlayerTarget::UnkSlot9(const Fn8040Vector3 &vector) {
-    Fn8040Vector3 rotated;
+Vector3 PlayerTarget::UnkSlot9(const Vector3 &vector) {
+    Vector3 rotated;
     rotated = fn_8040D118(vector, m_impl->m_aimRotation.x);
     rotated = fn_8040D0AC(rotated, m_impl->m_aimRotation.y);
     if (fn_8006CD78(m_owner->field_0xA8.field_0x0, 0x40)) {

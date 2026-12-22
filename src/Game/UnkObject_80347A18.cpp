@@ -41,7 +41,7 @@ struct UnkObject_80348188 {
         m_active = 0;
     }
 
-    /* 0x00 */ Fn8040Vector3 m_offset;
+    /* 0x00 */ Vector3 m_offset;
     /* Set by the cannon's fire step; cleared when the recoil reaches its end. */
     /* 0x0C */ int m_active;
     /* The frame time, stored by the cannon's update for the callback. */
@@ -55,9 +55,9 @@ CHECK_SIZEOF(UnkObject_80348188, 0x14);
 struct UnkObject_80348184 {
     UnkObject_80348184() {}
 
-    /* 0x00 */ Fn8040Matrix34 m_matrix;
-    /* 0x30 */ Fn8040Vector3 m_position;
-    /* 0x3C */ Fn8040Vector3 m_direction;
+    /* 0x00 */ Matrix34 m_matrix;
+    /* 0x30 */ Vector3 m_position;
+    /* 0x3C */ Vector3 m_direction;
     /* The recoil of the pair this barrel belongs to (barrels 0 and 2 share the first). */
     /* 0x48 */ UnkObject_80348188 *m_recoil;
 };
@@ -70,9 +70,9 @@ struct UnkObject_80348180 {
 
     /* The direction the turret points; turned towards m_target after fn_8040BEF8's matrix of the
      * bone has been applied to that. */
-    /* 0x00 */ Fn8040Vector3 m_forward;
+    /* 0x00 */ Vector3 m_forward;
     /* The direction to turn to, as the bone's matrix gives it. */
-    /* 0x0C */ Fn8040Vector3 m_target;
+    /* 0x0C */ Vector3 m_target;
     /* 0x18 */ float m_dt;
     /* Flag 0 of the cannon: aim at the nearest target instead of straight ahead. */
     /* 0x1C */ bool m_aiming;
@@ -90,7 +90,7 @@ CHECK_SIZEOF(UnkObject_80348180, 0x20);
  * cannon. */
 class UnkObject_8034808C {
   public:
-    UnkObject_8034808C(Vehicle::TVehicleBase *vehicle, Fn8040Matrix34 *frame);
+    UnkObject_8034808C(Vehicle::TVehicleBase *vehicle, Matrix34 *frame);
     ~UnkObject_8034808C();
 
     void Update(float dt);
@@ -98,7 +98,7 @@ class UnkObject_8034808C {
     void Show();
 
     /* 0x000 */ Vehicle::TVehicleBase *m_vehicle;
-    /* 0x004 */ Fn8040Matrix34 *m_frame;
+    /* 0x004 */ Matrix34 *m_frame;
     /* 0x008 */ _stMtnPlayWork *m_motion;
     /* 0x00C */ Unk80015A7C *m_model;
     /* 0x010 */ UnkObject_80348188 m_recoils[2];
@@ -127,11 +127,11 @@ CHECK_SIZEOF(UnkObject_8034808C, 0x1C4);
 /* The direction from the turret bone's matrix to the nearest target that is in front of it, not
  * too far above or below and within weapon 4's range (and within the target's own radius, when
  * that is not negative); without one, the bone's forward direction with its height removed. */
-static Fn8040Vector3 fn_803484BC(Fn8040Matrix34 *matrix) {
-    Fn8040Vector3 position;
-    Fn8040Vector3 forward;
+static Vector3 fn_803484BC(Matrix34 *matrix) {
+    Vector3 position;
+    Vector3 forward;
     position = fn_8040FB08(matrix);
-    forward = fn_8040B618(*matrix, Fn8040Vector3(0.0f, 0.0f, 1.0f));
+    forward = fn_8040B618(*matrix, Vector3(0.0f, 0.0f, 1.0f));
     if (forward.y < 0.0f) {
         forward.y = 0.0f;
         fn_8040CE74(&forward);
@@ -143,7 +143,7 @@ static Fn8040Vector3 fn_803484BC(Fn8040Matrix34 *matrix) {
     /* cos(60 degrees): within 60 degrees of the forward direction. */
     searchList.get()->KeepInCone(position, forward, 0.5f);
     /* Above the plane whose normal is the bone's (0, sin 60, cos 60) direction. */
-    Fn8040Vector3 tilted = fn_8040B618(*matrix, Fn8040Vector3(0.0f, 0.8660254f, 0.5f));
+    Vector3 tilted = fn_8040B618(*matrix, Vector3(0.0f, 0.8660254f, 0.5f));
     searchList.get()->KeepInCone(position, tilted, 0.0f);
     searchList.get()->KeepFacing(position);
     searchList.get()->KeepFlags(0x800);
@@ -152,7 +152,7 @@ static Fn8040Vector3 fn_803484BC(Fn8040Matrix34 *matrix) {
         /* Locked after the expiry check and used without a null check. */
         boost::shared_ptr<Target> target = nearest.lock();
         float radius = target->field_0x20;
-        Fn8040Vector3 point = target->fn_801E73EC(&position);
+        Vector3 point = target->fn_801E73EC(&position);
         float distanceSq = fn_8040D180(point, position);
         if (radius < 0.0f || distanceSq < radius * radius) {
             float range = fn_80051AC8(4);
@@ -172,7 +172,7 @@ static Fn8040Vector3 fn_803484BC(Fn8040Matrix34 *matrix) {
  * loads the constant first. Revisit if another form gives the same load order. */
 static void fn_80348404(_stMtnCallbackParam *data) {
     UnkObject_80348188 *recoil = static_cast<UnkObject_80348188 *>(data->argument);
-    Fn8040Matrix34 matrix;
+    Matrix34 matrix;
     fn_80016370(&matrix, data->matrix);
     if (recoil->m_active != 0) {
         float kickSpeed = -50.0f;
@@ -197,7 +197,7 @@ static void fn_80348388(_stMtnCallbackParam *data) {
     UnkObject_80348184 *barrel = static_cast<UnkObject_80348184 *>(data->argument);
     fn_80016370(&barrel->m_matrix, data->matrix);
     barrel->m_position = fn_8040FB08(&barrel->m_matrix);
-    barrel->m_direction = fn_8040B618(barrel->m_matrix, Fn8040Vector3(0.0f, 0.0f, -1.0f));
+    barrel->m_direction = fn_8040B618(barrel->m_matrix, Vector3(0.0f, 0.0f, -1.0f));
 }
 
 /* Motion callback of the turret bone (0x66): turns m_forward towards the target direction by at
@@ -205,20 +205,20 @@ static void fn_80348388(_stMtnCallbackParam *data) {
  * pitches the bone to it. */
 static void fn_803481C0(_stMtnCallbackParam *data) {
     UnkObject_80348180 *aim = static_cast<UnkObject_80348180 *>(data->argument);
-    Fn8040Matrix34 matrix;
+    Matrix34 matrix;
     fn_80016370(&matrix, data->matrix);
     if (aim->m_aiming) {
         aim->m_target = fn_803484BC(&matrix);
     } else {
-        aim->m_target = fn_8040B618(matrix, Fn8040Vector3(0.0f, 0.0f, 1.0f));
+        aim->m_target = fn_8040B618(matrix, Vector3(0.0f, 0.0f, 1.0f));
     }
 
-    Fn8040Vector3 local = fn_8040B618(fn_8040BEF8(&matrix), aim->m_target);
+    Vector3 local = fn_8040B618(fn_8040BEF8(&matrix), aim->m_target);
     float angle = fn_80015D68(fn_8040CF90(aim->m_forward, local));
     if (!fn_8000A950(angle)) {
         float step = Min(s_turnRate * aim->m_dt / angle, s_maxTurnStep);
-        Fn8040Vector3 axis = fn_8040CEE8(fn_8040CFB8(aim->m_forward, local));
-        Fn8040Matrix34 rotation = fn_8040FD8C(axis, step * angle);
+        Vector3 axis = fn_8040CEE8(fn_8040CFB8(aim->m_forward, local));
+        Matrix34 rotation = fn_8040FD8C(axis, step * angle);
         aim->m_forward = fn_8040B67C(rotation, aim->m_forward);
         fn_8040CE74(&aim->m_forward);
     } else {
@@ -231,7 +231,7 @@ static void fn_803481C0(_stMtnCallbackParam *data) {
     fn_800163F4(data->matrix, &matrix);
 }
 
-UnkObject_8034808C::UnkObject_8034808C(Vehicle::TVehicleBase *vehicle, Fn8040Matrix34 *frame)
+UnkObject_8034808C::UnkObject_8034808C(Vehicle::TVehicleBase *vehicle, Matrix34 *frame)
     : m_vehicle(vehicle), m_frame(frame), m_motion(0) {
     //! @bug If either resource is missing, the constructor reads an unset m_model.
     //! Show, Hide and Release also test that pointer.
@@ -243,7 +243,7 @@ UnkObject_8034808C::UnkObject_8034808C(Vehicle::TVehicleBase *vehicle, Fn8040Mat
     Load();
     m_aim.m_aiming = false;
     m_aim.m_dt = 0.0f;
-    m_aim.m_forward = Fn8040Vector3(0.0f, 0.0f, 1.0f);
+    m_aim.m_forward = Vector3(0.0f, 0.0f, 1.0f);
     m_fireTimer = 0.0f;
     m_barrel = 0;
     m_parameters = 0;
@@ -297,7 +297,7 @@ void UnkObject_8034808C::Update(float dt) {
             UnkParams_80051D10 params(m_vehicle->fn_801B66EC(), 0, m_barrels[m_barrel].m_position,
                                       m_barrels[m_barrel].m_direction);
             fn_80051C34(4, params);
-            Fn8040Matrix34 matrix = m_barrels[m_barrel].m_matrix;
+            Matrix34 matrix = m_barrels[m_barrel].m_matrix;
             fn_8040B848(&matrix, DegreesToRadians(180.0f));
             fn_8005B84C(4, matrix);
             m_barrels[m_barrel].m_recoil->m_active = 1;
@@ -393,7 +393,7 @@ void UnkObject_8034808C::Release() {
 
 void UnkObject_8034808C::UpdateModel() {
     if (m_motion != 0) {
-        Fn8040Matrix34 matrix;
+        Matrix34 matrix;
         fn_800163F4(&matrix, m_frame);
         fn_804172D8(m_motion, &matrix);
         fn_80415EA4(m_motion);
@@ -401,7 +401,7 @@ void UnkObject_8034808C::UpdateModel() {
     }
 }
 
-UnkObject_80347A18::UnkObject_80347A18(Vehicle::TVehicleBase *vehicle, Fn8040Matrix34 *frame)
+UnkObject_80347A18::UnkObject_80347A18(Vehicle::TVehicleBase *vehicle, Matrix34 *frame)
     : m_impl(new UnkObject_8034808C(vehicle, frame)) {}
 
 UnkObject_80347A18::~UnkObject_80347A18() {}

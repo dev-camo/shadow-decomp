@@ -41,8 +41,8 @@ CHECK_SIZEOF(BlackDoomCtrlUnit, 0x1C);
  * the player once the player is within m_radius; it ends after m_params.field_0x64. */
 class BlackDoomCtrlUnit_Boomerang : public BlackDoomCtrlUnit, public AttackCallbackContainer {
   public:
-    BlackDoomCtrlUnit_Boomerang(BlackDoomVarParam *param, const Fn8040Vector3 *position,
-                                const Fn8040Vector3 *velocity);
+    BlackDoomCtrlUnit_Boomerang(BlackDoomVarParam *param, const Vector3 *position,
+                                const Vector3 *velocity);
     virtual ~BlackDoomCtrlUnit_Boomerang();
     virtual bool Update(float arg);
     virtual void fn_80233574(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
@@ -51,10 +51,10 @@ class BlackDoomCtrlUnit_Boomerang : public BlackDoomCtrlUnit, public AttackCallb
     /* 0x14 */ u8 field_0x14[0x1C - 0x14]; /* unknown */
     /* 0x1C */ float m_time;
     /* 0x20 */ boost::weak_ptr<Effect::System::EffectElement> m_effect;
-    /* 0x28 */ Fn8040Vector3 m_velocity;
-    /* 0x34 */ Fn8040Vector3 m_position;
+    /* 0x28 */ Vector3 m_velocity;
+    /* 0x34 */ Vector3 m_position;
     /* Update stores the position after each move here, the attack callback the hit position. */
-    /* 0x40 */ Fn8040Vector3 field_0x40;
+    /* 0x40 */ Vector3 field_0x40;
     /* 0x4C */ u8 field_0x4C[0x58 - 0x4C]; /* unknown */
     /* 0x58 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_probe;
 };
@@ -65,8 +65,8 @@ CHECK_SIZEOF(BlackDoomCtrlUnit_Boomerang, 0x70);
  * ground, is hit or hits, or leaves a radius of 1500 around the origin. */
 class BlackDoomCtrlUnit_Meteor : public BlackDoomCtrlUnit, public AttackCallbackContainer {
   public:
-    BlackDoomCtrlUnit_Meteor(BlackDoomVarParam *param, const Fn8040Vector3 *position,
-                             const Fn8040Vector3 *velocity);
+    BlackDoomCtrlUnit_Meteor(BlackDoomVarParam *param, const Vector3 *position,
+                             const Vector3 *velocity);
     virtual ~BlackDoomCtrlUnit_Meteor();
     virtual bool Update(float arg);
     virtual void fn_80233574(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
@@ -76,8 +76,8 @@ class BlackDoomCtrlUnit_Meteor : public BlackDoomCtrlUnit, public AttackCallback
     /* Set by either attack callback; the next update ends the unit. */
     /* 0x14 */ u8 m_hit;
     /* 0x18 */ boost::weak_ptr<Effect::System::EffectElement> m_effect;
-    /* 0x20 */ Fn8040Vector3 m_velocity;
-    /* 0x2C */ Fn8040Vector3 m_position;
+    /* 0x20 */ Vector3 m_velocity;
+    /* 0x2C */ Vector3 m_position;
     /* 0x38 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_probe;
     /* 0x40 */ boost::shared_ptr<Target> m_target;
 };
@@ -89,8 +89,7 @@ CHECK_SIZEOF(BlackDoomCtrlUnit_Meteor, 0x58);
  * and less than 10 from the plane x = 0 (an absolute local x test). */
 class BlackDoomCtrlUnit_Disk : public BlackDoomCtrlUnit, public AttackCallbackContainer {
   public:
-    BlackDoomCtrlUnit_Disk(BlackDoomVarParam *param, const Fn8040Vector3 *position,
-                           Fn8040Vector3 *velocity);
+    BlackDoomCtrlUnit_Disk(BlackDoomVarParam *param, const Vector3 *position, Vector3 *velocity);
     virtual ~BlackDoomCtrlUnit_Disk();
     virtual bool Update(float arg);
     virtual void fn_80233574(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
@@ -103,12 +102,12 @@ class BlackDoomCtrlUnit_Disk : public BlackDoomCtrlUnit, public AttackCallbackCo
     /* 0x14 */ u8 m_landed;
     /* 0x18 */ float m_travel;
     /* 0x1C */ boost::weak_ptr<Effect::System::EffectElement> m_effect;
-    /* 0x24 */ Fn8040Vector3 m_velocity;
-    /* 0x30 */ Fn8040Vector3 m_position;
-    /* 0x3C */ Fn8040Matrix34 m_matrix;
-    /* 0x6C */ Fn8040Matrix34 m_effectMatrix;
-    /* 0x9C */ Fn8040Vector3 m_previousPosition;
-    /* 0xA8 */ Fn8040Vector3 m_effectOffset;
+    /* 0x24 */ Vector3 m_velocity;
+    /* 0x30 */ Vector3 m_position;
+    /* 0x3C */ Matrix34 m_matrix;
+    /* 0x6C */ Matrix34 m_effectMatrix;
+    /* 0x9C */ Vector3 m_previousPosition;
+    /* 0xA8 */ Vector3 m_effectOffset;
     /* 0xB4 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_probe;
 };
 CHECK_SIZEOF(BlackDoomCtrlUnit_Disk, 0xCC);
@@ -240,7 +239,7 @@ class BlackDoomCtrlUnit_AlterEgo : public BlackDoomCtrlUnit {
     /* 0x20 */ Unk80015A7C *field_0x20;
     /* The payload of the last motion event 0x5000 (fn_802BF6E4). */
     /* 0x24 */ UnkMotionEventPayload_802A5A20 *field_0x24;
-    /* 0x28 */ Fn8040Vector3 field_0x28[5];
+    /* 0x28 */ Vector3 field_0x28[5];
     /* 0x64 */ boost::weak_ptr<Effect::System::EffectElement> field_0x64[5];
     /* The meteor attack's wait until the next meteor (names of 0x8C to 0x98 inferred from the
      * same members of BlackDoomModeCtrlUnit_ATK_METEOR and BlackDoomModeCtrlUnit_ATK_DISK). */

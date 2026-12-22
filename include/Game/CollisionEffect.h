@@ -20,9 +20,9 @@ class CollisionEffect {
     /* Forwards to the state's 0x80344650 with no other argument; Vehicle::TVehicleCarMove calls
      * it in place of fn_803444E0 when there is nothing to show. */
     void fn_803444BC();
-    void fn_803444E0(const Fn8040Vector3 *position, const Fn8040Vector3 *direction, int arg2,
+    void fn_803444E0(const Vector3 *position, const Vector3 *direction, int arg2,
                      unsigned int type);
-    void fn_80344504(const Fn8040Vector3 *position, const Fn8040Vector3 *direction, int arg2,
+    void fn_80344504(const Vector3 *position, const Vector3 *direction, int arg2,
                      unsigned int type);
     void fn_80344528(float dt);
 

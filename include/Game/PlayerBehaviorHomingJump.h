@@ -16,11 +16,11 @@ namespace Behavior {
  * out of line in PlayerBehaviorHomingAttack. */
 class InitializeArgsHomingJump : public InitializeArgs {
   public:
-    InitializeArgsHomingJump(const Fn8040Vector3 &arg0, bool arg1)
+    InitializeArgsHomingJump(const Vector3 &arg0, bool arg1)
         : InitializeArgs(9), field_0x8(arg0), field_0x14(arg1) {}
     virtual ~InitializeArgsHomingJump() {}
 
-    /* 0x08 */ Fn8040Vector3 field_0x8;
+    /* 0x08 */ Vector3 field_0x8;
     /* 0x14 */ bool field_0x14;
 };
 CHECK_SIZEOF(InitializeArgsHomingJump, 0x18);
@@ -69,7 +69,7 @@ class HomingJump : public Behavior {
   private:
     /* 0x1C */ int m_state;
     /* 0x20 */ float m_timer;
-    /* 0x24 */ Fn8040Vector3 m_accel;
+    /* 0x24 */ Vector3 m_accel;
 };
 CHECK_SIZEOF(HomingJump, 0x30);
 

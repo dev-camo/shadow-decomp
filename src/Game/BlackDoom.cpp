@@ -24,8 +24,8 @@
 #include "Game/UnkTaskManager_8001C4F8.h"
 #include "boost/shared_ptr.hpp"
 
-static UnkSphere_80035CEC s_sphere(Fn8040Vector3(0.0f, 0.0f, 0.0f), 10.0f);
-static Fn8040Vector3 s_vector(0.0f, 0.0f, 0.0f);
+static UnkSphere_80035CEC s_sphere(Vector3(0.0f, 0.0f, 0.0f), 10.0f);
+static Vector3 s_vector(0.0f, 0.0f, 0.0f);
 
 /* The boss parameter tables that Init hands to the variables (placeholder types, see
  * BossVarParam.h). */
@@ -93,11 +93,11 @@ void BlackDoom::Init() {
         m_varParam.AddCtrlUnit(new BlackDoomCtrlUnit_AlterEgo(&m_varParam));
     }
 
-    Fn8040Vector3 positions[4] = {
-        Fn8040Vector3(176.7f, 0.0f, 176.7f),
-        Fn8040Vector3(-176.7f, 0.0f, 176.7f),
-        Fn8040Vector3(-176.7f, 0.0f, -176.7f),
-        Fn8040Vector3(176.7f, 0.0f, -176.7f),
+    Vector3 positions[4] = {
+        Vector3(176.7f, 0.0f, 176.7f),
+        Vector3(-176.7f, 0.0f, 176.7f),
+        Vector3(-176.7f, 0.0f, -176.7f),
+        Vector3(176.7f, 0.0f, -176.7f),
     };
     /* The stage number selects the arena: its first-damage threshold and its stage objects. */
     switch (lbl_8057D6A0.field_0xA8.field_0x0) {

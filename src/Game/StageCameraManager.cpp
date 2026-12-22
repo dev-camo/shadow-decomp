@@ -221,7 +221,7 @@ CHECK_SIZEOF(UnkStageCameraImpl_801CBB30, 0xA8);
  * operator out of line only for an argument of an inline call that is the whole condition; with
  * the test written in place, or with a reference local bound to the vector, the operator is
  * expanded. Revisit when the original function is known. */
-static inline bool IsNearZero(const Fn8040Vector3 &v) {
+static inline bool IsNearZero(const Vector3 &v) {
     return v.x * v.x + v.y * v.y + v.z * v.z < 0.0001f;
 }
 
@@ -458,10 +458,10 @@ void UnkStageCameraImpl_801CBB30::UpdateSlotTimer(boost::shared_ptr<CharInfo> ch
     if (m_slot.HasEntry() && !m_flags.Test(0)) {
         if (m_timer > 2.0f) {
             if (!IsNearZero(charInfo->field_0x18)) {
-                Fn8040Vector3 slotDirection = fn_8000A3BC(&m_slot.m_mode->m_points);
-                Fn8040Vector3 entryDirection = fn_8000A3BC(&m_entry->GetMode()->m_points);
-                Fn8040Vector3 a;
-                Fn8040Vector3 b;
+                Vector3 slotDirection = fn_8000A3BC(&m_slot.m_mode->m_points);
+                Vector3 entryDirection = fn_8000A3BC(&m_entry->GetMode()->m_points);
+                Vector3 a;
+                Vector3 b;
 
                 a = slotDirection;
                 b = entryDirection;

@@ -38,7 +38,7 @@
 #include "layout_check.h"
 
 extern "C" {
-boost::weak_ptr<CharInfo> fn_800A8A7C(UnkManager_80074194 *manager, const Fn8040Vector3 *position);
+boost::weak_ptr<CharInfo> fn_800A8A7C(UnkManager_80074194 *manager, const Vector3 *position);
 float fn_8019AEE0(Enemy *enemy);
 }
 
@@ -61,31 +61,31 @@ static const char *s_enemyNames[16] = {
 #include "Game/EnemyDestructor.h"
 #include "Game/UnkManager_80074194.h"
 
-extern "C" float fn_8019B298(Enemy *enemy, const Fn8040Vector3 *target) {
-    Fn8040Vector3 diff(*fn_8017C690(enemy));
+extern "C" float fn_8019B298(Enemy *enemy, const Vector3 *target) {
+    Vector3 diff(*fn_8017C690(enemy));
     fn_8040CE04(&diff, target);
     diff.y = 0.0f;
     return fn_8040CF50(diff);
 }
 
-extern "C" float fn_8019B24C(Enemy *enemy, const Fn8040Vector3 *point) {
-    Fn8040Vector3 diff(*fn_8017C690(enemy));
+extern "C" float fn_8019B24C(Enemy *enemy, const Vector3 *point) {
+    Vector3 diff(*fn_8017C690(enemy));
     fn_8040CE04(&diff, point);
     return fn_8040CF50(diff);
 }
 
-extern "C" float fn_8019B200(Enemy *enemy, const Fn8040Vector3 *point) {
-    Fn8040Vector3 diff(*fn_8017C690(enemy));
+extern "C" float fn_8019B200(Enemy *enemy, const Vector3 *point) {
+    Vector3 diff(*fn_8017C690(enemy));
     fn_8040CE04(&diff, point);
     return fn_8040CF2C(diff);
 }
 
-extern "C" float fn_8019B1D8(Enemy *enemy, const Fn8040Vector3 &direction) {
+extern "C" float fn_8019B1D8(Enemy *enemy, const Vector3 &direction) {
     (void)enemy;
     return fn_80016260(direction.x, direction.z);
 }
 
-extern "C" float fn_8019B184(Enemy *enemy, const Fn8040Vector3 *direction) {
+extern "C" float fn_8019B184(Enemy *enemy, const Vector3 *direction) {
     float angle = fn_8019B1D8(enemy, *direction);
     return fn_8040E99C(fn_8017C684(enemy)->y - angle);
 }
@@ -95,8 +95,8 @@ extern "C" void fn_8019B0F8(Enemy *enemy, const UnkRotation3 *rotation) {
      * uninitialized elements and passed directly to fn_8001E070 (which multiplies into mtx rather
      * than initializing it to identity) before transforming forward. Preserved as in the original
      * bytes rather than zero-initializing or identity-initializing mtx. */
-    Fn8040Matrix34 mtx;
-    Fn8040Vector3 forward(0.0f, 0.0f, -1.0f);
+    Matrix34 mtx;
+    Vector3 forward(0.0f, 0.0f, -1.0f);
     fn_8001E070(&mtx, rotation, 2);
     forward = fn_8040B67C(mtx, forward);
     enemy->field_0x78 = forward;
@@ -105,19 +105,19 @@ extern "C" void fn_8019B0F8(Enemy *enemy, const UnkRotation3 *rotation) {
     enemy->field_0x84.z = rotation->z;
 }
 
-extern "C" void fn_8019B0B0(Enemy *enemy, const Fn8040Vector3 *direction) {
-    Fn8040Vector2 angles = fn_8040F760(*direction);
+extern "C" void fn_8019B0B0(Enemy *enemy, const Vector3 *direction) {
+    Vector2 angles = fn_8040F760(*direction);
     enemy->field_0x84.x = angles.x;
     enemy->field_0x84.y = angles.y;
     enemy->field_0x84.z = 0.0f;
 }
 
-extern "C" void fn_8019B000(const Enemy *enemy, Fn8040Vector3 *out, float range) {
+extern "C" void fn_8019B000(const Enemy *enemy, Vector3 *out, float range) {
     float maxRange = fn_8018346C(enemy);
     if (0.0f < range && range < maxRange) {
         maxRange = range;
     }
-    Fn8040Vector3 offset(0.0f, 0.0f, fn_8040EC80(0.0f, maxRange));
+    Vector3 offset(0.0f, 0.0f, fn_8040EC80(0.0f, maxRange));
     *out = enemy->field_0x48;
     AddVector(out, fn_8040D0AC(offset, fn_8040EC80(0.0f, fn_8000AB90(360.0f))));
 }
@@ -127,7 +127,7 @@ extern "C" void fn_8019B000(const Enemy *enemy, Fn8040Vector3 *out, float range)
  * (matching USA (GUPE8P) 0x8019AF80; calling enemy->m_boundary.fn_801A68C0(locked->m_position)
  * directly inlines operator->() and shrinks fn_8019AF04 from 0xFC to 0xF0 bytes). Revisit if a
  * shared boundary/CharInfo helper is recovered. */
-static inline bool CheckTargetBoundary(Enemy *enemy, const Fn8040Vector3 &pos) {
+static inline bool CheckTargetBoundary(Enemy *enemy, const Vector3 &pos) {
     return enemy->m_boundary.fn_801A68C0(pos);
 }
 
@@ -151,7 +151,7 @@ bool Enemy::fn_8019AD0C() {
     if (fn_8019AEE0(this) < 10.0f) {
         return true;
     }
-    Fn8040Vector3 dir = fn_8040CD74(&field_0x6C, fn_8017C690(this));
+    Vector3 dir = fn_8040CD74(&field_0x6C, fn_8017C690(this));
     dir.y = 0.0f;
     fn_8019B0B0(this, &dir);
     if (fn_8019ABF4()) {
@@ -169,8 +169,8 @@ bool Enemy::fn_8019AD0C() {
     } else if (dir.x * dir.x + dir.y * dir.y + dir.z * dir.z < 0.0001f) {
         m_display->fn_8017F234(false);
     } else {
-        float dot = fn_8040CF90(
-            fn_8040CEE8(dir), fn_8040D0AC(Fn8040Vector3(0.0f, 0.0f, -1.0f), fn_8017C684(this)->y));
+        float dot = fn_8040CF90(fn_8040CEE8(dir),
+                                fn_8040D0AC(Vector3(0.0f, 0.0f, -1.0f), fn_8017C684(this)->y));
         if (dot < 0.0f) {
             dot = 0.2f;
         }
@@ -200,13 +200,13 @@ bool Enemy::fn_8019ABF4() {
     return false;
 }
 
-extern "C" Fn8040Vector3 fn_8019AADC(Enemy *enemy, const Fn8040Vector3 *center, float range) {
+extern "C" Vector3 fn_8019AADC(Enemy *enemy, const Vector3 *center, float range) {
     float len = fn_8040EC80(0.5f * range, range);
-    Fn8040Vector3 offset(0.0f, 0.0f, len);
+    Vector3 offset(0.0f, 0.0f, len);
     float angle = fn_8040EC80(0.0f, DegreesToRadians(360.0f));
     offset = *center + fn_8040D0AC(offset, angle);
     if (!enemy->m_boundary.fn_801A6944(offset)) {
-        Fn8040Vector3 diff = fn_8040CD74(&offset, &enemy->field_0x48);
+        Vector3 diff = fn_8040CD74(&offset, &enemy->field_0x48);
         diff.y = 0.0f;
         fn_8040CE74(&diff);
         fn_8040CE38(&diff, fn_8018346C(enemy) - 1.0f);
@@ -300,27 +300,27 @@ inline EnemyCtrlFunc::EnemyCtrlFunc() {
 inline void EnemyDispFunc::fn_8019B3A0() {}
 inline void EnemyDispFunc::fn_8019B3A4(float) {}
 inline void EnemyDispFunc::fn_8019B3A8(float) {}
-inline const Fn8040Matrix34 *EnemyDispFunc::fn_8019B3AC() {
+inline const Matrix34 *EnemyDispFunc::fn_8019B3AC() {
     return 0;
 }
 inline Unk801A35AC *EnemyDispFunc::fn_8019B3B4() {
     return 0;
 }
-inline Fn8040Vector3 EnemyDispFunc::fn_8019B3BC() {
+inline Vector3 EnemyDispFunc::fn_8019B3BC() {
     return field_0x0;
 }
-inline Fn8040Vector3 EnemyDispFunc::fn_8019B3DC() {
+inline Vector3 EnemyDispFunc::fn_8019B3DC() {
     return field_0x0;
 }
 inline float EnemyDispFunc::fn_8019B3FC() {
     return 1.0f;
 }
-inline void EnemyDispFunc::fn_8019B404(const Fn8040Vector3 &, UnkRotation3) {}
+inline void EnemyDispFunc::fn_8019B404(const Vector3 &, UnkRotation3) {}
 inline void EnemyDispFunc::fn_8019B408(EnemyMotionEventArg &) {}
 inline bool EnemyDispFunc::fn_8019B40C(UnkEnemyDispEvent_8019B40C *) {
     return false;
 }
-inline void EnemyDispFunc::fn_8019B414(const Fn8040Vector3 &, const Fn8040Vector3 &) {}
+inline void EnemyDispFunc::fn_8019B414(const Vector3 &, const Vector3 &) {}
 inline void EnemyDispFunc::fn_8019B418() {}
 inline void EnemyDispFunc::fn_8019B41C(bool) {}
 

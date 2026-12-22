@@ -27,7 +27,7 @@ struct UnkState_800F9570 {
         : m_position(0.0f, 0.0f, 0.0f), m_rotation(0.0f, 0.0f, 0.0f), field_0x18(0.0f),
           field_0x1C(0.0f) {}
 
-    /* 0x00 */ Fn8040Vector3 m_position;
+    /* 0x00 */ Vector3 m_position;
     /* 0x0C */ UnkRotation3 m_rotation;
     /* Added to m_position.y on each update that does not return early; the ContainerBehavior
      * constructor stores -1.2. */
@@ -61,25 +61,25 @@ class ContainerBehavior {
      * (0x800F9354; the parameter types are inferred: the BOMB gadget and the five container gadgets
      * pass their character info's position and a copy of their model pointer that they destroy
      * after the call). */
-    ContainerBehavior(const Fn8040Vector3 *position, boost::shared_ptr<GadgetModelInfo> model);
+    ContainerBehavior(const Vector3 *position, boost::shared_ptr<GadgetModelInfo> model);
     /* 0x800F9290. */
     virtual ~ContainerBehavior();
 
     /* Copies *position to the state's position and *rotation to its rotation (0x800F8FC4 calls
      * it; the original's out-of-line copy is at 0x800EF474). */
-    void SetTransform(const Fn8040Vector3 *position, const UnkRotation3 *rotation) {
+    void SetTransform(const Vector3 *position, const UnkRotation3 *rotation) {
         m_state.m_position = *position;
         m_state.m_rotation = *rotation;
     }
     /* Copies the state's position to *position. The original calls its out-of-line copy
      * (0x800EF448) from all six callers (0x800EF1E8, 0x800F79E0, 0x800FAA64, 0x800FC0FC,
      * 0x800FDCF8 and 0x80278CF0). */
-    void GetPosition(Fn8040Vector3 *position) {
+    void GetPosition(Vector3 *position) {
         *position = m_state.m_position;
     }
     /* SetTransform with position and rotation, then sets field_0x40 and clears m_flags
      * (0x800F8FC4, behaviour from its body). */
-    void Reset(const Fn8040Vector3 *position, const UnkRotation3 *rotation);
+    void Reset(const Vector3 *position, const UnkRotation3 *rotation);
     /* Does nothing when field_0xC is set and fn_80039EDC is true for it. Otherwise adds
      * field_0x18 to the state's position.y. While field_0x40 is set, it then calls ProbeGround for
      * the segment from 5 above to 100 below the new position (ProbeGround makes the query only
@@ -99,7 +99,7 @@ class ContainerBehavior {
      * there is no hit node, or when the node has no hit (that node is not deleted). Otherwise it
      * stores the hit point's y in *groundY, deletes the node and returns 2 when fn_800F8E88 is
      * true for the node, else 1. */
-    int ProbeGround(const Fn8040Vector3 &start, const Fn8040Vector3 &end, float *groundY);
+    int ProbeGround(const Vector3 &start, const Vector3 &end, float *groundY);
 
     /* 0x04 */ boost::weak_ptr<GadgetModelInfo> m_model;
     /* Built for the position by the constructor (fn_8003A154 may leave it empty); Update does

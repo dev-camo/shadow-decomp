@@ -90,14 +90,14 @@ void CameraModeMtnViewer::UnkSlot1(CameraRequest *, float) {
         return;
     }
 
-    Fn8040Vector3 offset;
-    Fn8040Vector3 start(m_points.m_start);
-    Fn8040Vector3 end(m_points.m_end);
+    Vector3 offset;
+    Vector3 start(m_points.m_start);
+    Vector3 end(m_points.m_end);
 
     {
         float turnY = element->state.field_0x1C.x;
         float turnX = element->state.field_0x1C.y;
-        Fn8040Matrix34 matrix(lbl_805E0720);
+        Matrix34 matrix(lbl_805E0720);
 
         offset = start - end;
 
@@ -114,14 +114,14 @@ void CameraModeMtnViewer::UnkSlot1(CameraRequest *, float) {
     {
         float moveX = element->state.field_0x10.x;
         float moveZ = element->state.field_0x10.y;
-        Fn8040Matrix34 matrix(lbl_805E0720);
+        Matrix34 matrix(lbl_805E0720);
 
         offset = start - end;
 
         UnkRotation3 angles(0.0f, 0.0f, 0.0f);
         fn_8003B9E8(offset, &angles.x, &angles.y);
         fn_8040B848(&matrix, angles.y);
-        offset = Fn8040Vector3(moveX, 0.0f, moveZ);
+        offset = Vector3(moveX, 0.0f, moveZ);
         offset = matrix * offset;
         AddVector(&start, offset * scale);
         AddVector(&end, offset * scale);
@@ -157,8 +157,8 @@ void CameraModeMtnViewer::UnkSlot1(CameraRequest *, float) {
 void CameraModeMtnViewer::UnkSlot2(CameraRequest *) {
     m_points.field_0x18 = 0.0f;
 
-    SetPoints(Fn8040Vector3(0.0f, 10.0f, 20.0f), m_points.m_end);
-    SetPoints(m_points.m_start, Fn8040Vector3(0.0f, 0.0f, 0.0f));
+    SetPoints(Vector3(0.0f, 10.0f, 20.0f), m_points.m_end);
+    SetPoints(m_points.m_start, Vector3(0.0f, 0.0f, 0.0f));
 }
 
 void CameraModeMtnViewer::UnkSlot3(CameraRequest *) {}

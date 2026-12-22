@@ -130,7 +130,7 @@ void SetCharacterTask::PlaceCharacter(const boost::weak_ptr<CharInfo> &charInfo,
 
         fn_800C9DBC(owner, &params, sizeof(params));
 
-        Fn8040Vector3 position;
+        Vector3 position;
         UnkRotation3 rotation(0.0f, 0.0f, 0.0f);
 
         fn_800C9F14(owner, &position);

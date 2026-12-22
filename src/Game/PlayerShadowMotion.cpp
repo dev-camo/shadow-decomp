@@ -61,7 +61,7 @@ CHECK_SIZEOF(UnkMotionState_804B38A4, 0x10);
 /* A threshold of fn_800B3538 (placeholder name) and the offset that fn_800B42A8 turns by the
  * owner's rotation (placeholder name); both are constructed at startup. */
 static const float lbl_805EE5E4 = UnkStartupFloat_800E2570(40.0f).value;
-static Fn8040Vector3 lbl_80576928(1.4375f, 3.0f, 0.28125f);
+static Vector3 lbl_80576928(1.4375f, 3.0f, 0.28125f);
 
 /* The motion node ids that fn_800B4328 binds to PlayerMotion's 14 node records, for the three
  * groups of owner ids that it selects (placeholder name): -1 and -2 select PlayerMotion's matrices
@@ -273,7 +273,7 @@ void ShadowMotion::fn_8006C098(int arg0) {
     }
 }
 
-void ShadowMotion::fn_8006C09C(int arg0, const Fn8040Matrix34 &matrix) {
+void ShadowMotion::fn_8006C09C(int arg0, const Matrix34 &matrix) {
     field_0x490[arg0].field_0xCC = true;
     field_0x490[arg0].field_0x90 = matrix;
     field_0x490[arg0].field_0xC0.Clear();
@@ -338,21 +338,21 @@ void ShadowMotion::fn_800B4804(float dt) {
         fn_8040B884(&field_0xA0, m_owner->m_rotation.x);
         fn_8040B80C(&field_0xA0, m_owner->m_rotation.z);
         field_0x70 = field_0xA0;
-        Fn8040Vector3 offset;
-        offset = field_0xA0 * Fn8040Vector3(0.0f, -5.0f, 0.0f);
+        Vector3 offset;
+        offset = field_0xA0 * Vector3(0.0f, -5.0f, 0.0f);
         field_0x48C = true;
         if (field_0x460) {
             (this->*field_0x460)();
         }
-        Fn8040Vector3 root;
+        Vector3 root;
         fn_80415E34(field_0x3E8, &root);
         root = m_owner->m_position + offset - root;
         fn_80415BDC(field_0x3E8, &root);
-        Fn8040Matrix34 matrix;
+        Matrix34 matrix;
         fn_800163F4(&matrix, &field_0xA0);
         fn_8041734C(field_0x3E8, &matrix);
-        Fn8040Vector3 head;
-        head = field_0x70 * Fn8040Vector3(0.0f, 1.1999999f, -1.5999999f);
+        Vector3 head;
+        head = field_0x70 * Vector3(0.0f, 1.1999999f, -1.5999999f);
         fn_8040FA20(&field_0x70, m_owner->m_position + head);
         fn_8040FA20(&field_0xA0, m_owner->m_position);
         fn_800AA404();
@@ -372,7 +372,7 @@ void ShadowMotion::fn_800B4804(float dt) {
         fn_800A9EA0();
         field_0x60.Set(2);
         if (field_0x48C) {
-            Fn8040Vector3 position;
+            Vector3 position;
             fn_80415E34(field_0x3E8, &position);
             m_owner->field_0xC4 = position - offset - m_owner->m_position;
             m_owner->m_position = position - offset;
@@ -505,7 +505,7 @@ void ShadowMotion::fn_800B4328() {
         for (int i = 0; i < 14; i++) {
             int id = ids[i];
             bool owned = true;
-            Fn8040Matrix34 *matrix;
+            Matrix34 *matrix;
             switch (id) {
             case -1:
                 matrix = &field_0x70;
@@ -533,9 +533,9 @@ void ShadowMotion::fn_800B4328() {
 /* The callback of IK target 0 (fn_800B4088): the owner's position turned to the node's frame
  * (behaviour inferred). */
 void ShadowMotion::fn_800B42A8(IKEventArgs &args) {
-    Fn8040Matrix34 matrix;
+    Matrix34 matrix;
     fn_80016370(&matrix, args.field_0x0->matrix);
-    Fn8040Vector3 target;
+    Vector3 target;
     target = fn_80079628(m_owner.get(), lbl_80576928);
     AddVector(&target, fn_8040FB08(&matrix));
     *args.field_0x4 = target;
@@ -695,9 +695,9 @@ void ShadowMotion::fn_800B38C8() {
 }
 
 void ShadowMotion::fn_800B36F8() {
-    Fn8040Vector3 forward(fn_800796DC(m_owner.get()));
-    Fn8040Vector3 up(fn_8040CEE8(m_owner->field_0x18));
-    Fn8040Vector3 side(fn_8040CEE8(fn_8040CFB8(m_owner->field_0x1C8, up)));
+    Vector3 forward(fn_800796DC(m_owner.get()));
+    Vector3 up(fn_8040CEE8(m_owner->field_0x18));
+    Vector3 side(fn_8040CEE8(fn_8040CFB8(m_owner->field_0x1C8, up)));
     float dot = fn_8040CF90(forward, up);
     int first;
     int second;
@@ -752,7 +752,7 @@ void ShadowMotion::fn_800B3624() {
             field_0x420[0] = field_0x3E0 + 0x6D;
             field_0x420[1] = field_0x3E0 + 0x75;
         }
-        Fn8040Vector3 forward(fn_800796DC(m_owner.get()));
+        Vector3 forward(fn_800796DC(m_owner.get()));
         field_0x448 = fn_8040CF90(forward, m_owner->field_0x18) / 700.0f;
         if (field_0x448 > 1.0f) {
             field_0x448 = 1.0f;
@@ -808,7 +808,7 @@ void ShadowMotion::fn_800B34E0() {
 void ShadowMotion::fn_800B33D8() {
     switch (field_0x450) {
     case 0: {
-        Fn8040Vector3 direction;
+        Vector3 direction;
         fn_8040F990(0, &direction, m_owner->field_0x18, m_owner->field_0xF4);
         fn_8040CE74(&direction);
         switch (fn_80093C60(m_owner, &direction)) {
@@ -1148,7 +1148,7 @@ void ShadowMotion::fn_800B2A18() {
 }
 
 void ShadowMotion::fn_800B2844() {
-    Fn8040Vector3 direction;
+    Vector3 direction;
     fn_8040F990(0, &direction, m_owner->field_0x18, m_owner->field_0x1C8);
     float length = fn_8040CF50(direction);
     if (length <= 15.0f) {
@@ -1162,8 +1162,8 @@ void ShadowMotion::fn_800B2844() {
         field_0x420[1] = -1;
     } else {
         fn_8040CE74(&direction);
-        Fn8040Vector3 forward(fn_800796DC(m_owner.get()));
-        Fn8040Vector3 side(fn_8040CEE8(fn_8040CFB8(m_owner->field_0x1C8, direction)));
+        Vector3 forward(fn_800796DC(m_owner.get()));
+        Vector3 side(fn_8040CEE8(fn_8040CFB8(m_owner->field_0x1C8, direction)));
         float dot = fn_8040CF90(forward, direction);
         field_0x448 = 1.0f - fn_8000A980(dot);
         int first;
@@ -1237,7 +1237,7 @@ static void fn_800B23B0(_stMtnCallbackParam *data, int index) {
         return;
     }
     if (record.field_0xCC) {
-        Fn8040Vector3 target;
+        Vector3 target;
         if (fn_800B27B0(&record.field_0xC0)) {
             IKEventArgs args;
             args.field_0x0 = data;
@@ -1247,7 +1247,7 @@ static void fn_800B23B0(_stMtnCallbackParam *data, int index) {
             target = fn_8040FB08(&record.field_0x90);
         }
         if (index == 1) {
-            Fn8040Matrix34 frame = fn_8040B034(fn_8040FB08(data->matrix));
+            Matrix34 frame = fn_8040B034(fn_8040FB08(data->matrix));
             frame *= motion->m_owner->field_0x198;
             fn_8040B80C(&frame, motion->m_owner->m_rotation.z);
             fn_8040B884(&frame, motion->m_owner->m_rotation.x);
@@ -1256,7 +1256,7 @@ static void fn_800B23B0(_stMtnCallbackParam *data, int index) {
             fn_80015DBC(&record.field_0x0[0], &record.field_0x0[1], &record.field_0x0[2], &target,
                         &frame, 1.4f, 0.5f, 1.35103f);
         } else {
-            Fn8040Matrix34 frame = fn_8040B034(fn_8040FB08(data->matrix));
+            Matrix34 frame = fn_8040B034(fn_8040FB08(data->matrix));
             frame *= motion->m_owner->field_0x198;
             fn_8040B80C(&frame, motion->m_owner->m_rotation.z);
             fn_8040B884(&frame, motion->m_owner->m_rotation.x);
@@ -1264,28 +1264,28 @@ static void fn_800B23B0(_stMtnCallbackParam *data, int index) {
             fn_8040B848(&frame, 90.0f * (lbl_805FAD38 / 180.0f));
             fn_80015B60(&record.field_0x0[0], &record.field_0x0[1], &record.field_0x0[2], &target,
                         &frame, 1.4f, 0.5f, 1.35103f);
-            Fn8040Matrix34 scale(lbl_805E0720);
+            Matrix34 scale(lbl_805E0720);
             fn_8040B720(&scale, 1.0f, 1.0f, 1.2f * record.field_0xD0);
             fn_8040BAC4(&record.field_0x0[2], scale);
         }
-        Fn8040Matrix34 current;
+        Matrix34 current;
         fn_80016370(&current, data->matrix);
-        Fn8040Matrix34 result = fn_8040EFA4(&current, &record.field_0x0[0], record.field_0xD0);
+        Matrix34 result = fn_8040EFA4(&current, &record.field_0x0[0], record.field_0xD0);
         fn_800163F4(data->matrix, &result);
     } else {
-        Fn8040Matrix34 matrix;
+        Matrix34 matrix;
         fn_80016370(&matrix, data->matrix);
-        Fn8040Vector3 target(motion->m_owner->field_0x24C->UnkSlot6());
-        Fn8040Vector3 position(fn_8040FB08(&matrix));
-        fn_8040FA20(&matrix, Fn8040Vector3(0.0f, 0.0f, 0.0f));
-        Fn8040Vector3 forward(matrix * Fn8040Vector3(0.0f, 0.0f, 1.0f));
-        Fn8040Vector3 direction;
+        Vector3 target(motion->m_owner->field_0x24C->UnkSlot6());
+        Vector3 position(fn_8040FB08(&matrix));
+        fn_8040FA20(&matrix, Vector3(0.0f, 0.0f, 0.0f));
+        Vector3 forward(matrix * Vector3(0.0f, 0.0f, 1.0f));
+        Vector3 direction;
         direction = target - position;
         fn_8040CE74(&direction);
         float dot = fn_8040CF90(forward, direction);
         if (dot < 0.99995f) {
             float angle = record.field_0xD0 * fn_80015D68(dot);
-            Fn8040Vector3 axis(fn_8040CEE8(fn_8040CFB8(forward, direction)));
+            Vector3 axis(fn_8040CEE8(fn_8040CFB8(forward, direction)));
             matrix = fn_8001E044(fn_80049778(fn_8040CEE8(axis), angle), matrix);
         }
         fn_8040FA20(&matrix, position);
@@ -1301,25 +1301,25 @@ static void fn_800B21A8(_stMtnCallbackParam *data, int index) {
         return;
     }
     if (record.field_0xCC) {
-        Fn8040Matrix34 current;
+        Matrix34 current;
         fn_80016370(&current, data->matrix);
-        Fn8040Matrix34 result = fn_8040EFA4(&current, &record.field_0x0[1], record.field_0xD0);
+        Matrix34 result = fn_8040EFA4(&current, &record.field_0x0[1], record.field_0xD0);
         fn_800163F4(data->matrix, &result);
     } else {
-        Fn8040Matrix34 matrix;
+        Matrix34 matrix;
         fn_80016370(&matrix, data->matrix);
-        Fn8040Vector3 target(motion->m_owner->field_0x24C->UnkSlot6());
-        Fn8040Vector3 position(fn_8040FB08(&matrix));
-        fn_8040FA20(&matrix, Fn8040Vector3(0.0f, 0.0f, 0.0f));
-        Fn8040Vector3 forward(matrix * Fn8040Vector3(0.0f, 0.0f, 1.0f));
+        Vector3 target(motion->m_owner->field_0x24C->UnkSlot6());
+        Vector3 position(fn_8040FB08(&matrix));
+        fn_8040FA20(&matrix, Vector3(0.0f, 0.0f, 0.0f));
+        Vector3 forward(matrix * Vector3(0.0f, 0.0f, 1.0f));
         if (record.field_0xD0 > 0.0f) {
-            Fn8040Vector3 direction;
+            Vector3 direction;
             direction = target - position;
             fn_8040CE74(&direction);
             float dot = fn_8040CF90(forward, direction);
             if (dot < 0.99995f) {
                 float angle = record.field_0xD0 * fn_80015D68(dot);
-                Fn8040Vector3 axis(fn_8040CEE8(fn_8040CFB8(forward, direction)));
+                Vector3 axis(fn_8040CEE8(fn_8040CFB8(forward, direction)));
                 matrix = fn_8001E044(fn_80049778(fn_8040CEE8(axis), angle), matrix);
             }
         }
@@ -1336,24 +1336,24 @@ static void fn_800B1FB0(_stMtnCallbackParam *data, int index) {
         return;
     }
     if (record.field_0xCC) {
-        Fn8040Matrix34 current;
+        Matrix34 current;
         fn_80016370(&current, data->matrix);
-        Fn8040Matrix34 result = fn_8040EFA4(&current, &record.field_0x0[2], record.field_0xD0);
+        Matrix34 result = fn_8040EFA4(&current, &record.field_0x0[2], record.field_0xD0);
         fn_800163F4(data->matrix, &result);
     } else {
-        Fn8040Vector3 target(motion->m_owner->field_0x24C->UnkSlot6());
-        Fn8040Matrix34 matrix;
+        Vector3 target(motion->m_owner->field_0x24C->UnkSlot6());
+        Matrix34 matrix;
         fn_80016370(&matrix, data->matrix);
-        Fn8040Vector3 position(fn_8040FB08(&matrix));
-        fn_8040FA20(&matrix, Fn8040Vector3(0.0f, 0.0f, 0.0f));
-        Fn8040Vector3 forward(matrix * Fn8040Vector3(0.0f, 0.0f, 1.0f));
-        Fn8040Vector3 direction;
+        Vector3 position(fn_8040FB08(&matrix));
+        fn_8040FA20(&matrix, Vector3(0.0f, 0.0f, 0.0f));
+        Vector3 forward(matrix * Vector3(0.0f, 0.0f, 1.0f));
+        Vector3 direction;
         direction = target - position;
         fn_8040CE74(&direction);
         float dot = fn_8040CF90(forward, direction);
         if (dot < 0.99995f) {
             float angle = record.field_0xD0 * fn_80015D68(dot);
-            Fn8040Vector3 axis(fn_8040CEE8(fn_8040CFB8(forward, direction)));
+            Vector3 axis(fn_8040CEE8(fn_8040CFB8(forward, direction)));
             matrix = fn_8001E044(fn_80049778(fn_8040CEE8(axis), angle), matrix);
         }
         fn_8040FA20(&matrix, position);
@@ -1390,19 +1390,19 @@ static void fn_800B1ED8(_stMtnCallbackParam *data) {
  * rotation interpolated between from's and to's with a zero translation (behaviour inferred). The
  * matrix is returned by value (inferred): the original passes its return slot straight to
  * fn_8040B228, and fn_800B1838 assigns the result to its matrix through a call temporary. */
-static Fn8040Matrix34 fn_800B1D34(Fn8040Matrix34 *from, Fn8040Matrix34 *to, float weight) {
+static Matrix34 fn_800B1D34(Matrix34 *from, Matrix34 *to, float weight) {
     if (weight >= 1.0f) {
         return *to;
     }
-    Fn8040Vector4 rotationFrom;
-    Fn8040Vector4 rotationTo;
-    Fn8040Vector3 back;
-    Fn8040Vector3 up;
+    Quat rotationFrom;
+    Quat rotationTo;
+    Vector3 back;
+    Vector3 up;
     rotationTo = fn_8040C55C(to);
-    up = *from * Fn8040Vector3(0.0f, 1.0f, 0.0f);
-    back = *from * Fn8040Vector3(0.0f, 0.0f, -1.0f);
+    up = *from * Vector3(0.0f, 1.0f, 0.0f);
+    back = *from * Vector3(0.0f, 0.0f, -1.0f);
     UnkRotation3 rotation = fn_8040F364(fn_8040CEE8(back), fn_8040CEE8(up));
-    Fn8040Matrix34 matrix(lbl_805E0720);
+    Matrix34 matrix(lbl_805E0720);
     fn_8040B848(&matrix, rotation.y);
     fn_8040B884(&matrix, rotation.x);
     fn_8040B80C(&matrix, rotation.z);
@@ -1415,22 +1415,21 @@ static Fn8040Matrix34 fn_800B1D34(Fn8040Matrix34 *from, Fn8040Matrix34 *to, floa
 static void fn_800B1B1C(_stMtnCallbackParam *data) {
     ShadowMotion *motion = static_cast<ShadowMotion *>(data->argument);
     if (fn_8006CD78(motion->m_owner->field_0xA8.field_0x0, 0x1F)) {
-        Fn8040Matrix34 matrix;
+        Matrix34 matrix;
         fn_80016370(&matrix, data->matrix);
-        Fn8040Vector3 position(fn_8040FB08(&matrix));
+        Vector3 position(fn_8040FB08(&matrix));
         fn_8040FA20(&matrix, lbl_805E07A0);
         if (motion->field_0x490[1].field_0xD0 > 0.0f) {
-            Fn8040Vector3 up;
-            Fn8040Vector3 forward;
-            Fn8040Vector3 side;
-            Fn8040Vector3 target(motion->m_owner->field_0x24C->UnkSlot6());
+            Vector3 up;
+            Vector3 forward;
+            Vector3 side;
+            Vector3 target(motion->m_owner->field_0x24C->UnkSlot6());
             forward = fn_8040CEE8(position - target);
-            up = fn_80016284(
-                motion->m_owner->field_0x24C->UnkSlot9(Fn8040Vector3(0.0f, 1.0f, 0.0f)));
+            up = fn_80016284(motion->m_owner->field_0x24C->UnkSlot9(Vector3(0.0f, 1.0f, 0.0f)));
             side = fn_8040CFB8(up, forward);
             up = fn_8040CEE8(fn_8040CFB8(forward, side));
             UnkRotation3 rotation = fn_8040F364(forward, up);
-            Fn8040Matrix34 turn;
+            Matrix34 turn;
             fn_8040B6F8(&turn);
             fn_8040B848(&turn, rotation.y);
             fn_8040B884(&turn, rotation.x);
@@ -1453,20 +1452,20 @@ static void fn_800B1838(_stMtnCallbackParam *data) {
     if (motion->m_owner->fn_80073604().expired()) {
         return;
     }
-    Fn8040Matrix34 matrix;
+    Matrix34 matrix;
     fn_80016370(&matrix, data->matrix);
-    Fn8040Vector3 position(fn_8040FB08(&matrix));
-    fn_8040FA20(&matrix, Fn8040Vector3(0.0f, 0.0f, 0.0f));
+    Vector3 position(fn_8040FB08(&matrix));
+    fn_8040FA20(&matrix, Vector3(0.0f, 0.0f, 0.0f));
     if (motion->field_0x490[0].field_0xD0 > 0.0f) {
-        Fn8040Vector3 axis;
+        Vector3 axis;
         axis = fn_80016284(fn_80079698(motion->m_owner.get()));
-        Fn8040Vector3 forward;
+        Vector3 forward;
         forward = fn_800796DC(motion->m_owner.get());
-        Fn8040Vector3 up;
+        Vector3 up;
         up = fn_8040CFB8(axis, forward);
         axis = fn_8040CEE8(fn_8040CFB8(forward, up));
         UnkRotation3 rotation = fn_8040F364(forward, axis);
-        Fn8040Matrix34 turn;
+        Matrix34 turn;
         fn_8040B6F8(&turn);
         fn_8040B848(&turn, rotation.y);
         fn_8040B884(&turn, rotation.x);
@@ -1476,12 +1475,12 @@ static void fn_800B1838(_stMtnCallbackParam *data) {
     fn_8040FA20(&matrix, position);
     fn_800163F4(data->matrix, &matrix);
     boost::shared_ptr<PickupCharInfo> held = motion->m_owner->fn_80073604().lock();
-    Fn8040Vector3 axis;
+    Vector3 axis;
     axis = fn_80079698(motion->m_owner.get());
-    Fn8040Vector3 forward;
+    Vector3 forward;
     forward = fn_800796DC(motion->m_owner.get());
     UnkRotation3 rotation = fn_8040F364(forward, axis);
-    Fn8040Matrix34 frame = fn_8040B034(position);
+    Matrix34 frame = fn_8040B034(position);
     fn_8040B848(&frame, rotation.y);
     fn_8040B884(&frame, rotation.x);
     fn_8040B80C(&frame, rotation.z);
@@ -1554,15 +1553,15 @@ UnkRotation_800B1618::UnkRotation_800B1618() {
  * otherwise, at most by a rate per second (behaviour inferred). */
 void UnkRotation_800B1618::fn_800B1308(_stMtnCallbackParam *data, float dt) {
     ShadowMotion *motion = static_cast<ShadowMotion *>(data->argument);
-    Fn8040Vector2 angles(0.0f, 0.0f);
-    Fn8040Matrix34 matrix;
+    Vector2 angles(0.0f, 0.0f);
+    Matrix34 matrix;
     fn_80016370(&matrix, data->matrix);
-    Fn8040Vector4 target;
+    Quat target;
     float rate;
     if (motion->field_0x60.Test(1) && motion->m_owner->field_0x24C->UnkSlot2()) {
-        Fn8040Vector3 local;
-        Fn8040Vector3 direction;
-        Fn8040Vector3 position;
+        Vector3 local;
+        Vector3 direction;
+        Vector3 position;
         position = motion->m_owner->field_0x24C->UnkSlot5();
         local = fn_8040BEF8(&matrix) * position;
         direction = fn_8040CEE8(local);
@@ -1571,7 +1570,7 @@ void UnkRotation_800B1618::fn_800B1308(_stMtnCallbackParam *data, float dt) {
             Clamp(angles.x, -40.0f * (lbl_805FAD38 / 180.0f), 45.0f * (lbl_805FAD38 / 180.0f));
         angles.y =
             Clamp(angles.y, -45.0f * (lbl_805FAD38 / 180.0f), 45.0f * (lbl_805FAD38 / 180.0f));
-        Fn8040Matrix34 turn;
+        Matrix34 turn;
         fn_8040B6F8(&turn);
         fn_8040B848(&turn, angles.y);
         fn_8040B884(&turn, angles.x);
@@ -1582,8 +1581,8 @@ void UnkRotation_800B1618::fn_800B1308(_stMtnCallbackParam *data, float dt) {
         fn_8040C908(&target);
         rate = 400.0f * (lbl_805FAD38 / 180.0f);
     }
-    Fn8040Vector3 back(fn_8040B228(field_0x0) * Fn8040Vector3(0.0f, 0.0f, -1.0f));
-    Fn8040Vector3 goal(0.0f, 0.0f, -1.0f);
+    Vector3 back(fn_8040B228(field_0x0) * Vector3(0.0f, 0.0f, -1.0f));
+    Vector3 goal(0.0f, 0.0f, -1.0f);
     goal = fn_8040D118(goal, angles.x);
     goal = fn_8040D0AC(goal, angles.y);
     float angle = fn_80015D68(fn_8040CF90(back, goal));

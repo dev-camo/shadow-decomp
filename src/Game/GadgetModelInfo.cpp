@@ -304,7 +304,7 @@ void GadgetModelInfo::fn_80163534() {
     }
 }
 
-void GadgetModelInfo::fn_801633DC(const Fn8040Matrix34 *matrix) {
+void GadgetModelInfo::fn_801633DC(const Matrix34 *matrix) {
     /* The columns of the row-major matrix become the RenderWare matrix's axes and position. */
     RwMatrix transform;
     transform.right.x = matrix->values[0][0];
@@ -337,7 +337,7 @@ void GadgetModelInfo::fn_801633DC(const Fn8040Matrix34 *matrix) {
 
     for (std::list<UnkModelMotionData>::iterator it = field_0x58.begin(); it != field_0x58.end();
          ++it) {
-        Fn8040Matrix34 motionMatrix;
+        Matrix34 motionMatrix;
         fn_80016414(&motionMatrix, &transform);
         fn_804172D8(it->field_0x4.get(), &motionMatrix);
     }
@@ -904,7 +904,7 @@ void GadgetModelInfo::fn_801617D0(int arg0, int arg1, float arg2, float arg3, fl
     }
 }
 
-void GadgetModelInfo::fn_80161740(int arg0, const Fn8040Vector3 *vector, int selector) {
+void GadgetModelInfo::fn_80161740(int arg0, const Vector3 *vector, int selector) {
     for (std::list<UnkModelProbeData>::iterator it = field_0x64.begin(); it != field_0x64.end();
          ++it) {
         if (arg0 == it->resource->id) {

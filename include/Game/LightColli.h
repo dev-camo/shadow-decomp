@@ -139,7 +139,7 @@ class LightColli : public Gadget {
     /* The effect the master task started from this gadget. */
     /* 0x68 */ boost::weak_ptr<Effect::System::EffectElement> m_effect;
     /* The gadget's placement, which the effect follows. */
-    /* 0x70 */ Fn8040Matrix34 m_matrix;
+    /* 0x70 */ Matrix34 m_matrix;
     /* 0xA0 */ boost::shared_ptr<GadgetCharCollision> m_handle;
 };
 CHECK_SIZEOF(LightColli::Params, 0x24);

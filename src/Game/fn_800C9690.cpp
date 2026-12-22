@@ -30,7 +30,7 @@ static UnkBitFlags_80014E04 s_flags;
 
 extern "C" {
 
-void fn_800C9F14(UnkGadgetOwner_800C9CD0 *owner, Fn8040Vector3 *position) {
+void fn_800C9F14(UnkGadgetOwner_800C9CD0 *owner, Vector3 *position) {
     position->x = owner->m_record->position.x;
     position->y = owner->m_record->position.y;
     position->z = owner->m_record->position.z;
@@ -186,8 +186,8 @@ bool fn_800C996C(UnkGadgetOwner_800C9CD0 *owner) {
     if (owner->m_record->flags & 0x800) {
         return false;
     }
-    Fn8040Vector3 position(owner->m_record->position.x, owner->m_record->position.y,
-                           owner->m_record->position.z);
+    Vector3 position(owner->m_record->position.x, owner->m_record->position.y,
+                     owner->m_record->position.z);
     float range = 100.0f * owner->m_record->field_0x23 + s_rangeMargin.value;
     range *= range;
     return fn_80169BE4(&position, range);

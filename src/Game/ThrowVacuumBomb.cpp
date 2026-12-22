@@ -22,7 +22,7 @@
 static const float s_radius = UnkStartupFloat_800E2570(5.0f).value;
 static const float s_vacuumedRange = UnkStartupFloat_800E2570(600.0f).value;
 /* The acceleration of a bomb that fn_8033ED10 creates. */
-static const Fn8040Vector3 s_noAcceleration(0.0f, 0.0f, 0.0f);
+static const Vector3 s_noAcceleration(0.0f, 0.0f, 0.0f);
 
 namespace ThrowVacuumBomb {
 
@@ -31,9 +31,8 @@ class Bomb : public ThrowObject {
     /* Applies the y, x and z angles, in that order, to m_rotation, which starts as the identity.
      * Requires angles and velocity non-null. */
     Bomb(const boost::weak_ptr<CharInfo> &owner, const boost::shared_ptr<GadgetModelInfo> &model,
-         int kind, const Fn8040Vector3 &position, const UnkRotation3 *angles,
-         const Fn8040Vector3 *velocity, const Fn8040Vector3 &acceleration, float spin, float scale,
-         float range);
+         int kind, const Vector3 &position, const UnkRotation3 *angles, const Vector3 *velocity,
+         const Vector3 &acceleration, float spin, float scale, float range);
     virtual ~Bomb();
     /* ThrowObject's update (its sweep computes 1.0f / dt on a hit, so dt must be nonzero on that
      * path); then turns m_rotation about its x axis by m_spin * dt, places the model (UpdateModel)
@@ -52,16 +51,15 @@ class Bomb : public ThrowObject {
   private:
     /* 0x30 */ boost::shared_ptr<GadgetModelInfo> m_model;
     /* 0x38 */ int m_kind;
-    /* 0x3C */ Fn8040Matrix34 m_rotation;
+    /* 0x3C */ Matrix34 m_rotation;
     /* 0x6C */ float m_spin;
     /* 0x70 */ float m_scale;
 };
 CHECK_SIZEOF(Bomb, 0x78);
 
 Bomb::Bomb(const boost::weak_ptr<CharInfo> &owner, const boost::shared_ptr<GadgetModelInfo> &model,
-           int kind, const Fn8040Vector3 &position, const UnkRotation3 *angles,
-           const Fn8040Vector3 *velocity, const Fn8040Vector3 &acceleration, float spin,
-           float scale, float range)
+           int kind, const Vector3 &position, const UnkRotation3 *angles, const Vector3 *velocity,
+           const Vector3 &acceleration, float spin, float scale, float range)
     : ThrowObject(owner, position, *velocity, acceleration, s_radius, range),
       m_rotation(lbl_805E0720) {
     m_model = model;
@@ -80,7 +78,7 @@ Bomb::~Bomb() {}
 void Bomb::Update(float dt) {
     ThrowObject::Update(dt);
 
-    Fn8040Matrix34 turn = lbl_805E0720;
+    Matrix34 turn = lbl_805E0720;
 
     fn_8040B884(&turn, m_spin * dt);
 
@@ -96,7 +94,7 @@ void Bomb::Update(float dt) {
 void Bomb::OnRangeOver() {}
 
 void Bomb::OnHit() {
-    Fn8040Vector3 position = GetPosition();
+    Vector3 position = GetPosition();
 
     switch (m_kind) {
     case 0:
@@ -110,8 +108,8 @@ void Bomb::OnHit() {
 
 void Bomb::UpdateModel() {
     if (m_model.get() != 0) {
-        Fn8040Vector3 position = GetPosition();
-        Fn8040Matrix34 matrix = fn_8040B034(position);
+        Vector3 position = GetPosition();
+        Matrix34 matrix = fn_8040B034(position);
 
         matrix = fn_8001E044(matrix, m_rotation);
         fn_8040B720(&matrix, m_scale, m_scale, m_scale);
@@ -122,9 +120,8 @@ void Bomb::UpdateModel() {
 } // namespace ThrowVacuumBomb
 
 void fn_8033ED10(const boost::weak_ptr<CharInfo> &owner,
-                 const boost::shared_ptr<GadgetModelInfo> &model, int kind,
-                 const Fn8040Vector3 &position, const UnkRotation3 *angles,
-                 const Fn8040Vector3 *velocity, float spin, float scale) {
+                 const boost::shared_ptr<GadgetModelInfo> &model, int kind, const Vector3 &position,
+                 const UnkRotation3 *angles, const Vector3 *velocity, float spin, float scale) {
     ThrowVacuumBomb::Bomb *bomb =
         new ThrowVacuumBomb::Bomb(owner, model, kind, position, angles, velocity, s_noAcceleration,
                                   spin, scale, s_vacuumedRange);

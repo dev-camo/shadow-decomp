@@ -55,7 +55,7 @@ SetWatchCamera::SetWatchCamera(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
         /* Copy-initialised from a zero temporary, as in the original: the zero vector is built in
          * its own stack slot and copied into halfExtents with the vector's out-of-line copy
          * constructor (0x800091EC). */
-        Fn8040Vector3 halfExtents = Fn8040Vector3(0.0f, 0.0f, 0.0f);
+        Vector3 halfExtents = Vector3(0.0f, 0.0f, 0.0f);
 
         boost::shared_ptr<CharaColliBase> probe =
             fn_800C7D04(WorldSingleton::Instance(), m_charInfo->m_position, halfExtents,
@@ -72,7 +72,7 @@ SetWatchCamera::SetWatchCamera(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
     m_monitor = boost::shared_ptr<Monitor>(new Monitor());
     m_monitor->Hide();
 
-    Fn8040Vector3 sightPosition(m_params.lookPosX, m_params.lookPosY, m_params.lookPosZ);
+    Vector3 sightPosition(m_params.lookPosX, m_params.lookPosY, m_params.lookPosZ);
 
     AddVector(&sightPosition, m_charInfo->m_position);
     m_sightPosition = sightPosition;
@@ -198,7 +198,7 @@ void SetWatchCamera::fn_800CBC1C(float dt) {
         fn_8015BE64(m_handle.get());
     }
 
-    Fn8040Vector3 lookPosition(m_params.lookPosX, m_params.lookPosY, m_params.lookPosZ);
+    Vector3 lookPosition(m_params.lookPosX, m_params.lookPosY, m_params.lookPosZ);
 
     AddVector(&lookPosition, m_charInfo->m_position);
     fn_8015F5D8(&lookPosition, 20.0f);
@@ -228,7 +228,7 @@ void SetWatchCamera::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
 
 void SetWatchCamera::UpdateModelMatrix() {
     if (m_model.get() != 0) {
-        Fn8040Matrix34 matrix;
+        Matrix34 matrix;
 
         fn_8015CEA0(m_charInfo.get(), &matrix);
         m_model->fn_801633DC(&matrix);
@@ -237,7 +237,7 @@ void SetWatchCamera::UpdateModelMatrix() {
 
 void SetWatchCamera::UpdateProbe() {
     if (m_handle.get() != 0) {
-        Fn8040Vector3 position(m_params.posX, m_params.posY, m_params.posZ);
+        Vector3 position(m_params.posX, m_params.posY, m_params.posZ);
 
         AddVector(&position, m_charInfo->m_position);
 
@@ -299,7 +299,7 @@ void SetWatchCamera::OnCameraUpdate(CameraUpdateEventArgs &args) {
     if (m_cameraMode.get() != 0) {
         fn_8000DB78(m_cameraMode.get(), &m_charInfo->m_position);
 
-        Fn8040Vector3 lookPosition(m_params.lookPosX, m_params.lookPosY, m_params.lookPosZ);
+        Vector3 lookPosition(m_params.lookPosX, m_params.lookPosY, m_params.lookPosZ);
 
         AddVector(&lookPosition, m_charInfo->m_position);
         fn_8000DB50(m_cameraMode.get(), &lookPosition);
@@ -311,8 +311,8 @@ bool SetWatchCamera::CanSeeTarget() {
     boost::weak_ptr<CharInfo> target = fn_800A8B74(UnkManager_80074194::Instance(), lbl_805EE588);
 
     if (boost::shared_ptr<CharInfo> targetInfo = target.lock()) {
-        Fn8040Vector3 start = m_charInfo->m_position;
-        Fn8040Vector3 end = targetInfo->m_position;
+        Vector3 start = m_charInfo->m_position;
+        Vector3 end = targetInfo->m_position;
         m_targetPosition = targetInfo->m_position;
 
         Line segment(start, end);
@@ -330,14 +330,14 @@ bool SetWatchCamera::CanSeeTarget() {
 }
 
 float SetWatchCamera::Shoot() {
-    Fn8040Vector3 position = m_charInfo->m_position;
+    Vector3 position = m_charInfo->m_position;
     position.y += -20.0f;
 
-    Fn8040Vector3 direction = m_sight->m_position - position;
+    Vector3 direction = m_sight->m_position - position;
     fn_8040CE74(&direction);
 
     UnkParams_80051D10 params(boost::weak_ptr<CharInfo>(m_charInfo), 1, position, direction,
-                              Fn8040Vector3(0.0f, 0.0f, 0.0f));
+                              Vector3(0.0f, 0.0f, 0.0f));
 
     fn_80051C34(0x1C, params);
     fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0x7840, 0, 0);
@@ -349,7 +349,7 @@ void SetWatchCamera::WanderSight() {
     case 0: {
         boost::weak_ptr<CharInfo> center = fn_800A8C54(UnkManager_80074194::Instance(), 0);
         /* Uninitialised when there is no such character info (original behaviour). */
-        Fn8040Vector3 centerPosition;
+        Vector3 centerPosition;
 
         if (!center.expired()) {
             if (boost::shared_ptr<CharInfo> centerInfo = center.lock()) {
@@ -364,8 +364,8 @@ void SetWatchCamera::WanderSight() {
         yaw *= fn_8040ECF8();
         distance *= fn_8040ECF8();
 
-        Fn8040Vector3 offset(0.0f, 0.0f, distance);
-        Fn8040Matrix34 rotation;
+        Vector3 offset(0.0f, 0.0f, distance);
+        Matrix34 rotation;
 
         fn_8040B6F8(&rotation);
         fn_8040B848(&rotation, DegreesToRadians(yaw));
@@ -379,7 +379,7 @@ void SetWatchCamera::WanderSight() {
     }
     case 1: {
         fn_8040CFF8(&m_sightPosition, &m_sightVelocity);
-        const Fn8040Vector3 &difference = m_sightPosition - m_sightGoal;
+        const Vector3 &difference = m_sightPosition - m_sightGoal;
         if (fn_8040CF50(difference) <= 5.0f) {
             m_sightState = 0;
         }
@@ -392,13 +392,13 @@ void SetWatchCamera::WanderSight() {
     }
 }
 
-void Sight::SetPosition(const Fn8040Vector3 *position) {
+void Sight::SetPosition(const Vector3 *position) {
     m_position = *position;
 }
 
 void SetWatchCamera::MoveSightToTarget() {
     if (m_sight.get() != 0) {
-        Fn8040Vector3 direction = m_targetPosition - m_sightPosition;
+        Vector3 direction = m_targetPosition - m_sightPosition;
         m_sightSpeed += 0.02f;
         if (m_sightSpeed > 1.0f) {
             m_sightSpeed = 1.0f;
@@ -425,16 +425,15 @@ Monitor::~Monitor() {}
 void Monitor::Update(float dt) {
     if (m_model.get() != 0) {
         float distance = 1.1f;
-        Fn8040Matrix34 matrix;
-        Fn8040Vector3 matrixPosition;
+        Matrix34 matrix;
+        Vector3 matrixPosition;
 
         fn_8040C148(&matrix, GetEntryMatrix(UnkManager_80009548::Instance(), 0));
         fn_8040FAA0(&matrixPosition, &matrix);
-        Fn8040Vector3 direction =
-            *(fn_800101F8(UnkManager_80009548::Instance(), 0)) - matrixPosition;
+        Vector3 direction = *(fn_800101F8(UnkManager_80009548::Instance(), 0)) - matrixPosition;
         fn_8040CE74(&direction);
         fn_8040CE38(&direction, distance);
-        const Fn8040Vector3 &modelPosition = matrixPosition + direction;
+        const Vector3 &modelPosition = matrixPosition + direction;
         fn_8040FA20(&matrix, modelPosition);
 
         RwCamera *camera = UnkSingleton_8000DCC0::Instance()->field_0x0;
@@ -457,10 +456,10 @@ void Monitor::Show() {
     }
 }
 
-Sight::Sight(const Fn8040Vector3 *position) {
+Sight::Sight(const Vector3 *position) {
     m_position = *position;
 
-    Fn8040Vector3 up(0.0f, 1.0f, 0.0f);
+    Vector3 up(0.0f, 1.0f, 0.0f);
 
     m_effect = fn_80168C48(position, &up, 0x6A);
     if (boost::shared_ptr<EffectElement> effect = m_effect.lock()) {
@@ -512,7 +511,7 @@ void Sight::SetEffect(int id) {
     }
     m_effect.reset();
 
-    Fn8040Vector3 up(0.0f, 1.0f, 0.0f);
+    Vector3 up(0.0f, 1.0f, 0.0f);
 
     m_effect = fn_80168C48(&m_position, &up, id);
     if (boost::shared_ptr<EffectElement> effect = m_effect.lock()) {

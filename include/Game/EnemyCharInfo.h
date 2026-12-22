@@ -34,7 +34,7 @@ class EnemyCharInfo : public CharInfo {
     /* 0x64 */ boost::shared_ptr<CharCommandUnit> field_0x64;
     /* The constructor copies the position here; EggLastMech's update copies it here before it
      * moves (meaning inferred). */
-    /* 0x6C */ Fn8040Vector3 field_0x6C;
+    /* 0x6C */ Vector3 field_0x6C;
     /* The constructor stores 0, 0, -1, 0, 1, 0, 1, 1 and 1 in the nine floats from 0x78. */
     /* 0x78 */ float field_0x78;
     /* 0x7C */ float field_0x7C;
@@ -45,12 +45,12 @@ class EnemyCharInfo : public CharInfo {
     /* 0x90 */ float field_0x90;
     /* 0x94 */ float field_0x94;
     /* 0x98 */ float field_0x98;
-    /* 0x9C */ Fn8040Vector3 field_0x9C; /* the constructor copies the zero vector lbl_805E07A0 */
-    /* 0xA8 */ float field_0xA8;         /* the constructor stores 10 */
-    /* 0xAC */ float field_0xAC;         /* the constructor stores 50, EggLastMech's 700 */
-    /* 0xB0 */ float field_0xB0;         /* the constructor stores 50 */
-    /* 0xB4 */ float field_0xB4;         /* the constructor stores 6, EggLastMech's 2 */
-    /* 0xB8 */ float field_0xB8;         /* the constructor stores 30 degrees in radians */
+    /* 0x9C */ Vector3 field_0x9C; /* the constructor copies the zero vector lbl_805E07A0 */
+    /* 0xA8 */ float field_0xA8;   /* the constructor stores 10 */
+    /* 0xAC */ float field_0xAC;   /* the constructor stores 50, EggLastMech's 700 */
+    /* 0xB0 */ float field_0xB0;   /* the constructor stores 50 */
+    /* 0xB4 */ float field_0xB4;   /* the constructor stores 6, EggLastMech's 2 */
+    /* 0xB8 */ float field_0xB8;   /* the constructor stores 30 degrees in radians */
 };
 CHECK_OFFSETOF(EnemyCharInfo, field_0x78, 0x78);
 CHECK_OFFSETOF(EnemyCharInfo, field_0x9C, 0x9C);
@@ -69,7 +69,7 @@ extern "C" boost::shared_ptr<EnemyCharInfo> fn_801A0030(int arg0);
  * angle is within 0.0001 of that direction (fn_801C455C) (USA (GUPE8P) 0x8029EB5C; behaviour from
  * its body, name a placeholder). The boss's AI states pass 4 or -1, and the EggShadowAndroid AI's Jump
  * state (0x8029E820) passes its target's position and 10. */
-extern "C" bool fn_8029EB5C(EnemyCharInfo *chara, const Fn8040Vector3 &target, float turnSpeed);
+extern "C" bool fn_8029EB5C(EnemyCharInfo *chara, const Vector3 &target, float turnSpeed);
 
 /* Turns chara toward target about two axes: m_rotation.y toward the direction's yaw and
  * m_rotation.x toward its pitch (fn_8040F760) limited to field_0xB8 either way, with m_rotation.z
@@ -77,6 +77,6 @@ extern "C" bool fn_8029EB5C(EnemyCharInfo *chara, const Fn8040Vector3 &target, f
  * negative turnSpeed). Returns whether the yaw and the limited pitch are both within 0.0001 of the
  * new angles (USA (GUPE8P) 0x8029E488; behaviour from its body, name a placeholder). The
  * EggShadowAndroid AI's RejectHoming state passes its target's position and 10. */
-extern "C" bool fn_8029E488(EnemyCharInfo *chara, const Fn8040Vector3 &target, float turnSpeed);
+extern "C" bool fn_8029E488(EnemyCharInfo *chara, const Vector3 &target, float turnSpeed);
 
 #endif

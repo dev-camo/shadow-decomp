@@ -139,7 +139,7 @@ bool ElecBomb::IsCharacterNear() {
 
     character = fn_800A8A7C(UnkManager_80074194::Instance(), &m_charInfo->m_position).lock();
     if (character.get() != 0) {
-        const Fn8040Vector3 &difference = m_charInfo->m_position - character->m_position;
+        const Vector3 &difference = m_charInfo->m_position - character->m_position;
         if (fn_8040CF2C(difference) <= 22500.0f) {
             fn_8020642C(character, 0x35);
             return true;
@@ -156,7 +156,7 @@ void ElecBomb::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
 
 void ElecBomb::UpdateModelMatrix() {
     if (m_model != 0) {
-        Fn8040Matrix34 matrix;
+        Matrix34 matrix;
 
         fn_8040C148(&matrix, &lbl_805E0720);
         fn_8040B59C(&matrix, m_charInfo->m_position);
@@ -165,9 +165,9 @@ void ElecBomb::UpdateModelMatrix() {
     }
 
     if (m_object.get() != 0) {
-        Fn8040Vector3 above(0.0f, 170.0f, 0.0f);
+        Vector3 above(0.0f, 170.0f, 0.0f);
 
-        const Fn8040Vector3 &position = above + m_charInfo->m_position;
+        const Vector3 &position = above + m_charInfo->m_position;
         fn_802B44C8(m_object.get(), &position);
     }
 }

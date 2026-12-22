@@ -3,12 +3,12 @@
 #include "Game/fn_8040_vector_types.h"
 
 extern "C" {
-Fn8040Vector3 fn_8040D044(const Fn8040Vector3 &vector, float angle) {
+Vector3 fn_8040D044(const Vector3 &vector, float angle) {
     float sine;
     float cosine;
     fn_80031568(&sine, &cosine, angle);
 
-    return Fn8040Vector3(vector.x * cosine - vector.y * sine, vector.x * sine + vector.y * cosine,
-                         vector.z);
+    return Vector3(vector.x * cosine - vector.y * sine, vector.x * sine + vector.y * cosine,
+                   vector.z);
 }
 }

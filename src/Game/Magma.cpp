@@ -85,9 +85,9 @@ void SetMagma::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
         m_model->fn_80161FC8(m_modelEntry, m_charInfo);
     }
 
-    Fn8040Vector3 start = m_charInfo->m_position;
+    Vector3 start = m_charInfo->m_position;
 
-    Fn8040Vector3 end(0.0f, m_params.y, 0.0f);
+    Vector3 end(0.0f, m_params.y, 0.0f);
     fn_8040CFF8(&end, &start);
     fn_802E0B58(Line(start, end), lbl_805F06D8);
 }
@@ -103,7 +103,7 @@ void SetMagma::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
 
 void SetMagma::UpdateModelMatrix() {
     if (m_model.get() != 0) {
-        Fn8040Matrix34 matrix;
+        Matrix34 matrix;
 
         fn_8015CEA0(m_charInfo.get(), &matrix);
         m_model->fn_801633DC(&matrix);

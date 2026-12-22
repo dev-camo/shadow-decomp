@@ -65,10 +65,10 @@ class WalkerModel {
     float fn_8020E1BC() const;
     /* 0x8020E1F4: the model's fn_8022EEE8(index), the matrix of a frame; the model is not
      * checked for null here. */
-    Fn8040Matrix34 *fn_8020E1F4(int index);
+    Matrix34 *fn_8020E1F4(int index);
     /* 0x8020E22C: passes position and rotation to the model's fn_8022EF78 when there is a
      * model. */
-    void fn_8020E22C(const Fn8040Vector3 *position, const UnkRotation3 *rotation);
+    void fn_8020E22C(const Vector3 *position, const UnkRotation3 *rotation);
     /* 0x8020E274: calls fn_8020F044(dt) on the owned object. */
     void fn_8020E274(float dt);
     /* 0x8020E298: the int at 0x0 of the owned object. */

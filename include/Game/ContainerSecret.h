@@ -90,7 +90,7 @@ class ContainerSecret : public GadgetPickup::PickupBase {
     virtual ~ContainerSecret();
 
     /* As ContainerNormal::SetTransform. */
-    virtual void SetTransform(const Fn8040Vector3 *position, const UnkRotation3 *rotation);
+    virtual void SetTransform(const Vector3 *position, const UnkRotation3 *rotation);
     /* Clears m_flags and sets bit 1 of m_sweepFlags; builds m_charInfo (PickupCharInfo(4)),
      * installs OnCommand as its command unit's handler, creates its target (fn_801E4160 with 0x80
      * and 30), calls its fn_801DC984 with "ContainerSecret", stores 4 in its word at 0x5C and
@@ -163,10 +163,10 @@ class ContainerSecret : public GadgetPickup::PickupBase {
     /* 0x94 */ s32 m_weapon;
     /* 0x98 */ boost::weak_ptr<CharInfo> m_picker;  /* from the PickupCommand */
     /* 0xA0 */ boost::weak_ptr<CharInfo> m_breaker; /* from OnAttack or a ThrowCommand */
-    /* 0xA8 */ float field_0xA8;         /* -320 after a throw or cast; scales field_0xAC */
-    /* 0xAC */ Fn8040Vector3 field_0xAC; /* the vector of the last of those commands */
-    /* 0xB8 */ Fn8040Vector3 m_previousPosition;
-    /* 0xC4 */ Fn8040Matrix34 m_grabMatrix;       /* the last matrix of the grab position handler */
+    /* 0xA8 */ float field_0xA8;   /* -320 after a throw or cast; scales field_0xAC */
+    /* 0xAC */ Vector3 field_0xAC; /* the vector of the last of those commands */
+    /* 0xB8 */ Vector3 m_previousPosition;
+    /* 0xC4 */ Matrix34 m_grabMatrix;             /* the last matrix of the grab position handler */
     /* 0xF4 */ UnkBitFlags_80014E04 m_flags;      /* Flag bits */
     /* 0xF8 */ UnkBitFlags_80014E04 m_sweepFlags; /* passed to fn_801BFC28 */
 };

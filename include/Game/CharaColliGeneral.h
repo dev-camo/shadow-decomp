@@ -24,7 +24,7 @@ class CharaColliGeneral : public CharaColliBaseCharInfo {
      * the constructor passes each of the others to the range factory with position, rotation and
      * arg3, which it also stores at 0x58. arg0, arg1 and owner are passed on unchanged to
      * CharaColliBaseCharInfo's constructor (see CharaColliBody's constructor for their types). */
-    CharaColliGeneral(const UnkRangeDesc_80037668 *descs, const Fn8040Vector3 &position,
+    CharaColliGeneral(const UnkRangeDesc_80037668 *descs, const Vector3 &position,
                       const UnkRotation3 &rotation, int arg3, u16 arg0, u16 arg1,
                       boost::weak_ptr<CharInfo> owner);
     virtual ~CharaColliGeneral();
@@ -32,16 +32,16 @@ class CharaColliGeneral : public CharaColliBaseCharInfo {
     virtual u16 UnkSlot0();
     virtual void UnkSlot1(u32 selector);
     virtual void UnkSlot2(u32 selector);
-    virtual const Fn8040Vector3 *GetPosition();
+    virtual const Vector3 *GetPosition();
     virtual const UnkRotation3 *UnkSlot4();
     virtual int UnkSlot7();
     virtual Range::RangeBase *UnkSlot8(int index) const;
     virtual Range::RangeBase *UnkSlot9(u32 selector) const;
     virtual int UnkSlot10(int arg0) const;
     virtual int UnkSlot11(u32 selector) const;
-    virtual void SetPosition(const Fn8040Vector3 &position);
+    virtual void SetPosition(const Vector3 &position);
     virtual void SetRotation(const UnkRotation3 &rotation);
-    virtual void UnkSlot15(const Fn8040Vector3 *vector);
+    virtual void UnkSlot15(const Vector3 *vector);
     virtual void UnkSlot18(const UnkDebugColor_802E0E84 &color);
     virtual void UnkSlot19(boost::weak_ptr<CharaColliBase> owner);
     virtual void UnkSlot20(int arg0, int arg1);
@@ -55,7 +55,7 @@ class CharaColliGeneral : public CharaColliBaseCharInfo {
     virtual Range::RangeBase *UnkSlot24(const UnkSphere_80021C04 *sphere,
                                         UnkProbeHitPart_8001E9E8 *info, UnkProbePredicate predicate,
                                         void *context);
-    virtual Range::RangeBase *UnkSlot25(const UnkSphere_80021C04 *sphere, Fn8040Vector3 *motion,
+    virtual Range::RangeBase *UnkSlot25(const UnkSphere_80021C04 *sphere, Vector3 *motion,
                                         UnkProbeHitPart_8001E9E8 *info, UnkProbePredicate predicate,
                                         void *context);
     virtual void UnkSlot26();
@@ -68,8 +68,8 @@ class CharaColliGeneral : public CharaColliBaseCharInfo {
     virtual void UnkSlot32();
     virtual void UnkSlot33();
 
-    /* 0x40 */ Fn8040Vector3 m_position; /* name inferred from GetPosition and SetPosition */
-    /* 0x4C */ UnkRotation3 m_rotation;  /* name inferred from SetRotation */
+    /* 0x40 */ Vector3 m_position;      /* name inferred from GetPosition and SetPosition */
+    /* 0x4C */ UnkRotation3 m_rotation; /* name inferred from SetRotation */
     /* The constructor's arg3; UnkSlot7 returns it and UnkSlot33 passes it to each range's slot 18
      * after the position and the rotation. */
     /* 0x58 */ int field_0x58;

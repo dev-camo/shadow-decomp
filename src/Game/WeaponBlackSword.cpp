@@ -30,7 +30,7 @@ class BlackSword : public WeaponStickBase {
     /* Copies position and rotation into field_0x40 and field_0x4C and forwards them to
      * fn_800632E8(field_0x1C, ...). Requires a live field_0x1C model and non-null position and
      * rotation pointers. */
-    virtual void fn_8005CFF0(const Fn8040Vector3 *position, const UnkRotation3 *rotation);
+    virtual void fn_8005CFF0(const Vector3 *position, const UnkRotation3 *rotation);
     /* Advances the base stick and field_0x1C model by dt, then calls UpdateLine. Requires a live
      * field_0x1C model with usable frame-0 storage (see UpdateLine). */
     virtual void Update(float dt);
@@ -73,9 +73,9 @@ class BlackSword : public WeaponStickBase {
     static const char *s_name;
 
     /* 0x3C */ bool field_0x3C; /* set by fn_8005CF38, cleared by fn_8005CF64 */
-    /* 0x40 */ Fn8040Vector3 field_0x40;
+    /* 0x40 */ Vector3 field_0x40;
     /* 0x4C */ UnkRotation3 field_0x4C;
-    /* 0x58 */ Fn8040Vector3 m_points[7]; /* the trail's 7 points */
+    /* 0x58 */ Vector3 m_points[7]; /* the trail's 7 points */
     /* 0xAC */ Test::EffLocusMultiVtx *m_trail;
 };
 CHECK_SIZEOF(Weapon::BlackSword, 0xB0);
@@ -124,7 +124,7 @@ BlackSword::~BlackSword() {
     ReleaseTrail();
 }
 
-void BlackSword::fn_8005CFF0(const Fn8040Vector3 *position, const UnkRotation3 *rotation) {
+void BlackSword::fn_8005CFF0(const Vector3 *position, const UnkRotation3 *rotation) {
     WeaponStickBase::fn_8005CFF0(position, rotation);
     fn_800632E8(field_0x1C, position, rotation);
     field_0x40 = *position;
@@ -172,8 +172,8 @@ void BlackSword::EndAttack() {
 }
 
 void BlackSword::UpdateLine() {
-    Fn8040Vector3 start = fn_8040FB08(fn_80063234(field_0x1C, 0));
-    Fn8040Vector3 end = fn_8040FB08(fn_80063234(field_0x1C, 1));
+    Vector3 start = fn_8040FB08(fn_80063234(field_0x1C, 0));
+    Vector3 end = fn_8040FB08(fn_80063234(field_0x1C, 1));
 
     SetLine(start, end);
 
@@ -181,20 +181,20 @@ void BlackSword::UpdateLine() {
         if (!fn_8004EAC0(m_trail)) {
             m_trail = 0;
         } else {
-            Fn8040Matrix34 matrix(fn_8040B034(field_0x40));
+            Matrix34 matrix(fn_8040B034(field_0x40));
             float scale = GetScale();
 
             fn_8040B848(&matrix, field_0x4C.y);
             fn_8040B884(&matrix, field_0x4C.x);
             fn_8040B80C(&matrix, field_0x4C.z);
 
-            m_points[0] = matrix * Fn8040Vector3(0.24f, -5.05f * scale, -0.31f);
-            m_points[1] = matrix * Fn8040Vector3(0.45f, -9.08f * scale, -1.25f);
-            m_points[2] = matrix * Fn8040Vector3(0.5f, -9.44f * scale, -3.13f);
-            m_points[3] = matrix * Fn8040Vector3(0.4f, -10.7f * scale, -0.9f);
-            m_points[4] = matrix * Fn8040Vector3(-0.2f, -16.5f * scale, 2.6f);
-            m_points[5] = matrix * Fn8040Vector3(0.4f, -22.4f * scale, 2.31f);
-            m_points[6] = matrix * Fn8040Vector3(0.51f, -26.2f * scale, 1.17f);
+            m_points[0] = matrix * Vector3(0.24f, -5.05f * scale, -0.31f);
+            m_points[1] = matrix * Vector3(0.45f, -9.08f * scale, -1.25f);
+            m_points[2] = matrix * Vector3(0.5f, -9.44f * scale, -3.13f);
+            m_points[3] = matrix * Vector3(0.4f, -10.7f * scale, -0.9f);
+            m_points[4] = matrix * Vector3(-0.2f, -16.5f * scale, 2.6f);
+            m_points[5] = matrix * Vector3(0.4f, -22.4f * scale, 2.31f);
+            m_points[6] = matrix * Vector3(0.51f, -26.2f * scale, 1.17f);
         }
     }
 }

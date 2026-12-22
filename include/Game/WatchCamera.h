@@ -28,7 +28,7 @@ class Sight {
   public:
     /* Copies the position and tries to start effect 0x6A at it (the original passes the argument,
      * not the copy, to fn_80168C48); when the effect exists, it follows the copy. */
-    Sight(const Fn8040Vector3 *position);
+    Sight(const Vector3 *position);
     /* Stops the effect when it still exists. */
     ~Sight();
 
@@ -47,12 +47,12 @@ class Sight {
     void Show();
     void Hide();
     /* Copies the position. */
-    void SetPosition(const Fn8040Vector3 *position);
+    void SetPosition(const Vector3 *position);
     /* The gadget calls this every frame; its body compiles to nothing (the guard around the call
      * remains). */
     void Update() {}
 
-    /* 0x00 */ Fn8040Vector3 m_position;
+    /* 0x00 */ Vector3 m_position;
     /* Bit 3 is set while the sight is hidden. */
     /* 0x0C */ UnkBitFlags_80014E04 m_flags;
     /* 0x10 */ boost::weak_ptr<Effect::System::EffectElement> m_effect;
@@ -225,14 +225,14 @@ class SetWatchCamera : public Gadget {
     /* 0x9C */ boost::weak_ptr<PJSCamera::ExternalCameraRequest> m_cameraRequest;
     /* 0xA4 */ boost::shared_ptr<SonicteamUSA::System::Camera::CameraModeUser> m_cameraMode;
     /* Uninitialised until CanSeeTarget's first successful lock. */
-    /* 0xAC */ Fn8040Vector3 m_targetPosition;
+    /* 0xAC */ Vector3 m_targetPosition;
     /* 0xB8 */ boost::shared_ptr<Monitor> m_monitor;
     /* 0xC0 */ s32 m_sightState; /* the state of WanderSight */
     /* The fraction MoveSightToTarget moves, up to 1; set to 0 when state 3 is entered. */
     /* 0xC4 */ float m_sightSpeed;
-    /* 0xC8 */ Fn8040Vector3 m_sightVelocity;
-    /* 0xD4 */ Fn8040Vector3 m_sightGoal;
-    /* 0xE0 */ Fn8040Vector3 m_sightPosition;
+    /* 0xC8 */ Vector3 m_sightVelocity;
+    /* 0xD4 */ Vector3 m_sightGoal;
+    /* 0xE0 */ Vector3 m_sightPosition;
     /* 0xEC */ boost::shared_ptr<Sight> m_sight;
 };
 /* This layout uses 4 bytes of tail padding from Task's 8-byte alignment. */

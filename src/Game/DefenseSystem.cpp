@@ -86,9 +86,9 @@ DefenseSystem::DefenseSystem(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
     fn_802B4498(m_object2.get(), s_object2Value);
     fn_802B4510(m_object2.get(), 1);
 
-    Fn8040Vector3 above(0.0f, s_object2Height, 0.0f);
+    Vector3 above(0.0f, s_object2Height, 0.0f);
 
-    const Fn8040Vector3 &object2Position = above + m_charInfo->m_position;
+    const Vector3 &object2Position = above + m_charInfo->m_position;
     fn_802B44C8(m_object2.get(), &object2Position);
 
     m_model = fn_8015F800(RESOURCE_STAGE_GADGET, "DEFENSESYSTEM.BIN");
@@ -199,7 +199,7 @@ void DefenseSystem::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
 }
 
 void DefenseSystem::UpdateModelMatrix() {
-    Fn8040Matrix34 matrix;
+    Matrix34 matrix;
 
     fn_8040C148(&matrix, &lbl_805E0720);
     fn_8040B59C(&matrix, m_charInfo->m_position);
@@ -215,7 +215,7 @@ void DefenseSystem::UpdateModelMatrix() {
     const float step = DegreesToRadians(360.0f) / kObjectCount;
 
     for (u32 i = 0; it != m_objects.end(); ++i, ++it) {
-        Fn8040Vector3 offset(0.0f, s_objectDistance, 0.0f);
+        Vector3 offset(0.0f, s_objectDistance, 0.0f);
 
         offset = fn_8040D044(offset, step * i);
         offset = matrix * offset;

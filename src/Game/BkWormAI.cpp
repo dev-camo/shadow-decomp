@@ -203,12 +203,12 @@ float fn_8018346C(const Enemy *enemy) {
 }
 #pragma auto_inline reset
 
-void BkWormAI::fn_80183300(Fn8040Vector3 *out) {
-    Fn8040Vector3 offset(m_enemy->field_0x48 - *fn_8017C690(m_enemy));
+void BkWormAI::fn_80183300(Vector3 *out) {
+    Vector3 offset(m_enemy->field_0x48 - *fn_8017C690(m_enemy));
     offset.y = 0.0f;
     if (fn_8040CF50(offset) < fn_8018346C(m_enemy) - 50.0f) {
-        *out = *fn_8017C690(m_enemy) + fn_8040D0AC(Fn8040Vector3(0.0f, 0.0f, 50.0f),
-                                                   fn_8040EC80(0.0f, DegreesToRadians(360.0f)));
+        *out = *fn_8017C690(m_enemy) +
+               fn_8040D0AC(Vector3(0.0f, 0.0f, 50.0f), fn_8040EC80(0.0f, DegreesToRadians(360.0f)));
     } else {
         fn_8040CE74(&offset);
         fn_8040CE38(&offset, 50.0f);
@@ -241,7 +241,7 @@ void EnemyAIState_BkWormAI_WaitAppear::Enter() {
 void EnemyAIState_BkWormAI_WaitAppear::Update() {
     switch (m_ai->field_0x24) {
     case 0: {
-        const Fn8040Vector3 *position = m_ai->fn_8017C3C8();
+        const Vector3 *position = m_ai->fn_8017C3C8();
         if (m_ai->m_enemy->m_boundary.fn_801A68C0(*position) && m_ai->IsTimeUp()) {
             m_ai->field_0x74->fn_801927CC(fn_8017C690(m_ai->m_enemy), 1);
             m_ai->SetTimer(1.0f);
@@ -333,14 +333,14 @@ void EnemyAIState_BkWormAI_Move::Enter() {
     float time = fn_8040EC80(0.8f, 1.2f);
     m_ai->SetTimer(time);
     m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017E14C(), true);
-    Fn8040Vector3 destination;
+    Vector3 destination;
     m_ai->fn_80183300(&destination);
     m_ai->m_enemy->fn_8017DE10(destination);
     m_ai->field_0x24 = 0;
 }
 
 void EnemyAIState_BkWormAI_Move::Update() {
-    Fn8040Vector3 direction(m_ai->m_enemy->field_0x6C - *fn_8017C690(m_ai->m_enemy));
+    Vector3 direction(m_ai->m_enemy->field_0x6C - *fn_8017C690(m_ai->m_enemy));
     switch (m_ai->field_0x24) {
     case 0:
         if (m_ai->field_0x60.fn_8019F53C(&direction)) {
@@ -354,12 +354,12 @@ void EnemyAIState_BkWormAI_Move::Update() {
         break;
     case 1:
         if (m_ai->m_enemy->m_status->fn_8017B700()) {
-            Fn8040Vector3 position;
+            Vector3 position;
             fn_8019B000(m_ai->m_enemy, &position, -1.0f);
             m_ai->m_enemy->fn_8017DE10(position);
             /* The destination address is taken before the position lookup. */
-            const Fn8040Vector3 &target = m_ai->m_enemy->field_0x6C;
-            Fn8040Vector3 &current = *fn_8017C690(m_ai->m_enemy);
+            const Vector3 &target = m_ai->m_enemy->field_0x6C;
+            Vector3 &current = *fn_8017C690(m_ai->m_enemy);
             current = target;
             m_ai->field_0x74->fn_80192744(0);
             m_ai->field_0x28.fn_8019F9F0();

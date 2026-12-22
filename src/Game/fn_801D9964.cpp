@@ -18,7 +18,7 @@ float UnkSoundEntry_801D852C::fn_801D9BCC() const {
     return 100.0f * field_0xC;
 }
 
-extern "C" float fn_801D9964(const Fn8040Vector3 *position) {
+extern "C" float fn_801D9964(const Vector3 *position) {
     if (lbl_8057D6A0.field_0xA8.field_0xA != 0) {
         float distance0 = 9999999.0f;
         float distance1 = distance0;

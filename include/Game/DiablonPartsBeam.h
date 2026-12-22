@@ -28,7 +28,7 @@ class Beam : public PartsBase {
         STATE_FINISHED = 201
     };
 
-    Beam(PartsBase *parent, const boost::shared_ptr<Diablon> &diablon, Fn8040Matrix34 *matrix);
+    Beam(PartsBase *parent, const boost::shared_ptr<Diablon> &diablon, Matrix34 *matrix);
     virtual ~Beam();
     virtual void Update(float dt);
     virtual void OnAction(const Action &action);
@@ -37,7 +37,7 @@ class Beam : public PartsBase {
     void UpdateMatrix();
     void UpdateTargetPosition();
     void Aim();
-    bool Probe(Fn8040Vector3 &position, Fn8040Vector3 &hitVector);
+    bool Probe(Vector3 &position, Vector3 &hitVector);
     void CreateAttack();
     void ApplyAttack();
     void fn_8031C83C(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
@@ -45,20 +45,20 @@ class Beam : public PartsBase {
     void StartChargeEffect();
     void StopChargeEffect();
     /* The second vector is supplied by Probe but is unused by this function. */
-    void UpdateHitEffect(const Fn8040Vector3 &position, const Fn8040Vector3 &hitVector);
+    void UpdateHitEffect(const Vector3 &position, const Vector3 &hitVector);
     void StopHitEffect();
 
     /* 0x24 */ float m_length;
-    /* 0x28 */ Fn8040Vector3 m_direction;
-    /* 0x34 */ Fn8040Vector3 m_position;
-    /* 0x40 */ Fn8040Vector3 m_axis;
-    /* 0x4C */ Fn8040Vector3 m_targetPosition;
+    /* 0x28 */ Vector3 m_direction;
+    /* 0x34 */ Vector3 m_position;
+    /* 0x40 */ Vector3 m_axis;
+    /* 0x4C */ Vector3 m_targetPosition;
     /* 0x58 */ boost::weak_ptr< ::Effect::System::EffectElement> m_beamEffect;
     /* 0x60 */ boost::weak_ptr< ::Effect::System::EffectElement> m_chargeEffect;
     /* 0x68 */ boost::weak_ptr< ::Effect::System::EffectElement> m_hitEffect;
     /* 0x70 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> m_attack;
-    /* 0x78 */ Fn8040Matrix34 *m_sourceMatrix;
-    /* 0x7C */ Fn8040Matrix34 m_matrix;
+    /* 0x78 */ Matrix34 *m_sourceMatrix;
+    /* 0x7C */ Matrix34 m_matrix;
     /* 0xAC */ float m_elapsed;
     /* 0xB0 */ float m_aimDelay;
     /* 0xB4 */ s32 m_state;
@@ -74,7 +74,7 @@ extern "C" {
  * The return type is inferred. Allocation failure returns null. */
 Boss::Diablon::Parts::PartsBase *
 fn_8031C5C4(Boss::Diablon::Parts::PartsBase *parent,
-            const boost::shared_ptr<Boss::Diablon::Diablon> &diablon, Fn8040Matrix34 *matrix);
+            const boost::shared_ptr<Boss::Diablon::Diablon> &diablon, Matrix34 *matrix);
 }
 
 #endif

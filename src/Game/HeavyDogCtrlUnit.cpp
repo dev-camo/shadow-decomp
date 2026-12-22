@@ -109,7 +109,7 @@ bool HeavyDogCtrlUnit_GetStatus::Update(float arg) {
         m_heavyDogParam->field_0x17C = playerInfo->m_position;
     }
 
-    Fn8040Vector3 offset(m_heavyDogParam->field_0x17C - m_heavyDogParam->field_0x188);
+    Vector3 offset(m_heavyDogParam->field_0x17C - m_heavyDogParam->field_0x188);
     if (fn_8040CF50(offset) > m_heavyDogParam->m_params.field_0x40 * arg) {
         offset = fn_8040CEE8(offset) * m_heavyDogParam->m_params.field_0x40 * arg;
         m_heavyDogParam->field_0x17C = m_heavyDogParam->field_0x188 + offset;
@@ -333,7 +333,7 @@ HeavyDogCtrlUnit_RocketLauncher::HeavyDogCtrlUnit_RocketLauncher(HeavyDogVarPara
     if (m_heavyDogParam->m_charInfo && m_heavyDogParam->field_0x3C != 0) {
         if (m_heavyDogParam->field_0x13C != lbl_805F7558) {
             UnkWorld_80021B08 *world = WorldSingleton::Instance();
-            UnkSphere_80035CEC sphere(Fn8040Vector3(0.0f, 0.0f, 0.0f), 10.0f);
+            UnkSphere_80035CEC sphere(Vector3(0.0f, 0.0f, 0.0f), 10.0f);
             /* One range and the terminating entry. */
             UnkRangeDesc_80037668 ranges[2] = {{{0, &sphere}, 0x100000, m_node}};
             m_probe = fn_800C7F7C(world, boost::weak_ptr<CharInfo>(m_heavyDogParam->m_charInfo),
@@ -398,15 +398,15 @@ bool HeavyDogCtrlUnit_RocketLauncher::Update(float arg) {
 
     if (m_heavyDogParam->field_0x144[m_index].field_0x1) {
         m_heavyDogParam->field_0x144[m_index].field_0x0 = 0;
-        Fn8040Matrix34 matrix;
+        Matrix34 matrix;
         fn_80016370(&matrix, &fn_80415E70(m_heavyDogParam->field_0x3C, m_node)->matrix);
-        Fn8040Vector3 position(fn_8040FB08(&matrix));
+        Vector3 position(fn_8040FB08(&matrix));
         UnkRotation3 rotation = fn_80410204(fn_8040C55C(&matrix), 0);
         fn_80016370(&matrix, &fn_80415E70(m_heavyDogParam->field_0x3C, 4010)->matrix);
-        Fn8040Vector3 away(position - fn_8040FB08(&matrix));
+        Vector3 away(position - fn_8040FB08(&matrix));
         away = fn_8040CEE8(away) * 20.0f;
         fn_80221BA8(position, rotation, away, 0x13, m_heavyDogParam->m_params.field_0x58);
-        Fn8040Vector3 effectVector(lbl_805E07A0);
+        Vector3 effectVector(lbl_805E07A0);
         fn_801A1F54(&position, &effectVector, 0x72);
         m_effect = Effect::PJS::EffectManagerPJS::Instance()->Create(
             boost::shared_ptr<EffectLaunchInfo>(m_heavyDogParam->field_0x6C), 0xB);
@@ -425,10 +425,10 @@ bool HeavyDogCtrlUnit_RocketLauncher::Update(float arg) {
     }
     if (m_aimed && m_loaded) {
         MotionTransform *barrel = fn_80415E70(m_heavyDogParam->field_0x3C, m_node + 1);
-        Fn8040Matrix34 matrix;
+        Matrix34 matrix;
         fn_80016370(&matrix, &barrel->matrix);
         fn_8040B884(&matrix, lbl_805FAD38);
-        Fn8040Vector3 offset(0.0f, 0.0f, 0.0f);
+        Vector3 offset(0.0f, 0.0f, 0.0f);
         offset = fn_8040B67C(matrix, offset);
         UnkParams_80051D10 shot(boost::weak_ptr<CharInfo>(m_heavyDogParam->m_charInfo),
                                 m_heavyDogParam->field_0x1A8, 1, &matrix, &offset);
@@ -522,9 +522,9 @@ void HeavyDogCtrlUnit_RocketLauncher::fn_8023357C(AttackCallbackParam &param) {
  * The last launcher is aimed as soon as it aims. The target follows the node, and the entry's
  * field_0x4 gets the node's heading in the frame of node 4010, wrapped into [-pi, pi]. */
 void HeavyDogCtrlUnit_RocketLauncher::fn_803365D4(_stMtnCallbackParam &param) {
-    Fn8040Matrix34 matrix;
+    Matrix34 matrix;
     fn_80016370(&matrix, param.matrix);
-    Fn8040Vector3 position(fn_8040FB08(&matrix));
+    Vector3 position(fn_8040FB08(&matrix));
 
     //! @bug The constructor registers this callback even when it leaves m_index at -1, and the
     //! original then reads before field_0x144 here and below. Builds without SHADOW_MATCHING
@@ -546,7 +546,7 @@ void HeavyDogCtrlUnit_RocketLauncher::fn_803365D4(_stMtnCallbackParam &param) {
 
     if (m_index != m_heavyDogParam->field_0x13C - 1) {
         if (m_index == m_heavyDogParam->field_0x138 && m_aiming) {
-            Fn8040Vector3 offset(m_heavyDogParam->field_0x17C - position);
+            Vector3 offset(m_heavyDogParam->field_0x17C - position);
             float height = offset.y;
             offset.y = 0.0f;
             float limit = fn_80016260(fn_8040CF50(offset), height);
@@ -636,7 +636,7 @@ bool HeavyDogCtrlUnit_Engine::Update(float arg) {
  * translation in m_position and resets the node's matrix to a pure translation there. */
 void HeavyDogCtrlUnit_Engine::fn_8024B33C(_stMtnCallbackParam &param) {
     if (m_heavyDogParam->field_0x1A) {
-        Fn8040Matrix34 matrix;
+        Matrix34 matrix;
         fn_80016370(&matrix, param.matrix);
         m_position = fn_8040FB08(&matrix);
         fn_8040C148(&matrix, &lbl_805E0720);
@@ -652,11 +652,11 @@ void HeavyDogCtrlUnit_Engine::fn_8024B33C(_stMtnCallbackParam &param) {
  * not point against the offset from m_position to the node, backwards (with m_flag set, which
  * lets the exhaust callbacks show their effects) while it does. */
 void HeavyDogCtrlUnit_Engine::fn_8024B128(_stMtnCallbackParam &param) {
-    Fn8040Matrix34 matrix;
+    Matrix34 matrix;
     fn_80016370(&matrix, param.matrix);
-    Fn8040Vector3 nodePosition(fn_8040FB08(&matrix));
-    Fn8040Vector3 offset(nodePosition - m_position);
-    Fn8040Vector3 bossAcceleration(m_heavyDogParam->field_0x128);
+    Vector3 nodePosition(fn_8040FB08(&matrix));
+    Vector3 offset(nodePosition - m_position);
+    Vector3 bossAcceleration(m_heavyDogParam->field_0x128);
 
     float angularAcceleration = 0.0f;
     if (bossAcceleration.y > m_heavyDogParam->m_params.field_0x18) {
@@ -694,7 +694,7 @@ void HeavyDogCtrlUnit_Engine::fn_8024B128(_stMtnCallbackParam &param) {
 /* Motion callback of nodes m_node + 10 to + 12: keeps effect 0xE of the variables' launch info
  * (m_effects[0] to [2]) on the node, creating it when needed. */
 void HeavyDogCtrlUnit_Engine::fn_8024AFD4(_stMtnCallbackParam &param) {
-    Fn8040Matrix34 matrix;
+    Matrix34 matrix;
     fn_80016370(&matrix, param.matrix);
     boost::weak_ptr<EffectElement> &slot = m_effects[param.nodeId % 10];
     boost::shared_ptr<EffectElement> effect = slot.lock();
@@ -715,7 +715,7 @@ void HeavyDogCtrlUnit_Engine::fn_8024AFD4(_stMtnCallbackParam &param) {
  * (m_effects[3] and [4]) on the node while m_flag is set, creating it when needed, and stops it
  * once m_flag is clear. */
 void HeavyDogCtrlUnit_Engine::fn_8024AE34(_stMtnCallbackParam &param) {
-    Fn8040Matrix34 matrix;
+    Matrix34 matrix;
     fn_80016370(&matrix, param.matrix);
     boost::weak_ptr<EffectElement> &slot = m_effects[param.nodeId % 10 + 3];
     boost::shared_ptr<EffectElement> effect = slot.lock();
@@ -738,8 +738,8 @@ void HeavyDogCtrlUnit_Engine::fn_8024AE34(_stMtnCallbackParam &param) {
 }
 
 /* Both branches create effect 0x12 of the variables' launch info, as in the original. */
-HeavyDogCtrlUnit_Barrier::HeavyDogCtrlUnit_Barrier(HeavyDogVarParam *param,
-                                                   const Fn8040Vector3 *position, bool arg)
+HeavyDogCtrlUnit_Barrier::HeavyDogCtrlUnit_Barrier(HeavyDogVarParam *param, const Vector3 *position,
+                                                   bool arg)
     : BossCtrlUnit(param), HeavyDogCtrlUnit(param) {
     m_flag = arg;
     m_time = 0.0f;
@@ -800,7 +800,7 @@ bool HeavyDogCtrlUnit_Barrier::Update(float arg) {
     if (m_probe) {
         m_probe.reset();
     }
-    Fn8040Vector3 offset(m_heavyDogParam->field_0x194 - m_position);
+    Vector3 offset(m_heavyDogParam->field_0x194 - m_position);
     float height = fn_8000A980(offset.y);
     offset.y = 0.0f;
     if (fn_8040CF50(offset) < m_radius && height < 0.5f * m_heavyDogParam->m_params.field_0x60) {
@@ -996,7 +996,7 @@ bool HeavyDogCtrlUnit_DispEnergy::Update(float arg) {
     MotionTransform *body = fn_80415E70(m_heavyDogParam->field_0x3C, 4010);
     RwMatrix *modelling = &m_frame->modelling;
     fn_80016390(modelling, &body->matrix);
-    Fn8040Vector3 position(modelling->pos.x, modelling->pos.y, modelling->pos.z);
+    Vector3 position(modelling->pos.x, modelling->pos.y, modelling->pos.z);
     modelling->pos.x += m_heavyDogParam->field_0x48.x;
     modelling->pos.y += m_heavyDogParam->field_0x48.y;
     modelling->pos.z += m_heavyDogParam->field_0x48.z;

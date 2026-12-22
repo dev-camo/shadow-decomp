@@ -13,7 +13,7 @@ struct UnkParameters_8018ED00;
 struct UnkSoldierEntry_8018EE4C {
     UnkSoldierEntry_8018EE4C();
 
-    /* 0x00 */ Fn8040Vector3 field_0x0;
+    /* 0x00 */ Vector3 field_0x0;
     /* 0x0C */ float field_0xC;
     /* 0x10 */ float field_0x10;
     /* 0x14 */ int field_0x14;
@@ -41,7 +41,7 @@ class SoldierCommonBase : public EnemyWalkerCommon {
     virtual void fn_801A8020(SonicteamUSA::System::CharaColli::AttackCallbackParam *param) = 0;
     virtual void fn_801A84DC() = 0;
 
-    void fn_801989D4(const UnkParameters_8018ED00 &parameters, const Fn8040Vector3 &position);
+    void fn_801989D4(const UnkParameters_8018ED00 &parameters, const Vector3 &position);
     void fn_80198B5C();
     /* WaitAction_Moving::Update nests these calls in SetTimer. The compiler emits
      * both bodies immediately after Update (USA 0x80188DF4 and 0x80188E04), before the empty

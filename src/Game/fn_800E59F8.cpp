@@ -79,7 +79,7 @@ void ArtWork::Ornament::UpdateBody(float dt) {
         const char *recordName = m_crashInfo->fn_802087D8();
         UnkResourceRecord_80208848 *record = fn_80208888(m_resource, recordName);
         if (record != 0) {
-            Fn8040Vector3 position(record->field_0x10, record->field_0x14, record->field_0x18);
+            Vector3 position(record->field_0x10, record->field_0x14, record->field_0x18);
             AddVector(&position, m_charInfo->m_position);
             m_sound = fn_801D3E58(static_cast<u16>(record->field_0x8), &position, this);
         }
@@ -156,7 +156,7 @@ void ArtWork::Ornament::fn_800E5BB8(UnkGadgetOwner_800C9CD0 *owner) {
 
 void ArtWork::Ornament::fn_800E5B18() {
     if (m_model.get() != 0) {
-        Fn8040Matrix34 matrix;
+        Matrix34 matrix;
         fn_8040C148(&matrix, &lbl_805E0720);
         fn_8040B59C(&matrix, m_charInfo->m_position);
         fn_8040B848(&matrix, m_charInfo->m_rotation.y);

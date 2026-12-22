@@ -42,7 +42,7 @@ class WeaponStickBaseImpl {
     void Update(float dt);
     void StartAttack();
     void EndAttack();
-    void SetLine(const Fn8040Vector3 &start, const Fn8040Vector3 &end);
+    void SetLine(const Vector3 &start, const Vector3 &end);
     /* Tests the attack along segments interpolated from the previous line to the current one, a
      * sweep step apart (name inferred). */
     void SweepAttack();
@@ -159,7 +159,7 @@ void WeaponStickBaseImpl::Update(float dt) {
         }
 
         if (m_stick->field_0x1C != 0) {
-            Fn8040Vector3 scale(1.0f, m_scale, 1.0f);
+            Vector3 scale(1.0f, m_scale, 1.0f);
 
             fn_800631FC(m_stick->field_0x1C, 0, &scale);
         }
@@ -178,15 +178,15 @@ void WeaponStickBaseImpl::EndAttack() {
     }
 }
 
-void WeaponStickBaseImpl::SetLine(const Fn8040Vector3 &start, const Fn8040Vector3 &end) {
+void WeaponStickBaseImpl::SetLine(const Vector3 &start, const Vector3 &end) {
     m_lines[1] = m_lines[0];
     m_lines[0].start = start;
     m_lines[0].end = end;
 }
 
 void WeaponStickBaseImpl::SweepAttack() {
-    Fn8040Vector3 startMove = m_lines[0].start - m_lines[1].start;
-    Fn8040Vector3 endMove = m_lines[0].end - m_lines[1].end;
+    Vector3 startMove = m_lines[0].start - m_lines[1].start;
+    Vector3 endMove = m_lines[0].end - m_lines[1].end;
 
     /* The whole movements are scaled in place to one step's movement once the count is known. */
     int count = (int)(fn_8040CF50(endMove) / s_sweepStep.value) + 1;
@@ -200,8 +200,8 @@ void WeaponStickBaseImpl::SweepAttack() {
     float segmentLength = fn_8040D1B4(&m_lines[1].end, &m_lines[1].start);
     float lengthStep = fraction * (length - segmentLength);
 
-    Fn8040Vector3 start = m_lines[1].start;
-    Fn8040Vector3 end = m_lines[1].end;
+    Vector3 start = m_lines[1].start;
+    Vector3 end = m_lines[1].end;
 
     for (int i = 0; i < count; i++) {
         Line segment;
@@ -295,7 +295,7 @@ int WeaponStickBase::GetHitCount() const {
     return m_impl->GetHitCount();
 }
 
-void WeaponStickBase::SetLine(const Fn8040Vector3 &start, const Fn8040Vector3 &end) {
+void WeaponStickBase::SetLine(const Vector3 &start, const Vector3 &end) {
     m_impl->SetLine(start, end);
 }
 

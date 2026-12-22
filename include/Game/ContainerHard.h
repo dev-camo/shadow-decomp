@@ -81,7 +81,7 @@ class ContainerHard : public GadgetPickup::PickupBase {
     virtual ~ContainerHard();
 
     /* As ContainerNormal::SetTransform. */
-    virtual void SetTransform(const Fn8040Vector3 *position, const UnkRotation3 *rotation);
+    virtual void SetTransform(const Vector3 *position, const UnkRotation3 *rotation);
     /* As ContainerNormal::Initialize, with "ContainerHard" as m_charInfo's name, except that it
      * does not call fn_800C9DBC, so it loads the model of m_params.model as it stands (0 when
      * Create calls it, right after the constructor). It does not use owner. */
@@ -150,10 +150,10 @@ class ContainerHard : public GadgetPickup::PickupBase {
     /* 0x98 */ ContainerParams m_params;
     /* 0xA4 */ boost::weak_ptr<CharInfo> m_picker;  /* from the PickupCommand */
     /* 0xAC */ boost::weak_ptr<CharInfo> m_breaker; /* from OnAttack or a ThrowCommand */
-    /* 0xB4 */ float field_0xB4;         /* -320 after a throw or cast; scales field_0xB8 */
-    /* 0xB8 */ Fn8040Vector3 field_0xB8; /* the vector of the last of those commands */
-    /* 0xC4 */ Fn8040Vector3 m_previousPosition;
-    /* 0xD0 */ Fn8040Matrix34 m_grabMatrix;   /* the last matrix of the grab position handler */
+    /* 0xB4 */ float field_0xB4;   /* -320 after a throw or cast; scales field_0xB8 */
+    /* 0xB8 */ Vector3 field_0xB8; /* the vector of the last of those commands */
+    /* 0xC4 */ Vector3 m_previousPosition;
+    /* 0xD0 */ Matrix34 m_grabMatrix;         /* the last matrix of the grab position handler */
     /* 0x100 */ UnkBitFlags_80014E04 m_flags; /* Flag bits */
     /* 0x104 */ UnkBitFlags_80014E04 m_sweepFlags; /* passed to fn_801BFC28 */
 

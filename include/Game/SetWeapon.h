@@ -29,7 +29,7 @@ class Arms {
     /* Moves the character info and updates the models (name inferred). rotation is not const:
      * the original loads each of its components only after storing the previous one, as this
      * compiler does when the stores may change the source. */
-    void SetTransform(const Fn8040Vector3 *position, UnkRotation3 *rotation);
+    void SetTransform(const Vector3 *position, UnkRotation3 *rotation);
     /* Places the model at the character info, and the item 5 units above it unless bit 1 of
      * m_flags is set (name inferred). */
     void UpdateModels();
@@ -116,14 +116,14 @@ extern "C" {
 /* Puts the weapon item down at position, turned towards direction, and keeps it there with a
  * WeaponTask (behaviour inferred; the original name is unknown). The function at 0x80221DD0 passes
  * an item it holds. */
-void fn_8011E630(const boost::shared_ptr<Weapon::Item> &item, const Fn8040Vector3 *position,
-                 const Fn8040Vector3 *direction);
+void fn_8011E630(const boost::shared_ptr<Weapon::Item> &item, const Vector3 *position,
+                 const Vector3 *direction);
 /* Creates a weapon item of the type on the ground below position (the nearest hit of a probe 1000
  * units down, or position itself), with the given rotation, and keeps it there with a WeaponTask
  * (behaviour inferred; the original name is unknown). A breaking active stone statue passes 0x1F,
  * its position and its rotation; Stick::Stick::UpdateBody calls it twice as well (USA
  * (GUPE8P) 0x80122900 and 0x8012296C). rotation is passed on to Arms::SetTransform. */
-void fn_8011E938(int type, const Fn8040Vector3 *position, UnkRotation3 *rotation);
+void fn_8011E938(int type, const Vector3 *position, UnkRotation3 *rotation);
 }
 
 #endif

@@ -32,9 +32,9 @@ class EffectShimmer : public EffectElement {
     /* 0x104 */ float m_duration;
     /* 0x108 */ int field_0x108[2];
     /* 0x110 */ float field_0x110[2];
-    /* 0x118 */ Fn8040Vector3 m_amplitude;
-    /* 0x124 */ Fn8040Vector3 m_cycle;
-    /* 0x130 */ Fn8040Vector3 m_waveLength;
+    /* 0x118 */ Vector3 m_amplitude;
+    /* 0x124 */ Vector3 m_cycle;
+    /* 0x130 */ Vector3 m_waveLength;
     /* 0x13C */ int field_0x13C;
     /* 0x140 */ int m_alpha;
     /* 0x144 */ UnkEffectShimmerData *m_parameters;

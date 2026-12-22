@@ -70,7 +70,7 @@ struct UnkGunBeetleWeapon_80194C84 {
     /* 0x00 */ int m_state;
     /* 0x04 */ EnemyWeapon *m_weapon;
     /* 0x08 */ const UnkGunBeetleWeaponType_804C9C70 *m_type;
-    /* 0x0C */ const Fn8040Matrix34 *m_frame; // the matrix the weapon follows; none until set
+    /* 0x0C */ const Matrix34 *m_frame; // the matrix the weapon follows; none until set
     /* 0x10 */ bool m_firing;
     /* 0x14 */ float m_timer;
     /* 0x18 */ float m_sparkTime; // passed to the spark; the SparkDischarge time

@@ -5,9 +5,9 @@
 #include "Game/UnkParams_80051D10.h"
 #include "Game/WeaponBase.h"
 
-UnkParams_80051D10 fn_80069540(const Weapon::WeaponBase *weapon, Fn8040Matrix34 *matrix) {
-    Fn8040Vector3 pos(fn_8040FB08(matrix));
-    Fn8040Vector3 dir(fn_8040B618(*matrix, Fn8040Vector3(0.0f, 0.0f, 1.0f)));
+UnkParams_80051D10 fn_80069540(const Weapon::WeaponBase *weapon, Matrix34 *matrix) {
+    Vector3 pos(fn_8040FB08(matrix));
+    Vector3 dir(fn_8040B618(*matrix, Vector3(0.0f, 0.0f, 1.0f)));
     boost::shared_ptr<CharInfo> owner(weapon->GetOwner().lock());
     int side;
     if (owner.get() != 0 && owner->field_0x5C == 1) {
@@ -18,10 +18,10 @@ UnkParams_80051D10 fn_80069540(const Weapon::WeaponBase *weapon, Fn8040Matrix34 
     return UnkParams_80051D10(weapon->GetOwner(), side, pos, dir);
 }
 
-UnkParams_80051D10 fn_80069424(const Weapon::WeaponBase *weapon, Fn8040Matrix34 *matrix,
-                               const Fn8040Vector3 &arg) {
-    Fn8040Vector3 pos(fn_8040FB08(matrix));
-    Fn8040Vector3 dir(fn_8040B618(*matrix, Fn8040Vector3(0.0f, 0.0f, 1.0f)));
+UnkParams_80051D10 fn_80069424(const Weapon::WeaponBase *weapon, Matrix34 *matrix,
+                               const Vector3 &arg) {
+    Vector3 pos(fn_8040FB08(matrix));
+    Vector3 dir(fn_8040B618(*matrix, Vector3(0.0f, 0.0f, 1.0f)));
     boost::shared_ptr<CharInfo> owner(weapon->GetOwner().lock());
     int side;
     if (owner.get() != 0 && owner->field_0x5C == 1) {
@@ -33,15 +33,15 @@ UnkParams_80051D10 fn_80069424(const Weapon::WeaponBase *weapon, Fn8040Matrix34 
 }
 
 UnkParams_80051D10::UnkParams_80051D10(const boost::weak_ptr<CharInfo> &owner, int arg2,
-                                       const Fn8040Vector3 &position,
-                                       const Fn8040Vector3 &direction, const Fn8040Vector3 &arg4)
+                                       const Vector3 &position, const Vector3 &direction,
+                                       const Vector3 &arg4)
     : m_owner(owner), m_target(), field_0x10(position), field_0x1C(direction), field_0x28(arg4),
       field_0x34(arg2) {}
 
-UnkParams_80051D10 fn_80069298(const Weapon::WeaponBase *weapon, Fn8040Matrix34 *matrix,
-                               const Fn8040Vector3 &arg, const Fn8040Vector3 &target) {
-    Fn8040Vector3 pos(fn_8040FB08(matrix));
-    Fn8040Vector3 dir(fn_8040CEE8(target - pos));
+UnkParams_80051D10 fn_80069298(const Weapon::WeaponBase *weapon, Matrix34 *matrix,
+                               const Vector3 &arg, const Vector3 &target) {
+    Vector3 pos(fn_8040FB08(matrix));
+    Vector3 dir(fn_8040CEE8(target - pos));
     boost::shared_ptr<CharInfo> owner(weapon->GetOwner().lock());
     int side;
     if (owner.get() != 0 && owner->field_0x5C == 1) {
@@ -54,16 +54,16 @@ UnkParams_80051D10 fn_80069298(const Weapon::WeaponBase *weapon, Fn8040Matrix34 
 
 UnkParams_80051D10::UnkParams_80051D10(const boost::weak_ptr<CharInfo> &owner,
                                        const boost::shared_ptr<Weapon::LockonTarget> &target,
-                                       int arg2, const Fn8040Vector3 &position,
-                                       const Fn8040Vector3 &direction, const Fn8040Vector3 &arg4)
+                                       int arg2, const Vector3 &position, const Vector3 &direction,
+                                       const Vector3 &arg4)
     : m_owner(owner), m_target(target), field_0x10(position), field_0x1C(direction),
       field_0x28(arg4), field_0x34(arg2) {}
 
-UnkParams_80051D10 fn_800690E4(const Weapon::WeaponBase *weapon, Fn8040Matrix34 *matrix,
+UnkParams_80051D10 fn_800690E4(const Weapon::WeaponBase *weapon, Matrix34 *matrix,
                                const boost::shared_ptr<Weapon::LockonTarget> &target) {
-    Fn8040Vector3 velocity;
-    Fn8040Vector3 pos(fn_8040FB08(matrix));
-    Fn8040Vector3 dir(fn_8040B618(*matrix, Fn8040Vector3(0.0f, 0.0f, 1.0f)));
+    Vector3 velocity;
+    Vector3 pos(fn_8040FB08(matrix));
+    Vector3 dir(fn_8040B618(*matrix, Vector3(0.0f, 0.0f, 1.0f)));
     boost::shared_ptr<CharInfo> owner(weapon->GetOwner().lock());
     int side;
     if (owner.get() != 0 && owner->field_0x5C == 1) {

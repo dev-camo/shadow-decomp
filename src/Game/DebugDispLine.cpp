@@ -29,11 +29,11 @@ void DebugDispLine::Render(const Line &segment, const UnkDebugColor_802E0E84 &co
     RpClump *const clump = lbl_805F06E4;
     RwFrame *frame = static_cast<RwFrame *>(clump->object.parent);
 
-    Fn8040Vector3 direction = segment.end - segment.start;
+    Vector3 direction = segment.end - segment.start;
     RwV3d scale;
     scale.x = scale.y = width;
     scale.z = fn_8040D1B4(&segment.start, &segment.end);
-    Fn8040Vector3 midpoint = (segment.start + segment.end) * 0.5f;
+    Vector3 midpoint = (segment.start + segment.end) * 0.5f;
 
     RwV3d position = ToRwV3d(midpoint);
     fn_804875B0(frame, &position, rwCOMBINEREPLACE);

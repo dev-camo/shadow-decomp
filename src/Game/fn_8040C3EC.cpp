@@ -7,8 +7,8 @@
 #include "Game/fn_8040C908.h"
 #include "Game/fn_8040CAB4.h"
 
-Fn8040Vector4 lbl_805E0780(0.0f, 0.0f, 0.0f, 0.0f);
-Fn8040Vector4 lbl_805E0790(0.0f, 0.0f, 0.0f, 1.0f);
+Quat lbl_805E0780(0.0f, 0.0f, 0.0f, 0.0f);
+Quat lbl_805E0790(0.0f, 0.0f, 0.0f, 1.0f);
 
 static const int nextIndex[3] = {1, 2, 0};
 
@@ -18,32 +18,31 @@ static const int nextIndex[3] = {1, 2, 0};
  * block and reproduces the original dot-product load / saved-register move interleave (without it,
  * 13 words differ in fn_8040C3EC); fn_8040C958 and fn_8040CA84 remain byte-identical with it.
  * Revisit if the original quaternion interface is recovered. */
-static inline float QuatDot(const Fn8040Vector4 *a, const Fn8040Vector4 *b) {
+static inline float QuatDot(const Quat *a, const Quat *b) {
     return a->x * b->x + a->y * b->y + a->z * b->z + a->w * b->w;
 }
 
 extern "C" {
 
-void fn_8040CAB4(Fn8040Vector4 *destination, const Fn8040Vector4 *input) {
+void fn_8040CAB4(Quat *destination, const Quat *input) {
     destination->x += input->x;
     destination->y += input->y;
     destination->z += input->z;
     destination->w += input->w;
 }
 
-float fn_8040CA84(const Fn8040Vector4 *vector) {
+float fn_8040CA84(const Quat *vector) {
     return QuatDot(vector, vector);
 }
 
-Fn8040Vector4 fn_8040CA10(const Fn8040Vector4 *left, const Fn8040Vector4 *right) {
-    return Fn8040Vector4(
-        left->w * right->x + left->x * right->w + left->y * right->z - left->z * right->y,
-        left->w * right->y + left->y * right->w + left->z * right->x - left->x * right->z,
-        left->w * right->z + left->z * right->w + left->x * right->y - left->y * right->x,
-        left->w * right->w - left->x * right->x - left->y * right->y - left->z * right->z);
+Quat fn_8040CA10(const Quat *left, const Quat *right) {
+    return Quat(left->w * right->x + left->x * right->w + left->y * right->z - left->z * right->y,
+                left->w * right->y + left->y * right->w + left->z * right->x - left->x * right->z,
+                left->w * right->z + left->z * right->w + left->x * right->y - left->y * right->x,
+                left->w * right->w - left->x * right->x - left->y * right->y - left->z * right->z);
 }
 
-void fn_8040C958(Fn8040Vector4 *value) {
+void fn_8040C958(Quat *value) {
     float squared = QuatDot(value, value);
     if (squared >= 1.0e-5f) {
         float inverse = 1.0f / std::sqrt(squared);
@@ -56,34 +55,33 @@ void fn_8040C958(Fn8040Vector4 *value) {
     }
 }
 
-Fn8040Vector4 fn_8040C924(const Fn8040Vector4 *input, float scale) {
-    return Fn8040Vector4(input->x * scale, input->y * scale, input->z * scale, input->w * scale);
+Quat fn_8040C924(const Quat *input, float scale) {
+    return Quat(input->x * scale, input->y * scale, input->z * scale, input->w * scale);
 }
 
-void fn_8040C908(Fn8040Vector4 *result) {
+void fn_8040C908(Quat *result) {
     result->x = 0.0f;
     result->y = 0.0f;
     result->z = 0.0f;
     result->w = 1.0f;
 }
 
-Fn8040Vector4 fn_8040C874(const Fn8040Vector3 *axis, float angle) {
+Quat fn_8040C874(const Vector3 *axis, float angle) {
     float sine;
     float cosine;
-    Fn8040Vector3 unitAxis = fn_8040CEE8(*axis);
+    Vector3 unitAxis = fn_8040CEE8(*axis);
     fn_80031568(&sine, &cosine, 0.5f * angle);
-    return Fn8040Vector4(sine * unitAxis.x, sine * unitAxis.y, sine * unitAxis.z, cosine);
+    return Quat(sine * unitAxis.x, sine * unitAxis.y, sine * unitAxis.z, cosine);
 }
 
-Fn8040Vector4 fn_8040C55C(Fn8040Matrix34 *matrix) {
+Quat fn_8040C55C(Matrix34 *matrix) {
     float trace = fn_8040C168(matrix, 0, 0) + fn_8040C168(matrix, 1, 1) + fn_8040C168(matrix, 2, 2);
     if (trace > 0.0f) {
         float root = std::sqrt(1.0f + trace);
         float scale = 0.5f / root;
-        return Fn8040Vector4(scale * (fn_8040C168(matrix, 2, 1) - fn_8040C168(matrix, 1, 2)),
-                             scale * (fn_8040C168(matrix, 0, 2) - fn_8040C168(matrix, 2, 0)),
-                             scale * (fn_8040C168(matrix, 1, 0) - fn_8040C168(matrix, 0, 1)),
-                             0.5f * root);
+        return Quat(scale * (fn_8040C168(matrix, 2, 1) - fn_8040C168(matrix, 1, 2)),
+                    scale * (fn_8040C168(matrix, 0, 2) - fn_8040C168(matrix, 2, 0)),
+                    scale * (fn_8040C168(matrix, 1, 0) - fn_8040C168(matrix, 0, 1)), 0.5f * root);
     } else {
         int i = 0;
         if (fn_8040C168(matrix, 1, 1) > fn_8040C168(matrix, 0, 0)) {
@@ -103,12 +101,12 @@ Fn8040Vector4 fn_8040C55C(Fn8040Matrix34 *matrix) {
         }
         components[j] = root * (fn_8040C168(matrix, i, j) + fn_8040C168(matrix, j, i));
         components[k] = root * (fn_8040C168(matrix, i, k) + fn_8040C168(matrix, k, i));
-        return Fn8040Vector4(components[0], components[1], components[2],
-                             root * (fn_8040C168(matrix, k, j) - fn_8040C168(matrix, j, k)));
+        return Quat(components[0], components[1], components[2],
+                    root * (fn_8040C168(matrix, k, j) - fn_8040C168(matrix, j, k)));
     }
 }
 
-Fn8040Vector4 fn_8040C3EC(const Fn8040Vector4 *from, const Fn8040Vector4 *to, float t) {
+Quat fn_8040C3EC(const Quat *from, const Quat *to, float t) {
     float dot = QuatDot(from, to);
     float fromWeight;
     float toWeight = 1.0f;
@@ -127,9 +125,8 @@ Fn8040Vector4 fn_8040C3EC(const Fn8040Vector4 *from, const Fn8040Vector4 *to, fl
         toWeight *= t;
     }
 
-    return Fn8040Vector4(
-        fromWeight * from->x + toWeight * to->x, fromWeight * from->y + toWeight * to->y,
-        fromWeight * from->z + toWeight * to->z, fromWeight * from->w + toWeight * to->w);
+    return Quat(fromWeight * from->x + toWeight * to->x, fromWeight * from->y + toWeight * to->y,
+                fromWeight * from->z + toWeight * to->z, fromWeight * from->w + toWeight * to->w);
 }
 
 } // extern "C"

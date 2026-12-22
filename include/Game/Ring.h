@@ -58,8 +58,8 @@ struct UnkRingElement_8011464C {
      * probe's UnkSlot1 with -1 when there is a probe and clears bit 3 (name inferred). */
     void UpdateSuspension(float dt);
 
-    /* 0x00 */ Fn8040Vector3 m_position;
-    /* 0x0C */ Fn8040Vector3 field_0xC; /* set to the clear value by CreateRings; not read here */
+    /* 0x00 */ Vector3 m_position;
+    /* 0x0C */ Vector3 field_0xC;       /* set to the clear value by CreateRings; not read here */
     /* 0x18 */ UnkRotation3 m_rotation; /* only y is used: the angle the ring is drawn at */
     /* 0x24 */ float m_phase;           /* the angle of the sine that turns the ring */
     /* 0x28 */ float field_0x28;        /* cleared by the constructor; not read here */

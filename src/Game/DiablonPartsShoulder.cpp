@@ -24,10 +24,9 @@ static const UnkDiablonModelDesc_80501B38 s_modelDesc = {
  * which uses the float after the one that the diablon's field_0x60 points to as the time-scale
  * source, so that float must exist; the effect keeps the matrix of node 0 and that time-scale
  * storage as its sources, so both must stay valid while the effect uses them. */
-Shoulder::Shoulder(PartsBase *parent, const boost::shared_ptr<Diablon> &diablon,
-                   Fn8040Matrix34 *matrix)
+Shoulder::Shoulder(PartsBase *parent, const boost::shared_ptr<Diablon> &diablon, Matrix34 *matrix)
     : ModelBase(parent, "Shoulder", diablon, &s_modelDesc, matrix) {
-    Fn8040Matrix34 *nodeMatrix = fn_802DA7B8(0);
+    Matrix34 *nodeMatrix = fn_802DA7B8(0);
     m_effect = diablon->m_effect->fn_802DC998(nodeMatrix, 5);
     m_state = STATE_BARRIER_OFF_START;
 }
@@ -81,7 +80,7 @@ void Shoulder::EnterBarrierOn() {
     if (fn_802DA800() != 1) {
         fn_802DA880(1, 0.0f);
     }
-    Fn8040Matrix34 *nodeMatrix = fn_802DA7B8(0);
+    Matrix34 *nodeMatrix = fn_802DA7B8(0);
     m_barrierEffect1 = m_diablon->m_effect->fn_802DC998(nodeMatrix, 7);
     m_barrierEffect2 = m_diablon->m_effect->fn_802DC998(nodeMatrix, 0xE);
     fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7E3E, &m_diablon->m_position, 0,
@@ -116,6 +115,6 @@ void Shoulder::EnterBarrierOff() {
 
 extern "C" Boss::Diablon::Parts::PartsBase *
 fn_802D86B4(Boss::Diablon::Parts::PartsBase *parent,
-            const boost::shared_ptr<Boss::Diablon::Diablon> &diablon, Fn8040Matrix34 *matrix) {
+            const boost::shared_ptr<Boss::Diablon::Diablon> &diablon, Matrix34 *matrix) {
     return new Boss::Diablon::Parts::Shoulder(parent, diablon, matrix);
 }

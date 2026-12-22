@@ -132,7 +132,7 @@ struct BossSonicWork {
     /* Movement goal chosen by Move (role inferred). In state 2, fn_802949EC subtracts the
      * character's position from this point (USA 0x80294A18) and uses the horizontal direction
      * for AccelerateInputCommand (0x80294A98). */
-    /* 0x30 */ Fn8040Vector3 field_0x30;
+    /* 0x30 */ Vector3 field_0x30;
     /* 0x3C */ boost::scoped_ptr<UnkObject_8033A8B4> field_0x3C;
 };
 CHECK_OFFSETOF(BossSonicWork, m_npc, 0x10);

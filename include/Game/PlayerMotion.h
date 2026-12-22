@@ -29,11 +29,11 @@ struct UnkMotionRecord_800AAB74 {
     UnkMotionRecord_800AAB74();
     void fn_800AAB78();
 
-    /* 0x00 */ Fn8040Matrix34 *field_0x0;
-    /* 0x04 */ Fn8040Vector3 field_0x4;
-    /* 0x10 */ Fn8040Vector3 field_0x10;
-    /* 0x1C */ Fn8040Vector3 field_0x1C;
-    /* 0x28 */ Fn8040Vector3 field_0x28;
+    /* 0x00 */ Matrix34 *field_0x0;
+    /* 0x04 */ Vector3 field_0x4;
+    /* 0x10 */ Vector3 field_0x10;
+    /* 0x1C */ Vector3 field_0x1C;
+    /* 0x28 */ Vector3 field_0x28;
     /* 0x34 */ bool field_0x34;
     /* 0x35 */ bool field_0x35;
 };
@@ -59,7 +59,7 @@ class PlayerMotion : public Task {
     virtual void fn_8006C090(int arg0) {}
     virtual void fn_8006C094(const UnkModelCommand_804CD558 &arg0, float arg1) {}
     virtual void fn_8006C098(int arg0) {}
-    virtual void fn_8006C09C(int arg0, const Fn8040Matrix34 &matrix) {}
+    virtual void fn_8006C09C(int arg0, const Matrix34 &matrix) {}
     virtual void fn_8006C09C(int arg0, const boost::function1<void, IKEventArgs &> &callback) {}
     virtual void fn_8006C0A4(int arg0, float arg1) {}
     virtual float fn_8006C0A8(int arg0) {
@@ -97,8 +97,8 @@ class PlayerMotion : public Task {
     /* Unrecovered storage; no object composition is inferred for this interval. */
     /* 0x064 */ u8 field_0x64[0xC];
     /* ShadowMotion supplies these two matrix addresses to the record array. */
-    /* 0x070 */ Fn8040Matrix34 field_0x70;
-    /* 0x0A0 */ Fn8040Matrix34 field_0xA0;
+    /* 0x070 */ Matrix34 field_0x70;
+    /* 0x0A0 */ Matrix34 field_0xA0;
     /* 0x0D0 */ UnkMotionRecord_800AAB74 field_0xD0[14];
     /* 0x3E0 */ unsigned int field_0x3E0;
     /* Neither PlayerMotion's constructor nor ShadowMotion's sets field_0x3E4. Of the stores with

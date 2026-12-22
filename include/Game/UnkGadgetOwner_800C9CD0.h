@@ -17,7 +17,7 @@ struct UnkOwnerRecord_800C9D24 {
     /* Zeroes every member (0x800CB1B0). */
     UnkOwnerRecord_800C9D24();
 
-    /* 0x00 */ Fn8040Vector3 position;
+    /* 0x00 */ Vector3 position;
     /* 0x0C */ UnkRotation3 rotation; /* degrees; fn_800C9ED4 converts them to radians */
     /* 0x18 */ u32 flags;
     /* When bit 0x40000000 of flags is set and the record has parameters, fn_800C9BE8 passes

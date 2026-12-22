@@ -74,7 +74,7 @@ class Enemy : public EnemyParamObjBase,
     /* Copies vector into field_0x6C. Defined in the class: the original calls it out of line, and
      * the DOL keeps the EggPawnAI file's copy (0x8017DE10, USA), which follows its first caller
      * there. */
-    void fn_8017DE10(const Fn8040Vector3 &vector) {
+    void fn_8017DE10(const Vector3 &vector) {
         field_0x6C = vector;
     }
 
@@ -92,16 +92,16 @@ class Enemy : public EnemyParamObjBase,
     /* 0x30 */ boost::shared_ptr<EnemyCharInfo> m_charInfo;
     /* 0x38 */ boost::weak_ptr<EnemyCharInfo> field_0x38;
     /* 0x40 */ boost::weak_ptr<CharInfo> field_0x40;
-    /* 0x48 */ Fn8040Vector3 field_0x48;
-    /* 0x54 */ Fn8040Vector3 field_0x54;
+    /* 0x48 */ Vector3 field_0x48;
+    /* 0x54 */ Vector3 field_0x54;
     /* FlyerCommonBase::fn_80193790 passes it to Unk801A6844::fn_801A6688 as the rotation. */
     /* 0x60 */ UnkRotation3 field_0x60;
-    /* 0x6C */ Fn8040Vector3 field_0x6C;
-    /* 0x78 */ Fn8040Vector3 field_0x78;
+    /* 0x6C */ Vector3 field_0x6C;
+    /* 0x78 */ Vector3 field_0x78;
     /* 0x84 */ UnkRotation3 field_0x84;
     // Actual uninitialized region; field types remain unmapped, not alignment padding.
     /* 0x90 */ unsigned char field_0x90[0xC];
-    /* 0x9C */ Fn8040Vector3 field_0x9C;
+    /* 0x9C */ Vector3 field_0x9C;
     /* 0xA8 */ Unk8018A374 m_boundary;
     /* 0xEC */ float field_0xEC;
     /* 0xF0 */ float field_0xF0;
@@ -129,7 +129,7 @@ inline float fn_8017C3B0(Enemy *enemy) {
     return *enemy->m_charInfo->field_0x60;
 }
 UnkRotation3 *fn_8017C684(Enemy *enemy);
-Fn8040Vector3 *fn_8017C690(Enemy *enemy);
+Vector3 *fn_8017C690(Enemy *enemy);
 /* Returns the address of the word at 0x30 of m_charInfo's object (0x80193714, behaviour from its
  * body), the rotation order that FlyerCommonBase::fn_80193460 passes to fn_8040F16C. */
 s32 *fn_80193714(Enemy *enemy);
@@ -141,19 +141,19 @@ inline boost::weak_ptr<EnemyCharInfo> fn_8017D014(Enemy *enemy) {
  * Defined here: the DOL keeps the BkWingSmallAI file's copy (0x80181F0C, USA), which follows its
  * first caller there. The body calls the shared pointer's operator->, so the function is not
  * expanded at its callers. */
-inline Fn8040Vector3 *fn_80181F0C(Enemy *enemy) {
+inline Vector3 *fn_80181F0C(Enemy *enemy) {
     return &enemy->m_charInfo->field_0x9C;
 }
 /* Returns the address of the vector at 0x18 of the character info (behaviour from its body).
  * Defined here: the DOL's only copy is in the EggPierrotAI file (0x8028F324, USA (GUPE8P)),
  * after its first caller there; like fn_80181F0C it calls the shared pointer's operator->. */
-inline Fn8040Vector3 *fn_8028F324(Enemy *enemy) {
+inline Vector3 *fn_8028F324(Enemy *enemy) {
     return &enemy->m_charInfo->field_0x18;
 }
 /* Returns the address of the vector at 0x6C of the character info (behaviour from its body).
  * Defined here: the DOL's only copy is in the EnemyStatusCommon file (0x801A89F0, USA), after its
  * first caller there; like fn_80181F0C it calls the shared pointer's operator->. */
-inline Fn8040Vector3 *fn_801A89F0(Enemy *enemy) {
+inline Vector3 *fn_801A89F0(Enemy *enemy) {
     return &enemy->m_charInfo->field_0x6C;
 }
 /* Returns the second float that the word at 0x60 of the m_charInfo object points to (USA
@@ -161,10 +161,10 @@ inline Fn8040Vector3 *fn_801A89F0(Enemy *enemy) {
 float fn_8018F860(Enemy *enemy);
 /* Returns the matrix that fn_800193B8 builds from rotation and order (USA 0x8018F870, behaviour
  * from its body). */
-Fn8040Matrix34 fn_8018F870(const UnkRotation3 *rotation, int order);
+Matrix34 fn_8018F870(const UnkRotation3 *rotation, int order);
 float fn_8018346C(const Enemy *enemy);
 /* Returns &enemy->field_0x48 (behaviour from its body). */
-Fn8040Vector3 *fn_80198BD8(Enemy *enemy);
+Vector3 *fn_80198BD8(Enemy *enemy);
 /* Play sound `id` through the sound manager, passing the m_charInfo object as its position when
  * `flag` is set (behaviour inferred). fn_8019A954 first returns when field_0xFC already holds
  * the word at USA 0x8057D730 less field_0x2C, and otherwise stores that value. */
@@ -191,7 +191,7 @@ void fn_8019AAD4(Enemy *enemy, float value);
 /* Returns center plus a random offset (behaviour inferred from the body, which draws a length
  * between half of range and range and an angle, and corrects a point that m_boundary.fn_801A6944
  * rejects). */
-Fn8040Vector3 fn_8019AADC(Enemy *enemy, const Fn8040Vector3 *center, float range);
+Vector3 fn_8019AADC(Enemy *enemy, const Vector3 *center, float range);
 /* Stores in field_0x40 the character info that fn_800A8A7C returns for fn_8017C690's position and
  * returns whether it locks to a non-null pointer whose m_position m_boundary.fn_801A68C0 accepts
  * (behaviour from its body). */
@@ -199,31 +199,31 @@ bool fn_8019AF04(Enemy *enemy);
 /* Stores in out field_0x48 plus (0, 0, length) turned by a random angle (fn_8040D0AC), where
  * length is random up to range when range is above 0 and below fn_8018346C's value, and up to
  * that value otherwise (behaviour from its body). */
-void fn_8019B000(const Enemy *enemy, Fn8040Vector3 *out, float range);
+void fn_8019B000(const Enemy *enemy, Vector3 *out, float range);
 /* Returns the length of the enemy's position (fn_8017C690) minus target with the y component
  * replaced by 0.0f (behaviour from its body). */
-float fn_8019B298(Enemy *enemy, const Fn8040Vector3 *target);
+float fn_8019B298(Enemy *enemy, const Vector3 *target);
 /* Stores in field_0x84 the pitch and yaw that fn_8040F760 gives for direction, and 0.0f. */
-void fn_8019B0B0(Enemy *enemy, const Fn8040Vector3 *direction);
+void fn_8019B0B0(Enemy *enemy, const Vector3 *direction);
 /* Copies rotation into field_0x84 and stores in field_0x78 the vector (0, 0, -1) transformed by
  * the matrix that fn_8001E070 builds from it in order 2 (behaviour from its body). */
 void fn_8019B0F8(Enemy *enemy, const UnkRotation3 *rotation);
 /* Returns fn_80016260 of direction's x and z (behaviour from its body). The reference is inferred:
  * EnemyStatusCommon::fn_801A8020 passes the address of fn_80016284's result directly, without a
  * copy. */
-float fn_8019B1D8(Enemy *enemy, const Fn8040Vector3 &direction);
+float fn_8019B1D8(Enemy *enemy, const Vector3 &direction);
 /* The y angle of fn_8017C684 minus the angle that fn_8019B1D8 gives for direction (fn_80016260 of
  * its x and z), wrapped by fn_8040E99C (behaviour from its body). */
-float fn_8019B184(Enemy *enemy, const Fn8040Vector3 *direction);
+float fn_8019B184(Enemy *enemy, const Vector3 *direction);
 /* Returns the squared length (fn_8040CF2C) of the enemy's position (fn_8017C690) minus point
  * (behaviour from its body). */
-float fn_8019B200(Enemy *enemy, const Fn8040Vector3 *point);
+float fn_8019B200(Enemy *enemy, const Vector3 *point);
 /* Returns the distance from the enemy's position (fn_8017C690) to point (behaviour from its
  * body). */
-float fn_8019B24C(Enemy *enemy, const Fn8040Vector3 *point);
+float fn_8019B24C(Enemy *enemy, const Vector3 *point);
 /* The length of the x and z components of the enemy's position (fn_8017C690) minus target
  * (behaviour from its body). */
-float fn_8019B298(Enemy *enemy, const Fn8040Vector3 *target);
+float fn_8019B298(Enemy *enemy, const Vector3 *target);
 
 /* Returns the address of field_0x60. The const result is inferred from read-only uses and
  * the load of y before the vector constructor in the hover updates. Four calls in the original

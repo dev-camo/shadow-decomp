@@ -30,7 +30,7 @@ namespace Parts {
  * factory allocates 0x60 bytes. */
 class Charge : public PartsBase {
   public:
-    Charge(PartsBase *parent, const boost::shared_ptr<Diablon> &diablon, Fn8040Matrix34 *matrix);
+    Charge(PartsBase *parent, const boost::shared_ptr<Diablon> &diablon, Matrix34 *matrix);
     virtual ~Charge();
     virtual void Update(float dt);
     virtual void OnAction(const Action &action);
@@ -38,7 +38,7 @@ class Charge : public PartsBase {
     void StopLevelEffect();
 
     /* The matrix that the effects follow (Body's node 7). */
-    /* 0x24 */ Fn8040Matrix34 *m_matrix;
+    /* 0x24 */ Matrix34 *m_matrix;
     /* The time charged towards the next level, in seconds. */
     /* 0x28 */ float m_timer;
     /* The level effect id that Update last selected from s_levelEffectIds (-1 at first). It is
@@ -67,7 +67,7 @@ extern "C" {
  * allocation fails). The return type and pointer spellings are inferred. */
 Boss::Diablon::Parts::PartsBase *
 fn_802D7B64(Boss::Diablon::Parts::PartsBase *parent,
-            const boost::shared_ptr<Boss::Diablon::Diablon> &diablon, Fn8040Matrix34 *matrix);
+            const boost::shared_ptr<Boss::Diablon::Diablon> &diablon, Matrix34 *matrix);
 }
 
 #endif

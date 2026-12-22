@@ -140,13 +140,13 @@ void FootingMovable::UpdateLoopPathStart(float dt) {
 }
 
 void FootingMovable::UpdateNormal(float dt) {
-    Fn8040Vector3 end(m_params.param0, m_params.param1, m_params.param2);
+    Vector3 end(m_params.param0, m_params.param1, m_params.param2);
 
     /* Adds the start to the offset and subtracts it again, as the original does (it calls
      * fn_8040CFF8 and then fn_8040CD74). */
     fn_8040CFF8(&end, &m_start);
 
-    Fn8040Vector3 direction = end - m_start;
+    Vector3 direction = end - m_start;
     float halfLength = 0.5f * fn_8040CF50(direction);
 
     direction = fn_8040CEE8(direction);
@@ -188,7 +188,7 @@ void FootingMovable::UpdateOneWay(float dt) {
         m_angle = 1.0f;
     }
 
-    Fn8040Vector3 offset(m_params.param0, m_params.param1, m_params.param2);
+    Vector3 offset(m_params.param0, m_params.param1, m_params.param2);
 
     fn_8040CE38(&offset, m_angle);
     m_charInfo->m_position = m_start + offset;
@@ -259,13 +259,13 @@ void FootingMovable::UpdateNormalPause(float dt) {
 void FootingMovable::MoveNormalSync(float time) {
     m_angle = 0.05f * (m_params.spd * (20.0f * time)) + m_angleOffset;
 
-    Fn8040Vector3 end(m_params.param0, m_params.param1, m_params.param2);
+    Vector3 end(m_params.param0, m_params.param1, m_params.param2);
 
     /* Adds the start to the offset and subtracts it again, as the original does (it calls
      * fn_8040CFF8 and then fn_8040CD74). */
     fn_8040CFF8(&end, &m_start);
 
-    Fn8040Vector3 direction = end - m_start;
+    Vector3 direction = end - m_start;
     float halfLength = 0.5f * fn_8040CF50(direction);
 
     direction = fn_8040CEE8(direction);
@@ -374,8 +374,8 @@ void FootingMovable::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
 
     UpdateModelMatrix();
 
-    Fn8040Vector3 start = m_charInfo->m_position;
-    Fn8040Vector3 end(m_params.param0, m_params.param1, m_params.param2);
+    Vector3 start = m_charInfo->m_position;
+    Vector3 end(m_params.param0, m_params.param1, m_params.param2);
 
     fn_8040CFF8(&end, &start);
     fn_802E0B58(Line(start, end), lbl_805F06D8);
@@ -439,7 +439,7 @@ void FootingMovable::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
 
 void FootingMovable::UpdateModelMatrix() {
     if (m_model.get() != 0) {
-        Fn8040Matrix34 matrix;
+        Matrix34 matrix;
 
         fn_8040C148(&matrix, &lbl_805E0720);
         fn_8040B59C(&matrix, m_charInfo->m_position);
@@ -453,12 +453,12 @@ void FootingMovable::UpdateModelMatrix() {
 void FootingMovable::MovePause(float dt) {
     m_angle += dt * (20.0f * m_params.acc);
 
-    Fn8040Vector3 offset(m_params.param0, m_params.param1, m_params.param2);
+    Vector3 offset(m_params.param0, m_params.param1, m_params.param2);
     /* Matching workaround: end is never read. The original computes it all the same (the calls
-     * to fn_8040CDD0 and the Fn8040Vector3 copy constructor at USA (GUPE8P) 0x80149E60 and
+     * to fn_8040CDD0 and the Vector3 copy constructor at USA (GUPE8P) 0x80149E60 and
      * 0x80149E6C); without it the function is 93 words with two calls fewer instead of 100.
      * Revisit when the original's use of end is understood. */
-    Fn8040Vector3 end = m_start + offset;
+    Vector3 end = m_start + offset;
     float halfLength = 0.5f * fn_8040CF50(offset);
 
     offset = fn_8040CEE8(offset);

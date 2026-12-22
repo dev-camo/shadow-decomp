@@ -31,9 +31,9 @@ static const int kModelEntry = 0xC;
  * which both queue functions call with their matrix, and 0x80357484, which the list's allocator
  * calls to copy an element; the bare matrix type would need neither. */
 struct KageEntry {
-    KageEntry(const Fn8040Matrix34 &matrix_);
+    KageEntry(const Matrix34 &matrix_);
 
-    /* 0x00 */ Fn8040Matrix34 matrix;
+    /* 0x00 */ Matrix34 matrix;
 };
 CHECK_SIZEOF(KageEntry, 0x30);
 
@@ -63,7 +63,7 @@ CHECK_SIZEOF(KageTask, 0x48);
 
 KageTask *s_task;
 
-KageEntry::KageEntry(const Fn8040Matrix34 &matrix_) : matrix(matrix_) {}
+KageEntry::KageEntry(const Matrix34 &matrix_) : matrix(matrix_) {}
 
 KageTask::KageTask() : Task(UnkTaskManager_8001C4F8::Instance()->GetLayer(6)) {
     m_name = "Kage";
@@ -127,12 +127,12 @@ void fn_803566B0(void) {
  * (fn_8040CEE8) cross product of their cross product and up. The model is raised 0.02 m
  * (fn_8005AE20 converts metres) along up, turned to the frame of up and direction, and scaled by
  * size across and size * ratio along. */
-void fn_80356544(const Fn8040Vector3 &position, const Fn8040Vector3 &up,
-                 const Fn8040Vector3 &direction, float ratio, float size) {
+void fn_80356544(const Vector3 &position, const Vector3 &up, const Vector3 &direction, float ratio,
+                 float size) {
     if (s_task) {
-        Fn8040Matrix34 matrix = fn_8040B034(position + up * fn_8005AE20(0.02f));
-        Fn8040Vector3 side(fn_8040CFB8(up, direction));
-        Fn8040Vector3 forward(fn_8040CEE8(fn_8040CFB8(side, up)));
+        Matrix34 matrix = fn_8040B034(position + up * fn_8005AE20(0.02f));
+        Vector3 side(fn_8040CFB8(up, direction));
+        Vector3 forward(fn_8040CEE8(fn_8040CFB8(side, up)));
         UnkRotation3 rotation = fn_8040F364(forward, up);
         fn_8040B848(&matrix, rotation.y);
         fn_8040B884(&matrix, rotation.x);
@@ -145,15 +145,15 @@ void fn_80356544(const Fn8040Vector3 &position, const Fn8040Vector3 &up,
 /* direction (the ground normal) must be a unit vector: its dot product with the y axis is used
  * as the cosine of the tilt angle. Within about 1.8 degrees of vertical the model is not
  * tilted. */
-void fn_80356400(const Fn8040Vector3 &position, const Fn8040Vector3 &direction, float size) {
+void fn_80356400(const Vector3 &position, const Vector3 &direction, float size) {
     if (s_task) {
-        Fn8040Matrix34 matrix = fn_8040B034(position + direction * fn_8005AE20(0.02f));
-        Fn8040Vector3 up(0.0f, 1.0f, 0.0f);
+        Matrix34 matrix = fn_8040B034(position + direction * fn_8005AE20(0.02f));
+        Vector3 up(0.0f, 1.0f, 0.0f);
         float cosine = fn_8040CF90(up, direction);
         if (cosine < 0.9995f) {
             /* Assigned after a separate declaration: the original calls the vector's assignment
              * operator here, not its copy constructor. */
-            Fn8040Vector3 axis;
+            Vector3 axis;
             axis = fn_8040CFB8(up, direction);
             float angle = fn_80015D68(cosine);
             matrix *= fn_8040FD8C(fn_8040CEE8(axis), angle);

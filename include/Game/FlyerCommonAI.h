@@ -31,7 +31,7 @@ class FlyerCommonAI : public EnemyBaseAI {
     /* 0x78 */ unsigned char field_0x78;
     /* 0x7C */ float field_0x7C;
     /* Cleared by the floating state's Enter (fn_8040CE60). */
-    /* 0x80 */ Fn8040Vector3 field_0x80;
+    /* 0x80 */ Vector3 field_0x80;
 
   private:
     // Reconstruction safeguard: a copy would keep the state holder's pointer to the original AI

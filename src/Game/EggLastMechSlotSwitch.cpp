@@ -49,7 +49,7 @@ static const float s_wobbleSpeed = 200.0f * lbl_805FAD38;
  * loads; the same two calls written in place come after the field_0x18 load. EggLastMech's
  * fn_802FB5C0 has the same body but is an ordinary function, called out of line at 0x80336CE4.
  * Revisit when the original declaration of the node lookup is known. */
-inline Fn8040Matrix34 *SlotSwitch::GetNodeMatrix() {
+inline Matrix34 *SlotSwitch::GetNodeMatrix() {
     return m_mech->fn_802FB5F4()->fn_801A46E4(field_0xC);
 }
 
@@ -70,9 +70,8 @@ SlotSwitch::SlotSwitch(EggLastMech *mech, int index)
     field_0x28->SetFacingLimit(std::cos(fn_8000AB90(80.0f)));
     field_0x28->SetFlags(1);
 
-    field_0x20 =
-        fn_800C7EA8(WorldSingleton::Instance(), lbl_805E07A0, 6.0f, 0, 4, 0,
-                    boost::weak_ptr<CharInfo>(lbl_805EE698), Fn8040Vector3(0.0f, 0.0f, 0.0f));
+    field_0x20 = fn_800C7EA8(WorldSingleton::Instance(), lbl_805E07A0, 6.0f, 0, 4, 0,
+                             boost::weak_ptr<CharInfo>(lbl_805EE698), Vector3(0.0f, 0.0f, 0.0f));
     if (field_0x20) {
         boost::weak_ptr<CharaColliAttack> attackWeak =
             fn_800C4374(WorldSingleton::Instance(), field_0x20);
@@ -134,10 +133,10 @@ void SlotSwitch::fn_8032EFE4() {
     field_0x18->fn_802CD824(m_mech->fn_8019FFE0());
     field_0x18->fn_802CD7E8();
 
-    Fn8040Matrix34 *matrix = field_0x18->fn_802CD560(0x4B0);
-    Fn8040Vector3 position(fn_8040FB08(matrix));
-    Fn8040Vector3 up(fn_8040B618(*matrix, Fn8040Vector3(0.0f, 1.0f, 0.0f)));
-    Fn8040Vector3 forward(fn_8040B618(*matrix, Fn8040Vector3(0.0f, 0.0f, -1.0f)));
+    Matrix34 *matrix = field_0x18->fn_802CD560(0x4B0);
+    Vector3 position(fn_8040FB08(matrix));
+    Vector3 up(fn_8040B618(*matrix, Vector3(0.0f, 1.0f, 0.0f)));
+    Vector3 forward(fn_8040B618(*matrix, Vector3(0.0f, 0.0f, -1.0f)));
     UnkRotation3 rotation = fn_8040F364(forward, up);
     field_0x20->SetPosition(position);
     field_0x20->SetRotation(rotation);

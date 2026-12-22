@@ -36,7 +36,7 @@ class TVehicleCamera;
 struct UnkCarMoveTransform_801B92D8 {
     UnkCarMoveTransform_801B92D8() : m_rotation(0.0f, 0.0f, 0.0f) {}
 
-    /* 0x0 */ Fn8040Vector3 m_position;
+    /* 0x0 */ Vector3 m_position;
     /* 0xC */ UnkRotation3 m_rotation;
 };
 CHECK_SIZEOF(Vehicle::UnkCarMoveTransform_801B92D8, 0x18);
@@ -44,10 +44,10 @@ CHECK_SIZEOF(Vehicle::UnkCarMoveTransform_801B92D8, 0x18);
 /* One of the two 0x34-byte entries at 0xB4 of each UnkCarMoveBody_801BF70C (placeholder name;
  * the out-of-line copy of its constructor is at USA (GUPE8P) 0x801BF774). */
 struct UnkCarMoveWheel_801BF774 {
-    /* 0x00 */ Fn8040Vector3 field_0x0;
-    /* 0x0C */ Fn8040Vector3 field_0xC;
+    /* 0x00 */ Vector3 field_0x0;
+    /* 0x0C */ Vector3 field_0xC;
     /* fn_801B9B18 compares it with the body's vector at 0x1C. */
-    /* 0x18 */ Fn8040Vector3 field_0x18;
+    /* 0x18 */ Vector3 field_0x18;
     /* Bit 0 is tested by fn_801B9B18. */
     /* 0x24 */ UnkBitFlags_80014E04 field_0x24;
     /* 0x28 */ float field_0x28;
@@ -65,7 +65,7 @@ struct UnkCarMoveSub_801BF7BC {
     /* 0x08 */ float field_0x8;
     /* 0x0C */ float field_0xC;
     /* 0x10 */ u8 field_0x10;
-    /* 0x14 */ Fn8040Vector3 field_0x14;
+    /* 0x14 */ Vector3 field_0x14;
 };
 CHECK_SIZEOF(Vehicle::UnkCarMoveSub_801BF7BC, 0x20);
 
@@ -76,7 +76,7 @@ struct UnkCarMoveSub_801BF7A8 {
 
     /* fn_801BDFA8 indexes it with the four parts it turns. */
     /* 0x00 */ float field_0x0[4];
-    /* 0x10 */ Fn8040Vector3 field_0x10;
+    /* 0x10 */ Vector3 field_0x10;
     /* 0x1C */ UnkRotation3 field_0x1C;
 };
 CHECK_SIZEOF(Vehicle::UnkCarMoveSub_801BF7A8, 0x28);
@@ -109,11 +109,11 @@ struct UnkCarMoveBody_801BF70C {
     /* The car move's state in the first body (fn_801BEE58 changes it). */
     /* 0x000 */ int field_0x0;
     /* Vehicle::TVehicleCar::Update stores these as its position and rotation. */
-    /* 0x004 */ Fn8040Vector3 m_position;
+    /* 0x004 */ Vector3 m_position;
     /* 0x010 */ UnkRotation3 m_rotation;
     /* fn_801B9B18 compares the wheels' vectors at 0x18 with it. */
-    /* 0x01C */ Fn8040Vector3 field_0x1C;
-    /* 0x028 */ Fn8040Vector3 field_0x28;
+    /* 0x01C */ Vector3 field_0x1C;
+    /* 0x028 */ Vector3 field_0x28;
     /* 0x034 */ float field_0x34;
     /* The row of the car's parts in use (fn_801BA6D4). */
     /* 0x038 */ int field_0x38;
@@ -139,7 +139,7 @@ struct UnkCarMoveSub_801BF708 {
     /* fn_801BC90C stores fn_801BCE58's result here; fn_801BDFA8 turns the front parts by it. */
     /* 0x04 */ float field_0x4;
     /* fn_801BC90C copies the body's velocity here. */
-    /* 0x08 */ Fn8040Vector3 field_0x8;
+    /* 0x08 */ Vector3 field_0x8;
     /* fn_801BDA84 plays sound 0x2030 while it is set and clears it. */
     /* 0x14 */ u8 field_0x14;
     /* 0x15 */ u8 field_0x15[0x18 - 0x15];
@@ -155,14 +155,14 @@ CHECK_SIZEOF(Vehicle::UnkCarMoveSub_801BF708, 0x20);
  * constructor has an out-of-line copy at USA (GUPE8P) 0x801BF6F0). */
 struct UnkCarMoveSub_801BF6F0 {
     /* fn_801BEE58 passes it to the camera as its position. */
-    /* 0x00 */ Fn8040Vector3 field_0x0;
+    /* 0x00 */ Vector3 field_0x0;
     /* 0x0C */ u8 field_0xC;
     /* fn_801BEE58 sets it to 1. */
     /* 0x0D */ u8 field_0xD;
     /* fn_801BE8B0 tests it before probing at field_0x10. */
     /* 0x0E */ u8 field_0xE;
     /* 0x0F */ u8 field_0xF;
-    /* 0x10 */ Fn8040Vector3 field_0x10;
+    /* 0x10 */ Vector3 field_0x10;
 };
 CHECK_SIZEOF(Vehicle::UnkCarMoveSub_801BF6F0, 0x1C);
 
@@ -184,7 +184,7 @@ class TVehicleCarMove {
 
     /* The car passes its new position and rotation here after storing them; the car move's own
      * code passes two null pointers (0x801BF568). */
-    void fn_801BABF8(const Fn8040Vector3 *position, const UnkRotation3 *rotation);
+    void fn_801BABF8(const Vector3 *position, const UnkRotation3 *rotation);
     /* The car passes every command here before its own handling. */
     void fn_801BDD84(CharCommand *command);
     void fn_801BDFA8();
@@ -214,12 +214,12 @@ class TVehicleCarMove {
      * only read it). The one exception is the hit's operator new (0x8001FC88) returning null when
      * its fallback allocator fails; the original does not handle that case either, since operator
      * new stores to the block's words at 0x0 and 0x4 even when the block is null. */
-    bool fn_801B995C(Sonicteam::System::Geometry::Line segment, Fn8040Vector3 *point, u32 *kind);
+    bool fn_801B995C(Sonicteam::System::Geometry::Line segment, Vector3 *point, u32 *kind);
     bool fn_801B9B18(const UnkCarMoveBody_801BF70C *body, const UnkCarMoveWheel_801BF774 *wheel);
-    bool fn_801B9BAC(Fn8040Vector3 *hitPoint, Fn8040Vector3 *ground, TVehicleBase *vehicle,
-                     Fn8040Vector3 *position, Fn8040Vector3 *movement, UnkBitFlags_80014E04 *flags,
-                     const Fn8040Vector3 *defaultGround, float radius);
-    void fn_801BC0E0(UnkCarMoveWheel_801BF774 *wheel, Fn8040Vector3 *position, float dt);
+    bool fn_801B9BAC(Vector3 *hitPoint, Vector3 *ground, TVehicleBase *vehicle, Vector3 *position,
+                     Vector3 *movement, UnkBitFlags_80014E04 *flags, const Vector3 *defaultGround,
+                     float radius);
+    void fn_801BC0E0(UnkCarMoveWheel_801BF774 *wheel, Vector3 *position, float dt);
     void fn_801BA5A8();
     void fn_801BA854(int flags, int arg4, float scaleX, float scaleY, float scaleZ);
     void fn_801BA770();
@@ -230,16 +230,15 @@ class TVehicleCarMove {
     void fn_801BA618(u8 arg) const;
     RwFrame *fn_801BA6D4(int part) const;
     float fn_801BCE58();
-    Fn8040Vector3 fn_801BD2F4(UnkCarMoveWheel_801BF774 *wheel, const Fn8040Matrix34 *matrix);
+    Vector3 fn_801BD2F4(UnkCarMoveWheel_801BF774 *wheel, const Matrix34 *matrix);
     void fn_801BD55C(float dt);
-    void fn_801BCEF4(UnkCarMoveWheel_801BF774 *wheel, const Fn8040Vector3 *acceleration,
-                     const Fn8040Vector3 *normal, float dt);
-    void fn_801BD0C8(UnkCarMoveWheel_801BF774 *wheel, const Fn8040Vector3 *acceleration,
-                     const Fn8040Vector3 *normal, float dt);
+    void fn_801BCEF4(UnkCarMoveWheel_801BF774 *wheel, const Vector3 *acceleration,
+                     const Vector3 *normal, float dt);
+    void fn_801BD0C8(UnkCarMoveWheel_801BF774 *wheel, const Vector3 *acceleration,
+                     const Vector3 *normal, float dt);
     int fn_801BB698() const;
     void fn_801BB750();
-    void fn_801BBFB0(UnkSphere_80021C04 *sphere, Fn8040Vector3 *motion,
-                     const UnkSphere_80021C04 *other);
+    void fn_801BBFB0(UnkSphere_80021C04 *sphere, Vector3 *motion, const UnkSphere_80021C04 *other);
     void fn_801BC224(RpClump *clump);
     void fn_801BB3A8();
     void fn_801BB3F0(float dt);

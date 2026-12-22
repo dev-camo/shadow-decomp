@@ -172,9 +172,9 @@ CHECK_SIZEOF(UnkDevilDoomParams_8030C86C, 0x118);
 struct UnkDevilDoomSubEntry_8030C868 {
     UnkDevilDoomSubEntry_8030C868() {}
 
-    /* 0x00 */ Fn8040Vector3 m_position;
+    /* 0x00 */ Vector3 m_position;
     /* Angles in radians about x, y and z. */
-    /* 0x0C */ Fn8040Vector3 m_rotation;
+    /* 0x0C */ Vector3 m_rotation;
     /* Goes from 0 to 1 as the bit moves from where it was to m_position. */
     /* 0x18 */ float m_blend;
     /* Set while the bit must not fire. */
@@ -194,11 +194,11 @@ CHECK_SIZEOF(UnkDevilDoomSubEntry_8030C868, 0x20);
  * constructs the eight places. */
 struct UnkDevilDoomEntry_8030C820 {
     /* The frame's offset from the boss. */
-    /* 0x00 */ Fn8040Vector3 m_position;
+    /* 0x00 */ Vector3 m_position;
     /* Angles in radians about x, y and z. */
-    /* 0x0C */ Fn8040Vector3 m_rotation;
-    /* 0x18 */ Fn8040Vector3 m_scale;
-    /* 0x24 */ Fn8040Matrix34 m_matrix;
+    /* 0x0C */ Vector3 m_rotation;
+    /* 0x18 */ Vector3 m_scale;
+    /* 0x24 */ Matrix34 m_matrix;
     /* Goes from 0 to 1 as the frame moves from where it was to the values above. */
     /* 0x54 */ float m_blend;
     /* Set while the group's bits must not fire. */
@@ -284,11 +284,11 @@ class DevilDoomVarParam : public BossVarParam {
     /* 0x1B0 */ s32 field_0x1B0;
     /* 0x1B4 */ float field_0x1B4;
     /* 0x1B8 */ s32 field_0x1B8;
-    /* 0x1BC */ Fn8040Vector3 field_0x1BC;
-    /* 0x1C8 */ Fn8040Vector3 field_0x1C8;
-    /* 0x1D4 */ Fn8040Vector3 field_0x1D4;
+    /* 0x1BC */ Vector3 field_0x1BC;
+    /* 0x1C8 */ Vector3 field_0x1C8;
+    /* 0x1D4 */ Vector3 field_0x1D4;
     /* Previous followed position (inferred from GetStatus). */
-    /* 0x1E0 */ Fn8040Vector3 field_0x1E0;
+    /* 0x1E0 */ Vector3 field_0x1E0;
     /* 0x1EC */ float field_0x1EC;
     /* 0x1F0 */ float field_0x1F0;
     /* 0x1F4 */ float field_0x1F4;

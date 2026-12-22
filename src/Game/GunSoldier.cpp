@@ -424,7 +424,7 @@ void GunSoldierBase::fn_801A84DC() {
         if (m_enemy->m_status->fn_8017B780() == 1) {
             angle = -angle;
         }
-        Fn8040Vector3 push = fn_8040D0AC(Fn8040Vector3(0.0f, 20.0f, 10.0f), angle);
+        Vector3 push = fn_8040D0AC(Vector3(0.0f, 20.0f, 10.0f), angle);
         m_weapon->fn_801AA8A0(push);
         delete m_weapon;
         m_weapon = 0;
@@ -504,7 +504,7 @@ void GunSoldierBase::fn_8019B3A8(float dt) {
         field_0x354 = false;
     }
     if (m_weapon != 0) {
-        Fn8040Matrix34 *matrix = m_display->fn_8017CC74()->fn_801A46E4(0x18);
+        Matrix34 *matrix = m_display->fn_8017CC74()->fn_801A46E4(0x18);
         m_weapon->fn_801AB650(matrix);
         m_weapon->fn_801AA8E4(field_0xEC);
         m_weapon->fn_801AB4F4(dt);

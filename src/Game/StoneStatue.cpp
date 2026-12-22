@@ -162,7 +162,7 @@ void StoneStatue::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
 
 void StoneStatue::UpdateModelMatrix() {
     if (m_model.get() != 0) {
-        Fn8040Matrix34 matrix;
+        Matrix34 matrix;
 
         fn_8040C148(&matrix, &lbl_805E0720);
         fn_8040B59C(&matrix, m_charInfo->m_position);
@@ -183,11 +183,11 @@ bool StoneStatue::IsCharacterInRange() {
         return false;
     }
 
-    Fn8040Vector3 statuePosition = m_charInfo->m_position;
-    Fn8040Vector3 characterPosition = character->m_position;
+    Vector3 statuePosition = m_charInfo->m_position;
+    Vector3 characterPosition = character->m_position;
     statuePosition.y = 0.0f;
     characterPosition.y = 0.0f;
-    Fn8040Vector3 offset = characterPosition - statuePosition;
+    Vector3 offset = characterPosition - statuePosition;
 
     if (fn_8040CF50(offset) > m_params.rangeRadius) {
         return false;
@@ -207,15 +207,15 @@ void StoneStatue::TurnToCharacter(float dt) {
         fn_800A8A7C(UnkManager_80074194::Instance(), &m_charInfo->m_position).lock();
 
     if (character.get() != 0) {
-        Fn8040Vector3 statuePosition = m_charInfo->m_position;
-        Fn8040Vector3 characterPosition = character->m_position;
+        Vector3 statuePosition = m_charInfo->m_position;
+        Vector3 characterPosition = character->m_position;
         statuePosition.y = 0.0f;
         characterPosition.y = 0.0f;
-        Fn8040Vector3 facing = characterPosition - statuePosition;
-        Fn8040Vector3 forward(0.0f, 0.0f, 1.0f);
+        Vector3 facing = characterPosition - statuePosition;
+        Vector3 forward(0.0f, 0.0f, 1.0f);
         forward = fn_8040D0AC(forward, m_charInfo->m_rotation.y);
         fn_8040CE74(&facing);
-        Fn8040Vector3 axis = fn_8040CFB8(facing, forward);
+        Vector3 axis = fn_8040CFB8(facing, forward);
 
         float angle = fn_8040F8FC(&facing, &forward);
         float maxTurn = dt * DegreesToRadians(40.0f);
@@ -286,7 +286,7 @@ void StoneStatue::Break() {
 }
 
 void StoneStatue::DrawRange() {
-    Fn8040Vector3 center = m_charInfo->m_position;
+    Vector3 center = m_charInfo->m_position;
     center.y -= s_rangeDepth.value;
 
     float halfHeight = 0.5f * m_params.rangeHeight;

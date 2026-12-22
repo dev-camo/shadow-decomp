@@ -54,7 +54,7 @@ class EnemyAttack {
      * finds m_colli empty). Then moves the probe to position and marks the attack as requested
      * for this frame (name inferred). A new id must satisfy CreateCollision's
      * requirements, and position must be readable whenever a probe exists. */
-    void Request(const EnemyAttackParams &params, const Fn8040Vector3 *position);
+    void Request(const EnemyAttackParams &params, const Vector3 *position);
     /* Drops the probe reference (through Reset) when no request came since the last call, and
      * clears the request mark (name inferred). */
     void Update();
@@ -75,7 +75,7 @@ class EnemyAttack {
     void ReleaseCollision();
     /* Moves the probe to position when there is one; the probe copies the vector through the
      * pointer (name inferred). */
-    void SetPosition(const Fn8040Vector3 *position);
+    void SetPosition(const Vector3 *position);
 
     /* The attack object's first callback: stores param.field_0x18 minus the position of the owner
      * of param.field_0x0's attack object in param.field_0x34, and sets param.field_0x30 to 1 when

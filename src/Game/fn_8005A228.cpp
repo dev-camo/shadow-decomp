@@ -90,14 +90,14 @@ extern "C" UnkResult_80051B58 fn_8005B490(const UnkParams_80051D10 &params, int 
     }
 
     boost::shared_ptr<CharInfo> owner = params.m_owner.lock();
-    Fn8040Vector3 dir = fn_8040CEE8(params.field_0x1C);
+    Vector3 dir = fn_8040CEE8(params.field_0x1C);
     float dist = fn_8040CF90(params.field_0x10 - owner->m_position, dir);
-    Fn8040Vector3 start = params.field_0x10 - dir * dist;
+    Vector3 start = params.field_0x10 - dir * dist;
     return fn_8005B2F0(arg0, &start, &params.field_0x10, params.m_owner.lock()->field_0x54);
 }
 
-extern "C" UnkResult_80051B58 fn_8005B2F0(int arg0, const Fn8040Vector3 *start,
-                                          const Fn8040Vector3 *end, int ownerId) {
+extern "C" UnkResult_80051B58 fn_8005B2F0(int arg0, const Vector3 *start, const Vector3 *end,
+                                          int ownerId) {
     Line segment(*start, *end);
     /* The original emits both stores (USA (GUPE8P) 0x8005B334); MWCC keeps the first store because
      * &context is passed to fn_80021FE4. */
@@ -142,14 +142,13 @@ extern "C" UnkResult_80051B58 fn_8005B1F8(const UnkParams_80051D10 &params, int 
     }
 
     boost::shared_ptr<CharInfo> owner = params.m_owner.lock();
-    Fn8040Vector3 dir = fn_8040CEE8(params.field_0x1C);
+    Vector3 dir = fn_8040CEE8(params.field_0x1C);
     float dist = fn_8040CF90(params.field_0x10 - owner->m_position, dir);
-    Fn8040Vector3 start = params.field_0x10 - dir * dist;
+    Vector3 start = params.field_0x10 - dir * dist;
     return fn_8005AFE4(arg0, &start, &params.field_0x10, attack);
 }
 
-extern "C" UnkResult_80051B58 fn_8005AFE4(int arg0, const Fn8040Vector3 *start,
-                                          const Fn8040Vector3 *end,
+extern "C" UnkResult_80051B58 fn_8005AFE4(int arg0, const Vector3 *start, const Vector3 *end,
                                           const boost::shared_ptr<CharaColliAttack> &attack) {
     Line segment(*start, *end);
     int context = -1;
@@ -188,8 +187,7 @@ extern "C" UnkResult_80051B58 fn_8005AFE4(int arg0, const Fn8040Vector3 *start,
     return UnkResult_80051B58(false);
 }
 
-extern "C" UnkResult_80051B58 fn_8005A9D0(int arg0, const Fn8040Vector3 *start,
-                                          const Fn8040Vector3 *end,
+extern "C" UnkResult_80051B58 fn_8005A9D0(int arg0, const Vector3 *start, const Vector3 *end,
                                           const boost::shared_ptr<CharaColliAttack> &attack,
                                           bool stopAtHit) {
     Line segment(*start, *end);

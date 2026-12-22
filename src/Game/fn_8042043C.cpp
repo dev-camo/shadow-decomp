@@ -2,9 +2,9 @@
  * Game/fn_804157E8_motion_control.h for the file and its pieces). */
 #include "Game/fn_804157E8_motion_control.h"
 
-Fn8040Matrix34 lbl_805E12E0[5];
-Fn8040Matrix34 lbl_805E13D0[4];
-Fn8040Vector3 lbl_805E1490[4];
+Matrix34 lbl_805E12E0[5];
+Matrix34 lbl_805E13D0[4];
+Vector3 lbl_805E1490[4];
 int lbl_805E14C0[4];
 int lbl_805E14D0[4];
 int lbl_805E14E0[4];
@@ -53,8 +53,8 @@ void fn_804204C8(void *data) {
 /* a and b are not pointers to const: the original reads the translation of each row of a and b
  * only after storing the blended translation of the previous row, which the compiler does only
  * when those stores may change them. */
-void fn_80420590(Fn8040Matrix34 *result, Fn8040Matrix34 *a, Fn8040Matrix34 *b, float t) {
-    Fn8040Matrix34 blended;
+void fn_80420590(Matrix34 *result, Matrix34 *a, Matrix34 *b, float t) {
+    Matrix34 blended;
 
     fn_8042062C(&blended, a, b, t);
     blended.values[0][3] = t * a->values[0][3] + (1.0f - t) * b->values[0][3];
@@ -65,11 +65,10 @@ void fn_80420590(Fn8040Matrix34 *result, Fn8040Matrix34 *a, Fn8040Matrix34 *b, f
 
 /* Blends two matrices: their rotations as quaternions, interpolated, then normalised to unit
  * columns. */
-void fn_8042062C(Fn8040Matrix34 *result, const Fn8040Matrix34 *a, const Fn8040Matrix34 *b,
-                 float t) {
-    Fn8040Vector4 blended;
-    Fn8040Vector4 rotationB;
-    Fn8040Vector4 rotationA;
+void fn_8042062C(Matrix34 *result, const Matrix34 *a, const Matrix34 *b, float t) {
+    Quat blended;
+    Quat rotationB;
+    Quat rotationA;
 
     fn_804208EC(&rotationA, a);
     fn_804208EC(&rotationB, b);

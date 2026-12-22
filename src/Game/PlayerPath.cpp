@@ -42,11 +42,11 @@ class PathImpl {
   public:
     /* Search parameters passed to fn_800ABECC (name inferred). */
     struct SearchParams {
-        SearchParams(const Fn8040Vector3 &p, const Fn8040Vector3 &d, float r)
+        SearchParams(const Vector3 &p, const Vector3 &d, float r)
             : pos(p), dir(d), radius(r), flag(false) {}
 
-        /* 0x00 */ Fn8040Vector3 pos;
-        /* 0x0C */ Fn8040Vector3 dir;
+        /* 0x00 */ Vector3 pos;
+        /* 0x0C */ Vector3 dir;
         /* 0x18 */ float radius;
         /* 0x1C */ bool flag;
     };
@@ -57,13 +57,13 @@ class PathImpl {
     void fn_800ACFF8(const SonicteamUSA::System::PathCtrl *path, int dir);
     void fn_800ACF34();
     bool fn_800ACB90();
-    int fn_800ACB2C(const Fn8040Vector3 &pos, const Fn8040Vector3 &dir, float radius, bool flag);
+    int fn_800ACB2C(const Vector3 &pos, const Vector3 &dir, float radius, bool flag);
     int fn_800ACADC();
     bool fn_800ACA50();
     void fn_800AC980();
     bool fn_800AC8D4(float distance);
-    void fn_800AC854(Fn8040Vector3 *position, Fn8040Vector3 *forward, Fn8040Vector3 *up);
-    void fn_800AC724(const Fn8040Vector3 &pos, const UnkRotation3 &rot);
+    void fn_800AC854(Vector3 *position, Vector3 *forward, Vector3 *up);
+    void fn_800AC724(const Vector3 &pos, const UnkRotation3 &rot);
     SonicteamUSA::System::JointPathData *
     fn_800AC4F4(std::list<SonicteamUSA::System::JointPathData> *joints);
     SonicteamUSA::System::JointPathData *
@@ -71,7 +71,7 @@ class PathImpl {
     SonicteamUSA::System::JointPathData *
     fn_800AC3EC(SonicteamUSA::System::BranchCallBackParam &param);
     int fn_800ABECC(const SearchParams &params);
-    SearchParams fn_800ABEA4(const Fn8040Vector3 &pos, const Fn8040Vector3 &dir, float radius);
+    SearchParams fn_800ABEA4(const Vector3 &pos, const Vector3 &dir, float radius);
     SearchParams fn_800ABDF8(const boost::shared_ptr<PlayerBase> &player);
 
     /* Inferred inline accessors: calling these through m_ptr in fn_800ABB48 and fn_800ABAA4 keeps
@@ -84,9 +84,9 @@ class PathImpl {
     }
 
     /* 0x00 */ boost::shared_ptr<PlayerBase> m_player;
-    /* 0x08 */ Fn8040Vector3 m_position;
-    /* 0x14 */ Fn8040Vector3 m_forward;
-    /* 0x20 */ Fn8040Vector3 m_up;
+    /* 0x08 */ Vector3 m_position;
+    /* 0x14 */ Vector3 m_forward;
+    /* 0x20 */ Vector3 m_up;
     /* 0x2C */ s32 m_kind; /* name inferred */
     /* 0x30 */ u8 field_0x30;
     /* 0x34 */ SonicteamUSA::System::PathCtrl m_path;
@@ -134,7 +134,7 @@ bool FilterGrind(const UnkPathFilterRecord_8001CDA0 *record) {
 bool PathImpl::fn_800ACB90() {
     UnkPathManager_8001B494 *pathManager = UnkPathManager_8001B494::Instance();
     m_kind = 0;
-    Fn8040Vector3 down(s_zero, s_zero, s_minusOne);
+    Vector3 down(s_zero, s_zero, s_minusOne);
     if (pathManager->fn_8001CDA0(&m_path, s_zero, &m_player->m_position, &down, &m_direction,
                                  FilterGrind, 0)) {
         if (m_path.fn_80017E2C()) {
@@ -158,8 +158,7 @@ bool PathImpl::fn_800ACB90() {
     return false;
 }
 
-int PathImpl::fn_800ACB2C(const Fn8040Vector3 &pos, const Fn8040Vector3 &dir, float radius,
-                          bool flag) {
+int PathImpl::fn_800ACB2C(const Vector3 &pos, const Vector3 &dir, float radius, bool flag) {
     SearchParams params = fn_800ABEA4(pos, dir, radius);
     params.flag = flag;
     return fn_800ABECC(params);
@@ -194,7 +193,7 @@ void PathImpl::fn_800AC980() {
 bool PathImpl::fn_800AC8D4(float distance) {
     UnkPathManager_8001B494 *pathManager = UnkPathManager_8001B494::Instance();
     bool moved = false;
-    Fn8040Vector3 pos;
+    Vector3 pos;
     UnkRotation3 rot;
     rot.x = s_zero;
     rot.y = s_zero;
@@ -206,7 +205,7 @@ bool PathImpl::fn_800AC8D4(float distance) {
     return moved;
 }
 
-void PathImpl::fn_800AC854(Fn8040Vector3 *position, Fn8040Vector3 *forward, Fn8040Vector3 *up) {
+void PathImpl::fn_800AC854(Vector3 *position, Vector3 *forward, Vector3 *up) {
     if (fn_800ABDCC(&m_path)) {
         if (position != 0) {
             *position = m_position;
@@ -220,9 +219,9 @@ void PathImpl::fn_800AC854(Fn8040Vector3 *position, Fn8040Vector3 *forward, Fn80
     }
 }
 
-void PathImpl::fn_800AC724(const Fn8040Vector3 &pos, const UnkRotation3 &rot) {
+void PathImpl::fn_800AC724(const Vector3 &pos, const UnkRotation3 &rot) {
     m_position = pos;
-    m_up = Fn8040Vector3(s_zero, s_one, s_zero);
+    m_up = Vector3(s_zero, s_one, s_zero);
     m_up = fn_8040D0AC(m_up, rot.y);
     m_up = fn_8040D118(m_up, rot.x);
     m_up = fn_8040D044(m_up, rot.z);
@@ -234,7 +233,7 @@ void PathImpl::fn_800AC724(const Fn8040Vector3 &pos, const UnkRotation3 &rot) {
     } else {
         forwardZ = s_minusOne;
     }
-    m_forward = Fn8040Vector3(s_zero, s_zero, forwardZ);
+    m_forward = Vector3(s_zero, s_zero, forwardZ);
     m_forward = fn_8040D0AC(m_forward, rot.y);
     m_forward = fn_8040D118(m_forward, rot.x);
     m_forward = fn_8040D044(m_forward, rot.z);
@@ -244,11 +243,11 @@ SonicteamUSA::System::JointPathData *
 PathImpl::fn_800AC4F4(std::list<SonicteamUSA::System::JointPathData> *joints) {
     SonicteamUSA::System::JointPathData *best = 0;
     float bestDot = -100.0f;
-    Fn8040Vector3 inputDir = m_player->field_0xB8;
+    Vector3 inputDir = m_player->field_0xB8;
     if (inputDir.x * inputDir.x + inputDir.y * inputDir.y + inputDir.z * inputDir.z < 0.0001f) {
-        inputDir = Fn8040Vector3(s_zero, s_zero, s_one);
+        inputDir = Vector3(s_zero, s_zero, s_one);
     } else {
-        Fn8040Vector2 angles = fn_8040F664(m_forward);
+        Vector2 angles = fn_8040F664(m_forward);
         /* Matching workaround: using angles.y directly or saving it in a mutable
          * float uses f29 instead of f28 across the first rotation. Revisit with
          * the original rotation helpers. */
@@ -264,7 +263,7 @@ PathImpl::fn_800AC4F4(std::list<SonicteamUSA::System::JointPathData> *joints) {
         float rx = joint.rot.x;
         float ry = joint.rot.y;
         float rz = joint.rot.z;
-        Fn8040Vector3 v(s_zero, s_zero, s_one);
+        Vector3 v(s_zero, s_zero, s_one);
         v = fn_8040D0AC(v, ry);
         v = fn_8040D118(v, rx);
         v = fn_8040D044(v, rz);
@@ -318,7 +317,7 @@ int PathImpl::fn_800ABECC(const SearchParams &params) {
             m_path.SetBranchCallback(boost::bind(&PathImpl::fn_800AC3EC, this, _1));
             u32 flags = m_path.GetFlags();
             if ((flags & 0x80200) != 0) {
-                Fn8040Vector3 pos;
+                Vector3 pos;
                 fn_800AC854(&pos, 0, 0);
                 if (params.flag || fn_8040D1B4(&pos, &params.pos) < s_distThreshold1) {
                     if ((flags & 0x80000) != 0) {
@@ -334,7 +333,7 @@ int PathImpl::fn_800ABECC(const SearchParams &params) {
                 return m_kind;
             }
             if ((flags & 0x8000) != 0) {
-                Fn8040Vector3 pos;
+                Vector3 pos;
                 fn_800AC854(&pos, 0, 0);
                 if (params.flag || fn_8040D1B4(&pos, &params.pos) < s_distThreshold2) {
                     m_kind = 4;
@@ -347,8 +346,7 @@ int PathImpl::fn_800ABECC(const SearchParams &params) {
     return m_kind;
 }
 
-PathImpl::SearchParams PathImpl::fn_800ABEA4(const Fn8040Vector3 &pos, const Fn8040Vector3 &dir,
-                                             float radius) {
+PathImpl::SearchParams PathImpl::fn_800ABEA4(const Vector3 &pos, const Vector3 &dir, float radius) {
     return SearchParams(pos, dir, radius);
 }
 
@@ -393,9 +391,8 @@ extern "C" bool fn_800ABC68(UnkHandle_800ABCE8 *handle,
 }
 
 extern "C" int fn_800ABC0C(UnkHandle_800ABCE8 *handle,
-                           const boost::shared_ptr<Player::PlayerBase> &player,
-                           const Fn8040Vector3 &pos, const Fn8040Vector3 &dir, float radius,
-                           bool arg5) {
+                           const boost::shared_ptr<Player::PlayerBase> &player, const Vector3 &pos,
+                           const Vector3 &dir, float radius, bool arg5) {
     EnsureImpl(handle, player);
     return handle->m_ptr->fn_800ACB2C(pos, dir, radius, arg5);
 }
@@ -430,8 +427,8 @@ extern "C" bool fn_800ABB14(UnkHandle_800ABCE8 *handle, float distance) {
     return false;
 }
 
-extern "C" void fn_800ABAE8(const UnkHandle_800ABCE8 *handle, Fn8040Vector3 *position,
-                            Fn8040Vector3 *forward, Fn8040Vector3 *up) {
+extern "C" void fn_800ABAE8(const UnkHandle_800ABCE8 *handle, Vector3 *position, Vector3 *forward,
+                            Vector3 *up) {
     if (handle->m_ptr) {
         handle->m_ptr->fn_800AC854(position, forward, up);
     }

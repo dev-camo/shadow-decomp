@@ -9,7 +9,7 @@
 
 void FlyerCommonBase::fn_801A7FA0() {
     if (fn_80183ACC()) {
-        const Fn8040Vector3 *position = m_enemy->m_control->fn_8017C3C8();
+        const Vector3 *position = m_enemy->m_control->fn_8017C3C8();
         if (!m_enemy->m_boundary.fn_801A68C0(*position)) {
             m_enemy->m_status->fn_8017B710(0);
             m_enemy->m_status->fn_8017B718(1);
@@ -67,7 +67,7 @@ s32 *fn_80193714(Enemy *enemy) {
 void FlyerCommonBase::fn_80193460(float dt) {
     float step = field_0x2E0 * dt;
     field_0x2E4 += step;
-    Fn8040Vector3 position;
+    Vector3 position;
     UnkRotation3 rotation(0.0f, 0.0f, 0.0f);
     switch (field_0x2F4) {
     case 0:
@@ -105,6 +105,6 @@ void FlyerCommonBase::fn_80193460(float dt) {
     }
 }
 
-void FlyerCommonBase::fn_80193434(Fn8040Vector3 *position) {
+void FlyerCommonBase::fn_80193434(Vector3 *position) {
     field_0x268.fn_801A6588(field_0x2EC, position, NULL);
 }

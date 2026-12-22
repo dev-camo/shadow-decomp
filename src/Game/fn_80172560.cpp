@@ -22,7 +22,7 @@ using Sonicteam::System::Singleton;
  * USA (GUPE8P) address order. The actor, scene and camera track files use them too. */
 RwV3d lbl_80580218;
 RwV3d lbl_80580224;
-Fn8040Vector3 lbl_80580230;
+Vector3 lbl_80580230;
 int lbl_805EF2A0;
 int lbl_805EF2A4;
 float lbl_805EF2A8;

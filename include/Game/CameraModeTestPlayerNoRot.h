@@ -36,7 +36,7 @@ class CameraModeTestPlayerNoRot : public PJSCameraMode {
     /* The start point minus the position of the character info that UnkSlot1 or UnkSlot2 looks
      * up, stored by each of them. The constructor does not initialise it, and UnkSlot1 reads it
      * without checking that UnkSlot2 stored it, so the update assumes it was initialised. */
-    /* 0xAC */ Fn8040Vector3 field_0xAC;
+    /* 0xAC */ Vector3 field_0xAC;
 };
 CHECK_OFFSETOF(CameraModeTestPlayerNoRot, field_0xAC, 0xAC);
 CHECK_SIZEOF(CameraModeTestPlayerNoRot, 0xB8);

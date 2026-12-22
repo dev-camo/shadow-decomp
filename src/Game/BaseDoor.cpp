@@ -41,8 +41,8 @@ SetBaseDoor::SetBaseDoor(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(
 
     /* The probe's local reference ends before ReadOwner, as in the original (0x8025773C). */
     {
-        Fn8040Vector3 center(m_params.x, m_params.y + m_params.height, m_params.z);
-        Fn8040Vector3 size(m_params.width, m_params.height, m_params.depth);
+        Vector3 center(m_params.x, m_params.y + m_params.height, m_params.z);
+        Vector3 size(m_params.width, m_params.height, m_params.depth);
         boost::shared_ptr<CharaColliBase> probe =
             fn_800C7C34(WorldSingleton::Instance(), boost::weak_ptr<CharInfo>(m_charInfo), size,
                         0x40000, 10, 0, &center, &lbl_805E07B8, 0);
@@ -204,7 +204,7 @@ void SetBaseDoor::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
     }
 
     if (m_handle.get() != 0) {
-        Fn8040Vector3 center(m_params.x, m_params.y + m_params.height, m_params.z);
+        Vector3 center(m_params.x, m_params.y + m_params.height, m_params.z);
 
         m_handle->m_probe->UnkSlot17(&center, -2);
         m_handle->m_probe->SetSize(m_params.width, -2, m_params.height, m_params.depth);
@@ -223,7 +223,7 @@ void SetBaseDoor::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
 
 void SetBaseDoor::UpdateModelMatrix() {
     if (m_model.get() != 0 && m_motionModel.get() != 0) {
-        Fn8040Matrix34 matrix;
+        Matrix34 matrix;
 
         fn_8040C148(&matrix, &lbl_805E0720);
         fn_8040B59C(&matrix, m_charInfo->m_position);

@@ -117,7 +117,7 @@ void Stick::UpdateBody(float dt) {
 
         UnkResourceRecord_80208848 *record = fn_80208888(m_resource, m_crashInfo->fn_802087D8());
         if (record != 0) {
-            Fn8040Vector3 position(record->field_0x10, record->field_0x14, record->field_0x18);
+            Vector3 position(record->field_0x10, record->field_0x14, record->field_0x18);
 
             AddVector(&position, m_charInfo->m_position);
             m_sound = fn_801D3E58(static_cast<u16>(record->field_0x8), &position, this);
@@ -183,7 +183,7 @@ void Stick::UpdateBody(float dt) {
         m_timer -= dt;
         if (m_timer <= 0.0f) {
             const s32 weaponType = m_params.weapon;
-            Fn8040Vector3 position = m_charInfo->m_position;
+            Vector3 position = m_charInfo->m_position;
             position.y += s_weaponHeight.value;
             fn_8011E938(weaponType, &position, &m_charInfo->m_rotation);
             m_state = STATE_DROPPED;
@@ -195,7 +195,7 @@ void Stick::UpdateBody(float dt) {
             m_flags |= 1;
 
             const s32 weaponType = m_params.weapon;
-            Fn8040Vector3 position = m_charInfo->m_position;
+            Vector3 position = m_charInfo->m_position;
             position.y += s_weaponHeight.value;
             fn_8011E938(weaponType, &position, &m_charInfo->m_rotation);
         }
@@ -253,7 +253,7 @@ void Stick::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
 
 void Stick::UpdateModelMatrix() {
     if (m_model.get() != 0) {
-        Fn8040Matrix34 matrix;
+        Matrix34 matrix;
 
         fn_8040C148(&matrix, &lbl_805E0720);
         fn_8040B59C(&matrix, m_charInfo->m_position);
@@ -313,7 +313,7 @@ void Stick::StartCrashEffect() {
         const UnkResourceRecord_80208848 *record = m_crashInfo->fn_80208618();
 
         if (record != 0) {
-            Fn8040Vector3 position = m_charInfo->m_position;
+            Vector3 position = m_charInfo->m_position;
             position.x += record->field_0x10;
             position.y += record->field_0x14;
             position.z += record->field_0x18;
@@ -351,7 +351,7 @@ bool Stick::ShowBrokenModel() {
 
         UnkResourceRecord_80208848 *record = fn_80208888(m_resource, m_crashInfo->fn_802087A0());
         if (record != 0) {
-            Fn8040Vector3 position(record->field_0x10, record->field_0x14, record->field_0x18);
+            Vector3 position(record->field_0x10, record->field_0x14, record->field_0x18);
 
             AddVector(&position, m_charInfo->m_position);
             m_sound = fn_801D3E58(static_cast<u16>(record->field_0x8), &position, this);

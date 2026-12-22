@@ -15,7 +15,7 @@ namespace Parts {
  * table in .data, so it is not const. */
 static s32 s_levelEffectIds[6] = {-1, -1, -1, 0x21, 0x21, 0x54};
 
-Charge::Charge(PartsBase *parent, const boost::shared_ptr<Diablon> &diablon, Fn8040Matrix34 *matrix)
+Charge::Charge(PartsBase *parent, const boost::shared_ptr<Diablon> &diablon, Matrix34 *matrix)
     : PartsBase(parent, "Charge", diablon) {
     m_matrix = matrix;
     m_timer = 0.0f;
@@ -114,6 +114,6 @@ void Charge::StopLevelEffect() {
 
 extern "C" Boss::Diablon::Parts::PartsBase *
 fn_802D7B64(Boss::Diablon::Parts::PartsBase *parent,
-            const boost::shared_ptr<Boss::Diablon::Diablon> &diablon, Fn8040Matrix34 *matrix) {
+            const boost::shared_ptr<Boss::Diablon::Diablon> &diablon, Matrix34 *matrix) {
     return new Boss::Diablon::Parts::Charge(parent, diablon, matrix);
 }

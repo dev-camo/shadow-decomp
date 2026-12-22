@@ -44,7 +44,7 @@ struct UnkHitContext_801373F4 {
     /* 0x00 */ boost::shared_ptr<UnkObject_801695B8> m_handle;
     /* 0x08 */ boost::weak_ptr<GadgetCharInfo> m_charInfo;
     /* 0x10 */ const Gong::GongParams *m_params;
-    /* 0x14 */ Fn8040Vector3 m_position;
+    /* 0x14 */ Vector3 m_position;
     /* 0x20 */ s32 m_hitCount;
     /* 0x24 */ u32 m_flags;
     /* 0x28 */ bool m_hit;
@@ -90,11 +90,11 @@ static void fn_80138338(boost::shared_ptr<CharInfo> hit, void *arg) {
             ratio = 1.0f;
         }
 
-        Fn8040Vector3 hitPosition = hit->m_position;
+        Vector3 hitPosition = hit->m_position;
         hitPosition.y = 0.0f;
-        Fn8040Vector3 gongPosition = gongInfo->m_position;
+        Vector3 gongPosition = gongInfo->m_position;
         gongPosition.y = 0.0f;
-        const Fn8040Vector3 &difference = hitPosition - gongPosition;
+        const Vector3 &difference = hitPosition - gongPosition;
 
         float distance = fn_8040CF50(difference);
         float scale;
@@ -114,18 +114,18 @@ static void fn_80138338(boost::shared_ptr<CharInfo> hit, void *arg) {
         }
     }
 
-    Fn8040Vector3 position = context->m_position;
+    Vector3 position = context->m_position;
     position.y += 5.0f;
     hit->fn_801DC980(new SetPositionCommand(position, 4));
 
-    Fn8040Matrix34 matrix;
+    Matrix34 matrix;
 
     fn_8040C148(&matrix, &lbl_805E0720);
     fn_8040B848(&matrix, gongInfo->m_rotation.y);
     fn_8040B884(&matrix, gongInfo->m_rotation.x);
     fn_8040B80C(&matrix, gongInfo->m_rotation.z);
 
-    Fn8040Vector3 direction(0.0f, 1.0f, 0.0f);
+    Vector3 direction(0.0f, 1.0f, 0.0f);
 
     direction = matrix * direction;
     fn_8040CE38(&direction, speed);
@@ -155,7 +155,7 @@ static void fn_801380C0(boost::shared_ptr<CharInfo> hit, void *arg) {
         hit->fn_801DC980(new ClrVelocityCommand(4));
         hit->fn_801DC980(new SetPositionCommand(context->m_position, 4));
 
-        Fn8040Vector3 velocity(0.0f, 400.0f, 0.0f);
+        Vector3 velocity(0.0f, 400.0f, 0.0f);
 
         hit->fn_801DC980(new SetVelocityCommand(&velocity, 4));
         hit->fn_801DC980(new Player::LaunchCommand(1, 4));
@@ -270,7 +270,7 @@ void Gong::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
 
 void Gong::UpdateModelMatrix() {
     if (m_model0.get() != 0 && m_model1.get() != 0 && m_model2.get() != 0) {
-        Fn8040Matrix34 matrix;
+        Matrix34 matrix;
 
         fn_8015CEA0(m_charInfo.get(), &matrix);
         m_model0->fn_801633DC(&matrix);

@@ -70,7 +70,7 @@ void CityChaosEmerald::CopyFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
 }
 
 void CityChaosEmerald::UpdateModelMatrix() {
-    Fn8040Matrix34 matrix;
+    Matrix34 matrix;
 
     fn_8040C148(&matrix, &lbl_805E0720);
     fn_8040B59C(&matrix, m_charInfo->m_position);
@@ -80,7 +80,7 @@ void CityChaosEmerald::UpdateModelMatrix() {
 
 void CityChaosEmerald::OnCollision(ColliDetectArgs &args) {
     if (fn_8015D2EC(args.m_hits)) {
-        Fn8040Vector3 direction(0.0f, 0.0f, -1.0f);
+        Vector3 direction(0.0f, 0.0f, -1.0f);
 
         fn_80168C48(&m_charInfo->m_position, &direction, 0xC);
         fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0xE017, 0, 0);

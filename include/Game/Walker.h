@@ -34,10 +34,10 @@ class Walker : public TVehicleBase {
 
     /* After TVehicleBase's: places the model (fn_801ACAB0 with 0), copies m_position to
      * field_0x64 and sets bit 7 of field_0x104. */
-    virtual void SetPosition(const Fn8040Vector3 *position, const UnkRotation3 *rotation);
+    virtual void SetPosition(const Vector3 *position, const UnkRotation3 *rotation);
     /* The position and rotation of the model's frame 1, when there is a model. Either output
      * pointer may be null. */
-    virtual void GetPosition(Fn8040Vector3 *position, UnkRotation3 *rotation);
+    virtual void GetPosition(Vector3 *position, UnkRotation3 *rotation);
     /* Sets both floats of the object at 0x98 (fn_801B6570, fn_801B6504) to 40 when the byte at
      * 0xB2 of lbl_8057D6A0 is set and to 8 otherwise, builds the model (fn_801ACB94), sets bits
      * 0 and 1 of field_0x104, sets up the resources (fn_801ADCA8), installs fn_801AD8F4 as the
@@ -102,7 +102,7 @@ class Walker : public TVehicleBase {
     /* Damage of 1 or more creates effect 0x17 at position and, when field_0x108 is not above 0,
      * enters state 4, subtracts it from the float of the object at 0x98, sets field_0x108 to 2,
      * plays sound 0x2052 and gives the rider, when there is one, vibration 4 (fn_8034DF48). */
-    void fn_801AD7DC(float damage, const Fn8040Vector3 *position, const Fn8040Vector3 *direction);
+    void fn_801AD7DC(float damage, const Vector3 *position, const Vector3 *direction);
     /* The CharaColliMove callback: moves the rider (args.field_0x4, which must be live: it is not
      * tested) with the walker and moves the walker from field_0x64 to m_position through the
      * object at 0xA8, ignoring the probe of args.field_0x0 when that record is valid. */
@@ -152,9 +152,9 @@ class Walker : public TVehicleBase {
     /* 0x0E0 */ float field_0xE0;
     /* 0x0E4 */ float field_0xE4;
     /* 0x0E8 */ float field_0xE8;
-    /* 0x0EC */ Fn8040Vector3 field_0xEC;
+    /* 0x0EC */ Vector3 field_0xEC;
     /* Cleared at the end of each update; AccelerateInputCommand adds its vector. */
-    /* 0x0F8 */ Fn8040Vector3 field_0xF8;
+    /* 0x0F8 */ Vector3 field_0xF8;
     /* 0x104 */ UnkBitFlags_80014E04 field_0x104;
     /* Set to 2 by a hit that does damage; counts down in Update. */
     /* 0x108 */ float field_0x108;

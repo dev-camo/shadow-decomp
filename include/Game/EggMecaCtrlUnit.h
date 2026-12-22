@@ -172,17 +172,17 @@ class EggMecaCtrlUnit_IronBall : public EggMecaCtrlUnit {
     /* The two attack callbacks (names after their addresses). */
     void fn_802A35DC(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     void fn_802A35D8(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
-    bool fn_802A3490(const Fn8040Vector3 *start, const Fn8040Vector3 *target,
-                     Fn8040Vector3 *velocity, float apex, float gravity);
+    bool fn_802A3490(const Vector3 *start, const Vector3 *target, Vector3 *velocity, float apex,
+                     float gravity);
 
     /* 0x0C */ RpClump *m_clump;
     /* 0x10 */ RwFrame *m_frame;
     /* A second ball model, only on stage 411. */
     /* 0x14 */ RpClump *m_stageClump;
     /* 0x18 */ RwFrame *m_stageFrame;
-    /* 0x1C */ Fn8040Vector3 m_previousPosition;
-    /* 0x28 */ Fn8040Vector3 m_velocity;
-    /* 0x34 */ Fn8040Vector3 m_acceleration;
+    /* 0x1C */ Vector3 m_previousPosition;
+    /* 0x28 */ Vector3 m_velocity;
+    /* 0x34 */ Vector3 m_acceleration;
     /* 0x40 */ float m_time;
     /* 0x44 */ boost::weak_ptr<Effect::System::EffectElement> m_effect0;
     /* 0x4C */ boost::weak_ptr<Effect::System::EffectElement> m_effect1;
@@ -220,9 +220,9 @@ class EggMecaCtrlUnit_Laser : public EggMecaCtrlUnit {
     /* 0x14 */ float m_roll;
     /* 0x18 */ float m_sweepAngle;
     /* 0x1C */ float m_sweep;
-    /* 0x20 */ Fn8040Vector3 m_origin;
-    /* 0x2C */ Fn8040Vector3 m_end;
-    /* 0x38 */ Fn8040Vector3 m_previousEnd;
+    /* 0x20 */ Vector3 m_origin;
+    /* 0x2C */ Vector3 m_end;
+    /* 0x38 */ Vector3 m_previousEnd;
     /* 0x44 */ u8 field_0x44[0x5C - 0x44]; /* unknown */
     /* 0x5C */ float m_chargeTime;
     /* 0x60 */ float m_fireTime;
@@ -244,8 +244,8 @@ CHECK_SIZEOF(EggMecaCtrlUnit_Laser, 0x94);
 class EggMecaCtrlUnit_Bomb : public EggMecaCtrlUnit {
   public:
     /* center is passed by value: EggMecaModeCtrlUnit_ATK_BOMB's constructor copies the boss
-     * position into a stack temporary (Fn8040Vector3's copy constructor) and passes its address. */
-    EggMecaCtrlUnit_Bomb(EggMecaVarParam *param, Fn8040Vector3 center, float angle, float speed);
+     * position into a stack temporary (Vector3's copy constructor) and passes its address. */
+    EggMecaCtrlUnit_Bomb(EggMecaVarParam *param, Vector3 center, float angle, float speed);
     virtual ~EggMecaCtrlUnit_Bomb();
     virtual bool Update(float arg);
     /* The two attack callbacks (names after their addresses). */
@@ -255,9 +255,9 @@ class EggMecaCtrlUnit_Bomb : public EggMecaCtrlUnit {
     void fn_802A1288(float *position, float *velocity, const float *acceleration, float drag,
                      float duration);
 
-    /* 0x0C */ Fn8040Vector3 m_center;
-    /* 0x18 */ Fn8040Vector3 m_previousPosition;
-    /* 0x24 */ Fn8040Vector3 m_position;
+    /* 0x0C */ Vector3 m_center;
+    /* 0x18 */ Vector3 m_previousPosition;
+    /* 0x24 */ Vector3 m_position;
     /* 0x30 */ float m_distance;
     /* 0x34 */ float m_velocity;
     /* 0x38 */ float m_angle;
@@ -286,7 +286,7 @@ class EggMecaCtrlUnit_ShockWave : public EggMecaCtrlUnit {
     /* 0x0C */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_probe;
     /* 0x14 */ float m_time;
     /* 0x18 */ int m_effectIndex;
-    /* 0x1C */ Fn8040Vector3 m_position;
+    /* 0x1C */ Vector3 m_position;
     /* 0x28 */ bool m_half;
 };
 CHECK_SIZEOF(EggMecaCtrlUnit_ShockWave, 0x3C);

@@ -48,7 +48,7 @@ class EffBelt : public Task {
     void Stop();
     /* Adds position as the newest point (name and const reference inferred: the callers pass a
      * player's position and a temporary vector). */
-    void AddPoint(const Fn8040Vector3 &position);
+    void AddPoint(const Vector3 &position);
 
   private:
     /* Set by both constructors from a new expression whose result is not tested; every member

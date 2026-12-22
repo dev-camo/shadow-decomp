@@ -22,7 +22,7 @@ class Unk801A35ACItem {
     void fn_801A4144();
     void fn_801A4298(int resourceKey, int index);
     void fn_801A3EAC(const Unk801A35ACParameters &parameters);
-    void fn_801A41D8(const Fn8040Matrix34 &matrix);
+    void fn_801A41D8(const Matrix34 &matrix);
 
     /* 0x00 */ RpClump *m_clump;
     /* 0x04 */ RwFrame *m_frame;
@@ -64,7 +64,7 @@ class Unk801A35AC {
     Unk801A35AC();
     ~Unk801A35AC();
     void fn_801A3814(RwFrame *parent);
-    void fn_801A386C(const Fn8040Matrix34 *transform);
+    void fn_801A386C(const Matrix34 *transform);
     void fn_801A38E8();
     void fn_801A395C(float red, float green, float blue, float alpha);
     void fn_801A39E0(float value);
@@ -78,7 +78,7 @@ class Unk801A35AC {
     void fn_801A35AC(const Unk801A35ACParameters &parameters, int index);
     Unk801A35ACParameters *fn_801A3634(int index);
     Unk801A35ACItem *fn_801A366C(int index);
-    void fn_801A367C(const Fn8040Vector3 &position, const UnkRotation3 &rotation);
+    void fn_801A367C(const Vector3 &position, const UnkRotation3 &rotation);
     RwFrame *fn_801A3704(int id);
     RwFrame *fn_801A3750();
     RpClump *fn_801A378C();
@@ -89,6 +89,6 @@ class Unk801A35AC {
 };
 CHECK_SIZEOF(Unk801A35AC, 0x8);
 
-extern "C" Fn8040Matrix34 fn_802C8068(RwFrame *frame);
+extern "C" Matrix34 fn_802C8068(RwFrame *frame);
 
 #endif

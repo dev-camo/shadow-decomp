@@ -56,7 +56,7 @@ class Ring : public BulletBase {
     void SetupCollision(int arg0, boost::weak_ptr<CharInfo> owner, float attackPower);
     /* Moves m_colli to the midpoint of from and to and sets its Z half-length to half the step
      * length (name inferred). */
-    void UpdateCollision(const Fn8040Vector3 &from, const Fn8040Vector3 &to);
+    void UpdateCollision(const Vector3 &from, const Vector3 &to);
     /* Attack callbacks installed on m_attack (names inferred). The first writes the normalised
      * velocity to param.field_0x34 and the bullet speed to param.field_0x4C; the second sets
      * m_hit for attack kinds 1, 3 and 5. */

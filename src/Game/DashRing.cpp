@@ -71,18 +71,18 @@ static void fn_80100CBC(boost::shared_ptr<CharInfo> hit, void *arg) {
         speed += step * (level - index);
     }
 
-    Fn8040Matrix34 matrix;
+    Matrix34 matrix;
 
     fn_8040C148(&matrix, &lbl_805E0720);
     fn_8040B848(&matrix, ringInfo->m_rotation.y);
     fn_8040B884(&matrix, ringInfo->m_rotation.x);
     fn_8040B80C(&matrix, ringInfo->m_rotation.z);
 
-    Fn8040Vector3 velocity(0.0f, 0.0f, -1.0f);
+    Vector3 velocity(0.0f, 0.0f, -1.0f);
     velocity = matrix * velocity;
     fn_8040CE38(&velocity, speed);
 
-    Fn8040Vector3 up(0.0f, 1.0f, 0.0f);
+    Vector3 up(0.0f, 1.0f, 0.0f);
     UnkRotation3 angles = fn_8040F5F4(&velocity, &up, 2);
 
     hit->fn_801DC980(new SetAngleCommand(angles, 2, 4));
@@ -140,7 +140,7 @@ void DashRing::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
         m_model->fn_8016108C();
 
         /* Queues a debug line from the ring along its forward direction (behaviour inferred). */
-        Fn8040Matrix34 matrix;
+        Matrix34 matrix;
 
         fn_8040C148(&matrix, &lbl_805E0720);
         fn_8040B59C(&matrix, m_charInfo->m_position);
@@ -148,8 +148,8 @@ void DashRing::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
         fn_8040B884(&matrix, m_charInfo->m_rotation.x);
         fn_8040B80C(&matrix, m_charInfo->m_rotation.z);
 
-        Fn8040Vector3 start(0.0f, 0.0f, 0.0f);
-        Fn8040Vector3 end(0.0f, 0.0f, -1000000.0f);
+        Vector3 start(0.0f, 0.0f, 0.0f);
+        Vector3 end(0.0f, 0.0f, -1000000.0f);
 
         start = matrix * start;
         end = matrix * end;
@@ -165,7 +165,7 @@ void DashRing::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
 
 void DashRing::UpdateModelMatrix() {
     if (m_model.get() != 0) {
-        Fn8040Matrix34 matrix;
+        Matrix34 matrix;
 
         fn_8040C148(&matrix, &lbl_805E0720);
         fn_8040B59C(&matrix, m_charInfo->m_position);

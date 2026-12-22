@@ -44,8 +44,8 @@ HeavyDog0410CtrlUnit_Move::~HeavyDog0410CtrlUnit_Move() {}
  * gets the distance of the boss from field_0xF8, and the result is false. */
 bool HeavyDog0410CtrlUnit_Move::Update(float arg) {
     if (!m_heavyDog0410Param->field_0x114) {
-        Fn8040Vector3 difference(m_heavyDog0410Param->field_0xF8 -
-                                 m_heavyDog0410Param->m_charInfo->m_position);
+        Vector3 difference(m_heavyDog0410Param->field_0xF8 -
+                           m_heavyDog0410Param->m_charInfo->m_position);
         m_heavyDog0410Param->field_0x128 = difference * m_heavyDog0410Param->m_params.field_0x0;
         SubtractVector(&m_heavyDog0410Param->field_0x128,
                        m_heavyDog0410Param->field_0x11C * m_heavyDog0410Param->m_params.field_0x4);
@@ -72,9 +72,9 @@ bool HeavyDog0410CtrlUnit_Move::Update(float arg) {
  * callback becomes the binding of fn_8023357C. Last it creates the Target (behaviour from the
  * body; the meanings of the numbers passed to the factories are unknown). */
 HeavyDog0410CtrlUnit_Mine::HeavyDog0410CtrlUnit_Mine(HeavyDog0410VarParam *param,
-                                                     const Fn8040Vector3 *position,
-                                                     const Fn8040Vector3 *velocity,
-                                                     const Fn8040Vector3 *destination)
+                                                     const Vector3 *position,
+                                                     const Vector3 *velocity,
+                                                     const Vector3 *destination)
     : BossCtrlUnit(param), HeavyDog0410CtrlUnit(param) {
     m_position = *position;
     m_destination = *destination;
@@ -231,8 +231,8 @@ bool HeavyDog0410CtrlUnit_Mine::Update(float arg) {
     }
 
     if (!stopped) {
-        Fn8040Vector3 difference(m_destination - m_position);
-        Fn8040Vector3 acceleration(difference * m_heavyDog0410Param->field_0x1F4);
+        Vector3 difference(m_destination - m_position);
+        Vector3 acceleration(difference * m_heavyDog0410Param->field_0x1F4);
         SubtractVector(&acceleration, m_velocity * m_heavyDog0410Param->field_0x1F8);
         AddVector(&m_velocity, acceleration * arg);
         AddVector(&m_position, m_velocity * arg);

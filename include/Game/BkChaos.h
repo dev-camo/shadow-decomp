@@ -106,7 +106,7 @@ class BkChaos : public EnemyFlyerCommon {
      * time. */
     void fn_802AF7D4();
     /* The position of model frame 0x1773, or the zero vector when the model has no such frame. */
-    Fn8040Vector3 fn_802AF888();
+    Vector3 fn_802AF888();
     /* Sets bit 0 of every chibi in state 3, then plays sound 0x606D. */
     void fn_802AF8E0();
     /* Sets field_0x2D8 to 2 and bit 1 of every chibi. */
@@ -170,7 +170,7 @@ class BkChibiChaos {
     /* A random point around the owner (behaviour inferred): between 10 and fn_8018346C(owner)
      * away in a random direction, at a random height between the owner's field_0x268 and
      * field_0x26C. */
-    Fn8040Vector3 fn_802B1D20();
+    Vector3 fn_802B1D20();
 
     /* 0 or 3 at construction (3 when the owner's shape type is not CHIBI). */
     /* 0x00 */ int field_0x0;
@@ -182,7 +182,7 @@ class BkChibiChaos {
     /* 0x24 */ boost::shared_ptr<Target> field_0x24;
     /* Bit 0 is set by BkChaos::fn_802AF8E0 for parts in state 3. */
     /* 0x2C */ int field_0x2C;
-    /* 0x30 */ Fn8040Vector3 field_0x30;
+    /* 0x30 */ Vector3 field_0x30;
 };
 CHECK_SIZEOF(BkChibiChaos, 0x3C);
 

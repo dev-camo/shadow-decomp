@@ -44,7 +44,7 @@ class Barrier : public PartsBase {
      * 0.0f and disables m_probe, and Update populates m_position before STATE_ENABLE/UpdateCollision
      * updates the enabled probe). Precondition: matrix must remain live for the lifetime of this
      * Barrier (Update dereferences m_matrixSrc unconditionally); diablon must be non-null. */
-    Barrier(PartsBase *parent, const boost::shared_ptr<Diablon> &diablon, Fn8040Matrix34 *matrix);
+    Barrier(PartsBase *parent, const boost::shared_ptr<Diablon> &diablon, Matrix34 *matrix);
     /* Calls DestroyCollision and, when m_effect has not expired, deactivates the effect by
      * clearing ELEMENT_ACTIVE (without clearing its matrix source pointer, so the effect must not
      * read m_matrix after this Barrier's storage is destroyed). */
@@ -83,7 +83,7 @@ class Barrier : public PartsBase {
     void DestroyCollision();
     /* Replaces any existing m_probe via DestroyCollision, creates a sphere probe with radius
      * s_baseRadius (40.0f) for m_diablon (fn_800C7EA8 with 0x202, 4 and 0; passes an
-     * uninitialised local Fn8040Vector3 as the initial position), sets the probe's byte at 0x2C
+     * uninitialised local Vector3 as the initial position), sets the probe's byte at 0x2C
      * (m_probe is dereferenced without a null test, so fn_800C7EA8 must succeed), registers an
      * attack object via fn_800C4374 in m_attack, binds a raw `this` Barrier pointer into OnAttack
      * through fn_80096B64(1, ...) when m_attack locks (so the callback may only run while this
@@ -103,10 +103,10 @@ class Barrier : public PartsBase {
      * test) and resets m_effect. */
     void UpdateEffect(float dt);
 
-    /* 0x24 */ Fn8040Matrix34 *m_matrixSrc;
-    /* 0x28 */ Fn8040Vector3 m_position;
-    /* 0x34 */ Fn8040Matrix34 m_matrix;
-    /* 0x64 */ Fn8040Vector3 m_hitDir;
+    /* 0x24 */ Matrix34 *m_matrixSrc;
+    /* 0x28 */ Vector3 m_position;
+    /* 0x34 */ Matrix34 m_matrix;
+    /* 0x64 */ Vector3 m_hitDir;
     /* 0x70 */ float m_effectTimer;
     /* 0x74 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_probe;
     /* 0x7C */ boost::weak_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> m_attack;
@@ -127,7 +127,7 @@ extern "C" {
  * that stays live with the boss. The return type and pointer spellings are inferred. */
 Boss::Diablon::Parts::PartsBase *
 fn_802E8938(Boss::Diablon::Parts::PartsBase *parent,
-            const boost::shared_ptr<Boss::Diablon::Diablon> &diablon, Fn8040Matrix34 *matrix);
+            const boost::shared_ptr<Boss::Diablon::Diablon> &diablon, Matrix34 *matrix);
 }
 
 #endif

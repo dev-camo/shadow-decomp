@@ -63,7 +63,7 @@ struct UnkHitContext_8014C108 {
     /* 0x00 */ boost::weak_ptr<GadgetCharInfo> m_charInfo;
     /* 0x08 */ const StretchGrass::StretchGrassParams *m_params;
     /* 0x0C */ StretchGrass::StretchGrassState *m_state;
-    /* 0x10 */ const Fn8040Vector3 *m_launchPosition;
+    /* 0x10 */ const Vector3 *m_launchPosition;
     /* 0x14 */ const UnkRotation3 *m_launchAngles;
 };
 CHECK_SIZEOF(UnkHitContext_8014C108, 0x18);
@@ -141,7 +141,7 @@ static void fn_8014D324(boost::shared_ptr<CharInfo> hit, void *arg) {
             speed += step * (level - index);
         }
 
-        Fn8040Matrix34 matrix;
+        Matrix34 matrix;
 
         fn_8040C148(&matrix, &lbl_805E0720);
         fn_8040B848(&matrix, grassInfo->m_rotation.y);
@@ -149,7 +149,7 @@ static void fn_8014D324(boost::shared_ptr<CharInfo> hit, void *arg) {
         fn_8040B80C(&matrix, grassInfo->m_rotation.z);
         fn_8040B884(&matrix, DegreesToRadians(context->m_params->angle));
 
-        Fn8040Vector3 direction(0.0f, 0.0f, 1.0f);
+        Vector3 direction(0.0f, 0.0f, 1.0f);
 
         direction = matrix * direction;
         fn_8040CE38(&direction, speed);
@@ -261,7 +261,7 @@ void SetStretchGrass::UpdateBody(float dt) {
     }
 
     if (m_charInfo.get() != 0) {
-        Fn8040Matrix34 matrix;
+        Matrix34 matrix;
 
         fn_8040C148(&matrix, &lbl_805E0720);
         fn_8040B59C(&matrix, m_state.m_position);
@@ -269,14 +269,14 @@ void SetStretchGrass::UpdateBody(float dt) {
         fn_8040B884(&matrix, m_state.m_rotation.x);
         fn_8040B80C(&matrix, m_state.m_rotation.z);
 
-        Fn8040Vector3 tip(0.0f, 0.0f, -50.0f * m_state.m_stretch);
+        Vector3 tip(0.0f, 0.0f, -50.0f * m_state.m_stretch);
 
         /* The call by name is inferred (the inline operator* reaches the same function): the
          * original loads m_charInfo before the call (USA (GUPE8P) 0x8014C350), the order this
          * compiler gives a call by name and not the operator; see fn_8040_vector_types.h. */
         m_charInfo->m_position = fn_8040B67C(matrix, tip);
 
-        Fn8040Vector3 launch(0.0f, 0.0f, -50.0f * m_state.m_stretch - 5.0f);
+        Vector3 launch(0.0f, 0.0f, -50.0f * m_state.m_stretch - 5.0f);
 
         m_launchPosition = matrix * launch;
 
@@ -311,9 +311,9 @@ void SetStretchGrass::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
     UpdateTarget();
 
     /* Queues a debug line from the grass along its launch direction (behaviour inferred). */
-    Fn8040Vector3 start(0.0f, 0.0f, 0.0f);
-    Fn8040Vector3 end(0.0f, 0.0f, 1000000.0f);
-    Fn8040Matrix34 matrix;
+    Vector3 start(0.0f, 0.0f, 0.0f);
+    Vector3 end(0.0f, 0.0f, 1000000.0f);
+    Matrix34 matrix;
 
     fn_8040C148(&matrix, &lbl_805E0720);
     fn_8040B59C(&matrix, m_state.m_position);

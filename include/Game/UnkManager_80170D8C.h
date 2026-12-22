@@ -96,12 +96,12 @@ typedef Sonicteam::System::Singleton<UnkManager_80170D8C,
 extern RwV3d lbl_80580218;
 /* The position of the key that Update found, or zero when the file has no keys. */
 extern RwV3d lbl_80580224;
-/* The sum of the two. Its type is Fn8040Vector3 because the event scene code passes it to
+/* The sum of the two. Its type is Vector3 because the event scene code passes it to
  * fn_804173A8 as a motion position (0x8016FBB8 in the USA release, GUPE8P). The next object starts 0x10 bytes after it in all three releases (at
  * 0x80580240 in the USA release, GUPE8P); Update writes its first 0xC bytes, and the use of the
  * last four is not known. Its empty default constructor also gives TPjsEventActionScene.cpp the
  * empty static initializer the original registers in .ctors. */
-extern Fn8040Vector3 lbl_80580230;
+extern Vector3 lbl_80580230;
 /* Update compares it with 950, 970, 972, 974, 976 and 978 (meaning unknown). */
 extern int lbl_805EF2A0;
 /* The index of the position that Update takes from the manager's record; Update uses the first

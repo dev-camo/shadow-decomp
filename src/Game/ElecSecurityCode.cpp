@@ -60,9 +60,9 @@ static UnkModelPart_8015FA78 *fn_80157A6C(UnkModelPart_8015FA78 *part, void *use
     return part;
 }
 
-ElecSecurityCode::ElecSecurityCode(s32 type, const Fn8040Vector3 &position,
-                                   ElecSecurityCodeGenerator *generator,
-                                   const Fn8040Vector2 &rotation, s32 splitSide)
+ElecSecurityCode::ElecSecurityCode(s32 type, const Vector3 &position,
+                                   ElecSecurityCodeGenerator *generator, const Vector2 &rotation,
+                                   s32 splitSide)
     : m_type(type), m_rotation(rotation), m_splitSide(splitSide) {
     m_time = 0.0f;
     m_state = 0;
@@ -171,19 +171,19 @@ bool ElecSecurityCode::fn_80156C78(float dt) {
              * when that direction has no x or z, and (1, 0, 0) without a character info. */
             boost::shared_ptr<CharInfo> nearest =
                 fn_800A8A7C(UnkManager_80074194::Instance(), &m_charInfo->m_position).lock();
-            Fn8040Vector3 direction;
+            Vector3 direction;
 
             if (nearest.get() != 0) {
                 direction = m_charInfo->m_position - nearest->m_position;
 
                 if (direction.x == 0.0f && direction.z == 0.0f) {
-                    direction = fn_8040CEE8(Fn8040Vector3(1.0f, 0.0f, 0.5f));
+                    direction = fn_8040CEE8(Vector3(1.0f, 0.0f, 0.5f));
                 } else {
-                    direction = fn_8040CEE8(Fn8040Vector3(direction.z, 0.0f, direction.x));
+                    direction = fn_8040CEE8(Vector3(direction.z, 0.0f, direction.x));
                     direction = fn_8040D118(direction, 0.125f * lbl_805FAD38);
                 }
             } else {
-                direction = Fn8040Vector3(1.0f, 0.0f, 0.0f);
+                direction = Vector3(1.0f, 0.0f, 0.0f);
             }
 
             m_generator->m_codes.push_back(
@@ -241,14 +241,14 @@ void ElecSecurityCode::Chase(float dt) {
     boost::shared_ptr<CharInfo> nearest =
         fn_800A8A7C(UnkManager_80074194::Instance(), &m_charInfo->m_position).lock();
     /* nearest is used without a null test, as in the original. */
-    Fn8040Vector3 toNearest = nearest->m_position - m_charInfo->m_position;
+    Vector3 toNearest = nearest->m_position - m_charInfo->m_position;
 
-    Fn8040Vector2 rotation = fn_8040F760(toNearest);
+    Vector2 rotation = fn_8040F760(toNearest);
 
     m_rotation.x = fn_8012773C(rotation.x, m_rotation.x, s_turnStep);
     m_rotation.y = fn_8012773C(rotation.y, m_rotation.y, s_turnStep);
 
-    Fn8040Vector3 forward(0.0f, 0.0f, -1.0f);
+    Vector3 forward(0.0f, 0.0f, -1.0f);
     forward = fn_8040D118(forward, m_rotation.x);
     forward = fn_8040D0AC(forward, m_rotation.y);
 
@@ -266,9 +266,9 @@ void ElecSecurityCode::MoveApart(float dt) {
     boost::shared_ptr<CharInfo> nearest =
         fn_800A8A7C(UnkManager_80074194::Instance(), &m_charInfo->m_position).lock();
     /* nearest is used without a null test, as in the original. */
-    Fn8040Vector3 toNearest = nearest->m_position - m_charInfo->m_position;
+    Vector3 toNearest = nearest->m_position - m_charInfo->m_position;
 
-    Fn8040Vector2 rotation = fn_8040F760(toNearest);
+    Vector2 rotation = fn_8040F760(toNearest);
 
     switch (m_splitSide) {
     case 1:
@@ -280,7 +280,7 @@ void ElecSecurityCode::MoveApart(float dt) {
     }
     m_rotation = rotation;
 
-    Fn8040Vector3 forward(0.0f, 0.0f, -1.0f);
+    Vector3 forward(0.0f, 0.0f, -1.0f);
     forward = fn_8040D118(forward, m_rotation.x);
     forward = fn_8040D0AC(forward, m_rotation.y);
 
@@ -295,7 +295,7 @@ void ElecSecurityCode::MoveApart(float dt) {
 }
 
 void ElecSecurityCode::Move(float dt) {
-    Fn8040Vector3 start = m_charInfo->m_position;
+    Vector3 start = m_charInfo->m_position;
     fn_804103E8(&m_charInfo->m_position, &m_charInfo->field_0x18, &m_charInfo->field_0x24, 3.0f,
                 dt);
 
@@ -323,7 +323,7 @@ void ElecSecurityCode::Move(float dt) {
 
 void ElecSecurityCode::UpdateModelMatrix() {
     if (m_model != 0) {
-        Fn8040Matrix34 matrix;
+        Matrix34 matrix;
 
         fn_8040C148(&matrix, &lbl_805E0720);
         fn_8040B59C(&matrix, m_charInfo->m_position);
@@ -333,7 +333,7 @@ void ElecSecurityCode::UpdateModelMatrix() {
     }
 
     if (m_target.get() != 0) {
-        Fn8040Vector3 position = m_charInfo->m_position;
+        Vector3 position = m_charInfo->m_position;
         position.y += s_targetHeights[m_type];
         fn_800CCE38(m_target.get(), position);
     }
@@ -398,7 +398,7 @@ void ElecSecurityCode::fn_80156344(AttackCallbackParam &param) {
     fn_8040CE74(&param.field_0x34);
 
     if (param.field_0x4C == 0.0f) {
-        Fn8040Vector3 up(0.0f, 1.0f, 0.0f);
+        Vector3 up(0.0f, 1.0f, 0.0f);
 
         param.field_0x34 = up;
         param.field_0x4C = 1.0f;

@@ -98,13 +98,13 @@ UnkGunBeetleWeapon_80194C84::Create(const boost::weak_ptr<CharInfo> &owner, int 
     return record;
 }
 
-UnkParams_80145B58::UnkParams_80145B58(const Fn8040Vector3 &vector0, const Fn8040Vector3 &vector1,
-                                       float arg2, bool arg3)
+UnkParams_80145B58::UnkParams_80145B58(const Vector3 &vector0, const Vector3 &vector1, float arg2,
+                                       bool arg3)
     : field_0x0(vector0), field_0xC(vector1), field_0x18(arg2), field_0x1C(4.0f), field_0x20(arg3) {
 }
 
 void UnkGunBeetleWeapon_80194C84::Update(float dt) {
-    static Fn8040Matrix34 s_matrix;
+    static Matrix34 s_matrix;
     if (m_frame != 0) {
         fn_8040B6F8(&s_matrix);
         fn_8040B52C(&s_matrix, m_type->offsetX, m_type->offsetY, 0.0f);
@@ -205,8 +205,7 @@ void GunBeetleBase::fn_801A84DC() {
     EnemyStatusCommon::fn_801A84DC();
     if (m_weapon != 0) {
         if (s_weaponKinds[m_setData.weaponType] != 0) {
-            Fn8040Vector3 offset =
-                fn_8040D0AC(Fn8040Vector3(0.0f, 0.0f, 5.0f), fn_8017C684(this)->y);
+            Vector3 offset = fn_8040D0AC(Vector3(0.0f, 0.0f, 5.0f), fn_8017C684(this)->y);
             if (m_weapon->m_weapon != 0) {
                 m_weapon->m_weapon->fn_801AA8A0(offset);
             }
@@ -265,7 +264,7 @@ void GunBeetleBase::fn_8019B3A8(float dt) {
             m_sparkState = 2;
             m_sparkTimer = m_setData.sparkDischarge;
             m_enemy->m_status->fn_8017B790(4);
-            Fn8040Matrix34 *frame = fn_8019448C(1000);
+            Matrix34 *frame = fn_8019448C(1000);
             m_effect = fn_801A1E48(frame, 0x7E);
             if (boost::shared_ptr<Effect::System::EffectElement> effect = m_effect.lock()) {
                 effect->ClearFlags(Effect::System::ELEMENT_FLAG_4);

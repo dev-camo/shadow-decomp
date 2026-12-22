@@ -273,11 +273,11 @@ void EggShadowAndroid::fn_8019B3A8(float dt) {
     if (!field_0x2B4.expired()) {
         fn_8040C148(&field_0x2C4, fn_8019448C(1));
         // The head offset (1.2 and -1.6 one unit low in the last place), as in PlayerShadowMotion.
-        fn_8040B59C(&field_0x2C4, Fn8040Vector3(0.0f, 1.1999999f, -1.5999999f));
+        fn_8040B59C(&field_0x2C4, Vector3(0.0f, 1.1999999f, -1.5999999f));
     }
     if (!field_0x2BC.expired()) {
-        Fn8040Vector3 direction(fn_8040CEE8(*fn_8028F324(this)));
-        Fn8040Vector2 angles = fn_8040F760(direction);
+        Vector3 direction(fn_8040CEE8(*fn_8028F324(this)));
+        Vector2 angles = fn_8040F760(direction);
         fn_8040B6F8(&field_0x2F4);
         fn_8040B59C(&field_0x2F4, fn_8040FB08(fn_8019448C(1)));
         fn_8040B59C(&field_0x2F4, fn_8040CDA8(&direction, 5.0f));
@@ -344,11 +344,11 @@ void EggShadowAndroid::fn_8029CDD0() {
 
 void EggShadowAndroid::fn_8029CC48() {
     if (field_0x328) {
-        Fn8040Matrix34 *frame = fn_8019448C(field_0x29C * 1000 + 1000);
+        Matrix34 *frame = fn_8019448C(field_0x29C * 1000 + 1000);
         if (frame) {
-            Fn8040Vector3 position;
+            Vector3 position;
             fn_8040FAA0(&position, frame);
-            Fn8040Vector3 direction(0.0f, 0.0f, -1.0f);
+            Vector3 direction(0.0f, 0.0f, -1.0f);
             direction = fn_8040B618(*frame, direction);
             UnkParams_80051D10 params(boost::weak_ptr<CharInfo>(fn_8017D014(m_enemy)), field_0x328,
                                       1, position, direction, lbl_805E07A0);
@@ -470,7 +470,7 @@ bool EggShadowAndroid::fn_8029C75C() {
 
 } // namespace EggShadowAndroid
 
-extern "C" Fn8040Vector3 *fn_8029C750(Enemy *enemy) {
+extern "C" Vector3 *fn_8029C750(Enemy *enemy) {
     return &enemy->m_charInfo->field_0x24;
 }
 
@@ -484,9 +484,9 @@ void EggShadowAndroid::fn_8029C648() {
     if (field_0x2AC.Test(1)) {
         flags.Set(0x1D);
     }
-    AddVector(fn_8029C750(this), Fn8040Vector3(0.0f, -320.0f, 0.0f));
-    fn_80093728(fn_8017C690(this), fn_8028F324(this), fn_8029C750(this),
-                Fn8040Vector3(0.0f, 1.0f, 0.0f), &flags, fn_8017C3B0(this));
+    AddVector(fn_8029C750(this), Vector3(0.0f, -320.0f, 0.0f));
+    fn_80093728(fn_8017C690(this), fn_8028F324(this), fn_8029C750(this), Vector3(0.0f, 1.0f, 0.0f),
+                &flags, fn_8017C3B0(this));
     fn_8040CE60(fn_8029C750(this));
 }
 

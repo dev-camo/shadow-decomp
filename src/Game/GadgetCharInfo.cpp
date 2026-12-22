@@ -29,7 +29,7 @@ void fn_8015CF7C(GadgetCharInfo *info) {
 
 /* Builds matrix from info's position and rotation order (requires non-null info when matrix is
  * non-null). */
-void fn_8015CEA0(const CharInfo *info, Fn8040Matrix34 *matrix) {
+void fn_8015CEA0(const CharInfo *info, Matrix34 *matrix) {
     if (matrix != 0) {
         fn_8040B6F8(matrix);
         fn_8040B59C(matrix, info->m_position);

@@ -33,10 +33,10 @@ class BatteryArmy : public TVehicleBase {
     virtual ~BatteryArmy();
 
     /* Calls TVehicleBase's. */
-    virtual void SetPosition(const Fn8040Vector3 *position, const UnkRotation3 *rotation);
+    virtual void SetPosition(const Vector3 *position, const UnkRotation3 *rotation);
     /* Copies the translation of the world matrix of m_frames[3] to position and m_angles.y to the
      * y of rotation, each only when the argument is not null. */
-    virtual void GetPosition(Fn8040Vector3 *position, UnkRotation3 *rotation);
+    virtual void GetPosition(Vector3 *position, UnkRotation3 *rotation);
     /* Passes 10 to fn_801B6570 and fn_801B6504, clears field_0xA4, the frames, their matrices,
      * the angles and the flags, builds m_model from model resource 0xC3 and selects its entry 0
      * (fn_80162A68), calls UpdateModel, passes the resources 0xEB and 0xEA to fn_801B641C and

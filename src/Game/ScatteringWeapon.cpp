@@ -36,8 +36,8 @@ class Impl : public Task {
     /* Requires a live task manager from UnkTaskManager_8001C4F8::Instance() when called through the
      * creation functions below. When fn_8005B9D4 creates no item for itemType and arg4, the task
      * finishes at once. */
-    Impl(Task *parent, const Fn8040Vector3 &position, const UnkRotation3 &rotation,
-         const Fn8040Vector3 &velocity, int itemType, int arg4);
+    Impl(Task *parent, const Vector3 &position, const UnkRotation3 &rotation,
+         const Vector3 &velocity, int itemType, int arg4);
     virtual ~Impl();
     /* Requires m_item to be set (the first test reads its field_0xC without a null check). The
      * constructor sets the finished flag when it gets no item; that Update is then not called for
@@ -54,18 +54,18 @@ class Impl : public Task {
     /* 0x30 */ UnkBitFlags_80014E04 m_sweepFlags;
     /* fn_801BFC68 passes both to fn_801BFDD0, which assigns its probe's hit point and the hit's
      * vector at 0x20 to them when the probe hits; PutDown passes them to fn_8011E630. */
-    /* 0x34 */ Fn8040Vector3 m_landPosition;
-    /* 0x40 */ Fn8040Vector3 m_landDirection;
-    /* 0x4C */ Fn8040Vector3 m_position;
-    /* 0x58 */ Fn8040Vector3 m_velocity;
+    /* 0x34 */ Vector3 m_landPosition;
+    /* 0x40 */ Vector3 m_landDirection;
+    /* 0x4C */ Vector3 m_position;
+    /* 0x58 */ Vector3 m_velocity;
     /* 0x64 */ UnkRotation3 m_rotation;
     /* 0x70 */ UnkRotation3 m_targetRotation;
     /* 0x7C */ float m_time; /* seconds since the throw */
 };
 CHECK_SIZEOF(Impl, 0x80);
 
-Impl::Impl(Task *parent, const Fn8040Vector3 &position, const UnkRotation3 &rotation,
-           const Fn8040Vector3 &velocity, int itemType, int arg4)
+Impl::Impl(Task *parent, const Vector3 &position, const UnkRotation3 &rotation,
+           const Vector3 &velocity, int itemType, int arg4)
     : Task(parent), m_rotation(0.0f, 0.0f, 0.0f), m_targetRotation(0.0f, 0.0f, 0.0f) {
     m_name = "ScatteringWeapon";
     /* As in the original, bit 1 is tested and the result discarded. */
@@ -84,11 +84,11 @@ Impl::Impl(Task *parent, const Fn8040Vector3 &position, const UnkRotation3 &rota
 
     /* The target rotation points the item's -x axis along the horizontal part of that axis after
      * the start rotation (the +x axis when it is vertical). */
-    Fn8040Matrix34 matrix(fn_8040FFBC(lbl_805E0720, &m_rotation, 2));
-    Fn8040Vector3 axis(matrix * Fn8040Vector3(-1.0f, 0.0f, 0.0f));
-    fn_8040F990(0, &axis, axis, Fn8040Vector3(0.0f, 1.0f, 0.0f));
+    Matrix34 matrix(fn_8040FFBC(lbl_805E0720, &m_rotation, 2));
+    Vector3 axis(matrix * Vector3(-1.0f, 0.0f, 0.0f));
+    fn_8040F990(0, &axis, axis, Vector3(0.0f, 1.0f, 0.0f));
     if (axis.x * axis.x + axis.y * axis.y + axis.z * axis.z < 0.0001f) {
-        axis = Fn8040Vector3(1.0f, 0.0f, 0.0f);
+        axis = Vector3(1.0f, 0.0f, 0.0f);
     } else {
         fn_8040CE74(&axis);
     }
@@ -131,13 +131,13 @@ void Impl::Update(float dt) {
 }
 
 void Impl::Move(float dt) {
-    Fn8040Vector3 gravity(0.0f, s_gravity, 0.0f);
-    Fn8040Vector3 previous(m_position);
+    Vector3 gravity(0.0f, s_gravity, 0.0f);
+    Vector3 previous(m_position);
 
     AddVector(&m_position, m_velocity * dt + gravity * 0.5f * dt * dt);
     AddVector(&m_velocity, gravity * dt);
 
-    Fn8040Vector3 movement(m_position - previous);
+    Vector3 movement(m_position - previous);
     fn_801BFC68(&m_landPosition, &m_landDirection, 0, &m_position, &movement, &m_sweepFlags, 0x2000,
                 5.0f);
 }
@@ -167,7 +167,7 @@ bool IsScatterTarget(const UnkProbeFilterRecord *record) {
  * normal when it points into the surface. Requires a live world from
  * ProbeWorldSingleton::Instance(), and a returned list whose first node holds a hit (neither is
  * checked). Leaves both vectors unchanged when no list is returned. */
-void ClipToSurface(Fn8040Vector3 *position, Fn8040Vector3 *velocity, const Fn8040Vector3 &origin) {
+void ClipToSurface(Vector3 *position, Vector3 *velocity, const Vector3 &origin) {
     UnkProbeHit_8001E9BC *hit;
     Line segment;
     segment.start = origin;
@@ -178,7 +178,7 @@ void ClipToSurface(Fn8040Vector3 *position, Fn8040Vector3 *velocity, const Fn804
     if (hits != 0) {
         hit = hits->fn_8002735C()->hit;
         *position = *fn_8001E9BC(hit);
-        Fn8040Vector3 normal(*fn_800266D4(hit));
+        Vector3 normal(*fn_800266D4(hit));
         AddVector(position, *fn_800266D4(hit) * fn_8005AE20(0.1f));
         if (Dot(*velocity, normal) < 0.0f) {
             SubtractVector(velocity, normal * (2.0f * Dot(normal, *velocity)));
@@ -190,19 +190,18 @@ void ClipToSurface(Fn8040Vector3 *position, Fn8040Vector3 *velocity, const Fn804
 } // namespace
 
 /* See fn_80221BA8.h. */
-void fn_80221BA8(const Fn8040Vector3 &position, const UnkRotation3 &rotation,
-                 const Fn8040Vector3 &arg2, int itemType, int arg4) {
+void fn_80221BA8(const Vector3 &position, const UnkRotation3 &rotation, const Vector3 &arg2,
+                 int itemType, int arg4) {
     Task *parent = UnkTaskManager_8001C4F8::Instance()->GetLayer(11);
     new Impl(parent, position, rotation, arg2, itemType, arg4);
 }
 
 /* See fn_80221BA8.h. */
-void fn_80221B08(const Fn8040Vector3 &origin, const Fn8040Vector3 &position,
-                 const UnkRotation3 &rotation, const Fn8040Vector3 &velocity, int itemType,
-                 int arg4) {
+void fn_80221B08(const Vector3 &origin, const Vector3 &position, const UnkRotation3 &rotation,
+                 const Vector3 &velocity, int itemType, int arg4) {
     Task *parent = UnkTaskManager_8001C4F8::Instance()->GetLayer(11);
-    Fn8040Vector3 start(position);
-    Fn8040Vector3 speed(velocity);
+    Vector3 start(position);
+    Vector3 speed(velocity);
     ClipToSurface(&start, &speed, origin);
     new Impl(parent, start, rotation, speed, itemType, arg4);
 }

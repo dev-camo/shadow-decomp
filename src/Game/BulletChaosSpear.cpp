@@ -139,9 +139,9 @@ void ChaosSpear::UpdateEffectMatrix() {
     boost::shared_ptr<EffectElement> effect(m_effect.lock());
 
     if (effect.get() != 0) {
-        Fn8040Matrix34 matrix(fn_8040B034(m_motion.position));
+        Matrix34 matrix(fn_8040B034(m_motion.position));
 
-        Fn8040Vector2 angles = fn_8040F664(fn_80016284(m_motion.velocity));
+        Vector2 angles = fn_8040F664(fn_80016284(m_motion.velocity));
 
         fn_8040B884(&matrix, angles.x);
         fn_8040B848(&matrix, angles.y);

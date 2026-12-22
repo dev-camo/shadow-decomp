@@ -8,7 +8,7 @@
 #include "layout_check.h"
 
 class CharInfo;
-struct Fn8040Vector3;
+struct Vector3;
 struct _stMtnCallbackParam;
 
 namespace SonicteamUSA {
@@ -96,7 +96,7 @@ CHECK_SIZEOF(UnkMotionEventCallback_8007A390, 0xC);
  * accessed view are inferred. */
 struct IKEventArgs {
     /* 0x0 */ _stMtnCallbackParam *field_0x0;
-    /* 0x4 */ Fn8040Vector3 *field_0x4;
+    /* 0x4 */ Vector3 *field_0x4;
 };
 CHECK_SIZEOF(IKEventArgs, 0x8);
 

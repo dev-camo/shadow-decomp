@@ -20,8 +20,8 @@
 #include "Game/UnkTaskManager_8001C4F8.h"
 #include "boost/shared_ptr.hpp"
 
-static UnkSphere_80035CEC s_sphere(Fn8040Vector3(0.0f, 0.0f, 0.0f), 25.0f);
-static Fn8040Vector3 s_unitY(0.0f, 1.0f, 0.0f);
+static UnkSphere_80035CEC s_sphere(Vector3(0.0f, 0.0f, 0.0f), 25.0f);
+static Vector3 s_unitY(0.0f, 1.0f, 0.0f);
 
 /* The boss parameter tables that Init hands to the variables (placeholder types, see
  * BossVarParam.h). */

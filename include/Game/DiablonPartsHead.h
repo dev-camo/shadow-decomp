@@ -30,8 +30,8 @@ class Head : public ModelBase {
      * allocation to succeed: it keeps the allocation result at 0x24 even when it is null and then
      * gives the model the matrix through fn_802DA7DC (USA 0x802DABD0), which writes to the model
      * without a check. */
-    Head(PartsBase *parent, const boost::shared_ptr<Diablon> &diablon, Fn8040Matrix34 *matrix,
-         Fn8040Matrix34 *targetMatrix);
+    Head(PartsBase *parent, const boost::shared_ptr<Diablon> &diablon, Matrix34 *matrix,
+         Matrix34 *targetMatrix);
     virtual ~Head();
     virtual void Update(float dt);
 
@@ -45,7 +45,7 @@ class Head : public ModelBase {
      * effect later expires, later updates with the same selection request nothing. */
     /* 0x38 */ s32 m_chargeEffectId;
     /* The matrix whose translation Update gives m_target (Body's node 6). */
-    /* 0x3C */ Fn8040Matrix34 *m_targetMatrix;
+    /* 0x3C */ Matrix34 *m_targetMatrix;
     /* 0x40 */ boost::shared_ptr<Target> m_target;
 };
 CHECK_SIZEOF(Boss::Diablon::Parts::Head, 0x48);
@@ -61,8 +61,8 @@ extern "C" {
  * and pointer spellings are inferred. */
 Boss::Diablon::Parts::PartsBase *
 fn_802D82F0(Boss::Diablon::Parts::PartsBase *parent,
-            const boost::shared_ptr<Boss::Diablon::Diablon> &diablon, Fn8040Matrix34 *matrix,
-            Fn8040Matrix34 *targetMatrix);
+            const boost::shared_ptr<Boss::Diablon::Diablon> &diablon, Matrix34 *matrix,
+            Matrix34 *targetMatrix);
 }
 
 #endif

@@ -72,13 +72,13 @@ void Unk80015A7C::fn_800159AC() {
     fn_800158C4();
 }
 
-void Unk80015A7C::fn_80015980(const Fn8040Vector3 *offset) {
+void Unk80015A7C::fn_80015980(const Vector3 *offset) {
     field_0x14 = offset;
     field_0x18 = 0;
     fn_800158C4();
 }
 
-void Unk80015A7C::fn_80015954(const Fn8040Matrix34 *transform) {
+void Unk80015A7C::fn_80015954(const Matrix34 *transform) {
     field_0x14 = 0;
     field_0x18 = transform;
     fn_800158C4();
@@ -96,7 +96,7 @@ void Unk80015A7C::fn_800158C4() {
     fn_80456C54(field_0x0, fn_80015354, hierarchy);
 }
 
-static inline RwMatrix ToRwMatrix(const Fn8040Matrix34 &src) {
+static inline RwMatrix ToRwMatrix(const Matrix34 &src) {
     RwMatrix m;
     m.right.x = src.values[0][0];
     m.right.y = src.values[1][0];

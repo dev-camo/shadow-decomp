@@ -50,15 +50,15 @@ AirWing::~AirWing() {
     DeleteModel();
 }
 
-void AirWing::GetPosition(Fn8040Vector3 *position, UnkRotation3 *rotation) {
+void AirWing::GetPosition(Vector3 *position, UnkRotation3 *rotation) {
     if (m_model != 0) {
-        Fn8040Matrix34 *matrix = m_model->fn_802C8FC4(0);
+        Matrix34 *matrix = m_model->fn_802C8FC4(0);
         if (position != 0) {
             *position = fn_8040FB08(matrix);
         }
         if (rotation != 0) {
-            Fn8040Vector3 up(fn_8040B618(*matrix, Fn8040Vector3(0.0f, 1.0f, 0.0f)));
-            Fn8040Vector3 forward(fn_8040B618(*matrix, Fn8040Vector3(0.0f, 0.0f, -1.0f)));
+            Vector3 up(fn_8040B618(*matrix, Vector3(0.0f, 1.0f, 0.0f)));
+            Vector3 forward(fn_8040B618(*matrix, Vector3(0.0f, 0.0f, -1.0f)));
             *rotation = fn_8040F5F4(&forward, &up, 2);
         }
     }

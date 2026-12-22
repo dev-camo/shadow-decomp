@@ -29,7 +29,7 @@ class ChargeMeter : public ModelBase {
      * keeps the allocation result at 0x24 even when it is null and then gives the model the matrix
      * through fn_802DA7DC (USA 0x802DABD0), which writes to the model without a check. */
     ChargeMeter(PartsBase *parent, const boost::shared_ptr<Diablon> &diablon, int index,
-                Fn8040Matrix34 *matrix);
+                Matrix34 *matrix);
     virtual ~ChargeMeter();
     virtual void Update(float dt);
 
@@ -55,10 +55,10 @@ extern "C" {
  * and pointer spellings are inferred. */
 Boss::Diablon::Parts::PartsBase *
 fn_802D8044(Boss::Diablon::Parts::PartsBase *parent,
-            const boost::shared_ptr<Boss::Diablon::Diablon> &diablon, Fn8040Matrix34 *matrix);
+            const boost::shared_ptr<Boss::Diablon::Diablon> &diablon, Matrix34 *matrix);
 Boss::Diablon::Parts::PartsBase *
 fn_802D80A0(Boss::Diablon::Parts::PartsBase *parent,
-            const boost::shared_ptr<Boss::Diablon::Diablon> &diablon, Fn8040Matrix34 *matrix);
+            const boost::shared_ptr<Boss::Diablon::Diablon> &diablon, Matrix34 *matrix);
 }
 
 #endif

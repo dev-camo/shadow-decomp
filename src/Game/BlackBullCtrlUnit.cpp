@@ -34,9 +34,9 @@ using Sonicteam::System::Geometry::Line;
 
 /* Turns matrix about its x and then its y axis so that it faces target, by at most maxAngle away
  * from its forward axis (behaviour from the body). */
-void fn_80242F0C(Fn8040Matrix34 *matrix, const Fn8040Vector3 &target, float maxAngle) {
+void fn_80242F0C(Matrix34 *matrix, const Vector3 &target, float maxAngle) {
     float limit = std::tan(maxAngle);
-    Fn8040Vector3 local = fn_8040B67C(fn_8040BEF8(matrix), target);
+    Vector3 local = fn_8040B67C(fn_8040BEF8(matrix), target);
     float depth = fn_8000A980(local.z);
     if (depth < 0.0001) {
         float length = std::sqrt(local.x * local.x + local.y * local.y);
@@ -106,7 +106,7 @@ bool BlackBullCtrlUnit_GetStatus::Update(float arg) {
         }
     }
 
-    Fn8040Vector3 offset(m_blackBullParam->field_0x138 - m_blackBullParam->field_0x144);
+    Vector3 offset(m_blackBullParam->field_0x138 - m_blackBullParam->field_0x144);
     if (fn_8040CF50(offset) > m_blackBullParam->field_0xDC * arg) {
         offset = fn_8040CEE8(offset) * m_blackBullParam->field_0xDC * arg;
         m_blackBullParam->field_0x138 = m_blackBullParam->field_0x144 + offset;
@@ -155,7 +155,7 @@ void BlackBullCtrlUnit_AttackCallbackBody::fn_8023357C(AttackCallbackParam &para
         return;
     }
     m_blackBullParam->AddCtrlUnit(new BossCtrlUnit_DamageEff(m_blackBullParam));
-    Fn8040Vector3 effectVector(lbl_805E07A0);
+    Vector3 effectVector(lbl_805E07A0);
     fn_801A1F54(&param.field_0x18, &effectVector, 0x225);
     param.field_0x54 = 1;
 }
@@ -174,7 +174,7 @@ void BlackBullCtrlUnit_AttackCallbackEye::fn_8023357C(AttackCallbackParam &param
     param.field_0x54 = 1;
 
     m_blackBullParam->AddCtrlUnit(new BossCtrlUnit_DamageEff(m_blackBullParam));
-    Fn8040Vector3 effectVector(lbl_805E07A0);
+    Vector3 effectVector(lbl_805E07A0);
     fn_801A1F54(&param.field_0x18, &effectVector, 0x69);
 
     float previousHealth = m_blackBullParam->field_0x24;
@@ -193,7 +193,7 @@ void BlackBullCtrlUnit_AttackCallbackEye::fn_8023357C(AttackCallbackParam &param
     }
     /* A hit with flag 8 also knocks the boss away from where it was hit. */
     if (attack->field_0x40 & 8) {
-        Fn8040Vector3 push(param.field_0x34);
+        Vector3 push(param.field_0x34);
         push.y = 0.0f;
         fn_8040CE74(&push);
         push *= m_blackBullParam->field_0xA4;
@@ -230,7 +230,7 @@ void BlackBullCtrlUnit_AttackCallbackOther::fn_8023357C(AttackCallbackParam &par
     param.field_0x54 = 1;
 
     m_blackBullParam->AddCtrlUnit(new BossCtrlUnit_DamageEff(m_blackBullParam));
-    Fn8040Vector3 effectVector(lbl_805E07A0);
+    Vector3 effectVector(lbl_805E07A0);
     fn_801A1F54(&param.field_0x18, &effectVector, 0x225);
 }
 
@@ -244,9 +244,8 @@ BlackBullCtrlUnit_Move::~BlackBullCtrlUnit_Move() {}
 bool BlackBullCtrlUnit_Move::Update(float arg) {
     float yaw = m_blackBullParam->field_0x164;
     if (!m_blackBullParam->field_0x120) {
-        Fn8040Vector3 offset(m_blackBullParam->field_0xFC -
-                             m_blackBullParam->m_charInfo->m_position);
-        Fn8040Vector3 acceleration(offset * m_blackBullParam->field_0x74);
+        Vector3 offset(m_blackBullParam->field_0xFC - m_blackBullParam->m_charInfo->m_position);
+        Vector3 acceleration(offset * m_blackBullParam->field_0x74);
         SubtractVector(&acceleration, m_blackBullParam->field_0x128 * m_blackBullParam->field_0x78);
         AddVector(&m_blackBullParam->field_0x128, acceleration * arg);
         AddVector(&m_blackBullParam->m_charInfo->m_position, m_blackBullParam->field_0x128 * arg);
@@ -282,20 +281,20 @@ bool BlackBullCtrlUnit_Move::Update(float arg) {
 }
 
 BlackBullCtrlUnit_KnockOff::BlackBullCtrlUnit_KnockOff(BlackBullVarParam *param,
-                                                       const Fn8040Vector3 *velocity)
+                                                       const Vector3 *velocity)
     : BossCtrlUnit(param), BlackBullCtrlUnit(param) {
     field_0x4 = 2;
     m_velocity = *velocity;
     if (m_blackBullParam->field_0xAC > 0.0f) {
-        Fn8040Vector3 direction(*velocity);
+        Vector3 direction(*velocity);
         /* The arena axis the boss is furthest out along; near a diagonal, the one closer to the
          * push. */
-        Fn8040Vector3 side(m_blackBullParam->m_charInfo->m_position);
+        Vector3 side(m_blackBullParam->m_charInfo->m_position);
         float x = fn_8000A980(side.x);
         float z = fn_8000A980(side.z);
         if (fn_8000A980(x - z) < 10.0f) {
-            Fn8040Vector3 alongX(side.x, 0.0f, 0.0f);
-            Fn8040Vector3 alongZ(0.0f, 0.0f, side.z);
+            Vector3 alongX(side.x, 0.0f, 0.0f);
+            Vector3 alongZ(0.0f, 0.0f, side.z);
             if (Dot(direction, alongX) > Dot(direction, alongZ)) {
                 side = alongX;
             } else {
@@ -312,7 +311,7 @@ BlackBullCtrlUnit_KnockOff::BlackBullCtrlUnit_KnockOff(BlackBullVarParam *param,
         fn_8040CE74(&side);
 
         float cosine = Dot(direction, side);
-        Fn8040Vector3 axis(fn_8040CFB8(direction, side));
+        Vector3 axis(fn_8040CFB8(direction, side));
         float angle = 0.5f * lbl_805FAD38 - fn_80015D68(cosine);
         float limit = m_blackBullParam->field_0xAC * (lbl_805FAD38 / 180.0f);
         if (angle > limit) {
@@ -321,7 +320,7 @@ BlackBullCtrlUnit_KnockOff::BlackBullCtrlUnit_KnockOff(BlackBullVarParam *param,
         if (angle < -limit) {
             angle = -limit;
         }
-        Fn8040Matrix34 rotation;
+        Matrix34 rotation;
         fn_8040C148(&rotation, &lbl_805E0720);
         if (axis.y < 0.0f) {
             fn_8040B848(&rotation, angle);
@@ -372,11 +371,11 @@ bool BlackBullCtrlUnit_AdjustEye::Update(float arg) {
 }
 
 void BlackBullCtrlUnit_AdjustEye::fn_803365D4(_stMtnCallbackParam &param) {
-    Fn8040Matrix34 node;
+    Matrix34 node;
     fn_80016370(&node, param.matrix);
-    Fn8040Matrix34 turned = node;
+    Matrix34 turned = node;
     fn_80242F0C(&turned, m_blackBullParam->field_0x138, lbl_805FAD38 / 3.0f);
-    Fn8040Matrix34 blended = fn_8040EFA4(&node, &turned, m_weight);
+    Matrix34 blended = fn_8040EFA4(&node, &turned, m_weight);
     fn_800163F4(param.matrix, &blended);
 }
 
@@ -408,15 +407,15 @@ bool BlackBullCtrlUnit_AdjustNeck::Update(float arg) {
 }
 
 void BlackBullCtrlUnit_AdjustNeck::fn_803365D4(_stMtnCallbackParam &param) {
-    Fn8040Matrix34 node;
+    Matrix34 node;
     fn_80016370(&node, param.matrix);
-    Fn8040Matrix34 turned = node;
-    Fn8040Vector3 target(m_blackBullParam->field_0x138);
-    Fn8040Vector3 position(*fn_8040C17C(&node, 0, 3), *fn_8040C17C(&node, 1, 3),
-                           *fn_8040C17C(&node, 2, 3));
+    Matrix34 turned = node;
+    Vector3 target(m_blackBullParam->field_0x138);
+    Vector3 position(*fn_8040C17C(&node, 0, 3), *fn_8040C17C(&node, 1, 3),
+                     *fn_8040C17C(&node, 2, 3));
 
     /* The target may be no higher than the node, less so the further away it is. */
-    Fn8040Vector3 offset(target - position);
+    Vector3 offset(target - position);
     offset.y = 0.0f;
     float scale = (1000.0f - fn_8040CF50(offset)) / 1000.0f;
     float limit = scale < 0.0f ? 0.0f : position.y * scale;
@@ -427,13 +426,13 @@ void BlackBullCtrlUnit_AdjustNeck::fn_803365D4(_stMtnCallbackParam &param) {
     fn_8040B884(&turned, m_blackBullParam->field_0x16C * (lbl_805FAD38 / 180.0f));
     fn_80242F0C(&turned, target, lbl_805FAD38 / 6.0f);
     fn_8040B884(&turned, -m_blackBullParam->field_0x16C * (lbl_805FAD38 / 180.0f));
-    Fn8040Matrix34 blended = fn_8040EFA4(&node, &turned, m_weight);
+    Matrix34 blended = fn_8040EFA4(&node, &turned, m_weight);
     fn_800163F4(param.matrix, &blended);
 }
 
 BlackBullCtrlUnit_FireBall::BlackBullCtrlUnit_FireBall(BlackBullVarParam *param,
-                                                       const Fn8040Vector3 *position,
-                                                       const Fn8040Vector3 *velocity, int kind)
+                                                       const Vector3 *position,
+                                                       const Vector3 *velocity, int kind)
     : BossCtrlUnit(param), BlackBullCtrlUnit(param) {
     field_0x4 = 2;
     m_position = m_start = *position;
@@ -446,7 +445,7 @@ BlackBullCtrlUnit_FireBall::BlackBullCtrlUnit_FireBall(BlackBullVarParam *param,
         boost::shared_ptr<EffectLaunchInfo>(m_blackBullParam->field_0x6C), 9);
     boost::shared_ptr<EffectElement> effect = m_effect.lock();
     if (effect) {
-        Fn8040Matrix34 matrix;
+        Matrix34 matrix;
         fn_8040C148(&matrix, &lbl_805E0720);
         float scale = m_radius / 20.0f;
         fn_8040B720(&matrix, scale, scale, scale);
@@ -489,7 +488,7 @@ BlackBullCtrlUnit_FireBall::~BlackBullCtrlUnit_FireBall() {
 
 bool BlackBullCtrlUnit_FireBall::Update(float arg) {
     bool landed = false;
-    Fn8040Vector3 previous(m_position);
+    Vector3 previous(m_position);
     m_position += m_velocity * arg;
 
     Line segment(previous, m_position);
@@ -539,7 +538,7 @@ void BlackBullCtrlUnit_FireBall::fn_8023357C(AttackCallbackParam &param) {
 }
 
 BlackBullCtrlUnit_FireExplosion::BlackBullCtrlUnit_FireExplosion(BlackBullVarParam *param,
-                                                                 const Fn8040Vector3 *center,
+                                                                 const Vector3 *center,
                                                                  float maxRadius)
     : BossCtrlUnit(param), BlackBullCtrlUnit(param) {
     field_0x4 = 2;
@@ -552,7 +551,7 @@ BlackBullCtrlUnit_FireExplosion::BlackBullCtrlUnit_FireExplosion(BlackBullVarPar
         boost::shared_ptr<EffectLaunchInfo>(m_blackBullParam->field_0x6C), 0x11);
     boost::shared_ptr<EffectElement> effect = m_effect.lock();
     if (effect) {
-        Fn8040Matrix34 matrix;
+        Matrix34 matrix;
         fn_8040C148(&matrix, &lbl_805E0720);
         fn_8040B59C(&matrix, m_center);
         float scale = m_maxRadius / 50.0f;
@@ -586,7 +585,7 @@ bool BlackBullCtrlUnit_FireExplosion::Update(float arg) {
         return true;
     }
 
-    Fn8040Vector3 offset(m_blackBullParam->field_0x150 - m_center);
+    Vector3 offset(m_blackBullParam->field_0x150 - m_center);
     if (fn_8040CF50(offset) < m_radius) {
         UnkWorld_80021B08 *world = WorldSingleton::Instance();
         fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7B39,
@@ -617,7 +616,7 @@ void BlackBullCtrlUnit_FireExplosion::fn_80233574(AttackCallbackParam &param) {
 }
 
 BlackBullCtrlUnit_WaveRingFire::BlackBullCtrlUnit_WaveRingFire(BlackBullVarParam *param,
-                                                               const Fn8040Vector3 *center,
+                                                               const Vector3 *center,
                                                                int spawnWalls)
     : BossCtrlUnit(param), BlackBullCtrlUnit(param) {
     field_0x4 = 2;
@@ -662,7 +661,7 @@ bool BlackBullCtrlUnit_WaveRingFire::Update(float arg) {
     fn_8040B720(&m_matrix, m_scale, 1.0f, m_scale);
     fn_801D53C4(UnkSoundManagerSingleton_80053164::Instance(), 0x7B3A, &m_center, this, 3, 0, 3);
 
-    Fn8040Vector3 offset(m_blackBullParam->field_0x150 - m_center);
+    Vector3 offset(m_blackBullParam->field_0x150 - m_center);
     float height = offset.y;
     offset.y = 0.0f;
     float distance = fn_8040CF50(offset);
@@ -689,8 +688,8 @@ bool BlackBullCtrlUnit_WaveRingFire::Update(float arg) {
 
     if (120.0f * m_scale > m_blackBullParam->field_0xB8) {
         if (m_spawnWalls) {
-            Fn8040Vector3 position;
-            Fn8040Vector3 velocity;
+            Vector3 position;
+            Vector3 velocity;
             position = m_center;
             velocity = lbl_805E07A0;
             if (m_blackBullParam->m_charInfo->m_position.z < 0.0f) {
@@ -728,8 +727,8 @@ void BlackBullCtrlUnit_WaveRingFire::fn_80233574(AttackCallbackParam &param) {
 }
 
 BlackBullCtrlUnit_WallFire::BlackBullCtrlUnit_WallFire(BlackBullVarParam *param,
-                                                       const Fn8040Vector3 *position,
-                                                       const Fn8040Vector3 *velocity)
+                                                       const Vector3 *position,
+                                                       const Vector3 *velocity)
     : BossCtrlUnit(param), BlackBullCtrlUnit(param) {
     field_0x4 = 2;
     m_position = m_start = *position;
@@ -739,7 +738,7 @@ BlackBullCtrlUnit_WallFire::BlackBullCtrlUnit_WallFire(BlackBullVarParam *param,
         boost::shared_ptr<EffectLaunchInfo>(m_blackBullParam->field_0x6C), 0xD);
     boost::shared_ptr<EffectElement> effect = m_effect.lock();
     if (effect) {
-        Fn8040Vector3 rotation(lbl_805E07A0);
+        Vector3 rotation(lbl_805E07A0);
         rotation.y = m_yaw = fn_80016260(-velocity->x, -velocity->z);
         fn_80425D94(effect.get(), rotation);
         effect->SetTranslationSource(&m_position);
@@ -767,12 +766,12 @@ bool BlackBullCtrlUnit_WallFire::Update(float arg) {
         m_probe.reset();
     }
 
-    Fn8040Matrix34 matrix;
+    Matrix34 matrix;
     fn_8040C148(&matrix, &lbl_805E0720);
     fn_8040B59C(&matrix, m_position);
     fn_8040B848(&matrix, m_yaw);
     /* The variables' field_0x150 in the wall's frame. */
-    Fn8040Vector3 local = fn_8040B67C(fn_8040BEF8(&matrix), m_blackBullParam->field_0x150);
+    Vector3 local = fn_8040B67C(fn_8040BEF8(&matrix), m_blackBullParam->field_0x150);
     if (fn_8000A980(local.x) < 100.0f) {
         if (fn_8000A980(local.y) < m_blackBullParam->field_0xBC &&
             local.z < m_blackBullParam->field_0xC0 - 60.0f && local.z > -60.0f) {

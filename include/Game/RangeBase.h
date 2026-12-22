@@ -34,7 +34,7 @@ class RangeBase {
      * leaves the float at 0x10 and the byte at 0x18 alone. owner is taken by value: RangeBox's
      * and RangeCapsule's constructors copy their owner into a temporary for the call and destroy
      * it afterwards (0x8002DAD0-0x8002DAFC, 0x80030960-0x8003098C). */
-    RangeBase(s32 arg0, const Fn8040Vector3 &vector, u32 flags, u32 arg3,
+    RangeBase(s32 arg0, const Vector3 &vector, u32 flags, u32 arg3,
               boost::weak_ptr<CharaColli::CharaColliBase> owner);
 
     /* The range's rotation as three angles, returned by value: RangeBox's takes them from its
@@ -43,7 +43,7 @@ class RangeBase {
     virtual UnkRotation3 UnkSlot0() = 0;
     /* Returns a vector by value: CharaColliBody's UnkSlot31 adds its length to the float at 0x10,
      * and the base implementation of slot 21 compares its components with 0.0f. */
-    virtual Fn8040Vector3 UnkSlot1() = 0;
+    virtual Vector3 UnkSlot1() = 0;
     /* The range's rotation angles: RangeBox returns its box's rotation (0x80029520) and passes
      * it to fn_8001E070 as a rotation (0x8002B710), and RangeTriangle returns the zero rotation
      * at 0x805E07B8 (0x80035DCC). The base implementation of slot 21 tests each angle. */
@@ -55,13 +55,13 @@ class RangeBase {
     virtual void UnkSlot4(float *out0, float *out1, float *out2) = 0;
     /* Sets the centre: RangeBox converts the vector into its box (0x80029530); RangeTriangle's
      * is empty (0x80035DDC). */
-    virtual void UnkSlot5(const Fn8040Vector3 *center) = 0;
+    virtual void UnkSlot5(const Vector3 *center) = 0;
     /* Sets the rotation angles: RangeBox copies them into its box (0x8002961C); RangeTriangle's
      * is empty (0x80035DE0). */
     virtual void UnkSlot6(const UnkRotation3 *rotation) = 0;
     /* CharaColliBody's UnkSlot15 passes its vector on. RangeBox multiplies its centre and half
      * sizes by it component by component (0x8002B40C). */
-    virtual void UnkSlot7(const Fn8040Vector3 *vector) = 0;
+    virtual void UnkSlot7(const Vector3 *vector) = 0;
     /* Sets the half sizes: RangeBox passes the three floats to its box (0x8002B2FC);
      * RangeTriangle's is empty (0x80035DE8). */
     virtual void UnkSlot8(float x, float y, float z) = 0;
@@ -80,7 +80,7 @@ class RangeBase {
     /* Tests the sphere moving by motion: RangeBox zeroes motion when the sphere already touches
      * the box and scales it down to the hit when the sweep hits (0x8002B830), so motion is not
      * const. */
-    virtual bool UnkSlot13(const UnkSphere_80021C04 *sphere, Fn8040Vector3 *motion,
+    virtual bool UnkSlot13(const UnkSphere_80021C04 *sphere, Vector3 *motion,
                            UnkProbeHitPart_8001E9E8 *info) = 0;
     /* Empty in this class (0x80028C9C and 0x80028CA0). */
     virtual void UnkSlot14();
@@ -92,10 +92,9 @@ class RangeBase {
                            UnkProbeHitPart_8001E9E8 *otherInfo) = 0;
     /* CharaColliBody passes its position, its rotation and its word at 0x58; RangeSphere's
      * constructor passes its position, the .bss vector lbl_805E07B8 and 0. */
-    virtual void UnkSlot18(const Fn8040Vector3 *position, const UnkRotation3 *rotation,
-                           int arg2) = 0;
+    virtual void UnkSlot18(const Vector3 *position, const UnkRotation3 *rotation, int arg2) = 0;
     /* RangeBox rebuilds its world matrix from matrix and its box (0x8002B608). */
-    virtual void UnkSlot19(const Fn8040Matrix34 *matrix) = 0;
+    virtual void UnkSlot19(const Matrix34 *matrix) = 0;
     virtual void UnkSlot20() = 0;
     /* Sets the byte at 0x18 from slot 1's vector and slot 2's angles (0x80029178; slot 2 must
      * return a non-null pointer, unchecked). */
@@ -119,9 +118,8 @@ class RangeBase {
      * squared x-z distance). All three callers (0x8002D754, 0x8002F9C0 and 0x8002FB30) pass a
      * radius they have already squared, which this function squares again (0x80028F64;
      * placeholder name, parameter order inferred). */
-    static bool fn_80028F64(const Fn8040Vector3 *point,
-                            const Sonicteam::System::Geometry::Line *segment, float radius,
-                            Fn8040Vector3 *closest, float *distanceSq);
+    static bool fn_80028F64(const Vector3 *point, const Sonicteam::System::Geometry::Line *segment,
+                            float radius, Vector3 *closest, float *distanceSq);
 
     /* Stores owner at 0x24 (name inferred).
      * Matching workaround: an inferred inline member. The original has one copy of this code, at
@@ -134,7 +132,7 @@ class RangeBase {
         field_0x24 = owner;
     }
 
-    /* 0x04 */ Fn8040Vector3 field_0x4;
+    /* 0x04 */ Vector3 field_0x4;
     /* 0x10 */ float field_0x10; /* not initialised by the constructor */
     /* The constructor's first argument (RangeSphere passes 0). CharaColliBody's UnkSlot30 compares
      * two ranges' words as signed values; the probe node's destructor and fn_800F8E88 compare it
@@ -170,7 +168,7 @@ CHECK_SIZEOF(RangeBase, 0x2C);
  * helpers, or zero for any other order (placeholder name). The range files call it out of line:
  * the copy is kept in RangeBox's object (USA (GUPE8P) 0x80029418) and RangeCapsule (0x8002DCF0)
  * and the range after it (0x80030B44) call it too. matrix must be non-null, unchecked. */
-inline UnkRotation3 fn_80029418(const Fn8040Matrix34 *matrix, int order) {
+inline UnkRotation3 fn_80029418(const Matrix34 *matrix, int order) {
     UnkRotation3 angles(0.0f, 0.0f, 0.0f);
     switch (order) {
     case 0:
@@ -198,25 +196,23 @@ inline UnkRotation3 fn_80029418(const Fn8040Matrix34 *matrix, int order) {
  * sweep also gets the edge's half length. The capsule's sweep passes its midpoint straight to the
  * corner sweep as a temporary, so the corner sweep takes its point by reference. */
 extern "C" bool fn_8002DFB4(const Sonicteam::System::Geometry::Line *edge,
-                            const UnkSphere_80021C04 *sphere, Fn8040Vector3 *motion,
+                            const UnkSphere_80021C04 *sphere, Vector3 *motion,
                             UnkProbeHitPart_8001E9E8 *info, float radius, float halfLength);
-extern "C" bool fn_80034C1C(const Fn8040Vector3 &point, const UnkSphere_80021C04 *sphere,
-                            Fn8040Vector3 *motion, UnkProbeHitPart_8001E9E8 *info, float radius);
+extern "C" bool fn_80034C1C(const Vector3 &point, const UnkSphere_80021C04 *sphere, Vector3 *motion,
+                            UnkProbeHitPart_8001E9E8 *info, float radius);
 /* Tests sphere against the sphere of the given centre and radius (USA (GUPE8P) 0x80035010,
  * defined in a later range file; placeholder name and C linkage). info may be null. RangeCapsule's
  * tests pass a temporary midpoint and a temporary sphere straight to it, so both are references. */
-extern "C" bool fn_80035010(const Fn8040Vector3 &center, const UnkSphere_80021C04 &sphere,
+extern "C" bool fn_80035010(const Vector3 &center, const UnkSphere_80021C04 &sphere,
                             UnkProbeHitPart_8001E9E8 *info, float radius);
 /* Test segment against the sphere of the given centre and radius (USA (GUPE8P) 0x800356A4 and
  * 0x80035840, defined in a later range file; placeholder names and C linkage). RangeCapsule's
  * UnkSlot10 and UnkSlot11 hand a capsule of almost no length to them. info may be null. The
  * centre is taken by reference by analogy with fn_80035010 (the callers pass an lvalue, so the
  * bytes do not tell a reference from a pointer). */
-extern "C" bool fn_800356A4(const Fn8040Vector3 &center,
-                            const Sonicteam::System::Geometry::Line *segment,
+extern "C" bool fn_800356A4(const Vector3 &center, const Sonicteam::System::Geometry::Line *segment,
                             UnkProbeHitPart_8001E9E8 *info, float radius);
-extern "C" bool fn_80035840(const Fn8040Vector3 &center,
-                            const Sonicteam::System::Geometry::Line *segment,
+extern "C" bool fn_80035840(const Vector3 &center, const Sonicteam::System::Geometry::Line *segment,
                             UnkProbeHitPart_8001E9E8 *info, float radius);
 
 #endif

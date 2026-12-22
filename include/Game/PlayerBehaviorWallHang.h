@@ -29,10 +29,10 @@ extern u32 lbl_805E4518;
  * (USA 0x80088240 and 0x800881D0). WallJump calls the same copies. */
 class InitializeArgsWallHang : public InitializeArgs {
   public:
-    InitializeArgsWallHang(const Fn8040Vector3 &wallNormal, const boost::weak_ptr<CharInfo> &target)
+    InitializeArgsWallHang(const Vector3 &wallNormal, const boost::weak_ptr<CharInfo> &target)
         : InitializeArgs(0xD), field_0x8(wallNormal), field_0x14(target) {}
 
-    /* 0x08 */ Fn8040Vector3 field_0x8;
+    /* 0x08 */ Vector3 field_0x8;
     /* 0x14 */ boost::weak_ptr<CharInfo> field_0x14;
 };
 CHECK_SIZEOF(InitializeArgsWallHang, 0x1C);
@@ -94,9 +94,9 @@ class WallHang : public Behavior {
 
   private:
     /* Computes a direction vector from m_wallNormal, m_inputDir and player orientation. */
-    Fn8040Vector3 fn_80091228();
+    Vector3 fn_80091228();
     /* Updates m_player->m_rotation.y, m_player->field_0x1C8 and m_side (0 or 1) from normal. */
-    void fn_800913C8(const Fn8040Vector3 &normal);
+    void fn_800913C8(const Vector3 &normal);
     /* Collision callback bound to m_player->field_0x68 in state 1; updates m_wallNormal from
      * fn_8001E9C4(result->hit), calls fn_800913C8, and increments m_wallHitCount when the low 28
      * bits of fn_80026588(result) share a bit with lbl_805E4514. */
@@ -109,8 +109,8 @@ class WallHang : public Behavior {
     void fn_80091640();
 
     /* 0x1C */ int m_state;
-    /* 0x20 */ Fn8040Vector3 m_wallNormal;
-    /* 0x2C */ Fn8040Vector3 m_inputDir;
+    /* 0x20 */ Vector3 m_wallNormal;
+    /* 0x2C */ Vector3 m_inputDir;
     /* 0x38 */ float m_lockTimer;
     /* 0x3C */ float m_hangTimer;
     /* 0x40 */ int m_wallHitCount;

@@ -109,8 +109,8 @@ static void fn_80118F68(boost::shared_ptr<CharInfo> hit, void *arg) {
 
     if (context != 0 && !context->m_saved) {
         if (boost::shared_ptr<GadgetCharInfo> info = context->m_charInfo.lock()) {
-            Fn8040Vector3 position(0.0f, s_saveHeight.value, 0.0f);
-            Fn8040Matrix34 matrix;
+            Vector3 position(0.0f, s_saveHeight.value, 0.0f);
+            Matrix34 matrix;
 
             fn_8040B6F8(&matrix);
             fn_8040B59C(&matrix, info->m_position);
@@ -265,7 +265,7 @@ void SavePoint::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
 }
 
 void SavePoint::UpdateModelMatrix() {
-    Fn8040Matrix34 matrix;
+    Matrix34 matrix;
 
     fn_8040C148(&matrix, &lbl_805E0720);
 
@@ -305,7 +305,7 @@ void SavePoint::OnCollision(ColliDetectArgs &args) {
 
 void SavePoint::OnSelect(SavePointSelect::Args &args) {
     if (args.field_0x0 != -1) {
-        Fn8040Vector3 position =
+        Vector3 position =
             UnkManager_80079808::Instance()->GetCheckpointPosition(args.field_0x0, 0);
         boost::weak_ptr<CharInfo> player =
             fn_800A8B74(UnkManager_80074194::Instance(), lbl_805EE588);

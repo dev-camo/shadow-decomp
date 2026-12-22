@@ -50,7 +50,7 @@ static const int s_switchModelIds[5] = {-1, 9, 10, 11, 12};
 /* An inline with fn_800591F0's body (name inferred): UpdateModels (USA (GUPE8P) 0x8027E70C) has
  * this conversion in its own code, followed by a copy of the result, which a call to fn_800591F0
  * does not give. */
-inline RwMatrix ToRwMatrix(const Fn8040Matrix34 &matrix) {
+inline RwMatrix ToRwMatrix(const Matrix34 &matrix) {
     RwMatrix result;
     result.right.x = matrix.values[0][0];
     result.right.y = matrix.values[1][0];

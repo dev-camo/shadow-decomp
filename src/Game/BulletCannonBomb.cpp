@@ -52,7 +52,7 @@ CannonBomb::CannonBomb(const BulletBase &parent, int kind,
     m_timer = 0.0f;
     fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(),
                 static_cast<u16>(s_bombParams[m_kind].soundId), &m_motion.position, 0, 1);
-    fn_8005E32C(m_motion.position, Fn8040Vector3(0.0f, 1.0f, 0.0f), s_bombParams[m_kind].effectId,
+    fn_8005E32C(m_motion.position, Vector3(0.0f, 1.0f, 0.0f), s_bombParams[m_kind].effectId,
                 parent.m_owner);
     SetupCollision(parent, prevAttack, s_bombParams[m_kind].attackPower);
 }
@@ -80,7 +80,7 @@ void CannonBomb::SetupCollision(const BulletBase &parent,
 
     /* The original passes an uninitialised stack vector to fn_800C7EA8 (whose initial position is
      * overwritten immediately by UpdateCollision below); portable builds initialise it. */
-    Fn8040Vector3 pos;
+    Vector3 pos;
 #ifndef SHADOW_MATCHING
     pos.x = 0.0f;
     pos.y = 0.0f;

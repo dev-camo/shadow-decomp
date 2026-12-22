@@ -45,8 +45,8 @@ struct UnkEffectParams_8015F4AC {
     void fn_8015F358();
 
     /* 0x00 */ Task *field_0x0; /* the parent of the TObjEffCrash3D */
-    /* 0x04 */ Fn8040Vector3 field_0x4;
-    /* 0x10 */ Fn8040Vector3 field_0x10;
+    /* 0x04 */ Vector3 field_0x4;
+    /* 0x10 */ Vector3 field_0x10;
     /* 0x1C */ float field_0x1C;
     /* 0x20 */ int field_0x20;
     /* 0x24 */ float field_0x24;
@@ -68,10 +68,10 @@ namespace GadgetCrash3D {
  * spun by Update. */
 class TObjEffCrash3DRChildObj : public Task {
   public:
-    TObjEffCrash3DRChildObj(Task *parent, const Fn8040Vector3 *origin,
-                            const Fn8040Vector3 *rotation, Fn8040Vector3 *velocityOffset,
-                            const Fn8040Vector3 *scale, RwFrame *frame, RpAtomic *atomic,
-                            float speed, float groundY, u8 bounce, s16 time, int rotationOrder);
+    TObjEffCrash3DRChildObj(Task *parent, const Vector3 *origin, const Vector3 *rotation,
+                            Vector3 *velocityOffset, const Vector3 *scale, RwFrame *frame,
+                            RpAtomic *atomic, float speed, float groundY, u8 bounce, s16 time,
+                            int rotationOrder);
     virtual ~TObjEffCrash3DRChildObj();
     virtual void Update(float dt);
 
@@ -81,11 +81,11 @@ class TObjEffCrash3DRChildObj : public Task {
 
     static const char *s_name;
 
-    /* 0x28 */ Fn8040Vector3 m_position;
-    /* 0x34 */ Fn8040Vector3 m_velocity;
-    /* 0x40 */ Fn8040Vector3 m_rotation;
-    /* 0x4C */ Fn8040Vector3 m_scale;
-    /* 0x58 */ Fn8040Vector3 m_angularVelocity;
+    /* 0x28 */ Vector3 m_position;
+    /* 0x34 */ Vector3 m_velocity;
+    /* 0x40 */ Vector3 m_rotation;
+    /* 0x4C */ Vector3 m_scale;
+    /* 0x58 */ Vector3 m_angularVelocity;
     /* 0x64 */ float field_0x64; /* 1 from the constructor; Update ends the piece when <= 0 */
     /* 0x68 */ float m_groundY;
     /* 0x6C */ RwFrame *m_frame;
@@ -111,8 +111,8 @@ class TObjEffCrash3DR : public Task {
 
     static const char *s_name;
 
-    /* 0x28 */ Fn8040Vector3 m_position;
-    /* 0x34 */ Fn8040Vector3 m_rotation;
+    /* 0x28 */ Vector3 m_position;
+    /* 0x34 */ Vector3 m_rotation;
     /* 0x40 */ RpHAnimHierarchy *m_hierarchy;
     /* 0x44 */ RpClump *m_clump;
     /* 0x48 */ u32 field_0x48;
@@ -124,7 +124,7 @@ CHECK_SIZEOF(TObjEffCrash3DR, 0x58);
  * the kinds 0 and 1, from a random point around it. */
 class TObjEffCrash3DChildObj : public Task {
   public:
-    TObjEffCrash3DChildObj(Task *parent, const Fn8040Vector3 *origin, const Fn8040Vector3 *rotation,
+    TObjEffCrash3DChildObj(Task *parent, const Vector3 *origin, const Vector3 *rotation,
                            RpClump *clump, float speed, int kind, float height, float groundY,
                            s16 arg5, int rotationOrder);
     virtual ~TObjEffCrash3DChildObj();
@@ -136,10 +136,10 @@ class TObjEffCrash3DChildObj : public Task {
 
     static const char *s_name;
 
-    /* 0x28 */ Fn8040Vector3 m_position;
-    /* 0x34 */ Fn8040Vector3 m_velocity;
-    /* 0x40 */ Fn8040Vector3 m_rotation;
-    /* 0x4C */ Fn8040Vector3 m_angularVelocity;
+    /* 0x28 */ Vector3 m_position;
+    /* 0x34 */ Vector3 m_velocity;
+    /* 0x40 */ Vector3 m_rotation;
+    /* 0x4C */ Vector3 m_angularVelocity;
     /* 0x58 */ float field_0x58; /* 1 from the constructor; Update ends the piece when <= 0 */
     /* 0x5C */ float m_groundY;
     /* 0x60 */ RpClump *m_clump;
@@ -159,8 +159,8 @@ class TObjEffCrash3D : public Task {
 
     static const char *s_name;
 
-    /* 0x28 */ Fn8040Vector3 m_position;
-    /* 0x34 */ Fn8040Vector3 m_rotation;
+    /* 0x28 */ Vector3 m_position;
+    /* 0x34 */ Vector3 m_rotation;
 };
 CHECK_SIZEOF(TObjEffCrash3D, 0x40);
 

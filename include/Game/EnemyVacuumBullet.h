@@ -14,8 +14,7 @@ class EnemyRender;
  * the enemy's model from position with velocity, turned by angles (behaviour from its body;
  * parameter names inferred). */
 extern "C" void fn_8028CD0C(const boost::weak_ptr<CharInfo> &owner,
-                            const boost::shared_ptr<EnemyRender> &model,
-                            const Fn8040Vector3 &position, const Fn8040Vector3 &velocity,
-                            const UnkRotation3 *angles);
+                            const boost::shared_ptr<EnemyRender> &model, const Vector3 &position,
+                            const Vector3 &velocity, const UnkRotation3 *angles);
 
 #endif

@@ -43,8 +43,8 @@ struct UnkEnemyShieldState_801A7478 {
     /* 0x0C */ s32 m_state;
     /* 0x10 */ float m_hp;
     /* 0x14 */ float m_timer;
-    /* 0x18 */ Fn8040Vector3 m_pos;
-    /* 0x24 */ Fn8040Vector3 m_vel;
+    /* 0x18 */ Vector3 m_pos;
+    /* 0x24 */ Vector3 m_vel;
     /* 0x30 */ UnkRotation3 m_rot;
 };
 CHECK_SIZEOF(UnkEnemyShieldState_801A7478, 0x3C);
@@ -132,18 +132,18 @@ void UnkEnemyShieldState_801A7478::fn_801A7C04() {
 void UnkEnemyShieldState_801A7478::fn_801A7B40() {
     RwFrame *frame = m_model.fn_801A3750();
     if (frame != 0) {
-        Fn8040Matrix34 mtx = fn_802C8068(frame);
+        Matrix34 mtx = fn_802C8068(frame);
         m_pos = fn_8040FB08(&mtx);
         fn_800494F8(&m_rot, &mtx);
     }
     if (m_owner != 0) {
-        m_vel = fn_8040D0AC(Fn8040Vector3(0.0f, 50.0f, 5.0f), fn_8017C684(m_owner)->y);
+        m_vel = fn_8040D0AC(Vector3(0.0f, 50.0f, 5.0f), fn_8017C684(m_owner)->y);
     }
     m_model.fn_801A37C8();
 }
 
 bool UnkEnemyShieldState_801A7478::fn_801A7A5C(float dt) {
-    Fn8040Vector3 accel;
+    Vector3 accel;
     accel.x = 0.0f;
     accel.y = -60.0f;
     accel.z = 0.0f;

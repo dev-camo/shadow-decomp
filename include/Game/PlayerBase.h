@@ -148,8 +148,8 @@ class UnkObject_80079F8C {
         return field_0x84;
     }
 
-    /* 0x00 */ Fn8040Vector2 field_0x0;
-    /* 0x08 */ Fn8040Vector2 field_0x8;
+    /* 0x00 */ Vector2 field_0x0;
+    /* 0x08 */ Vector2 field_0x8;
     /* 0x10 */ Fn8040DB6CEntry *field_0x10;
     /* 0x14 */ u32 field_0x14;
     /* 0x18 */ u32 field_0x18;
@@ -183,8 +183,8 @@ struct UnkPlayerRecord_800A2FC8 {
      * behaviour from its body). */
     UnkPlayerRecord_800A2FC8();
 
-    /* 0x00 */ Fn8040Vector3 field_0x0;
-    /* 0x0C */ Fn8040Vector3 field_0xC;
+    /* 0x00 */ Vector3 field_0x0;
+    /* 0x0C */ Vector3 field_0xC;
     /* A flag word; Player::Behavior::Fall tests bit 0 (0x80080A54 in USA (GUPE8P)). */
     /* 0x18 */ u32 field_0x18;
     /* 0x1C */ u32 field_0x1C;
@@ -351,38 +351,38 @@ class PlayerBase : public PlayerObject {
     /* 0x0A8 */ UnkPlayerFlags_8007A4D4 field_0xA8;
     /* The motion task mirrors its sixteen control work flags here. */
     /* 0x0B4 */ UnkBitFlags_80014E04 field_0xB4;
-    /* 0x0B8 */ Fn8040Vector3 field_0xB8;
+    /* 0x0B8 */ Vector3 field_0xB8;
     /* Player::Shadow::ShadowMotion stores here how far the motion control moved the root this
      * frame (0x800B4A68), or the zero vector. */
-    /* 0x0C4 */ Fn8040Vector3 field_0xC4;
+    /* 0x0C4 */ Vector3 field_0xC4;
     /* Player::Executer's fn_800A7D78 copies the position here near the end of its update, and its
      * command handler stores a command's new position here, in the position and at 0xDC. */
-    /* 0x0D0 */ Fn8040Vector3 field_0xD0;
-    /* 0x0DC */ Fn8040Vector3 field_0xDC;
-    /* 0x0E8 */ Fn8040Vector3 field_0xE8;
+    /* 0x0D0 */ Vector3 field_0xD0;
+    /* 0x0DC */ Vector3 field_0xDC;
+    /* 0x0E8 */ Vector3 field_0xE8;
     /* Passed as the onto vector of fn_8040F990 by ShadowMotion's state function at 0x800B33D8.
      * Player::Executer's fn_800A7700 sets it to the vector at 0xE8, or through fn_800932B4 to the
      * one at 0x1C8 or 0xE8, and turns the vector (0, 1, 0) onto it for the rotation at 0x10C. */
-    /* 0x0F4 */ Fn8040Vector3 field_0xF4;
+    /* 0x0F4 */ Vector3 field_0xF4;
     /* Player::Executer's fn_800A7700 clears it and, while bit 0 of the bit set at 0xA8 is set,
      * sets it to a multiple of the vector at 0xF4 or 0x1C8 and adds it to CharInfo's vector at
      * 0x24. */
-    /* 0x100 */ Fn8040Vector3 field_0x100;
+    /* 0x100 */ Vector3 field_0x100;
     /* A quaternion (fn_800934FC's result), the matrix of its rotation (fn_8040B228) and that
      * matrix's inverse (fn_8040BEF8), all three set by Player::Executer's fn_800A7700. */
-    /* 0x10C */ Fn8040Vector4 field_0x10C;
-    /* 0x11C */ Fn8040Matrix34 field_0x11C;
-    /* 0x14C */ Fn8040Matrix34 field_0x14C;
-    /* 0x17C */ Fn8040Vector3 field_0x17C;
-    /* 0x188 */ Fn8040Vector4 field_0x188;
+    /* 0x10C */ Quat field_0x10C;
+    /* 0x11C */ Matrix34 field_0x11C;
+    /* 0x14C */ Matrix34 field_0x14C;
+    /* 0x17C */ Vector3 field_0x17C;
+    /* 0x188 */ Quat field_0x188;
     /* ShadowMotion copies it to the matrix at 0xA0 of Player::PlayerMotion before it turns it by
      * CharInfo::m_rotation (0x800B4834-0x800B4870). */
-    /* 0x198 */ Fn8040Matrix34 field_0x198;
+    /* 0x198 */ Matrix34 field_0x198;
     /* Passed as the onto vector of fn_8040F990, which takes it to be of unit length. */
-    /* 0x1C8 */ Fn8040Vector3 field_0x1C8;
-    /* 0x1D4 */ Fn8040Vector4 field_0x1D4;
+    /* 0x1C8 */ Vector3 field_0x1C8;
+    /* 0x1D4 */ Quat field_0x1D4;
     /* Game/PlayerEffect.cpp's camera demo multiplies its camera matrix by it. */
-    /* 0x1E4 */ Fn8040Matrix34 field_0x1E4;
+    /* 0x1E4 */ Matrix34 field_0x1E4;
     /* Player::Shadow::ShadowExecuter's fn_800AF2BC tests bit 1 of it. */
     /* 0x214 */ UnkBitFlags_80014E04 field_0x214;
     /* 0x218 */ boost::scoped_ptr<UnkObject_80079F8C> field_0x218;
@@ -494,12 +494,12 @@ struct UnkPlayerRecord_80078CEC {
     ~UnkPlayerRecord_80078CEC();
     void fn_800A849C(Player::PlayerBase *player);
 
-    /* 0x00 */ Fn8040Vector3 field_0x0;
-    /* 0x0C */ Fn8040Vector3 field_0xC;
-    /* 0x18 */ Fn8040Vector3 field_0x18;
-    /* 0x24 */ Fn8040Vector3 field_0x24;
-    /* 0x30 */ Fn8040Vector3 field_0x30;
-    /* 0x3C */ Fn8040Vector3 field_0x3C;
+    /* 0x00 */ Vector3 field_0x0;
+    /* 0x0C */ Vector3 field_0xC;
+    /* 0x18 */ Vector3 field_0x18;
+    /* 0x24 */ Vector3 field_0x24;
+    /* 0x30 */ Vector3 field_0x30;
+    /* 0x3C */ Vector3 field_0x3C;
     /* 0x48 */ UnkRotation3 field_0x48;
     /* 0x54 */ const char *field_0x54;
     /* 0x58 */ UnkPlayerFlags_8007A4D4 field_0x58;
@@ -564,13 +564,13 @@ extern "C" {
 /* Returns offset transformed by the rotation of the matrix at 0x1E4 of player, turned by the
  * angles in CharInfo::m_rotation. The const reference is inferred from the unconditional
  * use by fn_8040B67C and the temporary offsets in SearchTargets. */
-Fn8040Vector3 fn_80079628(Player::PlayerBase *player, const Fn8040Vector3 &offset);
+Vector3 fn_80079628(Player::PlayerBase *player, const Vector3 &offset);
 /* Returns fn_80079628's result for the constant vector built from the floats at 0x805F24B0 and
  * 0x805F24B4 in USA (GUPE8P). */
-Fn8040Vector3 fn_80079698(Player::PlayerBase *player);
+Vector3 fn_80079698(Player::PlayerBase *player);
 /* Returns (0, 0, -1) transformed by the rotation of the matrix at 0x1E4 of player, turned by the
  * angles in CharInfo::m_rotation (fn_80079628). */
-Fn8040Vector3 fn_800796DC(Player::PlayerBase *player);
+Vector3 fn_800796DC(Player::PlayerBase *player);
 /* Moves the player by its velocity (a frame update of the vectors at 0xE8 and 0x17C and the object
  * at 0x278; behaviour not described further). */
 void fn_80079860(Player::PlayerBase *player);
@@ -583,18 +583,18 @@ int fn_80078C4C(Player::PlayerBase *player);
 void fn_80079720(Player::PlayerBase *player);
 /* Returns fn_8000A3BC's vector for the points record at 0x9C of manager's entry at index (USA
  * (GUPE8P) 0x80093F74; manager and entry must be non-null, unchecked). */
-Fn8040Vector3 fn_80093F74(UnkManager_80009548 *manager, int index);
+Vector3 fn_80093F74(UnkManager_80009548 *manager, int index);
 /* Returns fn_800796DC's vector when the word at 0x54 of the player is -1. Otherwise it takes a
  * vector from fn_80093F74 for that word, normalises it (fn_8040CE74), crosses the vector at 0x1C8
  * with it, crosses that result with the vector at 0x1C8 again and returns the normalised result
  * (fn_8040CEE8). */
-Fn8040Vector3 fn_80093FC0(const boost::shared_ptr<Player::PlayerBase> &player);
+Vector3 fn_80093FC0(const boost::shared_ptr<Player::PlayerBase> &player);
 /* Stores in the player's float at 0x10 (the y component of CharInfo::m_rotation) what
  * fn_8040F314 returns for it, for an angle that it derives from direction through the matrix at
  * 0x1E4 (fn_8040BEF8, fn_8040B67C, fn_8003B9E8) and for rate, which it first replaces with the
  * float at 0x805F29B0 (USA, GUPE8P) when rate is greater. */
-void fn_80093BA0(const boost::shared_ptr<Player::PlayerBase> &player,
-                 const Fn8040Vector3 &direction, float rate);
+void fn_80093BA0(const boost::shared_ptr<Player::PlayerBase> &player, const Vector3 &direction,
+                 float rate);
 /* When bit 0x1B of the bit set at 0xA8 is set, calls fn_80093BA0 with a copy of the vector at
  * 0xB8 and rate; otherwise takes the part of the vector at 0x18 that is perpendicular to the
  * vector at 0x1C8 (fn_8040F990) and calls fn_80093BA0 with it and rate unless its squared length
@@ -602,12 +602,11 @@ void fn_80093BA0(const boost::shared_ptr<Player::PlayerBase> &player,
 void fn_80093AF8(const boost::shared_ptr<Player::PlayerBase> &player, float rate);
 /* Computes a target rotation from the player and two direction vectors (signature inferred from
  * Player::Behavior::Launch::Update). player must be non-null (unchecked). */
-UnkRotation3 fn_80093D34(const boost::shared_ptr<Player::PlayerBase> &player,
-                         const Fn8040Vector3 &arg1, const Fn8040Vector3 &arg2);
+UnkRotation3 fn_80093D34(const boost::shared_ptr<Player::PlayerBase> &player, const Vector3 &arg1,
+                         const Vector3 &arg2);
 /* Returns 0 to 3 for the direction relative to the player; Player::Shadow::ShadowMotion picks a
  * motion by the result (behaviour inferred from that use). */
-int fn_80093C60(const boost::shared_ptr<Player::PlayerBase> &player,
-                const Fn8040Vector3 *direction);
+int fn_80093C60(const boost::shared_ptr<Player::PlayerBase> &player, const Vector3 *direction);
 /* Starts by resetting bits 0 and 4 of the flags at 0xA4 of the player; the rest of its 0x714
  * bytes is not described here. */
 void fn_8009728C(const boost::shared_ptr<Player::PlayerBase> &player,
@@ -624,7 +623,7 @@ bool fn_80096FF0(const boost::shared_ptr<Player::PlayerBase> &player, float arg1
  * Player::Behavior::Ground::Update): returns true when the player stands at an edge it should
  * teeter on (entering Ottotto, id 4) and writes the snap position to outPos. outPos and player
  * must be non-null (unchecked). */
-bool fn_80096E20(Fn8040Vector3 *outPos, const boost::shared_ptr<Player::PlayerBase> &player);
+bool fn_80096E20(Vector3 *outPos, const boost::shared_ptr<Player::PlayerBase> &player);
 /* When the character info still exists and is a Player::PlayerBase, returns fn_800AADA4's weak
  * pointer for the object at 0x254 of the player (not tested here) and 1; otherwise an empty pointer
  * (behaviour from its body). The EggLastMech boss uses the result as the owner of its shots. */
@@ -677,8 +676,7 @@ void fn_8007939C(Player::PlayerBase *player, bool add);
  * direction transformed by the inverse (fn_8040BEF8) of the player's matrix at 0x1E4 when bit 0 of
  * the flags at 0xA0 is set, or of the one at 0x11C otherwise (how the direction is chosen is not
  * described here). */
-Fn8040Vector3 fn_80093DD0(const boost::shared_ptr<Player::PlayerBase> &player,
-                          const Fn8040Vector3 &vector);
+Vector3 fn_80093DD0(const boost::shared_ptr<Player::PlayerBase> &player, const Vector3 &vector);
 }
 
 /* Player functions that the state of the Player::Controller task calls (behaviour from their
@@ -711,8 +709,8 @@ float fn_8009325C(const boost::shared_ptr<Player::PlayerBase> &player);
  * of the outputs inferred only from that use). offsets->x is added to player->field_0x274 to scale
  * fn_800796DC's vector, and offsets->y scales the vector at 0xE8. player must be non-null
  * (unchecked). */
-bool fn_80097EB0(Fn8040Vector3 *out0, Fn8040Vector3 *out1, boost::weak_ptr<CharInfo> *target,
-                 const boost::shared_ptr<Player::PlayerBase> &player, const Fn8040Vector2 *offsets);
+bool fn_80097EB0(Vector3 *out0, Vector3 *out1, boost::weak_ptr<CharInfo> *target,
+                 const boost::shared_ptr<Player::PlayerBase> &player, const Vector2 *offsets);
 /* Returns at once when player->field_0x54 is negative. When bit 0x20 of the bit set at 0xA8 is set,
  * passes player->field_0x23C to fn_800A28EC instead (which dereferences it and its implementation
  * unchecked); when bit 0x24 or bit 1 of field_0x214 is set, or fn_80178B5C finds no entry, does
@@ -732,7 +730,7 @@ void fn_80078D10(Player::PlayerBase *player);
 void fn_80078D34(Player::PlayerBase *player);
 /* Returns fn_800940D0(player->field_0x228) when player->field_0x228 is non-null, otherwise a copy
  * of the zero vector at lbl_805E07A0. player must be non-null (unchecked). */
-Fn8040Vector3 fn_80078D58(const Player::PlayerBase *player);
+Vector3 fn_80078D58(const Player::PlayerBase *player);
 /* Queries, clears, or sets the collision-move record on player->field_0x228 when non-null
  * (fn_800940F8, fn_80094104, fn_8009414C; behaviour from their bodies, USA (GUPE8P)
  * 0x80078DA0-0x80078E00). fn_80078DA0 returns null when field_0x228 is null. player must be
@@ -771,38 +769,36 @@ void fn_800932B4(const boost::shared_ptr<Player::PlayerBase> &player);
 bool fn_8009330C(const boost::shared_ptr<Player::PlayerBase> &player);
 /* Updates player orientation/basis from vec (behaviour and signature inferred from
  * Player::Behavior::ExternalControl::Update). player and vec must be non-null (unchecked). */
-void fn_8009339C(const boost::shared_ptr<Player::PlayerBase> &player, const Fn8040Vector3 *vec);
+void fn_8009339C(const boost::shared_ptr<Player::PlayerBase> &player, const Vector3 *vec);
 /* Returns the quaternion of the rotation that turns the vector (0, 1, 0) onto the direction of
  * vector (about the x axis when the two are parallel). */
-Fn8040Vector4 fn_800934FC(const Fn8040Vector3 &vector);
+Quat fn_800934FC(const Vector3 &vector);
 /* Behaviour not established (USA (GUPE8P) 0x800930AC): it splits the vector from arg1 to arg0
  * along the direction of arg2 (fn_8040F990) and builds its result from the parts, arg2's length
  * and t. Vehicle::AirSaucer passes its position twice, a direction scaled by -100 and its timer
  * divided by 0.5 (0x801B0298). The by-value result and the const references are inferred:
  * AirSaucer passes a temporary as arg2 and assigns the result. */
-Fn8040Vector3 fn_800930AC(const Fn8040Vector3 &arg0, const Fn8040Vector3 &arg1,
-                          const Fn8040Vector3 &arg2, float t);
+Vector3 fn_800930AC(const Vector3 &arg0, const Vector3 &arg1, const Vector3 &arg2, float t);
 /* Tests the segment from position to position + direction against the world with fn_800979E8
  * (mask 0x1A93, ignored as its container), which stores the hit's point, normal, attribute and
  * kind in field_0x0, field_0xC, field_0x18 and field_0x1C of record. Then field_0x24 is set and
  * field_0x20 is the distance when it returns a positive distance; otherwise field_0x24 is cleared
  * and field_0x20 is set to the float at USA (GUPE8P) 0x805F29B8 (0x800935B4; behaviour from its
  * body). The const references are inferred: Vehicle::AirSaucer passes a temporary direction. */
-void fn_800935B4(UnkPlayerRecord_800A2FC8 *record, const Fn8040Vector3 &position,
-                 const Fn8040Vector3 &direction, UnkContainer_80097D98 *ignored);
+void fn_800935B4(UnkPlayerRecord_800A2FC8 *record, const Vector3 &position,
+                 const Vector3 &direction, UnkContainer_80097D98 *ignored);
 /* Advances position and velocity by acceleration over dt with the damping factor damping, with a
  * separate formula when damping is 0 or less (USA (GUPE8P) 0x800938CC; behaviour inferred from its
  * body, which calls pow in the damped case). Vehicle::AirSaucer passes its own position and the
  * parts of its velocity and of its acceleration that are perpendicular to its up vector
  * (0x801B0C60). */
-void fn_800938CC(Fn8040Vector3 *position, Fn8040Vector3 *velocity,
-                 const Fn8040Vector3 *acceleration, float damping, float dt);
+void fn_800938CC(Vector3 *position, Vector3 *velocity, const Vector3 *acceleration, float damping,
+                 float dt);
 /* Moves position by velocity and acceleration over dt, along up and across it separately unless
  * flags 2, 7, 9 or 0x1D select a single step (behaviour from its body in Game/fn_800930AC.cpp).
  * up is a reference (inferred): EggShadowAndroid's fn_8029C648 passes a temporary vector. */
-void fn_80093728(Fn8040Vector3 *position, Fn8040Vector3 *velocity,
-                 const Fn8040Vector3 *acceleration, const Fn8040Vector3 &up,
-                 const UnkBitFlagArray<3> *flags, float dt);
+void fn_80093728(Vector3 *position, Vector3 *velocity, const Vector3 *acceleration,
+                 const Vector3 &up, const UnkBitFlagArray<3> *flags, float dt);
 /* Updates player movement integration from player's vectors and flags (USA (GUPE8P) 0x800936F4). */
 void fn_800936F4(const boost::shared_ptr<Player::PlayerBase> &player, float dt);
 /* Empty hook called from PlayerBase::~PlayerBase (USA (GUPE8P) 0x80094070). */
@@ -814,7 +810,7 @@ void fn_800790B4(Player::PlayerBase *player);
 void fn_800790EC(Player::PlayerBase *player);
 void fn_8007914C(Player::PlayerBase *player, float duration);
 void fn_80079284(Player::PlayerBase *player);
-Fn8040Vector3 fn_80079508(Player::PlayerBase *player, const Fn8040Vector3 &target);
+Vector3 fn_80079508(Player::PlayerBase *player, const Vector3 &target);
 }
 
 #endif

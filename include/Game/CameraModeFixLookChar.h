@@ -59,7 +59,7 @@ class CameraModeFixLookChar : public PJSCameraMode {
     /* The end point's offset from that character info's position before the rotation by that
      * character info's rotation. Constructed from the zero vector lbl_805E07A0;
      * BossCtrlUnit_FixLookCharCamera::Update assigns it (through 0x8029148C). */
-    /* 0xBC */ Fn8040Vector3 field_0xBC;
+    /* 0xBC */ Vector3 field_0xBC;
     /* The shared pointer to the collision process: UnkSlot2 empties it or assigns it the result
      * of a process factory (null when the factory's allocation failed), and UnkSlot1 runs the
      * process when it is not null (name inferred, as in CameraModeFixLook2). */
@@ -70,7 +70,7 @@ class CameraModeFixLookChar : public PJSCameraMode {
     void SetTarget(const boost::weak_ptr<CharInfo> &target) {
         field_0xB4 = target;
     }
-    void SetOffset(const Fn8040Vector3 &offset) {
+    void SetOffset(const Vector3 &offset) {
         field_0xBC = offset;
     }
 

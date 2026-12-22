@@ -53,8 +53,8 @@ class VacuumPod : public WeaponVacuumBase {
     virtual void fn_80239CEC();
     virtual void fn_80239CAC();
     virtual void fn_80239C8C(int count);
-    virtual void fn_80239A34(const Fn8040Vector3 *position);
-    virtual const Fn8040Matrix34 *fn_80277620();
+    virtual void fn_80239A34(const Vector3 *position);
+    virtual const Matrix34 *fn_80277620();
 
     void StartEffect();
     void StopEffect();
@@ -71,7 +71,7 @@ class VacuumPod : public WeaponVacuumBase {
     /* 0x5C */ boost::weak_ptr<Effect::System::EffectElement> m_effect;
     /* 0x64 */ float m_cooldown;
     /* 0x68 */ UnkSoundHandle_801D3DC8 m_soundHandle;
-    /* 0x84 */ Fn8040Vector3 m_muzzlePos;
+    /* 0x84 */ Vector3 m_muzzlePos;
 };
 CHECK_SIZEOF(Weapon::VacuumPod, 0x90);
 
@@ -150,12 +150,12 @@ void VacuumPod::Update(float dt) {
             boost::shared_ptr<CharInfo> charInfo = target->m_info.lock();
             if (charInfo) {
                 if (charInfo->field_0x5C == 1) {
-                    const Fn8040Matrix34 *mat = fn_80063234(field_0x1C, 0);
-                    Fn8040Vector3 toMuzzle = fn_8040CD74(&m_muzzlePos, &charInfo->m_position);
-                    Fn8040Vector3 parallel;
-                    Fn8040Vector3 perp;
+                    const Matrix34 *mat = fn_80063234(field_0x1C, 0);
+                    Vector3 toMuzzle = fn_8040CD74(&m_muzzlePos, &charInfo->m_position);
+                    Vector3 parallel;
+                    Vector3 perp;
                     fn_8040F990(&parallel, &perp, toMuzzle,
-                                fn_8040B618(*mat, Fn8040Vector3(0.0f, 0.0f, 1.0f)));
+                                fn_8040B618(*mat, Vector3(0.0f, 0.0f, 1.0f)));
                     float dist = fn_8040CF50(parallel);
                     if (dist < 4.0f) {
                         charInfo->fn_801DC980(
@@ -224,12 +224,12 @@ void VacuumPod::fn_80239C8C(int count) {
     fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x2025, &m_muzzlePos, 0, 1);
 }
 
-void VacuumPod::fn_80239A34(const Fn8040Vector3 *position) {
+void VacuumPod::fn_80239A34(const Vector3 *position) {
     WeaponVacuumBase::fn_80239A34(position);
     PlayShootEffects();
 }
 
-const Fn8040Matrix34 *VacuumPod::fn_80277620() {
+const Matrix34 *VacuumPod::fn_80277620() {
     return fn_80063234(field_0x1C, 0);
 }
 

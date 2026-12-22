@@ -40,8 +40,8 @@ void CameraModeFixLookChar::UnkSlot1(SonicteamUSA::System::Camera::CameraRequest
     boost::shared_ptr<CharInfo> owner(field_0xB4.lock());
 
     if (owner) {
-        Fn8040Vector3 end(owner->m_position +
-                          fn_80410098(field_0xBC, &owner->m_rotation, owner->field_0x30));
+        Vector3 end(owner->m_position +
+                    fn_80410098(field_0xBC, &owner->m_rotation, owner->field_0x30));
 
         fn_8000A5D4(&m_points, &m_points.m_start, &end);
 
@@ -49,8 +49,8 @@ void CameraModeFixLookChar::UnkSlot1(SonicteamUSA::System::Camera::CameraRequest
             fn_800A8C54(UnkManager_80074194::Instance(), field_0xA0).lock());
 
         if (character) {
-            Fn8040Vector3 offset;
-            Fn8040Vector3 target(character->m_position);
+            Vector3 offset;
+            Vector3 target(character->m_position);
 
             target.y += field_0xB0;
             offset = target - end;

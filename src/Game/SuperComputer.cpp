@@ -159,7 +159,7 @@ void SetSuperComputer::CopyFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
 
 void SetSuperComputer::UpdateModelMatrix() {
     if (m_model.get() != 0) {
-        Fn8040Matrix34 matrix;
+        Matrix34 matrix;
 
         fn_8040C148(&matrix, &lbl_805E0720);
         fn_8040B59C(&matrix, m_charInfo->m_position);
@@ -167,12 +167,12 @@ void SetSuperComputer::UpdateModelMatrix() {
         m_model->fn_801633DC(&matrix);
     }
     if (m_object2.get() != 0) {
-        Fn8040Vector3 object2Position = m_charInfo->m_position;
+        Vector3 object2Position = m_charInfo->m_position;
         object2Position.y += s_object2Height.value;
         fn_802B44C8(m_object2.get(), &object2Position);
     }
     if (m_object.get() != 0) {
-        Fn8040Vector3 objectPosition = m_charInfo->m_position;
+        Vector3 objectPosition = m_charInfo->m_position;
         objectPosition.y += s_objectHeight.value;
         fn_800CCE38(m_object.get(), objectPosition);
     }

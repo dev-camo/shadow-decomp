@@ -96,8 +96,8 @@ bool Idle::IsTargetRight() {
         if (!target) {
             return true;
         }
-        Fn8040Vector3 toTarget = target->m_position - m_diablon->m_position;
-        Fn8040Vector3 right(1.0f, 0.0f, 0.0f);
+        Vector3 toTarget = target->m_position - m_diablon->m_position;
+        Vector3 right(1.0f, 0.0f, 0.0f);
         right = fn_8040D0AC(right, m_diablon->m_rotation.y);
         dot = fn_8040CF90(toTarget, right);
     }

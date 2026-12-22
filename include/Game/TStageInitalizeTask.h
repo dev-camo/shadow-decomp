@@ -20,7 +20,7 @@ class TStageInitalizeTask : public Task {
     /* 0x28 */ u32 m_pendingMask;
     /* 0x2C */ s32 m_waitFrames;
     /* 0x30 */ s32 m_countdown;
-    /* 0x34 */ Fn8040Vector3 m_startPos;
+    /* 0x34 */ Vector3 m_startPos;
     /* 0x40 */ u8 m_blockTriggered;
 };
 CHECK_SIZEOF(TStageInitalizeTask, 0x48);

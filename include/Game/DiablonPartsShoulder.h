@@ -36,7 +36,7 @@ class Shoulder : public ModelBase {
      * allocation to succeed: it keeps the allocation result at 0x24 even when it is null and then
      * gives the model the matrix through fn_802DA7DC (USA 0x802DABD0), which writes to the model
      * without a check. */
-    Shoulder(PartsBase *parent, const boost::shared_ptr<Diablon> &diablon, Fn8040Matrix34 *matrix);
+    Shoulder(PartsBase *parent, const boost::shared_ptr<Diablon> &diablon, Matrix34 *matrix);
     virtual ~Shoulder();
     virtual void Update(float dt);
 
@@ -63,7 +63,7 @@ extern "C" {
  * inferred. */
 Boss::Diablon::Parts::PartsBase *
 fn_802D86B4(Boss::Diablon::Parts::PartsBase *parent,
-            const boost::shared_ptr<Boss::Diablon::Diablon> &diablon, Fn8040Matrix34 *matrix);
+            const boost::shared_ptr<Boss::Diablon::Diablon> &diablon, Matrix34 *matrix);
 }
 
 #endif

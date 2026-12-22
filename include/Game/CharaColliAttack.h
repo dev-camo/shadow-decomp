@@ -41,20 +41,20 @@ class AttackCallbackParam {
     /* For field_0x14, BkWormBase's slot 0x70 (0x80192F14) compares its field_0x20 with 0xBBF, the
      * frame id (name inferred) it also passes to its display's fn_8019448C. */
     /* 0x14 */ Range::RangeBase *field_0x14;
-    /* 0x18 */ Fn8040Vector3 field_0x18;
+    /* 0x18 */ Vector3 field_0x18;
     /* The CityBombSmall, CityBombBig and CityGadget gadgets' attack callbacks copy field_0x24 to
      * field_0x40 (meaning unknown). */
-    /* 0x24 */ Fn8040Vector3 field_0x24;
+    /* 0x24 */ Vector3 field_0x24;
     /* The TurnOver gadget's first callback stores 1 here when the attack object of field_0x8
      * and that object's owner both still exist and the owner's word at 0x5C is 1. */
     /* 0x30 */ u8 field_0x30;
     /* 0x31 */ u8 field_0x31[0x34 - 0x31];
     /* The stick stores field_0x18 minus its owner's position here; GiantLantern stores
      * field_0x18 minus its character info's position, normalised (inferred). */
-    /* 0x34 */ Fn8040Vector3 field_0x34;
+    /* 0x34 */ Vector3 field_0x34;
     /* The CityBombSmall, CityBombBig and CityGadget gadgets' attack callbacks copy field_0x24
      * here. */
-    /* 0x40 */ Fn8040Vector3 field_0x40;
+    /* 0x40 */ Vector3 field_0x40;
     /* Meteor stores its movement speed here (inferred); GiantLantern stores 10. */
     /* 0x4C */ float field_0x4C;
     /* 0x50 */ float field_0x50; /* ThreatObj subtracts it from its health; GiantLantern stores 1 */
@@ -70,7 +70,7 @@ class AttackCallbackParam {
      * callbacks of its attack object agree on it. fn_8005AFE4 and fn_8005A9D0 pass their result
      * object (UnkResult_80051B58), whose field_0x38 and field_0x34 the second callbacks of the
      * ChaosSpear and Laser bullets set; Vehicle::AirSaucer passes the hit's normal
-     * (Fn8040Vector3), which its callbacks read; ThrowObject (through fn_800C4190) and
+     * (Vector3), which its callbacks read; ThrowObject (through fn_800C4190) and
      * DiablonPartsBeam pass null. */
     /* 0x58 */ void *field_0x58;
 };

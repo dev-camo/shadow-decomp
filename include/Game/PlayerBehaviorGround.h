@@ -7,7 +7,7 @@
 #include "boost/shared_ptr.hpp"
 #include "layout_check.h"
 
-struct Fn8040Vector3;
+struct Vector3;
 
 namespace Player {
 namespace Behavior {
@@ -54,7 +54,7 @@ class Ground : public Behavior {
     void fn_800831D8(float dt);
     void fn_80082FF4(float dt);
     void fn_80082F04(float dt);
-    int fn_80082DF0(const Fn8040Vector3 &inputDir);
+    int fn_80082DF0(const Vector3 &inputDir);
     void fn_80082D9C(const UnkHandle_800ABCE8 &path);
     void fn_80082D4C();
     void fn_80082CC8();

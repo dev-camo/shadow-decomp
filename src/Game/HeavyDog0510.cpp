@@ -47,9 +47,9 @@ extern "C" void fn_802540F4(void) {}
 /* In the original's .bss, the records for the destructors of the resource manager's and the task
  * manager's static objects come before the spheres. A file gets a record where it first calls the
  * manager's accessor, so these objects are defined after the hooks and Create. */
-static UnkSphere_80035CEC s_sphere0(Fn8040Vector3(0.0f, 0.0f, 0.0f), 35.0f);
-static UnkSphere_80035CEC s_sphere1(Fn8040Vector3(0.0f, 0.0f, 0.0f), 10.0f);
-static Fn8040Vector3 s_vector0(0.0f, 0.0f, 0.0f);
+static UnkSphere_80035CEC s_sphere0(Vector3(0.0f, 0.0f, 0.0f), 35.0f);
+static UnkSphere_80035CEC s_sphere1(Vector3(0.0f, 0.0f, 0.0f), 10.0f);
+static Vector3 s_vector0(0.0f, 0.0f, 0.0f);
 
 /* The boss parameter tables that Init hands to the variables (placeholder types, see
  * BossVarParam.h). */
@@ -95,7 +95,7 @@ void HeavyDog0510::Init() {
     m_varParam.field_0xF8 = m_varParam.field_0xEC = m_varParam.m_charInfo->m_position;
     m_varParam.field_0x116 = 0;
 
-    Fn8040Vector3 horizontal(m_varParam.field_0xEC);
+    Vector3 horizontal(m_varParam.field_0xEC);
     horizontal.y = 0.0f;
     m_varParam.field_0x1F4 = fn_8040CF50(horizontal);
     m_varParam.field_0x110 = fn_80016260(-horizontal.x, -horizontal.z);

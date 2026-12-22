@@ -38,30 +38,30 @@ void EnemyWeapon::fn_801AB754(int weaponType) {
     }
 }
 
-void EnemyWeapon::fn_801AB710(Fn8040Matrix34 *matrix) {
+void EnemyWeapon::fn_801AB710(Matrix34 *matrix) {
     if (matrix != 0) {
         fn_8040FAA0(&m_position, matrix);
         fn_800494F8(&m_rotation, matrix);
     }
 }
 
-void EnemyWeapon::fn_801AB650(Fn8040Matrix34 *matrix) {
+void EnemyWeapon::fn_801AB650(Matrix34 *matrix) {
     if (matrix != 0) {
         fn_8040FAA0(&m_position, matrix);
-        Fn8040Vector3 forward(0.0f, 0.0f, -1.0f);
+        Vector3 forward(0.0f, 0.0f, -1.0f);
         forward = fn_8040B618(*matrix, forward);
-        Fn8040Vector3 up(0.0f, -1.0f, 0.0f);
+        Vector3 up(0.0f, -1.0f, 0.0f);
         up = fn_8040B618(*matrix, up);
         m_rotation = fn_8040F364(forward, up);
     }
 }
 
-void EnemyWeapon::fn_801AB590(Fn8040Matrix34 *matrix) {
+void EnemyWeapon::fn_801AB590(Matrix34 *matrix) {
     if (matrix != 0) {
         fn_8040FAA0(&m_position, matrix);
-        Fn8040Vector3 forward(0.0f, 0.0f, -1.0f);
+        Vector3 forward(0.0f, 0.0f, -1.0f);
         forward = fn_8040B618(*matrix, forward);
-        Fn8040Vector3 up(0.0f, 1.0f, 0.0f);
+        Vector3 up(0.0f, 1.0f, 0.0f);
         up = fn_8040B618(*matrix, up);
         m_rotation = fn_8040F364(forward, up);
     }
@@ -115,7 +115,7 @@ void EnemyWeapon::fn_801AB310() {
     boost::shared_ptr<Weapon::WeaponGunBase> gun =
         boost::dynamic_pointer_cast<Weapon::WeaponGunBase>(m_weapon);
     if (gun) {
-        gun->Shoot(Fn8040Vector3(0.0f, 0.0f, 0.0f));
+        gun->Shoot(Vector3(0.0f, 0.0f, 0.0f));
     }
 }
 
@@ -146,7 +146,7 @@ void EnemyWeapon::fn_801AADC0() {
              * and lock(). */
             boost::shared_ptr<CharInfo> character = target.lock();
 
-            Fn8040Matrix34 matrix;
+            Matrix34 matrix;
             fn_8040B6F8(&matrix);
             fn_8040B848(&matrix, m_rotation.y);
             fn_8040B884(&matrix, m_rotation.x);
@@ -158,8 +158,8 @@ void EnemyWeapon::fn_801AADC0() {
              * const one is folded). Writing 90000.0f instead of the
              * product gives the same object, so the spelling is inferred. */
             static float s_lockonRangeSquared = 300.0f * 300.0f;
-            Fn8040Vector3 forward(fn_8040B67C(matrix, Fn8040Vector3(0.0f, 0.0f, 1.0f)));
-            Fn8040Vector3 toTarget(character->m_position - m_position);
+            Vector3 forward(fn_8040B67C(matrix, Vector3(0.0f, 0.0f, 1.0f)));
+            Vector3 toTarget(character->m_position - m_position);
             float distanceSquared = fn_8040CF2C(toTarget);
             fn_8040CE74(&toTarget);
             /* Within range and less than 30 degrees off the weapon's forward axis. */
@@ -192,7 +192,7 @@ void EnemyWeapon::fn_801AAC90() {
     boost::shared_ptr<Weapon::WeaponLaserBase> laser =
         boost::dynamic_pointer_cast<Weapon::WeaponLaserBase>(m_weapon);
     if (laser) {
-        laser->Shoot(Fn8040Vector3(0.0f, 0.0f, 0.0f));
+        laser->Shoot(Vector3(0.0f, 0.0f, 0.0f));
     }
 }
 
@@ -255,7 +255,7 @@ void EnemyWeapon::fn_801AA8E4(float value) {
     m_parameters.SetAlpha(value);
 }
 
-void EnemyWeapon::fn_801AA8A0(const Fn8040Vector3 &offset) {
+void EnemyWeapon::fn_801AA8A0(const Vector3 &offset) {
     if (m_weapon) {
         fn_80221BA8(m_position, m_rotation, offset, m_weapon->field_0x14, -1);
     }

@@ -57,7 +57,7 @@ class VehicleArrowImpl {
     /* 0x10 */ float m_scaleDistance;
     /* 0x14 */ float m_nearDistance; /* the arrow is not drawn below this depth */
     /* 0x18 */ float m_farDistance;  /* nor above this one */
-    /* 0x1C */ Fn8040Vector3 m_position;
+    /* 0x1C */ Vector3 m_position;
 };
 CHECK_SIZEOF(VehicleArrowImpl, 0x28);
 
@@ -95,7 +95,7 @@ VehicleArrowImpl::~VehicleArrowImpl() {
 
 bool VehicleArrowImpl::PlaceScene(RCPtr<CScene> scene) {
     UnkSingleton_8000DCC0 *singleton = UnkSingleton_8000DCC0::Instance();
-    Fn8040Vector3 projected(fn_8000F654(m_position, 0));
+    Vector3 projected(fn_8000F654(m_position, 0));
 
     if (projected.z < singleton->field_0x0->nearPlane) {
         return false;
@@ -125,7 +125,7 @@ bool VehicleArrowImpl::PlaceScene(RCPtr<CScene> scene) {
 
 bool VehicleArrowImpl::PlaceScene(RCPtr<CScene> scene, int screen) {
     UnkSingleton_8000DCC0 *singleton = UnkSingleton_8000DCC0::Instance();
-    Fn8040Vector3 projected(fn_8000F654(m_position, lbl_805F0170));
+    Vector3 projected(fn_8000F654(m_position, lbl_805F0170));
 
     if (projected.z < singleton->field_0x0->nearPlane) {
         return false;
@@ -193,7 +193,7 @@ void VehicleArrow::SetVisible(bool visible) {
     m_impl->m_visible = visible;
 }
 
-void VehicleArrow::SetPosition(const Fn8040Vector3 &position) {
+void VehicleArrow::SetPosition(const Vector3 &position) {
     m_impl->m_position = position;
 }
 

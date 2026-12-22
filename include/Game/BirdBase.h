@@ -92,10 +92,10 @@ class BirdModelBase {
      * 0x8022FCE8 computes frames + index * 0x34 + 4 without a range check, so index must address
      * an existing frame in the live frame array; the returned pointer remains valid only while the
      * inner model is alive. */
-    Fn8040Matrix34 *fn_802C8FC4(int index);
+    Matrix34 *fn_802C8FC4(int index);
     /* Updates Impl's inner model wrapper transform from position and rotation (requires m_impl,
      * the wrapper, and its underlying 0x6C-byte state to be non-null). */
-    void fn_802C9000(const Fn8040Vector3 *position, const UnkRotation3 *rotation);
+    void fn_802C9000(const Vector3 *position, const UnkRotation3 *rotation);
     /* Sets Impl's state to state and resets its substate to 0 (state-only; requires only m_impl to
      * be non-null). */
     void fn_802C9044(int state);
@@ -115,7 +115,7 @@ class BirdBase : public TVehicleBase {
   public:
     BirdBase(int type, const UnkBirdBaseParams_8053B5E8 *params);
     virtual ~BirdBase();
-    virtual void SetPosition(const Fn8040Vector3 *position, const UnkRotation3 *rotation);
+    virtual void SetPosition(const Vector3 *position, const UnkRotation3 *rotation);
     virtual void OnCommand(CharCommand *command);
     virtual void fn_801B6348(const UnkProbeIterator_80027374 &hit);
     virtual void Update(float dt);
@@ -145,18 +145,18 @@ class BirdBase : public TVehicleBase {
      * path's frame and sets bit 10. */
     void fn_802CA378();
     /* Attaches to the path at the current position and returns the inverse of the path frame. */
-    Fn8040Matrix34 fn_802CA4C0();
+    Matrix34 fn_802CA4C0();
     /* Path-relative flight (bit 10); leaves the path through fn_801B6030 at its end. */
     void fn_802CA594(float dt);
     /* Free flight. */
     void fn_802CA898(float dt);
     void fn_802CA990(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
-    void fn_802CA9F8(float damage, const Fn8040Vector3 *position, const Fn8040Vector3 *normal);
+    void fn_802CA9F8(float damage, const Vector3 *position, const Vector3 *normal);
     void fn_802CAAF8(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     void fn_802CAB54(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* Takes damage: at 1 or more, once per cooldown (m_params->field_0x54), loses health and
      * vibrates the controller harder. */
-    void fn_802CAC14(float damage, const Fn8040Vector3 *position, const Fn8040Vector3 *direction);
+    void fn_802CAC14(float damage, const Vector3 *position, const Vector3 *direction);
     /* States of field_0xFC (substate field_0xF8): 1 joins the path, 2 flies it, 3 stops. */
     void fn_802CB190(float dt);
     void fn_802CB210(float dt);
@@ -165,13 +165,13 @@ class BirdBase : public TVehicleBase {
   public:
     /* 0x09C */ UnkBitFlags_80014E04 field_0x9C;
     /* 0x0A0 */ BirdModelBase *m_model; /* name inferred */
-    /* 0x0A4 */ Fn8040Vector3 field_0xA4;
+    /* 0x0A4 */ Vector3 field_0xA4;
     /* 0x0B0 */ UnkRotation3 field_0xB0;
-    /* 0x0BC */ Fn8040Vector3 field_0xBC;
-    /* 0x0C8 */ Fn8040Vector3 field_0xC8;
-    /* 0x0D4 */ Fn8040Vector3 field_0xD4;
-    /* 0x0E0 */ Fn8040Vector3 field_0xE0; /* steering input of this frame */
-    /* 0x0EC */ float field_0xEC;         /* forward acceleration */
+    /* 0x0BC */ Vector3 field_0xBC;
+    /* 0x0C8 */ Vector3 field_0xC8;
+    /* 0x0D4 */ Vector3 field_0xD4;
+    /* 0x0E0 */ Vector3 field_0xE0; /* steering input of this frame */
+    /* 0x0EC */ float field_0xEC;   /* forward acceleration */
     /* 0x0F0 */ float field_0xF0;
     /* 0x0F4 */ const UnkBirdBaseParams_8053B5E8 *m_params; /* name inferred */
     /* 0x0F8 */ int field_0xF8;
@@ -194,7 +194,7 @@ extern "C" {
 /* Stores the borrowed matrix pointer at 0x10 of the live inner object at 0x28 of arg0 (0x8034F250;
  * arg0 and its 0x28 inner object must be non-null, and the consumer must stop using matrix before
  * the model owning it is replaced or destroyed). */
-void fn_8034F250(void *arg0, Fn8040Matrix34 *matrix);
+void fn_8034F250(void *arg0, Matrix34 *matrix);
 }
 
 #endif

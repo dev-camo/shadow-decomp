@@ -134,7 +134,7 @@ class BossCtrlUnit_FixLookCharCamera : public virtual BossCtrlUnit {
      * construction; meanings unknown). */
     /* 0x10 */ float field_0x10;
     /* 0x14 */ float field_0x14;
-    /* 0x18 */ Fn8040Vector3 field_0x18;
+    /* 0x18 */ Vector3 field_0x18;
     /* Set while BossVarParam::field_0x1A is zero; selects the parameters of the next request and
      * is cleared by every other update (meaning unknown). */
     /* 0x24 */ bool field_0x24;
@@ -150,9 +150,8 @@ CHECK_SIZEOF(BossCtrlUnit_FixLookCharCamera, 0x40);
  * not null, the first clump also gets that texture animation. The parameter names are inferred. */
 class BossCtrlUnit_StageObject : public BossCtrlUnit {
   public:
-    BossCtrlUnit_StageObject(BossVarParam *param, const Fn8040Vector3 *position,
-                             const Fn8040Vector3 *rotation, float radius, int model,
-                             int secondModel, const char *animation);
+    BossCtrlUnit_StageObject(BossVarParam *param, const Vector3 *position, const Vector3 *rotation,
+                             float radius, int model, int secondModel, const char *animation);
     virtual ~BossCtrlUnit_StageObject();
     /* Probes from the camera to the player and, when nothing is hit, from the player to the
      * camera. When the first hit lies within field_0xC of field_0x10, the object is drawn at half
@@ -161,7 +160,7 @@ class BossCtrlUnit_StageObject : public BossCtrlUnit {
     virtual bool Update(float arg);
 
     /* 0x0C */ float field_0xC;
-    /* 0x10 */ Fn8040Vector3 field_0x10;
+    /* 0x10 */ Vector3 field_0x10;
     /* 0x1C */ RpClump *m_clumps[2];
     /* The draw parameters of both clumps (alpha). */
     /* 0x24 */ Unk801A35ACParameters *m_parameters;
@@ -194,7 +193,7 @@ class BossCtrlUnit_PlayCameraMotion : public BossCtrlUnit {
   public:
     /* position and rotation must not be null. The second constructor needs a live character
      * info in param. */
-    BossCtrlUnit_PlayCameraMotion(BossVarParam *param, int motionId, const Fn8040Vector3 *position,
+    BossCtrlUnit_PlayCameraMotion(BossVarParam *param, int motionId, const Vector3 *position,
                                   const UnkRotation3 *rotation, float arg4, float arg5);
     BossCtrlUnit_PlayCameraMotion(BossVarParam *param, int motionId, float arg4, float arg5);
     /* Withdraws the camera request (fn_801CEAD4). */
@@ -223,7 +222,7 @@ class BossCtrlUnit_PlayCameraMotion : public BossCtrlUnit {
     /* 0x10 */ UnkCameraMotion_80012510 *m_motion;
     /* 0x14 */ boost::weak_ptr<PJSCamera::ExternalCameraRequest> m_request;
     /* 0x1C */ boost::shared_ptr<SonicteamUSA::System::Camera::CameraModeUser> m_cameraMode;
-    /* 0x24 */ Fn8040Matrix34 m_matrix;
+    /* 0x24 */ Matrix34 m_matrix;
 
   private:
     /* Copying is disabled in this reconstructed interface because the copy contract is

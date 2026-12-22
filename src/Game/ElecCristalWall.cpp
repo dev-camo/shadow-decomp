@@ -201,7 +201,7 @@ void ElecCristalWall::fn_800CBC1C(float) {
     fn_800C9F14(m_owner, &m_position);
     m_rotation.x = m_rotation.y = m_rotation.z = 0.0f;
 
-    Fn8040Vector3 direction(0.0f, 0.0f, -30.0f);
+    Vector3 direction(0.0f, 0.0f, -30.0f);
 
     direction = fn_8040D118(direction, DegreesToRadians(m_params.appearAngleX));
     direction = fn_8040D0AC(direction, DegreesToRadians(m_params.appearAngleY));
@@ -217,7 +217,7 @@ void ElecCristalWall::CopyFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
     fn_800C9F14(owner, &m_charInfo->m_position);
     fn_800C9ED4(owner, &m_charInfo->m_rotation);
     if (m_params.type == 1) {
-        Fn8040Matrix34 matrix;
+        Matrix34 matrix;
 
         fn_800193B8(&matrix, &m_charInfo->m_rotation, 2);
         fn_8040B884(&matrix, 0.5f * lbl_805FAD38);
@@ -229,7 +229,7 @@ void ElecCristalWall::CopyFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
 
 void ElecCristalWall::UpdateModelMatrix() {
     if (m_model != 0) {
-        Fn8040Matrix34 matrix;
+        Matrix34 matrix;
 
         fn_8040C148(&matrix, &lbl_805E0720);
         fn_8040B59C(&matrix, m_position);

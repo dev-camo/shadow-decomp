@@ -27,7 +27,7 @@
 
 /* The largest recoil offset of the held weapon, along the player's facing direction (name
  * inferred). */
-static Fn8040Vector3 s_maxRecoil(0.0f, 0.0f, 3.0f);
+static Vector3 s_maxRecoil(0.0f, 0.0f, 3.0f);
 
 namespace Player {
 namespace Shadow {
@@ -69,7 +69,7 @@ void ShadowWeapon::Update(float) {
     }
 
     if (m_weapon && UnkSlot17()) {
-        Fn8040Vector3 kick(fn_8040D0AC(s_maxRecoil, m_owner->field_0x24C->fn_80206AD4()));
+        Vector3 kick(fn_8040D0AC(s_maxRecoil, m_owner->field_0x24C->fn_80206AD4()));
         AddVector(&m_recoil, kick * m_weapon->fn_8005CED4());
         AddVector(&m_recoil, kick * fn_8005B904(m_weapon->GetType()));
 
@@ -212,8 +212,8 @@ bool ShadowWeapon::UnkSlot18() {
 
 void ShadowWeapon::DropWeapon() {
     if (m_weapon) {
-        Fn8040Vector3 position;
-        Fn8040Vector3 velocity;
+        Vector3 position;
+        Vector3 velocity;
         UnkRotation3 rotation;
         rotation.x = 0.0f;
         rotation.y = 0.0f;
@@ -221,15 +221,15 @@ void ShadowWeapon::DropWeapon() {
         m_weapon->fn_8005CF90(&position, &rotation);
 
         if (fn_8006CD78(m_owner->field_0xA8.field_0x0, 0x10)) {
-            velocity = Fn8040Vector3(-8.0f, 20.0f, 15.0f);
+            velocity = Vector3(-8.0f, 20.0f, 15.0f);
         } else {
-            velocity = Fn8040Vector3(0.0f, 20.0f, 10.0f);
+            velocity = Vector3(0.0f, 20.0f, 10.0f);
         }
         velocity = fn_80079628(m_owner.get(), velocity);
 
-        Fn8040Vector3 forward(fn_80079698(m_owner.get()));
-        Fn8040Vector3 origin(m_owner->m_position);
-        Fn8040Vector3 toWeapon(fn_8040CD74(&position, &origin));
+        Vector3 forward(fn_80079698(m_owner.get()));
+        Vector3 origin(m_owner->m_position);
+        Vector3 toWeapon(fn_8040CD74(&position, &origin));
         AddVector(&origin, fn_80093230(&forward, Dot(toWeapon, forward)));
         fn_80221B08(origin, position, rotation, velocity, m_weapon->GetField0x14(), GetAmmo());
 
@@ -292,7 +292,7 @@ bool ShadowWeapon::fn_8023AAB4() {
 
 void ShadowWeapon::fn_8023AA28() {
     UnkMotionRecord_800AAB74 *record = m_owner->field_0x230->fn_800AA760(5);
-    Fn8040Vector3 position(record->field_0x4);
+    Vector3 position(record->field_0x4);
     UnkRotation3 rotation = fn_8040F364(record->field_0x10, record->field_0x1C);
     m_weapon->fn_8005CFF0(&position, &rotation);
 }
@@ -385,11 +385,11 @@ void ShadowWeapon::ReleaseWeapon() {
 }
 
 void ShadowWeapon::fn_8023A000(IKEventArgs &args) {
-    Fn8040Matrix34 matrix;
+    Matrix34 matrix;
     fn_80016370(&matrix, args.field_0x0->matrix);
 
     float angle = m_gripAngle * (lbl_805FAD38 / 180.0f);
-    Fn8040Vector3 position;
+    Vector3 position;
     position = fn_8040D0AC(m_gripOffset, angle + m_owner->field_0x24C->fn_80206AD4());
     position = m_owner->field_0x24C->UnkSlot9(position);
     position += m_owner->field_0x24C->UnkSlot9(m_recoil);

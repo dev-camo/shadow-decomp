@@ -78,7 +78,7 @@ void NpcMotion::fn_801FD348(const int *nodeIds) {
         for (int i = 0; i < 14; i++) {
             int id = nodeIds[i];
             bool owned = true;
-            Fn8040Matrix34 *matrix;
+            Matrix34 *matrix;
             switch (id) {
             case -1:
                 matrix = &field_0x70;
@@ -93,7 +93,7 @@ void NpcMotion::fn_801FD348(const int *nodeIds) {
                 }
                 /* matrix is MotionTransform's first member (CHECK_OFFSETOF in its header), so
                  * the pointer converts directly and a null transform gives a null matrix. */
-                matrix = reinterpret_cast<Fn8040Matrix34 *>(transform);
+                matrix = reinterpret_cast<Matrix34 *>(transform);
                 break;
             }
             }
@@ -109,9 +109,9 @@ void NpcMotion::fn_801FD348(const int *nodeIds) {
  * (0, 1.2, -1.6) in its own frame) and requests the frame speed, and the current frame while
  * field_0x434 is not negative (then sets it to -1). Requires motion work (field_0x3E8) and a
  * non-null m_npcOwner. */
-void NpcMotion::fn_801FD1C4(const Fn8040Vector3 &vec) {
+void NpcMotion::fn_801FD1C4(const Vector3 &vec) {
     fn_800AA404();
-    Fn8040Vector3 root;
+    Vector3 root;
     fn_80415E34(field_0x3E8, &root);
     root = m_npcOwner->m_position + vec - root;
     fn_80415BDC(field_0x3E8, &root);
@@ -121,11 +121,11 @@ void NpcMotion::fn_801FD1C4(const Fn8040Vector3 &vec) {
     fn_8040B884(&field_0xA0, m_npcOwner->m_rotation.x);
     fn_8040B80C(&field_0xA0, m_npcOwner->m_rotation.z);
     field_0x70 = field_0xA0;
-    Fn8040Matrix34 matrix;
+    Matrix34 matrix;
     fn_800163F4(&matrix, &field_0xA0);
     fn_8041734C(field_0x3E8, &matrix);
-    Fn8040Vector3 head;
-    head = field_0x70 * Fn8040Vector3(0.0f, 1.1999999f, -1.5999999f);
+    Vector3 head;
+    head = field_0x70 * Vector3(0.0f, 1.1999999f, -1.5999999f);
     fn_8040FA20(&field_0x70, m_npcOwner->m_position + head);
     fn_8040FA20(&field_0xA0, m_npcOwner->m_position);
     field_0x44C = fn_800A9EF8();
@@ -138,9 +138,9 @@ void NpcMotion::fn_801FD1C4(const Fn8040Vector3 &vec) {
 
 /* Moves the owner to the motion root minus vec and stores the move in its field_0xC4. Requires
  * motion work (field_0x3E8) and a non-null m_npcOwner. */
-void NpcMotion::fn_801FD130(const Fn8040Vector3 &vec) {
+void NpcMotion::fn_801FD130(const Vector3 &vec) {
     fn_800A9EA0();
-    Fn8040Vector3 position;
+    Vector3 position;
     fn_80415E34(field_0x3E8, &position);
     m_npcOwner->field_0xC4 = position - vec - m_npcOwner->m_position;
     m_npcOwner->m_position = position - vec;

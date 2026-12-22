@@ -14,7 +14,7 @@ float fn_8040F314(float from, float to, float t) {
 }
 
 /* Interpolates a position from one vector to another by t (0 to 1). */
-Fn8040Vector3 fn_8040F268(const Fn8040Vector3 *from, const Fn8040Vector3 *to, float t) {
+Vector3 fn_8040F268(const Vector3 *from, const Vector3 *to, float t) {
     if (t <= 0.0f) {
         return *from;
     } else if (t >= 1.0f) {
@@ -34,23 +34,23 @@ UnkRotation3 fn_8040F16C(const UnkRotation3 *from, const UnkRotation3 *to, int o
         return *to;
     }
 
-    Fn8040Vector4 fromRotation(fn_804102F4(from, order));
-    Fn8040Vector4 toRotation(fn_804102F4(to, order));
+    Quat fromRotation(fn_804102F4(from, order));
+    Quat toRotation(fn_804102F4(to, order));
 
     return fn_80410204(fn_8040C3EC(&fromRotation, &toRotation, t), order);
 }
 
 /* Interpolates a rotation matrix from one to another by t (0 to 1): the rotations through
  * quaternions, the translations linearly. */
-Fn8040Matrix34 fn_8040EFA4(Fn8040Matrix34 *from, Fn8040Matrix34 *to, float t) {
+Matrix34 fn_8040EFA4(Matrix34 *from, Matrix34 *to, float t) {
     if (t <= 0.0f) {
         return *from;
     } else if (t >= 1.0f) {
         return *to;
     } else {
-        Fn8040Matrix34 interpolated;
-        Fn8040Vector4 fromRotation(fn_8040C55C(from));
-        Fn8040Vector4 toRotation(fn_8040C55C(to));
+        Matrix34 interpolated;
+        Quat fromRotation(fn_8040C55C(from));
+        Quat toRotation(fn_8040C55C(to));
 
         interpolated = fn_8040B228(fn_8040C3EC(&fromRotation, &toRotation, t));
 

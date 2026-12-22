@@ -77,8 +77,8 @@ void ElecBar::fn_800CBC1C(float dt) {
         (*it)->Update(dt);
     }
 
-    Fn8040Vector3 center = m_position;
-    Fn8040Vector3 halfSize;
+    Vector3 center = m_position;
+    Vector3 halfSize;
 
     halfSize.x = 0.5f * (10.0f * m_params.scale);
     if (m_params.type == 0) {
@@ -179,12 +179,12 @@ static void fn_80152164(boost::shared_ptr<CharInfo> hit, void *arg) {
             if (line.get() != 0) {
                 float squaredDistance;
 
-                Fn8040Vector3 first = fn_80078CEC(player, 0)->field_0xC;
-                Fn8040Vector3 second = fn_80078CEC(player, 1)->field_0xC;
+                Vector3 first = fn_80078CEC(player, 0)->field_0xC;
+                Vector3 second = fn_80078CEC(player, 1)->field_0xC;
                 /* The copy of the difference is the argument (spelling inferred): the original
                  * calls fn_8040CF50 with the pointer that the copy constructor returns (USA
                  * (GUPE8P) call at 0x80152240). */
-                if (fn_8040CF50(Fn8040Vector3(first - second)) < 0.1f) {
+                if (fn_8040CF50(Vector3(first - second)) < 0.1f) {
                     squaredDistance = fn_8003C660(&first, line.get(), 0);
                 } else {
                     Line segment(first, second);
@@ -337,21 +337,21 @@ void ElecBarSub::CopyFromParent() {
 }
 
 void ElecBarSub::UpdateModelMatrix() {
-    Fn8040Vector3 right(5.0f, 0.0f, 0.0f);
-    Fn8040Vector3 left(-5.0f, 0.0f, 0.0f);
-    Fn8040Vector3 offset;
+    Vector3 right(5.0f, 0.0f, 0.0f);
+    Vector3 left(-5.0f, 0.0f, 0.0f);
+    Vector3 offset;
 
     if (m_parent->m_params.type == 0) {
-        Fn8040Vector3 up(0.0f, m_offset, 0.0f);
+        Vector3 up(0.0f, m_offset, 0.0f);
 
         offset = up;
     } else {
-        Fn8040Vector3 back(0.0f, 0.0f, -m_offset);
+        Vector3 back(0.0f, 0.0f, -m_offset);
 
         offset = back;
     }
 
-    Fn8040Matrix34 matrix;
+    Matrix34 matrix;
 
     fn_8040C148(&matrix, &lbl_805E0720);
     fn_8040B59C(&matrix, m_charInfo->m_position);
@@ -363,9 +363,8 @@ void ElecBarSub::UpdateModelMatrix() {
      * order this compiler gives a call by name and not the operator; see
      * fn_8040_vector_types.h. */
     m_line->start =
-        fn_8040B67C(matrix, right * m_parent->m_params.scale - Fn8040Vector3(3.75f, 0.0f, 0.0f));
-    m_line->end =
-        fn_8040B67C(matrix, left * m_parent->m_params.scale + Fn8040Vector3(3.75f, 0.0f, 0.0f));
+        fn_8040B67C(matrix, right * m_parent->m_params.scale - Vector3(3.75f, 0.0f, 0.0f));
+    m_line->end = fn_8040B67C(matrix, left * m_parent->m_params.scale + Vector3(3.75f, 0.0f, 0.0f));
 
     fn_8040B720(&matrix, m_parent->m_params.scale, 0.75f, 0.75f);
     if (m_model != 0) {

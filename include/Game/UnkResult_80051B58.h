@@ -30,14 +30,13 @@ class UnkResult_80051B58 {
     UnkResult_80051B58(bool hit);
     /* Initialises the three vectors from pos, normal and dir, zeroes field_0x2C, field_0x30 and
      * field_0x35, and stores hit in field_0x34 (inferred from USA (GUPE8P) 0x80057428). */
-    UnkResult_80051B58(bool hit, const Fn8040Vector3 &pos, const Fn8040Vector3 &normal,
-                       const Fn8040Vector3 &dir)
+    UnkResult_80051B58(bool hit, const Vector3 &pos, const Vector3 &normal, const Vector3 &dir)
         : field_0x0(pos), field_0xC(normal), field_0x18(dir), field_0x2C(0), field_0x30(0),
           field_0x34(hit), field_0x35(0) {}
 
-    /* 0x00 */ Fn8040Vector3 field_0x0;
-    /* 0x0C */ Fn8040Vector3 field_0xC;
-    /* 0x18 */ Fn8040Vector3 field_0x18;
+    /* 0x00 */ Vector3 field_0x0;
+    /* 0x0C */ Vector3 field_0xC;
+    /* 0x18 */ Vector3 field_0x18;
     /* 0x24 */ boost::weak_ptr<CharInfo> field_0x24;
     /* 0x2C */ u32 field_0x2C;
     /* 0x30 */ u32 field_0x30;
@@ -52,14 +51,14 @@ extern "C" {
  * (flags 3, with arg0 as its next argument) and returns a result object (behaviour inferred; the
  * meanings of arg0 and of the result are unknown). */
 UnkResult_80051B58
-fn_8005AFE4(int arg0, const Fn8040Vector3 *start, const Fn8040Vector3 *end,
+fn_8005AFE4(int arg0, const Vector3 *start, const Vector3 *end,
             const boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> &attack);
 /* As fn_8005AFE4, with one more argument (USA (GUPE8P) 0x8005A9D0): when stopAtHit is nonzero, it
  * sets the result's field_0x34 once the callbacks for a hit have run (0x8005AD1C-0x8005AD28), so
  * that the test stops at the first object it hits (behaviour from its body; the parameter's name
  * and its bool type, read with clrlwi 24, are inferred). The laser bullet passes true. */
 UnkResult_80051B58
-fn_8005A9D0(int arg0, const Fn8040Vector3 *start, const Fn8040Vector3 *end,
+fn_8005A9D0(int arg0, const Vector3 *start, const Vector3 *end,
             const boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> &attack,
             bool stopAtHit);
 /* Returns a result built by the constructor at 0x80051B58 with 0 when the owner in params has
@@ -73,8 +72,7 @@ fn_8005B1F8(const UnkParams_80051D10 &params, int arg0,
             const boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> &attack);
 /* Tests the segment from start to end without an attack object, excluding hits belonging to
  * ownerId (USA (GUPE8P) 0x8005B2F0; behaviour from its body). */
-UnkResult_80051B58 fn_8005B2F0(int arg0, const Fn8040Vector3 *start, const Fn8040Vector3 *end,
-                               int ownerId);
+UnkResult_80051B58 fn_8005B2F0(int arg0, const Vector3 *start, const Vector3 *end, int ownerId);
 /* Like fn_8005B1F8, without an attack object: calls fn_8005B2F0 with the locked owner's field_0x54
  * (USA (GUPE8P) 0x8005B490; behaviour from its body). */
 UnkResult_80051B58 fn_8005B490(const UnkParams_80051D10 &params, int arg0);

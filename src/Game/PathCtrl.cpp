@@ -12,7 +12,7 @@ PathCtrl::~PathCtrl() {
     fn_80017DBC();
 }
 
-Fn8040Vector3 PathCtrl::fn_80018634() {
+Vector3 PathCtrl::fn_80018634() {
     PathData *data = fn_80016B48();
     if (data == 0) {
         return lbl_805E07A0;
@@ -23,8 +23,8 @@ Fn8040Vector3 PathCtrl::fn_80018634() {
     if (field_0xC == 1.0f) {
         return fn_800169F8(&data->field_0x24->points[field_0x8 + 1].position);
     }
-    Fn8040Vector3 start = fn_800169F8(&data->field_0x24->points[field_0x8].position);
-    Fn8040Vector3 end = fn_800169F8(&data->field_0x24->points[field_0x8 + 1].position);
+    Vector3 start = fn_800169F8(&data->field_0x24->points[field_0x8].position);
+    Vector3 end = fn_800169F8(&data->field_0x24->points[field_0x8 + 1].position);
     return start * (1.0f - field_0xC) + end * field_0xC;
 }
 
@@ -100,8 +100,7 @@ void PathCtrl::fn_800181BC() {
     }
 }
 
-bool PathCtrl::fn_80018150(const Fn8040Vector3 *pos, const Fn8040Vector3 *dir, int *outDir,
-                           float radius) {
+bool PathCtrl::fn_80018150(const Vector3 *pos, const Vector3 *dir, int *outDir, float radius) {
     UnkPathLink_80017E2C *link = fn_80017DBC();
     if (link != 0) {
         return link->fn_8001A0EC(this, pos, dir, outDir, radius);
@@ -395,8 +394,7 @@ float PathCtrl::fn_80016FB8() {
     return data->field_0x24->points[next].segmentLength;
 }
 
-UnkJointPathList_80019910 *PathCtrl::fn_80016BB4(float distance, int direction,
-                                                 Fn8040Vector3 *out) {
+UnkJointPathList_80019910 *PathCtrl::fn_80016BB4(float distance, int direction, Vector3 *out) {
     PathData *data = fn_80016B48();
     if (data == 0) {
         return 0;
@@ -429,7 +427,7 @@ UnkJointPathList_80019910 *PathCtrl::fn_80016BB4(float distance, int direction,
     return result;
 }
 
-std::list<JointPathData> *PathCtrl::fn_80016478(int direction, Fn8040Vector3 *out, float distance) {
+std::list<JointPathData> *PathCtrl::fn_80016478(int direction, Vector3 *out, float distance) {
     PathData *data = fn_80016B48();
     if (data == 0) {
         return 0;

@@ -23,20 +23,20 @@ CHECK_SIZEOF(UnkGravityState_805F0340, 0x4);
 
 UnkGravityState_805F0340 *lbl_UnkGravityState_805F0340;
 
-Fn8040Vector3 lbl_80584360(0.0f, 1.0f, 0.0f);
+Vector3 lbl_80584360(0.0f, 1.0f, 0.0f);
 
 /* The directions that an index selects (name inferred): +y, -y, +x, -x, +z and -z. The first is
  * a copy of lbl_80584360, as in the original's start-up function (USA (GUPE8P) 0x80293BA4). */
-static Fn8040Vector3 s_directions[6] = {
+static Vector3 s_directions[6] = {
     lbl_80584360,
-    Fn8040Vector3(0.0f, -1.0f, 0.0f),
-    Fn8040Vector3(1.0f, 0.0f, 0.0f),
-    Fn8040Vector3(-1.0f, 0.0f, 0.0f),
-    Fn8040Vector3(0.0f, 0.0f, 1.0f),
-    Fn8040Vector3(0.0f, 0.0f, -1.0f),
+    Vector3(0.0f, -1.0f, 0.0f),
+    Vector3(1.0f, 0.0f, 0.0f),
+    Vector3(-1.0f, 0.0f, 0.0f),
+    Vector3(0.0f, 0.0f, 1.0f),
+    Vector3(0.0f, 0.0f, -1.0f),
 };
 
-const Fn8040Vector3 *fn_80293B60(int index) {
+const Vector3 *fn_80293B60(int index) {
     return &s_directions[index];
 }
 
@@ -64,7 +64,7 @@ void fn_80293928(int index) {
     if (lbl_UnkGravityState_805F0340 != 0) {
         lbl_UnkGravityState_805F0340->index = index;
 
-        Fn8040Vector3 direction = s_directions[lbl_UnkGravityState_805F0340->index];
+        Vector3 direction = s_directions[lbl_UnkGravityState_805F0340->index];
         boost::shared_ptr<CharInfo> player =
             fn_800A8B74(UnkManager_80074194::Instance(), lbl_805EE588).lock();
 

@@ -200,7 +200,7 @@ void MotionImpl::fn_802135CC(float dt) {
     }
 
     if (field_0x3E8 != 0) {
-        Fn8040Vector3 vec = m_npcOwner.get()->fn_8007378C();
+        Vector3 vec = m_npcOwner.get()->fn_8007378C();
         if (m_preUpdateFn != 0) {
             (this->*m_preUpdateFn)();
         }
@@ -209,7 +209,7 @@ void MotionImpl::fn_802135CC(float dt) {
         field_0x60.Set(2);
 
         if (m_npcOwner.get()->fn_80073908() < 1.0f) {
-            Fn8040Matrix34 mat = m_npcOwner->fn_80073844();
+            Matrix34 mat = m_npcOwner->fn_80073844();
             if (m_model != 0) {
                 m_model->fn_80015954(&mat);
             }
@@ -429,7 +429,7 @@ void MotionImpl::fn_801ECD34() {
         for (int i = 0; i < 14; i++) {
             int id = s_nodeIds[i];
             bool owned = true;
-            Fn8040Matrix34 *matrix;
+            Matrix34 *matrix;
             switch (id) {
             case -1:
                 matrix = &field_0x70;
@@ -443,7 +443,7 @@ void MotionImpl::fn_801ECD34() {
                     owned = false;
                 }
                 /* As in fn_801FD348: matrix is MotionTransform's first member. */
-                matrix = reinterpret_cast<Fn8040Matrix34 *>(transform);
+                matrix = reinterpret_cast<Matrix34 *>(transform);
                 break;
             }
             }

@@ -43,7 +43,7 @@ struct UnkHitContext_801202A0 {
     /* 0x00 */ boost::shared_ptr<UnkObject_801695B8> m_handle;
     /* 0x08 */ boost::weak_ptr<GadgetCharInfo> m_charInfo;
     /* 0x10 */ const Spring::SpringParams *m_params;
-    /* 0x14 */ const Fn8040Vector3 *m_position;
+    /* 0x14 */ const Vector3 *m_position;
     /* 0x18 */ bool m_hit;
 };
 CHECK_SIZEOF(UnkHitContext_801202A0, 0x1C);
@@ -78,7 +78,7 @@ static void fn_801213E8(boost::shared_ptr<CharInfo> hit, void *arg) {
     /* The angles the character is turned to: those of the forward (0, 0, -1) and up (0, 1, 0)
      * directions in the spring's frame turned a further quarter turn about its x axis (behaviour
      * inferred). */
-    Fn8040Matrix34 matrix;
+    Matrix34 matrix;
 
     fn_8040C148(&matrix, &lbl_805E0720);
     fn_8040B848(&matrix, springInfo->m_rotation.y);
@@ -86,9 +86,9 @@ static void fn_801213E8(boost::shared_ptr<CharInfo> hit, void *arg) {
     fn_8040B80C(&matrix, springInfo->m_rotation.z);
     fn_8040B884(&matrix, DegreesToRadians(90.0f));
 
-    Fn8040Vector3 upTurned = matrix * Fn8040Vector3(0.0f, 1.0f, 0.0f);
+    Vector3 upTurned = matrix * Vector3(0.0f, 1.0f, 0.0f);
 
-    Fn8040Vector3 forwardTurned = matrix * Fn8040Vector3(0.0f, 0.0f, -1.0f);
+    Vector3 forwardTurned = matrix * Vector3(0.0f, 0.0f, -1.0f);
 
     hit->fn_801DC980(new SetAngleCommand(fn_8040F364(forwardTurned, upTurned), 2, 4));
 
@@ -107,13 +107,13 @@ static void fn_801213E8(boost::shared_ptr<CharInfo> hit, void *arg) {
     }
 
     /* The launch direction: the spring's y axis turned by its x and z rotations. */
-    Fn8040Matrix34 launchMatrix;
+    Matrix34 launchMatrix;
 
     fn_8040C148(&launchMatrix, &lbl_805E0720);
     fn_8040B884(&launchMatrix, springInfo->m_rotation.x);
     fn_8040B80C(&launchMatrix, springInfo->m_rotation.z);
 
-    Fn8040Vector3 direction(0.0f, 1.0f, 0.0f);
+    Vector3 direction(0.0f, 1.0f, 0.0f);
     direction = launchMatrix * direction;
     fn_8040CE38(&direction, speed);
 
@@ -181,9 +181,9 @@ void Spring::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
 
         /* Queues a debug line from (0, 10, 0) to (0, 1000000, 0) in the spring's frame: its
          * position, turned by its x and z rotations (behaviour inferred). */
-        Fn8040Vector3 start(0.0f, 10.0f, 0.0f);
-        Fn8040Vector3 end(0.0f, 1000000.0f, 0.0f);
-        Fn8040Matrix34 matrix;
+        Vector3 start(0.0f, 10.0f, 0.0f);
+        Vector3 end(0.0f, 1000000.0f, 0.0f);
+        Matrix34 matrix;
 
         fn_8040C148(&matrix, &lbl_805E0720);
         fn_8040B59C(&matrix, m_charInfo->m_position);
@@ -205,7 +205,7 @@ void Spring::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
 
 void Spring::UpdateModelMatrix() {
     if (m_model.get() != 0) {
-        Fn8040Matrix34 matrix;
+        Matrix34 matrix;
 
         fn_8040C148(&matrix, &lbl_805E0720);
         fn_8040B59C(&matrix, m_charInfo->m_position);
@@ -213,7 +213,7 @@ void Spring::UpdateModelMatrix() {
         fn_8040B80C(&matrix, m_charInfo->m_rotation.z);
         m_model->fn_801633DC(&matrix);
 
-        Fn8040Vector3 top(0.0f, 10.0f, 0.0f);
+        Vector3 top(0.0f, 10.0f, 0.0f);
 
         m_position = matrix * top;
 

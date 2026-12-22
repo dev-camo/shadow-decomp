@@ -19,9 +19,9 @@ using SonicteamUSA::System::CharaColli::CharaColliBase;
 using SonicteamUSA::System::Collision::CollisionResult;
 
 /* The half extents of the box probe that the constructor creates (name inferred from that call). */
-static Fn8040Vector3 s_probeSize(10.0f, 10.0f, 10.0f);
+static Vector3 s_probeSize(10.0f, 10.0f, 10.0f);
 
-ContainerBehavior::ContainerBehavior(const Fn8040Vector3 *position,
+ContainerBehavior::ContainerBehavior(const Vector3 *position,
                                      boost::shared_ptr<GadgetModelInfo> model) {
     m_state.m_position = *position;
     m_state.field_0x18 = -1.2f;
@@ -32,7 +32,7 @@ ContainerBehavior::ContainerBehavior(const Fn8040Vector3 *position,
     {
         /* The original copies the static size into a local before the call and releases the
          * probe handle before the stores below. */
-        Fn8040Vector3 probeSize = s_probeSize;
+        Vector3 probeSize = s_probeSize;
         boost::shared_ptr<CharaColliBase> probe =
             fn_800C7D04(WorldSingleton::Instance(), m_state.m_position, probeSize,
                         m_state.m_rotation, 2, 0x80002, 10, 0,
@@ -55,8 +55,8 @@ void ContainerBehavior::Update() {
         m_state.m_position.y += m_state.field_0x18;
 
         /* The segment runs from 5 above the new position to 100 below it. */
-        Fn8040Vector3 start(m_state.m_position);
-        Fn8040Vector3 end(start);
+        Vector3 start(m_state.m_position);
+        Vector3 end(start);
         start.y += 5.0f;
         end.y -= 100.0f;
 
@@ -96,12 +96,12 @@ void ContainerBehavior::Update() {
             field_0x14->m_probe->SetSize(10.0f, -2, halfHeight, 10.0f);
         }
 
-        Fn8040Vector3 offset(0.0f, -halfHeight, 0.0f);
+        Vector3 offset(0.0f, -halfHeight, 0.0f);
         field_0x14->m_probe->UnkSlot17(&offset, -2);
     }
 }
 
-void ContainerBehavior::Reset(const Fn8040Vector3 *position, const UnkRotation3 *rotation) {
+void ContainerBehavior::Reset(const Vector3 *position, const UnkRotation3 *rotation) {
     SetTransform(position, rotation);
     field_0x40 = 1;
     m_flags = 0;
@@ -114,8 +114,7 @@ static bool IsNotModelColli(const UnkProbeFilterRecord *record) {
     return record->target != record->context;
 }
 
-int ContainerBehavior::ProbeGround(const Fn8040Vector3 &start, const Fn8040Vector3 &end,
-                                   float *groundY) {
+int ContainerBehavior::ProbeGround(const Vector3 &start, const Vector3 &end, float *groundY) {
     boost::shared_ptr<GadgetModelInfo> model = m_model.lock();
 
     if (model.get() != 0) {
@@ -128,7 +127,7 @@ int ContainerBehavior::ProbeGround(const Fn8040Vector3 &start, const Fn8040Vecto
 
             if (hit != 0) {
                 bool flag = node->fn_800F8E88();
-                Fn8040Vector3 position = *fn_8001E9BC(hit);
+                Vector3 position = *fn_8001E9BC(hit);
 
                 delete node;
                 *groundY = position.y;

@@ -23,13 +23,13 @@ class WeaponGunBase : public WeaponBase {
      * 0, the first along the frame's direction, the second towards target, and return 0.125;
      * Weapon::ChaosSpear::ChaosSpear's do nothing and return -1 (names inferred; HeavyShot passes
      * arg on as arg4 of the bullet parameters, whose meaning is unknown). */
-    virtual float Shoot(const Fn8040Vector3 &arg) = 0;
-    virtual float ShootAt(const Fn8040Vector3 &arg, const Fn8040Vector3 &target) = 0;
+    virtual float Shoot(const Vector3 &arg) = 0;
+    virtual float ShootAt(const Vector3 &arg, const Vector3 &target) = 0;
     /* The base implementation returns 0 (inline; first kept copy is in
      * Game/WeaponAntiAircraftRifle.cpp at USA (GUPE8P) 0x8005C0CC);
      * Weapon::ChaosSpear::ChaosSpear's fires its charged spear and passes arg on as arg4 of the
      * bullet parameters. */
-    virtual float fn_8005C0CC(const Fn8040Vector3 &arg) {
+    virtual float fn_8005C0CC(const Vector3 &arg) {
         return 0.0f;
     }
     /* The base implementations do nothing (inline; first kept copies are in

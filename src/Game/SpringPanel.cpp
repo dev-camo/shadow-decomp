@@ -41,7 +41,7 @@ struct UnkHitContext_801590DC {
 
     /* 0x00 */ boost::weak_ptr<GadgetCharInfo> m_charInfo;
     /* 0x08 */ const SpringPanelParams *m_params;
-    /* 0x0C */ const Fn8040Vector3 *m_position;
+    /* 0x0C */ const Vector3 *m_position;
     /* 0x10 */ bool m_hit;
 };
 CHECK_SIZEOF(UnkHitContext_801590DC, 0x14);
@@ -98,13 +98,13 @@ static void fn_8015A260(boost::shared_ptr<CharInfo> hit, void *arg) {
     }
 
     /* The launch direction: the panel's y axis turned by its x and z rotations. */
-    Fn8040Matrix34 matrix;
+    Matrix34 matrix;
 
     fn_8040C148(&matrix, &lbl_805E0720);
     fn_8040B884(&matrix, panelInfo->m_rotation.x);
     fn_8040B80C(&matrix, panelInfo->m_rotation.z);
 
-    Fn8040Vector3 direction(0.0f, 1.0f, 0.0f);
+    Vector3 direction(0.0f, 1.0f, 0.0f);
 
     direction = matrix * direction;
     fn_8040CE38(&direction, speed);
@@ -172,9 +172,9 @@ void SpringPanel::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
 
         /* Queues a debug line from (0, 10, 0) to (0, 1000000, 0) in the panel's frame: its
          * position, turned by its x and z rotations (behaviour inferred). */
-        Fn8040Vector3 start(0.0f, 10.0f, 0.0f);
-        Fn8040Vector3 end(0.0f, 1000000.0f, 0.0f);
-        Fn8040Matrix34 matrix;
+        Vector3 start(0.0f, 10.0f, 0.0f);
+        Vector3 end(0.0f, 1000000.0f, 0.0f);
+        Matrix34 matrix;
 
         fn_8040C148(&matrix, &lbl_805E0720);
         fn_8040B59C(&matrix, m_charInfo->m_position);
@@ -212,7 +212,7 @@ void SpringPanel::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
 
 void SpringPanel::UpdateModelMatrix() {
     if (m_model != 0) {
-        Fn8040Matrix34 matrix;
+        Matrix34 matrix;
 
         fn_8040C148(&matrix, &lbl_805E0720);
         fn_8040B59C(&matrix, m_charInfo->m_position);
@@ -220,7 +220,7 @@ void SpringPanel::UpdateModelMatrix() {
         fn_8040B80C(&matrix, m_charInfo->m_rotation.z);
         m_model->fn_801633DC(&matrix);
 
-        Fn8040Vector3 top(0.0f, 20.0f, 0.0f);
+        Vector3 top(0.0f, 20.0f, 0.0f);
 
         m_position = matrix * top;
 

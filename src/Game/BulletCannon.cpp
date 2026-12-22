@@ -108,7 +108,7 @@ void Cannon::Update(float dt) {
 }
 
 Weapon::Bullet::BulletPosition Cannon::InitMotion(const UnkParams_80051D10 &params, float speed) {
-    Fn8040Vector3 vel;
+    Vector3 vel;
     vel = fn_8040CEE8(params.field_0x1C) * speed;
     return Weapon::Bullet::BulletPosition(
         params.field_0x10, vel, UnkRotation3(fn_8040F760(fn_80016284(params.field_0x1C)), 0.0f));
@@ -117,7 +117,7 @@ Weapon::Bullet::BulletPosition Cannon::InitMotion(const UnkParams_80051D10 &para
 } // namespace Bullet
 } // namespace Weapon
 
-Weapon::Bullet::BulletPosition::BulletPosition(const Fn8040Vector3 &pos, const Fn8040Vector3 &vel,
+Weapon::Bullet::BulletPosition::BulletPosition(const Vector3 &pos, const Vector3 &vel,
                                                const UnkRotation3 &rot)
     : position(pos), velocity(vel), rotation(rot) {}
 
@@ -126,9 +126,9 @@ namespace Bullet {
 
 Weapon::Bullet::BulletPosition Cannon::AdvanceMotion(const Weapon::Bullet::BulletPosition &motion,
                                                      float dt) {
-    Fn8040Vector3 gravity(0.0f, s_gravity, 0.0f);
-    Fn8040Vector3 nextPos(motion.position + motion.velocity * dt + gravity * 0.5f * dt * dt);
-    Fn8040Vector3 nextVel(motion.velocity + gravity * dt);
+    Vector3 gravity(0.0f, s_gravity, 0.0f);
+    Vector3 nextPos(motion.position + motion.velocity * dt + gravity * 0.5f * dt * dt);
+    Vector3 nextVel(motion.velocity + gravity * dt);
     return Weapon::Bullet::BulletPosition(nextPos, nextVel,
                                           UnkRotation3(fn_8040F760(fn_80016284(nextVel)), 0.0f));
 }
@@ -208,7 +208,7 @@ void Cannon::UpdateEffect() {
     boost::shared_ptr<EffectElement> effect(m_effect.lock());
     if (effect.get() != 0) {
         fn_80425E4C(effect.get(), m_motion.position);
-        Fn8040Vector3 rot(m_motion.rotation.x, m_motion.rotation.y, m_motion.rotation.z);
+        Vector3 rot(m_motion.rotation.x, m_motion.rotation.y, m_motion.rotation.z);
         fn_80425D94(effect.get(), rot);
     }
 }

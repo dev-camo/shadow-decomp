@@ -22,9 +22,8 @@
 
 using Sonicteam::System::Geometry::Line;
 
-UnkCylinder_80034854::UnkCylinder_80034854(const Fn8040Vector3 *center,
-                                           const UnkRotation3 *rotation, int arg2, float halfLength,
-                                           float radius)
+UnkCylinder_80034854::UnkCylinder_80034854(const Vector3 *center, const UnkRotation3 *rotation,
+                                           int arg2, float halfLength, float radius)
     : m_center(ToRwV3d(*center)), m_halfLength(halfLength), m_radius(radius), m_rotation(*rotation),
       field_0x20(arg2) {}
 
@@ -32,7 +31,7 @@ namespace SonicteamUSA {
 namespace System {
 namespace Range {
 
-RangeCylinder::RangeCylinder(const UnkRangeDesc_80037668 &desc, const Fn8040Vector3 *position,
+RangeCylinder::RangeCylinder(const UnkRangeDesc_80037668 &desc, const Vector3 *position,
                              const UnkRotation3 *rotation, int order,
                              boost::weak_ptr<CharaColli::CharaColliBase> owner)
     : RangeBase(3, *position, desc.field_0x8, desc.field_0xC, owner),
@@ -101,14 +100,14 @@ bool RangeCylinder::UnkSlot11(const Line *segment, UnkProbeHitPart_8001E9E8 *inf
 
 bool RangeCylinder::fn_800342C4(const Line *segment, UnkProbeHitPart_8001E9E8 *info) {
     /* The original computes the segment's direction too but does not use it. */
-    Fn8040Vector3 motion(segment->end - segment->start);
-    Fn8040Vector3 offset(segment->start - m_axis.start);
-    Fn8040Vector3 axis(m_axis.end - m_axis.start);
+    Vector3 motion(segment->end - segment->start);
+    Vector3 offset(segment->start - m_axis.start);
+    Vector3 axis(m_axis.end - m_axis.start);
     float along = fn_8040CF90(axis, offset);
     float radius = m_cylinder.GetRadius();
     if (along < 0.0f) {
         UnkBss_80570B50 cap(m_axis.start, fn_80016284(m_direction));
-        Fn8040Vector3 hit;
+        Vector3 hit;
         if (fn_8003BADC(segment, &cap, &hit)) {
             if (fn_8040D180(m_axis.start, hit) < radius * radius) {
                 if (info != NULL) {
@@ -126,7 +125,7 @@ bool RangeCylinder::fn_800342C4(const Line *segment, UnkProbeHitPart_8001E9E8 *i
     }
     if (along > fn_8040CF90(axis, axis)) {
         UnkBss_80570B50 cap(m_axis.end, m_direction);
-        Fn8040Vector3 hit;
+        Vector3 hit;
         if (fn_8003BADC(segment, &cap, &hit)) {
             if (fn_8040D180(m_axis.end, hit) < radius * radius) {
                 if (info != NULL) {
@@ -150,14 +149,14 @@ bool RangeCylinder::UnkSlot12(const UnkSphere_80021C04 &sphere, UnkProbeHitPart_
     if (fn_8040D180(field_0x4, sphere.m_center) > reach * reach) {
         return false;
     }
-    Fn8040Vector3 offset(sphere.m_center - m_axis.start);
-    Fn8040Vector3 axis(m_axis.end - m_axis.start);
+    Vector3 offset(sphere.m_center - m_axis.start);
+    Vector3 axis(m_axis.end - m_axis.start);
     float along = fn_8040CF90(axis, offset);
     float radius = m_cylinder.GetRadius();
     if (along < 0.0f) {
         /* Beyond the start: test the start cap's plane, then its rim. */
         UnkBss_80570B50 cap(m_axis.start, fn_80016284(m_direction));
-        Fn8040Vector3 closest;
+        Vector3 closest;
         float distance = fn_8040C340(&cap, &sphere.m_center, &closest);
         if (distance < sphere.m_radius) {
             float fromAxis = fn_8040D1B4(&m_axis.start, &closest);
@@ -172,7 +171,7 @@ bool RangeCylinder::UnkSlot12(const UnkSphere_80021C04 &sphere, UnkProbeHitPart_
                 return true;
             }
             if (fromAxis < radius + sphere.m_radius) {
-                Fn8040Vector3 rim(m_axis.start + (closest - m_axis.start) * (radius / fromAxis));
+                Vector3 rim(m_axis.start + (closest - m_axis.start) * (radius / fromAxis));
                 float rimSquared = fn_8040D180(sphere.m_center, rim);
                 if (rimSquared < sphere.m_radius * sphere.m_radius) {
                     if (info != NULL) {
@@ -198,7 +197,7 @@ bool RangeCylinder::UnkSlot12(const UnkSphere_80021C04 &sphere, UnkProbeHitPart_
     if (along > fn_8040CF90(axis, axis)) {
         /* Beyond the end: the same for the end cap. */
         UnkBss_80570B50 cap(m_axis.end, m_direction);
-        Fn8040Vector3 closest;
+        Vector3 closest;
         float distance = fn_8040C340(&cap, &sphere.m_center, &closest);
         if (distance < sphere.m_radius) {
             float fromAxis = fn_8040D1B4(&m_axis.end, &closest);
@@ -213,7 +212,7 @@ bool RangeCylinder::UnkSlot12(const UnkSphere_80021C04 &sphere, UnkProbeHitPart_
                 return true;
             }
             if (fromAxis < radius + sphere.m_radius) {
-                Fn8040Vector3 rim(m_axis.end + (closest - m_axis.end) * (radius / fromAxis));
+                Vector3 rim(m_axis.end + (closest - m_axis.end) * (radius / fromAxis));
                 float rimSquared = fn_8040D180(sphere.m_center, rim);
                 if (rimSquared < sphere.m_radius * sphere.m_radius) {
                     if (info != NULL) {
@@ -237,7 +236,7 @@ bool RangeCylinder::UnkSlot12(const UnkSphere_80021C04 &sphere, UnkProbeHitPart_
         return false;
     }
     /* Alongside the axis: test against the side. */
-    Fn8040Vector3 foot(m_axis.start + axis * (along / fn_8040CF90(axis, axis)));
+    Vector3 foot(m_axis.start + axis * (along / fn_8040CF90(axis, axis)));
     float footSquared = fn_8040D180(sphere.m_center, foot);
     float outer = radius + sphere.m_radius;
     if (footSquared < radius * radius) {
@@ -258,7 +257,7 @@ bool RangeCylinder::UnkSlot12(const UnkSphere_80021C04 &sphere, UnkProbeHitPart_
     }
     if (footSquared < outer * outer) {
         if (info != NULL) {
-            Fn8040Vector3 normal(fn_8040CEE8(sphere.m_center - foot));
+            Vector3 normal(fn_8040CEE8(sphere.m_center - foot));
             info->fn_8002B29C(foot + normal * radius);
             info->fn_8002B278(normal);
             info->field_0xC = std::sqrt(footSquared) - radius;
@@ -271,9 +270,9 @@ bool RangeCylinder::UnkSlot12(const UnkSphere_80021C04 &sphere, UnkProbeHitPart_
 }
 
 bool RangeCylinder::fn_80033960(const Line *segment, UnkProbeHitPart_8001E9E8 *info) {
-    Fn8040Vector3 worldDelta(segment->end - segment->start);
-    Fn8040Vector3 start(m_inverseWorld * segment->start);
-    Fn8040Vector3 delta(fn_8040B618(m_inverseWorld, worldDelta));
+    Vector3 worldDelta(segment->end - segment->start);
+    Vector3 start(m_inverseWorld * segment->start);
+    Vector3 delta(fn_8040B618(m_inverseWorld, worldDelta));
     float radius = m_cylinder.GetRadius();
     if (start.x * start.x + start.y * start.y <= 1.0001f * (radius * radius)) {
         if (fn_8000A980(start.z) <= m_cylinder.GetHalfLength()) {
@@ -281,9 +280,9 @@ bool RangeCylinder::fn_80033960(const Line *segment, UnkProbeHitPart_8001E9E8 *i
                 info->fn_8002B29C(segment->start);
                 info->field_0xC = 0.0f;
                 info->field_0x10 = 0.0f;
-                Fn8040Vector2 radial(start.x, start.y);
+                Vector2 radial(start.x, start.y);
                 fn_8040CC6C(&radial);
-                Fn8040Vector3 normal(radial.x, radial.y, 0.0f);
+                Vector3 normal(radial.x, radial.y, 0.0f);
                 info->fn_8002B278(fn_8040CEE8(fn_8040B618(m_world, normal)));
                 info->field_0x2C = 3;
             }
@@ -311,13 +310,13 @@ bool RangeCylinder::fn_80033960(const Line *segment, UnkProbeHitPart_8001E9E8 *i
             if (t > 1.0f) {
                 return false;
             }
-            Fn8040Vector3 point(start + delta * t);
+            Vector3 point(start + delta * t);
             if (fn_8000A980(point.z) <= m_cylinder.GetHalfLength()) {
                 if (info != NULL) {
                     info->fn_8002B29C(m_world * point);
                     info->field_0xC = t * fn_8040CF50(delta);
                     info->field_0x10 = info->fn_8002B270();
-                    Fn8040Vector2 radial(point.x, point.y);
+                    Vector2 radial(point.x, point.y);
                     fn_8040CC6C(&radial);
                     point.Set(radial.x, radial.y, 0.0f);
                     info->fn_8002B278(fn_8040B618(m_world, point));
@@ -336,23 +335,23 @@ bool RangeCylinder::fn_80033960(const Line *segment, UnkProbeHitPart_8001E9E8 *i
 } // namespace System
 } // namespace SonicteamUSA
 
-extern "C" Fn8040Vector2 fn_80033934(const Fn8040Vector2 &v, float scale) {
+extern "C" Vector2 fn_80033934(const Vector2 &v, float scale) {
     return fn_8040CC1C(&v, scale);
 }
 
-extern "C" Fn8040Vector2 fn_80033908(const Fn8040Vector2 &left, const Fn8040Vector2 &right) {
+extern "C" Vector2 fn_80033908(const Vector2 &left, const Vector2 &right) {
     return fn_8040CC38(&left, &right);
 }
 
-extern "C" float fn_80033840(const Fn8040Vector2 *point, const Fn8040Vector2 *direction) {
+extern "C" float fn_80033840(const Vector2 *point, const Vector2 *direction) {
     float along = -fn_8040CD20(point, direction);
     if (along > 0.0f) {
         float lengthSquared = fn_8040CD20(direction, direction);
         if (along >= lengthSquared) {
-            const Fn8040Vector2 &end = fn_8040CC38(point, direction);
+            const Vector2 &end = fn_8040CC38(point, direction);
             return fn_8040CCD4(&end);
         }
-        Fn8040Vector2 nearest(fn_80033908(*point, fn_80033934(*direction, along / lengthSquared)));
+        Vector2 nearest(fn_80033908(*point, fn_80033934(*direction, along / lengthSquared)));
         return fn_8040CCD4(&nearest);
     }
     return fn_8040CCD4(point);
@@ -362,8 +361,8 @@ namespace SonicteamUSA {
 namespace System {
 namespace Range {
 
-bool RangeCylinder::fn_80033548(const UnkSphere_80021C04 *sphere, Fn8040Vector3 *motion,
-                                const Fn8040Vector3 *start, const Fn8040Vector3 *delta,
+bool RangeCylinder::fn_80033548(const UnkSphere_80021C04 *sphere, Vector3 *motion,
+                                const Vector3 *start, const Vector3 *delta,
                                 UnkProbeHitPart_8001E9E8 *info, float capZ) {
     /* Turn about the axis until the move has no x component; the centre then moves in the y-z
      * plane, along y = slope * z + offset, and meets the torus of the rim where a quartic in z
@@ -371,8 +370,8 @@ bool RangeCylinder::fn_80033548(const UnkSphere_80021C04 *sphere, Fn8040Vector3 
     float pitch;
     float roll;
     fn_8003B8F4(delta, &pitch, &roll);
-    Fn8040Vector3 direction(fn_8040D044(*delta, -roll));
-    Fn8040Vector3 position(fn_8040D044(*start, -roll));
+    Vector3 direction(fn_8040D044(*delta, -roll));
+    Vector3 position(fn_8040D044(*start, -roll));
     position.z -= capZ;
 
     float slope = direction.y / direction.z;
@@ -415,8 +414,8 @@ bool RangeCylinder::fn_80033548(const UnkSphere_80021C04 *sphere, Fn8040Vector3 
         if (0.0f <= t && t <= 1.0f) {
             fn_8040CE38(motion, t);
             if (info != NULL) {
-                Fn8040Vector3 point(*delta * t + *start);
-                Fn8040Vector3 rim(point.x, point.y, 0.0f);
+                Vector3 point(*delta * t + *start);
+                Vector3 rim(point.x, point.y, 0.0f);
                 rim = fn_8040CEE8(rim) * m_cylinder.GetRadius();
                 rim.z = capZ;
                 info->fn_8002B29C(m_world * rim);
@@ -433,9 +432,9 @@ bool RangeCylinder::fn_80033548(const UnkSphere_80021C04 *sphere, Fn8040Vector3 
     return false;
 }
 
-bool RangeCylinder::fn_800333D8(const UnkSphere_80021C04 *sphere, Fn8040Vector3 *motion,
-                                const Fn8040Vector3 *start, const Fn8040Vector3 *end,
-                                const Fn8040Vector3 *delta, UnkProbeHitPart_8001E9E8 *info) {
+bool RangeCylinder::fn_800333D8(const UnkSphere_80021C04 *sphere, Vector3 *motion,
+                                const Vector3 *start, const Vector3 *end, const Vector3 *delta,
+                                UnkProbeHitPart_8001E9E8 *info) {
     float gap = m_cylinder.GetHalfLength() - (start->z - sphere->m_radius - 0.001f);
     if (gap < 0.0f && end->z - sphere->m_radius - 0.001f < m_cylinder.GetHalfLength()) {
         float t;
@@ -444,7 +443,7 @@ bool RangeCylinder::fn_800333D8(const UnkSphere_80021C04 *sphere, Fn8040Vector3 
         } else {
             t = 0.0f;
         }
-        Fn8040Vector3 point(*start + *delta * t);
+        Vector3 point(*start + *delta * t);
         float reachSquared = 0.001f + m_cylinder.GetRadius();
         reachSquared *= reachSquared;
         if (point.x * point.x + point.y * point.y > reachSquared) {
@@ -465,9 +464,9 @@ bool RangeCylinder::fn_800333D8(const UnkSphere_80021C04 *sphere, Fn8040Vector3 
     return false;
 }
 
-bool RangeCylinder::fn_80033258(const UnkSphere_80021C04 *sphere, Fn8040Vector3 *motion,
-                                const Fn8040Vector3 *start, const Fn8040Vector3 *end,
-                                const Fn8040Vector3 *delta, UnkProbeHitPart_8001E9E8 *info) {
+bool RangeCylinder::fn_80033258(const UnkSphere_80021C04 *sphere, Vector3 *motion,
+                                const Vector3 *start, const Vector3 *end, const Vector3 *delta,
+                                UnkProbeHitPart_8001E9E8 *info) {
     float gap = -m_cylinder.GetHalfLength() - (0.001f + (start->z + sphere->m_radius));
     if (gap > 0.0f && -m_cylinder.GetHalfLength() < 0.001f + (end->z + sphere->m_radius)) {
         float t;
@@ -476,7 +475,7 @@ bool RangeCylinder::fn_80033258(const UnkSphere_80021C04 *sphere, Fn8040Vector3 
         } else {
             t = 0.0f;
         }
-        Fn8040Vector3 point(*start + *delta * t);
+        Vector3 point(*start + *delta * t);
         float reachSquared = 0.001f + m_cylinder.GetRadius();
         reachSquared *= reachSquared;
         if (point.x * point.x + point.y * point.y > reachSquared) {
@@ -497,25 +496,25 @@ bool RangeCylinder::fn_80033258(const UnkSphere_80021C04 *sphere, Fn8040Vector3 
     return false;
 }
 
-bool RangeCylinder::UnkSlot13(const UnkSphere_80021C04 *sphere, Fn8040Vector3 *motion,
+bool RangeCylinder::UnkSlot13(const UnkSphere_80021C04 *sphere, Vector3 *motion,
                               UnkProbeHitPart_8001E9E8 *info) {
     float reach = 0.001f + (sphere->m_radius + field_0x10);
     Line sweep(sphere->m_center, sphere->m_center + *motion);
     if (fn_8003C660(&field_0x4, &sweep, NULL) > reach * reach) {
         return false;
     }
-    Fn8040Vector3 start(m_inverseWorld * sphere->m_center);
-    Fn8040Vector3 delta(fn_8040B618(m_inverseWorld, *motion));
-    Fn8040Vector3 end(start + delta);
+    Vector3 start(m_inverseWorld * sphere->m_center);
+    Vector3 delta(fn_8040B618(m_inverseWorld, *motion));
+    Vector3 end(start + delta);
     if ((0.001f + (start.z + sphere->m_radius) < -m_cylinder.GetHalfLength() &&
          0.001f + (end.z + sphere->m_radius) < -m_cylinder.GetHalfLength()) ||
         (m_cylinder.GetHalfLength() < start.z - sphere->m_radius - 0.001f &&
          m_cylinder.GetHalfLength() < end.z - sphere->m_radius - 0.001f)) {
         return false;
     }
-    Fn8040Vector2 startAcross(start.x, start.y);
+    Vector2 startAcross(start.x, start.y);
     float sideReach = 0.001f + (sphere->m_radius + m_cylinder.GetRadius());
-    Fn8040Vector2 deltaAcross(delta.x, delta.y);
+    Vector2 deltaAcross(delta.x, delta.y);
     if (fn_80033840(&startAcross, &deltaAcross) > sideReach * sideReach) {
         return false;
     }
@@ -526,9 +525,9 @@ bool RangeCylinder::UnkSlot13(const UnkSphere_80021C04 *sphere, Fn8040Vector3 *m
         return true;
     }
     float radiusSquared = m_cylinder.GetRadius() * m_cylinder.GetRadius();
-    Fn8040Vector2 startInside(start.x, start.y);
+    Vector2 startInside(start.x, start.y);
     if (fn_8040CCD4(&startInside) <= radiusSquared) {
-        Fn8040Vector2 endInside(end.x, end.y);
+        Vector2 endInside(end.x, end.y);
         if (fn_8040CCD4(&endInside) <= radiusSquared) {
             /* Inside the side all the way: only a cap can be hit. */
             if (delta.z < 0.0f) {
@@ -548,7 +547,7 @@ bool RangeCylinder::UnkSlot13(const UnkSphere_80021C04 *sphere, Fn8040Vector3 *m
     } else {
         float outerSquared = 0.001f + (sphere->m_radius + m_cylinder.GetRadius());
         outerSquared *= outerSquared;
-        Fn8040Vector2 startOutside(start.x, start.y);
+        Vector2 startOutside(start.x, start.y);
         if (fn_8040CCD4(&startOutside) >= outerSquared) {
             float root0;
             float root1;
@@ -567,13 +566,12 @@ bool RangeCylinder::UnkSlot13(const UnkSphere_80021C04 *sphere, Fn8040Vector3 *m
                     if (t > 1.0f) {
                         return false;
                     }
-                    Fn8040Vector3 point(start + delta * t);
+                    Vector3 point(start + delta * t);
                     if (fn_8000A980(point.z) <= m_cylinder.GetHalfLength()) {
                         fn_8040CE38(motion, t);
                         if (info != NULL) {
-                            Fn8040Vector3 normal(
-                                fn_8040CEE8(Fn8040Vector3(point.x, point.y, 0.0f)));
-                            Fn8040Vector3 contact(normal * m_cylinder.GetRadius());
+                            Vector3 normal(fn_8040CEE8(Vector3(point.x, point.y, 0.0f)));
+                            Vector3 contact(normal * m_cylinder.GetRadius());
                             contact.z = point.z;
                             info->fn_8002B29C(m_world * contact);
                             info->field_0xC = sphere->m_radius;
@@ -595,9 +593,9 @@ bool RangeCylinder::UnkSlot13(const UnkSphere_80021C04 *sphere, Fn8040Vector3 *m
     return false;
 }
 
-bool RangeCylinder::fn_80032B54(const UnkSphere_80021C04 *sphere, Fn8040Vector3 *motion,
-                                const Fn8040Vector3 *start, const Fn8040Vector3 *end,
-                                const Fn8040Vector3 *delta, UnkProbeHitPart_8001E9E8 *info) {
+bool RangeCylinder::fn_80032B54(const UnkSphere_80021C04 *sphere, Vector3 *motion,
+                                const Vector3 *start, const Vector3 *end, const Vector3 *delta,
+                                UnkProbeHitPart_8001E9E8 *info) {
     if (m_cylinder.GetHalfLength() < 0.001f + (start->z + sphere->m_radius) &&
         end->z - sphere->m_radius - 0.001f < m_cylinder.GetHalfLength()) {
         if (m_cylinder.GetHalfLength() < start->z - sphere->m_radius - 0.001f && delta->z < 0.0f &&
@@ -617,8 +615,7 @@ bool RangeCylinder::fn_80032B54(const UnkSphere_80021C04 *sphere, Fn8040Vector3 
     return false;
 }
 
-void RangeCylinder::UnkSlot18(const Fn8040Vector3 *position, const UnkRotation3 *rotation,
-                              int arg2) {
+void RangeCylinder::UnkSlot18(const Vector3 *position, const UnkRotation3 *rotation, int arg2) {
     m_world = fn_8040B034(*position);
     fn_8001E070(&m_world, rotation, arg2);
     m_world *= fn_8040B034(UnkSlot1());
@@ -630,7 +627,7 @@ void RangeCylinder::UnkSlot18(const Fn8040Vector3 *position, const UnkRotation3 
     fn_8003286C();
 }
 
-void RangeCylinder::UnkSlot19(const Fn8040Matrix34 *matrix) {
+void RangeCylinder::UnkSlot19(const Matrix34 *matrix) {
     m_world = fn_8001E044(*matrix, fn_8040B034(UnkSlot1()));
     fn_8001E070(&m_world, UnkSlot2(), UnkSlot3());
     field_0x4.x = *fn_8040C17C(&m_world, 0, 3);
@@ -645,7 +642,7 @@ float RangeCylinder::fn_80032914() {
 }
 
 void RangeCylinder::fn_8003286C() {
-    Fn8040Vector3 axis(0.0f, 0.0f, fn_80032914());
+    Vector3 axis(0.0f, 0.0f, fn_80032914());
     axis = fn_8040B618(m_world, axis);
     m_axis.start = field_0x4 - axis;
     m_axis.end = field_0x4 + axis;
@@ -658,8 +655,8 @@ void RangeCylinder::UnkSlot20() {
     field_0x10 = std::sqrt(halfLength * halfLength + radius * radius);
 }
 
-void RangeCylinder::UnkSlot7(const Fn8040Vector3 *vector) {
-    Fn8040Vector3 center = UnkSlot1();
+void RangeCylinder::UnkSlot7(const Vector3 *vector) {
+    Vector3 center = UnkSlot1();
     center.x *= vector->x;
     center.y *= vector->y;
     center.z *= vector->z;
@@ -712,7 +709,7 @@ bool RangeCylinder::TestBox(const RangeBase *range, const RangeBase *other) {
     if (cylinder->fn_80029118(box)) {
         /* As in TestCylinder, the cylinder is first turned about its axis until the box's centre
          * lies in its x-z plane. */
-        Fn8040Vector3 offset =
+        Vector3 offset =
             fn_8040B618(cylinder->m_inverseWorld, box->field_0x4 - cylinder->field_0x4);
         float angle;
         if (fn_8000A980(offset.x) > 0.0001f) {
@@ -720,14 +717,14 @@ bool RangeCylinder::TestBox(const RangeBase *range, const RangeBase *other) {
         } else {
             angle = 0.0f;
         }
-        Fn8040Matrix34 rotation = fn_8001E044(fn_8040B0C0(-angle), cylinder->m_inverseWorld);
+        Matrix34 rotation = fn_8001E044(fn_8040B0C0(-angle), cylinder->m_inverseWorld);
         offset = fn_8040B618(rotation, box->field_0x4 - cylinder->field_0x4);
         /* The box's axes in the turned space, then the separating axis test. */
         rotation *= *box->fn_8002A674();
-        Fn8040Vector3 axisX(rotation.values[0][0], rotation.values[1][0], rotation.values[2][0]);
-        Fn8040Vector3 axisY(rotation.values[0][1], rotation.values[1][1], rotation.values[2][1]);
-        Fn8040Vector3 axisZ(rotation.values[0][2], rotation.values[1][2], rotation.values[2][2]);
-        Fn8040Vector3 halfSize(box->fn_8002988C());
+        Vector3 axisX(rotation.values[0][0], rotation.values[1][0], rotation.values[2][0]);
+        Vector3 axisY(rotation.values[0][1], rotation.values[1][1], rotation.values[2][1]);
+        Vector3 axisZ(rotation.values[0][2], rotation.values[1][2], rotation.values[2][2]);
+        Vector3 halfSize(box->fn_8002988C());
         float h = cylinder->m_cylinder.GetHalfLength();
         float r = cylinder->m_cylinder.GetRadius();
         float sine;
@@ -813,7 +810,7 @@ bool RangeCylinder::TestBox(const RangeBase *range, const RangeBase *other) {
     return false;
 }
 
-const Fn8040Matrix34 *RangeCapsule::fn_80031EE4() const {
+const Matrix34 *RangeCapsule::fn_80031EE4() const {
     return &m_world;
 }
 
@@ -821,14 +818,14 @@ namespace {
 
 bool TestCapsule(const RangeBase *range, const RangeBase *other) {
     /* Declaring capsuleEnd at its first use swaps r30 and r31 in 15 instructions. */
-    const Fn8040Vector3 *capsuleEnd;
+    const Vector3 *capsuleEnd;
 
     const RangeCylinder *cylinder = static_cast<const RangeCylinder *>(range);
     const RangeCapsule *capsule = static_cast<const RangeCapsule *>(other);
     if (cylinder->fn_80029118(capsule)) {
         /* As in TestCylinder: the cylinder is turned about its axis until the capsule's centre
          * lies in its x-z plane, and the capsule about its own axis likewise. */
-        Fn8040Vector3 offset =
+        Vector3 offset =
             fn_8040B618(cylinder->m_inverseWorld, capsule->field_0x4 - cylinder->field_0x4);
         float angle;
         if (fn_8000A980(offset.x) > 0.0001f) {
@@ -836,7 +833,7 @@ bool TestCapsule(const RangeBase *range, const RangeBase *other) {
         } else {
             angle = 0.0f;
         }
-        Fn8040Vector3 otherOffset =
+        Vector3 otherOffset =
             fn_8040B618(capsule->m_inverseWorld, cylinder->field_0x4 - capsule->field_0x4);
         float otherAngle;
         if (fn_8000A980(otherOffset.x) > 0.0001f) {
@@ -844,14 +841,14 @@ bool TestCapsule(const RangeBase *range, const RangeBase *other) {
         } else {
             otherAngle = 0.0f;
         }
-        Fn8040Matrix34 rotation = fn_8001E044(fn_8040B0C0(-angle), cylinder->m_inverseWorld);
+        Matrix34 rotation = fn_8001E044(fn_8040B0C0(-angle), cylinder->m_inverseWorld);
         offset = fn_8040B618(rotation, capsule->field_0x4 - cylinder->field_0x4);
         /* The capsule's axes in the turned space, then the separating axis test of the
          * cylinder against the capsule's cylinder part (its segment widened by its radius). */
         rotation *= fn_8001E044(*capsule->fn_80031EE4(), fn_8040B0C0(otherAngle));
-        Fn8040Vector3 axisX(rotation.values[0][0], rotation.values[1][0], rotation.values[2][0]);
-        Fn8040Vector3 axisY(rotation.values[0][1], rotation.values[1][1], rotation.values[2][1]);
-        Fn8040Vector3 axisZ(rotation.values[0][2], rotation.values[1][2], rotation.values[2][2]);
+        Vector3 axisX(rotation.values[0][0], rotation.values[1][0], rotation.values[2][0]);
+        Vector3 axisY(rotation.values[0][1], rotation.values[1][1], rotation.values[2][1]);
+        Vector3 axisZ(rotation.values[0][2], rotation.values[1][2], rotation.values[2][2]);
         float h = cylinder->m_cylinder.GetHalfLength();
         float r = cylinder->m_cylinder.GetRadius();
         float otherH = capsule->m_capsule.GetHalfLength();
@@ -921,18 +918,18 @@ bool TestCapsule(const RangeBase *range, const RangeBase *other) {
         float along = Dot(offset, cylinder->m_direction);
         /* As with the radius below, the first end uses the getters and the second uses
          * the saved dimensions. The negative arm copies the half length before negation. */
-        Fn8040Vector3 capCenter =
+        Vector3 capCenter =
             cylinder->m_direction * (along > 0.0f ? cylinder->m_cylinder.GetHalfLength()
                                                   : -cylinder->m_cylinder.GetHalfLength());
-        Fn8040Vector3 rim = fn_8040CFB8(capCenter, offset);
+        Vector3 rim = fn_8040CFB8(capCenter, offset);
         /* The original tests whether the end lies on the cylinder's axis here but does nothing
          * with the result. */
         if (fn_8000A980(rim.x) < 0.001f && fn_8000A980(rim.y) < 0.001f &&
             fn_8000A980(rim.z) < 0.001f) {
         }
         rim = fn_8040CEE8(fn_8040CFB8(rim, capCenter)) * cylinder->m_cylinder.GetRadius();
-        Fn8040Vector3 rimPoint = cylinder->field_0x4 + capCenter + rim;
-        Fn8040Vector3 toEnd = capsule->m_axis.start - rimPoint;
+        Vector3 rimPoint = cylinder->field_0x4 + capCenter + rim;
+        Vector3 toEnd = capsule->m_axis.start - rimPoint;
         if (Dot(toEnd, capsule->m_direction) > -0.001f) {
             fn_8040CE74(&toEnd);
             float alongAxis = Dot(toEnd, capCenter);
@@ -997,7 +994,7 @@ namespace SonicteamUSA {
 namespace System {
 namespace Range {
 
-const Fn8040Matrix34 *RangeCylinder::fn_800314FC() const {
+const Matrix34 *RangeCylinder::fn_800314FC() const {
     return &m_world;
 }
 
@@ -1009,7 +1006,7 @@ bool TestCylinder(const RangeBase *range, const RangeBase *other) {
     if (cylinder->fn_80029118(otherCylinder)) {
         /* Both cylinders are round about their axes (local z), so each is first turned about its
          * axis until the other's centre lies in its x-z plane. */
-        Fn8040Vector3 offset =
+        Vector3 offset =
             fn_8040B618(cylinder->m_inverseWorld, otherCylinder->field_0x4 - cylinder->field_0x4);
         float angle;
         if (fn_8000A980(offset.x) > 0.0001f) {
@@ -1017,23 +1014,23 @@ bool TestCylinder(const RangeBase *range, const RangeBase *other) {
         } else {
             angle = 0.0f;
         }
-        Fn8040Vector3 otherOffset = fn_8040B618(otherCylinder->m_inverseWorld,
-                                                cylinder->field_0x4 - otherCylinder->field_0x4);
+        Vector3 otherOffset = fn_8040B618(otherCylinder->m_inverseWorld,
+                                          cylinder->field_0x4 - otherCylinder->field_0x4);
         float otherAngle;
         if (fn_8000A980(otherOffset.x) > 0.0001f) {
             otherAngle = fn_80016260(otherOffset.y, otherOffset.x);
         } else {
             otherAngle = 0.0f;
         }
-        Fn8040Matrix34 rotation = fn_8001E044(fn_8040B0C0(-angle), cylinder->m_inverseWorld);
+        Matrix34 rotation = fn_8001E044(fn_8040B0C0(-angle), cylinder->m_inverseWorld);
         offset = fn_8040B618(rotation, otherCylinder->field_0x4 - cylinder->field_0x4);
         /* The other cylinder's axes in the turned space, then the separating axis test. A disc
          * of radius r reaches r * (|cosine * a| + |sine * b|) along an axis, with the sine and
          * cosine of the angle of the axis's components in the disc's plane (fn_80031504). */
         rotation *= fn_8001E044(*otherCylinder->fn_800314FC(), fn_8040B0C0(otherAngle));
-        Fn8040Vector3 axisX(rotation.values[0][0], rotation.values[1][0], rotation.values[2][0]);
-        Fn8040Vector3 axisY(rotation.values[0][1], rotation.values[1][1], rotation.values[2][1]);
-        Fn8040Vector3 axisZ(rotation.values[0][2], rotation.values[1][2], rotation.values[2][2]);
+        Vector3 axisX(rotation.values[0][0], rotation.values[1][0], rotation.values[2][0]);
+        Vector3 axisY(rotation.values[0][1], rotation.values[1][1], rotation.values[2][1]);
+        Vector3 axisZ(rotation.values[0][2], rotation.values[1][2], rotation.values[2][2]);
         float h = cylinder->m_cylinder.GetHalfLength();
         float r = cylinder->m_cylinder.GetRadius();
         float otherH = otherCylinder->m_cylinder.GetHalfLength();
@@ -1122,7 +1119,7 @@ void RangeCylinder::UnkSlot6(const UnkRotation3 *rotation) {
     }
 }
 
-void RangeCylinder::UnkSlot5(const Fn8040Vector3 *center) {
+void RangeCylinder::UnkSlot5(const Vector3 *center) {
     m_cylinder.m_center = fn_8001DFE8(*center);
     UnkSlot21();
     if (field_0x24.lock()) {
@@ -1139,7 +1136,7 @@ const UnkRotation3 *RangeCylinder::UnkSlot2() {
     return &m_cylinder.m_rotation;
 }
 
-Fn8040Vector3 RangeCylinder::UnkSlot1() {
+Vector3 RangeCylinder::UnkSlot1() {
     return fn_800169F8(&m_cylinder.m_center);
 }
 

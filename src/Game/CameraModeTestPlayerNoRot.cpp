@@ -44,15 +44,15 @@ void CameraModeTestPlayerNoRot::UnkSlot1(SonicteamUSA::System::Camera::CameraReq
 
     character = fn_800A8C54(UnkManager_80074194::Instance(), field_0xA0).lock();
     if (character) {
-        Fn8040Vector3 start(m_points.m_start);
-        Fn8040Vector3 target(character->m_position);
+        Vector3 start(m_points.m_start);
+        Vector3 target(character->m_position);
 
         start = target + field_0xAC;
 
         float turnY = UnkObjectSingleton_80051734::Instance()->field_0x28[0].field_0x1C.x;
         float turnX = UnkObjectSingleton_80051734::Instance()->field_0x28[0].field_0x1C.y;
-        Fn8040Matrix34 matrix(lbl_805E0720);
-        Fn8040Vector3 offset(start - target);
+        Matrix34 matrix(lbl_805E0720);
+        Vector3 offset(start - target);
         UnkRotation3 angles(0.0f, 0.0f, 0.0f);
 
         fn_8003B9E8(offset, &angles.x, &angles.y);
@@ -64,13 +64,13 @@ void CameraModeTestPlayerNoRot::UnkSlot1(SonicteamUSA::System::Camera::CameraReq
             pitch = DegreesToRadians(-89.9f);
         }
 
-        Fn8040Vector3 rotated(0.0f, 0.0f, fn_8040CF50(offset));
+        Vector3 rotated(0.0f, 0.0f, fn_8040CF50(offset));
 
         rotated = fn_8040D118(rotated, pitch);
         rotated = fn_8040D0AC(rotated, yaw);
         start = rotated + target;
 
-        Fn8040Vector3 flat(start - target);
+        Vector3 flat(start - target);
 
         flat.y = 0.0f;
         fn_8040CF50(flat);
@@ -86,7 +86,7 @@ void CameraModeTestPlayerNoRot::UnkSlot1(SonicteamUSA::System::Camera::CameraReq
         flat.y = height;
         start.y = target.y + flat.y;
 
-        const Fn8040Vector3 &end = start - flat;
+        const Vector3 &end = start - flat;
 
         fn_8000A5D4(&m_points, &start, &end);
         field_0xAC = start - target;

@@ -207,7 +207,7 @@ void UnkWarpTable_80129504::fn_80129E10() {
 
 const char *ManagerTask::s_name = "ManagerTask";
 
-ManagerTask::ManagerTask(Task *parent, const Fn8040Vector3 &position,
+ManagerTask::ManagerTask(Task *parent, const Vector3 &position,
                          const boost::shared_ptr<Player::Player> &user, int comId)
     : Task(parent) {
     m_name = s_name;
@@ -334,13 +334,12 @@ void ManagerTask::Update(float dt) {
     }
 }
 
-void ManagerTask::Create(const Fn8040Vector3 &position,
-                         const boost::shared_ptr<Player::Player> &user, int comId) {
+void ManagerTask::Create(const Vector3 &position, const boost::shared_ptr<Player::Player> &user,
+                         int comId) {
     new ManagerTask(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), position, user, comId);
 }
 
-void ManagerTask::Create(const Fn8040Vector3 &position,
-                         const boost::shared_ptr<Player::Player> &user) {
+void ManagerTask::Create(const Vector3 &position, const boost::shared_ptr<Player::Player> &user) {
     Create(position, user, -1);
 }
 

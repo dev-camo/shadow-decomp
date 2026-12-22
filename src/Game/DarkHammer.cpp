@@ -28,7 +28,7 @@ class DarkHammer : public WeaponStickBase {
     DarkHammer(const boost::weak_ptr<CharInfo> &owner);
     virtual ~DarkHammer();
     /* Also passes position and rotation to fn_800632E8 of the model and keeps copies of them. */
-    virtual void fn_8005CFF0(const Fn8040Vector3 *position, const UnkRotation3 *rotation);
+    virtual void fn_8005CFF0(const Vector3 *position, const UnkRotation3 *rotation);
     /* Also passes dt to fn_800632A0 of the model and calls UpdateLine. */
     virtual void Update(float dt);
     /* Pass the model to fn_80063130 or fn_80063154 when it exists, as the base implementations do,
@@ -64,10 +64,10 @@ class DarkHammer : public WeaponStickBase {
 
     static const char *s_name;
 
-    /* 0x3C */ Fn8040Vector3 field_0x3C;  /* the position last passed to fn_8005CFF0 */
-    /* 0x48 */ UnkRotation3 field_0x48;   /* the rotation last passed to fn_8005CFF0, or zero */
-    /* 0x54 */ bool field_0x54;           /* set by fn_8005CF38, cleared by fn_8005CF64 */
-    /* 0x58 */ Fn8040Vector3 m_points[2]; /* the trail's points (its constructor gets them) */
+    /* 0x3C */ Vector3 field_0x3C;      /* the position last passed to fn_8005CFF0 */
+    /* 0x48 */ UnkRotation3 field_0x48; /* the rotation last passed to fn_8005CFF0, or zero */
+    /* 0x54 */ bool field_0x54;         /* set by fn_8005CF38, cleared by fn_8005CF64 */
+    /* 0x58 */ Vector3 m_points[2];     /* the trail's points (its constructor gets them) */
     /* 0x70 */ Test::EffLocusMultiVtx *m_trail;
 };
 CHECK_SIZEOF(Weapon::DarkHammer, 0x74);
@@ -111,7 +111,7 @@ DarkHammer::~DarkHammer() {
     ReleaseTrail();
 }
 
-void DarkHammer::fn_8005CFF0(const Fn8040Vector3 *position, const UnkRotation3 *rotation) {
+void DarkHammer::fn_8005CFF0(const Vector3 *position, const UnkRotation3 *rotation) {
     WeaponStickBase::fn_8005CFF0(position, rotation);
     fn_800632E8(field_0x1C, position, rotation);
     field_0x3C = *position;
@@ -159,8 +159,8 @@ void DarkHammer::EndAttack() {
 }
 
 void DarkHammer::UpdateLine() {
-    Fn8040Vector3 start = fn_8040FB08(fn_80063234(field_0x1C, 0));
-    Fn8040Vector3 end = fn_8040FB08(fn_80063234(field_0x1C, 1));
+    Vector3 start = fn_8040FB08(fn_80063234(field_0x1C, 0));
+    Vector3 end = fn_8040FB08(fn_80063234(field_0x1C, 1));
 
     SetLine(start, end);
 

@@ -39,8 +39,7 @@ namespace Vehicle {
  * updates camera position/orientation along the attached path follower. */
 class AirWingCameraImpl {
   public:
-    AirWingCameraImpl(const Fn8040Vector3 *targetPosition,
-                      const UnkPathFollower_801B42E0 *pathFollower);
+    AirWingCameraImpl(const Vector3 *targetPosition, const UnkPathFollower_801B42E0 *pathFollower);
     ~AirWingCameraImpl();
 
     void UpdateCamera();
@@ -48,14 +47,14 @@ class AirWingCameraImpl {
     void OnLeave(SonicteamUSA::System::Camera::CameraModeUser::SwitchEventArgs &args);
     void OnUpdate(SonicteamUSA::System::Camera::CameraModeUser::UpdateEventArgs &args);
 
-    /* 0x00 */ const Fn8040Vector3 *m_targetPosition;
+    /* 0x00 */ const Vector3 *m_targetPosition;
     /* 0x04 */ const UnkPathFollower_801B42E0 *m_pathFollower;
     /* 0x08 */ boost::weak_ptr<PJSCamera::ExternalCameraRequest> m_request;
     /* 0x10 */ boost::shared_ptr<SonicteamUSA::System::Camera::CameraModeUser> m_camera;
 };
 CHECK_SIZEOF(AirWingCameraImpl, 0x18);
 
-AirWingCameraImpl::AirWingCameraImpl(const Fn8040Vector3 *targetPosition,
+AirWingCameraImpl::AirWingCameraImpl(const Vector3 *targetPosition,
                                      const UnkPathFollower_801B42E0 *pathFollower)
     : m_targetPosition(targetPosition), m_pathFollower(pathFollower) {
     m_camera = fn_80009704(0, 0);
@@ -89,33 +88,33 @@ void AirWingCameraImpl::UpdateCamera() {
         return;
     }
 
-    Fn8040Vector3 pathPos;
-    Fn8040Vector3 pathForward;
-    Fn8040Vector3 pathUp;
+    Vector3 pathPos;
+    Vector3 pathForward;
+    Vector3 pathUp;
     UnkRotation3 camRot(0.0f, 0.0f, 0.0f);
     m_pathFollower->GetPose(&pathPos, &pathForward, &pathUp);
     camRot = fn_8040F364(pathForward, pathUp);
 
-    Fn8040Vector3 offset(0.0f, 0.0f, 75.0f);
+    Vector3 offset(0.0f, 0.0f, 75.0f);
     offset = fn_8040D044(offset, camRot.z);
     offset = fn_8040D118(offset, camRot.x);
     offset = fn_8040D0AC(offset, camRot.y);
 
-    Fn8040Vector3 camPos = pathPos + offset;
+    Vector3 camPos = pathPos + offset;
     fn_8000DB78(m_camera.get(), &camPos);
     SetCameraAngles(m_camera.operator->(), camRot);
 
-    Fn8040Vector3 screenPos = fn_8000F57C(&m_camera.get()->m_points, m_targetPosition, 0);
+    Vector3 screenPos = fn_8000F57C(&m_camera.get()->m_points, m_targetPosition, 0);
 
-    Fn8040Vector3 relPos;
+    Vector3 relPos;
     relPos = *m_targetPosition - pathPos;
     relPos = fn_8040D0AC(relPos, -camRot.y);
     relPos = fn_8040D118(relPos, -camRot.x);
     relPos = fn_8040D044(relPos, -camRot.z);
 
-    Fn8040Vector3 diff = *m_targetPosition - pathPos;
-    Fn8040Vector3 parallel;
-    Fn8040Vector3 perpendicular;
+    Vector3 diff = *m_targetPosition - pathPos;
+    Vector3 parallel;
+    Vector3 perpendicular;
     fn_8040F990(&parallel, &perpendicular, diff, pathUp);
 
     float perpFactor = fn_8040CF50(perpendicular) / 250.0f;
@@ -158,7 +157,7 @@ void AirWingCameraImpl::OnUpdate(
     UpdateCamera();
 }
 
-AirWingCamera::AirWingCamera(const Fn8040Vector3 *targetPosition,
+AirWingCamera::AirWingCamera(const Vector3 *targetPosition,
                              const UnkPathFollower_801B42E0 *pathFollower)
     : m_impl(new AirWingCameraImpl(targetPosition, pathFollower)) {}
 

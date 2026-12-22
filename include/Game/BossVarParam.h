@@ -52,7 +52,7 @@ CHECK_SIZEOF(UnkBossParamRecord, 0x24);
 struct UnkBossParamRecord2 {
     /* 0x00 */ u32 field_0x0;
     /* 0x04 */ s32 field_0x4;
-    /* 0x08 */ Fn8040Vector3 *field_0x8;
+    /* 0x08 */ Vector3 *field_0x8;
 };
 CHECK_SIZEOF(UnkBossParamRecord2, 0xC);
 
@@ -62,7 +62,7 @@ CHECK_SIZEOF(UnkBossParamRecord2, 0xC);
  * the UnkSphere_80021C04 constructor as centre and radius; the HEAVY_DOG_0410 unit's record is an
  * 8-byte object in .sdata. */
 struct UnkBossParamRecord3 {
-    /* 0x00 */ Fn8040Vector3 *field_0x0;
+    /* 0x00 */ Vector3 *field_0x0;
     /* 0x04 */ float field_0x4;
 };
 CHECK_SIZEOF(UnkBossParamRecord3, 0x8);
@@ -142,7 +142,7 @@ class BossVarParam {
      * to 4, as a 16-bit motion id, to fn_80417568 with the motion at 0x3C. The signedness is
      * inferred. */
     /* 0x44 */ s32 field_0x44;
-    /* 0x48 */ Fn8040Vector3 field_0x48;
+    /* 0x48 */ Vector3 field_0x48;
     /* The object of the BossCharaColli task, which stores itself here (0x801797E4). */
     /* 0x54 */ UnkBossCharaColliImpl_8017956C *field_0x54;
     /* 0x58 */ float field_0x58;

@@ -16,9 +16,9 @@ static const char *s_name = "Idle";
 
 /* Matching workaround: a local inline helper at inline depth 1 keeps the smart-pointer operator->
  * call in Idle::Update (USA 0x80086CAC) out of line under -inline noauto,level=1,deferred, as in
- * the original. The original inline helper (likely on Fn8040Vector3) is not yet identified.
+ * the original. The original inline helper (likely on Vector3) is not yet identified.
  * Revisit when it is identified. */
-static inline bool IsNearZero(const Fn8040Vector3 &v) {
+static inline bool IsNearZero(const Vector3 &v) {
     return v.x * v.x + v.y * v.y + v.z * v.z < 0.0001f;
 }
 

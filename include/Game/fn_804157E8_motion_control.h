@@ -12,9 +12,9 @@
  * the pooled float constants at 0x805FAE00-0x805FAE30, the .sbss variables at 0x805F13D0 and the
  * static initializer __sinit_fn_8042043C_cpp. All 100 functions have source. The file is kept as
  * consecutive units
- * with one source file each: Game/fn_804157E8.cpp, fn_8041583C.c, fn_80415854.cpp, fn_80416198.cpp,
- * fn_8041FD6C.c, fn_8041FD70.cpp, fn_8041FF08.c, fn_8041FF0C.cpp, fn_804202B8.c, fn_80420308.cpp,
- * fn_80420438.c and fn_8042043C.cpp, so that the units that already match keep their own objects.
+ * with one source file each: Game/fn_804157E8.cpp, fn_8041583C.cpp, fn_80415854.cpp, fn_80416198.cpp,
+ * fn_8041FD6C.cpp, fn_8041FD70.cpp, fn_8041FF08.cpp, fn_8041FF0C.cpp, fn_804202B8.cpp, fn_80420308.cpp,
+ * fn_80420438.cpp and fn_8042043C.cpp, so that the units that already match keep their own objects.
  *
  * The control's record is _stMtnPlayWork (the original name, see below; the code calls it the
  * control); the stMtn function names are original symbols, and every other name here is inferred
@@ -96,21 +96,21 @@
  * entries of _stMtnPlayWork.vectors are positions, but entry 1 holds the angles that fn_804173A8
  * builds the matrix from. */
 typedef struct MotionWorkVector {
-    /* 0x00 */ Fn8040Vector3 value;
+    /* 0x00 */ Vector3 value;
     /* 0x0C */ float unknown0C;
 } MotionWorkVector;
 CHECK_SIZEOF(MotionWorkVector, 0x10);
 
 /* The step callbacks receive the second matrix and its scale together (name inferred). */
 typedef struct MotionTransformState {
-    /* 0x00 */ Fn8040Matrix34 matrix;
+    /* 0x00 */ Matrix34 matrix;
     /* 0x30 */ MotionWorkVector unknown30;
 } MotionTransformState;
 CHECK_SIZEOF(MotionTransformState, 0x40);
 
 /* A transform of a control: the traversals write both matrices and the scale of the second. */
 typedef struct MotionTransform {
-    /* 0x00 */ Fn8040Matrix34 matrix;
+    /* 0x00 */ Matrix34 matrix;
     /* 0x30 */ MotionTransformState state;
 } MotionTransform;
 CHECK_SIZEOF(MotionTransform, 0x70);
@@ -135,7 +135,7 @@ CHECK_SIZEOF(MotionNodeEntry, 0x20);
  * _stMtnCallbackParam &>): fn_80335844 passes its data to the boost::function that such a binding
  * fills (USA (GUPE8P) 0x80306F20..0x80306F68). */
 typedef struct _stMtnCallbackParam {
-    /* 0x00 */ Fn8040Matrix34 *matrix;
+    /* 0x00 */ Matrix34 *matrix;
     /* 0x04 */ void *argument;
     /* 0x08 */ unsigned int nodeId;
 } _stMtnCallbackParam;
@@ -200,9 +200,9 @@ CHECK_SIZEOF(MotionTrackNode, 0x10);
 
 /* A player: the state of one motion in a control. */
 typedef struct MotionPlayer {
-    /* 0x00 */ Fn8040Matrix34 unknown00;
-    /* 0x30 */ Fn8040Matrix34 unknown30;
-    /* 0x60 */ Fn8040Matrix34 unknown60;
+    /* 0x00 */ Matrix34 unknown00;
+    /* 0x30 */ Matrix34 unknown30;
+    /* 0x60 */ Matrix34 unknown60;
     /* 0x90 */ unsigned int flags;
     /* 0x94 */ unsigned int stateFlags;
     /* 0x98 */ float firstFrame;
@@ -249,10 +249,10 @@ typedef struct _stMtnPlayWork {
     /* 0x14 */ unsigned int flags;
     /* 0x18 */ unsigned char unknown18[8];
     /* 0x20 */ MotionPlayerList playerList;
-    /* 0x30 */ Fn8040Matrix34 unknown30;
-    /* 0x60 */ Fn8040Matrix34 unknown60;
-    /* 0x90 */ Fn8040Matrix34 matrix;
-    /* 0xC0 */ Fn8040Matrix34 unknownC0;
+    /* 0x30 */ Matrix34 unknown30;
+    /* 0x60 */ Matrix34 unknown60;
+    /* 0x90 */ Matrix34 matrix;
+    /* 0xC0 */ Matrix34 unknownC0;
     /* 0xF0 */ MotionWorkVector vectors[7]; /* at least 7: index 6 is the highest used */
 } _stMtnPlayWork;
 CHECK_SIZEOF(_stMtnPlayWork, 0x160);
@@ -262,7 +262,7 @@ CHECK_OFFSETOF(_stMtnPlayWork, vectors, 0xF0);
 
 /* The fixed matrix-step payload: a pointer to its scale, translation or rotation vector. */
 typedef struct MotionStaticStepData {
-    /* 0x00 */ const Fn8040Vector3 *value;
+    /* 0x00 */ const Vector3 *value;
 } MotionStaticStepData;
 CHECK_SIZEOF(MotionStaticStepData, 0x4);
 
@@ -279,7 +279,7 @@ typedef void (*MotionCurveBothEvaluator)(float *value, float *slope, MotionKeyCu
 /* Three curves, one for each component of a vector, and the vector that they are evaluated
  * into. */
 typedef struct MotionVectorTrack {
-    /* 0x00 */ Fn8040Vector3 value;
+    /* 0x00 */ Vector3 value;
     /* 0x0C */ float unknown0C;
     /* 0x10 */ MotionKeyCursor curves[3];
 } MotionVectorTrack;
@@ -323,7 +323,7 @@ CHECK_SIZEOF(MotionVectorTrack, 0xD0);
  * scales the vector when it is positive, and the options that fn_804202B8 negates the vector by at
  * 0x14. */
 typedef struct MotionScaledVectorTrack {
-    /* 0x00 */ Fn8040Vector3 value;
+    /* 0x00 */ Vector3 value;
     /* 0x0C */ float unknown0C;
     /* 0x10 */ float scale;
     /* 0x14 */ PackNode *options;
@@ -338,7 +338,7 @@ CHECK_SIZEOF(MotionScaledVectorTrack, 0xE0);
  * reflects the vector by at 0x10. fn_8041C854 also stores the options at 0x10 for the track of the
  * empty fn_80420438 and fn_8041FF08. */
 typedef struct MotionReflectedVectorTrack {
-    /* 0x00 */ Fn8040Vector3 value;
+    /* 0x00 */ Vector3 value;
     /* 0x0C */ float unknown0C;
     /* 0x10 */ PackNode *options;
     /* 0x14 */ PackNode *mirrorOptions;
@@ -428,9 +428,7 @@ typedef struct MotionReflectedTrackStorage {
 } MotionReflectedTrackStorage;
 CHECK_SIZEOF(MotionReflectedTrackStorage, 0xF0);
 
-#ifdef __cplusplus
 extern "C" {
-#endif
 
 /* The factor that fn_80415854 and fn_80415A18 apply to the speed of a range, set by fn_804157E8. */
 extern float lbl_805EDD60;
@@ -464,9 +462,9 @@ extern MotionPlayer *motionControlLastPlayer1;
 /* Work arrays used while combining the players' transforms. The initializer constructs the
  * two matrix arrays and the vector array; the traversal functions use the index flags and save or
  * replace existing ratios. */
-extern Fn8040Matrix34 lbl_805E12E0[5];
-extern Fn8040Matrix34 lbl_805E13D0[4];
-extern Fn8040Vector3 lbl_805E1490[4];
+extern Matrix34 lbl_805E12E0[5];
+extern Matrix34 lbl_805E13D0[4];
+extern Vector3 lbl_805E1490[4];
 extern int lbl_805E14C0[4];
 extern int lbl_805E14D0[4];
 extern int lbl_805E14E0[4];
@@ -482,7 +480,7 @@ void fn_804192EC(_stMtnPlayWork *control);
 void fn_804194B8(MotionNode *node);
 void fn_8041966C(MotionNode *node);
 void fn_804198E4(_stMtnPlayWork *control, int playerIndex);
-void fn_80419BA8(Fn8040Vector3 *result, MotionPlayer *player, MotionRange *range, int reset);
+void fn_80419BA8(Vector3 *result, MotionPlayer *player, MotionRange *range, int reset);
 void fn_80419D5C(_stMtnPlayWork *control, int playerIndex);
 void fn_80419F5C(_stMtnPlayWork *control);
 void fn_8041A440(_stMtnPlayWork *control);
@@ -506,9 +504,9 @@ MotionTransform *fn_8041D31C(const MotionNode *node, unsigned int nodeId);
  * rotation of a matrix as a quaternion, the interpolation of two quaternions (t = 0 gives b and
  * t = 1 gives a; it always returns 1, which the caller ignores), and the rotation matrix of a
  * quaternion. */
-void fn_804208EC(Fn8040Vector4 *quaternion, const Fn8040Matrix34 *matrix);
-int fn_80420724(Fn8040Vector4 *result, const Fn8040Vector4 *a, const Fn8040Vector4 *b, float t);
-void fn_80420B60(Fn8040Matrix34 *matrix, const Fn8040Vector4 *quaternion);
+void fn_804208EC(Quat *quaternion, const Matrix34 *matrix);
+int fn_80420724(Quat *result, const Quat *a, const Quat *b, float t);
+void fn_80420B60(Matrix34 *matrix, const Quat *quaternion);
 
 int stMtnControlWorkFlag(_stMtnPlayWork *control, int id, int flag, int action);
 int stMtnPrepareBlendWithTarget(_stMtnPlayWork *control, int target, int first, int last);
@@ -531,20 +529,20 @@ int fn_80415854(_stMtnPlayWork *control, int id, unsigned short *eventId, void *
                 int repeats);
 int fn_80415A18(_stMtnPlayWork *control, int id, unsigned short eventId, void *destination,
                 int repeats);
-void fn_80415BDC(_stMtnPlayWork *control, const Fn8040Vector3 *offset);
+void fn_80415BDC(_stMtnPlayWork *control, const Vector3 *offset);
 unsigned short fn_80415CDC(_stMtnPlayWork *control, int id);
 void fn_80415D40(_stMtnPlayWork *control, int id, MotionRange *range);
-void fn_80415DBC(_stMtnPlayWork *control, Fn8040Vector3 *vector);
-void fn_80415DF8(_stMtnPlayWork *control, Fn8040Vector3 *vector);
-void fn_80415E34(_stMtnPlayWork *control, Fn8040Vector3 *vector);
+void fn_80415DBC(_stMtnPlayWork *control, Vector3 *vector);
+void fn_80415DF8(_stMtnPlayWork *control, Vector3 *vector);
+void fn_80415E34(_stMtnPlayWork *control, Vector3 *vector);
 MotionTransform *fn_80415E70(_stMtnPlayWork *control, unsigned int nodeId);
 void fn_80415EA4(_stMtnPlayWork *control);
 void fn_80415F98(_stMtnPlayWork *control, int id, unsigned int nodeId, float arg3, float arg4);
 
-void fn_804172D8(_stMtnPlayWork *control, const Fn8040Matrix34 *matrix);
-void fn_8041734C(_stMtnPlayWork *control, const Fn8040Matrix34 *matrix);
-void fn_804173A8(_stMtnPlayWork *control, const Fn8040Vector3 *position,
-                 const Fn8040Vector3 *rotation, int rotationOrder);
+void fn_804172D8(_stMtnPlayWork *control, const Matrix34 *matrix);
+void fn_8041734C(_stMtnPlayWork *control, const Matrix34 *matrix);
+void fn_804173A8(_stMtnPlayWork *control, const Vector3 *position, const Vector3 *rotation,
+                 int rotationOrder);
 
 int fn_8041AD94(MotionRange *range, MotionRange *request, float firstFrame, float lastFrame);
 void fn_8041AED0(_stMtnPlayWork *control, int playerIndex);
@@ -599,10 +597,8 @@ void fn_80420438(void *data);
 void fn_8042043C(void *data);
 void fn_804204C8(void *data);
 /* Blends two matrices (behaviour inferred): t = 0 gives b and t = 1 gives a. */
-void fn_80420590(Fn8040Matrix34 *result, Fn8040Matrix34 *a, Fn8040Matrix34 *b, float t);
-void fn_8042062C(Fn8040Matrix34 *result, const Fn8040Matrix34 *a, const Fn8040Matrix34 *b, float t);
-
-#ifdef __cplusplus
+void fn_80420590(Matrix34 *result, Matrix34 *a, Matrix34 *b, float t);
+void fn_8042062C(Matrix34 *result, const Matrix34 *a, const Matrix34 *b, float t);
 }
 
 /* Returns whether player 0 of control is currently playing motionId (name inferred).
@@ -618,7 +614,6 @@ void fn_8042062C(Fn8040Matrix34 *result, const Fn8040Matrix34 *a, const Fn8040Ma
 inline bool IsMotionPlaying(_stMtnPlayWork *control, unsigned short motionId) {
     return fn_80415CDC(control, 0) == motionId;
 }
-#endif
 
 /* The player of an id, or null when the id names no player. */
 static inline MotionPlayer *FindPlayer(_stMtnPlayWork *control, int id) {
@@ -631,12 +626,12 @@ static inline MotionPlayer *FindPlayer(_stMtnPlayWork *control, int id) {
 }
 
 /* The matrix on top of the current matrix stack. */
-static inline Fn8040Matrix34 *TopMatrix(void) {
+static inline Matrix34 *TopMatrix(void) {
     return &lbl_805F13A8->matrices[lbl_805F13A8->top];
 }
 
 /* Negates the components of a vector as its options say (fn_804202B8 and fn_804201C0). */
-static inline void NegateVector(Fn8040Vector3 *value, const PackNode *options) {
+static inline void NegateVector(Vector3 *value, const PackNode *options) {
     if (options->values[3] & MOTION_AXIS_NEGATE_X) {
         value->x = -value->x;
     }

@@ -44,7 +44,7 @@ class UnkEffectState_8034F620 {
     /* 0x08 */ UnkBitFlagWord<unsigned long> m_flags;
     /* 0x0C */ int m_stage;
     /* The model matrix the damage effect follows (borrowed from the vehicle's model). */
-    /* 0x10 */ const Fn8040Matrix34 *m_matrix;
+    /* 0x10 */ const Matrix34 *m_matrix;
     /* 0x14 */ boost::weak_ptr< ::Effect::System::EffectElement> m_effect;
 };
 
@@ -117,7 +117,7 @@ void Effect::Update(float dt) {
 
 } // namespace Vehicle
 
-void fn_8034F250(void *arg0, Fn8040Matrix34 *matrix) {
+void fn_8034F250(void *arg0, Matrix34 *matrix) {
     Vehicle::Effect *effect = static_cast<Vehicle::Effect *>(arg0);
     effect->m_state->m_matrix = matrix;
     effect->m_state->m_flags.Set(0);
@@ -125,7 +125,7 @@ void fn_8034F250(void *arg0, Fn8040Matrix34 *matrix) {
 
 namespace Vehicle {
 
-void Effect::fn_8034F1D0(const Fn8040Matrix34 *matrix) {
+void Effect::fn_8034F1D0(const Matrix34 *matrix) {
     int id = lbl_80511B20[m_state->m_vehicle->fn_801B6938()].destroyed;
     if (id >= 0) {
         fn_801D2B74(0, matrix, id, m_state->m_vehicle->field_0x60 + 1);

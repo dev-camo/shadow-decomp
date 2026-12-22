@@ -62,7 +62,7 @@ static const s32 s_useIds[] = {4, 5, 6, 8, 8, 8, 8, 7, 8, 8};
 struct GiveItemContext {
     GiveItemContext() : item(0), done(false) {}
 
-    /* 0x00 */ Fn8040Vector3 position; /* where the effect 0xA9 starts */
+    /* 0x00 */ Vector3 position; /* where the effect 0xA9 starts */
     /* 0x0C */ s32 item;
     /* Set by fn_8010DE60 once it has processed an item request; it does not mean that the
      * character received the item. */
@@ -99,7 +99,7 @@ static void fn_8010DE60(boost::shared_ptr<CharInfo> hit, void *context) {
         fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0xE01C, 0, 0);
 
         if (hit->fn_80078B44() && !fn_800B7AD0(hit)) {
-            Fn8040Vector3 zero(0.0f, 0.0f, 0.0f);
+            Vector3 zero(0.0f, 0.0f, 0.0f);
             hit->fn_801DC980(new Player::HomingJumpCommand(zero, 4));
         }
 
@@ -206,7 +206,7 @@ bool ItemBox::IsFarFromPlayers(float squaredDistance) {
     return fn_80169BE4(&m_charInfo->m_position, squaredDistance);
 }
 
-void ItemBox::SetTransform(const Fn8040Vector3 *position, UnkRotation3 *rotation) {
+void ItemBox::SetTransform(const Vector3 *position, UnkRotation3 *rotation) {
     m_charInfo->m_position = *position;
     m_charInfo->m_rotation = *rotation;
     UpdateModels();
@@ -214,7 +214,7 @@ void ItemBox::SetTransform(const Fn8040Vector3 *position, UnkRotation3 *rotation
 
 void ItemBox::UpdateModels() {
     if (m_model.get() != 0) {
-        Fn8040Matrix34 matrix;
+        Matrix34 matrix;
 
         fn_8015CEA0(m_charInfo.get(), &matrix);
         m_model->fn_801633DC(&matrix);
@@ -309,7 +309,7 @@ void ItemBox::OnDraw(RednerDrawArgs &args) {
 
 /* Creates a VacuumItemBox for the item, puts it at position with the given rotation and keeps it
  * with a VacuumObjectTask (placeholder name; behaviour inferred). */
-static void fn_8010B348(VacuumCommand *command, int item, const Fn8040Vector3 *position,
+static void fn_8010B348(VacuumCommand *command, int item, const Vector3 *position,
                         const UnkRotation3 *rotation);
 
 namespace SetItem {
@@ -446,7 +446,7 @@ static const char *fn_8010BB24(UnkParamCursor_800CBC20 *cursor) {
     return 0;
 }
 
-extern "C" void fn_8010B824(int type, const Fn8040Vector3 *position, UnkRotation3 *rotation,
+extern "C" void fn_8010B824(int type, const Vector3 *position, UnkRotation3 *rotation,
                             float delay) {
     if (type >= 0 && type < SetItem::ItemBox::kItemCount) {
         boost::shared_ptr<SetItem::ItemBox> box =
@@ -479,11 +479,11 @@ VacuumItemBox::VacuumItemBox(VacuumCommand *command, int item)
 void VacuumItemBox::Update(float dt) {
     VacuumObject::Update(dt);
 
-    Fn8040Vector3 position = fn_802382B0();
+    Vector3 position = fn_802382B0();
     UnkRotation3 rotation = fn_80238248();
 
     if (m_model.get() != 0) {
-        Fn8040Matrix34 matrix;
+        Matrix34 matrix;
 
         fn_8040C148(&matrix, &lbl_805E0720);
         fn_8040B59C(&matrix, position);
@@ -512,7 +512,7 @@ void VacuumItemBox::fn_80238180() {
 
 } // namespace SetItem
 
-static void fn_8010B348(VacuumCommand *command, int item, const Fn8040Vector3 *position,
+static void fn_8010B348(VacuumCommand *command, int item, const Vector3 *position,
                         const UnkRotation3 *rotation) {
     boost::shared_ptr<VacuumObject> object =
         boost::shared_ptr<VacuumObject>(new SetItem::VacuumItemBox(command, item));

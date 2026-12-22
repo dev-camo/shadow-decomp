@@ -28,14 +28,13 @@ UnkEntryPart_801CFA4C::~UnkEntryPart_801CFA4C() {}
  * rotating from's towards to's and interpolating the length. When either perpendicular part is
  * shorter than 0.01, the result's perpendicular part is to's. When the two perpendicular parts
  * are parallel, the rotation axis is axis. axis must be of unit length (name inferred). */
-static Fn8040Vector3 RotateLerp(const Fn8040Vector3 &from, const Fn8040Vector3 &to, float t,
-                                const Fn8040Vector3 &axis) {
-    Fn8040Vector3 fromParallel;
-    Fn8040Vector3 fromPerpendicular;
-    Fn8040Vector3 toParallel;
-    Fn8040Vector3 toPerpendicular;
-    Fn8040Vector3 parallel;
-    Fn8040Vector3 perpendicular;
+static Vector3 RotateLerp(const Vector3 &from, const Vector3 &to, float t, const Vector3 &axis) {
+    Vector3 fromParallel;
+    Vector3 fromPerpendicular;
+    Vector3 toParallel;
+    Vector3 toPerpendicular;
+    Vector3 parallel;
+    Vector3 perpendicular;
 
     fn_8040F990(&fromParallel, &fromPerpendicular, from, axis);
     fn_8040F990(&toParallel, &toPerpendicular, to, axis);
@@ -46,7 +45,7 @@ static Fn8040Vector3 RotateLerp(const Fn8040Vector3 &from, const Fn8040Vector3 &
     if (!IsNearZero(fromPerpendicular) && !IsNearZero(toPerpendicular)) {
         fn_8040CE74(&fromPerpendicular);
         fn_8040CE74(&toPerpendicular);
-        Fn8040Vector3 rotationAxis(fn_8040CFB8(fromPerpendicular, toPerpendicular));
+        Vector3 rotationAxis(fn_8040CFB8(fromPerpendicular, toPerpendicular));
         if (IsNearZero(rotationAxis)) {
             rotationAxis = axis;
         }
@@ -83,9 +82,9 @@ void AdjustCosRot::UnkSlot1(const UnkCameraModePoints_8000AA70 *, CameraMode *mo
  * the results go into the record at 0x64. The first path requires the manager to have a live
  * entry for the mode's word at 0xA0 with a non-null target at 0xF4, as in AdjustLinerLocal. */
 void AdjustCosRot::UnkSlot2(CameraMode *mode, float) {
-    Fn8040Vector3 start;
-    Fn8040Vector3 direction;
-    const Fn8040Vector3 &modeStart = mode->m_points.m_start;
+    Vector3 start;
+    Vector3 direction;
+    const Vector3 &modeStart = mode->m_points.m_start;
     float value =
         field_0x30.field_0x18 + (mode->m_points.field_0x18 - field_0x30.field_0x18) * field_0x9C;
     boost::shared_ptr<CharInfo> character =
@@ -94,19 +93,19 @@ void AdjustCosRot::UnkSlot2(CameraMode *mode, float) {
     if (character) {
         /* Matching workaround: declare up as a pointer above target and assign it after offset so
          * the allocator assigns r31 to up and r30 to target while keeping addi after fn_801C0B98.
-         * Tried binding const Fn8040Vector3 &up = field_0x64.field_0x24 before target (or at the
+         * Tried binding const Vector3 &up = field_0x64.field_0x24 before target (or at the
          * top of UnkSlot2), which fixes r30/r31 but moves addi before fn_801C0B98 (2 words);
          * binding up between target and offset keeps r30/r31 swapped (8 words); passing
          * field_0x64.field_0x24 directly to both RotateLerp calls drops one instruction (27 words).
          * Revisit if the original declaration order or helper form is recovered. */
-        const Fn8040Vector3 *up;
+        const Vector3 *up;
         PJSCamera::PJSCameraTargetInfo *target =
             fn_801C0B98(UnkManager_80009548::Instance(), mode->field_0xA0);
-        Fn8040Vector3 offset(modeStart - target->field_0x0);
+        Vector3 offset(modeStart - target->field_0x0);
         up = &field_0x64.field_0x24;
 
         start = RotateLerp(field_0xB0, offset, field_0x9C, *up) + target->field_0x0;
-        Fn8040Vector3 span(mode->m_points.m_end - modeStart);
+        Vector3 span(mode->m_points.m_end - modeStart);
         float spanLength = fn_8040CF50(span);
         float length = field_0xC8 + (spanLength - field_0xC8) * field_0x9C;
         fn_8040CE74(&span);

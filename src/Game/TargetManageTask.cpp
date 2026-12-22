@@ -19,7 +19,7 @@ typedef const boost::weak_ptr<Target> *TargetEntry;
 
 /* Stores the squared distance from position to the target's point (its first virtual function,
  * see Target) in field_0x4. */
-static void StoreDistance(TargetEntry entry, const Fn8040Vector3 &position) {
+static void StoreDistance(TargetEntry entry, const Vector3 &position) {
     entry->lock()->field_0x4 = fn_8040CF2C(entry->lock()->fn_801E73EC(&position) - position);
 }
 
@@ -33,12 +33,12 @@ static bool IsOutOfRange(TargetEntry entry, float rangeSquared) {
 
 /* Targets with bit 1 clear pass from any direction. Otherwise, compare the direction from
  * the target's point to the search position with the target's facing vector. */
-static bool IsNotFacing(TargetEntry entry, const Fn8040Vector3 &position) {
+static bool IsNotFacing(TargetEntry entry, const Vector3 &position) {
     boost::shared_ptr<Target> target = entry->lock();
     if (!target->TestFlags(2)) {
         return false;
     }
-    Fn8040Vector3 direction = fn_8040CEE8(position - target->fn_801E73EC(&position));
+    Vector3 direction = fn_8040CEE8(position - target->fn_801E73EC(&position));
     float dot = fn_8040CF90(direction, target->field_0x14);
     return dot < target->GetFacingLimit();
 }
@@ -63,9 +63,9 @@ static bool IsOtherField0x5C(TargetEntry entry, s32 value) {
 
 /* True unless the dot product of direction with the normalised direction from position to the
  * target's point is greater than limit. */
-static bool IsOutsideCone(TargetEntry entry, const Fn8040Vector3 &position,
-                          const Fn8040Vector3 &direction, float limit) {
-    Fn8040Vector3 offset = entry->lock()->fn_801E73EC(&position) - position;
+static bool IsOutsideCone(TargetEntry entry, const Vector3 &position, const Vector3 &direction,
+                          float limit) {
+    Vector3 offset = entry->lock()->fn_801E73EC(&position) - position;
     return !(fn_8040CF90(direction, fn_8040CEE8(offset)) > limit);
 }
 
@@ -102,7 +102,7 @@ TargetSearchList::TargetSearchList(const TargetSearchList &other) {
 
 TargetSearchList::~TargetSearchList() {}
 
-boost::weak_ptr<Target> TargetSearchList::FindNearest(const Fn8040Vector3 &position) {
+boost::weak_ptr<Target> TargetSearchList::FindNearest(const Vector3 &position) {
     boost::shared_ptr<Target> target;
     if (m_entries.begin() == m_end) {
         return boost::weak_ptr<Target>();
@@ -131,12 +131,12 @@ boost::weak_ptr<Target> TargetSearchList::FindNearest(const Fn8040Vector3 &posit
     return *nearest;
 }
 
-void TargetSearchList::KeepInRange(const Fn8040Vector3 &position, float range) {
+void TargetSearchList::KeepInRange(const Vector3 &position, float range) {
     std::for_each(m_entries.begin(), m_end, boost::bind(StoreDistance, _1, position));
     m_end = std::remove_if(m_entries.begin(), m_end, boost::bind(IsOutOfRange, _1, range * range));
 }
 
-void TargetSearchList::KeepFacing(const Fn8040Vector3 &position) {
+void TargetSearchList::KeepFacing(const Vector3 &position) {
     m_end = std::remove_if(m_entries.begin(), m_end, boost::bind(IsNotFacing, _1, position));
 }
 
@@ -152,8 +152,7 @@ void TargetSearchList::KeepField0x5C(s32 value) {
     m_end = std::remove_if(m_entries.begin(), m_end, boost::bind(IsOtherField0x5C, _1, value));
 }
 
-void TargetSearchList::KeepInCone(const Fn8040Vector3 &position, const Fn8040Vector3 &direction,
-                                  float limit) {
+void TargetSearchList::KeepInCone(const Vector3 &position, const Vector3 &direction, float limit) {
     m_end = std::remove_if(m_entries.begin(), m_end,
                            boost::bind(IsOutsideCone, _1, position, direction, limit));
 }

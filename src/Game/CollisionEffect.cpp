@@ -84,9 +84,9 @@ class UnkCollisionEffectState_80344650 {
     ~UnkCollisionEffectState_80344650();
 
     void fn_80344650();
-    void fn_803446E8(const Fn8040Vector3 *position, const Fn8040Vector3 *direction, int arg2,
+    void fn_803446E8(const Vector3 *position, const Vector3 *direction, int arg2,
                      unsigned int type);
-    void fn_80344980(const Fn8040Vector3 *position, const Fn8040Vector3 *direction, int arg2,
+    void fn_80344980(const Vector3 *position, const Vector3 *direction, int arg2,
                      unsigned int type);
     void fn_80344A90(float dt);
 
@@ -100,8 +100,8 @@ class UnkCollisionEffectState_80344650 {
     /* The id of the continuous effect in m_effect. */
     /* 0x0C */ int m_effectId;
     /* The position and direction of the last request. */
-    /* 0x10 */ Fn8040Vector3 m_position;
-    /* 0x1C */ Fn8040Vector3 m_direction;
+    /* 0x10 */ Vector3 m_position;
+    /* 0x1C */ Vector3 m_direction;
 
   private:
     UnkCollisionEffectState_80344650(const UnkCollisionEffectState_80344650 &);
@@ -156,15 +156,15 @@ void UnkCollisionEffectState_80344650::fn_80344A90(float dt) {
 
 /* Starts the one-shot effect of the type (field_0x0 of its entry; none when it is -1) at
  * position, turned to direction. arg2 is not used. */
-void UnkCollisionEffectState_80344650::fn_80344980(const Fn8040Vector3 *position,
-                                                   const Fn8040Vector3 *direction, int arg2,
+void UnkCollisionEffectState_80344650::fn_80344980(const Vector3 *position,
+                                                   const Vector3 *direction, int arg2,
                                                    unsigned int type) {
     int id = s_effects[type].field_0x0;
     if (id != -1) {
         m_effect = fn_801D2BB0(0, id, 0);
         boost::shared_ptr<EffectElement> effect = m_effect.lock();
         if (effect) {
-            Fn8040Vector3 rotation = lbl_805E07A0;
+            Vector3 rotation = lbl_805E07A0;
             fn_8003B9E8(fn_80016284(*direction), &rotation.x, &rotation.y);
             fn_80425E4C(effect.get(), *position);
             fn_80425D94(effect.get(), rotation);
@@ -178,8 +178,8 @@ void UnkCollisionEffectState_80344650::fn_80344980(const Fn8040Vector3 *position
  * position, turned to direction. A running effect of another id, or of the same id that has moved
  * s_maxDistance or more or turned by s_maxAngle or more, is stopped and a new one started. arg2
  * is not used. */
-void UnkCollisionEffectState_80344650::fn_803446E8(const Fn8040Vector3 *position,
-                                                   const Fn8040Vector3 *direction, int arg2,
+void UnkCollisionEffectState_80344650::fn_803446E8(const Vector3 *position,
+                                                   const Vector3 *direction, int arg2,
                                                    unsigned int type) {
     int id = s_effects[type].field_0x4;
     bool restart = false;
@@ -194,8 +194,7 @@ void UnkCollisionEffectState_80344650::fn_803446E8(const Fn8040Vector3 *position
                 effect->RequestStop();
             }
             restart = true;
-        } else if (fn_8040CF2C(Fn8040Vector3(m_position - *position)) >=
-                       s_maxDistance * s_maxDistance ||
+        } else if (fn_8040CF2C(Vector3(m_position - *position)) >= s_maxDistance * s_maxDistance ||
                    /* The inline Dot, not a direct fn_8040CF90 call: the original computes the dot
                     * product before the cosine and compares it as the left operand (USA (GUPE8P)
                     * 0x803447E0-0x80344800); a direct call computes the cosine first (measured). */
@@ -216,7 +215,7 @@ void UnkCollisionEffectState_80344650::fn_803446E8(const Fn8040Vector3 *position
 
     boost::shared_ptr<EffectElement> effect = m_effect.lock();
     if (effect) {
-        Fn8040Vector3 rotation = lbl_805E07A0;
+        Vector3 rotation = lbl_805E07A0;
         fn_8003B9E8(fn_80016284(*direction), &rotation.x, &rotation.y);
         fn_80425E4C(effect.get(), *position);
         fn_80425D94(effect.get(), rotation);
@@ -247,13 +246,13 @@ void CollisionEffect::fn_80344528(float dt) {
     m_impl->fn_80344A90(dt);
 }
 
-void CollisionEffect::fn_80344504(const Fn8040Vector3 *position, const Fn8040Vector3 *direction,
-                                  int arg2, unsigned int type) {
+void CollisionEffect::fn_80344504(const Vector3 *position, const Vector3 *direction, int arg2,
+                                  unsigned int type) {
     m_impl->fn_80344980(position, direction, arg2, type);
 }
 
-void CollisionEffect::fn_803444E0(const Fn8040Vector3 *position, const Fn8040Vector3 *direction,
-                                  int arg2, unsigned int type) {
+void CollisionEffect::fn_803444E0(const Vector3 *position, const Vector3 *direction, int arg2,
+                                  unsigned int type) {
     m_impl->fn_803446E8(position, direction, arg2, type);
 }
 

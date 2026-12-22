@@ -106,8 +106,8 @@ class PierrotBall {
     void fn_8028AF94(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     void fn_8028AF14(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     void fn_8028C00C(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
-    void fn_8028AE94(const Fn8040Vector3 &position, const UnkRotation3 &rotation);
-    void fn_8028AD78(const Fn8040Matrix34 &matrix);
+    void fn_8028AE94(const Vector3 &position, const UnkRotation3 &rotation);
+    void fn_8028AD78(const Matrix34 &matrix);
 
     /* 0x00 */ EggPierrot *m_owner;
     /* 0x04 */ UnkRotation3 field_0x4;
@@ -194,9 +194,9 @@ class EggPierrot : public EnemyWalkerCommon {
     /* 0x2A5 */ bool field_0x2A5;
     /* 0x2A8 */ boost::shared_ptr<BakudanManager> m_bakudan;
     /* 0x2B0 */ boost::shared_ptr<PierrotBall> m_ball;
-    /* 0x2B8 */ Fn8040Vector3 field_0x2B8;
-    /* 0x2C4 */ Fn8040Vector3 field_0x2C4;
-    /* 0x2D0 */ Fn8040Vector3 field_0x2D0;
+    /* 0x2B8 */ Vector3 field_0x2B8;
+    /* 0x2C4 */ Vector3 field_0x2C4;
+    /* 0x2D0 */ Vector3 field_0x2D0;
     /* 0x2DC */ float field_0x2DC;
 };
 CHECK_SIZEOF(EggPierrot, 0x2E4);

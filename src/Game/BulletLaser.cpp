@@ -209,7 +209,7 @@ void Laser::Update(float dt) {
             } else {
                 /* The reflection is exact only for a unit normal; nothing normalises the hit's
                  * normal here. */
-                const Fn8040Vector3 &normal = hit.field_0xC;
+                const Vector3 &normal = hit.field_0xC;
                 next.velocity = m_motion.velocity - normal * Dot(m_motion.velocity, normal) * 2.0f;
             }
 
@@ -283,8 +283,8 @@ void Laser::UpdateEffect() {
             m_effect.reset();
         } else {
             fn_80425E4C(effect.get(), m_motion.position);
-            fn_80425D94(effect.get(), Fn8040Vector3(m_motion.rotation.x, m_motion.rotation.y,
-                                                    m_motion.rotation.z));
+            fn_80425D94(effect.get(),
+                        Vector3(m_motion.rotation.x, m_motion.rotation.y, m_motion.rotation.z));
         }
     }
 }

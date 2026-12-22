@@ -138,7 +138,7 @@ void SetBKTank::Update(float dt) {
         /* The copy of the difference is the argument (spelling inferred): the original calls
          * fn_8040CF50 with the pointer that the copy constructor returns (USA (GUPE8P) call at
          * 0x8031FA34). */
-        m_speed = fn_8040CF50(Fn8040Vector3(m_previousPosition - m_charInfo->m_position)) / dt;
+        m_speed = fn_8040CF50(Vector3(m_previousPosition - m_charInfo->m_position)) / dt;
     }
 
     boost::shared_ptr<EffectElement> effect;
@@ -279,7 +279,7 @@ void SetBKTank::Update(float dt) {
         m_effects[8] = fn_80168A50(GetNodeMatrix(), 0x70);
     }
 
-    const Fn8040Vector3 &position = m_charInfo->m_position;
+    const Vector3 &position = m_charInfo->m_position;
     bool stationary = m_previousPosition.x == position.x && m_previousPosition.y == position.y &&
                       m_previousPosition.z == position.z;
 
@@ -335,7 +335,7 @@ void SetBKTank::Update(float dt) {
 
 void SetBKTank::UpdateModelMatrix() {
     if (m_model.get() != 0) {
-        Fn8040Matrix34 matrix;
+        Matrix34 matrix;
 
         fn_8015CEA0(m_charInfo.get(), &matrix);
         m_model->fn_801633DC(&matrix);
@@ -354,7 +354,7 @@ void SetBKTank::UnkSlot7() {}
 void SetBKTank::UnkSlot8() {}
 
 void SetBKTank::fn_8031F908(AttackCallbackParam &param) {
-    param.field_0x34 = Fn8040Vector3(0.0f, 1.0f, 0.0f);
+    param.field_0x34 = Vector3(0.0f, 1.0f, 0.0f);
     param.field_0x4C = 1.0f;
     param.field_0x50 = 1.0f;
 }
@@ -545,14 +545,14 @@ extern "C" void fn_8031EB54(void) {
 
 namespace BKTank {
 
-Fn8040Matrix34 SetBKTank::GetNodeMatrix() {
+Matrix34 SetBKTank::GetNodeMatrix() {
     boost::weak_ptr<_stMtnPlayWork> motion = m_model->fn_801602B4(0);
 
     if (!motion.expired()) {
         /* The locked pointer is released before the call, as in the original. */
         _stMtnPlayWork *work = motion.lock().get();
         MotionTransform *transform = fn_80415E70(work, 10);
-        Fn8040Matrix34 matrix;
+        Matrix34 matrix;
 
         fn_80016370(&matrix, &transform->matrix);
         return matrix;

@@ -213,7 +213,7 @@ void EnemyAIState_BkChaosAI_WaitChibi::Update() {
         m_ai->field_0x28.fn_8019F944(EnemyAIState_BkChaosAI_Wait::Instance());
         return;
     }
-    const Fn8040Vector3 *position = m_ai->fn_8017C3C8();
+    const Vector3 *position = m_ai->fn_8017C3C8();
     if (m_ai->m_enemy->m_boundary.fn_801A68C0(*position)) {
         fn_8019B0B0(m_ai->m_enemy, m_ai->field_0x38.fn_8019F65C());
     } else {
@@ -285,7 +285,7 @@ void EnemyAIState_BkChaosAI_Caution::Update() {
         }
         break;
     }
-    const Fn8040Vector3 *position = m_ai->fn_8017C3C8();
+    const Vector3 *position = m_ai->fn_8017C3C8();
     if (!m_ai->m_enemy->m_boundary.fn_801A68C0(*position)) {
         m_ai->field_0x28.fn_8019F944(EnemyAIState_BkChaosAI_Wait::Instance());
     }

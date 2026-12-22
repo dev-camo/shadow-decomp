@@ -76,17 +76,17 @@ const char *GunRobotTask::s_name = "GunRobot";
  * frame time. BkNinja's node callback is the same except for that test. */
 void fn_801963D0(_stMtnCallbackParam *data) {
     GunRobot *robot = static_cast<GunRobot *>(data->argument);
-    Fn8040Matrix34 node;
+    Matrix34 node;
     fn_80016370(&node, data->matrix);
-    Fn8040Vector3 position(fn_8040FB08(&node));
-    Fn8040Vector2 angles(0.0f, 0.0f);
-    Fn8040Matrix34 body;
+    Vector3 position(fn_8040FB08(&node));
+    Vector2 angles(0.0f, 0.0f);
+    Matrix34 body;
     body = fn_8018F870(fn_8017C684(robot), 0);
     if (robot->fn_8019531C()) {
-        Fn8040Vector3 target(robot->m_control->fn_80196628(-1.0f));
+        Vector3 target(robot->m_control->fn_80196628(-1.0f));
         fn_8040FA20(&body, position);
-        Fn8040Vector3 local(fn_8040B67C(fn_8040BEF8(&body), target));
-        Fn8040Vector3 direction(fn_8040CEE8(local));
+        Vector3 local(fn_8040B67C(fn_8040BEF8(&body), target));
+        Vector3 direction(fn_8040CEE8(local));
         angles = fn_8040F760(direction);
         float toRadians = lbl_805FAD38 / 180.0f;
         if (angles.x > 20.0f * toRadians) {
@@ -102,7 +102,7 @@ void fn_801963D0(_stMtnCallbackParam *data) {
     }
     robot->field_0x2E8.x = fn_8040F314(robot->field_0x2E8.x, angles.x, 0.2f * fn_8018F860(robot));
     robot->field_0x2E8.y = fn_8040F314(robot->field_0x2E8.y, angles.y, 0.2f * fn_8018F860(robot));
-    Fn8040Matrix34 turn;
+    Matrix34 turn;
     fn_8040B6F8(&turn);
     fn_8040B848(&turn, robot->field_0x2E8.y + fn_8017C684(robot)->y);
     fn_8040B884(&turn, robot->field_0x2E8.x);
@@ -186,8 +186,8 @@ void GunRobot::fn_8019B35C(UnkGadgetOwner_800C9CD0 *owner) {
 
 /* The point of patrol index: the start position, the start moved by Pos1 or Pos2, or (3) a
  * random point within Pos1's ActionTime of the start. */
-Fn8040Vector3 GunRobot::fn_8017C494(int index) const {
-    Fn8040Vector3 position(field_0x48);
+Vector3 GunRobot::fn_8017C494(int index) const {
+    Vector3 position(field_0x48);
     switch (index) {
     case 0:
         break;
@@ -201,7 +201,7 @@ Fn8040Vector3 GunRobot::fn_8017C494(int index) const {
         break;
     case 3: {
         float radius = fn_8040EC80(-m_setData.pos1.actionTime, m_setData.pos1.actionTime);
-        position += fn_8040D0AC(Fn8040Vector3(radius, 0.0f, 0.0f), fn_8040EC80(0.0f, lbl_805FAD38));
+        position += fn_8040D0AC(Vector3(radius, 0.0f, 0.0f), fn_8040EC80(0.0f, lbl_805FAD38));
         break;
     }
     }
@@ -217,7 +217,7 @@ void GunRobot::fn_801A84DC() {
         if (m_enemy->m_status->fn_8017B780() == 1) {
             angle = -angle;
         }
-        Fn8040Vector3 push = fn_8040D0AC(Fn8040Vector3(0.0f, 20.0f, 10.0f), angle);
+        Vector3 push = fn_8040D0AC(Vector3(0.0f, 20.0f, 10.0f), angle);
         m_weapon->fn_801AA8A0(push);
         delete m_weapon;
         m_weapon = 0;
@@ -263,7 +263,7 @@ void GunRobot::fn_8019B3A0() {
 void GunRobot::fn_8019B3A8(float dt) {
     EnemyWalkerCommon::fn_8019B3A8(dt);
     if (m_weapon != 0) {
-        Fn8040Matrix34 *matrix = m_enemy->m_display->fn_8017CC74()->fn_801A46E4(0xD49);
+        Matrix34 *matrix = m_enemy->m_display->fn_8017CC74()->fn_801A46E4(0xD49);
         m_weapon->fn_801AB590(matrix);
         m_weapon->fn_801AA8E4(field_0xEC);
         m_weapon->fn_801AB4F4(dt);
@@ -394,7 +394,7 @@ int GunRobot::fn_8017C70C() const {
  * first time it counts down), and is then shown. */
 void GunRobot::fn_801A7FA0() {
     if (m_setData.appearType != 0 || m_setData.appearType == 2) {
-        const Fn8040Vector3 *position = m_control->fn_8017C3C8();
+        const Vector3 *position = m_control->fn_8017C3C8();
         if (!m_enemy->m_boundary.fn_801A68C0(*position)) {
             if (m_weapon != 0) {
                 m_weapon->fn_801AA830();

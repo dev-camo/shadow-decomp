@@ -12,9 +12,9 @@ using Sonicteam::System::Geometry::Line;
 using namespace SonicteamUSA::System::CharaColli;
 using namespace SonicteamUSA::System::Range;
 
-CharaColliGeneral::CharaColliGeneral(const UnkRangeDesc_80037668 *descs,
-                                     const Fn8040Vector3 &position, const UnkRotation3 &rotation,
-                                     int arg3, u16 arg0, u16 arg1, boost::weak_ptr<CharInfo> owner)
+CharaColliGeneral::CharaColliGeneral(const UnkRangeDesc_80037668 *descs, const Vector3 &position,
+                                     const UnkRotation3 &rotation, int arg3, u16 arg0, u16 arg1,
+                                     boost::weak_ptr<CharInfo> owner)
     : CharaColliBaseCharInfo(arg0, arg1, owner), m_position(position), m_rotation(rotation),
       field_0x58(arg3), m_rangeCount(0) {
     /* descs must end with an entry whose shape.data is null, and must not start with it:
@@ -97,7 +97,7 @@ void CharaColliGeneral::UnkSlot2(u32 selector) {
     }
 }
 
-void CharaColliGeneral::UnkSlot15(const Fn8040Vector3 *vector) {
+void CharaColliGeneral::UnkSlot15(const Vector3 *vector) {
     std::list<RangeBase *>::iterator it;
     for (it = m_ranges.begin(); it != m_ranges.end(); it++) {
         (*it)->UnkSlot7(vector);
@@ -288,7 +288,7 @@ RangeBase *CharaColliGeneral::UnkSlot24(const UnkSphere_80021C04 *sphere,
     return hitRange;
 }
 
-RangeBase *CharaColliGeneral::UnkSlot25(const UnkSphere_80021C04 *sphere, Fn8040Vector3 *motion,
+RangeBase *CharaColliGeneral::UnkSlot25(const UnkSphere_80021C04 *sphere, Vector3 *motion,
                                         UnkProbeHitPart_8001E9E8 *info, UnkProbePredicate predicate,
                                         void *context) {
     UnkSlot32();
@@ -539,7 +539,7 @@ void CharaColliGeneral::SetRotation(const UnkRotation3 &rotation) {
     field_0x28 = 1;
 }
 
-void CharaColliGeneral::SetPosition(const Fn8040Vector3 &position) {
+void CharaColliGeneral::SetPosition(const Vector3 &position) {
     m_position = position;
     field_0x28 = 1;
 }
@@ -552,7 +552,7 @@ const UnkRotation3 *CharaColliGeneral::UnkSlot4() {
     return &m_rotation;
 }
 
-const Fn8040Vector3 *CharaColliGeneral::GetPosition() {
+const Vector3 *CharaColliGeneral::GetPosition() {
     return &m_position;
 }
 

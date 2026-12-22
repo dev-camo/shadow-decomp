@@ -7,14 +7,14 @@
 #include "Game/fn_8040_random.h"
 #include "Game/fn_8040_vector_types.h"
 
-Fn8040Vector3 *fn_80198BD8(Enemy *enemy) {
+Vector3 *fn_80198BD8(Enemy *enemy) {
     return &enemy->field_0x48;
 }
 
 /* Sets record 3's vector to a random x between -field_0x284 and field_0x284, turned about the y
  * axis by a random angle between 0 and pi, plus field_0x48 (behaviour inferred from the callees). */
 void SoldierCommonBase::fn_80198B5C() {
-    Fn8040Vector3 &offset = field_0x288[3].field_0x0;
+    Vector3 &offset = field_0x288[3].field_0x0;
     offset.x = fn_8040EC80(-field_0x284, field_0x284);
     offset.y = 0.0f;
     offset.z = 0.0f;
@@ -27,7 +27,7 @@ void SoldierCommonBase::fn_80198B5C() {
  * 1 sets up record 1, and 3 sets field_0x284 to parameters.field_0x40 (at most
  * parameters.field_0x0) and sets up record 3; 0 and other values set up no further record. */
 void SoldierCommonBase::fn_801989D4(const UnkParameters_8018ED00 &parameters,
-                                    const Fn8040Vector3 &position) {
+                                    const Vector3 &position) {
     field_0x270 = parameters.field_0x1C != 0;
     field_0x274 = parameters.field_0x24;
     field_0x278 = parameters.field_0x20;

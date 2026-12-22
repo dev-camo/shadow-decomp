@@ -34,7 +34,7 @@ struct UnkLookFrontState_801C557C {
     void fn_801C51D4(CameraModeLookFront *mode, boost::shared_ptr<Player::Player> player,
                      float arg2);
     /* 0x801C5330. */
-    void fn_801C5330(const Fn8040Vector3 *target, float maxYaw, float maxPitch);
+    void fn_801C5330(const Vector3 *target, float maxYaw, float maxPitch);
 
     /* The distance of the end point ahead of the player along field_0x18. */
     /* 0x00 */ float field_0x0;
@@ -51,7 +51,7 @@ struct UnkLookFrontState_801C557C {
     /* 0x14 */ float field_0x14;
     /* The direction that the camera looks along (normalised by UnkSlot2 and at the end of
      * fn_801C5330). */
-    /* 0x18 */ Fn8040Vector3 field_0x18;
+    /* 0x18 */ Vector3 field_0x18;
     /* 0x24 */ u8 field_0x24[0x28 - 0x24];
 
   private:

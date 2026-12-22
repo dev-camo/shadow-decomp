@@ -209,7 +209,7 @@ void MotionImpl::fn_8006C8F0(float dt) {
     }
 
     if (field_0x3E8 != 0) {
-        Fn8040Vector3 vec = m_npcOwner.get()->fn_8007378C();
+        Vector3 vec = m_npcOwner.get()->fn_8007378C();
         if (m_preUpdateFn != 0) {
             (this->*m_preUpdateFn)();
         }
@@ -218,7 +218,7 @@ void MotionImpl::fn_8006C8F0(float dt) {
         field_0x60.Set(2);
 
         if (m_npcOwner.get()->fn_80073908() < 1.0f) {
-            Fn8040Matrix34 mat = m_npcOwner->fn_80073844();
+            Matrix34 mat = m_npcOwner->fn_80073844();
             if (m_model != 0) {
                 m_model->fn_80015954(&mat);
             }
@@ -328,7 +328,7 @@ void MotionImpl::fn_8006C658() {
 void MotionImpl::fn_8006C550() {
     switch (field_0x450) {
     case 0: {
-        Fn8040Vector3 dir;
+        Vector3 dir;
         fn_8040F990(0, &dir, m_owner->field_0x18, m_owner->field_0xF4);
         fn_8040CE74(&dir);
         switch (fn_80093C60(m_owner, &dir)) {

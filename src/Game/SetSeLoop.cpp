@@ -124,9 +124,9 @@ void SetSeLoop::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
         /* Named: with -m_params.colliParam2 and m_params.colliParam2 written in the two
          * constructors, the three floats get other registers than in the original. */
         float halfLength = m_params.colliParam2;
-        Fn8040Vector3 start(0.0f, 0.0f, -halfLength);
-        Fn8040Vector3 end(0.0f, 0.0f, halfLength);
-        Fn8040Matrix34 matrix;
+        Vector3 start(0.0f, 0.0f, -halfLength);
+        Vector3 end(0.0f, 0.0f, halfLength);
+        Matrix34 matrix;
 
         fn_8040C148(&matrix, &lbl_805E0720);
         fn_8040B59C(&matrix, m_charInfo->m_position);
@@ -150,7 +150,7 @@ void SetSeLoop::CreateCollision() {
                               m_params.colliParam0, 0x50100, 0x10, 0, &lbl_805E07A0);
         break;
     case 1: {
-        Fn8040Vector3 halfExtents(m_params.colliParam0, m_params.colliParam1, m_params.colliParam2);
+        Vector3 halfExtents(m_params.colliParam0, m_params.colliParam1, m_params.colliParam2);
 
         m_probe = fn_800C7C34(WorldSingleton::Instance(), boost::weak_ptr<CharInfo>(m_charInfo),
                               halfExtents, 0x50100, 0x10, 0, &lbl_805E07A0, &lbl_805E07B8, 0);
@@ -180,8 +180,8 @@ void SetSeLoop::DrawRange() {
                         m_params.colliParam0 * m_params.dampingRate);
             break;
         case 1: {
-            Fn8040Vector3 halfSize(m_params.colliParam0, m_params.colliParam1,
-                                   m_params.colliParam2 * m_params.dampingRate);
+            Vector3 halfSize(m_params.colliParam0, m_params.colliParam1,
+                             m_params.colliParam2 * m_params.dampingRate);
 
             fn_802E0D94(&m_charInfo->m_position, &halfSize, &m_charInfo->m_rotation, color, 2);
             break;

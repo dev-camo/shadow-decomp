@@ -89,15 +89,15 @@ static bool FilterCallback(const UnkProbeFilterRecord *record) {
  * pass's ground normals, or (0, 1, 0) when the last such pass had none; the last ground's
  * character, if any, is stored in outMoveRecord. Returns whether any pass met ground, so the
  * result can be true while *outNormal points up and the final position is off the ground. */
-static bool SweepSphere(Fn8040Vector3 *outNormal, Vehicle::TVehicleBase *vehicle,
-                        Fn8040Vector3 *position, Fn8040Vector3 *motion, CollisionEffect *effect,
+static bool SweepSphere(Vector3 *outNormal, Vehicle::TVehicleBase *vehicle, Vector3 *position,
+                        Vector3 *motion, CollisionEffect *effect,
                         Vehicle::UnkCharaColliMoveRecord_803334A4 *outMoveRecord,
                         const UnkContainer_80097D98 *ignored, int maxSteps) {
     UnkWorld_80020D40 *world = ProbeWorldSingleton::Instance();
     CollisionResultList *hits;
     CollisionResultList *prevHits = NULL;
     UnkSphere_80021C04 sphere(position, s_sphereRadius);
-    Fn8040Vector3 curMotion(*motion);
+    Vector3 curMotion(*motion);
     int probeMode = 1;
     u32 groundAttr = 0;
     u32 groundKind = 0;
@@ -123,12 +123,12 @@ static bool SweepSphere(Fn8040Vector3 *outNormal, Vehicle::TVehicleBase *vehicle
     }
 
     float normalCount = 0.0f;
-    Fn8040Vector3 groundPoint;
+    Vector3 groundPoint;
     bool onGround = false;
     bool keepGoing;
     do {
         keepGoing = false;
-        Fn8040Vector3 stepMotion(curMotion);
+        Vector3 stepMotion(curMotion);
         hits = fn_80021934(world, &sphere, &curMotion, 3, probeMode, prevHits, FilterCallback,
                            &filter, 0);
         if (prevHits != NULL) {
@@ -142,8 +142,8 @@ static bool SweepSphere(Fn8040Vector3 *outNormal, Vehicle::TVehicleBase *vehicle
             }
             fn_8040CE60(outNormal);
             normalCount = 0.0f;
-            Fn8040Vector3 slideMotion(stepMotion - curMotion);
-            Fn8040Vector3 pushSum;
+            Vector3 slideMotion(stepMotion - curMotion);
+            Vector3 pushSum;
             pushSum.x = 0.0f;
             pushSum.y = 0.0f;
             pushSum.z = 0.0f;
@@ -152,14 +152,14 @@ static bool SweepSphere(Fn8040Vector3 *outNormal, Vehicle::TVehicleBase *vehicle
                  fn_80027374(&it, 0)) {
                 CollisionResult *node = it.node;
                 UnkProbeHit_8001E9BC *hit = node->hit;
-                Fn8040Vector3 hitNormal(*fn_800266D4(hit));
+                Vector3 hitNormal(*fn_800266D4(hit));
                 float dot = fn_8040CF90(hitNormal, slideMotion);
                 if (dot <= 0.0f) {
                     SubtractVector(&slideMotion, fn_80093230(&hitNormal, dot));
                 }
                 if (fn_8040CF90(hitNormal, *motion) <= 0.0f) {
-                    Fn8040Vector3 along;
-                    Fn8040Vector3 perpendicular;
+                    Vector3 along;
+                    Vector3 perpendicular;
                     fn_8040F990(&along, &perpendicular, *motion, hitNormal);
                     if (vehicle != NULL) {
                         vehicle->fn_801B6348(node);
@@ -167,13 +167,13 @@ static bool SweepSphere(Fn8040Vector3 *outNormal, Vehicle::TVehicleBase *vehicle
                     if (!IsNearZero(perpendicular) && fn_8040CF90(perpendicular, *motion) <= 0.0f) {
                         fn_8040CE60(motion);
                     } else {
-                        float upDot = fn_8040CF90(hitNormal, Fn8040Vector3(0.0f, 1.0f, 0.0f));
+                        float upDot = fn_8040CF90(hitNormal, Vector3(0.0f, 1.0f, 0.0f));
                         if (fn_8000A980(upDot) < 0.087155744f) {
                             /* A wall: push back along it, harder the more the motion ran into
                              * it. */
                             float alignment = fn_8040CF90(fn_8040CEE8(*motion), fn_8040CEE8(along));
                             float halfAlignment = 0.5f * alignment;
-                            Fn8040Vector3 pushBack(fn_80016284(along) * (1.0f + halfAlignment));
+                            Vector3 pushBack(fn_80016284(along) * (1.0f + halfAlignment));
                             fn_8040CFF8(motion, &pushBack);
                         } else {
                             *motion = perpendicular;
@@ -206,10 +206,10 @@ static bool SweepSphere(Fn8040Vector3 *outNormal, Vehicle::TVehicleBase *vehicle
                 }
                 AddVector(&sphere.m_center, hitNormal * s_depeneMargin);
                 if (fn_80099080(hit) == 1) {
-                    Fn8040Vector3 diff(sphere.m_center - *fn_8001E9BC(hit));
+                    Vector3 diff(sphere.m_center - *fn_8001E9BC(hit));
                     float proj = fn_8040CF90(diff, hitNormal);
                     if (proj >= 0.0f && fn_8040CF2C(diff) < sphere.m_radius * sphere.m_radius) {
-                        Fn8040Vector3 push(hitNormal * (sphere.m_radius - proj));
+                        Vector3 push(hitNormal * (sphere.m_radius - proj));
                         fn_8040CFF8(&sphere.m_center, &push);
                         fn_8040CFF8(&pushSum, &push);
                         pushCount += 1.0f;
@@ -218,7 +218,7 @@ static bool SweepSphere(Fn8040Vector3 *outNormal, Vehicle::TVehicleBase *vehicle
                 maxSteps--;
             }
             if (pushCount > 1.0f) {
-                Fn8040Vector3 avgPush(pushSum * (1.0f / pushCount));
+                Vector3 avgPush(pushSum * (1.0f / pushCount));
                 fn_8040CE04(&sphere.m_center, &avgPush);
             }
             if (fn_8040CF2C(slideMotion) > 0.001f) {
@@ -244,7 +244,7 @@ static bool SweepSphere(Fn8040Vector3 *outNormal, Vehicle::TVehicleBase *vehicle
             effect->fn_803444E0(&groundPoint, outNormal, groundAttr, groundKind);
         }
     } else {
-        *outNormal = Fn8040Vector3(0.0f, 1.0f, 0.0f);
+        *outNormal = Vector3(0.0f, 1.0f, 0.0f);
     }
     *position = sphere.m_center;
     return onGround;
@@ -252,13 +252,12 @@ static bool SweepSphere(Fn8040Vector3 *outNormal, Vehicle::TVehicleBase *vehicle
 
 /* Returns position moved out of the surfaces that a sphere of the given radius overlaps, in up to
  * three passes, as the player's version does. up is not read. */
-static Fn8040Vector3 ResolveOverlap(const Fn8040Vector3 *position, const Fn8040Vector3 &up,
-                                    float radius) {
+static Vector3 ResolveOverlap(const Vector3 *position, const Vector3 &up, float radius) {
     UnkWorld_80020D40 *world = ProbeWorldSingleton::Instance();
     UnkProbeFilterParam_80333AE4 filter;
     filter.mask = 0x3A93;
 
-    Fn8040Vector3 pos(*position);
+    Vector3 pos(*position);
     float probeRadius = radius + 1.0f;
     float pushRadius = radius + s_depeneMargin;
     int i = 3;
@@ -305,7 +304,7 @@ static Fn8040Vector3 ResolveOverlap(const Fn8040Vector3 *position, const Fn8040V
 
 UnkObject_8033377C::UnkObject_8033377C(Vehicle::TVehicleBase *vehicle) : m_vehicle(vehicle) {
     fn_8040CE60(&field_0x0);
-    field_0xC = Fn8040Vector3(0.0f, 1.0f, 0.0f);
+    field_0xC = Vector3(0.0f, 1.0f, 0.0f);
     m_effectEnabled = false;
 }
 
@@ -319,10 +318,10 @@ void UnkObject_8033377C::fn_80333700(bool value) {
     m_effectEnabled = value;
 }
 
-bool UnkObject_8033377C::fn_80333590(Fn8040Vector3 *position, Fn8040Vector3 *movement,
-                                     bool checkLanding, const UnkContainer_80097D98 *ignored) {
+bool UnkObject_8033377C::fn_80333590(Vector3 *position, Vector3 *movement, bool checkLanding,
+                                     const UnkContainer_80097D98 *ignored) {
     Vehicle::UnkCharaColliMoveRecord_803334A4 record;
-    Fn8040Vector3 start(*position);
+    Vector3 start(*position);
     bool onGround = SweepSphere(&field_0xC, m_vehicle, position, movement,
                                 m_effectEnabled ? &m_effect : NULL, &record, ignored, 8);
     m_flags.Reset(2);
@@ -342,7 +341,7 @@ bool UnkObject_8033377C::fn_80333590(Fn8040Vector3 *position, Fn8040Vector3 *mov
             m_flags.Set(1);
         }
     }
-    *position = ResolveOverlap(position, Fn8040Vector3(0.0f, 1.0f, 0.0f), s_sphereRadius);
+    *position = ResolveOverlap(position, Vector3(0.0f, 1.0f, 0.0f), s_sphereRadius);
     return onGround;
 }
 

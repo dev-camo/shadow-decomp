@@ -66,7 +66,7 @@ GravityChangeCollision::GravityChangeCollision(Task *parent, UnkGadgetOwner_800C
     m_charInfo = fn_8015CD90(0x68, 4);
     CopyFromOwner(owner);
 
-    Fn8040Vector3 halfExtents(m_params.sizeX, m_params.sizeY, m_params.sizeZ);
+    Vector3 halfExtents(m_params.sizeX, m_params.sizeY, m_params.sizeZ);
 
     m_probe = fn_800C7C34(WorldSingleton::Instance(), boost::weak_ptr<CharInfo>(m_charInfo),
                           halfExtents, 0x140100, 7, 0, &lbl_805E07A0, &lbl_805E07B8, 0);
@@ -110,7 +110,7 @@ void GravityChangeCollision::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
     /* Draws a debug line from the character info's position to the point 50 times the gravity
      * table's vector for the GRAVITY index away in the opposite direction. */
 
-    Fn8040Vector3 direction = *fn_80293B60(m_params.gravity);
+    Vector3 direction = *fn_80293B60(m_params.gravity);
     fn_8040CE38(&direction, -50.0f);
     Line segment(m_charInfo->m_position, m_charInfo->m_position + direction);
 

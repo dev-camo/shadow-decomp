@@ -640,7 +640,7 @@ int stMtnControlWorkFlag(_stMtnPlayWork *control, int id, int flag, int action) 
 
 /* Sets vector 0 of the control to the translation of a matrix, zeroes vector 1 and copies the
  * matrix to the one at 0x90 without its translation. */
-void fn_804172D8(_stMtnPlayWork *control, const Fn8040Matrix34 *matrix) {
+void fn_804172D8(_stMtnPlayWork *control, const Matrix34 *matrix) {
     if (control != 0 && matrix != 0) {
         control->vectors[0].value.x = matrix->values[0][3];
         control->vectors[0].value.y = matrix->values[1][3];
@@ -656,7 +656,7 @@ void fn_804172D8(_stMtnPlayWork *control, const Fn8040Matrix34 *matrix) {
 }
 
 /* The same as fn_804172D8 without setting vector 0. */
-void fn_8041734C(_stMtnPlayWork *control, const Fn8040Matrix34 *matrix) {
+void fn_8041734C(_stMtnPlayWork *control, const Matrix34 *matrix) {
     if (control != 0 && matrix != 0) {
         control->vectors[1].value.x = 0.0f;
         control->vectors[1].value.y = 0.0f;
@@ -671,8 +671,8 @@ void fn_8041734C(_stMtnPlayWork *control, const Fn8040Matrix34 *matrix) {
 /* Sets vector 0 of the control to a position and vector 1 to a rotation (angles), and the matrix at
  * 0x90 to the rotation: the angles are applied about z, y and x, or about y, x and z when
  * rotationOrder is 1. A null rotation stops after the position. */
-void fn_804173A8(_stMtnPlayWork *control, const Fn8040Vector3 *position,
-                 const Fn8040Vector3 *rotation, int rotationOrder) {
+void fn_804173A8(_stMtnPlayWork *control, const Vector3 *position, const Vector3 *rotation,
+                 int rotationOrder) {
     if (control == 0) {
         return;
     }
@@ -815,9 +815,9 @@ void fn_804175C8(_stMtnPlayWork *control) {
                             if (entry->unknown00 != 0) {
                                 ratio = ratio * entry->unknown08 + entry->unknown0C;
                             }
-                            Fn8040Vector3 a;
-                            Fn8040Vector3 b;
-                            Fn8040Vector3 offset;
+                            Vector3 a;
+                            Vector3 b;
+                            Vector3 offset;
                             a = other->unknownF0.value;
                             b = player->unknownF0.value;
                             fn_8040C204(lbl_805F13A8);
@@ -849,9 +849,9 @@ void fn_804175C8(_stMtnPlayWork *control) {
         }
     }
     if (combineOffsets) {
-        Fn8040Vector3 movement;
-        Fn8040Vector3 offset;
-        Fn8040Vector3 reference;
+        Vector3 movement;
+        Vector3 offset;
+        Vector3 reference;
         movement = control->vectors[5].value;
         fn_8041157C(&movement, 0, &movement);
         fn_8040C204(lbl_805F13A8);
@@ -907,12 +907,12 @@ void fn_804175C8(_stMtnPlayWork *control) {
                     } else {
                         lbl_805E14D0[index] = 1;
                         int otherIndex = control->playerList.unknown0C[index];
-                        Fn8040Vector3 *destination = &lbl_805E1490[index];
+                        Vector3 *destination = &lbl_805E1490[index];
                         if (otherIndex != -1) {
                             destination = &lbl_805E1490[otherIndex];
                             lbl_805E14E0[otherIndex] = 1;
                         }
-                        const Fn8040Vector3 *value = &offset;
+                        const Vector3 *value = &offset;
                         if (lbl_805E14E0[index] != 0) {
                             value = &lbl_805E1490[index];
                         }
@@ -974,7 +974,7 @@ void fn_804175C8(_stMtnPlayWork *control) {
         player->stateFlags = 0;
     }
     control->flags &= 0xFFFFFF;
-    memset(&control->vectors[6].value, 0, sizeof(Fn8040Vector3));
+    memset(&control->vectors[6].value, 0, sizeof(Vector3));
 }
 
 void fn_80418044(_stMtnPlayWork *control) {
@@ -984,9 +984,9 @@ void fn_80418044(_stMtnPlayWork *control) {
         (control->rootNode->definition->values[1] & MOTION_NODE_SCALED_TRACK)) {
         int changedPosition = 0;
         int changedRotation = 0;
-        Fn8040Vector3 offset;
-        Fn8040Matrix34 result;
-        Fn8040Matrix34 previous;
+        Vector3 offset;
+        Matrix34 result;
+        Matrix34 previous;
 
         for (int i = 0; i < control->playerList.count; i++) {
             int index = control->playerList.listedIndices[i];
@@ -1049,8 +1049,8 @@ void fn_80418044(_stMtnPlayWork *control) {
                     fn_8040BAC4(TopMatrix(), player->unknown60);
                 } else {
                     if (changedPosition || changedRotation) {
-                        Fn8040Matrix34 matrix;
-                        Fn8040Matrix34 rotation;
+                        Matrix34 matrix;
+                        Matrix34 rotation;
                         fn_8040C148(&matrix, fn_80411700(lbl_805F13A8));
                         if (changedPosition) {
                             matrix.values[0][3] = control->vectors[2].value.x;
@@ -1079,8 +1079,8 @@ void fn_80418044(_stMtnPlayWork *control) {
                     if (player->blend->flags & MOTION_BLEND_FLAG_1) {
                         fn_8040C204(lbl_805F13A8);
                         if (changedPosition || changedRotation) {
-                            Fn8040Matrix34 matrix;
-                            Fn8040Matrix34 rotation;
+                            Matrix34 matrix;
+                            Matrix34 rotation;
                             fn_8040C148(&matrix, fn_80411700(lbl_805F13A8));
                             if (changedPosition) {
                                 matrix.values[0][3] = control->vectors[2].value.x;
@@ -1396,9 +1396,9 @@ void fn_80418A4C(_stMtnPlayWork *control) {
                                 (control->rootNode->definition->values[1] &
                                  MOTION_NODE_SCALED_TRACK)) {
                                 MotionRange range = player->range;
-                                Fn8040Vector3 start;
-                                Fn8040Vector3 end;
-                                Fn8040Vector3 offset;
+                                Vector3 start;
+                                Vector3 end;
+                                Vector3 offset;
                                 range.currentFrame = range.endFrame;
                                 fn_80419BA8(&end, player, &range, resetCurves);
                                 range.currentFrame = range.startFrame;
@@ -1433,9 +1433,9 @@ void fn_80418A4C(_stMtnPlayWork *control) {
                                 (control->rootNode->definition->values[1] &
                                  MOTION_NODE_SCALED_TRACK)) {
                                 MotionRange range = player->range;
-                                Fn8040Vector3 start;
-                                Fn8040Vector3 end;
-                                Fn8040Vector3 offset;
+                                Vector3 start;
+                                Vector3 end;
+                                Vector3 offset;
                                 range.currentFrame = range.startFrame;
                                 fn_80419BA8(&start, player, &range, resetCurves);
                                 range.currentFrame = range.endFrame;
@@ -1656,7 +1656,7 @@ void fn_804198E4(_stMtnPlayWork *control, int playerIndex) {
             if (other->flags & MOTION_PLAYER_ACTIVE) {
                 MotionRange range = player->range;
                 MotionRange *otherRange = &other->range;
-                Fn8040Vector3 offset;
+                Vector3 offset;
                 range.currentFrame = player->range.startFrame;
                 range.currentFrame += (player->range.endFrame - player->range.startFrame) *
                                       ((otherRange->currentFrame - otherRange->startFrame) /
@@ -1704,7 +1704,7 @@ void fn_804198E4(_stMtnPlayWork *control, int playerIndex) {
     }
 }
 
-void fn_80419BA8(Fn8040Vector3 *result, MotionPlayer *player, MotionRange *range, int reset) {
+void fn_80419BA8(Vector3 *result, MotionPlayer *player, MotionRange *range, int reset) {
     MotionScaledVectorTrack *track = (MotionScaledVectorTrack *)(player->tracks + 1);
     MotionKeyCursor *curves = track->curves;
 
@@ -1758,7 +1758,7 @@ void fn_80419D5C(_stMtnPlayWork *control, int playerIndex) {
     if (player->flags & MOTION_PLAYER_ACTIVE) {
         fn_80413240(player->motionId);
     }
-    memset(&player->unknownD0.value, 0, sizeof(Fn8040Vector3));
+    memset(&player->unknownD0.value, 0, sizeof(Vector3));
     if (!(player->stateFlags & MOTION_PLAYER_STATE_2)) {
         player->unknownB0.value = control->vectors[0].value;
     } else {
@@ -2030,19 +2030,19 @@ void fn_8041A440(_stMtnPlayWork *control) {
                 } else {
                     lbl_805E14D0[index] = 1;
                     int otherIndex = control->playerList.unknown0C[index];
-                    Fn8040Matrix34 *destination;
+                    Matrix34 *destination;
                     if (otherIndex == -1) {
                         destination = &control->unknown30;
                     } else {
                         destination = &lbl_805E13D0[otherIndex];
                         lbl_805E14E0[otherIndex] = 1;
                     }
-                    Fn8040Matrix34 *matrix = &player->unknown00;
+                    Matrix34 *matrix = &player->unknown00;
                     if (lbl_805E14E0[index] != 0) {
                         matrix = &lbl_805E13D0[index];
                     }
                     if (player->blend->flags & MOTION_BLEND_FLAG_1) {
-                        Fn8040Matrix34 *other = destination;
+                        Matrix34 *other = destination;
                         if (i == 0) {
                             other = &control->unknown30;
                         }
@@ -2077,9 +2077,9 @@ void fn_8041A83C(_stMtnPlayWork *control, MotionNode *node) {
     int changedRatios = 0;
     int useInverse = 0;
     MotionNodeStep *step = node->steps;
-    Fn8040Matrix34 inverse;
-    Fn8040Matrix34 scaleMatrix;
-    Fn8040Matrix34 matrix;
+    Matrix34 inverse;
+    Matrix34 scaleMatrix;
+    Matrix34 matrix;
     float ratios[4];
 
     //! @bug A single changed ratio triggers restoration of every listed slot, even those
@@ -2116,7 +2116,7 @@ void fn_8041A83C(_stMtnPlayWork *control, MotionNode *node) {
             fn_8040B6F8(TopMatrix());
         }
         if (node->flags & MOTION_NODE_TRACK_400) {
-            Fn8040Vector3 *scale = &step->data.state->unknown30.value;
+            Vector3 *scale = &step->data.state->unknown30.value;
             fn_8040C204(lbl_805F13A8);
             fn_8040B6F8(TopMatrix());
             if (step->apply != 0) {
@@ -2419,7 +2419,7 @@ void fn_8041B2BC(_stMtnPlayWork *control, PackNode *definition, int playerIndex,
     if (definition->values[1] & MOTION_NODE_TRACK_400) {
         if (node != 0 && (node->flags & MOTION_NODE_TRACK_400)) {
             MotionVectorTrack *track = step->data.tracks[playerIndex].data.vector;
-            memcpy(&track->value, node->definition->rows[2], sizeof(Fn8040Vector3));
+            memcpy(&track->value, node->definition->rows[2], sizeof(Vector3));
             fn_80413E38(&track->curves[0], fn_804124DC(motionId));
             fn_80413E38(&track->curves[1], fn_804124DC(0));
             fn_80413E38(&track->curves[2], fn_804124DC(0));
@@ -2436,7 +2436,7 @@ void fn_8041B2BC(_stMtnPlayWork *control, PackNode *definition, int playerIndex,
         if (node != 0 && (node->flags & MOTION_NODE_SCALED_TRACK)) {
             MotionScaledVectorTrack *track = step->data.tracks[playerIndex].data.scaled;
             track->scale = scale;
-            memcpy(&track->value, node->definition->rows[0], sizeof(Fn8040Vector3));
+            memcpy(&track->value, node->definition->rows[0], sizeof(Vector3));
             if (definition->values[1] & 0x1) {
                 fn_80413E38(&track->curves[0], fn_804124DC(motionId));
                 motionId = 0;
@@ -2505,7 +2505,7 @@ void fn_8041B2BC(_stMtnPlayWork *control, PackNode *definition, int playerIndex,
     if (definition->values[1] & MOTION_NODE_TRACK_380) {
         if (node != 0 && (node->flags & MOTION_NODE_TRACK_380)) {
             MotionVectorTrack *track = step->data.tracks[playerIndex].data.vector;
-            memcpy(&track->value, node->definition->rows[2], sizeof(Fn8040Vector3));
+            memcpy(&track->value, node->definition->rows[2], sizeof(Vector3));
             if (definition->values[1] & 0x80) {
                 fn_80413E38(&track->curves[0], fn_804124DC(motionId));
                 motionId = 0;
@@ -2565,7 +2565,7 @@ void fn_8041B6FC(MotionNode *node, int playerIndex) {
     if (node->flags & MOTION_NODE_SCALED_TRACK) {
         MotionScaledVectorTrack *track = step->data.tracks[playerIndex].data.scaled;
 
-        memcpy(&track->value, node->definition->rows[0], sizeof(Fn8040Vector3));
+        memcpy(&track->value, node->definition->rows[0], sizeof(Vector3));
         ResetCurves(track->curves);
     }
     step = step->next;
@@ -2579,7 +2579,7 @@ void fn_8041B6FC(MotionNode *node, int playerIndex) {
     if (node->flags & MOTION_NODE_TRACK_380) {
         MotionVectorTrack *track = step->data.tracks[playerIndex].data.vector;
 
-        memcpy(&track->value, node->definition->rows[2], sizeof(Fn8040Vector3));
+        memcpy(&track->value, node->definition->rows[2], sizeof(Vector3));
         ResetCurves(track->curves);
     }
     if (node->first != 0) {
@@ -2795,7 +2795,7 @@ void fn_8041BE30(_stMtnPlayWork *control, MotionNode **nextNode, MotionBlend *bl
             MotionScaledTrackStorage *storage = (MotionScaledTrackStorage *)(tracks[i]);
             tracks[i] = storage->node.next;
             output->data.scaled = &storage->data;
-            memcpy(&storage->data.value, definition->rows[0], sizeof(Fn8040Vector3));
+            memcpy(&storage->data.value, definition->rows[0], sizeof(Vector3));
             output->state = &blends[i];
             output++;
         }
@@ -2818,7 +2818,7 @@ void fn_8041BE30(_stMtnPlayWork *control, MotionNode **nextNode, MotionBlend *bl
         }
     } else {
         MotionStaticStep *staticStep = (MotionStaticStep *)(step);
-        staticStep->data.value = (const Fn8040Vector3 *)definition->rows[0];
+        staticStep->data.value = (const Vector3 *)definition->rows[0];
         output = (MotionStepTrack *)(staticStep + 1);
         if (definition->values[0] != 4) {
             staticStep->apply = fn_8041FED0;
@@ -2849,7 +2849,7 @@ void fn_8041BE30(_stMtnPlayWork *control, MotionNode **nextNode, MotionBlend *bl
         step->apply = fn_8041FB4C;
     } else {
         MotionStaticStep *staticStep = (MotionStaticStep *)(step);
-        staticStep->data.value = (const Fn8040Vector3 *)definition->rows[1];
+        staticStep->data.value = (const Vector3 *)definition->rows[1];
         output = (MotionStepTrack *)(staticStep + 1);
         switch (definition->values[4]) {
         case 0:
@@ -2873,14 +2873,14 @@ void fn_8041BE30(_stMtnPlayWork *control, MotionNode **nextNode, MotionBlend *bl
             MotionVectorTrackStorage *storage = (MotionVectorTrackStorage *)(tracks[i]);
             tracks[i] = storage->node.next;
             output->data.vector = &storage->data;
-            memcpy(&storage->data.value, definition->rows[2], sizeof(Fn8040Vector3));
+            memcpy(&storage->data.value, definition->rows[2], sizeof(Vector3));
             output->state = &blends[i];
             output++;
         }
         step->apply = fn_8041FAD8;
     } else {
         MotionStaticStep *staticStep = (MotionStaticStep *)(step);
-        staticStep->data.value = (const Fn8040Vector3 *)definition->rows[2];
+        staticStep->data.value = (const Vector3 *)definition->rows[2];
         output = (MotionStepTrack *)(staticStep + 1);
         staticStep->apply = fn_8041FD0C;
     }
@@ -3278,7 +3278,7 @@ MotionNode *fn_8041D448(MotionNode *node, unsigned int nodeId) {
 void fn_8041D580(void *data) {
     MotionDynamicStepData *step = (MotionDynamicStepData *)data;
     MotionPlayerList *players = step->playerList;
-    Fn8040Vector3 result(1.0f, 1.0f, 1.0f);
+    Vector3 result(1.0f, 1.0f, 1.0f);
     for (int i = 0; i < players->count; i++) {
         int index = players->listedIndices[i];
         if (index == -1) {
@@ -3318,7 +3318,7 @@ void fn_8041D580(void *data) {
                 break;
             }
             if (lbl_805E14D0[index] == 0) {
-                const Fn8040Vector3 *source = &step->tracks[index].data.vector->value;
+                const Vector3 *source = &step->tracks[index].data.vector->value;
                 if (lbl_805E14C0[index] != 0) {
                     if (lbl_805E14E0[index] == 0) {
                         lbl_805E1490[index] = *source;
@@ -3327,7 +3327,7 @@ void fn_8041D580(void *data) {
                 } else {
                     lbl_805E14D0[index] = 1;
                     int otherIndex = players->unknown0C[index];
-                    Fn8040Vector3 *destination;
+                    Vector3 *destination;
                     if (otherIndex == -1) {
                         destination = &result;
                     } else {
@@ -3338,7 +3338,7 @@ void fn_8041D580(void *data) {
                         source = &lbl_805E1490[index];
                     }
                     if (step->tracks[index].state->flags & MOTION_BLEND_FLAG_1) {
-                        const Fn8040Vector3 *previous = destination;
+                        const Vector3 *previous = destination;
                         if (i == 0) {
                             previous = &step->state->unknown30.value;
                         }
@@ -3362,7 +3362,7 @@ void fn_8041D580(void *data) {
 void fn_8041D89C(void *data) {
     MotionDynamicStepData *step = (MotionDynamicStepData *)data;
     MotionPlayerList *players = step->playerList;
-    Fn8040Vector3 result(1.0f, 1.0f, 1.0f);
+    Vector3 result(1.0f, 1.0f, 1.0f);
     for (int i = 0; i < players->count; i++) {
         int index = players->listedIndices[i];
         if (index == -1) {
@@ -3402,7 +3402,7 @@ void fn_8041D89C(void *data) {
                 break;
             }
             if (lbl_805E14D0[index] == 0) {
-                const Fn8040Vector3 *source = &step->tracks[index].data.vector->value;
+                const Vector3 *source = &step->tracks[index].data.vector->value;
                 if (lbl_805E14C0[index] != 0) {
                     if (lbl_805E14E0[index] == 0) {
                         lbl_805E1490[index] = *source;
@@ -3411,7 +3411,7 @@ void fn_8041D89C(void *data) {
                 } else {
                     lbl_805E14D0[index] = 1;
                     int otherIndex = players->unknown0C[index];
-                    Fn8040Vector3 *destination;
+                    Vector3 *destination;
                     if (otherIndex == -1) {
                         destination = &result;
                     } else {
@@ -3422,7 +3422,7 @@ void fn_8041D89C(void *data) {
                         source = &lbl_805E1490[index];
                     }
                     if (step->tracks[index].state->flags & MOTION_BLEND_FLAG_1) {
-                        const Fn8040Vector3 *previous = destination;
+                        const Vector3 *previous = destination;
                         if (i == 0) {
                             fn_80411328(&result, &step->state->matrix);
                             previous = &result;
@@ -3447,8 +3447,8 @@ void fn_8041D89C(void *data) {
 void fn_8041DBD4(void *data) {
     MotionDynamicStepData *step = (MotionDynamicStepData *)data;
     MotionPlayerList *players = step->playerList;
-    Fn8040Matrix34 result;
-    Fn8040Matrix34 current;
+    Matrix34 result;
+    Matrix34 current;
     for (int i = 0; i < players->count; i++) {
         int index = players->listedIndices[i];
         if (index == -1) {
@@ -3489,7 +3489,7 @@ void fn_8041DBD4(void *data) {
                 break;
             }
             if (lbl_805E14D0[index] == 0) {
-                const Fn8040Vector3 *rotation = &step->tracks[index].data.reflected->value;
+                const Vector3 *rotation = &step->tracks[index].data.reflected->value;
                 int unitsX =
                     (int)(MOTION_ANGLE_UNITS_PER_TURN * rotation->x / MOTION_RADIANS_PER_TURN);
                 int unitsY =
@@ -3517,14 +3517,14 @@ void fn_8041DBD4(void *data) {
                 } else {
                     lbl_805E14D0[index] = 1;
                     int otherIndex = players->unknown0C[index];
-                    Fn8040Matrix34 *destination;
+                    Matrix34 *destination;
                     if (otherIndex == -1) {
                         destination = &result;
                     } else {
                         destination = &lbl_805E13D0[otherIndex];
                         lbl_805E14E0[otherIndex] = 1;
                     }
-                    const Fn8040Matrix34 *source;
+                    const Matrix34 *source;
                     if (lbl_805E14E0[index] != 0) {
                         source = &lbl_805E13D0[index];
                     } else {
@@ -3563,8 +3563,8 @@ void fn_8041DBD4(void *data) {
 void fn_8041E124(void *data) {
     MotionDynamicStepData *step = (MotionDynamicStepData *)data;
     MotionPlayerList *players = step->playerList;
-    Fn8040Vector3 result;
-    Fn8040Vector3 translation;
+    Vector3 result;
+    Vector3 translation;
     for (int i = 0; i < players->count; i++) {
         int index = players->listedIndices[i];
         if (index == -1) {
@@ -3604,7 +3604,7 @@ void fn_8041E124(void *data) {
                 break;
             }
             if (lbl_805E14D0[index] == 0) {
-                const Fn8040Vector3 *source = &step->tracks[index].data.scaled->value;
+                const Vector3 *source = &step->tracks[index].data.scaled->value;
                 if (lbl_805E14C0[index] != 0) {
                     if (lbl_805E14E0[index] == 0) {
                         lbl_805E1490[index] = *source;
@@ -3613,7 +3613,7 @@ void fn_8041E124(void *data) {
                 } else {
                     lbl_805E14D0[index] = 1;
                     int otherIndex = players->unknown0C[index];
-                    Fn8040Vector3 *destination;
+                    Vector3 *destination;
                     if (otherIndex == -1) {
                         destination = &result;
                     } else {
@@ -3624,7 +3624,7 @@ void fn_8041E124(void *data) {
                         source = &lbl_805E1490[index];
                     }
                     if (step->tracks[index].state->flags & MOTION_BLEND_FLAG_1) {
-                        const Fn8040Vector3 *previous = destination;
+                        const Vector3 *previous = destination;
                         if (i == 0) {
                             translation.x = step->state->matrix.values[0][3];
                             translation.y = step->state->matrix.values[1][3];
@@ -3686,7 +3686,7 @@ void fn_8041E5E0(void *data) {
 void fn_8041E618(void *data) {
     MotionDynamicStepData *step = (MotionDynamicStepData *)data;
     MotionPlayerList *players = step->playerList;
-    Fn8040Vector3 result(1.0f, 1.0f, 1.0f);
+    Vector3 result(1.0f, 1.0f, 1.0f);
     for (int i = 0; i < players->count; i++) {
         int index = players->listedIndices[i];
         if (index == -1) {
@@ -3726,7 +3726,7 @@ void fn_8041E618(void *data) {
                 break;
             }
             if (lbl_805E14D0[index] == 0) {
-                const Fn8040Vector3 *source = &step->tracks[index].data.vector->value;
+                const Vector3 *source = &step->tracks[index].data.vector->value;
                 if (lbl_805E14C0[index] != 0) {
                     if (lbl_805E14E0[index] == 0) {
                         lbl_805E1490[index] = *source;
@@ -3735,7 +3735,7 @@ void fn_8041E618(void *data) {
                 } else {
                     lbl_805E14D0[index] = 1;
                     int otherIndex = players->unknown0C[index];
-                    Fn8040Vector3 *destination;
+                    Vector3 *destination;
                     if (otherIndex == -1) {
                         destination = &result;
                     } else {
@@ -3746,7 +3746,7 @@ void fn_8041E618(void *data) {
                         source = &lbl_805E1490[index];
                     }
                     if (step->tracks[index].state->flags & MOTION_BLEND_FLAG_1) {
-                        const Fn8040Vector3 *previous = destination;
+                        const Vector3 *previous = destination;
                         if (i == 0) {
                             previous = &step->state->unknown30.value;
                         }
@@ -3780,7 +3780,7 @@ void fn_8041E618(void *data) {
 void fn_8041E9C4(void *data) {
     MotionDynamicStepData *step = (MotionDynamicStepData *)data;
     MotionPlayerList *players = step->playerList;
-    Fn8040Vector3 result(1.0f, 1.0f, 1.0f);
+    Vector3 result(1.0f, 1.0f, 1.0f);
     for (int i = 0; i < players->count; i++) {
         int index = players->listedIndices[i];
         if (index == -1) {
@@ -3820,7 +3820,7 @@ void fn_8041E9C4(void *data) {
                 break;
             }
             if (lbl_805E14D0[index] == 0) {
-                const Fn8040Vector3 *source = &step->tracks[index].data.vector->value;
+                const Vector3 *source = &step->tracks[index].data.vector->value;
                 if (lbl_805E14C0[index] != 0) {
                     if (lbl_805E14E0[index] == 0) {
                         lbl_805E1490[index] = *source;
@@ -3829,7 +3829,7 @@ void fn_8041E9C4(void *data) {
                 } else {
                     lbl_805E14D0[index] = 1;
                     int otherIndex = players->unknown0C[index];
-                    Fn8040Vector3 *destination;
+                    Vector3 *destination;
                     if (otherIndex == -1) {
                         destination = &result;
                     } else {
@@ -3840,7 +3840,7 @@ void fn_8041E9C4(void *data) {
                         source = &lbl_805E1490[index];
                     }
                     if (step->tracks[index].state->flags & MOTION_BLEND_FLAG_1) {
-                        const Fn8040Vector3 *previous = destination;
+                        const Vector3 *previous = destination;
                         if (i == 0) {
                             fn_80411328(&result, &step->state->matrix);
                             previous = &result;
@@ -3875,8 +3875,8 @@ void fn_8041E9C4(void *data) {
 void fn_8041ED8C(void *data) {
     MotionDynamicStepData *step = (MotionDynamicStepData *)data;
     MotionPlayerList *players = step->playerList;
-    Fn8040Matrix34 result;
-    Fn8040Matrix34 rotationMatrix;
+    Matrix34 result;
+    Matrix34 rotationMatrix;
     for (int i = 0; i < players->count; i++) {
         int index = players->listedIndices[i];
         if (index == -1) {
@@ -3891,7 +3891,7 @@ void fn_8041ED8C(void *data) {
         if (index == -1) {
             break;
         }
-        const Fn8040Vector3 *rotation = &step->tracks[index].data.reflected->value;
+        const Vector3 *rotation = &step->tracks[index].data.reflected->value;
         if ((step->tracks[index].state->flags & MOTION_BLEND_FLAG_1) && i == 0) {
             fn_8040C148(&rotationMatrix, &step->state->matrix);
             rotationMatrix.values[2][3] = 0.0f;
@@ -3958,21 +3958,21 @@ void fn_8041ED8C(void *data) {
                 } else {
                     lbl_805E14D0[index] = 1;
                     int otherIndex = players->unknown0C[index];
-                    Fn8040Matrix34 *destination;
+                    Matrix34 *destination;
                     if (otherIndex == -1) {
                         destination = &result;
                     } else {
                         destination = &lbl_805E13D0[otherIndex];
                         lbl_805E14E0[otherIndex] = 1;
                     }
-                    const Fn8040Matrix34 *source;
+                    const Matrix34 *source;
                     if (lbl_805E14E0[index] != 0) {
                         source = &lbl_805E13D0[index];
                     } else {
                         source = &lbl_805E12E0[i];
                     }
                     if (step->tracks[index].state->flags & MOTION_BLEND_FLAG_1) {
-                        const Fn8040Matrix34 *previous = destination;
+                        const Matrix34 *previous = destination;
                         if (i == 0) {
                             previous = &lbl_805E12E0[4];
                         }
@@ -3991,11 +3991,11 @@ void fn_8041ED8C(void *data) {
 void fn_8041F290(void *data) {
     MotionDynamicStepData *step = (MotionDynamicStepData *)data;
     MotionPlayerList *players = step->playerList;
-    Fn8040Vector3 initialTranslation;
-    Fn8040Vector3 previousTranslation;
-    Fn8040Vector3 currentTranslation;
-    Fn8040Vector3 result;
-    Fn8040Matrix34 matrix;
+    Vector3 initialTranslation;
+    Vector3 previousTranslation;
+    Vector3 currentTranslation;
+    Vector3 result;
+    Matrix34 matrix;
     for (int i = 0; i < players->count; i++) {
         int index = players->listedIndices[i];
         if (index == -1) {
@@ -4010,7 +4010,7 @@ void fn_8041F290(void *data) {
         if (index == -1) {
             break;
         }
-        const Fn8040Vector3 *translation = &step->tracks[index].data.scaled->value;
+        const Vector3 *translation = &step->tracks[index].data.scaled->value;
         if ((step->tracks[index].state->flags & MOTION_BLEND_FLAG_1) && i == 0) {
             initialTranslation.x = step->state->matrix.values[0][3];
             initialTranslation.y = step->state->matrix.values[1][3];
@@ -4057,7 +4057,7 @@ void fn_8041F290(void *data) {
                 currentTranslation.x = lbl_805E12E0[i].values[0][3];
                 currentTranslation.y = lbl_805E12E0[i].values[1][3];
                 currentTranslation.z = lbl_805E12E0[i].values[2][3];
-                const Fn8040Vector3 *source = &currentTranslation;
+                const Vector3 *source = &currentTranslation;
                 if (lbl_805E14C0[index] != 0) {
                     if (lbl_805E14E0[index] == 0) {
                         lbl_805E1490[index] = *source;
@@ -4066,7 +4066,7 @@ void fn_8041F290(void *data) {
                 } else {
                     lbl_805E14D0[index] = 1;
                     int otherIndex = players->unknown0C[index];
-                    Fn8040Vector3 *destination;
+                    Vector3 *destination;
                     if (otherIndex == -1) {
                         destination = &result;
                     } else {
@@ -4077,7 +4077,7 @@ void fn_8041F290(void *data) {
                         source = &lbl_805E1490[index];
                     }
                     if (step->tracks[index].state->flags & MOTION_BLEND_FLAG_1) {
-                        const Fn8040Vector3 *previous = destination;
+                        const Vector3 *previous = destination;
                         if (i == 0) {
                             previousTranslation.x = lbl_805E12E0[4].values[0][3];
                             previousTranslation.y = lbl_805E12E0[4].values[1][3];
@@ -4106,7 +4106,7 @@ void fn_8041F290(void *data) {
 
 void fn_8041F6F0(void *data) {
     MotionStaticStepData *step = (MotionStaticStepData *)data;
-    const Fn8040Vector3 *scale = step->value;
+    const Vector3 *scale = step->value;
     if (scale->x != 1.0f || scale->y != 1.0f || scale->z != 1.0f) {
         fn_8040C204(lbl_805F13A8);
         for (int i = 0; i < 5; i++) {
@@ -4159,7 +4159,7 @@ void fn_8041F7D0(void *data) {
 
 void fn_8041FA20(void *data) {
     MotionStaticStepData *step = (MotionStaticStepData *)data;
-    const Fn8040Vector3 *offset = step->value;
+    const Vector3 *offset = step->value;
     fn_8040C204(lbl_805F13A8);
     for (int i = 0; i < 5; i++) {
         fn_8040C148(fn_80411700(lbl_805F13A8), &lbl_805E12E0[i]);
@@ -4172,7 +4172,7 @@ void fn_8041FA20(void *data) {
 
 void fn_8041FAD8(void *data) {
     MotionDynamicStepData *step = (MotionDynamicStepData *)data;
-    Fn8040Vector3 *scale = &step->tracks[step->playerList->listedIndices[0]].data.vector->value;
+    Vector3 *scale = &step->tracks[step->playerList->listedIndices[0]].data.vector->value;
     if (scale->x != 1.0f || scale->y != 1.0f || scale->z != 1.0f) {
         fn_8040B790(TopMatrix(), *scale);
     }
@@ -4180,8 +4180,7 @@ void fn_8041FAD8(void *data) {
 
 void fn_8041FB4C(void *data) {
     MotionDynamicStepData *step = (MotionDynamicStepData *)data;
-    Fn8040Vector3 *rotation =
-        &step->tracks[step->playerList->listedIndices[0]].data.reflected->value;
+    Vector3 *rotation = &step->tracks[step->playerList->listedIndices[0]].data.reflected->value;
     int unitsX = (int)(MOTION_ANGLE_UNITS_PER_TURN * rotation->x / MOTION_RADIANS_PER_TURN);
     int unitsY = (int)(MOTION_ANGLE_UNITS_PER_TURN * rotation->y / MOTION_RADIANS_PER_TURN);
     int unitsZ = (int)(MOTION_ANGLE_UNITS_PER_TURN * rotation->z / MOTION_RADIANS_PER_TURN);

@@ -57,7 +57,7 @@ class Spring : public Gadget {
     /* 0x40 */ boost::shared_ptr<Target> m_object;
     /* 0x48 */ boost::shared_ptr<UnkObject_801695B8> m_handle;
     /* 0x50 */ SpringParams m_params;
-    /* 0x58 */ Fn8040Vector3 m_position; /* (0, 10, 0) in the model's frame */
+    /* 0x58 */ Vector3 m_position; /* (0, 10, 0) in the model's frame */
     /* Bit 0 is set while the spring launches what it touches (inferred). */
     /* 0x64 */ UnkBitFlags_80014E04 m_flags;
 };

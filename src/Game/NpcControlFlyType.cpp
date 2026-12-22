@@ -61,7 +61,7 @@ class NpcFlyType : public ControlBase {
     /* The player as a Player::Npc::Npc (null when it is not one). */
     /* 0x14 */ boost::shared_ptr<Npc> m_npc;
     /* The point that the NPC is steered to (see fn_801F34EC). */
-    /* 0x1C */ Fn8040Vector3 m_point;
+    /* 0x1C */ Vector3 m_point;
     /* The three floats at 0xC of the player's record in the character table: the longest distance
      * of the point from the goal, which is also the distance to the followed player below which
      * the steering is slowed; the height of the goal above that player; and the goal's distance
@@ -108,17 +108,17 @@ void NpcFlyType::Update(float) {
 void NpcFlyType::fn_801F34EC() {
     boost::shared_ptr<PlayerBase> followed = m_npc->fn_8007363C().lock();
     if (followed.get() != 0) {
-        Fn8040Vector3 up = fn_80079698(followed.get());
-        Fn8040Vector3 forward = fn_800796DC(followed.get());
-        Fn8040Vector3 side = fn_8040CEE8(fn_8040CFB8(forward, up));
-        Fn8040Vector3 goal = followed->m_position + up * m_height;
+        Vector3 up = fn_80079698(followed.get());
+        Vector3 forward = fn_800796DC(followed.get());
+        Vector3 side = fn_8040CEE8(fn_8040CFB8(forward, up));
+        Vector3 goal = followed->m_position + up * m_height;
         if (fn_8040CF90(side, m_player->m_position - followed->m_position) >= 0.0f) {
             AddVector(&goal, side * m_sideDistance);
         } else {
             SubtractVector(&goal, side * m_sideDistance);
         }
 
-        Fn8040Vector3 offset = m_point - goal;
+        Vector3 offset = m_point - goal;
         float distance = fn_8040CF50(offset);
         float height = fn_8040CF90(offset, up);
         if (height < 0.0f) {
@@ -145,18 +145,18 @@ void NpcFlyType::fn_801F32B4() {
     if (m_npc->fn_80073708()) {
         boost::shared_ptr<PlayerBase> followed = m_npc->fn_8007363C().lock();
         if (followed.get() != 0) {
-            Fn8040Vector3 toFollowed = followed->m_position - m_npc->m_position;
+            Vector3 toFollowed = followed->m_position - m_npc->m_position;
             float facing = Dot(fn_800796DC(followed.get()), fn_8040CEE8(toFollowed));
             if (facing > 0.26f) {
                 float scale = (facing - 0.26f) / 0.74f;
                 scale = Clamp(scale, 0.0f, 1.0f);
                 scale = pow(scale, 0.25);
                 UnkPlayerRecord_80078CEC *record = followed->field_0x250->fn_800A82C8(0);
-                Fn8040Vector3 delta = record->field_0x24 - followed->field_0x100;
+                Vector3 delta = record->field_0x24 - followed->field_0x100;
                 m_player->fn_801DC980(new AccelerateCommand(delta * scale, 4));
             }
 
-            Fn8040Vector3 direction = m_point - m_npc->m_position;
+            Vector3 direction = m_point - m_npc->m_position;
             float distance = fn_8040CF50(direction);
             fn_8040CE74(&direction);
             if (distance < 20.0f) {

@@ -30,6 +30,6 @@
  * returns the address 8 bytes into that entry (0x80010270) without a null test, where fn_8040D180
  * (0x801F4440) reads the vector. */
 extern "C" bool fn_801F42C8(const boost::weak_ptr<Player::PlayerBase> &player,
-                            const Fn8040Vector3 &position);
+                            const Vector3 &position);
 
 #endif

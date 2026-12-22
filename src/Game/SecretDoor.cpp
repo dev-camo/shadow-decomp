@@ -66,7 +66,7 @@ static UnkModelPart_8015FA78 *RemoveLockPart(UnkModelPart_8015FA78 *part, void *
 
                     if (frame != 0) {
                         RwMatrix *ltm = RwFrameGetLTM(frame);
-                        Fn8040Matrix34 matrix;
+                        Matrix34 matrix;
 
                         matrix.values[0][0] = ltm->right.x;
                         matrix.values[0][1] = ltm->up.x;
@@ -149,7 +149,7 @@ void SecretDoor::UpdateBody(float dt) {
             if (m_keyCount != keyCount) {
                 if (!m_character.expired()) {
                     boost::shared_ptr<CharInfo> character = m_character.lock();
-                    const Fn8040Vector3 &offset = m_charInfo->m_position - character->m_position;
+                    const Vector3 &offset = m_charInfo->m_position - character->m_position;
 
                     /* False for NaN. A result that is not taken here is compared again on the
                      * next update. */
@@ -248,7 +248,7 @@ void SecretDoor::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
 
 void SecretDoor::UpdateModelMatrix() {
     if (m_model.get() != 0) {
-        Fn8040Matrix34 matrix;
+        Matrix34 matrix;
 
         fn_8015CEA0(m_charInfo.get(), &matrix);
         m_model->fn_801633DC(&matrix);

@@ -73,32 +73,30 @@ class UnkParams_80051D10 {
   public:
     UnkParams_80051D10(const boost::weak_ptr<CharInfo> &owner,
                        const boost::shared_ptr<Weapon::LockonTarget> &target, int arg2,
-                       const Fn8040Matrix34 *matrix, const Fn8040Vector3 *arg4);
-    UnkParams_80051D10(const boost::weak_ptr<CharInfo> &owner, int arg2,
-                       const Fn8040Vector3 &position, const Fn8040Vector3 &direction,
-                       const Fn8040Vector3 &arg4);
+                       const Matrix34 *matrix, const Vector3 *arg4);
+    UnkParams_80051D10(const boost::weak_ptr<CharInfo> &owner, int arg2, const Vector3 &position,
+                       const Vector3 &direction, const Vector3 &arg4);
     /* The constructor at 0x80051FC8: copies the owner, leaves the lock-on target empty, copies
      * position and direction to 0x10 and 0x1C and stores arg2 at 0x34; when the owner still
      * locks, it copies the locked character info's field_0x18 to 0x28, and otherwise sets 0x28
      * to the clear value (fn_8040CE60) (behaviour from its body; the reference parameters are
      * inferred). */
-    UnkParams_80051D10(const boost::weak_ptr<CharInfo> &owner, int arg2,
-                       const Fn8040Vector3 &position, const Fn8040Vector3 &direction);
+    UnkParams_80051D10(const boost::weak_ptr<CharInfo> &owner, int arg2, const Vector3 &position,
+                       const Vector3 &direction);
     /* The constructor at 0x80069218: as the one at 0x800693AC, but it also copies target to 0x8
      * (behaviour from its body; the reference parameters are inferred). */
     UnkParams_80051D10(const boost::weak_ptr<CharInfo> &owner,
                        const boost::shared_ptr<Weapon::LockonTarget> &target, int arg2,
-                       const Fn8040Vector3 &position, const Fn8040Vector3 &direction,
-                       const Fn8040Vector3 &arg4);
+                       const Vector3 &position, const Vector3 &direction, const Vector3 &arg4);
     /* The copy constructor and destructor are implicit: the copy constructor's out-of-line copy
      * (USA (GUPE8P) 0x80221790) follows its first caller, the laser rifle's ShootAt (0x802216F0),
      * and the destructor's first kept copy is in Game/WeaponAntiAircraftRifle.cpp (0x8005C410). */
 
     /* 0x00 */ boost::weak_ptr<CharInfo> m_owner;
     /* 0x08 */ boost::shared_ptr<Weapon::LockonTarget> m_target;
-    /* 0x10 */ Fn8040Vector3 field_0x10;
-    /* 0x1C */ Fn8040Vector3 field_0x1C;
-    /* 0x28 */ Fn8040Vector3 field_0x28;
+    /* 0x10 */ Vector3 field_0x10;
+    /* 0x1C */ Vector3 field_0x1C;
+    /* 0x28 */ Vector3 field_0x28;
     /* 0x34 */ int field_0x34;
     /* BkWormBase's stack frame at 0x80192608 leaves 0x44 bytes for the block (the other users'
      * code is the same with 0x44 and 0x48). */
@@ -205,10 +203,10 @@ void fn_80051CC8(int kind);
  * and reference spellings and the parameter names are inferred.
  * Weapon::ChaosSpear::ChaosSpear::fn_8005C0CC computes arg2 with the same rule in its own body, so
  * the three may share an unidentified inline helper. */
-UnkParams_80051D10 fn_80069424(const Weapon::WeaponBase *weapon, Fn8040Matrix34 *matrix,
-                               const Fn8040Vector3 &arg);
-UnkParams_80051D10 fn_80069298(const Weapon::WeaponBase *weapon, Fn8040Matrix34 *matrix,
-                               const Fn8040Vector3 &arg, const Fn8040Vector3 &target);
+UnkParams_80051D10 fn_80069424(const Weapon::WeaponBase *weapon, Matrix34 *matrix,
+                               const Vector3 &arg);
+UnkParams_80051D10 fn_80069298(const Weapon::WeaponBase *weapon, Matrix34 *matrix,
+                               const Vector3 &arg, const Vector3 &target);
 /* Returns field_0x10 of the UnkFactory_8051DDC8 record for kind, or 0.0f if unset (USA (GUPE8P)
  * 0x80051AC8; requires 0 <= kind < 72). */
 float fn_80051AC8(int kind);
@@ -220,13 +218,13 @@ int fn_800690D8(void);
 void fn_800690E0(void);
 /* Builds bullet parameters for a lock-on weapon from matrix and target (USA 0x800690E4); requires
  * a non-null live weapon and a valid non-null matrix (both are dereferenced unconditionally). */
-UnkParams_80051D10 fn_800690E4(const Weapon::WeaponBase *weapon, Fn8040Matrix34 *matrix,
+UnkParams_80051D10 fn_800690E4(const Weapon::WeaponBase *weapon, Matrix34 *matrix,
                                const boost::shared_ptr<Weapon::LockonTarget> &target);
 /* As fn_80069424 without arg: the same position, direction and arg2, passed to the constructor at
  * 0x80051FC8 (the third above), which fills 0x28 itself (behaviour from its body; the by-value
  * return and the pointer and const spellings are inferred, as for fn_80069424). Requires a
  * non-null live weapon and a valid non-null matrix (both are dereferenced unconditionally). */
-UnkParams_80051D10 fn_80069540(const Weapon::WeaponBase *weapon, Fn8040Matrix34 *matrix);
+UnkParams_80051D10 fn_80069540(const Weapon::WeaponBase *weapon, Matrix34 *matrix);
 }
 
 #endif

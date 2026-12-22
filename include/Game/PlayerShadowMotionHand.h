@@ -8,7 +8,7 @@
 #include "layout_check.h"
 
 struct _stMtnPlayWork;
-struct Fn8040Matrix34;
+struct Matrix34;
 struct UnkModelCommand_804CD558;
 
 namespace Player {
@@ -44,7 +44,7 @@ class MotionHand : public Task {
      * works, or null when none matches (behaviour from body; used by ShadowMotion at 0x800B43F0).
      * The returned pointer is borrowed from the matching play work's transform storage and remains
      * valid only while that play work stays alive and its storage is valid. */
-    Fn8040Matrix34 *fn_800B0084(int nodeId);
+    Matrix34 *fn_800B0084(int nodeId);
     /* Sets the requested frame for the next update step (behaviour from body). Precondition: if
      * arg0 >= 0.0f, both hands of the active pair must have live (non-null) play works on the next
      * fn_800B01E4 call, which passes them to stMtnRequestCurrentFrame without null checks (resource

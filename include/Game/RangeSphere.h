@@ -26,13 +26,13 @@ class RangeSphere : public RangeBase {
      * copies the sphere that desc.shape.data points to, then calls UnkSlot21, UnkSlot18
      * (position, the zero rotation, 0) and UnkSlot20 (0x80035C08; parameter names as in
      * RangeBox). desc.shape.data must point to a UnkSphere_80035CEC, unchecked. */
-    RangeSphere(const UnkRangeDesc_80037668 &desc, const Fn8040Vector3 *position,
+    RangeSphere(const UnkRangeDesc_80037668 &desc, const Vector3 *position,
                 boost::weak_ptr<CharaColli::CharaColliBase> owner);
 
     /* The zero rotation at 0x805E07B8, by value. */
     virtual UnkRotation3 UnkSlot0();
     /* The sphere's centre as a vector. */
-    virtual Fn8040Vector3 UnkSlot1();
+    virtual Vector3 UnkSlot1();
     /* The zero rotation at 0x805E07B8. */
     virtual const UnkRotation3 *UnkSlot2();
     /* Stores the radius through out0, which must be non-null (unchecked); out1 and out2 are not
@@ -41,12 +41,12 @@ class RangeSphere : public RangeBase {
     /* Converts center into the sphere, calls UnkSlot21 and, when the owner still exists,
      * UnkSlot18 with the owner's position, the zero rotation and 0. center must be non-null,
      * unchecked. */
-    virtual void UnkSlot5(const Fn8040Vector3 *center);
+    virtual void UnkSlot5(const Vector3 *center);
     /* Empty: the sphere has no rotation. */
     virtual void UnkSlot6(const UnkRotation3 *rotation);
     /* Multiplies the centre by vector component by component (through UnkSlot5) and the radius
      * by its x (through UnkSlot8). vector must be non-null, unchecked. */
-    virtual void UnkSlot7(const Fn8040Vector3 *vector);
+    virtual void UnkSlot7(const Vector3 *vector);
     /* Sets the radius to x through UnkSlot23 (y and z are not used), then calls UnkSlot20. */
     virtual void UnkSlot8(float x, float y, float z);
     virtual ~RangeSphere();
@@ -57,7 +57,7 @@ class RangeSphere : public RangeBase {
                            UnkProbeHitPart_8001E9E8 *info);
     /* Sphere tests against the sphere around the vector at 0x4 (fn_80035010 and fn_80034C1C). */
     virtual bool UnkSlot12(const UnkSphere_80021C04 &sphere, UnkProbeHitPart_8001E9E8 *info);
-    virtual bool UnkSlot13(const UnkSphere_80021C04 *sphere, Fn8040Vector3 *motion,
+    virtual bool UnkSlot13(const UnkSphere_80021C04 *sphere, Vector3 *motion,
                            UnkProbeHitPart_8001E9E8 *info);
     /* Empty in this class. */
     virtual void UnkSlot14();
@@ -71,10 +71,10 @@ class RangeSphere : public RangeBase {
                            UnkProbeHitPart_8001E9E8 *otherInfo);
     /* Places the centre at position, rotated by rotation in the given order when bit 0 of the
      * byte at 0x18 is set and rotation is not zero, and stores it in RangeBase's vector at 0x4. */
-    virtual void UnkSlot18(const Fn8040Vector3 *position, const UnkRotation3 *rotation, int arg2);
+    virtual void UnkSlot18(const Vector3 *position, const UnkRotation3 *rotation, int arg2);
     /* Stores the centre transformed by matrix in RangeBase's vector at 0x4. matrix must be
      * non-null, unchecked. */
-    virtual void UnkSlot19(const Fn8040Matrix34 *matrix);
+    virtual void UnkSlot19(const Matrix34 *matrix);
     /* Sets RangeBase's float at 0x10 to the radius. */
     virtual void UnkSlot20();
 

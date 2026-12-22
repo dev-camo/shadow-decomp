@@ -151,7 +151,7 @@ class SetBKTank : public PathObject {
     /* The matrix of node 10 of the model's motion 0 (fn_80415E70, converted with fn_80016370), or
      * the identity (lbl_805E0720) when that motion has expired. The model pointer is not
      * tested. */
-    Fn8040Matrix34 GetNodeMatrix();
+    Matrix34 GetNodeMatrix();
 
     /* 0x04 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x0C */ boost::shared_ptr<GadgetModelInfo> m_model;
@@ -171,7 +171,7 @@ class SetBKTank : public PathObject {
     /* fn_801E7128(the character info, 0x22C00), created by Initialize */
     /* 0x38 */ boost::shared_ptr<Target> m_target;
     /* The character info's position at the end of Initialize and of each Update. */
-    /* 0x40 */ Fn8040Vector3 m_previousPosition;
+    /* 0x40 */ Vector3 m_previousPosition;
     /* The distance from the character info's position to m_previousPosition divided by dt,
      * computed by Update when dt is not 0. */
     /* 0x4C */ float m_speed;

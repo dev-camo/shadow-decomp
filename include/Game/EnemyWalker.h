@@ -19,7 +19,7 @@ class EnemyWalker : public EnemyWalkerCommon {
      * USA) loads both offsets through this before it stores the first sum to its local vector;
      * compiled with a non-const this it stores the sum before it loads the second offset. It calls
      * 0x248, and EggPawnBase's const override of EnemyParaFunc's slot 0x20 calls 0x254. */
-    virtual Fn8040Vector3 fn_8017C494(int) const = 0;
+    virtual Vector3 fn_8017C494(int) const = 0;
     virtual float fn_8017C48C() const = 0;
     virtual int fn_8017C3D4(int) = 0;
     virtual int fn_8017C3CC() = 0;

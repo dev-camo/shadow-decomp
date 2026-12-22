@@ -194,7 +194,7 @@ void BkGiant::fn_801A84DC() {
         if (m_enemy->m_status->fn_8017B780() == 1) {
             yaw = -yaw;
         }
-        Fn8040Vector3 offset = fn_8040D0AC(Fn8040Vector3(0.0f, 20.0f, 10.0f), yaw);
+        Vector3 offset = fn_8040D0AC(Vector3(0.0f, 20.0f, 10.0f), yaw);
         m_weapon->fn_801AA8A0(offset);
         delete m_weapon;
         m_weapon = NULL;
@@ -222,7 +222,7 @@ void BkGiant::fn_8019B3A8(float dt) {
         }
     }
     if (m_weapon != NULL) {
-        Fn8040Matrix34 *matrix = m_display->fn_8017CC74()->fn_801A46E4(0x1C);
+        Matrix34 *matrix = m_display->fn_8017CC74()->fn_801A46E4(0x1C);
         m_weapon->fn_801AB590(matrix);
         m_weapon->fn_801AA8E4(field_0xEC);
         m_weapon->fn_801AB4F4(dt);
@@ -338,7 +338,7 @@ int BkGiant::fn_80191A58() {
 }
 
 void BkGiant::fn_801834D4() {
-    Fn8040Matrix34 *matrix = fn_8019448C(m_enemy->m_parameter->fn_80192B58());
+    Matrix34 *matrix = fn_8019448C(m_enemy->m_parameter->fn_80192B58());
     if (matrix != 0) {
         fn_8019AA40(this, 0x600A, true);
         fn_801A1ED8(matrix, 0x23D);

@@ -37,9 +37,9 @@ extern "C" {
  * CONTAINER's does. The result is not kept. */
 void fn_8027B338(const boost::weak_ptr<CharInfo> &owner,
                  const boost::shared_ptr<GadgetModelInfo> &model, int modelIndex, int select,
-                 int value, const Fn8040Vector3 *position, const UnkRotation3 *angles,
-                 const Fn8040Vector3 *velocity, const Fn8040Vector3 &acceleration, int eventId,
-                 float spin, float scale, float range);
+                 int value, const Vector3 *position, const UnkRotation3 *angles,
+                 const Vector3 *velocity, const Vector3 &acceleration, int eventId, float spin,
+                 float scale, float range);
 /* The same with an acceleration of (0, 0, 0) and a range of 600; afterwards it passes the
  * container (null when the allocation failed) and 0x254 to ThrowObject::StartEffect.
  * VacuumContainer::Container's fn_80238184 calls it with the character info that pulls the
@@ -47,8 +47,8 @@ void fn_8027B338(const boost::weak_ptr<CharInfo> &owner,
  * argument, an id and two floats. */
 void fn_8027B3E8(const boost::weak_ptr<CharInfo> &owner,
                  const boost::shared_ptr<GadgetModelInfo> &model, int modelIndex, int select,
-                 int value, const Fn8040Vector3 &position, const UnkRotation3 *angles,
-                 const Fn8040Vector3 *velocity, int eventId, float spin, float scale);
+                 int value, const Vector3 &position, const UnkRotation3 *angles,
+                 const Vector3 *velocity, int eventId, float spin, float scale);
 }
 
 #endif

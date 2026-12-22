@@ -38,10 +38,10 @@ class SatelliteLaser : public Task {
 
     /* 0x28 */ boost::weak_ptr<CharInfo> m_owner;
     /* 0x30 */ boost::weak_ptr<Effect::System::EffectElement> m_effect;
-    /* 0x38 */ int field_0x38;           /* the parameters' field_0x34 (meaning unknown) */
-    /* 0x3C */ Fn8040Vector3 m_position; /* the target's position at construction */
-    /* 0x48 */ int m_kind;               /* 0 or 1, from the create function */
-    /* 0x4C */ float m_timer;            /* time left until the explosion; starts at 1 */
+    /* 0x38 */ int field_0x38;     /* the parameters' field_0x34 (meaning unknown) */
+    /* 0x3C */ Vector3 m_position; /* the target's position at construction */
+    /* 0x48 */ int m_kind;         /* 0 or 1, from the create function */
+    /* 0x4C */ float m_timer;      /* time left until the explosion; starts at 1 */
 };
 CHECK_SIZEOF(SatelliteLaser, 0x50);
 

@@ -101,7 +101,7 @@ class ContainerNormal : public GadgetPickup::PickupBase {
      * the model pointer is not null, places the model at position, turned about the y, x and z axes
      * by the rotation; then, when m_behavior is not null, passes position and rotation to its
      * SetTransform. */
-    virtual void SetTransform(const Fn8040Vector3 *position, const UnkRotation3 *rotation);
+    virtual void SetTransform(const Vector3 *position, const UnkRotation3 *rotation);
     /* Clears m_flags, sets bit 1 of m_sweepFlags and copies the owner's parameters into m_params
      * (fn_800C9DBC: only when the owner's parameter block is 0xC bytes); builds m_charInfo
      * (PickupCharInfo(4)), installs OnCommand as its command unit's handler, creates its target
@@ -230,12 +230,12 @@ class ContainerNormal : public GadgetPickup::PickupBase {
     /* 0x8C */ ContainerParams m_params;
     /* 0x98 */ boost::weak_ptr<CharInfo> m_breaker; /* from OnAttack or a ThrowCommand */
     /* 0xA0 */ boost::weak_ptr<CharInfo> m_picker;  /* from the PickupCommand */
-    /* 0xA8 */ float field_0xA8;         /* -320 after a pickup, throw or cast; scales field_0xAC */
-    /* 0xAC */ Fn8040Vector3 field_0xAC; /* the vector of the last of those commands */
-    /* 0xB8 */ Fn8040Vector3 m_previousPosition;
-    /* 0xC4 */ Fn8040Vector3 field_0xC4;      /* set by a PickupCommand; nothing here reads it */
-    /* 0xD0 */ Fn8040Vector3 field_0xD0;      /* set by a PickupCommand; nothing here reads it */
-    /* 0xDC */ Fn8040Matrix34 m_grabMatrix;   /* the last matrix of the grab position handler */
+    /* 0xA8 */ float field_0xA8;   /* -320 after a pickup, throw or cast; scales field_0xAC */
+    /* 0xAC */ Vector3 field_0xAC; /* the vector of the last of those commands */
+    /* 0xB8 */ Vector3 m_previousPosition;
+    /* 0xC4 */ Vector3 field_0xC4;            /* set by a PickupCommand; nothing here reads it */
+    /* 0xD0 */ Vector3 field_0xD0;            /* set by a PickupCommand; nothing here reads it */
+    /* 0xDC */ Matrix34 m_grabMatrix;         /* the last matrix of the grab position handler */
     /* 0x10C */ float field_0x10C;            /* set by a PickupCommand; nothing here reads it */
     /* 0x110 */ float field_0x110;            /* set by a PickupCommand; nothing here reads it */
     /* 0x114 */ UnkBitFlags_80014E04 m_flags; /* Flag bits */

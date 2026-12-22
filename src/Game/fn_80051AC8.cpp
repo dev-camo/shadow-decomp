@@ -83,8 +83,7 @@ const UnkFactory_8051DDC8 *lbl_8051D720[72] = {
 };
 
 UnkParams_80051D10::UnkParams_80051D10(const boost::weak_ptr<CharInfo> &owner, int arg2,
-                                       const Fn8040Vector3 &position,
-                                       const Fn8040Vector3 &direction)
+                                       const Vector3 &position, const Vector3 &direction)
     : m_owner(owner), m_target(), field_0x10(position), field_0x1C(direction), field_0x34(arg2) {
     boost::shared_ptr<CharInfo> locked = m_owner.lock();
     if (locked.get() != 0) {
@@ -96,12 +95,11 @@ UnkParams_80051D10::UnkParams_80051D10(const boost::weak_ptr<CharInfo> &owner, i
 
 UnkParams_80051D10::UnkParams_80051D10(const boost::weak_ptr<CharInfo> &owner,
                                        const boost::shared_ptr<Weapon::LockonTarget> &target,
-                                       int arg2, const Fn8040Matrix34 *matrix,
-                                       const Fn8040Vector3 *arg4)
+                                       int arg2, const Matrix34 *matrix, const Vector3 *arg4)
     : m_owner(owner), m_target(target), field_0x28(*arg4), field_0x34(arg2) {
     /* fn_8040FB08 only reads the translation column of matrix. */
-    field_0x10 = fn_8040FB08(const_cast<Fn8040Matrix34 *>(matrix));
-    field_0x1C = fn_8040B618(*matrix, Fn8040Vector3(0.0f, 0.0f, -1.0f));
+    field_0x10 = fn_8040FB08(const_cast<Matrix34 *>(matrix));
+    field_0x1C = fn_8040B618(*matrix, Vector3(0.0f, 0.0f, -1.0f));
 }
 
 extern "C" {

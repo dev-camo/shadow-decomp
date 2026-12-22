@@ -41,13 +41,13 @@ CameraModeSetEditor::~CameraModeSetEditor() {}
  * gives the original's order too (measured). How the original source held the value is not
  * known. Revisit when the original form of these reads is found. */
 void CameraModeSetEditor::UnkSlot1(SonicteamUSA::System::Camera::CameraRequest *, float) {
-    Fn8040Vector3 end(m_points.m_end);
+    Vector3 end(m_points.m_end);
 
     if ((UnkObjectSingleton_80051734::Instance()->field_0x28[0].field_0x4 & 0x10) == 0x10 &&
         (UnkObjectSingleton_80051734::Instance()->field_0x28[0].field_0x4 & 0x8) == 0x8) {
         float moveX = UnkObjectSingleton_80051734::Instance()->field_0x28[0].field_0x10.x;
         float moveZ = UnkObjectSingleton_80051734::Instance()->field_0x28[0].field_0x10.y;
-        Fn8040Vector3 move(moveX, 0.0f, moveZ);
+        Vector3 move(moveX, 0.0f, moveZ);
         RwCamera *camera = UnkSingleton_8000DCC0::Instance()->field_0x0;
 
         if (camera != NULL) {
@@ -78,12 +78,12 @@ void CameraModeSetEditor::UnkSlot1(SonicteamUSA::System::Camera::CameraRequest *
         end.y += -10.0f * element.field_0x10.y;
     }
 
-    Fn8040Vector3 offset(0.0f, 0.0f, field_0xBC);
+    Vector3 offset(0.0f, 0.0f, field_0xBC);
 
     offset = fn_8040D118(offset, field_0xAC.x);
     offset = fn_8040D0AC(offset, field_0xAC.y);
 
-    const Fn8040Vector3 &start = offset + end;
+    const Vector3 &start = offset + end;
 
     fn_8000A5D4(&m_points, &start, &end);
 }

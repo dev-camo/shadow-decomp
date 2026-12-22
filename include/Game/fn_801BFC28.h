@@ -43,17 +43,15 @@ extern "C" bool fn_801BFB70(const Sonicteam::System::Geometry::Line &segment);
  * 0x80292BE4) write the getter call as its own statement. */
 /* movement is not const: fn_801BFC68 passes it on to fn_801BFFD8, which zeroes it, adds to it and
  * assigns it on some paths (USA (GUPE8P) 0x801C0240, 0x801C02B0 and 0x801C02C0). */
-extern "C" bool fn_801BFC28(Vehicle::TVehicleBase *vehicle, Fn8040Vector3 *position,
-                            Fn8040Vector3 *movement, UnkBitFlags_80014E04 *flags, int mask,
-                            float radius);
+extern "C" bool fn_801BFC28(Vehicle::TVehicleBase *vehicle, Vector3 *position, Vector3 *movement,
+                            UnkBitFlags_80014E04 *flags, int mask, float radius);
 /* The function fn_801BFC28 calls, with its first two arguments. fn_801BFC68 passes them on to
  * fn_801BFDD0, which assigns its probe's hit point to hitPoint and the hit's vector at 0x20 to
  * hitNormal when the probe hits, skipping a null pointer (behaviour from its body); the vector
  * pointer types follow from those assignments. mask is combined with 0x1A93 into the flag mask of
  * both tests. */
-extern "C" bool fn_801BFC68(Fn8040Vector3 *hitPoint, Fn8040Vector3 *hitNormal,
-                            Vehicle::TVehicleBase *vehicle, Fn8040Vector3 *position,
-                            Fn8040Vector3 *movement, UnkBitFlags_80014E04 *flags, int mask,
-                            float radius);
+extern "C" bool fn_801BFC68(Vector3 *hitPoint, Vector3 *hitNormal, Vehicle::TVehicleBase *vehicle,
+                            Vector3 *position, Vector3 *movement, UnkBitFlags_80014E04 *flags,
+                            int mask, float radius);
 
 #endif

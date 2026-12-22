@@ -33,7 +33,7 @@ namespace Boss {
 namespace Diablon {
 namespace Parts {
 
-Bomb::Bomb(PartsBase *parent, const boost::shared_ptr<Diablon> &diablon, Fn8040Matrix34 *matrix)
+Bomb::Bomb(PartsBase *parent, const boost::shared_ptr<Diablon> &diablon, Matrix34 *matrix)
     : PartsBase(parent, "Bomb", diablon) {
     m_position = fn_8040FB08(matrix);
     m_radius = s_startRadius.value;
@@ -118,7 +118,7 @@ void Bomb::fn_8031E3B0() {
     effect = weakEffect.lock();
 
     if (effect.get() != 0) {
-        Fn8040Matrix34 matrix(fn_8040B034(Fn8040Vector3(m_position.x, 0.0f, m_position.z)));
+        Matrix34 matrix(fn_8040B034(Vector3(m_position.x, 0.0f, m_position.z)));
         fn_80425E68(effect.get(), matrix);
     }
 }
@@ -169,6 +169,6 @@ void Bomb::fn_8031DB8C(AttackCallbackParam &param) {}
 
 extern "C" Boss::Diablon::Parts::PartsBase *
 fn_8031DB34(Boss::Diablon::Parts::PartsBase *parent,
-            const boost::shared_ptr<Boss::Diablon::Diablon> &diablon, Fn8040Matrix34 *matrix) {
+            const boost::shared_ptr<Boss::Diablon::Diablon> &diablon, Matrix34 *matrix) {
     return new Boss::Diablon::Parts::Bomb(parent, diablon, matrix);
 }

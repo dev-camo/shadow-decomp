@@ -72,9 +72,8 @@ static const UnkWeaponModelDesc_8006465C lbl_804CD0C8 = {lbl_804CD098, 2, lbl_80
  * itself when the two are parallel (the cross product is shorter than 0.01; behaviour from the
  * body, name a placeholder). The rotation is built from half the angle (fn_8040FD8C with
  * 0.5 * angle). */
-static Fn8040Vector3 fn_801B29C4(const Fn8040Vector3 &from, const Fn8040Vector3 &to,
-                                 float maxAngle) {
-    Fn8040Vector3 axis;
+static Vector3 fn_801B29C4(const Vector3 &from, const Vector3 &to, float maxAngle) {
+    Vector3 axis;
     axis = fn_8040CFB8(from, to);
     if (axis.x * axis.x + axis.y * axis.y + axis.z * axis.z < 0.0001f) {
         return to;
@@ -85,7 +84,7 @@ static Fn8040Vector3 fn_801B29C4(const Fn8040Vector3 &from, const Fn8040Vector3 
         angle = maxAngle;
     }
 
-    Fn8040Matrix34 rotation;
+    Matrix34 rotation;
     rotation = fn_8040FD8C(fn_8040CEE8(axis), 0.5f * angle);
     return rotation * from;
 }
@@ -210,8 +209,8 @@ void AirSaucer::fn_801B6348(const UnkProbeIterator_80027374 &hit) {
     UnkProbeHit_8001E9BC *probeHit;
     UnkWorld_80021B08 *world = WorldSingleton::Instance();
     probeHit = hit.node->hit;
-    Fn8040Vector3 normal(*fn_800266D4(probeHit));
-    Fn8040Vector3 point(*fn_8001E9BC(probeHit));
+    Vector3 normal(*fn_800266D4(probeHit));
+    Vector3 point(*fn_8001E9BC(probeHit));
 
     if (m_attack.get() != 0 && fn_800C3ED4(world, hit.node) && !fn_801B67C4().expired()) {
         /* The payload is the hit's normal, which the saucer's callbacks (fn_801AF8E8,
@@ -222,7 +221,7 @@ void AirSaucer::fn_801B6348(const UnkProbeIterator_80027374 &hit) {
     }
 }
 
-void AirSaucer::SetPosition(const Fn8040Vector3 *position, const UnkRotation3 *rotation) {
+void AirSaucer::SetPosition(const Vector3 *position, const UnkRotation3 *rotation) {
     TVehicleBase::SetPosition(position, rotation);
     fn_800632E8(m_model, position, rotation);
     fn_8040CE60(&field_0x18);
@@ -230,7 +229,7 @@ void AirSaucer::SetPosition(const Fn8040Vector3 *position, const UnkRotation3 *r
     field_0x118 = m_rotation;
     fn_8040C908(&field_0x124);
     fn_8040C908(&field_0x134);
-    field_0x148 = m_position + Fn8040Vector3(0.0f, 5.0f, 0.0f);
+    field_0x148 = m_position + Vector3(0.0f, 5.0f, 0.0f);
     field_0x144.Set(6);
 }
 
@@ -313,7 +312,7 @@ void AirSaucer::Update(float dt) {
         break;
     case 5:
         field_0x100 = fn_8040CF50(field_0x18);
-        field_0xF4 = Fn8040Vector3(0.0f, 1.0f, 0.0f);
+        field_0xF4 = Vector3(0.0f, 1.0f, 0.0f);
         field_0xA0.GetPose(0, &field_0xE8, 0);
         field_0x104 = 0.25f;
         field_0x108 = 0.0f;
@@ -349,15 +348,15 @@ void AirSaucer::Update(float dt) {
         break;
     }
 
-    Fn8040Matrix34 matrix;
+    Matrix34 matrix;
     matrix = lbl_805E0720;
 
-    Fn8040Vector4 rotation(fn_8040CA10(&field_0x134, &field_0x124));
+    Quat rotation(fn_8040CA10(&field_0x134, &field_0x124));
     fn_8040B8C0(&matrix, &rotation);
 
     /* Keep the saucer within 50 degrees of upright. */
-    Fn8040Vector3 up = matrix * Fn8040Vector3(0.0f, 1.0f, 0.0f);
-    float cosine = Dot(up, Fn8040Vector3(0.0f, 1.0f, 0.0f));
+    Vector3 up = matrix * Vector3(0.0f, 1.0f, 0.0f);
+    float cosine = Dot(up, Vector3(0.0f, 1.0f, 0.0f));
     if (cosine < std::cos(DegreesToRadians(50.0f))) {
         float angle = std::acos(cosine);
         rotation = fn_8040C3EC(&lbl_805E0790, &rotation, DegreesToRadians(50.0f) / angle);
@@ -368,8 +367,8 @@ void AirSaucer::Update(float dt) {
     fn_8040B848(&matrix, field_0x118.y);
     fn_8040B884(&matrix, field_0x118.x);
     fn_8040B80C(&matrix, field_0x118.z);
-    m_rotation = fn_8040F364(matrix * Fn8040Vector3(0.0f, 0.0f, -1.0f),
-                             matrix * Fn8040Vector3(0.0f, 1.0f, 0.0f));
+    m_rotation =
+        fn_8040F364(matrix * Vector3(0.0f, 0.0f, -1.0f), matrix * Vector3(0.0f, 1.0f, 0.0f));
 
     fn_800632E8(m_model, &m_position, &m_rotation);
     fn_800632A0(m_model, dt);
@@ -379,7 +378,7 @@ void AirSaucer::Update(float dt) {
 
         ignored.push_back(fn_801B6380());
         ignored.push_back(fn_801B6350());
-        fn_800935B4(&field_0xA4, m_position, Fn8040Vector3(0.0f, -1.0f, 0.0f) * 100.0f, &ignored);
+        fn_800935B4(&field_0xA4, m_position, Vector3(0.0f, -1.0f, 0.0f) * 100.0f, &ignored);
         field_0x144.Reset(6);
     }
     fn_803563D0(&field_0xA4, 6.0f);
@@ -475,8 +474,8 @@ void AirSaucer::fn_801B115C() {
 
 void AirSaucer::fn_801B0E8C(float dt) {
     if (!field_0x144.Test(3)) {
-        Fn8040Vector3 movement = m_position - field_0x64;
-        Fn8040Vector3 position = field_0x64;
+        Vector3 movement = m_position - field_0x64;
+        Vector3 position = field_0x64;
 
         field_0x9C->fn_80333590(&position, &movement, 1, 0);
         if (field_0x9C->fn_80333518() && !fn_8000A950(dt)) {
@@ -489,7 +488,7 @@ void AirSaucer::fn_801B0E8C(float dt) {
 void AirSaucer::fn_801B0CD4(CharaColliMoveArgs &args) {
     /* The transform from the old pose (field_0x28: position field_0x0, rotation field_0xC) to the
      * new pose (field_0xC): the rider moves and turns with the saucer. */
-    Fn8040Matrix34 matrix;
+    Matrix34 matrix;
     matrix = fn_8040B034(args.field_0xC.field_0x0);
     matrix = fn_8040FFBC(matrix, &args.field_0xC.field_0xC, args.field_0xC.field_0x18);
     matrix = fn_8040FEBC(&matrix, &args.field_0x28.field_0xC, args.field_0x28.field_0x18);
@@ -501,8 +500,8 @@ void AirSaucer::fn_801B0CD4(CharaColliMoveArgs &args) {
     if (field_0x144.Test(3)) {
         field_0x64 = m_position;
     } else {
-        Fn8040Vector3 movement = m_position - field_0x64;
-        Fn8040Vector3 position = field_0x64;
+        Vector3 movement = m_position - field_0x64;
+        Vector3 position = field_0x64;
         UnkContainer_80097D98 ignored;
 
         if (args.field_0x0 != 0 && args.field_0x0->fn_803333E8() &&
@@ -540,10 +539,10 @@ void AirSaucer::fn_801B0B64(float dt) {
 
     /* Split the velocity and the acceleration into their parts along field_0xDC and across it,
      * and advance each pair with its own damping. */
-    Fn8040Vector3 velocityAcross;
-    Fn8040Vector3 velocityAlong;
-    Fn8040Vector3 accelerationAcross;
-    Fn8040Vector3 accelerationAlong;
+    Vector3 velocityAcross;
+    Vector3 velocityAlong;
+    Vector3 accelerationAcross;
+    Vector3 accelerationAlong;
     fn_8040F990(&velocityAlong, &velocityAcross, field_0x18, field_0xDC);
     fn_8040F990(&accelerationAlong, &accelerationAcross, field_0x24, field_0xDC);
     fn_800938CC(&m_position, &velocityAcross, &accelerationAcross, damping, dt);
@@ -566,25 +565,25 @@ void AirSaucer::fn_801B0910(float dt) {
     field_0x154 += 0.1f * (target - field_0x154);
     field_0x154 = Clamp(field_0x154, 0.0f, kMaxBlend);
 
-    Fn8040Vector3 goal = m_position + Fn8040Vector3(0.0f, 5.0f, 0.0f) + field_0x18 * 0.0078125f;
+    Vector3 goal = m_position + Vector3(0.0f, 5.0f, 0.0f) + field_0x18 * 0.0078125f;
     float blend = (1.0f - field_0x154) * (60.0f * dt);
     blend = Clamp(blend, 0.0f, 1.0f);
     AddVector(&field_0x148, (goal - field_0x148) * blend);
 
-    float height = Dot(goal - field_0x148, Fn8040Vector3(0.0f, 1.0f, 0.0f));
+    float height = Dot(goal - field_0x148, Vector3(0.0f, 1.0f, 0.0f));
     if (height > 2.0f) {
-        AddVector(&field_0x148, Fn8040Vector3(0.0f, 1.0f, 0.0f) * (height - 2.0f));
+        AddVector(&field_0x148, Vector3(0.0f, 1.0f, 0.0f) * (height - 2.0f));
     } else if (height < -2.0f) {
-        AddVector(&field_0x148, Fn8040Vector3(0.0f, 1.0f, 0.0f) * (2.0f + height));
+        AddVector(&field_0x148, Vector3(0.0f, 1.0f, 0.0f) * (2.0f + height));
     }
 }
 
-void AirSaucer::fn_801B073C(float dt, const Fn8040Vector3 *input) {
+void AirSaucer::fn_801B073C(float dt, const Vector3 *input) {
     if (input->x * input->x + input->y * input->y + input->z * input->z < 0.0001f) {
         return;
     }
 
-    Fn8040Vector2 angles = fn_8040F664(fn_80016284(*input));
+    Vector2 angles = fn_8040F664(fn_80016284(*input));
     float turn = dt * DegreesToRadians(250.0f);
     float rate = turn / fn_8000A980(fn_8040E99C(field_0x118.y - angles.y));
     rate *= 1.0f - field_0x154;
@@ -596,7 +595,7 @@ void AirSaucer::fn_801B073C(float dt, const Fn8040Vector3 *input) {
         boost::shared_ptr<CharInfo> rider(fn_801B67C4().lock());
 
         if (rider->field_0x5C == 1) {
-            Fn8040Vector3 lookAt = m_position + fn_8040CEE8(*input) * 300.0f;
+            Vector3 lookAt = m_position + fn_8040CEE8(*input) * 300.0f;
 
             rider->fn_801DC980(new SetLookAtPositionCommand(lookAt, 0.05f));
         }
@@ -604,13 +603,13 @@ void AirSaucer::fn_801B073C(float dt, const Fn8040Vector3 *input) {
 }
 
 void AirSaucer::fn_801B05FC(float dt) {
-    Fn8040Vector3 up;
-    Fn8040Vector3 towardsTarget;
-    up = fn_8040CEE8(Fn8040Vector3(0.0f, 5.0f, 0.0f));
+    Vector3 up;
+    Vector3 towardsTarget;
+    up = fn_8040CEE8(Vector3(0.0f, 5.0f, 0.0f));
     towardsTarget = fn_8040CEE8(field_0x148 - m_position);
-    Fn8040Vector3 axis = fn_8040CEE8(fn_8040CFB8(up, towardsTarget));
+    Vector3 axis = fn_8040CEE8(fn_8040CFB8(up, towardsTarget));
 
-    Fn8040Vector4 target;
+    Quat target;
     float cosine = Dot(up, towardsTarget);
     if (cosine >= 0.9998f) {
         target = lbl_805E0790;
@@ -624,17 +623,17 @@ void AirSaucer::fn_801B05FC(float dt) {
 }
 
 void AirSaucer::fn_801B04AC(float dt) {
-    Fn8040Vector3 up;
-    Fn8040Vector3 normal;
-    up = Fn8040Vector3(0.0f, 1.0f, 0.0f);
+    Vector3 up;
+    Vector3 normal;
+    up = Vector3(0.0f, 1.0f, 0.0f);
     if (field_0x9C->fn_80333518()) {
         normal = field_0x9C->field_0xC;
     } else {
-        normal = Fn8040Vector3(0.0f, 1.0f, 0.0f);
+        normal = Vector3(0.0f, 1.0f, 0.0f);
     }
-    Fn8040Vector3 axis = fn_8040CEE8(fn_8040CFB8(up, normal));
+    Vector3 axis = fn_8040CEE8(fn_8040CFB8(up, normal));
 
-    Fn8040Vector4 target;
+    Quat target;
     float cosine = Dot(up, normal);
     if (cosine >= 0.9998f) {
         target = lbl_805E0790;
@@ -653,11 +652,11 @@ bool AirSaucer::fn_801B03A8(float dt) {
         return false;
     }
     if (field_0xA0.AttachNearest(&m_position, &field_0x18)) {
-        Fn8040Vector3 point;
-        Fn8040Vector3 forward;
-        Fn8040Vector3 normal;
+        Vector3 point;
+        Vector3 forward;
+        Vector3 normal;
         field_0xA0.GetPose(&point, &forward, &normal);
-        Fn8040Vector3 offset = point - m_position;
+        Vector3 offset = point - m_position;
         if (Dot(normal, offset) >= 0.0f) {
             return false;
         }
@@ -671,15 +670,15 @@ bool AirSaucer::fn_801B03A8(float dt) {
 
 void AirSaucer::fn_801B0154(float dt) {
     bool settled = true;
-    Fn8040Vector3 point;
-    Fn8040Vector3 forward;
-    Fn8040Vector3 normal;
+    Vector3 point;
+    Vector3 forward;
+    Vector3 normal;
     field_0xA0.GetPose(&point, &forward, &normal);
 
     float maxTurn = dt * DegreesToRadians(360.0f);
     field_0xF4 = fn_801B29C4(field_0xF4, normal, maxTurn);
     field_0xE8 = fn_801B29C4(field_0xE8, forward, maxTurn);
-    Fn8040Vector3 side = fn_8040CFB8(field_0xE8, field_0xF4);
+    Vector3 side = fn_8040CFB8(field_0xE8, field_0xF4);
     fn_8040CE74(&field_0xF4);
     field_0xE8 = fn_8040CEE8(fn_8040CFB8(field_0xF4, side));
 
@@ -710,7 +709,7 @@ void AirSaucer::fn_801B0154(float dt) {
 }
 
 void AirSaucer::fn_801B006C(float dt) {
-    float slope = Dot(Fn8040Vector3(0.0f, 1.0f, 0.0f), field_0xE8);
+    float slope = Dot(Vector3(0.0f, 1.0f, 0.0f), field_0xE8);
     if (slope >= 0.0f) {
         field_0x100 -= dt * (100.0f * slope);
     } else {
@@ -751,8 +750,7 @@ void AirSaucer::fn_801AFB50() {
                            boost::bind(&AirSaucer::fn_801AF8E8, this, _1));
 }
 
-void AirSaucer::fn_801AFA1C(float damage, const Fn8040Vector3 *position,
-                            const Fn8040Vector3 *direction) {
+void AirSaucer::fn_801AFA1C(float damage, const Vector3 *position, const Vector3 *direction) {
     int vibration = -1;
 
     if (damage >= 1.0f) {
@@ -785,7 +783,7 @@ void AirSaucer::fn_801AF940(AttackCallbackParam &param) {
     param.field_0x50 = damage;
 
     /* The payload is the hit normal that fn_801B6348 passes. */
-    const Fn8040Vector3 *normal = static_cast<const Fn8040Vector3 *>(param.field_0x58);
+    const Vector3 *normal = static_cast<const Vector3 *>(param.field_0x58);
     if (normal != 0) {
         float facing = -Dot(fn_8040CEE8(field_0x18), *normal);
         if (facing <= 0.0f) {
@@ -811,20 +809,19 @@ void AirSaucer::fn_801AF8E8(AttackCallbackParam &param) {
         break;
     }
     /* The payload is the hit normal that fn_801B6348 passes. */
-    const Fn8040Vector3 *normal = static_cast<const Fn8040Vector3 *>(param.field_0x58);
+    const Vector3 *normal = static_cast<const Vector3 *>(param.field_0x58);
     if (normal != 0) {
         fn_801AF7B8(damage, &param.field_0x18, normal);
     }
 }
 
-void AirSaucer::fn_801AF7B8(float damage, const Fn8040Vector3 *position,
-                            const Fn8040Vector3 *normal) {
-    if (fn_8000A980(Dot(*normal, Fn8040Vector3(0.0f, 1.0f, 0.0f))) > 0.087f) {
+void AirSaucer::fn_801AF7B8(float damage, const Vector3 *position, const Vector3 *normal) {
+    if (fn_8000A980(Dot(*normal, Vector3(0.0f, 1.0f, 0.0f))) > 0.087f) {
         return;
     }
 
-    Fn8040Vector3 across;
-    fn_8040F990(0, &across, fn_8040CEE8(field_0x18), Fn8040Vector3(0.0f, 1.0f, 0.0f));
+    Vector3 across;
+    fn_8040F990(0, &across, fn_8040CEE8(field_0x18), Vector3(0.0f, 1.0f, 0.0f));
     if (fn_8040CF2C(across) < 0.1f) {
         return;
     }

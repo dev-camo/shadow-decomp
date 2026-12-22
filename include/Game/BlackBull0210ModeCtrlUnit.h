@@ -30,7 +30,7 @@
  * around the origin in steps of 45 degrees starting from +z; defined in
  * BlackBull0210ModeCtrlUnit.cpp. WAIT, CHASE and ESCAPE store the index in the variables'
  * field_0x18C and copy the point to field_0xFC, with the height of field_0x108. */
-extern Fn8040Vector3 lbl_80583CC8[8];
+extern Vector3 lbl_80583CC8[8];
 
 /* Picks the point opposite the boss's current angle (field_0x11C), or, at or below half health, the
  * corner of the quarter it is in, and resets the counter that GET_COMBO and GET_ATK compare

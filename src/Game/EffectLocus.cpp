@@ -238,10 +238,10 @@ void EffectLocus::fn_8042BD8C() {
 }
 
 void EffectLocus::fn_8042B938(float deltaTime) {
-    Fn8040Matrix34 current;
-    Fn8040Vector4 previousRotation;
-    Fn8040Vector4 currentRotation;
-    Fn8040Vector3 scale;
+    Matrix34 current;
+    Quat previousRotation;
+    Quat currentRotation;
+    Vector3 scale;
     if ((m_definitionFlags & 0x800) != 0) {
         fn_8040C148(&current, &lbl_805E0720);
     } else {
@@ -289,7 +289,7 @@ void EffectLocus::fn_8042B938(float deltaTime) {
                     break;
                 }
             }
-            Fn8040Matrix34 *previous;
+            Matrix34 *previous;
             if (m_tail != 0) {
                 previous = &m_tail->m_transform;
             } else {

@@ -395,7 +395,7 @@ void EffectParticle::fn_804272E8(float deltaTime) {
         default: {
             particle->m_position = m_previousTranslation;
             //! @bug The original copies all three components after setting only y.
-            Fn8040Vector3 velocity;
+            Vector3 velocity;
 #ifndef SHADOW_MATCHING
             // Use the same vertical velocity as the box emitter in portable builds.
             velocity.x = 0.0f;

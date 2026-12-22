@@ -48,15 +48,14 @@ UnkLookFrontState_801C557C::UnkLookFrontState_801C557C()
  * Each turn is skipped when its angle counts as 0. Otherwise the angle is multiplied by 1 when the
  * y (first turn) or x (second turn) of the cross product of the two directions (field_0x18's
  * first) is above 0, and by -1 otherwise. */
-void UnkLookFrontState_801C557C::fn_801C5330(const Fn8040Vector3 *target, float maxYaw,
-                                             float maxPitch) {
+void UnkLookFrontState_801C557C::fn_801C5330(const Vector3 *target, float maxYaw, float maxPitch) {
     if (!fn_8000B044(fn_8040CF50(*target))) {
-        Fn8040Vector3 flatTarget(*target);
+        Vector3 flatTarget(*target);
 
         flatTarget.y = 0.0f;
         fn_8040CE74(&flatTarget);
 
-        Fn8040Vector3 flatDirection(field_0x18);
+        Vector3 flatDirection(field_0x18);
 
         flatDirection.y = 0.0f;
         fn_8040CE74(&flatDirection);
@@ -70,19 +69,19 @@ void UnkLookFrontState_801C557C::fn_801C5330(const Fn8040Vector3 *target, float 
             angle = maxYaw;
         }
         if (!fn_8000B044(angle)) {
-            Fn8040Vector3 axis = fn_8040CFB8(flatDirection, flatTarget);
+            Vector3 axis = fn_8040CFB8(flatDirection, flatTarget);
 
             axis.y = axis.y > 0.0f ? 1.0f : -1.0f;
             angle *= axis.y;
             field_0x18 = fn_8040D0AC(field_0x18, angle);
         }
 
-        Fn8040Vector3 sideTarget(*target);
+        Vector3 sideTarget(*target);
 
         sideTarget.x = 0.0f;
         fn_8040CE74(&sideTarget);
 
-        Fn8040Vector3 sideDirection(field_0x18);
+        Vector3 sideDirection(field_0x18);
 
         sideDirection.x = 0.0f;
         fn_8040CE74(&sideDirection);
@@ -94,7 +93,7 @@ void UnkLookFrontState_801C557C::fn_801C5330(const Fn8040Vector3 *target, float 
             angle = maxPitch;
         }
         if (!fn_8000B044(angle)) {
-            Fn8040Vector3 axis = fn_8040CFB8(sideDirection, sideTarget);
+            Vector3 axis = fn_8040CFB8(sideDirection, sideTarget);
 
             axis.x = axis.x > 0.0f ? 1.0f : -1.0f;
             angle *= axis.x;
@@ -117,32 +116,32 @@ void UnkLookFrontState_801C557C::fn_801C51D4(CameraModeLookFront *mode,
                     arg2 * DegreesToRadians(field_0x10));
     }
 
-    Fn8040Vector3 ahead(field_0x18);
+    Vector3 ahead(field_0x18);
 
     fn_8040CE38(&ahead, field_0x0);
 
-    Fn8040Vector3 end = ahead + player->m_position;
-    Fn8040Vector3 raised = fn_80079698(player.get());
+    Vector3 end = ahead + player->m_position;
+    Vector3 raised = fn_80079698(player.get());
 
     fn_8040CE74(&raised);
     fn_8040CE38(&raised, field_0x8);
     AddVector(&raised, player->m_position);
 
-    Fn8040Vector3 back = raised - end;
+    Vector3 back = raised - end;
 
     fn_8040CE74(&back);
     fn_8040CE38(&back, field_0x4);
 
-    const Fn8040Vector3 &start = back + raised;
+    const Vector3 &start = back + raised;
 
     fn_8000A5D4(&mode->m_points, &start, &end);
 }
 
-Fn8040Vector2 UnkCameraModeParams_8000EBB0::fn_801C51C0() const {
-    return Fn8040Vector2(field_0x0.field_0x1C, field_0x0.field_0x20);
+Vector2 UnkCameraModeParams_8000EBB0::fn_801C51C0() const {
+    return Vector2(field_0x0.field_0x1C, field_0x0.field_0x20);
 }
 
-Fn8040Vector2 UnkCameraModeParams_8000EBB0::fn_801C5194() const {
+Vector2 UnkCameraModeParams_8000EBB0::fn_801C5194() const {
     return fn_801C51C0();
 }
 
@@ -195,7 +194,7 @@ void CameraModeLookFront::UnkSlot2(SonicteamUSA::System::Camera::CameraRequest *
         }
         fn_8040CE74(&field_0xAC->field_0x18);
     } else {
-        field_0xAC->field_0x18 = Fn8040Vector3(0.0f, 0.0f, -1.0f);
+        field_0xAC->field_0x18 = Vector3(0.0f, 0.0f, -1.0f);
     }
 }
 

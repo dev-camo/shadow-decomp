@@ -56,12 +56,12 @@ class WallJump : public Behavior {
     /* Probes along normalized jumpDir scaled by 80.0f * (1.0f / dot(dir, wallNormal)) from player
      * position via fn_800925FC. jumpDir must not be perpendicular to wallNormal (unchecked
      * division by dot(dir, wallNormal)). */
-    bool fn_80092694(const Fn8040Vector3 &wallNormal, const Fn8040Vector3 &jumpDir);
+    bool fn_80092694(const Vector3 &wallNormal, const Vector3 &jumpDir);
     /* Casts a segment from pos to pos + offset via fn_800979E8 and returns whether the hit
      * attribute shares a bit with lbl_805E4514. When fn_800979E8 finds no usable hit, attr is
      * read uninitialized in the matching build (as in the original) and zero-initialized in
      * portable builds. */
-    bool fn_800925FC(const Fn8040Vector3 &pos, const Fn8040Vector3 &offset);
+    bool fn_800925FC(const Vector3 &pos, const Vector3 &offset);
     /* Collision callback registered on m_player->field_0x68: when the hit normal opposes m_prevVel
      * (dot <= 0.0f), transitions to WallHang (id 0xD) if flag 0 is clear and the hit attribute
      * clears lbl_805E4518 and shares a bit with lbl_805E4514, otherwise transitions to behaviour 2.
@@ -69,8 +69,8 @@ class WallJump : public Behavior {
      * (unchecked). */
     void fn_80092500(CollisionEventArgs &event);
 
-    /* 0x1C */ Fn8040Vector3 m_jumpDir;
-    /* 0x28 */ Fn8040Vector3 m_prevVel;
+    /* 0x1C */ Vector3 m_jumpDir;
+    /* 0x28 */ Vector3 m_prevVel;
     /* 0x34 */ int field_0x34;
     /* 0x38 */ float m_timer;
 };

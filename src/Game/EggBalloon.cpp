@@ -248,7 +248,7 @@ void SetEggBalloon::Update(float dt) {
 
 void SetEggBalloon::UpdateModelMatrix() {
     if (m_model.get() != 0) {
-        Fn8040Matrix34 matrix;
+        Matrix34 matrix;
 
         fn_8015CEA0(m_charInfo.get(), &matrix);
         m_model->fn_801633DC(&matrix);
@@ -261,7 +261,7 @@ void SetEggBalloon::UpdateModelMatrix() {
     }
 
     if (field_0x24.get() != 0) {
-        Fn8040Vector3 position(m_charInfo->m_position);
+        Vector3 position(m_charInfo->m_position);
 
         position.y += -105.0f;
         fn_802B44C8(field_0x24.get(), &position);
@@ -270,7 +270,7 @@ void SetEggBalloon::UpdateModelMatrix() {
     for (int i = 0; i < 6; i++) {
         if (m_targets[i].get() != 0) {
             RwMatrix *ltm = RwFrameGetLTM(m_aimFrames[i]);
-            Fn8040Vector3 position(ltm->pos.x, ltm->pos.y, ltm->pos.z);
+            Vector3 position(ltm->pos.x, ltm->pos.y, ltm->pos.z);
 
             fn_800CCE38(m_targets[i].get(), position);
         }
@@ -468,7 +468,7 @@ void SetEggBalloon::Aim() {
 }
 
 void SetEggBalloon::AimAt(int first, int last) {
-    Fn8040Vector3 target(0.0f, 0.0f, 0.0f);
+    Vector3 target(0.0f, 0.0f, 0.0f);
     boost::weak_ptr<CharInfo> nearest =
         fn_800A8A7C(UnkManager_80074194::Instance(), &m_charInfo->m_position);
 
@@ -489,7 +489,7 @@ void SetEggBalloon::AimAt(int first, int last) {
 
     for (int i = first; i < last; i++) {
         RwMatrix *ltm = RwFrameGetLTM(m_sightFrames[i]);
-        Fn8040Matrix34 matrix;
+        Matrix34 matrix;
 
         matrix.values[0][0] = ltm->right.x;
         matrix.values[0][1] = ltm->up.x;
@@ -504,7 +504,7 @@ void SetEggBalloon::AimAt(int first, int last) {
         matrix.values[2][2] = ltm->at.z;
         matrix.values[2][3] = ltm->pos.z;
 
-        Fn8040Vector3 local = fn_8040BEF8(&matrix) * target;
+        Vector3 local = fn_8040BEF8(&matrix) * target;
         UnkRotation3 angles = fn_8040F7F8(&local);
 
         if (angles.y < minY) {
@@ -646,8 +646,8 @@ void SetEggBalloon::OnCommand(CharCommand &command) {
 float SetEggBalloon::Drop() {
     if (m_dropFrames[0] != 0) {
         RwMatrix *ltm = RwFrameGetLTM(m_dropFrames[0]);
-        Fn8040Vector3 position(ltm->pos.x, ltm->pos.y, ltm->pos.z);
-        Fn8040Vector3 direction(0.0f, -1.0f, 0.0f);
+        Vector3 position(ltm->pos.x, ltm->pos.y, ltm->pos.z);
+        Vector3 direction(0.0f, -1.0f, 0.0f);
         UnkParams_80145B58 params;
 
         params.field_0x0 = position;
@@ -685,8 +685,8 @@ float SetEggBalloon::FireShots() {
 
             fn_80482504(&forward, &forward, ltm);
 
-            Fn8040Vector3 position(origin.x, origin.y, origin.z);
-            Fn8040Vector3 direction(forward.x, forward.y, forward.z);
+            Vector3 position(origin.x, origin.y, origin.z);
+            Vector3 direction(forward.x, forward.y, forward.z);
             UnkParams_80051D10 params(boost::weak_ptr<CharInfo>(m_charInfo), 1, position,
                                       direction);
             fn_80051C34(0x11, params);

@@ -72,7 +72,7 @@ class FlyerCommonBase : public EnemyFlyerCommon {
     /* Gets the position at field_0x2EC along the path into position (0x80193434; behaviour from
      * its body, name a placeholder). Its one caller (0x80181CA0) ignores any result, so it
      * returns nothing (inferred). */
-    void fn_80193434(Fn8040Vector3 *position);
+    void fn_80193434(Vector3 *position);
     /* The update while the enemy follows its path (0x80193460; behaviour from its body, name a
      * placeholder). Both callers pass the float at 0x20 of their AI object; dt as the frame time
      * is inferred from its uses as a multiplier of field_0x2E0 (the speed, inferred) and of
@@ -120,7 +120,7 @@ class FlyerCommonBase : public EnemyFlyerCommon {
     /* What fn_80193460 adds to the enemy's vector from fn_80181F0C: in state 0 the step towards
      * the path; on the change to state 1 it is normalised, and from then on it is added times
      * field_0x2E0 and dt. */
-    /* 0x300 */ Fn8040Vector3 field_0x300;
+    /* 0x300 */ Vector3 field_0x300;
     /* Cleared by the constructor; set to 1 by FlyerCommonAI's path state on entry and cleared on
      * exit. */
     /* 0x30C */ unsigned char field_0x30C;

@@ -348,7 +348,7 @@ void PowerDeviceNaked::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
 
 void PowerDeviceNaked::UpdateModelMatrix() {
     if (m_model.get() != 0 && m_coreModel.get() != 0) {
-        Fn8040Matrix34 matrix;
+        Matrix34 matrix;
 
         fn_8040C148(&matrix, &lbl_805E0720);
         fn_8040B59C(&matrix, m_charInfo->m_position);
@@ -356,14 +356,14 @@ void PowerDeviceNaked::UpdateModelMatrix() {
         m_model->fn_801633DC(&matrix);
         m_coreModel->fn_801633DC(&matrix);
 
-        Fn8040Vector3 objectPosition = m_charInfo->m_position;
+        Vector3 objectPosition = m_charInfo->m_position;
         objectPosition.y += s_objectHeight.value;
         fn_800CCE38(m_object.get(), objectPosition);
 
         if (m_object2.get() != 0) {
-            Fn8040Vector3 above(0.0f, s_object2Height.value, 0.0f);
+            Vector3 above(0.0f, s_object2Height.value, 0.0f);
 
-            const Fn8040Vector3 &object2Position = above + m_charInfo->m_position;
+            const Vector3 &object2Position = above + m_charInfo->m_position;
             fn_802B44C8(m_object2.get(), &object2Position);
         }
     }

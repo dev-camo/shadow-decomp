@@ -107,7 +107,7 @@ void EnemyAIState_EnemyWalkerAI_WaitAction_Standing::Update() {
     case 0:
         if (m_ai->field_0x74->fn_8019AD0C()) {
             m_ai->field_0x24++;
-            Fn8040Vector3 forward(0.0f, 0.0f, -1.0f);
+            Vector3 forward(0.0f, 0.0f, -1.0f);
             forward = fn_8040D0AC(forward, m_ai->m_enemy->field_0x60.y);
             fn_8019B0B0(m_ai->m_enemy, &forward);
         }
@@ -171,7 +171,7 @@ void EnemyAIState_EnemyWalkerAI_WaitAction_Moving::Update() {
     case 1:
         if (m_ai->field_0x74->fn_8019AD0C() || m_ai->IsTimeUp()) {
             m_ai->field_0x24 = 2;
-            Fn8040Vector3 forward(0.0f, 0.0f, -1.0f);
+            Vector3 forward(0.0f, 0.0f, -1.0f);
             forward = fn_8040D0AC(forward, m_ai->m_enemy->field_0x60.y);
             fn_8019B0B0(m_ai->m_enemy, &forward);
         }
@@ -226,7 +226,7 @@ void EnemyAIState_EnemyWalkerAI_Caution::Enter() {
 void EnemyAIState_EnemyWalkerAI_Caution::Update() {
     fn_8019B0B0(m_ai->m_enemy, m_ai->field_0x38.fn_8019F65C());
     m_ai->m_enemy->fn_8019ABF4();
-    const Fn8040Vector3 *position = m_ai->fn_8017C3C8();
+    const Vector3 *position = m_ai->fn_8017C3C8();
     if (!m_ai->m_enemy->m_boundary.fn_801A68C0(*position)) {
         m_ai->fn_8019D428();
     } else if (m_ai->IsTimeUp()) {

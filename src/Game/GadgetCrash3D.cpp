@@ -110,15 +110,15 @@ UnkEffectParams_8015F4AC::operator=(const UnkEffectParams_8015F4AC &other) {
 }
 
 void UnkEffectParams_8015F4AC::fn_8015F358() {
-    Fn8040Vector3 start;
-    Fn8040Vector3 end;
+    Vector3 start;
+    Vector3 end;
     start = end = field_0x4;
     end.y -= 1000.0f;
 
     Line segment(start, end);
     CollisionResultList *hits = fn_80021FE4(ProbeWorldSingleton::Instance(), &segment, 1, 0, 0, 0);
     if (hits != 0 && hits->Size() > 0) {
-        Fn8040Vector3 point(*fn_8001E9BC(hits->fn_8002735C()->hit));
+        Vector3 point(*fn_8001E9BC(hits->fn_8002735C()->hit));
         field_0x28 = point.y;
         delete hits;
     }
@@ -239,10 +239,10 @@ void TObjEffCrash3D::Update(float) {
  * kind keeps the rotation and stays at the origin. The velocity points away from the origin with
  * length speed (zero at the origin). Then it clones clump, puts the clone in its world and passes
  * arg5 to fn_800389F8 for it; without a clone the task finishes at once. */
-TObjEffCrash3DChildObj::TObjEffCrash3DChildObj(Task *parent, const Fn8040Vector3 *origin,
-                                               const Fn8040Vector3 *rotation, RpClump *clump,
-                                               float speed, int kind, float height, float groundY,
-                                               s16 arg5, int rotationOrder)
+TObjEffCrash3DChildObj::TObjEffCrash3DChildObj(Task *parent, const Vector3 *origin,
+                                               const Vector3 *rotation, RpClump *clump, float speed,
+                                               int kind, float height, float groundY, s16 arg5,
+                                               int rotationOrder)
     : Task(parent) {
     m_name = s_name;
     m_position = *origin;
@@ -267,7 +267,7 @@ TObjEffCrash3DChildObj::TObjEffCrash3DChildObj(Task *parent, const Fn8040Vector3
         float yaw = 90.0f * (36.0f * (2.0f * (random - 0.5f))) * (lbl_805FAD38 / 180.0f);
         m_rotation.y = rotation->y + yaw;
         m_rotation.z = 0.0f;
-        Fn8040Matrix34 matrix;
+        Matrix34 matrix;
         fn_8040B6F8(&matrix);
         fn_8040B59C(&matrix, m_position);
         fn_8040B848(&matrix, rotation->y);
@@ -279,7 +279,7 @@ TObjEffCrash3DChildObj::TObjEffCrash3DChildObj(Task *parent, const Fn8040Vector3
         angle = 30.0f * (2.0f * (random - 0.5f)) * (lbl_805FAD38 / 180.0f);
         random = s_random->fn_8040CB58();
         fn_8040B884(&matrix, angle + 16384.0f * (180.0f * (random - 0.5f)));
-        Fn8040Vector3 offset(0.0f, height, 0.0f);
+        Vector3 offset(0.0f, height, 0.0f);
         m_position = matrix * offset;
         break;
     }
@@ -289,19 +289,19 @@ TObjEffCrash3DChildObj::TObjEffCrash3DChildObj(Task *parent, const Fn8040Vector3
         random = s_random->fn_8040CB58();
         m_rotation.y = 360.0f * (2.0f * (random - 0.5f)) * (lbl_805FAD38 / 180.0f);
         m_rotation.z = 0.0f;
-        Fn8040Matrix34 matrix = fn_8040B034(m_position);
+        Matrix34 matrix = fn_8040B034(m_position);
         fn_8040B848(&matrix, rotation->y);
         random = s_random->fn_8040CB58();
         fn_8040B848(&matrix, 360.0f * (2.0f * (random - 0.5f)) * (lbl_805FAD38 / 180.0f));
         random = s_random->fn_8040CB58();
         fn_8040B884(&matrix, 360.0f * (2.0f * (random - 0.5f)) * (lbl_805FAD38 / 180.0f));
-        Fn8040Vector3 offset(0.0f, height, 0.0f);
+        Vector3 offset(0.0f, height, 0.0f);
         m_position = matrix * offset;
         break;
     }
     }
 
-    Fn8040Vector3 direction = m_position - *origin;
+    Vector3 direction = m_position - *origin;
     float length = fn_8040CF50(direction);
     fn_8040CE38(&direction, length > 0.0f ? speed / length : 0.0f);
     m_velocity = direction;
@@ -515,10 +515,9 @@ static RpAtomic *fn_8015E17C(RpAtomic *atomic, void *frame) {
  * from origin with length speed, plus velocityOffset; within 0.01 of the origin it is
  * velocityOffset with speed added to its y. The time is the given one, or a random one when that
  * is 0. */
-TObjEffCrash3DRChildObj::TObjEffCrash3DRChildObj(Task *parent, const Fn8040Vector3 *origin,
-                                                 const Fn8040Vector3 *rotation,
-                                                 Fn8040Vector3 *velocityOffset,
-                                                 const Fn8040Vector3 *scale, RwFrame *frame,
+TObjEffCrash3DRChildObj::TObjEffCrash3DRChildObj(Task *parent, const Vector3 *origin,
+                                                 const Vector3 *rotation, Vector3 *velocityOffset,
+                                                 const Vector3 *scale, RwFrame *frame,
                                                  RpAtomic *atomic, float speed, float groundY,
                                                  u8 bounce, s16 time, int rotationOrder)
     : Task(parent) {
@@ -547,7 +546,7 @@ TObjEffCrash3DRChildObj::TObjEffCrash3DRChildObj(Task *parent, const Fn8040Vecto
     random = s_random->fn_8040CB58();
     m_angularVelocity.z = (2.0f * random - 1.0f) * (lbl_805FAD38 / 180.0f);
 
-    Fn8040Matrix34 matrix = fn_8040B034(*origin);
+    Matrix34 matrix = fn_8040B034(*origin);
     switch (m_rotationOrder) {
     case 0:
         fn_8040B80C(&matrix, rotation->z);
@@ -567,11 +566,11 @@ TObjEffCrash3DRChildObj::TObjEffCrash3DRChildObj(Task *parent, const Fn8040Vecto
     }
     fn_8040B790(&matrix, m_scale);
     fn_8040BAC4(&matrix, fn_800635A4(&frame->modelling));
-    Fn8040Vector3 point(0.0f, 0.0f, 0.0f);
+    Vector3 point(0.0f, 0.0f, 0.0f);
     m_position = matrix * point;
     m_rotation = *rotation;
 
-    Fn8040Vector3 direction = m_position - *origin;
+    Vector3 direction = m_position - *origin;
     float length = fn_8040CF50(direction);
     if (length <= 0.01f) {
         direction.x = velocityOffset->x;

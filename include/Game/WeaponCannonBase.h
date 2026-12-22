@@ -31,7 +31,7 @@ class WeaponCannonBase : public WeaponBase {
     virtual ~WeaponCannonBase();
     /* Also passes position and rotation to fn_800632E8 of the model when there is one
      * (0x8005E130). */
-    virtual void fn_8005CFF0(const Fn8040Vector3 *position, const UnkRotation3 *rotation);
+    virtual void fn_8005CFF0(const Vector3 *position, const UnkRotation3 *rotation);
     /* Clears field_0x38 and passes dt to fn_800632A0 of the model when there is one
      * (0x8005E0FC). */
     virtual void Update(float dt);

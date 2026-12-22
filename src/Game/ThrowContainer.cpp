@@ -20,7 +20,7 @@
 static const float s_radius = UnkStartupFloat_800E2570(5.0f).value;
 static const float s_vacuumedRange = UnkStartupFloat_800E2570(600.0f).value;
 /* The acceleration of a container that fn_8027B3E8 creates. */
-static const Fn8040Vector3 s_noAcceleration(0.0f, 0.0f, 0.0f);
+static const Vector3 s_noAcceleration(0.0f, 0.0f, 0.0f);
 
 namespace ThrowContainer {
 
@@ -30,9 +30,9 @@ class Container : public ThrowObject {
      * and z angles, in that order, to m_rotation, which starts as the identity. */
     Container(const boost::weak_ptr<CharInfo> &owner,
               const boost::shared_ptr<GadgetModelInfo> &model, int modelIndex, int select,
-              int value, const Fn8040Vector3 *position, const UnkRotation3 *angles,
-              const Fn8040Vector3 *velocity, const Fn8040Vector3 &acceleration, int eventId,
-              float spin, float scale, float range);
+              int value, const Vector3 *position, const UnkRotation3 *angles,
+              const Vector3 *velocity, const Vector3 &acceleration, int eventId, float spin,
+              float scale, float range);
     virtual ~Container();
     /* ThrowObject's update; then turns m_rotation about its x axis by m_spin * dt, places the
      * model (UpdateModel) and, when there is a model, passes dt to its fn_80162FB0. */
@@ -52,7 +52,7 @@ class Container : public ThrowObject {
     /* 0x38 */ int m_modelIndex;
     /* 0x3C */ int m_select;
     /* 0x40 */ int m_value;
-    /* 0x44 */ Fn8040Matrix34 m_rotation;
+    /* 0x44 */ Matrix34 m_rotation;
     /* 0x74 */ float m_spin;
     /* 0x78 */ float m_scale;
     /* 0x7C */ int m_eventId;
@@ -61,9 +61,9 @@ CHECK_SIZEOF(Container, 0x80);
 
 Container::Container(const boost::weak_ptr<CharInfo> &owner,
                      const boost::shared_ptr<GadgetModelInfo> &model, int modelIndex, int select,
-                     int value, const Fn8040Vector3 *position, const UnkRotation3 *angles,
-                     const Fn8040Vector3 *velocity, const Fn8040Vector3 &acceleration, int eventId,
-                     float spin, float scale, float range)
+                     int value, const Vector3 *position, const UnkRotation3 *angles,
+                     const Vector3 *velocity, const Vector3 &acceleration, int eventId, float spin,
+                     float scale, float range)
     : ThrowObject(owner, *position, *velocity, acceleration, s_radius, range),
       m_rotation(lbl_805E0720) {
     m_model = model;
@@ -85,7 +85,7 @@ Container::~Container() {}
 void Container::Update(float dt) {
     ThrowObject::Update(dt);
 
-    Fn8040Matrix34 turn = lbl_805E0720;
+    Matrix34 turn = lbl_805E0720;
 
     fn_8040B884(&turn, m_spin * dt);
 
@@ -105,7 +105,7 @@ void Container::OnRangeOver() {
 }
 
 void Container::OnHit() {
-    Fn8040Vector3 position = GetPosition();
+    Vector3 position = GetPosition();
     UnkRotation3 angles(0.0f, 0.0f, 0.0f);
 
     fn_800494F8(&angles, &m_rotation);
@@ -120,8 +120,8 @@ void Container::OnHit() {
 
 void Container::UpdateModel() {
     if (m_model.get() != 0) {
-        Fn8040Vector3 position = GetPosition();
-        Fn8040Matrix34 matrix(fn_8040B034(position));
+        Vector3 position = GetPosition();
+        Matrix34 matrix(fn_8040B034(position));
 
         matrix = fn_8001E044(matrix, m_rotation);
         fn_8040B720(&matrix, m_scale, m_scale, m_scale);
@@ -134,8 +134,8 @@ void Container::UpdateModel() {
 
 void fn_8027B3E8(const boost::weak_ptr<CharInfo> &owner,
                  const boost::shared_ptr<GadgetModelInfo> &model, int modelIndex, int select,
-                 int value, const Fn8040Vector3 &position, const UnkRotation3 *angles,
-                 const Fn8040Vector3 *velocity, int eventId, float spin, float scale) {
+                 int value, const Vector3 &position, const UnkRotation3 *angles,
+                 const Vector3 *velocity, int eventId, float spin, float scale) {
     ThrowContainer::Container *container = new ThrowContainer::Container(
         owner, model, modelIndex, select, value, &position, angles, velocity, s_noAcceleration,
         eventId, spin, scale, s_vacuumedRange);
@@ -145,9 +145,9 @@ void fn_8027B3E8(const boost::weak_ptr<CharInfo> &owner,
 
 void fn_8027B338(const boost::weak_ptr<CharInfo> &owner,
                  const boost::shared_ptr<GadgetModelInfo> &model, int modelIndex, int select,
-                 int value, const Fn8040Vector3 *position, const UnkRotation3 *angles,
-                 const Fn8040Vector3 *velocity, const Fn8040Vector3 &acceleration, int eventId,
-                 float spin, float scale, float range) {
+                 int value, const Vector3 *position, const UnkRotation3 *angles,
+                 const Vector3 *velocity, const Vector3 &acceleration, int eventId, float spin,
+                 float scale, float range) {
     new ThrowContainer::Container(owner, model, modelIndex, select, value, position, angles,
                                   velocity, acceleration, eventId, spin, scale, range);
 }

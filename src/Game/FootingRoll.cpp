@@ -63,8 +63,7 @@ void FootingRoll::UpdateBody(float dt) {
                 float phase = m_moveTimer / m_params.moveSec;
                 float wave = std::cos(phase * lbl_805FAD38);
                 float fraction = 0.5f * (1.0f - wave);
-                Fn8040Vector3 move(m_params.moveLengthX, m_params.moveLengthY,
-                                   m_params.moveLengthZ);
+                Vector3 move(m_params.moveLengthX, m_params.moveLengthY, m_params.moveLengthZ);
 
                 fn_800C9F14(m_owner, &m_charInfo->m_position);
                 /* The forward leg calls the out-of-line copy of operator* (an argument of the
@@ -143,11 +142,11 @@ void FootingRoll::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
 
     /* Draws debug lines along the move and along the turning axis: the move line in the shared
      * debug colour and the axis line in a colour chosen by the axis (behaviour inferred). */
-    Fn8040Vector3 axis;
+    Vector3 axis;
 
     Line moveLine(m_charInfo->m_position,
-                  m_charInfo->m_position + Fn8040Vector3(m_params.moveLengthX, m_params.moveLengthY,
-                                                         m_params.moveLengthZ));
+                  m_charInfo->m_position +
+                      Vector3(m_params.moveLengthX, m_params.moveLengthY, m_params.moveLengthZ));
 
     fn_802E0AA0(moveLine, lbl_805F06D8, 5.0f);
 
@@ -198,7 +197,7 @@ void FootingRoll::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
 }
 
 void FootingRoll::UpdateModelMatrix() {
-    Fn8040Matrix34 rotation;
+    Matrix34 rotation;
 
     fn_8040C148(&rotation, &lbl_805E0720);
     fn_800C9ED4(m_owner, &m_charInfo->m_rotation);
@@ -220,7 +219,7 @@ void FootingRoll::UpdateModelMatrix() {
     }
     fn_800494F8(&m_charInfo->m_rotation, &rotation);
 
-    Fn8040Matrix34 matrix;
+    Matrix34 matrix;
 
     fn_8040C148(&matrix, &lbl_805E0720);
     fn_8040B59C(&matrix, m_charInfo->m_position);

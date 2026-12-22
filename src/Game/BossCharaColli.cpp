@@ -103,7 +103,7 @@ void UnkBossCharaColliImpl_8017956C::Update(float arg) {
 
     const UnkBossParamRecord3 *sphereRecord = m_param->field_0x4->field_0x1C;
     if (sphereRecord != 0) {
-        Fn8040Matrix34 matrix;
+        Matrix34 matrix;
         UnkProbeHit_8001E9BC *hit;
 
         fn_8040C148(&matrix, &lbl_805E0720);
@@ -112,20 +112,20 @@ void UnkBossCharaColliImpl_8017956C::Update(float arg) {
         fn_8040B848(&matrix, m_param->m_charInfo->m_rotation.y);
         fn_8040B884(&matrix, m_param->m_charInfo->m_rotation.x);
 
-        Fn8040Vector3 center = matrix * *sphereRecord->field_0x0;
+        Vector3 center = matrix * *sphereRecord->field_0x0;
         UnkSphere_80021C04 sphere(&center, sphereRecord->field_0x4);
         CollisionResultList *hits =
             fn_80021CA4(ProbeWorldSingleton::Instance(), &sphere, 1, 4, 0, 0, 0);
 
         if (hits != 0) {
-            Fn8040Vector3 push(lbl_805E07A0);
+            Vector3 push(lbl_805E07A0);
             UnkProbeIterator_80027374 iterator;
 
             for (iterator = hits->fn_8001EE04(); iterator != hits->fn_8001EDEC();
                  fn_80027374(&iterator, 0)) {
                 hit = iterator.node->hit;
                 if (hit != 0) {
-                    Fn8040Vector3 normal(*fn_8001E9C4(hit));
+                    Vector3 normal(*fn_8001E9C4(hit));
 
                     fn_8040CE38(&normal, -fn_8001E9E8(&hit->field_0xC));
                     AddVector(&push, normal);

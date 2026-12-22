@@ -59,7 +59,7 @@ namespace Vehicle {
 Walker::Walker(int type) : TVehicleBase(type), m_cannon(0), m_model(0) {
     field_0xA4.fn_801B4DD0(this);
     fn_8040CE60(&field_0xF8);
-    field_0xEC = Fn8040Vector3(0.0f, 1.0f, 0.0f);
+    field_0xEC = Vector3(0.0f, 1.0f, 0.0f);
     field_0x108 = 0.0f;
     field_0xA8 = new UnkObject_8033377C(this);
 }
@@ -78,16 +78,16 @@ Walker::~Walker() {
     }
 }
 
-void Walker::GetPosition(Fn8040Vector3 *position, UnkRotation3 *rotation) {
+void Walker::GetPosition(Vector3 *position, UnkRotation3 *rotation) {
     if (m_model != 0) {
-        Fn8040Matrix34 *frame = m_model->fn_8020E1F4(1);
+        Matrix34 *frame = m_model->fn_8020E1F4(1);
 
         if (position != 0) {
             *position = fn_8040FB08(frame);
         }
         if (rotation != 0) {
-            Fn8040Vector3 up = fn_8040B618(*frame, Fn8040Vector3(0.0f, 1.0f, 0.0f));
-            Fn8040Vector3 forward = fn_8040B618(*frame, Fn8040Vector3(0.0f, 0.0f, 1.0f));
+            Vector3 up = fn_8040B618(*frame, Vector3(0.0f, 1.0f, 0.0f));
+            Vector3 forward = fn_8040B618(*frame, Vector3(0.0f, 0.0f, 1.0f));
 
             *rotation = fn_8040F5F4(&forward, &up, 2);
         }
@@ -183,7 +183,7 @@ void Walker::OnCommand(CharCommand *command) {
 
 void Walker::fn_801B6348(const UnkProbeIterator_80027374 &hit) {}
 
-void Walker::SetPosition(const Fn8040Vector3 *position, const UnkRotation3 *rotation) {
+void Walker::SetPosition(const Vector3 *position, const UnkRotation3 *rotation) {
     TVehicleBase::SetPosition(position, rotation);
     fn_801ACAB0(0.0f);
     field_0x64 = m_position;
@@ -258,7 +258,7 @@ void Walker::Update(float dt) {
 
         ignored.push_back(fn_801B6380());
         ignored.push_back(fn_801B6350());
-        fn_800935B4(&field_0xAC, m_position, Fn8040Vector3(0.0f, -1.0f, 0.0f) * 200.0f, &ignored);
+        fn_800935B4(&field_0xAC, m_position, Vector3(0.0f, -1.0f, 0.0f) * 200.0f, &ignored);
         field_0x104.Reset(7);
     }
     fn_803563D0(&field_0xAC, 8.0f);
@@ -282,8 +282,8 @@ void Walker::Update(float dt) {
             static_cast<Effect *>(field_0x74)->fn_8034F1D0(m_model->fn_8020E1F4(0));
         }
         if (fn_801B6938() == 6) {
-            fn_80221BA8(m_position + Fn8040Vector3(0.0f, 10.0f, 0.0f), m_rotation,
-                        Fn8040Vector3(0.0f, 20.0f, 0.0f), 4, -1);
+            fn_80221BA8(m_position + Vector3(0.0f, 10.0f, 0.0f), m_rotation,
+                        Vector3(0.0f, 20.0f, 0.0f), 4, -1);
         }
         fn_801B6030(0);
         fn_801B6944();
@@ -398,8 +398,8 @@ void Walker::fn_801ADB50() {
 }
 
 void Walker::fn_801ADA88(float dt) {
-    Fn8040Vector3 movement = m_position - field_0x64;
-    Fn8040Vector3 position = field_0x64;
+    Vector3 movement = m_position - field_0x64;
+    Vector3 position = field_0x64;
 
     field_0xA8->fn_80333590(&position, &movement, 1, 0);
     if (field_0xA8->fn_80333518() && !fn_8000A950(dt)) {
@@ -411,7 +411,7 @@ void Walker::fn_801ADA88(float dt) {
 void Walker::fn_801AD8F4(CharaColliMoveArgs &args) {
     /* The transform from the old pose (field_0x28: position field_0x0, rotation field_0xC) to the
      * new pose (field_0xC): the rider moves and turns with the walker. */
-    Fn8040Matrix34 matrix;
+    Matrix34 matrix;
     matrix = fn_8040B034(args.field_0xC.field_0x0);
     matrix = fn_8040FFBC(matrix, &args.field_0xC.field_0xC, args.field_0xC.field_0x18);
     matrix = fn_8040FEBC(&matrix, &args.field_0x28.field_0xC, args.field_0x28.field_0x18);
@@ -420,8 +420,8 @@ void Walker::fn_801AD8F4(CharaColliMoveArgs &args) {
     args.field_0x4->m_position = matrix * args.field_0x4->m_position;
     args.field_0x4->m_rotation.y += args.field_0xC.field_0xC.y - args.field_0x28.field_0xC.y;
 
-    Fn8040Vector3 movement = m_position - field_0x64;
-    Fn8040Vector3 position = field_0x64;
+    Vector3 movement = m_position - field_0x64;
+    Vector3 position = field_0x64;
     UnkContainer_80097D98 ignored;
 
     if (args.field_0x0 != 0 && args.field_0x0->fn_803333E8() &&
@@ -433,8 +433,7 @@ void Walker::fn_801AD8F4(CharaColliMoveArgs &args) {
     field_0x64 = position;
 }
 
-void Walker::fn_801AD7DC(float damage, const Fn8040Vector3 *position,
-                         const Fn8040Vector3 *direction) {
+void Walker::fn_801AD7DC(float damage, const Vector3 *position, const Vector3 *direction) {
     if (damage >= 1.0f) {
         /* position must be non-null (unchecked, inferred precondition): fn_801D2AFC takes it by
          * reference. */
@@ -472,7 +471,7 @@ void Walker::fn_801AD700(AttackCallbackParam &param) {
     }
     param.field_0x50 = 4.0f;
     param.field_0x4C = fn_8040CF50(field_0x18);
-    param.field_0x34 = Fn8040Vector3(0.0f, -1.0f, 0.0f);
+    param.field_0x34 = Vector3(0.0f, -1.0f, 0.0f);
 }
 
 void Walker::fn_801AD6FC(AttackCallbackParam &param) {}
@@ -607,14 +606,14 @@ void Walker::fn_801AD158(float dt) {
 }
 
 void Walker::fn_801ACE34(float dt) {
-    Fn8040Vector3 up(field_0xEC);
+    Vector3 up(field_0xEC);
 
     if (field_0x104.Test(0)) {
         float gravity = field_0xA8->fn_80333518() ? -4000.0f : -475.0f;
 
         /* Within 30 degrees of upright, the ground's normal becomes the up vector. */
         float maxTilt = DegreesToRadians(30.0f);
-        float cosine = fn_8040CF90(field_0xA8->field_0xC, Fn8040Vector3(0.0f, 1.0f, 0.0f));
+        float cosine = fn_8040CF90(field_0xA8->field_0xC, Vector3(0.0f, 1.0f, 0.0f));
         if (cosine > std::cos(maxTilt)) {
             up = field_0xA8->field_0xC;
         }
@@ -632,7 +631,7 @@ void Walker::fn_801ACE34(float dt) {
 
     if (!(field_0xF8.x * field_0xF8.x + field_0xF8.y * field_0xF8.y + field_0xF8.z * field_0xF8.z <
           0.0001f)) {
-        Fn8040Vector3 forward(0.0f, 0.0f, -1.0f);
+        Vector3 forward(0.0f, 0.0f, -1.0f);
         forward = fn_8040D044(forward, m_rotation.z);
         forward = fn_8040D118(forward, m_rotation.x);
         forward = fn_8040D0AC(forward, m_rotation.y);
@@ -646,11 +645,11 @@ void Walker::fn_801ACE34(float dt) {
         }
     }
 
-    Fn8040Vector3 velocityAcross;
-    Fn8040Vector3 velocityAlong;
+    Vector3 velocityAcross;
+    Vector3 velocityAlong;
     fn_8040F990(&velocityAlong, &velocityAcross, field_0x18, up);
-    Fn8040Vector3 accelerationAcross;
-    Fn8040Vector3 accelerationAlong;
+    Vector3 accelerationAcross;
+    Vector3 accelerationAlong;
     fn_8040F990(&accelerationAlong, &accelerationAcross, field_0x24, up);
     fn_804103E8(&m_position, &velocityAcross, &accelerationAcross, field_0xE4, dt);
     fn_804103E8(&m_position, &velocityAlong, &accelerationAlong, field_0xE8, dt);
@@ -663,7 +662,7 @@ void Walker::fn_801ACC84(float dt) {
         return;
     }
 
-    Fn8040Vector2 angles = fn_8040F664(fn_80016284(field_0xF8));
+    Vector2 angles = fn_8040F664(fn_80016284(field_0xF8));
     float turn = dt * DegreesToRadians(125.0f);
     float rate = turn / fn_8000A980(fn_8040E99C(m_rotation.y - angles.y));
     rate = Clamp(rate, 0.0f, 0.5f);
@@ -672,7 +671,7 @@ void Walker::fn_801ACC84(float dt) {
 
     if (!fn_801B67C4().expired()) {
         boost::shared_ptr<CharInfo> rider(fn_801B67C4().lock());
-        Fn8040Vector3 lookAt = m_position + fn_8040CEE8(field_0xF8) * 300.0f;
+        Vector3 lookAt = m_position + fn_8040CEE8(field_0xF8) * 300.0f;
 
         rider->fn_801DC980(new SetLookAtPositionCommand(lookAt, 0.05f));
     }
@@ -694,7 +693,7 @@ void Walker::fn_801ACB94() {
 
     m_model = new WalkerModel(this);
     if (fn_801B6938() == 6) {
-        Fn8040Matrix34 *frame = m_model->fn_8020E1F4(3);
+        Matrix34 *frame = m_model->fn_8020E1F4(3);
         m_cannon = new UnkObject_80347A18(this, frame);
     }
     if (field_0x74 != 0) {
@@ -703,13 +702,13 @@ void Walker::fn_801ACB94() {
 }
 
 void Walker::fn_801ACAB0(float dt) {
-    Fn8040Matrix34 matrix;
+    Matrix34 matrix;
     matrix = lbl_805E0720;
     fn_8040B848(&matrix, m_rotation.y);
     fn_8040B884(&matrix, m_rotation.x);
     fn_8040B80C(&matrix, m_rotation.z);
 
-    Fn8040Vector3 position = m_position + matrix * Fn8040Vector3(0.0f, -lbl_805EF77C.value, 0.0f);
+    Vector3 position = m_position + matrix * Vector3(0.0f, -lbl_805EF77C.value, 0.0f);
 
     m_model->fn_8020E22C(&position, &m_rotation);
     m_model->fn_8020E274(dt);

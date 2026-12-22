@@ -121,7 +121,7 @@ class UnkModel_8022F058 {
      * group directly, so desc needs one. */
     float fn_8022EEC4() const;
     /* The matrix of the frame at index in the descriptor's frame list; index is not checked. */
-    Fn8040Matrix34 *fn_8022EEE8(int index);
+    Matrix34 *fn_8022EEE8(int index);
     /* The index of the current motion. */
     int fn_8022EF0C();
     /* Starts motion (see Impl::SetMotion): motion must be nonnegative and below the motion count
@@ -130,7 +130,7 @@ class UnkModel_8022F058 {
     /* Advances the model by dt. While the owner's character lives, the pointer at its offset 0x60
      * must reach at least two readable floats (the second is the motion speed). */
     void fn_8022EF54(float dt);
-    void fn_8022EF78(const Fn8040Vector3 *position, const UnkRotation3 *rotation);
+    void fn_8022EF78(const Vector3 *position, const UnkRotation3 *rotation);
 
     /* 0x0 */ boost::scoped_ptr<Impl> m_impl;
 };

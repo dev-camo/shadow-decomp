@@ -17,7 +17,7 @@ class SoldierCommonAI : public EnemyBaseAI {
 
     /* Returns the vector (0, 0, -1) turned about the y axis by the enemy's field_0x60.y
      * (behaviour from its body). */
-    Fn8040Vector3 fn_801892E0();
+    Vector3 fn_801892E0();
 
   protected:
     /* Requires the enemy to be bound already: constructed as the most-derived class it zeroes the

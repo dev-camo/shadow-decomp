@@ -23,8 +23,7 @@ using SonicteamUSA::System::Collision::CollisionResult;
  * original initialiser expression is found. */
 static const float s_margin = UnkStartupFloat_800E2570(2.0f).value;
 
-bool ProcessRay2Eye::UnkSlot1(CameraMode *mode, const Fn8040Vector3 *first,
-                              const Fn8040Vector3 *second) {
+bool ProcessRay2Eye::UnkSlot1(CameraMode *mode, const Vector3 *first, const Vector3 *second) {
     return fn_801C7A20(mode, first, second, s_margin);
 }
 
@@ -45,8 +44,8 @@ void ProcessDeltaMoveNoLook::UnkSlot0() {
 }
 
 /* Runs fn_801C6A98 and then remembers the mode's start point. */
-bool ProcessDeltaMoveNoLook::UnkSlot1(CameraMode *mode, const Fn8040Vector3 *first,
-                                      const Fn8040Vector3 *second) {
+bool ProcessDeltaMoveNoLook::UnkSlot1(CameraMode *mode, const Vector3 *first,
+                                      const Vector3 *second) {
     bool result = fn_801C6A98(mode, first, second);
 
     m_lastStart = mode->m_points.m_start;
@@ -61,8 +60,8 @@ bool ProcessDeltaMoveNoLook::UnkSlot1(CameraMode *mode, const Fn8040Vector3 *fir
  * point to that point plus the scaled movement; otherwise it returns fn_801C7A20's result. A
  * movement too short to normalise leaves that end point equal to the last start point, so
  * fn_801C7C70 returns null without a test and the result is false. */
-bool ProcessDeltaMoveNoLook::fn_801C6A98(CameraMode *mode, const Fn8040Vector3 *first,
-                                         const Fn8040Vector3 *second) {
+bool ProcessDeltaMoveNoLook::fn_801C6A98(CameraMode *mode, const Vector3 *first,
+                                         const Vector3 *second) {
     if (m_flags.Test(0)) {
         bool result = fn_801C7A20(mode, first, second, s_margin);
 
@@ -70,7 +69,7 @@ bool ProcessDeltaMoveNoLook::fn_801C6A98(CameraMode *mode, const Fn8040Vector3 *
         return result;
     }
 
-    Fn8040Vector3 start(mode->m_points.m_start);
+    Vector3 start(mode->m_points.m_start);
     /* The original sets a bool from the three comparisons and then tests it (0x801C6B14-0x801C6B4C);
      * the comparisons written in the if condition branch on each one instead (0x10 bytes shorter,
      * measured). */
@@ -81,13 +80,13 @@ bool ProcessDeltaMoveNoLook::fn_801C6A98(CameraMode *mode, const Fn8040Vector3 *
         return false;
     }
 
-    Fn8040Vector3 movement(start - m_lastStart);
+    Vector3 movement(start - m_lastStart);
     float length = fn_8040CF50(movement);
 
     fn_8040CE74(&movement);
     fn_8040CE38(&movement, length + s_margin);
 
-    const Fn8040Vector3 &end = m_lastStart + movement;
+    const Vector3 &end = m_lastStart + movement;
     boost::shared_ptr<CollisionResult> hit(fn_801C7C70(&m_lastStart, &end));
 
     if (!hit) {

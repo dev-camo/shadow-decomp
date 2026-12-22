@@ -18,7 +18,7 @@ class EnemyCtrlFunc {
      * and leaves the vector at 0x0 uninitialised. */
     EnemyCtrlFunc();
 
-    /* 0x00 */ Fn8040Vector3 field_0x0;
+    /* 0x00 */ Vector3 field_0x0;
     /* 0x0C */ UnkRotation3 field_0xC;
 
     virtual void fn_8019B420();      // 0x08
@@ -26,13 +26,13 @@ class EnemyCtrlFunc {
     // 0x10 and 0x20 are defined in the class: the DOL keeps the EggPawn file's copies (0x8017C3C8
     // and 0x8017C680, USA), which follow their first callers there, and this class's vtable
     // (0x8053A4DC, USA) lists them.
-    virtual const Fn8040Vector3 *fn_8017C3C8() { // 0x10
+    virtual const Vector3 *fn_8017C3C8() { // 0x10
         return &field_0x0;
     }
     virtual const UnkRotation3 *fn_8019B428(); // 0x14
     virtual float fn_8019B430();               // 0x18
     /* Defined in the class: the DOL keeps the GunRobot file's copy (0x80196628, USA). */
-    virtual Fn8040Vector3 fn_80196628(float) { // 0x1C
+    virtual Vector3 fn_80196628(float) { // 0x1C
         return field_0x0;
     }
     virtual void fn_8017C680() {} // 0x20

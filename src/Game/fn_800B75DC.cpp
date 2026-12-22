@@ -42,7 +42,7 @@ SetAngleCommand::SetAngleCommand(const UnkRotation3 &angles, int order, int arg1
 
 extern "C" {
 
-void fn_800B8000(const boost::weak_ptr<CharInfo> &target, const Fn8040Vector3 &position,
+void fn_800B8000(const boost::weak_ptr<CharInfo> &target, const Vector3 &position,
                  const UnkRotation3 &rotation) {
     boost::shared_ptr<Player::PlayerBase> player =
         boost::dynamic_pointer_cast<Player::PlayerBase>(target.lock());
@@ -56,7 +56,7 @@ void fn_800B8000(const boost::weak_ptr<CharInfo> &target, const Fn8040Vector3 &p
     }
 }
 
-void fn_800B7F88(int playerIndex, const Fn8040Vector3 &position, const UnkRotation3 &rotation) {
+void fn_800B7F88(int playerIndex, const Vector3 &position, const UnkRotation3 &rotation) {
     boost::weak_ptr<CharInfo> charInfo = fn_800A8B74(UnkManager_80074194::Instance(), playerIndex);
     fn_800B8000(charInfo, position, rotation);
 }

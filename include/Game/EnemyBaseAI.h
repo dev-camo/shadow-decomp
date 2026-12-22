@@ -60,7 +60,7 @@ struct Unk8019F85C {
     /* When the byte at 0x8 is clear, each first calls fn_8019F74C. fn_8019F65C returns the address
      * of the vector at 0xC and fn_8019F698, fn_8019F6D4 and fn_8019F710 the floats at 0x20, 0x24
      * and 0x18 (const of the returned vector inferred). */
-    const Fn8040Vector3 *fn_8019F65C();
+    const Vector3 *fn_8019F65C();
     float fn_8019F698();
     float fn_8019F6D4();
     float fn_8019F710();
@@ -74,7 +74,7 @@ struct Unk8019F85C {
     /* 0x00 */ Enemy *field_0x0;
     /* 0x04 */ EnemyBaseAI *field_0x4;
     /* 0x08 */ unsigned char field_0x8;
-    /* 0x0C */ Fn8040Vector3 field_0xC;
+    /* 0x0C */ Vector3 field_0xC;
     /* 0x18 */ float field_0x18;
     /* 0x1C */ float field_0x1C;
     /* 0x20 */ float field_0x20;
@@ -112,8 +112,8 @@ struct Unk8019F2D4 {
      * by field_0x8 times field_0x20; it returns true when both the x and the y angle are within
      * one degree. fn_8019F53C (0x8019F53C) turns the y angle towards fn_80016260 of direction's
      * negated x and z and returns true when it is within one degree. */
-    bool fn_8019F2E0(const Fn8040Vector3 *direction);
-    bool fn_8019F53C(const Fn8040Vector3 *direction);
+    bool fn_8019F2E0(const Vector3 *direction);
+    bool fn_8019F53C(const Vector3 *direction);
 
     /* 0x0 */ Enemy *field_0x0;
     /* 0x4 */ EnemyBaseAI *field_0x4;
@@ -139,10 +139,10 @@ class EnemyBaseAI : public virtual EnemyReferer, public EnemyCtrlFunc {
   public:
     virtual void fn_8019B420();
     virtual void fn_8019B424(float);
-    virtual const Fn8040Vector3 *fn_8017C3C8();
+    virtual const Vector3 *fn_8017C3C8();
     virtual const UnkRotation3 *fn_8019B428();
     virtual float fn_8019B430();
-    virtual Fn8040Vector3 fn_80196628(float);
+    virtual Vector3 fn_80196628(float);
     /* Calls slot 0x38. Defined in the class: the DOL keeps the EggPawn file's copy (0x8017B50C,
      * USA), among that file's copies for EggPawn's vtable. */
     virtual void fn_8017C680() {
