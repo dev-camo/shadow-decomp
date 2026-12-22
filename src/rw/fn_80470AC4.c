@@ -1009,7 +1009,8 @@ RwInt32 lbl_805EDE34 = 1;  /* font dictionary node free list blocks to prealloca
 
 RwBool fn_80473260(void) {
     RwImVertexIndex *index;
-    RwInt32 i;
+    RwImVertexIndex i;
+    RwInt32 j;
 
     lbl_805E1950.fontFreeList = fn_8047FC04(sizeof(Rt2dFont), lbl_805EDE28, 4, lbl_805EDE2C,
                                             &lbl_805E1908, rwMEMHINTDUR_GLOBAL | rwID_2DFONT);
@@ -1032,16 +1033,15 @@ RwBool fn_80473260(void) {
 
     /* two triangles per character quad */
     index = lbl_805E1950.fontIndices;
-    for (i = 0; i < rt2dFONTMAXQUADS * 4; i += 4) {
-        RwImVertexIndex third = (RwImVertexIndex)i + 3;
-
-        index[0] = i;
-        index[1] = (RwImVertexIndex)i + 2;
-        index[2] = third;
-        index[3] = i;
-        index[4] = third;
-        index[5] = (RwImVertexIndex)i + 1;
-        index += 6;
+    i = 0;
+    for (j = 0; j < rt2dFONTMAXQUADS * 6; j += 6) {
+        index[j + 0] = i;
+        index[j + 1] = i + 2;
+        index[j + 2] = i + 3;
+        index[j + 3] = i;
+        index[j + 4] = i + 3;
+        index[j + 5] = i + 1;
+        i += 4;
     }
 
     lbl_805E1950.fontDict = NULL;
