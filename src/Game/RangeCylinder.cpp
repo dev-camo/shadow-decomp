@@ -15,7 +15,6 @@
 #include "Game/ToRwV3d.h"
 #include "Game/UnkRangeDesc_80037668.h"
 #include "Game/fn_8003B8F4.h"
-#include "Game/fn_8040CBF8.h"
 #include "boost/shared_ptr.hpp"
 #include <cmath>
 
@@ -280,7 +279,7 @@ bool RangeCylinder::fn_80033960(const Line *segment, UnkProbeHitPart_8001E9E8 *i
                 info->field_0xC = 0.0f;
                 info->field_0x10 = 0.0f;
                 Vector2 radial(start.x, start.y);
-                fn_8040CC6C(&radial);
+                radial.Normalize();
                 Vector3 normal(radial.x, radial.y, 0.0f);
                 info->fn_8002B278(m_world.TransformDirection(normal).Normalized());
                 info->field_0x2C = 3;
@@ -316,7 +315,7 @@ bool RangeCylinder::fn_80033960(const Line *segment, UnkProbeHitPart_8001E9E8 *i
                     info->field_0xC = t * delta.Length();
                     info->field_0x10 = info->fn_8002B270();
                     Vector2 radial(point.x, point.y);
-                    fn_8040CC6C(&radial);
+                    radial.Normalize();
                     point.Set(radial.x, radial.y, 0.0f);
                     info->fn_8002B278(m_world.TransformDirection(point));
                     info->field_0x2C = 0;
@@ -334,26 +333,18 @@ bool RangeCylinder::fn_80033960(const Line *segment, UnkProbeHitPart_8001E9E8 *i
 } // namespace System
 } // namespace SonicteamUSA
 
-extern "C" Vector2 fn_80033934(const Vector2 &v, float scale) {
-    return fn_8040CC1C(&v, scale);
-}
-
-extern "C" Vector2 fn_80033908(const Vector2 &left, const Vector2 &right) {
-    return fn_8040CC38(&left, &right);
-}
-
 extern "C" float fn_80033840(const Vector2 *point, const Vector2 *direction) {
-    float along = -fn_8040CD20(point, direction);
+    float along = -point->Dot(*direction);
     if (along > 0.0f) {
-        float lengthSquared = fn_8040CD20(direction, direction);
+        float lengthSquared = direction->Dot(*direction);
         if (along >= lengthSquared) {
-            const Vector2 &end = fn_8040CC38(point, direction);
-            return fn_8040CCD4(&end);
+            const Vector2 &end = *point + *direction;
+            return end.LengthSquared();
         }
-        Vector2 nearest(fn_80033908(*point, fn_80033934(*direction, along / lengthSquared)));
-        return fn_8040CCD4(&nearest);
+        Vector2 nearest(*point + *direction * (along / lengthSquared));
+        return nearest.LengthSquared();
     }
-    return fn_8040CCD4(point);
+    return point->LengthSquared();
 }
 
 namespace SonicteamUSA {
@@ -518,16 +509,16 @@ bool RangeCylinder::UnkSlot13(const UnkSphere_80021C04 *sphere, Vector3 *motion,
         return false;
     }
     /* The original computes this squared distance but does not use it. */
-    float startSquared = fn_8040CCD4(&startAcross);
+    float startSquared = startAcross.LengthSquared();
     if (UnkSlot12(*sphere, info)) {
         motion->Clear();
         return true;
     }
     float radiusSquared = m_cylinder.GetRadius() * m_cylinder.GetRadius();
     Vector2 startInside(start.x, start.y);
-    if (fn_8040CCD4(&startInside) <= radiusSquared) {
+    if (startInside.LengthSquared() <= radiusSquared) {
         Vector2 endInside(end.x, end.y);
-        if (fn_8040CCD4(&endInside) <= radiusSquared) {
+        if (endInside.LengthSquared() <= radiusSquared) {
             /* Inside the side all the way: only a cap can be hit. */
             if (delta.z < 0.0f) {
                 return fn_800333D8(sphere, motion, &start, &end, &delta, info);
@@ -547,7 +538,7 @@ bool RangeCylinder::UnkSlot13(const UnkSphere_80021C04 *sphere, Vector3 *motion,
         float outerSquared = 0.001f + (sphere->m_radius + m_cylinder.GetRadius());
         outerSquared *= outerSquared;
         Vector2 startOutside(start.x, start.y);
-        if (fn_8040CCD4(&startOutside) >= outerSquared) {
+        if (startOutside.LengthSquared() >= outerSquared) {
             float root0;
             float root1;
             if (fn_8003B7AC(&root0, &root1, delta.x * delta.x + delta.y * delta.y,

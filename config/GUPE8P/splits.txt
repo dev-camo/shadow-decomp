@@ -8345,12 +8345,9 @@ Game/fn_8040CB2C.cpp:
 	.sdata2     start:0x805FAD68 end:0x805FAD78
 
 Game/fn_8040CBF8.cpp:
-	.text       start:0x8040CBF8 end:0x8040CC5C
-
-Game/fn_8040CC5C.cpp:
 	extab       start:0x80005850 end:0x80005860
 	extabindex  start:0x80007790 end:0x800077A8
-	.text       start:0x8040CC5C end:0x8040CD74
+	.text       start:0x8040CBF8 end:0x8040CD74
 	.ctors      start:0x804AA050 end:0x804AA054
 	.sbss       start:0x805F1358 end:0x805F1360
 	.sdata2     start:0x805FAD78 end:0x805FAD80

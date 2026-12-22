@@ -44,12 +44,6 @@ CHECK_SIZEOF(Sonicteam::System::Geometry::Line, 0x18);
 
 extern "C" {
 
-/* Zero vectors constructed by the static initialisers in fn_8040CC5C.cpp and fn_8040CD74.cpp;
- * fn_8040CC6C and fn_8040CE74 copy them into their argument when it is too short to normalise
- * (fn_8040CC6C returns nothing; fn_8040CE74 then returns 0.0f), and lbl_805E07A0 is read
- * throughout the game code. */
-extern Vector2 lbl_805F1358;
-extern Vector3 lbl_805E07A0;
 /* A zero vector that the startup code at 0x8040EA64 stores (together with a 2D one at 0x805E07B0);
  * the GravityChangeCollision gadget passes it to the box probe factory fn_800C7C34. */
 extern UnkRotation3 lbl_805E07B8;
@@ -60,20 +54,6 @@ extern UnkRotation3 lbl_805E07B8;
 extern Quat lbl_805E0780;
 extern Quat lbl_805E0790;
 
-/* Lengths of a 2D and a 3D vector (fn_8040CF50, declared with the C++ functions below), through
- * MSL <cmath>'s inline std::sqrt(float). Retail calls the out-of-line copy of std::sqrt at
- * 0x8000FEE4, which calls the copy of sqrtf at 0x8000FF04. The E3 2005 prototype (G9SJ8P) expands
- * sqrtf inside both helpers instead. */
-float fn_8040CCEC(const Vector2 *vector);
-/* Two-component helpers: clear the vector, normalise it in place, and return its squared
- * length, respectively (behaviour and signatures inferred from their original bodies). */
-void fn_8040CC5C(Vector2 *vector);
-void fn_8040CC6C(Vector2 *vector);
-float fn_8040CCD4(const Vector2 *vector);
-/* The dot product of two two-component vectors (behaviour from its body). */
-float fn_8040CD20(const Vector2 *left, const Vector2 *right);
-/* Adds right to left in place (behaviour from its body). */
-void fn_8040CD3C(Vector2 *left, const Vector2 *right);
 /* Squared length of a 4-float vector. */
 float fn_8040CA84(const Quat *vector);
 /* Stores sin(angle) and cos(angle) through the two pointers. The E3 2005 prototype (G9SJ8P) calls
@@ -223,13 +203,6 @@ extern "C" Matrix34 fn_800635A4(const RwMatrix *matrix);
  * Game/PlayerEffect.cpp's Jet passes the product that fn_8001E044 returns, from the slot above its
  * rotation matrix, and copies the result into a frame's modelling matrix. */
 extern "C" RwMatrix fn_800591F0(const Matrix34 &matrix);
-/* Returns v scaled by scale, through fn_8040CC1C (behaviour from its body). The by-value result
- * and the const reference are inferred (the code is that of a result pointer and a pointer). */
-extern "C" Vector2 fn_80033934(const Vector2 &v, float scale);
-/* Returns left + right, through fn_8040CC38 (behaviour from its body; the by-value result and the
- * const references are inferred, as for fn_80033934). Its only caller is RangeCylinder's
- * fn_80033840. */
-extern "C" Vector2 fn_80033908(const Vector2 &left, const Vector2 &right);
 /* Builds the matrix that rotates by angle about axis. Requires non-null matrix; assumes axis is
  * unit-length (does not normalize axis) for callers expecting a rotation matrix. The const reference
  * is inferred (the code is that of a pointer parameter): CameraModeGeneral passes the axis that

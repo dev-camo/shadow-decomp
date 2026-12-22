@@ -24,7 +24,6 @@
 #include "Game/fn_80169BB0.h"
 #include "Game/fn_801F8040.h"
 #include "Game/fn_8040_vector_types.h"
-#include "Game/fn_8040CBF8.h"
 #include "Game/fn_804157E8_motion_control.h"
 #include "Game/MotionCallbackContainer.h"
 #include "Game/Player.h"
@@ -818,8 +817,8 @@ bool EggMecaCtrlUnit_IronBall::fn_802A3490(const Vector3 *start, const Vector3 *
         }
         Vector2 targetXZ(target->x, target->z);
         Vector2 startXZ(start->x, start->z);
-        Vector2 distance = fn_8040CBF8(&startXZ, &targetXZ);
-        float speed = fn_8040CCEC(&distance) / time;
+        Vector2 distance = startXZ - targetXZ;
+        float speed = distance.Length() / time;
         fn_801F8040(&velocity->x, &velocity->z,
                     std::atan2(start->x - target->x, start->z - target->z), -speed);
         return true;

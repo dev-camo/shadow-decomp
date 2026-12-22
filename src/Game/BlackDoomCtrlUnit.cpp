@@ -18,7 +18,6 @@
 #include "Game/fn_80169350.h"
 #include "Game/fn_80169BB0.h"
 #include "Game/fn_8040_vector_types.h"
-#include "Game/fn_8040CBF8.h"
 #include "Game/fn_804157E8_motion_control.h"
 #include "Game/fn_8040_random.h"
 #include "Game/Player.h"

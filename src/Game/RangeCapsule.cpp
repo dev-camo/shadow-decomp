@@ -215,7 +215,7 @@ bool RangeCapsule::fn_8002FF34(const Line *segment, bool *inside, UnkProbeHitPar
                 info->field_0xC = 0.0f;
                 info->field_0x10 = 0.0f;
                 Vector2 radial(start.x, start.y);
-                fn_8040CC6C(&radial);
+                radial.Normalize();
                 Vector3 normal(radial.x, radial.y, 0.0f);
                 info->fn_8002B278(m_world.TransformDirection(normal).Normalized());
                 info->field_0x2C = 3;
@@ -245,7 +245,7 @@ bool RangeCapsule::fn_8002FF34(const Line *segment, bool *inside, UnkProbeHitPar
                     info->fn_8002B29C(m_world * point);
                     info->field_0xC = t * delta.Length();
                     Vector2 radial(point.x, point.y);
-                    fn_8040CC6C(&radial);
+                    radial.Normalize();
                     point.Set(radial.x, radial.y, 0.0f);
                     info->fn_8002B278(m_world.TransformDirection(point));
                     info->field_0x2C = 0;

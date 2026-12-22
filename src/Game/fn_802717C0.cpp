@@ -15,7 +15,6 @@
 #include "Game/UnkScreen_80272E94.h"
 #include "Game/fn_8000A950_near_zero.h"
 #include "Game/fn_8000AD08_near_equal.h"
-#include "Game/fn_8040CBF8.h"
 #include "rw/rwcore.h"
 
 /* Screen sizes and the camera's view window (placeholder names; the static constructor at USA

@@ -618,9 +618,6 @@ config.libs = [
                 cflags=cflags_game_cpp,
                 extra_cflags=["-Cpp_exceptions on"],
             ),
-            # fn_8001E070 reads a float outside its split that other functions also read
-            # (0x805F18E8), where this one-function unit keeps a local copy.
-            Object(Matching, "Game/fn_8040CBF8.cpp"),
             Object(
                 Matching,
                 "Game/fn_8040C340.cpp",
@@ -3182,16 +3179,10 @@ config.libs = [
                 cflags=cflags_guarded,
                 extra_cflags=["-Cpp_exceptions on", "-inline auto"],
             ),
-            # Two-component vector helpers. Their length helper fn_8040CCEC, like fn_8040CF50
-            # (Game/fn_8040CD74.cpp) and Game/fn_8041116C.cpp, calls std::sqrt(float) from MSL
-            # <cmath>. One level of inlining keeps that call out of line, because std::sqrt's
-            # body calls the inline sqrtf; plain -inline auto expands both into the helper. Each
-            # object also carries weak copies of std::sqrt and sqrtf with their literals, which
-            # the link discards in favour of the copies at 0x8000FEE4 and 0x8000FF04. Those
-            # copies match <cmath> compiled with fp_contract on (cflags_base).
+            # Vector2, Vector3 and the free functions of Vector3.
             Object(
                 Matching,
-                "Game/fn_8040CC5C.cpp",
+                "Game/fn_8040CBF8.cpp",
                 cflags=cflags_game_cpp,
                 extra_cflags=["-Cpp_exceptions on"],
             ),

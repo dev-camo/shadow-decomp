@@ -55,11 +55,11 @@ void UnkObject_80079F8C::fn_800A85B0(float dt) {
         field_0x0.y = entry->state.field_0x10.y;
         field_0x8.x = entry->state.field_0x1C.x;
         field_0x8.y = entry->state.field_0x1C.y;
-        if (fn_8040CCD4(&field_0x0) > 1.0f) {
-            fn_8040CC6C(&field_0x0);
+        if (field_0x0.LengthSquared() > 1.0f) {
+            field_0x0.Normalize();
         }
-        if (fn_8040CCD4(&field_0x8) > 1.0f) {
-            fn_8040CC6C(&field_0x8);
+        if (field_0x8.LengthSquared() > 1.0f) {
+            field_0x8.Normalize();
         }
         /* Any mapped flag, or a first vector whose squared length is not below 0.0001f, resets
          * the float at 0x84. The original branches on the less-than result alone; >= would add
@@ -69,8 +69,8 @@ void UnkObject_80079F8C::fn_800A85B0(float dt) {
         }
     } else {
         field_0x18 = 0;
-        fn_8040CC5C(&field_0x0);
-        fn_8040CC5C(&field_0x8);
+        field_0x0.Clear();
+        field_0x8.Clear();
     }
     field_0x1C = ~field_0x18;
     field_0x20 = field_0x18 & ~field_0x28;
