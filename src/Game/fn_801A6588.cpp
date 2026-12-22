@@ -29,11 +29,12 @@ SonicteamUSA::System::UnkPathPoints_80016AAC *Unk801A6844::fn_801A6790(int index
 void Unk801A6844::fn_801A6688(const Fn8040Vector3 *position, const UnkRotation3 &rotation,
                               int resourceIndex, bool selectLocalRecord, int reversed) {
     fn_801A6648();
-    UnkCollision_8001B494 *collision = UnkCollisionSingleton_8001B494::Instance();
+    UnkPathManager_8001B494 *pathManager = UnkPathManager_8001B494::Instance();
     SonicteamUSA::System::UnkPathPoints_80016AAC *resource = fn_801A6790(resourceIndex);
-    fn_8001DB08(collision, resource, position, rotation, 2, &m_path,
-                selectLocalRecord ? UnkBss_80570B50(lbl_805E07A0, Fn8040Vector3(1.0f, zero, zero))
-                                  : lbl_80570B50);
+    pathManager->fn_8001DB08(resource, position, rotation, 2, &m_path,
+                             selectLocalRecord
+                                 ? UnkBss_80570B50(lbl_805E07A0, Fn8040Vector3(1.0f, zero, zero))
+                                 : lbl_80570B50);
     m_path.fn_80018304();
     field_0x58 = m_path.fn_800183D8();
     if (reversed == 0) {
@@ -47,7 +48,7 @@ void Unk801A6844::fn_801A6688(const Fn8040Vector3 *position, const UnkRotation3 
 
 void Unk801A6844::fn_801A6648() {
     if (fn_800ABDCC(&m_path)) {
-        fn_8001E2DC(UnkCollisionSingleton_8001B494::Instance(), &m_path);
+        UnkPathManager_8001B494::Instance()->fn_8001E2DC(&m_path);
     }
 }
 
@@ -59,8 +60,8 @@ bool Unk801A6844::fn_801A6588(float distance, Fn8040Vector3 *position, UnkRotati
         } else {
             m_path.fn_800181BC();
         }
-        result = fn_8001C91C(UnkCollisionSingleton_8001B494::Instance(), &m_path, field_0x5C,
-                             position, distance, rotation, 1);
+        result = UnkPathManager_8001B494::Instance()->fn_8001C91C(&m_path, field_0x5C, position,
+                                                                  distance, rotation, 1);
         if (rotation != 0) {
             Fn8040Matrix34 matrix;
             fn_8040B6F8(&matrix);

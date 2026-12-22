@@ -17,7 +17,7 @@ Unk8032D6FC::Unk8032D6FC(EggLastMech *mech) : m_mech(mech) {
 #ifndef SHADOW_MATCHING
     field_0x5C = 0;
 #endif
-    fn_8001C7B4(UnkCollisionSingleton_8001B494::Instance(), &m_path, 1);
+    UnkPathManager_8001B494::Instance()->fn_8001C7B4(&m_path, 1);
 }
 
 Unk8032D6FC::~Unk8032D6FC() {}
@@ -33,8 +33,9 @@ void Unk8032D6FC::fn_8032D518(Fn8040Vector3 *arg0, Fn8040Vector3 *arg1) {
     Fn8040Vector3 pathPosition = m_path.fn_80018634();
     float toPath = fn_8040CF50(pathPosition - m_mech->m_position);
     UnkRotation3 rotation(0.0f, 0.0f, 0.0f);
-    fn_8001C91C(UnkCollisionSingleton_8001B494::Instance(), &m_path, field_0x5C, arg0,
-                toPath + fn_8040CF50(m_mech->field_0x18) * m_mech->fn_8019FFE0(), &rotation, 1);
+    UnkPathManager_8001B494::Instance()->fn_8001C91C(
+        &m_path, field_0x5C, arg0, toPath + fn_8040CF50(m_mech->field_0x18) * m_mech->fn_8019FFE0(),
+        &rotation, 1);
     if (arg1 != 0) {
         Fn8040Matrix34 matrix;
         fn_8040B6F8(&matrix);

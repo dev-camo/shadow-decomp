@@ -112,7 +112,7 @@ void FootingMovable::UpdateNormalStart(float dt) {
 }
 
 void FootingMovable::UpdatePathStart(float dt) {
-    if (fn_8001C7B4(UnkCollisionSingleton_8001B494::Instance(), &m_path, m_params.param0)) {
+    if (UnkPathManager_8001B494::Instance()->fn_8001C7B4(&m_path, m_params.param0)) {
         m_path.fn_80018304();
         m_charInfo->m_position = m_path.fn_80018634();
         m_charInfo->m_rotation = m_path.fn_80018434(0, 0);
@@ -125,7 +125,7 @@ void FootingMovable::UpdatePathStart(float dt) {
 }
 
 void FootingMovable::UpdateLoopPathStart(float dt) {
-    if (fn_8001C7B4(UnkCollisionSingleton_8001B494::Instance(), &m_path, m_params.param0)) {
+    if (UnkPathManager_8001B494::Instance()->fn_8001C7B4(&m_path, m_params.param0)) {
         m_path.fn_80018304();
         m_charInfo->m_position = m_path.fn_80018634();
         m_charInfo->m_rotation = m_path.fn_80018434(0, 0);
@@ -162,8 +162,8 @@ void FootingMovable::UpdatePath(float dt) {
     float distance = halfLength - halfLength * std::cos(DegreesToRadians(m_angle));
 
     m_path.fn_80018304();
-    fn_8001C91C(UnkCollisionSingleton_8001B494::Instance(), &m_path, 0, &m_charInfo->m_position,
-                distance, &m_charInfo->m_rotation, 0);
+    UnkPathManager_8001B494::Instance()->fn_8001C91C(&m_path, 0, &m_charInfo->m_position, distance,
+                                                     &m_charInfo->m_rotation, 0);
     m_charInfo->m_rotation.x = 0.0f;
     m_charInfo->m_rotation.z = 0.0f;
     UpdateModelMatrix();
@@ -172,8 +172,8 @@ void FootingMovable::UpdatePath(float dt) {
 void FootingMovable::UpdateLoopPath(float dt) {
     m_angle += m_params.acc * dt;
     m_path.fn_80018304();
-    if (fn_8001C91C(UnkCollisionSingleton_8001B494::Instance(), &m_path, 0, &m_charInfo->m_position,
-                    m_angle, &m_charInfo->m_rotation, 1)) {
+    if (UnkPathManager_8001B494::Instance()->fn_8001C91C(&m_path, 0, &m_charInfo->m_position,
+                                                         m_angle, &m_charInfo->m_rotation, 1)) {
         m_angle -= m_path.fn_800183D8();
     }
     m_charInfo->m_rotation.x = 0.0f;
@@ -209,7 +209,7 @@ void FootingMovable::UpdateNormalSync(float dt) {
 }
 
 void FootingMovable::UpdatePathSyncStart(float dt) {
-    if (fn_8001C7B4(UnkCollisionSingleton_8001B494::Instance(), &m_path, m_params.param0)) {
+    if (UnkPathManager_8001B494::Instance()->fn_8001C7B4(&m_path, m_params.param0)) {
         m_path.fn_80018304();
         m_charInfo->m_position = m_path.fn_80018634();
         m_charInfo->m_rotation = m_path.fn_80018434(0, 0);
@@ -228,8 +228,8 @@ void FootingMovable::UpdatePathSync(float dt) {
     float distance = halfLength - halfLength * std::cos(DegreesToRadians(m_angle));
 
     m_path.fn_80018304();
-    fn_8001C91C(UnkCollisionSingleton_8001B494::Instance(), &m_path, 0, &m_charInfo->m_position,
-                distance, &m_charInfo->m_rotation, 0);
+    UnkPathManager_8001B494::Instance()->fn_8001C91C(&m_path, 0, &m_charInfo->m_position, distance,
+                                                     &m_charInfo->m_rotation, 0);
     m_charInfo->m_rotation.x = 0.0f;
     m_charInfo->m_rotation.z = 0.0f;
     UpdateModelMatrix();

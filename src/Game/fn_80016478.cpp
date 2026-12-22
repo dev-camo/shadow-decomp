@@ -266,7 +266,7 @@ void SonicteamUSA::System::UnkPathLink_80017E2C::fn_80019E2C() {
 }
 
 SonicteamUSA::System::UnkPathLink_80017E2C::~UnkPathLink_80017E2C() {
-    UnkCollisionSingleton_8001B494::Instance()->remove(this);
+    UnkPathManager_8001B494::Instance()->m_links.remove(this);
 }
 
 void SonicteamUSA::System::fn_8001AE40(std::list<JointPathData> &joints,
