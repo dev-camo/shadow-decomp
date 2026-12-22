@@ -1386,7 +1386,7 @@ Game/fn_800C3ED4.cpp:
 	.rodata     start:0x804B5FB0 end:0x804B6638
 	.data       start:0x80522B20 end:0x80522BE0
 	.sdata      start:0x805E4D18 end:0x805E4D80
-	.sbss       start:0x805EE6A8 end:0x805EE6C8
+	.sbss       start:0x805EE6B0 end:0x805EE6C8
 	.sdata2     start:0x805F3078 end:0x805F3088
 
 Game/CharaColliManageTask.cpp:
