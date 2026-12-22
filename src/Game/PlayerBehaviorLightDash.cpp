@@ -166,7 +166,7 @@ void LightDash::Update(float dt) {
 boost::weak_ptr<Target> LightDash::fn_80089A4C(const Vector3 &pos, const Vector3 &dir) {
     float coneLimit = std::cos(45.0f * (lbl_805FAD38 / 180.0f));
     Vector3 origin;
-    origin = pos + dir * 1.0f;
+    origin = pos + dir * MetersToUnits(0.1f);
     boost::weak_ptr<Target> found = m_player->field_0x24C->fn_802065D8(origin, dir, 8, coneLimit);
     boost::shared_ptr<Target> target = found.lock();
     if (target.get() != 0 && target->TestFlags(1)) {

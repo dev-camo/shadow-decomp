@@ -1,6 +1,7 @@
 #include "Game/PlayerShadowTarget.h"
 
 #include "Game/AngleConversion.h"
+#include "Game/MetersToUnits.h"
 #include "Game/MinMax.h"
 #include "Game/Player.h"
 #include "Game/PlayerBase.h"
@@ -171,7 +172,7 @@ void UnkPlayerShadowTargetImpl_800B7538::SearchTargets() {
     m_flags.Reset(1);
     m_flags.Reset(0);
 
-    m_aimPos = m_owner.get()->m_position + forward * 1000.0f;
+    m_aimPos = m_owner.get()->m_position + forward * MetersToUnits(100.0f);
     Vector3 targetPos;
     targetPos = m_aimPos;
 

@@ -664,7 +664,7 @@ void Walker::fn_801ACC84(float dt) {
 
     if (!fn_801B67C4().expired()) {
         boost::shared_ptr<CharInfo> rider(fn_801B67C4().lock());
-        Vector3 lookAt = m_position + field_0xF8.Normalized() * 300.0f;
+        Vector3 lookAt = m_position + field_0xF8.Normalized() * MetersToUnits(30.0f);
 
         rider->fn_801DC980(new SetLookAtPositionCommand(lookAt, 0.05f));
     }

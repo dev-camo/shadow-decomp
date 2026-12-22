@@ -11,6 +11,7 @@
 #include "Game/CharInfo.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/ItemBox.h"
+#include "Game/MetersToUnits.h"
 #include "Game/PlayerCommands.h"
 #include "Game/Target.h"
 #include "Game/UnkParamCursor_800CBC20.h"
@@ -81,7 +82,7 @@ void ContainerHard::Update(float dt) {
             m_behavior->SetTransform(&m_charInfo->m_position, &m_charInfo->m_rotation);
             m_behavior->Update();
             m_behavior->GetPosition(&m_charInfo->m_position);
-            m_charInfo->m_position.y += 10.0f;
+            m_charInfo->m_position.y += MetersToUnits(1.0f);
         }
         SetTransform(&m_charInfo->m_position, &m_charInfo->m_rotation);
         break;
@@ -143,7 +144,7 @@ void ContainerHard::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
     if (m_charInfo.get() != 0) {
         fn_800C9F14(owner, &m_charInfo->m_position);
         fn_800C9ED4(owner, &m_charInfo->m_rotation);
-        m_charInfo->m_position.y += 10.0f;
+        m_charInfo->m_position.y += MetersToUnits(1.0f);
     }
     fn_800C9DBC(owner, &m_params, sizeof(m_params));
 
@@ -197,11 +198,11 @@ void ContainerHard::OnCommand(CharCommand &command) {
 
             m_breaker = thrown.field_0x14;
             field_0xB8 = thrown.field_0x1C;
-            field_0xB4 = -320.0f;
+            field_0xB4 = MetersToUnits(-32.0f);
             m_charInfo->field_0x24.Clear();
-            m_charInfo->m_position.y += 10.0f;
-            m_charInfo->field_0x18 =
-                m_grabMatrix.TransformDirection(Vector3(0.0f, 100.0f, -150.0f));
+            m_charInfo->m_position.y += MetersToUnits(1.0f);
+            m_charInfo->field_0x18 = m_grabMatrix.TransformDirection(
+                Vector3(0.0f, MetersToUnits(10.0f), MetersToUnits(-15.0f)));
 
             UnkRotation3 angles(0.0f, 0.0f, 0.0f);
             fn_800494F8(&angles, &m_grabMatrix);
@@ -209,7 +210,7 @@ void ContainerHard::OnCommand(CharCommand &command) {
             Vector3 acceleration = field_0xB8 * field_0xB4;
             fn_8027B338(thrown.field_0x14, m_model, m_params.model, m_params.select, m_params.value,
                         &m_charInfo->m_position, &angles, &m_charInfo->field_0x18, acceleration,
-                        GetEventId(), 0.0f, 1.0f, 600.0f);
+                        GetEventId(), 0.0f, 1.0f, MetersToUnits(60.0f));
             m_model.reset();
             m_state = STATE_THROWN;
         }
@@ -220,10 +221,11 @@ void ContainerHard::OnCommand(CharCommand &command) {
             CastCommand &cast = static_cast<CastCommand &>(command);
 
             field_0xB8 = cast.field_0x1C;
-            field_0xB4 = -320.0f;
+            field_0xB4 = MetersToUnits(-32.0f);
             m_charInfo->field_0x24.Clear();
-            m_charInfo->m_position.y += 10.0f;
-            m_charInfo->field_0x18 = m_grabMatrix.TransformDirection(Vector3(0.0f, 100.0f, 0.0f));
+            m_charInfo->m_position.y += MetersToUnits(1.0f);
+            m_charInfo->field_0x18 = m_grabMatrix.TransformDirection(
+                Vector3(0.0f, MetersToUnits(10.0f), MetersToUnits(0.0f)));
             m_state = STATE_FLYING;
             m_flags.Set(FLAG_ACCELERATE);
             m_flags.Set(FLAG_MOVING);

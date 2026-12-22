@@ -166,7 +166,7 @@ bool IsScatterTarget(const UnkProbeFilterRecord *record) {
 void ClipToSurface(Vector3 *position, Vector3 *velocity, const Vector3 &origin) {
     Line segment;
     segment.start = origin;
-    segment.end = *position + (*position - origin).Normalized() * 2.0f;
+    segment.end = *position + (*position - origin).Normalized() * MetersToUnits(0.2f);
 
     CollisionResultList *hits =
         ProbeWorldSingleton::Instance()->fn_80021FE4(&segment, 1, 1, IsScatterTarget, 0);

@@ -76,8 +76,7 @@ static const ThrowBombEffect s_effects[3] = {{0x20D, 2000}, {0x20A, 3000}, {4, -
 /* The parts of kind 0's model (resource 8; names inferred). */
 static const Unk801A35ACEntry s_parts[2] = {{7, -1}, {8, 2000}};
 
-/* The radius of the bomb's collision sphere and its gravity, 0.32 and -32 metres in the game's
- * units (names inferred; set at startup from the folded products). */
+/* The radius of the bomb's collision sphere and its gravity (names inferred). */
 static const float s_radius = MetersToUnits(0.32f);
 static const float s_gravity = MetersToUnits(-32.0f);
 

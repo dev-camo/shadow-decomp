@@ -4,6 +4,7 @@
  * last-defined first). Its update helpers follow Player::Shadow::ShadowMotion's
  * (Game/PlayerShadowMotion.cpp) with the owner read from m_npcOwner. */
 #include "Game/NpcMotion.h"
+#include "Game/MetersToUnits.h"
 #include "Game/Player.h"
 #include "Game/PlayerBase.h"
 #include "Game/SetClumpWorld.h"
@@ -125,7 +126,7 @@ void NpcMotion::fn_801FD1C4(const Vector3 &vec) {
     fn_800163F4(&matrix, &field_0xA0);
     fn_8041734C(field_0x3E8, &matrix);
     Vector3 head;
-    head = field_0x70 * Vector3(0.0f, 1.1999999f, -1.5999999f);
+    head = field_0x70 * Vector3(0.0f, MetersToUnits(0.12f), -MetersToUnits(0.16f));
     fn_8040FA20(&field_0x70, m_npcOwner->m_position + head);
     fn_8040FA20(&field_0xA0, m_npcOwner->m_position);
     field_0x44C = fn_800A9EF8();

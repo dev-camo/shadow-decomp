@@ -12,14 +12,14 @@ class GadgetModelInfo;
  * after it is thrown (class in Game/ThrowContainer.cpp). Their original names are unknown.
  *
  * Both allocate 0x80 bytes and, only when the allocation succeeds, construct the container: a
- * ThrowObject that starts at position with the given velocity and acceleration, a swept sphere
- * of radius 5 and the given range. It keeps model and, when the model is present, places it at
+ * ThrowObject that starts at position with the given velocity and acceleration, a swept sphere of
+ * radius 5 units and the given range. It keeps model and, when the model is present, places it at
  * its own position at every update, rotated by a matrix built by multiplying the y, x and z
- * rotations in that order and scaled by scale; every update turns it further about its x axis
- * by spin times the update's dt. When the sweep
- * returns a hit list, the container passes model and modelIndex to fn_8033E644 and select and
- * value to fn_8033E828. Then, and also when it has moved further than its range, it passes its
- * owner, when the owner still exists, and eventId to fn_8020642C.
+ * rotations in that order and scaled by scale; every update turns it further about its x axis by
+ * spin times the update's dt. When the sweep returns a hit list, the container passes model and
+ * modelIndex to fn_8033E644 and select and value to fn_8033E828. Then, and also when it has moved
+ * further than its range, it passes its owner, when the owner still exists, and eventId to
+ * fn_8020642C.
  *
  * The signatures are inferred: the bytes give the eight integer register arguments, the stack
  * words and the floats, but not the pointer or reference spellings or the const qualifiers.
@@ -29,7 +29,7 @@ class GadgetModelInfo;
 extern "C" {
 /* The CONTAINER gadget's container calls it when it is thrown, with the thrower, its model, its
  * "model", "select" and "value" parameters, its character info's position, the angles of its
- * grab matrix, its character info's velocity, a scaled vector, an id and 0, 1 and 600. The
+ * grab matrix, its character info's velocity, a scaled vector, an id and 0, 1 and 600 units. The
  * SECRET CONTAINER gadget's container (Game/ContainerSecret.h) calls it in the same way, with 0,
  * 6 and its "weapon" parameter in place of the three parameters, and the WEAPON_CONTAINER
  * gadget's container (Game/ContainerWeapon.h) with its "kind" parameter, 2 and its "weapon"
@@ -40,7 +40,7 @@ void fn_8027B338(const boost::weak_ptr<CharInfo> &owner,
                  int value, const Vector3 *position, const UnkRotation3 *angles,
                  const Vector3 *velocity, const Vector3 &acceleration, int eventId, float spin,
                  float scale, float range);
-/* The same with an acceleration of (0, 0, 0) and a range of 600; afterwards it passes the
+/* The same with an acceleration of (0, 0, 0) and a range of 600 units; afterwards it passes the
  * container (null when the allocation failed) and 0x254 to ThrowObject::StartEffect.
  * VacuumContainer::Container's fn_80238184 calls it with the character info that pulls the
  * container in, the model, the container's parameters, the object's position and angles, its

@@ -9,6 +9,7 @@
 #include "Game/CharCommandUnit.h"
 #include "Game/CharInfo.h"
 #include "Game/GadgetTypeInfo.h"
+#include "Game/MetersToUnits.h"
 #include "Game/PlayerCommands.h"
 #include "Game/Target.h"
 #include "Game/UnkWorld_80021B08.h"
@@ -186,11 +187,12 @@ void HealingUnit::OnCommand(CharCommand &command) {
     case 0x13: /* ThrowCommand */
         if (m_state == STATE_HELD) {
             field_0x90 = static_cast<ThrowCommand &>(command).field_0x1C;
-            field_0x8C = -320.0f;
+            field_0x8C = MetersToUnits(-32.0f);
             m_charInfo->field_0x24.Clear();
             fn_800494F8(&m_charInfo->m_rotation, &m_grabMatrix);
 
-            m_charInfo->field_0x18 = m_grabMatrix.TransformDirection(Vector3(0.0f, 100.0f, -80.0f));
+            m_charInfo->field_0x18 = m_grabMatrix.TransformDirection(
+                Vector3(0.0f, MetersToUnits(10.0f), MetersToUnits(-8.0f)));
             m_state = STATE_FLYING;
             m_flags.Set(FLAG_ACCELERATE);
             m_flags.Set(FLAG_MOVING);
@@ -201,10 +203,11 @@ void HealingUnit::OnCommand(CharCommand &command) {
     case 0x12: /* CastCommand */
         if (m_state == STATE_HELD) {
             field_0x90 = static_cast<CastCommand &>(command).field_0x1C;
-            field_0x8C = -320.0f;
+            field_0x8C = MetersToUnits(-32.0f);
             m_charInfo->field_0x24.Clear();
 
-            m_charInfo->field_0x18 = m_grabMatrix.TransformDirection(Vector3(0.0f, 100.0f, 0.0f));
+            m_charInfo->field_0x18 = m_grabMatrix.TransformDirection(
+                Vector3(0.0f, MetersToUnits(10.0f), MetersToUnits(0.0f)));
             m_state = STATE_FLYING;
             m_flags.Set(FLAG_ACCELERATE);
             m_flags.Set(FLAG_MOVING);

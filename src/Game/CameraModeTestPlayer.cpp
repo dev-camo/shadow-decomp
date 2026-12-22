@@ -5,6 +5,7 @@
 #include "Game/AngleConversion.h"
 #include "Game/CameraModeUser.h"
 #include "Game/CharInfo.h"
+#include "Game/MetersToUnits.h"
 #include "Game/PJSCameraMode.h"
 #include "Game/PlayerManage.h"
 #include "Game/UnkManager_80009548.h"
@@ -24,10 +25,10 @@ CameraModeTestPlayer::~CameraModeTestPlayer() {}
  * - turns the start point about the target at the same distance: to the pitch and yaw of the
  *   start point minus the target (fn_8003B9E8) plus twice element.field_0x20 and
  *   element.field_0x1C, as degrees, with the pitch at least -89.9 degrees;
- * - clamps the start point's height over the target to 0 to 20, and its horizontal distance
- *   from the target to at most 120; a nonzero distance below 15 is scaled up to 15 (the scale
- *   divides by the distance with no check for 0); while that distance is below 25 the height is
- *   also at most 10 + 10 * (distance - 15) / 10;
+ * - clamps the start point's height over the target to 0 to 2 metres, and its horizontal
+ *   distance from the target to at most 12 metres; a nonzero distance below 1.5 metres is scaled
+ *   up to that (the scale divides by the distance with no check for 0); while that distance is
+ *   below 2.5 metres, the height is also at most 1 metre plus what the distance has over 1.5;
  * - passes to fn_8000A5D4 the start point and the start point minus its horizontal offset and
  *   height, which for a nonzero horizontal distance is the target's position up to rounding. */
 void CameraModeTestPlayer::UnkSlot1(SonicteamUSA::System::Camera::CameraRequest *, float) {
@@ -64,25 +65,27 @@ void CameraModeTestPlayer::UnkSlot1(SonicteamUSA::System::Camera::CameraRequest 
         float distance = flat.Length();
         float height = start.y - target.y;
 
-        if (height > 20.0f) {
-            height = 20.0f;
+        if (height > MetersToUnits(2.0f)) {
+            height = MetersToUnits(2.0f);
         } else if (height < 0.0f) {
             height = 0.0f;
         }
 
-        if (distance > 120.0f) {
-            flat = flat * 120.0f * (1.0f / distance);
+        if (distance > MetersToUnits(12.0f)) {
+            flat = flat * MetersToUnits(12.0f) * (1.0f / distance);
             start.x = flat.x + target.x;
             start.z = flat.z + target.z;
-        } else if (distance < 25.0f) {
-            if (distance < 15.0f) {
-                flat = flat * 15.0f * (1.0f / distance);
+        } else if (distance < MetersToUnits(2.5f)) {
+            if (distance < MetersToUnits(1.5f)) {
+                flat = flat * MetersToUnits(1.5f) * (1.0f / distance);
                 start.x = flat.x + target.x;
                 start.z = flat.z + target.z;
-                distance = 15.0f;
+                distance = MetersToUnits(1.5f);
             }
 
-            float maxHeight = 10.0f + 10.0f * (distance - 15.0f) / 10.0f;
+            float maxHeight = MetersToUnits(1.0f) + MetersToUnits(1.0f) *
+                                                        (distance - MetersToUnits(1.5f)) /
+                                                        MetersToUnits(1.0f);
 
             if (height > maxHeight) {
                 height = maxHeight;

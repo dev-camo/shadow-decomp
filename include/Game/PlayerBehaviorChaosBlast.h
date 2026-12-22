@@ -47,10 +47,11 @@ class ChaosBlast : public Behavior {
      *   0: spawns effect 0x25 via fn_800A27D4 and sets m_state = 1.
      *   1: while m_flags bit 0 is clear, adds fn_80079698(m_player) * 12.5f to field_0x24; once
      *      set, zeros field_0x18, spawns effect 0x45, sets player flag 0x35, starts attack 0xA,
-     *      sets m_radius = 10.0f and m_timer = 0.0f, calls fn_8000D664 with the camera manager, 0,
-     *      -1.0f, 2.0f and 15.0f, calls fn_8016F0CC(&UnkManager_80079808::Instance()->field_0x70C,
-     *      1, -10000), and sets m_state = 2.
-     *   2: advances m_timer (clamped to 1.5f), interpolates m_radius from 10.0f to 200.0f by
+     *      sets m_radius to 10 units and m_timer = 0.0f, calls fn_8000D664 with the camera manager,
+     *      0, -1.0f, 2.0f and 15.0f, calls
+     *      fn_8016F0CC(&UnkManager_80079808::Instance()->field_0x70C, 1, -10000), and sets
+     *      m_state = 2.
+     *   2: advances m_timer (clamped to 1.5f), interpolates m_radius from 10 to 200 units by
      *      pow(m_timer / 1.5f, 0.75f), and passes m_radius to fn_80077908(m_player->field_0x234).
      *   3: requests behaviour 2 via m_player->field_0x22C->fn_800A7F14 and returns without
      *      stepping movement/collision.

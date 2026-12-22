@@ -507,7 +507,7 @@ void ElecSearchLight::UpdateCone(const Matrix34 *matrix) {
     for (int i = 0; i < 12; i++) {
         Vector3 point;
         Vector3 normal;
-        point = rotation * Vector3(0.0f, 25.0f, -40.0f);
+        point = rotation * Vector3(0.0f, MetersToUnits(2.5f), -40.0f);
         RwIm3DVertexSetPos(&m_cone[i * 2], point.x, point.y, point.z);
 
         point = rotation * Vector3(0.0f, MetersToUnits(5.0f), MetersToUnits(-m_params.lightLength));
@@ -519,7 +519,7 @@ void ElecSearchLight::UpdateCone(const Matrix34 *matrix) {
 
         /* The last pair repeats the first one and closes the strip. */
         if (i == 0) {
-            point = rotation * Vector3(0.0f, 25.0f, -40.0f);
+            point = rotation * Vector3(0.0f, MetersToUnits(2.5f), -40.0f);
             RwIm3DVertexSetPos(&m_cone[24], point.x, point.y, point.z);
 
             point =

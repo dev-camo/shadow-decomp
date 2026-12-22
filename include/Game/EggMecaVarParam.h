@@ -3,6 +3,7 @@
 
 #include "Game/BossCharInfo.h"
 #include "Game/BossVarParam.h"
+#include "Game/MetersToUnits.h"
 #include "Game/SharedConstants.h"
 #include "Game/UnkMotionEventPayload_802A5A20.h"
 #include "Game/fn_8040_vector_types.h"
@@ -34,34 +35,34 @@ struct UnkEggMecaParams_802E9FF0 {
         field_0x1C = 0.5f;
         field_0x20 = 100;
         field_0x24 = 3;
-        field_0x28 = 280.0f;
+        field_0x28 = MetersToUnits(28.0f);
         field_0x2C = 10.0f;
-        field_0x30 = 300.0f;
-        field_0x34 = 350.0f;
-        field_0x38 = 20.0f;
-        field_0x3C = 15.0f;
+        field_0x30 = MetersToUnits(30.0f);
+        field_0x34 = MetersToUnits(35.0f);
+        field_0x38 = MetersToUnits(2.0f);
+        field_0x3C = MetersToUnits(1.5f);
         field_0x40 = field_0x30;
-        field_0x44 = 50.0f;
-        field_0x48 = 50.0f;
-        field_0x4C = 430.0f;
+        field_0x44 = MetersToUnits(5.0f);
+        field_0x48 = MetersToUnits(5.0f);
+        field_0x4C = MetersToUnits(43.0f);
         field_0x50 = 22.5f;
-        field_0x54 = 5000.0f;
+        field_0x54 = MetersToUnits(500.0f);
         field_0x58 = 2.0f;
-        field_0x5C = 12.5f;
-        field_0x60 = 25.0f;
-        field_0x64 = 100.0f;
-        field_0x68 = 1000.0f;
+        field_0x5C = MetersToUnits(1.25f);
+        field_0x60 = MetersToUnits(2.5f);
+        field_0x64 = MetersToUnits(10.0f);
+        field_0x68 = MetersToUnits(100.0f);
         field_0x6C = 0.25f;
         field_0x70 = 0.3f;
         field_0x74 = 1.24f;
         field_0x78 = 10.0f;
         field_0x7C = 0.35f;
-        field_0x80 = 15.0f;
+        field_0x80 = MetersToUnits(1.5f);
         field_0x84 = 0.5f;
         field_0x88 = 1.5f;
         field_0x8C = 3.0f;
-        field_0x90 = 10.0f;
-        field_0x94 = 90.0f;
+        field_0x90 = MetersToUnits(1.0f);
+        field_0x94 = MetersToUnits(9.0f);
         field_0x98 = 30.0f;
         field_0x9C = 10.0f;
         field_0xA0 = 5.0f;
@@ -73,30 +74,30 @@ struct UnkEggMecaParams_802E9FF0 {
         field_0xB8 = 4.0f;
         field_0xBC = lbl_805FAD38;
         field_0xC0 = 1.0f;
-        field_0xC4 = 60.0f;
-        field_0xC8 = 450.0f;
+        field_0xC4 = MetersToUnits(6.0f);
+        field_0xC8 = MetersToUnits(45.0f);
         field_0xCC = 8;
-        field_0xD0 = 400.0f;
-        field_0xD4 = 300.0f;
+        field_0xD0 = MetersToUnits(40.0f);
+        field_0xD4 = MetersToUnits(30.0f);
         field_0xD8 = 0.0f;
         field_0xDC = 0.25f * lbl_805FAD38;
-        field_0xE0 = 30.0f;
-        field_0xE4 = 25.0f;
-        field_0xE8 = 480.0f;
-        field_0xEC = 370.0f;
-        field_0xF0 = 150.0f;
-        field_0xF4 = 380.0f;
-        field_0xF8 = 90.0f;
-        field_0xFC = 16.0f;
+        field_0xE0 = MetersToUnits(3.0f);
+        field_0xE4 = MetersToUnits(2.5f);
+        field_0xE8 = MetersToUnits(48.0f);
+        field_0xEC = MetersToUnits(37.0f);
+        field_0xF0 = MetersToUnits(15.0f);
+        field_0xF4 = MetersToUnits(38.0f);
+        field_0xF8 = MetersToUnits(9.0f);
+        field_0xFC = MetersToUnits(1.6f);
         field_0x100 = 0.0f;
         field_0x104 = 0.0f;
-        field_0x108 = 22.5f;
+        field_0x108 = MetersToUnits(2.25f);
         field_0x10C = 0;
         field_0x10D = 0;
         field_0x110 = 23;
         field_0x114 = 5;
-        field_0x118 = 140.0f;
-        field_0x11C = 370.0f;
+        field_0x118 = MetersToUnits(14.0f);
+        field_0x11C = MetersToUnits(37.0f);
     }
 
     /* 0x00 */ float field_0x0;
