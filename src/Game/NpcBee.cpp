@@ -26,9 +26,9 @@
  * not be placed. */
 static const char s_name[] = "Bee";
 
-/* The value that the constructor stores in the float at 0x274 (s_startValue) and the one it passes
- * to fn_80073820 (s_stateValue) (names inferred). */
-static const float s_startValue = MetersToUnits(0.35f);
+/* The radius of the character's collision sphere (s_radius) and the value that the constructor
+ * passes to fn_80073820 (s_stateValue) (names inferred). */
+static const float s_radius = MetersToUnits(0.35f);
 static const float s_stateValue = MetersToUnits(0.2f);
 
 namespace Player {
@@ -58,7 +58,7 @@ boost::shared_ptr<Npc> NpcBee::Create() {
 }
 
 NpcBee::NpcBee() : Npc(2, CHARACTER_CHARMY, s_name, MISSION_HERO) {
-    field_0x274 = s_startValue;
+    SetRadius(s_radius);
     fn_80073820(s_stateValue);
 }
 

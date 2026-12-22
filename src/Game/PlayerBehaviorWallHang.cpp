@@ -25,7 +25,7 @@ static const char *s_name = "WallHang";
 u32 lbl_805E4514 = 2;
 u32 lbl_805E4518 = 0x200;
 
-/* Added to the player's field_0x274 to give the length of the wall probe (name inferred). */
+/* Added to the player's m_radius to give the length of the wall probe (name inferred). */
 static const float s_wallCheckOffset = MetersToUnits(0.4f);
 
 WallHang::WallHang(const boost::shared_ptr<PlayerBase> &player)
@@ -197,7 +197,7 @@ void WallHang::fn_80091640() {
 bool WallHang::fn_80091598() {
     Line seg;
     seg.start = m_player->m_position;
-    seg.end = m_player->m_position - m_wallNormal * (s_wallCheckOffset + m_player->field_0x274);
+    seg.end = m_player->m_position - m_wallNormal * (s_wallCheckOffset + m_player->GetRadius());
     return !(fn_800979A0(m_player, &seg, 0, 0x1A93, 0x40000, 2) < 0.0f);
 }
 

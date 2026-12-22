@@ -441,7 +441,7 @@ void CameraDemo::fn_800A6DF4() {
         matrix.RotateY(m_player->m_rotation.y);
         matrix.RotateX(m_player->m_rotation.x);
         matrix.RotateZ(m_player->m_rotation.z);
-        matrix.Translate(0.0f, -m_player->field_0x274, 0.0f);
+        matrix.Translate(0.0f, -m_player->m_radius, 0.0f);
         fn_8000FBFC(m_cameraMode, m_motion, &matrix, m_time);
     }
 }

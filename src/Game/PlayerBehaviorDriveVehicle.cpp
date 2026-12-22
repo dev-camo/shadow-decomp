@@ -212,7 +212,7 @@ void DriveVehicle::fn_8007E28C(Vector3 *outPos, UnkRotation3 *outRot) {
         mat.RotateY(outRot->y);
         mat.RotateX(outRot->x);
         mat.RotateZ(outRot->z);
-        *outPos += mat * Vector3(0.0f, m_player->fn_8007E514(), 0.0f);
+        *outPos += mat * Vector3(0.0f, m_player->GetRadius(), 0.0f);
         switch (vehicle->fn_801B6938()) {
         case 7:
             if (m_flags.Test(1)) {

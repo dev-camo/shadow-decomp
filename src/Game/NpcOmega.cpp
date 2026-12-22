@@ -25,9 +25,9 @@
  * not be placed. */
 static const char s_name[] = "Omega";
 
-/* The value that the constructor stores in the float at 0x274 and passes to fn_80073820 (name
- * inferred). */
-static const float s_startValue = MetersToUnits(0.75f);
+/* The radius of the character's collision sphere, which the constructor also passes to
+ * fn_80073820 (name inferred). */
+static const float s_radius = MetersToUnits(0.75f);
 
 namespace Player {
 namespace Npc {
@@ -57,8 +57,8 @@ boost::shared_ptr<Npc> NpcOmega::Create() {
 }
 
 NpcOmega::NpcOmega() : Npc(2, CHARACTER_OMEGA, s_name, MISSION_HERO) {
-    field_0x274 = s_startValue;
-    fn_80073820(s_startValue);
+    SetRadius(s_radius);
+    fn_80073820(s_radius);
 }
 
 NpcOmega::~NpcOmega() {}

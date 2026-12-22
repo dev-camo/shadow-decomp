@@ -33,9 +33,8 @@
 
 namespace {
 
-/* The initial value of PlayerBase::field_0x274, set by PlayerShadow's constructor (name
- * inferred). */
-const float s_initialField0x274 = MetersToUnits(0.5f);
+/* The radius of Shadow's collision sphere (name inferred). */
+const float s_radius = MetersToUnits(0.5f);
 
 } // namespace
 
@@ -50,7 +49,7 @@ boost::shared_ptr<Player> PlayerShadow::Create(UnkCharacterId charId) {
 
 PlayerShadow::PlayerShadow(UnkCharacterId charId) : Player(charId, fn_802285D4(charId)) {
     fn_800AD3A8(charId);
-    field_0x274 = s_initialField0x274;
+    SetRadius(s_radius);
     field_0x60 = &lbl_8057D6A0.field_0xC.field_0xC;
     fn_8033A938();
 }

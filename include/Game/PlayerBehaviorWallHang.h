@@ -101,7 +101,7 @@ class WallHang : public Behavior {
      * hit's normal, calls fn_800913C8, and increments m_wallHitCount when the low 28 bits of
      * result->GetRangeFlags() share a bit with lbl_805E4514. */
     void fn_80091528(CollisionEventArgs &event);
-    /* Probes along -m_wallNormal for s_wallCheckOffset + m_player->field_0x274 using fn_800979A0
+    /* Probes along -m_wallNormal for s_wallCheckOffset + m_player->m_radius using fn_800979A0
      * (mask 0x1A93, arg4 0x40000, arg5 2); returns !(distance < 0.0f). */
     bool fn_80091598();
     /* Sets m_player->field_0x18 = m_wallNormal * 50.0f and requests behaviour 2 (Fall) via

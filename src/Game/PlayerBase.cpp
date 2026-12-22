@@ -84,7 +84,7 @@ PlayerBase::PlayerBase(int arg0, UnkCharacterId character, const char *name)
     field_0x250 = NULL;
     field_0x268 = NULL;
     field_0x26C = NULL;
-    field_0x274 = 0.0f;
+    m_radius = 0.0f;
     field_0x278 = new UnkPlayerRecord_800A2FC8();
     field_0x27C = 0.0f;
     for (int i = 0; i < 2; ++i) {
@@ -137,7 +137,7 @@ void PlayerBase::fn_8007A4CC(int arg0) {
 extern "C" {
 
 void fn_80079860(Player::PlayerBase *player) {
-    Vector3 pos((player->m_position - player->field_0x17C * player->field_0x274) +
+    Vector3 pos((player->m_position - player->field_0x17C * player->m_radius) +
                 player->field_0xE8);
     fn_800935B4(player->field_0x278, pos, player->field_0xE8 * -300.0f, NULL);
 }

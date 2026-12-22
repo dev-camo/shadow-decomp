@@ -18,10 +18,10 @@ namespace Behavior {
 
 static const char *s_name = "Sliding";
 
-/* The height of the player's position above the ground while sliding, and how much it changes per
- * update (names inferred). */
-static const float s_minHeight = MetersToUnits(0.2f);
-static const float s_heightStep = MetersToUnits(1.0f);
+/* The radius of the player's collision sphere while sliding, and how much it changes per update
+ * (names inferred). */
+static const float s_minRadius = MetersToUnits(0.2f);
+static const float s_radiusStep = MetersToUnits(1.0f);
 
 Sliding::Sliding(const boost::shared_ptr<PlayerBase> &player) : Behavior(player, s_name, 0x7) {}
 
@@ -37,7 +37,7 @@ void Sliding::fn_802EB4B8(int, const InitializeArgs &) {
     m_player->field_0xA0.Set(1);
     m_player->field_0x230->fn_8006CB7C(8, 10.0f);
     m_player->field_0x230->fn_800AA7B8(1.0f);
-    m_savedHeight = m_player->field_0x274;
+    m_savedRadius = m_player->m_radius;
     m_state = 0;
     m_slowFrames = 0;
     m_player->field_0x240->fn_80305CA8(9);
@@ -48,7 +48,7 @@ void Sliding::fn_802EB454(int) {
     m_player->field_0xA8.Reset(0);
     m_player->field_0xA8.Reset(7);
     m_player->field_0xA0.Reset(1);
-    m_player->SetField0x274(m_savedHeight);
+    m_player->SetRadius(m_savedRadius);
     fn_8008D960();
 }
 
@@ -139,7 +139,7 @@ void Sliding::fn_8008DA10(float) {
 }
 
 void Sliding::fn_8008D9B0() {
-    fn_800A2D54(m_player->field_0x23C, s_minHeight - MetersToUnits(0.01f));
+    fn_800A2D54(m_player->field_0x23C, s_minRadius - MetersToUnits(0.01f));
     m_player->field_0xA8.Set(0x35);
     fn_80077950(m_player->field_0x234, 6);
 }
@@ -152,26 +152,26 @@ void Sliding::fn_8008D960() {
 
 bool Sliding::fn_8008D8C4(bool lower) {
     bool reached = false;
-    float height = m_player->field_0x274;
+    float radius = m_player->m_radius;
     if (lower) {
-        height -= s_heightStep;
-        if (height <= s_minHeight) {
-            height = s_minHeight;
+        radius -= s_radiusStep;
+        if (radius <= s_minRadius) {
+            radius = s_minRadius;
             reached = true;
         }
     } else {
-        height += s_heightStep;
-        if (height >= m_savedHeight) {
-            height = m_savedHeight;
+        radius += s_radiusStep;
+        if (radius >= m_savedRadius) {
+            radius = m_savedRadius;
             reached = true;
         }
     }
-    m_player->SetField0x274(height);
+    m_player->SetRadius(radius);
     return reached;
 }
 
 bool Sliding::fn_8008D888() {
-    return fn_80096D3C(m_player, 2.0f * m_savedHeight - m_player->field_0x274);
+    return fn_80096D3C(m_player, 2.0f * m_savedRadius - m_player->m_radius);
 }
 
 void Sliding::fn_80076CA4() {}

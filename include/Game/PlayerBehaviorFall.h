@@ -67,7 +67,7 @@ class Fall : public Behavior {
 
   private:
     /* Recomputes m_effectMatrix from motion record 0's matrix, a translation by
-     * -m_player->fn_8007E514() along y and a rotation by -90 degrees (Matrix34::RotationX). */
+     * -m_player->GetRadius() along y and a rotation by -90 degrees (Matrix34::RotationX). */
     void fn_80080784();
     /* When the character's trail flag (field_0xA of its record in lbl_804F1834) is set: sets player
      * flag 0x35, starts attack 4 on m_player->field_0x234, creates the character's trail effect on
