@@ -155,13 +155,13 @@ void SetMagmaGuard::CopyFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
 
 void SetMagmaGuard::UpdateModelMatrix() {
     if (m_model.get() != 0) {
-        Fn8040Matrix34 matrix;
+        Matrix34 matrix;
 
         fn_8015CEA0(m_charInfo.get(), &matrix);
         m_model->fn_801633DC(&matrix);
     }
     if (m_object2.get() != 0) {
-        Fn8040Vector3 object2Position = m_charInfo->m_position;
+        Vector3 object2Position = m_charInfo->m_position;
         object2Position.y += s_object2Height.value;
         fn_802B44C8(m_object2.get(), &object2Position);
     }

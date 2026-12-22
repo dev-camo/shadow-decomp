@@ -215,9 +215,9 @@ void PowerDeviceCage::EnterState(int state) {
         fn_802B4498(m_object.get(), s_objectValue.value);
         fn_802B4510(m_object.get(), 1);
 
-        Fn8040Vector3 above(0.0f, s_objectHeight.value, 0.0f);
+        Vector3 above(0.0f, s_objectHeight.value, 0.0f);
 
-        const Fn8040Vector3 &objectPosition = above + m_charInfo->m_position;
+        const Vector3 &objectPosition = above + m_charInfo->m_position;
         fn_802B44C8(m_object.get(), &objectPosition);
         break;
     }
@@ -233,7 +233,7 @@ void PowerDeviceCage::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
 
 void PowerDeviceCage::UpdateModelMatrix() {
     if (m_model.get() != 0) {
-        Fn8040Matrix34 matrix;
+        Matrix34 matrix;
 
         fn_8040C148(&matrix, &lbl_805E0720);
         fn_8040B59C(&matrix, m_charInfo->m_position);

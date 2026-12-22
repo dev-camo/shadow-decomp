@@ -12,7 +12,7 @@
  * and, only when that is > 0 (a NaN skips it), also finishes when fn_80169BE4 reports true for the
  * unit; what fn_80169BE4 tests is not recovered (behaviour inferred). The BombServer gadget is the
  * only caller. */
-extern "C" void fn_801072C4(const Fn8040Vector3 *position, const UnkRotation3 *rotation,
+extern "C" void fn_801072C4(const Vector3 *position, const UnkRotation3 *rotation,
                             const boost::weak_ptr<CharInfo> &owner, float radius);
 
 #endif

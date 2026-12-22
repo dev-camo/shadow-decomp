@@ -25,10 +25,10 @@ using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
 
 /* The half extents of the box probe (fn_800C7C34's halfExtents), 6 by 6 by 0.5 metres. */
-static Fn8040Vector3 s_probeHalfExtents(fn_8005AE20(6.0f), fn_8005AE20(6.0f), fn_8005AE20(0.5f));
+static Vector3 s_probeHalfExtents(fn_8005AE20(6.0f), fn_8005AE20(6.0f), fn_8005AE20(0.5f));
 /* The vector the constructor passes as fn_800C7C34's arg6, where ElecCircuitColli passes the zero
  * vector lbl_805E07A0 (not understood). */
-static Fn8040Vector3 s_probeVector(0.0f, fn_8005AE20(-5.0f), fn_8005AE20(-6.0f));
+static Vector3 s_probeVector(0.0f, fn_8005AE20(-5.0f), fn_8005AE20(-6.0f));
 /* The absolute z of s_probeVector (60), which UpdateBody subtracts from the character's
  * distance. */
 static const float s_probeVectorDepth = fn_8000A980(s_probeVector.z);
@@ -148,7 +148,7 @@ void Monster::UpdateBody(float dt) {
         break;
 
     case 2: {
-        Fn8040Matrix34 matrix;
+        Matrix34 matrix;
 
         fn_8040C148(&matrix, &lbl_805E0720);
         fn_8040B59C(&matrix, m_charInfo->m_position);
@@ -161,8 +161,8 @@ void Monster::UpdateBody(float dt) {
             fn_800A8B74(UnkManager_80074194::Instance(), lbl_805EE588).lock();
 
         if (character.get() != 0) {
-            Fn8040Vector3 local = matrix * character->m_position;
-            Fn8040Vector3 position;
+            Vector3 local = matrix * character->m_position;
+            Vector3 position;
 
             /* The character's distance along the monster's negative z axis, beyond the depth
              * of s_probeVector (the position is taken into the model's space by the inverted
@@ -276,7 +276,7 @@ bool Monster::IsFinished() {
                 fn_800A8B74(UnkManager_80074194::Instance(), lbl_805EE588).lock();
 
             if (character.get() != 0) {
-                Fn8040Vector3 distance = character->m_position - m_charInfo->m_position;
+                Vector3 distance = character->m_position - m_charInfo->m_position;
                 if (fn_8040CF50(distance) > fn_800C9938(m_owner)) {
                     m_flags |= 1;
                     return true;
@@ -297,7 +297,7 @@ void Monster::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
 }
 
 void Monster::UpdateModelMatrix() {
-    Fn8040Matrix34 matrix;
+    Matrix34 matrix;
 
     fn_8040C148(&matrix, &lbl_805E0720);
     fn_8040B59C(&matrix, m_charInfo->m_position);

@@ -21,12 +21,11 @@
 /* The three factors that the constructor and ResetFromOwner multiply by the scale parameters
  * before passing them to the model's fn_801617D0 for the loaded entry (placeholder name; their
  * meaning is unknown). */
-static Fn8040Vector3 s_size(10.0f, 12.5f, 10.0f);
+static Vector3 s_size(10.0f, 12.5f, 10.0f);
 
 /* The same kind of factors for model entries 0 and 1, which the update passes for the entry two
  * above the loaded one once the com id query returns 1 (placeholder name). */
-static Fn8040Vector3 s_switchedSizes[2] = {Fn8040Vector3(10.0f, 4.0f, 10.0f),
-                                           Fn8040Vector3(10.0f, 3.0f, 10.0f)};
+static Vector3 s_switchedSizes[2] = {Vector3(10.0f, 4.0f, 10.0f), Vector3(10.0f, 3.0f, 10.0f)};
 
 /* What the hit callback needs to know (placeholder name): the cage's character info and which
  * command to send, 0 for a BindCommand and 1 for a ReleaseCommand. */
@@ -92,14 +91,14 @@ Cage::Cage(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(parent, owner)
     /* Matching workaround: this block, which passes the loaded entry's size to the model, is
      * written out here and in ResetFromOwner, where the original has the same instructions. An
      * inline member function holding it stays out of line, because the inline calls inside it
-     * (the shared pointer's operator-> and Fn8040Vector3's constructor) are at the compiler's
+     * (the shared pointer's operator-> and Vector3's constructor) are at the compiler's
      * inline depth limit. Revisit if a helper form that the compiler expands is found. */
     float scaledY = s_size.y * m_params.scaleY;
 
     m_model->fn_801617D0(m_loadedModel, -2, s_size.x * m_params.scaleX, scaledY,
                          s_size.z * m_params.scaleZ);
 
-    Fn8040Vector3 offset(0.0f, scaledY, 0.0f);
+    Vector3 offset(0.0f, scaledY, 0.0f);
 
     m_model->fn_80161740(m_loadedModel, &offset, -2);
     ScaleBoundingSpheres();
@@ -132,7 +131,7 @@ void Cage::UpdateBody(float dt) {
                                      m_params.scaleX * s_switchedSizes[m_loadedModel].x, scaledY,
                                      m_params.scaleZ * s_switchedSizes[m_loadedModel].z);
 
-                Fn8040Vector3 offset(0.0f, scaledY, 0.0f);
+                Vector3 offset(0.0f, scaledY, 0.0f);
 
                 m_model->fn_80161740(switchedEntry, &offset, -2);
             }
@@ -185,7 +184,7 @@ void Cage::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
         m_model->fn_801617D0(m_loadedModel, -2, s_size.x * m_params.scaleX, scaledY,
                              s_size.z * m_params.scaleZ);
 
-        Fn8040Vector3 offset(0.0f, scaledY, 0.0f);
+        Vector3 offset(0.0f, scaledY, 0.0f);
 
         m_model->fn_80161740(m_loadedModel, &offset, -2);
         ScaleBoundingSpheres();
@@ -203,14 +202,14 @@ void Cage::CopyFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
 
 void Cage::UpdateModelMatrix() {
     if (m_model.get() != 0) {
-        Fn8040Matrix34 matrix;
+        Matrix34 matrix;
 
         fn_8040C148(&matrix, &lbl_805E0720);
         fn_8040B59C(&matrix, m_charInfo->m_position);
         fn_8040B848(&matrix, m_charInfo->m_rotation.y);
         fn_8040B884(&matrix, m_charInfo->m_rotation.x);
         fn_8040B80C(&matrix, m_charInfo->m_rotation.z);
-        fn_8040B790(&matrix, Fn8040Vector3(m_params.scaleX, m_params.scaleY, m_params.scaleZ));
+        fn_8040B790(&matrix, Vector3(m_params.scaleX, m_params.scaleY, m_params.scaleZ));
         m_model->fn_801633DC(&matrix);
     }
 }

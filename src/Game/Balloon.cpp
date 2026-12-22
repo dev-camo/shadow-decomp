@@ -63,7 +63,7 @@ const char *Balloon::s_name = "Balloon";
 struct UnkItemContext_800E67B0 {
     UnkItemContext_800E67B0() : item(0), done(false) {}
 
-    /* 0x00 */ Fn8040Vector3 position; /* where the effect 0xA9 starts */
+    /* 0x00 */ Vector3 position; /* where the effect 0xA9 starts */
     /* 0x0C */ s32 item;
     /* Set by fn_800E8438 once it has processed an item request; it does not mean that the
      * character received the item. */
@@ -146,7 +146,7 @@ void Balloon::UpdateBody(float dt) {
         /* The roundtrip and circle blocks are the same apart from the state; the original has
          * a separate copy of each (0x800E70C0 and 0x800E70F0). */
         if (m_params.type == TYPE_STRAIGHT) {
-            Fn8040Vector3 direction(m_params.x, m_params.y, m_params.z);
+            Vector3 direction(m_params.x, m_params.y, m_params.z);
 
             m_velocity = direction;
 
@@ -177,11 +177,11 @@ void Balloon::UpdateBody(float dt) {
         if (m_timer > m_params.sec) {
             m_state = STATE_DONE;
         } else {
-            Fn8040Vector3 offset = m_velocity;
+            Vector3 offset = m_velocity;
 
             fn_8040CE38(&offset, m_timer);
 
-            Fn8040Vector3 origin;
+            Vector3 origin;
 
             fn_800C9F14(m_owner, &origin);
             m_charInfo->m_position = origin + offset;
@@ -196,13 +196,13 @@ void Balloon::UpdateBody(float dt) {
         }
 
         float angle = m_angularSpeed * m_timer;
-        Fn8040Vector3 end(m_params.x, m_params.y, m_params.z);
-        Fn8040Vector3 origin;
+        Vector3 end(m_params.x, m_params.y, m_params.z);
+        Vector3 origin;
 
         fn_800C9F14(m_owner, &origin);
         fn_8040CFF8(&end, &origin);
 
-        Fn8040Vector3 offset = end - origin;
+        Vector3 offset = end - origin;
         float halfLength = 0.5f * fn_8040CF50(offset);
 
         offset = fn_8040CEE8(offset);
@@ -219,12 +219,12 @@ void Balloon::UpdateBody(float dt) {
         }
 
         float angle = m_angularSpeed * m_timer;
-        Fn8040Vector3 offset(0.0f, 0.0f, m_params.radius);
-        Fn8040Vector3 origin;
+        Vector3 offset(0.0f, 0.0f, m_params.radius);
+        Vector3 origin;
 
         fn_800C9F14(m_owner, &origin);
 
-        Fn8040Matrix34 matrix = lbl_805E0720;
+        Matrix34 matrix = lbl_805E0720;
 
         fn_8040B59C(&matrix, origin);
         fn_8040B848(&matrix, DegreesToRadians(angle));
@@ -257,8 +257,8 @@ void Balloon::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
             rotation.x = DegreesToRadians(90.0f);
             fn_802E0C60(m_charInfo->m_position, rotation, 0, 5.0f, m_params.radius);
         } else {
-            Fn8040Vector3 start = m_charInfo->m_position;
-            Fn8040Vector3 end(m_params.x, m_params.y, m_params.z);
+            Vector3 start = m_charInfo->m_position;
+            Vector3 end(m_params.x, m_params.y, m_params.z);
 
             fn_8040CFF8(&end, &start);
             fn_802E0B58(Line(start, end), lbl_805F06D8);
@@ -322,7 +322,7 @@ void Balloon::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
 
 void Balloon::UpdateModels() {
     if (m_model.get() != 0) {
-        Fn8040Matrix34 matrix;
+        Matrix34 matrix;
 
         fn_8040C148(&matrix, &lbl_805E0720);
         fn_8040B59C(&matrix, m_charInfo->m_position);
@@ -343,7 +343,7 @@ void Balloon::UpdateModels() {
  * the two virtual calls are still made through it (as in the original); the VacuumObjectTask is
  * constructed only when its own allocation succeeds. */
 static void fn_800E63E8(VacuumCommand *command, boost::shared_ptr<GadgetModelInfo> model, int item,
-                        const Fn8040Vector3 *position, const UnkRotation3 *rotation);
+                        const Vector3 *position, const UnkRotation3 *rotation);
 
 namespace Balloon {
 
@@ -425,14 +425,14 @@ void VacuumBalloon::Update(float dt) {
     VacuumObject::Update(dt);
 
     if (m_model.get() != 0) {
-        Fn8040Vector3 position = fn_802382B0();
+        Vector3 position = fn_802382B0();
         UnkRotation3 rotation = fn_80238248();
         float progress = fn_8023800C();
 
         progress = Clamp(progress, 0.0f, 1.0f);
 
         float scale = 1.0f - (1.0f - s_endScale) * progress;
-        Fn8040Matrix34 matrix;
+        Matrix34 matrix;
 
         fn_8040C148(&matrix, &lbl_805E0720);
         fn_8040B59C(&matrix, position);
@@ -464,7 +464,7 @@ void VacuumBalloon::fn_80238180() {
 } // namespace Balloon
 
 static void fn_800E63E8(VacuumCommand *command, boost::shared_ptr<GadgetModelInfo> model, int item,
-                        const Fn8040Vector3 *position, const UnkRotation3 *rotation) {
+                        const Vector3 *position, const UnkRotation3 *rotation) {
     /* Matching workaround: the new-expression is a statement of its own. The original destroys
      * the copy of model passed to the constructor at the end of that statement (0x800E6458),
      * before it builds the shared pointer; written inside the shared pointer's initialiser, that

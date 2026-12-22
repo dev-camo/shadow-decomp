@@ -60,9 +60,9 @@ static bool fn_802937E4(const UnkProbeFilterRecord *record) {
  * storing the previous one (USA (GUPE8P) 0x802934F8-0x8029350C), as this compiler does when the
  * stores may change the source; with a const pointer the y and z loads move ahead of the x and y
  * stores (4 words differ, measured). Rocket::SetTransform has the same form. Revisit with the
- * shared Fn8040Vector3/UnkRotation3 parameter conventions. */
-Parachute::Parachute(Task *parent, const boost::weak_ptr<CharInfo> &rider,
-                     const Fn8040Vector3 *position, UnkRotation3 *angles)
+ * shared Vector3/UnkRotation3 parameter conventions. */
+Parachute::Parachute(Task *parent, const boost::weak_ptr<CharInfo> &rider, const Vector3 *position,
+                     UnkRotation3 *angles)
     : Task(parent), m_rider(rider), m_state(STATE_OPENING) {
     m_charInfo = fn_8015CB88(0x89, 4, "Parachute");
     fn_8015CF7C(m_charInfo.get());
@@ -135,7 +135,7 @@ void Parachute::Update(float dt) {
 
 void Parachute::UpdateModelMatrix() {
     if (m_model.get() != 0) {
-        Fn8040Matrix34 matrix;
+        Matrix34 matrix;
 
         fn_8015CEA0(m_charInfo.get(), &matrix);
         m_model->fn_801633DC(&matrix);
@@ -147,8 +147,8 @@ void Parachute::UpdateMotion(float dt) {
                 dt);
     m_charInfo->m_position.y -= 66.0f * dt;
 
-    Fn8040Vector3 movement = m_charInfo->m_position - m_previousPosition;
-    Fn8040Vector3 position = m_previousPosition;
+    Vector3 movement = m_charInfo->m_position - m_previousPosition;
+    Vector3 position = m_previousPosition;
 
     /* Matching workaround: the world getter is called on its own and its result is unused. The
      * original calls it at this point and discards r3 (USA (GUPE8P) 0x80292BC8, before 0 is
@@ -165,8 +165,8 @@ void Parachute::UpdateMotion(float dt) {
     m_previousPosition = m_charInfo->m_position;
     fn_8040CE60(&m_charInfo->field_0x24);
 
-    Fn8040Vector3 start = m_charInfo->m_position;
-    Fn8040Vector3 end = start;
+    Vector3 start = m_charInfo->m_position;
+    Vector3 end = start;
 
     end.y -= s_groundDistance;
 
@@ -183,7 +183,7 @@ void Parachute::UpdateMotion(float dt) {
         delete hit;
     }
 
-    Fn8040Vector3 drift = m_charInfo->m_position - m_anchor;
+    Vector3 drift = m_charInfo->m_position - m_anchor;
 
     drift.y = 0.0f;
 
@@ -218,7 +218,7 @@ void Parachute::OnCommand(CharCommand &command) {
 
 } // namespace Parachute
 
-extern "C" void fn_80292A64(const boost::weak_ptr<CharInfo> &rider, const Fn8040Vector3 *position,
+extern "C" void fn_80292A64(const boost::weak_ptr<CharInfo> &rider, const Vector3 *position,
                             UnkRotation3 *angles) {
     /* The parent has a variable of its own: the original keeps the pointer in a scratch register
      * across the load of the allocation size (USA (GUPE8P) 0x80292A8C-0x80292A94); written as the

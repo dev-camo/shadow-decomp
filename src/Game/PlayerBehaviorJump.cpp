@@ -88,7 +88,7 @@ void Jump::fn_802EB4B8(int previousId, const InitializeArgs &args) {
         m_player->field_0xA8.Set(0x45);
         m_holdTimer = 0.0f;
         m_flags.Reset(4);
-        Fn8040Vector3 horizVel;
+        Vector3 horizVel;
         fn_8040F990(0, &horizVel, m_player->field_0x18, m_player->field_0xF4);
         fn_8040CE74(&horizVel);
         switch (fn_80093C60(m_player, &horizVel)) {
@@ -147,8 +147,8 @@ void Jump::fn_802EB4B8(int previousId, const InitializeArgs &args) {
         m_player->field_0x18 = m_jumpDir * s_jumpParams[m_player->GetCharacter()].initialSpeed;
         m_player->field_0x230->fn_8006CB7C(5, 2.0f);
     } else {
-        Fn8040Vector3 par;
-        Fn8040Vector3 perp;
+        Vector3 par;
+        Vector3 perp;
         fn_8040F990(&par, &perp, fn_8040CEE8(m_jumpDir), m_player->field_0xF4);
         m_player->field_0xA0.Set(2);
         if (fn_8040CF2C(par) > fn_8040CF2C(perp)) {
@@ -164,7 +164,7 @@ void Jump::fn_802EB4B8(int previousId, const InitializeArgs &args) {
         AddVector(&m_player->field_0x18,
                   m_jumpDir * s_jumpParams[m_player->GetCharacter()].initialSpeed);
     }
-    Fn8040Vector3 groundVel(fn_80078D58(m_player.get()));
+    Vector3 groundVel(fn_80078D58(m_player.get()));
     if (fn_8040CF90(groundVel, m_player->field_0x18) >= 0.0f) {
         AddVector(&m_player->m_position, groundVel * (*m_player->GetField0x60()));
         AddVector(&m_player->field_0x18, groundVel);
@@ -273,9 +273,8 @@ void Jump::Update(float dt) {
     m_noLandFrames = Max(m_noLandFrames, 0);
     m_player->field_0xA8.Reset(2);
     if (m_flags.Test(3)) {
-        Fn8040Vector3 localDir(fn_8040BEF8(&m_player->field_0x11C) *
-                               fn_80016284(m_player->field_0x18));
-        Fn8040Vector2 angles = fn_8040F664(localDir);
+        Vector3 localDir(fn_8040BEF8(&m_player->field_0x11C) * fn_80016284(m_player->field_0x18));
+        Vector2 angles = fn_8040F664(localDir);
         m_player->m_rotation.x = angles.x;
         if (fn_8000A980(Dot(fn_8040CEE8(localDir), m_player->field_0xE8)) < 0.998f) {
             m_player->m_rotation.y = angles.y;

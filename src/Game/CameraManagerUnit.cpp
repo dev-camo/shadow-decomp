@@ -85,7 +85,7 @@ void CameraManagerUnit::fn_80270618(float dt) {
         if (field_0xD0 == 0) {
             field_0x9C = points;
         }
-        Fn8040Matrix34 matrix;
+        Matrix34 matrix;
         fn_8000A6C4(&matrix, &field_0x8);
         field_0x6C = matrix;
         field_0x3C = fn_8000A67C(&field_0x8);

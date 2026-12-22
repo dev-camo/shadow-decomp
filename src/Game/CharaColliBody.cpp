@@ -11,7 +11,7 @@ using Sonicteam::System::Geometry::Line;
 using namespace SonicteamUSA::System::CharaColli;
 using namespace SonicteamUSA::System::Range;
 
-CharaColliBody::CharaColliBody(const UnkRangeDesc_80037668 *desc, const Fn8040Vector3 &position,
+CharaColliBody::CharaColliBody(const UnkRangeDesc_80037668 *desc, const Vector3 &position,
                                const UnkRotation3 &rotation, int arg3, u16 arg0, u16 arg1,
                                boost::weak_ptr<CharInfo> owner)
     : CharaColliBaseCharInfo(arg0, arg1, owner), m_position(position), m_rotation(rotation),
@@ -29,7 +29,7 @@ void CharaColliBody::UnkSlot19(boost::weak_ptr<CharaColliBase> owner) {
     m_range->SetOwner(owner);
 }
 
-void CharaColliBody::UnkSlot15(const Fn8040Vector3 *vector) {
+void CharaColliBody::UnkSlot15(const Vector3 *vector) {
     UnkSlot8(0)->UnkSlot7(vector);
     UnkSlot31();
     field_0x29 = 1;
@@ -121,7 +121,7 @@ RangeBase *CharaColliBody::UnkSlot24(const UnkSphere_80021C04 *sphere,
     return 0;
 }
 
-RangeBase *CharaColliBody::UnkSlot25(const UnkSphere_80021C04 *sphere, Fn8040Vector3 *motion,
+RangeBase *CharaColliBody::UnkSlot25(const UnkSphere_80021C04 *sphere, Vector3 *motion,
                                      UnkProbeHitPart_8001E9E8 *info, UnkProbePredicate predicate,
                                      void *context) {
     UnkSlot32();
@@ -267,7 +267,7 @@ void CharaColliBody::SetRotation(const UnkRotation3 &rotation) {
     field_0x28 = 1;
 }
 
-void CharaColliBody::SetPosition(const Fn8040Vector3 &position) {
+void CharaColliBody::SetPosition(const Vector3 &position) {
     m_position = position;
     field_0x28 = 1;
 }
@@ -302,7 +302,7 @@ const UnkRotation3 *CharaColliBody::UnkSlot4() {
     return &m_rotation;
 }
 
-const Fn8040Vector3 *CharaColliBody::GetPosition() {
+const Vector3 *CharaColliBody::GetPosition() {
     return &m_position;
 }
 

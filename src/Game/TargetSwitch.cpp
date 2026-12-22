@@ -124,9 +124,9 @@ void TargetSwitch::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
         m_model->fn_80162EF4();
         m_model->fn_8016108C();
 
-        Fn8040Vector3 start = m_charInfo->m_position;
+        Vector3 start = m_charInfo->m_position;
 
-        Fn8040Vector3 end(m_params.x, m_params.y, m_params.z);
+        Vector3 end(m_params.x, m_params.y, m_params.z);
         fn_8040CFF8(&end, &start);
         fn_802E0B58(Line(start, end), lbl_805F06D8);
     }
@@ -143,7 +143,7 @@ void TargetSwitch::CopyFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
 
 void TargetSwitch::UpdateModelMatrix() {
     if (m_model.get() != 0) {
-        Fn8040Matrix34 matrix;
+        Matrix34 matrix;
 
         fn_8040C148(&matrix, &lbl_805E0720);
         fn_8040B59C(&matrix, m_charInfo->m_position);
@@ -158,14 +158,14 @@ void TargetSwitch::UpdateModelMatrix() {
 }
 
 void TargetSwitch::UpdatePosition(float angle) {
-    Fn8040Vector3 start;
+    Vector3 start;
     /* The far end of the movement; computed here but not used (original behaviour). */
-    Fn8040Vector3 end(m_params.x, m_params.y, m_params.z);
+    Vector3 end(m_params.x, m_params.y, m_params.z);
 
     fn_800C9F14(m_owner, &start);
     fn_8040CFF8(&end, &start);
 
-    Fn8040Vector3 offset(m_params.x, m_params.y, m_params.z);
+    Vector3 offset(m_params.x, m_params.y, m_params.z);
     float halfLength = 0.5f * fn_8040CF50(offset);
 
     offset = fn_8040CEE8(offset);

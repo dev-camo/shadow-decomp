@@ -61,12 +61,12 @@ void ScatteringRing::Create(UnkScatterRecord_800B7E40 &record, bool arg1) {
     /* Matching workaround: velocity is declared before speed, which gives the original's frame
      * (speed at 0x14, velocity at 0x20); declared after speed, the two swap places. Revisit if the
      * original form of these locals is identified. */
-    Fn8040Vector3 velocity;
-    Fn8040Vector3 speed(0.0f, 5.109375f, 1.15625f);
+    Vector3 velocity;
+    Vector3 speed(0.0f, 5.109375f, 1.15625f);
     int num = record.num > 0 ? record.num : lbl_805F3CA8;
 
     float angleStep = DegreesToRadians(360.0f / num);
-    Fn8040Matrix34 matrix;
+    Matrix34 matrix;
 
     fn_8040C148(&matrix, &lbl_805E0720);
 
@@ -221,9 +221,9 @@ bool ScatteringRing::IsTouched(ColliDetectArgs &args) {
     return context.hit;
 }
 
-float ScatteringRing::GetGroundHeight(const Fn8040Vector3 &position) {
-    Fn8040Vector3 start(position);
-    Fn8040Vector3 end(position);
+float ScatteringRing::GetGroundHeight(const Vector3 &position) {
+    Vector3 start(position);
+    Vector3 end(position);
 
     end.y += -10000.0f;
 
@@ -236,7 +236,7 @@ float ScatteringRing::GetGroundHeight(const Fn8040Vector3 &position) {
             CollisionResult *node = *it;
 
             if (node != 0 && node->field_0xC != 0 && node->hit != 0) {
-                Fn8040Vector3 point(*fn_8001E9BC(node->hit));
+                Vector3 point(*fn_8001E9BC(node->hit));
 
                 delete hits;
                 return point.y;

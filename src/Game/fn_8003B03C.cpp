@@ -14,10 +14,9 @@
 
 using Sonicteam::System::Geometry::Line;
 
-extern "C" float fn_8003C660(const Fn8040Vector3 *point, const Line *segment,
-                             Fn8040Vector3 *closest) {
-    Fn8040Vector3 direction(segment->end - segment->start);
-    Fn8040Vector3 offset(*point - segment->start);
+extern "C" float fn_8003C660(const Vector3 *point, const Line *segment, Vector3 *closest) {
+    Vector3 direction(segment->end - segment->start);
+    Vector3 offset(*point - segment->start);
     float projection = fn_8040CF90(offset, direction);
     if (projection > 0.0f) {
         float lengthSquared = fn_8040CF90(direction, direction);
@@ -27,7 +26,7 @@ extern "C" float fn_8003C660(const Fn8040Vector3 *point, const Line *segment,
             }
             return fn_8040D180(*point, segment->end);
         }
-        Fn8040Vector3 nearest(segment->start + direction * (projection / lengthSquared));
+        Vector3 nearest(segment->start + direction * (projection / lengthSquared));
         if (closest != NULL) {
             *closest = nearest;
         }
@@ -39,45 +38,41 @@ extern "C" float fn_8003C660(const Fn8040Vector3 *point, const Line *segment,
     return fn_8040CF2C(offset);
 }
 
-float fn_8003C63C(const Fn8040Vector3 *point, const Line *segment, Fn8040Vector3 *closest) {
+float fn_8003C63C(const Vector3 *point, const Line *segment, Vector3 *closest) {
     return std::sqrt(fn_8003C660(point, segment, closest));
 }
 
-extern "C" float fn_8003C55C(const Fn8040Vector3 *point, const Line *segment,
-                             Fn8040Vector3 *closest) {
-    Fn8040Vector3 direction(segment->end - segment->start);
-    Fn8040Vector3 offset(*point - segment->start);
+extern "C" float fn_8003C55C(const Vector3 *point, const Line *segment, Vector3 *closest) {
+    Vector3 direction(segment->end - segment->start);
+    Vector3 offset(*point - segment->start);
     float projection = fn_8040CF90(offset, direction);
-    Fn8040Vector3 nearest(segment->start +
-                          direction * (projection / fn_8040CF90(direction, direction)));
+    Vector3 nearest(segment->start + direction * (projection / fn_8040CF90(direction, direction)));
     if (closest != NULL) {
         *closest = nearest;
     }
     return fn_8040D180(*point, nearest);
 }
 
-extern "C" float fn_8003C4C4(const Line *a, const Line *b, Fn8040Vector3 *closestA,
-                             Fn8040Vector3 *closestB) {
-    Fn8040Vector3 directionA(a->end - a->start);
-    Fn8040Vector3 directionB(b->end - b->start);
+extern "C" float fn_8003C4C4(const Line *a, const Line *b, Vector3 *closestA, Vector3 *closestB) {
+    Vector3 directionA(a->end - a->start);
+    Vector3 directionB(b->end - b->start);
     fn_8040CE74(&directionA);
     fn_8040CE74(&directionB);
     return fn_8003BC14(a, b, &directionA, &directionB, closestA, closestB);
 }
 
-extern "C" float fn_8003BC14(const Line *a, const Line *b, const Fn8040Vector3 *directionA,
-                             const Fn8040Vector3 *directionB, Fn8040Vector3 *closestA,
-                             Fn8040Vector3 *closestB) {
-    Fn8040Vector3 vectorA(a->end - a->start);
-    Fn8040Vector3 vectorB(b->end - b->start);
-    Fn8040Vector3 normal(fn_8040CFB8(*directionA, *directionB));
+extern "C" float fn_8003BC14(const Line *a, const Line *b, const Vector3 *directionA,
+                             const Vector3 *directionB, Vector3 *closestA, Vector3 *closestB) {
+    Vector3 vectorA(a->end - a->start);
+    Vector3 vectorB(b->end - b->start);
+    Vector3 normal(fn_8040CFB8(*directionA, *directionB));
     if (fn_8000A980(normal.x) < 0.0001f && fn_8000A980(normal.y) < 0.0001f &&
         fn_8000A980(normal.z) < 0.0001f) {
         /* Parallel segments: measure b's ends along a. offset is the perpendicular from a's line
          * to b's line, so distanceSquared is the distance of the lines. */
         float startAlong = fn_8040CF90(*directionA, b->start - a->start);
-        Fn8040Vector3 along(*directionA * startAlong);
-        Fn8040Vector3 offset(b->start - a->start - along);
+        Vector3 along(*directionA * startAlong);
+        Vector3 offset(b->start - a->start - along);
         float distanceSquared = fn_8040CF2C(offset);
         float lengthA = fn_8040CF90(vectorA, *directionA);
         if (0.0f <= startAlong && startAlong <= lengthA) {
@@ -180,13 +175,13 @@ extern "C" float fn_8003BC14(const Line *a, const Line *b, const Fn8040Vector3 *
      * directions give a non-zero normal, and neither segment has zero length. */
     fn_8040CE74(&normal);
     float distance = fn_8040CF90(b->start - a->start, normal);
-    Fn8040Vector3 offset(normal * distance);
+    Vector3 offset(normal * distance);
     normal = fn_8040CFB8(offset, *directionA);
     float projectionB = fn_8040CF90(normal, a->start - b->start);
     float s = projectionB / fn_8040CF90(normal, vectorB);
-    Fn8040Vector3 pointB(vectorB * s + b->start);
-    Fn8040Vector3 pointA(pointB - offset);
-    Fn8040Vector3 fromStartA(pointA - a->start);
+    Vector3 pointB(vectorB * s + b->start);
+    Vector3 pointA(pointB - offset);
+    Vector3 fromStartA(pointA - a->start);
     float projectionA = fn_8040CF90(vectorA, fromStartA);
     float t = projectionA / fn_8040CF90(vectorA, vectorA);
     if (t < 0.0f) {
@@ -274,8 +269,8 @@ extern "C" float fn_8003BC14(const Line *a, const Line *b, const Fn8040Vector3 *
     return distance * distance;
 }
 
-bool fn_8003BADC(const Line *segment, const UnkBss_80570B50 *record, Fn8040Vector3 *hit) {
-    Fn8040Vector3 foot;
+bool fn_8003BADC(const Line *segment, const UnkBss_80570B50 *record, Vector3 *hit) {
+    Vector3 foot;
     float startDistance = fn_8040C340(record, &segment->start, &foot);
     if (startDistance < -0.0001f) {
         return false;
@@ -294,7 +289,7 @@ bool fn_8003BADC(const Line *segment, const UnkBss_80570B50 *record, Fn8040Vecto
     return false;
 }
 
-extern "C" void fn_8003B9E8(const Fn8040Vector3 &direction, float *pitch, float *yaw) {
+extern "C" void fn_8003B9E8(const Vector3 &direction, float *pitch, float *yaw) {
     float yawAngle = fn_80016260(direction.x, direction.z);
     *yaw = yawAngle;
 
@@ -313,7 +308,7 @@ extern "C" void fn_8003B9E8(const Fn8040Vector3 &direction, float *pitch, float 
     *pitch = angle;
 }
 
-void fn_8003B8F4(const Fn8040Vector3 *direction, float *pitch, float *roll) {
+void fn_8003B8F4(const Vector3 *direction, float *pitch, float *roll) {
     float rollAngle = fn_80016260(-direction->x, direction->y);
     *roll = rollAngle;
 

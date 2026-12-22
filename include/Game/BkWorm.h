@@ -95,14 +95,14 @@ class BkWormBase : public EnemyWalkerCommon {
     /* When frame is not null, passes kind and a parameter block to fn_80051C34: the enemy's weak
      * pointer at 0x38 as owner, target, 1, the frame's translation, the frame applied to
      * (0, 0, -1) and lbl_805E07A0 (behaviour inferred). */
-    void fn_80192608(Fn8040Matrix34 *frame, const boost::shared_ptr<Weapon::LockonTarget> &target,
+    void fn_80192608(Matrix34 *frame, const boost::shared_ptr<Weapon::LockonTarget> &target,
                      int kind);
     /* Requests a stop of effect index of field_0x2A0 when its weak pointer still locks. */
     void fn_80192744(int index);
     /* Requests a stop of effect index of field_0x2A0 (fn_80192744), then stores in that slot the
      * weak pointer that fn_801A1F54 returns for effect 0x83 at position. Called from 0x80182670
      * and 0x8018311C (USA). */
-    void fn_801927CC(const Fn8040Vector3 *position, int index);
+    void fn_801927CC(const Vector3 *position, int index);
 
     /* Returns m_setData.intervalSec. The only known call and the definition are in BkWormAI
      * (USA 0x801832F8). */

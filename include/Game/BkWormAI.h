@@ -21,7 +21,7 @@ class BkWormAI : public EnemyBaseAI {
      * and scaled by 50 (fn_8040CE38, 0x801833F0), turned by a random angle of -45 to 45 degrees.
      * At field_0x48 itself, with fn_8018346C at 50 or less, that vector is zero, fn_8040CE74
      * leaves it zero and out is the unchanged position (behaviour from its body). */
-    void fn_80183300(Fn8040Vector3 *out);
+    void fn_80183300(Vector3 *out);
 
   protected:
     /* Requires the enemy to be bound already: constructed as the most-derived class it zeroes the

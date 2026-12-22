@@ -88,12 +88,12 @@ CHECK_SIZEOF(UnkBlackDoomParams_802835B8, 0x7C);
  * BlackDoomCtrlUnit_AlterEgo (0x802C0B2C) claims the next free slot, sets field_0x0 and
  * field_0x4 to 0 and copies the position of the boss to field_0x8 and the second angle of its
  * m_rotation to field_0x14; the mode units test and set field_0x0 (values 4 to 7 seen). The
- * implicit constructor does nothing (Fn8040Vector3's is empty); the linker keeps its copy at
+ * implicit constructor does nothing (Vector3's is empty); the linker keeps its copy at
  * 0x802838A0. */
 struct UnkBlackDoomAlterEgoSlot {
     /* 0x00 */ s32 field_0x0;
     /* 0x04 */ u8 field_0x4;
-    /* 0x08 */ Fn8040Vector3 field_0x8;
+    /* 0x08 */ Vector3 field_0x8;
     /* 0x14 */ float field_0x14;
 };
 CHECK_SIZEOF(UnkBlackDoomAlterEgoSlot, 0x18);
@@ -141,7 +141,7 @@ class BlackDoomVarParam : public BossVarParam {
 
     /* 0x074 */ UnkBlackDoomParams_802835B8 m_params;
     /* Init copies the position of the boss here. */
-    /* 0x0F0 */ Fn8040Vector3 field_0xF0;
+    /* 0x0F0 */ Vector3 field_0xF0;
     /* 0x0FC */ float field_0xFC;
     /* 0x100 */ u8 field_0x100;
     /* 0x101 */ u8 field_0x101;
@@ -154,9 +154,9 @@ class BlackDoomVarParam : public BossVarParam {
     /* 0x118 */ s32 field_0x118;
     /* 0x11C */ float field_0x11C;
     /* 0x120 */ float field_0x120;
-    /* 0x124 */ Fn8040Vector3 field_0x124;
-    /* 0x130 */ Fn8040Vector3 field_0x130;
-    /* 0x13C */ Fn8040Vector3 field_0x13C;
+    /* 0x124 */ Vector3 field_0x124;
+    /* 0x130 */ Vector3 field_0x130;
+    /* 0x13C */ Vector3 field_0x13C;
     /* 0x148 */ float field_0x148;
     /* 0x14C */ float field_0x14C;
     /* 0x150 */ u8 field_0x150;
@@ -171,7 +171,7 @@ class BlackDoomVarParam : public BossVarParam {
      * order), set when the attack is chosen. ATK_READY chooses among the clear ones and clears all
      * three when every one is set; the constructor sets them, so the first choice clears them. */
     /* 0x170 */ u8 field_0x170[3];
-    /* 0x174 */ Fn8040Vector3 field_0x174;
+    /* 0x174 */ Vector3 field_0x174;
     /* 0x180 */ float field_0x180;
     /* The number of slots of m_alterEgos in use (name inferred): each BlackDoomCtrlUnit_AlterEgo
      * constructor takes the next one while fewer than kAlterEgoLimit are in use. */

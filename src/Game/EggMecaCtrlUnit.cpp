@@ -76,7 +76,7 @@ EggMecaCtrlUnit_GetStatus::EggMecaCtrlUnit_GetStatus(EggMecaVarParam *param)
     //! every frame. Each boss constructs this unit once.
 #ifndef SHADOW_MATCHING
     else {
-        m_eggMecaParam->field_0x1D8 = m_eggMecaParam->field_0x1CC = Fn8040Vector3(0.0f, 0.0f, 0.0f);
+        m_eggMecaParam->field_0x1D8 = m_eggMecaParam->field_0x1CC = Vector3(0.0f, 0.0f, 0.0f);
     }
 #endif
 }
@@ -100,7 +100,7 @@ bool EggMecaCtrlUnit_GetStatus::Update(float arg) {
         }
     }
 
-    Fn8040Vector3 offset(m_eggMecaParam->field_0x1CC - m_eggMecaParam->field_0x1D8);
+    Vector3 offset(m_eggMecaParam->field_0x1CC - m_eggMecaParam->field_0x1D8);
     if (fn_8040CF50(offset) > m_eggMecaParam->m_params.field_0x28 * arg) {
         offset = fn_8040CEE8(offset) * m_eggMecaParam->m_params.field_0x28 * arg;
         m_eggMecaParam->field_0x1CC = m_eggMecaParam->field_0x1D8 + offset;
@@ -165,7 +165,7 @@ void EggMecaCtrlUnit_AttackCallback::fn_802A6388(AttackCallbackParam &param) {
     param.field_0x54 = 1;
 
     m_eggMecaParam->AddCtrlUnit(new BossCtrlUnit_DamageEff(m_eggMecaParam));
-    Fn8040Vector3 effectVector(lbl_805E07A0);
+    Vector3 effectVector(lbl_805E07A0);
     fn_801A1F54(&param.field_0x18, &effectVector, 0x225);
 
     float previousHealth = m_eggMecaParam->field_0x24;
@@ -267,7 +267,7 @@ EggMecaCtrlUnit_FixLookCharCamera::EggMecaCtrlUnit_FixLookCharCamera(EggMecaVarP
 bool EggMecaCtrlUnit_FixLookCharCamera::fn_80291514() {
     s32 stage = lbl_8057D6A0.field_0xA8.field_0x0;
     if (stage == 310) {
-        Fn8040Vector3 horizontal(m_eggMecaParam->field_0x1CC);
+        Vector3 horizontal(m_eggMecaParam->field_0x1CC);
         horizontal.y = 0.0f;
         float distance = fn_8040CF50(horizontal);
         if (250.0f < distance) {
@@ -304,7 +304,7 @@ bool EggMecaCtrlUnit_FixLookCharCamera::fn_80291514() {
         }
         return true;
     } else if (stage == 511) {
-        Fn8040Vector3 horizontal(m_eggMecaParam->field_0x1CC);
+        Vector3 horizontal(m_eggMecaParam->field_0x1CC);
         horizontal.y = 0.0f;
         float distance = fn_8040CF50(horizontal);
         boost::weak_ptr<ExternalCameraRequest> request = GetCameraRequest();
@@ -468,7 +468,7 @@ bool EggMecaCtrlUnit_DispEye::Update(float arg) {
 /* Places the eye effect at the node's matrix, creating it first when it does not exist (behaviour
  * from the body). */
 void EggMecaCtrlUnit_DispEye::fn_802A4D44(_stMtnCallbackParam &param) {
-    Fn8040Matrix34 matrix;
+    Matrix34 matrix;
     fn_80016370(&matrix, param.matrix);
 
     boost::shared_ptr<EffectElement> effect = m_effect.lock();
@@ -503,7 +503,7 @@ EggMecaCtrlUnit_IronBall::EggMecaCtrlUnit_IronBall(EggMecaVarParam *param)
     //! @bug Update copies the boss variables' field_0x228 into m_previousPosition before the idle
     //! state first sets it. Each boss constructs this unit once.
 #ifndef SHADOW_MATCHING
-    m_eggMecaParam->field_0x228 = Fn8040Vector3(0.0f, 0.0f, 0.0f);
+    m_eggMecaParam->field_0x228 = Vector3(0.0f, 0.0f, 0.0f);
 #endif
 
     RpClump *source =
@@ -618,16 +618,15 @@ bool EggMecaCtrlUnit_IronBall::Update(float arg) {
             case 0:
                 break;
             case 1: {
-                Fn8040Vector3 target(m_eggMecaParam->field_0x1CC);
-                Fn8040Vector3 offset(m_eggMecaParam->field_0x228 - m_eggMecaParam->field_0x1CC);
+                Vector3 target(m_eggMecaParam->field_0x1CC);
+                Vector3 offset(m_eggMecaParam->field_0x228 - m_eggMecaParam->field_0x1CC);
                 offset.y = 0.0f;
                 target += fn_8040CEE8(offset) * m_eggMecaParam->m_params.field_0x80;
                 float apex = m_eggMecaParam->field_0x228.y + m_eggMecaParam->m_params.field_0x3C;
                 target.y = 0.0f;
                 if (fn_802A3490(&m_eggMecaParam->field_0x228, &target, &m_velocity, apex,
                                 m_eggMecaParam->m_params.field_0x4C)) {
-                    m_acceleration =
-                        Fn8040Vector3(0.0f, -m_eggMecaParam->m_params.field_0x4C, 0.0f);
+                    m_acceleration = Vector3(0.0f, -m_eggMecaParam->m_params.field_0x4C, 0.0f);
                     fn_804103E8(&m_eggMecaParam->field_0x228, &m_velocity, &m_acceleration, 0.0f,
                                 lbl_8057D6A0.field_0xC.field_0x14);
                     m_effect0 = Effect::PJS::EffectManagerPJS::Instance()->Create(
@@ -641,7 +640,7 @@ bool EggMecaCtrlUnit_IronBall::Update(float arg) {
                         boost::shared_ptr<EffectLaunchInfo>(m_eggMecaParam->field_0x6C), 0xD);
                     effect = m_effect1.lock();
                     if (effect) {
-                        Fn8040Matrix34 matrix;
+                        Matrix34 matrix;
                         MotionTransform *transform = fn_80415E70(m_eggMecaParam->field_0x3C, 24);
                         fn_80016370(&matrix, &transform->matrix);
                         fn_80425E68(effect.get(), matrix);
@@ -781,7 +780,7 @@ bool EggMecaCtrlUnit_IronBall::Update(float arg) {
                                                : m_eggMecaParam->m_params.field_0x5C;
     UnkWorld_80020D40 *probeWorld = ProbeWorldSingleton::Instance();
     UnkSphere_80021C04 sphere(&m_previousPosition, radius);
-    Fn8040Vector3 motion(m_eggMecaParam->field_0x228 - m_previousPosition);
+    Vector3 motion(m_eggMecaParam->field_0x228 - m_previousPosition);
     CollisionResultList *hits =
         fn_80021934(probeWorld, &sphere, &motion, 2, 6, 0, fn_802A4780, 0, false);
     if (hits != 0) {
@@ -807,8 +806,8 @@ void EggMecaCtrlUnit_IronBall::fn_802A35D8(AttackCallbackParam &param) {}
  * target under gravity: the vertical part from apex, the horizontal part from the later root of
  * the height equation. Returns false when there is no positive flight time (behaviour from the
  * body). */
-bool EggMecaCtrlUnit_IronBall::fn_802A3490(const Fn8040Vector3 *start, const Fn8040Vector3 *target,
-                                           Fn8040Vector3 *velocity, float apex, float gravity) {
+bool EggMecaCtrlUnit_IronBall::fn_802A3490(const Vector3 *start, const Vector3 *target,
+                                           Vector3 *velocity, float apex, float gravity) {
     velocity->y = std::sqrt(2.0f * gravity * (apex - start->y));
     float root0;
     float root1;
@@ -817,9 +816,9 @@ bool EggMecaCtrlUnit_IronBall::fn_802A3490(const Fn8040Vector3 *start, const Fn8
         if (time == 0.0f) {
             return false;
         }
-        Fn8040Vector2 targetXZ(target->x, target->z);
-        Fn8040Vector2 startXZ(start->x, start->z);
-        Fn8040Vector2 distance = fn_8040CBF8(&startXZ, &targetXZ);
+        Vector2 targetXZ(target->x, target->z);
+        Vector2 startXZ(start->x, start->z);
+        Vector2 distance = fn_8040CBF8(&startXZ, &targetXZ);
         float speed = fn_8040CCEC(&distance) / time;
         fn_801F8040(&velocity->x, &velocity->z,
                     fn_80016260(start->x - target->x, start->z - target->z), -speed);
@@ -838,7 +837,7 @@ EggMecaCtrlUnit_Laser::EggMecaCtrlUnit_Laser(EggMecaVarParam *param, int index)
     //! Update places the beam with the unset width and length before computing them, and the
     //! first fn_802A2830 copies the unset m_end into m_previousEnd.
 #ifndef SHADOW_MATCHING
-    m_end = Fn8040Vector3(0.0f, 0.0f, 0.0f);
+    m_end = Vector3(0.0f, 0.0f, 0.0f);
     m_length = 0.0f;
     m_width = 0.0f;
 #endif
@@ -875,9 +874,9 @@ void EggMecaCtrlUnit_Laser::fn_802A31A4() {
  * (m_params.field_0x9C degrees). */
 void EggMecaCtrlUnit_Laser::fn_802A30B4() {
     fn_802A31A4();
-    Fn8040Vector3 target(m_eggMecaParam->field_0x1CC);
+    Vector3 target(m_eggMecaParam->field_0x1CC);
     target.y -= 5.0f;
-    Fn8040Vector3 direction(target - m_origin);
+    Vector3 direction(target - m_origin);
     m_roll = 0.0f;
     fn_8003B9E8(direction, &m_pitch, &m_yaw);
     if (m_index == 0) {
@@ -915,11 +914,11 @@ void EggMecaCtrlUnit_Laser::fn_802A3018(boost::shared_ptr<EffectElement> effect)
  * the hits of a sphere moved between the beam's last two ends are attacked. */
 void EggMecaCtrlUnit_Laser::fn_802A2830(bool attack) {
     UnkWorld_80020D40 *world = ProbeWorldSingleton::Instance();
-    Fn8040Vector3 direction(0.0f, 0.0f, 1000.0f);
+    Vector3 direction(0.0f, 0.0f, 1000.0f);
     UnkRotation3 rotation = fn_802A3070();
     direction = fn_8040D118(direction, rotation.x);
     direction = fn_8040D0AC(direction, rotation.y);
-    Fn8040Vector3 end(m_origin + direction);
+    Vector3 end(m_origin + direction);
     Line segment(m_origin, end);
     bool blocked = false;
     m_previousEnd = m_end;
@@ -953,7 +952,7 @@ void EggMecaCtrlUnit_Laser::fn_802A2830(bool attack) {
         delete hits;
     }
 
-    Fn8040Vector3 beam(m_origin - m_end);
+    Vector3 beam(m_origin - m_end);
     m_length = fn_8040CF50(beam) / m_eggMecaParam->m_params.field_0x94;
     if (!m_started) {
         m_previousEnd = m_end;
@@ -972,7 +971,7 @@ void EggMecaCtrlUnit_Laser::fn_802A2830(bool attack) {
             fn_802A3018(effect);
         }
         UnkSphere_80021C04 sphere(&m_previousEnd, m_eggMecaParam->m_params.field_0x90);
-        Fn8040Vector3 motion(m_previousEnd - m_end);
+        Vector3 motion(m_previousEnd - m_end);
         CollisionResultList *sweepHits = fn_80021934(world, &sphere, &motion, 2, 6, 0, 0, 0, false);
         if (sweepHits != 0) {
             boost::shared_ptr<CharaColliAttack> sweepAttack(new CharaColliAttack);
@@ -992,10 +991,10 @@ void EggMecaCtrlUnit_Laser::fn_802A2438() {
     if (effect) {
         UnkRotation3 rotation = fn_802A3070();
         fn_802A31A4();
-        Fn8040Matrix34 matrix(fn_8040B034(m_origin));
+        Matrix34 matrix(fn_8040B034(m_origin));
         fn_8040B848(&matrix, rotation.y);
         fn_8040B884(&matrix, rotation.x);
-        fn_8040B790(&matrix, Fn8040Vector3(m_width, m_width, m_length));
+        fn_8040B790(&matrix, Vector3(m_width, m_width, m_length));
         fn_80425E68(effect.get(), matrix);
         effect->SetTimeScaleSource(&lbl_8057D6A0.field_0xC.field_0x18);
     }
@@ -1074,8 +1073,8 @@ void EggMecaCtrlUnit_Laser::fn_802A2114(AttackCallbackParam &param) {
 
 void EggMecaCtrlUnit_Laser::fn_802A2110(AttackCallbackParam &param) {}
 
-EggMecaCtrlUnit_Bomb::EggMecaCtrlUnit_Bomb(EggMecaVarParam *param, Fn8040Vector3 center,
-                                           float angle, float speed)
+EggMecaCtrlUnit_Bomb::EggMecaCtrlUnit_Bomb(EggMecaVarParam *param, Vector3 center, float angle,
+                                           float speed)
     : BossCtrlUnit(param), EggMecaCtrlUnit(param), m_center(center), m_angle(angle),
       m_speed(speed) {
     field_0x4 = 3;
@@ -1086,7 +1085,7 @@ EggMecaCtrlUnit_Bomb::EggMecaCtrlUnit_Bomb(EggMecaVarParam *param, Fn8040Vector3
     boost::shared_ptr<EffectElement> effect(m_effect.lock());
     if (effect) {
         fn_80425E4C(effect.get(), m_position);
-        fn_80425D94(effect.get(), Fn8040Vector3(0.0f, m_angle, 0.0f));
+        fn_80425D94(effect.get(), Vector3(0.0f, m_angle, 0.0f));
         effect->SetTimeScaleSource(&lbl_8057D6A0.field_0xC.field_0x18);
     }
     m_time = 0.0f;
@@ -1130,9 +1129,9 @@ bool EggMecaCtrlUnit_Bomb::Update(float arg) {
         boost::shared_ptr<EffectElement> effect(m_effect.lock());
         if (effect) {
             float scale = m_time / m_eggMecaParam->m_params.field_0xC0;
-            Fn8040Matrix34 matrix(fn_8040B034(m_position));
+            Matrix34 matrix(fn_8040B034(m_position));
             fn_8040B848(&matrix, m_angle);
-            fn_8040B790(&matrix, Fn8040Vector3(scale, scale, scale));
+            fn_8040B790(&matrix, Vector3(scale, scale, scale));
             fn_80425E68(effect.get(), matrix);
         }
         break;
@@ -1148,7 +1147,7 @@ bool EggMecaCtrlUnit_Bomb::Update(float arg) {
         boost::shared_ptr<EffectElement> effect(m_effect.lock());
         if (effect) {
             fn_80425E4C(effect.get(), m_position);
-            fn_80425D94(effect.get(), Fn8040Vector3(0.0f, m_angle, 0.0f));
+            fn_80425D94(effect.get(), Vector3(0.0f, m_angle, 0.0f));
         }
         break;
     }
@@ -1159,7 +1158,7 @@ bool EggMecaCtrlUnit_Bomb::Update(float arg) {
     float radius = m_eggMecaParam->m_params.field_0xE4;
     UnkWorld_80020D40 *probeWorld = ProbeWorldSingleton::Instance();
     UnkSphere_80021C04 sphere(&m_previousPosition, radius);
-    Fn8040Vector3 motion(m_position - m_previousPosition);
+    Vector3 motion(m_position - m_previousPosition);
     CollisionResultList *hits = fn_80021934(probeWorld, &sphere, &motion, 2, 6, 0, 0, 0, false);
     if (hits != 0) {
         boost::shared_ptr<CharaColliAttack> attack(new CharaColliAttack);
@@ -1177,7 +1176,7 @@ bool EggMecaCtrlUnit_Bomb::Update(float arg) {
 void EggMecaCtrlUnit_Bomb::fn_802A13E4() {
     m_position =
         m_center +
-        fn_8040D0AC(Fn8040Vector3(0.0f, m_eggMecaParam->m_params.field_0xE0, m_distance), m_angle);
+        fn_8040D0AC(Vector3(0.0f, m_eggMecaParam->m_params.field_0xE0, m_distance), m_angle);
 }
 
 void EggMecaCtrlUnit_Bomb::fn_802A1380(AttackCallbackParam &param) {
@@ -1240,7 +1239,7 @@ static float noAcceleration = 0.0f;
 #pragma explicit_zero_data reset
 
 void EggMecaCtrlUnit_RollUpper::fn_802A09D0(_stMtnCallbackParam &param) {
-    Fn8040Matrix34 matrix;
+    Matrix34 matrix;
     fn_80016370(&matrix, param.matrix);
     if (m_eggMecaParam->field_0x249) {
         fn_802A08A0(&m_angle, &m_angularVelocity, &m_eggMecaParam->m_params.field_0xB4,
@@ -1307,7 +1306,7 @@ EggMecaCtrlUnit_ShockWave::EggMecaCtrlUnit_ShockWave(EggMecaVarParam *param, int
     : BossCtrlUnit(param), EggMecaCtrlUnit(param), m_time(0.0f), m_effectIndex(effectIndex) {
     field_0x4 = 2;
 
-    Fn8040Vector3 position;
+    Vector3 position;
     boost::shared_ptr<EffectElement> effect(Effect::PJS::EffectManagerPJS::Instance()->Create(
         boost::shared_ptr<EffectLaunchInfo>(m_eggMecaParam->field_0x6C), m_effectIndex));
     //! @bug position is set only when the effect starts; the probe, m_position and the
@@ -1362,7 +1361,7 @@ bool EggMecaCtrlUnit_ShockWave::Update(float arg) {
         float startRadius = m_eggMecaParam->m_params.field_0x5C;
         float radius = m_time * ((endRadius - startRadius) / m_eggMecaParam->m_params.field_0x6C) +
                        startRadius;
-        Fn8040Vector3 position(m_position);
+        Vector3 position(m_position);
         float length = radius / std::cos(0.45f * lbl_805FAD38);
         position.y -= length * std::sin(0.45f * lbl_805FAD38);
         m_probe->SetPosition(position);
@@ -1464,7 +1463,7 @@ EggMecaCtrlUnit::~EggMecaCtrlUnit() {}
 EggMecaCtrlUnit_AdjustCircleArea::~EggMecaCtrlUnit_AdjustCircleArea() {}
 
 bool EggMecaCtrlUnit_AdjustCircleArea::Update(float arg) {
-    Fn8040Vector3 position(m_eggMecaParam->m_charInfo->m_position);
+    Vector3 position(m_eggMecaParam->m_charInfo->m_position);
     position.y = 0.0f;
     switch (lbl_8057D6A0.field_0xA8.field_0x0) {
     case 310:

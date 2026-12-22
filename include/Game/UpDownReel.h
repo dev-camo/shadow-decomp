@@ -121,7 +121,7 @@ class UpDownReel : public Gadget {
     /* The line across the handle, from (10, -14, 0) to (-10, -14, 0) in the handle's space. */
     /* 0x64 */ boost::shared_ptr<Sonicteam::System::Geometry::Line> m_line;
     /* The middle of m_line: the position in the TouchHangCommands. */
-    /* 0x6C */ Fn8040Vector3 m_hangPosition;
+    /* 0x6C */ Vector3 m_hangPosition;
     /* Only the y angle changes: input commands turn it towards the input's direction, every
      * update without RIDE_RIDDEN turns it back towards 0 and ReadOwner zeroes it. */
     /* 0x78 */ UnkRotation3 m_handleRotation;

@@ -190,7 +190,7 @@ Weapon::Bullet::BulletPosition ControlGun::Reflect(Weapon::Bullet::LaserReflectE
 Weapon::Bullet::BulletPosition
 ControlGun::ReflectToTarget(Weapon::Bullet::LaserReflectEventArgs &hit) {
     Weapon::Bullet::BulletPosition motion(hit.next);
-    Fn8040Vector3 direction;
+    Vector3 direction;
     if (hit.hit.field_0x35) {
         direction = hit.motion.velocity -
                     hit.hit.field_0xC * fn_8040CF90(hit.motion.velocity, hit.hit.field_0xC) * 2.0f;

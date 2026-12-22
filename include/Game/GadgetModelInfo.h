@@ -120,7 +120,7 @@ class GadgetModelInfo {
     void fn_80162FB0(float dt);
     /* Places the model at matrix: each free part gets its base matrix followed by matrix, and each
      * motion control is given matrix (behaviour from its body). */
-    void fn_801633DC(const Fn8040Matrix34 *matrix);
+    void fn_801633DC(const Matrix34 *matrix);
 
     /* Finds the motion entry by its resource record's word at +0x18 and requests the motion
      * identified by the low 16 bits of arg1 + payload word at +0x14 - 1 (behaviour inferred). */
@@ -213,7 +213,7 @@ class GadgetModelInfo {
     /* Calls CharaColliBase::UnkSlot17(vector, selector) on the probe of each node of the list at
      * 0x64 whose id equals arg0, as fn_801617D0 passes its arguments to SetSize (behaviour
      * inferred). */
-    void fn_80161740(int arg0, const Fn8040Vector3 *vector, int selector);
+    void fn_80161740(int arg0, const Vector3 *vector, int selector);
     /* Clear and set bit 1 of the flags at 0x3C (behaviour inferred from their bodies; the meaning
      * of the bit is unknown). */
     void fn_801612B8();
@@ -337,8 +337,8 @@ extern "C" void *fn_801616CC(GadgetModelInfo *model, int id);
 
 /* Looks for the frame with the id arg3 in the model's part arg2, stores the frame's world matrix in
  * matrix and returns whether it was found (behaviour inferred from its fn_8015FA78 callback). */
-extern "C" bool fn_80169EF0(Fn8040Matrix34 *matrix, boost::shared_ptr<GadgetModelInfo> model,
-                            int arg2, int arg3);
+extern "C" bool fn_80169EF0(Matrix34 *matrix, boost::shared_ptr<GadgetModelInfo> model, int arg2,
+                            int arg3);
 
 extern "C" {
 /* Model effect helpers (behaviour inferred): the Coaster gadget fades its model in with

@@ -20,7 +20,7 @@ class WeaponVacuumBase : public WeaponBase {
   public:
     WeaponVacuumBase(const boost::weak_ptr<CharInfo> &owner, int weaponType);
     virtual ~WeaponVacuumBase() {}
-    virtual void fn_8005CFF0(const Fn8040Vector3 *position, const UnkRotation3 *rotation);
+    virtual void fn_8005CFF0(const Vector3 *position, const UnkRotation3 *rotation);
     virtual void Update(float dt);
     virtual void fn_80239CEC();
     virtual void fn_80239CAC();
@@ -29,8 +29,8 @@ class WeaponVacuumBase : public WeaponBase {
     /* When the object at field_0x40 is live, passes it (fn_80238184) the point s_pullDistance
      * ahead of the model's matrix plus position (behaviour from its body). The overrides pass
      * position on unchanged, so the parameter is inferred from this body alone. */
-    virtual void fn_80239A34(const Fn8040Vector3 *position);
-    virtual const Fn8040Matrix34 *fn_80277620() = 0;
+    virtual void fn_80239A34(const Vector3 *position);
+    virtual const Matrix34 *fn_80277620() = 0;
     virtual void fn_80225CA0(int arg) {}
 
     /* Non-virtual helpers defined in the WeaponVacuumBase translation unit. */

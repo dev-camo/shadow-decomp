@@ -13,7 +13,7 @@ class VacuumCommand;
  * from the command, the model and flag, passes it position and rotation and starts a
  * VacuumObjectTask for it (behaviour from the bodies; name and parameter spellings inferred). */
 extern "C" void fn_8028CFC4(VacuumCommand *command, const boost::shared_ptr<EnemyRender> &model,
-                            const Fn8040Vector3 *position, const UnkRotation3 *rotation, bool flag);
+                            const Vector3 *position, const UnkRotation3 *rotation, bool flag);
 
 /* Returns -18, the rate per second at which EnemyVacuumBullet.cpp turns a thrown model's x angle
  * (behaviour from its body, which loads one constant; the angle is then wrapped by fn_8040E99C,

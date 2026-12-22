@@ -23,7 +23,7 @@ MonsterControl::MonsterControl(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
 
     /* The scaled lengths go unhalved into the argument where RainEffect passes half of its sizes,
      * so whether X_LENGTH, Y_LENGTH and Z_LENGTH are full or half lengths is not known. */
-    Fn8040Vector3 lengths(m_params.xLength, m_params.yLength, m_params.zLength);
+    Vector3 lengths(m_params.xLength, m_params.yLength, m_params.zLength);
 
     boost::shared_ptr<CharaColliBase> probe =
         fn_800C7D04(WorldSingleton::Instance(), m_position, lengths, m_rotation, 0, 0x100, 10, 0,

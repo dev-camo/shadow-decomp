@@ -63,8 +63,8 @@ bool Attack::fn_8033A1CC() {
     if (!fn_800B7AD0(npc)) {
         return false;
     }
-    Fn8040Vector3 forward(fn_800796DC(npc.get()));
-    Fn8040Vector3 offset(target->m_position - npc->m_position);
+    Vector3 forward(fn_800796DC(npc.get()));
+    Vector3 offset(target->m_position - npc->m_position);
     float dot = fn_8040CF90(forward, fn_8040CEE8(offset));
     if (dot < std::cos(DegreesToRadians(m_work->field_0x2C->field_0xE0))) {
         return false;

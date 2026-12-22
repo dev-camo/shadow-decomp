@@ -38,7 +38,7 @@ CHECK_SIZEOF(UnkHitContext_8033BB10, 0xC);
 const char *ElecCircuitColli::s_name = "ElecCircuitColli";
 
 /* The half extents of the box probe (fn_800C7C34's halfExtents), built at startup. */
-static Fn8040Vector3 lbl_80585778(100.0f, 100.0f, 45.0f);
+static Vector3 lbl_80585778(100.0f, 100.0f, 45.0f);
 
 /* The callback that fn_8015AA84 calls for each character info in the collision results, with the
  * context of OnCollision. */

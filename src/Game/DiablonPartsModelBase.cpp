@@ -38,14 +38,14 @@ class Boss::Diablon::Parts::UnkDiablonModel_802DB4D0 {
         ~Node() {}
 
         /* 0x00 */ RwFrame *frame;
-        /* 0x04 */ Fn8040Matrix34 matrix;
+        /* 0x04 */ Matrix34 matrix;
     };
 
     UnkDiablonModel_802DB4D0(const boost::shared_ptr<Diablon> &diablon,
                              const UnkDiablonModelDesc_80501B38 *desc);
     ~UnkDiablonModel_802DB4D0();
 
-    Fn8040Matrix34 *GetNodeMatrix(int index);
+    Matrix34 *GetNodeMatrix(int index);
     void Update();
     void PlayBlend(int motion, int blendMotion, float frames);
     void fn_802DB204(int motion, int arg);
@@ -109,7 +109,7 @@ class Boss::Diablon::Parts::UnkDiablonModel_802DB4D0 {
     }
 
     /* 0x00 */ boost::shared_ptr<Diablon> m_diablon;
-    /* 0x08 */ Fn8040Matrix34 *m_rootMatrix; /* the matrix the model follows, borrowed */
+    /* 0x08 */ Matrix34 *m_rootMatrix; /* the matrix the model follows, borrowed */
     /* 0x0C */ RpClump *m_clump;
     /* 0x10 */ _stMtnPlayWork *m_player;
     /* 0x14 */ Unk80015A7C *m_anim;
@@ -185,7 +185,7 @@ UnkDiablonModel_802DB4D0::~UnkDiablonModel_802DB4D0() {
 #pragma auto_inline reset
 
 /* index is not checked: it must be in [0, m_nodeCount). */
-Fn8040Matrix34 *UnkDiablonModel_802DB4D0::GetNodeMatrix(int index) {
+Matrix34 *UnkDiablonModel_802DB4D0::GetNodeMatrix(int index) {
     return &m_nodes[index].matrix;
 }
 
@@ -254,7 +254,7 @@ void UnkDiablonModel_802DB4D0::UpdateTransform() {
     if (m_clump != 0 && m_rootMatrix != 0) {
         RwFrame *root = fn_804872D8(static_cast<RwFrame *>(m_clump->object.parent));
         if (m_player != 0) {
-            Fn8040Matrix34 matrix;
+            Matrix34 matrix;
             fn_800163F4(&matrix, m_rootMatrix);
             fn_804172D8(m_player, &matrix);
             stMtnRequestFrameSpeed(m_player, 0, m_diablon->field_0x60[1]);
@@ -309,7 +309,7 @@ void UnkDiablonModel_802DB4D0::fn_802DABEC() {
 
 /* The model's allocation is not checked; every member below uses the model. */
 ModelBase::ModelBase(PartsBase *parent, const char *name, const boost::shared_ptr<Diablon> &diablon,
-                     const UnkDiablonModelDesc_80501B38 *desc, Fn8040Matrix34 *rootMatrix)
+                     const UnkDiablonModelDesc_80501B38 *desc, Matrix34 *rootMatrix)
     : PartsBase(parent, name, diablon), m_model(new UnkDiablonModel_802DB4D0(diablon, desc)) {
     if (rootMatrix != 0) {
         fn_802DA7DC(rootMatrix);
@@ -347,15 +347,15 @@ _stMtnPlayWork *ModelBase::fn_802DA7F4() {
     return m_model->m_player;
 }
 
-Fn8040Matrix34 *ModelBase::fn_802DA7E8() {
+Matrix34 *ModelBase::fn_802DA7E8() {
     return m_model->m_rootMatrix;
 }
 
-void ModelBase::fn_802DA7DC(Fn8040Matrix34 *rootMatrix) {
+void ModelBase::fn_802DA7DC(Matrix34 *rootMatrix) {
     m_model->m_rootMatrix = rootMatrix;
 }
 
-Fn8040Matrix34 *ModelBase::fn_802DA7B8(int index) {
+Matrix34 *ModelBase::fn_802DA7B8(int index) {
     return m_model->GetNodeMatrix(index);
 }
 

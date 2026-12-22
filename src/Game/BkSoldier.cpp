@@ -147,8 +147,8 @@ const Unk801A35ACEntry lbl_805F5254[2] = {
 /* EnemyWeapon kinds by field_0x278 (0x804C8A68, USA). */
 const int lbl_804C8A68[9] = {0, 31, 8, 9, 15, 26, 24, 11, 10};
 
-Fn8040Matrix34 fn_8018F870(const UnkRotation3 *rotation, int order) {
-    Fn8040Matrix34 matrix;
+Matrix34 fn_8018F870(const UnkRotation3 *rotation, int order) {
+    Matrix34 matrix;
     fn_800193B8(&matrix, rotation, order);
     return matrix;
 }
@@ -239,16 +239,16 @@ float fn_8018F860(Enemy *enemy) {
  * degrees about x, easing the stored angles with 0.1 of the frame time. */
 static void fn_8018F630(_stMtnCallbackParam *data) {
     BkSoldierBase *soldier = static_cast<BkSoldierBase *>(data->argument);
-    Fn8040Matrix34 node;
+    Matrix34 node;
     fn_80016370(&node, data->matrix);
-    Fn8040Vector3 position(fn_8040FB08(&node));
-    Fn8040Vector2 angles(0.0f, 0.0f);
-    Fn8040Matrix34 body;
+    Vector3 position(fn_8040FB08(&node));
+    Vector2 angles(0.0f, 0.0f);
+    Matrix34 body;
     body = fn_8018F870(fn_8017C684(soldier), 0);
     if (soldier->field_0x359 && soldier->fn_8018D120()) {
         fn_8040FA20(&body, position);
-        Fn8040Vector3 local(fn_8040B67C(fn_8040BEF8(&body), soldier->Enemy::field_0x6C));
-        Fn8040Vector3 direction(fn_8040CEE8(local));
+        Vector3 local(fn_8040B67C(fn_8040BEF8(&body), soldier->Enemy::field_0x6C));
+        Vector3 direction(fn_8040CEE8(local));
         angles = fn_8040F760(direction);
         float limit = 30.0f * (lbl_805FAD38 / 180.0f);
         if (angles.x > limit) {
@@ -267,7 +267,7 @@ static void fn_8018F630(_stMtnCallbackParam *data) {
         fn_8040F314(soldier->field_0x370.x, angles.x, 0.1f * fn_8018F860(soldier));
     soldier->field_0x370.y =
         fn_8040F314(soldier->field_0x370.y, angles.y, 0.1f * fn_8018F860(soldier));
-    Fn8040Matrix34 turn;
+    Matrix34 turn;
     fn_8040B6F8(&turn);
     fn_8040B848(&turn, soldier->field_0x370.y + fn_8017C684(soldier)->y);
     fn_8040B884(&turn, soldier->field_0x370.x);
@@ -483,7 +483,7 @@ void BkSoldierBase::fn_8019B360(UnkGadgetOwner_800C9CD0 *owner) {
 
 void BkSoldierBase::fn_801A7FA0() {
     if (field_0x274 == 4 || field_0x274 == 5) {
-        const Fn8040Vector3 *position = m_control->fn_8017C3C8();
+        const Vector3 *position = m_control->fn_8017C3C8();
         if (!m_enemy->m_boundary.fn_801A68C0(*position)) {
             m_enemy->m_status->fn_8017B710(0);
             m_enemy->m_status->fn_8017B718(1);
@@ -572,12 +572,12 @@ void BkSoldierBase::fn_8019B3A8(float dt) {
             }
         }
         field_0x365 = false;
-        Fn8040Matrix34 *frame = m_enemy->m_display->fn_8017CC74()->fn_801A46E4(0x18);
+        Matrix34 *frame = m_enemy->m_display->fn_8017CC74()->fn_801A46E4(0x18);
         field_0x354->fn_801AB650(frame);
         field_0x354->fn_801AA8E4(field_0xEC);
         field_0x354->fn_801AB4F4(dt);
     }
-    const Fn8040Vector3 &target = *m_enemy->m_control->fn_8017C3C8();
+    const Vector3 &target = *m_enemy->m_control->fn_8017C3C8();
     if (m_enemy->m_boundary.fn_801A68C0(target)) {
         float timer = field_0x35C - dt;
         field_0x35C = timer;
@@ -821,7 +821,7 @@ void BkSoldierBase::fn_801A84DC() {
         if (m_enemy->m_status->fn_8017B780() == 1) {
             yaw = -yaw;
         }
-        Fn8040Vector3 offset = fn_8040D0AC(Fn8040Vector3(0.0f, 20.0f, 10.0f), yaw);
+        Vector3 offset = fn_8040D0AC(Vector3(0.0f, 20.0f, 10.0f), yaw);
         field_0x354->fn_801AA8A0(offset);
         delete field_0x354;
         field_0x354 = 0;
@@ -838,7 +838,7 @@ void BkSoldierBase::fn_801A84D4() {
 void BkSoldierBase::fn_8019B43C(float dt) {
     if (m_setData.rideAirSaucer != 0) {
         if (boost::shared_ptr<Vehicle::TVehicleBase> vehicle = field_0x368.lock()) {
-            Fn8040Vector3 toTarget = fn_8040CD74(&(Enemy::field_0x6C), fn_8017C690(this));
+            Vector3 toTarget = fn_8040CD74(&(Enemy::field_0x6C), fn_8017C690(this));
             vehicle->m_rotation.y = fn_8017C684(this)->y;
             vehicle->fn_801DC980(new AccelerateInputCommand(fn_8040CEE8(toTarget), 4));
             vehicle->GetPosition(fn_8017C690(this), fn_8017C684(this));

@@ -52,9 +52,9 @@ void fn_800C8B80(UnkWorld_80021B08 *world) {
 }
 
 boost::shared_ptr<CharaColliBase> fn_800C86A8(UnkWorld_80021B08 *world, const void *collision,
-                                              const Fn8040Vector3 *position,
-                                              const UnkRotation3 *rotation, int arg4, int arg5,
-                                              u16 arg6, const boost::weak_ptr<CharInfo> &owner) {
+                                              const Vector3 *position, const UnkRotation3 *rotation,
+                                              int arg4, int arg5, u16 arg6,
+                                              const boost::weak_ptr<CharInfo> &owner) {
     /* A description list whose second entry has no shape data gives a single-body probe. Cast
      * inline rather than into a local pointer, which changes argument register order. */
     if (static_cast<const UnkRangeDesc_80037668 *>(collision)[1].shape.data == 0) {
@@ -105,9 +105,10 @@ boost::shared_ptr<CharaColliBase> fn_800C7F7C(UnkWorld_80021B08 *world,
     return probe;
 }
 
-boost::shared_ptr<CharaColliBase>
-fn_800C7EA8(UnkWorld_80021B08 *world, const Fn8040Vector3 &position, float radius, int flags,
-            int arg3, u16 arg4, boost::weak_ptr<CharInfo> owner, const Fn8040Vector3 &center) {
+boost::shared_ptr<CharaColliBase> fn_800C7EA8(UnkWorld_80021B08 *world, const Vector3 &position,
+                                              float radius, int flags, int arg3, u16 arg4,
+                                              boost::weak_ptr<CharInfo> owner,
+                                              const Vector3 &center) {
     UnkSphere_80035CEC sphere(center, radius);
     UnkRangeDesc_80037668 descs[2] = {{{0, 0}, 0, 0}};
     descs[0].shape.data = &sphere;
@@ -119,8 +120,7 @@ fn_800C7EA8(UnkWorld_80021B08 *world, const Fn8040Vector3 &position, float radiu
 
 boost::shared_ptr<CharaColliBase> fn_800C7DEC(UnkWorld_80021B08 *world,
                                               const boost::weak_ptr<CharInfo> &owner, float radius,
-                                              int arg3, int arg4, u16 arg5,
-                                              const Fn8040Vector3 *arg6) {
+                                              int arg3, int arg4, u16 arg5, const Vector3 *arg6) {
     UnkSphere_80035CEC sphere(*arg6, radius);
     UnkRangeDesc_80037668 descs[2] = {{{0, 0}, 0, 0}};
     descs[0].shape.data = &sphere;
@@ -131,10 +131,10 @@ boost::shared_ptr<CharaColliBase> fn_800C7DEC(UnkWorld_80021B08 *world,
 }
 
 boost::shared_ptr<CharaColliBase>
-fn_800C7D04(UnkWorld_80021B08 *world, const Fn8040Vector3 &position,
-            const Fn8040Vector3 &halfExtents, const UnkRotation3 &rotation, int arg4, int arg5,
-            int arg6, u16 arg7, const boost::weak_ptr<CharInfo> &owner, const Fn8040Vector3 &arg9,
-            const UnkRotation3 *arg10, int arg11) {
+fn_800C7D04(UnkWorld_80021B08 *world, const Vector3 &position, const Vector3 &halfExtents,
+            const UnkRotation3 &rotation, int arg4, int arg5, int arg6, u16 arg7,
+            const boost::weak_ptr<CharInfo> &owner, const Vector3 &arg9, const UnkRotation3 *arg10,
+            int arg11) {
     UnkBox_8002DBC8 box(&arg9, &halfExtents, arg10, arg11);
     UnkRangeDesc_80037668 descs[2] = {{{1, 0}, 0, 0}};
     descs[0].shape.data = &box;
@@ -146,8 +146,8 @@ fn_800C7D04(UnkWorld_80021B08 *world, const Fn8040Vector3 &position,
 
 boost::shared_ptr<CharaColliBase> fn_800C7C34(UnkWorld_80021B08 *world,
                                               const boost::weak_ptr<CharInfo> &owner,
-                                              const Fn8040Vector3 &halfExtents, int flags, int arg4,
-                                              u16 arg5, const Fn8040Vector3 *arg6,
+                                              const Vector3 &halfExtents, int flags, int arg4,
+                                              u16 arg5, const Vector3 *arg6,
                                               const UnkRotation3 *arg7, int arg9) {
     UnkBox_8002DBC8 box(arg6, &halfExtents, arg7, arg9);
     UnkRangeDesc_80037668 descs[2] = {{{1, 0}, 0, 0}};
@@ -159,10 +159,9 @@ boost::shared_ptr<CharaColliBase> fn_800C7C34(UnkWorld_80021B08 *world,
 }
 
 boost::shared_ptr<CharaColliBase>
-fn_800C7B4C(UnkWorld_80021B08 *world, const Fn8040Vector3 &position, const UnkRotation3 &rotation,
+fn_800C7B4C(UnkWorld_80021B08 *world, const Vector3 &position, const UnkRotation3 &rotation,
             int arg3, int arg4, int arg5, u16 arg6, const boost::weak_ptr<CharInfo> &owner,
-            const Fn8040Vector3 *arg8, const UnkRotation3 *arg9, int arg10, float arg11,
-            float arg12) {
+            const Vector3 *arg8, const UnkRotation3 *arg9, int arg10, float arg11, float arg12) {
     UnkCylinder_80034854 cylinder(arg8, arg9, arg10, arg11, arg12);
     UnkRangeDesc_80037668 descs[2] = {{{3, 0}, 0, 0}};
     descs[0].shape.data = &cylinder;
@@ -175,7 +174,7 @@ fn_800C7B4C(UnkWorld_80021B08 *world, const Fn8040Vector3 &position, const UnkRo
 boost::shared_ptr<CharaColliBase> fn_800C7A84(UnkWorld_80021B08 *world,
                                               const boost::weak_ptr<CharInfo> &owner, float arg2,
                                               float arg3, int arg4, int arg5, u16 arg6,
-                                              const Fn8040Vector3 *arg7, const UnkRotation3 *arg8,
+                                              const Vector3 *arg7, const UnkRotation3 *arg8,
                                               int arg9) {
     UnkCylinder_80034854 cylinder(arg7, arg8, arg9, arg2, arg3);
     UnkRangeDesc_80037668 descs[2] = {{{3, 0}, 0, 0}};
@@ -187,10 +186,9 @@ boost::shared_ptr<CharaColliBase> fn_800C7A84(UnkWorld_80021B08 *world,
 }
 
 boost::shared_ptr<CharaColliBase>
-fn_800C799C(UnkWorld_80021B08 *world, const Fn8040Vector3 &position, const UnkRotation3 &rotation,
+fn_800C799C(UnkWorld_80021B08 *world, const Vector3 &position, const UnkRotation3 &rotation,
             int arg3, int arg4, int arg5, u16 arg6, const boost::weak_ptr<CharInfo> &owner,
-            const Fn8040Vector3 &arg8, const UnkRotation3 *arg9, int arg10, float arg11,
-            float arg12) {
+            const Vector3 &arg8, const UnkRotation3 *arg9, int arg10, float arg11, float arg12) {
     UnkCapsule_80030A5C capsule(&arg8, arg9, arg10, arg11, arg12);
     UnkRangeDesc_80037668 descs[2] = {{{2, 0}, 0, 0}};
     descs[0].shape.data = &capsule;
@@ -202,7 +200,7 @@ fn_800C799C(UnkWorld_80021B08 *world, const Fn8040Vector3 &position, const UnkRo
 
 boost::shared_ptr<CharaColliBase> fn_800C78D4(UnkWorld_80021B08 *world,
                                               const boost::weak_ptr<CharInfo> &owner, int flags,
-                                              int arg4, u16 arg5, const Fn8040Vector3 *position,
+                                              int arg4, u16 arg5, const Vector3 *position,
                                               const UnkRotation3 &rotation, int arg7,
                                               float halfLength, float radius) {
     UnkCapsule_80030A5C capsule(position, &rotation, arg7, halfLength, radius);
@@ -419,7 +417,7 @@ void fn_800C6C80(UnkWorld_80021B08 *world) {
     }
 }
 
-Fn8040Vector3 fn_800C6BF8(UnkWorld_80021B08 *world, const CollisionResult *node) {
+Vector3 fn_800C6BF8(UnkWorld_80021B08 *world, const CollisionResult *node) {
     if (node == 0) {
         return lbl_805E07A0;
     }
@@ -432,14 +430,14 @@ Fn8040Vector3 fn_800C6BF8(UnkWorld_80021B08 *world, const CollisionResult *node)
     return lbl_805E07A0;
 }
 
-Fn8040Vector3 fn_800C6B84(UnkWorld_80021B08 *world, const CollisionResult *node) {
+Vector3 fn_800C6B84(UnkWorld_80021B08 *world, const CollisionResult *node) {
     if (node == 0) {
         return lbl_805E07A0;
     }
     if (node->hit != 0) {
         return *fn_800266D4(node->hit);
     }
-    return Fn8040Vector3(0.0f, 1.0f, 0.0f);
+    return Vector3(0.0f, 1.0f, 0.0f);
 }
 
 CollisionResult *fn_800C6AA0(UnkWorld_80021B08 *world, CharaColliBase *probe,
@@ -814,7 +812,7 @@ CollisionResultList *fn_800C5478(UnkWorld_80021B08 *world, const UnkSphere_80021
 }
 
 CollisionResultList *fn_800C4DE0(UnkWorld_80021B08 *world, const UnkSphere_80021C04 *sphere,
-                                 Fn8040Vector3 *motion, u32 group, bool withHit,
+                                 Vector3 *motion, u32 group, bool withHit,
                                  CollisionResultList *hits, UnkProbePredicate predicate,
                                  void *context, boost::weak_ptr<CharaColliAttack> attack,
                                  CollisionResultList *previous) {

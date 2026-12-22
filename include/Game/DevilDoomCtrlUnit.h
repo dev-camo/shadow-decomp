@@ -41,7 +41,7 @@ struct Unk801A35ACParameters;
 
 /* Turns matrix towards target, at most maxAngle away from its z axis (defined in
  * DevilDoomCtrlUnit.cpp; placeholder name). */
-void fn_8030B2F8(Fn8040Matrix34 *matrix, const Fn8040Vector3 *target, float maxAngle);
+void fn_8030B2F8(Matrix34 *matrix, const Vector3 *target, float maxAngle);
 
 /* Constructor at 0x80306554, destructor at 0x8030631C. */
 class DevilDoomCtrlUnit : public virtual BossCtrlUnit {
@@ -158,7 +158,7 @@ class DevilDoomCtrlUnit_AdjustEye : public DevilDoomCtrlUnit, public MotionCallb
     /* 0x20 */ float m_step;
     /* 0x24 */ boost::weak_ptr<Effect::System::EffectElement> m_effect;
     /* The open eye's matrix, the effect's matrix source. */
-    /* 0x2C */ Fn8040Matrix34 m_effectMatrix;
+    /* 0x2C */ Matrix34 m_effectMatrix;
 };
 CHECK_SIZEOF(DevilDoomCtrlUnit_AdjustEye, 0x6C);
 
@@ -228,7 +228,7 @@ class DevilDoomCtrlUnit_WingControl : public DevilDoomCtrlUnit,
     /* 0x38 */ UnkMotionCallback_802414D4 m_callback;
     /* 0x44 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_probe;
     /* 0x4C */ boost::shared_ptr<GiHPGaugeEnemy> m_gauges[2];
-    /* 0x5C */ Fn8040Matrix34 m_matrices[2];
+    /* 0x5C */ Matrix34 m_matrices[2];
     /* 0xBC */ boost::weak_ptr<Effect::System::EffectElement> m_effects[2];
 };
 CHECK_SIZEOF(DevilDoomCtrlUnit_WingControl, 0xDC);
@@ -286,22 +286,22 @@ CHECK_SIZEOF(DevilDoomCtrlUnit_DoomsEye, 0x2C);
 /* Constructor at 0x803093F4. */
 class DevilDoomCtrlUnit_FireBreath : public DevilDoomCtrlUnit, public AttackCallbackContainer {
   public:
-    DevilDoomCtrlUnit_FireBreath(DevilDoomVarParam *param, const Fn8040Vector3 *position,
-                                 const Fn8040Vector3 *direction);
+    DevilDoomCtrlUnit_FireBreath(DevilDoomVarParam *param, const Vector3 *position,
+                                 const Vector3 *direction);
     virtual ~DevilDoomCtrlUnit_FireBreath();
     virtual bool Update(float arg);
     virtual void fn_80233574(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
 
     /* 0x10 */ u8 field_0x10;
-    /* 0x14 */ Fn8040Vector3 field_0x14;
-    /* 0x20 */ Fn8040Vector3 m_position;
-    /* 0x2C */ Fn8040Vector3 m_direction;
+    /* 0x14 */ Vector3 field_0x14;
+    /* 0x20 */ Vector3 m_position;
+    /* 0x2C */ Vector3 m_direction;
     /* The point of the breath nearest to field_0x1C8 of the boss parameters (the sound source). */
-    /* 0x38 */ Fn8040Vector3 field_0x38;
+    /* 0x38 */ Vector3 field_0x38;
     /* The breath matrix moved 50 units along its z axis (the first effect follows it). */
-    /* 0x44 */ Fn8040Matrix34 m_effectMatrix;
-    /* 0x74 */ Fn8040Matrix34 m_matrix;
-    /* 0xA4 */ Fn8040Matrix34 field_0xA4[16];
+    /* 0x44 */ Matrix34 m_effectMatrix;
+    /* 0x74 */ Matrix34 m_matrix;
+    /* 0xA4 */ Matrix34 field_0xA4[16];
     /* 0x3A4 */ int field_0x3A4;
     /* 0x3A8 */ boost::weak_ptr<Effect::System::EffectElement> field_0x3A8;
     /* 0x3B0 */ boost::weak_ptr<Effect::System::EffectElement> field_0x3B0;
@@ -339,7 +339,7 @@ class DevilDoomCtrlUnit_PsychoObject : public DevilDoomCtrlUnit, public AttackCa
     virtual void fn_80233574(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     virtual void fn_8023357C(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* The point on the object's orbit around the boss (name inferred). */
-    Fn8040Vector3 GetOrbitPosition();
+    Vector3 GetOrbitPosition();
     /* Pulls the velocity towards the orbit position (name inferred). */
     void FollowOrbit(float arg);
     /* Adds gravity to the velocity (name inferred). */
@@ -355,11 +355,11 @@ class DevilDoomCtrlUnit_PsychoObject : public DevilDoomCtrlUnit, public AttackCa
     /* 0x3C */ float m_bobHeight;
     /* 0x40 */ float m_bobPeriod;
     /* 0x44 */ float m_delay;
-    /* 0x48 */ Fn8040Vector3 m_position;
+    /* 0x48 */ Vector3 m_position;
     /* 0x54 */ UnkRotation3 m_rotation;
-    /* 0x60 */ Fn8040Vector3 m_velocity;
-    /* 0x6C */ Fn8040Vector3 m_spin;
-    /* 0x78 */ Fn8040Vector3 m_spinAcceleration;
+    /* 0x60 */ Vector3 m_velocity;
+    /* 0x6C */ Vector3 m_spin;
+    /* 0x78 */ Vector3 m_spinAcceleration;
     /* Set once the sound for a near pass has been checked (name inferred). */
     /* 0x84 */ u8 m_passChecked;
     /* 0x88 */ RpClump *m_clumps[2];
@@ -380,13 +380,12 @@ CHECK_SIZEOF(DevilDoomCtrlUnit_PsychoObject, 0xCC);
 class DevilDoomCtrlUnit_BitLaser : public DevilDoomCtrlUnit, public AttackCallbackContainer {
   public:
     /* A laser with a fixed start and direction (parameter names inferred). */
-    DevilDoomCtrlUnit_BitLaser(DevilDoomVarParam *param, const Fn8040Vector3 &start,
-                               const Fn8040Vector3 &direction, float maxLength);
+    DevilDoomCtrlUnit_BitLaser(DevilDoomVarParam *param, const Vector3 &start,
+                               const Vector3 &direction, float maxLength);
     /* A laser that follows startSource and directionSource until the byte at stopFlag is set
      * (parameter names inferred). */
-    DevilDoomCtrlUnit_BitLaser(DevilDoomVarParam *param, const Fn8040Vector3 *startSource,
-                               const Fn8040Vector3 *directionSource, const u8 *stopFlag,
-                               float maxLength);
+    DevilDoomCtrlUnit_BitLaser(DevilDoomVarParam *param, const Vector3 *startSource,
+                               const Vector3 *directionSource, const u8 *stopFlag, float maxLength);
     virtual ~DevilDoomCtrlUnit_BitLaser();
     virtual bool Update(float arg);
     virtual void fn_80233574(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
@@ -402,14 +401,14 @@ class DevilDoomCtrlUnit_BitLaser : public DevilDoomCtrlUnit, public AttackCallba
     /* 0x20 */ float m_length;
     /* The beam's width, from 0 to 1. */
     /* 0x24 */ float m_width;
-    /* 0x28 */ Fn8040Vector3 m_start;
-    /* 0x34 */ const Fn8040Vector3 *m_startSource;
-    /* 0x38 */ Fn8040Vector3 m_direction;
-    /* 0x44 */ const Fn8040Vector3 *m_directionSource;
-    /* 0x48 */ Fn8040Vector3 m_soundPosition;
+    /* 0x28 */ Vector3 m_start;
+    /* 0x34 */ const Vector3 *m_startSource;
+    /* 0x38 */ Vector3 m_direction;
+    /* 0x44 */ const Vector3 *m_directionSource;
+    /* 0x48 */ Vector3 m_soundPosition;
     /* The beam's matrix: m_matrix, moved and scaled to the beam. */
-    /* 0x54 */ Fn8040Matrix34 m_beamMatrix;
-    /* 0x84 */ Fn8040Matrix34 m_matrix;
+    /* 0x54 */ Matrix34 m_beamMatrix;
+    /* 0x84 */ Matrix34 m_matrix;
     /* 0xB4 */ boost::weak_ptr<Effect::System::EffectElement> m_beamEffect;
     /* 0xBC */ boost::weak_ptr<Effect::System::EffectElement> m_startEffect;
     /* 0xC4 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_probe;
@@ -440,17 +439,17 @@ class DevilDoomCtrlUnit_Bit : public DevilDoomCtrlUnit, public AttackCallbackCon
     /* 0x14 */ int m_slot;
     /* 0x18 */ float m_health;
     /* 0x1C */ float m_timer;
-    /* 0x20 */ Fn8040Matrix34 m_matrix;
+    /* 0x20 */ Matrix34 m_matrix;
     /* m_matrix's rotation when the bit left its last place. */
-    /* 0x50 */ Fn8040Matrix34 m_previousRotation;
+    /* 0x50 */ Matrix34 m_previousRotation;
     /* The bit's position in its group's frame. */
-    /* 0x80 */ Fn8040Vector3 m_position;
-    /* 0x8C */ Fn8040Vector3 m_previousPosition;
+    /* 0x80 */ Vector3 m_position;
+    /* 0x8C */ Vector3 m_previousPosition;
     /* The change of the bit's angles per frame. */
-    /* 0x98 */ Fn8040Vector3 m_spin;
+    /* 0x98 */ Vector3 m_spin;
     /* The start and the direction or target of the bit's laser. */
-    /* 0xA4 */ Fn8040Vector3 m_laserStart;
-    /* 0xB0 */ Fn8040Vector3 m_laserTarget;
+    /* 0xA4 */ Vector3 m_laserStart;
+    /* 0xB0 */ Vector3 m_laserTarget;
     /* 0xBC */ int m_state;
     /* The state that follows the attack. */
     /* 0xC0 */ int m_nextState;
@@ -475,13 +474,13 @@ class DevilDoomCtrlUnit_BitGroupControl : public DevilDoomCtrlUnit {
     /* 0x0C */ u8 m_created;
     /* 0x10 */ float m_timer;
     /* 0x14 */ int m_index;
-    /* 0x18 */ Fn8040Vector3 m_position;
-    /* 0x24 */ Fn8040Vector3 m_previousPosition;
-    /* 0x30 */ Fn8040Matrix34 m_rotation;
-    /* 0x60 */ Fn8040Matrix34 m_previousRotation;
-    /* 0x90 */ Fn8040Vector3 m_scale;
-    /* 0x9C */ Fn8040Vector3 m_previousScale;
-    /* 0xA8 */ Fn8040Vector3 m_worldPosition;
+    /* 0x18 */ Vector3 m_position;
+    /* 0x24 */ Vector3 m_previousPosition;
+    /* 0x30 */ Matrix34 m_rotation;
+    /* 0x60 */ Matrix34 m_previousRotation;
+    /* 0x90 */ Vector3 m_scale;
+    /* 0x9C */ Vector3 m_previousScale;
+    /* 0xA8 */ Vector3 m_worldPosition;
 };
 CHECK_SIZEOF(DevilDoomCtrlUnit_BitGroupControl, 0xC4);
 

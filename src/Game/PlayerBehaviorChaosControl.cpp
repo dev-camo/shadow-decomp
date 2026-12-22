@@ -75,7 +75,7 @@ bool ChaosControl::fn_802EB530(int previousId, const InitializeArgs &) {
             return true;
         }
         if (fn_800ABC68(&m_handle, m_player)) {
-            Fn8040Vector3 pos;
+            Vector3 pos;
             fn_800ABAE8(&m_handle, &pos, 0, 0);
             if (fn_80097050(&pos)) {
                 return true;
@@ -225,9 +225,9 @@ void ChaosControl::fn_8007BA24(MotionEventArgs &event) {
 }
 
 void ChaosControl::fn_8007B9AC(float) {
-    Fn8040Vector3 pos;
-    Fn8040Vector3 forward;
-    Fn8040Vector3 up;
+    Vector3 pos;
+    Vector3 forward;
+    Vector3 up;
     fn_800ABAE8(&m_handle, &pos, &forward, &up);
     m_player->m_position = pos;
     m_player->m_rotation = fn_8040F364(forward, up);

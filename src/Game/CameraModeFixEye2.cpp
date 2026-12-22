@@ -16,11 +16,11 @@ using SonicteamUSA::System::Camera::CameraMode;
 UnkFixEye2Segment_801C0F90::UnkFixEye2Segment_801C0F90()
     : field_0x0(lbl_8056EE28), field_0xC(lbl_8056EE28), field_0x18(0.0f) {}
 
-Fn8040Vector3 UnkVector3_801C0F74::fn_801C0F74() const {
-    return Fn8040Vector3(x, y, z);
+Vector3 UnkVector3_801C0F74::fn_801C0F74() const {
+    return Vector3(x, y, z);
 }
 
-Fn8040Vector3 UnkCameraModeParams_8000EBB0::fn_801C0F44() const {
+Vector3 UnkCameraModeParams_8000EBB0::fn_801C0F44() const {
     return field_0x34.fn_801C0F74();
 }
 
@@ -47,7 +47,7 @@ void CameraModeFixEye2::UnkSlot1(SonicteamUSA::System::Camera::CameraRequest *, 
         fn_801C0B98(UnkManager_80009548::Instance(), field_0xA0);
     Line segment(field_0xAC->field_0x0, field_0xAC->field_0xC);
     float fraction;
-    Fn8040Vector3 start;
+    Vector3 start;
 
     start = fn_8040FC78(&fraction, &segment, &target->field_0x0);
     if (fraction < 0.0f) {

@@ -57,7 +57,7 @@ class EscapePlaneRail : public Gadget {
     /* 0x40 */ EscapePlaneRailParams m_params;
     /* 0x48 */ s32 m_state;    /* 0 waiting for the switch, 1 dropping, 2 down (inferred) */
     /* 0x4C */ s32 m_switchId; /* the id of the stage switch that starts the drop (inferred) */
-    /* 0x50 */ Fn8040Vector3 m_startPosition;
+    /* 0x50 */ Vector3 m_startPosition;
     /* 0x5C */ u32 field_0x5C; /* in the allocation size (0x60); no code here touches it */
 };
 CHECK_SIZEOF(EscapePlaneRail, 0x60);
@@ -104,8 +104,8 @@ void EscapePlaneRail::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
 
     /* Draws the path of the drop. */
 
-    Fn8040Vector3 start = m_startPosition;
-    Fn8040Vector3 end = start;
+    Vector3 start = m_startPosition;
+    Vector3 end = start;
     end.y -= m_params.dist;
 
     Line path(start, end);
@@ -124,7 +124,7 @@ void EscapePlaneRail::CopyFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
 
 void EscapePlaneRail::UpdateModelMatrix() {
     if (m_model.get() != 0) {
-        Fn8040Matrix34 matrix;
+        Matrix34 matrix;
 
         fn_8015CEA0(m_charInfo.get(), &matrix);
         m_model->fn_801633DC(&matrix);

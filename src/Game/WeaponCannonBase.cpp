@@ -24,7 +24,7 @@ WeaponCannonBase::~WeaponCannonBase() {
     }
 }
 
-void WeaponCannonBase::fn_8005CFF0(const Fn8040Vector3 *position, const UnkRotation3 *rotation) {
+void WeaponCannonBase::fn_8005CFF0(const Vector3 *position, const UnkRotation3 *rotation) {
     WeaponBase::fn_8005CFF0(position, rotation);
     if (field_0x1C != 0) {
         fn_800632E8(field_0x1C, position, rotation);

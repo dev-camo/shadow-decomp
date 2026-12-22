@@ -27,12 +27,12 @@ class OmochaoGun : public Weapon::WeaponLaserBase {
     OmochaoGun(const boost::weak_ptr<CharInfo> &owner, int weaponType,
                const UnkWeaponModelDesc_8006465C *modelDesc);
     virtual ~OmochaoGun();
-    virtual void fn_8005CFF0(const Fn8040Vector3 *position, const UnkRotation3 *rotation);
+    virtual void fn_8005CFF0(const Vector3 *position, const UnkRotation3 *rotation);
     virtual void Update(float dt);
     virtual void fn_8005CF64();
     virtual void fn_8005CF38();
-    virtual float Shoot(const Fn8040Vector3 &arg);
-    virtual float ShootAt(const Fn8040Vector3 &arg, const Fn8040Vector3 &target);
+    virtual float Shoot(const Vector3 &arg);
+    virtual float ShootAt(const Vector3 &arg, const Vector3 &target);
 
     void RefreshEffect();
     float Fire(const UnkParams_80051D10 &params);
@@ -92,7 +92,7 @@ OmochaoGun::~OmochaoGun() {
     }
 }
 
-void OmochaoGun::fn_8005CFF0(const Fn8040Vector3 *position, const UnkRotation3 *rotation) {
+void OmochaoGun::fn_8005CFF0(const Vector3 *position, const UnkRotation3 *rotation) {
     Weapon::WeaponBase::fn_8005CFF0(position, rotation);
     if (field_0x1C != 0) {
         fn_800632E8(field_0x1C, position, rotation);
@@ -133,13 +133,13 @@ void OmochaoGun::fn_8005CF38() {
 /* Shoot, ShootAt, RefreshEffect, and PlayShotSound require non-null field_0x1C (successful model
  * allocation in the constructor) and usable frame 0 storage (PlayShotSound also dereferences the
  * frame 0 pointer via fn_8040FB08). */
-float OmochaoGun::Shoot(const Fn8040Vector3 &arg) {
+float OmochaoGun::Shoot(const Vector3 &arg) {
     UnkParams_80051D10 params = fn_80069424(this, fn_80063234(field_0x1C, 0), arg);
     params.field_0x38 = field_0x3C;
     return Fire(params);
 }
 
-float OmochaoGun::ShootAt(const Fn8040Vector3 &arg, const Fn8040Vector3 &target) {
+float OmochaoGun::ShootAt(const Vector3 &arg, const Vector3 &target) {
     UnkParams_80051D10 params = fn_80069298(this, fn_80063234(field_0x1C, 0), arg, target);
     params.field_0x38 = field_0x3C;
     return Fire(params);
@@ -163,8 +163,8 @@ void OmochaoGun::PlayShotSound() {
     /* Matching workaround: named matrix local matches the original's mr r0, r3 / mr r4, r0 before
      * fn_8040FB08 (same pattern as WeaponSpecialShadowRifle.cpp). Revisit when another form with
      * the same code is found. */
-    Fn8040Matrix34 *matrix = fn_80063234(field_0x1C, 0);
-    Fn8040Vector3 position = fn_8040FB08(matrix);
+    Matrix34 *matrix = fn_80063234(field_0x1C, 0);
+    Vector3 position = fn_8040FB08(matrix);
     fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0xE029, &position, 0, 1);
 }
 

@@ -39,10 +39,10 @@ struct UnkFixLook2State_801C1804 {
     /* 0x0C */ float field_0xC;
     /* The second end of the segment; the first is the vector at 0x0 of the mode's copy of the
      * parameter block. */
-    /* 0x10 */ Fn8040Vector3 field_0x10;
+    /* 0x10 */ Vector3 field_0x10;
     /* The end point at the fraction 1; at the fraction 0 it is the vector at 0xC of the mode's copy
      * of the parameter block. */
-    /* 0x1C */ Fn8040Vector3 field_0x1C;
+    /* 0x1C */ Vector3 field_0x1C;
     /* The fraction that UnkSlot1 used last. */
     /* 0x28 */ float field_0x28;
 

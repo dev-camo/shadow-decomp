@@ -26,7 +26,7 @@ const char *GravityChangeSwitch::s_name = "GravityChangeSwitch";
 
 /* The direction passed to fn_80168C48 with the effect's position (0, 0, -1), copied from a
  * temporary as the original's start-up function does. */
-static Fn8040Vector3 s_effectDirection = Fn8040Vector3(0.0f, 0.0f, -1.0f);
+static Vector3 s_effectDirection = Vector3(0.0f, 0.0f, -1.0f);
 
 GravityChangeSwitch::GravityChangeSwitch(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
     : Gadget(parent, owner), m_hitFlags(0) {
@@ -103,9 +103,9 @@ void GravityChangeSwitch::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
     /* Draws a debug line from the character info's position to the point 50 times the gravity
      * table's vector for the GRAVITY index away in the opposite direction. */
 
-    Fn8040Vector3 direction = *fn_80293B60(m_params.gravity);
+    Vector3 direction = *fn_80293B60(m_params.gravity);
     fn_8040CE38(&direction, -50.0f);
-    const Fn8040Vector3 &end = m_charInfo->m_position + direction;
+    const Vector3 &end = m_charInfo->m_position + direction;
 
     Line segment(m_charInfo->m_position, end);
 
@@ -121,7 +121,7 @@ void GravityChangeSwitch::CopyFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
 }
 
 void GravityChangeSwitch::UpdateModelMatrix() {
-    Fn8040Matrix34 matrix;
+    Matrix34 matrix;
 
     fn_8040C148(&matrix, &lbl_805E0720);
     fn_8040B59C(&matrix, m_charInfo->m_position);

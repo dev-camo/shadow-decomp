@@ -74,7 +74,7 @@ const int lbl_804C982C[3] = {6, 7, 8};
 
 /* The second vector BkWormBase passes to fn_801A1F54 with its effects (constructed at startup).
  * Its middle value is 90 degrees converted to radians, so it is probably a set of angles. */
-static Fn8040Vector3 s_effectAngles(0.0f, fn_8000AB90(90.0f), 0.0f);
+static Vector3 s_effectAngles(0.0f, fn_8000AB90(90.0f), 0.0f);
 
 BkWormBase::BkWormBase() : EnemyWalkerCommon(ENEMY_BK_WORM) {
     m_enemy = this;
@@ -102,7 +102,7 @@ int BkWormBase::fn_80191A58() {
 }
 
 void BkWormBase::fn_801A7FA0() {
-    const Fn8040Vector3 *position = fn_8017C690(m_enemy);
+    const Vector3 *position = fn_8017C690(m_enemy);
     if (m_enemy->m_boundary.fn_801A68C0(*position)) {
         fn_8017B710(1);
     }
@@ -137,12 +137,12 @@ void BkWormBase::fn_801A84DC() {
     // Declared ahead of their first use as the original compile needs: initialising them at their
     // declarations (same statement order) swaps their registers, r29 and r30, in four words.
     int weaponType;
-    Fn8040Matrix34 *frame;
+    Matrix34 *frame;
 
     EnemyStatusCommon::fn_801A84DC();
     frame = fn_8019448C(0xBBF);
     weaponType = m_setData.weaponType;
-    fn_80221BA8(fn_800496F8(*frame), *fn_8017C684(this), Fn8040Vector3(0.0f, 40.0f, 0.0f),
+    fn_80221BA8(fn_800496F8(*frame), *fn_8017C684(this), Vector3(0.0f, 40.0f, 0.0f),
                 lbl_804C97C0[weaponType].kind, -1);
 }
 
@@ -152,7 +152,7 @@ void BkWormBase::fn_8019B3A8(float dt) {
         fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x602A, fn_8017C690(m_enemy), 0,
                     1);
     } else {
-        const Fn8040Vector3 *position = m_enemy->m_control->fn_8017C3C8();
+        const Vector3 *position = m_enemy->m_control->fn_8017C3C8();
         if (m_enemy->m_boundary.fn_801A68C0(*position)) {
             if ((field_0x2B0 -= dt) < 0.0f) {
                 field_0x2B0 = fn_8040EC80(8.0f, 12.0f);
@@ -166,7 +166,7 @@ void BkWormBase::fn_8019B3A8(float dt) {
             effect->RequestStop();
         }
     } else if (field_0x298.expired()) {
-        Fn8040Matrix34 *frame = fn_8019448C(0xBBF);
+        Matrix34 *frame = fn_8019448C(0xBBF);
         field_0x298 = fn_801A1E48(frame, 0x6D);
     }
 }
@@ -180,7 +180,7 @@ int BkWormBase::fn_8019B4D0() const {
 }
 
 void BkWormBase::fn_801834D4() {
-    Fn8040Matrix34 *frame = fn_8019448C(m_enemy->m_parameter->fn_80192B58());
+    Matrix34 *frame = fn_8019448C(m_enemy->m_parameter->fn_80192B58());
     if (frame) {
         fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x6009, fn_8017C690(m_enemy), 0,
                     1);
@@ -231,7 +231,7 @@ bool BkWormBase::fn_8019B40C(UnkEnemyDispEvent_8019B40C *event) {
     return true;
 }
 
-void BkWormBase::fn_801927CC(const Fn8040Vector3 *position, int index) {
+void BkWormBase::fn_801927CC(const Vector3 *position, int index) {
     fn_80192744(index);
     field_0x2A0[index] = fn_801A1F54(position, &s_effectAngles, 0x83);
 }
@@ -243,12 +243,12 @@ void BkWormBase::fn_80192744(int index) {
     }
 }
 
-void BkWormBase::fn_80192608(Fn8040Matrix34 *frame,
-                             const boost::shared_ptr<Weapon::LockonTarget> &target, int kind) {
+void BkWormBase::fn_80192608(Matrix34 *frame, const boost::shared_ptr<Weapon::LockonTarget> &target,
+                             int kind) {
     if (frame) {
-        Fn8040Vector3 position;
+        Vector3 position;
         fn_8040FAA0(&position, frame);
-        Fn8040Vector3 direction(0.0f, 0.0f, -1.0f);
+        Vector3 direction(0.0f, 0.0f, -1.0f);
         direction = fn_8040B618(*frame, direction);
         UnkParams_80051D10 params(boost::weak_ptr<CharInfo>(fn_8017D014(m_enemy)), target, 1,
                                   position, direction, lbl_805E07A0);
@@ -277,7 +277,7 @@ void BkWormBase::fn_80192394() {
 void BkWormBase::fn_80192268() {
     const UnkBkWormWeapon_804C97C0 &weapon = lbl_804C97C0[m_setData.weaponType];
     for (int i = 0; i < weapon.count; i++) {
-        Fn8040Matrix34 *frame = fn_8019448C(weapon.frames[i]);
+        Matrix34 *frame = fn_8019448C(weapon.frames[i]);
         if (frame) {
             fn_80192608(frame, field_0x2B4[i], weapon.kind);
             field_0x2B4[i].reset();

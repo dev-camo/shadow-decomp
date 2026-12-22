@@ -14,15 +14,15 @@ class UnkObject_803345C4::Impl {
   public:
     Impl();
 
-    bool AttachNearest(const Fn8040Vector3 *position, const Fn8040Vector3 *direction);
+    bool AttachNearest(const Vector3 *position, const Vector3 *direction);
     bool Advance(float distance);
-    void GetPose(Fn8040Vector3 *position, Fn8040Vector3 *forward, Fn8040Vector3 *up);
+    void GetPose(Vector3 *position, Vector3 *forward, Vector3 *up);
     /* Recomputes m_forward and m_up from the path's rotation angles (order Y, X, Z). */
     void UpdateBasis(const UnkRotation3 &rot);
 
-    /* 0x00 */ Fn8040Vector3 m_position;
-    /* 0x0C */ Fn8040Vector3 m_forward;
-    /* 0x18 */ Fn8040Vector3 m_up;
+    /* 0x00 */ Vector3 m_position;
+    /* 0x0C */ Vector3 m_forward;
+    /* 0x18 */ Vector3 m_up;
     /* 0x24 */ SonicteamUSA::System::PathCtrl m_path;
     /* The direction that fn_8001CDA0 reports when attaching; passed to fn_8001C91C as its
      * reversed argument, and 1 turns the forward vector from -Z to +Z. */
@@ -37,8 +37,7 @@ static bool fn_803348FC(const UnkPathFilterRecord_8001CDA0 *record) {
 
 UnkObject_803345C4::Impl::Impl() {}
 
-bool UnkObject_803345C4::Impl::AttachNearest(const Fn8040Vector3 *position,
-                                             const Fn8040Vector3 *direction) {
+bool UnkObject_803345C4::Impl::AttachNearest(const Vector3 *position, const Vector3 *direction) {
     if (UnkPathManager_8001B494::Instance()->fn_8001CDA0(&m_path, 0.0f, position, direction,
                                                          &m_reversed, fn_803348FC, 0)) {
         return Advance(0.0f);
@@ -60,8 +59,7 @@ bool UnkObject_803345C4::Impl::Advance(float distance) {
     return onPath;
 }
 
-void UnkObject_803345C4::Impl::GetPose(Fn8040Vector3 *position, Fn8040Vector3 *forward,
-                                       Fn8040Vector3 *up) {
+void UnkObject_803345C4::Impl::GetPose(Vector3 *position, Vector3 *forward, Vector3 *up) {
     if (fn_800ABDCC(&m_path)) {
         if (position != 0) {
             *position = m_position;
@@ -76,12 +74,12 @@ void UnkObject_803345C4::Impl::GetPose(Fn8040Vector3 *position, Fn8040Vector3 *f
 }
 
 void UnkObject_803345C4::Impl::UpdateBasis(const UnkRotation3 &rot) {
-    m_up = Fn8040Vector3(0.0f, 1.0f, 0.0f);
+    m_up = Vector3(0.0f, 1.0f, 0.0f);
     m_up = fn_8040D0AC(m_up, rot.y);
     m_up = fn_8040D118(m_up, rot.x);
     m_up = fn_8040D044(m_up, rot.z);
 
-    m_forward = Fn8040Vector3(0.0f, 0.0f, m_reversed == 1 ? 1.0f : -1.0f);
+    m_forward = Vector3(0.0f, 0.0f, m_reversed == 1 ? 1.0f : -1.0f);
     m_forward = fn_8040D0AC(m_forward, rot.y);
     m_forward = fn_8040D118(m_forward, rot.x);
     m_forward = fn_8040D044(m_forward, rot.z);
@@ -91,8 +89,7 @@ UnkObject_803345C4::UnkObject_803345C4() : m_impl(new Impl()) {}
 
 UnkObject_803345C4::~UnkObject_803345C4() {}
 
-bool UnkObject_803345C4::AttachNearest(const Fn8040Vector3 *position,
-                                       const Fn8040Vector3 *direction) {
+bool UnkObject_803345C4::AttachNearest(const Vector3 *position, const Vector3 *direction) {
     return m_impl->AttachNearest(position, direction);
 }
 
@@ -100,7 +97,6 @@ bool UnkObject_803345C4::Advance(float distance) {
     return m_impl->Advance(distance);
 }
 
-void UnkObject_803345C4::GetPose(Fn8040Vector3 *position, Fn8040Vector3 *forward,
-                                 Fn8040Vector3 *up) const {
+void UnkObject_803345C4::GetPose(Vector3 *position, Vector3 *forward, Vector3 *up) const {
     m_impl->GetPose(position, forward, up);
 }

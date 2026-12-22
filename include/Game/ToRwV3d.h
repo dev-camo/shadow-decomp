@@ -11,7 +11,7 @@
  * example TVehicleCarMove's fn_801BDFA8 at USA (GUPE8P) 0x801BDFC8 and DebugDispLine's Render at
  * 0x802E23A8); an initializer list at each use gives a template for each (measured). Revisit when
  * the original conversion is identified. */
-static inline RwV3d ToRwV3d(const Fn8040Vector3 &vector) {
+static inline RwV3d ToRwV3d(const Vector3 &vector) {
     RwV3d result = {vector.x, vector.y, vector.z};
     return result;
 }

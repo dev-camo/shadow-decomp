@@ -178,7 +178,7 @@ Unk8019F85C::Unk8019F85C() : field_0x0(0), field_0x8(0) {}
 void Unk8019F85C::fn_8019F74C() {
     field_0x8 = 1;
     field_0xC = *field_0x4->fn_8017C3C8() - *fn_8017C690(field_0x0);
-    Fn8040Vector3 vector(field_0xC);
+    Vector3 vector(field_0xC);
     vector.y = 0.0f;
     field_0x18 = fn_8040CF50(vector);
     if (field_0x18 > 0.1f) {
@@ -214,14 +214,14 @@ float Unk8019F85C::fn_8019F698() {
     return field_0x20;
 }
 
-const Fn8040Vector3 *Unk8019F85C::fn_8019F65C() {
+const Vector3 *Unk8019F85C::fn_8019F65C() {
     if (field_0x8 == 0) {
         fn_8019F74C();
     }
     return &field_0xC;
 }
 
-bool Unk8019F2D4::fn_8019F53C(const Fn8040Vector3 *direction) {
+bool Unk8019F2D4::fn_8019F53C(const Vector3 *direction) {
     float yaw = fn_80016260(-direction->x, -direction->z);
     float limit = field_0x8 * field_0x4->field_0x20;
     float step = fn_8000A980(0.5f * fn_8040E99C(fn_8017C684(field_0x0)->y - yaw));
@@ -236,8 +236,8 @@ bool Unk8019F2D4::fn_8019F53C(const Fn8040Vector3 *direction) {
     return done;
 }
 
-bool Unk8019F2D4::fn_8019F2E0(const Fn8040Vector3 *direction) {
-    Fn8040Vector2 angles = fn_8040F760(*direction);
+bool Unk8019F2D4::fn_8019F2E0(const Vector3 *direction) {
+    Vector2 angles = fn_8040F760(*direction);
     if (angles.x > DegreesToRadians(45.0f)) {
         angles.x = DegreesToRadians(45.0f);
     } else if (angles.x < DegreesToRadians(-45.0f)) {
@@ -432,8 +432,7 @@ void EnemyBaseAI::fn_8019DC9C(CharCommand &command) {
     case 0x10: {
         RecoverCommand &recover = static_cast<RecoverCommand &>(command);
         m_enemy->m_status->fn_8017B854(recover.m_amount);
-        Fn8040Matrix34 *matrix =
-            m_enemy->m_display->fn_8019448C(m_enemy->m_parameter->fn_80192B58());
+        Matrix34 *matrix = m_enemy->m_display->fn_8019448C(m_enemy->m_parameter->fn_80192B58());
         if (matrix != 0) {
             fn_801A1ED8(matrix, 0x2AA);
             fn_8019AA40(m_enemy, 0xE02F, true);
@@ -497,7 +496,7 @@ void EnemyBaseAI::fn_8019DC9C(CharCommand &command) {
     }
 }
 
-const Fn8040Vector3 *EnemyBaseAI::fn_8017C3C8() {
+const Vector3 *EnemyBaseAI::fn_8017C3C8() {
     boost::weak_ptr<CharInfo> target =
         fn_800A8A7C(UnkManager_80074194::Instance(), fn_8017C690(m_enemy));
     if (!target.expired()) {
@@ -531,7 +530,7 @@ float EnemyBaseAI::fn_8019B430() {
  * (30 when its own projection lies inside), then by radius in a random direction about the y axis
  * when radius is above 0. Otherwise returns the enemy's position. The original casts the
  * character info to Player::PlayerBase and uses the result without testing it. */
-Fn8040Vector3 EnemyBaseAI::fn_80196628(float radius) {
+Vector3 EnemyBaseAI::fn_80196628(float radius) {
     boost::weak_ptr<CharInfo> target =
         fn_800A8A7C(UnkManager_80074194::Instance(), fn_8017C690(m_enemy));
     if (!target.expired()) {
@@ -541,21 +540,21 @@ Fn8040Vector3 EnemyBaseAI::fn_80196628(float radius) {
             const UnkCameraModePoints_8000AA70 *view =
                 fn_80009370(UnkManager_80009548::Instance(), player->field_0x54);
 
-            Fn8040Vector3 enemyScreen(fn_8000F57C(view, fn_8017C690(m_enemy), 0));
+            Vector3 enemyScreen(fn_8000F57C(view, fn_8017C690(m_enemy), 0));
             bool enemyVisible = true;
             if (enemyScreen.x < -1.0f || enemyScreen.x > 1.0f || enemyScreen.y < -1.0f ||
                 enemyScreen.y > 1.0f || enemyScreen.z > 0.0f) {
                 enemyVisible = false;
             }
 
-            Fn8040Vector3 playerScreen(fn_8000F57C(view, &player->m_position, 0));
+            Vector3 playerScreen(fn_8000F57C(view, &player->m_position, 0));
             bool playerVisible = true;
             if (playerScreen.x < -1.0f || playerScreen.x > 1.0f || playerScreen.y < -1.0f ||
                 playerScreen.y > 1.0f || playerScreen.z > 0.0f) {
                 playerVisible = false;
             }
 
-            Fn8040Vector3 result(player->m_position);
+            Vector3 result(player->m_position);
             if (!enemyVisible) {
                 float distance;
                 if (playerVisible) {
@@ -563,7 +562,7 @@ Fn8040Vector3 EnemyBaseAI::fn_80196628(float radius) {
                 } else {
                     distance = 50.0f;
                 }
-                Fn8040Vector3 offset(*fn_8017C690(m_enemy) - player->m_position);
+                Vector3 offset(*fn_8017C690(m_enemy) - player->m_position);
                 offset.y = 0.0f;
                 fn_8040CE74(&offset);
                 fn_8040CE38(&offset, distance);
@@ -582,7 +581,7 @@ Fn8040Vector3 EnemyBaseAI::fn_80196628(float radius) {
                 }
             }
             if (radius > 0.0f) {
-                AddVector(&result, fn_8040D0AC(Fn8040Vector3(0.0f, 0.0f, radius),
+                AddVector(&result, fn_8040D0AC(Vector3(0.0f, 0.0f, radius),
                                                fn_8040EC80(0.0f, fn_8000AB90(360.0f))));
             }
             return result;
@@ -741,7 +740,7 @@ void EnemyAIState_EnemyBaseAI_Caution::Update() {
         }
         break;
     }
-    const Fn8040Vector3 *position = m_ai->fn_8017C3C8();
+    const Vector3 *position = m_ai->fn_8017C3C8();
     if (!m_ai->m_enemy->m_boundary.fn_801A68C0(*position)) {
         m_ai->field_0x28.fn_8019F944(EnemyAIState_EnemyBaseAI_GoHome::Instance());
     }
@@ -767,7 +766,7 @@ void EnemyAIState_EnemyBaseAI_Guard::Exit() {}
 
 void EnemyAIState_EnemyBaseAI_Wait::Enter() {
     m_ai->m_enemy->fn_8017DE10(m_ai->m_enemy->field_0x48);
-    Fn8040Vector3 offset(m_ai->m_enemy->field_0x6C - *fn_8017C690(m_ai->m_enemy));
+    Vector3 offset(m_ai->m_enemy->field_0x6C - *fn_8017C690(m_ai->m_enemy));
     offset.y = 0.0f;
     if (fn_8019B298(m_ai->m_enemy, &m_ai->m_enemy->field_0x6C) < 10.0f &&
         fn_8000A980(fn_8019B184(m_ai->m_enemy, &offset)) < DegreesToRadians(1.0f)) {

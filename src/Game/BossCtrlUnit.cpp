@@ -102,7 +102,7 @@ BossCtrlUnit_PlayCameraMotion::BossCtrlUnit_PlayCameraMotion(BossVarParam *param
 }
 
 BossCtrlUnit_PlayCameraMotion::BossCtrlUnit_PlayCameraMotion(BossVarParam *param, int motionId,
-                                                             const Fn8040Vector3 *position,
+                                                             const Vector3 *position,
                                                              const UnkRotation3 *rotation,
                                                              float arg4, float arg5)
     : BossCtrlUnit(param) {
@@ -317,11 +317,9 @@ bool BossCtrlUnit_CheckMotionAttribute::Update(float arg) {
     return false;
 }
 
-BossCtrlUnit_StageObject::BossCtrlUnit_StageObject(BossVarParam *param,
-                                                   const Fn8040Vector3 *position,
-                                                   const Fn8040Vector3 *rotation, float radius,
-                                                   int model, int secondModel,
-                                                   const char *animation)
+BossCtrlUnit_StageObject::BossCtrlUnit_StageObject(BossVarParam *param, const Vector3 *position,
+                                                   const Vector3 *rotation, float radius, int model,
+                                                   int secondModel, const char *animation)
     : BossCtrlUnit(param) {
     field_0x4 = 3;
     field_0xC = radius;
@@ -330,7 +328,7 @@ BossCtrlUnit_StageObject::BossCtrlUnit_StageObject(BossVarParam *param,
         m_clumps[i] = 0;
     }
 
-    Fn8040Matrix34 matrix;
+    Matrix34 matrix;
     fn_8040C148(&matrix, &lbl_805E0720);
     fn_8040B59C(&matrix, field_0x10);
     fn_8040B80C(&matrix, rotation->z);
@@ -434,11 +432,11 @@ BossCtrlUnit_StageObject::~BossCtrlUnit_StageObject() {
 
 bool BossCtrlUnit_StageObject::Update(float arg) {
     bool blocking = false;
-    Fn8040Vector3 camera(*fn_80010244(UnkManager_80009548::Instance(),
-                                      UnkSingleton_8000DCC0::Instance()->fn_800623A8()));
+    Vector3 camera(*fn_80010244(UnkManager_80009548::Instance(),
+                                UnkSingleton_8000DCC0::Instance()->fn_800623A8()));
     boost::weak_ptr<CharInfo> player = fn_800A8B74(UnkManager_80074194::Instance(), lbl_805EE588);
     boost::shared_ptr<CharInfo> playerInfo = player.lock();
-    Fn8040Vector3 playerPosition;
+    Vector3 playerPosition;
     if (playerInfo) {
         playerPosition = playerInfo->m_position;
     }
@@ -457,7 +455,7 @@ bool BossCtrlUnit_StageObject::Update(float arg) {
         Line toPlayer(camera, playerPosition);
         hits = fn_80021FE4(world, &toPlayer, 1, 6, 0, 0);
         if (hits != 0) {
-            Fn8040Vector3 hitPosition(*fn_8001E9BC(hits->fn_8002735C()->hit));
+            Vector3 hitPosition(*fn_8001E9BC(hits->fn_8002735C()->hit));
             if (fn_8040CF50(hitPosition - field_0x10) < field_0xC) {
                 blocking = true;
             }
@@ -466,7 +464,7 @@ bool BossCtrlUnit_StageObject::Update(float arg) {
             Line toCamera(playerPosition, camera);
             hits = fn_80021FE4(world, &toCamera, 1, 6, 0, 0);
             if (hits != 0) {
-                Fn8040Vector3 hitPosition(*fn_8001E9BC(hits->fn_8002735C()->hit));
+                Vector3 hitPosition(*fn_8001E9BC(hits->fn_8002735C()->hit));
                 if (fn_8040CF50(hitPosition - field_0x10) < field_0xC) {
                     blocking = true;
                 }
@@ -509,7 +507,7 @@ bool BossCtrlUnit_Shadow::Update(float arg) {
     UnkProbeHit_8001E9BC *hit;
     field_0x10.field_0x24 = !m_param->field_0x1B;
     Line segment(m_param->m_charInfo->m_position,
-                 m_param->m_charInfo->m_position + Fn8040Vector3(0.0f, -1000.0f, 0.0f));
+                 m_param->m_charInfo->m_position + Vector3(0.0f, -1000.0f, 0.0f));
     CollisionResultList *hits = fn_80021FE4(ProbeWorldSingleton::Instance(), &segment, 1, 12, 0, 0);
     if (hits != 0) {
         hit = hits->fn_8002735C()->hit;

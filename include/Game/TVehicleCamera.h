@@ -43,8 +43,7 @@ class TVehicleCamera {
     /* position and rotation are borrowed and read on every update without a check: they must
      * stay valid while the camera mode can call OnUpdate. offset must be valid during the
      * constructor only (it is copied). */
-    TVehicleCamera(const Fn8040Vector3 *position, const UnkRotation3 *rotation,
-                   const Fn8040Vector3 *offset);
+    TVehicleCamera(const Vector3 *position, const UnkRotation3 *rotation, const Vector3 *offset);
     ~TVehicleCamera();
 
     /* The camera mode's enter (0x801B7948), leave (0x801B7944) and update (0x801B7790) callbacks
@@ -63,9 +62,9 @@ class TVehicleCamera {
      * Revisit when another file shows this type, or the camera's original layout is found. */
     struct UnkTarget_801B85BC {
         /* Read on every update without a check (see the constructor). */
-        /* 0x0 */ const Fn8040Vector3 *m_position;
+        /* 0x0 */ const Vector3 *m_position;
         /* 0x4 */ const UnkRotation3 *m_rotation;
-        /* 0x8 */ Fn8040Vector3 m_offset;
+        /* 0x8 */ Vector3 m_offset;
     };
 
     /* 0x00 */ boost::weak_ptr<PJSCamera::ExternalCameraRequest> m_request;
@@ -77,7 +76,7 @@ class TVehicleCamera {
     /* Set by the constructor; the first update places the camera without moving it there
      * gradually and clears it (name inferred). */
     /* 0x30 */ bool m_first;
-    /* 0x34 */ Fn8040Vector3 m_cameraPosition;
+    /* 0x34 */ Vector3 m_cameraPosition;
 };
 CHECK_SIZEOF(Vehicle::TVehicleCamera::UnkTarget_801B85BC, 0x14);
 CHECK_SIZEOF(Vehicle::TVehicleCamera, 0x40);

@@ -63,8 +63,8 @@ class Bomb : public Task {
      * stores type and mask, clears m_time, starts the type's effect at m_position with the zero
      * vector as its second vector (fn_801D2AFC with 0 before the position and after the id; the
      * effect is not kept), then calls CreateProbe with m_position, a copy of owner and value. */
-    Bomb(Task *parent, const boost::weak_ptr<CharInfo> &owner, const Fn8040Vector3 *position,
-         int type, int mask, float value);
+    Bomb(Task *parent, const boost::weak_ptr<CharInfo> &owner, const Vector3 *position, int type,
+         int mask, float value);
     /* Calls ReleaseProbe before the members are destroyed. */
     virtual ~Bomb();
     /* Adds dt to m_time and sets the task's flag 0x01 (finished, inferred) when m_time is then
@@ -78,7 +78,7 @@ class Bomb : public Task {
      * fn_801DD1FC and fn_801DD158 to its fn_80054DD0. Then, in either case, moves the probe to
      * *position and calls UpdateProbeSize. The probe pointer is not tested for null before that
      * move (USA (GUPE8P) 0x801DD93C): this relies on fn_800C7EA8 returning a probe. */
-    void CreateProbe(const Fn8040Vector3 *position, boost::weak_ptr<CharInfo> owner, float value);
+    void CreateProbe(const Vector3 *position, boost::weak_ptr<CharInfo> owner, float value);
     /* Resets m_probe when it is not null. */
     void ReleaseProbe();
     /* When m_probe is not null, passes m_time * radius / duration of the type to the probe's
@@ -98,7 +98,7 @@ class Bomb : public Task {
 
     /* 0x28 */ boost::shared_ptr<CharaColliBase> m_probe;
     /* 0x30 */ boost::weak_ptr<CharaColliAttack> m_attack;
-    /* 0x38 */ Fn8040Vector3 m_position;
+    /* 0x38 */ Vector3 m_position;
     /* 0x44 */ float m_time; /* the sum of the dt values of the updates */
     /* 0x48 */ int m_type;   /* an index into s_types */
     /* Tested against the word at 0x5C of the owner of the attack object in the callback
@@ -114,13 +114,13 @@ class Bomb : public Task {
 };
 CHECK_SIZEOF(Bomb, 0x50);
 
-Bomb::Bomb(Task *parent, const boost::weak_ptr<CharInfo> &owner, const Fn8040Vector3 *position,
-           int type, int mask, float value)
+Bomb::Bomb(Task *parent, const boost::weak_ptr<CharInfo> &owner, const Vector3 *position, int type,
+           int mask, float value)
     : Task(parent), m_position(*position), m_type(type), m_mask(mask) {
     m_name = "CommonBomb";
     m_time = 0.0f;
 
-    Fn8040Vector3 vector(0.0f, 0.0f, 0.0f);
+    Vector3 vector(0.0f, 0.0f, 0.0f);
 
     fn_801D2AFC(0, m_position, &vector, s_types[m_type].effect, 0);
     CreateProbe(&m_position, owner, value);
@@ -138,8 +138,7 @@ void Bomb::Update(float dt) {
     UpdateProbeSize();
 }
 
-void Bomb::CreateProbe(const Fn8040Vector3 *position, boost::weak_ptr<CharInfo> owner,
-                       float value) {
+void Bomb::CreateProbe(const Vector3 *position, boost::weak_ptr<CharInfo> owner, float value) {
     UnkWorld_80021B08 *world = WorldSingleton::Instance();
 
     if (m_probe.get() != 0) {
@@ -218,12 +217,12 @@ void Bomb::fn_801DD158(AttackCallbackParam &param) {
 
 } // namespace
 
-void fn_801DD0BC(const Fn8040Vector3 *position, int type, int mask, float value) {
+void fn_801DD0BC(const Vector3 *position, int type, int mask, float value) {
     new Bomb(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), boost::weak_ptr<CharInfo>(),
              position, type, mask, value);
 }
 
-void fn_801DD040(const boost::weak_ptr<CharInfo> &owner, const Fn8040Vector3 *position, int type,
+void fn_801DD040(const boost::weak_ptr<CharInfo> &owner, const Vector3 *position, int type,
                  int mask, float value) {
     new Bomb(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), owner, position, type, mask, value);
 }

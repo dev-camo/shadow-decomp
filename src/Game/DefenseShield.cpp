@@ -99,7 +99,7 @@ void DefenseShield::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
 }
 
 void DefenseShield::UpdateModelMatrix() {
-    Fn8040Matrix34 matrix;
+    Matrix34 matrix;
 
     fn_8040C148(&matrix, &lbl_805E0720);
     fn_8040B59C(&matrix, m_charInfo->m_position);

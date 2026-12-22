@@ -26,8 +26,8 @@ const float s_exitSpeed = UnkStartupFloat_800E2570(250.0f).value;
 /* Matching workaround: inline wrapper of fn_8040CE38 so that m_player-> stays an out-of-line
  * boost::shared_ptr<PlayerBase>::operator->() call in Update (same pattern as AddVector in
  * fn_8040_vector_types.h and ScaleVector in PlayerBehaviorLightDash.cpp). Revisit when the
- * original vector-scaling operator is added to Fn8040Vector3. */
-static inline void ScaleVector(Fn8040Vector3 *v, float s) {
+ * original vector-scaling operator is added to Vector3. */
+static inline void ScaleVector(Vector3 *v, float s) {
     fn_8040CE38(v, s);
 }
 
@@ -143,7 +143,7 @@ void ElectricCircuit::Update(float dt) {
         }
         break;
     case 2: {
-        Fn8040Vector3 dir;
+        Vector3 dir;
         dir = fn_8040CEE8(m_player->field_0x18);
         m_player->field_0x22C->fn_800A7F14(InitializeArgsJump(dir));
         float speed = fn_8040CF50(m_player->field_0x18);
@@ -182,7 +182,7 @@ bool ElectricCircuit::fn_80076390(float dt) {
 }
 
 void ElectricCircuit::fn_80076318(float) {
-    Fn8040Vector3 pos;
+    Vector3 pos;
     fn_800ABAE8(&m_handle, &pos, &m_forward, &m_up);
     m_player->m_position = pos;
     m_player->m_rotation = fn_8040F364(m_forward, m_up);

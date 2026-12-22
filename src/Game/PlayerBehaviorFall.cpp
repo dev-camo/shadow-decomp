@@ -93,10 +93,10 @@ void Fall::Update(float dt) {
     m_timer -= dt;
     if (m_timer <= 0.0f) {
         m_timer = 0.0f;
-        Fn8040Vector3 out0;
-        Fn8040Vector3 out1;
+        Vector3 out0;
+        Vector3 out1;
         boost::weak_ptr<CharInfo> target;
-        Fn8040Vector2 offsets(s_edgeSearchOffsetX, s_edgeSearchOffsetY);
+        Vector2 offsets(s_edgeSearchOffsetX, s_edgeSearchOffsetY);
         if (fn_80097EB0(&out0, &out1, &target, m_player, &offsets)) {
             m_player->field_0x22C->fn_800A7F14(InitializeArgsEdgeHang(out0, out1, target));
             return;
@@ -125,10 +125,9 @@ void Fall::Update(float dt) {
 
 void Fall::fn_80080784() {
     UnkMotionRecord_800AAB74 *motion = m_player->field_0x230->fn_800AA760(0);
-    m_effectMatrix =
-        fn_8001E044(fn_8001E044(*motion->field_0x0,
-                                fn_8040B034(Fn8040Vector3(0.0f, -m_player->fn_8007E514(), 0.0f))),
-                    fn_8040B1B0(fn_8000AB90(-90.0f)));
+    m_effectMatrix = fn_8001E044(
+        fn_8001E044(*motion->field_0x0, fn_8040B034(Vector3(0.0f, -m_player->fn_8007E514(), 0.0f))),
+        fn_8040B1B0(fn_8000AB90(-90.0f)));
 }
 
 void Fall::fn_800806D0() {

@@ -18,9 +18,9 @@ namespace {
  * call (GUPE8P) keeps the 304-byte size and stack layout but swaps the two argument-setup
  * instructions before the m_effectMatrix assignment at +0x80/+0x84 (addi r4, r1, 0x48 before
  * addi r3, r31, 0x40 instead of r3 before r4). Binding a named local also swaps the two temporary
- * stack slots (r1+0x18 and r1+0x48). Revisit when Fn8040Matrix34's original operator* is
+ * stack slots (r1+0x18 and r1+0x48). Revisit when Matrix34's original operator* is
  * identified. */
-inline Fn8040Matrix34 MultiplyMatrix(const Fn8040Matrix34 &left, const Fn8040Matrix34 &right) {
+inline Matrix34 MultiplyMatrix(const Matrix34 &left, const Matrix34 &right) {
     return fn_8001E044(left, right);
 }
 
@@ -31,7 +31,7 @@ namespace AirBolt {
 
 static UnkDebugColor_802E0E84 s_lockonColor(0, 0, 0, 0);
 
-AirBolt::AirBolt(const boost::weak_ptr<CharInfo> &owner, Fn8040Matrix34 *matrices)
+AirBolt::AirBolt(const boost::weak_ptr<CharInfo> &owner, Matrix34 *matrices)
     : WeaponLockonBase(owner, 6, 0x44), m_muzzleMatrices(matrices) {
     fn_8005F830(s_lockonColor);
 }
@@ -47,7 +47,7 @@ void AirBolt::Update(float dt) {
     fn_8005F854(&m_muzzleMatrices[6], lbl_8051DD8C.field_0x10);
     fn_8005FACC(dt);
     if (fn_8005F8C8()) {
-        const Fn8040Matrix34 &prod =
+        const Matrix34 &prod =
             MultiplyMatrix(m_muzzleMatrices[6], fn_8040B138(fn_8000AB90(180.0f)));
         m_effectMatrix = prod;
         if (m_lockonEffect.expired()) {
@@ -60,7 +60,7 @@ void AirBolt::Update(float dt) {
 }
 
 float AirBolt::fn_80276BE4(const boost::shared_ptr<LockonTarget> &target, int frameIndex) {
-    Fn8040Matrix34 *matrix = &m_muzzleMatrices[frameIndex];
+    Matrix34 *matrix = &m_muzzleMatrices[frameIndex];
     {
         const UnkParams_80051D10 &params = fn_800690E4(this, matrix, target);
         lbl_8051DD8C.create(&params);
@@ -74,13 +74,13 @@ void AirBolt::fn_80276BB4() {
     fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0x2020, 0, 0);
 }
 
-void AirBolt::fn_802CCDDC(Fn8040Matrix34 *matrix) {
-    Fn8040Vector3 pos(fn_8040FB08(matrix));
+void AirBolt::fn_802CCDDC(Matrix34 *matrix) {
+    Vector3 pos(fn_8040FB08(matrix));
     fn_801D53C4(UnkSoundManagerSingleton_80053164::Instance(), 0x201E, &pos, 0, 1, 0, 0);
 }
 
 boost::shared_ptr<WeaponLockonBase> AirBolt::Create(const boost::weak_ptr<CharInfo> &owner,
-                                                    Fn8040Matrix34 *matrices) {
+                                                    Matrix34 *matrices) {
     boost::shared_ptr<WeaponLockonBase> weapon(new AirBolt(owner, matrices));
     return weapon;
 }

@@ -67,12 +67,12 @@ class FootingBreak : public Gadget {
      * parts (inferred). */
     /* 0x80 */ s32 m_state;
     /* 0x84 */ float m_timer;
-    /* 0x88 */ Fn8040Vector3 m_moveStart;
-    /* 0x94 */ Fn8040Vector3 m_moveDelta;
+    /* 0x88 */ Vector3 m_moveStart;
+    /* 0x94 */ Vector3 m_moveDelta;
     /* 0xA0 */ float m_hoverTime;
-    /* 0xA4 */ Fn8040Vector3 m_hoverBase;
+    /* 0xA4 */ Vector3 m_hoverBase;
     /* 0xB0 */ float m_hoverTime2;
-    /* 0xB4 */ Fn8040Vector3 m_hoverBase2;
+    /* 0xB4 */ Vector3 m_hoverBase2;
     /* 0xC0 */ u8 m_comId;
     /* 0xC4 */ UnkSoundHandle_801D3DC8 m_sound;
 };

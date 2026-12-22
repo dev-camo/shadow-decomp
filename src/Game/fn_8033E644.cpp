@@ -28,7 +28,7 @@ static UnkEffectPart_8055DB78 s_parts[3] = {
 };
 
 extern "C" void fn_8033E644(boost::shared_ptr<GadgetModelInfo> model, int modelIndex,
-                            const Fn8040Vector3 *position, const UnkRotation3 *rotation) {
+                            const Vector3 *position, const UnkRotation3 *rotation) {
     RpClump *clumps[3] = {0, 0, 0};
 
     if (model.get() != 0) {

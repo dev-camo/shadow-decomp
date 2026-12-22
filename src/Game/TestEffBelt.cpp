@@ -18,12 +18,12 @@ namespace Test {
 
 /* One point of a belt (placeholder name). */
 struct UnkEffBeltPoint_802DE998 {
-    /* 0x00 */ Fn8040Vector3 position;
+    /* 0x00 */ Vector3 position;
     /* The vector from the position to the first vertex of the point's cross section; its length
      * is the belt's width, or 0 when the section collapses (see AddPoint). */
-    /* 0x0C */ Fn8040Vector3 offset;
+    /* 0x0C */ Vector3 offset;
     /* The quaternion that turns offset from one vertex of the cross section to the next. */
-    /* 0x18 */ Fn8040Vector4 rotation;
+    /* 0x18 */ Quat rotation;
     /* The vertex alpha, set by UpdateFade to a value from 0 to 255; uninitialized until UpdateFade
      * first writes it (Push leaves it as it was). Draw converts it to a 32-bit integer and stores
      * the low byte. */
@@ -45,8 +45,7 @@ class UnkEffBeltPoints_802DE8EC {
     UnkEffBeltPoint_802DE998 *Get(int age);
     /* Makes the oldest slot the newest point and stores the three values in it; the point count
      * stops at capacity - 1 (name inferred). */
-    void Push(const Fn8040Vector3 &position, const Fn8040Vector3 &offset,
-              const Fn8040Vector4 &rotation);
+    void Push(const Vector3 &position, const Vector3 &offset, const Quat &rotation);
     /* Returns the number of points (name inferred). */
     int GetCount() const {
         return m_count;
@@ -73,7 +72,7 @@ class UnkEffBeltObject_802DE6E8 {
      * vector and the cross section collapses to the point when that direction is zero (position
      * repeats the previous point) or parallel to (0, 1, 0): the cross products are then zero, and
      * fn_8040CEE8 also returns the zero vector for one shorter than 1e-6. */
-    void AddPoint(const Fn8040Vector3 &position);
+    void AddPoint(const Vector3 &position);
     /* Updates m_visible from the player, lowers the colour's first byte by 8 per call after Stop,
      * and sets the alpha of each point: 0 for the newest, the first byte for the others, then a
      * ramp over the oldest ones. Returns false once the first byte is 0, before setting any alpha
@@ -119,8 +118,8 @@ UnkEffBeltPoints_802DE8EC::UnkEffBeltPoints_802DE8EC(int capacity)
 
 UnkEffBeltPoints_802DE8EC::~UnkEffBeltPoints_802DE8EC() {}
 
-void UnkEffBeltPoints_802DE8EC::Push(const Fn8040Vector3 &position, const Fn8040Vector3 &offset,
-                                     const Fn8040Vector4 &rotation) {
+void UnkEffBeltPoints_802DE8EC::Push(const Vector3 &position, const Vector3 &offset,
+                                     const Quat &rotation) {
     m_head++;
     if (m_head >= m_capacity) {
         m_head = 0;
@@ -168,18 +167,18 @@ UnkEffBeltObject_802DE6E8::UnkEffBeltObject_802DE6E8(int pointCount,
 UnkEffBeltObject_802DE6E8::~UnkEffBeltObject_802DE6E8() {}
 #pragma auto_inline reset
 
-void UnkEffBeltObject_802DE6E8::AddPoint(const Fn8040Vector3 &position) {
-    Fn8040Vector3 direction;
+void UnkEffBeltObject_802DE6E8::AddPoint(const Vector3 &position) {
+    Vector3 direction;
     const UnkEffBeltPoint_802DE998 *previous = m_points.Get(0);
     if (previous != 0) {
         direction = fn_8040CEE8(previous->position - position);
     } else {
-        direction = Fn8040Vector3(0.0f, 0.0f, -1.0f);
+        direction = Vector3(0.0f, 0.0f, -1.0f);
     }
-    Fn8040Vector4 rotation(fn_8040C874(&direction, 36.0f * (lbl_805FAD38 / 180.0f)));
+    Quat rotation(fn_8040C874(&direction, 36.0f * (lbl_805FAD38 / 180.0f)));
 
-    Fn8040Vector3 offset(0.0f, 1.0f, 0.0f);
-    Fn8040Vector3 side;
+    Vector3 offset(0.0f, 1.0f, 0.0f);
+    Vector3 side;
     side = fn_8040CFB8(offset, direction);
     offset = fn_8040CFB8(direction, side);
     offset = fn_8040CEE8(offset) * m_width;
@@ -250,8 +249,8 @@ void UnkEffBeltObject_802DE6E8::Draw() {
         RwIm3DVertex vertices[22];
         {
             /* The newest point's section uses the turn and the offset of the point before it. */
-            Fn8040Matrix34 turn(fn_8040B228(next->rotation));
-            Fn8040Vector3 offset(next->offset);
+            Matrix34 turn(fn_8040B228(next->rotation));
+            Vector3 offset(next->offset);
             for (int i = 0; i <= 10; i++) {
                 RwIm3DVertexSetRGBA(&vertices[i * 2], m_color.field_0x1, m_color.field_0x2,
                                     m_color.field_0x3, point->alpha);
@@ -262,8 +261,8 @@ void UnkEffBeltObject_802DE6E8::Draw() {
         }
         int side = 0;
         while (next != 0) {
-            Fn8040Matrix34 turn(fn_8040B228(next->rotation));
-            Fn8040Vector3 offset(next->offset);
+            Matrix34 turn(fn_8040B228(next->rotation));
+            Vector3 offset(next->offset);
             side ^= 1;
             for (int i = 0; i <= 10; i++) {
                 RwIm3DVertexSetRGBA(&vertices[side + i * 2], m_color.field_0x1, m_color.field_0x2,
@@ -314,7 +313,7 @@ void EffBelt::Update(float) {
     m_impl->Draw();
 }
 
-void EffBelt::AddPoint(const Fn8040Vector3 &position) {
+void EffBelt::AddPoint(const Vector3 &position) {
     m_impl->AddPoint(position);
 }
 

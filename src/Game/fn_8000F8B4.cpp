@@ -11,15 +11,15 @@
 
 extern "C" {
 
-void fn_80010010(const UnkCameraMotion_80012510 *motion, float time, const Fn8040Vector3 *offset) {
+void fn_80010010(const UnkCameraMotion_80012510 *motion, float time, const Vector3 *offset) {
     if ((motion->field_0x0 & 0xFFFF) != 2) {
         return;
     }
 
-    Fn8040Vector3 start(0.0f, 0.0f, -1.0f);
-    Fn8040Vector3 end(0.0f, 0.0f, 0.0f);
+    Vector3 start(0.0f, 0.0f, -1.0f);
+    Vector3 end(0.0f, 0.0f, 0.0f);
     UnkCameraMotionSample_8000F9E8 sample;
-    Fn8040Vector3 origin;
+    Vector3 origin;
     if (offset != NULL) {
         origin = *offset;
     } else {
@@ -63,13 +63,13 @@ UnkCameraMotionSample_8000F9E8::UnkCameraMotionSample_8000F9E8() {}
 extern "C" {
 
 void fn_8000FBFC(boost::shared_ptr<SonicteamUSA::System::Camera::CameraMode> mode,
-                 const UnkCameraMotion_80012510 *motion, const Fn8040Matrix34 *matrix, float time) {
+                 const UnkCameraMotion_80012510 *motion, const Matrix34 *matrix, float time) {
     if ((motion->field_0x0 & 0xFFFF) != 2) {
         return;
     }
 
-    Fn8040Vector3 start(0.0f, 0.0f, -1.0f);
-    Fn8040Vector3 end(0.0f, 0.0f, 0.0f);
+    Vector3 start(0.0f, 0.0f, -1.0f);
+    Vector3 end(0.0f, 0.0f, 0.0f);
     UnkCameraMotionSample_8000F9E8 sample;
     float roll = 0.0f;
 
@@ -99,8 +99,8 @@ void fn_8000FBFC(boost::shared_ptr<SonicteamUSA::System::Camera::CameraMode> mod
         mode->SetViewAngle(sample.field_0x1C * lbl_805FAD38 / 32768.0f);
     }
 
-    Fn8040Vector3 up(0.0f, 1.0f, 0.0f);
-    Fn8040Vector3 direction;
+    Vector3 up(0.0f, 1.0f, 0.0f);
+    Vector3 direction;
     UnkRotation3 angles(0.0f, 0.0f, 0.0f);
     start = *matrix * start;
     end = *matrix * end;

@@ -73,7 +73,7 @@ void FallingStone::UpdatePosition(s32 poleState, float dt) {
         boost::shared_ptr<_stMtnPlayWork> motion = m_pole->m_motion.lock();
 
         if (motion.get() != 0) {
-            Fn8040Matrix34 matrix;
+            Matrix34 matrix;
             MotionTransform *transform = fn_80415E70(motion.get(), m_pole->GetStoneNode(m_index));
 
             fn_80016370(&matrix, &transform->matrix);
@@ -81,7 +81,7 @@ void FallingStone::UpdatePosition(s32 poleState, float dt) {
             fn_800493C4(&m_charInfo->m_rotation, &matrix);
         }
     } else if (m_pole->m_holder->GetParams()->type != 0) {
-        Fn8040Vector3 move = *(m_pole->GetRollVelocity());
+        Vector3 move = *(m_pole->GetRollVelocity());
         fn_8040CE38(&move, dt);
         move = fn_8040D0AC(move, m_pole->m_charInfo->m_rotation.y);
         AddVector(&m_charInfo->m_position, move);
@@ -111,7 +111,7 @@ void FallingStone::UpdatePosition(s32 poleState, float dt) {
 
 void FallingStone::UpdateModelMatrix() {
     if (m_model.get() != 0) {
-        Fn8040Matrix34 matrix;
+        Matrix34 matrix;
 
         fn_8040C148(&matrix, &lbl_805E0720);
         fn_8040B59C(&matrix, m_charInfo->m_position);
@@ -482,7 +482,7 @@ void StonePole::Reset() {
 }
 
 void StonePole::UpdateModelMatrix() {
-    Fn8040Matrix34 matrix;
+    Matrix34 matrix;
 
     fn_8040C148(&matrix, &lbl_805E0720);
     fn_8040B59C(&matrix, m_charInfo->m_position);
@@ -490,7 +490,7 @@ void StonePole::UpdateModelMatrix() {
     m_model->fn_801633DC(&matrix);
 
     if (m_collision.get() != 0) {
-        Fn8040Vector3 center(0.0f, 0.5f * s_collisionHeight, 0.0f);
+        Vector3 center(0.0f, 0.5f * s_collisionHeight, 0.0f);
 
         AddVector(&center, m_charInfo->m_position);
         m_collision->SetPosition(center);
@@ -590,11 +590,11 @@ int StonePole::IsCharacterInRange() {
         return 0;
     }
 
-    Fn8040Vector3 polePosition = m_charInfo->m_position;
-    Fn8040Vector3 characterPosition = character->m_position;
+    Vector3 polePosition = m_charInfo->m_position;
+    Vector3 characterPosition = character->m_position;
     polePosition.y = 0.0f;
     characterPosition.y = 0.0f;
-    Fn8040Vector3 offset = characterPosition - polePosition;
+    Vector3 offset = characterPosition - polePosition;
 
     if (fn_8040CF50(offset) > m_holder->GetParams()->rangeRadius) {
         return 0;
@@ -618,7 +618,7 @@ void StonePole::DrawRange() {
 /* Each s_rollVelocity is copied from a temporary, as the original's start-up function does. The
  * three follow the other classes: in the original's .bss they come after the records for the
  * destructors of the static objects of the four managers that those classes use. */
-Fn8040Vector3 StonePoleFlat::s_rollVelocity = Fn8040Vector3(0.0f, 0.0f, 0.0f);
+Vector3 StonePoleFlat::s_rollVelocity = Vector3(0.0f, 0.0f, 0.0f);
 
 StonePoleFlat::~StonePoleFlat() {}
 
@@ -653,7 +653,7 @@ void StonePoleFlat::OnFallEnd() {
     m_model->fn_80162790();
 }
 
-Fn8040Vector3 StonePoleSlope::s_rollVelocity = Fn8040Vector3(0.0f, -14.101201f, 68.6502f);
+Vector3 StonePoleSlope::s_rollVelocity = Vector3(0.0f, -14.101201f, 68.6502f);
 
 StonePoleSlope::~StonePoleSlope() {}
 
@@ -677,7 +677,7 @@ void StonePoleSlope::OnFallEnd() {
     m_model->fn_80162790();
 }
 
-Fn8040Vector3 StonePoleAir::s_rollVelocity = Fn8040Vector3(0.0f, -707.59344f, 0.0f);
+Vector3 StonePoleAir::s_rollVelocity = Vector3(0.0f, -707.59344f, 0.0f);
 
 StonePoleAir::~StonePoleAir() {}
 

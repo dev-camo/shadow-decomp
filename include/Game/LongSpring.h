@@ -50,7 +50,7 @@ class LongSpring : public Gadget {
     /* 0x38 */ boost::shared_ptr<GadgetModelInfo> m_model;
     /* 0x40 */ boost::shared_ptr<UnkObject_801695B8> m_handle;
     /* 0x48 */ LongSpringParams m_params;
-    /* 0x50 */ Fn8040Vector3 m_launchPoints[3];
+    /* 0x50 */ Vector3 m_launchPoints[3];
     /* 0x74 */ boost::shared_ptr<Target> m_targets[3]; /* moved with the launch points */
     /* Unclassified storage in the original 0x90-byte allocation; no accesses are identified. */
     /* 0x8C */ unsigned char field_0x8C[4];

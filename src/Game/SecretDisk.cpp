@@ -78,7 +78,7 @@ void SecretDisk::UpdateBody(float dt) {
             mission->fn_8016B224(1, 0);
         }
 
-        Fn8040Vector3 effectPosition = m_charInfo->m_position;
+        Vector3 effectPosition = m_charInfo->m_position;
         effectPosition.y += -6.0f;
         fn_80168B38(&effectPosition, &m_charInfo->m_rotation, 0x33);
         fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0xE017, 0, 0);
@@ -107,13 +107,13 @@ void SecretDisk::CopyFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
 
 void SecretDisk::UpdateModelMatrix() {
     if (m_model.get() != 0) {
-        Fn8040Matrix34 matrix;
+        Matrix34 matrix;
 
         fn_8015CEA0(m_charInfo.get(), &matrix);
         m_model->fn_801633DC(&matrix);
     }
     if (m_object.get() != 0) {
-        Fn8040Vector3 objectPosition = m_charInfo->m_position;
+        Vector3 objectPosition = m_charInfo->m_position;
         objectPosition.y += s_objectHeight.value;
         fn_802B44C8(m_object.get(), &objectPosition);
     }

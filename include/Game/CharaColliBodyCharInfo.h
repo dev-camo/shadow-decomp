@@ -26,7 +26,7 @@ class CharaColliBodyCharInfo : public CharaColliBody {
                            u16 arg0, u16 arg1);
     virtual ~CharaColliBodyCharInfo();
 
-    virtual void SetPosition(const Fn8040Vector3 &position);
+    virtual void SetPosition(const Vector3 &position);
     virtual void SetRotation(const UnkRotation3 &rotation);
     virtual void UnkSlot32();
 };

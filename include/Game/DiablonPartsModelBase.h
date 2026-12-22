@@ -55,7 +55,7 @@ class UnkDiablonModel_802DB4D0;
 class ModelBase : public PartsBase {
   public:
     ModelBase(PartsBase *parent, const char *name, const boost::shared_ptr<Diablon> &diablon,
-              const UnkDiablonModelDesc_80501B38 *desc, Fn8040Matrix34 *rootMatrix);
+              const UnkDiablonModelDesc_80501B38 *desc, Matrix34 *rootMatrix);
     virtual ~ModelBase();
     /* Updates the model and its motion player and copies the player's work flags 0 to 15 into the
      * motion flags. */
@@ -65,12 +65,12 @@ class ModelBase : public PartsBase {
     UnkBitFlags_80014E04 *fn_802DA7AC();
     /* The matrix of node index, one per entry of the description's frameIds. index is signed and
      * not checked (0x802DB3FC): it must be in [0, frameCount). */
-    Fn8040Matrix34 *fn_802DA7B8(int index);
+    Matrix34 *fn_802DA7B8(int index);
     /* Sets the matrix the model follows (borrowed; it must outlive the model or be replaced). */
-    void fn_802DA7DC(Fn8040Matrix34 *rootMatrix);
+    void fn_802DA7DC(Matrix34 *rootMatrix);
     /* The matrix the model follows: the constructor's rootMatrix, which it stores through
      * fn_802DA7DC (0x802DABD0), or null when that was null. */
-    Fn8040Matrix34 *fn_802DA7E8();
+    Matrix34 *fn_802DA7E8();
     /* The model's current motion index (its word 0x18). fn_802DA880 plays a motion only when it
      * differs from this index and then stores it there; it also stores -1 there when it clears
      * motion flag 18 (0x802DA8E8). */

@@ -17,7 +17,7 @@ namespace SonicteamUSA {
 namespace System {
 namespace Range {
 
-RangeBase::RangeBase(s32 arg0, const Fn8040Vector3 &vector, u32 flags, u32 arg3,
+RangeBase::RangeBase(s32 arg0, const Vector3 &vector, u32 flags, u32 arg3,
                      boost::weak_ptr<CharaColli::CharaColliBase> owner)
     : field_0x4(vector), field_0x14(arg0), field_0x19(1), flags(flags), field_0x20(arg3),
       field_0x24(owner) {}
@@ -29,7 +29,7 @@ void RangeBase::UnkSlot21() {
     const u8 yAxisBit = 4;
     const u8 zAxisBit = 8;
 
-    const Fn8040Vector3 &vector = UnkSlot1();
+    const Vector3 &vector = UnkSlot1();
     if (0.0f == vector.x && 0.0f == vector.y && 0.0f == vector.z) {
         field_0x18 = 0;
     } else {
@@ -53,8 +53,8 @@ bool RangeBase::fn_80029118(const RangeBase *other) const {
     return fn_8040D180(field_0x4, other->field_0x4) <= radius * radius;
 }
 
-bool RangeBase::fn_80028F64(const Fn8040Vector3 *point, const Line *segment, float radius,
-                            Fn8040Vector3 *closest, float *distanceSq) {
+bool RangeBase::fn_80028F64(const Vector3 *point, const Line *segment, float radius,
+                            Vector3 *closest, float *distanceSq) {
     float radiusSq = radius * radius;
     float dx = point->x - segment->start.x;
     float dz = point->z - segment->start.z;
@@ -65,8 +65,8 @@ bool RangeBase::fn_80028F64(const Fn8040Vector3 *point, const Line *segment, flo
         return false;
     }
 
-    Fn8040Vector3 direction = segment->end - segment->start;
-    Fn8040Vector3 offset = *point - segment->start;
+    Vector3 direction = segment->end - segment->start;
+    Vector3 offset = *point - segment->start;
     float along = fn_8040CF90(offset, direction);
     if (along > 0.0f) {
         if (along >= fn_8040CF90(direction, direction)) {

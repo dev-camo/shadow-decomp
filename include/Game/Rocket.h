@@ -100,9 +100,9 @@ class Rocket {
      * Matching workaround: rotation is not const. The original loads each of its components only
      * after storing the previous one, as this compiler does when the stores may change the
      * source; with a const rotation the y and z loads move ahead of the x and y stores (4 words
-     * differ). Revisit with the shared Fn8040Vector3/UnkRotation3 parameter conventions. */
-    void SetTransform(const Fn8040Vector3 *position, UnkRotation3 *rotation);
-    void SetVelocity(const Fn8040Vector3 *velocity);
+     * differ). Revisit with the shared Vector3/UnkRotation3 parameter conventions. */
+    void SetTransform(const Vector3 *position, UnkRotation3 *rotation);
+    void SetVelocity(const Vector3 *velocity);
     /* The character info's command handler. Command 11, only while FLAG_BOARDED is clear: sets
      * it and sends the base's character info, when it still exists, a UseCommand naming this
      * rocket's character info (FLAG_BOARDED is set before the lock, so it stays set when the base
@@ -143,10 +143,10 @@ class Rocket {
     /* 0x10 */ boost::weak_ptr<CharInfo> m_owner; /* the base's character info */
     /* 0x18 */ boost::weak_ptr<CharInfo> m_rider; /* set by OnCollision */
     /* 0x20 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_target;
-    /* 0x28 */ Fn8040Vector3 m_start; /* set by SetTransform */
-    /* 0x34 */ Fn8040Vector3 m_hangPosition;
+    /* 0x28 */ Vector3 m_start; /* set by SetTransform */
+    /* 0x34 */ Vector3 m_hangPosition;
     /* 0x40 */ UnkRotation3 m_hangAngles;
-    /* 0x4C */ Fn8040Vector3 m_velocity;     /* added to the position once per Move */
+    /* 0x4C */ Vector3 m_velocity;           /* added to the position once per Move */
     /* 0x58 */ float m_distanceSq;           /* the square of "distance" (SetDistance) */
     /* 0x5C */ float m_timer;                /* seconds left in STATE_IGNITION and STATE_ARRIVED */
     /* 0x60 */ s32 m_state;                  /* a State */

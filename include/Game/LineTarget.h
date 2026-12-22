@@ -19,7 +19,7 @@ class LineTarget : public Target {
     /* Overrides Target's first slot (0x801E2C4C): passes point and the segment to fn_8040FC3C,
      * stores the result (the segment's point closest to point, behaviour inferred) and returns a
      * copy of it. Defined elsewhere; the pointer form and the const are inferred, as on Target. */
-    virtual Fn8040Vector3 fn_801E73EC(const Fn8040Vector3 *point);
+    virtual Vector3 fn_801E73EC(const Vector3 *point);
     /* Defined elsewhere (0x801E2CC0). */
     virtual ~LineTarget();
 

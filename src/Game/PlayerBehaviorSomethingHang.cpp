@@ -132,17 +132,17 @@ void SomethingHang::Update(float dt) {
     }
 }
 
-Fn8040Vector3 SomethingHang::fn_8008E2C8() const {
-    Fn8040Matrix34 matrix;
+Vector3 SomethingHang::fn_8008E2C8() const {
+    Matrix34 matrix;
     fn_8040C148(&matrix, &lbl_805E0720);
     fn_8040B848(&matrix, m_angles->y);
     fn_8040B884(&matrix, m_angles->x);
     fn_8040B80C(&matrix, m_angles->z);
-    return matrix * Fn8040Vector3(0.0f, s_hangOffsetY.value, -s_hangOffsetZ.value);
+    return matrix * Vector3(0.0f, s_hangOffsetY.value, -s_hangOffsetZ.value);
 }
 
 void SomethingHang::fn_8008E16C(float dt) {
-    Fn8040Vector3 targetPos = *m_position - fn_8008E2C8();
+    Vector3 targetPos = *m_position - fn_8008E2C8();
     if (m_blendTimer == 0.0f) {
         m_player->m_position = targetPos;
         m_player->m_rotation = *m_angles;

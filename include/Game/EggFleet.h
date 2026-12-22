@@ -42,8 +42,8 @@ struct UnkFleetConfig_80522CC8 {
     /* 0x1C */ int m_score; /* passed to fn_8020642C when the fleet is destroyed (name inferred) */
     /* 0x20 */ u16 m_soundId;     /* the fleet's sound, started when it activates (name inferred) */
     /* 0x22 */ u16 m_fireSoundId; /* played when a cannon fires (name inferred) */
-    /* 0x24 */ u16 m_destroySoundId; /* played when the fleet is destroyed (name inferred) */
-    /* 0x28 */ const Fn8040Vector3 *field_0x28; /* mission target offset in the model's space */
+    /* 0x24 */ u16 m_destroySoundId;      /* played when the fleet is destroyed (name inferred) */
+    /* 0x28 */ const Vector3 *field_0x28; /* mission target offset in the model's space */
     /* Far distance of the mission target (fn_802B4498): 1000 plus |field_0x28->z|. */
     /* 0x2C */ float m_targetFarDistance;
     /* 0x30 */ int m_targetUpsideDown; /* passed to fn_802B4254 */
@@ -54,8 +54,8 @@ CHECK_SIZEOF(UnkFleetConfig_80522CC8, 0x34);
  * flies from the barrel towards the target position (behaviour inferred). */
 class EggCannonBullet : public Task {
   public:
-    EggCannonBullet(Task *parent, const Fn8040Vector3 &start, const Fn8040Vector3 &direction,
-                    const Fn8040Vector3 &target);
+    EggCannonBullet(Task *parent, const Vector3 &start, const Vector3 &direction,
+                    const Vector3 &target);
     virtual ~EggCannonBullet();
     /* State 0 turns the shell towards the target position by up to 150 degrees a second until it
      * is within s_bulletHomingRange of it on the ground plane (state 1: straight on). Both move it
@@ -80,8 +80,8 @@ class EggCannonBullet : public Task {
     /* 0x38 */ boost::shared_ptr<Target> m_target;
     /* 0x40 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_modelTarget;
     /* 0x48 */ s32 m_state; /* 2 once the shell has hit something */
-    /* 0x4C */ Fn8040Vector3 m_targetPosition;
-    /* 0x58 */ Fn8040Vector3 m_direction;
+    /* 0x4C */ Vector3 m_targetPosition;
+    /* 0x58 */ Vector3 m_direction;
     /* 0x64 */ float m_distance; /* distance flown; the shell explodes past s_bulletMaxDistance */
     /* 0x68 */ float m_spin;     /* roll angle, turning 720 degrees a second */
     /* 0x6C */ u32 field_0x6C;
@@ -217,8 +217,8 @@ class EggCannon {
     /* 0x2C */ boost::shared_ptr<Target> m_target;
     /* 0x34 */ float m_yaw;
     /* 0x38 */ float m_pitch;
-    /* 0x3C */ Fn8040Matrix34 m_baseMatrix;
-    /* 0x6C */ Fn8040Matrix34 m_barrelMatrix;
+    /* 0x3C */ Matrix34 m_baseMatrix;
+    /* 0x6C */ Matrix34 m_barrelMatrix;
 };
 CHECK_SIZEOF(EggCannon, 0x9C);
 

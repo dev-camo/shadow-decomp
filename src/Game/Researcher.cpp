@@ -60,8 +60,8 @@ Researcher::Researcher(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
     fn_802B4498(m_object2.get(), s_object2Value.value);
     fn_802B4510(m_object2.get(), 1);
 
-    Fn8040Vector3 above(0.0f, s_object2Height.value, 0.0f);
-    const Fn8040Vector3 &position = m_charInfo->m_position + above;
+    Vector3 above(0.0f, s_object2Height.value, 0.0f);
+    const Vector3 &position = m_charInfo->m_position + above;
 
     fn_802B44C8(m_object2.get(), &position);
 
@@ -162,7 +162,7 @@ void Researcher::SetupModel() {
 }
 
 void Researcher::UpdateModelMatrix() {
-    Fn8040Matrix34 matrix;
+    Matrix34 matrix;
 
     fn_8040C148(&matrix, &lbl_805E0720);
     fn_8040B59C(&matrix, m_charInfo->m_position);

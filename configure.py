@@ -645,7 +645,7 @@ config.libs = [
                 cflags=cflags_game_cpp,
                 extra_cflags=["-Cpp_exceptions on"],
             ),
-            Object(Matching, "Game/fn_8040C244.c"),
+            Object(Matching, "Game/fn_8040C244.cpp"),
             Object(Matching, "Game/PlayerActingInput.cpp", cflags=cflags_game_cpp),
             # NonMatching: all 56/56 functions match 100.00% across all three regions; order-only
             # residual for boost::scoped_ptr<Player::AttackImpl>::operator->() (USA 0x80077900),
@@ -3204,7 +3204,7 @@ config.libs = [
                 extra_cflags=["-sdata 0", "-use_lmw_stmw on"],
             ),
             # The units below that use -Cpp_exceptions on are those whose original object
-            # carries extab/extabindex entries (C++ exception tables), plus Game/fn_8041583C.c,
+            # carries extab/extabindex entries (C++ exception tables), plus Game/fn_8041583C.cpp,
             # the middle piece of a file whose other pieces carry them; the default is off.
             Object(
                 Matching,
@@ -3362,13 +3362,13 @@ config.libs = [
             # -use_lmw_stmw on, -str reuse,readonly, -inline auto,level=1), taken as the
             # library's own build settings rather than per-unit workarounds. Game/fn_80410630.c,
             # Game/fn_8041116C.cpp, Game/fn_80411714.cpp, Game/fn_80413B30.c,
-            # Game/fn_804157E8.cpp, Game/fn_8041583C.c, Game/fn_80415854.cpp and the later
+            # Game/fn_804157E8.cpp, Game/fn_8041583C.cpp, Game/fn_80415854.cpp and the later
             # NonMatching pieces of the control of motions (Game/fn_80416198.cpp,
             # fn_8041FD70.cpp, fn_8041FF0C.cpp, fn_80420308.cpp and fn_8042043C.cpp) and the
             # later units from Game/fn_80420724.cpp to Game/fn_804211CC.c carry it. The
             # resource groups, quaternion and byte reversal units also defer inlining.
-            # Game/fn_804110EC.c, Game/fn_804202B8.c and the empty functions Game/fn_8041FD6C.c,
-            # Game/fn_8041FF08.c and Game/fn_80420438.c omit it: their objects are identical
+            # Game/fn_804110EC.c, Game/fn_804202B8.cpp and the empty functions Game/fn_8041FD6C.cpp,
+            # Game/fn_8041FF08.cpp and Game/fn_80420438.cpp omit it: their objects are identical
             # with or without it.
             # Loader of packs of named nodes. Inlining is automatic but one level deep: the
             # recursive node functions expand once, as in the original (with unlimited depth
@@ -3564,7 +3564,7 @@ config.libs = [
             # above); it takes the same flags as the other two pieces.
             Object(
                 Matching,
-                "Game/fn_8041583C.c",
+                "Game/fn_8041583C.cpp",
                 extra_cflags=[
                     "-Cpp_exceptions on",
                     "-O4,s",
@@ -3573,10 +3573,10 @@ config.libs = [
                     "-inline auto,level=1",
                 ],
             ),
-            Object(Matching, "Game/fn_8041FD6C.c"),
-            Object(Matching, "Game/fn_8041FF08.c"),
-            Object(Matching, "Game/fn_804202B8.c"),
-            Object(Matching, "Game/fn_80420438.c"),
+            Object(Matching, "Game/fn_8041FD6C.cpp"),
+            Object(Matching, "Game/fn_8041FF08.cpp"),
+            Object(Matching, "Game/fn_804202B8.cpp"),
+            Object(Matching, "Game/fn_80420438.cpp"),
             # Matching workaround: defer inlining so the two named quaternion constants
             # land in .sdata2. Without deferred inlining, the late definitions go into
             # .sdata and MWCC emits these definitions in source order, which is reverse

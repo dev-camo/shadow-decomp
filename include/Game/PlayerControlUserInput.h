@@ -8,7 +8,7 @@
 
 class CharCommand;
 class CharInfo;
-struct Fn8040Vector3;
+struct Vector3;
 class Target;
 class UnkObject_80079F8C;
 class VehicleArrow;
@@ -55,14 +55,14 @@ class UserInput : public ControlBase {
                      const CommandPair *cmdY);
     /* Populates cmdX/cmdA/cmdB/cmdY and targetA/targetB based on player state, nearby targets,
      * interactables, vehicles, and rails. */
-    void fn_8009FD64(const UnkObject_80079F8C *input, const Fn8040Vector3 &moveDir,
+    void fn_8009FD64(const UnkObject_80079F8C *input, const Vector3 &moveDir,
                      boost::shared_ptr<CharInfo> &targetA, boost::shared_ptr<CharInfo> &targetB,
                      CommandPair *cmdX, CommandPair *cmdA, CommandPair *cmdB, CommandPair *cmdY);
     /* Converts stick input into a world-space movement vector using camera/ground basis. */
-    Fn8040Vector3 fn_800A13C4(const UnkObject_80079F8C *input);
+    Vector3 fn_800A13C4(const UnkObject_80079F8C *input);
     /* Returns true when LightDash is available and a valid unobstructed target with flag 0x8 is
      * within s_lightDashDistance. */
-    bool fn_800A14E4(const Fn8040Vector3 &moveDir);
+    bool fn_800A14E4(const Vector3 &moveDir);
     /* Returns true when target is non-expired and either unobstructed or the collision hit belongs
      * to target's own CharInfo. */
     bool fn_800A1664(const boost::weak_ptr<Target> &target);

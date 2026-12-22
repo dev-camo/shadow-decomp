@@ -43,7 +43,7 @@ class Bomb : public PartsBase {
 
     /* Builds the PartsBase under parent with the name "Bomb", sets m_position to the translation
      * of *matrix (fn_8040FB08), m_radius to s_startRadius and enters STATE_START. */
-    Bomb(PartsBase *parent, const boost::shared_ptr<Diablon> &diablon, Fn8040Matrix34 *matrix);
+    Bomb(PartsBase *parent, const boost::shared_ptr<Diablon> &diablon, Matrix34 *matrix);
     /* Calls StopEffect before the members are destroyed. */
     virtual ~Bomb();
     /* First the state:
@@ -99,8 +99,8 @@ class Bomb : public PartsBase {
     /* 0x2C */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_probe;
     /* 0x34 */ boost::weak_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> m_attack;
     /* 0x3C */ UnkSoundHandle_801D3DC8 m_sound;
-    /* 0x58 */ Fn8040Matrix34 m_matrix;
-    /* 0x88 */ Fn8040Vector3 m_position;
+    /* 0x58 */ Matrix34 m_matrix;
+    /* 0x88 */ Vector3 m_position;
     /* 0x94 */ float m_radius;
     /* 0x98 */ s32 m_state; /* a State */
 };
@@ -117,7 +117,7 @@ extern "C" {
  * discards the result. The return type and the pointer spellings are inferred. */
 Boss::Diablon::Parts::PartsBase *
 fn_8031DB34(Boss::Diablon::Parts::PartsBase *parent,
-            const boost::shared_ptr<Boss::Diablon::Diablon> &diablon, Fn8040Matrix34 *matrix);
+            const boost::shared_ptr<Boss::Diablon::Diablon> &diablon, Matrix34 *matrix);
 }
 
 #endif

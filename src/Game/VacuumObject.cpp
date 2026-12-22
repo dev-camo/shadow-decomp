@@ -29,10 +29,10 @@ class UnkVacuumState_802389BC {
     /* Sets the offset to position in the space of the matrix at 0x18 (through its inverse),
      * clears the velocity at 0x54, stores the offset's length at 0x68 and restarts the spin
      * (behaviour inferred). */
-    void fn_802388B8(const Fn8040Vector3 *position);
+    void fn_802388B8(const Vector3 *position);
     /* Returns the object's position: the offset transformed by the matrix (behaviour from its
      * body). */
-    Fn8040Vector3 fn_80238880();
+    Vector3 fn_80238880();
     /* Spins the offset and velocity and pulls the offset towards the origin for dt seconds; sets
      * flag 0 at 0x78 when it gets there (behaviour inferred). */
     void fn_80238654(float dt);
@@ -46,12 +46,12 @@ class UnkVacuumState_802389BC {
     /* 0x04 */ boost::weak_ptr<Weapon::WeaponVacuumBase> m_weapon; /* VacuumCommand::m_weapon */
     /* 0x0C */ boost::weak_ptr<CharInfo> field_0xC;                /* VacuumCommand::field_0x24 */
     /* 0x14 */ int field_0x14; /* VacuumCommand::field_0x2C, passed on to the weapon */
-    /* 0x18 */ Fn8040Matrix34 field_0x18;
-    /* 0x48 */ Fn8040Vector3 field_0x48; /* the offset */
-    /* 0x54 */ Fn8040Vector3 field_0x54; /* the offset's velocity */
-    /* 0x60 */ float field_0x60;         /* spin rate in radians per second (inferred) */
-    /* 0x64 */ float field_0x64;         /* change of the spin rate in degrees per second */
-    /* 0x68 */ float field_0x68;         /* the offset's length when fn_802388B8 set it */
+    /* 0x18 */ Matrix34 field_0x18;
+    /* 0x48 */ Vector3 field_0x48; /* the offset */
+    /* 0x54 */ Vector3 field_0x54; /* the offset's velocity */
+    /* 0x60 */ float field_0x60;   /* spin rate in radians per second (inferred) */
+    /* 0x64 */ float field_0x64;   /* change of the spin rate in degrees per second */
+    /* 0x68 */ float field_0x68;   /* the offset's length when fn_802388B8 set it */
     /* 0x6C */ UnkRotation3 field_0x6C;
     /* 0x78 */ UnkBitFlags_80014E04 field_0x78;
     /* 0x7C */ boost::weak_ptr<Effect::System::EffectElement> field_0x7C;
@@ -91,8 +91,8 @@ UnkVacuumState_802389BC::UnkVacuumState_802389BC(int kind)
 UnkVacuumState_802389BC::~UnkVacuumState_802389BC() {}
 #pragma auto_inline reset
 
-void UnkVacuumState_802389BC::fn_802388B8(const Fn8040Vector3 *position) {
-    Fn8040Matrix34 inverse = fn_8040BEF8(&field_0x18);
+void UnkVacuumState_802389BC::fn_802388B8(const Vector3 *position) {
+    Matrix34 inverse = fn_8040BEF8(&field_0x18);
     field_0x48 = inverse * *position;
     fn_8040CE60(&field_0x54);
     field_0x68 = fn_8040CF50(field_0x48);
@@ -100,7 +100,7 @@ void UnkVacuumState_802389BC::fn_802388B8(const Fn8040Vector3 *position) {
     field_0x64 = field_0x48.x >= 0.0f ? -1750.0f : 1750.0f;
 }
 
-Fn8040Vector3 UnkVacuumState_802389BC::fn_80238880() {
+Vector3 UnkVacuumState_802389BC::fn_80238880() {
     return field_0x18 * field_0x48;
 }
 
@@ -110,7 +110,7 @@ void UnkVacuumState_802389BC::fn_80238654(float dt) {
         field_0x60 += DegreesToRadians(field_0x64 * dt);
         field_0x48 = fn_8040D0AC(field_0x48, field_0x60 * dt);
         field_0x54 = fn_8040D0AC(field_0x54, field_0x60 * dt);
-        Fn8040Vector3 acceleration = fn_80016284(fn_8040CEE8(field_0x48)) * lbl_805EFEEC;
+        Vector3 acceleration = fn_80016284(fn_8040CEE8(field_0x48)) * lbl_805EFEEC;
         fn_804103E8(&field_0x48, &field_0x54, &acceleration, 20.0f, dt);
         if (fn_8040CF2C(field_0x48) < 4.0f) {
             arrived = true;
@@ -119,8 +119,8 @@ void UnkVacuumState_802389BC::fn_80238654(float dt) {
         field_0x60 += DegreesToRadians(field_0x64 * dt);
         field_0x48 = fn_8040D044(field_0x48, field_0x60 * dt);
         field_0x54 = fn_8040D044(field_0x54, field_0x60 * dt);
-        Fn8040Vector3 acceleration =
-            fn_80016284(fn_8040CEE8(field_0x48 + Fn8040Vector3(field_0x48.x, field_0x48.y, 0.0f))) *
+        Vector3 acceleration =
+            fn_80016284(fn_8040CEE8(field_0x48 + Vector3(field_0x48.x, field_0x48.y, 0.0f))) *
             lbl_805EFEF0;
         fn_804103E8(&field_0x48, &field_0x54, &acceleration, 20.0f, dt);
         if (field_0x48.z < 0.0f) {
@@ -179,11 +179,11 @@ VacuumObject::~VacuumObject() {
     }
 }
 
-void VacuumObject::fn_802382E0(const Fn8040Vector3 *position) {
+void VacuumObject::fn_802382E0(const Vector3 *position) {
     field_0x4->fn_802388B8(position);
 }
 
-Fn8040Vector3 VacuumObject::fn_802382B0() {
+Vector3 VacuumObject::fn_802382B0() {
     return field_0x4->fn_80238880();
 }
 
@@ -203,7 +203,7 @@ void VacuumObject::Update(float dt) {
     }
 }
 
-void VacuumObject::fn_80238184(const Fn8040Vector3 *target) {}
+void VacuumObject::fn_80238184(const Vector3 *target) {}
 
 void VacuumObject::fn_80238180() {}
 
@@ -239,11 +239,11 @@ float VacuumObject::fn_8023800C() {
     return 1.0f - fn_8040CF50(field_0x4->field_0x48) / field_0x4->field_0x68;
 }
 
-Fn8040Matrix34 *VacuumObject::fn_80238000() {
+Matrix34 *VacuumObject::fn_80238000() {
     return &field_0x4->field_0x18;
 }
 
-Fn8040Matrix34 VacuumObject::fn_80237F10() {
+Matrix34 VacuumObject::fn_80237F10() {
     if (!field_0x4->m_weapon.expired()) {
         return *field_0x4->m_weapon.lock()->fn_80277620();
     } else if (!field_0x4->field_0xC.expired()) {
@@ -258,7 +258,7 @@ Fn8040Matrix34 VacuumObject::fn_80237F10() {
 #endif
 }
 
-Fn8040Matrix34 VacuumObject::fn_80237EE4() {
+Matrix34 VacuumObject::fn_80237EE4() {
     return fn_80237F10();
 }
 
@@ -335,7 +335,7 @@ void VacuumObjectTask::Update(float dt) {
     case 2:
         if (m_object->fn_802380B8()->Test(0) && !m_object->fn_802380B8()->Test(2)) {
             m_object->fn_802380B8()->Set(2);
-            Fn8040Vector3 position = m_object->fn_802382B0();
+            Vector3 position = m_object->fn_802382B0();
             fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x2026, &position, 0, 1);
         }
         if (m_object->fn_802380B8()->Test(1)) {

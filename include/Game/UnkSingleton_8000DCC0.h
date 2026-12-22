@@ -65,12 +65,12 @@ class UnkSingleton_8000DCC0 : public Sonicteam::System::Singleton<UnkSingleton_8
     /* The split mode (fn_80271D84 stores it, fn_80271D8C maps it to screen indices). */
     /* 0x20 */ s32 field_0x20;
     /* The view angles that fn_80271BA8 last set the camera's view window from. */
-    /* 0x24 */ Fn8040Vector2 field_0x24;
+    /* 0x24 */ Vector2 field_0x24;
     /* 0x2C */ u8 field_0x2C[0x30 - 0x2C];
     /* The view window saved by fn_80271A68. */
-    /* 0x30 */ Fn8040Vector2 field_0x30;
+    /* 0x30 */ Vector2 field_0x30;
     /* The camera frame's matrix saved by fn_80271A68. */
-    /* 0x38 */ Fn8040Matrix34 field_0x38;
+    /* 0x38 */ Matrix34 field_0x38;
 };
 CHECK_OFFSETOF(UnkSingleton_8000DCC0, field_0x10, 0x10);
 CHECK_OFFSETOF(UnkSingleton_8000DCC0, m_screens, 0x14);

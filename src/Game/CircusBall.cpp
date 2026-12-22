@@ -52,7 +52,7 @@ struct UnkHitContext_8012F724 {
     /* 0x00 */ boost::shared_ptr<UnkObject_801695B8> m_handle;
     /* 0x08 */ boost::weak_ptr<GadgetCharInfo> m_charInfo;
     /* 0x10 */ const CircusBallParams *m_params;
-    /* 0x14 */ const Fn8040Vector3 *m_position;
+    /* 0x14 */ const Vector3 *m_position;
     /* 0x18 */ bool m_hit;
 };
 CHECK_SIZEOF(UnkHitContext_8012F724, 0x1C);
@@ -96,13 +96,13 @@ static void fn_80130364(boost::shared_ptr<CharInfo> hit, void *arg) {
         speed += step * (level - index);
     }
 
-    Fn8040Matrix34 matrix;
+    Matrix34 matrix;
 
     fn_8040C148(&matrix, &lbl_805E0720);
     fn_8040B848(&matrix, ballInfo->m_rotation.y);
     fn_8040B884(&matrix, -context->m_params->angle * (lbl_805FAD38 / 180.0f));
 
-    Fn8040Vector3 direction(0.0f, 1.0f, 0.0f);
+    Vector3 direction(0.0f, 1.0f, 0.0f);
 
     direction = matrix * direction;
     fn_8040CE38(&direction, speed);
@@ -147,7 +147,7 @@ class CircusBall : public Gadget {
     /* 0x48 */ boost::shared_ptr<Target> m_object;
     /* 0x50 */ UnkResource_80012700 *m_resource;
     /* 0x54 */ CircusBallParams m_params;
-    /* 0x64 */ Fn8040Vector3 m_position;
+    /* 0x64 */ Vector3 m_position;
     /* 0x70 */ s32 m_state; /* 0 not started, 1 waiting for the switch, 2 active (inferred) */
     /* 0x74 */ s32 m_key;   /* the id of the stage switch the ball waits for (inferred) */
 };
@@ -236,9 +236,9 @@ void CircusBall::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
         m_model->fn_8016108C();
 
         /* Queues a debug line from the ball along its launch direction (behaviour inferred). */
-        Fn8040Vector3 start(0.0f, 0.0f, 0.0f);
-        Fn8040Vector3 end(0.0f, 1000000.0f, 0.0f);
-        Fn8040Matrix34 matrix;
+        Vector3 start(0.0f, 0.0f, 0.0f);
+        Vector3 end(0.0f, 1000000.0f, 0.0f);
+        Matrix34 matrix;
 
         fn_8040C148(&matrix, &lbl_805E0720);
         fn_8040B59C(&matrix, m_charInfo->m_position);
@@ -260,14 +260,14 @@ void CircusBall::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
 
 void CircusBall::UpdateModelMatrix() {
     if (m_model.get() != 0) {
-        Fn8040Matrix34 matrix;
+        Matrix34 matrix;
 
         fn_8040C148(&matrix, &lbl_805E0720);
         fn_8040B59C(&matrix, m_charInfo->m_position);
         fn_8040B848(&matrix, m_charInfo->m_rotation.y);
         m_model->fn_801633DC(&matrix);
 
-        Fn8040Vector3 origin(0.0f, 0.0f, 0.0f);
+        Vector3 origin(0.0f, 0.0f, 0.0f);
 
         m_position = matrix * origin;
 

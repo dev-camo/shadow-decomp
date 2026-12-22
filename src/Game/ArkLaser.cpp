@@ -44,7 +44,7 @@ static const float s_modelLength = UnkStartupFloat_800E2570(100.0f).value;
 static const float s_radius = UnkStartupFloat_800E2570(50.0f).value;
 /* The direction that effect 0x27 is created with (name inferred). It is copy-constructed from a
  * temporary, as in the original (the call of the copy constructor at USA 0x8026EE80). */
-static Fn8040Vector3 s_effectDirection = Fn8040Vector3(0.0f, 0.0f, -1.0f);
+static Vector3 s_effectDirection = Vector3(0.0f, 0.0f, -1.0f);
 /* What fn_8026DBB8 stores in the callback parameter's field_0x4C (placeholder name; the meaning of
  * that member is unknown). */
 static const float s_callbackValue = UnkStartupFloat_800E2570(100.0f).value;
@@ -53,8 +53,8 @@ static const float s_callbackValue = UnkStartupFloat_800E2570(100.0f).value;
  * x and z by rotation and scaled along y by length / s_modelLength. The matrix is written through
  * the pointer (spelling inferred): returning a local matrix by value compiles to a copy that the
  * original function (USA 0x8026ECC4, 0x9C bytes) does not have (0xAC bytes, measured). */
-static void MakeBeamMatrix(Fn8040Matrix34 *matrix, const Fn8040Vector3 *position,
-                           const UnkRotation3 *rotation, float length) {
+static void MakeBeamMatrix(Matrix34 *matrix, const Vector3 *position, const UnkRotation3 *rotation,
+                           float length) {
     fn_8040C148(matrix, &lbl_805E0720);
     fn_8040B59C(matrix, *position);
     fn_8040B848(matrix, rotation->y);
@@ -172,7 +172,7 @@ void ArkLaser::CopyFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
 }
 
 void ArkLaser::UpdateModelMatrix() {
-    Fn8040Matrix34 matrix;
+    Matrix34 matrix;
 
     MakeBeamMatrix(&matrix, &m_charInfo->m_position, &m_charInfo->m_rotation, m_params.length);
     m_model->fn_801633DC(&matrix);
@@ -240,7 +240,7 @@ void ArkLaser::OnStateChange(int previous, int next) {
             boost::shared_ptr<EffectElement> effect = m_effect.lock();
 
             if (effect) {
-                Fn8040Matrix34 matrix;
+                Matrix34 matrix;
 
                 MakeBeamMatrix(&matrix, &m_charInfo->m_position, &m_charInfo->m_rotation,
                                m_params.length);
@@ -265,8 +265,8 @@ void ArkLaser::OnStateChange(int previous, int next) {
 }
 
 void ArkLaser::fn_8026DBB8(AttackCallbackParam &param) {
-    Fn8040Vector3 halfAxis(0.0f, 0.5f * m_params.length, 0.0f);
-    Fn8040Matrix34 matrix;
+    Vector3 halfAxis(0.0f, 0.5f * m_params.length, 0.0f);
+    Matrix34 matrix;
 
     fn_8040C148(&matrix, &lbl_805E0720);
     fn_8040B848(&matrix, m_charInfo->m_rotation.y);
@@ -275,7 +275,7 @@ void ArkLaser::fn_8026DBB8(AttackCallbackParam &param) {
     halfAxis = matrix * halfAxis;
 
     Line axis(m_charInfo->m_position + halfAxis, m_charInfo->m_position - halfAxis);
-    Fn8040Vector3 nearest(fn_8040FC3C(&axis, &param.field_0x18));
+    Vector3 nearest(fn_8040FC3C(&axis, &param.field_0x18));
 
     param.field_0x34 = param.field_0x18 - nearest;
     fn_8040CE74(&param.field_0x34);

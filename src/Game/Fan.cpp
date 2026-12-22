@@ -67,8 +67,8 @@ static void fn_80103D44(boost::shared_ptr<CharInfo> hit, void *arg) {
         return;
     }
 
-    Fn8040Vector3 acceleration(0.0f, 1.0f, 0.0f);
-    Fn8040Matrix34 matrix;
+    Vector3 acceleration(0.0f, 1.0f, 0.0f);
+    Matrix34 matrix;
 
     fn_8040C148(&matrix, &lbl_805E0720);
     fn_8040B848(&matrix, charInfo->m_rotation.y);
@@ -234,12 +234,12 @@ void Fan::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
 
         switch (m_params.form) {
         case 1: {
-            Fn8040Vector3 offset(0.0f, m_params.y, 0.0f);
+            Vector3 offset(0.0f, m_params.y, 0.0f);
             m_handle->m_probe->UnkSlot17(&offset, -2);
             break;
         }
         case 0: {
-            Fn8040Vector3 offset(0.0f, m_params.z, 0.0f);
+            Vector3 offset(0.0f, m_params.z, 0.0f);
             m_handle->m_probe->UnkSlot17(&offset, -2);
             break;
         }
@@ -283,7 +283,7 @@ void Fan::CopyFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
 
 void Fan::UpdateModelMatrix() {
     if (m_model.get() != 0) {
-        Fn8040Matrix34 matrix;
+        Matrix34 matrix;
 
         fn_8040C148(&matrix, &lbl_805E0720);
         fn_8040B59C(&matrix, m_charInfo->m_position);
@@ -331,7 +331,7 @@ void Fan::OnCollision(ColliDetectArgs &args) {
 }
 
 void Fan::CreateProbe() {
-    Fn8040Vector3 halfExtents = Fn8040Vector3(1.0f, 1.0f, 1.0f);
+    Vector3 halfExtents = Vector3(1.0f, 1.0f, 1.0f);
 
     boost::shared_ptr<CharaColliBase> probe;
 
@@ -358,12 +358,12 @@ void Fan::CreateProbe() {
 
     switch (m_params.form) {
     case 1: {
-        Fn8040Vector3 offset(0.0f, m_params.y, 0.0f);
+        Vector3 offset(0.0f, m_params.y, 0.0f);
         m_handle->m_probe->UnkSlot17(&offset, -2);
         break;
     }
     case 0: {
-        Fn8040Vector3 offset(0.0f, m_params.z, 0.0f);
+        Vector3 offset(0.0f, m_params.z, 0.0f);
         m_handle->m_probe->UnkSlot17(&offset, -2);
         break;
     }
@@ -383,7 +383,7 @@ void Fan::UpdateRunning(float dt) {
 
     if (m_state.Test(2)) {
         if (m_effect.expired()) {
-            Fn8040Vector3 direction(0.0f, 0.0f, -1.0f);
+            Vector3 direction(0.0f, 0.0f, -1.0f);
 
             m_effect = fn_8015D7DC(&m_charInfo->m_position, &direction, 0xD9);
         }
@@ -446,14 +446,14 @@ void Fan::UpdateRunning(float dt) {
     }
 }
 
-bool Fan::IsInRange(Fn8040Vector3 *position, Fn8040Vector3 *center) {
+bool Fan::IsInRange(Vector3 *position, Vector3 *center) {
     bool inRange = false;
 
     switch (m_params.form) {
     case 1: {
-        Fn8040Vector3 offset(position->x, 0.0f, position->z);
-        Fn8040Vector3 flatCenter(center->x, 0.0f, center->z);
-        Fn8040Matrix34 matrix;
+        Vector3 offset(position->x, 0.0f, position->z);
+        Vector3 flatCenter(center->x, 0.0f, center->z);
+        Matrix34 matrix;
 
         fn_8040CE04(&offset, &flatCenter);
         fn_8040B6F8(&matrix);
@@ -472,10 +472,10 @@ bool Fan::IsInRange(Fn8040Vector3 *position, Fn8040Vector3 *center) {
         break;
     }
     case 0: {
-        Fn8040Vector3 flatPosition(position->x, 0.0f, position->z);
-        Fn8040Vector3 flatCenter(center->x, 0.0f, center->z);
+        Vector3 flatPosition(position->x, 0.0f, position->z);
+        Vector3 flatCenter(center->x, 0.0f, center->z);
 
-        const Fn8040Vector3 &offset = flatPosition - flatCenter;
+        const Vector3 &offset = flatPosition - flatCenter;
 
         if (fn_8040CF50(offset) <= 7.5f + m_params.x) {
             inRange = true;

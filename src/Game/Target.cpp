@@ -33,15 +33,15 @@ Target::Target(const boost::weak_ptr<CharInfo> &info, int flags)
 
 Target::~Target() {}
 
-extern "C" Fn8040Vector3 fn_801E7410(const Target *target) {
+extern "C" Vector3 fn_801E7410(const Target *target) {
     return target->m_position;
 }
 
-Fn8040Vector3 Target::fn_801E73EC(const Fn8040Vector3 *point) {
+Vector3 Target::fn_801E73EC(const Vector3 *point) {
     return m_position;
 }
 
-extern "C" void fn_801E73B0(Target *object, const Fn8040Vector3 &vector) {
+extern "C" void fn_801E73B0(Target *object, const Vector3 &vector) {
     object->field_0x14 = vector;
     object->m_flags |= 2;
 }

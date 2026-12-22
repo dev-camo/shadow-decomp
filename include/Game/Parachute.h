@@ -54,7 +54,7 @@ class Parachute : public Task {
      * loads the model and starts its entries with the id 2; sends the rider, when it still
      * exists, the first TouchHangCommand; places the model; sets FLAG_MOVING and bit 1 of
      * m_sweepFlags and plays sound 0x100C. */
-    Parachute(Task *parent, const boost::weak_ptr<CharInfo> &rider, const Fn8040Vector3 *position,
+    Parachute(Task *parent, const boost::weak_ptr<CharInfo> &rider, const Vector3 *position,
               UnkRotation3 *angles);
     virtual ~Parachute();
     /* Moves the parachute while FLAG_MOVING is set, places and advances the model, sends the
@@ -89,11 +89,11 @@ class Parachute : public Task {
     /* 0x28 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x30 */ boost::shared_ptr<GadgetModelInfo> m_model;
     /* 0x38 */ boost::weak_ptr<CharInfo> m_rider;
-    /* 0x40 */ s32 m_state;            /* a State */
-    /* 0x44 */ Fn8040Vector3 m_anchor; /* the position at construction */
+    /* 0x40 */ s32 m_state;      /* a State */
+    /* 0x44 */ Vector3 m_anchor; /* the position at construction */
     /* The position after UpdateMotion's sweep, before its drift clamp (copied at USA (GUPE8P)
      * 0x80292C34; the clamp stores follow at 0x80292D54 and 0x80292D68). */
-    /* 0x50 */ Fn8040Vector3 m_previousPosition;
+    /* 0x50 */ Vector3 m_previousPosition;
     /* 0x5C */ UnkBitFlags_80014E04 m_stateFlags; /* Flag bits */
     /* 0x60 */ UnkBitFlags_80014E04 m_sweepFlags; /* passed to fn_801BFC28 */
     /* The creator allocates 0x68 bytes (USA (GUPE8P) 0x80292A90). In this source view the four
@@ -111,7 +111,7 @@ CHECK_SIZEOF(Parachute, 0x68);
  * const because the constructor's is not), and so is the void return type: the function returns
  * with the allocation or constructor result in r3, and its only caller (0x801161BC) does not use
  * r3 after the call. */
-extern "C" void fn_80292A64(const boost::weak_ptr<CharInfo> &rider, const Fn8040Vector3 *position,
+extern "C" void fn_80292A64(const boost::weak_ptr<CharInfo> &rider, const Vector3 *position,
                             UnkRotation3 *angles);
 
 #endif

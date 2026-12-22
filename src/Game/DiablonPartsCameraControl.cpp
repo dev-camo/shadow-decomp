@@ -110,10 +110,10 @@ void CameraControl::Update(float dt) {
         if (!m_diablon->m_target.expired()) {
             m_camera = new Camera::Lamborghini(m_diablon->m_target, m_diablon);
             new UpdateTask(&m_task, m_camera);
-            m_camera->SetFirstOffset(Fn8040Vector3(0.0f, 5.0f, 0.0f));
-            m_camera->SetFirstLimits(Fn8040Vector2(10.0f, 20.0f));
-            m_camera->SetSecondOffset(Fn8040Vector3(0.0f, 40.0f, 0.0f));
-            m_camera->SetSecondLimits(Fn8040Vector2(60.0f, 10.0f));
+            m_camera->SetFirstOffset(Vector3(0.0f, 5.0f, 0.0f));
+            m_camera->SetFirstLimits(Vector2(10.0f, 20.0f));
+            m_camera->SetSecondOffset(Vector3(0.0f, 40.0f, 0.0f));
+            m_camera->SetSecondLimits(Vector2(60.0f, 10.0f));
             m_camera->Start(0);
             ++m_state;
         }
@@ -138,8 +138,8 @@ void CameraControl::OnAction(const Action &action) {
         break;
     case 16:
         if (m_camera != 0) {
-            m_camera->SetSecondOffset(Fn8040Vector3(0.0f, 10.0f, 0.0f));
-            m_camera->SetSecondLimits(Fn8040Vector2(80.0f, 10.0f));
+            m_camera->SetSecondOffset(Vector3(0.0f, 10.0f, 0.0f));
+            m_camera->SetSecondLimits(Vector2(80.0f, 10.0f));
         }
         break;
     }

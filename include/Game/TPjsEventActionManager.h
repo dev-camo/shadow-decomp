@@ -127,7 +127,7 @@ struct UnkSceneTrack_80171B38 {
     void fn_80171BA0();
     /* Truncates the time to a whole frame and applies the camera motion at it with offset (inferred
      * inline helper, name inferred; see fn_80171BA0). */
-    void ApplyMotion(const Fn8040Vector3 &offset) {
+    void ApplyMotion(const Vector3 &offset) {
         field_0x8 = static_cast<int>(field_0x8);
         fn_80010010(field_0x0, field_0x8, &offset);
     }

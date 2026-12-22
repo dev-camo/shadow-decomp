@@ -19,7 +19,7 @@ namespace GadgetParticle {
 
 /* Copies the frame's local-to-world matrix into the entry's matrix, transposed to rows (an inline
  * helper inferred from the identical copies in the callback, fn_80167448 and fn_8016761C). */
-static inline void copyFrameMatrix(Fn8040Matrix34 &matrix, RwFrame *frame) {
+static inline void copyFrameMatrix(Matrix34 &matrix, RwFrame *frame) {
     const RwMatrix *ltm = RwFrameGetLTM(frame);
     matrix.values[0][0] = ltm->right.x;
     matrix.values[0][1] = ltm->up.x;
@@ -117,8 +117,8 @@ void GadgetParticleCtrl::fn_80167448(int attrId) {
         if (attrId != -1 && attrId != it->attrId) {
             continue;
         }
-        Fn8040Vector3 position(0.0f, 0.0f, 0.0f);
-        Fn8040Vector3 direction(0.0f, 0.0f, -1.0f);
+        Vector3 position(0.0f, 0.0f, 0.0f);
+        Vector3 direction(0.0f, 0.0f, -1.0f);
         boost::weak_ptr<Effect::System::EffectElement> element;
         switch (it->category) {
         case 0:
@@ -147,8 +147,8 @@ void GadgetParticleCtrl::fn_801672E4(int attrId) {
         if (!it->element.expired()) {
             continue;
         }
-        Fn8040Vector3 position(0.0f, 0.0f, 0.0f);
-        Fn8040Vector3 direction(0.0f, 0.0f, -1.0f);
+        Vector3 position(0.0f, 0.0f, 0.0f);
+        Vector3 direction(0.0f, 0.0f, -1.0f);
         switch (it->category) {
         case 0:
             it->element = fn_80168C48(&position, &direction, it->id);
@@ -179,8 +179,8 @@ void GadgetParticleCtrl::fn_80167180(int attrId) {
         if (!it->element.expired()) {
             continue;
         }
-        Fn8040Vector3 position(0.0f, 0.0f, 0.0f);
-        Fn8040Vector3 direction(0.0f, 0.0f, -1.0f);
+        Vector3 position(0.0f, 0.0f, 0.0f);
+        Vector3 direction(0.0f, 0.0f, -1.0f);
         switch (it->category) {
         case 0:
             it->element = fn_80168C48(&position, &direction, it->id);
@@ -210,8 +210,8 @@ void GadgetParticleCtrl::fn_80167010(int attrId) {
         if (!it->element.expired()) {
             continue;
         }
-        Fn8040Vector3 position(0.0f, 0.0f, 0.0f);
-        Fn8040Vector3 direction(0.0f, 0.0f, -1.0f);
+        Vector3 position(0.0f, 0.0f, 0.0f);
+        Vector3 direction(0.0f, 0.0f, -1.0f);
         switch (it->category) {
         case 0:
             it->element = fn_80168C48(&position, &direction, it->id);

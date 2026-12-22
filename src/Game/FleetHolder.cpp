@@ -65,8 +65,8 @@ static const float s_battleFleetHealth = 80.0f;
 static const float s_motherShipHealth = 120.0f;
 static UnkStartupFloat_800E2570 s_battleFleetHeight(500.0f);
 static UnkStartupFloat_800E2570 s_motherShipHeight(1250.0f);
-static Fn8040Vector3 s_battleFleetTargetOffset(0.0f, 200.0f, -600.0f);
-static Fn8040Vector3 s_motherShipTargetOffset(0.0f, -200.0f, -1400.0f);
+static Vector3 s_battleFleetTargetOffset(0.0f, 200.0f, -600.0f);
+static Vector3 s_motherShipTargetOffset(0.0f, -200.0f, -1400.0f);
 static UnkStartupFloat_800E2570 s_battleFleetDistance(1000.0f +
                                                       fn_8000A980(s_battleFleetTargetOffset.z));
 static UnkStartupFloat_800E2570 s_motherShipDistance(1000.0f +
@@ -233,14 +233,14 @@ EggFleet::EggFleet(FleetHolder *holder, UnkGadgetOwner_800C9CD0 *owner)
 }
 
 void EggFleet::fn_800CC130() {
-    Fn8040Vector3 position;
+    Vector3 position;
     UnkRotation3 rotation(0.0f, 0.0f, 0.0f);
     fn_800C9F14(field_0x8, &position);
     fn_800C9ED4(field_0x8, &rotation);
     fn_802E0C60(position, UnkRotation3(0.5f * lbl_805FAD38, 0.0f, 0.0f), 0,
                 field_0x4->m_params.rangeHeight, field_0x4->m_params.rangeR);
 
-    Fn8040Vector3 direction(0.0f, 0.0f, 1.0f);
+    Vector3 direction(0.0f, 0.0f, 1.0f);
     direction = fn_8040D044(direction, rotation.z);
     direction = fn_8040D118(direction, rotation.x);
     direction = fn_8040D0AC(direction, rotation.y);
@@ -310,8 +310,8 @@ const char *EggCannonBullet::s_name = "EggCannonBullet";
  * prologue and stores the vtable through it, where the original loads the vtable's address just
  * before the store (USA (GUPE8P) 0x800D0604-0x800D0614); it also places the strings at other
  * .rodata offsets. */
-EggCannonBullet::EggCannonBullet(Task *parent, const Fn8040Vector3 &start,
-                                 const Fn8040Vector3 &direction, const Fn8040Vector3 &target)
+EggCannonBullet::EggCannonBullet(Task *parent, const Vector3 &start, const Vector3 &direction,
+                                 const Vector3 &target)
     : Task(parent), m_state(0), m_targetPosition(target), m_direction(direction), m_distance(0.0f),
       m_spin(0.0f) {
     m_name = s_name;
@@ -361,21 +361,21 @@ EggCannonBullet::~EggCannonBullet() {}
 void EggCannonBullet::Update(float dt) {
     switch (m_state) {
     case 0: {
-        Fn8040Vector3 direction(m_direction);
-        Fn8040Vector3 toTarget(m_targetPosition - m_charInfo->m_position);
+        Vector3 direction(m_direction);
+        Vector3 toTarget(m_targetPosition - m_charInfo->m_position);
         fn_8040CE74(&toTarget);
         fn_8040CE74(&direction);
         float angle = fn_8040F8FC(&direction, &toTarget);
-        Fn8040Vector3 axis(fn_8040CFB8(direction, toTarget));
+        Vector3 axis(fn_8040CFB8(direction, toTarget));
         float turn = dt * DegreesToRadians(150.0f);
         if (angle < turn) {
             turn = angle;
         }
-        Fn8040Matrix34 rotation(fn_80049778(axis, turn));
+        Matrix34 rotation(fn_80049778(axis, turn));
         m_direction = rotation * m_direction;
         m_charInfo->field_0x18 = m_direction * (s_bulletSpeed.value * dt);
 
-        Fn8040Vector3 distance(m_targetPosition - m_charInfo->m_position);
+        Vector3 distance(m_targetPosition - m_charInfo->m_position);
         distance.y = 0.0f;
         if (fn_8040CF50(distance) < s_bulletHomingRange.value) {
             m_state = 1;
@@ -413,7 +413,7 @@ void EggCannonBullet::Update(float dt) {
         m_model->fn_80161518("CannonBulletColli").lock();
     if (probe) {
         UnkSphere_80021C04 sphere(&m_charInfo->m_position, s_bulletRadius.value);
-        Fn8040Vector3 motion(m_charInfo->field_0x18);
+        Vector3 motion(m_charInfo->field_0x18);
         boost::shared_ptr<SonicteamUSA::System::Collision::CollisionResultList> hits(fn_80021934(
             ProbeWorldSingleton::Instance(), &sphere, &motion, 3, probe->field_0x4, 0, 0, 0, 0));
         if (hits) {
@@ -436,7 +436,7 @@ void EggCannonBullet::Update(float dt) {
 
 void EggCannonBullet::UpdateModelMatrix() {
     if (m_model) {
-        Fn8040Matrix34 matrix(lbl_805E0720);
+        Matrix34 matrix(lbl_805E0720);
         fn_8040B59C(&matrix, m_charInfo->m_position);
         fn_8040B848(&matrix, m_charInfo->m_rotation.y);
         fn_8040B884(&matrix, m_charInfo->m_rotation.x);
@@ -462,12 +462,12 @@ void EggCannonBullet::OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackP
 }
 
 void EggCannon::fn_800CEB20(boost::shared_ptr<CharInfo> player, float dt) {
-    Fn8040Matrix34 inverse(fn_8040BEF8(&m_baseMatrix));
-    Fn8040Vector3 direction(inverse * player->m_position);
-    Fn8040Vector3 forward(0.0f, 0.0f, 1.0f);
+    Matrix34 inverse(fn_8040BEF8(&m_baseMatrix));
+    Vector3 direction(inverse * player->m_position);
+    Vector3 forward(0.0f, 0.0f, 1.0f);
     direction.y = 0.0f;
     fn_8040CE74(&direction);
-    Fn8040Vector3 side(fn_8040CFB8(forward, direction));
+    Vector3 side(fn_8040CFB8(forward, direction));
     m_yaw = fn_8040F8FC(&forward, &direction);
     if (side.y < 0.0f) {
         m_yaw = -m_yaw;
@@ -475,14 +475,14 @@ void EggCannon::fn_800CEB20(boost::shared_ptr<CharInfo> player, float dt) {
 }
 
 void EggCannon::fn_800CE900(boost::shared_ptr<CharInfo> player, float dt) {
-    Fn8040Matrix34 inverse(fn_8040BEF8(&m_barrelMatrix));
-    Fn8040Vector3 direction(inverse * player->m_position);
-    Fn8040Vector3 up(0.0f, 1.0f, 0.0f);
+    Matrix34 inverse(fn_8040BEF8(&m_barrelMatrix));
+    Vector3 direction(inverse * player->m_position);
+    Vector3 up(0.0f, 1.0f, 0.0f);
     direction.x = 0.0f;
     fn_8040CE74(&direction);
     /* Unused: the original computes this cross product too (USA (GUPE8P) 0x800CE978) but the
      * pitch is not signed, unlike the yaw in fn_800CEB20. */
-    Fn8040Vector3 side(fn_8040CFB8(up, direction));
+    Vector3 side(fn_8040CFB8(up, direction));
     m_pitch = fn_8040F8FC(&up, &direction);
     m_pitch = Clamp(m_pitch, DegreesToRadians(0.0f), DegreesToRadians(60.0f));
 }
@@ -518,11 +518,11 @@ void EggCannon::fn_800CECCC(float dt) {
     }
 
     if (field_0x8.Test(0)) {
-        Fn8040Vector3 direction(0.0f, 1.0f, 0.0f);
+        Vector3 direction(0.0f, 1.0f, 0.0f);
         direction = m_barrelMatrix * direction;
         direction = direction - m_barrelInfo->m_position;
         fn_8040CE74(&direction);
-        Fn8040Vector3 start(m_barrelInfo->m_position + direction * s_muzzleDistance.value);
+        Vector3 start(m_barrelInfo->m_position + direction * s_muzzleDistance.value);
         new EggCannonBullet(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), start, direction,
                             player->m_position);
         fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(),
@@ -571,17 +571,17 @@ void EggCannon::fn_800CE6BC() {
     fn_8015D93C(&barrelEffect);
 }
 
-void UnkSoundHandle_801D3DC8::fn_800CCE14(const Fn8040Vector3 *position) {
+void UnkSoundHandle_801D3DC8::fn_800CCE14(const Vector3 *position) {
     field_0xC = *position;
 }
 
-void fn_800CCE38(Target *object, const Fn8040Vector3 &position) {
+void fn_800CCE38(Target *object, const Vector3 &position) {
     object->m_position = position;
 }
 
 void EggCannon::fn_800CE858() {
     if (m_barrelModel) {
-        Fn8040Matrix34 pitch(lbl_805E0720);
+        Matrix34 pitch(lbl_805E0720);
         fn_8040B884(&pitch, m_pitch);
         m_barrelMatrix = fn_8001E044(m_barrelMatrix, pitch);
         fn_80049690(&m_barrelInfo->m_position, &m_barrelMatrix);
@@ -601,7 +601,7 @@ void EggCannon::fn_800CE9E8() {
 
 void EggCannon::fn_800CEA8C() {
     if (m_baseModel) {
-        Fn8040Matrix34 yaw(lbl_805E0720);
+        Matrix34 yaw(lbl_805E0720);
         fn_8040B848(&yaw, m_yaw);
         m_baseMatrix = fn_8001E044(m_baseMatrix, yaw);
         fn_80049690(&m_baseInfo->m_position, &m_baseMatrix);
@@ -684,7 +684,7 @@ void EggFleet::fn_800CCB48(SonicteamUSA::System::CharaColli::AttackCallbackParam
 void EggFleet::fn_800CC814() {
     field_0x60.fn_801D455C();
 
-    Fn8040Vector3 position = field_0xC->m_position;
+    Vector3 position = field_0xC->m_position;
     position.z -= field_0x0->field_0x4;
     fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), field_0x0->m_destroySoundId,
                 &position, 0, 1);
@@ -717,11 +717,11 @@ bool EggFleet::fn_800CCBBC() {
         return false;
     }
 
-    Fn8040Vector3 center = field_0xC->m_position;
-    Fn8040Vector3 playerPosition = player->m_position;
+    Vector3 center = field_0xC->m_position;
+    Vector3 playerPosition = player->m_position;
     center.y = 0.0f;
     playerPosition.y = 0.0f;
-    Fn8040Vector3 distance = playerPosition - center;
+    Vector3 distance = playerPosition - center;
     if (fn_8040CF50(distance) > field_0x4->m_params.rangeR) {
         return false;
     }
@@ -732,10 +732,10 @@ bool EggFleet::fn_800CCBBC() {
 }
 
 void EggFleet::fn_800CCCF8() {
-    Fn8040Vector3 position = field_0xC->m_position;
+    Vector3 position = field_0xC->m_position;
     position.z -= field_0x0->field_0x4;
 
-    Fn8040Matrix34 matrix(lbl_805E0720);
+    Matrix34 matrix(lbl_805E0720);
     fn_8040B59C(&matrix, field_0xC->m_position);
     fn_8040B80C(&matrix, field_0xC->m_rotation.z);
     fn_8040B884(&matrix, field_0xC->m_rotation.x);
@@ -747,8 +747,8 @@ void EggFleet::fn_800CCCF8() {
         fn_800CCE38(field_0x24.get(), position);
     }
     if (field_0x2C) {
-        Fn8040Vector3 offset = fn_8040B618(matrix, *field_0x0->field_0x28);
-        const Fn8040Vector3 &targetPosition = offset + field_0xC->m_position;
+        Vector3 offset = fn_8040B618(matrix, *field_0x0->field_0x28);
+        const Vector3 &targetPosition = offset + field_0xC->m_position;
         fn_802B44C8(field_0x2C.get(), &targetPosition);
     }
     if (field_0x60.field_0x0) {
@@ -825,7 +825,7 @@ void EggFleet::fn_800CCF30(float dt) {
         break;
     case 1:
         if (field_0x3C < field_0x4->m_params.moveLength) {
-            Fn8040Vector3 direction(0.0f, 0.0f, 1.0f);
+            Vector3 direction(0.0f, 0.0f, 1.0f);
             float step = dt * field_0x4->m_params.moveSpeed;
             field_0x3C += step;
             if (field_0x3C > field_0x4->m_params.moveLength) {

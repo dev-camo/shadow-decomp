@@ -60,7 +60,7 @@ static void fn_800FFB70(boost::shared_ptr<CharInfo> hit, void *arg) {
     hit->fn_801DC980(new Player::CancelBehaviorCommand(4));
     hit->fn_801DC980(new ClrVelocityCommand(4));
 
-    Fn8040Matrix34 matrix;
+    Matrix34 matrix;
 
     fn_8040C148(&matrix, &lbl_805E0720);
     fn_8040B848(&matrix, panelInfo->m_rotation.y);
@@ -70,8 +70,8 @@ static void fn_800FFB70(boost::shared_ptr<CharInfo> hit, void *arg) {
     /* 5 units above the panel along its up direction. fn_8040B67C is called by name: the
      * original calls it directly here (0x800FFCDC), and in AddVector's argument the inline
      * operator* is a call of its out-of-line copy instead (measured: one word differs). */
-    Fn8040Vector3 position = panelInfo->m_position;
-    AddVector(&position, fn_8040B67C(matrix, Fn8040Vector3(0.0f, 5.0f, 0.0f)));
+    Vector3 position = panelInfo->m_position;
+    AddVector(&position, fn_8040B67C(matrix, Vector3(0.0f, 5.0f, 0.0f)));
     hit->fn_801DC980(new SetPositionCommand(position, 4));
 
     float level = context->m_params->level;
@@ -88,13 +88,13 @@ static void fn_800FFB70(boost::shared_ptr<CharInfo> hit, void *arg) {
         speed += step * (level - index);
     }
 
-    Fn8040Vector3 front = matrix * Fn8040Vector3(0.0f, 0.0f, -1.0f);
-    Fn8040Vector3 top = matrix * Fn8040Vector3(0.0f, 1.0f, 0.0f);
+    Vector3 front = matrix * Vector3(0.0f, 0.0f, -1.0f);
+    Vector3 top = matrix * Vector3(0.0f, 1.0f, 0.0f);
     UnkRotation3 angles = fn_8040F5F4(&front, &top, 2);
     hit->fn_801DC980(new SetAngleCommand(angles, 2, 4));
 
     /* The launch direction points 3 degrees down from the panel's forward direction. */
-    Fn8040Vector3 velocity = Fn8040Vector3(0.0f, -0.052335955f, -0.9986295f) * speed;
+    Vector3 velocity = Vector3(0.0f, -0.052335955f, -0.9986295f) * speed;
     velocity = matrix * velocity;
     hit->fn_801DC980(new SetVelocityCommand(&velocity, 4));
 
@@ -106,7 +106,7 @@ static void fn_800FFB70(boost::shared_ptr<CharInfo> hit, void *arg) {
         factor += step * (context->m_params->level - index);
     }
 
-    Fn8040Vector3 push(0.0f, 0.0f, -1.0f);
+    Vector3 push(0.0f, 0.0f, -1.0f);
     push = matrix * push;
     fn_8040CE38(&push, factor);
     hit->fn_801DC980(new Player::ActingAccelerateCommand(&push, context->m_params->noControlTime));
@@ -158,7 +158,7 @@ void DashPanel::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
         m_model->fn_8016108C();
 
         /* Queues a debug line from the panel along its forward direction (behaviour inferred). */
-        Fn8040Matrix34 matrix;
+        Matrix34 matrix;
 
         fn_8040C148(&matrix, &lbl_805E0720);
         fn_8040B59C(&matrix, m_charInfo->m_position);
@@ -166,8 +166,8 @@ void DashPanel::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
         fn_8040B884(&matrix, m_charInfo->m_rotation.x);
         fn_8040B80C(&matrix, m_charInfo->m_rotation.z);
 
-        Fn8040Vector3 start(0.0f, 0.0f, 0.0f);
-        Fn8040Vector3 end(0.0f, 0.0f, -1000000.0f);
+        Vector3 start(0.0f, 0.0f, 0.0f);
+        Vector3 end(0.0f, 0.0f, -1000000.0f);
 
         start = matrix * start;
         end = matrix * end;
@@ -183,7 +183,7 @@ void DashPanel::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
 
 void DashPanel::UpdateModelMatrix() {
     if (m_model.get() != 0) {
-        Fn8040Matrix34 matrix;
+        Matrix34 matrix;
 
         fn_8040C148(&matrix, &lbl_805E0720);
         fn_8040B59C(&matrix, m_charInfo->m_position);

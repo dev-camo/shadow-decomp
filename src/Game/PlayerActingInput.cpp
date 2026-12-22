@@ -20,7 +20,7 @@ namespace {
 class AccelerateInput : public Task {
   public:
     AccelerateInput(Task *parent, const boost::weak_ptr<Player::PlayerBase> &player,
-                    const Fn8040Vector3 &direction, float duration);
+                    const Vector3 &direction, float duration);
     virtual ~AccelerateInput();
     virtual void Update(float dt);
 
@@ -28,7 +28,7 @@ class AccelerateInput : public Task {
 
   private:
     /* 0x28 */ boost::weak_ptr<Player::PlayerBase> m_player;
-    /* 0x30 */ Fn8040Vector3 m_direction;
+    /* 0x30 */ Vector3 m_direction;
     /* 0x3C */ float m_timer;
     /* 0x40 */ int m_step;
     /* 0x44 */ u32 field_0x44;
@@ -37,7 +37,7 @@ class AccelerateInput : public Task {
 CHECK_SIZEOF(AccelerateInput, 0x50);
 
 AccelerateInput::AccelerateInput(Task *parent, const boost::weak_ptr<Player::PlayerBase> &player,
-                                 const Fn8040Vector3 &direction, float duration)
+                                 const Vector3 &direction, float duration)
     : Task(parent), m_player(player), m_direction(direction), m_timer(duration), m_stateFlags() {
     m_name = "AccelerateInput";
     boost::shared_ptr<Player::PlayerBase> p = m_player.lock();
@@ -110,7 +110,7 @@ void AccelerateInput::ReleaseIgnoreInput() {
 } // namespace
 
 extern "C" Task *fn_800773A4(Task *parent, const boost::weak_ptr<Player::PlayerBase> &player,
-                             const Fn8040Vector3 &direction, float duration) {
+                             const Vector3 &direction, float duration) {
     return new AccelerateInput(parent, player, direction, duration);
 }
 

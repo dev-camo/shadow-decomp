@@ -101,12 +101,12 @@ class GunBigfoot : public EnemyWalkerCommon {
      * and assigns r4's vector there). Copies vector into field_0x2B0. Defined in the class: the
      * original calls it out of line, and the DOL keeps the GunBigfootAI file's copy (0x80184C20,
      * USA), which follows its first caller there. */
-    void fn_80184C20(const Fn8040Vector3 &vector) {
+    void fn_80184C20(const Vector3 &vector) {
         field_0x2B0 = vector;
     }
     /* Returns field_0x2B0 (inferred inline helper: the DOL keeps its weak copy after its only
      * caller, fn_8028821C). */
-    Fn8040Vector3 fn_802883DC() const {
+    Vector3 fn_802883DC() const {
         return field_0x2B0;
     }
 
@@ -141,7 +141,7 @@ class GunBigfoot : public EnemyWalkerCommon {
     /* The gun node's angles, eased towards the aim by fn_8028821C. */
     /* 0x2A4 */ UnkRotation3 field_0x2A4;
     /* The aim position (fn_80184C20 sets it, fn_802883DC returns it). */
-    /* 0x2B0 */ Fn8040Vector3 field_0x2B0;
+    /* 0x2B0 */ Vector3 field_0x2B0;
     /* The hover sound (fn_8019B3A8). */
     /* 0x2BC */ UnkSoundHandle_801D3DC8 field_0x2BC;
 };

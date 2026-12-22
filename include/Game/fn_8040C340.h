@@ -5,9 +5,9 @@
 
 extern "C" {
 // fn_8040C340.cpp
-float fn_8040C340(const UnkBss_80570B50 *record, const Fn8040Vector3 *point, Fn8040Vector3 *result);
+float fn_8040C340(const UnkBss_80570B50 *record, const Vector3 *point, Vector3 *result);
 // fn_8040C3AC.cpp
-float fn_8040C3AC(const UnkBss_80570B50 *record, const Fn8040Vector3 *point);
+float fn_8040C3AC(const UnkBss_80570B50 *record, const Vector3 *point);
 /* Whether segment crosses the plane through record's first vector with normal its second, storing
  * the crossing point in hit when hit is not null (USA (GUPE8P) 0x8003BADC; placeholder name,
  * parameter roles inferred from its body, which measures both ends with fn_8040C340 and
@@ -16,7 +16,7 @@ float fn_8040C3AC(const UnkBss_80570B50 *record, const Fn8040Vector3 *point);
  * product of the ends' offsets from the start's foot point on the plane is not negative); when
  * the summed distance of the two ends is not above 1e-4, hit receives the start. */
 bool fn_8003BADC(const Sonicteam::System::Geometry::Line *segment, const UnkBss_80570B50 *record,
-                 Fn8040Vector3 *hit);
+                 Vector3 *hit);
 }
 
 #endif

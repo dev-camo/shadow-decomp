@@ -112,11 +112,11 @@ class TornadoTowing : public Task {
     /* 1 moving to the cylinder, 2 rising, 3 circling, 4 launched (0 during construction). */
     /* 0x2C */ s32 m_state;
     /* 0x30 */ boost::weak_ptr<CharInfo> m_charInfo;
-    /* 0x38 */ Fn8040Vector3 m_position;
-    /* 0x44 */ Fn8040Vector3 m_start;     /* the point at the bottom of the cylinder */
-    /* 0x50 */ Fn8040Vector3 m_direction; /* from the first position to m_start, normalised */
-    /* 0x5C */ Fn8040Vector3 m_top;       /* the top of the cylinder's axis */
-    /* 0x68 */ u8 field_0x68[0x4];        /* no code here touches it */
+    /* 0x38 */ Vector3 m_position;
+    /* 0x44 */ Vector3 m_start;     /* the point at the bottom of the cylinder */
+    /* 0x50 */ Vector3 m_direction; /* from the first position to m_start, normalised */
+    /* 0x5C */ Vector3 m_top;       /* the top of the cylinder's axis */
+    /* 0x68 */ u8 field_0x68[0x4];  /* no code here touches it */
     /* 0x6C */ boost::weak_ptr<Vibration::RequestHandle> m_effect; /* fn_8034DEE4's object */
 };
 /* This layout uses 4 bytes of tail padding from Task's 8-byte alignment. */

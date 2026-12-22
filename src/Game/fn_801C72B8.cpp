@@ -14,7 +14,7 @@ using SonicteamUSA::System::Collision::CollisionResultList;
 
 /* Returns true when any component differs (inline helper; behaviour from the repeated comparison
  * pattern in fn_801C72B8, fn_801C7920 and fn_801C7C70). */
-static inline bool VectorNotEqual(const Fn8040Vector3 &a, const Fn8040Vector3 &b) {
+static inline bool VectorNotEqual(const Vector3 &a, const Vector3 &b) {
     return a.x != b.x || a.y != b.y || a.z != b.z;
 }
 
@@ -28,7 +28,7 @@ bool fn_801C7D04(const UnkProbeFilterRecord *record) {
     return (record->flags & 0x00050008) == 0;
 }
 
-CollisionResult *fn_801C7C70(const Fn8040Vector3 *from, const Fn8040Vector3 *to) {
+CollisionResult *fn_801C7C70(const Vector3 *from, const Vector3 *to) {
     if (VectorNotEqual(*from, *to)) {
         Line segment(*from, *to);
         return fn_80021E24(ProbeWorldSingleton::Instance(), &segment, 1, 13, fn_801C7D20, 0);
@@ -39,27 +39,26 @@ CollisionResult *fn_801C7C70(const Fn8040Vector3 *from, const Fn8040Vector3 *to)
 /* Original preconditions: mode, first and second must be non-null; on the hit path, *first must
  * differ from mode->m_points.m_start (the function divides by the distance between them at USA
  * 0x801C7B74), and any non-null node returned by fn_801C7C70 must carry a non-null hit pointer. */
-bool fn_801C7A20(CameraMode *mode, const Fn8040Vector3 *first, const Fn8040Vector3 *second,
-                 float margin) {
-    Fn8040Vector3 offset = mode->m_points.m_start - *first;
-    Fn8040Vector3 dir = fn_8040CEE8(offset);
-    Fn8040Vector3 probeEnd = mode->m_points.m_start + dir * margin;
+bool fn_801C7A20(CameraMode *mode, const Vector3 *first, const Vector3 *second, float margin) {
+    Vector3 offset = mode->m_points.m_start - *first;
+    Vector3 dir = fn_8040CEE8(offset);
+    Vector3 probeEnd = mode->m_points.m_start + dir * margin;
     boost::shared_ptr<CollisionResult> hit(fn_801C7C70(first, &probeEnd));
     if (hit.get() == 0) {
         return false;
     }
 
-    Fn8040Vector3 *hitPos = fn_8001E9BC(hit.get()->hit);
+    Vector3 *hitPos = fn_8001E9BC(hit.get()->hit);
     float totalDist = fn_8040CF50(offset);
-    Fn8040Vector3 nearPos = fn_80016284(dir) * margin + *hitPos;
+    Vector3 nearPos = fn_80016284(dir) * margin + *hitPos;
     float nearDist = fn_8040CF50(nearPos - *first);
-    Fn8040Vector3 delta = *first - *second;
+    Vector3 delta = *first - *second;
     fn_8040CE38(&delta, nearDist / totalDist);
-    Fn8040Vector3 center = *second + delta;
-    Fn8040Vector3 outDir = center - mode->m_points.m_end;
+    Vector3 center = *second + delta;
+    Vector3 outDir = center - mode->m_points.m_end;
     fn_8040CE74(&outDir);
     fn_8040CE38(&outDir, nearDist);
-    Fn8040Vector3 newStart = center + outDir;
+    Vector3 newStart = center + outDir;
 
     {
         boost::shared_ptr<CollisionResult> secondHit(fn_801C7C70(&nearPos, &newStart));
@@ -71,10 +70,10 @@ bool fn_801C7A20(CameraMode *mode, const Fn8040Vector3 *first, const Fn8040Vecto
     return true;
 }
 
-bool fn_801C7920(const Fn8040Vector3 *from, const Fn8040Vector3 *to, float radius) {
+bool fn_801C7920(const Vector3 *from, const Vector3 *to, float radius) {
     if (VectorNotEqual(*from, *to)) {
         UnkSphere_80021C04 sphere(from, radius);
-        Fn8040Vector3 motion = *to - *from;
+        Vector3 motion = *to - *from;
         boost::shared_ptr<CollisionResultList> list(fn_80021934(
             ProbeWorldSingleton::Instance(), &sphere, &motion, 3, 13, 0, fn_801C7D20, 0, 0));
         if (list.get() != 0) {
@@ -87,38 +86,37 @@ bool fn_801C7920(const Fn8040Vector3 *from, const Fn8040Vector3 *to, float radiu
 /* Original preconditions: from, to and outPos must be non-null; when fn_80021934 returns a
  * non-null CollisionResultList, assumes its first node and every iterated node have non-null hit
  * pointers. */
-bool fn_801C72B8(const Fn8040Vector3 *from, const Fn8040Vector3 *to, Fn8040Vector3 *outPos,
-                 float radius) {
+bool fn_801C72B8(const Vector3 *from, const Vector3 *to, Vector3 *outPos, float radius) {
     if (VectorNotEqual(*from, *to)) {
         UnkSphere_80021C04 sphere(from, radius);
-        Fn8040Vector3 motion = *to - *from;
+        Vector3 motion = *to - *from;
         boost::shared_ptr<CollisionResultList> list(fn_80021934(
             ProbeWorldSingleton::Instance(), &sphere, &motion, 3, 13, 0, fn_801C7D20, 0, 0));
         if (list) {
             UnkProbeIterator_80027374 firstIt(list->fn_8001EE04());
             UnkProbeHit_8001E9BC *firstHit = firstIt.node->hit;
-            Fn8040Vector3 firstPos = *fn_8001E9BC(firstHit);
-            Fn8040Vector3 *firstNormal = fn_800266D4(firstHit);
-            Fn8040Vector3 backDir = *from - *to;
+            Vector3 firstPos = *fn_8001E9BC(firstHit);
+            Vector3 *firstNormal = fn_800266D4(firstHit);
+            Vector3 backDir = *from - *to;
             float moveLen = fn_8040CF50(backDir);
             fn_8040CE74(&backDir);
-            Fn8040Vector3 side = fn_8040CFB8(*firstNormal, backDir);
+            Vector3 side = fn_8040CFB8(*firstNormal, backDir);
             fn_8040CE74(&side);
-            Fn8040Vector3 slideDir = fn_8040CFB8(*firstNormal, side);
+            Vector3 slideDir = fn_8040CFB8(*firstNormal, side);
             fn_8040CE74(&slideDir);
-            Fn8040Vector3 pos = *from + motion;
-            Fn8040Vector3 pushSum(0.0f, 0.0f, 0.0f);
+            Vector3 pos = *from + motion;
+            Vector3 pushSum(0.0f, 0.0f, 0.0f);
             float pushCount = 0.0f;
             for (UnkProbeIterator_80027374 it(list->fn_8001EE04()); it != list->fn_8001EDEC();
                  fn_80027374(&it, 0)) {
                 UnkProbeHit_8001E9BC *hit = it.node->hit;
-                Fn8040Vector3 normal = *fn_800266D4(hit);
+                Vector3 normal = *fn_800266D4(hit);
                 AddVector(&pos, normal * 0.0002f);
                 if (fn_80099080(hit) == 1) {
-                    Fn8040Vector3 rel = pos - *fn_8001E9BC(hit);
+                    Vector3 rel = pos - *fn_8001E9BC(hit);
                     float dist = fn_8040CF90(rel, normal);
                     if (dist >= 0.0f && fn_8040CF2C(rel) < radius * radius) {
-                        Fn8040Vector3 push = normal * (radius - dist);
+                        Vector3 push = normal * (radius - dist);
                         fn_8040CFF8(&pos, &push);
                         fn_8040CFF8(&pushSum, &push);
                         pushCount += 1.0f;
@@ -126,10 +124,10 @@ bool fn_801C72B8(const Fn8040Vector3 *from, const Fn8040Vector3 *to, Fn8040Vecto
                 }
             }
             if (pushCount > 1.0f) {
-                Fn8040Vector3 avgPush = pushSum * (1.0f / pushCount);
+                Vector3 avgPush = pushSum * (1.0f / pushCount);
                 fn_8040CE04(&pos, &avgPush);
             }
-            Fn8040Vector3 dest = pos + slideDir * (moveLen - fn_8040CF50(motion));
+            Vector3 dest = pos + slideDir * (moveLen - fn_8040CF50(motion));
             Line seg(pos, dest + slideDir * sphere.m_radius);
             boost::shared_ptr<CollisionResult> slideHit(
                 fn_80021E24(ProbeWorldSingleton::Instance(), &seg, 3, 13, fn_801C7D20, 0));

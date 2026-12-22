@@ -97,8 +97,8 @@ void Launch::Update(float dt) {
             fn_80093AF8(m_player, 12.0f * dt);
         }
     } else {
-        Fn8040Vector3 forward(fn_8040CEE8(m_player->field_0x18));
-        Fn8040Vector3 up(fn_80079698(m_player.get()));
+        Vector3 forward(fn_8040CEE8(m_player->field_0x18));
+        Vector3 up(fn_80079698(m_player.get()));
         float dot = fn_8040CF90(up, forward);
         if (dot < -0.998f) {
             up = fn_800796DC(m_player.get());

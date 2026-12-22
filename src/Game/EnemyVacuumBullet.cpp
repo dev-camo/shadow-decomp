@@ -27,8 +27,8 @@ class TEnemyVacuumBullet : public ThrowObject {
     /* Requires angles non-null (read without a test); model is kept and used by every update
      * unchecked. */
     TEnemyVacuumBullet(const boost::weak_ptr<CharInfo> &owner,
-                       const boost::shared_ptr<EnemyRender> &model, const Fn8040Vector3 &position,
-                       const Fn8040Vector3 &velocity, const UnkRotation3 *angles);
+                       const boost::shared_ptr<EnemyRender> &model, const Vector3 &position,
+                       const Vector3 &velocity, const UnkRotation3 *angles);
     virtual ~TEnemyVacuumBullet();
     /* ThrowObject's update; then, while the model's fn_802CD614 value is below 1, raises it by
      * 2 * dt, capped at 1. Adds dt * fn_8028CFBC() to m_rotation.x and dt * lbl_805EFEE8 to
@@ -48,9 +48,9 @@ CHECK_SIZEOF(TEnemyVacuumBullet, 0x48);
 
 TEnemyVacuumBullet::TEnemyVacuumBullet(const boost::weak_ptr<CharInfo> &owner,
                                        const boost::shared_ptr<EnemyRender> &model,
-                                       const Fn8040Vector3 &position, const Fn8040Vector3 &velocity,
+                                       const Vector3 &position, const Vector3 &velocity,
                                        const UnkRotation3 *angles)
-    : ThrowObject(owner, position, velocity, Fn8040Vector3(0.0f, 0.0f, 0.0f), s_radius, s_range),
+    : ThrowObject(owner, position, velocity, Vector3(0.0f, 0.0f, 0.0f), s_radius, s_range),
       m_model(model), m_rotation(0.0f, 0.0f, 0.0f) {
     m_name = "EnemyVacuumBullet";
     m_rotation = *angles;
@@ -84,7 +84,7 @@ void TEnemyVacuumBullet::OnHit() {
 }
 
 void fn_8028CD0C(const boost::weak_ptr<CharInfo> &owner,
-                 const boost::shared_ptr<EnemyRender> &model, const Fn8040Vector3 &position,
-                 const Fn8040Vector3 &velocity, const UnkRotation3 *angles) {
+                 const boost::shared_ptr<EnemyRender> &model, const Vector3 &position,
+                 const Vector3 &velocity, const UnkRotation3 *angles) {
     new TEnemyVacuumBullet(owner, model, position, velocity, angles);
 }

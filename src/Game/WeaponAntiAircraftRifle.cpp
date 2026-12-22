@@ -28,7 +28,7 @@ class AntiAircraftRifle : public WeaponGunBase {
     AntiAircraftRifle(const boost::weak_ptr<CharInfo> &owner);
     virtual ~AntiAircraftRifle();
     /* Forwards field_0x1C unchecked after construction; requires a live model. */
-    virtual void fn_8005CFF0(const Fn8040Vector3 *position, const UnkRotation3 *rotation);
+    virtual void fn_8005CFF0(const Vector3 *position, const UnkRotation3 *rotation);
     /* Forwards field_0x1C unchecked after construction; requires a live model. */
     virtual void Update(float dt);
     /* Fires a bullet of kind field_0x14 from frame 0, plays shot effects at frame 0 (with
@@ -38,7 +38,7 @@ class AntiAircraftRifle : public WeaponGunBase {
      * effect 0xDE's time-scale float pointer from offset 0x4 of the object at CharInfo::field_0x60
      * and releases the owner lock before returning; that float storage must remain valid while the
      * effect is updated (an expired owner falls back to global storage). */
-    virtual float Shoot(const Fn8040Vector3 &arg);
+    virtual float Shoot(const Vector3 &arg);
     /* Fires a targeted bullet of kind field_0x14 from frame 0, plays shot effects at frame 0 (with
      * lbl_805EF980) and effect 0xDE at frame 1 (falling back to frame 0 when index 1 is out of
      * range), and advances shot state. Requires a live field_0x1C model with usable frame-0
@@ -46,7 +46,7 @@ class AntiAircraftRifle : public WeaponGunBase {
      * effect 0xDE's time-scale float pointer from offset 0x4 of the object at CharInfo::field_0x60
      * and releases the owner lock before returning; that float storage must remain valid while the
      * effect is updated (an expired owner falls back to global storage). */
-    virtual float ShootAt(const Fn8040Vector3 &arg, const Fn8040Vector3 &target);
+    virtual float ShootAt(const Vector3 &arg, const Vector3 &target);
 
     static WeaponBase *Create(const boost::weak_ptr<CharInfo> &owner);
     static Item *CreateItem();
@@ -59,11 +59,10 @@ class AntiAircraftRifle : public WeaponGunBase {
      * pointer from offset 0x4 of the object at CharInfo::field_0x60 and releases the owner lock
      * before returning; that float storage must remain valid while the effect is updated (an
      * expired owner falls back to global storage). */
-    static void PlayShotEffects(const Fn8040Matrix34 *matrix,
-                                const boost::weak_ptr<CharInfo> &owner);
+    static void PlayShotEffects(const Matrix34 *matrix, const boost::weak_ptr<CharInfo> &owner);
     /* Forwards matrix and lbl_805EF980 to PlayShotEffects (same matrix and sound-manager
      * preconditions). */
-    static void PlayShotEffectsAt(const Fn8040Matrix34 *matrix);
+    static void PlayShotEffectsAt(const Matrix34 *matrix);
 
     static const char *s_name;
 };
@@ -97,7 +96,7 @@ AntiAircraftRifle::~AntiAircraftRifle() {
     delete field_0x1C;
 }
 
-void AntiAircraftRifle::fn_8005CFF0(const Fn8040Vector3 *position, const UnkRotation3 *rotation) {
+void AntiAircraftRifle::fn_8005CFF0(const Vector3 *position, const UnkRotation3 *rotation) {
     WeaponGunBase::fn_8005CFF0(position, rotation);
     fn_800632E8(field_0x1C, position, rotation);
 }
@@ -107,7 +106,7 @@ void AntiAircraftRifle::Update(float dt) {
     fn_800632A0(field_0x1C, dt);
 }
 
-float AntiAircraftRifle::Shoot(const Fn8040Vector3 &arg) {
+float AntiAircraftRifle::Shoot(const Vector3 &arg) {
     fn_80051C34(field_0x14, fn_80069424(this, fn_80063234(field_0x1C, 0), arg));
     PlayShotEffects(fn_80063234(field_0x1C, 0), lbl_805EF980);
     fn_8005E418(fn_80063234(field_0x1C, 1), 0xDE, m_owner);
@@ -115,7 +114,7 @@ float AntiAircraftRifle::Shoot(const Fn8040Vector3 &arg) {
     return 1.0f / 6.0f;
 }
 
-float AntiAircraftRifle::ShootAt(const Fn8040Vector3 &arg, const Fn8040Vector3 &target) {
+float AntiAircraftRifle::ShootAt(const Vector3 &arg, const Vector3 &target) {
     fn_80051C34(field_0x14, fn_80069298(this, fn_80063234(field_0x1C, 0), arg, target));
     PlayShotEffects(fn_80063234(field_0x1C, 0), lbl_805EF980);
     fn_8005E418(fn_80063234(field_0x1C, 1), 0xDE, m_owner);
@@ -123,10 +122,10 @@ float AntiAircraftRifle::ShootAt(const Fn8040Vector3 &arg, const Fn8040Vector3 &
     return 1.0f / 6.0f;
 }
 
-void AntiAircraftRifle::PlayShotEffects(const Fn8040Matrix34 *matrix,
+void AntiAircraftRifle::PlayShotEffects(const Matrix34 *matrix,
                                         const boost::weak_ptr<CharInfo> &owner) {
     /* fn_8040FB08 only reads matrix's translation column (USA (GUPE8P) 0x8040FB08). */
-    Fn8040Vector3 position = fn_8040FB08(const_cast<Fn8040Matrix34 *>(matrix));
+    Vector3 position = fn_8040FB08(const_cast<Matrix34 *>(matrix));
     fn_801D53C4(UnkSoundManagerSingleton_80053164::Instance(), 0x200B, &position, 0, 1, 0, 0);
     fn_8005E418(matrix, 0x158, owner);
 }
@@ -151,7 +150,7 @@ Item *AntiAircraftRifle::CreateItem() {
     return new Item(&s_itemModel);
 }
 
-void AntiAircraftRifle::PlayShotEffectsAt(const Fn8040Matrix34 *matrix) {
+void AntiAircraftRifle::PlayShotEffectsAt(const Matrix34 *matrix) {
     PlayShotEffects(matrix, lbl_805EF980);
 }
 

@@ -99,9 +99,9 @@ struct UnkCarMoveParam_8053BAF0 {
     /* 0x74 */ float field_0x74;
     /* 0x78 */ float field_0x78;
     /* 0x7C */ float field_0x7C;
-    /* 0x80 */ const Fn8040Vector3 *field_0x80;
-    /* 0x84 */ const Fn8040Vector3 *field_0x84;
-    /* 0x88 */ const Fn8040Vector3 *field_0x88;
+    /* 0x80 */ const Vector3 *field_0x80;
+    /* 0x84 */ const Vector3 *field_0x84;
+    /* 0x88 */ const Vector3 *field_0x88;
     /* 0x8C */ float field_0x8C;
     /* 0x90 */ float field_0x90;
     /* 0x94 */ float field_0x94;
@@ -130,28 +130,28 @@ struct UnkProbeContext_801B9ADC {
 CHECK_SIZEOF(UnkProbeContext_801B9ADC, 0x18);
 
 static bool IsProbeTarget(const UnkProbeFilterRecord *record);
-static bool fn_801B9CA8(TVehicleBase *vehicle, u32 mask, Fn8040Vector3 *position,
-                        Fn8040Vector3 *movement, bool slide, boost::weak_ptr<CharInfo> *hitOwner,
-                        int maxHits, UnkBitFlags_80014E04 *flags, float radius,
-                        Fn8040Vector3 *ground, Fn8040Vector3 *hitPoint);
+static bool fn_801B9CA8(TVehicleBase *vehicle, u32 mask, Vector3 *position, Vector3 *movement,
+                        bool slide, boost::weak_ptr<CharInfo> *hitOwner, int maxHits,
+                        UnkBitFlags_80014E04 *flags, float radius, Vector3 *ground,
+                        Vector3 *hitPoint);
 
 /* The attack list pool's destructor record precedes this unreferenced vector
  * (placeholder name and type). */
-static Fn8040Vector3 lbl_80581074;
+static Vector3 lbl_80581074;
 
 /* The three vectors of each car type's parameter record (placeholder names). */
-static Fn8040Vector3 s_vector_80581080(0.0f, 16.0f, 0.0f);
-static Fn8040Vector3 s_vector_8058108C(6.0f, 5.0f, 15.0f);
-static Fn8040Vector3 s_vector_80581098(0.0f, 2.0f, 65.0f);
-static Fn8040Vector3 s_vector_805810A4(0.0f, 16.0f, 0.0f);
-static Fn8040Vector3 s_vector_805810B0(6.0f, 5.0f, 15.0f);
-static Fn8040Vector3 s_vector_805810BC(0.0f, 2.0f, 60.0f);
-static Fn8040Vector3 s_vector_805810C8(0.0f, 18.0f, 0.0f);
-static Fn8040Vector3 s_vector_805810D4(8.0f, 8.0f, 22.0f);
-static Fn8040Vector3 s_vector_805810E0(0.0f, 10.0f, 75.0f);
-static Fn8040Vector3 s_vector_805810EC(0.0f, 16.0f, 0.0f);
-static Fn8040Vector3 s_vector_805810F8(3.0f, 5.0f, 15.0f);
-static Fn8040Vector3 s_vector_80581104(0.0f, 2.0f, 45.0f);
+static Vector3 s_vector_80581080(0.0f, 16.0f, 0.0f);
+static Vector3 s_vector_8058108C(6.0f, 5.0f, 15.0f);
+static Vector3 s_vector_80581098(0.0f, 2.0f, 65.0f);
+static Vector3 s_vector_805810A4(0.0f, 16.0f, 0.0f);
+static Vector3 s_vector_805810B0(6.0f, 5.0f, 15.0f);
+static Vector3 s_vector_805810BC(0.0f, 2.0f, 60.0f);
+static Vector3 s_vector_805810C8(0.0f, 18.0f, 0.0f);
+static Vector3 s_vector_805810D4(8.0f, 8.0f, 22.0f);
+static Vector3 s_vector_805810E0(0.0f, 10.0f, 75.0f);
+static Vector3 s_vector_805810EC(0.0f, 16.0f, 0.0f);
+static Vector3 s_vector_805810F8(3.0f, 5.0f, 15.0f);
+static Vector3 s_vector_80581104(0.0f, 2.0f, 45.0f);
 
 // clang-format off
 /* The parameter records of the four car types (placeholder name). */
@@ -305,7 +305,7 @@ void TVehicleCarMove::fn_801BE8B0(float dt) {
     if (m_car->fn_801B64F8() <= 0.0f) {
         fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0x202E, 0, 0);
         if (m_car->field_0x74 != 0) {
-            Fn8040Matrix34 matrix = fn_8040B034(m_bodies[0].m_position);
+            Matrix34 matrix = fn_8040B034(m_bodies[0].m_position);
             fn_8040B80C(&matrix, m_bodies[0].m_rotation.z);
             fn_8040B884(&matrix, m_bodies[0].m_rotation.x);
             fn_8040B848(&matrix, m_bodies[0].m_rotation.y);
@@ -389,16 +389,16 @@ void TVehicleCarMove::fn_801BDFA8() {
         if (m_car->m_models.m_parts[row][i].m_clump != 0) {
             fn_801BC224(m_car->m_models.m_parts[row][i].m_clump);
             if (m_car->m_models.m_parts[row][i].m_motion != 0) {
-                Fn8040Vector3 partPosition;
-                Fn8040Vector3 partRotation;
+                Vector3 partPosition;
+                Vector3 partRotation;
                 partPosition.x = body->field_0x8C.field_0x10.x;
                 partPosition.y = body->field_0x8C.field_0x10.y;
                 partPosition.z = body->field_0x8C.field_0x10.z;
                 UnkRotation3 angles(0.0f, 0.0f, 0.0f);
-                Fn8040Matrix34 matrix = fn_8040B0C0(body->field_0x8C.field_0x1C.z);
+                Matrix34 matrix = fn_8040B0C0(body->field_0x8C.field_0x1C.z);
                 fn_8040B884(&matrix, body->field_0x8C.field_0x1C.x);
                 fn_8040B848(&matrix, body->field_0x8C.field_0x1C.y);
-                fn_8040B59C(&matrix, Fn8040Vector3(0.0f, body->field_0x4C, 0.0f));
+                fn_8040B59C(&matrix, Vector3(0.0f, body->field_0x4C, 0.0f));
                 fn_8040B884(&matrix, body->field_0x44);
                 fn_8040B80C(&matrix, body->field_0x48);
                 fn_8040B884(&matrix, -body->field_0x6C.field_0xC);
@@ -489,7 +489,7 @@ void TVehicleCarMove::fn_801BDFA8() {
         field_0x284.m_position.z = ltm->pos.z;
     }
 
-    Fn8040Matrix34 matrix = fn_8040B0C0(body->field_0x8C.field_0x1C.z);
+    Matrix34 matrix = fn_8040B0C0(body->field_0x8C.field_0x1C.z);
     fn_8040B884(&matrix, body->field_0x8C.field_0x1C.x);
     fn_8040B848(&matrix, body->field_0x8C.field_0x1C.y);
     fn_8040B884(&matrix, body->field_0x44);
@@ -520,9 +520,9 @@ void TVehicleCarMove::fn_801BDD84(CharCommand *command) {
     }
     case 4:
         m_bodies[0].field_0x34 = 0.0f;
-        m_bodies[0].field_0x28 = Fn8040Vector3(0.0f, 0.0f, 0.0f);
-        m_bodies[0].m_wheels[0].field_0xC = Fn8040Vector3(0.0f, 0.0f, 0.0f);
-        m_bodies[0].m_wheels[1].field_0xC = Fn8040Vector3(0.0f, 0.0f, 0.0f);
+        m_bodies[0].field_0x28 = Vector3(0.0f, 0.0f, 0.0f);
+        m_bodies[0].m_wheels[0].field_0xC = Vector3(0.0f, 0.0f, 0.0f);
+        m_bodies[0].m_wheels[1].field_0xC = Vector3(0.0f, 0.0f, 0.0f);
         command->m_flags |= 2;
         break;
     case 5: {
@@ -533,9 +533,9 @@ void TVehicleCarMove::fn_801BDD84(CharCommand *command) {
             m_bodies[0].m_wheels[0].field_0xC = velocity->m_velocity * lbl_805E8598;
             m_bodies[0].m_wheels[1].field_0xC = velocity->m_velocity * lbl_805E8598;
 
-            Fn8040Matrix34 matrix = fn_8040B1B0(-m_bodies[0].m_rotation.x);
+            Matrix34 matrix = fn_8040B1B0(-m_bodies[0].m_rotation.x);
             fn_8040B80C(&matrix, -m_bodies[0].m_rotation.z);
-            Fn8040Vector3 local(fn_8040B618(matrix, velocity->m_velocity));
+            Vector3 local(fn_8040B618(matrix, velocity->m_velocity));
             UnkRotation3 angles(0.0f, 0.0f, 0.0f);
             fn_8003B9E8(fn_80016284(local), &angles.x, &angles.y);
             m_bodies[0].m_rotation.y = angles.y;
@@ -826,15 +826,14 @@ void TVehicleCarMove::fn_801BD55C(float dt) {
     }
 }
 
-Fn8040Vector3 TVehicleCarMove::fn_801BD2F4(UnkCarMoveWheel_801BF774 *wheel,
-                                           const Fn8040Matrix34 *matrix) {
+Vector3 TVehicleCarMove::fn_801BD2F4(UnkCarMoveWheel_801BF774 *wheel, const Matrix34 *matrix) {
     const UnkCarMoveParam_8053BAF0 *param = &s_params[m_index];
     UnkCarMoveBody_801BF70C *body = &m_bodies[0];
     float previous = m_bodies[1].field_0x34;
-    Fn8040Vector3 forward(fn_8040B618(*matrix, Fn8040Vector3(0.0f, 0.0f, -1.0f)));
-    Fn8040Vector3 up(fn_8040B618(*matrix, Fn8040Vector3(0.0f, 1.0f, 0.0f)));
-    Fn8040Vector3 right(fn_8040B618(*matrix, Fn8040Vector3(1.0f, 0.0f, 0.0f)));
-    Fn8040Vector3 push(lbl_805E07A0);
+    Vector3 forward(fn_8040B618(*matrix, Vector3(0.0f, 0.0f, -1.0f)));
+    Vector3 up(fn_8040B618(*matrix, Vector3(0.0f, 1.0f, 0.0f)));
+    Vector3 right(fn_8040B618(*matrix, Vector3(1.0f, 0.0f, 0.0f)));
+    Vector3 push(lbl_805E07A0);
 
     if (fn_801B9B18(body, wheel)) {
         if (body->field_0x54.field_0x7 != 0 && previous < lbl_805E858C) {
@@ -847,30 +846,29 @@ Fn8040Vector3 TVehicleCarMove::fn_801BD2F4(UnkCarMoveWheel_801BF774 *wheel,
     }
 
     if (fn_801B9B18(body, wheel)) {
-        AddVector(&push, Fn8040Vector3(0.0f, param->field_0x34, 0.0f));
+        AddVector(&push, Vector3(0.0f, param->field_0x34, 0.0f));
         if (!wheel->field_0x24.Test(2) && field_0x2A8.field_0xC == 0) {
             fn_8040F990(0, &wheel->field_0xC, wheel->field_0xC, right);
         }
     } else {
-        AddVector(&push, Fn8040Vector3(0.0f, param->field_0x34, 0.0f));
+        AddVector(&push, Vector3(0.0f, param->field_0x34, 0.0f));
     }
     return push;
 }
 
-void TVehicleCarMove::fn_801BD0C8(UnkCarMoveWheel_801BF774 *wheel,
-                                  const Fn8040Vector3 *acceleration, const Fn8040Vector3 *normal,
-                                  float dt) {
+void TVehicleCarMove::fn_801BD0C8(UnkCarMoveWheel_801BF774 *wheel, const Vector3 *acceleration,
+                                  const Vector3 *normal, float dt) {
     const UnkCarMoveParam_8053BAF0 *param = &s_params[m_index];
     UnkCarMoveBody_801BF70C *body = &m_bodies[0];
     if (wheel->field_0x24.Test(0)) {
         if (m_bodies[0].field_0x0 == 2) {
             if (fn_801B9B18(body, wheel) && body->field_0x54.field_0x8 == 0) {
                 if (field_0x2A8.field_0xC != 0) {
-                    Fn8040Vector3 velocityAlong;
-                    Fn8040Vector3 velocityAcross;
+                    Vector3 velocityAlong;
+                    Vector3 velocityAcross;
                     fn_8040F990(&velocityAlong, &velocityAcross, wheel->field_0xC, *normal);
-                    Fn8040Vector3 accelerationAlong;
-                    Fn8040Vector3 accelerationAcross;
+                    Vector3 accelerationAlong;
+                    Vector3 accelerationAcross;
                     fn_8040F990(&accelerationAlong, &accelerationAcross, *acceleration, *normal);
                     fn_804103E8(&wheel->field_0x0, &velocityAlong, &accelerationAlong,
                                 param->field_0x30, dt);
@@ -891,32 +889,30 @@ void TVehicleCarMove::fn_801BD0C8(UnkCarMoveWheel_801BF774 *wheel,
                         5.0f * param->field_0x30, dt);
         }
     } else {
-        Fn8040Vector3 velocityAcross;
-        Fn8040Vector3 velocityAlong;
-        fn_8040F990(&velocityAlong, &velocityAcross, wheel->field_0xC,
-                    Fn8040Vector3(0.0f, -1.0f, 0.0f));
-        Fn8040Vector3 accelerationAcross;
-        Fn8040Vector3 accelerationAlong;
+        Vector3 velocityAcross;
+        Vector3 velocityAlong;
+        fn_8040F990(&velocityAlong, &velocityAcross, wheel->field_0xC, Vector3(0.0f, -1.0f, 0.0f));
+        Vector3 accelerationAcross;
+        Vector3 accelerationAlong;
         fn_8040F990(&accelerationAlong, &accelerationAcross, *acceleration,
-                    Fn8040Vector3(0.0f, -1.0f, 0.0f));
+                    Vector3(0.0f, -1.0f, 0.0f));
         fn_804103E8(&wheel->field_0x0, &velocityAcross, &accelerationAcross, 3.75f, dt);
         fn_804103E8(&wheel->field_0x0, &velocityAlong, &accelerationAlong, 0.6667f, dt);
         wheel->field_0xC = velocityAcross + velocityAlong;
     }
 }
 
-void TVehicleCarMove::fn_801BCEF4(UnkCarMoveWheel_801BF774 *wheel,
-                                  const Fn8040Vector3 *acceleration, const Fn8040Vector3 *normal,
-                                  float dt) {
+void TVehicleCarMove::fn_801BCEF4(UnkCarMoveWheel_801BF774 *wheel, const Vector3 *acceleration,
+                                  const Vector3 *normal, float dt) {
     const UnkCarMoveParam_8053BAF0 *param = &s_params[m_index];
     UnkCarMoveBody_801BF70C *body = &m_bodies[0];
     if (wheel->field_0x24.Test(0)) {
         if (fn_801B9B18(body, wheel) && body->field_0x54.field_0x8 == 0) {
-            Fn8040Vector3 velocityAlong;
-            Fn8040Vector3 velocityAcross;
+            Vector3 velocityAlong;
+            Vector3 velocityAcross;
             fn_8040F990(&velocityAlong, &velocityAcross, wheel->field_0xC, *normal);
-            Fn8040Vector3 accelerationAlong;
-            Fn8040Vector3 accelerationAcross;
+            Vector3 accelerationAlong;
+            Vector3 accelerationAcross;
             fn_8040F990(&accelerationAlong, &accelerationAcross, *acceleration, *normal);
             fn_804103E8(&wheel->field_0x0, &velocityAlong, &accelerationAlong, param->field_0x2C,
                         dt);
@@ -928,14 +924,13 @@ void TVehicleCarMove::fn_801BCEF4(UnkCarMoveWheel_801BF774 *wheel,
                         param->field_0x30 * body->field_0x54.field_0x14 + param->field_0x2C, dt);
         }
     } else {
-        Fn8040Vector3 velocityAcross;
-        Fn8040Vector3 velocityAlong;
-        fn_8040F990(&velocityAlong, &velocityAcross, wheel->field_0xC,
-                    Fn8040Vector3(0.0f, -1.0f, 0.0f));
-        Fn8040Vector3 accelerationAcross;
-        Fn8040Vector3 accelerationAlong;
+        Vector3 velocityAcross;
+        Vector3 velocityAlong;
+        fn_8040F990(&velocityAlong, &velocityAcross, wheel->field_0xC, Vector3(0.0f, -1.0f, 0.0f));
+        Vector3 accelerationAcross;
+        Vector3 accelerationAlong;
         fn_8040F990(&accelerationAlong, &accelerationAcross, *acceleration,
-                    Fn8040Vector3(0.0f, -1.0f, 0.0f));
+                    Vector3(0.0f, -1.0f, 0.0f));
         fn_804103E8(&wheel->field_0x0, &velocityAcross, &accelerationAcross, 3.75f, dt);
         fn_804103E8(&wheel->field_0x0, &velocityAlong, &accelerationAlong, 0.6667f, dt);
         wheel->field_0xC = velocityAcross + velocityAlong;
@@ -978,21 +973,21 @@ void TVehicleCarMove::fn_801BC90C(float dt) {
         fn_801BA5A8();
     }
 
-    Fn8040Matrix34 rotation = fn_8040B0C0(body->m_rotation.z);
+    Matrix34 rotation = fn_8040B0C0(body->m_rotation.z);
     fn_8040B884(&rotation, body->m_rotation.x);
     fn_8040B848(&rotation, body->m_rotation.y);
-    Fn8040Vector3 forward = fn_8040B618(rotation, Fn8040Vector3(0.0f, 0.0f, -1.0f));
-    Fn8040Vector3 up = fn_8040B618(rotation, Fn8040Vector3(0.0f, 1.0f, 0.0f));
-    Fn8040Vector3 side = fn_8040B618(rotation, Fn8040Vector3(1.0f, 0.0f, 0.0f));
+    Vector3 forward = fn_8040B618(rotation, Vector3(0.0f, 0.0f, -1.0f));
+    Vector3 up = fn_8040B618(rotation, Vector3(0.0f, 1.0f, 0.0f));
+    Vector3 side = fn_8040B618(rotation, Vector3(1.0f, 0.0f, 0.0f));
     fn_801BD55C(dt);
 
-    Fn8040Matrix34 inverse = fn_8040B138(-body->m_rotation.y);
+    Matrix34 inverse = fn_8040B138(-body->m_rotation.y);
     fn_8040B884(&inverse, -body->m_rotation.x);
     fn_8040B80C(&inverse, -body->m_rotation.z);
     body->field_0x6C.field_0x14 = fn_8040B618(inverse, body->field_0x28);
 
     if (m_bodies[1].field_0x6C.field_0x0 > 0.0f) {
-        Fn8040Vector3 acceleration(lbl_805E07A0);
+        Vector3 acceleration(lbl_805E07A0);
         float turn = -body->field_0x54.field_0x0 * param->field_0xC * param->field_0x58 * dt *
                      param->field_0xA8;
         body->m_rotation.y += turn;
@@ -1023,13 +1018,13 @@ void TVehicleCarMove::fn_801BC90C(float dt) {
         if (field_0x2A8.field_0xC != 0 && fn_8000A980(body->field_0x6C.field_0x14.x) < 0.1f) {
             field_0x2A8.field_0xC = 0;
         }
-        Fn8040Vector3 pushes[2];
+        Vector3 pushes[2];
         pushes[1] = fn_801BD2F4(&body->m_wheels[1], &rotation);
         /* The result is not used, as in the original (USA (GUPE8P) 0x801BCC60). */
         fn_8000A980(body->field_0x34);
         float steering = fn_801BCE58();
         field_0x23C.field_0x4 = steering;
-        Fn8040Matrix34 steered = fn_8001E044(rotation, fn_8040B138(steering));
+        Matrix34 steered = fn_8001E044(rotation, fn_8040B138(steering));
         pushes[0] = fn_801BD2F4(&body->m_wheels[0], &steered);
         if (!fn_801B9B18(body, &body->m_wheels[1]) && fn_801B9B18(body, &body->m_wheels[0])) {
             AddVector(&pushes[1], pushes[0]);
@@ -1171,10 +1166,10 @@ void TVehicleCarMove::fn_801BC284() {
 
 /* Clips motion so that sphere, moved by it, stops where it touches other, then moves sphere by the
  * clipped motion (behaviour inferred; see fn_800245C8). */
-void TVehicleCarMove::fn_801BBFB0(UnkSphere_80021C04 *sphere, Fn8040Vector3 *motion,
+void TVehicleCarMove::fn_801BBFB0(UnkSphere_80021C04 *sphere, Vector3 *motion,
                                   const UnkSphere_80021C04 *other) {
     float radius = sphere->m_radius + other->m_radius;
-    Fn8040Vector3 offset(sphere->m_center - other->m_center);
+    Vector3 offset(sphere->m_center - other->m_center);
     RwV3d collisionMotion = ToRwV3d(*motion);
     RwV3d collisionOffset = ToRwV3d(offset);
     fn_800245C8(&collisionOffset, &collisionMotion, 0, radius);
@@ -1182,10 +1177,9 @@ void TVehicleCarMove::fn_801BBFB0(UnkSphere_80021C04 *sphere, Fn8040Vector3 *mot
     AddVector(&sphere->m_center, *motion);
 }
 
-void TVehicleCarMove::fn_801BC0E0(UnkCarMoveWheel_801BF774 *wheel, Fn8040Vector3 *position,
-                                  float dt) {
+void TVehicleCarMove::fn_801BC0E0(UnkCarMoveWheel_801BF774 *wheel, Vector3 *position, float dt) {
     const UnkCarMoveParam_8053BAF0 *param = &s_params[m_index];
-    Fn8040Vector3 movement = wheel->field_0x0 - *position;
+    Vector3 movement = wheel->field_0x0 - *position;
     if (fn_801B9B18(&m_bodies[0], wheel)) {
         float along = fn_8040CF90(movement, wheel->field_0x18);
         SubtractVector(&movement, wheel->field_0x18 * along);
@@ -1194,7 +1188,7 @@ void TVehicleCarMove::fn_801BC0E0(UnkCarMoveWheel_801BF774 *wheel, Fn8040Vector3
         movement.y += param->field_0x38 * dt;
     }
 
-    Fn8040Vector3 hitPoint;
+    Vector3 hitPoint;
     fn_801B9BAC(&hitPoint, &wheel->field_0x18, m_car, position, &movement, &wheel->field_0x24, 0,
                 param->field_0x90);
     if (fn_8040CF50(movement) != 0.0f) {
@@ -1243,13 +1237,13 @@ void TVehicleCarMove::fn_801BB834(float dt) {
         radius = param->field_0x90;
     }
 
-    Fn8040Vector3 wheelPositions[2];
+    Vector3 wheelPositions[2];
     if (body->field_0x34 > 0.0f) {
         wheelPositions[0] = previous->m_wheels[0].field_0x0;
         fn_801BC0E0(&body->m_wheels[0], &wheelPositions[0], dt);
         UnkSphere_80021C04 frontSphere(&wheelPositions[0], radius);
         UnkSphere_80021C04 rearSphere(&previous->m_wheels[1].field_0x0, radius);
-        Fn8040Vector3 motion = body->m_wheels[1].field_0x0 - previous->m_wheels[1].field_0x0;
+        Vector3 motion = body->m_wheels[1].field_0x0 - previous->m_wheels[1].field_0x0;
         fn_801BBFB0(&rearSphere, &motion, &frontSphere);
         body->m_wheels[1].field_0x0 = rearSphere.m_center;
         wheelPositions[1] = previous->m_wheels[1].field_0x0;
@@ -1259,7 +1253,7 @@ void TVehicleCarMove::fn_801BB834(float dt) {
         fn_801BC0E0(&body->m_wheels[1], &wheelPositions[1], dt);
         UnkSphere_80021C04 rearSphere(&wheelPositions[1], radius);
         UnkSphere_80021C04 frontSphere(&previous->m_wheels[0].field_0x0, radius);
-        Fn8040Vector3 motion = body->m_wheels[0].field_0x0 - previous->m_wheels[0].field_0x0;
+        Vector3 motion = body->m_wheels[0].field_0x0 - previous->m_wheels[0].field_0x0;
         fn_801BBFB0(&frontSphere, &motion, &rearSphere);
         body->m_wheels[0].field_0x0 = frontSphere.m_center;
         wheelPositions[0] = previous->m_wheels[0].field_0x0;
@@ -1267,10 +1261,10 @@ void TVehicleCarMove::fn_801BB834(float dt) {
     }
 
     UnkRotation3 angles(0.0f, 0.0f, 0.0f);
-    Fn8040Vector3 axis = wheelPositions[0] - wheelPositions[1];
+    Vector3 axis = wheelPositions[0] - wheelPositions[1];
     fn_8003B9E8(fn_80016284(axis), &angles.x, &angles.y);
 
-    Fn8040Vector3 up(lbl_805E07A0);
+    Vector3 up(lbl_805E07A0);
     if (fn_801B9B18(body, &body->m_wheels[0]) || fn_801B9B18(body, &body->m_wheels[1])) {
         if (fn_801B9B18(body, &body->m_wheels[0])) {
             AddVector(&up, body->m_wheels[0].field_0x18);
@@ -1282,7 +1276,7 @@ void TVehicleCarMove::fn_801BB834(float dt) {
         up = body->field_0x1C;
     }
 
-    Fn8040Matrix34 inverse = fn_8040B1B0(-angles.x);
+    Matrix34 inverse = fn_8040B1B0(-angles.x);
     fn_8040B848(&inverse, -angles.y);
     up = fn_8040B618(inverse, up);
     float pitch;
@@ -1291,12 +1285,12 @@ void TVehicleCarMove::fn_801BB834(float dt) {
         angles.z = fn_8004924C(0.0f, angles.z, 16.0f, 1.0f);
     }
 
-    Fn8040Matrix34 rotation = fn_8040B138(angles.y);
+    Matrix34 rotation = fn_8040B138(angles.y);
     fn_8040B884(&rotation, angles.x);
     fn_8040B80C(&rotation, angles.z);
     fn_800493C4(&body->m_rotation, &rotation);
-    body->field_0x1C = fn_8040B618(rotation, Fn8040Vector3(0.0f, 1.0f, 0.0f));
-    Fn8040Vector3 forward = fn_8040B618(rotation, Fn8040Vector3(0.0f, 0.0f, -1.0f));
+    body->field_0x1C = fn_8040B618(rotation, Vector3(0.0f, 1.0f, 0.0f));
+    Vector3 forward = fn_8040B618(rotation, Vector3(0.0f, 0.0f, -1.0f));
     body->m_position = (wheelPositions[0] + wheelPositions[1]) * 0.5f;
     AddVector(&body->m_position, fn_80016284(body->field_0x1C) * param->field_0x90);
     fn_801BA770();
@@ -1380,8 +1374,8 @@ void TVehicleCarMove::fn_801BB750() {
     }
     body->field_0x4C = 0.5f * (body->m_wheels[0].field_0x28 + body->m_wheels[1].field_0x28);
 
-    Fn8040Vector3 direction(0.0f, body->m_wheels[0].field_0x28 - body->m_wheels[1].field_0x28,
-                            2.0f * -param->field_0x94);
+    Vector3 direction(0.0f, body->m_wheels[0].field_0x28 - body->m_wheels[1].field_0x28,
+                      2.0f * -param->field_0x94);
     UnkRotation3 angles(0.0f, 0.0f, 0.0f);
     fn_8003B9E8(direction, &angles.x, &angles.y);
     body->field_0x44 = angles.x;
@@ -1481,7 +1475,7 @@ void TVehicleCarMove::fn_801BB3A8() {
  * maximum: fn_801B6504 with 0 or the maximum, fn_801B6510, which clamps). */
 void TVehicleCarMove::fn_801BB01C() {
     if (field_0x0 < 2) {
-        m_bodies[0].field_0x28 = Fn8040Vector3(0.0f, 0.0f, 0.0f);
+        m_bodies[0].field_0x28 = Vector3(0.0f, 0.0f, 0.0f);
     }
     if (fn_8000A980(m_bodies[1].field_0x34) - fn_8000A980(m_bodies[0].field_0x34) > 100.0f &&
         m_bodies[0].field_0x0 == 2 && field_0x29C != 5) {
@@ -1496,7 +1490,7 @@ void TVehicleCarMove::fn_801BB01C() {
     m_bodies[0].field_0x38 = 2 - thirds;
 
     int slot;
-    Fn8040Vector3 offset;
+    Vector3 offset;
     if (m_index == 3) {
         slot = lbl_8057D6A0.field_0x88.field_0x8 & 1;
         switch (slot) {
@@ -1537,13 +1531,13 @@ void TVehicleCarMove::fn_801BB01C() {
         }
     }
 
-    Fn8040Matrix34 matrix = fn_8040B034(m_bodies[0].m_position);
+    Matrix34 matrix = fn_8040B034(m_bodies[0].m_position);
     fn_8040B80C(&matrix, m_bodies[0].m_rotation.z);
     fn_8040B884(&matrix, m_bodies[0].m_rotation.x);
     fn_8040B848(&matrix, m_bodies[0].m_rotation.y);
-    Fn8040Vector3 point = fn_8040B67C(matrix, offset);
+    Vector3 point = fn_8040B67C(matrix, offset);
     Line segment(point + m_bodies[0].field_0x1C * param->field_0x84->y,
-                 point - Fn8040Vector3(0.0f, 1.0f, 0.0f));
+                 point - Vector3(0.0f, 1.0f, 0.0f));
     /* fn_801B995C writes kind whenever it returns true (see its declaration). */
     u32 kind;
     field_0x2A8.field_0xE = fn_801B995C(segment, &field_0x2A8.field_0x10, &kind);
@@ -1557,7 +1551,7 @@ void TVehicleCarMove::fn_801BB01C() {
     }
 }
 
-void TVehicleCarMove::fn_801BABF8(const Fn8040Vector3 *position, const UnkRotation3 *rotation) {
+void TVehicleCarMove::fn_801BABF8(const Vector3 *position, const UnkRotation3 *rotation) {
     const UnkCarMoveParam_8053BAF0 *param = &s_params[m_index];
     if (position != 0) {
         m_bodies[0].m_position = *position;
@@ -1582,7 +1576,7 @@ void TVehicleCarMove::fn_801BABF8(const Fn8040Vector3 *position, const UnkRotati
     m_bodies[0].field_0x44 = 0.0f;
     m_bodies[0].field_0x50 = 0.0f;
     for (int i = 0; i <= 1; i++) {
-        m_bodies[0].m_wheels[i].field_0x18 = Fn8040Vector3(0.0f, 1.0f, 0.0f);
+        m_bodies[0].m_wheels[i].field_0x18 = Vector3(0.0f, 1.0f, 0.0f);
         m_bodies[0].m_wheels[i].field_0xC = lbl_805E07A0;
         m_bodies[0].m_wheels[i].field_0x28 = 0.0f;
         m_bodies[0].m_wheels[i].field_0x2C = 0.0f;
@@ -1603,8 +1597,8 @@ void TVehicleCarMove::fn_801BABF8(const Fn8040Vector3 *position, const UnkRotati
 void TVehicleCarMove::fn_801BAA4C() {
     const UnkCarMoveParam_8053BAF0 *param = &s_params[m_index];
     boost::weak_ptr<CharInfo> owner(boost::static_pointer_cast<CharInfo>(m_car->GetSelf().lock()));
-    Fn8040Vector3 size(*param->field_0x84);
-    Fn8040Vector3 center;
+    Vector3 size(*param->field_0x84);
+    Vector3 center;
     center.x = center.z = 0.0f;
     center.y = size.y;
     size.x *= param->field_0x7C;
@@ -1620,8 +1614,8 @@ void TVehicleCarMove::fn_801BAA4C() {
 void TVehicleCarMove::fn_801BA854(int flags, int arg4, float scaleX, float scaleY, float scaleZ) {
     const UnkCarMoveParam_8053BAF0 *param = &s_params[m_index];
     boost::weak_ptr<CharInfo> owner(boost::static_pointer_cast<CharInfo>(m_car->GetSelf().lock()));
-    Fn8040Vector3 size(*param->field_0x84);
-    Fn8040Vector3 center;
+    Vector3 size(*param->field_0x84);
+    Vector3 center;
     center.x = center.z = 0.0f;
     center.y = param->field_0x84->y;
     size.x *= scaleX;
@@ -1634,14 +1628,14 @@ void TVehicleCarMove::fn_801BA854(int flags, int arg4, float scaleX, float scale
 
 void TVehicleCarMove::fn_801BA770() {
     const UnkCarMoveParam_8053BAF0 *param = &s_params[m_index];
-    Fn8040Matrix34 matrix = fn_8040B034(m_bodies[0].m_position);
+    Matrix34 matrix = fn_8040B034(m_bodies[0].m_position);
     fn_8040B80C(&matrix, m_bodies[0].m_rotation.z);
     fn_8040B884(&matrix, m_bodies[0].m_rotation.x);
     fn_8040B848(&matrix, m_bodies[0].m_rotation.y);
     m_bodies[0].m_wheels[0].field_0x0 =
-        fn_8040B67C(matrix, Fn8040Vector3(0.0f, param->field_0x90, -param->field_0x94));
+        fn_8040B67C(matrix, Vector3(0.0f, param->field_0x90, -param->field_0x94));
     m_bodies[0].m_wheels[1].field_0x0 =
-        fn_8040B67C(matrix, Fn8040Vector3(0.0f, param->field_0x90, param->field_0x94));
+        fn_8040B67C(matrix, Vector3(0.0f, param->field_0x90, param->field_0x94));
 }
 
 RwFrame *TVehicleCarMove::fn_801BA6D4(int part) const {
@@ -1750,17 +1744,17 @@ static bool IsProbeTarget(const UnkProbeFilterRecord *record) {
  * which changes the instructions of that test and renumbers the non-volatile registers r24-r31
  * across the function. With fn_800F8E88 declared out of line, the function has the original
  * 531 words but r30 and r31 still trade places in 12 of them. */
-static bool fn_801B9CA8(TVehicleBase *vehicle, u32 mask, Fn8040Vector3 *position,
-                        Fn8040Vector3 *movement, bool slide, boost::weak_ptr<CharInfo> *hitOwner,
-                        int maxHits, UnkBitFlags_80014E04 *flags, float radius,
-                        Fn8040Vector3 *ground, Fn8040Vector3 *hitPoint) {
+static bool fn_801B9CA8(TVehicleBase *vehicle, u32 mask, Vector3 *position, Vector3 *movement,
+                        bool slide, boost::weak_ptr<CharInfo> *hitOwner, int maxHits,
+                        UnkBitFlags_80014E04 *flags, float radius, Vector3 *ground,
+                        Vector3 *hitPoint) {
     UnkWorld_80020D40 *world = ProbeWorldSingleton::Instance();
     UnkProbeHit_8001E9BC *probeHit;
     CollisionResultList *hits;
     CollisionResultList *previousHits = 0;
     UnkSphere_80021C04 sphere(position, radius);
-    Fn8040Vector3 motion(*movement);
-    Fn8040Vector3 groundSum(lbl_805E07A0);
+    Vector3 motion(*movement);
+    Vector3 groundSum(lbl_805E07A0);
     bool groundFound = false;
     bool steep = false;
     UnkProbeContext_801B9ADC context;
@@ -1777,7 +1771,7 @@ static bool fn_801B9CA8(TVehicleBase *vehicle, u32 mask, Fn8040Vector3 *position
     bool again;
     do {
         again = false;
-        Fn8040Vector3 start(motion);
+        Vector3 start(motion);
 
         hits = fn_80021934(world, &sphere, &motion, 3, 1, previousHits, IsProbeTarget,
                            predicateContext, false);
@@ -1788,8 +1782,8 @@ static bool fn_801B9CA8(TVehicleBase *vehicle, u32 mask, Fn8040Vector3 *position
 
         if (hits != 0) {
             hit = true;
-            Fn8040Vector3 remaining = start - motion;
-            Fn8040Vector3 push(0.0f, 0.0f, 0.0f);
+            Vector3 remaining = start - motion;
+            Vector3 push(0.0f, 0.0f, 0.0f);
             float pushCount = 0.0f;
 
             for (UnkProbeIterator_80027374 iterator = hits->fn_8001EE04();
@@ -1822,10 +1816,10 @@ static bool fn_801B9CA8(TVehicleBase *vehicle, u32 mask, Fn8040Vector3 *position
                     }
                 }
 
-                Fn8040Vector3 normal(*fn_800266D4(probeHit));
+                Vector3 normal(*fn_800266D4(probeHit));
 
                 if (ground != 0) {
-                    if (fn_8040CF90(normal, Fn8040Vector3(0.0f, 1.0f, 0.0f)) >= 0.5f &&
+                    if (fn_8040CF90(normal, Vector3(0.0f, 1.0f, 0.0f)) >= 0.5f &&
                         fn_8040CF90(normal, *ground) >= 0.5f) {
                         groundFound = true;
                         AddVector(&groundSum, normal);
@@ -1843,8 +1837,8 @@ static bool fn_801B9CA8(TVehicleBase *vehicle, u32 mask, Fn8040Vector3 *position
                 }
 
                 if (fn_8040CF90(normal, *movement) <= 0.0f) {
-                    Fn8040Vector3 along;
-                    Fn8040Vector3 across;
+                    Vector3 along;
+                    Vector3 across;
 
                     fn_8040F990(&along, &across, *movement, normal);
                     if (vehicle != 0) {
@@ -1855,7 +1849,7 @@ static bool fn_801B9CA8(TVehicleBase *vehicle, u32 mask, Fn8040Vector3 *position
                     } else if (slide) {
                         float cosine = fn_8040CF90(fn_8040CEE8(*movement), fn_8040CEE8(along));
                         float halfCosine = 0.5f * cosine;
-                        Fn8040Vector3 bounce = fn_80016284(along) * (1.0f + halfCosine);
+                        Vector3 bounce = fn_80016284(along) * (1.0f + halfCosine);
 
                         AddVector(movement, bounce);
                     } else {
@@ -1865,12 +1859,12 @@ static bool fn_801B9CA8(TVehicleBase *vehicle, u32 mask, Fn8040Vector3 *position
 
                 AddVector(&sphere.m_center, normal * s_hitSeparation);
                 if (fn_80099080(probeHit) == 1) {
-                    Fn8040Vector3 offset = sphere.m_center - *fn_8001E9BC(probeHit);
+                    Vector3 offset = sphere.m_center - *fn_8001E9BC(probeHit);
                     float offsetAlong = fn_8040CF90(offset, normal);
 
                     if (offsetAlong >= 0.0f &&
                         fn_8040CF2C(offset) < sphere.m_radius * sphere.m_radius) {
-                        Fn8040Vector3 depth = normal * (sphere.m_radius - offsetAlong);
+                        Vector3 depth = normal * (sphere.m_radius - offsetAlong);
 
                         AddVector(&sphere.m_center, depth);
                         AddVector(&push, depth);
@@ -1892,7 +1886,7 @@ static bool fn_801B9CA8(TVehicleBase *vehicle, u32 mask, Fn8040Vector3 *position
             }
 
             if (pushCount > 1.0f) {
-                Fn8040Vector3 excess = push * (1.0f / pushCount);
+                Vector3 excess = push * (1.0f / pushCount);
 
                 SubtractVector(&sphere.m_center, excess);
             }
@@ -1928,17 +1922,16 @@ static bool fn_801B9CA8(TVehicleBase *vehicle, u32 mask, Fn8040Vector3 *position
     return hit;
 }
 
-bool TVehicleCarMove::fn_801B9BAC(Fn8040Vector3 *hitPoint, Fn8040Vector3 *ground,
-                                  TVehicleBase *vehicle, Fn8040Vector3 *position,
-                                  Fn8040Vector3 *movement, UnkBitFlags_80014E04 *flags,
-                                  const Fn8040Vector3 *defaultGround, float radius) {
+bool TVehicleCarMove::fn_801B9BAC(Vector3 *hitPoint, Vector3 *ground, TVehicleBase *vehicle,
+                                  Vector3 *position, Vector3 *movement, UnkBitFlags_80014E04 *flags,
+                                  const Vector3 *defaultGround, float radius) {
     boost::weak_ptr<CharInfo> hitOwner;
     flags->Reset(0);
     flags->Reset(2);
     if (defaultGround != 0) {
         *ground = *defaultGround;
     } else {
-        *ground = Fn8040Vector3(0.0f, 1.0f, 0.0f);
+        *ground = Vector3(0.0f, 1.0f, 0.0f);
     }
     return fn_801B9CA8(vehicle, 0x1A93, position, movement, flags->Test(1), &hitOwner, 5, flags,
                        radius, ground, hitPoint);
@@ -1957,7 +1950,7 @@ bool TVehicleCarMove::fn_801B9B18(const UnkCarMoveBody_801BF70C *body,
     return false;
 }
 
-bool TVehicleCarMove::fn_801B995C(Line segment, Fn8040Vector3 *point, u32 *kind) {
+bool TVehicleCarMove::fn_801B995C(Line segment, Vector3 *point, u32 *kind) {
     UnkWorld_80020D40 *world = ProbeWorldSingleton::Instance();
     UnkProbeContext_801B9ADC context;
 

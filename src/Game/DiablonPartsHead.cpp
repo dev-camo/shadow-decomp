@@ -17,10 +17,10 @@ static const UnkDiablonModelDesc_80501B38 s_modelDesc = {3, -1, 0, 0, 0, 0};
  * source, so that float must exist; the effects keep the matrix the model follows (Body's node 0)
  * and that time-scale storage as their sources, so both must stay valid while the effects use
  * them. */
-Head::Head(PartsBase *parent, const boost::shared_ptr<Diablon> &diablon, Fn8040Matrix34 *matrix,
-           Fn8040Matrix34 *targetMatrix)
+Head::Head(PartsBase *parent, const boost::shared_ptr<Diablon> &diablon, Matrix34 *matrix,
+           Matrix34 *targetMatrix)
     : ModelBase(parent, "Head", diablon, &s_modelDesc, matrix), m_targetMatrix(targetMatrix) {
-    Fn8040Matrix34 *rootMatrix = fn_802DA7E8();
+    Matrix34 *rootMatrix = fn_802DA7E8();
     m_headEffect = diablon->m_effect->fn_802DC998(rootMatrix, 0xC);
     m_chargeEffectId = 0x1E;
     m_chargeEffect = diablon->m_effect->fn_802DC998(rootMatrix, m_chargeEffectId);
@@ -59,7 +59,7 @@ void Head::Update(float dt) {
         m_chargeEffect = m_diablon->m_effect->fn_802DC998(fn_802DA7E8(), m_chargeEffectId);
     }
 
-    Fn8040Vector3 position = fn_8040FB08(m_targetMatrix);
+    Vector3 position = fn_8040FB08(m_targetMatrix);
     fn_800CCE38(m_target.get(), position);
 }
 
@@ -69,7 +69,7 @@ void Head::Update(float dt) {
 
 extern "C" Boss::Diablon::Parts::PartsBase *
 fn_802D82F0(Boss::Diablon::Parts::PartsBase *parent,
-            const boost::shared_ptr<Boss::Diablon::Diablon> &diablon, Fn8040Matrix34 *matrix,
-            Fn8040Matrix34 *targetMatrix) {
+            const boost::shared_ptr<Boss::Diablon::Diablon> &diablon, Matrix34 *matrix,
+            Matrix34 *targetMatrix) {
     return new Boss::Diablon::Parts::Head(parent, diablon, matrix, targetMatrix);
 }

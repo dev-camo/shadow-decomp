@@ -98,7 +98,7 @@ class CityLaser {
      * Matching workaround: SpawnBomb exists only as an inline member so that the caller's character
      * info position is read through the out-of-line operator->, as in the original. Revisit if
      * the original's helper is found. */
-    void SpawnBomb(const Fn8040Vector3 *position) {
+    void SpawnBomb(const Vector3 *position) {
         fn_801DD0BC(position, 1, m_config->bombFlags, 1.0f);
     }
 
@@ -178,7 +178,7 @@ void CityLaser::Update(float dt) {
             fn_800A8B74(UnkManager_80074194::Instance(), lbl_805EE588).lock();
 
         if (character.get() != 0) {
-            Fn8040Vector3 distance = character->m_position - m_charInfo->m_position;
+            Vector3 distance = character->m_position - m_charInfo->m_position;
             if (fn_8040CF50(distance) < m_holder->m_params.rangeLength) {
                 SetState(1);
             }
@@ -220,8 +220,8 @@ void CityLaser::Update(float dt) {
                     m_hits.erase(std::remove_if(m_hits.begin(), m_hits.end(), IsExpired),
                                  m_hits.end());
 
-                    const Fn8040Vector3 &position = m_charInfo->m_position;
-                    Line segment(Fn8040Vector3(position.x, s_hitHeight + position.y, position.z),
+                    const Vector3 &position = m_charInfo->m_position;
+                    Line segment(Vector3(position.x, s_hitHeight + position.y, position.z),
                                  position);
 
                     for (UnkProbeIterator_80027374 iterator(hits->fn_8001EE04());
@@ -258,9 +258,9 @@ void CityLaser::Update(float dt) {
                                     }
                                 }
                                 if (!skip) {
-                                    const Fn8040Vector3 *position = target->GetPosition();
-                                    Fn8040Vector3 point = fn_8040FC3C(&segment, position);
-                                    Fn8040Vector3 clamped = *position - point;
+                                    const Vector3 *position = target->GetPosition();
+                                    Vector3 point = fn_8040FC3C(&segment, position);
+                                    Vector3 clamped = *position - point;
                                     if (fn_8040CF50(clamped) > s_hitRadius) {
                                         fn_8040CE74(&clamped);
                                         fn_8040CE38(&clamped, s_hitRadius);
@@ -342,7 +342,7 @@ void CityLaser::SetState(int state) {
         m_model->fn_80160B18(1);
 
         float halfLength = 0.5f * s_beamLength;
-        Fn8040Vector3 offset(0.0f, halfLength, 0.0f);
+        Vector3 offset(0.0f, halfLength, 0.0f);
         UnkRotation3 rotation(fn_8000AB90(90.0f), 0.0f, 0.0f);
 
         m_probe = fn_800C7A84(WorldSingleton::Instance(), boost::weak_ptr<CharInfo>(m_charInfo),
@@ -371,7 +371,7 @@ void CityLaser::SetState(int state) {
 }
 
 void CityLaser::UpdateModelMatrix() {
-    Fn8040Matrix34 matrix;
+    Matrix34 matrix;
 
     fn_8040C148(&matrix, &lbl_805E0720);
     fn_8040B59C(&matrix, m_charInfo->m_position);
@@ -379,9 +379,9 @@ void CityLaser::UpdateModelMatrix() {
 }
 
 void CityLaser::DrawRange() {
-    Fn8040Vector3 up;
+    Vector3 up;
     UnkRotation3 rotation;
-    Fn8040Vector3 hitUp;
+    Vector3 hitUp;
     UnkRotation3 hitRotation;
     float halfLength;
 
@@ -395,7 +395,7 @@ void CityLaser::DrawRange() {
     rotation.x = fn_8000AB90(90.0f);
     rotation.y = 0.0f;
     rotation.z = 0.0f;
-    const Fn8040Vector3 &center = m_charInfo->m_position + up;
+    const Vector3 &center = m_charInfo->m_position + up;
     fn_802E0B7C(&center, &rotation, UnkDebugColor_802E0E84(0xC0, 0xFF, 0xFF, 0), 0, halfLength,
                 s_beamRadius);
 
@@ -406,7 +406,7 @@ void CityLaser::DrawRange() {
     hitRotation.x = fn_8000AB90(90.0f);
     hitRotation.y = 0.0f;
     hitRotation.z = 0.0f;
-    const Fn8040Vector3 &hitCenter = m_charInfo->m_position + hitUp;
+    const Vector3 &hitCenter = m_charInfo->m_position + hitUp;
     fn_802E0B7C(&hitCenter, &hitRotation, UnkDebugColor_802E0E84(0x80, 0, 0, 0xFF), 0, halfLength,
                 s_hitRadius);
 }

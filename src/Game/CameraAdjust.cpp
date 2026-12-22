@@ -32,7 +32,7 @@ void CameraAdjust::fn_8000AF74(const UnkCameraModePoints_8000AA70 *points, Camer
     UnkSlot1(points, mode);
 }
 
-void fn_8000AF60(UnkCameraModePoints_8000AA70 *record, const Fn8040Vector2 &pair) {
+void fn_8000AF60(UnkCameraModePoints_8000AA70 *record, const Vector2 &pair) {
     record->field_0x1C = pair;
 }
 
@@ -90,8 +90,8 @@ float CameraAdjust::UnkSlot4(float arg0, float arg1) {
 }
 
 void CameraAdjust::fn_8000AD90(CameraMode *mode) {
-    const Fn8040Vector2 &from = field_0x30.field_0x1C;
-    const Fn8040Vector2 &to = mode->m_points.field_0x1C;
+    const Vector2 &from = field_0x30.field_0x1C;
+    const Vector2 &to = mode->m_points.field_0x1C;
     float x = from.x + field_0xA0 * (to.x - from.x);
     float y = from.y + field_0xA0 * (to.y - from.y);
     field_0x64.field_0x1C.x = x;
@@ -99,25 +99,25 @@ void CameraAdjust::fn_8000AD90(CameraMode *mode) {
 }
 
 void CameraAdjust::fn_8000ABA8(CameraMode *mode) {
-    const Fn8040Vector3 &from = field_0x30.field_0x24;
-    const Fn8040Vector3 &to = mode->m_points.field_0x24;
+    const Vector3 &from = field_0x30.field_0x24;
+    const Vector3 &to = mode->m_points.field_0x24;
     if (fn_8000AD08(&from, &to)) {
         return;
     }
 
-    Fn8040Vector3 axis(fn_8040CFB8(from, to));
+    Vector3 axis(fn_8040CFB8(from, to));
     float angle = fn_8040F8FC(&from, &to);
     if (IsNearZero(axis)) {
         /* The cross product's squared length is below 0.0001, so the up vectors are close to
          * parallel: turn about the z axis instead, or about the y axis when the start record's
          * up vector is within the same tolerance of +z. */
-        axis = Fn8040Vector3(0.0f, 0.0f, 1.0f);
+        axis = Vector3(0.0f, 0.0f, 1.0f);
         if (fn_8000AD08(&axis, &from)) {
-            axis = Fn8040Vector3(0.0f, 1.0f, 0.0f);
+            axis = Vector3(0.0f, 1.0f, 0.0f);
         }
     }
 
-    Fn8040Matrix34 rotation(fn_8040FD8C(axis, angle * field_0x9C));
+    Matrix34 rotation(fn_8040FD8C(axis, angle * field_0x9C));
     fn_8000ACE4(&field_0x64, fn_8040B67C(rotation, from));
 }
 

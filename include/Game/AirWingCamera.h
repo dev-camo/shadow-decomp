@@ -33,8 +33,7 @@ class AirWingCameraImpl;
  *   resets m_camera, so nothing may retain m_camera or invoke those callbacks after destruction. */
 class AirWingCamera {
   public:
-    AirWingCamera(const Fn8040Vector3 *targetPosition,
-                  const UnkPathFollower_801B42E0 *pathFollower);
+    AirWingCamera(const Vector3 *targetPosition, const UnkPathFollower_801B42E0 *pathFollower);
     ~AirWingCamera();
 
   private:

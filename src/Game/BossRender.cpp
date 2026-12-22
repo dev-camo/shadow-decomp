@@ -93,7 +93,7 @@ UnkBossRenderImpl_8017AB18::UnkBossRenderImpl_8017AB18(BossVarParam *param)
 
 void UnkBossRenderImpl_8017AB18::Update(float arg) {
     if (m_param->field_0x3C == 0 && m_frame != 0) {
-        Fn8040Matrix34 matrix;
+        Matrix34 matrix;
 
         fn_8040C148(&matrix, &lbl_805E0720);
         fn_8040B59C(&matrix, m_param->m_charInfo->m_position);

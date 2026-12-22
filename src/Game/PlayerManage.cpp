@@ -115,7 +115,7 @@ boost::weak_ptr<CharInfo> fn_800A8B74(UnkManager_80074194 *manager, s32 id) {
     return boost::weak_ptr<CharInfo>();
 }
 
-boost::weak_ptr<CharInfo> fn_800A8A7C(UnkManager_80074194 *manager, const Fn8040Vector3 *position) {
+boost::weak_ptr<CharInfo> fn_800A8A7C(UnkManager_80074194 *manager, const Vector3 *position) {
     boost::shared_ptr<CharInfo> nearest;
     float nearest_distance;
     for (UnkManager_80074194::UnitList::iterator it = manager->field_0x0.begin();

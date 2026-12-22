@@ -53,7 +53,7 @@ class Body : public ModelBase {
         /* 0x8 */ s32 attackGroup;
     };
 
-    Body(PartsBase *parent, const boost::shared_ptr<Diablon> &diablon, Fn8040Matrix34 *rootMatrix);
+    Body(PartsBase *parent, const boost::shared_ptr<Diablon> &diablon, Matrix34 *rootMatrix);
     virtual ~Body();
     virtual void Update(float dt);
     virtual void OnAction(const Action &action);
@@ -96,7 +96,7 @@ extern "C" {
  * allocation fails). The return type and pointer spellings are inferred. */
 Boss::Diablon::Parts::PartsBase *
 fn_802D6214(Boss::Diablon::Parts::PartsBase *parent,
-            const boost::shared_ptr<Boss::Diablon::Diablon> &diablon, Fn8040Matrix34 *rootMatrix);
+            const boost::shared_ptr<Boss::Diablon::Diablon> &diablon, Matrix34 *rootMatrix);
 }
 
 #endif

@@ -12,7 +12,7 @@ class CharCommand;
  *
  * The original name is unknown. arg3 is bool because it reaches the bool member unconverted; the
  * command must be a VacuumCommand (the definition downcasts it without a check). */
-extern "C" void fn_80238A78(CharCommand *command, const Fn8040Vector3 *position,
+extern "C" void fn_80238A78(CharCommand *command, const Vector3 *position,
                             const UnkRotation3 *rotation, bool arg3);
 
 #endif

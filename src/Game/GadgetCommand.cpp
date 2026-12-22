@@ -6,19 +6,19 @@
 #include "Game/EffectElement.h"
 #include "Game/fn_8040_vector_types.h"
 
-boost::weak_ptr<Effect::System::EffectElement> fn_8015D7DC(const Fn8040Vector3 *position,
-                                                           const Fn8040Vector3 *direction, int id) {
+boost::weak_ptr<Effect::System::EffectElement> fn_8015D7DC(const Vector3 *position,
+                                                           const Vector3 *direction, int id) {
     /* position must be non-null (unchecked, inferred precondition): fn_801D2AFC takes it by
      * reference. */
     return fn_801D2AFC(0, *position, direction, id, 0);
 }
 
-boost::weak_ptr<Effect::System::EffectElement> fn_8015D794(const Fn8040Vector3 *position, int id) {
-    Fn8040Vector3 up(0.0f, 1.0f, 0.0f);
+boost::weak_ptr<Effect::System::EffectElement> fn_8015D794(const Vector3 *position, int id) {
+    Vector3 up(0.0f, 1.0f, 0.0f);
     return fn_8015D7DC(position, &up, id);
 }
 
-boost::weak_ptr<Effect::System::EffectElement> fn_8015D754(const Fn8040Matrix34 *matrix, int id) {
+boost::weak_ptr<Effect::System::EffectElement> fn_8015D754(const Matrix34 *matrix, int id) {
     return fn_801D2B74(0, matrix, id, 0);
 }
 

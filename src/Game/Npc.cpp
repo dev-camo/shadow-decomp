@@ -217,12 +217,12 @@ float Npc::fn_80073908() {
     return field_0x290->field_0x8;
 }
 
-Fn8040Matrix34 Npc::fn_80073844() {
-    Fn8040Matrix34 mat = fn_8040B034(m_position);
+Matrix34 Npc::fn_80073844() {
+    Matrix34 mat = fn_8040B034(m_position);
     float z = 1.5f * field_0x290->field_0x8 + 1.0f;
     float y = 1.0f - std::pow(field_0x290->field_0x8, 0.4f);
     float x = 1.5f * field_0x290->field_0x8 + 1.0f;
-    Fn8040Vector3 scale;
+    Vector3 scale;
     scale.z = z;
     scale.y = y;
     scale.x = x;
@@ -247,12 +247,12 @@ float Npc::fn_80073814() {
     return field_0x290->field_0x14;
 }
 
-Fn8040Vector3 Npc::fn_8007378C() {
-    Fn8040Matrix34 mat = field_0x198;
+Vector3 Npc::fn_8007378C() {
+    Matrix34 mat = field_0x198;
     fn_8040B848(&mat, m_rotation.y);
     fn_8040B884(&mat, m_rotation.x);
     fn_8040B80C(&mat, m_rotation.z);
-    return mat * Fn8040Vector3(0.0f, -fn_80073814(), 0.0f);
+    return mat * Vector3(0.0f, -fn_80073814(), 0.0f);
 }
 
 void Npc::fn_80073770(float value) {

@@ -21,7 +21,7 @@
 /* Screen sizes and the camera's view window (placeholder names; the static constructor at USA
  * (GUPE8P) 0x80272BB4 sets them). */
 UnkSize_80272EDC lbl_805F0150(640, 480);
-Fn8040Vector2 lbl_805F0158(0.5f * lbl_805EA980, 0.5f);
+Vector2 lbl_805F0158(0.5f * lbl_805EA980, 0.5f);
 UnkSize_80272EDC g_screenSize_805F0160(lbl_805F0150);
 UnkSize_80272EDC lbl_805F0168(lbl_805F0150);
 
@@ -96,7 +96,7 @@ void fn_80271D28(UnkSingleton_8000DCC0 *singleton, s32 index) {
 
 void fn_80271BA8(UnkSingleton_8000DCC0 *singleton, s32 mode) {
     UnkManager_80009548 *manager = UnkManager_80009548::Instance();
-    Fn8040Matrix34 *matrix = GetEntryMatrix(manager, mode);
+    Matrix34 *matrix = GetEntryMatrix(manager, mode);
     RwMatrix transform;
     transform.right.x = matrix->values[0][0];
     transform.right.y = matrix->values[1][0];
@@ -121,16 +121,16 @@ void fn_80271BA8(UnkSingleton_8000DCC0 *singleton, s32 mode) {
     fn_804876E8(frame, &transform, rwCOMBINEPOSTCONCAT);
 
     UnkCameraModePoints_8000AA70 *points = fn_80009370(manager, mode);
-    Fn8040Vector2 scale;
+    Vector2 scale;
     fn_80272DB0(&scale, fn_80272EC0(singleton->field_0x20, mode));
-    Fn8040Vector2 angles = points->fn_801C2508();
+    Vector2 angles = points->fn_801C2508();
     angles.x = angles.x * scale.x;
     angles.y = angles.y * scale.y;
     if (!fn_801C455C(singleton->field_0x24.x, angles.x) ||
         !fn_801C455C(singleton->field_0x24.y, angles.y)) {
-        Fn8040Vector2 tangents;
+        Vector2 tangents;
         fn_8000F860(&tangents, &angles);
-        /* Fn8040Vector2 and RwV2d are both two floats. */
+        /* Vector2 and RwV2d are both two floats. */
         fn_80485950(singleton->field_0x0, (const RwV2d *)&tangents);
         singleton->field_0x24.x = angles.x;
         singleton->field_0x24.y = angles.y;
@@ -139,7 +139,7 @@ void fn_80271BA8(UnkSingleton_8000DCC0 *singleton, s32 mode) {
 
 /* Returns whether a and b are less than 0.01 apart (squared distance below 0.0001; behaviour from
  * its body). */
-static bool fn_80271B58(const Fn8040Vector2 &a, const Fn8040Vector2 &b) {
+static bool fn_80271B58(const Vector2 &a, const Vector2 &b) {
     return IsNearZero(a - b);
 }
 

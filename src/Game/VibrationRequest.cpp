@@ -74,8 +74,8 @@ void Request::Update(float dt) {
 }
 
 RequestWithPos::RequestWithPos(boost::shared_ptr<RequestHandle> handle, int unit, int arg2,
-                               const Params &params, const Fn8040Vector3 &position, int arg5,
-                               int arg6, float arg7)
+                               const Params &params, const Vector3 &position, int arg5, int arg6,
+                               float arg7)
     : Request(handle, unit, 1, arg2, params, arg5, arg6, arg7), m_position(position) {}
 
 RequestWithPos::~RequestWithPos() {}
@@ -101,18 +101,17 @@ boost::weak_ptr<RequestHandle> fn_8034DE74(int kind, int pad, float arg2) {
     return Vibration::Manager::Instance()->fn_8034B0A8(kind, params, 2, 0, pad, arg2);
 }
 
-boost::weak_ptr<RequestHandle> fn_8034DE08(int kind, const Fn8040Vector3 *position, int pad) {
+boost::weak_ptr<RequestHandle> fn_8034DE08(int kind, const Vector3 *position, int pad) {
     const Params &params = fn_8034DAF0(kind);
     return Vibration::Manager::Instance()->fn_8034AF24(kind, params, *position, 0, 0, pad, 0.0f);
 }
 
-boost::weak_ptr<RequestHandle> fn_8034DD9C(int kind, const Fn8040Vector3 *position, int pad) {
+boost::weak_ptr<RequestHandle> fn_8034DD9C(int kind, const Vector3 *position, int pad) {
     const Params &params = fn_8034DAF0(kind);
     return Vibration::Manager::Instance()->fn_8034AF24(kind, params, *position, 1, 0, pad, 0.0f);
 }
 
-boost::weak_ptr<RequestHandle> fn_8034DD24(int kind, float arg1, const Fn8040Vector3 *position,
-                                           int pad) {
+boost::weak_ptr<RequestHandle> fn_8034DD24(int kind, float arg1, const Vector3 *position, int pad) {
     const Params &params = fn_8034DAF0(kind);
     return Vibration::Manager::Instance()->fn_8034AF24(kind, params, *position, 2, 0, pad, arg1);
 }

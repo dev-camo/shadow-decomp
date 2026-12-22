@@ -37,10 +37,10 @@ CHECK_SIZEOF(InitializeArgs, 0x8);
  * vector at 0x18 of the DamageCommand it handles. */
 class InitializeArgsDamage : public InitializeArgs {
   public:
-    InitializeArgsDamage(const Fn8040Vector3 &vector) : InitializeArgs(0x1E), field_0x8(vector) {}
+    InitializeArgsDamage(const Vector3 &vector) : InitializeArgs(0x1E), field_0x8(vector) {}
     virtual ~InitializeArgsDamage() {}
 
-    /* 0x8 */ Fn8040Vector3 field_0x8;
+    /* 0x8 */ Vector3 field_0x8;
 };
 CHECK_SIZEOF(InitializeArgsDamage, 0x14);
 
@@ -52,10 +52,10 @@ CHECK_SIZEOF(InitializeArgsDamage, 0x14);
  * ElectricCircuit and Behavior). */
 class InitializeArgsJump : public InitializeArgs {
   public:
-    InitializeArgsJump(const Fn8040Vector3 &vector) : InitializeArgs(5), field_0x8(vector) {}
+    InitializeArgsJump(const Vector3 &vector) : InitializeArgs(5), field_0x8(vector) {}
     virtual ~InitializeArgsJump() {}
 
-    /* 0x8 */ Fn8040Vector3 field_0x8;
+    /* 0x8 */ Vector3 field_0x8;
 };
 CHECK_SIZEOF(InitializeArgsJump, 0x14);
 
@@ -66,12 +66,12 @@ CHECK_SIZEOF(InitializeArgsJump, 0x14);
  * (0x80520BC4) are emitted in PlayerBehaviorWallHang.cpp. */
 class InitializeArgsWallJump : public InitializeArgs {
   public:
-    InitializeArgsWallJump(const Fn8040Vector3 &arg0, const Fn8040Vector3 &arg1)
+    InitializeArgsWallJump(const Vector3 &arg0, const Vector3 &arg1)
         : InitializeArgs(0x10), field_0x8(arg0), field_0x14(arg1) {}
     virtual ~InitializeArgsWallJump() {}
 
-    /* 0x08 */ Fn8040Vector3 field_0x8;
-    /* 0x14 */ Fn8040Vector3 field_0x14;
+    /* 0x08 */ Vector3 field_0x8;
+    /* 0x14 */ Vector3 field_0x14;
 };
 CHECK_SIZEOF(InitializeArgsWallJump, 0x20);
 

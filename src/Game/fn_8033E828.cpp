@@ -28,8 +28,8 @@ static int s_specialWeaponIds[11] = {
 
 extern "C" {
 
-void fn_8033E9A0(const Fn8040Vector3 *position, const UnkRotation3 *rotation,
-                 const Fn8040Vector3 *velocity, int fallbackWeapon) {
+void fn_8033E9A0(const Vector3 *position, const UnkRotation3 *rotation, const Vector3 *velocity,
+                 int fallbackWeapon) {
     /* Matching workaround: initializing the function-local static s_height from a local float
      * preserves the one-time guarded initialization in .sbss (s_height$152 + init$153 at USA
      * 0x805F0D28/0x805F0D2C and the guard branch at 0x8033E9C0..0x8033E9DC); a direct
@@ -116,14 +116,14 @@ void fn_8033E9A0(const Fn8040Vector3 *position, const UnkRotation3 *rotation,
             weapons[5] = s_specialWeaponIds[10];
         }
 
-        Fn8040Vector3 pos(*position);
+        Vector3 pos(*position);
         pos.y += s_height;
 
         int *pWeapon = weapons;
         for (int i = 0; i < 6; ++i) {
             if (pWeapon[i] != 0) {
-                Fn8040Vector3 dir(0.0f, 1.0f, -1.0f);
-                Fn8040Matrix34 matrix;
+                Vector3 dir(0.0f, 1.0f, -1.0f);
+                Matrix34 matrix;
                 fn_8040B6F8(&matrix);
                 fn_8040B848(&matrix, rotation->y);
                 fn_8040B848(&matrix, (60.0f * (float)i) * (lbl_805FAD38 / 180.0f));
@@ -136,25 +136,24 @@ void fn_8033E9A0(const Fn8040Vector3 *position, const UnkRotation3 *rotation,
     }
 
     if (spawned == 0) {
-        Fn8040Vector3 pos(*position);
+        Vector3 pos(*position);
         pos.y += s_height;
         fn_80221BA8(pos, *rotation, *velocity, fallbackWeapon, -1);
     }
 }
 
-void fn_8033E828(int select, int value, const Fn8040Vector3 *position,
-                 const UnkRotation3 *rotation) {
+void fn_8033E828(int select, int value, const Vector3 *position, const UnkRotation3 *rotation) {
     switch (select) {
     case 0:
         break;
     case 1: {
-        Fn8040Vector3 pos(*position);
+        Vector3 pos(*position);
         UnkRotation3 rot(*rotation);
         fn_8010B824(value, &pos, &rot, 0.5f);
         break;
     }
     case 2: {
-        Fn8040Vector3 vel(0.0f, 1.0f, 0.0f);
+        Vector3 vel(0.0f, 1.0f, 0.0f);
         fn_80221BA8(*position, *rotation, vel, value, -1);
         break;
     }
@@ -166,19 +165,19 @@ void fn_8033E828(int select, int value, const Fn8040Vector3 *position,
         break;
     }
     case 4: {
-        Fn8040Vector3 pos(*position);
+        Vector3 pos(*position);
         pos.y -= 10.0f;
         fn_801070CC(&pos, rotation, 500.0f);
         break;
     }
     case 5: {
-        Fn8040Vector3 pos(*position);
+        Vector3 pos(*position);
         UnkRotation3 rot(*rotation);
         EnergyCore::EnergyCoreTask::Create(value, &pos, &rot, 500.0f);
         break;
     }
     case 6: {
-        Fn8040Vector3 vel(0.0f, 1.0f, 0.0f);
+        Vector3 vel(0.0f, 1.0f, 0.0f);
         fn_8033E9A0(position, rotation, &vel, value);
         break;
     }

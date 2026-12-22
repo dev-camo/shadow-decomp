@@ -51,7 +51,7 @@ class SetParticle : public Gadget {
     /* 0x30 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x38 */ SetParticleParams m_params;
     /* 0x48 */ boost::weak_ptr<Effect::System::EffectElement> m_effect;
-    /* 0x50 */ Fn8040Matrix34 m_matrix; /* stored as the effect's matrix source */
+    /* 0x50 */ Matrix34 m_matrix; /* stored as the effect's matrix source */
 };
 CHECK_SIZEOF(SetParticle, 0x80);
 

@@ -24,7 +24,7 @@ class UnkObject_80347A18 {
   public:
     /* 0x80347A18: allocates the UnkObject_8034808C for vehicle and frame, the matrix that
      * Walker takes from its model's frame 3. */
-    UnkObject_80347A18(Vehicle::TVehicleBase *vehicle, Fn8040Matrix34 *frame);
+    UnkObject_80347A18(Vehicle::TVehicleBase *vehicle, Matrix34 *frame);
     /* 0x8034795C. */
     ~UnkObject_80347A18();
 

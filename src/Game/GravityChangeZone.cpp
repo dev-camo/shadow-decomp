@@ -26,7 +26,7 @@ using SonicteamUSA::System::CharaColli::CharaColliBase;
 const char *GravityChangeZone::s_name = "GravityChangeZone";
 
 /* The effect direction (0, 0, -1). The startup function copies it from a temporary. */
-static Fn8040Vector3 s_effectDirection = Fn8040Vector3(0.0f, 0.0f, -1.0f);
+static Vector3 s_effectDirection = Vector3(0.0f, 0.0f, -1.0f);
 
 /* The owner must be live and its GRAVITY index must be in 0..5. Construction assumes the
  * character info, both models and the target are created successfully. The zone model's
@@ -126,7 +126,7 @@ void GravityChangeZone::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
 
     /* Draws a debug line 50 units against the selected gravity direction. The index
      * from the owner is used without a bounds check. */
-    Fn8040Vector3 direction = *fn_80293B60(m_params.gravity);
+    Vector3 direction = *fn_80293B60(m_params.gravity);
     fn_8040CE38(&direction, -50.0f);
     Line segment(m_charInfo->m_position, m_charInfo->m_position + direction);
 
@@ -142,7 +142,7 @@ void GravityChangeZone::CopyFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
 }
 
 void GravityChangeZone::UpdateModelMatrix() {
-    Fn8040Matrix34 matrix;
+    Matrix34 matrix;
 
     fn_8040C148(&matrix, &lbl_805E0720);
     fn_8040B59C(&matrix, m_charInfo->m_position);

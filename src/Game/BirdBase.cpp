@@ -116,8 +116,8 @@ void BirdBase::fn_801B6348(const UnkProbeIterator_80027374 &hit) {
     UnkProbeHit_8001E9BC *probeHit;
     UnkWorld_80021B08 *world = WorldSingleton::Instance();
     probeHit = hit.node->hit;
-    Fn8040Vector3 normal(*fn_800266D4(probeHit));
-    Fn8040Vector3 point(*fn_8001E9BC(probeHit));
+    Vector3 normal(*fn_800266D4(probeHit));
+    Vector3 point(*fn_8001E9BC(probeHit));
 
     if (field_0x10C.get() != 0 && fn_800C3ED4(world, hit.node)) {
         /* The payload is the hit's normal, which fn_802CAB54 and fn_802CAAF8 read from
@@ -128,7 +128,7 @@ void BirdBase::fn_801B6348(const UnkProbeIterator_80027374 &hit) {
     }
 }
 
-void BirdBase::SetPosition(const Fn8040Vector3 *position, const UnkRotation3 *rotation) {
+void BirdBase::SetPosition(const Vector3 *position, const UnkRotation3 *rotation) {
     TVehicleBase::SetPosition(position, rotation);
     m_model->fn_802C9000(position, rotation);
     field_0xA4 = m_position;
@@ -188,8 +188,8 @@ void BirdBase::Update(float dt) {
     }
 
     if (field_0x9C.Test(0)) {
-        Fn8040Vector3 position(field_0xA4);
-        Fn8040Vector3 movement(m_position - field_0xA4);
+        Vector3 position(field_0xA4);
+        Vector3 movement(m_position - field_0xA4);
         if (fn_801BFC28(this, &position, &movement, &field_0x114, 0, m_params->field_0x00)) {
             m_position = position;
             if (!fn_8000A950(dt)) {
@@ -285,7 +285,7 @@ void BirdBase::fn_802CB3F4(float dt) {
         break;
     case 1: {
         field_0x104.AttachAtPosition(&m_position);
-        Fn8040Vector3 point;
+        Vector3 point;
         field_0x104.GetPose(&point, 0, 0);
         if (fn_8040D1B4(&m_position, &point) < m_params->field_0x34 && field_0x100 != 0) {
             field_0xF8++;
@@ -316,7 +316,7 @@ void BirdBase::fn_802CB210(float dt) {
         field_0x9C.Reset(5);
         field_0x11C = 0.0f;
     } else if (m_params->field_0x58 >= 0.0f) {
-        Fn8040Vector3 point;
+        Vector3 point;
         field_0x104.GetPose(&point, 0, 0);
         if (fn_8040D1B4(&m_position, &point) < m_params->field_0x34) {
             field_0x9C.Reset(5);
@@ -358,8 +358,7 @@ void BirdBase::fn_802CAD60() {
 
 void BirdBase::fn_802CAD5C() {}
 
-void BirdBase::fn_802CAC14(float damage, const Fn8040Vector3 *position,
-                           const Fn8040Vector3 *direction) {
+void BirdBase::fn_802CAC14(float damage, const Vector3 *position, const Vector3 *direction) {
     int vibration = -1;
 
     if (damage >= 1.0f) {
@@ -390,7 +389,7 @@ void BirdBase::fn_802CAB54(AttackCallbackParam &param) {
     param.field_0x50 = damage;
 
     /* The payload is the hit normal that fn_801B6348 passes. */
-    const Fn8040Vector3 *normal = static_cast<const Fn8040Vector3 *>(param.field_0x58);
+    const Vector3 *normal = static_cast<const Vector3 *>(param.field_0x58);
     if (normal != 0) {
         float facing = -Dot(fn_8040CEE8(field_0x18), *normal);
         if (facing <= 0.0f) {
@@ -414,16 +413,15 @@ void BirdBase::fn_802CAAF8(AttackCallbackParam &param) {
         break;
     }
     /* The payload is the hit normal that fn_801B6348 passes. */
-    const Fn8040Vector3 *normal = static_cast<const Fn8040Vector3 *>(param.field_0x58);
+    const Vector3 *normal = static_cast<const Vector3 *>(param.field_0x58);
     if (normal != 0) {
         fn_802CA9F8(damage, &param.field_0x18, normal);
     }
 }
 
-void BirdBase::fn_802CA9F8(float damage, const Fn8040Vector3 *position,
-                           const Fn8040Vector3 *normal) {
+void BirdBase::fn_802CA9F8(float damage, const Vector3 *position, const Vector3 *normal) {
     /* The part of the flight direction along the hit normal. */
-    Fn8040Vector3 intoSurface;
+    Vector3 intoSurface;
     fn_8040F990(&intoSurface, 0, fn_8040CEE8(field_0x18), *normal);
     if (fn_8040CF2C(intoSurface) < 0.1f) {
         return;
@@ -455,7 +453,7 @@ void BirdBase::fn_802CA990(AttackCallbackParam &param) {
 }
 
 void BirdBase::fn_802CA898(float dt) {
-    Fn8040Vector3 forward(0.0f, 0.0f, -1.0f);
+    Vector3 forward(0.0f, 0.0f, -1.0f);
     forward = fn_8040D044(forward, m_rotation.z);
     forward = fn_8040D118(forward, m_rotation.x);
     forward = fn_8040D0AC(forward, m_rotation.y);
@@ -467,7 +465,7 @@ void BirdBase::fn_802CA898(float dt) {
 }
 
 void BirdBase::fn_802CA594(float dt) {
-    Fn8040Vector3 forward(0.0f, 0.0f, -1.0f);
+    Vector3 forward(0.0f, 0.0f, -1.0f);
     forward = fn_8040D044(forward, field_0xB0.z);
     forward = fn_8040D118(forward, field_0xB0.x);
     forward = fn_8040D0AC(forward, field_0xB0.y);
@@ -497,12 +495,12 @@ void BirdBase::fn_802CA594(float dt) {
         }
 
         bool attached = field_0x104.Advance(-field_0xBC.z * m_params->field_0x3C);
-        Fn8040Vector3 point;
-        Fn8040Vector3 pathForward;
-        Fn8040Vector3 pathUp;
+        Vector3 point;
+        Vector3 pathForward;
+        Vector3 pathUp;
         field_0x104.GetPose(&point, &pathForward, &pathUp);
         UnkRotation3 pathRotation = fn_8040F364(pathForward, pathUp);
-        Fn8040Vector3 offset(field_0xBC.x, field_0xBC.y, 0.0f);
+        Vector3 offset(field_0xBC.x, field_0xBC.y, 0.0f);
         offset = fn_8040D044(offset, pathRotation.z);
         offset = fn_8040D118(offset, pathRotation.x);
         offset = fn_8040D0AC(offset, pathRotation.y);
@@ -518,14 +516,14 @@ void BirdBase::fn_802CA594(float dt) {
     }
 }
 
-Fn8040Matrix34 BirdBase::fn_802CA4C0() {
+Matrix34 BirdBase::fn_802CA4C0() {
     field_0x104.AttachAtPosition(&m_position);
-    Fn8040Vector3 point;
-    Fn8040Vector3 forward;
-    Fn8040Vector3 up;
+    Vector3 point;
+    Vector3 forward;
+    Vector3 up;
     field_0x104.GetPose(&point, &forward, &up);
     UnkRotation3 rotation = fn_8040F364(forward, up);
-    Fn8040Matrix34 frame = lbl_805E0720;
+    Matrix34 frame = lbl_805E0720;
     fn_8040B848(&frame, rotation.y);
     fn_8040B884(&frame, rotation.x);
     fn_8040B80C(&frame, rotation.z);
@@ -534,8 +532,8 @@ Fn8040Matrix34 BirdBase::fn_802CA4C0() {
 
 void BirdBase::fn_802CA378() {
     field_0x9C.Set(0xA);
-    Fn8040Matrix34 toPath(fn_802CA4C0());
-    Fn8040Vector3 point;
+    Matrix34 toPath(fn_802CA4C0());
+    Vector3 point;
     field_0x104.GetPose(&point, 0, 0);
     field_0xBC = m_position - point;
     field_0xBC = fn_8040B67C(toPath, field_0xBC);
@@ -543,14 +541,14 @@ void BirdBase::fn_802CA378() {
     fn_8040B848(&toPath, m_rotation.y);
     fn_8040B884(&toPath, m_rotation.x);
     fn_8040B80C(&toPath, m_rotation.z);
-    field_0xB0 = fn_8040F364(toPath * Fn8040Vector3(0.0f, 0.0f, -1.0f),
-                             toPath * Fn8040Vector3(0.0f, 1.0f, 0.0f));
+    field_0xB0 =
+        fn_8040F364(toPath * Vector3(0.0f, 0.0f, -1.0f), toPath * Vector3(0.0f, 1.0f, 0.0f));
 }
 
 void BirdBase::fn_802CA2C0() {
-    Fn8040Vector3 point;
+    Vector3 point;
     field_0x104.GetPose(&point, 0, 0);
-    Fn8040Vector3 offset;
+    Vector3 offset;
     offset = m_position - point;
     if (fn_8040CF50(offset) > m_params->field_0x38) {
         m_position = fn_8040CEE8(offset) * m_params->field_0x38 + point;
@@ -559,7 +557,7 @@ void BirdBase::fn_802CA2C0() {
 
 void BirdBase::fn_802CA11C(float dt) {
     if (field_0x9C.Test(0xA)) {
-        Fn8040Vector3 toward(-field_0xBC.x, -field_0xBC.y, 0.0f);
+        Vector3 toward(-field_0xBC.x, -field_0xBC.y, 0.0f);
         toward = fn_8040CEE8(toward) * field_0xF0;
         AddVector(&field_0xD4, toward);
         if (fn_8040CF2C(field_0xD4) > m_params->field_0x0C * m_params->field_0x0C) {
@@ -567,9 +565,9 @@ void BirdBase::fn_802CA11C(float dt) {
         }
     } else {
         field_0x104.AttachAtPosition(&m_position);
-        Fn8040Vector3 point;
+        Vector3 point;
         field_0x104.GetPose(&point, 0, 0);
-        Fn8040Vector3 toward;
+        Vector3 toward;
         toward = point - m_position;
         toward = fn_8040CEE8(toward) * field_0xF0;
         AddVector(&field_0x24, toward);
@@ -581,11 +579,11 @@ void BirdBase::fn_802CA11C(float dt) {
 
 void BirdBase::fn_802C98F4(float dt) {
     if (field_0x9C.Test(0xA)) {
-        Fn8040Vector3 forward;
-        Fn8040Vector3 up;
+        Vector3 forward;
+        Vector3 up;
         field_0x104.GetPose(0, &forward, &up);
         UnkRotation3 pathRotation = fn_8040F364(forward, up);
-        Fn8040Matrix34 frame = lbl_805E0720;
+        Matrix34 frame = lbl_805E0720;
         fn_8040B848(&frame, pathRotation.y);
         fn_8040B884(&frame, pathRotation.x);
         fn_8040B80C(&frame, pathRotation.z);
@@ -602,10 +600,10 @@ void BirdBase::fn_802C98F4(float dt) {
         if (field_0x9C.Test(7)) {
             UnkRotation3 level(0.0f, 0.0f, 0.0f);
             fn_8040E970(&level);
-            Fn8040Vector3 heading(0.0f, 0.0f, -1.0f);
+            Vector3 heading(0.0f, 0.0f, -1.0f);
             heading = fn_8040D118(heading, field_0xB0.x);
             heading = fn_8040D0AC(heading, field_0xB0.y);
-            float angle = fn_80015D68(Dot(heading, Fn8040Vector3(0.0f, 0.0f, -1.0f)));
+            float angle = fn_80015D68(Dot(heading, Vector3(0.0f, 0.0f, -1.0f)));
             float t = DegreesToRadians(m_params->field_0x30) / angle;
             if (t > 0.5f) {
                 t = 0.5f;
@@ -616,7 +614,7 @@ void BirdBase::fn_802C98F4(float dt) {
         if (field_0x9C.Test(6)) {
             float yLimit = fn_8000AB90(m_params->field_0x2C);
             float xLimit = fn_8000AB90(m_params->field_0x28);
-            Fn8040Vector2 unused(0.0f, 0.0f);
+            Vector2 unused(0.0f, 0.0f);
             fn_8040E988(&unused);
             if (field_0xB0.x > xLimit) {
                 field_0xB0.x = xLimit;
@@ -633,28 +631,28 @@ void BirdBase::fn_802C98F4(float dt) {
         fn_8040B848(&frame, field_0xB0.y);
         fn_8040B884(&frame, field_0xB0.x);
         fn_8040B80C(&frame, field_0xB0.z);
-        m_rotation = fn_8040F364(frame * Fn8040Vector3(0.0f, 0.0f, -1.0f),
-                                 frame * Fn8040Vector3(0.0f, 1.0f, 0.0f));
+        m_rotation =
+            fn_8040F364(frame * Vector3(0.0f, 0.0f, -1.0f), frame * Vector3(0.0f, 1.0f, 0.0f));
     } else if (field_0x104.IsAttached()) {
-        Fn8040Vector3 forward;
-        Fn8040Vector3 up;
+        Vector3 forward;
+        Vector3 up;
         field_0x104.GetPose(0, &forward, &up);
         UnkRotation3 pathRotation = fn_8040F364(forward, up);
-        Fn8040Matrix34 frame = lbl_805E0720;
+        Matrix34 frame = lbl_805E0720;
         fn_8040B848(&frame, pathRotation.y);
         fn_8040B884(&frame, pathRotation.x);
         fn_8040B80C(&frame, pathRotation.z);
 
-        Fn8040Matrix34 local(fn_8040BEF8(&frame));
+        Matrix34 local(fn_8040BEF8(&frame));
         fn_8040B848(&local, m_rotation.y);
         fn_8040B884(&local, m_rotation.x);
         fn_8040B80C(&local, m_rotation.z);
         UnkRotation3 rotation(0.0f, 0.0f, 0.0f);
-        rotation = fn_8040F364(local * Fn8040Vector3(0.0f, 0.0f, -1.0f),
-                               local * Fn8040Vector3(0.0f, 1.0f, 0.0f));
+        rotation =
+            fn_8040F364(local * Vector3(0.0f, 0.0f, -1.0f), local * Vector3(0.0f, 1.0f, 0.0f));
 
         if (field_0x9C.Test(1)) {
-            Fn8040Vector2 turn(0.0f, 0.0f);
+            Vector2 turn(0.0f, 0.0f);
             fn_8040E988(&turn);
             if (!fn_8000A950(field_0xE0.x)) {
                 turn.y = dt * (-field_0xE0.x * m_params->field_0x24);
@@ -668,15 +666,15 @@ void BirdBase::fn_802C98F4(float dt) {
             if (0.0f != turn.y) {
                 fn_8040B848(&local, turn.y);
             }
-            rotation = fn_8040F364(local * Fn8040Vector3(0.0f, 0.0f, -1.0f),
-                                   local * Fn8040Vector3(0.0f, 1.0f, 0.0f));
+            rotation =
+                fn_8040F364(local * Vector3(0.0f, 0.0f, -1.0f), local * Vector3(0.0f, 1.0f, 0.0f));
         }
 
         if (field_0x9C.Test(7)) {
             UnkRotation3 level(0.0f, 0.0f, 0.0f);
             fn_8040E970(&level);
-            Fn8040Vector3 heading(fn_8040B67C(local, Fn8040Vector3(0.0f, 0.0f, -1.0f)));
-            float angle = fn_80015D68(Dot(heading, Fn8040Vector3(0.0f, 0.0f, -1.0f)));
+            Vector3 heading(fn_8040B67C(local, Vector3(0.0f, 0.0f, -1.0f)));
+            float angle = fn_80015D68(Dot(heading, Vector3(0.0f, 0.0f, -1.0f)));
             float t = DegreesToRadians(m_params->field_0x30) / angle;
             if (t > 0.5f) {
                 t = 0.5f;
@@ -691,7 +689,7 @@ void BirdBase::fn_802C98F4(float dt) {
         if (field_0x9C.Test(6)) {
             float yLimit = fn_8000AB90(m_params->field_0x2C);
             float xLimit = fn_8000AB90(m_params->field_0x28);
-            Fn8040Vector2 correction(0.0f, 0.0f);
+            Vector2 correction(0.0f, 0.0f);
             fn_8040E988(&correction);
             if (rotation.x > xLimit) {
                 correction.x = -(rotation.x - xLimit);
@@ -711,9 +709,9 @@ void BirdBase::fn_802C98F4(float dt) {
             }
         }
 
-        Fn8040Matrix34 world(fn_8001E044(frame, local));
-        m_rotation = fn_8040F364(world * Fn8040Vector3(0.0f, 0.0f, -1.0f),
-                                 world * Fn8040Vector3(0.0f, 1.0f, 0.0f));
+        Matrix34 world(fn_8001E044(frame, local));
+        m_rotation =
+            fn_8040F364(world * Vector3(0.0f, 0.0f, -1.0f), world * Vector3(0.0f, 1.0f, 0.0f));
     }
 }
 

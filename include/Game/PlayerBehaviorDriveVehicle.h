@@ -71,7 +71,7 @@ class DriveVehicle : public Behavior {
 
   private:
     void fn_8007E51C();
-    void fn_8007E28C(Fn8040Vector3 *outPos, UnkRotation3 *outRot);
+    void fn_8007E28C(Vector3 *outPos, UnkRotation3 *outRot);
     void fn_8007E124();
     void fn_8007DDA4();
     void fn_8007DC60();
@@ -79,7 +79,7 @@ class DriveVehicle : public Behavior {
     /* 0x1C */ int m_state;
     /* 0x20 */ UnkBitFlags_80014E04 m_flags;
     /* 0x24 */ float m_timer;
-    /* 0x28 */ Fn8040Vector3 m_startPos;
+    /* 0x28 */ Vector3 m_startPos;
     /* 0x34 */ UnkRotation3 m_startRot;
     /* 0x40 */ boost::weak_ptr<Vehicle::TVehicleBase> m_vehicle;
 };

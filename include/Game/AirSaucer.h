@@ -30,7 +30,7 @@ class UnkObject_803345C4 {
 
     /* Copies the cached position, forward and up vectors when attached; each output pointer may
      * be null (AirSaucer passes null for two of them at USA (GUPE8P) 0x801B187C). */
-    void GetPose(Fn8040Vector3 *position, Fn8040Vector3 *forward, Fn8040Vector3 *up) const;
+    void GetPose(Vector3 *position, Vector3 *forward, Vector3 *up) const;
     /* Moves along the attached path by distance and recomputes the pose. Returns false when no
      * path is attached or when fn_8001C91C reports the end of the path, and true while the
      * follower is still on it (AirSaucer keeps updating its pose while this is true). */
@@ -39,7 +39,7 @@ class UnkObject_803345C4 {
      * 0x80000 set. Returns false when none is found, otherwise the result of Advance(0.0f), so a
      * false result can still leave the follower attached. Both pointers must be valid: they are
      * passed on to fn_8001CDA0 without a null test. */
-    bool AttachNearest(const Fn8040Vector3 *position, const Fn8040Vector3 *direction);
+    bool AttachNearest(const Vector3 *position, const Vector3 *direction);
 
     /* 0x0 */ boost::scoped_ptr<Impl> m_impl;
 
@@ -67,7 +67,7 @@ class AirSaucer : public TVehicleBase {
     /* After TVehicleBase's: places m_model, clears field_0x18, copies m_position to field_0x64
      * and m_rotation to field_0x118, resets both quaternions, sets field_0x148 5 units above
      * m_position and sets bit 6 of field_0x144. */
-    virtual void SetPosition(const Fn8040Vector3 *position, const UnkRotation3 *rotation);
+    virtual void SetPosition(const Vector3 *position, const UnkRotation3 *rotation);
     /* Sets both floats of the object at 0x98 to 10 (fn_801B6570, fn_801B6504), builds m_model
      * and m_attack, sets up the resources and the attack part and installs fn_801B0CD4 as the
      * CharaColliMove callback. */
@@ -112,7 +112,7 @@ class AirSaucer : public TVehicleBase {
      * (squared length below 0.1). Otherwise damage is scaled by the speed (field_0x18's length /
      * 200, at most 3) and by how directly the saucer moves into the surface, and passed to
      * fn_801AFA1C. */
-    void fn_801AF7B8(float damage, const Fn8040Vector3 *position, const Fn8040Vector3 *normal);
+    void fn_801AF7B8(float damage, const Vector3 *position, const Vector3 *normal);
     /* The second callback of m_attack: a crash with damage 1, or 2 when the result
      * (param.field_0x54) is 1, at param.field_0x18 against the vector at param.field_0x58 when
      * that is set. */
@@ -125,7 +125,7 @@ class AirSaucer : public TVehicleBase {
      * subtracts it (rounded down) from the float of the object at 0x98, sets field_0x15C to 2 and
      * plays sound 0x2048 (rider vibration 4); damage above 0.3 gives rider vibration 1. The
      * vibration goes to the rider, when there is one, through fn_8034DF48. */
-    void fn_801AFA1C(float damage, const Fn8040Vector3 *position, const Fn8040Vector3 *direction);
+    void fn_801AFA1C(float damage, const Vector3 *position, const Vector3 *direction);
     /* Creates m_attack with fn_801AF940 and fn_801AF8E8 as its callbacks (fn_801C08F0). */
     void fn_801AFB50();
     /* Replaces m_model with a new model of the description in AirSaucer.cpp and passes the matrix
@@ -139,7 +139,7 @@ class AirSaucer : public TVehicleBase {
     bool fn_801B03A8(float dt);
     void fn_801B04AC(float dt);
     void fn_801B05FC(float dt);
-    void fn_801B073C(float dt, const Fn8040Vector3 *input);
+    void fn_801B073C(float dt, const Vector3 *input);
     void fn_801B0910(float dt);
     void fn_801B0B64(float dt);
     /* The CharaColliMove callback: moves the rider (args.field_0x4) with the saucer and, unless
@@ -163,19 +163,19 @@ class AirSaucer : public TVehicleBase {
     /* 0x0CC */ UnkWeaponModel_800631FC *m_model;
     /* 0x0D0 */ UnkVehicleAttack_801B4EBC field_0xD0;
     /* 0x0D4 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> m_attack;
-    /* 0x0DC */ Fn8040Vector3 field_0xDC;
-    /* 0x0E8 */ Fn8040Vector3 field_0xE8;
-    /* 0x0F4 */ Fn8040Vector3 field_0xF4;
+    /* 0x0DC */ Vector3 field_0xDC;
+    /* 0x0E8 */ Vector3 field_0xE8;
+    /* 0x0F4 */ Vector3 field_0xF4;
     /* 0x100 */ float field_0x100;
     /* 0x104 */ float field_0x104;
     /* 0x108 */ float field_0x108;
     /* Cleared at the end of each update; AccelerateInputCommand adds its vector. */
-    /* 0x10C */ Fn8040Vector3 field_0x10C;
+    /* 0x10C */ Vector3 field_0x10C;
     /* 0x118 */ UnkRotation3 field_0x118;
-    /* 0x124 */ Fn8040Vector4 field_0x124;
-    /* 0x134 */ Fn8040Vector4 field_0x134;
+    /* 0x124 */ Quat field_0x124;
+    /* 0x134 */ Quat field_0x134;
     /* 0x144 */ UnkBitFlags_80014E04 field_0x144;
-    /* 0x148 */ Fn8040Vector3 field_0x148;
+    /* 0x148 */ Vector3 field_0x148;
     /* 0x154 */ float field_0x154;
     /* 0x158 */ u8 field_0x158[0x15C - 0x158];
     /* Set to 2 by a hit that does damage; counts down in Update. */

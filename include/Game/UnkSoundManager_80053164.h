@@ -67,7 +67,7 @@ extern "C" {
  * slot: the second call renews the first's sound and starts none. While bit 1 of field_0x14 is set,
  * fn_801D5A64 finds no slot for ids outside 0xE000 to 0xE009, so a new sound is tried. Every caller
  * passes 0, so the renewal is not used. The weapons pass ids from 0x2000 upwards. */
-bool fn_801D54F4(UnkSoundManager_80053164 *manager, u16 id, const Fn8040Vector3 *position,
+bool fn_801D54F4(UnkSoundManager_80053164 *manager, u16 id, const Vector3 *position,
                  const void *owner, u16 arg4);
 /* Another way to play sound id: gets an object from fn_801D5B74 (with 0 for its last two
  * arguments), passes it to fn_801D9780 and stores arg2 as its byte at 0x6 and owner as its word at
@@ -85,7 +85,7 @@ bool fn_801D560C(UnkSoundManager_80053164 *manager, u16 id, int arg2, const void
  * fn_801D9714, and stores arg5 as its byte at 0x6 and owner as its word at 0x18. arg4 to arg6 are
  * not understood. arg5 is wider than a byte: ElecFan converts a computed value to a signed byte
  * and sign-extends it when it passes it (the width is otherwise unknown). */
-bool fn_801D53C4(UnkSoundManager_80053164 *manager, u16 id, const Fn8040Vector3 *position,
+bool fn_801D53C4(UnkSoundManager_80053164 *manager, u16 id, const Vector3 *position,
                  const void *owner, u16 arg4, int arg5, s16 arg6);
 /* Plays sound 0xE00B through fn_801D5B74 and returns whether it started (behaviour inferred; the
  * RING gadget calls it when a ring is collected). It returns false without playing while the
@@ -189,7 +189,7 @@ UnkSound_801D9888 *fn_801D5A64(UnkSoundManager_80053164 *manager, u16 id, const 
  * fn_801D9BCC. The priority becomes 0 when the record's byte at 0xF is 10, otherwise one more than
  * the larger of that byte and the priority given. */
 UnkSound_801D9888 *fn_801D5B74(UnkSoundManager_80053164 *manager, u16 id, u8 priority,
-                               const Fn8040Vector3 *position);
+                               const Vector3 *position);
 /* Updates the slots (behaviour from its body): calls fn_801D844C of field_0x8 (when not null)
  * and returns when field_0x10 is 2. Otherwise it calls fn_801D898C of each slot with a record,
  * skipping in mode 1 those whose id is not allowed; while bit 1 of field_0x14 is set, a slot whose

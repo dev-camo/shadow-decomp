@@ -22,8 +22,8 @@ struct UnkFixEye2Segment_801C0F90 {
      * pointer's destructor (measured). */
     ~UnkFixEye2Segment_801C0F90() {}
 
-    /* 0x00 */ Fn8040Vector3 field_0x0;
-    /* 0x0C */ Fn8040Vector3 field_0xC;
+    /* 0x00 */ Vector3 field_0x0;
+    /* 0x0C */ Vector3 field_0xC;
     /* 0x18 */ float field_0x18;
 };
 CHECK_SIZEOF(UnkFixEye2Segment_801C0F90, 0x1C);

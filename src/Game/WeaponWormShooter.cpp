@@ -47,7 +47,7 @@ class WormShooterBase : public Weapon::WeaponLockonBase {
                     const UnkWeaponModelDesc_8006465C *wormModel);
     virtual ~WormShooterBase();
     /* Forwards field_0x1C unchecked after construction; requires a live model. */
-    virtual void fn_8005CFF0(const Fn8040Vector3 *position, const UnkRotation3 *rotation);
+    virtual void fn_8005CFF0(const Vector3 *position, const UnkRotation3 *rotation);
     /* Advances the base lock-on weapon and the field_0x1C model by dt, updates lock-on tracking
      * from frame 0 with range fn_80051AC8(field_0x14) and advances the lock-on timer. Then it
      * passes the worms already fired (the first field_0x40) to fn_80063154, places the next ones
@@ -76,24 +76,24 @@ class WormShooterBase : public Weapon::WeaponLockonBase {
     static Weapon::Item *CreateItem();
     static void Finalize();
     static void Initialize();
-    static void PlayShotSoundAt(const Fn8040Matrix34 *matrix);
+    static void PlayShotSoundAt(const Matrix34 *matrix);
 
     static Weapon::WeaponBase *CreateWide(const boost::weak_ptr<CharInfo> &owner);
     static Weapon::Item *CreateItemWide();
     static void FinalizeWide();
     static void InitializeWide();
-    static void PlayShotSoundAtWide(const Fn8040Matrix34 *matrix);
+    static void PlayShotSoundAtWide(const Matrix34 *matrix);
 
     static Weapon::WeaponBase *CreateBig(const boost::weak_ptr<CharInfo> &owner);
     static Weapon::Item *CreateItemBig();
     static void FinalizeBig();
     static void InitializeBig();
-    static void PlayShotSoundAtBig(const Fn8040Matrix34 *matrix);
+    static void PlayShotSoundAtBig(const Matrix34 *matrix);
 
     /* Plays sound 0x2021 at matrix's translation (requiring a non-null matrix and a live sound
      * manager from UnkSoundManagerSingleton_80053164::Instance()). kind and owner are not
      * used. */
-    static void PlayShotSound(int kind, const Fn8040Matrix34 *matrix,
+    static void PlayShotSound(int kind, const Matrix34 *matrix,
                               const boost::weak_ptr<CharInfo> &owner);
 
     static const char *s_name;
@@ -223,7 +223,7 @@ WormShooterBase::~WormShooterBase() {
     }
 }
 
-void WormShooterBase::fn_8005CFF0(const Fn8040Vector3 *position, const UnkRotation3 *rotation) {
+void WormShooterBase::fn_8005CFF0(const Vector3 *position, const UnkRotation3 *rotation) {
     WeaponLockonBase::fn_8005CFF0(position, rotation);
     fn_800632E8(field_0x1C, position, rotation);
 }
@@ -243,7 +243,7 @@ void WormShooterBase::Update(float dt) {
         fn_80063154(m_worms[i]);
     }
     for (; i < ready; i++) {
-        Fn8040Matrix34 *matrix = fn_80063234(field_0x1C, i + 1);
+        Matrix34 *matrix = fn_80063234(field_0x1C, i + 1);
         fn_800632C4(m_worms[i], matrix);
         fn_80063130(m_worms[i]);
     }
@@ -255,7 +255,7 @@ void WormShooterBase::Update(float dt) {
 
 float WormShooterBase::fn_80276BE4(const boost::shared_ptr<Weapon::LockonTarget> &target,
                                    int frameIndex) {
-    Fn8040Matrix34 *matrix = fn_80063234(field_0x1C, frameIndex + 1);
+    Matrix34 *matrix = fn_80063234(field_0x1C, frameIndex + 1);
     field_0x40 = frameIndex + 1;
     fn_80051C34(field_0x14, fn_800690E4(this, matrix, target));
     PlayShotSound(field_0x14, matrix, GetOwner());
@@ -267,12 +267,12 @@ void WormShooterBase::fn_80276BB4() {
     fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0x2020, 0, 0);
 }
 
-void WormShooterBase::PlayShotSound(int kind, const Fn8040Matrix34 *matrix,
+void WormShooterBase::PlayShotSound(int kind, const Matrix34 *matrix,
                                     const boost::weak_ptr<CharInfo> &owner) {
     (void)kind;
     (void)owner;
     /* fn_8040FB08 only reads matrix's translation column (USA 0x8040FB08). */
-    Fn8040Vector3 position(fn_8040FB08(const_cast<Fn8040Matrix34 *>(matrix)));
+    Vector3 position(fn_8040FB08(const_cast<Matrix34 *>(matrix)));
     fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x2021, &position, 0, 1);
 }
 
@@ -300,7 +300,7 @@ Weapon::Item *WormShooterBase::CreateItem() {
     return new Weapon::Item(&s_itemModel);
 }
 
-void WormShooterBase::PlayShotSoundAt(const Fn8040Matrix34 *matrix) {
+void WormShooterBase::PlayShotSoundAt(const Matrix34 *matrix) {
     PlayShotSound(kWormShooterType, matrix, lbl_805EF980);
 }
 
@@ -328,7 +328,7 @@ Weapon::Item *WormShooterBase::CreateItemWide() {
     return new Weapon::Item(&s_itemModelWide);
 }
 
-void WormShooterBase::PlayShotSoundAtWide(const Fn8040Matrix34 *matrix) {
+void WormShooterBase::PlayShotSoundAtWide(const Matrix34 *matrix) {
     PlayShotSound(kWideWormShooterType, matrix, lbl_805EF980);
 }
 
@@ -356,7 +356,7 @@ Weapon::Item *WormShooterBase::CreateItemBig() {
     return new Weapon::Item(&s_itemModelBig);
 }
 
-void WormShooterBase::PlayShotSoundAtBig(const Fn8040Matrix34 *matrix) {
+void WormShooterBase::PlayShotSoundAtBig(const Matrix34 *matrix) {
     PlayShotSound(kBigWormShooterType, matrix, lbl_805EF980);
 }
 

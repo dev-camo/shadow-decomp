@@ -25,7 +25,7 @@ class SatelliteLaser : public Weapon::WeaponLockonBase {
   public:
     SatelliteLaser(const boost::weak_ptr<CharInfo> &owner, int lockonType, int weaponType);
     virtual ~SatelliteLaser();
-    virtual void fn_8005CFF0(const Fn8040Vector3 *position, const UnkRotation3 *rotation);
+    virtual void fn_8005CFF0(const Vector3 *position, const UnkRotation3 *rotation);
     virtual void Update(float dt);
     virtual void fn_80276BB4();
     virtual float fn_80276BE4(const boost::shared_ptr<Weapon::LockonTarget> &target,
@@ -80,7 +80,7 @@ SatelliteLaser::~SatelliteLaser() {
  * in the constructor) and usable model frame storage (frame 1 in Update; in fn_80276BE4, a
  * nonnegative frameIndex and usable storage for that frame, including frame 0 when fn_80063234
  * falls back to it). */
-void SatelliteLaser::fn_8005CFF0(const Fn8040Vector3 *position, const UnkRotation3 *rotation) {
+void SatelliteLaser::fn_8005CFF0(const Vector3 *position, const UnkRotation3 *rotation) {
     Weapon::WeaponBase::fn_8005CFF0(position, rotation);
     fn_800632E8(field_0x1C, position, rotation);
 }

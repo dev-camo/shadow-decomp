@@ -99,11 +99,11 @@ class Grind : public Behavior {
     bool fn_80081080();
 
   public:
-    /* 0x1C */ Fn8040Vector3 m_offset;
-    /* 0x28 */ Fn8040Vector3 m_up;
-    /* 0x34 */ Fn8040Vector3 m_forward;
-    /* 0x40 */ Fn8040Vector3 m_switchTargetPos;
-    /* 0x4C */ Fn8040Vector3 m_switchStartPos;
+    /* 0x1C */ Vector3 m_offset;
+    /* 0x28 */ Vector3 m_up;
+    /* 0x34 */ Vector3 m_forward;
+    /* 0x40 */ Vector3 m_switchTargetPos;
+    /* 0x4C */ Vector3 m_switchStartPos;
     /* 0x58 */ UnkHandle_800ABCE8 m_rail;
     /* 0x60 */ float m_switchTimer;
     /* 0x64 */ float m_speed;

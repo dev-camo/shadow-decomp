@@ -34,7 +34,7 @@ class LockonTargetList {
     void PruneExpired();
     void Clear();
     int Count();
-    void UpdateMarks(const Fn8040Vector3 &offset);
+    void UpdateMarks(const Vector3 &offset);
     void UnkDeadStripped_8006072C();
 
     /* 0x00 */ std::vector<boost::shared_ptr<LockonTarget> > m_targets;
@@ -90,7 +90,7 @@ class LockonBaseImpl {
     void TickLockon(float dt);
     void Reset();
     int GetTargetCount();
-    void SetSearchRay(Fn8040Matrix34 *matrix, float range);
+    void SetSearchRay(Matrix34 *matrix, float range);
     void SetDebugColor(const UnkDebugColor_802E0E84 &color);
     void DefaultSearch();
 
@@ -153,7 +153,7 @@ bool LockonTarget::fn_80061110() {
  * 0x80060810) while still emitting the global out-of-line definition at 0x800610B4 for external
  * callers. */
 #pragma auto_inline on
-void LockonTarget::fn_800610B4(const Fn8040Vector3 &offset) {
+void LockonTarget::fn_800610B4(const Vector3 &offset) {
     if (field_0x8 != 0) {
         if (!fn_8004EAC0(field_0x8)) {
             field_0x8 = 0;
@@ -254,7 +254,7 @@ int LockonTargetList::Count() {
     return m_targets.size();
 }
 
-void LockonTargetList::UpdateMarks(const Fn8040Vector3 &offset) {
+void LockonTargetList::UpdateMarks(const Vector3 &offset) {
     for (std::vector<boost::shared_ptr<LockonTarget> >::iterator it = m_targets.begin();
          it != m_targets.end(); ++it) {
         (*it)->fn_800610B4(offset);
@@ -365,7 +365,7 @@ void LockonBaseImpl::TickLockon(float dt) {
         m_targets.Clear();
     }
 
-    Fn8040Vector3 ownerPos;
+    Vector3 ownerPos;
     m_owner->fn_8005CF90(&ownerPos, 0);
     m_targets.UpdateMarks(ownerPos);
 }
@@ -379,9 +379,9 @@ int LockonBaseImpl::GetTargetCount() {
     return m_targets.Count();
 }
 
-void LockonBaseImpl::SetSearchRay(Fn8040Matrix34 *matrix, float range) {
+void LockonBaseImpl::SetSearchRay(Matrix34 *matrix, float range) {
     m_ray.start = fn_8040FB08(matrix);
-    m_ray.end = fn_8040B67C(*matrix, Fn8040Vector3(0.0f, 0.0f, range));
+    m_ray.end = fn_8040B67C(*matrix, Vector3(0.0f, 0.0f, range));
     m_range = range;
 }
 
@@ -392,7 +392,7 @@ void LockonBaseImpl::SetDebugColor(const UnkDebugColor_802E0E84 &color) {
 void LockonBaseImpl::DefaultSearch() {
     boost::shared_ptr<TargetSearchList> searchList;
     searchList.reset(UnkTargetManagerSingleton_80060058::Instance()->CreateSearchList());
-    Fn8040Vector3 dir = fn_8040CEE8(m_ray.end - m_ray.start);
+    Vector3 dir = fn_8040CEE8(m_ray.end - m_ray.start);
     searchList.get()->KeepFlags(0x1800);
     /* cos(20 degrees): keep targets within a 20-degree cone about the search ray. */
     searchList.get()->KeepInCone(m_ray.start, dir, 0.93969f);
@@ -467,7 +467,7 @@ void WeaponLockonBase::fn_8005F878(int count) {
     m_impl->AddFiredCount(count);
 }
 
-void WeaponLockonBase::fn_8005F854(Fn8040Matrix34 *matrix, float range) {
+void WeaponLockonBase::fn_8005F854(Matrix34 *matrix, float range) {
     m_impl.get()->SetSearchRay(matrix, range);
 }
 

@@ -133,13 +133,13 @@ GadgetTypeInfo lbl_8054E85C = {
 static void fn_8028821C(_stMtnCallbackParam *data) {
     float angleX = 0.0f;
     float angleY = angleX;
-    Fn8040Matrix34 node;
+    Matrix34 node;
     fn_80016370(&node, data->matrix);
     GunBigfoot *bigfoot = static_cast<GunBigfoot *>(data->argument);
     if (bigfoot != NULL && bigfoot->field_0x2A2) {
-        Fn8040Vector3 local(fn_8040B67C(fn_8040BEF8(&node), bigfoot->fn_802883DC()));
-        Fn8040Vector3 direction(fn_8040CEE8(local));
-        Fn8040Vector2 angles = fn_8040F760(direction);
+        Vector3 local(fn_8040B67C(fn_8040BEF8(&node), bigfoot->fn_802883DC()));
+        Vector3 direction(fn_8040CEE8(local));
+        Vector2 angles = fn_8040F760(direction);
         angleX = angles.x;
         angleY = angles.y;
         if (!bigfoot->field_0x2A0) {
@@ -166,7 +166,7 @@ static void fn_8028821C(_stMtnCallbackParam *data) {
     bigfoot->field_0x2A4.y = fn_8012773C(angleY, bigfoot->field_0x2A4.y, rate);
     bigfoot->field_0x2A4.x = fn_8012773C(angleX, bigfoot->field_0x2A4.x, rate);
     bigfoot->field_0x2A4.z = fn_8012773C(0.0f, bigfoot->field_0x2A4.z, rate);
-    Fn8040Matrix34 turn;
+    Matrix34 turn;
     fn_8040B6F8(&turn);
     fn_8001E070(&turn, &bigfoot->field_0x2A4, 1);
     fn_8040BAC4(&node, turn);
@@ -260,9 +260,9 @@ void GunBigfoot::fn_801A7FA0() {
 
 void GunBigfoot::fn_801A84DC() {
     EnemyStatusCommon::fn_801A84DC();
-    Fn8040Vector3 velocity(0.0f, 40.0f, 0.0f);
+    Vector3 velocity(0.0f, 40.0f, 0.0f);
     int weaponType = m_setData.weaponType;
-    fn_80221BA8(*fn_8017C690(this) + Fn8040Vector3(0.0f, 30.0f, 0.0f), *fn_8017C684(this), velocity,
+    fn_80221BA8(*fn_8017C690(this) + Vector3(0.0f, 30.0f, 0.0f), *fn_8017C684(this), velocity,
                 s_weaponKinds[weaponType], -1);
 }
 
@@ -326,11 +326,11 @@ void GunBigfoot::fn_80287AB4() {
 }
 
 void GunBigfoot::fn_802879A0() {
-    Fn8040Matrix34 *frame = fn_8019448C(0xC9F);
+    Matrix34 *frame = fn_8019448C(0xC9F);
     if (frame) {
-        Fn8040Vector3 position;
+        Vector3 position;
         fn_8040FAA0(&position, frame);
-        Fn8040Vector3 direction(0.0f, 0.0f, -1.0f);
+        Vector3 direction(0.0f, 0.0f, -1.0f);
         direction = fn_8040B618(*frame, direction);
         UnkParams_80051D10 params(boost::weak_ptr<CharInfo>(fn_8017D014(m_enemy)), 1, position,
                                   direction, lbl_805E07A0);
@@ -340,11 +340,11 @@ void GunBigfoot::fn_802879A0() {
 }
 
 void GunBigfoot::fn_802875D8() {
-    Fn8040Matrix34 *frame = fn_8019448C(field_0x29C + 0xCD0);
+    Matrix34 *frame = fn_8019448C(field_0x29C + 0xCD0);
     if (frame) {
-        Fn8040Vector3 position;
+        Vector3 position;
         fn_8040FAA0(&position, frame);
-        Fn8040Vector3 direction(0.0f, 0.0f, -1.0f);
+        Vector3 direction(0.0f, 0.0f, -1.0f);
         direction = fn_8040B618(*frame, direction);
         boost::shared_ptr<Weapon::LockonTarget> target =
             boost::shared_ptr<Weapon::LockonTarget>(new Weapon::LockonTarget());

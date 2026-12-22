@@ -86,7 +86,7 @@ ElecCoreWall::ElecCoreWall(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadge
 
     boost::shared_ptr<CharaColliBase> probe = fn_800C7C34(
         WorldSingleton::Instance(), boost::weak_ptr<CharInfo>(m_charInfo),
-        Fn8040Vector3(900.0f, 1000.0f, 750.0f), 0x40000, 10, 0, &lbl_805E07A0, &lbl_805E07B8, 0);
+        Vector3(900.0f, 1000.0f, 750.0f), 0x40000, 10, 0, &lbl_805E07A0, &lbl_805E07B8, 0);
     m_handle = fn_8015B8C4(probe);
 
     m_handle->field_0x0 =

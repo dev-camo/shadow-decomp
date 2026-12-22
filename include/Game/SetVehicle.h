@@ -57,7 +57,7 @@ class SetVehicleTask : public Gadget {
 
     /* 0x30 */ Vehicle::VehicleTask *m_vehicle;
     /* 0x34 */ s32 m_vehicleType; /* the "Vehicle" parameter */
-    /* 0x38 */ Fn8040Vector3 m_position;
+    /* 0x38 */ Vector3 m_position;
     /* 0x44 */ UnkRotation3 m_rotation;
     /* Built for m_position; the vehicle is not created while fn_80039EDC is true for it. */
     /* 0x50 */ boost::shared_ptr<TBlockManage::forBlockCheck> m_idList;

@@ -32,7 +32,7 @@ UnkBulletModel_8005930C::~UnkBulletModel_8005930C() {
     }
 }
 
-extern "C" RwMatrix fn_800591F0(const Fn8040Matrix34 &matrix) {
+extern "C" RwMatrix fn_800591F0(const Matrix34 &matrix) {
     RwMatrix result;
     result.right.x = matrix.values[0][0];
     result.right.y = matrix.values[1][0];
@@ -56,7 +56,7 @@ void UnkBulletModel_8005930C::UpdateTransform(const Weapon::Bullet::BulletPositi
         return;
     }
 
-    Fn8040Matrix34 matrix = fn_8040B034(motion.position);
+    Matrix34 matrix = fn_8040B034(motion.position);
     fn_8040B848(&matrix, motion.rotation.y);
     fn_8040B884(&matrix, motion.rotation.x);
     frame->modelling = fn_800591F0(matrix);

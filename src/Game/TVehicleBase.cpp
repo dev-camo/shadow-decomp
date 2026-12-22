@@ -283,12 +283,12 @@ bool TVehicleBase::fn_801B6684() {
     return field_0x70.Test(4);
 }
 
-void TVehicleBase::SetPosition(const Fn8040Vector3 *position, const UnkRotation3 *rotation) {
+void TVehicleBase::SetPosition(const Vector3 *position, const UnkRotation3 *rotation) {
     m_position = *position;
     m_rotation = *rotation;
 }
 
-void TVehicleBase::fn_801B65DC(Fn8040Vector3 *position, UnkRotation3 *rotation) const {
+void TVehicleBase::fn_801B65DC(Vector3 *position, UnkRotation3 *rotation) const {
     if (position != 0) {
         *position = m_position;
     }
@@ -297,7 +297,7 @@ void TVehicleBase::fn_801B65DC(Fn8040Vector3 *position, UnkRotation3 *rotation) 
     }
 }
 
-void TVehicleBase::GetPosition(Fn8040Vector3 *position, UnkRotation3 *rotation) {
+void TVehicleBase::GetPosition(Vector3 *position, UnkRotation3 *rotation) {
     if (position != 0) {
         *position = m_position;
     }
@@ -449,14 +449,14 @@ UnkCharaColliMoveRecord_803334A4 *TVehicleBase::fn_801B6150() const {
     return 0;
 }
 
-Fn8040Vector3 TVehicleBase::fn_801B6108() const {
+Vector3 TVehicleBase::fn_801B6108() const {
     if (field_0x7C != 0) {
         return field_0x7C->fn_80334DA8();
     }
     return lbl_805E07A0;
 }
 
-void TVehicleBase::fn_801B6030(const Fn8040Vector3 *direction) {
+void TVehicleBase::fn_801B6030(const Vector3 *direction) {
     boost::shared_ptr<CharInfo> character = field_0x80.lock();
 
     if (character) {
@@ -479,7 +479,7 @@ void TVehicleBase::fn_801B5FA4() {
 /* Compares squared distances (fn_8040D180) with radius squared. fn_80010244 must return a
  * readable vector for the first player, and for the second when the flag is set. */
 bool TVehicleBase::fn_801B5EE4(float radius) {
-    Fn8040Vector3 player;
+    Vector3 player;
 
     player = *fn_80010244(UnkManager_80009548::Instance(), 0);
     radius *= radius;
@@ -515,7 +515,7 @@ VehicleTask::~VehicleTask() {
     }
 }
 
-void VehicleTask::fn_801B5D24(const Fn8040Vector3 *position, const UnkRotation3 *rotation) {
+void VehicleTask::fn_801B5D24(const Vector3 *position, const UnkRotation3 *rotation) {
     m_vehicle->SetPosition(position, rotation);
 }
 

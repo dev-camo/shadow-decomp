@@ -91,7 +91,7 @@ class ChaoData : public SetAdapterState {
     virtual ~ChaoData() {}
 
     /* 0x04 */ UnkBitFlags_80014E04 m_flags;
-    /* 0x08 */ Fn8040Vector3 m_position;
+    /* 0x08 */ Vector3 m_position;
 };
 CHECK_SIZEOF(ChaoData, 0x14);
 
@@ -125,7 +125,7 @@ class Chao {
     /* 0x00 */ ChaoHolder *m_holder;
     /* 0x04 */ const ChaoModelEntry *m_entry;
     /* 0x08 */ ChaoData *m_data;
-    /* 0x0C */ Fn8040Vector3 m_center;  /* the owner's position */
+    /* 0x0C */ Vector3 m_center;        /* the owner's position */
     /* 0x18 */ UnkRotation3 m_rotation; /* the owner's rotation */
     /* 0x24 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x2C */ boost::shared_ptr<Target> m_object;
@@ -339,7 +339,7 @@ void Chao::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
 }
 
 void Chao::ResetPosition() {
-    Fn8040Vector3 offset(0.0f, 0.0f, -m_holder->GetParams()->moveRadius);
+    Vector3 offset(0.0f, 0.0f, -m_holder->GetParams()->moveRadius);
 
     offset = fn_8040D0AC(offset, m_rotation.y);
     m_data->m_position = m_center + offset;
@@ -354,13 +354,13 @@ void Chao::UpdateMovement(float dt) {
             float angleStep =
                 dt * m_holder->GetParams()->moveSpeed / m_holder->GetParams()->moveRadius;
 
-            Fn8040Vector3 previous = m_data->m_position;
-            Fn8040Vector3 direction = m_data->m_position - m_center;
+            Vector3 previous = m_data->m_position;
+            Vector3 direction = m_data->m_position - m_center;
             fn_8040CE74(&direction);
             direction = fn_8040D0AC(direction, angleStep);
             fn_8040CE38(&direction, m_holder->GetParams()->moveRadius);
             fn_8040CFF8(&direction, &m_center);
-            Fn8040Vector3 heading = direction - m_data->m_position;
+            Vector3 heading = direction - m_data->m_position;
             heading.y = 0.0f;
             fn_8040CE74(&heading);
             fn_8003B9E8(heading, &m_charInfo->m_rotation.x, &m_charInfo->m_rotation.y);
@@ -375,7 +375,7 @@ void Chao::UpdateMovement(float dt) {
                 if (fn_8000A950(dt)) {
                     speed = 0.0f;
                 } else {
-                    const Fn8040Vector3 &moved = previous - m_data->m_position;
+                    const Vector3 &moved = previous - m_data->m_position;
                     speed = fn_8040CF50(moved) / dt;
                 }
 
@@ -390,15 +390,15 @@ void Chao::UpdateMovement(float dt) {
             fn_800A8B74(UnkManager_80074194::Instance(), lbl_805EE588).lock();
 
         if (character.get() != 0) {
-            Fn8040Vector3 chaoPosition = m_data->m_position;
-            Fn8040Vector3 characterPosition = character->m_position;
+            Vector3 chaoPosition = m_data->m_position;
+            Vector3 characterPosition = character->m_position;
             chaoPosition.y = 0.0f;
             characterPosition.y = 0.0f;
-            Fn8040Vector3 facing = characterPosition - chaoPosition;
-            Fn8040Vector3 forward(0.0f, 0.0f, 1.0f);
+            Vector3 facing = characterPosition - chaoPosition;
+            Vector3 forward(0.0f, 0.0f, 1.0f);
             forward = fn_8040D0AC(forward, m_charInfo->m_rotation.y);
             fn_8040CE74(&facing);
-            Fn8040Vector3 axis = fn_8040CFB8(facing, forward);
+            Vector3 axis = fn_8040CFB8(facing, forward);
 
             float angle = fn_8040F8FC(&facing, &forward);
             float maxTurn = dt * (270.0f * (lbl_805FAD38 / 180.0f));
@@ -417,7 +417,7 @@ void Chao::UpdateMovement(float dt) {
 }
 
 void Chao::UpdateModelMatrix() {
-    Fn8040Matrix34 matrix;
+    Matrix34 matrix;
 
     m_charInfo->m_position = m_data->m_position;
     m_charInfo->m_position.y += s_charInfoHeight.value;
@@ -430,9 +430,9 @@ void Chao::UpdateModelMatrix() {
     fn_800CCE38(m_object.get(), m_charInfo->m_position);
 
     if (m_object2.get() != 0) {
-        Fn8040Vector3 above(0.0f, s_object2Height.value, 0.0f);
+        Vector3 above(0.0f, s_object2Height.value, 0.0f);
 
-        const Fn8040Vector3 &object2Position = above + m_charInfo->m_position;
+        const Vector3 &object2Position = above + m_charInfo->m_position;
         fn_802B44C8(m_object2.get(), &object2Position);
     }
 }

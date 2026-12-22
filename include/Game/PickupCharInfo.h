@@ -25,7 +25,7 @@ class PickupCharInfo : public CharInfo {
      * the HEALING_UNIT gadget's handler reads, a pointer to the matrix it copies (the rest of the
      * record, if any, is not recovered, so the size check below covers this view only). */
     struct SetGrabPositionArgs {
-        /* 0x0 */ const Fn8040Matrix34 *m_matrix;
+        /* 0x0 */ const Matrix34 *m_matrix;
     };
 
     /* The handler at 0x74 (name inferred). */
@@ -60,7 +60,7 @@ class PickupCharInfo : public CharInfo {
     /* Passes the target's address (the pointer at 0x6C) and position to fn_800CCE38 (behaviour
      * inferred from its body; the pointer spelling is inferred). Requires m_target to be
      * initialized (non-null) and position to be non-null. */
-    void fn_801E413C(const Fn8040Vector3 *position);
+    void fn_801E413C(const Vector3 *position);
     /* Stores in the target pointer at 0x6C the target that fn_801E7128 creates from owner and
      * flags | 0x2020, then stores value in the target's float at 0x20 (behaviour inferred from its
      * body; the parameter names and the const reference are inferred). Requires fn_801E7128 to
@@ -68,7 +68,7 @@ class PickupCharInfo : public CharInfo {
     void fn_801E4160(const boost::weak_ptr<CharInfo> &owner, int flags, float value);
     /* Calls the grab position handler at 0x74 with matrix when the handler is set (behaviour
      * inferred from its body; the const is inferred). */
-    void fn_801E41C4(const Fn8040Matrix34 *matrix);
+    void fn_801E41C4(const Matrix34 *matrix);
 
     /* 0x64 */ boost::shared_ptr<CharCommandUnit> m_commandUnit;
     /* 0x6C */ boost::shared_ptr<Target> m_target;

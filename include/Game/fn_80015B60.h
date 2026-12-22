@@ -17,29 +17,27 @@ extern "C" {
  * quadratic discriminant is < 0.0f, or solves all three joints and returns distance. When solving
  * an in-reach target, length0 * length2 and cosTheta * (length0 + length2) + length1 must be
  * non-zero (original performs unchecked divisions). */
-float fn_80015B60(Fn8040Matrix34 *first, Fn8040Matrix34 *second, Fn8040Matrix34 *third,
-                  const Fn8040Vector3 *target, const Fn8040Matrix34 *frame, float length0,
-                  float length1, float length2);
-float fn_80015DBC(Fn8040Matrix34 *first, Fn8040Matrix34 *second, Fn8040Matrix34 *third,
-                  const Fn8040Vector3 *target, const Fn8040Matrix34 *frame, float length0,
-                  float length1, float length2);
+float fn_80015B60(Matrix34 *first, Matrix34 *second, Matrix34 *third, const Vector3 *target,
+                  const Matrix34 *frame, float length0, float length1, float length2);
+float fn_80015DBC(Matrix34 *first, Matrix34 *second, Matrix34 *third, const Vector3 *target,
+                  const Matrix34 *frame, float length0, float length1, float length2);
 /* Solves the two-joint chain first, second towards target from the node matrix, returning the
  * target distance or 0.0f when degenerate (behaviour inferred). All pointer arguments must be
  * non-null and length0 * length1 must be non-zero (fn_800162AC performs an unchecked division).
  * The reference is inferred: ShadowMotion passes the vector that fn_8040FB08 returns in place
  * (0x800B16E0-0x800B1704). The lengths are declared before target and node: in that order the
  * arguments of ShadowMotion's calls are evaluated as in the original (0x800B16EC-0x800B1700). */
-float fn_80015DE0(Fn8040Matrix34 *first, Fn8040Matrix34 *second, float length0, float length1,
-                  const Fn8040Vector3 &target, const Fn8040Matrix34 *node);
-float fn_80015EC8(Fn8040Matrix34 *first, Fn8040Matrix34 *second, Fn8040Matrix34 *third,
-                  const Fn8040Vector3 *target, const Fn8040Matrix34 *frame, float length0,
-                  float length1, float length2, bool bendPositive);
-/* Copies a row-major Fn8040Matrix34 into RwMatrix right/up/at/pos without modifying flags/pad
+float fn_80015DE0(Matrix34 *first, Matrix34 *second, float length0, float length1,
+                  const Vector3 &target, const Matrix34 *node);
+float fn_80015EC8(Matrix34 *first, Matrix34 *second, Matrix34 *third, const Vector3 *target,
+                  const Matrix34 *frame, float length0, float length1, float length2,
+                  bool bendPositive);
+/* Copies a row-major Matrix34 into RwMatrix right/up/at/pos without modifying flags/pad
  * words (both pointers must be non-null). */
-void fn_80016390(RwMatrix *dst, const Fn8040Matrix34 *src);
-/* Copies RwMatrix right/up/at/pos into a row-major Fn8040Matrix34 (both pointers must be
+void fn_80016390(RwMatrix *dst, const Matrix34 *src);
+/* Copies RwMatrix right/up/at/pos into a row-major Matrix34 (both pointers must be
  * non-null). */
-void fn_80016414(Fn8040Matrix34 *dst, const RwMatrix *src);
+void fn_80016414(Matrix34 *dst, const RwMatrix *src);
 }
 
 #endif

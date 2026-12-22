@@ -71,8 +71,8 @@ CHECK_SIZEOF(HeavyDog0510CtrlUnit_FixLookCharCamera, 0x54);
  * longer does (the parameter names are inferred). */
 class HeavyDog0510CtrlUnit_Bomb : public HeavyDog0510CtrlUnit {
   public:
-    HeavyDog0510CtrlUnit_Bomb(HeavyDog0510VarParam *param, const Fn8040Vector3 *position,
-                              const Fn8040Vector3 *velocity);
+    HeavyDog0510CtrlUnit_Bomb(HeavyDog0510VarParam *param, const Vector3 *position,
+                              const Vector3 *velocity);
     virtual ~HeavyDog0510CtrlUnit_Bomb();
     virtual bool Update(float arg);
 

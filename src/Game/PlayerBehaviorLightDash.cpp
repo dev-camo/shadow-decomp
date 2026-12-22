@@ -37,7 +37,7 @@ static const float s_stuckDist = UnkStartupFloat_800E2570(1.0f).value;
 /* Matching workaround: inline wrapper of fn_8040CE38 so that m_player-> stays an out-of-line
  * boost::shared_ptr<PlayerBase>::operator->() call in fn_802EB454 (same pattern as AddVector in
  * fn_8040_vector_types.h). Revisit when the original vector-scaling helper is identified. */
-static inline void ScaleVector(Fn8040Vector3 *v, float s) {
+static inline void ScaleVector(Vector3 *v, float s) {
     fn_8040CE38(v, s);
 }
 
@@ -113,7 +113,7 @@ void LightDash::Update(float dt) {
         m_targetPos = target->fn_801E73EC(&m_player->m_position);
     }
 
-    Fn8040Vector3 toTarget = fn_8040CEE8(m_targetPos - m_player->m_position);
+    Vector3 toTarget = fn_8040CEE8(m_targetPos - m_player->m_position);
     AddVector(&m_player->field_0x24, toTarget * 5000.0f);
     m_player->field_0x18 = toTarget * fn_8040CF50(m_player->field_0x18);
 
@@ -123,9 +123,9 @@ void LightDash::Update(float dt) {
     }
 
     fn_80079720(m_player.get());
-    Fn8040Vector3 pos = m_player->field_0xD0;
+    Vector3 pos = m_player->field_0xD0;
     float step = fn_8040D1B4(&m_player->m_position, &pos);
-    Fn8040Vector3 dir = fn_8040CEE8(m_targetPos - m_player->m_position);
+    Vector3 dir = fn_8040CEE8(m_targetPos - m_player->m_position);
 
     if (fn_8040CF90(dir, fn_800796DC(m_player.get())) < 0.0f) {
         do {
@@ -144,7 +144,7 @@ void LightDash::Update(float dt) {
                 break;
             }
             target = m_target.lock();
-            Fn8040Vector3 nextPos = target->fn_801E73EC(&pos);
+            Vector3 nextPos = target->fn_801E73EC(&pos);
             dir = m_dir = fn_8040CEE8(nextPos - pos);
             m_dist = fn_8040D1B4(&nextPos, &pos);
             m_targetPos = nextPos;
@@ -154,8 +154,8 @@ void LightDash::Update(float dt) {
     }
 
     m_player->m_position = pos + dir * step;
-    Fn8040Vector3 side = fn_8040CEE8(fn_8040CFB8(dir, m_player->field_0x1C8));
-    Fn8040Vector3 up = fn_8040CEE8(fn_8040CFB8(side, dir));
+    Vector3 side = fn_8040CEE8(fn_8040CFB8(dir, m_player->field_0x1C8));
+    Vector3 up = fn_8040CEE8(fn_8040CFB8(side, dir));
     m_player->m_rotation = fn_80093D34(m_player, dir, up);
     fn_8009728C(m_player, 0);
     m_player->field_0xA8.Reset(2);
@@ -173,14 +173,14 @@ void LightDash::Update(float dt) {
 #endif
 }
 
-boost::weak_ptr<Target> LightDash::fn_80089A4C(const Fn8040Vector3 &pos, const Fn8040Vector3 &dir) {
+boost::weak_ptr<Target> LightDash::fn_80089A4C(const Vector3 &pos, const Vector3 &dir) {
     float coneLimit = std::cos(45.0f * (lbl_805FAD38 / 180.0f));
-    Fn8040Vector3 origin;
+    Vector3 origin;
     origin = pos + dir * 1.0f;
     boost::weak_ptr<Target> found = m_player->field_0x24C->fn_802065D8(origin, dir, 8, coneLimit);
     boost::shared_ptr<Target> target = found.lock();
     if (target.get() != 0 && target->TestFlags(1)) {
-        Fn8040Vector3 targetPos = target->fn_801E73EC(&origin);
+        Vector3 targetPos = target->fn_801E73EC(&origin);
         if (fn_8040D1B4(&targetPos, &origin) < s_searchRange) {
             return target;
         }

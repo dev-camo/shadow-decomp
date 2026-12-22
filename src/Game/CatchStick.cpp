@@ -55,12 +55,12 @@ static void fn_800F5FAC(boost::shared_ptr<CharInfo> hit, void *arg) {
             if (line.get() != 0) {
                 float squaredDistance;
 
-                Fn8040Vector3 first = fn_80078CEC(player, 0)->field_0xC;
-                Fn8040Vector3 second = fn_80078CEC(player, 1)->field_0xC;
+                Vector3 first = fn_80078CEC(player, 0)->field_0xC;
+                Vector3 second = fn_80078CEC(player, 1)->field_0xC;
                 /* The copy of the difference is the argument (spelling inferred): the original
                  * calls fn_8040CF50 with the pointer that the copy constructor returns (USA
                  * (GUPE8P) call at 0x800F6078). */
-                if (fn_8040CF50(Fn8040Vector3(first - second)) < 0.1f) {
+                if (fn_8040CF50(Vector3(first - second)) < 0.1f) {
                     squaredDistance = fn_8003C660(&first, line.get(), 0);
                 } else {
                     Line segment(first, second);
@@ -128,9 +128,9 @@ void CatchStick::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
 }
 
 void CatchStick::UpdateLine() {
-    Fn8040Vector3 front(0.0f, 0.0f, 1.0f);
-    Fn8040Vector3 back(0.0f, 0.0f, -1.0f);
-    Fn8040Matrix34 matrix(lbl_805E0720);
+    Vector3 front(0.0f, 0.0f, 1.0f);
+    Vector3 back(0.0f, 0.0f, -1.0f);
+    Matrix34 matrix(lbl_805E0720);
 
     fn_8040B59C(&matrix, m_charInfo->m_position);
     fn_8040B848(&matrix, m_charInfo->m_rotation.y);

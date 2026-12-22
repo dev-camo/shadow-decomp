@@ -136,7 +136,7 @@ void BreakableOrnament::UpdateBody(float dt) {
 
         UnkResourceRecord_80208848 *record = fn_80208888(m_resource, m_crashInfo->fn_802087D8());
         if (record != 0) {
-            Fn8040Vector3 position(record->field_0x10, record->field_0x14, record->field_0x18);
+            Vector3 position(record->field_0x10, record->field_0x14, record->field_0x18);
 
             AddVector(&position, m_charInfo->m_position);
             m_sound = fn_801D3E58(static_cast<u16>(record->field_0x8), &position, this);
@@ -303,7 +303,7 @@ void BreakableOrnament::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
 
 void BreakableOrnament::UpdateModelMatrix() {
     if (m_model.get() != 0) {
-        Fn8040Matrix34 matrix;
+        Matrix34 matrix;
 
         fn_8040C148(&matrix, &lbl_805E0720);
         fn_8040B59C(&matrix, m_charInfo->m_position);
@@ -380,7 +380,7 @@ void BreakableOrnament::StartCrashEffect() {
         const UnkResourceRecord_80208848 *soundRecord = m_crashInfo->fn_80208618();
 
         if (soundRecord != 0) {
-            Fn8040Vector3 position = m_charInfo->m_position;
+            Vector3 position = m_charInfo->m_position;
 
             position.x += soundRecord->field_0x10;
             position.y += soundRecord->field_0x14;
@@ -429,7 +429,7 @@ bool BreakableOrnament::ShowBrokenModel() {
 
         UnkResourceRecord_80208848 *record = fn_80208888(m_resource, m_crashInfo->fn_802087A0());
         if (record != 0) {
-            Fn8040Vector3 position(record->field_0x10, record->field_0x14, record->field_0x18);
+            Vector3 position(record->field_0x10, record->field_0x14, record->field_0x18);
 
             AddVector(&position, m_charInfo->m_position);
             m_sound = fn_801D3E58(static_cast<u16>(record->field_0x8), &position, this);

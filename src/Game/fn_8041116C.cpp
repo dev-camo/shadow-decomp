@@ -11,10 +11,10 @@ extern "C" {
 
 MatrixStack *lbl_805F13A8;
 
-void fn_8041116C(Fn8040Matrix34 *destination, const Fn8040Matrix34 *source) {
-    Fn8040Matrix34 sourceCopy;
-    Fn8040Matrix34 destinationCopy;
-    Fn8040Matrix34 *result;
+void fn_8041116C(Matrix34 *destination, const Matrix34 *source) {
+    Matrix34 sourceCopy;
+    Matrix34 destinationCopy;
+    Matrix34 *result;
     float length;
 
     if (source == 0) {
@@ -69,8 +69,8 @@ void fn_8041116C(Fn8040Matrix34 *destination, const Fn8040Matrix34 *source) {
     }
 }
 
-void fn_80411328(Fn8040Vector3 *scale, const Fn8040Matrix34 *matrix) {
-    Fn8040Matrix34 matrixCopy;
+void fn_80411328(Vector3 *scale, const Matrix34 *matrix) {
+    Matrix34 matrixCopy;
 
     if (matrix == 0) {
         fn_8040C148(&matrixCopy, fn_80411700(lbl_805F13A8));
@@ -89,7 +89,7 @@ void fn_80411328(Fn8040Vector3 *scale, const Fn8040Matrix34 *matrix) {
 }
 
 /* Copies the rotation part (the first three columns) of source into destination. */
-static inline void CopyRotation(Fn8040Matrix34 *destination, const Fn8040Matrix34 *source) {
+static inline void CopyRotation(Matrix34 *destination, const Matrix34 *source) {
     destination->values[0][0] = source->values[0][0];
     destination->values[1][0] = source->values[1][0];
     destination->values[2][0] = source->values[2][0];
@@ -101,8 +101,8 @@ static inline void CopyRotation(Fn8040Matrix34 *destination, const Fn8040Matrix3
     destination->values[2][2] = source->values[2][2];
 }
 
-void fn_804113E8(Fn8040Matrix34 *destination, const Fn8040Matrix34 *source) {
-    Fn8040Matrix34 topCopy;
+void fn_804113E8(Matrix34 *destination, const Matrix34 *source) {
+    Matrix34 topCopy;
 
     if (destination != 0) {
         CopyRotation(destination, source);
@@ -114,14 +114,14 @@ void fn_804113E8(Fn8040Matrix34 *destination, const Fn8040Matrix34 *source) {
 }
 
 /* Stores the translation (the fourth column) of a matrix in a vector. */
-static inline void CopyTranslation(Fn8040Vector3 *translation, const Fn8040Matrix34 *matrix) {
+static inline void CopyTranslation(Vector3 *translation, const Matrix34 *matrix) {
     translation->x = matrix->values[0][3];
     translation->y = matrix->values[1][3];
     translation->z = matrix->values[2][3];
 }
 
-void fn_804114D0(Fn8040Vector3 *translation, const Fn8040Matrix34 *matrix) {
-    Fn8040Matrix34 topCopy;
+void fn_804114D0(Vector3 *translation, const Matrix34 *matrix) {
+    Matrix34 topCopy;
 
     if (matrix != 0) {
         CopyTranslation(translation, matrix);
@@ -131,17 +131,15 @@ void fn_804114D0(Fn8040Vector3 *translation, const Fn8040Matrix34 *matrix) {
     }
 }
 
-void fn_80411548(Fn8040Vector3 *destination, const Fn8040Vector3 *left,
-                 const Fn8040Vector3 *right) {
+void fn_80411548(Vector3 *destination, const Vector3 *left, const Vector3 *right) {
     destination->x = left->x + right->x;
     destination->y = left->y + right->y;
     destination->z = left->z + right->z;
 }
 
-void fn_8041157C(Fn8040Vector3 *destination, const Fn8040Matrix34 *matrix,
-                 const Fn8040Vector3 *vector) {
-    Fn8040Vector3 output;
-    Fn8040Matrix34 matrixCopy;
+void fn_8041157C(Vector3 *destination, const Matrix34 *matrix, const Vector3 *vector) {
+    Vector3 output;
+    Matrix34 matrixCopy;
 
     if (matrix == 0) {
         fn_8040C148(&matrixCopy, fn_80411700(lbl_805F13A8));
@@ -160,7 +158,7 @@ void fn_8041157C(Fn8040Vector3 *destination, const Fn8040Matrix34 *matrix,
 
 /* The original computes the top matrix inline for both fn_8040BAC4 calls, not through
  * fn_80411700. */
-void fn_80411634(Fn8040Matrix34 *result, const Fn8040Matrix34 *base, const Fn8040Matrix34 *other) {
+void fn_80411634(Matrix34 *result, const Matrix34 *base, const Matrix34 *other) {
     if (result != 0) {
         fn_8040C204(lbl_805F13A8);
         if (base != 0) {
@@ -181,7 +179,7 @@ void fn_804116F8(MatrixStack *stack) {
     lbl_805F13A8 = stack;
 }
 
-Fn8040Matrix34 *fn_80411700(MatrixStack *stack) {
+Matrix34 *fn_80411700(MatrixStack *stack) {
     return &stack->matrices[stack->top];
 }
 }

@@ -30,7 +30,7 @@ UnkFixLook2State_801C1804::UnkFixLook2State_801C1804()
       field_0xC(s_defaultHeight), field_0x10(lbl_8056EE28), field_0x1C(lbl_8056EE34),
       field_0x28(0.0f) {}
 
-Fn8040Vector3 UnkCameraModeParams_8000EBB0::fn_801C17D4() const {
+Vector3 UnkCameraModeParams_8000EBB0::fn_801C17D4() const {
     return field_0x40.fn_801C0F74();
 }
 
@@ -67,10 +67,10 @@ CameraModeFixLook2::~CameraModeFixLook2() {}
 void CameraModeFixLook2::UnkSlot1(SonicteamUSA::System::Camera::CameraRequest *, float) {
     PJSCamera::PJSCameraTargetInfo *target =
         fn_801C0B98(UnkManager_80009548::Instance(), field_0xA0);
-    const Fn8040Vector3 &segmentStart = fn_8000B398(&m_params);
-    const Fn8040Vector3 &endFrom = fn_8000B37C(&m_params);
-    const Fn8040Vector3 &segmentEnd = field_0xB4->field_0x10;
-    const Fn8040Vector3 &endTo = field_0xB4->field_0x1C;
+    const Vector3 &segmentStart = fn_8000B398(&m_params);
+    const Vector3 &endFrom = fn_8000B37C(&m_params);
+    const Vector3 &segmentEnd = field_0xB4->field_0x10;
+    const Vector3 &endTo = field_0xB4->field_0x1C;
     Line segment(segmentStart, segmentEnd);
     float fraction;
 
@@ -81,7 +81,7 @@ void CameraModeFixLook2::UnkSlot1(SonicteamUSA::System::Camera::CameraRequest *,
         fraction = 1.0f;
     }
 
-    Fn8040Vector3 end((endTo - endFrom) * fraction + endFrom);
+    Vector3 end((endTo - endFrom) * fraction + endFrom);
 
     fn_8000A5D4(&m_points, &m_points.m_start, &end);
 
@@ -89,8 +89,8 @@ void CameraModeFixLook2::UnkSlot1(SonicteamUSA::System::Camera::CameraRequest *,
         field_0xB4->field_0x4 + (field_0xB4->field_0xC - field_0xB4->field_0x4) * fraction;
     float distance =
         field_0xB4->field_0x0 + (field_0xB4->field_0x8 - field_0xB4->field_0x0) * fraction;
-    Fn8040Vector3 point(target->field_0x0 + target->field_0x30 * height);
-    Fn8040Vector3 offset(point - end);
+    Vector3 point(target->field_0x0 + target->field_0x30 * height);
+    Vector3 offset(point - end);
 
     fn_8040CE74(&offset);
     fn_8040CE38(&offset, distance);

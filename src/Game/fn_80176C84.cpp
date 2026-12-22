@@ -137,14 +137,14 @@ bool TStageInitalizeTask::fn_80176FE8(bool spawnPlayers) {
 extern "C" void fn_80176E84(bool useOffset) {
     UnkManager_80079808 *manager = UnkManager_80079808::Instance();
     if (fn_80177D14()->field_0x29 != 0 || lbl_8057D6A0.field_0xCC.field_0x5A != 0) {
-        Fn8040Vector3 pos(-100000.0f, -100000.0f, -100000.0f);
+        Vector3 pos(-100000.0f, -100000.0f, -100000.0f);
         fn_800B7F88(lbl_805EE588, pos, manager->GetCurrentRotation(lbl_805EE588));
     } else if (useOffset == true) {
         fn_800B7F88(lbl_805EE588, manager->GetCurrentPosition(lbl_805EE588),
                     manager->GetCurrentRotation(lbl_805EE588));
 
-        const Fn8040Vector3 &pos1 =
-            manager->GetCurrentPosition(lbl_805E4968) + Fn8040Vector3(10.0f, 0.0f, 0.0f);
+        const Vector3 &pos1 =
+            manager->GetCurrentPosition(lbl_805E4968) + Vector3(10.0f, 0.0f, 0.0f);
         fn_800B7F88(lbl_805E4968, pos1, manager->GetCurrentRotation(lbl_805E4968));
     } else {
         fn_800B7F88(lbl_805EE588, manager->GetCurrentPosition(lbl_805EE588),

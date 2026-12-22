@@ -206,19 +206,19 @@ class BlackDoomModeCtrlUnit_ATK_DISK : public BlackDoomCtrlUnit {
 
     /* Places the two hands at their offsets from the boss, turned with it (name inferred). */
     void UpdateHands() {
-        Fn8040Matrix34 matrix(lbl_805E0720);
+        Matrix34 matrix(lbl_805E0720);
         fn_8040B59C(&matrix, m_blackDoomParam->m_charInfo->m_position);
         fn_8040B848(&matrix, m_blackDoomParam->m_charInfo->m_rotation.y);
-        Fn8040Vector3 offsets[2] = {
-            Fn8040Vector3(30.0f, 20.0f, 0.0f),
-            Fn8040Vector3(-30.0f, 20.0f, 0.0f),
+        Vector3 offsets[2] = {
+            Vector3(30.0f, 20.0f, 0.0f),
+            Vector3(-30.0f, 20.0f, 0.0f),
         };
         for (int i = 0; i < 2; i++) {
             m_hands[i] = matrix * offsets[i];
         }
     }
 
-    /* 0x0C */ Fn8040Vector3 m_hands[2];
+    /* 0x0C */ Vector3 m_hands[2];
     /* 0x24 */ boost::weak_ptr<Effect::System::EffectElement> m_effects[2];
     /* The disks still to throw. */
     /* 0x34 */ s32 m_remaining;
@@ -270,20 +270,19 @@ class BlackDoomModeCtrlUnit_ATK_METEOR : public BlackDoomCtrlUnit {
 
     /* Places the five points at their offsets from the boss, turned with it (name inferred). */
     void UpdatePoints() {
-        Fn8040Matrix34 matrix(lbl_805E0720);
+        Matrix34 matrix(lbl_805E0720);
         fn_8040B59C(&matrix, m_blackDoomParam->m_charInfo->m_position);
         fn_8040B848(&matrix, m_blackDoomParam->m_charInfo->m_rotation.y);
-        Fn8040Vector3 offsets[5] = {
-            Fn8040Vector3(-25.0f, 10.0f, 0.0f), Fn8040Vector3(-30.0f, 45.0f, 0.0f),
-            Fn8040Vector3(0.0f, 60.0f, 0.0f),   Fn8040Vector3(30.0f, 45.0f, 0.0f),
-            Fn8040Vector3(25.0f, 10.0f, 0.0f),
+        Vector3 offsets[5] = {
+            Vector3(-25.0f, 10.0f, 0.0f), Vector3(-30.0f, 45.0f, 0.0f), Vector3(0.0f, 60.0f, 0.0f),
+            Vector3(30.0f, 45.0f, 0.0f),  Vector3(25.0f, 10.0f, 0.0f),
         };
         for (int i = 0; i < 5; i++) {
             m_points[i] = matrix * offsets[i];
         }
     }
 
-    /* 0x0C */ Fn8040Vector3 m_points[5];
+    /* 0x0C */ Vector3 m_points[5];
     /* 0x48 */ boost::weak_ptr<Effect::System::EffectElement> m_effects[5];
     /* The time to the next meteor. */
     /* 0x70 */ float m_time;
@@ -339,7 +338,7 @@ class BlackDoomModeCtrlUnit_ATK_BOOMERANG : public BlackDoomCtrlUnit {
 
     /* 0x0C */ boost::weak_ptr<Effect::System::EffectElement> m_effect;
     /* Above the boss: Update keeps it there. */
-    /* 0x14 */ Fn8040Vector3 m_effectPosition;
+    /* 0x14 */ Vector3 m_effectPosition;
 };
 CHECK_SIZEOF(BlackDoomModeCtrlUnit_ATK_BOOMERANG, 0x30);
 

@@ -71,7 +71,7 @@ class GiHPGaugeEnemyImpl {
     /* The original calls an out-of-line copy of this member (0x800BF08C) from
      * GiHPGaugeEnemy::SetPosition (0x800BF068; the call is at 0x800BF078). This compiler does not expand an inline function
      * whose body calls another inline function, here the vector's assignment. */
-    void SetPosition(const Fn8040Vector3 &position) {
+    void SetPosition(const Vector3 &position) {
         m_position = position;
     }
     float SetValue(float value) {
@@ -97,8 +97,8 @@ class GiHPGaugeEnemyImpl {
     /* 0x14 */ float m_scaleDistance;
     /* 0x18 */ float m_nearDistance; /* the gauge is not drawn below this depth */
     /* 0x1C */ float m_farDistance;
-    /* 0x20 */ Fn8040Vector3 m_position;
-    /* 0x2C */ Fn8040Vector3 m_screenPosition; /* fn_8000F654's projection of m_position */
+    /* 0x20 */ Vector3 m_position;
+    /* 0x2C */ Vector3 m_screenPosition; /* fn_8000F654's projection of m_position */
     /* 0x38 */ float m_scaleX;
     /* 0x3C */ float m_scaleY;
     /* 0x40 */ float m_width;
@@ -262,7 +262,7 @@ float GiHPGaugeEnemy::SetValue(float value) {
     return m_impl->SetValue(value);
 }
 
-void GiHPGaugeEnemy::SetPosition(const Fn8040Vector3 &position) {
+void GiHPGaugeEnemy::SetPosition(const Vector3 &position) {
     m_impl->SetPosition(position);
 }
 

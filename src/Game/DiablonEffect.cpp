@@ -33,7 +33,7 @@ void Effect::Update(float dt) {}
  * source, and fn_802DC998's request also keeps matrix as its matrix source. Each source must stay
  * valid while the element uses it (RequestStop, for example, clears the matrix source but keeps
  * the time-scale pointer). fn_802DC95C shares only the time-scale requirement. */
-boost::weak_ptr< ::Effect::System::EffectElement> Effect::fn_802DC998(const Fn8040Matrix34 *matrix,
+boost::weak_ptr< ::Effect::System::EffectElement> Effect::fn_802DC998(const Matrix34 *matrix,
                                                                       int id) {
     return fn_80305900(m_launcher.get(), matrix, id, &m_diablon->field_0x60[1]);
 }

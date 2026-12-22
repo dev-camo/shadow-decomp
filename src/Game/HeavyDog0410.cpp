@@ -47,10 +47,10 @@ extern "C" void fn_8024ECD0(void) {}
 /* In the original's .bss, the records for the destructors of the resource manager's and the task
  * manager's static objects come before the spheres. A file gets a record where it first calls the
  * manager's accessor, so these objects are defined after the hooks and Create. */
-static UnkSphere_80035CEC s_sphere0(Fn8040Vector3(0.0f, 0.0f, 0.0f), 35.0f);
-static UnkSphere_80035CEC s_sphere1(Fn8040Vector3(0.0f, 0.0f, 0.0f), 10.0f);
-static Fn8040Vector3 s_vector0(0.0f, 0.0f, 0.0f);
-static Fn8040Vector3 s_vector1(0.0f, 37.0f, 0.0f);
+static UnkSphere_80035CEC s_sphere0(Vector3(0.0f, 0.0f, 0.0f), 35.0f);
+static UnkSphere_80035CEC s_sphere1(Vector3(0.0f, 0.0f, 0.0f), 10.0f);
+static Vector3 s_vector0(0.0f, 0.0f, 0.0f);
+static Vector3 s_vector1(0.0f, 37.0f, 0.0f);
 
 /* The boss parameter tables that Init hands to the variables (placeholder types, see
  * BossVarParam.h). */
@@ -123,11 +123,11 @@ void HeavyDog0410::Init() {
     m_varParam.AddCtrlUnit(new HeavyDogCtrlUnit_DispEnergy(&m_varParam, 7));
     m_varParam.AddCtrlUnit(new HeavyDog0410CtrlUnit_Dust(&m_varParam));
 
-    Fn8040Vector3 positions[4] = {
-        Fn8040Vector3(150.0f, 0.0f, 150.0f),
-        Fn8040Vector3(-150.0f, 0.0f, 150.0f),
-        Fn8040Vector3(-150.0f, 0.0f, -150.0f),
-        Fn8040Vector3(150.0f, 0.0f, -150.0f),
+    Vector3 positions[4] = {
+        Vector3(150.0f, 0.0f, 150.0f),
+        Vector3(-150.0f, 0.0f, 150.0f),
+        Vector3(-150.0f, 0.0f, -150.0f),
+        Vector3(150.0f, 0.0f, -150.0f),
     };
     for (int i = 0; i < 4; i++) {
         m_varParam.AddCtrlUnit(new BossCtrlUnit_StageObject(&m_varParam, &positions[i],

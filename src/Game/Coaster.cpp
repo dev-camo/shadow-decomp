@@ -144,9 +144,9 @@ class Coaster : public Gadget {
     /* 0x78 */ s32 m_reversed; /* 1 when the ride goes the other way (inferred) */
     /* The rotation angles of the path, set from fn_80018434 and by the path move. */
     /* 0x7C */ UnkRotation3 m_rotation;
-    /* 0x88 */ Fn8040Matrix34 m_matrix;
-    /* 0xB8 */ Fn8040Matrix34 m_matrix2; /* the matrix turned by pi when reversed */
-    /* 0xE8 */ Fn8040Vector3 m_position;
+    /* 0x88 */ Matrix34 m_matrix;
+    /* 0xB8 */ Matrix34 m_matrix2; /* the matrix turned by pi when reversed */
+    /* 0xE8 */ Vector3 m_position;
     /* 0xF4 */ UnkRotation3 m_angles; /* the angles of m_matrix2 (inferred) */
     /* 0x100 */ float m_roll;         /* an angle about the z axis that returns to 0 (inferred) */
     /* 0x104 */ float m_timer; /* set to 0.4 when a ride starts and counted down (inferred) */
@@ -295,7 +295,7 @@ void Coaster::UpdateBody(float dt) {
         if (arrived) {
             UnkFollowerManagerSingleton_80099954::Instance()->fn_801CE9F4(m_follower);
 
-            Fn8040Vector3 launch;
+            Vector3 launch;
 
             launch.Set(0.0f, 0.0f, -1.0f);
 
@@ -457,7 +457,7 @@ void Coaster::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
     }
 
     /* Draws a debug line from the position along the launch direction (behaviour inferred). */
-    Fn8040Vector3 direction(0.0f, 0.0f, -1.0f);
+    Vector3 direction(0.0f, 0.0f, -1.0f);
     UnkRotation3 angles = m_charInfo->m_rotation;
 
     angles.x = m_params.launchAngle;
@@ -481,7 +481,7 @@ bool Coaster::IsFinished() {
                 fn_800A8B74(UnkManager_80074194::Instance(), lbl_805EE588).lock();
 
             if (character.get() != 0) {
-                Fn8040Vector3 distance = character->m_position - m_charInfo->m_position;
+                Vector3 distance = character->m_position - m_charInfo->m_position;
                 if (fn_8040CF50(distance) > fn_800C9938(m_owner)) {
                     m_flags |= 1;
                     return true;
@@ -545,10 +545,10 @@ void Coaster::SetupPath() {
 
 void Coaster::BuildMatrices() {
     UnkRotation3 angles;
-    Fn8040Vector3 axis;
-    Fn8040Vector3 origin;
-    Fn8040Matrix34 rotation;
-    Fn8040Matrix34 translation;
+    Vector3 axis;
+    Vector3 origin;
+    Matrix34 rotation;
+    Matrix34 translation;
 
     fn_8040C148(&m_matrix, &lbl_805E0720);
     fn_8040B80C(&m_matrix, m_rotation.z);
@@ -594,11 +594,11 @@ void Coaster::UpdateModelMatrix() {
 }
 
 void Coaster::OnPathCallback(CameraUpdateEventArgs &args) {
-    Fn8040Matrix34 matrix;
+    Matrix34 matrix;
     UnkRotation3 angles;
-    Fn8040Vector3 start;
-    Fn8040Vector3 end;
-    Fn8040Vector3 up;
+    Vector3 start;
+    Vector3 end;
+    Vector3 up;
 
     fn_8040C148(&matrix, &lbl_805E0720);
     fn_8040B80C(&matrix, m_rotation.z);
@@ -615,7 +615,7 @@ void Coaster::OnPathCallback(CameraUpdateEventArgs &args) {
     }
 
     start.Set(0.0f, s_stage->field_0x4, 0.0f);
-    AddVector(&start, Fn8040Vector3(0.0f, s_stage->field_0x18, s_stage->field_0x1C));
+    AddVector(&start, Vector3(0.0f, s_stage->field_0x18, s_stage->field_0x1C));
 
     start = matrix * start + m_charInfo->m_position;
 
@@ -708,7 +708,7 @@ void Coaster::OnCommand(CharCommand &command) {
         AccelerateInputCommand *accelerate = static_cast<AccelerateInputCommand *>(&command);
 
         if (s_stage->field_0x13 && m_timer <= 0.0f && accelerate != 0) {
-            Fn8040Matrix34 matrix;
+            Matrix34 matrix;
             UnkRotation3 angles;
             /* Apply the scaled frame time before calling the vector length function. */
             float strength = 540.0f;
@@ -728,7 +728,7 @@ void Coaster::OnCommand(CharCommand &command) {
             }
             fn_8040BCD4(&matrix);
 
-            Fn8040Vector3 direction = matrix * accelerate->m_vector;
+            Vector3 direction = matrix * accelerate->m_vector;
             direction.y = 0.0f;
             fn_8040CE74(&direction);
 

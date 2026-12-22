@@ -70,7 +70,7 @@ class SpringPanel : public Gadget {
 
     static const char *s_name;
 
-    /* 0x30 */ Fn8040Vector3 m_position; /* (0, 20, 0) in the model's frame */
+    /* 0x30 */ Vector3 m_position; /* (0, 20, 0) in the model's frame */
     /* 0x3C */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x44 */ GadgetModelInfo *m_model;
     /* 0x48 */ SpringPanelParams m_params;

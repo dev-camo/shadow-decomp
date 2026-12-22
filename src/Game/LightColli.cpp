@@ -193,7 +193,7 @@ void LightColli::CreateCollision() {
 
     switch (m_params.shape) {
     case SHAPE_BOX: {
-        Fn8040Vector3 halfExtents(m_params.scaleX, m_params.scaleY, m_params.scaleZ);
+        Vector3 halfExtents(m_params.scaleX, m_params.scaleY, m_params.scaleZ);
         boost::shared_ptr<CharaColliBase> probe =
             fn_800C7C34(world, boost::weak_ptr<CharInfo>(m_charInfo), halfExtents, 0x40000, 10, 0,
                         &lbl_805E07A0, &lbl_805E07B8, 0);
@@ -420,7 +420,7 @@ void LightColliMasterTask::Update(float) {
             LightColli *source = effectSources[target];
 
             if (source->m_effect.expired()) {
-                Fn8040Vector3 direction(0.0f, 1.0f, 0.0f);
+                Vector3 direction(0.0f, 1.0f, 0.0f);
 
                 source->m_effect = fn_80168C48(&source->m_charInfo->m_position, &direction,
                                                source->m_params.effectNumber);

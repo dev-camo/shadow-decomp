@@ -67,12 +67,12 @@ static bool IsSweepTarget(const UnkProbeFilterRecord *record) {
  * adds the copy to the sphere's centre and stores the centre in position. When the sweep returns
  * a hit list, it passes attack and the list to fn_800C4190 and deletes the list. Returns whether
  * there was a list (name inferred). */
-static bool SweepSphere(Fn8040Vector3 *position, const Fn8040Vector3 &move, u32 flags, int arg3,
+static bool SweepSphere(Vector3 *position, const Vector3 &move, u32 flags, int arg3,
                         const boost::shared_ptr<CharaColliBase> &ignored,
                         const boost::shared_ptr<CharaColliAttack> &attack, float radius) {
     UnkWorld_80020D40 *world = ProbeWorldSingleton::Instance();
     UnkSphere_80021C04 sphere(position, radius);
-    Fn8040Vector3 motion = move;
+    Vector3 motion = move;
     SweepFilter filter;
 
     filter.m_flags = flags;
@@ -113,7 +113,7 @@ class ThrowObjectImpl {
     void Advance(float dt);
     /* Stores the pitch and the yaw of direction (fn_8040F760) in m_rotation's x and y, unless
      * direction's squared length is below 0.0001. */
-    void SetDirection(const Fn8040Vector3 &direction);
+    void SetDirection(const Vector3 &direction);
     /* Calls SweepSphere from m_prevPosition along the step to m_position, with every flag bit
      * except 0xC0018, the lock of field_0x0, m_attack and m_radius. Only when it returns true,
      * stores the position it gives in m_position and the step divided by dt in m_velocity, and
@@ -134,13 +134,13 @@ class ThrowObjectImpl {
      * (the class is used in this file only), so that lock is always empty. */
     /* 0x00 */ boost::weak_ptr<CharaColliBase> field_0x0;
     /* 0x08 */ boost::shared_ptr<CharaColliAttack> m_attack;
-    /* 0x10 */ Fn8040Vector3 m_position;
-    /* 0x1C */ Fn8040Vector3 m_prevPosition; /* m_position at the end of the previous update */
-    /* 0x28 */ Fn8040Vector3 m_velocity;
-    /* 0x34 */ Fn8040Vector3 m_acceleration;
+    /* 0x10 */ Vector3 m_position;
+    /* 0x1C */ Vector3 m_prevPosition; /* m_position at the end of the previous update */
+    /* 0x28 */ Vector3 m_velocity;
+    /* 0x34 */ Vector3 m_acceleration;
     /* The effect's rotation argument. SetDirection stores x and y; nothing stores z, and the
      * constructor does not initialise it. */
-    /* 0x40 */ Fn8040Vector3 m_rotation;
+    /* 0x40 */ Vector3 m_rotation;
     /* 0x4C */ float m_radius;
     /* 0x50 */ float m_range;
     /* 0x54 */ float m_distance; /* the summed step lengths */
@@ -173,21 +173,21 @@ void ThrowObjectImpl::Advance(float dt) {
     m_distance += fn_8040D1B4(&m_position, &m_prevPosition);
 }
 
-void ThrowObjectImpl::SetDirection(const Fn8040Vector3 &direction) {
+void ThrowObjectImpl::SetDirection(const Vector3 &direction) {
     if (direction.x * direction.x + direction.y * direction.y + direction.z * direction.z <
         0.0001f) {
         return;
     }
 
-    Fn8040Vector2 angles = fn_8040F760(direction);
+    Vector2 angles = fn_8040F760(direction);
 
     m_rotation.x = angles.x;
     m_rotation.y = angles.y;
 }
 
 bool ThrowObjectImpl::Sweep(float dt) {
-    Fn8040Vector3 move = m_position - m_prevPosition;
-    Fn8040Vector3 position = m_prevPosition;
+    Vector3 move = m_position - m_prevPosition;
+    Vector3 position = m_prevPosition;
 
     if (SweepSphere(&position, move, ~0xC0018u, 3, field_0x0.lock(), m_attack, m_radius)) {
         m_position = position;
@@ -214,9 +214,9 @@ void ThrowObjectImpl::OnAttackCallback1(AttackCallbackParam &param) {
     }
 }
 
-ThrowObject::ThrowObject(const boost::weak_ptr<CharInfo> &owner, const Fn8040Vector3 &position,
-                         const Fn8040Vector3 &velocity, const Fn8040Vector3 &acceleration,
-                         float radius, float range)
+ThrowObject::ThrowObject(const boost::weak_ptr<CharInfo> &owner, const Vector3 &position,
+                         const Vector3 &velocity, const Vector3 &acceleration, float radius,
+                         float range)
     : Task(UnkTaskManager_8001C4F8::Instance()->GetLayer(11)), m_impl(new ThrowObjectImpl()) {
     m_name = "ThrowObject";
 
@@ -259,7 +259,7 @@ void ThrowObject::Update(float dt) {
     m_impl->m_prevPosition = m_impl->m_position;
 }
 
-Fn8040Vector3 ThrowObject::GetPosition() {
+Vector3 ThrowObject::GetPosition() {
     return m_impl->m_position;
 }
 

@@ -34,7 +34,7 @@ CollisionResultList *fn_800215C0(UnkWorld_80020D40 *world, RpWorld *rpWorld,
 }
 
 extern "C" {
-RwV3d fn_8001DFE8(const Fn8040Vector3 &vector);
+RwV3d fn_8001DFE8(const Vector3 &vector);
 CollisionResultList *fn_8001EE0C(UnkWorld_80020D40 *world, RpWorld *rpWorld, RwSphere *sphere,
                                  RwV3d *motion, UnkProbeList_80023AF0 *arg4,
                                  CollisionResultList *previous, UnkProbePredicate predicate,
@@ -42,7 +42,7 @@ CollisionResultList *fn_8001EE0C(UnkWorld_80020D40 *world, RpWorld *rpWorld, RwS
 void fn_800201D4(UnkWorld_80020D40 *world, RpIntersection *intersection, RpWorldSector *sector,
                  RpCollisionTriangle *triangle, float distance);
 CollisionResultList *fn_80021480(UnkWorld_80020D40 *world, RpWorld *rpWorld,
-                                 const UnkSphere_80021C04 *sphere, Fn8040Vector3 *motion,
+                                 const UnkSphere_80021C04 *sphere, Vector3 *motion,
                                  CollisionResultList *previous, UnkProbePredicate predicate,
                                  void *context, CollisionResultList *hits, bool arg8);
 RpCollisionTriangle *fn_80020C24(RpIntersection *intersection, RpWorldSector *sector,
@@ -67,7 +67,7 @@ static inline u32 TriangleFlags(RpWorldSector *sector, const RpCollisionTriangle
 }
 
 /* The unit vector along y (0x80570C00), built by the file's static initialiser. */
-Fn8040Vector3 lbl_80570C00(0.0f, 1.0f, 0.0f);
+Vector3 lbl_80570C00(0.0f, 1.0f, 0.0f);
 static RpCollisionTriangle lbl_80570C0C;
 
 /* The probe world's destructor (USA (GUPE8P) 0x80022150) follows the file's last function,
@@ -180,9 +180,8 @@ UnkHandle_80039ED4 fn_80021C80(int index) {
 }
 
 CollisionResultList *fn_80021934(UnkWorld_80020D40 *world, const UnkSphere_80021C04 *sphere,
-                                 Fn8040Vector3 *motion, int flags, int arg4,
-                                 CollisionResultList *arg5, UnkProbePredicate predicate,
-                                 void *context, bool arg8) {
+                                 Vector3 *motion, int flags, int arg4, CollisionResultList *arg5,
+                                 UnkProbePredicate predicate, void *context, bool arg8) {
     CollisionResultList *hits = 0;
     if (flags & 1) {
         UnkHandle_80039ED4 handle = fn_80021C80(0);
@@ -246,8 +245,7 @@ CollisionResult *fn_80021678(UnkWorld_80020D40 *world, RpWorld *rpWorld, const L
     }
     RangeTriangle *range = new RangeTriangle(&lbl_80570C0C, lbl_805EE04C);
     UnkProbeHitPart_8001E9E8 part(fn_800169F8(&point), *range->fn_80035E2C(), 0, -1, 1,
-                                  Fn8040Vector3(0.0f, 0.0f, 0.0f), length * nearest,
-                                  length * nearest);
+                                  Vector3(0.0f, 0.0f, 0.0f), length * nearest, length * nearest);
     UnkProbeHit_8001E9BC *hit = new UnkProbeHit_8001E9BC(range, part);
     CollisionResult *result = new CollisionResult(range, hit, 0);
     if (distance != 0) {
@@ -275,12 +273,12 @@ CollisionResultList *fn_800215C0(UnkWorld_80020D40 *world, RpWorld *rpWorld,
 }
 
 extern "C" CollisionResultList *fn_80021480(UnkWorld_80020D40 *world, RpWorld *rpWorld,
-                                            const UnkSphere_80021C04 *sphere, Fn8040Vector3 *motion,
+                                            const UnkSphere_80021C04 *sphere, Vector3 *motion,
                                             CollisionResultList *previous,
                                             UnkProbePredicate predicate, void *context,
                                             CollisionResultList *hits, bool arg8) {
     if (fn_8040CF2C(*motion) < 0.0001f * 0.0001f) {
-        *motion = Fn8040Vector3(0.0f, 0.0f, 0.0f);
+        *motion = Vector3(0.0f, 0.0f, 0.0f);
         return fn_800215C0(world, rpWorld, sphere, predicate, context, hits, 0);
     }
     RwSphere bounds;
@@ -295,8 +293,8 @@ extern "C" CollisionResultList *fn_80021480(UnkWorld_80020D40 *world, RpWorld *r
 }
 
 /* WIP: solves for the parameters along two lines (behaviour from its body; names inferred). */
-extern "C" void fn_800211F0(const Fn8040Vector3 *a, const Fn8040Vector3 *b, const Fn8040Vector3 *c,
-                            const RwV3d *d, float *t1, float *t2) {
+extern "C" void fn_800211F0(const Vector3 *a, const Vector3 *b, const Vector3 *c, const RwV3d *d,
+                            float *t1, float *t2) {
     float epsilon = 0.001f * (fn_8000A980(a->x) + fn_8000A980(a->y) + fn_8000A980(a->z));
     if (fn_8000A980(d->y) > 0.001f || (d->y != 0.0f && d->x == 0.0f && d->z == 0.0f)) {
         *t2 = a->z * c->x - a->x * c->z;
@@ -327,8 +325,8 @@ extern "C" void fn_800211F0(const Fn8040Vector3 *a, const Fn8040Vector3 *b, cons
 
 /* WIP: the same solve as fn_800211F0 with d as the cross product of the two directions
  * (behaviour from its body; names inferred). */
-extern "C" void fn_80020F48(const Fn8040Vector3 *a, const Fn8040Vector3 *b, const Fn8040Vector3 *c,
-                            const Fn8040Vector3 *d, float *t1, float *t2) {
+extern "C" void fn_80020F48(const Vector3 *a, const Vector3 *b, const Vector3 *c, const Vector3 *d,
+                            float *t1, float *t2) {
     float epsilonD = 0.001f * (fn_8000A980(d->x) + fn_8000A980(d->y) + fn_8000A980(d->z));
     float epsilonA = 0.001f * (fn_8000A980(a->x) + fn_8000A980(a->y) + fn_8000A980(a->z));
     if (fn_8000A980(d->y) > epsilonD || (d->y != 0.0f && d->x == 0.0f && d->z == 0.0f)) {
@@ -396,11 +394,10 @@ extern "C" RpCollisionTriangle *fn_80020C24(RpIntersection *intersection, RpWorl
  * inferred). Stores it in closest when that is not null, stores 1 in kind and middleValue in value
  * when it lies inside the segment, or 2 and startValue or endValue when it is an end, and returns
  * the squared distance from point to it (fn_8040D180; fn_8040CF2C for the start). */
-extern "C" float fn_80020A60(const Fn8040Vector3 *point, RwV3d start, RwV3d end,
-                             Fn8040Vector3 *closest, int startValue, int middleValue, int endValue,
-                             int *kind, int *value) {
-    Fn8040Vector3 direction(end.x - start.x, end.y - start.y, end.z - start.z);
-    Fn8040Vector3 toPoint(point->x - start.x, point->y - start.y, point->z - start.z);
+extern "C" float fn_80020A60(const Vector3 *point, RwV3d start, RwV3d end, Vector3 *closest,
+                             int startValue, int middleValue, int endValue, int *kind, int *value) {
+    Vector3 direction(end.x - start.x, end.y - start.y, end.z - start.z);
+    Vector3 toPoint(point->x - start.x, point->y - start.y, point->z - start.z);
     float t = fn_8040CF90(toPoint, direction);
     if (t > 0.0f) {
         float lengthSquared = fn_8040CF90(direction, direction);
@@ -412,7 +409,7 @@ extern "C" float fn_80020A60(const Fn8040Vector3 *point, RwV3d start, RwV3d end,
             *value = endValue;
             return fn_8040D180(*point, fn_800169F8(&end));
         }
-        Fn8040Vector3 nearest(fn_800169F8(&start) + direction * (t / lengthSquared));
+        Vector3 nearest(fn_800169F8(&start) + direction * (t / lengthSquared));
         if (closest != 0) {
             *closest = nearest;
         }
@@ -428,7 +425,7 @@ extern "C" float fn_80020A60(const Fn8040Vector3 *point, RwV3d start, RwV3d end,
     return fn_8040CF2C(toPoint);
 }
 
-Line::Line(const Fn8040Vector3 &start, const Fn8040Vector3 &end) : start(start), end(end) {}
+Line::Line(const Vector3 &start, const Vector3 &end) : start(start), end(end) {}
 
 /* Records the hit of the query sphere on one world triangle (behaviour from its body; names
  * inferred). The sphere's centre is projected onto the triangle's plane, at distance (the
@@ -456,9 +453,9 @@ void fn_800201D4(UnkWorld_80020D40 *world, RpIntersection *intersection, RpWorld
     projected.x += intersection->t.sphere.center.x;
     projected.y += intersection->t.sphere.center.y;
     projected.z += intersection->t.sphere.center.z;
-    Fn8040Vector3 edge1;
-    Fn8040Vector3 edge2;
-    Fn8040Vector3 offset;
+    Vector3 edge1;
+    Vector3 edge2;
+    Vector3 offset;
     edge1.x = triangle->vertices[1]->x - triangle->vertices[0]->x;
     edge1.y = triangle->vertices[1]->y - triangle->vertices[0]->y;
     edge1.z = triangle->vertices[1]->z - triangle->vertices[0]->z;
@@ -470,12 +467,12 @@ void fn_800201D4(UnkWorld_80020D40 *world, RpIntersection *intersection, RpWorld
     offset.z = projected.z - triangle->vertices[0]->z;
     fn_800211F0(&edge1, &edge2, &offset, &triangle->normal, &t1, &t2);
 
-    Fn8040Vector3 closest;
-    Fn8040Vector3 point(fn_800169F8(&intersection->t.sphere.center));
+    Vector3 closest;
+    Vector3 point(fn_800169F8(&intersection->t.sphere.center));
     float nearest;
     if (t1 < -0.0001f) {
         if (t2 < -0.0001f) {
-            Fn8040Vector3 closest1;
+            Vector3 closest1;
             int kind1;
             int value1;
             float distance1 = fn_80020A60(&point, *triangle->vertices[0], *triangle->vertices[1],
@@ -491,7 +488,7 @@ void fn_800201D4(UnkWorld_80020D40 *world, RpIntersection *intersection, RpWorld
                 nearest = std::sqrt(distance2);
             }
         } else if (t1 + t2 > 1.0001f) {
-            Fn8040Vector3 closest1;
+            Vector3 closest1;
             int kind1;
             int value1;
             float distance1 = fn_80020A60(&point, *triangle->vertices[2], *triangle->vertices[0],
@@ -514,7 +511,7 @@ void fn_800201D4(UnkWorld_80020D40 *world, RpIntersection *intersection, RpWorld
         }
     } else if (t2 < -0.0001f) {
         if (t1 + t2 > 1.0001f) {
-            Fn8040Vector3 closest1;
+            Vector3 closest1;
             int kind1;
             int value1;
             float distance1 = fn_80020A60(&point, *triangle->vertices[1], *triangle->vertices[0],
@@ -558,8 +555,8 @@ void fn_800201D4(UnkWorld_80020D40 *world, RpIntersection *intersection, RpWorld
          * before it reads kind and value for the constructor. Passing either expression
          * directly reads kind first and changes two words (the edge branch above takes its
          * normal directly). Revisit if the original form of this branch is found. */
-        const Fn8040Vector3 &zero = Fn8040Vector3(0.0f, 0.0f, 0.0f);
-        const Fn8040Vector3 &normal = *range->fn_80035E2C();
+        const Vector3 &zero = Vector3(0.0f, 0.0f, 0.0f);
+        const Vector3 &normal = *range->fn_80035E2C();
         UnkProbeHitPart_8001E9E8 part(closest, normal, kind, value, 1, zero, nearest,
                                       nearest - intersection->t.sphere.radius);
         UnkProbeHit_8001E9BC *hit = new UnkProbeHit_8001E9BC(range, part);
@@ -750,10 +747,10 @@ fn_8001EE0C(UnkWorld_80020D40 *world, RpWorld *rpWorld, RwSphere *sphere, RwV3d 
                 RangeTriangle *range = new RangeTriangle(&collTri, flags);
                 UnkProbeHit_8001E9BC *hit;
                 if (kind == 1 || kind == 2) {
-                    Fn8040Vector3 point(fn_800169F8(&contact));
+                    Vector3 point(fn_800169F8(&contact));
                     /* the sphere's centre at the end of motion */
-                    Fn8040Vector3 end(sphere->center.x + motion->x, sphere->center.y + motion->y,
-                                      sphere->center.z + motion->z);
+                    Vector3 end(sphere->center.x + motion->x, sphere->center.y + motion->y,
+                                sphere->center.z + motion->z);
                     /* the direction from the hit to that centre */
                     UnkProbeHitPart_8001E9E8 part(point, fn_8040CEE8(end - point), kind, index,
                                                   outside, fn_800169F8(&collTri.normal), distance,
@@ -762,7 +759,7 @@ fn_8001EE0C(UnkWorld_80020D40 *world, RpWorld *rpWorld, RwSphere *sphere, RwV3d 
                 } else {
                     UnkProbeHitPart_8001E9E8 part(
                         fn_800169F8(&contact), fn_800169F8(&collTri.normal), kind, index, outside,
-                        Fn8040Vector3(0.0f, 0.0f, 0.0f), distance, distance - radius);
+                        Vector3(0.0f, 0.0f, 0.0f), distance, distance - radius);
                     hit = new UnkProbeHit_8001E9BC(range, part, SquaredLength(motion));
                 }
                 CollisionResult *result = new CollisionResult(range, hit, 0);
@@ -830,8 +827,8 @@ extern "C" void fn_8001E9F8(CollisionResultList *hits) {
              * fn_80035F0C reads outside the vertices (unchecked). */
             int index = fn_8001EDF4(hit);
             if (kind == 1) {
-                Fn8040Vector3 edgeStart;
-                Fn8040Vector3 edgeEnd;
+                Vector3 edgeStart;
+                Vector3 edgeEnd;
                 switch (index) {
                 case 0:
                     edgeStart = triangle->fn_80035F0C(0);
@@ -847,8 +844,8 @@ extern "C" void fn_8001E9F8(CollisionResultList *hits) {
                     break;
                 }
                 for (int i = 0; i < 3; i++) {
-                    Fn8040Vector3 faceStart;
-                    Fn8040Vector3 faceEnd;
+                    Vector3 faceStart;
+                    Vector3 faceEnd;
                     faceStart = face->fn_80035F0C(i);
                     faceEnd = face->fn_80035F0C((i + 1) % 3);
                     if ((edgeStart == faceStart && edgeEnd == faceEnd) ||
@@ -860,9 +857,9 @@ extern "C" void fn_8001E9F8(CollisionResultList *hits) {
                     }
                 }
             } else {
-                Fn8040Vector3 vertex = triangle->fn_80035F0C(index);
+                Vector3 vertex = triangle->fn_80035F0C(index);
                 for (int i = 0; i < 3; i++) {
-                    Fn8040Vector3 faceVertex;
+                    Vector3 faceVertex;
                     faceVertex = face->fn_80035F0C(i);
                     if (vertex == faceVertex) {
                         hits->fn_80026AAC(current);
@@ -883,7 +880,7 @@ float fn_8001E9E8(UnkProbeHitPart_8001E9E8 *part) {
     return part->field_0x10;
 }
 
-Fn8040Vector3 *fn_8001E9C4(UnkProbeHit_8001E9BC *hit) {
+Vector3 *fn_8001E9C4(UnkProbeHit_8001E9BC *hit) {
     int kind = hit->field_0xC.field_0x2C;
     if (kind == 1 || kind == 2) {
         return &hit->field_0xC.field_0x20;
@@ -891,12 +888,12 @@ Fn8040Vector3 *fn_8001E9C4(UnkProbeHit_8001E9BC *hit) {
     return &hit->field_0xC.field_0x14;
 }
 
-Fn8040Vector3 *fn_8001E9BC(UnkProbeHit_8001E9BC *hit) {
+Vector3 *fn_8001E9BC(UnkProbeHit_8001E9BC *hit) {
     return &hit->field_0xC.field_0x0;
 }
 
-Fn8040Vector3 fn_8001E858(UnkWorld_80020D40 *world, UnkProbeHit_8001E9BC *hit,
-                          const Fn8040Vector3 *center, float radius) {
+Vector3 fn_8001E858(UnkWorld_80020D40 *world, UnkProbeHit_8001E9BC *hit, const Vector3 *center,
+                    float radius) {
     UnkProbeHitPart_8001E9E8 *part = &hit->field_0xC;
     switch (fn_8001E9F0(hit)) {
     case 0:
@@ -906,11 +903,11 @@ Fn8040Vector3 fn_8001E858(UnkWorld_80020D40 *world, UnkProbeHit_8001E9BC *hit,
     case 1:
     case 2: {
         float along = fn_8040CF90(fn_80016284(*fn_8001E9C4(hit)), *fn_8001E9BC(hit) - *center);
-        Fn8040Vector3 nearest = *fn_8001E9BC(hit) + *fn_8001E9C4(hit) * along;
+        Vector3 nearest = *fn_8001E9BC(hit) + *fn_8001E9C4(hit) * along;
         float depth = std::sqrt(radius * radius - fn_8040D180(nearest, *center));
         return *fn_8001E9C4(hit) * (depth - along);
     }
     default:
-        return Fn8040Vector3(0.0f, 0.0f, 0.0f);
+        return Vector3(0.0f, 0.0f, 0.0f);
     }
 }

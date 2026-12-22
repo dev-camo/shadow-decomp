@@ -38,7 +38,7 @@ class TornadoCollision : public Task {
     /* 0x28 */ UnkGadgetOwner_800C9CD0 *m_owner;
     /* 0x2C */ boost::shared_ptr<CharaColliBase> m_target;
     /* 0x34 */ float m_radius; /* the gadget parameter "Radius" */
-    /* 0x38 */ Fn8040Vector3 m_position;
+    /* 0x38 */ Vector3 m_position;
     /* 0x44 */ u8 m_tag; /* copied from the owner; compared with the tornado's tag (inferred) */
 };
 CHECK_SIZEOF(TornadoCollision, 0x48);

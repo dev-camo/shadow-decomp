@@ -49,8 +49,8 @@ void CameraShake::fn_8000EFC0(UnkCameraModePoints_8000AA70 *points, float dt) {
         m_stepMode = 0;
     }
 
-    const Fn8040Vector3 &up = points->field_0x24;
-    Fn8040Vector3 offset(lbl_805E07A0);
+    const Vector3 &up = points->field_0x24;
+    Vector3 offset(lbl_805E07A0);
     switch (m_stepMode) {
     case 2:
         /* More than half a period per frame: alternate between the two extremes. */

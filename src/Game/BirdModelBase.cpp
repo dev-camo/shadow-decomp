@@ -61,11 +61,11 @@ struct BirdModelBase::Impl {
         return m_model->fn_8022EEC4();
     }
 
-    Fn8040Matrix34 *GetMatrix(int index) {
+    Matrix34 *GetMatrix(int index) {
         return m_model->fn_8022EEE8(index);
     }
 
-    void SetTransform(const Fn8040Vector3 *position, const UnkRotation3 *rotation) {
+    void SetTransform(const Vector3 *position, const UnkRotation3 *rotation) {
         m_model->fn_8022EF78(position, rotation);
     }
 };
@@ -140,7 +140,7 @@ void BirdModelBase::Impl::fn_802C93EC(float dt) {
 
 void BirdModelBase::Impl::fn_802C9308(float dt) {
     (void)dt;
-    Fn8040Vector3 up(0.0f, 1.0f, 0.0f);
+    Vector3 up(0.0f, 1.0f, 0.0f);
     float dot = fn_8040CF90(fn_8040CEE8(m_owner->field_0x18), up);
     int substate;
     if (dot > 0.259f) {
@@ -214,11 +214,11 @@ void BirdModelBase::fn_802C9044(int state) {
     m_impl->fn_802C9500(state);
 }
 
-void BirdModelBase::fn_802C9000(const Fn8040Vector3 *position, const UnkRotation3 *rotation) {
+void BirdModelBase::fn_802C9000(const Vector3 *position, const UnkRotation3 *rotation) {
     m_impl->SetTransform(position, rotation);
 }
 
-Fn8040Matrix34 *BirdModelBase::fn_802C8FC4(int index) {
+Matrix34 *BirdModelBase::fn_802C8FC4(int index) {
     return m_impl->GetMatrix(index);
 }
 

@@ -218,7 +218,7 @@ void EggPawnBase::fn_801A84DC() {
         if (m_enemy->m_status->fn_8017B780() == 1) {
             yaw = -yaw;
         }
-        Fn8040Vector3 offset = fn_8040D0AC(Fn8040Vector3(0.0f, 20.0f, 10.0f), yaw);
+        Vector3 offset = fn_8040D0AC(Vector3(0.0f, 20.0f, 10.0f), yaw);
         field_0x2E0->fn_801AA8A0(offset);
         delete field_0x2E0;
         field_0x2E0 = 0;
@@ -383,7 +383,7 @@ float EggPawnBase::fn_80181F04() const {
     return EnemyParamCommon::fn_80181F04();
 }
 
-Fn8040Vector3 *fn_8017C690(Enemy *enemy) {
+Vector3 *fn_8017C690(Enemy *enemy) {
     return &enemy->m_charInfo->m_position;
 }
 
@@ -409,8 +409,8 @@ float EggPawnBase::fn_8017C584(int index) {
     return UnkWaitActParam<UnkEggPawnSetData_8017D620>::GetActionTime(m_setData, index);
 }
 
-Fn8040Vector3 EggPawnBase::fn_8017C494(int index) const {
-    Fn8040Vector3 position;
+Vector3 EggPawnBase::fn_8017C494(int index) const {
+    Vector3 position;
     switch (index) {
     case 0:
         position = field_0x48;
@@ -454,7 +454,7 @@ int EggPawnBase::fn_8017C3CC() {
 
 void EggPawnBase::fn_801A7FA0() {
     if (m_setData.appearType != 0 || m_setData.appearType == 2) {
-        const Fn8040Vector3 *position = m_control->fn_8017C3C8();
+        const Vector3 *position = m_control->fn_8017C3C8();
         if (!m_enemy->m_boundary.fn_801A68C0(*position)) {
             if (field_0x2E0 != 0) {
                 field_0x2E0->fn_801AA830();

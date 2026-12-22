@@ -378,10 +378,10 @@ extern "C" bool fn_80010290(UnkCameraFileHeader_80010290 *file) {
     return true;
 }
 
-Fn8040Vector3 *fn_80010244(UnkManager_80009548 *manager, int index) {
+Vector3 *fn_80010244(UnkManager_80009548 *manager, int index) {
     return &fn_8000D0F0(manager, index).get()->field_0x8.m_start;
 }
 
-Fn8040Vector3 *fn_800101F8(UnkManager_80009548 *manager, int index) {
+Vector3 *fn_800101F8(UnkManager_80009548 *manager, int index) {
     return &fn_8000D0F0(manager, index).get()->field_0x8.m_end;
 }

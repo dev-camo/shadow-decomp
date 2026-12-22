@@ -139,7 +139,7 @@ int fn_80415A18(_stMtnPlayWork *control, int id, unsigned short eventId, void *d
 /* Adds offset to the translation of every transform of a control and to some of its vectors:
  * those at index 6 and 0 always, those at 4 and 2 only when values[0] of the definition of its
  * root node is 1 and the low three bits of its values[1] are not all clear. */
-void fn_80415BDC(_stMtnPlayWork *control, const Fn8040Vector3 *offset) {
+void fn_80415BDC(_stMtnPlayWork *control, const Vector3 *offset) {
     int i;
     MotionTransform *transform;
     PackNode *definition;
@@ -200,21 +200,21 @@ void fn_80415D40(_stMtnPlayWork *control, int id, MotionRange *range) {
 
 /* Copy the vectors at index 5, 1 and 0 of a control (fn_80415DBC, fn_80415DF8, fn_80415E34);
  * index 1 holds the angles that fn_804173A8 sets. */
-void fn_80415DBC(_stMtnPlayWork *control, Fn8040Vector3 *vector) {
+void fn_80415DBC(_stMtnPlayWork *control, Vector3 *vector) {
     if (control == 0 || vector == 0) {
         return;
     }
     *vector = control->vectors[5].value;
 }
 
-void fn_80415DF8(_stMtnPlayWork *control, Fn8040Vector3 *vector) {
+void fn_80415DF8(_stMtnPlayWork *control, Vector3 *vector) {
     if (control == 0 || vector == 0) {
         return;
     }
     *vector = control->vectors[1].value;
 }
 
-void fn_80415E34(_stMtnPlayWork *control, Fn8040Vector3 *vector) {
+void fn_80415E34(_stMtnPlayWork *control, Vector3 *vector) {
     if (control == 0 || vector == 0) {
         return;
     }

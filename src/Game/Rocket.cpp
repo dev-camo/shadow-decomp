@@ -165,7 +165,7 @@ void Rocket::Update(float dt) {
 
 void Rocket::UpdateModelMatrix() {
     if (m_model.get() != 0) {
-        Fn8040Matrix34 matrix;
+        Matrix34 matrix;
 
         fn_8040C148(&matrix, &lbl_805E0720);
         fn_8040B59C(&matrix, m_charInfo->m_position);
@@ -173,7 +173,7 @@ void Rocket::UpdateModelMatrix() {
         fn_8040B884(&matrix, m_charInfo->m_rotation.x);
         m_model->fn_801633DC(&matrix);
 
-        Fn8040Vector3 hangOffset(0.0f, -8.0f, 1.0f);
+        Vector3 hangOffset(0.0f, -8.0f, 1.0f);
 
         m_hangPosition = matrix * hangOffset;
         m_hangAngles.x = 0.0f;
@@ -182,14 +182,14 @@ void Rocket::UpdateModelMatrix() {
     }
 }
 
-void Rocket::SetTransform(const Fn8040Vector3 *position, UnkRotation3 *rotation) {
+void Rocket::SetTransform(const Vector3 *position, UnkRotation3 *rotation) {
     m_charInfo->m_position = *position;
     m_charInfo->m_rotation = *rotation;
     m_start = m_charInfo->m_position;
     UpdateModelMatrix();
 }
 
-void Rocket::SetVelocity(const Fn8040Vector3 *velocity) {
+void Rocket::SetVelocity(const Vector3 *velocity) {
     m_velocity = *velocity;
 }
 
@@ -217,7 +217,7 @@ void Rocket::OnCommand(CharCommand &command) {
 bool Rocket::Move() {
     AddVector(&m_charInfo->m_position, m_velocity);
 
-    Fn8040Vector3 offset = m_charInfo->m_position - m_start;
+    Vector3 offset = m_charInfo->m_position - m_start;
     if (fn_8040CF2C(offset) > m_distanceSq) {
         return true;
     }
@@ -321,10 +321,10 @@ void RocketBase::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
     if (m_model.get() != 0) {
         m_model->fn_8016108C();
 
-        Fn8040Vector3 start(0.0f, 0.0f, 0.0f);
-        Fn8040Vector3 end(0.0f, m_params.distance, 0.0f);
-        Fn8040Vector3 mount(m_mountMatrix->pos.x, m_mountMatrix->pos.y, m_mountMatrix->pos.z);
-        Fn8040Matrix34 matrix;
+        Vector3 start(0.0f, 0.0f, 0.0f);
+        Vector3 end(0.0f, m_params.distance, 0.0f);
+        Vector3 mount(m_mountMatrix->pos.x, m_mountMatrix->pos.y, m_mountMatrix->pos.z);
+        Matrix34 matrix;
 
         fn_8040C148(&matrix, &lbl_805E0720);
         fn_8040B59C(&matrix, mount);
@@ -349,7 +349,7 @@ void RocketBase::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
 
 void RocketBase::UpdateModelMatrix() {
     if (m_model.get() != 0) {
-        Fn8040Matrix34 matrix;
+        Matrix34 matrix;
 
         fn_8040C148(&matrix, &lbl_805E0720);
         fn_8040B59C(&matrix, m_charInfo->m_position);
@@ -363,21 +363,21 @@ void RocketBase::UpdateModelMatrix() {
     }
 
     if (m_mountMatrix != 0 && m_rocket.get() != 0) {
-        Fn8040Vector3 position(m_mountMatrix->pos.x, m_mountMatrix->pos.y, m_mountMatrix->pos.z);
+        Vector3 position(m_mountMatrix->pos.x, m_mountMatrix->pos.y, m_mountMatrix->pos.z);
         UnkRotation3 rotation(0.0f, 0.0f, 0.0f);
 
         rotation.x = DegreesToRadians(-m_params.angle);
         rotation.y = m_charInfo->m_rotation.y;
         rotation.z = 0.0f;
 
-        Fn8040Vector3 up(0.0f, 1.0f, 0.0f);
-        Fn8040Matrix34 matrix;
+        Vector3 up(0.0f, 1.0f, 0.0f);
+        Matrix34 matrix;
 
         fn_8040B6F8(&matrix);
         fn_8040B848(&matrix, m_charInfo->m_rotation.y);
         fn_8040B884(&matrix, DegreesToRadians(-m_params.angle));
 
-        Fn8040Vector3 velocity = matrix * up;
+        Vector3 velocity = matrix * up;
         fn_8040CE38(&velocity, 14.0f);
 
         m_rocket->SetTransform(&position, &rotation);

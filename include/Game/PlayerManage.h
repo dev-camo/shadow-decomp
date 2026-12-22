@@ -27,7 +27,7 @@ extern s32 lbl_805EE588;
 extern "C" {
 /* Returns the listed character info nearest to position, or an empty pointer when the list is
  * empty (behaviour inferred). */
-boost::weak_ptr<CharInfo> fn_800A8A7C(UnkManager_80074194 *manager, const Fn8040Vector3 *position);
+boost::weak_ptr<CharInfo> fn_800A8A7C(UnkManager_80074194 *manager, const Vector3 *position);
 /* Returns the listed character info nearest to the segment (by fn_8003C660's distance), or an
  * empty pointer when the list is empty (behaviour inferred). The segment is taken by const
  * reference (inferred): the ELEC_LIGHT gadget passes a temporary whose constructor's result it

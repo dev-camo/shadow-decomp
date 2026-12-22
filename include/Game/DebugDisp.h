@@ -70,7 +70,7 @@ void fn_8040D254(UnkDebugColor_802E0E84 *color, const UnkDebugColor_802E0E84 &am
 /* Creates a SonicteamUSA::System::DebugDispSphere (class name from RTTI) of the given radius at
  * center and queues it (behaviour inferred; the original function name is unknown). The colour is
  * passed by reference, so a caller may build it in a temporary at the call. */
-void fn_802E0E84(const Fn8040Vector3 *center, const UnkDebugColor_802E0E84 &color, float radius);
+void fn_802E0E84(const Vector3 *center, const UnkDebugColor_802E0E84 &color, float radius);
 /* Passes the sphere's centre, the colour and the sphere's radius to fn_802E0E84 (behaviour from
  * its body). */
 void fn_802E0F3C(const UnkSphere_80021C04 *sphere, const UnkDebugColor_802E0E84 &color);
@@ -86,20 +86,20 @@ void fn_802E0B58(const Sonicteam::System::Geometry::Line &segment,
  * given rotation (radians), colour, rotation order (the order the cylinder hands to fn_8001E070
  * when it is drawn; 0 in the known callers), half length and radius and queues it (behaviour
  * inferred). */
-void fn_802E0B7C(const Fn8040Vector3 *center, const UnkRotation3 *rotation,
+void fn_802E0B7C(const Vector3 *center, const UnkRotation3 *rotation,
                  const UnkDebugColor_802E0E84 &color, int order, float halfLength, float radius);
 /* Creates a SonicteamUSA::System::DebugDispCapsule (Game/DebugDispCapsule.h) at position with the
  * given rotation, colour, rotation order, half length and radius and queues it (behaviour
  * inferred; the original function name is unknown). */
-void fn_802E0C88(const Fn8040Vector3 *position, const UnkRotation3 *rotation,
+void fn_802E0C88(const Vector3 *position, const UnkRotation3 *rotation,
                  const UnkDebugColor_802E0E84 &color, int order, float halfLength, float radius);
 /* Forwards to fn_802E0C88 with the colour lbl_805F06D8 (behaviour inferred from the 0x28-byte
  * wrapper; the original function name is unknown). fn_802E0C88 creates a
  * SonicteamUSA::System::DebugDispCapsule (Game/DebugDispCapsule.h) at position with the given
  * rotation, rotation order (the order the capsule hands to fn_8001E070 when it is drawn), half
  * length and radius and queues it. */
-void fn_802E0D6C(const Fn8040Vector3 *position, const UnkRotation3 *rotation, int order,
-                 float halfLength, float radius);
+void fn_802E0D6C(const Vector3 *position, const UnkRotation3 *rotation, int order, float halfLength,
+                 float radius);
 /* Forwards to fn_802E0B7C (a cylinder) with the colour lbl_805F06D8 and order as its rotation order
  * (behaviour inferred from the 0x28-byte wrapper; the original function name is unknown). The const
  * reference parameters are inferred from ElecFan's range drawing, which matches the original only
@@ -110,23 +110,23 @@ void fn_802E0D6C(const Fn8040Vector3 *position, const UnkRotation3 *rotation, in
  * temporary bound to a named const reference, and the callers that pass named objects compile to
  * the same code with pointer parameters. fn_802E0B7C and fn_802E0D6C keep pointers: their known
  * callers pass named objects only. */
-void fn_802E0C60(const Fn8040Vector3 &center, const UnkRotation3 &rotation, int order,
-                 float halfLength, float radius);
+void fn_802E0C60(const Vector3 &center, const UnkRotation3 &rotation, int order, float halfLength,
+                 float radius);
 /* Creates a SonicteamUSA::System::DebugDispBox (Game/DebugDispBox.h) at center with the given half
  * size, rotation, colour and rotation order and queues it (behaviour inferred; the original
  * function name is unknown). */
-void fn_802E0D94(const Fn8040Vector3 *center, const Fn8040Vector3 *halfSize,
-                 const UnkRotation3 *rotation, const UnkDebugColor_802E0E84 &color, int order);
+void fn_802E0D94(const Vector3 *center, const Vector3 *halfSize, const UnkRotation3 *rotation,
+                 const UnkDebugColor_802E0E84 &color, int order);
 /* Forwards to fn_802E0D94 with the colour lbl_805F06D8; that function creates a
  * SonicteamUSA::System::DebugDispBox (Game/DebugDispBox.h) and queues it (behaviour inferred). The
  * ELEC_BAR gadget passes the centre, half sizes and rotation of the box its bars move in, and 0 as
  * order, the rotation order the box hands to fn_8001E070 when it is drawn. */
-void fn_802E0E5C(const Fn8040Vector3 *center, const Fn8040Vector3 *halfSize,
-                 const UnkRotation3 *rotation, int order);
+void fn_802E0E5C(const Vector3 *center, const Vector3 *halfSize, const UnkRotation3 *rotation,
+                 int order);
 /* Draws three lines through center with fn_802E0B58 and the colour lbl_805F06D8, along the x, the
  * y and the z axis, each from center - halfLength to center + halfLength on its axis (behaviour
  * inferred from its body; the const pointer spelling is inferred). */
-void fn_8015F5D8(const Fn8040Vector3 *center, float halfLength);
+void fn_8015F5D8(const Vector3 *center, float halfLength);
 }
 
 /* The default colour of the debug shapes: the bytes C0 FF FF FF, set by DebugDisp.cpp's static

@@ -18,7 +18,7 @@
 
 using Sonicteam::System::Geometry::Line;
 
-UnkCapsule_80030A5C::UnkCapsule_80030A5C(const Fn8040Vector3 *center, const UnkRotation3 *rotation,
+UnkCapsule_80030A5C::UnkCapsule_80030A5C(const Vector3 *center, const UnkRotation3 *rotation,
                                          int arg2, float halfLength, float radius)
     : m_center(ToRwV3d(*center)), m_halfLength(halfLength), m_radius(radius), m_rotation(*rotation),
       field_0x20(arg2) {}
@@ -27,7 +27,7 @@ namespace SonicteamUSA {
 namespace System {
 namespace Range {
 
-RangeCapsule::RangeCapsule(const UnkRangeDesc_80037668 &desc, const Fn8040Vector3 *position,
+RangeCapsule::RangeCapsule(const UnkRangeDesc_80037668 &desc, const Vector3 *position,
                            const UnkRotation3 *rotation, int order,
                            boost::weak_ptr<CharaColli::CharaColliBase> owner)
     : RangeBase(2, *position, desc.field_0x8, desc.field_0xC, owner),
@@ -80,9 +80,9 @@ bool RangeCapsule::UnkSlot10(const Line *segment, UnkProbeHitPart_8001E9E8 *info
     if (fn_8003C660(&field_0x4, segment, NULL) > reach * reach) {
         return false;
     }
-    Fn8040Vector3 delta = segment->end - segment->start;
-    Fn8040Vector3 axis = m_axis.end - m_axis.start;
-    Fn8040Vector3 toStart = segment->start - m_axis.start;
+    Vector3 delta = segment->end - segment->start;
+    Vector3 axis = m_axis.end - m_axis.start;
+    Vector3 toStart = segment->start - m_axis.start;
     float startAlong = Dot(axis, toStart);
     float radius = m_capsule.GetRadius();
     /* Where the segment's start lies along the axis: before its start (0), beside it (1) or
@@ -116,7 +116,7 @@ bool RangeCapsule::UnkSlot10(const Line *segment, UnkProbeHitPart_8001E9E8 *info
     } else {
         startRegion = 1;
     }
-    Fn8040Vector3 toEnd = segment->end - m_axis.start;
+    Vector3 toEnd = segment->end - m_axis.start;
     float endAlong = Dot(axis, toEnd);
     int endRegion;
     if (endAlong < 0.0f) {
@@ -178,10 +178,10 @@ bool RangeCapsule::UnkSlot10(const Line *segment, UnkProbeHitPart_8001E9E8 *info
     return false;
 }
 
-bool RangeCapsule::fn_8003022C(const Fn8040Vector3 &center, const Fn8040Vector3 &direction,
-                               const Line *segment, UnkProbeHitPart_8001E9E8 *info) {
+bool RangeCapsule::fn_8003022C(const Vector3 &center, const Vector3 &direction, const Line *segment,
+                               UnkProbeHitPart_8001E9E8 *info) {
     float radiusSq = m_capsule.GetRadius() * m_capsule.GetRadius();
-    Fn8040Vector3 closest;
+    Vector3 closest;
     bool hit = fn_8003C660(&center, segment, &closest) < radiusSq;
     if (hit) {
         float distanceSq = fn_8040D180(center, closest);
@@ -203,9 +203,9 @@ bool RangeCapsule::fn_8003022C(const Fn8040Vector3 &center, const Fn8040Vector3 
 
 bool RangeCapsule::fn_8002FF34(const Line *segment, bool *inside, UnkProbeHitPart_8001E9E8 *info) {
     *inside = false;
-    Fn8040Vector3 worldDelta = segment->end - segment->start;
-    Fn8040Vector3 start = m_inverseWorld * segment->start;
-    Fn8040Vector3 delta = fn_8040B618(m_inverseWorld, worldDelta);
+    Vector3 worldDelta = segment->end - segment->start;
+    Vector3 start = m_inverseWorld * segment->start;
+    Vector3 delta = fn_8040B618(m_inverseWorld, worldDelta);
     float radius = m_capsule.GetRadius();
     if (start.x * start.x + start.y * start.y <= 1.0001f * (radius * radius)) {
         if (fn_8000A980(start.z) <= m_capsule.GetHalfLength()) {
@@ -213,9 +213,9 @@ bool RangeCapsule::fn_8002FF34(const Line *segment, bool *inside, UnkProbeHitPar
                 info->fn_8002B29C(segment->start);
                 info->field_0xC = 0.0f;
                 info->field_0x10 = 0.0f;
-                Fn8040Vector2 radial(start.x, start.y);
+                Vector2 radial(start.x, start.y);
                 fn_8040CC6C(&radial);
-                Fn8040Vector3 normal(radial.x, radial.y, 0.0f);
+                Vector3 normal(radial.x, radial.y, 0.0f);
                 info->fn_8002B278(fn_8040CEE8(fn_8040B618(m_world, normal)));
                 info->field_0x2C = 3;
             }
@@ -238,12 +238,12 @@ bool RangeCapsule::fn_8002FF34(const Line *segment, bool *inside, UnkProbeHitPar
             if (t > 1.0f) {
                 return false;
             }
-            Fn8040Vector3 point = start + delta * t;
+            Vector3 point = start + delta * t;
             if (fn_8000A980(point.z) <= m_capsule.GetHalfLength()) {
                 if (info != NULL) {
                     info->fn_8002B29C(m_world * point);
                     info->field_0xC = t * fn_8040CF50(delta);
-                    Fn8040Vector2 radial(point.x, point.y);
+                    Vector2 radial(point.x, point.y);
                     fn_8040CC6C(&radial);
                     point.Set(radial.x, radial.y, 0.0f);
                     info->fn_8002B278(fn_8040B618(m_world, point));
@@ -266,9 +266,9 @@ bool RangeCapsule::UnkSlot11(const Line *segment, UnkProbeHitPart_8001E9E8 *info
     if (!fn_80028F64(&field_0x4, segment, reach * reach, NULL, NULL)) {
         return false;
     }
-    Fn8040Vector3 delta = segment->end - segment->start;
-    Fn8040Vector3 axis = m_axis.end - m_axis.start;
-    Fn8040Vector3 toStart = segment->start - m_axis.start;
+    Vector3 delta = segment->end - segment->start;
+    Vector3 axis = m_axis.end - m_axis.start;
+    Vector3 toStart = segment->start - m_axis.start;
     float startAlong = Dot(axis, toStart);
     float radius = m_capsule.GetRadius();
     /* Where the segment's start lies along the axis: before its start (0), beside it (1) or
@@ -302,7 +302,7 @@ bool RangeCapsule::UnkSlot11(const Line *segment, UnkProbeHitPart_8001E9E8 *info
     } else {
         startRegion = 1;
     }
-    Fn8040Vector3 toEnd = segment->end - m_axis.start;
+    Vector3 toEnd = segment->end - m_axis.start;
     float endAlong = Dot(axis, toEnd);
     int endRegion;
     if (endAlong < 0.0f) {
@@ -364,10 +364,10 @@ bool RangeCapsule::UnkSlot11(const Line *segment, UnkProbeHitPart_8001E9E8 *info
     return false;
 }
 
-bool RangeCapsule::fn_8002F97C(const Fn8040Vector3 &center, const Fn8040Vector3 &direction,
-                               const Line *segment, UnkProbeHitPart_8001E9E8 *info) {
+bool RangeCapsule::fn_8002F97C(const Vector3 &center, const Vector3 &direction, const Line *segment,
+                               UnkProbeHitPart_8001E9E8 *info) {
     float radiusSq = m_capsule.GetRadius() * m_capsule.GetRadius();
-    Fn8040Vector3 closest;
+    Vector3 closest;
     float distanceSq;
     bool hit = fn_80028F64(&center, segment, radiusSq, &closest, &distanceSq);
     if (hit) {
@@ -392,7 +392,7 @@ bool RangeCapsule::UnkSlot12(const UnkSphere_80021C04 &sphere, UnkProbeHitPart_8
     return fn_8002E4F4(&m_axis, &sphere, info, m_capsule.GetRadius(), m_capsule.GetHalfLength());
 }
 
-bool RangeCapsule::UnkSlot13(const UnkSphere_80021C04 *sphere, Fn8040Vector3 *motion,
+bool RangeCapsule::UnkSlot13(const UnkSphere_80021C04 *sphere, Vector3 *motion,
                              UnkProbeHitPart_8001E9E8 *info) {
     float reach = 0.001f + (sphere->m_radius + field_0x10);
     Line sweep(sphere->m_center, sphere->m_center + *motion);
@@ -403,8 +403,7 @@ bool RangeCapsule::UnkSlot13(const UnkSphere_80021C04 *sphere, Fn8040Vector3 *mo
                        m_capsule.GetHalfLength());
 }
 
-void RangeCapsule::UnkSlot18(const Fn8040Vector3 *position, const UnkRotation3 *rotation,
-                             int arg2) {
+void RangeCapsule::UnkSlot18(const Vector3 *position, const UnkRotation3 *rotation, int arg2) {
     m_world = fn_8040B034(*position);
     fn_8001E070(&m_world, rotation, arg2);
     m_world *= fn_8040B034(UnkSlot1());
@@ -416,7 +415,7 @@ void RangeCapsule::UnkSlot18(const Fn8040Vector3 *position, const UnkRotation3 *
     fn_8002F5BC();
 }
 
-void RangeCapsule::UnkSlot19(const Fn8040Matrix34 *matrix) {
+void RangeCapsule::UnkSlot19(const Matrix34 *matrix) {
     m_world = fn_8001E044(*matrix, fn_8040B034(UnkSlot1()));
     fn_8001E070(&m_world, UnkSlot2(), UnkSlot3());
     field_0x4.x = *fn_8040C17C(&m_world, 0, 3);
@@ -427,7 +426,7 @@ void RangeCapsule::UnkSlot19(const Fn8040Matrix34 *matrix) {
 }
 
 void RangeCapsule::fn_8002F5BC() {
-    Fn8040Vector3 axis(0.0f, 0.0f, fn_8002F2C0());
+    Vector3 axis(0.0f, 0.0f, fn_8002F2C0());
     axis = fn_8040B618(m_world, axis);
     m_axis.start = field_0x4 - axis;
     m_axis.end = field_0x4 + axis;
@@ -438,8 +437,8 @@ void RangeCapsule::UnkSlot20() {
     field_0x10 = m_capsule.GetHalfLength() + m_capsule.GetRadius();
 }
 
-void RangeCapsule::UnkSlot7(const Fn8040Vector3 *vector) {
-    Fn8040Vector3 center = UnkSlot1();
+void RangeCapsule::UnkSlot7(const Vector3 *vector) {
+    Vector3 center = UnkSlot1();
     center.x *= vector->x;
     center.y *= vector->y;
     center.z *= vector->z;
@@ -513,24 +512,23 @@ bool RangeCapsule::TestBox(RangeBase *range, RangeBase *other) {
         /* The capsule is round about its axis (local z), so the test first turns about that axis
          * until the box's centre lies in the capsule's x-z plane; the capsule's y axis then needs
          * no test of its own. */
-        Fn8040Vector3 offset =
-            fn_8040B618(capsule->m_inverseWorld, box->field_0x4 - capsule->field_0x4);
+        Vector3 offset = fn_8040B618(capsule->m_inverseWorld, box->field_0x4 - capsule->field_0x4);
         float angle;
         if (fn_8000A980(offset.x) > 0.0001f) {
             angle = fn_80016260(offset.y, offset.x);
         } else {
             angle = 0.0f;
         }
-        Fn8040Matrix34 rotation = fn_8001E044(fn_8040B0C0(-angle), capsule->m_inverseWorld);
+        Matrix34 rotation = fn_8001E044(fn_8040B0C0(-angle), capsule->m_inverseWorld);
         offset = fn_8040B618(rotation, box->field_0x4 - capsule->field_0x4);
         /* The box's axes and centre in the turned space, then the separating axis test: the
          * capsule's x and z axes, the box's three axes and the cross products of each capsule
          * axis with each box axis. */
         rotation *= *box->fn_8002A674();
-        Fn8040Vector3 axisX(rotation.values[0][0], rotation.values[1][0], rotation.values[2][0]);
-        Fn8040Vector3 axisY(rotation.values[0][1], rotation.values[1][1], rotation.values[2][1]);
-        Fn8040Vector3 axisZ(rotation.values[0][2], rotation.values[1][2], rotation.values[2][2]);
-        Fn8040Vector3 b = box->fn_8002988C();
+        Vector3 axisX(rotation.values[0][0], rotation.values[1][0], rotation.values[2][0]);
+        Vector3 axisY(rotation.values[0][1], rotation.values[1][1], rotation.values[2][1]);
+        Vector3 axisZ(rotation.values[0][2], rotation.values[1][2], rotation.values[2][2]);
+        Vector3 b = box->fn_8002988C();
         float h = capsule->m_capsule.GetHalfLength();
         float r = capsule->m_capsule.GetRadius();
         if (fn_8000A980(offset.x) >
@@ -656,8 +654,8 @@ extern "C" bool fn_8002E4F4(const Line *segment, const UnkSphere_80021C04 *spher
     if (fn_8003C660(&sphere->m_center, segment, NULL) > reach * reach) {
         return false;
     }
-    Fn8040Vector3 toCenter = sphere->m_center - segment->start;
-    Fn8040Vector3 axis = segment->end - segment->start;
+    Vector3 toCenter = sphere->m_center - segment->start;
+    Vector3 axis = segment->end - segment->start;
     float along = Dot(axis, toCenter);
     if (along < 0.0f) {
         float outer = radius + sphere->m_radius;
@@ -679,7 +677,7 @@ extern "C" bool fn_8002E4F4(const Line *segment, const UnkSphere_80021C04 *spher
         }
         if (distanceSq < outer * outer) {
             if (info != NULL) {
-                Fn8040Vector3 normal = fn_8040CEE8(sphere->m_center - segment->start);
+                Vector3 normal = fn_8040CEE8(sphere->m_center - segment->start);
                 info->fn_8002B29C(segment->start + normal * radius);
                 info->fn_8002B278(normal);
                 info->field_0xC = std::sqrt(distanceSq) - radius;
@@ -710,7 +708,7 @@ extern "C" bool fn_8002E4F4(const Line *segment, const UnkSphere_80021C04 *spher
         }
         if (distanceSq < outer * outer) {
             if (info != NULL) {
-                Fn8040Vector3 normal = fn_8040CEE8(sphere->m_center - segment->end);
+                Vector3 normal = fn_8040CEE8(sphere->m_center - segment->end);
                 info->fn_8002B29C(segment->end + normal * radius);
                 info->fn_8002B278(normal);
                 info->field_0xC = std::sqrt(distanceSq) - radius;
@@ -721,7 +719,7 @@ extern "C" bool fn_8002E4F4(const Line *segment, const UnkSphere_80021C04 *spher
         }
         return false;
     }
-    Fn8040Vector3 nearest = segment->start + axis * (along / Dot(axis, axis));
+    Vector3 nearest = segment->start + axis * (along / Dot(axis, axis));
     float distanceSq = fn_8040D180(sphere->m_center, nearest);
     float outer = radius + sphere->m_radius;
     if (distanceSq < radius * radius) {
@@ -741,7 +739,7 @@ extern "C" bool fn_8002E4F4(const Line *segment, const UnkSphere_80021C04 *spher
     }
     if (distanceSq < outer * outer) {
         if (info != NULL) {
-            Fn8040Vector3 normal = fn_8040CEE8(sphere->m_center - nearest);
+            Vector3 normal = fn_8040CEE8(sphere->m_center - nearest);
             info->fn_8002B29C(nearest + normal * radius);
             info->fn_8002B278(normal);
             info->field_0xC = std::sqrt(distanceSq) - radius;
@@ -753,9 +751,8 @@ extern "C" bool fn_8002E4F4(const Line *segment, const UnkSphere_80021C04 *spher
     return false;
 }
 
-extern "C" bool fn_8002DFB4(const Line *edge, const UnkSphere_80021C04 *sphere,
-                            Fn8040Vector3 *motion, UnkProbeHitPart_8001E9E8 *info, float radius,
-                            float halfLength) {
+extern "C" bool fn_8002DFB4(const Line *edge, const UnkSphere_80021C04 *sphere, Vector3 *motion,
+                            UnkProbeHitPart_8001E9E8 *info, float radius, float halfLength) {
     if (halfLength < 0.0001f) {
         return fn_80034C1C((edge->start + edge->end) * 0.5f, sphere, motion, info, radius);
     }
@@ -763,18 +760,18 @@ extern "C" bool fn_8002DFB4(const Line *edge, const UnkSphere_80021C04 *sphere,
         fn_8040CE60(motion);
         return true;
     }
-    Fn8040Vector3 toCenter = sphere->m_center - edge->start;
+    Vector3 toCenter = sphere->m_center - edge->start;
     bool tangent = false;
-    Fn8040Vector3 axis = edge->end - edge->start;
-    Fn8040Vector3 normal = fn_8040CFB8(*motion, axis);
+    Vector3 axis = edge->end - edge->start;
+    Vector3 normal = fn_8040CFB8(*motion, axis);
     float distance = Dot(normal, toCenter);
     float normalSq = fn_8040CF2C(normal);
     float reach = sphere->m_radius + radius;
     if (normalSq < 0.0001f) {
         /* The motion runs along the axis. */
         float along = Dot(axis, toCenter) / (4.0f * (halfLength * halfLength));
-        Fn8040Vector3 foot = axis * along;
-        Fn8040Vector3 offset = toCenter - foot;
+        Vector3 foot = axis * along;
+        Vector3 offset = toCenter - foot;
         if (fn_8040CF2C(offset) > reach * reach) {
             return false;
         }
@@ -792,9 +789,9 @@ extern "C" bool fn_8002DFB4(const Line *edge, const UnkSphere_80021C04 *sphere,
     if (distanceSq > reach * reach) {
         return false;
     }
-    Fn8040Vector3 nearest = toCenter - normal * (distance / normalSq);
+    Vector3 nearest = toCenter - normal * (distance / normalSq);
     if (distanceSq == reach * reach) {
-        Fn8040Vector3 hitPoint;
+        Vector3 hitPoint;
         if (fn_800259C0(&nearest, motion, &axis, &hitPoint)) {
             *motion = hitPoint - nearest;
             if (info != NULL) {
@@ -810,15 +807,15 @@ extern "C" bool fn_8002DFB4(const Line *edge, const UnkSphere_80021C04 *sphere,
         return false;
     }
     float rest = reach * reach - distanceSq;
-    Fn8040Vector3 foot = axis * (Dot(axis, nearest) / (4.0f * (halfLength * halfLength)));
-    Fn8040Vector3 offset = foot - nearest;
+    Vector3 foot = axis * (Dot(axis, nearest) / (4.0f * (halfLength * halfLength)));
+    Vector3 offset = foot - nearest;
     float offsetSq = fn_8040CF2C(offset);
     if (rest >= offsetSq) {
         tangent = true;
     }
     fn_8040CE38(&offset, std::sqrt(rest / offsetSq));
-    Fn8040Vector3 entry = nearest + offset;
-    Fn8040Vector3 hitPoint;
+    Vector3 entry = nearest + offset;
+    Vector3 hitPoint;
     if (!tangent && fn_800259C0(&entry, motion, &axis, &hitPoint)) {
         *motion = hitPoint - entry;
         if (info != NULL) {
@@ -851,7 +848,7 @@ void RangeCapsule::UnkSlot6(const UnkRotation3 *rotation) {
     }
 }
 
-void RangeCapsule::UnkSlot5(const Fn8040Vector3 *center) {
+void RangeCapsule::UnkSlot5(const Vector3 *center) {
     m_capsule.m_center = fn_8001DFE8(*center);
     UnkSlot21();
     if (field_0x24.lock()) {
@@ -868,7 +865,7 @@ const UnkRotation3 *RangeCapsule::UnkSlot2() {
     return &m_capsule.m_rotation;
 }
 
-Fn8040Vector3 RangeCapsule::UnkSlot1() {
+Vector3 RangeCapsule::UnkSlot1() {
     return fn_800169F8(&m_capsule.m_center);
 }
 

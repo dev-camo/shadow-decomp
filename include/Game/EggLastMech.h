@@ -159,7 +159,7 @@ class SlotSwitch {
      * a null clump. */
     void fn_8032EFE4();
     /* The matrix of this switch's node on the boss model (inline; defined in the source file). */
-    Fn8040Matrix34 *GetNodeMatrix();
+    Matrix34 *GetNodeMatrix();
 
     /* The state: 0 after fn_8032ED90 and the constructor, 1 while turning, 2 until the reel
      * reaches field_0x10, 3 while it settles and 4 once stopped. */
@@ -338,11 +338,11 @@ class Unk8032D6FC {
      * result, and, when arg1 is not null, sets arg1 to (0, 0, 1) when field_0x5C is 1, or to
      * (0, 0, -1) otherwise, rotated by the rotation fn_8001C91C gives (behaviour from its body,
      * meanings inferred). */
-    void fn_8032D518(Fn8040Vector3 *arg0, Fn8040Vector3 *arg1);
+    void fn_8032D518(Vector3 *arg0, Vector3 *arg1);
     /* Passes m_path, the boss's position, direction, the address of field_0x5C and a radius of 0
      * to fn_80018150 (behaviour from its body; the boss's states ignore the result). Pursuit
      * passes the vector from the boss to the player and Flee its negation (name inferred). */
-    void fn_8032D674(const Fn8040Vector3 &direction);
+    void fn_8032D674(const Vector3 &direction);
 
     /* 0x00 */ EggLastMech *m_mech;
     /* 0x04 */ SonicteamUSA::System::PathCtrl m_path;
@@ -398,7 +398,7 @@ class Unk80334C78 {
 CHECK_SIZEOF(Unk80334C78, 0x2C);
 
 /* (0, 20, 0) in stage 40, otherwise lbl_805E07A0 (fn_80334918.cpp; meaning unknown). */
-Fn8040Vector3 fn_80334918();
+Vector3 fn_80334918();
 
 /* The boss's effect and sound helper (placeholder name; Game/fn_80336AE4.cpp defines its
  * members). It keeps ten effect slots, which follow eight distinct model frames; the modes of
@@ -502,8 +502,8 @@ class EggLastMech : public EnemyCharInfo, public boost::enable_shared_from_this<
     bool fn_802FAC7C();
     void fn_802FACE8(int arg);
     void fn_802FADB4(int kind, int index);
-    Fn8040Vector3 fn_802FB504();
-    Fn8040Matrix34 *fn_802FB5C0(unsigned int nodeId);
+    Vector3 fn_802FB504();
+    Matrix34 *fn_802FB5C0(unsigned int nodeId);
     Unk801A4430 *fn_802FB5F4();
     void fn_802FB618(int arg0);
     void fn_802FB644(int arg0);
@@ -625,7 +625,7 @@ CHECK_SIZEOF(EggLastMech, 0x128);
  * (0x803125FC), not the record's (0x800B7E40), and then stores the position that
  * EggLastMech::fn_80334918 returns and 30. */
 struct UnkParams_803577D4 {
-    /* 0x0 */ Fn8040Vector3 position;
+    /* 0x0 */ Vector3 position;
     /* 0xC */ int field_0xC;
 };
 CHECK_SIZEOF(UnkParams_803577D4, 0x10);

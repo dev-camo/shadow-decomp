@@ -36,10 +36,10 @@ class BatteryBlackKiller : public TVehicleBase {
 
     /* Calls TVehicleBase's and then, when there is a model, places it at position, turned about y
      * by the y of rotation. */
-    virtual void SetPosition(const Fn8040Vector3 *position, const UnkRotation3 *rotation);
+    virtual void SetPosition(const Vector3 *position, const UnkRotation3 *rotation);
     /* Copies the translation of the world matrix of m_frames[3] to position and m_angles.y to the
      * y of rotation, each only when the argument is not null. */
-    virtual void GetPosition(Fn8040Vector3 *position, UnkRotation3 *rotation);
+    virtual void GetPosition(Vector3 *position, UnkRotation3 *rotation);
     /* Clears the flags, passes 10 to fn_801B6570 and fn_801B6504, clears the frames, their
      * matrices and the angles, builds m_model from model resource 0xC4, selects its entry 0
      * (fn_80162A68) and calls its fn_80160C28(0), fn_8015FF60, fn_8016082C(0), fn_80160B18(0),

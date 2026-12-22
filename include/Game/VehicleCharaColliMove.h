@@ -66,7 +66,7 @@ class CharaColliMove : public Task {
     virtual void Update(float dt);
 
     /* Returns a copy of the cached riding velocity (0x80334DA8). */
-    Fn8040Vector3 fn_80334DA8() const;
+    Vector3 fn_80334DA8() const;
     /* Returns the active collision-move record (0x80334DD0). */
     UnkCharaColliMoveRecord_803334A4 *fn_80334DD0();
     /* Passes a default-constructed record to fn_80334E24 (0x80334DDC). */

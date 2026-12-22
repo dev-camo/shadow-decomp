@@ -96,7 +96,7 @@ class BkNinja : public EnemyWalkerCommon {
     virtual void fn_8019B408(EnemyMotionEventArg &event);
     virtual bool fn_8019B40C(UnkEnemyDispEvent_8019B40C *event);
     virtual void fn_801812C8();
-    virtual const Fn8040Matrix34 *fn_8019B3AC();
+    virtual const Matrix34 *fn_8019B3AC();
     virtual float fn_8019B4E8() const;
     virtual int fn_8017E14C() const;
     virtual int fn_8017EE98();
@@ -125,14 +125,14 @@ class BkNinja : public EnemyWalkerCommon {
     int fn_802AC9A4();
     /* A random point on the ground within the move range around center (fn_802AD404, behaviour
      * inferred); the enemy's home after ten misses. */
-    Fn8040Vector3 fn_802AD404(const Fn8040Vector3 &center, float radius);
+    Vector3 fn_802AD404(const Vector3 &center, float radius);
     /* Switches between the two placement points (0 and 1). */
     void fn_802AD778();
     float fn_802AD798();
     float fn_802AD7B4() const;
     float fn_802AD7D8(int index) const;
-    Fn8040Vector3 fn_802AD810() const;
-    Fn8040Vector3 fn_802AD840(int index) const;
+    Vector3 fn_802AD810() const;
+    Vector3 fn_802AD840(int index) const;
     /* Returns the set data's waitInterval (behaviour from its body). Defined in BkNinjaAI's file,
      * where WaitWarp's Update calls it (0x802AEB94 in USA (GUPE8P)). */
     float fn_802AEB94();
@@ -145,13 +145,13 @@ class BkNinja : public EnemyWalkerCommon {
     /* The vehicle the enemy rides (set by fn_8019B3A0 for appear type 3). */
     /* 0x2D8 */ boost::weak_ptr<Vehicle::TVehicleBase> field_0x2D8;
     /* 0x2E0 */ bool field_0x2E0;
-    /* 0x2E4 */ Fn8040Matrix34 field_0x2E4;
+    /* 0x2E4 */ Matrix34 field_0x2E4;
     /* 0x314 */ float field_0x314;
     /* Starts at a random 8-12. */
     /* 0x318 */ float field_0x318;
     /* The head's two turn angles, eased towards their targets (clamped to 30 and 10 degrees) by
      * the motion callback fn_802ADAF0. */
-    /* 0x31C */ Fn8040Vector2 field_0x31C;
+    /* 0x31C */ Vector2 field_0x31C;
 };
 CHECK_SIZEOF(BkNinja, 0x328);
 

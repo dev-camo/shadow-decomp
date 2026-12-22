@@ -54,7 +54,7 @@ class GiMissionTargetImpl {
      * screen and renders it. */
     void OnDraw(RednerDrawArgs &args);
 
-    void SetPosition(const Fn8040Vector3 &position) {
+    void SetPosition(const Vector3 &position) {
         m_position = position;
     }
 
@@ -66,7 +66,7 @@ class GiMissionTargetImpl {
     /* 0x18 */ int m_mission;
     /* 0x1C */ float m_nearDistance; /* the target is not drawn below this depth */
     /* 0x20 */ float m_farDistance;  /* nor above this one */
-    /* 0x24 */ Fn8040Vector3 m_position;
+    /* 0x24 */ Vector3 m_position;
     /* 0x30 */ Unk801A35ACParameters *m_parameters;
 };
 CHECK_SIZEOF(GiMissionTargetImpl, 0x34);
@@ -146,7 +146,7 @@ void GiMissionTargetImpl::OnDraw(RednerDrawArgs &args) {
         matrix->pos.z = m_position.z;
 
         UnkSingleton_8000DCC0::Instance();
-        Fn8040Vector3 projected(fn_8000F654(m_position, lbl_805F0170));
+        Vector3 projected(fn_8000F654(m_position, lbl_805F0170));
         if (projected.z < m_nearDistance) {
             return;
         }
@@ -155,7 +155,7 @@ void GiMissionTargetImpl::OnDraw(RednerDrawArgs &args) {
         }
 
         const int screen = lbl_805F0170;
-        Fn8040Vector3 cameraPosition(*fn_80010244(UnkManager_80009548::Instance(), screen));
+        Vector3 cameraPosition(*fn_80010244(UnkManager_80009548::Instance(), screen));
         RwV3d camera = ToRwV3d(cameraPosition);
         matrix->at.x = camera.x - matrix->pos.x;
         matrix->at.y = camera.y - matrix->pos.y;
@@ -205,7 +205,7 @@ extern "C" u8 fn_802B4510(GiMissionTarget *object, u8 visible) {
     return previous;
 }
 
-extern "C" void fn_802B44C8(GiMissionTarget *object, const Fn8040Vector3 *position) {
+extern "C" void fn_802B44C8(GiMissionTarget *object, const Vector3 *position) {
     object->m_impl->SetPosition(*position);
 }
 

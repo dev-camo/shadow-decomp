@@ -45,10 +45,10 @@ void AdjustLinerLocal::UnkSlot1(const UnkCameraModePoints_8000AA70 *, CameraMode
  * 0xA0 with a non-null target at 0xF4: fn_801C0B98 reads that stored target without a check and
  * this function uses the returned pointer without a null check. */
 void AdjustLinerLocal::UnkSlot2(CameraMode *mode, float) {
-    Fn8040Vector3 start;
-    Fn8040Vector3 direction;
-    const Fn8040Vector3 &modeStart = mode->m_points.m_start;
-    const Fn8040Vector3 &modeEnd = mode->m_points.m_end;
+    Vector3 start;
+    Vector3 direction;
+    const Vector3 &modeStart = mode->m_points.m_start;
+    const Vector3 &modeEnd = mode->m_points.m_end;
     float value =
         field_0x30.field_0x18 + (mode->m_points.field_0x18 - field_0x30.field_0x18) * field_0x9C;
     boost::shared_ptr<CharInfo> character =
@@ -57,10 +57,10 @@ void AdjustLinerLocal::UnkSlot2(CameraMode *mode, float) {
     if (character) {
         PJSCamera::PJSCameraTargetInfo *target =
             fn_801C0B98(UnkManager_80009548::Instance(), mode->field_0xA0);
-        Fn8040Vector3 offset(modeStart - target->field_0x0);
+        Vector3 offset(modeStart - target->field_0x0);
 
         start = field_0xB0 * (1.0f - field_0x9C) + offset * field_0x9C + target->field_0x0;
-        Fn8040Vector3 span(modeEnd - modeStart);
+        Vector3 span(modeEnd - modeStart);
         float spanLength = fn_8040CF50(span);
         float length = field_0xC8 * (1.0f - field_0x9C) + spanLength * field_0x9C;
         fn_8040CE74(&span);

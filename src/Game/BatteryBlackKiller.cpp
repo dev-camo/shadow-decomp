@@ -166,7 +166,7 @@ void BatteryBlackKiller::UpdateModel() {
     }
 
     if (m_model.get() != 0) {
-        Fn8040Matrix34 matrix;
+        Matrix34 matrix;
 
         fn_8040B6F8(&matrix);
         fn_8040B59C(&matrix, m_position);
@@ -185,11 +185,11 @@ void BatteryBlackKiller::UpdateModel() {
     }
 }
 
-void BatteryBlackKiller::SetPosition(const Fn8040Vector3 *position, const UnkRotation3 *rotation) {
+void BatteryBlackKiller::SetPosition(const Vector3 *position, const UnkRotation3 *rotation) {
     TVehicleBase::SetPosition(position, rotation);
 
     if (m_model.get() != 0) {
-        Fn8040Matrix34 matrix;
+        Matrix34 matrix;
 
         fn_8040B6F8(&matrix);
         fn_8040B59C(&matrix, *position);
@@ -198,7 +198,7 @@ void BatteryBlackKiller::SetPosition(const Fn8040Vector3 *position, const UnkRot
     }
 }
 
-void BatteryBlackKiller::GetPosition(Fn8040Vector3 *position, UnkRotation3 *rotation) {
+void BatteryBlackKiller::GetPosition(Vector3 *position, UnkRotation3 *rotation) {
     if (position != 0) {
         RwMatrix *ltm = RwFrameGetLTM(m_frames[3]);
 
@@ -311,9 +311,9 @@ float BatteryBlackKiller::Shoot() {
 
         fn_80482504(&forward, &forward, ltm);
 
-        UnkParams_80051D10 params(
-            fn_801B66EC(), 0, Fn8040Vector3(ltm->pos.x, ltm->pos.y, ltm->pos.z),
-            Fn8040Vector3(forward.x, forward.y, forward.z), Fn8040Vector3(0.0f, 0.0f, 0.0f));
+        UnkParams_80051D10 params(fn_801B66EC(), 0, Vector3(ltm->pos.x, ltm->pos.y, ltm->pos.z),
+                                  Vector3(forward.x, forward.y, forward.z),
+                                  Vector3(0.0f, 0.0f, 0.0f));
 
         fn_80051C34(0x1D, params);
         fn_8005B84C(0x1D, fn_800635A4(ltm));
@@ -330,9 +330,9 @@ void BatteryBlackKiller::UpdateAimEffect() {
 
         fn_80482504(&forward, &forward, ltm);
 
-        UnkParams_80051D10 params(
-            fn_801B66EC(), 0, Fn8040Vector3(ltm->pos.x, ltm->pos.y, ltm->pos.z),
-            Fn8040Vector3(forward.x, forward.y, forward.z), Fn8040Vector3(0.0f, 0.0f, 0.0f));
+        UnkParams_80051D10 params(fn_801B66EC(), 0, Vector3(ltm->pos.x, ltm->pos.y, ltm->pos.z),
+                                  Vector3(forward.x, forward.y, forward.z),
+                                  Vector3(0.0f, 0.0f, 0.0f));
         UnkResult_80051B58 result = fn_80051AF0(0x1D, params, 5.0f);
 
         if (result.field_0x34 != 0) {
@@ -354,11 +354,11 @@ void BatteryBlackKiller::SendStartJump() {
     boost::shared_ptr<CharInfo> character = fn_801B67C4().lock();
 
     if (character) {
-        Fn8040Matrix34 matrix = fn_8040FFBC(lbl_805E0720, &m_rotation, field_0x30);
+        Matrix34 matrix = fn_8040FFBC(lbl_805E0720, &m_rotation, field_0x30);
 
         fn_8040B848(&matrix, m_angles.y);
 
-        Fn8040Vector3 direction = fn_8040CEE8(fn_8040B618(matrix, Fn8040Vector3(0.0f, 1.0f, 1.0f)));
+        Vector3 direction = fn_8040CEE8(fn_8040B618(matrix, Vector3(0.0f, 1.0f, 1.0f)));
 
         character->fn_801DC980(new Player::StartJumpCommand(direction, 4));
     }
@@ -399,17 +399,17 @@ void BatteryBlackKiller::UpdateShooting(float dt) {
 void BatteryBlackKiller::Explode(float dt) {
     StartCrashEffect();
 
-    Fn8040Vector3 position(m_position);
+    Vector3 position(m_position);
 
     position.y += 20.0f;
-    fn_80221BA8(position, m_rotation, Fn8040Vector3(0.0f, 10.0f, 0.0f), 0xF, -1);
+    fn_80221BA8(position, m_rotation, Vector3(0.0f, 10.0f, 0.0f), 0xF, -1);
     fn_801B6944();
 }
 
 void BatteryBlackKiller::OnCameraUpdate(CameraUpdateEventArgs &args) {
     if (m_camera.get() != 0) {
         RwMatrix *ltm = RwFrameGetLTM(m_cameraFrame);
-        Fn8040Vector3 eye(ltm->pos.x, ltm->pos.y, ltm->pos.z);
+        Vector3 eye(ltm->pos.x, ltm->pos.y, ltm->pos.z);
 
         fn_8000DB78(m_camera.get(), &eye);
 
@@ -424,7 +424,7 @@ void BatteryBlackKiller::OnCameraUpdate(CameraUpdateEventArgs &args) {
         forward.y += aim->pos.y;
         forward.z += aim->pos.z;
 
-        Fn8040Vector3 target(forward.x, forward.y, forward.z);
+        Vector3 target(forward.x, forward.y, forward.z);
 
         fn_8000DB50(m_camera.get(), &target);
         UpdateAimEffect();

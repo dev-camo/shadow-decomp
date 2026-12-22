@@ -26,7 +26,7 @@ namespace {
 /* Behavior-inferred names below: DefaultCallback and CharaColliMove::Impl's class and member
  * names. */
 void DefaultCallback(CharaColliMoveArgs &args) {
-    Fn8040Matrix34 matrix;
+    Matrix34 matrix;
     matrix = fn_8040B034(args.field_0xC.field_0x0);
     matrix = fn_8040FFBC(matrix, &args.field_0xC.field_0xC, args.field_0xC.field_0x18);
     matrix = fn_8040FEBC(&matrix, &args.field_0x28.field_0xC, args.field_0x28.field_0x18);
@@ -60,8 +60,8 @@ class CharaColliMove::Impl {
     /* 0x14 */ UnkPose_80094F50 m_prevPose;
     /* 0x30 */ CharaColliMoveArgs m_args;
     /* 0x74 */ Vehicle::UnkCharaColliMoveRecord_803334A4 m_record;
-    /* 0x8C */ Fn8040Vector3 m_deltaPos;
-    /* 0x98 */ Fn8040Vector3 m_velocity;
+    /* 0x8C */ Vector3 m_deltaPos;
+    /* 0x98 */ Vector3 m_velocity;
 };
 CHECK_SIZEOF(CharaColliMove::Impl, 0xA4);
 
@@ -83,7 +83,7 @@ void CharaColliMove::Impl::Update() {
     fn_8040CE60(&m_deltaPos);
     fn_8040CE60(&m_velocity);
     if (m_record.fn_803333E8()) {
-        Fn8040Vector3 prevPos = m_player->m_position;
+        Vector3 prevPos = m_player->m_position;
         if (m_callback) {
             m_args.field_0x0 = &m_record;
             m_args.field_0x28 = m_prevPose;
@@ -151,7 +151,7 @@ Vehicle::UnkCharaColliMoveRecord_803334A4 *CharaColliMove::fn_800940F8() {
     return &m_impl->m_record;
 }
 
-Fn8040Vector3 CharaColliMove::fn_800940D0() const {
+Vector3 CharaColliMove::fn_800940D0() const {
     return m_impl->m_velocity;
 }
 

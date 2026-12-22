@@ -58,7 +58,7 @@ PlayerBase::PlayerBase(int arg0, UnkCharacterId character, const char *name)
     fn_8040CE60(&field_0xB8);
     fn_8040CE60(&field_0xC4);
     field_0xD0 = m_position;
-    Fn8040Vector3 up(0.0f, 1.0f, 0.0f);
+    Vector3 up(0.0f, 1.0f, 0.0f);
     field_0xE8 = up;
     field_0xF4 = up;
     fn_8040CE60(&field_0x100);
@@ -138,8 +138,8 @@ void PlayerBase::fn_8007A4CC(int arg0) {
 extern "C" {
 
 void fn_80079860(Player::PlayerBase *player) {
-    Fn8040Vector3 pos((player->m_position - player->field_0x17C * player->field_0x274) +
-                      player->field_0xE8);
+    Vector3 pos((player->m_position - player->field_0x17C * player->field_0x274) +
+                player->field_0xE8);
     fn_800935B4(player->field_0x278, pos, player->field_0xE8 * -300.0f, NULL);
 }
 
@@ -172,18 +172,18 @@ void fn_80079720(Player::PlayerBase *player) {
     fn_800936F4(player->field_0x260.lock(), *player->field_0x60);
 }
 
-Fn8040Vector3 fn_800796DC(Player::PlayerBase *player) {
-    Fn8040Vector3 forward(0.0f, 0.0f, -1.0f);
+Vector3 fn_800796DC(Player::PlayerBase *player) {
+    Vector3 forward(0.0f, 0.0f, -1.0f);
     return fn_80079628(player, forward);
 }
 
-Fn8040Vector3 fn_80079698(Player::PlayerBase *player) {
-    Fn8040Vector3 up(0.0f, 1.0f, 0.0f);
+Vector3 fn_80079698(Player::PlayerBase *player) {
+    Vector3 up(0.0f, 1.0f, 0.0f);
     return fn_80079628(player, up);
 }
 
-Fn8040Vector3 fn_80079628(Player::PlayerBase *player, const Fn8040Vector3 &offset) {
-    Fn8040Matrix34 mtx;
+Vector3 fn_80079628(Player::PlayerBase *player, const Vector3 &offset) {
+    Matrix34 mtx;
     fn_8040C148(&mtx, &player->field_0x1E4);
     fn_8040B848(&mtx, player->m_rotation.y);
     fn_8040B884(&mtx, player->m_rotation.x);
@@ -191,11 +191,11 @@ Fn8040Vector3 fn_80079628(Player::PlayerBase *player, const Fn8040Vector3 &offse
     return fn_8040B67C(mtx, offset);
 }
 
-Fn8040Vector3 fn_80079508(Player::PlayerBase *player, const Fn8040Vector3 &target) {
-    Fn8040Vector3 diff(target - player->m_position);
+Vector3 fn_80079508(Player::PlayerBase *player, const Vector3 &target) {
+    Vector3 diff(target - player->m_position);
     float lenSq = diff.x * diff.x + diff.y * diff.y + diff.z * diff.z;
     if (lenSq < 0.0001f) {
-        return Fn8040Vector3(0.0f, 0.0f, -1.0f);
+        return Vector3(0.0f, 0.0f, -1.0f);
     }
     diff = fn_8040B67C(fn_8040BEF8(&player->field_0x1E4), diff);
     diff = fn_8040D0AC(diff, -player->m_rotation.y);
@@ -392,7 +392,7 @@ Vehicle::UnkCharaColliMoveRecord_803334A4 *fn_80078DA0(const Player::PlayerBase 
     return NULL;
 }
 
-Fn8040Vector3 fn_80078D58(const Player::PlayerBase *player) {
+Vector3 fn_80078D58(const Player::PlayerBase *player) {
     if (player->field_0x228 != NULL) {
         return player->field_0x228->fn_800940D0();
     }

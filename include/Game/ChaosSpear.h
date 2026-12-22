@@ -29,15 +29,15 @@ class ChaosSpear : public WeaponGunBase {
     /* Returns fn_802F1C08 (a value of the bullet's file). */
     virtual float fn_8005CF14();
     /* Returns (0, 0, -3.1875). */
-    virtual Fn8040Vector3 fn_8005CEF8();
+    virtual Vector3 fn_8005CEF8();
     /* Return 1 and 0. */
     virtual float fn_8005CED4();
     virtual float fn_8005CEB0();
     /* Do nothing and return -1. */
-    virtual float Shoot(const Fn8040Vector3 &arg);
-    virtual float ShootAt(const Fn8040Vector3 &arg, const Fn8040Vector3 &target);
+    virtual float Shoot(const Vector3 &arg);
+    virtual float ShootAt(const Vector3 &arg, const Vector3 &target);
     /* Fires the charged spear and ends the charge; returns 0. */
-    virtual float fn_8005C0CC(const Fn8040Vector3 &arg);
+    virtual float fn_8005C0CC(const Vector3 &arg);
     /* Starts the charge, requests the sound 0x812F (fn_801D3EF0) and, when the owner locks,
      * requests the charge effect. */
     virtual void fn_8005C0D4();
@@ -54,7 +54,7 @@ class ChaosSpear : public WeaponGunBase {
 
     /* 0x3C */ boost::shared_ptr<Effect::PJS::Launcher> m_launcher; /* entry 2 of fn_801D2CA4 */
     /* 0x44 */ boost::weak_ptr<Effect::System::EffectElement> m_effect;
-    /* 0x4C */ Fn8040Matrix34 m_matrix;
+    /* 0x4C */ Matrix34 m_matrix;
     /* 0x7C */ float m_charge;     /* seconds of charge, at most 3 */
     /* 0x80 */ bool m_chargeSound; /* set once the charge reached 2.4 (fn_801D51A0 with 0xF) */
     /* 0x81 */ bool m_charging;

@@ -30,9 +30,9 @@ FallRoad::FallRoad(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(parent
     ReadOwner(m_owner);
 
     UnkWorld_80021B08 *world = WorldSingleton::Instance();
-    m_probe = fn_800C7D04(world, m_charInfo->m_position, Fn8040Vector3(200.0f, 25.0f, 80.0f),
+    m_probe = fn_800C7D04(world, m_charInfo->m_position, Vector3(200.0f, 25.0f, 80.0f),
                           UnkRotation3(0.0f, m_charInfo->m_rotation.y, 0.0f), 0, 1, 7, 0,
-                          boost::weak_ptr<CharInfo>(m_charInfo), Fn8040Vector3(0.0f, -25.0f, 0.0f),
+                          boost::weak_ptr<CharInfo>(m_charInfo), Vector3(0.0f, -25.0f, 0.0f),
                           &lbl_805E07B8, 0);
 
     m_position = m_charInfo->m_position;
@@ -88,7 +88,7 @@ void FallRoad::UpdateBody(float dt) {
     }
 
     case 2: {
-        Fn8040Vector3 acceleration(0.0f, -320.0f, 0.0f);
+        Vector3 acceleration(0.0f, -320.0f, 0.0f);
 
         fn_804103E8(&m_position, &m_velocity, &acceleration, 1.0f, dt);
         if (m_position.y <= m_charInfo->m_position.y) {
@@ -150,10 +150,10 @@ void FallRoad::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
 
 void FallRoad::UpdateModelMatrix() {
     if (m_model != 0) {
-        Fn8040Matrix34 matrix(fn_8040B034(m_position));
+        Matrix34 matrix(fn_8040B034(m_position));
         fn_8040B848(&matrix, m_charInfo->m_rotation.y);
 
-        Fn8040Vector3 offset(0.0f, m_bounce, 0.0f);
+        Vector3 offset(0.0f, m_bounce, 0.0f);
         fn_8040B59C(&matrix, offset);
         m_model->fn_801633DC(&matrix);
     }

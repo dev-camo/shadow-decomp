@@ -68,7 +68,7 @@ class TargetSearchList {
     void ExcludeTarget(const boost::weak_ptr<Target> &target);
     /* Removes the targets for which the dot product of the normalised direction from position
      * to the target's point (see fn_801E8DE0) with direction is not greater than limit. */
-    void KeepInCone(const Fn8040Vector3 &position, const Fn8040Vector3 &direction, float limit);
+    void KeepInCone(const Vector3 &position, const Vector3 &direction, float limit);
     /* Removes the targets whose character info has expired or whose character's word at 0x5C
      * differs from value. */
     void KeepField0x5C(s32 value);
@@ -78,15 +78,15 @@ class TargetSearchList {
     void ExcludeFlags(u32 mask);
     /* Removes the targets that have bit 1 of m_flags set and fail the direction test at
      * 0x801E9014; targets without bit 1 are kept. */
-    void KeepFacing(const Fn8040Vector3 &position);
+    void KeepFacing(const Vector3 &position);
     /* Stores each kept target's squared distance to position in its field_0x4, then removes the
      * targets with field_0x4 greater than range * range. */
-    void KeepInRange(const Fn8040Vector3 &position, float range);
+    void KeepInRange(const Vector3 &position, float range);
     /* Returns the kept target nearest to position (an empty weak pointer when none is kept). When
      * the first kept entry has expired it starts from the squared distance 999999.9f and replaces
      * that entry only with a live target strictly nearer than that, so it returns the expired first
      * entry when no later target is nearer. */
-    boost::weak_ptr<Target> FindNearest(const Fn8040Vector3 &position);
+    boost::weak_ptr<Target> FindNearest(const Vector3 &position);
 
     /* Returns m_entries.begin() (name inferred). The original has an out-of-line copy (USA
      * 0x801E8878) that the copy constructor calls for other's entries. */

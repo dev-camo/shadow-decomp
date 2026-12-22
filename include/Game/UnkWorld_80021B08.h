@@ -75,8 +75,8 @@ void fn_800C74F8(UnkWorld_80021B08 *world,
  * that previous already holds, and adds a result for each probe it touches (behaviour inferred).
  * With withHit set, each result also gets hit details and the list keeps them sorted. */
 SonicteamUSA::System::Collision::CollisionResultList *
-fn_800C4DE0(UnkWorld_80021B08 *world, const UnkSphere_80021C04 *sphere, Fn8040Vector3 *motion,
-            u32 group, bool withHit, SonicteamUSA::System::Collision::CollisionResultList *hits,
+fn_800C4DE0(UnkWorld_80021B08 *world, const UnkSphere_80021C04 *sphere, Vector3 *motion, u32 group,
+            bool withHit, SonicteamUSA::System::Collision::CollisionResultList *hits,
             UnkProbePredicate predicate, void *context,
             boost::weak_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> attack,
             SonicteamUSA::System::Collision::CollisionResultList *previous);
@@ -100,12 +100,12 @@ fn_800C5938(UnkWorld_80021B08 *world, const Sonicteam::System::Geometry::Line *s
             boost::weak_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> attack);
 /* The point of a hit node: its hit's point, else its range's position, else the zero vector; also
  * the zero vector for a null node (behaviour from its body; the world argument is unused). */
-Fn8040Vector3 fn_800C6BF8(UnkWorld_80021B08 *world,
-                          const SonicteamUSA::System::Collision::CollisionResult *node);
+Vector3 fn_800C6BF8(UnkWorld_80021B08 *world,
+                    const SonicteamUSA::System::Collision::CollisionResult *node);
 /* The normal of a hit node: its hit's normal, else the unit vector along y; the zero vector for
  * a null node (behaviour from its body; the world argument is unused). */
-Fn8040Vector3 fn_800C6B84(UnkWorld_80021B08 *world,
-                          const SonicteamUSA::System::Collision::CollisionResult *node);
+Vector3 fn_800C6B84(UnkWorld_80021B08 *world,
+                    const SonicteamUSA::System::Collision::CollisionResult *node);
 /* Deletes the entries, destroys the group table in place and clears the entry pointer and count
  * (behaviour from its body; name not recovered). The table is not rebuilt, so the world must be
  * set up again (fn_800C8B80's caller resets the game state) before it is used. */
@@ -160,14 +160,14 @@ void fn_800C4190(UnkWorld_80021B08 *world,
  * for the same reason: DevilDoomCtrlUnit_Bit::Appear passes the vector that fn_8040FB08 returns by
  * value at USA (GUPE8P) 0x80325CCC to the call at 0x80325CF8 without a copy. */
 boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase>
-fn_800C7EA8(UnkWorld_80021B08 *world, const Fn8040Vector3 &position, float radius, int flags,
-            int arg3, u16 arg4, boost::weak_ptr<CharInfo> owner, const Fn8040Vector3 &center);
+fn_800C7EA8(UnkWorld_80021B08 *world, const Vector3 &position, float radius, int flags, int arg3,
+            u16 arg4, boost::weak_ptr<CharInfo> owner, const Vector3 &center);
 /* Creates a probe in the world that WorldSingleton::Instance returns (placeholder name; the
  * arguments are not understood). */
 boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase>
 fn_800C7A84(UnkWorld_80021B08 *world, const boost::weak_ptr<CharInfo> &owner, float arg2,
-            float arg3, int arg4, int arg5, u16 arg6, const Fn8040Vector3 *arg7,
-            const UnkRotation3 *arg8, int arg9);
+            float arg3, int arg4, int arg5, u16 arg6, const Vector3 *arg7, const UnkRotation3 *arg8,
+            int arg9);
 /* Creates a box probe for the character info that owner refers to, with the given half extents
  * (behaviour inferred from the bytes: it stores the three vectors arg6, halfExtents and arg7 at
  * 0x0, 0xC and 0x18 of a shape and wraps it like the other probes; arg4, arg5, arg6, arg7 and arg9
@@ -176,8 +176,8 @@ fn_800C7A84(UnkWorld_80021B08 *world, const boost::weak_ptr<CharInfo> &owner, fl
  * and passes its address, which a pointer to a local would also produce. */
 boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase>
 fn_800C7C34(UnkWorld_80021B08 *world, const boost::weak_ptr<CharInfo> &owner,
-            const Fn8040Vector3 &halfExtents, int flags, int arg4, u16 arg5,
-            const Fn8040Vector3 *arg6, const UnkRotation3 *arg7, int arg9);
+            const Vector3 &halfExtents, int flags, int arg4, u16 arg5, const Vector3 *arg6,
+            const UnkRotation3 *arg7, int arg9);
 /* Creates a probe for the character info that owner refers to from a capsule (UnkCapsule_80030A5C)
  * built from position, rotation, arg7 and the two floats as its half length and radius (behaviour
  * inferred; the ELEC_BAR gadget passes half its bar length and 2 as the floats, the zero vector
@@ -186,7 +186,7 @@ fn_800C7C34(UnkWorld_80021B08 *world, const boost::weak_ptr<CharInfo> &owner,
  * is unused; flags, arg4, arg5 and arg7 are passed on and not understood. */
 boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase>
 fn_800C78D4(UnkWorld_80021B08 *world, const boost::weak_ptr<CharInfo> &owner, int flags, int arg4,
-            u16 arg5, const Fn8040Vector3 *position, const UnkRotation3 &rotation, int arg7,
+            u16 arg5, const Vector3 *position, const UnkRotation3 &rotation, int arg7,
             float halfLength, float radius);
 /* Creates a probe sphere of the given radius around the character info that owner refers to, and
  * returns it (behaviour inferred; arg3, arg4, arg5 and arg6 are passed on and not understood).
@@ -195,7 +195,7 @@ fn_800C78D4(UnkWorld_80021B08 *world, const boost::weak_ptr<CharInfo> &owner, in
  * &owner in r5. */
 boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase>
 fn_800C7DEC(UnkWorld_80021B08 *world, const boost::weak_ptr<CharInfo> &owner, float radius,
-            int arg3, int arg4, u16 arg5, const Fn8040Vector3 *arg6);
+            int arg3, int arg4, u16 arg5, const Vector3 *arg6);
 /* Creates an oriented box probe at position with the given half extents and rotation, and returns
  * it (behaviour inferred from the arguments only: RainEffect passes its position, half extents
  * and rotation; arg4 to arg6 and the five trailing arguments are not understood). The half
@@ -205,24 +205,22 @@ fn_800C7DEC(UnkWorld_80021B08 *world, const boost::weak_ptr<CharInfo> &owner, fl
  * (named-local pointer forms differ by 36 words). The position reference is also inferred.
  * fn_801C8470 passes the result of GetPos() directly in cases 1 and 4. */
 boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase>
-fn_800C7D04(UnkWorld_80021B08 *world, const Fn8040Vector3 &position,
-            const Fn8040Vector3 &halfExtents, const UnkRotation3 &rotation, int arg4, int arg5,
-            int arg6, u16 arg7, const boost::weak_ptr<CharInfo> &owner, const Fn8040Vector3 &arg9,
-            const UnkRotation3 *arg10, int arg11);
+fn_800C7D04(UnkWorld_80021B08 *world, const Vector3 &position, const Vector3 &halfExtents,
+            const UnkRotation3 &rotation, int arg4, int arg5, int arg6, u16 arg7,
+            const boost::weak_ptr<CharInfo> &owner, const Vector3 &arg9, const UnkRotation3 *arg10,
+            int arg11);
 /* Creates a probe at position and rotation with two float dimensions (placeholder names; arg3 to
  * arg6 and arg8 to arg10 are not understood; signature inferred from SetCameraDataManager's probe
  * builder at 0x801C8470). arg8 as a const reference is inferred from Parts::Body (USA (GUPE8P)
  * 0x802D6C18), which builds it as a temporary in the call, after the owner temporary. */
 boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase>
-fn_800C799C(UnkWorld_80021B08 *world, const Fn8040Vector3 &position, const UnkRotation3 &rotation,
+fn_800C799C(UnkWorld_80021B08 *world, const Vector3 &position, const UnkRotation3 &rotation,
             int arg3, int arg4, int arg5, u16 arg6, const boost::weak_ptr<CharInfo> &owner,
-            const Fn8040Vector3 &arg8, const UnkRotation3 *arg9, int arg10, float arg11,
-            float arg12);
+            const Vector3 &arg8, const UnkRotation3 *arg9, int arg10, float arg11, float arg12);
 boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase>
-fn_800C7B4C(UnkWorld_80021B08 *world, const Fn8040Vector3 &position, const UnkRotation3 &rotation,
+fn_800C7B4C(UnkWorld_80021B08 *world, const Vector3 &position, const UnkRotation3 &rotation,
             int arg3, int arg4, int arg5, u16 arg6, const boost::weak_ptr<CharInfo> &owner,
-            const Fn8040Vector3 *arg8, const UnkRotation3 *arg9, int arg10, float arg11,
-            float arg12);
+            const Vector3 *arg8, const UnkRotation3 *arg9, int arg10, float arg11, float arg12);
 /* Whether the probe touches the sphere (behaviour inferred). It is false for an expired probe and
  * for one whose byte at 0x2A is zero; otherwise it calls the probe's virtual function at vtable
  * offset 0x7C without arguments and returns whether the one at offset 0x68 returns nonzero, called
@@ -283,12 +281,12 @@ fn_800C81F4(UnkWorld_80021B08 *world, const boost::weak_ptr<CharInfo> &owner, co
  * member unchanged (USA (GUPE8P) 0x801993B0), and this function truncates it to 16 bits itself
  * (0x800C8720). */
 boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase>
-fn_800C86A8(UnkWorld_80021B08 *world, const void *collision, const Fn8040Vector3 *position,
+fn_800C86A8(UnkWorld_80021B08 *world, const void *collision, const Vector3 *position,
             const UnkRotation3 *rotation, int arg4, int arg5, u16 arg6,
             const boost::weak_ptr<CharInfo> &owner);
 /* Tests the segment from start to end against the world; when it meets something, stores the
  * point in hit (unless hit is null) and returns true (behaviour inferred from its body). */
-bool fn_8015D61C(Fn8040Vector3 *hit, const Fn8040Vector3 &start, const Fn8040Vector3 &end);
+bool fn_8015D61C(Vector3 *hit, const Vector3 &start, const Vector3 &end);
 /* Called by CharaColliBaseCharInfo's destructor with the probe being destroyed. From the world's
  * list for the probe's halfword at 0x4 it removes the entries that have expired or refer to the
  * probe; then, in each list whose word at 0x4 is nonzero and for which fn_80039CA0 is true with
@@ -325,14 +323,14 @@ bool fn_800245C8(const RwV3d *offset, RwV3d *motion, float *distance, float radi
 /* Moves point along motion and stores in result where it meets the segment from the origin to
  * axis, returning whether it does (the RwV3d counterpart of fn_800259C0; behaviour from its body). */
 bool fn_80025E2C(const RwV3d *point, const RwV3d *motion, const RwV3d *axis, RwV3d *result);
-/* Returns the vector as an Fn8040Vector3 (behaviour from its body). */
-inline Fn8040Vector3 fn_800169F8(const RwV3d *vector) {
-    Fn8040Vector3 result(vector->x, vector->y, vector->z);
+/* Returns the vector as an Vector3 (behaviour from its body). */
+inline Vector3 fn_800169F8(const RwV3d *vector) {
+    Vector3 result(vector->x, vector->y, vector->z);
     return result;
 }
 /* Returns the vector as an RwV3d (behaviour from its body: it copies a zero template and stores
  * the three components). */
-RwV3d fn_8001DFE8(const Fn8040Vector3 &vector);
+RwV3d fn_8001DFE8(const Vector3 &vector);
 }
 
 #endif

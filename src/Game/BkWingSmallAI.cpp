@@ -120,7 +120,7 @@ void EnemyAIState_BkWingSmallAI_Caution::Exit() {}
 
 void EnemyAIState_BkWingSmallAI_Attack::Enter() {
     m_ai->m_enemy->m_status->fn_8017B61C(m_ai->field_0x8C->fn_8017FA78(), true);
-    m_ai->m_enemy->fn_8017DE10(m_ai->fn_80196628(-1.0f) + Fn8040Vector3(0.0f, 5.0f, 0.0f));
+    m_ai->m_enemy->fn_8017DE10(m_ai->fn_80196628(-1.0f) + Vector3(0.0f, 5.0f, 0.0f));
     fn_8019AA40(m_ai->m_enemy, 0x603D, true);
     m_ai->SetTimer(3.0f);
     m_ai->field_0x24 = 0;
@@ -135,7 +135,7 @@ void EnemyAIState_BkWingSmallAI_Attack::Update() {
         if (distance < 2.0f || m_ai->IsTimeUp()) {
             m_ai->m_enemy->m_status->fn_8017B61C(m_ai->field_0x8C->fn_8017E14C(), true);
             if (m_ai->field_0x8C->fn_80183ACC()) {
-                Fn8040Vector3 position;
+                Vector3 position;
                 m_ai->field_0x8C->fn_80193434(&position);
                 m_ai->m_enemy->fn_8017DE10(position);
             } else {

@@ -113,7 +113,7 @@ void BreakObj::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
 
 void BreakObj::UpdateModelMatrix() {
     if (m_model != 0) {
-        Fn8040Matrix34 matrix;
+        Matrix34 matrix;
 
         fn_8040C148(&matrix, &lbl_805E0720);
         fn_8040B59C(&matrix, m_charInfo->m_position);
@@ -170,7 +170,7 @@ void BreakObj::StartBreakEffect() {
                 fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x101D,
                             &m_charInfo->m_position, 0, 1);
 
-                Fn8040Vector3 position = m_charInfo->m_position;
+                Vector3 position = m_charInfo->m_position;
 
                 position.y += 10.0f;
                 fn_8015D794(&position, 0xB9);

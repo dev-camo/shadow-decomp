@@ -81,7 +81,7 @@ class GunRobot : public EnemyWalker {
     virtual float fn_8017C5CC(int);
     virtual int fn_8017C5A8(int);
     virtual float fn_8017C584(int);
-    virtual Fn8040Vector3 fn_8017C494(int) const;
+    virtual Vector3 fn_8017C494(int) const;
     virtual float fn_8017C48C() const;
     virtual int fn_8017C3D4(int);
     virtual int fn_8017C3CC();
@@ -116,7 +116,7 @@ class GunRobot : public EnemyWalker {
     /* 0x2E0 */ float field_0x2E0;
     /* 0x2E4 */ bool field_0x2E4;
     /* 0x2E5 */ bool field_0x2E5;
-    /* 0x2E8 */ Fn8040Vector2 field_0x2E8;
+    /* 0x2E8 */ Vector2 field_0x2E8;
     /* 0x2F0 */ boost::weak_ptr<Effect::System::EffectElement> m_effect;
     // The shared EnemyReferer base follows at 0x2F8 (type record base list 0x8052FB68, USA).
 };

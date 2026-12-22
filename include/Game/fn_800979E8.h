@@ -48,8 +48,8 @@ float fn_800979A0(const boost::shared_ptr<Player::PlayerBase> &player,
  * and stores the low 28 and the high 4 bits of fn_80026588's word for the node in attribute and
  * kind. Each output pointer may be null. The node
  * is deleted before the function returns. */
-float fn_800979E8(const boost::shared_ptr<Player::PlayerBase> &player, Fn8040Vector3 *point,
-                  Fn8040Vector3 *normal,
+float fn_800979E8(const boost::shared_ptr<Player::PlayerBase> &player, Vector3 *point,
+                  Vector3 *normal,
                   boost::weak_ptr<SonicteamUSA::System::CharaColli::CharaColliBaseCharInfo> *colli,
                   u32 *attribute, u32 *kind, const Sonicteam::System::Geometry::Line *segment,
                   const UnkContainer_80097D98 *arg7, u32 mask, u32 arg9, int arg10);

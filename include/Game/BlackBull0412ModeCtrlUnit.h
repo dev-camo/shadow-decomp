@@ -263,7 +263,7 @@ class BlackBull0412ModeCtrlUnit_ATK_CHARGE : public BlackBull0412CtrlUnit,
     /* 0, 1 and 2 for the charge, attack and recovery motions (names inferred). */
     /* 0x18 */ s32 m_state;
     /* The boss's position when the charge started. */
-    /* 0x1C */ Fn8040Vector3 m_start;
+    /* 0x1C */ Vector3 m_start;
     /* 0x28 */ u8 field_0x28[0x34 - 0x28]; // not accessed by the decompiled code
     /* The probe that the next motion callback moves: 0 or 1, toggled by every call. */
     /* 0x34 */ s32 m_probeIndex;

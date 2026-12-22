@@ -173,7 +173,7 @@ void UnkNpcHandImpl_80071508::UpdateTransform() {
     bones[0] = motion->fn_800AA760(5);
     bones[1] = motion->fn_800AA760(3);
 
-    Fn8040Matrix34 baseMatrix;
+    Matrix34 baseMatrix;
     if (m_owner->fn_80073908() < 1.0f) {
         baseMatrix = m_owner->fn_80073844();
     } else {
@@ -182,7 +182,7 @@ void UnkNpcHandImpl_80071508::UpdateTransform() {
 
     for (int i = 0; i < 2; i++) {
         RwFrame *frame = static_cast<RwFrame *>(m_pairs[m_current].clumps[i]->object.parent);
-        Fn8040Matrix34 mat = *bones[i]->field_0x0;
+        Matrix34 mat = *bones[i]->field_0x0;
         fn_8040B80C(&mat, s_angles[i]);
         mat = fn_8001E044(baseMatrix, mat);
         frame->modelling = fn_800591F0(mat);

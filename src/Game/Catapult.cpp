@@ -65,7 +65,7 @@ static void fn_80142C88(boost::shared_ptr<CharInfo> user, UnkLaunchContext_80142
         speed += step * (level - index);
     }
 
-    Fn8040Matrix34 matrix;
+    Matrix34 matrix;
 
     fn_8040C148(&matrix, &lbl_805E0720);
     fn_8040B848(&matrix, catapultInfo->m_rotation.y);
@@ -74,7 +74,7 @@ static void fn_80142C88(boost::shared_ptr<CharInfo> user, UnkLaunchContext_80142
     fn_8040B884(&matrix, DegreesToRadians(context->m_params->x));
     fn_8040B80C(&matrix, DegreesToRadians(context->m_params->z));
 
-    Fn8040Vector3 direction(0.0f, 1.0f, 0.0f);
+    Vector3 direction(0.0f, 1.0f, 0.0f);
 
     direction = matrix * direction;
     fn_8040CE38(&direction, speed);
@@ -186,7 +186,7 @@ void Catapult::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
         /* Queues a debug line from the origin to (0, 1000000, 0) in the launch frame: the
          * character info's position and rotations, then the parameters X and Z (behaviour
          * inferred). */
-        Fn8040Matrix34 matrix;
+        Matrix34 matrix;
 
         fn_8040C148(&matrix, &lbl_805E0720);
         fn_8040B59C(&matrix, m_charInfo->m_position);
@@ -194,8 +194,8 @@ void Catapult::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
         fn_8040B884(&matrix, m_charInfo->m_rotation.x);
         fn_8040B80C(&matrix, m_charInfo->m_rotation.z);
 
-        Fn8040Vector3 start(0.0f, 0.0f, 0.0f);
-        Fn8040Vector3 end(0.0f, 1000000.0f, 0.0f);
+        Vector3 start(0.0f, 0.0f, 0.0f);
+        Vector3 end(0.0f, 1000000.0f, 0.0f);
 
         fn_8040B884(&matrix, DegreesToRadians(m_params.x));
         fn_8040B80C(&matrix, DegreesToRadians(m_params.z));
@@ -215,7 +215,7 @@ void Catapult::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
 
 void Catapult::UpdateModelMatrix() {
     if (m_model.get() != 0) {
-        Fn8040Matrix34 matrix;
+        Matrix34 matrix;
 
         fn_8040C148(&matrix, &lbl_805E0720);
         fn_8040B59C(&matrix, m_charInfo->m_position);

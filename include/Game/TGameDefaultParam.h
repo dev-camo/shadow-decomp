@@ -12,13 +12,13 @@
 class TGameDefaultParam;
 
 /* One player's start settings. PLAYER supplies the position and rotation. ResetCheckpoints
- * copies the position with Fn8040Vector3::operator= and the rotation with three float
+ * copies the position with Vector3::operator= and the rotation with three float
  * loads and stores. The remaining fields follow the STARTSPD and STARTDEMO keys. */
 struct UnkStart_801E1A68 {
     /* The constructor at USA (GUPE8P) 0x801E1A68 clears only the rotation. */
     UnkStart_801E1A68() : rotation(0.0f, 0.0f, 0.0f) {}
 
-    /* 0x00 */ Fn8040Vector3 position;
+    /* 0x00 */ Vector3 position;
     /* 0x0C */ UnkRotation3 rotation;
     /* 0x18 */ RwV3d speed;
     /* 0x24 */ bool startDemo;

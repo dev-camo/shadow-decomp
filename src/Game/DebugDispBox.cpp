@@ -8,7 +8,7 @@
 namespace SonicteamUSA {
 namespace System {
 
-DebugDispBox::DebugDispBox(const Fn8040Vector3 *center, const Fn8040Vector3 *halfSize,
+DebugDispBox::DebugDispBox(const Vector3 *center, const Vector3 *halfSize,
                            const UnkRotation3 *rotation, const UnkDebugColor_802E0E84 &color,
                            int order)
     : DebugDispBase(color), m_box(center, halfSize, rotation, 0), m_order(order) {}
@@ -18,10 +18,10 @@ void DebugDispBox::Draw() {
            m_order);
 }
 
-void DebugDispBox::Render(const Fn8040Vector3 &center, const Fn8040Vector3 &halfSize,
+void DebugDispBox::Render(const Vector3 &center, const Vector3 &halfSize,
                           const UnkRotation3 *rotation, const UnkDebugColor_802E0E84 &color,
                           int order) {
-    Fn8040Matrix34 matrix = fn_8040B034(center);
+    Matrix34 matrix = fn_8040B034(center);
     fn_8001E070(&matrix, rotation, order);
     fn_8040B720(&matrix, 2.0f * halfSize.x, 2.0f * halfSize.y, 2.0f * halfSize.z);
 

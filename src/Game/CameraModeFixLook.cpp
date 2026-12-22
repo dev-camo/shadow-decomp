@@ -34,8 +34,8 @@ void CameraModeFixLook::UnkSlot1(SonicteamUSA::System::Camera::CameraRequest *, 
 
     PJSCamera::PJSCameraTargetInfo *target =
         fn_801C0B98(UnkManager_80009548::Instance(), field_0xA0);
-    Fn8040Vector3 point(target->field_0x0 + target->field_0x30 * field_0xB0);
-    Fn8040Vector3 offset(point - m_points.m_end);
+    Vector3 point(target->field_0x0 + target->field_0x30 * field_0xB0);
+    Vector3 offset(point - m_points.m_end);
 
     fn_8040CE74(&offset);
     fn_8040CE38(&offset, field_0xAC);

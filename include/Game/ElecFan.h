@@ -58,7 +58,7 @@ CHECK_SIZEOF(ElecFan, 0x58);
  * 0.333333 (behaviour inferred). */
 class ElecFanDraw : public Task {
   public:
-    ElecFanDraw(Task *parent, Fn8040Vector3 position, float angle, float radius, float halfHeight);
+    ElecFanDraw(Task *parent, Vector3 position, float angle, float radius, float halfHeight);
     virtual ~ElecFanDraw();
     virtual void Update(float dt);
 
@@ -73,7 +73,7 @@ class ElecFanDraw : public Task {
     /* 0x38 */ float m_radius;     /* the fan's radius */
     /* 0x3C */ float m_halfHeight; /* half the fan's height */
     /* 0x40 */ float m_boundRadius;
-    /* 0x44 */ Fn8040Vector3 m_position;
+    /* 0x44 */ Vector3 m_position;
     /* 0x50 */ float m_angle; /* radians about the y axis */
     /* Unclassified storage in the original 0x58-byte allocation; no accesses are identified. */
     /* 0x54 */ unsigned char field_0x54[4];

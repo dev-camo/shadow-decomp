@@ -34,15 +34,15 @@ using Sonicteam::System::Geometry::Line;
 
 namespace {
 
-inline Fn8040Vector3 ScaleVec(const Fn8040Vector3 &v, float s) {
+inline Vector3 ScaleVec(const Vector3 &v, float s) {
     return fn_8040CDA8(&v, s);
 }
 
-inline Fn8040Vector3 SubVec(const Fn8040Vector3 &a, const Fn8040Vector3 &b) {
+inline Vector3 SubVec(const Vector3 &a, const Vector3 &b) {
     return fn_8040CD74(&a, &b);
 }
 
-inline Fn8040Vector3 AddVec(const Fn8040Vector3 &a, const Fn8040Vector3 &b) {
+inline Vector3 AddVec(const Vector3 &a, const Vector3 &b) {
     return fn_8040CDD0(&a, &b);
 }
 
@@ -142,7 +142,7 @@ void UserInput::Update(float dt) {
         m_player->fn_801DC980(new EndActionCommand(2));
     }
 
-    Fn8040Vector3 moveDir = fn_800A13C4(input);
+    Vector3 moveDir = fn_800A13C4(input);
     if (!fn_8006CD78(m_player->field_0xA8.field_0x0, 0x2E) &&
         !(moveDir.x * moveDir.x + moveDir.y * moveDir.y + moveDir.z * moveDir.z < 0.0001f)) {
         m_player->fn_801DC980(new AccelerateInputCommand(moveDir, 1));
@@ -252,7 +252,7 @@ bool UserInput::fn_800A1664(const boost::weak_ptr<Target> &weakTarget) {
         return false;
     }
     boost::shared_ptr<Target> target = weakTarget.lock();
-    Fn8040Vector3 targetPos = target->fn_801E73EC(&m_player->m_position);
+    Vector3 targetPos = target->fn_801E73EC(&m_player->m_position);
     float distSq = fn_8040D180(targetPos, m_player->m_position);
     Line seg(m_player->m_position, targetPos);
     boost::weak_ptr<SonicteamUSA::System::CharaColli::CharaColliBaseCharInfo> hitColli;
@@ -272,14 +272,14 @@ bool UserInput::fn_800A1664(const boost::weak_ptr<Target> &weakTarget) {
     return false;
 }
 
-bool UserInput::fn_800A14E4(const Fn8040Vector3 &moveDir) {
+bool UserInput::fn_800A14E4(const Vector3 &moveDir) {
     (void)moveDir;
     if (!m_player->field_0xA0.Test(3)) {
         return false;
     }
     boost::shared_ptr<Target> target = m_player->field_0x24C->UnkSlot8().lock();
     if (target && target->TestFlags(8)) {
-        Fn8040Vector3 targetPos = target->fn_801E73EC(&m_player->m_position);
+        Vector3 targetPos = target->fn_801E73EC(&m_player->m_position);
         float distSq = fn_8040D180(targetPos, m_player->m_position);
         if (distSq < s_lightDashDistance * s_lightDashDistance) {
             Line seg(m_player->m_position, targetPos);
@@ -294,8 +294,8 @@ bool UserInput::fn_800A14E4(const Fn8040Vector3 &moveDir) {
     return false;
 }
 
-Fn8040Vector3 UserInput::fn_800A13C4(const UnkObject_80079F8C *input) {
-    Fn8040Vector3 dir;
+Vector3 UserInput::fn_800A13C4(const UnkObject_80079F8C *input) {
+    Vector3 dir;
     fn_8040CE60(&dir);
     if (!fn_8000A950(input->field_0x0.x) || !fn_8000A950(input->field_0x0.y)) {
         dir.x = input->field_0x0.x;
@@ -315,7 +315,7 @@ Fn8040Vector3 UserInput::fn_800A13C4(const UnkObject_80079F8C *input) {
     return dir;
 }
 
-void UserInput::fn_8009FD64(const UnkObject_80079F8C *input, const Fn8040Vector3 &moveDir,
+void UserInput::fn_8009FD64(const UnkObject_80079F8C *input, const Vector3 &moveDir,
                             boost::shared_ptr<CharInfo> &targetA,
                             boost::shared_ptr<CharInfo> &targetB, CommandPair *cmdX,
                             CommandPair *cmdA, CommandPair *cmdB, CommandPair *cmdY) {
@@ -400,11 +400,10 @@ void UserInput::fn_8009FD64(const UnkObject_80079F8C *input, const Fn8040Vector3
             if (range < 0.0f ||
                 range * range >
                     fn_8040D180(target->fn_801E73EC(&m_player->m_position), m_player->m_position)) {
-                Fn8040Vector3 upScaled =
-                    ScaleVec(fn_80079698(m_player.get()), m_player->field_0x274);
-                Fn8040Vector3 bottom = SubVec(m_player->m_position, upScaled);
-                Fn8040Vector3 top = AddVec(m_player->m_position, ScaleVec(upScaled, 2.0f));
-                Fn8040Vector3 targetPos = target->fn_801E73EC(&m_player->m_position);
+                Vector3 upScaled = ScaleVec(fn_80079698(m_player.get()), m_player->field_0x274);
+                Vector3 bottom = SubVec(m_player->m_position, upScaled);
+                Vector3 top = AddVec(m_player->m_position, ScaleVec(upScaled, 2.0f));
+                Vector3 targetPos = target->fn_801E73EC(&m_player->m_position);
                 if (fn_8040CF90(SubVec(targetPos, bottom), upScaled) >= 0.0f &&
                     fn_8040CF90(SubVec(top, targetPos), upScaled) >= 0.0f) {
                     if (target->TestFlags(0x20)) {
@@ -491,7 +490,7 @@ void UserInput::fn_8009FD64(const UnkObject_80079F8C *input, const Fn8040Vector3
                     }
                     cmdB->press = new GetOnVehicleCommand(vehicle, 2);
                     if (m_indicator) {
-                        Fn8040Vector3 pos;
+                        Vector3 pos;
                         UnkRotation3 rot;
                         rot.x = 0.0f;
                         rot.y = 0.0f;
@@ -506,8 +505,8 @@ void UserInput::fn_8009FD64(const UnkObject_80079F8C *input, const Fn8040Vector3
         case 0x86:
             if (!fn_8006CD78(m_player->field_0xA8.field_0x0, 0xB) &&
                 !fn_8006CD78(m_player->field_0xA8.field_0x0, 0x1E)) {
-                Fn8040Vector3 worldDir = fn_80410098(Fn8040Vector3(0.0f, 0.0f, -1.0f),
-                                                     &nearChar->m_rotation, nearChar->field_0x30);
+                Vector3 worldDir = fn_80410098(Vector3(0.0f, 0.0f, -1.0f), &nearChar->m_rotation,
+                                               nearChar->field_0x30);
                 UnkHandle_800ABCE8 handle;
                 if (fn_800ABC0C(&handle, m_player, m_player->m_position, worldDir, 40.0f, true) ==
                     4) {

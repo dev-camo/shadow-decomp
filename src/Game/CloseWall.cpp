@@ -91,12 +91,12 @@ void SetCloseWall::UpdateBody(float dt) {
         /* The same placement as in ReadOwner. The original has these calls in place in both
          * functions; an inline member function holding them is not expanded at -inline level=1
          * (the constructors and operator-> calls inside it are at the inline depth limit). */
-        Fn8040Matrix34 rotation;
+        Matrix34 rotation;
 
         fn_8040B6F8(&rotation);
         fn_8040B848(&rotation, m_rotation.y);
 
-        Fn8040Vector3 axis(1.0f, 0.0f, 0.0f);
+        Vector3 axis(1.0f, 0.0f, 0.0f);
 
         axis = rotation * axis;
         fn_8040CE38(&axis, m_offset);
@@ -128,12 +128,12 @@ void SetCloseWall::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
     m_state = 0;
     m_offset = 0.5f * m_params.width;
 
-    Fn8040Matrix34 rotation;
+    Matrix34 rotation;
 
     fn_8040B6F8(&rotation);
     fn_8040B848(&rotation, m_rotation.y);
 
-    Fn8040Vector3 axis(1.0f, 0.0f, 0.0f);
+    Vector3 axis(1.0f, 0.0f, 0.0f);
 
     axis = rotation * axis;
     fn_8040CE38(&axis, m_offset);
@@ -146,8 +146,8 @@ void SetCloseWall::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
 }
 
 void SetCloseWall::UpdateModelMatrices() {
-    Fn8040Matrix34 matrix;
-    Fn8040Matrix34 matrix2;
+    Matrix34 matrix;
+    Matrix34 matrix2;
 
     if (m_model[0].get() != 0) {
         fn_8040C148(&matrix, &lbl_805E0720);

@@ -107,7 +107,7 @@ void Damage::fn_8007C9F4() {
         case 0: {
             m_player->field_0xA8.Reset(2);
             AddVector(&m_player->field_0x18, m_player->field_0xF4 * 130.0f);
-            Fn8040Vector3 groundVel(fn_80078D58(m_player.get()));
+            Vector3 groundVel(fn_80078D58(m_player.get()));
             if (fn_8040CF90(groundVel, m_player->field_0x18) >= 0.0f) {
                 AddVector(&m_player->field_0x18, groundVel);
             }

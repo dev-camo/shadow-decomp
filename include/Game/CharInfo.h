@@ -15,13 +15,13 @@ class CharCommand;
  * pointer sits at 0x38, after the members declared before the first virtual function. */
 class CharInfo {
   public:
-    /* 0x00 */ Fn8040Vector3 m_position;
+    /* 0x00 */ Vector3 m_position;
     /* 0x0C */ UnkRotation3 m_rotation; /* radians */
     /* ElecSecurityCode passes field_0x18 and field_0x24 to fn_804103E8 as the velocity and the
      * acceleration (roles inferred); Meteor stores its movement for the update in field_0x18 and
      * adds it to the position. */
-    /* 0x18 */ Fn8040Vector3 field_0x18;
-    /* 0x24 */ Fn8040Vector3 field_0x24;
+    /* 0x18 */ Vector3 field_0x18;
+    /* 0x24 */ Vector3 field_0x24;
     /* 0x30 */ s32 field_0x30; /* the rotation order passed to fn_8001E070 (inferred) */
     /* 0x34 */ u32 field_0x34;
 
@@ -151,7 +151,7 @@ int fn_8020642C(const boost::shared_ptr<CharInfo> &charInfo, int arg1);
 /* Builds the character info's world matrix: the identity, then its position and its three
  * rotations, in the order that the rotation order at 0x30 selects; does nothing when matrix is null
  * (behaviour inferred from its body). */
-void fn_8015CEA0(const CharInfo *info, Fn8040Matrix34 *matrix);
+void fn_8015CEA0(const CharInfo *info, Matrix34 *matrix);
 /* Returns value (its body is a single blr). Weapon::ChaosSpear::ChaosSpear passes the rotation
  * order at 0x30 through it to fn_8040FFBC. */
 int fn_801DBD00(int value);

@@ -55,7 +55,7 @@ class Torch : public Weapon::WeaponStickBase {
     Torch(const boost::weak_ptr<CharInfo> &owner, int type, int resourceKey,
           const UnkWeaponModelDesc_8006465C *desc, float arg2);
     virtual ~Torch();
-    virtual void fn_8005CFF0(const Fn8040Vector3 *position, const UnkRotation3 *rotation);
+    virtual void fn_8005CFF0(const Vector3 *position, const UnkRotation3 *rotation);
     virtual void Update(float dt);
     /* Shows the model, the trail and the flame and clears m_hidden. */
     virtual void fn_8005CF64();
@@ -76,13 +76,13 @@ class Torch : public Weapon::WeaponStickBase {
     void OnAttack(AttackCallbackParam &param);
     void OnAttackEnd(AttackCallbackParam &param);
 
-    /* 0x3C */ Fn8040Vector3 m_points[2]; /* the trail's points: model frames 0 and 1 */
+    /* 0x3C */ Vector3 m_points[2]; /* the trail's points: model frames 0 and 1 */
     /* 0x54 */ Test::EffLocusMultiVtx *m_trail;
-    /* 0x58 */ Fn8040Vector3 m_flamePosition;
+    /* 0x58 */ Vector3 m_flamePosition;
     /* 0x64 */ boost::weak_ptr<EffectElement> m_flame;
     /* 0x6C */ bool m_hidden;
-    /* 0x70 */ Fn8040Vector3 m_tip;
-    /* 0x7C */ Fn8040Vector3 m_lastTip;
+    /* 0x70 */ Vector3 m_tip;
+    /* 0x7C */ Vector3 m_lastTip;
     /* 0x88 */ boost::shared_ptr<CharaColliBase> m_colli;
 };
 CHECK_OFFSETOF(Torch, m_points, 0x3C);
@@ -100,7 +100,7 @@ class TorchItem : public Weapon::Item {
     void StartEffect();
     void StopEffect();
 
-    /* 0x10 */ Fn8040Vector3 m_flamePosition;
+    /* 0x10 */ Vector3 m_flamePosition;
     /* 0x1C */ boost::weak_ptr<EffectElement> m_flame;
 };
 CHECK_OFFSETOF(TorchItem, m_flamePosition, 0x10);
@@ -111,11 +111,11 @@ Torch::Torch(const boost::weak_ptr<CharInfo> &owner, int type, int resourceKey,
     : WeaponStickBase(owner, type, arg2) {
     m_hidden = false;
     field_0x1C = new UnkWeaponModel_800631FC(m_owner, resourceKey, desc);
-    //! @bug m_flamePosition is unset here (Fn8040Vector3's default constructor leaves it), yet
+    //! @bug m_flamePosition is unset here (Vector3's default constructor leaves it), yet
     //! StartEffect passes it to fn_80168C48, which places the new flame there through fn_80425E4C
     //! (USA (GUPE8P) 0x80168D0C). UpdateLine later moves the flame to the stick's end.
 #ifndef SHADOW_MATCHING
-    m_flamePosition = Fn8040Vector3(0.0f, 0.0f, 0.0f);
+    m_flamePosition = Vector3(0.0f, 0.0f, 0.0f);
 #endif
     StartEffect();
     SetupCollision();
@@ -132,7 +132,7 @@ Torch::~Torch() {
     delete field_0x1C;
 }
 
-void Torch::fn_8005CFF0(const Fn8040Vector3 *position, const UnkRotation3 *rotation) {
+void Torch::fn_8005CFF0(const Vector3 *position, const UnkRotation3 *rotation) {
     WeaponBase::fn_8005CFF0(position, rotation);
     fn_800632E8(field_0x1C, position, rotation);
 }
@@ -189,8 +189,8 @@ void Torch::EndAttack() {
 /* Sets the stick's line from model frames 0 and 1, moves the trail (forgetting it once
  * fn_8004EAC0 reports it gone), and moves the flame and its collision to the tip (frame 1). */
 void Torch::UpdateLine() {
-    Fn8040Vector3 start = fn_8040FB08(fn_80063234(field_0x1C, 0));
-    Fn8040Vector3 end = fn_8040FB08(fn_80063234(field_0x1C, 1));
+    Vector3 start = fn_8040FB08(fn_80063234(field_0x1C, 0));
+    Vector3 end = fn_8040FB08(fn_80063234(field_0x1C, 1));
 
     SetLine(start, end);
 
@@ -220,7 +220,7 @@ void Torch::UpdateEffect() {
 
 void Torch::StartEffect() {
     if (m_flame.expired()) {
-        Fn8040Vector3 direction(0.0f, 1.0f, 0.0f);
+        Vector3 direction(0.0f, 1.0f, 0.0f);
         m_flame = fn_80168C48(&m_flamePosition, &direction, kFlameEffect);
     }
 }
@@ -245,7 +245,7 @@ void Torch::UpdateCollision() {
             m_colli->UnkSlot1(static_cast<u32>(-1));
         }
 
-        Fn8040Vector3 step = m_tip - m_lastTip;
+        Vector3 step = m_tip - m_lastTip;
         float halfLength = 0.5f * fn_8040CF50(step);
         UnkRotation3 rotation = fn_8040F7F8(&step);
         m_colli->SetPosition((m_tip + m_lastTip) * 0.5f);
@@ -306,7 +306,7 @@ TorchItem::TorchItem(int resourceKey, const UnkWeaponModelDesc_8006465C *desc)
     //! the flame created on the first update is placed at the unset position (fn_80168C48 passes
     //! it to fn_80425E4C, USA (GUPE8P) 0x80168D0C) before UpdateEffect moves it to model frame 2.
 #ifndef SHADOW_MATCHING
-    m_flamePosition = Fn8040Vector3(0.0f, 0.0f, 0.0f);
+    m_flamePosition = Vector3(0.0f, 0.0f, 0.0f);
 #endif
 }
 
@@ -332,7 +332,7 @@ void TorchItem::UpdateEffect() {
 
 void TorchItem::StartEffect() {
     if (m_flame.expired()) {
-        Fn8040Vector3 direction(0.0f, 1.0f, 0.0f);
+        Vector3 direction(0.0f, 1.0f, 0.0f);
         m_flame = fn_80168C48(&m_flamePosition, &direction, kFlameEffect);
     }
 }

@@ -345,8 +345,8 @@ void fn_80170C58(TPjsEventActionScene *scene, int frameId, bool start, int effec
             UnkFrameRef_8016F67C found =
                 scene->field_0x234.field_0x0[i].field_0x34->fn_8016F67C(frameId);
             if (found.frame != 0 && start) {
-                const Fn8040Matrix34 &frameMatrix = fn_800635A4(&found.frame->modelling);
-                Fn8040Matrix34 matrix;
+                const Matrix34 &frameMatrix = fn_800635A4(&found.frame->modelling);
+                Matrix34 matrix;
                 fn_8040C148(&matrix, &frameMatrix);
                 fn_801D2B74(0, &matrix, effectId, 0);
             }
@@ -357,8 +357,8 @@ void fn_80170C58(TPjsEventActionScene *scene, int frameId, bool start, int effec
             UnkFrameRef_8016F67C found =
                 scene->field_0x1040.field_0x0[i].field_0x2C->fn_8016F67C(frameId);
             if (found.frame != 0 && start) {
-                const Fn8040Matrix34 &frameMatrix = fn_800635A4(&found.frame->modelling);
-                Fn8040Matrix34 matrix;
+                const Matrix34 &frameMatrix = fn_800635A4(&found.frame->modelling);
+                Matrix34 matrix;
                 fn_8040C148(&matrix, &frameMatrix);
                 fn_801D2B74(0, &matrix, effectId, 0);
             }

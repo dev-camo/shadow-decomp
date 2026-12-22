@@ -134,7 +134,7 @@ class Vine : public Gadget {
     /* 0x3C */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x44 */ boost::shared_ptr<GadgetModelInfo> m_models[2]; /* the vine and the seed */
     /* 0x54 */ boost::shared_ptr<Target> m_target;
-    /* 0x5C */ Fn8040Vector3 m_targetPosition;
+    /* 0x5C */ Vector3 m_targetPosition;
     /* 0x68 */ float m_health;
     /* 0x6C */ float m_timer;
     /* The vine model's frame with id 1, where fire balls start. */
@@ -161,9 +161,9 @@ struct FireBallParam_8014EDBC {
     FireBallParam_8014EDBC();
     FireBallParam_8014EDBC &operator=(const FireBallParam_8014EDBC &other);
 
-    /* 0x00 */ Fn8040Vector3 m_position;
+    /* 0x00 */ Vector3 m_position;
     /* Added to the position at each flying update whose segment meets no world. */
-    /* 0x0C */ Fn8040Vector3 m_velocity;
+    /* 0x0C */ Vector3 m_velocity;
     /* 0x18 */ float m_lifetime;
 };
 CHECK_SIZEOF(FireBallParam_8014EDBC, 0x1C);
@@ -215,19 +215,19 @@ CHECK_SIZEOF(FireBall, 0x68);
  * finishes (behaviour inferred). Method and member names are inferred. */
 class FireBallBlast : public Task {
   public:
-    FireBallBlast(Task *parent, const Fn8040Vector3 *position);
+    FireBallBlast(Task *parent, const Vector3 *position);
     virtual ~FireBallBlast();
     virtual void Update(float dt);
 
     /* Creates a blast at position under task layer 11. */
-    static void Create(const Fn8040Vector3 *position);
+    static void Create(const Vector3 *position);
 
     /* The attack object's callback; it does nothing. */
     void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
 
     static const char *s_name;
 
-    /* 0x28 */ Fn8040Vector3 m_position;
+    /* 0x28 */ Vector3 m_position;
     /* 0x34 */ boost::shared_ptr<GadgetCharCollision> m_handle;
     /* 0x3C */ float m_radius;
     /* 0x40 */ float m_timer;

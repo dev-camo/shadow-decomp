@@ -61,7 +61,7 @@ void Approach::Update(float dt) {
     boost::shared_ptr<Target> target = m_target.lock();
     boost::shared_ptr<CharInfo> targetInfo = m_targetInfo.lock();
 
-    Fn8040Vector3 direction = target->fn_801E73EC(&m_player->m_position) - m_player->m_position;
+    Vector3 direction = target->fn_801E73EC(&m_player->m_position) - m_player->m_position;
     direction.y = 0.0f;
     fn_8040CE74(&direction);
     float dot = fn_8040CF90(direction, fn_800796DC(m_player.get()));

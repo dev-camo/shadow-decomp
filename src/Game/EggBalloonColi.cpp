@@ -128,12 +128,12 @@ static void fn_80273628(CommandCollision::Args &args) {
 
                 case 6:
                     charInfo->fn_801DC980(
-                        new AccelerateCommand(Fn8040Vector3(params->field_0x14, 0.0f, 0.0f), 4));
+                        new AccelerateCommand(Vector3(params->field_0x14, 0.0f, 0.0f), 4));
                     break;
 
                 case 7: {
                     /* Stored member by member before the allocation, as in BKTankColi.cpp. */
-                    Fn8040Vector3 position;
+                    Vector3 position;
 
                     position.x = params->field_0x10;
                     position.y = params->field_0x14;

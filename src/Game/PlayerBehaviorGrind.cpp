@@ -29,15 +29,14 @@ static const char *s_name = "Grind";
 /* Matching workaround: inline wrapper of fn_8040CDA8 so m_player->field_0x18 = ScaleVec(...)
  * evaluates the scaled temporary before loading m_player (matching fn_802EB4B8 and Update).
  * Revisit when the original inline vector-scale helper is identified. */
-static inline Fn8040Vector3 ScaleVec(const Fn8040Vector3 &v, float s) {
+static inline Vector3 ScaleVec(const Vector3 &v, float s) {
     return fn_8040CDA8(&v, s);
 }
 
 /* Rotates from toward to by 0.5f * min(angle, maxAngle) (at most maxAngle / 2), or returns to
  * directly when from and to are nearly collinear. */
-static Fn8040Vector3 fn_800829E8(const Fn8040Vector3 &from, const Fn8040Vector3 &to,
-                                 float maxAngle) {
-    Fn8040Vector3 axis;
+static Vector3 fn_800829E8(const Vector3 &from, const Vector3 &to, float maxAngle) {
+    Vector3 axis;
     axis = fn_8040CFB8(from, to);
     if (axis.x * axis.x + axis.y * axis.y + axis.z * axis.z < 0.0001f) {
         return to;
@@ -46,7 +45,7 @@ static Fn8040Vector3 fn_800829E8(const Fn8040Vector3 &from, const Fn8040Vector3 
     if (angle > maxAngle) {
         angle = maxAngle;
     }
-    Fn8040Matrix34 rot = fn_8040FD8C(fn_8040CEE8(axis), 0.5f * angle);
+    Matrix34 rot = fn_8040FD8C(fn_8040CEE8(axis), 0.5f * angle);
     return fn_8040B67C(rot, from);
 }
 
@@ -56,16 +55,16 @@ Grind::~Grind() {}
 
 bool Grind::fn_802EB530(int, const InitializeArgs &args) {
     const InitializeArgsGrind &grindArgs = dynamic_cast<const InitializeArgsGrind &>(args);
-    Fn8040Vector3 railPos;
-    Fn8040Vector3 railForward;
-    Fn8040Vector3 railUp;
+    Vector3 railPos;
+    Vector3 railForward;
+    Vector3 railUp;
     fn_800ABAE8(const_cast<UnkHandle_800ABCE8 *>(&grindArgs.m_handle), &railPos, &railForward,
                 &railUp);
 
-    Fn8040Vector3 toRail(railPos - m_player->m_position);
+    Vector3 toRail(railPos - m_player->m_position);
     if (fn_8040CF90(railUp, toRail) >= 0.0f) {
         UnkPlayerRecord_80078CEC *prev = fn_80078CEC(m_player.get(), 1);
-        Fn8040Vector3 prevToRail(railPos - prev->field_0xC);
+        Vector3 prevToRail(railPos - prev->field_0xC);
         if (fn_8040CF90(railUp, prevToRail) >= 0.0f) {
             return false;
         }
@@ -196,7 +195,7 @@ void Grind::Update(float dt) {
             if (fn_80081080()) {
                 break;
             }
-            Fn8040Vector3 jumpUp;
+            Vector3 jumpUp;
             if (fn_8007646C(&m_rail)) {
                 fn_800ABAE8(&m_rail, 0, 0, &jumpUp);
             } else {
@@ -291,16 +290,16 @@ void Grind::Update(float dt) {
 
 UnkHandle_800ABCE8 Grind::fn_80081788(int *outDir) {
     if (fn_8006CD78(m_player->field_0xA8.field_0x0, 0x1B)) {
-        Fn8040Vector3 localDir;
+        Vector3 localDir;
         switch (fn_80093C60(m_player, &m_player->field_0xB8)) {
         case 1:
-            localDir = Fn8040Vector3(1.0f, 0.0f, 0.0f);
+            localDir = Vector3(1.0f, 0.0f, 0.0f);
             if (outDir != 0) {
                 *outDir = 1;
             }
             break;
         case 2:
-            localDir = Fn8040Vector3(-1.0f, 0.0f, 0.0f);
+            localDir = Vector3(-1.0f, 0.0f, 0.0f);
             if (outDir != 0) {
                 *outDir = 2;
             }
@@ -309,11 +308,10 @@ UnkHandle_800ABCE8 Grind::fn_80081788(int *outDir) {
             return UnkHandle_800ABCE8();
         }
 
-        Fn8040Vector3 probePos(
-            m_player->m_position +
-            fn_80079628(m_player.get(),
-                        ScaleVec(Fn8040Vector3(0.0f, -1.0f, 0.0f), m_player->field_0x274) +
-                            ScaleVec(localDir, s_switchSearchDist)));
+        Vector3 probePos(m_player->m_position +
+                         fn_80079628(m_player.get(),
+                                     ScaleVec(Vector3(0.0f, -1.0f, 0.0f), m_player->field_0x274) +
+                                         ScaleVec(localDir, s_switchSearchDist)));
         UnkHandle_800ABCE8 candidate;
         int railType = fn_800ABC0C(&candidate, m_player, probePos, fn_800796DC(m_player.get()),
                                    s_switchSearchRadius, false);
@@ -343,16 +341,16 @@ void Grind::fn_800816F0(MotionEventArgs &args) {
 }
 
 void Grind::fn_8008156C(float dt) {
-    Fn8040Vector3 railPos;
-    Fn8040Vector3 railForward;
-    Fn8040Vector3 railUp;
+    Vector3 railPos;
+    Vector3 railForward;
+    Vector3 railUp;
     fn_800ABAE8(&m_rail, &railPos, &railForward, &railUp);
     AddVector(&m_offset, m_player->field_0xC4);
     if (m_state != 2) {
         float maxAngle = dt * DegreesToRadians(360.0f);
         m_up = fn_800829E8(m_up, railUp, maxAngle);
         m_forward = fn_800829E8(m_forward, railForward, maxAngle);
-        Fn8040Vector3 side(fn_8040CFB8(m_forward, m_up));
+        Vector3 side(fn_8040CFB8(m_forward, m_up));
         fn_8040CE74(&m_up);
         m_forward = fn_8040CEE8(fn_8040CFB8(m_up, side));
     }
@@ -362,8 +360,8 @@ void Grind::fn_8008156C(float dt) {
 }
 
 void Grind::fn_800813D8(float dt) {
-    Fn8040Vector3 railPos;
-    Fn8040Vector3 railUp;
+    Vector3 railPos;
+    Vector3 railUp;
     fn_800ABAE8(&m_rail, &railPos, &m_forward, &railUp);
     AddVector(&m_switchStartPos, railPos - m_switchTargetPos);
     m_switchTargetPos = railPos;

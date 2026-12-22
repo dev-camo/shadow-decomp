@@ -110,7 +110,7 @@ class Balloon : public Gadget {
     /* For "straight", set by the first update in STATE_START: the unit vector of X, Y, Z (the zero
      * vector when its length is below 1e-6) times the length of X, Y, Z divided by "sec", or times
      * that length itself when "sec" is 0. */
-    /* 0x68 */ Fn8040Vector3 m_velocity;
+    /* 0x68 */ Vector3 m_velocity;
     /* 0x74 */ float m_timer;
     /* For "roundtrip" and "circle", set by the first update in STATE_START: 360 divided by "sec" (0
      * when "sec" is 0), in degrees per second. */

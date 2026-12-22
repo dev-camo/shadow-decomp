@@ -157,7 +157,7 @@ void Executer::fn_800A78FC(CharCommand *command) {
                   input->m_vector.z * input->m_vector.z <
               1e-4f)) {
             m_player->field_0xA8.Set(0x1B);
-            Fn8040Vector3 vector(input->m_vector);
+            Vector3 vector(input->m_vector);
             AddVector(&m_player->field_0xB8, vector);
         }
         command->m_flags |= 2;
@@ -180,15 +180,15 @@ void Executer::fn_800A78FC(CharCommand *command) {
         break;
     case 3: {
         command->fn_801D9CFC(m_player);
-        Fn8040Matrix34 matrix = lbl_805E0720;
+        Matrix34 matrix = lbl_805E0720;
         fn_8040B848(&matrix, m_player->m_rotation.y);
         fn_8040B884(&matrix, m_player->m_rotation.x);
         fn_8040B80C(&matrix, m_player->m_rotation.z);
         matrix = fn_8001E044(fn_8040BEF8(&m_player->field_0x1E4), matrix);
-        Fn8040Vector3 forward;
-        Fn8040Vector3 up;
-        forward = matrix * Fn8040Vector3(0.0f, 0.0f, -1.0f);
-        up = matrix * Fn8040Vector3(0.0f, 1.0f, 0.0f);
+        Vector3 forward;
+        Vector3 up;
+        forward = matrix * Vector3(0.0f, 0.0f, -1.0f);
+        up = matrix * Vector3(0.0f, 1.0f, 0.0f);
         m_player->m_rotation = fn_8040F364(forward, up);
         break;
     }
@@ -287,13 +287,12 @@ void Executer::fn_800A7700() {
 void Executer::fn_800A750C(float dt) {
     if (!fn_8006CD78(m_player->field_0xA8.field_0x0, 0x38)) {
         UnkRotation3 target(0.0f, 0.0f, 0.0f);
-        const Fn8040Vector3 &direction = fn_800796DC(m_player.get());
+        const Vector3 &direction = fn_800796DC(m_player.get());
         float dot = fn_8040CF90(m_player->field_0xF4, direction);
         if (fn_8000A980(dot) > 0.985f) {
-            Fn8040Matrix34 inverse = fn_8040BEF8(&m_player->field_0x11C);
-            Fn8040Vector3 up(m_player->field_0xF4);
-            Fn8040Vector3 forward =
-                inverse * fn_80079698(m_player.get()) * (dot < 0.0f ? 1.0f : -1.0f);
+            Matrix34 inverse = fn_8040BEF8(&m_player->field_0x11C);
+            Vector3 up(m_player->field_0xF4);
+            Vector3 forward = inverse * fn_80079698(m_player.get()) * (dot < 0.0f ? 1.0f : -1.0f);
             target = fn_8040F364(forward, up);
         } else {
             target.x = 0.0f;

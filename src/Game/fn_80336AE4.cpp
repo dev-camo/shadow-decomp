@@ -103,7 +103,7 @@ void Unk80336F48::fn_80336C48(int slot, int mode) {
     if (!element || element->m_definition->id != setting.id) {
         fn_80336B9C(slot);
         const float *timeScales = m_mech->GetField0x60();
-        Fn8040Matrix34 *matrix = m_mech->fn_802FB5C0(s_frames[slot]);
+        Matrix34 *matrix = m_mech->fn_802FB5C0(s_frames[slot]);
         *effect = fn_801D2C28(setting.arg0, matrix, setting.id, timeScales + 1);
     }
 }

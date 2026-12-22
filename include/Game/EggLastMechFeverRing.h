@@ -23,8 +23,8 @@ namespace EggLastMechFeverRing {
 struct UnkRingParams_80357B10 {
     UnkRingParams_80357B10() : rotation(0.0f, 0.0f, 0.0f) {}
 
-    /* 0x00 */ Fn8040Vector3 position;
-    /* 0x0C */ Fn8040Vector3 velocity;
+    /* 0x00 */ Vector3 position;
+    /* 0x0C */ Vector3 velocity;
     /* y is the angle the ring is drawn at (Update adds to it); the generator zeroes all three. */
     /* 0x18 */ UnkRotation3 rotation;
     /* 0x24 */ float field_0x24; /* the generator stores 0; not read here */

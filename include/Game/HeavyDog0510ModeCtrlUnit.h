@@ -104,16 +104,16 @@ class HeavyDog0510ModeCtrlUnit_CHASE : public HeavyDog0510CtrlUnit {
         if (m_heavyDog0510Param->field_0x17C.y < -52.0f) {
             if (field_0x10 > m_heavyDog0510Param->field_0x1E0) {
                 /* The same bomb as in HeavyDog0510ModeCtrlUnit_ATK_MINE's constructor. */
-                Fn8040Matrix34 matrix;
+                Matrix34 matrix;
                 MotionTransform *transform = fn_80415E70(m_heavyDog0510Param->field_0x3C, 0x1194);
 
                 fn_80016370(&matrix, &transform->matrix);
-                Fn8040Vector3 position(fn_8040FB08(&matrix));
-                Fn8040Vector3 velocity(lbl_805E07A0 - m_heavyDog0510Param->m_charInfo->m_position);
+                Vector3 position(fn_8040FB08(&matrix));
+                Vector3 velocity(lbl_805E07A0 - m_heavyDog0510Param->m_charInfo->m_position);
                 velocity.y = 0.0f;
                 velocity = fn_8040CEE8(velocity) * m_heavyDog0510Param->field_0x1E8;
 
-                Fn8040Vector3 offset(m_heavyDog0510Param->field_0x1EC * fn_8040EE90(), 0.0f, 0.0f);
+                Vector3 offset(m_heavyDog0510Param->field_0x1EC * fn_8040EE90(), 0.0f, 0.0f);
                 fn_8040C148(&matrix, &lbl_805E0720);
                 fn_8040B848(&matrix, lbl_805FAD38 * fn_8040EE90());
                 offset = matrix * offset;
@@ -180,16 +180,16 @@ class HeavyDog0510ModeCtrlUnit_ESCAPE : public HeavyDog0510CtrlUnit {
         if (m_heavyDog0510Param->field_0x17C.y < -52.0f) {
             if (field_0x10 > m_heavyDog0510Param->field_0x1E0) {
                 /* The same bomb as in HeavyDog0510ModeCtrlUnit_ATK_MINE's constructor. */
-                Fn8040Matrix34 matrix;
+                Matrix34 matrix;
                 MotionTransform *transform = fn_80415E70(m_heavyDog0510Param->field_0x3C, 0x1194);
 
                 fn_80016370(&matrix, &transform->matrix);
-                Fn8040Vector3 position(fn_8040FB08(&matrix));
-                Fn8040Vector3 velocity(lbl_805E07A0 - m_heavyDog0510Param->m_charInfo->m_position);
+                Vector3 position(fn_8040FB08(&matrix));
+                Vector3 velocity(lbl_805E07A0 - m_heavyDog0510Param->m_charInfo->m_position);
                 velocity.y = 0.0f;
                 velocity = fn_8040CEE8(velocity) * m_heavyDog0510Param->field_0x1E8;
 
-                Fn8040Vector3 offset(m_heavyDog0510Param->field_0x1EC * fn_8040EE90(), 0.0f, 0.0f);
+                Vector3 offset(m_heavyDog0510Param->field_0x1EC * fn_8040EE90(), 0.0f, 0.0f);
                 fn_8040C148(&matrix, &lbl_805E0720);
                 fn_8040B848(&matrix, lbl_805FAD38 * fn_8040EE90());
                 offset = matrix * offset;
@@ -391,7 +391,7 @@ class HeavyDog0510ModeCtrlUnit_ATK_BARRIER : public HeavyDog0510CtrlUnit {
         case 0:
             if (field_0x10 > 1.5f && fn_8040CF50(m_heavyDog0510Param->field_0x11C) <
                                          m_heavyDog0510Param->m_params.field_0x14) {
-                Fn8040Vector3 position(m_heavyDog0510Param->m_charInfo->m_position);
+                Vector3 position(m_heavyDog0510Param->m_charInfo->m_position);
                 position.y += 0.5f * m_heavyDog0510Param->m_params.field_0x60;
                 m_heavyDog0510Param->AddCtrlUnit(
                     new HeavyDogCtrlUnit_Barrier(m_heavyDog0510Param, &position, false));
@@ -428,16 +428,16 @@ class HeavyDog0510ModeCtrlUnit_ATK_MINE : public HeavyDog0510CtrlUnit {
          * HeavyDog0510ModeCtrlUnit_CHASE and HeavyDog0510ModeCtrlUnit_ESCAPE repeat these
          * statements: an inline function holding them is not expanded, as it calls other inline
          * functions, whereas the original has the code in place in all three functions. */
-        Fn8040Matrix34 matrix;
+        Matrix34 matrix;
         MotionTransform *transform = fn_80415E70(m_heavyDog0510Param->field_0x3C, 0x1194);
 
         fn_80016370(&matrix, &transform->matrix);
-        Fn8040Vector3 position(fn_8040FB08(&matrix));
-        Fn8040Vector3 velocity(lbl_805E07A0 - m_heavyDog0510Param->m_charInfo->m_position);
+        Vector3 position(fn_8040FB08(&matrix));
+        Vector3 velocity(lbl_805E07A0 - m_heavyDog0510Param->m_charInfo->m_position);
         velocity.y = 0.0f;
         velocity = fn_8040CEE8(velocity) * m_heavyDog0510Param->field_0x1E8;
 
-        Fn8040Vector3 offset(m_heavyDog0510Param->field_0x1EC * fn_8040EE90(), 0.0f, 0.0f);
+        Vector3 offset(m_heavyDog0510Param->field_0x1EC * fn_8040EE90(), 0.0f, 0.0f);
         fn_8040C148(&matrix, &lbl_805E0720);
         fn_8040B848(&matrix, lbl_805FAD38 * fn_8040EE90());
         offset = matrix * offset;

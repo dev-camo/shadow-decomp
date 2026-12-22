@@ -62,14 +62,14 @@ void CharaColliGeneralBone::UnkSlot32() {
 void CharaColliGeneralBone::UnkSlot31() {
     std::list<RangeBase *>::iterator it = m_ranges.begin();
     RangeBase *range = *it;
-    const Fn8040Vector3 &offset = range->field_0x4 - *GetPosition();
+    const Vector3 &offset = range->field_0x4 - *GetPosition();
     float rangeRadius = range->field_0x10;
     float length = fn_8040CF50(offset);
     float radius = length + rangeRadius;
     for (; it != m_ranges.end(); it++) {
         range = *it;
         if (range->field_0x19 != 0) {
-            const Fn8040Vector3 &rangeOffset = range->field_0x4 - *GetPosition();
+            const Vector3 &rangeOffset = range->field_0x4 - *GetPosition();
             rangeRadius = range->field_0x10;
             length = fn_8040CF50(rangeOffset);
             if (radius < length + rangeRadius) {

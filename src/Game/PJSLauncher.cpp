@@ -12,7 +12,7 @@ using Effect::PJS::Launcher;
 using Effect::PJS::Loader;
 using Effect::System::EffectElement;
 
-boost::weak_ptr<EffectElement> fn_80305900(Launcher *launcher, const Fn8040Matrix34 *matrix, int id,
+boost::weak_ptr<EffectElement> fn_80305900(Launcher *launcher, const Matrix34 *matrix, int id,
                                            const float *timeScale) {
     boost::weak_ptr<EffectElement> result;
 
@@ -32,8 +32,8 @@ boost::weak_ptr<EffectElement> fn_80305900(Launcher *launcher, const Fn8040Matri
     return result;
 }
 
-boost::weak_ptr<EffectElement> fn_803057EC(Launcher *launcher, const Fn8040Vector3 *translation,
-                                           const Fn8040Vector3 *rotation, int id,
+boost::weak_ptr<EffectElement> fn_803057EC(Launcher *launcher, const Vector3 *translation,
+                                           const Vector3 *rotation, int id,
                                            const float *timeScale) {
     boost::weak_ptr<EffectElement> result;
 
@@ -72,7 +72,7 @@ boost::weak_ptr<EffectElement> fn_803056F8(Launcher *launcher, int id, const flo
     return result;
 }
 
-boost::weak_ptr<EffectElement> fn_803055F8(Launcher *launcher, const Fn8040Matrix34 *matrix, int id,
+boost::weak_ptr<EffectElement> fn_803055F8(Launcher *launcher, const Matrix34 *matrix, int id,
                                            const float *timeScale) {
     boost::weak_ptr<EffectElement> result;
 
@@ -92,7 +92,7 @@ boost::weak_ptr<EffectElement> fn_803055F8(Launcher *launcher, const Fn8040Matri
     return result;
 }
 
-boost::weak_ptr<EffectElement> fn_803054D0(Launcher *launcher, const Fn8040Vector3 *position,
+boost::weak_ptr<EffectElement> fn_803054D0(Launcher *launcher, const Vector3 *position,
                                            const UnkRotation3 *rotation, int id,
                                            const float *timeScale) {
     boost::weak_ptr<EffectElement> result;
@@ -103,7 +103,7 @@ boost::weak_ptr<EffectElement> fn_803054D0(Launcher *launcher, const Fn8040Vecto
 
     if (effect.get() != 0) {
         fn_80425E4C(effect.get(), *position);
-        fn_80425D94(effect.get(), Fn8040Vector3(rotation->x, rotation->y, 0.0f));
+        fn_80425D94(effect.get(), Vector3(rotation->x, rotation->y, 0.0f));
         effect->ClearFlags(Effect::System::ELEMENT_FLAG_4);
 
         if (timeScale != 0) {
@@ -114,8 +114,8 @@ boost::weak_ptr<EffectElement> fn_803054D0(Launcher *launcher, const Fn8040Vecto
     return result;
 }
 
-boost::weak_ptr<EffectElement> fn_8030536C(Launcher *launcher, const Fn8040Vector3 *position,
-                                           const Fn8040Vector3 *direction, int id,
+boost::weak_ptr<EffectElement> fn_8030536C(Launcher *launcher, const Vector3 *position,
+                                           const Vector3 *direction, int id,
                                            const float *timeScale) {
     boost::weak_ptr<EffectElement> result;
 
@@ -124,10 +124,10 @@ boost::weak_ptr<EffectElement> fn_8030536C(Launcher *launcher, const Fn8040Vecto
     boost::shared_ptr<EffectElement> effect(result.lock());
 
     if (effect.get() != 0) {
-        Fn8040Vector2 angles = fn_8040F664(fn_80016284(*direction));
+        Vector2 angles = fn_8040F664(fn_80016284(*direction));
 
         fn_80425E4C(effect.get(), *position);
-        fn_80425D94(effect.get(), Fn8040Vector3(angles.x, angles.y, 0.0f));
+        fn_80425D94(effect.get(), Vector3(angles.x, angles.y, 0.0f));
         effect->ClearFlags(Effect::System::ELEMENT_FLAG_4);
 
         if (timeScale != 0) {

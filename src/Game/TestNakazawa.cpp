@@ -71,10 +71,10 @@ void TestNakazawa::Update(float dt) {
     } else {
         /* Probes 1000 units straight down from the character info for objects whose weak pointer
          * is still alive. The hit point copied out of the first such object is not used. */
-        Fn8040Vector3 start = m_charInfo->m_position;
-        Fn8040Vector3 end = start;
+        Vector3 start = m_charInfo->m_position;
+        Vector3 end = start;
         end.y -= 1000.0f;
-        Fn8040Vector3 lineEnd = start;
+        Vector3 lineEnd = start;
 
         Line probe(start, end);
         CollisionResultList *hits =
@@ -89,7 +89,7 @@ void TestNakazawa::Update(float dt) {
                     boost::shared_ptr<CharaColliBase> target = fn_800587A0(&node->target).lock();
 
                     if (target.get() != 0) {
-                        Fn8040Vector3 hitPoint = *fn_8001E9BC(node->hit);
+                        Vector3 hitPoint = *fn_8001E9BC(node->hit);
                         break;
                     }
                 }

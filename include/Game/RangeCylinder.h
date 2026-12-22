@@ -25,7 +25,7 @@ class RangeCylinder : public RangeBase {
      * copies the cylinder that desc.shape.data points to, then calls UnkSlot21, UnkSlot18
      * (position, rotation, order) and UnkSlot20 (0x80034730; parameter names inferred).
      * desc.shape.data must point to a UnkCylinder_80034854, unchecked. */
-    RangeCylinder(const UnkRangeDesc_80037668 &desc, const Fn8040Vector3 *position,
+    RangeCylinder(const UnkRangeDesc_80037668 &desc, const Vector3 *position,
                   const UnkRotation3 *rotation, int order,
                   boost::weak_ptr<CharaColli::CharaColliBase> owner);
 
@@ -33,7 +33,7 @@ class RangeCylinder : public RangeBase {
      * the owner's UnkSlot29, or in the cylinder's own order when the owner no longer exists. */
     virtual UnkRotation3 UnkSlot0();
     /* The cylinder's centre as a vector. */
-    virtual Fn8040Vector3 UnkSlot1();
+    virtual Vector3 UnkSlot1();
     /* The cylinder's rotation. */
     virtual const UnkRotation3 *UnkSlot2();
     /* The cylinder's rotation order (the word at 0x20 of the cylinder). */
@@ -44,7 +44,7 @@ class RangeCylinder : public RangeBase {
     /* Converts center into the cylinder, calls UnkSlot21 and, when the owner still exists,
      * UnkSlot18 with the owner's position, rotation and order. center must be non-null,
      * unchecked. */
-    virtual void UnkSlot5(const Fn8040Vector3 *center);
+    virtual void UnkSlot5(const Vector3 *center);
     /* Copies rotation into the cylinder, calls UnkSlot21 and, when the owner still exists,
      * UnkSlot18 with the owner's position, rotation and order. rotation must be non-null,
      * unchecked. */
@@ -52,7 +52,7 @@ class RangeCylinder : public RangeBase {
     /* Multiplies the centre by vector component by component (through UnkSlot5), updates the
      * world placement, then scales the radius by vector's x and the half length by its z
      * (through UnkSlot8). vector must be non-null, unchecked. */
-    virtual void UnkSlot7(const Fn8040Vector3 *vector);
+    virtual void UnkSlot7(const Vector3 *vector);
     /* Sets the radius to x and the half length to z (y is not used), then calls UnkSlot20. */
     virtual void UnkSlot8(float x, float y, float z);
     virtual ~RangeCylinder();
@@ -61,7 +61,7 @@ class RangeCylinder : public RangeBase {
     virtual bool UnkSlot11(const Sonicteam::System::Geometry::Line *segment,
                            UnkProbeHitPart_8001E9E8 *info);
     virtual bool UnkSlot12(const UnkSphere_80021C04 &sphere, UnkProbeHitPart_8001E9E8 *info);
-    virtual bool UnkSlot13(const UnkSphere_80021C04 *sphere, Fn8040Vector3 *motion,
+    virtual bool UnkSlot13(const UnkSphere_80021C04 *sphere, Vector3 *motion,
                            UnkProbeHitPart_8001E9E8 *info);
     /* Empty in this class. */
     virtual void UnkSlot14();
@@ -77,10 +77,10 @@ class RangeCylinder : public RangeBase {
     /* Rebuilds the world matrix from the cylinder's centre and rotation placed at position and
      * rotation in the given order, stores its translation in RangeBase's vector at 0x4 and its
      * inverse at 0x80, then updates the axis (fn_8003286C). */
-    virtual void UnkSlot18(const Fn8040Vector3 *position, const UnkRotation3 *rotation, int arg2);
+    virtual void UnkSlot18(const Vector3 *position, const UnkRotation3 *rotation, int arg2);
     /* As UnkSlot18, with matrix in place of the position and rotation. matrix must be non-null,
      * unchecked. */
-    virtual void UnkSlot19(const Fn8040Matrix34 *matrix);
+    virtual void UnkSlot19(const Matrix34 *matrix);
     /* Sets RangeBase's float at 0x10 to the length of the vector of the half length and the
      * radius (the radius of the cylinder's bounding sphere). */
     virtual void UnkSlot20();
@@ -92,7 +92,7 @@ class RangeCylinder : public RangeBase {
     static bool TestBox(const RangeBase *range, const RangeBase *other);
     /* The world matrix (0x800314FC; placeholder name, const inferred). The cylinder test
      * calls it for the other cylinder. */
-    const Fn8040Matrix34 *fn_800314FC() const;
+    const Matrix34 *fn_800314FC() const;
     /* The half length (0x80032914; placeholder name). */
     float fn_80032914();
     /* Stores the axis in world space: the segment from the centre minus to the centre plus the
@@ -116,24 +116,20 @@ class RangeCylinder : public RangeBase {
      * length when the sphere moves towards it (0x80033258 and 0x800333D8), and fn_80033548 the rim
      * of the cap at capZ (0x80033548). All placeholder names. The pointers other than info must be
      * non-null, unchecked. */
-    bool fn_80032B54(const UnkSphere_80021C04 *sphere, Fn8040Vector3 *motion,
-                     const Fn8040Vector3 *start, const Fn8040Vector3 *end,
-                     const Fn8040Vector3 *delta, UnkProbeHitPart_8001E9E8 *info);
-    bool fn_80033258(const UnkSphere_80021C04 *sphere, Fn8040Vector3 *motion,
-                     const Fn8040Vector3 *start, const Fn8040Vector3 *end,
-                     const Fn8040Vector3 *delta, UnkProbeHitPart_8001E9E8 *info);
-    bool fn_800333D8(const UnkSphere_80021C04 *sphere, Fn8040Vector3 *motion,
-                     const Fn8040Vector3 *start, const Fn8040Vector3 *end,
-                     const Fn8040Vector3 *delta, UnkProbeHitPart_8001E9E8 *info);
-    bool fn_80033548(const UnkSphere_80021C04 *sphere, Fn8040Vector3 *motion,
-                     const Fn8040Vector3 *start, const Fn8040Vector3 *delta,
-                     UnkProbeHitPart_8001E9E8 *info, float capZ);
+    bool fn_80032B54(const UnkSphere_80021C04 *sphere, Vector3 *motion, const Vector3 *start,
+                     const Vector3 *end, const Vector3 *delta, UnkProbeHitPart_8001E9E8 *info);
+    bool fn_80033258(const UnkSphere_80021C04 *sphere, Vector3 *motion, const Vector3 *start,
+                     const Vector3 *end, const Vector3 *delta, UnkProbeHitPart_8001E9E8 *info);
+    bool fn_800333D8(const UnkSphere_80021C04 *sphere, Vector3 *motion, const Vector3 *start,
+                     const Vector3 *end, const Vector3 *delta, UnkProbeHitPart_8001E9E8 *info);
+    bool fn_80033548(const UnkSphere_80021C04 *sphere, Vector3 *motion, const Vector3 *start,
+                     const Vector3 *delta, UnkProbeHitPart_8001E9E8 *info, float capZ);
 
     /* 0x2C */ UnkCylinder_80034854 m_cylinder;
-    /* 0x50 */ Fn8040Matrix34 m_world;
-    /* 0x80 */ Fn8040Matrix34 m_inverseWorld;
+    /* 0x50 */ Matrix34 m_world;
+    /* 0x80 */ Matrix34 m_inverseWorld;
     /* 0xB0 */ Sonicteam::System::Geometry::Line m_axis;
-    /* 0xC8 */ Fn8040Vector3 m_direction;
+    /* 0xC8 */ Vector3 m_direction;
 };
 CHECK_OFFSETOF(RangeCylinder, m_cylinder, 0x2C);
 CHECK_OFFSETOF(RangeCylinder, m_world, 0x50);
@@ -152,6 +148,6 @@ extern "C" void fn_80031504(float *sine, float *cosine, float x, float y);
 /* The squared distance from the origin to the nearest point of the segment from point to point plus
  * direction (USA (GUPE8P) 0x80033840; placeholder name and C linkage).
  * Both must be non-null, unchecked. */
-extern "C" float fn_80033840(const Fn8040Vector2 *point, const Fn8040Vector2 *direction);
+extern "C" float fn_80033840(const Vector2 *point, const Vector2 *direction);
 
 #endif

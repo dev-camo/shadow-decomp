@@ -152,7 +152,7 @@ void CityGadget::SetupModel() {
 }
 
 void CityGadget::UpdateModelMatrix() {
-    Fn8040Matrix34 matrix;
+    Matrix34 matrix;
 
     fn_8040C148(&matrix, &lbl_805E0720);
     fn_8040B59C(&matrix, m_charInfo->m_position);
@@ -160,7 +160,7 @@ void CityGadget::UpdateModelMatrix() {
     fn_8040B884(&matrix, m_charInfo->m_rotation.x);
     fn_8040B80C(&matrix, m_charInfo->m_rotation.z);
 
-    Fn8040Vector3 scale(m_params.scaleX, m_params.scaleY, m_params.scaleZ);
+    Vector3 scale(m_params.scaleX, m_params.scaleY, m_params.scaleZ);
 
     fn_8040B790(&matrix, scale);
     m_model->fn_801633DC(&matrix);
@@ -173,7 +173,7 @@ void CityGadget::ApplyScale() {
     boost::shared_ptr<CharaColliBase> collision(m_model->fn_80161614(modelId).lock());
 
     if (collision.get() != 0) {
-        Fn8040Vector3 scale(m_params.scaleX, m_params.scaleY, m_params.scaleZ);
+        Vector3 scale(m_params.scaleX, m_params.scaleY, m_params.scaleZ);
 
         collision->UnkSlot15(&scale);
     }

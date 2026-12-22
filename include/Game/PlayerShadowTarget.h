@@ -41,17 +41,17 @@ class PlayerTarget : public PlayerTargetBase {
     /* Returns bit 0 of the impl's flags (whether a weapon target was acquired; inferred). */
     virtual bool UnkSlot3();
     /* Sets a timed override aim position and duration on the impl (behaviour inferred). */
-    virtual void UnkSlot4(const Fn8040Vector3 &position, float duration);
+    virtual void UnkSlot4(const Vector3 &position, float duration);
     /* Returns the active aim position at impl+0x14 (behaviour inferred). */
-    virtual Fn8040Vector3 UnkSlot5();
+    virtual Vector3 UnkSlot5();
     /* Returns the smoothed aim position at impl+0x20 (behaviour inferred). */
-    virtual Fn8040Vector3 UnkSlot6();
+    virtual Vector3 UnkSlot6();
     /* Returns the acquired weapon target weak_ptr at impl+0x44 (behaviour inferred). */
     virtual boost::weak_ptr<Target> UnkSlot7();
     /* Returns the nearest cone target weak_ptr at impl+0x4C (behaviour inferred). */
     virtual boost::weak_ptr<Target> UnkSlot8();
     /* Rotates vector by the impl's aim pitch and yaw, then transforms it into world space. */
-    virtual Fn8040Vector3 UnkSlot9(const Fn8040Vector3 &vector);
+    virtual Vector3 UnkSlot9(const Vector3 &vector);
 
   private:
     /* Copying is disabled: owns a scoped_ptr to the impl object. Declared and not defined. */

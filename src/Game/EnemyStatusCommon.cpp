@@ -44,7 +44,7 @@ void EnemyStatusCommon::fn_801A7FA0() {
     /* USA (GUPE8P) only does this while the enemy is inside its boundary; Japan (GUPJ8P) and PAL
      * (GUPP8P) always do. */
 #if defined(VERSION_GUPE8P)
-    const Fn8040Vector3 *position = fn_8017C690(m_enemy);
+    const Vector3 *position = fn_8017C690(m_enemy);
     if (m_enemy->m_boundary.fn_801A68C0(*position)) {
         fn_8017B710(1);
         fn_8017B718(0);
@@ -101,7 +101,7 @@ void EnemyStatusCommon::fn_801A8258(EnemyColliDetectArgs &args) {
             if (hit != 0 && fn_80026588(iterator.node) != 0 &&
                 !(fn_80026588(iterator.node) & 0x40000) &&
                 !(fn_80026588(iterator.node) & 0x100000)) {
-                Fn8040Vector3 push(*fn_8001E9C4(hit));
+                Vector3 push(*fn_8001E9C4(hit));
                 fn_8040CE38(&push, -fn_8001E9E8(&hit->field_0xC));
                 push.y = 0.0f;
                 fn_8040CFF8(fn_80181F0C(m_enemy), &push);
@@ -451,8 +451,7 @@ void EnemyCharaColliModule::fn_801A9C70() {
     }
 
     if (!collision) {
-        UnkSphere_80035CEC sphere(Fn8040Vector3(0.0f, 0.0f, 0.0f),
-                                  *m_enemy->m_parameter->fn_8019B48C());
+        UnkSphere_80035CEC sphere(Vector3(0.0f, 0.0f, 0.0f), *m_enemy->m_parameter->fn_8019B48C());
         UnkRangeDesc_80037668 ranges[2] = {};
         ranges[0].shape.data = &sphere;
         ranges[0].field_0xC = m_enemy->m_parameter->fn_80192B58();

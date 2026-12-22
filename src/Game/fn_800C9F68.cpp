@@ -170,11 +170,11 @@ void fn_800CB594(UnkOwnerManager_800C9B84 *manager, float dt) {
     if (manager->field_0x4 != 0 && manager->field_0x0 != 0 && fn_80177CF8() &&
         UnkResourceManager_800122D4::Instance()->m_loadingCount == 0) {
         if (lbl_8057D6A0.field_0xA8.field_0xA != 0) {
-            Fn8040Vector3 *position0 = fn_80010244(UnkManager_80009548::Instance(), 0);
-            Fn8040Vector3 *position1 = fn_80010244(UnkManager_80009548::Instance(), 1);
+            Vector3 *position0 = fn_80010244(UnkManager_80009548::Instance(), 0);
+            Vector3 *position1 = fn_80010244(UnkManager_80009548::Instance(), 1);
             fn_800CA644(manager->field_0x0, position0, position1);
         } else {
-            Fn8040Vector3 *position = fn_80010244(UnkManager_80009548::Instance(), 0);
+            Vector3 *position = fn_80010244(UnkManager_80009548::Instance(), 0);
             fn_800CA820(manager->field_0x0, position);
         }
     }
@@ -475,7 +475,7 @@ void fn_800CA9C8(UnkObject_800CB08C *object, int id, UnkGadgetOwner_800C9CD0 *ow
     owner->m_next = 0;
 }
 
-void fn_800CA820(UnkObject_800CB08C *object, const Fn8040Vector3 *position) {
+void fn_800CA820(UnkObject_800CB08C *object, const Vector3 *position) {
     if (object->m_types == 0) {
         return;
     }
@@ -523,8 +523,7 @@ void fn_800CA820(UnkObject_800CB08C *object, const Fn8040Vector3 *position) {
     }
 }
 
-void fn_800CA644(UnkObject_800CB08C *object, const Fn8040Vector3 *position0,
-                 const Fn8040Vector3 *position1) {
+void fn_800CA644(UnkObject_800CB08C *object, const Vector3 *position0, const Vector3 *position1) {
     if (object->m_types == 0) {
         return;
     }
@@ -576,19 +575,19 @@ void fn_800CA644(UnkObject_800CB08C *object, const Fn8040Vector3 *position0,
 }
 
 bool fn_800CA588(UnkObject_800CB08C *object, UnkGadgetOwner_800C9CD0 *owner,
-                 const Fn8040Vector3 *position) {
+                 const Vector3 *position) {
     UnkOwnerRecord_800C9D24 *record = owner->m_record;
     if (record->flags & 0x80800) {
         return true;
     }
-    Fn8040Vector3 offset(record->position.x, record->position.y, record->position.z);
+    Vector3 offset(record->position.x, record->position.y, record->position.z);
     fn_8040CE04(&offset, position);
     float range = 10000.0f * (record->field_0x23 * record->field_0x23);
     return fn_8040CF2C(offset) <= range;
 }
 
 bool fn_800CA4F0(UnkObject_800CB08C *object, UnkGadgetOwner_800C9CD0 *owner,
-                 const Fn8040Vector3 *position) {
+                 const Vector3 *position) {
     UnkOwnerRecord_800C9D24 *record = owner->m_record;
     if ((record->flags & 2) || (record->flags & 0x20000)) {
         return false;

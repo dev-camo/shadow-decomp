@@ -103,7 +103,7 @@ void EffectLocusRW3::fn_80439B18() {
     int prevRow;
     const System::UnkEffectElementData7 *definition =
         static_cast<const System::UnkEffectElementData7 *>(m_definition);
-    Fn8040Vector3 cameraPosition;
+    Vector3 cameraPosition;
     if ((m_definitionFlags & 0x4000) != 0) {
         EffectSystemRW3 *system = dynamic_cast<EffectSystemRW3 *>(fn_8042A5D0());
         RwCamera *camera = system->GetCamera();
@@ -127,7 +127,7 @@ void EffectLocusRW3::fn_80439B18() {
     lastColor.green = ((m_lastColor[1] >> System::MATERIAL_FRACTION_BITS) & 0xFF) / 255.0f;
     lastColor.blue = ((m_lastColor[2] >> System::MATERIAL_FRACTION_BITS) & 0xFF) / 255.0f;
     lastColor.alpha = ((m_lastAlpha >> System::MATERIAL_FRACTION_BITS) & 0xFF) / 255.0f;
-    Fn8040Vector3 position;
+    Vector3 position;
     RwRGBAReal color = {lastColor.red, lastColor.green, lastColor.blue, lastColor.alpha};
     System::EffectLocusExecUnit *unit = m_head;
     const System::UnkCommandData *command;
@@ -150,7 +150,7 @@ void EffectLocusRW3::fn_80439B18() {
         color.green *= baseColor.green;
         color.blue *= baseColor.blue;
         color.alpha *= baseColor.alpha;
-        Fn8040Matrix34 matrix;
+        Matrix34 matrix;
         if ((m_definitionFlags & 0x800) == 0 && (m_definitionFlags & 0x4000) == 0 &&
             row + m_removedCount <= (m_unitCount - 1) - m_addedCount) {
             updatePositions = false;
@@ -162,16 +162,16 @@ void EffectLocusRW3::fn_80439B18() {
                 fn_8040C148(&matrix, &unit->m_transform);
             }
             if ((m_definitionFlags & 0x4000) != 0) {
-                Fn8040Vector3 direction;
-                Fn8040Vector3 reference(1.0f, 0.0f, 0.0f);
+                Vector3 direction;
+                Vector3 reference(1.0f, 0.0f, 0.0f);
                 direction = fn_8040BEF8(&matrix) * cameraPosition;
                 direction.z = 0.0f;
                 fn_8040CE74(&direction);
-                Fn8040Vector3 axis = fn_8040CFB8(reference, direction);
+                Vector3 axis = fn_8040CFB8(reference, direction);
                 if (fn_8040CF50(axis) > 0.0001f) {
                     fn_8040CE74(&axis);
                     float angle = std::acos(fn_8040CF90(reference, direction));
-                    Fn8040Vector4 rotation(fn_8040C874(&axis, angle));
+                    Quat rotation(fn_8040C874(&axis, angle));
                     fn_8040B8C0(&matrix, &rotation);
                 }
             }

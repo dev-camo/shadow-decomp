@@ -78,7 +78,7 @@ class Launch : public Behavior {
 
   private:
     /* 0x1C */ UnkBitFlags_80014E04 m_flags;
-    /* 0x20 */ Fn8040Vector3 m_launchDir;
+    /* 0x20 */ Vector3 m_launchDir;
 };
 CHECK_SIZEOF(Launch, 0x2C);
 

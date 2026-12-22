@@ -77,8 +77,8 @@ class ElectricCircuit : public Behavior {
     /* Samples position/forward/up from m_handle and writes player position and rotation. */
     void fn_80076318(float dt);
 
-    /* 0x1C */ Fn8040Vector3 m_up;
-    /* 0x28 */ Fn8040Vector3 m_forward;
+    /* 0x1C */ Vector3 m_up;
+    /* 0x28 */ Vector3 m_forward;
     /* 0x34 */ UnkHandle_800ABCE8 m_handle;
     /* 0x3C */ float m_speed;
     /* 0x40 */ int m_state;

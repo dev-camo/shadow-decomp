@@ -6,7 +6,7 @@
 #include "layout_check.h"
 
 class CharInfo;
-struct Fn8040Vector3;
+struct Vector3;
 class Target;
 
 namespace Weapon {
@@ -25,7 +25,7 @@ class LockonTarget {
     /* True when field_0x0 is live and bit 0 of its Target's m_flags is set (via fn_801E7094). */
     bool fn_80061110();
     /* Updates the LockonMark's offset via fn_80061D10 when live, or clears field_0x8 if gone. */
-    void fn_800610B4(const Fn8040Vector3 &offset);
+    void fn_800610B4(const Vector3 &offset);
     /* Returns field_0x0: the body at USA (GUPE8P) 0x80061050 only returns, leaving the object's
      * address as the result, and BulletSatelliteLaser::SatelliteLaser's constructor locks that
      * result as a weak pointer to a Target. The const qualifiers are inferred. */

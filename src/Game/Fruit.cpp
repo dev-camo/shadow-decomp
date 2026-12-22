@@ -120,9 +120,9 @@ void FruitTask::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
     m_state = STATE_RESET;
 }
 
-void FruitTask::UpdateModelMatrix(const Fn8040Vector3 *position, const UnkRotation3 *rotation) {
+void FruitTask::UpdateModelMatrix(const Vector3 *position, const UnkRotation3 *rotation) {
     if (m_model.get() != 0) {
-        Fn8040Matrix34 matrix;
+        Matrix34 matrix;
 
         fn_8040B6F8(&matrix);
         fn_8040B59C(&matrix, *position);

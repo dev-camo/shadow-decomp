@@ -132,22 +132,21 @@ bool EffectManager::fn_80425860(UnkEffectFileData *file) {
 } // namespace System
 } // namespace Effect
 
-extern "C" void fn_80425E68(Effect::System::EffectElement *effect, const Fn8040Matrix34 &matrix) {
+extern "C" void fn_80425E68(Effect::System::EffectElement *effect, const Matrix34 &matrix) {
     fn_8040C148(&effect->m_baseTransform, &matrix);
 }
 
-extern "C" void fn_80425E4C(Effect::System::EffectElement *effect, const Fn8040Vector3 &position) {
+extern "C" void fn_80425E4C(Effect::System::EffectElement *effect, const Vector3 &position) {
     effect->m_baseTransform.values[0][3] = position.x;
     effect->m_baseTransform.values[1][3] = position.y;
     effect->m_baseTransform.values[2][3] = position.z;
 }
 
-extern "C" void fn_80425D94(Effect::System::EffectElement *effect, const Fn8040Vector3 &rotation) {
-    Fn8040Matrix34 matrix;
+extern "C" void fn_80425D94(Effect::System::EffectElement *effect, const Vector3 &rotation) {
+    Matrix34 matrix;
     fn_8040C148(&matrix, &lbl_805E0720);
-    Fn8040Vector3 translation(effect->m_baseTransform.values[0][3],
-                              effect->m_baseTransform.values[1][3],
-                              effect->m_baseTransform.values[2][3]);
+    Vector3 translation(effect->m_baseTransform.values[0][3], effect->m_baseTransform.values[1][3],
+                        effect->m_baseTransform.values[2][3]);
     fn_8040B80C(&matrix, rotation.z);
     fn_8040B848(&matrix, rotation.y);
     fn_8040B884(&matrix, rotation.x);
@@ -162,7 +161,7 @@ extern "C" void fn_80425C34(Effect::System::EffectElement *effect, float deltaTi
         fn_80425E68(effect, *effect->m_matrixSource);
     } else {
         if (effect->m_translationSource != 0) {
-            const Fn8040Vector3 *translation = effect->m_translationSource;
+            const Vector3 *translation = effect->m_translationSource;
             effect->m_baseTransform.values[0][3] = translation->x;
             effect->m_baseTransform.values[1][3] = translation->y;
             effect->m_baseTransform.values[2][3] = translation->z;
@@ -178,10 +177,10 @@ extern "C" void fn_80425C34(Effect::System::EffectElement *effect, float deltaTi
     fn_8040B848(&effect->m_transform, effect->m_rotation.y);
     fn_8040B884(&effect->m_transform, effect->m_rotation.x);
     fn_8040B790(&effect->m_transform, effect->m_scale);
-    Fn8040Vector3 position(effect->m_transform.values[0][3], effect->m_transform.values[1][3],
-                           effect->m_transform.values[2][3]);
+    Vector3 position(effect->m_transform.values[0][3], effect->m_transform.values[1][3],
+                     effect->m_transform.values[2][3]);
     if ((effect->m_flags & Effect::System::ELEMENT_FLAG_2) != 0) {
-        Fn8040Vector3 difference;
+        Vector3 difference;
         difference = position - effect->m_previousTranslation;
         effect->m_translationVelocity = difference * (1.0f / deltaTime);
     }

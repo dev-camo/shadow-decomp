@@ -3,7 +3,7 @@
 #include "Game/fn_804157E8_motion_control.h"
 
 /* Reflects the components of a vector about the values that its options hold for them. */
-static inline void ReflectVector(Fn8040Vector3 *value, const PackNode *options) {
+static inline void ReflectVector(Vector3 *value, const PackNode *options) {
     if (options->values[3] & MOTION_AXIS_REFLECT_X) {
         value->x = 2.0f * options->rows[1][0] - value->x;
     }
@@ -17,7 +17,7 @@ static inline void ReflectVector(Fn8040Vector3 *value, const PackNode *options) 
 
 /* Moves the components of a vector from the values that the options of its node hold for them to
  * the values that the options of the mirror node hold, reflected where the options say so. */
-static inline void MirrorVector(Fn8040Vector3 *value, const PackNode *options,
+static inline void MirrorVector(Vector3 *value, const PackNode *options,
                                 const PackNode *mirrorOptions) {
     if (options->values[3] & MOTION_AXIS_REFLECT_X) {
         value->x = mirrorOptions->rows[1][0] - (value->x - options->rows[1][0]);
@@ -49,7 +49,7 @@ void fn_8041FF0C(void *data) {
     if (mirrorOptions->values[1] & MOTION_NODE_REFLECTED_TRACK) {
         MotionReflectedVectorTrack *mirrorTrack =
             (MotionReflectedVectorTrack *)(mirrorTrackNode + 1);
-        Fn8040Vector3 saved;
+        Vector3 saved;
 
         MirrorVector(&track->value, options, mirrorOptions);
         MirrorVector(&mirrorTrack->value, mirrorOptions, options);
@@ -80,7 +80,7 @@ void fn_804201C0(void *data) {
     NegateVector(&track->value, options);
     if (mirrorOptions->values[1] & MOTION_NODE_SCALED_TRACK) {
         MotionScaledVectorTrack *mirrorTrack = (MotionScaledVectorTrack *)(mirrorTrackNode + 1);
-        Fn8040Vector3 saved;
+        Vector3 saved;
 
         NegateVector(&mirrorTrack->value, mirrorOptions);
         saved = track->value;

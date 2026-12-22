@@ -62,7 +62,7 @@ class BlockChange : public Task {
 
     static const char *s_name;
 
-    /* 0x28 */ Fn8040Vector3 m_position;
+    /* 0x28 */ Vector3 m_position;
     /* Set by the constructor only when its owner argument is not null; the constructor passes it
      * to ReadOwner either way. The destructor releases it (fn_800C9BE8) and clears it when it is
      * set. */

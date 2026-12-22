@@ -82,7 +82,7 @@ static const UnkDiablonModelDesc_80501B38 s_modelDesc = {
 
 /* Creates the other parts at the matrices of the model's nodes (indices into s_frameIds), then
  * the effects and the colliders. diablon must be live. */
-Body::Body(PartsBase *parent, const boost::shared_ptr<Diablon> &diablon, Fn8040Matrix34 *rootMatrix)
+Body::Body(PartsBase *parent, const boost::shared_ptr<Diablon> &diablon, Matrix34 *rootMatrix)
     : ModelBase(parent, "Body", diablon, &s_modelDesc, rootMatrix) {
     field_0x1C = 1;
     fn_802D82F0(this, diablon, fn_802DA7B8(0), fn_802DA7B8(6));
@@ -130,12 +130,12 @@ void Body::Update(float dt) {
 
     UnkWorld_80020D40 *probeWorld = ProbeWorldSingleton::Instance();
     Line segment;
-    segment.start = Fn8040Vector3(m_diablon->m_position.x, 10.0f, m_diablon->m_position.z);
-    segment.end = Fn8040Vector3(m_diablon->m_position.x, -10.0f, m_diablon->m_position.z);
+    segment.start = Vector3(m_diablon->m_position.x, 10.0f, m_diablon->m_position.z);
+    segment.end = Vector3(m_diablon->m_position.x, -10.0f, m_diablon->m_position.z);
     CollisionResult *hit = fn_80021E24(probeWorld, &segment, 1, 0xC, 0, 0);
     if (hit != 0) {
-        Fn8040Vector3 position(m_diablon->m_position.x, 0.2f, m_diablon->m_position.z);
-        Fn8040Vector3 up(0.0f, 1.0f, 0.0f);
+        Vector3 position(m_diablon->m_position.x, 0.2f, m_diablon->m_position.z);
+        Vector3 up(0.0f, 1.0f, 0.0f);
         fn_80356400(position, up, 10.0f);
         delete hit;
     }
@@ -282,7 +282,7 @@ void Body::HandleMotionEvents() {
 /* m_diablon and its m_effect must be live. */
 void Body::StartEffects() {
     for (int i = 0; i < 4; i++) {
-        Fn8040Matrix34 *matrix = fn_802DA7B8(i + 9);
+        Matrix34 *matrix = fn_802DA7B8(i + 9);
         m_effects[i] = m_diablon->m_effect->fn_802DC998(matrix, 0x10);
     }
     m_sound = fn_801D3DC8(0x7E38, &m_diablon->m_position, this);
@@ -305,8 +305,8 @@ void Body::UpdateColliders() {
     UnkWorld_80021B08 *world = WorldSingleton::Instance();
     for (int i = 0; i < 8; i++) {
         if (m_colliders[i].get() != 0) {
-            Fn8040Matrix34 *matrix = fn_802DA7B8(i + 13);
-            Fn8040Vector3 position = fn_8040FB08(matrix);
+            Matrix34 *matrix = fn_802DA7B8(i + 13);
+            Vector3 position = fn_8040FB08(matrix);
             m_colliders[i]->SetPosition(position);
         }
     }
@@ -338,8 +338,8 @@ void Body::ReplaceColliders() {
                 world, lbl_805E07A0,
                 UnkRotation3(DegreesToRadians(90.0f), DegreesToRadians(0.0f),
                              DegreesToRadians(0.0f)),
-                0, 0x202, 4, 0, boost::weak_ptr<CharInfo>(m_diablon),
-                Fn8040Vector3(0.0f, 0.0f, 80.0f), &lbl_805E07B8, 0, 80.0f, s_colliders[i].radius);
+                0, 0x202, 4, 0, boost::weak_ptr<CharInfo>(m_diablon), Vector3(0.0f, 0.0f, 80.0f),
+                &lbl_805E07B8, 0, 80.0f, s_colliders[i].radius);
             if (m_colliders[i].get() != 0) {
                 m_colliders[i]->SetField0x2C(1);
                 m_attacks[i] = CreateAttack(m_colliders[i], s_colliders[i]);
@@ -418,6 +418,6 @@ void Body::OnDamage(AttackCallbackParam &param) {
 
 extern "C" Boss::Diablon::Parts::PartsBase *
 fn_802D6214(Boss::Diablon::Parts::PartsBase *parent,
-            const boost::shared_ptr<Boss::Diablon::Diablon> &diablon, Fn8040Matrix34 *rootMatrix) {
+            const boost::shared_ptr<Boss::Diablon::Diablon> &diablon, Matrix34 *rootMatrix) {
     return new Boss::Diablon::Parts::Body(parent, diablon, rootMatrix);
 }

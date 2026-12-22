@@ -103,7 +103,7 @@ void SetCollision::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
 
 void SetCollision::CreateCollision() {
     /* Copied from a temporary through the copy constructor, as the original does. */
-    Fn8040Vector3 halfExtents = Fn8040Vector3(1.0f, 1.0f, 1.0f);
+    Vector3 halfExtents = Vector3(1.0f, 1.0f, 1.0f);
 
     boost::shared_ptr<CharaColliBase> probe;
     int flags = 0;

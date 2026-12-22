@@ -8324,7 +8324,7 @@ Game/fn_8040C204.cpp:
 	extabindex  start:0x80007718 end:0x80007724
 	.text       start:0x8040C204 end:0x8040C244
 
-Game/fn_8040C244.c:
+Game/fn_8040C244.cpp:
 	.text       start:0x8040C244 end:0x8040C25C
 
 Game/fn_8040C25C.cpp:
@@ -8563,7 +8563,7 @@ Game/fn_804157E8.cpp:
 	.sbss       start:0x805F13D0 end:0x805F13E8
 	.sdata2     start:0x805FAE00 end:0x805FAE04
 
-Game/fn_8041583C.c:
+Game/fn_8041583C.cpp:
 	.text       start:0x8041583C end:0x80415854
 
 Game/fn_80415854.cpp:
@@ -8580,7 +8580,7 @@ Game/fn_80416198.cpp:
 	.data       start:0x80569F28 end:0x80569F58
 	.sdata2     start:0x805FAE0C end:0x805FAE2C
 
-Game/fn_8041FD6C.c:
+Game/fn_8041FD6C.cpp:
 	.text       start:0x8041FD6C end:0x8041FD70
 
 Game/fn_8041FD70.cpp:
@@ -8588,7 +8588,7 @@ Game/fn_8041FD70.cpp:
 	extabindex  start:0x80008120 end:0x80008138
 	.text       start:0x8041FD70 end:0x8041FF08
 
-Game/fn_8041FF08.c:
+Game/fn_8041FF08.cpp:
 	.text       start:0x8041FF08 end:0x8041FF0C
 
 Game/fn_8041FF0C.cpp:
@@ -8597,7 +8597,7 @@ Game/fn_8041FF0C.cpp:
 	.text       start:0x8041FF0C end:0x804202B8
 	.sdata2     start:0x805FAE2C end:0x805FAE30
 
-Game/fn_804202B8.c:
+Game/fn_804202B8.cpp:
 	.text       start:0x804202B8 end:0x80420308
 
 Game/fn_80420308.cpp:
@@ -8605,7 +8605,7 @@ Game/fn_80420308.cpp:
 	extabindex  start:0x80008150 end:0x80008168
 	.text       start:0x80420308 end:0x80420438
 
-Game/fn_80420438.c:
+Game/fn_80420438.cpp:
 	.text       start:0x80420438 end:0x8042043C
 
 Game/fn_8042043C.cpp:

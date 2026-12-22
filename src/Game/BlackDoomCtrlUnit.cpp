@@ -87,7 +87,7 @@ bool BlackDoomCtrlUnit_GetStatus::Update(float arg) {
         }
     }
 
-    Fn8040Vector3 offset(m_blackDoomParam->field_0x124 - m_blackDoomParam->field_0x130);
+    Vector3 offset(m_blackDoomParam->field_0x124 - m_blackDoomParam->field_0x130);
     if (fn_8040CF50(offset) > m_blackDoomParam->m_params.field_0x28 * arg) {
         offset = fn_8040CEE8(offset) * m_blackDoomParam->m_params.field_0x28 * arg;
         m_blackDoomParam->field_0x124 = m_blackDoomParam->field_0x130 + offset;
@@ -162,7 +162,7 @@ void BlackDoomCtrlUnit_AttackCallback::fn_8023357C(AttackCallbackParam &param) {
     param.field_0x54 = 1;
 
     m_blackDoomParam->AddCtrlUnit(new BossCtrlUnit_DamageEff(m_blackDoomParam));
-    Fn8040Vector3 effectVector(lbl_805E07A0);
+    Vector3 effectVector(lbl_805E07A0);
     fn_801A1F54(&param.field_0x18, &effectVector, 0x69);
 
     float previousHealth = m_blackDoomParam->field_0x24;
@@ -193,11 +193,11 @@ void BlackDoomCtrlUnit_AttackCallback::fn_8023357C(AttackCallbackParam &param) {
 }
 
 /* The four points the boss circles (name inferred). */
-static Fn8040Vector3 s_waypoints[4] = {
-    Fn8040Vector3(175.0f, 0.0f, 175.0f),
-    Fn8040Vector3(-175.0f, 0.0f, 175.0f),
-    Fn8040Vector3(-175.0f, 0.0f, -175.0f),
-    Fn8040Vector3(175.0f, 0.0f, -175.0f),
+static Vector3 s_waypoints[4] = {
+    Vector3(175.0f, 0.0f, 175.0f),
+    Vector3(-175.0f, 0.0f, 175.0f),
+    Vector3(-175.0f, 0.0f, -175.0f),
+    Vector3(175.0f, 0.0f, -175.0f),
 };
 
 BlackDoomCtrlUnit_Move::BlackDoomCtrlUnit_Move(BlackDoomVarParam *param)
@@ -238,8 +238,8 @@ bool BlackDoomCtrlUnit_Move::Update(float arg) {
 
         float height = m_blackDoomParam->m_charInfo->m_position.y;
         if (m_blackDoomParam->field_0x10C == -1) {
-            Fn8040Vector3 offset(m_blackDoomParam->m_charInfo->m_position -
-                                 s_waypoints[m_blackDoomParam->field_0x110]);
+            Vector3 offset(m_blackDoomParam->m_charInfo->m_position -
+                           s_waypoints[m_blackDoomParam->field_0x110]);
             offset.y = 0.0f;
             m_blackDoomParam->field_0x11C = fn_80016260(-offset.x, -offset.z);
 
@@ -255,8 +255,8 @@ bool BlackDoomCtrlUnit_Move::Update(float arg) {
             if (distance > approach) {
                 m_blackDoomParam->field_0x11C += m_blackDoomParam->field_0x118 *
                                                  (approach / m_blackDoomParam->m_params.field_0x8);
-                Fn8040Vector3 direction(-std::sin(m_blackDoomParam->field_0x11C), 0.0f,
-                                        -std::cos(m_blackDoomParam->field_0x11C));
+                Vector3 direction(-std::sin(m_blackDoomParam->field_0x11C), 0.0f,
+                                  -std::cos(m_blackDoomParam->field_0x11C));
                 direction *= m_blackDoomParam->m_params.field_0x8;
                 m_blackDoomParam->m_charInfo->m_position =
                     direction + s_waypoints[m_blackDoomParam->field_0x110];
@@ -280,8 +280,8 @@ bool BlackDoomCtrlUnit_Move::Update(float arg) {
                     }
                 }
             } else {
-                Fn8040Vector3 direction(-std::sin(m_blackDoomParam->field_0x11C), 0.0f,
-                                        -std::cos(m_blackDoomParam->field_0x11C));
+                Vector3 direction(-std::sin(m_blackDoomParam->field_0x11C), 0.0f,
+                                  -std::cos(m_blackDoomParam->field_0x11C));
                 direction *= m_blackDoomParam->m_params.field_0x8;
                 direction += s_waypoints[m_blackDoomParam->field_0x110];
                 offset = direction - m_blackDoomParam->m_charInfo->m_position;
@@ -289,10 +289,10 @@ bool BlackDoomCtrlUnit_Move::Update(float arg) {
                 m_blackDoomParam->m_charInfo->m_position += fn_8040CEE8(offset) * distance;
             }
         } else {
-            Fn8040Vector3 midpoint((s_waypoints[m_blackDoomParam->field_0x110] +
-                                    s_waypoints[m_blackDoomParam->field_0x10C]) *
-                                   0.5f);
-            Fn8040Vector3 offset(midpoint - s_waypoints[m_blackDoomParam->field_0x10C]);
+            Vector3 midpoint((s_waypoints[m_blackDoomParam->field_0x110] +
+                              s_waypoints[m_blackDoomParam->field_0x10C]) *
+                             0.5f);
+            Vector3 offset(midpoint - s_waypoints[m_blackDoomParam->field_0x10C]);
             float exitAngle = fn_80016260(-offset.x, -offset.z);
             float radius = m_blackDoomParam->m_params.field_0x8;
             exitAngle -= m_blackDoomParam->field_0x118 *
@@ -305,8 +305,8 @@ bool BlackDoomCtrlUnit_Move::Update(float arg) {
 
             if (fn_8000A980(turn * m_blackDoomParam->m_params.field_0x8) < distance) {
                 m_blackDoomParam->field_0x11C = exitAngle;
-                Fn8040Vector3 direction(-std::sin(m_blackDoomParam->field_0x11C), 0.0f,
-                                        -std::cos(m_blackDoomParam->field_0x11C));
+                Vector3 direction(-std::sin(m_blackDoomParam->field_0x11C), 0.0f,
+                                  -std::cos(m_blackDoomParam->field_0x11C));
                 direction *= m_blackDoomParam->m_params.field_0x8;
                 direction += s_waypoints[m_blackDoomParam->field_0x10C];
                 distance -= turn * m_blackDoomParam->m_params.field_0x8;
@@ -319,8 +319,8 @@ bool BlackDoomCtrlUnit_Move::Update(float arg) {
             } else {
                 m_blackDoomParam->field_0x11C += m_blackDoomParam->field_0x118 *
                                                  (distance / m_blackDoomParam->m_params.field_0x8);
-                Fn8040Vector3 direction(-std::sin(m_blackDoomParam->field_0x11C), 0.0f,
-                                        -std::cos(m_blackDoomParam->field_0x11C));
+                Vector3 direction(-std::sin(m_blackDoomParam->field_0x11C), 0.0f,
+                                  -std::cos(m_blackDoomParam->field_0x11C));
                 direction *= m_blackDoomParam->m_params.field_0x8;
                 m_blackDoomParam->m_charInfo->m_position =
                     direction + s_waypoints[m_blackDoomParam->field_0x10C];
@@ -382,7 +382,7 @@ BlackDoomCtrlUnit_FixLookCharCamera::BlackDoomCtrlUnit_FixLookCharCamera(BlackDo
  * variables' field_0x1B is set, and while field_0x13C lies below the boss and within the
  * horizontal distance m_params.field_0x24 of it; otherwise true (behaviour from the body). */
 bool BlackDoomCtrlUnit_FixLookCharCamera::fn_80291514() {
-    Fn8040Vector3 offset(m_blackDoomParam->field_0x13C - m_blackDoomParam->m_charInfo->m_position);
+    Vector3 offset(m_blackDoomParam->field_0x13C - m_blackDoomParam->m_charInfo->m_position);
     float height = offset.y;
     offset.y = 0.0f;
     if (m_blackDoomParam->field_0x1B) {
@@ -394,9 +394,8 @@ bool BlackDoomCtrlUnit_FixLookCharCamera::fn_80291514() {
     return true;
 }
 
-BlackDoomCtrlUnit_Disk::BlackDoomCtrlUnit_Disk(BlackDoomVarParam *param,
-                                               const Fn8040Vector3 *position,
-                                               Fn8040Vector3 *velocity)
+BlackDoomCtrlUnit_Disk::BlackDoomCtrlUnit_Disk(BlackDoomVarParam *param, const Vector3 *position,
+                                               Vector3 *velocity)
     : BossCtrlUnit(param), BlackDoomCtrlUnit(param) {
     field_0x4 = 2;
     m_position = *position;
@@ -449,7 +448,7 @@ bool BlackDoomCtrlUnit_Disk::Update(float arg) {
         }
     }
 
-    Fn8040Vector3 previous(m_position);
+    Vector3 previous(m_position);
     m_position += m_velocity * arg;
     if (m_position.y + m_effectOffset.y < m_blackDoomParam->field_0xF0.y - 40.0f) {
         m_position.y = m_blackDoomParam->field_0xF0.y - 40.0f - m_effectOffset.y;
@@ -481,7 +480,7 @@ bool BlackDoomCtrlUnit_Disk::Update(float arg) {
     }
     fn_801D53C4(UnkSoundManagerSingleton_80053164::Instance(), 0x8033, &m_position, this, 3, 0, 3);
 
-    Fn8040Vector3 player(fn_8040B67C(fn_8040BEF8(&m_matrix), m_blackDoomParam->field_0x13C));
+    Vector3 player(fn_8040B67C(fn_8040BEF8(&m_matrix), m_blackDoomParam->field_0x13C));
     if (fn_8040CF50(player) < m_radius && fn_8000A980(player.x) < 10.0f) {
         UnkWorld_80021B08 *world = WorldSingleton::Instance();
         fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x8034, &m_position, 0, 1);
@@ -532,8 +531,7 @@ void BlackDoomCtrlUnit_Disk::fn_80233574(AttackCallbackParam &param) {
 }
 
 BlackDoomCtrlUnit_Meteor::BlackDoomCtrlUnit_Meteor(BlackDoomVarParam *param,
-                                                   const Fn8040Vector3 *position,
-                                                   const Fn8040Vector3 *velocity)
+                                                   const Vector3 *position, const Vector3 *velocity)
     : BossCtrlUnit(param), BlackDoomCtrlUnit(param) {
     field_0x4 = 2;
     m_position = *position;
@@ -606,7 +604,7 @@ bool BlackDoomCtrlUnit_Meteor::Update(float arg) {
         return true;
     }
 
-    Fn8040Vector3 previous(m_position);
+    Vector3 previous(m_position);
     m_position += m_velocity * arg;
     Line segment(previous, m_position);
     CollisionResultList *hits = fn_80021FE4(ProbeWorldSingleton::Instance(), &segment, 1, 6, 0, 0);
@@ -643,8 +641,8 @@ void BlackDoomCtrlUnit_Meteor::fn_8023357C(AttackCallbackParam &param) {
 }
 
 BlackDoomCtrlUnit_Boomerang::BlackDoomCtrlUnit_Boomerang(BlackDoomVarParam *param,
-                                                         const Fn8040Vector3 *position,
-                                                         const Fn8040Vector3 *velocity)
+                                                         const Vector3 *position,
+                                                         const Vector3 *velocity)
     : BossCtrlUnit(param), BlackDoomCtrlUnit(param) {
     field_0x4 = 2;
     m_position = *position;
@@ -703,7 +701,7 @@ bool BlackDoomCtrlUnit_Boomerang::Update(float arg) {
         return true;
     }
 
-    Fn8040Vector3 previous(m_position);
+    Vector3 previous(m_position);
     m_position += m_velocity * arg;
     field_0x40 = m_position;
     Line segment(previous, m_position);
@@ -721,8 +719,8 @@ bool BlackDoomCtrlUnit_Boomerang::Update(float arg) {
         }
         fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x8039, &m_position, 0, 1);
 
-        Fn8040Vector3 axis(fn_8040CFB8(fn_80016284(fn_8040CEE8(m_velocity)), *fn_8001E9C4(hit)));
-        Fn8040Matrix34 rotation(lbl_805E0720);
+        Vector3 axis(fn_8040CFB8(fn_80016284(fn_8040CEE8(m_velocity)), *fn_8001E9C4(hit)));
+        Matrix34 rotation(lbl_805E0720);
         fn_8040B848(&rotation, 2.0f * std::asin(fn_8040CF50(axis)));
         m_velocity = fn_8040B618(rotation, fn_80016284(m_velocity));
         //! @bug The collision result list is not deleted here, unlike in the other units of this
@@ -733,7 +731,7 @@ bool BlackDoomCtrlUnit_Boomerang::Update(float arg) {
     }
 
     fn_801D53C4(UnkSoundManagerSingleton_80053164::Instance(), 0x8038, &m_position, this, 3, 0, 3);
-    Fn8040Vector3 offset(m_blackDoomParam->field_0x13C - m_position);
+    Vector3 offset(m_blackDoomParam->field_0x13C - m_position);
     if (fn_8040CF50(offset) < m_radius && fn_8000A980(offset.y) < 10.0f) {
         UnkWorld_80021B08 *world = WorldSingleton::Instance();
         fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x803A, &m_position, 0, 1);

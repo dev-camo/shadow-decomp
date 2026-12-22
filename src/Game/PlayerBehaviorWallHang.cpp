@@ -87,7 +87,7 @@ void WallHang::fn_80072420(CharCommand *command) {
     switch (command->m_type) {
     case 0x104:
         if (m_lockTimer <= 0.0f) {
-            Fn8040Vector3 jumpDir(fn_80091228());
+            Vector3 jumpDir(fn_80091228());
             Vehicle::UnkCharaColliMoveRecord_803334A4 *record = fn_80078DA0(m_player.get());
             if (record != 0) {
                 boost::shared_ptr<CharInfo> wallChar(record->field_0x4.lock());
@@ -120,14 +120,14 @@ void WallHang::Update(float dt) {
         return;
     }
 
-    Fn8040Vector3 inputVec;
+    Vector3 inputVec;
     if (m_lockTimer <= 0.0f) {
         inputVec = m_player->field_0xB8;
     } else {
         fn_8040CE60(&inputVec);
     }
 
-    Fn8040Vector3 forward;
+    Vector3 forward;
     forward = fn_800796DC(m_player.get());
 
     bool hasInput = fn_8040CF2C(inputVec) > 0.4f * 0.4f;
@@ -214,12 +214,12 @@ void WallHang::fn_80091528(CollisionEventArgs &event) {
     }
 }
 
-void WallHang::fn_800913C8(const Fn8040Vector3 &normal) {
-    Fn8040Vector3 tangent(fn_8040CFB8(m_player->field_0xE8, normal));
+void WallHang::fn_800913C8(const Vector3 &normal) {
+    Vector3 tangent(fn_8040CFB8(m_player->field_0xE8, normal));
     fn_8040CE74(&tangent);
-    Fn8040Vector3 up(fn_8040CFB8(tangent, normal));
+    Vector3 up(fn_8040CFB8(tangent, normal));
     fn_8040CE74(&up);
-    Fn8040Vector3 forward(fn_800796DC(m_player.get()));
+    Vector3 forward(fn_800796DC(m_player.get()));
     if (fn_8040CF90(tangent, forward) <= 0.0f) {
         tangent = fn_80016284(tangent);
     }
@@ -232,14 +232,14 @@ void WallHang::fn_800913C8(const Fn8040Vector3 &normal) {
     m_player->field_0x1C8 = up;
 }
 
-Fn8040Vector3 WallHang::fn_80091228() {
+Vector3 WallHang::fn_80091228() {
     if (!fn_8006CD78(m_player->field_0xA8.field_0x0, 0x1B)) {
         return m_wallNormal;
     }
     if (fn_8040CF90(m_wallNormal, m_inputDir) > 0.70710677f) {
         return m_inputDir;
     }
-    Fn8040Vector3 forward(fn_800796DC(m_player.get()));
+    Vector3 forward(fn_800796DC(m_player.get()));
     float angle;
     if (fn_8040CF90(fn_8040CFB8(forward, m_player->field_0x1C8), m_wallNormal) >= 0.0f) {
         if (fn_8040CF90(forward, m_inputDir) >= 0.0f) {
@@ -254,7 +254,7 @@ Fn8040Vector3 WallHang::fn_80091228() {
             angle = 45.0f * (lbl_805FAD38 / 180.0f);
         }
     }
-    Fn8040Matrix34 rot = fn_80049778(m_player->field_0x1C8, angle);
+    Matrix34 rot = fn_80049778(m_player->field_0x1C8, angle);
     return fn_8040B67C(rot, m_wallNormal);
 }
 

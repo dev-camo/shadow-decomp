@@ -84,7 +84,7 @@ class EggPawnBase : public EnemyWalker {
     virtual float fn_8017C5CC(int index);
     virtual int fn_8017C5A8(int index);
     virtual float fn_8017C584(int index);
-    virtual Fn8040Vector3 fn_8017C494(int index) const;
+    virtual Vector3 fn_8017C494(int index) const;
     virtual float fn_8017C48C() const;
     virtual int fn_8017C3D4(int index);
     virtual int fn_8017C3CC();

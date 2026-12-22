@@ -123,8 +123,8 @@ void SpinDash::Update(float dt) {
     }
 
     if (m_state == 2) {
-        Fn8040Vector3 perp;
-        Fn8040Vector3 parallel;
+        Vector3 perp;
+        Vector3 parallel;
         fn_8040F990(&parallel, &perp, m_player->field_0x18, m_player->field_0x1C8);
         if (fn_8040CF2C(parallel) > fn_8040CF2C(perp) && fn_8008EC04()) {
             if (fn_8040CF2C(parallel) > s_maxAirSpeed * s_maxAirSpeed) {
@@ -203,8 +203,7 @@ void SpinDash::fn_8008ED8C(float dt) {
 
     if (fn_8040CF90(m_player->field_0x18, m_player->field_0x1C8) >= 0.0f) {
         PlayerBase *player = m_player.get();
-        Fn8040Vector3 proj(player->field_0x1C8 *
-                           fn_8040CF90(player->field_0x18, player->field_0x1C8));
+        Vector3 proj(player->field_0x1C8 * fn_8040CF90(player->field_0x18, player->field_0x1C8));
         SubtractVector(&m_player->field_0x18, proj);
     }
 

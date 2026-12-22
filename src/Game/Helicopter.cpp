@@ -53,12 +53,12 @@ static const float s_barHalfLength = 13.5f;
  * The static initialiser uses the start of .bss (USA (GUPE8P) 0x80584B78) as its base.
  * The attack list pool's 0xC-byte registration record precedes the centres at offsets
  * 0xC and 0x18 and the segments at 0x24 and 0x3C. */
-static Fn8040Vector3 s_barCenterA(13.25f, -19.3f, 0.325f);
-static Fn8040Vector3 s_barCenterB(-13.25f, -19.3f, 0.325f);
-static Line s_barA(s_barCenterA + Fn8040Vector3(0.0f, 0.0f, s_barHalfLength),
-                   s_barCenterA + Fn8040Vector3(0.0f, 0.0f, -s_barHalfLength));
-static Line s_barB(s_barCenterB + Fn8040Vector3(0.0f, 0.0f, s_barHalfLength),
-                   s_barCenterB + Fn8040Vector3(0.0f, 0.0f, -s_barHalfLength));
+static Vector3 s_barCenterA(13.25f, -19.3f, 0.325f);
+static Vector3 s_barCenterB(-13.25f, -19.3f, 0.325f);
+static Line s_barA(s_barCenterA + Vector3(0.0f, 0.0f, s_barHalfLength),
+                   s_barCenterA + Vector3(0.0f, 0.0f, -s_barHalfLength));
+static Line s_barB(s_barCenterB + Vector3(0.0f, 0.0f, s_barHalfLength),
+                   s_barCenterB + Vector3(0.0f, 0.0f, -s_barHalfLength));
 
 const char *Helicopter::s_name = "Helicopter";
 
@@ -165,7 +165,7 @@ void Helicopter::UpdateBody(float dt) {
         fn_800C9AD4(m_owner);
         m_flags |= 1;
     } else {
-        Fn8040Vector3 movement = m_charInfo->m_position;
+        Vector3 movement = m_charInfo->m_position;
 
         switch (m_params.moveType) {
         case MOVE_STRAIGHT:
@@ -214,13 +214,13 @@ void Helicopter::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
     case MOVE_STRAIGHT: {
         Line line(m_charInfo->m_position,
                   m_charInfo->m_position +
-                      Fn8040Vector3(m_params.moveParam0, m_params.moveParam1, m_params.moveParam2));
+                      Vector3(m_params.moveParam0, m_params.moveParam1, m_params.moveParam2));
 
         fn_802E0AA0(line, lbl_805F06D8, 5.0f);
         break;
     }
     case MOVE_CIRCLE: {
-        Fn8040Vector3 center;
+        Vector3 center;
 
         fn_800C9F14(owner, &center);
 
@@ -240,13 +240,13 @@ void Helicopter::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
     fn_800C9DBC(owner, &m_params, sizeof(m_params));
 
     if (m_params.moveType == MOVE_CIRCLE) {
-        Fn8040Vector3 offset = Fn8040Vector3(0.0f, 0.0f, -m_params.moveParam0);
+        Vector3 offset = Vector3(0.0f, 0.0f, -m_params.moveParam0);
 
         offset = fn_8040D0AC(offset, DegreesToRadians(m_params.moveParam2));
         AddVector(&m_charInfo->m_position, offset);
 
         if (!fn_8000A950(m_params.moveParam0) && !fn_8000A950(m_params.moveParam1)) {
-            Fn8040Vector3 forward = fn_8040CFB8(offset, Fn8040Vector3(0.0f, 1.0f, 0.0f));
+            Vector3 forward = fn_8040CFB8(offset, Vector3(0.0f, 1.0f, 0.0f));
 
             fn_8040CE74(&forward);
             if (m_params.moveParam1 < 0.0f) {
@@ -268,7 +268,7 @@ void Helicopter::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
 }
 
 void Helicopter::UpdateModelMatrix() {
-    Fn8040Matrix34 matrix;
+    Matrix34 matrix;
 
     fn_8040C148(&matrix, &lbl_805E0720);
     fn_8040B59C(&matrix, m_charInfo->m_position);
@@ -283,7 +283,7 @@ void Helicopter::UpdateModelMatrix() {
     if (m_states.Test(STATE_RIDDEN)) {
         m_hangPosition = matrix * m_hangOffset;
 
-        Fn8040Vector3 direction = m_hangPosition - m_charInfo->m_position;
+        Vector3 direction = m_hangPosition - m_charInfo->m_position;
 
         direction.y = 0.0f;
         fn_8040CE74(&direction);
@@ -300,7 +300,7 @@ void Helicopter::MoveStraight(float dt) {
             float phase = m_moveTimer / m_params.moveSec;
             float wave = std::cos(phase * lbl_805FAD38);
             float progress = 0.5f * (1.0f - wave);
-            Fn8040Vector3 move(m_params.moveParam0, m_params.moveParam1, m_params.moveParam2);
+            Vector3 move(m_params.moveParam0, m_params.moveParam1, m_params.moveParam2);
 
             fn_800C9F14(m_owner, &m_charInfo->m_position);
             if (m_moveBack == 0) {
@@ -330,12 +330,12 @@ void Helicopter::MoveStraight(float dt) {
 
 void Helicopter::MoveCircle(float dt) {
     if (!fn_8000A950(m_params.moveParam1)) {
-        Fn8040Vector3 center;
+        Vector3 center;
 
         fn_800C9F14(m_owner, &center);
 
         float angle = m_params.moveParam1 * dt / m_params.moveParam0;
-        Fn8040Vector3 offset = m_charInfo->m_position - center;
+        Vector3 offset = m_charInfo->m_position - center;
 
         fn_8040CE74(&offset);
         offset = fn_8040D0AC(offset, angle);
@@ -350,7 +350,7 @@ void Helicopter::MoveCircle(float dt) {
  * UpdateTilt reads field_0x18 for it (USA (GUPE8P) 0x802F79C8), as an inline call that takes the
  * vector does; written as an expression on the member, the operator is expanded in place and
  * UpdateTilt is 2 words shorter. Revisit when the original helper is identified. */
-static inline bool IsShort(const Fn8040Vector3 &vector) {
+static inline bool IsShort(const Vector3 &vector) {
     return vector.x * vector.x + vector.y * vector.y + vector.z * vector.z < 0.0001f;
 }
 
@@ -360,12 +360,12 @@ void Helicopter::UpdateTilt(float dt) {
          * lower stack offset (0x60, horizontal at 0x6C), which this compiler gives to the
          * later-declared local; declared the other way round, 12 words of UpdateTilt differ (the
          * stack offsets). Revisit if the original order of these declarations is found. */
-        Fn8040Vector3 horizontal;
-        Fn8040Vector3 up(0.0f, 1.0f, 0.0f);
+        Vector3 horizontal;
+        Vector3 up(0.0f, 1.0f, 0.0f);
 
         fn_8040F990(0, &horizontal, m_charInfo->field_0x18, up);
         if (!IsShort(horizontal)) {
-            Fn8040Vector3 forward(0.0f, 0.0f, 1.0f);
+            Vector3 forward(0.0f, 0.0f, 1.0f);
 
             forward = fn_8040D0AC(forward, m_charInfo->m_rotation.y);
 
@@ -376,7 +376,7 @@ void Helicopter::UpdateTilt(float dt) {
                 m_turnSpeed = Clamp(m_turnSpeed, 0.0f, DegreesToRadians(15.0f));
                 angle = Clamp(angle, 0.0f, m_turnSpeed * dt);
 
-                Fn8040Vector3 axis = fn_8040CFB8(forward, horizontal);
+                Vector3 axis = fn_8040CFB8(forward, horizontal);
 
                 if (IsShort(axis)) {
                     axis = up;
@@ -425,7 +425,7 @@ void Helicopter::OnCollision(ColliDetectArgs &args, bool barA) {
             fn_800C4568(WorldSingleton::Instance(), fn_800587A0(&iterator.node->target)).lock();
 
         if (charInfo.get() != 0 && player == charInfo) {
-            Fn8040Matrix34 matrix;
+            Matrix34 matrix;
 
             fn_8040C148(&matrix, &lbl_805E0720);
             fn_8040B59C(&matrix, m_charInfo->m_position);
@@ -442,7 +442,7 @@ void Helicopter::OnCollision(ColliDetectArgs &args, bool barA) {
 
             /* The original copies fn_8040BEF8's result into a second stack matrix
              * (fn_8040C148 at USA (GUPE8P) 0x802F77AC) and transforms with the copy. */
-            Fn8040Matrix34 inverse = fn_8040BEF8(&matrix);
+            Matrix34 inverse = fn_8040BEF8(&matrix);
 
             m_hangOffset = inverse * m_hangPosition;
             SendTouchHang(player);

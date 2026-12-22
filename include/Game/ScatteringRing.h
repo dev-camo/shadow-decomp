@@ -37,7 +37,7 @@ namespace ScatteringRing {
  * before they store the position and the count). Only the members Create reads are declared; the
  * full size of the record is not known. */
 struct UnkScatterRecord_800B7E40 {
-    /* 0x00 */ Fn8040Vector3 position;
+    /* 0x00 */ Vector3 position;
     /* 0x0C */ s32 num; /* the number of rings; 10 when it is not positive */
 };
 /* The size of the mapped view only; the full record may be larger. */
@@ -48,9 +48,9 @@ CHECK_SIZEOF(UnkScatterRecord_800B7E40, 0x10);
 struct UnkRingParams_8011B170 {
     UnkRingParams_8011B170() : rotation(0.0f, 0.0f, 0.0f) {}
 
-    /* 0x00 */ Fn8040Vector3 position;
+    /* 0x00 */ Vector3 position;
     /* Added to the position in each update that gets past the hit and time checks (see Update). */
-    /* 0x0C */ Fn8040Vector3 velocity;
+    /* 0x0C */ Vector3 velocity;
     /* y is the angle the ring is drawn at (Update adds to it); Create zeroes all three components
      * and OnCommand passes a copy of all three to fn_80238A78. */
     /* 0x18 */ UnkRotation3 rotation;
@@ -127,7 +127,7 @@ class ScatteringRing : public Task {
      * has an object at 0x0C and a hit at 0x14; 0 when there is no list or no such node. Deletes
      * the list either way (name inferred; the function does not use the object it is called on;
      * the reference spelling is inferred). */
-    float GetGroundHeight(const Fn8040Vector3 &position);
+    float GetGroundHeight(const Vector3 &position);
     /* Passes args to fn_8015B004 with the hit callback; true when the callback ran for a
      * character info whose fn_80078B2C (tested by fn_8015B004) and fn_80078B34 both returned
      * true (name inferred). */

@@ -9,7 +9,7 @@
 
 namespace {
 
-static const Fn8040Vector3 s_defaultBoxSize(30.0f, 15.0f, 20.0f);
+static const Vector3 s_defaultBoxSize(30.0f, 15.0f, 20.0f);
 
 } // namespace
 
@@ -45,7 +45,7 @@ CommandCollision::CommandCollision(Task *parent, UnkGadgetOwner_800C9CD0 *owner,
     m_charInfo = fn_8015CB88(0x3E, 4, s_name);
 
     {
-        Fn8040Vector3 size = s_defaultBoxSize;
+        Vector3 size = s_defaultBoxSize;
         boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> probe =
             fn_800C7C34(WorldSingleton::Instance(), boost::weak_ptr<CharInfo>(m_charInfo), size,
                         0x40000, arg2, 0, &lbl_805E07A0, &lbl_805E07B8, 0);

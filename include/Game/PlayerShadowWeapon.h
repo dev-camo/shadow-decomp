@@ -76,8 +76,8 @@ class ShadowWeapon : public WeaponBase {
     /* 0x30 */ UnkBitFlagWord<unsigned long> m_flags;
     /* 0x34 */ boost::shared_ptr<Weapon::WeaponBase> m_weapon;
     /* 0x3C */ ControlWeaponBase *m_control;
-    /* 0x40 */ Fn8040Vector3 m_recoil;
-    /* 0x4C */ Fn8040Vector3 m_gripOffset;
+    /* 0x40 */ Vector3 m_recoil;
+    /* 0x4C */ Vector3 m_gripOffset;
     /* 0x58 */ float m_gripAngle; /* degrees: 90 times fn_8005B92C of the weapon type */
     /* 0x5C */ u32 field_0x5C;    /* not touched by the constructor; size from fn_80239FB0 */
 };

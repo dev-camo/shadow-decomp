@@ -26,7 +26,7 @@ class Sample : public Task {
 
     static const char *s_name;
 
-    /* 0x28 */ Fn8040Vector3 m_position;
+    /* 0x28 */ Vector3 m_position;
     /* 0x34 */ UnkGadgetOwner_800C9CD0 *m_owner;
 };
 CHECK_SIZEOF(Sample, 0x38);

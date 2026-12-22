@@ -238,9 +238,9 @@ void EnemyAIState_EggPierrotAI_GoHome::Exit() {}
 void EnemyAIState_EggPierrotAI_Ottoto::Enter() {
     m_ai->m_enemy->m_status->fn_8017B61C(4, true);
     m_ai->field_0x74->fn_80289D08();
-    const Fn8040Vector3 *home = &m_ai->m_enemy->field_0x48;
-    const Fn8040Vector3 *position = fn_8017C690(m_ai->m_enemy);
-    Fn8040Vector3 target(fn_8040F268(position, home, 0.2f));
+    const Vector3 *home = &m_ai->m_enemy->field_0x48;
+    const Vector3 *position = fn_8017C690(m_ai->m_enemy);
+    Vector3 target(fn_8040F268(position, home, 0.2f));
     m_ai->m_enemy->fn_8017DE10(fn_8019AADC(m_ai->m_enemy, &target, 5.0f));
     m_ai->SetTimer(3.0f);
     fn_8040CE60(fn_8028F324(m_ai->m_enemy));
@@ -249,7 +249,7 @@ void EnemyAIState_EggPierrotAI_Ottoto::Enter() {
 void EnemyAIState_EggPierrotAI_Ottoto::Update() {
     fn_8019B0B0(m_ai->m_enemy, m_ai->field_0x38.fn_8019F65C());
     m_ai->m_enemy->fn_8019ABF4();
-    Fn8040Vector3 direction(fn_8040CD74(&m_ai->m_enemy->field_0x6C, fn_8017C690(m_ai->m_enemy)));
+    Vector3 direction(fn_8040CD74(&m_ai->m_enemy->field_0x6C, fn_8017C690(m_ai->m_enemy)));
     float speed = m_ai->m_enemy->m_parameter->fn_80181F04() * fn_8017C3B0(m_ai->m_enemy);
     float distance = fn_8040CF50(direction);
     if (speed > distance) {
@@ -261,9 +261,9 @@ void EnemyAIState_EggPierrotAI_Ottoto::Update() {
     *fn_80181F0C(m_ai->m_enemy) += *fn_8028F324(m_ai->m_enemy) * fn_8017C3B0(m_ai->m_enemy);
     if (m_ai->IsTimeUp() || fn_8019B298(m_ai->m_enemy, &m_ai->m_enemy->field_0x6C) < 2.0f) {
         m_ai->SetTimer(3.0f);
-        const Fn8040Vector3 *home = &m_ai->m_enemy->field_0x48;
-        const Fn8040Vector3 *position = fn_8017C690(m_ai->m_enemy);
-        Fn8040Vector3 target(fn_8040F268(position, home, 0.01f));
+        const Vector3 *home = &m_ai->m_enemy->field_0x48;
+        const Vector3 *position = fn_8017C690(m_ai->m_enemy);
+        Vector3 target(fn_8040F268(position, home, 0.01f));
         m_ai->m_enemy->fn_8017DE10(fn_8019AADC(m_ai->m_enemy, &target, 5.0f));
     }
 }
@@ -291,7 +291,7 @@ void EnemyAIState_EggPierrotAI_DashAttack::Update() {
         }
         break;
     case 1: {
-        const Fn8040Vector3 *position = m_ai->fn_8017C3C8();
+        const Vector3 *position = m_ai->fn_8017C3C8();
         if (!m_ai->m_enemy->m_boundary.fn_801A68C0(*position)) {
             m_ai->fn_8019D428();
         } else if (!m_ai->field_0x74->field_0x2A4) {
@@ -319,7 +319,7 @@ void EnemyAIState_EggPierrotAI_BakudanAttack::Enter() {
 void EnemyAIState_EggPierrotAI_BakudanAttack::Update() {
     fn_8019B0B0(m_ai->m_enemy, m_ai->field_0x38.fn_8019F65C());
     m_ai->m_enemy->fn_8019ABF4();
-    const Fn8040Vector3 *position = m_ai->fn_8017C3C8();
+    const Vector3 *position = m_ai->fn_8017C3C8();
     if (!m_ai->m_enemy->m_boundary.fn_801A68C0(*position)) {
         m_ai->fn_8019D428();
     } else if (m_ai->field_0x74->field_0x2A4) {

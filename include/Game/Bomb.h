@@ -37,7 +37,7 @@ class BombBlast : public Task {
      * lbl_805E07A0 and 1) and wraps it in the handle target, starts effect 0x19 at the position
      * with the direction (0, 1, 0) without keeping it, and enters STATE_START with the timer and
      * the radius at 0. */
-    BombBlast(Task *parent, const Fn8040Vector3 *position);
+    BombBlast(Task *parent, const Vector3 *position);
     virtual ~BombBlast();
     /* First the state:
      * - STATE_START: sets the timer to 0 and the radius to 5, requests sound 0x1008 at m_position
@@ -62,7 +62,7 @@ class BombBlast : public Task {
 
     static const char *s_name;
 
-    /* 0x28 */ Fn8040Vector3 m_position;
+    /* 0x28 */ Vector3 m_position;
     /* 0x34 */ boost::shared_ptr<GadgetCharCollision> m_handle; /* of the sphere probe */
     /* 0x3C */ float m_radius;
     /* 0x40 */ float m_timer;
@@ -142,7 +142,7 @@ class Bomb : public GadgetPickup::PickupBase {
     /* Copies the position and rotation to the bomb's own character info (PickupBase); then, when
      * the model pointer is not null, places the model at position, turned about the y, x and z
      * axes by the rotation. */
-    virtual void SetTransform(const Fn8040Vector3 *position, const UnkRotation3 *rotation);
+    virtual void SetTransform(const Vector3 *position, const UnkRotation3 *rotation);
     /* owner is not used. Clears m_flags and sets bit 1 of m_sweepFlags; builds m_charInfo
      * (PickupCharInfo(0xE)), installs OnCommand as its command unit's handler, creates its target
      * (fn_801E4160 with 0x880 and 30), calls its fn_801DC984 with "Bomb", stores 4 in its word at
@@ -184,7 +184,7 @@ class Bomb : public GadgetPickup::PickupBase {
     /* When m_charInfo is not null, copies *position and *rotation to it and raises its position by
      * 10. Then enters STATE_START, clears m_comId and calls SetTransform with m_charInfo's position
      * and rotation. */
-    virtual void ResetTransform(const Fn8040Vector3 *position, const UnkRotation3 *rotation);
+    virtual void ResetTransform(const Vector3 *position, const UnkRotation3 *rotation);
     /* True when bit 0 of flags and FLAG_PICKED are set, or bit 1 of flags and FLAG_DONE. */
     virtual bool TestFlags(const UnkBitFlags_80014E04 &flags);
 
@@ -238,10 +238,10 @@ class Bomb : public GadgetPickup::PickupBase {
     /* 0x8C */ s32 m_comId;                         /* the owner's com id (fn_800C9E50) */
     /* 0x90 */ boost::weak_ptr<CharInfo> m_picker;  /* from the PickupCommand */
     /* 0x98 */ boost::weak_ptr<CharInfo> m_breaker; /* from OnAttack or a ThrowCommand */
-    /* 0xA0 */ float field_0xA0;         /* -320 after a throw or cast; scales field_0xA4 */
-    /* 0xA4 */ Fn8040Vector3 field_0xA4; /* the vector of the ThrowCommand or CastCommand */
-    /* 0xB0 */ Fn8040Vector3 m_previousPosition;
-    /* 0xBC */ Fn8040Matrix34 m_grabMatrix;       /* the last matrix of the grab position handler */
+    /* 0xA0 */ float field_0xA0;   /* -320 after a throw or cast; scales field_0xA4 */
+    /* 0xA4 */ Vector3 field_0xA4; /* the vector of the ThrowCommand or CastCommand */
+    /* 0xB0 */ Vector3 m_previousPosition;
+    /* 0xBC */ Matrix34 m_grabMatrix;             /* the last matrix of the grab position handler */
     /* 0xEC */ boost::weak_ptr<CharInfo> m_owner; /* from the second constructor */
     /* 0xF4 */ UnkBitFlags_80014E04 m_flags;      /* Flag bits */
     /* 0xF8 */ UnkBitFlags_80014E04 m_sweepFlags; /* passed to fn_801BFC28 */
@@ -254,7 +254,7 @@ extern "C" {
 /* Creates a Bomb::BombBlast at position under task layer 11 (only when the allocation succeeds).
  * The bomb and fn_8033EE64 are the callers (the parameter's pointer and const spellings are
  * inferred). */
-void fn_800ED9E8(const Fn8040Vector3 *position);
+void fn_800ED9E8(const Vector3 *position);
 }
 
 #endif

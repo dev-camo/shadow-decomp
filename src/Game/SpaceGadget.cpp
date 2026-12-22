@@ -120,7 +120,7 @@ void SpaceGadget::SetupModel() {
 }
 
 void SpaceGadget::UpdateModelMatrix() {
-    Fn8040Matrix34 matrix;
+    Matrix34 matrix;
 
     fn_8040C148(&matrix, &lbl_805E0720);
     fn_8040B59C(&matrix, m_charInfo->m_position);

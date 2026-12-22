@@ -46,7 +46,7 @@ UnkRailRoute_8054B8E0 lbl_8054B8E0[ROUTE_COUNT] = {
 };
 
 /* Added to the character's position after each placement (meaning unknown). */
-static Fn8040Vector3 s_offset(0.186f, -59.141f, 6.969f);
+static Vector3 s_offset(0.186f, -59.141f, 6.969f);
 /* Added to the yaw that the path gives: the plane faces backwards along it. */
 static float s_yawOffset = DegreesToRadians(180.0f);
 /* The smallest yaw change that starts a turn (see UnkPathCtrl_8025FE00::Update). */
@@ -112,7 +112,7 @@ bool UnkPathCtrl_8025FE00::SetupPath() {
     if (UnkPathManager_8001B494::Instance()->fn_8001C7B4(&m_path, pathNo)) {
         m_distance = 0.0f;
         m_path.fn_80018304();
-        Fn8040Vector3 position;
+        Vector3 position;
         UnkRotation3 rotation(0.0f, 0.0f, 0.0f);
         UnkPathManager_8001B494::Instance()->fn_8001C91C(&m_path, 0, &position, m_distance,
                                                          &rotation, 0);

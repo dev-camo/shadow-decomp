@@ -33,20 +33,20 @@ CHECK_SIZEOF(Unk801A4430Callback, 0xC);
 /* Original type name unknown; member meanings are inferred from the motion API. */
 class Unk801A4430 {
   public:
-    typedef std::map<unsigned int, Fn8040Matrix34> MatrixMap;
+    typedef std::map<unsigned int, Matrix34> MatrixMap;
     Unk801A4430();
     ~Unk801A4430();
-    Fn8040Matrix34 fn_801A4430(const UnkRotation3 &rotation);
+    Matrix34 fn_801A4430(const UnkRotation3 &rotation);
     unsigned short fn_801A4494();
     void fn_801A44DC(bool enabled);
     void fn_801A4548(bool enabled);
     void fn_801A4584(const UnkRotation3 &rotation);
-    void fn_801A45E0(const Fn8040Vector3 *offset);
-    void fn_801A4604(const Fn8040Matrix34 &matrix);
-    void fn_801A4640(const Fn8040Vector3 &position, const UnkRotation3 &rotation);
-    void fn_801A469C(Fn8040Vector3 *vector);
-    void fn_801A46C0(Fn8040Vector3 *vector);
-    Fn8040Matrix34 *fn_801A46E4(unsigned int nodeId);
+    void fn_801A45E0(const Vector3 *offset);
+    void fn_801A4604(const Matrix34 &matrix);
+    void fn_801A4640(const Vector3 &position, const UnkRotation3 &rotation);
+    void fn_801A469C(Vector3 *vector);
+    void fn_801A46C0(Vector3 *vector);
+    Matrix34 *fn_801A46E4(unsigned int nodeId);
     bool fn_801A4810();
     void fn_801A4848(float speed);
     void fn_801A4898(unsigned short motionId, int target, float blendFrames);

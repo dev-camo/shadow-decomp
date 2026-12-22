@@ -140,17 +140,17 @@ void BakudanManager::fn_8028C5D8() {
         if (boost::shared_ptr<ThrowBomb> bomb = m_bombs[2].lock()) {
             Unk801A4430 *frames = m_owner->fn_8017CC74();
             if (frames != 0 && frames->fn_801A46E4(s_bombFrames[2]) != 0) {
-                Fn8040Vector3 start(fn_800496F8(*frames->fn_801A46E4(s_bombFrames[2])));
-                Fn8040Vector3 toTarget(fn_8040CD74(m_owner->m_control->fn_8017C3C8(), &start));
+                Vector3 start(fn_800496F8(*frames->fn_801A46E4(s_bombFrames[2])));
+                Vector3 toTarget(fn_8040CD74(m_owner->m_control->fn_8017C3C8(), &start));
                 // Throws only when the target lies ahead: the dot product of the (unnormalized)
                 // offset to it and the enemy's facing must exceed 0.5.
-                if (fn_8040CF90(toTarget, fn_8040D0AC(Fn8040Vector3(0.0f, 0.0f, -1.0f),
+                if (fn_8040CF90(toTarget, fn_8040D0AC(Vector3(0.0f, 0.0f, -1.0f),
                                                       fn_8017C684(m_owner)->y)) > 0.5f) {
                     float distance = fn_8040CF50(toTarget);
                     if (distance < 100.0f) {
                         distance = 100.0f;
                     }
-                    Fn8040Vector3 velocity(0.0f, distance, -distance);
+                    Vector3 velocity(0.0f, distance, -distance);
                     float yaw = fn_8017C684(m_owner)->y;
                     velocity =
                         fn_8040D0AC(velocity, yaw + DegreesToRadians(fn_8040EC80(-10.0f, 10.0f)));
@@ -292,13 +292,13 @@ PierrotBall::~PierrotBall() {
 
 void PierrotBall::fn_8028B364() {
     fn_8028B0C8();
-    Fn8040Vector3 center(*fn_8017C690(m_owner) + Fn8040Vector3(0.0f, field_0x2C, 0.0f));
+    Vector3 center(*fn_8017C690(m_owner) + Vector3(0.0f, field_0x2C, 0.0f));
     switch (field_0x34) {
     case 0:
         field_0x10->SetFlags(1);
         // fall through
     case 1: {
-        Fn8040Vector3 velocity(*fn_80181F0C(m_owner));
+        Vector3 velocity(*fn_80181F0C(m_owner));
         if (!fn_8000A950(fn_8017C3B0(m_owner))) {
             fn_8040CE38(&velocity, 1.0f / fn_8017C3B0(m_owner));
             if (fn_8040CF2C(velocity) > 1.0f) {
@@ -317,13 +317,13 @@ void PierrotBall::fn_8028B364() {
                 field_0x3C.fn_801D455C();
             }
         }
-        Fn8040Vector3 axis(lbl_805E07A0);
+        Vector3 axis(lbl_805E07A0);
         float radius = field_0x2C;
         if (radius > 0.0f) {
-            axis = fn_8040CFB8(Fn8040Vector3(0.0f, 1.0f, 0.0f), velocity) * 1.5f * (1.0f / radius);
+            axis = fn_8040CFB8(Vector3(0.0f, 1.0f, 0.0f), velocity) * 1.5f * (1.0f / radius);
         }
-        Fn8040Vector4 current(fn_804102F4(&field_0x4, 2));
-        Fn8040Vector4 spin(axis.x, axis.y, axis.z, 0.0f);
+        Quat current(fn_804102F4(&field_0x4, 2));
+        Quat spin(axis.x, axis.y, axis.z, 0.0f);
         float dt = fn_8017C3B0(m_owner);
         current += spin * current * 0.5f * dt;
         fn_8040C958(&current);
@@ -351,7 +351,7 @@ void PierrotBall::fn_8028B268() {
     } else if (field_0x28 < 5.0f) {
         level = 1;
     }
-    const Fn8040Vector3 &center = *fn_8017C690(m_owner) + Fn8040Vector3(0.0f, field_0x2C, 0.0f);
+    const Vector3 &center = *fn_8017C690(m_owner) + Vector3(0.0f, field_0x2C, 0.0f);
     fn_801DD0BC(&center, level, 3, 1.0f);
     fn_8000D8EC(UnkManager_80009548::Instance(), 0.5f, level == 2 ? 1 : 0, 0);
     vibration = 8;
@@ -434,8 +434,8 @@ void PierrotBall::fn_8028AF14(AttackCallbackParam &param) {
     }
 }
 
-void PierrotBall::fn_8028AE94(const Fn8040Vector3 &position, const UnkRotation3 &rotation) {
-    Fn8040Matrix34 matrix;
+void PierrotBall::fn_8028AE94(const Vector3 &position, const UnkRotation3 &rotation) {
+    Matrix34 matrix;
     fn_8040C148(&matrix, &lbl_805E0720);
     fn_8040B59C(&matrix, position);
     fn_8040B848(&matrix, rotation.y);
@@ -444,7 +444,7 @@ void PierrotBall::fn_8028AE94(const Fn8040Vector3 &position, const UnkRotation3 
     fn_8028AD78(matrix);
 }
 
-void PierrotBall::fn_8028AD78(const Fn8040Matrix34 &matrix) {
+void PierrotBall::fn_8028AD78(const Matrix34 &matrix) {
     RwFrame *frame = m_model.fn_801A3704(3000);
     if (frame != 0) {
         RwMatrix transform;
@@ -572,18 +572,18 @@ void EggPierrot::fn_801A86A8(float dt) {
 
 void EggPierrot::fn_8019B3A4(float dt) {
     if (m_ball) {
-        *fn_8017C690(this) += Fn8040Vector3(0.0f, 2.0f * m_ball->fn_8028B260(), 0.0f);
+        *fn_8017C690(this) += Vector3(0.0f, 2.0f * m_ball->fn_8028B260(), 0.0f);
     }
     EnemyDispCommon::fn_8019B3A4(dt);
     if (m_ball) {
-        SubtractVector(fn_8017C690(this), Fn8040Vector3(0.0f, 2.0f * m_ball->fn_8028B260(), 0.0f));
+        SubtractVector(fn_8017C690(this), Vector3(0.0f, 2.0f * m_ball->fn_8028B260(), 0.0f));
     }
 }
 
 void EggPierrot::fn_8019B3A8(float dt) {
-    Fn8040Vector3 position(*fn_8017C690(this));
+    Vector3 position(*fn_8017C690(this));
     if (m_ball) {
-        *fn_8017C690(this) += Fn8040Vector3(0.0f, 2.0f * m_ball->fn_8028B260(), 0.0f);
+        *fn_8017C690(this) += Vector3(0.0f, 2.0f * m_ball->fn_8028B260(), 0.0f);
     }
     EnemyWalkerCommon::fn_8019B3A8(dt);
     *fn_8017C690(this) = position;

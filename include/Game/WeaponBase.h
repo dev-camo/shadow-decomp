@@ -29,7 +29,7 @@ class WeaponBase {
      * position and rotation must be non-null (both are dereferenced unconditionally). The rotation
      * type is inferred: the overrides of Weapon::DarkHammer and Weapon::HeavyShot pass the same
      * argument to fn_800632E8 of their model, which Weapon::Item passes a rotation. */
-    virtual void fn_8005CFF0(const Fn8040Vector3 *position, const UnkRotation3 *rotation);
+    virtual void fn_8005CFF0(const Vector3 *position, const UnkRotation3 *rotation);
     /* Per-frame entry point (name inferred); the base does nothing. */
     virtual void Update(float dt);
     /* The next two pass the model at 0x1C to fn_80063130 and fn_80063154 when it exists. */
@@ -38,7 +38,7 @@ class WeaponBase {
     /* Returns fn_80051AC8 of field_0x14. */
     virtual float fn_8005CF14();
     /* Returns three constants (0, -1, -2.703125) as a vector. */
-    virtual Fn8040Vector3 fn_8005CEF8();
+    virtual Vector3 fn_8005CEF8();
     /* Return fn_8005B904 and fn_8005B8DC of field_0x14 (the floats at 0x28 and 0x2C of the weapon
      * type's description). */
     virtual float fn_8005CED4();
@@ -55,7 +55,7 @@ class WeaponBase {
      * constructor zero-initialises the rotation (0x2C to 0x34) but leaves m_position uninitialised,
      * so m_position must be set (for example via fn_8005CFF0) before requesting a non-null
      * position. */
-    void fn_8005CF90(Fn8040Vector3 *position, UnkRotation3 *rotation) const;
+    void fn_8005CF90(Vector3 *position, UnkRotation3 *rotation) const;
 
     /* The character info that carries the weapon (name inferred). The out-of-line copy the linker
      * kept is at 0x80065034. */
@@ -102,7 +102,7 @@ class WeaponBase {
     /* 0x14 */ int field_0x14;                      /* the constructor's arg1 */
     /* 0x18 */ int field_0x18;                      /* the constructor's arg2 */
     /* 0x1C */ UnkWeaponModel_800631FC *field_0x1C; /* cleared by the constructor */
-    /* 0x20 */ Fn8040Vector3 m_position; /* the weapon's sounds play here (name inferred) */
+    /* 0x20 */ Vector3 m_position; /* the weapon's sounds play here (name inferred) */
     /* 0x2C */ float field_0x2C;
     /* 0x30 */ float field_0x30;
     /* 0x34 */ float field_0x34;

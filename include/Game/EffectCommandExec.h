@@ -76,7 +76,7 @@ CHECK_SIZEOF(UnkCommandData, 0x4);
 
 /* Encoded locus-point record; original type name and unused field meanings are unknown. */
 struct UnkLocusPointData : UnkCommandData {
-    /* 0x04 */ Fn8040Vector3 position;
+    /* 0x04 */ Vector3 position;
     /* These encoded bytes have no identified reader. */
     /* 0x10 */ unsigned char field_0x10[12];
     /* 0x1C */ RwRGBA color;
@@ -115,14 +115,14 @@ struct UnkSingleData : UnkValueData {
 CHECK_SIZEOF(UnkSingleData, 0x14);
 
 struct UnkVector2Data : UnkValueData {
-    /* 0x0C */ Fn8040Vector2 value;
-    /* 0x14 */ Fn8040Vector2 range;
+    /* 0x0C */ Vector2 value;
+    /* 0x14 */ Vector2 range;
 };
 CHECK_SIZEOF(UnkVector2Data, 0x1C);
 
 struct UnkVector3Data : UnkValueData {
-    /* 0x0C */ Fn8040Vector3 value;
-    /* 0x18 */ Fn8040Vector3 range;
+    /* 0x0C */ Vector3 value;
+    /* 0x18 */ Vector3 range;
 };
 CHECK_SIZEOF(UnkVector3Data, 0x24);
 
@@ -160,12 +160,12 @@ CHECK_SIZEOF(UnkPtnAnimData, 0x10);
 
 struct UnkLaunchData : UnkValueData {
     /* 0x0C */ int id;
-    /* 0x10 */ Fn8040Vector3 translation;
-    /* 0x1C */ Fn8040Vector3 translationRange;
-    /* 0x28 */ Fn8040Vector3 rotation;
-    /* 0x34 */ Fn8040Vector3 rotationRange;
-    /* 0x40 */ Fn8040Vector3 scale;
-    /* 0x4C */ Fn8040Vector3 scaleRange;
+    /* 0x10 */ Vector3 translation;
+    /* 0x1C */ Vector3 translationRange;
+    /* 0x28 */ Vector3 rotation;
+    /* 0x34 */ Vector3 rotationRange;
+    /* 0x40 */ Vector3 scale;
+    /* 0x4C */ Vector3 scaleRange;
 };
 CHECK_SIZEOF(UnkLaunchData, 0x58);
 
@@ -318,49 +318,49 @@ CHECK_SIZEOF(EffCmdGravityExec, 0x28);
 
 class EffCmdVector2Exec : public EffectCommandExec {
   public:
-    EffCmdVector2Exec(const UnkCommandData *command, unsigned int *flags, Fn8040Vector3 *target);
+    EffCmdVector2Exec(const UnkCommandData *command, unsigned int *flags, Vector3 *target);
     virtual bool Update(float deltaTime);
     virtual ~EffCmdVector2Exec();
 
     /* 0x14 */ unsigned int *m_flags;
-    /* 0x18 */ Fn8040Vector3 *m_target;
+    /* 0x18 */ Vector3 *m_target;
     /* 0x1C */ float m_elapsed;
     /* 0x20 */ float m_duration;
-    /* 0x24 */ Fn8040Vector3 m_rate;
+    /* 0x24 */ Vector3 m_rate;
 };
 CHECK_SIZEOF(EffCmdVector2Exec, 0x30);
 
 class EffCmdVector3Exec : public EffectCommandExec {
   public:
-    EffCmdVector3Exec(const UnkCommandData *command, unsigned int *flags, Fn8040Vector3 *target);
+    EffCmdVector3Exec(const UnkCommandData *command, unsigned int *flags, Vector3 *target);
     virtual bool Update(float deltaTime);
 
     /* 0x14 */ unsigned int *m_flags;
-    /* 0x18 */ Fn8040Vector3 *m_target;
+    /* 0x18 */ Vector3 *m_target;
     /* 0x1C */ float m_elapsed;
     /* 0x20 */ float m_duration;
-    /* 0x24 */ Fn8040Vector3 m_rate;
+    /* 0x24 */ Vector3 m_rate;
 };
 CHECK_SIZEOF(EffCmdVector3Exec, 0x30);
 
 /* Class identities and inheritance are recorded in the original RTTI. */
 class EffCmd3DPosExec : public EffCmdVector3Exec {
   public:
-    EffCmd3DPosExec(const UnkCommandData *command, unsigned int *flags, Fn8040Vector3 *target)
+    EffCmd3DPosExec(const UnkCommandData *command, unsigned int *flags, Vector3 *target)
         : EffCmdVector3Exec(command, flags, target) {}
 };
 CHECK_SIZEOF(EffCmd3DPosExec, 0x30);
 
 class EffCmd3DRotExec : public EffCmdVector3Exec {
   public:
-    EffCmd3DRotExec(const UnkCommandData *command, unsigned int *flags, Fn8040Vector3 *target)
+    EffCmd3DRotExec(const UnkCommandData *command, unsigned int *flags, Vector3 *target)
         : EffCmdVector3Exec(command, flags, target) {}
 };
 CHECK_SIZEOF(EffCmd3DRotExec, 0x30);
 
 class EffCmd3DVelExec : public EffCmdVector3Exec {
   public:
-    EffCmd3DVelExec(const UnkCommandData *command, unsigned int *flags, Fn8040Vector3 *target)
+    EffCmd3DVelExec(const UnkCommandData *command, unsigned int *flags, Vector3 *target)
         : EffCmdVector3Exec(command, flags, target) {}
 };
 CHECK_SIZEOF(EffCmd3DVelExec, 0x30);
@@ -424,42 +424,42 @@ CHECK_SIZEOF(EffCmdLastAlphaExec, 0x28);
 
 class EffCmd2DSclExec : public EffectCommandExec {
   public:
-    EffCmd2DSclExec(const UnkCommandData *command, unsigned int *flags, Fn8040Vector3 *target);
+    EffCmd2DSclExec(const UnkCommandData *command, unsigned int *flags, Vector3 *target);
     virtual bool Update(float deltaTime);
     virtual ~EffCmd2DSclExec();
 
     /* 0x14 */ unsigned int *m_flags;
-    /* 0x18 */ Fn8040Vector3 *m_target;
+    /* 0x18 */ Vector3 *m_target;
     /* 0x1C */ float m_elapsed;
     /* 0x20 */ float m_duration;
-    /* 0x24 */ Fn8040Vector3 m_rate;
+    /* 0x24 */ Vector3 m_rate;
 };
 CHECK_SIZEOF(EffCmd2DSclExec, 0x30);
 
 class EffCmd3DSclExec : public EffectCommandExec {
   public:
-    EffCmd3DSclExec(const UnkCommandData *command, unsigned int *flags, Fn8040Vector3 *target);
+    EffCmd3DSclExec(const UnkCommandData *command, unsigned int *flags, Vector3 *target);
     virtual bool Update(float deltaTime);
     virtual ~EffCmd3DSclExec();
 
     /* 0x14 */ unsigned int *m_flags;
-    /* 0x18 */ Fn8040Vector3 *m_target;
+    /* 0x18 */ Vector3 *m_target;
     /* 0x1C */ float m_elapsed;
     /* 0x20 */ float m_duration;
-    /* 0x24 */ Fn8040Vector3 m_rate;
+    /* 0x24 */ Vector3 m_rate;
 };
 CHECK_SIZEOF(EffCmd3DSclExec, 0x30);
 
 class EffCmdPtnAnimExec : public EffectCommandExec {
   public:
-    EffCmdPtnAnimExec(const UnkCommandData *command, unsigned int *flags, Fn8040Vector2 *lower,
-                      Fn8040Vector2 *upper);
+    EffCmdPtnAnimExec(const UnkCommandData *command, unsigned int *flags, Vector2 *lower,
+                      Vector2 *upper);
     virtual bool Update(float deltaTime);
     virtual ~EffCmdPtnAnimExec();
 
     /* 0x14 */ unsigned int *m_flags;
-    /* 0x18 */ Fn8040Vector2 *m_lower;
-    /* 0x1C */ Fn8040Vector2 *m_upper;
+    /* 0x18 */ Vector2 *m_lower;
+    /* 0x1C */ Vector2 *m_upper;
     /* 0x20 */ unsigned char m_current;
     /* 0x21 */ unsigned char m_start;
     /* 0x22 */ unsigned char m_end;
@@ -492,10 +492,10 @@ class EffCmdLaunchExec : public EffectCommandExec {
     /* 0x1C */ float m_duration;
     /* 0x20 */ boost::weak_ptr<EffectElement> m_child;
     /* 0x28 */ EffectArranger *m_parent;
-    /* 0x2C */ Fn8040Vector3 m_translation;
-    /* 0x38 */ Fn8040Vector3 m_rotation;
-    /* 0x44 */ Fn8040Vector3 m_scale;
-    /* 0x50 */ Fn8040Matrix34 m_transform;
+    /* 0x2C */ Vector3 m_translation;
+    /* 0x38 */ Vector3 m_rotation;
+    /* 0x44 */ Vector3 m_scale;
+    /* 0x50 */ Matrix34 m_transform;
 };
 CHECK_SIZEOF(EffCmdLaunchExec, 0x80);
 

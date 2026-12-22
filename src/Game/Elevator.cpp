@@ -191,11 +191,11 @@ void Elevator::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
         SetupModel();
     }
 
-    Fn8040Vector3 end(m_charInfo->m_position);
+    Vector3 end(m_charInfo->m_position);
     end.y += m_params.distance;
     fn_802E0B58(Line(m_charInfo->m_position, end), lbl_805F06D8);
 
-    Fn8040Vector3 center(m_charInfo->m_position);
+    Vector3 center(m_charInfo->m_position);
     UnkRotation3 rotation = m_charInfo->m_rotation;
     rotation.x += DegreesToRadians(90.0f);
     fn_802E0C60(center, rotation, 0, 10.0f, m_params.range);
@@ -214,7 +214,7 @@ void Elevator::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
 
 void Elevator::UpdateModelMatrix() {
     if (m_model.get() != 0) {
-        Fn8040Matrix34 matrix;
+        Matrix34 matrix;
 
         fn_8040C148(&matrix, &lbl_805E0720);
         fn_8040B59C(&matrix, m_charInfo->m_position);
@@ -228,13 +228,13 @@ bool Elevator::IsNearestAway() {
         fn_800A8A7C(UnkManager_80074194::Instance(), &m_charInfo->m_position);
 
     if (boost::shared_ptr<CharInfo> character = nearest.lock()) {
-        Fn8040Vector3 other(character->m_position);
-        Fn8040Vector3 self(m_charInfo->m_position);
+        Vector3 other(character->m_position);
+        Vector3 self(m_charInfo->m_position);
 
         self.y = 0.0f;
         other.y = 0.0f;
 
-        const Fn8040Vector3 &difference = other - self;
+        const Vector3 &difference = other - self;
         if (fn_8040CF2C(difference) >= m_params.range * m_params.range) {
             return true;
         }

@@ -18,7 +18,7 @@ struct AttackObjectParams {
      * initializer. The parameters follow the fields in order; the position and rotation are taken
      * by value (the caller copies both). */
     AttackObjectParams(float time, void *collision, int arg8, int argC, float arg10, int arg14,
-                       int arg18, int arg1C, Fn8040Vector3 position, UnkRotation3 rotation)
+                       int arg18, int arg1C, Vector3 position, UnkRotation3 rotation)
         : field_0x2C(0.0f, 0.0f, 0.0f) {
         field_0x0 = time;
         field_0x4 = collision;
@@ -45,8 +45,8 @@ struct AttackObjectParams {
     /* 0x18 */ int field_0x18;   /* arg2 of the attack object's fn_80054DD0 */
     /* The attack object's fn_80096B64 receives this and the third callback unless it is 6. */
     /* 0x1C */ int field_0x1C;
-    /* 0x20 */ Fn8040Vector3 field_0x20; /* the initial position */
-    /* 0x2C */ UnkRotation3 field_0x2C;  /* the initial rotation */
+    /* 0x20 */ Vector3 field_0x20;      /* the initial position */
+    /* 0x2C */ UnkRotation3 field_0x2C; /* the initial rotation */
 };
 CHECK_OFFSETOF(AttackObjectParams, field_0x10, 0x10);
 CHECK_OFFSETOF(AttackObjectParams, field_0x1C, 0x1C);
@@ -112,9 +112,9 @@ class AttackObject {
     /* Resets the probe through fn_800C78B0 when there is one. */
     void fn_80198F24();
 
-    /* 0x04 */ Fn8040Vector3 m_position; /* name inferred: passed to the probe's SetPosition */
+    /* 0x04 */ Vector3 m_position; /* name inferred: passed to the probe's SetPosition */
     /* The position before the last move (inferred: FlyingObject copies m_position here first). */
-    /* 0x10 */ Fn8040Vector3 field_0x10;
+    /* 0x10 */ Vector3 field_0x10;
     /* 0x1C */ UnkRotation3 m_rotation; /* name inferred: passed to the probe's SetRotation */
     /* 0x28 */ UnkRotation3 field_0x28;
     /* 0x34 */ AttackObjectParams m_params;

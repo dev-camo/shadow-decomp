@@ -166,7 +166,7 @@ class EggMecaModeCtrlUnit_WAIT : public EggMecaCtrlUnit {
         RwMatrix matrix;
         MotionTransform *transform = fn_80415E70(m_eggMecaParam->field_0x3C, 32);
         fn_80016390(&matrix, &transform->matrix);
-        Fn8040Vector3 midpoint(fn_800169F8(&matrix.pos));
+        Vector3 midpoint(fn_800169F8(&matrix.pos));
         transform = fn_80415E70(m_eggMecaParam->field_0x3C, 31);
         fn_80016390(&matrix, &transform->matrix);
         midpoint += fn_800169F8(&matrix.pos);
@@ -179,8 +179,8 @@ class EggMecaModeCtrlUnit_WAIT : public EggMecaCtrlUnit {
         }
         bool clear = false;
         if (hit->hit != 0) {
-            Fn8040Vector3 hitPosition(*fn_8001E9BC(hit->hit));
-            clear = fn_8040CF2C(Fn8040Vector3(hitPosition - m_eggMecaParam->field_0x1CC)) < 100.0f;
+            Vector3 hitPosition(*fn_8001E9BC(hit->hit));
+            clear = fn_8040CF2C(Vector3(hitPosition - m_eggMecaParam->field_0x1CC)) < 100.0f;
         }
         delete hit;
         return clear;
@@ -416,7 +416,7 @@ class EggMecaModeCtrlUnit_DASH : public EggMecaCtrlUnit {
     /* Drives the boss along its heading at m_params.field_0x54 (fn_804103E8 with
      * m_params.field_0x58), checks for the end of the dash and plays sound 0x7C2F. */
     virtual bool Update(float arg) {
-        Fn8040Vector3 velocity(lbl_805E07A0);
+        Vector3 velocity(lbl_805E07A0);
         fn_801F8040(&velocity.x, &velocity.z, m_eggMecaParam->m_charInfo->m_rotation.y,
                     -m_eggMecaParam->m_params.field_0x54);
         m_eggMecaParam->m_charInfo->field_0x18.y = 0.0f;
@@ -718,7 +718,7 @@ class EggMecaModeCtrlUnit_ATK_JUMP : public EggMecaCtrlUnit {
                     fn_80417568(m_eggMecaParam->field_0x3C, m_eggMecaParam->field_0x44 + 8);
                     stMtnRequestBlendFrame(m_eggMecaParam->field_0x3C, 0, 10.0f);
                     m_eggMecaParam->m_charInfo->field_0x24 =
-                        Fn8040Vector3(0.0f, -m_eggMecaParam->m_params.field_0x4C, 0.0f);
+                        Vector3(0.0f, -m_eggMecaParam->m_params.field_0x4C, 0.0f);
                     fn_804103E8(&m_eggMecaParam->m_charInfo->m_position,
                                 &m_eggMecaParam->m_charInfo->field_0x18,
                                 &m_eggMecaParam->m_charInfo->field_0x24, 0.0f,
@@ -761,8 +761,7 @@ class EggMecaModeCtrlUnit_ATK_JUMP : public EggMecaCtrlUnit {
      * gravity: the upward speed reaches height, and the horizontal speed is distance over the
      * later time the jump returns to the ground. Returns false without a positive flight time
      * (behaviour from the body). */
-    bool fn_802AB15C(Fn8040Vector3 *velocity, float distance, float height, float angle,
-                     float gravity) {
+    bool fn_802AB15C(Vector3 *velocity, float distance, float height, float angle, float gravity) {
         velocity->y = std::sqrt(2.0f * gravity * height);
         float root0;
         float root1;
@@ -909,7 +908,7 @@ class EggMecaModeCtrlUnit_DEATH : public EggMecaCtrlUnit {
 
         boost::shared_ptr<Effect::System::EffectElement> effect(m_effect.lock());
         if (effect) {
-            Fn8040Matrix34 matrix;
+            Matrix34 matrix;
             MotionTransform *transform = fn_80415E70(m_eggMecaParam->field_0x3C, 40);
             fn_80016370(&matrix, &transform->matrix);
             fn_80425E68(effect.get(), matrix);

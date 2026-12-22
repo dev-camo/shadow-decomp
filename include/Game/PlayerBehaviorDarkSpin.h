@@ -84,8 +84,8 @@ class DarkSpin : public Behavior {
     void fn_8007D080();
 
     /* 0x1C */ UnkSoundHandle_801D3DC8 m_sound;
-    /* 0x38 */ Fn8040Vector3 m_up;
-    /* 0x44 */ Fn8040Vector3 m_forward;
+    /* 0x38 */ Vector3 m_up;
+    /* 0x44 */ Vector3 m_forward;
     /* 0x50 */ UnkHandle_800ABCE8 m_handle;
     /* 0x58 */ float m_speed;
     /* 0x5C */ int m_state;

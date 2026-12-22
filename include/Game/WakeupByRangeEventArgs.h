@@ -31,7 +31,7 @@ class WakeupByRangeEventArgs : public SetAdapterEventArgs {
     WakeupByRangeEventArgs() {}
     virtual ~WakeupByRangeEventArgs() {}
 
-    /* 0x08 */ Fn8040Vector3 field_0x8;
+    /* 0x08 */ Vector3 field_0x8;
     /* 0x14 */ float field_0x14;
 };
 CHECK_SIZEOF(WakeupByRangeEventArgs, 0x18);
@@ -54,7 +54,7 @@ void fn_800CB47C(UnkOwnerManager_800C9B84 *manager, UnkSetAdapterCallback_800CB4
  * at every call to a u8 parameter. The only call to fn_801ED4B0 passes the constant 100
  * (0x803125A0), so its int is inferred from the other two and from the same low-byte store. */
 void fn_801ED410(int arg0);
-void fn_801ED4B0(int arg0, const Fn8040Vector3 &center, float rangeSq);
+void fn_801ED4B0(int arg0, const Vector3 &center, float rangeSq);
 void fn_801ED5A8(int arg0);
 }
 

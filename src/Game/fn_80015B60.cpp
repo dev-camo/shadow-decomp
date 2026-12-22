@@ -16,11 +16,10 @@ extern "C" {
 float fn_800162AC(float a, float b, float c, int flip);
 /* Aims out from frame towards target and returns the distance (or 0.0f when < 0.0001f); all
  * pointers must be non-null. */
-float fn_80016104(Fn8040Matrix34 *out, const Fn8040Vector3 *target, const Fn8040Matrix34 *frame,
-                  bool flip);
+float fn_80016104(Matrix34 *out, const Vector3 *target, const Matrix34 *frame, bool flip);
 }
 
-extern "C" void fn_80016414(Fn8040Matrix34 *dst, const RwMatrix *src) {
+extern "C" void fn_80016414(Matrix34 *dst, const RwMatrix *src) {
     dst->values[0][0] = src->right.x;
     dst->values[1][0] = src->right.y;
     dst->values[2][0] = src->right.z;
@@ -35,11 +34,11 @@ extern "C" void fn_80016414(Fn8040Matrix34 *dst, const RwMatrix *src) {
     dst->values[2][3] = src->pos.z;
 }
 
-extern "C" void fn_800163F4(Fn8040Matrix34 *destination, const Fn8040Matrix34 *source) {
+extern "C" void fn_800163F4(Matrix34 *destination, const Matrix34 *source) {
     fn_8040C148(destination, source);
 }
 
-extern "C" void fn_80016390(RwMatrix *dst, const Fn8040Matrix34 *src) {
+extern "C" void fn_80016390(RwMatrix *dst, const Matrix34 *src) {
     dst->right.x = src->values[0][0];
     dst->right.y = src->values[1][0];
     dst->right.z = src->values[2][0];
@@ -54,11 +53,11 @@ extern "C" void fn_80016390(RwMatrix *dst, const Fn8040Matrix34 *src) {
     dst->pos.z = src->values[2][3];
 }
 
-extern "C" void fn_80016370(Fn8040Matrix34 *destination, const Fn8040Matrix34 *source) {
+extern "C" void fn_80016370(Matrix34 *destination, const Matrix34 *source) {
     fn_8040C148(destination, source);
 }
 
-extern "C" void fn_80016350(Fn8040Vector3 *destination, const Fn8040Vector3 *source) {
+extern "C" void fn_80016350(Vector3 *destination, const Vector3 *source) {
     *destination = *source;
 }
 
@@ -80,25 +79,25 @@ extern "C" float fn_800162AC(float a, float b, float c, int flip) {
     return fn_80016260(sinAngle, cosAngle);
 }
 
-extern "C" Fn8040Vector3 fn_80016284(const Fn8040Vector3 &vector) {
-    return Fn8040Vector3(-vector.x, -vector.y, -vector.z);
+extern "C" Vector3 fn_80016284(const Vector3 &vector) {
+    return Vector3(-vector.x, -vector.y, -vector.z);
 }
 
 extern "C" float fn_80016260(float y, float x) {
     return atan2(y, x);
 }
 
-extern "C" float fn_80016104(Fn8040Matrix34 *out, const Fn8040Vector3 *target,
-                             const Fn8040Matrix34 *frame, bool flip) {
-    Fn8040Vector3 origin;
+extern "C" float fn_80016104(Matrix34 *out, const Vector3 *target, const Matrix34 *frame,
+                             bool flip) {
+    Vector3 origin;
     origin.x = frame->values[0][3];
     origin.y = frame->values[1][3];
     origin.z = frame->values[2][3];
 
-    Fn8040Vector3 diff;
+    Vector3 diff;
     diff = fn_8040CD74(target, &origin);
 
-    Fn8040Matrix34 inv;
+    Matrix34 inv;
     fn_8040B4D0(&inv, frame);
     diff = fn_8040B618(inv, diff);
     if (flip) {
@@ -120,9 +119,9 @@ extern "C" float fn_80016104(Fn8040Matrix34 *out, const Fn8040Vector3 *target,
     return dist;
 }
 
-extern "C" float fn_80015EC8(Fn8040Matrix34 *first, Fn8040Matrix34 *second, Fn8040Matrix34 *third,
-                             const Fn8040Vector3 *target, const Fn8040Matrix34 *frame,
-                             float length0, float length1, float length2, bool bendPositive) {
+extern "C" float fn_80015EC8(Matrix34 *first, Matrix34 *second, Matrix34 *third,
+                             const Vector3 *target, const Matrix34 *frame, float length0,
+                             float length1, float length2, bool bendPositive) {
     float dist = fn_80016104(first, target, frame, false);
     if (dist < 0.0001f) {
         return 0.0f;
@@ -161,9 +160,8 @@ extern "C" float fn_80015EC8(Fn8040Matrix34 *first, Fn8040Matrix34 *second, Fn80
     return dist;
 }
 
-extern "C" float fn_80015DE0(Fn8040Matrix34 *first, Fn8040Matrix34 *second, float length0,
-                             float length1, const Fn8040Vector3 &target,
-                             const Fn8040Matrix34 *node) {
+extern "C" float fn_80015DE0(Matrix34 *first, Matrix34 *second, float length0, float length1,
+                             const Vector3 &target, const Matrix34 *node) {
     float dist = fn_80016104(first, &target, node, false);
     if (dist < 0.0001f) {
         return 0.0f;
@@ -175,15 +173,15 @@ extern "C" float fn_80015DE0(Fn8040Matrix34 *first, Fn8040Matrix34 *second, floa
     return dist;
 }
 
-extern "C" float fn_80015DBC(Fn8040Matrix34 *first, Fn8040Matrix34 *second, Fn8040Matrix34 *third,
-                             const Fn8040Vector3 *target, const Fn8040Matrix34 *frame,
-                             float length0, float length1, float length2) {
+extern "C" float fn_80015DBC(Matrix34 *first, Matrix34 *second, Matrix34 *third,
+                             const Vector3 *target, const Matrix34 *frame, float length0,
+                             float length1, float length2) {
     return fn_80015EC8(first, second, third, target, frame, length0, length1, length2, false);
 }
 
-extern "C" float fn_80015B60(Fn8040Matrix34 *first, Fn8040Matrix34 *second, Fn8040Matrix34 *third,
-                             const Fn8040Vector3 *target, const Fn8040Matrix34 *frame,
-                             float length0, float length1, float length2) {
+extern "C" float fn_80015B60(Matrix34 *first, Matrix34 *second, Matrix34 *third,
+                             const Vector3 *target, const Matrix34 *frame, float length0,
+                             float length1, float length2) {
     float dist = fn_80016104(first, target, frame, true);
     if (dist < 0.0001f) {
         return 0.0f;

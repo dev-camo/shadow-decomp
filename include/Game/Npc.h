@@ -111,8 +111,8 @@ class Npc : public PlayerBase {
      * m_rotation.y/x/z to the matrix at 0x198 and multiplies by (0, -fn_80073814(), 0),
      * fn_80073844 builds a scaled transform matrix from field_0x290->field_0x8, and fn_80073908
      * returns field_0x290->field_0x8). */
-    Fn8040Vector3 fn_8007378C();
-    Fn8040Matrix34 fn_80073844();
+    Vector3 fn_8007378C();
+    Matrix34 fn_80073844();
     float fn_80073908();
 
     /* 0x290 */ boost::scoped_ptr<UnkNpcState_800745C8> field_0x290;

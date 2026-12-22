@@ -4,7 +4,7 @@
 
 /* Negates the components of a vector as its options say. */
 void fn_804202B8(void *data) {
-    MotionScaledVectorTrack *track = (MotionScaledVectorTrack *)data;
+    MotionScaledVectorTrack *track = static_cast<MotionScaledVectorTrack *>(data);
 
     NegateVector(&track->value, track->options);
 }

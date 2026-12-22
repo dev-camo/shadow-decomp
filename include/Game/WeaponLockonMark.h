@@ -27,7 +27,7 @@ class LockonMark : public Task {
 
     /* Sets the target-space offset forwarded to Target::fn_801E73EC (USA (GUPE8P) 0x80061D10;
      * requires non-null m_impl). */
-    void fn_80061D10(const Fn8040Vector3 &offset);
+    void fn_80061D10(const Vector3 &offset);
     /* Clears m_ownerSlot so the destructor does not write through it (USA (GUPE8P) 0x80061D04). */
     void fn_80061D04();
 

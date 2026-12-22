@@ -32,16 +32,16 @@ void fn_8005E528(void);
  * forwarded to fn_801D2AFC (which forwards to fn_8030536C, copying position and the angles of
  * direction during the call without retaining either pointer); the returned effect keeps the float
  * pointer from fn_8005E4B8 with the same lifetime requirement as fn_8005E418. */
-boost::weak_ptr<Effect::System::EffectElement> fn_8005E32C(const Fn8040Vector3 &position,
-                                                           const Fn8040Vector3 &direction, int id,
+boost::weak_ptr<Effect::System::EffectElement> fn_8005E32C(const Vector3 &position,
+                                                           const Vector3 &direction, int id,
                                                            const boost::weak_ptr<CharInfo> &owner);
-boost::weak_ptr<Effect::System::EffectElement> fn_8005E374(int arg0, const Fn8040Vector3 *position,
-                                                           const Fn8040Vector3 *direction, int id,
+boost::weak_ptr<Effect::System::EffectElement> fn_8005E374(int arg0, const Vector3 *position,
+                                                           const Vector3 *direction, int id,
                                                            const boost::weak_ptr<CharInfo> &owner);
-boost::weak_ptr<Effect::System::EffectElement> fn_8005E418(const Fn8040Matrix34 *matrix, int id,
+boost::weak_ptr<Effect::System::EffectElement> fn_8005E418(const Matrix34 *matrix, int id,
                                                            const boost::weak_ptr<CharInfo> &owner);
 /* As fn_8005E418, calling fn_801D2C28 instead of fn_801D2B74 (USA 0x8005E468). */
-boost::weak_ptr<Effect::System::EffectElement> fn_8005E468(const Fn8040Matrix34 *matrix, int id,
+boost::weak_ptr<Effect::System::EffectElement> fn_8005E468(const Matrix34 *matrix, int id,
                                                            const boost::weak_ptr<CharInfo> &owner);
 /* Creates effect id through fn_801D2BB0 and returns it: as fn_8005E418 without a matrix (0x8005E3D0
  * passes the result address, 0, id and fn_8005E4B8's pointer for owner; behaviour from its body).

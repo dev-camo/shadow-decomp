@@ -21,8 +21,8 @@ class NpcMotion : public PlayerMotion {
     void fn_801FD348(const int *nodeIds);
     bool fn_801FD3F0();
     bool fn_801FD4AC();
-    void fn_801FD1C4(const Fn8040Vector3 &vec);
-    void fn_801FD130(const Fn8040Vector3 &vec);
+    void fn_801FD1C4(const Vector3 &vec);
+    void fn_801FD130(const Vector3 &vec);
 
     /* Model helpers used by the derived motions (signatures from their bodies). */
     static void fn_801FCFD4(Unk80015A7C *model);

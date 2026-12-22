@@ -38,7 +38,6 @@
 using Chao::CSD::CNode;
 using Chao::CSD::CSceneList;
 using Chao::CSD::RCPtr;
-using Chao::CSD::Vector2;
 using Sonicteam::System::CreateStatic;
 using Sonicteam::System::Singleton;
 
@@ -218,7 +217,7 @@ void Phase::phaseImpl::fn_802C6784(int stage, int picture, int slot, bool select
         mission.Get()->SetPattern(s_stagePatterns[stage]);
         cursor.Get()->SetHidden(0);
         icon.Get()->GetTranslation();
-        Vector2 position = icon.Get()->GetTranslation();
+        Chao::CSD::Vector2 position = icon.Get()->GetTranslation();
         cursor.Get()->SetTranslation(position);
         cursor.Get()->SetScaleX(0.5f);
         cursor.Get()->SetScaleY(0.5f);
@@ -330,7 +329,7 @@ void Phase::phaseImpl::fn_802C5F60(int stage, int picture, bool selected, bool p
         mission.Get()->SetPattern(s_stagePatterns[stage]);
         cursor.Get()->SetHidden(0);
         icon.Get()->GetTranslation();
-        Vector2 position = icon.Get()->GetTranslation();
+        Chao::CSD::Vector2 position = icon.Get()->GetTranslation();
         cursor.Get()->SetTranslation(position);
         cursor.Get()->SetScaleX(0.5f);
         cursor.Get()->SetScaleY(0.5f);
@@ -735,7 +734,7 @@ void Phase::phaseImpl::fn_802C54A0(int stage, int picture, bool selected, bool p
         mission.Get()->SetPattern(s_stagePatterns[stage]);
         cursor.Get()->SetHidden(0);
         star.Get()->GetTranslation();
-        Vector2 position = star.Get()->GetTranslation();
+        Chao::CSD::Vector2 position = star.Get()->GetTranslation();
         cursor.Get()->SetTranslation(position);
         cursor.Get()->SetScaleX(1.0f);
         cursor.Get()->SetScaleY(1.0f);

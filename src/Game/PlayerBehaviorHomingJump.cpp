@@ -25,7 +25,7 @@ bool HomingJump::fn_802EB530(int previousId, const InitializeArgs &) {
 void HomingJump::fn_802EB4B8(int, const InitializeArgs &args) {
     const InitializeArgsHomingJump &homingArgs =
         dynamic_cast<const InitializeArgsHomingJump &>(args);
-    Fn8040Vector3 direction(homingArgs.field_0x8);
+    Vector3 direction(homingArgs.field_0x8);
     if (direction.x * direction.x + direction.y * direction.y + direction.z * direction.z <
         0.0001f) {
         direction = m_player->field_0xE8;

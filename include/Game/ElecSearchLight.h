@@ -54,7 +54,7 @@ class ElecSearchLight : public Gadget {
     void UpdateModelMatrix();
     /* Sets the cone's positions and normals from the model matrix and its colours from the
      * brightness. */
-    void UpdateCone(const Fn8040Matrix34 *matrix);
+    void UpdateCone(const Matrix34 *matrix);
     /* Advances the timer by the global step at 0x28 of lbl_8057D6A0 and sets the yaw to the sine
      * of the timer times the rotation speed, scaled by the rotation range. */
     void Sweep();
@@ -66,7 +66,7 @@ class ElecSearchLight : public Gadget {
      * target once the beam points at it. */
     void TurnToTarget(float dt);
     /* Takes m_target out of control and places it at position, facing the beam (state 2). */
-    void Catch(const Fn8040Vector3 *position);
+    void Catch(const Vector3 *position);
     /* Stores the angles of the beam's direction (the model rotation turned half a turn about y). */
     void GetBeamAngles(UnkRotation3 *angles);
     /* Pulls m_target 20 units towards the light; within 50 units it lets the target go with a
@@ -83,9 +83,8 @@ class ElecSearchLight : public Gadget {
      * fraction along the segment. A projection at or before the start gets fraction 1, even
      * for a zero-length segment. A projection at or beyond the other end gets 0. Either output
      * may be null. */
-    float GetSegmentDistance(const Fn8040Vector3 *point,
-                             const Sonicteam::System::Geometry::Line *segment,
-                             Fn8040Vector3 *closest, float *fraction);
+    float GetSegmentDistance(const Vector3 *point, const Sonicteam::System::Geometry::Line *segment,
+                             Vector3 *closest, float *fraction);
     /* The character info's command handler; it ignores every command. */
     void OnCommand(CharCommand &command);
     /* The model's collision callback: passes the hits to a callback that ignores them. */
@@ -109,7 +108,7 @@ class ElecSearchLight : public Gadget {
     /* 0x058 */ float m_pitch; /* the beam's angles relative to the gadget (radians) */
     /* 0x05C */ float m_yaw;
     /* 0x060 */ float m_timer;
-    /* 0x064 */ Fn8040Vector3 m_beamEnd;
+    /* 0x064 */ Vector3 m_beamEnd;
     /* 0x070 */ boost::shared_ptr<CharInfo> m_target;
     /* 0x078 */ boost::shared_ptr<Render> m_layer;
     /* Twelve pairs of a vertex near the light and one at the beam's end, around the beam, and a

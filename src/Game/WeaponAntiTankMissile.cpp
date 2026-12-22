@@ -28,7 +28,7 @@ class AntiTankMissile : public WeaponLockonBase {
     AntiTankMissile(const boost::weak_ptr<CharInfo> &owner);
     virtual ~AntiTankMissile();
     /* Forwards field_0x1C unchecked after construction; requires a live model. */
-    virtual void fn_8005CFF0(const Fn8040Vector3 *position, const UnkRotation3 *rotation);
+    virtual void fn_8005CFF0(const Vector3 *position, const UnkRotation3 *rotation);
     /* Advances the base lock-on weapon and field_0x1C model by dt, updates lock-on tracking from
      * frame 1 (fn_80063234 falls back to frame 0 when index 1 is out of range) with range
      * fn_80051AC8(field_0x14), and advances the lock-on timer. Requires a live field_0x1C model
@@ -107,7 +107,7 @@ AntiTankMissile::~AntiTankMissile() {
     delete field_0x1C;
 }
 
-void AntiTankMissile::fn_8005CFF0(const Fn8040Vector3 *position, const UnkRotation3 *rotation) {
+void AntiTankMissile::fn_8005CFF0(const Vector3 *position, const UnkRotation3 *rotation) {
     WeaponLockonBase::fn_8005CFF0(position, rotation);
     fn_800632E8(field_0x1C, position, rotation);
 }
@@ -135,8 +135,8 @@ void AntiTankMissile::PlayShotEffects() {
     /* Matching workaround: the frame's matrix is a named local so MWCC copies fn_80063234's
      * return value through r0 before setting up fn_8040FB08. Revisit when another form with the
      * same code is found. */
-    Fn8040Matrix34 *matrix = fn_80063234(field_0x1C, 0);
-    Fn8040Vector3 position = fn_8040FB08(matrix);
+    Matrix34 *matrix = fn_80063234(field_0x1C, 0);
+    Vector3 position = fn_8040FB08(matrix);
 
     fn_801D53C4(UnkSoundManagerSingleton_80053164::Instance(), 0x201E, &position, 0, 1, 0, 0);
     fn_8005E418(fn_80063234(field_0x1C, 2), 0x166, m_owner);

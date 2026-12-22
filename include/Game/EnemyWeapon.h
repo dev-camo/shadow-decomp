@@ -36,7 +36,7 @@ class EnemyWeapon {
     void fn_801AA868();
     /* When there is a weapon, passes the position, the rotation, offset, the weapon's type
      * (field_0x14) and -1 to fn_80221BA8, which drops the weapon's item there. */
-    void fn_801AA8A0(const Fn8040Vector3 &offset);
+    void fn_801AA8A0(const Vector3 &offset);
     /* Stores value as the alpha of m_parameters, which fn_801AB754 passes to the weapon's model. */
     void fn_801AA8E4(float value);
     /* When the weapon is a Weapon::WeaponVacuumBase, call its fn_80239CAC and fn_80239CEC. */
@@ -71,11 +71,11 @@ class EnemyWeapon {
     /* Set the position to the matrix's translation and the rotation to the one that turns the
      * forward axis (0, 0, -1) and the up axis, (0, 1, 0) for fn_801AB590 and (0, -1, 0) for
      * fn_801AB650, as the matrix does. They do nothing for a null matrix. */
-    void fn_801AB590(Fn8040Matrix34 *matrix);
-    void fn_801AB650(Fn8040Matrix34 *matrix);
+    void fn_801AB590(Matrix34 *matrix);
+    void fn_801AB650(Matrix34 *matrix);
     /* Sets the position to the matrix's translation and the rotation to fn_800494F8's angles of
      * the matrix; nothing for a null matrix. */
-    void fn_801AB710(Fn8040Matrix34 *matrix);
+    void fn_801AB710(Matrix34 *matrix);
     /* Releases the weapon, creates the one of weaponType for the owner (fn_8005BBF4) and, when it
      * has a model, passes m_parameters to that model (fn_8006310C). weaponType is not range
      * checked (see the constructor). */
@@ -84,7 +84,7 @@ class EnemyWeapon {
     /* 0x00 */ unsigned char field_0x0; /* EggPawnBase clears it before calling fn_801AB3F0 */
     /* 0x04 */ boost::weak_ptr<CharInfo> m_owner;              /* name inferred */
     /* 0x0C */ boost::shared_ptr<Weapon::WeaponBase> m_weapon; /* name inferred */
-    /* 0x14 */ Fn8040Vector3 m_position;                       /* name inferred */
+    /* 0x14 */ Vector3 m_position;                             /* name inferred */
     /* 0x20 */ UnkRotation3 m_rotation;                        /* name inferred */
     /* The frame counter's value at the last accepted shot attempt (see fn_801AAC90). */
     /* 0x2C */ u32 field_0x2C;

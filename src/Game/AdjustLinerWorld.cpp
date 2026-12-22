@@ -19,13 +19,13 @@ void AdjustLinerWorld::UnkSlot1(const UnkCameraModePoints_8000AA70 *, CameraMode
  * field_0x9C, each point independently, and the float after them (the z that fn_8000A610 returns
  * for each record) likewise, and stores the results in the record at 0x64. */
 void AdjustLinerWorld::UnkSlot2(CameraMode *mode, float) {
-    const Fn8040Vector3 &fromStart = field_0x30.m_start;
-    const Fn8040Vector3 &fromEnd = field_0x30.m_end;
+    const Vector3 &fromStart = field_0x30.m_start;
+    const Vector3 &fromEnd = field_0x30.m_end;
     float toValue = fn_8000A610(&mode->m_points).z;
     float fromValue = fn_8000A610(&field_0x30).z;
     float value = fromValue + (toValue - fromValue) * field_0x9C;
-    Fn8040Vector3 start(mode->m_points.m_start - fromStart);
-    Fn8040Vector3 end(mode->m_points.m_end - fromEnd);
+    Vector3 start(mode->m_points.m_start - fromStart);
+    Vector3 end(mode->m_points.m_end - fromEnd);
 
     fn_8040CE38(&start, field_0x9C);
     fn_8040CE38(&end, field_0x9C);

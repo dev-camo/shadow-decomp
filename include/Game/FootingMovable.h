@@ -210,12 +210,12 @@ class FootingMovable : public Gadget {
     /* 0x80 */ float m_timer; /* the remaining pause, in seconds */
     /* 0x84 */ SonicteamUSA::System::PathCtrl m_path;
     /* 0xDC */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_target;
-    /* 0xE4 */ Fn8040Vector3 m_start; /* the position ReadOwner read */
-    /* 0xF0 */ s32 m_comId;           /* the owner's com id (fn_800C9E50) */
-    /* 0xF4 */ int m_probeFlags[16];  /* the probe words that OnCommand keeps */
-    /* 0x134 */ u16 m_moveSound;      /* the sound id that UpdateSound requests */
+    /* 0xE4 */ Vector3 m_start;      /* the position ReadOwner read */
+    /* 0xF0 */ s32 m_comId;          /* the owner's com id (fn_800C9E50) */
+    /* 0xF4 */ int m_probeFlags[16]; /* the probe words that OnCommand keeps */
+    /* 0x134 */ u16 m_moveSound;     /* the sound id that UpdateSound requests */
     /* 0x138 */ UnkSoundHandle_801D3DC8 m_sound;
-    /* 0x154 */ Fn8040Vector3 m_lastPosition; /* the position at the last sound update */
+    /* 0x154 */ Vector3 m_lastPosition; /* the position at the last sound update */
     /* The time that the sync types add the float that the character info's field_0x60 points to
      * at every update; it starts at the float at 0x94 of lbl_8057D6A0. */
     /* 0x160 */ float m_syncTime;

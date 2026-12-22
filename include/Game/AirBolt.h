@@ -25,7 +25,7 @@ class AirBolt : public BirdBase {
      * position and its order-2 Euler angles (from transformed +Y and -Z axes) to rotation when
      * non-null. When either output is non-null, m_model->fn_802C8FC4(0) must return a valid matrix
      * pointer. */
-    virtual void GetPosition(Fn8040Vector3 *position, UnkRotation3 *rotation);
+    virtual void GetPosition(Vector3 *position, UnkRotation3 *rotation);
     /* Resets health/max-health to 20.0f, creates the model, runs BirdBase setup (fn_802CAD60),
      * clears field_0x9C and field_0xEC, and registers collision resources 0x53 and 0x54. */
     virtual void fn_801B634C();
@@ -87,7 +87,7 @@ class AirBolt : public BirdBase {
     static const char *s_name;
 
     /* 0x120 */ UnkBitFlags_80014E04 m_weaponFlags; /* name inferred; bit 0 = fire/lock-on input */
-    /* 0x124 */ Fn8040Matrix34 m_weaponMatrices[7]; /* name inferred; 0..5 muzzles, 6 base aim */
+    /* 0x124 */ Matrix34 m_weaponMatrices[7];       /* name inferred; 0..5 muzzles, 6 base aim */
     /* 0x274 */ boost::shared_ptr<Weapon::WeaponLockonBase> m_weapon; /* name inferred */
     /* 0x27C */ s32 m_weaponState; /* name inferred; 0, 1, 2, 100 */
     /* 0x280 */ float m_cooldown;  /* name inferred */

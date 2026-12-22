@@ -85,7 +85,7 @@ fn_800587A0(const boost::weak_ptr<CharaColliBase> *source) {
 
 static UnkResult_80051B58 fn_800582AC(int arg0,
                                       const boost::shared_ptr<Weapon::LockonTarget> &lockonTarget,
-                                      const Fn8040Vector3 *start, const Fn8040Vector3 *end,
+                                      const Vector3 *start, const Vector3 *end,
                                       const boost::shared_ptr<CharaColliAttack> &attack) {
     if (lockonTarget.get() != 0) {
         boost::shared_ptr<Target> target(lockonTarget->fn_80061050().lock());
@@ -141,8 +141,7 @@ static UnkResult_80051B58 fn_800582AC(int arg0,
     return fn_8005AFE4(arg0, start, end, attack);
 }
 
-static Fn8040Vector3 SteerDirection(const Fn8040Vector3 &curDir, const Fn8040Vector3 &targetDir,
-                                    float maxAngle);
+static Vector3 SteerDirection(const Vector3 &curDir, const Vector3 &targetDir, float maxAngle);
 
 namespace Weapon {
 namespace Bullet {
@@ -213,14 +212,13 @@ Homing::~Homing() {
 } // namespace Weapon
 
 /* Rotates curDir toward targetDir by at most maxAngle radians (name inferred). */
-static Fn8040Vector3 SteerDirection(const Fn8040Vector3 &curDir, const Fn8040Vector3 &targetDir,
-                                    float maxAngle) {
-    Fn8040Vector3 axis(fn_8040CEE8(fn_8040CFB8(curDir, targetDir)));
+static Vector3 SteerDirection(const Vector3 &curDir, const Vector3 &targetDir, float maxAngle) {
+    Vector3 axis(fn_8040CEE8(fn_8040CFB8(curDir, targetDir)));
     float angle = fn_80015D68(fn_8040CF90(fn_8040CEE8(curDir), fn_8040CEE8(targetDir)));
     if (angle < maxAngle) {
         return fn_8040CEE8(targetDir);
     }
-    Fn8040Matrix34 rot = fn_8040FD8C(axis, maxAngle);
+    Matrix34 rot = fn_8040FD8C(axis, maxAngle);
     return fn_8040CEE8(fn_8040B67C(rot, curDir));
 }
 
@@ -233,7 +231,7 @@ Weapon::Bullet::BulletPosition Homing::AdvanceMotion(const Weapon::Bullet::Bulle
     if (m_target.get() != 0 && m_target->fn_80061110()) {
         boost::shared_ptr<Target> target(m_target->fn_80061050().lock());
         if (target.get() != 0) {
-            Fn8040Vector3 targetPos(target->fn_801E73EC(&motion.position));
+            Vector3 targetPos(target->fn_801E73EC(&motion.position));
             next.velocity =
                 SteerDirection(motion.velocity, targetPos - motion.position, m_turnRate * dt);
             fn_8040CE74(&next.velocity);
@@ -316,7 +314,7 @@ void Homing::UpdateEffect() {
     boost::shared_ptr<EffectElement> effect(m_effect.lock());
     if (effect.get() != 0) {
         fn_80425E4C(effect.get(), m_motion.position);
-        Fn8040Vector3 rot(m_motion.rotation.x, m_motion.rotation.y, m_motion.rotation.z);
+        Vector3 rot(m_motion.rotation.x, m_motion.rotation.y, m_motion.rotation.z);
         fn_80425D94(effect.get(), rot);
     }
 }

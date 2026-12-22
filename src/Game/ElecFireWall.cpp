@@ -47,7 +47,7 @@ const char *ElecFireWall::s_name = "ElecFireWall";
 
 /* Three factors that ApplyScale multiplies by the "Scale" parameters before passing them to the
  * model (placeholder name; their meaning is unknown). */
-static Fn8040Vector3 lbl_80583B68(86.5f, 195.0f, 86.5f);
+static Vector3 lbl_80583B68(86.5f, 195.0f, 86.5f);
 
 ElecFireWall::ElecFireWall(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(parent, owner) {
     m_name = s_name;
@@ -186,7 +186,7 @@ void ElecFireWall::ApplyScale() {
     m_model->fn_801617D0(0, -2, lbl_80583B68.x * m_params.scaleX, scaledY,
                          lbl_80583B68.z * m_params.scaleZ);
 
-    Fn8040Vector3 offset(0.0f, scaledY + m_height, 0.0f);
+    Vector3 offset(0.0f, scaledY + m_height, 0.0f);
 
     m_model->fn_80161740(0, &offset, -2);
 }
@@ -199,7 +199,7 @@ bool ElecFireWall::IsCharInfoInRange() {
     if (nearest.get() != 0) {
         float rangeSquared = m_params.searchRange * m_params.searchRange;
 
-        const Fn8040Vector3 &offset = m_charInfo->m_position - nearest->m_position;
+        const Vector3 &offset = m_charInfo->m_position - nearest->m_position;
         return fn_8040CF2C(offset) <= rangeSquared;
     }
 
@@ -233,12 +233,12 @@ void ElecFireWall::CopyFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
 
 void ElecFireWall::UpdateModelMatrix() {
     if (m_model != 0) {
-        Fn8040Matrix34 matrix;
+        Matrix34 matrix;
 
         fn_8040C148(&matrix, &lbl_805E0720);
         fn_8040B59C(&matrix, m_charInfo->m_position);
 
-        Fn8040Vector3 offset(0.0f, m_height, 0.0f);
+        Vector3 offset(0.0f, m_height, 0.0f);
 
         fn_8040B59C(&matrix, offset);
         fn_8040B848(&matrix, m_charInfo->m_rotation.y);
@@ -253,7 +253,7 @@ void ElecFireWall::fn_801F6764(AttackCallbackParam &param) {
     fn_8040CE74(&param.field_0x34);
 
     if (param.field_0x4C == 0.0f) {
-        Fn8040Vector3 up(0.0f, 1.0f, 0.0f);
+        Vector3 up(0.0f, 1.0f, 0.0f);
 
         param.field_0x34 = up;
         param.field_0x4C = 1.0f;

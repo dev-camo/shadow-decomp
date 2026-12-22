@@ -12,7 +12,7 @@
 #include "layout_check.h"
 
 class CharCommand;
-struct Fn8040Vector3;
+struct Vector3;
 
 extern "C" {
 /* Sets command->m_flags |= 2 for command types 0x2-0x6, 0x101, 0x10B, 0x10D, 0x111-0x112,
@@ -21,7 +21,7 @@ extern "C" {
 void fn_8007C810(CharCommand *command);
 /* Tests whether position is valid for starting Chaos Control (signature inferred from
  * Player::Behavior::ChaosControl::fn_802EB530). */
-bool fn_80097050(const Fn8040Vector3 *position);
+bool fn_80097050(const Vector3 *position);
 }
 
 namespace Player {

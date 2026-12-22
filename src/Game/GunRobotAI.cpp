@@ -100,7 +100,7 @@ void EnemyAIState_GunRobotAI_WeaponAttack::Update() {
         }
         break;
     case 1: {
-        const Fn8040Vector3 *position = m_ai->fn_8017C3C8();
+        const Vector3 *position = m_ai->fn_8017C3C8();
         if (!m_ai->m_enemy->m_boundary.fn_801A68C0(*position)) {
             m_ai->fn_8019D428();
         } else if (m_ai->field_0x7C->fn_8019AD0C()) {

@@ -64,9 +64,9 @@ struct UnkEntryPart_801CFA4C {
     /* 0x00 */ UnkCameraModePoints_8000AA70 field_0x0;
     /* The start point's velocity at the last update (its change divided by dt; zero when dt is
      * near 0). */
-    /* 0x34 */ Fn8040Vector3 field_0x34;
+    /* 0x34 */ Vector3 field_0x34;
     /* The first vector of the unit's target information at the last update. */
-    /* 0x40 */ Fn8040Vector3 field_0x40;
+    /* 0x40 */ Vector3 field_0x40;
 };
 CHECK_OFFSETOF(UnkEntryPart_801CFA4C, field_0x34, 0x34);
 CHECK_OFFSETOF(UnkEntryPart_801CFA4C, field_0x40, 0x40);
@@ -115,8 +115,8 @@ class CameraManagerUnit {
     /* 0x08 */ UnkCameraModePoints_8000AA70 field_0x8;
     /* The matrix that fn_8000F654 transforms positions with before projecting them (fn_8000F808
      * returns its address). */
-    /* 0x3C */ Fn8040Matrix34 field_0x3C;
-    /* 0x6C */ Fn8040Matrix34 field_0x6C;
+    /* 0x3C */ Matrix34 field_0x3C;
+    /* 0x6C */ Matrix34 field_0x6C;
     /* Passed to fn_8000A3BC by fn_80093F74. */
     /* 0x9C */ UnkCameraModePoints_8000AA70 field_0x9C;
     /* Cleared by the constructor; while it is 0, fn_80270618 also copies the new points to
@@ -161,8 +161,7 @@ void fn_8000D8EC(UnkManager_80009548 *manager, float value, int arg2, int index)
  * mode's start and end points (fn_8000DAB8, through fn_8000A5D4), pass value to fn_8000DAB0
  * (fn_8000DA24) or set its view angle (fn_8000D988, through fn_8000A3F0) (behaviour from their
  * bodies). */
-void fn_8000DAB8(UnkManager_80009548 *manager, const Fn8040Vector3 *start, const Fn8040Vector3 *end,
-                 int index);
+void fn_8000DAB8(UnkManager_80009548 *manager, const Vector3 *start, const Vector3 *end, int index);
 void fn_8000DA24(UnkManager_80009548 *manager, int index, float value);
 void fn_8000D988(UnkManager_80009548 *manager, int index, float angle);
 /* Replace the shake on the live entry at index with one created by CameraShake::fn_8000D728. */
@@ -193,15 +192,14 @@ inline UnkCameraModePoints_8000AA70 *fn_80009370(UnkManager_80009548 *manager, i
  * index from 0 to 4, or -1 for a scale of 1. The divisions are not checked: z, the tangents and
  * the scale must be nonzero. EnemyBaseAI's slot 0x1C tests whether a result lies within -1 to 1
  * in x and y and not above 0 in z. */
-Fn8040Vector3 fn_8000F57C(const UnkCameraModePoints_8000AA70 *view, const Fn8040Vector3 *position,
-                          int arg2);
+Vector3 fn_8000F57C(const UnkCameraModePoints_8000AA70 *view, const Vector3 *position, int arg2);
 /* Returns the angles that fn_8000A610 computes from the entry with the given index (behaviour
  * inferred). The BDTrue and HINTRING gadgets use them as rotation angles. */
 UnkRotation3 fn_80109B80(UnkManager_80009548 *manager, int index);
 /* Returns the address of the start point of the entry's points record, 0x8 bytes into the entry
  * with the given index (behaviour inferred from its body). BDHologram and RainEffect pass 0 for
  * index. */
-Fn8040Vector3 *fn_80010244(UnkManager_80009548 *manager, int index);
+Vector3 *fn_80010244(UnkManager_80009548 *manager, int index);
 /* Returns angles whose x and y come from the direction of the difference of the record's start and
  * end points, and whose z is its float at 0x18, copied unchanged (behaviour inferred from its body).
  * The record type is inferred: the function reads exactly those three members, and every caller
@@ -210,7 +208,7 @@ UnkRotation3 fn_8000A610(const UnkCameraModePoints_8000AA70 *points);
 /* Returns the address of the end point of the entry's points record, 0x14 bytes into the entry
  * with the given index (behaviour inferred from its body). RainEffect passes 0 for index and subtracts the translation of the
  * entry's matrix at 0x6C from the vector. */
-Fn8040Vector3 *fn_800101F8(UnkManager_80009548 *manager, int index);
+Vector3 *fn_800101F8(UnkManager_80009548 *manager, int index);
 /* Returns the pointer at 0xF4 of the entry with the given index (behaviour from its body). It lies
  * among PJSCamera::CameraModeFixEye's functions. The UnkSlot1 of CameraModeFixEye2,
  * CameraModeFixLook and CameraModeFixLook2 (0x801C0D18, 0x801C116C, 0x801C1434), fn_801C4594
@@ -249,24 +247,24 @@ void fn_8000D1E0(UnkManager_80009548 *manager, PJSCamera::PJSCameraFactory *fact
  * name a live entry and map to an active screen through fn_80271D8C (0 to 4; slot 1 in split mode
  * 0 gives -1, which cannot index the rectangle table). The divisions are not checked, and
  * coordinates are not clipped and can fall outside the rectangle. */
-Fn8040Vector3 fn_8000F654(const Fn8040Vector3 &position, int index);
+Vector3 fn_8000F654(const Vector3 &position, int index);
 /* Return the addresses of the view angles of the points record (0x24 into the entry with the
  * given index) and of the matrix at 0x3C (behaviour from their bodies). Like GetEntryMatrix they
  * return the address after the looked-up entry's temporary is destroyed, so the entry must stay
  * alive through another reference while the caller uses it. */
-Fn8040Vector2 *fn_8000F7BC(UnkManager_80009548 *manager, int index);
-Fn8040Matrix34 *fn_8000F808(UnkManager_80009548 *manager, int index);
+Vector2 *fn_8000F7BC(UnkManager_80009548 *manager, int index);
+Matrix34 *fn_8000F808(UnkManager_80009548 *manager, int index);
 /* Converts position, in coordinates from -1 to 1, to a point in the rectangle of the given
  * screen (behaviour from its body). screen must be from 0 to 4. Coordinates are not clipped and
  * can fall outside the rectangle (truncation can bring a point just outside back to the edge);
  * the scaled offsets are converted to int, so they and their sums with the rectangle's origin
  * must fit in an int. */
-UnkPoint_80272EDC fn_8000F4A0(const Fn8040Vector2 &position, int screen);
+UnkPoint_80272EDC fn_8000F4A0(const Vector2 &position, int screen);
 }
 
 /* The matrix of the entry with the given index (name inferred; an inline function: other code
  * calls its out-of-line copy at 0x800D4E3C). */
-inline Fn8040Matrix34 *GetEntryMatrix(UnkManager_80009548 *manager, int index) {
+inline Matrix34 *GetEntryMatrix(UnkManager_80009548 *manager, int index) {
     /* The original returns the address after the temporary is destroyed, so it relies on the
      * manager holding another reference to the entry. */
     SonicteamUSA::System::Camera::CameraManagerUnit *entry = fn_8000D0F0(manager, index).get();

@@ -44,8 +44,8 @@ void CharaColliBase::UnkSlot2(u32 selector) {
 /* The new range gets no owner yet (an empty weak pointer made from g_emptyOwner). An allocation
  * failure returns null. desc must not be null (unchecked). */
 Range::RangeBase *CharaColliBase::fn_80037668(const UnkRangeDesc_80037668 *desc,
-                                              const Fn8040Vector3 &position,
-                                              const UnkRotation3 &rotation, int arg3) {
+                                              const Vector3 &position, const UnkRotation3 &rotation,
+                                              int arg3) {
     switch (desc->shape.kind) {
     case 0:
         return new Range::RangeSphere(*desc, &position, g_emptyOwner);
@@ -97,7 +97,7 @@ void CharaColliBase::SetSize(float x, u32 selector, float y, float z) {
     field_0x29 = 1;
 }
 
-Fn8040Vector3 CharaColliBase::UnkSlot6(u32 selector) {
+Vector3 CharaColliBase::UnkSlot6(u32 selector) {
     Range::RangeBase *range;
     if (selector == -2) {
         range = UnkSlot8(0);
@@ -110,7 +110,7 @@ Fn8040Vector3 CharaColliBase::UnkSlot6(u32 selector) {
     return lbl_805E07A0;
 }
 
-void CharaColliBase::UnkSlot17(const Fn8040Vector3 *vector, u32 selector) {
+void CharaColliBase::UnkSlot17(const Vector3 *vector, u32 selector) {
     if (selector == -2) {
         UnkSlot8(0)->UnkSlot5(vector);
     } else {

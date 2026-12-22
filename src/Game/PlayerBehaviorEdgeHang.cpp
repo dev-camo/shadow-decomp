@@ -189,7 +189,7 @@ void EdgeHang::fn_8007F318(float dt) {
 }
 
 void EdgeHang::fn_8007F228(CharaColliMoveArgs &args) {
-    Fn8040Matrix34 mat(fn_8040B034(args.field_0xC.field_0x0));
+    Matrix34 mat(fn_8040B034(args.field_0xC.field_0x0));
     mat = fn_8040FFBC(mat, &args.field_0xC.field_0xC, args.field_0xC.field_0x18);
     mat = fn_8040FEBC(&mat, &args.field_0x28.field_0xC, args.field_0x28.field_0x18);
     fn_8040B59C(&mat, fn_80016284(args.field_0x28.field_0x0));
@@ -199,7 +199,7 @@ void EdgeHang::fn_8007F228(CharaColliMoveArgs &args) {
 }
 
 void EdgeHang::fn_8007F11C(float dt) {
-    Fn8040Vector3 targetPos;
+    Vector3 targetPos;
     targetPos =
         (m_edgePos + m_player->field_0xF4 * s_hangUpOffset) + m_edgeNormal * s_hangNormalOffset;
     float t = 15.0f * dt;

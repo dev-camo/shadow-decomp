@@ -150,11 +150,11 @@ class WalkerModelImpl {
     }
 
     /* The model is not checked for null here. */
-    Fn8040Matrix34 *GetMatrix(int index) {
+    Matrix34 *GetMatrix(int index) {
         return m_model->fn_8022EEE8(index);
     }
 
-    void SetTransform(const Fn8040Vector3 *position, const UnkRotation3 *rotation) {
+    void SetTransform(const Vector3 *position, const UnkRotation3 *rotation) {
         if (m_model != 0) {
             m_model->fn_8022EF78(position, rotation);
         }
@@ -434,11 +434,11 @@ void WalkerModel::fn_8020E274(float dt) {
     m_impl->Update(dt);
 }
 
-void WalkerModel::fn_8020E22C(const Fn8040Vector3 *position, const UnkRotation3 *rotation) {
+void WalkerModel::fn_8020E22C(const Vector3 *position, const UnkRotation3 *rotation) {
     m_impl->SetTransform(position, rotation);
 }
 
-Fn8040Matrix34 *WalkerModel::fn_8020E1F4(int index) {
+Matrix34 *WalkerModel::fn_8020E1F4(int index) {
     return m_impl->GetMatrix(index);
 }
 

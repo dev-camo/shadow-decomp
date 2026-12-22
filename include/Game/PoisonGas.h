@@ -65,7 +65,7 @@ class PoisonGas : public Gadget {
     /* 0 after construction or a reset, 1 waiting, 2 finishing (inferred). */
     /* 0x50 */ s32 m_state;
     /* The parameters "scale X", "scale Y" and "scale Z"; nothing in this file reads them. */
-    /* 0x54 */ Fn8040Vector3 m_scale;
+    /* 0x54 */ Vector3 m_scale;
     /* The owner's com id (fn_800C9E60); nothing in this file reads it. */
     /* 0x60 */ u8 m_comId;
 };

@@ -11,7 +11,7 @@ namespace System {
 /* DebugDispCapsule (class name from RTTI): a debug capsule that fn_802E0C88 creates and queues. */
 class DebugDispCapsule : public DebugDispBase {
   public:
-    DebugDispCapsule(const Fn8040Vector3 *center, const UnkRotation3 *rotation,
+    DebugDispCapsule(const Vector3 *center, const UnkRotation3 *rotation,
                      const UnkDebugColor_802E0E84 &color, int order, float halfLength,
                      float radius);
     virtual void Draw();
@@ -24,8 +24,8 @@ class DebugDispCapsule : public DebugDispBase {
      * halfLength along z (part roles inferred from the transforms). rotation must not be null, and
      * the capsule clump lbl_805F06E8 must be loaded with a live, writable parent frame that has a
      * child with three children: Render writes to those frames without checking any of them. */
-    void Render(const Fn8040Vector3 &center, float halfLength, float radius,
-                const UnkRotation3 *rotation, const UnkDebugColor_802E0E84 &color, int order);
+    void Render(const Vector3 &center, float halfLength, float radius, const UnkRotation3 *rotation,
+                const UnkDebugColor_802E0E84 &color, int order);
 
     /* 0x08 */ UnkCapsule_80030A5C m_capsule;
     /* The rotation order passed to fn_8001E070. */

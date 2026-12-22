@@ -61,7 +61,7 @@ void UnkBossTargetImpl_8017B218::Update(float arg) {
 
         for (it = m_targets.Begin(), record = m_param->field_0x4->field_0x18; it != m_targets.End();
              it++, record++) {
-            Fn8040Matrix34 matrix;
+            Matrix34 matrix;
 
             fn_80016370(&matrix, &fn_80415E70(m_param->field_0x3C, record->field_0x4)->matrix);
             fn_800CCE38((*it).get(), fn_8040B67C(matrix, *record->field_0x8));

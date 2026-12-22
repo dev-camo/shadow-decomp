@@ -117,11 +117,11 @@ class RollCircle : public Gadget {
 
     static const char *s_name;
 
-    /* 0x30 */ Fn8040Vector3 m_position;
+    /* 0x30 */ Vector3 m_position;
     /* 0x3C */ UnkRotation3 m_rotation;
     /* The offset of the object with angle 0 from the position; the update turns it about the y axis
      * at the circle speed. */
-    /* 0x48 */ Fn8040Vector3 m_offset;
+    /* 0x48 */ Vector3 m_offset;
     /* The rotation that every object's character info takes; the update turns it at the objects'
      * angular speeds. */
     /* 0x54 */ UnkRotation3 m_objRotation;

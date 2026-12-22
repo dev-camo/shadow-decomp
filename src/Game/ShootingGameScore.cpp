@@ -214,7 +214,7 @@ void Score::CopyFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
 }
 
 void Score::UpdateModelMatrix() {
-    Fn8040Matrix34 matrix;
+    Matrix34 matrix;
 
     fn_8015CEA0(m_charInfo.get(), &matrix);
     m_model->fn_801633DC(&matrix);

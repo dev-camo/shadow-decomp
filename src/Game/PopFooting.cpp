@@ -71,7 +71,7 @@ class SetPopFooting : public Gadget {
     /* 0x5C */ s32 m_state;
     /* 0x60 */ s32 m_loadedModelIndex; /* the model number the models were loaded with */
     /* 0x64 */ float m_timer;
-    /* 0x68 */ Fn8040Vector3 m_position;
+    /* 0x68 */ Vector3 m_position;
     /* 0x74 */ float m_height; /* offset from m_position: 0 out, -s_hiddenDepth hidden */
     /* Bit 0 is set while the footing is in motion and plays the sound. */
     /* 0x78 */ UnkBitFlags_80014E04 m_flags;
@@ -203,8 +203,8 @@ void SetPopFooting::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
 }
 
 void SetPopFooting::UpdateModelMatrices() {
-    Fn8040Matrix34 matrix;
-    Fn8040Matrix34 matrix2;
+    Matrix34 matrix;
+    Matrix34 matrix2;
 
     if (m_model.get() != 0) {
         fn_8015CEA0(m_charInfo.get(), &matrix);
@@ -217,8 +217,8 @@ void SetPopFooting::UpdateModelMatrices() {
 }
 
 void SetPopFooting::UpdateCharInfoPosition() {
-    Fn8040Vector3 offset(0.0f, 0.0f, m_height);
-    Fn8040Matrix34 rotation;
+    Vector3 offset(0.0f, 0.0f, m_height);
+    Matrix34 rotation;
 
     fn_8040B6F8(&rotation);
     fn_8040B848(&rotation, m_charInfo->m_rotation.y);

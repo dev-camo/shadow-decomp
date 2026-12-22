@@ -118,7 +118,7 @@ void FirstMeet::OnUpdate(SonicteamUSA::System::Camera::CameraModeUser::UpdateEve
 
 void FirstMeet::fn_801FBF00() {
     if (m_motion != 0) {
-        Fn8040Matrix34 matrix = fn_8040B034(m_npc->m_position);
+        Matrix34 matrix = fn_8040B034(m_npc->m_position);
         matrix *= m_npc->field_0x1E4;
         fn_8040B848(&matrix, m_npc->m_rotation.y);
         fn_8040B884(&matrix, m_npc->m_rotation.x);

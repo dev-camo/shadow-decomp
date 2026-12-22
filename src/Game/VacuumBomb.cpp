@@ -40,21 +40,21 @@ class Bomb : public VacuumObject {
     /* Sets bit 1 of the flags returned by fn_802380B8 and hands owner, m_model, m_kind, position,
      * current rotation angles, velocity (required non-null initial velocity vector), lbl_805EFEE8,
      * and s_scale to fn_8033ED10. */
-    virtual void fn_80238184(const Fn8040Vector3 *velocity);
+    virtual void fn_80238184(const Vector3 *velocity);
     /* Returns VacuumObject's matrix (fn_80237F10) translated by (0, 0, 5) in its local frame. */
-    virtual Fn8040Matrix34 fn_80237EE4();
+    virtual Matrix34 fn_80237EE4();
 
     /* Places m_model (when non-null) at fn_802382B0(), rotated by ApplyRotation and scaled by
      * s_scale (name inferred). */
     void UpdateModelMatrix();
     /* Applies the object's rotation (y, x, z) followed by m_spin about x (name inferred). */
-    void ApplyRotation(Fn8040Matrix34 *matrix);
+    void ApplyRotation(Matrix34 *matrix);
     /* Selects the dominant axis for m_forward and orthogonal m_up from the offset to
      * fn_80238000() (name inferred). */
     void ChooseAxes();
 
-    /* 0x08 */ Fn8040Vector3 m_forward;
-    /* 0x14 */ Fn8040Vector3 m_up;
+    /* 0x08 */ Vector3 m_forward;
+    /* 0x14 */ Vector3 m_up;
     /* 0x20 */ UnkRotation3 m_rotation;
     /* 0x2C */ boost::shared_ptr<GadgetModelInfo> m_model;
     /* 0x34 */ s32 m_kind;
@@ -79,7 +79,7 @@ void Bomb::Update(float dt) {
     VacuumObject::Update(dt);
 
     float progress = fn_8023800C();
-    Fn8040Matrix34 *matrix = fn_80238000();
+    Matrix34 *matrix = fn_80238000();
     UnkRotation3 targetRotation =
         fn_8040F364(fn_8040B618(*matrix, m_forward), fn_8040B618(*matrix, m_up));
     UnkRotation3 rotation(0.0f, 0.0f, 0.0f);
@@ -108,10 +108,10 @@ void Bomb::Update(float dt) {
     }
 }
 
-void Bomb::fn_80238184(const Fn8040Vector3 *velocity) {
+void Bomb::fn_80238184(const Vector3 *velocity) {
     fn_802380B8()->Set(1);
 
-    Fn8040Matrix34 matrix;
+    Matrix34 matrix;
 
     fn_8040C148(&matrix, &lbl_805E0720);
     ApplyRotation(&matrix);
@@ -124,16 +124,16 @@ void Bomb::fn_80238184(const Fn8040Vector3 *velocity) {
                 s_scale);
 }
 
-Fn8040Matrix34 Bomb::fn_80237EE4() {
-    Fn8040Matrix34 matrix = fn_80237F10();
-    Fn8040Vector3 offset(0.0f, 0.0f, 5.0f);
+Matrix34 Bomb::fn_80237EE4() {
+    Matrix34 matrix = fn_80237F10();
+    Vector3 offset(0.0f, 0.0f, 5.0f);
 
     fn_8040B59C(&matrix, offset);
     return matrix;
 }
 
 void Bomb::ChooseAxes() {
-    Fn8040Matrix34 *matrix = fn_80238000();
+    Matrix34 *matrix = fn_80238000();
 
     m_forward = fn_802382B0() - fn_8040FB08(matrix);
     m_forward = fn_8040D0AC(m_forward, -m_rotation.y);
@@ -146,14 +146,14 @@ void Bomb::ChooseAxes() {
 
     if (x > y) {
         if (z > x) {
-            m_forward = Fn8040Vector3(0.0f, 0.0f, m_forward.z >= 0.0f ? 1.0f : -1.0f);
+            m_forward = Vector3(0.0f, 0.0f, m_forward.z >= 0.0f ? 1.0f : -1.0f);
         } else {
-            m_forward = Fn8040Vector3(m_forward.x >= 0.0f ? 1.0f : -1.0f, 0.0f, 0.0f);
+            m_forward = Vector3(m_forward.x >= 0.0f ? 1.0f : -1.0f, 0.0f, 0.0f);
         }
     } else if (z > y) {
-        m_forward = Fn8040Vector3(0.0f, 0.0f, m_forward.z >= 0.0f ? 1.0f : -1.0f);
+        m_forward = Vector3(0.0f, 0.0f, m_forward.z >= 0.0f ? 1.0f : -1.0f);
     } else {
-        m_forward = Fn8040Vector3(0.0f, m_forward.y >= 0.0f ? 1.0f : -1.0f, 0.0f);
+        m_forward = Vector3(0.0f, m_forward.y >= 0.0f ? 1.0f : -1.0f, 0.0f);
     }
 
     m_up.x = m_forward.y;
@@ -161,7 +161,7 @@ void Bomb::ChooseAxes() {
     m_up.z = m_forward.x;
 }
 
-void Bomb::ApplyRotation(Fn8040Matrix34 *matrix) {
+void Bomb::ApplyRotation(Matrix34 *matrix) {
     UnkRotation3 rotation = fn_80238248();
 
     fn_8040B848(matrix, rotation.y);
@@ -172,11 +172,11 @@ void Bomb::ApplyRotation(Fn8040Matrix34 *matrix) {
 
 void Bomb::UpdateModelMatrix() {
     if (m_model.get() != 0) {
-        Fn8040Vector3 position = fn_802382B0();
+        Vector3 position = fn_802382B0();
         /* The original fetches the rotation here as well and leaves it unused (0x8033F388);
          * ApplyRotation fetches it again. */
         UnkRotation3 rotation = fn_80238248();
-        Fn8040Matrix34 matrix(fn_8040B034(position));
+        Matrix34 matrix(fn_8040B034(position));
         ApplyRotation(&matrix);
         fn_8040B720(&matrix, s_scale, s_scale, s_scale);
         m_model->fn_801633DC(&matrix);
@@ -186,7 +186,7 @@ void Bomb::UpdateModelMatrix() {
 } // namespace VacuumBomb
 
 void fn_8033F0F8(CharCommand *command, const boost::shared_ptr<GadgetModelInfo> &model, int arg2,
-                 const Fn8040Vector3 *position, const UnkRotation3 *rotation) {
+                 const Vector3 *position, const UnkRotation3 *rotation) {
     VacuumBomb::Bomb *bomb =
         new VacuumBomb::Bomb(static_cast<VacuumCommand *>(command), model, arg2);
     boost::shared_ptr<VacuumObject> object = boost::shared_ptr<VacuumObject>(bomb);

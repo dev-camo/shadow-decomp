@@ -86,7 +86,7 @@ class Cream : public Gadget {
 
     static const char *s_name;
 
-    /* 0x30 */ Fn8040Vector3 m_position; /* the owner's position */
+    /* 0x30 */ Vector3 m_position; /* the owner's position */
     /* 0x3C */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x44 */ boost::shared_ptr<Target> m_object;
     /* 0x4C */ boost::shared_ptr<GiMissionTarget> m_object2;
@@ -229,7 +229,7 @@ void Cream::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
 }
 
 void Cream::UpdateModelMatrix() {
-    Fn8040Matrix34 matrix;
+    Matrix34 matrix;
 
     fn_8040C148(&matrix, &lbl_805E0720);
     fn_8040B59C(&matrix, m_position);
@@ -239,9 +239,9 @@ void Cream::UpdateModelMatrix() {
     fn_800CCE38(m_object.get(), m_charInfo->m_position);
 
     if (m_object2.get() != 0) {
-        Fn8040Vector3 above(0.0f, s_object2Height.value, 0.0f);
+        Vector3 above(0.0f, s_object2Height.value, 0.0f);
 
-        const Fn8040Vector3 &object2Position = above + m_charInfo->m_position;
+        const Vector3 &object2Position = above + m_charInfo->m_position;
         fn_802B44C8(m_object2.get(), &object2Position);
     }
 }

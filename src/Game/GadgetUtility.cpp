@@ -33,12 +33,11 @@
 #include "rw/rwcore.h"
 
 extern "C" {
-boost::weak_ptr<Vibration::RequestHandle> fn_8034DD9C(int kind, const Fn8040Vector3 *position,
-                                                      int arg2);
+boost::weak_ptr<Vibration::RequestHandle> fn_8034DD9C(int kind, const Vector3 *position, int arg2);
 }
 
 struct UnkFrameLtmSearch_80169EF0 {
-    /* 0x00 */ Fn8040Matrix34 *matrix;
+    /* 0x00 */ Matrix34 *matrix;
     /* 0x04 */ int partId;
     /* 0x08 */ int frameId;
     /* 0x0C */ bool found;
@@ -91,7 +90,7 @@ extern "C" UnkModelPart_8015FA78 *fn_80169F5C(UnkModelPart_8015FA78 *part, void 
                 if (frame != 0) {
                     RwMatrix *ltm = RwFrameGetLTM(frame);
                     if (ltm != 0) {
-                        Fn8040Matrix34 *dst = search->matrix;
+                        Matrix34 *dst = search->matrix;
                         dst->values[0][0] = ltm->right.x;
                         dst->values[0][1] = ltm->up.x;
                         dst->values[0][2] = ltm->at.x;
@@ -114,8 +113,8 @@ extern "C" UnkModelPart_8015FA78 *fn_80169F5C(UnkModelPart_8015FA78 *part, void 
     return part;
 }
 
-extern "C" bool fn_80169EF0(Fn8040Matrix34 *matrix, boost::shared_ptr<GadgetModelInfo> model,
-                            int partId, int frameId) {
+extern "C" bool fn_80169EF0(Matrix34 *matrix, boost::shared_ptr<GadgetModelInfo> model, int partId,
+                            int frameId) {
     UnkFrameLtmSearch_80169EF0 search = {0, 0, 0, false};
     search.matrix = matrix;
     search.partId = partId;
@@ -154,7 +153,7 @@ extern "C" bool fn_80169CD0(void) {
     return false;
 }
 
-extern "C" bool fn_80169BE4(const Fn8040Vector3 *position, float squaredDistance) {
+extern "C" bool fn_80169BE4(const Vector3 *position, float squaredDistance) {
     if (lbl_8057D6A0.field_0xA8.field_0xA != 0) {
         bool outOfRange = true;
         if (fn_8040CF2C(*fn_80010244(UnkManager_80009548::Instance(), 0) - *position) <
@@ -178,7 +177,7 @@ fn_80169BB0(const boost::weak_ptr<CharInfo> &target, int kind) {
 }
 
 extern "C" boost::weak_ptr<Vibration::RequestHandle> fn_80169B80(int kind,
-                                                                 const Fn8040Vector3 *position) {
+                                                                 const Vector3 *position) {
     return fn_8034DE08(kind, position, -2);
 }
 
@@ -189,12 +188,12 @@ fn_80169B4C(const boost::weak_ptr<CharInfo> &target, int kind) {
 }
 
 extern "C" boost::weak_ptr<Vibration::RequestHandle> fn_80169B1C(int kind,
-                                                                 const Fn8040Vector3 *position) {
+                                                                 const Vector3 *position) {
     return fn_8034DD9C(kind, position, -2);
 }
 
 extern "C" boost::weak_ptr<Vibration::RequestHandle> fn_80169AEC(int kind, float arg1,
-                                                                 const Fn8040Vector3 *position) {
+                                                                 const Vector3 *position) {
     return fn_8034DD24(kind, arg1, position, -2);
 }
 

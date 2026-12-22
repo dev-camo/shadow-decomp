@@ -25,8 +25,8 @@ class ElecSecurityCode {
     /* The generator passes 0 as splitSide; a code that splits passes 1 and 2. rotation is a
      * reference: a splitting code passes fn_8040F760's result temporary directly, evaluated after
      * the allocation. */
-    ElecSecurityCode(s32 type, const Fn8040Vector3 &position, ElecSecurityCodeGenerator *generator,
-                     const Fn8040Vector2 &rotation, s32 splitSide);
+    ElecSecurityCode(s32 type, const Vector3 &position, ElecSecurityCodeGenerator *generator,
+                     const Vector2 &rotation, s32 splitSide);
     ~ElecSecurityCode();
     /* Advances the code by dt; false once it is done (behaviour inferred from the generator, which
      * then deletes it). */
@@ -75,7 +75,7 @@ class ElecSecurityCode {
      * to state 1. */
     /* 0x01C */ float m_time;
     /* Grows from (0, 3, 0) to (1, 1, 1) in state 0. */
-    /* 0x020 */ Fn8040Vector3 m_scale;
+    /* 0x020 */ Vector3 m_scale;
     /* The frames of the type's model parts and copies of their matrices, taken when they are
      * found; RotateParts turns each by its angle and applies the copy after it. */
     /* 0x02C */ RwFrame *m_partFrames[3];
@@ -85,7 +85,7 @@ class ElecSecurityCode {
      * generator's list and assigns the generator's field_0x3C. */
     /* 0x104 */ ElecSecurityCodeGenerator *m_generator;
     /* The pitch and the yaw that the code moves along (inferred). */
-    /* 0x108 */ Fn8040Vector2 m_rotation;
+    /* 0x108 */ Vector2 m_rotation;
     /* 0x110 */ boost::weak_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> m_attack;
     /* 0x118 */ s32 m_splitSide; /* 1 or 2 for the side MoveApart heads to, 0 for none */
 };

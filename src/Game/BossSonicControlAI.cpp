@@ -164,8 +164,8 @@ void ControlAI::fn_80294BF0(float dt) {
 void ControlAI::fn_80294AD8(float) {
     if (!m_work->m_target.expired()) {
         boost::shared_ptr<CharInfo> target = m_work->m_target.lock();
-        Fn8040Vector3 toTarget(target->m_position - m_npc->m_position);
-        Fn8040Vector3 forward(fn_800796DC(m_npc.get()));
+        Vector3 toTarget(target->m_position - m_npc->m_position);
+        Vector3 forward(fn_800796DC(m_npc.get()));
         toTarget.y = 0.0f;
         fn_8040CE74(&toTarget);
         if (fn_8040CF90(forward, toTarget) < 0.94f) {
@@ -175,7 +175,7 @@ void ControlAI::fn_80294AD8(float) {
 }
 
 void ControlAI::fn_802949EC() {
-    Fn8040Vector3 direction(m_work->field_0x30 - m_npc->m_position);
+    Vector3 direction(m_work->field_0x30 - m_npc->m_position);
     direction.y = 0.0f;
     float distance = fn_8040CF50(direction);
     fn_8040CE74(&direction);

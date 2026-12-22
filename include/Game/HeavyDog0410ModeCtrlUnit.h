@@ -207,16 +207,16 @@ class HeavyDog0410ModeCtrlUnit_ATK_MINE : public HeavyDog0410CtrlUnit {
          * field_0x11C. fn_8040CEE8 gives the zero vector for a difference shorter than 1e-6, so
          * minePoint is then node 4010's translation and mineVector has no horizontal part before
          * field_0x11C is added. */
-        Fn8040Matrix34 matrix;
+        Matrix34 matrix;
         MotionTransform *transform = fn_80415E70(m_heavyDog0410Param->field_0x3C, 4500);
         fn_80016370(&matrix, &transform->matrix);
-        Fn8040Vector3 nodePosition4500 = fn_8040FB08(&matrix);
+        Vector3 nodePosition4500 = fn_8040FB08(&matrix);
         transform = fn_80415E70(m_heavyDog0410Param->field_0x3C, 4010);
         fn_80016370(&matrix, &transform->matrix);
-        Fn8040Vector3 nodePosition4010 = fn_8040FB08(&matrix);
-        Fn8040Vector3 minePoint = m_heavyDog0410Param->field_0x194 - nodePosition4010;
+        Vector3 nodePosition4010 = fn_8040FB08(&matrix);
+        Vector3 minePoint = m_heavyDog0410Param->field_0x194 - nodePosition4010;
         minePoint = fn_8040CEE8(minePoint) * m_heavyDog0410Param->field_0x1DC + nodePosition4010;
-        Fn8040Vector3 mineVector = m_heavyDog0410Param->field_0x194 - nodePosition4010;
+        Vector3 mineVector = m_heavyDog0410Param->field_0x194 - nodePosition4010;
         mineVector.y = 0.0f;
         mineVector = fn_8040CEE8(mineVector) * m_heavyDog0410Param->field_0x1E0;
         mineVector.y = m_heavyDog0410Param->field_0x1E4;

@@ -20,9 +20,8 @@ extern "C" {
  * Behaviour and signature inferred from the body (USA (GUPE8P) 0x8033ED10) and its caller in
  * Game/VacuumBomb.cpp. */
 void fn_8033ED10(const boost::weak_ptr<CharInfo> &owner,
-                 const boost::shared_ptr<GadgetModelInfo> &model, int kind,
-                 const Fn8040Vector3 &position, const UnkRotation3 *angles,
-                 const Fn8040Vector3 *velocity, float spin, float scale);
+                 const boost::shared_ptr<GadgetModelInfo> &model, int kind, const Vector3 &position,
+                 const UnkRotation3 *angles, const Vector3 *velocity, float spin, float scale);
 }
 
 #endif

@@ -33,8 +33,8 @@ using Sonicteam::System::Geometry::Line;
 
 /* Places position on the way from start by delta, eased with a half cosine over the duration; at
  * the end once the time reaches the duration or the duration is 0 (name inferred). */
-static void ApplyMove(Fn8040Vector3 *position, const Fn8040Vector3 *start,
-                      const Fn8040Vector3 *delta, float time, float duration) {
+static void ApplyMove(Vector3 *position, const Vector3 *start, const Vector3 *delta, float time,
+                      float duration) {
     if (time >= duration || duration == 0.0f) {
         *position = *start + *delta;
     } else {
@@ -46,7 +46,7 @@ static void ApplyMove(Fn8040Vector3 *position, const Fn8040Vector3 *start,
 
 /* Places position at base, raised by half the height times the sine of the time over the period
  * (scaled to half a turn); just at base when the period is about 0 (name inferred). */
-static void ApplyHover(Fn8040Vector3 *position, const Fn8040Vector3 *base, float height, float time,
+static void ApplyHover(Vector3 *position, const Vector3 *base, float height, float time,
                        float period) {
     if (fn_8000A950(period)) {
         *position = *base;
@@ -213,7 +213,7 @@ void FootingBreak::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
     FootingBreakParams previous = m_params;
     u8 previousComId = m_comId;
 
-    Fn8040Vector3 previousPosition = m_charInfo->m_position;
+    Vector3 previousPosition = m_charInfo->m_position;
     ReadOwner(owner);
     if (memcmp(&previous, &m_params, sizeof(m_params)) != 0 || previousComId != m_comId ||
         !fn_8000AD08(&previousPosition, &m_charInfo->m_position)) {
@@ -228,13 +228,13 @@ void FootingBreak::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
      * the position (behaviour inferred). */
 
     Line moveLine(m_charInfo->m_position,
-                  m_charInfo->m_position + Fn8040Vector3(m_params.moveLengthX, m_params.moveLengthY,
-                                                         m_params.moveLengthZ));
+                  m_charInfo->m_position +
+                      Vector3(m_params.moveLengthX, m_params.moveLengthY, m_params.moveLengthZ));
 
     fn_802E0AA0(moveLine, lbl_805F06D8, 5.0f);
 
-    Fn8040Vector3 hoverLow = m_charInfo->m_position;
-    Fn8040Vector3 hoverHigh = m_charInfo->m_position;
+    Vector3 hoverLow = m_charInfo->m_position;
+    Vector3 hoverHigh = m_charInfo->m_position;
     hoverLow.y -= 0.5f * m_params.hoverLength;
     hoverHigh.y = hoverLow.y + 0.5f * m_params.hoverLength;
 
@@ -251,7 +251,7 @@ void FootingBreak::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
 }
 
 void FootingBreak::UpdateModelMatrix() {
-    Fn8040Matrix34 matrix;
+    Matrix34 matrix;
 
     fn_8040C148(&matrix, &lbl_805E0720);
     fn_8040B59C(&matrix, m_charInfo->m_position);
@@ -262,7 +262,7 @@ void FootingBreak::UpdateModelMatrix() {
 }
 
 void FootingBreak::UpdateModel2Matrix() {
-    Fn8040Matrix34 matrix;
+    Matrix34 matrix;
 
     fn_8040C148(&matrix, &lbl_805E0720);
     fn_8040B59C(&matrix, m_charInfo2->m_position);
@@ -296,8 +296,8 @@ void FootingBreak::SetState(int state) {
         break;
 
     case 4: {
-        Fn8040Vector3 end;
-        Fn8040Vector3 move(m_params.moveLengthX, m_params.moveLengthY, m_params.moveLengthZ);
+        Vector3 end;
+        Vector3 move(m_params.moveLengthX, m_params.moveLengthY, m_params.moveLengthZ);
 
         m_moveStart = m_charInfo->m_position;
         fn_800C9F14(m_owner, &end);

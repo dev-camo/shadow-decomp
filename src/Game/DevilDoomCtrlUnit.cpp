@@ -43,9 +43,9 @@ using SonicteamUSA::System::CharaColli::CharaColliAttack;
 using SonicteamUSA::System::CharaColli::CharaColliBase;
 
 /* Turns matrix towards target, at most maxAngle away from its z axis (behaviour inferred). */
-void fn_8030B2F8(Fn8040Matrix34 *matrix, const Fn8040Vector3 *target, float maxAngle) {
+void fn_8030B2F8(Matrix34 *matrix, const Vector3 *target, float maxAngle) {
     float limit = std::tan(maxAngle);
-    Fn8040Vector3 local = fn_8040B67C(fn_8040BEF8(matrix), *target);
+    Vector3 local = fn_8040B67C(fn_8040BEF8(matrix), *target);
     float depth = fn_8000A980(local.z);
     if (depth < 0.0001) {
         float length = std::sqrt(local.x * local.x + local.y * local.y);
@@ -82,8 +82,8 @@ DevilDoomCtrlUnit_GetStatus::DevilDoomCtrlUnit_GetStatus(DevilDoomVarParam *para
      * into field_0x1E0. So without a locked player here and on the first update, the first
      * subtraction reads unset values. Portable builds start both vectors at zero. */
 #ifndef SHADOW_MATCHING
-    m_devilDoomParam->field_0x1D4 = Fn8040Vector3(0.0f, 0.0f, 0.0f);
-    m_devilDoomParam->field_0x1E0 = Fn8040Vector3(0.0f, 0.0f, 0.0f);
+    m_devilDoomParam->field_0x1D4 = Vector3(0.0f, 0.0f, 0.0f);
+    m_devilDoomParam->field_0x1E0 = Vector3(0.0f, 0.0f, 0.0f);
 #endif
     boost::weak_ptr<CharInfo> player = fn_800A8B74(UnkManager_80074194::Instance(), lbl_805EE588);
     boost::shared_ptr<CharInfo> playerInfo = player.lock();
@@ -107,7 +107,7 @@ bool DevilDoomCtrlUnit_GetStatus::Update(float arg) {
         }
     }
 
-    Fn8040Vector3 offset(m_devilDoomParam->field_0x1D4 - m_devilDoomParam->field_0x1E0);
+    Vector3 offset(m_devilDoomParam->field_0x1D4 - m_devilDoomParam->field_0x1E0);
     if (fn_8040CF50(offset) > m_devilDoomParam->m_params.field_0xC * arg) {
         offset = fn_8040CEE8(offset) * m_devilDoomParam->m_params.field_0xC * arg;
         m_devilDoomParam->field_0x1D4 = m_devilDoomParam->field_0x1E0 + offset;
@@ -189,7 +189,7 @@ void DevilDoomCtrlUnit_AttackCallbackEye::fn_8023357C(AttackCallbackParam &param
     param.field_0x54 = 1;
 
     m_devilDoomParam->AddCtrlUnit(new BossCtrlUnit_DamageEff(m_devilDoomParam));
-    Fn8040Vector3 effectVector(lbl_805E07A0);
+    Vector3 effectVector(lbl_805E07A0);
     fn_801A1F54(&param.field_0x18, &effectVector, 0x69);
     fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x8142, &param.field_0x18, 0, 1);
 
@@ -277,7 +277,7 @@ bool DevilDoomCtrlUnit_Move::Update(float arg) {
 
 DevilDoomCtrlUnit_FixLookCharCamera::DevilDoomCtrlUnit_FixLookCharCamera(DevilDoomVarParam *param)
     : BossCtrlUnit(param), DevilDoomCtrlUnit(param), BossCtrlUnit_FixLookCharCamera(param) {
-    field_0x18 = Fn8040Vector3(0.0f, 50.0f, 0.0f);
+    field_0x18 = Vector3(0.0f, 50.0f, 0.0f);
 }
 
 /* Fixes the camera on the boss while field_0x1B is clear (behaviour inferred). */
@@ -347,7 +347,7 @@ bool DevilDoomCtrlUnit_AdjustEye::Update(float arg) {
  * set, and the matching target gets the matrix's z axis in every case, also while the eye is
  * closing (behaviour inferred). */
 void DevilDoomCtrlUnit_AdjustEye::fn_803365D4(_stMtnCallbackParam &param) {
-    Fn8040Matrix34 matrix;
+    Matrix34 matrix;
     fn_80016370(&matrix, param.matrix);
     bool open = false;
     int index = 0;
@@ -375,7 +375,7 @@ void DevilDoomCtrlUnit_AdjustEye::fn_803365D4(_stMtnCallbackParam &param) {
     }
     fn_8040B884(&matrix, m_devilDoomParam->field_0x204[index]);
     if (open) {
-        Fn8040Matrix34 target(matrix);
+        Matrix34 target(matrix);
         fn_8030B2F8(&target, &m_devilDoomParam->field_0x1D4, lbl_805FAD38 / 3.0f);
         matrix = fn_8040EFA4(&matrix, &target, m_blend);
     }
@@ -388,8 +388,8 @@ void DevilDoomCtrlUnit_AdjustEye::fn_803365D4(_stMtnCallbackParam &param) {
     target = m_devilDoomParam->field_0x64->m_targets.Begin();
     for (int i = 0; target != m_devilDoomParam->field_0x64->m_targets.End(); target++, i++) {
         if (i == index) {
-            fn_801E73B0((*target).get(), Fn8040Vector3(matrix.values[0][2], matrix.values[1][2],
-                                                       matrix.values[2][2]));
+            fn_801E73B0((*target).get(),
+                        Vector3(matrix.values[0][2], matrix.values[1][2], matrix.values[2][2]));
             (*target)->SetFacingLimit(0.0f);
         }
     }
@@ -428,7 +428,7 @@ bool DevilDoomCtrlUnit_AdjustNeck::Update(float arg) {
 /* Turns neck nodes 0x3FE and 0x3F4 towards field_0x1D4 of the boss parameters, at most 30
  * degrees, by m_blend, when the matching field_0x191 flag is set (behaviour inferred). */
 void DevilDoomCtrlUnit_AdjustNeck::fn_803365D4(_stMtnCallbackParam &param) {
-    Fn8040Matrix34 matrix;
+    Matrix34 matrix;
     fn_80016370(&matrix, param.matrix);
     int index = 0;
     switch (param.nodeId) {
@@ -440,7 +440,7 @@ void DevilDoomCtrlUnit_AdjustNeck::fn_803365D4(_stMtnCallbackParam &param) {
         break;
     }
     if (m_devilDoomParam->field_0x191[index]) {
-        Fn8040Matrix34 target(matrix);
+        Matrix34 target(matrix);
         fn_8030B2F8(&target, &m_devilDoomParam->field_0x1D4, lbl_805FAD38 / 6.0f);
         matrix = fn_8040EFA4(&matrix, &target, m_blend);
     }
@@ -478,8 +478,8 @@ bool DevilDoomCtrlUnit_CheckInterrupt::Update(float arg) {
 }
 
 DevilDoomCtrlUnit_FireBreath::DevilDoomCtrlUnit_FireBreath(DevilDoomVarParam *param,
-                                                           const Fn8040Vector3 *position,
-                                                           const Fn8040Vector3 *direction)
+                                                           const Vector3 *position,
+                                                           const Vector3 *direction)
     : BossCtrlUnit(param), DevilDoomCtrlUnit(param) {
     field_0x4 = 2;
     m_position = field_0x14 = *position;
@@ -487,11 +487,11 @@ DevilDoomCtrlUnit_FireBreath::DevilDoomCtrlUnit_FireBreath(DevilDoomVarParam *pa
     field_0x3A4 = 0;
     field_0x10 = 0;
 
-    Fn8040Vector3 up(0.0f, 1.0f, 0.0f);
-    Fn8040Vector3 forward = fn_8040CEE8(m_direction);
-    Fn8040Vector3 right = fn_8040CFB8(up, forward);
+    Vector3 up(0.0f, 1.0f, 0.0f);
+    Vector3 forward = fn_8040CEE8(m_direction);
+    Vector3 right = fn_8040CFB8(up, forward);
     if (fn_8040CF50(right) < 0.0001) {
-        up = Fn8040Vector3(1.0f, 0.0f, 0.0f);
+        up = Vector3(1.0f, 0.0f, 0.0f);
         right = fn_8040CEE8(fn_8040CFB8(up, forward));
     } else {
         fn_8040CE74(&right);
@@ -574,7 +574,7 @@ bool DevilDoomCtrlUnit_FireBreath::Update(float arg) {
     } else {
         field_0x14 += fn_80093230(&m_direction, arg);
     }
-    Fn8040Vector3 span = field_0x14 - m_position;
+    Vector3 span = field_0x14 - m_position;
     if (Dot(span, m_direction) < 0.0f) {
         return true;
     }
@@ -603,7 +603,7 @@ bool DevilDoomCtrlUnit_FireBreath::Update(float arg) {
                 ->Create(boost::shared_ptr<EffectLaunchInfo>(m_devilDoomParam->field_0x6C), 0x26)
                 .lock();
         if (effect) {
-            Fn8040Matrix34 matrix(m_effectMatrix);
+            Matrix34 matrix(m_effectMatrix);
             fn_8040FA20(&matrix, field_0x14);
             fn_80425E68(effect.get(), matrix);
             effect->SetTimeScaleSource(&lbl_8057D6A0.field_0xC.field_0x18);
@@ -637,7 +637,7 @@ bool DevilDoomCtrlUnit_FireBreath::Update(float arg) {
         } else {
             fn_8040B52C(&field_0xA4[i], 0.0f, 0.0f, -25.0f);
         }
-        Fn8040Vector3 point;
+        Vector3 point;
         point.x = field_0xA4[i].values[0][3];
         point.y = field_0xA4[i].values[1][3];
         point.z = field_0xA4[i].values[2][3];
@@ -652,7 +652,7 @@ bool DevilDoomCtrlUnit_FireBreath::Update(float arg) {
     if (fn_8040B67C(fn_8040BEF8(&m_matrix), m_devilDoomParam->field_0x1D4).z < 0.0f) {
         field_0x10 = 1;
     }
-    Fn8040Vector3 center = (field_0x14 + m_position) * 0.5f;
+    Vector3 center = (field_0x14 + m_position) * 0.5f;
     /* The original does not test the probe here; the constructor must have created it. */
     m_probe->SetPosition(center);
     UnkRotation3 angles(0.0f, 0.0f, 0.0f);
@@ -680,8 +680,8 @@ DevilDoomCtrlUnit_WingControl::DevilDoomCtrlUnit_WingControl(DevilDoomVarParam *
         fn_8041B908(UnkResourceManager_800122D4::Instance()->GetPackId(RESOURCE_BOSS, 7), 2);
     m_motions[1] =
         fn_8041B908(UnkResourceManager_800122D4::Instance()->GetPackId(RESOURCE_BOSS, 8), 2);
-    Fn8040Vector3 position;
-    Fn8040Vector3 rotation;
+    Vector3 position;
+    Vector3 rotation;
     rotation.x = rotation.y = rotation.z = position.x = position.y = position.z = 0.0f;
     for (int i = 0; i < 2; i++) {
         fn_804173A8(m_motions[i], &position, &rotation, 0);
@@ -710,10 +710,10 @@ DevilDoomCtrlUnit_WingControl::DevilDoomCtrlUnit_WingControl(DevilDoomVarParam *
         CharCommandHandler(boost::bind(&DevilDoomCtrlUnit_WingControl::fn_80307888, this, _1));
 
     UnkWorld_80021B08 *world = WorldSingleton::Instance();
-    m_probe = fn_800C7EA8(
-        world, m_devilDoomParam->m_charInfo->m_position + Fn8040Vector3(0.0f, 35.0f, 0.0f),
-        m_devilDoomParam->m_params.field_0x104, 0, 4, 0, boost::weak_ptr<CharInfo>(lbl_805EE698),
-        lbl_805E07A0);
+    m_probe =
+        fn_800C7EA8(world, m_devilDoomParam->m_charInfo->m_position + Vector3(0.0f, 35.0f, 0.0f),
+                    m_devilDoomParam->m_params.field_0x104, 0, 4, 0,
+                    boost::weak_ptr<CharInfo>(lbl_805EE698), lbl_805E07A0);
     if (m_probe) {
         m_probe->SetField0x2C(1);
         boost::weak_ptr<CharaColliAttack> attackWeak(fn_800C4374(world, m_probe));
@@ -760,8 +760,7 @@ bool DevilDoomCtrlUnit_WingControl::Update(float arg) {
     float angle = fn_80306FEC();
     float frame = 0.1f * (angle - 10.0f);
     if (m_probe) {
-        m_probe->SetPosition(m_devilDoomParam->m_charInfo->m_position +
-                             Fn8040Vector3(0.0f, 35.0f, 0.0f));
+        m_probe->SetPosition(m_devilDoomParam->m_charInfo->m_position + Vector3(0.0f, 35.0f, 0.0f));
     }
 
     for (int i = 0; i < 2; i++) {
@@ -859,8 +858,8 @@ void DevilDoomCtrlUnit_WingControl::fn_803365D4(_stMtnCallbackParam &param) {
     case 0x407:
         fn_80411634(param.matrix, &m_anchor->matrix,
                     &fn_80415E70(m_motions[0], param.nodeId)->matrix);
-        m_gauges[0]->SetPosition(Fn8040Vector3(
-            param.matrix->values[0][3], param.matrix->values[1][3], param.matrix->values[2][3]));
+        m_gauges[0]->SetPosition(Vector3(param.matrix->values[0][3], param.matrix->values[1][3],
+                                         param.matrix->values[2][3]));
         fn_80016370(&m_matrices[0], param.matrix);
         break;
     case 0x406:
@@ -872,8 +871,8 @@ void DevilDoomCtrlUnit_WingControl::fn_803365D4(_stMtnCallbackParam &param) {
     case 0x411:
         fn_80411634(param.matrix, &m_anchor->matrix,
                     &fn_80415E70(m_motions[1], param.nodeId)->matrix);
-        m_gauges[1]->SetPosition(Fn8040Vector3(
-            param.matrix->values[0][3], param.matrix->values[1][3], param.matrix->values[2][3]));
+        m_gauges[1]->SetPosition(Vector3(param.matrix->values[0][3], param.matrix->values[1][3],
+                                         param.matrix->values[2][3]));
         fn_80016370(&m_matrices[1], param.matrix);
         break;
     case 0x410:
@@ -890,7 +889,7 @@ void DevilDoomCtrlUnit_WingControl::fn_803365D4(_stMtnCallbackParam &param) {
  * updates the wing's gauge. A wing that runs out of health closes and plays its event; other hits
  * are refused (behaviour inferred). */
 void DevilDoomCtrlUnit_WingControl::fn_8023357C(AttackCallbackParam &param) {
-    Fn8040Vector3 direction = param.field_0x18 - m_devilDoomParam->m_charInfo->m_position;
+    Vector3 direction = param.field_0x18 - m_devilDoomParam->m_charInfo->m_position;
     float angle = fn_80016260(-direction.x, -direction.z) - m_devilDoomParam->field_0x1EC;
     while (fn_8000A980(angle) > lbl_805FAD38) {
         angle += angle > 0.0f ? -2.0f * lbl_805FAD38 : 2.0f * lbl_805FAD38;
@@ -917,10 +916,10 @@ void DevilDoomCtrlUnit_WingControl::fn_8023357C(AttackCallbackParam &param) {
         field_0x24[side] > 0.0f) {
         param.field_0x54 = 5;
 
-        Fn8040Matrix34 matrix;
-        Fn8040Vector3 up(0.0f, 1.0f, 0.0f);
-        Fn8040Vector3 forward = fn_80016284(param.field_0x24);
-        Fn8040Vector3 right = fn_8040CFB8(up, forward);
+        Matrix34 matrix;
+        Vector3 up(0.0f, 1.0f, 0.0f);
+        Vector3 forward = fn_80016284(param.field_0x24);
+        Vector3 right = fn_8040CFB8(up, forward);
         fn_8040CE74(&right);
         up = fn_8040CFB8(forward, right);
         matrix = lbl_805E0720;
@@ -994,7 +993,7 @@ float DevilDoomCtrlUnit_WingControl::fn_80306FEC() {
     float z = 0.01f * m_devilDoomParam->field_0x1F4 * std::cos(heading);
     dz = offset - z;
 
-    Fn8040Vector3 intersections[2];
+    Vector3 intersections[2];
     if (fn_8000A980(dz) < 0.01f) {
         intersections[0].x = std::sqrt(radius * radius - offset * offset);
         intersections[0].y = 0.0f;
@@ -1014,7 +1013,7 @@ float DevilDoomCtrlUnit_WingControl::fn_80306FEC() {
         intersections[1].x = (-x * intersections[1].z + offset * x) / dz;
     }
 
-    Fn8040Vector3 position(x, 0.0f, z);
+    Vector3 position(x, 0.0f, z);
     float firstDistance = fn_8040CF50(intersections[0] - position);
     float secondDistance = fn_8040CF50(intersections[1] - position);
     float angle;
@@ -1036,8 +1035,8 @@ DevilDoomCtrlUnit_BallControl::DevilDoomCtrlUnit_BallControl(DevilDoomVarParam *
     field_0x4 = 2;
 
     m_motion = fn_8041B908(UnkResourceManager_800122D4::Instance()->GetPackId(RESOURCE_BOSS, 6), 1);
-    Fn8040Vector3 position;
-    Fn8040Vector3 rotation;
+    Vector3 position;
+    Vector3 rotation;
     rotation.x = rotation.y = rotation.z = position.x = position.y = position.z = 0.0f;
     fn_804173A8(m_motion, &position, &rotation, 0);
     fn_80417568(m_motion, m_devilDoomParam->field_0x44 + 18);
@@ -1211,8 +1210,8 @@ DevilDoomCtrlUnit_DoomsEye::DevilDoomCtrlUnit_DoomsEye(DevilDoomVarParam *param,
     }
     m_motionObject = 0;
     if (m_motion != 0) {
-        Fn8040Vector3 position;
-        Fn8040Vector3 rotation;
+        Vector3 position;
+        Vector3 rotation;
         position.x = m_devilDoomParam->m_charInfo->m_position.x;
         position.y = m_devilDoomParam->m_charInfo->m_position.y;
         position.z = m_devilDoomParam->m_charInfo->m_position.z;

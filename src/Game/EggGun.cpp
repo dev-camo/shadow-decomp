@@ -27,13 +27,13 @@ class EggGun : public WeaponGunBase {
     EggGun(const boost::weak_ptr<CharInfo> &owner);
     virtual ~EggGun();
     /* Forwards field_0x1C unchecked after construction; requires a live model. */
-    virtual void fn_8005CFF0(const Fn8040Vector3 *position, const UnkRotation3 *rotation);
+    virtual void fn_8005CFF0(const Vector3 *position, const UnkRotation3 *rotation);
     /* Forwards field_0x1C unchecked after construction; requires a live model. */
     virtual void Update(float dt);
     /* Requires a live field_0x1C model with usable frame 0 storage. */
-    virtual float Shoot(const Fn8040Vector3 &arg);
+    virtual float Shoot(const Vector3 &arg);
     /* Requires a live field_0x1C model with usable frame 0 storage. */
-    virtual float ShootAt(const Fn8040Vector3 &arg, const Fn8040Vector3 &target);
+    virtual float ShootAt(const Vector3 &arg, const Vector3 &target);
 
     static WeaponBase *Create(const boost::weak_ptr<CharInfo> &owner);
     static Item *CreateItem();
@@ -79,7 +79,7 @@ EggGun::~EggGun() {
     delete field_0x1C;
 }
 
-void EggGun::fn_8005CFF0(const Fn8040Vector3 *position, const UnkRotation3 *rotation) {
+void EggGun::fn_8005CFF0(const Vector3 *position, const UnkRotation3 *rotation) {
     WeaponGunBase::fn_8005CFF0(position, rotation);
     fn_800632E8(field_0x1C, position, rotation);
 }
@@ -89,14 +89,14 @@ void EggGun::Update(float dt) {
     fn_800632A0(field_0x1C, dt);
 }
 
-float EggGun::Shoot(const Fn8040Vector3 &arg) {
+float EggGun::Shoot(const Vector3 &arg) {
     fn_80051C34(kEggGunBulletKind, fn_80069424(this, fn_80063234(field_0x1C, 0), arg));
     PlayShotEffects();
     fn_8005EB94(1);
     return -1.0f;
 }
 
-float EggGun::ShootAt(const Fn8040Vector3 &arg, const Fn8040Vector3 &target) {
+float EggGun::ShootAt(const Vector3 &arg, const Vector3 &target) {
     fn_80051C34(kEggGunBulletKind, fn_80069298(this, fn_80063234(field_0x1C, 0), arg, target));
     PlayShotEffects();
     fn_8005EB94(1);
@@ -109,8 +109,8 @@ void EggGun::PlayShotEffects() {
     /* Matching workaround: the frame's matrix is a named local so MWCC copies fn_80063234's
      * return value through r0 before setting up fn_8040FB08. Revisit when another form with the
      * same code is found. */
-    Fn8040Matrix34 *matrix = fn_80063234(field_0x1C, 0);
-    Fn8040Vector3 position = fn_8040FB08(matrix);
+    Matrix34 *matrix = fn_80063234(field_0x1C, 0);
+    Vector3 position = fn_8040FB08(matrix);
 
     fn_801D53C4(UnkSoundManagerSingleton_80053164::Instance(), 0x200E, &position, 0, 1, 0, 0);
     fn_8005E418(fn_80063234(field_0x1C, 0), 0x147, m_owner);

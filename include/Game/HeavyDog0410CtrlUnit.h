@@ -79,8 +79,8 @@ CHECK_SIZEOF(HeavyDog0410CtrlUnit_Dust, 0x28);
  * destination are copied to m_position, m_velocity and m_destination. */
 class HeavyDog0410CtrlUnit_Mine : public HeavyDog0410CtrlUnit, public AttackCallbackContainer {
   public:
-    HeavyDog0410CtrlUnit_Mine(HeavyDog0410VarParam *param, const Fn8040Vector3 *position,
-                              const Fn8040Vector3 *velocity, const Fn8040Vector3 *destination);
+    HeavyDog0410CtrlUnit_Mine(HeavyDog0410VarParam *param, const Vector3 *position,
+                              const Vector3 *velocity, const Vector3 *destination);
     virtual ~HeavyDog0410CtrlUnit_Mine();
     virtual bool Update(float arg);
     /* Overrides container slot 2 (0x8026C7C4; the container's vtable reaches it through the
@@ -103,9 +103,9 @@ class HeavyDog0410CtrlUnit_Mine : public HeavyDog0410CtrlUnit, public AttackCall
      * m_position) * HeavyDog0410VarParam::field_0x1F4 - m_velocity * field_0x1F8 times its
      * argument to m_velocity, and then m_velocity times its argument to m_position (names
      * inferred). */
-    /* 0x2C */ Fn8040Vector3 m_position;
-    /* 0x38 */ Fn8040Vector3 m_velocity;
-    /* 0x44 */ Fn8040Vector3 m_destination;
+    /* 0x2C */ Vector3 m_position;
+    /* 0x38 */ Vector3 m_velocity;
+    /* 0x44 */ Vector3 m_destination;
     /* A character info of the mine's own, the owner of m_probe and m_target (names inferred
      * from the factories' parameters). */
     /* 0x50 */ boost::shared_ptr<BossCharInfo> m_charInfo;

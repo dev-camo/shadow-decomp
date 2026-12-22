@@ -18,7 +18,7 @@ using Sonicteam::System::Geometry::Line;
 
 boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> g_emptyOwner;
 
-UnkSphere_80035CEC::UnkSphere_80035CEC(const Fn8040Vector3 &center, float radius)
+UnkSphere_80035CEC::UnkSphere_80035CEC(const Vector3 &center, float radius)
     : m_center(ToRwV3d(center)), m_radius(radius) {}
 
 namespace SonicteamUSA {
@@ -35,7 +35,7 @@ bool (*s_tests[])(RangeBase *range, RangeBase *other) = {TestSphere};
 
 } // namespace
 
-RangeSphere::RangeSphere(const UnkRangeDesc_80037668 &desc, const Fn8040Vector3 *position,
+RangeSphere::RangeSphere(const UnkRangeDesc_80037668 &desc, const Vector3 *position,
                          boost::weak_ptr<CharaColli::CharaColliBase> owner)
     : RangeBase(0, *position, desc.field_0x8, desc.field_0xC, owner),
       field_0x2C(*static_cast<const UnkSphere_80035CEC *>(desc.shape.data)) {
@@ -86,10 +86,10 @@ bool RangeSphere::UnkSlot11(const Line *segment, UnkProbeHitPart_8001E9E8 *info)
  * or down, against the segment's direction) or when the vertical segment passes within radius of
  * the centre (the hit point is where it enters the sphere). segment must be non-null and info may
  * be null; a segment whose ends are at the same height divides by zero, unchecked. */
-extern "C" bool fn_80035840(const Fn8040Vector3 &center, const Line *segment,
+extern "C" bool fn_80035840(const Vector3 &center, const Line *segment,
                             UnkProbeHitPart_8001E9E8 *info, float radius) {
     float radiusSq = radius * radius;
-    Fn8040Vector3 closest;
+    Vector3 closest;
     float distanceSq;
     bool hit = SonicteamUSA::System::Range::RangeBase::fn_80028F64(&center, segment, radiusSq,
                                                                    &closest, &distanceSq);
@@ -98,8 +98,8 @@ extern "C" bool fn_80035840(const Fn8040Vector3 &center, const Line *segment,
             info->fn_8002B29C(segment->start);
             info->field_0xC = 0.0f;
             info->field_0x10 = 0.0f;
-            info->fn_8002B278(segment->start.y > segment->end.y ? Fn8040Vector3(0.0f, 1.0f, 0.0f)
-                                                                : Fn8040Vector3(0.0f, -1.0f, 0.0f));
+            info->fn_8002B278(segment->start.y > segment->end.y ? Vector3(0.0f, 1.0f, 0.0f)
+                                                                : Vector3(0.0f, -1.0f, 0.0f));
             info->field_0x2C = 3;
             return true;
         }
@@ -125,10 +125,10 @@ extern "C" bool fn_80035840(const Fn8040Vector3 &center, const Line *segment,
  * within radius of the centre (the hit point is where the segment's line enters the sphere).
  * segment must be non-null and info may be null; a segment of zero length divides by zero,
  * unchecked. */
-extern "C" bool fn_800356A4(const Fn8040Vector3 &center, const Line *segment,
+extern "C" bool fn_800356A4(const Vector3 &center, const Line *segment,
                             UnkProbeHitPart_8001E9E8 *info, float radius) {
     float radiusSq = radius * radius;
-    Fn8040Vector3 closest;
+    Vector3 closest;
     float distanceSq = fn_8003C660(&center, segment, &closest);
     bool hit = distanceSq < radiusSq;
     if (hit && info != NULL) {
@@ -163,23 +163,23 @@ bool RangeSphere::UnkSlot12(const UnkSphere_80021C04 &sphere, UnkProbeHitPart_80
     return fn_80035010(field_0x4, sphere, info, UnkSlot22());
 }
 
-bool RangeSphere::UnkSlot13(const UnkSphere_80021C04 *sphere, Fn8040Vector3 *motion,
+bool RangeSphere::UnkSlot13(const UnkSphere_80021C04 *sphere, Vector3 *motion,
                             UnkProbeHitPart_8001E9E8 *info) {
     return fn_80034C1C(field_0x4, sphere, motion, info, UnkSlot22());
 }
 
-void RangeSphere::UnkSlot18(const Fn8040Vector3 *position, const UnkRotation3 *rotation, int arg2) {
+void RangeSphere::UnkSlot18(const Vector3 *position, const UnkRotation3 *rotation, int arg2) {
     if (!(field_0x18 & 1) || (0.0f == rotation->x && 0.0f == rotation->y && 0.0f == rotation->z)) {
         field_0x4 = *position + UnkSlot1();
     } else {
-        Fn8040Matrix34 matrix;
+        Matrix34 matrix;
         matrix = fn_8040B034(*position);
         fn_8001E070(&matrix, rotation, arg2);
         field_0x4 = matrix * UnkSlot1();
     }
 }
 
-void RangeSphere::UnkSlot19(const Fn8040Matrix34 *matrix) {
+void RangeSphere::UnkSlot19(const Matrix34 *matrix) {
     field_0x4 = *matrix * UnkSlot1();
 }
 
@@ -187,8 +187,8 @@ void RangeSphere::UnkSlot20() {
     field_0x10 = UnkSlot22();
 }
 
-void RangeSphere::UnkSlot7(const Fn8040Vector3 *vector) {
-    Fn8040Vector3 center = UnkSlot1();
+void RangeSphere::UnkSlot7(const Vector3 *vector) {
+    Vector3 center = UnkSlot1();
     center.x *= vector->x;
     center.y *= vector->y;
     center.z *= vector->z;
@@ -229,7 +229,7 @@ bool TestSphere(RangeBase *range, RangeBase *other) {
  * the given sphere, the hit point is that centre (the normal points away from the given centre,
  * or is the default one when the two centres coincide); when the spheres only overlap, the hit
  * point is on the given sphere's surface towards sphere's centre. info may be null. */
-extern "C" bool fn_80035010(const Fn8040Vector3 &center, const UnkSphere_80021C04 &sphere,
+extern "C" bool fn_80035010(const Vector3 &center, const UnkSphere_80021C04 &sphere,
                             UnkProbeHitPart_8001E9E8 *info, float radius) {
     float distanceSq = fn_8040D180(center, sphere.m_center);
     if (distanceSq < radius * radius) {
@@ -248,7 +248,7 @@ extern "C" bool fn_80035010(const Fn8040Vector3 &center, const UnkSphere_80021C0
         return true;
     }
     if (distanceSq < (radius + sphere.m_radius) * (radius + sphere.m_radius)) {
-        Fn8040Vector3 normal = fn_8040CEE8(sphere.m_center - center);
+        Vector3 normal = fn_8040CEE8(sphere.m_center - center);
         if (info != NULL) {
             info->fn_8002B29C(center + normal * radius);
             info->field_0xC = std::sqrt(distanceSq) - radius;
@@ -266,9 +266,9 @@ extern "C" bool fn_80035010(const Fn8040Vector3 &center, const UnkSphere_80021C0
  * zeroed; otherwise, when the sphere moves towards the point and meets it within motion, motion
  * is shortened to that contact. sphere and motion must be non-null, unchecked; info may be
  * null. */
-extern "C" bool fn_80034C1C(const Fn8040Vector3 &point, const UnkSphere_80021C04 *sphere,
-                            Fn8040Vector3 *motion, UnkProbeHitPart_8001E9E8 *info, float radius) {
-    Fn8040Vector3 offset = sphere->m_center - point;
+extern "C" bool fn_80034C1C(const Vector3 &point, const UnkSphere_80021C04 *sphere, Vector3 *motion,
+                            UnkProbeHitPart_8001E9E8 *info, float radius) {
+    Vector3 offset = sphere->m_center - point;
     float distanceSq = Dot(offset, offset);
     float reach = radius + sphere->m_radius;
     if (distanceSq <= radius * radius) {
@@ -290,7 +290,7 @@ extern "C" bool fn_80034C1C(const Fn8040Vector3 &point, const UnkSphere_80021C04
     }
     float reachSq = reach * reach;
     if (distanceSq < 0.001f + reachSq) {
-        Fn8040Vector3 normal = fn_8040CEE8(sphere->m_center - point);
+        Vector3 normal = fn_8040CEE8(sphere->m_center - point);
         fn_8040CE60(motion);
         if (info != NULL) {
             info->fn_8002B29C(point + normal * radius);
@@ -333,7 +333,7 @@ extern "C" bool fn_80034C1C(const Fn8040Vector3 &point, const UnkSphere_80021C04
             break;
         }
         if (info != NULL) {
-            Fn8040Vector3 normal = fn_8040CEE8(offset + *motion);
+            Vector3 normal = fn_8040CEE8(offset + *motion);
             info->fn_8002B29C(point + normal * radius);
             info->field_0xC = sphere->m_radius;
             info->field_0x10 = 0.0f;
@@ -354,7 +354,7 @@ void RangeSphere::UnkSlot14() {}
 
 void RangeSphere::UnkSlot6(const UnkRotation3 *rotation) {}
 
-void RangeSphere::UnkSlot5(const Fn8040Vector3 *center) {
+void RangeSphere::UnkSlot5(const Vector3 *center) {
     field_0x2C.m_center = fn_8001DFE8(*center);
     UnkSlot21();
     if (field_0x24.lock()) {
@@ -371,7 +371,7 @@ const UnkRotation3 *RangeSphere::UnkSlot2() {
     return &lbl_805E07B8;
 }
 
-Fn8040Vector3 RangeSphere::UnkSlot1() {
+Vector3 RangeSphere::UnkSlot1() {
     return fn_800169F8(&field_0x2C.m_center);
 }
 

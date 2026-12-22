@@ -98,8 +98,8 @@ void SuctionPillar::UpdateBody(float dt) {
                             &m_charInfo->m_position, this, 3, 0, 2);
             }
 
-            Fn8040Vector3 offset(0.0f, 0.0f, m_rise);
-            Fn8040Matrix34 matrix;
+            Vector3 offset(0.0f, 0.0f, m_rise);
+            Matrix34 matrix;
 
             fn_8040B6F8(&matrix);
             fn_8040B848(&matrix, m_charInfo->m_rotation.y);
@@ -122,9 +122,9 @@ void SuctionPillar::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
     if (m_model.get() != 0) {
         /* Draws a debug line between two points in the pillar's frame, the second at the rise
          * limit along z (behaviour inferred). */
-        Fn8040Vector3 start(0.0f, 60.0f, 40.0f);
-        Fn8040Vector3 end(0.0f, 60.0f, s_riseLimit);
-        Fn8040Matrix34 matrix;
+        Vector3 start(0.0f, 60.0f, 40.0f);
+        Vector3 end(0.0f, 60.0f, s_riseLimit);
+        Matrix34 matrix;
 
         fn_8040B6F8(&matrix);
         fn_8040B59C(&matrix, m_charInfo->m_position);
@@ -154,9 +154,9 @@ void SuctionPillar::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
 void SuctionPillar::UpdateModelMatrix() {
     /* The original also compares the address of the m_objects array with null (always true). */
     if (m_model.get() != 0 && m_objects != 0) {
-        Fn8040Matrix34 matrix;
-        Fn8040Vector3 offset;
-        Fn8040Vector3 offset2;
+        Matrix34 matrix;
+        Vector3 offset;
+        Vector3 offset2;
 
         fn_8040B6F8(&matrix);
         fn_8040B59C(&matrix, m_charInfo->m_position);

@@ -68,7 +68,7 @@ class LightDash : public Behavior {
      * (mask 8, cos(45 deg)) and returns the target if live, active (flag bit 0 set) and closer
      * than s_searchRange (80.0f); otherwise returns an empty weak_ptr. m_player and
      * m_player->field_0x24C must be non-null (unchecked). */
-    boost::weak_ptr<Target> fn_80089A4C(const Fn8040Vector3 &pos, const Fn8040Vector3 &dir);
+    boost::weak_ptr<Target> fn_80089A4C(const Vector3 &pos, const Vector3 &dir);
     /* Tests the segment from m_player->m_position to m_targetPos with fn_800979E8 (mask 0x1A93,
      * flags 0x40000, mode 2). Returns true if no hit (distance <= 0.0f) or if the hit collision
      * object has not expired and its field_0x4 is 4 or 5 (colli.lock() must be non-null when
@@ -76,8 +76,8 @@ class LightDash : public Behavior {
     bool fn_80089764();
 
     /* 0x1C */ boost::weak_ptr<Target> m_target;
-    /* 0x24 */ Fn8040Vector3 m_dir;
-    /* 0x30 */ Fn8040Vector3 m_targetPos;
+    /* 0x24 */ Vector3 m_dir;
+    /* 0x30 */ Vector3 m_targetPos;
     /* 0x3C */ float m_dist;
 #if !defined(VERSION_GUPE8P)
     /* 0x40 */ float m_stuckTimer;

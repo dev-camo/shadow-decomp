@@ -33,7 +33,7 @@
 namespace SonicteamUSA {
 namespace System {
 
-DebugDispCapsule::DebugDispCapsule(const Fn8040Vector3 *center, const UnkRotation3 *rotation,
+DebugDispCapsule::DebugDispCapsule(const Vector3 *center, const UnkRotation3 *rotation,
                                    const UnkDebugColor_802E0E84 &color, int order, float halfLength,
                                    float radius)
     : DebugDispBase(color), m_capsule(center, rotation, 0, halfLength, radius), m_order(order) {}
@@ -43,10 +43,10 @@ void DebugDispCapsule::Draw() {
            &m_capsule.m_rotation, m_color, m_order);
 }
 
-void DebugDispCapsule::Render(const Fn8040Vector3 &center, float halfLength, float radius,
+void DebugDispCapsule::Render(const Vector3 &center, float halfLength, float radius,
                               const UnkRotation3 *rotation, const UnkDebugColor_802E0E84 &color,
                               int order) {
-    Fn8040Matrix34 matrix = fn_8040B034(center);
+    Matrix34 matrix = fn_8040B034(center);
     fn_8001E070(&matrix, rotation, order);
 
     /* Declared const: without it the clump is loaded into another register and copied (as in

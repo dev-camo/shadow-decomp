@@ -18,11 +18,11 @@ class CameraTargetInfo {
     /* 0x80286F1C. */
     CameraTargetInfo();
 
-    /* 0x00 */ Fn8040Vector3 field_0x0;
-    /* 0x0C */ Fn8040Vector3 field_0xC;
-    /* 0x18 */ Fn8040Vector3 field_0x18;
-    /* 0x24 */ Fn8040Vector3 field_0x24;
-    /* 0x30 */ Fn8040Vector3 field_0x30;
+    /* 0x00 */ Vector3 field_0x0;
+    /* 0x0C */ Vector3 field_0xC;
+    /* 0x18 */ Vector3 field_0x18;
+    /* 0x24 */ Vector3 field_0x24;
+    /* 0x30 */ Vector3 field_0x30;
     /* 0x3C: vtable */
 
     virtual void UnkSlot0() = 0;
@@ -65,7 +65,7 @@ class PJSCameraTargetInfo : public SonicteamUSA::System::Camera::CameraTargetInf
      * (0x801CB4D0-0x801CB4E8), and the class's assignment (0x801C4198, implicit) copies it as one
      * member, word by word, as the implicit copy of a member of this type does (meaning not
      * known). */
-    /* 0x4C */ Fn8040Vector2 field_0x4C;
+    /* 0x4C */ Vector2 field_0x4C;
 };
 CHECK_OFFSETOF(PJSCameraTargetInfo, field_0x40, 0x40);
 CHECK_OFFSETOF(PJSCameraTargetInfo, field_0x4C, 0x4C);

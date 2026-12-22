@@ -215,7 +215,7 @@ void ElecSearchLight::UpdateBody(float dt) {
                      * (spelling inferred): the original calls fn_8040CF2C with the pointer that
                      * the copy constructor returns (USA (GUPE8P) calls at 0x801547D0 and
                      * 0x801549EC). */
-                    if (fn_8040CF2C(Fn8040Vector3(m_charInfo->m_position - nearest->m_position)) >
+                    if (fn_8040CF2C(Vector3(m_charInfo->m_position - nearest->m_position)) >
                         10000.0f) {
                         m_state = 5;
                         m_timer = 0.0f;
@@ -275,7 +275,7 @@ void ElecSearchLight::UpdateBody(float dt) {
                     fn_800A8A7C(UnkManager_80074194::Instance(), &m_charInfo->m_position));
 
                 if (nearest.get() != 0) {
-                    if (fn_8040CF2C(Fn8040Vector3(m_charInfo->m_position - nearest->m_position)) >
+                    if (fn_8040CF2C(Vector3(m_charInfo->m_position - nearest->m_position)) >
                         10000.0f) {
                         m_state = 5;
                         m_timer = 0.0f;
@@ -318,7 +318,7 @@ void ElecSearchLight::CopyFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
 
 void ElecSearchLight::UpdateModelMatrix() {
     if (m_model != 0) {
-        Fn8040Matrix34 matrix(lbl_805E0720);
+        Matrix34 matrix(lbl_805E0720);
 
         fn_8040B59C(&matrix, m_charInfo->m_position);
         fn_8040B848(&matrix, m_charInfo->m_rotation.y);
@@ -327,7 +327,7 @@ void ElecSearchLight::UpdateModelMatrix() {
         fn_8040B848(&matrix, m_yaw);
         fn_8040B884(&matrix, m_pitch);
 
-        m_beamEnd = matrix * Fn8040Vector3(0.0f, 0.0f, 10.0f * -m_params.lightLength);
+        m_beamEnd = matrix * Vector3(0.0f, 0.0f, 10.0f * -m_params.lightLength);
         m_model->fn_801633DC(&matrix);
         UpdateCone(&matrix);
     }
@@ -343,10 +343,10 @@ void ElecSearchLight::OnCollision(ColliDetectArgs &args) {
 
 void ElecSearchLight::OnCommand(CharCommand &command) {}
 
-float ElecSearchLight::GetSegmentDistance(const Fn8040Vector3 *point, const Line *segment,
-                                          Fn8040Vector3 *closest, float *fraction) {
-    Fn8040Vector3 direction = segment->end - segment->start;
-    Fn8040Vector3 offset = *point - segment->start;
+float ElecSearchLight::GetSegmentDistance(const Vector3 *point, const Line *segment,
+                                          Vector3 *closest, float *fraction) {
+    Vector3 direction = segment->end - segment->start;
+    Vector3 offset = *point - segment->start;
 
     float projection = fn_8040CF90(offset, direction);
 
@@ -365,7 +365,7 @@ float ElecSearchLight::GetSegmentDistance(const Fn8040Vector3 *point, const Line
 
         projection /= lengthSquared;
 
-        Fn8040Vector3 nearest = segment->start + direction * projection;
+        Vector3 nearest = segment->start + direction * projection;
         if (closest != 0) {
             *closest = nearest;
         }
@@ -392,7 +392,7 @@ void ElecSearchLight::Search() {
         return;
     }
 
-    Fn8040Vector3 closest;
+    Vector3 closest;
     float fraction;
     float distanceSquared = GetSegmentDistance(&nearest->m_position, &beam, &closest, &fraction);
 
@@ -413,7 +413,7 @@ void ElecSearchLight::Search() {
     }
 }
 
-void ElecSearchLight::Catch(const Fn8040Vector3 *position) {
+void ElecSearchLight::Catch(const Vector3 *position) {
     UnkRotation3 angles(0.0f, 0.0f, 0.0f);
 
     GetBeamAngles(&angles);
@@ -426,21 +426,21 @@ void ElecSearchLight::Catch(const Fn8040Vector3 *position) {
 }
 
 void ElecSearchLight::PullTarget() {
-    Fn8040Vector3 toLight = m_charInfo->m_position - m_target->m_position;
-    Fn8040Vector3 position = m_target->m_position + fn_8040CEE8(toLight) * 20.0f;
+    Vector3 toLight = m_charInfo->m_position - m_target->m_position;
+    Vector3 position = m_target->m_position + fn_8040CEE8(toLight) * 20.0f;
     m_target->fn_801DC980(new SetPositionCommand(position, 4));
     fn_801D53C4(UnkSoundManagerSingleton_80053164::Instance(), 0x7230, 0, this, 2, 0, 5);
 
     if (fn_8040CF2C(toLight) < 2500.0f) {
         m_target->fn_801DC980(new Player::EndExternalControlCommand(4));
         m_target->fn_801DC980(new ClrVelocityCommand(4));
-        m_target->fn_801DC980(new Player::HomingJumpCommand(Fn8040Vector3(0.0f, 1.5f, 0.0f), 4));
+        m_target->fn_801DC980(new Player::HomingJumpCommand(Vector3(0.0f, 1.5f, 0.0f), 4));
         m_state = 3;
     }
 }
 
 void ElecSearchLight::GetBeamAngles(UnkRotation3 *angles) {
-    Fn8040Matrix34 matrix(lbl_805E0720);
+    Matrix34 matrix(lbl_805E0720);
 
     fn_8040B848(&matrix, m_charInfo->m_rotation.y);
     fn_8040B884(&matrix, m_charInfo->m_rotation.x);
@@ -479,11 +479,11 @@ void ElecSearchLight::StartBreakEffect() {
 }
 
 void ElecSearchLight::TurnToTarget(float dt) {
-    Fn8040Vector3 direction = m_charInfo->m_position - m_target->m_position;
+    Vector3 direction = m_charInfo->m_position - m_target->m_position;
     UnkRotation3 angles = lbl_805E07B8;
     fn_8003B9E8(direction, &angles.x, &angles.y);
 
-    Fn8040Matrix34 matrix(lbl_805E0720);
+    Matrix34 matrix(lbl_805E0720);
 
     fn_8040B80C(&matrix, -m_charInfo->m_rotation.z);
     fn_8040B884(&matrix, -m_charInfo->m_rotation.x);
@@ -499,29 +499,29 @@ void ElecSearchLight::TurnToTarget(float dt) {
     }
 }
 
-void ElecSearchLight::UpdateCone(const Fn8040Matrix34 *matrix) {
+void ElecSearchLight::UpdateCone(const Matrix34 *matrix) {
     float angleStep = 2.0f * lbl_805FAD38 / 12.0f;
-    Fn8040Matrix34 rotation(*matrix);
+    Matrix34 rotation(*matrix);
 
     for (int i = 0; i < 12; i++) {
-        Fn8040Vector3 point;
-        Fn8040Vector3 normal;
-        point = rotation * Fn8040Vector3(0.0f, 25.0f, -40.0f);
+        Vector3 point;
+        Vector3 normal;
+        point = rotation * Vector3(0.0f, 25.0f, -40.0f);
         RwIm3DVertexSetPos(&m_cone[i * 2], point.x, point.y, point.z);
 
-        point = rotation * Fn8040Vector3(0.0f, 50.0f, 10.0f * -m_params.lightLength);
+        point = rotation * Vector3(0.0f, 50.0f, 10.0f * -m_params.lightLength);
         RwIm3DVertexSetPos(&m_cone[i * 2 + 1], point.x, point.y, point.z);
 
-        normal = fn_8040B618(rotation, Fn8040Vector3(0.0f, 1.0f, 0.0f));
+        normal = fn_8040B618(rotation, Vector3(0.0f, 1.0f, 0.0f));
         RwIm3DVertexSetNormal(&m_cone[i * 2], normal.x, normal.y, normal.z);
         RwIm3DVertexSetNormal(&m_cone[i * 2 + 1], normal.x, normal.y, normal.z);
 
         /* The last pair repeats the first one and closes the strip. */
         if (i == 0) {
-            point = rotation * Fn8040Vector3(0.0f, 25.0f, -40.0f);
+            point = rotation * Vector3(0.0f, 25.0f, -40.0f);
             RwIm3DVertexSetPos(&m_cone[24], point.x, point.y, point.z);
 
-            point = rotation * Fn8040Vector3(0.0f, 50.0f, 10.0f * -m_params.lightLength);
+            point = rotation * Vector3(0.0f, 50.0f, 10.0f * -m_params.lightLength);
             RwIm3DVertexSetPos(&m_cone[25], point.x, point.y, point.z);
 
             RwIm3DVertexSetNormal(&m_cone[24], normal.x, normal.y, normal.z);

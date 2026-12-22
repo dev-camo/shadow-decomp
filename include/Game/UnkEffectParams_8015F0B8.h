@@ -30,11 +30,11 @@ struct UnkEffectParams_8015F0B8 {
 
     /* The constructor stores layer 11 of UnkTaskManager_8001C4F8 here. */
     /* 0x00 */ Task *field_0x0;
-    /* 0x04 */ Fn8040Vector3 field_0x4; /* the constructor copies the character info's position */
-    /* The constructor copies the character info's rotation here. */
-    /* 0x10 */ Fn8040Vector3 field_0x10;
-    /* 0x1C */ Fn8040Vector3 field_0x1C;
-    /* 0x28 */ Fn8040Vector3 field_0x28;
+    /* 0x04 */ Vector3 field_0x4; /* the constructor copies the character info's position */
+                                  /* The constructor copies the character info's rotation here. */
+    /* 0x10 */ Vector3 field_0x10;
+    /* 0x1C */ Vector3 field_0x1C;
+    /* 0x28 */ Vector3 field_0x28;
     /* 0x34 */ float field_0x34;
     /* 0x38 */ u32 field_0x38;
     /* 0x3C */ float field_0x3C;

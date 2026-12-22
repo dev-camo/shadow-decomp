@@ -9,7 +9,7 @@
 
 extern "C" {
 
-void fn_800498A0(Fn8040Matrix34 *matrix, const Fn8040Vector3 &axis, float angle) {
+void fn_800498A0(Matrix34 *matrix, const Vector3 &axis, float angle) {
     float x = axis.x;
     float y = axis.y;
     float z = axis.z;
@@ -31,7 +31,7 @@ void fn_800498A0(Fn8040Matrix34 *matrix, const Fn8040Vector3 &axis, float angle)
     *fn_8040C17C(matrix, 2, 3) = 0.0f;
 }
 
-Fn8040Matrix34 fn_80049778(const Fn8040Vector3 &axis, float angle) {
+Matrix34 fn_80049778(const Vector3 &axis, float angle) {
     float x = axis.x;
     float y = axis.y;
     float z = axis.z;
@@ -39,26 +39,25 @@ Fn8040Matrix34 fn_80049778(const Fn8040Vector3 &axis, float angle) {
     float cosine = std::cos(angle);
     float oneMinusCosine = 1.0f - cosine;
 
-    return Fn8040Matrix34(x * x * oneMinusCosine + cosine, x * y * oneMinusCosine - z * sine,
-                          z * x * oneMinusCosine + y * sine, 0.0f,
-                          x * y * oneMinusCosine + z * sine, y * y * oneMinusCosine + cosine,
-                          y * z * oneMinusCosine - x * sine, 0.0f,
-                          z * x * oneMinusCosine - y * sine, y * z * oneMinusCosine + x * sine,
-                          z * z * oneMinusCosine + cosine, 0.0f);
+    return Matrix34(x * x * oneMinusCosine + cosine, x * y * oneMinusCosine - z * sine,
+                    z * x * oneMinusCosine + y * sine, 0.0f, x * y * oneMinusCosine + z * sine,
+                    y * y * oneMinusCosine + cosine, y * z * oneMinusCosine - x * sine, 0.0f,
+                    z * x * oneMinusCosine - y * sine, y * z * oneMinusCosine + x * sine,
+                    z * z * oneMinusCosine + cosine, 0.0f);
 }
 
-Fn8040Vector3 fn_800496F8(const Fn8040Matrix34 &matrix) {
-    return Fn8040Vector3(fn_8040C168(&matrix, 0, 3), fn_8040C168(&matrix, 1, 3),
-                         fn_8040C168(&matrix, 2, 3));
+Vector3 fn_800496F8(const Matrix34 &matrix) {
+    return Vector3(fn_8040C168(&matrix, 0, 3), fn_8040C168(&matrix, 1, 3),
+                   fn_8040C168(&matrix, 2, 3));
 }
 
-void fn_80049690(Fn8040Vector3 *translation, const Fn8040Matrix34 *matrix) {
+void fn_80049690(Vector3 *translation, const Matrix34 *matrix) {
     translation->x = fn_8040C168(matrix, 0, 3);
     translation->y = fn_8040C168(matrix, 1, 3);
     translation->z = fn_8040C168(matrix, 2, 3);
 }
 
-bool fn_8004962C(const Fn8040Vector3 *v) {
+bool fn_8004962C(const Vector3 *v) {
     if (fn_8000B044(v->x) && fn_8000B044(v->y) && fn_8000B044(v->z)) {
         return true;
     }

@@ -89,7 +89,7 @@ void BombingWall::UpdateBody(float dt) {
                 fn_800A8A7C(UnkManager_80074194::Instance(), &m_charInfo->m_position).lock();
 
             if (nearest.get() != 0) {
-                Fn8040Vector3 distance = nearest->m_position - m_charInfo->m_position;
+                Vector3 distance = nearest->m_position - m_charInfo->m_position;
 
                 if (fn_8040CF50(distance) < m_params.range) {
                     m_state = 2;
@@ -140,7 +140,7 @@ void BombingWall::SetupModel() {
 }
 
 void BombingWall::UpdateModelMatrix() {
-    Fn8040Matrix34 matrix;
+    Matrix34 matrix;
 
     fn_8040C148(&matrix, &lbl_805E0720);
     fn_8040B59C(&matrix, m_charInfo->m_position);

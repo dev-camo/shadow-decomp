@@ -89,8 +89,8 @@ void HealCannon::PlayShotEffects() {
      * through an inline helper, moves it straight to r4 and gives 92 bytes against 96
      * (measured). Whether the original names the pointer is not known. Revisit when
      * another form with the same code is found. */
-    Fn8040Matrix34 *matrix = fn_80063234(field_0x1C, 0);
-    Fn8040Vector3 position = fn_8040FB08(matrix);
+    Matrix34 *matrix = fn_80063234(field_0x1C, 0);
+    Vector3 position = fn_8040FB08(matrix);
 
     fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0xE02D, &position, 0, 1);
 }

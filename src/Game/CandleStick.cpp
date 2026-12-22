@@ -38,8 +38,8 @@ class CandleStick;
 /* The two startup vectors: the offset of the effect above the candle stick, and the second
  * argument of fn_80168C48 (names inferred from their uses). Each is copied from a temporary, as
  * the original's startup function does. */
-static Fn8040Vector3 s_effectOffset = Fn8040Vector3(0.0f, 15.0f, 0.0f);
-static Fn8040Vector3 s_effectArgument = Fn8040Vector3(0.0f, 1.0f, 0.0f);
+static Vector3 s_effectOffset = Vector3(0.0f, 15.0f, 0.0f);
+static Vector3 s_effectArgument = Vector3(0.0f, 1.0f, 0.0f);
 
 /* The model file that the broken candle stick shows its break effect from. */
 static const char *s_breakFile = "PR0300CANDLESTICK_BRK.DFF";
@@ -186,7 +186,7 @@ void CandleStick::UpdateBody(float dt) {
     if (m_flags.Test(1)) {
         m_model->fn_80161FC8(1, m_charInfo);
 
-        const Fn8040Vector3 &effectPosition = m_charInfo->m_position + s_effectOffset;
+        const Vector3 &effectPosition = m_charInfo->m_position + s_effectOffset;
         m_effect = fn_80168C48(&effectPosition, &s_effectArgument, 0x19);
         fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7431, &m_charInfo->m_position,
                     0, 1);
@@ -246,7 +246,7 @@ void CandleStick::ApplyState() {
     if (m_data->m_flags.Test(1)) {
         m_model->fn_80161FC8(1, m_charInfo);
 
-        const Fn8040Vector3 &effectPosition = m_charInfo->m_position + s_effectOffset;
+        const Vector3 &effectPosition = m_charInfo->m_position + s_effectOffset;
         m_effect = fn_80168C48(&effectPosition, &s_effectArgument, 0x19);
         m_sound = fn_801D3DC8(0x7430, &m_charInfo->m_position, this);
     }
@@ -267,7 +267,7 @@ void CandleStick::ApplyState() {
 }
 
 void CandleStick::UpdateModelMatrix() {
-    Fn8040Matrix34 matrix;
+    Matrix34 matrix;
 
     fn_8040C148(&matrix, &lbl_805E0720);
     fn_8040B59C(&matrix, m_charInfo->m_position);
@@ -278,7 +278,7 @@ void CandleStick::UpdateModelMatrix() {
         boost::shared_ptr<Effect::System::EffectElement> effect(m_effect.lock());
 
         if (effect.get() != 0) {
-            const Fn8040Vector3 &effectPosition = m_charInfo->m_position + s_effectOffset;
+            const Vector3 &effectPosition = m_charInfo->m_position + s_effectOffset;
             fn_80425E4C(effect.get(), effectPosition);
         }
     }

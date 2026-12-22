@@ -11,8 +11,8 @@ namespace System {
 /* DebugDispBox (class name from RTTI): a debug box that fn_802E0D94 creates and queues. */
 class DebugDispBox : public DebugDispBase {
   public:
-    DebugDispBox(const Fn8040Vector3 *center, const Fn8040Vector3 *halfSize,
-                 const UnkRotation3 *rotation, const UnkDebugColor_802E0E84 &color, int order);
+    DebugDispBox(const Vector3 *center, const Vector3 *halfSize, const UnkRotation3 *rotation,
+                 const UnkDebugColor_802E0E84 &color, int order);
     virtual void Draw();
 
   private:
@@ -20,8 +20,8 @@ class DebugDispBox : public DebugDispBase {
      * fn_8001E070) and scaled to twice halfSize, in color (name inferred). rotation must not be
      * null, and the box clump lbl_805F06E0 must be loaded and have a live, writable parent frame:
      * Render writes the matrix into that frame without checking either. */
-    void Render(const Fn8040Vector3 &center, const Fn8040Vector3 &halfSize,
-                const UnkRotation3 *rotation, const UnkDebugColor_802E0E84 &color, int order);
+    void Render(const Vector3 &center, const Vector3 &halfSize, const UnkRotation3 *rotation,
+                const UnkDebugColor_802E0E84 &color, int order);
 
     /* 0x08 */ UnkBox_8002DBC8 m_box;
     /* The rotation order passed to fn_8001E070. */

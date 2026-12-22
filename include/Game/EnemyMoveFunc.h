@@ -33,7 +33,7 @@ class EnemyMoveFunc {
     /* 0x2C */ virtual unsigned int fn_8017CAC0() {
         return 0;
     }
-    /* 0x30 */ virtual const Fn8040Vector3 *fn_8017CAC8() {
+    /* 0x30 */ virtual const Vector3 *fn_8017CAC8() {
         return 0;
     }
     /* 0x34 */ virtual void fn_8019B460();

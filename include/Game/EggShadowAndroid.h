@@ -158,8 +158,8 @@ class EggShadowAndroid : public EnemyWalkerCommon {
     /* 0x2B4 */ boost::weak_ptr<Effect::System::EffectElement> field_0x2B4;
     /* Effect 0x24 on the frame at 0x2F4 (fn_8029C7D0, fn_8029C764). */
     /* 0x2BC */ boost::weak_ptr<Effect::System::EffectElement> field_0x2BC;
-    /* 0x2C4 */ Fn8040Matrix34 field_0x2C4;
-    /* 0x2F4 */ Fn8040Matrix34 field_0x2F4;
+    /* 0x2C4 */ Matrix34 field_0x2C4;
+    /* 0x2F4 */ Matrix34 field_0x2F4;
     /* 0x324 */ bool field_0x324;
     /* 0x328 */ boost::shared_ptr<Weapon::LockonTarget> field_0x328;
 };
@@ -200,7 +200,7 @@ CHECK_SIZEOF(EggShadowAndroidTask, 0x3E8);
  * shared pointer's operator->, so it is not expanded at its callers. Its neighbour for 0x18,
  * fn_8028F324, is defined in Enemy.h. */
 extern "C" {
-Fn8040Vector3 *fn_8029C750(Enemy *enemy);
+Vector3 *fn_8029C750(Enemy *enemy);
 }
 
 #endif

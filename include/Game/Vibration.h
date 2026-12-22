@@ -100,11 +100,10 @@ CHECK_SIZEOF(Request, 0x4C);
 class RequestWithPos : public Request {
   public:
     RequestWithPos(boost::shared_ptr<RequestHandle> handle, int unit, int arg2,
-                   const Params &params, const Fn8040Vector3 &position, int arg5, int arg6,
-                   float arg7);
+                   const Params &params, const Vector3 &position, int arg5, int arg6, float arg7);
     virtual ~RequestWithPos();
 
-    /* 0x4C */ Fn8040Vector3 m_position;
+    /* 0x4C */ Vector3 m_position;
 };
 CHECK_SIZEOF(RequestWithPos, 0x58);
 
@@ -214,8 +213,8 @@ class Manager : public Sonicteam::System::Singleton<Manager> {
     /* Requests pattern params on pad (-2 for every active pad) at position; only while the
      * manager runs. Returns the handle of the requests (empty when nothing was requested). */
     boost::weak_ptr<RequestHandle> fn_8034AF24(int arg0, const Params &params,
-                                               const Fn8040Vector3 &position, int arg3, int arg4,
-                                               int pad, float arg6);
+                                               const Vector3 &position, int arg3, int arg4, int pad,
+                                               float arg6);
     /* Requests pattern params on pad (-2 for every active pad). */
     boost::weak_ptr<RequestHandle> fn_8034B0A8(int arg0, const Params &params, int arg2, int arg3,
                                                int pad, float arg5);
@@ -237,7 +236,7 @@ class Manager : public Sonicteam::System::Singleton<Manager> {
 
   private:
     void AddRequestWithPos(boost::shared_ptr<RequestHandle> handle, int unit, int arg2,
-                           const Params &params, const Fn8040Vector3 &position, int arg5, int arg6,
+                           const Params &params, const Vector3 &position, int arg5, int arg6,
                            float arg7);
     void AddRequest(boost::shared_ptr<RequestHandle> handle, int unit, int arg2,
                     const Params &params, int arg4, int arg5, float arg6);

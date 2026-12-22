@@ -36,7 +36,7 @@ class EnemyDispCommon : public virtual EnemyReferer, public EnemyDispFunc {
     virtual void fn_8019B3A8(float);
     // Slots 0x14, 0x20 and 0x58 are defined in the class: the DOL keeps the EggPawn file's copies
     // (0x8017B5A8, 0x8017B5B0 and 0x8017B614, USA), among that file's copies for EggPawn's vtable.
-    virtual const Fn8040Matrix34 *fn_8019B3AC() {
+    virtual const Matrix34 *fn_8019B3AC() {
         return 0;
     }
     virtual Unk801A35AC *fn_8019B3B4();
@@ -44,16 +44,16 @@ class EnemyDispCommon : public virtual EnemyReferer, public EnemyDispFunc {
     virtual boost::shared_ptr<EnemyRender> fn_80181038() {
         return field_0x14;
     }
-    virtual Fn8040Matrix34 *fn_8019448C(unsigned int);
-    virtual Fn8040Vector3 fn_8019B3BC();
-    virtual Fn8040Vector3 fn_8019B3DC();
+    virtual Matrix34 *fn_8019448C(unsigned int);
+    virtual Vector3 fn_8019B3BC();
+    virtual Vector3 fn_8019B3DC();
     virtual void fn_80188E0C(float);
     virtual float fn_8019B3FC();
-    virtual void fn_8019B404(const Fn8040Vector3 &, UnkRotation3);
+    virtual void fn_8019B404(const Vector3 &, UnkRotation3);
     virtual void fn_8017F234(bool);
     virtual void fn_8019B408(EnemyMotionEventArg &event);
     virtual bool fn_8019B40C(UnkEnemyDispEvent_8019B40C *event);
-    virtual void fn_8019B414(const Fn8040Vector3 &position, const Fn8040Vector3 &direction);
+    virtual void fn_8019B414(const Vector3 &position, const Vector3 &direction);
     virtual void fn_801834D4();
     virtual void fn_801812C8();
     virtual void fn_8019B418();
@@ -104,18 +104,18 @@ CHECK_SIZEOF(EnemyDispCommon, 0x44);
  * to fn_801D2C28, fn_801A1ED8 to fn_801D2B74, and fn_801A1F54 a position, a second vector and id
  * to fn_801D2AFC. The pointer spellings are inferred. */
 extern "C" {
-boost::weak_ptr<Effect::System::EffectElement> fn_801A1E48(const Fn8040Matrix34 *matrix, int id);
-boost::weak_ptr<Effect::System::EffectElement> fn_801A1ED8(const Fn8040Matrix34 *matrix, int id);
+boost::weak_ptr<Effect::System::EffectElement> fn_801A1E48(const Matrix34 *matrix, int id);
+boost::weak_ptr<Effect::System::EffectElement> fn_801A1ED8(const Matrix34 *matrix, int id);
 /* As fn_801A1F54, through a different effect creator: passes position, vector and id to
  * fn_801D2BEC (behaviour from its body and BkWingLargeAirCutter's call, which passes its
  * position, angles and an effect id; pointer spelling inferred). */
-boost::weak_ptr<Effect::System::EffectElement> fn_801A1E8C(const Fn8040Vector3 *position,
-                                                           const Fn8040Vector3 *vector, int id);
-boost::weak_ptr<Effect::System::EffectElement> fn_801A1F54(const Fn8040Vector3 *position,
-                                                           const Fn8040Vector3 *vector, int id);
+boost::weak_ptr<Effect::System::EffectElement> fn_801A1E8C(const Vector3 *position,
+                                                           const Vector3 *vector, int id);
+boost::weak_ptr<Effect::System::EffectElement> fn_801A1F54(const Vector3 *position,
+                                                           const Vector3 *vector, int id);
 /* Passes position, the zero vector lbl_805E07A0 and id to fn_801A1F54 (behaviour from its body;
  * pointer spelling inferred). */
-boost::weak_ptr<Effect::System::EffectElement> fn_801A1F1C(const Fn8040Vector3 *position, int id);
+boost::weak_ptr<Effect::System::EffectElement> fn_801A1F1C(const Vector3 *position, int id);
 }
 
 #endif

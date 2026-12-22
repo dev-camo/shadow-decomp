@@ -52,17 +52,17 @@ class BkLarvaGenerator : public SetEnemyBase {
     static u32 s_motionFrame;
 
     /* 0x38 */ boost::shared_ptr<EnemyCharInfo> m_charInfo;
-    /* 0x40 */ Fn8040Vector3 m_position;
+    /* 0x40 */ Vector3 m_position;
     /* 0x4C */ UnkRotation3 m_rotation;
     /* 0x58 */ UnkParameters_8018A3D4 m_setData;
     /* 0x84 */ int field_0x84;
     /* 0x88 */ Unk8018A374 m_boundary;
     /* The placement's rotation as a matrix (ReadOwner). */
-    /* 0xCC */ Fn8040Matrix34 m_matrix;
+    /* 0xCC */ Matrix34 m_matrix;
     /* fn_8040BEF8's transform of m_matrix (ReadOwner). */
-    /* 0xFC */ Fn8040Matrix34 field_0xFC;
+    /* 0xFC */ Matrix34 field_0xFC;
     /* m_matrix applied to (0, 1, 0): the placement's up direction (ReadOwner). */
-    /* 0x12C */ Fn8040Vector3 m_up;
+    /* 0x12C */ Vector3 m_up;
     /* The boundary test's result for the player (Unk8018A374::fn_801A68C0, a byte). */
     /* 0x138 */ unsigned char field_0x138;
     /* 0x13C */ float field_0x13C;

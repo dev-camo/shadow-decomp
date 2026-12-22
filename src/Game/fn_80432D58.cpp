@@ -154,7 +154,7 @@ void EffectParticleRW3::Render() {
         System::EffectParticleExecUnit *particle = m_head;
         if ((m_definitionFlags & 0x800) != 0) {
             for (; particle != 0; particle = particle->m_next) {
-                Fn8040Vector3 transformed;
+                Vector3 transformed;
                 transformed = m_transform * particle->m_position;
                 RwV3d *output = reinterpret_cast<RwV3d *>(position.data);
                 position.data += position.stride;
@@ -240,10 +240,10 @@ EffectParticle3DRW3::EffectParticle3DRW3(const System::UnkEffectElementData5 *de
         m_particles[i].clump = 0;
         m_particles[i].inWorld = 0;
     }
-    m_corners[0] = Fn8040Vector3(-0.5f, -0.5f, 0.0f);
-    m_corners[1] = Fn8040Vector3(-0.5f, 0.5f, 0.0f);
-    m_corners[2] = Fn8040Vector3(0.5f, -0.5f, 0.0f);
-    m_corners[3] = Fn8040Vector3(0.5f, 0.5f, 0.0f);
+    m_corners[0] = Vector3(-0.5f, -0.5f, 0.0f);
+    m_corners[1] = Vector3(-0.5f, 0.5f, 0.0f);
+    m_corners[2] = Vector3(0.5f, -0.5f, 0.0f);
+    m_corners[3] = Vector3(0.5f, 0.5f, 0.0f);
     m_size += sizeof(UnkEffectParticle3DRW3Data) * m_maxCount;
 }
 
@@ -275,7 +275,7 @@ void EffectParticle3DRW3::Update(float deltaTime) {
                 if (m_particles[i].clump == 0) {
                     m_particles[i].clump = fn_80457090(m_clump);
                 }
-                Fn8040Matrix34 transform(lbl_805E0720);
+                Matrix34 transform(lbl_805E0720);
                 fn_8040B59C(&transform, particle->m_position);
                 fn_8040B80C(&transform, particle->m_rotation.z);
                 fn_8040B848(&transform, particle->m_rotation.y);
@@ -308,7 +308,7 @@ void EffectParticle3DRW3::Update(float deltaTime) {
                 if (particle == 0) {
                     return;
                 }
-                Fn8040Matrix34 transform(lbl_805E0720);
+                Matrix34 transform(lbl_805E0720);
                 fn_8040B59C(&transform, particle->m_position);
                 fn_8040B80C(&transform, particle->m_rotation.z);
                 fn_8040B848(&transform, particle->m_rotation.y);
@@ -318,7 +318,7 @@ void EffectParticle3DRW3::Update(float deltaTime) {
                     transform = fn_8001E044(m_transform, transform);
                 }
                 for (int corner = 0; corner < 4; corner++) {
-                    Fn8040Vector3 position;
+                    Vector3 position;
                     position = transform * m_corners[corner];
                     RwIm3DVertexSetPos(&m_particles[i].vertices[corner], position.x, position.y,
                                        position.z);

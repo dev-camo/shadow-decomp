@@ -11,17 +11,17 @@ using Sonicteam::System::Geometry::Line;
 using SonicteamUSA::System::Collision::CollisionResultList;
 
 bool fn_801A61D0(const UnkProbeFilterRecord *record);
-unsigned int fn_801A609C(const Fn8040Vector3 *position, float *height, Fn8040Vector3 *normal,
-                         int flags, int arg);
+unsigned int fn_801A609C(const Vector3 *position, float *height, Vector3 *normal, int flags,
+                         int arg);
 
 bool fn_801A61D0(const UnkProbeFilterRecord *record) {
     return (record->flags & 0x1AB3) != 0;
 }
 
-unsigned int fn_801A609C(const Fn8040Vector3 *position, float *height, Fn8040Vector3 *normal,
-                         int flags, int arg) {
+unsigned int fn_801A609C(const Vector3 *position, float *height, Vector3 *normal, int flags,
+                         int arg) {
     UnkProbeHit_8001E9BC *hit;
-    Fn8040Vector3 end(position->x, position->y - 10000.0f, position->z);
+    Vector3 end(position->x, position->y - 10000.0f, position->z);
     Line segment(*position, end);
     CollisionResultList *hits =
         fn_80021FE4(ProbeWorldSingleton::Instance(), &segment, flags, arg, fn_801A61D0, 0);
@@ -46,12 +46,12 @@ unsigned int fn_801A609C(const Fn8040Vector3 *position, float *height, Fn8040Vec
     return result;
 }
 
-void Unk801A5E50::fn_801A5EA8(const Fn8040Vector3 &position) {
+void Unk801A5E50::fn_801A5EA8(const Vector3 &position) {
     UnkProbeHit_8001E9BC *hit;
     fn_8040CE60(&field_0x14);
     bool touched = false;
-    Fn8040Vector3 difference = position - m_enemy->m_display->fn_8019B3DC();
-    Fn8040Matrix34 *matrix = m_enemy->m_display->fn_8019448C(m_enemy->m_parameter->fn_80192B58());
+    Vector3 difference = position - m_enemy->m_display->fn_8019B3DC();
+    Matrix34 *matrix = m_enemy->m_display->fn_8019448C(m_enemy->m_parameter->fn_80192B58());
     if (matrix != 0) {
         m_sphere.m_center = fn_8040FB08(matrix) + difference;
     } else {
@@ -66,9 +66,9 @@ void Unk801A5E50::fn_801A5EA8(const Fn8040Vector3 &position) {
              fn_80027398(&it)) {
             hit = it.node->hit;
             if (hit != 0) {
-                Fn8040Vector3 normal = *fn_8001E9C4(hit);
+                Vector3 normal = *fn_8001E9C4(hit);
                 if (normal.y < 0.5f) {
-                    Fn8040Vector3 displacement =
+                    Vector3 displacement =
                         fn_8001E858(world, hit, &m_sphere.m_center, m_sphere.m_radius);
                     displacement.y = 0.0f;
                     fn_8040CFF8(&field_0x14, &displacement);
@@ -98,7 +98,7 @@ EnemyMoveCommon::EnemyMoveCommon() {
     field_0x38 = 0.0f;
     field_0x3C = -999999.0f;
     field_0x4C = 15;
-    Fn8040Vector3 up(0.0f, 1.0f, 0.0f);
+    Vector3 up(0.0f, 1.0f, 0.0f);
     field_0x40 = up;
     field_0x5C = true;
     field_0x5D = false;
@@ -112,22 +112,22 @@ void EnemyMoveCommon::fn_8019B438() {
     fn_8019B43C(0.0f);
 }
 
-const Fn8040Vector3 &Unk801A5E50::fn_801A5CB4() const {
+const Vector3 &Unk801A5E50::fn_801A5CB4() const {
     return field_0x14;
 }
 
 void EnemyMoveCommon::fn_8019B43C(float delta) {
     if (fn_8019B450()) {
-        const Fn8040Vector3 &currentPosition = *fn_8017C690(m_enemy);
+        const Vector3 &currentPosition = *fn_8017C690(m_enemy);
         m_enemy->m_boundary.fn_801A687C(currentPosition);
     }
     if (field_0x5D) {
         AddVector(fn_80181F0C(m_enemy), fn_801A54E8(delta));
     }
-    Fn8040Vector3 movement = *fn_80181F0C(m_enemy) + m_enemy->m_display->fn_8019B3BC();
+    Vector3 movement = *fn_80181F0C(m_enemy) + m_enemy->m_display->fn_8019B3BC();
     field_0x2C = *fn_8017C690(m_enemy) + movement;
     if (!m_enemy->m_boundary.fn_801A6944(field_0x2C)) {
-        Fn8040Vector3 fromOrigin = field_0x2C - m_enemy->field_0x48;
+        Vector3 fromOrigin = field_0x2C - m_enemy->field_0x48;
         fromOrigin.y = 0.0f;
         fn_8040CE74(&fromOrigin);
         fn_8040CE38(&fromOrigin, fn_8018346C(m_enemy));
@@ -153,9 +153,9 @@ void EnemyMoveCommon::fn_8019B43C(float delta) {
         }
     }
     movement.y -= delta * m_enemy->m_parameter->fn_8019B4E0();
-    Fn8040Vector3 probePosition = *fn_8017C690(m_enemy) + movement;
+    Vector3 probePosition = *fn_8017C690(m_enemy) + movement;
     probePosition.y += m_enemy->m_parameter->fn_8019B48C()[2];
-    Fn8040Vector3 position = probePosition;
+    Vector3 position = probePosition;
     probePosition.y += 10.0f;
     field_0x3C = -999999.0f;
     unsigned int flags = fn_801A609C(&probePosition, &field_0x3C, &field_0x40, 3, 12);
@@ -213,16 +213,16 @@ bool EnemyMoveCommon::fn_8019B448() {
 void EnemyMoveCommon::fn_8019B460() {
     field_0x5D = true;
     field_0x5E = true;
-    Fn8040Vector3 direction(0.0f, 0.0f, m_enemy->m_status->fn_8017B780() == 0 ? 1.0f : -1.0f);
+    Vector3 direction(0.0f, 0.0f, m_enemy->m_status->fn_8017B780() == 0 ? 1.0f : -1.0f);
     field_0x50 = direction;
     field_0x50 = fn_8040D0AC(field_0x50, fn_8017C684(m_enemy)->y);
     fn_8040CE38(&field_0x50, m_enemy->m_parameter->fn_8019B4F0()[0]);
     field_0x50.y = m_enemy->m_parameter->fn_8019B4E0() * m_enemy->m_parameter->fn_8019B4F0()[1];
 }
 
-Fn8040Vector3 EnemyMoveCommon::fn_801A54E8(float delta) {
-    const Fn8040Vector3 &scaled = field_0x50 * delta;
-    Fn8040Vector3 result;
+Vector3 EnemyMoveCommon::fn_801A54E8(float delta) {
+    const Vector3 &scaled = field_0x50 * delta;
+    Vector3 result;
     result = scaled;
 
     float vertical = field_0x50.y - delta * m_enemy->m_parameter->fn_8019B4E0();

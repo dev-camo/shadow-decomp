@@ -149,7 +149,7 @@ class StonePole {
     /* The motion node that stone index follows (name inferred). */
     virtual u32 GetStoneNode(u32 index) = 0;
     /* How far the stones roll per second after the fall (name inferred). */
-    virtual const Fn8040Vector3 *GetRollVelocity() = 0;
+    virtual const Vector3 *GetRollVelocity() = 0;
     /* Called at the end of each Update (name inferred). */
     virtual void UpdateSound(float dt) {}
     virtual void UnkSlot4() {}
@@ -225,7 +225,7 @@ class StonePoleFlat : public StonePole {
     virtual u32 GetStoneNode(u32 index) {
         return s_stoneNodes[index];
     }
-    virtual const Fn8040Vector3 *GetRollVelocity() {
+    virtual const Vector3 *GetRollVelocity() {
         return &s_rollVelocity;
     }
     /* Plays a sound once the fall motion passes frame 65 while stones are left (behaviour
@@ -238,7 +238,7 @@ class StonePoleFlat : public StonePole {
     virtual void OnFallEnd();
 
     static const u32 s_stoneNodes[5];
-    static Fn8040Vector3 s_rollVelocity;
+    static Vector3 s_rollVelocity;
 };
 CHECK_SIZEOF(StonePoleFlat, 0x58);
 
@@ -253,7 +253,7 @@ class StonePoleSlope : public StonePole {
     virtual u32 GetStoneNode(u32 index) {
         return s_stoneNodes[index];
     }
-    virtual const Fn8040Vector3 *GetRollVelocity() {
+    virtual const Vector3 *GetRollVelocity() {
         return &s_rollVelocity;
     }
     /* Plays a sound once the fall motion passes frame 80 while stones are left (behaviour
@@ -263,7 +263,7 @@ class StonePoleSlope : public StonePole {
     virtual void OnFallEnd();
 
     static const u32 s_stoneNodes[5];
-    static Fn8040Vector3 s_rollVelocity;
+    static Vector3 s_rollVelocity;
 };
 CHECK_SIZEOF(StonePoleSlope, 0x58);
 
@@ -278,14 +278,14 @@ class StonePoleAir : public StonePole {
     virtual u32 GetStoneNode(u32 index) {
         return s_stoneNodes[index];
     }
-    virtual const Fn8040Vector3 *GetRollVelocity() {
+    virtual const Vector3 *GetRollVelocity() {
         return &s_rollVelocity;
     }
     virtual void UnkSlot5();
     virtual void OnFallEnd();
 
     static const u32 s_stoneNodes[5];
-    static Fn8040Vector3 s_rollVelocity;
+    static Vector3 s_rollVelocity;
 };
 CHECK_SIZEOF(StonePoleAir, 0x58);
 

@@ -35,13 +35,13 @@ class EnemyRender {
     /* Returns Impl::m_motion.m_control. */
     _stMtnPlayWork *fn_802CD420();
     /* Returns the model's position from Unk801A4430::fn_801A46C0. */
-    Fn8040Vector3 fn_802CD450();
+    Vector3 fn_802CD450();
     /* Returns the vector from Unk801A4430::fn_801A469C. */
-    Fn8040Vector3 fn_802CD4AC();
+    Vector3 fn_802CD4AC();
     /* Returns the translation of frame frameId, or lbl_805E07A0 when fn_802CD560 returns null. */
-    Fn8040Vector3 fn_802CD508(int frameId);
+    Vector3 fn_802CD508(int frameId);
     /* Returns the matrix of frame frameId from Unk801A4430::fn_801A46E4. */
-    Fn8040Matrix34 *fn_802CD560(int frameId);
+    Matrix34 *fn_802CD560(int frameId);
     Unk801A4430 *fn_802CD588();
     Unk801A35AC *fn_802CD5AC();
     /* Calls Unk801A35AC::fn_801A3AA0. Declared const from scheduling alone: the original loads the
@@ -56,19 +56,19 @@ class EnemyRender {
     /* Stores arg0 in Impl::m_field34 (0x34). */
     void fn_802CD638(float arg0);
     /* Adds offset to the current motion position and applies it via Unk801A4430::fn_801A45E0. */
-    void fn_802CD668(const Fn8040Vector3 &offset);
+    void fn_802CD668(const Vector3 &offset);
     /* Calls Unk801A4430::fn_801A4898(motionId, 0, blendFrames). */
     void fn_802CD68C(unsigned short motionId, float blendFrames);
     /* Calls Unk801A4430::fn_801A4584(rotation). */
     void fn_802CD6B8(const UnkRotation3 &rotation);
     /* Calls Unk801A4430::fn_801A4604(matrix). */
-    void fn_802CD6F0(const Fn8040Matrix34 &matrix);
+    void fn_802CD6F0(const Matrix34 &matrix);
     /* Places the model via Unk801A4430::fn_801A4640(position, rotation). */
-    void fn_802CD728(const Fn8040Vector3 &position, const UnkRotation3 &rotation);
+    void fn_802CD728(const Vector3 &position, const UnkRotation3 &rotation);
     /* Places the model via Unk801A35AC::fn_801A367C(position, rotation). */
-    void fn_802CD768(const Fn8040Vector3 &position, const UnkRotation3 &rotation);
+    void fn_802CD768(const Vector3 &position, const UnkRotation3 &rotation);
     /* Applies m_field34 and draws with transform via Unk801A35AC::fn_801A386C. */
-    void fn_802CD7A4(const Fn8040Matrix34 *transform);
+    void fn_802CD7A4(const Matrix34 *transform);
     /* Applies m_field34 and draws via Unk801A35AC::fn_801A38E8. */
     void fn_802CD7E8();
     /* Advances the model's motion (dt is passed to Impl::fn_802CDEDC, which uses

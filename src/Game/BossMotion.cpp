@@ -70,8 +70,8 @@ void UnkBossMotionImpl_8017A66C::Update(float arg) {
         field_0x4 = new Unk80015A7C(m_param->field_0x2C, m_motion);
     }
 
-    Fn8040Vector3 position;
-    Fn8040Vector3 rotation;
+    Vector3 position;
+    Vector3 rotation;
     position.x = m_param->m_charInfo->m_position.x;
     position.y = m_param->m_charInfo->m_position.y;
     position.z = m_param->m_charInfo->m_position.z;
@@ -85,7 +85,7 @@ void UnkBossMotionImpl_8017A66C::Update(float arg) {
     }
     fn_80415EA4(m_motion);
 
-    Fn8040Vector3 motionPosition;
+    Vector3 motionPosition;
     fn_80415E34(m_motion, &motionPosition);
     m_param->m_charInfo->m_position.x = motionPosition.x;
     m_param->m_charInfo->m_position.y = motionPosition.y;

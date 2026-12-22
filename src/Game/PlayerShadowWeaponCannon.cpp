@@ -155,8 +155,8 @@ void ControlCannon::UpdateAimEffect() {
     if (m_owner->m_owner->field_0x230->fn_800AA640()) {
         UnkResult_80051B58 hit = m_weapon->fn_8005E014();
         if (hit.field_0x34) {
-            Fn8040Vector2 angles = fn_8040F760(fn_8040CEE8(hit.field_0x18));
-            Fn8040Vector3 rotation(angles.x, angles.y, 0.0f);
+            Vector2 angles = fn_8040F760(fn_8040CEE8(hit.field_0x18));
+            Vector3 rotation(angles.x, angles.y, 0.0f);
             fn_80425E4C(effect.get(), hit.field_0x0);
             fn_80425D94(effect.get(), rotation);
             effect->ClearFlags(Effect::System::ELEMENT_FLAG_8);

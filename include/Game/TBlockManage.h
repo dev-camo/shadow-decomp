@@ -18,8 +18,8 @@ struct UnkBlockPart_8003A540;
  * inferred from the bodies. */
 struct UnkBlockRecord_8003AB68 {
     /* 0x00 */ s32 m_block;
-    /* 0x04 */ Fn8040Vector3 m_min;
-    /* 0x10 */ Fn8040Vector3 m_max;
+    /* 0x04 */ Vector3 m_min;
+    /* 0x10 */ Vector3 m_max;
     /* Swapped with the record but not read by any recovered function. */
     /* 0x1C */ u32 field_0x1C;
 };
@@ -57,7 +57,7 @@ class TBlockManage : public Task, public HandleUser {
         /* 0x04 */ s16 m_blocks[24];
     };
 
-    TBlockManage(Task *parent, int slot, const char *path, const Fn8040Vector3 *position);
+    TBlockManage(Task *parent, int slot, const char *path, const Vector3 *position);
     virtual ~TBlockManage();
     virtual void Update(float dt);
 
@@ -87,11 +87,10 @@ class TBlockManage : public Task, public HandleUser {
     void fn_8003A6B4();
     /* Whether position, or the vector fn_80010244 returns for index 0 when it is null, is inside
      * the box from min (included) to max (excluded). */
-    bool fn_8003A550(const Fn8040Vector3 *min, const Fn8040Vector3 *max,
-                     const Fn8040Vector3 *position);
+    bool fn_8003A550(const Vector3 *min, const Vector3 *max, const Vector3 *position);
     UnkBlockPart_8003A540 *fn_8003A540(int block);
     /* Sets the position that fn_8003A8AC tests; null makes it use fn_80010244's vector. */
-    void fn_8003ACA8(const Fn8040Vector3 *position);
+    void fn_8003ACA8(const Vector3 *position);
     /* Forces the next fn_8003A8AC to switch rows and clears field_0x979. */
     void fn_8003A52C();
     /* Whether the block's part exists and is loaded (state 5). */
@@ -101,7 +100,7 @@ class TBlockManage : public Task, public HandleUser {
     /* Stores in *blocks a new array (fn_80049B90) of the indices of the blocks whose boxes contain
      * position, in increasing order, and returns their number; stores null and returns 0 when
      * there are none. Requires a table. */
-    s32 fn_8003A380(s16 **blocks, const Fn8040Vector3 *position);
+    s32 fn_8003A380(s16 **blocks, const Vector3 *position);
 
     static const char *s_name;
 
@@ -111,7 +110,7 @@ class TBlockManage : public Task, public HandleUser {
     /* Set by fn_8003A52C to make the next fn_8003A8AC switch rows (meaning inferred). */
     /* 0x038 */ bool field_0x38;
     /* The position that fn_8003A8AC tests; null means fn_80010244's vector. */
-    /* 0x03C */ const Fn8040Vector3 *m_position;
+    /* 0x03C */ const Vector3 *m_position;
     /* WarpHole's ManagerTask stores 2 here and waits for it to be 0; Update counts it down. */
     /* 0x040 */ s32 field_0x40;
     /* The row of field_0x48 that holds the current flags (0 or 1). */
@@ -151,7 +150,7 @@ extern UnkHandle_80039ED4 lbl_80571484[4];
 extern "C" {
 /* Returns a new list of the blocks whose bounds contain position, or an empty pointer when the
  * manager does not exist or no block contains it. */
-boost::shared_ptr<TBlockManage::forBlockCheck> fn_8003A154(const Fn8040Vector3 *position);
+boost::shared_ptr<TBlockManage::forBlockCheck> fn_8003A154(const Vector3 *position);
 /* Returns true when fn_8003A4C0 is true for one of the list's blocks, and false when the manager
  * does not exist or the list has expired. Whether the original takes the weak pointer by
  * value or by const reference is not known; the code is the same. */

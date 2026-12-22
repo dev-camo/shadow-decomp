@@ -73,7 +73,7 @@ class Fan : public Gadget {
      * "X", for a box the x and z of the offset in the fan's frame against "X" and "Z" (name
      * inferred). The vectors are not const: with const pointers the compiler orders their loads
      * differently from the original. */
-    bool IsInRange(Fn8040Vector3 *position, Fn8040Vector3 *center);
+    bool IsInRange(Vector3 *position, Vector3 *center);
     /* The handle target's callback while its probe has hits (name inferred). */
     void OnCollision(ColliDetectArgs &args);
 

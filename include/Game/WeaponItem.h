@@ -45,13 +45,13 @@ class Item {
      * (purpose unknown). */
     void fn_8005F09C();
     /* Passes position and rotation to fn_800632E8 of the model, then 0.0f to fn_800632A0. */
-    void fn_8005F274(const Fn8040Vector3 *position, const UnkRotation3 *rotation);
+    void fn_8005F274(const Vector3 *position, const UnkRotation3 *rotation);
     /* Transforms inPosition/inRotation by frame 1 relative to frame 0 of m_model into
      * outPosition/outRotation when m_model is non-null (requiring usable frame-0 storage;
      * fn_80063234 falls back to frame 0 when index 1 is out of range), or copies inPosition and
      * inRotation directly when m_model is null. Requires non-null pointers (USA 0x8005F0F4). */
-    void fn_8005F0F4(Fn8040Vector3 *outPosition, UnkRotation3 *outRotation,
-                     const Fn8040Vector3 *inPosition, const UnkRotation3 *inRotation);
+    void fn_8005F0F4(Vector3 *outPosition, UnkRotation3 *outRotation, const Vector3 *inPosition,
+                     const UnkRotation3 *inRotation);
 
     /* The weapon model object that the functions at 0x800631D0-0x80063484 work on, as at 0x1C of
      * Weapon::WeaponBase (type inferred from those functions; it is null when not created). */
@@ -76,7 +76,7 @@ boost::shared_ptr<Weapon::Item> fn_8005B9D4(int type, int arg1);
  * 0x800E9034-0x800E9040). Storing that result in a named matrix variable first adds a copy
  * (fn_8040C148) and 0x30 bytes of stack frame that the original does not have (measured with
  * that named variable). */
-void fn_8005B84C(int type, const Fn8040Matrix34 &matrix);
+void fn_8005B84C(int type, const Matrix34 &matrix);
 /* Creates the weapon of the type for owner with the description's function at 0x4 and returns
  * it, or an empty pointer when the type's flag byte is clear or the type has no description or no
  * such function (behaviour from its body; the owner's const reference is inferred, the body passes
@@ -110,7 +110,7 @@ int fn_8005B9AC(int type);
 const char *fn_8005BEEC(int type);
 /* Returns the two floats at 0x10 and 0x14 of the type's description, or lbl_805F1358 when the type
  * has none (the SET_WEAPON gadget sizes the weapon's probe with them). */
-Fn8040Vector2 fn_8005B898(int type);
+Vector2 fn_8005B898(int type);
 /* Returns the float at 0x28 of the type's description, or the float at USA (GUPE8P) 0x805F1E38
  * when the type has none (behaviour from its body). */
 float fn_8005B904(int type);
@@ -132,9 +132,9 @@ struct UnkWeaponDescription_8005B9D4 {
     /* 0x08 */ Weapon::Item *(*createItem)(void); /* fn_8005B9D4 creates the type's item with it */
     /* fn_8005B84C passes its second argument to it; the callers pass a matrix (inferred from the
      * matrix rotation one of them applies to it first). */
-    /* 0x0C */ void (*field_0xC)(const Fn8040Matrix34 *matrix);
-    /* fn_8005B898 returns this float and the next as a Fn8040Vector2. The pair is probably one
-     * Fn8040Vector2 member (inferred): the GunBattery and BKBattery descriptions get these two
+    /* 0x0C */ void (*field_0xC)(const Matrix34 *matrix);
+    /* fn_8005B898 returns this float and the next as a Vector2. The pair is probably one
+     * Vector2 member (inferred): the GunBattery and BKBattery descriptions get these two
      * floats from a start-up function and everything else statically. MWCC rejects a brace
      * initialiser for a struct with a member that has a constructor, and a constructor for the
      * whole struct would initialise every member at start-up, so the floats stay separate. */

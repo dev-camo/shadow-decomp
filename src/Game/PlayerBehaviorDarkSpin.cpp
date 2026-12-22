@@ -115,7 +115,7 @@ void DarkSpin::Update(float dt) {
         }
         break;
     case 2: {
-        Fn8040Vector3 up;
+        Vector3 up;
         if (fn_8007646C(&m_handle)) {
             fn_800ABAE8(&m_handle, 0, 0, &up);
         } else {
@@ -152,7 +152,7 @@ bool DarkSpin::fn_8007D1DC(float dt) {
 }
 
 void DarkSpin::fn_8007D164(float) {
-    Fn8040Vector3 pos;
+    Vector3 pos;
     fn_800ABAE8(&m_handle, &pos, &m_forward, &m_up);
     m_player->m_position = pos;
     m_player->m_rotation = fn_8040F364(m_forward, m_up);

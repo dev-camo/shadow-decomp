@@ -65,7 +65,7 @@ void UnkCheckpoints_80178D9C::ResetCheckpoints() {
     }
 }
 
-bool UnkCheckpoints_80178D9C::SaveCheckpoint(const Fn8040Vector3 &position, UnkRotation3 &rotation,
+bool UnkCheckpoints_80178D9C::SaveCheckpoint(const Vector3 &position, UnkRotation3 &rotation,
                                              int index) {
     if (index >= 32) {
         return false;
@@ -99,7 +99,7 @@ int UnkCheckpoints_80178D9C::CountCheckpoints() const {
     return count;
 }
 
-const Fn8040Vector3 &UnkCheckpoints_80178D9C::GetCurrentPosition(s32 player) const {
+const Vector3 &UnkCheckpoints_80178D9C::GetCurrentPosition(s32 player) const {
     return m_checkpoints[player][m_currentIndex].m_position;
 }
 
@@ -107,7 +107,7 @@ const UnkRotation3 &UnkCheckpoints_80178D9C::GetCurrentRotation(s32 player) cons
     return m_checkpoints[player][m_currentIndex].m_rotation;
 }
 
-const Fn8040Vector3 &UnkCheckpoints_80178D9C::GetCheckpointPosition(int index, int player) const {
+const Vector3 &UnkCheckpoints_80178D9C::GetCheckpointPosition(int index, int player) const {
     return m_checkpoints[player][index].m_position;
 }
 

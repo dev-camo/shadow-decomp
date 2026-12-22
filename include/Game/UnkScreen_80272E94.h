@@ -3,7 +3,7 @@
 
 #include "layout_check.h"
 
-struct Fn8040Vector2;
+struct Vector2;
 
 /* 2D integer point and size stored in UnkRect_80272E94 (placeholder names, member names
  * inferred). */
@@ -94,7 +94,7 @@ UnkRect_80272E94 *fn_80272E7C(int screen);
  * including for screen == -1). Writes (1.0f, 1.0f) when screen == -1; otherwise requires
  * 0 <= screen < 5 and writes s_screens[screen].scale * s_aspectScale (further scaled by 1.25f via
  * fn_80033934 when screen != 0). */
-void fn_80272DB0(Fn8040Vector2 *out, int screen);
+void fn_80272DB0(Vector2 *out, int screen);
 /* Return rect's x and its y (0x8000F850 and 0x8000F858 in the USA release). */
 int fn_8000F850(const UnkRect_80272E94 *rect);
 int fn_8000F858(const UnkRect_80272E94 *rect);

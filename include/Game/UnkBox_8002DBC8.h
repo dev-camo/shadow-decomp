@@ -12,8 +12,8 @@
  * as arg3). The pointer parameters are inferred. The constructor reads all three without a null
  * check and copies their values, so they must point to readable objects while it runs. */
 struct UnkBox_8002DBC8 {
-    UnkBox_8002DBC8(const Fn8040Vector3 *center, const Fn8040Vector3 *halfSize,
-                    const UnkRotation3 *rotation, int arg3);
+    UnkBox_8002DBC8(const Vector3 *center, const Vector3 *halfSize, const UnkRotation3 *rotation,
+                    int arg3);
 
     /* 0x00 */ RwV3d m_center;
     /* 0x0C */ RwV3d m_halfSize;

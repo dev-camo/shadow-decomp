@@ -39,7 +39,7 @@ class GiHPGaugeEnemy {
     void SetScaleDistance(float distance);
     /* Sets the 3D position that the gauge is drawn at once projected (the const reference is
      * inferred). */
-    void SetPosition(const Fn8040Vector3 &position);
+    void SetPosition(const Vector3 &position);
     /* Sets the value that the gauge shows and returns the previous one: the scene's frame is 20
      * times 1 less the value (1 until set). */
     float SetValue(float value);

@@ -78,15 +78,15 @@ void WallJump::Update(float dt) {
     }
 }
 
-bool WallJump::fn_80092694(const Fn8040Vector3 &wallNormal, const Fn8040Vector3 &jumpDir) {
-    Fn8040Vector3 dir(fn_8040CEE8(jumpDir));
+bool WallJump::fn_80092694(const Vector3 &wallNormal, const Vector3 &jumpDir) {
+    Vector3 dir(fn_8040CEE8(jumpDir));
     float scale = 80.0f;
     float dot = fn_8040CF90(dir, wallNormal);
     fn_8040CE38(&dir, scale * (1.0f / dot));
     return fn_800925FC(m_player->m_position, dir);
 }
 
-bool WallJump::fn_800925FC(const Fn8040Vector3 &pos, const Fn8040Vector3 &offset) {
+bool WallJump::fn_800925FC(const Vector3 &pos, const Vector3 &offset) {
     Line seg(pos, pos + offset);
 #ifdef SHADOW_MATCHING
     /* Left uninitialized in the matching build as in the original: when fn_800979E8 finds no
@@ -111,7 +111,7 @@ void WallJump::fn_80092500(CollisionEventArgs &event) {
     }
     if (!fn_8006CD78(m_player->field_0xA8.field_0x0, 0) && (attr & lbl_805E4518) == 0 &&
         (attr & lbl_805E4514) != 0) {
-        Fn8040Vector3 normal(*fn_8001E9C4(hit));
+        Vector3 normal(*fn_8001E9C4(hit));
         m_player->field_0x22C->fn_800A7F14(InitializeArgsWallHang(normal, event.field_0xC));
     } else {
         m_player->field_0x22C->fn_800A7F14(InitializeArgs(2));

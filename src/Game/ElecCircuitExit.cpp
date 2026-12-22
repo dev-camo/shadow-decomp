@@ -48,7 +48,7 @@ CHECK_SIZEOF(ElecCircuitExit, 0x50);
 const char *ElecCircuitExit::s_name = "ElecCircuitExit";
 
 /* Three angles (in radians) built at startup; nothing in this unit reads them (purpose unknown). */
-static Fn8040Vector3 lbl_80584590(0.5f * lbl_805FAD38, 0.0f, 0.0f);
+static Vector3 lbl_80584590(0.5f * lbl_805FAD38, 0.0f, 0.0f);
 
 ElecCircuitExit::ElecCircuitExit(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
     : Gadget(parent, owner) {
@@ -93,10 +93,10 @@ GadgetTypeInfo lbl_80557B00 = {
     "ELEC_EXIT", fn_802C8100, fn_802C80FC, ElecCircuitExit::Create, 0, 0, 0x7EA, 1, 0, 10, 0,
 };
 
-/* Returns the frame's world matrix as a Fn8040Matrix34. The return by value is inferred: its five
+/* Returns the frame's world matrix as a Matrix34. The return by value is inferred: its five
  * callers in USA (GUPE8P), in code that is not recovered yet, pass the address of a stack slot as
  * the first argument. */
-extern "C" Fn8040Matrix34 fn_802C8068(RwFrame *frame) {
+extern "C" Matrix34 fn_802C8068(RwFrame *frame) {
     RwMatrix *ltm = RwFrameGetLTM(frame);
     return fn_800635A4(ltm);
 }

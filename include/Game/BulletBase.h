@@ -17,16 +17,16 @@ namespace Bullet {
  * constructor is at 0x80052914 and the assignment at 0x8005246C. Member names are inferred: fn_8005A228 sets velocity to a
  * direction scaled by a speed and rotation to a pitch and yaw with a zero roll, and
  * Weapon::Bullet::ChaosSpear::ChaosSpear moves position by velocity * dt. The type of rotation is
- * inferred: the copy constructor copies position and velocity through Fn8040Vector3's out-of-line
+ * inferred: the copy constructor copies position and velocity through Vector3's out-of-line
  * copy constructor and rotation member by member, as UnkRotation3 is copied. */
 class BulletPosition {
   public:
     BulletPosition();
-    BulletPosition(const Fn8040Vector3 &pos, const Fn8040Vector3 &vel, const UnkRotation3 &rot);
+    BulletPosition(const Vector3 &pos, const Vector3 &vel, const UnkRotation3 &rot);
     /* Copy constructor (USA (GUPE8P) 0x80052914) and operator= (0x8005246C) are implicit. */
 
-    /* 0x00 */ Fn8040Vector3 position;
-    /* 0x0C */ Fn8040Vector3 velocity;
+    /* 0x00 */ Vector3 position;
+    /* 0x0C */ Vector3 velocity;
     /* 0x18 */ UnkRotation3 rotation;
 };
 CHECK_SIZEOF(Weapon::Bullet::BulletPosition, 0x24);

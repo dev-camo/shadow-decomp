@@ -78,7 +78,7 @@ void EnemyTarget::UpdatePositions() {
         boost::shared_ptr<Target> target = m_targets[i];
 
         if (target.get() != 0 && target->TestFlags(1)) {
-            Fn8040Matrix34 *matrix = m_enemy->m_display->fn_8019448C(m_entries[i].field_0x0);
+            Matrix34 *matrix = m_enemy->m_display->fn_8019448C(m_entries[i].field_0x0);
 
             if (matrix != 0) {
                 fn_800CCE38(target.get(), fn_8040FB08(matrix));

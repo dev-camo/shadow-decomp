@@ -242,7 +242,7 @@ bool DevilDoomCtrlUnit_PsychoObjectControl::Update(float arg) {
             boost::shared_ptr<EffectLaunchInfo>(m_devilDoomParam->field_0x6C), 0x34));
         boost::shared_ptr<EffectElement> effect(effectWeak.lock());
         if (effect) {
-            Fn8040Vector3 position(m_devilDoomParam->m_charInfo->m_position);
+            Vector3 position(m_devilDoomParam->m_charInfo->m_position);
             position.y = 0.5f * (m_devilDoomParam->m_params.field_0x44 +
                                  m_devilDoomParam->m_params.field_0x40);
             fn_80425E4C(effect.get(), position);
@@ -568,7 +568,7 @@ bool DevilDoomCtrlUnit_PsychoObject::Update(float arg) {
     }
     case 4:
         if (!m_passChecked) {
-            Fn8040Vector3 offset(m_devilDoomParam->field_0x1C8 - m_position);
+            Vector3 offset(m_devilDoomParam->field_0x1C8 - m_position);
             if (Dot(offset, m_velocity) < 0.0f) {
                 float distance = s_kinds[m_link.m_kind].m_category == 3 ? 250.0f : 100.0f;
                 if (fn_8040CF50(offset) < distance) {
@@ -667,7 +667,7 @@ bool DevilDoomCtrlUnit_PsychoObject::Update(float arg) {
     m_rotation.y += arg * m_spin.y;
     m_rotation.z += arg * m_spin.z;
 
-    Fn8040Matrix34 matrix;
+    Matrix34 matrix;
     fn_8040C148(&matrix, &lbl_805E0720);
     fn_8040B59C(&matrix, m_position);
     fn_8040B80C(&matrix, m_rotation.z);
@@ -741,9 +741,9 @@ void DevilDoomCtrlUnit_PsychoObject::fn_8023357C(AttackCallbackParam &param) {
     }
 }
 
-Fn8040Vector3 DevilDoomCtrlUnit_PsychoObject::GetOrbitPosition() {
-    Fn8040Vector3 position(0.0f, 0.0f, -m_radius);
-    Fn8040Matrix34 matrix;
+Vector3 DevilDoomCtrlUnit_PsychoObject::GetOrbitPosition() {
+    Vector3 position(0.0f, 0.0f, -m_radius);
+    Matrix34 matrix;
 
     fn_8040C148(&matrix, &lbl_805E0720);
     fn_8040B59C(&matrix, m_devilDoomParam->m_charInfo->m_position);
@@ -757,14 +757,14 @@ Fn8040Vector3 DevilDoomCtrlUnit_PsychoObject::GetOrbitPosition() {
 }
 
 void DevilDoomCtrlUnit_PsychoObject::FollowOrbit(float arg) {
-    Fn8040Vector3 offset(GetOrbitPosition() - m_position);
-    Fn8040Vector3 acceleration(offset * m_devilDoomParam->m_params.field_0x68);
+    Vector3 offset(GetOrbitPosition() - m_position);
+    Vector3 acceleration(offset * m_devilDoomParam->m_params.field_0x68);
     SubtractVector(&acceleration, m_velocity * m_devilDoomParam->m_params.field_0x6C);
     AddVector(&m_velocity, acceleration * arg);
 }
 
 void DevilDoomCtrlUnit_PsychoObject::Fall(float arg) {
-    Fn8040Vector3 acceleration = Fn8040Vector3(0.0f, m_devilDoomParam->m_params.field_0x7C, 0.0f);
+    Vector3 acceleration = Vector3(0.0f, m_devilDoomParam->m_params.field_0x7C, 0.0f);
     SubtractVector(&acceleration, m_velocity * m_devilDoomParam->m_params.field_0x6C);
     AddVector(&m_velocity, acceleration * arg);
 }

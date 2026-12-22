@@ -157,11 +157,11 @@ void ContainerHard::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
     m_state = STATE_START;
 }
 
-void ContainerHard::SetTransform(const Fn8040Vector3 *position, const UnkRotation3 *rotation) {
+void ContainerHard::SetTransform(const Vector3 *position, const UnkRotation3 *rotation) {
     PickupBase::SetTransform(position, rotation);
 
     if (m_model.get() != 0) {
-        Fn8040Matrix34 matrix;
+        Matrix34 matrix;
 
         fn_8040C148(&matrix, &lbl_805E0720);
         fn_8040B59C(&matrix, *position);
@@ -200,13 +200,12 @@ void ContainerHard::OnCommand(CharCommand &command) {
             field_0xB4 = -320.0f;
             fn_8040CE60(&m_charInfo->field_0x24);
             m_charInfo->m_position.y += 10.0f;
-            m_charInfo->field_0x18 =
-                fn_8040B618(m_grabMatrix, Fn8040Vector3(0.0f, 100.0f, -150.0f));
+            m_charInfo->field_0x18 = fn_8040B618(m_grabMatrix, Vector3(0.0f, 100.0f, -150.0f));
 
             UnkRotation3 angles(0.0f, 0.0f, 0.0f);
             fn_800494F8(&angles, &m_grabMatrix);
 
-            Fn8040Vector3 acceleration = field_0xB8 * field_0xB4;
+            Vector3 acceleration = field_0xB8 * field_0xB4;
             fn_8027B338(thrown.field_0x14, m_model, m_params.model, m_params.select, m_params.value,
                         &m_charInfo->m_position, &angles, &m_charInfo->field_0x18, acceleration,
                         GetEventId(), 0.0f, 1.0f, 600.0f);
@@ -223,7 +222,7 @@ void ContainerHard::OnCommand(CharCommand &command) {
             field_0xB4 = -320.0f;
             fn_8040CE60(&m_charInfo->field_0x24);
             m_charInfo->m_position.y += 10.0f;
-            m_charInfo->field_0x18 = fn_8040B618(m_grabMatrix, Fn8040Vector3(0.0f, 100.0f, 0.0f));
+            m_charInfo->field_0x18 = fn_8040B618(m_grabMatrix, Vector3(0.0f, 100.0f, 0.0f));
             m_state = STATE_FLYING;
             m_flags.Set(FLAG_ACCELERATE);
             m_flags.Set(FLAG_MOVING);
@@ -274,7 +273,7 @@ void ContainerHard::UpdateHeldPosition() {
     m_charInfo->m_position = fn_800496F8(m_grabMatrix);
     PickupBase::SetTransform(&m_charInfo->m_position, &m_charInfo->m_rotation);
 
-    Fn8040Matrix34 matrix;
+    Matrix34 matrix;
 
     fn_8040C148(&matrix, &m_grabMatrix);
     fn_8040B52C(&matrix, 0.0f, 10.0f, 0.0f);
@@ -310,8 +309,8 @@ void ContainerHard::UpdateMotion(float dt) {
                 dt);
 
     if (m_flags.Test(FLAG_SWEEP)) {
-        Fn8040Vector3 movement = m_charInfo->m_position - m_previousPosition;
-        Fn8040Vector3 position = m_previousPosition;
+        Vector3 movement = m_charInfo->m_position - m_previousPosition;
+        Vector3 position = m_previousPosition;
 
         /* Matching workaround: the world getter is called on its own and its result is unused.
          * The original calls it at this point and discards r3 (USA (GUPE8P) 0x800FA0F4, before

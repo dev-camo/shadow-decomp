@@ -22,7 +22,7 @@ static bool IsInactive(const boost::shared_ptr<Request> &request) {
 
 /* The strength factor for a request at position felt at target: 1 up to s_nearDistance, 0
  * beyond s_farDistance and linear in between (name inferred). */
-static float GetDistanceRate(const Fn8040Vector3 &position, const Fn8040Vector3 &target) {
+static float GetDistanceRate(const Vector3 &position, const Vector3 &target) {
     float distance = fn_8040CF50(fn_8040CD74(&position, &target));
     if (distance > s_farDistance) {
         return 0.0f;

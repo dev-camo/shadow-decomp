@@ -56,14 +56,14 @@ bool BlackBull0412ModeCtrlUnit_START::Update(float arg) {
  * field_0x188.field_0x10 for probe 0, field_0x1C for probe 1) in the frame of the callback's
  * matrix, then switches to the other probe. */
 void BlackBull0412ModeCtrlUnit_ATK_CHARGE::fn_803365D4(_stMtnCallbackParam &param) {
-    Fn8040Matrix34 matrix;
+    Matrix34 matrix;
     fn_80016370(&matrix, param.matrix);
     if (m_probeIndex == 0) {
         fn_8040B59C(&matrix, m_blackBull0412Param->field_0x188.field_0x10);
     } else {
         fn_8040B59C(&matrix, m_blackBull0412Param->field_0x188.field_0x1C);
     }
-    Fn8040Vector3 position(fn_8040FB08(&matrix));
+    Vector3 position(fn_8040FB08(&matrix));
     if (m_probes[m_probeIndex]) {
         m_probes[m_probeIndex]->SetPosition(position);
     }
@@ -103,7 +103,7 @@ bool BlackBull0412ModeCtrlUnit_ATK_CHARGE::Update(float arg) {
         if (m_blackBull0412Param->field_0x168) {
             m_blackBull0412Param->field_0x138 = m_blackBull0412Param->field_0x150;
         }
-        Fn8040Vector3 offset;
+        Vector3 offset;
         offset = m_blackBull0412Param->field_0x138 - m_start;
         float length = fn_8040CF50(offset);
         float travel = length - 95.0f;
@@ -169,11 +169,11 @@ BlackBull0412ModeCtrlUnit_ATK_CLOSERANGE::~BlackBull0412ModeCtrlUnit_ATK_CLOSERA
  * ends. */
 bool BlackBull0412ModeCtrlUnit_ATK_CLOSERANGE::Update(float arg) {
     if (m_blackBull0412Param->field_0x184) {
-        Fn8040Vector3 translation;
+        Vector3 translation;
         fn_804114D0(&translation, &fn_80415E70(m_blackBull0412Param->field_0x3C, 5030)->matrix);
-        Fn8040Vector3 position;
+        Vector3 position;
         fn_80016350(&position, &translation);
-        Fn8040Vector3 velocity(0.0f, -1.0f, 0.0f);
+        Vector3 velocity(0.0f, -1.0f, 0.0f);
         fn_8040CE38(&velocity, m_blackBull0412Param->field_0xD0);
         m_blackBull0412Param->AddCtrlUnit(
             new BlackBullCtrlUnit_FireBall(m_blackBull0412Param, &position, &velocity, 0));
@@ -198,9 +198,9 @@ BlackBull0412ModeCtrlUnit_ATK_WAVERING::~BlackBull0412ModeCtrlUnit_ATK_WAVERING(
 bool BlackBull0412ModeCtrlUnit_ATK_WAVERING::Update(float arg) {
     m_blackBull0412Param->m_charInfo->m_position.y += m_speed * arg;
     if (m_blackBull0412Param->field_0x184) {
-        Fn8040Vector3 translation;
+        Vector3 translation;
         fn_804114D0(&translation, &fn_80415E70(m_blackBull0412Param->field_0x3C, 5030)->matrix);
-        Fn8040Vector3 position;
+        Vector3 position;
         fn_80016350(&position, &translation);
         m_blackBull0412Param->AddCtrlUnit(
             new BlackBullCtrlUnit_WaveRingFire(m_blackBull0412Param, &position, 0));
@@ -237,12 +237,12 @@ BlackBull0412ModeCtrlUnit_ATK_BREATH::~BlackBull0412ModeCtrlUnit_ATK_BREATH() {
 bool BlackBull0412ModeCtrlUnit_ATK_BREATH::Update(float arg) {
     if (m_blackBull0412Param->field_0x184) {
         MotionTransform *transform = fn_80415E70(m_blackBull0412Param->field_0x3C, 5030);
-        Fn8040Vector3 translation;
+        Vector3 translation;
         fn_804114D0(&translation, &transform->matrix);
-        Fn8040Vector3 position;
+        Vector3 position;
         fn_80016350(&position, &translation);
-        Fn8040Vector3 velocity(transform->matrix.values[0][2], transform->matrix.values[1][2],
-                               transform->matrix.values[2][2]);
+        Vector3 velocity(transform->matrix.values[0][2], transform->matrix.values[1][2],
+                         transform->matrix.values[2][2]);
         velocity = fn_80016284(velocity);
         fn_8040CE74(&velocity);
         fn_8040CE38(&velocity, m_blackBull0412Param->field_0xD0);
@@ -273,7 +273,7 @@ bool BlackBull0412ModeCtrlUnit_DEATH::Update(float arg) {
             boost::shared_ptr<EffectLaunchInfo>(m_blackBull0412Param->field_0x6C), 0);
         boost::shared_ptr<EffectElement> effect = field_0x10.lock();
         if (effect) {
-            Fn8040Vector3 position(m_blackBull0412Param->m_charInfo->m_position);
+            Vector3 position(m_blackBull0412Param->m_charInfo->m_position);
             position.y = 0.0f;
             fn_80425E4C(effect.get(), position);
             effect->SetTimeScaleSource(&lbl_8057D6A0.field_0xC.field_0x18);

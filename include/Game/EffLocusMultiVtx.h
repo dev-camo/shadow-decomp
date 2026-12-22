@@ -32,8 +32,8 @@ class EffLocusMultiVtx : public Task {
      * seven for Weapon::BlackSword) and no matrix. points and matrix are pointers (null-checked at
      * 0x802DEF04 and 0x802DEF14); their const qualifiers, and the const and reference spelling of
      * color, are inferred. */
-    EffLocusMultiVtx(int capacity, int pointCount, const Fn8040Vector3 *points,
-                     const Fn8040Matrix34 *matrix, const UnkDebugColor_802E0E84 &color);
+    EffLocusMultiVtx(int capacity, int pointCount, const Vector3 *points, const Matrix34 *matrix,
+                     const UnkDebugColor_802E0E84 &color);
     virtual ~EffLocusMultiVtx();
     virtual void Update(float dt);
 

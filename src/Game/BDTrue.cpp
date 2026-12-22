@@ -108,7 +108,7 @@ void BDTrue::CopyFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
 void BDTrue::UpdateModelMatrix() {
     if (m_model.get() != 0) {
         UnkRotation3 angles = fn_80109B80(UnkManager_80009548::Instance(), 0);
-        Fn8040Matrix34 matrix;
+        Matrix34 matrix;
 
         fn_8040C148(&matrix, &lbl_805E0720);
         fn_8040B59C(&matrix, m_charInfo->m_position);

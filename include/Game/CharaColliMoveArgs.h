@@ -22,7 +22,7 @@ struct UnkPose_80094F50 {
         field_0xC.z = 0.0f;
     }
 
-    /* 0x00 */ Fn8040Vector3 field_0x0;
+    /* 0x00 */ Vector3 field_0x0;
     /* 0x0C */ UnkRotation3 field_0xC;
     /* 0x18 */ int field_0x18;
 };

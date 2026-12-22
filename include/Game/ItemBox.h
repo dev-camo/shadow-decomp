@@ -33,7 +33,7 @@ struct ItemBoxIcon {
      * ItemBox::OnDraw draws only when both are loaded and does not use this one otherwise (type
      * unknown). */
     /* 0x04 */ void *field_0x4;
-    /* 0x08 */ Fn8040Vector3 m_position;
+    /* 0x08 */ Vector3 m_position;
     /* 0x14 */ UnkRotation3 m_rotation;
     /* 0x20 */ s32 m_item;    /* the item shown (an index into ItemBox::s_itemNames) */
     /* 0x24 */ float m_timer; /* the roulette's countdown to the next item (see ItemBox::Update) */
@@ -74,7 +74,7 @@ class ItemBox {
      * components only after storing the previous one, as this compiler does when the stores may
      * change the source (with a const pointer the second component is loaded before the first
      * store). */
-    void SetTransform(const Fn8040Vector3 *position, UnkRotation3 *rotation);
+    void SetTransform(const Vector3 *position, UnkRotation3 *rotation);
     /* Places the model at the character info's matrix (when there is a model), copies the
      * character info's position and rotation to the icon, clears the icon's timer and moves the
      * Target (when there is one) to the position (name inferred). */
@@ -215,7 +215,7 @@ const char *fn_8010B7F8(int type);
  * and 10 (behaviour inferred; the original name is unknown). The function at 0x8033E898 calls it.
  * rotation is passed on to ItemBox::SetTransform (not const, inferred from that function's load
  * order). */
-void fn_8010B824(int type, const Fn8040Vector3 *position, UnkRotation3 *rotation, float delay);
+void fn_8010B824(int type, const Vector3 *position, UnkRotation3 *rotation, float delay);
 }
 
 #endif

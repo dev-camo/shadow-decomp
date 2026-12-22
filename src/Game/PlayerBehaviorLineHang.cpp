@@ -55,7 +55,7 @@ bool LineHang::fn_802EB530(int, const InitializeArgs &args) {
         return false;
     }
     int mode = fn_8008ABC8(hangArgs.m_line);
-    Fn8040Vector3 closest(fn_8040FC3C(seg.get(), &m_player->m_position));
+    Vector3 closest(fn_8040FC3C(seg.get(), &m_player->m_position));
     if (mode == 0) {
         if (fn_8040CF90(closest - m_player->m_position, m_player->field_0xE8) > 0.0f) {
             return true;
@@ -64,7 +64,7 @@ bool LineHang::fn_802EB530(int, const InitializeArgs &args) {
         if (fn_8006CD78(m_player->field_0xA8.field_0x0, 2)) {
             return false;
         }
-        Fn8040Vector3 forward(fn_800796DC(m_player.get()));
+        Vector3 forward(fn_800796DC(m_player.get()));
         if (fn_8040CF90(closest - (m_player->m_position + forward * -1.0f), forward) < 0.0f) {
             UnkPlayerRecord_80078CEC *rec = fn_80078CEC(m_player.get(), 1);
             if (fn_8040CF90(closest - (rec->field_0xC + forward * -1.0f), forward) < 0.0f) {
@@ -242,7 +242,7 @@ void LineHang::fn_8008AD14(float dt) {
     if ((fn_8006CD78(m_player->field_0xA8.field_0x0, 0x1B) &&
          fn_8040CF2C(m_player->field_0xB8) > 0.25f) ||
         m_flags.Test(2)) {
-        Fn8040Vector3 inputDir(fn_80093FC0(m_player));
+        Vector3 inputDir(fn_80093FC0(m_player));
         /* Original computes the dot product and discards the result (USA (GUPE8P) 0x8008ADA0). */
         fn_8040CF90(m_player->field_0xB8, inputDir);
         if (m_player->field_0xB8.z < -0.5f) {
@@ -280,7 +280,7 @@ void LineHang::fn_8008AC84() {
 int LineHang::fn_8008ABC8(const boost::weak_ptr<Line> &line) {
     boost::shared_ptr<Line> seg = line.lock();
     if (seg.get() != 0) {
-        Fn8040Vector3 dir(fn_8040CEE8(seg->start - seg->end));
+        Vector3 dir(fn_8040CEE8(seg->start - seg->end));
         if (fn_8000A980(fn_8040CF90(dir, m_player->field_0xE8)) > 0.5f) {
             return 1;
         }
@@ -291,9 +291,9 @@ int LineHang::fn_8008ABC8(const boost::weak_ptr<Line> &line) {
 void LineHang::fn_8008A838() {
     boost::shared_ptr<Line> seg = m_line.lock();
     if (seg.get() != 0) {
-        Fn8040Vector3 targetPos(m_player->m_position + fn_8008A75C());
+        Vector3 targetPos(m_player->m_position + fn_8008A75C());
         m_anchorPos = fn_8040FC3C(seg.get(), &targetPos);
-        Fn8040Vector3 endPt;
+        Vector3 endPt;
         if (fn_8040CF90(seg->start - seg->end, m_player->field_0x1C8) >= 0.0f) {
             endPt = seg->end;
         } else {
@@ -305,8 +305,8 @@ void LineHang::fn_8008A838() {
             m_flags.Reset(0);
         }
         if (m_mode == 0) {
-            Fn8040Vector3 lineDir(seg->end - seg->start);
-            Fn8040Vector3 side(fn_8040CEE8(fn_8040CFB8(lineDir, m_player->field_0xF4)));
+            Vector3 lineDir(seg->end - seg->start);
+            Vector3 side(fn_8040CEE8(fn_8040CFB8(lineDir, m_player->field_0xF4)));
             if (fn_8040CF90(side, fn_800796DC(m_player.get())) < 0.0f) {
                 side = fn_80016284(side);
             }
@@ -317,7 +317,7 @@ void LineHang::fn_8008A838() {
     }
 }
 
-Fn8040Vector3 LineHang::fn_8008A75C() {
+Vector3 LineHang::fn_8008A75C() {
     /* Matching workaround: calls m_player.operator->() instead of m_player.get() because the
      * original calls shared_ptr<PlayerBase>::operator->() (USA (GUPE8P) 0x8008A784, 0x8008A7D8)
      * as a member call on m_player (m_player->fn_800796DC()); m_player.get() emits an extra
@@ -332,7 +332,7 @@ Fn8040Vector3 LineHang::fn_8008A75C() {
 }
 
 void LineHang::fn_8008A65C(float dt) {
-    Fn8040Vector3 targetPos;
+    Vector3 targetPos;
     targetPos = m_anchorPos - fn_8008A75C();
     if (m_blendTimer <= 0.0f) {
         m_blendTimer = 0.0f;

@@ -25,13 +25,13 @@ namespace Behavior {
  * Fall's file. Member names are placeholders. */
 class InitializeArgsEdgeHang : public InitializeArgs {
   public:
-    InitializeArgsEdgeHang(const Fn8040Vector3 &vector0, const Fn8040Vector3 &vector1,
+    InitializeArgsEdgeHang(const Vector3 &vector0, const Vector3 &vector1,
                            const boost::weak_ptr<CharInfo> &target)
         : InitializeArgs(0xC), field_0x8(vector0), field_0x14(vector1), field_0x20(target) {}
     virtual ~InitializeArgsEdgeHang() {}
 
-    /* 0x08 */ Fn8040Vector3 field_0x8;
-    /* 0x14 */ Fn8040Vector3 field_0x14;
+    /* 0x08 */ Vector3 field_0x8;
+    /* 0x14 */ Vector3 field_0x14;
     /* 0x20 */ boost::weak_ptr<CharInfo> field_0x20;
 };
 CHECK_SIZEOF(InitializeArgsEdgeHang, 0x28);
@@ -99,7 +99,7 @@ class Fall : public Behavior {
 
     /* 0x1C */ float m_timer;
     /* 0x20 */ boost::weak_ptr< ::Effect::System::EffectElement> m_effect;
-    /* 0x28 */ Fn8040Matrix34 m_effectMatrix;
+    /* 0x28 */ Matrix34 m_effectMatrix;
     /* 0x58 */ boost::shared_ptr<TBlockManage::forBlockCheck> m_idList;
 };
 CHECK_SIZEOF(Fall, 0x60);

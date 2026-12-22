@@ -28,22 +28,22 @@ class CharaColliBody : public CharaColliBaseCharInfo {
      * 0x800C8604, 0x800C86D4, 0x800C8BA8 and 0x800C8388 in Japan (GUPJ8P) and 0x800C8B08,
      * 0x800C8640, 0x800C8710, 0x800C8BE4 and 0x800C83C4 in PAL (GUPP8P). arg1 is also unsigned:
      * fn_800C81F4 and fn_800C86A8 forward their u16 argument without sign extension. */
-    CharaColliBody(const UnkRangeDesc_80037668 *desc, const Fn8040Vector3 &position,
+    CharaColliBody(const UnkRangeDesc_80037668 *desc, const Vector3 &position,
                    const UnkRotation3 &rotation, int arg3, u16 arg0, u16 arg1,
                    boost::weak_ptr<CharInfo> owner);
     virtual ~CharaColliBody();
 
     virtual u16 UnkSlot0();
-    virtual const Fn8040Vector3 *GetPosition();
+    virtual const Vector3 *GetPosition();
     virtual const UnkRotation3 *UnkSlot4();
     virtual int UnkSlot7();
     virtual Range::RangeBase *UnkSlot8(int index) const;
     virtual Range::RangeBase *UnkSlot9(u32 selector) const;
     virtual int UnkSlot10(int arg0) const;
     virtual int UnkSlot11(u32 selector) const;
-    virtual void SetPosition(const Fn8040Vector3 &position);
+    virtual void SetPosition(const Vector3 &position);
     virtual void SetRotation(const UnkRotation3 &rotation);
-    virtual void UnkSlot15(const Fn8040Vector3 *vector);
+    virtual void UnkSlot15(const Vector3 *vector);
     virtual void UnkSlot18(const UnkDebugColor_802E0E84 &color);
     virtual void UnkSlot19(boost::weak_ptr<CharaColliBase> owner);
     virtual void UnkSlot20(int arg0, int arg1);
@@ -57,7 +57,7 @@ class CharaColliBody : public CharaColliBaseCharInfo {
     virtual Range::RangeBase *UnkSlot24(const UnkSphere_80021C04 *sphere,
                                         UnkProbeHitPart_8001E9E8 *info, UnkProbePredicate predicate,
                                         void *context);
-    virtual Range::RangeBase *UnkSlot25(const UnkSphere_80021C04 *sphere, Fn8040Vector3 *motion,
+    virtual Range::RangeBase *UnkSlot25(const UnkSphere_80021C04 *sphere, Vector3 *motion,
                                         UnkProbeHitPart_8001E9E8 *info, UnkProbePredicate predicate,
                                         void *context);
     virtual void UnkSlot26();
@@ -70,8 +70,8 @@ class CharaColliBody : public CharaColliBaseCharInfo {
     virtual void UnkSlot32();
     virtual void UnkSlot33();
 
-    /* 0x40 */ Fn8040Vector3 m_position; /* name inferred from GetPosition and SetPosition */
-    /* 0x4C */ UnkRotation3 m_rotation;  /* name inferred from SetRotation */
+    /* 0x40 */ Vector3 m_position;      /* name inferred from GetPosition and SetPosition */
+    /* 0x4C */ UnkRotation3 m_rotation; /* name inferred from SetRotation */
     /* CharaColliBodyCharInfo copies CharInfo::field_0x30 into it; UnkSlot33 passes it to the
      * range's slot 18 after the position and the rotation. */
     /* 0x58 */ int field_0x58;

@@ -10,14 +10,14 @@
  * that is the whole result; written in place, the operator is expanded into a fn_8040CD74 call.
  * The same helper is in StageCameraManager.cpp and PlayerBehaviorIdle.cpp. Revisit when the
  * original vector helper is identified. */
-inline bool IsNearZero(const Fn8040Vector3 &v) {
+inline bool IsNearZero(const Vector3 &v) {
     return v.x * v.x + v.y * v.y + v.z * v.z < 0.0001f;
 }
 
 /* The same test for a 2D vector (name inferred). The camera screen code (USA 0x80271B58) squares
  * both components before it adds them, as a call with a reference parameter does; the sum
  * written in place is compiled into a fused multiply-add. */
-inline bool IsNearZero(const Fn8040Vector2 &v) {
+inline bool IsNearZero(const Vector2 &v) {
     return v.x * v.x + v.y * v.y < 0.0001f;
 }
 
@@ -26,7 +26,7 @@ inline bool IsNearZero(const Fn8040Vector2 &v) {
  * other inlines, so the game C++ flags do not expand it, and callers branch to the copy the link
  * kept, CameraAdjust's (0x8000AD08), which follows that file's fn_8000ACE4 copy and is followed
  * by its operator- copy (0x8000AD64). */
-extern "C" inline bool fn_8000AD08(const Fn8040Vector3 *a, const Fn8040Vector3 *b) {
+extern "C" inline bool fn_8000AD08(const Vector3 *a, const Vector3 *b) {
     return IsNearZero(*a - *b);
 }
 

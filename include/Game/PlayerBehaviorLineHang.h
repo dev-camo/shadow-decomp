@@ -76,13 +76,13 @@ class LineHang : public Behavior {
     void fn_8008AC84();
     int fn_8008ABC8(const boost::weak_ptr<Sonicteam::System::Geometry::Line> &line);
     void fn_8008A838();
-    Fn8040Vector3 fn_8008A75C();
+    Vector3 fn_8008A75C();
     void fn_8008A65C(float dt);
 
     /* 0x1C */ int m_mode;
-    /* 0x20 */ Fn8040Vector3 m_anchorPos;
-    /* 0x2C */ Fn8040Vector3 m_facing;
-    /* 0x38 */ Fn8040Vector3 m_gravity;
+    /* 0x20 */ Vector3 m_anchorPos;
+    /* 0x2C */ Vector3 m_facing;
+    /* 0x38 */ Vector3 m_gravity;
     /* 0x44 */ boost::weak_ptr<CharInfo> m_charInfo;
     /* 0x4C */ boost::weak_ptr<Sonicteam::System::Geometry::Line> m_line;
     /* 0x54 */ UnkBitFlags_80014E04 m_flags;

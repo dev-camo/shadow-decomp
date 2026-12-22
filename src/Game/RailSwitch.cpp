@@ -119,7 +119,7 @@ void SetRailSwitch::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
 
 void SetRailSwitch::UpdateModelMatrix() {
     if (m_model.get() != 0) {
-        Fn8040Matrix34 matrix;
+        Matrix34 matrix;
 
         fn_8015CEA0(m_charInfo.get(), &matrix);
         m_model->fn_801633DC(&matrix);

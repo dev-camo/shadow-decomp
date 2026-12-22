@@ -113,10 +113,10 @@ void RollCircleObj::Reset() {
 }
 
 void RollCircleObj::UpdatePosition() {
-    Fn8040Vector3 offset = fn_8040D0AC(m_holder->m_offset, m_angle);
+    Vector3 offset = fn_8040D0AC(m_holder->m_offset, m_angle);
     offset = fn_8040D044(offset, m_holder->m_rotation.z);
     offset = fn_8040D118(offset, m_holder->m_rotation.x);
-    Fn8040Vector3 previous = m_charInfo->m_position;
+    Vector3 previous = m_charInfo->m_position;
     m_charInfo->m_position = m_holder->m_position + offset;
     m_charInfo->m_rotation = m_holder->m_objRotation;
     m_charInfo->field_0x18 = m_charInfo->m_position - previous;
@@ -124,7 +124,7 @@ void RollCircleObj::UpdatePosition() {
 
 void RollCircleObj::UpdateModelMatrix() {
     if (m_model.get() != 0) {
-        Fn8040Matrix34 matrix;
+        Matrix34 matrix;
 
         fn_8040C148(&matrix, &lbl_805E0720);
         fn_8040B59C(&matrix, m_charInfo->m_position);

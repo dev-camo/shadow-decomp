@@ -64,7 +64,7 @@ class CharaColliBase {
     virtual void UnkSlot2(u32 selector);
     /* A pointer to the probe's position (name and behaviour inferred from the CityLaser gadget,
      * which subtracts the nearest point of a segment from the vector it points to). */
-    virtual const Fn8040Vector3 *GetPosition() = 0;
+    virtual const Vector3 *GetPosition() = 0;
     /* CharaColliBody returns its rotation, the vector that its SetRotation stores (0x800C07D8). */
     virtual const UnkRotation3 *UnkSlot4() = 0;
     /* Passes out0, out1 and out2 unchanged to the range that slot 8 (for a selector of -2) or
@@ -74,7 +74,7 @@ class CharaColliBase {
     virtual int UnkSlot5(float *out0, float *out1, float *out2, u32 selector);
     /* Returns the vector that the selected range's function at vtable offset 0xC returns, or the
      * vector at 0x805E07A0 when there is no such range (0x80037418). */
-    virtual Fn8040Vector3 UnkSlot6(u32 selector);
+    virtual Vector3 UnkSlot6(u32 selector);
     /* Returns 0 in this class and in CharaColliBaseCharInfo. Defined in the class: its kept copy
      * (0x80028F5C) follows RangeBase::fn_80028ECC, the first function in the link that calls it,
      * which is where this compiler places the copy of an inline function that a function
@@ -108,7 +108,7 @@ class CharaColliBase {
      * 0x80326ABC, builds the position with fn_8040FB08 at 0x80326AD0 and calls through the same
      * register at 0x80326AE8. A named vector adds a copy, and a named reference reloads the
      * pointer after the call (both measured). */
-    virtual void SetPosition(const Fn8040Vector3 &position) = 0;
+    virtual void SetPosition(const Vector3 &position) = 0;
     /* Sets the probe's rotation (name inferred from RainEffect, which passes its rotation vector).
      * FallRoad passes the address of a vector built in the call; the bytes do not distinguish a
      * pointer from a reference, and the reference spelling is inferred because it reproduces both
@@ -118,7 +118,7 @@ class CharaColliBase {
      * range or ranges (vtable offset 0x24), then call slot 31 and set the byte at 0x29.
      * CityGadget passes its scale parameters (meaning inferred; the pointer spelling and const
      * are inferred). */
-    virtual void UnkSlot15(const Fn8040Vector3 *vector) = 0;
+    virtual void UnkSlot15(const Vector3 *vector) = 0;
     /* Sets the probe's size (name inferred): TornadoCollision passes its radius as x and 0.0f as
      * y and z, GravityChangeCollision the three half extents of its box. Both pass -2 as the
      * selector (0x800374D0). */
@@ -127,7 +127,7 @@ class CharaColliBase {
      * selector of -2) or slot 9 (otherwise, given the selector) returns, then calls slot 31 and
      * sets the byte at 0x29 to 1 (behaviour inferred; the meaning of vector and selector is not
      * understood). */
-    virtual void UnkSlot17(const Fn8040Vector3 *vector, u32 selector);
+    virtual void UnkSlot17(const Vector3 *vector, u32 selector);
     /* Returns no value (return type inferred): CharaColliGeneral's implementation (0x800C1CB8)
      * reads each of its ranges, uses none of them and sets no return value, and LightColli, which
      * passes color (USA (GUPE8P) 0x801EF258), uses no result. CharaColliBody's (0x800C0A20)
@@ -167,7 +167,7 @@ class CharaColliBase {
     virtual Range::RangeBase *UnkSlot24(const UnkSphere_80021C04 *sphere,
                                         UnkProbeHitPart_8001E9E8 *info, UnkProbePredicate predicate,
                                         void *context) = 0;
-    virtual Range::RangeBase *UnkSlot25(const UnkSphere_80021C04 *sphere, Fn8040Vector3 *motion,
+    virtual Range::RangeBase *UnkSlot25(const UnkSphere_80021C04 *sphere, Vector3 *motion,
                                         UnkProbeHitPart_8001E9E8 *info, UnkProbePredicate predicate,
                                         void *context) = 0;
     /* Called without arguments right after slot 16 by the GravityChangeCollision gadget (purpose
@@ -200,7 +200,7 @@ class CharaColliBase {
      * sphere, the same test for the other four). This object is passed but not used. CharaColliBody
      * passes 0 as arg3 and CharaColliGeneral the constructor argument that it stores at 0x58. The
      * bytes do not distinguish pointer from reference parameters. */
-    Range::RangeBase *fn_80037668(const UnkRangeDesc_80037668 *desc, const Fn8040Vector3 &position,
+    Range::RangeBase *fn_80037668(const UnkRangeDesc_80037668 *desc, const Vector3 &position,
                                   const UnkRotation3 &rotation, int arg3);
 
     /* The list of the objects the probe touched (name inferred). */

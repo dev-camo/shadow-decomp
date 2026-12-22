@@ -50,8 +50,8 @@ class BlackBullVarParam : public BossVarParam {
     /* 0x0F0 */ float field_0xF0;
     /* 0x0F4 */ float field_0xF4;
     /* 0x0F8 */ float field_0xF8;
-    /* 0x0FC */ Fn8040Vector3 field_0xFC;
-    /* 0x108 */ Fn8040Vector3 field_0x108;
+    /* 0x0FC */ Vector3 field_0xFC;
+    /* 0x108 */ Vector3 field_0x108;
     /* 0x114 */ float field_0x114;
     /* 0x118 */ float field_0x118;
     /* 0x11C */ float field_0x11C;
@@ -62,11 +62,11 @@ class BlackBullVarParam : public BossVarParam {
     /* 0x124 */ u8 field_0x124;
     /* 0x125 */ u8 field_0x125;
     /* 0x126 */ u8 field_0x126[0x128 - 0x126];
-    /* 0x128 */ Fn8040Vector3 field_0x128;
+    /* 0x128 */ Vector3 field_0x128;
     /* 0x134 */ float field_0x134;
-    /* 0x138 */ Fn8040Vector3 field_0x138;
-    /* 0x144 */ Fn8040Vector3 field_0x144;
-    /* 0x150 */ Fn8040Vector3 field_0x150;
+    /* 0x138 */ Vector3 field_0x138;
+    /* 0x144 */ Vector3 field_0x144;
+    /* 0x150 */ Vector3 field_0x150;
     /* 0x15C */ float field_0x15C;
     /* 0x160 */ float field_0x160;
     /* 0x164 */ float field_0x164;
@@ -110,8 +110,8 @@ struct UnkBlackBull0412Params_80243BC4 {
     /* 0x0C */ float field_0xC;
     /* The points that BlackBull0412ModeCtrlUnit_ATK_CHARGE's two attack probes follow, in the
      * frames of its motion callback's model nodes. */
-    /* 0x10 */ Fn8040Vector3 field_0x10;
-    /* 0x1C */ Fn8040Vector3 field_0x1C;
+    /* 0x10 */ Vector3 field_0x10;
+    /* 0x1C */ Vector3 field_0x1C;
     /* 0x28 */ float field_0x28;
 };
 CHECK_SIZEOF(UnkBlackBull0412Params_80243BC4, 0x2C);

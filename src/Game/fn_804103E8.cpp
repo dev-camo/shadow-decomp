@@ -13,8 +13,8 @@ extern "C" {
  *     x' = x + (a / k) t + (v - a / k) (1 - e^(-k t)) / k
  *     v' = a / k + (v - a / k) e^(-k t)
  * The code computes acceleration * inverseDrag (a / k) again at each of its three uses. */
-void fn_804103E8(Fn8040Vector3 *position, Fn8040Vector3 *velocity,
-                 const Fn8040Vector3 *acceleration, float drag, float duration) {
+void fn_804103E8(Vector3 *position, Vector3 *velocity, const Vector3 *acceleration, float drag,
+                 float duration) {
     if (drag <= 0.0f) {
         *position = *position + *velocity * duration + *acceleration * duration * duration * 0.5f;
         *velocity = *velocity + *acceleration * duration;

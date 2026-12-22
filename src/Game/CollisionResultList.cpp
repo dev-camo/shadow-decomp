@@ -355,7 +355,7 @@ void UnkProbeHit_8001E9BC::operator delete(void *pointer) {
 
 UnkProbeHit_8001E9BC::~UnkProbeHit_8001E9BC() {}
 
-Fn8040Vector3 *fn_800266D4(UnkProbeHit_8001E9BC *hit) {
+Vector3 *fn_800266D4(UnkProbeHit_8001E9BC *hit) {
     return &hit->field_0xC.field_0x14;
 }
 

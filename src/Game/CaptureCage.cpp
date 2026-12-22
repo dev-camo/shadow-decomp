@@ -42,7 +42,7 @@ const char *CaptureCage::s_name = "CaptureCage";
 struct UnkHitContext_800F36E0 {
     UnkHitContext_800F36E0() : m_distanceSquared(100000000.0f), m_found(false) {}
 
-    /* 0x00 */ Fn8040Vector3 m_position;
+    /* 0x00 */ Vector3 m_position;
     /* 0x0C */ boost::weak_ptr<CharInfo> m_nearest;
     /* 0x14 */ float m_distanceSquared;
     /* 0x18 */ bool m_found;
@@ -57,7 +57,7 @@ static void fn_800F48A8(boost::shared_ptr<CharInfo> hit, void *arg) {
     UnkHitContext_800F36E0 *context = static_cast<UnkHitContext_800F36E0 *>(arg);
 
     if (context != 0) {
-        const Fn8040Vector3 &offset = context->m_position - hit->m_position;
+        const Vector3 &offset = context->m_position - hit->m_position;
         float distanceSquared = fn_8040CF2C(offset);
 
         if (distanceSquared < context->m_distanceSquared) {
@@ -167,7 +167,7 @@ void CaptureCage::CopyFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
 
 void CaptureCage::UpdateModelMatrix() {
     if (m_model.get() != 0) {
-        Fn8040Matrix34 matrix;
+        Matrix34 matrix;
 
         fn_8040C148(&matrix, &lbl_805E0720);
         fn_8040B59C(&matrix, m_charInfo->m_position);

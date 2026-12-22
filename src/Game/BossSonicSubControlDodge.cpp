@@ -35,10 +35,10 @@ static void fn_80339DF0(const boost::shared_ptr<BossSonicWork> &work) {
         boost::shared_ptr<Npc> npc = work->m_npc.lock();
         boost::shared_ptr<CharInfo> target = work->m_target.lock();
         boost::shared_ptr<CharInfo> partner = work->field_0x20.lock();
-        Fn8040Vector3 toTarget(target->m_position - npc->m_position);
+        Vector3 toTarget(target->m_position - npc->m_position);
         fn_8040CE74(&toTarget);
-        Fn8040Vector3 toPartner(partner->m_position - npc->m_position);
-        Fn8040Vector3 direction(fn_8040CFB8(toPartner, Fn8040Vector3(0.0f, 1.0f, 0.0f)));
+        Vector3 toPartner(partner->m_position - npc->m_position);
+        Vector3 direction(fn_8040CFB8(toPartner, Vector3(0.0f, 1.0f, 0.0f)));
         fn_8040CE74(&direction);
         if (fn_8040CF90(toPartner, direction) >= 0.0f) {
             fn_8040CE38(&direction, -1.0f);

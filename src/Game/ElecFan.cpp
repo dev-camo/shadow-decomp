@@ -68,7 +68,7 @@ void ElecFan::UpdateBody(float dt) {
     boost::shared_ptr<CharInfo> target = m_target.lock();
 
     if (target.get() != 0 && fn_800B7938(target)) {
-        Fn8040Vector3 offset = target->m_position - m_charInfo->m_position;
+        Vector3 offset = target->m_position - m_charInfo->m_position;
 
         const float horizontalDistanceSquared = offset.x * offset.x + offset.z * offset.z;
 
@@ -87,7 +87,7 @@ void ElecFan::UpdateBody(float dt) {
 
     if (m_state.Test(2)) {
         float angle = fn_8040EC80(-lbl_805FAD38, lbl_805FAD38);
-        Fn8040Vector3 position;
+        Vector3 position;
 
         //! @bug fn_801F8040 sets only x and z. AddVector also reads y (USA (GUPE8P)
         //! 0x8040D010), so the draw task starts at the fan's height plus an unset stack value.
@@ -108,7 +108,7 @@ void ElecFan::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
 }
 
 void ElecFan::fn_800CBC1C(float) {
-    fn_802E0C60(m_charInfo->m_position + Fn8040Vector3(0.0f, 0.5f * m_params.height, 0.0f),
+    fn_802E0C60(m_charInfo->m_position + Vector3(0.0f, 0.5f * m_params.height, 0.0f),
                 UnkRotation3(0.5f * lbl_805FAD38, 0.0f, 0.0f), 0, 0.5f * m_params.height,
                 m_params.radius);
 }
@@ -137,7 +137,7 @@ void ElecFan::BlowCharacter() {
                         target->fn_801DC980(new Player::StreamCommand(true, 4));
                     }
 
-                    Fn8040Vector3 acceleration(0.0f, 1.0f, 0.0f);
+                    Vector3 acceleration(0.0f, 1.0f, 0.0f);
                     fn_8040CE38(&acceleration, m_params.power);
 
                     float above = target->m_position.y - m_charInfo->m_position.y;
@@ -157,7 +157,7 @@ void ElecFan::BlowCharacter() {
             }
 
             if (!m_state.Test(0)) {
-                Fn8040Vector3 segmentEnd = target->m_position;
+                Vector3 segmentEnd = target->m_position;
                 segmentEnd.y += m_params.height;
 
                 Line segment(target->m_position, segmentEnd);
@@ -200,7 +200,7 @@ GadgetTypeInfo lbl_8054C1C0 = {
 
 const char *ElecFanDraw::s_name = "ElecFanDraw";
 
-ElecFanDraw::ElecFanDraw(Task *parent, Fn8040Vector3 position, float angle, float radius,
+ElecFanDraw::ElecFanDraw(Task *parent, Vector3 position, float angle, float radius,
                          float halfHeight)
     : Task(parent), m_radius(radius), m_halfHeight(halfHeight), m_position(position),
       m_angle(angle) {

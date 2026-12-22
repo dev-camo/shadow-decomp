@@ -98,14 +98,12 @@ void fn_800A2730(int index, s32 value0, s32 value4, s32 value8, s32 valueC);
  * address of the second float that the pointer at 0x60 of the player's character info points to
  * (a time scale, inferred: CameraDemo multiplies its time step by the same float). */
 boost::weak_ptr<Effect::System::EffectElement> fn_800A2754(Player::Effect *effect, int id);
-boost::weak_ptr<Effect::System::EffectElement> fn_800A2794(Player::Effect *effect,
-                                                           const Fn8040Vector3 *position,
-                                                           const UnkRotation3 *rotation, int id);
-boost::weak_ptr<Effect::System::EffectElement> fn_800A27D4(Player::Effect *effect,
-                                                           const Fn8040Vector3 *position,
-                                                           const Fn8040Vector3 *vector, int id);
+boost::weak_ptr<Effect::System::EffectElement>
+fn_800A2794(Player::Effect *effect, const Vector3 *position, const UnkRotation3 *rotation, int id);
+boost::weak_ptr<Effect::System::EffectElement>
+fn_800A27D4(Player::Effect *effect, const Vector3 *position, const Vector3 *vector, int id);
 boost::weak_ptr<Effect::System::EffectElement> fn_800A2814(Player::Effect *effect,
-                                                           const Fn8040Matrix34 *matrix, int id);
+                                                           const Matrix34 *matrix, int id);
 /* Creates effect id at the matrix of motion record index (fn_800A2814). */
 boost::weak_ptr<Effect::System::EffectElement> fn_800A2854(Player::Effect *effect, int index,
                                                            int id);
@@ -114,8 +112,7 @@ void fn_800A28EC(Player::Effect *effect);
 void fn_800A2920(Player::Effect *effect, int arg1);
 /* Placeholder names and signatures inferred from the bodies and motion-event caller. */
 void fn_800A2978(Player::Effect *effect, void *payload);
-void fn_800A299C(Player::Effect *effect, int index, const Fn8040Vector3 *position,
-                 const Fn8040Vector3 *vector);
+void fn_800A299C(Player::Effect *effect, int index, const Vector3 *position, const Vector3 *vector);
 void fn_800A29C0(Player::Effect *effect, int arg0);
 void fn_800A29E4(Player::Effect *effect);
 void fn_800A2A08(Player::Effect *effect);

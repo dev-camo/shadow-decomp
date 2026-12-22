@@ -149,8 +149,8 @@ ElecPanel::ElecPanel(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(pare
         attack->fn_80096B64(1, AttackCallback(boost::bind(&ElecPanel::OnAttack, this, _1)));
     }
 
-    Fn8040Vector3 size(7.5f, 1.0f, 7.5f);
-    Fn8040Vector3 offset(0.0f, -1.0f, 0.0f);
+    Vector3 size(7.5f, 1.0f, 7.5f);
+    Vector3 offset(0.0f, -1.0f, 0.0f);
     boost::shared_ptr<CharaColliBase> probe =
         fn_800C7C34(WorldSingleton::Instance(), boost::weak_ptr<CharInfo>(m_charInfo), size,
                     0x40000, 10, 0, &offset, &lbl_805E07B8, 0);
@@ -174,7 +174,7 @@ ElecPanel::ElecPanel(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(pare
 
 void ElecPanel::UpdateModelMatrix() {
     if (m_model != 0) {
-        Fn8040Matrix34 matrix;
+        Matrix34 matrix;
 
         fn_8040C148(&matrix, &lbl_805E0720);
         fn_8040B59C(&matrix, m_charInfo->m_position);
@@ -222,8 +222,8 @@ void ElecPanel::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
         }
 
         /* Draws the move vector from the panel's position as a debug line. */
-        Fn8040Vector3 start(m_charInfo->m_position);
-        Fn8040Vector3 move(m_params.moveVectorX, m_params.moveVectorY, m_params.moveVectorZ);
+        Vector3 start(m_charInfo->m_position);
+        Vector3 move(m_params.moveVectorX, m_params.moveVectorY, m_params.moveVectorZ);
         fn_8040CFF8(&move, &start);
         fn_802E0B58(Line(start, move), lbl_805F06D8);
         m_model->fn_8016108C();
@@ -276,9 +276,9 @@ void ElecPanel::UpdateBody(float dt) {
     if (m_type == 1) {
         switch (m_moveState) {
         case 1: {
-            Fn8040Vector3 move(m_params.moveVectorX, m_params.moveVectorY, m_params.moveVectorZ);
+            Vector3 move(m_params.moveVectorX, m_params.moveVectorY, m_params.moveVectorZ);
             m_moveDistance = fn_8040CF2C(move);
-            m_velocity = Fn8040Vector3(0.0f, 0.0f, 0.0f);
+            m_velocity = Vector3(0.0f, 0.0f, 0.0f);
             m_acceleration = fn_8040CEE8(move) * m_params.accel;
             m_moveState = 0;
             break;
@@ -299,15 +299,14 @@ void ElecPanel::UpdateBody(float dt) {
                 break;
             }
         case 2: {
-            Fn8040Vector3 start;
+            Vector3 start;
             fn_800C9F14(m_owner, &start);
             fn_804103E8(&m_charInfo->m_position, &m_velocity, &m_acceleration, 0.0f, dt);
             fn_801D53C4(UnkSoundManagerSingleton_80053164::Instance(), 0x7237,
                         &m_charInfo->m_position, this, 3, 0, 5);
             if (fn_8040CF2C(m_charInfo->m_position - start) >= m_moveDistance) {
-                m_charInfo->m_position =
-                    start +
-                    Fn8040Vector3(m_params.moveVectorX, m_params.moveVectorY, m_params.moveVectorZ);
+                m_charInfo->m_position = start + Vector3(m_params.moveVectorX, m_params.moveVectorY,
+                                                         m_params.moveVectorZ);
                 m_moveState = 3;
             }
             break;

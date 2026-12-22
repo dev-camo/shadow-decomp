@@ -85,7 +85,7 @@ UnkMeteorsParams_8021FCE4::UnkMeteorsParams_8021FCE4(const MeteorParams &params)
     m_rotateSpeed.z = DegreesToRadians(params.rotateSpeedZ);
     m_rotateSpeed.y = DegreesToRadians(params.rotateSpeedY);
 
-    Fn8040Vector3 forward(0.0f, 0.0f, 1.0f);
+    Vector3 forward(0.0f, 0.0f, 1.0f);
 
     m_direction = forward;
     m_direction = fn_8040D118(m_direction, DegreesToRadians(params.directionX));
@@ -95,7 +95,7 @@ UnkMeteorsParams_8021FCE4::UnkMeteorsParams_8021FCE4(const MeteorParams &params)
 }
 
 UnkMeteorsParams_8021FCE4::UnkMeteorsParams_8021FCE4(float range, float moveSpeed,
-                                                     const Fn8040Vector3 &direction,
+                                                     const Vector3 &direction,
                                                      UnkRotation3 rotateSpeed, float lifetime)
     : m_range(range), m_moveSpeed(moveSpeed), m_direction(direction) {
     m_rotateSpeed = rotateSpeed;
@@ -108,7 +108,7 @@ UnkMeteorsParams_8021FCE4::UnkMeteorsParams_8021FCE4(const UnkMeteorsParams_8021
     m_lifetime = other.m_lifetime;
 }
 
-Meteors::Meteors(Task *task, const Fn8040Vector3 &position, const UnkRotation3 &rotation,
+Meteors::Meteors(Task *task, const Vector3 &position, const UnkRotation3 &rotation,
                  const UnkMeteorsParams_8021FCE4 &params, int state)
     : m_task(task), m_state(state), m_params(params), m_flags(0), m_timer(params.m_lifetime),
       m_health(1.0f) {
@@ -169,7 +169,7 @@ void Meteors::Update(float dt) {
         boost::shared_ptr<CharInfo> nearest(
             fn_800A8A7C(UnkManager_80074194::Instance(), &m_charInfo->m_position).lock());
         if (nearest.get() != 0) {
-            Fn8040Vector3 offset = nearest->m_position - m_charInfo->m_position;
+            Vector3 offset = nearest->m_position - m_charInfo->m_position;
             if (fn_8040CF50(offset) < m_params.m_range) {
                 m_state = 1;
             }
@@ -219,7 +219,7 @@ void Meteors::Update(float dt) {
             if (probe.get() != 0) {
                 UnkSphere_80021C04 sphere(&m_charInfo->m_position, s_sweepRadius.value);
 
-                Fn8040Vector3 motion = m_charInfo->field_0x18;
+                Vector3 motion = m_charInfo->field_0x18;
                 boost::shared_ptr<CollisionResultList> hits(
                     fn_80021934(ProbeWorldSingleton::Instance(), &sphere, &motion, 3, 0xF, 0,
                                 fn_8021FE5C, probe.get(), false));
@@ -288,14 +288,14 @@ void Meteors::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
         length = 50.0f;
     }
 
-    Fn8040Vector3 path = m_params.m_direction * length;
+    Vector3 path = m_params.m_direction * length;
     Line segment(m_charInfo->m_position, m_charInfo->m_position + path);
 
     fn_802E0AA0(segment, UnkDebugColor_802E0E84(0xFF, 0xFF, 0xFF, 0), 10.0f);
 }
 
 void Meteors::UpdateModelMatrix() {
-    Fn8040Matrix34 matrix;
+    Matrix34 matrix;
 
     fn_8040C148(&matrix, &lbl_805E0720);
     fn_8040B59C(&matrix, m_charInfo->m_position);
@@ -348,7 +348,7 @@ void Meteors::OnAttack(AttackCallbackParam &param) {
 
 const char *MeteorsTask::s_name = "MeteorsTask";
 
-MeteorsTask::MeteorsTask(Task *parent, const Fn8040Vector3 &position, const UnkRotation3 &rotation,
+MeteorsTask::MeteorsTask(Task *parent, const Vector3 &position, const UnkRotation3 &rotation,
                          const UnkMeteorsParams_8021FCE4 &params, int state)
     : Task(parent) {
     m_name = s_name;
@@ -422,7 +422,7 @@ void MeteorsHolder::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
 }
 
 void MeteorsHolder::CreateMeteors(UnkGadgetOwner_800C9CD0 *owner) {
-    Fn8040Vector3 position;
+    Vector3 position;
     UnkRotation3 rotation(0.0f, 0.0f, 0.0f);
 
     fn_800C9F14(owner, &position);

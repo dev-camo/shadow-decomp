@@ -22,7 +22,7 @@ class EffectLocusExecUnit {
         fn_8042A444(fn_8042A5D0(), block);
     }
 
-    /* 0x04 */ Fn8040Matrix34 m_transform;
+    /* 0x04 */ Matrix34 m_transform;
     /* 0x34 */ float m_age;
     /* 0x38 */ EffectLocusExecUnit *m_prev;
     /* 0x3C */ EffectLocusExecUnit *m_next;

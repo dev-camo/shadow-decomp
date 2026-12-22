@@ -24,7 +24,7 @@ class Target {
      * on to fn_8040FC3C as the point to compare with its segment, and fn_8005751C forwards the
      * bullet's motion position to this slot (0x800575A0). The pointer form and the const are
      * inferred. */
-    virtual Fn8040Vector3 fn_801E73EC(const Fn8040Vector3 *point);
+    virtual Vector3 fn_801E73EC(const Vector3 *point);
     virtual ~Target();
 
     /* Matching workaround: these inline members stand for an unknown original accessor. Called as
@@ -74,8 +74,8 @@ class Target {
     }
 
     /* 0x04 */ float field_0x4;                  /* Squared distance (see TargetSearchList) */
-    /* 0x08 */ Fn8040Vector3 m_position;         /* fn_800CCE38 sets it (name inferred) */
-    /* 0x14 */ Fn8040Vector3 field_0x14;         /* (0, 0, -1) from ctors; set by fn_801E73B0 */
+    /* 0x08 */ Vector3 m_position;               /* fn_800CCE38 sets it (name inferred) */
+    /* 0x14 */ Vector3 field_0x14;               /* (0, 0, -1) from ctors; set by fn_801E73B0 */
     /* 0x20 */ float field_0x20;                 /* -1.0f from the constructors (meaning unknown) */
     /* 0x24 */ float m_facingLimit;              /* Minimum dot product when bit 1 is set */
     /* 0x28 */ boost::weak_ptr<CharInfo> m_info; /* Set by 0x801E7490 (name inferred). */
@@ -101,7 +101,7 @@ extern "C" {
  * dereferences weak.lock() unconditionally). */
 bool fn_801E7094(const boost::weak_ptr<Target> &weak);
 /* Returns a copy of target->m_position (requires non-null target). */
-Fn8040Vector3 fn_801E7410(const Target *target);
+Vector3 fn_801E7410(const Target *target);
 /* Creates the object (the meaning of the argument is unknown; the Chao and Cream gadgets pass
  * 0x2000, CircusBall and Spring 0x400 and PowerDeviceNaked 0x2800). */
 boost::shared_ptr<Target> fn_801E72DC(int arg0);
@@ -110,7 +110,7 @@ boost::shared_ptr<Target> fn_801E72DC(int arg0);
  * gadget passes a vector built from a frame's position that sits at r1+0x8, below its named
  * locals (0x8025592C). That placement fits a temporary passed by reference, but a named vector
  * passed by pointer compiles the same, so the temporary is inferred as well. */
-void fn_800CCE38(Target *object, const Fn8040Vector3 &position);
+void fn_800CCE38(Target *object, const Vector3 &position);
 /* Resets the shared pointer (its body only calls shared_ptr<Target>::reset; CircusBall and Spring
  * call it from their destructors). */
 void fn_801E7108(boost::shared_ptr<Target> &object);
@@ -123,7 +123,7 @@ boost::shared_ptr<Target> fn_801E7128(const boost::weak_ptr<CharInfo> &info, int
  * (0x8030A04C-0x8030A07C) builds the vector after reading the target from its list, as for a
  * temporary passed by reference; a named vector built before the call reads them the other
  * way round. */
-void fn_801E73B0(Target *object, const Fn8040Vector3 &vector);
+void fn_801E73B0(Target *object, const Vector3 &vector);
 }
 
 #endif

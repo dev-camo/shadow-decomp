@@ -240,9 +240,9 @@ void TurnOverTask::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
      * both functions, and an inline helper for it stays out of line here (it uses the vector's
      * inline constructor). */
     RwMatrix *startMatrix = RwFrameGetLTM(m_frame1000);
-    Fn8040Vector3 start(startMatrix->pos.x, startMatrix->pos.y, startMatrix->pos.z);
+    Vector3 start(startMatrix->pos.x, startMatrix->pos.y, startMatrix->pos.z);
     RwMatrix *endMatrix = RwFrameGetLTM(m_frame1001);
-    Fn8040Vector3 end(endMatrix->pos.x, endMatrix->pos.y, endMatrix->pos.z);
+    Vector3 end(endMatrix->pos.x, endMatrix->pos.y, endMatrix->pos.z);
 
     start.y += 1.0f;
     end.y += 1.0f;
@@ -268,7 +268,7 @@ void TurnOverTask::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
 }
 
 void TurnOverTask::UpdatePositions() {
-    Fn8040Matrix34 matrix;
+    Matrix34 matrix;
 
     fn_8040C148(&matrix, &lbl_805E0720);
     fn_8040B59C(&matrix, m_charInfo->m_position);
@@ -276,9 +276,9 @@ void TurnOverTask::UpdatePositions() {
     m_model->fn_801633DC(&matrix);
 
     RwMatrix *startMatrix = RwFrameGetLTM(m_frame1000);
-    Fn8040Vector3 start(startMatrix->pos.x, startMatrix->pos.y, startMatrix->pos.z);
+    Vector3 start(startMatrix->pos.x, startMatrix->pos.y, startMatrix->pos.z);
     RwMatrix *endMatrix = RwFrameGetLTM(m_frame1001);
-    Fn8040Vector3 end(endMatrix->pos.x, endMatrix->pos.y, endMatrix->pos.z);
+    Vector3 end(endMatrix->pos.x, endMatrix->pos.y, endMatrix->pos.z);
 
     start.y += 1.0f;
     end.y += 1.0f;
@@ -296,8 +296,8 @@ void TurnOverTask::UpdateLineTarget() {
     if (m_lineTarget.get() != 0) {
         m_lineTarget->SetField20(s_lineTargetField20);
 
-        Fn8040Vector3 axis(0.0f, 0.0f, 1.0f);
-        Fn8040Matrix34 matrix;
+        Vector3 axis(0.0f, 0.0f, 1.0f);
+        Matrix34 matrix;
 
         fn_8040B6F8(&matrix);
         fn_8040B848(&matrix, m_charInfo->m_rotation.y);

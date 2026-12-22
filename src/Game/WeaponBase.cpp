@@ -17,14 +17,14 @@ WeaponBase::WeaponBase(const boost::weak_ptr<CharInfo> &owner, int arg1, int arg
 
 WeaponBase::~WeaponBase() {}
 
-void WeaponBase::fn_8005CFF0(const Fn8040Vector3 *position, const UnkRotation3 *rotation) {
+void WeaponBase::fn_8005CFF0(const Vector3 *position, const UnkRotation3 *rotation) {
     m_position = *position;
     field_0x2C = rotation->x;
     field_0x30 = rotation->y;
     field_0x34 = rotation->z;
 }
 
-void WeaponBase::fn_8005CF90(Fn8040Vector3 *position, UnkRotation3 *rotation) const {
+void WeaponBase::fn_8005CF90(Vector3 *position, UnkRotation3 *rotation) const {
     if (position != 0) {
         *position = m_position;
     }
@@ -51,8 +51,8 @@ float WeaponBase::fn_8005CF14() {
     return fn_80051AC8(field_0x14);
 }
 
-Fn8040Vector3 WeaponBase::fn_8005CEF8() {
-    return Fn8040Vector3(0.0f, -1.0f, -2.703125f);
+Vector3 WeaponBase::fn_8005CEF8() {
+    return Vector3(0.0f, -1.0f, -2.703125f);
 }
 
 float WeaponBase::fn_8005CED4() {

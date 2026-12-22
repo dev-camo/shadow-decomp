@@ -124,7 +124,7 @@ class UnkModel_8022F058::Impl {
         ~Joint() {}
 
         /* 0x00 */ RwFrame *frame;
-        /* 0x04 */ Fn8040Matrix34 matrix;
+        /* 0x04 */ Matrix34 matrix;
     };
 
     Impl(Vehicle::TVehicleBase *owner, int resourceKey, const UnkModelDesc_804CD5E4 *desc);
@@ -135,10 +135,10 @@ class UnkModel_8022F058::Impl {
     void fn_8022FBA4();
     void fn_8022FC24();
     float GetFrame() const;
-    Fn8040Matrix34 *GetJointMatrix(int index);
+    Matrix34 *GetJointMatrix(int index);
     void SetMotion(int motion, float blend);
     void Update(float dt);
-    void SetTransform(const Fn8040Vector3 *position, const UnkRotation3 *rotation);
+    void SetTransform(const Vector3 *position, const UnkRotation3 *rotation);
     void UpdateJoints();
     void CreateJoints(const UnkModelDesc_804CD5E4 *desc);
     void CreateMotions(int resourceKey, Part *part, const UnkModelGroup_804CD5D0 *group);
@@ -206,17 +206,16 @@ UnkModel_8022F058::Impl::~Impl() {
 
 /* Places the root frame at position with rotation (order 2), then moves each clump to its
  * frame: an animated clump through its motion, the others through their root frame. */
-void UnkModel_8022F058::Impl::SetTransform(const Fn8040Vector3 *position,
-                                           const UnkRotation3 *rotation) {
+void UnkModel_8022F058::Impl::SetTransform(const Vector3 *position, const UnkRotation3 *rotation) {
     RwFrame *frame = m_frame;
-    Fn8040Matrix34 matrix(fn_8040FFBC(fn_8040B034(*position), rotation, 2));
+    Matrix34 matrix(fn_8040FFBC(fn_8040B034(*position), rotation, 2));
     frame->modelling = fn_800591F0(matrix);
     fn_8048722C(m_frame);
     for (int i = 0; i < m_partCount; i++) {
         Part &part = m_parts[i];
         if (part.clump != 0) {
             if (part.control != 0) {
-                Fn8040Matrix34 frameMatrix;
+                Matrix34 frameMatrix;
                 const RwMatrix *ltm = RwFrameGetLTM(part.frame);
                 fn_80016414(&frameMatrix, ltm);
                 fn_804172D8(part.control, &frameMatrix);
@@ -302,7 +301,7 @@ void UnkModel_8022F058::Impl::SetMotion(int motion, float blend) {
     }
 }
 
-Fn8040Matrix34 *UnkModel_8022F058::Impl::GetJointMatrix(int index) {
+Matrix34 *UnkModel_8022F058::Impl::GetJointMatrix(int index) {
     return &m_joints[index].matrix;
 }
 
@@ -534,7 +533,7 @@ UnkModel_8022F058::UnkModel_8022F058(Vehicle::TVehicleBase *owner, int resourceK
 
 UnkModel_8022F058::~UnkModel_8022F058() {}
 
-void UnkModel_8022F058::fn_8022EF78(const Fn8040Vector3 *position, const UnkRotation3 *rotation) {
+void UnkModel_8022F058::fn_8022EF78(const Vector3 *position, const UnkRotation3 *rotation) {
     m_impl->SetTransform(position, rotation);
 }
 
@@ -550,7 +549,7 @@ int UnkModel_8022F058::fn_8022EF0C() {
     return fn_8022ECB4()->m_motion;
 }
 
-Fn8040Matrix34 *UnkModel_8022F058::fn_8022EEE8(int index) {
+Matrix34 *UnkModel_8022F058::fn_8022EEE8(int index) {
     return m_impl->GetJointMatrix(index);
 }
 

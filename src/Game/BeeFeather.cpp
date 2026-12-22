@@ -45,7 +45,7 @@ class UnkFeatherImpl_8032D4C0 {
     /* 0x8: null until LoadModel, and null when the model's allocation failed. */
     /* 0x8 */ UnkWeaponModel_800631FC *m_model;
     /* 0xC: the matrix of the owner's motion record 12. */
-    /* 0xC */ Fn8040Matrix34 *m_nodeMatrix;
+    /* 0xC */ Matrix34 *m_nodeMatrix;
 
   private:
     /* Copying is disabled: this object deletes the model at 0x8. Declared and not defined. */
@@ -84,7 +84,7 @@ void UnkFeatherImpl_8032D4C0::LoadModel() {
  * fn_80073908 returns less than 1.0f, then advances it by dt. */
 void UnkFeatherImpl_8032D4C0::UpdateModel(float dt) {
     if (m_model != 0) {
-        Fn8040Matrix34 matrix;
+        Matrix34 matrix;
         if (m_owner.get()->fn_80073908() < 1.0f) {
             matrix = fn_8001E044(m_owner->fn_80073844(), *m_nodeMatrix);
         } else {

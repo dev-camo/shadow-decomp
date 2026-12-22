@@ -237,7 +237,7 @@ void fn_802E0F3C(const UnkSphere_80021C04 *sphere, const UnkDebugColor_802E0E84 
     fn_802E0E84(&sphere->m_center, color, sphere->m_radius);
 }
 
-void fn_802E0E84(const Fn8040Vector3 *center, const UnkDebugColor_802E0E84 &color, float radius) {
+void fn_802E0E84(const Vector3 *center, const UnkDebugColor_802E0E84 &color, float radius) {
     if (color.field_0x0 == 0xFF) {
         s_opaqueQueue.push_front(new DebugDispSphere(*center, color, radius));
     } else {
@@ -245,13 +245,13 @@ void fn_802E0E84(const Fn8040Vector3 *center, const UnkDebugColor_802E0E84 &colo
     }
 }
 
-void fn_802E0E5C(const Fn8040Vector3 *center, const Fn8040Vector3 *halfSize,
-                 const UnkRotation3 *rotation, int order) {
+void fn_802E0E5C(const Vector3 *center, const Vector3 *halfSize, const UnkRotation3 *rotation,
+                 int order) {
     fn_802E0D94(center, halfSize, rotation, lbl_805F06D8, order);
 }
 
-void fn_802E0D94(const Fn8040Vector3 *center, const Fn8040Vector3 *halfSize,
-                 const UnkRotation3 *rotation, const UnkDebugColor_802E0E84 &color, int order) {
+void fn_802E0D94(const Vector3 *center, const Vector3 *halfSize, const UnkRotation3 *rotation,
+                 const UnkDebugColor_802E0E84 &color, int order) {
     if (color.field_0x0 == 0xFF) {
         s_opaqueQueue.push_front(new DebugDispBox(center, halfSize, rotation, color, order));
     } else {
@@ -259,12 +259,12 @@ void fn_802E0D94(const Fn8040Vector3 *center, const Fn8040Vector3 *halfSize,
     }
 }
 
-void fn_802E0D6C(const Fn8040Vector3 *position, const UnkRotation3 *rotation, int order,
-                 float halfLength, float radius) {
+void fn_802E0D6C(const Vector3 *position, const UnkRotation3 *rotation, int order, float halfLength,
+                 float radius) {
     fn_802E0C88(position, rotation, lbl_805F06D8, order, halfLength, radius);
 }
 
-void fn_802E0C88(const Fn8040Vector3 *position, const UnkRotation3 *rotation,
+void fn_802E0C88(const Vector3 *position, const UnkRotation3 *rotation,
                  const UnkDebugColor_802E0E84 &color, int order, float halfLength, float radius) {
     if (color.field_0x0 == 0xFF) {
         s_opaqueQueue.push_front(
@@ -275,12 +275,12 @@ void fn_802E0C88(const Fn8040Vector3 *position, const UnkRotation3 *rotation,
     }
 }
 
-void fn_802E0C60(const Fn8040Vector3 &center, const UnkRotation3 &rotation, int order,
-                 float halfLength, float radius) {
+void fn_802E0C60(const Vector3 &center, const UnkRotation3 &rotation, int order, float halfLength,
+                 float radius) {
     fn_802E0B7C(&center, &rotation, lbl_805F06D8, order, halfLength, radius);
 }
 
-void fn_802E0B7C(const Fn8040Vector3 *center, const UnkRotation3 *rotation,
+void fn_802E0B7C(const Vector3 *center, const UnkRotation3 *rotation,
                  const UnkDebugColor_802E0E84 &color, int order, float halfLength, float radius) {
     if (color.field_0x0 == 0xFF) {
         s_opaqueQueue.push_front(

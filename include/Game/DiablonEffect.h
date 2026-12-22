@@ -34,8 +34,7 @@ class Effect : public Task {
      * fn_803056F8, fn_802DC998 at matrix through fn_80305900 (behaviour from their bodies; names
      * and the pointer spelling of matrix inferred). The weak pointer may be empty. */
     boost::weak_ptr< ::Effect::System::EffectElement> fn_802DC95C(int id);
-    boost::weak_ptr< ::Effect::System::EffectElement> fn_802DC998(const Fn8040Matrix34 *matrix,
-                                                                  int id);
+    boost::weak_ptr< ::Effect::System::EffectElement> fn_802DC998(const Matrix34 *matrix, int id);
 
     /* 0x28 */ boost::shared_ptr< ::Effect::PJS::Launcher> m_launcher; /* entry 1 (fn_801D2CA4) */
     /* 0x30 */ boost::shared_ptr<Diablon> m_diablon;

@@ -54,7 +54,7 @@ class UnkModel_8006465C {
         /* 0x08 */ RpClump *m_clump;
         /* 0x0C */ Unk80015A7C *m_motionBinding;
         /* 0x10 */ _stMtnPlayWork *m_playWork;
-        /* 0x14 */ Fn8040Vector3 m_scale;
+        /* 0x14 */ Vector3 m_scale;
         /* 0x20 */ int m_motionCount;
         /* 0x24 */ int m_currentMotionParam;
         /* 0x28 */ boost::scoped_array<MotionEntry> m_motions;
@@ -65,7 +65,7 @@ class UnkModel_8006465C {
         ~Frame() {}
 
         /* 0x00 */ RwFrame *m_frame;
-        /* 0x04 */ Fn8040Matrix34 m_matrix;
+        /* 0x04 */ Matrix34 m_matrix;
     };
 
     UnkModel_8006465C(int resourceKey, const boost::weak_ptr<CharInfo> &owner,
@@ -117,7 +117,7 @@ class UnkModel_8006465C {
     void StopBlink();
     /* Returns tracked frame index's matrix, or frame 0's if index >= m_frameCount (USA
      * 0x8006414C; inferred). */
-    Fn8040Matrix34 *GetFrameMatrix(int index);
+    Matrix34 *GetFrameMatrix(int index);
     /* Switches to or restarts motion index across all parts (USA 0x80064178; inferred). */
     void RequestMotion(int motionIndex);
     /* Clears motion flag bit 0 on every part's play work (USA 0x800642B4; inferred). */
@@ -126,10 +126,10 @@ class UnkModel_8006465C {
      * (USA 0x80064320; inferred). */
     void Update(float dt);
     /* Sets the root frame matrix from matrix and syncs parts (USA 0x80064410; inferred). */
-    void SetMatrix(const Fn8040Matrix34 *matrix);
+    void SetMatrix(const Matrix34 *matrix);
     /* Sets the root frame transform from position and Y/X/Z Euler rotation and syncs parts
      * (USA 0x800644DC; inferred). */
-    void SetTransform(const Fn8040Vector3 *position, const UnkRotation3 *rotation);
+    void SetTransform(const Vector3 *position, const UnkRotation3 *rotation);
 
     /* 0x00 */ int m_partCount;
     /* 0x04 */ int m_frameCount;
@@ -166,9 +166,9 @@ UnkModel_8006465C::~UnkModel_8006465C() {
 }
 #pragma auto_inline reset
 
-void UnkModel_8006465C::SetTransform(const Fn8040Vector3 *position, const UnkRotation3 *rotation) {
+void UnkModel_8006465C::SetTransform(const Vector3 *position, const UnkRotation3 *rotation) {
     RwFrame *frame = m_rootFrame;
-    Fn8040Matrix34 matrix = fn_8040B034(*position);
+    Matrix34 matrix = fn_8040B034(*position);
     fn_8040B848(&matrix, rotation->y);
     fn_8040B884(&matrix, rotation->x);
     fn_8040B80C(&matrix, rotation->z);
@@ -177,7 +177,7 @@ void UnkModel_8006465C::SetTransform(const Fn8040Vector3 *position, const UnkRot
     UpdateParts(0.0f, 0.0f);
 }
 
-void UnkModel_8006465C::SetMatrix(const Fn8040Matrix34 *matrix) {
+void UnkModel_8006465C::SetMatrix(const Matrix34 *matrix) {
     RwFrame *frame = m_rootFrame;
     frame->modelling = fn_800591F0(*matrix);
     fn_8048722C(m_rootFrame);
@@ -239,7 +239,7 @@ void UnkModel_8006465C::RequestMotion(int motionIndex) {
     }
 }
 
-Fn8040Matrix34 *UnkModel_8006465C::GetFrameMatrix(int index) {
+Matrix34 *UnkModel_8006465C::GetFrameMatrix(int index) {
     if (index < m_frameCount) {
         return &m_frames[index].m_matrix;
     }
@@ -289,7 +289,7 @@ void UnkModel_8006465C::UpdateParts(float dt, float motionSpeed) {
         Part *part = &m_parts[i];
         if (part->m_clump != 0) {
             if (part->m_playWork != 0) {
-                Fn8040Matrix34 matrix;
+                Matrix34 matrix;
                 const RwMatrix *ltm = RwFrameGetLTM(part->m_parentFrame);
                 fn_80016414(&matrix, ltm);
                 fn_804172D8(part->m_playWork, &matrix);
@@ -419,17 +419,17 @@ void UnkModel_8006465C::UpdateFrames() {
     }
 }
 
-extern "C" Fn8040Matrix34 fn_800635A4(const RwMatrix *matrix) {
-    Fn8040Matrix34 dst(matrix->right.x, matrix->up.x, matrix->at.x, matrix->pos.x, matrix->right.y,
-                       matrix->up.y, matrix->at.y, matrix->pos.y, matrix->right.z, matrix->up.z,
-                       matrix->at.z, matrix->pos.z);
+extern "C" Matrix34 fn_800635A4(const RwMatrix *matrix) {
+    Matrix34 dst(matrix->right.x, matrix->up.x, matrix->at.x, matrix->pos.x, matrix->right.y,
+                 matrix->up.y, matrix->at.y, matrix->pos.y, matrix->right.z, matrix->up.z,
+                 matrix->at.z, matrix->pos.z);
     return dst;
 }
 
 void UnkModel_8006465C::UpdateMotionNodeCallback(_stMtnCallbackParam *args) {
     Part *part = static_cast<Part *>(args->argument);
     const RwMatrix *ltm = RwFrameGetLTM(part->m_parentFrame);
-    Fn8040Matrix34 matrix = fn_800635A4(ltm);
+    Matrix34 matrix = fn_800635A4(ltm);
     if (part->m_scale.x != 1.0f || part->m_scale.y != 1.0f || part->m_scale.z != 1.0f) {
         matrix *= fn_8040B07C(part->m_scale);
     }
@@ -451,12 +451,12 @@ UnkWeaponModel_800631FC::UnkWeaponModel_800631FC(const boost::weak_ptr<CharInfo>
 
 UnkWeaponModel_800631FC::~UnkWeaponModel_800631FC() {}
 
-extern "C" void fn_800632E8(UnkWeaponModel_800631FC *model, const Fn8040Vector3 *position,
+extern "C" void fn_800632E8(UnkWeaponModel_800631FC *model, const Vector3 *position,
                             const UnkRotation3 *rotation) {
     model->field_0x0->SetTransform(position, rotation);
 }
 
-extern "C" void fn_800632C4(UnkWeaponModel_800631FC *model, const Fn8040Matrix34 *matrix) {
+extern "C" void fn_800632C4(UnkWeaponModel_800631FC *model, const Matrix34 *matrix) {
     model->field_0x0->SetMatrix(matrix);
 }
 
@@ -472,12 +472,11 @@ extern "C" void fn_80063258(UnkWeaponModel_800631FC *model, int arg1) {
     model->field_0x0->RequestMotion(arg1);
 }
 
-extern "C" Fn8040Matrix34 *fn_80063234(UnkWeaponModel_800631FC *model, int index) {
+extern "C" Matrix34 *fn_80063234(UnkWeaponModel_800631FC *model, int index) {
     return model->field_0x0->GetFrameMatrix(index);
 }
 
-extern "C" void fn_800631FC(UnkWeaponModel_800631FC *model, int partIndex,
-                            const Fn8040Vector3 *scale) {
+extern "C" void fn_800631FC(UnkWeaponModel_800631FC *model, int partIndex, const Vector3 *scale) {
     model->field_0x0->m_parts[partIndex].m_scale = *scale;
 }
 

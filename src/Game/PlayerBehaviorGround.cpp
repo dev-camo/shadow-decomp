@@ -41,8 +41,8 @@ const float s_walkMaxSpeed = UnkStartupFloat_800E2570(3.0f * 10.0f).value;
  * operator-> call under -inline level=1 in Ground::Update (USA (GUPE8P) 0x800839B4) and
  * Ground::fn_80082FF4 (0x80083120), as in AddVector in fn_8040_vector_types.h and ScaleVector in
  * PlayerBehaviorLightDash.cpp / PlayerBehaviorElectricCircuit.cpp. Revisit when the original
- * inline helper (likely Fn8040Vector3::operator*=) is identified. */
-static inline void ScaleVector(Fn8040Vector3 *v, float s) {
+ * inline helper (likely Vector3::operator*=) is identified. */
+static inline void ScaleVector(Vector3 *v, float s) {
     fn_8040CE38(v, s);
 }
 
@@ -167,7 +167,7 @@ void Ground::Update(float dt) {
     }
 
     if (!fn_8006CD78(m_player->field_0xA8.field_0x0, 2)) {
-        Fn8040Vector3 edgePos;
+        Vector3 edgePos;
         if (fn_80096E20(&edgePos, m_player)) {
             m_player->m_position = edgePos;
             fn_8040CE60(&m_player->field_0x18);
@@ -208,10 +208,10 @@ void Ground::fn_800831D8(float dt) {
         break;
     }
 
-    Fn8040Vector3 inputDir(m_player->field_0xB8);
-    Fn8040Vector3 pathPos;
-    Fn8040Vector3 pathFwd;
-    Fn8040Vector3 pathUp;
+    Vector3 inputDir(m_player->field_0xB8);
+    Vector3 pathPos;
+    Vector3 pathFwd;
+    Vector3 pathUp;
     if (fn_8007646C(&m_loopPath)) {
         if (m_player->field_0xA0.Test(0) && fn_800ABBA4(&m_loopPath, m_player)) {
             fn_800ABAE8(&m_loopPath, &pathPos, &pathFwd, &pathUp);
@@ -239,13 +239,13 @@ void Ground::fn_800831D8(float dt) {
         }
         field_0x34 = 360.0f;
     } else {
-        Fn8040Vector3 normInput(fn_8040CEE8(inputDir));
-        Fn8040Vector3 forward(fn_800796DC(m_player.get()));
-        Fn8040Vector3 up(fn_80079698(m_player.get()));
+        Vector3 normInput(fn_8040CEE8(inputDir));
+        Vector3 forward(fn_800796DC(m_player.get()));
+        Vector3 up(fn_80079698(m_player.get()));
 
         float alignment;
         if (fn_8040CF90(normInput, up) > 0.0f) {
-            Fn8040Vector3 projected;
+            Vector3 projected;
             fn_8040F990(0, &projected, normInput, up);
             alignment = fn_8000A980(fn_8040CF90(forward, fn_8040CEE8(projected)));
         } else {
@@ -294,7 +294,7 @@ void Ground::fn_800831D8(float dt) {
     fn_80079720(m_player.get());
 
     if (fn_8007646C(&m_loopPath)) {
-        Fn8040Vector3 toPath(pathPos - m_player->m_position);
+        Vector3 toPath(pathPos - m_player->m_position);
         toPath = fn_8040CEE8(toPath) * fn_8040CF50(m_player->field_0x18) * dt * 0.1f;
         AddVector(&m_player.operator->()->m_position, toPath);
     }
@@ -377,7 +377,7 @@ void Ground::fn_80082FF4(float dt) {
         break;
     }
 
-    Fn8040Vector3 inputDir(m_player->field_0xB8);
+    Vector3 inputDir(m_player->field_0xB8);
     m_accel = 2200.0f;
     m_turnRate = 15.0f;
     AddVector(&m_player.operator->()->field_0x24, inputDir * m_accel);
@@ -429,7 +429,7 @@ void Ground::fn_80082F04(float) {
     fn_8009728C(m_player, 0);
 }
 
-int Ground::fn_80082DF0(const Fn8040Vector3 &inputDir) {
+int Ground::fn_80082DF0(const Vector3 &inputDir) {
     if (fn_8007646C(&m_loopPath)) {
         return 0;
     }
@@ -443,7 +443,7 @@ int Ground::fn_80082DF0(const Fn8040Vector3 &inputDir) {
         return 0;
     }
 
-    Fn8040Vector3 forward(fn_800796DC(m_player.get()));
+    Vector3 forward(fn_800796DC(m_player.get()));
     float dot = fn_8040CF90(forward, fn_8040CEE8(inputDir));
     if (dot > std::cos(90.0f * (lbl_805FAD38 / 180.0f))) {
         return 0;

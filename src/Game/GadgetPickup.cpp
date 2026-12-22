@@ -20,7 +20,7 @@ const char *SetPickupBaseTask::s_name = "SetPickupBaseTask";
  * Revisit when the original wrapper type is found. */
 static UnkStartupFloat_800E2570 s_extraRadius(50.0f);
 
-void PickupBase::SetTransform(const Fn8040Vector3 *position, const UnkRotation3 *rotation) {
+void PickupBase::SetTransform(const Vector3 *position, const UnkRotation3 *rotation) {
     m_position = *position;
     m_rotation = *rotation;
 }

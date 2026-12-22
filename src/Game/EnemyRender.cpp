@@ -9,7 +9,7 @@
  * - The compiled object also carries linker-discarded weak template copies absent from the
  *   original object: boost::shared_ptr<EnemyRender> ctors/dtor, boost::detail::shared_count/
  *   sp_counted_base, boost::function1::clear/dtor, std::swap, std::bad_alloc/std::exception
- *   (and their vtables/RTTI), plus Fn8040Vector3 copy ctor. */
+ *   (and their vtables/RTTI), plus Vector3 copy ctor. */
 #include "Game/EnemyRender.h"
 
 #include "Game/UnkGlobal_8057D6A0.h"
@@ -26,7 +26,7 @@ class EnemyRender::Impl {
     }
 
     Unk801A4430 *fn_802CDE74();
-    void fn_802CDE7C(const Fn8040Vector3 &offset);
+    void fn_802CDE7C(const Vector3 &offset);
     void fn_802CDEDC(float dt);
     void fn_802CDF28(int key, const Unk801A35ACDescriptor &parts, _stMtnPlayWork *control);
 
@@ -58,19 +58,19 @@ class EnemyRender::Impl {
         m_motion.fn_801A4584(rotation);
     }
 
-    void SetMatrix(const Fn8040Matrix34 &matrix) {
+    void SetMatrix(const Matrix34 &matrix) {
         m_motion.fn_801A4604(matrix);
     }
 
-    void SetPose(const Fn8040Vector3 &position, const UnkRotation3 &rotation) {
+    void SetPose(const Vector3 &position, const UnkRotation3 &rotation) {
         m_motion.fn_801A4640(position, rotation);
     }
 
-    void SetModelPose(const Fn8040Vector3 &position, const UnkRotation3 &rotation) {
+    void SetModelPose(const Vector3 &position, const UnkRotation3 &rotation) {
         m_model.fn_801A367C(position, rotation);
     }
 
-    void DrawTransform(const Fn8040Matrix34 *transform) {
+    void DrawTransform(const Matrix34 *transform) {
         m_model.fn_801A39E0(m_field34);
         m_model.fn_801A386C(transform);
     }
@@ -107,10 +107,10 @@ void EnemyRender::Impl::fn_802CDEDC(float dt) {
     m_motion.fn_801A4934();
 }
 
-void EnemyRender::Impl::fn_802CDE7C(const Fn8040Vector3 &offset) {
-    Fn8040Vector3 pos;
+void EnemyRender::Impl::fn_802CDE7C(const Vector3 &offset) {
+    Vector3 pos;
     m_motion.fn_801A46C0(&pos);
-    Fn8040Vector3 next = fn_8040CD74(&offset, &pos);
+    Vector3 next = fn_8040CD74(&offset, &pos);
     m_motion.fn_801A45E0(&next);
 }
 
@@ -169,19 +169,19 @@ void EnemyRender::fn_802CD7E8() {
     field_0x0->Draw();
 }
 
-void EnemyRender::fn_802CD7A4(const Fn8040Matrix34 *transform) {
+void EnemyRender::fn_802CD7A4(const Matrix34 *transform) {
     field_0x0->DrawTransform(transform);
 }
 
-void EnemyRender::fn_802CD768(const Fn8040Vector3 &position, const UnkRotation3 &rotation) {
+void EnemyRender::fn_802CD768(const Vector3 &position, const UnkRotation3 &rotation) {
     field_0x0->SetModelPose(position, rotation);
 }
 
-void EnemyRender::fn_802CD728(const Fn8040Vector3 &position, const UnkRotation3 &rotation) {
+void EnemyRender::fn_802CD728(const Vector3 &position, const UnkRotation3 &rotation) {
     field_0x0->SetPose(position, rotation);
 }
 
-void EnemyRender::fn_802CD6F0(const Fn8040Matrix34 &matrix) {
+void EnemyRender::fn_802CD6F0(const Matrix34 &matrix) {
     field_0x0->SetMatrix(matrix);
 }
 
@@ -193,7 +193,7 @@ void EnemyRender::fn_802CD68C(unsigned short motionId, float blendFrames) {
     field_0x0->m_motion.fn_801A4898(motionId, 0, blendFrames);
 }
 
-void EnemyRender::fn_802CD668(const Fn8040Vector3 &offset) {
+void EnemyRender::fn_802CD668(const Vector3 &offset) {
     field_0x0->fn_802CDE7C(offset);
 }
 
@@ -221,26 +221,26 @@ Unk801A4430 *EnemyRender::fn_802CD588() {
     return field_0x0->GetMotion();
 }
 
-Fn8040Matrix34 *EnemyRender::fn_802CD560(int frameId) {
+Matrix34 *EnemyRender::fn_802CD560(int frameId) {
     return field_0x0->m_motion.fn_801A46E4(frameId);
 }
 
-Fn8040Vector3 EnemyRender::fn_802CD508(int frameId) {
-    Fn8040Matrix34 *mat = fn_802CD560(frameId);
+Vector3 EnemyRender::fn_802CD508(int frameId) {
+    Matrix34 *mat = fn_802CD560(frameId);
     if (mat != NULL) {
         return fn_8040FB08(mat);
     }
     return lbl_805E07A0;
 }
 
-Fn8040Vector3 EnemyRender::fn_802CD4AC() {
-    Fn8040Vector3 v(lbl_805E07A0);
+Vector3 EnemyRender::fn_802CD4AC() {
+    Vector3 v(lbl_805E07A0);
     field_0x0->m_motion.fn_801A469C(&v);
     return v;
 }
 
-Fn8040Vector3 EnemyRender::fn_802CD450() {
-    Fn8040Vector3 v(lbl_805E07A0);
+Vector3 EnemyRender::fn_802CD450() {
+    Vector3 v(lbl_805E07A0);
     field_0x0->m_motion.fn_801A46C0(&v);
     return v;
 }

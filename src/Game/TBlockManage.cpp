@@ -27,7 +27,7 @@ void fn_8003AE90(void) {
     memset(lbl_80571484, 0, sizeof(lbl_80571484));
 }
 
-TBlockManage::TBlockManage(Task *parent, int slot, const char *path, const Fn8040Vector3 *position)
+TBlockManage::TBlockManage(Task *parent, int slot, const char *path, const Vector3 *position)
     : Task(parent), field_0x40(0) {
     m_name = s_name;
     fn_80045A64(*this);
@@ -47,7 +47,7 @@ TBlockManage::~TBlockManage() {
     lbl_8051CE88[m_slot] = NULL;
 }
 
-void TBlockManage::fn_8003ACA8(const Fn8040Vector3 *position) {
+void TBlockManage::fn_8003ACA8(const Vector3 *position) {
     m_position = position;
 }
 
@@ -213,10 +213,9 @@ void TBlockManage::fn_8003A6B4() {
     }
 }
 
-bool TBlockManage::fn_8003A550(const Fn8040Vector3 *min, const Fn8040Vector3 *max,
-                               const Fn8040Vector3 *position) {
+bool TBlockManage::fn_8003A550(const Vector3 *min, const Vector3 *max, const Vector3 *position) {
     if (position == NULL) {
-        const Fn8040Vector3 *player = fn_80010244(UnkManager_80009548::Instance(), 0);
+        const Vector3 *player = fn_80010244(UnkManager_80009548::Instance(), 0);
         if (player->x < min->x) {
             return false;
         }
@@ -294,7 +293,7 @@ bool TBlockManage::fn_8003A4C0(int block) {
  * list (fn_80049B34). Not matching: the same instructions, but the non-volatile registers of
  * count, records, data, i and block are numbered differently and the prologue loads m_data
  * before the memset arguments instead of after them. */
-s32 TBlockManage::fn_8003A380(s16 **blocks, const Fn8040Vector3 *position) {
+s32 TBlockManage::fn_8003A380(s16 **blocks, const Vector3 *position) {
     UnkBlockRecord_8003AB68 *records = m_data->m_records;
     s16 count = 0;
     u8 inside[BLOCK_MAX];
@@ -330,7 +329,7 @@ s32 TBlockManage::fn_8003A380(s16 **blocks, const Fn8040Vector3 *position) {
  * when there is no manager or no block. Unchecked: m_blocks holds 24 ids, but fn_8003A380 can
  * return up to BLOCK_MAX, and memcpy copies all of them. When no block is found the new
  * forBlockCheck is not deleted (it leaks). */
-boost::shared_ptr<TBlockManage::forBlockCheck> fn_8003A154(const Fn8040Vector3 *position) {
+boost::shared_ptr<TBlockManage::forBlockCheck> fn_8003A154(const Vector3 *position) {
     TBlockManage *manager = lbl_8051CE88[0];
     boost::shared_ptr<TBlockManage::forBlockCheck> empty;
     if (manager == NULL) {
