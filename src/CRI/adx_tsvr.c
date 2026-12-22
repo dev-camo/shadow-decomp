@@ -298,7 +298,10 @@ void adxt_nlp_trap_entry(void *obj) {
         SJ_UngetChunk(sji, SJ_CK_DATA, &ck);
         return;
     }
+    /* The first scan starts behind the footer, the second at the start of its chunk. Both positions
+     * then move on by the offset that the scan found (0x803C37A8 adds it to the second one's 0). */
     firstSkip = offset;
+    secondSkip = 0;
     firstResult = ADX_ScanInfoCode(ck.data + firstSkip, ck.len - firstSkip, &offset);
     if (firstResult == 0) {
         secondResult = -1;
@@ -306,10 +309,7 @@ void adxt_nlp_trap_entry(void *obj) {
         secondResult = ADX_ScanInfoCode(ck2.data, ck2.len, &secondOffset);
     }
     firstSkip += offset;
-    /* Matching workaround: capture the second split position here. Reading the 16-bit
-     * offset at the split instead shortens the function from 187 to 186 instructions.
-     * Revisit if the original chunk handling is recovered. */
-    secondSkip = secondOffset;
+    secondSkip += secondOffset;
     if (firstResult != 0 && secondResult != 0) {
         SJ_UngetChunk(sji, SJ_CK_DATA, &ck2);
         SJ_UngetChunk(sji, SJ_CK_DATA, &ck);
