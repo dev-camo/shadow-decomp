@@ -161,7 +161,7 @@ class TVehicleBase : public CharInfo {
     /* Stores value at 0x8 of the object at 0x98 (0x801B6504). */
     void fn_801B6504(float value);
     /* Adds value to the float at 0x8 of the object at 0x98 and clamps the sum between 0 and the
-     * float at 0x4 (fn_80070460) (0x801B6510). */
+     * float at 0x4 (0x801B6510). */
     void fn_801B6510(float value);
     /* Returns the float at 0x4 of the object at 0x98 (0x801B6564). */
     float fn_801B6564();

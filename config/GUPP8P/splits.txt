@@ -2437,8 +2437,11 @@ Game/RingMission.cpp:
 	.sdata      start:0x805E78B0 end:0x805E78C8
 
 Game/fn_8016EEC0.cpp:
-	.text       start:0x8016F2A4 end:0x8016FA60
+	.text       start:0x8016F2A4 end:0x8016F664
 	.sdata      start:0x805E78C8 end:0x805E78D0
+
+Game/fn_8016F280.cpp:
+	.text       start:0x8016F664 end:0x8016FA60
 	.sdata2     start:0x805F5CA0 end:0x805F5CB8
 
 Game/fn_8016F67C.cpp:

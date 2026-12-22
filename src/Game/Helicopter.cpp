@@ -20,6 +20,7 @@
 #include "Game/CharInfo.h"
 #include "Game/DebugDisp.h"
 #include "Game/GadgetTypeInfo.h"
+#include "Game/MinMax.h"
 #include "Game/PlayerCommands.h"
 #include "Game/UnkEffectParams_8015F0B8.h"
 #include "Game/UnkManager_80009548.h"
@@ -372,8 +373,8 @@ void Helicopter::UpdateTilt(float dt) {
 
             if (!fn_8000A950(angle)) {
                 m_turnSpeed += dt * DegreesToRadians(10.0f);
-                m_turnSpeed = fn_80070460(m_turnSpeed, 0.0f, DegreesToRadians(15.0f));
-                angle = fn_80070460(angle, 0.0f, m_turnSpeed * dt);
+                m_turnSpeed = Clamp(m_turnSpeed, 0.0f, DegreesToRadians(15.0f));
+                angle = Clamp(angle, 0.0f, m_turnSpeed * dt);
 
                 Fn8040Vector3 axis = fn_8040CFB8(forward, horizontal);
 
@@ -389,7 +390,7 @@ void Helicopter::UpdateTilt(float dt) {
 
             float lean = fn_8040CF50(horizontal) / 60.0f;
 
-            lean = fn_80070460(lean, 0.0f, 1.0f);
+            lean = Clamp(lean, 0.0f, 1.0f);
             m_charInfo->m_rotation.x = lean * DegreesToRadians(16.0f);
         } else {
             m_charInfo->m_rotation.x = 0.0f;

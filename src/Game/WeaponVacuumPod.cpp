@@ -25,6 +25,7 @@
 #include "Game/CharInfo.h"
 #include "Game/EffectElement.h"
 #include "Game/GadgetTypeInfo.h"
+#include "Game/MinMax.h"
 #include "Game/PlayerCommands.h"
 #include "Game/Target.h"
 #include "Game/UnkSoundHandle_801D3DC8.h"
@@ -139,7 +140,7 @@ void VacuumPod::Update(float dt) {
     m_muzzlePos = fn_8040FB08(fn_80063234(field_0x1C, 0));
 
     if (m_cooldown > 0.0f) {
-        m_cooldown = fn_80070494(m_cooldown - dt, 0.0f);
+        m_cooldown = Max(m_cooldown - dt, 0.0f);
     }
 
     if (field_0x38.Test(0) && !fn_80239E5C() && m_cooldown <= 0.0f) {
@@ -161,7 +162,7 @@ void VacuumPod::Update(float dt) {
                             new DamageCommand(1.0f, fn_80016284(fn_8040CEE8(toMuzzle)), 4));
                     } else {
                         float factor = 1.0f - dist / s_vacuumRadius;
-                        factor = fn_80070460(factor, 0.0f, 1.0f);
+                        factor = Clamp(factor, 0.0f, 1.0f);
                         factor = 500.0f * factor + 800.0f;
                         charInfo->fn_801DC980(
                             new AccelerateCommand(fn_8040CEE8(toMuzzle) * factor, 4));

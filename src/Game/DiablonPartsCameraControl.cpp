@@ -4,6 +4,7 @@
 #include "Game/AngleConversion.h"
 #include "Game/Diablon.h"
 #include "Game/LamborghiniCamera.h"
+#include "Game/MinMax.h"
 #include "Game/Task.h"
 #include "Game/UnkTaskManager_8001C4F8.h"
 
@@ -122,7 +123,7 @@ void CameraControl::Update(float dt) {
         boost::shared_ptr<CharInfo> target(m_diablon->m_target.lock());
         if (target) {
             float height = (target->m_position.y - 5.0f) / 100.0f;
-            height = fn_80070460(height, 0.0f, 1.0f);
+            height = Clamp(height, 0.0f, 1.0f);
             m_camera->SetPitchLimits(DegreesToRadians(-5.0f) + height * DegreesToRadians(-40.0f),
                                      DegreesToRadians(15.0f));
         }

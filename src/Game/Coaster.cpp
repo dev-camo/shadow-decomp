@@ -22,6 +22,7 @@
 #include "Game/GadgetCharInfo.h"
 #include "Game/GadgetModelInfo.h"
 #include "Game/GadgetTypeInfo.h"
+#include "Game/MinMax.h"
 #include "Game/PathCtrl.h"
 #include "Game/PlayerCommands.h"
 #include "Game/SharedConstants.h"
@@ -272,7 +273,7 @@ void Coaster::UpdateBody(float dt) {
         m_roll = fn_8012773C(0.0f, m_roll, DegreesToRadians(240.0f * dt));
 
         /* The roll stays within 90 degrees to either side. */
-        m_roll = fn_80070460(m_roll, DegreesToRadians(-90.0f), DegreesToRadians(90.0f));
+        m_roll = Clamp(m_roll, DegreesToRadians(-90.0f), DegreesToRadians(90.0f));
     }
 
     switch (m_state) {

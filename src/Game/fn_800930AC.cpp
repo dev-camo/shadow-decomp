@@ -1,6 +1,7 @@
 /* Player movement, orientation, and ground-probe helpers (USA (GUPE8P) 0x800930AC..0x80094088).
  * Definitions are ordered in reverse address order for MWCC -inline deferred. */
 #include "Game/CameraModeUser.h"
+#include "Game/MinMax.h"
 #include "Game/Player.h"
 #include "Game/PlayerBase.h"
 #include "Game/SharedConstants.h"
@@ -236,7 +237,7 @@ void fn_8009339C(const boost::shared_ptr<Player::PlayerBase> &player, const Fn80
     player->field_0x1E4 = fn_8040B228(player->field_0x1D4);
     float angle = fn_80015D68(fn_8040CF90(player->field_0x17C, player->field_0x1C8));
     float t = (15.0f * (lbl_805FAD38 / 180.0f)) / angle;
-    t = fn_800704AC(t, lbl_805E459C);
+    t = Min(t, lbl_805E459C);
     player->field_0x188 = fn_8040C3EC(&player->field_0x188, &player->field_0x1D4, t);
     player->field_0x198 = fn_8040B228(player->field_0x188);
     /* Matching workaround: binding fn_8040B67C's return value to a const reference before

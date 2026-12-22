@@ -8,7 +8,7 @@
 #include "Game/PlayerBehaviorJump.h"
 #include "Game/CharCommand.h"
 #include "Game/EffectElement.h"
-#include "Game/Max.h"
+#include "Game/MinMax.h"
 #include "Game/Player.h"
 #include "Game/PlayerAttack.h"
 #include "Game/PlayerEffect.h"

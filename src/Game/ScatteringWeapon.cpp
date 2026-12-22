@@ -5,6 +5,7 @@
  * Member and method names are inferred from the code.
  * Definitions are in reverse address order (deferred inlining emits functions last-defined
  * first). */
+#include "Game/MinMax.h"
 #include "Game/Task.h"
 #include "Game/SetWeapon.h"
 #include "Game/UnkBitFlags_80014E04.h"
@@ -143,7 +144,7 @@ void Impl::Move(float dt) {
 
 void Impl::Turn(float dt) {
     float step = 4.0f * dt;
-    step = fn_800704AC(step, 1.0f);
+    step = Min(step, 1.0f);
     m_rotation = fn_8040F16C(&m_rotation, &m_targetRotation, 2, step);
 }
 

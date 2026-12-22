@@ -1,6 +1,7 @@
 #include "Game/UnkObject_80347A18.h"
 #include "Game/AngleConversion.h"
 #include "Game/CharInfo.h"
+#include "Game/MinMax.h"
 #include "Game/SetClumpWorld.h"
 #include "Game/Target.h"
 #include "Game/TargetManageTask.h"
@@ -215,7 +216,7 @@ static void fn_803481C0(_stMtnCallbackParam *data) {
     Fn8040Vector3 local = fn_8040B618(fn_8040BEF8(&matrix), aim->m_target);
     float angle = fn_80015D68(fn_8040CF90(aim->m_forward, local));
     if (!fn_8000A950(angle)) {
-        float step = fn_800704AC(s_turnRate * aim->m_dt / angle, s_maxTurnStep);
+        float step = Min(s_turnRate * aim->m_dt / angle, s_maxTurnStep);
         Fn8040Vector3 axis = fn_8040CEE8(fn_8040CFB8(aim->m_forward, local));
         Fn8040Matrix34 rotation = fn_8040FD8C(axis, step * angle);
         aim->m_forward = fn_8040B67C(rotation, aim->m_forward);

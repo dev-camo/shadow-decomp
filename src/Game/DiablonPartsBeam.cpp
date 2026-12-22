@@ -2,6 +2,7 @@
 #include "Game/DiablonPartsBeam.h"
 #include "Game/AngleConversion.h"
 #include "Game/DiablonEffect.h"
+#include "Game/MinMax.h"
 #include "Game/UnkSoundManager_80053164.h"
 #include "Game/UnkStartupFloat_800E2570.h"
 #include "Game/UnkWorld_80021B08.h"
@@ -76,7 +77,7 @@ void Beam::Update(float dt) {
         /* Fall through: the first sweep happens in the firing update. */
     case STATE_SWEEP: {
         m_length += s_maxLength.value * dt / 0.35f;
-        m_length = fn_800704AC(m_length, s_maxLength.value);
+        m_length = Min(m_length, s_maxLength.value);
 
         const UnkDiablonParams_80558710 *params = m_diablon->m_params;
         float angle = DegreesToRadians(dt * params->field_0x54 / params->field_0x58);

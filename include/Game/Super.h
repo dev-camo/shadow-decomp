@@ -38,7 +38,7 @@ class Super : public Behavior {
     static Behavior *Create(const boost::shared_ptr<PlayerBase> &player);
 
     /* Sets field_0x24 to 250 + 150 * factor, where factor is the length of the player's vector at
-     * 0x18 divided by 750, replaced by 1 unless it is less than 1 (fn_800704AC). */
+     * 0x18 divided by 750, replaced by 1 unless it is less than 1. */
     void fn_802EB060();
     /* The update while field_0x1C is 1 (see the definition). */
     void fn_802EB0C4(float dt);

@@ -2,10 +2,10 @@
  * Player::Effect requests it (file name from the class name; the original file name is unknown). */
 #include "Game/PlayerShadowElectric.h"
 #include "Game/EffectElement.h"
+#include "Game/MinMax.h"
 #include "Game/PlayerBase.h"
 #include "Game/PlayerEffect.h"
 #include "Game/PlayerMotion.h"
-#include "Game/fn_8040_vector_types.h"
 #include "boost/weak_ptr.hpp"
 
 /* The bounds of the effect's fade value (names inferred).
@@ -91,7 +91,7 @@ bool UnkElectricObject_8028DDC0::fn_8028DC64(float dt) {
         break;
     case 1:
         m_intensity += dt / 0.3f;
-        m_intensity = fn_800704AC(m_intensity, s_maxIntensity);
+        m_intensity = Min(m_intensity, s_maxIntensity);
         break;
     case 2:
         return fn_8028DBE4(dt);
@@ -103,7 +103,7 @@ bool UnkElectricObject_8028DDC0::fn_8028DC64(float dt) {
 
 bool UnkElectricObject_8028DDC0::fn_8028DBE4(float dt) {
     m_intensity -= dt / 0.3f;
-    m_intensity = fn_80070494(m_intensity, s_minIntensity);
+    m_intensity = Max(m_intensity, s_minIntensity);
     if (m_effect.expired() && m_intensity <= 0.0f) {
         return false;
     }

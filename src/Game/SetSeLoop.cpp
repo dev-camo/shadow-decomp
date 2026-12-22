@@ -11,7 +11,7 @@
 #include "Game/CharInfo.h"
 #include "Game/DebugDisp.h"
 #include "Game/GadgetTypeInfo.h"
-#include "Game/UnkManager_80079808.h"
+#include "Game/MinMax.h"
 #include "Game/UnkParamCursor_800CBC20.h"
 #include "Game/UnkSoundManager_80053164.h"
 #include "Game/UnkWorld_80021B08.h"
@@ -60,12 +60,12 @@ void SetSeLoop::UpdateBody(float dt) {
                         distance = fn_8000A950(m_params.colliParam0)
                                        ? 1.0f
                                        : length / m_params.colliParam0;
-                        distance = fn_80070460(distance, 0.0f, 1.0f);
+                        distance = Clamp(distance, 0.0f, 1.0f);
                     } else {
                         float fraction;
 
                         fn_8040FC78(&fraction, &m_segment, &charInfo->m_position);
-                        fraction = fn_80070460(fraction, 0.0f, 1.0f);
+                        fraction = Clamp(fraction, 0.0f, 1.0f);
                         distance = 2.0f * fn_8000A980(fraction - 0.5f);
                     }
 
@@ -81,7 +81,7 @@ void SetSeLoop::UpdateBody(float dt) {
                         s32 volume = -128.0f * ((distance - m_params.dampingRate) /
                                                 (1.0f - m_params.dampingRate));
 
-                        volume = fn_8016F21C(volume, -128, 0);
+                        volume = Clamp<s32>(volume, -128, 0);
                         /* The original narrows the clamped value before it fetches the sound
                          * manager, so the byte is a named value (written in the call, the
                          * conversion follows the manager call). */

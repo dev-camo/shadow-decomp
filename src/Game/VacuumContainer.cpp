@@ -5,6 +5,7 @@
 #include "Game/VacuumContainer.h"
 #include "Game/AngleConversion.h"
 #include "Game/GadgetModelInfo.h"
+#include "Game/MinMax.h"
 #include "Game/UnkBitFlags_80014E04.h"
 #include "Game/ThrowContainer.h"
 #include "Game/fn_8000A950_near_zero.h"
@@ -55,7 +56,7 @@ void Container::Update(float dt) {
 
     float speed = fn_8023800C();
 
-    speed = fn_80070460(speed, 0.0f, 1.0f);
+    speed = Clamp(speed, 0.0f, 1.0f);
     m_spin += dt * (lbl_805EFEE8 * speed);
     m_spin = fn_8040E9D8(m_spin);
 

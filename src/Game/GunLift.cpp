@@ -15,6 +15,7 @@
 #include "Game/AngleConversion.h"
 #include "Game/CharInfo.h"
 #include "Game/GadgetTypeInfo.h"
+#include "Game/MinMax.h"
 #include "Game/PlayerCommands.h"
 #include "Game/UnkParams_80051D10.h"
 #include "Game/UnkResource_80012700.h"
@@ -290,13 +291,13 @@ void GunLift::Update(float dt) {
     if (field_0x70.Test(0) && fn_800ABDCC(&m_path)) {
         if (m_liftFlags.Test(2)) {
             m_speed += *m_speeds->acceleration * dt;
-            m_speed = fn_80070460(m_speed, 0.0f, *m_speeds->maxSpeed);
+            m_speed = Clamp(m_speed, 0.0f, *m_speeds->maxSpeed);
         } else if (m_speed > *m_speeds->cruiseSpeed) {
             m_speed -= *m_speeds->acceleration * dt;
-            m_speed = fn_80070494(m_speed, *m_speeds->cruiseSpeed);
+            m_speed = Max(m_speed, *m_speeds->cruiseSpeed);
         } else {
             m_speed += *m_speeds->cruiseAcceleration * dt;
-            m_speed = fn_80070460(m_speed, 0.0f, *m_speeds->cruiseSpeed);
+            m_speed = Clamp(m_speed, 0.0f, *m_speeds->cruiseSpeed);
         }
 
         if (UnkPathManager_8001B494::Instance()->fn_8001C91C(&m_path, 0, &m_liftInfo->m_position,
@@ -476,7 +477,7 @@ void GunLift::OnCommand(CharCommand *command) {
 
         m_gunPitch += 1.5f * DegreesToRadians(input->m_vector.z);
         m_turretYaw -= 1.5f * DegreesToRadians(input->m_vector.x);
-        m_gunPitch = fn_80070460(m_gunPitch, DegreesToRadians(-10.0f), DegreesToRadians(60.0f));
+        m_gunPitch = Clamp(m_gunPitch, DegreesToRadians(-10.0f), DegreesToRadians(60.0f));
         command->m_flags |= 2;
         break;
     }

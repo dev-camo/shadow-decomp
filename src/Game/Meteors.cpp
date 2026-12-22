@@ -20,6 +20,7 @@
 #include "Game/DebugDisp.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/Meteors.h"
+#include "Game/MinMax.h"
 #include "Game/UnkEffectParams_8015F0B8.h"
 #include "Game/UnkModelAtomicState.h"
 #include "Game/UnkResource_80012700.h"
@@ -192,11 +193,11 @@ void Meteors::Update(float dt) {
             green = t * (s_endColor.field_0x2 - s_startColor.field_0x2);
             blue = t * (s_endColor.field_0x3 - s_startColor.field_0x3);
             red += s_startColor.field_0x1;
-            red = fn_80070460(red, 0.0f, 255.0f);
+            red = Clamp(red, 0.0f, 255.0f);
             green += s_startColor.field_0x2;
-            green = fn_80070460(green, 0.0f, 255.0f);
+            green = Clamp(green, 0.0f, 255.0f);
             blue += s_startColor.field_0x3;
-            blue = fn_80070460(blue, 0.0f, 255.0f);
+            blue = Clamp(blue, 0.0f, 255.0f);
 
             UnkModelAtomicState *atomicState = m_model->fn_80162298(0);
             u8 blueByte = blue;

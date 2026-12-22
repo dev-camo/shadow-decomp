@@ -2,6 +2,7 @@
  * inferred from the class. Definitions are in reverse address order (deferred inlining emits
  * functions last-defined first). */
 #include "Game/PlayerBehaviorGround.h"
+#include "Game/MinMax.h"
 #include "Game/Player.h"
 #include "Game/PlayerBehaviorLanding.h"
 #include "Game/PlayerControlCommands.h"
@@ -478,7 +479,7 @@ void Ground::fn_80082CC8() {
 }
 #pragma opt_dead_assignments reset
 
-/* Name inferred: 1.0f upper bound passed to fn_800704AC. */
+/* Name inferred: 1.0f upper bound passed to Min. */
 static float s_maxRatio = 1.0f;
 
 void Ground::fn_80082C48() {
@@ -487,7 +488,7 @@ void Ground::fn_80082C48() {
         m_accel = m_accelMin;
     } else {
         float t = speed / 750.0f;
-        t = fn_800704AC(t, s_maxRatio);
+        t = Min(t, s_maxRatio);
         m_accel = m_accelMin + t * (m_accelMax - m_accelMin);
     }
 }

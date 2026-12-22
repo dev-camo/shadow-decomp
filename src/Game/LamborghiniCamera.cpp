@@ -17,6 +17,7 @@
 #include "Game/ExternalCameraRequest.h"
 #include "Game/fn_8000A950_near_zero.h"
 #include "Game/fn_8040_vector_types.h"
+#include "Game/MinMax.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/shared_ptr.hpp"
@@ -54,7 +55,7 @@ class LamborghiniImpl {
     void SetFirstLimits(const Fn8040Vector2 &limits);
     void SetSecondOffset(const Fn8040Vector3 &offset);
     void SetSecondLimits(const Fn8040Vector2 &limits);
-    /* Returns point with its y clamped to target's y +- limits.y (fn_80070460), then, when it is
+    /* Returns point with its y clamped to target's y +- limits.y, then, when it is
      * more than limits.x from target, moved to target plus limits.x times the unit direction from
      * target to it. */
     Fn8040Vector3 ClampPoint(const Fn8040Vector3 &point, const Fn8040Vector3 &target,
@@ -216,7 +217,7 @@ Fn8040Vector3 LamborghiniImpl::ClampPoint(const Fn8040Vector3 &point, const Fn80
                                           const Fn8040Vector2 &limits) {
     Fn8040Vector3 result(point);
 
-    result.y = fn_80070460(result.y, target.y - limits.y, target.y + limits.y);
+    result.y = Clamp(result.y, target.y - limits.y, target.y + limits.y);
 
     Fn8040Vector3 offset = result - target;
     if (fn_8040CF50(offset) > limits.x) {
