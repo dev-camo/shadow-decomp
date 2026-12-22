@@ -132,10 +132,10 @@ void Barrier::CreateCollision() {
     }
 
     Vector3 pos;
-    m_probe = fn_800C7EA8(world, pos, s_baseRadius.value, 0x202, 4, 0, m_diablon, lbl_805E07A0);
+    m_probe = world->fn_800C7EA8(pos, s_baseRadius.value, 0x202, 4, 0, m_diablon, lbl_805E07A0);
     m_probe->SetField0x2C(1);
 
-    m_attack = fn_800C4374(world, m_probe);
+    m_attack = world->fn_800C4374(m_probe);
     boost::shared_ptr<CharaColliAttack> attack(m_attack.lock());
     if (attack.get() != 0) {
         attack->fn_80096B64(1, AttackCallback(boost::bind(&Barrier::OnAttack, this, _1)));

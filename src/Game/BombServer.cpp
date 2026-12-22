@@ -65,8 +65,7 @@ void BombServer::UpdateBody(float dt) {
             for (UnkProbeIterator_80027374 iterator(hits->fn_8001EE04());
                  iterator != hits->fn_8001EDEC(); iterator++) {
                 boost::shared_ptr<CharInfo> charInfo =
-                    fn_800C4568(WorldSingleton::Instance(), iterator.node->GetTarget())
-                        .lock();
+                    WorldSingleton::Instance()->fn_800C4568(iterator.node->GetTarget()).lock();
 
                 if (charInfo.get() != 0) {
                     if (charInfo->fn_80078B2C()) {
@@ -174,8 +173,8 @@ void BombServer::SetupModel() {
 
     m_target->fn_80167180(2);
 
-    m_probe = fn_800C7DEC(WorldSingleton::Instance(), boost::weak_ptr<CharInfo>(m_charInfo),
-                          s_probeRadius.value, 0x50100, 8, 0, &lbl_805E07A0);
+    m_probe = WorldSingleton::Instance()->fn_800C7DEC(m_charInfo, s_probeRadius.value, 0x50100, 8,
+                                                      0, lbl_805E07A0);
     if (m_state != 1) {
         m_probe->UnkSlot2(-1);
     }

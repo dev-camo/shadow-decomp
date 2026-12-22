@@ -50,13 +50,12 @@ Fire::Fire(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
 
     {
         boost::shared_ptr<CharaColliBase> probe =
-            fn_800C7DEC(WorldSingleton::Instance(), boost::weak_ptr<CharInfo>(m_charInfo), 10.0f, 0,
-                        10, 0, &lbl_805E07A0);
+            WorldSingleton::Instance()->fn_800C7DEC(m_charInfo, 10.0f, 0, 10, 0, lbl_805E07A0);
 
         m_handle = fn_8015B8C4(probe);
 
         boost::weak_ptr<CharaColliAttack> attackWeak =
-            fn_800C4374(WorldSingleton::Instance(), probe);
+            WorldSingleton::Instance()->fn_800C4374(probe);
 
         if (boost::shared_ptr<CharaColliAttack> attack = attackWeak.lock()) {
             attack->field_0x54 = 1;

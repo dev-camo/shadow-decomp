@@ -20,10 +20,10 @@
 
 using Sonicteam::System::Geometry::Line;
 
-UnkCylinder_80034854::UnkCylinder_80034854(const Vector3 *center, const UnkRotation3 *rotation,
-                                           int arg2, float halfLength, float radius)
-    : m_center(ToRwV3d(*center)), m_halfLength(halfLength), m_radius(radius), m_rotation(*rotation),
-      field_0x20(arg2) {}
+UnkCylinder_80034854::UnkCylinder_80034854(const Vector3 &center, const UnkRotation3 &rotation,
+                                           int order, float halfLength, float radius)
+    : m_center(ToRwV3d(center)), m_halfLength(halfLength), m_radius(radius), m_rotation(rotation),
+      m_order(order) {}
 
 namespace SonicteamUSA {
 namespace System {
@@ -1119,7 +1119,7 @@ void RangeCylinder::UnkSlot5(const Vector3 *center) {
 }
 
 int RangeCylinder::UnkSlot3() {
-    return m_cylinder.field_0x20;
+    return m_cylinder.m_order;
 }
 
 const UnkRotation3 *RangeCylinder::UnkSlot2() {
@@ -1136,7 +1136,7 @@ UnkRotation3 RangeCylinder::UnkSlot0() {
         owner->UnkSlot29();
         return fn_80029418(&m_world, owner->UnkSlot7());
     }
-    return fn_80029418(&m_world, m_cylinder.field_0x20);
+    return fn_80029418(&m_world, m_cylinder.m_order);
 }
 
 } // namespace Range

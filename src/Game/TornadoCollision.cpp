@@ -53,8 +53,8 @@ TornadoCollision::TornadoCollision(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
         fn_800C9F14(m_owner, &m_position);
         fn_800C9DBC(m_owner, &m_radius, sizeof(m_radius));
         fn_800C9E60(m_owner, &m_tag);
-        m_target = fn_800C7EA8(WorldSingleton::Instance(), m_position, m_radius, 0x40100, 10, 0,
-                               lbl_805EE698, lbl_805E07A0);
+        m_target = WorldSingleton::Instance()->fn_800C7EA8(m_position, m_radius, 0x40100, 10, 0,
+                                                           lbl_805EE698, lbl_805E07A0);
     }
 }
 
@@ -110,8 +110,7 @@ void TornadoCollision::ProcessHits(float) {
             for (UnkProbeIterator_80027374 iterator(hits->fn_8001EE04());
                  iterator != hits->fn_8001EDEC(); iterator++) {
                 boost::shared_ptr<CharInfo> charInfo =
-                    fn_800C4568(WorldSingleton::Instance(), iterator.node->GetTarget())
-                        .lock();
+                    WorldSingleton::Instance()->fn_800C4568(iterator.node->GetTarget()).lock();
 
                 if (charInfo.get() != 0) {
                     /* Only a character info whose word at 0x5C is 1 or 2 and whose word at 0x50

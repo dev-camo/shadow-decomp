@@ -27,8 +27,7 @@ unsigned int fn_801A609C(const Vector3 *position, float *height, Vector3 *normal
         ProbeWorldSingleton::Instance()->fn_80021FE4(&segment, flags, arg, fn_801A61D0, 0);
     unsigned int result = 0;
     if (hits != 0 && hits->Size() > 0) {
-        for (UnkProbeIterator_80027374 it(hits->fn_8001EE04()); it != hits->fn_8001EDEC();
-             ++it) {
+        for (UnkProbeIterator_80027374 it(hits->fn_8001EE04()); it != hits->fn_8001EDEC(); ++it) {
             hit = it.node->GetHit();
             if (hit != 0 && hit->GetKind() != 3) {
                 if (height != 0) {
@@ -62,8 +61,7 @@ void Unk801A5E50::fn_801A5EA8(const Vector3 &position) {
     CollisionResultList *hits = world->fn_80021CA4(&m_sphere, 1, 0, 0, 0, 0);
     if (hits != 0) {
         fn_8001E9F8(hits);
-        for (UnkProbeIterator_80027374 it(hits->fn_8001EE04()); it != hits->fn_8001EDEC();
-             ++it) {
+        for (UnkProbeIterator_80027374 it(hits->fn_8001EE04()); it != hits->fn_8001EDEC(); ++it) {
             hit = it.node->GetHit();
             if (hit != 0) {
                 Vector3 normal = hit->GetFaceNormal();

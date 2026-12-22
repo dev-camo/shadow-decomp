@@ -369,14 +369,11 @@ BkLarva::BkLarva(BkLarvaGenerator *generator, int index) : Task(generator), m_ge
     MotionTransform *transform = fn_80415E70(BkLarvaGenerator::s_motions[m_motionIndex], 10);
     fn_80016390(&field_0x4C, &transform->matrix);
     fn_8018B3F0();
-    {
-        boost::weak_ptr<CharInfo> owner(m_charInfo);
-        Vector3 offset(0.0f, 6.0f, 0.0f);
-        m_collision = fn_800C7DEC(WorldSingleton::Instance(), owner, 6.0f, 0, 5, 0, &offset);
-    }
+    m_collision = WorldSingleton::Instance()->fn_800C7DEC(m_charInfo, 6.0f, 0, 5, 0,
+                                                          Vector3(0.0f, 6.0f, 0.0f));
     m_collision->SetField0x2C(1);
     boost::weak_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> attackWeak =
-        fn_800C4374(WorldSingleton::Instance(), m_collision);
+        WorldSingleton::Instance()->fn_800C4374(m_collision);
     if (boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> attack =
             attackWeak.lock()) {
         attack->field_0x34 = 1.0f;
@@ -535,7 +532,8 @@ void BkLarva::fn_8018A92C() {
         float total = 0.0f;
         for (; it != hits->fn_8001EDEC(); ++it) {
             UnkProbeHit_8001E9BC *hit = it.node->GetHit();
-            if (hit == 0 || it.node->GetRangeFlags() == 0 || (it.node->GetRangeFlags() & 0x140000) != 0) {
+            if (hit == 0 || it.node->GetRangeFlags() == 0 ||
+                (it.node->GetRangeFlags() & 0x140000) != 0) {
                 continue;
             }
             Vector3 direction = hit->GetFaceNormal();

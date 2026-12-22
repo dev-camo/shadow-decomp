@@ -43,9 +43,8 @@ SetBaseDoor::SetBaseDoor(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(
     {
         Vector3 center(m_params.x, m_params.y + m_params.height, m_params.z);
         Vector3 size(m_params.width, m_params.height, m_params.depth);
-        boost::shared_ptr<CharaColliBase> probe =
-            fn_800C7C34(WorldSingleton::Instance(), boost::weak_ptr<CharInfo>(m_charInfo), size,
-                        0x40000, 10, 0, &center, &lbl_805E07B8, 0);
+        boost::shared_ptr<CharaColliBase> probe = WorldSingleton::Instance()->fn_800C7C34(
+            m_charInfo, size, 0x40000, 10, 0, center, lbl_805E07B8, 0);
 
         m_handle = fn_8015B8C4(probe);
         m_handle->field_0x0 =

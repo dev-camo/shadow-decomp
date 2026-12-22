@@ -70,11 +70,11 @@ SlotSwitch::SlotSwitch(EggLastMech *mech, int index)
     field_0x28->SetFacingLimit(std::cos(fn_8000AB90(80.0f)));
     field_0x28->SetFlags(1);
 
-    field_0x20 = fn_800C7EA8(WorldSingleton::Instance(), lbl_805E07A0, 6.0f, 0, 4, 0,
-                             boost::weak_ptr<CharInfo>(lbl_805EE698), Vector3(0.0f, 0.0f, 0.0f));
+    field_0x20 = WorldSingleton::Instance()->fn_800C7EA8(lbl_805E07A0, 6.0f, 0, 4, 0, lbl_805EE698,
+                                                         Vector3(0.0f, 0.0f, 0.0f));
     if (field_0x20) {
         boost::weak_ptr<CharaColliAttack> attackWeak =
-            fn_800C4374(WorldSingleton::Instance(), field_0x20);
+            WorldSingleton::Instance()->fn_800C4374(field_0x20);
 
         if (boost::shared_ptr<CharaColliAttack> attack = attackWeak.lock()) {
             attack->fn_80096B64(1, AttackCallback(boost::bind(&SlotSwitch::fn_8032EC7C, this, _1)));

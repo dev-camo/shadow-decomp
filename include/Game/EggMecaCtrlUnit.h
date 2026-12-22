@@ -38,8 +38,7 @@ class EggMecaCtrlUnit : public virtual BossCtrlUnit {
   public:
     //! @bug The virtual base is given m_eggMecaParam before it is set. The read never happens:
     //! EggMecaCtrlUnit is abstract, so the most derived unit always constructs BossCtrlUnit itself.
-    EggMecaCtrlUnit(EggMecaVarParam *param)
-        : BossCtrlUnit(m_eggMecaParam), m_eggMecaParam(param) {}
+    EggMecaCtrlUnit(EggMecaVarParam *param) : BossCtrlUnit(m_eggMecaParam), m_eggMecaParam(param) {}
     virtual ~EggMecaCtrlUnit() {}
 
     /* 0x08 */ EggMecaVarParam *m_eggMecaParam;

@@ -89,13 +89,12 @@ void SetBKTank::Initialize() {
     }
 
     boost::shared_ptr<CharaColliBase> probe =
-        fn_800C7DEC(WorldSingleton::Instance(), boost::weak_ptr<CharInfo>(m_charInfo), 56.0f,
-                    0x100000, 5, 0, &lbl_805E07A0);
+        WorldSingleton::Instance()->fn_800C7DEC(m_charInfo, 56.0f, 0x100000, 5, 0, lbl_805E07A0);
 
     m_handle = fn_8015B8C4(probe);
     m_handle->ClearFlags(2);
 
-    attackRef = fn_800C4374(WorldSingleton::Instance(), m_handle->m_probe);
+    attackRef = WorldSingleton::Instance()->fn_800C4374(m_handle->m_probe);
 
     if (boost::shared_ptr<CharaColliAttack> attack = attackRef.lock()) {
         attack->fn_80054DD0(0, 1.0f, 1,
@@ -468,7 +467,7 @@ void SetBKTank::SetStage(int stage) {
 
         if (colli.get() != 0) {
             boost::weak_ptr<CharaColliAttack> attackRef =
-                fn_800C42D0(WorldSingleton::Instance(), colli);
+                WorldSingleton::Instance()->fn_800C42D0(colli);
 
             if (boost::shared_ptr<CharaColliAttack> attack = attackRef.lock()) {
                 attack->fn_80096B64(1, AttackCallback(boost::bind(&SetBKTank::OnAttack, this, _1)));

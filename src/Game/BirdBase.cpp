@@ -117,10 +117,10 @@ void BirdBase::fn_801B6348(UnkHitArgs_801B6348 &args) {
     Vector3 normal(hit->GetNormal());
     Vector3 point(hit->GetPoint());
 
-    if (field_0x10C.get() != 0 && fn_800C3ED4(world, args.m_result)) {
+    if (field_0x10C.get() != 0 && world->fn_800C3ED4(args.m_result)) {
         /* The payload is the hit's normal, which fn_802CAB54 and fn_802CAAF8 read from
          * AttackCallbackParam::field_0x58 while this call runs. */
-        fn_800C40C4(world, field_0x10C, args.m_result, &normal);
+        world->fn_800C40C4(field_0x10C, args.m_result, &normal);
     } else {
         fn_802CA9F8(m_params->field_0x50, &point, &normal);
     }
@@ -225,8 +225,7 @@ void BirdBase::fn_801B62C4(const boost::weak_ptr<CharInfo> &character) {
 
     UnkWorld_80021B08 *world = WorldSingleton::Instance();
     boost::shared_ptr<CharaColliBase> probe;
-    probe = fn_800C7DEC(world, boost::weak_ptr<CharInfo>(GetSelf()), m_params->field_0x04, 0, 1, 0,
-                        &lbl_805E07A0);
+    probe = world->fn_800C7DEC(GetSelf(), m_params->field_0x04, 0, 1, 0, lbl_805E07A0);
     field_0x108.fn_801B4DAC(probe);
     field_0x108.fn_801B4D18(boost::bind(&BirdBase::fn_802CA990, this, _1));
 }
@@ -724,7 +723,7 @@ void BirdBase::fn_802C977C() {
             for (UnkProbeIterator_80027374 iterator = hits->fn_8001EE04();
                  iterator != hits->fn_8001EDEC(); iterator++) {
                 boost::weak_ptr<CharaColliBase> target = iterator.node->GetTarget();
-                boost::shared_ptr<CharInfo> charInfo = fn_800C4568(world, target).lock();
+                boost::shared_ptr<CharInfo> charInfo = world->fn_800C4568(target).lock();
                 if (charInfo) {
                     /* Character type 0x74 (meaning unknown) blocks the steering input. */
                     switch (charInfo->GetField0x50()) {

@@ -59,12 +59,11 @@ extern "C" UnkResult_80051B58 fn_8005B2F0(int arg0, const Vector3 *start, const 
      * &context is passed to fn_80021FE4. */
     int context = -1;
     context = ownerId;
-    CollisionResultList *hits =
-        ProbeWorldSingleton::Instance()->fn_80021FE4(&segment, 3, arg0, fn_8005B5A0, reinterpret_cast<std::intptr_t>(&context));
+    CollisionResultList *hits = ProbeWorldSingleton::Instance()->fn_80021FE4(
+        &segment, 3, arg0, fn_8005B5A0, reinterpret_cast<std::intptr_t>(&context));
     if (hits != 0) {
         UnkResult_80051B58 result(false);
-        for (UnkProbeIterator_80027374 it(hits->fn_8001EE04()); it != hits->fn_8001EDEC();
-             it++) {
+        for (UnkProbeIterator_80027374 it(hits->fn_8001EE04()); it != hits->fn_8001EDEC(); it++) {
             CollisionResult *node = *it;
             UnkProbeHit_8001E9BC *hit = node->GetHit();
             result.field_0x0 = hit->GetPoint();
@@ -72,7 +71,7 @@ extern "C" UnkResult_80051B58 fn_8005B2F0(int arg0, const Vector3 *start, const 
             result.field_0x18 = *end - *start;
             result.field_0x2C = node->GetRangeAttr();
             result.field_0x30 = node->GetRangeKind();
-            if (fn_800C3ED4(WorldSingleton::Instance(), node)) {
+            if (WorldSingleton::Instance()->fn_800C3ED4(node)) {
                 result.field_0x34 = 1;
                 result.field_0x35 = 0;
             } else {
@@ -111,12 +110,11 @@ extern "C" UnkResult_80051B58 fn_8005AFE4(int arg0, const Vector3 *start, const 
     if (attack.get() != 0 && !attack->m_owner.expired()) {
         context = attack->m_owner.lock()->field_0x54;
     }
-    CollisionResultList *hits =
-        ProbeWorldSingleton::Instance()->fn_80021FE4(&segment, 3, arg0, fn_8005B5A0, reinterpret_cast<std::intptr_t>(&context));
+    CollisionResultList *hits = ProbeWorldSingleton::Instance()->fn_80021FE4(
+        &segment, 3, arg0, fn_8005B5A0, reinterpret_cast<std::intptr_t>(&context));
     if (hits != 0) {
         UnkResult_80051B58 result(false);
-        for (UnkProbeIterator_80027374 it(hits->fn_8001EE04()); it != hits->fn_8001EDEC();
-             it++) {
+        for (UnkProbeIterator_80027374 it(hits->fn_8001EE04()); it != hits->fn_8001EDEC(); it++) {
             CollisionResult *node = *it;
             UnkProbeHit_8001E9BC *hit = node->GetHit();
             result.field_0x0 = hit->GetPoint();
@@ -125,8 +123,8 @@ extern "C" UnkResult_80051B58 fn_8005AFE4(int arg0, const Vector3 *start, const 
             result.field_0x2C = node->GetRangeAttr();
             result.field_0x30 = node->GetRangeKind();
             UnkWorld_80021B08 *world = WorldSingleton::Instance();
-            if (attack.get() != 0 && fn_800C3ED4(world, node)) {
-                fn_800C40C4(world, boost::weak_ptr<CharaColliAttack>(attack), node, &result);
+            if (attack.get() != 0 && world->fn_800C3ED4(node)) {
+                world->fn_800C40C4(attack, node, &result);
                 result.field_0x35 = 0;
             } else {
                 result.field_0x34 = 1;
@@ -153,11 +151,11 @@ extern "C" UnkResult_80051B58 fn_8005A9D0(int arg0, const Vector3 *start, const 
     }
     UnkWorld_80020D40 *probeWorld = ProbeWorldSingleton::Instance();
     UnkWorld_80021B08 *colliWorld = WorldSingleton::Instance();
-    CollisionResultList *hits = probeWorld->fn_80021FE4(&segment, 3, arg0, fn_8005B5A0, reinterpret_cast<std::intptr_t>(&context));
+    CollisionResultList *hits = probeWorld->fn_80021FE4(&segment, 3, arg0, fn_8005B5A0,
+                                                        reinterpret_cast<std::intptr_t>(&context));
     if (hits != 0) {
         UnkResult_80051B58 result(false);
-        for (UnkProbeIterator_80027374 it(hits->fn_8001EE04()); it != hits->fn_8001EDEC();
-             it++) {
+        for (UnkProbeIterator_80027374 it(hits->fn_8001EE04()); it != hits->fn_8001EDEC(); it++) {
             CollisionResult *node = *it;
             UnkProbeHit_8001E9BC *hit = node->GetHit();
             boost::shared_ptr<CharInfo> hitCharInfo;
@@ -171,7 +169,7 @@ extern "C" UnkResult_80051B58 fn_8005A9D0(int arg0, const Vector3 *start, const 
                 if (attack.get() != 0 && !targetAttack.expired() && attack->HasHit(targetAttack)) {
                     continue;
                 }
-                if (fn_800C3ED4(colliWorld, node)) {
+                if (colliWorld->fn_800C3ED4(node)) {
                     result.field_0x35 = 0;
                 }
             }
@@ -185,7 +183,7 @@ extern "C" UnkResult_80051B58 fn_8005A9D0(int arg0, const Vector3 *start, const 
             if (result.field_0x35 != 0) {
                 result.field_0x34 = 1;
             } else if (attack.get() != 0) {
-                fn_800C40C4(colliWorld, boost::weak_ptr<CharaColliAttack>(attack), node, &result);
+                colliWorld->fn_800C40C4(attack, node, &result);
                 if (stopAtHit) {
                     result.field_0x34 = 1;
                 }

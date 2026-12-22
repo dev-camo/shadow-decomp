@@ -57,14 +57,14 @@ EggLastMechFeverRing::EggLastMechFeverRing(Task *parent, const UnkRingParams_803
         fn_8004DFB0(UnkLayerManager_80046178::Instance()->GetLevel(2), "EggLastMechFeverRing");
     m_layer->m_drawCallback =
         RenderDrawCallback(boost::bind(&EggLastMechFeverRing::OnDraw, this, _1));
-    m_probe = fn_800C7EA8(WorldSingleton::Instance(), m_param.position, lbl_805F3CB0, 0x40000, 0xA,
-                          0, lbl_805EE698, lbl_805E07A0);
+    m_probe = WorldSingleton::Instance()->fn_800C7EA8(m_param.position, lbl_805F3CB0, 0x40000, 0xA,
+                                                      0, lbl_805EE698, lbl_805E07A0);
     m_flags.Set(0);
 }
 
 EggLastMechFeverRing::~EggLastMechFeverRing() {
     if (m_probe.get() != 0) {
-        fn_800C78B0(WorldSingleton::Instance(), &m_probe);
+        WorldSingleton::Instance()->fn_800C78B0(&m_probe);
     }
 }
 

@@ -249,9 +249,7 @@ void CityLaser::Update(float dt) {
 
                                 if (m_holder->m_params.mode == 1) {
                                     boost::shared_ptr<CharInfo> owner =
-                                        fn_800C4568(WorldSingleton::Instance(),
-                                                    boost::weak_ptr<CharaColliBase>(target))
-                                            .lock();
+                                        WorldSingleton::Instance()->fn_800C4568(target).lock();
 
                                     if (owner.get() != 0 && owner->field_0x50 == 1) {
                                         skip = true;
@@ -309,7 +307,7 @@ void CityLaser::SetState(int state) {
         }
         m_model->fn_80160670(1);
         m_model->fn_80162804();
-        fn_800C78B0(WorldSingleton::Instance(), &m_probe);
+        WorldSingleton::Instance()->fn_800C78B0(&m_probe);
         m_hits.clear();
         break;
     }
@@ -345,8 +343,8 @@ void CityLaser::SetState(int state) {
         Vector3 offset(0.0f, halfLength, 0.0f);
         UnkRotation3 rotation(fn_8000AB90(90.0f), 0.0f, 0.0f);
 
-        m_probe = fn_800C7A84(WorldSingleton::Instance(), boost::weak_ptr<CharInfo>(m_charInfo),
-                              halfLength, s_beamRadius, 0x40000, 15, 0, &offset, &rotation, 0);
+        m_probe = WorldSingleton::Instance()->fn_800C7A84(m_charInfo, halfLength, s_beamRadius,
+                                                          0x40000, 15, 0, offset, rotation, 0);
         fn_801690D0(UnkManager_800CB69C::Instance(), m_tag, 1);
         SpawnBomb(&m_charInfo->m_position);
         UpdateModelMatrix();

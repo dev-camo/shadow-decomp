@@ -31,13 +31,13 @@ BlockChange::BlockChange(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Task(pa
         fn_800C9CD0(m_owner, this);
     }
     ReadOwner(m_owner);
-    m_probe = fn_800C7EA8(WorldSingleton::Instance(), m_position, m_params.radius, 0xC0100, 10,
-                          0x35, lbl_805EE698, lbl_805E07A0);
+    m_probe = WorldSingleton::Instance()->fn_800C7EA8(m_position, m_params.radius, 0xC0100, 10,
+                                                      0x35, lbl_805EE698, lbl_805E07A0);
 }
 
 BlockChange::~BlockChange() {
     if (m_probe.get() != 0) {
-        fn_800C78B0(WorldSingleton::Instance(), &m_probe);
+        WorldSingleton::Instance()->fn_800C78B0(&m_probe);
     }
     if (m_owner != 0) {
         fn_800C9BE8(m_owner);
@@ -49,12 +49,11 @@ void BlockChange::ProcessHits(float) {
     CollisionResultList *hits = m_probe->GetHits();
     UnkProbeIterator_80027374 iterator;
 
-    for (iterator = hits->fn_8001EE04(); iterator != hits->fn_8001EDEC();
-         iterator++) {
+    for (iterator = hits->fn_8001EE04(); iterator != hits->fn_8001EDEC(); iterator++) {
         boost::weak_ptr<CharaColliBase> target = iterator.node->GetTarget();
 
         if (boost::shared_ptr<CharaColliBase> collider = target.lock()) {
-            boost::weak_ptr<CharInfo> ownerRef = fn_800C4568(WorldSingleton::Instance(), collider);
+            boost::weak_ptr<CharInfo> ownerRef = WorldSingleton::Instance()->fn_800C4568(collider);
 
             if (boost::shared_ptr<CharInfo> charInfo = ownerRef.lock()) {
                 /* The original tests the pointer again here (USA (GUPE8P) 0x800ED67C), after the

@@ -29,9 +29,8 @@ DarkSpinEntrance::DarkSpinEntrance(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
     m_charInfo = fn_8015CB88(0x86, 4, "DarkSpinEntrance");
     m_charInfo->field_0x30 = 2;
 
-    boost::shared_ptr<CharaColliBase> probe =
-        fn_800C7A84(WorldSingleton::Instance(), boost::weak_ptr<CharInfo>(m_charInfo), 2.5f,
-                    m_radius, 0x40000, 10, 0, &lbl_805E07A0, &lbl_80584068, 0);
+    boost::shared_ptr<CharaColliBase> probe = WorldSingleton::Instance()->fn_800C7A84(
+        m_charInfo, 2.5f, m_radius, 0x40000, 10, 0, lbl_805E07A0, lbl_80584068, 0);
     m_handle = fn_8015B8C4(probe);
     m_handle->ClearFlags(2);
     ReadOwner(m_owner);

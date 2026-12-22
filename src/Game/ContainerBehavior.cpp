@@ -33,10 +33,9 @@ ContainerBehavior::ContainerBehavior(const Vector3 *position,
         /* The original copies the static size into a local before the call and releases the
          * probe handle before the stores below. */
         Vector3 probeSize = s_probeSize;
-        boost::shared_ptr<CharaColliBase> probe =
-            fn_800C7D04(WorldSingleton::Instance(), m_state.m_position, probeSize,
-                        m_state.m_rotation, 2, 0x80002, 10, 0,
-                        boost::weak_ptr<CharInfo>(lbl_805EE698), lbl_805E07A0, &lbl_805E07B8, 0);
+        boost::shared_ptr<CharaColliBase> probe = WorldSingleton::Instance()->fn_800C7D04(
+            m_state.m_position, probeSize, m_state.m_rotation, 2, 0x80002, 10, 0, lbl_805EE698,
+            lbl_805E07A0, lbl_805E07B8, 0);
         field_0x14 = fn_8015B8C4(probe);
     }
 
@@ -119,8 +118,9 @@ int ContainerBehavior::ProbeGround(const Vector3 &start, const Vector3 &end, flo
 
     if (model.get() != 0) {
         Line segment(start, end);
-        CollisionResult *node = ProbeWorldSingleton::Instance()->fn_80021E24(&segment, 3, 8,
-                                            IsNotModelColli, reinterpret_cast<std::intptr_t>(model->fn_80161614(0).lock().get()));
+        CollisionResult *node = ProbeWorldSingleton::Instance()->fn_80021E24(
+            &segment, 3, 8, IsNotModelColli,
+            reinterpret_cast<std::intptr_t>(model->fn_80161614(0).lock().get()));
 
         if (node != 0) {
             UnkProbeHit_8001E9BC *hit = node->GetHit();

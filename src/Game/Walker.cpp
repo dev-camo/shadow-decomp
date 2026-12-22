@@ -303,8 +303,7 @@ void Walker::fn_801B62C4(const boost::weak_ptr<CharInfo> &character) {
     {
         UnkWorld_80021B08 *world = WorldSingleton::Instance();
         boost::shared_ptr<CharaColliBase> probe;
-        probe = fn_800C7DEC(world, boost::weak_ptr<CharInfo>(GetSelf()), lbl_805EF780.value, 0, 2,
-                            0, &lbl_805E07A0);
+        probe = world->fn_800C7DEC(GetSelf(), lbl_805EF780.value, 0, 2, 0, lbl_805E07A0);
         field_0xA4.fn_801B4DAC(probe);
         field_0xA4.fn_801B4D3C(boost::bind(&Walker::fn_801AD700, this, _1),
                                boost::bind(&Walker::fn_801AD6FC, this, _1));
@@ -390,8 +389,7 @@ void Walker::fn_801ADCA8() {
 void Walker::fn_801ADB50() {
     UnkWorld_80021B08 *world = WorldSingleton::Instance();
     boost::shared_ptr<CharaColliBase> probe =
-        fn_800C7DEC(world, boost::weak_ptr<CharInfo>(GetSelf()), 0.51f + lbl_805EF77C.value,
-                    0x80302, 2, 0, &lbl_805E07A0);
+        world->fn_800C7DEC(GetSelf(), 0.51f + lbl_805EF77C.value, 0x80302, 2, 0, lbl_805E07A0);
 
     fn_801B6470(probe);
     fn_801B63D4(boost::shared_ptr<CharaColliBase>());

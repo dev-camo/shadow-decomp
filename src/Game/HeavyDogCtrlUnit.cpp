@@ -165,7 +165,7 @@ HeavyDogCtrlUnit_AttackCallback::HeavyDogCtrlUnit_AttackCallback(HeavyDogVarPara
          it != m_heavyDogParam->field_0x54->m_probes.End(); it++, index++) {
         if (index == probe) {
             boost::weak_ptr<CharaColliAttack> attackWeak =
-                fn_800C42D0(WorldSingleton::Instance(), *it);
+                WorldSingleton::Instance()->fn_800C42D0(*it);
             boost::shared_ptr<CharaColliAttack> attack = attackWeak.lock();
             attack->field_0x10 = fn_80335FFC();
             attack->field_0x1C = fn_80335A80();
@@ -336,11 +336,11 @@ HeavyDogCtrlUnit_RocketLauncher::HeavyDogCtrlUnit_RocketLauncher(HeavyDogVarPara
             UnkSphere_80035CEC sphere(Vector3(0.0f, 0.0f, 0.0f), 10.0f);
             /* One range and the terminating entry. */
             UnkRangeDesc_80037668 ranges[2] = {{{0, &sphere}, 0x100000, m_node}};
-            m_probe = fn_800C7F7C(world, boost::weak_ptr<CharInfo>(m_heavyDogParam->m_charInfo),
-                                  ranges, m_heavyDogParam->field_0x3C, 4, 0);
+            m_probe = world->fn_800C7F7C(m_heavyDogParam->m_charInfo, ranges,
+                                         m_heavyDogParam->field_0x3C, 4, 0);
             if (m_probe) {
                 m_probe->SetField0x2C(1);
-                boost::weak_ptr<CharaColliAttack> attackWeak(fn_800C4374(world, m_probe));
+                boost::weak_ptr<CharaColliAttack> attackWeak(world->fn_800C4374(m_probe));
                 boost::shared_ptr<CharaColliAttack> attack = attackWeak.lock();
                 if (attack) {
                     attack->field_0x54 = 0;
@@ -805,11 +805,11 @@ bool HeavyDogCtrlUnit_Barrier::Update(float arg) {
     offset.y = 0.0f;
     if (offset.Length() < m_radius && height < 0.5f * m_heavyDogParam->m_params.field_0x60) {
         UnkWorld_80021B08 *world = WorldSingleton::Instance();
-        m_probe = fn_800C7EA8(world, m_heavyDogParam->field_0x194, 10.0f, 0, 4, 0,
-                              boost::weak_ptr<CharInfo>(lbl_805EE698), lbl_805E07A0);
+        m_probe = world->fn_800C7EA8(m_heavyDogParam->field_0x194, 10.0f, 0, 4, 0, lbl_805EE698,
+                                     lbl_805E07A0);
         if (m_probe) {
             m_probe->SetField0x2C(1);
-            boost::weak_ptr<CharaColliAttack> attackWeak(fn_800C4374(world, m_probe));
+            boost::weak_ptr<CharaColliAttack> attackWeak(world->fn_800C4374(m_probe));
             boost::shared_ptr<CharaColliAttack> attack = attackWeak.lock();
             if (attack) {
                 attack->field_0x34 = 1.0f;

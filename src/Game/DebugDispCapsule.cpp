@@ -36,7 +36,7 @@ namespace System {
 DebugDispCapsule::DebugDispCapsule(const Vector3 *center, const UnkRotation3 *rotation,
                                    const UnkDebugColor_802E0E84 &color, int order, float halfLength,
                                    float radius)
-    : DebugDispBase(color), m_capsule(center, rotation, 0, halfLength, radius), m_order(order) {}
+    : DebugDispBase(color), m_capsule(*center, *rotation, 0, halfLength, radius), m_order(order) {}
 
 void DebugDispCapsule::Draw() {
     Render(fn_800169F8(&m_capsule.m_center), m_capsule.GetHalfLength(), m_capsule.GetRadius(),

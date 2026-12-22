@@ -74,7 +74,8 @@ bool fn_801C7920(const Vector3 *from, const Vector3 *to, float radius) {
     if (VectorNotEqual(*from, *to)) {
         UnkSphere_80021C04 sphere(from, radius);
         Vector3 motion = *to - *from;
-        boost::shared_ptr<CollisionResultList> list(ProbeWorldSingleton::Instance()->fn_80021934(&sphere, &motion, 3, 13, 0, fn_801C7D20, 0, 0));
+        boost::shared_ptr<CollisionResultList> list(ProbeWorldSingleton::Instance()->fn_80021934(
+            &sphere, &motion, 3, 13, 0, fn_801C7D20, 0, 0));
         if (list.get() != 0) {
             return true;
         }
@@ -89,7 +90,8 @@ bool fn_801C72B8(const Vector3 *from, const Vector3 *to, Vector3 *outPos, float 
     if (VectorNotEqual(*from, *to)) {
         UnkSphere_80021C04 sphere(from, radius);
         Vector3 motion = *to - *from;
-        boost::shared_ptr<CollisionResultList> list(ProbeWorldSingleton::Instance()->fn_80021934(&sphere, &motion, 3, 13, 0, fn_801C7D20, 0, 0));
+        boost::shared_ptr<CollisionResultList> list(ProbeWorldSingleton::Instance()->fn_80021934(
+            &sphere, &motion, 3, 13, 0, fn_801C7D20, 0, 0));
         if (list) {
             UnkProbeIterator_80027374 firstIt(list->fn_8001EE04());
             UnkProbeHit_8001E9BC *firstHit = firstIt.node->GetHit();

@@ -84,12 +84,11 @@ void LightColli::UpdateBody(float) {
         m_inside.clear();
     }
 
-    for (iterator = hits->fn_8001EE04(); iterator != hits->fn_8001EDEC();
-         iterator++) {
+    for (iterator = hits->fn_8001EE04(); iterator != hits->fn_8001EDEC(); iterator++) {
         target = iterator.node->GetTarget();
 
         if (boost::shared_ptr<CharaColliBase> collider = target.lock()) {
-            ownerRef = fn_800C4568(WorldSingleton::Instance(), collider);
+            ownerRef = WorldSingleton::Instance()->fn_800C4568(collider);
 
             if (boost::shared_ptr<CharInfo> charInfo = ownerRef.lock()) {
                 if (charInfo->field_0x5C == 1 && charInfo->field_0x50 == 1) {
@@ -194,25 +193,23 @@ void LightColli::CreateCollision() {
     switch (m_params.shape) {
     case SHAPE_BOX: {
         Vector3 halfExtents(m_params.scaleX, m_params.scaleY, m_params.scaleZ);
-        boost::shared_ptr<CharaColliBase> probe =
-            fn_800C7C34(world, boost::weak_ptr<CharInfo>(m_charInfo), halfExtents, 0x40000, 10, 0,
-                        &lbl_805E07A0, &lbl_805E07B8, 0);
+        boost::shared_ptr<CharaColliBase> probe = world->fn_800C7C34(
+            m_charInfo, halfExtents, 0x40000, 10, 0, lbl_805E07A0, lbl_805E07B8, 0);
 
         m_handle = fn_8015B8C4(probe);
         break;
     }
     case SHAPE_SPHERE: {
         boost::shared_ptr<CharaColliBase> probe =
-            fn_800C7DEC(world, boost::weak_ptr<CharInfo>(m_charInfo), m_params.scaleX, 0x40000, 10,
-                        0, &lbl_805E07A0);
+            world->fn_800C7DEC(m_charInfo, m_params.scaleX, 0x40000, 10, 0, lbl_805E07A0);
 
         m_handle = fn_8015B8C4(probe);
         break;
     }
     case SHAPE_CYLINDER: {
         boost::shared_ptr<CharaColliBase> probe =
-            fn_800C7A84(world, boost::weak_ptr<CharInfo>(m_charInfo), m_params.scaleZ,
-                        m_params.scaleX, 0x40000, 10, 0, &lbl_805E07A0, &lbl_805E07B8, 0);
+            world->fn_800C7A84(m_charInfo, m_params.scaleZ, m_params.scaleX, 0x40000, 10, 0,
+                               lbl_805E07A0, lbl_805E07B8, 0);
 
         m_handle = fn_8015B8C4(probe);
         break;

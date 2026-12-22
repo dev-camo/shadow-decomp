@@ -12,7 +12,7 @@ namespace System {
 DebugDispCylinder::DebugDispCylinder(const Vector3 *center, const UnkRotation3 *rotation,
                                      const UnkDebugColor_802E0E84 &color, int order,
                                      float halfLength, float radius)
-    : DebugDispBase(color), m_cylinder(center, rotation, 0, halfLength, radius), m_order(order) {}
+    : DebugDispBase(color), m_cylinder(*center, *rotation, 0, halfLength, radius), m_order(order) {}
 
 void DebugDispCylinder::Draw() {
     Render(fn_800169F8(&m_cylinder.m_center), m_cylinder.GetHalfLength(), m_cylinder.GetRadius(),

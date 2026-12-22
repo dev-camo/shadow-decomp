@@ -444,9 +444,8 @@ void EnemyCharaColliModule::fn_801A9C70() {
     if (index >= 0) {
         void *data = fn_8019A890(m_enemy->m_resourceKey, index);
         if (data != 0) {
-            collision = fn_800C7F7C(WorldSingleton::Instance(),
-                                    boost::weak_ptr<CharInfo>(fn_8017D014(m_enemy)), data,
-                                    m_enemy->m_display->fn_8017CC74()->m_control, arg5, 0);
+            collision = WorldSingleton::Instance()->fn_800C7F7C(
+                fn_8017D014(m_enemy), data, m_enemy->m_display->fn_8017CC74()->m_control, arg5, 0);
         }
     }
 
@@ -457,13 +456,13 @@ void EnemyCharaColliModule::fn_801A9C70() {
         ranges[0].field_0xC = m_enemy->m_parameter->fn_80192B58();
 
         if (m_enemy->m_display->fn_8017CC74() != 0) {
-            collision = fn_800C7F7C(WorldSingleton::Instance(),
-                                    boost::weak_ptr<CharInfo>(fn_8017D014(m_enemy)), ranges,
-                                    m_enemy->m_display->fn_8017CC74()->m_control, arg5, 0);
+            collision = WorldSingleton::Instance()->fn_800C7F7C(
+                fn_8017D014(m_enemy), ranges, m_enemy->m_display->fn_8017CC74()->m_control, arg5,
+                0);
         } else {
-            collision = fn_800C7DEC(
-                WorldSingleton::Instance(), boost::weak_ptr<CharInfo>(fn_8017D014(m_enemy)),
-                *m_enemy->m_parameter->fn_8019B48C(), 0, arg5, 0, &lbl_805E07A0);
+            collision = WorldSingleton::Instance()->fn_800C7DEC(
+                fn_8017D014(m_enemy), *m_enemy->m_parameter->fn_8019B48C(), 0, arg5, 0,
+                lbl_805E07A0);
         }
     }
 
@@ -472,7 +471,7 @@ void EnemyCharaColliModule::fn_801A9C70() {
         m_collision = collision;
 
         boost::weak_ptr<CharaColliAttack> attackRef =
-            fn_800C4374(WorldSingleton::Instance(), collision);
+            WorldSingleton::Instance()->fn_800C4374(collision);
         if (boost::shared_ptr<CharaColliAttack> attack = attackRef.lock()) {
             attack->field_0x34 = 1.0f;
             attack->field_0x38 = 1;
@@ -490,7 +489,7 @@ void EnemyCharaColliModule::fn_801A9C70() {
 
 void EnemyCharaColliModule::fn_801AA344() {
     if (m_collision) {
-        fn_800C78B0(WorldSingleton::Instance(), &m_collision);
+        WorldSingleton::Instance()->fn_800C78B0(&m_collision);
     }
 }
 

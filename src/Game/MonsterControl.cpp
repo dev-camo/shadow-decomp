@@ -26,8 +26,8 @@ MonsterControl::MonsterControl(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
     Vector3 lengths(m_params.xLength, m_params.yLength, m_params.zLength);
 
     boost::shared_ptr<CharaColliBase> probe =
-        fn_800C7D04(WorldSingleton::Instance(), m_position, lengths, m_rotation, 0, 0x100, 10, 0,
-                    boost::weak_ptr<CharInfo>(lbl_805EE698), lbl_805E07A0, &lbl_805E07B8, 0);
+        WorldSingleton::Instance()->fn_800C7D04(m_position, lengths, m_rotation, 0, 0x100, 10, 0,
+                                                lbl_805EE698, lbl_805E07A0, lbl_805E07B8, 0);
     m_handle = fn_8015B8C4(probe);
 
     m_handle->field_0x0 =

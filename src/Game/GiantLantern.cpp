@@ -70,12 +70,12 @@ GiantLantern::GiantLantern(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
     m_data = dynamic_cast<GiantLanternSetState *>(owner->m_adapterState);
     m_charInfo = fn_8015CD90(0x4D, 4);
     CopyFromOwner(owner);
-    m_probe = fn_800C7DEC(WorldSingleton::Instance(), boost::weak_ptr<CharInfo>(m_charInfo), 30.0f,
-                          0x40100, 7, 0, &lbl_805E07A0);
+    m_probe =
+        WorldSingleton::Instance()->fn_800C7DEC(m_charInfo, 30.0f, 0x40100, 7, 0, lbl_805E07A0);
 
     {
         boost::shared_ptr<CharaColliAttack> attack(
-            fn_800C4374(WorldSingleton::Instance(), m_probe).lock());
+            WorldSingleton::Instance()->fn_800C4374(m_probe).lock());
 
         if (attack.get() != 0) {
             attack->fn_80096B64(1, AttackCallback(boost::bind(&GiantLantern::OnAttack, this, _1)));
@@ -90,7 +90,7 @@ GiantLantern::GiantLantern(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
         m_sound = fn_801D3E58(0x7430, &m_charInfo->m_position, this);
 
         boost::shared_ptr<CharaColliAttack> attack(
-            fn_800C42D0(WorldSingleton::Instance(), m_probe).lock());
+            WorldSingleton::Instance()->fn_800C42D0(m_probe).lock());
 
         if (attack.get() != 0) {
             attack->field_0x55 = 0;
@@ -106,7 +106,7 @@ GiantLantern::GiantLantern(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
         fn_802B44C8(m_object.get(), &objectPosition);
 
         boost::shared_ptr<CharaColliAttack> attack(
-            fn_800C42D0(WorldSingleton::Instance(), m_probe).lock());
+            WorldSingleton::Instance()->fn_800C42D0(m_probe).lock());
 
         if (attack.get() != 0) {
             attack->field_0x54 = 0;
@@ -148,7 +148,7 @@ void GiantLantern::UpdateBody(float dt) {
 
         {
             boost::shared_ptr<CharaColliAttack> attack(
-                fn_800C42D0(WorldSingleton::Instance(), m_probe).lock());
+                WorldSingleton::Instance()->fn_800C42D0(m_probe).lock());
 
             if (attack.get() != 0) {
                 attack->field_0x55 = 0;

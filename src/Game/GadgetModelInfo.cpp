@@ -752,8 +752,8 @@ bool GadgetModelInfo::fn_80162084(int index, boost::weak_ptr<CharInfo> info) {
     if (collision != 0) {
         UnkModelProbeData probe;
         probe.name = entry->name;
-        probe.probe = fn_800C81F4(WorldSingleton::Instance(), boost::weak_ptr<CharInfo>(info),
-                                  collision, s_probeArguments[entry->field_0xC], 0);
+        probe.probe = WorldSingleton::Instance()->fn_800C81F4(
+            info, collision, s_probeArguments[entry->field_0xC], 0);
         probe.resource = entry;
         field_0x64.push_back(probe);
 
@@ -797,8 +797,8 @@ bool GadgetModelInfo::fn_80161CDC(int index, boost::weak_ptr<CharInfo> info,
     if (collision != 0) {
         UnkModelProbeData probe;
         probe.name = entry->name;
-        probe.probe = fn_800C7F7C(WorldSingleton::Instance(), boost::weak_ptr<CharInfo>(info),
-                                  collision, motion, s_probeArguments[entry->field_0xC], 0);
+        probe.probe = WorldSingleton::Instance()->fn_800C7F7C(
+            info, collision, motion, s_probeArguments[entry->field_0xC], 0);
         probe.resource = entry;
         field_0x64.push_back(probe);
 
@@ -879,7 +879,7 @@ bool GadgetModelInfo::fn_8016198C(const char *name) {
 
 void UnkModelProbeData::fn_8016193C() {
     if (probe.get() != 0) {
-        fn_800C78B0(WorldSingleton::Instance(), &probe);
+        WorldSingleton::Instance()->fn_800C78B0(&probe);
     }
     name = 0;
     field_0x10 = 0;
@@ -945,7 +945,7 @@ GadgetModelInfo::fn_80161428(int arg0) {
     for (std::list<UnkModelProbeData>::iterator it = field_0x64.begin(); it != field_0x64.end();
          ++it) {
         if (arg0 == it->resource->id) {
-            attack = fn_800C4374(WorldSingleton::Instance(), it->probe);
+            attack = WorldSingleton::Instance()->fn_800C4374(it->probe);
             return attack;
         }
     }
@@ -958,7 +958,7 @@ GadgetModelInfo::fn_80161334(const char *name) {
     for (std::list<UnkModelProbeData>::iterator it = field_0x64.begin(); it != field_0x64.end();
          ++it) {
         if (strcmp(it->name, name) == 0) {
-            attack = fn_800C4374(WorldSingleton::Instance(), it->probe);
+            attack = WorldSingleton::Instance()->fn_800C4374(it->probe);
             return attack;
         }
     }

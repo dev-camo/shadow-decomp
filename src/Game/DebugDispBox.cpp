@@ -11,7 +11,7 @@ namespace System {
 DebugDispBox::DebugDispBox(const Vector3 *center, const Vector3 *halfSize,
                            const UnkRotation3 *rotation, const UnkDebugColor_802E0E84 &color,
                            int order)
-    : DebugDispBase(color), m_box(center, halfSize, rotation, 0), m_order(order) {}
+    : DebugDispBase(color), m_box(*center, *halfSize, *rotation, 0), m_order(order) {}
 
 void DebugDispBox::Draw() {
     Render(fn_800169F8(&m_box.m_center), fn_800169F8(&m_box.m_halfSize), &m_box.m_rotation, m_color,

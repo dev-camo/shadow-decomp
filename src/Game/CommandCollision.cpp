@@ -47,8 +47,8 @@ CommandCollision::CommandCollision(Task *parent, UnkGadgetOwner_800C9CD0 *owner,
     {
         Vector3 size = s_defaultBoxSize;
         boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> probe =
-            fn_800C7C34(WorldSingleton::Instance(), boost::weak_ptr<CharInfo>(m_charInfo), size,
-                        0x40000, arg2, 0, &lbl_805E07A0, &lbl_805E07B8, 0);
+            WorldSingleton::Instance()->fn_800C7C34(m_charInfo, size, 0x40000, arg2, 0,
+                                                    lbl_805E07A0, lbl_805E07B8, 0);
         m_handle = fn_8015B8C4(probe);
         m_handle->field_0x0 =
             GadgetColliDetectCallback(boost::bind(&CommandCollision::OnColliDetect, this, _1));

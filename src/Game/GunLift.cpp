@@ -184,7 +184,7 @@ void GunLift::fn_801B62C4(const boost::weak_ptr<CharInfo> &character) {
 
         if (probe) {
             boost::shared_ptr<CharaColliAttack> attack =
-                fn_800C42D0(WorldSingleton::Instance(), probe).lock();
+                WorldSingleton::Instance()->fn_800C42D0(probe).lock();
 
             if (attack) {
                 attack->field_0x55 = 1;
@@ -197,7 +197,7 @@ void GunLift::fn_801B62C4(const boost::weak_ptr<CharInfo> &character) {
 
         if (probe) {
             boost::shared_ptr<CharaColliAttack> attack =
-                fn_800C42D0(WorldSingleton::Instance(), probe).lock();
+                WorldSingleton::Instance()->fn_800C42D0(probe).lock();
 
             if (attack) {
                 attack->field_0x55 = 1;
@@ -255,7 +255,7 @@ void GunLift::fn_801B6254() {
 
         if (probe) {
             boost::shared_ptr<CharaColliAttack> attack =
-                fn_800C42D0(WorldSingleton::Instance(), probe).lock();
+                WorldSingleton::Instance()->fn_800C42D0(probe).lock();
 
             if (attack) {
                 attack->field_0x55 = 0;
@@ -268,7 +268,7 @@ void GunLift::fn_801B6254() {
 
         if (probe) {
             boost::shared_ptr<CharaColliAttack> attack =
-                fn_800C42D0(WorldSingleton::Instance(), probe).lock();
+                WorldSingleton::Instance()->fn_800C42D0(probe).lock();
 
             if (attack) {
                 attack->field_0x55 = 0;

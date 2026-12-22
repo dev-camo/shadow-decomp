@@ -32,21 +32,20 @@ UnkBossCharaColliImpl_8017956C::UnkBossCharaColliImpl_8017956C(BossVarParam *par
         if (record != 0) {
             while (record->field_0x0 != 0 || record->field_0x4 != -1) {
                 if (record->field_0x0 != 0) {
-                    probe =
-                        fn_800C7F7C(world, boost::weak_ptr<CharInfo>(m_param->m_charInfo),
-                                    record->field_0x0, m_param->field_0x3C, record->field_0x8, 0);
+                    probe = world->fn_800C7F7C(m_param->m_charInfo, record->field_0x0,
+                                               m_param->field_0x3C, record->field_0x8, 0);
                 }
                 if (record->field_0x4 != -1) {
                     void *collision = UnkResourceManager_800122D4::Instance()->GetData(
                         RESOURCE_BOSS, record->field_0x4);
-                    probe = fn_800C7F7C(world, boost::weak_ptr<CharInfo>(m_param->m_charInfo),
-                                        collision, m_param->field_0x3C, record->field_0x8, 0);
+                    probe = world->fn_800C7F7C(m_param->m_charInfo, collision, m_param->field_0x3C,
+                                               record->field_0x8, 0);
                 }
                 if (probe.get() != 0) {
                     probe->SetField0x2C(1);
                     m_probes.PushBack(probe);
 
-                    boost::weak_ptr<CharaColliAttack> attackWeak = fn_800C4374(world, probe);
+                    boost::weak_ptr<CharaColliAttack> attackWeak = world->fn_800C4374(probe);
                     boost::shared_ptr<CharaColliAttack> attack = attackWeak.lock();
 
                     if (attack.get() != 0) {
@@ -80,7 +79,7 @@ void UnkBossCharaColliImpl_8017956C::Update(float arg) {
     for (it = m_probes.Begin(); it != m_probes.End(); it++) {
         if (*it) {
             if (field_0x14 != m_param->field_0x18) {
-                boost::weak_ptr<CharaColliAttack> attackWeak = fn_800C42D0(world, *it);
+                boost::weak_ptr<CharaColliAttack> attackWeak = world->fn_800C42D0(*it);
                 boost::shared_ptr<CharaColliAttack> attack = attackWeak.lock();
 
                 if (attack.get() != 0) {
@@ -121,8 +120,7 @@ void UnkBossCharaColliImpl_8017956C::Update(float arg) {
             Vector3 push(lbl_805E07A0);
             UnkProbeIterator_80027374 iterator;
 
-            for (iterator = hits->fn_8001EE04(); iterator != hits->fn_8001EDEC();
-                 iterator++) {
+            for (iterator = hits->fn_8001EE04(); iterator != hits->fn_8001EDEC(); iterator++) {
                 hit = iterator.node->GetHit();
                 if (hit != 0) {
                     Vector3 normal(hit->GetFaceNormal());

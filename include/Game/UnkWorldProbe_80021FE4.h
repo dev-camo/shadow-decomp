@@ -527,7 +527,8 @@ class UnkWorld_80020D40 {
     fn_8001EE0C(RpWorld *rpWorld, RwSphere *sphere, RwV3d *motion, UnkProbeList_80023AF0 *arg4,
                 SonicteamUSA::System::Collision::CollisionResultList *previous,
                 UnkProbePredicate predicate, std::intptr_t context,
-                SonicteamUSA::System::Collision::CollisionResultList *hits, bool arg9, float radius);
+                SonicteamUSA::System::Collision::CollisionResultList *hits, bool arg9,
+                float radius);
     /* Called by the triangle callback of fn_800215C0. */
     void fn_800201D4(RpIntersection *intersection, RpWorldSector *sector,
                      RpCollisionTriangle *triangle, float distance);

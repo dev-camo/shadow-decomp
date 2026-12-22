@@ -195,8 +195,7 @@ void CollisionResultList::fn_80026EA0(CollisionResult *node) {
 void CollisionResultList::fn_80026D8C(CollisionResult *node) {
     UnkProbeIterator_80027374 it;
     for (it = fn_8001EE04(); it != fn_8001EDEC(); it++) {
-        if (it.node->hit == 0 ||
-            node->hit->m_info.m_distance <= it.node->hit->m_info.m_distance) {
+        if (it.node->hit == 0 || node->hit->m_info.m_distance <= it.node->hit->m_info.m_distance) {
             InsertBefore(this, it.node, node);
             return;
         }

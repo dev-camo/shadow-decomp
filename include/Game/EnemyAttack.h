@@ -36,12 +36,12 @@ CHECK_SIZEOF(EnemyAttackParams, 0x18);
  *
  * It holds one shared reference to the probe (m_colli) and a weak handle to its attack object
  * (m_attack). Releasing only resets that shared reference (fn_800C78B0 resets the pointer it is
- * given and ignores the world argument), so it does not show that the probe is destroyed or that
- * the attack object stops calling back. The callbacks are bound to a raw this: the EnemyAttack
- * must stay alive and at one address for every call they get, including calls after a release
- * while another owner still holds the attack object. It is not copyable (a copy would share the
- * probe and the callbacks bound to the original); the user at 0x802ABE8C embeds one at 0x2A8 of
- * its object. */
+ * given and does not use the world), so it does not show that the probe is destroyed or that the
+ * attack object stops calling back. The callbacks are bound to a raw this: the EnemyAttack must
+ * stay alive and at one address for every call they get, including calls after a release while
+ * another owner still holds the attack object. It is not copyable (a copy would share the probe and
+ * the callbacks bound to the original); the user at 0x802ABE8C embeds one at 0x2A8 of its
+ * object. */
 class EnemyAttack {
   public:
     /* Leaves m_requested uninitialised, as the original does: a Request must come before the

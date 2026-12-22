@@ -30,10 +30,9 @@ FallRoad::FallRoad(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(parent
     ReadOwner(m_owner);
 
     UnkWorld_80021B08 *world = WorldSingleton::Instance();
-    m_probe = fn_800C7D04(world, m_charInfo->m_position, Vector3(200.0f, 25.0f, 80.0f),
-                          UnkRotation3(0.0f, m_charInfo->m_rotation.y, 0.0f), 0, 1, 7, 0,
-                          boost::weak_ptr<CharInfo>(m_charInfo), Vector3(0.0f, -25.0f, 0.0f),
-                          &lbl_805E07B8, 0);
+    m_probe = world->fn_800C7D04(m_charInfo->m_position, Vector3(200.0f, 25.0f, 80.0f),
+                                 UnkRotation3(0.0f, m_charInfo->m_rotation.y, 0.0f), 0, 1, 7, 0,
+                                 m_charInfo, Vector3(0.0f, -25.0f, 0.0f), lbl_805E07B8, 0);
 
     m_position = m_charInfo->m_position;
     m_position.y += m_height;

@@ -128,12 +128,11 @@ BkChibiChaos::BkChibiChaos(BkChaos *owner) : m_owner(owner), field_0x2C(0) {
     }
     void *collision = fn_8019A890(RESOURCE_BK_CHAOS, 0xD);
     if (field_0x1C && field_0xC && collision != 0) {
-        field_0x14 = fn_800C81F4(WorldSingleton::Instance(), boost::weak_ptr<CharInfo>(field_0xC),
-                                 collision, 5, 0);
+        field_0x14 = WorldSingleton::Instance()->fn_800C81F4(field_0xC, collision, 5, 0);
         field_0x14->SetField0x2C(1);
 
         boost::weak_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> attackWeak =
-            fn_800C4374(WorldSingleton::Instance(), field_0x14);
+            WorldSingleton::Instance()->fn_800C4374(field_0x14);
         if (boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> attack =
                 attackWeak.lock()) {
             attack->fn_80054DD0(1, 1.0f, 1,
@@ -653,7 +652,7 @@ void BkChaos::fn_8019B408(EnemyMotionEventArg &event) {
             field_0x300 = true;
             UnkRotation3 rotation(0.0f, 0.0f, 0.0f);
             rotation.x = DegreesToRadians(90.0f);
-            UnkCylinder_80034854 cylinder(&lbl_805E07A0, &rotation, 0, field_0x2A4 * 5.0f,
+            UnkCylinder_80034854 cylinder(lbl_805E07A0, rotation, 0, field_0x2A4 * 5.0f,
                                           field_0x2A4 * 30.0f);
             UnkRangeShape_80037668 shape;
             shape.kind = 3;

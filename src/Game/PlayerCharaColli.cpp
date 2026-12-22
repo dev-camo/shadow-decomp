@@ -146,7 +146,8 @@ static bool SweepSphere(Vector3 *outNormal, u32 normalMask, u32 includeMask, u32
             *outLastMotion = curMotion;
         }
         Vector3 stepMotion(curMotion);
-        hits = world->fn_80021934(&sphere, &curMotion, 3, 2, prevHits, FilterCallback, reinterpret_cast<std::intptr_t>(&filter), 0);
+        hits = world->fn_80021934(&sphere, &curMotion, 3, 2, prevHits, FilterCallback,
+                                  reinterpret_cast<std::intptr_t>(&filter), 0);
         if (prevHits != NULL) {
             delete prevHits;
             prevHits = NULL;
@@ -229,8 +230,7 @@ static bool SweepSphere(Vector3 *outNormal, u32 normalMask, u32 includeMask, u32
                     hitCharInfo = colliCharInfo->GetOwner();
                 }
                 if (outMoveRecord != NULL && !hitCharInfo.expired()) {
-                    fn_80333354(outMoveRecord, hitCharInfo, node->GetTarget(),
-                                node->field_0xC);
+                    fn_80333354(outMoveRecord, hitCharInfo, node->GetTarget(), node->field_0xC);
                 }
                 if (player->field_0x68) {
                     Player::CollisionEventArgs args;
@@ -332,8 +332,8 @@ static Vector3 ResolveOverlap(const boost::shared_ptr<Player::PlayerBase> &playe
     for (int i = 3; i > 0; i--) {
         CollisionResultList extraHits;
         UnkSphere_80021C04 sphere(&pos, probeRadius);
-        CollisionResultList *hits =
-            world->fn_80021CA4(&sphere, 1, 2, FilterCallback, reinterpret_cast<std::intptr_t>(&filter), &extraHits);
+        CollisionResultList *hits = world->fn_80021CA4(
+            &sphere, 1, 2, FilterCallback, reinterpret_cast<std::intptr_t>(&filter), &extraHits);
         UnkProbeHit_8001E9BC *hit;
         if (hits != NULL) {
             hit = hits->fn_8002735C()->GetHit();
@@ -352,7 +352,8 @@ static Vector3 ResolveOverlap(const boost::shared_ptr<Player::PlayerBase> &playe
             Line seg;
             seg.start = pos;
             seg.end = hit->GetPoint();
-            CollisionResult *ray = world->fn_80021E24(&seg, 1, 2, FilterCallback, reinterpret_cast<std::intptr_t>(&filter));
+            CollisionResult *ray = world->fn_80021E24(&seg, 1, 2, FilterCallback,
+                                                      reinterpret_cast<std::intptr_t>(&filter));
             if (ray != NULL) {
                 delete ray;
             } else {
@@ -435,8 +436,8 @@ extern "C" float fn_800979E8(const boost::shared_ptr<Player::PlayerBase> &player
         filter.ignored.insert(filter.ignored.end(), ignored->begin(), ignored->end());
     }
     UnkProbeHit_8001E9BC *hit;
-    CollisionResult *result =
-        ProbeWorldSingleton::Instance()->fn_80021E24(segment, 3, mode, FilterCallback, reinterpret_cast<std::intptr_t>(&filter));
+    CollisionResult *result = ProbeWorldSingleton::Instance()->fn_80021E24(
+        segment, 3, mode, FilterCallback, reinterpret_cast<std::intptr_t>(&filter));
     if (result != NULL) {
         hit = result->GetHit();
         float dist = hit->GetDistance();
@@ -616,12 +617,10 @@ extern "C" bool fn_80097050(const Vector3 *position) {
     UnkSphere_80021C04 sphere(position, 15.0f);
     CollisionResultList *hits = probeWorld->fn_80021CA4(&sphere, 2, 0, NULL, 0, NULL);
     if (hits != NULL) {
-        for (UnkProbeIterator_80027374 it(hits->fn_8001EE04()); it != hits->fn_8001EDEC();
-             it++) {
+        for (UnkProbeIterator_80027374 it(hits->fn_8001EE04()); it != hits->fn_8001EDEC(); it++) {
             boost::shared_ptr<CharaColliBase> base = it.node->GetTarget().lock();
             if (base) {
-                boost::shared_ptr<CharInfo> info =
-                    fn_800C4568(colliWorld, boost::weak_ptr<CharaColliBase>(base)).lock();
+                boost::shared_ptr<CharInfo> info = colliWorld->fn_800C4568(base).lock();
                 if (info) {
                     switch (info->GetField0x50()) {
                     case 0x6F:
@@ -738,10 +737,10 @@ CHECK_SIZEOF(PlayerCharaColliImpl, 0x2C);
 PlayerCharaColliImpl::PlayerCharaColliImpl(const boost::shared_ptr<PlayerBase> &player)
     : m_player(player), field_0x28(0) {
     UnkWorld_80021B08 *world = WorldSingleton::Instance();
-    field_0x18 = fn_800C799C(world, Vector3(0.0f, 0.0f, 0.0f), lbl_805E07B8, 0, 0x302, 2, 0,
-                             boost::weak_ptr<CharInfo>(m_player), lbl_805E07A0, &lbl_805E07B8, 0,
-                             10.0f, 1.1f * m_player->fn_8007E514());
-    field_0x20 = fn_800C4374(world, field_0x18);
+    field_0x18 =
+        world->fn_800C799C(Vector3(0.0f, 0.0f, 0.0f), lbl_805E07B8, 0, 0x302, 2, 0, m_player,
+                           lbl_805E07A0, lbl_805E07B8, 0, 10.0f, 1.1f * m_player->fn_8007E514());
+    field_0x20 = world->fn_800C4374(field_0x18);
     boost::shared_ptr<CharaColliAttack> attack = field_0x20.lock();
     if (attack) {
         attack->fn_80096B64(0, boost::bind(&PlayerCharaColliImpl::fn_80095C24, this, _1));
@@ -754,7 +753,7 @@ PlayerCharaColliImpl::PlayerCharaColliImpl(const boost::shared_ptr<PlayerBase> &
 #pragma auto_inline on
 PlayerCharaColliImpl::~PlayerCharaColliImpl() {
     if (field_0x18) {
-        fn_800C78B0(WorldSingleton::Instance(), &field_0x18);
+        WorldSingleton::Instance()->fn_800C78B0(&field_0x18);
     }
 }
 #pragma auto_inline reset
@@ -809,7 +808,7 @@ void PlayerCharaColliImpl::fn_80096008() {
         for (UnkProbeIterator_80027374 it(hitList->fn_8001EE04()); it != hitList->fn_8001EDEC();
              it++) {
             boost::weak_ptr<CharaColliBase> colliWeak = it.node->GetTarget();
-            boost::shared_ptr<CharInfo> info = fn_800C4568(world, colliWeak).lock();
+            boost::shared_ptr<CharInfo> info = world->fn_800C4568(colliWeak).lock();
             if (info && !m_player->field_0x254->fn_80095EC4(info)) {
                 switch (info->GetField0x50()) {
                 case 0x6F:
