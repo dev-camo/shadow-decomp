@@ -287,9 +287,9 @@ cflags_game_cpp = [
 # Matching workaround: keep the original unchecked accesses and unset fields in matching
 # builds. The three displays, fog loader, fog task, mission target, project cache and the Egg
 # Mecha canopy, Eggman, iron ball, shock wave and save-cycle check, load, save and memory-card
-# units, the boss control units and the gadget model info use defined alternatives in portable
-# builds. The portable matrix helpers index each row separately. Revisit if a common form
-# reproduces the original behaviour and bytes.
+# units, the boss control units, the gadget model info and EnemyBaseAI use defined alternatives
+# in portable builds. The portable matrix helpers index each row separately. Revisit if a common
+# form reproduces the original behaviour and bytes.
 cflags_guarded = (
     cflags_game_cpp if config.non_matching else [*cflags_game_cpp, "-DSHADOW_MATCHING"]
 )
@@ -2555,7 +2555,7 @@ config.libs = [
             Object(
                 NonMatching,
                 "Game/EnemyBaseAI.cpp",
-                cflags=[*cflags_game_cpp, "-inline auto,deferred,level=1"],
+                cflags=[*cflags_guarded, "-inline auto,deferred,level=1"],
             ),
             Object(Matching, "Game/EnemyCharInfo.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerCommand.cpp", cflags=cflags_game_cpp),
