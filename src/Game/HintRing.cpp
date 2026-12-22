@@ -228,18 +228,18 @@ void HintRing::SetHintRing::OnCollision(ColliDetectArgs &args) {
                     m_messageId = fn_801FAF00(UnkManager_80109D64::Instance(), m_params.messageId,
                                               m_params.branchId, 1, 0);
                 } else {
-                    switch (UnkManager_8006D6A8::Instance()->field_0x20) {
-                    case 1:
+                    switch (UnkManager_8006D6A8::Instance()->m_selected) {
+                    case MISSION_NORMAL:
                         m_messageId = fn_801FAF00(UnkManager_80109D64::Instance(),
                                                   m_params.messageId, 1, 1, 0);
                         break;
 
-                    case 2:
+                    case MISSION_HERO:
                         m_messageId = fn_801FAF00(UnkManager_80109D64::Instance(),
                                                   m_params.messageId, 2, 1, 0);
                         break;
 
-                    case 0:
+                    case MISSION_DARK:
                         m_messageId = fn_801FAF00(UnkManager_80109D64::Instance(),
                                                   m_params.messageId, 0, 1, 0);
                         break;

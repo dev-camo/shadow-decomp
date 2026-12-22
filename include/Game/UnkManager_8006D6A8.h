@@ -38,27 +38,27 @@ class UnkManager_8006D6A8 : public Sonicteam::System::Singleton<UnkManager_8006D
      * returns true, or returns false when none qualifies. */
     bool fn_8016DA34();
     /* Returns false when lbl_8057D6A0.field_0xA8.field_0x9 is non-zero; otherwise returns true
-     * for index == 1, or field_0x8[index]->GetField0x14() != 0 when that slot is non-null (caller
-     * must pass index in [0, 2] when index != 1). */
-    u8 fn_8016DDC4(int index);
-    /* Stores index at field_0x20 and passes it to fn_800749FC with UnkManager_8006F754; then, when
-     * field_0x28 is set and field_0x29 is clear, sets lbl_8057D6A0.field_0x148.field_0x0[2] to 1
-     * when field_0x8[index] is non-null and its fn_8016AA90() returns non-zero (low byte), or 0
-     * otherwise (caller must pass index in [0, 2] when field_0x28 && !field_0x29). */
-    void fn_8016DE3C(int index);
+     * for MISSION_NORMAL, or field_0x8[type]->GetField0x14() != 0 when that slot is non-null (type
+     * must then be one of the three types). */
+    u8 fn_8016DDC4(UnkMissionType type);
+    /* Selects type and passes it to fn_800749FC with UnkManager_8006F754; then, when field_0x28 is
+     * set and field_0x29 is clear, sets lbl_8057D6A0.field_0x148.field_0x0[2] to 1 when
+     * field_0x8[type] is non-null and its fn_8016AA90() returns non-zero (low byte), or 0 otherwise
+     * (type must then be one of the three types). */
+    void fn_8016DE3C(UnkMissionType type);
     /* Resets each non-null mission via fn_8016B0AC, resets the timer at &lbl_8057D6A0.field_0x88
-     * to field_0x2C when field_0x28 is set, selects slot 1 via fn_8016DE3C(1), and runs
+     * to field_0x2C when field_0x28 is set, selects MISSION_NORMAL via fn_8016DE3C, and runs
      * fn_8016E070(). */
     void fn_8016DEF4();
     /* Restores each non-null mission via fn_8016B110, restores the timer at
      * &lbl_8057D6A0.field_0x88 when field_0x28 is set, and restores the saved slot via
-     * fn_8016DE3C(field_0x24). */
+     * fn_8016DE3C(m_savedSelected). */
     void fn_8016DF7C();
     /* Saves each non-null mission via fn_8016B170, saves the timer at &lbl_8057D6A0.field_0x88
-     * when field_0x28 is set, and copies field_0x20 to field_0x24. */
+     * when field_0x28 is set, and copies m_selected to m_savedSelected. */
     void fn_8016DFF8();
     /* For each non-null mission whose field_0x4 == 0x1C, sets its field_0x14 and field_0x15 to 1
-     * and selects that slot in field_0x20, field_0x24, and fn_8016DE3C. */
+     * and selects that slot in m_selected, m_savedSelected, and fn_8016DE3C. */
     void fn_8016E070();
     /* Initializes the mission slots for stageIndex (caller must ensure stageIndex is a valid index
      * into the stage table), configures timer flags/duration and lbl_8057D6A0's timer record, runs
@@ -72,8 +72,10 @@ class UnkManager_8006D6A8 : public Sonicteam::System::Singleton<UnkManager_8006D
     /* 0x00 */ Mission::MissionManagerTask *field_0x0;
     /* 0x04 */ int field_0x4;
     /* 0x08 */ boost::shared_ptr<Mission::Mission> field_0x8[3];
-    /* 0x20 */ int field_0x20; /* the BDHologram gadget passes it to fn_801FAAC4 */
-    /* 0x24 */ int field_0x24;
+    /* The type of the selected mission and the copy of it that fn_8016DFF8 saves and fn_8016DF7C
+     * restores (names inferred). */
+    /* 0x20 */ UnkMissionType m_selected;
+    /* 0x24 */ UnkMissionType m_savedSelected;
     /* 0x28 */ u8 field_0x28;
     /* Mission::Mission's fn_8016AF4C opens its failure display only while it is clear. */
     /* 0x29 */ u8 field_0x29;
@@ -89,7 +91,7 @@ class UnkManager_8006D6A8 : public Sonicteam::System::Singleton<UnkManager_8006D
     UnkManager_8006D6A8 &operator=(const UnkManager_8006D6A8 &);
 };
 CHECK_OFFSETOF(UnkManager_8006D6A8, field_0x8, 0x8);
-CHECK_OFFSETOF(UnkManager_8006D6A8, field_0x20, 0x20);
+CHECK_OFFSETOF(UnkManager_8006D6A8, m_selected, 0x20);
 CHECK_OFFSETOF(UnkManager_8006D6A8, field_0x29, 0x29);
 CHECK_OFFSETOF(UnkManager_8006D6A8, field_0x2C, 0x2C);
 CHECK_OFFSETOF(UnkManager_8006D6A8, field_0x30, 0x30);

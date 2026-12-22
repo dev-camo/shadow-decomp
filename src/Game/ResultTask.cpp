@@ -751,7 +751,8 @@ bool ResultTask::RevealNext(float dt) {
  * it reaches none. It sets the "rank_alphabet" node's pattern, plays "RankOpen" and stores the rank
  * in lbl_8057D6A0.field_0xA8.field_0x14. While field_0x9 of the record at 0xA8 is set
  * (StageActionGoalAction then creates type 3, whose only line is the time), the total must be at
- * most the RANK_N threshold; otherwise it must be at least the threshold of the type's element.
+ * most MISSION_NORMAL's threshold; otherwise it must be at least the threshold of the type's
+ * mission.
  * It sets state 7 and returns when the "Rank" scene has no "rank_alphabet" node. kind is left unset
  * for type 3 while field_0x9 is clear, so type 3 must reach it with field_0x9 set. */
 void ResultTask::ShowRank() {
@@ -762,10 +763,10 @@ void ResultTask::ShowRank() {
     }
 
     int rank;
-    UnkRankIndex kind;
+    UnkMissionType kind;
     for (rank = 0; rank < 4; rank++) {
         if (lbl_8057D6A0.field_0xA8.field_0x9) {
-            kind = RANK_N;
+            kind = MISSION_NORMAL;
             if (lbl_8057D6A0.field_0xA8.field_0x10 <=
                 TGameDefaultParam::Instance()
                     ->field_0x10[lbl_8057D6A0.field_0xA8.field_0x4]
@@ -776,13 +777,13 @@ void ResultTask::ShowRank() {
         } else {
             switch (m_type) {
             case 1:
-                kind = RANK_D;
+                kind = MISSION_DARK;
                 break;
             case 0:
-                kind = RANK_H;
+                kind = MISSION_HERO;
                 break;
             case 2:
-                kind = RANK_N;
+                kind = MISSION_NORMAL;
                 break;
             }
             if (lbl_8057D6A0.field_0xA8.field_0x10 >=

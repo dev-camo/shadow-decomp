@@ -61,7 +61,7 @@ boost::shared_ptr<Npc> NpcRouge::Create() {
     return npc;
 }
 
-NpcRouge::NpcRouge() : Npc(2, CHARACTER_ROUGE, s_name, 2) {
+NpcRouge::NpcRouge() : Npc(2, CHARACTER_ROUGE, s_name, MISSION_HERO) {
     field_0x274 = s_startValue;
     fn_80073820(s_startValue);
 }

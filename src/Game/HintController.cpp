@@ -130,16 +130,16 @@ void HintController::UpdateBody(float dt) {
                 fn_801FAF00(UnkManager_80109D64::Instance(), m_entry->messageId, m_entry->branch, 0,
                             0);
             } else {
-                switch (UnkManager_8006D6A8::Instance()->field_0x20) {
-                case 1:
+                switch (UnkManager_8006D6A8::Instance()->m_selected) {
+                case MISSION_NORMAL:
                     fn_801FAF00(UnkManager_80109D64::Instance(), m_entry->messageId, 1, 0, 0);
                     break;
 
-                case 2:
+                case MISSION_HERO:
                     fn_801FAF00(UnkManager_80109D64::Instance(), m_entry->messageId, 2, 0, 0);
                     break;
 
-                case 0:
+                case MISSION_DARK:
                     fn_801FAF00(UnkManager_80109D64::Instance(), m_entry->messageId, 0, 0, 0);
                     break;
                 }
@@ -261,7 +261,7 @@ extern "C" void fn_802F2B40(const boost::weak_ptr<Player::PlayerBase> &player) {
 }
 
 extern "C" void fn_802F2A9C(float chance) {
-    int branch = fn_801FAAC4(1);
+    int branch = fn_801FAAC4(MISSION_NORMAL);
     int messageId;
     if (fn_8040EE90() <= chance) {
         messageId = 441;

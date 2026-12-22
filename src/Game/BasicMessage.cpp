@@ -30,7 +30,7 @@ static bool fn_802EC130(BasicMessagePtr message, int index, s32 arg) {
             message->fn_802EEAF0(index);
             return true;
         }
-        if (record->field_0x14 == UnkManager_8006D6A8::Instance()->field_0x20) {
+        if (record->field_0x14 == UnkManager_8006D6A8::Instance()->m_selected) {
             message->fn_802EEAF0(index);
         }
         return true;

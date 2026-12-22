@@ -28,19 +28,21 @@ void MissionManagerTask::Update(float dt) {
 
 } // namespace Mission
 
-UnkManager_8006D6A8::UnkManager_8006D6A8() : field_0x0(0), field_0x4(-1), field_0x20(1) {}
+UnkManager_8006D6A8::UnkManager_8006D6A8()
+    : field_0x0(0), field_0x4(-1), m_selected(MISSION_NORMAL) {}
 
 UnkManager_8006D6A8::~UnkManager_8006D6A8() {}
 
 void UnkManager_8006D6A8::fn_8016E108(Task *parent, int stageIndex) {
     field_0x4 = stageIndex;
-    field_0x24 = 1;
-    field_0x20 = 1;
-    fn_8016DE3C(field_0x20);
+    m_savedSelected = MISSION_NORMAL;
+    m_selected = MISSION_NORMAL;
+    fn_8016DE3C(m_selected);
 
     if (lbl_8057D6A0.field_0xCC.field_0x59 != 0) {
-        field_0x8[1] = fn_8016B384(
-            &field_0x30, UnkObject_800B74B4::Instance()->GetRecord(stageIndex)->field_0x40, 1);
+        field_0x8[MISSION_NORMAL] = fn_8016B384(
+            &field_0x30, UnkObject_800B74B4::Instance()->GetRecord(stageIndex)->field_0x40,
+            MISSION_NORMAL);
     } else {
         for (int i = 0; i < 3; i++) {
             s32 id = UnkObject_800B74B4::Instance()->GetMission(field_0x4, i);
@@ -97,9 +99,9 @@ void UnkManager_8006D6A8::fn_8016E070() {
             case 0x1C:
                 field_0x8[i]->SetField0x14(1);
                 field_0x8[i].get()->field_0x15 = 1;
-                field_0x24 = i;
-                field_0x20 = i;
-                fn_8016DE3C(field_0x20);
+                m_savedSelected = static_cast<UnkMissionType>(i);
+                m_selected = static_cast<UnkMissionType>(i);
+                fn_8016DE3C(m_selected);
                 break;
             }
         }
@@ -115,7 +117,7 @@ void UnkManager_8006D6A8::fn_8016DFF8() {
     if (field_0x28 != 0) {
         fn_80336FB4(&lbl_8057D6A0.field_0x88);
     }
-    field_0x24 = field_0x20;
+    m_savedSelected = m_selected;
 }
 
 void UnkManager_8006D6A8::fn_8016DF7C() {
@@ -127,7 +129,7 @@ void UnkManager_8006D6A8::fn_8016DF7C() {
     if (field_0x28 != 0) {
         fn_80336F98(&lbl_8057D6A0.field_0x88);
     }
-    fn_8016DE3C(field_0x24);
+    fn_8016DE3C(m_savedSelected);
 }
 
 void UnkManager_8006D6A8::fn_8016DEF4() {
@@ -139,16 +141,16 @@ void UnkManager_8006D6A8::fn_8016DEF4() {
     if (field_0x28 != 0) {
         fn_80336FC0(&lbl_8057D6A0.field_0x88, field_0x2C);
     }
-    fn_8016DE3C(1);
+    fn_8016DE3C(MISSION_NORMAL);
     fn_8016E070();
 }
 
-void UnkManager_8006D6A8::fn_8016DE3C(int index) {
-    field_0x20 = index;
-    fn_800749FC(UnkManager_8006F754::Instance(), field_0x20);
+void UnkManager_8006D6A8::fn_8016DE3C(UnkMissionType type) {
+    m_selected = type;
+    fn_800749FC(UnkManager_8006F754::Instance(), m_selected);
     if (field_0x28 != 0 && field_0x29 == 0) {
-        if (field_0x8[index].get() != 0) {
-            if ((u8)field_0x8[index].get()->fn_8016AA90() != 0) {
+        if (field_0x8[type].get() != 0) {
+            if ((u8)field_0x8[type].get()->fn_8016AA90() != 0) {
                 lbl_8057D6A0.field_0x148.field_0x0[2] = 1;
             } else {
                 lbl_8057D6A0.field_0x148.field_0x0[2] = 0;
@@ -159,15 +161,15 @@ void UnkManager_8006D6A8::fn_8016DE3C(int index) {
     }
 }
 
-u8 UnkManager_8006D6A8::fn_8016DDC4(int index) {
+u8 UnkManager_8006D6A8::fn_8016DDC4(UnkMissionType type) {
     if (lbl_8057D6A0.field_0xA8.field_0x9 != 0) {
         return 0;
     }
-    if (index == 1) {
+    if (type == MISSION_NORMAL) {
         return 1;
     }
-    if (field_0x8[index].get() != 0) {
-        return field_0x8[index]->GetField0x14();
+    if (field_0x8[type].get() != 0) {
+        return field_0x8[type]->GetField0x14();
     }
     return 0;
 }

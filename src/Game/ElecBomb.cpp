@@ -95,7 +95,7 @@ void ElecBomb::UpdateBody(float dt) {
         m_target->fn_80167448(-1);
         {
             boost::shared_ptr<Mission::Mission> mission =
-                fn_800740E4(UnkManager_8006D6A8::Instance(), 0).lock();
+                fn_800740E4(UnkManager_8006D6A8::Instance(), MISSION_DARK).lock();
 
             if (mission.get() != 0) {
                 mission->fn_8016B224(1, 0);

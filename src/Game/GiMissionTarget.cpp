@@ -84,7 +84,8 @@ GiMissionTargetImpl::GiMissionTargetImpl(int mission, int upsideDown) {
     m_frame = 0;
     m_parameters = 0;
 
-    /* Only missions 0 and 2 have a model. fn_802B4254 creates targets only for those two. */
+    /* Only the dark and the hero mission have a model, and fn_802B4254 creates targets only for
+     * them. */
     //! @bug For any other mission the original tests source without setting it (USA (GUPE8P)
     //! 0x802B4DF8 compares r31, the caller's value, with zero). Portable builds set it to null.
     RpClump *source;
@@ -92,10 +93,10 @@ GiMissionTargetImpl::GiMissionTargetImpl(int mission, int upsideDown) {
     source = 0;
 #endif
     switch (mission) {
-    case 2:
+    case MISSION_HERO:
         source = s_models[1];
         break;
-    case 0:
+    case MISSION_DARK:
         source = s_models[0];
         break;
     }
@@ -138,7 +139,7 @@ GiMissionTargetImpl::~GiMissionTargetImpl() {
 
 void GiMissionTargetImpl::OnDraw(RednerDrawArgs &args) {
     if (lbl_8057D6A0.field_0x148.field_0x0[0] && m_visible &&
-        m_mission == UnkManager_8006D6A8::Instance()->field_0x20 && m_model != 0 && m_frame != 0) {
+        m_mission == UnkManager_8006D6A8::Instance()->m_selected && m_model != 0 && m_frame != 0) {
         RwMatrix *matrix = &m_frame->modelling;
         matrix->pos.x = m_position.x;
         matrix->pos.y = m_position.y;
@@ -217,7 +218,7 @@ extern "C" GiMissionTargetImpl *fn_802B4490(GiMissionTarget *object) {
 }
 
 extern "C" boost::shared_ptr<GiMissionTarget> fn_802B4254(int mission, int upsideDown) {
-    if (mission == 2 || mission == 0) {
+    if (mission == MISSION_HERO || mission == MISSION_DARK) {
         boost::shared_ptr<GiMissionTarget> target(new GiMissionTarget(mission, upsideDown));
 
         return target;

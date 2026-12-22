@@ -125,7 +125,7 @@ void ElecCoreProgram::UpdateBody(float dt) {
     case 1:
         if (m_time >= 1.0f) {
             boost::shared_ptr<Mission::Mission> mission =
-                fn_800740E4(UnkManager_8006D6A8::Instance(), 0).lock();
+                fn_800740E4(UnkManager_8006D6A8::Instance(), MISSION_DARK).lock();
 
             if (mission.get() != 0 && !mission->Field0xCEquals(1)) {
                 mission->SetField0x14(1);

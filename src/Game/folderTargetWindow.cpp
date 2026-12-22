@@ -72,15 +72,17 @@ static WindowData s_windowData[2] = {
  * mission's fn_8016B238 returns 100 or more (name inferred). */
 static float s_narrowScale = 0.8f;
 
-/* The id of each window's mission for fn_800740E4 (name inferred). */
-static int s_missionIds[2] = {0, 2};
+/* The type of each window's mission (name inferred). */
+static UnkMissionType s_missionTypes[2] = {MISSION_DARK, MISSION_HERO};
 
-/* Matching workaround: both callers fetch the mission id before calling
+/* Matching workaround: both callers fetch the mission's type before calling
  * UnkManager_8006D6A8::Instance.
- * An inline lookup gives the same temporary in both. Direct subscripts change two words in
- * fn_800BC364 and six in fn_800BC0C0. Revisit if the original table interface is recovered. */
-static inline int GetMissionId(int index) {
-    return s_missionIds[index];
+ * An inline lookup in the call gives the same temporary in both. A subscript in the call reads
+ * the table after Instance and makes each function one word shorter; a subscript kept in a local
+ * changes two words in fn_800BC364 and six in fn_800BC0C0. Revisit if the original table
+ * interface is recovered. */
+static inline UnkMissionType GetMissionType(int index) {
+    return s_missionTypes[index];
 }
 
 /* Matching workaround: as in the display cleanup loops, the original copies the loop
@@ -137,9 +139,8 @@ void folderTargetWindow::fn_800BC4D0(CProject *project) {
  * writes into a 16-byte buffer without a length limit, so the two numbers together must take at
  * most 14 characters. */
 void folderTargetWindow::fn_800BC364(int index) {
-    int id = GetMissionId(index);
     boost::shared_ptr<Mission::Mission> mission =
-        fn_800740E4(UnkManager_8006D6A8::Instance(), id).lock();
+        fn_800740E4(UnkManager_8006D6A8::Instance(), GetMissionType(index)).lock();
 
     if (mission) {
         char text[16];
@@ -190,17 +191,11 @@ inline bool folderTargetWindow::UpdateScenes() {
  * field_0x5 becomes true when the mission's word at 0x4 is from 1 to 32, 34 or 35 and false for
  * any other value, but only while the mission's byte at 0x14 is non-zero; without a mission it
  * becomes false. */
-/* Matching workaround: keep the mission index local through both comparisons. With default
- * settings MWCC folds it into each test, changing six of 169 words. Reversing the operands
- * leaves two different compares. Disabling dead assignment elimination file-wide changes four
- * words in fn_800BC364. Revisit if the original index accessors or compiler options turn up. */
-#pragma opt_dead_assignments off
 bool folderTargetWindow::fn_800BC0C0() {
     for (int i = 0; i < 2; i++) {
         Window *window = &m_windows[i];
-        int id = GetMissionId(i);
         boost::shared_ptr<Mission::Mission> mission =
-            fn_800740E4(UnkManager_8006D6A8::Instance(), id).lock();
+            fn_800740E4(UnkManager_8006D6A8::Instance(), GetMissionType(i)).lock();
 
         if (mission) {
             if (mission->GetField0x14()) {
@@ -254,9 +249,9 @@ bool folderTargetWindow::fn_800BC0C0() {
             switch (window->state) {
             case 0: {
                 const UnkManager_8006D6A8 *manager = UnkManager_8006D6A8::Instance();
-                const int missionIndex = mission->field_0x8;
+                const UnkMissionType type = mission->m_type;
 
-                if (manager->field_0x20 == missionIndex) {
+                if (manager->m_selected == type) {
                     window->field_0x4 = true;
                 } else {
                     window->field_0x4 = false;
@@ -274,9 +269,9 @@ bool folderTargetWindow::fn_800BC0C0() {
                 break;
             case 2: {
                 const UnkManager_8006D6A8 *manager = UnkManager_8006D6A8::Instance();
-                const int missionIndex = mission->field_0x8;
+                const UnkMissionType type = mission->m_type;
 
-                if (manager->field_0x20 != missionIndex) {
+                if (manager->m_selected != type) {
                     window->field_0x4 = false;
                 } else {
                     window->field_0x4 = true;
@@ -298,7 +293,6 @@ bool folderTargetWindow::fn_800BC0C0() {
 
     return UpdateScenes();
 }
-#pragma opt_dead_assignments reset
 
 /* Gives the font each window's colours, depth argument, scales and spacing in turn, so the
  * second window's settings are the ones that stay. */

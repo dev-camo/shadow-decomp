@@ -117,8 +117,8 @@ void NpcRestartFollow::Update(float) {
             fn_8006D360();
             return;
         }
-        int missionSlot = UnkManager_8006D6A8::Instance()->field_0x20;
-        if (missionSlot != m_npc->fn_80073A08()) {
+        UnkMissionType selected = UnkManager_8006D6A8::Instance()->m_selected;
+        if (selected != m_npc->fn_80073A08()) {
             fn_8006D360();
             return;
         }

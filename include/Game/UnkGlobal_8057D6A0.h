@@ -2,6 +2,7 @@
 #define GAME_UNKGLOBAL_8057D6A0_H
 
 #include "Game/UnkCharacterId.h"
+#include "Game/UnkMissionType.h"
 #include "Game/fn_80305AD8.h"
 #include <dolphin/types.h>
 #include "layout_check.h"
@@ -84,10 +85,10 @@ struct UnkRecord_802039C8 {
      * callbacks (meaning unknown). */
     /* 0x19 */ u8 field_0x19;
     /* 0x1A */ u8 field_0x1A[0x1C - 0x1A];
-    /* In the branch of the .CEN reader's Update that takes an indexed position from the current
-     * record of TGameDefaultParam, it is the index when field_0x9 is clear; the other branches do
-     * not read it (meaning unknown). */
-    /* 0x1C */ s32 field_0x1C;
+    /* The type of the mission that GoalAction found completed. The .CEN reader's Update takes its
+     * goal position from the current record of TGameDefaultParam while field_0x9 is clear (name
+     * inferred from those uses). */
+    /* 0x1C */ UnkMissionType clearedMission;
     /* While it is set, ElecSecurityCode's update returns true right after its model update (the
      * model's fn_80162FB0, called only when the model pointer is not null), skipping its state,
      * model matrix and part updates (meaning unknown). WarpHole's ManagerTask sets it through
@@ -224,8 +225,9 @@ struct UnkRecord_802062FC {
     /* 0x08 */ s32 field_0x8[0x14];
     /* Cleared to 0 by StageAction::PlayAction::PlayAction (meaning unknown). */
     /* 0x58 */ u8 field_0x58;
-    /* The Researcher and ElecAccessPanel gadgets pass 1 to fn_800740E4 when it is set, otherwise 2;
-     * CityBombBig passes 1 when it is set, otherwise 0 (meaning unknown). */
+    /* The Researcher and ElecAccessPanel gadgets pass MISSION_NORMAL to fn_800740E4 when it is set,
+     * otherwise MISSION_HERO; CityBombBig passes MISSION_NORMAL when it is set, otherwise
+     * MISSION_DARK (meaning unknown). */
     /* 0x59 */ u8 field_0x59;
     /* When non-zero, fn_80176E84 places player 0 at (-100000, -100000, -100000) (meaning
      * unknown). */

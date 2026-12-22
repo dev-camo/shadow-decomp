@@ -2,6 +2,7 @@
 #define GAME_MISSION_H
 
 #include "Game/BasicMessage.h"
+#include "Game/UnkMissionType.h"
 #include <dolphin/types.h>
 #include "layout_check.h"
 
@@ -20,9 +21,9 @@ namespace Mission {
  * overrides noted. */
 class Mission {
   public:
-    /* Stores id at 0x4 and index at 0x8 and constructs the message manager at 0x18 (fn_8016B328;
-     * the parameter names and types are inferred: the factory passes both through, and the
-     * mission compares the word at 0x8 with 0 and 2). */
+    /* Stores id at 0x4 and index as the mission's type and constructs the message manager at 0x18
+     * (fn_8016B328; the parameter names and types are inferred: the factory passes both through,
+     * and the mission manager passes the index of the slot). */
     Mission(int id, int index);
     virtual ~Mission();
     /* Returns 0 here, 1 for a GoalMission, 2 for a CountMission, 3 for an EnemyMission, 4 for a
@@ -81,11 +82,11 @@ class Mission {
      * its body). */
     void fn_8016B270();
     /* Returns at once when the word at 0x8 of UnkManager_80074470 is 9. Otherwise passes
-     * UnkManager_8006D6A8 and 1 to fn_8016DE3C when the word at 0x8 equals that manager's word at
-     * 0x20, clears the byte at 0x14 and passes 2 to the message manager's fn_802EBE68. When the
+     * UnkManager_8006D6A8 and MISSION_NORMAL to fn_8016DE3C when the mission is the selected one,
+     * clears the byte at 0x14 and passes 2 to the message manager's fn_802EBE68. When the
      * manager's byte at 0x29 is clear it also formats "CsdFiles/MissionFailed%s" with the suffix
      * that lbl_8051D528 holds for lbl_8057D6A0's word at 0x58, passes that name to fn_8035367C with
-     * "mf" and "Hero" when the word at 0x8 is 2 or "mf" and "Dark" when it is 0, and passes
+     * "mf" and "Hero" for a hero mission or "mf" and "Dark" for a dark one, and passes
      * UnkSoundManagerSingleton_80053164::Instance's object, 0x1028, 0 and 0 to fn_801D560C. Last it
      * passes the manager to fn_8016D9D8. */
     void fn_8016AF4C();
@@ -139,7 +140,7 @@ class Mission {
     }
 
     /* 0x04 */ int field_0x4;
-    /* 0x08 */ int field_0x8;
+    /* 0x08 */ UnkMissionType m_type; /* name inferred */
     /* 0x0C: 0 at construction and after fn_8016B0AC; fn_8016B2A4 sets 1, fn_8016B270 sets 2 when it
      * is not 1, and fn_8016B110 restores it from 0x10. */
     /* 0x0C */ int field_0xC;

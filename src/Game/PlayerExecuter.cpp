@@ -318,7 +318,7 @@ void Executer::fn_800A750C(float dt) {
  * the float at 0x84 of the object that fn_8006F8D0 returns for the player is not 0, sets field_0x48
  * to 20. Otherwise it subtracts dt from field_0x48, and once that is no longer positive it sends a
  * new Player::WaitTalkingCommand, increments field_0x4C and sets field_0x48 to 20. The command goes
- * to the player, or, when the word at 0x20 of UnkManager_8006D6A8 is 0 or 2 and bit 8 of
+ * to the player, or, when the selected mission of UnkManager_8006D6A8 is Dark or Hero and bit 8 of
  * fn_8040EA90(0x7FFF) is clear, to the character that fn_8007488C returns for the id from
  * fn_800747E0 when that character still exists. */
 void Executer::fn_800A72E4(float dt) {
@@ -333,11 +333,11 @@ void Executer::fn_800A72E4(float dt) {
 
     field_0x48 -= dt;
     if (field_0x48 <= 0.0f) {
-        int mode = UnkManager_8006D6A8::Instance()->field_0x20;
+        UnkMissionType selected = UnkManager_8006D6A8::Instance()->m_selected;
         boost::shared_ptr<CharInfo> receiver(m_player);
-        switch (mode) {
-        case 0:
-        case 2:
+        switch (selected) {
+        case MISSION_DARK:
+        case MISSION_HERO:
             if (!(fn_8040EA90(0x7FFF) & 0x100)) {
                 UnkManager_8006F754 *manager = UnkManager_8006F754::Instance();
                 boost::weak_ptr<CharInfo> character = fn_8007488C(manager, fn_800747E0(manager));

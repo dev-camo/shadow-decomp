@@ -6,13 +6,14 @@
 #include "layout_check.h"
 
 /* A 0x2C-byte record of the character table at 0x804F1834 (placeholder name), defined in
- * Game/fn_802285A0.cpp. The users read: the id at 0x0 (fn_802285A0), the byte at 0xA that
+ * Game/fn_802285A0.cpp. The users read: the mission at 0x0 (fn_802285A0), the byte at 0xA that
  * Player::Behavior::Fall tests, the three floats at 0xC that NpcControlFlyType's constructor
  * copies, and the belt's effect id at 0x1C and the three components of its colour at 0x20
  * (Game/PlayerEffect.cpp). The other fields are typed from the table's values only (meanings
  * unknown). */
 struct UnkCharacterRecord_804F1834 {
-    /* 0x00 */ s32 field_0x0;
+    /* The UnkMissionType of the mission that the character belongs to, or -1 (name inferred). */
+    /* 0x00 */ s32 mission;
     /* 1.0f for ten characters, 0.0f to 0.9f for the other ten. */
     /* 0x04 */ float field_0x4;
     /* Player::Behavior::HomingAttack::fn_802EB530 returns this flag directly as bool. */
@@ -44,9 +45,9 @@ extern const UnkCharacterRecord_804F1834 lbl_804F1834[20];
 /* Lookups in the character tables (original names unknown; behaviour inferred from their bodies).
  * The SET_CHARACTOR gadget uses them with its "Characotr" parameter. */
 extern "C" {
-/* Returns the first word of the character's 0x2C-byte record in the table at 0x804F1834, except
- * that it returns 2 for CHARACTER_EGG_MONITOR while the word at 0xA8 of lbl_8057D6A0 is 0x192. The
- * gadget passes the result to fn_800740E4 as the id. */
+/* Returns the character's mission from the table, except that it returns MISSION_HERO for
+ * CHARACTER_EGG_MONITOR while the word at 0xA8 of lbl_8057D6A0 is 0x192. The gadget looks the
+ * mission up with the result (fn_800740E4). */
 int fn_802285A0(int character);
 /* Returns the name of character index ("---" for 0, then "Sonic", "Tails", "Knuckles" and so on),
  * without a range check: index must be 0 to 19. */

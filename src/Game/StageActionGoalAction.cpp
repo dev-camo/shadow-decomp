@@ -127,15 +127,15 @@ void GoalAction::fn_8017458C() {
                     bossEvent);
             } else {
                 switch (m_missionType) {
-                case 0:
-                case 2:
+                case MISSION_DARK:
+                case MISSION_HERO:
                     eventId = fn_8025D2C4(
                         Sonicteam::System::Singleton<
                             UnkManager_801D3140,
                             Sonicteam::System::CreateStatic<UnkManager_801D3140> >::Instance(),
                         missionEvent);
                     break;
-                case 1:
+                case MISSION_NORMAL:
                     eventId = fn_8025D2C4(
                         Sonicteam::System::Singleton<
                             UnkManager_801D3140,
@@ -220,21 +220,21 @@ void GoalAction::fn_8017458C() {
                         3);
                 } else {
                     switch (m_missionType) {
-                    case 0:
+                    case MISSION_DARK:
                         fn_80202688(
                             Sonicteam::System::Singleton<
                                 UnkManager_80117578,
                                 Sonicteam::System::CreateStatic<UnkManager_80117578> >::Instance(),
                             1);
                         break;
-                    case 2:
+                    case MISSION_HERO:
                         fn_80202688(
                             Sonicteam::System::Singleton<
                                 UnkManager_80117578,
                                 Sonicteam::System::CreateStatic<UnkManager_80117578> >::Instance(),
                             0);
                         break;
-                    case 1:
+                    case MISSION_NORMAL:
                         fn_80202688(
                             Sonicteam::System::Singleton<
                                 UnkManager_80117578,
@@ -341,17 +341,17 @@ void GoalAction::fn_8017458C() {
                 mgr->field_0x10 = 6;
             } else {
                 switch (m_missionType) {
-                case 0: {
+                case MISSION_DARK: {
                     UnkManager_80074470 *mgr = UnkManager_80074470::Instance();
                     mgr->field_0x10 = 3;
                     break;
                 }
-                case 2: {
+                case MISSION_HERO: {
                     UnkManager_80074470 *mgr = UnkManager_80074470::Instance();
                     mgr->field_0x10 = 5;
                     break;
                 }
-                case 1: {
+                case MISSION_NORMAL: {
                     UnkManager_80074470 *mgr = UnkManager_80074470::Instance();
                     mgr->field_0x10 = 4;
                     break;
@@ -421,29 +421,29 @@ void GoalAction::fn_802050A0() {
     fn_80173878(1.0f, 0, 1);
     m_state = 0;
     m_timer = 0x3C;
-    m_missionType = 1;
+    m_missionType = MISSION_NORMAL;
     if (lbl_8057D6A0.field_0xA8.field_0x9 == 0) {
         for (int i = 0; i < 3; ++i) {
             boost::shared_ptr<Mission::Mission> mission =
                 fn_800740E4(UnkManager_8006D6A8::Instance(), i).lock();
             if (mission && mission->Field0xCEquals(1)) {
-                m_missionType = i;
+                m_missionType = static_cast<UnkMissionType>(i);
             }
         }
     } else {
         switch (UnkObject_800BB74C::Instance()->field_0x0.field_0x30.field_0x68) {
         case 3:
-            m_missionType = 0;
+            m_missionType = MISSION_DARK;
             break;
         case 4:
-            m_missionType = 1;
+            m_missionType = MISSION_NORMAL;
             break;
         case 5:
-            m_missionType = 2;
+            m_missionType = MISSION_HERO;
             break;
         }
     }
-    lbl_8057D6A0.field_0xA8.field_0x1C = m_missionType;
+    lbl_8057D6A0.field_0xA8.clearedMission = m_missionType;
 }
 
 void GoalAction::fn_80204D00() {
@@ -479,7 +479,8 @@ void GoalAction::fn_80204D00() {
         data->field_0x6C++;
         data->field_0x70 = fn_80178B5C(UnkManager_80079808::Instance(), 0)->field_0x20.field_0x0;
     } else {
-        int slot = (lbl_8057D6A0.field_0xA8.field_0x9 != 0) ? 1 : m_missionType;
+        UnkMissionType slot =
+            (lbl_8057D6A0.field_0xA8.field_0x9 != 0) ? MISSION_NORMAL : m_missionType;
         UnkRecord_801E5684 *stageRec =
             &save->field_0x0.field_0x30.field_0x78[lbl_8057D6A0.field_0xA8.field_0x4];
         stageRec->field_0x4[slot].field_0x0 = 1;

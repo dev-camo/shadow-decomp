@@ -265,14 +265,14 @@ void Chao::Update(float dt) {
 
                         {
                             boost::shared_ptr<Mission::Mission> mission =
-                                fn_800740E4(UnkManager_8006D6A8::Instance(), 2).lock();
+                                fn_800740E4(UnkManager_8006D6A8::Instance(), MISSION_HERO).lock();
 
                             if (mission.get() != 0) {
                                 mission->fn_8016B224(1, 0);
 
                                 if (!mission->Field0xCEquals(1)) {
                                     fn_801FAF00(UnkManager_80109D64::Instance(), 0x3D2,
-                                                fn_801FAAC4(2), 0, 0);
+                                                fn_801FAAC4(MISSION_HERO), 0, 0);
                                 }
                             }
                         }

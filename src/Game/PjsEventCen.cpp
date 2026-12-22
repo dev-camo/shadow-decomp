@@ -75,11 +75,12 @@ bool UnkCenFile_80329514::Update(float time) {
             } else if (lbl_8057D6A0.field_0xA8.field_0xA) {
                 lbl_80580218 = TGameDefaultParam::Instance()
                                    ->field_0x10[lbl_8057D6A0.field_0xA8.field_0x4]
-                                   .field_0x50[1]
+                                   .field_0x50[MISSION_NORMAL]
                                    .position;
             } else {
-                int point =
-                    lbl_8057D6A0.field_0xA8.field_0x9 ? 1 : lbl_8057D6A0.field_0xA8.field_0x1C;
+                UnkMissionType point = lbl_8057D6A0.field_0xA8.field_0x9
+                                           ? MISSION_NORMAL
+                                           : lbl_8057D6A0.field_0xA8.clearedMission;
                 lbl_80580218 = TGameDefaultParam::Instance()
                                    ->field_0x10[lbl_8057D6A0.field_0xA8.field_0x4]
                                    .field_0x50[point]

@@ -66,11 +66,11 @@ void fn_80074C10(UnkManager_8006F754 *manager) {
 }
 
 void fn_80074B58(UnkManager_8006F754 *manager) {
-    int selectedIndex = UnkManager_8006D6A8::Instance()->field_0x20;
+    UnkMissionType selected = UnkManager_8006D6A8::Instance()->m_selected;
     for (UnkManager_8006F754::UnitList::iterator it = manager->field_0x0.begin();
          it != manager->field_0x0.end(); ++it) {
         boost::shared_ptr<Player::Npc::NpcManageUnit> unit(*it);
-        if (unit->field_0x0->fn_80073A08() == selectedIndex) {
+        if (unit->field_0x0->fn_80073A08() == selected) {
             unit->field_0x0->fn_801DC980(new Player::Npc::ShowCommand(2, 0));
         }
     }
@@ -91,12 +91,12 @@ void fn_80074AEC(UnkManager_8006F754 *manager) {
     }
 }
 
-void fn_800749FC(UnkManager_8006F754 *manager, int index) {
+void fn_800749FC(UnkManager_8006F754 *manager, UnkMissionType type) {
     for (UnkManager_8006F754::UnitList::iterator it = manager->field_0x0.begin();
          it != manager->field_0x0.end(); ++it) {
         boost::shared_ptr<Player::Npc::NpcManageUnit> unit(*it);
         boost::shared_ptr<Player::Npc::Npc> npc(unit->field_0x0);
-        if (npc->fn_80073A08() == index) {
+        if (npc->fn_80073A08() == type) {
             npc->fn_801DC980(new Player::Npc::ShowCommand(1, 4));
         } else {
             npc->fn_801DC980(new Player::Npc::HideCommand());
@@ -116,22 +116,22 @@ boost::weak_ptr<CharInfo> fn_8007488C(UnkManager_8006F754 *manager, int id) {
 }
 
 int fn_800747E0(UnkManager_8006F754 *manager) {
-    int selectedIndex = UnkManager_8006D6A8::Instance()->field_0x20;
+    UnkMissionType selected = UnkManager_8006D6A8::Instance()->m_selected;
     for (UnkManager_8006F754::UnitList::iterator it = manager->field_0x0.begin();
          it != manager->field_0x0.end(); ++it) {
         boost::shared_ptr<Player::Npc::Npc> npc((*it)->field_0x0);
-        if (npc->fn_80073708() && npc->fn_80073A08() == selectedIndex) {
+        if (npc->fn_80073708() && npc->fn_80073A08() == selected) {
             return npc->m_character;
         }
     }
     return 0;
 }
 
-int fn_800746E0(UnkManager_8006F754 *manager, int missionType) {
+int fn_800746E0(UnkManager_8006F754 *manager, UnkMissionType type) {
     for (UnkManager_8006F754::UnitList::iterator it = manager->field_0x0.begin();
          it != manager->field_0x0.end(); ++it) {
         boost::shared_ptr<Player::Npc::Npc> npc((*it)->field_0x0);
-        if (npc->fn_800736E4() && npc->fn_80073A08() == missionType) {
+        if (npc->fn_800736E4() && npc->fn_80073A08() == type) {
             return npc->m_character;
         }
     }
