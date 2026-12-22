@@ -29,27 +29,26 @@ static int CompareCharacterCode(const void *a, const void *b) {
     return codeA > codeB;
 }
 
-u32 GetPaletteSize(const SceneData *scene) {
+u32 GetPaletteSize(const Scene *scene) {
     int entryCount = 0;
 
     for (int i = 0; i < scene->layerCount; i++) {
         entryCount += scene->layers[i].elementCount;
     }
     return sizeof(MotionPalette) + scene->layerCount * sizeof(MotionPaletteLayer) +
-           entryCount * sizeof(MotionPaletteEntry);
+           entryCount * sizeof(MotionPattern);
 }
 
-void InitPalette(MotionPalette *palette, const SceneData *scene, const FontList *fonts) {
+void InitPalette(MotionPalette *palette, const Scene *scene, const FontCollection *fonts) {
     int entryBase = 0;
 
     palette->layerCount = scene->layerCount;
     palette->layers = reinterpret_cast<MotionPaletteLayer *>(palette + 1);
     for (int i = 0; i < palette->layerCount; i++) {
         palette->layers[i].entryCount = scene->layers[i].elementCount;
-        palette->layers[i].entries = reinterpret_cast<MotionPaletteEntry *>(
+        palette->layers[i].entries = reinterpret_cast<MotionPattern *>(
             reinterpret_cast<u8 *>(palette) + sizeof(MotionPalette) +
-            palette->layerCount * sizeof(MotionPaletteLayer) +
-            entryBase * sizeof(MotionPaletteEntry));
+            palette->layerCount * sizeof(MotionPaletteLayer) + entryBase * sizeof(MotionPattern));
         for (int j = 0; j < palette->layers[i].entryCount; j++) {
             ResetEntry(&palette->layers[i].entries[j]);
             palette->layers[i].entries[j].layer = &palette->layers[i];
@@ -78,10 +77,10 @@ void InitPalette(MotionPalette *palette, const SceneData *scene, const FontList 
     BuildPalette(palette, scene, fonts);
     s_pMatrixPool = NULL;
 }
-static void BuildLayer(MotionPaletteLayer *layer, const LayerData *src, const SceneData *scene,
-                       const FontList *fonts);
+static void BuildLayer(MotionPaletteLayer *layer, const LayerData *src, const Scene *scene,
+                       const FontCollection *fonts);
 
-void BuildPalette(MotionPalette *palette, const SceneData *scene, const FontList *fonts) {
+void BuildPalette(MotionPalette *palette, const Scene *scene, const FontCollection *fonts) {
     f32 width;
     f32 height;
     f32 x;
@@ -102,21 +101,21 @@ void BuildPalette(MotionPalette *palette, const SceneData *scene, const FontList
 }
 
 static void BuildEntries(MotionPaletteLayer *layer, int index, const LayerData *src,
-                         MotionPaletteEntry *parent, const SceneData *scene, const FontList *fonts);
+                         MotionPattern *parent, const Scene *scene, const FontCollection *fonts);
 
-static void BuildLayer(MotionPaletteLayer *layer, const LayerData *src, const SceneData *scene,
-                       const FontList *fonts) {
+static void BuildLayer(MotionPaletteLayer *layer, const LayerData *src, const Scene *scene,
+                       const FontCollection *fonts) {
     if (src->rootIndex >= 0) {
         BuildEntries(layer, src->rootIndex, src, NULL, scene, fonts);
     }
 }
 
-static void BuildQuadEntry(MotionPaletteEntry *entry, const ElementData *element);
-static void BuildTextEntry(MotionPaletteEntry *entry, const ElementData *element,
-                           const SceneData *scene, const FontList *fonts);
+static void BuildQuadEntry(MotionPattern *entry, const Node *element);
+static void BuildTextEntry(MotionPattern *entry, const Node *element, const Scene *scene,
+                           const FontCollection *fonts);
 
-void BuildEntry(MotionPaletteEntry *entry, const ElementData *element, const SceneData *scene,
-                const FontList *fonts) {
+void BuildEntry(MotionPattern *entry, const Node *element, const Scene *scene,
+                const FontCollection *fonts) {
     switch (element->type) {
     case 0:
         BuildQuadEntry(entry, element);
@@ -130,7 +129,7 @@ void BuildEntry(MotionPaletteEntry *entry, const ElementData *element, const Sce
     }
 }
 
-static void BuildQuadEntry(MotionPaletteEntry *entry, const ElementData *element) {
+static void BuildQuadEntry(MotionPattern *entry, const Node *element) {
     if (entry->textures != NULL) {
         if (entry->ownsVertices) {
             Free(entry->vertices);
@@ -169,8 +168,8 @@ static inline int IsShiftJisLeadByte(u8 c) {
     return 0;
 }
 
-static void BuildTextEntry(MotionPaletteEntry *entry, const ElementData *element,
-                           const SceneData *scene, const FontList *fonts) {
+static void BuildTextEntry(MotionPattern *entry, const Node *element, const Scene *scene,
+                           const FontCollection *fonts) {
     if (fonts == NULL) {
         return;
     }
@@ -343,10 +342,9 @@ static void BuildTextEntry(MotionPaletteEntry *entry, const ElementData *element
 }
 
 static void BuildEntries(MotionPaletteLayer *layer, int index, const LayerData *src,
-                         MotionPaletteEntry *parent, const SceneData *scene,
-                         const FontList *fonts) {
-    MotionPaletteEntry *entry = &layer->entries[index];
-    ElementData *element = src->elements[index];
+                         MotionPattern *parent, const Scene *scene, const FontCollection *fonts) {
+    MotionPattern *entry = &layer->entries[index];
+    Node *element = src->elements[index];
 
     BuildEntry(entry, element, scene, fonts);
     if (!(element->flags & ELEMENT_FLAG_0x400) || !(element->flags & ELEMENT_FLAG_0x800) ||
@@ -371,7 +369,7 @@ static inline MatrixValue *TakePoolMatrix() {
     return matrix;
 }
 
-void AllocEntryMatrices(MotionPaletteEntry *entry) {
+void AllocEntryMatrices(MotionPattern *entry) {
     if (entry->matrix.sub1 == NULL || entry->matrix.sub0 == NULL) {
         entry->matrix.sub0 = TakePoolMatrix();
         entry->matrix.sub1 = TakePoolMatrix();
@@ -381,7 +379,7 @@ void AllocEntryMatrices(MotionPaletteEntry *entry) {
 void ReleasePalette(MotionPalette *palette) {
     for (int i = 0; i < palette->layerCount; i++) {
         for (int j = 0; j < palette->layers[i].entryCount; j++) {
-            MotionPaletteEntry *entry = &palette->layers[i].entries[j];
+            MotionPattern *entry = &palette->layers[i].entries[j];
             entry->matrix.sub1 = NULL;
             entry->matrix.sub0 = NULL;
             if (entry->overrides != NULL) {
@@ -400,7 +398,7 @@ void ReleasePalette(MotionPalette *palette) {
     }
 }
 
-void ReleaseEntry(MotionPaletteEntry *entry) {
+void ReleaseEntry(MotionPattern *entry) {
     entry->matrix.sub1 = NULL;
     entry->matrix.sub0 = NULL;
     if (entry->overrides != NULL) {
@@ -415,7 +413,7 @@ void ReleaseEntry(MotionPaletteEntry *entry) {
 
 /* Clears ENTRY_SUBTREE_SET of an entry and its ancestors and marks the root's layer
  * and palette for an update. */
-void MarkEntryDirty(MotionPaletteEntry *entry) {
+void MarkEntryDirty(MotionPattern *entry) {
     entry->flags &= ~ENTRY_SUBTREE_SET;
     if (entry->parent != NULL) {
         MarkEntryDirty(entry->parent);
@@ -438,7 +436,7 @@ static inline void ClearEntryMatrices(MotionPalette *palette) {
     }
 }
 
-int CountPaletteMatrices(MotionPalette *palette, const SceneData *scene) {
+int CountPaletteMatrices(MotionPalette *palette, const Scene *scene) {
     ClearEntryMatrices(palette);
 
     for (int i = 0; i < scene->layerCount; i++) {
@@ -459,7 +457,7 @@ int CountPaletteMatrices(MotionPalette *palette, const SceneData *scene) {
 }
 
 static void MarkMatrixUsers(MotionPaletteLayer *layer, int index, const LayerData *src,
-                            MotionPaletteEntry *parent);
+                            MotionPattern *parent);
 
 static void MarkLayerMatrixUsers(MotionPaletteLayer *layer, const LayerData *src) {
     if (src->rootIndex >= 0) {
@@ -470,8 +468,8 @@ static void MarkLayerMatrixUsers(MotionPaletteLayer *layer, const LayerData *src
 /* Marks the entries that need extra matrices, and their ancestors, with a non-null sub0 so that
  * CountPaletteMatrices can size the pool. */
 static void MarkMatrixUsers(MotionPaletteLayer *layer, int index, const LayerData *src,
-                            MotionPaletteEntry *parent) {
-    MotionPaletteEntry *entry = &layer->entries[index];
+                            MotionPattern *parent) {
+    MotionPattern *entry = &layer->entries[index];
     u32 flags = src->elements[index]->flags;
 
     if (!(flags & ELEMENT_FLAG_0x400) || !(flags & ELEMENT_FLAG_0x800) ||

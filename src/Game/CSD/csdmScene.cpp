@@ -48,8 +48,8 @@ UnkSceneListenerBase_80365054::~UnkSceneListenerBase_80365054() {}
 CSceneListenerSource::~CSceneListenerSource() {}
 
 CScene::~CScene() {
-    fn_80365478(&CSceneListener::fn_80367A70, GetSender());
-    m_listeners.clear();
+    fn_80365478(&CSceneObserver::fn_80367A70, GetSubject());
+    m_observers.clear();
 
     NodeMap::iterator entry;
     for (entry = m_nodes.begin(); entry != m_nodes.end();) {
@@ -80,9 +80,9 @@ void CSceneDataRef::Copy(const CSceneDataRef &other) {
     m_scene = other.m_scene;
 }
 
-void CMotionEndPolicy::fn_803676D4(const CMotionEndPolicy &other) {
-    m_endAction = other.m_endAction;
-    m_startAction = other.m_startAction;
+void CSceneMotionRepeat::fn_803676D4(const CSceneMotionRepeat &other) {
+    m_endRepeatType = other.m_endRepeatType;
+    m_startRepeatType = other.m_startRepeatType;
 }
 
 void CScene::Copy(const CSceneDataRef &other) {
@@ -94,14 +94,14 @@ void CScene::Copy(const CSceneDataRef &other) {
         m_motion = NULL;
     }
     if (scene.m_motion != NULL) {
-        m_motion = ::new (&m_objects->motion) CSceneMotion(*scene.m_motion);
+        m_motion = ::new (&m_objects->motion) CMotion(*scene.m_motion);
     }
     if (m_fonts != NULL) {
         m_fonts->~CFontListRef();
         m_fonts = NULL;
     }
     if (scene.m_fonts != NULL) {
-        m_fonts = ::new (&m_objects->fonts) CFontList(*scene.m_fonts);
+        m_fonts = ::new (&m_objects->fonts) CFontCollection(*scene.m_fonts);
     }
     CreatePalette();
     field_0x84 = scene.field_0x84;
@@ -112,7 +112,7 @@ void CScene::Copy(const CSceneDataRef &other) {
     m_endFrame = scene.m_endFrame;
     m_motionIndex = scene.m_motionIndex;
     m_paused = scene.m_paused;
-    m_endPolicy.fn_803676D4(scene.m_endPolicy);
+    m_motionRepeat.fn_803676D4(scene.m_motionRepeat);
 }
 
 void CScene::fn_80367500() {
@@ -143,7 +143,7 @@ void CSceneMotionRef::Copy(const CSceneMotionRef &other) {
     m_motion = other.m_motion;
 }
 
-CSceneMotion::CSceneMotion(const CSceneMotionRef &other) {
+CMotion::CMotion(const CSceneMotionRef &other) {
     Copy(other);
 }
 
@@ -156,13 +156,13 @@ void CSceneMotionRef::Clear() {
     m_motion = NULL;
 }
 
-void CSceneMotion::Attach(const SceneMotion *motion, const RCPtr<unsigned char> &ref) {
+void CMotion::Attach(const Motion *motion, const RCPtr<unsigned char> &ref) {
     Clear();
     m_ref = ref;
     m_motion = motion;
 }
 
-CSceneMotion::CSceneMotion(const SceneMotion *motion, const RCPtr<unsigned char> &ref) {
+CMotion::CMotion(const Motion *motion, const RCPtr<unsigned char> &ref) {
     Attach(motion, ref);
 }
 
@@ -172,7 +172,7 @@ void CScene::SetMotion(int index) {
             m_motion->~CSceneMotionRef();
             m_motion = NULL;
         }
-        m_motion = ::new (&m_objects->motion) CSceneMotion(&m_scene->motions[index], m_ref);
+        m_motion = ::new (&m_objects->motion) CMotion(&m_scene->motions[index], m_ref);
         m_motionIndex = index;
         if (m_scene->version >= 2) {
             const FrameRange *ranges = m_scene->frameRanges;
@@ -197,7 +197,7 @@ CSceneMotionRef::~CSceneMotionRef() {
     m_motion = NULL;
 }
 
-CSceneMotion::~CSceneMotion() {}
+CMotion::~CMotion() {}
 
 int CScene::FindMotion(const char *name) {
     return FindSceneNameIndex(m_scene, name);
@@ -236,7 +236,7 @@ void CScene::fn_80366F9C() {
 }
 
 size_t CNodeListenerSource::fn_80366F78() {
-    return m_listeners.size();
+    return m_observers.size();
 }
 
 void CScene::fn_803669B8(f32 step) {
@@ -244,7 +244,7 @@ void CScene::fn_803669B8(f32 step) {
         return;
     }
 
-    fn_80365478(&CSceneListener::fn_8036F96C, this);
+    fn_80365478(&CSceneObserver::fn_8036F96C, this);
     for (CallbackList::iterator callback = m_beforeUpdateCallbacks.begin();
          callback != m_beforeUpdateCallbacks.end();) {
         if (!(*callback)->Invoke(this)) {
@@ -255,8 +255,8 @@ void CScene::fn_803669B8(f32 step) {
     }
 
     if (m_lastFrame >= m_endFrame && m_speed > 0.0f) {
-        m_endPolicy.OnReachEnd(this);
-        fn_80365478(&CSceneListener::OnReachEnd, this);
+        m_motionRepeat.OnReachEnd(this);
+        fn_80365478(&CSceneObserver::OnReachEnd, this);
         for (CallbackList::iterator callback = m_endCallbacks.begin();
              callback != m_endCallbacks.end();) {
             if (!(*callback)->Invoke(this)) {
@@ -268,8 +268,8 @@ void CScene::fn_803669B8(f32 step) {
     }
 
     if (m_lastFrame <= m_startFrame && m_speed < 0.0f) {
-        m_endPolicy.OnReachStart(this);
-        fn_80365478(&CSceneListener::OnReachStart, this);
+        m_motionRepeat.OnReachStart(this);
+        fn_80365478(&CSceneObserver::OnReachStart, this);
         for (CallbackList::iterator callback = m_startCallbacks.begin();
              callback != m_startCallbacks.end();) {
             if (!(*callback)->Invoke(this)) {
@@ -280,12 +280,12 @@ void CScene::fn_803669B8(f32 step) {
         }
     }
 
-    const SceneMotion *motion = NULL;
+    const Motion *motion = NULL;
     if (m_motion != NULL) {
         motion = m_motion->m_motion;
     }
 
-    MotionPaletteEntry *parent = NULL;
+    MotionPattern *parent = NULL;
     if (field_0x84.Get() != NULL) {
         parent = field_0x84->m_pattern->m_entry;
     } else if (m_rootPattern != NULL) {
@@ -293,7 +293,7 @@ void CScene::fn_803669B8(f32 step) {
         parent = m_rootPattern->m_entry;
     }
 
-    const FontList *fonts = NULL;
+    const FontCollection *fonts = NULL;
     if (m_fonts != NULL) {
         fonts = m_fonts->m_fonts;
     }
@@ -304,7 +304,7 @@ void CScene::fn_803669B8(f32 step) {
     }
     UpdatePalette(m_palette->m_palette, m_scene, motion, fonts, m_frame, parent);
 
-    fn_80365478(&CSceneListener::fn_8036F970, this);
+    fn_80365478(&CSceneObserver::fn_8036F970, this);
     for (CallbackList::iterator callback = m_afterUpdateCallbacks.begin();
          callback != m_afterUpdateCallbacks.end();) {
         if (!(*callback)->Invoke(this)) {
@@ -336,7 +336,7 @@ void CScene::fn_803667A4(const RCPtr<CTexList> &textures) {
         return;
     }
 
-    fn_80365478(&CSceneListener::fn_8036F974, this);
+    fn_80365478(&CSceneObserver::fn_8036F974, this);
     for (CallbackList::iterator callback = m_beforeDrawCallbacks.begin();
          callback != m_beforeDrawCallbacks.end();) {
         if (!(*callback)->Invoke(this)) {
@@ -347,14 +347,14 @@ void CScene::fn_803667A4(const RCPtr<CTexList> &textures) {
     }
 
     GetPlatform()->Begin();
-    const FontList *fonts = NULL;
+    const FontCollection *fonts = NULL;
     if (m_fonts != NULL) {
         fonts = m_fonts->m_fonts;
     }
     DrawScene(m_scene, textures, fonts, m_palette->m_palette);
     GetPlatform()->End();
 
-    fn_80365478(&CSceneListener::fn_8036F978, this);
+    fn_80365478(&CSceneObserver::fn_8036F978, this);
     for (CallbackList::iterator callback = m_afterDrawCallbacks.begin();
          callback != m_afterDrawCallbacks.end();) {
         if (!(*callback)->Invoke(this)) {
@@ -365,7 +365,7 @@ void CScene::fn_803667A4(const RCPtr<CTexList> &textures) {
     }
 }
 
-const SceneData *CSceneDataRef::fn_8036679C() const {
+const Scene *CSceneDataRef::fn_8036679C() const {
     return m_scene;
 }
 
@@ -421,7 +421,7 @@ RCPtr<CNode> CScene::fn_80366468(const UnkNodeEntry_80366640 *elementRef) {
         if (found != m_nodes.end()) {
             return found->second;
         }
-        ElementData *element = m_scene->layers[elementRef->layer].elements[elementRef->element];
+        Node *element = m_scene->layers[elementRef->layer].elements[elementRef->element];
         RCPtr<CNode> node(CSD_NEW CNode(element, m_ref, m_palette, *elementRef, this, m_fonts),
                           RCPtr<CNode>::DeleteRelease());
         m_nodes.insert(std::pair<SceneNodeKey, RCPtr<CNode> >(key, node));
@@ -442,7 +442,7 @@ void CScene::fn_803663C0(const RCPtr<CNode> &node) {
 }
 
 int CScene::fn_8036635C() const {
-    const SceneData *scene = m_scene;
+    const Scene *scene = m_scene;
     const MotionPalette *palette = m_palette->m_palette;
 
     for (int i = 0; i < palette->layerCount; i++) {
@@ -548,21 +548,21 @@ void CScene::Resume() {
     m_paused = 0;
 }
 
-void CScene::fn_803659DC(MotionEndAction action) {
-    m_endPolicy.m_endAction = action;
+void CScene::SetEndRepeatType(MotionRepeatType type) {
+    m_motionRepeat.m_endRepeatType = type;
 }
 
-MotionEndAction CScene::fn_803659D4() const {
-    return m_endPolicy.m_endAction;
+MotionRepeatType CScene::GetEndRepeatType() const {
+    return m_motionRepeat.m_endRepeatType;
 }
 
-void CScene::fn_803659CC(MotionEndAction action) {
-    m_endPolicy.m_startAction = action;
+void CScene::SetStartRepeatType(MotionRepeatType type) {
+    m_motionRepeat.m_startRepeatType = type;
 }
 
-void CSceneListenerSource::fn_80365958(CSceneListener *listener) {
-    listener->fn_8036542C(GetSender());
-    m_listeners.remove(listener);
+void CSceneListenerSource::fn_80365958(CSceneObserver *listener) {
+    listener->fn_8036542C(GetSubject());
+    m_observers.remove(listener);
 }
 
 SceneNodeKey::SceneNodeKey(const SceneNodeKey &other)
@@ -571,19 +571,19 @@ SceneNodeKey::SceneNodeKey(const SceneNodeKey &other)
 SceneNodeKey::SceneNodeKey(s32 layerIndex, s32 elementIndex)
     : layer(layerIndex), element(elementIndex) {}
 
-CScene *CSceneListenerSource::GetSender() {
+CScene *CSceneListenerSource::GetSubject() {
     return NULL;
 }
 
-void CSceneListenerSource::fn_80365478(void (CSceneListener::*event)(CScene *), CScene *scene) {
-    std::list<CSceneListener *>::iterator listener;
+void CSceneListenerSource::fn_80365478(void (CSceneObserver::*event)(CScene *), CScene *scene) {
+    std::list<CSceneObserver *>::iterator listener;
 
-    for (listener = m_listeners.begin(); listener != m_listeners.end(); ++listener) {
+    for (listener = m_observers.begin(); listener != m_observers.end(); ++listener) {
         ((*listener)->*event)(scene);
     }
 }
 
-void CSceneListener::fn_8036542C(CScene *scene) {
+void CSceneObserver::fn_8036542C(CScene *scene) {
     m_scenes.remove(scene);
 }
 
@@ -603,10 +603,10 @@ CSceneListenerSource::CSceneListenerSource() {}
 
 UnkSceneListenerBase_80365054::UnkSceneListenerBase_80365054() {}
 
-CSceneListener::CSceneListener() {}
+CSceneObserver::CSceneObserver() {}
 
-CMotionEndPolicy::CMotionEndPolicy()
-    : m_endAction(MOTION_END_WRAP), m_startAction(MOTION_END_WRAP) {}
+CSceneMotionRepeat::CSceneMotionRepeat()
+    : m_endRepeatType(MOTION_REPEAT_LOOP), m_startRepeatType(MOTION_REPEAT_LOOP) {}
 
 void fn_803649F8(f32 step) {
     lbl_8055FCF8 = step;
@@ -617,19 +617,19 @@ void CSceneDataRef::Clear() {
     m_scene = NULL;
 }
 
-void CSceneDataRef::Attach(const SceneData *scene, const RCPtr<unsigned char> &ref) {
+void CSceneDataRef::Attach(const Scene *scene, const RCPtr<unsigned char> &ref) {
     Clear();
     m_ref = ref;
     m_scene = scene;
 }
 
-void CScene::fn_803648DC(const SceneData *scene, const RCPtr<unsigned char> &ref, const char *key,
+void CScene::fn_803648DC(const Scene *scene, const RCPtr<unsigned char> &ref, const char *key,
                          CProject *project, const CFontListRef *fonts) {
     fn_80367500();
     CSceneDataRef::Attach(scene, ref);
     field_0xC0 = key;
     if (fonts != NULL) {
-        m_fonts = ::new (&m_objects->fonts) CFontList(*fonts);
+        m_fonts = ::new (&m_objects->fonts) CFontCollection(*fonts);
     }
     CreatePalette();
     fn_8036674C();
@@ -637,7 +637,7 @@ void CScene::fn_803648DC(const SceneData *scene, const RCPtr<unsigned char> &ref
     m_project = project;
 }
 
-CFontList::~CFontList() {}
+CFontCollection::~CFontCollection() {}
 
 void CFontListRef::Clear() {
     m_ref.Reset(NULL);
@@ -657,7 +657,7 @@ void CFontListRef::Copy(const CFontListRef &other) {
     m_fonts = other.m_fonts;
 }
 
-CFontList::CFontList(const CFontListRef &other) {
+CFontCollection::CFontCollection(const CFontListRef &other) {
     Copy(other);
 }
 
@@ -672,7 +672,7 @@ void CScene::fn_80364538(const CFontListRef *fonts) {
     }
 
     if (fonts != NULL) {
-        m_fonts = ::new (&m_objects->fonts) CFontList(*fonts);
+        m_fonts = ::new (&m_objects->fonts) CFontCollection(*fonts);
         BuildPalette(m_palette->m_palette, m_scene, m_fonts->m_fonts);
     }
 }
@@ -713,7 +713,7 @@ f32 CScene::GetMotionEnd(const char *name) {
     return m_endFrame;
 }
 
-CScene *CScene::GetSender() {
+CScene *CScene::GetSubject() {
     return this;
 }
 

@@ -89,12 +89,12 @@ class CProject : public CResourceBase<Project>, public CBase {
     int Load(void *file, u32 size, const char *directory);
 
     /* Takes the project data and the block that holds it: completes the data (NormalizeProject),
-     * keeps the fonts as a CFontList for the scenes and sets them (name inferred). */
+     * keeps the fonts as a CFontCollection for the scenes and sets them (name inferred). */
     void Attach(Project *project, unsigned char *block, RCPtr<unsigned char>::FreeRelease release) {
         NormalizeProject(project);
         CResourceBase<Project>::Attach(project, block, release);
         if (m_data->fonts != NULL) {
-            CFontList *fonts = CSD_NEW CFontList(m_data->fonts, m_ref);
+            CFontCollection *fonts = CSD_NEW CFontCollection(m_data->fonts, m_ref);
 
             SetFonts(fonts);
             delete fonts;
@@ -199,11 +199,11 @@ class CProject : public CResourceBase<Project>, public CBase {
     void fn_8036E39C();
     void fn_8036DAD4();
     RCPtr<CScene> fn_8036C0C4(const char *name, UnkSceneCreator_8036C0C4 *creator);
-    RCPtr<CScene> fn_8036BCAC(const SceneData *data, const char *name,
-                              const RCPtr<CSceneList> &scenes, UnkSceneCreator_8036C0C4 *creator);
+    RCPtr<CScene> fn_8036BCAC(const Scene *data, const char *name, const RCPtr<CSceneList> &scenes,
+                              UnkSceneCreator_8036C0C4 *creator);
     RCPtr<CScene> fn_8036D7D4(const char *name, const char *motion,
                               UnkSceneCreator_8036C0C4 *creator);
-    void fn_8036D1B0(const SceneData *data, const char *name, const RCPtr<CSceneList> &scenes,
+    void fn_8036D1B0(const Scene *data, const char *name, const RCPtr<CSceneList> &scenes,
                      UnkSceneCreator_8036C0C4 *creator);
     void fn_8036D238(SceneFolder *folder, const RCPtr<CSceneList> &scenes,
                      UnkSceneCreator_8036C0C4 *creator);

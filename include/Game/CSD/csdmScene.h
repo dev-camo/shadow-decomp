@@ -11,7 +11,7 @@
 namespace Chao {
 namespace CSD {
 
-/* The handle of one motion of a scene (the table SceneData::motions points to). */
+/* The handle of one motion of a scene (the table Scene::motions points to). */
 class CSceneMotionRef {
   public:
     CSceneMotionRef();
@@ -22,42 +22,44 @@ class CSceneMotionRef {
     void Clear();
 
     /* 0x04 */ RCPtr<unsigned char> m_ref;
-    /* 0x08 */ const SceneMotion *m_motion;
+    /* 0x08 */ const Motion *m_motion;
 };
 CHECK_SIZEOF(Chao::CSD::CSceneMotionRef, 0xC);
 
-class CSceneMotion : public CSceneMotionRef, public CBase {
+/* The scene's own handle of its motion. The class name is inferred: one of the library's files is
+ * called csdmMotion.cpp. */
+class CMotion : public CSceneMotionRef, public CBase {
   public:
     /* A copy of another handle (the motion and its reference). */
-    explicit CSceneMotion(const CSceneMotionRef &other);
+    explicit CMotion(const CSceneMotionRef &other);
     /* A handle of the motion; ref counts the motion's block. */
-    CSceneMotion(const SceneMotion *motion, const RCPtr<unsigned char> &ref);
-    virtual ~CSceneMotion();
+    CMotion(const Motion *motion, const RCPtr<unsigned char> &ref);
+    virtual ~CMotion();
 
     /* Takes the motion and the reference that counts its block (name inferred). */
-    void Attach(const SceneMotion *motion, const RCPtr<unsigned char> &ref);
+    void Attach(const Motion *motion, const RCPtr<unsigned char> &ref);
 };
-CHECK_SIZEOF(Chao::CSD::CSceneMotion, 0xC);
+CHECK_SIZEOF(Chao::CSD::CMotion, 0xC);
 
 /* A copy of a handle of the fonts of a project. */
-class CFontList : public CFontListRef, public CBase {
+class CFontCollection : public CFontListRef, public CBase {
   public:
-    explicit CFontList(const CFontListRef &other);
+    explicit CFontCollection(const CFontListRef &other);
     /* The fonts of a project's file data; ref counts the block that holds them. */
-    CFontList(const FontList *fonts, const RCPtr<unsigned char> &ref) {
+    CFontCollection(const FontCollection *fonts, const RCPtr<unsigned char> &ref) {
         Attach(fonts, ref);
     }
-    virtual ~CFontList();
+    virtual ~CFontCollection();
 };
-CHECK_SIZEOF(Chao::CSD::CFontList, 0xC);
+CHECK_SIZEOF(Chao::CSD::CFontCollection, 0xC);
 
 /* The three objects a scene creates in the block it allocates for them (placed with new, destroyed
  * through the destructor; the scene keeps pointers to them, so they come and go as the scene's
  * fonts, palette and motion are set). */
 struct SceneObjects {
-    /* 0x00 */ CFontList fonts;
+    /* 0x00 */ CFontCollection fonts;
     /* 0x0C */ CMotionPalette palette;
-    /* 0x18 */ CSceneMotion motion;
+    /* 0x18 */ CMotion motion;
 };
 CHECK_SIZEOF(Chao::CSD::SceneObjects, 0x24);
 
@@ -79,17 +81,17 @@ class UnkSceneListenerBase_80365054 {
 };
 CHECK_SIZEOF(Chao::CSD::UnkSceneListenerBase_80365054, 0x10);
 
-/* What a scene reports to its listeners (class name and event names inferred from the vtables
- * 0x8055FFB0 and 0x8055FF88): six event slots and a destructor that releases the listener from
+/* What a scene reports to its listeners (event names inferred from the vtables 0x8055FFB0 and
+ * 0x8055FF88): six event slots and a destructor that releases the listener from
  * the scenes it listens to. Persistent listeners share one list in CSceneListenerSource; the
  * scene's six callback lists hold a separate interface. The
  * first two slots report the end boundary at positive speed and the start boundary at negative
- * speed (from CMotionEndPolicy). The next two receive the scene before and after palette update;
+ * speed (from CSceneMotionRepeat). The next two receive the scene before and after palette update;
  * the final two receive the scene around drawing. */
-class CSceneListener : public UnkSceneListenerBase_80365054, public CBase {
+class CSceneObserver : public UnkSceneListenerBase_80365054, public CBase {
   public:
-    CSceneListener();
-    virtual ~CSceneListener();
+    CSceneObserver();
+    virtual ~CSceneObserver();
     virtual void OnReachEnd(CScene *scene) {}
     virtual void OnReachStart(CScene *scene) {}
     virtual void fn_8036F96C(CScene *scene) {}
@@ -100,31 +102,31 @@ class CSceneListener : public UnkSceneListenerBase_80365054, public CBase {
     /* Removes a scene back-reference without modifying that scene's listener list. */
     void fn_8036542C(CScene *scene);
 };
-CHECK_SIZEOF(Chao::CSD::CSceneListener, 0x10);
+CHECK_SIZEOF(Chao::CSD::CSceneObserver, 0x10);
 
 /* What a scene does when its motion reaches the first or the last frame (names inferred from the
- * handlers; every scene starts with MOTION_END_WRAP for both). */
-enum MotionEndAction {
-    MOTION_END_PAUSE = 0,   /* pause the scene */
-    MOTION_END_WRAP = 1,    /* set both frame positions to the opposite boundary */
-    MOTION_END_REVERSE = 2, /* reverse the direction of the playback */
-    MOTION_END_REMOVE = 3   /* remove the scene from its project */
+ * handlers; every scene starts with MOTION_REPEAT_LOOP for both). */
+enum MotionRepeatType {
+    MOTION_REPEAT_ONCE = 0,    /* pause the scene */
+    MOTION_REPEAT_LOOP = 1,    /* set both frame positions to the opposite boundary */
+    MOTION_REPEAT_REVERSE = 2, /* reverse the direction of the playback */
+    MOTION_REPEAT_REMOVE = 3   /* remove the scene from its project */
 };
 
-/* The scene's reaction to the ends of its motion (class name inferred). */
-class CMotionEndPolicy : public CSceneListener {
+/* The scene's reaction to the ends of its motion. */
+class CSceneMotionRepeat : public CSceneObserver {
   public:
-    CMotionEndPolicy();
+    CSceneMotionRepeat();
     virtual void OnReachEnd(CScene *scene);
     virtual void OnReachStart(CScene *scene);
 
     /* Copies the two boundary actions, leaving listener connections unchanged. */
-    void fn_803676D4(const CMotionEndPolicy &other);
+    void fn_803676D4(const CSceneMotionRepeat &other);
 
-    /* 0x10 */ MotionEndAction m_endAction;
-    /* 0x14 */ MotionEndAction m_startAction;
+    /* 0x10 */ MotionRepeatType m_endRepeatType;
+    /* 0x14 */ MotionRepeatType m_startRepeatType;
 };
-CHECK_SIZEOF(Chao::CSD::CMotionEndPolicy, 0x18);
+CHECK_SIZEOF(Chao::CSD::CSceneMotionRepeat, 0x18);
 
 /* The scene's second base and raw listener list (class and method names inferred). The native
  * destructor releases the list; its pure virtual declaration supplies the derived destructor slot. */
@@ -132,14 +134,14 @@ class CSceneListenerSource {
   public:
     CSceneListenerSource();
     virtual ~CSceneListenerSource() = 0;
-    virtual CScene *GetSender();
+    virtual CScene *GetSubject();
 
     /* Invokes the selected listener member on each persistent listener. */
-    void fn_80365478(void (CSceneListener::*event)(CScene *), CScene *scene);
+    void fn_80365478(void (CSceneObserver::*event)(CScene *), CScene *scene);
     /* Removes both sides of the non-owning listener connection. */
-    void fn_80365958(CSceneListener *listener);
+    void fn_80365958(CSceneObserver *listener);
 
-    /* 0x04 */ std::list<CSceneListener *> m_listeners;
+    /* 0x04 */ std::list<CSceneObserver *> m_observers;
 };
 CHECK_SIZEOF(Chao::CSD::CSceneListenerSource, 0x10);
 
@@ -188,12 +190,12 @@ class CScene : public CSceneDataRef, public CSceneListenerSource, public CBase {
      * applies boundary policies before updating the palette and advancing the frame. */
     virtual void fn_803669B8(f32 step);
     virtual void fn_803667A4(const RCPtr<CTexList> &textures);
-    virtual CScene *GetSender();
+    virtual CScene *GetSubject();
 
     /* Initializes playback state and allocates the placement-object block when absent. */
     void fn_80367500();
     /* Attaches scene data, its project key and optional fonts (signature inferred). */
-    void fn_803648DC(const SceneData *scene, const RCPtr<unsigned char> &ref, const char *key,
+    void fn_803648DC(const Scene *scene, const RCPtr<unsigned char> &ref, const char *key,
                      CProject *project, const CFontListRef *fonts);
     /* Replaces fonts in this scene and its cached nodes, then rebuilds with non-null fonts. */
     void fn_80364538(const CFontListRef *fonts);
@@ -268,10 +270,10 @@ class CScene : public CSceneDataRef, public CSceneListenerSource, public CBase {
     void Resume();
     void Pause();
 
-    /* Store the two motion-end policy actions (working signatures inferred). */
-    void fn_803659CC(MotionEndAction action);
-    void fn_803659DC(MotionEndAction action);
-    MotionEndAction fn_803659D4() const;
+    /* What happens at the two ends of the motion (names and signatures inferred). */
+    void SetStartRepeatType(MotionRepeatType type);
+    void SetEndRepeatType(MotionRepeatType type);
+    MotionRepeatType GetEndRepeatType() const;
 
     /* 0x1C */ CallbackList m_endCallbacks;
     /* 0x28 */ CallbackList m_startCallbacks;
@@ -291,7 +293,7 @@ class CScene : public CSceneDataRef, public CSceneListenerSource, public CBase {
     /* 0x84 */ RCPtr<CNode> field_0x84;
     /* 0x88 */ CMotionPattern *m_rootPattern;
     /* 0x8C */ s32 m_paused;
-    /* 0x90 */ CMotionEndPolicy m_endPolicy;
+    /* 0x90 */ CSceneMotionRepeat m_motionRepeat;
     /* 0xA8 */ s32 m_motionIndex;
     /* 0xAC */ f32 field_0xAC;
     /* 0xB0 */ NodeMap m_nodes;
@@ -310,7 +312,7 @@ CHECK_OFFSETOF(Chao::CSD::CScene, m_endFrame, 0x80);
 CHECK_OFFSETOF(Chao::CSD::CScene, field_0x84, 0x84);
 CHECK_OFFSETOF(Chao::CSD::CScene, m_rootPattern, 0x88);
 CHECK_OFFSETOF(Chao::CSD::CScene, m_paused, 0x8C);
-CHECK_OFFSETOF(Chao::CSD::CScene, m_endPolicy, 0x90);
+CHECK_OFFSETOF(Chao::CSD::CScene, m_motionRepeat, 0x90);
 CHECK_OFFSETOF(Chao::CSD::CScene, m_motionIndex, 0xA8);
 CHECK_OFFSETOF(Chao::CSD::CScene, field_0xC0, 0xC0);
 CHECK_OFFSETOF(Chao::CSD::CScene, field_0xC4, 0xC4);

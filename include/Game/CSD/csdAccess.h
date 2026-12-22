@@ -7,14 +7,15 @@
 
 /* The lookups csdAccess.cpp performs in a project's file data: scenes and the folders that group
  * them are found by name or by a '/'-separated path, and the animation channels of an element
- * fall back to defaults. Type, member and function names are inferred from that code. */
+ * fall back to defaults. The name Project is in the game's RTTI; the other type, member and
+ * function names are inferred from that code. */
 namespace Chao {
 namespace CSD {
 
 /* A folder of a project: scenes and sub-folders, each with a name table. */
 struct SceneFolder {
     /* 0x00 */ s32 sceneCount;
-    /* 0x04 */ SceneData **scenes;
+    /* 0x04 */ Scene **scenes;
     /* 0x08 */ NameEntry *sceneNames;
     /* 0x0C */ s32 folderCount;
     /* 0x10 */ SceneFolder *folders;
@@ -31,7 +32,7 @@ struct Project {
     /* The key of the texture-list type the project's textures need (four characters, as
      * CTexList::GetType returns; name inferred from CProject::LoadFile). */
     /* 0x08 */ u32 texListType;
-    /* 0x0C */ const FontList *fonts;
+    /* 0x0C */ const FontCollection *fonts;
 };
 CHECK_SIZEOF(Chao::CSD::Project, 0x10);
 
@@ -51,14 +52,14 @@ SceneFolder *GetFolderByName(const char *name, const Project *project);
  * is NULL when the scene is not found). GetSceneByPath takes the name table entry at the scene's
  * index, which is the scene's own entry only when the scenes are stored in name order (as the
  * original does). */
-SceneData *GetSceneByPath(const char *path, const Project *project, const char **foundName);
-SceneData *GetSceneByName(const char *name, const Project *project, const char **foundName);
+Scene *GetSceneByPath(const char *path, const Project *project, const char **foundName);
+Scene *GetSceneByName(const char *name, const Project *project, const char **foundName);
 
 /* Looks a node up in a scene's node table. */
-const UnkNodeEntry_80366640 *FindNode(const char *name, const SceneData *scene);
+const UnkNodeEntry_80366640 *FindNode(const char *name, const Scene *scene);
 
 /* Resets an element to the state of a newly created one. */
-void ResetEntry(MotionPaletteEntry *entry);
+void ResetEntry(MotionPattern *entry);
 
 /* Animation values (the meaning is inferred) have up to 15 channels, and a block of them stores
  * values only for the channels of a bit mask. GetFullChannelMask is the mask of all channels (0

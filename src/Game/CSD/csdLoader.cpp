@@ -15,7 +15,7 @@ namespace CSD {
 
 /* Functions that are used above their definition. */
 static void NormalizeFolder(SceneFolder *folder);
-static void NormalizeScene(SceneData *scene);
+static void NormalizeScene(Scene *scene);
 static void NormalizeLayer(LayerData *layer);
 
 void NormalizeProject(Project *project) {
@@ -31,14 +31,14 @@ static void NormalizeFolder(SceneFolder *folder) {
     }
 }
 
-static void NormalizeScene(SceneData *scene) {
+static void NormalizeScene(Scene *scene) {
     for (int i = 0; i < scene->layerCount; i++) {
         NormalizeLayer(&scene->layers[i]);
     }
 }
 
 static void NormalizeLayer(LayerData *layer) {
-    ElementData *element;
+    Node *element;
     int i;
 
     for (i = 0; i < layer->elementCount; i++) {

@@ -105,7 +105,7 @@ void ShowAction::fn_8017458C() {
             scene = m_project->GetScene("Start");
             if (scene.Get() != 0) {
                 scene.Get()->SetMotion("1P");
-                scene.Get()->fn_803659DC(Chao::CSD::MOTION_END_PAUSE);
+                scene.Get()->SetEndRepeatType(Chao::CSD::MOTION_REPEAT_ONCE);
                 scene.Get()->SetFrame(scene.Get()->GetMotionStart("1P"));
                 scene.Get()->Resume();
             }
@@ -151,7 +151,7 @@ void ShowAction::fn_8017458C() {
             scene = m_project->GetScene("Start");
             if (scene.Get() != 0) {
                 scene.Get()->SetMotion("2P");
-                scene.Get()->fn_803659DC(Chao::CSD::MOTION_END_PAUSE);
+                scene.Get()->SetEndRepeatType(Chao::CSD::MOTION_REPEAT_ONCE);
                 scene.Get()->SetFrame(scene.Get()->GetMotionStart("2P"));
                 scene.Get()->Resume();
             }
@@ -176,7 +176,7 @@ void ShowAction::fn_8017458C() {
             scene = m_project->GetScene("Start");
             if (scene.Get() != 0) {
                 scene.Get()->SetMotion("Start");
-                scene.Get()->fn_803659DC(Chao::CSD::MOTION_END_PAUSE);
+                scene.Get()->SetEndRepeatType(Chao::CSD::MOTION_REPEAT_ONCE);
                 scene.Get()->SetFrame(scene.Get()->GetMotionStart("Start"));
                 scene.Get()->Resume();
             }

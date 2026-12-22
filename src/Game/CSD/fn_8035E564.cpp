@@ -11,7 +11,7 @@ namespace CSD {
 
 /* Passes the settings of an element and its entry to the render state. The Xbox version of the game
  * has this function out of line. */
-static inline void SetElementState(const ElementData *element, const MotionPaletteEntry *entry) {
+static inline void SetElementState(const Node *element, const MotionPattern *entry) {
     GetRenderState().SetField0x30(entry->channels.named.field_0x30);
     if (entry->textures != NULL) {
         GetRenderState().SetFilter(fn_80361714(element));
@@ -47,7 +47,7 @@ static inline void SetElementState(const ElementData *element, const MotionPalet
     GetRenderState().SetField0x24(value);
 }
 
-void DrawScene(const SceneData *scene, const RCPtr<CTexList> &texList, const FontList *fonts,
+void DrawScene(const Scene *scene, const RCPtr<CTexList> &texList, const FontCollection *fonts,
                const MotionPalette *palette) {
     GetRenderState().Enter();
     for (int i = 0; i < scene->layerCount; i++) {
@@ -56,15 +56,15 @@ void DrawScene(const SceneData *scene, const RCPtr<CTexList> &texList, const Fon
     GetRenderState().Leave();
 }
 
-void DrawLayer(const SceneData *scene, const LayerData *layer, const RCPtr<CTexList> &texList,
-               const FontList *fonts, const MotionPaletteLayer *paletteLayer) {
+void DrawLayer(const Scene *scene, const LayerData *layer, const RCPtr<CTexList> &texList,
+               const FontCollection *fonts, const MotionPaletteLayer *paletteLayer) {
     for (int i = 0; i < layer->elementCount; i++) {
         DrawElement(scene, layer->elements[i], texList, fonts, &paletteLayer->entries[i]);
     }
 }
 
-void DrawElement(const SceneData *scene, const ElementData *element, const RCPtr<CTexList> &texList,
-                 const FontList *fonts, MotionPaletteEntry *entry) {
+void DrawElement(const Scene *scene, const Node *element, const RCPtr<CTexList> &texList,
+                 const FontCollection *fonts, MotionPattern *entry) {
     if (element->field_0x8 != 0 && entry->field_0x20 == 0 && entry->field_0x140 != 0) {
         switch (element->type) {
         case 0:
@@ -90,8 +90,8 @@ void TransformPoint(Vector2 *out, const Matrix *matrix, const Vector2 *point) {
     out->y = transformedY;
 }
 
-void DrawQuadElement(const SceneData *scene, const ElementData *element,
-                     const RCPtr<CTexList> &texList, const MotionPaletteEntry *entry) {
+void DrawQuadElement(const Scene *scene, const Node *element, const RCPtr<CTexList> &texList,
+                     const MotionPattern *entry) {
     const std::int32_t *values = entry->channels.named.field_0x30;
 
     if (entry->textures != NULL) {
@@ -110,9 +110,8 @@ void DrawQuadElement(const SceneData *scene, const ElementData *element,
     }
 }
 
-void DrawTextElement(const SceneData *scene, const ElementData *element,
-                     const RCPtr<CTexList> &texList, const FontList *fonts,
-                     const MotionPaletteEntry *entry) {
+void DrawTextElement(const Scene *scene, const Node *element, const RCPtr<CTexList> &texList,
+                     const FontCollection *fonts, const MotionPattern *entry) {
     if (entry->textures == NULL) {
         return;
     }

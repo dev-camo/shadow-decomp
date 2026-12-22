@@ -958,7 +958,7 @@ config.libs = [
             # 137 keep their relative order. Generated helpers still differ. Map traversal helpers
             # precede the font-handle copy constructor, while callback-list and map/reference
             # destruction helpers follow the scene destructor instead of their earlier native
-            # positions. Tree find/insert helper order and the reversed GetSender/destructor
+            # positions. Tree find/insert helper order and the reversed GetSubject/destructor
             # adjustment thunks also remain. The MatrixValue default reference constructor and its
             # assignment/holder helpers follow CMotionPattern's copy constructor as in the original.
             # The first 0x58 .data bytes and 0x4C .rodata bytes match with their relocations; this
@@ -994,7 +994,7 @@ config.libs = [
             # node destructor. Map and callback-list constructors precede Attach/Clear here and
             # follow them in the original. fn_8036B9FC follows Copy instead of
             # the callback compressed-pair constructors. The two adjustment thunks are reversed:
-            # GetSender precedes the destructor. Extra weak reference/container copies and their
+            # GetSubject precedes the destructor. Extra weak reference/container copies and their
             # support data are also emitted. A local, non-weak 0x1CC delete-policy Assign is reached
             # only by the weak RCPtr<unsigned char>::Reset. Normal links retain the original object
             # in every region. Weak holder/CFunctorBase destructors and tables are emitted for

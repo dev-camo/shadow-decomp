@@ -196,7 +196,7 @@ SavePointSelectImpl::SavePointSelectImpl(int count, int currentCheckpoint) {
     m_box = new CProject(*resource);
     {
         RCPtr<CScene> box = m_box->CreateScene(s_boxScene, 0, 0);
-        box->fn_803659DC(Chao::CSD::MOTION_END_PAUSE);
+        box->SetEndRepeatType(Chao::CSD::MOTION_REPEAT_ONCE);
     }
 
     UnkManager_80079808 *save = UnkManager_80079808::Instance();
@@ -234,7 +234,7 @@ SavePointSelectImpl::SavePointSelectImpl(int count, int currentCheckpoint) {
             RCPtr<CNode> node = scene->fn_803666B4(nodeName);
             scene->SetTranslation(node->GetTranslation());
             if (m_selection == i) {
-                scene->fn_803659DC(Chao::CSD::MOTION_END_PAUSE);
+                scene->SetEndRepeatType(Chao::CSD::MOTION_REPEAT_ONCE);
             }
         } else {
             m_icons[i]->CreateScene(s_iconScene, 2, 0);
@@ -351,7 +351,7 @@ void SavePointSelectImpl::UpdateInput(float dt) {
             sprintf(nodeName, "%d", m_selection + 1);
             RCPtr<CNode> node = scene->fn_803666B4(nodeName);
             scene->SetTranslation(node->GetTranslation());
-            scene->fn_803659DC(Chao::CSD::MOTION_END_PAUSE);
+            scene->SetEndRepeatType(Chao::CSD::MOTION_REPEAT_ONCE);
         }
 
         m_icons[previous]->RemoveAllScenes();
@@ -382,12 +382,12 @@ void SavePointSelectImpl::UpdateInput(float dt) {
             sprintf(nodeName, "%d", i + 1);
             RCPtr<CNode> node = scene->fn_803666B4(nodeName);
             scene->SetTranslation(node->GetTranslation());
-            scene->fn_803659DC(Chao::CSD::MOTION_END_PAUSE);
+            scene->SetEndRepeatType(Chao::CSD::MOTION_REPEAT_ONCE);
         }
         if (m_box != 0) {
             m_box->RemoveAllScenes();
             RCPtr<CScene> scene = m_box->CreateScene(s_boxScene, 1, 0);
-            scene->fn_803659DC(Chao::CSD::MOTION_END_PAUSE);
+            scene->SetEndRepeatType(Chao::CSD::MOTION_REPEAT_ONCE);
         }
         m_state = 3;
     }

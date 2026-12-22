@@ -56,11 +56,11 @@ struct LayerMotion {
 CHECK_SIZEOF(Chao::CSD::LayerMotion, 0x8);
 
 /* The animation of a scene: one LayerMotion for each layer. */
-struct SceneMotion {
+struct Motion {
     /* 0x00 */ u32 field_0x0;
     /* 0x04 */ LayerMotion *layers;
 };
-CHECK_SIZEOF(Chao::CSD::SceneMotion, 0x8);
+CHECK_SIZEOF(Chao::CSD::Motion, 0x8);
 
 /* A frame time of a pattern (sprite frame) animation packs two pattern indices and the blend
  * between them: the integer part is the index of the first pattern plus 10000 times the index of
@@ -74,25 +74,25 @@ f32 PackPatternBlend(int pattern, int nextPattern, f32 blend);
  * null (the channels then come from the entry's own values or the element's values), the parent
  * entry is the one the scene is drawn under. The palette remembers its last frame, parent, motion
  * and fonts and skips the update when nothing changed (names inferred). */
-void UpdatePalette(MotionPalette *palette, const SceneData *scene, const SceneMotion *motion,
-                   const FontList *fonts, f32 frame, MotionPaletteEntry *parent);
+void UpdatePalette(MotionPalette *palette, const Scene *scene, const Motion *motion,
+                   const FontCollection *fonts, f32 frame, MotionPattern *parent);
 
 /* Returns the index the scene's name table gives the name, or -1 (name inferred). The table holds
- * the names of the scene's motions; the index selects an entry of SceneData::motions. */
-int FindSceneNameIndex(const SceneData *scene, const char *name);
+ * the names of the scene's motions; the index selects an entry of Scene::motions. */
+int FindSceneNameIndex(const Scene *scene, const char *name);
 
 /* Sets the vertex colours of an entry's quads to its corner colours, and the draw colours to the
  * vertex colours scaled by the entry's colour field. The scenes and nodes call them, too. */
-void SetEntryColors(MotionPaletteEntry *entry);
-void TintEntryColors(MotionPaletteEntry *entry);
+void SetEntryColors(MotionPattern *entry);
+void TintEntryColors(MotionPattern *entry);
 
 /* Sets the texture region of a type 1 element's quad from the entry's pattern (name inferred). */
-void SetEntryPattern(MotionPaletteEntry *entry, const ElementData *element, const SceneData *scene);
+void SetEntryPattern(MotionPattern *entry, const Node *element, const Scene *scene);
 
 /* Rescales an entry's vertices for the screen: each is transformed by the entry's matrix into the
  * drawing vertices, with the y coordinates adjusted by the scene's aspect ratio relative to the
  * screen's and the whole offset by the screen's scaled offset (name inferred). */
-void ApplyScreenAspect(MotionPaletteEntry *entry, const SceneData *scene);
+void ApplyScreenAspect(MotionPattern *entry, const Scene *scene);
 
 /* Returns the value of a channel's track at a frame: the last or first key's value outside the
  * keys, otherwise what the channel number selects (channels 1 to 5 interpolate by the key's
