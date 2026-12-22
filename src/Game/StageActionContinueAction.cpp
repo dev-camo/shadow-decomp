@@ -28,10 +28,6 @@
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 
-extern "C" {
-void fn_80178B80(UnkManager_80079808 *manager);
-}
-
 namespace StageAction {
 
 ContinueAction::ContinueAction() : m_state(0), m_timer(0) {

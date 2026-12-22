@@ -118,9 +118,10 @@ class UnkManager_80079808 : public Sonicteam::System::Singleton<UnkManager_80079
   public:
     UnkManager_80079808();
 
-    /* Returns entry index of field_0x728, or null for a negative index. Inferred inline helper
-     * (name inferred): fn_80178B80 and fn_80178C54 expand this test in their loops, while other
-     * files call the out-of-line fn_80178B5C, whose body is the same. */
+    /* Returns null for a negative index. Callers must keep the index below 2.
+     * Matching workaround: the inline helper is inferred. Both reset loops contain the
+     * negative index test from fn_80178B5C. Direct indexing shortens both loops and a call
+     * to fn_80178B5C stays out of line. Revisit if the original declaration is found. */
     UnkEntry_80178B5C *GetEntry(int index) {
         if (index >= 0) {
             return &field_0x728[index];
@@ -142,9 +143,13 @@ CHECK_OFFSETOF(UnkManager_80079808, field_0x724, 0x724);
 CHECK_SIZEOF(UnkManager_80079808, 0x7C4);
 
 extern "C" {
-/* Resets the manager's state at 0x70C and its checkpoint entries (USA 0x80178C54; the bool
- * parameter follows the byte test in its body; its meaning is unknown). */
-void fn_80178C54(UnkManager_80079808 *manager, bool arg1);
+/* Resets the checkpoints, the state at 0x70C and both player entries. Calls fn_80335808
+ * on the word at 0x724. Stage start passes true to initialize both counts. Restart passes
+ * false to update only the first count. */
+void fn_80178C54(UnkManager_80079808 *manager, bool resetCounts);
+/* On continue, resets the state at 0x70C, restores the saved clock values, decrements
+ * the first count if positive and resets both player entries. */
+void fn_80178B80(UnkManager_80079808 *manager);
 /* For a positive amount, returns at once if the first word of either entry has reached its second
  * word. It also returns if the third word of entry index is positive, or if the amount is not
  * positive and the byte at 0xC8 of the global at 0x8057D6A0 is set. Otherwise it adds amount to
@@ -247,8 +252,7 @@ u32 fn_803357B0(const u32 *value);
  * TGiRingChallenge passes the manager's field_0x724). */
 u32 fn_803357B8(const u32 *value);
 /* Stores the word at 0x90 of the global at 0x8057D6A0 in *value, then calls fn_8011BE14 when the
- * byte at 0xB1 of that global is set (behaviour from its body; its caller at USA (GUPE8P)
- * 0x80178C8C is not decompiled yet). */
+ * byte at 0xB1 of that global is set. fn_80178C54 passes the manager's field_0x724. */
 void fn_80335808(u32 *value);
 /* Returns the word that value points to (behaviour from its body). The SAVEPOINT gadget passes
  * the word at 0x28 of entry 0 of the table at 0x728. */

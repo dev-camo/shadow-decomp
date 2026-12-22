@@ -3217,6 +3217,7 @@ config.libs = [
             # writable.
             Object(NonMatching, "Game/AudioGCN.cpp", cflags=cflags_game_cpp),
             Object(NonMatching, "Game/StageManager.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/UnkManager_80079808.cpp", cflags=cflags_game_cpp),
             # Matching workaround: automatic inlining keeps the 36-byte checked_delete
             # between the scoped_ptr destructor and the task constructor. With noauto
             # the scoped_ptr destructor absorbs it and grows from 76 to 80 bytes.

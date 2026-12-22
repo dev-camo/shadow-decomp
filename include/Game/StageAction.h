@@ -400,18 +400,13 @@ extern "C" {
 /* Clears all active bullets via UnkBulletList_80058C60::Clear on manager's implementation (USA
  * (GUPE8P) 0x80058B38; requires manager to be non-null). */
 void fn_80058B38(UnkManager_800522A8 *manager);
-/* Returns whether the stage-action readiness check passes (checks lbl_805EF320 and lbl_805EF318,
- * calling fn_8004CAF8 when both are non-null) (USA 0x80177CB8). */
+/* Returns whether the current stage has loaded its archive (USA 0x80177CB8). */
 bool fn_80177CB8(void);
 /* Returns the current StageManager, or null when there is none (USA 0x80177D14). */
 StageManager *fn_80177D14(void);
 /* Teardown callback invoked by StageAction::EndAction::~EndAction (USA 0x80178778; requires
  * manager to be non-null). */
 void fn_80178778(StageManager *manager);
-/* Ends the stage early: sets the action manager's result to 2, clears the pause manager's state
- * (fn_801E2F28, fn_801E2EDC, field_0x30 = 0) and sets the manager's field_0x0C (USA 0x80178784;
- * behaviour from its body). */
-void fn_80178784(StageManager *manager);
 /* Releases the stage's collision data, table and file; manager is not used (USA 0x8017743C). */
 void fn_8017743C(StageManager *manager);
 void fn_8017786C(void);
