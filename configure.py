@@ -2941,24 +2941,7 @@ config.libs = [
             Object(Matching, "Game/PlayerBehaviorFirstMeet.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/NpcMotion.cpp", cflags=cflags_game_cpp),
             Object(NonMatching, "Game/EggMonitorMotion.cpp", cflags=cflags_game_cpp),
-            # Game/TGiCommandWindow.cpp: of the original's 42 function bodies, 41 have
-            # byte-identical counterparts. TGiCommandWindowImpl::UpdateWindow (USA 0x801FE09C, 0x674
-            # bytes) compiles 8 bytes longer: the original reuses the vehicle icons of the first
-            # comparison of its vehicle test past the `||`, where the source loads both again, and
-            # r26 and r27 swap; 223 of its 413 paired words differ in place (the source comment has
-            # the details). The candidate also carries 150 template and library bodies the original
-            # object lacks (149 weak and one local CSD RCPtr<unsigned char>::Assign helper) with
-            # their vtables and type records in .data and .sdata and the singletons' statics in
-            # .bss. Its .sbss is 0x44 bytes against the split's 0x18. The unused bind placeholders
-            # _2-_9 are absent in the original, and the last guard is one byte at an eight-byte
-            # label. .rodata matches the first 0x5FD bytes of the original, which pads to 0x600. The
-            # .sdata2 bytes also match. The compiler marks .sdata2 writable (WA, original A). The 41
-            # paired bodies and 16 paired data objects have the original's relocation offsets and
-            # types, and in each region all 284 of their relocations reach the original's
-            # destinations. 41 of them go through the candidate's own weak copies of 20 functions
-            # and vtables, where the original references the same functions and vtables outside the
-            # unit. Normal builds link the original object.
-            Object(NonMatching, "Game/TGiCommandWindow.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/TGiCommandWindow.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/TGiRingChallenge.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/TGiScoreDisplay.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/ResultTask.cpp", cflags=cflags_game_cpp),
