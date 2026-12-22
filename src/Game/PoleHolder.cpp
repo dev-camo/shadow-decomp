@@ -166,8 +166,9 @@ void FallingStoneHard::UpdateAttachments() {
 void FallingStoneHard::Break() {
     UnkEffectParams_8015F0B8 breakEffect(m_charInfo, 0);
 
-    breakEffect.field_0x44 = static_cast<RpClump *>(
-        UnkResourceManager_800122D4::Instance()->GetData(1, "CN0000ROLLOBJECTHEADBRK.DFF"));
+    breakEffect.field_0x44 =
+        static_cast<RpClump *>(UnkResourceManager_800122D4::Instance()->GetData(
+            RESOURCE_STAGE_GADGET, "CN0000ROLLOBJECTHEADBRK.DFF"));
     breakEffect.field_0x34 = 1.0f;
     breakEffect.field_0x54 = 1;
 
@@ -276,8 +277,9 @@ void FallingStoneSoft::UpdateAttachments() {}
 void FallingStoneSoft::Break() {
     UnkEffectParams_8015F0B8 breakEffect(m_charInfo, 0);
 
-    breakEffect.field_0x44 = static_cast<RpClump *>(
-        UnkResourceManager_800122D4::Instance()->GetData(1, "CN0000ROLLOBJECTNMLBRK.DFF"));
+    breakEffect.field_0x44 =
+        static_cast<RpClump *>(UnkResourceManager_800122D4::Instance()->GetData(
+            RESOURCE_STAGE_GADGET, "CN0000ROLLOBJECTNMLBRK.DFF"));
     breakEffect.field_0x34 = 1.0f;
     breakEffect.field_0x54 = 1;
     breakEffect.field_0x4A = 0;
@@ -554,8 +556,8 @@ void StonePole::Fall() {
 
 void StonePole::CreateCollision() {
     if (m_collision.get() == 0) {
-        void *collision =
-            UnkResourceManager_800122D4::Instance()->GetData(1, "CN0000ROLLOBJECTNML.CCL");
+        void *collision = UnkResourceManager_800122D4::Instance()->GetData(
+            RESOURCE_STAGE_GADGET, "CN0000ROLLOBJECTNML.CCL");
 
         m_collision =
             fn_800C86A8(WorldSingleton::Instance(), collision, &m_charInfo->m_position,

@@ -82,8 +82,9 @@ void ArkCannon::UpdateBody(float dt) {
         if (m_params.type == 0) {
             UnkEffectParams_8015F0B8 effect(m_charInfo, 0);
 
-            effect.field_0x44 = static_cast<RpClump *>(
-                UnkResourceManager_800122D4::Instance()->GetData(1, s_breakFiles[m_params.type]));
+            effect.field_0x44 =
+                static_cast<RpClump *>(UnkResourceManager_800122D4::Instance()->GetData(
+                    RESOURCE_STAGE_GADGET, s_breakFiles[m_params.type]));
             effect.field_0x40 = m_charInfo->m_position.y;
             effect.field_0x34 = 1.0f;
             effect.field_0x4A = 1;
@@ -93,8 +94,9 @@ void ArkCannon::UpdateBody(float dt) {
             for (u32 i = 0; i <= m_params.type; i++) {
                 UnkEffectParams_8015F0B8 effect(m_charInfo, 0);
 
-                effect.field_0x44 = static_cast<RpClump *>(
-                    UnkResourceManager_800122D4::Instance()->GetData(1, s_breakFiles[i]));
+                effect.field_0x44 =
+                    static_cast<RpClump *>(UnkResourceManager_800122D4::Instance()->GetData(
+                        RESOURCE_STAGE_GADGET, s_breakFiles[i]));
                 effect.field_0x40 = m_charInfo->m_position.y;
                 effect.field_0x34 = 1.0f;
                 effect.field_0x4A = 0;

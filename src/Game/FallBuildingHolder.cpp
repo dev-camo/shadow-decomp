@@ -273,7 +273,8 @@ void FallBuilding::Update(float dt) {
 
                 effect.field_0x44 =
                     static_cast<RpClump *>(UnkResourceManager_800122D4::Instance()->GetData(
-                        1, m_model->fn_8015F7BC(m_config->effectPart)->fileName));
+                        RESOURCE_STAGE_GADGET,
+                        m_model->fn_8015F7BC(m_config->effectPart)->fileName));
                 effect.field_0x40 = m_charInfo->m_position.y;
                 effect.field_0x34 = 1.0f;
                 effect.field_0x4A = 0;

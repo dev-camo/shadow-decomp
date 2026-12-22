@@ -73,10 +73,10 @@ void AirWing::fn_801B634C() {
     field_0xEC = 0.0f;
 
     UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();
-    void *collision = resources->GetData(3, 0x53);
+    void *collision = resources->GetData(RESOURCE_VEHICLE, 0x53);
 
     fn_801B641C(collision);
-    fn_801B64B8(resources->GetData(3, 0x54));
+    fn_801B64B8(resources->GetData(RESOURCE_VEHICLE, 0x54));
 }
 
 void AirWing::OnCommand(CharCommand *command) {

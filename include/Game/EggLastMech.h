@@ -42,9 +42,6 @@ namespace EggLastMech {
 
 class EggLastMech;
 
-/* The resource key under which the gadget's load hook registers EggLastMechData.one; the boss
- * builds its model wrapper and its probe from resources under it (name inferred). */
-static const int kResourceKey = 0x16;
 /* The model frame whose position the boss's Target follows. fn_802FACE8's effect starts there, and
  * an attack callback whose part (param.field_0x14) has this frame id hurts the boss (name
  * inferred). */

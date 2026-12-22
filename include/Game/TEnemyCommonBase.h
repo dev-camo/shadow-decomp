@@ -11,7 +11,7 @@
 class TEnemyCommonBase : public EnemyRefBase, public EnemyParamCommon, public EnemyStatusCommon {
   public:
     /* The original's copy is 0x8018F1D8 (USA); kind is passed on to the bases. */
-    TEnemyCommonBase(int kind);
+    TEnemyCommonBase(UnkEnemyKind kind);
     virtual ~TEnemyCommonBase();
 };
 CHECK_SIZEOF(TEnemyCommonBase, 0x1AC);

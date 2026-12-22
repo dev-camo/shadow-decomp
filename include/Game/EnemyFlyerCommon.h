@@ -17,7 +17,7 @@ class EnemyFlyerCommon : public TEnemyCommonBase,
     /* Defined in the class: the original's copy (0x801908D8, USA) is among the inline copies in
      * BkWingLarge's file. The four stores point the enemy's interface pointers at this
      * object's components. */
-    EnemyFlyerCommon(int kind) : TEnemyCommonBase(kind) {
+    EnemyFlyerCommon(UnkEnemyKind kind) : TEnemyCommonBase(kind) {
         m_enemy = this;
         m_display = this;
         m_movement = this;

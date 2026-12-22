@@ -26,12 +26,12 @@
 
 extern "C" void fn_80254248(void) {
     UnkResourceManager_800122D4::Instance()->Register(
-        0x16, new ResourceOneFile("enemy/boss/HeavyDog0510One.one", false));
+        RESOURCE_BOSS, new ResourceOneFile("enemy/boss/HeavyDog0510One.one", false));
     lbl_805F0240 = fn_801D2CA4(3);
 }
 
 extern "C" void fn_80254218(void) {
-    UnkResourceManager_800122D4::Instance()->Remove(0x16);
+    UnkResourceManager_800122D4::Instance()->Remove(RESOURCE_BOSS);
     lbl_805F0240.reset();
 }
 

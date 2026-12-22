@@ -179,12 +179,13 @@ inline EnemyStatusCommon::EnemyStatusCommon() {
 
 inline EnemyMoveWalker::EnemyMoveWalker() {}
 
-inline Enemy::Enemy(int kind)
+inline Enemy::Enemy(UnkEnemyKind kind)
     : EnemyParamObjBase(&lbl_805EF6E8), EnemyStatusObjBase(&lbl_805EF6EC),
       EnemyDispObjBase(&lbl_80580F78), EnemyMoveObjBase(&lbl_805EF6F0),
       EnemyCtrlObjBase(&lbl_80580F88), EnemySetObjBase(&lbl_805EF6F4), field_0x1C(kind + 0x99),
-      field_0x20(kind), field_0x24(kind + 7), field_0x2C(lbl_8057D6A0.field_0x88.field_0x8),
-      field_0x60(0.0f, 0.0f, 0.0f), field_0x84(0.0f, 0.0f, 0.0f), field_0x9C(0.0f, 0.0f, 0.0f) {
+      m_kind(kind), m_resourceKey(static_cast<UnkResourceKey>(RESOURCE_GUN_SOLDIER + kind)),
+      field_0x2C(lbl_8057D6A0.field_0x88.field_0x8), field_0x60(0.0f, 0.0f, 0.0f),
+      field_0x84(0.0f, 0.0f, 0.0f), field_0x9C(0.0f, 0.0f, 0.0f) {
     field_0x28 =
         Sonicteam::System::Singleton<Unk801A2AF4,
                                      Sonicteam::System::CreateStatic<Unk801A2AF4> >::Instance()
@@ -205,13 +206,13 @@ inline Enemy::Enemy(int kind)
     field_0xFC = 0;
 }
 
-inline EnemyRefBase::EnemyRefBase(int kind) : Enemy(kind) {
+inline EnemyRefBase::EnemyRefBase(UnkEnemyKind kind) : Enemy(kind) {
     m_enemy = this;
 }
 
 inline EnemyRefBase::~EnemyRefBase() {}
 
-inline TEnemyCommonBase::TEnemyCommonBase(int kind) : EnemyRefBase(kind) {
+inline TEnemyCommonBase::TEnemyCommonBase(UnkEnemyKind kind) : EnemyRefBase(kind) {
     m_enemy = this;
     m_parameter = this;
     m_status = this;
@@ -219,7 +220,7 @@ inline TEnemyCommonBase::TEnemyCommonBase(int kind) : EnemyRefBase(kind) {
 
 inline TEnemyCommonBase::~TEnemyCommonBase() {}
 
-inline EnemyWalkerCommon::EnemyWalkerCommon(int kind) : TEnemyCommonBase(kind) {
+inline EnemyWalkerCommon::EnemyWalkerCommon(UnkEnemyKind kind) : TEnemyCommonBase(kind) {
     m_enemy = this;
     m_display = this;
     m_movement = this;
@@ -285,7 +286,7 @@ inline UnkSoldierEntry_8018EE4C::UnkSoldierEntry_8018EE4C() {
     field_0x14 = 0;
 }
 
-SoldierCommonBase::SoldierCommonBase(int kind) : EnemyWalkerCommon(kind) {
+SoldierCommonBase::SoldierCommonBase(UnkEnemyKind kind) : EnemyWalkerCommon(kind) {
     field_0x270 = false;
     field_0x274 = 0;
     field_0x278 = 0;
@@ -304,7 +305,7 @@ UnkParameters_8018ED00::UnkParameters_8018ED00()
 UnkBkSoldierSetData_8018E264::UnkBkSoldierSetData_8018E264() : rideAirSaucer(0) {}
 
 BkSoldierBase::BkSoldierBase()
-    : SoldierCommonBase(5), field_0x354(0), field_0x35C(fn_8040EC80(8.0f, 12.0f)),
+    : SoldierCommonBase(ENEMY_BK_SOLDIER), field_0x354(0), field_0x35C(fn_8040EC80(8.0f, 12.0f)),
       field_0x370(0.0f, 0.0f, 0.0f) {
     m_enemy = this;
     fn_8019B4BC(&lbl_805F5248);
@@ -510,7 +511,7 @@ void BkSoldierBase::fn_801A7FA0() {
 
 void BkSoldierBase::fn_801919C0() {
     UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();
-    int key = Enemy::field_0x24;
+    int key = m_resourceKey;
     unsigned int resourceId = resources->GetPackId(key, 6);
     u32 resourceValue = resources->GetMotionId(key, 8);
     EnemyDispCommon::field_0x14 =
@@ -948,11 +949,11 @@ BkSoldier::~BkSoldier() {}
 
 extern "C" void fn_8018C79C() {
     UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();
-    resources->Register(12, new ResourceOneFile("enemy/BkSoldierData.one", false));
+    resources->Register(RESOURCE_BK_SOLDIER, new ResourceOneFile("enemy/BkSoldierData.one", false));
 }
 
 extern "C" void fn_8018C774() {
-    UnkResourceManager_800122D4::Instance()->Remove(12);
+    UnkResourceManager_800122D4::Instance()->Remove(RESOURCE_BK_SOLDIER);
 }
 
 void BkSoldier::Create(UnkGadgetOwner_800C9CD0 *owner) {

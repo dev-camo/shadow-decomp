@@ -25,6 +25,6 @@ const int lbl_804CC01C[15] = {
     6, 11, 9, 11, 5, 7, 6, 5, 9, -1, 12, 5, 6, 6, 6,
 };
 
-int fn_801A04C0(int kind) {
+int fn_801A04C0(UnkEnemyKind kind) {
     return lbl_804CC01C[kind];
 }

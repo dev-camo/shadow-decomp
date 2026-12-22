@@ -205,8 +205,8 @@ ElecFanDraw::ElecFanDraw(Task *parent, Fn8040Vector3 position, float angle, floa
     : Task(parent), m_radius(radius), m_halfHeight(halfHeight), m_position(position),
       m_angle(angle) {
     m_name = s_name;
-    m_clump = static_cast<RpClump *>(
-        UnkResourceManager_800122D4::Instance()->GetData(1, "DE0403DENSIRYUU.DFF"));
+    m_clump = static_cast<RpClump *>(UnkResourceManager_800122D4::Instance()->GetData(
+        RESOURCE_STAGE_GADGET, "DE0403DENSIRYUU.DFF"));
     m_layer = fn_8004DFB0(UnkLayerManager_80046178::Instance()->GetLevel(10), "ElecFan");
     m_layer->m_drawCallback = RenderDrawCallback(boost::bind(&ElecFanDraw::OnDraw, this, _1));
     m_timer = 0.0f;

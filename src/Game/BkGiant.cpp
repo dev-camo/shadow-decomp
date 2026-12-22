@@ -118,7 +118,8 @@ GadgetTypeInfo lbl_8054F7E4 = {
     "BK_GIANT", fn_802885B8, fn_80288590, BkGiantTask::Create, 0, 0, 0x8C, 2, 0, 5, s_paramInfo,
 };
 
-BkGiant::BkGiant() : EnemyWalkerCommon(4), m_weapon(NULL), field_0x2A8(fn_8040EC80(8.0f, 12.0f)) {
+BkGiant::BkGiant()
+    : EnemyWalkerCommon(ENEMY_BK_GIANT), m_weapon(NULL), field_0x2A8(fn_8040EC80(8.0f, 12.0f)) {
     m_enemy = this;
     fn_8019B4BC(&lbl_805F8390);
     field_0x2A0 = 0;
@@ -164,7 +165,7 @@ void BkGiant::fn_801A7FA0() {
 
 void BkGiant::fn_801919C0() {
     UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();
-    int key = Enemy::field_0x24;
+    int key = m_resourceKey;
     unsigned int packId = resources->GetPackId(key, 4);
     unsigned int motionId = resources->GetMotionId(key, 6);
     EnemyDispCommon::field_0x14 =
@@ -391,11 +392,11 @@ extern "C" const char *fn_80288618(UnkParamCursor_800CBC20 *cursor) {
 
 extern "C" void fn_802885B8() {
     UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();
-    resources->Register(11, new ResourceOneFile("enemy/BkGiantData.one", false));
+    resources->Register(RESOURCE_BK_GIANT, new ResourceOneFile("enemy/BkGiantData.one", false));
 }
 
 extern "C" void fn_80288590() {
-    UnkResourceManager_800122D4::Instance()->Remove(11);
+    UnkResourceManager_800122D4::Instance()->Remove(RESOURCE_BK_GIANT);
 }
 
 void BkGiant::BkGiantTask::Create(UnkGadgetOwner_800C9CD0 *owner) {

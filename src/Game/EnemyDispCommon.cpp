@@ -191,7 +191,7 @@ void EnemyDispCommon::fn_8019B3A8(float dt) {
         bool hidden = false;
         if (m_enemy->m_status->fn_8017B728()) {
             hidden = true;
-        } else if (m_enemy->m_status->fn_8017B750() && m_enemy->field_0x20 != 0 &&
+        } else if (m_enemy->m_status->fn_8017B750() && m_enemy->GetKind() != ENEMY_GUN_SOLDIER &&
                    (lbl_8057D6A0.field_0x88.field_0x8 & 1)) {
             hidden = true;
         }
@@ -288,7 +288,7 @@ void EnemyDispCommon::fn_8019B414(const Fn8040Vector3 &position, const Fn8040Vec
     fn_8003B9E8(direction, &angles.x, &angles.y);
     switch (m_enemy->m_parameter->fn_8019B464()) {
     case 0:
-        if (m_enemy->field_0x20 == 0) {
+        if (m_enemy->GetKind() == ENEMY_GUN_SOLDIER) {
             if (static_cast<int>(2.0f * fn_8040EE90()) != 0) {
                 fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x6000,
                             fn_8017C690(m_enemy), 0, 1);
@@ -332,16 +332,16 @@ void EnemyDispCommon::fn_8019B414(const Fn8040Vector3 &position, const Fn8040Vec
 }
 
 /* Plays an effect and a sound at the frame that parameter slot 0x3C names, chosen by the enemy
- * kind that parameter slot 0x08 returns (0, 1 or 2) and, for kind 0, by Enemy::field_0x20
+ * kind that parameter slot 0x08 returns (0, 1 or 2) and, for kind 0, by the enemy's kind
  * (behaviour from the body; the kinds' meaning is not recovered). */
 void EnemyDispCommon::fn_801834D4() {
     Fn8040Matrix34 *frame = fn_8019448C(m_enemy->m_parameter->fn_80192B58());
     if (frame) {
         switch (m_enemy->m_parameter->fn_8019B464()) {
         case 0:
-            if (m_enemy->field_0x20 != 0) {
+            if (m_enemy->GetKind() != ENEMY_GUN_SOLDIER) {
                 fn_801A1ED8(frame, 0x72);
-                if (m_enemy->field_0x20 == 2) {
+                if (m_enemy->GetKind() == ENEMY_GUN_BIGFOOT) {
                     fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x6008,
                                 fn_8017C690(m_enemy), 0, 1);
                 } else {

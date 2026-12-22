@@ -8,7 +8,7 @@
 /* Original RTTI name. Adds the shared EnemyReferer virtual base (link at 0x100) to Enemy. */
 class EnemyRefBase : public Enemy, public virtual EnemyReferer {
   public:
-    EnemyRefBase(int kind);
+    EnemyRefBase(UnkEnemyKind kind);
     virtual ~EnemyRefBase();
 };
 CHECK_SIZEOF(EnemyRefBase, 0x108);

@@ -71,11 +71,11 @@ void fn_8005E2FC(void) {}
 
 void fn_8005E2A0(void) {
     UnkResourceManager_800122D4::Instance()->Register(
-        2, new ResourceOneFileReq("common/WeaponResource.one", &lbl_80575EE4));
+        RESOURCE_WEAPON, new ResourceOneFileReq("common/WeaponResource.one", &lbl_80575EE4));
 }
 
 void fn_8005E26C(void) {
-    UnkResourceManager_800122D4::Instance()->Remove(2);
+    UnkResourceManager_800122D4::Instance()->Remove(RESOURCE_WEAPON);
     fn_80275AC4();
     fn_8005B77C();
     fn_8005E524();

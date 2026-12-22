@@ -170,20 +170,20 @@ SavePointSelectImpl::SavePointSelectImpl(int count, int currentCheckpoint) {
     const CProject *resource = 0;
     switch (m_count) {
     case 5:
-        resource = static_cast<const CProject *>(
-            resources->GetData(0, TCsdSystem::Instance()->fn_8004237C("CHECKPOINT5", 1)));
+        resource = static_cast<const CProject *>(resources->GetData(
+            RESOURCE_COMMON_GADGET, TCsdSystem::Instance()->fn_8004237C("CHECKPOINT5", 1)));
         break;
     case 6:
-        resource = static_cast<const CProject *>(
-            resources->GetData(0, TCsdSystem::Instance()->fn_8004237C("CHECKPOINT6", 1)));
+        resource = static_cast<const CProject *>(resources->GetData(
+            RESOURCE_COMMON_GADGET, TCsdSystem::Instance()->fn_8004237C("CHECKPOINT6", 1)));
         break;
     case 7:
-        resource = static_cast<const CProject *>(
-            resources->GetData(0, TCsdSystem::Instance()->fn_8004237C("CHECKPOINT7", 1)));
+        resource = static_cast<const CProject *>(resources->GetData(
+            RESOURCE_COMMON_GADGET, TCsdSystem::Instance()->fn_8004237C("CHECKPOINT7", 1)));
         break;
     case 8:
-        resource = static_cast<const CProject *>(
-            resources->GetData(0, TCsdSystem::Instance()->fn_8004237C("CHECKPOINT8", 1)));
+        resource = static_cast<const CProject *>(resources->GetData(
+            RESOURCE_COMMON_GADGET, TCsdSystem::Instance()->fn_8004237C("CHECKPOINT8", 1)));
         break;
     }
 

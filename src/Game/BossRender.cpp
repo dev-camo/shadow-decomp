@@ -68,8 +68,8 @@ CHECK_SIZEOF(UnkBossRenderImpl_8017AB18, 0x10);
  * hook). */
 UnkBossRenderImpl_8017AB18::UnkBossRenderImpl_8017AB18(BossVarParam *param)
     : m_clump(0), m_frame(0), m_parameters(0), m_param(param) {
-    RpClump *source = static_cast<RpClump *>(
-        UnkResourceManager_800122D4::Instance()->GetData(0x16, m_param->field_0x4->field_0x0));
+    RpClump *source = static_cast<RpClump *>(UnkResourceManager_800122D4::Instance()->GetData(
+        RESOURCE_BOSS, m_param->field_0x4->field_0x0));
     if (source != 0) {
         m_clump = fn_80457090(source);
     }

@@ -2,6 +2,8 @@
 #define GAME_ENEMY_H
 
 #include "Game/EnemyCharInfo.h"
+#include "Game/UnkEnemyKind.h"
+#include "Game/UnkResourceKey.h"
 #include "Game/Unk8018A374.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/weak_ptr.hpp"
@@ -59,7 +61,7 @@ class Enemy : public EnemyParamObjBase,
               public EnemyCtrlObjBase,
               public EnemySetObjBase {
   public:
-    Enemy(int kind);
+    Enemy(UnkEnemyKind kind);
     /* Defined inline in Game/Enemy.cpp (matching USA (GUPE8P) 0x8018E9B0); marking the
      * declaration inline makes Enemy::fn_8019AD0C the key function so __vt__5Enemy is emitted in
      * Game/Enemy.cpp without pulling Singleton.h/fn_801A1FA0.h into other Enemy.h consumers.
@@ -76,10 +78,16 @@ class Enemy : public EnemyParamObjBase,
         field_0x6C = vector;
     }
 
-    /* 0x1C */ int field_0x1C;
-    /* 0x20 */ int field_0x20;
-    /* 0x24 */ int field_0x24; // Resource key (Enemy::Enemy(int kind) stores kind + 7).
-    /* 0x28 */ int field_0x28; // Registration id returned by fn_801A29B0.
+    /* Returns the enemy's kind (name inferred). The original keeps one copy (USA (GUPE8P)
+     * 0x801A642C) in EnemyParamCommon's file, after the first caller that does not expand it. */
+    UnkEnemyKind GetKind() const {
+        return m_kind;
+    }
+
+    /* 0x1C */ int field_0x1C;               /* the kind's CharInfo type: 0x99 plus the kind */
+    /* 0x20 */ UnkEnemyKind m_kind;          /* name inferred */
+    /* 0x24 */ UnkResourceKey m_resourceKey; /* the kind's data file (name inferred) */
+    /* 0x28 */ int field_0x28;               // Registration id returned by fn_801A29B0.
     /* 0x2C */ unsigned int field_0x2C;
     /* 0x30 */ boost::shared_ptr<EnemyCharInfo> m_charInfo;
     /* 0x38 */ boost::weak_ptr<EnemyCharInfo> field_0x38;
@@ -106,7 +114,6 @@ CHECK_SIZEOF(Enemy, 0x100);
 /* Original address-named accessors.
  * Pointer/reference and const qualifiers are inferred at this declaration boundary. */
 extern "C" {
-int fn_801A642C(const Enemy *enemy);
 /* Inferred inline helpers. The DOL's calls to fn_8017C3B0 and fn_8017D014 go to the copies in the
  * EggPawn file (0x8017C3B0 and 0x8017D014, USA), among the copies that follow their first caller
  * there (fn_801A7FA0 and EggPawnBase::fn_8019B3A0) and ahead of copies that caller needs, the

@@ -322,7 +322,8 @@ void Coaster::UpdateBody(float dt) {
 
             UnkResourceRecord_80208848 *record =
                 fn_80208848(static_cast<UnkResource_80012700 *>(
-                                UnkResourceManager_800122D4::Instance()->GetData(1, "COASTER.BIN")),
+                                UnkResourceManager_800122D4::Instance()->GetData(
+                                    RESOURCE_STAGE_GADGET, "COASTER.BIN")),
                             1);
 
             if (record != 0) {
@@ -348,8 +349,9 @@ void Coaster::UpdateBody(float dt) {
                 if (s_stage->effectFile != 0) {
                     UnkEffectParams_8015F0B8 effect(m_charInfo, 0);
 
-                    effect.field_0x44 = static_cast<RpClump *>(
-                        UnkResourceManager_800122D4::Instance()->GetData(1, s_stage->effectFile));
+                    effect.field_0x44 =
+                        static_cast<RpClump *>(UnkResourceManager_800122D4::Instance()->GetData(
+                            RESOURCE_STAGE_GADGET, s_stage->effectFile));
                     effect.field_0x40 = m_charInfo->m_position.y;
                     effect.field_0x34 = 1.0f;
                     effect.field_0x4A = 0;
@@ -382,7 +384,8 @@ void Coaster::UpdateBody(float dt) {
 
             UnkResourceRecord_80208848 *record =
                 fn_80208848(static_cast<UnkResource_80012700 *>(
-                                UnkResourceManager_800122D4::Instance()->GetData(1, "COASTER.BIN")),
+                                UnkResourceManager_800122D4::Instance()->GetData(
+                                    RESOURCE_STAGE_GADGET, "COASTER.BIN")),
                             1);
 
             if (record != 0) {
@@ -407,8 +410,9 @@ void Coaster::UpdateBody(float dt) {
                 if (s_stage->effectFile != 0) {
                     UnkEffectParams_8015F0B8 effect(m_charInfo, 0);
 
-                    effect.field_0x44 = static_cast<RpClump *>(
-                        UnkResourceManager_800122D4::Instance()->GetData(1, s_stage->effectFile));
+                    effect.field_0x44 =
+                        static_cast<RpClump *>(UnkResourceManager_800122D4::Instance()->GetData(
+                            RESOURCE_STAGE_GADGET, s_stage->effectFile));
                     effect.field_0x40 = m_charInfo->m_position.y;
                     effect.field_0x34 = 1.0f;
                     effect.field_0x4A = 0;
@@ -676,7 +680,8 @@ void Coaster::OnCommand(CharCommand &command) {
             }
 
             UnkResource_80012700 *resource = static_cast<UnkResource_80012700 *>(
-                UnkResourceManager_800122D4::Instance()->GetData(1, "COASTER.BIN"));
+                UnkResourceManager_800122D4::Instance()->GetData(RESOURCE_STAGE_GADGET,
+                                                                 "COASTER.BIN"));
             UnkResourceRecord_80208848 *record = fn_80208848(resource, 0);
 
             if (record != 0) {

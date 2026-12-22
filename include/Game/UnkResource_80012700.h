@@ -4,6 +4,7 @@
 #include <dolphin/types.h>
 #include <map>
 #include "Game/Singleton.h"
+#include "Game/UnkResourceKey.h"
 #include "rw/rwcore.h"
 #include "layout_check.h"
 

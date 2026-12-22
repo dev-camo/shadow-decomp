@@ -76,7 +76,7 @@ const int lbl_804C982C[3] = {6, 7, 8};
  * Its middle value is 90 degrees converted to radians, so it is probably a set of angles. */
 static Fn8040Vector3 s_effectAngles(0.0f, fn_8000AB90(90.0f), 0.0f);
 
-BkWormBase::BkWormBase() : EnemyWalkerCommon(8) {
+BkWormBase::BkWormBase() : EnemyWalkerCommon(ENEMY_BK_WORM) {
     m_enemy = this;
     fn_8017B788(0);
     field_0x5C = false;
@@ -125,7 +125,7 @@ void BkWormBase::fn_801A8020(AttackCallbackParam *param) {
 
 void BkWormBase::fn_801919C0() {
     UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();
-    int key = Enemy::field_0x24;
+    int key = m_resourceKey;
     unsigned int resourceId = resources->GetPackId(key, lbl_804C982C[m_setData.weaponType]);
     u32 resourceValue = resources->GetMotionId(key, 10);
     EnemyDispCommon::field_0x14 =
@@ -337,11 +337,11 @@ void BkWorm::fn_8019B360(UnkGadgetOwner_800C9CD0 *owner) {
 
 extern "C" void fn_80191D78() {
     UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();
-    resources->Register(15, new ResourceOneFile("enemy/BkWormData.one", false));
+    resources->Register(RESOURCE_BK_WORM, new ResourceOneFile("enemy/BkWormData.one", false));
 }
 
 extern "C" void fn_80191D50() {
-    UnkResourceManager_800122D4::Instance()->Remove(15);
+    UnkResourceManager_800122D4::Instance()->Remove(RESOURCE_BK_WORM);
 }
 
 void BkWorm::Create(UnkGadgetOwner_800C9CD0 *owner) {

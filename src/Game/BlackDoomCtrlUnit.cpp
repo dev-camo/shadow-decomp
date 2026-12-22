@@ -785,7 +785,7 @@ BlackDoomCtrlUnit_DispEye::BlackDoomCtrlUnit_DispEye(BlackDoomVarParam *param)
     : BossCtrlUnit(param), BlackDoomCtrlUnit(param), m_clump(0), m_frame(0), m_parameters(0) {
     field_0x4 = 3;
     RpClump *source =
-        static_cast<RpClump *>(UnkResourceManager_800122D4::Instance()->GetData(0x16, 6));
+        static_cast<RpClump *>(UnkResourceManager_800122D4::Instance()->GetData(RESOURCE_BOSS, 6));
     if (source != 0) {
         m_clump = fn_80457090(source);
     }
@@ -847,7 +847,7 @@ BlackDoomCtrlUnit_DispAura::BlackDoomCtrlUnit_DispAura(BlackDoomVarParam *param)
     : BossCtrlUnit(param), BlackDoomCtrlUnit(param), m_clump(0), m_motion(0), m_parameters(0) {
     field_0x4 = 3;
     RpClump *source =
-        static_cast<RpClump *>(UnkResourceManager_800122D4::Instance()->GetData(0x16, 7));
+        static_cast<RpClump *>(UnkResourceManager_800122D4::Instance()->GetData(RESOURCE_BOSS, 7));
     if (source != 0) {
         m_clump = fn_80457090(source);
     }

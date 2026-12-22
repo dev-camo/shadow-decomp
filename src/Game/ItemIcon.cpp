@@ -289,8 +289,9 @@ void UnkItemDisplay_8009B6A0::fn_80344E78(int playerIdx, int item, int count) {
 void UnkItemDisplay_8009B6A0::fn_80344DA0(int player, int type) {
     if (player >= 0 && player < 2 && type > -1 && type < 10) {
         if (s_dictionary == NULL) {
-            s_dictionary = static_cast<RwTexDictionary *>(
-                UnkResourceManager_800122D4::Instance()->GetData(0, s_dictionaryName));
+            s_dictionary =
+                static_cast<RwTexDictionary *>(UnkResourceManager_800122D4::Instance()->GetData(
+                    RESOURCE_COMMON_GADGET, s_dictionaryName));
             if (s_dictionary != NULL) {
                 for (int i = 0; i < 10; i++) {
                     RwTexture *texture = fn_8048CFFC(s_dictionary, s_textureNames[i]);

@@ -10,7 +10,7 @@
 class EnemyWalker : public EnemyWalkerCommon {
   public:
     /* The original (0x801AA774) passes kind on to EnemyWalkerCommon's constructor. */
-    EnemyWalker(int kind);
+    EnemyWalker(UnkEnemyKind kind);
     virtual ~EnemyWalker();
     virtual float fn_8017C5CC(int) = 0;
     virtual int fn_8017C5A8(int) = 0;

@@ -124,7 +124,7 @@ void BossCtrlUnit_PlayCameraMotion::Init(int motionId, float arg4, float arg5) {
     m_motion = 0;
     m_time = 0.0f;
 #endif
-    void *data = UnkResourceManager_800122D4::Instance()->GetData(0x16, motionId);
+    void *data = UnkResourceManager_800122D4::Instance()->GetData(RESOURCE_BOSS, motionId);
     if (data != 0) {
         m_motion = static_cast<UnkCameraMotion_80012510 *>(
             fn_80011CE8(static_cast<UnkCameraResource_80011CE8 *>(data), 2));
@@ -343,8 +343,8 @@ BossCtrlUnit_StageObject::BossCtrlUnit_StageObject(BossVarParam *param,
         m_parameters->SetAlpha(1.0f);
     }
 
-    RpClump *source =
-        static_cast<RpClump *>(UnkResourceManager_800122D4::Instance()->GetData(0x16, model));
+    RpClump *source = static_cast<RpClump *>(
+        UnkResourceManager_800122D4::Instance()->GetData(RESOURCE_BOSS, model));
     if (source != 0) {
         m_clumps[0] = fn_80457090(source);
     }
@@ -372,11 +372,11 @@ BossCtrlUnit_StageObject::BossCtrlUnit_StageObject(BossVarParam *param,
         fn_8048722C(frame);
         if (animation != 0) {
             RwTexDictionary *textures = static_cast<RwTexDictionary *>(
-                UnkResourceManager_800122D4::Instance()->GetData(0x16, 2));
+                UnkResourceManager_800122D4::Instance()->GetData(RESOURCE_BOSS, 2));
             if (textures != 0) {
                 fn_8048D0C4(textures);
                 UnkManagerNode_80013BC4 *node = static_cast<UnkManagerNode_80013BC4 *>(
-                    UnkResourceManager_800122D4::Instance()->GetData(0x16, animation));
+                    UnkResourceManager_800122D4::Instance()->GetData(RESOURCE_BOSS, animation));
                 fn_8004F9E8(UnkManagerSingleton_80013BC4::Instance(), m_clumps[0], node, animation,
                             true, 0);
             }
@@ -385,7 +385,7 @@ BossCtrlUnit_StageObject::BossCtrlUnit_StageObject(BossVarParam *param,
 
     if (secondModel != -1) {
         source = static_cast<RpClump *>(
-            UnkResourceManager_800122D4::Instance()->GetData(0x16, secondModel));
+            UnkResourceManager_800122D4::Instance()->GetData(RESOURCE_BOSS, secondModel));
         if (source != 0) {
             m_clumps[1] = fn_80457090(source);
         }

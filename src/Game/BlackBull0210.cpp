@@ -22,12 +22,12 @@
 
 extern "C" void fn_802333DC(void) {
     UnkResourceManager_800122D4::Instance()->Register(
-        0x16, new ResourceOneFile("enemy/boss/BlackBull0210One.one", false));
+        RESOURCE_BOSS, new ResourceOneFile("enemy/boss/BlackBull0210One.one", false));
     lbl_805F0240 = fn_801D2CA4(3);
 }
 
 extern "C" void fn_802333AC(void) {
-    UnkResourceManager_800122D4::Instance()->Remove(0x16);
+    UnkResourceManager_800122D4::Instance()->Remove(RESOURCE_BOSS);
     lbl_805F0240.reset();
 }
 

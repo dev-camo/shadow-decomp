@@ -462,8 +462,8 @@ void EnemyBaseAI::fn_8019DC9C(CharCommand &command) {
         if (model.get() != 0) {
             model->fn_802CD228();
             model->fn_802CD5AC()->fn_801A3A44();
-            if (fn_801A61E4(m_enemy->field_0x20) != 0) {
-                model->fn_802CD68C(fn_801A61E4(m_enemy->field_0x20), 30.0f);
+            if (fn_801A61E4(m_enemy->GetKind()) != 0) {
+                model->fn_802CD68C(fn_801A61E4(m_enemy->GetKind()), 30.0f);
                 model->fn_802CD588()->fn_801A4548(true);
                 model->fn_802CD5F0();
                 RwFrame *frame = model->fn_802CD5AC()->fn_801A3750();
@@ -480,7 +480,7 @@ void EnemyBaseAI::fn_8019DC9C(CharCommand &command) {
             }
             m_enemy->m_status->fn_801A8608(1);
             m_enemy->m_status->fn_801A84DC();
-            if (m_enemy->field_0x20 == 0) {
+            if (m_enemy->GetKind() == ENEMY_GUN_SOLDIER) {
                 m_enemy->m_set->fn_80187CB8();
             } else {
                 m_enemy->m_set->fn_8019B358();

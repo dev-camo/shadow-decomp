@@ -275,7 +275,7 @@ PierrotBall::PierrotBall(EggPierrot *owner)
                                 AttackCallback(boost::bind(&PierrotBall::fn_8028AF14, this, _1)));
         }
     }
-    m_model.fn_801A3CA4(m_owner->Enemy::field_0x24, 2, 0);
+    m_model.fn_801A3CA4(m_owner->m_resourceKey, 2, 0);
     fn_8028AE94(*fn_8017C690(m_owner), *fn_8017C684(m_owner));
     field_0x10 = fn_801E7128(boost::weak_ptr<CharInfo>(fn_8017D014(m_owner)), 0x40800);
 }
@@ -473,7 +473,7 @@ void PierrotBall::fn_8028AD78(const Fn8040Matrix34 &matrix) {
     }
 }
 
-EggPierrot::EggPierrot() : EnemyWalkerCommon(0xD) {
+EggPierrot::EggPierrot() : EnemyWalkerCommon(ENEMY_EGG_PIERROT) {
     m_enemy = this;
     fn_8019B4BC(&lbl_805F8418);
     field_0x2A4 = false;
@@ -541,7 +541,7 @@ void EggPierrot::fn_801A7FA0() {
 
 void EggPierrot::fn_801919C0() {
     UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();
-    int key = Enemy::field_0x24;
+    int key = m_resourceKey;
     unsigned int packId = resources->GetPackId(key, 7);
     unsigned int motionId = resources->GetMotionId(key, 8);
     static const Unk801A35ACEntry s_modelParts[1] = {
@@ -738,23 +738,26 @@ extern "C" void fn_80289818() {
     case 300:
     case 301:
         EggPierrot::s_variant = 1;
-        resources->Register(20, new ResourceOneFile("enemy/EggPierrotData_horror.one", false));
+        resources->Register(RESOURCE_EGG_PIERROT,
+                            new ResourceOneFile("enemy/EggPierrotData_horror.one", false));
         break;
     case 501:
     case 602:
         EggPierrot::s_variant = 2;
-        resources->Register(20, new ResourceOneFile("enemy/EggPierrotData_busou.one", false));
+        resources->Register(RESOURCE_EGG_PIERROT,
+                            new ResourceOneFile("enemy/EggPierrotData_busou.one", false));
         break;
     default:
         EggPierrot::s_variant = 0;
-        resources->Register(20, new ResourceOneFile("enemy/EggPierrotData_pierro.one", false));
+        resources->Register(RESOURCE_EGG_PIERROT,
+                            new ResourceOneFile("enemy/EggPierrotData_pierro.one", false));
         break;
     }
 }
 
 extern "C" void fn_802897E8() {
     EggPierrot::s_variant = -1;
-    UnkResourceManager_800122D4::Instance()->Remove(20);
+    UnkResourceManager_800122D4::Instance()->Remove(RESOURCE_EGG_PIERROT);
 }
 
 void EggPierrot::EggPierrotTask::Create(UnkGadgetOwner_800C9CD0 *owner) {

@@ -20,7 +20,7 @@ class EnemyWalkerCommon : public TEnemyCommonBase,
   public:
     /* The original (0x8018EE90) also creates the CollisionEffect with new and stores it at
      * 0x268. */
-    EnemyWalkerCommon(int kind);
+    EnemyWalkerCommon(UnkEnemyKind kind);
     virtual ~EnemyWalkerCommon();
     /* The original (0x8017CC7C) runs EnemyDispCommon's slot first; then, when status slot 0x40
      * returns false and field_0x268 holds an object, it passes dt to that object (0x80344528). */

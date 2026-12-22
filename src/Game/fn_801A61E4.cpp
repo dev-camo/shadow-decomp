@@ -151,88 +151,80 @@ EnemyParamCommon::EnemyParamCommon() : field_0x8(&lbl_805F5810) {}
 EnemyParamCommon::~EnemyParamCommon() {}
 
 int EnemyParamCommon::fn_8019B464() const {
-    return lbl_804CC260[m_enemy->field_0x20];
+    return lbl_804CC260[m_enemy->GetKind()];
 }
 
 const char *EnemyParamCommon::fn_8019B46C() const {
-    int kind = fn_801A642C(m_enemy);
-    return lbl_804CBF2C[kind][0];
+    return GetEnemyFileName(m_enemy->GetKind(), 0);
 }
 
 const char *EnemyParamCommon::fn_8019B474() const {
-    int kind = fn_801A642C(m_enemy);
-    return lbl_804CBF2C[kind][1];
+    return GetEnemyFileName(m_enemy->GetKind(), 1);
 }
 
 const char *EnemyParamCommon::fn_8019B47C() const {
-    int kind = fn_801A642C(m_enemy);
-    return lbl_804CBF2C[kind][2];
-}
-
-int fn_801A642C(const Enemy *enemy) {
-    return enemy->field_0x20;
+    return GetEnemyFileName(m_enemy->GetKind(), 2);
 }
 
 const char *EnemyParamCommon::fn_8019B484() const {
-    int kind = fn_801A642C(m_enemy);
-    return lbl_804CBF2C[kind][3];
+    return GetEnemyFileName(m_enemy->GetKind(), 3);
 }
 
 int EnemyParamCommon::fn_8019B4B4() const {
-    return fn_801A04C0(m_enemy->field_0x20);
+    return fn_801A04C0(m_enemy->GetKind());
 }
 
 int EnemyParamCommon::fn_80192B58() const {
-    return lbl_804CC29C[m_enemy->field_0x20];
+    return lbl_804CC29C[m_enemy->GetKind()];
 }
 
 const float *EnemyParamCommon::fn_8019B48C() const {
-    return lbl_804CC2BC[m_enemy->field_0x20];
+    return lbl_804CC2BC[m_enemy->GetKind()];
 }
 
 float EnemyParamCommon::fn_80181F04() const {
-    return lbl_804CC424[m_enemy->field_0x20][0];
+    return lbl_804CC424[m_enemy->GetKind()][0];
 }
 
 float EnemyParamCommon::fn_8019B494() const {
-    return lbl_804CC424[m_enemy->field_0x20][1];
+    return lbl_804CC424[m_enemy->GetKind()][1];
 }
 
 float EnemyParamCommon::fn_8019B49C() const {
-    return lbl_804CC424[m_enemy->field_0x20][2];
+    return lbl_804CC424[m_enemy->GetKind()][2];
 }
 
 float EnemyParamCommon::fn_8019B4A4() const {
-    return lbl_804CC424[m_enemy->field_0x20][3];
+    return lbl_804CC424[m_enemy->GetKind()][3];
 }
 
 float EnemyParamCommon::fn_8019B4AC() const {
-    return lbl_804CC424[m_enemy->field_0x20][0];
+    return lbl_804CC424[m_enemy->GetKind()][0];
 }
 
 float EnemyParamCommon::fn_8019AD04() const {
-    return lbl_804CC424[m_enemy->field_0x20][5];
+    return lbl_804CC424[m_enemy->GetKind()][5];
 }
 
 float EnemyParamCommon::fn_8019B4E0() const {
-    return lbl_804CC424[m_enemy->field_0x20][6];
+    return lbl_804CC424[m_enemy->GetKind()][6];
 }
 
 float EnemyParamCommon::fn_8019B4E8() const {
-    return lbl_804CC5C8[m_enemy->field_0x20];
+    return lbl_804CC5C8[m_enemy->GetKind()];
 }
 
 const float *EnemyParamCommon::fn_8019B4F0() const {
-    return lbl_804CC604[m_enemy->field_0x20];
+    return lbl_804CC604[m_enemy->GetKind()];
 }
 
 const UnkEnemyParaEntry_801A6230 *EnemyParamCommon::fn_8019B4F8() const {
-    return lbl_8053AA40[m_enemy->field_0x20];
+    return lbl_8053AA40[m_enemy->GetKind()];
 }
 
-unsigned short fn_801A61E4(int kind) {
-    if (kind == 14) {
-        return UnkResourceManager_800122D4::Instance()->GetMotionId(21, 7);
+unsigned short fn_801A61E4(UnkEnemyKind kind) {
+    if (kind == ENEMY_EGG_SHADOW_ANDROID) {
+        return UnkResourceManager_800122D4::Instance()->GetMotionId(RESOURCE_EGG_SHADOW_ANDROID, 7);
     }
     return lbl_804CC7D0[kind];
 }

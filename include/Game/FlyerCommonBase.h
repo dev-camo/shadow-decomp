@@ -30,7 +30,7 @@ class FlyerCommonBase : public EnemyFlyerCommon {
   public:
     /* Defined in the class: the original's copy (0x80190800, USA) is among the inline copies in
      * BkWingLarge's file. */
-    FlyerCommonBase(int kind) : EnemyFlyerCommon(kind), field_0x30C(0) {
+    FlyerCommonBase(UnkEnemyKind kind) : EnemyFlyerCommon(kind), field_0x30C(0) {
         field_0x2D8 = 0;
         field_0x2DC = 0.0f;
         field_0x2E0 = 0.0f;

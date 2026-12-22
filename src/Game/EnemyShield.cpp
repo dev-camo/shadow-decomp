@@ -71,15 +71,9 @@ UnkEnemyShieldState_801A7478::UnkEnemyShieldState_801A7478(Enemy *owner)
 
 /* Loads the shield model and attaches it to the owner's frame id (requires non-null
  * m_owner->m_display when m_owner is non-null). */
-/* Matching workaround: the named key and this setting keep the load of the owner's resource
- * key in r0 before the model call, leaving parts in r4 across the null check. Either change
- * alone puts the load in r4 before register allocation and changes 11 words. Applying the
- * setting to the file changes two Boost constructors. Revisit if the original key access
- * or compiler settings are recovered. */
-#pragma opt_dead_assignments off
 void UnkEnemyShieldState_801A7478::fn_801A7D90(const Unk801A35ACDescriptor &parts, int id) {
     if (m_owner != 0) {
-        int resourceKey = m_owner->field_0x24;
+        UnkResourceKey resourceKey = m_owner->m_resourceKey;
         m_model.fn_801A3CE4(resourceKey, parts, 0);
         Unk801A35AC *dispModel = m_owner->m_display->fn_8019B3B4();
         if (dispModel != 0) {
@@ -90,7 +84,6 @@ void UnkEnemyShieldState_801A7478::fn_801A7D90(const Unk801A35ACDescriptor &part
         }
     }
 }
-#pragma opt_dead_assignments reset
 
 void UnkEnemyShieldState_801A7478::fn_801A7CD8(float dt) {
     switch (m_state) {

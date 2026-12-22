@@ -54,12 +54,12 @@ void BkLarvaGenerator::Create(UnkGadgetOwner_800C9CD0 *owner) {
 }
 
 extern "C" void fn_80189504() {
-    UnkResourceManager_800122D4::Instance()->Remove(0x10);
+    UnkResourceManager_800122D4::Instance()->Remove(RESOURCE_BK_LARVA);
 }
 
 extern "C" void fn_8018952C() {
     UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();
-    resources->Register(0x10, new ResourceOneFile("enemy/BkLarvaData.one", false));
+    resources->Register(RESOURCE_BK_LARVA, new ResourceOneFile("enemy/BkLarvaData.one", false));
 }
 
 static const char *s_appearTypeLabels[2] = {
@@ -157,8 +157,8 @@ BkLarvaGenerator::BkLarvaGenerator(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
     field_0x138 = 0;
     if (s_count == 0) {
         UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();
-        unsigned int pack = resources->GetPackId(0x10, 4);
-        u16 motion = resources->GetMotionId(0x10, 5);
+        unsigned int pack = resources->GetPackId(RESOURCE_BK_LARVA, 4);
+        u16 motion = resources->GetMotionId(RESOURCE_BK_LARVA, 5);
         for (int i = 0; i < 5; i++) {
             _stMtnPlayWork *work = fn_8041B908(pack, 1);
             if (work != 0) {
@@ -212,7 +212,8 @@ void BkLarvaGenerator::UpdateBody(float dt) {
     fn_80189A4C();
     switch (field_0x84) {
     case STATE_WAIT_RESOURCES:
-        if (UnkResourceManager_800122D4::Instance()->GetLoadState(0x10) == 3 && fn_80177CF8()) {
+        if (UnkResourceManager_800122D4::Instance()->GetLoadState(RESOURCE_BK_LARVA) == 3 &&
+            fn_80177CF8()) {
             Fn8040Vector3 position;
             fn_800C9F14(m_owner, &position);
             field_0x2C =
@@ -282,7 +283,7 @@ void BkLarva::fn_8018B12C(float dt) {
     m_charInfo->m_position += m_charInfo->field_0x9C;
     fn_8040CE60(&m_charInfo->field_0x9C);
     if (field_0x98) {
-        m_charInfo->field_0x18.y -= lbl_804CC424[9][6] * dt;
+        m_charInfo->field_0x18.y -= lbl_804CC424[ENEMY_BK_LARVA][6] * dt;
     }
     if (!m_generator->m_boundary.fn_801A69A0(m_charInfo->m_position)) {
         m_charInfo->m_position = previous;
@@ -414,8 +415,8 @@ void BkLarva::fn_8018A6D0(CharCommand &command) {
     case 0x14: {
         VacuumCommand &vacuum = static_cast<VacuumCommand &>(command);
         UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();
-        unsigned int packId = resources->GetPackId(0x10, 4);
-        u32 motionId = resources->GetMotionId(0x10, 5);
+        unsigned int packId = resources->GetPackId(RESOURCE_BK_LARVA, 4);
+        u32 motionId = resources->GetMotionId(RESOURCE_BK_LARVA, 5);
         boost::shared_ptr<EnemyRender> model =
             fn_802CDB08(0x10, Unk801A35ACDescriptor(s_vacuumModelParts, 1), packId, motionId);
         if (model) {
@@ -475,8 +476,8 @@ void BkLarva::fn_8018A41C(SonicteamUSA::System::CharaColli::AttackCallbackParam 
     if (m_generator->m_up.y > 0.8f) {
         velocity = param.field_0x34;
         velocity.y = 0.0f;
-        fn_8040CE38(&velocity, lbl_804CC604[9][0]);
-        velocity.y = 0.5f * (lbl_804CC424[9][6] * lbl_804CC604[9][1]);
+        fn_8040CE38(&velocity, lbl_804CC604[ENEMY_BK_LARVA][0]);
+        velocity.y = 0.5f * (lbl_804CC424[ENEMY_BK_LARVA][6] * lbl_804CC604[ENEMY_BK_LARVA][1]);
     } else if (m_generator->m_up.y >= -0.001f) {
         velocity = m_generator->m_up;
         fn_8040CE38(&velocity, 20.0f);

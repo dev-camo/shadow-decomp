@@ -242,8 +242,8 @@ const char *GunSoldier::s_name = "GunSoldier";
 STemporaryData::~STemporaryData() {}
 
 GunSoldierBase::GunSoldierBase()
-    : SoldierCommonBase(0), m_weapon(0), field_0x354(false), field_0x355(false), field_0x356(false),
-      field_0x357(false), field_0x358(false) {
+    : SoldierCommonBase(ENEMY_GUN_SOLDIER), m_weapon(0), field_0x354(false), field_0x355(false),
+      field_0x356(false), field_0x357(false), field_0x358(false) {
     m_enemy = this;
     fn_8019B4BC(&lbl_805F5600);
     field_0x344 = 0;
@@ -375,7 +375,7 @@ void GunSoldierBase::fn_801A7FA0() {
 void GunSoldierBase::fn_801919C0() {
     Unk801A35ACEntry parts[2] = {{4, -1}, {3, 30}};
     UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();
-    int key = Enemy::field_0x24;
+    int key = m_resourceKey;
     unsigned int resourceId = resources->GetPackId(key, 7);
     u32 resourceValue = resources->GetMotionId(key, 8);
     EnemyDispCommon::field_0x14 =
@@ -912,11 +912,11 @@ extern "C" void fn_80196B04() {
     char path[0x20];
     sprintf(path, "enemy/GunSoldierData_%s.one", s_stageNames[fn_801A2064()]);
     UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();
-    resources->Register(7, new ResourceOneFile(path, false));
+    resources->Register(RESOURCE_GUN_SOLDIER, new ResourceOneFile(path, false));
 }
 
 extern "C" void fn_80196ADC() {
-    UnkResourceManager_800122D4::Instance()->Remove(7);
+    UnkResourceManager_800122D4::Instance()->Remove(RESOURCE_GUN_SOLDIER);
 }
 
 void GunSoldier::Create(UnkGadgetOwner_800C9CD0 *owner) {

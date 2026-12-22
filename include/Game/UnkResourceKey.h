@@ -1,0 +1,32 @@
+#ifndef GAME_UNKRESOURCEKEY_H
+#define GAME_UNKRESOURCEKEY_H
+
+/* The fixed keys of UnkResourceManager_800122D4, named after the file that the game registers under
+ * each (type and enumerator names inferred; no use of 4 or 5 is known). The manager also gives out
+ * keys of its own, so its functions take an int. The original has an enum here: EnemyShield's
+ * fn_801A7D90 keeps an enemy's key in a variable that GC/2.7 leaves alone only for an enum. */
+enum UnkResourceKey {
+    RESOURCE_COMMON_GADGET = 0, /* stg_cmn_gdt.one */
+    RESOURCE_STAGE_GADGET,      /* the stage's own gadget file */
+    RESOURCE_WEAPON,            /* common/WeaponResource.one */
+    RESOURCE_VEHICLE,           /* common/vehicleResource.one */
+    RESOURCE_ENEMY_PATH = 6,    /* enemy/EnemyPath.one */
+    RESOURCE_GUN_SOLDIER,       /* the enemies in the order of UnkEnemyKind */
+    RESOURCE_GUN_BEETLE,
+    RESOURCE_GUN_BIGFOOT,
+    RESOURCE_GUN_ROBOT,
+    RESOURCE_BK_GIANT,
+    RESOURCE_BK_SOLDIER,
+    RESOURCE_BK_WING_LARGE,
+    RESOURCE_BK_WING_SMALL,
+    RESOURCE_BK_WORM,
+    RESOURCE_BK_LARVA,
+    RESOURCE_BK_CHAOS,
+    RESOURCE_BK_NINJA,
+    RESOURCE_EGG_PAWN,
+    RESOURCE_EGG_PIERROT,
+    RESOURCE_EGG_SHADOW_ANDROID,
+    RESOURCE_BOSS /* the stage's boss */
+};
+
+#endif

@@ -349,8 +349,8 @@ void UnkObject_8034808C::Show() {
 void UnkObject_8034808C::Load() {
     UnkResourceManager_800122D4 *manager = UnkResourceManager_800122D4::Instance();
     UnkManager_8003A840 *worlds = UnkManager_8003A840::Instance();
-    m_motion = fn_8041B908(manager->GetPackId(3, 5), 1);
-    RpClump *clump = static_cast<RpClump *>(manager->GetData(3, 0x18));
+    m_motion = fn_8041B908(manager->GetPackId(RESOURCE_VEHICLE, 5), 1);
+    RpClump *clump = static_cast<RpClump *>(manager->GetData(RESOURCE_VEHICLE, 0x18));
     if (m_motion != 0 && clump != 0) {
         clump = fn_80457090(clump);
         fn_80038C84(clump);

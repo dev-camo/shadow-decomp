@@ -196,7 +196,8 @@ void Controller::Update(float dt) {
 
     switch (m_state) {
     case STATE_LOADING:
-        if (UnkResourceManager_800122D4::Instance()->GetLoadState(1) == 3 && fn_80177CF8() == 1) {
+        if (UnkResourceManager_800122D4::Instance()->GetLoadState(RESOURCE_STAGE_GADGET) == 3 &&
+            fn_80177CF8() == 1) {
             m_object->Initialize();
             m_state = STATE_MOVING;
             m_pathControl = new UnkPathControl_80322450();

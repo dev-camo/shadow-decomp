@@ -60,11 +60,11 @@ SlotSwitch::SlotSwitch(EggLastMech *mech, int index)
     field_0x0 = 0;
 
     UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();
-    unsigned int packId = resources->GetPackId(0x16, 0x10);
-    unsigned int motionId = resources->GetMotionId(0x16, 0x19);
+    unsigned int packId = resources->GetPackId(RESOURCE_BOSS, 0x10);
+    unsigned int motionId = resources->GetMotionId(RESOURCE_BOSS, 0x19);
     field_0x18 = fn_802CDB08(0x16, Unk801A35ACDescriptor(s_parts, 1), packId, motionId);
     field_0x18->fn_802CD638(1.0f);
-    field_0x40 = static_cast<RpClump *>(resources->GetData(0x16, s_modelFiles[m_index]));
+    field_0x40 = static_cast<RpClump *>(resources->GetData(RESOURCE_BOSS, s_modelFiles[m_index]));
 
     field_0x28 = fn_801E72DC(0x400);
     field_0x28->SetFacingLimit(std::cos(fn_8000AB90(80.0f)));

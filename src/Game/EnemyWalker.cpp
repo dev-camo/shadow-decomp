@@ -3,7 +3,7 @@
  * emits functions last-defined first). */
 #include "Game/EnemyWalker.h"
 
-EnemyWalker::EnemyWalker(int kind) : EnemyWalkerCommon(kind) {
+EnemyWalker::EnemyWalker(UnkEnemyKind kind) : EnemyWalkerCommon(kind) {
     m_enemy = this;
 }
 

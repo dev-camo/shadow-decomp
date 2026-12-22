@@ -46,7 +46,7 @@ SetSuperComputer::SetSuperComputer(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
     CopyFromOwner(owner);
     m_model = fn_8015F800(1, s_modelFile);
     m_resource = static_cast<UnkResource_80012700 *>(
-        UnkResourceManager_800122D4::Instance()->GetData(1, s_modelFile));
+        UnkResourceManager_800122D4::Instance()->GetData(RESOURCE_STAGE_GADGET, s_modelFile));
     m_crashInfo = GadgetBuilder::fn_80208978(m_resource, 0);
     m_model->fn_801629D8(m_crashInfo->fn_802087D8(), 0);
     m_model->fn_80161F08(m_crashInfo->fn_802087BC(), boost::weak_ptr<CharInfo>(m_charInfo));
@@ -280,8 +280,9 @@ void SetSuperComputer::StartCrashEffect() {
         const UnkCrashEntry_802086C0 *entry = m_crashInfo->fn_802086C0();
 
         if (entry != 0) {
-            RpClump *clump = static_cast<RpClump *>(
-                UnkResourceManager_800122D4::Instance()->GetData(1, entry->fileName));
+            RpClump *clump =
+                static_cast<RpClump *>(UnkResourceManager_800122D4::Instance()->GetData(
+                    RESOURCE_STAGE_GADGET, entry->fileName));
 
             if (clump != 0) {
                 UnkEffectParams_8015F0B8 parameters(m_charInfo, 0);

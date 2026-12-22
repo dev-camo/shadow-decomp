@@ -871,7 +871,7 @@ HeavyDogCtrlUnit_DispCanopy::HeavyDogCtrlUnit_DispCanopy(HeavyDogVarParam *param
 #endif
 
     RpClump *source = static_cast<RpClump *>(
-        UnkResourceManager_800122D4::Instance()->GetData(0x16, resourceIndex));
+        UnkResourceManager_800122D4::Instance()->GetData(RESOURCE_BOSS, resourceIndex));
     if (source != 0) {
         m_clump = fn_80457090(source);
     }
@@ -922,7 +922,7 @@ HeavyDogCtrlUnit_DispEnergy::HeavyDogCtrlUnit_DispEnergy(HeavyDogVarParam *param
 #endif
 
     RpClump *source = static_cast<RpClump *>(
-        UnkResourceManager_800122D4::Instance()->GetData(0x16, resourceIndex));
+        UnkResourceManager_800122D4::Instance()->GetData(RESOURCE_BOSS, resourceIndex));
     if (source != 0) {
         m_clump = fn_80457090(source);
     }

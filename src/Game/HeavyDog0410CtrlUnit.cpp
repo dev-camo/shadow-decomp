@@ -83,11 +83,12 @@ HeavyDog0410CtrlUnit_Mine::HeavyDog0410CtrlUnit_Mine(HeavyDog0410VarParam *param
     m_time = 0.0f;
 
     RpClump *source =
-        static_cast<RpClump *>(UnkResourceManager_800122D4::Instance()->GetData(0x16, 8));
+        static_cast<RpClump *>(UnkResourceManager_800122D4::Instance()->GetData(RESOURCE_BOSS, 8));
     if (source != 0) {
         m_clumps[0] = fn_80457090(source);
     }
-    source = static_cast<RpClump *>(UnkResourceManager_800122D4::Instance()->GetData(0x16, 9));
+    source =
+        static_cast<RpClump *>(UnkResourceManager_800122D4::Instance()->GetData(RESOURCE_BOSS, 9));
     if (source != 0) {
         m_clumps[1] = fn_80457090(source);
     }

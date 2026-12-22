@@ -192,11 +192,13 @@ void Belt::fn_8029D83C() {
 }
 
 EggShadowAndroid::EggShadowAndroid()
-    : EnemyWalkerCommon(14), field_0x2A4(NULL), field_0x2A8(false), field_0x324(false) {
+    : EnemyWalkerCommon(ENEMY_EGG_SHADOW_ANDROID), field_0x2A4(NULL), field_0x2A8(false),
+      field_0x324(false) {
     m_enemy = this;
     field_0x29C = 0;
     field_0x2A0 = fn_8040EA90(5) + 2;
-    unsigned int motion = UnkResourceManager_800122D4::Instance()->GetMotionId(21, 7);
+    unsigned int motion =
+        UnkResourceManager_800122D4::Instance()->GetMotionId(RESOURCE_EGG_SHADOW_ANDROID, 7);
     lbl_805EB588[0].field_0x0 = motion + 2;
     lbl_805EB590[0].field_0x0 = motion + 1;
     fn_8019B4BC(&lbl_805EB598);
@@ -244,11 +246,16 @@ void EggShadowAndroid::fn_801A7FA0() {
 
 void EggShadowAndroid::fn_801919C0() {
     UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();
-    unsigned int packId = resources->GetPackId(m_enemy->field_0x24, 5);
+    /* Matching workaround: the first call takes the key from a local. Reading the member in both
+     * calls gives this, resources and packId each other's registers (eight words). A getter that
+     * returns the enum gives the original's code at both uses, but no copy of one is known. Revisit
+     * if one is found. */
+    const UnkResourceKey key = m_enemy->m_resourceKey;
+    unsigned int packId = resources->GetPackId(key, 5);
     int shadowKey = UnkManager_80078C88Singleton::Instance()->GetResourceKey(12);
     unsigned int motionId = resources->GetMotionId(shadowKey, "SHADOW.MTP");
-    EnemyDispCommon::field_0x14 =
-        fn_802CDB08(m_enemy->field_0x24, Unk801A35ACDescriptor(lbl_805F8670, 1), packId, motionId);
+    EnemyDispCommon::field_0x14 = fn_802CDB08(
+        m_enemy->m_resourceKey, Unk801A35ACDescriptor(lbl_805F8670, 1), packId, motionId);
 }
 
 void EggShadowAndroid::fn_8019B3A0() {
@@ -516,11 +523,12 @@ extern "C" const char *fn_8029C2D4(UnkParamCursor_800CBC20 *cursor) {
 
 extern "C" void fn_8029C274() {
     UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();
-    resources->Register(21, new ResourceOneFile("enemy/EggShadowAndroidData.one", false));
+    resources->Register(RESOURCE_EGG_SHADOW_ANDROID,
+                        new ResourceOneFile("enemy/EggShadowAndroidData.one", false));
 }
 
 extern "C" void fn_8029C24C() {
-    UnkResourceManager_800122D4::Instance()->Remove(21);
+    UnkResourceManager_800122D4::Instance()->Remove(RESOURCE_EGG_SHADOW_ANDROID);
 }
 
 void EggShadowAndroid::EggShadowAndroidTask::Create(UnkGadgetOwner_800C9CD0 *owner) {

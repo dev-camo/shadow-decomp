@@ -155,7 +155,7 @@ void UnkGunBeetleWeapon_80194C84::Update(float dt) {
 UnkGunBeetleSetData_801949C0::UnkGunBeetleSetData_801949C0()
     : bodyType(0), weaponType(0), sparkDischarge(2.0f), sparkWait(2.0f) {}
 
-GunBeetleBase::GunBeetleBase() : FlyerCommonBase(1), m_weapon(0) {
+GunBeetleBase::GunBeetleBase() : FlyerCommonBase(ENEMY_GUN_BEETLE), m_weapon(0) {
     m_enemy = this;
     fn_8019B4BC(&lbl_805F5470);
     m_status->fn_8017B788(0);
@@ -218,7 +218,7 @@ void GunBeetleBase::fn_801A84DC() {
 
 void GunBeetleBase::fn_801919C0() {
     UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();
-    int key = Enemy::field_0x24;
+    int key = m_resourceKey;
     unsigned int resourceId = resources->GetPackId(key, 9);
     u32 resourceValue = resources->GetMotionId(key, 12);
     EnemyDispCommon::field_0x14 = fn_802CDB08(
@@ -399,11 +399,11 @@ GunBeetle::~GunBeetle() {}
 
 extern "C" void fn_80193AA0() {
     UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();
-    resources->Register(8, new ResourceOneFile("enemy/GunBeetleData.one", false));
+    resources->Register(RESOURCE_GUN_BEETLE, new ResourceOneFile("enemy/GunBeetleData.one", false));
 }
 
 extern "C" void fn_80193A78() {
-    UnkResourceManager_800122D4::Instance()->Remove(8);
+    UnkResourceManager_800122D4::Instance()->Remove(RESOURCE_GUN_BEETLE);
 }
 
 void GunBeetle::Create(UnkGadgetOwner_800C9CD0 *owner) {

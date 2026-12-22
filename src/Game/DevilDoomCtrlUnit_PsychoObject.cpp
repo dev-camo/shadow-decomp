@@ -410,7 +410,7 @@ DevilDoomCtrlUnit_PsychoObject::DevilDoomCtrlUnit_PsychoObject(DevilDoomVarParam
         }
 
         RpClump *source = static_cast<RpClump *>(UnkResourceManager_800122D4::Instance()->GetData(
-            0x16, s_kinds[m_link.m_kind].m_models[i]));
+            RESOURCE_BOSS, s_kinds[m_link.m_kind].m_models[i]));
         if (source != 0) {
             m_clumps[i] = fn_80457090(source);
         }
@@ -497,7 +497,7 @@ bool DevilDoomCtrlUnit_PsychoObject::Update(float arg) {
             m_devilDoomParam->m_params.field_0x40;
 
         void *collision = UnkResourceManager_800122D4::Instance()->GetData(
-            0x16, s_kinds[m_link.m_kind].m_collision);
+            RESOURCE_BOSS, s_kinds[m_link.m_kind].m_collision);
         if (collision != 0) {
             UnkWorld_80021B08 *world = WorldSingleton::Instance();
             m_probe = fn_800C86A8(world, collision, &m_position, &m_rotation, 0, 4, 0,
@@ -616,7 +616,7 @@ bool DevilDoomCtrlUnit_PsychoObject::Update(float arg) {
         if (s_kinds[m_link.m_kind].m_crashModel != -1) {
             RpClump *clump =
                 static_cast<RpClump *>(UnkResourceManager_800122D4::Instance()->GetData(
-                    0x16, s_kinds[m_link.m_kind].m_crashModel));
+                    RESOURCE_BOSS, s_kinds[m_link.m_kind].m_crashModel));
             if (clump != 0) {
                 UnkEffectParams_8015F0B8 effect(
                     boost::shared_ptr<CharInfo>(m_devilDoomParam->m_charInfo), 0);
