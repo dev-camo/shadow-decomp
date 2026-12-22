@@ -109,15 +109,15 @@ bool TStageInitalizeTask::fn_80176FE8(bool spawnPlayers) {
             const UnkRecord_80176C3C *record =
                 UnkObject_800B74B4::Instance()->FindRecord(lbl_8057D6A0.field_0xA8.field_0x0);
             if ((record->field_0x8 & 4) == 0) {
-                fn_800AD298(0xE, 0, 0);
+                fn_800AD298(CHARACTER_SHADOW, 0, 0);
             } else {
-                s32 char0 = lbl_8057D6A0.field_0xCC.field_0x70[0];
-                s32 char1 = lbl_8057D6A0.field_0xCC.field_0x70[1];
-                if (char0 > 0x13 || char0 < 0xE) {
-                    char0 = 0xE;
+                UnkCharacterId char0 = lbl_8057D6A0.field_0xCC.characters[0];
+                UnkCharacterId char1 = lbl_8057D6A0.field_0xCC.characters[1];
+                if (char0 > CHARACTER_2P_CANNON_GREEN || char0 < CHARACTER_SHADOW) {
+                    char0 = CHARACTER_SHADOW;
                 }
-                if (char1 > 0x13 || char1 < 0xE) {
-                    char1 = 0xE;
+                if (char1 > CHARACTER_2P_CANNON_GREEN || char1 < CHARACTER_SHADOW) {
+                    char1 = CHARACTER_SHADOW;
                 }
                 fn_800AD298(char0, 0, 0);
                 fn_800AD298(char1, 1, 1);

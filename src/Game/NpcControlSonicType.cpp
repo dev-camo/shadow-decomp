@@ -3,14 +3,9 @@
  * Implements the Sonic-style NPC control (follow, target acquisition, jump-and-attack helpers)
  * and the float clamp/min/max helpers whose first out-of-line copies land here.
  *
- * NonMatching residual (pinned objdiff-cli report, identical across GUPE8P/GUPJ8P/GUPP8P):
- *   86/87 functions at 100.00% (10,768/11,788 code bytes; 99.98% fuzzy match):
- *   - NpcSonicType::fn_8006E984 (99.76%, 1,020 B, 255/255 insns): 6-word r3/r4 register swap on
- *     lbl_804F1834[m_npc->field_0x64].field_0x8 (same known tie as PlayerBehaviorJumpDash.cpp).
- *   Whole-object sizes (USA): .text 0x3AC0 vs 0x2E0C (extra discarded weak template/inline copies
- *   from included headers), .rodata 0x22A vs 0x170, .data 0x140 vs 0x98, .bss 0x1C vs 0x20,
- *   .sdata 0x8C vs 0x58, .sbss 0x11 vs 0x10, .sdata2 0x89 vs 0x80 (extra discarded weak RTTI/vtbl
- *   and singleton metadata from included headers). */
+ * All 87 functions match. The file is not linked from source yet because six of them stand at
+ * other places in the original: fn_8006F8D0 directly after NpcSonicType::Update, and five functions
+ * of UnkFloatList_8006FC34 and its vector after NpcSonicType's constructor. */
 #include "Game/NpcControlSonicType.h"
 #include "Game/MinMax.h"
 #include "Game/Npc.h"
@@ -324,7 +319,8 @@ void NpcSonicType::fn_8006F494(float dt) {
                 kind = 2;
             }
         } else if (flags & 0x70000) {
-            if (m_npc->field_0x64 != 9 && UnkManager_8006F754::Instance()->field_0xC &&
+            if (m_npc->m_character != CHARACTER_MARIA &&
+                UnkManager_8006F754::Instance()->field_0xC &&
                 fn_8020D2A8(m_npc->fn_80073A08()) != 1) {
                 if (fn_8040D180(target->fn_801E73EC(&m_npc->m_position), m_npc->m_position) <
                     10000.0f) {
@@ -470,12 +466,12 @@ void NpcSonicType::fn_8006E984(float) {
         if (m_attackJump != NULL) {
             break;
         }
-        if (m_npc->field_0xA0.Test(2) && lbl_804F1834[m_npc->field_0x64].field_0x8 != 0) {
+        if (m_npc->field_0xA0.Test(2) && lbl_804F1834[m_npc->GetCharacter()].field_0x8 != 0) {
             new AttackJump(&m_attackJump, m_npc, m_target, -1.0f, true);
         }
         if (m_npc->field_0x22C->fn_800A7EEC(1) || m_npc->field_0x22C->fn_800A7EEC(3) ||
             m_npc->field_0x22C->fn_800A7EEC(0)) {
-            if (m_npc->field_0x64 == 9 || fn_8040EE90() < 0.5f) {
+            if (m_npc->m_character == CHARACTER_MARIA || fn_8040EE90() < 0.5f) {
                 m_flags.Set(3);
             } else {
                 m_flags.Reset(3);
@@ -485,7 +481,7 @@ void NpcSonicType::fn_8006E984(float) {
         break;
     case 2:
         if (m_flags.Test(2)) {
-            if (horizDist < 70.0f && lbl_804F1834[m_npc->field_0x64].field_0x8 != 0) {
+            if (horizDist < 70.0f && lbl_804F1834[m_npc->GetCharacter()].field_0x8 != 0) {
                 new AttackJump(&m_attackJump, m_npc, m_target, -1.0f, true);
                 m_state = 1;
             } else if (m_flags.Test(3)) {

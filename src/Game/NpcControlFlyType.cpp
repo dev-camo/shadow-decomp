@@ -77,9 +77,9 @@ const char *NpcFlyType::s_name = "NpcFlyType";
 NpcFlyType::NpcFlyType(const boost::shared_ptr<PlayerBase> &player)
     : ControlBase(player, s_name, 2) {
     m_npc = boost::dynamic_pointer_cast<Npc>(m_player);
-    m_radius = lbl_804F1834[m_player->field_0x64].field_0xC;
-    m_height = lbl_804F1834[m_player->field_0x64].field_0x10;
-    m_sideDistance = lbl_804F1834[m_player->field_0x64].field_0x14;
+    m_radius = lbl_804F1834[m_player->GetCharacter()].field_0xC;
+    m_height = lbl_804F1834[m_player->GetCharacter()].field_0x10;
+    m_sideDistance = lbl_804F1834[m_player->GetCharacter()].field_0x14;
 }
 
 NpcFlyType::~NpcFlyType() {}

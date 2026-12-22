@@ -61,7 +61,7 @@ boost::shared_ptr<Npc> NpcVector::Create() {
     return npc;
 }
 
-NpcVector::NpcVector() : Npc(2, 7, s_name, 2) {
+NpcVector::NpcVector() : Npc(2, CHARACTER_VECTOR, s_name, 2) {
     field_0x274 = s_startValue;
     fn_80073820(s_startValue);
 }

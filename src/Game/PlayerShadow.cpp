@@ -44,14 +44,14 @@ const float s_initialField0x274 = UnkStartupFloat_800E2570(5.0f).value;
 
 namespace Player {
 
-boost::shared_ptr<Player> PlayerShadow::Create(int charId) {
+boost::shared_ptr<Player> PlayerShadow::Create(UnkCharacterId charId) {
     boost::shared_ptr<Player> player = boost::shared_ptr<Player>(new PlayerShadow(charId));
     player->field_0x260 = player;
     player->fn_80079AB0();
     return player;
 }
 
-PlayerShadow::PlayerShadow(int charId) : Player(charId, fn_802285D4(charId)) {
+PlayerShadow::PlayerShadow(UnkCharacterId charId) : Player(charId, fn_802285D4(charId)) {
     fn_800AD3A8(charId);
     field_0x274 = s_initialField0x274;
     field_0x60 = &lbl_8057D6A0.field_0xC.field_0xC;
@@ -60,7 +60,7 @@ PlayerShadow::PlayerShadow(int charId) : Player(charId, fn_802285D4(charId)) {
 
 PlayerShadow::~PlayerShadow() {
     fn_8033A8F0();
-    fn_800AD358(field_0x64);
+    fn_800AD358(m_character);
 }
 
 void PlayerShadow::fn_80079AB0() {
@@ -87,8 +87,8 @@ void PlayerShadow::fn_80079AB0() {
     resources.field_0x68 = Shadow::UnkResourceKey_800B0D3C(commonResKey, 0x1B);
     resources.field_0x70 = Shadow::UnkResourceKey_800B0D3C(commonResKey, 0x1A);
 
-    switch (field_0x64) {
-    case 0xF:
+    switch (m_character) {
+    case CHARACTER_2P_YELLOW:
         resources.field_0x0 = Shadow::UnkResourceKey_800B0D3C(charResKey, 2);
         resources.field_0x8[0] = Shadow::UnkResourceKey_800B0D3C(charResKey, 5);
         resources.field_0x8[1] = Shadow::UnkResourceKey_800B0D3C(charResKey, 6);
@@ -100,28 +100,28 @@ void PlayerShadow::fn_80079AB0() {
         resources.field_0x30[3] = Shadow::UnkResourceKey_800B0D3C(charResKey, 0xA);
         resources.field_0x30[4] = Shadow::UnkResourceKey_800B0D3C(charResKey, 0xB);
         break;
-    case 0x10:
+    case CHARACTER_2P_GUN_PINK:
         resources.field_0x0 = Shadow::UnkResourceKey_800B0D3C(charResKey, 4);
         resources.field_0x8[1] = Shadow::UnkResourceKey_800B0D3C(charResKey, 0xA);
         resources.field_0x58[0] = Shadow::UnkResourceKey_800B0D3C(charResKey, 6);
         resources.field_0x58[1] = Shadow::UnkResourceKey_800B0D3C(charResKey, 7);
         resources.field_0x70 = Shadow::UnkResourceKey_800B0D3C(charResKey, 2);
         break;
-    case 0x11:
+    case CHARACTER_2P_GUN_BLUE:
         resources.field_0x0 = Shadow::UnkResourceKey_800B0D3C(charResKey, 4);
         resources.field_0x8[1] = Shadow::UnkResourceKey_800B0D3C(charResKey, 0xA);
         resources.field_0x58[0] = Shadow::UnkResourceKey_800B0D3C(charResKey, 6);
         resources.field_0x58[1] = Shadow::UnkResourceKey_800B0D3C(charResKey, 7);
         resources.field_0x70 = Shadow::UnkResourceKey_800B0D3C(charResKey, 2);
         break;
-    case 0x12:
+    case CHARACTER_2P_CANNON_ORANGE:
         resources.field_0x0 = Shadow::UnkResourceKey_800B0D3C(charResKey, 4);
         resources.field_0x8[1] = Shadow::UnkResourceKey_800B0D3C(charResKey, 9);
         resources.field_0x58[0] = Shadow::UnkResourceKey_800B0D3C(charResKey, 6);
         resources.field_0x58[1] = Shadow::UnkResourceKey_800B0D3C(charResKey, 7);
         resources.field_0x70 = Shadow::UnkResourceKey_800B0D3C(charResKey, 2);
         break;
-    case 0x13:
+    case CHARACTER_2P_CANNON_GREEN:
         resources.field_0x0 = Shadow::UnkResourceKey_800B0D3C(charResKey, 4);
         resources.field_0x8[1] = Shadow::UnkResourceKey_800B0D3C(charResKey, 9);
         resources.field_0x58[0] = Shadow::UnkResourceKey_800B0D3C(charResKey, 6);
@@ -158,15 +158,15 @@ void PlayerShadow::fn_80079AB0() {
     boost::weak_ptr<CharInfo> option = field_0x254->fn_800AADA4(1);
     field_0x230->fn_800AA760(5);
 
-    switch (field_0x64) {
-    case 0x10:
-    case 0x11:
+    switch (m_character) {
+    case CHARACTER_2P_GUN_PINK:
+    case CHARACTER_2P_GUN_BLUE:
         field_0x238->fn_800ADDD8(fn_8034FED4(option, field_0x260), 999);
         field_0xA8.Set(0x33);
         fn_80079334(this, true);
         break;
-    case 0x12:
-    case 0x13:
+    case CHARACTER_2P_CANNON_ORANGE:
+    case CHARACTER_2P_CANNON_GREEN:
         field_0x238->fn_800ADDD8(fn_8034FD14(option, field_0x260), 999);
         field_0xA8.Set(0x33);
         fn_80079334(this, true);
@@ -176,19 +176,19 @@ void PlayerShadow::fn_80079AB0() {
 
 } // namespace Player
 
-extern "C" void fn_800AD3A8(int charId) {
+extern "C" void fn_800AD3A8(UnkCharacterId charId) {
     UnkManager_80078C88Singleton::Instance()->AddRef(0xC);
     UnkManager_80078C88Singleton::Instance()->AddRef(
         UnkManager_80078C88Singleton::Instance()->fn_8027A994(charId));
 }
 
-extern "C" void fn_800AD358(int charId) {
+extern "C" void fn_800AD358(UnkCharacterId charId) {
     UnkManager_80078C88Singleton::Instance()->Release(0xC);
     UnkManager_80078C88Singleton::Instance()->Release(
         UnkManager_80078C88Singleton::Instance()->fn_8027A994(charId));
 }
 
-extern "C" void fn_800AD298(s32 charId, s32 playerIdx, s32 unk) {
+extern "C" void fn_800AD298(UnkCharacterId charId, s32 playerIdx, s32 unk) {
     (void)unk;
     boost::shared_ptr<Player::Player> player = Player::PlayerShadow::Create(charId);
     player->fn_8007A4CC(playerIdx);

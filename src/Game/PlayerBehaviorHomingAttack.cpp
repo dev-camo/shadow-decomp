@@ -29,14 +29,9 @@ HomingAttack::HomingAttack(const boost::shared_ptr<PlayerBase> &player)
 
 HomingAttack::~HomingAttack() {}
 
-/* Matching workaround: the second optimization pass removes the result temporary of
- * shared_ptr::operator-> before register allocation. The player and table then trade r3 and r4
- * in five instructions. Revisit if the original character-table accessor is recovered. */
-#pragma opt_dead_assignments off
 bool HomingAttack::fn_802EB530(int, const InitializeArgs &) {
-    return lbl_804F1834[m_player->field_0x64].field_0x8;
+    return lbl_804F1834[m_player->GetCharacter()].field_0x8;
 }
-#pragma opt_dead_assignments reset
 
 void HomingAttack::fn_802EB4B8(int, const InitializeArgs &args) {
     const InitializeArgsHomingAttack *homingArgs =

@@ -2,6 +2,7 @@
 #define GAME_UNKMANAGER_80078C88_H
 
 #include "Game/Singleton.h"
+#include "Game/UnkCharacterId.h"
 #include "boost/scoped_ptr.hpp"
 #include "layout_check.h"
 
@@ -15,7 +16,8 @@ struct UnkManagerImpl_8027AC84;
  *
  * Preconditions: the constructor allocates m_impl without a null check; all member functions below
  * assume m_impl is non-null. All indexed member functions assume index is in 0..19 without bounds
- * checking (note that fn_8027A994(0) returns 20, which is out of range and must not be passed). */
+ * checking (note that fn_8027A994(CHARACTER_NONE) returns 20, which is out of range and must not be
+ * passed). */
 class UnkManager_80078C88 {
   public:
     UnkManager_80078C88();
@@ -40,10 +42,10 @@ class UnkManager_80078C88 {
      * UnkResourceManager_800122D4::GetData and UnkResourceManager_800122D4::GetChunk as the
      * resource key (behaviour from its body). Requires non-null m_impl and index in 0..19. */
     int GetResourceKey(int index);
-    /* Maps a character kind (0..19, unchecked) to a manager entry index (0x8027A994). Kind 0 maps
-     * to 20, which lies outside UnkManager_80078C88's 0..19 table and must not be passed to the
+    /* Maps a character (unchecked) to a manager entry index (0x8027A994). CHARACTER_NONE maps to
+     * 20, which lies outside UnkManager_80078C88's 0..19 table and must not be passed to the
      * indexed manager methods. */
-    static int fn_8027A994(int kind);
+    static int fn_8027A994(UnkCharacterId character);
 
   private:
     /* 0x0 */ boost::scoped_ptr<UnkManagerImpl_8027AC84> m_impl;

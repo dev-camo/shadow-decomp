@@ -521,7 +521,7 @@ void CameraDemo::fn_800A5C74() {
 Belt::Belt(Task *parent, const boost::shared_ptr<PlayerBase> &player, float arg2)
     : Task(parent), m_player(player) {
     m_name = "Belt";
-    const UnkCharacterRecord_804F1834 *character = &lbl_804F1834[m_player->field_0x64];
+    const UnkCharacterRecord_804F1834 *character = &lbl_804F1834[m_player->GetCharacter()];
     /* 0x3C is the belt's ring capacity: 60 slots, keeping at most 59 points (see Test::EffBelt). */
     m_belt = new Test::EffBelt(
         m_player, 0x3C,

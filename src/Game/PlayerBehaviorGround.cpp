@@ -353,7 +353,7 @@ void Ground::fn_800831D8(float dt) {
         m_player->field_0xA8.Reset(3);
     }
 
-    if (m_player->field_0x64 >= 0xE) {
+    if (m_player->m_character >= CHARACTER_SHADOW) {
         if (dashEffect) {
             fn_800A2CBC(m_player->field_0x23C);
         } else {
@@ -464,20 +464,15 @@ void Ground::fn_80082D4C() {
     }
 }
 
-/* Matching workaround: the second optimization pass removes the result temporary of
- * shared_ptr::operator-> before register allocation. The player and table then trade r3 and r4
- * in four instructions. Revisit if the original character-table accessor is recovered. */
-#pragma opt_dead_assignments off
 void Ground::fn_80082CC8() {
     if (fn_8006CD78(m_player->field_0xA8.field_0x0, 0x1E)) {
         m_accelMin = 1000.0f;
         m_accelMax = 3000.0f;
     } else {
         m_accelMin = 1000.0f;
-        m_accelMax = 15000.0f * lbl_804F1834[m_player->field_0x64].field_0x4;
+        m_accelMax = 15000.0f * lbl_804F1834[m_player->GetCharacter()].field_0x4;
     }
 }
-#pragma opt_dead_assignments reset
 
 /* Name inferred: 1.0f upper bound passed to Min. */
 static float s_maxRatio = 1.0f;

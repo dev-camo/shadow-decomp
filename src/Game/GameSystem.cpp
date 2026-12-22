@@ -14,6 +14,7 @@
 #include "Game/GamePeripheralTask.h"
 #include "Game/NowLoading.h"
 #include "Game/PJSLauncher.h"
+#include "Game/PlayerShadow.h"
 #include "Game/ResourceManagerTask.h"
 #include "Game/Singleton.h"
 #include "Game/TDestroyManager.h"
@@ -59,7 +60,6 @@
 #include <dolphin/card.h>
 
 extern "C" {
-void fn_800AD3A8(int arg0);
 void fn_8042A5E0(Effect::System::EffectSystem *system);
 }
 
@@ -233,7 +233,7 @@ bool fn_801E2234(void) {
     new TextureUVAnimManagerTask(UnkTaskManager_8001C4F8::Instance()->GetLayer(0));
     UnkRegistry_801DE414Singleton::Instance();
     fn_801DDEF0();
-    fn_800AD3A8(14);
+    fn_800AD3A8(CHARACTER_SHADOW);
     fn_801D2DE8(0);
     fn_8042A5E0(new Effect::PJS::EffectSystemPJS);
     Sonicteam::System::Singleton<

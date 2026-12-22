@@ -88,9 +88,9 @@ class Fall : public Behavior {
     /* Recomputes m_effectMatrix from motion record 0's matrix, a translation by
      * -m_player->fn_8007E514() along y and a rotation by -90 degrees (fn_8040B1B0). */
     void fn_80080784();
-    /* When the character's trail flag (lbl_804F1834[m_player->field_0x64].field_0xA) is set: sets
-     * player flag 0x35, starts attack 4 on m_player->field_0x234, creates the character's trail
-     * effect on m_player->field_0x23C at m_effectMatrix into m_effect and refreshes the matrix. */
+    /* When the character's trail flag (field_0xA of its record in lbl_804F1834) is set: sets player
+     * flag 0x35, starts attack 4 on m_player->field_0x234, creates the character's trail effect on
+     * m_player->field_0x23C at m_effectMatrix into m_effect and refreshes the matrix. */
     void fn_800806D0();
     /* When the character's trail flag is set: clears player flag 0x35, ends the attack on
      * m_player->field_0x234 and, if m_effect is live, clears its ELEMENT_ACTIVE flag and releases

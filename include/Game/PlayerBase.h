@@ -7,6 +7,7 @@
 #include "Game/PlayerMotionEventArgs.h"
 #include "Game/PlayerTargetBase.h"
 #include "Game/UnkBitFlags_80014E04.h"
+#include "Game/UnkCharacterId.h"
 #include "Game/fn_800979E8.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/scoped_ptr.hpp"
@@ -213,36 +214,36 @@ namespace Player {
 /* Player::PlayerObject (class name from RTTI, with CharInfo as its only base): 0x68 bytes. Its
  * constructor, inlined into PlayerBase's (0x80079F30-54) and into those of Player::ExternalOption
  * and Player::InternalOption (0x800AB49C-0x800AB4C0, 0x800AB65C-0x800AB680), installs its vtable
- * (0x80520388) and clears the word at 0x64. The vtable overrides only the destructor (0x8007A418);
+ * (0x80520388) and clears m_character. The vtable overrides only the destructor (0x8007A418);
  * every other slot is CharInfo's. The destructor is defined in the class: the option destructors
  * expand it (0x800AB430-0x800AB44C, 0x800AB5F0-0x800AB60C). */
 class PlayerObject : public CharInfo {
   public:
     PlayerObject(int arg0) : CharInfo(arg0) {
-        field_0x64 = 0;
+        m_character = CHARACTER_NONE;
     }
     virtual ~PlayerObject() {}
 
-    /* Returns the word at 0x64 (name inferred). The original has one copy, at 0x8008769C in USA
+    /* Returns the character (name inferred). The original has one copy, at 0x8008769C in USA
      * (GUPE8P), with four callers: 0x80087278, 0x80087DF0 and the constructors of
      * Player::ExternalOption and Player::InternalOption (0x800AB4F4 and 0x800AB6B4). */
-    s32 GetField0x64() const {
-        return field_0x64;
+    UnkCharacterId GetCharacter() const {
+        return m_character;
     }
-    /* Stores value in the word at 0x64 (name inferred).
+    /* Stores the character (name inferred).
      * Matching workaround: this inline member stands for an unknown original accessor, like
      * CharInfo::SetField0x5C. The option constructors call the smart pointer's operator-> and
-     * GetField0x64 out of line for the value they store here (0x800AB4EC-0x800AB4F8), which this
+     * GetCharacter out of line for the value they store here (0x800AB4EC-0x800AB4F8), which this
      * compiler does only for the arguments of an inline call that is a whole statement; a plain
      * member store expands both in place (each constructor 0x98 bytes against 0x9C). Revisit
      * when the original accessor is identified. */
-    void SetField0x64(s32 value) {
-        field_0x64 = value;
+    void SetCharacter(UnkCharacterId character) {
+        m_character = character;
     }
 
-    /* PlayerBase's constructor stores its second argument here. The HintController file compares
-     * it with 9 as a signed word and indexes a table of 20 message ids by it. */
-    /* 0x64 */ s32 field_0x64;
+    /* PlayerBase's constructor stores its second argument here (name inferred: it indexes the
+     * character table and other tables of 20 entries). */
+    /* 0x64 */ UnkCharacterId m_character;
 };
 CHECK_SIZEOF(PlayerObject, 0x68);
 
@@ -273,7 +274,7 @@ CHECK_SIZEOF(PlayerObject, 0x68);
  * is unknown and the signatures are inferred from the implementations and callers noted. */
 class PlayerBase : public PlayerObject {
   public:
-    PlayerBase(int arg0, int character, const char *name);
+    PlayerBase(int arg0, UnkCharacterId character, const char *name);
     virtual ~PlayerBase();
     /* 0x800798E8: also stores the argument at 0x54, then passes it on to the object at 0x254. */
     virtual void fn_8007A4CC(int arg0);
@@ -573,7 +574,7 @@ Fn8040Vector3 fn_800796DC(Player::PlayerBase *player);
 /* Moves the player by its velocity (a frame update of the vectors at 0xE8 and 0x17C and the object
  * at 0x278; behaviour not described further). */
 void fn_80079860(Player::PlayerBase *player);
-/* Returns the resource key for the player's word at 0x64 (through fn_8027A994, fn_80078C88 and
+/* Returns the resource key for the player's character (through fn_8027A994, fn_80078C88 and
  * fn_8027AB1C; behaviour inferred). */
 int fn_80078C4C(Player::PlayerBase *player);
 /* Calls fn_800936F4 with the shared pointer that boost::weak_ptr<Player::PlayerBase>::lock
@@ -629,7 +630,7 @@ bool fn_80096E20(Fn8040Vector3 *outPos, const boost::shared_ptr<Player::PlayerBa
  * (behaviour from its body). The EggLastMech boss uses the result as the owner of its shots. */
 boost::weak_ptr<CharInfo> fn_800B75DC(const boost::weak_ptr<CharInfo> &charInfo);
 /* Returns true when boost::dynamic_pointer_cast of the character info to Player::PlayerObject
- * (0x800B8260) gives a player whose word at 0x64 is less than 0x10 (signed compare), otherwise
+ * (0x800B8260) gives a player whose character is below CHARACTER_2P_GUN_PINK, otherwise
  * false (behaviour from its body; the const reference is inferred). */
 bool fn_800B7694(const boost::shared_ptr<CharInfo> &charInfo);
 /* Returns a copy of the weak pointer to the CharaColliAttack owned by object's inner state

@@ -82,7 +82,7 @@ boost::shared_ptr<Npc> BossSonic::Create(const boost::shared_ptr<CharInfo> &targ
     return boss;
 }
 
-BossSonic::BossSonic() : Npc(3, 0xD, s_name, 2) {
+BossSonic::BossSonic() : Npc(3, CHARACTER_BOSS_SONIC, s_name, 2) {
     field_0x5C = 3;
     field_0x274 = s_startValue;
     fn_80073820(s_startValue);

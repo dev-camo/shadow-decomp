@@ -132,17 +132,17 @@ void Fall::fn_80080784() {
 }
 
 void Fall::fn_800806D0() {
-    if (lbl_804F1834[m_player->field_0x64].field_0xA) {
+    if (lbl_804F1834[m_player->GetCharacter()].field_0xA) {
         m_player->field_0xA8.Set(0x35);
         fn_80077950(m_player->field_0x234, 4);
         m_effect = fn_800A2814(m_player->field_0x23C, &m_effectMatrix,
-                               lbl_804F1834[m_player->field_0x64].field_0x1C);
+                               lbl_804F1834[m_player->GetCharacter()].field_0x1C);
         fn_80080784();
     }
 }
 
 void Fall::fn_80080628() {
-    if (lbl_804F1834[m_player->field_0x64].field_0xA) {
+    if (lbl_804F1834[m_player->GetCharacter()].field_0xA) {
         m_player->field_0xA8.Reset(0x35);
         fn_8007792C(m_player->field_0x234);
         if (!m_effect.expired()) {

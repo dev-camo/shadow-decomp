@@ -19,8 +19,8 @@ class JumpDash : public Behavior {
      * Update(). */
     JumpDash(const boost::shared_ptr<PlayerBase> &player);
     virtual ~JumpDash();
-    /* Returns lbl_804F1834[m_player->field_0x64].field_0x9 when m_player->field_0xA0 bit 2 is set,
-     * and false otherwise. m_player must be non-null and m_player->field_0x64 in bounds
+    /* Returns field_0x9 of the character's record in lbl_804F1834 when m_player->field_0xA0 bit 2
+     * is set, and false otherwise. m_player must be non-null and its character in bounds
      * (unchecked). */
     virtual bool fn_802EB530(int previousId, const InitializeArgs &args);
     /* Enters JumpDash: sets player flag 5 and resets flag 0x32. When player flag 0x25 is set, sets

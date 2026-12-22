@@ -61,7 +61,7 @@ boost::shared_ptr<Npc> NpcKnuckles::Create() {
     return npc;
 }
 
-NpcKnuckles::NpcKnuckles() : Npc(2, 3, s_name, 2) {
+NpcKnuckles::NpcKnuckles() : Npc(2, CHARACTER_KNUCKLES, s_name, 2) {
     field_0x274 = s_startValue;
     fn_80073820(s_startValue);
 }

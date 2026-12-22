@@ -376,7 +376,7 @@ void UserInput::fn_8009FD64(const UnkObject_80079F8C *input, const Fn8040Vector3
 
     if (m_player->field_0xA0.Test(2)) {
         boost::weak_ptr<Target> target;
-        if (lbl_804F1834[m_player->field_0x64].field_0x8 != 0) {
+        if (lbl_804F1834[m_player->GetCharacter()].field_0x8 != 0) {
             target = m_player->field_0x24C->fn_80206814(moveDir);
         }
         if (fn_800A1664(target)) {

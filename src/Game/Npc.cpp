@@ -103,7 +103,7 @@ bool UnkNpcState_800745C8::fn_8007435C(const boost::shared_ptr<PlayerBase> &self
     return true;
 }
 
-Npc::Npc(int arg0, int character, const char *name, int arg3)
+Npc::Npc(int arg0, UnkCharacterId character, const char *name, int arg3)
     : PlayerBase(arg0, character, name), field_0x290(new UnkNpcState_800745C8(arg3)) {}
 
 Npc::~Npc() {}
@@ -146,7 +146,7 @@ void Npc::fn_80073AD0() {
             fn_80073730(true);
             fn_80073664(player);
             UnkManager_8006D6A8::Instance()->fn_8016DE3C(fn_80073A08());
-            s32 &metFlag = lbl_8057D6A0.field_0xCC.field_0x8[field_0x64];
+            s32 &metFlag = lbl_8057D6A0.field_0xCC.field_0x8[m_character];
             {
                 boost::weak_ptr<Mission::Mission> weakMission =
                     fn_800740E4(UnkManager_8006D6A8::Instance(), fn_80073A08());
@@ -255,7 +255,7 @@ Fn8040Vector3 Npc::fn_8007378C() {
 }
 
 void Npc::fn_80073770(float value) {
-    if (field_0x64 == 0xD) {
+    if (m_character == CHARACTER_BOSS_SONIC) {
         value = 0.0f;
     }
     field_0x290->field_0x10 = value;

@@ -66,7 +66,7 @@ boost::shared_ptr<Npc> NpcEggMonitor::Create() {
 
 /* When the word at 0xA8 of lbl_8057D6A0 is 402 (meaning unknown), fn_80073A14 sets the word at
  * 0x4 of the object at 0x290 to 2. */
-NpcEggMonitor::NpcEggMonitor() : Npc(2, 11, s_name, 0) {
+NpcEggMonitor::NpcEggMonitor() : Npc(2, CHARACTER_EGG_MONITOR, s_name, 0) {
     field_0x274 = s_startValue;
     fn_80073820(s_stateValue);
     if (lbl_8057D6A0.field_0xA8.field_0x0 == 402) {

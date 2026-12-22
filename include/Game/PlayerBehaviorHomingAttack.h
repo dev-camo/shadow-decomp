@@ -47,7 +47,7 @@ class HomingAttack : public Behavior {
      * Update(). */
     HomingAttack(const boost::shared_ptr<PlayerBase> &player);
     virtual ~HomingAttack();
-    /* Returns lbl_804F1834[m_player->field_0x64].field_0x8. m_player must be non-null
+    /* Returns lbl_804F1834[m_player->GetCharacter()].field_0x8. m_player must be non-null
      * (unchecked). */
     virtual bool fn_802EB530(int previousId, const InitializeArgs &args);
     /* Enters HomingAttack from args (dynamic_cast to InitializeArgsHomingAttack, unchecked): copies

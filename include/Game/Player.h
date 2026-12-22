@@ -22,7 +22,7 @@ namespace Player {
  * recovered here. */
 class Player : public PlayerBase {
   public:
-    Player(int charId, const char *name);
+    Player(UnkCharacterId charId, const char *name);
     virtual ~Player();
     virtual bool fn_80078B2C();
     virtual bool fn_80078B34();

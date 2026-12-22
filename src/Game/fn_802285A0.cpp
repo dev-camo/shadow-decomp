@@ -43,9 +43,9 @@ const char *fn_802285D4(int index) {
 int fn_802285A0(int character) {
     int id = lbl_804F1834[character].field_0x0;
 
-    /* Character 11 (EggMonitor) gets id 2 while lbl_8057D6A0.field_0xA8.field_0x0 is 402, the
+    /* The EggMonitor gets id 2 while lbl_8057D6A0.field_0xA8.field_0x0 is 402, the
      * value NpcEggMonitor's constructor also tests (meaning unknown). */
-    if (character == 11 && lbl_8057D6A0.field_0xA8.field_0x0 == 402) {
+    if (character == CHARACTER_EGG_MONITOR && lbl_8057D6A0.field_0xA8.field_0x0 == 402) {
         id = 2;
     }
     return id;

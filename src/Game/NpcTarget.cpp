@@ -55,15 +55,14 @@ void UnkNpcTargetImpl_802074E0::Init(NpcTarget *parent, const boost::shared_ptr<
     boost::shared_ptr<Target> target = m_parent->fn_80206574().lock();
     if (target.get() != 0) {
         u32 flags = target.get()->m_flags;
-        /* The kind bit by character id (GetField0x64): 11 and 12 are the ids whose NpcNameDisplay
-         * projects are Mchara_eggman and MChara_doomeye. The meaning of the bits is unknown;
-         * EnemyTarget gives enemies the same three bits 0x10000, 0x20000 and 0x40000. */
+        /* The kind bit by character. The meaning of the bits is unknown; EnemyTarget gives enemies
+         * the same three bits 0x10000, 0x20000 and 0x40000. */
         u32 kind;
-        switch (m_npc->GetField0x64()) {
-        case 11:
+        switch (m_npc->GetCharacter()) {
+        case CHARACTER_EGG_MONITOR:
             kind = 0x40000;
             break;
-        case 12:
+        case CHARACTER_DOOMS_EYE:
             kind = 0x20000;
             break;
         default:

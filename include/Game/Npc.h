@@ -25,9 +25,9 @@ class Npc : public PlayerBase {
     /* USA 0x800742FC: passes arg0, character and name to PlayerBase's constructor (fn_80079F04),
      * then creates the object at 0x290 from arg3 (UnkNpcState_800745C8::UnkNpcState_800745C8).
      * Its 13 callers pass 2 or 3 as arg0 and 0 or 2 as arg3. The 12 NPC files that fn_80076218
-     * dispatches to pass the number for which it calls them as character (Knuckles 3); the 13th
-     * caller passes 13 (parameter names and int types inferred). */
-    Npc(int arg0, int character, const char *name, int arg3);
+     * dispatches to pass the character for which it calls them; the 13th caller is BossSonic
+     * (parameter names and int types inferred). */
+    Npc(int arg0, UnkCharacterId character, const char *name, int arg3);
     /* USA 0x80074224: destroys the member at 0x290 (boost::scoped_ptr<UnkNpcState_800745C8>
      * destructor at USA 0x8007428C), then the PlayerBase part. */
     virtual ~Npc();

@@ -9,6 +9,7 @@
 #include "Game/StageManager.h"
 #include "Game/StageSequenceManager.h"
 #include "Game/TPjsEventActionManager.h"
+#include "Game/UnkCharacterId.h"
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/UnkManager_80044254.h"
 #include "Game/UnkObject_801E59B8.h"
@@ -193,15 +194,15 @@ bool Phase::phaseImpl::fn_802C3EBC() {
     return false;
 }
 
-/* Opens the menu: takes the cursors from field_0x70 of lbl_8057D6A0's field_0xCC, plays the
+/* Opens the menu: takes the cursors from the two characters in lbl_8057D6A0's field_0xCC, plays the
  * opening motions and leaves the selection scenes at the end of their closing motions.
  * Unchecked contract: the project is loaded (fn_802C36E4 calls this only after fn_802C3EBC
- * succeeds), and both field_0x70 words are in [14, 19] (the 2P stage starters store 14 and 15),
- * so that the cursors index s_boxNames in fn_802C1028. */
+ * succeeds), and both characters are in CHARACTER_SHADOW to CHARACTER_2P_CANNON_GREEN (the 2P stage
+ * starters store the first two), so that the cursors index s_boxNames in fn_802C1028. */
 void Phase::phaseImpl::fn_802C3754() {
     m_settings.field_0x1C = -1;
-    m_settings.m_current.cursor[0] = lbl_8057D6A0.field_0xCC.field_0x70[0] - 14;
-    m_settings.m_current.cursor[1] = lbl_8057D6A0.field_0xCC.field_0x70[1] - 14;
+    m_settings.m_current.cursor[0] = lbl_8057D6A0.field_0xCC.characters[0] - CHARACTER_SHADOW;
+    m_settings.m_current.cursor[1] = lbl_8057D6A0.field_0xCC.characters[1] - CHARACTER_SHADOW;
     m_settings.m_current.field_0x8 = 0;
 
     RCPtr<CScene> scene = m_project->GetScene("Kazari");
@@ -342,7 +343,8 @@ bool Phase::phaseImpl::fn_802C2238() {
             fn_801D560C(Singleton<UnkSoundManager_80053164,
                                   CreateStatic<UnkSoundManager_80053164> >::Instance(),
                         0xE003, 0, NULL);
-            lbl_8057D6A0.field_0xCC.field_0x70[0] = m_settings.m_current.cursor[0] + 14;
+            lbl_8057D6A0.field_0xCC.characters[0] =
+                static_cast<UnkCharacterId>(m_settings.m_current.cursor[0] + CHARACTER_SHADOW);
 #if defined(VERSION_GUPE8P)
             Singleton<UnkObject_80051734, CreateStatic<UnkObject_80051734> >::Instance()
                 ->field_0x11C[0] = fn_802B7CE0();
@@ -413,7 +415,8 @@ bool Phase::phaseImpl::fn_802C2238() {
             fn_801D560C(Singleton<UnkSoundManager_80053164,
                                   CreateStatic<UnkSoundManager_80053164> >::Instance(),
                         0xE003, 0, NULL);
-            lbl_8057D6A0.field_0xCC.field_0x70[1] = m_settings.m_current.cursor[1] + 14;
+            lbl_8057D6A0.field_0xCC.characters[1] =
+                static_cast<UnkCharacterId>(m_settings.m_current.cursor[1] + CHARACTER_SHADOW);
 #if defined(VERSION_GUPE8P)
             Singleton<UnkObject_80051734, CreateStatic<UnkObject_80051734> >::Instance()
                 ->field_0x11C[1] = fn_802B7CE0();

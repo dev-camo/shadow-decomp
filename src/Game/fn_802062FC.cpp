@@ -102,8 +102,8 @@ void fn_80206354(UnkRecord_802062FC *record) {
     record->field_0x59 = 0;
     record->field_0x5A = 0;
     record->field_0x5C = 5;
-    record->field_0x70[0] = 14;
-    record->field_0x70[1] = 15;
+    record->characters[0] = CHARACTER_SHADOW;
+    record->characters[1] = CHARACTER_2P_YELLOW;
 }
 
 void fn_802062FC(UnkRecord_802062FC *record) {

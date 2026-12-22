@@ -61,7 +61,7 @@ boost::shared_ptr<Npc> NpcDoomsEye::Create() {
     return npc;
 }
 
-NpcDoomsEye::NpcDoomsEye() : Npc(2, 12, s_name, 0) {
+NpcDoomsEye::NpcDoomsEye() : Npc(2, CHARACTER_DOOMS_EYE, s_name, 0) {
     field_0x274 = s_startValue;
     fn_80073820(0.0f);
 }

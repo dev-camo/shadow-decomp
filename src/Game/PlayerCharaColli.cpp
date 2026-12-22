@@ -929,7 +929,7 @@ void PlayerCharaColliImpl::fn_80095C24(
                 }
                 break;
             }
-            if (m_player->field_0x64 == 0xD) {
+            if (m_player->m_character == CHARACTER_BOSS_SONIC) {
                 fn_8020642C(owner, 0x70);
             }
         }

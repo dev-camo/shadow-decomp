@@ -189,7 +189,7 @@ bool fn_800B77A0(const boost::shared_ptr<CharInfo> &charInfo) {
 bool fn_800B7694(const boost::shared_ptr<CharInfo> &charInfo) {
     boost::shared_ptr<Player::PlayerObject> player =
         boost::dynamic_pointer_cast<Player::PlayerObject>(charInfo);
-    if (player.get() != 0 && player->field_0x64 < 0x10) {
+    if (player.get() != 0 && player->m_character < CHARACTER_2P_GUN_PINK) {
         return true;
     }
     return false;

@@ -17,9 +17,9 @@ namespace Behavior {
 
 namespace {
 
-/* The camera motion of the demo by the NPC's character id (PlayerObject::field_0x64); a negative
- * entry has none, and ids 15 to 19 use motion 0. fn_801FC614 indexes the table without a range
- * check (see the class comment). */
+/* The camera motion of the demo by the NPC's character; a negative entry has none, and the 2-player
+ * characters use motion 0. fn_801FC614 indexes the table without a range check (see the class
+ * comment). */
 const int s_firstMeetMotions[20] = {-1,  0xA, 0xC, 0x8, 0xA, 0x6, 0x6, 0xA,
                                     0xC, 0xA, 0xC, 0xD, 0x6, -1,  -1};
 
@@ -75,7 +75,7 @@ void FirstMeet::fn_801FCB4C() {
     UnkManager_80074470::Instance()->fn_80175EEC(4, false);
     m_player->field_0x230->fn_8006CB7C(0x2E, 0.0f);
     fn_801FC614();
-    fn_80204240(m_npc->field_0x64);
+    fn_80204240(m_npc->m_character);
 }
 
 void FirstMeet::fn_801FCAFC() {
@@ -90,7 +90,7 @@ void FirstMeet::fn_801FCAFC() {
 void FirstMeet::fn_801FC614() {
     UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();
     int key = fn_80078C4C(m_npc.get());
-    int motion = s_firstMeetMotions[m_npc->field_0x64];
+    int motion = s_firstMeetMotions[m_npc->GetCharacter()];
     if (motion < 0) {
         return;
     }
