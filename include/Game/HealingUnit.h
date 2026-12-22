@@ -187,11 +187,11 @@ class HealingUnit : public GadgetPickup::PickupBase {
      *   clears bit 0 of m_charInfo's target flags, calls the model's fn_80161230(0, -1), enters
      *   STATE_PICKED and sets FLAG_PICKED and FLAG_MOVING.
      * - ThrowCommand (0x13) and CastCommand (0x12), in STATE_HELD: copy the command's vector to
-     *   field_0x90, set field_0x8C to -320, reset m_charInfo's acceleration with Vector3::Clear and
-     *   set its velocity to the grab matrix's rotation applied to (0, 100, -80) for a throw or
-     *   (0, 100, 0) for a cast; a throw also sets m_charInfo's rotation from the grab matrix
-     *   (fn_800494F8) before the velocity. Both enter STATE_FLYING and set FLAG_ACCELERATE,
-     *   FLAG_MOVING and FLAG_SWEEP.
+     *   field_0x90, set field_0x8C to -320 units, reset m_charInfo's acceleration with
+     *   Vector3::Clear and set its velocity to the grab matrix's rotation applied to (0, 100, -80)
+     *   for a throw or (0, 100, 0) for a cast; a throw also sets m_charInfo's rotation from the
+     *   grab matrix (fn_800494F8) before the velocity. Both enter STATE_FLYING and set
+     *   FLAG_ACCELERATE, FLAG_MOVING and FLAG_SWEEP.
      * - VacuumCommand (0x14), in STATE_WAITING: calls the model's fn_80161880, passes the
      *   command, the model, 1 and the unit's own position and rotation to fn_8033F0F8, releases
      *   the model and enters STATE_VACUUMED.

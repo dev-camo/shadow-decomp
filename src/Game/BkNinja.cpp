@@ -8,6 +8,7 @@
 #include "Game/EnemyWeapon.h"
 #include "Game/Gadget.h"
 #include "Game/GadgetTypeInfo.h"
+#include "Game/MetersToUnits.h"
 #include "Game/ResourceOneFile.h"
 #include "Game/SharedConstants.h"
 #include "Game/TVehicleBase.h"
@@ -251,7 +252,8 @@ Vector3 BkNinja::fn_802AD404(const Vector3 &center, float radius) {
             point.y = center.y;
             point.z += field_0x48.z;
         }
-        Line segment(point + Vector3(0.0f, 100.0f, 0.0f), point + Vector3(0.0f, -1000.0f, 0.0f));
+        Line segment(point + Vector3(0.0f, MetersToUnits(10.0f), 0.0f),
+                     point + Vector3(0.0f, MetersToUnits(-100.0f), 0.0f));
         CollisionResultList *hits =
             ProbeWorldSingleton::Instance()->fn_80021FE4(&segment, 1, 4, fn_802AD62C, 0);
         if (hits != 0) {

@@ -414,7 +414,7 @@ void NpcSonicType::fn_8006EEF0() {
         float proj = Dot(diff, up);
         if (proj < 0.0f) {
             diff -= up * proj;
-        } else if (proj > 10.0f) {
+        } else if (proj > MetersToUnits(1.0f)) {
             diff -= up * (proj - MetersToUnits(1.0f));
         }
 

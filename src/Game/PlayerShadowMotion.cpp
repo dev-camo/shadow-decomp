@@ -338,7 +338,7 @@ void ShadowMotion::fn_800B4804(float dt) {
         field_0xA0.RotateZ(m_owner->m_rotation.z);
         field_0x70 = field_0xA0;
         Vector3 offset;
-        offset = field_0xA0 * Vector3(0.0f, -5.0f, 0.0f);
+        offset = field_0xA0 * Vector3(0.0f, MetersToUnits(-0.5f), 0.0f);
         field_0x48C = true;
         if (field_0x460) {
             (this->*field_0x460)();
@@ -351,7 +351,7 @@ void ShadowMotion::fn_800B4804(float dt) {
         fn_800163F4(&matrix, &field_0xA0);
         fn_8041734C(field_0x3E8, &matrix);
         Vector3 head;
-        head = field_0x70 * Vector3(0.0f, 1.1999999f, -1.5999999f);
+        head = field_0x70 * Vector3(0.0f, MetersToUnits(0.12f), -MetersToUnits(0.16f));
         fn_8040FA20(&field_0x70, m_owner->m_position + head);
         fn_8040FA20(&field_0xA0, m_owner->m_position);
         fn_800AA404();

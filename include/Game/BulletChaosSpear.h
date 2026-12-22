@@ -38,12 +38,13 @@ class ChaosSpear : public BulletBase {
     /* Moves the motion's position by velocity * dt, adds the step's length to m_distance and tests
      * the attack along the step with fn_8005AFE4. When the result's field_0x34 is set, it plays the
      * hit effect and moves the position to the result's field_0x0 instead. It then calls
-     * UpdateEffectMatrix and deletes the spear when field_0x34 is set or m_distance >= 400. */
+     * UpdateEffectMatrix and deletes the spear when field_0x34 is set or m_distance >= 400
+     * units. */
     virtual void Update(float dt);
 
-    /* The two callbacks the attack object is created with, in the order of fn_8005A300's
-     * callback0 and callback1 (names inferred). The first stores the normalised velocity in the
-     * parameters' field_0x34 and the speed (500) in field_0x4C. The second passes a copy of the
+    /* The two callbacks the attack object is created with, in the order of fn_8005A300's callback0
+     * and callback1 (names inferred). The first stores the normalised velocity in the parameters'
+     * field_0x34 and the speed (500 units a second) in field_0x4C. The second passes a copy of the
      * parameters' field_0x8 to fn_800532F8 of the attack object (m_attack is not tested for null),
      * copies the attack kind field_0x54 to the result's field_0x38 and, for kinds 1, 3 and 5, sets
      * the result's field_0x34 to 1. */

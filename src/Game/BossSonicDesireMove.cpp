@@ -5,6 +5,7 @@
 #include "Game/BossSonicControlRestart.h"
 #include "Game/CharInfo.h"
 #include "Game/Diablon.h"
+#include "Game/MetersToUnits.h"
 #include "Game/Npc.h"
 #include "Game/PlayerBase.h"
 #include "Game/SharedConstants.h"
@@ -133,14 +134,15 @@ void Move::fn_80338818() {
         boost::shared_ptr<CharInfo> target = m_work->m_target.lock();
         if (fn_80338DF8(partner, target, 90.0f * (lbl_805FAD38 / 180.0f)) &&
             fn_80338DAC(partner, target) < m_work->field_0x2C->field_0xC4) {
-            m_work->field_0x30 = fn_80338D38(partner, Vector3(0.0f, 0.0f, -50.0f));
+            m_work->field_0x30 = fn_80338D38(partner, Vector3(0.0f, 0.0f, MetersToUnits(-5.0f)));
         } else {
             Vector3 candidates[3];
             int count = 0;
             Vector3 midpoint;
             midpoint = (partner->m_position + target->m_position) * 0.5f;
             candidates[count++] =
-                target->m_position + (npc->m_position - target->m_position).Normalized() * 10.0f;
+                target->m_position +
+                (npc->m_position - target->m_position).Normalized() * MetersToUnits(1.0f);
             Vector3 side(Cross((candidates[0] - midpoint).Normalized(), Vector3(0.0f, 1.0f, 0.0f)));
             side = side.Normalized() * m_work->field_0x2C->field_0xC8;
             candidates[count++] = midpoint + side;
@@ -158,7 +160,7 @@ void Move::fn_80338560() {
         Vector3 candidates[3];
         int count = 0;
         Vector3 center;
-        center = fn_80338D38(partner, Vector3(0.0f, 0.0f, -50.0f));
+        center = fn_80338D38(partner, Vector3(0.0f, 0.0f, MetersToUnits(-5.0f)));
         Vector3 forward;
         forward = Vector3(0.0f, 0.0f, -1.0f);
         forward = RotateY(forward, partner->m_rotation.y);
@@ -168,7 +170,8 @@ void Move::fn_80338560() {
         candidates[count++] = center - side * m_work->field_0x2C->field_0xCC;
         if (Dot(npc->m_position - partner->m_position, forward) > 0.0f) {
             candidates[count++] =
-                target->m_position + (npc->m_position - target->m_position).Normalized() * 10.0f;
+                target->m_position +
+                (npc->m_position - target->m_position).Normalized() * MetersToUnits(1.0f);
         }
         m_work->field_0x30 = fn_80338C74(npc, candidates, count);
     }

@@ -45,10 +45,10 @@ using SonicteamUSA::System::CharaColli::CharaColliBase;
 
 const char *Vehicle::AirSaucer::s_name = "AirSaucer";
 
-/* Three lengths stored at startup (placeholder names; meanings inferred from their uses):
- * lbl_805EF7A8 is the height above the ground probe's point at which fn_801B0154 places the
- * saucer and part of the radius of its probe sphere (fn_801B115C), lbl_805EF7AC the distance
- * within which fn_801B03A8 lets it land. Nothing in this file reads lbl_805EF7A4. */
+/* Two lengths, with placeholder names and meanings inferred from their uses: lbl_805EF7A8 is the
+ * height above the ground probe's point at which fn_801B0154 places the saucer and part of the
+ * radius of its probe sphere (fn_801B115C), lbl_805EF7AC the distance within which fn_801B03A8
+ * lets it land. Nothing in this file reads lbl_805EF7A4; that it is a length, too, is inferred. */
 static const float lbl_805EF7A4 = MetersToUnits(0.725f);
 static const float lbl_805EF7A8 = MetersToUnits(0.7f);
 static const float lbl_805EF7AC = MetersToUnits(0.8f);
@@ -591,7 +591,7 @@ void AirSaucer::fn_801B073C(float dt, const Vector3 *input) {
         boost::shared_ptr<CharInfo> rider(fn_801B67C4().lock());
 
         if (rider->field_0x5C == 1) {
-            Vector3 lookAt = m_position + input->Normalized() * 300.0f;
+            Vector3 lookAt = m_position + input->Normalized() * MetersToUnits(30.0f);
 
             rider->fn_801DC980(new SetLookAtPositionCommand(lookAt, 0.05f));
         }

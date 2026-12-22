@@ -74,7 +74,7 @@ const UnkEnemyParaGroup_800C961C lbl_804FD558[4] = {
 const UnkEnemyParaData_8017B8E4 lbl_805F88E0 = {lbl_804FD558, 4};
 
 /* Scales field_0x2A4 into the distance within which fn_802AFC0C picks AttackRolling (name
- * inferred). Built at startup by the unit's static initializer. */
+ * inferred). */
 static const float s_rollingRange = MetersToUnits(5.0f);
 
 /* Removes the chibi from its owner's list. */
@@ -641,7 +641,7 @@ void BkChaos::fn_8019B408(EnemyMotionEventArg &event) {
         switch (data[1]) {
         case 1: {
             field_0x2FC += 2;
-            UnkSphere_80035CEC sphere(lbl_805E07A0, 10.0f * (0.5f * field_0x2A4));
+            UnkSphere_80035CEC sphere(lbl_805E07A0, MetersToUnits(0.5f * field_0x2A4));
             UnkRangeShape_80037668 shape;
             shape.kind = 0;
             shape.data = &sphere;
@@ -652,8 +652,9 @@ void BkChaos::fn_8019B408(EnemyMotionEventArg &event) {
             field_0x300 = true;
             UnkRotation3 rotation(0.0f, 0.0f, 0.0f);
             rotation.x = DegreesToRadians(90.0f);
-            UnkCylinder_80034854 cylinder(lbl_805E07A0, rotation, 0, field_0x2A4 * 5.0f,
-                                          field_0x2A4 * 30.0f);
+            UnkCylinder_80034854 cylinder(lbl_805E07A0, rotation, 0,
+                                          field_0x2A4 * MetersToUnits(0.5f),
+                                          field_0x2A4 * MetersToUnits(3.0f));
             UnkRangeShape_80037668 shape;
             shape.kind = 3;
             shape.data = &cylinder;

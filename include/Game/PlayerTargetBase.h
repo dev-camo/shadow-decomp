@@ -49,7 +49,7 @@ class PlayerTargetBase {
     /* Returns the smoothed lean angle at 0x14 (behaviour from body; placeholder name). */
     float fn_80206AD4();
     /* Searches for the nearest target with flags 0x400 (excluding m_target) in the forward or
-     * input-direction cone within range 150.0f (behaviour from body; placeholder name). */
+     * input-direction cone within 150 units (behaviour from body; placeholder name). */
     boost::weak_ptr<Target> fn_80206814(const Vector3 &direction);
     /* Searches for the nearest target matching mask (excluding m_target) in the cone around
      * direction from position (behaviour from body; placeholder name). */

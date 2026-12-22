@@ -198,22 +198,22 @@ class ContainerNormal : public GadgetPickup::PickupBase {
     void OnSetGrabPosition(PickupCharInfo::SetGrabPositionArgs &args);
     /* m_charInfo's command handler; sets bit 1 of every command's flags byte after handling it.
      * - PickupCommand (0x11), in STATE_WAITING with FLAG_PICKED clear: clears field_0x10C, copies
-     *   the command's field_0x2C to field_0xAC, sets field_0xA8 to -320, copies the command's
+     *   the command's field_0x2C to field_0xAC, sets field_0xA8 to -320 units, copies the command's
      *   float to field_0x110 and m_charInfo's position to field_0xC4, stores the command's
      *   field_0x14 + field_0x2C * 10 in field_0xD0, keeps the command's picker, clears bit 0 of
      *   m_charInfo's target flags, calls the model's fn_80161230(0, -1) and releases m_behavior;
      *   enters STATE_PICKED and sets FLAG_PICKED and FLAG_MOVING.
      * - ThrowCommand (0x13), in STATE_HELD: keeps the command's character info as the breaker and
-     *   copies its vector to field_0xAC, sets field_0xA8 to -320, resets m_charInfo's acceleration
-     *   with Vector3::Clear, raises its position by 10 and sets its velocity to the grab matrix's
-     *   rotation applied to (0, 100, -150); calls the model's fn_80161880, takes the grab matrix's
-     *   angles (fn_800494F8) and passes the thrower, the model, the parameters, m_charInfo's
-     *   position, the angles, m_charInfo's velocity, field_0xAC * field_0xA8 and GetEventId() to
-     *   fn_8027B338; then releases the model and enters STATE_THROWN.
+     *   copies its vector to field_0xAC, sets field_0xA8 to -320 units, resets m_charInfo's
+     *   acceleration with Vector3::Clear, raises its position by 10 units and sets its velocity to
+     *   the grab matrix's rotation applied to (0, 100, -150); calls the model's fn_80161880, takes
+     *   the grab matrix's angles (fn_800494F8) and passes the thrower, the model, the parameters,
+     *   m_charInfo's position, the angles, m_charInfo's velocity, field_0xAC * field_0xA8 and
+     *   GetEventId() to fn_8027B338; then releases the model and enters STATE_THROWN.
      * - CastCommand (0x12), in STATE_HELD: copies the command's vector to field_0xAC, sets
-     *   field_0xA8 to -320, resets m_charInfo's acceleration, raises its position by 10 and sets
-     *   its velocity to the grab matrix's rotation applied to (0, 100, 0); enters STATE_FLYING and
-     *   sets FLAG_ACCELERATE, FLAG_MOVING and FLAG_SWEEP.
+     *   field_0xA8 to -320 units, resets m_charInfo's acceleration, raises its position by 10 units
+     *   and sets its velocity to the grab matrix's rotation applied to (0, 100, 0); enters
+     *   STATE_FLYING and sets FLAG_ACCELERATE, FLAG_MOVING and FLAG_SWEEP.
      * - VacuumCommand (0x14), in STATE_WAITING: calls the model's fn_80161880, passes the command,
      *   the model, the parameters, the container's own position and rotation and GetEventId() to
      *   fn_80254384, releases the model and enters STATE_VACUUMED.

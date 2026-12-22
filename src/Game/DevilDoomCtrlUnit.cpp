@@ -2,6 +2,7 @@
  * classes. Definitions are in reverse address order (deferred inlining emits functions
  * last-defined first). */
 #include "Game/DevilDoomCtrlUnit.h"
+#include "Game/MetersToUnits.h"
 #include "Game/UnkActor_800740E4.h"
 #include "Game/EffectManagerPJS.h"
 #include "boost/bind.hpp"
@@ -277,7 +278,7 @@ bool DevilDoomCtrlUnit_Move::Update(float arg) {
 
 DevilDoomCtrlUnit_FixLookCharCamera::DevilDoomCtrlUnit_FixLookCharCamera(DevilDoomVarParam *param)
     : BossCtrlUnit(param), DevilDoomCtrlUnit(param), BossCtrlUnit_FixLookCharCamera(param) {
-    field_0x18 = Vector3(0.0f, 50.0f, 0.0f);
+    field_0x18 = Vector3(0.0f, MetersToUnits(5.0f), 0.0f);
 }
 
 /* Fixes the camera on the boss while field_0x1B is clear (behaviour inferred). */

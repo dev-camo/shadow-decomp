@@ -3,6 +3,7 @@
  * first). */
 #include "Game/PlayerControlBukuu.h"
 #include "Game/CameraModeUser.h"
+#include "Game/MetersToUnits.h"
 #include "Game/Player.h"
 #include "Game/PlayerCommands.h"
 #include "Game/PlayerController.h"
@@ -69,15 +70,11 @@ void Bukuu::Update(float dt) {
 
     UnkObject_80079F8C *object = fn_8006F8D0(m_player.get());
     Vector3 move;
-    move.x = 10.0f * object->field_0x0.x;
-    move.z = 10.0f * object->field_0x0.y;
+    move.x = MetersToUnits(object->field_0x0.x);
+    move.z = MetersToUnits(object->field_0x0.y);
     move.y = 0.0f;
-    /* The products are statements of their own: the original adds and subtracts them with fadds
-     * and fsubs, where `move.y += 10.0f * ...` compiles to a fused multiply-add. */
-    float up = 10.0f * ((object->field_0x18 & 0x80) ? 1.0f : 0.0f);
-    move.y += up;
-    float down = 10.0f * ((object->field_0x18 & 0x10) ? 1.0f : 0.0f);
-    move.y -= down;
+    move.y += MetersToUnits((object->field_0x18 & 0x80) ? 1.0f : 0.0f);
+    move.y -= MetersToUnits((object->field_0x18 & 0x10) ? 1.0f : 0.0f);
     move = fn_80093DD0(m_player, move);
     move *= 60.0f * dt;
     m_player->fn_801DC980(new SetPositionCommand(m_player->m_position + move, 2));

@@ -4,6 +4,7 @@
 #include "Game/PlayerBehaviorDriveVehicle.h"
 #include "Game/AngleConversion.h"
 #include "Game/CharCommand.h"
+#include "Game/MetersToUnits.h"
 #include "Game/Player.h"
 #include "Game/PlayerCommands.h"
 #include "Game/PlayerExecuter.h"
@@ -29,10 +30,12 @@ struct HandOffset {
     /* 0x0C */ UnkRotation3 rotation;
 };
 
-const HandOffset s_handOffset0(Vector3(2.0f, -4.15f, 2.0f),
+const HandOffset s_handOffset0(Vector3(MetersToUnits(0.2f), MetersToUnits(-0.415f),
+                                       MetersToUnits(0.2f)),
                                UnkRotation3(DegreesToRadians(180.0f), DegreesToRadians(-35.0f),
                                             DegreesToRadians(0.0f)));
-const HandOffset s_handOffset1(Vector3(-1.7f, -4.15f, -1.0f),
+const HandOffset s_handOffset1(Vector3(MetersToUnits(-0.17f), MetersToUnits(-0.415f),
+                                       MetersToUnits(-0.1f)),
                                UnkRotation3(DegreesToRadians(180.0f), DegreesToRadians(10.0f),
                                             DegreesToRadians(0.0f)));
 

@@ -38,9 +38,9 @@ class CameraTask : public Task {
 CHECK_SIZEOF(CameraTask, 0x30);
 
 /* The offsets and limits of the Lamborghini camera's two targets (names inferred). */
-static Vector3 s_firstOffset = Vector3(0.0f, 5.0f, 0.0f);
+static Vector3 s_firstOffset = Vector3(0.0f, MetersToUnits(0.5f), 0.0f);
 static Vector2 s_firstLimits = Vector2(MetersToUnits(1.0f), MetersToUnits(2.0f));
-static Vector3 s_secondOffset = Vector3(0.0f, 40.0f, 0.0f);
+static Vector3 s_secondOffset = Vector3(0.0f, MetersToUnits(4.0f), 0.0f);
 static Vector2 s_secondLimits = Vector2(MetersToUnits(6.0f), MetersToUnits(1.0f));
 
 CameraTask::CameraTask(EggLastMechCamera *camera)

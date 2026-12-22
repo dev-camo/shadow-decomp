@@ -601,7 +601,7 @@ extern "C" bool fn_80097050(const Vector3 *position) {
     UnkBitFlags_80014E04 flags;
     flags.Clear();
 
-    UnkSphere_80021C04 sphere(position, 15.0f);
+    UnkSphere_80021C04 sphere(position, MetersToUnits(1.5f));
     CollisionResultList *hits = probeWorld->fn_80021CA4(&sphere, 2, 0, NULL, 0, NULL);
     if (hits != NULL) {
         for (UnkProbeIterator_80027374 it(hits->Begin()); it != hits->End(); it++) {

@@ -15,6 +15,7 @@
 #include "Game/CameraModeUser.h"
 #include "Game/CharInfo.h"
 #include "Game/ExternalCameraRequest.h"
+#include "Game/MetersToUnits.h"
 #include "Game/fn_8000A950_near_zero.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/MinMax.h"
@@ -157,14 +158,14 @@ LamborghiniImpl::LamborghiniImpl(const boost::weak_ptr<CharInfo> &first,
     field_0x44.Clear();
     m_secondOffset.Clear();
     field_0x5C.Clear();
-    m_firstLimits.x = 10.0f;
-    m_firstLimits.y = 20.0f;
-    m_secondLimits.x = 80.0f;
-    m_secondLimits.y = 20.0f;
+    m_firstLimits.x = MetersToUnits(1.0f);
+    m_firstLimits.y = MetersToUnits(2.0f);
+    m_secondLimits.x = MetersToUnits(8.0f);
+    m_secondLimits.y = MetersToUnits(2.0f);
     m_pitchLow = DegreesToRadians(-45.0f);
     m_pitchHigh = DegreesToRadians(15.0f);
-    m_distance = 70.0f;
-    m_cameraOffset = Vector3(0.0f, 15.0f, 0.0f);
+    m_distance = MetersToUnits(7.0f);
+    m_cameraOffset = Vector3(0.0f, MetersToUnits(1.5f), 0.0f);
 
     m_followPoint = first.lock()->m_position;
     m_lookPoint = second.lock()->m_position;
