@@ -606,7 +606,7 @@ config.libs = [
             # differ in length by 5 or 6 words, with scheduling and register differences.
             Object(NonMatching, "rw/fn_8046B110.c", cflags=cflags_game),
             Object(NonMatching, "rw/fn_8046D8C8.c", cflags=cflags_game),
-            Object(NonMatching, "rw/fn_80470AC4.c", cflags=cflags_game),
+            Object(Matching, "rw/fn_80470AC4.c", cflags=cflags_game),
             Object(Matching, "Game/CameraAdjust.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/UnkCameraParams_8000B31C.cpp", cflags=cflags_game_cpp),
             # Matching workaround: tree cleanup at USA (GUPE8P) 0x8000C104 expands one

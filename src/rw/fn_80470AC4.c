@@ -1113,9 +1113,35 @@ RwBool fn_804736CC(Rt2dFont *font) {
     return FALSE;
 }
 
-/* Reads a font's metrics file "<name>.met" from the first font path that has it */
+/* Opens the metrics file "<name>.met" of the first font path that has it and leaves the file's
+ * path in fileName (name inferred; a function of its own in the Xbox release, 0x3064D0) */
+static inline void *FontOpenMetrics(const RwChar *name, RwChar *fileName) {
+    RwChar *path = lbl_805E1950.fontPath;
+    RwInt32 length = 0;
+    void *fp = NULL;
+    RwChar c;
+
+    do {
+        c = *path;
+        if (c == ';' || c == '\0') {
+            fileName[length] = '\0';
+            rwstrcat(fileName, name);
+            rwstrcat(fileName, ".met");
+            fp = fn_8047A178(fileName, "r");
+            length = 0;
+        } else {
+            fileName[length] = c;
+            length++;
+        }
+        path++;
+    } while (c != '\0' && fp == NULL);
+    return fp;
+}
+
+/* Reads a font's metrics file */
 Rt2dFont *fn_804737E4(const RwChar *name) {
     Rt2dFont *font = FontCreate();
+    RwInt32 pathLength;
     RwChar *fileName;
     RwChar textureName[128];
     RwChar line[256];
@@ -1123,31 +1149,13 @@ Rt2dFont *fn_804737E4(const RwChar *name) {
     if (font == NULL) {
         return NULL;
     }
-    fileName = RwMalloc(rwstrlen(name) + rwstrlen(lbl_805E1950.fontPath) + 5,
+    pathLength = rwstrlen(lbl_805E1950.fontPath);
+    fileName = RwMalloc(pathLength + rwstrlen(name) + sizeof(".met"),
                         rwMEMHINTDUR_FUNCTION | rwID_2DPLUGIN);
     if (fileName != NULL) {
-        Rt2dFont *result;
-        RwInt32 length = 0;
-        const RwChar *path = lbl_805E1950.fontPath;
-        void *fp = NULL;
-        RwUInt8 c;
+        void *fp = FontOpenMetrics(name, fileName);
+        Rt2dFont *result = NULL;
 
-        do {
-            c = *path;
-            if (c == ';' || c == '\0') {
-                fileName[length] = '\0';
-                rwstrcat(fileName, name);
-                rwstrcat(fileName, ".met");
-                fp = fn_8047A178(fileName, "r");
-                length = 0;
-            } else {
-                fileName[length] = c;
-                length++;
-            }
-            path++;
-        } while (c != '\0' && fp == NULL);
-
-        result = NULL;
         if (fp != NULL) {
             fn_8047A518(line, sizeof(line), fp);
             if (rwstrcmp(line, "METRICS1\n") == 0) {
