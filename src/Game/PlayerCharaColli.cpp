@@ -113,7 +113,6 @@ static bool SweepSphere(Vector3 *outNormal, u32 normalMask, u32 includeMask, u32
                         const Vector3 *motion, const UnkContainer_80097D98 *ignored,
                         Vector3 *outLastMotion,
                         Vehicle::UnkCharaColliMoveRecord_803334A4 *outMoveRecord, int maxSteps) {
-    UnkProbeHit_8001E9BC *hit;
     UnkWorld_80020D40 *world = ProbeWorldSingleton::Instance();
     CollisionResultList *hits = NULL;
     CollisionResultList *prevHits = NULL;
@@ -166,7 +165,7 @@ static bool SweepSphere(Vector3 *outNormal, u32 normalMask, u32 includeMask, u32
             for (UnkProbeIterator_80027374 it(hits->fn_8001EE04()); it != hits->fn_8001EDEC();
                  it++) {
                 CollisionResult *node = it.node;
-                hit = node->GetHit();
+                UnkProbeHit_8001E9BC *hit = node->GetHit();
                 bool stopped = false;
                 Vector3 hitNormal(hit->GetNormal());
                 Vector3 hitFaceNormal(hit->GetFaceNormal());
@@ -334,9 +333,8 @@ static Vector3 ResolveOverlap(const boost::shared_ptr<Player::PlayerBase> &playe
         UnkSphere_80021C04 sphere(&pos, probeRadius);
         CollisionResultList *hits = world->fn_80021CA4(
             &sphere, 1, 2, FilterCallback, reinterpret_cast<std::intptr_t>(&filter), &extraHits);
-        UnkProbeHit_8001E9BC *hit;
         if (hits != NULL) {
-            hit = hits->fn_8002735C()->GetHit();
+            UnkProbeHit_8001E9BC *hit = hits->fn_8002735C()->GetHit();
             if (hit->GetDistance() < radius) {
                 pos = hit->GetPoint() + hit->GetNormal() * pushRadius;
                 delete hits;
@@ -348,7 +346,7 @@ static Vector3 ResolveOverlap(const boost::shared_ptr<Player::PlayerBase> &playe
         bool done = true;
         for (UnkProbeIterator_80027374 it(extraHits.fn_8001EE04()); it != extraHits.fn_8001EDEC();
              it++) {
-            hit = it.node->GetHit();
+            UnkProbeHit_8001E9BC *hit = it.node->GetHit();
             Line seg;
             seg.start = pos;
             seg.end = hit->GetPoint();
@@ -435,11 +433,10 @@ extern "C" float fn_800979E8(const boost::shared_ptr<Player::PlayerBase> &player
     if (ignored != NULL) {
         filter.ignored.insert(filter.ignored.end(), ignored->begin(), ignored->end());
     }
-    UnkProbeHit_8001E9BC *hit;
     CollisionResult *result = ProbeWorldSingleton::Instance()->fn_80021E24(
         segment, 3, mode, FilterCallback, reinterpret_cast<std::intptr_t>(&filter));
     if (result != NULL) {
-        hit = result->GetHit();
+        UnkProbeHit_8001E9BC *hit = result->GetHit();
         float dist = hit->GetDistance();
         if (dist <= 0.0f) {
             dist = -1.0f;

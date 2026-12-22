@@ -87,9 +87,6 @@ static UnkResult_80051B58 fn_800582AC(int arg0,
         if (target.get() != 0) {
             boost::shared_ptr<CharInfo> targetOwner(target->m_info.lock());
             if (targetOwner.get() != 0) {
-                /* Matching workaround: declaring hit at first use changes five instructions.
-                 * Revisit the declaration order if the probe or iterator types change. */
-                UnkProbeHit_8001E9BC *hit;
                 UnkWorld_80021B08 *world = WorldSingleton::Instance();
                 UnkWorld_80020D40 *probeWorld = ProbeWorldSingleton::Instance();
                 Line seg(*start, *end);
@@ -100,7 +97,7 @@ static UnkResult_80051B58 fn_800582AC(int arg0,
                     for (UnkProbeIterator_80027374 it(hits->fn_8001EE04());
                          it != hits->fn_8001EDEC(); it++) {
                         CollisionResult *node = *it;
-                        hit = node->GetHit();
+                        UnkProbeHit_8001E9BC *hit = node->GetHit();
                         result.field_0x0 = hit->GetPoint();
                         result.field_0xC = hit->GetNormal();
                         result.field_0x18 = *end - *start;

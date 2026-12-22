@@ -93,11 +93,10 @@ void EnemyStatusCommon::fn_801A8020(AttackCallbackParam *param) {
 
 void EnemyStatusCommon::fn_801A8258(EnemyColliDetectArgs &args) {
     if (field_0x77) {
-        UnkProbeHit_8001E9BC *hit;
         CollisionResultList *hits = args.m_hits;
         for (UnkProbeIterator_80027374 iterator = hits->fn_8001EE04();
              iterator != hits->fn_8001EDEC(); ++iterator) {
-            hit = iterator.node->GetHit();
+            UnkProbeHit_8001E9BC *hit = iterator.node->GetHit();
             if (hit != 0 && iterator.node->GetRangeFlags() != 0 &&
                 !(iterator.node->GetRangeFlags() & 0x40000) &&
                 !(iterator.node->GetRangeFlags() & 0x100000)) {

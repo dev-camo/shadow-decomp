@@ -268,9 +268,8 @@ static Vector3 ResolveOverlap(const Vector3 *position, const Vector3 &up, float 
         UnkSphere_80021C04 sphere(&pos, probeRadius);
         CollisionResultList *hits = world->fn_80021CA4(
             &sphere, 1, 2, FilterCallback, reinterpret_cast<std::intptr_t>(&filter), &extraHits);
-        UnkProbeHit_8001E9BC *hit;
         if (hits != NULL) {
-            hit = hits->fn_8002735C()->GetHit();
+            UnkProbeHit_8001E9BC *hit = hits->fn_8002735C()->GetHit();
             if (hit->GetDistance() < radius) {
                 pos = hit->GetPoint() + hit->GetNormal() * pushRadius;
                 delete hits;
@@ -282,7 +281,7 @@ static Vector3 ResolveOverlap(const Vector3 *position, const Vector3 &up, float 
         bool done = true;
         for (UnkProbeIterator_80027374 it(extraHits.fn_8001EE04()); it != extraHits.fn_8001EDEC();
              it++) {
-            hit = it.node->GetHit();
+            UnkProbeHit_8001E9BC *hit = it.node->GetHit();
             Line seg;
             seg.start = pos;
             seg.end = hit->GetPoint();
