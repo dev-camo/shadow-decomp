@@ -31,22 +31,16 @@ static bool IsOutOfRange(TargetEntry entry, float rangeSquared) {
     return entry->lock()->field_0x4 > rangeSquared;
 }
 
-/* Targets with bit 1 clear pass the filter regardless of direction. With the bit set,
- * use the target's own point and facing limit. The local shared pointer goes out of scope
- * before the comparison (USA 0x801E9014). */
+/* Targets with bit 1 clear pass from any direction. Otherwise, compare the direction from
+ * the target's point to the search position with the target's facing vector. */
 static bool IsNotFacing(TargetEntry entry, const Fn8040Vector3 &position) {
-    float dot;
-    float limit;
-    {
-        boost::shared_ptr<Target> target = entry->lock();
-        if (!target->TestFlags(2)) {
-            return false;
-        }
-        Fn8040Vector3 direction = fn_8040CEE8(position - target->fn_801E73EC(&position));
-        dot = fn_8040CF90(direction, target->field_0x14);
-        limit = target->field_0x24;
+    boost::shared_ptr<Target> target = entry->lock();
+    if (!target->TestFlags(2)) {
+        return false;
     }
-    return dot < limit;
+    Fn8040Vector3 direction = fn_8040CEE8(position - target->fn_801E73EC(&position));
+    float dot = fn_8040CF90(direction, target->field_0x14);
+    return dot < target->GetFacingLimit();
 }
 
 static bool HasFlags(TargetEntry entry, u32 mask) {
