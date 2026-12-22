@@ -8879,6 +8879,21 @@ rw/fn_8044920C.c:
 	.sdata      start:0x805EE388 end:0x805EE390
 	.sdata2     start:0x805FB6C0 end:0x805FB6D0
 
+rw/fn_8044BAB4.c:
+	.text       start:0x8044C0F4 end:0x8044D404
+	.data       start:0x8056DD88 end:0x8056DDC8
+	.bss        start:0x805E1B58 end:0x805E1B80
+	.sdata      start:0x805EE390 end:0x805EE398
+
+rw/fn_8044CDC4.c:
+	.text       start:0x8044D404 end:0x8044ECFC
+	.rodata     start:0x8051C3B0 end:0x8051C3C8
+	.sdata2     start:0x805FB6D0 end:0x805FB700
+
+rw/fn_8044E6BC.c:
+	.text       start:0x8044ECFC end:0x804513AC
+	.bss        start:0x805E1B80 end:0x805E1BA0
+
 rw/fn_80450D6C.c:
 	.text       start:0x804513AC end:0x804520AC
 
@@ -8949,6 +8964,11 @@ rw/fn_8045BF30.c:
 	.sdata      start:0x805EE3D0 end:0x805EE3D8
 	.sbss       start:0x805F1B00 end:0x805F1B08
 
+rw/fn_8045CA38.c:
+	.text       start:0x8045D078 end:0x8045F8E0
+	.data       start:0x8056DEE8 end:0x8056DF00
+	.sdata2     start:0x805FB798 end:0x805FB7A0
+
 rw/fn_8045F2A0.c:
 	.text       start:0x8045F8E0 end:0x80460028
 	.data       start:0x8056DF00 end:0x8056DF18
@@ -9005,6 +9025,10 @@ rw/fn_8046528C.c:
 	.text       start:0x804658CC end:0x8046631C
 	.sdata2     start:0x805FB800 end:0x805FB818
 
+rw/fn_80465CDC.c:
+	.text       start:0x8046631C end:0x80467198
+	.data       start:0x8056DFF8 end:0x8056E178
+
 rw/fn_80466B58.c:
 	.text       start:0x80467198 end:0x8046B2FC
 	.sdata2     start:0x805FB818 end:0x805FB838
@@ -9012,6 +9036,15 @@ rw/fn_80466B58.c:
 rw/fn_8046ACBC.c:
 	.text       start:0x8046B2FC end:0x8046B750
 	.data       start:0x8056E178 end:0x8056E1D0
+
+rw/fn_8046B110.c:
+	.text       start:0x8046B750 end:0x8046DF08
+	.bss        start:0x805E1EC0 end:0x805E1F00
+
+rw/fn_8046D8C8.c:
+	.text       start:0x8046DF08 end:0x8046F4CC
+	.data       start:0x8056E1D0 end:0x8056E228
+	.sdata2     start:0x805FB838 end:0x805FB840
 
 rw/fn_8046EE8C.c:
 	.text       start:0x8046F4CC end:0x8047025C
@@ -9027,6 +9060,14 @@ rw/fn_80470474.c:
 	.bss        start:0x805E1F00 end:0x805E1F28
 	.sdata      start:0x805EE400 end:0x805EE408
 	.sdata2     start:0x805FB848 end:0x805FB858
+
+rw/fn_80470AC4.c:
+	.text       start:0x80471104 end:0x804744DC
+	.data       start:0x8056E368 end:0x8056E3E8
+	.bss        start:0x805E1F28 end:0x805E1F70
+	.sdata      start:0x805EE408 end:0x805EE460
+	.sbss       start:0x805F1B48 end:0x805F1B50
+	.sdata2     start:0x805FB858 end:0x805FB878
 
 rw/fn_80473E9C.c:
 	.text       start:0x804744DC end:0x8047522C

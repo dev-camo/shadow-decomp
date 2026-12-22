@@ -556,42 +556,38 @@ config.libs = [
         "lib": "Game",
         "mw_version": config.linker_version,
         "cflags": cflags_game,
-        "objects": (
-            [
-                # Matching workaround: -inline noauto; see the comment on rw/fn_80440410.c.
-                Object(NonMatching, "rw/fn_8044BAB4.c", cflags=[*cflags_game, "-inline noauto"]),
-                # NonMatching, USA raw differing words per function (branch displacements included;
-                # data unchanged): fn_8044CDC4, fn_8044CEE0, fn_8044CF68, fn_8044D554, fn_8044D6E8,
-                # fn_8044D924 and fn_8044DC4C exact. fn_8044DA3C 3: the lis of the skin globals'
-                # address is scheduled before the copy of the object pointer and takes r5 instead of
-                # r3. fn_8044DD1C 11: the original adds the run's offset to the run table before the
-                # first run's (ours adds the two offsets first), and the run counter and the first
-                # run's offset take r24 and r25 the other way round. fn_8044DE74 35: the same
-                # address order and register colouring in its two inlined copies of fn_8044DD1C, and
-                # the matrix index and the normals flag of the rigid-skin loop take r17 and r18 the
-                # other way round. fn_8044E408 23: register colouring of the weight offset and shift
-                # counters, of two bit-mask temporaries and of the index loop, and two loop offsets
-                # start as a copy of the zeroed counter instead of li 0 (which also moves the
-                # zeroing of the weight total). fn_8044D344 111 (508 of 528 bytes): in the loop over
-                # the bones without hierarchy matrices the original keeps a separate incremented
-                # pointer for each of the three boneIds[i] reads and loads the 0 for
-                # boneMatrix.flags in every iteration; ours shares one pointer and keeps the 0 in a
-                # register.
-                Object(NonMatching, "rw/fn_8044CDC4.c", cflags=cflags_game),
-                Object(NonMatching, "rw/fn_8044E6BC.c", cflags=cflags_game),
-                Object(NonMatching, "rw/fn_8045CA38.c", cflags=cflags_game),
-                Object(NonMatching, "rw/fn_80465CDC.c", cflags=cflags_game),
-                # 6 of 10 functions match in USA (GUPE8P), the only region that splits this file.
-                # The instancing functions fn_8046B79C, fn_8046C0D4, fn_8046CB94 and fn_8046D4C8
-                # differ in length by 5 or 6 words, with scheduling and register differences.
-                Object(NonMatching, "rw/fn_8046B110.c", cflags=cflags_game),
-                Object(NonMatching, "rw/fn_8046D8C8.c", cflags=cflags_game),
-                Object(NonMatching, "rw/fn_80470AC4.c", cflags=cflags_game),
-            ]
-            if config.version == "GUPE8P"
-            else []
-        ) + [
-            # These units are enabled for all regions; the conditional list above remains USA-only.
+        "objects": [
+            # Matching workaround: -inline noauto; see the comment on rw/fn_80440410.c.
+            Object(
+                NonMatching, "rw/fn_8044BAB4.c", cflags=[*cflags_game, "-inline noauto"]
+            ),
+            # NonMatching in all regions. Raw differences in words include branch displacements.
+            # Data unchanged. fn_8044CDC4, fn_8044CEE0, fn_8044CF68, fn_8044D554, fn_8044D6E8,
+            # fn_8044D924 and fn_8044DC4C exact. fn_8044DA3C 3: the lis of the skin globals'
+            # address is scheduled before the copy of the object pointer and takes r5 instead of
+            # r3. fn_8044DD1C 11: the original adds the run's offset to the run table before the
+            # first run's (ours adds the two offsets first), and the run counter and the first
+            # run's offset take r24 and r25 the other way round. fn_8044DE74 35: the same
+            # address order and register colouring in its two inlined copies of fn_8044DD1C, and
+            # the matrix index and the normals flag of the rigid-skin loop take r17 and r18 the
+            # other way round. fn_8044E408 23: register colouring of the weight offset and shift
+            # counters, of two bit-mask temporaries and of the index loop, and two loop offsets
+            # start as a copy of the zeroed counter instead of li 0 (which also moves the
+            # zeroing of the weight total). fn_8044D344 111 (508 of 528 bytes): in the loop over
+            # the bones without hierarchy matrices the original keeps a separate incremented
+            # pointer for each of the three boneIds[i] reads and loads the 0 for
+            # boneMatrix.flags in every iteration; ours shares one pointer and keeps the 0 in a
+            # register.
+            Object(NonMatching, "rw/fn_8044CDC4.c", cflags=cflags_game),
+            Object(NonMatching, "rw/fn_8044E6BC.c", cflags=cflags_game),
+            Object(NonMatching, "rw/fn_8045CA38.c", cflags=cflags_game),
+            Object(NonMatching, "rw/fn_80465CDC.c", cflags=cflags_game),
+            # 6 of 10 functions match in all three regions.
+            # The instancing functions fn_8046B79C, fn_8046C0D4, fn_8046CB94 and fn_8046D4C8
+            # differ in length by 5 or 6 words, with scheduling and register differences.
+            Object(NonMatching, "rw/fn_8046B110.c", cflags=cflags_game),
+            Object(NonMatching, "rw/fn_8046D8C8.c", cflags=cflags_game),
+            Object(NonMatching, "rw/fn_80470AC4.c", cflags=cflags_game),
             Object(Matching, "Game/CameraAdjust.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/UnkCameraParams_8000B31C.cpp", cflags=cflags_game_cpp),
             # Matching workaround: tree cleanup at USA (GUPE8P) 0x8000C104 expands one
