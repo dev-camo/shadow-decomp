@@ -2007,16 +2007,7 @@ config.libs = [
             Object(Matching, "Game/VehicleArrow.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BlastBreak.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BlockChange.cpp", cflags=cflags_game_cpp),
-            # 63 of 66 functions are identical in every word and relocation. The three record
-            # lookups fn_80301D04, fn_80301D90 and fn_80301E1C each differ in one word, the id
-            # comparison: the original has cmpw r0,r3 (0x7C001800 at 0x80301D1C, 0x80301DA8 and
-            # 0x80301E34) where the direct comparison of the record's id with the parameter gives
-            # cmpw r3,r0. The data sections match by contents once alignment is accounted for and
-            # the weak and local copies that the original unit does not have are set aside: as
-            # emitted, .data is 0xC0 bytes (0x80 in the original; it adds three weak vtables and a
-            # 12-byte local record) and .rodata 0x213 (0x1C8), and .sdata2 is writable where the
-            # original's is read-only. Normal builds link the original object.
-            Object(NonMatching, "Game/BASwitch.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/BASwitch.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/GrindGadget.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_802285A0.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/EffectLocusUSA.cpp", cflags=cflags_game_cpp),
