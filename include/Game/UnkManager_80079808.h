@@ -6,9 +6,8 @@
 #include "Game/fn_8040_vector_types.h"
 #include "layout_check.h"
 
-/* The state at 0x70C of UnkManager_80079808 (placeholder name; the original class is unknown).
- * fn_8016F0CC reads it as 0xC-byte entries of three words; only the two entries that
- * its guard loop walks are mapped and the size is not known. */
+/* Two gauges at offset 0x70C of UnkManager_80079808. Each has a value, an upper bound
+ * and a count that blocks adjustments by fn_8016F0CC. Chaos Control drains the first. */
 class UnkState_8016F0CC {
   public:
     /* 0x00 */ s32 field_0x0[2][3];
@@ -73,46 +72,53 @@ class UnkEntry_80178B5C {
 CHECK_OFFSETOF(UnkEntry_80178B5C, field_0x20, 0x20);
 CHECK_SIZEOF(UnkEntry_80178B5C, 0x4C);
 
-/* An entry of the two rows of saved checkpoints in UnkManager_80079808 (placeholder name; layout
- * from fn_8016F344, fn_8016F3A0 and fn_8016F3D4, which index the rows and the entries). */
+/* The selection screen reads the saved flag from player 0. */
 class UnkCheckpointEntry_8016F344 {
   public:
-    /* Clears the three rotation floats (USA 0x80178DE4). */
+    /* Only the rotation is initialized here. */
     UnkCheckpointEntry_8016F344();
 
-    /* The position vector that fn_8016F3D4 and fn_8016F4E8 store. */
-    /* 0x00 */ Fn8040Vector3 field_0x0;
-    /* The three rotation floats that fn_8016F3D4 stores. */
-    /* 0x0C */ UnkRotation3 field_0xC;
-    /* Set by fn_8016F3D4 when it stores the entry; fn_8016F3A0 counts the set flags of the first
-     * row. */
-    /* 0x18 */ u8 field_0x18;
-    /* 0x19 */ u8 field_0x19[0x1C - 0x19];
+    /* 0x00 */ Fn8040Vector3 m_position;
+    /* 0x0C */ UnkRotation3 m_rotation;
+    /* 0x18 */ bool m_saved;
 };
 CHECK_SIZEOF(UnkCheckpointEntry_8016F344, 0x1C);
 
-/* The first 0x70C bytes of UnkManager_80079808: its starting values and the two rows of saved
- * checkpoints (placeholder name; a separate class because its constructor, USA 0x80178D9C, is a
- * function of its own that UnkManager_80079808's constructor calls first). */
+/* The checkpoint base has its own constructor at USA (GUPE8P) 0x80178D9C. Its six
+ * methods (names and signatures inferred) access only the first 0x70C bytes of the
+ * manager. All six use the thiscall convention in the Xbox version. */
 class UnkCheckpoints_80178D9C {
   public:
     UnkCheckpoints_80178D9C();
 
-    /* fn_8016F4E8 clears it (meaning unknown). */
-    /* 0x000 */ u32 field_0x0;
-    /* fn_80178B80 copies these two to field_0x88.field_0x8 and field_0x88.field_0xC of
-     * lbl_8057D6A0 (meanings unknown). */
-    /* 0x004 */ u32 field_0x4;
-    /* 0x008 */ float field_0x8;
-    /* The two rows of 32 saved checkpoints (see fn_8016F344). */
-    /* 0x00C */ UnkCheckpointEntry_8016F344 field_0xC[2][32];
+    /* The current stage must be in the stage table. Slot 0 receives the start positions
+     * and rotations, with all saved flags clear. */
+    void ResetCheckpoints();
+
+    /* The SAVEPOINT priority used as the index must be nonnegative. Indices of 32
+     * or more are rejected. Saving a lower index updates the clock but keeps the
+     * higher index for the next spawn.
+     * Matching workaround: the rotation reference is mutable. With a const reference MWCC
+     * moves the three loads outside the loop. Revisit if a const form keeps them inside. */
+    bool SaveCheckpoint(const Fn8040Vector3 &position, UnkRotation3 &rotation, int index);
+    int CountCheckpoints() const;
+
+    /* Both players use the highest saved index, initially 0. SavePoint::OnSelect
+     * also requests individual positions by index. Player and slot are unchecked. */
+    const Fn8040Vector3 &GetCurrentPosition(s32 player) const;
+    const UnkRotation3 &GetCurrentRotation(s32 player) const;
+    const Fn8040Vector3 &GetCheckpointPosition(int index, int player) const;
+
+    /* 0x000 */ int m_currentIndex;
+    /* fn_80178B80 restores this clock on continue. */
+    /* 0x004 */ u32 m_savedFrame;
+    /* 0x008 */ float m_savedTime;
+    /* 0x00C */ UnkCheckpointEntry_8016F344 m_checkpoints[2][32];
 };
 CHECK_SIZEOF(UnkCheckpoints_80178D9C, 0x70C);
 
-/* A manager of the players' counters and the stage's checkpoints (placeholder name after its
- * accessor, USA (GUPE8P) 0x80079808; the class has no RTTI). Only the members that
- * FallBuildingHolder, the SECRETKEY gadget's file and the checkpoint selection screen use are
- * mapped. */
+/* Manages player counters and stage checkpoints. The placeholder name follows the
+ * accessor at USA 0x80079808. The class has no RTTI. */
 class UnkManager_80079808 : public Sonicteam::System::Singleton<UnkManager_80079808>,
                             public UnkCheckpoints_80178D9C {
   public:
@@ -137,7 +143,7 @@ class UnkManager_80079808 : public Sonicteam::System::Singleton<UnkManager_80079
     /* 0x728 */ UnkEntry_80178B5C field_0x728[2];
     /* 0x7C0 */ u8 field_0x7C0[0x7C4 - 0x7C0];
 };
-CHECK_OFFSETOF(UnkManager_80079808, field_0xC, 0xC);
+CHECK_OFFSETOF(UnkManager_80079808, m_checkpoints, 0xC);
 CHECK_OFFSETOF(UnkManager_80079808, field_0x70C, 0x70C);
 CHECK_OFFSETOF(UnkManager_80079808, field_0x724, 0x724);
 CHECK_SIZEOF(UnkManager_80079808, 0x7C4);
@@ -150,19 +156,14 @@ void fn_80178C54(UnkManager_80079808 *manager, bool resetCounts);
 /* On continue, resets the state at 0x70C, restores the saved clock values, decrements
  * the first count if positive and resets both player entries. */
 void fn_80178B80(UnkManager_80079808 *manager);
-/* For a positive amount, returns at once if the first word of either entry has reached its second
- * word. It also returns if the third word of entry index is positive, or if the amount is not
- * positive and the byte at 0xC8 of the global at 0x8057D6A0 is set. Otherwise it adds amount to
- * the first word of entry index and stores back the word that fn_8016F21C returns a pointer to
- * (called with pointers to that word, the word at 0x805E6808 and the entry's second word)
- * (behaviour inferred from its body). The attack callback of FallBuildingHolder passes 1 and 900. */
+/* Adds to the selected gauge and clamps the result. A full gauge blocks gains for
+ * both gauges. A positive count blocks all adjustments to its gauge. The
+ * byte at 0xC8 of lbl_8057D6A0 blocks nonpositive adjustments when set. */
 void fn_8016F0CC(UnkState_8016F0CC *state, int index, int amount);
-/* Stores value in the first word of entry index, then stores back the word that fn_8016F21C
- * returns a pointer to (called with pointers to that word, the word at 0x805E6808 and the entry's
- * second word) (behaviour from its body). The boss's FeverShadow state passes 1 and 30000. */
+/* Sets a gauge directly, clamping the value between zero and its upper bound.
+ * FeverShadow sets the second gauge to 30000. */
 void fn_8016F178(UnkState_8016F0CC *state, int index, int value);
-/* Returns state->field_0x0[0][1], the bound that fn_8016F0CC checks entry 0's first word
- * against (behaviour from its body). */
+/* The upper bound of the first gauge. */
 int fn_8016F1C0(const UnkState_8016F0CC *state);
 /* Returns a reference to value clamped to low and high (behaviour from its body and its two
  * helpers): fn_8016F250 returns its first argument when it is at least the second, else the
@@ -191,9 +192,6 @@ void fn_8016EF10(UnkEntry_80178B5C *entry);
 void fn_8016F2DC(s32 *word);
 void fn_8016F62C(UnkCounters_8016F5B8 *counters);
 void fn_8016F1C8(UnkState_8016F0CC *state, int bound);
-/* Clears the manager's words at 0x0 and 0x4 and sets the stage's starting values from the
- * current act's parameters (behaviour from the start of its body). */
-void fn_8016F4E8(UnkManager_80079808 *manager);
 /* Resets count: its value from the save data (the member at 0x70 of the save's game record when
  * lbl_8057D6A0.field_0xCC.field_0x59 is set, otherwise, in mode 1, the global's member at 0x5C of
  * field_0xCC for stage 0x2C6 and the record's member at 0x64 for other stages, and 5 in other
@@ -262,30 +260,6 @@ s32 fn_8016F280(const s32 *value);
  * last two cases (behaviour from its body; the int result is inferred:
  * Player::Shadow::ShadowExecuter, which passes the word at 0x28 of an entry and -1, ignores it). */
 s32 fn_8016F288(s32 *value, int amount);
-/* Returns the vector of entry index of row row (behaviour from its body). The rows start at 0xC
- * of the manager, 0x380 bytes apart, and hold 32 entries of 0x1C bytes; an entry holds a vector at
- * 0x0, three rotation floats at 0xC and a flag byte at 0x18. */
-Fn8040Vector3 *fn_8016F344(UnkManager_80079808 *manager, int index, int row);
-/* Returns how many of the 32 entries of the first row have their flag byte set (behaviour from its
- * body). */
-int fn_8016F3A0(UnkManager_80079808 *manager);
-/* Returns the position vector of entry manager->field_0x0 in row index (behaviour from its
- * body). */
-const Fn8040Vector3 *fn_8016F380(UnkManager_80079808 *manager, s32 index);
-/* Returns 0 when index is 32 or more. Otherwise stores the word at 0x90 and the float at 0x94 of
- * lbl_8057D6A0 at 0x4 and 0x8, stores the vector, the three floats of rotation and a set flag
- * byte in entry index of both rows, raises the word at 0x0 to index when it is lower, and returns 1
- * (behaviour inferred from its body; the second row's copy also changes the vector's x by an
- * amount computed from the row number).
- * Matching workaround: rotation is non-const because MWCC hoists rotation->x/y/z out of the
- * 2-iteration loop when it is const, whereas the original reloads them each iteration. Revisit if
- * a const form reproduces the per-iteration loads. */
-int fn_8016F3D4(UnkManager_80079808 *manager, const Fn8040Vector3 *position, UnkRotation3 *rotation,
-                int index);
 }
-
-/* Returns the rotation of entry manager->field_0x0 in row index (behaviour from its body; C++
- * linkage). */
-const UnkRotation3 *fn_8016F360(UnkManager_80079808 *manager, s32 index);
 
 #endif

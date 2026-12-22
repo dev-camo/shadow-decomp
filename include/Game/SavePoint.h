@@ -23,7 +23,7 @@ namespace SavePoint {
  * goes to state 2. In state 2 a command with id 0xD sent to its character info sets flag 0. At the
  * end of every update a set flag 0 is cleared and flag 1 set, so the update after that, in state
  * 2, acts on flag 1: it clears flag 1 when CanSave is false; when CanSave is true, fn_80330CB0 is
- * true and fn_8016F3A0 is positive, it creates a SavePointSelectTask under task layer 11 (the
+ * true and a checkpoint has been saved, it creates a SavePointSelectTask in layer 11 (the
  * callbacks are assigned without checking the allocation), binds OnSelect and OnCancel to it, goes
  * to state 3, passes true to fn_80203970 for the record at 0xA8 of lbl_8057D6A0, clears flag 1,
  * passes the object of fn_800BADE8 to fn_801E2F28 and fn_801E2EDC and stores 0 in its word at
@@ -57,7 +57,7 @@ class SavePoint : public Gadget {
      * inferred). */
     void OnCollision(ColliDetectArgs &args);
     /* The SavePointSelectTask's first callback. When the argument's word is not -1, it copies the
-     * vector that fn_8016F344 returns for that index in row 0 and, when the character info that
+     * position at that checkpoint for player 0 and, when the character info that
      * fn_800A8B74 returns for lbl_805EE588 is alive, passes the vector and that info cast to
      * Player::Player (an empty pointer when the cast fails) to WarpHole::ManagerTask::Create,
      * which creates a task that moves that character to the vector. The cast result is not

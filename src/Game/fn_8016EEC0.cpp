@@ -1,5 +1,5 @@
-/* Stage counter, checkpoint and meter helpers for UnkManager_80079808 (original file name and
- * function names unknown; definitions in reverse address order). */
+/* Stage counters, checkpoints and gauges for UnkManager_80079808. The file name is
+ * unknown. Checkpoint names are inferred from the save point and player spawn code. */
 #include "Game/UnkManager_80079808.h"
 #include "Game/TGameDefaultParam.h"
 #include "Game/UnkGlobal_8057D6A0.h"
@@ -43,73 +43,76 @@ void fn_8016F5B8(UnkCounters_8016F5B8 *counters, int index, int amount) {
     counters->field_0xC[index] = lbl_8057D6A0.field_0x88.field_0x8;
 }
 
-/* Non-matching (52/52 instructions): act takes r28 instead of r30 (2 instructions at +0x30 and
- * +0x38). */
-void fn_8016F4E8(UnkManager_80079808 *manager) {
-    manager->field_0x0 = 0;
-    manager->field_0x4 = 0;
-    manager->field_0x8 = 0.0f;
+} // extern "C"
 
-    int act = lbl_8057D6A0.field_0xA8.field_0x0;
+/* Non-matching in all three releases. The stage number is held in a different register
+ * across the table lookup, changing the words at +0x30 and +0x38. */
+void UnkCheckpoints_80178D9C::ResetCheckpoints() {
+    m_currentIndex = 0;
+    m_savedFrame = 0;
+    m_savedTime = 0.0f;
+
+    const int stageId = lbl_8057D6A0.field_0xA8.field_0x0;
     const UnkRecord_801E1A24 &record =
-        TGameDefaultParam::Instance()->field_0x10[UnkObject_800B74B4::Instance()->FindIndex(act)];
-    for (int i = 0; i < 2; i++) {
-        manager->field_0xC[i][0].field_0x0 = record.field_0x0[i].field_0x0;
-        manager->field_0xC[i][0].field_0xC.x = record.field_0x0[i].field_0xC.x;
-        manager->field_0xC[i][0].field_0xC.y = record.field_0x0[i].field_0xC.y;
-        manager->field_0xC[i][0].field_0xC.z = record.field_0x0[i].field_0xC.z;
-        for (int j = 0; j < 32; j++) {
-            manager->field_0xC[i][j].field_0x18 = 0;
+        TGameDefaultParam::Instance()
+            ->field_0x10[UnkObject_800B74B4::Instance()->FindIndex(stageId)];
+
+    for (int player = 0; player < 2; player++) {
+        m_checkpoints[player][0].m_position = record.starts[player].position;
+        m_checkpoints[player][0].m_rotation = record.starts[player].rotation;
+        for (int i = 0; i < 32; i++) {
+            m_checkpoints[player][i].m_saved = false;
         }
     }
 }
 
-int fn_8016F3D4(UnkManager_80079808 *manager, const Fn8040Vector3 *position, UnkRotation3 *rotation,
-                int index) {
+bool UnkCheckpoints_80178D9C::SaveCheckpoint(const Fn8040Vector3 &position, UnkRotation3 &rotation,
+                                             int index) {
     if (index >= 32) {
-        return 0;
+        return false;
     }
-    manager->field_0x4 = lbl_8057D6A0.field_0x88.field_0x8;
-    manager->field_0x8 = lbl_8057D6A0.field_0x88.field_0xC;
-    for (int i = 0; i < 2; i++) {
-        manager->field_0xC[i][index].field_0x0 = *position;
-        manager->field_0xC[i][index].field_0xC.x = rotation->x;
-        manager->field_0xC[i][index].field_0xC.y = rotation->y;
-        manager->field_0xC[i][index].field_0xC.z = rotation->z;
-        manager->field_0xC[i][index].field_0x0.x += 0.1f * i;
-        manager->field_0xC[i][index].field_0x18 = 1;
+
+    m_savedFrame = lbl_8057D6A0.field_0x88.field_0x8;
+    m_savedTime = lbl_8057D6A0.field_0x88.field_0xC;
+
+    /* The second player starts 0.1 units farther along the x axis. */
+    for (int player = 0; player < 2; player++) {
+        m_checkpoints[player][index].m_position = position;
+        m_checkpoints[player][index].m_rotation = rotation;
+        m_checkpoints[player][index].m_position.x += 0.1f * player;
+        m_checkpoints[player][index].m_saved = true;
     }
-    if ((int)manager->field_0x0 < index) {
-        manager->field_0x0 = index;
+
+    if (m_currentIndex < index) {
+        m_currentIndex = index;
     }
-    return 1;
+    return true;
 }
 
-int fn_8016F3A0(UnkManager_80079808 *manager) {
+int UnkCheckpoints_80178D9C::CountCheckpoints() const {
     int count = 0;
+
     for (int i = 0; i < 32; i++) {
-        if (manager->field_0xC[0][i].field_0x18 != 0) {
+        if (m_checkpoints[0][i].m_saved) {
             count++;
         }
     }
     return count;
 }
 
-const Fn8040Vector3 *fn_8016F380(UnkManager_80079808 *manager, s32 index) {
-    return &manager->field_0xC[index][manager->field_0x0].field_0x0;
+const Fn8040Vector3 &UnkCheckpoints_80178D9C::GetCurrentPosition(s32 player) const {
+    return m_checkpoints[player][m_currentIndex].m_position;
 }
 
-} // extern "C"
+const UnkRotation3 &UnkCheckpoints_80178D9C::GetCurrentRotation(s32 player) const {
+    return m_checkpoints[player][m_currentIndex].m_rotation;
+}
 
-const UnkRotation3 *fn_8016F360(UnkManager_80079808 *manager, s32 index) {
-    return &manager->field_0xC[index][manager->field_0x0].field_0xC;
+const Fn8040Vector3 &UnkCheckpoints_80178D9C::GetCheckpointPosition(int index, int player) const {
+    return m_checkpoints[player][index].m_position;
 }
 
 extern "C" {
-
-Fn8040Vector3 *fn_8016F344(UnkManager_80079808 *manager, int index, int row) {
-    return &manager->field_0xC[row][index].field_0x0;
-}
 
 void fn_8016F2DC(s32 *word) {
     const UnkRecord_80176C3C *record =
@@ -161,10 +164,17 @@ int fn_8016F1C0(const UnkState_8016F0CC *state) {
     return state->field_0x0[0][1];
 }
 
-void fn_8016F178(UnkState_8016F0CC *state, int index, int value) {
-    state->field_0x0[index][0] = value;
+/* Matching workaround: the inline helper is inferred. Both callers pass the same zero
+ * by reference (USA 0x805E6808). Separate calls to fn_8016F21C give each its own zero.
+ * Revisit if the original gauge type or lower bound is found. */
+static inline void ClampGauge(UnkState_8016F0CC *state, int index) {
     state->field_0x0[index][0] =
         fn_8016F21C(state->field_0x0[index][0], 0, state->field_0x0[index][1]);
+}
+
+void fn_8016F178(UnkState_8016F0CC *state, int index, int value) {
+    state->field_0x0[index][0] = value;
+    ClampGauge(state, index);
 }
 
 void fn_8016F0CC(UnkState_8016F0CC *state, int index, int amount) {
@@ -182,8 +192,7 @@ void fn_8016F0CC(UnkState_8016F0CC *state, int index, int amount) {
         return;
     }
     state->field_0x0[index][0] += amount;
-    state->field_0x0[index][0] =
-        fn_8016F21C(state->field_0x0[index][0], 0, state->field_0x0[index][1]);
+    ClampGauge(state, index);
 }
 
 void fn_8016F0B4(UnkState_8016F0CC *state, int index) {

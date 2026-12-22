@@ -5,11 +5,7 @@
 #include "Game/SharedConstants.h"
 #include "Game/UnkGlobal_8057D6A0.h"
 
-UnkCheckpointEntry_8016F344::UnkCheckpointEntry_8016F344() {
-    field_0xC.x = 0.0f;
-    field_0xC.y = 0.0f;
-    field_0xC.z = 0.0f;
-}
+UnkCheckpointEntry_8016F344::UnkCheckpointEntry_8016F344() : m_rotation(0.0f, 0.0f, 0.0f) {}
 
 UnkCheckpoints_80178D9C::UnkCheckpoints_80178D9C() {}
 
@@ -20,7 +16,7 @@ UnkManager_80079808::UnkManager_80079808() {
 /* Stage start sets both counts. A restart decrements the first count if it is positive
  * and restores it to 5 otherwise. */
 void fn_80178C54(UnkManager_80079808 *manager, bool resetCounts) {
-    fn_8016F4E8(manager);
+    manager->ResetCheckpoints();
     fn_8016F1C8(&manager->field_0x70C, lbl_805F4BF0);
     fn_80335808(&manager->field_0x724);
     for (int i = 0; i < 2; i++) {
@@ -48,8 +44,8 @@ void fn_80178C54(UnkManager_80079808 *manager, bool resetCounts) {
 
 void fn_80178B80(UnkManager_80079808 *manager) {
     fn_8016F1C8(&manager->field_0x70C, lbl_805F4BF0);
-    lbl_8057D6A0.field_0x88.field_0x8 = manager->field_0x4;
-    lbl_8057D6A0.field_0x88.field_0xC = manager->field_0x8;
+    lbl_8057D6A0.field_0x88.field_0x8 = manager->m_savedFrame;
+    lbl_8057D6A0.field_0x88.field_0xC = manager->m_savedTime;
     if (fn_8016EF84(&manager->field_0x728[0].field_0x20) > 0) {
         fn_8016EF8C(&manager->field_0x728[0].field_0x20, -1);
     }

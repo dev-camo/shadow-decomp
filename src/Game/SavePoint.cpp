@@ -96,9 +96,9 @@ void PauseWatch::Update(float dt) {
  * fn_8015AA84 skips the call (0x8015ABAC). It does nothing when there is no context or the
  * context's m_saved is set. While the gadget's character info is alive, it transforms the point (0,
  * s_saveHeight, 0) by the gadget's position and its y, x and z rotations, passes that point, the
- * gadget's rotation and the "priority" parameter to fn_8016F3D4 for UnkManager_80079808
- * (fn_8016F3D4 ignores an index of 32 or more), and passes sound 0xE013 to fn_801D560C. Whether or
- * not that info is alive, it then calls fn_80074AEC, fn_8016DFF8, fn_800CB508, the fn_801A23F4
+ * gadget's rotation and the "priority" parameter to SaveCheckpoint, and passes sound 0xE013
+ * to fn_801D560C even when SaveCheckpoint rejects the index. Whether or not that info is
+ * alive, it then calls fn_80074AEC, fn_8016DFF8, fn_800CB508, the fn_801A23F4
  * method of the Unk801A2AF4 instance and fn_801690F8 for their managers, and passes the character
  * to fn_8015F6EC with 6, 1 and 1 when the word fn_8016F280 reads (at 0x28 of entry 0 of the table
  * of UnkManager_80079808) is 100 or more, with 0, 20 and 1 when it is 50 or more and with 0, 10 and
@@ -118,8 +118,8 @@ static void fn_80118F68(boost::shared_ptr<CharInfo> hit, void *arg) {
             fn_8040B884(&matrix, info->m_rotation.x);
             fn_8040B80C(&matrix, info->m_rotation.z);
             position = matrix * position;
-            fn_8016F3D4(UnkManager_80079808::Instance(), &position, &info->m_rotation,
-                        *context->m_priority);
+            UnkManager_80079808::Instance()->SaveCheckpoint(position, info->m_rotation,
+                                                            *context->m_priority);
             fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0xE013, 0, 0);
         }
 
@@ -202,7 +202,7 @@ void SavePoint::UpdateBody(float dt) {
     case 2:
         if (m_flags.Test(1)) {
             if (CanSave()) {
-                if (fn_80330CB0() && fn_8016F3A0(UnkManager_80079808::Instance()) > 0) {
+                if (fn_80330CB0() && UnkManager_80079808::Instance()->CountCheckpoints() > 0) {
                     /* Matching workaround: object is declared before parent (here or at the top
                      * of the function gives the same code) and assigned below. Declared where it
                      * is assigned, it gets r29 instead of the original's r31, and 3 words differ
@@ -305,7 +305,8 @@ void SavePoint::OnCollision(ColliDetectArgs &args) {
 
 void SavePoint::OnSelect(SavePointSelect::Args &args) {
     if (args.field_0x0 != -1) {
-        Fn8040Vector3 position = *fn_8016F344(UnkManager_80079808::Instance(), args.field_0x0, 0);
+        Fn8040Vector3 position =
+            UnkManager_80079808::Instance()->GetCheckpointPosition(args.field_0x0, 0);
         boost::weak_ptr<CharInfo> player =
             fn_800A8B74(UnkManager_80074194::Instance(), lbl_805EE588);
 

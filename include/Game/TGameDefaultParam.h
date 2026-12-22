@@ -10,23 +10,17 @@
 
 class TGameDefaultParam;
 
-/* One of the two 0x28-byte entries at the start of UnkRecord_801E1A24 (placeholder name, after
- * its constructor). The PLAYER key fills field_0x0 and field_0xC, STARTSPD field_0x18 and
- * STARTDEMO field_0x24; field_0x0 is Fn8040Vector3 because fn_8016F4E8 passes it directly to
- * Fn8040Vector3::operator=, and the other two vector types are inferred from three-float stores. */
+/* One player's start settings. PLAYER supplies the position and rotation. ResetCheckpoints
+ * copies the position with Fn8040Vector3::operator= and the rotation with three float
+ * loads and stores. The remaining fields follow the STARTSPD and STARTDEMO keys. */
 struct UnkStart_801E1A68 {
-    /* Clears field_0xC only (inferred: the out-of-line copy at USA (GUPE8P) 0x801E1A68 stores 0.0f
-     * in its three floats and nothing else). */
-    UnkStart_801E1A68() {
-        field_0xC.x = 0.0f;
-        field_0xC.y = 0.0f;
-        field_0xC.z = 0.0f;
-    }
+    /* The constructor at USA (GUPE8P) 0x801E1A68 clears only the rotation. */
+    UnkStart_801E1A68() : rotation(0.0f, 0.0f, 0.0f) {}
 
-    /* 0x00 */ Fn8040Vector3 field_0x0;
-    /* 0x0C */ RwV3d field_0xC;
-    /* 0x18 */ RwV3d field_0x18;
-    /* 0x24 */ bool field_0x24;
+    /* 0x00 */ Fn8040Vector3 position;
+    /* 0x0C */ UnkRotation3 rotation;
+    /* 0x18 */ RwV3d speed;
+    /* 0x24 */ bool startDemo;
 };
 CHECK_SIZEOF(UnkStart_801E1A68, 0x28);
 
@@ -54,7 +48,7 @@ enum UnkRankIndex { RANK_D, RANK_N, RANK_H };
  * at the same index of the stage table). The .CEN reader indexes the records with the word at 0xAC
  * of lbl_8057D6A0. */
 struct UnkRecord_801E1A24 {
-    /* 0x00 */ UnkStart_801E1A68 field_0x0[2];
+    /* 0x00 */ UnkStart_801E1A68 starts[2];
     /* The reader takes element 1 or the element chosen by the word at 0xC4 of lbl_8057D6A0. */
     /* 0x50 */ UnkPoint_800CBAA4 field_0x50[3];
     /* MIPMAPK: a tenth of the value read; fn_801E0258 sets it to lbl_805F1C08. */
