@@ -347,57 +347,88 @@ CHECK_SIZEOF(PathCtrl, 0x58);
 } // namespace System
 } // namespace SonicteamUSA
 
-/* The list of every path link record; each record removes itself when destroyed. The name is a
- * placeholder from its first known use. Its one instance comes from the Singleton templates: the
- * accessor at USA 0x8001B494 and the creating function at 0x8001B4C8 follow their pattern, and
- * the creating function constructs a list<UnkPathLink_80017E2C *> in the static object and
- * registers the list's destructor (0x8001B520) for it, so the instance is the list itself. The
- * functions below that take it as their first argument are in the unit at 0x8001C4F8. */
-typedef std::list<SonicteamUSA::System::UnkPathLink_80017E2C *> UnkCollision_8001B494;
-
-typedef Sonicteam::System::Singleton<UnkCollision_8001B494,
-                                     Sonicteam::System::CreateStatic<UnkCollision_8001B494> >
-    UnkCollisionSingleton_8001B494;
-
-/* The record that fn_8001CDA0 passes to its filter (placeholder name): the first word of a path
- * candidate and fn_8001CDA0's last argument. */
+/* The record that UnkPathManager_8001B494::fn_8001CDA0 passes to its filter (placeholder name): the
+ * first word of a path candidate and fn_8001CDA0's last argument. */
 struct UnkPathFilterRecord_8001CDA0 {
     /* 0x0 */ u32 field_0x0;
     /* 0x4 */ int field_0x4;
 };
 CHECK_SIZEOF(UnkPathFilterRecord_8001CDA0, 0x8);
 
-extern "C" {
-/* Makes path data for points (freed with them when ownsPoints is set) and adds it to every link
- * record it joins; when it joins none, starts a new link record for it, joined to itself at both
- * ends when bit 1 of its first word is set. Joining is tried only when bit 0 is set. When path is
- * not null, it is put on the start of the record's first path. Returns the record it joined last
- * or the new one (behaviour from its body; placeholder name). */
-SonicteamUSA::System::UnkPathLink_80017E2C *
-fn_8001D514(UnkCollision_8001B494 *collision, SonicteamUSA::System::UnkPathPoints_80016AAC *points,
-            SonicteamUSA::System::PathCtrl *path, u8 ownsPoints);
+/* The game's paths: the list of every path link record and the functions that create, find and
+ * follow them (placeholder name; the addresses are USA (GUPE8P) ones). The class owns one list, a
+ * member and not a base: its destructor (0x8001B520) calls the list's with -1. That it derives
+ * from Singleton, as Effect::PJS::EffectManagerPJS does, is inferred from the data. The first
+ * static instance pointer (0x805EE008) belongs to Game/PathCtrl.cpp, which only includes this
+ * header; the accessor (0x8001B494), the creating function (0x8001B4C8) and the object
+ * (0x80570B90) belong to the file after it. The functions are in the file at 0x8001C4F8, and their
+ * callers pass the instance as the first argument. */
+class UnkPathManager_8001B494
+    : public Sonicteam::System::Singleton<
+          UnkPathManager_8001B494, Sonicteam::System::CreateStatic<UnkPathManager_8001B494> > {
+  public:
+    typedef std::list<SonicteamUSA::System::UnkPathLink_80017E2C *> LinkList;
 
-/* Collision manager functions that set up or use a PathCtrl (behaviour inferred). */
-/* Sets up path for the path number pathNo and returns whether that path exists. pathNo is
- * unsigned: the function compares it with cmplw, and FootingMovable converts its float "path id"
- * for it with __cvt_fp2unsigned. */
-bool fn_8001C7B4(UnkCollision_8001B494 *collision, SonicteamUSA::System::PathCtrl *path,
-                 u32 pathNo);
-/* Moves position along the path by distance and returns whether the end was reached. The byte
- * type of flag is inferred: it is passed unchanged as arg1 of fn_80018434 (after the path), which
- * tests only its low byte (clrlwi.), and the callers pass 0, 1 or a loaded byte. */
-bool fn_8001C91C(UnkCollision_8001B494 *collision, SonicteamUSA::System::PathCtrl *path,
-                 int reversed, Fn8040Vector3 *position, float distance, UnkRotation3 *rotation,
-                 u8 flag);
-/* Sets up a path with fn_8001DB08 from each record of the null-terminated list resources that
- * filter accepts (all of them when filter is null; it gets the record's field_0xC and arg8), then
- * calls fn_8001A058 on every link record whose field_0x38 is clear and fn_80019E2C on every link
- * record (behaviour from its body). */
-void fn_8001D9C0(UnkCollision_8001B494 *collision,
-                 const SonicteamUSA::System::UnkPathPoints_80016AAC *const *resources,
-                 const Fn8040Vector3 *position, UnkRotation3 rotation, int rotationOrder,
-                 SonicteamUSA::System::PathCtrl *path, const UnkBss_80570B50 &mirror,
-                 bool (*filter)(const UnkPathFilterRecord_8001CDA0 *record), int arg8);
+    /* Sets up path for the path number pathNo and returns whether that path exists. pathNo is
+     * unsigned: the function compares it with cmplw, and FootingMovable converts its float "path
+     * id" for it with __cvt_fp2unsigned. */
+    bool fn_8001C7B4(SonicteamUSA::System::PathCtrl *path, u32 pathNo);
+    /* Moves position along the path by distance and returns whether the end was reached. The byte
+     * type of flag is inferred: it is passed unchanged as arg1 of fn_80018434 (after the path),
+     * which tests only its low byte (clrlwi.), and the callers pass 0, 1 or a loaded byte. */
+    bool fn_8001C91C(SonicteamUSA::System::PathCtrl *path, int reversed, Fn8040Vector3 *position,
+                     float distance, UnkRotation3 *rotation, u8 flag);
+    /* Puts path on the point nearest to pos of any path of any link record, within radius (any
+     * distance when radius is 0, which also skips the box tests), and returns whether one was
+     * found. When filter is not null, it is called for each path with a record of the path's first
+     * word and arg7, and a path for which it returns false is skipped. With a non-zero dir and
+     * outDir not null, outDir receives 0 when dir points along the chosen segment and 1 otherwise.
+     * It is UnkPathLink_80017E2C::fn_8001A0EC over every link record, with the filter. */
+    bool fn_8001CDA0(SonicteamUSA::System::PathCtrl *path, float radius, const Fn8040Vector3 *pos,
+                     const Fn8040Vector3 *dir, int *outDir,
+                     bool (*filter)(const UnkPathFilterRecord_8001CDA0 *record), int arg7);
+    /* Makes path data for points (freed with them when ownsPoints is set) and adds it to every link
+     * record it joins; when it joins none, starts a new link record for it, joined to itself at
+     * both ends when bit 1 of its first word is set. Joining is tried only when bit 0 is set. When
+     * path is not null, it is put on the start of the record's first path. Returns the record it
+     * joined last or the new one (behaviour from its body; placeholder name). */
+    SonicteamUSA::System::UnkPathLink_80017E2C *
+    fn_8001D514(SonicteamUSA::System::UnkPathPoints_80016AAC *points,
+                SonicteamUSA::System::PathCtrl *path, u8 ownsPoints);
+    /* Sets up a path with fn_8001DB08 from each record of the null-terminated list resources that
+     * filter accepts (all of them when filter is null; it gets the record's field_0xC and arg8),
+     * then calls fn_8001A058 on every link record whose field_0x38 is clear and fn_80019E2C on
+     * every link record (behaviour from its body). */
+    void fn_8001D9C0(const SonicteamUSA::System::UnkPathPoints_80016AAC *const *resources,
+                     const Fn8040Vector3 *position, UnkRotation3 rotation, int rotationOrder,
+                     SonicteamUSA::System::PathCtrl *path, const UnkBss_80570B50 &mirror,
+                     bool (*filter)(const UnkPathFilterRecord_8001CDA0 *record), int arg8);
+    /* Copies the point record resource (a path file's payload: the record followed by its points)
+     * into a new record owned by its path data, moves the points to position and rotation (in the
+     * axis order rotationOrder, as fn_8001E070 takes it), mirrors them in the plane through
+     * mirror.field_0x0 with normal mirror.field_0xC when that normal is not zero, recomputes the
+     * segment flags and the box, and creates the path with fn_8001D514, putting path on its start
+     * (behaviour from its body). The GrindGadget passes lbl_80570B50. */
+    void fn_8001DB08(const SonicteamUSA::System::UnkPathPoints_80016AAC *resource,
+                     const Fn8040Vector3 *position, UnkRotation3 rotation, int rotationOrder,
+                     SonicteamUSA::System::PathCtrl *path, const UnkBss_80570B50 &mirror);
+    /* Creates a path with fn_8001D514 for each point record of the null-terminated list pointsList,
+     * then calls fn_8001A058 on every link record whose field_0x38 is clear and fn_80019E2C on
+     * every link record (behaviour from its body). */
+    void fn_8001E20C(SonicteamUSA::System::UnkPathPoints_80016AAC **pointsList);
+    /* Deletes path's link record if present; otherwise evaluates both joint lists' sizes
+     * (discarding the result) and unconditionally deletes path's PathData (behaviour from its
+     * body). */
+    void fn_8001E2DC(SonicteamUSA::System::PathCtrl *path);
+    /* Deletes every link record and empties the list (behaviour from its body). */
+    void fn_8001E358();
+
+    /* Each record removes itself when it is destroyed. */
+    /* 0x0 */ LinkList m_links;
+};
+CHECK_SIZEOF(UnkPathManager_8001B494, 0xC);
+
+extern "C" {
 /* Copies vector into dst and returns dst (behaviour from its body).
  * Matching workaround: by-value `Fn8040Vector3 fn_8001DFCC(const RwV3d *)` makes MWCC emit a
  * temporary, an out-of-line copy-constructor call, and +0x10 stack in fn_8001DB08 (USA 0x8001DB08,
@@ -406,36 +437,6 @@ void fn_8001D9C0(UnkCollision_8001B494 *collision,
  * dependency into `fn_8040_vector_types.h`, and `fn_8001DFCC` sits out-of-line at USA 0x8001DFCC.
  * Revisit if `Fn8040Vector3` is found to define an `RwV3d` assignment/conversion operator. */
 Fn8040Vector3 *fn_8001DFCC(Fn8040Vector3 *dst, const RwV3d *vector);
-/* Copies the point record resource (a path file's payload: the record followed by its points)
- * into a new record owned by its path data, moves the points to position and rotation (in the
- * axis order rotationOrder, as fn_8001E070 takes it), mirrors them in the plane through
- * mirror.field_0x0 with normal mirror.field_0xC when that normal is not zero, recomputes the
- * segment flags and the box, and creates the path with fn_8001D514, putting path on its start
- * (behaviour from its body). The GrindGadget passes lbl_80570B50. */
-void fn_8001DB08(UnkCollision_8001B494 *collision,
-                 const SonicteamUSA::System::UnkPathPoints_80016AAC *resource,
-                 const Fn8040Vector3 *position, UnkRotation3 rotation, int rotationOrder,
-                 SonicteamUSA::System::PathCtrl *path, const UnkBss_80570B50 &mirror);
-/* Creates a path with fn_8001D514 for each point record of the null-terminated list pointsList,
- * then calls fn_8001A058 on every link record whose field_0x38 is clear and fn_80019E2C on every
- * link record (behaviour from its body). */
-void fn_8001E20C(UnkCollision_8001B494 *collision,
-                 SonicteamUSA::System::UnkPathPoints_80016AAC **pointsList);
-/* Deletes every link record of collision and empties it (behaviour from its body). */
-void fn_8001E358(UnkCollision_8001B494 *collision);
-/* Deletes path's link record if present; otherwise evaluates both joint lists' sizes (discarding
- * the result) and unconditionally deletes path's PathData (behaviour from its body). The collision
- * argument is unused. */
-void fn_8001E2DC(UnkCollision_8001B494 *collision, SonicteamUSA::System::PathCtrl *path);
-/* Puts path on the point nearest to pos of any path of any link record, within radius (any
- * distance when radius is 0, which also skips the box tests), and returns whether one was found.
- * When filter is not null, it is called for each path with a record of the path's first word and
- * arg7, and a path for which it returns false is skipped. With a non-zero dir and outDir not
- * null, outDir receives 0 when dir points along the chosen segment and 1 otherwise. It is
- * UnkPathLink_80017E2C::fn_8001A0EC over every link record, with the filter. */
-bool fn_8001CDA0(UnkCollision_8001B494 *collision, SonicteamUSA::System::PathCtrl *path,
-                 float radius, const Fn8040Vector3 *pos, const Fn8040Vector3 *dir, int *outDir,
-                 bool (*filter)(const UnkPathFilterRecord_8001CDA0 *record), int arg7);
 
 /* True when the weak counter at 0x4 of path still counts a reference (behaviour inferred: it is
  * the negation of weak_ptr::expired at USA (GUPE8P) 0x80016980). */

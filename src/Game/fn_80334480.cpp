@@ -39,8 +39,8 @@ UnkObject_803345C4::Impl::Impl() {}
 
 bool UnkObject_803345C4::Impl::AttachNearest(const Fn8040Vector3 *position,
                                              const Fn8040Vector3 *direction) {
-    if (fn_8001CDA0(UnkCollisionSingleton_8001B494::Instance(), &m_path, 0.0f, position, direction,
-                    &m_reversed, fn_803348FC, 0)) {
+    if (UnkPathManager_8001B494::Instance()->fn_8001CDA0(&m_path, 0.0f, position, direction,
+                                                         &m_reversed, fn_803348FC, 0)) {
         return Advance(0.0f);
     }
     return false;
@@ -49,12 +49,12 @@ bool UnkObject_803345C4::Impl::AttachNearest(const Fn8040Vector3 *position,
 bool UnkObject_803345C4::Impl::Advance(float distance) {
     bool onPath = false;
     if (fn_800ABDCC(&m_path)) {
-        UnkCollision_8001B494 *collision = UnkCollisionSingleton_8001B494::Instance();
+        UnkPathManager_8001B494 *pathManager = UnkPathManager_8001B494::Instance();
         UnkRotation3 rot;
         rot.x = 0.0f;
         rot.y = 0.0f;
         rot.z = 0.0f;
-        onPath = !fn_8001C91C(collision, &m_path, m_reversed, &m_position, distance, &rot, 1);
+        onPath = !pathManager->fn_8001C91C(&m_path, m_reversed, &m_position, distance, &rot, 1);
         UpdateBasis(rot);
     }
     return onPath;

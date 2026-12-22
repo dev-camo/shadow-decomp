@@ -26,8 +26,8 @@ static void fn_801B4724(Fn8040Vector3 *forward, Fn8040Vector3 *up, const UnkRota
 UnkPathFollower_801B42E0::Impl::Impl() {}
 
 bool UnkPathFollower_801B42E0::Impl::AttachNearest(const Fn8040Vector3 &position) {
-    if (fn_8001CDA0(UnkCollisionSingleton_8001B494::Instance(), &m_path, 0.0f, &position,
-                    &lbl_805E07A0, 0, fn_801B483C, 0)) {
+    if (UnkPathManager_8001B494::Instance()->fn_8001CDA0(&m_path, 0.0f, &position, &lbl_805E07A0, 0,
+                                                         fn_801B483C, 0)) {
         return Advance(0.0f);
     }
     return false;
@@ -41,14 +41,14 @@ bool UnkPathFollower_801B42E0::Impl::AttachAtPosition(const Fn8040Vector3 *posit
 }
 
 bool UnkPathFollower_801B42E0::Impl::Advance(float distance) {
-    UnkCollision_8001B494 *collision = UnkCollisionSingleton_8001B494::Instance();
+    UnkPathManager_8001B494 *pathManager = UnkPathManager_8001B494::Instance();
     UnkRotation3 rot;
     rot.x = 0.0f;
     rot.y = 0.0f;
     rot.z = 0.0f;
     bool finished = false;
     if (fn_800ABDCC(&m_path)) {
-        finished = !fn_8001C91C(collision, &m_path, 0, &m_position, distance, &rot, 1);
+        finished = !pathManager->fn_8001C91C(&m_path, 0, &m_position, distance, &rot, 1);
         if (!finished && m_path.fn_80018030()) {
             finished = true;
         }

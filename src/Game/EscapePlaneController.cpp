@@ -94,8 +94,8 @@ UnkPathCtrl_8025FE00::UnkPathCtrl_8025FE00(const boost::weak_ptr<CharInfo> &char
     }
     SetupPath();
     if (boost::shared_ptr<CharInfo> info = charInfo.lock()) {
-        fn_8001C91C(UnkCollisionSingleton_8001B494::Instance(), &m_path, 0, &info->m_position, 0.0f,
-                    &info->m_rotation, 0);
+        UnkPathManager_8001B494::Instance()->fn_8001C91C(&m_path, 0, &info->m_position, 0.0f,
+                                                         &info->m_rotation, 0);
         info->m_rotation.y += s_yawOffset;
     }
     m_flags.Reset(1);
@@ -108,13 +108,13 @@ bool UnkPathCtrl_8025FE00::SetupPath() {
     const UnkRailRoute_8054B8E0 &route = lbl_8054B8E0[m_route];
     s32 pathNo = route.field_0x8 == 1 ? route.field_0x4 : route.field_0x0;
 
-    if (fn_8001C7B4(UnkCollisionSingleton_8001B494::Instance(), &m_path, pathNo)) {
+    if (UnkPathManager_8001B494::Instance()->fn_8001C7B4(&m_path, pathNo)) {
         m_distance = 0.0f;
         m_path.fn_80018304();
         Fn8040Vector3 position;
         UnkRotation3 rotation(0.0f, 0.0f, 0.0f);
-        fn_8001C91C(UnkCollisionSingleton_8001B494::Instance(), &m_path, 0, &position, m_distance,
-                    &rotation, 0);
+        UnkPathManager_8001B494::Instance()->fn_8001C91C(&m_path, 0, &position, m_distance,
+                                                         &rotation, 0);
         m_targetYaw = rotation.y + s_yawOffset;
         return true;
     }
@@ -125,8 +125,8 @@ bool UnkPathCtrl_8025FE00::Update(const boost::weak_ptr<CharInfo> &charInfo) {
     if (boost::shared_ptr<CharInfo> info = charInfo.lock()) {
         if (m_flags.Test(2)) {
             m_path.fn_80018304();
-            fn_8001C91C(UnkCollisionSingleton_8001B494::Instance(), &m_path, 0, &info->m_position,
-                        m_distance, &info->m_rotation, 0);
+            UnkPathManager_8001B494::Instance()->fn_8001C91C(&m_path, 0, &info->m_position,
+                                                             m_distance, &info->m_rotation, 0);
             info->m_rotation.y += s_yawOffset;
             m_targetYaw = info->m_rotation.y;
             m_flags.Reset(2);
@@ -137,8 +137,8 @@ bool UnkPathCtrl_8025FE00::Update(const boost::weak_ptr<CharInfo> &charInfo) {
                 m_flags.Reset(1);
             }
             UnkRotation3 rotation(0.0f, 0.0f, 0.0f);
-            return fn_8001C91C(UnkCollisionSingleton_8001B494::Instance(), &m_path, 0,
-                               &info->m_position, 0.0f, &rotation, 0);
+            return UnkPathManager_8001B494::Instance()->fn_8001C91C(&m_path, 0, &info->m_position,
+                                                                    0.0f, &rotation, 0);
         } else {
             if (!fn_80169CD0()) {
                 if (m_targetSpeed > m_speed) {
@@ -156,8 +156,8 @@ bool UnkPathCtrl_8025FE00::Update(const boost::weak_ptr<CharInfo> &charInfo) {
             }
             m_path.fn_80018304();
             UnkRotation3 rotation(0.0f, 0.0f, 0.0f);
-            bool ended = fn_8001C91C(UnkCollisionSingleton_8001B494::Instance(), &m_path, 0,
-                                     &info->m_position, m_distance, &rotation, 0);
+            bool ended = UnkPathManager_8001B494::Instance()->fn_8001C91C(
+                &m_path, 0, &info->m_position, m_distance, &rotation, 0);
             rotation.y += s_yawOffset;
             if (fn_8000A980(rotation.y - info->m_rotation.y) >= s_turnThreshold) {
                 m_flags.Set(1);
@@ -192,8 +192,8 @@ bool UnkPathCtrl_8025FE00::NextRoute(const boost::weak_ptr<CharInfo> &charInfo) 
     } else {
         m_flags.Reset(1);
         if (boost::shared_ptr<CharInfo> info = charInfo.lock()) {
-            fn_8001C91C(UnkCollisionSingleton_8001B494::Instance(), &m_path, 0, &info->m_position,
-                        0.0f, &info->m_rotation, 0);
+            UnkPathManager_8001B494::Instance()->fn_8001C91C(&m_path, 0, &info->m_position, 0.0f,
+                                                             &info->m_rotation, 0);
             info->m_rotation.y += s_yawOffset;
         }
     }

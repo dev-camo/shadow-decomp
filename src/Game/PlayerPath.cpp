@@ -132,11 +132,11 @@ bool FilterGrind(const UnkPathFilterRecord_8001CDA0 *record) {
 } // namespace
 
 bool PathImpl::fn_800ACB90() {
-    UnkCollision_8001B494 *col = UnkCollisionSingleton_8001B494::Instance();
+    UnkPathManager_8001B494 *pathManager = UnkPathManager_8001B494::Instance();
     m_kind = 0;
     Fn8040Vector3 down(s_zero, s_zero, s_minusOne);
-    if (fn_8001CDA0(col, &m_path, s_zero, &m_player->m_position, &down, &m_direction, FilterGrind,
-                    0)) {
+    if (pathManager->fn_8001CDA0(&m_path, s_zero, &m_player->m_position, &down, &m_direction,
+                                 FilterGrind, 0)) {
         if (m_path.fn_80017E2C()) {
             return false;
         }
@@ -192,7 +192,7 @@ void PathImpl::fn_800AC980() {
 }
 
 bool PathImpl::fn_800AC8D4(float distance) {
-    UnkCollision_8001B494 *col = UnkCollisionSingleton_8001B494::Instance();
+    UnkPathManager_8001B494 *pathManager = UnkPathManager_8001B494::Instance();
     bool moved = false;
     Fn8040Vector3 pos;
     UnkRotation3 rot;
@@ -200,7 +200,7 @@ bool PathImpl::fn_800AC8D4(float distance) {
     rot.y = s_zero;
     rot.z = s_zero;
     if (fn_800ABDCC(&m_path)) {
-        moved = !fn_8001C91C(col, &m_path, m_direction, &pos, distance, &rot, field_0x30);
+        moved = !pathManager->fn_8001C91C(&m_path, m_direction, &pos, distance, &rot, field_0x30);
         fn_800AC724(pos, rot);
     }
     return moved;
@@ -311,8 +311,8 @@ PathImpl::fn_800AC3EC(SonicteamUSA::System::BranchCallBackParam &param) {
 }
 
 int PathImpl::fn_800ABECC(const SearchParams &params) {
-    if (fn_8001CDA0(UnkCollisionSingleton_8001B494::Instance(), &m_path, params.radius, &params.pos,
-                    &params.dir, &m_direction, FilterMain, 0)) {
+    if (UnkPathManager_8001B494::Instance()->fn_8001CDA0(
+            &m_path, params.radius, &params.pos, &params.dir, &m_direction, FilterMain, 0)) {
         if (params.flag || !(m_path.fn_80018030() | m_path.fn_80017E2C())) {
             fn_800AC8D4(s_zero);
             m_path.SetBranchCallback(boost::bind(&PathImpl::fn_800AC3EC, this, _1));
