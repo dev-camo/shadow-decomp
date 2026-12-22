@@ -1004,20 +1004,8 @@ config.libs = [
             # The split covers the whole original file: USA (GUPE8P) .text 0x8029C1F4-0x8029DBAC
             # (86 functions: the gadget hooks, the gadget task, the enemy, its belt task, the static
             # initialiser and 34 adjustment thunks) with its .ctors, .rodata, .data, .sdata, .sbss
-            # and .sdata2. Normal builds link the original object. Compared with it symbol by
-            # symbol in USA, Japan (GUPJ8P) and PAL (GUPP8P), setting aside what only this build
-            # defines (weak copies of the enemy headers' inline members and of boost's smart
-            # pointer and count members; local shared_ptr constructors from weak_ptr; the weak
-            # vtables and type records of std::exception, std::bad_alloc, boost::bad_weak_ptr and
-            # boost's counted bases; the type records of CharInfo, Player::PlayerBase and
-            # Player::PlayerObject; the singletons' and shared AI states' statics; and the strings,
-            # literals and destructor records only those copies use), 85 of the 86 functions have
-            # identical instructions and relocation targets, and every data object has the
-            # original's bytes and relocation targets (the gaps between them are zero padding).
-            # fn_801919C0 (0x8029D378) differs in 8 words, all register fields: the original
-            # keeps this in r31, the resource manager in r30 and the pack id in r29, where
-            # this build uses r29, r31 and r30.
-            Object(NonMatching, "Game/EggShadowAndroid.cpp", cflags=cflags_game_cpp),
+            # and .sdata2.
+            Object(Matching, "Game/EggShadowAndroid.cpp", cflags=cflags_game_cpp),
             # The split covers the whole original file: USA (GUPE8P) .text 0x8029DBAC-0x8029F4D0 (43
             # functions) with its .rodata, .data, .bss, .sdata, .sbss and .sdata2. Normal builds
             # link the original object. Compared with it, setting aside the definitions only this
@@ -1371,7 +1359,7 @@ config.libs = [
                 cflags=[*cflags_game_cpp, "-inline auto,level=1,deferred"],
             ),
             Object(Matching, "Game/fn_801A54E8.cpp", cflags=cflags_game_cpp),
-            Object(NonMatching, "Game/fn_801A61E4.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/fn_801A61E4.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_801A6588.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_801A687C.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/EnemyShield.cpp", cflags=cflags_game_cpp),
@@ -3163,14 +3151,13 @@ config.libs = [
             Object(NonMatching, "Game/AdvRealOption.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/AdvRealStoryLibrary.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/AdvRealTitle.cpp", cflags=cflags_game_cpp),
-            # The loading screen's CSD project. 3 of 4 functions match in Japan and PAL and 2 of 3
-            # in USA. In USA fn_802BE410 differs in 5 of its 44 words: this build puts the
-            # global's address and the "csdFiles/Loading" address in swapped registers, and loads
-            # the "%s%s" format before the suffix table index and the "csdFiles/Loading" address.
-            # In Japan and PAL the original also expands fn_802BE810's body in place where this
-            # source calls it, so the function is 77 words against this build's 67, and 61 of the
-            # 67 paired words differ.
-            Object(NonMatching, "Game/UnkObject_802BE4C0.cpp", cflags=cflags_game_cpp),
+            # Automatic inlining: in Japan (GUPJ8P) and PAL (GUPP8P) fn_802BE410 has the body of
+            # fn_802BE810 in place, while AdvRealOption and AdvRealMemoryCheck call that function.
+            Object(
+                Matching,
+                "Game/UnkObject_802BE4C0.cpp",
+                cflags=[*cflags_game_cpp, "-inline auto,level=1,deferred"],
+            ),
             Object(Matching, "Game/NowLoading.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/AdvRealBattleMode.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/UnkObject_802BF214.cpp", cflags=cflags_game_cpp),
