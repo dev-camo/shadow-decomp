@@ -14,6 +14,7 @@
 #include "Game/fn_8040_random.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/UnkManager_80074194.h"
+#include <cmath>
 
 namespace EggLastMech {
 namespace AIState {
@@ -132,10 +133,10 @@ static void fn_80312174(EggLastMech *mech, int index) {
     if (event->keepPosition) {
         mech->GetCamera()->fn_8031309C(event->enterCamera, mech->m_position, mech->m_rotation);
     } else {
-        fn_8040CE60(&mech->m_position);
+        mech->m_position.Clear();
         fn_8040E970(&mech->m_rotation);
-        fn_8040CE60(&mech->field_0x24);
-        fn_8040CE60(&mech->field_0x18);
+        mech->field_0x24.Clear();
+        mech->field_0x18.Clear();
         mech->GetCamera()->fn_8031309C(event->enterCamera, lbl_805E07A0, lbl_805E07B8);
     }
 }
@@ -210,7 +211,7 @@ void Event::Execute(EggLastMech *mech) {
                     case 7: {
                         fn_803125B4(player);
                         UnkRotation3 rotation(
-                            0.0f, fn_80016260(player->m_position.x, player->m_position.z), 0.0f);
+                            0.0f, std::atan2(player->m_position.x, player->m_position.z), 0.0f);
                         rotation.y = fn_8040E99C(rotation.y - DegreesToRadians(45.0f));
                         mech->GetCamera()->fn_8031309C(event->executeCamera, fn_80334918(),
                                                        rotation);
@@ -296,7 +297,7 @@ void Idle::Exit(EggLastMech *mech) {}
  * 10 plays and the boss moves faster than 300; otherwise goes back from motion 14 or 15 to 10. */
 static void fn_80311900(EggLastMech *mech) {
     if (mech->GetField0xF8()->fn_8033496C()) {
-        if (mech->fn_802FB5F4()->fn_801A4494() == 10 && fn_8040CF50(mech->field_0x18) > 300.0f) {
+        if (mech->fn_802FB5F4()->fn_801A4494() == 10 && mech->field_0x18.Length() > 300.0f) {
             if (mech->GetField0xF0()->field_0x5C == 1) {
                 mech->fn_802FB5F4()->fn_801A4898(15, 0, 10.0f);
             } else {
@@ -316,7 +317,7 @@ Flee *Flee::Instance() {
 }
 
 void Flee::Enter(EggLastMech *mech, std::intptr_t arg) {
-    mech->GetField0xF0()->fn_8032D674(fn_80016284(mech->fn_802FB504()));
+    mech->GetField0xF0()->fn_8032D674(-mech->fn_802FB504());
     mech->GetTimer()->Set(fn_8040EC80(8.0f, 12.0f));
     mech->m_phase = 0;
     if (mech->GetField0xEC()->field_0x4 >= 0) {
@@ -384,8 +385,8 @@ void Flee::Execute(EggLastMech *mech) {
     } else {
         speed = mech->field_0xAC;
     }
-    mech->field_0x24 = fn_8040CEE8(destination - mech->m_position) * speed;
-    fn_8040CE04(&mech->field_0x24, &mech->field_0x18);
+    mech->field_0x24 = (destination - mech->m_position).Normalized() * speed;
+    mech->field_0x24 -= mech->field_0x18;
     if (mech->field_0x124) {
         fn_8029EB5C(mech, mech->m_position - direction, 4.0f);
     } else {
@@ -442,8 +443,8 @@ void Pursuit::Execute(EggLastMech *mech) {
 #endif
     mech->GetField0xF0()->fn_8032D518(&destination, &direction);
     float speed = mech->field_0xAC;
-    mech->field_0x24 = fn_8040CEE8(destination - mech->m_position) * speed;
-    fn_8040CE04(&mech->field_0x24, &mech->field_0x18);
+    mech->field_0x24 = (destination - mech->m_position).Normalized() * speed;
+    mech->field_0x24 -= mech->field_0x18;
     fn_8029EB5C(mech, mech->m_position + direction, -1.0f);
 }
 

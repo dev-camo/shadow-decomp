@@ -105,7 +105,7 @@ void CameraAdjust::fn_8000ABA8(CameraMode *mode) {
         return;
     }
 
-    Vector3 axis(fn_8040CFB8(from, to));
+    Vector3 axis(Cross(from, to));
     float angle = fn_8040F8FC(&from, &to);
     if (IsNearZero(axis)) {
         /* The cross product's squared length is below 0.0001, so the up vectors are close to

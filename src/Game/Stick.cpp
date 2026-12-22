@@ -119,7 +119,7 @@ void Stick::UpdateBody(float dt) {
         if (record != 0) {
             Vector3 position(record->field_0x10, record->field_0x14, record->field_0x18);
 
-            AddVector(&position, m_charInfo->m_position);
+            position += m_charInfo->m_position;
             m_sound = fn_801D3E58(static_cast<u16>(record->field_0x8), &position, this);
         }
         break;
@@ -353,7 +353,7 @@ bool Stick::ShowBrokenModel() {
         if (record != 0) {
             Vector3 position(record->field_0x10, record->field_0x14, record->field_0x18);
 
-            AddVector(&position, m_charInfo->m_position);
+            position += m_charInfo->m_position;
             m_sound = fn_801D3E58(static_cast<u16>(record->field_0x8), &position, this);
         }
         return true;

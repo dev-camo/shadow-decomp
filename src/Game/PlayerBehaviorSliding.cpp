@@ -60,7 +60,7 @@ void Sliding::fn_80072420(CharCommand *command) {
     case 0x104:
         if (fn_8008D888()) {
             Vector3 jumpDir(fn_80079698(m_player.get()) * 2.0f - fn_800796DC(m_player.get()));
-            fn_8040CE74(&jumpDir);
+            jumpDir.Normalize();
             m_player->field_0x22C->fn_800A7F14(InitializeArgsJump(jumpDir));
         }
         command->m_flags |= 0x2;
@@ -93,7 +93,7 @@ void Sliding::Update(float dt) {
     Vector3 perp;
     Vector3 parallel;
     fn_8040F990(&parallel, &perp, m_player->field_0x18, m_player->field_0x1C8);
-    if (fn_8040CF2C(parallel) > fn_8040CF2C(perp)) {
+    if (parallel.LengthSquared() > perp.LengthSquared()) {
         if (fn_8006CD78(m_player->field_0xA8.field_0x0, 2)) {
             m_player->field_0x22C->fn_800A7F14(InitializeArgsGround(false));
         } else {
@@ -107,12 +107,12 @@ void Sliding::fn_8008DA84(float dt) {
     if (fn_8006CD78(m_player->field_0xA8.field_0x0, 0x1B)) {
         UnkRotation3 rot = m_player->m_rotation;
         fn_80093AF8(m_player, 2.0f * dt);
-        m_player->field_0x18 = fn_8040D0AC(m_player->field_0x18, -rot.y);
-        m_player->field_0x18 = fn_8040D118(m_player->field_0x18, -rot.x);
-        m_player->field_0x18 = fn_8040D044(m_player->field_0x18, -rot.z);
-        m_player->field_0x18 = fn_8040D044(m_player->field_0x18, m_player->m_rotation.z);
-        m_player->field_0x18 = fn_8040D118(m_player->field_0x18, m_player->m_rotation.x);
-        m_player->field_0x18 = fn_8040D0AC(m_player->field_0x18, m_player->m_rotation.y);
+        m_player->field_0x18 = RotateY(m_player->field_0x18, -rot.y);
+        m_player->field_0x18 = RotateX(m_player->field_0x18, -rot.x);
+        m_player->field_0x18 = RotateZ(m_player->field_0x18, -rot.z);
+        m_player->field_0x18 = RotateZ(m_player->field_0x18, m_player->m_rotation.z);
+        m_player->field_0x18 = RotateX(m_player->field_0x18, m_player->m_rotation.x);
+        m_player->field_0x18 = RotateY(m_player->field_0x18, m_player->m_rotation.y);
     } else {
         fn_80093BA0(m_player, m_player->field_0x18, 2.0f * dt);
     }
@@ -122,13 +122,13 @@ void Sliding::fn_8008DA84(float dt) {
     if (fn_800A9E1C(m_player)) {
         m_slowFrames++;
     }
-    if (m_slowFrames > 0 && fn_8040CF2C(m_player->field_0x18) < 22500.0f) {
+    if (m_slowFrames > 0 && m_player->field_0x18.LengthSquared() < 22500.0f) {
         if (fn_8008D888()) {
             fn_8008D960();
             m_player->field_0x230->fn_8006CB7C(0, 5.0f);
             m_state = 1;
         } else {
-            m_player->field_0x18 = fn_8040CEE8(m_player->field_0x18) * 150.0f;
+            m_player->field_0x18 = m_player->field_0x18.Normalized() * 150.0f;
         }
     }
 }

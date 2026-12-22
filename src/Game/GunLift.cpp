@@ -426,7 +426,7 @@ void GunLift::UpdateMatrices(float dt) {
         m_liftInfo->m_rotation = m_path.fn_80018434(1, 0);
 
         if (fn_8000A950(dt)) {
-            fn_8040CE60(&m_liftInfo->field_0x18);
+            m_liftInfo->field_0x18.Clear();
         } else {
             m_liftInfo->field_0x18 = m_liftInfo->m_position - previous;
             m_liftInfo->field_0x18 = m_liftInfo->field_0x18 * (1.0f / dt);
@@ -527,7 +527,7 @@ void GunLift::OnCameraUpdate(CameraUpdateEventArgs &args) {
         Vector3 up(0.0f, 1.0f, 0.0f);
 
         up = m_gunMatrix.TransformDirection(up);
-        AddVector(&target, up);
+        target += up;
         fn_8000DB50(m_camera.get(), &target);
     }
 }

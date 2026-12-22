@@ -57,7 +57,7 @@ void CameraModeFree::UnkSlot1(SonicteamUSA::System::Camera::CameraRequest *, flo
     float cosine;
     float sine;
 
-    fn_8040CE60(&move);
+    move.Clear();
     if (moveX != 0.0f || moveZ != 0.0f) {
         float angle = -yaw;
 

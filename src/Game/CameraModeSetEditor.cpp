@@ -9,6 +9,7 @@
 #include "Game/UnkSingleton_8000DCC0.h"
 #include "Game/fn_8040_vector_types.h"
 #include "rw/rwcore.h"
+#include <cmath>
 
 using PJSCamera::CameraModeSetEditor;
 using SonicteamUSA::System::Camera::CameraMode;
@@ -25,7 +26,7 @@ CameraModeSetEditor::~CameraModeSetEditor() {}
  * fn_80051734's object:
  * - when bits 0x10 and 0x8 of the element's word at 0x4 are both set, adds the vector (field_0x10,
  *   0, field_0x14) times field_0xB8 to the end point's x and z; when UnkSingleton_8000DCC0's camera
- *   is not null, the vector is first rotated about the y axis by the angle that fn_80016260 gives
+ *   is not null, the vector is first rotated about the y axis by the angle that std::atan2 gives
  *   for the x and z of the at vector of the camera's frame, minus 180 degrees;
  * - adds field_0x1C and field_0x20, as degrees, to the y and x of field_0xAC;
  * - when bit 0x10 of the element's first word is set, adds twice field_0x14 to field_0xBC, and
@@ -53,8 +54,8 @@ void CameraModeSetEditor::UnkSlot1(SonicteamUSA::System::Camera::CameraRequest *
         if (camera != NULL) {
             RwFrame *frame = static_cast<RwFrame *>(camera->object.parent);
 
-            move = fn_8040D0AC(move, fn_80016260(frame->modelling.at.x, frame->modelling.at.z) -
-                                         DegreesToRadians(180.0f));
+            move = RotateY(move, std::atan2(frame->modelling.at.x, frame->modelling.at.z) -
+                                     DegreesToRadians(180.0f));
         }
 
         end.z += move.z * field_0xB8;
@@ -80,8 +81,8 @@ void CameraModeSetEditor::UnkSlot1(SonicteamUSA::System::Camera::CameraRequest *
 
     Vector3 offset(0.0f, 0.0f, field_0xBC);
 
-    offset = fn_8040D118(offset, field_0xAC.x);
-    offset = fn_8040D0AC(offset, field_0xAC.y);
+    offset = RotateX(offset, field_0xAC.x);
+    offset = RotateY(offset, field_0xAC.y);
 
     const Vector3 &start = offset + end;
 

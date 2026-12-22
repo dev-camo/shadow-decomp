@@ -54,7 +54,7 @@ void ElecSecurityCodeGenerator::UpdateBody(float dt) {
              * operator-> functions and operator- here. Naming the result of fn_8040CEE8
              * makes the compiler inline all three. */
             Vector2 rotation =
-                fn_8040F760(fn_8040CEE8(nearest->m_position - m_charInfo->m_position));
+                fn_8040F760((nearest->m_position - m_charInfo->m_position).Normalized());
 
             m_codes.push_back(
                 new ElecSecurityCode(m_loadedType, m_charInfo->m_position, this, rotation, 0));
@@ -158,7 +158,7 @@ bool ElecSecurityCodeGenerator::IsCharInfoInRange() {
         float rangeSquared = m_params.range * m_params.range;
 
         const Vector3 &offset = m_charInfo->m_position - nearest->m_position;
-        return fn_8040CF2C(offset) <= rangeSquared;
+        return offset.LengthSquared() <= rangeSquared;
     }
 
     return false;

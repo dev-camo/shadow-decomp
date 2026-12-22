@@ -252,19 +252,19 @@ s8 UnkSound_801D9888::fn_801D9214(s8 *rear) {
     float yaw = fn_80109B80(UnkManager_80009548::Instance(), 0).y;
     offset = m_position - camera;
     offset.y = 0.0f;
-    float distance = fn_8040CF50(offset);
+    float distance = offset.Length();
 
     if (lbl_8057D6A0.field_0x78.mode == 2) {
         if (rear != 0) {
             /* Original behaviour: the angle is computed and not used, and the rear value is 0. */
-            float angle = fn_80016260(-offset.z, -offset.x);
+            float angle = std::atan2(-offset.z, -offset.x);
             float rearValue = 0.0f;
             *rear = rearValue;
         }
         return 0;
     }
 
-    float direction = fn_80016260(offset.z, offset.x);
+    float direction = std::atan2(offset.z, offset.x);
     float angle = 16384.0f + (direction + yaw);
     float pan = 0.7f * std::sin(angle);
     if (distance < 50.0f) {
@@ -297,7 +297,7 @@ s16 UnkSound_801D9888::fn_801D9068() {
 
     Vector3 offset;
     offset = listener - m_position;
-    float distance = fn_8040CF50(offset);
+    float distance = offset.Length();
     if (0.0f == field_0x2C && 0.0f != distance) {
         field_0x2C = distance;
         return 0;

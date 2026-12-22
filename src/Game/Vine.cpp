@@ -298,8 +298,8 @@ void Vine::ShootFireBall() {
         param.m_position.y = ltm->pos.y;
         param.m_position.z = ltm->pos.z;
 
-        param.m_velocity = fn_8040CEE8(m_targetPosition - param.m_position);
-        fn_8040CE38(&param.m_velocity, 3.0f);
+        param.m_velocity = (m_targetPosition - param.m_position).Normalized();
+        param.m_velocity *= 3.0f;
         FireBall::Create(param);
         fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7543, &param.m_position, 0, 1);
     }
@@ -321,7 +321,7 @@ bool Vine::UpdateTarget() {
             position.y = 0.0f;
             const Vector3 &offset = infoPosition - position;
             float radiusSq = m_params.radius * m_params.radius;
-            if (fn_8040CF2C(offset) < radiusSq) {
+            if (offset.LengthSquared() < radiusSq) {
                 m_targetInfo = info;
                 m_targetPosition = info->m_position;
                 return true;
@@ -336,7 +336,7 @@ bool Vine::UpdateTarget() {
         position = m_charInfo->m_position;
         position.y = 0.0f;
         const Vector3 &offset = infoPosition - position;
-        if (fn_8040CF2C(offset) > GetLoseDistanceSq()) {
+        if (offset.LengthSquared() > GetLoseDistanceSq()) {
             m_targetInfo.reset();
             return false;
         }
@@ -640,7 +640,7 @@ void FireBall::Update(float dt) {
             m_charInfo->m_position = hit;
             m_state = 2;
         } else {
-            AddVector(&m_charInfo->m_position, m_param.m_velocity);
+            m_charInfo->m_position += m_param.m_velocity;
         }
         m_param.m_lifetime -= dt;
         if (m_param.m_lifetime < 0.0f) {

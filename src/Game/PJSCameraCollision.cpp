@@ -81,10 +81,10 @@ bool ProcessDeltaMoveNoLook::fn_801C6A98(CameraMode *mode, const Vector3 *first,
     }
 
     Vector3 movement(start - m_lastStart);
-    float length = fn_8040CF50(movement);
+    float length = movement.Length();
 
-    fn_8040CE74(&movement);
-    fn_8040CE38(&movement, length + s_margin);
+    movement.Normalize();
+    movement *= length + s_margin;
 
     const Vector3 &end = m_lastStart + movement;
     boost::shared_ptr<CollisionResult> hit(fn_801C7C70(&m_lastStart, &end));

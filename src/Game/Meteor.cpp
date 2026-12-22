@@ -124,7 +124,7 @@ void Meteor::UpdateBody(float dt) {
             fn_800A8A7C(UnkManager_80074194::Instance(), &m_charInfo->m_position).lock());
         if (nearest.get() != 0) {
             Vector3 offset = nearest->m_position - m_charInfo->m_position;
-            if (fn_8040CF50(offset) < m_params.range) {
+            if (offset.Length() < m_params.range) {
                 m_state = 1;
             }
         }
@@ -132,7 +132,7 @@ void Meteor::UpdateBody(float dt) {
     }
     case 1: {
         m_charInfo->field_0x18 = m_direction * (m_params.moveSpeed * dt);
-        AddVector(&m_charInfo->m_position, m_charInfo->field_0x18);
+        m_charInfo->m_position += m_charInfo->field_0x18;
 
         m_timer -= dt;
         if (m_timer < 0.0f) {
@@ -182,7 +182,7 @@ void Meteor::UpdateBody(float dt) {
                 Vector3 position(fn_8040FB08(&matrix));
                 Vector3 direction(position - m_charInfo->m_position);
 
-                fn_8040CE74(&direction);
+                direction.Normalize();
 
                 UnkRotation3 angles(0.0f, 0.0f, 0.0f);
                 fn_800494F8(&angles, &matrix);
@@ -260,8 +260,8 @@ void Meteor::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
     Vector3 forward(0.0f, 0.0f, 1.0f);
 
     m_direction = forward;
-    m_direction = fn_8040D118(m_direction, m_params.directionX);
-    m_direction = fn_8040D0AC(m_direction, m_params.directionY);
+    m_direction = RotateX(m_direction, m_params.directionX);
+    m_direction = RotateY(m_direction, m_params.directionY);
 
     m_state = 0;
     m_health = 1.0f;

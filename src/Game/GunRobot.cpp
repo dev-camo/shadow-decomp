@@ -86,7 +86,7 @@ void fn_801963D0(_stMtnCallbackParam *data) {
         Vector3 target(robot->m_control->fn_80196628(-1.0f));
         fn_8040FA20(&body, position);
         Vector3 local(body.Inverse() * target);
-        Vector3 direction(fn_8040CEE8(local));
+        Vector3 direction(local.Normalized());
         angles = fn_8040F760(direction);
         float toRadians = lbl_805FAD38 / 180.0f;
         if (angles.x > 20.0f * toRadians) {
@@ -201,7 +201,7 @@ Vector3 GunRobot::fn_8017C494(int index) const {
         break;
     case 3: {
         float radius = fn_8040EC80(-m_setData.pos1.actionTime, m_setData.pos1.actionTime);
-        position += fn_8040D0AC(Vector3(radius, 0.0f, 0.0f), fn_8040EC80(0.0f, lbl_805FAD38));
+        position += RotateY(Vector3(radius, 0.0f, 0.0f), fn_8040EC80(0.0f, lbl_805FAD38));
         break;
     }
     }
@@ -217,7 +217,7 @@ void GunRobot::fn_801A84DC() {
         if (m_enemy->m_status->fn_8017B780() == 1) {
             angle = -angle;
         }
-        Vector3 push = fn_8040D0AC(Vector3(0.0f, 20.0f, 10.0f), angle);
+        Vector3 push = RotateY(Vector3(0.0f, 20.0f, 10.0f), angle);
         m_weapon->fn_801AA8A0(push);
         delete m_weapon;
         m_weapon = 0;

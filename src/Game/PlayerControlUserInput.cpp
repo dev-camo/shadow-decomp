@@ -34,18 +34,6 @@ using Sonicteam::System::Geometry::Line;
 
 namespace {
 
-inline Vector3 ScaleVec(const Vector3 &v, float s) {
-    return fn_8040CDA8(&v, s);
-}
-
-inline Vector3 SubVec(const Vector3 &a, const Vector3 &b) {
-    return fn_8040CD74(&a, &b);
-}
-
-inline Vector3 AddVec(const Vector3 &a, const Vector3 &b) {
-    return fn_8040CDD0(&a, &b);
-}
-
 /* LightDash target search range (50.0f; name inferred).
  * Matching workaround: UnkStartupFloat_800E2570 stands in for the unknown runtime initializer that
  * places this float in .sbss and initializes it in __sinit_PlayerControlUserInput_cpp (USA
@@ -253,7 +241,7 @@ bool UserInput::fn_800A1664(const boost::weak_ptr<Target> &weakTarget) {
     }
     boost::shared_ptr<Target> target = weakTarget.lock();
     Vector3 targetPos = target->fn_801E73EC(&m_player->m_position);
-    float distSq = fn_8040D180(targetPos, m_player->m_position);
+    float distSq = DistanceSquared(targetPos, m_player->m_position);
     Line seg(m_player->m_position, targetPos);
     boost::weak_ptr<SonicteamUSA::System::CharaColli::CharaColliBaseCharInfo> hitColli;
     float hitDist = fn_800979E8(m_player, 0, 0, &hitColli, 0, 0, &seg, 0, 0x1A93, 0x40000, 2);
@@ -280,7 +268,7 @@ bool UserInput::fn_800A14E4(const Vector3 &moveDir) {
     boost::shared_ptr<Target> target = m_player->field_0x24C->UnkSlot8().lock();
     if (target && target->TestFlags(8)) {
         Vector3 targetPos = target->fn_801E73EC(&m_player->m_position);
-        float distSq = fn_8040D180(targetPos, m_player->m_position);
+        float distSq = DistanceSquared(targetPos, m_player->m_position);
         if (distSq < s_lightDashDistance * s_lightDashDistance) {
             Line seg(m_player->m_position, targetPos);
             float hitDist = fn_800979A0(m_player, &seg, 0, 0x1A93, 0x40000, 2);
@@ -296,7 +284,7 @@ bool UserInput::fn_800A14E4(const Vector3 &moveDir) {
 
 Vector3 UserInput::fn_800A13C4(const UnkObject_80079F8C *input) {
     Vector3 dir;
-    fn_8040CE60(&dir);
+    dir.Clear();
     if (!fn_8000A950(input->field_0x0.x) || !fn_8000A950(input->field_0x0.y)) {
         dir.x = input->field_0x0.x;
         dir.z = input->field_0x0.y;
@@ -304,8 +292,8 @@ Vector3 UserInput::fn_800A13C4(const UnkObject_80079F8C *input) {
     if (!fn_8006CD78(m_player->field_0xA8.field_0x0, 0x3A)) {
         dir = fn_80093DD0(m_player, dir);
     }
-    if (fn_8040CF2C(dir) > 1.0f) {
-        fn_8040CE74(&dir);
+    if (dir.LengthSquared() > 1.0f) {
+        dir.Normalize();
     }
     if (m_player->field_0xA0.Test(0)) {
         dir = m_player->field_0x1E4 * dir;
@@ -398,14 +386,14 @@ void UserInput::fn_8009FD64(const UnkObject_80079F8C *input, const Vector3 &move
         if (!fn_8006CD78(m_player->field_0xA8.field_0x0, 0x1E) && target) {
             float range = target->field_0x20;
             if (range < 0.0f ||
-                range * range >
-                    fn_8040D180(target->fn_801E73EC(&m_player->m_position), m_player->m_position)) {
-                Vector3 upScaled = ScaleVec(fn_80079698(m_player.get()), m_player->field_0x274);
-                Vector3 bottom = SubVec(m_player->m_position, upScaled);
-                Vector3 top = AddVec(m_player->m_position, ScaleVec(upScaled, 2.0f));
+                range * range > DistanceSquared(target->fn_801E73EC(&m_player->m_position),
+                                                m_player->m_position)) {
+                Vector3 upScaled = fn_80079698(m_player.get()) * m_player->field_0x274;
+                Vector3 bottom = m_player->m_position - upScaled;
+                Vector3 top = m_player->m_position + upScaled * 2.0f;
                 Vector3 targetPos = target->fn_801E73EC(&m_player->m_position);
-                if (fn_8040CF90(SubVec(targetPos, bottom), upScaled) >= 0.0f &&
-                    fn_8040CF90(SubVec(top, targetPos), upScaled) >= 0.0f) {
+                if (Dot(targetPos - bottom, upScaled) >= 0.0f &&
+                    Dot(top - targetPos, upScaled) >= 0.0f) {
                     if (target->TestFlags(0x20)) {
                         if (cmdB->press != 0) {
                             delete cmdB->press;
@@ -527,7 +515,7 @@ void UserInput::fn_8009FD64(const UnkObject_80079F8C *input, const Vector3 &move
             switch (rideChar->GetField0x50()) {
             case 0xC:
                 if (!fn_8006CD78(m_player->field_0xA8.field_0x0, 0x1E) &&
-                    fn_8040CF2C(m_player->field_0x18) < 900.0f) {
+                    m_player->field_0x18.LengthSquared() < 900.0f) {
                     if (cmdB->press != 0) {
                         delete cmdB->press;
                     }

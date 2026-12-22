@@ -23,6 +23,7 @@
 #include "Game/fn_8040_vector_types.h"
 #include "Game/UnkTaskManager_8001C4F8.h"
 #include "boost/shared_ptr.hpp"
+#include <cmath>
 
 extern "C" void fn_80254248(void) {
     UnkResourceManager_800122D4::Instance()->Register(
@@ -97,8 +98,8 @@ void HeavyDog0510::Init() {
 
     Vector3 horizontal(m_varParam.field_0xEC);
     horizontal.y = 0.0f;
-    m_varParam.field_0x1F4 = fn_8040CF50(horizontal);
-    m_varParam.field_0x110 = fn_80016260(-horizontal.x, -horizontal.z);
+    m_varParam.field_0x1F4 = horizontal.Length();
+    m_varParam.field_0x110 = std::atan2(-horizontal.x, -horizontal.z);
     m_varParam.field_0x104 = m_varParam.field_0x110;
     m_varParam.field_0x200 = this;
 

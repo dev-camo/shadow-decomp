@@ -28,8 +28,8 @@ void UnkMotionRecord_800AAB74::fn_800AAB78() {
         } else {
             field_0x10 = Vector3(0.0f, 0.0f, -1.0f);
             field_0x1C = Vector3(0.0f, 1.0f, 0.0f);
-            fn_8040CE60(&field_0x28);
-            fn_8040CE60(&field_0x4);
+            field_0x28.Clear();
+            field_0x4.Clear();
         }
     }
 }

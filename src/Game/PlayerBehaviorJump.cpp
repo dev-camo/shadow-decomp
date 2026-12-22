@@ -90,7 +90,7 @@ void Jump::fn_802EB4B8(int previousId, const InitializeArgs &args) {
         m_flags.Reset(4);
         Vector3 horizVel;
         fn_8040F990(0, &horizVel, m_player->field_0x18, m_player->field_0xF4);
-        fn_8040CE74(&horizVel);
+        horizVel.Normalize();
         switch (fn_80093C60(m_player, &horizVel)) {
         case 0:
             m_player->field_0x230->fn_8006CB7C(5, 2.0f);
@@ -107,7 +107,7 @@ void Jump::fn_802EB4B8(int previousId, const InitializeArgs &args) {
             break;
         }
         m_jumpDir = horizVel + m_player->field_0xF4 * 1.0f;
-        fn_8040CE74(&m_jumpDir);
+        m_jumpDir.Normalize();
         m_flags.Set(2);
         /* Original stores fn_80093FC0(m_player) and immediately overwrites it with
          * fn_800796DC(m_player.get()). */
@@ -115,7 +115,7 @@ void Jump::fn_802EB4B8(int previousId, const InitializeArgs &args) {
         m_facing = fn_800796DC(m_player.get());
         m_player->field_0x240->fn_80305CA8(2);
         fn_8040F990(0, &m_player->field_0x18, m_player->field_0x18, m_jumpDir);
-        AddVector(&m_player->field_0x18, m_jumpDir * 200.0f);
+        m_player->field_0x18 += m_jumpDir * 200.0f;
     } else if (previousId == 0x13) {
         m_flags.Reset(1);
         m_flags.Set(0);
@@ -124,8 +124,8 @@ void Jump::fn_802EB4B8(int previousId, const InitializeArgs &args) {
         m_player->field_0x18 = m_jumpDir * s_jumpParams[m_player->GetCharacter()].initialSpeed;
     } else if (previousId == 7) {
         m_player->field_0x230->fn_8006CB7C(7, 2.0f);
-        fn_8040CE60(&m_player->field_0x18);
-        AddVector(&m_player->field_0x18, m_jumpDir * 200.0f);
+        m_player->field_0x18.Clear();
+        m_player->field_0x18 += m_jumpDir * 200.0f;
         m_flags.Reset(1);
         m_flags.Reset(0);
         m_holdTimer = 0.0f;
@@ -149,9 +149,9 @@ void Jump::fn_802EB4B8(int previousId, const InitializeArgs &args) {
     } else {
         Vector3 par;
         Vector3 perp;
-        fn_8040F990(&par, &perp, fn_8040CEE8(m_jumpDir), m_player->field_0xF4);
+        fn_8040F990(&par, &perp, m_jumpDir.Normalized(), m_player->field_0xF4);
         m_player->field_0xA0.Set(2);
-        if (fn_8040CF2C(par) > fn_8040CF2C(perp)) {
+        if (par.LengthSquared() > perp.LengthSquared()) {
             m_player->field_0x230->fn_8006CB7C(5, 2.0f);
         } else {
             m_player->field_0x230->fn_8006CB7C(6, 2.0f);
@@ -161,13 +161,12 @@ void Jump::fn_802EB4B8(int previousId, const InitializeArgs &args) {
         }
         m_player->field_0x240->fn_80305CA8(1);
         fn_8040F990(0, &m_player->field_0x18, m_player->field_0x18, m_jumpDir);
-        AddVector(&m_player->field_0x18,
-                  m_jumpDir * s_jumpParams[m_player->GetCharacter()].initialSpeed);
+        m_player->field_0x18 += m_jumpDir * s_jumpParams[m_player->GetCharacter()].initialSpeed;
     }
     Vector3 groundVel(fn_80078D58(m_player.get()));
-    if (fn_8040CF90(groundVel, m_player->field_0x18) >= 0.0f) {
-        AddVector(&m_player->m_position, groundVel * *m_player->GetField0x60());
-        AddVector(&m_player->field_0x18, groundVel);
+    if (Dot(groundVel, m_player->field_0x18) >= 0.0f) {
+        m_player->m_position += groundVel * *m_player->GetField0x60();
+        m_player->field_0x18 += groundVel;
     }
     m_noLandFrames = 10;
     if (!s_jumpParams[m_player->GetCharacter()].canBall) {
@@ -211,8 +210,7 @@ void Jump::Update(float dt) {
     }
     if (m_flags.Test(4) && m_holdTimer >= 0.0f) {
         m_holdTimer -= dt;
-        AddVector(&m_player->field_0x24,
-                  m_jumpDir * s_jumpParams[m_player->GetCharacter()].holdAccel);
+        m_player->field_0x24 += m_jumpDir * s_jumpParams[m_player->GetCharacter()].holdAccel;
     }
     switch (m_state) {
     case 0:
@@ -253,7 +251,7 @@ void Jump::Update(float dt) {
     }
     if (m_flags.Test(1)) {
         float gravity = fn_8006CD78(m_player->field_0xA8.field_0x0, 0x1E) ? 110.0f : 220.0f;
-        AddVector(&m_player->field_0x24, m_player->field_0xB8 * gravity);
+        m_player->field_0x24 += m_player->field_0xB8 * gravity;
         if (fn_8006CD78(m_player->field_0xA8.field_0x0, 0x1B)) {
             fn_80093AF8(m_player, 6.5f * dt);
         }
@@ -273,10 +271,10 @@ void Jump::Update(float dt) {
     m_noLandFrames = Max(m_noLandFrames, 0);
     m_player->field_0xA8.Reset(2);
     if (m_flags.Test(3)) {
-        Vector3 localDir(m_player->field_0x11C.Inverse() * fn_80016284(m_player->field_0x18));
+        Vector3 localDir(m_player->field_0x11C.Inverse() * -m_player->field_0x18);
         Vector2 angles = fn_8040F664(localDir);
         m_player->m_rotation.x = angles.x;
-        if (fn_8000A980(Dot(fn_8040CEE8(localDir), m_player->field_0xE8)) < 0.998f) {
+        if (fn_8000A980(Dot(localDir.Normalized(), m_player->field_0xE8)) < 0.998f) {
             m_player->m_rotation.y = angles.y;
         }
         m_player->m_rotation.z = 0.0f;

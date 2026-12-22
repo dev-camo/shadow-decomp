@@ -54,7 +54,7 @@ void WallHang::fn_802EB4B8(int, const InitializeArgs &args) {
     m_player->field_0xA8.Set(0xE);
     m_player->field_0xA8.Set(0x36);
     m_player->field_0xA0.Set(1);
-    fn_8040CE60(&m_player->field_0x18);
+    m_player->field_0x18.Clear();
     fn_800913C8(wallArgs->field_0x8);
     m_wallNormal = wallArgs->field_0x8;
     m_lockTimer = 0.125f;
@@ -124,18 +124,18 @@ void WallHang::Update(float dt) {
     if (m_lockTimer <= 0.0f) {
         inputVec = m_player->field_0xB8;
     } else {
-        fn_8040CE60(&inputVec);
+        inputVec.Clear();
     }
 
     Vector3 forward;
     forward = fn_800796DC(m_player.get());
 
-    bool hasInput = fn_8040CF2C(inputVec) > 0.4f * 0.4f;
-    m_inputDir = fn_8040CEE8(inputVec);
+    bool hasInput = inputVec.LengthSquared() > 0.4f * 0.4f;
+    m_inputDir = inputVec.Normalized();
 
     switch (m_state) {
     case 0:
-        if (hasInput && fn_8040CF90(inputVec, forward) > 0.0f) {
+        if (hasInput && Dot(inputVec, forward) > 0.0f) {
             m_state = 1;
         }
         {
@@ -170,10 +170,10 @@ void WallHang::Update(float dt) {
         }
         break;
     case 2:
-        AddVector(&m_player->field_0x24, forward * 500.0f);
+        m_player->field_0x24 += forward * 500.0f;
         fn_80079720(m_player.get());
         m_player->field_0xF4 = m_wallNormal;
-        if (!hasInput || fn_8040CF90(inputVec, forward) <= 0.0f) {
+        if (!hasInput || Dot(inputVec, forward) <= 0.0f) {
             fn_80091640();
         }
         if (m_wallHitCount == 0) {
@@ -215,18 +215,18 @@ void WallHang::fn_80091528(CollisionEventArgs &event) {
 }
 
 void WallHang::fn_800913C8(const Vector3 &normal) {
-    Vector3 tangent(fn_8040CFB8(m_player->field_0xE8, normal));
-    fn_8040CE74(&tangent);
-    Vector3 up(fn_8040CFB8(tangent, normal));
-    fn_8040CE74(&up);
+    Vector3 tangent(Cross(m_player->field_0xE8, normal));
+    tangent.Normalize();
+    Vector3 up(Cross(tangent, normal));
+    up.Normalize();
     Vector3 forward(fn_800796DC(m_player.get()));
-    if (fn_8040CF90(tangent, forward) <= 0.0f) {
-        tangent = fn_80016284(tangent);
+    if (Dot(tangent, forward) <= 0.0f) {
+        tangent = -tangent;
     }
-    if (fn_8040CF90(up, m_player->field_0xE8) <= 0.0f) {
-        up = fn_80016284(up);
+    if (Dot(up, m_player->field_0xE8) <= 0.0f) {
+        up = -up;
     }
-    m_side = fn_8040CF90(fn_8040CFB8(tangent, up), normal) < 0.0f ? 0 : 1;
+    m_side = Dot(Cross(tangent, up), normal) < 0.0f ? 0 : 1;
     float rotY = fn_8040F364(tangent, up).y;
     m_player->m_rotation.y = rotY;
     m_player->field_0x1C8 = up;
@@ -236,19 +236,19 @@ Vector3 WallHang::fn_80091228() {
     if (!fn_8006CD78(m_player->field_0xA8.field_0x0, 0x1B)) {
         return m_wallNormal;
     }
-    if (fn_8040CF90(m_wallNormal, m_inputDir) > 0.70710677f) {
+    if (Dot(m_wallNormal, m_inputDir) > 0.70710677f) {
         return m_inputDir;
     }
     Vector3 forward(fn_800796DC(m_player.get()));
     float angle;
-    if (fn_8040CF90(fn_8040CFB8(forward, m_player->field_0x1C8), m_wallNormal) >= 0.0f) {
-        if (fn_8040CF90(forward, m_inputDir) >= 0.0f) {
+    if (Dot(Cross(forward, m_player->field_0x1C8), m_wallNormal) >= 0.0f) {
+        if (Dot(forward, m_inputDir) >= 0.0f) {
             angle = 45.0f * (lbl_805FAD38 / 180.0f);
         } else {
             angle = -45.0f * (lbl_805FAD38 / 180.0f);
         }
     } else {
-        if (fn_8040CF90(forward, m_inputDir) >= 0.0f) {
+        if (Dot(forward, m_inputDir) >= 0.0f) {
             angle = -45.0f * (lbl_805FAD38 / 180.0f);
         } else {
             angle = 45.0f * (lbl_805FAD38 / 180.0f);

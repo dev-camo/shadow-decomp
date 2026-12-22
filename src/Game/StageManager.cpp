@@ -445,10 +445,10 @@ extern "C" void fn_8017777C(int size, void *arg) {
     paths = static_cast<SonicteamUSA::System::UnkPathPoints_80016AAC **>(s_pathTable->field_0x14);
     UnkPathManager_8001B494::Instance()->fn_8001E20C(paths);
     if (lbl_8057D6A0.field_0xA8.field_0x0 == 403) {
-        UnkBss_80570B50 bounds(lbl_805E07A0, Vector3(1.0f, 0.0f, 0.0f));
+        Plane mirror(lbl_805E07A0, Vector3(1.0f, 0.0f, 0.0f));
 
         UnkPathManager_8001B494::Instance()->fn_8001D9C0(paths, &lbl_805E07A0, lbl_805E07B8, 0, 0,
-                                                         bounds, fn_80177860, 0);
+                                                         mirror, fn_80177860, 0);
     }
 }
 

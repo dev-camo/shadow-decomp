@@ -72,7 +72,7 @@ bool BlackBull0210ModeCtrlUnit_ATK_CLOSERANGE::Update(float arg) {
         Vector3 position;
         fn_80016350(&position, &translation);
         Vector3 velocity(0.0f, -1.0f, 0.0f);
-        fn_8040CE38(&velocity, m_blackBull0210Param->field_0xD0);
+        velocity *= m_blackBull0210Param->field_0xD0;
         m_blackBull0210Param->AddCtrlUnit(
             new BlackBullCtrlUnit_FireBall(m_blackBull0210Param, &position, &velocity, 1));
         m_blackBull0210Param->field_0x184 = 0;
@@ -100,9 +100,9 @@ bool BlackBull0210ModeCtrlUnit_ATK_WAVERING::Update(float arg) {
         fn_80016350(&position, &translation);
         Vector3 velocity(m_blackBull0210Param->m_charInfo->m_position);
         velocity.y -= 80.0f;
-        fn_8040CE04(&velocity, &position);
-        fn_8040CE74(&velocity);
-        fn_8040CE38(&velocity, m_blackBull0210Param->field_0xD0);
+        velocity -= position;
+        velocity.Normalize();
+        velocity *= m_blackBull0210Param->field_0xD0;
         m_blackBull0210Param->AddCtrlUnit(
             new BlackBullCtrlUnit_FireBall(m_blackBull0210Param, &position, &velocity, 2));
         field_0x10++;
@@ -139,9 +139,9 @@ bool BlackBull0210ModeCtrlUnit_ATK_BREATH::Update(float arg) {
         fn_80016350(&position, &translation);
         Vector3 velocity(transform->matrix.values[0][2], transform->matrix.values[1][2],
                          transform->matrix.values[2][2]);
-        velocity = fn_80016284(velocity);
-        fn_8040CE74(&velocity);
-        fn_8040CE38(&velocity, m_blackBull0210Param->field_0xD0);
+        velocity = -velocity;
+        velocity.Normalize();
+        velocity *= m_blackBull0210Param->field_0xD0;
         m_blackBull0210Param->AddCtrlUnit(
             new BlackBullCtrlUnit_FireBall(m_blackBull0210Param, &position, &velocity, 0));
         m_blackBull0210Param->field_0x184 = 0;

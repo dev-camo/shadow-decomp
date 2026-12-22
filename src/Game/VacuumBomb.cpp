@@ -136,9 +136,9 @@ void Bomb::ChooseAxes() {
     Matrix34 *matrix = fn_80238000();
 
     m_forward = fn_802382B0() - fn_8040FB08(matrix);
-    m_forward = fn_8040D0AC(m_forward, -m_rotation.y);
-    m_forward = fn_8040D118(m_forward, -m_rotation.x);
-    m_forward = fn_8040D044(m_forward, -m_rotation.z);
+    m_forward = RotateY(m_forward, -m_rotation.y);
+    m_forward = RotateX(m_forward, -m_rotation.x);
+    m_forward = RotateZ(m_forward, -m_rotation.z);
 
     float x = fn_8000A980(m_forward.x);
     float y = fn_8000A980(m_forward.y);

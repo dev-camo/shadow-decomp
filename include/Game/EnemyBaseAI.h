@@ -67,7 +67,7 @@ struct Unk8019F85C {
     /* Sets the byte at 0x8 and stores the vector in field_0xC and the length of its x and z
      * components in field_0x18. When that length is above 0.1, also stores fn_8019B184 of the
      * vector and of its negation (fn_80016284) in field_0x1C and field_0x20 and
-     * fn_80016260 of its negated x and z in field_0x24; otherwise 0, pi (lbl_805FAD38) and the y
+     * std::atan2 of its negated x and z in field_0x24; otherwise 0, pi (lbl_805FAD38) and the y
      * angle of the enemy's fn_8017C684 (0x8019F74C). */
     void fn_8019F74C();
 
@@ -110,7 +110,7 @@ struct Unk8019F2D4 {
      * fn_8019F2E0 (0x8019F2E0) turns the x and y angles towards the two angles that fn_8040F760
      * gives for direction, the first limited to 45 degrees either way, and the z angle towards 0
      * by field_0x8 times field_0x20; it returns true when both the x and the y angle are within
-     * one degree. fn_8019F53C (0x8019F53C) turns the y angle towards fn_80016260 of direction's
+     * one degree. fn_8019F53C (0x8019F53C) turns the y angle towards std::atan2 of direction's
      * negated x and z and returns true when it is within one degree. */
     bool fn_8019F2E0(const Vector3 *direction);
     bool fn_8019F53C(const Vector3 *direction);

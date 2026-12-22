@@ -215,14 +215,14 @@ bool UnkPathManager_8001B494::fn_8001CDA0(
                                         end->position.z - start->position.z);
                         Vector3 offset(pos->x - start->position.x, pos->y - start->position.y,
                                        pos->z - start->position.z);
-                        float fraction = fn_8040CF90(offset, segment);
-                        float lengthSquared = fn_8040CF90(segment, segment);
+                        float fraction = Dot(offset, segment);
+                        float lengthSquared = Dot(segment, segment);
                         if (0.0f <= fraction && fraction <= lengthSquared) {
                             fraction /= lengthSquared;
                             Vector3 nearest(segment.x * fraction + start->position.x,
                                             segment.y * fraction + start->position.y,
                                             segment.z * fraction + start->position.z);
-                            float distance = fn_8040D180(*pos, nearest);
+                            float distance = DistanceSquared(*pos, nearest);
                             if (limit == -1.0f || distance <= limit) {
                                 best = candidate;
                                 bestFraction = fraction;
@@ -232,7 +232,7 @@ bool UnkPathManager_8001B494::fn_8001CDA0(
                         } else if (fraction < 0.0f) {
                             Vector3 toStart(start->position.x - pos->x, start->position.y - pos->y,
                                             start->position.z - pos->z);
-                            float distance = fn_8040CF2C(toStart);
+                            float distance = toStart.LengthSquared();
                             if (limit == -1.0f || distance <= limit) {
                                 best = candidate;
                                 bestSegment = i;
@@ -242,7 +242,7 @@ bool UnkPathManager_8001B494::fn_8001CDA0(
                         } else if (i == points->count - 2) {
                             Vector3 toEnd(end->position.x - pos->x, end->position.y - pos->y,
                                           end->position.z - pos->z);
-                            float distance = fn_8040CF2C(toEnd);
+                            float distance = toEnd.LengthSquared();
                             if (limit == -1.0f || distance <= limit) {
                                 best = candidate;
                                 bestSegment = i;
@@ -269,7 +269,7 @@ bool UnkPathManager_8001B494::fn_8001CDA0(
             Vector3 segment(end->position.x - start->position.x,
                             end->position.y - start->position.y,
                             end->position.z - start->position.z);
-            if (fn_8040CF90(segment, *dir) >= 0.0f) {
+            if (Dot(segment, *dir) >= 0.0f) {
                 *outDir = 0;
             } else {
                 *outDir = 1;
@@ -319,7 +319,7 @@ UnkPathLink_80017E2C *UnkPathManager_8001B494::fn_8001D514(UnkPathPoints_80016AA
 
 void UnkPathManager_8001B494::fn_8001D9C0(
     const UnkPathPoints_80016AAC *const *resources, const Vector3 *position, UnkRotation3 rotation,
-    int rotationOrder, PathCtrl *path, const UnkBss_80570B50 &mirror,
+    int rotationOrder, PathCtrl *path, const Plane &mirror,
     bool (*filter)(const UnkPathFilterRecord_8001CDA0 *record), int arg8) {
     const UnkPathPoints_80016AAC *resource;
     const UnkPathPoints_80016AAC *const *cursor = resources;
@@ -347,8 +347,7 @@ static u32 s_lowerFlagZ = 4;
 
 void UnkPathManager_8001B494::fn_8001DB08(const UnkPathPoints_80016AAC *resource,
                                           const Vector3 *position, UnkRotation3 rotation,
-                                          int rotationOrder, PathCtrl *path,
-                                          const UnkBss_80570B50 &mirror) {
+                                          int rotationOrder, PathCtrl *path, const Plane &mirror) {
     /* The record and its points share one block; the points follow the record. */
     UnkPathPoints_80016AAC *points = static_cast<UnkPathPoints_80016AAC *>(fn_80049B90(
         resource->count * sizeof(UnkPathPoint_8001974C) + sizeof(UnkPathPoints_80016AAC), 2));
@@ -363,15 +362,15 @@ void UnkPathManager_8001B494::fn_8001DB08(const UnkPathPoints_80016AAC *resource
     Matrix34 flip;
     Matrix34 placement = Matrix34::Translation(*position);
     fn_8001E070(&placement, &rotation, rotationOrder);
-    bool hasMirror = mirror.field_0xC.x != lbl_805E07A0.x || mirror.field_0xC.y != lbl_805E07A0.y ||
-                     mirror.field_0xC.z != lbl_805E07A0.z;
+    bool hasMirror = mirror.normal.x != lbl_805E07A0.x || mirror.normal.y != lbl_805E07A0.y ||
+                     mirror.normal.z != lbl_805E07A0.z;
     if (hasMirror) {
         float pitch;
         float yaw;
         mirrored = true;
-        fn_8003B9E8(mirror.field_0xC, &pitch, &yaw);
+        fn_8003B9E8(mirror.normal, &pitch, &yaw);
         /* Turn the plane's normal onto the z axis, flip z, and turn back. */
-        reflection = Matrix34::Translation(fn_80016284(mirror.field_0x0));
+        reflection = Matrix34::Translation(-mirror.point);
         reflection = Matrix34::RotationY(-yaw) * reflection;
         reflection = Matrix34::RotationX(-pitch) * reflection;
         flip = lbl_805E0720;
@@ -379,9 +378,9 @@ void UnkPathManager_8001B494::fn_8001DB08(const UnkPathPoints_80016AAC *resource
         reflection = flip * reflection;
         reflection = Matrix34::RotationX(pitch) * reflection;
         reflection = Matrix34::RotationY(yaw) * reflection;
-        reflection = Matrix34::Translation(
-                         Vector3(mirror.field_0x0.x, mirror.field_0x0.y, mirror.field_0x0.z)) *
-                     reflection;
+        reflection =
+            Matrix34::Translation(Vector3(mirror.point.x, mirror.point.y, mirror.point.z)) *
+            reflection;
         placement *= reflection;
     }
     for (int i = 0; i < points->count; i++, source++, destination++) {

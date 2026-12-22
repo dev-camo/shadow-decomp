@@ -50,7 +50,7 @@ TornadoTowing::TornadoTowing(Task *parent, Tornado *tornado, boost::shared_ptr<C
     center.y = 0.0f;
     Vector3 toCenter = center - position;
 
-    float distance = fn_8040CF50(toCenter);
+    float distance = toCenter.Length();
 
     if (distance > m_tornado->m_params.cylinderRadius) {
         /* Outside the cylinder the start is the point where a tangent from the character touches
@@ -59,12 +59,12 @@ TornadoTowing::TornadoTowing(Task *parent, Tornado *tornado, boost::shared_ptr<C
         float cosine = std::cos(angle);
         float tangentLength = cosine * distance;
 
-        Vector3 direction = fn_8040CEE8(toCenter);
+        Vector3 direction = toCenter.Normalized();
 
         if (m_tornado->m_params.turn != 0) {
-            direction = fn_8040D0AC(direction, angle);
+            direction = RotateY(direction, angle);
         } else {
-            direction = fn_8040D0AC(direction, -angle);
+            direction = RotateY(direction, -angle);
         }
 
         direction = direction * tangentLength;
@@ -74,11 +74,11 @@ TornadoTowing::TornadoTowing(Task *parent, Tornado *tornado, boost::shared_ptr<C
         /* Inside it the start is the point of the cylinder's surface at right angles to the
          * direction to the centre, on the side that "TURN" selects. */
         Vector3 sideways = m_tornado->m_params.turn != 0
-                               ? fn_8040CFB8(Vector3(0.0f, 1.0f, 0.0f), toCenter)
-                               : fn_8040CFB8(toCenter, Vector3(0.0f, 1.0f, 0.0f));
+                               ? Cross(Vector3(0.0f, 1.0f, 0.0f), toCenter)
+                               : Cross(toCenter, Vector3(0.0f, 1.0f, 0.0f));
 
-        fn_8040CE74(&sideways);
-        fn_8040CE38(&sideways, m_tornado->m_params.cylinderRadius);
+        sideways.Normalize();
+        sideways *= m_tornado->m_params.cylinderRadius;
         m_start = sideways + m_tornado->m_charInfo->m_position;
         m_start.y = m_tornado->m_charInfo->m_position.y - m_tornado->m_params.cylinderY;
     } else {
@@ -90,7 +90,7 @@ TornadoTowing::TornadoTowing(Task *parent, Tornado *tornado, boost::shared_ptr<C
     }
 
     m_direction = m_start - m_position;
-    fn_8040CE74(&m_direction);
+    m_direction.Normalize();
 
     fn_8000D664(UnkManager_80009548::Instance(), 0, -1.0f, 12.0f, 10.0f);
 
@@ -150,12 +150,12 @@ bool TornadoTowing::MoveToCylinder(boost::shared_ptr<CharInfo> charInfo, float d
 
     float step = m_tornado->m_params.turnSpeed * dt;
 
-    if (fn_8040CF50(toStart) <= step) {
-        step = fn_8040CF50(toStart);
+    if (toStart.Length() <= step) {
+        step = toStart.Length();
         reached = true;
     }
 
-    AddVector(&m_position, m_direction * step);
+    m_position += m_direction * step;
     charInfo->fn_801DC980(new SetPositionCommand(m_position, 4));
     return reached;
 }
@@ -167,12 +167,12 @@ bool TornadoTowing::Rise(boost::shared_ptr<CharInfo> charInfo, float dt) {
     offset.y = 0.0f;
 
     if (m_tornado->m_params.turn == 0) {
-        offset = fn_8040D0AC(offset, angle);
+        offset = RotateY(offset, angle);
     } else {
-        offset = fn_8040D0AC(offset, -angle);
+        offset = RotateY(offset, -angle);
     }
 
-    AddVector(&offset, m_tornado->m_charInfo->m_position);
+    offset += m_tornado->m_charInfo->m_position;
     offset.y = m_position.y + m_tornado->m_params.upSpeed * dt;
 
     float top = m_tornado->m_params.cylinderY + m_tornado->m_charInfo->m_position.y;
@@ -195,7 +195,7 @@ bool TornadoTowing::Circle(boost::shared_ptr<CharInfo> charInfo, float dt) {
     Vector3 offset = m_position - m_top;
     offset.y = 0.0f;
 
-    float radius = fn_8040CF50(offset) - upStep;
+    float radius = offset.Length() - upStep;
 
     if (radius <= turnStep) {
         return true;
@@ -203,15 +203,15 @@ bool TornadoTowing::Circle(boost::shared_ptr<CharInfo> charInfo, float dt) {
 
     float angle = turnStep / m_tornado->m_params.cylinderRadius;
 
-    fn_8040CE74(&offset);
+    offset.Normalize();
 
     if (m_tornado->m_params.turn == 0) {
-        offset = fn_8040D0AC(offset, angle);
+        offset = RotateY(offset, angle);
     } else {
-        offset = fn_8040D0AC(offset, -angle);
+        offset = RotateY(offset, -angle);
     }
 
-    fn_8040CE38(&offset, radius);
+    offset *= radius;
     m_position = m_top + offset;
     charInfo->fn_801DC980(new SetPositionCommand(m_position, 4));
     return false;
@@ -227,9 +227,9 @@ void TornadoTowing::Launch(boost::shared_ptr<CharInfo> charInfo) {
         UnkRotation3(0.0f, m_tornado->m_params.launchY - lbl_805FAD38, 0.0f), 2, 4));
 
     Vector3 velocity(0.0f, 0.0f, 1.0f);
-    velocity = fn_8040D118(velocity, m_tornado->m_params.launchX);
-    velocity = fn_8040D0AC(velocity, m_tornado->m_params.launchY);
-    fn_8040CE38(&velocity, m_tornado->m_params.launchSpeed);
+    velocity = RotateX(velocity, m_tornado->m_params.launchX);
+    velocity = RotateY(velocity, m_tornado->m_params.launchY);
+    velocity *= m_tornado->m_params.launchSpeed;
     charInfo->fn_801DC980(new SetVelocityCommand(&velocity, 4));
     charInfo->fn_801DC980(new Player::StreamCommand(false, 4));
 }
@@ -330,7 +330,7 @@ void Tornado::UpdateModelMatrix() {
         Vector3 toPoint = *pointPosition - position;
         UnkRotation3 angles(0.0f, 0.0f, 0.0f);
         toPoint.y = 0.0f;
-        fn_8040CE74(&toPoint);
+        toPoint.Normalize();
         fn_8003B9E8(toPoint, &angles.x, &angles.y);
 
         Matrix34 matrix;
@@ -359,9 +359,9 @@ void Tornado::DrawRange() {
 
     line.start = m_charInfo->m_position;
     line.start.y += m_params.cylinderY;
-    direction = fn_8040D118(direction, m_params.launchX);
-    direction = fn_8040D0AC(direction, m_params.launchY);
-    fn_8040CE38(&direction, 0.1f * m_params.launchSpeed);
+    direction = RotateX(direction, m_params.launchX);
+    direction = RotateY(direction, m_params.launchY);
+    direction *= 0.1f * m_params.launchSpeed;
     line.end = line.start + direction;
     fn_802E0AA0(line, UnkDebugColor_802E0E84(255, 255, 0, 0), 5.0f);
 }

@@ -241,9 +241,9 @@ void EggFleet::fn_800CC130() {
                 field_0x4->m_params.rangeHeight, field_0x4->m_params.rangeR);
 
     Vector3 direction(0.0f, 0.0f, 1.0f);
-    direction = fn_8040D044(direction, rotation.z);
-    direction = fn_8040D118(direction, rotation.x);
-    direction = fn_8040D0AC(direction, rotation.y);
+    direction = RotateZ(direction, rotation.z);
+    direction = RotateX(direction, rotation.x);
+    direction = RotateY(direction, rotation.y);
     direction *= field_0x4->m_params.moveLength;
     Line line(position, position + direction);
     fn_802E0AA0(line, lbl_805F06D8, 5.0f);
@@ -315,7 +315,7 @@ EggCannonBullet::EggCannonBullet(Task *parent, const Vector3 &start, const Vecto
     : Task(parent), m_state(0), m_targetPosition(target), m_direction(direction), m_distance(0.0f),
       m_spin(0.0f) {
     m_name = s_name;
-    fn_8040CE74(&m_direction);
+    m_direction.Normalize();
     m_charInfo = fn_8015CD90(49, 4);
     m_charInfo->m_position = start;
     m_charInfo->m_rotation = fn_800576CC(fn_8040F760(m_direction));
@@ -363,10 +363,10 @@ void EggCannonBullet::Update(float dt) {
     case 0: {
         Vector3 direction(m_direction);
         Vector3 toTarget(m_targetPosition - m_charInfo->m_position);
-        fn_8040CE74(&toTarget);
-        fn_8040CE74(&direction);
+        toTarget.Normalize();
+        direction.Normalize();
         float angle = fn_8040F8FC(&direction, &toTarget);
-        Vector3 axis(fn_8040CFB8(direction, toTarget));
+        Vector3 axis(Cross(direction, toTarget));
         float turn = dt * DegreesToRadians(150.0f);
         if (angle < turn) {
             turn = angle;
@@ -377,7 +377,7 @@ void EggCannonBullet::Update(float dt) {
 
         Vector3 distance(m_targetPosition - m_charInfo->m_position);
         distance.y = 0.0f;
-        if (fn_8040CF50(distance) < s_bulletHomingRange.value) {
+        if (distance.Length() < s_bulletHomingRange.value) {
             m_state = 1;
         }
         m_spin += dt * DegreesToRadians(720.0f);
@@ -398,7 +398,7 @@ void EggCannonBullet::Update(float dt) {
     m_charInfo->m_position += m_charInfo->field_0x18;
     m_charInfo->m_rotation = fn_800576CC(fn_8040F760(m_direction));
     m_charInfo->m_rotation.z = m_spin;
-    m_distance += fn_8040CF50(m_charInfo->field_0x18);
+    m_distance += m_charInfo->field_0x18.Length();
     UpdateModelMatrix();
     m_model->fn_80162FB0(dt);
     if (m_modelTarget) {
@@ -466,8 +466,8 @@ void EggCannon::fn_800CEB20(boost::shared_ptr<CharInfo> player, float dt) {
     Vector3 direction(inverse * player->m_position);
     Vector3 forward(0.0f, 0.0f, 1.0f);
     direction.y = 0.0f;
-    fn_8040CE74(&direction);
-    Vector3 side(fn_8040CFB8(forward, direction));
+    direction.Normalize();
+    Vector3 side(Cross(forward, direction));
     m_yaw = fn_8040F8FC(&forward, &direction);
     if (side.y < 0.0f) {
         m_yaw = -m_yaw;
@@ -479,10 +479,10 @@ void EggCannon::fn_800CE900(boost::shared_ptr<CharInfo> player, float dt) {
     Vector3 direction(inverse * player->m_position);
     Vector3 up(0.0f, 1.0f, 0.0f);
     direction.x = 0.0f;
-    fn_8040CE74(&direction);
+    direction.Normalize();
     /* Unused: the original computes this cross product too (USA (GUPE8P) 0x800CE978) but the
      * pitch is not signed, unlike the yaw in fn_800CEB20. */
-    Vector3 side(fn_8040CFB8(up, direction));
+    Vector3 side(Cross(up, direction));
     m_pitch = fn_8040F8FC(&up, &direction);
     m_pitch = Clamp(m_pitch, DegreesToRadians(0.0f), DegreesToRadians(60.0f));
 }
@@ -521,7 +521,7 @@ void EggCannon::fn_800CECCC(float dt) {
         Vector3 direction(0.0f, 1.0f, 0.0f);
         direction = m_barrelMatrix * direction;
         direction = direction - m_barrelInfo->m_position;
-        fn_8040CE74(&direction);
+        direction.Normalize();
         Vector3 start(m_barrelInfo->m_position + direction * s_muzzleDistance.value);
         new EggCannonBullet(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), start, direction,
                             player->m_position);
@@ -722,7 +722,7 @@ bool EggFleet::fn_800CCBBC() {
     center.y = 0.0f;
     playerPosition.y = 0.0f;
     Vector3 distance = playerPosition - center;
-    if (fn_8040CF50(distance) > field_0x4->m_params.rangeR) {
+    if (distance.Length() > field_0x4->m_params.rangeR) {
         return false;
     }
     if (player->m_position.y - field_0xC->m_position.y > field_0x4->m_params.rangeHeight) {
@@ -832,9 +832,9 @@ void EggFleet::fn_800CCF30(float dt) {
                 step -= field_0x3C - field_0x4->m_params.moveLength;
                 field_0x3C = field_0x4->m_params.moveLength;
             }
-            direction = fn_8040D044(direction, field_0xC->m_rotation.z);
-            direction = fn_8040D118(direction, field_0xC->m_rotation.x);
-            direction = fn_8040D0AC(direction, field_0xC->m_rotation.y);
+            direction = RotateZ(direction, field_0xC->m_rotation.z);
+            direction = RotateX(direction, field_0xC->m_rotation.x);
+            direction = RotateY(direction, field_0xC->m_rotation.y);
             direction *= step;
             field_0xC->m_position += direction;
         }

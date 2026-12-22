@@ -99,7 +99,7 @@ void SetCloseWall::UpdateBody(float dt) {
         Vector3 axis(1.0f, 0.0f, 0.0f);
 
         axis = rotation * axis;
-        fn_8040CE38(&axis, m_offset);
+        axis *= m_offset;
 
         m_charInfo[0]->m_position = m_position - axis;
         m_charInfo[1]->m_position = m_position + axis;
@@ -136,7 +136,7 @@ void SetCloseWall::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
     Vector3 axis(1.0f, 0.0f, 0.0f);
 
     axis = rotation * axis;
-    fn_8040CE38(&axis, m_offset);
+    axis *= m_offset;
 
     m_charInfo[0]->m_position = m_position - axis;
     m_charInfo[1]->m_position = m_position + axis;

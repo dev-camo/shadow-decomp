@@ -41,7 +41,7 @@ CollisionResult *fn_801C7C70(const Vector3 *from, const Vector3 *to) {
  * 0x801C7B74), and any non-null node returned by fn_801C7C70 must carry a non-null hit pointer. */
 bool fn_801C7A20(CameraMode *mode, const Vector3 *first, const Vector3 *second, float margin) {
     Vector3 offset = mode->m_points.m_start - *first;
-    Vector3 dir = fn_8040CEE8(offset);
+    Vector3 dir = offset.Normalized();
     Vector3 probeEnd = mode->m_points.m_start + dir * margin;
     boost::shared_ptr<CollisionResult> hit(fn_801C7C70(first, &probeEnd));
     if (hit.get() == 0) {
@@ -49,15 +49,15 @@ bool fn_801C7A20(CameraMode *mode, const Vector3 *first, const Vector3 *second, 
     }
 
     Vector3 *hitPos = fn_8001E9BC(hit.get()->hit);
-    float totalDist = fn_8040CF50(offset);
-    Vector3 nearPos = fn_80016284(dir) * margin + *hitPos;
-    float nearDist = fn_8040CF50(nearPos - *first);
+    float totalDist = offset.Length();
+    Vector3 nearPos = -dir * margin + *hitPos;
+    float nearDist = (nearPos - *first).Length();
     Vector3 delta = *first - *second;
-    fn_8040CE38(&delta, nearDist / totalDist);
+    delta *= nearDist / totalDist;
     Vector3 center = *second + delta;
     Vector3 outDir = center - mode->m_points.m_end;
-    fn_8040CE74(&outDir);
-    fn_8040CE38(&outDir, nearDist);
+    outDir.Normalize();
+    outDir *= nearDist;
     Vector3 newStart = center + outDir;
 
     {
@@ -98,12 +98,12 @@ bool fn_801C72B8(const Vector3 *from, const Vector3 *to, Vector3 *outPos, float 
             Vector3 firstPos = *fn_8001E9BC(firstHit);
             Vector3 *firstNormal = fn_800266D4(firstHit);
             Vector3 backDir = *from - *to;
-            float moveLen = fn_8040CF50(backDir);
-            fn_8040CE74(&backDir);
-            Vector3 side = fn_8040CFB8(*firstNormal, backDir);
-            fn_8040CE74(&side);
-            Vector3 slideDir = fn_8040CFB8(*firstNormal, side);
-            fn_8040CE74(&slideDir);
+            float moveLen = backDir.Length();
+            backDir.Normalize();
+            Vector3 side = Cross(*firstNormal, backDir);
+            side.Normalize();
+            Vector3 slideDir = Cross(*firstNormal, side);
+            slideDir.Normalize();
             Vector3 pos = *from + motion;
             Vector3 pushSum(0.0f, 0.0f, 0.0f);
             float pushCount = 0.0f;
@@ -111,23 +111,23 @@ bool fn_801C72B8(const Vector3 *from, const Vector3 *to, Vector3 *outPos, float 
                  fn_80027374(&it, 0)) {
                 UnkProbeHit_8001E9BC *hit = it.node->hit;
                 Vector3 normal = *fn_800266D4(hit);
-                AddVector(&pos, normal * 0.0002f);
+                pos += normal * 0.0002f;
                 if (fn_80099080(hit) == 1) {
                     Vector3 rel = pos - *fn_8001E9BC(hit);
-                    float dist = fn_8040CF90(rel, normal);
-                    if (dist >= 0.0f && fn_8040CF2C(rel) < radius * radius) {
+                    float dist = Dot(rel, normal);
+                    if (dist >= 0.0f && rel.LengthSquared() < radius * radius) {
                         Vector3 push = normal * (radius - dist);
-                        fn_8040CFF8(&pos, &push);
-                        fn_8040CFF8(&pushSum, &push);
+                        pos += push;
+                        pushSum += push;
                         pushCount += 1.0f;
                     }
                 }
             }
             if (pushCount > 1.0f) {
                 Vector3 avgPush = pushSum * (1.0f / pushCount);
-                fn_8040CE04(&pos, &avgPush);
+                pos -= avgPush;
             }
-            Vector3 dest = pos + slideDir * (moveLen - fn_8040CF50(motion));
+            Vector3 dest = pos + slideDir * (moveLen - motion.Length());
             Line seg(pos, dest + slideDir * sphere.m_radius);
             boost::shared_ptr<CollisionResult> slideHit(
                 fn_80021E24(ProbeWorldSingleton::Instance(), &seg, 3, 13, fn_801C7D20, 0));

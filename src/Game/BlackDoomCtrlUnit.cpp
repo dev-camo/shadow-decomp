@@ -88,16 +88,16 @@ bool BlackDoomCtrlUnit_GetStatus::Update(float arg) {
     }
 
     Vector3 offset(m_blackDoomParam->field_0x124 - m_blackDoomParam->field_0x130);
-    if (fn_8040CF50(offset) > m_blackDoomParam->m_params.field_0x28 * arg) {
-        offset = fn_8040CEE8(offset) * m_blackDoomParam->m_params.field_0x28 * arg;
+    if (offset.Length() > m_blackDoomParam->m_params.field_0x28 * arg) {
+        offset = offset.Normalized() * m_blackDoomParam->m_params.field_0x28 * arg;
         m_blackDoomParam->field_0x124 = m_blackDoomParam->field_0x130 + offset;
     }
     m_blackDoomParam->field_0x130 = m_blackDoomParam->field_0x124;
 
     offset = m_blackDoomParam->field_0x124 - m_blackDoomParam->m_charInfo->m_position;
     offset.y = 0.0f;
-    m_blackDoomParam->field_0x148 = fn_8040CF50(offset);
-    m_blackDoomParam->field_0x14C = fn_80016260(-offset.x, -offset.z);
+    m_blackDoomParam->field_0x148 = offset.Length();
+    m_blackDoomParam->field_0x14C = std::atan2(-offset.x, -offset.z);
 
     m_blackDoomParam->field_0x158 += arg;
     m_blackDoomParam->field_0x164 += arg;
@@ -241,15 +241,15 @@ bool BlackDoomCtrlUnit_Move::Update(float arg) {
             Vector3 offset(m_blackDoomParam->m_charInfo->m_position -
                            s_waypoints[m_blackDoomParam->field_0x110]);
             offset.y = 0.0f;
-            m_blackDoomParam->field_0x11C = fn_80016260(-offset.x, -offset.z);
+            m_blackDoomParam->field_0x11C = std::atan2(-offset.x, -offset.z);
 
             float approach = m_blackDoomParam->m_params.field_0x8;
-            if (approach < fn_8040CF50(offset)) {
-                approach = std::sqrt(fn_8040CF2C(offset) - approach * approach);
+            if (approach < offset.Length()) {
+                approach = std::sqrt(offset.LengthSquared() - approach * approach);
                 float angle = std::atan(approach / m_blackDoomParam->m_params.field_0x8);
                 m_blackDoomParam->field_0x11C += m_blackDoomParam->field_0x118 * angle;
             } else {
-                approach -= fn_8040CF50(offset);
+                approach -= offset.Length();
             }
 
             if (distance > approach) {
@@ -286,17 +286,17 @@ bool BlackDoomCtrlUnit_Move::Update(float arg) {
                 direction += s_waypoints[m_blackDoomParam->field_0x110];
                 offset = direction - m_blackDoomParam->m_charInfo->m_position;
                 offset.y = 0.0f;
-                m_blackDoomParam->m_charInfo->m_position += fn_8040CEE8(offset) * distance;
+                m_blackDoomParam->m_charInfo->m_position += offset.Normalized() * distance;
             }
         } else {
             Vector3 midpoint((s_waypoints[m_blackDoomParam->field_0x110] +
                               s_waypoints[m_blackDoomParam->field_0x10C]) *
                              0.5f);
             Vector3 offset(midpoint - s_waypoints[m_blackDoomParam->field_0x10C]);
-            float exitAngle = fn_80016260(-offset.x, -offset.z);
+            float exitAngle = std::atan2(-offset.x, -offset.z);
             float radius = m_blackDoomParam->m_params.field_0x8;
             exitAngle -= m_blackDoomParam->field_0x118 *
-                         std::atan(std::sqrt(fn_8040CF2C(offset) - radius * radius) /
+                         std::atan(std::sqrt(offset.LengthSquared() - radius * radius) /
                                    m_blackDoomParam->m_params.field_0x8);
             float turn = exitAngle - m_blackDoomParam->field_0x11C;
             while (fn_8000A980(turn) > lbl_805FAD38) {
@@ -312,7 +312,7 @@ bool BlackDoomCtrlUnit_Move::Update(float arg) {
                 distance -= turn * m_blackDoomParam->m_params.field_0x8;
                 offset = midpoint - direction;
                 m_blackDoomParam->m_charInfo->m_position =
-                    direction + fn_8040CEE8(offset) * distance;
+                    direction + offset.Normalized() * distance;
                 m_blackDoomParam->field_0x114 = m_blackDoomParam->field_0x10C;
                 m_blackDoomParam->field_0x10C = -1;
                 m_blackDoomParam->field_0x118 *= -1;
@@ -388,7 +388,7 @@ bool BlackDoomCtrlUnit_FixLookCharCamera::fn_80291514() {
     if (m_blackDoomParam->field_0x1B) {
         return false;
     }
-    if (height < 0.0f && fn_8040CF50(offset) < m_blackDoomParam->m_params.field_0x24) {
+    if (height < 0.0f && offset.Length() < m_blackDoomParam->m_params.field_0x24) {
         return false;
     }
     return true;
@@ -400,10 +400,10 @@ BlackDoomCtrlUnit_Disk::BlackDoomCtrlUnit_Disk(BlackDoomVarParam *param, const V
     field_0x4 = 2;
     m_position = *position;
 
-    float speed = fn_8040CF50(*velocity);
+    float speed = velocity->Length();
     velocity->y = 0.0f;
-    m_velocity = fn_8040CEE8(*velocity) * speed;
-    m_effectOffset = fn_80016284(fn_8040CEE8(*velocity)) * 20.0f;
+    m_velocity = velocity->Normalized() * speed;
+    m_effectOffset = -velocity->Normalized() * 20.0f;
     m_effectOffset.y = -25.0f;
     m_velocity.y = -speed;
     fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x8032, &m_position, 0, 1);
@@ -442,7 +442,7 @@ bool BlackDoomCtrlUnit_Disk::Update(float arg) {
         return true;
     }
     if (m_landed) {
-        m_travel += arg * fn_8040CF50(m_velocity);
+        m_travel += arg * m_velocity.Length();
         if (m_travel > m_blackDoomParam->m_params.field_0x4C) {
             return true;
         }
@@ -475,13 +475,13 @@ bool BlackDoomCtrlUnit_Disk::Update(float arg) {
         m_travel = 0.0f;
     }
 
-    if (fn_8040CF50(m_position) > 1500.0f) {
+    if (m_position.Length() > 1500.0f) {
         return true;
     }
     fn_801D53C4(UnkSoundManagerSingleton_80053164::Instance(), 0x8033, &m_position, this, 3, 0, 3);
 
     Vector3 player(m_matrix.Inverse().TransformPoint(m_blackDoomParam->field_0x13C));
-    if (fn_8040CF50(player) < m_radius && fn_8000A980(player.x) < 10.0f) {
+    if (player.Length() < m_radius && fn_8000A980(player.x) < 10.0f) {
         UnkWorld_80021B08 *world = WorldSingleton::Instance();
         fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x8034, &m_position, 0, 1);
         m_probe = fn_800C7EA8(world, m_blackDoomParam->field_0x13C, 10.0f, 0, 4, 0,
@@ -503,7 +503,7 @@ bool BlackDoomCtrlUnit_Disk::Update(float arg) {
 }
 
 void BlackDoomCtrlUnit_Disk::fn_80280B68() {
-    float heading = fn_80016260(-m_velocity.x, -m_velocity.z);
+    float heading = std::atan2(-m_velocity.x, -m_velocity.z);
     m_matrix = lbl_805E0720;
     m_matrix.Translate(m_position);
     m_matrix.RotateY(heading);
@@ -614,7 +614,7 @@ bool BlackDoomCtrlUnit_Meteor::Update(float arg) {
         return true;
     }
 
-    if (fn_8040CF50(m_position) > 1500.0f) {
+    if (m_position.Length() > 1500.0f) {
         return true;
     }
     fn_801D53C4(UnkSoundManagerSingleton_80053164::Instance(), 0x8035, &m_position, this, 3, 0, 3);
@@ -719,10 +719,10 @@ bool BlackDoomCtrlUnit_Boomerang::Update(float arg) {
         }
         fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x8039, &m_position, 0, 1);
 
-        Vector3 axis(fn_8040CFB8(fn_80016284(fn_8040CEE8(m_velocity)), *fn_8001E9C4(hit)));
+        Vector3 axis(Cross(-m_velocity.Normalized(), *fn_8001E9C4(hit)));
         Matrix34 rotation(lbl_805E0720);
-        rotation.RotateY(2.0f * std::asin(fn_8040CF50(axis)));
-        m_velocity = rotation.TransformDirection(fn_80016284(m_velocity));
+        rotation.RotateY(2.0f * std::asin(axis.Length()));
+        m_velocity = rotation.TransformDirection(-m_velocity);
         //! @bug The collision result list is not deleted here, unlike in the other units of this
         //! file, so each bounce leaks it.
 #ifndef SHADOW_MATCHING
@@ -732,7 +732,7 @@ bool BlackDoomCtrlUnit_Boomerang::Update(float arg) {
 
     fn_801D53C4(UnkSoundManagerSingleton_80053164::Instance(), 0x8038, &m_position, this, 3, 0, 3);
     Vector3 offset(m_blackDoomParam->field_0x13C - m_position);
-    if (fn_8040CF50(offset) < m_radius && fn_8000A980(offset.y) < 10.0f) {
+    if (offset.Length() < m_radius && fn_8000A980(offset.y) < 10.0f) {
         UnkWorld_80021B08 *world = WorldSingleton::Instance();
         fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x803A, &m_position, 0, 1);
         m_probe = fn_800C7EA8(world, m_blackDoomParam->field_0x13C, 10.0f, 0, 4, 0,

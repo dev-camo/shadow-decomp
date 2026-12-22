@@ -152,7 +152,7 @@ void SetWarpHole::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
     fn_800C9ED4(owner, &m_charInfo->m_rotation);
     fn_800C9E50(owner, &m_comId);
     m_state = 0;
-    fn_8040CE60(&field_0x4C);
+    field_0x4C.Clear();
 }
 
 void SetWarpHole::UpdateEffect() {

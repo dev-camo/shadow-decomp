@@ -92,7 +92,7 @@ bool UnkNpcState_800745C8::fn_8007435C(const boost::shared_ptr<PlayerBase> &self
         return false;
     }
     boost::shared_ptr<CharInfo> target = other.lock();
-    if (fn_8040D180(self->m_position, target->m_position) > field_0x10 * field_0x10) {
+    if (DistanceSquared(self->m_position, target->m_position) > field_0x10 * field_0x10) {
         return false;
     }
     if (!self->field_0x22C->fn_800A7EEC(0) && !self->field_0x22C->fn_800A7EEC(1)) {
@@ -227,7 +227,7 @@ Matrix34 Npc::fn_80073844() {
     scale.y = y;
     scale.x = x;
     mat.Scale(scale);
-    mat.Translate(fn_80016284(m_position));
+    mat.Translate(-m_position);
     return mat;
 }
 

@@ -51,17 +51,17 @@ void CameraModeTestPlayer::UnkSlot1(SonicteamUSA::System::Camera::CameraRequest 
             pitch = DegreesToRadians(-89.9f);
         }
 
-        Vector3 rotated(0.0f, 0.0f, fn_8040CF50(offset));
+        Vector3 rotated(0.0f, 0.0f, offset.Length());
 
-        rotated = fn_8040D118(rotated, pitch);
-        rotated = fn_8040D0AC(rotated, yaw);
+        rotated = RotateX(rotated, pitch);
+        rotated = RotateY(rotated, yaw);
         start = rotated + target;
 
         Vector3 flat(start - target);
 
         flat.y = 0.0f;
 
-        float distance = fn_8040CF50(flat);
+        float distance = flat.Length();
         float height = start.y - target.y;
 
         if (height > 20.0f) {

@@ -214,7 +214,7 @@ void EggLastMech::Update(float dt) {
         speed = 1.0f;
     }
     fn_804103E8(&m_position, &field_0x18, &field_0x24, speed, fn_8019FFE0());
-    fn_8040CE60(&field_0x24);
+    field_0x24.Clear();
 
     m_model->fn_802CD728(m_position, m_rotation);
     m_model->fn_802CD824(dt);
@@ -391,7 +391,7 @@ void EggLastMech::fn_802FBA28(AttackCallbackParam &param) {
         param.field_0x34 = param.field_0x18 - owner->m_position;
         return;
     }
-    fn_8040CE60(&param.field_0x34);
+    param.field_0x34.Clear();
 }
 
 void EggLastMech::fn_802FBA24(AttackCallbackParam &param) {}
@@ -406,7 +406,7 @@ void EggLastMech::fn_802FBA24(AttackCallbackParam &param) {}
 void EggLastMech::fn_802FB8DC(AttackCallbackParam &param) {
     /* Read before the call: the original loads param.field_0x14 before fn_8040CE38. */
     SonicteamUSA::System::Range::RangeBase *part = param.field_0x14;
-    fn_8040CE38(&field_0x18, 0.5f);
+    field_0x18 *= 0.5f;
     if (!param.field_0x0.expired() && (param.field_0x0.lock()->field_0x40 & 0xA10)) {
         param.field_0x54 = 1;
         if (fn_8040EA90(2) != 0) {
@@ -445,7 +445,7 @@ void EggLastMech::fn_802FB7BC(AttackCallbackParam &param) {
     if (manager != 0) {
         fn_8016F0CC(&manager->field_0x70C, 0, 100.0f * (health - m_health));
     }
-    fn_8040CE38(&field_0x18, 0.5f);
+    field_0x18 *= 0.5f;
     if (!field_0x110.Test(1) && m_health < 75.0f) {
         fn_8034DE08(12, &m_position, -2);
         fn_802FCFE4(AIState::Event::Instance(), 1);
@@ -584,7 +584,7 @@ void EggLastMech::fn_802FADB4(int kind, int index) {
 void EggLastMech::fn_802FACE8(int arg) {
     Vector3 offset(0.0f, 100.0f, 0.0f);
     if (arg == 1) {
-        AddVector(&offset, field_0x18 * 0.5f);
+        offset += field_0x18 * 0.5f;
     }
     Vector3 position = m_model->fn_802CD508(kTargetFrame);
     UnkParams_80145B58 params(position, offset, 10.0f, true);

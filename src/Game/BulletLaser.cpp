@@ -184,7 +184,7 @@ namespace {
 void Laser::Update(float dt) {
     Weapon::Bullet::BulletPosition next = AdvanceMotion(m_motion, dt);
 
-    m_distance += fn_8040D1B4(&next.position, &m_motion.position);
+    m_distance += Distance(next.position, m_motion.position);
 
     {
         UnkResult_80051B58 hit =
@@ -216,7 +216,7 @@ void Laser::Update(float dt) {
             m_motion = next;
             UpdateEffect();
 
-            next.rotation = fn_800576CC(fn_8040F760(fn_80016284(next.velocity)));
+            next.rotation = fn_800576CC(fn_8040F760(-next.velocity));
             StartEffect(s_types[m_type].effectId);
 
             if (hit.field_0x35) {
@@ -290,7 +290,7 @@ void Laser::UpdateEffect() {
 }
 
 void Laser::OnAttackCallback0(AttackCallbackParam &param) {
-    param.field_0x34 = fn_8040CEE8(m_motion.velocity);
+    param.field_0x34 = m_motion.velocity.Normalized();
     param.field_0x4C = s_types[m_type].speed;
 }
 

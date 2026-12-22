@@ -235,7 +235,7 @@ bool Elevator::IsNearestAway() {
         other.y = 0.0f;
 
         const Vector3 &difference = other - self;
-        if (fn_8040CF2C(difference) >= m_params.range * m_params.range) {
+        if (difference.LengthSquared() >= m_params.range * m_params.range) {
             return true;
         }
     }

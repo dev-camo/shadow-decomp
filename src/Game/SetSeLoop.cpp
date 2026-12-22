@@ -55,7 +55,7 @@ void SetSeLoop::UpdateBody(float dt) {
                     float distance;
 
                     if (m_params.rangeType == 0) {
-                        float length = fn_8040CF50(charInfo->m_position - m_charInfo->m_position);
+                        float length = (charInfo->m_position - m_charInfo->m_position).Length();
 
                         distance = fn_8000A950(m_params.colliParam0)
                                        ? 1.0f
@@ -136,8 +136,8 @@ void SetSeLoop::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
         m_segment.start = matrix * start;
         m_segment.end = matrix * end;
     } else {
-        fn_8040CE60(&m_segment.start);
-        fn_8040CE60(&m_segment.end);
+        m_segment.start.Clear();
+        m_segment.end.Clear();
     }
 }
 

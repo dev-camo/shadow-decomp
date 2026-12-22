@@ -276,11 +276,11 @@ void EggShadowAndroid::fn_8019B3A8(float dt) {
         field_0x2C4.Translate(Vector3(0.0f, 1.1999999f, -1.5999999f));
     }
     if (!field_0x2BC.expired()) {
-        Vector3 direction(fn_8040CEE8(*fn_8028F324(this)));
+        Vector3 direction(fn_8028F324(this)->Normalized());
         Vector2 angles = fn_8040F760(direction);
         field_0x2F4.SetIdentity();
         field_0x2F4.Translate(fn_8040FB08(fn_8019448C(1)));
-        field_0x2F4.Translate(fn_8040CDA8(&direction, 5.0f));
+        field_0x2F4.Translate(direction * 5.0f);
         field_0x2F4.RotateY(angles.y);
         field_0x2F4.RotateX(angles.x);
     }
@@ -484,10 +484,10 @@ void EggShadowAndroid::fn_8029C648() {
     if (field_0x2AC.Test(1)) {
         flags.Set(0x1D);
     }
-    AddVector(fn_8029C750(this), Vector3(0.0f, -320.0f, 0.0f));
+    *fn_8029C750(this) += Vector3(0.0f, -320.0f, 0.0f);
     fn_80093728(fn_8017C690(this), fn_8028F324(this), fn_8029C750(this), Vector3(0.0f, 1.0f, 0.0f),
                 &flags, fn_8017C3B0(this));
-    fn_8040CE60(fn_8029C750(this));
+    fn_8029C750(this)->Clear();
 }
 
 EggShadowAndroidTask::EggShadowAndroidTask(Task *parent, UnkGadgetOwner_800C9CD0 *owner)

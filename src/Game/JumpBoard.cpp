@@ -91,7 +91,7 @@ static void fn_8010F028(boost::shared_ptr<CharInfo> hit, void *arg) {
 
     direction.Set(0.0f, 0.0f, -1.0f);
     direction = matrix * direction;
-    fn_8040CE38(&direction, speed);
+    direction *= speed;
 
     hit->fn_801DC980(new SetVelocityCommand(&direction, 4));
     hit->fn_801DC980(new Player::LaunchCommand(0, 4));
@@ -106,7 +106,7 @@ static void fn_8010F028(boost::shared_ptr<CharInfo> hit, void *arg) {
 
     acceleration.Set(0.0f, 0.0f, -1.0f);
     acceleration = matrix * acceleration;
-    fn_8040CE38(&acceleration, scale);
+    acceleration *= scale;
 
     hit->fn_801DC980(
         new Player::ActingAccelerateCommand(&acceleration, context->m_params->noControlTime));

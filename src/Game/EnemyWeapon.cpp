@@ -160,11 +160,10 @@ void EnemyWeapon::fn_801AADC0() {
             static float s_lockonRangeSquared = 300.0f * 300.0f;
             Vector3 forward(matrix * Vector3(0.0f, 0.0f, 1.0f));
             Vector3 toTarget(character->m_position - m_position);
-            float distanceSquared = fn_8040CF2C(toTarget);
-            fn_8040CE74(&toTarget);
+            float distanceSquared = toTarget.LengthSquared();
+            toTarget.Normalize();
             /* Within range and less than 30 degrees off the weapon's forward axis. */
-            if (distanceSquared < s_lockonRangeSquared &&
-                fn_8040CF90(toTarget, forward) > 0.86603f) {
+            if (distanceSquared < s_lockonRangeSquared && Dot(toTarget, forward) > 0.86603f) {
                 boost::shared_ptr<Weapon::LockonTarget> lockonTarget =
                     boost::shared_ptr<Weapon::LockonTarget>(new Weapon::LockonTarget());
                 if (lockonTarget) {

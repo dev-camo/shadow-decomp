@@ -58,7 +58,7 @@ namespace Vehicle {
 
 Walker::Walker(int type) : TVehicleBase(type), m_cannon(0), m_model(0) {
     field_0xA4.fn_801B4DD0(this);
-    fn_8040CE60(&field_0xF8);
+    field_0xF8.Clear();
     field_0xEC = Vector3(0.0f, 1.0f, 0.0f);
     field_0x108 = 0.0f;
     field_0xA8 = new UnkObject_8033377C(this);
@@ -113,7 +113,7 @@ void Walker::fn_801B634C() {
 void Walker::OnCommand(CharCommand *command) {
     switch (command->m_type) {
     case 1: /* AccelerateInputCommand */
-        AddVector(&field_0xF8, static_cast<AccelerateInputCommand *>(command)->m_vector);
+        field_0xF8 += static_cast<AccelerateInputCommand *>(command)->m_vector;
         command->m_flags |= 2;
         break;
     case 2: /* SetPositionCommand */ {
@@ -267,8 +267,8 @@ void Walker::Update(float dt) {
     field_0x10C.fn_80355260(1);
     field_0x10C.fn_8035511C();
 
-    fn_8040CE60(&field_0x24);
-    fn_8040CE60(&field_0xF8);
+    field_0x24.Clear();
+    field_0xF8.Clear();
     field_0x64 = m_position;
     field_0x104.Reset(4);
     field_0x104.Reset(5);
@@ -415,7 +415,7 @@ void Walker::fn_801AD8F4(CharaColliMoveArgs &args) {
     matrix = Matrix34::Translation(args.field_0xC.field_0x0);
     matrix = fn_8040FFBC(matrix, &args.field_0xC.field_0xC, args.field_0xC.field_0x18);
     matrix = fn_8040FEBC(&matrix, &args.field_0x28.field_0xC, args.field_0x28.field_0x18);
-    matrix.Translate(fn_80016284(args.field_0x28.field_0x0));
+    matrix.Translate(-args.field_0x28.field_0x0);
 
     args.field_0x4->m_position = matrix * args.field_0x4->m_position;
     args.field_0x4->m_rotation.y += args.field_0xC.field_0xC.y - args.field_0x28.field_0xC.y;
@@ -470,7 +470,7 @@ void Walker::fn_801AD700(AttackCallbackParam &param) {
         return;
     }
     param.field_0x50 = 4.0f;
-    param.field_0x4C = fn_8040CF50(field_0x18);
+    param.field_0x4C = field_0x18.Length();
     param.field_0x34 = Vector3(0.0f, -1.0f, 0.0f);
 }
 
@@ -518,14 +518,14 @@ void Walker::fn_801AD3BC(float dt) {
     case 1:
         if (m_model->fn_8020E034()->Test(3)) {
             field_0xA8->fn_80333568();
-            AddVector(&field_0x18, field_0xEC * (fn_801B6938() == 5 ? 400.0f : 200.0f));
+            field_0x18 += field_0xEC * (fn_801B6938() == 5 ? 400.0f : 200.0f);
             field_0xE0 = 2400.0f;
             m_step++;
         }
         return;
     case 2:
         if (field_0x104.Test(2)) {
-            AddVector(&field_0x24, field_0xEC * (fn_801B6938() == 5 ? 500.0f : 250.0f));
+            field_0x24 += field_0xEC * (fn_801B6938() == 5 ? 500.0f : 250.0f);
             field_0xDC += dt;
             if (field_0xDC >= 1.25f) {
                 field_0x104.Reset(2);
@@ -536,7 +536,7 @@ void Walker::fn_801AD3BC(float dt) {
         break;
     }
 
-    if (fn_8040CF90(field_0x18, field_0xEC) <= 0.0f) {
+    if (Dot(field_0x18, field_0xEC) <= 0.0f) {
         ChangeState(2);
     } else if (field_0xA8->fn_80333518()) {
         ChangeState(3);
@@ -613,15 +613,15 @@ void Walker::fn_801ACE34(float dt) {
 
         /* Within 30 degrees of upright, the ground's normal becomes the up vector. */
         float maxTilt = DegreesToRadians(30.0f);
-        float cosine = fn_8040CF90(field_0xA8->field_0xC, Vector3(0.0f, 1.0f, 0.0f));
+        float cosine = Dot(field_0xA8->field_0xC, Vector3(0.0f, 1.0f, 0.0f));
         if (cosine > std::cos(maxTilt)) {
             up = field_0xA8->field_0xC;
         }
-        AddVector(&field_0x24, up * gravity);
+        field_0x24 += up * gravity;
     }
 
-    if (field_0x104.Test(3) && fn_8040CF90(field_0x18, up) < 0.0f) {
-        AddVector(&field_0x24, up * 400.0f);
+    if (field_0x104.Test(3) && Dot(field_0x18, up) < 0.0f) {
+        field_0x24 += up * 400.0f;
         field_0xE4 = 300.0f;
         field_0xE8 = 7.0f;
     } else {
@@ -632,16 +632,16 @@ void Walker::fn_801ACE34(float dt) {
     if (!(field_0xF8.x * field_0xF8.x + field_0xF8.y * field_0xF8.y + field_0xF8.z * field_0xF8.z <
           0.0001f)) {
         Vector3 forward(0.0f, 0.0f, -1.0f);
-        forward = fn_8040D044(forward, m_rotation.z);
-        forward = fn_8040D118(forward, m_rotation.x);
-        forward = fn_8040D0AC(forward, m_rotation.y);
+        forward = RotateZ(forward, m_rotation.z);
+        forward = RotateX(forward, m_rotation.x);
+        forward = RotateY(forward, m_rotation.y);
 
-        float speed = fn_8040CF90(field_0xF8, forward);
+        float speed = Dot(field_0xF8, forward);
         speed = Max(speed, 0.05f);
         if (field_0xA8->fn_80333518()) {
-            AddVector(&field_0x24, forward * speed * field_0xE0);
+            field_0x24 += forward * speed * field_0xE0;
         } else {
-            AddVector(&field_0x24, field_0xF8 * speed * field_0xE0);
+            field_0x24 += field_0xF8 * speed * field_0xE0;
         }
     }
 
@@ -662,7 +662,7 @@ void Walker::fn_801ACC84(float dt) {
         return;
     }
 
-    Vector2 angles = fn_8040F664(fn_80016284(field_0xF8));
+    Vector2 angles = fn_8040F664(-field_0xF8);
     float turn = dt * DegreesToRadians(125.0f);
     float rate = turn / fn_8000A980(fn_8040E99C(m_rotation.y - angles.y));
     rate = Clamp(rate, 0.0f, 0.5f);
@@ -671,7 +671,7 @@ void Walker::fn_801ACC84(float dt) {
 
     if (!fn_801B67C4().expired()) {
         boost::shared_ptr<CharInfo> rider(fn_801B67C4().lock());
-        Vector3 lookAt = m_position + fn_8040CEE8(field_0xF8) * 300.0f;
+        Vector3 lookAt = m_position + field_0xF8.Normalized() * 300.0f;
 
         rider->fn_801DC980(new SetLookAtPositionCommand(lookAt, 0.05f));
     }

@@ -1,5 +1,4 @@
-/* Original class and filename unknown. */
-#include "Game/PathCtrl.h"
+/* The constructor of the plane, whose other functions are in fn_8040C340.cpp. */
+#include "Game/Plane.h"
 
-UnkBss_80570B50::UnkBss_80570B50(const Vector3 &first, const Vector3 &second)
-    : field_0x0(first), field_0xC(second) {}
+Plane::Plane(const Vector3 &point_, const Vector3 &normal_) : point(point_), normal(normal_) {}

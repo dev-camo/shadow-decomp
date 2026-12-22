@@ -401,14 +401,14 @@ bool SonicteamUSA::System::UnkPathLink_80017E2C::fn_8001A0EC(PathCtrl *path, con
                                         end->position.z - start->position.z);
                         Vector3 offset(pos->x - start->position.x, pos->y - start->position.y,
                                        pos->z - start->position.z);
-                        float fraction = fn_8040CF90(offset, segment);
-                        float lengthSquared = fn_8040CF90(segment, segment);
+                        float fraction = Dot(offset, segment);
+                        float lengthSquared = Dot(segment, segment);
                         if (0.0f <= fraction && fraction <= lengthSquared) {
                             fraction /= lengthSquared;
                             Vector3 nearest(segment.x * fraction + start->position.x,
                                             segment.y * fraction + start->position.y,
                                             segment.z * fraction + start->position.z);
-                            float distance = fn_8040D180(*pos, nearest);
+                            float distance = DistanceSquared(*pos, nearest);
                             if (limit == -1.0f || distance <= limit) {
                                 best = data;
                                 bestFraction = fraction;
@@ -421,7 +421,7 @@ bool SonicteamUSA::System::UnkPathLink_80017E2C::fn_8001A0EC(PathCtrl *path, con
                         } else if (fraction < 0.0f) {
                             Vector3 toStart(start->position.x - pos->x, start->position.y - pos->y,
                                             start->position.z - pos->z);
-                            float distance = fn_8040CF2C(toStart);
+                            float distance = toStart.LengthSquared();
                             if (limit == -1.0f || distance <= limit) {
                                 best = data;
                                 bestSegment = i;
@@ -434,7 +434,7 @@ bool SonicteamUSA::System::UnkPathLink_80017E2C::fn_8001A0EC(PathCtrl *path, con
                         } else if (i == points->count - 2) {
                             Vector3 toEnd(end->position.x - pos->x, end->position.y - pos->y,
                                           end->position.z - pos->z);
-                            float distance = fn_8040CF2C(toEnd);
+                            float distance = toEnd.LengthSquared();
                             if (limit == -1.0f || distance <= limit) {
                                 best = data;
                                 bestSegment = i;
@@ -460,7 +460,7 @@ bool SonicteamUSA::System::UnkPathLink_80017E2C::fn_8001A0EC(PathCtrl *path, con
                     Vector3 segment(end->position.x - start->position.x,
                                     end->position.y - start->position.y,
                                     end->position.z - start->position.z);
-                    if (fn_8040CF90(segment, *dir) >= 0.0f) {
+                    if (Dot(segment, *dir) >= 0.0f) {
                         *outDir = 0;
                     } else {
                         *outDir = 1;

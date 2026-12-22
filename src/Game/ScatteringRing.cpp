@@ -192,7 +192,7 @@ void ScatteringRing::Update(float dt) {
     m_param.velocity.x += 0.015627f * -m_param.velocity.x;
     m_param.velocity.y += 0.1f * -m_param.velocity.y - 0.12138f;
     m_param.velocity.z += 0.015627f * -m_param.velocity.z;
-    fn_8040CFF8(&m_param.position, &m_param.velocity);
+    m_param.position += m_param.velocity;
 
     if (m_param.position.y < m_param.floor && m_param.velocity.y < 0.0f) {
         m_param.position.y = m_param.floor;

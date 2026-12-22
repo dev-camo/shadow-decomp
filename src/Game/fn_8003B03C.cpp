@@ -9,7 +9,6 @@
 #include "Game/fn_80015D68.h"
 #include "Game/fn_8000A950_near_zero.h"
 #include "Game/fn_8003B8F4.h"
-#include "Game/fn_8040C340.h"
 #include "Game/fn_8040_vector_types.h"
 
 using Sonicteam::System::Geometry::Line;
@@ -17,25 +16,25 @@ using Sonicteam::System::Geometry::Line;
 extern "C" float fn_8003C660(const Vector3 *point, const Line *segment, Vector3 *closest) {
     Vector3 direction(segment->end - segment->start);
     Vector3 offset(*point - segment->start);
-    float projection = fn_8040CF90(offset, direction);
+    float projection = Dot(offset, direction);
     if (projection > 0.0f) {
-        float lengthSquared = fn_8040CF90(direction, direction);
+        float lengthSquared = Dot(direction, direction);
         if (projection >= lengthSquared) {
             if (closest != NULL) {
                 *closest = segment->end;
             }
-            return fn_8040D180(*point, segment->end);
+            return DistanceSquared(*point, segment->end);
         }
         Vector3 nearest(segment->start + direction * (projection / lengthSquared));
         if (closest != NULL) {
             *closest = nearest;
         }
-        return fn_8040D180(*point, nearest);
+        return DistanceSquared(*point, nearest);
     }
     if (closest != NULL) {
         *closest = segment->start;
     }
-    return fn_8040CF2C(offset);
+    return offset.LengthSquared();
 }
 
 float fn_8003C63C(const Vector3 *point, const Line *segment, Vector3 *closest) {
@@ -45,19 +44,19 @@ float fn_8003C63C(const Vector3 *point, const Line *segment, Vector3 *closest) {
 extern "C" float fn_8003C55C(const Vector3 *point, const Line *segment, Vector3 *closest) {
     Vector3 direction(segment->end - segment->start);
     Vector3 offset(*point - segment->start);
-    float projection = fn_8040CF90(offset, direction);
-    Vector3 nearest(segment->start + direction * (projection / fn_8040CF90(direction, direction)));
+    float projection = Dot(offset, direction);
+    Vector3 nearest(segment->start + direction * (projection / Dot(direction, direction)));
     if (closest != NULL) {
         *closest = nearest;
     }
-    return fn_8040D180(*point, nearest);
+    return DistanceSquared(*point, nearest);
 }
 
 extern "C" float fn_8003C4C4(const Line *a, const Line *b, Vector3 *closestA, Vector3 *closestB) {
     Vector3 directionA(a->end - a->start);
     Vector3 directionB(b->end - b->start);
-    fn_8040CE74(&directionA);
-    fn_8040CE74(&directionB);
+    directionA.Normalize();
+    directionB.Normalize();
     return fn_8003BC14(a, b, &directionA, &directionB, closestA, closestB);
 }
 
@@ -65,16 +64,16 @@ extern "C" float fn_8003BC14(const Line *a, const Line *b, const Vector3 *direct
                              const Vector3 *directionB, Vector3 *closestA, Vector3 *closestB) {
     Vector3 vectorA(a->end - a->start);
     Vector3 vectorB(b->end - b->start);
-    Vector3 normal(fn_8040CFB8(*directionA, *directionB));
+    Vector3 normal(Cross(*directionA, *directionB));
     if (fn_8000A980(normal.x) < 0.0001f && fn_8000A980(normal.y) < 0.0001f &&
         fn_8000A980(normal.z) < 0.0001f) {
         /* Parallel segments: measure b's ends along a. offset is the perpendicular from a's line
          * to b's line, so distanceSquared is the distance of the lines. */
-        float startAlong = fn_8040CF90(*directionA, b->start - a->start);
+        float startAlong = Dot(*directionA, b->start - a->start);
         Vector3 along(*directionA * startAlong);
         Vector3 offset(b->start - a->start - along);
-        float distanceSquared = fn_8040CF2C(offset);
-        float lengthA = fn_8040CF90(vectorA, *directionA);
+        float distanceSquared = offset.LengthSquared();
+        float lengthA = Dot(vectorA, *directionA);
         if (0.0f <= startAlong && startAlong <= lengthA) {
             if (closestB != NULL) {
                 *closestB = b->start;
@@ -84,7 +83,7 @@ extern "C" float fn_8003BC14(const Line *a, const Line *b, const Vector3 *direct
             }
             return distanceSquared;
         }
-        float endAlong = fn_8040CF90(*directionA, b->end - a->start);
+        float endAlong = Dot(*directionA, b->end - a->start);
         if (0.0f <= endAlong && endAlong <= lengthA) {
             if (closestB != NULL) {
                 *closestB = b->end;
@@ -120,7 +119,7 @@ extern "C" float fn_8003BC14(const Line *a, const Line *b, const Vector3 *direct
                 if (closestB != NULL) {
                     *closestB = b->end;
                 }
-                return fn_8040D180(a->start, b->end);
+                return DistanceSquared(a->start, b->end);
             }
             if (closestA != NULL) {
                 *closestA = a->end;
@@ -128,7 +127,7 @@ extern "C" float fn_8003BC14(const Line *a, const Line *b, const Vector3 *direct
             if (closestB != NULL) {
                 *closestB = b->start;
             }
-            return fn_8040D180(a->end, b->start);
+            return DistanceSquared(a->end, b->start);
         }
         if (endAlong <= 0.0f && 0.0f <= startAlong) {
             if (closestA != NULL) {
@@ -155,7 +154,7 @@ extern "C" float fn_8003BC14(const Line *a, const Line *b, const Vector3 *direct
             if (closestB != NULL) {
                 *closestB = b->start;
             }
-            return fn_8040D180(a->start, b->start);
+            return DistanceSquared(a->start, b->start);
         }
         if (closestA != NULL) {
             *closestA = a->end;
@@ -163,7 +162,7 @@ extern "C" float fn_8003BC14(const Line *a, const Line *b, const Vector3 *direct
         if (closestB != NULL) {
             *closestB = b->end;
         }
-        return fn_8040D180(a->end, b->end);
+        return DistanceSquared(a->end, b->end);
     }
 
     /* Skew segments: offset is the common perpendicular from a's line to b's line. normal is then
@@ -173,21 +172,21 @@ extern "C" float fn_8003BC14(const Line *a, const Line *b, const Vector3 *direct
      * the zero vector, s and t are 0 / 0 (NaN), every comparison below fails, and the function
      * returns 0 with NaN closest points. The divisions are otherwise defined: non-parallel unit
      * directions give a non-zero normal, and neither segment has zero length. */
-    fn_8040CE74(&normal);
-    float distance = fn_8040CF90(b->start - a->start, normal);
+    normal.Normalize();
+    float distance = Dot(b->start - a->start, normal);
     Vector3 offset(normal * distance);
-    normal = fn_8040CFB8(offset, *directionA);
-    float projectionB = fn_8040CF90(normal, a->start - b->start);
-    float s = projectionB / fn_8040CF90(normal, vectorB);
+    normal = Cross(offset, *directionA);
+    float projectionB = Dot(normal, a->start - b->start);
+    float s = projectionB / Dot(normal, vectorB);
     Vector3 pointB(vectorB * s + b->start);
     Vector3 pointA(pointB - offset);
     Vector3 fromStartA(pointA - a->start);
-    float projectionA = fn_8040CF90(vectorA, fromStartA);
-    float t = projectionA / fn_8040CF90(vectorA, vectorA);
+    float projectionA = Dot(vectorA, fromStartA);
+    float t = projectionA / Dot(vectorA, vectorA);
     if (t < 0.0f) {
         if (s < 0.0f) {
-            float distanceB = fn_8040D180(pointB, b->start);
-            if (fn_8040D180(pointA, a->start) < distanceB) {
+            float distanceB = DistanceSquared(pointB, b->start);
+            if (DistanceSquared(pointA, a->start) < distanceB) {
                 if (closestA != NULL) {
                     *closestA = a->start;
                 }
@@ -199,8 +198,8 @@ extern "C" float fn_8003BC14(const Line *a, const Line *b, const Vector3 *direct
             return fn_8003C660(&b->start, a, closestA);
         }
         if (s > 1.0f) {
-            float distanceB = fn_8040D180(pointB, b->end);
-            if (fn_8040D180(pointA, a->start) < distanceB) {
+            float distanceB = DistanceSquared(pointB, b->end);
+            if (DistanceSquared(pointA, a->start) < distanceB) {
                 if (closestA != NULL) {
                     *closestA = a->start;
                 }
@@ -218,8 +217,8 @@ extern "C" float fn_8003BC14(const Line *a, const Line *b, const Vector3 *direct
     }
     if (t > 1.0f) {
         if (s < 0.0f) {
-            float distanceB = fn_8040D180(pointB, b->start);
-            if (fn_8040D180(pointA, a->end) < distanceB) {
+            float distanceB = DistanceSquared(pointB, b->start);
+            if (DistanceSquared(pointA, a->end) < distanceB) {
                 if (closestA != NULL) {
                     *closestA = a->end;
                 }
@@ -231,8 +230,8 @@ extern "C" float fn_8003BC14(const Line *a, const Line *b, const Vector3 *direct
             return fn_8003C660(&b->start, a, closestA);
         }
         if (s > 1.0f) {
-            float distanceB = fn_8040D180(pointB, b->end);
-            if (fn_8040D180(pointA, a->end) < distanceB) {
+            float distanceB = DistanceSquared(pointB, b->end);
+            if (DistanceSquared(pointA, a->end) < distanceB) {
                 if (closestA != NULL) {
                     *closestA = a->end;
                 }
@@ -269,15 +268,15 @@ extern "C" float fn_8003BC14(const Line *a, const Line *b, const Vector3 *direct
     return distance * distance;
 }
 
-bool fn_8003BADC(const Line *segment, const UnkBss_80570B50 *record, Vector3 *hit) {
+bool fn_8003BADC(const Line *segment, const Plane *plane, Vector3 *hit) {
     Vector3 foot;
-    float startDistance = fn_8040C340(record, &segment->start, &foot);
+    float startDistance = plane->Project(segment->start, &foot);
     if (startDistance < -0.0001f) {
         return false;
     }
-    if (fn_8040CF90(segment->start - foot, segment->end - foot) < 0.0f) {
+    if (Dot(segment->start - foot, segment->end - foot) < 0.0f) {
         if (hit != NULL) {
-            float total = startDistance + fn_8000A980(fn_8040C3AC(record, &segment->end));
+            float total = startDistance + fn_8000A980(plane->SignedDistance(segment->end));
             if (fn_8000A980(total) > 0.0001f) {
                 *hit = segment->start + (segment->end - segment->start) * (startDistance / total);
             } else {
@@ -290,17 +289,17 @@ bool fn_8003BADC(const Line *segment, const UnkBss_80570B50 *record, Vector3 *hi
 }
 
 extern "C" void fn_8003B9E8(const Vector3 &direction, float *pitch, float *yaw) {
-    float yawAngle = fn_80016260(direction.x, direction.z);
+    float yawAngle = std::atan2(direction.x, direction.z);
     *yaw = yawAngle;
 
     float trig;
     float angle;
     if (fn_8000A980(direction.x) > fn_8000A980(direction.z)) {
         trig = std::sin(yawAngle);
-        angle = fn_80016260(-direction.y * trig, direction.x);
+        angle = std::atan2(-direction.y * trig, direction.x);
     } else {
         trig = std::cos(yawAngle);
-        angle = fn_80016260(-direction.y * trig, direction.z);
+        angle = std::atan2(-direction.y * trig, direction.z);
     }
     if (trig < 0.0f) {
         angle += (angle < 0.0f) ? lbl_805FAD38 : -lbl_805FAD38;
@@ -309,17 +308,17 @@ extern "C" void fn_8003B9E8(const Vector3 &direction, float *pitch, float *yaw) 
 }
 
 void fn_8003B8F4(const Vector3 *direction, float *pitch, float *roll) {
-    float rollAngle = fn_80016260(-direction->x, direction->y);
+    float rollAngle = std::atan2(-direction->x, direction->y);
     *roll = rollAngle;
 
     float trig;
     float angle;
     if (fn_8000A980(direction->x) > fn_8000A980(direction->y)) {
         trig = std::sin(rollAngle);
-        angle = fn_80016260(direction->z * trig, -direction->x);
+        angle = std::atan2(direction->z * trig, -direction->x);
     } else {
         trig = std::cos(rollAngle);
-        angle = fn_80016260(direction->z * trig, direction->y);
+        angle = std::atan2(direction->z * trig, direction->y);
     }
     if (trig < 0.0f) {
         angle += (angle < 0.0f) ? lbl_805FAD38 : -lbl_805FAD38;

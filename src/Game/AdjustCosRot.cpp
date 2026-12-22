@@ -40,23 +40,23 @@ static Vector3 RotateLerp(const Vector3 &from, const Vector3 &to, float t, const
     fn_8040F990(&toParallel, &toPerpendicular, to, axis);
     parallel = fn_8040F268(&fromParallel, &toParallel, t);
 
-    float fromLength = fn_8040CF50(fromPerpendicular);
-    float length = fromLength + (fn_8040CF50(toPerpendicular) - fromLength) * t;
+    float fromLength = fromPerpendicular.Length();
+    float length = fromLength + (toPerpendicular.Length() - fromLength) * t;
     if (!IsNearZero(fromPerpendicular) && !IsNearZero(toPerpendicular)) {
-        fn_8040CE74(&fromPerpendicular);
-        fn_8040CE74(&toPerpendicular);
-        Vector3 rotationAxis(fn_8040CFB8(fromPerpendicular, toPerpendicular));
+        fromPerpendicular.Normalize();
+        toPerpendicular.Normalize();
+        Vector3 rotationAxis(Cross(fromPerpendicular, toPerpendicular));
         if (IsNearZero(rotationAxis)) {
             rotationAxis = axis;
         }
-        fn_8040CE74(&rotationAxis);
+        rotationAxis.Normalize();
         float angle = fn_8040F8FC(&fromPerpendicular, &toPerpendicular);
         perpendicular = fn_8040FD8C(rotationAxis, angle * t) * fromPerpendicular;
-        fn_8040CE38(&perpendicular, length);
+        perpendicular *= length;
     } else {
         perpendicular = toPerpendicular;
     }
-    return fn_8040CDD0(&perpendicular, &parallel);
+    return perpendicular + parallel;
 }
 
 AdjustCosRot::AdjustCosRot(const UnkCameraParams_8000B31C &params) : CameraAdjust(params) {}
@@ -68,8 +68,8 @@ void AdjustCosRot::UnkSlot1(const UnkCameraModePoints_8000AA70 *, CameraMode *mo
 
     field_0xB0 = field_0x30.m_start - part->field_0x40;
     field_0xBC = field_0x30.m_end - field_0x30.m_start;
-    field_0xC8 = fn_8040CF50(field_0xBC);
-    fn_8040CE74(&field_0xBC);
+    field_0xC8 = field_0xBC.Length();
+    field_0xBC.Normalize();
 }
 
 /* With t the fraction field_0x9C. When the character info that fn_800A8C54 returns for the mode's
@@ -106,12 +106,12 @@ void AdjustCosRot::UnkSlot2(CameraMode *mode, float) {
 
         start = RotateLerp(field_0xB0, offset, field_0x9C, *up) + target->field_0x0;
         Vector3 span(mode->m_points.m_end - modeStart);
-        float spanLength = fn_8040CF50(span);
+        float spanLength = span.Length();
         float length = field_0xC8 + (spanLength - field_0xC8) * field_0x9C;
-        fn_8040CE74(&span);
+        span.Normalize();
         direction = RotateLerp(field_0xBC, span, field_0x9C, *up);
-        fn_8040CE74(&direction);
-        fn_8040CE38(&direction, length);
+        direction.Normalize();
+        direction *= length;
         fn_8000A588(&field_0x64, start, start + direction, value);
     } else {
         fn_8000A588(&field_0x64, modeStart, mode->m_points.m_end, value);

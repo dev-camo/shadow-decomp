@@ -64,7 +64,7 @@ static void fn_80110320(boost::shared_ptr<CharInfo> hit, void *arg) {
 
     for (int i = 0; i < 3; i++) {
         const Vector3 &difference = hit->m_position - context->m_launchPoints[i];
-        float distanceSquared = fn_8040CF2C(difference);
+        float distanceSquared = difference.LengthSquared();
 
         if (distanceSquared < nearestDistanceSquared) {
             nearestDistanceSquared = distanceSquared;
@@ -96,7 +96,7 @@ static void fn_80110320(boost::shared_ptr<CharInfo> hit, void *arg) {
 
     direction.Set(0.0f, 1.0f, 0.0f);
     direction = matrix * direction;
-    fn_8040CE38(&direction, speed);
+    direction *= speed;
 
     hit->fn_801DC980(new SetVelocityCommand(&direction, 4));
     hit->fn_801DC980(new Player::LaunchCommand(1, 4));
@@ -124,7 +124,7 @@ LongSpring::LongSpring(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(pa
     m_model->fn_8015FF60();
 
     for (int i = 0; i < 3; i++) {
-        fn_8040CE60(&m_launchPoints[i]);
+        m_launchPoints[i].Clear();
         m_targets[i] = fn_801E72DC(0x400);
     }
 

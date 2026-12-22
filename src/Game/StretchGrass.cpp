@@ -152,7 +152,7 @@ static void fn_8014D324(boost::shared_ptr<CharInfo> hit, void *arg) {
         Vector3 direction(0.0f, 0.0f, 1.0f);
 
         direction = matrix * direction;
-        fn_8040CE38(&direction, speed);
+        direction *= speed;
 
         hit->fn_801DC980(new SetVelocityCommand(&direction, 4));
         hit->fn_801DC980(new Player::LaunchCommand(0, 4));

@@ -82,11 +82,11 @@ void FallingStone::UpdatePosition(s32 poleState, float dt) {
         }
     } else if (m_pole->m_holder->GetParams()->type != 0) {
         Vector3 move = *(m_pole->GetRollVelocity());
-        fn_8040CE38(&move, dt);
-        move = fn_8040D0AC(move, m_pole->m_charInfo->m_rotation.y);
-        AddVector(&m_charInfo->m_position, move);
+        move *= dt;
+        move = RotateY(move, m_pole->m_charInfo->m_rotation.y);
+        m_charInfo->m_position += move;
 
-        float distance = fn_8040CF50(move);
+        float distance = move.Length();
 
         m_rolledDistance += distance;
 
@@ -212,11 +212,11 @@ void FallingStoneHard::OnStop() {
 
 void FallingStoneHard::SetPushDirection(AttackCallbackParam &param) {
     param.field_0x34 = *(m_pole->GetRollVelocity());
-    fn_8040CE38(&param.field_0x34, 1.0f);
-    param.field_0x4C = fn_8040CF50(param.field_0x34);
+    param.field_0x34 *= 1.0f;
+    param.field_0x4C = param.field_0x34.Length();
 
-    param.field_0x34 = fn_8040D0AC(param.field_0x34, m_pole->m_charInfo->m_rotation.y);
-    fn_8040CE74(&param.field_0x34);
+    param.field_0x34 = RotateY(param.field_0x34, m_pole->m_charInfo->m_rotation.y);
+    param.field_0x34.Normalize();
     param.field_0x50 = 1.0f;
 }
 
@@ -492,7 +492,7 @@ void StonePole::UpdateModelMatrix() {
     if (m_collision.get() != 0) {
         Vector3 center(0.0f, 0.5f * s_collisionHeight, 0.0f);
 
-        AddVector(&center, m_charInfo->m_position);
+        center += m_charInfo->m_position;
         m_collision->SetPosition(center);
         m_collision->SetRotation(m_charInfo->m_rotation);
     }
@@ -596,7 +596,7 @@ int StonePole::IsCharacterInRange() {
     characterPosition.y = 0.0f;
     Vector3 offset = characterPosition - polePosition;
 
-    if (fn_8040CF50(offset) > m_holder->GetParams()->rangeRadius) {
+    if (offset.Length() > m_holder->GetParams()->rangeRadius) {
         return 0;
     }
 

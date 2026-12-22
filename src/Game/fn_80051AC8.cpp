@@ -89,7 +89,7 @@ UnkParams_80051D10::UnkParams_80051D10(const boost::weak_ptr<CharInfo> &owner, i
     if (locked.get() != 0) {
         field_0x28 = locked->field_0x18;
     } else {
-        fn_8040CE60(&field_0x28);
+        field_0x28.Clear();
     }
 }
 

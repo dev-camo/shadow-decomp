@@ -104,7 +104,7 @@ void BAMine::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
     Vector3 start = m_charInfo->m_position;
 
     Vector3 end(m_params.x, m_params.y, m_params.z);
-    fn_8040CFF8(&end, &start);
+    end += start;
     fn_802E0B58(Line(start, end), lbl_805F06D8);
 }
 
@@ -167,11 +167,11 @@ void BAMine::UpdateMove(float dt) {
 
     float angle = m_angleSpeed * m_timer;
     Vector3 offset(m_params.x, m_params.y, m_params.z);
-    float length = fn_8040CF50(offset);
+    float length = offset.Length();
 
-    offset = fn_8040CEE8(offset);
+    offset = offset.Normalized();
 
-    fn_8040CE38(&offset, 0.5f * length - 0.5f * length * std::cos(fn_8000AB90(angle)));
+    offset *= 0.5f * length - 0.5f * length * std::cos(fn_8000AB90(angle));
 
     m_charInfo->m_position = m_startPosition + offset;
 }

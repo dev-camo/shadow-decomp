@@ -414,7 +414,7 @@ void EnemyAIState_BkSoldierAI_GoHome::Update() {
         m_ai->field_0x28.fn_8019F944(EnemyAIState_BkSoldierAI_Caution::Instance());
     } else {
         direction.y = 0.0f;
-        if (fn_8040CF50(direction) < 10.0f) {
+        if (direction.Length() < 10.0f) {
             m_ai->fn_8019D428();
         }
     }
@@ -431,7 +431,7 @@ void EnemyAIState_BkSoldierAI_AppearHome::Update() {
     Vector3 direction = m_ai->m_enemy->field_0x6C - *fn_8017C690(m_ai->m_enemy);
     m_ai->field_0x60.fn_8019F53C(&direction);
     direction.y = 0.0f;
-    if (fn_8040CF50(direction) < 10.0f) {
+    if (direction.Length() < 10.0f) {
         m_ai->fn_801801AC();
     }
 }

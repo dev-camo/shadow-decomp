@@ -614,18 +614,6 @@ config.libs = [
             Object(NonMatching, "Game/fn_80018F1C.cpp", cflags=cflags_game_cpp),
             Object(
                 Matching,
-                "Game/fn_8040D0AC.cpp",
-                cflags=cflags_game_cpp,
-                extra_cflags=["-Cpp_exceptions on"],
-            ),
-            Object(
-                Matching,
-                "Game/fn_8040D1B4.cpp",
-                cflags=cflags_game,
-                extra_cflags=["-Cpp_exceptions on"],
-            ),
-            Object(
-                Matching,
                 "Game/DefaultDebugListener.cpp",
                 cflags=cflags_game_cpp,
                 extra_cflags=["-Cpp_exceptions on"],
@@ -636,12 +624,6 @@ config.libs = [
             Object(
                 Matching,
                 "Game/fn_8040C340.cpp",
-                cflags=cflags_game_cpp,
-                extra_cflags=["-Cpp_exceptions on"],
-            ),
-            Object(
-                Matching,
-                "Game/fn_8040C3AC.cpp",
                 cflags=cflags_game_cpp,
                 extra_cflags=["-Cpp_exceptions on"],
             ),
@@ -1354,13 +1336,6 @@ config.libs = [
             Object(Matching, "Game/EnemyWeapon.cpp", cflags=cflags_game_cpp),
             Object(NonMatching, "Game/UnkObject_801AC1B4.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/TEnemySetTask.cpp", cflags=cflags_game_cpp),
-            Object(
-                Matching,
-                "Game/fn_8040D180.cpp",
-                cflags=cflags_game_cpp,
-                # The original keeps eight-byte extab and twelve-byte extabindex records.
-                extra_cflags=["-Cpp_exceptions on"],
-            ),
             Object(Matching, "Game/fn_801B4850.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/AttackImpl.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/TVehicleBase.cpp", cflags=cflags_game_cpp),
@@ -3220,8 +3195,6 @@ config.libs = [
                 cflags=cflags_game_cpp,
                 extra_cflags=["-Cpp_exceptions on"],
             ),
-            # Three-component vector helpers, with the same flags as the two-component ones: the
-            # length helper fn_8040CF50 calls std::sqrt(float) in the same way.
             Object(
                 Matching,
                 "Game/fn_8040CD74.cpp",
@@ -3231,10 +3204,8 @@ config.libs = [
             Object(
                 Matching,
                 "Game/fn_8040D044.cpp",
-                # Matching workaround: the original saves its two callee-saved registers with
-                # stmw/lmw, which this unit's code only gets when optimized for size with
-                # -use_lmw_stmw; revisit when the original unit's flags are known.
-                extra_cflags=["-Cpp_exceptions on", "-O4,s", "-use_lmw_stmw on"],
+                cflags=cflags_game_cpp,
+                extra_cflags=["-Cpp_exceptions on"],
             ),
             # Matching workaround: automatic inlining expands the ten colour constructors at
             # startup. Without it the initializer calls them and is 228 bytes instead of 236.

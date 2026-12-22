@@ -35,7 +35,7 @@ SoldierCommonAI::SoldierCommonAI() {
 
 Vector3 SoldierCommonAI::fn_801892E0() {
     Vector3 forward(0.0f, 0.0f, -1.0f);
-    forward = fn_8040D0AC(forward, m_enemy->field_0x60.y);
+    forward = RotateY(forward, m_enemy->field_0x60.y);
     return forward;
 }
 
@@ -128,12 +128,11 @@ void EnemyAIState_SoldierCommonAI_WaitAction_Moving::Update() {
     direction.y = 0.0f;
     switch (m_ai->field_0x24) {
     case 0:
-        if (fn_8040CF2C(direction) < 100.0f) {
+        if (direction.LengthSquared() < 100.0f) {
             m_ai->m_enemy->m_display->fn_8017F234(false);
         } else {
-            float speed =
-                fn_8040CF90(fn_8040CEE8(direction),
-                            fn_8040D0AC(Vector3(0.0f, 0.0f, -1.0f), fn_8017C684(m_ai->m_enemy)->y));
+            float speed = Dot(direction.Normalized(),
+                              RotateY(Vector3(0.0f, 0.0f, -1.0f), fn_8017C684(m_ai->m_enemy)->y));
             if (speed < 0.0f) {
                 speed = 0.2f;
             }
@@ -142,22 +141,22 @@ void EnemyAIState_SoldierCommonAI_WaitAction_Moving::Update() {
         if (m_ai->field_0x60.fn_8019F53C(&direction)) {
             m_ai->field_0x24 = 1;
             m_ai->m_enemy->m_display->fn_8017F234(true);
-            float time = 3.0f + fn_8040CF50(direction) / m_ai->m_enemy->m_parameter->fn_80181F04();
+            float time = 3.0f + direction.Length() / m_ai->m_enemy->m_parameter->fn_80181F04();
             m_ai->SetTimer(time);
         }
         break;
     case 1:
         m_ai->field_0x60.fn_8019F53C(&direction);
-        if (m_ai->IsTimeUp() || fn_8040CF50(direction) < 10.0f) {
+        if (m_ai->IsTimeUp() || direction.Length() < 10.0f) {
             m_ai->field_0x24 = 2;
             m_ai->m_enemy->m_display->fn_80188E0C(0.2f);
         } else {
-            if (fn_8040CF50(direction) < m_ai->m_enemy->m_parameter->fn_80181F04()) {
+            if (direction.Length() < m_ai->m_enemy->m_parameter->fn_80181F04()) {
                 if (fn_8000A950(fn_8017C3B0(m_ai->m_enemy))) {
                     m_ai->m_enemy->m_display->fn_80188E0C(0.0f);
                 } else {
                     m_ai->m_enemy->m_display->fn_80188E0C(
-                        fn_8040CF50(direction) / m_ai->m_enemy->m_parameter->fn_80181F04());
+                        direction.Length() / m_ai->m_enemy->m_parameter->fn_80181F04());
                 }
             }
         }

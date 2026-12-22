@@ -18,8 +18,8 @@ void SoldierCommonBase::fn_80198B5C() {
     offset.x = fn_8040EC80(-field_0x284, field_0x284);
     offset.y = 0.0f;
     offset.z = 0.0f;
-    offset = fn_8040D0AC(offset, fn_8040EC80(0.0f, lbl_805FAD38));
-    fn_8040CFF8(&offset, fn_80198BD8(this));
+    offset = RotateY(offset, fn_8040EC80(0.0f, lbl_805FAD38));
+    offset += *fn_80198BD8(this);
 }
 
 /* Sets up field_0x270-field_0x27C and the records at field_0x288 from the parameters and

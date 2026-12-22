@@ -33,9 +33,8 @@ void Unk801A6844::fn_801A6688(const Vector3 *position, const UnkRotation3 &rotat
     UnkPathManager_8001B494 *pathManager = UnkPathManager_8001B494::Instance();
     SonicteamUSA::System::UnkPathPoints_80016AAC *resource = fn_801A6790(resourceIndex);
     pathManager->fn_8001DB08(resource, position, rotation, 2, &m_path,
-                             selectLocalRecord
-                                 ? UnkBss_80570B50(lbl_805E07A0, Vector3(1.0f, zero, zero))
-                                 : lbl_80570B50);
+                             selectLocalRecord ? Plane(lbl_805E07A0, Vector3(1.0f, zero, zero))
+                                               : lbl_80570B50);
     m_path.fn_80018304();
     field_0x58 = m_path.fn_800183D8();
     if (reversed == 0) {
@@ -43,7 +42,7 @@ void Unk801A6844::fn_801A6688(const Vector3 *position, const UnkRotation3 &rotat
     } else {
         field_0x5C = 1;
     }
-    fn_8040CE60(&field_0x60);
+    field_0x60.Clear();
 }
 #pragma opt_common_subs reset
 

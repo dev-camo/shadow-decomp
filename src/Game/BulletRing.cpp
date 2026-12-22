@@ -54,7 +54,7 @@ void Ring::Update(float dt) {
     }
 
     Weapon::Bullet::BulletPosition motion = AdvanceMotion(m_motion, dt);
-    m_distance += fn_8040D1B4(&motion.position, &m_motion.position);
+    m_distance += Distance(motion.position, m_motion.position);
     UpdateCollision(m_motion.position, motion.position);
     m_motion = motion;
     UpdateEffect();
@@ -65,7 +65,7 @@ void Ring::Update(float dt) {
 }
 
 void Ring::PlayHitEffect() {
-    fn_8005E32C(m_motion.position, fn_80016284(fn_8040CEE8(m_motion.velocity)), 0x126, m_owner);
+    fn_8005E32C(m_motion.position, -m_motion.velocity.Normalized(), 0x126, m_owner);
 }
 
 void Ring::StartEffect(int effectId) {
@@ -112,14 +112,14 @@ void Ring::SetupCollision(int arg0, boost::weak_ptr<CharInfo> owner, float attac
 void Ring::UpdateCollision(const Vector3 &from, const Vector3 &to) {
     if (m_colli.get() != 0) {
         Vector3 mid((from + to) * 0.5f);
-        float len = fn_8040D1B4(&from, &to);
+        float len = Distance(from, to);
         m_colli->SetPosition(mid);
         m_colli->SetSize(s_radius, static_cast<u32>(-2), 0.0f, 0.5f * len);
     }
 }
 
 void Ring::OnAttackCallback0(AttackCallbackParam &param) {
-    param.field_0x34 = fn_8040CEE8(m_motion.velocity);
+    param.field_0x34 = m_motion.velocity.Normalized();
     param.field_0x4C = s_speed;
 }
 

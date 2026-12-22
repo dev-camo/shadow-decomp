@@ -53,7 +53,7 @@ void GroundAttack::fn_802EB454(int) {
     m_player->field_0xA8.Reset(0x3E);
     m_player->field_0xA0.Reset(6);
     fn_8007AFE8(&m_player->field_0x74);
-    AddVector(&m_player->field_0x18, m_player->field_0xC4 * 60.0f);
+    m_player->field_0x18 += m_player->field_0xC4 * 60.0f;
 }
 
 void GroundAttack::fn_80072420(CharCommand *command) {
@@ -73,7 +73,7 @@ void GroundAttack::fn_80072420(CharCommand *command) {
 
 void GroundAttack::Update(float dt) {
     if (m_comboStep <= 2) {
-        AddVector(&m_player->field_0x24, m_player->field_0xB8 * 400.0f);
+        m_player->field_0x24 += m_player->field_0xB8 * 400.0f;
         fn_80093AF8(m_player, 2.0f * dt);
     }
     fn_80079720(m_player.get());

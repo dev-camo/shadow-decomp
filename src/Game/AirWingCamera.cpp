@@ -96,9 +96,9 @@ void AirWingCameraImpl::UpdateCamera() {
     camRot = fn_8040F364(pathForward, pathUp);
 
     Vector3 offset(0.0f, 0.0f, 75.0f);
-    offset = fn_8040D044(offset, camRot.z);
-    offset = fn_8040D118(offset, camRot.x);
-    offset = fn_8040D0AC(offset, camRot.y);
+    offset = RotateZ(offset, camRot.z);
+    offset = RotateX(offset, camRot.x);
+    offset = RotateY(offset, camRot.y);
 
     Vector3 camPos = pathPos + offset;
     fn_8000DB78(m_camera.get(), &camPos);
@@ -108,17 +108,17 @@ void AirWingCameraImpl::UpdateCamera() {
 
     Vector3 relPos;
     relPos = *m_targetPosition - pathPos;
-    relPos = fn_8040D0AC(relPos, -camRot.y);
-    relPos = fn_8040D118(relPos, -camRot.x);
-    relPos = fn_8040D044(relPos, -camRot.z);
+    relPos = RotateY(relPos, -camRot.y);
+    relPos = RotateX(relPos, -camRot.x);
+    relPos = RotateZ(relPos, -camRot.z);
 
     Vector3 diff = *m_targetPosition - pathPos;
     Vector3 parallel;
     Vector3 perpendicular;
     fn_8040F990(&parallel, &perpendicular, diff, pathUp);
 
-    float perpFactor = fn_8040CF50(perpendicular) / 250.0f;
-    float parallelFactor = fn_8040CF50(parallel) / 250.0f;
+    float perpFactor = perpendicular.Length() / 250.0f;
+    float parallelFactor = parallel.Length() / 250.0f;
 
     /* The original UpdateCamera (USA (GUPE8P) 0x801B31E4) divides by screenPos.x and screenPos.y
      * without checking for zero (a centered target can place a projected coordinate at 0.0f). It
@@ -129,13 +129,13 @@ void AirWingCameraImpl::UpdateCamera() {
     float parallelScale = 1.0f - fn_8000A980(parallelFactor / screenPos.y);
 
     if (perpScale > 0.0f) {
-        fn_8040CE38(&perpendicular, perpScale);
+        perpendicular *= perpScale;
     }
     if (parallelScale > 0.0f) {
-        fn_8040CE38(&parallel, parallelScale);
+        parallel *= parallelScale;
     }
 
-    AddVector(&camPos, perpendicular + parallel);
+    camPos += perpendicular + parallel;
     fn_8000DB78(m_camera.get(), &camPos);
     SetCameraAngles(m_camera.operator->(), camRot);
 }

@@ -61,10 +61,10 @@ void WallJump::Update(float dt) {
         return;
     }
     if (fn_8006CD78(m_player->field_0xA8.field_0x0, 0)) {
-        AddVector(&m_player->field_0x24, m_jumpDir * 400.0f);
+        m_player->field_0x24 += m_jumpDir * 400.0f;
     } else {
-        AddVector(&m_player->field_0x24, m_jumpDir * 450.0f);
-        if (!fn_800925FC(m_player->m_position, fn_8040CEE8(m_player->field_0x18) * 113.6f)) {
+        m_player->field_0x24 += m_jumpDir * 450.0f;
+        if (!fn_800925FC(m_player->m_position, m_player->field_0x18.Normalized() * 113.6f)) {
             m_timer = 0.0f;
         }
     }
@@ -79,10 +79,10 @@ void WallJump::Update(float dt) {
 }
 
 bool WallJump::fn_80092694(const Vector3 &wallNormal, const Vector3 &jumpDir) {
-    Vector3 dir(fn_8040CEE8(jumpDir));
+    Vector3 dir(jumpDir.Normalized());
     float scale = 80.0f;
-    float dot = fn_8040CF90(dir, wallNormal);
-    fn_8040CE38(&dir, scale * (1.0f / dot));
+    float dot = Dot(dir, wallNormal);
+    dir *= scale * (1.0f / dot);
     return fn_800925FC(m_player->m_position, dir);
 }
 
@@ -106,7 +106,7 @@ void WallJump::fn_80092500(CollisionEventArgs &event) {
     SonicteamUSA::System::Collision::CollisionResult *result = event.field_0x8;
     UnkProbeHit_8001E9BC *hit = result->hit;
     u32 attr = fn_80026588(result) & 0x0FFFFFFF;
-    if (fn_8040CF90(*fn_800266D4(hit), m_prevVel) > 0.0f) {
+    if (Dot(*fn_800266D4(hit), m_prevVel) > 0.0f) {
         return;
     }
     if (!fn_8006CD78(m_player->field_0xA8.field_0x0, 0) && (attr & lbl_805E4518) == 0 &&

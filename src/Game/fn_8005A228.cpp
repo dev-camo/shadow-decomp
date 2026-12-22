@@ -90,8 +90,8 @@ extern "C" UnkResult_80051B58 fn_8005B490(const UnkParams_80051D10 &params, int 
     }
 
     boost::shared_ptr<CharInfo> owner = params.m_owner.lock();
-    Vector3 dir = fn_8040CEE8(params.field_0x1C);
-    float dist = fn_8040CF90(params.field_0x10 - owner->m_position, dir);
+    Vector3 dir = params.field_0x1C.Normalized();
+    float dist = Dot(params.field_0x10 - owner->m_position, dir);
     Vector3 start = params.field_0x10 - dir * dist;
     return fn_8005B2F0(arg0, &start, &params.field_0x10, params.m_owner.lock()->field_0x54);
 }
@@ -142,8 +142,8 @@ extern "C" UnkResult_80051B58 fn_8005B1F8(const UnkParams_80051D10 &params, int 
     }
 
     boost::shared_ptr<CharInfo> owner = params.m_owner.lock();
-    Vector3 dir = fn_8040CEE8(params.field_0x1C);
-    float dist = fn_8040CF90(params.field_0x10 - owner->m_position, dir);
+    Vector3 dir = params.field_0x1C.Normalized();
+    float dist = Dot(params.field_0x10 - owner->m_position, dir);
     Vector3 start = params.field_0x10 - dir * dist;
     return fn_8005AFE4(arg0, &start, &params.field_0x10, attack);
 }
@@ -236,8 +236,7 @@ extern "C" UnkResult_80051B58 fn_8005A9D0(int arg0, const Vector3 *start, const 
             }
             if (result.field_0x34 != 0) {
                 if (colliBase.get() != 0) {
-                    SubtractVector(&result.field_0x0,
-                                   fn_8040CEE8(result.field_0x18) * fn_8005AE20(0.01f));
+                    result.field_0x0 -= result.field_0x18.Normalized() * fn_8005AE20(0.01f);
                 }
                 break;
             }
@@ -265,12 +264,12 @@ extern "C" boost::shared_ptr<CharaColliAttack> fn_8005A300(int arg0,
 
 extern "C" Weapon::Bullet::BulletPosition fn_8005A228(const UnkParams_80051D10 &params,
                                                       float speed) {
-    float proj = fn_8040CF90(params.field_0x28, fn_8040CEE8(params.field_0x1C));
+    float proj = Dot(params.field_0x28, params.field_0x1C.Normalized());
     float bonus = 0.0f;
     if (proj > bonus) {
         bonus = proj;
     }
-    return Weapon::Bullet::BulletPosition(
-        params.field_0x10, fn_8040CEE8(params.field_0x1C) * (speed + bonus),
-        UnkRotation3(fn_8040F760(fn_80016284(params.field_0x1C)), 0.0f));
+    return Weapon::Bullet::BulletPosition(params.field_0x10,
+                                          params.field_0x1C.Normalized() * (speed + bonus),
+                                          UnkRotation3(fn_8040F760(-params.field_0x1C), 0.0f));
 }

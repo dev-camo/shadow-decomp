@@ -70,7 +70,7 @@ Monster::Monster(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
     PathCtrl *path = m_path.get();
     m_charInfo->m_position = path->fn_80018634();
     m_charInfo->m_rotation = m_path.get()->fn_80018434(1, 0);
-    fn_8040CE60(&m_charInfo->field_0x18);
+    m_charInfo->field_0x18.Clear();
     fn_801DCD8C(CharInfoTableSingleton::Instance(), m_charInfo);
 
     m_model = fn_8015F800(RESOURCE_STAGE_GADGET, "MONSTER.BIN");
@@ -171,7 +171,7 @@ void Monster::UpdateBody(float dt) {
             /* The step of the last update (the length of the movement in field_0x18) moves
              * towards the step of the minimum or maximum speed by at most the deceleration or
              * acceleration over dt. */
-            float lastStep = fn_8040CF50(m_charInfo->field_0x18);
+            float lastStep = m_charInfo->field_0x18.Length();
             float targetStep;
 
             if (distance < m_leadDistance) {
@@ -277,7 +277,7 @@ bool Monster::IsFinished() {
 
             if (character.get() != 0) {
                 Vector3 distance = character->m_position - m_charInfo->m_position;
-                if (fn_8040CF50(distance) > fn_800C9938(m_owner)) {
+                if (distance.Length() > fn_800C9938(m_owner)) {
                     m_flags |= 1;
                     return true;
                 }

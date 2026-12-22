@@ -64,14 +64,14 @@ void CharaColliGeneralBone::UnkSlot31() {
     RangeBase *range = *it;
     const Vector3 &offset = range->field_0x4 - *GetPosition();
     float rangeRadius = range->field_0x10;
-    float length = fn_8040CF50(offset);
+    float length = offset.Length();
     float radius = length + rangeRadius;
     for (; it != m_ranges.end(); it++) {
         range = *it;
         if (range->field_0x19 != 0) {
             const Vector3 &rangeOffset = range->field_0x4 - *GetPosition();
             rangeRadius = range->field_0x10;
-            length = fn_8040CF50(rangeOffset);
+            length = rangeOffset.Length();
             if (radius < length + rangeRadius) {
                 radius = length + rangeRadius;
             }

@@ -113,9 +113,9 @@ void RollCircleObj::Reset() {
 }
 
 void RollCircleObj::UpdatePosition() {
-    Vector3 offset = fn_8040D0AC(m_holder->m_offset, m_angle);
-    offset = fn_8040D044(offset, m_holder->m_rotation.z);
-    offset = fn_8040D118(offset, m_holder->m_rotation.x);
+    Vector3 offset = RotateY(m_holder->m_offset, m_angle);
+    offset = RotateZ(offset, m_holder->m_rotation.z);
+    offset = RotateX(offset, m_holder->m_rotation.x);
     Vector3 previous = m_charInfo->m_position;
     m_charInfo->m_position = m_holder->m_position + offset;
     m_charInfo->m_rotation = m_holder->m_objRotation;
@@ -156,8 +156,8 @@ void RollCircleObj::Break() {
 void RollCircleObj::fn_800D61C4(AttackCallbackParam &param) {
     param.field_0x34 = m_charInfo->field_0x18;
     param.field_0x34 /= lbl_8057D6A0.field_0xC.field_0xC;
-    param.field_0x4C = fn_8040CF50(param.field_0x34);
-    fn_8040CE74(&param.field_0x34);
+    param.field_0x4C = param.field_0x34.Length();
+    param.field_0x34.Normalize();
     param.field_0x50 = 1.0f;
 }
 
@@ -223,7 +223,7 @@ RollCircle::~RollCircle() {}
 
 void RollCircle::UpdateBody(float dt) {
     BreakQueued();
-    m_offset = fn_8040D0AC(m_offset, m_params.circleSpeed * dt);
+    m_offset = RotateY(m_offset, m_params.circleSpeed * dt);
     m_objRotation.x += m_params.objAngSpdX * dt;
     m_objRotation.y += m_params.objAngSpdY * dt;
     m_objRotation.z += m_params.objAngSpdZ * dt;
@@ -261,9 +261,9 @@ void RollCircle::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
     m_params.objAngSpdZ = DegreesToRadians(m_params.objAngSpdZ);
     m_queued.reserve(m_params.objNum);
 
-    fn_8040CE60(&m_offset);
+    m_offset.Clear();
     m_offset.z -= m_params.radius;
-    m_offset = fn_8040D0AC(m_offset, m_rotation.y);
+    m_offset = RotateY(m_offset, m_rotation.y);
     fn_8040E970(&m_objRotation);
 }
 

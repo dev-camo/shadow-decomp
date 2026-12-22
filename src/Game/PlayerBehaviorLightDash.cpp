@@ -34,13 +34,6 @@ static const float s_searchRange = UnkStartupFloat_800E2570(80.0f).value;
 static const float s_stuckDist = UnkStartupFloat_800E2570(1.0f).value;
 #endif
 
-/* Matching workaround: inline wrapper of fn_8040CE38 so that m_player-> stays an out-of-line
- * boost::shared_ptr<PlayerBase>::operator->() call in fn_802EB454 (same pattern as AddVector in
- * fn_8040_vector_types.h). Revisit when the original vector-scaling helper is identified. */
-static inline void ScaleVector(Vector3 *v, float s) {
-    fn_8040CE38(v, s);
-}
-
 /* Collision-kind helpers; the compiler keeps IsPassableColli (USA (GUPE8P) 0x80089884) and
  * GetColliKind (0x800898C8) out of line as local functions (names inferred). */
 static inline u16 GetColliKind(const SonicteamUSA::System::CharaColli::CharaColliBase *colli) {
@@ -83,7 +76,7 @@ void LightDash::fn_802EB4B8(int, const InitializeArgs &) {
     fn_80077950(m_player->field_0x234, 5);
     m_target = m_player->field_0x24C->UnkSlot8();
     m_targetPos = m_target.lock()->fn_801E73EC(&m_player->m_position);
-    m_dir = fn_8040CEE8(m_targetPos - m_player->m_position);
+    m_dir = (m_targetPos - m_player->m_position).Normalized();
     m_dist = 0.0f;
 #if !defined(VERSION_GUPE8P)
     m_stuckTimer = 0.0f;
@@ -98,7 +91,7 @@ void LightDash::fn_802EB454(int) {
     m_player->field_0xA8.Reset(0x35);
     fn_8007792C(m_player->field_0x234);
     float scale = 0.5f * (m_dist / s_searchRange) + 0.5f;
-    ScaleVector(&m_player->field_0x18, scale);
+    m_player->field_0x18 *= scale;
     m_sound.fn_801D455C();
 }
 
@@ -113,9 +106,9 @@ void LightDash::Update(float dt) {
         m_targetPos = target->fn_801E73EC(&m_player->m_position);
     }
 
-    Vector3 toTarget = fn_8040CEE8(m_targetPos - m_player->m_position);
-    AddVector(&m_player->field_0x24, toTarget * 5000.0f);
-    m_player->field_0x18 = toTarget * fn_8040CF50(m_player->field_0x18);
+    Vector3 toTarget = (m_targetPos - m_player->m_position).Normalized();
+    m_player->field_0x24 += toTarget * 5000.0f;
+    m_player->field_0x18 = toTarget * m_player->field_0x18.Length();
 
     if (!fn_80089764()) {
         m_player->field_0x22C->fn_800A7F14(InitializeArgs(2));
@@ -124,10 +117,10 @@ void LightDash::Update(float dt) {
 
     fn_80079720(m_player.get());
     Vector3 pos = m_player->field_0xD0;
-    float step = fn_8040D1B4(&m_player->m_position, &pos);
-    Vector3 dir = fn_8040CEE8(m_targetPos - m_player->m_position);
+    float step = Distance(m_player->m_position, pos);
+    Vector3 dir = (m_targetPos - m_player->m_position).Normalized();
 
-    if (fn_8040CF90(dir, fn_800796DC(m_player.get())) < 0.0f) {
+    if (Dot(dir, fn_800796DC(m_player.get())) < 0.0f) {
         do {
             if (target.get() != 0) {
                 boost::shared_ptr<CharInfo> owner = target->m_info.lock();
@@ -135,7 +128,7 @@ void LightDash::Update(float dt) {
                     owner->fn_801DC980(new UseCommand(m_player, target));
                 }
             }
-            step -= fn_8040D1B4(&m_targetPos, &pos);
+            step -= Distance(m_targetPos, pos);
             pos = m_targetPos;
             m_target = fn_80089A4C(pos, m_dir);
             if (m_target.expired()) {
@@ -145,23 +138,23 @@ void LightDash::Update(float dt) {
             }
             target = m_target.lock();
             Vector3 nextPos = target->fn_801E73EC(&pos);
-            dir = m_dir = fn_8040CEE8(nextPos - pos);
-            m_dist = fn_8040D1B4(&nextPos, &pos);
+            dir = m_dir = (nextPos - pos).Normalized();
+            m_dist = Distance(nextPos, pos);
             m_targetPos = nextPos;
         } while (m_dist < step);
     } else {
-        dir = fn_8040CEE8(m_targetPos - pos);
+        dir = (m_targetPos - pos).Normalized();
     }
 
     m_player->m_position = pos + dir * step;
-    Vector3 side = fn_8040CEE8(fn_8040CFB8(dir, m_player->field_0x1C8));
-    Vector3 up = fn_8040CEE8(fn_8040CFB8(side, dir));
+    Vector3 side = Cross(dir, m_player->field_0x1C8).Normalized();
+    Vector3 up = Cross(side, dir).Normalized();
     m_player->m_rotation = fn_80093D34(m_player, dir, up);
     fn_8009728C(m_player, 0);
     m_player->field_0xA8.Reset(2);
 
 #if !defined(VERSION_GUPE8P)
-    if (fn_8040D180(m_player->m_position, m_player->field_0xD0) < s_stuckDist * s_stuckDist) {
+    if (DistanceSquared(m_player->m_position, m_player->field_0xD0) < s_stuckDist * s_stuckDist) {
         m_stuckTimer += dt;
         if (m_stuckTimer > 1.0f) {
             m_player->field_0x22C->fn_800A7F14(InitializeArgs(2));
@@ -181,7 +174,7 @@ boost::weak_ptr<Target> LightDash::fn_80089A4C(const Vector3 &pos, const Vector3
     boost::shared_ptr<Target> target = found.lock();
     if (target.get() != 0 && target->TestFlags(1)) {
         Vector3 targetPos = target->fn_801E73EC(&origin);
-        if (fn_8040D1B4(&targetPos, &origin) < s_searchRange) {
+        if (Distance(targetPos, origin) < s_searchRange) {
             return target;
         }
     }

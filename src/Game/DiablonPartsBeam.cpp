@@ -161,8 +161,8 @@ void Beam::Aim() {
     m_direction.x = 0.0f;
     m_direction.y = offset.y;
     offset.y = 0.0f;
-    m_direction.z = -fn_8040CF50(offset);
-    fn_8040CE74(&m_direction);
+    m_direction.z = -offset.Length();
+    m_direction.Normalize();
 
     float limit = DegreesToRadians(m_diablon->m_params->field_0x50);
     float cosine = std::cos(limit);
@@ -170,13 +170,13 @@ void Beam::Aim() {
         m_direction.z = -cosine;
         float sign = m_direction.y > 0.0f ? 1.0f : -1.0f;
         m_direction.y = sign * std::sin(limit);
-        fn_8040CE74(&m_direction);
+        m_direction.Normalize();
     }
 
-    m_direction = fn_8040D0AC(m_direction, m_diablon->m_rotation.y);
-    Vector3 side(fn_8040CFB8(m_direction, Vector3(0.0f, 1.0f, 0.0f)));
-    m_axis = fn_8040CFB8(side, m_direction);
-    fn_8040CE74(&m_axis);
+    m_direction = RotateY(m_direction, m_diablon->m_rotation.y);
+    Vector3 side(Cross(m_direction, Vector3(0.0f, 1.0f, 0.0f)));
+    m_axis = Cross(side, m_direction);
+    m_axis.Normalize();
 
     Matrix34 rotation = fn_8040FD8C(m_axis, fn_8000AB90(-m_diablon->m_params->field_0x54 / 2.0f));
     m_direction = rotation * m_direction;
@@ -190,7 +190,7 @@ bool Beam::Probe(Vector3 &position, Vector3 &hitVector) {
         hit = hits->fn_8002735C()->hit;
         position = *fn_8001E9BC(hit);
         hitVector = *fn_800266D4(hit);
-        float distance = fn_8040CF50(position - m_position);
+        float distance = (position - m_position).Length();
         if (m_length > distance) {
             m_length = distance;
         }

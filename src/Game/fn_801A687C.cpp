@@ -20,9 +20,9 @@ void Unk8018A374::fn_801A69FC(const Vector3 &position, const UnkRotation3 &rotat
     field_0x0.field_0x1C = setData.moveRange * setData.moveRange;
 
     float turn = (setData.searchAngle + 180.0f) * (lbl_805FAD38 / 180.0f);
-    field_0x20.field_0xC =
-        position + fn_8040D0AC(Vector3(0.0f, 0.0f, setData.searchRange), rotation.y + turn) +
-        Vector3(0.0f, setData.searchHeightOffset, 0.0f);
+    field_0x20.field_0xC = position +
+                           RotateY(Vector3(0.0f, 0.0f, setData.searchRange), rotation.y + turn) +
+                           Vector3(0.0f, setData.searchHeightOffset, 0.0f);
 
     field_0x20.field_0x0.x = field_0x20.field_0xC.x;
     field_0x20.field_0x0.z = field_0x20.field_0xC.z;
@@ -34,14 +34,14 @@ void Unk8018A374::fn_801A69FC(const Vector3 &position, const UnkRotation3 &rotat
 /* Tests a full position against the circle's squared-distance limit (inferred). */
 bool Unk8018A374::fn_801A69A0(const Vector3 &position) const {
     Vector3 point(position.x, position.y, position.z);
-    bool inside = fn_8040D180(point, field_0x0.field_0xC) < field_0x0.field_0x1C;
+    bool inside = DistanceSquared(point, field_0x0.field_0xC) < field_0x0.field_0x1C;
     return inside;
 }
 
 /* Tests a horizontal position against the boundary's squared-distance limit (inferred). */
 bool Unk8018A374::fn_801A6944(const Vector3 &position) const {
     Vector3 horizontal(position.x, 0.0f, position.z);
-    bool inside = fn_8040D180(horizontal, field_0x0.field_0x0) < field_0x0.field_0x1C;
+    bool inside = DistanceSquared(horizontal, field_0x0.field_0x0) < field_0x0.field_0x1C;
     return inside;
 }
 
@@ -53,7 +53,7 @@ bool Unk8018A374::fn_801A6944(const Vector3 &position) const {
 unsigned char Unk8018A374::fn_801A68C0(const Vector3 &position) {
     if (fn_8000A980(position.y - field_0x20.field_0xC.y) < field_0x20.field_0x20) {
         Vector3 horizontal(position.x, 0.0f, position.z);
-        if (fn_8040D180(horizontal, field_0x20.field_0x0) < field_0x20.field_0x1C) {
+        if (DistanceSquared(horizontal, field_0x20.field_0x0) < field_0x20.field_0x1C) {
             return true;
         }
     }

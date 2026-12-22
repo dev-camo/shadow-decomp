@@ -358,7 +358,7 @@ void BatteryBlackKiller::SendStartJump() {
 
         matrix.RotateY(m_angles.y);
 
-        Vector3 direction = fn_8040CEE8(matrix.TransformDirection(Vector3(0.0f, 1.0f, 1.0f)));
+        Vector3 direction = matrix.TransformDirection(Vector3(0.0f, 1.0f, 1.0f)).Normalized();
 
         character->fn_801DC980(new Player::StartJumpCommand(direction, 4));
     }

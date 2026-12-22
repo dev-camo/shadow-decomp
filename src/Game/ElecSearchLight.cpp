@@ -215,7 +215,7 @@ void ElecSearchLight::UpdateBody(float dt) {
                      * (spelling inferred): the original calls fn_8040CF2C with the pointer that
                      * the copy constructor returns (USA (GUPE8P) calls at 0x801547D0 and
                      * 0x801549EC). */
-                    if (fn_8040CF2C(Vector3(m_charInfo->m_position - nearest->m_position)) >
+                    if (Vector3(m_charInfo->m_position - nearest->m_position).LengthSquared() >
                         10000.0f) {
                         m_state = 5;
                         m_timer = 0.0f;
@@ -275,7 +275,7 @@ void ElecSearchLight::UpdateBody(float dt) {
                     fn_800A8A7C(UnkManager_80074194::Instance(), &m_charInfo->m_position));
 
                 if (nearest.get() != 0) {
-                    if (fn_8040CF2C(Vector3(m_charInfo->m_position - nearest->m_position)) >
+                    if (Vector3(m_charInfo->m_position - nearest->m_position).LengthSquared() >
                         10000.0f) {
                         m_state = 5;
                         m_timer = 0.0f;
@@ -348,10 +348,10 @@ float ElecSearchLight::GetSegmentDistance(const Vector3 *point, const Line *segm
     Vector3 direction = segment->end - segment->start;
     Vector3 offset = *point - segment->start;
 
-    float projection = fn_8040CF90(offset, direction);
+    float projection = Dot(offset, direction);
 
     if (projection > 0.0f) {
-        float lengthSquared = fn_8040CF90(direction, direction);
+        float lengthSquared = Dot(direction, direction);
 
         if (projection >= lengthSquared) {
             if (closest != 0) {
@@ -360,7 +360,7 @@ float ElecSearchLight::GetSegmentDistance(const Vector3 *point, const Line *segm
             if (fraction != 0) {
                 *fraction = 0.0f;
             }
-            return fn_8040D180(*point, segment->end);
+            return DistanceSquared(*point, segment->end);
         }
 
         projection /= lengthSquared;
@@ -372,7 +372,7 @@ float ElecSearchLight::GetSegmentDistance(const Vector3 *point, const Line *segm
         if (fraction != 0) {
             *fraction = projection;
         }
-        return fn_8040D180(*point, nearest);
+        return DistanceSquared(*point, nearest);
     }
 
     if (closest != 0) {
@@ -381,7 +381,7 @@ float ElecSearchLight::GetSegmentDistance(const Vector3 *point, const Line *segm
     if (fraction != 0) {
         *fraction = 1.0f;
     }
-    return fn_8040CF2C(offset);
+    return offset.LengthSquared();
 }
 
 void ElecSearchLight::Search() {
@@ -427,11 +427,11 @@ void ElecSearchLight::Catch(const Vector3 *position) {
 
 void ElecSearchLight::PullTarget() {
     Vector3 toLight = m_charInfo->m_position - m_target->m_position;
-    Vector3 position = m_target->m_position + fn_8040CEE8(toLight) * 20.0f;
+    Vector3 position = m_target->m_position + toLight.Normalized() * 20.0f;
     m_target->fn_801DC980(new SetPositionCommand(position, 4));
     fn_801D53C4(UnkSoundManagerSingleton_80053164::Instance(), 0x7230, 0, this, 2, 0, 5);
 
-    if (fn_8040CF2C(toLight) < 2500.0f) {
+    if (toLight.LengthSquared() < 2500.0f) {
         m_target->fn_801DC980(new Player::EndExternalControlCommand(4));
         m_target->fn_801DC980(new ClrVelocityCommand(4));
         m_target->fn_801DC980(new Player::HomingJumpCommand(Vector3(0.0f, 1.5f, 0.0f), 4));

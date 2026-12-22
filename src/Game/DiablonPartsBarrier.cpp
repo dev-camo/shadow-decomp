@@ -153,7 +153,7 @@ void Barrier::DestroyCollision() {
 void Barrier::OnAttack(AttackCallbackParam &param) {
     param.field_0x54 = 5;
     m_effectTimer = 0.25f;
-    m_hitDir = fn_8040CEE8(m_position - param.field_0x18);
+    m_hitDir = (m_position - param.field_0x18).Normalized();
     UpdateMatrix();
     if (m_effect.expired()) {
         m_effect = m_diablon->m_effect->fn_802DC998(&m_matrix, 10);

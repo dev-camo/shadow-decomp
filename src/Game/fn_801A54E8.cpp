@@ -48,7 +48,7 @@ unsigned int fn_801A609C(const Vector3 *position, float *height, Vector3 *normal
 
 void Unk801A5E50::fn_801A5EA8(const Vector3 &position) {
     UnkProbeHit_8001E9BC *hit;
-    fn_8040CE60(&field_0x14);
+    field_0x14.Clear();
     bool touched = false;
     Vector3 difference = position - m_enemy->m_display->fn_8019B3DC();
     Matrix34 *matrix = m_enemy->m_display->fn_8019448C(m_enemy->m_parameter->fn_80192B58());
@@ -71,7 +71,7 @@ void Unk801A5E50::fn_801A5EA8(const Vector3 &position) {
                     Vector3 displacement =
                         fn_8001E858(world, hit, &m_sphere.m_center, m_sphere.m_radius);
                     displacement.y = 0.0f;
-                    fn_8040CFF8(&field_0x14, &displacement);
+                    field_0x14 += displacement;
                     touched = true;
                 }
             }
@@ -122,21 +122,21 @@ void EnemyMoveCommon::fn_8019B43C(float delta) {
         m_enemy->m_boundary.fn_801A687C(currentPosition);
     }
     if (field_0x5D) {
-        AddVector(fn_80181F0C(m_enemy), fn_801A54E8(delta));
+        *fn_80181F0C(m_enemy) += fn_801A54E8(delta);
     }
     Vector3 movement = *fn_80181F0C(m_enemy) + m_enemy->m_display->fn_8019B3BC();
     field_0x2C = *fn_8017C690(m_enemy) + movement;
     if (!m_enemy->m_boundary.fn_801A6944(field_0x2C)) {
         Vector3 fromOrigin = field_0x2C - m_enemy->field_0x48;
         fromOrigin.y = 0.0f;
-        fn_8040CE74(&fromOrigin);
-        fn_8040CE38(&fromOrigin, fn_8018346C(m_enemy));
+        fromOrigin.Normalize();
+        fromOrigin *= fn_8018346C(m_enemy);
         field_0x2C.x = fromOrigin.x + m_enemy->field_0x48.x;
         field_0x2C.z = fromOrigin.z + m_enemy->field_0x48.z;
         movement.x = field_0x2C.x - fn_8017C690(m_enemy)->x;
         movement.z = field_0x2C.z - fn_8017C690(m_enemy)->z;
     }
-    float distanceSquared = fn_8040CF2C(movement);
+    float distanceSquared = movement.LengthSquared();
     if (field_0x5C) {
         int mode;
         if (field_0x8.fn_801A5758() || !fn_8019588C() || distanceSquared > 0.5f) {
@@ -149,7 +149,7 @@ void EnemyMoveCommon::fn_8019B43C(float delta) {
         unsigned int phase = lbl_8057D6A0.field_0x88.field_0x8 + m_enemy->field_0x28;
         if (mode == 2 || (mode == 1 && (phase & 1) != 0) || (mode == 0 && (phase & 15) == 0)) {
             field_0x8.fn_801A5EA8(field_0x2C);
-            fn_8040CFF8(&movement, &field_0x8.fn_801A5CB4());
+            movement += field_0x8.fn_801A5CB4();
         }
     }
     movement.y -= delta * m_enemy->m_parameter->fn_8019B4E0();
@@ -215,8 +215,8 @@ void EnemyMoveCommon::fn_8019B460() {
     field_0x5E = true;
     Vector3 direction(0.0f, 0.0f, m_enemy->m_status->fn_8017B780() == 0 ? 1.0f : -1.0f);
     field_0x50 = direction;
-    field_0x50 = fn_8040D0AC(field_0x50, fn_8017C684(m_enemy)->y);
-    fn_8040CE38(&field_0x50, m_enemy->m_parameter->fn_8019B4F0()[0]);
+    field_0x50 = RotateY(field_0x50, fn_8017C684(m_enemy)->y);
+    field_0x50 *= m_enemy->m_parameter->fn_8019B4F0()[0];
     field_0x50.y = m_enemy->m_parameter->fn_8019B4E0() * m_enemy->m_parameter->fn_8019B4F0()[1];
 }
 
@@ -238,7 +238,7 @@ Vector3 EnemyMoveCommon::fn_801A54E8(float delta) {
             field_0x50.z = 0.0f;
         }
     }
-    if (fn_8000B044(fn_8040CF2C(field_0x50))) {
+    if (fn_8000B044(field_0x50.LengthSquared())) {
         field_0x5D = false;
     }
     field_0x5E = false;

@@ -285,15 +285,15 @@ Matrix34 Matrix34::Transposed() const {
 
 Matrix34 Matrix34::LookAt(const Vector3 &eye, const Vector3 &up, const Vector3 &target) {
     Vector3 zAxis = eye - target;
-    fn_8040CE74(&zAxis);
+    zAxis.Normalize();
 
-    Vector3 xAxis = fn_8040CFB8(up, zAxis);
-    fn_8040CE74(&xAxis);
+    Vector3 xAxis = up.Cross(zAxis);
+    xAxis.Normalize();
 
-    Vector3 yAxis = fn_8040CFB8(zAxis, xAxis);
+    Vector3 yAxis = zAxis.Cross(xAxis);
 
-    return Matrix34(xAxis.x, xAxis.y, xAxis.z, -fn_8040CF90(eye, xAxis), yAxis.x, yAxis.y, yAxis.z,
-                    -fn_8040CF90(eye, yAxis), zAxis.x, zAxis.y, zAxis.z, -fn_8040CF90(eye, zAxis));
+    return Matrix34(xAxis.x, xAxis.y, xAxis.z, -eye.Dot(xAxis), yAxis.x, yAxis.y, yAxis.z,
+                    -eye.Dot(yAxis), zAxis.x, zAxis.y, zAxis.z, -eye.Dot(zAxis));
 }
 
 Matrix34 Matrix34::Rotation(const Quat &rotation) {

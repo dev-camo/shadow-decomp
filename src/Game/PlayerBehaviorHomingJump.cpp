@@ -67,7 +67,7 @@ void HomingJump::Update(float dt) {
         if (m_timer < 0.0f) {
             m_state++;
         } else {
-            AddVector(&m_player->field_0x24, m_accel);
+            m_player->field_0x24 += m_accel;
         }
         break;
     }

@@ -88,7 +88,7 @@ void SetMagma::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
     Vector3 start = m_charInfo->m_position;
 
     Vector3 end(0.0f, m_params.y, 0.0f);
-    fn_8040CFF8(&end, &start);
+    end += start;
     fn_802E0B58(Line(start, end), lbl_805F06D8);
 }
 

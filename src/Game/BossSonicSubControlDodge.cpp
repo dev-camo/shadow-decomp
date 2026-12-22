@@ -36,12 +36,12 @@ static void fn_80339DF0(const boost::shared_ptr<BossSonicWork> &work) {
         boost::shared_ptr<CharInfo> target = work->m_target.lock();
         boost::shared_ptr<CharInfo> partner = work->field_0x20.lock();
         Vector3 toTarget(target->m_position - npc->m_position);
-        fn_8040CE74(&toTarget);
+        toTarget.Normalize();
         Vector3 toPartner(partner->m_position - npc->m_position);
-        Vector3 direction(fn_8040CFB8(toPartner, Vector3(0.0f, 1.0f, 0.0f)));
-        fn_8040CE74(&direction);
-        if (fn_8040CF90(toPartner, direction) >= 0.0f) {
-            fn_8040CE38(&direction, -1.0f);
+        Vector3 direction(Cross(toPartner, Vector3(0.0f, 1.0f, 0.0f)));
+        direction.Normalize();
+        if (Dot(toPartner, direction) >= 0.0f) {
+            direction *= -1.0f;
         }
         npc->field_0x18 = direction;
         npc->field_0xA8.Set(0x3C);

@@ -105,7 +105,7 @@ bool BlackBull0412ModeCtrlUnit_ATK_CHARGE::Update(float arg) {
         }
         Vector3 offset;
         offset = m_blackBull0412Param->field_0x138 - m_start;
-        float length = fn_8040CF50(offset);
+        float length = offset.Length();
         float travel = length - 95.0f;
         if (travel < 0.0f) {
             travel = 0.0f;
@@ -113,7 +113,7 @@ bool BlackBull0412ModeCtrlUnit_ATK_CHARGE::Update(float arg) {
         if (length < 0.0001) {
             offset = lbl_805E07A0;
         } else {
-            fn_8040CE38(&offset, travel / length);
+            offset *= travel / length;
         }
         m_blackBull0412Param->m_charInfo->m_position = offset * progress + m_start;
         if (stMtnControlWorkFlag(m_blackBull0412Param->field_0x3C, 0, 3, 1) != 0) {
@@ -174,7 +174,7 @@ bool BlackBull0412ModeCtrlUnit_ATK_CLOSERANGE::Update(float arg) {
         Vector3 position;
         fn_80016350(&position, &translation);
         Vector3 velocity(0.0f, -1.0f, 0.0f);
-        fn_8040CE38(&velocity, m_blackBull0412Param->field_0xD0);
+        velocity *= m_blackBull0412Param->field_0xD0;
         m_blackBull0412Param->AddCtrlUnit(
             new BlackBullCtrlUnit_FireBall(m_blackBull0412Param, &position, &velocity, 0));
         m_blackBull0412Param->field_0x184 = 0;
@@ -243,9 +243,9 @@ bool BlackBull0412ModeCtrlUnit_ATK_BREATH::Update(float arg) {
         fn_80016350(&position, &translation);
         Vector3 velocity(transform->matrix.values[0][2], transform->matrix.values[1][2],
                          transform->matrix.values[2][2]);
-        velocity = fn_80016284(velocity);
-        fn_8040CE74(&velocity);
-        fn_8040CE38(&velocity, m_blackBull0412Param->field_0xD0);
+        velocity = -velocity;
+        velocity.Normalize();
+        velocity *= m_blackBull0412Param->field_0xD0;
         m_blackBull0412Param->AddCtrlUnit(
             new BlackBullCtrlUnit_FireBall(m_blackBull0412Param, &position, &velocity, 0));
         m_blackBull0412Param->field_0x184 = 0;

@@ -98,8 +98,8 @@ bool Idle::IsTargetRight() {
         }
         Vector3 toTarget = target->m_position - m_diablon->m_position;
         Vector3 right(1.0f, 0.0f, 0.0f);
-        right = fn_8040D0AC(right, m_diablon->m_rotation.y);
-        dot = fn_8040CF90(toTarget, right);
+        right = RotateY(right, m_diablon->m_rotation.y);
+        dot = Dot(toTarget, right);
     }
     return dot >= 0.0f;
 }

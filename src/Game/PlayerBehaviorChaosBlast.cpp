@@ -71,7 +71,7 @@ void ChaosBlast::fn_802EB4B8(int, const InitializeArgs &) {
     fn_8007B470(&m_player->field_0x74,
                 MotionEventCallback(boost::bind(&ChaosBlast::fn_8007ACA8, this, _1)));
     fn_800A2D7C(m_player->field_0x23C, 0);
-    fn_8040CE60(&m_player->field_0x18);
+    m_player->field_0x18.Clear();
     m_state = 0;
     m_flags.Clear();
     fn_801D3888(0);
@@ -108,7 +108,7 @@ void ChaosBlast::Update(float dt) {
         break;
     case 1:
         if (m_flags.Test(0)) {
-            fn_8040CE60(&m_player->field_0x18);
+            m_player->field_0x18.Clear();
             fn_800A27D4(m_player->field_0x23C, &m_player->m_position, &m_player->field_0x18, 0x45);
             m_player->field_0xA8.Set(0x35);
             fn_80077950(m_player->field_0x234, 0xA);
@@ -122,7 +122,7 @@ void ChaosBlast::Update(float dt) {
              * m_player.get() so the out-of-line boost::shared_ptr<PlayerBase>::operator->() call
              * before fn_80079698 matches USA (GUPE8P) 0x8007ADFC (.get() inlines to lwz). Revisit
              * if fn_80079698 becomes a member function on PlayerBase. */
-            AddVector(&m_player->field_0x24, fn_80079698(m_player.operator->()) * 12.5f);
+            m_player->field_0x24 += fn_80079698(m_player.operator->()) * 12.5f;
         }
         break;
     case 2:

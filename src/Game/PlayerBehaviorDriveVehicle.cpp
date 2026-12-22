@@ -99,7 +99,7 @@ void DriveVehicle::fn_802EB4B8(int, const InitializeArgs &args) {
     }
     m_player->field_0x230->fn_8006CB7C(0xC, 5.0f);
     m_player->field_0x230->fn_800AA700(true);
-    fn_8040CE60(&m_player->field_0x18);
+    m_player->field_0x18.Clear();
     m_timer = 0.0f;
     m_startPos = m_player->m_position;
     m_startRot = m_player->m_rotation;
@@ -209,7 +209,7 @@ void DriveVehicle::fn_8007E28C(Vector3 *outPos, UnkRotation3 *outRot) {
         mat.RotateY(outRot->y);
         mat.RotateX(outRot->x);
         mat.RotateZ(outRot->z);
-        AddVector(outPos, mat * Vector3(0.0f, m_player->fn_8007E514(), 0.0f));
+        *outPos += mat * Vector3(0.0f, m_player->fn_8007E514(), 0.0f);
         switch (vehicle->fn_801B6938()) {
         case 7:
             if (m_flags.Test(1)) {

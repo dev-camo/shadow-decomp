@@ -110,7 +110,7 @@ void EnemyRender::Impl::fn_802CDEDC(float dt) {
 void EnemyRender::Impl::fn_802CDE7C(const Vector3 &offset) {
     Vector3 pos;
     m_motion.fn_801A46C0(&pos);
-    Vector3 next = fn_8040CD74(&offset, &pos);
+    Vector3 next = offset - pos;
     m_motion.fn_801A45E0(&next);
 }
 

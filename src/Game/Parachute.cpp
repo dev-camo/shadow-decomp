@@ -163,7 +163,7 @@ void Parachute::UpdateMotion(float dt) {
     }
 
     m_previousPosition = m_charInfo->m_position;
-    fn_8040CE60(&m_charInfo->field_0x24);
+    m_charInfo->field_0x24.Clear();
 
     Vector3 start = m_charInfo->m_position;
     Vector3 end = start;
@@ -187,12 +187,12 @@ void Parachute::UpdateMotion(float dt) {
 
     drift.y = 0.0f;
 
-    float distance = fn_8040CF50(drift);
+    float distance = drift.Length();
 
     if (distance > s_driftRadius) {
         distance = s_driftRadius;
     }
-    drift = fn_8040CEE8(drift) * distance;
+    drift = drift.Normalized() * distance;
     m_charInfo->m_position.x = m_anchor.x + drift.x;
     m_charInfo->m_position.z = m_anchor.z + drift.z;
 

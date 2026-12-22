@@ -379,7 +379,7 @@ void fn_800C6C80(UnkWorld_80021B08 *world) {
 
                     /* Drop the pair unless the probes' bounding spheres overlap. */
                     float reach = 0.0001f + (probe->UnkSlot12() + otherProbe->UnkSlot12());
-                    if (!(fn_8040D180(*probe->GetPosition(), *otherProbe->GetPosition()) <=
+                    if (!(DistanceSquared(*probe->GetPosition(), *otherProbe->GetPosition()) <=
                           reach * reach)) {
                         if (held) {
                             hits->fn_80026AAC(hit);
@@ -876,7 +876,7 @@ CollisionResultList *fn_800C4DE0(UnkWorld_80021B08 *world, const UnkSphere_80021
                     range = probe->UnkSlot25(sphere, motion, &info, predicate, context);
                 }
                 if (range != 0) {
-                    if (!stationary && fn_8040CF2C(*motion) == 0.0f) {
+                    if (!stationary && motion->LengthSquared() == 0.0f) {
                         stationary = true;
                         if (hits != 0) {
                             delete hits;
@@ -884,7 +884,7 @@ CollisionResultList *fn_800C4DE0(UnkWorld_80021B08 *world, const UnkSphere_80021
                         }
                     }
                     UnkProbeHit_8001E9BC *hit =
-                        new UnkProbeHit_8001E9BC(range, info, fn_8040CF2C(*motion));
+                        new UnkProbeHit_8001E9BC(range, info, motion->LengthSquared());
                     CollisionResult *node = new CollisionResult(target, range, hit, 0);
                     if (hits == 0) {
                         hits = new CollisionResultList();
@@ -905,7 +905,7 @@ CollisionResultList *fn_800C4DE0(UnkWorld_80021B08 *world, const UnkSphere_80021
                     range = probe->UnkSlot25(sphere, motion, 0, 0, 0);
                 }
                 if (range != 0) {
-                    if (!stationary && fn_8040CF2C(*motion) == 0.0f) {
+                    if (!stationary && motion->LengthSquared() == 0.0f) {
                         stationary = true;
                         if (hits != 0) {
                             delete hits;

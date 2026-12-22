@@ -102,11 +102,11 @@ extern "C" float fn_802D9570(Boss::Diablon::Diablon *diablon) {
 
     Vector3 toTarget = target->m_position - diablon->m_position;
     toTarget.y = 0.0f;
-    fn_8040CE74(&toTarget);
+    toTarget.Normalize();
 
     Vector3 forward(0.0f, 0.0f, -1.0f);
-    forward = fn_8040D0AC(forward, diablon->m_rotation.y);
-    return fn_8040CF90(toTarget, forward);
+    forward = RotateY(forward, diablon->m_rotation.y);
+    return Dot(toTarget, forward);
 }
 
 extern "C" float fn_802D94B8(Boss::Diablon::Diablon *diablon) {
@@ -117,5 +117,5 @@ extern "C" float fn_802D94B8(Boss::Diablon::Diablon *diablon) {
 
     Vector3 offset = target->m_position - diablon->m_position;
     offset.y = 0.0f;
-    return fn_8040CF50(offset);
+    return offset.Length();
 }

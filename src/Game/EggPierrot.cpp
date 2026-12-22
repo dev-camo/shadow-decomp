@@ -141,20 +141,20 @@ void BakudanManager::fn_8028C5D8() {
             Unk801A4430 *frames = m_owner->fn_8017CC74();
             if (frames != 0 && frames->fn_801A46E4(s_bombFrames[2]) != 0) {
                 Vector3 start(fn_800496F8(*frames->fn_801A46E4(s_bombFrames[2])));
-                Vector3 toTarget(fn_8040CD74(m_owner->m_control->fn_8017C3C8(), &start));
+                Vector3 toTarget(*m_owner->m_control->fn_8017C3C8() - start);
                 // Throws only when the target lies ahead: the dot product of the (unnormalized)
                 // offset to it and the enemy's facing must exceed 0.5.
-                if (fn_8040CF90(toTarget, fn_8040D0AC(Vector3(0.0f, 0.0f, -1.0f),
-                                                      fn_8017C684(m_owner)->y)) > 0.5f) {
-                    float distance = fn_8040CF50(toTarget);
+                if (Dot(toTarget, RotateY(Vector3(0.0f, 0.0f, -1.0f), fn_8017C684(m_owner)->y)) >
+                    0.5f) {
+                    float distance = toTarget.Length();
                     if (distance < 100.0f) {
                         distance = 100.0f;
                     }
                     Vector3 velocity(0.0f, distance, -distance);
                     float yaw = fn_8017C684(m_owner)->y;
                     velocity =
-                        fn_8040D0AC(velocity, yaw + DegreesToRadians(fn_8040EC80(-10.0f, 10.0f)));
-                    velocity = fn_8040D118(velocity, DegreesToRadians(fn_8040EC80(-5.0f, 5.0f)));
+                        RotateY(velocity, yaw + DegreesToRadians(fn_8040EC80(-10.0f, 10.0f)));
+                    velocity = RotateX(velocity, DegreesToRadians(fn_8040EC80(-5.0f, 5.0f)));
                     UnkParams_80145B58 params(start, velocity, m_owner->m_setData.bakudanTime,
                                               false);
                     bomb->fn_8020BFBC(&params);
@@ -300,8 +300,8 @@ void PierrotBall::fn_8028B364() {
     case 1: {
         Vector3 velocity(*fn_80181F0C(m_owner));
         if (!fn_8000A950(fn_8017C3B0(m_owner))) {
-            fn_8040CE38(&velocity, 1.0f / fn_8017C3B0(m_owner));
-            if (fn_8040CF2C(velocity) > 1.0f) {
+            velocity *= 1.0f / fn_8017C3B0(m_owner);
+            if (velocity.LengthSquared() > 1.0f) {
                 if (field_0x28 <= 2.0f) {
                     if (field_0x3C.field_0x0 == 0 || field_0x3C.field_0x4 != 0x604B) {
                         field_0x3C.fn_801D455C();
@@ -320,7 +320,7 @@ void PierrotBall::fn_8028B364() {
         Vector3 axis(lbl_805E07A0);
         float radius = field_0x2C;
         if (radius > 0.0f) {
-            axis = fn_8040CFB8(Vector3(0.0f, 1.0f, 0.0f), velocity) * 1.5f * (1.0f / radius);
+            axis = Cross(Vector3(0.0f, 1.0f, 0.0f), velocity) * 1.5f * (1.0f / radius);
         }
         Quat current(fn_804102F4(&field_0x4, 2));
         Quat spin(axis.x, axis.y, axis.z, 0.0f);
@@ -412,7 +412,7 @@ void PierrotBall::fn_8028AF94(AttackCallbackParam &param) {
     // The attack object is locked without a test: this relies on it living through the callback.
     boost::shared_ptr<CharInfo> attacker = param.field_0x0.lock()->m_owner.lock();
     if (attacker) {
-        param.field_0x34 = fn_8040CD74(&param.field_0x18, &attacker->m_position);
+        param.field_0x34 = param.field_0x18 - attacker->m_position;
     } else {
         param.field_0x34 = lbl_805E07A0;
     }
@@ -556,9 +556,9 @@ void EggPierrot::fn_8019B3A0() {
     m_ball = boost::shared_ptr<PierrotBall>(new PierrotBall(this));
     m_bakudan = boost::shared_ptr<BakudanManager>(new BakudanManager(this));
     m_bakudan->fn_8028C4E8();
-    fn_8040CE60(&field_0x2B8);
+    field_0x2B8.Clear();
     field_0x2C4 = fn_8019AADC(this, &lbl_805E07A0, 1.0f);
-    fn_8040CE60(&field_0x2D0);
+    field_0x2D0.Clear();
     field_0x2DC = 0.0f;
 }
 
@@ -576,7 +576,7 @@ void EggPierrot::fn_8019B3A4(float dt) {
     }
     EnemyDispCommon::fn_8019B3A4(dt);
     if (m_ball) {
-        SubtractVector(fn_8017C690(this), Vector3(0.0f, 2.0f * m_ball->fn_8028B260(), 0.0f));
+        *fn_8017C690(this) -= Vector3(0.0f, 2.0f * m_ball->fn_8028B260(), 0.0f);
     }
 }
 

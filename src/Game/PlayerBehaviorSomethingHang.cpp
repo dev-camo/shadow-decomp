@@ -48,7 +48,7 @@ void SomethingHang::fn_802EB4B8(int, const InitializeArgs &args) {
     m_player->field_0xA8.Reset(2);
     m_player->field_0xA8.Set(0x38);
     m_player->field_0x230->fn_8006CB7C(0xE, 2.0f);
-    fn_8040CE60(&m_player->field_0x18);
+    m_player->field_0x18.Clear();
     if (!m_target.expired()) {
         boost::shared_ptr<CharInfo> target = m_target.lock();
         target->fn_801DC980(new RideCommand(m_player, &m_player->m_position));
@@ -150,7 +150,7 @@ void SomethingHang::fn_8008E16C(float dt) {
         float ratio = dt / m_blendTimer;
         UnkRotation3 currentRot = m_player->m_rotation;
         float t = ratio < 1.0f ? ratio : 1.0f;
-        AddVector(&m_player->m_position, (targetPos - m_player->m_position) * t);
+        m_player->m_position += (targetPos - m_player->m_position) * t;
         m_player->m_rotation = fn_8040F16C(&currentRot, m_angles, 2, t);
     }
 }

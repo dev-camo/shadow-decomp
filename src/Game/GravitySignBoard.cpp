@@ -67,7 +67,7 @@ const char *GravitySignBoard::s_name = "GravitySignBoard";
  * name inferred). */
 static void BuildTurnMatrix(Matrix34 *matrix, const Vector3 *direction) {
     if (!fn_8000AD08(direction, &lbl_80584360)) {
-        Vector3 axis = fn_8040CFB8(lbl_80584360, *direction);
+        Vector3 axis = Cross(lbl_80584360, *direction);
         *matrix = fn_8040FD8C(axis, fn_8040F8FC(&lbl_80584360, direction));
     } else {
         *matrix = lbl_805E0720;
@@ -146,7 +146,7 @@ void GravitySignBoard::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
      * gravity direction vector. */
 
     Vector3 direction = *fn_80293B60(m_gravityIndex);
-    fn_8040CE38(&direction, -50.0f);
+    direction *= -50.0f;
     Line segment(m_charInfo->m_position, m_charInfo->m_position + direction);
 
     fn_802E0AA0(segment, UnkDebugColor_802E0E84(0xC0, 0xFF, 0xFF, 0), 1.0f);

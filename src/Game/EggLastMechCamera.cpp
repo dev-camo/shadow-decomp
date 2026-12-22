@@ -153,12 +153,12 @@ bool EggLastMechCamera::fn_80312888() {
         Vector3 position(player->m_position);
         position.y = 0.0f;
         if (!m_stopped) {
-            if (fn_8040CF2C(position) < m_stopDistanceSquared) {
+            if (position.LengthSquared() < m_stopDistanceSquared) {
                 return true;
             }
             return false;
         }
-        if (fn_8040CF2C(position) > m_stopDistanceSquared && fn_800B7AD0(player)) {
+        if (position.LengthSquared() > m_stopDistanceSquared && fn_800B7AD0(player)) {
             return false;
         }
         return true;

@@ -111,7 +111,7 @@ void fn_8000FBFC(boost::shared_ptr<SonicteamUSA::System::Camera::CameraMode> mod
 
     direction = end - start;
     if (direction.y != 0.0f) {
-        fn_8040CE74(&direction);
+        direction.Normalize();
         /* Tilts the up vector by the direction's pitch. */
         float sine = -direction.y;
         float upY = up.y;

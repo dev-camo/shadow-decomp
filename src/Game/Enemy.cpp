@@ -60,29 +60,30 @@ static const char *s_enemyNames[16] = {
 
 #include "Game/EnemyDestructor.h"
 #include "Game/UnkManager_80074194.h"
+#include <cmath>
 
 extern "C" float fn_8019B298(Enemy *enemy, const Vector3 *target) {
     Vector3 diff(*fn_8017C690(enemy));
-    fn_8040CE04(&diff, target);
+    diff -= *target;
     diff.y = 0.0f;
-    return fn_8040CF50(diff);
+    return diff.Length();
 }
 
 extern "C" float fn_8019B24C(Enemy *enemy, const Vector3 *point) {
     Vector3 diff(*fn_8017C690(enemy));
-    fn_8040CE04(&diff, point);
-    return fn_8040CF50(diff);
+    diff -= *point;
+    return diff.Length();
 }
 
 extern "C" float fn_8019B200(Enemy *enemy, const Vector3 *point) {
     Vector3 diff(*fn_8017C690(enemy));
-    fn_8040CE04(&diff, point);
-    return fn_8040CF2C(diff);
+    diff -= *point;
+    return diff.LengthSquared();
 }
 
 extern "C" float fn_8019B1D8(Enemy *enemy, const Vector3 &direction) {
     (void)enemy;
-    return fn_80016260(direction.x, direction.z);
+    return std::atan2(direction.x, direction.z);
 }
 
 extern "C" float fn_8019B184(Enemy *enemy, const Vector3 *direction) {
@@ -119,7 +120,7 @@ extern "C" void fn_8019B000(const Enemy *enemy, Vector3 *out, float range) {
     }
     Vector3 offset(0.0f, 0.0f, fn_8040EC80(0.0f, maxRange));
     *out = enemy->field_0x48;
-    AddVector(out, fn_8040D0AC(offset, fn_8040EC80(0.0f, fn_8000AB90(360.0f))));
+    *out += RotateY(offset, fn_8040EC80(0.0f, fn_8000AB90(360.0f)));
 }
 
 /* Matching workaround: file-local inline helper taking the position argument keeps
@@ -151,26 +152,26 @@ bool Enemy::fn_8019AD0C() {
     if (fn_8019AEE0(this) < 10.0f) {
         return true;
     }
-    Vector3 dir = fn_8040CD74(&field_0x6C, fn_8017C690(this));
+    Vector3 dir = field_0x6C - *fn_8017C690(this);
     dir.y = 0.0f;
     fn_8019B0B0(this, &dir);
     if (fn_8019ABF4()) {
         float dt = fn_8017C3B0(this);
         float speed = m_parameter->fn_80181F04();
         float step = speed * dt;
-        float dist = fn_8040CF50(dir);
+        float dist = dir.Length();
         if (step > dist) {
             step = dist;
         }
-        fn_8040CE74(&dir);
-        fn_8040CE38(&dir, step);
-        fn_8040CFF8(fn_80181F0C(this), &dir);
+        dir.Normalize();
+        dir *= step;
+        *fn_80181F0C(this) += dir;
         m_display->fn_8017F234(true);
     } else if (dir.x * dir.x + dir.y * dir.y + dir.z * dir.z < 0.0001f) {
         m_display->fn_8017F234(false);
     } else {
-        float dot = fn_8040CF90(fn_8040CEE8(dir),
-                                fn_8040D0AC(Vector3(0.0f, 0.0f, -1.0f), fn_8017C684(this)->y));
+        float dot =
+            Dot(dir.Normalized(), RotateY(Vector3(0.0f, 0.0f, -1.0f), fn_8017C684(this)->y));
         if (dot < 0.0f) {
             dot = 0.2f;
         }
@@ -204,12 +205,12 @@ extern "C" Vector3 fn_8019AADC(Enemy *enemy, const Vector3 *center, float range)
     float len = fn_8040EC80(0.5f * range, range);
     Vector3 offset(0.0f, 0.0f, len);
     float angle = fn_8040EC80(0.0f, DegreesToRadians(360.0f));
-    offset = *center + fn_8040D0AC(offset, angle);
+    offset = *center + RotateY(offset, angle);
     if (!enemy->m_boundary.fn_801A6944(offset)) {
-        Vector3 diff = fn_8040CD74(&offset, &enemy->field_0x48);
+        Vector3 diff = offset - enemy->field_0x48;
         diff.y = 0.0f;
-        fn_8040CE74(&diff);
-        fn_8040CE38(&diff, fn_8018346C(enemy) - 1.0f);
+        diff.Normalize();
+        diff *= fn_8018346C(enemy) - 1.0f;
         offset.x = diff.x + enemy->field_0x48.x;
         offset.z = diff.z + enemy->field_0x48.z;
     }

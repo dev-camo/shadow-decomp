@@ -96,8 +96,8 @@ void HomingAttack::Update(float dt) {
 
     fn_80084EB0(dt);
     Vector3 forward(fn_800796DC(m_player.get()));
-    AddVector(&m_player->field_0x24, forward * 1000.0f);
-    m_player->field_0x18 = forward * fn_8040CF50(m_player->field_0x18);
+    m_player->field_0x24 += forward * 1000.0f;
+    m_player->field_0x18 = forward * m_player->field_0x18.Length();
     fn_80079720(m_player.get());
     fn_8009728C(m_player, 0);
 }
@@ -146,14 +146,14 @@ void HomingAttack::fn_80085170() {
 
 void HomingAttack::fn_80084EB0(float dt) {
     Vector3 toTarget(
-        fn_8040CEE8(m_target.lock()->fn_801E73EC(&m_player->m_position) - m_player->m_position));
-    Vector3 targetRight(fn_8040CEE8(fn_8040CFB8(toTarget, m_player->field_0x1C8)));
-    Vector3 targetUp(fn_8040CEE8(fn_8040CFB8(targetRight, toTarget)));
+        (m_target.lock()->fn_801E73EC(&m_player->m_position) - m_player->m_position).Normalized());
+    Vector3 targetRight(Cross(toTarget, m_player->field_0x1C8).Normalized());
+    Vector3 targetUp(Cross(targetRight, toTarget).Normalized());
     UnkRotation3 targetRot = fn_8040F364(toTarget, targetUp);
 
     Vector3 forward(fn_800796DC(m_player.get()));
-    Vector3 curRight(fn_8040CEE8(fn_8040CFB8(forward, m_player->field_0x1C8)));
-    Vector3 curUp(fn_8040CEE8(fn_8040CFB8(curRight, forward)));
+    Vector3 curRight(Cross(forward, m_player->field_0x1C8).Normalized());
+    Vector3 curUp(Cross(curRight, forward).Normalized());
     UnkRotation3 curRot = fn_8040F364(forward, curUp);
 
     UnkRotation3 newRot(0.0f, 0.0f, 0.0f);

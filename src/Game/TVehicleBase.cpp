@@ -483,13 +483,13 @@ bool TVehicleBase::fn_801B5EE4(float radius) {
 
     player = *fn_80010244(UnkManager_80009548::Instance(), 0);
     radius *= radius;
-    if (fn_8040D180(player, m_position) < radius) {
+    if (DistanceSquared(player, m_position) < radius) {
         return false;
     }
 
     if (lbl_8057D6A0.field_0xA8.field_0xA != 0) {
         player = *fn_80010244(UnkManager_80009548::Instance(), 1);
-        if (fn_8040D180(player, m_position) < radius) {
+        if (DistanceSquared(player, m_position) < radius) {
             return false;
         }
     }

@@ -105,7 +105,7 @@ void CameraShake::fn_8000EFC0(UnkCameraModePoints_8000AA70 *points, float dt) {
             phase *= 4.0f;
             phase = -(1.0f - phase);
         }
-        fn_8040CE38(&offset, phase);
+        offset *= phase;
         break;
     }
     }

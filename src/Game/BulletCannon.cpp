@@ -92,7 +92,7 @@ Cannon::~Cannon() {
 
 void Cannon::Update(float dt) {
     Weapon::Bullet::BulletPosition next(AdvanceMotion(m_motion, dt));
-    m_distance += fn_8040D1B4(&next.position, &m_motion.position);
+    m_distance += Distance(next.position, m_motion.position);
     UnkResult_80051B58 hit(fn_8005AFE4(field_0x34, &m_motion.position, &next.position, m_attack));
     if (hit.field_0x34 != 0) {
         m_motion = next;
@@ -109,9 +109,9 @@ void Cannon::Update(float dt) {
 
 Weapon::Bullet::BulletPosition Cannon::InitMotion(const UnkParams_80051D10 &params, float speed) {
     Vector3 vel;
-    vel = fn_8040CEE8(params.field_0x1C) * speed;
-    return Weapon::Bullet::BulletPosition(
-        params.field_0x10, vel, UnkRotation3(fn_8040F760(fn_80016284(params.field_0x1C)), 0.0f));
+    vel = params.field_0x1C.Normalized() * speed;
+    return Weapon::Bullet::BulletPosition(params.field_0x10, vel,
+                                          UnkRotation3(fn_8040F760(-params.field_0x1C), 0.0f));
 }
 
 } // namespace Bullet
@@ -130,12 +130,12 @@ Weapon::Bullet::BulletPosition Cannon::AdvanceMotion(const Weapon::Bullet::Bulle
     Vector3 nextPos(motion.position + motion.velocity * dt + gravity * 0.5f * dt * dt);
     Vector3 nextVel(motion.velocity + gravity * dt);
     return Weapon::Bullet::BulletPosition(nextPos, nextVel,
-                                          UnkRotation3(fn_8040F760(fn_80016284(nextVel)), 0.0f));
+                                          UnkRotation3(fn_8040F760(-nextVel), 0.0f));
 }
 
 void Cannon::OnAttackCallback0(AttackCallbackParam &param) {
-    param.field_0x34 = fn_8040CEE8(m_motion.velocity);
-    param.field_0x4C = fn_8040CF50(m_motion.velocity);
+    param.field_0x34 = m_motion.velocity.Normalized();
+    param.field_0x4C = m_motion.velocity.Length();
     if (0.0f == param.field_0x50) {
         UnkResult_80051B58 *result = static_cast<UnkResult_80051B58 *>(param.field_0x58);
         result->field_0x34 = 1;
@@ -337,7 +337,7 @@ UnkResult_80051B58 Cannon::TestTrajectory(const UnkParams_80051D10 &params, floa
                 return hit;
             }
         }
-        dist += fn_8040D1B4(&motion.position, &next.position);
+        dist += Distance(motion.position, next.position);
         if (dist > maxDistance) {
             break;
         }

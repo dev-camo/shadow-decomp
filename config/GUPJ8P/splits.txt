@@ -8318,14 +8318,9 @@ Game/fn_8040C204.cpp:
 	.text       start:0x8040C844 end:0x8040C980
 
 Game/fn_8040C340.cpp:
-	extab       start:0x80005818 end:0x80005820
-	extabindex  start:0x8000773C end:0x80007748
-	.text       start:0x8040C980 end:0x8040C9EC
-
-Game/fn_8040C3AC.cpp:
-	extab       start:0x80005820 end:0x80005828
-	extabindex  start:0x80007748 end:0x80007754
-	.text       start:0x8040C9EC end:0x8040CA2C
+	extab       start:0x80005818 end:0x80005828
+	extabindex  start:0x8000773C end:0x80007754
+	.text       start:0x8040C980 end:0x8040CA2C
 
 Game/fn_8040C3EC.cpp:
 	extab       start:0x80005828 end:0x80005848
@@ -8362,24 +8357,9 @@ Game/fn_8040CD74.cpp:
 	.sdata2     start:0x805FB3A8 end:0x805FB3B0
 
 Game/fn_8040D044.cpp:
-	extab       start:0x80005878 end:0x80005880
-	extabindex  start:0x800077CC end:0x800077D8
-	.text       start:0x8040D684 end:0x8040D6EC
-
-Game/fn_8040D0AC.cpp:
-	extab       start:0x80005880 end:0x80005890
-	extabindex  start:0x800077D8 end:0x800077F0
-	.text       start:0x8040D6EC end:0x8040D7C0
-
-Game/fn_8040D180.cpp:
-	extab       start:0x80005890 end:0x80005898
-	extabindex  start:0x800077F0 end:0x800077FC
-	.text       start:0x8040D7C0 end:0x8040D7F4
-
-Game/fn_8040D1B4.cpp:
-	extab       start:0x80005898 end:0x800058A0
-	extabindex  start:0x800077FC end:0x80007808
-	.text       start:0x8040D7F4 end:0x8040D828
+	extab       start:0x80005878 end:0x800058A0
+	extabindex  start:0x800077CC end:0x80007808
+	.text       start:0x8040D684 end:0x8040D828
 
 Game/DefaultDebugListener.cpp:
 	extab       start:0x800058A0 end:0x800058B8

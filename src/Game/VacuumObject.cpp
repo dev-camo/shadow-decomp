@@ -74,9 +74,9 @@ UnkVacuumState_802389BC::UnkVacuumState_802389BC(int kind)
     //! @bug The direction of the spin is chosen from field_0x48.x before anything has written
     //! field_0x48; fn_802388B8 sets the offset and chooses again before the spin is used.
 #ifndef SHADOW_MATCHING
-    fn_8040CE60(&field_0x48);
+    field_0x48.Clear();
 #endif
-    fn_8040CE60(&field_0x54);
+    field_0x54.Clear();
     field_0x60 = 0.0f;
     field_0x64 = field_0x48.x >= 0.0f ? -1750.0f : 1750.0f;
 }
@@ -94,8 +94,8 @@ UnkVacuumState_802389BC::~UnkVacuumState_802389BC() {}
 void UnkVacuumState_802389BC::fn_802388B8(const Vector3 *position) {
     Matrix34 inverse = field_0x18.Inverse();
     field_0x48 = inverse * *position;
-    fn_8040CE60(&field_0x54);
-    field_0x68 = fn_8040CF50(field_0x48);
+    field_0x54.Clear();
+    field_0x68 = field_0x48.Length();
     field_0x60 = 0.0f;
     field_0x64 = field_0x48.x >= 0.0f ? -1750.0f : 1750.0f;
 }
@@ -108,28 +108,27 @@ void UnkVacuumState_802389BC::fn_80238654(float dt) {
     bool arrived = false;
     if (!field_0xC.expired()) {
         field_0x60 += DegreesToRadians(field_0x64 * dt);
-        field_0x48 = fn_8040D0AC(field_0x48, field_0x60 * dt);
-        field_0x54 = fn_8040D0AC(field_0x54, field_0x60 * dt);
-        Vector3 acceleration = fn_80016284(fn_8040CEE8(field_0x48)) * lbl_805EFEEC;
+        field_0x48 = RotateY(field_0x48, field_0x60 * dt);
+        field_0x54 = RotateY(field_0x54, field_0x60 * dt);
+        Vector3 acceleration = -field_0x48.Normalized() * lbl_805EFEEC;
         fn_804103E8(&field_0x48, &field_0x54, &acceleration, 20.0f, dt);
-        if (fn_8040CF2C(field_0x48) < 4.0f) {
+        if (field_0x48.LengthSquared() < 4.0f) {
             arrived = true;
         }
     } else {
         field_0x60 += DegreesToRadians(field_0x64 * dt);
-        field_0x48 = fn_8040D044(field_0x48, field_0x60 * dt);
-        field_0x54 = fn_8040D044(field_0x54, field_0x60 * dt);
+        field_0x48 = RotateZ(field_0x48, field_0x60 * dt);
+        field_0x54 = RotateZ(field_0x54, field_0x60 * dt);
         Vector3 acceleration =
-            fn_80016284(fn_8040CEE8(field_0x48 + Vector3(field_0x48.x, field_0x48.y, 0.0f))) *
-            lbl_805EFEF0;
+            -(field_0x48 + Vector3(field_0x48.x, field_0x48.y, 0.0f)).Normalized() * lbl_805EFEF0;
         fn_804103E8(&field_0x48, &field_0x54, &acceleration, 20.0f, dt);
         if (field_0x48.z < 0.0f) {
             arrived = true;
         }
     }
     if (arrived) {
-        fn_8040CE60(&field_0x48);
-        fn_8040CE60(&field_0x54);
+        field_0x48.Clear();
+        field_0x54.Clear();
         field_0x78.Set(0);
     }
 }
@@ -236,7 +235,7 @@ const boost::weak_ptr<Weapon::WeaponVacuumBase> &VacuumObject::fn_8023804C() {
 }
 
 float VacuumObject::fn_8023800C() {
-    return 1.0f - fn_8040CF50(field_0x4->field_0x48) / field_0x4->field_0x68;
+    return 1.0f - field_0x4->field_0x48.Length() / field_0x4->field_0x68;
 }
 
 Matrix34 *VacuumObject::fn_80238000() {

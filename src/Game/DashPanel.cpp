@@ -69,7 +69,7 @@ static void fn_800FFB70(boost::shared_ptr<CharInfo> hit, void *arg) {
 
     /* 5 units above the panel along its up direction. */
     Vector3 position = panelInfo->m_position;
-    AddVector(&position, matrix.TransformPoint(Vector3(0.0f, 5.0f, 0.0f)));
+    position += matrix.TransformPoint(Vector3(0.0f, 5.0f, 0.0f));
     hit->fn_801DC980(new SetPositionCommand(position, 4));
 
     float level = context->m_params->level;
@@ -106,7 +106,7 @@ static void fn_800FFB70(boost::shared_ptr<CharInfo> hit, void *arg) {
 
     Vector3 push(0.0f, 0.0f, -1.0f);
     push = matrix * push;
-    fn_8040CE38(&push, factor);
+    push *= factor;
     hit->fn_801DC980(new Player::ActingAccelerateCommand(&push, context->m_params->noControlTime));
     hit->fn_801DC980(new Player::PressGroundCommand(4));
 

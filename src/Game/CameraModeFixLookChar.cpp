@@ -55,9 +55,9 @@ void CameraModeFixLookChar::UnkSlot1(SonicteamUSA::System::Camera::CameraRequest
             target.y += field_0xB0;
             offset = target - end;
 
-            float distance = fn_8040CF50(offset);
+            float distance = offset.Length();
 
-            fn_8040CE38(&offset, (distance + field_0xAC) / distance);
+            offset *= (distance + field_0xAC) / distance;
 
             SetPoints(offset + end, m_points.m_end);
 

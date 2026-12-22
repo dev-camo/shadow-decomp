@@ -73,7 +73,7 @@ void AttackObject::fn_80198F24() {
 }
 
 void AttackObject::fn_80198EB8(AttackCallbackParam &param) {
-    param.field_0x34 = fn_8040CEE8(param.field_0x18 - m_position);
+    param.field_0x34 = (param.field_0x18 - m_position).Normalized();
     fn_80190FA0(param);
 }
 
@@ -120,10 +120,10 @@ void FlyingObject::fn_80198BE0(float dt) {
     field_0x10 = m_position;
 
     Vector3 move(0.0f, 0.0f, dt * -fn_80190F8C());
-    move = fn_8040D044(move, m_rotation.z);
-    move = fn_8040D118(move, m_rotation.x);
-    move = fn_8040D0AC(move, m_rotation.y);
-    fn_8040CFF8(&m_position, &move);
+    move = RotateZ(move, m_rotation.z);
+    move = RotateX(move, m_rotation.x);
+    move = RotateY(move, m_rotation.y);
+    m_position += move;
 
     if (field_0x8C.field_0xC != 0.0f) {
         m_position.y -= field_0x8C.field_0xC * dt;

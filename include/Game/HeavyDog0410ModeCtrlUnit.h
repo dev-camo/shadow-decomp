@@ -215,12 +215,12 @@ class HeavyDog0410ModeCtrlUnit_ATK_MINE : public HeavyDog0410CtrlUnit {
         fn_80016370(&matrix, &transform->matrix);
         Vector3 nodePosition4010 = fn_8040FB08(&matrix);
         Vector3 minePoint = m_heavyDog0410Param->field_0x194 - nodePosition4010;
-        minePoint = fn_8040CEE8(minePoint) * m_heavyDog0410Param->field_0x1DC + nodePosition4010;
+        minePoint = minePoint.Normalized() * m_heavyDog0410Param->field_0x1DC + nodePosition4010;
         Vector3 mineVector = m_heavyDog0410Param->field_0x194 - nodePosition4010;
         mineVector.y = 0.0f;
-        mineVector = fn_8040CEE8(mineVector) * m_heavyDog0410Param->field_0x1E0;
+        mineVector = mineVector.Normalized() * m_heavyDog0410Param->field_0x1E0;
         mineVector.y = m_heavyDog0410Param->field_0x1E4;
-        fn_8040CFF8(&mineVector, &m_heavyDog0410Param->field_0x11C);
+        mineVector += m_heavyDog0410Param->field_0x11C;
         m_heavyDog0410Param->AddCtrlUnit(new HeavyDog0410CtrlUnit_Mine(
             m_heavyDog0410Param, &nodePosition4500, &mineVector, &minePoint));
     }

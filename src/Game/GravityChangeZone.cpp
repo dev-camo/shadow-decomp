@@ -127,7 +127,7 @@ void GravityChangeZone::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
     /* Draws a debug line 50 units against the selected gravity direction. The index
      * from the owner is used without a bounds check. */
     Vector3 direction = *fn_80293B60(m_params.gravity);
-    fn_8040CE38(&direction, -50.0f);
+    direction *= -50.0f;
     Line segment(m_charInfo->m_position, m_charInfo->m_position + direction);
 
     fn_802E0AA0(segment, UnkDebugColor_802E0E84(0xC0, 0xFF, 0xFF, 0), 1.0f);

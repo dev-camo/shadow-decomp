@@ -1010,7 +1010,7 @@ void Footmark::Update(float) {
         Vector3 position;
         Vector3 direction;
         position = (right->field_0x4 + left->field_0x4) * 0.5f;
-        direction = fn_8040CEE8((right->field_0x1C + left->field_0x1C) * -0.5f);
+        direction = ((right->field_0x1C + left->field_0x1C) * -0.5f).Normalized();
         int id = fn_800A3F18();
         if (element.get() != 0 && id != element->m_definition->id) {
             element->RequestStop();
@@ -1022,7 +1022,7 @@ void Footmark::Update(float) {
             element = m_effect.lock();
         }
         if (element.get() != 0) {
-            Vector2 angles = fn_8040F664(fn_80016284(direction));
+            Vector2 angles = fn_8040F664(-direction);
             fn_80425E4C(element.get(), position);
             fn_80425D94(element.get(), Vector3(angles.x, angles.y, 0.0f));
             if (m_player->fn_80073A20()) {

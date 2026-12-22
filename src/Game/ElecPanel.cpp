@@ -224,7 +224,7 @@ void ElecPanel::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
         /* Draws the move vector from the panel's position as a debug line. */
         Vector3 start(m_charInfo->m_position);
         Vector3 move(m_params.moveVectorX, m_params.moveVectorY, m_params.moveVectorZ);
-        fn_8040CFF8(&move, &start);
+        move += start;
         fn_802E0B58(Line(start, move), lbl_805F06D8);
         m_model->fn_8016108C();
     }
@@ -277,9 +277,9 @@ void ElecPanel::UpdateBody(float dt) {
         switch (m_moveState) {
         case 1: {
             Vector3 move(m_params.moveVectorX, m_params.moveVectorY, m_params.moveVectorZ);
-            m_moveDistance = fn_8040CF2C(move);
+            m_moveDistance = move.LengthSquared();
             m_velocity = Vector3(0.0f, 0.0f, 0.0f);
-            m_acceleration = fn_8040CEE8(move) * m_params.accel;
+            m_acceleration = move.Normalized() * m_params.accel;
             m_moveState = 0;
             break;
         }
@@ -304,7 +304,7 @@ void ElecPanel::UpdateBody(float dt) {
             fn_804103E8(&m_charInfo->m_position, &m_velocity, &m_acceleration, 0.0f, dt);
             fn_801D53C4(UnkSoundManagerSingleton_80053164::Instance(), 0x7237,
                         &m_charInfo->m_position, this, 3, 0, 5);
-            if (fn_8040CF2C(m_charInfo->m_position - start) >= m_moveDistance) {
+            if ((m_charInfo->m_position - start).LengthSquared() >= m_moveDistance) {
                 m_charInfo->m_position = start + Vector3(m_params.moveVectorX, m_params.moveVectorY,
                                                          m_params.moveVectorZ);
                 m_moveState = 3;

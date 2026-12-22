@@ -241,7 +241,7 @@ CollisionResult *fn_80021678(UnkWorld_80020D40 *world, RpWorld *rpWorld, const L
     point.y = point.y + line.start.y;
     point.z = point.z + line.start.z;
     if (length == 0.0f) {
-        length = fn_8040D1B4(&segment->start, &segment->end);
+        length = Distance(segment->start, segment->end);
     }
     RangeTriangle *range = new RangeTriangle(&lbl_80570C0C, lbl_805EE04C);
     UnkProbeHitPart_8001E9E8 part(fn_800169F8(&point), *range->fn_80035E2C(), 0, -1, 1,
@@ -277,7 +277,7 @@ extern "C" CollisionResultList *fn_80021480(UnkWorld_80020D40 *world, RpWorld *r
                                             CollisionResultList *previous,
                                             UnkProbePredicate predicate, void *context,
                                             CollisionResultList *hits, bool arg8) {
-    if (fn_8040CF2C(*motion) < 0.0001f * 0.0001f) {
+    if (motion->LengthSquared() < 0.0001f * 0.0001f) {
         *motion = Vector3(0.0f, 0.0f, 0.0f);
         return fn_800215C0(world, rpWorld, sphere, predicate, context, hits, 0);
     }
@@ -398,16 +398,16 @@ extern "C" float fn_80020A60(const Vector3 *point, RwV3d start, RwV3d end, Vecto
                              int startValue, int middleValue, int endValue, int *kind, int *value) {
     Vector3 direction(end.x - start.x, end.y - start.y, end.z - start.z);
     Vector3 toPoint(point->x - start.x, point->y - start.y, point->z - start.z);
-    float t = fn_8040CF90(toPoint, direction);
+    float t = Dot(toPoint, direction);
     if (t > 0.0f) {
-        float lengthSquared = fn_8040CF90(direction, direction);
+        float lengthSquared = Dot(direction, direction);
         if (t >= lengthSquared) {
             if (closest != 0) {
                 *closest = fn_800169F8(&end);
             }
             *kind = 2;
             *value = endValue;
-            return fn_8040D180(*point, fn_800169F8(&end));
+            return DistanceSquared(*point, fn_800169F8(&end));
         }
         Vector3 nearest(fn_800169F8(&start) + direction * (t / lengthSquared));
         if (closest != 0) {
@@ -415,14 +415,14 @@ extern "C" float fn_80020A60(const Vector3 *point, RwV3d start, RwV3d end, Vecto
         }
         *kind = 1;
         *value = middleValue;
-        return fn_8040D180(*point, nearest);
+        return DistanceSquared(*point, nearest);
     }
     if (closest != 0) {
         *closest = fn_800169F8(&start);
     }
     *kind = 2;
     *value = startValue;
-    return fn_8040CF2C(toPoint);
+    return toPoint.LengthSquared();
 }
 
 Line::Line(const Vector3 &start, const Vector3 &end) : start(start), end(end) {}
@@ -752,7 +752,7 @@ fn_8001EE0C(UnkWorld_80020D40 *world, RpWorld *rpWorld, RwSphere *sphere, RwV3d 
                     Vector3 end(sphere->center.x + motion->x, sphere->center.y + motion->y,
                                 sphere->center.z + motion->z);
                     /* the direction from the hit to that centre */
-                    UnkProbeHitPart_8001E9E8 part(point, fn_8040CEE8(end - point), kind, index,
+                    UnkProbeHitPart_8001E9E8 part(point, (end - point).Normalized(), kind, index,
                                                   outside, fn_800169F8(&collTri.normal), distance,
                                                   distance - radius);
                     hit = new UnkProbeHit_8001E9BC(range, part, SquaredLength(motion));
@@ -902,9 +902,9 @@ Vector3 fn_8001E858(UnkWorld_80020D40 *world, UnkProbeHit_8001E9BC *hit, const V
         return *fn_8001E9C4(hit) * -fn_8001E9E8(part);
     case 1:
     case 2: {
-        float along = fn_8040CF90(fn_80016284(*fn_8001E9C4(hit)), *fn_8001E9BC(hit) - *center);
+        float along = Dot(-*fn_8001E9C4(hit), *fn_8001E9BC(hit) - *center);
         Vector3 nearest = *fn_8001E9BC(hit) + *fn_8001E9C4(hit) * along;
-        float depth = std::sqrt(radius * radius - fn_8040D180(nearest, *center));
+        float depth = std::sqrt(radius * radius - DistanceSquared(nearest, *center));
         return *fn_8001E9C4(hit) * (depth - along);
     }
     default:

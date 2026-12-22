@@ -341,7 +341,7 @@ void Chao::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
 void Chao::ResetPosition() {
     Vector3 offset(0.0f, 0.0f, -m_holder->GetParams()->moveRadius);
 
-    offset = fn_8040D0AC(offset, m_rotation.y);
+    offset = RotateY(offset, m_rotation.y);
     m_data->m_position = m_center + offset;
     m_charInfo->m_rotation.y = m_rotation.y;
 }
@@ -356,13 +356,13 @@ void Chao::UpdateMovement(float dt) {
 
             Vector3 previous = m_data->m_position;
             Vector3 direction = m_data->m_position - m_center;
-            fn_8040CE74(&direction);
-            direction = fn_8040D0AC(direction, angleStep);
-            fn_8040CE38(&direction, m_holder->GetParams()->moveRadius);
-            fn_8040CFF8(&direction, &m_center);
+            direction.Normalize();
+            direction = RotateY(direction, angleStep);
+            direction.Scale(m_holder->GetParams()->moveRadius);
+            direction.Add(m_center);
             Vector3 heading = direction - m_data->m_position;
             heading.y = 0.0f;
-            fn_8040CE74(&heading);
+            heading.Normalize();
             fn_8003B9E8(heading, &m_charInfo->m_rotation.x, &m_charInfo->m_rotation.y);
             m_data->m_position = direction;
 
@@ -376,7 +376,7 @@ void Chao::UpdateMovement(float dt) {
                     speed = 0.0f;
                 } else {
                     const Vector3 &moved = previous - m_data->m_position;
-                    speed = fn_8040CF50(moved) / dt;
+                    speed = moved.Length() / dt;
                 }
 
                 stMtnRequestFrameSpeed(control.get(), 0,
@@ -396,9 +396,9 @@ void Chao::UpdateMovement(float dt) {
             characterPosition.y = 0.0f;
             Vector3 facing = characterPosition - chaoPosition;
             Vector3 forward(0.0f, 0.0f, 1.0f);
-            forward = fn_8040D0AC(forward, m_charInfo->m_rotation.y);
-            fn_8040CE74(&facing);
-            Vector3 axis = fn_8040CFB8(facing, forward);
+            forward = RotateY(forward, m_charInfo->m_rotation.y);
+            facing.Normalize();
+            Vector3 axis = Cross(facing, forward);
 
             float angle = fn_8040F8FC(&facing, &forward);
             float maxTurn = dt * (270.0f * (lbl_805FAD38 / 180.0f));

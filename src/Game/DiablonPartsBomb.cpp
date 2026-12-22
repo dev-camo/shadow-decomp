@@ -156,7 +156,7 @@ void Bomb::UpdateProbe() {
 }
 
 void Bomb::fn_8031DB90(AttackCallbackParam &param) {
-    param.field_0x34 = fn_8040CEE8(param.field_0x18 - m_diablon->m_position);
+    param.field_0x34 = (param.field_0x18 - m_diablon->m_position).Normalized();
     param.field_0x4C = 1.0f;
     param.field_0x50 = 1.0f;
 }

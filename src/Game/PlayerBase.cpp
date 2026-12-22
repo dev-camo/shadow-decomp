@@ -55,13 +55,13 @@ PlayerBase::PlayerBase(int arg0, UnkCharacterId character, const char *name)
     field_0x94 = 0.0f;
     field_0x98 = 0.0f;
     field_0x9C = 0.0f;
-    fn_8040CE60(&field_0xB8);
-    fn_8040CE60(&field_0xC4);
+    field_0xB8.Clear();
+    field_0xC4.Clear();
     field_0xD0 = m_position;
     Vector3 up(0.0f, 1.0f, 0.0f);
     field_0xE8 = up;
     field_0xF4 = up;
-    fn_8040CE60(&field_0x100);
+    field_0x100.Clear();
     field_0x11C.SetIdentity();
     field_0x17C = up;
     fn_8040C908(&field_0x188);
@@ -198,10 +198,10 @@ Vector3 fn_80079508(Player::PlayerBase *player, const Vector3 &target) {
         return Vector3(0.0f, 0.0f, -1.0f);
     }
     diff = player->field_0x1E4.Inverse() * diff;
-    diff = fn_8040D0AC(diff, -player->m_rotation.y);
-    diff = fn_8040D118(diff, -player->m_rotation.x);
-    diff = fn_8040D044(diff, -player->m_rotation.z);
-    return fn_8040CEE8(diff);
+    diff = RotateY(diff, -player->m_rotation.y);
+    diff = RotateX(diff, -player->m_rotation.x);
+    diff = RotateZ(diff, -player->m_rotation.z);
+    return diff.Normalized();
 }
 
 void fn_800794C8(Player::PlayerBase *player) {

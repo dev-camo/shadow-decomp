@@ -1,8 +1,13 @@
-/* Subtracts the scaled second vector from a point and returns the scale (behaviour inferred). */
-#include "Game/fn_8040C340.h"
+/* The functions of the plane (the original file name is unknown). Definitions are in reverse
+ * address order, because deferred inlining emits the last one first. */
+#include "Game/Plane.h"
 
-float fn_8040C340(const UnkBss_80570B50 *record, const Vector3 *point, Vector3 *result) {
-    float scale = fn_8040C3AC(record, point);
-    *result = *point - record->field_0xC * scale;
-    return scale;
+float Plane::SignedDistance(const Vector3 &position) const {
+    return (position - point).Dot(normal);
+}
+
+float Plane::Project(const Vector3 &position, Vector3 *nearest) const {
+    float distance = SignedDistance(position);
+    *nearest = position - normal * distance;
+    return distance;
 }

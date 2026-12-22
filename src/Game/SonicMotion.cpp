@@ -330,7 +330,7 @@ void MotionImpl::fn_8006C550() {
     case 0: {
         Vector3 dir;
         fn_8040F990(0, &dir, m_owner->field_0x18, m_owner->field_0xF4);
-        fn_8040CE74(&dir);
+        dir.Normalize();
         switch (fn_80093C60(m_owner, &dir)) {
         case 0:
         case 3:

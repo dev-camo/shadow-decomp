@@ -2,6 +2,7 @@
 #define GAME_FN_8040_VECTOR_TYPES_H
 
 #include "Game/Matrix34.h"
+#include "Game/Plane.h"
 #include "Game/Quat.h"
 #include "Game/Vector2.h"
 #include "Game/Vector3.h"
@@ -79,30 +80,10 @@ float fn_8040CA84(const Quat *vector);
  * sin and cos directly in fn_8040D044, so this is probably an inline helper whose out-of-line copy
  * retail calls (inferred). */
 void fn_80031568(float *sine, float *cosine, float angle);
-/* Normalises the vector in place and returns its previous length, or sets it to the zero vector
- * and returns 0 when it is too short to normalise (behaviour inferred). */
-float fn_8040CE74(Vector3 *vector);
-/* Returns a - b by value (behaviour and by-value form inferred). Game code reaches it
- * through operator- below. */
-Vector3 fn_8040CD74(const Vector3 *a, const Vector3 *b);
-/* Subtracts the three components of value in place (behaviour inferred). */
-void fn_8040CE04(Vector3 *vector, const Vector3 *value);
-/* vector *= scale (behaviour inferred). */
-void fn_8040CE38(Vector3 *vector, float scale);
-/* Sets all three components to 0.0f (behaviour inferred). */
-void fn_8040CE60(Vector3 *vector);
 /* Zeroes the vector (behaviour inferred). */
 void fn_8040E970(UnkRotation3 *vector);
 /* Sets both components to the float at USA (GUPE8P) 0x8051A4E8, 0.0f (behaviour from its body). */
 void fn_8040E988(Vector2 *vector);
-/* result += value (behaviour inferred). */
-void fn_8040CFF8(Vector3 *result, const Vector3 *value);
-/* Squared distance between two 3D vectors (behaviour inferred). Both parameters are inferred as
- * references: in fn_80020A60 the original passes a temporary directly as the second, and the first
- * is taken to match it, as in fn_8040CF90. */
-float fn_8040D180(const Vector3 &a, const Vector3 &b);
-/* The length of a - b (behaviour inferred). */
-float fn_8040D1B4(const Vector3 *a, const Vector3 *b);
 /* Matrix helpers of the segment in fn_8040B034.cpp. Their original names are unknown and their
  * descriptions are inferred from the code. */
 /* Original matrix conversion wrappers; C++ member identities are unknown. */
@@ -149,9 +130,6 @@ Quat fn_8040C55C(const Matrix34 *matrix);
  * fn_8040EFA4, fn_8040F16C and Vehicle::AirSaucer's Update, fn_801B04AC and fn_801B05FC compile
  * to the original. */
 Quat fn_8040C3EC(const Quat *from, const Quat *to, float t);
-/* Returns left + right by value (behaviour and by-value form inferred). Game code reaches it
- * through operator+ below. */
-Vector3 fn_8040CDD0(const Vector3 *left, const Vector3 *right);
 /* Wraps an angle in radians into the range -pi to pi (behaviour inferred). */
 float fn_8040E99C(float angle);
 /* Converts a rotation vector to a quaternion, and a quaternion to a rotation vector (behaviour
@@ -174,14 +152,6 @@ Matrix34 fn_8040EFA4(const Matrix34 *from, const Matrix34 *to, float t);
 UnkRotation3 fn_8040F16C(const UnkRotation3 *from, const UnkRotation3 *to, int order, float t);
 Vector3 fn_8040F268(const Vector3 *from, const Vector3 *to, float t);
 float fn_8040F314(float from, float to, float t);
-/* Returns vector * factor by value (behaviour and by-value form inferred). Game code reaches it
- * through operator* below. */
-Vector3 fn_8040CDA8(const Vector3 *vector, float factor);
-/* A second out-of-line by-value wrapper of fn_8040CDA8 with the same body as operator* below; its
- * original name is unknown. */
-Vector3 fn_80093230(const Vector3 *vector, float factor);
-/* atan2(y, x) as a float. */
-float fn_80016260(float y, float x);
 /* Absolute value. Units built with the MSL headers use the inline definition in
  * fn_8000A950_near_zero.h; units built against include/libc call it through this declaration. */
 float fn_8000A980(float value);
@@ -275,110 +245,12 @@ extern "C" void fn_800498A0(Matrix34 *matrix, const Vector3 &axis, float angle);
  * sp+0x60. */
 extern "C" Vector3 fn_800496F8(const Matrix34 &matrix);
 
-/* Vector arithmetic around the cores fn_8040CDD0 (add), fn_8040CD74 (subtract), fn_8040CDA8
- * (scale) and fn_8040B67C (transform by a matrix), declared to return their results by value
- * (inferred from the callers' temporaries and stack layout; the code is the same as with a
- * destination pointer; operator names inferred). The original has out-of-line copies of these
- * inline functions that keep the hidden result pointer and call the core (USA addresses): the
- * sum at 0x80093204, the difference at 0x8000AD64, the scaled vector at 0x800091A4 and the
- * transformed vector at 0x8007E4E8.
- *
- * An operator in the arguments of an expanded inline call can stay out of line (see the
- * three-float constructor of Vector3). fn_8040F268 returns
- * `*from + (*to - *from) * t`: the returned sum is expanded (fn_8040CDD0 at 0x8040F2F4) and the
- * difference and the product in its arguments are calls of the copies (0x8040F2D4,
- * 0x8040F2E4). The scaled vectors that CameraModeMtnViewer's UnkSlot1 passes to AddVector are
- * calls of the copy (0x80009040, 0x8000905C). The sums that fn_804103E8 assigns to a vector
- * call the cores, because the vector's assignment is not expanded.
- *
- * In ElecSecurityCodeGenerator::UpdateBody, neither outer function is inline. The expression
- * fn_8040F760(fn_8040CEE8(nearest->m_position - m_charInfo->m_position)) still calls
- * operator-> at 0x80157FB4 and 0x80157FC0 and operator- at 0x80157FD0. Binding fn_8040CEE8's
- * result to a const reference first makes the compiler expand all three. Nesting alone does
- * not determine this. In RangeCapsule.cpp, fn_8002E4F4 calls the subtraction core
- * fn_8040CD74 at 0x8002E694, followed by fn_8040CEE8 at 0x8002E6A0 and fn_8002B278 at 0x8002E6AC.
- *
- * A copy into a named Vector3 goes through its out-of-line copy constructor.
- * Callers that use a result in place pass it on or bind it to a const reference, also when
- * they pass its address to a pointer parameter, so the temporary is used without a copy. */
-inline Vector3 operator+(const Vector3 &left, const Vector3 &right) {
-    return fn_8040CDD0(&left, &right);
-}
-
-inline Vector3 operator-(const Vector3 &left, const Vector3 &right) {
-    return fn_8040CD74(&left, &right);
-}
-
-inline Vector3 operator*(const Vector3 &vector, float factor) {
-    return fn_8040CDA8(&vector, factor);
-}
-
-/* left += right through the core fn_8040CFF8 (operator form inferred, like the operators above).
- * Matching workaround: Boss Sonic's Move desire (USA (GUPE8P) 0x80338D38) adds a character's
- * position through a smart pointer and calls shared_ptr<CharInfo>::operator-> out of line for it
- * (0x80338D74). As an argument of this expanded operator that access stays a call; a direct
- * fn_8040CFF8 call expands it. Revisit if the original operator is found. */
-inline Vector3 &operator+=(Vector3 &left, const Vector3 &right) {
-    fn_8040CFF8(&left, &right);
-    return left;
-}
-
-/* Vector operations that return their result by value and take their vectors by const reference
- * (behaviour, by-value results and references inferred: callers pass temporaries to the
- * normalisation and the cross product and one passes one to the y rotation; the negation and the
- * other rotations follow by analogy; the code is that of pointer parameters): the vector scaled
- * to length 1 (the zero vector when its length is below 1e-6: fn_8040CE74, branch at 0x8040CE90),
- * left x right, the vector rotated about the y, x and z axes by angle radians, and
- * -vector. */
-extern "C" Vector3 fn_8040CEE8(const Vector3 &vector);
-extern "C" Vector3 fn_8040CFB8(const Vector3 &left, const Vector3 &right);
-extern "C" Vector3 fn_8040D0AC(const Vector3 &vector, float angle);
-extern "C" Vector3 fn_8040D118(const Vector3 &vector, float angle);
-extern "C" Vector3 fn_8040D044(const Vector3 &vector, float angle);
-extern "C" Vector3 fn_80016284(const Vector3 &vector);
 /* Returns the vector rotated by a rotation vector in the given order (behaviour inferred). The
  * reference is inferred (the code is that of a pointer parameter): Boss::Camera's
  * LamborghiniImpl::UpdatePoints passes a vector built for the call, at r1+0x90 below its named
  * locals (USA (GUPE8P) 0x8031A668-0x8031A694). A named vector is placed among them instead and
  * moves the other locals' stack offsets (measured); the instructions are otherwise the same. */
 extern "C" Vector3 fn_80410098(const Vector3 &vector, const UnkRotation3 *rotation, int order);
-
-/* Length (see fn_8040CCEC above) and squared length of a 3D vector. The const references are
- * inferred; the code is that of pointer parameters. Evidence: at four calls of each function the
- * original builds a difference with fn_8040CD74, copies it with the vector's copy constructor
- * (0x800091EC) and calls the function with the pointer that the copy constructor returns still in
- * r3. In USA (GUPE8P) those calls are at 0x800F6078, 0x80152240, 0x802A2B64 and 0x8031FA34 for
- * fn_8040CF50 and at 0x801547D0, 0x801549EC, 0x802A9A48 and 0x803447CC for fn_8040CF2C. A copy
- * written as the argument, Vector3(a - b), gives that code with this compiler. A named
- * copy gives a second load of its address before the call, which is the code of the callers that
- * copy a difference into a named vector, and a - b as the argument gives no copy. */
-extern "C" float fn_8040CF50(const Vector3 &vector);
-extern "C" float fn_8040CF2C(const Vector3 &vector);
-/* Dot product (behaviour inferred). The const references are inferred; the code is that of
- * pointer parameters. Evidence: many callers pass the result of another function in place. At
- * the 13 calls in USA (GUPE8P) where both arguments are such results, for example 0x8001E910,
- * 0x8003BB58 and 0x802EB1BC, the original produces the second argument first and gives it the
- * lower stack slot. Two temporaries written in the call give that order and those slots in
- * Player::Behavior::Super::fn_802EB0C4 (0x802EB1BC). At 0x8009DEE8,
- * Player::Control::Approach::Update loads the address of a named vector and then that of
- * fn_800796DC's result, which it passes in place. The result written in the call gives that
- * order; bound to a const reference local, which a pointer parameter would need, its address is
- * loaded first (measured). */
-extern "C" float fn_8040CF90(const Vector3 &left, const Vector3 &right);
-/* The dot product as an inline function (name inferred): it returns fn_8040CF90(left, right).
- * Matching workaround: the original has an out-of-line copy of such a function at USA (GUPE8P)
- * 0x80221D94 (Japan (GUPJ8P) 0x80222124, PAL (GUPP8P) 0x80222118). That copy only calls
- * fn_8040CF90 with its two arguments and returns its result, and it directly follows its first
- * caller, fn_80221C20, which uses the result (call at 0x80221D48); fn_8023AD08 calls it as
- * well (0x8023AE0C). NpcControlFlyType's fn_801F32B4 needs the inline call: the original loads the
- * followed player's pointer for fn_800796DC right after the call of fn_8040CEE8 in the other
- * argument (0x801F3348-0x801F334C), as this compiler does for the arguments of an inline call;
- * with a direct call of fn_8040CF90 it loads the pointer that shared_ptr::get returns before that
- * call, keeps it in r31 and copies it to r4 afterwards (one word longer, 0x23C bytes against
- * 0x238). Revisit when the original vector header is identified. */
-inline float Dot(const Vector3 &left, const Vector3 &right) {
-    return fn_8040CF90(left, right);
-}
 
 /* The rotation vector of a forward and an up direction in order 2 (see fn_8040F5F4 above). The
  * references are inferred from VacuumContainer::Container::Update, which passes two temporaries
@@ -433,6 +305,12 @@ extern "C" float fn_8003C660(const Vector3 *point, const Sonicteam::System::Geom
 extern "C" float fn_8003C4C4(const Sonicteam::System::Geometry::Line *a,
                              const Sonicteam::System::Geometry::Line *b, Vector3 *closestA,
                              Vector3 *closestB);
+/* Whether the segment crosses the plane. The crossing point goes in hit when hit is not null. The
+ * result is false when the start is more than 1e-4 behind the plane or both ends are on the same
+ * side of it. When the summed distance of the two ends is at most 1e-4, hit receives the start (USA
+ * (GUPE8P) 0x8003BADC; behaviour from its body). */
+extern "C" bool fn_8003BADC(const Sonicteam::System::Geometry::Line *segment, const Plane *plane,
+                            Vector3 *hit);
 /* Solves a * t * t + b * t + c = 0, storing two real roots (in no particular order) through root0
  * and root1 and returning whether there are any: a double root goes in both, and when c is zero
  * the roots are -b / a and 0. When a is zero it solves b * t + c = 0 instead, storing the root in
@@ -482,57 +360,5 @@ extern "C" Matrix34 fn_8040FFBC(const Matrix34 &matrix, const UnkRotation3 *rota
  * passes vectors built for the call in place, for example the sum at USA (GUPE8P) 0x800B4974 and
  * the zero vector at 0x800B2080-0x800B2098. */
 extern "C" void fn_8040FA20(Matrix34 *matrix, const Vector3 &translation);
-
-/* Scale in place (operator inferred, like operator/= below).
- * Matching workaround: BkChaos's chibi update scales a vector through a smart pointer and calls
- * the pointer's operator-> out of line after the factor (USA (GUPE8P) 0x802B15DC), which happens
- * for an argument of an inline call; a direct fn_8040CE38 call expands the operator in place.
- * Revisit if the original operator is found. */
-inline Vector3 &operator*=(Vector3 &value, float scale) {
-    fn_8040CE38(&value, scale);
-    return value;
-}
-
-/* Divide in place by multiplying by the reciprocal. Matching workaround: the operator is
- * inferred. Dividing by CollisionResultList::Size keeps its call in fn_8026EF38 at
- * USA (GUPE8P) 0x8026F060. Scaling directly with fn_8040CE38 expands Size and loses that
- * call. The divisions in RollCircle and the effect commands keep the same code either way.
- * Revisit if the original vector interface is recovered. */
-inline Vector3 &operator/=(Vector3 &value, float scalar) {
-    fn_8040CE38(&value, 1.0f / scalar);
-    return value;
-}
-
-/* vector / scalar by value, scaling by the reciprocal (operator inferred, like the ones above).
- * Matching workaround: BkChaos's chibi update calls an out-of-line copy of it (USA (GUPE8P)
- * 0x802B1C60, the only copy in the DOL) for a quotient passed to AddVector, and expands it to
- * fn_8040CDA8 elsewhere. Revisit if the original operator is found. */
-inline Vector3 operator/(const Vector3 &vector, float scalar) {
-    return fn_8040CDA8(&vector, 1.0f / scalar);
-}
-
-/* result += value (name inferred).
- * Matching workaround: AddVector is an inline wrapper of fn_8040CFF8 so that the inline calls in
- * its argument stay calls, as in the original: a smart pointer's operator-> supplying the
- * vector, the out-of-line copies of the vector operators, and the out-of-line copy of the
- * three-float constructor (0x80008E1C; 23 of its 48 calls construct a vector that is added
- * with fn_8040CFF8 right after, directly or through a function it is passed to). That happens
- * for an argument of an inline call, whereas a direct call to fn_8040CFF8 expands them in
- * place. The original inline function is unknown. Revisit when it is identified. */
-inline void AddVector(Vector3 *result, const Vector3 &value) {
-    fn_8040CFF8(result, &value);
-}
-
-/* result -= value (name inferred): a wrapper of fn_8040CE04 of the same kind.
- * Matching workaround: HeavyDog0410CtrlUnit_Move's and HeavyDog0410CtrlUnit_Mine's Update
- * subtract a scaled vector that the out-of-line copy of operator* above computes (calls at USA
- * (GUPE8P) 0x8026D2A0 and 0x8026CAA0), which happens for an argument of an inline call; in a
- * direct call of fn_8040CE04 the product is expanded to a call of fn_8040CDA8 (one word differs
- * in each function). fn_8026F0BC subtracts two such products (calls of the copy at 0x8026F17C
- * and 0x8026F198); with named products passed to fn_8040CE04 it is 0x160 bytes against the
- * original's 0x148. The original inline function is unknown. Revisit when it is identified. */
-inline void SubtractVector(Vector3 *result, const Vector3 &value) {
-    fn_8040CE04(result, &value);
-}
 
 #endif

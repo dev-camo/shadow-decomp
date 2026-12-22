@@ -460,7 +460,7 @@ bool DevilDoomCtrlUnit_Bit::Update(float arg) {
                     float limit = std::cos(DegreesToRadians(45.0f));
                     toPlayer.y = 0.0f;
                     toBit.y = 0.0f;
-                    if (fn_8040CF90(fn_8040CEE8(toBit), fn_8040CEE8(toPlayer)) > limit) {
+                    if (Dot(toBit.Normalized(), toPlayer.Normalized()) > limit) {
                         StartCharge();
                         m_state = 3;
                         m_nextState = 5;
@@ -482,7 +482,7 @@ bool DevilDoomCtrlUnit_Bit::Update(float arg) {
                                  m_devilDoomParam->m_charInfo->m_position);
                 toPlayer.y = 0.0f;
                 toBit.y = 0.0f;
-                if (fn_8040CF90(fn_8040CEE8(toBit), fn_8040CEE8(toPlayer)) > 0.0f) {
+                if (Dot(toBit.Normalized(), toPlayer.Normalized()) > 0.0f) {
                     StartCharge();
                     m_state = 3;
                     m_nextState = 5;
@@ -499,7 +499,7 @@ bool DevilDoomCtrlUnit_Bit::Update(float arg) {
                 }
                 {
                     Vector3 offset(m_devilDoomParam->field_0x1D4 - fn_8040FB08(&m_matrix));
-                    if (fn_8040CF50(offset) < m_devilDoomParam->m_params.field_0xAC) {
+                    if (offset.Length() < m_devilDoomParam->m_params.field_0xAC) {
                         StartCharge();
                         m_state = 3;
                         m_nextState = 5;
@@ -525,7 +525,7 @@ bool DevilDoomCtrlUnit_Bit::Update(float arg) {
             default:
                 /* A fixed laser at where the player was. */
                 m_laserStart = fn_8040FB08(&m_matrix);
-                fn_8040CE04(&m_laserTarget, &m_laserStart);
+                m_laserTarget -= m_laserStart;
                 m_devilDoomParam->AddCtrlUnit(
                     new DevilDoomCtrlUnit_BitLaser(m_devilDoomParam, m_laserStart, m_laserTarget,
                                                    m_devilDoomParam->m_params.field_0xC0));
@@ -573,8 +573,8 @@ bool DevilDoomCtrlUnit_Bit::Update(float arg) {
                              m_devilDoomParam->m_charInfo->m_position);
             toPlayer.y = 0.0f;
             toBit.y = 0.0f;
-            float limit = 100.0f + fn_8040CF50(toPlayer);
-            if (fn_8040CF50(toBit) > limit) {
+            float limit = 100.0f + toPlayer.Length();
+            if (toBit.Length() > limit) {
                 m_state = m_nextState;
             }
             break;
@@ -635,7 +635,7 @@ bool DevilDoomCtrlUnit_Bit::Update(float arg) {
     }
     m_position = position;
 
-    AddVector(&place->m_rotation, fn_80093230(&m_spin, arg));
+    place->m_rotation += arg * m_spin;
     Matrix34 rotation(lbl_805E0720);
     rotation.RotateZ(place->m_rotation.z);
     rotation.RotateY(place->m_rotation.y);
@@ -713,7 +713,7 @@ bool DevilDoomCtrlUnit_Bit::Appear() {
         point.x = transform->matrix.values[0][3];
         point.y = transform->matrix.values[1][3];
         point.z = transform->matrix.values[2][3];
-        float distance = fn_8040CF50(point - fn_8040FB08(&m_matrix));
+        float distance = (point - fn_8040FB08(&m_matrix)).Length();
         if (nearest < 0 || distance < nearestDistance) {
             nearestDistance = distance;
             nearest = i;
@@ -747,7 +747,7 @@ bool DevilDoomCtrlUnit_Bit::Appear() {
     m_spin.y = 1.0f - 2.0f * fn_8040EE90();
     m_spin.z = 1.0f - 2.0f * fn_8040EE90();
     float speed = DegreesToRadians(m_devilDoomParam->m_params.field_0xB4);
-    m_spin = fn_8040CEE8(m_spin) * speed;
+    m_spin = m_spin.Normalized() * speed;
     m_devilDoomParam->m_bitGroups[m_group].m_slots[m_slot].m_active = 1;
     return true;
 }
@@ -935,15 +935,15 @@ bool DevilDoomCtrlUnit_BitLaser::Update(float arg) {
 
     /* The matrix's columns: right, up and forward along the direction. */
     Vector3 up(0.0f, 1.0f, 0.0f);
-    Vector3 forward(fn_8040CEE8(m_direction));
-    Vector3 right(fn_8040CFB8(up, forward));
-    if (fn_8040CF50(right) < 0.0001) {
+    Vector3 forward(m_direction.Normalized());
+    Vector3 right(Cross(up, forward));
+    if (right.Length() < 0.0001) {
         up = Vector3(1.0f, 0.0f, 0.0f);
-        right = fn_8040CEE8(fn_8040CFB8(up, forward));
+        right = Cross(up, forward).Normalized();
     } else {
-        fn_8040CE74(&right);
+        right.Normalize();
     }
-    up = fn_8040CFB8(forward, right);
+    up = Cross(forward, right);
     m_matrix = lbl_805E0720;
     m_matrix.Translate(m_start);
     m_matrix.values[0][0] = right.x;

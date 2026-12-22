@@ -222,7 +222,7 @@ void GiantLantern::OnAttack(AttackCallbackParam &param) {
 
 void GiantLantern::fn_8023684C(AttackCallbackParam &param) {
     param.field_0x34 = param.field_0x18 - m_charInfo->m_position;
-    fn_8040CE74(&param.field_0x34);
+    param.field_0x34.Normalize();
     param.field_0x4C = 10.0f;
     param.field_0x50 = 1.0f;
 }

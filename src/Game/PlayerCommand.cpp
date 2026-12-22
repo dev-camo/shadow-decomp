@@ -184,16 +184,16 @@ void EndAttackCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver) {
 }
 
 StartJumpCommand::StartJumpCommand(int arg1) : PlayerCommand(0x104, arg1) {
-    fn_8040CE60(&field_0x14);
+    field_0x14.Clear();
 }
 
 StartJumpCommand::StartJumpCommand(const Vector3 &direction, int arg1)
     : PlayerCommand(0x104, arg1) {
     if (!(direction.x * direction.x + direction.y * direction.y + direction.z * direction.z <
           0.0001f)) {
-        field_0x14 = fn_8040CEE8(direction);
+        field_0x14 = direction.Normalized();
     } else {
-        fn_8040CE60(&field_0x14);
+        field_0x14.Clear();
     }
 }
 
@@ -602,7 +602,7 @@ SetGravityCommand::SetGravityCommand(const Vector3 *direction, int arg1)
     : PlayerCommand(0x12D, arg1) {
     if (!(direction->x * direction->x + direction->y * direction->y + direction->z * direction->z <
           0.0001f)) {
-        m_direction = fn_8040CEE8(*direction);
+        m_direction = direction->Normalized();
     } else {
         m_direction = Vector3(0.0f, 1.0f, 0.0f);
     }

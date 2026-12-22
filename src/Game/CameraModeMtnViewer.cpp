@@ -109,7 +109,7 @@ void CameraModeMtnViewer::UnkSlot1(CameraRequest *, float) {
         start = matrix * offset + end;
     }
 
-    float scale = fn_8040CF50(start - end) / 25.0f;
+    float scale = (start - end).Length() / 25.0f;
 
     {
         float moveX = element->state.field_0x10.x;
@@ -123,8 +123,8 @@ void CameraModeMtnViewer::UnkSlot1(CameraRequest *, float) {
         matrix.RotateY(angles.y);
         offset = Vector3(moveX, 0.0f, moveZ);
         offset = matrix * offset;
-        AddVector(&start, offset * scale);
-        AddVector(&end, offset * scale);
+        start += offset * scale;
+        end += offset * scale;
     }
 
     if ((element->state.flags & 0x40) == 0x40) {
@@ -144,7 +144,7 @@ void CameraModeMtnViewer::UnkSlot1(CameraRequest *, float) {
     if ((element->state.flags & 0x2000) == 0x2000) {
         factor -= 0.03f;
     }
-    if (fn_8040CF50(start - end) > 0.1f || factor > 1.0f) {
+    if ((start - end).Length() > 0.1f || factor > 1.0f) {
         start = (start - end) * factor + end;
     }
 

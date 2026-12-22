@@ -200,7 +200,7 @@ bool ElecFireWall::IsCharInfoInRange() {
         float rangeSquared = m_params.searchRange * m_params.searchRange;
 
         const Vector3 &offset = m_charInfo->m_position - nearest->m_position;
-        return fn_8040CF2C(offset) <= rangeSquared;
+        return offset.LengthSquared() <= rangeSquared;
     }
 
     return false;
@@ -249,8 +249,8 @@ void ElecFireWall::UpdateModelMatrix() {
 
 void ElecFireWall::fn_801F6764(AttackCallbackParam &param) {
     param.field_0x34 = m_charInfo->field_0x18;
-    param.field_0x4C = fn_8040CF50(param.field_0x34);
-    fn_8040CE74(&param.field_0x34);
+    param.field_0x4C = param.field_0x34.Length();
+    param.field_0x34.Normalize();
 
     if (param.field_0x4C == 0.0f) {
         Vector3 up(0.0f, 1.0f, 0.0f);

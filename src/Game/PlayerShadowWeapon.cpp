@@ -37,7 +37,7 @@ ShadowWeapon::ShadowWeapon(Task *parent, const boost::shared_ptr<PlayerBase> &ow
     m_name = "ShadowWeapon";
     m_control = 0;
     m_flags.Clear();
-    fn_8040CE60(&m_recoil);
+    m_recoil.Clear();
     m_gripAngle = 0.0f;
 }
 
@@ -69,22 +69,22 @@ void ShadowWeapon::Update(float) {
     }
 
     if (m_weapon && UnkSlot17()) {
-        Vector3 kick(fn_8040D0AC(s_maxRecoil, m_owner->field_0x24C->fn_80206AD4()));
-        AddVector(&m_recoil, kick * m_weapon->fn_8005CED4());
-        AddVector(&m_recoil, kick * fn_8005B904(m_weapon->GetType()));
+        Vector3 kick(RotateY(s_maxRecoil, m_owner->field_0x24C->fn_80206AD4()));
+        m_recoil += kick * m_weapon->fn_8005CED4();
+        m_recoil += kick * fn_8005B904(m_weapon->GetType());
 
         int vibration = fn_8005B834(UnkSlot5());
         if (vibration != -1 && m_owner->field_0x54 != -1) {
             fn_8034DF48(vibration, m_owner->field_0x54);
         }
 
-        float maxLength = fn_8040CF2C(s_maxRecoil);
-        if (fn_8040CF2C(m_recoil) > maxLength) {
-            float length = fn_8040CF50(s_maxRecoil);
-            m_recoil = fn_8040CEE8(m_recoil) * length;
+        float maxLength = s_maxRecoil.LengthSquared();
+        if (m_recoil.LengthSquared() > maxLength) {
+            float length = s_maxRecoil.Length();
+            m_recoil = m_recoil.Normalized() * length;
         }
     }
-    fn_8040CE38(&m_recoil, 0.859375f);
+    m_recoil *= 0.859375f;
 }
 
 void ShadowWeapon::UnkSlot2(int type, int ammo) {
@@ -229,8 +229,8 @@ void ShadowWeapon::DropWeapon() {
 
         Vector3 forward(fn_80079698(m_owner.get()));
         Vector3 origin(m_owner->m_position);
-        Vector3 toWeapon(fn_8040CD74(&position, &origin));
-        AddVector(&origin, fn_80093230(&forward, Dot(toWeapon, forward)));
+        Vector3 toWeapon(position - origin);
+        origin += Dot(toWeapon, forward) * forward;
         fn_80221B08(origin, position, rotation, velocity, m_weapon->GetField0x14(), GetAmmo());
 
         if (GetAmmo() == 0 && fn_8040EE90() <= 0.2f) {
@@ -390,7 +390,7 @@ void ShadowWeapon::fn_8023A000(IKEventArgs &args) {
 
     float angle = m_gripAngle * (lbl_805FAD38 / 180.0f);
     Vector3 position;
-    position = fn_8040D0AC(m_gripOffset, angle + m_owner->field_0x24C->fn_80206AD4());
+    position = RotateY(m_gripOffset, angle + m_owner->field_0x24C->fn_80206AD4());
     position = m_owner->field_0x24C->UnkSlot9(position);
     position += m_owner->field_0x24C->UnkSlot9(m_recoil);
     position += fn_8040FB08(&matrix);

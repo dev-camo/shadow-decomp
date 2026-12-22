@@ -92,8 +92,8 @@ void CameraModeFixLook2::UnkSlot1(SonicteamUSA::System::Camera::CameraRequest *,
     Vector3 point(target->field_0x0 + target->field_0x30 * height);
     Vector3 offset(point - end);
 
-    fn_8040CE74(&offset);
-    fn_8040CE38(&offset, distance);
+    offset.Normalize();
+    offset *= distance;
     SetPoints(point + offset, m_points.m_end);
     fn_8000ACE4(&m_points, target->field_0x30);
 

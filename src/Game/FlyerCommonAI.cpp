@@ -44,7 +44,7 @@ void EnemyAIState_FlyerCommonAI_WaitFloating::Enter() {
     m_ai->m_enemy->m_status->fn_8017B61C(m_ai->field_0x74->fn_8017E14C(), true);
     m_ai->field_0x78 = 1;
     m_ai->field_0x7C = 0.0f;
-    fn_8040CE60(&m_ai->field_0x80);
+    m_ai->field_0x80.Clear();
     fn_8019B0F8(m_ai->m_enemy, &m_ai->m_enemy->field_0x60);
 }
 
@@ -57,7 +57,7 @@ void EnemyAIState_FlyerCommonAI_WaitFloating::Update() {
             return;
         }
     } else {
-        Vector3 direction = fn_8040D0AC(Vector3(0.0f, 0.0f, -1.0f), fn_80183EAC(m_ai->m_enemy)->y);
+        Vector3 direction = RotateY(Vector3(0.0f, 0.0f, -1.0f), fn_80183EAC(m_ai->m_enemy)->y);
         m_ai->field_0x60.fn_8019F2E0(&direction);
     }
 
@@ -85,26 +85,24 @@ void EnemyAIState_FlyerCommonAI_WaitFloating::Update() {
         float swing = wave * width;
         switch (m_ai->field_0x74->field_0x2D8) {
         case 0:
-            SubtractVector(&offset,
-                           fn_8040D0AC(Vector3(swing, 0.0f, 0.0f), fn_80183EAC(m_ai->m_enemy)->y));
+            offset -= RotateY(Vector3(swing, 0.0f, 0.0f), fn_80183EAC(m_ai->m_enemy)->y);
             break;
         case 1:
             offset.y += swing;
             break;
         case 2:
-            AddVector(&offset,
-                      fn_8040D0AC(Vector3(swing, 0.0f, 0.0f), fn_80183EAC(m_ai->m_enemy)->y));
+            offset += RotateY(Vector3(swing, 0.0f, 0.0f), fn_80183EAC(m_ai->m_enemy)->y);
             break;
         case 3:
             offset.y -= swing;
             break;
         }
 
-        if (fn_8040CF50(offset) > 2.0f * step) {
-            fn_8040CE74(&offset);
-            fn_8040CE38(&offset, step);
+        if (offset.Length() > 2.0f * step) {
+            offset.Normalize();
+            offset *= step;
         }
-        fn_8040CFF8(fn_80181F0C(m_ai->field_0x74), &offset);
+        *fn_80181F0C(m_ai->field_0x74) += offset;
     }
 }
 

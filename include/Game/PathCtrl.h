@@ -5,6 +5,7 @@
  * in which the templates are defined, and Game/PathCtrl.cpp has list's before function1's. */
 #include <list>
 #include <vector>
+#include "Game/Plane.h"
 #include "Game/Singleton.h"
 #include "Game/UnkFileManager_800371D8.h"
 #include "Game/fn_8040_vector_types.h"
@@ -14,16 +15,6 @@
 #include "boost/weak_ptr.hpp"
 #include <dolphin/types.h>
 #include "layout_check.h"
-
-/* Two vectors copied by the original constructor at 0x8001C4B8; type name unknown. */
-class UnkBss_80570B50 {
-  public:
-    UnkBss_80570B50(const Vector3 &first, const Vector3 &second);
-
-    /* 0x00 */ Vector3 field_0x0;
-    /* 0x0C */ Vector3 field_0xC;
-};
-CHECK_SIZEOF(UnkBss_80570B50, 0x18);
 
 namespace SonicteamUSA {
 namespace System {
@@ -462,17 +453,16 @@ class UnkPathManager_8001B494
      * every link record (behaviour from its body). */
     void fn_8001D9C0(const SonicteamUSA::System::UnkPathPoints_80016AAC *const *resources,
                      const Vector3 *position, UnkRotation3 rotation, int rotationOrder,
-                     SonicteamUSA::System::PathCtrl *path, const UnkBss_80570B50 &mirror,
+                     SonicteamUSA::System::PathCtrl *path, const Plane &mirror,
                      bool (*filter)(const UnkPathFilterRecord_8001CDA0 *record), int arg8);
     /* Copies the point record resource (a path file's payload: the record followed by its points)
      * into a new record owned by its path data, moves the points to position and rotation (in the
-     * axis order rotationOrder, as fn_8001E070 takes it), mirrors them in the plane through
-     * mirror.field_0x0 with normal mirror.field_0xC when that normal is not zero, recomputes the
-     * segment flags and the box, and creates the path with fn_8001D514, putting path on its start
-     * (behaviour from its body). The GrindGadget passes lbl_80570B50. */
+     * axis order rotationOrder, as fn_8001E070 takes it), mirrors them in the plane when its normal
+     * is not zero, recomputes the segment flags and the box, and creates the path with fn_8001D514,
+     * putting path on its start (behaviour from its body). The GrindGadget passes lbl_80570B50. */
     void fn_8001DB08(const SonicteamUSA::System::UnkPathPoints_80016AAC *resource,
                      const Vector3 *position, UnkRotation3 rotation, int rotationOrder,
-                     SonicteamUSA::System::PathCtrl *path, const UnkBss_80570B50 &mirror);
+                     SonicteamUSA::System::PathCtrl *path, const Plane &mirror);
     /* Creates a path with fn_8001D514 for each point record of the null-terminated list pointsList,
      * then calls fn_8001A058 on every link record whose field_0x38 is clear and fn_80019E2C on
      * every link record (behaviour from its body). */
@@ -504,7 +494,7 @@ Vector3 *fn_8001DFCC(Vector3 *dst, const RwV3d *vector);
 bool fn_800ABDCC(SonicteamUSA::System::PathCtrl *path);
 
 /* External two-vector record read by fn_8001DB08. */
-extern UnkBss_80570B50 lbl_80570B50;
+extern Plane lbl_80570B50;
 
 /* Additional PathCtrl / branch helpers used by Game/PlayerPath.cpp. */
 /* Returns the first joint on the side flag (field_0x15) whose path has a flag of mask; without

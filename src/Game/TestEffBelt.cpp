@@ -171,7 +171,7 @@ void UnkEffBeltObject_802DE6E8::AddPoint(const Vector3 &position) {
     Vector3 direction;
     const UnkEffBeltPoint_802DE998 *previous = m_points.Get(0);
     if (previous != 0) {
-        direction = fn_8040CEE8(previous->position - position);
+        direction = (previous->position - position).Normalized();
     } else {
         direction = Vector3(0.0f, 0.0f, -1.0f);
     }
@@ -179,9 +179,9 @@ void UnkEffBeltObject_802DE6E8::AddPoint(const Vector3 &position) {
 
     Vector3 offset(0.0f, 1.0f, 0.0f);
     Vector3 side;
-    side = fn_8040CFB8(offset, direction);
-    offset = fn_8040CFB8(direction, side);
-    offset = fn_8040CEE8(offset) * m_width;
+    side = Cross(offset, direction);
+    offset = Cross(direction, side);
+    offset = offset.Normalized() * m_width;
     m_points.Push(position, offset, rotation);
 }
 

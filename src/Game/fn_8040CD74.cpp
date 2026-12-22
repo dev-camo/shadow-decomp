@@ -1,103 +1,79 @@
-/* Three-component vector helpers and the static zero vector lbl_805E07A0 (behaviour inferred; the
- * original function and file names are unknown). fn_8040CE60, fn_8040CE74 and the static
- * initialiser read the file's 0.0f literal, fn_8040CE74 also its 1e-6f literal. The functions are
- * defined in reverse address order: the compiler emits the last definition first. */
+/* The functions of the three-component vector (the original file name is unknown). Definitions are in
+ * reverse address order, because deferred inlining emits the last one first. */
 #include <cmath>
 
-#include "Game/fn_8040_vector_types.h"
+#include "Game/Vector3.h"
 
-/* The zero vector that fn_8040CE74 stores for a vector too short to normalise. The constructor
- * call puts it in .bss and initialises it at startup (a __sinit_ function and a .ctors entry). */
 Vector3 lbl_805E07A0(0.0f, 0.0f, 0.0f);
 
-extern "C" {
-
-/* In-place addition. */
-void fn_8040CFF8(Vector3 *result, const Vector3 *value) {
-    result->x += value->x;
-    result->y += value->y;
-    result->z += value->z;
+void Vector3::Add(const Vector3 &other) {
+    x += other.x;
+    y += other.y;
+    z += other.z;
 }
 
-/* Cross product. */
-Vector3 fn_8040CFB8(const Vector3 &left, const Vector3 &right) {
-    return Vector3(left.y * right.z - left.z * right.y, left.z * right.x - left.x * right.z,
-                   left.x * right.y - left.y * right.x);
+Vector3 Vector3::Cross(const Vector3 &other) const {
+    return Vector3(y * other.z - z * other.y, z * other.x - x * other.z, x * other.y - y * other.x);
 }
 
-/* Dot product. The const references are inferred (see the declaration); the code is that of
- * pointer parameters. */
-float fn_8040CF90(const Vector3 &left, const Vector3 &right) {
-    return left.x * right.x + left.y * right.y + left.z * right.z;
+float Vector3::Dot(const Vector3 &other) const {
+    return x * other.x + y * other.y + z * other.z;
 }
 
-/* Length. The const reference is inferred from callers that pass a temporary copy (see the
- * declaration); the code is that of a pointer parameter. */
-float fn_8040CF50(const Vector3 &vector) {
-    return std::sqrt(vector.x * vector.x + vector.y * vector.y + vector.z * vector.z);
+float Vector3::Length() const {
+    return std::sqrt(x * x + y * y + z * z);
 }
 
-/* Squared length. The const reference is inferred in the same way. */
-float fn_8040CF2C(const Vector3 &vector) {
-    return vector.x * vector.x + vector.y * vector.y + vector.z * vector.z;
+float Vector3::LengthSquared() const {
+    return x * x + y * y + z * z;
 }
 
-/* Normalised copy. */
-Vector3 fn_8040CEE8(const Vector3 &vector) {
-    Vector3 temporary = vector;
-    fn_8040CE74(&temporary);
-    return temporary;
+Vector3 Vector3::Normalized() const {
+    Vector3 result = *this;
+    result.Normalize();
+    return result;
 }
 
-/* Normalises the vector in place and returns its length, or replaces it by the zero vector
- * lbl_805E07A0 and returns 0.0f when its length is below 1e-6. */
-float fn_8040CE74(Vector3 *vector) {
-    float magnitude = fn_8040CF50(*vector);
+float Vector3::Normalize() {
+    float length = Length();
 
-    if (magnitude < 1e-6f) {
-        *vector = lbl_805E07A0;
+    if (length < 1e-6f) {
+        *this = lbl_805E07A0;
         return 0.0f;
     }
 
-    vector->x /= magnitude;
-    vector->y /= magnitude;
-    vector->z /= magnitude;
-    return magnitude;
+    x /= length;
+    y /= length;
+    z /= length;
+    return length;
 }
 
-/* Clears the vector. */
-void fn_8040CE60(Vector3 *vector) {
-    vector->z = 0.0f;
-    vector->y = 0.0f;
-    vector->x = 0.0f;
+void Vector3::Clear() {
+    z = 0.0f;
+    y = 0.0f;
+    x = 0.0f;
 }
 
-/* In-place scaling. */
-void fn_8040CE38(Vector3 *vector, float scale) {
-    vector->x *= scale;
-    vector->y *= scale;
-    vector->z *= scale;
+void Vector3::Scale(float factor) {
+    x *= factor;
+    y *= factor;
+    z *= factor;
 }
 
-/* In-place subtraction. */
-void fn_8040CE04(Vector3 *vector, const Vector3 *value) {
-    vector->x -= value->x;
-    vector->y -= value->y;
-    vector->z -= value->z;
+void Vector3::Subtract(const Vector3 &other) {
+    x -= other.x;
+    y -= other.y;
+    z -= other.z;
 }
 
-/* Sum by value. */
-Vector3 fn_8040CDD0(const Vector3 *left, const Vector3 *right) {
-    return Vector3(left->x + right->x, left->y + right->y, left->z + right->z);
+Vector3 Vector3::Sum(const Vector3 &left, const Vector3 &right) {
+    return Vector3(left.x + right.x, left.y + right.y, left.z + right.z);
 }
 
-/* Product with a scalar by value. */
-Vector3 fn_8040CDA8(const Vector3 *vector, float factor) {
-    return Vector3(vector->x * factor, vector->y * factor, vector->z * factor);
+Vector3 Vector3::Product(const Vector3 &vector, float factor) {
+    return Vector3(vector.x * factor, vector.y * factor, vector.z * factor);
 }
 
-/* Difference by value. */
-Vector3 fn_8040CD74(const Vector3 *a, const Vector3 *b) {
-    return Vector3(a->x - b->x, a->y - b->y, a->z - b->z);
-}
+Vector3 Vector3::Difference(const Vector3 &left, const Vector3 &right) {
+    return Vector3(left.x - right.x, left.y - right.y, left.z - right.z);
 }

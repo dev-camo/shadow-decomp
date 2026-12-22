@@ -32,7 +32,7 @@ void DebugDispLine::Render(const Line &segment, const UnkDebugColor_802E0E84 &co
     Vector3 direction = segment.end - segment.start;
     RwV3d scale;
     scale.x = scale.y = width;
-    scale.z = fn_8040D1B4(&segment.start, &segment.end);
+    scale.z = Distance(segment.start, segment.end);
     Vector3 midpoint = (segment.start + segment.end) * 0.5f;
 
     RwV3d position = ToRwV3d(midpoint);

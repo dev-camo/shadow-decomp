@@ -28,7 +28,7 @@ bool Launch::fn_802EB530(int, const InitializeArgs &) {
 void Launch::fn_802EB4B8(int, const InitializeArgs &args) {
     const InitializeArgsLaunch &launchArgs = static_cast<const InitializeArgsLaunch &>(args);
     m_flags.Clear();
-    m_launchDir = fn_8040CEE8(m_player->field_0x18);
+    m_launchDir = m_player->field_0x18.Normalized();
     if ((launchArgs.field_0x8 & 0x1) != 0) {
         m_flags.Set(0);
     }
@@ -71,13 +71,13 @@ void Launch::fn_802EB454(int nextId) {
 void Launch::fn_80072420(CharCommand *) {}
 
 void Launch::Update(float dt) {
-    AddVector(&m_player->field_0x24, m_player->field_0xB8 * 220.0f);
+    m_player->field_0x24 += m_player->field_0xB8 * 220.0f;
     fn_80079720(m_player.get());
     fn_8009728C(m_player, 0);
     if (m_player->field_0xA4.Test(8)) {
         m_player->field_0xA8.Set(0x40);
     } else {
-        float dot = fn_8040CF90(fn_8040CEE8(m_player->field_0x18), m_launchDir);
+        float dot = Dot(m_player->field_0x18.Normalized(), m_launchDir);
         if (dot <= std::cos(DegreesToRadians(45.0f))) {
             m_player->field_0x22C->fn_800A7F14(InitializeArgs(2));
             return;
@@ -97,13 +97,13 @@ void Launch::Update(float dt) {
             fn_80093AF8(m_player, 12.0f * dt);
         }
     } else {
-        Vector3 forward(fn_8040CEE8(m_player->field_0x18));
+        Vector3 forward(m_player->field_0x18.Normalized());
         Vector3 up(fn_80079698(m_player.get()));
-        float dot = fn_8040CF90(up, forward);
+        float dot = Dot(up, forward);
         if (dot < -0.998f) {
             up = fn_800796DC(m_player.get());
         } else if (dot > 0.998f) {
-            up = fn_80016284(fn_800796DC(m_player.get()));
+            up = -fn_800796DC(m_player.get());
         }
         UnkRotation3 targetRot = fn_80093D34(m_player, forward, up);
         m_player->m_rotation = fn_8040F16C(&m_player->m_rotation, &targetRot, 2, 12.0f * dt);

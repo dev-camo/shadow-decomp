@@ -27,14 +27,14 @@ extern "C" float fn_801D9964(const Vector3 *position) {
             boost::weak_ptr<CharInfo> player =
                 fn_800A8B74(UnkManager_80074194::Instance(), lbl_805EE588);
             if (boost::shared_ptr<CharInfo> character = player.lock()) {
-                distance0 = fn_8040CF50(character->m_position - *position);
+                distance0 = (character->m_position - *position).Length();
             }
         }
         {
             boost::weak_ptr<CharInfo> player =
                 fn_800A8B74(UnkManager_80074194::Instance(), lbl_805E4968);
             if (boost::shared_ptr<CharInfo> character = player.lock()) {
-                distance1 = fn_8040CF50(character->m_position - *position);
+                distance1 = (character->m_position - *position).Length();
             }
         }
 
@@ -43,7 +43,7 @@ extern "C" float fn_801D9964(const Vector3 *position) {
 
     boost::weak_ptr<CharInfo> player = fn_800A8B74(UnkManager_80074194::Instance(), lbl_805EE588);
     if (boost::shared_ptr<CharInfo> character = player.lock()) {
-        return fn_8040CF50(character->m_position - *position);
+        return (character->m_position - *position).Length();
     }
     return 0.0f;
 }

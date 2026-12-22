@@ -65,11 +65,11 @@ bool Attack::fn_8033A1CC() {
     }
     Vector3 forward(fn_800796DC(npc.get()));
     Vector3 offset(target->m_position - npc->m_position);
-    float dot = fn_8040CF90(forward, fn_8040CEE8(offset));
+    float dot = Dot(forward, offset.Normalized());
     if (dot < std::cos(DegreesToRadians(m_work->field_0x2C->field_0xE0))) {
         return false;
     }
-    if (fn_8040CF50(offset) > m_work->field_0x2C->field_0xDC) {
+    if (offset.Length() > m_work->field_0x2C->field_0xDC) {
         return false;
     }
     return true;

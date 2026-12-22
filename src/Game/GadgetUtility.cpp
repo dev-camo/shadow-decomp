@@ -156,17 +156,17 @@ extern "C" bool fn_80169CD0(void) {
 extern "C" bool fn_80169BE4(const Vector3 *position, float squaredDistance) {
     if (lbl_8057D6A0.field_0xA8.field_0xA != 0) {
         bool outOfRange = true;
-        if (fn_8040CF2C(*fn_80010244(UnkManager_80009548::Instance(), 0) - *position) <
+        if ((*fn_80010244(UnkManager_80009548::Instance(), 0) - *position).LengthSquared() <
             squaredDistance) {
             outOfRange = false;
         }
-        if (fn_8040CF2C(*fn_80010244(UnkManager_80009548::Instance(), 1) - *position) <
+        if ((*fn_80010244(UnkManager_80009548::Instance(), 1) - *position).LengthSquared() <
             squaredDistance) {
             outOfRange = false;
         }
         return outOfRange;
     }
-    return !(fn_8040CF2C(*fn_80010244(UnkManager_80009548::Instance(), 0) - *position) <
+    return !((*fn_80010244(UnkManager_80009548::Instance(), 0) - *position).LengthSquared() <
              squaredDistance);
 }
 

@@ -107,20 +107,20 @@ bool BlackBullCtrlUnit_GetStatus::Update(float arg) {
     }
 
     Vector3 offset(m_blackBullParam->field_0x138 - m_blackBullParam->field_0x144);
-    if (fn_8040CF50(offset) > m_blackBullParam->field_0xDC * arg) {
-        offset = fn_8040CEE8(offset) * m_blackBullParam->field_0xDC * arg;
+    if (offset.Length() > m_blackBullParam->field_0xDC * arg) {
+        offset = offset.Normalized() * m_blackBullParam->field_0xDC * arg;
         m_blackBullParam->field_0x138 = m_blackBullParam->field_0x144 + offset;
     }
     m_blackBullParam->field_0x144 = m_blackBullParam->field_0x138;
 
     offset = m_blackBullParam->field_0x138 - m_blackBullParam->m_charInfo->m_position;
     offset.y = 0.0f;
-    m_blackBullParam->field_0x15C = fn_8040CF50(offset);
+    m_blackBullParam->field_0x15C = offset.Length();
     m_blackBullParam->field_0x160 =
-        fn_80016260(-m_blackBullParam->field_0x138.x, -m_blackBullParam->field_0x138.z);
-    m_blackBullParam->field_0x164 = fn_80016260(-offset.x, -offset.z);
-    m_blackBullParam->field_0x11C = fn_80016260(-m_blackBullParam->m_charInfo->m_position.x,
-                                                -m_blackBullParam->m_charInfo->m_position.z);
+        std::atan2(-m_blackBullParam->field_0x138.x, -m_blackBullParam->field_0x138.z);
+    m_blackBullParam->field_0x164 = std::atan2(-offset.x, -offset.z);
+    m_blackBullParam->field_0x11C = std::atan2(-m_blackBullParam->m_charInfo->m_position.x,
+                                               -m_blackBullParam->m_charInfo->m_position.z);
     return false;
 }
 
@@ -195,7 +195,7 @@ void BlackBullCtrlUnit_AttackCallbackEye::fn_8023357C(AttackCallbackParam &param
     if (attack->field_0x40 & 8) {
         Vector3 push(param.field_0x34);
         push.y = 0.0f;
-        fn_8040CE74(&push);
+        push.Normalize();
         push *= m_blackBullParam->field_0xA4;
         m_blackBullParam->AddCtrlUnit(new BlackBullCtrlUnit_KnockOff(m_blackBullParam, &push));
     }
@@ -246,18 +246,18 @@ bool BlackBullCtrlUnit_Move::Update(float arg) {
     if (!m_blackBullParam->field_0x120) {
         Vector3 offset(m_blackBullParam->field_0xFC - m_blackBullParam->m_charInfo->m_position);
         Vector3 acceleration(offset * m_blackBullParam->field_0x74);
-        SubtractVector(&acceleration, m_blackBullParam->field_0x128 * m_blackBullParam->field_0x78);
-        AddVector(&m_blackBullParam->field_0x128, acceleration * arg);
-        AddVector(&m_blackBullParam->m_charInfo->m_position, m_blackBullParam->field_0x128 * arg);
+        acceleration -= m_blackBullParam->field_0x128 * m_blackBullParam->field_0x78;
+        m_blackBullParam->field_0x128 += acceleration * arg;
+        m_blackBullParam->m_charInfo->m_position += m_blackBullParam->field_0x128 * arg;
         if (m_blackBullParam->field_0x123 &&
             m_blackBullParam->field_0x114 > m_blackBullParam->field_0x7C) {
-            yaw = fn_80016260(-m_blackBullParam->field_0x128.x, -m_blackBullParam->field_0x128.z);
+            yaw = std::atan2(-m_blackBullParam->field_0x128.x, -m_blackBullParam->field_0x128.z);
         }
     } else {
         m_blackBullParam->field_0x128 = lbl_805E07A0;
     }
     m_blackBullParam->field_0x114 =
-        fn_8040CF50(m_blackBullParam->field_0xFC - m_blackBullParam->m_charInfo->m_position);
+        (m_blackBullParam->field_0xFC - m_blackBullParam->m_charInfo->m_position).Length();
 
     if (!m_blackBullParam->field_0x121) {
         float turn = yaw - m_blackBullParam->m_charInfo->m_rotation.y;
@@ -307,11 +307,11 @@ BlackBullCtrlUnit_KnockOff::BlackBullCtrlUnit_KnockOff(BlackBullVarParam *param,
         }
         side.y = 0.0f;
         direction.y = 0.0f;
-        fn_8040CE74(&direction);
-        fn_8040CE74(&side);
+        direction.Normalize();
+        side.Normalize();
 
         float cosine = Dot(direction, side);
-        Vector3 axis(fn_8040CFB8(direction, side));
+        Vector3 axis(Cross(direction, side));
         float angle = 0.5f * lbl_805FAD38 - fn_80015D68(cosine);
         float limit = m_blackBullParam->field_0xAC * (lbl_805FAD38 / 180.0f);
         if (angle > limit) {
@@ -334,7 +334,7 @@ BlackBullCtrlUnit_KnockOff::BlackBullCtrlUnit_KnockOff(BlackBullVarParam *param,
 BlackBullCtrlUnit_KnockOff::~BlackBullCtrlUnit_KnockOff() {}
 
 bool BlackBullCtrlUnit_KnockOff::Update(float arg) {
-    float speed = fn_8040CF50(m_velocity);
+    float speed = m_velocity.Length();
     if (speed < m_blackBullParam->field_0xA8) {
         return true;
     }
@@ -416,7 +416,7 @@ void BlackBullCtrlUnit_AdjustNeck::fn_803365D4(_stMtnCallbackParam &param) {
     /* The target may be no higher than the node, less so the further away it is. */
     Vector3 offset(target - position);
     offset.y = 0.0f;
-    float scale = (1000.0f - fn_8040CF50(offset)) / 1000.0f;
+    float scale = (1000.0f - offset.Length()) / 1000.0f;
     float limit = scale < 0.0f ? 0.0f : position.y * scale;
     if (target.y > limit) {
         target.y = limit;
@@ -498,7 +498,7 @@ bool BlackBullCtrlUnit_FireBall::Update(float arg) {
         delete hits;
     }
 
-    if (fn_8040CF50(m_position - m_start) > m_blackBullParam->field_0xD4) {
+    if ((m_position - m_start).Length() > m_blackBullParam->field_0xD4) {
         return true;
     }
     fn_801D53C4(UnkSoundManagerSingleton_80053164::Instance(), 0x7B37, &m_position, this, 3, 0, 3);
@@ -585,7 +585,7 @@ bool BlackBullCtrlUnit_FireExplosion::Update(float arg) {
     }
 
     Vector3 offset(m_blackBullParam->field_0x150 - m_center);
-    if (fn_8040CF50(offset) < m_radius) {
+    if (offset.Length() < m_radius) {
         UnkWorld_80021B08 *world = WorldSingleton::Instance();
         fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7B39,
                     &m_blackBullParam->field_0x150, 0, 1);
@@ -663,7 +663,7 @@ bool BlackBullCtrlUnit_WaveRingFire::Update(float arg) {
     Vector3 offset(m_blackBullParam->field_0x150 - m_center);
     float height = offset.y;
     offset.y = 0.0f;
-    float distance = fn_8040CF50(offset);
+    float distance = offset.Length();
     if (120.0f * m_scale > distance && 120.0f * m_scale - m_blackBullParam->field_0xC0 < distance &&
         fn_8000A980(height) < m_blackBullParam->field_0xBC) {
         UnkWorld_80021B08 *world = WorldSingleton::Instance();
@@ -738,7 +738,7 @@ BlackBullCtrlUnit_WallFire::BlackBullCtrlUnit_WallFire(BlackBullVarParam *param,
     boost::shared_ptr<EffectElement> effect = m_effect.lock();
     if (effect) {
         Vector3 rotation(lbl_805E07A0);
-        rotation.y = m_yaw = fn_80016260(-velocity->x, -velocity->z);
+        rotation.y = m_yaw = std::atan2(-velocity->x, -velocity->z);
         fn_80425D94(effect.get(), rotation);
         effect->SetTranslationSource(&m_position);
         effect->SetTimeScaleSource(&lbl_8057D6A0.field_0xC.field_0x18);
@@ -793,7 +793,7 @@ bool BlackBullCtrlUnit_WallFire::Update(float arg) {
             }
         }
     }
-    return fn_8040CF50(m_position) > std::sqrt(1280000.0f);
+    return m_position.Length() > std::sqrt(1280000.0f);
 }
 
 void BlackBullCtrlUnit_WallFire::fn_80233574(AttackCallbackParam &param) {

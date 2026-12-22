@@ -77,7 +77,7 @@ static void fn_80142C88(boost::shared_ptr<CharInfo> user, UnkLaunchContext_80142
     Vector3 direction(0.0f, 1.0f, 0.0f);
 
     direction = matrix * direction;
-    fn_8040CE38(&direction, speed);
+    direction *= speed;
 
     user->fn_801DC980(new SetVelocityCommand(&direction, 4));
 

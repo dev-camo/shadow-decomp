@@ -209,7 +209,7 @@ void ContainerNormal::OnCommand(CharCommand &command) {
             m_breaker = thrown.field_0x14;
             field_0xAC = thrown.field_0x1C;
             field_0xA8 = -320.0f;
-            fn_8040CE60(&m_charInfo->field_0x24);
+            m_charInfo->field_0x24.Clear();
             m_charInfo->m_position.y += 10.0f;
             m_charInfo->field_0x18 =
                 m_grabMatrix.TransformDirection(Vector3(0.0f, 100.0f, -150.0f));
@@ -233,7 +233,7 @@ void ContainerNormal::OnCommand(CharCommand &command) {
 
             field_0xAC = cast.field_0x1C;
             field_0xA8 = -320.0f;
-            fn_8040CE60(&m_charInfo->field_0x24);
+            m_charInfo->field_0x24.Clear();
             m_charInfo->m_position.y += 10.0f;
             m_charInfo->field_0x18 = m_grabMatrix.TransformDirection(Vector3(0.0f, 100.0f, 0.0f));
             m_state = STATE_FLYING;
@@ -316,7 +316,7 @@ void ContainerNormal::OnAttack(AttackCallbackParam &param) {
 
 void ContainerNormal::UpdateMotion(float dt) {
     if (m_flags.Test(FLAG_ACCELERATE)) {
-        AddVector(&m_charInfo->field_0x24, field_0xAC * field_0xA8);
+        m_charInfo->field_0x24 += field_0xAC * field_0xA8;
     }
     fn_804103E8(&m_charInfo->m_position, &m_charInfo->field_0x18, &m_charInfo->field_0x24, 1.0f,
                 dt);
@@ -340,7 +340,7 @@ void ContainerNormal::UpdateMotion(float dt) {
     }
 
     m_previousPosition = m_charInfo->m_position;
-    fn_8040CE60(&m_charInfo->field_0x24);
+    m_charInfo->field_0x24.Clear();
 }
 
 void ContainerNormal::SpawnContents() {

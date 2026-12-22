@@ -51,11 +51,11 @@ CHECK_SIZEOF(Move, 0x1C);
 static bool fn_80338DF8(const boost::shared_ptr<CharInfo> &from,
                         const boost::shared_ptr<CharInfo> &to, float angle) {
     Vector3 forward(0.0f, 0.0f, -1.0f);
-    forward = fn_8040D0AC(forward, from->m_rotation.y);
+    forward = RotateY(forward, from->m_rotation.y);
     Vector3 direction(to->m_position - from->m_position);
     direction.y = 0.0f;
-    fn_8040CE74(&direction);
-    float dot = fn_8040CF90(forward, direction);
+    direction.Normalize();
+    float dot = Dot(forward, direction);
     return dot > std::cos(angle);
 }
 
@@ -64,13 +64,13 @@ static float fn_80338DAC(const boost::shared_ptr<CharInfo> &a,
                          const boost::shared_ptr<CharInfo> &b) {
     Vector3 offset(a->m_position - b->m_position);
     offset.y = 0.0f;
-    return fn_8040CF50(offset);
+    return offset.Length();
 }
 
 /* Returns offset turned by base's y rotation and moved to base's position, at height 0 (behaviour
  * inferred). */
 static Vector3 fn_80338D38(const boost::shared_ptr<CharInfo> &base, const Vector3 &offset) {
-    Vector3 position(fn_8040D0AC(offset, base->m_rotation.y));
+    Vector3 position(RotateY(offset, base->m_rotation.y));
     position += base->m_position;
     position.y = 0.0f;
     return position;
@@ -85,7 +85,7 @@ static Vector3 fn_80338C74(const boost::shared_ptr<Npc> &npc, const Vector3 *can
     const Vector3 *best = 0;
     float bestDot = -2.0f;
     do {
-        float dot = fn_8040CF90(forward, *candidates - npc->m_position);
+        float dot = Dot(forward, *candidates - npc->m_position);
         if (bestDot < dot) {
             bestDot = dot;
             best = candidates;
@@ -140,10 +140,9 @@ void Move::fn_80338818() {
             Vector3 midpoint;
             midpoint = (partner->m_position + target->m_position) * 0.5f;
             candidates[count++] =
-                target->m_position + fn_8040CEE8(npc->m_position - target->m_position) * 10.0f;
-            Vector3 side(
-                fn_8040CFB8(fn_8040CEE8(candidates[0] - midpoint), Vector3(0.0f, 1.0f, 0.0f)));
-            side = fn_8040CEE8(side) * m_work->field_0x2C->field_0xC8;
+                target->m_position + (npc->m_position - target->m_position).Normalized() * 10.0f;
+            Vector3 side(Cross((candidates[0] - midpoint).Normalized(), Vector3(0.0f, 1.0f, 0.0f)));
+            side = side.Normalized() * m_work->field_0x2C->field_0xC8;
             candidates[count++] = midpoint + side;
             candidates[count++] = midpoint - side;
             m_work->field_0x30 = fn_80338C74(npc, candidates, count);
@@ -162,14 +161,14 @@ void Move::fn_80338560() {
         center = fn_80338D38(partner, Vector3(0.0f, 0.0f, -50.0f));
         Vector3 forward;
         forward = Vector3(0.0f, 0.0f, -1.0f);
-        forward = fn_8040D0AC(forward, partner->m_rotation.y);
-        Vector3 side(fn_8040CFB8(forward, Vector3(0.0f, 1.0f, 0.0f)));
-        fn_8040CE74(&forward);
+        forward = RotateY(forward, partner->m_rotation.y);
+        Vector3 side(Cross(forward, Vector3(0.0f, 1.0f, 0.0f)));
+        forward.Normalize();
         candidates[count++] = center + side * m_work->field_0x2C->field_0xCC;
         candidates[count++] = center - side * m_work->field_0x2C->field_0xCC;
-        if (fn_8040CF90(npc->m_position - partner->m_position, forward) > 0.0f) {
+        if (Dot(npc->m_position - partner->m_position, forward) > 0.0f) {
             candidates[count++] =
-                target->m_position + fn_8040CEE8(npc->m_position - target->m_position) * 10.0f;
+                target->m_position + (npc->m_position - target->m_position).Normalized() * 10.0f;
         }
         m_work->field_0x30 = fn_80338C74(npc, candidates, count);
     }

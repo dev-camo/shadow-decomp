@@ -75,7 +75,7 @@ static void fn_80103D44(boost::shared_ptr<CharInfo> hit, void *arg) {
     matrix.RotateX(charInfo->m_rotation.x);
     matrix.RotateZ(charInfo->m_rotation.z);
     acceleration = matrix * acceleration;
-    fn_8040CE38(&acceleration, context->m_params->power);
+    acceleration *= context->m_params->power;
 
     if (context->m_params->type == 0) {
         float above = hit->m_position.y - charInfo->m_position.y;
@@ -84,7 +84,7 @@ static void fn_80103D44(boost::shared_ptr<CharInfo> hit, void *arg) {
         }
         float top =
             2.0f * context->m_params->z + 5.0f * std::cos(lbl_8057D6A0.field_0x88.field_0x10);
-        fn_8040CE38(&acceleration, (top - above) / top);
+        acceleration *= (top - above) / top;
     }
 
     hit->fn_801DC980(new AccelerateCommand(acceleration, 4));
@@ -455,7 +455,7 @@ bool Fan::IsInRange(Vector3 *position, Vector3 *center) {
         Vector3 flatCenter(center->x, 0.0f, center->z);
         Matrix34 matrix;
 
-        fn_8040CE04(&offset, &flatCenter);
+        offset -= flatCenter;
         matrix.SetIdentity();
         matrix.RotateY(m_charInfo->m_rotation.y);
         matrix.RotateX(m_charInfo->m_rotation.x);
@@ -477,7 +477,7 @@ bool Fan::IsInRange(Vector3 *position, Vector3 *center) {
 
         const Vector3 &offset = flatPosition - flatCenter;
 
-        if (fn_8040CF50(offset) <= 7.5f + m_params.x) {
+        if (offset.Length() <= 7.5f + m_params.x) {
             inRange = true;
         }
         break;

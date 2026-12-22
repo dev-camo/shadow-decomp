@@ -278,7 +278,7 @@ void ArkLaser::fn_8026DBB8(AttackCallbackParam &param) {
     Vector3 nearest(fn_8040FC3C(&axis, &param.field_0x18));
 
     param.field_0x34 = param.field_0x18 - nearest;
-    fn_8040CE74(&param.field_0x34);
+    param.field_0x34.Normalize();
     param.field_0x4C = s_callbackValue;
     param.field_0x50 = 1.0f;
 }

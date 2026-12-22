@@ -69,21 +69,21 @@ Vector3 fn_80410098(const Vector3 &vector, const UnkRotation3 *rotation, int ord
 
     switch (order) {
     case 0: {
-        rotated = fn_8040D118(rotated, rotation->x);
-        rotated = fn_8040D0AC(rotated, rotation->y);
-        rotated = fn_8040D044(rotated, rotation->z);
+        rotated = RotateX(rotated, rotation->x);
+        rotated = RotateY(rotated, rotation->y);
+        rotated = RotateZ(rotated, rotation->z);
         break;
     }
     case 1: {
-        rotated = fn_8040D0AC(rotated, rotation->y);
-        rotated = fn_8040D118(rotated, rotation->x);
-        rotated = fn_8040D044(rotated, rotation->z);
+        rotated = RotateY(rotated, rotation->y);
+        rotated = RotateX(rotated, rotation->x);
+        rotated = RotateZ(rotated, rotation->z);
         break;
     }
     case 2: {
-        rotated = fn_8040D044(rotated, rotation->z);
-        rotated = fn_8040D118(rotated, rotation->x);
-        rotated = fn_8040D0AC(rotated, rotation->y);
+        rotated = RotateZ(rotated, rotation->z);
+        rotated = RotateX(rotated, rotation->x);
+        rotated = RotateY(rotated, rotation->y);
         break;
     }
     }
@@ -163,8 +163,8 @@ Vector3 fn_8040FC78(float *fraction, const Line *segment, const Vector3 *point) 
     Vector3 direction(segment->end - segment->start);
     Vector3 toPoint(*point - segment->start);
 
-    float lengthSquared = fn_8040CF2C(direction);
-    float t = fn_8000A950(lengthSquared) ? 1.0f : fn_8040CF90(direction, toPoint) / lengthSquared;
+    float lengthSquared = direction.LengthSquared();
+    float t = fn_8000A950(lengthSquared) ? 1.0f : Dot(direction, toPoint) / lengthSquared;
     if (fraction) {
         *fraction = t;
     }
@@ -185,11 +185,11 @@ Vector3 fn_8040FC3C(const Line *segment, const Vector3 *point) {
 bool fn_8040FB88(const Line *segment, const Vector3 *point) {
     Vector3 direction = segment->end - segment->start;
 
-    if (fn_8040CF90(*point - segment->start, direction) < 0.0f) {
+    if (Dot(*point - segment->start, direction) < 0.0f) {
         return false;
     }
 
-    if (fn_8040CF90(*point - segment->end, direction) > 0.0f) {
+    if (Dot(*point - segment->end, direction) > 0.0f) {
         return false;
     }
     return true;
@@ -213,7 +213,7 @@ void fn_8040FA20(Matrix34 *matrix, const Vector3 &translation) {
 
 void fn_8040F990(Vector3 *parallel, Vector3 *perpendicular, const Vector3 &vector,
                  const Vector3 &onto) {
-    float length = fn_8040CF90(vector, onto);
+    float length = Dot(vector, onto);
     Vector3 projection = onto * length;
 
     if (perpendicular) {
@@ -225,10 +225,10 @@ void fn_8040F990(Vector3 *parallel, Vector3 *perpendicular, const Vector3 &vecto
 }
 
 float fn_8040F8FC(const Vector3 *a, const Vector3 *b) {
-    Vector3 normalizedA = fn_8040CEE8(*a);
-    Vector3 normalizedB = fn_8040CEE8(*b);
+    Vector3 normalizedA = a->Normalized();
+    Vector3 normalizedB = b->Normalized();
 
-    float cosine = fn_8040CF90(normalizedA, normalizedB);
+    float cosine = Dot(normalizedA, normalizedB);
     if (cosine > 1.0f) {
         cosine = 1.0f;
     } else if (cosine < -1.0f) {
@@ -239,14 +239,14 @@ float fn_8040F8FC(const Vector3 *a, const Vector3 *b) {
 
 UnkRotation3 fn_8040F7F8(const Vector3 *direction) {
     UnkRotation3 rotation;
-    rotation.y = fn_80016260(direction->x, direction->z);
+    rotation.y = std::atan2(direction->x, direction->z);
     float reference;
     if (fn_8000A980(direction->x) > fn_8000A980(direction->z)) {
         reference = std::sin(rotation.y);
-        rotation.x = fn_80016260(-direction->y * reference, direction->x);
+        rotation.x = std::atan2(-direction->y * reference, direction->x);
     } else {
         reference = std::cos(rotation.y);
-        rotation.x = fn_80016260(-direction->y * reference, direction->z);
+        rotation.x = std::atan2(-direction->y * reference, direction->z);
     }
     if (reference < 0.0f) {
         rotation.x += (rotation.x < 0.0f) ? lbl_805FAD38 : -lbl_805FAD38;
@@ -258,8 +258,8 @@ UnkRotation3 fn_8040F7F8(const Vector3 *direction) {
 Vector2 fn_8040F760(const Vector3 &direction) {
     Vector2 rotation;
     float horizontalLength = std::sqrt(direction.x * direction.x + direction.z * direction.z);
-    float yaw = fn_80016260(-direction.x, -direction.z);
-    float pitch = fn_80016260(direction.y, horizontalLength);
+    float yaw = std::atan2(-direction.x, -direction.z);
+    float pitch = std::atan2(direction.y, horizontalLength);
     rotation.x = pitch;
     rotation.y = yaw;
     return rotation;
@@ -267,15 +267,15 @@ Vector2 fn_8040F760(const Vector3 &direction) {
 
 Vector2 fn_8040F664(const Vector3 &direction) {
     Vector2 rotation;
-    float yaw = fn_80016260(direction.x, direction.z);
+    float yaw = std::atan2(direction.x, direction.z);
     float pitch;
     float reference;
     if (fn_8000A980(direction.x) > fn_8000A980(direction.z)) {
         reference = std::sin(yaw);
-        pitch = fn_80016260(-direction.y * reference, direction.x);
+        pitch = std::atan2(-direction.y * reference, direction.x);
     } else {
         reference = std::cos(yaw);
-        pitch = fn_80016260(-direction.y * reference, direction.z);
+        pitch = std::atan2(-direction.y * reference, direction.z);
     }
     if (reference < 0.0f) {
         pitch += (pitch < 0.0f) ? lbl_805FAD38 : -lbl_805FAD38;
@@ -301,41 +301,41 @@ UnkRotation3 fn_8040F450(const Vector3 *forward, const Vector3 *up) {
     Vector3 cross;
     Vector3 upCopy;
     Vector3 negatedForward;
-    cross = fn_8040CFB8(*forward, *up);
+    cross = Cross(*forward, *up);
     upCopy = *up;
-    negatedForward = fn_80016284(*forward);
+    negatedForward = -*forward;
 
-    rotation.z = fn_80016260(cross.y, cross.x);
+    rotation.z = std::atan2(cross.y, cross.x);
     float sine;
     float cosine;
     fn_80031568(&sine, &cosine, rotation.z);
 
     if (fn_8000A980(cross.x) > fn_8000A980(cross.y)) {
-        rotation.y = fn_80016260(-cross.z * cosine, cross.x);
+        rotation.y = std::atan2(-cross.z * cosine, cross.x);
         if (cosine < 0.0f) {
             rotation.y += (rotation.y < 0.0f) ? lbl_805FAD38 : -lbl_805FAD38;
         }
     } else {
-        rotation.y = fn_80016260(-cross.z * sine, cross.y);
+        rotation.y = std::atan2(-cross.z * sine, cross.y);
         if (sine < 0.0f) {
             rotation.y += (rotation.y < 0.0f) ? lbl_805FAD38 : -lbl_805FAD38;
         }
     }
 
-    rotation.x = fn_80016260(negatedForward.x * sine - negatedForward.y * cosine,
-                             upCopy.y * cosine - upCopy.x * sine);
+    rotation.x = std::atan2(negatedForward.x * sine - negatedForward.y * cosine,
+                            upCopy.y * cosine - upCopy.x * sine);
     return rotation;
 }
 
 UnkRotation3 fn_8040F364(const Vector3 &forward, const Vector3 &up) {
     UnkRotation3 rotation;
     float horizontalLength = std::sqrt(forward.x * forward.x + forward.z * forward.z);
-    float yaw = fn_80016260(-forward.x, -forward.z);
-    float pitch = fn_80016260(forward.y, horizontalLength);
+    float yaw = std::atan2(-forward.x, -forward.z);
+    float pitch = std::atan2(forward.y, horizontalLength);
 
-    Vector3 rotatedUp = fn_8040D0AC(up, -yaw);
-    rotatedUp = fn_8040D118(rotatedUp, -pitch);
-    float roll = fn_80016260(-rotatedUp.x, rotatedUp.y);
+    Vector3 rotatedUp = RotateY(up, -yaw);
+    rotatedUp = RotateX(rotatedUp, -pitch);
+    float roll = std::atan2(-rotatedUp.x, rotatedUp.y);
 
     rotation.x = pitch;
     rotation.y = yaw;

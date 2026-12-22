@@ -100,8 +100,8 @@ void Executer::fn_800A7D78() {
     fn_800A72E4(dt);
     fn_80078F64(m_player.get(), dt);
     fn_800A7700();
-    if (fn_8040CF2C(m_player->field_0xB8) > 1.0f) {
-        fn_8040CE74(&m_player->field_0xB8);
+    if (m_player->field_0xB8.LengthSquared() > 1.0f) {
+        m_player->field_0xB8.Normalize();
     }
     if (m_behavior.get() != 0) {
         boost::shared_ptr<Behavior::Behavior> behavior = m_behavior;
@@ -119,8 +119,8 @@ void Executer::fn_800A7D78() {
     m_player->field_0x24C->UnkSlot1();
     m_player->field_0x254->fn_800AAE14();
 
-    fn_8040CE60(&m_player->field_0x24);
-    fn_8040CE60(&m_player->field_0xB8);
+    m_player->field_0x24.Clear();
+    m_player->field_0xB8.Clear();
     m_player->field_0xA8.Reset(0x1B);
     m_player->field_0xD0 = m_player->m_position;
     fn_80078E84(m_player.get());
@@ -158,7 +158,7 @@ void Executer::fn_800A78FC(CharCommand *command) {
               1e-4f)) {
             m_player->field_0xA8.Set(0x1B);
             Vector3 vector(input->m_vector);
-            AddVector(&m_player->field_0xB8, vector);
+            m_player->field_0xB8 += vector;
         }
         command->m_flags |= 2;
         break;
@@ -172,8 +172,8 @@ void Executer::fn_800A78FC(CharCommand *command) {
         break;
     }
     case 5:
-        AddVector(&m_player->field_0x18, static_cast<SetVelocityCommand *>(command)->m_velocity);
-        if (fn_8040CF90(m_player->field_0x18, m_player->field_0x1C8) > 0.0f) {
+        m_player->field_0x18 += static_cast<SetVelocityCommand *>(command)->m_velocity;
+        if (Dot(m_player->field_0x18, m_player->field_0x1C8) > 0.0f) {
             m_player->field_0xA8.Reset(2);
         }
         command->m_flags |= 2;
@@ -257,7 +257,7 @@ void Executer::fn_800A7700() {
     m_player->field_0x10C = fn_800934FC(m_player->field_0xF4);
     m_player->field_0x11C = Matrix34::Rotation(m_player->field_0x10C);
     m_player->field_0x14C = m_player->field_0x11C.Inverse();
-    fn_8040CE60(&m_player->field_0x100);
+    m_player->field_0x100.Clear();
 
     if (fn_8006CD78(m_player->field_0xA8.field_0x0, 0)) {
         float scale;
@@ -273,7 +273,7 @@ void Executer::fn_800A7700() {
         } else {
             m_player->field_0x100 = m_player->field_0xF4 * scale;
         }
-        AddVector(&m_player->field_0x24, m_player->field_0x100);
+        m_player->field_0x24 += m_player->field_0x100;
     }
 }
 
@@ -288,7 +288,7 @@ void Executer::fn_800A750C(float dt) {
     if (!fn_8006CD78(m_player->field_0xA8.field_0x0, 0x38)) {
         UnkRotation3 target(0.0f, 0.0f, 0.0f);
         const Vector3 &direction = fn_800796DC(m_player.get());
-        float dot = fn_8040CF90(m_player->field_0xF4, direction);
+        float dot = Dot(m_player->field_0xF4, direction);
         if (fn_8000A980(dot) > 0.985f) {
             Matrix34 inverse = m_player->field_0x11C.Inverse();
             Vector3 up(m_player->field_0xF4);

@@ -110,24 +110,24 @@ void NpcFlyType::fn_801F34EC() {
     if (followed.get() != 0) {
         Vector3 up = fn_80079698(followed.get());
         Vector3 forward = fn_800796DC(followed.get());
-        Vector3 side = fn_8040CEE8(fn_8040CFB8(forward, up));
+        Vector3 side = Cross(forward, up).Normalized();
         Vector3 goal = followed->m_position + up * m_height;
-        if (fn_8040CF90(side, m_player->m_position - followed->m_position) >= 0.0f) {
-            AddVector(&goal, side * m_sideDistance);
+        if (Dot(side, m_player->m_position - followed->m_position) >= 0.0f) {
+            goal += side * m_sideDistance;
         } else {
-            SubtractVector(&goal, side * m_sideDistance);
+            goal -= side * m_sideDistance;
         }
 
         Vector3 offset = m_point - goal;
-        float distance = fn_8040CF50(offset);
-        float height = fn_8040CF90(offset, up);
+        float distance = offset.Length();
+        float height = Dot(offset, up);
         if (height < 0.0f) {
-            SubtractVector(&offset, up * height);
+            offset -= up * height;
         } else if (height > fn_8005AE20(1.0f)) {
-            SubtractVector(&offset, up * (height - fn_8005AE20(1.0f)));
+            offset -= up * (height - fn_8005AE20(1.0f));
         }
         if (distance > m_radius) {
-            offset = fn_8040CEE8(offset) * m_radius;
+            offset = offset.Normalized() * m_radius;
         }
         m_point = goal + offset;
     }
@@ -146,7 +146,7 @@ void NpcFlyType::fn_801F32B4() {
         boost::shared_ptr<PlayerBase> followed = m_npc->fn_8007363C().lock();
         if (followed.get() != 0) {
             Vector3 toFollowed = followed->m_position - m_npc->m_position;
-            float facing = Dot(fn_800796DC(followed.get()), fn_8040CEE8(toFollowed));
+            float facing = Dot(fn_800796DC(followed.get()), toFollowed.Normalized());
             if (facing > 0.26f) {
                 float scale = (facing - 0.26f) / 0.74f;
                 scale = Clamp(scale, 0.0f, 1.0f);
@@ -157,13 +157,13 @@ void NpcFlyType::fn_801F32B4() {
             }
 
             Vector3 direction = m_point - m_npc->m_position;
-            float distance = fn_8040CF50(direction);
-            fn_8040CE74(&direction);
+            float distance = direction.Length();
+            direction.Normalize();
             if (distance < 20.0f) {
-                fn_8040CE38(&direction, distance / 20.0f);
+                direction *= distance / 20.0f;
             }
-            if (fn_8040CF50(toFollowed) < m_radius) {
-                fn_8040CE38(&direction, 0.25f);
+            if (toFollowed.Length() < m_radius) {
+                direction *= 0.25f;
             }
             m_player->fn_801DC980(new AccelerateInputCommand(direction, 4));
         }

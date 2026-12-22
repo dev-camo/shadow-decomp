@@ -238,7 +238,7 @@ RangeBase *CharaColliGeneral::UnkSlot24(const UnkSphere_80021C04 *sphere,
                                         void *context) {
     UnkSlot32();
     float radius = field_0x8 + sphere->m_radius;
-    if (fn_8040D180(*GetPosition(), sphere->m_center) > radius * radius) {
+    if (DistanceSquared(*GetPosition(), sphere->m_center) > radius * radius) {
         return 0;
     }
 
@@ -517,13 +517,13 @@ void CharaColliGeneral::UnkSlot31() {
     std::list<RangeBase *>::iterator it = m_ranges.begin();
     RangeBase *range = *it;
     float rangeRadius = range->field_0x10;
-    float length = fn_8040CF50(range->UnkSlot1());
+    float length = range->UnkSlot1().Length();
     float radius = length + rangeRadius;
     for (; it != m_ranges.end(); it++) {
         range = *it;
         if (range->field_0x19 != 0) {
             rangeRadius = range->field_0x10;
-            length = fn_8040CF50(range->UnkSlot1());
+            length = range->UnkSlot1().Length();
             if (radius < length + rangeRadius) {
                 radius = length + rangeRadius;
             }

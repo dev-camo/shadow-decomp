@@ -76,15 +76,7 @@ extern "C" float fn_800162AC(float a, float b, float c, int flip) {
         sinAngle = -sinAngle;
         cosAngle = -cosAngle;
     }
-    return fn_80016260(sinAngle, cosAngle);
-}
-
-extern "C" Vector3 fn_80016284(const Vector3 &vector) {
-    return Vector3(-vector.x, -vector.y, -vector.z);
-}
-
-extern "C" float fn_80016260(float y, float x) {
-    return atan2(y, x);
+    return std::atan2(sinAngle, cosAngle);
 }
 
 extern "C" float fn_80016104(Matrix34 *out, const Vector3 *target, const Matrix34 *frame,
@@ -95,11 +87,11 @@ extern "C" float fn_80016104(Matrix34 *out, const Vector3 *target, const Matrix3
     origin.z = frame->values[2][3];
 
     Vector3 diff;
-    diff = fn_8040CD74(target, &origin);
+    diff = *target - origin;
 
     diff = frame->Transposed().TransformDirection(diff);
     if (flip) {
-        diff = fn_80016284(diff);
+        diff = -diff;
     }
 
     float ySq = diff.y * diff.y;
@@ -111,9 +103,9 @@ extern "C" float fn_80016104(Matrix34 *out, const Vector3 *target, const Matrix3
     }
 
     *out = *frame;
-    out->RotateX(fn_80016260(-diff.y, diff.z));
+    out->RotateX(std::atan2(-diff.y, diff.z));
     float yz = std::sqrt(ySq + zSq);
-    out->RotateY(fn_80016260(diff.x, yz));
+    out->RotateY(std::atan2(diff.x, yz));
     return dist;
 }
 

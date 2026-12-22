@@ -69,7 +69,7 @@ void FootingRoll::UpdateBody(float dt) {
                 /* The forward leg calls the out-of-line copy of operator* (an argument of the
                  * inline AddVector) and the return leg the scale itself, as the original does. */
                 if (m_moveBack == 0) {
-                    AddVector(&m_charInfo->m_position, move * fraction);
+                    m_charInfo->m_position += move * fraction;
                 } else {
                     m_charInfo->m_position = m_charInfo->m_position + move * (1.0f - fraction);
                 }
@@ -171,10 +171,10 @@ void FootingRoll::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
         break;
     }
 
-    axis = fn_8040D044(axis, m_charInfo->m_rotation.z);
-    axis = fn_8040D118(axis, m_charInfo->m_rotation.x);
-    axis = fn_8040D0AC(axis, m_charInfo->m_rotation.y);
-    fn_8040CE38(&axis, 1000.0f);
+    axis = RotateZ(axis, m_charInfo->m_rotation.z);
+    axis = RotateX(axis, m_charInfo->m_rotation.x);
+    axis = RotateY(axis, m_charInfo->m_rotation.y);
+    axis *= 1000.0f;
     Line axisLine(m_charInfo->m_position, m_charInfo->m_position + axis);
 
     fn_802E0AA0(axisLine, color, 2.0f);

@@ -90,7 +90,7 @@ Impl::Impl(Task *parent, const Vector3 &position, const UnkRotation3 &rotation,
     if (axis.x * axis.x + axis.y * axis.y + axis.z * axis.z < 0.0001f) {
         axis = Vector3(1.0f, 0.0f, 0.0f);
     } else {
-        fn_8040CE74(&axis);
+        axis.Normalize();
     }
     m_targetRotation = fn_800576CC(fn_8040F760(axis));
 }
@@ -134,8 +134,8 @@ void Impl::Move(float dt) {
     Vector3 gravity(0.0f, s_gravity, 0.0f);
     Vector3 previous(m_position);
 
-    AddVector(&m_position, m_velocity * dt + gravity * 0.5f * dt * dt);
-    AddVector(&m_velocity, gravity * dt);
+    m_position += m_velocity * dt + gravity * 0.5f * dt * dt;
+    m_velocity += gravity * dt;
 
     Vector3 movement(m_position - previous);
     fn_801BFC68(&m_landPosition, &m_landDirection, 0, &m_position, &movement, &m_sweepFlags, 0x2000,
@@ -171,7 +171,7 @@ void ClipToSurface(Vector3 *position, Vector3 *velocity, const Vector3 &origin) 
     UnkProbeHit_8001E9BC *hit;
     Line segment;
     segment.start = origin;
-    segment.end = *position + fn_8040CEE8(*position - origin) * 2.0f;
+    segment.end = *position + (*position - origin).Normalized() * 2.0f;
 
     CollisionResultList *hits =
         fn_80021FE4(ProbeWorldSingleton::Instance(), &segment, 1, 1, IsScatterTarget, 0);
@@ -179,9 +179,9 @@ void ClipToSurface(Vector3 *position, Vector3 *velocity, const Vector3 &origin) 
         hit = hits->fn_8002735C()->hit;
         *position = *fn_8001E9BC(hit);
         Vector3 normal(*fn_800266D4(hit));
-        AddVector(position, *fn_800266D4(hit) * fn_8005AE20(0.1f));
+        *position += *fn_800266D4(hit) * fn_8005AE20(0.1f);
         if (Dot(*velocity, normal) < 0.0f) {
-            SubtractVector(velocity, normal * (2.0f * Dot(normal, *velocity)));
+            *velocity -= normal * (2.0f * Dot(normal, *velocity));
         }
         delete hits;
     }

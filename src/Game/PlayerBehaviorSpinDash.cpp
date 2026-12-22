@@ -48,7 +48,7 @@ void SpinDash::fn_802EB4B8(int, const InitializeArgs &) {
     m_player->field_0xA0.Set(1);
     m_player->field_0xA8.Set(0);
     m_player->field_0x230->fn_8006CB7C(0xC, 5.0f);
-    fn_8040CE60(&m_player->field_0x18);
+    m_player->field_0x18.Clear();
     m_savedHeight = m_player->field_0x274;
     m_chargeTimer = 0.0f;
 #if !defined(VERSION_GUPE8P)
@@ -126,9 +126,9 @@ void SpinDash::Update(float dt) {
         Vector3 perp;
         Vector3 parallel;
         fn_8040F990(&parallel, &perp, m_player->field_0x18, m_player->field_0x1C8);
-        if (fn_8040CF2C(parallel) > fn_8040CF2C(perp) && fn_8008EC04()) {
-            if (fn_8040CF2C(parallel) > s_maxAirSpeed * s_maxAirSpeed) {
-                parallel = fn_8040CEE8(parallel) * s_maxAirSpeed;
+        if (parallel.LengthSquared() > perp.LengthSquared() && fn_8008EC04()) {
+            if (parallel.LengthSquared() > s_maxAirSpeed * s_maxAirSpeed) {
+                parallel = parallel.Normalized() * s_maxAirSpeed;
                 m_player->field_0x18 = parallel + perp;
             }
             m_player->field_0x22C->fn_800A7F14(InitializeArgs(2));
@@ -136,7 +136,8 @@ void SpinDash::Update(float dt) {
         }
 #if !defined(VERSION_GUPE8P)
         if (fn_8006CD78(m_player->field_0xA8.field_0x0, 0x1B) &&
-            fn_8040D180(m_player->m_position, m_player->field_0xD0) < s_stuckDist * s_stuckDist) {
+            DistanceSquared(m_player->m_position, m_player->field_0xD0) <
+                s_stuckDist * s_stuckDist) {
             m_stuckTimer += dt;
             if (m_stuckTimer >= 0.1f && fn_8008EDB4()) {
                 fn_8008ECDC();
@@ -191,30 +192,30 @@ void SpinDash::fn_8008ED8C(float dt) {
     if (fn_8006CD78(m_player->field_0xA8.field_0x0, 0x1B)) {
         UnkRotation3 rot = m_player->m_rotation;
         fn_80093AF8(m_player, 2.0f * dt);
-        m_player->field_0x18 = fn_8040D0AC(m_player->field_0x18, -rot.y);
-        m_player->field_0x18 = fn_8040D118(m_player->field_0x18, -rot.x);
-        m_player->field_0x18 = fn_8040D044(m_player->field_0x18, -rot.z);
-        m_player->field_0x18 = fn_8040D044(m_player->field_0x18, m_player->m_rotation.z);
-        m_player->field_0x18 = fn_8040D118(m_player->field_0x18, m_player->m_rotation.x);
-        m_player->field_0x18 = fn_8040D0AC(m_player->field_0x18, m_player->m_rotation.y);
+        m_player->field_0x18 = RotateY(m_player->field_0x18, -rot.y);
+        m_player->field_0x18 = RotateX(m_player->field_0x18, -rot.x);
+        m_player->field_0x18 = RotateZ(m_player->field_0x18, -rot.z);
+        m_player->field_0x18 = RotateZ(m_player->field_0x18, m_player->m_rotation.z);
+        m_player->field_0x18 = RotateX(m_player->field_0x18, m_player->m_rotation.x);
+        m_player->field_0x18 = RotateY(m_player->field_0x18, m_player->m_rotation.y);
     } else {
         fn_80093BA0(m_player, m_player->field_0x18, 2.0f * dt);
     }
 
-    if (fn_8040CF90(m_player->field_0x18, m_player->field_0x1C8) >= 0.0f) {
+    if (Dot(m_player->field_0x18, m_player->field_0x1C8) >= 0.0f) {
         PlayerBase *player = m_player.get();
-        Vector3 proj(player->field_0x1C8 * fn_8040CF90(player->field_0x18, player->field_0x1C8));
-        SubtractVector(&m_player->field_0x18, proj);
+        Vector3 proj(player->field_0x1C8 * Dot(player->field_0x18, player->field_0x1C8));
+        m_player->field_0x18 -= proj;
     }
 
-    float speedSq = fn_8040CF2C(m_player->field_0x18);
+    float speedSq = m_player->field_0x18.LengthSquared();
     m_dashTimer -= dt;
     if (m_dashTimer <= 0.0f || speedSq < 22500.0f) {
         if (fn_800A9E1C(m_player) && fn_8008EC04()) {
             fn_8008ECDC();
             m_player->field_0x22C->fn_800A7F14(InitializeArgsGround(false));
         } else {
-            m_player->field_0x18 = fn_8040CEE8(m_player->field_0x18) * 150.0f;
+            m_player->field_0x18 = m_player->field_0x18.Normalized() * 150.0f;
             m_dashTimer = 0.0f;
         }
     }

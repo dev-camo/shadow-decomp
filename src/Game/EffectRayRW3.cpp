@@ -65,7 +65,7 @@ void EffectRayRW3::Render() {
             Vector3 cameraDirection;
             position = ray->m_position;
             direction = position - ray->m_origin;
-            float length = fn_8040CF50(direction);
+            float length = direction.Length();
             if (length < 0.0001f) {
                 continue;
             }
@@ -80,16 +80,16 @@ void EffectRayRW3::Render() {
             }
             direction = position - endpoint;
             cameraDirection = endpoint - cameraPosition;
-            Vector3 side = fn_8040CFB8(direction, cameraDirection);
-            if (fn_8040CF50(side) < 0.0001f) {
+            Vector3 side = Cross(direction, cameraDirection);
+            if (side.Length() < 0.0001f) {
                 cameraDirection = position - cameraPosition;
-                side = fn_8040CFB8(direction, cameraDirection);
-                if (fn_8040CF50(side) < 0.0001f) {
+                side = Cross(direction, cameraDirection);
+                if (side.Length() < 0.0001f) {
                     continue;
                 }
             }
-            fn_8040CE74(&side);
-            fn_8040CE38(&side, 0.5f * ray->m_width);
+            side.Normalize();
+            side *= 0.5f * ray->m_width;
 
             float redScale = ((ray->m_color[0] >> System::MATERIAL_FRACTION_BITS) & 0xFF) / 255.0f;
             float greenScale =

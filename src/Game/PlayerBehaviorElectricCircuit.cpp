@@ -23,14 +23,6 @@ namespace {
 const float s_maxSpeed = UnkStartupFloat_800E2570(800.0f).value;
 const float s_exitSpeed = UnkStartupFloat_800E2570(250.0f).value;
 
-/* Matching workaround: inline wrapper of fn_8040CE38 so that m_player-> stays an out-of-line
- * boost::shared_ptr<PlayerBase>::operator->() call in Update (same pattern as AddVector in
- * fn_8040_vector_types.h and ScaleVector in PlayerBehaviorLightDash.cpp). Revisit when the
- * original vector-scaling operator is added to Vector3. */
-static inline void ScaleVector(Vector3 *v, float s) {
-    fn_8040CE38(v, s);
-}
-
 } // namespace
 
 namespace Player {
@@ -73,7 +65,7 @@ void ElectricCircuit::fn_802EB4B8(int, const InitializeArgs &args) {
     m_player->fn_80073600();
     fn_80076A58(&m_handle, ecArgs.field_0x8);
     fn_800ABAA4(&m_handle, ecArgs.field_0x10);
-    m_speed = fn_8040CF50(m_player->field_0x18);
+    m_speed = m_player->field_0x18.Length();
     m_up = fn_80079698(m_player.get());
     m_player->field_0xA8.Set(0xA);
     m_player->field_0xA8.Set(0x31);
@@ -144,11 +136,11 @@ void ElectricCircuit::Update(float dt) {
         break;
     case 2: {
         Vector3 dir;
-        dir = fn_8040CEE8(m_player->field_0x18);
+        dir = m_player->field_0x18.Normalized();
         m_player->field_0x22C->fn_800A7F14(InitializeArgsJump(dir));
-        float speed = fn_8040CF50(m_player->field_0x18);
+        float speed = m_player->field_0x18.Length();
         if (speed != 0.0f) {
-            ScaleVector(&m_player->field_0x18, s_exitSpeed / speed);
+            m_player->field_0x18 *= s_exitSpeed / speed;
         }
         break;
     }

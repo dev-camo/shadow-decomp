@@ -1403,7 +1403,7 @@ void fn_80418A4C(_stMtnPlayWork *control) {
                                 fn_80419BA8(&end, player, &range, resetCurves);
                                 range.currentFrame = range.startFrame;
                                 fn_80419BA8(&start, player, &range, 1);
-                                offset = fn_8040CD74(&end, &start);
+                                offset = end - start;
                                 if (!(control->flags & 0x1)) {
                                     offset.y = 0.0f;
                                 }
@@ -1412,8 +1412,7 @@ void fn_80418A4C(_stMtnPlayWork *control) {
                                 while (player->range.currentFrame >= player->range.endFrame) {
                                     player->range.currentFrame -=
                                         player->range.endFrame - player->range.startFrame;
-                                    player->unknownD0.value =
-                                        fn_8040CD74(&player->unknownD0.value, &offset);
+                                    player->unknownD0.value = player->unknownD0.value - offset;
                                     lbl_805F13A8->GetTop()->Translate(offset);
                                 }
                                 player->unknown00 = *lbl_805F13A8->GetTop();
@@ -1440,7 +1439,7 @@ void fn_80418A4C(_stMtnPlayWork *control) {
                                 fn_80419BA8(&start, player, &range, resetCurves);
                                 range.currentFrame = range.endFrame;
                                 fn_80419BA8(&end, player, &range, 1);
-                                offset = fn_8040CD74(&start, &end);
+                                offset = start - end;
                                 if (!(control->flags & 0x1)) {
                                     offset.y = 0.0f;
                                 }
@@ -1449,8 +1448,7 @@ void fn_80418A4C(_stMtnPlayWork *control) {
                                 while (player->range.currentFrame <= player->range.startFrame) {
                                     player->range.currentFrame +=
                                         player->range.endFrame - player->range.startFrame;
-                                    player->unknownD0.value =
-                                        fn_8040CD74(&player->unknownD0.value, &offset);
+                                    player->unknownD0.value = player->unknownD0.value - offset;
                                     lbl_805F13A8->GetTop()->Translate(offset);
                                 }
                                 player->unknown00 = *lbl_805F13A8->GetTop();

@@ -37,12 +37,12 @@ void fn_8000A800(const UnkCameraModePoints_8000AA70 *points, Vector3 *side, Vect
     Matrix34 roll;
     Vector3 upDirection(points->field_0x24);
     Vector3 forwardDirection(fn_8000A3BC(points));
-    fn_8040CE74(&forwardDirection);
-    Vector3 sideDirection(fn_8040CFB8(upDirection, forwardDirection));
+    forwardDirection.Normalize();
+    Vector3 sideDirection(Cross(upDirection, forwardDirection));
     /* The original computes the side direction twice. */
-    sideDirection = fn_8040CFB8(upDirection, forwardDirection);
-    fn_8040CE74(&sideDirection);
-    upDirection = fn_8040CFB8(forwardDirection, sideDirection);
+    sideDirection = Cross(upDirection, forwardDirection);
+    sideDirection.Normalize();
+    upDirection = Cross(forwardDirection, sideDirection);
 
     if (!fn_8000A950(points->field_0x18)) {
         fn_8000A2D4(points, &roll, &forwardDirection);
@@ -101,7 +101,7 @@ Matrix34 fn_8000A67C(const UnkCameraModePoints_8000AA70 *points) {
 
 UnkRotation3 fn_8000A610(const UnkCameraModePoints_8000AA70 *points) {
     Vector3 direction(fn_8000A3BC(points));
-    fn_8040CE74(&direction);
+    direction.Normalize();
     const Vector2 &angles = fn_8040F760(direction);
     return UnkRotation3(angles.x, angles.y, points->field_0x18);
 }
@@ -125,8 +125,8 @@ void fn_8000A544(UnkCameraModePoints_8000AA70 *points, const UnkCameraModePoints
 }
 
 void fn_8000A508(UnkCameraModePoints_8000AA70 *points, const Vector3 *offset) {
-    fn_8040CFF8(&points->m_start, offset);
-    fn_8040CFF8(&points->m_end, offset);
+    points->m_start += *offset;
+    points->m_end += *offset;
 }
 
 void fn_8000A4E0(UnkCameraModePoints_8000AA70 *points, const Vector3 &end) {
@@ -134,13 +134,13 @@ void fn_8000A4E0(UnkCameraModePoints_8000AA70 *points, const Vector3 &end) {
 }
 
 void fn_8000A49C(UnkCameraModePoints_8000AA70 *points, const Vector3 *direction) {
-    fn_8000A4E0(points, fn_8040CDD0(&points->m_start, direction));
+    fn_8000A4E0(points, points->m_start + *direction);
 }
 
 void fn_8000A430(UnkCameraModePoints_8000AA70 *points, float distance) {
     Vector3 direction(fn_8000A3BC(points));
-    fn_8040CE74(&direction);
-    fn_8040CE38(&direction, distance);
+    direction.Normalize();
+    direction *= distance;
     fn_8000A49C(points, &direction);
 }
 
@@ -149,17 +149,17 @@ void fn_8000A3F0(UnkCameraModePoints_8000AA70 *points, float angle) {
 }
 
 Vector3 fn_8000A3BC(const UnkCameraModePoints_8000AA70 *points) {
-    return fn_8040CD74(&points->m_end, &points->m_start);
+    return points->m_end - points->m_start;
 }
 
 void fn_8000A304(SonicteamUSA::System::Camera::CameraMode *mode, const UnkRotation3 *angles) {
-    float distance = fn_8040CF50(fn_8000A3BC(&mode->m_points));
+    float distance = fn_8000A3BC(&mode->m_points).Length();
     Vector3 direction(0.0f, 0.0f, -1.0f);
-    fn_8040CE38(&direction, distance);
-    direction = fn_8040D118(direction, angles->x);
-    direction = fn_8040D0AC(direction, angles->y);
-    fn_8000A588(&mode->m_points, mode->m_points.m_start,
-                fn_8040CDD0(&mode->m_points.m_start, &direction), angles->z);
+    direction *= distance;
+    direction = RotateX(direction, angles->x);
+    direction = RotateY(direction, angles->y);
+    fn_8000A588(&mode->m_points, mode->m_points.m_start, mode->m_points.m_start + direction,
+                angles->z);
 }
 
 void fn_8000A2D4(const UnkCameraModePoints_8000AA70 *points, Matrix34 *matrix,

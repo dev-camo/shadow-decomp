@@ -30,7 +30,7 @@ TVehicleCamera::TVehicleCamera(const Vector3 *position, const UnkRotation3 *rota
     m_target.m_position = position;
     m_target.m_rotation = rotation;
     m_target.m_offset = *offset;
-    m_distance = fn_8040CF50(*offset);
+    m_distance = offset->Length();
     m_first = true;
     m_collision = fn_801C6EB0();
 }
@@ -54,9 +54,9 @@ static float lbl_805E8528 = 0.025f;
 void TVehicleCamera::OnUpdate(CameraModeUser::UpdateEventArgs &args) {
     (void)args;
 
-    Vector3 offset(fn_8040D0AC(m_target.m_offset, m_target.m_rotation->y));
-    offset = fn_8040D118(offset, m_target.m_rotation->x);
-    offset = fn_8040D044(offset, m_target.m_rotation->z);
+    Vector3 offset(RotateY(m_target.m_offset, m_target.m_rotation->y));
+    offset = RotateX(offset, m_target.m_rotation->x);
+    offset = RotateZ(offset, m_target.m_rotation->z);
     Vector3 target(offset + *m_target.m_position);
 
     if (m_first) {
@@ -70,7 +70,7 @@ void TVehicleCamera::OnUpdate(CameraModeUser::UpdateEventArgs &args) {
         /* fn_8040CEE8 returns the zero vector for a direction shorter than 1e-6, which puts the
          * camera on the position itself. */
         Vector3 direction(moved - *m_target.m_position);
-        m_cameraPosition = *m_target.m_position + fn_8040CEE8(direction) * m_distance;
+        m_cameraPosition = *m_target.m_position + direction.Normalized() * m_distance;
     }
 
     m_camera->SetPoints(m_cameraPosition, *m_target.m_position);

@@ -111,7 +111,7 @@ void DebugMissionClearCollision::UpdateBody(float dt) {
     if (character.get() != 0) {
         Vector3 distance = character->m_position - m_charInfo->m_position;
 
-        if (fn_8040CF50(distance) < s_radius) {
+        if (distance.Length() < s_radius) {
             u32 type = m_params.type;
 
             if (type == 3) {

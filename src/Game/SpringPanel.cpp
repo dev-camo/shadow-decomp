@@ -107,7 +107,7 @@ static void fn_8015A260(boost::shared_ptr<CharInfo> hit, void *arg) {
     Vector3 direction(0.0f, 1.0f, 0.0f);
 
     direction = matrix * direction;
-    fn_8040CE38(&direction, speed);
+    direction *= speed;
 
     hit->fn_801DC980(new SetVelocityCommand(&direction, 4));
     hit->fn_801DC980(new Player::LaunchCommand(0, 4));
@@ -137,7 +137,7 @@ SpringPanel::SpringPanel(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(
     m_model->m_collisionCallback =
         ColliDetectCallback(boost::bind(&SpringPanel::OnCollision, this, _1));
 
-    fn_8040CE60(&m_position);
+    m_position.Clear();
     m_object = fn_801E72DC(0x400);
 
     ReadOwner(m_owner);

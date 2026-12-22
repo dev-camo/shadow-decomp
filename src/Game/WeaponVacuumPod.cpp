@@ -151,21 +151,20 @@ void VacuumPod::Update(float dt) {
             if (charInfo) {
                 if (charInfo->field_0x5C == 1) {
                     const Matrix34 *mat = fn_80063234(field_0x1C, 0);
-                    Vector3 toMuzzle = fn_8040CD74(&m_muzzlePos, &charInfo->m_position);
+                    Vector3 toMuzzle = m_muzzlePos - charInfo->m_position;
                     Vector3 parallel;
                     Vector3 perp;
                     fn_8040F990(&parallel, &perp, toMuzzle,
                                 mat->TransformDirection(Vector3(0.0f, 0.0f, 1.0f)));
-                    float dist = fn_8040CF50(parallel);
+                    float dist = parallel.Length();
                     if (dist < 4.0f) {
-                        charInfo->fn_801DC980(
-                            new DamageCommand(1.0f, fn_80016284(fn_8040CEE8(toMuzzle)), 4));
+                        charInfo->fn_801DC980(new DamageCommand(1.0f, -toMuzzle.Normalized(), 4));
                     } else {
                         float factor = 1.0f - dist / s_vacuumRadius;
                         factor = Clamp(factor, 0.0f, 1.0f);
                         factor = 500.0f * factor + 800.0f;
                         charInfo->fn_801DC980(
-                            new AccelerateCommand(fn_8040CEE8(toMuzzle) * factor, 4));
+                            new AccelerateCommand(toMuzzle.Normalized() * factor, 4));
                     }
                 } else {
                     boost::shared_ptr<WeaponVacuumBase> self =
