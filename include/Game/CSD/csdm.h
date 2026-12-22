@@ -192,9 +192,9 @@ class CNode : public CElementDataRef, public CNodeListenerSource, public CBase {
     u32 GetColor(int corner) const;
     s32 GetValue(int index) const;
 
-    /* The element's own value of a channel (or the channel's default when the element does not store
-     * one), which the accessors of CMotionPattern return when neither an override nor a computed
-     * value exists (name inferred). */
+    /* The element's own value of a channel (or the channel's default when the element does not
+     * store one), which the accessors of CMotionPattern return when neither an override nor a
+     * computed value exists (name inferred). */
     ChannelValue GetInitialValue(int channel) const;
 
     /* Sets the element's field_0x8 (placeholder name: DrawElement draws only elements where it is

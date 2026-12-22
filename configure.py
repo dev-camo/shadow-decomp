@@ -920,7 +920,12 @@ config.libs = [
             # .bss release policy. Source .data is 72 bytes against 16 with the extra RCObject and
             # CFunctorBase tables. Extra weak copies include the destructor retained in
             # csdmScene.cpp. Normal links use the original object.
-            Object(NonMatching, "Game/CSD/csdmMotionPattern.cpp", cflags=cflags_csd),
+            # Matching builds keep the original's read of an unset y value after a setter for x.
+            Object(
+                NonMatching,
+                "Game/CSD/csdmMotionPattern.cpp",
+                cflags=cflags_csd if config.non_matching else [*cflags_csd, "-DSHADOW_MATCHING"],
+            ),
             # 16 of 18 functions match in all regions. BuildTextEntry and InitPalette differ only
             # in the line of their allocation (442 and 234 in the original).
             #
