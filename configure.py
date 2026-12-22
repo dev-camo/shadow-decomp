@@ -949,9 +949,9 @@ config.libs = [
             # and, in three functions, 410 in the original).
             #
             # The scene map iterator's assignment operator (USA (GUPE8P) 0x8036D2F0) is missing,
-            # because here only csdmSceneList.cpp uses it. That points to a function that the linker
-            # removed from the game while it kept the weak functions that it used first. 39
-            # functions stand elsewhere in the object.
+            # because here only csdmSceneList.cpp uses it, and 13 functions stand elsewhere in the
+            # object. Both point to functions that the linker removed from the game while it kept
+            # the weak functions that they used first.
             #
             # Matching workaround: automatic inlining for this file. With noauto the erase functions
             # of the two multimaps (USA (GUPE8P) 0x8036ECF0 and 0x8036EE74) advance the iterator's
