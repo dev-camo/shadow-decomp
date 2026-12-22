@@ -154,8 +154,7 @@ RwUInt32 fn_8049D934(RxPipeline *pipeline) {
             RxClusterDefinition *clusterDef = nodeDef->io.clustersOfInterest[i].clusterDef;
 
             if (clusterDef == NULL) {
-                /* the original passes no cluster index with this error */
-                RWERRORCORE((E_RX_DEP_NULLCLUSTERDEF, node->nodeDef->name));
+                RWERRORCORE((E_RX_DEP_NULLCLUSTERDEF, node->nodeDef->name, i));
                 return E_RX_DEP_NULLCLUSTERDEF;
             }
             for (j = i + 1; j < nodeDef->io.numClustersOfInterest; j++) {
