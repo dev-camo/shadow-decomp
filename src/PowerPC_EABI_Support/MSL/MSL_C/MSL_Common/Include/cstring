@@ -30,6 +30,11 @@ size_t strlen(const char* str);
 #ifdef __cplusplus
 }
 
+/* C++98 21.4 overloads strchr: there is one function for const char* and one for char*. */
+inline char* strchr(char* str, int c) {
+    return strchr(static_cast<const char*>(str), c);
+}
+
 namespace std {
 using ::memcpy;
 using ::memset;

@@ -20,47 +20,68 @@ struct NameEntry {
 };
 CHECK_SIZEOF(Chao::CSD::NameEntry, 0x8);
 
-/* Two floats that travel together: a translation or a scale (name inferred). */
+/* Two floats that travel together: a position, a translation or a scale (name inferred). */
 struct Vector2 {
     /* 0x00 */ f32 x;
     /* 0x04 */ f32 y;
 };
 CHECK_SIZEOF(Chao::CSD::Vector2, 0x8);
 
+/* The value of a channel or of an animation key: an integer, four colour bytes or a float (the type
+ * depends on the channel; class and member names inferred). The constructor sets it to zero (USA
+ * (GUPE8P) 0x8035C5C0). Functions return it through memory, as the compiler does for a class with a
+ * constructor. An entry's override block is an array of these indexed by EntryChannel, with the
+ * layout of EntryChannels. */
+class ChannelValue {
+  public:
+    ChannelValue() : integer(0) {}
+
+    union {
+        s32 integer;
+        u32 bits;
+        f32 number;
+    };
+};
+CHECK_SIZEOF(Chao::CSD::ChannelValue, 0x4);
+
+/* A texture coordinate. */
+struct TexCoord {
+    /* 0x00 */ f32 u;
+    /* 0x04 */ f32 v;
+};
+CHECK_SIZEOF(Chao::CSD::TexCoord, 0x8);
+
 /* A quad corner: position, colour and texture coordinates. */
 struct Vertex {
-    /* 0x00 */ f32 x;
-    /* 0x04 */ f32 y;
+    /* 0x00 */ Vector2 position;
     /* 0x08 */ u32 color;
-    /* 0x0C */ f32 u;
-    /* 0x10 */ f32 v;
+    /* 0x0C */ TexCoord texCoord;
 };
 CHECK_SIZEOF(Chao::CSD::Vertex, 0x14);
 
 /* A quad corner without texture coordinates: the layout of the vertices of an entry whose textures
- * pointer is null (inferred from the 0xC stride the colour functions of csdLoader.cpp use when
+ * pointer is null (inferred from the 0xC stride SetEntryColors and TintEntryColors use when
  * textures is null). */
 struct PlainVertex {
-    /* 0x00 */ f32 x;
-    /* 0x04 */ f32 y;
+    /* 0x00 */ Vector2 position;
     /* 0x08 */ u32 color;
 };
 CHECK_SIZEOF(Chao::CSD::PlainVertex, 0xC);
 
 /* File data of one element of a scene layer. Type 0 and 1 elements are single quads, type 2
  * elements draw their text with a font. A type 1 element picks the texture region of its quad from
- * a table of patterns (names inferred from SetEntryPattern in csdLoader.cpp): the table has
+ * a table of patterns (names inferred from SetEntryPattern in fn_8035C5CC.cpp): the table has
  * patternCount glyph indices (-1 for none) into the scene's glyphs. The element's stored channel
- * values (names inferred from EvaluateChannels in csdLoader.cpp, which reads them through
+ * values (names inferred from EvaluateChannels in fn_8035C5CC.cpp, which reads them through
  * GetChannelValue) have one word for each set bit of channelMask, in channel order; when the mask
  * is full, EvaluateChannels indexes the 15 words by channel directly. */
 struct ElementData {
     /* 0x00 */ s32 field_0x0;
     /* 0x04 */ s32 type;
     /* 0x08 */ u32 field_0x8;
-    /* 0x0C */ f32 corners[4][2];
+    /* 0x0C */ Vector2 corners[4];
     /* 0x2C */ u32 channelMask;
-    /* 0x30 */ const u32 *channelValues;
+    /* 0x30 */ const ChannelValue *channelValues;
     /* 0x34 */ u32 flags;
     /* 0x38 */ u32 packed;
     /* 0x3C */ s32 patternCount;
@@ -68,22 +89,25 @@ struct ElementData {
     /* 0x44 */ const char *text;
     /* 0x48 */ const char *fontName;
     /* 0x4C */ f32 charSpacing;
-
-    /* Fields of the packed word (placeholder names: their meaning is unknown). SetEntryPattern
-     * swaps the u corners of a pattern when fn_80361708 is set and the v corners when
-     * fn_803616FC is set (a horizontal and a vertical flip, inferred). */
-    int fn_803616E4() const;
-    int fn_803616F0() const;
-    int fn_803616FC() const;
-    int fn_80361708() const;
-    int fn_80361714() const;
-    int fn_80361720() const;
-    int fn_8036172C() const;
 };
 /* Only the members up to 0x50 are known. */
 CHECK_SIZEOF(Chao::CSD::ElementData, 0x50);
 
-/* Bits of ElementData::flags that the update code of csdLoader.cpp tests (names inferred;
+/* Fields of an element's packed word (fn_803616E4.cpp; placeholder names). DrawQuadElement and
+ * DrawTextElement pass fn_803616F0 and fn_803616E4 to RenderState::SetAddressing, fn_80361714 to
+ * SetFilter, and choose the arguments of SetBlendMode and SetField0x24 by fn_8036172C and
+ * fn_80361720. SetEntryPattern swaps the u corners of a pattern when fn_80361708 is set and the v
+ * corners when fn_803616FC is set (a horizontal and a vertical flip, inferred). They are functions
+ * and not members: the Xbox version passes the element on the stack. */
+int fn_803616E4(const ElementData *element);
+int fn_803616F0(const ElementData *element);
+int fn_803616FC(const ElementData *element);
+int fn_80361708(const ElementData *element);
+int fn_80361714(const ElementData *element);
+int fn_80361720(const ElementData *element);
+int fn_8036172C(const ElementData *element);
+
+/* Bits of ElementData::flags that UpdateEntryTransform and csdLoader.cpp test (names inferred;
  * meanings that are not clear keep the value). The translation bits select which coordinates of
  * the entry's translation the matrix stack transforms, and the scale bits (ELEMENT_FLAG_0x400,
  * ELEMENT_FLAG_0x800) select how the entry's scale combines with its parent's. */
@@ -114,13 +138,6 @@ struct LayerData {
     /* 0x0C */ ElementLink *links;
 };
 CHECK_SIZEOF(Chao::CSD::LayerData, 0x10);
-
-/* A texture coordinate. */
-struct TexCoord {
-    /* 0x00 */ f32 u;
-    /* 0x04 */ f32 v;
-};
-CHECK_SIZEOF(Chao::CSD::TexCoord, 0x8);
 
 /* A texture region of a font glyph or of a pattern: texture index and the coordinates of two
  * opposite corners. */
@@ -214,7 +231,7 @@ struct MotionPaletteLayer;
 const int kEntryChannelCount = 15;
 
 /* The animated values of an entry, as named values and as words by channel number. The meanings
- * are inferred from how the update code of csdLoader.cpp uses them: the entry's matrix is built
+ * are inferred from how UpdateEntryTransform uses them: the entry's matrix is built
  * from the translation, rotation and scale, field_0x20 and field_0x24 follow hidden and tint,
  * and the pattern selects the texture region of a quad. */
 struct EntryChannelValues {
@@ -244,23 +261,13 @@ enum EntryChannel {
     CHANNEL_FIELD_0x30 = 12
 };
 
-/* A channel value as the word it is stored in (the type depends on the channel). An entry's
- * override block is an array of these indexed by EntryChannel, with the layout of
- * EntryChannels. */
-union ChannelWord {
-    s32 integer;
-    u32 bits;
-    f32 number;
-};
-CHECK_SIZEOF(Chao::CSD::ChannelWord, 0x4);
-
 union EntryChannels {
     EntryChannelValues named;
     u32 raw[kEntryChannelCount];
 };
 CHECK_SIZEOF(Chao::CSD::EntryChannels, 0x3C);
 
-/* Bits of MotionPaletteEntry::flags (names inferred from the update code of csdLoader.cpp). The
+/* Bits of MotionPaletteEntry::flags (names inferred from the update code of fn_8035C5CC.cpp). The
  * bit of each channel number (the low 15 bits) is set once the channel's value is final. */
 enum EntryFlags {
     ENTRY_TRANSFORM_CHANNELS = 0x3E, /* channels 1 to 5 */
@@ -301,7 +308,7 @@ struct MotionPaletteEntry {
     /* 0x6C */ f32 textWidth;
     /* 0x70 */ f32 charSpacing;
     /* 0x74 */ u32 overrideMask;
-    /* 0x78 */ ChannelWord *overrides;
+    /* 0x78 */ ChannelValue *overrides;
     /* 0x7C */ s32 flags;
     /* 0x80 */ MotionPaletteEntry *parent;
     /* 0x84 */ MotionPaletteLayer *layer;
@@ -330,7 +337,7 @@ CHECK_SIZEOF(Chao::CSD::MotionPaletteLayer, 0x10);
 
 /* A palette is allocated in one block: this header, its layers, then every layer's entries. The
  * values the palette was last updated with (frame, parent, motion and fonts) are kept to tell
- * what changed (names inferred from UpdatePalette in csdLoader.cpp). */
+ * what changed (names inferred from UpdatePalette in fn_8035C5CC.cpp). */
 struct MotionPalette {
     /* 0x00 */ s32 layerCount;
     /* 0x04 */ MotionPaletteLayer *layers;

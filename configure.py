@@ -729,50 +729,33 @@ config.libs = [
             # CTexListRW2 uses an existing texture dictionary. Six of seven functions match.
             # Assign differs only in the holder allocation line (277 vs 410).
             Object(NonMatching, "Game/CSD/fn_80364058.cpp", cflags=cflags_csd),
-            # The USA range 0x8035C5CC-0x8035F81C is the one gap between csdAccess and csdMatrix;
-            # its .rodata holds the file name string "csdLoader.cpp", which only
-            # ExtractFileParts uses (the __FILE__ of its allocations), so the other functions
-            # are in this unit because they share its address range. All 53 of its functions are
-            # sourced (the RCPtr<CTexList> members from 0x8035EC38 are template instances). The
-            # RenderState functions, ResolveProject, LoadProject, the Normalize* functions,
-            # FindSceneNameIndex, ApplyScreenAspect, DrawScene, DrawLayer, DrawElement,
-            # UnpackPatternBlend, PackPatternBlend, SplitFloat, SetEntryColors, TintEntryColors,
-            # HoldKeyValue, InterpolateLinear, InterpolateColor, TransformPoint, UpdatePalette,
-            # UpdateEntries, UpdateEntry, EvaluateChannels, UpdateEntryTransform, RCPtr::Reset
-            # and the constructor of its holder match (rodata operands and the holder's vtable
-            # compared by target). SwapBytes differs by the register of the loaded value in four
-            # instructions. InterpolateKeys differs in that the original saves its first
-            # argument to pass it again in the default case. InterpolateHermite differs in
-            # instruction order, registers and one extra address instruction in the original.
-            # ExtractFileParts has the original's 102 words and differs in 13: the original
-            # loads the file's first word after copying the six arguments to saved registers,
-            # where this build loads it after the first copy and interleaves the rest with the
-            # comparison (eight words), and the five allocation __LINE__ values (471, 480, 494,
-            # 504 and 512 in the original). DrawQuadElement has the original's 111 words and
-            # differs in 11 (the filter value and the value passed to SetField0x24 have each
-            # other's saved registers, and one load is placed differently). DrawTextElement (152
-            # words, the original's 165) copies the corners of a glyph without texture with a
-            # different address computation (the original multiplies the vertex index by the
-            # vertex size for the x and y of corners 1 to 3), plus register and scheduling
-            # differences. EvaluateTrack (168 words, the original's 187) calls PackPatternBlend
-            # in case 6 where the original expands it in place (and first copies the
-            # interpolated value to a second stack slot); outside case 6 it differs only in
-            # branch displacements, stack frame offsets (the original's frame is 16 bytes
-            # larger) and the register of one comparison operand. Counting differing words at
-            # the same position (and, in parentheses, the original's words outside the runs that
-            # still match once the instruction streams are aligned): SetEntryPattern (317 words,
-            # the original's 319) differs in 201 (105): the original copies the vertices that
-            # change layout word by word through integer registers and addresses some stores
-            # differently. The DeleteRelease RCPtr::Assign has the original 120-word size and
-            # differs only in the holder allocation line: 277 in csdRCObject.h versus native
-            # 410. Reset and the holder's constructor come after RenderState::End, as in the
-            # original; the out-of-line CMemoryAlloc::AllocObject that the holder allocation
-            # emits after them is a weak copy of a function the game has at 0x8003DF84.
-            # Additional weak copies include the CTexList holder and CFunctorBase destructors,
-            # the functor vtable, default RCPtr constructor, no-policy Assign, holder
-            # constructor, and RCPtr<CTexList> operator= (0x30) and counted-reference Assign
-            # (0x1AC). Source .data is 28 bytes; the original has none. Normal links use the
-            # original object.
+            # The code between csdAccess and csdMatrix (USA (GUPE8P) 0x8035C5CC-0x8035F81C) is six
+            # files. Only the name of the last one, csdLoader.cpp, is known, from its allocations.
+            # Two other builds show the boundaries. The E3 2005 prototype (G9SJ8P) expands calls of
+            # any depth within a file, but still calls TransformPoint, SwapBytes and the setters of
+            # RenderState from the neighbouring groups. The Xbox version has the same groups of
+            # functions in another link order.
+            #
+            # Matching workaround: automatic inlining for this file. The original expands
+            # SetEntryColors in UpdateEntry (126 words, 80 with noauto) and PackPatternBlend in
+            # EvaluateTrack (187 words, 170 with noauto). Revisit if the original flags are found.
+            Object(
+                Matching,
+                "Game/CSD/fn_8035C5CC.cpp",
+                cflags=[*cflags_csd, "-inline auto,level=1,deferred"],
+            ),
+            Object(Matching, "Game/CSD/fn_8035E528.cpp", cflags=cflags_csd),
+            Object(Matching, "Game/CSD/fn_8035E564.cpp", cflags=cflags_csd),
+            # 17 of 18 functions match in all regions. Assign passes 277 instead of 410 as the line
+            # of the holder allocation. Automatic inlining would expand Begin in Enter, which the
+            # original calls. The source also emits weak copies of AllocObject, FreeObject, five
+            # RCPtr<CTexList> members, the holder's constructor for the default policy and the
+            # holder and CFunctorBase destructors with their two tables (28 bytes of .data, where
+            # the original has none). Normal links use the original object.
+            Object(NonMatching, "Game/CSD/fn_8035EB70.cpp", cflags=cflags_csd),
+            Object(Matching, "Game/CSD/fn_8035F394.cpp", cflags=cflags_csd),
+            # Six of seven functions match in all regions. ExtractFileParts differs only in the
+            # lines of its five allocations (471, 480, 494, 504 and 512 in the original).
             Object(NonMatching, "Game/CSD/csdLoader.cpp", cflags=cflags_csd),
             Object(Matching, "Game/CSD/csdMatrix.cpp", cflags=cflags_csd),
             # Matching workaround: automatic inlining expands one level of the recursive
@@ -930,27 +913,29 @@ config.libs = [
             # no-policy Assign and holder constructors, plus their holder/CFunctorBase destructors
             # and tables. Source .data is 56 bytes; the original has none.
             Object(NonMatching, "Game/CSD/csdmMotionPalette.cpp", cflags=cflags_csd),
-            # CMotionPattern: 15 of 32 functions match in all regions. Thirteen differ only
-            # in allocation line numbers (one word each, two in UpdateTransform). Both holder
-            # Assign bodies pass line 277 instead of 410. GetTranslation and GetScale copy
-            # through float registers instead of integer registers (49 words instead of 45).
-            # The four strings match in order and offset. The split includes two trailing
-            # alignment bytes in .rodata and seven after the one-byte .bss release policy.
-            # Source .data is 72 bytes against 16 with the extra RCObject and CFunctorBase
-            # tables. Extra weak copies include the destructor retained in csdmScene.cpp.
-            # Normal links use the original object.
+            # CMotionPattern: 17 of 32 functions match in all regions. Thirteen differ only in
+            # allocation line numbers (one word each, two in UpdateTransform). Both holder Assign
+            # bodies pass line 277 instead of 410. The four strings match in order and offset. The
+            # split includes two trailing alignment bytes in .rodata and seven after the one-byte
+            # .bss release policy. Source .data is 72 bytes against 16 with the extra RCObject and
+            # CFunctorBase tables. Extra weak copies include the destructor retained in
+            # csdmScene.cpp. Normal links use the original object.
             Object(NonMatching, "Game/CSD/csdmMotionPattern.cpp", cflags=cflags_csd),
-            # All 25 functions and their owned data are represented. 23 of the 25 functions have
-            # identical instruction words and relocation targets; BuildTextEntry and InitPalette
-            # remain NonMatching. BuildTextEntry is 0x540 bytes versus 0x564, with 316 differing
-            # overlapping instruction words and nine unpaired native words. InitPalette is 0x190
-            # versus 0x19C, with 99 differing overlapping words and three unpaired native words.
-            # The differences include control/register choices, allocation lines and InitPalette's
-            # pooled read-only-data addressing. The original allocation lines are 442 and 234.
-            # The scoped recursive expansion keeps MarkMatrixUsers in its original position.
-            # Read-only data matches all 48 bytes; the three BSS words retain their offsets, with
-            # 12 source bytes versus the original 16-byte extent including trailing alignment.
-            Object(NonMatching, "Game/CSD/csdMotionPalette.cpp", cflags=cflags_csd),
+            # 16 of 18 functions match in all regions. BuildTextEntry and InitPalette differ only
+            # in the line of their allocation (442 and 234 in the original).
+            #
+            # Matching workaround: automatic inlining for this file. The original expands the
+            # recursion of MarkEntryDirty (0x98 bytes, 0x60 with noauto) and MarkMatrixUsers (0x1F0
+            # bytes, 0xD0 with noauto) once. Revisit if the original flags are found.
+            Object(
+                NonMatching,
+                "Game/CSD/csdMotionPalette.cpp",
+                cflags=[*cflags_csd, "-inline auto,level=1,deferred"],
+            ),
+            # The accessors of an element's packed word. They follow csdMotionPalette's functions in
+            # the Xbox version, too. As one file they could not: Visual C++ emits functions in
+            # source order, and this compiler's deferred inlining emits them in reverse.
+            Object(Matching, "Game/CSD/fn_803616E4.cpp", cflags=cflags_csd),
             # Scene objects, playback, node lookup and non-owning listeners. Of the 195 native
             # bodies, this source emits 167 identified counterparts. The 158 instruction-identical
             # bodies include two tree methods that call the key comparator instead of distinct
@@ -3322,14 +3307,21 @@ config.libs = [
             Object(Matching, "Game/BDHologram.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BDTrue.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/CSD/fn_8035BA0C.cpp", cflags=cflags_csd),
-            # 14/20 functions match in all regions. Five allocations pass lower __LINE__ values
-            # (one word each, originally 723, 965, 667, 773 and 1046). ResetEntry uses a pooled
-            # .rodata base for five floats instead of separate lis instructions (33 differing
-            # words, seven shorter). Keep the overlapping strcpy only in matching builds.
+            # 15 of 20 functions match in all regions. The other five differ only in the line of
+            # their allocation (667, 723, 773, 965 and 1046 in the original). Keep the overlapping
+            # strcpy only in matching builds.
+            #
+            # Matching workaround: automatic inlining for this file. The original expands the
+            # recursion of FindScene and FindFolderByName once. Revisit if the original flags are
+            # found.
             Object(
                 NonMatching,
                 "Game/CSD/csdAccess.cpp",
-                cflags=cflags_csd if config.non_matching else [*cflags_csd, "-DSHADOW_MATCHING"],
+                cflags=[
+                    *cflags_csd,
+                    "-inline auto,level=1,deferred",
+                    *([] if config.non_matching else ["-DSHADOW_MATCHING"]),
+                ],
             ),
             Object(Matching, "Game/CSD/fn_80360528.cpp", cflags=cflags_csd),
             # Current file system and its directory (original file name unknown).

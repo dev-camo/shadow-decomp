@@ -4,25 +4,19 @@
 #include "Game/CSD/csdAccess.h"
 #include "Game/CSD/Matrix.h"
 #include "Game/CSD/csdBase.h"
+/* Matching workaround: nothing here uses <cmath>, which the original probably included through one of
+ * its own headers. GC/2.7 shares one base address for a section's data only when the section's first
+ * object is not weak. The header's inline sqrtf has two weak constants, which come first in .rodata,
+ * so ResetEntry addresses each of its five floats separately. Revisit if the original header is
+ * known. */
+#include <cmath>
 #include <cstdlib>
 #include <cstring>
 
 namespace Chao {
 namespace CSD {
 
-/* The default value of a channel, an integer or a float (zero until SetUpChannelDefaults). */
-class ChannelValue {
-  public:
-    ChannelValue() : asInt(0) {}
-
-    union {
-        s32 asInt;
-        f32 asFloat;
-    };
-};
-
-CHECK_SIZEOF(ChannelValue, 0x4);
-
+/* The default values of the channels (zero until SetUpChannelDefaults). */
 static int s_defaultsReady;
 static ChannelValue s_defaults[kEntryChannelCount];
 
@@ -46,21 +40,21 @@ static inline void SetUpChannelDefaults() {
     if (s_defaultsReady) {
         return;
     }
-    s_defaults[0].asInt = 0;
-    s_defaults[1].asFloat = 0.0f;
-    s_defaults[2].asFloat = 0.0f;
-    s_defaults[3].asFloat = 0.0f;
-    s_defaults[4].asFloat = 1.0f;
-    s_defaults[5].asFloat = 1.0f;
-    s_defaults[6].asFloat = 0.0f;
-    s_defaults[7].asInt = -1;
-    s_defaults[8].asInt = -1;
-    s_defaults[9].asInt = -1;
-    s_defaults[10].asInt = -1;
-    s_defaults[11].asInt = -1;
-    s_defaults[12].asInt = 0;
-    s_defaults[13].asInt = 0;
-    s_defaults[14].asInt = 0;
+    s_defaults[0].integer = 0;
+    s_defaults[1].number = 0.0f;
+    s_defaults[2].number = 0.0f;
+    s_defaults[3].number = 0.0f;
+    s_defaults[4].number = 1.0f;
+    s_defaults[5].number = 1.0f;
+    s_defaults[6].number = 0.0f;
+    s_defaults[7].integer = -1;
+    s_defaults[8].integer = -1;
+    s_defaults[9].integer = -1;
+    s_defaults[10].integer = -1;
+    s_defaults[11].integer = -1;
+    s_defaults[12].integer = 0;
+    s_defaults[13].integer = 0;
+    s_defaults[14].integer = 0;
     s_defaultsReady = 1;
     for (int channel = 0; channel < kEntryChannelCount; channel++) {
         s_fullChannelMask |= 1 << channel;
@@ -102,15 +96,14 @@ static inline int FindStoredIndex(int channel, u32 channelMask) {
     return -1;
 }
 
-void GetChannelValue(u32 *value, int channel, u32 channelMask, const u32 *values) {
+ChannelValue GetChannelValue(int channel, u32 channelMask, const ChannelValue *values) {
     int index = FindStoredIndex(channel, channelMask);
 
     if (index < 0) {
         SetUpChannelDefaults();
-        *value = s_defaults[channel].asInt;
-        return;
+        return s_defaults[channel];
     }
-    *value = values[index];
+    return values[index];
 }
 
 static int CompareNodeNames(const void *a, const void *b) {
@@ -128,10 +121,10 @@ void ResetEntry(MotionPaletteEntry *entry) {
     SetMatrixIdentity(&entry->matrix);
     entry->field_0x24 = -1;
     EntryChannelValues &values = entry->channels.named;
+    values.tint = -1;
     values.scale.x = 1.0f;
     values.scale.y = 1.0f;
     values.pattern = -100000.0f;
-    values.tint = -1;
     values.colors[0] = values.colors[1] = values.colors[2] = values.colors[3] = -1;
     entry->textWidth = -1.0f;
     entry->charSpacing = -1000000.0f;
@@ -144,10 +137,6 @@ SceneData *GetSceneByName(const char *name, const Project *project, const char *
     return FindScene(name, project->root, foundName);
 }
 
-/* Matching workaround: the original expands the recursion of FindScene and FindFolderByName once
- * into the function and keeps the out-of-line copies, before their callers; inline declarations
- * emit them after. Revisit if the original's inline helpers are found. */
-#pragma auto_inline on
 static SceneData *FindScene(const char *name, const SceneFolder *folder, const char **foundName) {
     NameEntry key;
     key.name = name;
@@ -169,7 +158,6 @@ static SceneData *FindScene(const char *name, const SceneFolder *folder, const c
     }
     return NULL;
 }
-#pragma auto_inline reset
 
 const UnkNodeEntry_80366640 *FindNode(const char *name, const SceneData *scene) {
     UnkNodeEntry_80366640 key;
@@ -203,16 +191,17 @@ SceneData *GetSceneByPath(const char *path, const Project *project, const char *
     return scene;
 }
 
-/* Matching workaround: the original subtracts the pointers again for the terminator.
- * Default CSE reuses the length (seven words differ). Revisit if the original expression
- * or compiler settings become known. */
-#pragma opt_common_subs off
-static void CopyFirstComponent(char *buffer, const char *path) {
-    const char *separator = strchr(path, '/');
-    strncpy(buffer, path, separator - path);
+/* Copies the path up to its first '/'. The callers have checked that it has one. */
+static void CopyFirstComponent(char *buffer, char *path) {
+    /* Matching workaround: the original computes the length twice. MWCC does that when the two
+     * differences have different types, here through the pointer to const. With one type it keeps
+     * the first result (seven words differ). Revisit if the original expression is found. */
+    const char *component = path;
+    char *separator = strchr(path, '/');
+
+    strncpy(buffer, component, separator - component);
     buffer[separator - path] = '\0';
 }
-#pragma opt_common_subs reset
 
 /* Remove the first component and its slash. The original allocates and frees an unused
  * copy of the path and empties the path if that allocation fails. */
@@ -234,7 +223,7 @@ static void RemoveFirstComponent(char *path) {
     Free(copy);
 }
 
-static int HasSeparator(const char *path) {
+static int HasSeparator(char *path) {
     return strchr(path, '/') != NULL;
 }
 
@@ -291,7 +280,6 @@ SceneFolder *GetFolderByPath(const char *path, const Project *project) {
     return folder;
 }
 
-#pragma auto_inline on // Matching workaround: as for FindScene (once-expanded recursion)
 static SceneFolder *FindFolderByName(const char *name, const SceneFolder *folder) {
     NameEntry key;
     key.name = name;
@@ -310,7 +298,6 @@ static SceneFolder *FindFolderByName(const char *name, const SceneFolder *folder
     }
     return NULL;
 }
-#pragma auto_inline reset
 
 static SceneFolder *FindFolderByPath(char *path, const SceneFolder *folder) {
     if (HasSeparator(path)) {

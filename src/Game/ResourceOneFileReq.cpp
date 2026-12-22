@@ -484,7 +484,7 @@ bool ResourceOneFileReq::LoadFiles(UnkFile_8004CFB0 *file) {
             Chao::CSD::CProject *project = new Chao::CSD::CProject();
             void *buf = fn_8004C358(file, index, NULL, NULL);
             if (buf != NULL) {
-                project->Load(static_cast<const u32 *>(buf), entry->field_0x2C, NULL);
+                project->Load(buf, entry->field_0x2C, NULL);
                 fn_80049B34(buf);
             }
             field_0x14[i].data = project;

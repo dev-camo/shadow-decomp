@@ -3,9 +3,9 @@
  * (deferred inlining emits the last definition first). */
 #include <new>
 #include "Game/CSD/csdmNode.h"
+#include "Game/CSD/Animation.h"
 #include "Game/CSD/Screen.h"
 #include "Game/CSD/csdAccess.h"
-#include "Game/CSD/csdLoader.h"
 
 namespace Chao {
 namespace CSD {
@@ -92,14 +92,13 @@ void CNode::SetTranslation(f32 x, f32 y) {
     m_pattern->SetTranslation(x, y);
 }
 
-void fn_8036ADC0(ChannelWord *value, const CNode *node, int channel) {
-    const ElementData *element = node->m_element;
+ChannelValue CNode::GetInitialValue(int channel) const {
+    const ElementData *element = m_element;
 
     if (element->channelMask == GetFullChannelMask()) {
-        value->bits = element->channelValues[channel];
-    } else {
-        GetChannelValue(&value->bits, channel, element->channelMask, element->channelValues);
+        return element->channelValues[channel];
     }
+    return GetChannelValue(channel, element->channelMask, element->channelValues);
 }
 
 s32 CNode::GetHidden() const {
@@ -121,7 +120,7 @@ f32 CNode::GetRotation() const {
     return m_pattern->GetRotation();
 }
 
-/* A pattern index without blending: the packed value (csdLoader.h) has the index as both its
+/* A pattern index without blending: the packed value (Animation.h) has the index as both its
  * first and its second pattern. */
 void CNode::SetPattern(int pattern) {
     m_pattern->SetPattern(PackPatternBlend(pattern, pattern, 0.0f));

@@ -113,7 +113,7 @@ int CProject::LoadFile(const char *path) {
     if (size == 0) {
         return 0;
     }
-    u32 *file = static_cast<u32 *>(Alloc(size, __FILE__, __LINE__));
+    void *file = Alloc(size, __FILE__, __LINE__);
     ReadFile(file, path);
 
     void *projectPart;
@@ -172,7 +172,7 @@ void CFontListRef::Attach(const FontList *fonts, const RCPtr<unsigned char> &ref
     m_fonts = fonts;
 }
 
-int CProject::Load(const u32 *file, u32 size, const char *directory) {
+int CProject::Load(void *file, u32 size, const char *directory) {
     int result = 1;
     void *projectPart;
     void *texturePart;

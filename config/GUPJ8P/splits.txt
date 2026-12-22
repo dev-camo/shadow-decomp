@@ -6727,10 +6727,27 @@ Game/CSD/csdAccess.cpp:
 	.rodata     start:0x805134D8 end:0x80513500
 	.bss        start:0x80585ED8 end:0x80585F28
 
-Game/CSD/csdLoader.cpp:
-	.text       start:0x8035CC00 end:0x8035FE50
-	.rodata     start:0x80513500 end:0x80513588
+Game/CSD/fn_8035C5CC.cpp:
+	.text       start:0x8035CC00 end:0x8035EB5C
+	.rodata     start:0x80513500 end:0x80513548
+
+Game/CSD/fn_8035E528.cpp:
+	.text       start:0x8035EB5C end:0x8035EB98
+
+Game/CSD/fn_8035E564.cpp:
+	.text       start:0x8035EB98 end:0x8035F1A4
+
+Game/CSD/fn_8035EB70.cpp:
+	.text       start:0x8035F1A4 end:0x8035F9C8
+	.rodata     start:0x80513548 end:0x80513578
 	.bss        start:0x80585F28 end:0x80585F80
+
+Game/CSD/fn_8035F394.cpp:
+	.text       start:0x8035F9C8 end:0x8035FA10
+
+Game/CSD/csdLoader.cpp:
+	.text       start:0x8035FA10 end:0x8035FE50
+	.rodata     start:0x80513578 end:0x80513588
 
 Game/CSD/csdMatrix.cpp:
 	.text       start:0x8035FE50 end:0x80360B5C
@@ -6742,9 +6759,12 @@ Game/CSD/fn_80360528.cpp:
 	.bss        start:0x80585FB0 end:0x80585FB8
 
 Game/CSD/csdMotionPalette.cpp:
-	.text       start:0x80360C1C end:0x80361D6C
+	.text       start:0x80360C1C end:0x80361D18
 	.rodata     start:0x805135A8 end:0x805135D8
 	.bss        start:0x80585FB8 end:0x80585FC8
+
+Game/CSD/fn_803616E4.cpp:
+	.text       start:0x80361D18 end:0x80361D6C
 
 Game/CSD/fn_80361738.cpp:
 	.text       start:0x80361D6C end:0x80362058
