@@ -198,8 +198,8 @@ void GadgetModelInfo::fn_80163770(int worldIndex) {
 }
 
 /* Attaches each part whose entry has bit 0 of the word at 0x38 set to its parent: the frame with
- * the entry's parent frame id under the first part whose entry's name equals the entry's parent
- * name (behaviour from its body). */
+ * the entry's parent frame id under a part whose entry's name equals the entry's parent name. The
+ * first such part that has the frame is taken (behaviour from its body). */
 void GadgetModelInfo::fn_80163660() {
     for (std::list<UnkModelPartData>::iterator child = field_0x4C.begin();
          child != field_0x4C.end(); child++) {
@@ -211,8 +211,8 @@ void GadgetModelInfo::fn_80163660() {
                         fn_80038E84(parent->field_0x4, child->field_0x10->parentFrameId);
                     if (frame != 0) {
                         fn_80487348(frame, child->field_0x4);
+                        break;
                     }
-                    break;
                 }
             }
         }
@@ -445,8 +445,8 @@ void GadgetModelInfo::fn_80162EF4() {
          ++it) {
         if (!(it->field_0x1C & 2)) {
             fn_80415EA4(it->field_0x4.get());
-            it->field_0xC->fn_800159AC();
         }
+        it->field_0xC->fn_800159AC();
     }
     for (std::list<UnkModelPartData>::iterator it = field_0x4C.begin(); it != field_0x4C.end();
          ++it) {
