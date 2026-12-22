@@ -151,12 +151,12 @@ bool TPjsCsd::fn_8003F938(const char *name, const char *textures) {
 
 /* --- TPjsCsd --- */
 
-bool TPjsCsd::fn_8003E750(const void *data, u32 size) {
+bool TPjsCsd::fn_8003E750(void *data, u32 size) {
     if (m_project != NULL) {
         return false;
     }
     m_project = new CProject();
-    if (m_project->Load(static_cast<const u32 *>(data), size, NULL) == 0) {
+    if (m_project->Load(data, size, NULL) == 0) {
         fn_8003E490();
         return false;
     }

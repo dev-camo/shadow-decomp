@@ -192,6 +192,11 @@ class CNode : public CElementDataRef, public CNodeListenerSource, public CBase {
     u32 GetColor(int corner) const;
     s32 GetValue(int index) const;
 
+    /* The element's own value of a channel (or the channel's default when the element does not store
+     * one), which the accessors of CMotionPattern return when neither an override nor a computed
+     * value exists (name inferred). */
+    ChannelValue GetInitialValue(int channel) const;
+
     /* Sets the element's field_0x8 (placeholder name: DrawElement draws only elements where it is
      * nonzero). */
     void fn_8036AEE0(u32 value);
@@ -229,10 +234,6 @@ CHECK_OFFSETOF(Chao::CSD::CNode, m_channels, 0x40);
 CHECK_SIZEOF(Chao::CSD::CNode::CallbackList, 0xC);
 CHECK_SIZEOF(Chao::CSD::CNode::ChannelMap, 0x10);
 CHECK_SIZEOF(Chao::CSD::RCPtr<Chao::CSD::UnkNodePayload_80364C40>, 0x4);
-
-/* The defaults a node's element has for a channel, read when neither an override nor a computed
- * value exists (placeholder name: the function is in csdmNode.cpp). */
-void fn_8036ADC0(ChannelWord *value, const CNode *node, int channel);
 
 /* Returns a vector with components x and y (name inferred). CMotionPattern::GetTranslation
  * and CMotionPattern::GetScale use it to assemble their results. */
@@ -277,12 +278,12 @@ class CMotionPattern : public CMotionPatternRef, public CBase {
     void SetTranslation(f32 x, f32 y);
     void SetTranslateX(f32 x);
     void SetTranslateY(f32 y);
-    Vector2 GetTranslation();
+    Vector2 GetTranslation() const;
     void SetRotation(f32 rotation);
     f32 GetRotation() const;
     void SetScaleX(f32 scaleX);
     void SetScaleY(f32 scaleY);
-    Vector2 GetScale();
+    Vector2 GetScale() const;
     void SetPattern(f32 pattern);
     f32 GetPattern() const;
     void SetTint(const u32 &tint);

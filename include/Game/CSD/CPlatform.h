@@ -16,9 +16,9 @@ struct PlainVertex;
  * without the RW suffix. Three vtables are involved: this class's (0x8055FC10, every slot pure
  * except the destructor), CPlatformRW's (0x8055FBD8) and a class derived from it (0x8055FC70)
  * that supplies the slot CPlatformRW leaves pure. Unnamed slots keep the address of the
- * implementation in those vtables; the parameter lists of the slots called by csdLoader.cpp are
- * inferred from those calls. Deleting destructors free through CBase (the allocator's object
- * slot). */
+ * implementation in those vtables; the parameter lists of the slots called by RenderState and by
+ * the drawing functions (Draw.h) are inferred from those calls. Deleting destructors free through
+ * CBase (the allocator's object slot). */
 class CPlatform : public CBase {
   public:
     CPlatform() : m_beginCount(0) {}

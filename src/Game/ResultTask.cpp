@@ -636,7 +636,7 @@ void ResultTask::OnLoaded(UnkFileRequest_80045044 *request) {
         return;
     }
 
-    task->m_project.Load(static_cast<const u32 *>(request->data), request->field_0x8, 0);
+    task->m_project.Load(request->data, request->field_0x8, 0);
     fn_80049B34(request->data);
     RCPtr<CSceneList> scenes = task->m_project.fn_8036D598(0);
     if (scenes != RCPtr<CSceneList>(0)) {

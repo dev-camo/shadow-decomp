@@ -6,6 +6,9 @@
 #include "Game/CSD/Screen.h"
 #include "Game/CSD/csdAccess.h"
 #include "Game/CSD/csdBase.h"
+/* Matching workaround: <cmath> is included as in csdAccess.cpp. BuildTextEntry and InitPalette
+ * address each of their .rodata constants separately. */
+#include <cmath>
 #include <cstdlib>
 #include <cstring>
 
@@ -15,34 +18,6 @@ namespace CSD {
 static MatrixValue *s_pMatrixPool;
 static int s_matrixPoolSize;
 static int s_matrixPoolUsed;
-
-int ElementData::fn_8036172C() const {
-    return packed & 0xFF;
-}
-
-int ElementData::fn_80361720() const {
-    return (packed >> 8) & 3;
-}
-
-int ElementData::fn_80361714() const {
-    return (packed >> 12) & 3;
-}
-
-int ElementData::fn_80361708() const {
-    return (packed >> 10) & 1;
-}
-
-int ElementData::fn_803616FC() const {
-    return (packed >> 11) & 1;
-}
-
-int ElementData::fn_803616F0() const {
-    return (packed >> 16) & 3;
-}
-
-int ElementData::fn_803616E4() const {
-    return (packed >> 18) & 3;
-}
 
 static int CompareCharacterCode(const void *a, const void *b) {
     s32 codeA = static_cast<const FontCharacter *>(a)->code;
@@ -79,8 +54,8 @@ void InitPalette(MotionPalette *palette, const SceneData *scene, const FontList 
             ResetEntry(&palette->layers[i].entries[j]);
             palette->layers[i].entries[j].layer = &palette->layers[i];
         }
-        palette->layers[i].field_0x8 = 0;
         entryBase += scene->layers[i].elementCount;
+        palette->layers[i].field_0x8 = 0;
         palette->layers[i].palette = palette;
     }
 
@@ -172,16 +147,12 @@ static void BuildQuadEntry(MotionPaletteEntry *entry, const ElementData *element
     entry->quadCount = 1;
 
     Vertex *vertices = entry->vertices;
-    vertices[0].x = element->corners[0][0];
-    vertices[0].y = element->corners[0][1];
-    vertices[1].x = element->corners[1][0];
-    vertices[1].y = element->corners[1][1];
-    vertices[2].x = element->corners[2][0];
-    vertices[2].y = element->corners[2][1];
-    vertices[3].x = element->corners[3][0];
-    vertices[3].y = element->corners[3][1];
+    vertices[0].position = element->corners[0];
+    vertices[1].position = element->corners[1];
+    vertices[2].position = element->corners[2];
+    vertices[3].position = element->corners[3];
     for (int i = 0; i < 4; i++) {
-        ToScreenB(&vertices[i].x, &vertices[i].y);
+        ToScreenB(&vertices[i].position.x, &vertices[i].position.y);
     }
 
     entry->channels.named.pattern = -100000.0f;
@@ -192,19 +163,18 @@ static void BuildQuadEntry(MotionPaletteEntry *entry, const ElementData *element
 /* Shift JIS lead bytes: 0x81-0x9F and 0xE0-0xF5. */
 static inline int IsShiftJisLeadByte(u8 c) {
     u8 folded = c ^ 0x20;
-    return folded >= 0xA1 && folded <= 0xD5;
+    if (folded >= 0xA1 && folded <= 0xD5) {
+        return 1;
+    }
+    return 0;
 }
-
-/* Matching workaround: keep this function's literal addresses independent, as in the original.
- * The compiler otherwise pools 0.0f, -1000000.0f, 16.0f and the filename under one .rodata base.
- * InitPalette's original .bss accesses share a base at offsets 0/4/8, so file-level pooling
- * remains enabled. Why this function's .rodata is unpooled is unknown; revisit when the
- * original literal-access or inline-helper form is recovered. */
-#pragma pool_data off
 
 static void BuildTextEntry(MotionPaletteEntry *entry, const ElementData *element,
                            const SceneData *scene, const FontList *fonts) {
-    if (fonts == NULL || fonts->fonts == NULL) {
+    if (fonts == NULL) {
+        return;
+    }
+    if (fonts->fonts == NULL) {
         return;
     }
     if (entry->textures != NULL) {
@@ -228,7 +198,8 @@ static void BuildTextEntry(MotionPaletteEntry *entry, const ElementData *element
     if (entry->fontName != NULL) {
         fontName = entry->fontName;
     }
-    Font *font = &fonts->fonts[FindNameIndex(fonts->names, fonts->count, fontName)];
+    int fontIndex = FindNameIndex(fonts->names, fonts->count, fontName);
+    Font *font = &fonts->fonts[fontIndex];
     int length = strlen(text);
     if (length <= 0) {
         return;
@@ -242,8 +213,11 @@ static void BuildTextEntry(MotionPaletteEntry *entry, const ElementData *element
             spacing = entry->charSpacing;
         }
     }
-    f32 height = element->corners[1][1] - element->corners[0][1];
+
+    int i;
+    const u8 *source = reinterpret_cast<const u8 *>(text);
     f32 cursor = 0.0f;
+    f32 height = element->corners[1].y - element->corners[0].y;
     f32 glyphWidth = 16.0f;
     f32 glyphHeight = 16.0f;
     FromScreenB(&glyphWidth, &glyphHeight);
@@ -258,16 +232,17 @@ static void BuildTextEntry(MotionPaletteEntry *entry, const ElementData *element
 
     Vertex *vertices = entry->vertices;
     int quadCount = 0;
-    for (int i = 0; i < length; i++) {
-        u8 c = *text;
+    int vertex = 0; /* the quad's first vertex */
+    for (i = 0; i < length; i++) {
+        u8 c = *source;
         int code;
         if (IsShiftJisLeadByte(c)) {
-            code = (c << 8) | static_cast<u8>(*++text);
+            code = ((c << 8) & 0xFF00) | *++source;
             i++;
         } else {
             code = c;
         }
-        text++;
+        source++;
         FontCharacter key;
         key.code = code;
         key.glyph = -1;
@@ -276,80 +251,86 @@ static void BuildTextEntry(MotionPaletteEntry *entry, const ElementData *element
                                                  sizeof(FontCharacter), CompareCharacterCode));
         int glyph = found != NULL ? found->glyph : -1;
 
-        Vertex *quad = &vertices[quadCount * 4];
         if (glyph < 0) {
             /* No glyph: an untextured quad of the default size. */
             entry->textures[quadCount] = -1;
-            f32 left = element->corners[0][0] + cursor;
             f32 scale = glyphHeight / height;
-            quad[0].x = left;
-            quad[0].y = element->corners[0][1] * scale;
-            quad[0].color = entry->channels.named.colors[0];
-            quad[0].u = 0.0f;
-            quad[0].v = 0.0f;
-            quad[1].x = left;
-            quad[1].y = element->corners[1][1] * scale;
-            quad[1].color = entry->channels.named.colors[1];
-            quad[1].u = 0.0f;
-            quad[1].v = 0.0f;
-            quad[2].x = glyphWidth + left;
-            quad[2].y = element->corners[2][1] * scale;
-            quad[2].color = entry->channels.named.colors[2];
-            quad[2].u = 0.0f;
-            quad[2].v = 0.0f;
-            quad[3].x = glyphWidth + left;
-            quad[3].y = element->corners[3][1] * scale;
-            quad[3].color = entry->channels.named.colors[3];
-            quad[3].u = 0.0f;
-            quad[3].v = 0.0f;
+            vertices[vertex + 0].position.x = element->corners[0].x + cursor;
+            vertices[vertex + 0].position.y = element->corners[0].y * scale;
+            vertices[vertex + 0].color = entry->channels.named.colors[0];
+            vertices[vertex + 0].texCoord.u = 0.0f;
+            vertices[vertex + 0].texCoord.v = 0.0f;
+            vertices[vertex + 1].position.x = element->corners[0].x + cursor;
+            vertices[vertex + 1].position.y = element->corners[1].y * scale;
+            vertices[vertex + 1].color = entry->channels.named.colors[1];
+            vertices[vertex + 1].texCoord.u = 0.0f;
+            vertices[vertex + 1].texCoord.v = 0.0f;
+            vertices[vertex + 2].position.x = element->corners[0].x + cursor + glyphWidth;
+            vertices[vertex + 2].position.y = element->corners[2].y * scale;
+            vertices[vertex + 2].color = entry->channels.named.colors[2];
+            vertices[vertex + 2].texCoord.u = 0.0f;
+            vertices[vertex + 2].texCoord.v = 0.0f;
+            vertices[vertex + 3].position.x = element->corners[0].x + cursor + glyphWidth;
+            vertices[vertex + 3].position.y = element->corners[3].y * scale;
+            vertices[vertex + 3].color = entry->channels.named.colors[3];
+            vertices[vertex + 3].texCoord.u = 0.0f;
+            vertices[vertex + 3].texCoord.v = 0.0f;
             cursor += glyphWidth + spacing;
+            quadCount++;
+            vertex += 4;
         } else {
             GlyphData *data = &scene->glyphs[glyph];
             entry->textures[quadCount] = data->texture;
             TextureSize *size = &scene->textureSizes[data->texture];
-            f32 left = element->corners[0][0] + cursor;
-            f32 scale = size->height * (data->corner[1].v - data->corner[0].v) / height;
-            f32 right = size->width * (data->corner[1].u - data->corner[0].u) + left;
-            quad[0].x = left;
-            quad[0].y = element->corners[0][1] * scale;
-            quad[0].color = entry->channels.named.colors[0];
-            quad[0].u = data->corner[0].u;
-            quad[0].v = data->corner[0].v;
-            quad[1].x = left;
-            quad[1].y = element->corners[1][1] * scale;
-            quad[1].color = entry->channels.named.colors[1];
-            quad[1].u = data->corner[0].u;
-            quad[1].v = data->corner[1].v;
-            quad[2].x = right;
-            quad[2].y = element->corners[2][1] * scale;
-            quad[2].color = entry->channels.named.colors[2];
-            quad[2].u = data->corner[1].u;
-            quad[2].v = data->corner[0].v;
-            quad[3].x = right;
-            quad[3].y = element->corners[3][1] * scale;
-            quad[3].color = entry->channels.named.colors[3];
-            quad[3].u = data->corner[1].u;
-            quad[3].v = data->corner[1].v;
-            cursor += spacing + (quad[2].x - quad[0].x);
+            f32 characterWidth = size->width;
+            f32 characterHeight = size->height;
+            characterWidth *= data->corner[1].u - data->corner[0].u;
+            characterHeight *= data->corner[1].v - data->corner[0].v;
+            f32 scale = characterHeight / height;
+            vertices[vertex + 0].position.x = element->corners[0].x + cursor;
+            vertices[vertex + 0].position.y = element->corners[0].y * scale;
+            vertices[vertex + 0].color = entry->channels.named.colors[0];
+            vertices[vertex + 0].texCoord.u = data->corner[0].u;
+            vertices[vertex + 0].texCoord.v = data->corner[0].v;
+            vertices[vertex + 1].position.x = element->corners[0].x + cursor;
+            vertices[vertex + 1].position.y = element->corners[1].y * scale;
+            vertices[vertex + 1].color = entry->channels.named.colors[1];
+            vertices[vertex + 1].texCoord.u = data->corner[0].u;
+            vertices[vertex + 1].texCoord.v = data->corner[1].v;
+            vertices[vertex + 2].position.x = element->corners[0].x + cursor + characterWidth;
+            vertices[vertex + 2].position.y = element->corners[2].y * scale;
+            vertices[vertex + 2].color = entry->channels.named.colors[2];
+            vertices[vertex + 2].texCoord.u = data->corner[1].u;
+            vertices[vertex + 2].texCoord.v = data->corner[0].v;
+            vertices[vertex + 3].position.x = element->corners[0].x + cursor + characterWidth;
+            vertices[vertex + 3].position.y = element->corners[3].y * scale;
+            vertices[vertex + 3].color = entry->channels.named.colors[3];
+            vertices[vertex + 3].texCoord.u = data->corner[1].u;
+            vertices[vertex + 3].texCoord.v = data->corner[1].v;
+            cursor += spacing +
+                      (vertices[quadCount * 4 + 2].position.x - vertices[quadCount * 4].position.x);
+            quadCount++;
+            vertex += 4;
         }
-        quadCount++;
     }
     entry->quadCount = quadCount;
 
     /* Move the line to start at the element's left edge scaled by text width / element width. */
-    f32 textWidth = vertices[(quadCount - 1) * 4 + 2].x - vertices[0].x;
+    f32 textWidth = vertices[(quadCount - 1) * 4 + 2].position.x - vertices[0].position.x;
     f32 offset =
-        element->corners[0][0] * (textWidth / (element->corners[2][0] - element->corners[0][0])) -
-        vertices[0].x;
-    for (int q = 0; q < quadCount; q++) {
+        element->corners[0].x * (textWidth / (element->corners[2].x - element->corners[0].x)) -
+        vertices[0].position.x;
+    int quad;
+    int first = 0; /* the quad's first vertex */
+    for (quad = 0; quad < quadCount; quad++) {
         for (int k = 0; k < 4; k++) {
-            Vertex *vertex = &vertices[q * 4 + k];
-            vertex->x += offset;
-            ToScreenB(&vertex->x, &vertex->y);
-            entry->drawVertices[q * 4 + k].u = vertex->u;
-            entry->drawVertices[q * 4 + k].v = vertex->v;
-            entry->drawVertices[q * 4 + k].color = 0xFFFFFFFF;
+            vertices[first + k].position.x += offset;
+            ToScreenB(&vertices[first + k].position.x, &vertices[first + k].position.y);
+            entry->drawVertices[first + k].texCoord.u = vertices[first + k].texCoord.u;
+            entry->drawVertices[first + k].texCoord.v = vertices[first + k].texCoord.v;
+            entry->drawVertices[first + k].color = 0xFFFFFFFF;
         }
+        first += 4;
     }
 
     entry->textWidth = textWidth;
@@ -360,8 +341,6 @@ static void BuildTextEntry(MotionPaletteEntry *entry, const ElementData *element
     entry->flags &= ~ENTRY_COLOR_CHANNELS;
     entry->channels.named.tint = -1;
 }
-
-#pragma pool_data reset
 
 static void BuildEntries(MotionPaletteLayer *layer, int index, const LayerData *src,
                          MotionPaletteEntry *parent, const SceneData *scene,
@@ -435,12 +414,7 @@ void ReleaseEntry(MotionPaletteEntry *entry) {
 }
 
 /* Clears ENTRY_SUBTREE_SET of an entry and its ancestors and marks the root's layer
- * and palette for an update.
- *
- * Matching workaround: auto_inline expands the recursion once into the function, as the original
- * does (0x98 bytes; a plain definition gives a 0x60-byte copy), the same device as csdAccess.cpp.
- * Revisit if the original's inline helpers are found. */
-#pragma auto_inline on
+ * and palette for an update. */
 void MarkEntryDirty(MotionPaletteEntry *entry) {
     entry->flags &= ~ENTRY_SUBTREE_SET;
     if (entry->parent != NULL) {
@@ -452,7 +426,6 @@ void MarkEntryDirty(MotionPaletteEntry *entry) {
         layer->palette->field_0x30 = 1;
     }
 }
-#pragma auto_inline reset
 
 static void MarkLayerMatrixUsers(MotionPaletteLayer *layer, const LayerData *src);
 
@@ -495,12 +468,7 @@ static void MarkLayerMatrixUsers(MotionPaletteLayer *layer, const LayerData *src
 }
 
 /* Marks the entries that need extra matrices, and their ancestors, with a non-null sub0 so that
- * CountPaletteMatrices can size the pool.
- *
- * Matching workaround: auto_inline expands the recursion once and emits the out-of-line body
- * ahead of MarkLayerMatrixUsers, as in the original. The original is 0x1F0 bytes; a plain static
- * definition emits 0xD0. Revisit when the original's inline helpers are found. */
-#pragma auto_inline on
+ * CountPaletteMatrices can size the pool. */
 static void MarkMatrixUsers(MotionPaletteLayer *layer, int index, const LayerData *src,
                             MotionPaletteEntry *parent) {
     MotionPaletteEntry *entry = &layer->entries[index];
@@ -520,8 +488,6 @@ static void MarkMatrixUsers(MotionPaletteLayer *layer, int index, const LayerDat
         MarkMatrixUsers(layer, src->links[index].next, src, parent);
     }
 }
-
-#pragma auto_inline reset
 
 void SetMatrixPool(MatrixValue *pool, int count) {
     s_pMatrixPool = pool;

@@ -45,7 +45,7 @@ class TPjsCsd {
      * (data, size) with a null texture-directory path; when Load fails it calls fn_8003E490 and
      * returns false, otherwise it clears field_0x0 and field_0x50 and returns true (parameter and
      * result types inferred from the body and CsdOneShot::OnLoadComplete). */
-    bool fn_8003E750(const void *data, u32 size);
+    bool fn_8003E750(void *data, u32 size);
     /* Returns false at once when there is a project already. Otherwise creates the project and
      * loads the project file of that name (the name goes through fn_800423B8): when the load
      * fails it calls fn_8003E490 and returns false, otherwise it clears field_0x0 and field_0x50

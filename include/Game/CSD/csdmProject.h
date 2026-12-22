@@ -86,7 +86,7 @@ class CProject : public CResourceBase<Project>, public CBase {
      * project keeps the parts that ExtractFileParts copies out of them. Returns the texture
      * list's Load result when the file has textures and a texture list for their type exists,
      * otherwise 1. */
-    int Load(const u32 *file, u32 size, const char *directory);
+    int Load(void *file, u32 size, const char *directory);
 
     /* Takes the project data and the block that holds it: completes the data (NormalizeProject),
      * keeps the fonts as a CFontList for the scenes and sets them (name inferred). */

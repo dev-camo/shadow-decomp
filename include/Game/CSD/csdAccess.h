@@ -63,10 +63,10 @@ void ResetEntry(MotionPaletteEntry *entry);
 /* Animation values (the meaning is inferred) have up to 15 channels, and a block of them stores
  * values only for the channels of a bit mask. GetFullChannelMask is the mask of all channels (0
  * until the defaults of the channels have been set up, which ResetEntry does and GetChannelValue
- * does when it needs a default). GetChannelValue stores the raw value of a channel: the stored one
+ * does when it needs a default). GetChannelValue returns the value of a channel: the stored one
  * (values has one word for each channel of the mask, in channel order) or the channel's default. */
 u32 GetFullChannelMask();
-void GetChannelValue(u32 *value, int channel, u32 channelMask, const u32 *values);
+ChannelValue GetChannelValue(int channel, u32 channelMask, const ChannelValue *values);
 
 } // namespace CSD
 } // namespace Chao

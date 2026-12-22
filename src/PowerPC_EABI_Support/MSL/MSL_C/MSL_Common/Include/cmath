@@ -107,6 +107,33 @@ MSL_INLINE float log10f(float x) {
     return log10(x);
 }
 
+// Stores the integral part of x in *iptr and returns the fractional part (C99 7.12.6.12).
+MSL_INLINE float modff(float x, float* iptr) {
+    switch (fpclassify(x)) {
+        case FP_NAN:
+        case FP_ZERO:
+            *iptr = x;
+            return x;
+        case FP_INFINITE:
+            *iptr = x;
+            return 0.0f;
+        case FP_SUBNORMAL:
+            *iptr = 0.0f;
+            return x;
+        default: {
+            float truncated = (int)x;
+            float fraction = x - truncated;
+            // Values of 2^24 and more have no fractional part and may not fit an int.
+            if (*(int*)&fraction == 0 || (*(int*)&x & 0x7F800000) >= 0x4B800000) {
+                *iptr = x;
+                return 0.0f;
+            }
+            *iptr = (int)x;
+            return fraction;
+        }
+    }
+}
+
 MSL_INLINE float sqrtf(float mag) {
     static const double _half = 0.5;
     static const double _three = 3.0;

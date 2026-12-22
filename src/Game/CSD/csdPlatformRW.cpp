@@ -44,14 +44,14 @@ void CPlatformRW::DrawPrimitive2D(const Vertex *vertices, int vertexCount, const
     for (int i = 0; i < vertexCount; i++) {
         RwIm2DVertex &out = m_vertices[i];
         const Vertex &in = vertices[i];
-        out.x = in.x;
-        out.y = in.y;
+        out.x = in.position.x;
+        out.y = in.position.y;
         out.emissiveColor.red = in.color >> 24;
         out.emissiveColor.green = in.color >> 16;
         out.emissiveColor.blue = in.color >> 8;
         out.emissiveColor.alpha = in.color;
-        out.u = in.u;
-        out.v = in.v;
+        out.u = in.texCoord.u;
+        out.v = in.texCoord.v;
     }
     RwIm2DRenderPrimitive(rwPRIMTYPETRISTRIP, m_vertices, vertexCount);
 }
@@ -73,8 +73,8 @@ void CPlatformRW::fn_803630C8(const PlainVertex *vertices, int vertexCount, cons
     for (int i = 0; i < count; i++) {
         RwIm2DVertex &out = m_vertices[i];
         const PlainVertex &in = vertices[i];
-        out.x = in.x;
-        out.y = in.y;
+        out.x = in.position.x;
+        out.y = in.position.y;
         out.emissiveColor.red = in.color >> 24;
         out.emissiveColor.green = in.color >> 16;
         out.emissiveColor.blue = in.color >> 8;

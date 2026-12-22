@@ -1,14 +1,14 @@
 /* Rotation helpers (file name inferred). The startup routine constructs both zero vectors. */
-#include "Game/CSD/csdLoader.h"
 #include "Game/SharedConstants.h"
 #include "Game/fn_8040_vector_types.h"
+#include <cmath>
 
 Fn8040Vector2 lbl_805E07B0(0.0f, 0.0f);
 UnkRotation3 lbl_805E07B8(0.0f, 0.0f, 0.0f);
 
 extern "C" float fn_8040EA40(float value) {
     float integral;
-    return Chao::CSD::SplitFloat(&integral, value);
+    return modff(value, &integral);
 }
 
 float fn_8040E9D8(float angle) {

@@ -127,7 +127,7 @@ void Result2PAction::fn_8017458C() {
         RCPtr<CTexList> texList(Chao::CSD::CreateTexList(0x2E525754));
         texList.Get()->LoadInDirectory(m_texListData, m_texListSize, 0);
         m_project->SetTexList(texList);
-        m_project->Load(static_cast<const u32 *>(m_projectData), m_projectSize, 0);
+        m_project->Load(m_projectData, m_projectSize, 0);
         m_project->fn_8036D598(0);
         scene = m_project->GetScene("Result");
         scene.Get()->fn_803659DC(Chao::CSD::MOTION_END_PAUSE);

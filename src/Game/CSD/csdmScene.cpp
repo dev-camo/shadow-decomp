@@ -4,11 +4,16 @@
  * (deferred inlining emits the last definition first). The callback destructor's
  * placement is provisional.
  * Persistent listeners are non-owning; scene destruction only detaches them. */
+/* Matching workaround: <cmath> is included as in csdAccess.cpp. CScene::fn_80367500 addresses each
+ * of its .rodata constants separately. */
+#include <cmath>
 #include <new>
+#include "Game/CSD/Animation.h"
 #include "Game/CSD/CPlatform.h"
+#include "Game/CSD/Draw.h"
 #include "Game/CSD/csdmScene.h"
 #include "Game/CSD/Screen.h"
-#include "Game/CSD/csdLoader.h"
+#include "Game/CSD/csdAccess.h"
 
 namespace Chao {
 namespace CSD {
@@ -297,7 +302,7 @@ void CScene::fn_803669B8(f32 step) {
     for (node = m_nodes.begin(); node != m_nodes.end(); ++node) {
         node->second->fn_8036A728();
     }
-    UpdatePalette(m_palette->m_palette, m_scene, motion, m_frame, fonts, parent);
+    UpdatePalette(m_palette->m_palette, m_scene, motion, fonts, m_frame, parent);
 
     fn_80365478(&CSceneListener::fn_8036F970, this);
     for (CallbackList::iterator callback = m_afterUpdateCallbacks.begin();

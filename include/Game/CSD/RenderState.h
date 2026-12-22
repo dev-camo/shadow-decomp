@@ -9,7 +9,7 @@
 /* The library's cache of the renderer's state while it draws: a setting is stored here and
  * reaches the platform and the texture list only when the next quad is drawn, and only if
  * something changed since the last one. Class, member and function names are inferred from
- * how csdLoader.cpp uses it; members whose meaning is not clear keep their offset. */
+ * how fn_8035EB70.cpp uses it; members whose meaning is not clear keep their offset. */
 namespace Chao {
 namespace CSD {
 
