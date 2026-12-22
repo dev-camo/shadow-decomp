@@ -208,7 +208,7 @@ void WallHang::fn_80091528(CollisionEventArgs &event) {
     SonicteamUSA::System::Collision::CollisionResult *result = event.field_0x8;
     u32 attr = result->GetRangeFlags() & 0x0FFFFFFF;
     if (attr & lbl_805E4514) {
-        m_wallNormal = result->hit->GetFaceNormal();
+        m_wallNormal = result->GetHit()->GetFaceNormal();
         fn_800913C8(m_wallNormal);
         m_wallHitCount++;
     }

@@ -53,7 +53,8 @@ static const float s_unusedValue = UnkStartupFloat_800E2570(3.0f).value;
 /* The probe predicate of UpdateBeam: skips the gadget's own collision object, which the probe
  * passes as the context (name inferred). */
 static bool IsNotOwnColli(const UnkProbeFilterRecord *record) {
-    if (record->target != 0 && record->target == record->context) {
+    if (record->target != 0 &&
+        record->target == reinterpret_cast<CharaColliBase *>(record->context)) {
         return false;
     }
     return true;
@@ -304,10 +305,10 @@ void SetSecurityLaser::UpdateBeam() {
 
         if (colli.get() != 0) {
             CollisionResult *node = fn_80021E24(ProbeWorldSingleton::Instance(), &segment, 3, 8,
-                                                IsNotOwnColli, colli.get());
+                                                IsNotOwnColli, reinterpret_cast<std::intptr_t>(colli.get()));
 
             if (node != 0) {
-                Vector3 hitPosition = node->hit->GetPoint();
+                Vector3 hitPosition = node->GetHit()->GetPoint();
                 const Vector3 &difference = start - hitPosition;
                 m_beamLength = difference.Length();
                 end = hitPosition;

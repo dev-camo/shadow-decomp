@@ -11,7 +11,7 @@ extern "C" {
  * to fn_8026F204 and returns that function's byte result. predicate selects the collision objects
  * and receives context in its records; ElecSecurityCode passes its character info's velocity. */
 bool fn_8026EE9C(Vector3 *position, const Vector3 *start, Vector3 *velocity,
-                 UnkProbePredicate predicate, void *context, float radius);
+                 UnkProbePredicate predicate, std::intptr_t context, float radius);
 /* The correction for a list of hits, or the zero vector for a null or empty list (behaviour
  * inferred): the sum, over the hits whose fn_80099080 word is 1 and whose float at 0x10 of the
  * part at 0xC is negative, of the hit's vector at 0x20 times minus that float, plus the mean over
@@ -30,7 +30,7 @@ Vector3 fn_8026F0BC(Vector3 *velocity, const Vector3 *motion,
  * of that rest is below 0.0001. position receives where the sphere ends up and motion how far it
  * came; the result is the flag that fn_8026F0BC sets. */
 bool fn_8026F204(Vector3 *velocity, Vector3 *position, Vector3 *motion, UnkProbePredicate predicate,
-                 void *context, float radius);
+                 std::intptr_t context, float radius);
 }
 
 #endif

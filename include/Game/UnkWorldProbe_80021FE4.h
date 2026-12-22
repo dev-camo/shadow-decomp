@@ -8,6 +8,7 @@
 #include "Game/fn_8040_vector_types.h"
 #include "boost/weak_ptr.hpp"
 #include "rw/rwcore.h"
+#include <cstdint>
 #include <dolphin/types.h>
 #include <list>
 #include "layout_check.h"
@@ -48,7 +49,7 @@ struct UnkProbeFilterRecord {
     /* 0x04 */ SonicteamUSA::System::Range::RangeBase *field_0x4;
     /* 0x08 */ SonicteamUSA::System::CharaColli::CharaColliBase *target;
     /* 0x0C */ u32 flags;
-    /* 0x10 */ void *context;
+    /* 0x10 */ std::intptr_t context;
 };
 CHECK_SIZEOF(UnkProbeFilterRecord, 0x14);
 typedef bool (*UnkProbePredicate)(const UnkProbeFilterRecord *record);
@@ -255,6 +256,12 @@ struct CollisionResult {
      * pointer (0x800265A4). */
     ~CollisionResult();
 
+    /* The point of contact, or 0 (name inferred). The GameCube releases expand this function
+     * everywhere; the PS2 release calls it at SLUS-21261 0x2E1150, among others in
+     * Game/GadgetCrash3D.cpp. */
+    UnkProbeHit_8001E9BC *GetHit() const {
+        return hit;
+    }
     /* The object that was hit (name inferred; USA (GUPE8P) 0x800587A0). */
     boost::weak_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> GetTarget() const {
         return target;
@@ -455,18 +462,18 @@ extern "C" {
  * the world's collision tests (behaviour inferred). */
 SonicteamUSA::System::Collision::CollisionResultList *
 fn_80021FE4(UnkWorld_80020D40 *world, const Sonicteam::System::Geometry::Line *segment, int flags,
-            int arg3, UnkProbePredicate predicate, void *context);
+            int arg3, UnkProbePredicate predicate, std::intptr_t context);
 /* Tests the segment like fn_80021FE4 but keeps only one newly allocated node: each hit replaces
  * the previous one and shortens the segment to its point, so the result is the hit nearest to the
  * segment's start, or null (behaviour inferred from its body). */
 SonicteamUSA::System::Collision::CollisionResult *
 fn_80021E24(UnkWorld_80020D40 *world, const Sonicteam::System::Geometry::Line *segment, int flags,
-            int arg3, UnkProbePredicate predicate, void *context);
+            int arg3, UnkProbePredicate predicate, std::intptr_t context);
 
 /* Collects sphere hits; negativeHits optionally receives negative-distance hits (inferred). */
 SonicteamUSA::System::Collision::CollisionResultList *
 fn_80021CA4(UnkWorld_80020D40 *world, const UnkSphere_80021C04 *sphere, int flags, int arg3,
-            UnkProbePredicate predicate, void *context,
+            UnkProbePredicate predicate, std::intptr_t context,
             SonicteamUSA::System::Collision::CollisionResultList *negativeHits);
 /* Collects the hits of the sphere moved along motion (behaviour inferred): bits 0 and 1 of flags
  * select its two tests. Bit 0 runs a loop over 0xA8 entries that passes arg5 and !arg8 to
@@ -477,7 +484,7 @@ fn_80021CA4(UnkWorld_80020D40 *world, const UnkSphere_80021C04 *sphere, int flag
 SonicteamUSA::System::Collision::CollisionResultList *
 fn_80021934(UnkWorld_80020D40 *world, const UnkSphere_80021C04 *sphere, Vector3 *motion, int flags,
             int arg4, SonicteamUSA::System::Collision::CollisionResultList *arg5,
-            UnkProbePredicate predicate, void *context, bool arg8);
+            UnkProbePredicate predicate, std::intptr_t context, bool arg8);
 void fn_8001E9F8(SonicteamUSA::System::Collision::CollisionResultList *hits);
 /* A plane that the two triangle tests check a triangle against (placeholder names; layout from
  * fn_80024AC8, which reads the point at 0x8 and the normal at 0x14 of each list node, after the

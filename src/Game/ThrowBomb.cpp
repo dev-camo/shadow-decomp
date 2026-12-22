@@ -262,7 +262,7 @@ static void fn_80209698(VacuumCommand *command, const boost::weak_ptr<ThrowBombI
 /* The predicate of the bomb's collision tests (name inferred): rejects the bomb's own collision
  * object (the context) and the records with flags 0x140000. */
 static bool IsBombTarget(const UnkProbeFilterRecord *record) {
-    if (record->target != 0 && record->target == static_cast<CharaColliBase *>(record->context)) {
+    if (record->target != 0 && record->target == reinterpret_cast<CharaColliBase *>(record->context)) {
         return false;
     }
     if (record->flags & 0x140000) {
@@ -472,7 +472,7 @@ void ThrowBombImpl::UpdateContacts() {
     UnkSphere_80021C04 sphere(&m_charInfo->m_position, s_radius);
 
     m_contacts =
-        fn_80021CA4(ProbeWorldSingleton::Instance(), &sphere, 2, 1, IsBombTarget, m_colli.get(), 0);
+        fn_80021CA4(ProbeWorldSingleton::Instance(), &sphere, 2, 1, IsBombTarget, reinterpret_cast<std::intptr_t>(m_colli.get()), 0);
 }
 
 void ThrowBombImpl::fn_8020BFBC(const UnkParams_80145B58 *params) {
@@ -532,7 +532,7 @@ void ThrowBombImpl::Sweep(float dt) {
     for (int i = 0; i < s_maxSteps; i++) {
         Vector3 previousMotion = motion;
         list = fn_80021934(ProbeWorldSingleton::Instance(), &sphere, &motion, 3, 1, m_contacts,
-                           IsBombTarget, m_colli.get(), true);
+                           IsBombTarget, reinterpret_cast<std::intptr_t>(m_colli.get()), true);
 
         if (list == 0) {
             break;
@@ -540,7 +540,7 @@ void ThrowBombImpl::Sweep(float dt) {
 
         /* Unchecked: a returned list must have a first record. */
         UnkProbeIterator_80027374 first(list->fn_8001EE04());
-        UnkProbeHit_8001E9BC *hit = (*first)->hit;
+        UnkProbeHit_8001E9BC *hit = (*first)->GetHit();
 
         if (hit != 0) {
             Vector3 normal = hit->GetFaceNormal();

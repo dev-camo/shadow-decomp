@@ -29,7 +29,7 @@ unsigned int fn_801A609C(const Vector3 *position, float *height, Vector3 *normal
     if (hits != 0 && hits->Size() > 0) {
         for (UnkProbeIterator_80027374 it(hits->fn_8001EE04()); it != hits->fn_8001EDEC();
              ++it) {
-            hit = it.node->hit;
+            hit = it.node->GetHit();
             if (hit != 0 && hit->GetKind() != 3) {
                 if (height != 0) {
                     *height = hit->GetPoint().y;
@@ -64,7 +64,7 @@ void Unk801A5E50::fn_801A5EA8(const Vector3 &position) {
         fn_8001E9F8(hits);
         for (UnkProbeIterator_80027374 it(hits->fn_8001EE04()); it != hits->fn_8001EDEC();
              ++it) {
-            hit = it.node->hit;
+            hit = it.node->GetHit();
             if (hit != 0) {
                 Vector3 normal = hit->GetFaceNormal();
                 if (normal.y < 0.5f) {

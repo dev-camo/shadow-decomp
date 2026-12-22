@@ -14,9 +14,9 @@ bool fn_8015D61C(Vector3 *hit, const Vector3 &start, const Vector3 &end) {
     Line segment(start, end);
     CollisionResult *node = fn_80021E24(ProbeWorldSingleton::Instance(), &segment, 1, 8, 0, 0);
     if (node != NULL) {
-        if (node->hit != NULL) {
+        if (node->GetHit() != NULL) {
             if (hit != NULL) {
-                *hit = node->hit->GetPoint();
+                *hit = node->GetHit()->GetPoint();
             }
             found = true;
         }

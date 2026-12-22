@@ -7,7 +7,7 @@
 using SonicteamUSA::System::Collision::CollisionResultList;
 
 bool fn_8026F204(Vector3 *velocity, Vector3 *position, Vector3 *motion, UnkProbePredicate predicate,
-                 void *context, float radius) {
+                 std::intptr_t context, float radius) {
     bool blocked = false;
     UnkWorld_80020D40 *world = ProbeWorldSingleton::Instance();
     CollisionResultList *hits = 0;
@@ -69,7 +69,7 @@ Vector3 fn_8026F0BC(Vector3 *velocity, const Vector3 *motion, CollisionResultLis
 
     for (iterator = hits->fn_8001EE04(); iterator != hits->fn_8001EDEC();
          iterator++) {
-        Vector3 normal(iterator.node->hit->GetNormal());
+        Vector3 normal(iterator.node->GetHit()->GetNormal());
         float motionAlong = Dot(result, normal);
         float velocityAlong = Dot(*velocity, normal);
 
@@ -94,7 +94,7 @@ Vector3 fn_8026EF38(CollisionResultList *hits) {
 
     for (iterator = hits->fn_8001EE04(); iterator != hits->fn_8001EDEC();
          iterator++) {
-        UnkProbeHit_8001E9BC *hit = iterator.node->hit;
+        UnkProbeHit_8001E9BC *hit = iterator.node->GetHit();
         const UnkProbeHitPart_8001E9E8 *part = &hit->m_info;
         Vector3 normal(hit->GetNormal());
 
@@ -109,7 +109,7 @@ Vector3 fn_8026EF38(CollisionResultList *hits) {
 }
 
 bool fn_8026EE9C(Vector3 *position, const Vector3 *start, Vector3 *velocity,
-                 UnkProbePredicate predicate, void *context, float radius) {
+                 UnkProbePredicate predicate, std::intptr_t context, float radius) {
     Vector3 current(*start);
     Vector3 motion = *position - *start;
     bool result = fn_8026F204(velocity, &current, &motion, predicate, context, radius);

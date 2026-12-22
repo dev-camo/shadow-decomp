@@ -938,8 +938,8 @@ void EggMecaCtrlUnit_Laser::fn_802A2830(bool attack) {
             if (blocked) {
                 hits->fn_80026AAC(it);
             } else if ((*it)->fn_800F8E88()) {
-                if ((*it)->hit != 0) {
-                    m_end = (*it)->hit->GetPoint();
+                if ((*it)->GetHit() != 0) {
+                    m_end = (*it)->GetHit()->GetPoint();
                 }
                 blocked = true;
             }

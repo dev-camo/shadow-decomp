@@ -65,7 +65,7 @@ extern "C" boost::weak_ptr<CharaColliAttack> fn_8005AFC0(CharaColliBaseCharInfo 
 /* Unchecked contract: record->context is passed as an int * pointing to the owner id to ignore
  * (or -1 to accept all owners). */
 extern "C" bool fn_8005B5A0(const UnkProbeFilterRecord *record) {
-    int *ownerId = static_cast<int *>(record->context);
+    int *ownerId = reinterpret_cast<int *>(record->context);
     if ((record->flags & 0xC0018) != 0) {
         return false;
     }
@@ -104,13 +104,13 @@ extern "C" UnkResult_80051B58 fn_8005B2F0(int arg0, const Vector3 *start, const 
     int context = -1;
     context = ownerId;
     CollisionResultList *hits =
-        fn_80021FE4(ProbeWorldSingleton::Instance(), &segment, 3, arg0, fn_8005B5A0, &context);
+        fn_80021FE4(ProbeWorldSingleton::Instance(), &segment, 3, arg0, fn_8005B5A0, reinterpret_cast<std::intptr_t>(&context));
     if (hits != 0) {
         UnkResult_80051B58 result(false);
         for (UnkProbeIterator_80027374 it(hits->fn_8001EE04()); it != hits->fn_8001EDEC();
              it++) {
             CollisionResult *node = *it;
-            UnkProbeHit_8001E9BC *hit = node->hit;
+            UnkProbeHit_8001E9BC *hit = node->GetHit();
             result.field_0x0 = hit->GetPoint();
             result.field_0xC = hit->GetNormal();
             result.field_0x18 = *end - *start;
@@ -156,13 +156,13 @@ extern "C" UnkResult_80051B58 fn_8005AFE4(int arg0, const Vector3 *start, const 
         context = attack->m_owner.lock()->field_0x54;
     }
     CollisionResultList *hits =
-        fn_80021FE4(ProbeWorldSingleton::Instance(), &segment, 3, arg0, fn_8005B5A0, &context);
+        fn_80021FE4(ProbeWorldSingleton::Instance(), &segment, 3, arg0, fn_8005B5A0, reinterpret_cast<std::intptr_t>(&context));
     if (hits != 0) {
         UnkResult_80051B58 result(false);
         for (UnkProbeIterator_80027374 it(hits->fn_8001EE04()); it != hits->fn_8001EDEC();
              it++) {
             CollisionResult *node = *it;
-            UnkProbeHit_8001E9BC *hit = node->hit;
+            UnkProbeHit_8001E9BC *hit = node->GetHit();
             result.field_0x0 = hit->GetPoint();
             result.field_0xC = hit->GetNormal();
             result.field_0x18 = *end - *start;
@@ -197,13 +197,13 @@ extern "C" UnkResult_80051B58 fn_8005A9D0(int arg0, const Vector3 *start, const 
     }
     UnkWorld_80020D40 *probeWorld = ProbeWorldSingleton::Instance();
     UnkWorld_80021B08 *colliWorld = WorldSingleton::Instance();
-    CollisionResultList *hits = fn_80021FE4(probeWorld, &segment, 3, arg0, fn_8005B5A0, &context);
+    CollisionResultList *hits = fn_80021FE4(probeWorld, &segment, 3, arg0, fn_8005B5A0, reinterpret_cast<std::intptr_t>(&context));
     if (hits != 0) {
         UnkResult_80051B58 result(false);
         for (UnkProbeIterator_80027374 it(hits->fn_8001EE04()); it != hits->fn_8001EDEC();
              it++) {
             CollisionResult *node = *it;
-            UnkProbeHit_8001E9BC *hit = node->hit;
+            UnkProbeHit_8001E9BC *hit = node->GetHit();
             boost::shared_ptr<CharInfo> hitCharInfo;
             result.field_0x35 = 1;
             boost::shared_ptr<CharaColliBase> colliBase = node->GetTarget().lock();
