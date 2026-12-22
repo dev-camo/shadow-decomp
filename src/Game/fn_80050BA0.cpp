@@ -58,7 +58,7 @@ void fn_80050E64(void *mem) {
     }
 }
 
-void *fn_80050DFC(RwUInt32 size, RwUInt32 hint) {
+void *fn_80050DFC(size_t size, RwUInt32 hint) {
     (void)hint;
     if (size == 0) {
         return 0;
@@ -77,8 +77,8 @@ void *fn_80050DFC(RwUInt32 size, RwUInt32 hint) {
     return mem;
 }
 
-void *fn_80050D7C(RwUInt32 count, RwUInt32 size, RwUInt32 hint) {
-    RwUInt32 total = count * size;
+void *fn_80050D7C(size_t count, size_t size, RwUInt32 hint) {
+    size_t total = count * size;
     void *mem = fn_80050DFC(total, hint);
     if (mem != 0) {
         memset(mem, 0, total);
@@ -86,7 +86,7 @@ void *fn_80050D7C(RwUInt32 count, RwUInt32 size, RwUInt32 hint) {
     return mem;
 }
 
-void *fn_80050C44(void *mem, RwUInt32 newSize, RwUInt32 hint) {
+void *fn_80050C44(void *mem, size_t newSize, RwUInt32 hint) {
     if (newSize == 0) {
         fn_80050E64(mem);
         return 0;

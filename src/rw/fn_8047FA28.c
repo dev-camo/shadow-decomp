@@ -17,6 +17,9 @@
 #define rwFREELISTFREELISTENTRIES 16
 #define rwFREELISTFREELISTALIGNMENT 32
 
+/* value rounded up to a multiple of alignment, which is a power of two */
+#define rwFREELISTALIGN(value, alignment) (((value) + ((alignment) - 1)) & ~((alignment) - 1))
+
 /* A block's bitmap follows its link */
 #define rwFREELISTBLOCKBITMAP(block) ((RwUInt8 *)(block) + sizeof(RwLLLink))
 
@@ -40,7 +43,6 @@ void fn_8047FA28(RwBool preallocate) {
 RwFreeList *fn_8047FA30(RwUInt32 entrySize, RwUInt32 entriesPerBlock, RwUInt32 alignment,
                         RwUInt32 numBlocksToPreallocate, RwFreeList *freeList, RwUInt32 hint) {
     RwUInt32 heapSize;
-    RwUInt32 blockSize;
     RwUInt32 alignedSize;
 
     if (!lbl_805EDEA0) {
@@ -64,17 +66,19 @@ RwFreeList *fn_8047FA30(RwUInt32 entrySize, RwUInt32 entriesPerBlock, RwUInt32 a
         freeList->flags = rwFREELISTFLAG_STATIC | rwFREELISTFLAG_FREEBLOCKS;
     }
 
-    alignedSize = (entrySize + (alignment - 1)) & ~(alignment - 1);
-    heapSize = (entriesPerBlock + 7) >> 3;
+    alignedSize = rwFREELISTALIGN(entrySize, alignment);
+    /* a bit per entry, in whole bytes */
+    heapSize = rwFREELISTALIGN(entriesPerBlock, 8);
+    heapSize >>= 3;
     freeList->entrySize = alignedSize;
     freeList->entriesPerBlock = entriesPerBlock;
     freeList->alignment = alignment;
     freeList->heapSize = heapSize;
     rwLinkListInitialize(&freeList->blockList);
 
-    blockSize = sizeof(RwLLLink) + heapSize + entriesPerBlock * alignedSize + alignment - 1;
     while (numBlocksToPreallocate != 0) {
-        RwLLLink *block = RwMalloc(blockSize, hint);
+        RwLLLink *block = RwMalloc(
+            sizeof(RwLLLink) + heapSize + entriesPerBlock * alignedSize + alignment - 1, hint);
 
         if (block == NULL) {
             fn_8047FC24(freeList);
@@ -307,15 +311,15 @@ RwFreeList *fn_804800DC(RwFreeList *freeList, void (*callBack)(void *mem, void *
     return freeList;
 }
 
-void *fn_80480214(RwUInt32 size, RwUInt32 hint) {
+void *fn_80480214(size_t size, RwUInt32 hint) {
     return malloc(size);
 }
 
-void *fn_80480234(void *mem, RwUInt32 newSize, RwUInt32 hint) {
+void *fn_80480234(void *mem, size_t newSize, RwUInt32 hint) {
     return realloc(mem, newSize);
 }
 
-void *fn_80480254(RwUInt32 numObj, RwUInt32 sizeObj, RwUInt32 hint) {
+void *fn_80480254(size_t numObj, size_t sizeObj, RwUInt32 hint) {
     return calloc(numObj, sizeObj);
 }
 
