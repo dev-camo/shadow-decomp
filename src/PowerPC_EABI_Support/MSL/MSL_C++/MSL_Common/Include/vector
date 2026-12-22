@@ -463,9 +463,10 @@ void __vector_imp<T, Allocator>::insert(iterator position, size_type n, const va
         iterator old_end = end();
         size_type elems_after = old_end - position;
         const value_type *value = &x;
-        /* When x lies in the part of the tail that moves past old_end, read it n elements
-         * further up. */
-        if (old_end - (elems_after - n) <= value && value < old_end) {
+        /* The tail moves to position + n, which can be past old_end. If the move overwrites
+         * x, read it from its new position. */
+        iterator destination = old_end - (ptrdiff_t(elems_after) - ptrdiff_t(n));
+        if (destination <= value && value < old_end) {
             value += n;
         }
         if (elems_after != 0) {
