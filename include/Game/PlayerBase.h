@@ -253,8 +253,8 @@ CHECK_SIZEOF(PlayerObject, 0x68);
  * character info they act on to it. Few members are mapped: the flags at 0xA0 and 0xA4, the
  * three-word bit set at 0xA8 (the TornadoCollision gadget tests bit 0x14), the vectors at
  * 0xB8, 0xDC and 0x1C8 that Player::Behavior::Super reads, the vector at 0xE8 (the ElecFan gadget
- * scales it by -30 into the acceleration it sends the player), the matrix at 0x1E4 and the float
- * at 0x274 that Game/PlayerEffect.cpp's camera demo uses, the flags at 0x214, the owned
+ * scales it by -30 into the acceleration it sends the player), the matrix at 0x1E4 that
+ * Game/PlayerEffect.cpp's camera demo uses, the radius at 0x274, the flags at 0x214, the owned
  * UnkObject_80079F8C at 0x218 (a boost::scoped_ptr), the command unit at 0x21C, the weak pointer
  * at 0x260, the tasks at 0x268 and 0x26C and the pointers
  * at 0x224 (the Player::Controller task), 0x22C (the Player::Executer task), 0x230 (see
@@ -304,19 +304,20 @@ class PlayerBase : public PlayerObject {
      * 0 for that object. */
     virtual bool fn_80079770();
 
-    /* Matching workaround: inline setter for field_0x274 (name inferred) so that its call sites, at
-     * the inline depth of 1, keep boost::shared_ptr<PlayerBase>::operator->() out of line (measured
-     * in Game/PlayerBehaviorSliding.cpp: direct assignment shrinks fn_8008D8C4 from 0x9C to 0x64
-     * bytes and fn_802EB454 from 0x80 to 0x6C bytes by inlining operator->()). Revisit when the
-     * original PlayerBase accessor or inline depth rule is established. */
-    void SetField0x274(float value) {
-        field_0x274 = value;
+    /* The accessors of m_radius (names inferred). Both are inline in the original. GetRadius's one
+     * copy is at 0x8007E514 in USA (GUPE8P).
+     *
+     * Matching workaround: SetRadius is inferred, because no release has a copy. In
+     * PlayerBehaviorSliding.cpp and PlayerBehaviorSpinDash.cpp boost::shared_ptr's operator-> stays
+     * a call in front of the stores (0x8008D938, 0x8008DF70, 0x8008ECB4 and 0x8008F56C), as it does
+     * only when the whole statement is one inline call. The NPCs' constructors stay calls in the
+     * Create functions (NpcAmy's at 0x80219E88), so they contain a call that could be expanded as
+     * well. Revisit when a release with a copy turns up. */
+    void SetRadius(float radius) {
+        m_radius = radius;
     }
-    /* Returns field_0x274 (name unknown; emitted out of line at 0x8007E514 in USA (GUPE8P) in
-     * PlayerBehaviorDriveVehicle, where Player::Behavior::Fall also calls it through the smart
-     * pointer's operator->). */
-    float fn_8007E514() {
-        return field_0x274;
+    float GetRadius() {
+        return m_radius;
     }
 
     /* Collision-event callback (assigned via fn_80086228, cleared via fn_800858B0). */
@@ -433,8 +434,10 @@ class PlayerBase : public PlayerObject {
      * fn_80078B54 marks it finished and clears the pointer. */
     /* 0x26C */ Task *field_0x26C;
     /* 0x270 */ UnkObject_800938C8 field_0x270;
-    /* Game/PlayerEffect.cpp's camera demo lowers its camera matrix by it. */
-    /* 0x274 */ float field_0x274;
+    /* The radius of the character's collision sphere (name inferred: SweepSphere in
+     * PlayerCharaColli.cpp moves a sphere of this size). Game/PlayerEffect.cpp's camera demo lowers
+     * its camera matrix by it. */
+    /* 0x274 */ float m_radius;
     /* 0x278 */ UnkPlayerRecord_800A2FC8 *field_0x278;
     /* 0x27C */ float field_0x27C;
     /* 0x280 */ int field_0x280[2];
@@ -482,7 +485,7 @@ CHECK_OFFSETOF(PlayerBase, field_0x254, 0x254);
 CHECK_OFFSETOF(PlayerBase, field_0x260, 0x260);
 CHECK_OFFSETOF(PlayerBase, field_0x268, 0x268);
 CHECK_OFFSETOF(PlayerBase, field_0x26C, 0x26C);
-CHECK_OFFSETOF(PlayerBase, field_0x274, 0x274);
+CHECK_OFFSETOF(PlayerBase, m_radius, 0x274);
 CHECK_OFFSETOF(PlayerBase, field_0x278, 0x278);
 
 } // namespace Player
@@ -706,7 +709,7 @@ void fn_800B7BCC(const boost::shared_ptr<Player::PlayerBase> &player);
 float fn_8009325C(const boost::shared_ptr<Player::PlayerBase> &player);
 /* Searches around player for a hold point (Player::Behavior::Fall then requests behaviour 0xC
  * with the results); returns whether one was found and then fills out0, out1 and target (meaning
- * of the outputs inferred only from that use). offsets->x is added to player->field_0x274 to scale
+ * of the outputs inferred only from that use). offsets->x is added to player->m_radius to scale
  * fn_800796DC's vector, and offsets->y scales the vector at 0xE8. player must be non-null
  * (unchecked). */
 bool fn_80097EB0(Vector3 *out0, Vector3 *out1, boost::weak_ptr<CharInfo> *target,

@@ -21,9 +21,9 @@ namespace Behavior {
  * (GUPJ8P) and PAL (GUPP8P)). Parameter, helper and private member names are inferred. */
 class SpinDash : public Behavior {
   public:
-    /* Leaves m_state, m_savedHeight, m_chargeTimer, m_dashTimer, m_stuckTimer (Japan/PAL) and
+    /* Leaves m_state, m_savedRadius, m_chargeTimer, m_dashTimer, m_stuckTimer (Japan/PAL) and
      * m_released uninitialized. fn_802EB4B8() must run before Update(), fn_802EB454() or
-     * fn_80072420() (it sets m_savedHeight before clearance checks and exit, initializes m_state,
+     * fn_80072420() (it sets m_savedRadius before clearance checks and exit, initializes m_state,
      * m_chargeTimer, m_released, and in Japan/PAL m_stuckTimer); m_dashTimer is assigned on launch
      * when state 1 transitions to state 2. */
     SpinDash(const boost::shared_ptr<PlayerBase> &player);
@@ -32,14 +32,14 @@ class SpinDash : public Behavior {
     virtual bool fn_802EB530(int previousId, const InitializeArgs &args);
     /* Enters SpinDash: sets player flags 0x3E and 0 and field_0xA0 bit 1, requests motion state
      * 0xC with argument 5.0f via m_player->field_0x230->fn_8006CB7C, zeroes m_player->field_0x18,
-     * saves m_player->field_0x274 into m_savedHeight, resets m_chargeTimer to 0.0f (and
+     * saves m_player->m_radius into m_savedRadius, resets m_chargeTimer to 0.0f (and
      * m_stuckTimer to 0.0f in Japan/PAL), m_state to 0 and m_released to false, starts looped
      * sound 0xC on m_player->field_0x240 into m_sound, and spawns effect 0x31F via fn_800A2794
      * into m_effect. m_player, m_player->field_0x230, m_player->field_0x23C and
      * m_player->field_0x240 must be non-null (unchecked). */
     virtual void fn_802EB4B8(int previousId, const InitializeArgs &args);
     /* Exits SpinDash: clears player flags 0x3E, 0 and 9 and resets field_0xA0 bit 1, restores
-     * m_player->field_0x274 to m_savedHeight, calls fn_8008ECDC(), stops m_sound, and if m_effect
+     * m_player->m_radius to m_savedRadius, calls fn_8008ECDC(), stops m_sound, and if m_effect
      * has not expired requests it to stop (m_effect must lock non-null, unchecked). m_player,
      * m_player->field_0x234 and m_player->field_0x23C must be non-null (unchecked). */
     virtual void fn_802EB454(int nextId);
@@ -76,8 +76,8 @@ class SpinDash : public Behavior {
     static Behavior *Create(const boost::shared_ptr<PlayerBase> &player);
 
   private:
-    /* State 0 (crouching): steps height down via fn_8008EC40(true) and advances m_state to 1 when
-     * reached. */
+    /* State 0 (crouching): steps the radius down via fn_8008EC40(true) and advances m_state to 1
+     * when it is reached. */
     void fn_8008F1AC(float dt);
     /* State 1 (charging): increments m_chargeTimer by dt; when > 10.0f requests behaviour 0 via
      * m_player->field_0x22C->fn_800A7F14(InitializeArgs(0)) (Japan/PAL return immediately from
@@ -101,20 +101,20 @@ class SpinDash : public Behavior {
     void fn_8008ED2C();
     /* Stops the dash trail effect (fn_800A2D30), clears player flag 0x35 and ends attack. */
     void fn_8008ECDC();
-    /* Steps m_player->field_0x274 down toward s_minHeight (when lower is true) or up toward
-     * m_savedHeight (when false) by s_heightStep; returns true when the target is reached. */
+    /* Steps m_player->m_radius down toward s_minRadius (when lower is true) or up toward
+     * m_savedRadius (when false) by s_radiusStep; returns true when the target is reached. */
     bool fn_8008EC40(bool lower);
-    /* Checks overhead clearance via fn_80096D3C(m_player, 2.0f * m_savedHeight -
-     * m_player->field_0x274). */
+    /* Checks overhead clearance via fn_80096D3C(m_player, 2.0f * m_savedRadius -
+     * m_player->m_radius). */
     bool fn_8008EC04();
 #if !defined(VERSION_GUPE8P)
     /* Japan (GUPJ8P) / PAL (GUPP8P) only: overhead clearance check via fn_80096FF0(m_player,
-     * 2.0f * m_savedHeight - m_player->field_0x274). */
+     * 2.0f * m_savedRadius - m_player->m_radius). */
     bool fn_8008EDB4();
 #endif
 
     /* 0x1C */ int m_state;
-    /* 0x20 */ float m_savedHeight;
+    /* 0x20 */ float m_savedRadius;
     /* 0x24 */ float m_chargeTimer;
     /* 0x28 */ float m_dashTimer;
 #if !defined(VERSION_GUPE8P)

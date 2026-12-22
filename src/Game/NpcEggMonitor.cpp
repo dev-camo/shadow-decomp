@@ -27,9 +27,9 @@
  * would be placed after them. */
 static const char s_name[] = "EggMonitor";
 
-/* The value that the constructor stores in the float at 0x274 (s_startValue) and the one it passes
- * to fn_80073820 (s_stateValue) (names inferred). */
-static const float s_startValue = MetersToUnits(0.5f);
+/* The radius of the character's collision sphere (s_radius) and the value that the constructor
+ * passes to fn_80073820 (s_stateValue) (names inferred). */
+static const float s_radius = MetersToUnits(0.5f);
 static const float s_stateValue = MetersToUnits(0.2f);
 
 namespace Player {
@@ -62,7 +62,7 @@ boost::shared_ptr<Npc> NpcEggMonitor::Create() {
 /* When the word at 0xA8 of lbl_8057D6A0 is 402 (meaning unknown), the NPC belongs to the hero
  * mission instead of the dark one. */
 NpcEggMonitor::NpcEggMonitor() : Npc(2, CHARACTER_EGG_MONITOR, s_name, MISSION_DARK) {
-    field_0x274 = s_startValue;
+    SetRadius(s_radius);
     fn_80073820(s_stateValue);
     if (lbl_8057D6A0.field_0xA8.field_0x0 == 402) {
         fn_80073A14(MISSION_HERO);

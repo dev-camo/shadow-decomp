@@ -302,7 +302,7 @@ UnkHandle_800ABCE8 Grind::fn_80081788(int *outDir) {
 
         Vector3 probePos(
             m_player->m_position +
-            fn_80079628(m_player.get(), Vector3(0.0f, -1.0f, 0.0f) * m_player->field_0x274 +
+            fn_80079628(m_player.get(), Vector3(0.0f, -1.0f, 0.0f) * m_player->GetRadius() +
                                             localDir * s_switchSearchDist));
         UnkHandle_800ABCE8 candidate;
         int railType = fn_800ABC0C(&candidate, m_player, probePos, fn_800796DC(m_player.get()),
@@ -346,7 +346,7 @@ void Grind::fn_8008156C(float dt) {
         m_up.Normalize();
         m_forward = Cross(m_up, side).Normalized();
     }
-    railPos += m_up * m_player->fn_8007E514();
+    railPos += m_up * m_player->GetRadius();
     m_player->m_position = railPos + m_offset;
     m_player->m_rotation = fn_8040F364(m_forward, m_up);
 }
@@ -374,7 +374,7 @@ void Grind::fn_800813D8(float dt) {
         railPos = fn_800930AC(m_switchStartPos, railPos, m_player->field_0xF4 * -80.0f, t);
     }
 
-    m_player->m_position = railPos + m_up * m_player->field_0x274;
+    m_player->m_position = railPos + m_up * m_player->GetRadius();
     m_player->m_rotation = fn_8040F364(m_forward, m_up);
 }
 

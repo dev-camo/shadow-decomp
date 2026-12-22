@@ -346,7 +346,7 @@ PathImpl::SearchParams PathImpl::fn_800ABDF8(const boost::shared_ptr<PlayerBase>
     /* Matching workaround: keeping the height and extra radius separate loads the height
      * first. Folding 40.0f into the sum or making extraRadius const reverses the two loads.
      * Revisit when the original search constants are identified. */
-    const float height = player->field_0x274;
+    const float height = player->m_radius;
     float extraRadius = 40.0f;
     return SearchParams(player->m_position, fn_800796DC(player.get()), height + extraRadius);
 }

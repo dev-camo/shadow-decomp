@@ -123,7 +123,7 @@ void Fall::Update(float dt) {
 void Fall::fn_80080784() {
     UnkMotionRecord_800AAB74 *motion = m_player->field_0x230->fn_800AA760(0);
     m_effectMatrix = *motion->field_0x0 *
-                     Matrix34::Translation(Vector3(0.0f, -m_player->fn_8007E514(), 0.0f)) *
+                     Matrix34::Translation(Vector3(0.0f, -m_player->GetRadius(), 0.0f)) *
                      Matrix34::RotationX(fn_8000AB90(-90.0f));
 }
 

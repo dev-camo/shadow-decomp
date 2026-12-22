@@ -108,7 +108,7 @@ static bool SweepSphere(Vector3 *outNormal, u32 normalMask, u32 includeMask, u32
     UnkWorld_80020D40 *world = ProbeWorldSingleton::Instance();
     CollisionResultList *hits = NULL;
     CollisionResultList *prevHits = NULL;
-    UnkSphere_80021C04 sphere(position, player->field_0x274);
+    UnkSphere_80021C04 sphere(position, player->GetRadius());
     Vector3 curMotion(*motion);
     UnkProbeFilterParam_80097E74 filter;
     filter.field_0x0 = includeMask;
@@ -279,8 +279,8 @@ static void CheckGroundEffect(const boost::shared_ptr<Player::PlayerBase> &playe
     u32 attr = 0;
     u32 kind = 0;
     Line seg;
-    seg.start = *position + player->field_0x1C8 * (player->field_0x274 - 0.1f);
-    seg.end = *position - player->field_0x1C8 * (player->field_0x274 - 0.1f);
+    seg.start = *position + player->field_0x1C8 * (player->GetRadius() - 0.1f);
+    seg.end = *position - player->field_0x1C8 * (player->GetRadius() - 0.1f);
     Vector3 hitPoint;
     Vector3 hitNormal;
     float dist = fn_800979E8(player, &hitPoint, &hitNormal, NULL, &attr, &kind, &seg, NULL, 0x24,
@@ -315,7 +315,7 @@ static Vector3 ResolveOverlap(const boost::shared_ptr<Player::PlayerBase> &playe
     filter.player = player;
 
     Vector3 pos(*position);
-    float radius = player->field_0x274;
+    float radius = player->m_radius;
     float probeRadius = radius;
     probeRadius += 1.0f;
     float pushRadius = radius + s_depeneMargin;
@@ -367,7 +367,7 @@ extern "C" bool fn_80097EB0(Vector3 *outPos, Vector3 *outNormal,
     Line seg;
     Vector3 forward(fn_800796DC(player.get()));
     Vector3 up(player->field_0xE8);
-    seg.end = player->m_position + forward * (offsets->x + player->field_0x274);
+    seg.end = player->m_position + forward * (offsets->x + player->GetRadius());
     seg.start = seg.end + up * offsets->y;
 
     Vector3 movePerp;
@@ -386,7 +386,7 @@ extern "C" bool fn_80097EB0(Vector3 *outPos, Vector3 *outNormal,
         Vector3 topPoint(seg.start + dir);
 
         seg.start = player->m_position;
-        seg.end = seg.start + forward * (offsets->x + player->field_0x274);
+        seg.end = seg.start + forward * (offsets->x + player->GetRadius());
 
         boost::weak_ptr<CharaColliBaseCharInfo> hitColli;
         float wallDist =
@@ -509,7 +509,7 @@ extern "C" void fn_8009728C(const boost::shared_ptr<Player::PlayerBase> &player,
 
     if (fn_8006CD78(player->field_0xA8.field_0x0, 0xD)) {
         Vector3 downOffset;
-        downOffset = player->field_0xF4 * -(motion.Length() + 2.37f * player->field_0x274);
+        downOffset = player->field_0xF4 * -(motion.Length() + 2.37f * player->GetRadius());
         Line seg(pos, pos + downOffset);
         Vector3 hitPoint;
         if (fn_800979E8(player, &hitPoint, NULL, NULL, NULL, NULL, &seg, NULL, includeMask, 0x40000,
@@ -529,7 +529,7 @@ extern "C" void fn_8009728C(const boost::shared_ptr<Player::PlayerBase> &player,
         Vector3 upDir;
         upDir = player->field_0x1C8;
         Vector3 downOffset;
-        downOffset = upDir * -(motion.Length() + 2.37f * player->field_0x274);
+        downOffset = upDir * -(motion.Length() + 2.37f * player->GetRadius());
         Line seg(pos, pos + downOffset);
         Vector3 hitPoint;
         float dist = fn_800979E8(player, &hitPoint, NULL, NULL, NULL, NULL, &seg, NULL, includeMask,
@@ -540,19 +540,19 @@ extern "C" void fn_8009728C(const boost::shared_ptr<Player::PlayerBase> &player,
             dist = 100000.0f;
         }
         bool canSnap = false;
-        if (!(dist > motion.Length() + 2.37f * player->field_0x274)) {
-            if (dist <= 2.0f * player->field_0x274) {
+        if (!(dist > motion.Length() + 2.37f * player->m_radius)) {
+            if (dist <= 2.0f * player->m_radius) {
                 canSnap = true;
             } else {
                 Line backSeg;
                 Vector3 backStep;
-                float rSq = player->field_0x274 * player->field_0x274;
+                float rSq = player->m_radius * player->m_radius;
                 if (lastMotion.LengthSquared() < rSq) {
-                    backStep = lastMotion.Normalized() * player->field_0x274;
+                    backStep = lastMotion.Normalized() * player->GetRadius();
                 } else {
                     backStep = lastMotion;
                 }
-                backSeg.start = pos - upDir * (0.5f * (dist + player->field_0x274));
+                backSeg.start = pos - upDir * (0.5f * (dist + player->GetRadius()));
                 backSeg.end = backSeg.start - backStep;
                 Vector3 backPoint;
                 Vector3 backNormal;
@@ -646,7 +646,7 @@ extern "C" bool fn_80096E20(Vector3 *outPos, const boost::shared_ptr<Player::Pla
     if (!player->field_0x278->field_0x24 ||
         player->field_0x278->field_0x20 >= s_edgeCliffThreshold) {
         if (player->field_0x18.LengthSquared() > 10000.0f) {
-            Vector3 down(player->field_0xF4 * -(0.2f + player->field_0x274));
+            Vector3 down(player->field_0xF4 * -(0.2f + player->GetRadius()));
             seg.start = player->m_position + down;
             seg.end = player->field_0xD0 + down;
             float dist =
@@ -726,7 +726,7 @@ PlayerCharaColliImpl::PlayerCharaColliImpl(const boost::shared_ptr<PlayerBase> &
     UnkWorld_80021B08 *world = WorldSingleton::Instance();
     field_0x18 =
         world->fn_800C799C(Vector3(0.0f, 0.0f, 0.0f), lbl_805E07B8, 0, 0x302, 2, 0, m_player,
-                           lbl_805E07A0, lbl_805E07B8, 0, 10.0f, 1.1f * m_player->fn_8007E514());
+                           lbl_805E07A0, lbl_805E07B8, 0, 10.0f, 1.1f * m_player->GetRadius());
     field_0x20 = world->fn_800C4374(field_0x18);
     boost::shared_ptr<CharaColliAttack> attack = field_0x20.lock();
     if (attack) {
@@ -844,7 +844,7 @@ void PlayerCharaColliImpl::fn_80096008() {
     rot.z = 0.0f;
     field_0x18->SetPosition(midPos);
     field_0x18->SetRotation(rot);
-    radius = m_player->field_0x274;
+    radius = m_player->m_radius;
     field_0x18->SetSize(1.1f * radius, -2, 0.0f, delta.Length() / 2.0f);
 }
 

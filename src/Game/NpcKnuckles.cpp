@@ -25,9 +25,9 @@
  * would be placed after them. */
 static const char s_name[] = "Knuckles";
 
-/* The value that the constructor stores in the float at 0x274 and passes to fn_80073820 (name
- * inferred). */
-static const float s_startValue = MetersToUnits(0.5f);
+/* The radius of the character's collision sphere, which the constructor also passes to
+ * fn_80073820 (name inferred). */
+static const float s_radius = MetersToUnits(0.5f);
 
 namespace Player {
 namespace Npc {
@@ -57,8 +57,8 @@ boost::shared_ptr<Npc> NpcKnuckles::Create() {
 }
 
 NpcKnuckles::NpcKnuckles() : Npc(2, CHARACTER_KNUCKLES, s_name, MISSION_HERO) {
-    field_0x274 = s_startValue;
-    fn_80073820(s_startValue);
+    SetRadius(s_radius);
+    fn_80073820(s_radius);
 }
 
 NpcKnuckles::~NpcKnuckles() {}

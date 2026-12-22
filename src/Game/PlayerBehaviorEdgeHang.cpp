@@ -206,7 +206,7 @@ bool EdgeHang::fn_8007F058() {
     Line seg;
     seg.start = m_player->m_position;
     seg.end = m_player->m_position +
-              fn_800796DC(m_player.get()) * (s_probeExtraDist + m_player->field_0x274);
+              fn_800796DC(m_player.get()) * (s_probeExtraDist + m_player->GetRadius());
     return !(fn_800979A0(m_player, &seg, 0, 0x1A93, 0x40000, 2) < 0.0f);
 }
 

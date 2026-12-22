@@ -385,7 +385,7 @@ void UserInput::fn_8009FD64(const UnkObject_80079F8C *input, const Vector3 &move
             if (range < 0.0f ||
                 range * range > DistanceSquared(target->fn_801E73EC(&m_player->m_position),
                                                 m_player->m_position)) {
-                Vector3 upScaled = fn_80079698(m_player.get()) * m_player->field_0x274;
+                Vector3 upScaled = fn_80079698(m_player.get()) * m_player->GetRadius();
                 Vector3 bottom = m_player->m_position - upScaled;
                 Vector3 top = m_player->m_position + upScaled * 2.0f;
                 Vector3 targetPos = target->fn_801E73EC(&m_player->m_position);

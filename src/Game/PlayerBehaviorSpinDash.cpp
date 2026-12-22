@@ -20,10 +20,10 @@ namespace Behavior {
 
 static const char *s_name = "SpinDash";
 
-/* The height of the player's position above the ground while spinning, how much it changes per
- * update, and the movement per update below which the player counts as stuck (names inferred). */
-static const float s_minHeight = MetersToUnits(0.2f);
-static const float s_heightStep = MetersToUnits(0.025f);
+/* The radius of the player's collision sphere while spinning, how much it changes per update, and
+ * the movement per update below which the player counts as stuck (names inferred). */
+static const float s_minRadius = MetersToUnits(0.2f);
+static const float s_radiusStep = MetersToUnits(0.025f);
 #if !defined(VERSION_GUPE8P)
 static const float s_stuckDist = MetersToUnits(0.05f);
 #endif
@@ -46,7 +46,7 @@ void SpinDash::fn_802EB4B8(int, const InitializeArgs &) {
     m_player->field_0xA8.Set(0);
     m_player->field_0x230->fn_8006CB7C(0xC, 5.0f);
     m_player->field_0x18.Clear();
-    m_savedHeight = m_player->field_0x274;
+    m_savedRadius = m_player->m_radius;
     m_chargeTimer = 0.0f;
 #if !defined(VERSION_GUPE8P)
     m_stuckTimer = 0.0f;
@@ -63,7 +63,7 @@ void SpinDash::fn_802EB454(int) {
     m_player->field_0xA0.Reset(1);
     m_player->field_0xA8.Reset(0);
     m_player->field_0xA8.Reset(9);
-    m_player->SetField0x274(m_savedHeight);
+    m_player->SetRadius(m_savedRadius);
     fn_8008ECDC();
     m_sound.fn_801D455C();
     if (!m_effect.expired()) {
@@ -219,7 +219,7 @@ void SpinDash::fn_8008ED8C(float dt) {
 }
 
 void SpinDash::fn_8008ED2C() {
-    fn_800A2D54(m_player->field_0x23C, s_minHeight - MetersToUnits(0.01f));
+    fn_800A2D54(m_player->field_0x23C, s_minRadius - MetersToUnits(0.01f));
     m_player->field_0xA8.Set(0x35);
     fn_80077950(m_player->field_0x234, 5);
 }
@@ -232,31 +232,31 @@ void SpinDash::fn_8008ECDC() {
 
 bool SpinDash::fn_8008EC40(bool lower) {
     bool reached = false;
-    float height = m_player->field_0x274;
+    float radius = m_player->m_radius;
     if (lower) {
-        height -= s_heightStep;
-        if (height <= s_minHeight) {
-            height = s_minHeight;
+        radius -= s_radiusStep;
+        if (radius <= s_minRadius) {
+            radius = s_minRadius;
             reached = true;
         }
     } else {
-        height += s_heightStep;
-        if (height >= m_savedHeight) {
-            height = m_savedHeight;
+        radius += s_radiusStep;
+        if (radius >= m_savedRadius) {
+            radius = m_savedRadius;
             reached = true;
         }
     }
-    m_player->SetField0x274(height);
+    m_player->SetRadius(radius);
     return reached;
 }
 
 bool SpinDash::fn_8008EC04() {
-    return fn_80096D3C(m_player, 2.0f * m_savedHeight - m_player->field_0x274);
+    return fn_80096D3C(m_player, 2.0f * m_savedRadius - m_player->m_radius);
 }
 
 #if !defined(VERSION_GUPE8P)
 bool SpinDash::fn_8008EDB4() {
-    return fn_80096FF0(m_player, 2.0f * m_savedHeight - m_player->field_0x274);
+    return fn_80096FF0(m_player, 2.0f * m_savedRadius - m_player->m_radius);
 }
 #endif
 

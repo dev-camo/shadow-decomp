@@ -26,8 +26,8 @@
  * would be placed after them. */
 static const char s_name[] = "DoomsEye";
 
-/* The value that the constructor stores in the float at 0x274 (name inferred). */
-static const float s_startValue = MetersToUnits(0.5f);
+/* The radius of the character's collision sphere (name inferred). */
+static const float s_radius = MetersToUnits(0.5f);
 
 namespace Player {
 namespace Npc {
@@ -57,7 +57,7 @@ boost::shared_ptr<Npc> NpcDoomsEye::Create() {
 }
 
 NpcDoomsEye::NpcDoomsEye() : Npc(2, CHARACTER_DOOMS_EYE, s_name, MISSION_DARK) {
-    field_0x274 = s_startValue;
+    SetRadius(s_radius);
     fn_80073820(0.0f);
 }
 

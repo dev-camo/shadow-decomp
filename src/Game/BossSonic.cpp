@@ -25,11 +25,10 @@
 /* The character name (name inferred), used for the constructor and the task name. */
 static const char s_name[] = "BossSonic";
 
-/* The value that the constructor stores in the float at 0x274 and passes to fn_80073820 (name
- * inferred). */
-static const float s_startValue = MetersToUnits(0.5f);
-/* The value that the constructor passes to fn_80073838 (name inferred; set up like
- * s_startValue). */
+/* The radius of the character's collision sphere, which the constructor also passes to
+ * fn_80073820 (name inferred). */
+static const float s_radius = MetersToUnits(0.5f);
+/* The value that the constructor passes to fn_80073838 (name inferred). */
 static const float s_value2 = MetersToUnits(1300.0f);
 
 namespace Player {
@@ -80,8 +79,8 @@ boost::shared_ptr<Npc> BossSonic::Create(const boost::shared_ptr<CharInfo> &targ
 
 BossSonic::BossSonic() : Npc(3, CHARACTER_BOSS_SONIC, s_name, MISSION_HERO) {
     field_0x5C = 3;
-    field_0x274 = s_startValue;
-    fn_80073820(s_startValue);
+    SetRadius(s_radius);
+    fn_80073820(s_radius);
     fn_80073838(s_value2);
 }
 
