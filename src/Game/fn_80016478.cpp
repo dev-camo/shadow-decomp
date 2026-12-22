@@ -12,21 +12,23 @@ std::list<SonicteamUSA::System::JointPathData> *fn_80016478(SonicteamUSA::System
     if (data == 0) {
         return 0;
     }
-    float travelled = data->field_0x28[path->fn_80016AAC()];
+    /* The distance from the position to the end of the path that the walk meets first. */
+    float toEnd = data->field_0x28[path->fn_80016AAC()];
     float fraction;
     if (path->field_0x54) {
         fraction = 1.0f - path->field_0xC;
     } else {
         fraction = path->field_0xC;
     }
-    travelled = path->fn_80016FB8() * fraction + travelled;
+    float segment = path->fn_80016FB8();
+    toEnd += segment * fraction;
     bool flip = (direction == 1) ^ (distance < 0.0f);
     bool towardsStart = flip ^ path->field_0x54;
     if (!towardsStart) {
-        travelled = data->field_0x24->length - travelled;
+        toEnd = data->field_0x24->length - toEnd;
     }
     float limit = fn_8000A980(distance);
-    while (travelled <= limit) {
+    while (toEnd <= limit) {
         std::list<JointPathData> *joints;
         if (towardsStart) {
             joints = &data->field_0x34;
@@ -51,7 +53,7 @@ std::list<SonicteamUSA::System::JointPathData> *fn_80016478(SonicteamUSA::System
                 return 0;
             }
             data = joint->m_data.lock().get();
-            travelled += data->field_0x24->length;
+            toEnd += data->field_0x24->length;
             towardsStart = towardsStart ^ joint->field_0x15;
         } else {
             return 0;
@@ -585,7 +587,8 @@ float PathCtrl::fn_80016FB8() {
     }
     int index = fn_80016AAC();
     PathData *current = fn_80016B48();
-    if (fn_80016AAC() == current->field_0x24->count - 1) {
+    u32 currentIndex = fn_80016AAC();
+    if (currentIndex == current->field_0x24->count - 1) {
         if (fn_80016B48()->field_0x40.size() != 0) {
             index = 0;
             data = fn_80017A9C();
@@ -596,7 +599,8 @@ float PathCtrl::fn_80016FB8() {
     if (data == 0) {
         return 0.0f;
     }
-    return data->field_0x24->points[data->fn_80017094(index, field_0x54)].segmentLength;
+    int next = data->fn_80017094(index, field_0x54);
+    return data->field_0x24->points[next].segmentLength;
 }
 
 } // namespace System
@@ -638,9 +642,7 @@ UnkPathLink_80017E2C *PathCtrl::fn_80017DBC() const {
 boost::weak_ptr<PathData> PathCtrl::fn_800176FC(u8 *flag) {
     if (field_0x10 != fn_80016B48()) {
         field_0x10 = fn_80016B48();
-        /* The original tests each list twice (at most one joint, then none); the redundant
-         * first test is kept because the bytes branch on both. */
-        if (field_0x10->field_0x34.size() <= 1 && field_0x10->field_0x34.size() == 0) {
+        if (field_0x10->field_0x34.size() > 1 || field_0x10->field_0x34.size() == 0) {
             field_0x14.m_data.reset();
         } else {
             field_0x14 = field_0x10->field_0x34.front();
@@ -680,14 +682,12 @@ boost::weak_ptr<PathData> PathCtrl::fn_800176FC(u8 *flag) {
 boost::weak_ptr<PathData> PathCtrl::fn_80017B88(u8 *flag) {
     if (field_0x10 != fn_80016B48()) {
         field_0x10 = fn_80016B48();
-        /* The second list is tested twice (at most one joint, then none); the redundant first
-         * test is kept because the bytes branch on both. */
         if (field_0x10->field_0x34.size() > 1) {
             field_0x14.m_data.reset();
         } else {
             field_0x14 = field_0x10->field_0x34.front();
         }
-        if (field_0x10->field_0x40.size() <= 1 && field_0x10->field_0x40.size() == 0) {
+        if (field_0x10->field_0x40.size() > 1 || field_0x10->field_0x40.size() == 0) {
             field_0x2C.m_data.reset();
         } else {
             field_0x2C = field_0x10->field_0x40.front();

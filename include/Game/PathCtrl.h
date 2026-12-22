@@ -108,6 +108,8 @@ struct JointPathData {
     /* 0x14 */ u8 field_0x14;
     /* 0x15 */ u8 field_0x15;
 
+    JointPathData() : rot(0.0f, 0.0f, 0.0f), field_0x14(0), field_0x15(0) {}
+
     /* The flags word of the joint's path, 0 when it has expired (placeholder name). */
     u32 fn_80019320() const;
 };
@@ -298,13 +300,19 @@ class PathCtrl {
     /* The path data joined at the end of travel (behaviour inferred from its callees). */
     PathData *fn_80017A9C();
     /* Returns the path that follows the end of this one and stores in flag whether it is joined
-     * reversed (field_0x15 of the chosen joint). The joints are refreshed when the path data has
-     * changed: a single joint at either end is kept. With several joints at the end, the branch
-     * callback chooses when it is set, else the first joint whose path has flag bit 2 set, else
-     * the first joint (behaviour from its body; the name is a placeholder). */
+     * reversed (field_0x15 of the chosen joint). When the path data has changed, the joint at each
+     * end is taken again: it is known when the list has just one, and open otherwise. An open joint
+     * at the end, or one whose path has expired, is chosen by the branch callback when one is set
+     * (null leaves it as it is); else it is the first whose path has flag bit 2 set, else the first
+     * of the list. As in the original, the choice by the flag bit copies only the path, so flag
+     * then still belongs to the joint before.
+     * The path data must be alive and have a joint at the end: that list is not tested for being
+     * empty, its callers do that. Without a callback, the paths of the joints to choose from must
+     * be alive (behaviour from its body; the name is a placeholder). */
     boost::weak_ptr<PathData> fn_800176FC(u8 *flag);
-    /* The same for the path before the start of this one, with the two joint lists swapped
-     * (behaviour from its body; the name is a placeholder). */
+    /* The same for the path before the start of this one, with the two joint lists swapped: here
+     * the path data must have a joint at the start (behaviour from its body; the name is a
+     * placeholder). */
     boost::weak_ptr<PathData> fn_80017B88(u8 *flag);
     /* The path behind and ahead of the travel direction (fn_800176FC or fn_80017B88 by
      * field_0x54; behaviour from their bodies, the names are placeholders). */
