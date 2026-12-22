@@ -256,7 +256,7 @@ static inline Sint32 gcci_IsBusy(GCCI tbl) {
 
 /* Finishes one handle's read when its DVD command completed. */
 static inline void gcci_ExecOne(GCCI ci) {
-    Sint32 over;
+    Uint32 over;
     Sint32 nbyte;
     Uint8 *p;
 
@@ -284,10 +284,10 @@ static inline void gcci_ExecOne(GCCI ci) {
             gcg_ci_debug.stat = GCCI_STAT_COMPLETE;
             break;
         case DVD_STATE_CANCELED:
-            over = DVDGetTransferredSize(&ci->fi);
-            DCInvalidateRange(ci->buf, over);
-            ci->numtr = ci->sctlen * (over / ci->sctlen);
-            ci->pos_sct += over / ci->sctlen;
+            nbyte = DVDGetTransferredSize(&ci->fi);
+            DCInvalidateRange(ci->buf, nbyte);
+            ci->numtr = ci->sctlen * (nbyte / ci->sctlen);
+            ci->pos_sct += nbyte / ci->sctlen;
             ci->stat = GCCI_STAT_STOP;
             gcg_ci_debug.stat = GCCI_STAT_STOP;
             break;

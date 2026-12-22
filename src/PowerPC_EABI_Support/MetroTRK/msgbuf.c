@@ -121,7 +121,8 @@ DSError TRKAppendBuffer(MessageBuffer *msg, const void *data, size_t length) {
 
 DSError TRKReadBuffer(MessageBuffer *msg, void *data, size_t length) {
     DSError error = DS_NoError;
-    u32 bytesLeft;
+    unsigned int bytesLeft; /* another type than size_t: the expansions with a constant length
+                             * compare it in a register (cmplw), not as an immediate */
 
     if (length == 0) {
         return DS_NoError;

@@ -355,10 +355,10 @@ CHECK_SIZEOF(RwStringFunctions, 0x44);
 
 /* The memory functions the engine allocates with */
 typedef struct RwMemoryFunctions {
-    /* 0x0 */ void *(*rwmalloc)(RwUInt32 size, RwUInt32 hint);
+    /* 0x0 */ void *(*rwmalloc)(size_t size, RwUInt32 hint);
     /* 0x4 */ void (*rwfree)(void *mem);
-    /* 0x8 */ void *(*rwrealloc)(void *mem, RwUInt32 newSize, RwUInt32 hint);
-    /* 0xC */ void *(*rwcalloc)(RwUInt32 numObj, RwUInt32 sizeObj, RwUInt32 hint);
+    /* 0x8 */ void *(*rwrealloc)(void *mem, size_t newSize, RwUInt32 hint);
+    /* 0xC */ void *(*rwcalloc)(size_t numObj, size_t sizeObj, RwUInt32 hint);
 } RwMemoryFunctions;
 CHECK_SIZEOF(RwMemoryFunctions, 0x10);
 

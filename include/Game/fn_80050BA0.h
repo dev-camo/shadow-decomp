@@ -8,9 +8,9 @@ extern "C" {
 #endif
 
 int fn_80050BA0(RwMemoryFunctions *memFuncs);
-void *fn_80050C44(void *mem, RwUInt32 newSize, RwUInt32 hint);
-void *fn_80050D7C(RwUInt32 count, RwUInt32 size, RwUInt32 hint);
-void *fn_80050DFC(RwUInt32 size, RwUInt32 hint);
+void *fn_80050C44(void *mem, size_t newSize, RwUInt32 hint);
+void *fn_80050D7C(size_t count, size_t size, RwUInt32 hint);
+void *fn_80050DFC(size_t size, RwUInt32 hint);
 void fn_80050E64(void *mem);
 #ifndef VERSION_GUPE8P
 /* Japan/PAL: enters critical region 1, waits until the guard byte is clear (reporting each pass
