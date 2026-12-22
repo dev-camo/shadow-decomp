@@ -1917,21 +1917,7 @@ config.libs = [
             Object(Matching, "Game/JumpBoard.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/LongSpring.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PoisonGas.cpp", cflags=cflags_game_cpp),
-            # Relocatable-object comparison, the same in USA (GUPE8P), Japan (GUPJ8P) and PAL
-            # (GUPP8P): the 5 functions have the original's words and relocations (0 differing
-            # words, positional and aligned), and .data matches. .sdata2 is 0x9C bytes here and
-            # 0xA0 in the original split: the first 0x9C bytes agree and the original's last 4
-            # are zero alignment (USA 0x805F95F4); the original's section is read-only (A) and
-            # this object's is writable (WA). The original's .rodata is 0x188 bytes against 0x168
-            # here: the split gives it the string "boost::detail::sp_counted_base" (0x1F bytes and
-            # 1 padding byte, USA 0x8050A950), which nothing in the DOL references and this source
-            # does not emit. That string's owner and the file's end at USA 0x802FAB88 are
-            # provisional: the next .rodata block (0x8050A970) starts with the type names that
-            # begin other gadget files' .rodata and has its own, referenced copy of the string,
-            # but nothing places the string or the next function (0x802FAB88) in one file or the
-            # other. The .rodata residual follows from that boundary.
-            # The original file name is unknown. Normal builds link the original object.
-            Object(NonMatching, "Game/fn_802FA9C0.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/fn_802FA9C0.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/EggLastMech.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/EggLastMechGadget.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/EggLastMechTask.cpp", cflags=cflags_game_cpp),
@@ -2202,13 +2188,7 @@ config.libs = [
             Object(Matching, "Game/CityBombSmall.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/ChaosSpear.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/DarkHammer.cpp", cflags=cflags_game_cpp),
-            # Helicopter. In USA (GUPE8P), Japan (GUPJ8P) and PAL (GUPP8P), all 75 functions
-            # have the original instruction words and relocation targets after resolving local
-            # names and setting aside discarded copies. The pool registration places the first
-            # bar centre at .bss+0xC. The compiled .bss occupies 0xA8 bytes, including the weak
-            # instance slots, against 0x168 in the split. The rest is unidentified. MWCC marks
-            # .sdata2 writable and the split marks it read-only. Normal builds link the split.
-            Object(NonMatching, "Game/Helicopter.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/Helicopter.cpp", cflags=cflags_game_cpp),
             # Compared as relocatable objects, 15 of the 16 functions have identical words and
             # relocation targets once the linker-discarded copies are set aside (38 weak functions
             # of boost, std::exception and the singletons, two local converting-constructor copies,
@@ -2252,20 +2232,7 @@ config.libs = [
                 "Game/fn_8032BAE0.cpp",
                 cflags=[*cflags_game_cpp, "-inline auto,level=1,deferred"],
             ),
-            # NonMatching for data only: all 45 functions of the original object match in every
-            # word and relocation in USA (GUPE8P), Japan (GUPJ8P) and PAL (GUPP8P). The original
-            # object's named data objects in .data (5), .sdata (9) and .sdata2 (5) appear in this
-            # build in the same order with the same bytes and relocation types, but this build
-            # adds other objects between them: three TNumEdit base lists (0x24 bytes) at the start
-            # of .data, weak vtables, local and weak RTTI records, and weak singleton statics.
-            # Sizes in all three regions, original against this build: .data 0x40/0x1B8, .sdata
-            # 0x38/0xC8, .sbss 0x18/0x54, .sdata2 0x20/0x1F. In .sbss the original puts the
-            # checkpoint file flag at 0x1, right after the one-byte boost placeholder _1; this
-            # build places the unreferenced placeholders _2 to _9 in between, four bytes apart.
-            # .rodata holds the same 35 strings, but this build puts
-            # "boost::detail::sp_counted_base" before the four CSD RCObject type names instead of
-            # after them.
-            Object(NonMatching, "Game/SavePointSelect.cpp", cflags=cflags_guarded),
+            Object(Matching, "Game/SavePointSelect.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/fn_80332918.cpp", cflags=cflags_game_cpp),
             # The split covers the whole original file: USA (GUPE8P) .text 0x8017B50C-0x8017DBCC
             # (170 functions: the enemy headers' inline members for EggPawn's vtable, EggPawnBase,
@@ -2944,20 +2911,7 @@ config.libs = [
             ),
             Object(Matching, "Game/ShootingGameScore.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/ThreatObjHolder.cpp", cflags=cflags_game_cpp),
-            # Weight. All 56 original functions have identical words and relocation targets
-            # after resolving local names and setting aside discarded copies. The three size
-            # vectors start at .bss+0xC after the attack list pool registration. The compiled
-            # .bss is 0x68 bytes including weak instance slots, against 0xF8 in the split.
-            # With discarded copies removed and dropped weak vtables left as zero-filled
-            # holes, .sdata2, .sbss and .ctors match. The original also has the RTTI base lists of
-            # Player::PlayerCommand and of an unnamed class derived from it (0x20 bytes at
-            # .data+0x26C) and a zero-filled hole 0x18 bytes longer after them, the CharCommand and
-            # Player::PlayerCommand RTTI records (.sdata+0x4C, 0x10 bytes) and their names
-            # (.rodata+0x24C, 0x24 bytes). No instruction in the file refers to these records, and
-            # the declarations that emitted them are not identified, so the boost::bad_weak_ptr base
-            # list, the std::exception RTTI record and its name sit lower here (.data 0x2B0, .sdata
-            # 0x54 and .rodata 0x25B bytes against 0x2E8, 0x68 and 0x280).
-            Object(NonMatching, "Game/Weight.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/Weight.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/CatchStick.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BulletManagerTask.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_800590F8.cpp", cflags=cflags_game_cpp),
