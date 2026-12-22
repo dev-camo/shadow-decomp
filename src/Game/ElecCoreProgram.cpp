@@ -26,6 +26,8 @@
 #include "Game/UnkSoundManager_80053164.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_vector_types.h"
+#include "Game/UnkManager_8006D6A8.h"
+#include "Game/UnkTaskManager_8001C4F8.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/weak_ptr.hpp"
@@ -122,7 +124,8 @@ void ElecCoreProgram::UpdateBody(float dt) {
 
     case 1:
         if (m_time >= 1.0f) {
-            boost::shared_ptr<Mission::Mission> mission = fn_800740E4(fn_8006D6A8(), 0).lock();
+            boost::shared_ptr<Mission::Mission> mission =
+                fn_800740E4(UnkManager_8006D6A8::Instance(), 0).lock();
 
             if (mission.get() != 0 && !mission->Field0xCEquals(1)) {
                 mission->SetField0x14(1);
@@ -415,7 +418,7 @@ extern "C" void fn_801F44F0(void) {
 extern "C" void fn_801F44EC(void) {}
 
 void ElecCoreProgram::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    new ElecCoreProgram(fn_801EB304(fn_8001C4F8(), 11), owner);
+    new ElecCoreProgram(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), owner);
 }
 
 GadgetTypeInfo lbl_80541F94 = {

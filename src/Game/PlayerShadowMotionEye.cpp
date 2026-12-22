@@ -115,12 +115,12 @@ UnkMotionEyeBlink_800B6550::UnkMotionEyeBlink_800B6550(const boost::shared_ptr<P
             m_clumps[i] = 0;
         }
     }
-    UnkManager_8003A840 *worlds = fn_8003A840();
+    UnkManager_8003A840 *worlds = UnkManager_8003A840::Instance();
     for (int i = 0; i < 5; i++) {
         if (m_clumps[i] != 0) {
             m_clumps[i] = fn_80457090(m_clumps[i]);
             int index = fn_80169350(fn_80169364(m_clumps[i]));
-            RpWorld *world = fn_800593D0(worlds, index);
+            RpWorld *world = worlds->GetWorld(index);
             if (world != 0) {
                 SetClumpWorld(world, m_clumps[i]);
             }
@@ -234,11 +234,11 @@ void UnkMotionEyeImpl_800B623C::CollectObjects(std::vector<void *> &objects) {
 }
 
 void UnkMotionEyeImpl_800B623C::Show() {
-    UnkManager_8003A840 *worlds = fn_8003A840();
+    UnkManager_8003A840 *worlds = UnkManager_8003A840::Instance();
     for (int i = 0; i < 2; i++) {
         if (m_eyeClumps[i] != 0) {
             int index = fn_80169350(fn_80169364(m_eyeClumps[i]));
-            RpWorld *world = fn_800593D0(worlds, index);
+            RpWorld *world = worlds->GetWorld(index);
             if (world != 0) {
                 SetClumpWorld(world, m_eyeClumps[i]);
             }

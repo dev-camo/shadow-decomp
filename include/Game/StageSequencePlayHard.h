@@ -30,10 +30,10 @@ class Phase : public StageSequenceBase {
      *   advances to the next StageManager while save stage index < 23 as u32, or switches to
      *   StageStaffroll(4, true), resets the stage index to 0, and enters state 1; 1 and any other
      *   code keep running).
-     * - state 1 (staffroll): when m_stage->UnkSlot1() returns 8, allocates TMessageDisp
-     *   ("Save", true) (kept alive in Impl until ~Impl()), registers a weak_ptr to it with
+     * - state 1 (staffroll): when m_stage->UnkSlot1() returns 8, allocates TMessageDisp ("Save",
+     *   true) (kept alive in Impl until ~Impl()), registers a weak_ptr to it with
      *   UnkManager_80117514 via fn_802E597C, spawns SaveCycle::CycleTask under
-     *   fn_80046178()->m_levels[16] (unchecked), and enters state 2.
+     *   UnkLayerManager_80046178::Instance()->GetLevel(16) (unchecked), and enters state 2.
      * - state 2 (save): when m_saveTask is non-null (a borrowed task pointer), both m_saveTask
      *   and its cycle (m_cycle) must remain live until fn_802B8DF0(m_saveTask) returns
      *   true, at which point the phase marks the task finished (m_flags |= 1), clears m_saveTask,
@@ -41,9 +41,10 @@ class Phase : public StageSequenceBase {
      *   allocation failed (null), enters state 3 once fn_802E5810 reports completion.
      * - state 3 (finished): returns false (states 0..2 return true).
      * Requires m_impl to be non-null, m_stage to be non-null in states 0 and 1, the task layer
-     * table from fn_80046178() to be live on staffroll completion, UnkManager_80117514's inner
-     * object to be non-null during states 1 and 2, and any non-null m_saveTask plus its inner
-     * object to stay live until state 2 completes and marks it finished. */
+     * table from UnkLayerManager_80046178::Instance() to be live on staffroll completion,
+     * UnkManager_80117514's inner object to be non-null during states 1 and 2, and any non-null
+     * m_saveTask plus its inner object to stay live until state 2 completes and marks it
+     * finished. */
     virtual bool UnkSlot1();
     /* Calls StageBase::Base::UnkSlot2() on m_impl's active stage session (requires m_impl and its
      * stage session to be non-null). */

@@ -109,11 +109,11 @@ class BreakableOrnament : public Gadget {
      * entry's name (fn_80160BA0); ResetFromOwner's reload and ShowBrokenModel leave it unchanged,
      * and state 1 reads it. Every ReadOwner (constructor and reset) sets or clears bit 1 from bit
      * 0x400000 of the owner's flag word (fn_800C9E70) and bit 2 from whether the owner's com id is
-     * above 0. While bit 2 is set, UpdateBody reads the entry of that id in the manager of fn_800CB69C: when it reads 1
-     * and the model's fn_801626F4 is false, it calls the model's fn_80162790 and, when there is a
-     * part target, its fn_80166C70; when it does not and fn_801626F4 is true, fn_8016271C and
-     * (with a part target) fn_80166B70. The model pointer is not checked there. Bit 3 is set by
-     * IsFinished when fn_8015A818 reports and cleared by ReadOwner. */
+     * above 0. While bit 2 is set, UpdateBody reads the entry of that id in UnkManager_800CB69C:
+     * when it reads 1 and the model's fn_801626F4 is false, it calls the model's fn_80162790 and,
+     * when there is a part target, its fn_80166C70; when it does not and fn_801626F4 is true,
+     * fn_8016271C and (with a part target) fn_80166B70. The model pointer is not checked there. Bit
+     * 3 is set by IsFinished when fn_8015A818 reports and cleared by ReadOwner. */
     /* 0x80 */ UnkBitFlags_80014E04 m_stateFlags;
 };
 /* This layout uses 4 bytes of tail padding from Task's 8-byte alignment. */

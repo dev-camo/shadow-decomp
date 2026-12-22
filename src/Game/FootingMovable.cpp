@@ -28,6 +28,7 @@
 #include "Game/UnkStartupFloat_800E2570.h"
 #include "Game/fn_8000A950_near_zero.h"
 #include "Game/fn_8006_resource_list.h"
+#include "Game/UnkTaskManager_8001C4F8.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/weak_ptr.hpp"
@@ -89,7 +90,7 @@ FootingMovable::~FootingMovable() {
 }
 
 void FootingMovable::UpdateWaitSwitch(float dt) {
-    if (fn_8016904C(fn_800CB69C(), m_comId) == 1) {
+    if (fn_8016904C(UnkManager_800CB69C::Instance(), m_comId) == 1) {
         if (m_type == 0) {
             m_state = STATE_NORMAL_START;
         } else if (m_type == 1) {
@@ -600,7 +601,7 @@ extern "C" void fn_801498B4(void) {
 extern "C" void fn_801498B0(void) {}
 
 void FootingMovable::FootingMovable::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    new FootingMovable(fn_801EB304(fn_8001C4F8(), 11), owner);
+    new FootingMovable(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), owner);
 }
 
 /* The names of the values of the "type" parameter, and the labels of "spd", "acc", "pause",

@@ -142,14 +142,6 @@ void fn_80079860(Player::PlayerBase *player) {
     fn_800935B4(player->field_0x278, pos, player->field_0xE8 * -300.0f, NULL);
 }
 
-UnkManager_80079808 *fn_80079808(void) {
-    if (lbl_805EE020 == NULL) {
-        static UnkManager_80079808 s_instance;
-        lbl_805EE020 = &s_instance;
-    }
-    return lbl_805EE020;
-}
-
 } // extern "C"
 
 namespace Player {
@@ -163,7 +155,7 @@ bool PlayerBase::fn_80079770() {
         return false;
     }
     if (index >= 0) {
-        UnkEntry_80178B5C *entry = fn_80178B5C(fn_80079808(), index);
+        UnkEntry_80178B5C *entry = fn_80178B5C(UnkManager_80079808::Instance(), index);
         if (entry != NULL) {
             return fn_8016F280(&entry->field_0x28) == 0;
         }

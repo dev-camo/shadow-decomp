@@ -12,6 +12,7 @@
 #include "Game/PlayerManage.h"
 #include "Game/Task.h"
 #include "Game/fn_8040_vector_types.h"
+#include "Game/UnkManager_80074194.h"
 #include "boost/scoped_ptr.hpp"
 #include "boost/shared_ptr.hpp"
 
@@ -149,7 +150,7 @@ void Executer::fn_802DA06C() {
 void Executer::Update(float dt) {
     float frameTime = *field_0x28->m_diablon->GetField0x60();
     field_0x28->m_diablon->m_target =
-        fn_800A8A7C(fn_80074194(), &field_0x28->m_diablon->m_position);
+        fn_800A8A7C(UnkManager_80074194::Instance(), &field_0x28->m_diablon->m_position);
     if (field_0x28->m_behavior) {
         boost::shared_ptr<Behavior::BehaviorBase> behavior = field_0x28->m_behavior;
         behavior->Update(frameTime);

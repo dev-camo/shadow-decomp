@@ -60,8 +60,8 @@ class ArkLaser : public Gadget {
     virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
 
     /* The descriptor's create function (name inferred): allocates an ArkLaser and, when the
-     * allocation succeeds, constructs it with the task that fn_801EB304 returns for index 11 as
-     * its parent. */
+     * allocation succeeds, constructs it with the task that UnkTaskManager_8001C4F8::GetLayer
+     * returns for index 11 as its parent. */
     static void Create(UnkGadgetOwner_800C9CD0 *owner);
 
     /* The first callback of the probe's attack object (placeholder name). It builds the beam's axis:

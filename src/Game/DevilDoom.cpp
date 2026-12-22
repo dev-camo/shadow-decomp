@@ -12,25 +12,44 @@
 #include "Game/BossCtrlUnit.h"
 #include "Game/DevilDoom.h"
 #include "Game/DevilDoomCtrlUnit.h"
-#include "Game/DevilDoomModeCtrlUnit.h"
 #include "Game/DevilDoomVarParam.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/PJSLauncher.h"
 #include "Game/ResourceOneFile.h"
 #include "Game/UnkActor_800740E4.h"
-#include "Game/UnkBossStatics.h"
 #include "Game/UnkResource_80012700.h"
+#include "Game/UnkSoundManagerUser.h"
 #include "Game/UnkSphere_80035CEC.h"
 #include "Game/fn_8040_vector_types.h"
+#include "Game/UnkTaskManager_8001C4F8.h"
 #include "boost/shared_ptr.hpp"
 
-/* Matching workaround: placeholder storage before the spheres and after the vectors, see
- * UnkBossStatics.h. */
-static UnkBossStaticHead s_unkHead;
+extern "C" void fn_8030CACC(void) {
+    UnkResourceManager_800122D4::Instance()->Register(
+        0x16, new ResourceOneFile("enemy/boss/DevilDoomOne.one", false));
+    lbl_805F0240 = fn_801D2CA4(3);
+}
+
+extern "C" void fn_8030CA9C(void) {
+    UnkResourceManager_800122D4::Instance()->Remove(0x16);
+    lbl_805F0240.reset();
+}
+
+DevilDoom::DevilDoom(Task *parent, UnkGadgetOwner_800C9CD0 *owner, bool flag)
+    : BossRootTask(parent, owner, flag, &m_varParam) {}
+
+void DevilDoom::Create(UnkGadgetOwner_800C9CD0 *owner) {
+    new DevilDoom(UnkTaskManager_8001C4F8::Instance()->GetLayer(14), owner, false);
+}
+
+extern "C" void fn_8030C568(void) {}
+
+/* In the original's .bss, the records for the destructors of the resource manager's and the task
+ * manager's static objects come before the spheres. A file gets a record where it first calls the
+ * manager's accessor, so these objects are defined after the hooks and Create. */
 static UnkSphere_80035CEC s_sphere0(Fn8040Vector3(0.0f, 0.0f, 0.0f), 10.0f);
 static UnkSphere_80035CEC s_sphere1(Fn8040Vector3(0.0f, 0.0f, 0.0f), 35.0f);
 static Fn8040Vector3 s_vector0(0.0f, 0.0f, 0.0f);
-static UnkBossStaticTail s_unkTail;
 
 /* The boss parameter tables that Init hands to the variables (placeholder types, see
  * BossVarParam.h). */
@@ -67,26 +86,6 @@ static UnkBossParamTable s_paramTable = {3, 5, 13, 1, 2, s_records, s_record2, 0
 static GadgetParamInfo s_paramInfo[] = {
     {0},
 };
-
-extern "C" void fn_8030CACC(void) {
-    UnkResourceManager_800122D4::Instance()->Register(
-        0x16, new ResourceOneFile("enemy/boss/DevilDoomOne.one", false));
-    lbl_805F0240 = fn_801D2CA4(3);
-}
-
-extern "C" void fn_8030CA9C(void) {
-    UnkResourceManager_800122D4::Instance()->Remove(0x16);
-    lbl_805F0240.reset();
-}
-
-DevilDoom::DevilDoom(Task *parent, UnkGadgetOwner_800C9CD0 *owner, bool flag)
-    : BossRootTask(parent, owner, flag, &m_varParam) {}
-
-void DevilDoom::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    new DevilDoom(fn_801EB304(fn_8001C4F8(), 14), owner, false);
-}
-
-extern "C" void fn_8030C568(void) {}
 
 void DevilDoom::Init() {
     ReadOwner();

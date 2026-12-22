@@ -18,7 +18,7 @@ GadgetTypeInfo lbl_8052AFEC = {
 void fn_8015D8B4(void) {
     fn_8006B5A0();
     fn_8015F018();
-    fn_801692A0(fn_800CB69C());
+    fn_801692A0(UnkManager_800CB69C::Instance());
     fn_8015FA48();
 }
 
@@ -30,7 +30,7 @@ void fn_8015D854(void) {
 }
 
 void fn_8015D820(void) {
-    fn_80169258(fn_800CB69C());
+    fn_80169258(UnkManager_800CB69C::Instance());
     fn_8015EF54();
     UnkResourceManager_800122D4::Instance()->Remove(0);
 }

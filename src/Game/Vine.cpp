@@ -30,6 +30,8 @@
 #include "Game/fn_804157E8_motion_control.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_vector_types.h"
+#include "Game/UnkManager_80074194.h"
+#include "Game/UnkTaskManager_8001C4F8.h"
 #include "rw/rpworld.h"
 #include "rw/rwcore.h"
 #include "boost/bind.hpp"
@@ -307,7 +309,7 @@ bool Vine::UpdateTarget() {
     if (m_targetInfo.expired()) {
         boost::weak_ptr<CharInfo> nearest;
 
-        nearest = fn_800A8A7C(fn_80074194(), &m_charInfo->m_position);
+        nearest = fn_800A8A7C(UnkManager_80074194::Instance(), &m_charInfo->m_position);
         if (!nearest.expired()) {
             boost::shared_ptr<CharInfo> info = nearest.lock();
             Fn8040Vector3 infoPosition;
@@ -563,7 +565,7 @@ extern "C" void fn_8014EE20(void) {
 extern "C" void fn_8014EE1C(void) {}
 
 void Vine::Vine::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    new Vine(fn_801EB304(fn_8001C4F8(), 11), owner);
+    new Vine(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), owner);
 }
 
 static GadgetParamInfo s_paramInfo[] = {
@@ -680,7 +682,7 @@ void FireBall::OnCollision(ColliDetectArgs &args) {
 }
 
 void FireBall::Create(const FireBallParam_8014EDBC &param) {
-    new FireBall(fn_801EB304(fn_8001C4F8(), 11), param);
+    new FireBall(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), param);
 }
 
 const char *FireBallBlast::s_name = "FireBallBlast";
@@ -762,7 +764,7 @@ void FireBallBlast::Update(float dt) {
 void FireBallBlast::OnAttack(AttackCallbackParam &param) {}
 
 void FireBallBlast::Create(const Fn8040Vector3 *position) {
-    Task *parent = fn_801EB304(fn_8001C4F8(), 11);
+    Task *parent = UnkTaskManager_8001C4F8::Instance()->GetLayer(11);
 
     new FireBallBlast(parent, position);
 }

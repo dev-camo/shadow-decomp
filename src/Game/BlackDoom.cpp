@@ -21,6 +21,7 @@
 #include "Game/UnkResource_80012700.h"
 #include "Game/UnkSphere_80035CEC.h"
 #include "Game/fn_8040_vector_types.h"
+#include "Game/UnkTaskManager_8001C4F8.h"
 #include "boost/shared_ptr.hpp"
 
 static UnkSphere_80035CEC s_sphere(Fn8040Vector3(0.0f, 0.0f, 0.0f), 10.0f);
@@ -64,7 +65,7 @@ BlackDoom::BlackDoom(Task *parent, UnkGadgetOwner_800C9CD0 *owner, bool flag)
     : BossRootTask(parent, owner, flag, &m_varParam) {}
 
 void BlackDoom::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    new BlackDoom(fn_801EB304(fn_8001C4F8(), 14), owner, false);
+    new BlackDoom(UnkTaskManager_8001C4F8::Instance()->GetLayer(14), owner, false);
 }
 
 extern "C" void fn_80283514(void) {}

@@ -17,6 +17,7 @@
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_random.h"
 #include "Game/fn_8040_vector_types.h"
+#include "Game/UnkTaskManager_8001C4F8.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/weak_ptr.hpp"
@@ -104,7 +105,7 @@ void ElecCristalWall::UpdateBody(float dt) {
         break;
 
     case STATE_WAITING:
-        if (fn_8016904C(fn_800CB69C(), m_comId) == 1) {
+        if (fn_8016904C(UnkManager_800CB69C::Instance(), m_comId) == 1) {
             m_state = STATE_APPEARING;
             m_appearTime = 0.0f;
             m_appearOffset.x = m_appearOffset.y = 0.0f;
@@ -288,7 +289,7 @@ extern "C" void fn_801F8CDC(void) {
 extern "C" void fn_801F8CD8(void) {}
 
 void ElecCristalWall::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    new ElecCristalWall(fn_801EB304(fn_8001C4F8(), 11), owner);
+    new ElecCristalWall(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), owner);
 }
 
 static const char *s_typeLabels[2] = {"type< Horizontal >", "type< Vertical   >"};

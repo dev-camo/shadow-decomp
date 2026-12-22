@@ -47,10 +47,10 @@ class TPauseManager : public Task, public HandleUser {
      * constructor clears it and nothing in this file sets it. */
     /* 0x3C */ u8 field_0x3C;
     /* fn_801E2F88 sets it when the byte at 0xB2 of lbl_8057D6A0 is clear and fn_8016EF84 returns a
-     * positive value for the address of the word at 0x20 of entry 0 of fn_80079808's manager, and
-     * clears it otherwise. While it is clear, fn_801E3404 skips entry 1 of the pause text, and folderPause
-     * hides the "restart" node of the pause text and places the "resume" and "quit" nodes for
-     * two entries. */
+     * positive value for the address of the word at 0x20 of entry 0 of UnkManager_80079808, and
+     * clears it otherwise. While it is clear, fn_801E3404 skips entry 1 of the pause text, and
+     * folderPause hides the "restart" node of the pause text and places the "resume" and "quit"
+     * nodes for two entries. */
     /* 0x3D */ u8 field_0x3D;
     /* fn_801E2F88 clears it; Update plays sound 0xE000 and sets it once field_0x40 has counted down
      * to 0 or less. */
@@ -102,21 +102,21 @@ void fn_801E2E88(TPauseManager *manager);
 /* Stores 2 in field_0x48, clears byte 0x84 of lbl_8057D6A0, calls fn_801D51EC with the sound
  * manager and clears byte 0xB5 of lbl_8057D6A0. */
 void fn_801E2EDC(TPauseManager *manager);
-/* Clears byte 0x180A of the object fn_8003A840 returns and, when field_0x4C is set, plays sound
- * 0xE001 through fn_801D560C and clears field_0x4C. */
+/* Clears byte 0x180A of UnkManager_8003A840 and, when field_0x4C is set, plays sound 0xE001 through
+ * fn_801D560C and clears field_0x4C. */
 void fn_801E2F28(TPauseManager *manager);
-/* Opens the pause menu: sets or clears field_0x3D, sets the two selections, calls fn_801FABE4,
- * sets the task system's flag, the bytes 0x84 and 0xB5 of lbl_8057D6A0 and 0x180A of
- * fn_8003A840's object, starts the sound timer, calls fn_801D520C with the sound manager, sets
+/* Opens the pause menu: sets or clears field_0x3D, sets the two selections, calls fn_801FABE4, sets
+ * the task system's flag, the bytes 0x84 and 0xB5 of lbl_8057D6A0 and 0x180A of
+ * UnkManager_8003A840, starts the sound timer, calls fn_801D520C with the sound manager, sets
  * field_0x4C and requests action 5. */
 void fn_801E2F88(TPauseManager *manager);
 /* Stores 2 in field_0x48 and 8 in field_0x30 when fn_8040D4AC returns an object for index 0 of
  * fn_80177D1C's manager and that object's halfword at 0x2 is 0x47. */
 void fn_801E30C4(TPauseManager *manager);
 /* Asks fn_802E58B4 about id 0x14 for the pad in field_0x50. For the answer 2 it stores 2 in the
- * word at 0x10 of fn_80074470's manager, requests action 10 (after copying a word into
- * fn_800BB74C's object) when the byte at 0x125 of lbl_8057D6A0 is set and action 0x10 otherwise,
- * and returns 1; it returns 2 for the answer 1 and 0 otherwise. */
+ * word at 0x10 of UnkManager_80074470, requests action 10 (after copying a word into
+ * UnkObject_800BB74C) when the byte at 0x125 of lbl_8057D6A0 is set and action 0x10 otherwise, and
+ * returns 1; it returns 2 for the answer 1 and 0 otherwise. */
 int fn_801E3120(TPauseManager *manager);
 /* Asks fn_802E58B4 about id 0x13 for the pad in field_0x50: requests action 7 and returns 1 for
  * the answer 2, returns 2 for the answer 1 and 0 otherwise. */
@@ -125,7 +125,7 @@ int fn_801E31E8(TPauseManager *manager);
  * set. */
 bool fn_801E3260(TPauseManager *manager);
 /* Unless the byte at 0x125 of lbl_8057D6A0 is set, reads field_0x48 of the stage record
- * fn_80176C3C returns for -1; when that field is positive, calls fn_801FABE4 and then passes the
+ * FindRecord returns for -1; when that field is positive, calls fn_801FABE4 and then passes the
  * field and the selected mission icon to fn_801FAF00. */
 void fn_801E32C4(TPauseManager *manager);
 /* Acts on the selected pause text entry (word 1 of field_0x34): returns 1 for entry 0 and 3 for
@@ -135,17 +135,17 @@ int fn_801E333C(const TPauseManager *manager);
 /* One frame of the pause menu for the pad of state 2 or 3: moves the selections and returns 0 to
  * stay, 2 to go to state 4, or fn_801E333C's result (1, 3 or 4) for a confirmed entry. */
 int fn_801E3404(TPauseManager *manager);
-/* Returns -1 unless the word at 0x8 of fn_80074470's manager is 3, its word at 0xC is 0,
- * fn_80044E10 returns 0 and field_0x30 is not 0. Then it returns 0 when field_0x4D is set and bit
- * 0x400 of the first pad's word at 0x8 is set, 1 when the byte at 0xB2 of lbl_8057D6A0 and
- * field_0x4D are set and that bit of the second pad's word is set, otherwise field_0x54 when it is
- * not negative, or -1. */
+/* Returns -1 unless the word at 0x8 of UnkManager_80074470 is 3, its word at 0xC is 0, fn_80044E10
+ * returns 0 and field_0x30 is not 0. Then it returns 0 when field_0x4D is set and bit 0x400 of the
+ * first pad's word at 0x8 is set, 1 when the byte at 0xB2 of lbl_8057D6A0 and field_0x4D are set
+ * and that bit of the second pad's word is set, otherwise field_0x54 when it is not negative, or
+ * -1. */
 int fn_801E3A28(TPauseManager *manager);
 /* Under the same conditions as fn_801E3A28's first checks, stores in field_0x54 1 when pad
  * equals the second pad's index (word 1 of fn_80051734's field_0x11C) and 0 otherwise. */
 void fn_801E3B40(TPauseManager *manager, u32 pad);
-/* Sets the task system's flag (fn_801EB364) when field_0x48 is 1, clears it (fn_801EB358) when it
- * is 2, and stores 0 in field_0x48. */
+/* Sets the task system's flag (UnkTaskManager_8001C4F8::Pause) when field_0x48 is 1, clears it
+ * (UnkTaskManager_8001C4F8::Resume) when it is 2, and stores 0 in field_0x48. */
 void fn_801E3EC4(TPauseManager *manager);
 /* Creates the manager under the task of layer 0 and stores it in lbl_805EF9F4 when that pointer is
  * null. */

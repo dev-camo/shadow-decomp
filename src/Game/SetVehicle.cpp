@@ -9,6 +9,7 @@
 #include "Game/GadgetTypeInfo.h"
 #include "Game/UnkManager_800CB69C.h"
 #include "Game/UnkParamCursor_800CBC20.h"
+#include "Game/UnkTaskManager_8001C4F8.h"
 #include "Game/VehicleTask.h"
 
 using Vehicle::VehicleTask;
@@ -58,7 +59,7 @@ void SetVehicleTask::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
 bool SetVehicleTask::CheckComId() {
     u8 comId = m_comId;
 
-    if (comId != 0 && fn_8016904C(fn_800CB69C(), comId) != 1) {
+    if (comId != 0 && fn_8016904C(UnkManager_800CB69C::Instance(), comId) != 1) {
         ReleaseVehicle();
         if (m_owner != 0) {
             fn_800C9AD4(m_owner);
@@ -106,7 +107,7 @@ extern "C" void fn_8011E178(void) {}
 extern "C" void fn_8011E174(void) {}
 
 void SetVehicle::SetVehicleTask::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    new SetVehicleTask(fn_801EB304(fn_8001C4F8(), 11), owner);
+    new SetVehicleTask(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), owner);
 }
 
 /* The label callback of the "Vehicle" parameter: the name of the vehicle type the value selects,

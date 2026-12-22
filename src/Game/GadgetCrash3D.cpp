@@ -13,6 +13,7 @@
 #include "Game/fn_8003A840.h"
 #include "Game/fn_8040CB58.h"
 #include "Game/fn_80169350.h"
+#include "Game/UnkTaskManager_8001C4F8.h"
 #include "rw/rphanim.h"
 #include "rw/rpworld.h"
 
@@ -86,7 +87,7 @@ UnkEffectParams_8015F4AC::UnkEffectParams_8015F4AC(int kind) {
     if (kind < 32) {
         *this = s_crashParams[kind];
     }
-    field_0x0 = fn_801EB304(fn_8001C4F8(), 11);
+    field_0x0 = UnkTaskManager_8001C4F8::Instance()->GetLayer(11);
     fn_8040CE60(&field_0x4);
     fn_8040CE60(&field_0x10);
 }
@@ -143,7 +144,7 @@ UnkEffectParams_8015F0B8::UnkEffectParams_8015F0B8() {
 }
 
 UnkEffectParams_8015F0B8::UnkEffectParams_8015F0B8(const boost::shared_ptr<CharInfo> &charInfo) {
-    field_0x0 = fn_801EB304(fn_8001C4F8(), 11);
+    field_0x0 = UnkTaskManager_8001C4F8::Instance()->GetLayer(11);
     field_0x4 = charInfo->m_position;
     field_0x10.x = charInfo->m_rotation.x;
     field_0x10.y = charInfo->m_rotation.y;
@@ -168,7 +169,7 @@ UnkEffectParams_8015F0B8::UnkEffectParams_8015F0B8(const boost::shared_ptr<CharI
     if (kind < 32) {
         *this = s_effectParams[kind];
     }
-    field_0x0 = fn_801EB304(fn_8001C4F8(), 11);
+    field_0x0 = UnkTaskManager_8001C4F8::Instance()->GetLayer(11);
     field_0x4 = charInfo->m_position;
     field_0x10.x = charInfo->m_rotation.x;
     field_0x10.y = charInfo->m_rotation.y;
@@ -312,7 +313,7 @@ TObjEffCrash3DChildObj::TObjEffCrash3DChildObj(Task *parent, const Fn8040Vector3
         return;
     }
     int index = fn_80169350(fn_80169364(m_clump));
-    RpWorld *world = fn_800593D0(fn_8003A840(), index);
+    RpWorld *world = UnkManager_8003A840::Instance()->GetWorld(index);
     SetClumpWorld(world, m_clump);
     fn_800389F8(m_clump, arg5);
     fn_8015E734();
@@ -425,7 +426,7 @@ TObjEffCrash3DR::TObjEffCrash3DR(UnkEffectParams_8015F0B8 *params) : Task(params
     RwFrame *clumpFrame = static_cast<RwFrame *>(m_clump->object.parent);
     RwMatrixSetIdentity(&clumpFrame->modelling);
     int index = fn_80169350(fn_80169364(m_clump));
-    RpWorld *world = fn_800593D0(fn_8003A840(), index);
+    RpWorld *world = UnkManager_8003A840::Instance()->GetWorld(index);
     SetClumpWorld(world, m_clump);
     fn_800389F8(m_clump, params->field_0x48);
 

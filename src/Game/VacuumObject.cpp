@@ -12,6 +12,7 @@
 #include "Game/WeaponVacuumBase.h"
 #include "Game/fn_8005AE20.h"
 #include "Game/fn_8040_vector_types.h"
+#include "Game/UnkTaskManager_8001C4F8.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 #include "layout_check.h"
@@ -278,7 +279,7 @@ extern "C" int fn_80237E34(VacuumCommand *command) {
 }
 
 VacuumObjectTask::VacuumObjectTask(const boost::shared_ptr<VacuumObject> &object)
-    : Task(fn_801EB304(fn_8001C4F8(), 13)), m_object(object) {
+    : Task(UnkTaskManager_8001C4F8::Instance()->GetLayer(13)), m_object(object) {
     m_name = "VacuumObject";
     boost::weak_ptr<Weapon::WeaponVacuumBase> weak = m_object->fn_8023804C();
     if (!weak.expired()) {

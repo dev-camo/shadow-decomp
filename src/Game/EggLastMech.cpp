@@ -50,6 +50,8 @@
 #include "boost/function.hpp"
 #include <cstdio>
 #include "Game/RangeBase.h"
+#include "Game/UnkManager_80074194.h"
+#include "Game/UnkTaskManager_8001C4F8.h"
 
 using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
@@ -81,7 +83,7 @@ EggLastMech::EggLastMech(Task *task)
     field_0xB4 = 2.0f;
     m_health = 150.0f;
     field_0x10C = 0;
-    m_player = fn_800A8B74(fn_80074194(), lbl_805EE588);
+    m_player = fn_800A8B74(UnkManager_80074194::Instance(), lbl_805EE588);
     field_0x104 = false;
     field_0x105 = false;
     field_0x114 = 0.0f;
@@ -427,18 +429,18 @@ void EggLastMech::fn_802FB8DC(AttackCallbackParam &param) {
 }
 
 /* Subtracts param.field_0x50 from the health and sets it to 0 when the result is below 0, passes
- * 100 times the health taken (converted to an int) to fn_8016F0CC with index 0 when fn_80079808
- * returns a manager, and halves field_0x18. When bit 1 of field_0x110 is clear and the health is
- * below 75, creates object 12 at the position (fn_8034DE08) and changes to the Event state
- * with 1; otherwise fn_80336888 creates its object under m_task with the parameters of the
- * model's part 0. */
+ * 100 times the health taken (converted to an int) to fn_8016F0CC with index 0 when
+ * UnkManager_80079808::Instance returns a manager, and halves field_0x18. When bit 1 of field_0x110
+ * is clear and the health is below 75, creates object 12 at the position (fn_8034DE08) and changes
+ * to the Event state with 1; otherwise fn_80336888 creates its object under m_task with the
+ * parameters of the model's part 0. */
 void EggLastMech::fn_802FB7BC(AttackCallbackParam &param) {
     float health = m_health;
     /* Compared in the assignment, as in Update. */
     if ((m_health -= param.field_0x50) < 0.0f) {
         m_health = 0.0f;
     }
-    UnkManager_80079808 *manager = fn_80079808();
+    UnkManager_80079808 *manager = UnkManager_80079808::Instance();
     if (manager != 0) {
         fn_8016F0CC(&manager->field_0x70C, 0, 100.0f * (health - m_health));
     }
@@ -451,12 +453,12 @@ void EggLastMech::fn_802FB7BC(AttackCallbackParam &param) {
     }
 }
 
-/* The model's motion events; the payload is read as words. Event 0x5000 with the first word 1
- * calls field_0xEC's fn_80314004 with 0 when entry 0 of fn_80079808's table exists and the
- * count in its field_0x20 is 0, and with 1 otherwise; with the first word 2 it fires a shot
- * (fn_802FADB4) of field_0xEC's last kind from the frame the second word selects. Events 0x5003
- * and 0xD004 pass 0x7F2E to field_0xFC's fn_80336B58 for the first word 0x24 (without a test of
- * field_0xFC) and create object 7 (fn_8034DF48) for 0x21. Events without a payload are ignored. */
+/* The model's motion events; the payload is read as words. Event 0x5000 with the first word 1 calls
+ * field_0xEC's fn_80314004 with 0 when entry 0 of UnkManager_80079808's table exists and the count
+ * in its field_0x20 is 0, and with 1 otherwise; with the first word 2 it fires a shot (fn_802FADB4)
+ * of field_0xEC's last kind from the frame the second word selects. Events 0x5003 and 0xD004 pass
+ * 0x7F2E to field_0xFC's fn_80336B58 for the first word 0x24 (without a test of field_0xFC) and
+ * create object 7 (fn_8034DF48) for 0x21. Events without a payload are ignored. */
 void EggLastMech::fn_802FB670(EnemyMotionEventArg &event) {
     switch (event.field_0x0) {
     case 0x5000: {
@@ -464,7 +466,7 @@ void EggLastMech::fn_802FB670(EnemyMotionEventArg &event) {
         if (data != 0) {
             switch (data[0]) {
             case 1: {
-                UnkEntry_80178B5C *entry = fn_80178B5C(fn_80079808(), 0);
+                UnkEntry_80178B5C *entry = fn_80178B5C(UnkManager_80079808::Instance(), 0);
                 if (entry != 0 && fn_8016EF84(&entry->field_0x20) == 0) {
                     field_0xEC->fn_80314004(field_0xEC->fn_80313F48(), 0, UNK_CHOICE_2);
                 } else {
@@ -586,7 +588,7 @@ void EggLastMech::fn_802FACE8(int arg) {
     Fn8040Vector3 position = m_model->fn_802CD508(kTargetFrame);
     UnkParams_80145B58 params(position, offset, 10.0f, true);
     params.field_0x1C = 20.0f;
-    fn_80209B58(fn_801EB304(fn_8001C4F8(), 14), 2, &params);
+    fn_80209B58(UnkTaskManager_8001C4F8::Instance()->GetLayer(14), 2, &params);
     fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x6037, &position, 0, 1);
 }
 
@@ -606,26 +608,26 @@ bool EggLastMech::fn_802FAC7C() {
 
 void EggLastMech::fn_802FAB88(int id) {
     if (id == -2) {
-        fn_801FABE4(fn_80109D64());
+        fn_801FABE4(UnkManager_80109D64::Instance());
     } else if (id != -1) {
         bool paused = false;
-        if (fn_80109D64()->field_0x24 != 0) {
+        if (UnkManager_80109D64::Instance()->field_0x24 != 0) {
             paused = true;
-            fn_801FAAA4(fn_80109D64());
+            fn_801FAAA4(UnkManager_80109D64::Instance());
         }
         switch (lbl_8057D6A0.field_0xA8.field_0x4) {
         case 37:
-            fn_801FAF00(fn_80109D64(), id + 0x11E, 0, 0, 0);
+            fn_801FAF00(UnkManager_80109D64::Instance(), id + 0x11E, 0, 0, 0);
             break;
         case 39:
-            fn_801FAF00(fn_80109D64(), id + 0x149, 0, 0, 0);
+            fn_801FAF00(UnkManager_80109D64::Instance(), id + 0x149, 0, 0, 0);
             break;
         case 40:
-            fn_801FAF00(fn_80109D64(), id + 0x15D, 0, 0, 0);
+            fn_801FAF00(UnkManager_80109D64::Instance(), id + 0x15D, 0, 0, 0);
             break;
         }
         if (paused) {
-            fn_801FAAB4(fn_80109D64());
+            fn_801FAAB4(UnkManager_80109D64::Instance());
         }
     }
 }

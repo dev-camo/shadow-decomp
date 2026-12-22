@@ -17,6 +17,7 @@
 #include "Game/UnkStartupFloat_800E2570.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_vector_types.h"
+#include "Game/UnkTaskManager_8001C4F8.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/weak_ptr.hpp"
@@ -59,11 +60,11 @@ BASwitch::BASwitch(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(parent
     m_object = fn_801E7128(boost::weak_ptr<CharInfo>(m_charInfo), 0x80);
 
     if (fn_80301E1C(m_comId)) {
-        fn_801690D0(fn_800CB69C(), m_comId, 1);
+        fn_801690D0(UnkManager_800CB69C::Instance(), m_comId, 1);
         m_models[0]->fn_801608AC(0, 2);
         ShowState(2);
     } else {
-        fn_801690D0(fn_800CB69C(), m_comId, 0);
+        fn_801690D0(UnkManager_800CB69C::Instance(), m_comId, 0);
         m_models[0]->fn_801608AC(0, 1);
         ShowState(1);
     }
@@ -174,23 +175,25 @@ void BASwitch::OnAttack(AttackCallbackParam &param) {
 }
 
 void BASwitch::Toggle() {
-    if (fn_8016904C(fn_800CB69C(), m_comId) == 1) {
-        fn_801690D0(fn_800CB69C(), m_comId, 0);
+    if (fn_8016904C(UnkManager_800CB69C::Instance(), m_comId) == 1) {
+        fn_801690D0(UnkManager_800CB69C::Instance(), m_comId, 0);
         m_models[0]->fn_80160A84(0, 1);
         ShowState(1);
 
-        boost::shared_ptr<Mission::Mission> mission = fn_800740E4(fn_8006D6A8(), 0).lock();
+        boost::shared_ptr<Mission::Mission> mission =
+            fn_800740E4(UnkManager_8006D6A8::Instance(), 0).lock();
 
         if (mission.get() != 0) {
             mission->fn_8016B224(-1, 0);
         }
         fn_80301D04(m_comId);
     } else {
-        fn_801690D0(fn_800CB69C(), m_comId, 1);
+        fn_801690D0(UnkManager_800CB69C::Instance(), m_comId, 1);
         m_models[0]->fn_80160A84(0, 2);
         ShowState(2);
 
-        boost::shared_ptr<Mission::Mission> mission = fn_800740E4(fn_8006D6A8(), 0).lock();
+        boost::shared_ptr<Mission::Mission> mission =
+            fn_800740E4(UnkManager_8006D6A8::Instance(), 0).lock();
 
         if (mission.get() != 0) {
             mission->fn_8016B224(1, 0);
@@ -290,7 +293,7 @@ extern "C" void fn_80301FC8(void) {
 extern "C" void fn_80301FC4(void) {}
 
 void BASwitch::BASwitch::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    Task *parent = fn_801EB304(fn_8001C4F8(), 11);
+    Task *parent = UnkTaskManager_8001C4F8::Instance()->GetLayer(11);
 
     new BASwitch(parent, owner);
 }

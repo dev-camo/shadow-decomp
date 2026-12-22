@@ -18,6 +18,8 @@
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_random.h"
 #include "Game/fn_804157E8_motion_control.h"
+#include "Game/UnkManager_80074194.h"
+#include "Game/UnkTaskManager_8001C4F8.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "rw/rwcore.h"
@@ -306,7 +308,7 @@ void SetWatchCamera::OnCameraUpdate(CameraUpdateEventArgs &args) {
 
 bool SetWatchCamera::CanSeeTarget() {
     bool visible = true;
-    boost::weak_ptr<CharInfo> target = fn_800A8B74(fn_80074194(), lbl_805EE588);
+    boost::weak_ptr<CharInfo> target = fn_800A8B74(UnkManager_80074194::Instance(), lbl_805EE588);
 
     if (boost::shared_ptr<CharInfo> targetInfo = target.lock()) {
         Fn8040Vector3 start = m_charInfo->m_position;
@@ -345,7 +347,7 @@ float SetWatchCamera::Shoot() {
 void SetWatchCamera::WanderSight() {
     switch (m_sightState) {
     case 0: {
-        boost::weak_ptr<CharInfo> center = fn_800A8C54(fn_80074194(), 0);
+        boost::weak_ptr<CharInfo> center = fn_800A8C54(UnkManager_80074194::Instance(), 0);
         /* Uninitialised when there is no such character info (original behaviour). */
         Fn8040Vector3 centerPosition;
 
@@ -435,7 +437,7 @@ void Monitor::Update(float dt) {
         const Fn8040Vector3 &modelPosition = matrixPosition + direction;
         fn_8040FA20(&matrix, modelPosition);
 
-        RwCamera *camera = fn_8000DCC0()->field_0x0;
+        RwCamera *camera = UnkSingleton_8000DCC0::Instance()->field_0x0;
 
         fn_8040B720(&matrix, 2.0f * (camera->viewWindow.x * distance),
                     2.0f * (camera->viewWindow.y * distance), 1.0f);
@@ -527,7 +529,7 @@ extern "C" void fn_80267D90(void) {
 extern "C" void fn_80267D8C(void) {}
 
 void WatchCamera::SetWatchCamera::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    Task *parent = fn_801EB304(fn_8001C4F8(), 14);
+    Task *parent = UnkTaskManager_8001C4F8::Instance()->GetLayer(14);
 
     new SetWatchCamera(parent, owner);
 }

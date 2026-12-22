@@ -18,6 +18,7 @@
 #include "Game/PlayerBase.h"
 #include "Game/PlayerCommands.h"
 #include "Game/UnkParamCursor_800CBC20.h"
+#include "Game/UnkTaskManager_8001C4F8.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
@@ -159,7 +160,7 @@ extern "C" void fn_800F4B5C(void) {}
 extern "C" void fn_800F4B58(void) {}
 
 void CatchStick::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    new CatchStick(fn_801EB304(fn_8001C4F8(), 11), owner);
+    new CatchStick(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), owner);
 }
 
 static GadgetParamInfo s_paramInfo[] = {

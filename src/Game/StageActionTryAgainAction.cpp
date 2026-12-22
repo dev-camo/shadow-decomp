@@ -12,41 +12,42 @@
 #include "Game/UnkObject_800BB74C.h"
 #include "Game/UnkSoundManager_80053164.h"
 #include "Game/fn_803560C8.h"
+#include "Game/UnkManager_80074194.h"
+#include "Game/UnkManager_80109D64.h"
 
 namespace StageAction {
 
 TryAgainAction::TryAgainAction() : m_state(0) {
-    UnkManager_80074470 *mgr = fn_80074470();
+    UnkManager_80074470 *mgr = UnkManager_80074470::Instance();
     mgr->field_0x14 = 1;
     fn_80203970(&lbl_8057D6A0.field_0xA8, true);
     lbl_8057D6A0.field_0xC.field_0x10 = 0.0f;
-    fn_801FAAB4(fn_80109D64());
-    mgr = fn_80074470();
+    fn_801FAAB4(UnkManager_80109D64::Instance());
+    mgr = UnkManager_80074470::Instance();
     mgr->field_0x10 = 2;
-    fn_800A8CF4(fn_80074194());
+    fn_800A8CF4(UnkManager_80074194::Instance());
 }
 
 TryAgainAction::~TryAgainAction() {
     lbl_8057D6A0.field_0xC.field_0x10 = 1.0f;
-    fn_801FAAA4(fn_80109D64());
-    UnkManager_80074470 *mgr = fn_80074470();
+    fn_801FAAA4(UnkManager_80109D64::Instance());
+    UnkManager_80074470 *mgr = UnkManager_80074470::Instance();
     mgr->field_0x14 = 0;
     fn_802E3B3C();
 }
 
 void TryAgainAction::fn_8017458C() {
     if (lbl_8057D6A0.field_0xCC.field_0x59 != 0) {
-        UnkObject_800BB74C *save = fn_800BB74C();
+        UnkObject_800BB74C *save = UnkObject_800BB74C::Instance();
         save->field_0x0.field_0x30.field_0x6C = 0;
-        fn_80074470()->fn_80175EEC(10, true);
-        UnkManager_80074470 *mgr = fn_80074470();
+        UnkManager_80074470::Instance()->fn_80175EEC(10, true);
+        UnkManager_80074470 *mgr = UnkManager_80074470::Instance();
         mgr->field_0x10 = 2;
         return;
     }
 
-    s32 stageIndex = lbl_8057D6A0.field_0xA8.field_0x4;
-    fn_800B74B4();
-    const UnkRecord_80176C3C *record = &lbl_804C4A18[stageIndex];
+    const UnkRecord_80176C3C *record =
+        UnkObject_800B74B4::Instance()->GetRecord(lbl_8057D6A0.field_0xA8.field_0x4);
 
     switch (m_state) {
     case 0:
@@ -100,24 +101,24 @@ void TryAgainAction::fn_8017458C() {
     case 2:
         if (!fn_802E3B20()) {
             if (record != 0 && (record->field_0x8 & 4) != 0) {
-                fn_80074470()->fn_80175EEC(16, true);
+                UnkManager_80074470::Instance()->fn_80175EEC(16, true);
                 if (m_selection) {
-                    UnkManager_80074470 *mgr = fn_80074470();
+                    UnkManager_80074470 *mgr = UnkManager_80074470::Instance();
                     mgr->field_0x10 = 6;
                 } else {
-                    UnkManager_80074470 *mgr = fn_80074470();
+                    UnkManager_80074470 *mgr = UnkManager_80074470::Instance();
                     mgr->field_0x10 = 2;
                 }
             } else if (m_selection) {
-                fn_80074470()->fn_80175EEC(7, true);
+                UnkManager_80074470::Instance()->fn_80175EEC(7, true);
             } else {
-                fn_80074470()->fn_80175EEC(16, true);
+                UnkManager_80074470::Instance()->fn_80175EEC(16, true);
             }
             m_state = 3;
         }
         break;
     case 4:
-        fn_80074470()->fn_80175EEC(16, true);
+        UnkManager_80074470::Instance()->fn_80175EEC(16, true);
         break;
     }
 }

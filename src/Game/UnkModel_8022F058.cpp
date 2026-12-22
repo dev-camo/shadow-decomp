@@ -437,7 +437,7 @@ void UnkModel_8022F058::Impl::CreateParts(int resourceKey, const UnkModelDesc_80
     m_partCount = desc->field_0x04;
     m_parts.reset(new Part[m_partCount]);
     UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();
-    UnkManager_8003A840 *worlds = fn_8003A840();
+    UnkManager_8003A840 *worlds = UnkManager_8003A840::Instance();
     for (int i = 0; i < m_partCount; i++) {
         const UnkModelGroup_804CD5D0 &group = desc->field_0x00[i];
         Part &part = m_parts[i];
@@ -446,7 +446,7 @@ void UnkModel_8022F058::Impl::CreateParts(int resourceKey, const UnkModelDesc_80
             part.clump = fn_80457090(source);
             fn_80038C84(part.clump);
             int worldIndex = fn_80169350(fn_80169364(part.clump));
-            SetClumpWorld(fn_800593D0(worlds, worldIndex), part.clump);
+            SetClumpWorld(worlds->GetWorld(worldIndex), part.clump);
             if (group.field_0x00 >= 0) {
                 part.frame = fn_80038D24(m_parts[0].clump, group.field_0x00);
             }

@@ -15,6 +15,7 @@
 #include "Game/CharInfo.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/UnkStartupFloat_800E2570.h"
+#include "Game/UnkTaskManager_8001C4F8.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
@@ -164,7 +165,7 @@ extern "C" void fn_8010403C(void) {}
 extern "C" void fn_80104038(void) {}
 
 void Fire::Fire::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    Task *parent = fn_801EB304(fn_8001C4F8(), 11);
+    Task *parent = UnkTaskManager_8001C4F8::Instance()->GetLayer(11);
 
     new Fire(parent, owner);
 }

@@ -8,7 +8,7 @@
 #include <dolphin/types.h>
 
 class CharInfo;
-/* The manager returned by fn_80074194 keeps a list of character infos. */
+/* The player manager (Game/UnkManager_80074194.h) keeps a list of character infos. */
 class UnkManager_80074194;
 namespace Player {
 class Player;
@@ -25,11 +25,6 @@ extern s32 lbl_805EE588;
 
 /* Signatures inferred from the original callers and bodies. */
 extern "C" {
-/* Returns the manager (behaviour inferred): constructs a function-local static manager on first
- * use, registers its destructor and caches its address in a static pointer. The E3 2005
- * prototype (G9SJ8P) expands this sequence in its callers (62 copies), which suggests a header
- * inline accessor. */
-UnkManager_80074194 *fn_80074194(void);
 /* Returns the listed character info nearest to position, or an empty pointer when the list is
  * empty (behaviour inferred). */
 boost::weak_ptr<CharInfo> fn_800A8A7C(UnkManager_80074194 *manager, const Fn8040Vector3 *position);
@@ -46,10 +41,10 @@ boost::weak_ptr<CharInfo> fn_800A8B74(UnkManager_80074194 *manager, s32 id);
  * when there is none (behaviour inferred from its body, which takes the player from the manager
  * entry and reads 0x54 directly, USA 0x800A8C8C-94; the mission clear gadgets pass 0). */
 boost::weak_ptr<CharInfo> fn_800A8C54(UnkManager_80074194 *manager, s32 id);
-/* Erases from the list of the manager that fn_80074194 returns the first element whose pointee's
- * first word equals the pointer that player holds (behaviour from its body, which reads only the
- * first word at player). The destructor of PlayerWatch.cpp's Watch task passes the address of its
- * shared pointer member; the reference to a shared pointer is inferred from that one caller. */
+/* Erases from the list of UnkManager_80074194 the first element whose pointee's first word equals
+ * the pointer that player holds (behaviour from its body, which reads only the first word at
+ * player). The destructor of PlayerWatch.cpp's Watch task passes the address of its shared pointer
+ * member; the reference to a shared pointer is inferred from that one caller. */
 void fn_800A8E5C(UnkManager_80074194 *manager, const boost::shared_ptr<Player::Player> &player);
 /* Assigns the lowest non-negative id that no listed player has to the player's signed word at
  * 0x298 (fn_80077294), then appends a new PlayerManageUnit for the player (behaviour inferred). */

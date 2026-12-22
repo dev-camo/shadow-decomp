@@ -30,6 +30,8 @@
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "Game/fn_8000A950_near_zero.h"
 #include "Game/fn_8006_resource_list.h"
+#include "Game/UnkManager_80074194.h"
+#include "Game/UnkTaskManager_8001C4F8.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 
@@ -132,7 +134,7 @@ extern "C" void fn_802F8594(void) {
 extern "C" void fn_802F8590(void) {}
 
 void Helicopter::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    new Helicopter(fn_801EB304(fn_8001C4F8(), 11), owner);
+    new Helicopter(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), owner);
 }
 
 void Helicopter::UpdateBody(float dt) {
@@ -413,7 +415,8 @@ void Helicopter::OnCollision(ColliDetectArgs &args, bool barA) {
         return;
     }
 
-    boost::shared_ptr<CharInfo> player = fn_800A8B74(fn_80074194(), lbl_805EE588).lock();
+    boost::shared_ptr<CharInfo> player =
+        fn_800A8B74(UnkManager_80074194::Instance(), lbl_805EE588).lock();
 
     for (UnkProbeIterator_80027374 iterator(args.m_hits->fn_8001EE04());
          iterator != args.m_hits->fn_8001EDEC(); fn_80027374(&iterator, 0)) {

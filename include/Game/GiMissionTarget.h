@@ -21,9 +21,10 @@ class GiMissionTargetImpl;
  * stores its result without a check and every function below dereferences it. */
 class GiMissionTarget {
   public:
-    /* Requires a live layer manager from fn_80046178 and a layer from fn_8004E24C for the draw
-     * callback. mission is 0 or 2 (fn_802B4254 creates no other); upsideDown is inferred from
-     * the draw callback, which turns the model's up axis downwards when it is nonzero. */
+    /* Requires a live layer manager from UnkLayerManager_80046178::Instance and a layer from
+     * fn_8004E24C for the draw callback. mission is 0 or 2 (fn_802B4254 creates no other);
+     * upsideDown is inferred from the draw callback, which turns the model's up axis downwards when
+     * it is nonzero. */
     GiMissionTarget(int mission, int upsideDown);
     ~GiMissionTarget();
 

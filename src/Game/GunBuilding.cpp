@@ -3,10 +3,10 @@
  * field_0x50 from a health of 10, at most once every 0.05. When the health runs out, the building
  * breaks: it shows a break effect, switches its model to entry 1, creates an object of kind 8 and
  * removes its probe.
- * The state of its tag in the manager of fn_800CB69C is 1 while it stands and 0 once it is broken
- * (behaviour inferred). File name inferred from the class. Method names marked "(name inferred)"
- * in the header are not original. Definitions are in reverse address order (deferred inlining
- * emits functions last-defined first). */
+ * The state of its tag in UnkManager_800CB69C is 1 while it stands and 0 once it is broken
+ * (behaviour inferred). File name inferred from the class. Method names marked "(name inferred)" in
+ * the header are not original. Definitions are in reverse address order (deferred inlining emits
+ * functions last-defined first). */
 #include "Game/GunBuilding.h"
 #include "Game/CharInfo.h"
 #include "Game/GadgetTypeInfo.h"
@@ -17,6 +17,7 @@
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_vector_types.h"
+#include "Game/UnkTaskManager_8001C4F8.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/weak_ptr.hpp"
@@ -51,7 +52,7 @@ GunBuilding::GunBuilding(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(
     m_state = 0;
     m_hitDelay = 0.0f;
     m_health = 10.0f;
-    fn_801690D0(fn_800CB69C(), m_tag, 1);
+    fn_801690D0(UnkManager_800CB69C::Instance(), m_tag, 1);
 }
 
 GunBuilding::~GunBuilding() {
@@ -131,7 +132,7 @@ void GunBuilding::OnAttack(AttackCallbackParam &param) {
         param.field_0x54 = 3;
         m_state = 1;
         m_target.reset();
-        fn_801690D0(fn_800CB69C(), m_tag, 0);
+        fn_801690D0(UnkManager_800CB69C::Instance(), m_tag, 0);
     } else {
         param.field_0x54 = 1;
     }
@@ -161,7 +162,7 @@ extern "C" void fn_8032ADBC(void) {
 extern "C" void fn_8032ADB8(void) {}
 
 void GunBuilding::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    new GunBuilding(fn_801EB304(fn_8001C4F8(), 11), owner);
+    new GunBuilding(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), owner);
 }
 
 GadgetTypeInfo lbl_8055D0CC = {

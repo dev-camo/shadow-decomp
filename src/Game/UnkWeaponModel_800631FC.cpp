@@ -321,7 +321,7 @@ void UnkModel_8006465C::SetupParts(int resourceKey, const UnkWeaponModelDesc_800
     m_partCount = desc->partCount;
     m_parts.reset(new Part[m_partCount]);
     UnkResourceManager_800122D4 *resMgr = UnkResourceManager_800122D4::Instance();
-    UnkManager_8003A840 *worldMgr = fn_8003A840();
+    UnkManager_8003A840 *worldMgr = UnkManager_8003A840::Instance();
     for (int i = 0; i < desc->partCount; ++i) {
         const UnkWeaponModelPart_8006465C *partDesc = &desc->parts[i];
         Part *part = &m_parts[i];
@@ -331,7 +331,7 @@ void UnkModel_8006465C::SetupParts(int resourceKey, const UnkWeaponModelDesc_800
             part->m_clump = fn_80457090(srcClump);
             int worldIndex = fn_80169350(fn_80169364(part->m_clump));
             fn_80038C84(part->m_clump);
-            SetClumpWorld(fn_800593D0(worldMgr, worldIndex), part->m_clump);
+            SetClumpWorld(worldMgr->GetWorld(worldIndex), part->m_clump);
             if (partDesc->field_0x0 >= 0) {
                 part->m_parentFrame = fn_80038D24(m_parts[0].m_clump, partDesc->field_0x0);
             }

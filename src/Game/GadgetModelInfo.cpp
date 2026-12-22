@@ -198,7 +198,7 @@ static RpAtomic *fn_80164014(RpAtomic *atomic, void *data) {
 }
 
 void GadgetModelInfo::fn_80163770(int worldIndex) {
-    RpWorld *world = fn_800593D0(fn_8003A840(), worldIndex);
+    RpWorld *world = UnkManager_8003A840::Instance()->GetWorld(worldIndex);
     for (std::list<UnkModelPartData>::iterator it = field_0x4C.begin(); it != field_0x4C.end();
          it++) {
         SetClumpWorld(world, (*it).field_0x0);
@@ -234,10 +234,12 @@ void GadgetModelInfo::fn_80163830() {
     for (std::list<UnkModelPartData>::iterator it = field_0x4C.begin(); it != field_0x4C.end();
          it++) {
         if (it->field_0x10->field_0x38 & 2) {
-            RpWorld *world = fn_800593D0(fn_8003A840(), fn_80169350(fn_80169364(it->field_0x0)));
+            RpWorld *world =
+                UnkManager_8003A840::Instance()->GetWorld(fn_80169350(fn_80169364(it->field_0x0)));
             SetClumpWorld(world, (*it).field_0x0);
         } else {
-            RpWorld *world = fn_800593D0(fn_8003A840(), s_groupWorlds[it->field_0x10->field_0x30]);
+            RpWorld *world = UnkManager_8003A840::Instance()->GetWorld(
+                s_groupWorlds[it->field_0x10->field_0x30]);
             SetClumpWorld(world, (*it).field_0x0);
         }
     }
@@ -495,7 +497,8 @@ bool GadgetModelInfo::fn_80162AD0(int index, bool arg1) {
             static_cast<RpClump *>(resources->GetData(field_0x70, part.field_0x10->fileName));
         if (part.field_0x10->registryName != 0) {
             part.field_0x8 = part.field_0x10->registryName;
-            fn_8010A458()->fn_801EB660(std::string(part.field_0x10->registryName), part.field_0x0);
+            UnkRegistry_8010A458::Instance()->fn_801EB660(
+                std::string(part.field_0x10->registryName), part.field_0x0);
         } else {
             part.field_0x8 = 0;
         }
@@ -587,7 +590,7 @@ void GadgetModelInfo::fn_80162804() {
     for (std::list<UnkModelPartData>::iterator it = field_0x4C.begin(); it != field_0x4C.end();
          ++it) {
         if (it->field_0x8 != 0) {
-            fn_8010A458()->fn_801EB550(std::string(it->field_0x8));
+            UnkRegistry_8010A458::Instance()->fn_801EB550(std::string(it->field_0x8));
         }
         if (it->field_0x0 != 0) {
             fn_80456C54(it->field_0x0, fn_80164064, 0);

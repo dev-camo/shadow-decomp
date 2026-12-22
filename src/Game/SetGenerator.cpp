@@ -12,8 +12,10 @@
 #include "Game/UnkGadgetOwner_800C9CD0.h"
 #include "Game/UnkManager_800CB69C.h"
 #include "Game/UnkObject_8027C3C4.h"
+#include "Game/UnkOwnerManager_800C9B84.h"
 #include "Game/UnkParamCursor_800CBC20.h"
 #include "Game/UnkStartupFloat_800E2570.h"
+#include "Game/UnkTaskManager_8001C4F8.h"
 #include "Game/WakeupByRangeEventArgs.h"
 #include "boost/shared_ptr.hpp"
 
@@ -89,7 +91,7 @@ void UnkObjectInner_8027CB14::Update(float dt) {
     case 0: {
         SetGenerator::FindArgs args;
         args.field_0x0 = m_params.comId;
-        fn_800CB47C(fn_800C9B84(), SetGenerator::fn_8027CBC4, &args);
+        fn_800CB47C(UnkOwnerManager_800C9B84::Instance(), SetGenerator::fn_8027CBC4, &args);
         m_targetOwner = args.m_found;
         if (m_targetOwner == 0) {
             m_state = 6;
@@ -296,7 +298,7 @@ void SetGenerator::UpdateBody(float dt) {
         break;
     }
     case 1:
-        if (fn_8016904C(fn_800CB69C(), m_params.id) == 1) {
+        if (fn_8016904C(UnkManager_800CB69C::Instance(), m_params.id) == 1) {
             m_manager->fn_8027C67C();
         } else {
             m_manager->fn_8027C650();
@@ -307,7 +309,7 @@ void SetGenerator::UpdateBody(float dt) {
                 s32 comId;
                 fn_800C9E50(m_owner, &comId);
                 if (comId > 0) {
-                    fn_801690D0(fn_800CB69C(), comId, 1);
+                    fn_801690D0(UnkManager_800CB69C::Instance(), comId, 1);
                 }
             }
             fn_8015A794(this);
@@ -344,7 +346,7 @@ extern "C" void fn_8027BF70(void) {}
 extern "C" void fn_8027BF6C(void) {}
 
 void SetGenerator::SetGenerator::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    Task *parent = fn_801EB304(fn_8001C4F8(), 11);
+    Task *parent = UnkTaskManager_8001C4F8::Instance()->GetLayer(11);
     new SetGenerator(parent, owner);
 }
 

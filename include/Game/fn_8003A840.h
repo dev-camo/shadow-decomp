@@ -2,6 +2,7 @@
 #define GAME_FN_8003A840_H
 
 #include "Game/HandleUser.h"
+#include "Game/Singleton.h"
 #include "Game/Task.h"
 #include <dolphin/types.h>
 #include "layout_check.h"
@@ -49,14 +50,29 @@ struct UnkTexDictRef_80573220 {
 };
 CHECK_SIZEOF(UnkTexDictRef_80573220, 0x8);
 
-/* The land manager: the object that fn_8003A840 returns (placeholder name; it has no RTTI, and
- * its methods are in the file that the original's diagnostics call LandManager.cpp). It loads the
- * parts of a stage's blocks and renders their worlds and the fifteen worlds of lbl_8051D208.
+/* An entry of the world table (member names inferred). The original table has fifteen records
+ * with a 0x18 stride. */
+struct UnkWorldEntry_8051D208 {
+    /* The tag that the names of the archive entries of the entry's models contain ("_N_", ...). */
+    /* 0x00 */ const char *tag;
+    /* The name of the entry's LandDispManager. */
+    /* 0x04 */ const char *taskName;
+    /* The flags that Render passes to SetRenderState. */
+    /* 0x08 */ u32 renderFlags;
+    /* The level of UnkLayerManager_80046178 that the LandDispManager is created under. */
+    /* 0x0C */ s32 layer;
+    /* 0x10 */ RpWorld *world;
+    /* 0x14 */ LandDispManager *disp;
+};
+CHECK_SIZEOF(UnkWorldEntry_8051D208, 0x18);
+
+/* The land manager (placeholder name after its accessor, USA (GUPE8P) 0x8003A840; it has no RTTI,
+ * and its methods are in the file that the original's diagnostics call LandManager.cpp). It loads
+ * the parts of a stage's blocks and renders their worlds and the fifteen worlds of s_worldTable.
  * Method names are inferred. */
-class UnkManager_8003A840 {
+class UnkManager_8003A840 : public Sonicteam::System::Singleton<UnkManager_8003A840> {
   public:
-    /* Out of line (USA (GUPE8P) 0x800475F0 and 0x800474B4); fn_8003A840 constructs the one
-     * instance and registers its destructor. */
+    /* Out of line (USA (GUPE8P) 0x800475F0 and 0x800474B4). */
     UnkManager_8003A840();
     ~UnkManager_8003A840();
 
@@ -85,12 +101,16 @@ class UnkManager_8003A840 {
      * index has bit 0x200 set. */
     void Render(RwCamera *camera, int index);
 
+    /* The world of world table entry index, which is not checked (USA (GUPE8P) 0x800593D0; name
+     * inferred). */
+    RpWorld *GetWorld(int index) {
+        return s_worldTable[index].world;
+    }
+
     /* Inline helpers, defined in Game/LandManager.cpp. Apart from FreeBlockDict they do not use
      * the object. */
     /* The first free part, or null. */
     inline UnkBlockPart_8003A540 *FindFreePart();
-    /* The task that world table entry index's display task is created under. */
-    inline Task *GetDispParent(int index);
     /* The two digits after "_TEX" in name, or 0 when name does not contain it. */
     inline int GetTexIndex(const char *name);
     /* The cached dictionary index, or null when index is not in 1 to 9. */
@@ -133,6 +153,11 @@ class UnkManager_8003A840 {
     /* 0x1810 */ u8 field_0x1810;
     /* 0x1811 */ u8 field_0x1811[0x1818 - 0x1811];
 
+    /* The world table, at 0x8051D208 in the USA release (name inferred). It is a static member by
+     * inference: CreateAll, fn_8016F9E0 and the StageManager's start step call Instance, do not
+     * use the pointer and read an entry, which is what reading a static member through the
+     * instance compiles to. */
+    static UnkWorldEntry_8051D208 s_worldTable[15];
     /* Ten cached texture dictionaries; GetTexDict accepts indices 1 to 9 (member name
      * inferred). */
     static UnkTexDictRef_80573220 s_texDicts[10];
@@ -206,43 +231,5 @@ class LandALoadMananger : public Task {
 CHECK_OFFSETOF(LandALoadMananger, m_part, 0xA8);
 CHECK_OFFSETOF(LandALoadMananger, m_pending, 0xC4);
 CHECK_SIZEOF(LandALoadMananger, 0xD8);
-
-/* An entry of the world table (member names inferred). The original table has fifteen records
- * with a 0x18 stride. */
-struct UnkWorldEntry_8051D208 {
-    /* The tag that the names of the archive entries of the entry's models contain ("_N_", ...). */
-    /* 0x00 */ const char *tag;
-    /* The name of the entry's LandDispManager. */
-    /* 0x04 */ const char *taskName;
-    /* The flags that Render passes to SetRenderState. */
-    /* 0x08 */ u32 renderFlags;
-    /* The level of fn_80046178's object that the LandDispManager is created under. */
-    /* 0x0C */ s32 layer;
-    /* 0x10 */ RpWorld *world;
-    /* 0x14 */ LandDispManager *disp;
-};
-CHECK_SIZEOF(UnkWorldEntry_8051D208, 0x18);
-
-extern UnkWorldEntry_8051D208 lbl_8051D208[15];
-
-/* The pointer fn_8003A840 caches (placeholder name; defined with the data of an earlier file, USA
- * (GUPE8P) 0x805EDFBC). */
-extern UnkManager_8003A840 *lbl_805EDFBC;
-
-extern "C" {
-/* Returns the manager, which CreateStatic<UnkManager_8003A840>::Create (Game/Singleton.h)
- * constructs on the first call. */
-UnkManager_8003A840 *fn_8003A840(void);
-/* The original getter does not inspect the manager argument or bound the index. */
-inline RpWorld *fn_800593D0(UnkManager_8003A840 *, int index) {
-    return lbl_8051D208[index].world;
-}
-/* Returns the LandDispManager of entry index. Inferred inline helper (name inferred): the
- * StageManager start step calls fn_8003A840, drops the result and reads the disp of entry 0, the
- * same shape as fn_800593D0; no out-of-line copy is known. */
-inline LandDispManager *GetLandDisp(UnkManager_8003A840 *, int index) {
-    return lbl_8051D208[index].disp;
-}
-}
 
 #endif

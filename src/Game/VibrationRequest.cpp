@@ -5,7 +5,6 @@
 #include "Game/Vibration.h"
 #include "Game/fn_8000A950_near_zero.h"
 #include "Game/fn_80169BB0.h"
-#include "Game/fn_80177F38.h"
 
 namespace Vibration {
 
@@ -89,39 +88,39 @@ using Vibration::RequestHandle;
 
 boost::weak_ptr<RequestHandle> fn_8034DF48(int kind, int pad) {
     const Params &params = fn_8034DAF0(kind);
-    return fn_80177F38()->fn_8034B0A8(kind, params, 0, 0, pad, 0.0f);
+    return Vibration::Manager::Instance()->fn_8034B0A8(kind, params, 0, 0, pad, 0.0f);
 }
 
 boost::weak_ptr<RequestHandle> fn_8034DEE4(int kind, int pad) {
     const Params &params = fn_8034DAF0(kind);
-    return fn_80177F38()->fn_8034B0A8(kind, params, 1, 0, pad, 0.0f);
+    return Vibration::Manager::Instance()->fn_8034B0A8(kind, params, 1, 0, pad, 0.0f);
 }
 
 boost::weak_ptr<RequestHandle> fn_8034DE74(int kind, int pad, float arg2) {
     const Params &params = fn_8034DAF0(kind);
-    return fn_80177F38()->fn_8034B0A8(kind, params, 2, 0, pad, arg2);
+    return Vibration::Manager::Instance()->fn_8034B0A8(kind, params, 2, 0, pad, arg2);
 }
 
 boost::weak_ptr<RequestHandle> fn_8034DE08(int kind, const Fn8040Vector3 *position, int pad) {
     const Params &params = fn_8034DAF0(kind);
-    return fn_80177F38()->fn_8034AF24(kind, params, *position, 0, 0, pad, 0.0f);
+    return Vibration::Manager::Instance()->fn_8034AF24(kind, params, *position, 0, 0, pad, 0.0f);
 }
 
 boost::weak_ptr<RequestHandle> fn_8034DD9C(int kind, const Fn8040Vector3 *position, int pad) {
     const Params &params = fn_8034DAF0(kind);
-    return fn_80177F38()->fn_8034AF24(kind, params, *position, 1, 0, pad, 0.0f);
+    return Vibration::Manager::Instance()->fn_8034AF24(kind, params, *position, 1, 0, pad, 0.0f);
 }
 
 boost::weak_ptr<RequestHandle> fn_8034DD24(int kind, float arg1, const Fn8040Vector3 *position,
                                            int pad) {
     const Params &params = fn_8034DAF0(kind);
-    return fn_80177F38()->fn_8034AF24(kind, params, *position, 2, 0, pad, arg1);
+    return Vibration::Manager::Instance()->fn_8034AF24(kind, params, *position, 2, 0, pad, arg1);
 }
 
 void fn_8034DB60(boost::weak_ptr<RequestHandle> &handle) {
     if (!handle.expired()) {
         boost::shared_ptr<RequestHandle> locked = handle.lock();
-        fn_80177F38()->Stop(locked);
+        Vibration::Manager::Instance()->Stop(locked);
     }
     handle.reset();
 }

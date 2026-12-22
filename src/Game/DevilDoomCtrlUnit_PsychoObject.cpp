@@ -27,6 +27,7 @@
 #include "Game/fn_80169350.h"
 #include "Game/fn_8040_random.h"
 #include "Game/fn_8040_vector_types.h"
+#include "Game/UnkManager_80074194.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 #include "rw/rpworld.h"
@@ -415,7 +416,7 @@ DevilDoomCtrlUnit_PsychoObject::DevilDoomCtrlUnit_PsychoObject(DevilDoomVarParam
         }
         if (m_clumps[i] != 0) {
             int index = fn_80169350(fn_80169364(m_clumps[i]));
-            RpWorld *world = fn_800593D0(fn_8003A840(), index);
+            RpWorld *world = UnkManager_8003A840::Instance()->GetWorld(index);
             SetClumpWorld(world, m_clumps[i]);
             m_frames[i] = static_cast<RwFrame *>(m_clumps[i]->object.parent);
             if (m_parameters != 0) {
@@ -727,9 +728,11 @@ void DevilDoomCtrlUnit_PsychoObject::fn_8023357C(AttackCallbackParam &param) {
     param.field_0x54 = 1;
     m_health -= param.field_0x50;
     if (m_health <= 0.0f) {
-        fn_8016F0CC(&fn_80079808()->field_0x70C, 1, s_kinds[m_link.m_kind].m_score);
+        fn_8016F0CC(&UnkManager_80079808::Instance()->field_0x70C, 1,
+                    s_kinds[m_link.m_kind].m_score);
 
-        boost::shared_ptr<CharInfo> character = fn_800A8B74(fn_80074194(), lbl_805EE588).lock();
+        boost::shared_ptr<CharInfo> character =
+            fn_800A8B74(UnkManager_80074194::Instance(), lbl_805EE588).lock();
         if (character) {
             character->fn_801DC980(
                 new Player::GetItemCommand(0, s_kinds[m_link.m_kind].m_item, 1, 4));

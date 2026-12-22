@@ -10,6 +10,7 @@
 #include "Game/UnkManager_80009548.h"
 #include "Game/UnkObject_80051734.h"
 #include "Game/fn_8040_vector_types.h"
+#include "Game/UnkManager_80074194.h"
 #include "boost/shared_ptr.hpp"
 
 using PJSCamera::CameraModeTestPlayer;
@@ -32,7 +33,7 @@ CameraModeTestPlayer::~CameraModeTestPlayer() {}
 void CameraModeTestPlayer::UnkSlot1(SonicteamUSA::System::Camera::CameraRequest *, float) {
     boost::shared_ptr<CharInfo> character;
 
-    character = fn_800A8C54(fn_80074194(), field_0xA0).lock();
+    character = fn_800A8C54(UnkManager_80074194::Instance(), field_0xA0).lock();
     if (character) {
         Fn8040Vector3 start(m_points.m_start);
         Fn8040Vector3 target(character->m_position);

@@ -187,14 +187,14 @@ class Diablon : public CharInfo {
     /* Passes command to m_commandUnit (fn_801D9C0C) when there is one, else deletes it. */
     virtual void fn_801DC980(CharCommand *command);
 
-    /* Sets field_0xCC to m_params->field_0x00 and field_0xD0 to 0, then creates the Controller
-     * task under the task that fn_801EB304 returns for index 7 of the task manager, the Executer
-     * task under parent and the Effect task under the Executer, stores 8 in the byte at 0xBC and
-     * has the Executer build the parts (fn_802DA06C). m_self must hold a live pointer (the
-     * Executer stores itself through it), m_params must be valid, and both task allocations
-     * must succeed: the Executer is used through field_0x68, and a failed Effect allocation
-     * leaves m_effect null while the parts that fn_802DA06C creates request effects through it
-     * (Body's StartEffects calls m_effect->fn_802DC998) (name inferred). */
+    /* Sets field_0xCC to m_params->field_0x00 and field_0xD0 to 0, then creates the Controller task
+     * under the task that UnkTaskManager_8001C4F8::GetLayer returns for index 7, the Executer task
+     * under parent and the Effect task under the Executer, stores 8 in the byte at 0xBC and has the
+     * Executer build the parts (fn_802DA06C). m_self must hold a live pointer (the Executer stores
+     * itself through it), m_params must be valid, and both task allocations must succeed: the
+     * Executer is used through field_0x68, and a failed Effect allocation leaves m_effect null
+     * while the parts that fn_802DA06C creates request effects through it (Body's StartEffects
+     * calls m_effect->fn_802DC998) (name inferred). */
     void CreateTasks(Task *parent);
 
     /* The Boss::Diablon::Controller task that stores itself here in its constructor and clears

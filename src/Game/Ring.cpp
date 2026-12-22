@@ -31,6 +31,7 @@
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_80238A78.h"
 #include "Game/fn_8040_vector_types.h"
+#include "Game/UnkTaskManager_8001C4F8.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/weak_ptr.hpp"
@@ -148,7 +149,7 @@ void Ring::UpdateBody(float dt) {
         break;
 
     case 1:
-        if (fn_8016904C(fn_800CB69C(), m_comId) == 1) {
+        if (fn_8016904C(UnkManager_800CB69C::Instance(), m_comId) == 1) {
             m_state = 2;
             m_flags.Reset(0);
             SetTargetFlags();
@@ -271,7 +272,7 @@ void Ring::CreateRings(const RingParams &params) {
         }
 
         if (m_layer.get() == 0) {
-            m_layer = fn_8004DFB0(fn_80046178()->m_levels[2], "SetRing");
+            m_layer = fn_8004DFB0(UnkLayerManager_80046178::Instance()->GetLevel(2), "SetRing");
             m_layer->m_drawCallback = RenderDrawCallback(boost::bind(&Ring::OnDraw, this, _1));
         }
     }
@@ -580,7 +581,7 @@ extern "C" void fn_801123A8(void) {
 extern "C" void fn_801123A4(void) {}
 
 void RegularRing::Ring::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    new Ring(fn_801EB304(fn_8001C4F8(), 11), owner);
+    new Ring(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), owner);
 }
 
 /* The labels of the values of the "type" and "ghost" parameters, and those that the descriptor

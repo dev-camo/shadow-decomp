@@ -12,6 +12,7 @@
 #include "Game/fn_8040_random.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/fn_804157E8_motion_control.h"
+#include "Game/UnkManager_80109D64.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 #include <dolphin/types.h>
@@ -190,13 +191,13 @@ class BlackDoomModeCtrlUnit_ATK_DISK : public BlackDoomCtrlUnit {
 #endif
         switch (lbl_8057D6A0.field_0xA8.field_0x0) {
         case 610:
-            fn_801FAF00(fn_80109D64(), 255, 0, 0, 0);
+            fn_801FAF00(UnkManager_80109D64::Instance(), 255, 0, 0, 0);
             break;
         case 616:
-            fn_801FAF00(fn_80109D64(), 373, 0, 0, 0);
+            fn_801FAF00(UnkManager_80109D64::Instance(), 373, 0, 0, 0);
             break;
         case 617:
-            fn_801FAF00(fn_80109D64(), 387, 0, 0, 0);
+            fn_801FAF00(UnkManager_80109D64::Instance(), 387, 0, 0, 0);
             break;
         }
     }
@@ -254,13 +255,13 @@ class BlackDoomModeCtrlUnit_ATK_METEOR : public BlackDoomCtrlUnit {
         m_time = 0.0f;
         switch (lbl_8057D6A0.field_0xA8.field_0x0) {
         case 610:
-            fn_801FAF00(fn_80109D64(), 256, 0, 0, 0);
+            fn_801FAF00(UnkManager_80109D64::Instance(), 256, 0, 0, 0);
             break;
         case 616:
-            fn_801FAF00(fn_80109D64(), 374, 0, 0, 0);
+            fn_801FAF00(UnkManager_80109D64::Instance(), 374, 0, 0, 0);
             break;
         case 617:
-            fn_801FAF00(fn_80109D64(), 388, 0, 0, 0);
+            fn_801FAF00(UnkManager_80109D64::Instance(), 388, 0, 0, 0);
             break;
         }
     }
@@ -323,13 +324,13 @@ class BlackDoomModeCtrlUnit_ATK_BOOMERANG : public BlackDoomCtrlUnit {
         m_blackDoomParam->field_0x284 = 0;
         switch (lbl_8057D6A0.field_0xA8.field_0x0) {
         case 610:
-            fn_801FAF00(fn_80109D64(), 257, 0, 0, 0);
+            fn_801FAF00(UnkManager_80109D64::Instance(), 257, 0, 0, 0);
             break;
         case 616:
-            fn_801FAF00(fn_80109D64(), 375, 0, 0, 0);
+            fn_801FAF00(UnkManager_80109D64::Instance(), 375, 0, 0, 0);
             break;
         case 617:
-            fn_801FAF00(fn_80109D64(), 389, 0, 0, 0);
+            fn_801FAF00(UnkManager_80109D64::Instance(), 389, 0, 0, 0);
             break;
         }
     }
@@ -355,13 +356,13 @@ class BlackDoomModeCtrlUnit_START : public BlackDoomCtrlUnit {
         m_blackDoomParam->field_0x1A = 0;
         switch (lbl_8057D6A0.field_0xA8.field_0x0) {
         case 610:
-            fn_801FAF00(fn_80109D64(), 251, 0, 0, 0);
+            fn_801FAF00(UnkManager_80109D64::Instance(), 251, 0, 0, 0);
             break;
         case 616:
-            fn_801FAF00(fn_80109D64(), 369, 0, 0, 0);
+            fn_801FAF00(UnkManager_80109D64::Instance(), 369, 0, 0, 0);
             break;
         case 617:
-            fn_801FAF00(fn_80109D64(), 383, 0, 0, 0);
+            fn_801FAF00(UnkManager_80109D64::Instance(), 383, 0, 0, 0);
             break;
         }
         fn_8035367C("CsdFiles/BChara_BDoom", "bchara", "open");
@@ -386,13 +387,13 @@ class BlackDoomModeCtrlUnit_BELOW_HALF : public BlackDoomCtrlUnit {
         m_blackDoomParam->field_0x1A = 0;
         switch (lbl_8057D6A0.field_0xA8.field_0x0) {
         case 610:
-            fn_801FAF00(fn_80109D64(), 253, 0, 0, 0);
+            fn_801FAF00(UnkManager_80109D64::Instance(), 253, 0, 0, 0);
             break;
         case 616:
-            fn_801FAF00(fn_80109D64(), 371, 0, 0, 0);
+            fn_801FAF00(UnkManager_80109D64::Instance(), 371, 0, 0, 0);
             break;
         case 617:
-            fn_801FAF00(fn_80109D64(), 385, 0, 0, 0);
+            fn_801FAF00(UnkManager_80109D64::Instance(), 385, 0, 0, 0);
             break;
         }
         fn_8034DF48(12, -2);
@@ -416,13 +417,13 @@ class BlackDoomModeCtrlUnit_DEATH : public BlackDoomCtrlUnit {
         m_blackDoomParam->field_0x1A = 0;
         switch (lbl_8057D6A0.field_0xA8.field_0x0) {
         case 610:
-            fn_801FAF00(fn_80109D64(), 254, 0, 0, 0);
+            fn_801FAF00(UnkManager_80109D64::Instance(), 254, 0, 0, 0);
             break;
         case 616:
-            fn_801FAF00(fn_80109D64(), 372, 0, 0, 0);
+            fn_801FAF00(UnkManager_80109D64::Instance(), 372, 0, 0, 0);
             break;
         case 617:
-            fn_801FAF00(fn_80109D64(), 386, 0, 0, 0);
+            fn_801FAF00(UnkManager_80109D64::Instance(), 386, 0, 0, 0);
             break;
         }
         fn_8034DF48(7, -2);

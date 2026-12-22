@@ -106,8 +106,8 @@ class ManagerTask : public Task {
         m_name = s_name;
     }
     virtual ~ManagerTask();
-    /* Clears the table unless the word at 0x8 of the manager that fn_80074470 returns is 3 or its
-     * current stage action's second virtual function returns false (behaviour inferred). */
+    /* Clears the table unless the word at 0x8 of UnkManager_80074470 is 3 or its current stage
+     * action's second virtual function returns false (behaviour inferred). */
     virtual void Update(float dt);
 
     /* Creates the task under task layer 0 (name inferred). */

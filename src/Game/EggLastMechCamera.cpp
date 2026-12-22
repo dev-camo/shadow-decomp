@@ -10,6 +10,7 @@
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/UnkResource_80012700.h"
 #include "Game/fn_8005AE20.h"
+#include "Game/UnkTaskManager_8001C4F8.h"
 #include "boost/bind.hpp"
 
 namespace EggLastMech {
@@ -43,7 +44,7 @@ static Fn8040Vector3 s_secondOffset = Fn8040Vector3(0.0f, 40.0f, 0.0f);
 static Fn8040Vector2 s_secondLimits = Fn8040Vector2(fn_8005AE20(6.0f), fn_8005AE20(1.0f));
 
 CameraTask::CameraTask(EggLastMechCamera *camera)
-    : Task(fn_801EB304(fn_8001C4F8(), 15)), m_owner(0), m_camera(camera) {
+    : Task(UnkTaskManager_8001C4F8::Instance()->GetLayer(15)), m_owner(0), m_camera(camera) {
     m_name = "EggLastMechCameraTask";
 }
 

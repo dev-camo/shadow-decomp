@@ -10,6 +10,7 @@
 #include "Game/SharedConstants.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_random.h"
+#include "Game/UnkTaskManager_8001C4F8.h"
 #include "layout_check.h"
 
 class ElecCube : public Gadget {
@@ -168,7 +169,7 @@ extern "C" void fn_8021BD48(void) {
 extern "C" void fn_8021BD44(void) {}
 
 void ElecCube::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    new ElecCube(fn_801EB304(fn_8001C4F8(), 11), owner);
+    new ElecCube(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), owner);
 }
 
 /* Matching workaround: MWCC compiles these definitions in reverse order and expands each at

@@ -53,9 +53,8 @@ class CameraRender : public Task, public HandleUser {
   public:
     CameraRender(Task *parent, u32 flags);
     virtual void Update(float dt);
-    /* Passes field_0x30 and a null world to the SetRenderState of fn_8003A840's object
-     * (placeholder name; declared as a member because it reads field_0x30 through its argument,
-     * inferred). */
+    /* Passes field_0x30 and a null world to the SetRenderState of UnkManager_8003A840 (placeholder
+     * name; declared as a member because it reads field_0x30 through its argument, inferred). */
     void fn_801D01B4();
 
     static const char *s_name;

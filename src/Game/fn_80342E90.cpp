@@ -254,7 +254,7 @@ void UnkStaffRollMovies_803437D8::fn_8034306C(int x, int y, float scale) {
 /* Rebuilds the list for the routes other than 4: movie 0, then movies 1 to 4 for the events the
  * save data records as watched, then the opening movie (7) for the remaining pages. Each movie gets
  * pages in proportion to its length (at least one each), and the opening movie ends on the last
- * page. Requires live save data (fn_800BB74C) and a non-zero page count. */
+ * page. Requires live save data (UnkObject_800BB74C) and a non-zero page count. */
 void UnkStaffRollMovies_803437D8::fn_80342E90(const UnkStaffRollState_80342244 *roll) {
     UnkStaffRollMovie_80342E90 *movie = m_head;
     if (movie != NULL) {
@@ -278,7 +278,8 @@ void UnkStaffRollMovies_803437D8::fn_80342E90(const UnkStaffRollState_80342244 *
     /* Movies 1 to 4 play only when the player has watched their event. */
     for (u32 i = 1; i < 5; i++) {
         int bit = fn_8025D280(s_movieEvents[i]);
-        if (bit != -1 && fn_80174424(&fn_800BB74C()->field_0x0.field_0x30.field_0x1724, bit)) {
+        if (bit != -1 &&
+            fn_80174424(&UnkObject_800BB74C::Instance()->field_0x0.field_0x30.field_0x1724, bit)) {
             UnkStaffRollMovie_80342E90 *watched = new UnkStaffRollMovie_80342E90;
             watched->movie = i;
             watched->firstPage = 0;

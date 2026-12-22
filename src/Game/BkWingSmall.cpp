@@ -6,6 +6,7 @@
 #include "Game/UnkResource_80012700.h"
 #include "Game/fn_801A35AC.h"
 #include "Game/fn_8040_random.h"
+#include "Game/UnkTaskManager_8001C4F8.h"
 
 /* Parameter groups passed to EnemyParamCommon's slot 0x40 (layout from its readers). */
 const UnkEnemyParaEntry_800C9178 lbl_804C9480[2] = {
@@ -162,7 +163,7 @@ extern "C" void fn_801912E4() {
 }
 
 void BkWingSmall::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    new BkWingSmall(fn_801EB304(fn_8001C4F8(), 14), owner);
+    new BkWingSmall(UnkTaskManager_8001C4F8::Instance()->GetLayer(14), owner);
 }
 
 GadgetParamInfo lbl_80533840[] = {

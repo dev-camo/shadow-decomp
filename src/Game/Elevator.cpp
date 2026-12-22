@@ -17,6 +17,8 @@
 #include "Game/UnkResource_80012700.h"
 #include "Game/UnkSoundManager_80053164.h"
 #include "Game/fn_8006_resource_list.h"
+#include "Game/UnkManager_80074194.h"
+#include "Game/UnkTaskManager_8001C4F8.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/weak_ptr.hpp"
@@ -86,7 +88,7 @@ void Elevator::UpdateBody(float dt) {
         break;
 
     case STATE_WAITING:
-        if (fn_8016904C(fn_800CB69C(), m_comId) == 1) {
+        if (fn_8016904C(UnkManager_800CB69C::Instance(), m_comId) == 1) {
             if (m_hitFlags.Test(FLAG_TOUCHED)) {
                 m_state = STATE_TO_DESTINATION;
             } else {
@@ -222,7 +224,8 @@ void Elevator::UpdateModelMatrix() {
 }
 
 bool Elevator::IsNearestAway() {
-    boost::weak_ptr<CharInfo> nearest = fn_800A8A7C(fn_80074194(), &m_charInfo->m_position);
+    boost::weak_ptr<CharInfo> nearest =
+        fn_800A8A7C(UnkManager_80074194::Instance(), &m_charInfo->m_position);
 
     if (boost::shared_ptr<CharInfo> character = nearest.lock()) {
         Fn8040Vector3 other(character->m_position);
@@ -304,7 +307,7 @@ extern "C" void fn_80147B34(void) {
 extern "C" void fn_80147B30(void) {}
 
 void Elevator::Elevator::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    Task *parent = fn_801EB304(fn_8001C4F8(), 11);
+    Task *parent = UnkTaskManager_8001C4F8::Instance()->GetLayer(11);
 
     new Elevator(parent, owner);
 }

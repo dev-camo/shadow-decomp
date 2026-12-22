@@ -215,9 +215,9 @@ void Mission::fn_8016B0AC() {
 }
 
 void Mission::fn_8016B058() {
-    if (fn_80074470()->field_0x8 != 9) {
+    if (UnkManager_80074470::Instance()->field_0x8 != 9) {
         field_0x18.fn_802EBE68(1);
-        fn_80074470()->fn_80175EEC(6, false);
+        UnkManager_80074470::Instance()->fn_80175EEC(6, false);
     }
 }
 
@@ -228,11 +228,11 @@ void Mission::fn_8016B058() {
  * Revisit with the original language accessor or compiler settings. */
 #pragma opt_dead_assignments off
 void Mission::fn_8016AF4C() {
-    if (fn_80074470()->field_0x8 == 9) {
+    if (UnkManager_80074470::Instance()->field_0x8 == 9) {
         return;
     }
 
-    UnkManager_8006D6A8 *manager = fn_8006D6A8();
+    UnkManager_8006D6A8 *manager = UnkManager_8006D6A8::Instance();
     if (field_0x8 == manager->field_0x20) {
         manager->fn_8016DE3C(1);
     }

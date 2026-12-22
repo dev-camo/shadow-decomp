@@ -10,6 +10,7 @@
 #include "Game/UnkSoundManager_80053164.h"
 #include "Game/UnkStartupFloat_800E2570.h"
 #include "Game/fn_8006_resource_list.h"
+#include "Game/UnkTaskManager_8001C4F8.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 
@@ -182,7 +183,7 @@ void SuctionPillar::OnCommand(CharCommand &command) {
         if (!m_flags.Test(0)) {
             m_flags.Set(0);
             if (m_switchId > 0) {
-                fn_801690D0(fn_800CB69C(), m_switchId, 1);
+                fn_801690D0(UnkManager_800CB69C::Instance(), m_switchId, 1);
             }
             m_commandObject = fn_80169B1C(8, &m_charInfo->m_position);
         }
@@ -199,7 +200,7 @@ extern "C" void fn_80304120(void) {
 extern "C" void fn_8030411C(void) {}
 
 void SuctionPillar::SuctionPillar::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    Task *parent = fn_801EB304(fn_8001C4F8(), 11);
+    Task *parent = UnkTaskManager_8001C4F8::Instance()->GetLayer(11);
 
     new SuctionPillar(parent, owner);
 }

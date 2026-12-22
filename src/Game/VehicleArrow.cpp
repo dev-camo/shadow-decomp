@@ -36,11 +36,11 @@ class VehicleArrowImpl {
     VehicleArrowImpl();
     ~VehicleArrowImpl();
 
-    /* For screen 0. Projects the position with entry 0 of fn_8000F654's table. Returns false
-     * when its z is below the near plane or above the far plane of fn_8000DCC0's camera, below
+    /* For screen 0. Projects the position with entry 0 of fn_8000F654's table. Returns false when
+     * its z is below the near plane or above the far plane of UnkSingleton_8000DCC0's camera, below
      * the near distance or above the far distance, or when its x or y is outside screen 0's first
-     * rectangle (fn_80272E94). Otherwise it gives the scene the projected point as its
-     * translation and the scale distance divided by z as both scales, and returns true. */
+     * rectangle (fn_80272E94). Otherwise it gives the scene the projected point as its translation
+     * and the scale distance divided by z as both scales, and returns true. */
     bool PlaceScene(RCPtr<CScene> scene);
     /* As above for another screen, with the projection entry lbl_805F0170 and the screen's
      * rectangle; the translation is taken from the rectangle's corner. */
@@ -67,7 +67,7 @@ VehicleArrowImpl::VehicleArrowImpl() {
     m_scaleDistance = s_scaleDistance;
     m_nearDistance = s_nearDistance;
     m_farDistance = s_farDistance;
-    m_layer = fn_8004E24C(fn_80046178()->m_levels[12]);
+    m_layer = fn_8004E24C(UnkLayerManager_80046178::Instance()->GetLevel(12));
     m_layer->m_drawCallback = RenderDrawCallback(boost::bind(&VehicleArrowImpl::OnDraw, this, _1));
 
     if (s_project != 0) {
@@ -94,7 +94,7 @@ VehicleArrowImpl::~VehicleArrowImpl() {
 #pragma auto_inline reset
 
 bool VehicleArrowImpl::PlaceScene(RCPtr<CScene> scene) {
-    UnkSingleton_8000DCC0 *singleton = fn_8000DCC0();
+    UnkSingleton_8000DCC0 *singleton = UnkSingleton_8000DCC0::Instance();
     Fn8040Vector3 projected(fn_8000F654(m_position, 0));
 
     if (projected.z < singleton->field_0x0->nearPlane) {
@@ -124,7 +124,7 @@ bool VehicleArrowImpl::PlaceScene(RCPtr<CScene> scene) {
 }
 
 bool VehicleArrowImpl::PlaceScene(RCPtr<CScene> scene, int screen) {
-    UnkSingleton_8000DCC0 *singleton = fn_8000DCC0();
+    UnkSingleton_8000DCC0 *singleton = UnkSingleton_8000DCC0::Instance();
     Fn8040Vector3 projected(fn_8000F654(m_position, lbl_805F0170));
 
     if (projected.z < singleton->field_0x0->nearPlane) {
@@ -160,7 +160,7 @@ void VehicleArrowImpl::OnDraw(RednerDrawArgs &args) {
         RCPtr<CScene> scene = m_project->GetScene("VHArrow");
 
         if (scene.Get() != 0) {
-            int screen = fn_8000DCC0()->fn_800623A0();
+            int screen = UnkSingleton_8000DCC0::Instance()->fn_800623A0();
 
             if (screen == 0) {
                 if (!PlaceScene(scene)) {

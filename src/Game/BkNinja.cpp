@@ -20,6 +20,7 @@
 #include "Game/fn_801A4430.h"
 #include "Game/fn_804157E8_motion_control.h"
 #include "Game/fn_8040_random.h"
+#include "Game/UnkTaskManager_8001C4F8.h"
 
 using Sonicteam::System::Geometry::Line;
 using SonicteamUSA::System::CharaColli::AttackCallbackParam;
@@ -610,7 +611,7 @@ extern "C" void fn_802ABEE4() {
 }
 
 void BkNinjaTask::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    new BkNinjaTask(fn_801EB304(fn_8001C4F8(), 14), owner);
+    new BkNinjaTask(UnkTaskManager_8001C4F8::Instance()->GetLayer(14), owner);
 }
 
 static GadgetParamInfo s_paramInfo[] = {

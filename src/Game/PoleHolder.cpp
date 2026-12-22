@@ -26,6 +26,8 @@
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8000A950_near_zero.h"
 #include "Game/fn_8040_vector_types.h"
+#include "Game/UnkManager_80074194.h"
+#include "Game/UnkTaskManager_8001C4F8.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 
@@ -43,18 +45,6 @@ using SonicteamUSA::System::CharaColli::CharaColliAttack;
  * Revisit when the original initializer is known. */
 static const float s_rollRadius = UnkStartupFloat_800E2570(30.0f).value;
 static const float s_collisionHeight = UnkStartupFloat_800E2570(30.0f).value;
-
-/* Matching workaround: the three velocities lie at .bss+0x3C, +0x48 and +0x54. The
- * attack list pool's destructor record fills the first 0xC bytes. The array preserves
- * the remaining 0x30 bytes and four-byte alignment. Replace it when the original
- * declarations are known. */
-static float s_unkHead[12];
-CHECK_SIZEOF(s_unkHead, 0x30);
-
-/* Each is copied from a temporary, as the original's start-up function does. */
-Fn8040Vector3 StonePoleFlat::s_rollVelocity = Fn8040Vector3(0.0f, 0.0f, 0.0f);
-Fn8040Vector3 StonePoleSlope::s_rollVelocity = Fn8040Vector3(0.0f, -14.101201f, 68.6502f);
-Fn8040Vector3 StonePoleAir::s_rollVelocity = Fn8040Vector3(0.0f, -707.59344f, 0.0f);
 
 FallingStone::FallingStone(UnkGadgetOwner_800C9CD0 *owner, StonePole *pole, u32 index)
     : m_index(index), m_pole(pole), m_owner(owner), m_rolledDistance(0.0f) {
@@ -592,7 +582,7 @@ void StonePole::OnAttack(AttackCallbackParam &param) {
 
 int StonePole::IsCharacterInRange() {
     boost::shared_ptr<CharInfo> character =
-        fn_800A8A7C(fn_80074194(), &m_charInfo->m_position).lock();
+        fn_800A8A7C(UnkManager_80074194::Instance(), &m_charInfo->m_position).lock();
 
     if (character.get() == 0) {
         return 0;
@@ -622,6 +612,11 @@ void StonePole::DrawRange() {
     fn_802E0C60(m_charInfo->m_position, rotation, 0, m_holder->GetParams()->rangeHeight,
                 m_holder->GetParams()->rangeRadius);
 }
+
+/* Each s_rollVelocity is copied from a temporary, as the original's start-up function does. The
+ * three follow the other classes: in the original's .bss they come after the records for the
+ * destructors of the static objects of the four managers that those classes use. */
+Fn8040Vector3 StonePoleFlat::s_rollVelocity = Fn8040Vector3(0.0f, 0.0f, 0.0f);
 
 StonePoleFlat::~StonePoleFlat() {}
 
@@ -656,6 +651,8 @@ void StonePoleFlat::OnFallEnd() {
     m_model->fn_80162790();
 }
 
+Fn8040Vector3 StonePoleSlope::s_rollVelocity = Fn8040Vector3(0.0f, -14.101201f, 68.6502f);
+
 StonePoleSlope::~StonePoleSlope() {}
 
 void StonePoleSlope::UnkSlot5() {}
@@ -677,6 +674,8 @@ void StonePoleSlope::UpdateSound(float dt) {
 void StonePoleSlope::OnFallEnd() {
     m_model->fn_80162790();
 }
+
+Fn8040Vector3 StonePoleAir::s_rollVelocity = Fn8040Vector3(0.0f, -707.59344f, 0.0f);
 
 StonePoleAir::~StonePoleAir() {}
 
@@ -709,7 +708,7 @@ extern "C" void fn_800D7E88(void) {
 extern "C" void fn_800D7E84(void) {}
 
 void PoleHolder::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    PoleHolder *holder = new PoleHolder(fn_801EB304(fn_8001C4F8(), 11), owner);
+    PoleHolder *holder = new PoleHolder(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), owner);
 
     holder->CreatePole(owner);
 }

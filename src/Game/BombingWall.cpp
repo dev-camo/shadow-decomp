@@ -13,6 +13,8 @@
 #include "Game/UnkSoundManager_80053164.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_vector_types.h"
+#include "Game/UnkManager_80074194.h"
+#include "Game/UnkTaskManager_8001C4F8.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/weak_ptr.hpp"
@@ -45,7 +47,7 @@ extern "C" void fn_80314EEC(void) {
 extern "C" void fn_80314EE8(void) {}
 
 void BombingWall::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    new BombingWall(fn_801EB304(fn_8001C4F8(), 11), owner);
+    new BombingWall(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), owner);
 }
 
 void BombingWall::UpdateBody(float dt) {
@@ -68,7 +70,7 @@ void BombingWall::UpdateBody(float dt) {
         m_model->fn_80161880();
 
         if (m_switchId >= 1) {
-            fn_8016907C(fn_800CB69C(), m_switchId, 1);
+            fn_8016907C(UnkManager_800CB69C::Instance(), m_switchId, 1);
         }
 
         fn_800C9B04(m_owner);
@@ -77,14 +79,14 @@ void BombingWall::UpdateBody(float dt) {
     }
 
     case 0:
-        if (m_switchId >= 1 && fn_8016904C(fn_800CB69C(), m_switchId) == 1) {
+        if (m_switchId >= 1 && fn_8016904C(UnkManager_800CB69C::Instance(), m_switchId) == 1) {
             m_state = 2;
             break;
         }
 
         if (m_params.type == 0) {
             boost::shared_ptr<CharInfo> nearest =
-                fn_800A8A7C(fn_80074194(), &m_charInfo->m_position).lock();
+                fn_800A8A7C(UnkManager_80074194::Instance(), &m_charInfo->m_position).lock();
 
             if (nearest.get() != 0) {
                 Fn8040Vector3 distance = nearest->m_position - m_charInfo->m_position;

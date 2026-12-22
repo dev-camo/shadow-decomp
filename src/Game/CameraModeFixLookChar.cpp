@@ -8,6 +8,7 @@
 #include "Game/PJSCameraMode.h"
 #include "Game/PlayerManage.h"
 #include "Game/fn_8040_vector_types.h"
+#include "Game/UnkManager_80074194.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 
@@ -44,7 +45,8 @@ void CameraModeFixLookChar::UnkSlot1(SonicteamUSA::System::Camera::CameraRequest
 
         fn_8000A5D4(&m_points, &m_points.m_start, &end);
 
-        boost::shared_ptr<CharInfo> character(fn_800A8C54(fn_80074194(), field_0xA0).lock());
+        boost::shared_ptr<CharInfo> character(
+            fn_800A8C54(UnkManager_80074194::Instance(), field_0xA0).lock());
 
         if (character) {
             Fn8040Vector3 offset;

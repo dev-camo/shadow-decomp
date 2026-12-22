@@ -17,6 +17,9 @@
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_80169BB0.h"
 #include "Game/fn_8040_vector_types.h"
+#include "Game/UnkManager_8006D6A8.h"
+#include "Game/UnkManager_80074194.h"
+#include "Game/UnkTaskManager_8001C4F8.h"
 #include "boost/weak_ptr.hpp"
 #include <cstdint>
 
@@ -91,7 +94,8 @@ void ElecBomb::UpdateBody(float dt) {
     case 1: {
         m_target->fn_80167448(-1);
         {
-            boost::shared_ptr<Mission::Mission> mission = fn_800740E4(fn_8006D6A8(), 0).lock();
+            boost::shared_ptr<Mission::Mission> mission =
+                fn_800740E4(UnkManager_8006D6A8::Instance(), 0).lock();
 
             if (mission.get() != 0) {
                 mission->fn_8016B224(1, 0);
@@ -133,7 +137,7 @@ void ElecBomb::fn_800CBC1C(float) {
 bool ElecBomb::IsCharacterNear() {
     boost::shared_ptr<CharInfo> character;
 
-    character = fn_800A8A7C(fn_80074194(), &m_charInfo->m_position).lock();
+    character = fn_800A8A7C(UnkManager_80074194::Instance(), &m_charInfo->m_position).lock();
     if (character.get() != 0) {
         const Fn8040Vector3 &difference = m_charInfo->m_position - character->m_position;
         if (fn_8040CF2C(difference) <= 22500.0f) {
@@ -198,7 +202,7 @@ extern "C" void fn_80263F0C(void) {
 extern "C" void fn_80263F08(void) {}
 
 void ElecBomb::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    new ElecBomb(fn_801EB304(fn_8001C4F8(), 11), owner);
+    new ElecBomb(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), owner);
 }
 
 GadgetTypeInfo lbl_8054BFBC = {

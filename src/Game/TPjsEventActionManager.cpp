@@ -27,7 +27,9 @@
 #include "Game/UnkActor_800740E4.h"
 #include "Game/UnkManager_80109D64.h"
 #include "Game/TObjBGM.h"
+#include "Game/UnkManager_80074194.h"
 #include "Game/UnkObject_80051734.h"
+#include "Game/UnkTaskManager_8001C4F8.h"
 #include <cstdarg>
 #include <cstdio>
 
@@ -44,7 +46,7 @@ extern "C" void fn_80173908(TPjsEventActionManager *manager) {
     for (int i = 0; i < 12; i++) {
         char path[0x40];
         sprintf(path, "event\\event%04d_scene%c.one", lbl_805EF2A0, (char)('A' + i));
-        UnkFileManager_800371D8 *files = fn_800371D8();
+        UnkFileManager_800371D8 *files = UnkFileManager_800371D8::Instance();
         if (files->m_exists(path)) {
             manager->field_0x54[manager->field_0x84] = i;
             manager->field_0x84++;
@@ -101,10 +103,10 @@ extern "C" void fn_80173FA8(UnkFileRequest_80045044 *request) {
 #pragma auto_inline reset
 
 int UnkManager_80170D8C::fn_80173C70(int id) {
-    if (fn_80109D64()->field_0x24 != 0) {
-        fn_801FAAA4(fn_80109D64());
-        fn_801FAF00(fn_80109D64(), id, 0, 1, 0);
-        fn_801FAAB4(fn_80109D64());
+    if (UnkManager_80109D64::Instance()->field_0x24 != 0) {
+        fn_801FAAA4(UnkManager_80109D64::Instance());
+        fn_801FAF00(UnkManager_80109D64::Instance(), id, 0, 1, 0);
+        fn_801FAAB4(UnkManager_80109D64::Instance());
     }
     return 0;
 }
@@ -135,10 +137,10 @@ bool UnkManager_80170D8C::fn_80173CD4(int sceneNumber, float current, float prev
                 fn_801D5138(UnkSoundManagerSingleton_80053164::Instance(), entry->field_0x14);
             }
             if (entry->field_0x34 > 0) {
-                TPjsEventActionManager *manager = fn_801723E0()->field_0x0;
+                TPjsEventActionManager *manager = UnkObject_801723E0::Instance()->field_0x0;
                 if (manager != 0) {
                     TPjsEventActionScene *scene =
-                        lbl_805EF2AC[fn_801723E0()->field_0x0->field_0x2C];
+                        lbl_805EF2AC[UnkObject_801723E0::Instance()->field_0x0->field_0x2C];
                     if (scene != 0) {
                         fn_80170C58(scene, entry->field_0x34, entries[i].field_0x38 != 0,
                                     entries[i].field_0x3C);
@@ -150,7 +152,7 @@ bool UnkManager_80170D8C::fn_80173CD4(int sceneNumber, float current, float prev
             }
             int farPlane = entries[i].field_0x44;
             if (farPlane > 1) {
-                fn_8048560C(fn_8000DCC0()->field_0x0, farPlane);
+                fn_8048560C(UnkSingleton_8000DCC0::Instance()->field_0x0, farPlane);
             }
             return true;
         }
@@ -170,10 +172,10 @@ bool UnkManager_80170D8C::fn_8017411C() {
     request.field_0x8 = 0;
     request.userData = this;
     request.callback = fn_80173FA8;
-    fn_8016A4C8()->field_0x8 = true;
-    field_0xC = fn_8000DCC0()->field_0x0->farPlane;
-    fn_8048560C(fn_8000DCC0()->field_0x0, 30000.0f);
-    if (fn_800371D8()->LoadAsync(&request, 1)) {
+    UnkFogData_8016A4C8::Instance()->field_0x8 = true;
+    field_0xC = UnkSingleton_8000DCC0::Instance()->field_0x0->farPlane;
+    fn_8048560C(UnkSingleton_8000DCC0::Instance()->field_0x0, 30000.0f);
+    if (UnkFileManager_800371D8::Instance()->LoadAsync(&request, 1)) {
         field_0x4 = 1;
         return true;
     }
@@ -181,12 +183,12 @@ bool UnkManager_80170D8C::fn_8017411C() {
     return false;
 }
 
-/* Not matching: the original reads field_0xC before calling fn_8000DCC0 and keeps it in a saved
- * register across the call; ours reads it after the call. */
+/* Not matching: the original reads field_0xC before calling UnkSingleton_8000DCC0::Instance and
+ * keeps it in a saved register across the call; ours reads it after the call. */
 bool UnkManager_80170D8C::fn_8017409C() {
     field_0x4 = 0;
-    fn_8016A4C8()->field_0x8 = false;
-    fn_8048560C(fn_8000DCC0()->field_0x0, field_0xC);
+    UnkFogData_8016A4C8::Instance()->field_0x8 = false;
+    fn_8048560C(UnkSingleton_8000DCC0::Instance()->field_0x0, field_0xC);
     if (field_0x8 != 0) {
         fn_80049B34(field_0x8);
         field_0x8 = 0;
@@ -205,7 +207,7 @@ TPjsEventActionManager::TPjsEventActionManager(Task *parent, int eventId) : Task
     field_0x44 = 0;
     field_0x50 = false;
     m_name = s_name;
-    fn_800CB4D8(fn_800C9B84());
+    fn_800CB4D8(UnkOwnerManager_800C9B84::Instance());
     fn_80172EE8(this);
     lbl_805EF2A0 = eventId;
     fn_80173908(this);
@@ -219,7 +221,7 @@ TPjsEventActionManager::TPjsEventActionManager(Task *parent, int eventId) : Task
     lbl_8057D6A0.field_0xC.field_0x28 = 60;
     fn_8025D1C4(UnkManagerSingleton_80014B90::Instance(), this, 1, "EventManager");
     lbl_805EF2BC = lbl_805EF2A0 < 950;
-    fn_800A8D48(fn_80074194());
+    fn_800A8D48(UnkManager_80074194::Instance());
     if (eventId == 8203) {
         lbl_8057D6A0.field_0xCC.field_0x58 = 0;
     }
@@ -259,7 +261,7 @@ inline bool IsBattleEvent(int eventId) {
 void TPjsEventActionManager::Update() {
     if (fn_80044E10() == 0 &&
         (UnkObjectSingleton_80051734::Instance()->GetElement(4).field_0x8 & 0x400) == 0x400 &&
-        !fn_801723E0()->field_0x8 && lbl_8057D6A0.field_0xCC.field_0x5) {
+        !UnkObject_801723E0::Instance()->field_0x8 && lbl_8057D6A0.field_0xCC.field_0x5) {
         field_0x34 = true;
     }
     if (field_0x34 && field_0x28 == 5) {
@@ -451,13 +453,13 @@ TPjsEventActionManager::~TPjsEventActionManager() {
     UnkManagerSingleton_80170D8C::Instance()->fn_8017409C();
     Singleton<UnkFrameEffectPool_803284B4, CreateStatic<UnkFrameEffectPool_803284B4> >::Instance()
         ->fn_80328474();
-    fn_801723E0()->field_0x0 = 0;
+    UnkObject_801723E0::Instance()->field_0x0 = 0;
     fn_801738E4(this);
     if (!field_0x50 || !lbl_8057D6A0.field_0xCC.field_0x58) {
         fn_801D522C(UnkSoundManagerSingleton_80053164::Instance());
         fn_801D50D4(UnkSoundManagerSingleton_80053164::Instance());
     }
-    fn_800CB4A8(fn_800C9B84());
+    fn_800CB4A8(UnkOwnerManager_800C9B84::Instance());
     if (lbl_805EF2B5) {
         lbl_805EF2B5 = false;
         lbl_8057D6A0.field_0xC.field_0x4 = field_0x38;
@@ -503,7 +505,7 @@ extern "C" void fn_8017430C(UnkObject_801723E0 *obj, int eventId) {
     }
     int bit = fn_8025D280(eventId);
     if (bit != -1) {
-        UnkObject_800BB74C *save = fn_800BB74C();
+        UnkObject_800BB74C *save = UnkObject_800BB74C::Instance();
         if (fn_80174424(&save->field_0x0.field_0x30.field_0x1724, bit)) {
             obj->field_0x8 = false;
         } else {
@@ -518,7 +520,8 @@ extern "C" bool fn_80172F9C(TPjsEventActionManager *manager, int eventId, int sl
         slot = (manager->field_0x2C + 1) % 2;
     }
     if (lbl_805EF2AC[slot] == 0) {
-        lbl_805EF2AC[slot] = new TPjsEventActionScene(fn_801723E0()->field_0x0, eventId);
+        lbl_805EF2AC[slot] =
+            new TPjsEventActionScene(UnkObject_801723E0::Instance()->field_0x0, eventId);
         return true;
     }
     return false;
@@ -551,7 +554,7 @@ UnkManager_80170D8C::UnkManager_80170D8C() {
 }
 
 /* Formats a message into a local buffer and discards it: the debug output it fed is not in the
- * release (behaviour from the body). Its caller passes fn_801723E0()'s object, which is not read. */
+ * release (behaviour from the body). Its caller passes UnkObject_801723E0, which is not read. */
 extern "C" void fn_80174250(UnkObject_801723E0 *obj, const char *format, ...) {
     char message[0x100];
     va_list args;
@@ -567,10 +570,10 @@ extern "C" bool fn_80174234(int eventId) {
 
 /* Creates the event folder task on task layer 3 and resets obj's manager pointer and flag. */
 extern "C" void fn_801743BC(UnkObject_801723E0 *obj) {
-    obj->field_0x4 = new TPjsEventFolder(fn_801EB304(fn_8001C4F8(), 3));
+    obj->field_0x4 = new TPjsEventFolder(UnkTaskManager_8001C4F8::Instance()->GetLayer(3));
     obj->field_0x0 = 0;
     obj->field_0x8 = true;
 }
 
-/* Does nothing; its caller passes fn_801723E0()'s object (the parameter is inferred from that). */
+/* Does nothing; its caller passes UnkObject_801723E0 (the parameter is inferred from that). */
 extern "C" void fn_801743B8(UnkObject_801723E0 *obj) {}

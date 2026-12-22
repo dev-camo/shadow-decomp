@@ -5,6 +5,7 @@
  * emits functions last-defined first). */
 #include "Game/Gadget.h"
 #include "Game/GadgetTypeInfo.h"
+#include "Game/UnkTaskManager_8001C4F8.h"
 #include "layout_check.h"
 
 class Sample : public Task {
@@ -37,7 +38,7 @@ extern "C" void fn_802DF6AC(void) {}
 extern "C" void fn_802DF6A8(void) {}
 
 void Sample::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    new Sample(fn_801EB304(fn_8001C4F8(), 11), owner);
+    new Sample(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), owner);
 }
 
 Sample::Sample(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Task(parent) {

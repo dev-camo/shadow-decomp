@@ -1,7 +1,6 @@
-/* The scene's second actor table class (UnkSceneTableB_80170C58) and fn_801723E0 (USA (GUPE8P)
- * 0x80171FE0..0x80172560; original file name unknown). Definitions are in reverse address order
- * (deferred inlining emits functions last-defined first). Function names are placeholders
- * unless stated. */
+/* The scene's second actor table class, UnkSceneTableB_80170C58 (USA (GUPE8P) 0x80171FE0 to
+ * 0x80172560; original file name unknown). Definitions are in reverse address order (deferred
+ * inlining emits functions last-defined first). Function names are placeholders unless stated. */
 #include "Game/TPjsEventActionScene.h"
 #include "Game/SetClumpWorld.h"
 #include "Game/UnkPackList_801702E4.h"
@@ -47,13 +46,6 @@ bool UnkSceneTableB_80170C58::fn_80172400() {
     return false;
 }
 
-UnkObject_801723E0 *fn_801723E0(void) {
-    if (lbl_805EF294 == 0) {
-        lbl_805EF294 = &lbl_80580208;
-    }
-    return lbl_805EF294;
-}
-
 bool UnkSceneTableB_80170C58::fn_80172248(UnkFile_8004CFB0 *archive, int index) {
     const char *name = fn_8004CA28(archive, index)->name;
     if (HasExtension(name, ".DFF")) {
@@ -64,8 +56,8 @@ bool UnkSceneTableB_80170C58::fn_80172248(UnkFile_8004CFB0 *archive, int index) 
     } else if (HasExtension(fn_8004CA28(archive, index)->name, ".BON")) {
         fn_801720D8(name)->field_0x2C->fn_801703EC(archive, index);
     } else {
-        fn_80174250(fn_801723E0(), "[%s]...ヘンなデータがオブジェクトとして読まれてる可能性あり",
-                    name);
+        fn_80174250(UnkObject_801723E0::Instance(),
+                    "[%s]...ヘンなデータがオブジェクトとして読まれてる可能性あり", name);
         return false;
     }
     return true;

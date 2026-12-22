@@ -17,7 +17,8 @@
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/UnkSoundManager_80053164.h"
 #include "Game/fn_80051A94.h"
-#include "Game/fn_80177F38.h"
+#include "Game/UnkTaskManager_8001C4F8.h"
+#include "Game/Vibration.h"
 #include "rw/rwcore.h"
 #include <cstdint>
 #include <cstring>
@@ -577,7 +578,7 @@ s32 fn_8032BE74(s32 arg0, s32 arg1) {
     }
 
     /* Stop the rumble, the sound and whatever movie or event is playing. */
-    fn_80177F38()->StopAll();
+    Vibration::Manager::Instance()->StopAll();
     PADControlAllMotors(s_stopAllMotors);
     if (SoundManagerSingleton::Instance()->field_0x0 != 0) {
         const char *name = fn_801D51CC(SoundManagerSingleton::Instance());
@@ -592,8 +593,8 @@ s32 fn_8032BE74(s32 arg0, s32 arg1) {
         if (lbl_805EE0B0 != 0 && !fn_800361D8()) {
             fn_8003636C();
             moviePaused = true;
-        } else if (fn_801723E0()->field_0x0 != 0) {
-            fn_801742E0(fn_801723E0());
+        } else if (UnkObject_801723E0::Instance()->field_0x0 != 0) {
+            fn_801742E0(UnkObject_801723E0::Instance());
             eventPaused = true;
         }
         fn_80342370();
@@ -714,7 +715,7 @@ void fn_8032BB78(bool deferReset) {
                 VISetNextFrameBuffer(VIGetNextFrameBuffer());
                 VIFlush();
                 VIWaitForRetrace();
-                fn_80177F38()->StopAll();
+                Vibration::Manager::Instance()->StopAll();
                 PADControlAllMotors(s_stopAllMotors);
                 if (SoundManagerSingleton::Instance()->field_0x0 != 0) {
                     fn_801D515C(SoundManagerSingleton::Instance());
@@ -732,8 +733,8 @@ void fn_8032BB78(bool deferReset) {
                     if (fn_8032BAE0() != 0) {
                         OSResetSystem(OS_RESET_HOTRESET, 0, FALSE);
                     }
-                    if (fn_801EB304(fn_8001C4F8(), 0) != 0) {
-                        fn_801EB314(fn_8001C4F8());
+                    if (UnkTaskManager_8001C4F8::Instance()->GetLayer(0) != 0) {
+                        UnkTaskManager_8001C4F8::Instance()->ResetScene();
                     }
                 }
                 if (!hotReset) {

@@ -30,6 +30,7 @@
 #include "Game/fn_8040CAB4.h"
 #include "Game/fn_8040_random.h"
 #include "Game/fn_8040_vector_types.h"
+#include "Game/UnkTaskManager_8001C4F8.h"
 #include "boost/bind.hpp"
 #include "rw/rwcore.h"
 
@@ -179,7 +180,7 @@ void BakudanManager::fn_8028C4E8() {
     for (int i = 0; i < 3; i++) {
         boost::weak_ptr<ThrowBomb> &slot = m_bombs[i];
         if (slot.expired()) {
-            slot = fn_80209908(fn_801EB304(fn_8001C4F8(), 14), 1);
+            slot = fn_80209908(UnkTaskManager_8001C4F8::Instance()->GetLayer(14), 1);
             if (boost::shared_ptr<ThrowBomb> bomb = slot.lock()) {
                 bomb->fn_8020BF94(0.0f);
             }
@@ -209,7 +210,7 @@ void BakudanManager::fn_8028C284() {
             }
             bomb->fn_8020BF94(alpha);
         } else {
-            m_bombs[i] = fn_80209908(fn_801EB304(fn_8001C4F8(), 14), 1);
+            m_bombs[i] = fn_80209908(UnkTaskManager_8001C4F8::Instance()->GetLayer(14), 1);
             if (boost::shared_ptr<ThrowBomb> created = m_bombs[i].lock()) {
                 created->fn_8020BF94(0.0f);
             }
@@ -757,5 +758,5 @@ extern "C" void fn_802897E8() {
 }
 
 void EggPierrot::EggPierrotTask::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    new EggPierrotTask(fn_801EB304(fn_8001C4F8(), 14), owner);
+    new EggPierrotTask(UnkTaskManager_8001C4F8::Instance()->GetLayer(14), owner);
 }

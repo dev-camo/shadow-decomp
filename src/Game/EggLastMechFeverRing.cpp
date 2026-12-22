@@ -21,6 +21,7 @@
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/fn_8040_random.h"
 #include "Game/fn_8040_vector_types.h"
+#include "Game/UnkTaskManager_8001C4F8.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/weak_ptr.hpp"
@@ -52,7 +53,8 @@ EggLastMechFeverRing::EggLastMechFeverRing(Task *parent, const UnkRingParams_803
     m_name = s_name;
     m_param = param;
     m_charInfo = fn_8015CD90(0x26, 4);
-    m_layer = fn_8004DFB0(fn_80046178()->m_levels[2], "EggLastMechFeverRing");
+    m_layer =
+        fn_8004DFB0(UnkLayerManager_80046178::Instance()->GetLevel(2), "EggLastMechFeverRing");
     m_layer->m_drawCallback =
         RenderDrawCallback(boost::bind(&EggLastMechFeverRing::OnDraw, this, _1));
     m_probe = fn_800C7EA8(WorldSingleton::Instance(), m_param.position, lbl_805F3CB0, 0x40000, 0xA,
@@ -221,7 +223,7 @@ void EggLastMechFeverRingGenerator::ThrowRing() {
     }
 
     param.clump = clump;
-    new EggLastMechFeverRing(fn_801EB304(fn_8001C4F8(), 11), param);
+    new EggLastMechFeverRing(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), param);
 }
 
 void EggLastMechFeverRingGenerator::Update(float dt) {
@@ -280,5 +282,5 @@ void EggLastMechFeverRingGenerator::Update(float dt) {
 using EggLastMechFeverRing::EggLastMechFeverRingGenerator;
 
 extern "C" void fn_803577D4(const UnkParams_803577D4 *params) {
-    new EggLastMechFeverRingGenerator(fn_801EB304(fn_8001C4F8(), 11), *params);
+    new EggLastMechFeverRingGenerator(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), *params);
 }

@@ -2,7 +2,6 @@
  * in RTTI). Definitions are in reverse address order (deferred inlining emits functions
  * last-defined first). */
 #include "Game/StageTitleTask.h"
-#include "Game/Singleton.h"
 #include "Game/TPjsCsd.h"
 #include "Game/Task.h"
 #include "Game/UnkFileManager_800371D8.h"
@@ -12,16 +11,12 @@
 #include <cstring>
 #include <dolphin/types.h>
 
-using Sonicteam::System::CreateStatic;
-using Sonicteam::System::Singleton;
-
 /* StageTitleTask (class name from RTTI, base Task, vtable at USA 0x8054417C): the task that keeps
  * the stage title updating and drawing while it shows. It holds no state of its own; its update
  * drives the UnkObject_80208D4C singleton. */
 class StageTitleTask : public Task {
   public:
-    /* Creates the task under render level 15. */
-    StageTitleTask() : Task(fn_80046178()->m_levels[15]) {
+    StageTitleTask(Task *parent) : Task(parent) {
         m_name = "StageTitleTask";
     }
     virtual ~StageTitleTask();
@@ -44,7 +39,7 @@ bool UnkObject_80208D4C::Load(int stage) {
     }
     sprintf(textures, "csdFiles/stageTitle/StageTitle%04d%s.txd", stage,
             lbl_8051D528[lbl_8057D6A0.field_0x58.field_0x0]);
-    UnkFileManager_800371D8 *files = fn_800371D8();
+    UnkFileManager_800371D8 *files = UnkFileManager_800371D8::Instance();
     if (!files->m_exists(textures)) {
         return false;
     }
@@ -90,7 +85,7 @@ void UnkObject_80208D4C::Start() {
     if (m_state != 0) {
         m_state = 2;
         if (m_task == 0) {
-            m_task = new StageTitleTask();
+            m_task = new StageTitleTask(UnkLayerManager_80046178::Instance()->GetLevel(15));
         }
     }
 }
@@ -109,5 +104,5 @@ UnkObject_80208D4C::UnkObject_80208D4C() : m_state(0) {}
 StageTitleTask::~StageTitleTask() {}
 
 void StageTitleTask::Update(f32) {
-    Singleton<UnkObject_80208D4C, CreateStatic<UnkObject_80208D4C> >::Instance()->Update();
+    UnkObject_80208D4C::Instance()->Update();
 }

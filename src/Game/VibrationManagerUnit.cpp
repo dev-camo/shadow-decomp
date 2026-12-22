@@ -1,6 +1,7 @@
 #include "Game/Vibration.h"
 #include "Game/CharInfo.h"
 #include "Game/PlayerManage.h"
+#include "Game/UnkManager_80074194.h"
 #include "Game/UnkStartupFloat_800E2570.h"
 #include <algorithm>
 
@@ -79,7 +80,7 @@ void UnkUnitData_8034D030::Update(int state, float dt) {
         bool hasCharacter = false;
         boost::shared_ptr<CharInfo> character;
         if (state == 1 && m_character != -1) {
-            UnkManager_80074194 *manager = fn_80074194();
+            UnkManager_80074194 *manager = UnkManager_80074194::Instance();
             character = fn_800A8C54(manager, m_character).lock();
             if (character) {
                 hasCharacter = true;

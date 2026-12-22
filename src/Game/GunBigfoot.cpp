@@ -26,6 +26,8 @@
 #include "Game/fn_80221BA8.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/fn_804157E8_motion_control.h"
+#include "Game/UnkManager_80074194.h"
+#include "Game/UnkTaskManager_8001C4F8.h"
 
 using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 
@@ -346,7 +348,8 @@ void GunBigfoot::fn_802875D8() {
         boost::shared_ptr<Weapon::LockonTarget> target =
             boost::shared_ptr<Weapon::LockonTarget>(new Weapon::LockonTarget());
         if (target) {
-            boost::weak_ptr<CharInfo> targetInfo = fn_800A8A7C(fn_80074194(), fn_8017C690(this));
+            boost::weak_ptr<CharInfo> targetInfo =
+                fn_800A8A7C(UnkManager_80074194::Instance(), fn_8017C690(this));
             boost::shared_ptr<CharInfo> character = targetInfo.lock();
             if (character) {
                 boost::shared_ptr<Player::PlayerBase> player =
@@ -483,7 +486,7 @@ extern "C" void fn_80286F8C() {
 }
 
 void GunBigfoot::GunBigfootTask::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    new GunBigfootTask(fn_801EB304(fn_8001C4F8(), 14), owner);
+    new GunBigfootTask(UnkTaskManager_8001C4F8::Instance()->GetLayer(14), owner);
 }
 
 bool GunBigfoot::GunBigfoot::fn_801A84AC() {

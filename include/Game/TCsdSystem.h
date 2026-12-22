@@ -41,11 +41,12 @@ class TCsdSystem
      * callers call Instance first and discard the result, as a call of a static member function
      * through the object compiles. */
     static int fn_800421BC(Chao::CSD::CProject *project, RwTexDictionary *dict);
-    /* When project is non-null, opens name via fn_80051810 and tests it through fn_800371D8(); if
-     * present, creates a '.RWT' (0x2E525754) texture list, loads the resolved path with
-     * CTexList::LoadFile, attaches it to project via CProject::SetTexList, releases the handle via
-     * fn_80051830, and returns true; otherwise returns false (return type bool inferred from 0/1
-     * returns). Static (inferred) for the same reason as fn_800421BC. */
+    /* When project is non-null, opens name via fn_80051810 and tests it through
+     * UnkFileManager_800371D8::Instance(); if present, creates a '.RWT' (0x2E525754) texture list,
+     * loads the resolved path with CTexList::LoadFile, attaches it to project via
+     * CProject::SetTexList, releases the handle via fn_80051830, and returns true; otherwise
+     * returns false (return type bool inferred from 0/1 returns). Static (inferred) for the same
+     * reason as fn_800421BC. */
     static bool fn_800422A8(Chao::CSD::CProject *project, const char *name);
     /* Formats the file name of the CSD project name ("%s.GNCP") into a static buffer and returns
      * the buffer (behaviour inferred from its body, which reads neither the object nor arg2; the

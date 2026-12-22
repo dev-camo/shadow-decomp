@@ -18,6 +18,8 @@
 #include "Game/UnkStartupFloat_800E2570.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_vector_types.h"
+#include "Game/UnkManager_80074194.h"
+#include "Game/UnkTaskManager_8001C4F8.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/weak_ptr.hpp"
@@ -75,7 +77,7 @@ extern "C" void fn_80318DB4(void) {
 extern "C" void fn_80318DB0(void) {}
 
 void Researcher::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    new Researcher(fn_801EB304(fn_8001C4F8(), 11), owner);
+    new Researcher(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), owner);
 }
 
 void Researcher::UpdateBody(float dt) {
@@ -180,7 +182,7 @@ void Researcher::OnCommand(CharCommand &command) {
 
             {
                 boost::shared_ptr<Mission::Mission> mission =
-                    fn_800740E4(fn_8006D6A8(), missionId).lock();
+                    fn_800740E4(UnkManager_8006D6A8::Instance(), missionId).lock();
 
                 if (mission.get() != 0) {
                     mission->fn_8016B224(1, 0);
@@ -190,7 +192,8 @@ void Researcher::OnCommand(CharCommand &command) {
             m_object2.reset();
 
             {
-                boost::shared_ptr<CharInfo> character = fn_800A8C54(fn_80074194(), 0).lock();
+                boost::shared_ptr<CharInfo> character =
+                    fn_800A8C54(UnkManager_80074194::Instance(), 0).lock();
 
                 if (character.get() != 0) {
                     fn_8020642C(character, 0x28);

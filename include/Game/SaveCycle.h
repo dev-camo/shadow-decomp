@@ -100,10 +100,10 @@ class Phase : public CycleBase {
 CHECK_SIZEOF(Phase, 0xC);
 } // namespace CheckModule
 
-/* SaveCycle::CycleTask (class name from RTTI, base Task): the task that runs a save cycle,
- * starting in the given mode. StageAction::SaveAction and StageSequence::PlayHard and PlayStory
- * create it with mode 2 under fn_80046178()->m_levels[16], and fn_802B8DF0 asks it whether the
- * cycle has ended. Member names are inferred. */
+/* SaveCycle::CycleTask (class name from RTTI, base Task): the task that runs a save cycle, starting
+ * in the given mode. StageAction::SaveAction and StageSequence::PlayHard and PlayStory create it
+ * with mode 2 under UnkLayerManager_80046178::Instance()->GetLevel(16), and fn_802B8DF0 asks it
+ * whether the cycle has ended. Member names are inferred. */
 class CycleTask : public Task {
   public:
     /* Creates the cycle in mode, names the task "CycleTask" and sets bit 0x100 of the task

@@ -43,6 +43,7 @@
 #include "Game/fn_8041116C_matrix_stack.h"
 #include "Game/fn_804157E8_motion_control.h"
 #include "Game/fn_8040_vector_types.h"
+#include "Game/UnkTaskManager_8001C4F8.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 
@@ -454,9 +455,9 @@ BkChaos::BkChaos() : EnemyFlyerCommon(10), field_0x268(0.0f), field_0x26C(0.0f) 
     field_0x2D4 = 0.0f;
     UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();
     void *bodyAnimation = resources->GetData(Enemy::field_0x24, 4);
-    fn_8010A458()->fn_801EB660(std::string("CHAOSBODY_UVA"), bodyAnimation);
+    UnkRegistry_8010A458::Instance()->fn_801EB660(std::string("CHAOSBODY_UVA"), bodyAnimation);
     void *dropAnimation = resources->GetData(Enemy::field_0x24, 6);
-    fn_8010A458()->fn_801EB660(std::string("CHIBIDROP_UVA"), dropAnimation);
+    UnkRegistry_8010A458::Instance()->fn_801EB660(std::string("CHIBIDROP_UVA"), dropAnimation);
     fn_8040E970(&field_0x2DC[0]);
     fn_8040E970(&field_0x2DC[1]);
     field_0x2F4[0] = 1.0f;
@@ -491,8 +492,8 @@ BkChaos::~BkChaos() {
             fn_80415808(motion, 0x1774, 0, 0);
         }
     }
-    fn_8010A458()->fn_801EB550(std::string("CHIBIDROP_UVA"));
-    fn_8010A458()->fn_801EB550(std::string("CHAOSBODY_UVA"));
+    UnkRegistry_8010A458::Instance()->fn_801EB550(std::string("CHIBIDROP_UVA"));
+    UnkRegistry_8010A458::Instance()->fn_801EB550(std::string("CHAOSBODY_UVA"));
 }
 
 void BkChaos::fn_8019B35C(UnkGadgetOwner_800C9CD0 *owner) {
@@ -858,7 +859,7 @@ extern "C" void fn_802AF358() {
 }
 
 void BkChaosTask::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    new BkChaosTask(fn_801EB304(fn_8001C4F8(), 14), owner);
+    new BkChaosTask(UnkTaskManager_8001C4F8::Instance()->GetLayer(14), owner);
 }
 
 static GadgetParamInfo s_paramInfo[] = {

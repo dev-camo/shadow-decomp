@@ -30,6 +30,8 @@
 #include "Game/fn_804157E8_motion_control.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_vector_types.h"
+#include "Game/UnkManager_80074194.h"
+#include "Game/UnkTaskManager_8001C4F8.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 
@@ -298,7 +300,8 @@ void Fan::UpdateModelMatrix() {
 
 void Fan::OnCollision(ColliDetectArgs &args) {
     if (m_state.Test(2)) {
-        boost::shared_ptr<CharInfo> target(fn_800A8A7C(fn_80074194(), &m_charInfo->m_position));
+        boost::shared_ptr<CharInfo> target(
+            fn_800A8A7C(UnkManager_80074194::Instance(), &m_charInfo->m_position));
 
         if (target.get() != 0 && !fn_800B7938(target)) {
             UnkHitContext_80103098 context;
@@ -370,7 +373,7 @@ void Fan::CreateProbe() {
 
 void Fan::UpdateRunning(float dt) {
     if (m_params.id >= 0) {
-        if (fn_8016904C(fn_800CB69C(), m_params.id) == 1) {
+        if (fn_8016904C(UnkManager_800CB69C::Instance(), m_params.id) == 1) {
             m_state.Set(2);
         } else {
             m_state.Reset(2);
@@ -527,7 +530,7 @@ extern "C" void fn_80102300(void) {
 extern "C" void fn_801022FC(void) {}
 
 void Fan::Fan::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    Task *parent = fn_801EB304(fn_8001C4F8(), 11);
+    Task *parent = UnkTaskManager_8001C4F8::Instance()->GetLayer(11);
 
     new Fan(parent, owner, 0);
 }
@@ -539,7 +542,7 @@ extern "C" void fn_80102278(void) {
 extern "C" void fn_80102274(void) {}
 
 void Fan::Fan::CreateStage(UnkGadgetOwner_800C9CD0 *owner) {
-    Task *parent = fn_801EB304(fn_8001C4F8(), 11);
+    Task *parent = UnkTaskManager_8001C4F8::Instance()->GetLayer(11);
 
     new Fan(parent, owner, 1);
 }

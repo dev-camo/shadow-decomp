@@ -27,6 +27,10 @@
 #include "Game/fn_8040_random.h"
 #include "Game/fn_8000A950_near_zero.h"
 #include "Game/fn_8040_vector_types.h"
+#include "Game/UnkManager_8006D6A8.h"
+#include "Game/UnkManager_80074194.h"
+#include "Game/UnkManager_80109D64.h"
+#include "Game/UnkTaskManager_8001C4F8.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/shared_ptr.hpp"
@@ -261,19 +265,20 @@ void Chao::Update(float dt) {
 
                         {
                             boost::shared_ptr<Mission::Mission> mission =
-                                fn_800740E4(fn_8006D6A8(), 2).lock();
+                                fn_800740E4(UnkManager_8006D6A8::Instance(), 2).lock();
 
                             if (mission.get() != 0) {
                                 mission->fn_8016B224(1, 0);
 
                                 if (!mission->Field0xCEquals(1)) {
-                                    fn_801FAF00(fn_80109D64(), 0x3D2, fn_801FAAC4(2), 0, 0);
+                                    fn_801FAF00(UnkManager_80109D64::Instance(), 0x3D2,
+                                                fn_801FAAC4(2), 0, 0);
                                 }
                             }
                         }
 
                         m_object2.reset();
-                        fn_8016907C(fn_800CB69C(), m_tag, 1);
+                        fn_8016907C(UnkManager_800CB69C::Instance(), m_tag, 1);
 
                         if (m_holder->m_owner != 0) {
                             fn_800C985C(m_holder->m_owner);
@@ -381,7 +386,8 @@ void Chao::UpdateMovement(float dt) {
         break;
 
     case 1: {
-        boost::shared_ptr<CharInfo> character = fn_800A8B74(fn_80074194(), lbl_805EE588).lock();
+        boost::shared_ptr<CharInfo> character =
+            fn_800A8B74(UnkManager_80074194::Instance(), lbl_805EE588).lock();
 
         if (character.get() != 0) {
             Fn8040Vector3 chaoPosition = m_data->m_position;
@@ -499,7 +505,7 @@ extern "C" void fn_8012DE94(void) {
 extern "C" void fn_8012DE90(void) {}
 
 void ChaoHolder::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    ChaoHolder *holder = new ChaoHolder(fn_801EB304(fn_8001C4F8(), 11), owner);
+    ChaoHolder *holder = new ChaoHolder(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), owner);
 
     holder->CreateChao(owner);
 }

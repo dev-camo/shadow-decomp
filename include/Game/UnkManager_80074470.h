@@ -1,26 +1,18 @@
 #ifndef GAME_UNKMANAGER_80074470_H
 #define GAME_UNKMANAGER_80074470_H
 
-#include "Game/StageAction.h"
 #include "Game/Singleton.h"
+#include "Game/StageAction.h"
 #include "boost/shared_ptr.hpp"
 #include <dolphin/types.h>
 #include "layout_check.h"
 
-class UnkManager_80074470;
-
-extern "C" {
-/* Returns the manager (behaviour inferred): constructs a function-local static manager on first
- * use, registers its destructor and caches its address in a static pointer, as fn_80074194 does. */
-UnkManager_80074470 *fn_80074470(void);
-}
-
-/* The manager that fn_80074470 returns (placeholder name): the 0x28-byte static object of that
- * function. It holds the current stage action and the number of the action that is running (0x8)
- * and of the one requested (0xC). Its constructor and member functions are in
- * Game/StageAction.cpp; the implicit destructor, which destroys m_action, is emitted in
- * fn_80074470's file (USA (GUPE8P) 0x800744DC). Member names other than m_action are placeholders. */
-class UnkManager_80074470 {
+/* The stage action manager (placeholder name after its accessor, USA (GUPE8P) 0x80074470; the class
+ * has no RTTI). It holds the current stage action and the number of the action that is running
+ * (0x8) and of the one requested (0xC). Its constructor and member functions are in
+ * Game/StageAction.cpp; the implicit destructor, which destroys m_action, is emitted in the
+ * accessor's file (0x800744DC). Member names other than m_action are placeholders. */
+class UnkManager_80074470 : public Sonicteam::System::Singleton<UnkManager_80074470> {
   public:
     /* Requests action 1 unless its byte in field_0x17 or field_0x14 is set, then calls
      * fn_80174590. */
@@ -59,12 +51,10 @@ class UnkManager_80074470 {
     /* 0x17 */ bool field_0x17[17];
 
   private:
-    /* Only CreateStatic<UnkManager_80074470>::Create() (called by fn_80074470) constructs the
-     * manager, once, in its zero-filled static storage: the constructor sets only m_action,
-     * field_0x8 and field_0x14 and leaves field_0xC, field_0x10, field_0x15 and field_0x17 to that
-     * zero fill. */
+    /* Only CreateStatic<UnkManager_80074470>::Create() constructs the manager, once, in its
+     * zero-filled static storage: the constructor sets only m_action, field_0x8 and field_0x14 and
+     * leaves field_0xC, field_0x10, field_0x15 and field_0x17 to that zero fill. */
     UnkManager_80074470();
-    friend UnkManager_80074470 *fn_80074470(void);
     friend class Sonicteam::System::CreateStatic<UnkManager_80074470>;
 
     /* Safeguards: the original copy behaviour is not established. */

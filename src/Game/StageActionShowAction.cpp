@@ -31,7 +31,7 @@ ShowAction::ShowAction() : m_state(0) {
     fn_801D4FBC(UnkSoundManagerSingleton_80053164::Instance(), 1);
     lbl_8057D6A0.field_0x60.field_0x0 = 0;
     lbl_8057D6A0.field_0xCC.field_0x5 = 0;
-    m_layer = fn_8004E24C(fn_80046178()->m_levels[21]);
+    m_layer = fn_8004E24C(UnkLayerManager_80046178::Instance()->GetLevel(21));
     m_layer->m_drawCallback = RenderDrawCallback(boost::bind(&ShowAction::OnDraw, this, _1));
     m_project = new CProject();
     if (m_project != 0) {
@@ -89,8 +89,8 @@ void ShowAction::fn_8017458C() {
             eventId = 0x3B6;
             break;
         }
-        fn_8017430C(fn_801723E0(), eventId);
-        TPjsEventActionManager *ev = fn_80348F40(fn_801723E0());
+        fn_8017430C(UnkObject_801723E0::Instance(), eventId);
+        TPjsEventActionManager *ev = fn_80348F40(UnkObject_801723E0::Instance());
         ev->field_0x4C = 0;
         m_state = 1;
         m_sceneStarted = false;
@@ -99,7 +99,7 @@ void ShowAction::fn_8017458C() {
     }
     case 1:
         if (!m_sceneStarted) {
-            if (fn_801723E0()->field_0x0 != 0 && fn_80044E10() != 0) {
+            if (UnkObject_801723E0::Instance()->field_0x0 != 0 && fn_80044E10() != 0) {
                 break;
             }
             scene = m_project->GetScene("Start");
@@ -110,7 +110,7 @@ void ShowAction::fn_8017458C() {
                 scene.Get()->Resume();
             }
             m_sceneStarted = true;
-        } else if (fn_801723E0()->field_0x0 == 0) {
+        } else if (UnkObject_801723E0::Instance()->field_0x0 == 0) {
             int eventId;
             switch (lbl_8057D6A0.field_0xCC.field_0x70[1]) {
             case 0xE:
@@ -135,8 +135,8 @@ void ShowAction::fn_8017458C() {
                 eventId = 0x3B6;
                 break;
             }
-            fn_8017430C(fn_801723E0(), eventId);
-            TPjsEventActionManager *ev = fn_80348F40(fn_801723E0());
+            fn_8017430C(UnkObject_801723E0::Instance(), eventId);
+            TPjsEventActionManager *ev = fn_80348F40(UnkObject_801723E0::Instance());
             ev->field_0x4C = 1;
             m_state = 2;
             m_sceneStarted = false;
@@ -145,7 +145,7 @@ void ShowAction::fn_8017458C() {
         break;
     case 2:
         if (!m_sceneStarted) {
-            if (fn_801723E0()->field_0x0 != 0 && fn_80044E10() != 0) {
+            if (UnkObject_801723E0::Instance()->field_0x0 != 0 && fn_80044E10() != 0) {
                 break;
             }
             scene = m_project->GetScene("Start");
@@ -156,7 +156,7 @@ void ShowAction::fn_8017458C() {
                 scene.Get()->Resume();
             }
             m_sceneStarted = true;
-        } else if (fn_801723E0()->field_0x0 == 0) {
+        } else if (UnkObject_801723E0::Instance()->field_0x0 == 0) {
             fn_80173834(0.0f, 1);
             lbl_8057D6A0.field_0xC.field_0x10 = 1.0f;
             lbl_8057D6A0.field_0x60.field_0x0 = 1;
@@ -186,7 +186,7 @@ void ShowAction::fn_8017458C() {
         }
         break;
     case 4:
-        fn_80074470()->fn_80175EEC(3, true);
+        UnkManager_80074470::Instance()->fn_80175EEC(3, true);
         break;
     }
     if (m_project != 0 && m_sceneStarted) {

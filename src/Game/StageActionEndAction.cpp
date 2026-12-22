@@ -17,13 +17,13 @@ namespace StageAction {
 
 EndAction::EndAction() : m_flag(0), m_timer(10) {
     fn_80173878(1.0f, 0, 1);
-    UnkManager_80074470 *manager = fn_80074470();
+    UnkManager_80074470 *manager = UnkManager_80074470::Instance();
     manager->field_0x14 = true;
     TPauseManager *pause = fn_800BADE8();
     fn_801E2F28(pause);
     fn_801E2EDC(pause);
     pause->field_0x30 = 0;
-    UnkManager_8003A840 *render = fn_8003A840();
+    UnkManager_8003A840 *render = UnkManager_8003A840::Instance();
     render->field_0x1810 = 1;
     fn_801D4E78(UnkSoundManagerSingleton_80053164::Instance());
 }
@@ -45,8 +45,8 @@ void EndAction::fn_8017458C() {
         } else {
             m_timer--;
             if (m_timer == 0) {
-                fn_80074470()->fn_80175EEC(1, false);
-                UnkManager_80074470 *manager = fn_80074470();
+                UnkManager_80074470::Instance()->fn_80175EEC(1, false);
+                UnkManager_80074470 *manager = UnkManager_80074470::Instance();
                 manager->field_0x14 = false;
                 m_timer = 10;
             }

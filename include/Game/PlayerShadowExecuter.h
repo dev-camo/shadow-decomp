@@ -32,13 +32,13 @@ class ShadowExecuter : public Executer {
     void fn_800AF480();
     /* Unless bit 0x10, 0x23 or 0x22 of the player's bit set at 0xA8 is set, calls the player's
      * effect task's fn_800A2C00 when the first word of entry 1 of the state at 0x70C of
-     * fn_80079808's object has reached its second word, and otherwise fn_800A2BD8 when the first
+     * UnkManager_80079808 has reached its second word, and otherwise fn_800A2BD8 when the first
      * word of entry 0 has reached its second word. */
     void fn_800AF3D0();
     /* See the definition. */
     void fn_800AF2BC();
     /* When bit 0x15 of the player's bit set at 0xA8 is set, calls the player's effect task's
-     * fn_800A29E4 when the first word of entry 0 of the state at 0x70C of fn_80079808's object is
+     * fn_800A29E4 when the first word of entry 0 of the state at 0x70C of UnkManager_80079808 is
      * not positive or bit 0x22 is clear. */
     void fn_800AF224();
 

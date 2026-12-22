@@ -32,15 +32,15 @@ CHECK_SIZEOF(UnkSwitchRecord_80301F10, 0xC);
 
 namespace BASwitch {
 
-/* BASwitch::BASwitch (class name from RTTI; the gadget's descriptor is "BA Switch"): a switch
- * that shows three models of BASWITCH.BIN: the base (entry 0), the entry "blue" and the entry
- * "red". An accepted attack (see OnAttack) or command id 0x14 while bit 0 of the flags is clear
- * (see OnCommand) turns the switch of its com id over in the manager of fn_800CB69C, plays a
- * motion of the base and shows the blue part while the switch is off and the red part while it
- * is on. It also marks the switch in the table of switch records when the id has a record or a
- * free record is left, and passes -1 (switched off) or 1 (switched on) to the mission that
- * fn_800740E4 returns for 0 when that mission still exists (behaviour inferred). Method and member
- * names marked "(name inferred)" are not original. */
+/* BASwitch::BASwitch (class name from RTTI; the gadget's descriptor is "BA Switch"): a switch that
+ * shows three models of BASWITCH.BIN: the base (entry 0), the entry "blue" and the entry "red". An
+ * accepted attack (see OnAttack) or command id 0x14 while bit 0 of the flags is clear (see
+ * OnCommand) turns the switch of its com id over in UnkManager_800CB69C, plays a motion of the base
+ * and shows the blue part while the switch is off and the red part while it is on. It also marks
+ * the switch in the table of switch records when the id has a record or a free record is left, and
+ * passes -1 (switched off) or 1 (switched on) to the mission that fn_800740E4 returns for 0 when
+ * that mission still exists (behaviour inferred). Method and member names marked "(name inferred)"
+ * are not original. */
 class BASwitch : public Gadget {
   public:
     BASwitch(Task *parent, UnkGadgetOwner_800C9CD0 *owner);

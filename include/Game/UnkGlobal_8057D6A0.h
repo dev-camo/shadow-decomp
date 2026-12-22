@@ -71,8 +71,8 @@ struct UnkRecord_802039C8 {
     /* 0x19 */ u8 field_0x19;
     /* 0x1A */ u8 field_0x1A[0x1C - 0x1A];
     /* In the branch of the .CEN reader's Update that takes an indexed position from the current
-     * record of fn_800CBAA4's object, it is the index when field_0x9 is clear; the other
-     * branches do not read it (meaning unknown). */
+     * record of TGameDefaultParam, it is the index when field_0x9 is clear; the other branches do
+     * not read it (meaning unknown). */
     /* 0x1C */ s32 field_0x1C;
     /* While it is set, ElecSecurityCode's update returns true right after its model update (the
      * model's fn_80162FB0, called only when the model pointer is not null), skipping its state,
@@ -217,8 +217,8 @@ struct UnkRecord_802062FC {
      * unknown). */
     /* 0x5A */ u8 field_0x5A;
     /* 0x5B */ u8 field_0x5B;
-    /* Stored from entry 0 of fn_80079808's manager (+0x20) on stage goal when field_0x0 == 1 and
-     * bit 0x10 of the current stage record's field_0x8 is set (meaning unknown). */
+    /* Stored from entry 0 of UnkManager_80079808 (+0x20) on stage goal when field_0x0 == 1 and bit
+     * 0x10 of the current stage record's field_0x8 is set (meaning unknown). */
     /* 0x5C */ s32 field_0x5C;
     /* 2P match configuration/progress words initialized by StageSequence::Play2POnce and
      * Play2PThree (1 or 3 rounds in field_0x60, current round index in field_0x64, zeroed
@@ -357,7 +357,7 @@ void fn_802039E0(UnkRecord_802039C8 *record, bool value);
 /* Sets both words of the record to -1 and clears its field_0x20 (behaviour from its body). */
 void fn_80203890(UnkRecord_802039C8 *record);
 /* Stores number in field_0x0 and the index of the stage-table record whose number it is
- * (fn_80176C04, -1 when there is none) in field_0x4. When the table address of that index is
+ * (FindIndex, -1 when there is none) in field_0x4. When the table address of that index is
  * null, which it never is, it resets the record (fn_80203890) and returns false. Otherwise it
  * copies bits 0x1, 0x4, 0x8 and 0x20 of the table record's flags (field_0x8) to the bytes at 0x9
  * to 0xC, copies field_0x9 to field_0x8, clears the bytes at 0xD, 0x18, 0x19, 0x21 and 0x23 and
@@ -376,8 +376,8 @@ void fn_800CBBFC(u8 *dst, int value, u32 count);
  * and 0x80 to 1 and those at 0x81 and 0x82 to 0, and sets up its records with the functions
  * below and the records' own functions (behaviour from its body). */
 void fn_800CBB10(UnkGlobal_8057D6A0 *global);
-/* Copies the ROM, REGION and AREA values of the default parameters (fn_800CBAA4) into settings
- * (behaviour from its body). */
+/* Copies the ROM, REGION and AREA values of the default parameters (TGameDefaultParam) into
+ * settings (behaviour from its body). */
 void fn_800CBA58(UnkBuildSettings_800CBA58 *settings);
 /* Clears the three flags (behaviour from its body). */
 void fn_800CBBA8(UnkDisplayFlags_800CBBA8 *flags);

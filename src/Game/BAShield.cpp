@@ -5,6 +5,7 @@
 #include "Game/GadgetTypeInfo.h"
 #include "Game/UnkSoundManager_80053164.h"
 #include "Game/fn_8006_resource_list.h"
+#include "Game/UnkTaskManager_8001C4F8.h"
 
 static const char *s_modelFile = "BASHIELD.BIN";
 
@@ -171,7 +172,7 @@ extern "C" void fn_80301504(void) {
 extern "C" void fn_80301500(void) {}
 
 void BAShield::BAShield::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    Task *parent = fn_801EB304(fn_8001C4F8(), 11);
+    Task *parent = UnkTaskManager_8001C4F8::Instance()->GetLayer(11);
 
     new BAShield(parent, owner);
 }

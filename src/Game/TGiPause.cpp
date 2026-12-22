@@ -31,7 +31,7 @@ TGiPause::TGiPause(Task *parent) : Task(parent) {
     m_texDict = 0;
 
     if (LoadProjects()) {
-        m_layer = fn_8004E24C(fn_80046178()->m_levels[14]);
+        m_layer = fn_8004E24C(UnkLayerManager_80046178::Instance()->GetLevel(14));
         m_layer->m_drawCallback = RenderDrawCallback(boost::bind(&TGiPause::OnDraw, this, _1));
         m_pause = boost::shared_ptr<folderPause>(new folderPause(&m_projects.pause));
         m_storyRoute = boost::shared_ptr<folderStoryRoute>(new folderStoryRoute(&m_projects.pause));
@@ -71,15 +71,15 @@ void TGiPause::Update(float dt) {
 }
 
 /* The project is "CsdFiles/pause/pauseBoss" when byte 0x9 of lbl_8057D6A0.field_0xA8 or
- * lbl_8057D6A0's byte at 0x125 is set, or when the record that fn_80176C3C returns for the number
- * in lbl_8057D6A0.field_0xA8 has bit 0x10 or bit 0x4 set; otherwise it is
+ * lbl_8057D6A0's byte at 0x125 is set, or when the stage record whose number is in
+ * lbl_8057D6A0.field_0xA8 has bit 0x10 or bit 0x4 set; otherwise it is
  * "CsdFiles/pause/pause". */
 const char *TGiPause::GetPauseProjectPath() {
     static char path[32];
 
     if (lbl_8057D6A0.field_0xA8.field_0x9 || lbl_8057D6A0.field_0xCC.field_0x59 ||
-        (fn_80176C3C(fn_800B74B4(), -1)->field_0x8 & 0x10) ||
-        (fn_80176C3C(fn_800B74B4(), -1)->field_0x8 & 0x4)) {
+        (UnkObject_800B74B4::Instance()->FindRecord(-1)->field_0x8 & 0x10) ||
+        (UnkObject_800B74B4::Instance()->FindRecord(-1)->field_0x8 & 0x4)) {
         sprintf(path, "CsdFiles/pause/pauseBoss");
     } else {
         sprintf(path, "CsdFiles/pause/pause");
@@ -107,8 +107,8 @@ bool TGiPause::LoadProjects() {
         char name[32];
 
         if (lbl_8057D6A0.field_0xA8.field_0x9 || lbl_8057D6A0.field_0xCC.field_0x59 ||
-            (fn_80176C3C(fn_800B74B4(), -1)->field_0x8 & 0x10) ||
-            (fn_80176C3C(fn_800B74B4(), -1)->field_0x8 & 0x4)) {
+            (UnkObject_800B74B4::Instance()->FindRecord(-1)->field_0x8 & 0x10) ||
+            (UnkObject_800B74B4::Instance()->FindRecord(-1)->field_0x8 & 0x4)) {
             sprintf(name, "CsdFiles/pause/pauseBoss");
         } else {
             sprintf(name, "CsdFiles/pause/pause%04d",
@@ -130,10 +130,10 @@ bool TGiPause::LoadTextures(const char *path) {
     char *checkedPath = fn_80051810(path);
     bool loaded = false;
 
-    UnkFileManager_800371D8 *files = fn_800371D8();
+    UnkFileManager_800371D8 *files = UnkFileManager_800371D8::Instance();
     if (files->m_exists(checkedPath)) {
         u32 size;
-        void *data = fn_800371D8()->Load(path, &size);
+        void *data = UnkFileManager_800371D8::Instance()->Load(path, &size);
 
         if (data != 0) {
             RwMemory memory;

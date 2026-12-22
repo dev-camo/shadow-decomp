@@ -4,6 +4,7 @@
 #include "Game/DiablonPartsCharge.h"
 #include "Game/DiablonEffect.h"
 #include "Game/UnkActor_800740E4.h"
+#include "Game/UnkManager_80109D64.h"
 #include "Game/UnkSoundManager_80053164.h"
 
 namespace Boss {
@@ -45,7 +46,7 @@ void Charge::Update(float dt) {
     if (m_diablon->field_0x88.Test(1) && m_diablon->field_0xD0 < 5) {
         if (m_flags.Test(0)) {
             m_flags.Reset(0);
-            UnkManager_80109D64 *manager = fn_80109D64();
+            UnkManager_80109D64 *manager = UnkManager_80109D64::Instance();
             fn_801FAF00(manager, m_diablon->m_params->field_0xB8, 0, 1, 0);
         }
         if (m_sound.field_0x0 == 0) {
@@ -57,7 +58,7 @@ void Charge::Update(float dt) {
             fn_802D9664(m_diablon.get(), 1);
             m_riseEffect = m_diablon->m_effect->fn_802DC998(m_matrix, 0x1F);
             if (m_diablon->field_0xD0 >= 5) {
-                UnkManager_80109D64 *manager = fn_80109D64();
+                UnkManager_80109D64 *manager = UnkManager_80109D64::Instance();
                 fn_801FAF00(manager, m_diablon->m_params->field_0xBC, 0, 1, 0);
                 fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7E2F,
                             &m_diablon->m_position, 0, 1);

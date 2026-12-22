@@ -18,6 +18,9 @@
 #include "Game/UnkManager_80074470.h"
 #include "Game/UnkStartupFloat_800E2570.h"
 #include "Game/fn_8040_vector_types.h"
+#include "Game/UnkManager_8006D6A8.h"
+#include "Game/UnkManager_80074194.h"
+#include "Game/UnkTaskManager_8001C4F8.h"
 
 using Sonicteam::System::Geometry::Line;
 
@@ -82,7 +85,7 @@ extern "C" void fn_802C8820(void) {}
 extern "C" void fn_802C881C(void) {}
 
 void DebugMissionClearCollision::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    new DebugMissionClearCollision(fn_801EB304(fn_8001C4F8(), 11), owner);
+    new DebugMissionClearCollision(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), owner);
 }
 
 static GadgetParamInfo s_paramInfo[] = {
@@ -105,7 +108,7 @@ GadgetTypeInfo lbl_80557C54 = {
 };
 
 void DebugMissionClearCollision::UpdateBody(float dt) {
-    boost::shared_ptr<CharInfo> character = fn_800A8C54(fn_80074194(), 0).lock();
+    boost::shared_ptr<CharInfo> character = fn_800A8C54(UnkManager_80074194::Instance(), 0).lock();
 
     if (character.get() != 0) {
         Fn8040Vector3 distance = character->m_position - m_charInfo->m_position;
@@ -114,13 +117,14 @@ void DebugMissionClearCollision::UpdateBody(float dt) {
             u32 type = m_params.type;
 
             if (type == 3) {
-                fn_80074470()->fn_80175EEC(6, false);
+                UnkManager_80074470::Instance()->fn_80175EEC(6, false);
                 fn_800C9B34(m_owner);
                 m_flags |= 1;
                 return;
             }
 
-            boost::shared_ptr<Mission::Mission> mission = fn_800740E4(fn_8006D6A8(), type).lock();
+            boost::shared_ptr<Mission::Mission> mission =
+                fn_800740E4(UnkManager_8006D6A8::Instance(), type).lock();
 
             if (mission.get() != 0 && !mission->Field0xCEquals(1)) {
                 mission->SetField0x14(1);

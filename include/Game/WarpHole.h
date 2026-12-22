@@ -19,29 +19,6 @@ class UnkGadgetOwner_800C9CD0;
 
 namespace WarpHole {
 
-/* A table of one word per com id (placeholder name; the binary does not name it). A ManagerTask
- * created with a com id of 0 or more sets that entry to 1 and clears it when it is destroyed. A
- * function-local static that fn_80129504 constructs on first use holds it, and GetInstance caches
- * its address. The methods are named after the functions that implement them. */
-class UnkWarpTable_80129504 {
-  public:
-    /* Empty; the static instance registers it for destruction at exit. */
-    ~UnkWarpTable_80129504() {}
-
-    /* Return the table, constructing it on first use (names inferred for GetInstance; fn_80129504
-     * holds the function-local static). */
-    static UnkWarpTable_80129504 *GetInstance();
-    static UnkWarpTable_80129504 *fn_80129504();
-
-    /* Both clear every word (fn_80129E38 for the descriptor's first hook, fn_80129E10 for the
-     * second). */
-    void fn_80129E10();
-    void fn_80129E38();
-
-    /* 0x000 */ s32 m_busy[256];
-};
-CHECK_SIZEOF(WarpHole::UnkWarpTable_80129504, 0x400);
-
 /* WarpHole::ManagerTask (class name from RTTI, with Task as its only base): the task that moves a
  * character to a position (behaviour inferred). The constructor sends the character a
  * ClrVelocityCommand and a Player::StartExternalControlCommand; Update then advances through the
@@ -57,8 +34,8 @@ class ManagerTask : public Task {
     ManagerTask(Task *parent, const Fn8040Vector3 &position,
                 const boost::shared_ptr<Player::Player> &user, int comId);
     /* Clears the table entry when bit 0 of m_warpFlags is set; unless the word at 0x8 of
-     * fn_80074470's manager is 6, passes false to fn_80203970 when fn_802E5810 is true (USA) or
-     * when fn_80342284 does not return 1 (Japan and PAL); then sets field_0x30 of the object of
+     * UnkManager_80074470 is 6, passes false to fn_80203970 when fn_802E5810 is true (USA) or when
+     * fn_80342284 does not return 1 (Japan and PAL); then sets field_0x30 of the object of
      * fn_800BADE8 to 1. */
     virtual ~ManagerTask();
     /* Each update first sets field_0x30 of the object of fn_800BADE8 to 1 when fn_802E5810 is

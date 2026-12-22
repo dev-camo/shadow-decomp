@@ -93,7 +93,7 @@ void UnkNpcHandImpl_80071508::HandPair::Show() {
         for (int i = 0; i < 2; i++) {
             if (clumps[i] != NULL) {
                 int worldIndex = fn_80169350(fn_80169364(clumps[i]));
-                RpWorld *world = fn_800593D0(fn_8003A840(), worldIndex);
+                RpWorld *world = UnkManager_8003A840::Instance()->GetWorld(worldIndex);
                 if (world != NULL) {
                     SetClumpWorld(world, clumps[i]);
                 }

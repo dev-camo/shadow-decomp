@@ -16,6 +16,7 @@
 #include "Game/fn_8040_vector_types.h"
 #include "Game/fn_804157E8_motion_control.h"
 #include "Game/fn_804157E8_motion_range.h"
+#include "Game/UnkManager_80109D64.h"
 #include "boost/shared_ptr.hpp"
 
 using Effect::System::EffectElement;
@@ -64,7 +65,7 @@ bool HeavyDog0410ModeCtrlUnit_ATK_BARRIER::Update(float arg) {
     case 1:
         m_heavyDog0410Param->field_0x118 = 0.0f;
         if (m_timer > m_heavyDog0410Param->m_params.field_0x64) {
-            fn_801FAF00(fn_80109D64(), 227, 0, 0, 0);
+            fn_801FAF00(UnkManager_80109D64::Instance(), 227, 0, 0, 0);
             m_heavyDog0410Param->field_0x14 = 2; /* mode 2: WAIT */
         }
         break;
@@ -92,7 +93,7 @@ bool HeavyDog0410ModeCtrlUnit_DESTROY::Update(float arg) {
         MotionRange range;
         fn_80415D40(m_heavyDog0410Param->field_0x3C, 0, &range);
         if (range.currentFrame > range.endFrame - 60.0f) {
-            fn_80074470()->fn_80175EEC(6, false);
+            UnkManager_80074470::Instance()->fn_80175EEC(6, false);
             field_0x18 = 1;
         }
     }
@@ -217,7 +218,7 @@ bool HeavyDog0410ModeCtrlUnit_ESCAPE::Update(float arg) {
 
     if (m_heavyDog0410Param->field_0x1C0 >= m_heavyDog0410Param->field_0x1C4) {
         m_heavyDog0410Param->field_0x14 = 2; /* mode 2: WAIT */
-        fn_801FAF00(fn_80109D64(), 228, 0, 0, 0);
+        fn_801FAF00(UnkManager_80109D64::Instance(), 228, 0, 0, 0);
     }
 
     if (m_heavyDog0410Param->field_0x1B0 < m_heavyDog0410Param->m_params.field_0x5C) {

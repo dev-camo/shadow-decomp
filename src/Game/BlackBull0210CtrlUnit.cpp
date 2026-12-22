@@ -17,7 +17,7 @@ BlackBull0210CtrlUnit_MoveMotion::BlackBull0210CtrlUnit_MoveMotion(BlackBull0210
 BlackBull0210CtrlUnit_MoveMotion::~BlackBull0210CtrlUnit_MoveMotion() {}
 
 bool BlackBull0210CtrlUnit_MoveMotion::Update(float arg) {
-    UnkManager_8006F754 *mgr = fn_8006F754();
+    UnkManager_8006F754 *mgr = UnkManager_8006F754::Instance();
     mgr->field_0xC = 0;
 
     if (m_blackBull0210Param->field_0x120 != 0 || m_blackBull0210Param->field_0x121 != 0) {

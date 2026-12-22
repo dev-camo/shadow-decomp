@@ -9,6 +9,7 @@
 #include "Game/Task.h"
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/fn_801A35AC.h"
+#include "Game/UnkTaskManager_8001C4F8.h"
 #include "boost/shared_ptr.hpp"
 #include "layout_check.h"
 #include <cmath>
@@ -207,7 +208,7 @@ boost::weak_ptr<EnemyShield> fn_801A752C(Enemy *owner, const Unk801A35ACDescript
     if (shield) {
         shield->m_impl->fn_801A7D90(parts, id);
     }
-    new EnemyShieldTask(fn_801EB304(fn_8001C4F8(), 14), shield);
+    new EnemyShieldTask(UnkTaskManager_8001C4F8::Instance()->GetLayer(14), shield);
     return shield;
 }
 

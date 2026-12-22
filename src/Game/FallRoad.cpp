@@ -1,11 +1,11 @@
 /* FallRoad (class name from RTTI; the gadget's descriptor is "FALL_LARGE"): a road section that
- * starts the parameter Height above its owner's position, waits until the state of its tag in the
- * manager of fn_800CB69C reads 1, starts a motion of its model and, once that motion's work flag 3
- * is set, falls until it reaches the owner's height. On landing it calls fn_8000D664, plays sound
+ * starts the parameter Height above its owner's position, waits until the state of its tag in
+ * UnkManager_800CB69C reads 1, starts a motion of its model and, once that motion's work flag 3 is
+ * set, falls until it reaches the owner's height. On landing it calls fn_8000D664, plays sound
  * 0x7155, creates an object of kind 7 with fn_8034DD24 and then bounces about its resting height
- * (behaviour inferred). File name inferred from the class. Method names marked "(name inferred)"
- * in the header are not original. Definitions are in reverse address order (deferred inlining
- * emits functions last-defined first). */
+ * (behaviour inferred). File name inferred from the class. Method names marked "(name inferred)" in
+ * the header are not original. Definitions are in reverse address order (deferred inlining emits
+ * functions last-defined first). */
 #include "Game/FallRoad.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/UnkManager_80009548.h"
@@ -14,6 +14,7 @@
 #include "Game/UnkSoundManager_80053164.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_804157E8_motion_control.h"
+#include "Game/UnkTaskManager_8001C4F8.h"
 #include "boost/weak_ptr.hpp"
 
 const char *FallRoad::s_name = "FallRoad";
@@ -66,7 +67,7 @@ void FallRoad::UpdateBody(float dt) {
 
     switch (m_state) {
     case 0:
-        if (fn_8016904C(fn_800CB69C(), m_tag) == 1) {
+        if (fn_8016904C(UnkManager_800CB69C::Instance(), m_tag) == 1) {
             m_model->fn_80160B18(0);
             m_state = 1;
         }
@@ -165,7 +166,7 @@ extern "C" void fn_80329730(void) {
 extern "C" void fn_8032972C(void) {}
 
 void FallRoad::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    new FallRoad(fn_801EB304(fn_8001C4F8(), 11), owner);
+    new FallRoad(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), owner);
 }
 
 static GadgetParamInfo lbl_8055CF38[] = {

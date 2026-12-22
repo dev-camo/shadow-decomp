@@ -12,6 +12,7 @@
 #include "Game/Task.h"
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/UnkManager_80009548.h"
+#include "Game/UnkManager_80074194.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 #include "layout_check.h"
@@ -54,7 +55,7 @@ void fn_802979D0(UnkManager_80009548 *manager, int index, const PJSCameraTargetI
  * player's bit set is set.
  * Unchecked contract: a live character info is a PlayerBase, and a driven vehicle is live. */
 void fn_80297798() {
-    UnkManager_80074194 *players = fn_80074194();
+    UnkManager_80074194 *players = UnkManager_80074194::Instance();
     /* The original tests the player index with bne, as for i != 2 (i < 2 gives blt). */
     for (int i = 0; i != 2; i++) {
         boost::weak_ptr<CharInfo> weak = fn_800A8C54(players, i);

@@ -19,6 +19,7 @@
 #include "Game/UnkParamCursor_800CBC20.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/fn_8040_vector_types.h"
+#include "Game/UnkTaskManager_8001C4F8.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/weak_ptr.hpp"
@@ -58,7 +59,7 @@ void SetCollision::UpdateBody(float dt) {
         }
         break;
     case 1:
-        if (fn_8016904C(fn_800CB69C(), m_params.id) == 1) {
+        if (fn_8016904C(UnkManager_800CB69C::Instance(), m_params.id) == 1) {
             m_state = 2;
             if (m_handle.get() != 0) {
                 m_handle->m_probe->UnkSlot1(-1);
@@ -66,7 +67,8 @@ void SetCollision::UpdateBody(float dt) {
         }
         break;
     case 2:
-        if (m_params.appear == 0 && fn_8016904C(fn_800CB69C(), m_params.id) == 1) {
+        if (m_params.appear == 0 &&
+            fn_8016904C(UnkManager_800CB69C::Instance(), m_params.id) == 1) {
             m_state = 3;
         }
         break;
@@ -216,21 +218,21 @@ void SetCollision::OnCollisionNotAvailable(ColliDetectArgs &args) {}
 
 void SetCollision::OnCollisionStart(ColliDetectArgs &args) {
     if (m_state == 2 && fn_8015D3E8(args.m_hits)) {
-        fn_801690D0(fn_800CB69C(), m_params.id, 1);
+        fn_801690D0(UnkManager_800CB69C::Instance(), m_params.id, 1);
         m_state = 3;
     }
 }
 
 void SetCollision::OnCollisionGoal(ColliDetectArgs &args) {
     if (m_state == 2 && fn_8015D3E8(args.m_hits)) {
-        fn_80074470()->fn_80175EEC(6, false);
+        UnkManager_80074470::Instance()->fn_80175EEC(6, false);
         m_state = 3;
     }
 }
 
 void SetCollision::OnCollisionOff(ColliDetectArgs &args) {
     if (m_state == 2 && fn_8015D3E8(args.m_hits)) {
-        fn_801690D0(fn_800CB69C(), m_params.id, 0);
+        fn_801690D0(UnkManager_800CB69C::Instance(), m_params.id, 0);
         m_state = 3;
     }
 }
@@ -238,7 +240,7 @@ void SetCollision::OnCollisionOff(ColliDetectArgs &args) {
 } // namespace SetCollision
 
 void SetCollision::SetCollision::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    Task *parent = fn_801EB304(fn_8001C4F8(), 11);
+    Task *parent = UnkTaskManager_8001C4F8::Instance()->GetLayer(11);
 
     new SetCollision(parent, owner);
 }

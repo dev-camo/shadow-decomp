@@ -9,16 +9,10 @@
 #include "Game/fn_80204874.h"
 #include <dolphin/types.h>
 
-/* Indexes lbl_804C4A18[0x3B] unchecked (caller must ensure index is in 0..0x3A). */
-static inline const UnkRecord_80176C3C *GetStageRecordPtr(UnkObject_800B74B4 * /* object */,
-                                                          s32 index) {
-    return &lbl_804C4A18[index];
-}
-
 namespace StageAction {
 
 DeadAction::DeadAction() : m_state(0) {
-    UnkManager_80074470 *manager = fn_80074470();
+    UnkManager_80074470 *manager = UnkManager_80074470::Instance();
     manager->field_0x14 = true;
     m_timer = 30;
 }
@@ -35,9 +29,9 @@ namespace StageAction {
 
 void DeadAction::fn_8017458C() {
     const UnkRecord_80176C3C *record =
-        GetStageRecordPtr(fn_800B74B4(), lbl_8057D6A0.field_0xA8.field_0x4);
+        UnkObject_800B74B4::Instance()->GetRecord(lbl_8057D6A0.field_0xA8.field_0x4);
     if (record != 0 && (record->field_0x8 & 4) != 0) {
-        fn_80074470()->fn_80175EEC(14, true);
+        UnkManager_80074470::Instance()->fn_80175EEC(14, true);
         return;
     }
 
@@ -53,7 +47,7 @@ void DeadAction::fn_8017458C() {
         break;
     case 1:
         if (fn_80044E10() == 1) {
-            fn_80074470()->fn_80175EEC(8, true);
+            UnkManager_80074470::Instance()->fn_80175EEC(8, true);
         }
         break;
     }

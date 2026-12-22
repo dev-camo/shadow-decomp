@@ -26,6 +26,7 @@
 #include "Game/fn_8033F0F8.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_vector_types.h"
+#include "Game/UnkTaskManager_8001C4F8.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 
@@ -111,7 +112,7 @@ void Bomb::Update(float dt) {
             m_behavior->GetPosition(&m_charInfo->m_position);
             m_charInfo->m_position.y += 10.0f;
         }
-        if (m_comId > 0 && fn_8016904C(fn_800CB69C(), m_comId) == 1) {
+        if (m_comId > 0 && fn_8016904C(UnkManager_800CB69C::Instance(), m_comId) == 1) {
             m_state = STATE_BURST;
         }
         SetTransform(&m_charInfo->m_position, &m_charInfo->m_rotation);
@@ -417,7 +418,7 @@ extern "C" void fn_800EDE08(void) {
 extern "C" void fn_800EDE04(void) {}
 
 void Bomb::Bomb::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    Task *parent = fn_801EB304(fn_8001C4F8(), 11);
+    Task *parent = UnkTaskManager_8001C4F8::Instance()->GetLayer(11);
     boost::shared_ptr<GadgetPickup::PickupBase> unit =
         boost::shared_ptr<GadgetPickup::PickupBase>(new Bomb());
 
@@ -434,13 +435,13 @@ extern "C" void fn_800EDA3C(const Fn8040Vector3 *position, const UnkRotation3 *r
     unit->Initialize(0);
     unit->ResetTransform(position, rotation);
 
-    Task *parent = fn_801EB304(fn_8001C4F8(), 11);
+    Task *parent = UnkTaskManager_8001C4F8::Instance()->GetLayer(11);
     GadgetPickup::PickupBaseTask *task = new GadgetPickup::PickupBaseTask(parent, unit);
     task->SetRadius(radius);
 }
 
 extern "C" void fn_800ED9E8(const Fn8040Vector3 *position) {
-    new Bomb::BombBlast(fn_801EB304(fn_8001C4F8(), 11), position);
+    new Bomb::BombBlast(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), position);
 }
 
 GadgetTypeInfo lbl_80524C78 = {

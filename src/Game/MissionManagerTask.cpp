@@ -9,25 +9,21 @@
 #include "Game/UnkManager_80074470.h"
 #include "Game/UnkObject_800B74B4.h"
 #include "Game/fn_8040_vector_types.h"
+#include "Game/NpcManage.h"
 #include <vector>
 
 boost::shared_ptr<Mission::Mission> fn_8016B384(const UnkTable_8016C764 *table, int id, int index);
-
-static inline const UnkRecord_80176C3C *GetStageRecord(UnkObject_800B74B4 *object, int index) {
-    (void)object;
-    return &lbl_804C4A18[index];
-}
 
 namespace Mission {
 
 const char *MissionManagerTask::s_name = "MissionManagerTask";
 
 MissionManagerTask::~MissionManagerTask() {
-    fn_8006D6A8()->fn_8016D89C();
+    UnkManager_8006D6A8::Instance()->fn_8016D89C();
 }
 
 void MissionManagerTask::Update(float dt) {
-    fn_8006D6A8()->fn_8016D974(dt);
+    UnkManager_8006D6A8::Instance()->fn_8016D974(dt);
 }
 
 } // namespace Mission
@@ -43,11 +39,11 @@ void UnkManager_8006D6A8::fn_8016E108(Task *parent, int stageIndex) {
     fn_8016DE3C(field_0x20);
 
     if (lbl_8057D6A0.field_0xCC.field_0x59 != 0) {
-        field_0x8[1] =
-            fn_8016B384(&field_0x30, GetStageRecord(fn_800B74B4(), stageIndex)->field_0x40, 1);
+        field_0x8[1] = fn_8016B384(
+            &field_0x30, UnkObject_800B74B4::Instance()->GetRecord(stageIndex)->field_0x40, 1);
     } else {
         for (int i = 0; i < 3; i++) {
-            s32 id = fn_80176BE4(fn_800B74B4(), field_0x4, i);
+            s32 id = UnkObject_800B74B4::Instance()->GetMission(field_0x4, i);
             field_0x8[i] = fn_8016B384(&field_0x30, id, i);
         }
     }
@@ -149,7 +145,7 @@ void UnkManager_8006D6A8::fn_8016DEF4() {
 
 void UnkManager_8006D6A8::fn_8016DE3C(int index) {
     field_0x20 = index;
-    fn_800749FC(fn_8006F754(), field_0x20);
+    fn_800749FC(UnkManager_8006F754::Instance(), field_0x20);
     if (field_0x28 != 0 && field_0x29 == 0) {
         if (field_0x8[index].get() != 0) {
             if ((u8)field_0x8[index].get()->fn_8016AA90() != 0) {
@@ -213,7 +209,7 @@ void UnkManager_8006D6A8::fn_8016D9D8() {
             return;
         }
     }
-    fn_80074470()->fn_80175EEC(15, false);
+    UnkManager_80074470::Instance()->fn_80175EEC(15, false);
 }
 
 void UnkManager_8006D6A8::fn_8016D974(float dt) {

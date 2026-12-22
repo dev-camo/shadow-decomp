@@ -9,6 +9,7 @@
 #include "Game/PlayerManage.h"
 #include "Game/UnkManager_80009548.h"
 #include "Game/fn_8040_vector_types.h"
+#include "Game/UnkManager_80074194.h"
 #include "boost/shared_ptr.hpp"
 
 using PJSCamera::AdjustLinerLocal;
@@ -50,7 +51,8 @@ void AdjustLinerLocal::UnkSlot2(CameraMode *mode, float) {
     const Fn8040Vector3 &modeEnd = mode->m_points.m_end;
     float value =
         field_0x30.field_0x18 + (mode->m_points.field_0x18 - field_0x30.field_0x18) * field_0x9C;
-    boost::shared_ptr<CharInfo> character = fn_800A8C54(fn_80074194(), mode->field_0xA0).lock();
+    boost::shared_ptr<CharInfo> character =
+        fn_800A8C54(UnkManager_80074194::Instance(), mode->field_0xA0).lock();
 
     if (character) {
         PJSCamera::PJSCameraTargetInfo *target =

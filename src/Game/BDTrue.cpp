@@ -10,6 +10,7 @@
 #include "Game/UnkManager_80009548.h"
 #include "Game/GadgetParticleCtrl.h"
 #include "Game/fn_8006_resource_list.h"
+#include "Game/UnkTaskManager_8001C4F8.h"
 #include "layout_check.h"
 
 static const char *s_modelFile = "BDTRUE.BIN";
@@ -125,7 +126,7 @@ extern "C" void fn_80303CD0(void) {
 extern "C" void fn_80303CCC(void) {}
 
 void BDTrue::BDTrue::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    Task *parent = fn_801EB304(fn_8001C4F8(), 11);
+    Task *parent = UnkTaskManager_8001C4F8::Instance()->GetLayer(11);
 
     new BDTrue(parent, owner);
 }

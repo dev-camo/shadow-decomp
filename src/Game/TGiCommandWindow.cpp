@@ -29,22 +29,22 @@ using Chao::CSD::RCPtr;
  * through a draw layer, with a number display for each player's count.
  *
  * How it must be used (from what the functions check and what they do not):
- * - The constructor requires live fn_80046178() and TCsdSystem::Instance() objects, a non-null draw layer
- *   from fn_8004E24C, and the projects' scenes "Window", "Weapon", "Car_BCom" and "CarMeter":
- *   InitScenes uses each lookup without a null check, and the constructor uses the new projects
- *   and number displays without one (operator new is assumed to succeed). lbl_805EE68C (the
- *   "number.txd" dictionary that TGameInfomation loads) is passed to the number displays as it
- *   is.
+ * - The constructor requires live UnkLayerManager_80046178::Instance() and TCsdSystem::Instance()
+ *   objects, a non-null draw layer from fn_8004E24C, and the projects' scenes "Window", "Weapon",
+ *   "Car_BCom" and "CarMeter": InitScenes uses each lookup without a null check, and the
+ *   constructor uses the new projects and number displays without one (operator new is assumed to
+ *   succeed). lbl_805EE68C (the "number.txd" dictionary that TGameInfomation loads) is passed to
+ *   the number displays as it is.
  * - The draw callback holds the raw `this`: the layer must not draw after the object is
  *   destroyed, so nothing else may keep the layer drawing once m_layer is released.
  * - The constructor leaves the windows' field_0x14 unset, as the original does: Update reads it
  *   to add the frame time, so it can be read before UpdateWindow first resets it. No other code
  *   uses the accumulated value.
- * - Update and the draw callback require a live fn_80079808() manager. In two-player play its
- *   entries 0 and 1 and both projects must be non-null; otherwise entry 0 and project 0 are used.
- *   Update reads the window scenes "Weapon" and "Car_BCom" only after checking them, but the
- *   scenes "CarMeter" and the second "Window" lookup, and the nodes "icon_gun", "button1",
- *   "icon_car" and "button2", are used without a null check.
+ * - Update and the draw callback require a live UnkManager_80079808::Instance() manager. In
+ *   two-player play its entries 0 and 1 and both projects must be non-null; otherwise entry 0 and
+ *   project 0 are used. Update reads the window scenes "Weapon" and "Car_BCom" only after checking
+ *   them, but the scenes "CarMeter" and the second "Window" lookup, and the nodes "icon_gun",
+ *   "button1", "icon_car" and "button2", are used without a null check.
  * - The draw callback formats the entries' word at 0x1C with "%03d" into an 8-byte buffer, so the
  *   value must lie between -999999 and 9999999.
  * - The CarMeter frame divides the entry's field_0x44 by field_0x48 without a zero check. */
@@ -87,7 +87,7 @@ class TGiCommandWindowImpl {
 CHECK_SIZEOF(TGiCommandWindowImpl, 0x50);
 
 TGiCommandWindowImpl::TGiCommandWindowImpl() {
-    m_layer = fn_8004E24C(fn_80046178()->m_levels[21]);
+    m_layer = fn_8004E24C(UnkLayerManager_80046178::Instance()->GetLevel(21));
     m_layer->m_drawCallback =
         RenderDrawCallback(boost::bind(&TGiCommandWindowImpl::OnDraw, this, _1));
 
@@ -178,10 +178,10 @@ void TGiCommandWindowImpl::Update(float dt) {
     m_windows[1].field_0x14 += dt;
 
     if (lbl_8057D6A0.field_0xA8.field_0xA) {
-        UpdateWindow(m_projects[1], fn_80178B5C(fn_80079808(), 0), &m_windows[0]);
-        UpdateWindow(m_projects[0], fn_80178B5C(fn_80079808(), 1), &m_windows[1]);
+        UpdateWindow(m_projects[1], fn_80178B5C(UnkManager_80079808::Instance(), 0), &m_windows[0]);
+        UpdateWindow(m_projects[0], fn_80178B5C(UnkManager_80079808::Instance(), 1), &m_windows[1]);
     } else {
-        UpdateWindow(m_projects[0], fn_80178B5C(fn_80079808(), 0), &m_windows[0]);
+        UpdateWindow(m_projects[0], fn_80178B5C(UnkManager_80079808::Instance(), 0), &m_windows[0]);
     }
 
     for (int i = 0; i < 2; i++) {
@@ -206,20 +206,20 @@ void TGiCommandWindowImpl::OnDraw(RednerDrawArgs &args) {
             scene = m_projects[1]->GetScene("Weapon");
             if (scene.Get() != 0 && IsScenePaused(scene.operator->()) &&
                 scene.Get()->GetSpeed() > 0.0f) {
-                sprintf(text, "%03d", fn_80178B5C(fn_80079808(), 0)->field_0x1C);
+                sprintf(text, "%03d", fn_80178B5C(UnkManager_80079808::Instance(), 0)->field_0x1C);
                 m_numbers[0]->fn_800BC7BC(text, 1, 120.0f, 397.0f);
             }
             scene = m_projects[0]->GetScene("Weapon");
             if (scene.Get() != 0 && IsScenePaused(scene.operator->()) &&
                 scene.Get()->GetSpeed() > 0.0f) {
-                sprintf(text, "%03d", fn_80178B5C(fn_80079808(), 1)->field_0x1C);
+                sprintf(text, "%03d", fn_80178B5C(UnkManager_80079808::Instance(), 1)->field_0x1C);
                 m_numbers[1]->fn_800BC7BC(text, 1, 520.0f, 397.0f);
             }
         } else {
             scene = m_projects[0]->GetScene("Weapon");
             if (scene.Get() != 0 && IsScenePaused(scene.operator->()) &&
                 scene.Get()->GetSpeed() > 0.0f) {
-                sprintf(text, "%03d", fn_80178B5C(fn_80079808(), 0)->field_0x1C);
+                sprintf(text, "%03d", fn_80178B5C(UnkManager_80079808::Instance(), 0)->field_0x1C);
                 m_numbers[0]->fn_800BC7BC(text, 1, 520.0f, 397.0f);
             }
         }

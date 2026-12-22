@@ -414,8 +414,8 @@ void Phase::phaseImpl::fn_802B9230() {
         case kRowSound: {
             int bgm;
             int index = 0;
-            UnkObject_800BB74C *save = fn_800BB74C();
-            for (bgm = 0; bgm < fn_801E5038(fn_800BB74C()); bgm++) {
+            UnkObject_800BB74C *save = UnkObject_800BB74C::Instance();
+            for (bgm = 0; bgm < fn_801E5038(UnkObject_800BB74C::Instance()); bgm++) {
                 if (save->field_0x0.field_0x30.field_0x16E4.fn_801E5774(bgm)) {
                     if (index == s_settings.m_current.value[row]) {
                         Singleton<UnkBgmSelector_802C8460,
@@ -423,7 +423,7 @@ void Phase::phaseImpl::fn_802B9230() {
                             ->fn_802C839C(0);
                         fn_801D524C(Singleton<UnkSoundManager_80053164,
                                               CreateStatic<UnkSoundManager_80053164> >::Instance(),
-                                    fn_801E4FE0(fn_800BB74C(), bgm));
+                                    fn_801E4FE0(UnkObject_800BB74C::Instance(), bgm));
                         m_bgmPlaying = true;
                     }
                     index++;
@@ -494,10 +494,10 @@ void UnkOptionSettings_802B9EBC::fn_802B9084(bool languageOffset) {
     m_current.first[kRowLoad] = 0;
     m_current.first[kRowSystem] = 0;
 
-    UnkObject_800BB74C *save = fn_800BB74C();
+    UnkObject_800BB74C *save = UnkObject_800BB74C::Instance();
     int bgm;
     s_rows[kRowSound].count = 0;
-    for (bgm = 0; bgm < fn_801E5038(fn_800BB74C()); bgm++) {
+    for (bgm = 0; bgm < fn_801E5038(UnkObject_800BB74C::Instance()); bgm++) {
         if (save->field_0x0.field_0x30.field_0x16E4.fn_801E5774(bgm)) {
             s_rows[kRowSound].count++;
         }
@@ -509,7 +509,7 @@ void UnkOptionSettings_802B9EBC::fn_802B9084(bool languageOffset) {
     if (s_rows[kRowSound].count != 0) {
         int *choices = new int[s_rows[kRowSound].count];
         int index;
-        for (bgm = 0, index = 0; bgm < fn_801E5038(fn_800BB74C()); bgm++) {
+        for (bgm = 0, index = 0; bgm < fn_801E5038(UnkObject_800BB74C::Instance()); bgm++) {
             if (save->field_0x0.field_0x30.field_0x16E4.fn_801E5774(bgm)) {
                 choices[index] = bgm + 0x17D4;
                 index++;
@@ -524,7 +524,8 @@ void UnkOptionSettings_802B9EBC::fn_802B9084(bool languageOffset) {
 void Phase::phaseImpl::fn_802B8F78() {
     switch (m_step) {
     case 0:
-        m_saveTask = new SaveCycle::CycleTask(fn_80046178()->m_levels[15], 1);
+        m_saveTask =
+            new SaveCycle::CycleTask(UnkLayerManager_80046178::Instance()->GetLevel(15), 1);
         m_step = 1;
         break;
     case 1:
@@ -602,7 +603,8 @@ void Phase::phaseImpl::fn_802B8C94() {
     case 1:
         if (!m_busy) {
             if (lbl_8057D6A0.field_0x7C.field_0x1) {
-                m_saveTask = new SaveCycle::CycleTask(fn_80046178()->m_levels[15], 2);
+                m_saveTask =
+                    new SaveCycle::CycleTask(UnkLayerManager_80046178::Instance()->GetLevel(15), 2);
                 m_step = 2;
             } else {
                 m_step = 3;
@@ -791,7 +793,7 @@ void Phase::phaseImpl::fn_802B81CC() {
             ->fn_802C839C(3);
     }
 
-    UnkObject_800BB74C *save = fn_800BB74C();
+    UnkObject_800BB74C *save = UnkObject_800BB74C::Instance();
     if (save != NULL) {
         save->field_0x0.field_0x18.field_0x0 = lbl_8057D6A0.field_0x58.field_0x0;
         save->field_0x0.field_0x18.field_0x4 = lbl_8057D6A0.field_0x58.field_0x4;

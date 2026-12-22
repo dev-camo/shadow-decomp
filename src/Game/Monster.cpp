@@ -14,6 +14,8 @@
 #include "Game/fn_804157E8_motion_control.h"
 #include "Game/fn_8000A950_near_zero.h"
 #include "Game/fn_8040_vector_types.h"
+#include "Game/UnkManager_80074194.h"
+#include "Game/UnkTaskManager_8001C4F8.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/weak_ptr.hpp"
@@ -109,7 +111,7 @@ extern "C" void fn_801392A0(void) {
 extern "C" void fn_8013929C(void) {}
 
 void Monster::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    new Monster(fn_801EB304(fn_8001C4F8(), 11), owner);
+    new Monster(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), owner);
 }
 
 void Monster::UpdateBody(float dt) {
@@ -155,7 +157,8 @@ void Monster::UpdateBody(float dt) {
         fn_8040B848(&matrix, m_charInfo->m_rotation.y);
         fn_8040BCD4(&matrix);
 
-        boost::shared_ptr<CharInfo> character = fn_800A8B74(fn_80074194(), lbl_805EE588).lock();
+        boost::shared_ptr<CharInfo> character =
+            fn_800A8B74(UnkManager_80074194::Instance(), lbl_805EE588).lock();
 
         if (character.get() != 0) {
             Fn8040Vector3 local = matrix * character->m_position;
@@ -269,7 +272,8 @@ bool Monster::IsFinished() {
                 return true;
             }
         } else {
-            boost::shared_ptr<CharInfo> character = fn_800A8B74(fn_80074194(), lbl_805EE588).lock();
+            boost::shared_ptr<CharInfo> character =
+                fn_800A8B74(UnkManager_80074194::Instance(), lbl_805EE588).lock();
 
             if (character.get() != 0) {
                 Fn8040Vector3 distance = character->m_position - m_charInfo->m_position;

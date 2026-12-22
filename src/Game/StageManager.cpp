@@ -11,7 +11,6 @@
 #include "Game/TNumEdit.h"
 #include "Game/StageManager.h"
 #include "Game/PathCtrl.h"
-#include "Game/StageAction.h"
 #include "Game/TBlockManage.h"
 #include "Game/Task.h"
 #include "Game/UnkArchive_8004CA28.h"
@@ -40,7 +39,6 @@
 #include "Game/fn_802BEBE0.h"
 #include "Game/SharedConstants.h"
 #include "Game/UnkManager_801D3140.h"
-#include "Game/GetTaskGroup.h"
 #include "Game/UnkTaskGroup_801D0A78.h"
 #include "Game/ActStageController.h"
 #include "Game/Gadget.h"
@@ -58,7 +56,7 @@
 #include "Game/fn_802062FC.h"
 #include "Game/fn_8003A840.h"
 #include "Game/fn_80411714_resource_groups.h"
-#include "Game/fn_80177F38.h"
+#include "Game/Vibration.h"
 #include "Game/Singleton.h"
 #include "Game/UnkManager_80117578.h"
 #include "Game/UnkManager_80013BC4.h"
@@ -70,8 +68,11 @@
 #include "Game/UnkFile_8004CFB0.h"
 #include "Game/UnkFileManager_800371D8.h"
 #include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/UnkManager_80178678.h"
+#include "Game/UnkOwnerManager_800C9B84.h"
 #include "Game/UnkTable_8040E61C.h"
 #include "Game/UnkRenderManager_800289B0.h"
+#include "Game/UnkTaskManager_8001C4F8.h"
 
 #include <cstdio>
 #include <cstring>
@@ -169,13 +170,13 @@ StageManager::StageManager(s32 stageId, bool arg1)
     fn_802038B4(&lbl_8057D6A0.field_0xA8, stageId);
     field_0x14 = 0;
     lbl_805EF320 = this;
-    fn_80178678()->field_0x0 = arg1;
+    UnkManager_80178678::Instance()->field_0x0 = arg1;
     if (lbl_8057D6A0.field_0xCC.field_0x5A || arg1) {
         fn_802BEBE0(-1);
     } else {
         fn_802BEBE0(lbl_8057D6A0.field_0xA8.field_0x0);
     }
-    fn_80074470()->fn_80175F18();
+    UnkManager_80074470::Instance()->fn_80175F18();
     field_0x08 = 0;
     fn_8003AE90();
     Singleton<UnkManager_80044254, CreateStatic<UnkManager_80044254> >::Instance()->SetAlpha(1.0f);
@@ -190,7 +191,7 @@ StageManager::~StageManager() {
 }
 
 extern "C" void fn_80178784(StageManager *manager) {
-    UnkManager_80074470 *actionManager = fn_80074470();
+    UnkManager_80074470 *actionManager = UnkManager_80074470::Instance();
     actionManager->field_0x10 = 2;
     TPauseManager *pauseManager = fn_800BADE8();
     fn_801E2F28(pauseManager);
@@ -213,7 +214,7 @@ int StageManager::UnkSlot1() {
             field_0x08 = 2;
             TPauseManager *pauseManager = fn_800BADE8();
             pauseManager->field_0x30 = 1;
-            fn_80074470()->fn_80175EEC(2, false);
+            UnkManager_80074470::Instance()->fn_80175EEC(2, false);
         } else {
             field_0x08 = 1;
         }
@@ -223,7 +224,7 @@ int StageManager::UnkSlot1() {
             field_0x08 = 2;
             TPauseManager *pauseManager = fn_800BADE8();
             pauseManager->field_0x30 = 1;
-            fn_80074470()->fn_80175EEC(2, false);
+            UnkManager_80074470::Instance()->fn_80175EEC(2, false);
         }
         break;
     case 2:
@@ -231,19 +232,9 @@ int StageManager::UnkSlot1() {
         break;
     case 3:
         fn_80177E04();
-        return fn_80074470()->field_0x10;
+        return UnkManager_80074470::Instance()->field_0x10;
     }
     return 1;
-}
-
-extern "C" UnkManager_80178678 *fn_80178678(void) {
-    static UnkManager_80178678 *s_instance;
-
-    if (s_instance == 0) {
-        s_instance = CreateStatic<UnkManager_80178678>::Create();
-    }
-
-    return s_instance;
 }
 
 /* The second start step of UnkSlot1: creates the stage's tasks, sets up its systems, the stage
@@ -255,53 +246,53 @@ bool StageManager::fn_80178020() {
     int act;
     int stage;
 
-    fn_80178C54(fn_80079808(), true);
+    fn_80178C54(UnkManager_80079808::Instance(), true);
 
-    Task *setParent = fn_801EB304(fn_8001C4F8(), 6);
+    Task *setParent = UnkTaskManager_8001C4F8::Instance()->GetLayer(6);
     new SetManagerTask(setParent);
     new TStageInitalizeTask(setParent, 1);
     fn_801D2DE8(0);
     fn_801D2DE8(3);
-    fn_80178678();
+    UnkManager_80178678::Instance();
     if (fn_8025DD20()) {
         lbl_8057D6A0.field_0xA8.field_0x18 = 1;
     }
     if (!field_0x29 && !lbl_8057D6A0.field_0xCC.field_0x5A &&
-        !(fn_80176C3C(fn_800B74B4(), -1)->field_0x8 & 4)) {
+        !(UnkObject_800B74B4::Instance()->FindRecord(-1)->field_0x8 & 4)) {
         fn_801D3980(setParent, lbl_8057D6A0.field_0xA8.field_0x0);
     }
 
-    Task *commandParent = fn_801EB304(fn_8001C4F8(), 8);
+    Task *commandParent = UnkTaskManager_8001C4F8::Instance()->GetLayer(8);
     Singleton<UnkCharCommandManager_8009978C,
               CreateStatic<UnkCharCommandManager_8009978C> >::Instance()
         ->fn_801D9E4C();
     new CharCommandManagerTask(commandParent);
 
-    Task *collisionParent = fn_801EB304(fn_8001C4F8(), 9);
+    Task *collisionParent = UnkTaskManager_8001C4F8::Instance()->GetLayer(9);
     new SonicteamUSA::System::CharaColli::CharaColliManageTask(collisionParent);
 
-    Task *effectParent = fn_801EB304(fn_8001C4F8(), 16);
+    Task *effectParent = UnkTaskManager_8001C4F8::Instance()->GetLayer(16);
     new Effect::PJS::EffectTask(effectParent, 0x100000);
 
     if (lbl_8057D6A0.field_0x38.rom == 4 || lbl_8057D6A0.field_0x38.rom == 5) {
         new TStageKeyNoInput(setParent, 60.0f);
     }
     fn_802064E4();
-    fn_801EB304(fn_8001C4F8(), 10);
+    UnkTaskManager_8001C4F8::Instance()->GetLayer(10);
     LandDispManager::CreateAll();
 
     act = lbl_8057D6A0.field_0xA8.field_0x4;
-    float mipmapK = fn_800CBAA4()->field_0x10[act].field_0xA4;
+    float mipmapK = TGameDefaultParam::Instance()->field_0x10[act].field_0xA4;
     lbl_8057D6A0.field_0x60.field_0x14 = mipmapK;
-    fn_8003A840()->field_0x180C = mipmapK;
-    fn_801D1E64(GetLandDisp(fn_8003A840(), 0));
+    UnkManager_8003A840::Instance()->field_0x180C = mipmapK;
+    fn_801D1E64(UnkManager_8003A840::Instance()->s_worldTable[0].disp);
 
-    Task *stageParent = fn_801EB304(fn_8001C4F8(), 15);
+    Task *stageParent = UnkTaskManager_8001C4F8::Instance()->GetLayer(15);
     fn_801E769C(stageParent);
     fn_80058A04(stageParent);
-    fn_8006D6A8()->fn_8016E108(stageParent, lbl_8057D6A0.field_0xA8.field_0x4);
+    UnkManager_8006D6A8::Instance()->fn_8016E108(stageParent, lbl_8057D6A0.field_0xA8.field_0x4);
     fn_8029773C(stageParent);
-    fn_801EB304(fn_8001C4F8(), 3);
+    UnkTaskManager_8001C4F8::Instance()->GetLayer(3);
     field_0x14 = 0;
 
     stage = lbl_8057D6A0.field_0xA8.field_0x0;
@@ -316,29 +307,30 @@ bool StageManager::fn_80178020() {
     char stageName[32];
     sprintf(stageName, "stg%04d", lbl_8057D6A0.field_0xA8.field_0x0);
     field_0x20 = boost::shared_ptr<TMessageDisp>(new TMessageDisp(stageName, true));
-    fn_801FB0BC(fn_80109D64(), boost::weak_ptr<TMessageDisp>(field_0x20));
+    fn_801FB0BC(UnkManager_80109D64::Instance(), boost::weak_ptr<TMessageDisp>(field_0x20));
     fn_802E597C(Singleton<UnkManager_80117514, CreateStatic<UnkManager_80117514> >::Instance(),
                 boost::weak_ptr<TMessageDisp>(field_0x20));
 
-    fn_800CB86C(fn_800C9B84(), lbl_8057D6A0.field_0xA8.field_0x0,
+    fn_800CB86C(UnkOwnerManager_800C9B84::Instance(), lbl_8057D6A0.field_0xA8.field_0x0,
                 lbl_8057D6A0.field_0xA8.field_0x4);
     Singleton<Unk801A2AF4, CreateStatic<Unk801A2AF4> >::Instance()->fn_801A2940();
-    GetTaskGroup()->fn_801D0940();
+    UnkTaskGroup_801D0A78::Instance()->fn_801D0940();
     Singleton<UnkFollowerManager_80099954, CreateStatic<UnkFollowerManager_80099954> >::Instance()
         ->InitStage(lbl_8057D6A0.field_0xA8.field_0x0);
-    fn_801723E0();
+    UnkObject_801723E0::Instance();
     fn_801773E4();
-    fn_80177F38()->Start();
-    fn_801743BC(fn_801723E0());
+    Vibration::Manager::Instance()->Start();
+    fn_801743BC(UnkObject_801723E0::Instance());
     fn_800C03AC();
 
     const UnkRecord_80176C3C *record =
-        fn_80176C3C(fn_800B74B4(), lbl_8057D6A0.field_0xA8.field_0x0);
+        UnkObject_800B74B4::Instance()->FindRecord(lbl_8057D6A0.field_0xA8.field_0x0);
     if (record != 0 && record->field_0xC != 0) {
         record->field_0xC();
     }
     fn_80344420();
-    field_0x18 = boost::shared_ptr<TFogSet>(new TFogSet(fn_80046178()->m_levels[2], 0));
+    field_0x18 = boost::shared_ptr<TFogSet>(
+        new TFogSet(UnkLayerManager_80046178::Instance()->GetLevel(2), 0));
     // The same load start as fn_80177FC8, written out here: the original repeats the body.
     if (fn_801774B4(true)) {
         lbl_8057D6A0.field_0xC.field_0x24 = 1.0f;
@@ -371,22 +363,12 @@ extern "C" void fn_80177FA4(UnkManager_80117578 *manager) {
     }
 }
 
-extern "C" Vibration::Manager *fn_80177F38(void) {
-    static Vibration::Manager *s_instance;
-
-    if (s_instance == 0) {
-        s_instance = Sonicteam::System::CreateStatic<Vibration::Manager>::Create();
-    }
-
-    return s_instance;
-}
-
 /* The ending step of UnkSlot1: runs the current stage record's end callback, shuts down the stage's
  * systems, releases the stage data and the stage archive and resets the action manager (behaviour
  * from its body). Always returns true. */
 bool StageManager::fn_80177E04() {
     int stage = lbl_8057D6A0.field_0xA8.field_0x0;
-    const UnkRecord_80176C3C *record = fn_80176C3C(fn_800B74B4(), stage);
+    const UnkRecord_80176C3C *record = UnkObject_800B74B4::Instance()->FindRecord(stage);
 
     if (record != 0 && record->field_0x18 != 0) {
         record->field_0x18();
@@ -394,10 +376,10 @@ bool StageManager::fn_80177E04() {
     fn_803443CC();
     fn_80177FA4(Singleton<UnkManager_80117578, CreateStatic<UnkManager_80117578> >::Instance());
     fn_802E5958(Singleton<UnkManager_80117514, CreateStatic<UnkManager_80117514> >::Instance());
-    fn_801FAFFC(fn_80109D64());
+    fn_801FAFFC(UnkManager_80109D64::Instance());
     fn_8004FF84(Singleton<UnkManager_80013BC4, CreateStatic<UnkManager_80013BC4> >::Instance());
     fn_800C0388();
-    fn_801743B8(fn_801723E0());
+    fn_801743B8(UnkObject_801723E0::Instance());
     fn_801D615C(
         Singleton<UnkSoundManager_80053164, CreateStatic<UnkSoundManager_80053164> >::Instance(),
         lbl_8057D6A0.field_0xCC.field_0x58);
@@ -406,24 +388,24 @@ bool StageManager::fn_80177E04() {
               CreateStatic<UnkCharCommandManager_8009978C> >::Instance()
         ->fn_801D9E00();
     LandDispManager::FinishAll();
-    fn_801EB314(fn_8001C4F8());
+    UnkTaskManager_8001C4F8::Instance()->ResetScene();
     fn_801DCCA8(
         Singleton<UnkCharInfoTable_800DDF20, CreateStatic<UnkCharInfoTable_800DDF20> >::Instance());
     fn_801D2D14(0);
     fn_801D2D14(3);
     Singleton<Unk801A2AF4, CreateStatic<Unk801A2AF4> >::Instance()->fn_801A2540();
-    fn_800CB820(fn_800C9B84());
+    fn_800CB820(UnkOwnerManager_800C9B84::Instance());
     fn_800C8B80(Singleton<UnkWorld_80021B08, CreateStatic<UnkWorld_80021B08> >::Instance());
     fn_80177494();
     fn_801773AC();
-    fn_80177F38()->Reset();
+    Vibration::Manager::Instance()->Reset();
     fn_80411714();
     field_0x14 = 0;
     if (lbl_805EF318 != 0) {
         delete lbl_805EF318;
         lbl_805EF318 = 0;
     }
-    fn_80074470()->fn_80174504();
+    UnkManager_80074470::Instance()->fn_80174504();
     return true;
 }
 
@@ -431,9 +413,9 @@ bool StageManager::fn_80177E04() {
  * requests action 16 in action states 3 to 6 and 11 to 14 (behaviour from its body). Always
  * returns true. */
 bool StageManager::fn_80177D88() {
-    fn_80074470()->fn_80174544();
+    UnkManager_80074470::Instance()->fn_80174544();
     if (field_0x0C) {
-        switch (fn_80074470()->field_0x8) {
+        switch (UnkManager_80074470::Instance()->field_0x8) {
         case 3:
         case 4:
         case 5:
@@ -442,7 +424,7 @@ bool StageManager::fn_80177D88() {
         case 12:
         case 13:
         case 14:
-            fn_80074470()->fn_80175EEC(16, false);
+            UnkManager_80074470::Instance()->fn_80175EEC(16, false);
             break;
         }
     }
@@ -481,7 +463,7 @@ extern "C" boost::shared_ptr<TMessageDisp> fn_80177C80(void) {
  * Without a current StageManager it only notifies UnkManager_80117514. */
 extern "C" boost::shared_ptr<TMessageDisp> fn_8017792C(const char *name) {
     if (lbl_805EF320 != 0) {
-        fn_801FAFFC(fn_80109D64());
+        fn_801FAFFC(UnkManager_80109D64::Instance());
         lbl_805EF320->field_0x20.reset();
         if (name != 0) {
             lbl_805EF320->field_0x20 =
@@ -493,7 +475,8 @@ extern "C" boost::shared_ptr<TMessageDisp> fn_8017792C(const char *name) {
             lbl_805EF320->field_0x20 =
                 boost::shared_ptr<TMessageDisp>(new TMessageDisp(stageName, true));
         }
-        fn_801FB0BC(fn_80109D64(), boost::weak_ptr<TMessageDisp>(lbl_805EF320->field_0x20));
+        fn_801FB0BC(UnkManager_80109D64::Instance(),
+                    boost::weak_ptr<TMessageDisp>(lbl_805EF320->field_0x20));
         fn_802E597C(Sonicteam::System::Singleton<
                         UnkManager_80117514,
                         Sonicteam::System::CreateStatic<UnkManager_80117514> >::Instance(),
@@ -514,7 +497,7 @@ extern "C" boost::shared_ptr<TMessageDisp> fn_8017792C(const char *name) {
 extern "C" void fn_8017786C(void) {
     StageManager *manager = lbl_805EF320;
 
-    fn_801FAFFC(fn_80109D64());
+    fn_801FAFFC(UnkManager_80109D64::Instance());
     if (manager->field_0x20) {
         manager->field_0x20.reset();
     }
@@ -568,7 +551,8 @@ extern "C" void fn_801775B0(void *manager) {
             printf("ブロックデータ%sの読み込み\n", entry->name);
             UnkBlockFile_8003AB68 *data =
                 static_cast<UnkBlockFile_8003AB68 *>(fn_8004C358(lbl_805EF318, index, 0, 0));
-            TBlockManage *blocks = new TBlockManage(fn_801EB304(fn_8001C4F8(), 10), 0, 0, 0);
+            TBlockManage *blocks =
+                new TBlockManage(UnkTaskManager_8001C4F8::Instance()->GetLayer(10), 0, 0, 0);
             blocks->fn_8003AB68(data);
             printf("ブロックデータ%sの読み込み完了\n", entry->name);
         } else if (strstr(entry->name, "ADB") != 0) {

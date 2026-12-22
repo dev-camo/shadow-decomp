@@ -34,6 +34,7 @@
 #include "Game/UnkBossCharaColliImpl_8017956C.h"
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/UnkManager_80009548.h"
+#include "Game/UnkManager_80074194.h"
 #include "Game/UnkManager_80079808.h"
 #include "Game/UnkPtrList_80028B30.h"
 #include "Game/UnkRegistry_8010A458.h"
@@ -66,7 +67,7 @@ EggMecaCtrlUnit_GetStatus::EggMecaCtrlUnit_GetStatus(EggMecaVarParam *param)
     : BossCtrlUnit(param), EggMecaCtrlUnit(param) {
     field_0x4 = 0;
 
-    boost::weak_ptr<CharInfo> player = fn_800A8B74(fn_80074194(), lbl_805EE588);
+    boost::weak_ptr<CharInfo> player = fn_800A8B74(UnkManager_80074194::Instance(), lbl_805EE588);
     boost::shared_ptr<CharInfo> playerInfo = player.lock();
     if (playerInfo) {
         m_eggMecaParam->field_0x1D8 = m_eggMecaParam->field_0x1CC = playerInfo->m_position;
@@ -85,7 +86,7 @@ EggMecaCtrlUnit_GetStatus::~EggMecaCtrlUnit_GetStatus() {}
 bool EggMecaCtrlUnit_GetStatus::Update(float arg) {
     m_eggMecaParam->field_0x1D8 = m_eggMecaParam->field_0x1CC;
 
-    boost::weak_ptr<CharInfo> player = fn_800A8B74(fn_80074194(), lbl_805EE588);
+    boost::weak_ptr<CharInfo> player = fn_800A8B74(UnkManager_80074194::Instance(), lbl_805EE588);
     boost::shared_ptr<CharInfo> playerInfo = player.lock();
     if (playerInfo) {
         m_eggMecaParam->field_0x1E4 = playerInfo->m_position;
@@ -174,7 +175,7 @@ void EggMecaCtrlUnit_AttackCallback::fn_802A6388(AttackCallbackParam &param) {
     }
     float health = m_eggMecaParam->field_0x24;
     m_eggMecaParam->field_0x1FC += param.field_0x50;
-    fn_8016F0CC(&fn_80079808()->field_0x70C, 0,
+    fn_8016F0CC(&UnkManager_80079808::Instance()->field_0x70C, 0,
                 (float)m_eggMecaParam->m_params.field_0x20 * param.field_0x50);
 
     boost::shared_ptr<CharaColliAttack> attack = param.field_0x0.lock();
@@ -368,7 +369,7 @@ EggMecaCtrlUnit_DispCanopy::EggMecaCtrlUnit_DispCanopy(EggMecaVarParam *param, i
     }
     if (m_clump != 0) {
         int index = fn_80169350(fn_80169364(m_clump));
-        RpWorld *world = fn_800593D0(fn_8003A840(), index);
+        RpWorld *world = UnkManager_8003A840::Instance()->GetWorld(index);
         SetClumpWorld(world, m_clump);
         m_frame = static_cast<RwFrame *>(m_clump->object.parent);
         fn_800389F8(m_clump, 8);
@@ -413,7 +414,7 @@ EggMecaCtrlUnit_DispEggman::EggMecaCtrlUnit_DispEggman(EggMecaVarParam *param, i
     }
     if (m_clump != 0) {
         int index = fn_80169350(fn_80169364(m_clump));
-        RpWorld *world = fn_800593D0(fn_8003A840(), index);
+        RpWorld *world = UnkManager_8003A840::Instance()->GetWorld(index);
         SetClumpWorld(world, m_clump);
         m_frame = static_cast<RwFrame *>(m_clump->object.parent);
         fn_800389F8(m_clump, 8);
@@ -512,7 +513,7 @@ EggMecaCtrlUnit_IronBall::EggMecaCtrlUnit_IronBall(EggMecaVarParam *param)
     }
     if (m_clump != 0) {
         int index = fn_80169350(fn_80169364(m_clump));
-        RpWorld *world = fn_800593D0(fn_8003A840(), index);
+        RpWorld *world = UnkManager_8003A840::Instance()->GetWorld(index);
         SetClumpWorld(world, m_clump);
         m_frame = static_cast<RwFrame *>(m_clump->object.parent);
         m_parameters = new Unk801A35ACParameters;
@@ -524,13 +525,13 @@ EggMecaCtrlUnit_IronBall::EggMecaCtrlUnit_IronBall(EggMecaVarParam *param)
 
     if (lbl_8057D6A0.field_0xA8.field_0x0 == 411) {
         source = static_cast<RpClump *>(UnkResourceManager_800122D4::Instance()->GetData(0x16, 15));
-        fn_8010A458()->fn_801EB660(std::string("IronBall"), source);
+        UnkRegistry_8010A458::Instance()->fn_801EB660(std::string("IronBall"), source);
         if (source != 0) {
             m_stageClump = fn_80457090(source);
         }
         if (m_stageClump != 0) {
             int index = fn_80169350(fn_80169364(m_stageClump));
-            RpWorld *world = fn_800593D0(fn_8003A840(), index);
+            RpWorld *world = UnkManager_8003A840::Instance()->GetWorld(index);
             SetClumpWorld(world, m_stageClump);
             m_stageFrame = static_cast<RwFrame *>(m_stageClump->object.parent);
             m_stageParameters = new Unk801A35ACParameters;
@@ -549,7 +550,7 @@ EggMecaCtrlUnit_IronBall::EggMecaCtrlUnit_IronBall(EggMecaVarParam *param)
 }
 
 EggMecaCtrlUnit_IronBall::~EggMecaCtrlUnit_IronBall() {
-    fn_8010A458()->fn_801EB550(std::string("IronBall"));
+    UnkRegistry_8010A458::Instance()->fn_801EB550(std::string("IronBall"));
     if (m_clump != 0) {
         RpWorld *world = fn_8046256C(m_clump);
         if (world != 0) {
@@ -661,7 +662,7 @@ bool EggMecaCtrlUnit_IronBall::Update(float arg) {
     if (m_eggMecaParam->field_0x24A) {
         if (!field_0x61 && m_stageClump != 0) {
             int index = fn_80169350(fn_80169364(m_stageClump));
-            RpWorld *world = fn_800593D0(fn_8003A840(), index);
+            RpWorld *world = UnkManager_8003A840::Instance()->GetWorld(index);
             SetClumpWorld(world, m_stageClump);
         }
         if (m_stageParameters != 0) {
@@ -693,7 +694,7 @@ bool EggMecaCtrlUnit_IronBall::Update(float arg) {
             if (m_time >= m_eggMecaParam->m_params.field_0x7C) {
                 m_time = m_eggMecaParam->m_params.field_0x7C;
                 int index = fn_80169350(fn_80169364(m_clump));
-                RpWorld *world = fn_800593D0(fn_8003A840(), index);
+                RpWorld *world = UnkManager_8003A840::Instance()->GetWorld(index);
                 SetClumpWorld(world, m_clump);
                 m_eggMecaParam->field_0x248 = 1;
             }
@@ -753,7 +754,7 @@ bool EggMecaCtrlUnit_IronBall::Update(float arg) {
         if (m_time < 0.0f) {
             m_time = 0.0f;
             m_eggMecaParam->field_0x224 = 0;
-            RpWorld *world = fn_800593D0(fn_8003A840(), fn_80169350(10));
+            RpWorld *world = UnkManager_8003A840::Instance()->GetWorld(fn_80169350(10));
             SetClumpWorld(world, m_clump);
             m_eggMecaParam->field_0x248 = 0;
         }
@@ -1376,13 +1377,13 @@ EggMecaCtrlUnit_DispAura::EggMecaCtrlUnit_DispAura(EggMecaVarParam *param)
     field_0x4 = 3;
     RpClump *source =
         static_cast<RpClump *>(UnkResourceManager_800122D4::Instance()->GetData(0x16, 7));
-    fn_8010A458()->fn_801EB660(std::string("Aura"), source);
+    UnkRegistry_8010A458::Instance()->fn_801EB660(std::string("Aura"), source);
     if (source != 0) {
         m_clump = fn_80457090(source);
     }
     if (m_clump != 0) {
         int index = fn_80169350(fn_80169364(m_clump));
-        RpWorld *world = fn_800593D0(fn_8003A840(), index);
+        RpWorld *world = UnkManager_8003A840::Instance()->GetWorld(index);
         SetClumpWorld(world, m_clump);
         if (m_eggMecaParam->field_0x3C != 0) {
             m_motion = new Unk80015A7C(m_clump, m_eggMecaParam->field_0x3C);
@@ -1398,7 +1399,7 @@ EggMecaCtrlUnit_DispAura::EggMecaCtrlUnit_DispAura(EggMecaVarParam *param)
 }
 
 EggMecaCtrlUnit_DispAura::~EggMecaCtrlUnit_DispAura() {
-    fn_8010A458()->fn_801EB550(std::string("Aura"));
+    UnkRegistry_8010A458::Instance()->fn_801EB550(std::string("Aura"));
     if (m_motion != 0) {
         delete m_motion;
         m_motion = 0;
@@ -1421,7 +1422,7 @@ bool EggMecaCtrlUnit_DispAura::Update(float arg) {
     if (m_eggMecaParam->field_0x24A) {
         if (!m_visible && m_clump != 0) {
             int index = fn_80169350(fn_80169364(m_clump));
-            RpWorld *world = fn_800593D0(fn_8003A840(), index);
+            RpWorld *world = UnkManager_8003A840::Instance()->GetWorld(index);
             SetClumpWorld(world, m_clump);
         }
         if (m_motion != 0) {

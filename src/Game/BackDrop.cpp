@@ -9,6 +9,7 @@
 #include "Game/GadgetTypeInfo.h"
 #include "Game/UnkStartupFloat_800E2570.h"
 #include "Game/fn_8006_resource_list.h"
+#include "Game/UnkTaskManager_8001C4F8.h"
 #include "layout_check.h"
 
 class BackDrop : public Gadget {
@@ -58,7 +59,7 @@ extern "C" void fn_8026B59C(void) {
 extern "C" void fn_8026B598(void) {}
 
 void BackDrop::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    new BackDrop(fn_801EB304(fn_8001C4F8(), 11), owner);
+    new BackDrop(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), owner);
 }
 
 GadgetTypeInfo lbl_8054C790 = {

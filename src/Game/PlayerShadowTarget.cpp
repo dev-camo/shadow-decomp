@@ -15,17 +15,6 @@
 #include <cmath>
 #include "layout_check.h"
 
-extern UnkObject_800B74B4 *lbl_805EE01C;
-
-/* Singleton accessor emitted here (USA 0x800B74B4). Uses the shared pointer lbl_805EE01C and a
- * TU-local 4-byte static storage object. */
-class UnkObject_800B74B4 {
-  public:
-    u32 field_0x0;
-};
-
-static UnkObject_800B74B4 s_unkObject_805EE5F8;
-
 namespace Player {
 namespace Shadow {
 
@@ -76,19 +65,6 @@ UnkPlayerShadowTargetImpl_800B7538::UnkPlayerShadowTargetImpl_800B7538()
 UnkPlayerShadowTargetImpl_800B7538::~UnkPlayerShadowTargetImpl_800B7538() {}
 #pragma auto_inline reset
 
-} // namespace Shadow
-} // namespace Player
-
-extern "C" UnkObject_800B74B4 *fn_800B74B4(void) {
-    if (lbl_805EE01C == 0) {
-        lbl_805EE01C = &s_unkObject_805EE5F8;
-    }
-    return lbl_805EE01C;
-}
-
-namespace Player {
-namespace Shadow {
-
 void UnkPlayerShadowTargetImpl_800B7538::Init(PlayerTarget *parent,
                                               const boost::shared_ptr<PlayerBase> &owner) {
     m_parent = parent;
@@ -99,7 +75,7 @@ void UnkPlayerShadowTargetImpl_800B7538::Init(PlayerTarget *parent,
         u32 flags = target.get()->m_flags;
         flags |= 0x90080;
         const UnkRecord_80176C3C *record =
-            fn_80176C3C(fn_800B74B4(), lbl_8057D6A0.field_0xA8.field_0x0);
+            UnkObject_800B74B4::Instance()->FindRecord(lbl_8057D6A0.field_0xA8.field_0x0);
         if ((record->field_0x8 & 1) != 0) {
             flags |= 0x2C00;
         }

@@ -1,6 +1,7 @@
 #ifndef GAME_NPCMANAGE_H
 #define GAME_NPCMANAGE_H
 
+#include "Game/Singleton.h"
 #include "Game/UnkManager_8006F754.h"
 #include "boost/shared_ptr.hpp"
 #include <dolphin/types.h>
@@ -24,10 +25,10 @@ CHECK_SIZEOF(NpcManageUnit, 0x8);
 } // namespace Npc
 } // namespace Player
 
-/* The NPC manager returned by fn_8006F754 (placeholder name). Owns a list of NpcManageUnit
- * objects (reserving 4 in its constructor) and a flag byte at 0xC (initialised to 1; cleared by
- * BlackBull0210CtrlUnit_MoveMotion::Update). */
-class UnkManager_8006F754 {
+/* The NPC manager (placeholder name after its accessor, USA (GUPE8P) 0x8006F754; the class has no
+ * RTTI). Owns a list of NpcManageUnit objects (reserving 4 in its constructor) and a flag byte at
+ * 0xC (initialised to 1; cleared by BlackBull0210CtrlUnit_MoveMotion::Update). */
+class UnkManager_8006F754 : public Sonicteam::System::Singleton<UnkManager_8006F754> {
   public:
     typedef std::vector<boost::shared_ptr<Player::Npc::NpcManageUnit> > UnitList;
 

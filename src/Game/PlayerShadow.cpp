@@ -26,6 +26,8 @@
 #include "Game/WeaponCannonBase.h"
 #include "Game/WeaponGunBase.h"
 #include "Game/fn_802285A0.h"
+#include "Game/UnkManager_80074194.h"
+#include "Game/UnkTaskManager_8001C4F8.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 
@@ -65,8 +67,8 @@ void PlayerShadow::fn_80079AB0() {
     boost::shared_ptr<PlayerBase> selfBase = field_0x260.lock();
     boost::shared_ptr<Player> selfPlayer = boost::dynamic_pointer_cast<Player>(selfBase);
 
-    field_0x268 = fn_800B8360(fn_801EB304(fn_8001C4F8(), 7), selfPlayer);
-    field_0x26C = new Task(fn_801EB304(fn_8001C4F8(), 0xD));
+    field_0x268 = fn_800B8360(UnkTaskManager_8001C4F8::Instance()->GetLayer(7), selfPlayer);
+    field_0x26C = new Task(UnkTaskManager_8001C4F8::Instance()->GetLayer(0xD));
     field_0x26C->m_name = "Shadow";
 
     fn_800B8310(field_0x268, field_0x260);
@@ -191,7 +193,7 @@ extern "C" void fn_800AD298(s32 charId, s32 playerIdx, s32 unk) {
     boost::shared_ptr<Player::Player> player = Player::PlayerShadow::Create(charId);
     player->fn_8007A4CC(playerIdx);
     fn_8006F8D0(player.get())->fn_800A871C(playerIdx);
-    fn_800A8F08(fn_80074194(), player);
+    fn_800A8F08(UnkManager_80074194::Instance(), player);
     switch (playerIdx) {
     case 0:
         lbl_805EE588 = player->field_0x298;

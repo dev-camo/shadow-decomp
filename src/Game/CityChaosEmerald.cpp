@@ -15,6 +15,7 @@
 #include "Game/UnkSoundManager_80053164.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_vector_types.h"
+#include "Game/UnkTaskManager_8001C4F8.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/weak_ptr.hpp"
@@ -49,7 +50,7 @@ extern "C" void fn_800DFDD0(void) {
 extern "C" void fn_800DFDCC(void) {}
 
 void CityChaosEmerald::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    new CityChaosEmerald(fn_801EB304(fn_8001C4F8(), 11), owner);
+    new CityChaosEmerald(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), owner);
 }
 
 void CityChaosEmerald::UpdateBody(float dt) {
@@ -84,7 +85,7 @@ void CityChaosEmerald::OnCollision(ColliDetectArgs &args) {
         fn_80168C48(&m_charInfo->m_position, &direction, 0xC);
         fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0xE017, 0, 0);
         lbl_8057D6A0.field_0xA8.field_0x19 = 1;
-        fn_8016907C(fn_800CB69C(), m_comId, 1);
+        fn_8016907C(UnkManager_800CB69C::Instance(), m_comId, 1);
         fn_800C9B04(m_owner);
         m_flags |= 1;
     }

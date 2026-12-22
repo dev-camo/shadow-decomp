@@ -13,8 +13,8 @@ extern GadgetTypeInfo lbl_8052AFEC;
 extern "C" {
 /* The hooks of the two records (behaviour from their bodies). GadgetCommonDataStart's first hook
  * resets the resource request list lbl_80575EE4, creates GadgetCrash3D's random number generator
- * and tables (fn_8015F018) and the table of the manager that fn_800CB69C returns (fn_801692A0) and
- * calls fn_8015FA48; its second hook is empty. GadgetCommonDataEnd's first hook passes a
+ * and tables (fn_8015F018) and the table of UnkManager_800CB69C (fn_801692A0) and calls
+ * fn_8015FA48; its second hook is empty. GadgetCommonDataEnd's first hook passes a
  * ResourceOneFileReq for "stg_cmn_gdt.one" with lbl_80575EE4 (or a null resource when the
  * allocation fails) to UnkResourceManager_800122D4::Register with key 0, which registers it when
  * that key is absent; its second hook deletes the manager's table (fn_80169258) and GadgetCrash3D's

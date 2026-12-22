@@ -7,6 +7,7 @@
 #include "Game/GadgetModelInfo.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/fn_8006_resource_list.h"
+#include "Game/UnkTaskManager_8001C4F8.h"
 #include "layout_check.h"
 
 class ElecSmallPillar : public Gadget {
@@ -93,7 +94,7 @@ extern "C" void fn_80230FF0(void) {
 extern "C" void fn_80230FEC(void) {}
 
 void ElecSmallPillar::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    new ElecSmallPillar(fn_801EB304(fn_8001C4F8(), 11), owner);
+    new ElecSmallPillar(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), owner);
 }
 
 GadgetTypeInfo lbl_80546F98 = {

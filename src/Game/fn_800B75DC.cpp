@@ -32,6 +32,7 @@
 #include "Game/UnkManager_80079808.h"
 #include "Game/fn_800B8000.h"
 #include "Game/fn_8040_vector_types.h"
+#include "Game/UnkManager_80074194.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 #include "layout_check.h"
@@ -56,7 +57,7 @@ void fn_800B8000(const boost::weak_ptr<CharInfo> &target, const Fn8040Vector3 &p
 }
 
 void fn_800B7F88(int playerIndex, const Fn8040Vector3 &position, const UnkRotation3 &rotation) {
-    boost::weak_ptr<CharInfo> charInfo = fn_800A8B74(fn_80074194(), playerIndex);
+    boost::weak_ptr<CharInfo> charInfo = fn_800A8B74(UnkManager_80074194::Instance(), playerIndex);
     fn_800B8000(charInfo, position, rotation);
 }
 
@@ -68,7 +69,8 @@ void fn_800B7EF8(const boost::weak_ptr<CharInfo> &target) {
 }
 
 void fn_800B7E44(int playerIndex) {
-    boost::shared_ptr<CharInfo> charInfo = fn_800A8B74(fn_80074194(), playerIndex).lock();
+    boost::shared_ptr<CharInfo> charInfo =
+        fn_800A8B74(UnkManager_80074194::Instance(), playerIndex).lock();
     if (charInfo.get() != 0) {
         charInfo->fn_801DC980(new Player::ToSuperCommand(true));
     }
@@ -89,7 +91,7 @@ void fn_800B7D48(const boost::shared_ptr<Player::PlayerBase> &player, s32 count)
     if (player->field_0x214.Test(1)) {
         return;
     }
-    UnkEntry_80178B5C *entry = fn_80178B5C(fn_80079808(), entryIndex);
+    UnkEntry_80178B5C *entry = fn_80178B5C(UnkManager_80079808::Instance(), entryIndex);
     if (entry == 0) {
         return;
     }

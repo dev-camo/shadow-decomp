@@ -27,6 +27,7 @@
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_80169BE4.h"
 #include "Game/fn_8040_vector_types.h"
+#include "Game/UnkTaskManager_8001C4F8.h"
 #include "rw/rpworld.h"
 #include "rw/rwcore.h"
 #include "boost/bind.hpp"
@@ -120,7 +121,7 @@ ItemBox::ItemBox(int type, float delay) {
     m_model->fn_80162A68(1000, 0);
     m_model->fn_80161F08("col", boost::weak_ptr<CharInfo>(m_charInfo));
 
-    m_layer = fn_8004E24C(fn_80046178()->m_levels[2]);
+    m_layer = fn_8004E24C(UnkLayerManager_80046178::Instance()->GetLevel(2));
     m_layer->m_drawCallback = RenderDrawCallback(boost::bind(&ItemBox::OnDraw, this, _1));
 
     LoadIcon();
@@ -421,7 +422,7 @@ extern "C" void fn_8010BBC0(void) {
 extern "C" void fn_8010BBBC(void) {}
 
 void SetItem::SetItemBoxTask::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    new SetItemBoxTask(fn_801EB304(fn_8001C4F8(), 11), owner);
+    new SetItemBoxTask(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), owner);
 }
 
 /* The name of the item type, or null when type is not between 0 and 10 (name inferred).
@@ -452,11 +453,11 @@ extern "C" void fn_8010B824(int type, const Fn8040Vector3 *position, UnkRotation
 
         box->SetTransform(position, rotation);
 
-        /* The parent is looked up before the allocation (as the original does, 0x8010B8A4), so
-         * the lookup happens even when the allocation fails: fn_8001C4F8 constructs and registers
-         * its static object on its first call, and written in the new-expression the lookup would
-         * be skipped when the allocation returns null. */
-        Task *parent = fn_801EB304(fn_8001C4F8(), 11);
+        /* The parent is looked up before the allocation (as the original does, 0x8010B8A4), so the
+         * lookup happens even when the allocation fails: UnkTaskManager_8001C4F8::Instance
+         * constructs and registers its static object on its first call, and written in the
+         * new-expression the lookup would be skipped when the allocation returns null. */
+        Task *parent = UnkTaskManager_8001C4F8::Instance()->GetLayer(11);
 
         new SetItem::ItemBoxTask(parent, box);
     }

@@ -40,7 +40,7 @@ void fn_80168E64(void) {
     sprintf(gadgetPath, "stg%04d/stg%04d_gdt.one", lbl_8057D6A0.field_0xA8.field_0x0,
             lbl_8057D6A0.field_0xA8.field_0x0);
 
-    UnkFileManager_800371D8 *files = fn_800371D8();
+    UnkFileManager_800371D8 *files = UnkFileManager_800371D8::Instance();
     if (files->m_exists(gadgetPath)) {
         UnkResourceManager_800122D4::Instance()->Register(
             1, new ResourceOneFileReq(gadgetPath, &lbl_80575EE4));
@@ -49,7 +49,7 @@ void fn_80168E64(void) {
     sprintf(effectPath, "stg%04d/stg%04d_fx.one", lbl_8057D6A0.field_0xA8.field_0x0,
             lbl_8057D6A0.field_0xA8.field_0x0);
 
-    files = fn_800371D8();
+    files = UnkFileManager_800371D8::Instance();
     if (files->m_exists(effectPath)) {
         s_stageLaunchInfo = fn_80304F40(effectPath);
     }

@@ -9,13 +9,12 @@
  *    inline bodies in PlayerBase.h and CharInfo.h, so this file does not emit them; giving them
  *    their bodies there would make every other unit that emits a vtable using them emit its own
  *    weak copies too.
- * 2. .sbss (USA 0x805EE338..0x805EE348): the original holds the init guards of fn_80074470 and
- *    fn_80074194 (0x805EE338, 0x805EE339), fn_80074470's pointer (0x805EE33C),
- *    Singleton<UnkObject_802E4908, CreateStatic<UnkObject_802E4908> >::s_instance (0x805EE340,
- *    from an unrecovered header include), and the dynamic_cast_tag byte (0x805EE344), while
- *    fn_80074194's pointer lives outside this file at USA 0x805EE2E8. This build emits both
- *    function-local pointers first (including fn_80074194's), followed by the two guards and the
- *    tag byte, and omits the UnkObject_802E4908 s_instance. */
+ * 2. .sbss (USA 0x805EE338..0x805EE348): the original also holds the instance pointer of
+ *    UnkObject_802E4908 (0x805EE340), so it includes that class's header (see Singleton.h), which
+ *    this file does not. The guards of UnkManager_80074470 and UnkManager_80074194 (0x805EE338,
+ *    0x805EE339), UnkManager_80074470's pointer (0x805EE33C) and the dynamic_cast_tag byte
+ *    (0x805EE344) are the same in this build. Its other singleton statics are copies of those of
+ *    earlier files, which the link discards. */
 #include "Game/Npc.h"
 #include "Game/HintController.h"
 #include "Game/Mission.h"
@@ -32,30 +31,6 @@
 #include "boost/weak_ptr.hpp"
 #include <cmath>
 #include "layout_check.h"
-
-/* Matching workaround: fn_80074470 and fn_80074194 have the Singleton<T, CreateStatic<T> >::Instance
- * shape, but callers across the codebase call them through their extern "C" declarations. Keeping
- * these extern "C" inline definitions here preserves the .bss layout (both registration records
- * and static objects) and avoids migrating all callers at once, at the cost of emitting both
- * function-local s_instance pointers in .sbss before the init guards (whereas a class-template
- * static data member is emitted after them, and fn_80074194's original pointer lives outside this
- * file at USA 0x805EE2E8). Revisit when fn_80074470 and fn_80074194 move to
- * Singleton<T, CreateStatic<T> >::Instance() across their callers. */
-extern "C" inline UnkManager_80074470 *fn_80074470(void) {
-    static UnkManager_80074470 *s_instance;
-    if (s_instance == NULL) {
-        s_instance = Sonicteam::System::CreateStatic<UnkManager_80074470>::Create();
-    }
-    return s_instance;
-}
-
-extern "C" inline UnkManager_80074194 *fn_80074194(void) {
-    static UnkManager_80074194 *s_instance;
-    if (s_instance == NULL) {
-        s_instance = Sonicteam::System::CreateStatic<UnkManager_80074194>::Create();
-    }
-    return s_instance;
-}
 
 /* Matching workaround: keeping inline on fn_80074200 and fn_800740E4 keeps them weak and places
  * them at their original positions (USA 0x800740E4 and 0x80074200); without inline they become
@@ -122,7 +97,7 @@ bool UnkNpcState_800745C8::fn_8007435C(const boost::shared_ptr<PlayerBase> &self
     if (!self->field_0x22C->fn_800A7EEC(0) && !self->field_0x22C->fn_800A7EEC(1)) {
         return false;
     }
-    if (fn_80074470()->field_0x8 != 3) {
+    if (UnkManager_80074470::Instance()->field_0x8 != 3) {
         return false;
     }
     return true;
@@ -163,17 +138,18 @@ void Npc::fn_80073AD0() {
         }
     }
     if (!fn_80073708()) {
-        boost::weak_ptr<CharInfo> nearest = fn_800A8A7C(fn_80074194(), &m_position);
+        boost::weak_ptr<CharInfo> nearest =
+            fn_800A8A7C(UnkManager_80074194::Instance(), &m_position);
         if (field_0x290->fn_8007435C(field_0x260.lock(), nearest)) {
             boost::shared_ptr<PlayerBase> player =
                 boost::dynamic_pointer_cast<PlayerBase>(nearest.lock());
             fn_80073730(true);
             fn_80073664(player);
-            fn_8006D6A8()->fn_8016DE3C(fn_80073A08());
+            UnkManager_8006D6A8::Instance()->fn_8016DE3C(fn_80073A08());
             s32 &metFlag = lbl_8057D6A0.field_0xCC.field_0x8[field_0x64];
             {
                 boost::weak_ptr<Mission::Mission> weakMission =
-                    fn_800740E4(fn_8006D6A8(), fn_80073A08());
+                    fn_800740E4(UnkManager_8006D6A8::Instance(), fn_80073A08());
                 boost::shared_ptr<Mission::Mission> mission = weakMission.lock();
                 if (mission && !mission->Field0xCEquals(2)) {
                     mission->SetField0x14(1);

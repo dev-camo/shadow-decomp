@@ -5,6 +5,7 @@
 #include "Game/SaveCycle.h"
 #include "Game/Singleton.h"
 #include "Game/UnkObject_802E4908.h"
+#include "Game/UnkTaskManager_8001C4F8.h"
 #include "boost/shared_ptr.hpp"
 
 using Sonicteam::System::CreateStatic;
@@ -24,7 +25,7 @@ Task *UnkObject_802E4908::fn_802E48A8() {
     }
 
     fn_80299FE0();
-    m_task = fn_80299F14(fn_801EB304(fn_8001C4F8(), 0));
+    m_task = fn_80299F14(UnkTaskManager_8001C4F8::Instance()->GetLayer(0));
     return m_task;
 }
 

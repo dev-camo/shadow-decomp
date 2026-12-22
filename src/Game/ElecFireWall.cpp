@@ -18,6 +18,8 @@
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8000A950_near_zero.h"
 #include "Game/fn_8040_vector_types.h"
+#include "Game/UnkManager_80074194.h"
+#include "Game/UnkTaskManager_8001C4F8.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/weak_ptr.hpp"
@@ -192,7 +194,7 @@ void ElecFireWall::ApplyScale() {
 bool ElecFireWall::IsCharInfoInRange() {
     boost::shared_ptr<CharInfo> nearest;
 
-    nearest = fn_800A8A7C(fn_80074194(), &m_charInfo->m_position).lock();
+    nearest = fn_800A8A7C(UnkManager_80074194::Instance(), &m_charInfo->m_position).lock();
 
     if (nearest.get() != 0) {
         float rangeSquared = m_params.searchRange * m_params.searchRange;
@@ -288,7 +290,7 @@ extern "C" void fn_801F6634(void) {
 extern "C" void fn_801F6630(void) {}
 
 void ElecFireWall::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    new ElecFireWall(fn_801EB304(fn_8001C4F8(), 11), owner);
+    new ElecFireWall(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), owner);
 }
 
 static GadgetParamInfo s_paramInfo[] = {

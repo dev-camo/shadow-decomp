@@ -29,7 +29,7 @@ void Unk801A35ACItem::fn_801A4298(int resourceKey, int index) {
                 if (selector == 9) {
                     selector = 10;
                 }
-                RpWorld *world = fn_800593D0(fn_8003A840(), selector);
+                RpWorld *world = UnkManager_8003A840::Instance()->GetWorld(selector);
                 if (world != 0) {
                     field_0x10 = selector;
                     field_0x14 = selector;
@@ -119,7 +119,7 @@ void Unk801A35ACItem::fn_801A3FB0(float value) {
                 if (current != 0) {
                     fn_804623EC(current, m_clump);
                 }
-                RpWorld *world = fn_800593D0(fn_8003A840(), field_0x14);
+                RpWorld *world = UnkManager_8003A840::Instance()->GetWorld(field_0x14);
                 SetClumpWorld(world, m_clump);
                 if (m_frame != 0) {
                     if (field_0x8 != 0) {
@@ -135,7 +135,7 @@ void Unk801A35ACItem::fn_801A3FB0(float value) {
             if (current != 0) {
                 fn_804623EC(current, m_clump);
             }
-            RpWorld *world = fn_800593D0(fn_8003A840(), field_0x14);
+            RpWorld *world = UnkManager_8003A840::Instance()->GetWorld(field_0x14);
             SetClumpWorld(world, m_clump);
             if (m_frame != 0) {
                 if (field_0x8 != 0) {

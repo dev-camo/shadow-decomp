@@ -27,6 +27,7 @@
 #include "Game/fn_80238A78.h"
 #include "Game/fn_8040_random.h"
 #include "Game/fn_8040_vector_types.h"
+#include "Game/UnkTaskManager_8001C4F8.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/weak_ptr.hpp"
@@ -86,7 +87,7 @@ void ScatteringRing::Create(UnkScatterRecord_800B7E40 &record, bool arg1) {
         param.floor = 6.0f;
         param.clump = clump;
         param.field_0x34 = arg1;
-        new ScatteringRing(fn_801EB304(fn_8001C4F8(), 11), param);
+        new ScatteringRing(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), param);
     }
 
     fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0xE00C, 0, 0);
@@ -122,7 +123,7 @@ ScatteringRing::ScatteringRing(Task *parent, const UnkRingParams_8011B170 &param
     m_charInfo->m_commandUnit = boost::shared_ptr<CharCommandUnit>(new CharCommandUnit);
     m_charInfo->m_commandUnit->m_handler =
         CharCommandHandler(boost::bind(&ScatteringRing::OnCommand, this, _1));
-    m_layer = fn_8004DFB0(fn_80046178()->m_levels[2], "ScatteringRing");
+    m_layer = fn_8004DFB0(UnkLayerManager_80046178::Instance()->GetLevel(2), "ScatteringRing");
     m_layer->m_drawCallback = RenderDrawCallback(boost::bind(&ScatteringRing::OnDraw, this, _1));
     m_probe = fn_800C7EA8(WorldSingleton::Instance(), m_param.position, 5.0f, 0x40000, 0xA, 0,
                           lbl_805EE698, lbl_805E07A0);

@@ -95,7 +95,7 @@ HeavyDog0410CtrlUnit_Mine::HeavyDog0410CtrlUnit_Mine(HeavyDog0410VarParam *param
     for (int i = 0; i < 2; i++) {
         if (m_clumps[i] != 0) {
             int index = fn_80169350(fn_80169364(m_clumps[i]));
-            RpWorld *world = fn_800593D0(fn_8003A840(), index);
+            RpWorld *world = UnkManager_8003A840::Instance()->GetWorld(index);
             SetClumpWorld(world, m_clumps[i]);
 
             m_frames[i] = static_cast<RwFrame *>(m_clumps[i]->object.parent);

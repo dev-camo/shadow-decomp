@@ -22,8 +22,8 @@ struct SetCollisionParams {
     /* 0x08 */ float x;  /* labelled "Radius" for a sphere or cylinder, "Width" for a box */
     /* 0x0C */ float y;  /* labelled "Height" for a box, empty otherwise */
     /* 0x10 */ float z;  /* labelled "Depth" for a box, "Height" for a cylinder, else empty */
-    /* "Id": the entry of fn_800CB69C's table that UpdateBody reads and the "Start" and "Off"
-     * callbacks set */
+    /* "Id": the entry of UnkManager_800CB69C's table that UpdateBody reads and the "Start" and
+     * "Off" callbacks set */
     /* 0x14 */ s32 id;
     /* 0x18 */ s32 appear; /* 0 "Disappear", 1 "Appear", 2 "No Use" */
 };
@@ -79,16 +79,16 @@ class SetCollision : public Gadget {
      * inferred). */
     void OnCollisionNotAvailable(ColliDetectArgs &args);
     /* The callback for kind 2 ("Start"): in state 2, when fn_8015D3E8 reports true for the hits,
-     * sets the state of entry "Id" of fn_800CB69C's table to 1 and moves the gadget to state 3
-     * (name inferred). */
+     * sets the state of entry "Id" of UnkManager_800CB69C's table to 1 and moves the gadget to
+     * state 3 (name inferred). */
     void OnCollisionStart(ColliDetectArgs &args);
     /* The callback for kind 11 ("Goal"): in state 2, when fn_8015D3E8 reports true for the hits,
-     * passes 6 and false to fn_80175EEC with fn_80074470's manager and moves the gadget to state 3
+     * passes 6 and false to fn_80175EEC with UnkManager_80074470 and moves the gadget to state 3
      * (name inferred). */
     void OnCollisionGoal(ColliDetectArgs &args);
     /* The callback for kind 12 ("Off"): in state 2, when fn_8015D3E8 reports true for the hits,
-     * sets the state of entry "Id" of fn_800CB69C's table to 0 and moves the gadget to state 3
-     * (name inferred). */
+     * sets the state of entry "Id" of UnkManager_800CB69C's table to 0 and moves the gadget to
+     * state 3 (name inferred). */
     void OnCollisionOff(ColliDetectArgs &args);
 
     static const char *s_name;

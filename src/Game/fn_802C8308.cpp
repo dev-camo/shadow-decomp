@@ -59,7 +59,7 @@ UnkHolder_802C8390::UnkHolder_802C8390() {
 }
 
 void UnkHolder_802C8390::fn_802C8338() {
-    field_0x0 = new SavedataAnalyzer::StoryCheck(fn_800BB74C());
+    field_0x0 = new SavedataAnalyzer::StoryCheck(UnkObject_800BB74C::Instance());
     field_0x0->fn_801ABDB8();
 }
 

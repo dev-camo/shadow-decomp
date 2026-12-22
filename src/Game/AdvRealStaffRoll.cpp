@@ -10,6 +10,7 @@
 #include "Game/fn_80204874.h"
 #include "Game/fn_80342E90.h"
 #include "Game/fn_80343908.h"
+#include "Game/UnkTaskManager_8001C4F8.h"
 #include "rw/rwcore.h"
 #include <cstdint>
 #include <cstring>
@@ -49,7 +50,8 @@ extern "C" {
 
 void fn_80342398(int route, int noSkip) {
     if (StaffRollTask::s_instance == NULL) {
-        StaffRollTask::s_instance = new StaffRollTask(fn_801EB304(fn_8001C4F8(), 3), route, noSkip);
+        StaffRollTask::s_instance =
+            new StaffRollTask(UnkTaskManager_8001C4F8::Instance()->GetLayer(3), route, noSkip);
     }
 }
 
@@ -92,7 +94,7 @@ StaffRollTask::StaffRollTask(Task *parent, s32 route, s32 noSkip)
 #ifndef SHADOW_MATCHING
     m_request.field_0x14 = 0;
 #endif
-    if (!fn_800371D8()->LoadAsync(&m_request, 1)) {
+    if (!UnkFileManager_800371D8::Instance()->LoadAsync(&m_request, 1)) {
         Finish();
     }
 
@@ -138,7 +140,8 @@ void StaffRollTask::Update(float dt) {
                 /* Requires at least one page (unchecked division and page reads). */
                 m_roll.pageTime = m_roll.totalTime / m_roll.data->pageCount;
                 m_movies = new UnkStaffRollMovies_803437D8(&m_roll);
-                m_drawTask = new StaffRollDrawTask();
+                m_drawTask =
+                    new StaffRollDrawTask(UnkLayerManager_80046178::Instance()->GetLevel(14));
                 m_drawTask->m_roll = &m_roll;
                 m_drawTask->m_movies = m_movies;
                 m_drawTask->m_text = m_text;

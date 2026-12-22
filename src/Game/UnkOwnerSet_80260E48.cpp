@@ -5,6 +5,7 @@
 
 #include "Game/Gadget.h"
 #include "Game/UnkGadgetOwner_800C9CD0.h"
+#include "Game/UnkOwnerManager_800C9B84.h"
 #include <utility>
 
 UnkOwnerSet_80260E48::UnkOwnerSet_80260E48(u16 kind) {
@@ -17,7 +18,7 @@ UnkOwnerSet_80260E48::~UnkOwnerSet_80260E48() {
 
 void UnkOwnerSet_80260E48::CollectOwners(u16 kind) {
     for (int i = 1; i < 256; ++i) {
-        UnkGadgetOwner_800C9CD0 *owner = fn_800CB560(fn_800C9B84(), i);
+        UnkGadgetOwner_800C9CD0 *owner = fn_800CB560(UnkOwnerManager_800C9B84::Instance(), i);
         while (owner != 0) {
             if (kind == fn_800C9D24(owner)) {
                 m_owners.insert(std::make_pair(static_cast<u8>(i), owner));

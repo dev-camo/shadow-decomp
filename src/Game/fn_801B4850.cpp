@@ -7,6 +7,7 @@
 #include "Game/VehicleTask.h"
 #include "Game/TVehicleBase.h"
 #include "Game/TVehicleCar.h"
+#include "Game/UnkTaskManager_8001C4F8.h"
 #include "Game/VehicleCharaColliMove.h"
 #include "Game/VehicleResource.h"
 
@@ -54,7 +55,7 @@ Vehicle::VehicleTask *fn_801B48D4(int type) {
     Vehicle::VehicleTypeInfo *info = s_vehicleTypes[type].info;
 
     if (s_vehicleTypes[type].enabled && info != 0 && info->create != 0) {
-        Task *parent = fn_801EB304(fn_8001C4F8(), 12);
+        Task *parent = UnkTaskManager_8001C4F8::Instance()->GetLayer(12);
         Vehicle::TVehicleBase *created = info->create(type);
         boost::shared_ptr<Vehicle::TVehicleBase> vehicle =
             boost::shared_ptr<Vehicle::TVehicleBase>(created);

@@ -56,16 +56,9 @@ bool fn_80203970(UnkRecord_802039C8 *record, bool set) {
 
 bool fn_802038B4(UnkRecord_802039C8 *record, int number) {
     record->field_0x0 = number;
-    record->field_0x4 = fn_80176C04(fn_800B74B4(), record->field_0x0);
+    record->field_0x4 = UnkObject_800B74B4::Instance()->FindIndex(record->field_0x0);
 
-    /* Matching workaround: three statements stand for a lookup through the object
-     * (fn_800B74B4()->record(index), inferred): the original reads the index, calls fn_800B74B4,
-     * discards the result and takes the table address, which it tests for null. Its class is only
-     * declared (layout and size unknown), so it cannot have the member here. Revisit when
-     * UnkObject_800B74B4 is defined. */
-    int index = record->field_0x4;
-    fn_800B74B4();
-    const UnkRecord_80176C3C *stage = &lbl_804C4A18[index];
+    const UnkRecord_80176C3C *stage = UnkObject_800B74B4::Instance()->GetRecord(record->field_0x4);
 
     if (stage == 0) {
         fn_80203890(record);

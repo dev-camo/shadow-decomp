@@ -23,10 +23,10 @@ CameraModeSetEditor::~CameraModeSetEditor() {}
 
 /* Moves the end point and places the start point, with "element" for the first element of
  * fn_80051734's object:
- * - when bits 0x10 and 0x8 of the element's word at 0x4 are both set, adds the vector
- *   (field_0x10, 0, field_0x14) times field_0xB8 to the end point's x and z; when fn_8000DCC0's
- *   camera is not null, the vector is first rotated about the y axis by the angle that
- *   fn_80016260 gives for the x and z of the at vector of the camera's frame, minus 180 degrees;
+ * - when bits 0x10 and 0x8 of the element's word at 0x4 are both set, adds the vector (field_0x10,
+ *   0, field_0x14) times field_0xB8 to the end point's x and z; when UnkSingleton_8000DCC0's camera
+ *   is not null, the vector is first rotated about the y axis by the angle that fn_80016260 gives
+ *   for the x and z of the at vector of the camera's frame, minus 180 degrees;
  * - adds field_0x1C and field_0x20, as degrees, to the y and x of field_0xAC;
  * - when bit 0x10 of the element's first word is set, adds twice field_0x14 to field_0xBC, and
  *   when its bit 0x8 is set, adds -10 times field_0x14 to the end point's y.
@@ -48,7 +48,7 @@ void CameraModeSetEditor::UnkSlot1(SonicteamUSA::System::Camera::CameraRequest *
         float moveX = UnkObjectSingleton_80051734::Instance()->field_0x28[0].field_0x10.x;
         float moveZ = UnkObjectSingleton_80051734::Instance()->field_0x28[0].field_0x10.y;
         Fn8040Vector3 move(moveX, 0.0f, moveZ);
-        RwCamera *camera = fn_8000DCC0()->field_0x0;
+        RwCamera *camera = UnkSingleton_8000DCC0::Instance()->field_0x0;
 
         if (camera != NULL) {
             RwFrame *frame = static_cast<RwFrame *>(camera->object.parent);

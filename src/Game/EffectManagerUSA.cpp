@@ -113,7 +113,7 @@ void UnkVolumeShadowManager_80028AE8::Render() {
 
     RpWorld *world = UnkRenderManagerSingleton_800289B0::Instance()->m_world;
     if (world != 0) {
-        fn_80462130(world, fn_8000DCC0()->field_0x0);
+        fn_80462130(world, UnkSingleton_8000DCC0::Instance()->field_0x0);
         world->flags |= rpWORLDNORMALS | rpWORLDLIGHT;
         UnkRenderManagerSingleton_800289B0::Instance()->SetWorld(world);
     }
@@ -141,7 +141,7 @@ void UnkVolumeShadowManager_80028AE8::Render() {
     }
 
     if (world != 0) {
-        fn_80462184(world, fn_8000DCC0()->field_0x0);
+        fn_80462184(world, UnkSingleton_8000DCC0::Instance()->field_0x0);
     }
     m_manager->EndVolumeShadows(m_parameters.field_0x1, m_parameters.field_0x4,
                                 m_parameters.field_0x8);

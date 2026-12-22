@@ -129,11 +129,11 @@ struct StageMovies {
     /* 0x0C */ const EventMovie *movies[2][7];
 };
 
-/* Event movies of the stage transitions (fn_8025D504): from the stage in prevStage (-1 for
- * none) to nextStage, under a condition (0 always, 1 or 2 a value of fn_800BB74C()->field_0x98,
- * see fn_8025D504), the movies queued with kind 0 and with kind 1. Kept non-const (with
- * s_goalEvents and s_alternateGoalEvents below) so they stay in writable .data as in the
- * original. */
+/* Event movies of the stage transitions (fn_8025D504): from the stage in prevStage (-1 for none) to
+ * nextStage, under a condition (0 always, 1 or 2 a value of
+ * UnkObject_800BB74C::Instance()->field_0x98, see fn_8025D504), the movies queued with kind 0 and
+ * with kind 1. Kept non-const (with s_goalEvents and s_alternateGoalEvents below) so they stay in
+ * writable .data as in the original. */
 static StageMovies s_stageMovies[65] = {
     {-1, 5, 0, {{&s_eventMovieBit0, 0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0}}},
     {5, 6, 0, {{&s_eventMovieBit1, &s_eventMovieBit2, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0}}},
@@ -288,19 +288,19 @@ void fn_8025D504(UnkManager_801D3140 *manager, s32 prevStage, s32 nextStage) {
                 break;
             }
             if (s_stageMovies[index].condition == 1 &&
-                fn_800BB74C()->field_0x0.field_0x30.field_0x68 == 3) {
+                UnkObject_800BB74C::Instance()->field_0x0.field_0x30.field_0x68 == 3) {
                 break;
             }
             if (s_stageMovies[index].condition == 2 &&
-                fn_800BB74C()->field_0x0.field_0x30.field_0x68 == 5) {
+                UnkObject_800BB74C::Instance()->field_0x0.field_0x30.field_0x68 == 5) {
                 break;
             }
         }
     }
     if (index == 65) {
         /* Two calls whose results are not used. */
-        fn_800B74B4();
-        fn_800B74B4();
+        UnkObject_800B74B4::Instance();
+        UnkObject_800B74B4::Instance();
         return;
     }
     int i;
@@ -355,7 +355,7 @@ int fn_8025D2C4(UnkManager_801D3140 *manager, int arg1) {
     if (arg1 < 0 || arg1 > 12) {
         arg1 = 0;
     }
-    const UnkRecord_80176C3C *record = fn_80176C3C(fn_800B74B4(), -1);
+    const UnkRecord_80176C3C *record = UnkObject_800B74B4::Instance()->FindRecord(-1);
     if (record != 0) {
         if (record->field_0x8 & 4) {
             return s_alternateGoalEvents[lbl_8057D6A0.field_0x88.field_0x0 & 1][1];
@@ -363,7 +363,7 @@ int fn_8025D2C4(UnkManager_801D3140 *manager, int arg1) {
         if (record->field_0x8 & 8) {
             return 926;
         }
-        int column = fn_80176C3C(fn_800B74B4(), -1)->field_0x4C;
+        int column = UnkObject_800B74B4::Instance()->FindRecord(-1)->field_0x4C;
         int event = s_goalEvents[arg1][column];
         if (event == 0) {
             event = 900;

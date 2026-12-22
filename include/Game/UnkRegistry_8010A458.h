@@ -1,6 +1,7 @@
 #ifndef GAME_UNKREGISTRY_8010A458_H
 #define GAME_UNKREGISTRY_8010A458_H
 
+#include "Game/Singleton.h"
 #include "Game/UnkString_8004F888.h"
 #include <dolphin/types.h>
 #include <map>
@@ -21,11 +22,10 @@ struct UnkRegistryEntry_8010A458 {
 };
 CHECK_SIZEOF(UnkRegistryEntry_8010A458, 0x8);
 
-/* The registry that fn_8010A458 returns (original type name unknown; it has no RTTI): a map from
- * a name to the resource registered under it and its number of users. Its functions are in
- * Game/TextureUVAnimManagerTask.cpp, whose task passes it its Update argument
- * (fn_801EB764). */
-class UnkRegistry_8010A458 {
+/* A map from a name to the resource registered under it and its number of users (placeholder name
+ * after its accessor, USA (GUPE8P) 0x8010A458; the class has no RTTI). Its functions are in
+ * Game/TextureUVAnimManagerTask.cpp, whose task passes it its Update argument (fn_801EB764). */
+class UnkRegistry_8010A458 : public Sonicteam::System::Singleton<UnkRegistry_8010A458> {
   public:
     typedef std::map<std::string, UnkRegistryEntry_8010A458> EntryMap;
 
@@ -48,7 +48,5 @@ class UnkRegistry_8010A458 {
     UnkRegistry_8010A458 &operator=(const UnkRegistry_8010A458 &);
 };
 CHECK_SIZEOF(UnkRegistry_8010A458, 0x10);
-
-extern "C" UnkRegistry_8010A458 *fn_8010A458();
 
 #endif

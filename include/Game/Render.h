@@ -1,6 +1,7 @@
 #ifndef GAME_RENDER_H
 #define GAME_RENDER_H
 
+#include "Game/Singleton.h"
 #include "Game/UnkSphere_80021C04.h"
 #include "boost/function.hpp"
 #include "boost/shared_ptr.hpp"
@@ -74,33 +75,27 @@ class Render {
 };
 CHECK_SIZEOF(Render, 0x28);
 
-/* The 0x6C-byte manager that fn_80046178 returns (placeholder; a static object constructed in
- * RenderStatic.cpp, which creates 23 render-level tasks in m_levels and 4 attach tasks in
- * m_attach). Member names are inferred from the constructor and destructor loops. */
-class UnkLayerManager_80046178 {
+/* The manager of the render levels (placeholder name after its accessor, USA (GUPE8P) 0x80046178;
+ * the class has no RTTI). Its constructor, in Game/RenderStatic.cpp, creates 23 render-level tasks
+ * in m_levels and 4 attach tasks in m_attach. Member names are inferred from the constructor and
+ * destructor loops. */
+class UnkLayerManager_80046178 : public Sonicteam::System::Singleton<UnkLayerManager_80046178> {
   public:
     UnkLayerManager_80046178();
     ~UnkLayerManager_80046178();
 
-    /* Returns m_levels[index], a render-level task (name inferred). Defined out of line in
-     * Game/LandManager.cpp (USA (GUPE8P) 0x8004616C), whose LandDispManager::CreateAll is its
-     * only caller; that it is a member rather than a free function taking the manager is
-     * inferred. */
-    Task *GetLevel(int index);
+    /* The task of render level index, which is not checked (USA (GUPE8P) 0x8004616C, a copy that
+     * LandDispManager::CreateAll calls; name inferred). */
+    Task *GetLevel(int index) {
+        return m_levels[index];
+    }
 
     /* 0x00 */ Task *m_levels[23];
     /* 0x5C */ Task *m_attach[4];
 };
 CHECK_SIZEOF(UnkLayerManager_80046178, 0x6C);
 
-/* The pointer fn_80046178 caches (placeholder name; defined with the data of an earlier file, USA
- * (GUPE8P) 0x805EDFC0). */
-extern UnkLayerManager_80046178 *lbl_805EDFC0;
-
 extern "C" {
-/* Returns the layer manager, which CreateStatic<UnkLayerManager_80046178>::Create
- * (Game/Singleton.h) constructs on the first call (defined in Game/LandManager.cpp). */
-UnkLayerManager_80046178 *fn_80046178(void);
 boost::shared_ptr<Render> fn_8004DFB0(Task *parent, const char *name);
 /* Creates a draw layer under parent as fn_8004DFB0 does, without giving its task a name
  * (behaviour inferred from its body). */

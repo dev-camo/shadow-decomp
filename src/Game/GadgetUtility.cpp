@@ -8,7 +8,7 @@
  *   unchecked); fn_801695B8's Watcher ctor stores new WatcherImpl() in m_impl without checking it.
  * - fn_80169BE4: position must be non-null, and fn_80010244 for camera 0 (also camera 1 when
  *   lbl_8057D6A0.field_0xA8.field_0xA is non-zero) must return non-null.
- * - fn_80169CD0: fn_80074470() must return non-null.
+ * - fn_80169CD0: UnkManager_80074470::Instance() must return non-null.
  * - fn_80169D00, fn_80169E8C, fn_80169F5C: part must be non-null (as supplied by
  *   GadgetModelInfo::fn_8015FA78); fn_80169F5C also requires non-null userData.
  * - fn_80169EF0: model must be non-null, and matrix must be non-null whenever a matching part and
@@ -148,7 +148,7 @@ extern "C" UnkModelPart_8015FA78 *fn_80169D00(UnkModelPart_8015FA78 *part, void 
 }
 
 extern "C" bool fn_80169CD0(void) {
-    if (fn_80074470()->field_0x8 == 4) {
+    if (UnkManager_80074470::Instance()->field_0x8 == 4) {
         return true;
     }
     return false;

@@ -38,7 +38,7 @@ TGiHdGage::TGiHdGage(Task *parent) : Task(parent) {
 #endif
 
     LoadProjects();
-    m_layer = fn_8004E24C(fn_80046178()->m_levels[14]);
+    m_layer = fn_8004E24C(UnkLayerManager_80046178::Instance()->GetLevel(14));
     m_layer->m_drawCallback = RenderDrawCallback(boost::bind(&TGiHdGage::OnDraw, this, _1));
 }
 
@@ -69,7 +69,7 @@ TGiHdGage::~TGiHdGage() {
  * sum, product and quotient must fit in a signed 32-bit integer. */
 void TGiHdGage::Update(float dt) {
     int i;
-    UnkState_8016F0CC *state = &fn_80079808()->field_0x70C;
+    UnkState_8016F0CC *state = &UnkManager_80079808::Instance()->field_0x70C;
 
     for (i = 0; i < 2; i++) {
         RCPtr<CScene> scene = m_gauges[i].project->GetScene(s_gaugeFiles[i].scene);

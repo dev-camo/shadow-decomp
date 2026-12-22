@@ -19,6 +19,8 @@
 #include "Game/UnkStartupFloat_800E2570.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/fn_8040_vector_types.h"
+#include "Game/UnkManager_8006D6A8.h"
+#include "Game/UnkTaskManager_8001C4F8.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "layout_check.h"
@@ -131,7 +133,7 @@ extern "C" void fn_80236D10(void) {}
 extern "C" void fn_80236D0C(void) {}
 
 void GiantLantern::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    new GiantLantern(fn_801EB304(fn_8001C4F8(), 11), owner);
+    new GiantLantern(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), owner);
 }
 
 void GiantLantern::UpdateBody(float dt) {
@@ -154,11 +156,12 @@ void GiantLantern::UpdateBody(float dt) {
             }
         }
 
-        fn_8016907C(fn_800CB69C(), m_comId, 1);
+        fn_8016907C(UnkManager_800CB69C::Instance(), m_comId, 1);
         m_data->m_flags.Set(0);
 
         {
-            boost::shared_ptr<Mission::Mission> mission = fn_800740E4(fn_8006D6A8(), 0).lock();
+            boost::shared_ptr<Mission::Mission> mission =
+                fn_800740E4(UnkManager_8006D6A8::Instance(), 0).lock();
 
             if (mission.get() != 0) {
                 mission->fn_8016B224(1, 0);

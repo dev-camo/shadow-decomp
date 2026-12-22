@@ -15,10 +15,14 @@ namespace System {
  * the result of a creating function in a static pointer the first time and returns the pointer,
  * and a creating function that constructs a function-local static object (registering its
  * destructor when it has one) and returns its address. Each accessor exists once, in the range of
- * the first file that calls it, and other units call it rather than expanding it. The creating
- * function is part of the accessor for USA (GUPE8P) 0x80117514 and 0x80119178, whose classes have
- * out-of-line constructors, and its own function for 0x80117578 (0x801175AC) and for the effect
- * manager (0x800A3224), whose constructors are inline. In Game/SavePoint.cpp's .sbss the guard and
+ * the first file that calls it, and other units call it rather than expanding it. The E3 2005
+ * prototype (G9SJ8P) does expand two of them, the task manager's in 213 callers and the player
+ * manager's (UnkManager_80074194) in 62, as a compiler can with functions defined in a header. The
+ * creating function is part of the accessor for USA (GUPE8P) 0x80117514 and 0x80119178, whose
+ * classes have out-of-line constructors. It is a function of its own for 0x80117578 (0x801175AC),
+ * 0x800CB69C (0x800CB6D0), 0x801294D0 (0x80129504) and the effect manager (0x800A3224), whose
+ * constructors are inline, and for the resource manager (0x80012308), whose accessor is in the file
+ * that defines the constructor. In Game/SavePoint.cpp's .sbss the guard and
  * the object of each creating function sit where the file first uses that class (0x805EEC90,
  * 0x805EECB5-0x805EECC3, with the 0x80119178 object in .bss), and the three static pointers come
  * last (0x805EECC4-0x805EECCF). Static data members of a class template are emitted after the
@@ -28,8 +32,17 @@ namespace System {
  * has virtual Create functions of its own.
  *
  * RTTI names only the instances for the effect manager, TCsdSystem and DefaultDebugListener. That
- * the three classes Game/SavePoint.cpp reaches this way (UnkManager_80117514, UnkManager_80117578
- * and Unk801A2AF4) use these templates too is inferred from their identical code. */
+ * the other classes use these templates is inferred from the same code and from two facts about
+ * their statics:
+ * - A file that calls an accessor has its own copy of the object and of the 12-byte record that
+ *   registers the destructor. The linker keeps only the first file's, except where a file's code
+ *   addresses .bss through the section's start. In those files (Game/DebugDisp.cpp, for one) the
+ *   copies of the accessors that they call account for the end of .bss.
+ * - Every file in which the class is complete has a copy of the static pointer, also without a
+ *   call, so the class derives from the template, as the effect manager does. The pointer of the
+ *   land manager, for example, is in Game/CameraManager.cpp's .sbss (0x805EDFBC), and its first
+ *   call in Game/TBlockManage.cpp.
+ * The default policy is inferred: a default argument does not appear in the names. */
 template <class T> class CreateStatic {
   public:
     static T *Create() {
@@ -39,7 +52,7 @@ template <class T> class CreateStatic {
     }
 };
 
-template <class T, class CreatePolicy> class Singleton {
+template <class T, class CreatePolicy = CreateStatic<T> > class Singleton {
   public:
     static T *Instance() {
         if (s_instance == 0) {

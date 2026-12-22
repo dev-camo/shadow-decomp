@@ -2,7 +2,7 @@
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/UnkObject_80051734.h"
 #include "Game/UnkObject_800B74B4.h"
-#include "Game/fn_80177F38.h"
+#include "Game/UnkTaskManager_8001C4F8.h"
 
 namespace Vibration {
 
@@ -16,11 +16,11 @@ ManagerTask::ManagerTask(Task *parent) : Task(parent) {
 ManagerTask::~ManagerTask() {}
 
 void ManagerTask::Update(float dt) {
-    fn_80177F38()->Update(dt);
+    Vibration::Manager::Instance()->Update(dt);
 }
 
 Manager::Manager() : m_state(0), m_activeCount(1), m_task(NULL) {
-    m_task = new ManagerTask(fn_801EB304(fn_8001C4F8(), 4));
+    m_task = new ManagerTask(UnkTaskManager_8001C4F8::Instance()->GetLayer(4));
     m_units.reserve(2);
     for (int pad = 0; pad < 2; pad++) {
         m_units.push_back(boost::shared_ptr<ManagerUnit>(new ManagerUnit(pad)));
@@ -43,7 +43,7 @@ void Manager::fn_8034B4F4() {
 
 void Manager::Start() {
     StopAll();
-    if (fn_80176C3C(fn_800B74B4(), -1)->field_0x8 & 4) {
+    if (UnkObject_800B74B4::Instance()->FindRecord(-1)->field_0x8 & 4) {
         m_activeCount = 2;
     } else {
         m_activeCount = 1;

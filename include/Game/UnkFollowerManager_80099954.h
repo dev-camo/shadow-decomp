@@ -28,10 +28,11 @@ class UnkFollowerManager_80099954 {
      * in the camera manager when m_count == 2 (requires a live entry 1), and sets m_count to
      * -1. */
     void RemoveStageCameraManager(PJSCamera::StageCameraManager *manager);
-    /* Initializes m_count (2 when bit 2 of fn_80176C3C(fn_800B74B4(), -1)->field_0x8 is set,
-     * else 1), creates and loads SetCameraDataManager when m_setData is null (assumes allocation
-     * succeeds; no null check before RequestFileLoad), and spawns m_count StageCameraManager tasks
-     * under GetTaskGroup()->field_0x0 (assumes non-null task group and stage record). */
+    /* Initializes m_count (2 when bit 2 of field_0x8 of the current stage's record is set, else 1;
+     * see UnkObject_800B74B4::FindRecord), creates and loads SetCameraDataManager when m_setData is
+     * null (assumes allocation succeeds; no null check before RequestFileLoad), and spawns m_count
+     * StageCameraManager tasks under UnkTaskGroup_801D0A78::Instance()->field_0x0 (assumes non-null
+     * task group and stage record). */
     void InitStage(int stageId);
     /* Forwards mode to ClearExternal on the manager for mode->field_0xA0 (requires live mode). */
     void fn_801CE9F4(boost::shared_ptr<SonicteamUSA::System::Camera::CameraMode> mode);

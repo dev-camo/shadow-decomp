@@ -4,6 +4,7 @@
 #include "Game/PlayerWatch.h"
 #include "Game/CharInfo.h"
 #include "Game/UnkManager_80014B90.h"
+#include "Game/UnkManager_80074194.h"
 #include "layout_check.h"
 
 namespace {
@@ -23,8 +24,8 @@ class WaitTask : public Task {
 };
 CHECK_SIZEOF(WaitTask, 0x30);
 
-/* Holds the player and, when destroyed, takes it out of the list of the manager that
- * fn_80074194 returns. It does not override Task's Update. */
+/* Holds the player and, when destroyed, takes it out of the list of UnkManager_80074194. It does
+ * not override Task's Update. */
 class Watch : public Task {
   public:
     Watch(Task *parent, const boost::shared_ptr<Player::Player> &player);
@@ -41,7 +42,7 @@ Watch::Watch(Task *parent, const boost::shared_ptr<Player::Player> &player)
 
 Watch::~Watch() {
     if (m_player.get() != 0) {
-        fn_800A8E5C(fn_80074194(), m_player);
+        fn_800A8E5C(UnkManager_80074194::Instance(), m_player);
     }
 }
 

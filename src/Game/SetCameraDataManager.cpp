@@ -77,10 +77,10 @@ SetCameraDataManager::~SetCameraDataManager() {
 
 void SetCameraDataManager::RequestFileLoad() {
     void *data = 0;
-    UnkFileManager_800371D8 *manager = fn_800371D8();
+    UnkFileManager_800371D8 *manager = UnkFileManager_800371D8::Instance();
     if (manager->m_exists(m_path)) {
         u32 size;
-        data = fn_800371D8()->Load(m_path, &size);
+        data = UnkFileManager_800371D8::Instance()->Load(m_path, &size);
         fn_80043D0C(data, size);
     } else {
         std::printf(

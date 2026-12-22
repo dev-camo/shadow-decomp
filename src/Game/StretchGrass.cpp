@@ -30,6 +30,7 @@
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8000A950_near_zero.h"
 #include "Game/fn_8040_vector_types.h"
+#include "Game/UnkTaskManager_8001C4F8.h"
 #include "rw/rpdmorph.h"
 #include "rw/rpworld.h"
 #include "boost/bind.hpp"
@@ -177,7 +178,7 @@ SetStretchGrass::SetStretchGrass(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
     m_probe = fn_800C7DEC(WorldSingleton::Instance(), boost::weak_ptr<CharInfo>(m_charInfo), 10.0f,
                           0x40000, 10, 0, &lbl_805E07A0);
 
-    m_layer = fn_8004DFB0(fn_80046178()->m_levels[2], s_layerName);
+    m_layer = fn_8004DFB0(UnkLayerManager_80046178::Instance()->GetLevel(2), s_layerName);
     m_layer->m_drawCallback = RenderDrawCallback(boost::bind(&SetStretchGrass::OnDraw, this, _1));
 
     m_clump = static_cast<RpClump *>(
@@ -402,7 +403,7 @@ extern "C" void fn_8014BD6C(void) {
 extern "C" void fn_8014BD68(void) {}
 
 void StretchGrass::SetStretchGrass::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    new SetStretchGrass(fn_801EB304(fn_8001C4F8(), 11), owner);
+    new SetStretchGrass(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), owner);
 }
 
 static GadgetParamInfo s_paramInfo[] = {

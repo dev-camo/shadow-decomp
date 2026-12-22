@@ -8,8 +8,8 @@
  * fn_8004AB28, fn_80049EC4, __ct__, __dt__, fn_8004AC3C); the remaining 6 have small register
  * diffs (fn_80049BC0, fn_80049D38, fn_80049E1C, fn_8004A684, fn_8004A7B4, fn_8004A86C). Data
  * sections match in bytes (.rodata, .sdata2, .sbss, .sbss2), with 8-byte section-tail padding
- * differences on .rodata (0x5D vs 0x60), .bss (0x81C vs 0x820) and .sdata (0x4 vs 0x8), plus 8
- * bytes of weak Singleton<UnkObject_80014534> statics in .sbss discarded at link time. */
+ * differences on .rodata (0x5D vs 0x60), .bss (0x81C vs 0x820) and .sdata (0x4 vs 0x8). The link
+ * discards the object's other definitions: the accessors and statics of the singletons it uses. */
 #include "Game/TMessageDisp.h"
 #include "Game/TGameDefaultParam.h"
 #include "Game/TMovieManager.h"
@@ -88,7 +88,7 @@ TMessageDisp::~TMessageDisp() {
 }
 
 extern "C" void fn_8004AB28(TMessageDisp *self) {
-    RwCamera *cam = fn_8000DCC0()->field_0x0;
+    RwCamera *cam = UnkSingleton_8000DCC0::Instance()->field_0x0;
     fn_80474228(1.01f * cam->nearPlane);
     self->m_activeFont = NULL;
     memset(self->m_fonts, 0, sizeof(self->m_fonts));
@@ -130,7 +130,7 @@ extern "C" bool fn_8004A86C(TMessageDisp *self, const char *name) {
         sprintf(path, "fonts/%s/%s%s.fnb", name, name, lbl_8051D528[lbl_805EE180]);
         RwMemory mem;
         u32 size;
-        mem.start = static_cast<RwUInt8 *>(fn_800371D8()->Load(path, &size));
+        mem.start = static_cast<RwUInt8 *>(UnkFileManager_800371D8::Instance()->Load(path, &size));
         mem.length = size;
         RwStream *stream = fn_80481368(rwSTREAMMEMORY, rwSTREAMREAD, &mem);
         if (stream == NULL) {
@@ -152,7 +152,7 @@ extern "C" bool fn_8004A86C(TMessageDisp *self, const char *name) {
             idx++;
             sprintf(path, "%s/%s%s%02d", name, name, lbl_8051D528[lbl_805EE180], idx);
             sprintf(metPath, "fonts/%s.met", path);
-        } while (fn_800371D8()->m_exists(metPath));
+        } while (UnkFileManager_800371D8::Instance()->m_exists(metPath));
     }
 
     memset(&lbl_80573340, 0, sizeof(lbl_80573340));
@@ -191,7 +191,8 @@ extern "C" bool fn_8004A684(TMessageDisp *self, const char *path) {
 
     char fntPath[0x100];
     sprintf(fntPath, "%s.fnt", path);
-    self->m_table = static_cast<UnkMessageTable_80049E1C *>(fn_800371D8()->Load(fntPath, NULL));
+    self->m_table = static_cast<UnkMessageTable_80049E1C *>(
+        UnkFileManager_800371D8::Instance()->Load(fntPath, NULL));
     if (self->m_table == NULL) {
         return false;
     }

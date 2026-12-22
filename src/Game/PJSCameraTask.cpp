@@ -2,17 +2,17 @@
  * (file name inferred from the class names). Definitions are in reverse address order (deferred
  * inlining emits functions last-defined first). */
 #include "Game/PJSCameraTask.h"
-#include "Game/GetTaskGroup.h"
+#include "Game/UnkTaskGroup_801D0A78.h"
 #include "Game/PJSCameraFactory.h"
 #include "Game/UnkFollowerManager_80099954.h"
 #include "Game/UnkManager_80009548.h"
-#include "Game/UnkTaskGroup_801D0A78.h"
+#include "Game/UnkTaskManager_8001C4F8.h"
 
 const char *PJSCamera::PJSCameraPreTask::s_name = "PJSCameraPreTask";
 const char *PJSCamera::PJSCameraPostTask::s_name = "PJSCameraPostTask";
 
 extern "C" void fn_801D0AD8(void) {
-    GetTaskGroup();
+    UnkTaskGroup_801D0A78::Instance();
     UnkFollowerManagerSingleton_80099954::Instance();
 }
 
@@ -36,8 +36,10 @@ UnkTaskGroup_801D0A78::~UnkTaskGroup_801D0A78() {
 
 void UnkTaskGroup_801D0A78::fn_801D0940() {
     if (field_0x8 == 0 && field_0x0 == 0 && field_0x4 == 0) {
-        field_0x0 = new PJSCamera::PJSCameraPreTask(fn_801EB304(fn_8001C4F8(), 0x12));
-        field_0x4 = new PJSCamera::PJSCameraPostTask(fn_801EB304(fn_8001C4F8(), 0x12));
+        field_0x0 =
+            new PJSCamera::PJSCameraPreTask(UnkTaskManager_8001C4F8::Instance()->GetLayer(0x12));
+        field_0x4 =
+            new PJSCamera::PJSCameraPostTask(UnkTaskManager_8001C4F8::Instance()->GetLayer(0x12));
     }
     field_0x8++;
 }
@@ -50,7 +52,7 @@ PJSCameraPreTask::PJSCameraPreTask(Task *parent) : Task(parent) {
 }
 
 PJSCameraPreTask::~PJSCameraPreTask() {
-    UnkTaskGroup_801D0A78 *group = GetTaskGroup();
+    UnkTaskGroup_801D0A78 *group = UnkTaskGroup_801D0A78::Instance();
 
     if (group->field_0x0 != 0) {
         group->field_0x0 = 0;
@@ -65,7 +67,7 @@ PJSCameraPostTask::PJSCameraPostTask(Task *parent) : Task(parent) {
 }
 
 PJSCameraPostTask::~PJSCameraPostTask() {
-    UnkTaskGroup_801D0A78 *group = GetTaskGroup();
+    UnkTaskGroup_801D0A78 *group = UnkTaskGroup_801D0A78::Instance();
 
     if (group->field_0x4 != 0) {
         group->field_0x4 = 0;

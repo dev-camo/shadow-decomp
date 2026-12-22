@@ -1,6 +1,7 @@
 #ifndef GAME_UNKMANAGER_800CB69C_H
 #define GAME_UNKMANAGER_800CB69C_H
 
+#include "Game/Singleton.h"
 #include "Game/UnkBitFlags_80014E04.h"
 #include <dolphin/types.h>
 #include "layout_check.h"
@@ -14,21 +15,23 @@ struct UnkEntry_80169310 {
 };
 CHECK_SIZEOF(UnkEntry_80169310, 0x8);
 
-/* The manager returned by fn_800CB69C holds a table of 256 eight-byte entries whose first word is a
- * state that gadgets read and set by id (for example the electric circuit switches). Its class and
- * the original function names are unknown. fn_800CB6D0 keeps it as a function-local static. */
-class UnkManager_800CB69C {
+/* A table of 256 eight-byte entries whose first word is a state that gadgets read and set by id
+ * (for example the electric circuit switches). Placeholder name after its accessor, USA (GUPE8P)
+ * 0x800CB69C; the class has no RTTI and the original function names are unknown. */
+class UnkManager_800CB69C : public Sonicteam::System::Singleton<UnkManager_800CB69C> {
   public:
+    /* Empty. That there is an inline constructor is inferred: CreateStatic's Create (0x800CB6D0)
+     * constructs the object with no code, and without a constructor the compiler expands Create in
+     * the accessor. */
+    UnkManager_800CB69C() {}
     /* Does nothing (0x800CB71C): the table is deleted by fn_80169258. */
-    ~UnkManager_800CB69C();
+    ~UnkManager_800CB69C() {}
 
     /* 0x0 */ UnkEntry_80169310 *m_entries;
 };
 CHECK_SIZEOF(UnkManager_800CB69C, 0x4);
 
 extern "C" {
-/* Returns the manager, constructing it on first use (behaviour inferred). */
-UnkManager_800CB69C *fn_800CB69C(void);
 /* Returns the state of entry id, or 0 when there is no table or id is outside 0-255 (behaviour
  * inferred). */
 u32 fn_8016904C(UnkManager_800CB69C *manager, int id);

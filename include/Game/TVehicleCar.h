@@ -33,7 +33,8 @@ class TVehicleCarMove;
 struct VehicleCarModelData {
     /* The resource index of the clump, or -1 for none (the loaders load no model then). */
     /* 0x00 */ s32 m_model;
-    /* The entry of lbl_8051D208 whose world the clump is put in (not a resource index). */
+    /* The entry of the land manager's world table whose world the clump is put in (not a resource
+     * index). */
     /* 0x04 */ s32 m_world;
     /* The resource index of the model's motion, or -1 for none. Only Initialize reads it, for the
      * parts, to add it to the resource list. */
@@ -160,11 +161,11 @@ class TVehicleCar : public TVehicleBase {
     /* Releases the body (fn_801B8BB4) and all rows of the parts (fn_801B8AFC). */
     void fn_801B9078();
     /* Loads m_models.m_body[index] from the type's data unless it has a clump: a copy of the
-     * resource's clump put in the world of its entry of lbl_8051D208 and, when the model has a
+     * resource's clump put in the world of its world table entry and, when the model has a
      * motion, a motion control from bank m_models.m_motionBanks[index] set to the motion and an
      * Unk80015A7C for the two. Unchecked: the resource manager
      * (UnkResourceManager_800122D4::Instance) must exist; when the resource has a clump, its copy
-     * (fn_80457090), the world (fn_800593D0) and, for a model with a motion, the motion control
+     * (fn_80457090), the world (GetWorld) and, for a model with a motion, the motion control
      * (fn_8041B908) are used without a null check. */
     void fn_801B8F04(int index);
     /* Calls fn_801B8F04 for each enabled model of the body. */

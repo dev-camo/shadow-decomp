@@ -80,8 +80,8 @@ class Mission {
     /* Unless the word at 0xC is 1, stores 2 there and calls fn_8016AF4C (behaviour inferred from
      * its body). */
     void fn_8016B270();
-    /* Returns at once when the word at 0x8 of fn_80074470's manager is 9. Otherwise passes
-     * fn_8006D6A8's manager and 1 to fn_8016DE3C when the word at 0x8 equals that manager's word at
+    /* Returns at once when the word at 0x8 of UnkManager_80074470 is 9. Otherwise passes
+     * UnkManager_8006D6A8 and 1 to fn_8016DE3C when the word at 0x8 equals that manager's word at
      * 0x20, clears the byte at 0x14 and passes 2 to the message manager's fn_802EBE68. When the
      * manager's byte at 0x29 is clear it also formats "CsdFiles/MissionFailed%s" with the suffix
      * that lbl_8051D528 holds for lbl_8057D6A0's word at 0x58, passes that name to fn_8035367C with
@@ -89,15 +89,15 @@ class Mission {
      * UnkSoundManagerSingleton_80053164::Instance's object, 0x1028, 0 and 0 to fn_801D560C. Last it
      * passes the manager to fn_8016D9D8. */
     void fn_8016AF4C();
-    /* Unless the word at 0x8 of fn_80074470's manager is 9, passes 1 to the message manager's
-     * fn_802EBE68, then 6 and false to fn_80175EEC of fn_80074470's manager. */
+    /* Unless the word at 0x8 of UnkManager_80074470 is 9, passes 1 to the message manager's
+     * fn_802EBE68, then 6 and false to fn_80175EEC of UnkManager_80074470. */
     void fn_8016B058();
     /* Clear the words at 0xC and 0x10 and the bytes at 0x14 and 0x15 and rebuild the messages
      * (fn_8016B0AC), copy 0x10 and 0x15 back to 0xC and 0x14 and restore the messages
      * (fn_8016B110), or copy 0xC and 0x14 to 0x10 and 0x15 and save the messages (fn_8016B170);
      * each then makes the virtual call fn_8016AF48, fn_8016AF44 or fn_8016AF40 in that order.
-     * fn_8016DEF4, fn_8016DF7C and fn_8016DFF8 call them on each non-null mission at 0x8, 0x10
-     * and 0x18 of fn_8006D6A8's manager. */
+     * fn_8016DEF4, fn_8016DF7C and fn_8016DFF8 call them on each non-null mission at 0x8, 0x10 and
+     * 0x18 of UnkManager_8006D6A8. */
     void fn_8016B0AC();
     void fn_8016B110();
     void fn_8016B170();

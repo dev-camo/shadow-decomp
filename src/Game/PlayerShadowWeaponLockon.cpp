@@ -43,7 +43,8 @@ ControlLockon::~ControlLockon() {
  * state 4 waits until the weapon is done; state 100 returns to state 0. Shots fired cost
  * ammunition and set flag 3; an owner left without ammunition gets its slot 11 call. */
 void ControlLockon::Update(float dt) {
-    UnkEntry_80178B5C *entry = fn_80178B5C(fn_80079808(), m_owner->m_owner->field_0x54);
+    UnkEntry_80178B5C *entry =
+        fn_80178B5C(UnkManager_80079808::Instance(), m_owner->m_owner->field_0x54);
 
     switch (m_state) {
     case 0:

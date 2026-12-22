@@ -15,6 +15,7 @@
 #include "Game/UnkStartupFloat_800E2570.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_vector_types.h"
+#include "Game/UnkTaskManager_8001C4F8.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/weak_ptr.hpp"
@@ -88,7 +89,7 @@ void SetMagmaGuard::UpdateBody(float dt) {
         fn_800C9EC4(m_owner, &ownerFlags);
         if (ownerFlags & 0x400000) {
             /* The owner keeps the mark that case 2 sets: start destroyed (inferred). */
-            fn_801690D0(fn_800CB69C(), m_comId, 1);
+            fn_801690D0(UnkManager_800CB69C::Instance(), m_comId, 1);
             m_model->fn_80160A84(0, 1);
             if (m_target.get() != 0) {
                 m_target->fn_80167010(1);
@@ -105,11 +106,12 @@ void SetMagmaGuard::UpdateBody(float dt) {
     case 1:
         break;
     case 2:
-        fn_801690D0(fn_800CB69C(), m_comId, 1);
+        fn_801690D0(UnkManager_800CB69C::Instance(), m_comId, 1);
 
         /* The inner scope releases the mission before the calls below. */
         {
-            boost::shared_ptr<Mission::Mission> mission = fn_800740E4(fn_8006D6A8(), 0).lock();
+            boost::shared_ptr<Mission::Mission> mission =
+                fn_800740E4(UnkManager_8006D6A8::Instance(), 0).lock();
 
             if (mission.get() != 0) {
                 mission->fn_8016B224(1, 0);
@@ -220,7 +222,7 @@ extern "C" void fn_8022AD78(void) {
 extern "C" void fn_8022AD74(void) {}
 
 void MagmaGuard::SetMagmaGuard::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    Task *parent = fn_801EB304(fn_8001C4F8(), 11);
+    Task *parent = UnkTaskManager_8001C4F8::Instance()->GetLayer(11);
 
     new SetMagmaGuard(parent, owner);
 }

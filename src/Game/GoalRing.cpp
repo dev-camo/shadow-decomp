@@ -12,21 +12,22 @@
 #include "Game/UnkManager_8006D6A8.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_vector_types.h"
+#include "Game/UnkTaskManager_8001C4F8.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 
 /* The colour effect id of each colour, -1 for none (name inferred). */
 static const s32 s_colorEffectIds[] = {0x2BB, 0x2B5, 0x2BE, 0x2C1, 0x2B8, 0x2B2, 0x2AF, -1};
 
-/* The callback that fn_8015AA84 calls for each character info in the collision results
- * (placeholder name). context is the address of OnCollision's flag: sets it and passes the
- * manager of fn_8006D6A8 to fn_8016DA34 (behaviour inferred). */
+/* The callback that fn_8015AA84 calls for each character info in the collision results (placeholder
+ * name). context is the address of OnCollision's flag: sets it and passes UnkManager_8006D6A8 to
+ * fn_8016DA34 (behaviour inferred). */
 static void fn_80106F48(boost::shared_ptr<CharInfo> hit, void *context) {
     bool *touched = static_cast<bool *>(context);
 
     if (touched != 0) {
         *touched = true;
-        fn_8006D6A8()->fn_8016DA34();
+        UnkManager_8006D6A8::Instance()->fn_8016DA34();
     }
 }
 
@@ -188,7 +189,7 @@ extern "C" void fn_80106324(void) {
 extern "C" void fn_80106320(void) {}
 
 void GoalRing::GoalRing::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    new GoalRing(fn_801EB304(fn_8001C4F8(), 11), owner);
+    new GoalRing(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), owner);
 }
 
 static GadgetParamInfo s_paramInfo[] = {

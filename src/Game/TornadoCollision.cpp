@@ -9,6 +9,7 @@
 #include "Game/TornadoCharInfo.h"
 #include "Game/UnkCharInfoTable_800DDF20.h"
 #include "Game/Player.h"
+#include "Game/UnkTaskManager_8001C4F8.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "layout_check.h"
@@ -69,7 +70,7 @@ extern "C" void fn_800DF91C(void) {}
 extern "C" void fn_800DF918(void) {}
 
 void TornadoCollision::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    new TornadoCollision(fn_801EB304(fn_8001C4F8(), 11), owner);
+    new TornadoCollision(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), owner);
 }
 
 void TornadoCollision::Update(float dt) {

@@ -7,6 +7,7 @@
 #include "Game/Npc.h"
 #include "Game/PlayerManage.h"
 #include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/UnkManager_80074194.h"
 
 namespace Player {
 namespace Npc {
@@ -65,7 +66,7 @@ BossSonicWork::~BossSonicWork() {}
  * its position (offset 0). */
 void BossSonicWork::fn_8033A5D4() {
     boost::shared_ptr<CharInfo> self = m_npc.lock();
-    m_target = fn_800A8A7C(fn_80074194(), &self->m_position);
+    m_target = fn_800A8A7C(UnkManager_80074194::Instance(), &self->m_position);
 }
 
 } // namespace BossSonic

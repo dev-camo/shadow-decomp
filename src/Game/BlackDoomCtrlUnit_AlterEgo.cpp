@@ -160,7 +160,7 @@ bool BlackDoomCtrlUnit_AlterEgo::Update(float arg) {
         }
         m_blackDoomParam->m_alterEgos[m_slot].field_0x0 = 3;
         if (fn_8046256C(m_clump) == 0) {
-            RpWorld *world = fn_800593D0(fn_8003A840(), 14);
+            RpWorld *world = UnkManager_8003A840::Instance()->GetWorld(14);
             SetClumpWorld(world, m_clump);
         }
         fn_80417568(field_0x1C, m_blackDoomParam->field_0x44 + 7);
@@ -501,7 +501,7 @@ s32 fn_802BF3C0(s32 row, s32 column, bool cleared) {
     if (column < 0 || column >= 5) {
         return -1;
     }
-    UnkObject_800BB74C *save = fn_800BB74C();
+    UnkObject_800BB74C *save = UnkObject_800BB74C::Instance();
     if (!cleared) {
         return s_routeStages[row][column];
     }
@@ -523,7 +523,7 @@ s32 fn_802BF2EC(s32 row, s32 column, bool cleared) {
     if (column < 0 || column >= 5) {
         return -1;
     }
-    UnkObject_800BB74C *save = fn_800BB74C();
+    UnkObject_800BB74C *save = UnkObject_800BB74C::Instance();
     if (!cleared) {
         return s_routeBosses[row][column];
     }
@@ -544,7 +544,7 @@ s32 fn_802BF244(s32 index, bool cleared) {
     if (index < 0 || index > 10) {
         return -1;
     }
-    UnkObject_800BB74C *save = fn_800BB74C();
+    UnkObject_800BB74C *save = UnkObject_800BB74C::Instance();
     if (!cleared) {
         return s_finalStages[index];
     }

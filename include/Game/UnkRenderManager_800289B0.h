@@ -141,8 +141,8 @@ class UnkRenderManager_800289B0 {
     /* 0x457 */ s8 m_slotEntries[2];
     /* Cleared with m_slotEntries; not otherwise accessed by any recovered function. */
     /* 0x459 */ s8 field_0x459[2];
-    /* When it is not null, CameraRender::Update adds fn_8000DCC0's camera to this world and
-     * CameraRenderClose::Update removes it. */
+    /* When it is not null, CameraRender::Update adds UnkSingleton_8000DCC0's camera to this world
+     * and CameraRenderClose::Update removes it. */
     /* 0x45C */ RpWorld *m_world;
 };
 CHECK_OFFSETOF(UnkRenderManager_800289B0, m_entries, 0x20);

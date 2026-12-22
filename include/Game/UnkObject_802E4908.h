@@ -18,9 +18,9 @@ class UnkObject_802E4908 {
     UnkObject_802E4908();
 
     /* Takes a reference. Without a task, calls fn_80299FE0 and stores the task that fn_80299F14
-     * creates under the task manager's layer 0 parent (fn_801EB304(fn_8001C4F8(), 0)); if that
-     * allocation fails, the next call tries again. Returns the task (return type inferred: the
-     * only caller ignores it). */
+     * creates under the task manager's layer 0 parent
+     * (UnkTaskManager_8001C4F8::Instance()->GetLayer(0)); if that allocation fails, the next call
+     * tries again. Returns the task (return type inferred: the only caller ignores it). */
     Task *fn_802E48A8();
     /* Drops a reference. While references remain, returns true. Otherwise returns false when
      * there is no task, without calling fn_80299F5C, and else marks the task finished, forgets
@@ -39,9 +39,9 @@ class UnkObject_802E4908 {
 CHECK_SIZEOF(UnkObject_802E4908, 0x8);
 
 extern "C" {
-/* Called before the task is created: for each of four statics still null (USA .sbss 0x805F0388
- * and the three words at .bss 0x805843B8), stores the file manager's Load result for a name, then
- * stores fn_800BB74C() at .sbss 0x805F0390 (behaviour from its body). */
+/* Called before the task is created: for each of four statics still null (USA .sbss 0x805F0388 and
+ * the three words at .bss 0x805843B8), stores the file manager's Load result for a name, then
+ * stores UnkObject_800BB74C::Instance() at .sbss 0x805F0390 (behaviour from its body). */
 void fn_80299FE0(void);
 /* Allocates a 0x280-byte TMemoryCardCtrl (the RTTI name of the vtable, USA 0x805528D8, that its
  * constructor at 0x80299D70 installs; no source yet) under parent and returns it, or null when

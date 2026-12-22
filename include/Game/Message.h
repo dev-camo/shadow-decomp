@@ -57,8 +57,8 @@ class Message {
   public:
     Message(const UnkMessageRecord_802EEBF8 *record);
     virtual ~Message();
-    /* Passes the record's word at 0x0, fn_801FAAC4(arg), 0 and 0 to fn_801FAF00 on the manager
-     * that fn_80109D64 returns (the void return is inferred). */
+    /* Passes the record's word at 0x0, fn_801FAAC4(arg), 0 and 0 to fn_801FAF00 on
+     * UnkManager_80109D64 (the void return is inferred). */
     virtual void fn_802EEAF0(int arg);
 
     /* 0x04 */ const UnkMessageRecord_802EEBF8 *field_0x4;

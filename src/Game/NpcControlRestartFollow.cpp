@@ -110,32 +110,6 @@ void NpcRestartFollow::fn_8009E1A4(int, const InitializeArgs &) {
 
 void NpcRestartFollow::fn_8009E17C(int) {}
 
-} // namespace
-
-/* Matching workaround: fn_8006D6A8 has the Singleton<UnkManager_8006D6A8,
- * CreateStatic<UnkManager_8006D6A8>>::Instance() shape, kept as extern "C" inline here so the
- * existing callers of UnkActor_800740E4.h are not migrated in this PR. Calling
- * CreateStatic<UnkManager_8006D6A8>::Create() instead of the inline helper (name inferred) keeps
- * both functions' instructions, but reorders .sbss (s_instance before the guard byte) and .bss
- * (the manager object moves after both destructor records, instead of record, object, record at
- * USA (GUPE8P) 0x80575EF0, 0x80575EFC, 0x80575F3C). Revisit when fn_8006D6A8 is migrated to
- * Singleton<UnkManager_8006D6A8, CreateStatic<UnkManager_8006D6A8>>::Instance() across all callers.
- */
-static inline UnkManager_8006D6A8 *CreateUnkManager_8006D6A8() {
-    static UnkManager_8006D6A8 instance;
-    return &instance;
-}
-
-extern "C" inline UnkManager_8006D6A8 *fn_8006D6A8(void) {
-    static UnkManager_8006D6A8 *s_instance;
-    if (s_instance == NULL) {
-        s_instance = CreateUnkManager_8006D6A8();
-    }
-    return s_instance;
-}
-
-namespace {
-
 void NpcRestartFollow::Update(float) {
     if (m_npc->fn_80073908() >= 1.0f) {
         boost::shared_ptr<PlayerBase> target = m_npc->fn_8007363C().lock();
@@ -143,7 +117,7 @@ void NpcRestartFollow::Update(float) {
             fn_8006D360();
             return;
         }
-        int missionSlot = fn_8006D6A8()->field_0x20;
+        int missionSlot = UnkManager_8006D6A8::Instance()->field_0x20;
         if (missionSlot != m_npc->fn_80073A08()) {
             fn_8006D360();
             return;

@@ -12,26 +12,45 @@
 #include "Game/GadgetTypeInfo.h"
 #include "Game/HeavyDog0410.h"
 #include "Game/HeavyDog0410CtrlUnit.h"
-#include "Game/HeavyDog0410ModeCtrlUnit.h"
 #include "Game/HeavyDogCtrlUnit.h"
 #include "Game/HeavyDogVarParam.h"
 #include "Game/PJSLauncher.h"
 #include "Game/ResourceOneFile.h"
 #include "Game/UnkActor_800740E4.h"
-#include "Game/UnkBossStatics.h"
 #include "Game/UnkResource_80012700.h"
+#include "Game/UnkSoundManagerUser.h"
 #include "Game/UnkSphere_80035CEC.h"
 #include "Game/fn_8040_vector_types.h"
+#include "Game/UnkTaskManager_8001C4F8.h"
 #include "boost/shared_ptr.hpp"
 
-/* Matching workaround: placeholder storage before the spheres and after the vectors, see
- * UnkBossStatics.h. */
-static UnkBossStaticHead s_unkHead;
+extern "C" void fn_8024F218(void) {
+    UnkResourceManager_800122D4::Instance()->Register(
+        0x16, new ResourceOneFile("enemy/boss/HeavyDog0410One.one", false));
+    lbl_805F0240 = fn_801D2CA4(3);
+}
+
+extern "C" void fn_8024F1E8(void) {
+    UnkResourceManager_800122D4::Instance()->Remove(0x16);
+    lbl_805F0240.reset();
+}
+
+HeavyDog0410::HeavyDog0410(Task *parent, UnkGadgetOwner_800C9CD0 *owner, bool flag)
+    : BossRootTask(parent, owner, flag, &m_varParam) {}
+
+void HeavyDog0410::Create(UnkGadgetOwner_800C9CD0 *owner) {
+    new HeavyDog0410(UnkTaskManager_8001C4F8::Instance()->GetLayer(14), owner, false);
+}
+
+extern "C" void fn_8024ECD0(void) {}
+
+/* In the original's .bss, the records for the destructors of the resource manager's and the task
+ * manager's static objects come before the spheres. A file gets a record where it first calls the
+ * manager's accessor, so these objects are defined after the hooks and Create. */
 static UnkSphere_80035CEC s_sphere0(Fn8040Vector3(0.0f, 0.0f, 0.0f), 35.0f);
 static UnkSphere_80035CEC s_sphere1(Fn8040Vector3(0.0f, 0.0f, 0.0f), 10.0f);
 static Fn8040Vector3 s_vector0(0.0f, 0.0f, 0.0f);
 static Fn8040Vector3 s_vector1(0.0f, 37.0f, 0.0f);
-static UnkBossStaticTail s_unkTail;
 
 /* The boss parameter tables that Init hands to the variables (placeholder types, see
  * BossVarParam.h). */
@@ -63,26 +82,6 @@ static UnkBossParamTable s_paramTable = {3, 4, 5, 1, 1, s_records, s_record2, &s
 static GadgetParamInfo s_paramInfo[] = {
     {0},
 };
-
-extern "C" void fn_8024F218(void) {
-    UnkResourceManager_800122D4::Instance()->Register(
-        0x16, new ResourceOneFile("enemy/boss/HeavyDog0410One.one", false));
-    lbl_805F0240 = fn_801D2CA4(3);
-}
-
-extern "C" void fn_8024F1E8(void) {
-    UnkResourceManager_800122D4::Instance()->Remove(0x16);
-    lbl_805F0240.reset();
-}
-
-HeavyDog0410::HeavyDog0410(Task *parent, UnkGadgetOwner_800C9CD0 *owner, bool flag)
-    : BossRootTask(parent, owner, flag, &m_varParam) {}
-
-void HeavyDog0410::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    new HeavyDog0410(fn_801EB304(fn_8001C4F8(), 14), owner, false);
-}
-
-extern "C" void fn_8024ECD0(void) {}
 
 void HeavyDog0410::Init() {
     ReadOwner();

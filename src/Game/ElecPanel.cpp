@@ -16,8 +16,11 @@
 #include "Game/UnkGadgetOwner_800C9CD0.h"
 #include "Game/UnkParamCursor_800CBC20.h"
 #include "Game/fn_8006_resource_list.h"
+#include "Game/UnkManager_80074194.h"
 #include "Game/UnkManager_800CB69C.h"
+#include "Game/UnkOwnerManager_800C9B84.h"
 #include "Game/UnkSoundManager_80053164.h"
+#include "Game/UnkTaskManager_8001C4F8.h"
 
 using Sonicteam::System::CreateStatic;
 using Sonicteam::System::Singleton;
@@ -45,7 +48,7 @@ static const char *fn_802593B0(UnkParamCursor_800CBC20 *cursor) {
 
 /* The descriptor's create callback. */
 static void fn_802593F8(UnkGadgetOwner_800C9CD0 *owner) {
-    new ElecPanel(fn_801EB304(fn_8001C4F8(), 11), owner);
+    new ElecPanel(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), owner);
 }
 
 /* The descriptor's release callback: deletes the manager task and empties the panel data. */
@@ -61,7 +64,7 @@ static void fn_80259494(void) {
     ElecPanelDataSingleton::Instance()->fn_8025BE54();
     if (ElecPanelDataSingleton::Instance()->field_0x2C == 0) {
         ElecPanelDataSingleton::Instance()->field_0x2C =
-            new ElecPanelManagerTask(fn_801EB304(fn_8001C4F8(), 15));
+            new ElecPanelManagerTask(UnkTaskManager_8001C4F8::Instance()->GetLayer(15));
     }
 }
 
@@ -96,7 +99,7 @@ void UnkObject_8025BEEC::fn_8025B4DC() {
             }
         }
         if (owner == range.second) {
-            fn_801690D0(fn_800CB69C(), *group, 1);
+            fn_801690D0(UnkManager_800CB69C::Instance(), *group, 1);
             fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0x7236, 0, 0);
         }
     }
@@ -105,8 +108,8 @@ void UnkObject_8025BEEC::fn_8025B4DC() {
 
 void UnkObject_8025BEEC::fn_8025BE54() {
     for (int id = 1; id < 256; id++) {
-        for (UnkGadgetOwner_800C9CD0 *owner = fn_800CB560(fn_800C9B84(), id); owner != 0;
-             owner = owner->m_next) {
+        for (UnkGadgetOwner_800C9CD0 *owner = fn_800CB560(UnkOwnerManager_800C9B84::Instance(), id);
+             owner != 0; owner = owner->m_next) {
             if (fn_800C9D24(owner) == 0x7D2) {
                 field_0x0.insert(std::make_pair(static_cast<u8>(id), owner));
             }
@@ -193,7 +196,7 @@ void ElecPanel::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
 
 ElecPanel::~ElecPanel() {
     if (m_type == 1) {
-        fn_801690D0(fn_800CB69C(), m_tag, 0);
+        fn_801690D0(UnkManager_800CB69C::Instance(), m_tag, 0);
     }
     if (m_model != 0) {
         delete m_model;
@@ -230,7 +233,7 @@ void ElecPanel::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
 }
 
 void ElecPanel::OnCollisionEnd(ColliDetectArgs &args) {
-    if (fn_8016904C(fn_800CB69C(), m_tag) != 1) {
+    if (fn_8016904C(UnkManager_800CB69C::Instance(), m_tag) != 1) {
         field_0x88 = 0.3333f;
     }
 }
@@ -281,7 +284,7 @@ void ElecPanel::UpdateBody(float dt) {
             break;
         }
         case 0:
-            if (fn_8016904C(fn_800CB69C(), m_tag) == 1) {
+            if (fn_8016904C(UnkManager_800CB69C::Instance(), m_tag) == 1) {
                 m_moveState = 2;
             } else {
                 if (field_0x88 == 0.0f) {
@@ -327,7 +330,7 @@ void ElecPanel::UpdateBody(float dt) {
     UpdateModelMatrix();
 
     u8 tag = m_tag;
-    if (tag != 0 && fn_8016904C(fn_800CB69C(), tag) == 1) {
+    if (tag != 0 && fn_8016904C(UnkManager_800CB69C::Instance(), tag) == 1) {
         if (m_type == 0 && field_0x8C == 0.0f) {
             ElecPanelData *data = dynamic_cast<ElecPanelData *>(m_owner->m_adapterState);
             data->m_colour = m_colour;
@@ -351,12 +354,13 @@ void ElecPanel::UpdateBody(float dt) {
 void ElecPanel::OnAttack(AttackCallbackParam &param) {
     param.field_0x54 = 5;
 
-    if (fn_8016904C(fn_800CB69C(), m_tag) != 1) {
+    if (fn_8016904C(UnkManager_800CB69C::Instance(), m_tag) != 1) {
         std::set<boost::weak_ptr<CharInfo> >::iterator found;
         bool riddenByPlayer = false;
 
         /* Whether the nearest player rides a vehicle whose character info is this panel's. */
-        boost::shared_ptr<CharInfo> nearest(fn_800A8A7C(fn_80074194(), &m_charInfo->m_position));
+        boost::shared_ptr<CharInfo> nearest(
+            fn_800A8A7C(UnkManager_80074194::Instance(), &m_charInfo->m_position));
         if (nearest) {
             boost::shared_ptr<Player::PlayerBase> player =
                 boost::dynamic_pointer_cast<Player::PlayerBase>(nearest);
@@ -393,7 +397,7 @@ void ElecPanel::OnAttack(AttackCallbackParam &param) {
 }
 
 void ElecPanel::OnCollision(ColliDetectArgs &args) {
-    if (fn_8016904C(fn_800CB69C(), m_tag) != 1) {
+    if (fn_8016904C(UnkManager_800CB69C::Instance(), m_tag) != 1) {
         std::set<boost::weak_ptr<CharInfo> >::iterator found;
         std::set<boost::weak_ptr<CharInfo> > touching;
 

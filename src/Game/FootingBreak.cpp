@@ -25,6 +25,7 @@
 #include "Game/fn_8000A950_near_zero.h"
 #include "Game/fn_8000AD08_near_equal.h"
 #include "Game/fn_8040_vector_types.h"
+#include "Game/UnkTaskManager_8001C4F8.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 
@@ -95,7 +96,7 @@ extern "C" void fn_80262DF0(void) {
 extern "C" void fn_80262DEC(void) {}
 
 void FootingBreak::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    new FootingBreak(fn_801EB304(fn_8001C4F8(), 11), owner);
+    new FootingBreak(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), owner);
 }
 
 void FootingBreak::UpdateBody(float dt) {
@@ -104,7 +105,7 @@ void FootingBreak::UpdateBody(float dt) {
         m_hoverTime += dt;
         ApplyHover(&m_charInfo->m_position, &m_hoverBase, m_params.hoverLength, m_hoverTime,
                    m_params.hoverSec);
-        if (fn_8016904C(fn_800CB69C(), m_comId) == 1) {
+        if (fn_8016904C(UnkManager_800CB69C::Instance(), m_comId) == 1) {
             SetState(2);
         }
         break;

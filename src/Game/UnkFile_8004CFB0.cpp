@@ -303,7 +303,7 @@ extern "C" bool fn_8004CDF4(UnkFile_8004CFB0 *file, const char *name) {
     fn_8004CB20(file);
 
     void *buffer;
-    RwStream *stream = fn_800371D8()->OpenStream(name);
+    RwStream *stream = UnkFileManager_800371D8::Instance()->OpenStream(name);
     if (stream == NULL) {
         return false;
     }
@@ -372,7 +372,7 @@ extern "C" bool fn_8004CC6C(UnkFile_8004CFB0 *file, const char *name, void (*cal
     request.userData = file;
     file->m_callback = callback;
     file->m_user = user;
-    if (fn_800371D8()->LoadAsync(&request, 1)) {
+    if (UnkFileManager_800371D8::Instance()->LoadAsync(&request, 1)) {
         file->m_loading = true;
         return true;
     }

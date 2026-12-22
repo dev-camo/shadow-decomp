@@ -663,7 +663,8 @@ void DevilDoomCtrlUnit_Bit::fn_8023357C(AttackCallbackParam &param) {
     param.field_0x54 = 1;
     m_health -= param.field_0x50;
     if (m_health <= 0.0f) {
-        fn_8016F0CC(&fn_80079808()->field_0x70C, 0, m_devilDoomParam->m_params.field_0x88);
+        fn_8016F0CC(&UnkManager_80079808::Instance()->field_0x70C, 0,
+                    m_devilDoomParam->m_params.field_0x88);
         m_state = 6;
     }
 }

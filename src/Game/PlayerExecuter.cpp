@@ -17,6 +17,7 @@
 #include "Game/fn_8000A950_near_zero.h"
 #include "Game/fn_8040_random.h"
 #include "Game/fn_8040_vector_types.h"
+#include "Game/NpcManage.h"
 
 namespace Player {
 
@@ -141,10 +142,10 @@ void Executer::fn_800A7D78() {
  * - 0x17 (SetTransparentCommand): passes the word at 0x1C and the float to fn_80078F1C.
  * - 0x18 (SetLightCommand): passes the word to fn_800AA638 of the player's motion task, when the
  *   player has one.
- * - 0x1C (ScoreCommand): passes the words at 0x18, 0x1C and 0x14 to fn_8016F5B8 for the
- *   counters 0, 1 and 2 of the entry of fn_80079808's table for the player's word at 0x54 (0 when
- *   it is -1), when there is one, and the words at 0x24 and 0x20 to fn_8016F0CC for the entries
- *   0 and 1 of that object's state at 0x70C, when fn_80079808 returns one.
+ * - 0x1C (ScoreCommand): passes the words at 0x18, 0x1C and 0x14 to fn_8016F5B8 for the counters 0,
+ *   1 and 2 of the entry of UnkManager_80079808's table for the player's word at 0x54 (0 when it is
+ *   -1), when there is one, and the words at 0x24 and 0x20 to fn_8016F0CC for the entries 0 and 1
+ *   of that object's state at 0x70C, when UnkManager_80079808::Instance returns one.
  * - 0x132 (Player::WaitTalkingCommand): calls fn_802F2A9C when the player's word at 0x5C is 1
  *   and otherwise fn_802F299C with a weak pointer to the player, passing 0.005 to either as the
  *   chance with which it requests message 441 instead of a randomly chosen one. */
@@ -212,13 +213,13 @@ void Executer::fn_800A78FC(CharCommand *command) {
         if (index == -1) {
             index = 0;
         }
-        UnkEntry_80178B5C *entry = fn_80178B5C(fn_80079808(), index);
+        UnkEntry_80178B5C *entry = fn_80178B5C(UnkManager_80079808::Instance(), index);
         if (entry != 0) {
             fn_8016F5B8(&entry->field_0x2C, 0, score->field_0x18);
             fn_8016F5B8(&entry->field_0x2C, 1, score->field_0x1C);
             fn_8016F5B8(&entry->field_0x2C, 2, score->field_0x14);
         }
-        UnkManager_80079808 *manager = fn_80079808();
+        UnkManager_80079808 *manager = UnkManager_80079808::Instance();
         if (manager != 0) {
             fn_8016F0CC(&manager->field_0x70C, 0, score->field_0x24);
             fn_8016F0CC(&manager->field_0x70C, 1, score->field_0x20);
@@ -313,13 +314,13 @@ void Executer::fn_800A750C(float dt) {
     m_player->m_rotation.z = fn_8040E99C(m_player->m_rotation.z);
 }
 
-/* While the player's word at 0x54 is not -1: unless bit 9 of the player's flags at 0xA0 is set
- * and the float at 0x84 of the object that fn_8006F8D0 returns for the player is not 0, sets
- * field_0x48 to 20. Otherwise it subtracts dt from field_0x48, and once that is no longer
- * positive it sends a new Player::WaitTalkingCommand, increments field_0x4C and sets field_0x48
- * to 20. The command goes to the player, or, when the word at 0x20 of fn_8006D6A8's manager is 0
- * or 2 and bit 8 of fn_8040EA90(0x7FFF) is clear, to the character that fn_8007488C returns for
- * the id from fn_800747E0 when that character still exists. */
+/* While the player's word at 0x54 is not -1: unless bit 9 of the player's flags at 0xA0 is set and
+ * the float at 0x84 of the object that fn_8006F8D0 returns for the player is not 0, sets field_0x48
+ * to 20. Otherwise it subtracts dt from field_0x48, and once that is no longer positive it sends a
+ * new Player::WaitTalkingCommand, increments field_0x4C and sets field_0x48 to 20. The command goes
+ * to the player, or, when the word at 0x20 of UnkManager_8006D6A8 is 0 or 2 and bit 8 of
+ * fn_8040EA90(0x7FFF) is clear, to the character that fn_8007488C returns for the id from
+ * fn_800747E0 when that character still exists. */
 void Executer::fn_800A72E4(float dt) {
     if (m_player->field_0x54 == -1) {
         return;
@@ -332,13 +333,13 @@ void Executer::fn_800A72E4(float dt) {
 
     field_0x48 -= dt;
     if (field_0x48 <= 0.0f) {
-        int mode = fn_8006D6A8()->field_0x20;
+        int mode = UnkManager_8006D6A8::Instance()->field_0x20;
         boost::shared_ptr<CharInfo> receiver(m_player);
         switch (mode) {
         case 0:
         case 2:
             if (!(fn_8040EA90(0x7FFF) & 0x100)) {
-                UnkManager_8006F754 *manager = fn_8006F754();
+                UnkManager_8006F754 *manager = UnkManager_8006F754::Instance();
                 boost::weak_ptr<CharInfo> character = fn_8007488C(manager, fn_800747E0(manager));
                 if (!character.expired()) {
                     receiver = character.lock();

@@ -486,14 +486,14 @@ class EggLastMech : public EnemyCharInfo, public boost::enable_shared_from_this<
     /* Allocates the boss for task and returns the shared pointer that owns it (name inferred). */
     static boost::shared_ptr<EggLastMech> Create(Task *task);
 
-    /* For id -2, calls fn_801FABE4 on the message manager (fn_80109D64); -1 does nothing. Any
-     * other id is passed to fn_801FAF00 plus 0x11E, 0x149 or 0x15D for the stages 37, 39 and
-     * 40 (the word at 0x4 of lbl_8057D6A0's record at 0xA8; other stages pass nothing), with
-     * fn_801FAAA4 called before and fn_801FAAB4 after when the manager's word at 0x24 is set.
-     * It takes no object. That it is a static member of the boss is inferred, and so is its place
-     * in this file: it is the first function after the stage message file (Game/fn_802FA9C0.cpp),
-     * and nothing in the code places it on one side of that boundary. Its callers outside this
-     * file are at USA (GUPE8P) 0x80311BD0, 0x80312090 and 0x8032EC7C. */
+    /* For id -2, calls fn_801FABE4 on the message manager (UnkManager_80109D64); -1 does nothing.
+     * Any other id is passed to fn_801FAF00 plus 0x11E, 0x149 or 0x15D for the stages 37, 39 and 40
+     * (the word at 0x4 of lbl_8057D6A0's record at 0xA8; other stages pass nothing), with
+     * fn_801FAAA4 called before and fn_801FAAB4 after when the manager's word at 0x24 is set. It
+     * takes no object. That it is a static member of the boss is inferred, and so is its place in
+     * this file: it is the first function after the stage message file (Game/fn_802FA9C0.cpp), and
+     * nothing in the code places it on one side of that boundary. Its callers outside this file are
+     * at USA (GUPE8P) 0x80311BD0, 0x80312090 and 0x8032EC7C. */
     static void fn_802FAB88(int id);
 
     /* Reads the position and rotation from the owner, installs the command handler, builds the
@@ -635,9 +635,9 @@ CHECK_SIZEOF(UnkParams_803577D4, 0x10);
 
 extern "C" {
 /* Creates an EggLastMechFeverRing::EggLastMechFeverRingGenerator task (class name from RTTI, USA
- * (GUPE8P) 0x80512B94) with params under the task that fn_801EB304 returns for fn_8001C4F8's
- * object and 11 (behaviour from its body; the return type is not known, and the caller ignores
- * the result). */
+ * (GUPE8P) 0x80512B94) with params under the task that UnkTaskManager_8001C4F8::GetLayer returns
+ * for 11 (behaviour from its body; the return type is not known, and the caller ignores the
+ * result). */
 void fn_803577D4(const UnkParams_803577D4 *params);
 }
 

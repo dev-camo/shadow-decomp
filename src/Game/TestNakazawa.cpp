@@ -6,6 +6,7 @@
 #include "Game/DebugDisp.h"
 #include "Game/Gadget.h"
 #include "Game/GadgetTypeInfo.h"
+#include "Game/UnkTaskManager_8001C4F8.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "layout_check.h"
 
@@ -107,7 +108,7 @@ extern "C" void fn_802DF708(void) {}
 extern "C" void fn_802DF704(void) {}
 
 void TestNakazawa::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    new TestNakazawa(fn_801EB304(fn_8001C4F8(), 11), owner);
+    new TestNakazawa(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), owner);
 }
 
 GadgetTypeInfo lbl_80559210 = {

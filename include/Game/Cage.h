@@ -26,12 +26,12 @@ namespace Cage {
  * model, scaled by the "scale" parameters (behaviour inferred). Member and method names are
  * inferred.
  *
- * The model's collision callback queries fn_8016904C for entry m_comId of fn_800CB69C's table at
- * each call (the query returns 0 when there is no table): while the result is not 1, every
+ * The model's collision callback queries fn_8016904C for entry m_comId of UnkManager_800CB69C's
+ * table at each call (the query returns 0 when there is no table): while the result is not 1, every
  * character info that fn_8015B70C passes on (the hits whose collision object and character info
  * still lock and whose character info's word at 0x5C is 4) is sent a new BindCommand holding the
- * cage's character info; once it is 1, a ReleaseCommand instead. The commands are requests (a
- * null command when the allocation fails).
+ * cage's character info; once it is 1, a ReleaseCommand instead. The commands are requests (a null
+ * command when the allocation fails).
  *
  * Each update first advances the model when there is one (fn_80162FB0, which can run the collision
  * callback), then, in state 0 only, once the same query returns 1: sets state 2; when there is a

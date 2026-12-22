@@ -27,6 +27,7 @@
 #include "Game/fn_8012773C.h"
 #include "Game/fn_8040_random.h"
 #include "Game/fn_8040_vector_types.h"
+#include "Game/UnkManager_80074194.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "rw/rwcore.h"
@@ -497,7 +498,8 @@ void EnemyBaseAI::fn_8019DC9C(CharCommand &command) {
 }
 
 const Fn8040Vector3 *EnemyBaseAI::fn_8017C3C8() {
-    boost::weak_ptr<CharInfo> target = fn_800A8A7C(fn_80074194(), fn_8017C690(m_enemy));
+    boost::weak_ptr<CharInfo> target =
+        fn_800A8A7C(UnkManager_80074194::Instance(), fn_8017C690(m_enemy));
     if (!target.expired()) {
         boost::shared_ptr<CharInfo> character = target.lock();
         return &character->m_position;
@@ -506,7 +508,7 @@ const Fn8040Vector3 *EnemyBaseAI::fn_8017C3C8() {
 }
 
 const UnkRotation3 *EnemyBaseAI::fn_8019B428() {
-    boost::weak_ptr<CharInfo> target = fn_800A8B74(fn_80074194(), lbl_805EE588);
+    boost::weak_ptr<CharInfo> target = fn_800A8B74(UnkManager_80074194::Instance(), lbl_805EE588);
     boost::shared_ptr<CharInfo> character = target.lock();
     if (character) {
         return &character->m_rotation;
@@ -515,7 +517,7 @@ const UnkRotation3 *EnemyBaseAI::fn_8019B428() {
 }
 
 float EnemyBaseAI::fn_8019B430() {
-    boost::weak_ptr<CharInfo> target = fn_800A8B74(fn_80074194(), lbl_805EE588);
+    boost::weak_ptr<CharInfo> target = fn_800A8B74(UnkManager_80074194::Instance(), lbl_805EE588);
     boost::shared_ptr<CharInfo> character = target.lock();
     if (character) {
         return character->m_rotation.y;
@@ -530,7 +532,8 @@ float EnemyBaseAI::fn_8019B430() {
  * when radius is above 0. Otherwise returns the enemy's position. The original casts the
  * character info to Player::PlayerBase and uses the result without testing it. */
 Fn8040Vector3 EnemyBaseAI::fn_80196628(float radius) {
-    boost::weak_ptr<CharInfo> target = fn_800A8A7C(fn_80074194(), fn_8017C690(m_enemy));
+    boost::weak_ptr<CharInfo> target =
+        fn_800A8A7C(UnkManager_80074194::Instance(), fn_8017C690(m_enemy));
     if (!target.expired()) {
         boost::shared_ptr<Player::PlayerBase> player =
             boost::dynamic_pointer_cast<Player::PlayerBase>(target.lock());

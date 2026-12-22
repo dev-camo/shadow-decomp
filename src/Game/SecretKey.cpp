@@ -15,6 +15,7 @@
 #include "Game/UnkSoundManager_80053164.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_vector_types.h"
+#include "Game/UnkTaskManager_8001C4F8.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 
@@ -146,7 +147,7 @@ void SecretKey::OnCollision(ColliDetectArgs &args) {
 }
 
 void SecretKey::Finish() {
-    fn_801690D0(fn_800CB69C(), m_keyId, 1);
+    fn_801690D0(UnkManager_800CB69C::Instance(), m_keyId, 1);
     fn_8015A794(this);
     m_flags |= 1;
 }
@@ -155,7 +156,7 @@ void SecretKey::Finish() {
 
 /* Lists the key's model resource, the number the constructor loads the model from, and calls
  * fn_8011BE14, which clears the key list and copies it back from the selected record when
- * fn_800BB74C does not return null. */
+ * UnkObject_800BB74C::Instance does not return null. */
 extern "C" void fn_8011BF8C(void) {
     fn_8006B50C(0xDE, 1);
     fn_8011BE14();
@@ -164,7 +165,7 @@ extern "C" void fn_8011BF8C(void) {
 extern "C" void fn_8011BF88(void) {}
 
 void SecretKey::SecretKey::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    Task *parent = fn_801EB304(fn_8001C4F8(), 11);
+    Task *parent = UnkTaskManager_8001C4F8::Instance()->GetLayer(11);
 
     new SecretKey(parent, owner);
 }
@@ -173,7 +174,7 @@ extern "C" bool fn_8011BED0(s32 id) {
     for (int i = 0; i < KEY_COUNT; i++) {
         if (s_keys[i] == KEY_FREE) {
             s_keys[i] = id;
-            fn_803357F4(&fn_80079808()->field_0x724);
+            fn_803357F4(&UnkManager_80079808::Instance()->field_0x724);
             return true;
         }
     }
@@ -198,7 +199,7 @@ extern "C" void fn_8011BE14(void) {
         s_keys[i] = KEY_FREE;
     }
 
-    UnkObject_800BB74C *object = fn_800BB74C();
+    UnkObject_800BB74C *object = UnkObject_800BB74C::Instance();
 
     if (object != 0) {
         for (int i = 0; i < KEY_COUNT; i++) {
@@ -209,7 +210,7 @@ extern "C" void fn_8011BE14(void) {
 }
 
 extern "C" bool fn_8011BDA4(void) {
-    UnkObject_800BB74C *object = fn_800BB74C();
+    UnkObject_800BB74C *object = UnkObject_800BB74C::Instance();
 
     if (object != 0) {
         /* The original reads it once before the loop: the stores below may alias this s32, so a

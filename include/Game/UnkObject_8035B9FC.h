@@ -35,10 +35,10 @@ class UnkObject_8035B9FC {
     void fn_8035B914();
     /* Moves to state1, state2 or state3 when message id is answered with 1, 2 or 3. */
     void fn_8035B978(int id, int state1, int state2, int state3);
-    /* Compares settings of the save data's first half (fn_800BB74C) with its second half and,
-     * for the first that differs, shows its message; when it is answered with 2, marks the
-     * setting in the second half. Returns true when a message was shown, false when nothing
-     * differs (behaviour from its body; meaning of the settings unknown). Does not read this. */
+    /* Compares settings of the save data's first half (UnkObject_800BB74C) with its second half
+     * and, for the first that differs, shows its message; when it is answered with 2, marks the
+     * setting in the second half. Returns true when a message was shown, false when nothing differs
+     * (behaviour from its body; meaning of the settings unknown). Does not read this. */
     bool fn_8035B014();
     /* The object's part of SaveCycle::Save::Phase::fn_802E4794 (name inferred from that caller).
      * Matching workaround: the empty inline member is inferred, as for

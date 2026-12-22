@@ -7,15 +7,10 @@
 #include "Game/PlayerCommands.h"
 #include "Game/PlayerController.h"
 #include "Game/PlayerExecuter.h"
+/* Nothing here uses the task group. The file's .sbss starts with its instance pointer (USA (GUPE8P)
+ * 0x805EE558), so the original file includes the class (see Game/Singleton.h). */
 #include "Game/UnkTaskGroup_801D0A78.h"
 #include "Game/fn_8040_vector_types.h"
-
-/* The pointer that the task group accessor GetTaskGroup (Game/GetTaskGroup.h; the linked
- * copy is at 0x800D51EC in USA (GUPE8P), in Game/RainEffect.cpp's range) caches; that accessor is
- * its only reader and writer. The layout places it in this file: it starts the file's .sbss, before
- * the byte that dynamic_pointer_cast copies (0x805EE55C), and the compiler aligns each file's .sbss
- * to 8 bytes, so that byte cannot start it. */
-UnkTaskGroup_801D0A78 *lbl_805EE558;
 
 namespace Player {
 namespace Control {

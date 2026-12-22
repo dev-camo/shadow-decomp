@@ -15,7 +15,7 @@ UnkStaffRollText_80343DA4::UnkStaffRollText_80343DA4(const UnkStaffRollState_803
     m_request.field_0x14 = 0;
 #endif
     /* A failed request leaves m_loaded 0, so the staff roll never starts (unchecked). */
-    fn_800371D8()->LoadAsync(&m_request, 1);
+    UnkFileManager_800371D8::Instance()->LoadAsync(&m_request, 1);
 }
 
 UnkStaffRollText_80343DA4::~UnkStaffRollText_80343DA4() {

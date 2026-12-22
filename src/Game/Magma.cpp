@@ -8,6 +8,7 @@
 #include "Game/UnkManager_800CB69C.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_vector_types.h"
+#include "Game/UnkTaskManager_8001C4F8.h"
 #include "boost/weak_ptr.hpp"
 
 using Sonicteam::System::Geometry::Line;
@@ -51,7 +52,7 @@ void SetMagma::UpdateBody(float dt) {
         break;
 
     case STATE_WAIT:
-        if (fn_8016904C(fn_800CB69C(), m_comId) == 1) {
+        if (fn_8016904C(UnkManager_800CB69C::Instance(), m_comId) == 1) {
             m_state = STATE_MOVE;
         }
         break;
@@ -139,7 +140,7 @@ extern "C" void fn_8027B968(void) {
 extern "C" void fn_8027B964(void) {}
 
 void Magma::SetMagma::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    Task *parent = fn_801EB304(fn_8001C4F8(), 11);
+    Task *parent = UnkTaskManager_8001C4F8::Instance()->GetLayer(11);
 
     new SetMagma(parent, owner);
 }

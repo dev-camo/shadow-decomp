@@ -32,7 +32,7 @@ StageRouteDisplay::StageRouteDisplay(s32 stageId) : StageBase::Base(0), m_projec
         return;
     }
 
-    m_layer = fn_8004E24C(fn_80046178()->m_levels[21]);
+    m_layer = fn_8004E24C(UnkLayerManager_80046178::Instance()->GetLevel(21));
     m_layer->m_drawCallback = RenderDrawCallback(boost::bind(&StageRouteDisplay::Draw, this, _1));
 
     m_project = new CProject();
@@ -92,11 +92,10 @@ StageRouteDisplay::StageRouteDisplay(s32 stageId) : StageBase::Base(0), m_projec
     int i = 0;
     s32 curStageId;
     s32 prevStageId = 0;
-    UnkObject_800BB74C *save = fn_800BB74C();
+    UnkObject_800BB74C *save = UnkObject_800BB74C::Instance();
     while (i <= save->field_0x0.field_0x30.field_0x0) {
         s32 recIdx = save->field_0x0.field_0x30.field_0x4[i];
-        fn_800B74B4();
-        curStageId = lbl_804C4A18[recIdx].field_0x0;
+        curStageId = UnkObject_800B74B4::Instance()->GetRecord(recIdx)->field_0x0;
         scene = m_project->GetScene("Pics");
         std::sprintf(name, "pic%04d", curStageId);
         node = scene.Get()->fn_803666B4(name);

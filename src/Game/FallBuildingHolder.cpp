@@ -1,12 +1,12 @@
-/* FallBuildingHolder (class name from RTTI): the gadget of a building that falls down in the
- * stage (behaviour inferred). It holds a FallBuilding (named after the
+/* FallBuildingHolder (class name from RTTI): the gadget of a building that falls down in the stage
+ * (behaviour inferred). It holds a FallBuilding (named after the
  * boost::checked_deleter<FallBuilding> RTTI string and the FALLBUILDING.BIN model file) that shows
  * the model, gives its parts attack objects with a bound callback and starts the fall once the
- * state of its tag in the manager of fn_800CB69C reads 1 or once an attack object accepts a hit
- * (behaviour inferred). Its FallBuildingData (class name from RTTI, derived from SetAdapterState)
- * is remembered by the owner and tells whether the building has fallen already. File name
- * inferred from the class. Method names marked "(name inferred)" are not original. Definitions
- * are ordered so that deferred inlining emits the functions at their original addresses. */
+ * state of its tag in UnkManager_800CB69C reads 1 or once an attack object accepts a hit (behaviour
+ * inferred). Its FallBuildingData (class name from RTTI, derived from SetAdapterState) is
+ * remembered by the owner and tells whether the building has fallen already. File name inferred
+ * from the class. Method names marked "(name inferred)" are not original. Definitions are ordered
+ * so that deferred inlining emits the functions at their original addresses. */
 /* TNumEdit.h comes before CharaColliBaseCharInfo.h, in the order their names appear in the unit's
  * .rodata (alphabetical order would reverse them). */
 #include "Game/TNumEdit.h"
@@ -31,6 +31,7 @@
 #include "Game/GadgetParticleCtrl.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_vector_types.h"
+#include "Game/UnkTaskManager_8001C4F8.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/shared_ptr.hpp"
@@ -232,7 +233,7 @@ void FallBuilding::Update(float dt) {
     switch (m_state) {
     case 0:
         if (!m_flags.Test(0)) {
-            if (fn_8016904C(fn_800CB69C(), m_tag) == 1) {
+            if (fn_8016904C(UnkManager_800CB69C::Instance(), m_tag) == 1) {
                 m_flags.Set(0);
             }
         }
@@ -387,11 +388,11 @@ void FallBuilding::OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackPara
             param.field_0x54 = 1;
 
             if (m_config->field_0x18) {
-                UnkManager_80079808 *manager = fn_80079808();
+                UnkManager_80079808 *manager = UnkManager_80079808::Instance();
 
                 fn_8016F0CC(&manager->field_0x70C, 1, 900);
 
-                UnkEntry_80178B5C *entry = fn_80178B5C(fn_80079808(), 0);
+                UnkEntry_80178B5C *entry = fn_80178B5C(UnkManager_80079808::Instance(), 0);
 
                 if (entry != 0) {
                     fn_8016F5B8(&entry->field_0x2C, 2, 200);
@@ -432,7 +433,8 @@ extern "C" void fn_800E292C(void) {
 extern "C" void fn_800E2928(void) {}
 
 void FallBuildingHolder::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    FallBuildingHolder *holder = new FallBuildingHolder(fn_801EB304(fn_8001C4F8(), 11), owner);
+    FallBuildingHolder *holder =
+        new FallBuildingHolder(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), owner);
 
     holder->CreateBuilding(owner);
 }

@@ -14,6 +14,7 @@
 #include "Game/UnkGravity_80293928.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/fn_8040_vector_types.h"
+#include "Game/UnkTaskManager_8001C4F8.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 #include "layout_check.h"
@@ -82,7 +83,7 @@ extern "C" void fn_802478F4(void) {
 }
 
 void GravityChangeCollision::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    new GravityChangeCollision(fn_801EB304(fn_8001C4F8(), 11), owner);
+    new GravityChangeCollision(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), owner);
 }
 
 void GravityChangeCollision::UpdateBody(float dt) {

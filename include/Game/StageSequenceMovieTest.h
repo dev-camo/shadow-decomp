@@ -17,15 +17,16 @@ class phaseImpl;
 class Phase : public StageSequenceBase {
   public:
     /* Allocates the 0x320-byte phaseImpl (storing null on allocation failure). phaseImpl::phaseImpl
-     * scans "." via fn_800371D8()->ReadDirectory(...) for regular files containing ".sfd" (at most
-     * 64 entries are expected; more than 64 overflows the fixed 64-entry array unchecked, and the
-     * menu draw path formats each name into a 64-byte buffer with a 2-byte prefix and trailing
-     * NUL, requiring each filename to be at most 61 bytes), creates a render layer under
-     * fn_80046178()->m_levels[16] via fn_8004E24C (requires fn_80046178() and the returned layer
-     * to be non-null), and binds phaseImpl::Draw to that layer's draw callback. UnkSlot1() and
-     * UnkSlot2() dereference m_impl without null checks, and the bound draw callback holds a raw
-     * pointer to phaseImpl that remains live until m_layer is released in ~phaseImpl() (so no
-     * external owner may keep the layer or callback alive past ~Phase()). */
+     * scans "." via UnkFileManager_800371D8::Instance()->ReadDirectory(...) for regular files
+     * containing ".sfd" (at most 64 entries are expected; more than 64 overflows the fixed 64-entry
+     * array unchecked, and the menu draw path formats each name into a 64-byte buffer with a 2-byte
+     * prefix and trailing NUL, requiring each filename to be at most 61 bytes), creates a render
+     * layer under UnkLayerManager_80046178::Instance()->GetLevel(16) via fn_8004E24C (requires
+     * UnkLayerManager_80046178::Instance() and the returned layer to be non-null), and binds
+     * phaseImpl::Draw to that layer's draw callback. UnkSlot1() and UnkSlot2() dereference m_impl
+     * without null checks, and the bound draw callback holds a raw pointer to phaseImpl that
+     * remains live until m_layer is released in ~phaseImpl() (so no external owner may keep the
+     * layer or callback alive past ~Phase()). */
     Phase();
     virtual ~Phase();
     /* Drives the 2-state movie test phase:

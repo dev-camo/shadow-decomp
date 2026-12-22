@@ -24,6 +24,8 @@
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_vector_types.h"
+#include "Game/UnkManager_80074194.h"
+#include "Game/UnkTaskManager_8001C4F8.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 #include "layout_check.h"
@@ -172,7 +174,8 @@ CityLaser::~CityLaser() {}
 void CityLaser::Update(float dt) {
     switch (m_state) {
     case 0: {
-        boost::shared_ptr<CharInfo> character = fn_800A8B74(fn_80074194(), lbl_805EE588).lock();
+        boost::shared_ptr<CharInfo> character =
+            fn_800A8B74(UnkManager_80074194::Instance(), lbl_805EE588).lock();
 
         if (character.get() != 0) {
             Fn8040Vector3 distance = character->m_position - m_charInfo->m_position;
@@ -344,7 +347,7 @@ void CityLaser::SetState(int state) {
 
         m_probe = fn_800C7A84(WorldSingleton::Instance(), boost::weak_ptr<CharInfo>(m_charInfo),
                               halfLength, s_beamRadius, 0x40000, 15, 0, &offset, &rotation, 0);
-        fn_801690D0(fn_800CB69C(), m_tag, 1);
+        fn_801690D0(UnkManager_800CB69C::Instance(), m_tag, 1);
         SpawnBomb(&m_charInfo->m_position);
         UpdateModelMatrix();
         if (m_config->hasTarget) {
@@ -423,7 +426,8 @@ extern "C" void fn_800E0984(void) {
 extern "C" void fn_800E0980(void) {}
 
 void CityLaserHolder::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    CityLaserHolder *holder = new CityLaserHolder(fn_801EB304(fn_8001C4F8(), 11), owner);
+    CityLaserHolder *holder =
+        new CityLaserHolder(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), owner);
 
     holder->CreateLaser(owner);
 }

@@ -28,6 +28,8 @@
 #include "Game/fn_8000A950_near_zero.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_vector_types.h"
+#include "Game/UnkManager_8006D6A8.h"
+#include "Game/UnkTaskManager_8001C4F8.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/weak_ptr.hpp"
@@ -96,7 +98,7 @@ extern "C" void fn_802F37C0(void) {
 extern "C" void fn_802F37BC(void) {}
 
 void CityBombBig::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    new CityBombBig(fn_801EB304(fn_8001C4F8(), 11), owner);
+    new CityBombBig(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), owner);
 }
 
 GadgetTypeInfo lbl_8055A070 = {
@@ -142,14 +144,16 @@ void CityBombBig::UpdateBody(float dt) {
 
             {
                 boost::shared_ptr<Mission::Mission> mission =
-                    fn_800740E4(fn_8006D6A8(), lbl_8057D6A0.field_0xCC.field_0x59 ? 1 : 0).lock();
+                    fn_800740E4(UnkManager_8006D6A8::Instance(),
+                                lbl_8057D6A0.field_0xCC.field_0x59 ? 1 : 0)
+                        .lock();
 
                 if (mission.get() != 0) {
                     mission->fn_8016B224(1, 0);
                 }
             }
 
-            fn_8016907C(fn_800CB69C(), m_comId, 1);
+            fn_8016907C(UnkManager_800CB69C::Instance(), m_comId, 1);
             fn_8000D664(UnkManager_80009548::Instance(), 0, 2.2f, 3.0f, 15.0f);
             m_object2.reset();
             fn_800C9B04(m_owner);

@@ -144,7 +144,7 @@ void ChaosControl::Update(float dt) {
         m_player->field_0x22C->fn_800A7F14(InitializeArgs(2));
         return;
     }
-    UnkManager_80079808 *mgr = fn_80079808();
+    UnkManager_80079808 *mgr = UnkManager_80079808::Instance();
     switch (m_state) {
     case 0:
         m_state = 1;

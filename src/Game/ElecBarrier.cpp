@@ -13,6 +13,7 @@
 #include "Game/UnkSoundManager_80053164.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_vector_types.h"
+#include "Game/UnkTaskManager_8001C4F8.h"
 
 using SonicteamUSA::System::CharaColli::CharaColliBase;
 
@@ -51,7 +52,7 @@ ElecBarrier::ElecBarrier(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(
         }
     }
 
-    if (fn_8016904C(fn_800CB69C(), m_comId) == 1) {
+    if (fn_8016904C(UnkManager_800CB69C::Instance(), m_comId) == 1) {
         m_flags |= 1;
         return;
     }
@@ -74,7 +75,7 @@ void ElecBarrier::UpdateBody(float dt) {
 
     switch (m_state) {
     case 0:
-        if (fn_8016904C(fn_800CB69C(), m_comId) == 1) {
+        if (fn_8016904C(UnkManager_800CB69C::Instance(), m_comId) == 1) {
             m_state = 1;
             m_timer = 0.0f;
             fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0x7242, 0, 0);
@@ -152,7 +153,7 @@ extern "C" void fn_80263824(void) {
 extern "C" void fn_80263820(void) {}
 
 void ElecBarrier::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    new ElecBarrier(fn_801EB304(fn_8001C4F8(), 11), owner);
+    new ElecBarrier(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), owner);
 }
 
 static GadgetParamInfo s_paramInfo[] = {

@@ -12,7 +12,7 @@
  * UnkManagerSingleton_80013BC4 and Resource that the link discards), .ctors 0x4 (0x4), .rodata
  * 0x2E4 (0x88; extra weak RTTI/template strings), .data 0x16C (0x80; extra weak vtables), .bss
  * 0x70 (0x18; extra weak singleton/destructor records), .sdata 0x50 (0x10; extra weak RTTI
- * records), .sbss 0xD (0; extra weak singleton guards/pointers), .sdata2 0x9A writable (0xA0
+ * records), .sbss 0x11 (0; extra weak singleton guards/pointers), .sdata2 0x9A writable (0xA0
  * read-only; same string literals). */
 #include "Game/ResourceOneFileReq.h"
 #include "Game/CSD/csdmProject.h"

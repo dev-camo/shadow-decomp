@@ -498,14 +498,14 @@ static const char *s_openMotions[4] = {"HeroOpen", "DarkOpen", "NormalOpen", "Bo
 static UnkFileRequest_80045044 s_request;
 
 /* How it must be used (from what the functions check and what they do not):
- * - Init requires live TCsdSystem::Instance() and fn_800371D8() objects and a language index in
- *   lbl_8057D6A0.field_0x58 that selects one of the six suffixes. It fills the static request
- *   (whose user data is the raw `this`) and passes it to the file manager's LoadAsync, ignoring the
- *   result: when the request is not queued, OnLoaded is never called and the task stays in state 0.
- *   The file queue takes the request's words, including the raw task pointer, so the task must
- *   outlive the queued load (nothing here cancels it). The descriptor is one static object that
- *   every Init overwrites; nothing checks that a previous request is still queued, so a caller must
- *   not start a second result screen while one is loading.
+ * - Init requires live TCsdSystem::Instance() and UnkFileManager_800371D8::Instance() objects and a
+ *   language index in lbl_8057D6A0.field_0x58 that selects one of the six suffixes. It fills the
+ *   static request (whose user data is the raw `this`) and passes it to the file manager's
+ *   LoadAsync, ignoring the result: when the request is not queued, OnLoaded is never called and
+ *   the task stays in state 0. The file queue takes the request's words, including the raw task
+ *   pointer, so the task must outlive the queued load (nothing here cancels it). The descriptor is
+ *   one static object that every Init overwrites; nothing checks that a previous request is still
+ *   queued, so a caller must not start a second result screen while one is loading.
  * - OnLoaded sets state 7 when the request has no data or the project gives no scene list.
  *   Otherwise it takes the "Main" and "Rank" scenes without checking either result, and Update
  *   and ShowRank then use both scenes.
@@ -515,11 +515,11 @@ static UnkFileRequest_80045044 s_request;
  * - The lines come from the table for m_type, which must be 0 to 3; the table must end with a
  *   line of type -1 before RevealNext passes its end. The style index g_gameInfomationUnk_805EE690
  *   must be 0 or 1 (it is not checked).
- * - Player 0's entry (fn_80178B5C(fn_80079808(), 0)) must exist whenever DrawItems shows a score
- *   or ring line and when ComputeTotal runs for types 0 to 2. ShowRank reads the static
- *   TGameDefaultParam object's records with lbl_8057D6A0.field_0xA8.field_0x4 as the index,
- *   which must be 0 to 58; type 3 must reach ShowRank with field_0x9 of that record set. The
- *   stage time lbl_8057D6A0.field_0x88.field_0xC must be finite with a truncated value that
+ * - Player 0's entry (fn_80178B5C(UnkManager_80079808::Instance(), 0)) must exist whenever
+ *   DrawItems shows a score or ring line and when ComputeTotal runs for types 0 to 2. ShowRank
+ *   reads the static TGameDefaultParam object's records with lbl_8057D6A0.field_0xA8.field_0x4 as
+ *   the index, which must be 0 to 58; type 3 must reach ShowRank with field_0x9 of that record set.
+ *   The stage time lbl_8057D6A0.field_0x88.field_0xC must be finite with a truncated value that
  *   fits in s32 (UnkGameTime_801E45A4's conversion). */
 ResultTask::ResultTask(Task *parent, int type) : Task(parent), m_type(type) {
     m_name = "ResultTask";
@@ -619,7 +619,7 @@ bool ResultTask::Init() {
     s_request.field_0x8 = 0;
     s_request.userData = this;
     s_request.callback = OnLoaded;
-    fn_800371D8()->LoadAsync(&s_request, 1);
+    UnkFileManager_800371D8::Instance()->LoadAsync(&s_request, 1);
 
     m_numbers = boost::shared_ptr<TGiNumberDisplay>(new TGiNumberDisplay);
     m_numbers->fn_800BCEA8(lbl_805EE68C, "ad_hpasc1");
@@ -671,7 +671,8 @@ void ResultTask::DrawItems() {
             m_numbers->fn_800BCB2C(style->z);
             m_numbers->SetScale(style->scaleX, style->scaleY);
             m_numbers->SetSpacing(style->spacing);
-            sprintf(text, "%8d", fn_80178B5C(fn_80079808(), 0)->field_0x2C.field_0x0[1]);
+            sprintf(text, "%8d",
+                    fn_80178B5C(UnkManager_80079808::Instance(), 0)->field_0x2C.field_0x0[1]);
             m_numbers->fn_800BC7BC(text, style->align, style->x, style->y);
             break;
         case 1:
@@ -679,7 +680,8 @@ void ResultTask::DrawItems() {
             m_numbers->fn_800BCB2C(style->z);
             m_numbers->SetScale(style->scaleX, style->scaleY);
             m_numbers->SetSpacing(style->spacing);
-            sprintf(text, "%8d", fn_80178B5C(fn_80079808(), 0)->field_0x2C.field_0x0[2]);
+            sprintf(text, "%8d",
+                    fn_80178B5C(UnkManager_80079808::Instance(), 0)->field_0x2C.field_0x0[2]);
             m_numbers->fn_800BC7BC(text, style->align, style->x, style->y);
             break;
         case 2:
@@ -687,7 +689,8 @@ void ResultTask::DrawItems() {
             m_numbers->fn_800BCB2C(style->z);
             m_numbers->SetScale(style->scaleX, style->scaleY);
             m_numbers->SetSpacing(style->spacing);
-            sprintf(text, "%8d", fn_80178B5C(fn_80079808(), 0)->field_0x2C.field_0x0[0]);
+            sprintf(text, "%8d",
+                    fn_80178B5C(UnkManager_80079808::Instance(), 0)->field_0x2C.field_0x0[0]);
             m_numbers->fn_800BC7BC(text, style->align, style->x, style->y);
             break;
         case 3: {
@@ -710,7 +713,8 @@ void ResultTask::DrawItems() {
             m_numbers->fn_800BCB2C(style->z);
             m_numbers->SetScale(style->scaleX, style->scaleY);
             m_numbers->SetSpacing(style->spacing);
-            sprintf(text, "%3d", fn_8016F280(&fn_80178B5C(fn_80079808(), 0)->field_0x28));
+            sprintf(text, "%3d",
+                    fn_8016F280(&fn_80178B5C(UnkManager_80079808::Instance(), 0)->field_0x28));
             m_numbers->fn_800BC7BC(text, style->align, style->x, style->y);
             break;
         case 5:
@@ -771,7 +775,7 @@ void ResultTask::ShowRank() {
         if (lbl_8057D6A0.field_0xA8.field_0x9) {
             kind = RANK_N;
             if (lbl_8057D6A0.field_0xA8.field_0x10 <=
-                fn_800CBAA4()
+                TGameDefaultParam::Instance()
                     ->field_0x10[lbl_8057D6A0.field_0xA8.field_0x4]
                     .field_0x50[kind]
                     .field_0x0[rank]) {
@@ -790,7 +794,7 @@ void ResultTask::ShowRank() {
                 break;
             }
             if (lbl_8057D6A0.field_0xA8.field_0x10 >=
-                fn_800CBAA4()
+                TGameDefaultParam::Instance()
                     ->field_0x10[lbl_8057D6A0.field_0xA8.field_0x4]
                     .field_0x50[kind]
                     .field_0x0[rank]) {
@@ -811,7 +815,7 @@ void ResultTask::ShowRank() {
  * is the whole seconds, with the bonus set to 0. The total, not below 0, goes to
  * lbl_8057D6A0.field_0xA8.field_0x10. */
 void ResultTask::ComputeTotal() {
-    UnkManager_80079808 *manager = fn_80079808();
+    UnkManager_80079808 *manager = UnkManager_80079808::Instance();
     lbl_8057D6A0.field_0xA8.field_0x10 = 0;
     m_timeBonus = 0;
 
@@ -855,7 +859,7 @@ void ResultTask::ComputeTotal() {
 
 bool fn_80202688(UnkManager_80117578 *manager, int mode) {
     fn_80177FA4(manager);
-    manager->field_0x0 = new ResultTask(fn_80046178()->m_levels[14], mode);
+    manager->field_0x0 = new ResultTask(UnkLayerManager_80046178::Instance()->GetLevel(14), mode);
     return true;
 }
 

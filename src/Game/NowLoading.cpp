@@ -9,6 +9,7 @@
 #include "Game/UnkSingleton_8000DCC0.h"
 #include "Game/UnkSoundManager_80053164.h"
 #include "Game/gcn.h"
+#include "Game/UnkTaskManager_8001C4F8.h"
 #include "rw/rwcore.h"
 
 using Sonicteam::System::CreateStatic;
@@ -81,17 +82,17 @@ void NowLoading::Update(float dt) {
             m_thread = NULL;
         }
         m_requests &= ~REQUEST_HIDE;
-        fn_801EB304(fn_8001C4F8(), 5)->m_flags &= ~4;
+        UnkTaskManager_8001C4F8::Instance()->GetLayer(5)->m_flags &= ~4;
         lbl_805EF948 = 0;
         lbl_8057D6A0.field_0xC.field_0x8 = 0;
         fn_801D51EC(UnkSoundManagerSingleton_80053164::Instance());
         m_flags |= 4;
     } else if (m_requests & REQUEST_SHOW) {
-        RwRaster *raster = fn_8000DCC0()->field_0x10;
+        RwRaster *raster = UnkSingleton_8000DCC0::Instance()->field_0x10;
         m_requests &= ~REQUEST_SHOW;
         m_shownStage = m_stage;
         fn_802E582C(Singleton<UnkManager_80117514, CreateStatic<UnkManager_80117514> >::Instance());
-        fn_801EB304(fn_8001C4F8(), 5)->m_flags |= 4;
+        UnkTaskManager_8001C4F8::Instance()->GetLayer(5)->m_flags |= 4;
         lbl_805EF948 = 1;
         lbl_8057D6A0.field_0xC.field_0x8 = 1;
         if (!lbl_8057D6A0.field_0xCC.field_0x58) {
@@ -102,16 +103,14 @@ void NowLoading::Update(float dt) {
     } else if (m_stage != m_shownStage && m_stage >= 0) {
         if (m_thread != NULL) {
             if (m_shownStage >= 0) {
-                Singleton<UnkObject_80208D4C, CreateStatic<UnkObject_80208D4C> >::Instance()
-                    ->Reset();
+                UnkObject_80208D4C::Instance()->Reset();
             }
             if (m_stage >= 0) {
                 /* Matching workaround: the stage title singleton is held in a local, so that
                  * m_stage is read again after the Instance() call as in the original (USA
                  * (GUPE8P) 0x802BEA2C); passed in the same expression, the compiler reuses the
                  * value it compared. Revisit if the original accessor is identified. */
-                UnkObject_80208D4C *title =
-                    Singleton<UnkObject_80208D4C, CreateStatic<UnkObject_80208D4C> >::Instance();
+                UnkObject_80208D4C *title = UnkObject_80208D4C::Instance();
                 title->Load(m_stage);
             }
             m_thread->m_stage = m_stage;
@@ -121,7 +120,7 @@ void NowLoading::Update(float dt) {
 }
 
 CNowLoadingThread::CNowLoadingThread(RwRaster *raster, int stage)
-    : Task(fn_801EB304(fn_8001C4F8(), 0)), m_stage(stage), field_0x34(0) {
+    : Task(UnkTaskManager_8001C4F8::Instance()->GetLayer(0)), m_stage(stage), field_0x34(0) {
     m_name = "NowLoadingThread";
     SetUpdateWhilePaused();
     m_camera = fn_80485A58();
@@ -129,7 +128,7 @@ CNowLoadingThread::CNowLoadingThread(RwRaster *raster, int stage)
     m_camera->frameBuffer = raster;
     m_lastDrawTime = fn_80051328();
     if (stage >= 0) {
-        Singleton<UnkObject_80208D4C, CreateStatic<UnkObject_80208D4C> >::Instance()->Load(m_stage);
+        UnkObject_80208D4C::Instance()->Load(m_stage);
     }
     field_0x30 = 1;
 }
@@ -140,9 +139,9 @@ CNowLoadingThread::~CNowLoadingThread() {
     }
     if (m_stage >= 0) {
         if (field_0x34 == 0) {
-            Singleton<UnkObject_80208D4C, CreateStatic<UnkObject_80208D4C> >::Instance()->Start();
+            UnkObject_80208D4C::Instance()->Start();
         } else {
-            Singleton<UnkObject_80208D4C, CreateStatic<UnkObject_80208D4C> >::Instance()->Reset();
+            UnkObject_80208D4C::Instance()->Reset();
         }
     }
     if (m_camera != NULL) {
@@ -180,8 +179,7 @@ bool CNowLoadingThread::fn_802BE528() {
                 Singleton<UnkObject_802BE4C0, CreateStatic<UnkObject_802BE4C0> >::Instance()
                     ->fn_802BE374();
             } else {
-                Singleton<UnkObject_80208D4C, CreateStatic<UnkObject_80208D4C> >::Instance()
-                    ->Update();
+                UnkObject_80208D4C::Instance()->Update();
             }
             RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, vertexAlpha);
             RwRenderStateSet(rwRENDERSTATEZTESTENABLE, zTest);

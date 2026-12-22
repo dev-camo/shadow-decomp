@@ -1,7 +1,6 @@
 /* TFogSet blends the active fog records for the stage. File name inferred
  * from the class name in RTTI. */
 #include "Game/TFogSet.h"
-#include "Game/Singleton.h"
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/TBlockManage.h"
 #include "Game/UnkSingleton_8000DCC0.h"
@@ -10,30 +9,28 @@
 #include <cstdint>
 #include <cstring>
 
-using Sonicteam::System::CreateStatic;
-
 const char *TFogSet::s_name = "TFogSet";
 
 TFogSet::TFogSet(Task *parent, int index) : Task(parent), field_0x2C(true) {
     m_name = s_name;
-    fn_8016A4C8()->Load();
+    UnkFogData_8016A4C8::Instance()->Load();
     field_0x28 = index;
-    fn_80485550(fn_8000DCC0()->field_0x0, 1.0f);
-    fn_8048560C(fn_8000DCC0()->field_0x0, 30000.0f);
-    UnkManager_8003A840 *manager = fn_8003A840();
+    fn_80485550(UnkSingleton_8000DCC0::Instance()->field_0x0, 1.0f);
+    fn_8048560C(UnkSingleton_8000DCC0::Instance()->field_0x0, 30000.0f);
+    UnkManager_8003A840 *manager = UnkManager_8003A840::Instance();
     manager->field_0x1809 = 0;
 }
 
 TFogSet::~TFogSet() {
-    fn_8016A4C8()->Unload();
+    UnkFogData_8016A4C8::Instance()->Unload();
     fn_8016A35C();
 }
 
 void TFogSet::Update(float) {
-    if (fn_8016A4C8()->m_state != 2) {
+    if (UnkFogData_8016A4C8::Instance()->m_state != 2) {
         return;
     }
-    if (fn_8016A4C8()->field_0x8 != 0) {
+    if (UnkFogData_8016A4C8::Instance()->field_0x8 != 0) {
         return;
     }
 
@@ -42,9 +39,9 @@ void TFogSet::Update(float) {
 
     int fogCount = 0;
     int count = 0;
-    float nearPlane = fn_8000DCC0()->field_0x0->nearPlane;
-    float farPlane = fn_8000DCC0()->field_0x0->farPlane;
-    float fogPlane = fn_8000DCC0()->field_0x0->fogPlane;
+    float nearPlane = UnkSingleton_8000DCC0::Instance()->field_0x0->nearPlane;
+    float farPlane = UnkSingleton_8000DCC0::Instance()->field_0x0->farPlane;
+    float fogPlane = UnkSingleton_8000DCC0::Instance()->field_0x0->fogPlane;
     /* Matching workaround: MWCC passes the four bytes as a native word. Explicit packing
      * and unpacking avoid aliasing in portable builds. On their own these operations shorten
      * Update by 16 bytes. Revisit if one typed form reproduces both word accesses. */
@@ -75,7 +72,7 @@ void TFogSet::Update(float) {
     int blue = color.blue;
     for (int i = 0; i < kFogRecordCount; i++) {
         if (active[i]) {
-            UnkFogRecord_8016A108 *record = &fn_8016A4C8()->m_data[i];
+            UnkFogRecord_8016A108 *record = &UnkFogData_8016A4C8::Instance()->m_data[i];
             nearSum += record->field_0x10;
             farSum += record->field_0x14;
             /* Type 1 records also contribute to the fog distance and colour. Every fog file on the
@@ -107,8 +104,8 @@ void TFogSet::Update(float) {
         if (nearPlane < 1.0f) {
             nearPlane = 1.0f;
         }
-        fn_80485550(fn_8000DCC0()->field_0x0, nearPlane);
-        fn_8048560C(fn_8000DCC0()->field_0x0, farPlane);
+        fn_80485550(UnkSingleton_8000DCC0::Instance()->field_0x0, nearPlane);
+        fn_8048560C(UnkSingleton_8000DCC0::Instance()->field_0x0, farPlane);
     }
 
     if (fogCount != 0) {
@@ -122,7 +119,7 @@ void TFogSet::Update(float) {
         fogColor.green = 0.98f * color.green + 0.02f * green;
         fogColor.blue = 0.98f * color.blue + 0.02f * blue;
         fogColor.alpha = 0;
-        RwCameraSetFogDistance(fn_8000DCC0()->field_0x0, fogPlane);
+        RwCameraSetFogDistance(UnkSingleton_8000DCC0::Instance()->field_0x0, fogPlane);
         /* The render state takes the colour's four bytes as one word. The GameCube driver's fog
          * colour setter (rw/fn_80497198.c) reads that word as alpha, red, green and blue from the
          * top byte down, so these red, green, blue and alpha bytes reach it as alpha, red, green
@@ -137,7 +134,7 @@ void TFogSet::Update(float) {
         RwRenderStateSet(rwRENDERSTATEFOGCOLOR, reinterpret_cast<void *>(std::uintptr_t(encoded)));
         RwRenderStateSet(rwRENDERSTATEFOGTYPE,
                          reinterpret_cast<void *>(std::uintptr_t(rwFOGTYPELINEAR)));
-        UnkManager_8003A840 *manager = fn_8003A840();
+        UnkManager_8003A840 *manager = UnkManager_8003A840::Instance();
         manager->field_0x1809 = 1;
         //! @bug Update and fn_8016A35C both copy the incoming low byte of r31.
         /* Matching workaround: the original never sets field_0x3. Clear it in portable
@@ -151,19 +148,9 @@ void TFogSet::Update(float) {
 #endif
         lbl_8057D6A0.field_0x0 = globalColor;
     } else {
-        UnkManager_8003A840 *manager = fn_8003A840();
+        UnkManager_8003A840 *manager = UnkManager_8003A840::Instance();
         manager->field_0x1809 = 0;
     }
-}
-
-/* The loader defines the cached pointer. The inlined Create call here supplies the object
- * and guard. In USA (GUPE8P) the pointer starts at 0x805EF250 and the guard at 0x805EF258. */
-UnkFogData_8016A4C8 *fn_8016A4C8() {
-    if (UnkFogData_8016A4C8::s_instance == 0) {
-        UnkFogData_8016A4C8::s_instance = CreateStatic<UnkFogData_8016A4C8>::Create();
-    }
-
-    return UnkFogData_8016A4C8::s_instance;
 }
 
 void TFogSet::fn_8016A3A4(u8 *active) {
@@ -199,7 +186,7 @@ void TFogSet::fn_8016A3A4(u8 *active) {
     memset(active, 0, kFogRecordCount);
     for (record = 0; record < kFogRecordCount; record++) {
         for (word = 0; word < 4; word++) {
-            if (mask[word] & fn_8016A4C8()->m_data[record].field_0x0[word]) {
+            if (mask[word] & UnkFogData_8016A4C8::Instance()->m_data[record].field_0x0[word]) {
                 active[record] = 1;
                 break;
             }
@@ -208,7 +195,7 @@ void TFogSet::fn_8016A3A4(u8 *active) {
 }
 
 void TFogSet::fn_8016A35C() {
-    UnkManager_8003A840 *manager = fn_8003A840();
+    UnkManager_8003A840 *manager = UnkManager_8003A840::Instance();
     manager->field_0x1809 = 0;
     //! @bug As in Update, the original leaves the fourth byte unset.
     UnkColor_8057D6A0 globalColor;

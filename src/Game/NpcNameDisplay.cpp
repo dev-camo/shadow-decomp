@@ -1,13 +1,13 @@
 /* NpcNameDisplay (file name inferred from the class name in RTTI). Definitions are in reverse
  * address order (deferred inlining emits functions last-defined first). */
 #include "Game/NpcNameDisplay.h"
-#include "Game/GetTaskGroup.h"
 #include "Game/TPjsCsd.h"
 #include "Game/Task.h"
 #include "Game/UnkFileManager_800371D8.h"
 #include "Game/Render.h"
 #include "Game/UnkManager_80014B90.h"
 #include "Game/TCsdSystem.h"
+#include "Game/UnkTaskManager_8001C4F8.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/shared_ptr.hpp"
@@ -22,12 +22,13 @@
 class NpcNameDisplay : public Task, public TPjsCsd {
   public:
     /* Constructs the task under parent, stores the instance, starts loading the project of
-     * character (StartLoad), creates a draw layer on fn_80046178()->m_levels[14] with a raw
-     * `this` draw callback and registers the task with the 0x80014B90 manager as "NpcName".
-     * Requires fn_80046178(), TCsdSystem::Instance() and fn_800371D8() to be live, the layer that
-     * fn_8004E24C returns to be non-null (the callback is stored through it without a check),
-     * and character to be 1 to 12 (fn_80204240). The draw callback reads m_state, which is set
-     * before the layer is created. */
+     * character (StartLoad), creates a draw layer on
+     * UnkLayerManager_80046178::Instance()->GetLevel(14) with a raw `this` draw callback and
+     * registers the task with the 0x80014B90 manager as "NpcName". Requires
+     * UnkLayerManager_80046178::Instance(), TCsdSystem::Instance() and
+     * UnkFileManager_800371D8::Instance() to be live, the layer that fn_8004E24C returns to be
+     * non-null (the callback is stored through it without a check), and character to be 1 to 12
+     * (fn_80204240). The draw callback reads m_state, which is set before the layer is created. */
     NpcNameDisplay(Task *parent, int character);
     /* Forgets the instance when it is this one and unregisters the task from the 0x80014B90
      * manager, then releases this task's reference to the layer. The layer's callback holds the
@@ -96,7 +97,7 @@ static UnkFileRequest_80045044 s_fileRequest; /* name inferred; USA 0x80583BA0 *
 
 bool fn_80204240(int character) {
     if (s_instance == 0) {
-        new NpcNameDisplay(fn_801EB304(fn_8001C4F8(), 3), character);
+        new NpcNameDisplay(UnkTaskManager_8001C4F8::Instance()->GetLayer(3), character);
         return true;
     }
     return false;
@@ -117,7 +118,7 @@ NpcNameDisplay::NpcNameDisplay(Task *parent, int character) : Task(parent) {
     m_state = 1;
     m_closing = false;
     StartLoad(character);
-    m_layer = fn_8004E24C(fn_80046178()->m_levels[14]);
+    m_layer = fn_8004E24C(UnkLayerManager_80046178::Instance()->GetLevel(14));
     m_layer->m_drawCallback = RenderDrawCallback(boost::bind(&NpcNameDisplay::OnDraw, this, _1));
     fn_8025D1C4(UnkManagerSingleton_80014B90::Instance(), this, 1, "NpcName");
 }
@@ -155,7 +156,7 @@ void NpcNameDisplay::StartLoad(int character) {
     s_fileRequest.field_0x8 = 0;
     s_fileRequest.userData = this;
     s_fileRequest.callback = OnLoadComplete;
-    fn_800371D8()->LoadAsync(&s_fileRequest, 1);
+    UnkFileManager_800371D8::Instance()->LoadAsync(&s_fileRequest, 1);
     m_state = 1;
 }
 

@@ -18,6 +18,8 @@
 #include "Game/fn_8003A840.h"
 #include "Game/fn_803560C8.h"
 #include "Game/fn_8040D608.h"
+#include "Game/UnkManager_80109D64.h"
+#include "Game/UnkTaskManager_8001C4F8.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 
@@ -95,17 +97,17 @@ TPauseManager::~TPauseManager() {}
  * stored and the next call tries again. */
 extern "C" void fn_801E3F24(void) {
     if (lbl_805EF9F4 == 0) {
-        lbl_805EF9F4 = new TPauseManager(fn_801EB304(fn_8001C4F8(), 0));
+        lbl_805EF9F4 = new TPauseManager(UnkTaskManager_8001C4F8::Instance()->GetLayer(0));
     }
 }
 
 extern "C" void fn_801E3EC4(TPauseManager *manager) {
     switch (manager->field_0x48) {
     case 1:
-        fn_801EB364(fn_8001C4F8());
+        UnkTaskManager_8001C4F8::Instance()->Pause();
         break;
     case 2:
-        fn_801EB358(fn_8001C4F8());
+        UnkTaskManager_8001C4F8::Instance()->Resume();
         break;
     }
     manager->field_0x48 = 0;
@@ -141,7 +143,7 @@ void TPauseManager::Update(float dt) {
         if (!fn_803560C8(1, field_0x50)) {
             fn_801E2EDC(this);
             field_0x30 = 1;
-            fn_80074470()->fn_80175EEC(3, true);
+            UnkManager_80074470::Instance()->fn_80175EEC(3, true);
         }
         break;
     case 0:
@@ -167,7 +169,7 @@ void TPauseManager::Update(float dt) {
         case 3:
             fn_801E2F28(this);
             fn_801E2EDC(this);
-            fn_80074470()->fn_80175EEC(7, true);
+            UnkManager_80074470::Instance()->fn_80175EEC(7, true);
             field_0x30 = 1;
             break;
         case 4:
@@ -234,7 +236,8 @@ void TPauseManager::Update(float dt) {
 }
 
 extern "C" void fn_801E3B40(TPauseManager *manager, u32 pad) {
-    if (fn_80074470()->field_0x8 == 3 && fn_80074470()->field_0xC == 0 && fn_80044E10() == 0 &&
+    if (UnkManager_80074470::Instance()->field_0x8 == 3 &&
+        UnkManager_80074470::Instance()->field_0xC == 0 && fn_80044E10() == 0 &&
         manager->field_0x30 != 0) {
         manager->field_0x54 =
             UnkObjectSingleton_80051734::Instance()->field_0x11C[1] == pad ? 1 : 0;
@@ -242,10 +245,10 @@ extern "C" void fn_801E3B40(TPauseManager *manager, u32 pad) {
 }
 
 extern "C" int fn_801E3A28(TPauseManager *manager) {
-    if (fn_80074470()->field_0x8 != 3) {
+    if (UnkManager_80074470::Instance()->field_0x8 != 3) {
         return -1;
     }
-    if (fn_80074470()->field_0xC != 0) {
+    if (UnkManager_80074470::Instance()->field_0xC != 0) {
         return -1;
     }
     if (fn_80044E10() != 0) {
@@ -282,18 +285,18 @@ extern "C" int fn_801E3404(TPauseManager *manager) {
     if (manager->field_0x4D == 0 ||
         !fn_802E5810(
             Singleton<UnkManager_80117514, CreateStatic<UnkManager_80117514> >::Instance()) ||
-        fn_80074470()->field_0x8 == 10) {
+        UnkManager_80074470::Instance()->field_0x8 == 10) {
         return 0;
     }
 
     /* Word 0 of field_0x34 must be 0 to 2: word 0 - 1 (raised to 0 only when negative) and word
      * 0 + 1 (lowered to 2 only when above it) index the record's field_0x1C unchecked at 0x801E36BC
-     * and 0x801E378C (USA). This record and those of the later fn_80176C3C calls are used without
+     * and 0x801E378C (USA). This record and those of the later FindRecord calls are used without
      * a null test (first at 0x801E36BC, 0x801E378C, 0x801E3944, 0x801E3814, 0x801E382C and
      * 0x801E38D4). The pad's word at 0x11C of
      * fn_80051734's object must be 0 to 5: it indexes the element array unchecked (first at
      * 0x801E3490). */
-    const UnkRecord_80176C3C *record = fn_80176C3C(fn_800B74B4(), -1);
+    const UnkRecord_80176C3C *record = UnkObject_800B74B4::Instance()->FindRecord(-1);
     u32 pad;
     if (manager->field_0x30 != 2) {
         pad = UnkObjectSingleton_80051734::Instance()->field_0x11C[1];
@@ -415,8 +418,8 @@ extern "C" int fn_801E3404(TPauseManager *manager) {
 
     if (lbl_8057D6A0.field_0xCC.field_0x0 == 1 && lbl_8057D6A0.field_0xA8.field_0x9 == 0 &&
         lbl_8057D6A0.field_0xCC.field_0x59 == 0 &&
-        (fn_80176C3C(fn_800B74B4(), -1)->field_0x8 & 0x10) == 0 &&
-        (fn_80176C3C(fn_800B74B4(), -1)->field_0x8 & 0x4) == 0 &&
+        (UnkObject_800B74B4::Instance()->FindRecord(-1)->field_0x8 & 0x10) == 0 &&
+        (UnkObject_800B74B4::Instance()->FindRecord(-1)->field_0x8 & 0x4) == 0 &&
         HasButtons(*UnkObjectSingleton_80051734::Instance(), pad, 0x10)) {
         if (lbl_8057D6A0.field_0x38.rom >= 6 || lbl_8057D6A0.field_0x38.rom < 3) {
             return 2;
@@ -426,19 +429,19 @@ extern "C" int fn_801E3404(TPauseManager *manager) {
     } else if (fn_80356260(1, pad)) {
         if (manager->field_0x34.field_0x0[1] == 0) {
             if (lbl_8057D6A0.field_0xA8.field_0x9 != 0 ||
-                (fn_80176C3C(fn_800B74B4(), -1)->field_0x8 & 0x10) != 0) {
+                (UnkObject_800B74B4::Instance()->FindRecord(-1)->field_0x8 & 0x10) != 0) {
                 return fn_801E333C(manager);
             }
 
             int selection = manager->field_0x34.field_0x0[0];
             boost::shared_ptr<Mission::Mission> mission =
-                fn_800740E4(fn_8006D6A8(), selection).lock();
+                fn_800740E4(UnkManager_8006D6A8::Instance(), selection).lock();
             if (selection == 1 && record->field_0x1C[selection][1] == -1) {
                 fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0xE005, 0, 0);
             } else if (selection != 1 && mission.get() != 0 && !mission->GetField0x14()) {
                 fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0xE005, 0, 0);
             } else {
-                fn_8006D6A8()->fn_8016DE3C(manager->field_0x34.field_0x0[0]);
+                UnkManager_8006D6A8::Instance()->fn_8016DE3C(manager->field_0x34.field_0x0[0]);
                 fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0xE003, 0, 0);
                 return fn_801E333C(manager);
             }
@@ -456,16 +459,16 @@ extern "C" int fn_801E333C(const TPauseManager *manager) {
     case 1:
         return 3;
     case 2: {
-        UnkManager_80074470 *stage = fn_80074470();
+        UnkManager_80074470 *stage = UnkManager_80074470::Instance();
         stage->field_0x10 = 2;
         if (lbl_8057D6A0.field_0xCC.field_0x59) {
             /* Entry 0 is used without a null test (0x801E33B8, USA). */
-            UnkObject_800BB74C *route = fn_800BB74C();
+            UnkObject_800BB74C *route = UnkObject_800BB74C::Instance();
             route->field_0x0.field_0x30.field_0x70 =
-                fn_80178B5C(fn_80079808(), 0)->field_0x20.field_0x0;
-            fn_80074470()->fn_80175EEC(10, true);
+                fn_80178B5C(UnkManager_80079808::Instance(), 0)->field_0x20.field_0x0;
+            UnkManager_80074470::Instance()->fn_80175EEC(10, true);
         } else {
-            fn_80074470()->fn_80175EEC(0x10, true);
+            UnkManager_80074470::Instance()->fn_80175EEC(0x10, true);
         }
         return 4;
     }
@@ -476,10 +479,11 @@ extern "C" int fn_801E333C(const TPauseManager *manager) {
 extern "C" void fn_801E32C4(TPauseManager *manager) {
     if (lbl_8057D6A0.field_0xCC.field_0x59 == 0) {
         /* The record is used without a null test (0x801E32FC, USA). */
-        const UnkRecord_80176C3C *record = fn_80176C3C(fn_800B74B4(), -1);
+        const UnkRecord_80176C3C *record = UnkObject_800B74B4::Instance()->FindRecord(-1);
         if (record->field_0x48 > 0) {
-            fn_801FABE4(fn_80109D64());
-            fn_801FAF00(fn_80109D64(), record->field_0x48, manager->field_0x34.field_0x0[0], 0, 0);
+            fn_801FABE4(UnkManager_80109D64::Instance());
+            fn_801FAF00(UnkManager_80109D64::Instance(), record->field_0x48,
+                        manager->field_0x34.field_0x0[0], 0, 0);
         }
     }
 }
@@ -500,7 +504,7 @@ extern "C" int fn_801E31E8(TPauseManager *manager) {
         fn_802E58B4(Singleton<UnkManager_80117514, CreateStatic<UnkManager_80117514> >::Instance(),
                     0x13, manager->field_0x50, 0)) {
     case 2:
-        fn_80074470()->fn_80175EEC(7, true);
+        UnkManager_80074470::Instance()->fn_80175EEC(7, true);
         return 1;
     case 1:
         return 2;
@@ -513,16 +517,16 @@ extern "C" int fn_801E3120(TPauseManager *manager) {
         fn_802E58B4(Singleton<UnkManager_80117514, CreateStatic<UnkManager_80117514> >::Instance(),
                     0x14, manager->field_0x50, 0)) {
     case 2: {
-        UnkManager_80074470 *stage = fn_80074470();
+        UnkManager_80074470 *stage = UnkManager_80074470::Instance();
         stage->field_0x10 = 2;
         if (lbl_8057D6A0.field_0xCC.field_0x59) {
             /* Entry 0 is used without a null test (0x801E3194, USA). */
-            UnkObject_800BB74C *route = fn_800BB74C();
+            UnkObject_800BB74C *route = UnkObject_800BB74C::Instance();
             route->field_0x0.field_0x30.field_0x70 =
-                fn_80178B5C(fn_80079808(), 0)->field_0x20.field_0x0;
-            fn_80074470()->fn_80175EEC(10, true);
+                fn_80178B5C(UnkManager_80079808::Instance(), 0)->field_0x20.field_0x0;
+            UnkManager_80074470::Instance()->fn_80175EEC(10, true);
         } else {
-            fn_80074470()->fn_80175EEC(0x10, true);
+            UnkManager_80074470::Instance()->fn_80175EEC(0x10, true);
         }
         return 1;
     }
@@ -548,20 +552,20 @@ extern "C" void fn_801E2F88(TPauseManager *manager) {
     /* Entry 0 is used without a null test: the address of its field_0x20 is formed at 0x801E2FBC
      * (USA) and fn_8016EF84 reads through it. */
     if (lbl_8057D6A0.field_0xA8.field_0xA == 0 &&
-        fn_8016EF84(&fn_80178B5C(fn_80079808(), 0)->field_0x20) > 0) {
+        fn_8016EF84(&fn_80178B5C(UnkManager_80079808::Instance(), 0)->field_0x20) > 0) {
         manager->field_0x3D = 1;
     } else {
         manager->field_0x3D = 0;
     }
 
     manager->field_0x34.field_0x0[1] = 0;
-    manager->field_0x34.field_0x0[0] = fn_8006D6A8()->field_0x20;
-    fn_801FABE4(fn_80109D64());
+    manager->field_0x34.field_0x0[0] = UnkManager_8006D6A8::Instance()->field_0x20;
+    fn_801FABE4(UnkManager_80109D64::Instance());
 
     /* Moves the selection off a mission icon without an entry. The record is used without a null
-     * test, and the selection from fn_8006D6A8's manager must be 0 to 2: it indexes the record's
+     * test, and the selection from UnkManager_8006D6A8 must be 0 to 2: it indexes the record's
      * field_0x1C unchecked at 0x801E3014 (USA). */
-    const UnkRecord_80176C3C *record = fn_80176C3C(fn_800B74B4(), -1);
+    const UnkRecord_80176C3C *record = UnkObject_800B74B4::Instance()->FindRecord(-1);
     int selection = manager->field_0x34.field_0x0[0];
     if (record->field_0x1C[selection][1] == -1) {
         switch (selection) {
@@ -575,20 +579,20 @@ extern "C" void fn_801E2F88(TPauseManager *manager) {
         }
     }
 
-    fn_801EB364(fn_8001C4F8());
+    UnkTaskManager_8001C4F8::Instance()->Pause();
     lbl_8057D6A0.field_0x84 = 1;
-    UnkManager_8003A840 *object = fn_8003A840();
+    UnkManager_8003A840 *object = UnkManager_8003A840::Instance();
     object->field_0x180A = 1;
     manager->field_0x3E = 0;
     manager->field_0x40 = 0.2f;
     fn_801D520C(UnkSoundManagerSingleton_80053164::Instance());
     manager->field_0x4C = 1;
-    fn_80074470()->fn_80175EEC(5, true);
+    UnkManager_80074470::Instance()->fn_80175EEC(5, true);
     lbl_8057D6A0.field_0xA8.field_0xD = 1;
 }
 
 extern "C" void fn_801E2F28(TPauseManager *manager) {
-    UnkManager_8003A840 *object = fn_8003A840();
+    UnkManager_8003A840 *object = UnkManager_8003A840::Instance();
     object->field_0x180A = 0;
     if (manager->field_0x4C) {
         fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0xE001, 0, 0);
@@ -608,7 +612,7 @@ extern "C" void fn_801E2E88(TPauseManager *manager) {
     manager->field_0x30 = 7;
     manager->field_0x48 = 1;
     fn_80203970(&lbl_8057D6A0.field_0xA8, true);
-    fn_80074470()->fn_80175EEC(5, true);
+    UnkManager_80074470::Instance()->fn_80175EEC(5, true);
 }
 
 extern "C" void fn_801E2E30(TPauseManager *manager) {
@@ -616,5 +620,5 @@ extern "C" void fn_801E2E30(TPauseManager *manager) {
     manager->field_0x30 = 1;
     manager->field_0x48 = 2;
     fn_80203970(&lbl_8057D6A0.field_0xA8, false);
-    fn_80074470()->fn_80175EEC(3, true);
+    UnkManager_80074470::Instance()->fn_80175EEC(3, true);
 }

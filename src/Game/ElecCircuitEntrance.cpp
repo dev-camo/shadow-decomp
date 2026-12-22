@@ -29,6 +29,7 @@
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/fn_801F8040.h"
+#include "Game/UnkTaskManager_8001C4F8.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/shared_ptr.hpp"
@@ -118,8 +119,8 @@ static void fn_801F888C(boost::shared_ptr<CharInfo> hit, void *arg) {
 
             hit->fn_801DC980(command);
 
-            if (fn_8016904C(fn_800CB69C(), context->m_owner->field_0x38) != 1) {
-                fn_801690D0(fn_800CB69C(), context->m_owner->field_0x38, 1);
+            if (fn_8016904C(UnkManager_800CB69C::Instance(), context->m_owner->field_0x38) != 1) {
+                fn_801690D0(UnkManager_800CB69C::Instance(), context->m_owner->field_0x38, 1);
             }
         }
     }
@@ -205,7 +206,7 @@ extern "C" void fn_801F7D7C(void) {}
 extern "C" void fn_801F7D78(void) {}
 
 void ElecCircuitEntrance::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    new ElecCircuitEntrance(fn_801EB304(fn_8001C4F8(), 11), owner);
+    new ElecCircuitEntrance(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), owner);
 }
 
 GadgetTypeInfo lbl_80542370 = {

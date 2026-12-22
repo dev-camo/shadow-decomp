@@ -10,14 +10,13 @@
 #include "Game/Gadget.h"
 #include "Game/GadgetModelInfo.h"
 #include "Game/GadgetTypeInfo.h"
-#include "Game/GetTaskGroup.h"
+#include "Game/UnkTaskGroup_801D0A78.h"
 #include "Game/UnkManager_80009548.h"
 #include "Game/UnkParamCursor_800CBC20.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/UnkSingleton_8000DCC0.h"
 #include "Game/UnkSoundHandle_801D3DC8.h"
 #include "Game/UnkSoundManager_80053164.h"
-#include "Game/UnkTaskGroup_801D0A78.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_random.h"
 #include "Game/fn_8040_vector_types.h"
@@ -103,7 +102,7 @@ extern "C" void fn_800D525C(void) {
 extern "C" void fn_800D5258(void) {}
 
 void RainEffect::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    new RainEffect(GetTaskGroup()->field_0x4, owner);
+    new RainEffect(UnkTaskGroup_801D0A78::Instance()->field_0x4, owner);
 }
 
 void RainEffect::UpdateBody(float dt) {
@@ -181,7 +180,7 @@ void RainEffect::UpdateModelMatrix() {
     const Fn8040Vector3 &modelPosition = matrixPosition + direction;
     fn_8040FA20(&matrix, modelPosition);
 
-    RwCamera *camera = fn_8000DCC0()->field_0x0;
+    RwCamera *camera = UnkSingleton_8000DCC0::Instance()->field_0x0;
 
     fn_8040B720(&matrix, 2.0f * (camera->viewWindow.x * distance),
                 2.0f * (camera->viewWindow.y * distance), 1.0f);

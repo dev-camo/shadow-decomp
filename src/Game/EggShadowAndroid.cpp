@@ -24,6 +24,8 @@
 #include "Game/fn_801A35AC.h"
 #include "Game/fn_8040_random.h"
 #include "Game/fn_8040_vector_types.h"
+#include "Game/UnkManager_80074194.h"
+#include "Game/UnkTaskManager_8001C4F8.h"
 
 using Effect::System::EffectElement;
 using SonicteamUSA::System::CharaColli::AttackCallbackParam;
@@ -312,7 +314,8 @@ bool EggShadowAndroid::fn_8019B40C(UnkEnemyDispEvent_8019B40C *event) {
 void EggShadowAndroid::fn_8029CE00() {
     field_0x328 = boost::shared_ptr<Weapon::LockonTarget>(new Weapon::LockonTarget());
     if (field_0x328) {
-        boost::weak_ptr<CharInfo> target = fn_800A8A7C(fn_80074194(), fn_8017C690(this));
+        boost::weak_ptr<CharInfo> target =
+            fn_800A8A7C(UnkManager_80074194::Instance(), fn_8017C690(this));
         if (!target.expired()) {
             boost::shared_ptr<CharInfo> character = target.lock();
             boost::shared_ptr<Player::PlayerBase> player =
@@ -414,7 +417,7 @@ int EggShadowAndroid::fn_80191A58() {
 
 void EggShadowAndroid::fn_8029C9BC() {
     if (field_0x2A4 == NULL) {
-        field_0x2A4 = new Belt(fn_801EB304(fn_8001C4F8(), 14), this, 5.0f);
+        field_0x2A4 = new Belt(UnkTaskManager_8001C4F8::Instance()->GetLayer(14), this, 5.0f);
     }
 }
 
@@ -521,5 +524,5 @@ extern "C" void fn_8029C24C() {
 }
 
 void EggShadowAndroid::EggShadowAndroidTask::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    new EggShadowAndroidTask(fn_801EB304(fn_8001C4F8(), 14), owner);
+    new EggShadowAndroidTask(UnkTaskManager_8001C4F8::Instance()->GetLayer(14), owner);
 }

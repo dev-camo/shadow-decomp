@@ -8,6 +8,7 @@
 #include "Game/GadgetTypeInfo.h"
 #include "Game/SharedConstants.h"
 #include "Game/fn_8006_resource_list.h"
+#include "Game/UnkTaskManager_8001C4F8.h"
 #include "layout_check.h"
 
 class ElecWakka : public Gadget {
@@ -95,7 +96,7 @@ extern "C" void fn_80231398(void) {
 extern "C" void fn_80231394(void) {}
 
 void ElecWakka::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    new ElecWakka(fn_801EB304(fn_8001C4F8(), 11), owner);
+    new ElecWakka(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), owner);
 }
 
 GadgetTypeInfo lbl_80547000 = {

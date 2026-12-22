@@ -24,6 +24,8 @@
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8000A950_near_zero.h"
 #include "Game/fn_8040_vector_types.h"
+#include "Game/UnkManager_8006D6A8.h"
+#include "Game/UnkTaskManager_8001C4F8.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/weak_ptr.hpp"
@@ -116,7 +118,7 @@ extern "C" void fn_8022440C(void) {
 extern "C" void fn_80224408(void) {}
 
 void DefenseSystem::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    new DefenseSystem(fn_801EB304(fn_8001C4F8(), 11), owner);
+    new DefenseSystem(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), owner);
 }
 
 void DefenseSystem::UpdateBody(float dt) {
@@ -130,11 +132,11 @@ void DefenseSystem::UpdateBody(float dt) {
         effect.field_0x54 = 1;
         fn_8015D93C(&effect);
 
-        fn_8016907C(fn_800CB69C(), m_comId, 1);
+        fn_8016907C(UnkManager_800CB69C::Instance(), m_comId, 1);
 
         {
             boost::shared_ptr<Mission::Mission> mission =
-                fn_800740E4(fn_8006D6A8(), s_breakModels->missionId).lock();
+                fn_800740E4(UnkManager_8006D6A8::Instance(), s_breakModels->missionId).lock();
 
             if (mission.get() != 0) {
                 mission->fn_8016B224(1, 0);

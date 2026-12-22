@@ -347,14 +347,14 @@ void UnkObject_8034808C::Show() {
  * fn_80457090. */
 void UnkObject_8034808C::Load() {
     UnkResourceManager_800122D4 *manager = UnkResourceManager_800122D4::Instance();
-    UnkManager_8003A840 *worlds = fn_8003A840();
+    UnkManager_8003A840 *worlds = UnkManager_8003A840::Instance();
     m_motion = fn_8041B908(manager->GetPackId(3, 5), 1);
     RpClump *clump = static_cast<RpClump *>(manager->GetData(3, 0x18));
     if (m_motion != 0 && clump != 0) {
         clump = fn_80457090(clump);
         fn_80038C84(clump);
         int index = fn_80169350(fn_80169364(clump));
-        SetClumpWorld(fn_800593D0(worlds, index), clump);
+        SetClumpWorld(worlds->GetWorld(index), clump);
         m_model = new Unk80015A7C(clump, m_motion);
         fn_80415808(m_motion, 0x6E, fn_80348404, &m_recoils[0]);
         fn_80415808(m_motion, 0x78, fn_80348404, &m_recoils[1]);

@@ -108,15 +108,14 @@ class Ring : public Gadget {
     /* Unless fn_800C9870 returns true for the owner, replaces the owner's state with a new
      * RingState of the rings (the old one is deleted by fn_800C9894); then destroys the rings. */
     virtual ~Ring();
-    /* State 0: when m_comId > 0, enters state 1, sets bit 0 of m_flags and clears the targets'
-     * bit 0; otherwise enters state 2 and clears bit 0 of m_flags. State 1: once the com id's
-     * entry in the manager of fn_800CB69C is 1, enters state 2, clears bit 0 of m_flags and sets
-     * the targets' bit 0. State 2, only while there are rings: each ring that is there runs
-     * UpdateSuspension(dt), adds 0.01 to its phase (once per update, not scaled by dt) and adds
-     * 0.05 times the sine of the new phase to its y rotation. When no ring is there, it passes
-     * itself to fn_8015A7C0 if m_params.ghost == 1 and to fn_8015A794 otherwise and sets Task flag
-     * 0x01; otherwise it runs CollectTouchedRings. The state changes take effect in the next
-     * update. */
+    /* State 0: when m_comId > 0, enters state 1, sets bit 0 of m_flags and clears the targets' bit
+     * 0; otherwise enters state 2 and clears bit 0 of m_flags. State 1: once the com id's entry in
+     * UnkManager_800CB69C is 1, enters state 2, clears bit 0 of m_flags and sets the targets' bit
+     * 0. State 2, only while there are rings: each ring that is there runs UpdateSuspension(dt),
+     * adds 0.01 to its phase (once per update, not scaled by dt) and adds 0.05 times the sine of
+     * the new phase to its y rotation. When no ring is there, it passes itself to fn_8015A7C0 if
+     * m_params.ghost == 1 and to fn_8015A794 otherwise and sets Task flag 0x01; otherwise it runs
+     * CollectTouchedRings. The state changes take effect in the next update. */
     virtual void UpdateBody(float dt);
     /* Reads the owner again. When m_params.num differs from m_count and is > 0, makes the rings
      * anew and places them; when it equals the count, places the existing rings again (if there

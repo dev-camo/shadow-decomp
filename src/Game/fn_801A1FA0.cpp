@@ -4,6 +4,7 @@
 #include "Game/Gadget.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/GunSoldierStateData.h"
+#include "Game/NpcManage.h"
 #include "Game/PlayerCommands.h"
 #include "Game/ResourceOneFile.h"
 #include "Game/SBkLarvaStateData.h"
@@ -11,6 +12,7 @@
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/UnkManager_8006F754.h"
 #include "Game/UnkManager_800CB69C.h"
+#include "Game/UnkOwnerManager_800C9B84.h"
 #include "Game/UnkResource_80012700.h"
 #include <cstring>
 
@@ -88,7 +90,7 @@ static inline int GetKindCategory(int kind) {
 void Unk801A2AF4::fn_801A27E4() {
     fn_801A2A68();
     for (int id = 0; id < 256; ++id) {
-        UnkGadgetOwner_800C9CD0 *owner = fn_800CB560(fn_800C9B84(), id);
+        UnkGadgetOwner_800C9CD0 *owner = fn_800CB560(UnkOwnerManager_800C9B84::Instance(), id);
         int count = 0;
         while (owner != 0) {
             unsigned short kind = fn_800C9D24(owner);
@@ -123,7 +125,7 @@ void Unk801A2AF4::fn_801A27E4() {
 void Unk801A2AF4::fn_801A2674() {
     m_counts.clear();
     for (int id = 0; id < 256; ++id) {
-        UnkGadgetOwner_800C9CD0 *owner = fn_800CB560(fn_800C9B84(), id);
+        UnkGadgetOwner_800C9CD0 *owner = fn_800CB560(UnkOwnerManager_800C9B84::Instance(), id);
         int count = 0;
         while (owner != 0) {
             unsigned short kind = fn_800C9D24(owner);
@@ -170,7 +172,7 @@ void Unk801A2AF4::fn_801A2574(unsigned int flags, int category) {
     ++m_current[category];
     if ((flags & 4) != 0) {
         ++m_byPlayer[category];
-        UnkManager_8006F754 *manager = fn_8006F754();
+        UnkManager_8006F754 *manager = UnkManager_8006F754::Instance();
         boost::weak_ptr<CharInfo> target = fn_8007488C(manager, fn_800747E0(manager));
         boost::shared_ptr<CharInfo> info = target.lock();
         if (info.get() != 0) {
@@ -200,7 +202,7 @@ void Unk801A2AF4::fn_801A23F4() {
         m_savedByPlayer[i] = m_byPlayer[i];
     }
     for (int id = 0; id < 256; ++id) {
-        UnkGadgetOwner_800C9CD0 *owner = fn_800CB560(fn_800C9B84(), id);
+        UnkGadgetOwner_800C9CD0 *owner = fn_800CB560(UnkOwnerManager_800C9B84::Instance(), id);
         while (owner != 0) {
             unsigned short kind = fn_800C9D24(owner);
             SetAdapterState *base = owner->m_adapterState;
@@ -229,7 +231,7 @@ void Unk801A2AF4::fn_801A22FC() {
         m_byPlayer[i] = m_savedByPlayer[i];
     }
     for (int id = 0; id < 256; ++id) {
-        UnkGadgetOwner_800C9CD0 *owner = fn_800CB560(fn_800C9B84(), id);
+        UnkGadgetOwner_800C9CD0 *owner = fn_800CB560(UnkOwnerManager_800C9B84::Instance(), id);
         while (owner != 0) {
             unsigned short kind = fn_800C9D24(owner);
             SetAdapterState *base = owner->m_adapterState;
@@ -271,7 +273,7 @@ void Unk801A2AF4::fn_801A2150(UnkGadgetOwner_800C9CD0 *owner, int category, unsi
         } else if ((flags & 1) != 0) {
             fn_801A2574(flags, category);
             if (--m_counts[id] <= 0) {
-                fn_8016907C(fn_800CB69C(), id, 1);
+                fn_8016907C(UnkManager_800CB69C::Instance(), id, 1);
             }
         }
     }

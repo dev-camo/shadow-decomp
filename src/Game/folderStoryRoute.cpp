@@ -118,7 +118,7 @@ void folderStoryRoute::fn_800BB7A4() {
     /* A constant of the function (inferred): the original passes the address of one read-only
      * word, which .sdata2 holds among this function's constants. */
     static const u32 dimmed = 0x828296FF;
-    UnkObject_800BB74C *object = fn_800BB74C();
+    UnkObject_800BB74C *object = UnkObject_800BB74C::Instance();
 
     for (int i = 0; i < 0x20; i++) {
         const RouteIcon *icon = &lbl_804B4738[i];
@@ -162,18 +162,6 @@ void folderStoryRoute::fn_800BB7A4() {
     }
 }
 
-/* Returns the object, constructing it on first use (placeholder name). Its code is between
- * fn_800BB3B4 and fn_800BB7A4, which a definition here gives; that it belongs to this file is
- * inferred from that and from the object's place in the file's .bss. */
-UnkObject_800BB74C *fn_800BB74C(void) {
-    if (lbl_805EE014 == 0) {
-        static UnkObject_800BB74C object;
-
-        lbl_805EE014 = &object;
-    }
-    return lbl_805EE014;
-}
-
 /* Colours the line nodes that the "StoryRoute" scene has: 0x5499DBC0 on the four corners when the
  * byte at 0x0 of the line's part of its record is non-zero or, for a line to a boss, when its
  * bit is set, otherwise 0x96969680. Then, for the object's used record numbers (field_0x4)
@@ -185,7 +173,7 @@ void folderStoryRoute::fn_800BB3B4() {
     static const u32 lit = 0x5499DBC0;
     static const u32 unlit = 0x96969680;
     static const u32 passed = 0xFFFFFFC0;
-    UnkObject_800BB74C *object = fn_800BB74C();
+    UnkObject_800BB74C *object = UnkObject_800BB74C::Instance();
 
     for (int i = 0; i < 0x37; i++) {
         const RouteLine *line = &lbl_804B4AE0[i];
@@ -230,12 +218,7 @@ void folderStoryRoute::fn_800BB3B4() {
             continue;
         }
 
-        /* Matching workaround: two statements stand for a lookup through the object
-         * (fn_800B74B4()->record(number), inferred): the original calls fn_800B74B4, discards the
-         * result and indexes the table. Its class is only declared (layout and size unknown), so
-         * it cannot have the member here. Revisit when UnkObject_800B74B4 is defined. */
-        fn_800B74B4();
-        int stage = lbl_804C4A18[number].field_0x0;
+        int stage = UnkObject_800B74B4::Instance()->GetRecord(number)->field_0x0;
 
         if (previous != -1) {
             char name[0x18];
@@ -257,12 +240,12 @@ void folderStoryRoute::fn_800BB3B4() {
 }
 
 /* Places the three markers of the "SRIcons" scene. For each of the three entries of the record at
- * index lbl_8057D6A0.field_0xA8.field_0x4 of lbl_804C4A18: when lbl_8057D6A0.field_0xA8.field_0x0
- * is 600 or more it hides the entry's icon and shadow nodes. Otherwise it takes the record that
- * the entry's first word numbers and, when bit 0x1 of that record's field_0x8 is set, the record
- * that the same entry of that record numbers; then it moves the icon node to the node named by
- * the record's field_0x0 as four digits, and the shadow node 2 further in both directions, when
- * the scene has that node.
+ * index lbl_8057D6A0.field_0xA8.field_0x4 of the stage table: when
+ * lbl_8057D6A0.field_0xA8.field_0x0 is 600 or more it hides the entry's icon and shadow nodes.
+ * Otherwise it takes the record that the entry's first word numbers and, when bit 0x1 of that
+ * record's field_0x8 is set, the record that the same entry of that record numbers; then it moves
+ * the icon node to the node named by the record's field_0x0 as four digits, and the shadow node 2
+ * further in both directions, when the scene has that node.
  *
  * Neither lookup checks its index, and nothing here ties field_0x0 to the record that field_0x4
  * selects. In the table, the entries' first words are record indices in the records at indices 5
@@ -273,32 +256,24 @@ void folderStoryRoute::fn_800BB3B4() {
 void folderStoryRoute::fn_800BAF94() {
     int current = lbl_8057D6A0.field_0xA8.field_0x4;
 
-    /* Matching workaround: here and twice below, a call of fn_800B74B4 whose result is unused and
-     * an indexing of the table stand for a lookup through the object
-     * (fn_800B74B4()->record(number), inferred), as in fn_800BB3B4. In the loop the original
-     * computes the marker's record address before the test of field_0x0, even when the entry's
-     * first word is -2 (as in stages 0 to 3 and 5, 610 to 618, 710 and 800 and up). The original
-     * tests the address of the record it will draw for null. Revisit when UnkObject_800B74B4 is
-     * defined. */
-    fn_800B74B4();
 #ifndef SHADOW_MATCHING
-    const int tableSize = static_cast<int>(sizeof(lbl_804C4A18) / sizeof(lbl_804C4A18[0]));
+    const int tableSize = static_cast<int>(sizeof(UnkObject_800B74B4::s_records) /
+                                           sizeof(UnkObject_800B74B4::s_records[0]));
     if (current < 0 || current >= tableSize) {
         return;
     }
 #endif
-    const UnkRecord_80176C3C *record = &lbl_804C4A18[current];
+    const UnkRecord_80176C3C *record = UnkObject_800B74B4::Instance()->GetRecord(current);
 
     for (int i = 0; i < 3; i++) {
         int next = record->field_0x1C[i][0];
 
-        fn_800B74B4();
-        //! @bug The original forms &lbl_804C4A18[next] before the >= 600 check, even when next
-        //! is -2 (indices 0 to 4 and 35 to 58 of lbl_804C4A18, forming an out-of-bounds pointer
-        //! before the table). Builds without SHADOW_MATCHING form target only on the < 600 branch
-        //! and bounds-check the table indices.
+        //! @bug The original takes the address of record next before the >= 600 check, even when
+        //! next is -2 (at indices 0 to 4 and 35 to 58 of the table), which forms a pointer before
+        //! the table. Builds without SHADOW_MATCHING take it only on the < 600 branch and check
+        //! the indices.
 #ifdef SHADOW_MATCHING
-        const UnkRecord_80176C3C *target = &lbl_804C4A18[next];
+        const UnkRecord_80176C3C *target = UnkObject_800B74B4::Instance()->GetRecord(next);
 #endif
 
         if (lbl_8057D6A0.field_0xA8.field_0x0 >= 600) {
@@ -312,17 +287,18 @@ void folderStoryRoute::fn_800BAF94() {
 #ifdef SHADOW_MATCHING
             if (target->field_0x8 & 1) {
                 next = target->field_0x1C[i][0];
-                fn_800B74B4();
-                target = &lbl_804C4A18[next];
+                target = UnkObject_800B74B4::Instance()->GetRecord(next);
             }
 #else
-            const UnkRecord_80176C3C *target =
-                (next >= 0 && next < tableSize) ? &lbl_804C4A18[next] : 0;
+            const UnkRecord_80176C3C *target = (next >= 0 && next < tableSize)
+                                                   ? UnkObject_800B74B4::Instance()->GetRecord(next)
+                                                   : 0;
 
             if (target != 0 && (target->field_0x8 & 1)) {
                 next = target->field_0x1C[i][0];
-                fn_800B74B4();
-                target = (next >= 0 && next < tableSize) ? &lbl_804C4A18[next] : 0;
+                target = (next >= 0 && next < tableSize)
+                             ? UnkObject_800B74B4::Instance()->GetRecord(next)
+                             : 0;
             }
 #endif
 

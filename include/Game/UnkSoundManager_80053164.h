@@ -12,12 +12,10 @@ class UnkSound_801D9888;
 class UnkSoundData_801D8890;
 struct UnkSoundEntry_801D852C;
 
-/* The audio manager returned by fn_80053164 (placeholder names: the original class and function
- * names are unknown). fn_80053164 constructs it on first use, registers its destructor and caches
- * its address in a static pointer (behaviour inferred). Its functions are defined in
- * Game/AudioManagerTask.cpp. Sound ids are grouped by their bits 12 to 15 (see
- * UnkSoundData_801D8890::fn_801D8498); group 0xE holds the system sounds. */
-class UnkSoundManager_80053164 {
+/* The audio manager (placeholder name after its accessor, USA (GUPE8P) 0x80053164; the class has no
+ * RTTI). Its functions are defined in Game/AudioManagerTask.cpp. Sound ids are grouped by their
+ * bits 12 to 15 (see UnkSoundData_801D8890::fn_801D8498); group 0xE holds the system sounds. */
+class UnkSoundManager_80053164 : public Sonicteam::System::Singleton<UnkSoundManager_80053164> {
   public:
     /* Clears field_0x0, field_0xC and field_0xD; the other members are set by fn_801D6858,
      * fn_801D6644 and fn_801D615C. */
@@ -53,35 +51,7 @@ class UnkSoundManager_80053164 {
 };
 CHECK_SIZEOF(UnkSoundManager_80053164, 0x1C);
 
-/* Other compilers use the generic Singleton so each caller sees the inline definition and
- * the template supplies s_instance. The specialization gets its storage from the original
- * .sbss object in the GameCube link. */
-#ifdef __MWERKS__
-/* Matching workaround: explicit class specialization of Singleton<UnkSoundManager_80053164,
- * CreateStatic<UnkSoundManager_80053164> > defined in the header with Instance() declared inline
- * and defined in Game/BulletCannon.cpp (USA (GUPE8P) 0x80053164; placeholder typedef). Evidence:
- * the original PoleHolder.o and DevilDoom.o .bss sections hold no copies of CreateStatic's statics
- * or destructor record, whereas the generic Singleton template instantiates CreateStatic at parse
- * time, adding 0x40 and 0x28 bytes there (pinned by ...bss.0) and breaking the USA SHA-1. The
- * whole class is specialized because MWCC rejects an explicit specialization of Instance() alone
- * and still instantiates the generic body from a member declaration. Revisit if the original
- * declaration form is recovered. */
-namespace Sonicteam {
-namespace System {
-template <> class Singleton<UnkSoundManager_80053164, CreateStatic<UnkSoundManager_80053164> > {
-  public:
-    static inline UnkSoundManager_80053164 *Instance();
-
-  private:
-    static UnkSoundManager_80053164 *s_instance;
-};
-} // namespace System
-} // namespace Sonicteam
-#endif
-
-typedef Sonicteam::System::Singleton<UnkSoundManager_80053164,
-                                     Sonicteam::System::CreateStatic<UnkSoundManager_80053164> >
-    UnkSoundManagerSingleton_80053164;
+typedef Sonicteam::System::Singleton<UnkSoundManager_80053164> UnkSoundManagerSingleton_80053164;
 
 extern "C" {
 /* Plays sound id at position, or renews the sound that owner already has (behaviour inferred; arg4
@@ -133,9 +103,9 @@ void fn_801D5118(UnkSoundManager_80053164 *manager);
 /* Passes name to fn_801D7E10 and ignores manager (behaviour from its body; the return type is
  * inferred). ActStageController's fn_801D3888 passes it ADX file names. */
 void fn_801D5138(UnkSoundManager_80053164 *manager, const char *name);
-/* Passes name to fn_801D7F2C and then, with the object that fn_800BB74C returns, to fn_801E4F70;
- * it ignores manager (behaviour from its body; the return type is inferred). ActStageController
- * passes it ADX file names, among them the stage's song. */
+/* Passes name to fn_801D7F2C and then, with UnkObject_800BB74C, to fn_801E4F70; it ignores manager
+ * (behaviour from its body; the return type is inferred). ActStageController passes it ADX file
+ * names, among them the stage's song. */
 void fn_801D524C(UnkSoundManager_80053164 *manager, const char *name);
 /* Each of the following passes its arguments to one virtual function of the object at manager's
  * word 0 when that word is not null, and does nothing otherwise (behaviour from their bodies; the

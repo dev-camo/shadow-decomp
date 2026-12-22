@@ -76,7 +76,7 @@ void UnkSwitchCounter_801660A0::fn_801658AC(u8 id, int delta) {
 
     counter->m_count += delta;
     if (counter->m_count >= counter->m_target) {
-        fn_801690D0(fn_800CB69C(), id, 1);
+        fn_801690D0(UnkManager_800CB69C::Instance(), id, 1);
     }
 }
 

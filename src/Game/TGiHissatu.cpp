@@ -36,7 +36,7 @@ TGiHissatu::TGiHissatu(Task *parent) : Task(parent) {
 #endif
 
     LoadProjects();
-    m_layer = fn_8004E24C(fn_80046178()->m_levels[14]);
+    m_layer = fn_8004E24C(UnkLayerManager_80046178::Instance()->GetLevel(14));
     m_layer->m_drawCallback = RenderDrawCallback(boost::bind(&TGiHissatu::OnDraw, this, _1));
 }
 
@@ -67,7 +67,7 @@ TGiHissatu::~TGiHissatu() {
  * the flag set. Each display is then updated (fn_8003FE2C). */
 void TGiHissatu::Update(float dt) {
     int i;
-    UnkEntry_80178B5C *entry = fn_80178B5C(fn_80079808(), 0);
+    UnkEntry_80178B5C *entry = fn_80178B5C(UnkManager_80079808::Instance(), 0);
 
     if (entry != 0) {
         for (i = 0; i < 2; i++) {

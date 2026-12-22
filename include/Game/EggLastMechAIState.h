@@ -63,8 +63,8 @@ class Event : public EggLastMechAIStateBase {
 };
 CHECK_SIZEOF(Event, 0x8);
 
-/* The first state. Holds the state machine until the manager that fn_80074470 returns reaches
- * step 3, then shows the boss's name card and changes to Event 0. */
+/* The first state. Holds the state machine until UnkManager_80074470 reaches step 3, then shows the
+ * boss's name card and changes to Event 0. */
 class Start : public EggLastMechAIStateBase {
   public:
     static Start *Instance();

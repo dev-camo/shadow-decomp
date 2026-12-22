@@ -17,12 +17,13 @@ namespace Switch {
 enum { TYPE_ON_OFF = 0, TYPE_ON_TOUCH = 1, TYPE_ON_ALWAYS = 2 };
 
 /* Switch::Switch (class name from RTTI; the gadget's descriptor is "SWITCH"): a switch made of
- * three models of resource 0xE1 that keeps its state in the entry of its com id in the manager of
- * fn_800CB69C (1 on, any other value off; inferred). OnTouch and OnRelease are the callbacks at
- * 0x10 and 0x1C of the first model. OnAttack is installed on that model's attack object
- * (fn_80161428(0)) only when the constructor's lock of it succeeds. When the model calls the two collision callbacks is not established here: their names follow
- * what their bodies do with the "type" parameter. Behaviour inferred; method and member names
- * marked "(name inferred)" are not original. */
+ * three models of resource 0xE1 that keeps its state in the entry of its com id in
+ * UnkManager_800CB69C (1 on, any other value off; inferred). OnTouch and OnRelease are the
+ * callbacks at 0x10 and 0x1C of the first model. OnAttack is installed on that model's attack
+ * object (fn_80161428(0)) only when the constructor's lock of it succeeds. When the model calls the
+ * two collision callbacks is not established here: their names follow what their bodies do with the
+ * "type" parameter. Behaviour inferred; method and member names marked "(name inferred)" are not
+ * original. */
 class Switch : public Gadget {
   public:
     Switch(Task *parent, UnkGadgetOwner_800C9CD0 *owner);

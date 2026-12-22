@@ -27,7 +27,7 @@ using Chao::CSD::RCPtr;
 
 /* The time display, drawn through a draw layer in its draw callback. The callback returns at once
  * while lbl_8057D6A0.field_0x148.field_0x0[0] is clear, and in one-player play also when entry 0 of
- * the fn_80079808() manager is null. Otherwise:
+ * UnkManager_80079808 is null. Otherwise:
  * - while lbl_8057D6A0.field_0x88.field_0x14 is positive, it processes the time in
  *   field_0x88.field_0x18: fn_8020114C colours m_numbers[4], updates the step state and pulse, and
  *   at a step asks for sound 0xE016 when field_0x14A is set. The time itself is drawn only while
@@ -44,17 +44,16 @@ using Chao::CSD::RCPtr;
  *   How it must be used (from what the functions check and what they do not):
  * - TGiScoreDisplay's constructor assumes that allocating this object succeeds: this object's
  *   constructor sets up the draw callback, so the display exists only through it.
- * - The constructor requires live fn_80046178() and, in two-player play, TCsdSystem::Instance()
- *   objects
- *   and a non-null draw layer from fn_8004E24C. It uses the new project and number displays
- *   without a null check (operator new is assumed to succeed) and checks the scene and node
- *   lookups.
+ * - The constructor requires live UnkLayerManager_80046178::Instance() and, in two-player play,
+ *   TCsdSystem::Instance() objects and a non-null draw layer from fn_8004E24C. It uses the new
+ *   project and number displays without a null check (operator new is assumed to succeed) and
+ *   checks the scene and node lookups.
  * - The draw callback holds the raw `this`: the layer must not draw after the object is
  *   destroyed, so nothing else may keep the layer drawing once m_layer is released.
  * - The draw callback reads lbl_8057D6A0.field_0xA8.field_0xA again on every call: the project
- *   exists only if the flag was set when the object was constructed, and the two-player branch
- *   uses it without a null check. In one-player play it requires a live fn_80079808() manager and
- *   checks entry 0.
+ *   exists only if the flag was set when the object was constructed, and the two-player branch uses
+ *   it without a null check. In one-player play it requires a live UnkManager_80079808::Instance()
+ *   manager and checks entry 0.
  * - The draw callback returns at once while lbl_8057D6A0.field_0x148.field_0x0[0] is clear, so a
  *   step is measured against the time of the last call that reached fn_8020114C, starting from the
  *   zero time that the constructor leaves in m_lastTime.
@@ -118,7 +117,7 @@ static inline void FormatTime(char *text, const UnkGameTime_801E45A4 &time) {
 }
 
 TGiScoreDisplayImpl::TGiScoreDisplayImpl() {
-    m_layer = fn_8004E24C(fn_80046178()->m_levels[21]);
+    m_layer = fn_8004E24C(UnkLayerManager_80046178::Instance()->GetLevel(21));
     m_layer->m_drawCallback =
         RenderDrawCallback(boost::bind(&TGiScoreDisplayImpl::OnDraw, this, _1));
 
@@ -239,7 +238,7 @@ void TGiScoreDisplayImpl::OnDraw(RednerDrawArgs &args) {
         m_project->fn_8036DAD4();
         m_project->Draw();
     } else {
-        UnkEntry_80178B5C *entry = fn_80178B5C(fn_80079808(), 0);
+        UnkEntry_80178B5C *entry = fn_80178B5C(UnkManager_80079808::Instance(), 0);
         if (entry == 0) {
             return;
         }

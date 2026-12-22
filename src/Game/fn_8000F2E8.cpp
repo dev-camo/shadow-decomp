@@ -34,7 +34,7 @@ Fn8040Vector2 *fn_8000F7BC(UnkManager_80009548 *manager, int index) {
 
 Fn8040Vector3 fn_8000F654(const Fn8040Vector3 &position, int index) {
     UnkManager_80009548 *manager = UnkManager_80009548::Instance();
-    UnkSingleton_8000DCC0 *singleton = fn_8000DCC0();
+    UnkSingleton_8000DCC0 *singleton = UnkSingleton_8000DCC0::Instance();
     Fn8040Matrix34 *matrix = fn_8000F808(manager, index);
     Fn8040Vector2 *viewAngles = fn_8000F7BC(manager, index);
     int screen = fn_80271D8C(singleton, index);

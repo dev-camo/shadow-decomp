@@ -1,10 +1,8 @@
-/* TBlockManage (class name from RTTI): loads a stage's block table, decides each frame which
- * blocks the position is inside, and has fn_8003A840's manager load and free their parts.
- * Definitions are in reverse address order (deferred inlining emits functions last-defined
- * first). */
+/* TBlockManage (class name from RTTI): loads a stage's block table, decides each frame which blocks
+ * the position is inside, and has UnkManager_8003A840 load and free their parts. Definitions are in
+ * reverse address order (deferred inlining emits functions last-defined first). */
 #include "Game/TBlockManage.h"
 #include "Game/HandleUser.h"
-#include "Game/Singleton.h"
 #include "Game/Task.h"
 #include "Game/UnkFileManager_800371D8.h"
 #include "Game/UnkManager_80009548.h"
@@ -56,7 +54,8 @@ void TBlockManage::fn_8003ACA8(const Fn8040Vector3 *position) {
 bool TBlockManage::fn_8003AC4C(const char *path) {
     fn_8003AB08();
     if (path != NULL) {
-        return fn_8003AB68(static_cast<UnkBlockFile_8003AB68 *>(fn_800371D8()->Load(path, NULL)));
+        return fn_8003AB68(static_cast<UnkBlockFile_8003AB68 *>(
+            UnkFileManager_800371D8::Instance()->Load(path, NULL)));
     }
     return true;
 }
@@ -83,7 +82,7 @@ bool TBlockManage::fn_8003AB68(UnkBlockFile_8003AB68 *data) {
      * check it: the name must leave room for itself twice plus 12 characters (unchecked). */
     char path[0x40];
     sprintf(path, "%s/%s_texCM.one", m_data->m_name, m_data->m_name);
-    fn_8003A840()->LoadBlockTextures(path, NULL);
+    UnkManager_8003A840::Instance()->LoadBlockTextures(path, NULL);
     return true;
 }
 
@@ -92,7 +91,7 @@ void TBlockManage::fn_8003AB08() {
         fn_80049B34(m_data);
         m_data = NULL;
     }
-    fn_8003A840()->FreeAll();
+    UnkManager_8003A840::Instance()->FreeAll();
     memset(&m_current, 0, offsetof(TBlockManage, field_0x978) - offsetof(TBlockManage, m_current));
     field_0x979 = 0;
 }
@@ -171,13 +170,6 @@ void TBlockManage::fn_8003A8AC() {
     }
 }
 
-UnkManager_8003A840 *fn_8003A840(void) {
-    if (lbl_805EDFBC == NULL) {
-        lbl_805EDFBC = Sonicteam::System::CreateStatic<UnkManager_8003A840>::Create();
-    }
-    return lbl_805EDFBC;
-}
-
 /* Requests the parts of the blocks the position is inside in either row and frees the loaded
  * parts of the others; field_0x828 lists the loaded blocks (ended by -1), field_0x978 says a
  * current block is still loading and field_0x979 that all current blocks are loaded. Not
@@ -200,12 +192,12 @@ void TBlockManage::fn_8003A6B4() {
         }
         if (needed) {
             if (field_0x588[i] == NULL) {
-                field_0x588[i] = fn_8003A840()->CreatePart(m_data, i);
+                field_0x588[i] = UnkManager_8003A840::Instance()->CreatePart(m_data, i);
             } else if (field_0x588[i]->m_state == 5) {
                 field_0x828[count++] = i;
             }
         } else if (field_0x588[i] != NULL && field_0x588[i]->m_state == 5) {
-            fn_8003A840()->FreePart(field_0x588[i]);
+            UnkManager_8003A840::Instance()->FreePart(field_0x588[i]);
             field_0x588[i] = NULL;
         }
         if (field_0x48[m_current][i] != 0) {

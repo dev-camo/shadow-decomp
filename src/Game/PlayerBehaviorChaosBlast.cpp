@@ -115,7 +115,7 @@ void ChaosBlast::Update(float dt) {
             m_radius = s_minRadius;
             m_timer = 0.0f;
             fn_8000D664(UnkManager_80009548::Instance(), 0, -1.0f, 2.0f, 15.0f);
-            fn_8016F0CC(&fn_80079808()->field_0x70C, 1, -10000);
+            fn_8016F0CC(&UnkManager_80079808::Instance()->field_0x70C, 1, -10000);
             m_state = 2;
         } else {
             /* Matching workaround: calls m_player.operator->() explicitly instead of

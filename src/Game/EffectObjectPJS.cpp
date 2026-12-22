@@ -32,7 +32,7 @@ EffectObjectPJS::EffectObjectPJS(System::UnkEffectElementData4 *definition,
     int slot = fn_80169364(m_clump);
     if (slot != 0) {
         int index = fn_80169350(slot);
-        m_world = fn_800593D0(fn_8003A840(), index);
+        m_world = UnkManager_8003A840::Instance()->GetWorld(index);
         if (m_world != 0) {
             SetClumpWorld(m_world, m_clump);
             m_inWorld = 1;
@@ -59,7 +59,7 @@ EffectObjectPJS::EffectObjectPJS(System::UnkEffectElementData4 *definition,
             std::sprintf(buf, "%" PRIxPTR, reinterpret_cast<std::uintptr_t>(m_clump));
 #endif
             m_key = std::string(buf);
-            fn_8010A458()->fn_801EB660(std::string(m_key), m_clump);
+            UnkRegistry_8010A458::Instance()->fn_801EB660(std::string(m_key), m_clump);
         }
     }
 }
@@ -72,7 +72,7 @@ EffectObjectPJS::~EffectObjectPJS() {
         }
     }
     if (field_0x128 != 0) {
-        fn_8010A458()->fn_801EB550(std::string(m_key));
+        UnkRegistry_8010A458::Instance()->fn_801EB550(std::string(m_key));
     }
 }
 

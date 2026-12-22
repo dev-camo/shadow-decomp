@@ -5,7 +5,7 @@
 #include "Game/StageCameraManager.h"
 #include "Game/AngleConversion.h"
 #include "Game/CharInfo.h"
-#include "Game/GetTaskGroup.h"
+#include "Game/UnkTaskGroup_801D0A78.h"
 #include "Game/PJSCameraTargetInfo.h"
 #include "Game/Player.h"
 #include "Game/PlayerManage.h"
@@ -20,6 +20,7 @@
 #include "Game/fn_801C88A8.h"
 #include "Game/fn_801CF36C.h"
 #include "Game/fn_801CF520.h"
+#include "Game/UnkManager_80074194.h"
 #include "boost/weak_ptr.hpp"
 #include <list>
 #include <vector>
@@ -33,9 +34,9 @@ using SonicteamUSA::System::Camera::CameraMode;
  * original class is unknown). m_state selects the camera: 0 the default (none of the others), 1 the
  * camera sources (the default source, a set-data entry or the external source; see
  * UnkCameraSources_801C9200), 2 the trigger in m_currentTrigger, 3 the external camera request in
- * front of m_requests, 4 the camera used while fn_80074470's running action is 9. SetState builds
- * the camera mode entry of the new state in m_entry. m_slot holds a second camera mode (mode 10)
- * that is activated while the active camera's mode is of another kind (the kinds are compared
+ * front of m_requests, 4 the camera used while UnkManager_80074470's running action is 9. SetState
+ * builds the camera mode entry of the new state in m_entry. m_slot holds a second camera mode (mode
+ * 10) that is activated while the active camera's mode is of another kind (the kinds are compared
  * through UnkSlot0) and released after a timeout. */
 class UnkStageCameraImpl_801CBB30 {
   public:
@@ -145,7 +146,7 @@ class UnkStageCameraImpl_801CBB30 {
     /* 0x801CB394, state 0: looks for a trigger and enters state 1 when there is none. dt is not
      * used. */
     void UpdateDefaultState(boost::shared_ptr<CharInfo> charInfo, float dt);
-    /* 0x801CB408: while fn_80074470's running action is 9, enters state 4 (setting bit 4 of
+    /* 0x801CB408: while UnkManager_80074470's running action is 9, enters state 4 (setting bit 4 of
      * m_flags) unless it is in state 4 already. Otherwise sets bits 1 and 3 of m_flags while bit
      * 0x3C of the target's bit set is set, bits 1 and 2 while the target's floats at 0x4C and 0x50
      * are not both near 0, and, outside state 4, bit 5 when neither holds any more and m_slot was
@@ -259,7 +260,8 @@ void UnkStageCameraImpl_801CBB30::AddRequest(boost::shared_ptr<ExternalCameraReq
 void UnkStageCameraImpl_801CBB30::RemoveRequest(boost::shared_ptr<ExternalCameraRequest> request) {
     m_requests.remove(request);
     if (m_requests.empty()) {
-        boost::shared_ptr<CharInfo> charInfo = fn_800A8C54(fn_80074194(), m_index).lock();
+        boost::shared_ptr<CharInfo> charInfo =
+            fn_800A8C54(UnkManager_80074194::Instance(), m_index).lock();
         if (charInfo) {
             if (!TryTriggers(charInfo, -1, false, request.get())) {
                 SetState(1, 0, request.get());
@@ -273,7 +275,7 @@ void UnkStageCameraImpl_801CBB30::RemoveRequest(boost::shared_ptr<ExternalCamera
 }
 
 void UnkStageCameraImpl_801CBB30::UpdateFlags() {
-    if (fn_80074470()->field_0x8 == 9) {
+    if (UnkManager_80074470::Instance()->field_0x8 == 9) {
         if (m_state != 4) {
             m_flags.Set(4);
             SetState(4, 0, 0);
@@ -783,7 +785,8 @@ StageCameraManager::StageCameraManager(Task *parent, int index)
     : Task(parent), m_impl(new UnkStageCameraImpl_801CBB30(index)), field_0x2C(0) {
     m_name = s_name;
     m_impl->m_owner = this;
-    m_impl->m_postProcess = new StageCameraPostProcess(GetTaskGroup()->field_0x4, this);
+    m_impl->m_postProcess =
+        new StageCameraPostProcess(UnkTaskGroup_801D0A78::Instance()->field_0x4, this);
     m_impl->m_postProcess->ResetTransparency();
     m_impl->m_target = fn_801C0B98(UnkManager_80009548::Instance(), index);
     m_impl->BuildTriggers();
@@ -798,7 +801,8 @@ StageCameraManager::~StageCameraManager() {
 }
 
 void StageCameraManager::Update(float dt) {
-    boost::shared_ptr<CharInfo> charInfo = fn_800A8C54(fn_80074194(), m_impl->m_index).lock();
+    boost::shared_ptr<CharInfo> charInfo =
+        fn_800A8C54(UnkManager_80074194::Instance(), m_impl->m_index).lock();
     if (!charInfo) {
         return;
     }

@@ -23,6 +23,7 @@
 #include "Game/fn_801C7A20.h"
 #include "Game/fn_8040CBF8.h"
 #include "Game/fn_8040_vector_types.h"
+#include "Game/UnkManager_80074194.h"
 #include "boost/scoped_ptr.hpp"
 #include "boost/shared_ptr.hpp"
 #include "rw/rwcore.h"
@@ -166,7 +167,7 @@ bool fn_801C4758(const UnkCameraModePoints_8000AA70 *points, const Fn8040Vector3
                  const Fn8040Vector2 *limit, int screen) {
     Fn8040Vector3 view(fn_8000F57C(points, position, screen));
 
-    RwCamera *camera = fn_8000DCC0()->field_0x0;
+    RwCamera *camera = UnkSingleton_8000DCC0::Instance()->field_0x0;
 
     if (-view.z > camera->nearPlane && fn_8000A980(view.x) < limit->x &&
         fn_8000A980(view.y) < limit->y) {
@@ -227,7 +228,7 @@ void UnkGeneralState_801C4594::fn_801C4344(SonicteamUSA::System::Camera::CameraR
                    fn_801C455C(field_0x74.field_0x18, view->field_0x18) &&
                    fn_8000AD08(&field_0x74.field_0x24, &view->field_0x24) &&
                    fn_801C4758(&field_0x74, &field_0xE8, &field_0x120,
-                               fn_80271D8C(fn_8000DCC0(), field_0x14))) {
+                               fn_80271D8C(UnkSingleton_8000DCC0::Instance(), field_0x14))) {
             entry->fn_8000EC44(0, 0);
         }
     }
@@ -791,8 +792,8 @@ void UnkGeneralState_801C4594::fn_801C2510(float dt) {
         fn_8040CD3C(&field_0x120, &step);
     }
     if (field_0xE0.Test(1) && field_0x130 < 0.0f) {
-        Fn8040Vector3 view(
-            fn_8000F57C(&field_0x74, &field_0xE8, fn_80271D8C(fn_8000DCC0(), field_0x14)));
+        Fn8040Vector3 view(fn_8000F57C(&field_0x74, &field_0xE8,
+                                       fn_80271D8C(UnkSingleton_8000DCC0::Instance(), field_0x14)));
         float scale = 0.0f;
 
         if (field_0x138.x < scale && field_0x138.y < scale) {
@@ -814,7 +815,7 @@ const Fn8040Vector2 &UnkCameraModePoints_8000AA70::fn_801C2508() const {
 
 void UnkGeneralState_801C4594::fn_801C21D8(float) {
     /* May be -1 in split mode 0; fn_8000F57C and fn_80272DB0 then use the full-screen scale. */
-    int screen = fn_80271D8C(fn_8000DCC0(), field_0x14);
+    int screen = fn_80271D8C(UnkSingleton_8000DCC0::Instance(), field_0x14);
     Fn8040Vector3 view(fn_8000F57C(&field_0x74, &field_0xE8, screen));
     Fn8040Vector2 limited(view.x, view.y);
 
@@ -822,7 +823,7 @@ void UnkGeneralState_801C4594::fn_801C21D8(float) {
         fn_8000A5D4(&field_0x74, &field_0x74.m_start, &field_0xE8);
         fn_8040CC5C(&limited);
     } else {
-        RwCamera *camera = fn_8000DCC0()->field_0x0;
+        RwCamera *camera = UnkSingleton_8000DCC0::Instance()->field_0x0;
 
         if (-view.z < camera->nearPlane) {
             fn_8000A5D4(&field_0x74, &field_0x74.m_start, &field_0xE8);
@@ -894,7 +895,8 @@ CameraMode *CameraModeGeneral::Create(const UnkCameraModeParams_8000EBB0 *params
 /* Updates the state when the player whose character info fn_800A8C54 returns for the word at 0xA0
  * still exists, and copies the state's points into the mode. */
 void CameraModeGeneral::UnkSlot1(SonicteamUSA::System::Camera::CameraRequest *, float arg1) {
-    boost::shared_ptr<CharInfo> character = fn_800A8C54(fn_80074194(), field_0xA0).lock();
+    boost::shared_ptr<CharInfo> character =
+        fn_800A8C54(UnkManager_80074194::Instance(), field_0xA0).lock();
     boost::shared_ptr<Player::Player> player =
         boost::static_pointer_cast<Player::Player>(character);
 

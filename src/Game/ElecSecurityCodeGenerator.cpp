@@ -11,6 +11,8 @@
 #include "Game/UnkOwnerSet_80260E48.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_vector_types.h"
+#include "Game/UnkManager_80074194.h"
+#include "Game/UnkTaskManager_8001C4F8.h"
 #include "boost/weak_ptr.hpp"
 
 const char *ElecSecurityCodeGenerator::s_name = "ElecSecurityCodeGenerator";
@@ -47,7 +49,7 @@ void ElecSecurityCodeGenerator::UpdateBody(float dt) {
     case 0:
         if (IsCharInfoInRange()) {
             boost::shared_ptr<CharInfo> nearest =
-                fn_800A8A7C(fn_80074194(), &m_charInfo->m_position).lock();
+                fn_800A8A7C(UnkManager_80074194::Instance(), &m_charInfo->m_position).lock();
             /* The second lookup must still return a live character. The original calls both
              * operator-> functions and operator- here. Naming the result of fn_8040CEE8
              * makes the compiler inline all three. */
@@ -63,7 +65,7 @@ void ElecSecurityCodeGenerator::UpdateBody(float dt) {
     case 1:
         if (m_codes.size() == 0) {
             if (s_ownerSet->RemoveOwner(m_owner) && m_comId != 0) {
-                fn_801690D0(fn_800CB69C(), m_comId, 1);
+                fn_801690D0(UnkManager_800CB69C::Instance(), m_comId, 1);
             }
 
             if (field_0x3C.get() != 0) {
@@ -150,7 +152,7 @@ void ElecSecurityCodeGenerator::UpdateModelMatrix() {
 
 bool ElecSecurityCodeGenerator::IsCharInfoInRange() {
     boost::shared_ptr<CharInfo> nearest =
-        fn_800A8A7C(fn_80074194(), &m_charInfo->m_position).lock();
+        fn_800A8A7C(UnkManager_80074194::Instance(), &m_charInfo->m_position).lock();
 
     if (nearest.get() != 0) {
         float rangeSquared = m_params.range * m_params.range;
@@ -175,7 +177,7 @@ extern "C" void fn_80157C04(void) {
 }
 
 void ElecSecurityCodeGenerator::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    new ElecSecurityCodeGenerator(fn_801EB304(fn_8001C4F8(), 11), owner);
+    new ElecSecurityCodeGenerator(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), owner);
 }
 
 static GadgetParamInfo s_paramInfo[] = {
