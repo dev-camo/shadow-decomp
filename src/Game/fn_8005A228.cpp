@@ -63,7 +63,7 @@ extern "C" UnkResult_80051B58 fn_8005B2F0(int arg0, const Vector3 *start, const 
         &segment, 3, arg0, fn_8005B5A0, reinterpret_cast<std::intptr_t>(&context));
     if (hits != 0) {
         UnkResult_80051B58 result(false);
-        for (UnkProbeIterator_80027374 it(hits->fn_8001EE04()); it != hits->fn_8001EDEC(); it++) {
+        for (UnkProbeIterator_80027374 it(hits->Begin()); it != hits->End(); it++) {
             CollisionResult *node = *it;
             UnkProbeHit_8001E9BC *hit = node->GetHit();
             result.field_0x0 = hit->GetPoint();
@@ -114,7 +114,7 @@ extern "C" UnkResult_80051B58 fn_8005AFE4(int arg0, const Vector3 *start, const 
         &segment, 3, arg0, fn_8005B5A0, reinterpret_cast<std::intptr_t>(&context));
     if (hits != 0) {
         UnkResult_80051B58 result(false);
-        for (UnkProbeIterator_80027374 it(hits->fn_8001EE04()); it != hits->fn_8001EDEC(); it++) {
+        for (UnkProbeIterator_80027374 it(hits->Begin()); it != hits->End(); it++) {
             CollisionResult *node = *it;
             UnkProbeHit_8001E9BC *hit = node->GetHit();
             result.field_0x0 = hit->GetPoint();
@@ -155,7 +155,7 @@ extern "C" UnkResult_80051B58 fn_8005A9D0(int arg0, const Vector3 *start, const 
                                                         reinterpret_cast<std::intptr_t>(&context));
     if (hits != 0) {
         UnkResult_80051B58 result(false);
-        for (UnkProbeIterator_80027374 it(hits->fn_8001EE04()); it != hits->fn_8001EDEC(); it++) {
+        for (UnkProbeIterator_80027374 it(hits->Begin()); it != hits->End(); it++) {
             CollisionResult *node = *it;
             UnkProbeHit_8001E9BC *hit = node->GetHit();
             boost::shared_ptr<CharInfo> hitCharInfo;

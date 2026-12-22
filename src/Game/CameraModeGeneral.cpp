@@ -523,7 +523,7 @@ bool UnkGeneralState_801C4594::fn_801C3534(const Vector3 &direction, const Vecto
     if (list.get() != NULL) {
         /* An iterator over the results is built from the first node but not used: start is the
          * whole motion from the centre. */
-        UnkProbeIterator_80027374 iterator(list->fn_8001EE04());
+        UnkProbeIterator_80027374 iterator(list->Begin());
 
         start = center + motion;
 
@@ -596,7 +596,7 @@ void UnkGeneralState_801C4594::fn_801C2DC8(float dt) {
          * through the list. */
         UnkProbeIterator_80027374 iterator;
 
-        iterator = list->fn_8001EE04();
+        iterator = list->Begin();
         UnkProbeHit_8001E9BC *hit = list.get()->first->GetHit();
         Vector3 hitPosition(hit->GetPoint());
         const Vector3 *normal = &hit->GetNormal();

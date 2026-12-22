@@ -418,8 +418,8 @@ void EggCannonBullet::Update(float dt) {
             ProbeWorldSingleton::Instance()->fn_80021934(&sphere, &motion, 3, probe->field_0x4, 0,
                                                          0, 0, 0));
         if (hits) {
-            for (UnkProbeIterator_80027374 iterator = hits->fn_8001EE04();
-                 iterator != hits->fn_8001EDEC(); iterator++) {
+            for (UnkProbeIterator_80027374 iterator = hits->Begin(); iterator != hits->End();
+                 iterator++) {
                 if (iterator.node->field_0xC->flags & 0x40018) {
                     continue;
                 }

@@ -67,7 +67,7 @@ Vector3 fn_8026F0BC(Vector3 *velocity, const Vector3 *motion, CollisionResultLis
     Vector3 result(*motion);
     UnkProbeIterator_80027374 iterator;
 
-    for (iterator = hits->fn_8001EE04(); iterator != hits->fn_8001EDEC(); iterator++) {
+    for (iterator = hits->Begin(); iterator != hits->End(); iterator++) {
         Vector3 normal(iterator.node->GetHit()->GetNormal());
         float motionAlong = Dot(result, normal);
         float velocityAlong = Dot(*velocity, normal);
@@ -91,7 +91,7 @@ Vector3 fn_8026EF38(CollisionResultList *hits) {
     Vector3 offset(lbl_805E07A0);
     Vector3 push(lbl_805E07A0);
 
-    for (iterator = hits->fn_8001EE04(); iterator != hits->fn_8001EDEC(); iterator++) {
+    for (iterator = hits->Begin(); iterator != hits->End(); iterator++) {
         UnkProbeHit_8001E9BC *hit = iterator.node->GetHit();
         const UnkProbeHitPart_8001E9E8 *part = &hit->m_info;
         Vector3 normal(hit->GetNormal());

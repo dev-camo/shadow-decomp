@@ -84,7 +84,7 @@ void LightColli::UpdateBody(float) {
         m_inside.clear();
     }
 
-    for (iterator = hits->fn_8001EE04(); iterator != hits->fn_8001EDEC(); iterator++) {
+    for (iterator = hits->Begin(); iterator != hits->End(); iterator++) {
         target = iterator.node->GetTarget();
 
         if (boost::shared_ptr<CharaColliBase> collider = target.lock()) {

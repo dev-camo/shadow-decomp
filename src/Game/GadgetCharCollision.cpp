@@ -75,11 +75,11 @@ extern "C" void fn_8015BDC4(GadgetCharCollision *target, int arg0, int arg1) {
 }
 
 extern "C" bool fn_8015BB28(GadgetCharCollision *target, CollisionResultList *hits) {
-    UnkProbeIterator_80027374 iterator(hits->fn_8001EE04());
+    UnkProbeIterator_80027374 iterator(hits->Begin());
     boost::weak_ptr<CharaColliBase> collider;
     boost::weak_ptr<CharInfo> ownerRef;
 
-    for (; iterator != hits->fn_8001EDEC(); ++iterator) {
+    for (; iterator != hits->End(); ++iterator) {
         collider = iterator.node->GetTarget();
         if (boost::shared_ptr<CharaColliBase> probe = collider.lock()) {
             ownerRef = WorldSingleton::Instance()->fn_800C4568(probe);

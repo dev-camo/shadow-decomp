@@ -119,7 +119,7 @@ void UnkBossCharaColliImpl_8017956C::Update(float arg) {
             Vector3 push(lbl_805E07A0);
             UnkProbeIterator_80027374 iterator;
 
-            for (iterator = hits->fn_8001EE04(); iterator != hits->fn_8001EDEC(); iterator++) {
+            for (iterator = hits->Begin(); iterator != hits->End(); iterator++) {
                 UnkProbeHit_8001E9BC *hit = iterator.node->GetHit();
                 if (hit != 0) {
                     Vector3 normal(hit->GetFaceNormal());

@@ -162,8 +162,7 @@ static bool SweepSphere(Vector3 *outNormal, u32 normalMask, u32 includeMask, u32
             pushSum.y = 0.0f;
             pushSum.z = 0.0f;
             float pushCount = 0.0f;
-            for (UnkProbeIterator_80027374 it(hits->fn_8001EE04()); it != hits->fn_8001EDEC();
-                 it++) {
+            for (UnkProbeIterator_80027374 it(hits->Begin()); it != hits->End(); it++) {
                 CollisionResult *node = it.node;
                 UnkProbeHit_8001E9BC *hit = node->GetHit();
                 bool stopped = false;
@@ -334,7 +333,7 @@ static Vector3 ResolveOverlap(const boost::shared_ptr<Player::PlayerBase> &playe
         CollisionResultList *hits = world->fn_80021CA4(
             &sphere, 1, 2, FilterCallback, reinterpret_cast<std::intptr_t>(&filter), &extraHits);
         if (hits != NULL) {
-            UnkProbeHit_8001E9BC *hit = hits->fn_8002735C()->GetHit();
+            UnkProbeHit_8001E9BC *hit = hits->GetFirst()->GetHit();
             if (hit->GetDistance() < radius) {
                 pos = hit->GetPoint() + hit->GetNormal() * pushRadius;
                 delete hits;
@@ -344,8 +343,7 @@ static Vector3 ResolveOverlap(const boost::shared_ptr<Player::PlayerBase> &playe
             delete hits;
         }
         bool done = true;
-        for (UnkProbeIterator_80027374 it(extraHits.fn_8001EE04()); it != extraHits.fn_8001EDEC();
-             it++) {
+        for (UnkProbeIterator_80027374 it(extraHits.Begin()); it != extraHits.End(); it++) {
             UnkProbeHit_8001E9BC *hit = it.node->GetHit();
             Line seg;
             seg.start = pos;
@@ -614,7 +612,7 @@ extern "C" bool fn_80097050(const Vector3 *position) {
     UnkSphere_80021C04 sphere(position, 15.0f);
     CollisionResultList *hits = probeWorld->fn_80021CA4(&sphere, 2, 0, NULL, 0, NULL);
     if (hits != NULL) {
-        for (UnkProbeIterator_80027374 it(hits->fn_8001EE04()); it != hits->fn_8001EDEC(); it++) {
+        for (UnkProbeIterator_80027374 it(hits->Begin()); it != hits->End(); it++) {
             boost::shared_ptr<CharaColliBase> base = it.node->GetTarget().lock();
             if (base) {
                 boost::shared_ptr<CharInfo> info = colliWorld->fn_800C4568(base).lock();
@@ -802,8 +800,7 @@ void PlayerCharaColliImpl::fn_80096008() {
         boost::shared_ptr<CharInfo> filterInfo = field_0x10.lock();
         field_0x8.reset();
 
-        for (UnkProbeIterator_80027374 it(hitList->fn_8001EE04()); it != hitList->fn_8001EDEC();
-             it++) {
+        for (UnkProbeIterator_80027374 it(hitList->Begin()); it != hitList->End(); it++) {
             boost::weak_ptr<CharaColliBase> colliWeak = it.node->GetTarget();
             boost::shared_ptr<CharInfo> info = world->fn_800C4568(colliWeak).lock();
             if (info && !m_player->field_0x254->fn_80095EC4(info)) {

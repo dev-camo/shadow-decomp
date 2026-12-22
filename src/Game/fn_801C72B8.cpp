@@ -93,7 +93,7 @@ bool fn_801C72B8(const Vector3 *from, const Vector3 *to, Vector3 *outPos, float 
         boost::shared_ptr<CollisionResultList> list(ProbeWorldSingleton::Instance()->fn_80021934(
             &sphere, &motion, 3, 13, 0, fn_801C7D20, 0, 0));
         if (list) {
-            UnkProbeIterator_80027374 firstIt(list->fn_8001EE04());
+            UnkProbeIterator_80027374 firstIt(list->Begin());
             UnkProbeHit_8001E9BC *firstHit = firstIt.node->GetHit();
             Vector3 firstPos = firstHit->GetPoint();
             const Vector3 *firstNormal = &firstHit->GetNormal();
@@ -107,8 +107,7 @@ bool fn_801C72B8(const Vector3 *from, const Vector3 *to, Vector3 *outPos, float 
             Vector3 pos = *from + motion;
             Vector3 pushSum(0.0f, 0.0f, 0.0f);
             float pushCount = 0.0f;
-            for (UnkProbeIterator_80027374 it(list->fn_8001EE04()); it != list->fn_8001EDEC();
-                 it++) {
+            for (UnkProbeIterator_80027374 it(list->Begin()); it != list->End(); it++) {
                 UnkProbeHit_8001E9BC *hit = it.node->GetHit();
                 Vector3 normal = hit->GetNormal();
                 pos += normal * 0.0002f;

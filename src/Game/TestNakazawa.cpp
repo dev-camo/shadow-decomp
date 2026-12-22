@@ -80,9 +80,9 @@ void TestNakazawa::Update(float dt) {
         CollisionResultList *hits =
             ProbeWorldSingleton::Instance()->fn_80021FE4(&probe, 1, 0, 0, 0);
         if (hits != 0) {
-            UnkProbeIterator_80027374 iterator(hits->fn_8001EE04());
+            UnkProbeIterator_80027374 iterator(hits->Begin());
 
-            while (iterator != hits->fn_8001EDEC()) {
+            while (iterator != hits->End()) {
                 CollisionResult *node = *iterator;
 
                 if (node != 0) {

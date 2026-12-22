@@ -42,8 +42,8 @@ void SetSeLoop::UpdateBody(float dt) {
     CollisionResultList *hits = m_probe->GetHits();
 
     if (hits != 0) {
-        for (UnkProbeIterator_80027374 iterator(hits->fn_8001EE04());
-             iterator != hits->fn_8001EDEC(); iterator++) {
+        for (UnkProbeIterator_80027374 iterator(hits->Begin()); iterator != hits->End();
+             iterator++) {
             boost::shared_ptr<CharInfo> charInfo =
                 WorldSingleton::Instance()->fn_800C4568(iterator.node->GetTarget()).lock();
 

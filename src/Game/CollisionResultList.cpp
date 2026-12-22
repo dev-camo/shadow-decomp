@@ -33,7 +33,7 @@ UnkProbeIterator_80027374 UnkProbeIterator_80027374::operator++(int) {
     return previous;
 }
 
-CollisionResult *CollisionResultList::fn_8002735C() {
+CollisionResult *CollisionResultList::GetFirst() {
     if ((first->m_flags >> 1) & 1) {
         return 0;
     }
@@ -183,8 +183,8 @@ static inline void InsertBefore(CollisionResultList *list, CollisionResult *at,
 
 void CollisionResultList::fn_80026EA0(CollisionResult *node) {
     UnkProbeIterator_80027374 it;
-    for (it = fn_8001EE04(); it != fn_8001EDEC(); it++) {
-        if (it.node->hit == 0 || node->hit->field_0x44 <= it.node->hit->field_0x44) {
+    for (it = Begin(); it != End(); it++) {
+        if (it.node->GetHit() == 0 || node->GetHit()->field_0x44 <= it.node->GetHit()->field_0x44) {
             InsertBefore(this, it.node, node);
             return;
         }
@@ -192,10 +192,11 @@ void CollisionResultList::fn_80026EA0(CollisionResult *node) {
     InsertBefore(this, it.node, node);
 }
 
-void CollisionResultList::fn_80026D8C(CollisionResult *node) {
+void CollisionResultList::InsertByDistance(CollisionResult *node) {
     UnkProbeIterator_80027374 it;
-    for (it = fn_8001EE04(); it != fn_8001EDEC(); it++) {
-        if (it.node->hit == 0 || node->hit->m_info.m_distance <= it.node->hit->m_info.m_distance) {
+    for (it = Begin(); it != End(); it++) {
+        if (it.node->GetHit() == 0 ||
+            node->GetHit()->m_info.m_distance <= it.node->GetHit()->m_info.m_distance) {
             InsertBefore(this, it.node, node);
             return;
         }
@@ -205,29 +206,29 @@ void CollisionResultList::fn_80026D8C(CollisionResult *node) {
 
 void CollisionResultList::fn_80026BF4(CollisionResult *node) {
     UnkProbeIterator_80027374 it;
-    for (it = fn_8001EE04(); it != fn_8001EDEC(); it++) {
-        if (node->hit->field_0x44 <= it.node->hit->field_0x44) {
+    for (it = Begin(); it != End(); it++) {
+        if (node->GetHit()->field_0x44 <= it.node->GetHit()->field_0x44) {
             InsertBefore(this, it.node, node);
             break;
         }
     }
-    if (it == fn_8001EDEC()) {
+    if (it == End()) {
         InsertBefore(this, it.node, node);
     } else {
         /* Start at the displaced node. Advance before deleting so the next link
          * still belongs to the result list when we read it. */
         UnkProbeIterator_80027374 current;
-        while (it != fn_8001EDEC()) {
+        while (it != End()) {
             current = it;
             it++;
-            if (node->hit->field_0x44 + 0.001f < current.node->hit->field_0x44) {
-                fn_80026AAC(current);
+            if (node->GetHit()->field_0x44 + 0.001f < current.node->GetHit()->field_0x44) {
+                Erase(current);
             }
         }
     }
 }
 
-void CollisionResultList::fn_80026BB4(CollisionResult *node) {
+void CollisionResultList::PushFront(CollisionResult *node) {
     node->prev = 0;
     node->next = first;
     //! @bug On a nonempty list this makes the old head's successor point back to the
@@ -241,7 +242,7 @@ void CollisionResultList::fn_80026BB4(CollisionResult *node) {
     m_count++;
 }
 
-void CollisionResultList::fn_80026B64(CollisionResult *node) {
+void CollisionResultList::PushBack(CollisionResult *node) {
     node->prev = end->prev;
     node->next = end;
     if (end->prev != 0) {
@@ -254,12 +255,12 @@ void CollisionResultList::fn_80026B64(CollisionResult *node) {
     m_count++;
 }
 
-void CollisionResultList::fn_80026B20(const UnkProbeIterator_80027374 &it, CollisionResult *node) {
+void CollisionResultList::Insert(const UnkProbeIterator_80027374 &it, CollisionResult *node) {
     CollisionResult *at = it.node;
     InsertBefore(this, at, node);
 }
 
-void CollisionResultList::fn_80026AAC(const UnkProbeIterator_80027374 &iterator) {
+void CollisionResultList::Erase(const UnkProbeIterator_80027374 &iterator) {
     CollisionResult *node = *iterator;
     if (node != 0) {
         if (node->prev == 0) {

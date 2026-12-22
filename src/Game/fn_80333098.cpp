@@ -148,8 +148,7 @@ static bool SweepSphere(Vector3 *outNormal, Vehicle::TVehicleBase *vehicle, Vect
             pushSum.y = 0.0f;
             pushSum.z = 0.0f;
             float pushCount = 0.0f;
-            for (UnkProbeIterator_80027374 it(hits->fn_8001EE04()); it != hits->fn_8001EDEC();
-                 it++) {
+            for (UnkProbeIterator_80027374 it(hits->Begin()); it != hits->End(); it++) {
                 CollisionResult *node = it.node;
                 UnkProbeHit_8001E9BC *hit = node->GetHit();
                 Vector3 hitNormal(hit->GetNormal());
@@ -269,7 +268,7 @@ static Vector3 ResolveOverlap(const Vector3 *position, const Vector3 &up, float 
         CollisionResultList *hits = world->fn_80021CA4(
             &sphere, 1, 2, FilterCallback, reinterpret_cast<std::intptr_t>(&filter), &extraHits);
         if (hits != NULL) {
-            UnkProbeHit_8001E9BC *hit = hits->fn_8002735C()->GetHit();
+            UnkProbeHit_8001E9BC *hit = hits->GetFirst()->GetHit();
             if (hit->GetDistance() < radius) {
                 pos = hit->GetPoint() + hit->GetNormal() * pushRadius;
                 delete hits;
@@ -279,8 +278,7 @@ static Vector3 ResolveOverlap(const Vector3 *position, const Vector3 &up, float 
             delete hits;
         }
         bool done = true;
-        for (UnkProbeIterator_80027374 it(extraHits.fn_8001EE04()); it != extraHits.fn_8001EDEC();
-             it++) {
+        for (UnkProbeIterator_80027374 it(extraHits.Begin()); it != extraHits.End(); it++) {
             UnkProbeHit_8001E9BC *hit = it.node->GetHit();
             Line seg;
             seg.start = pos;
