@@ -373,10 +373,10 @@ class EndAction : public IAction {
      * fn_80178778(fn_80177D14()). */
     ~EndAction();
 
-    /* Once fn_80044E10() == 1, waits for fn_8025D104(UnkManagerSingleton_80014B90::Instance(), 2)
-     * == false, fn_8004D4D4(TOneFileAsyncManagerSingleton::Instance()) == true, and
-     * lbl_805EE194 == 0, then counts down m_timer
-     * from 10 before requesting action 1 and unlocking stage action requests. */
+    /* While fn_80044E10() == 1, resets m_timer to 10 if
+     * fn_8025D104(UnkManagerSingleton_80014B90::Instance(), 2) returns true,
+     * TOneFileAsyncManager still has tasks or lbl_805EE194 is nonzero. Otherwise counts
+     * down to zero, requests action 1 and unlocks stage action requests. */
     virtual void fn_8017458C(); /* 0x80204950 */
 
     /* 0x4 */ u8 m_flag;   /* name inferred */
@@ -396,8 +396,6 @@ CHECK_SIZEOF(StageAction::IAction, 0x4);
 /* Forward declaration of the bullet manager defined in Game/BulletManagerTask.h. */
 struct UnkManager_800522A8;
 
-class TOneFileAsyncManager;
-
 extern "C" {
 /* Clears all active bullets via UnkBulletList_80058C60::Clear on manager's implementation (USA
  * (GUPE8P) 0x80058B38; requires manager to be non-null). */
@@ -405,9 +403,6 @@ void fn_80058B38(UnkManager_800522A8 *manager);
 /* Returns whether the stage-action readiness check passes (checks lbl_805EF320 and lbl_805EF318,
  * calling fn_8004CAF8 when both are non-null) (USA 0x80177CB8). */
 bool fn_80177CB8(void);
-/* Queries whether manager's list is empty (std::vector::empty at offset 0; USA 0x8004D4D4;
- * requires manager to be non-null). */
-bool fn_8004D4D4(TOneFileAsyncManager *manager);
 /* Returns the current StageManager, or null when there is none (USA 0x80177D14). */
 StageManager *fn_80177D14(void);
 /* Teardown callback invoked by StageAction::EndAction::~EndAction (USA 0x80178778; requires

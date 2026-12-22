@@ -37,7 +37,7 @@ EndAction::~EndAction() {
 void EndAction::fn_8017458C() {
     if (fn_80044E10() == 1) {
         if (fn_8025D104(UnkManagerSingleton_80014B90::Instance(), 2) ||
-            !fn_8004D4D4(TOneFileAsyncManagerSingleton::Instance()) || lbl_805EE194 != 0) {
+            !TOneFileAsyncManagerSingleton::Instance()->IsEmpty() || lbl_805EE194 != 0) {
             if (!m_flag) {
                 m_flag = 1;
             }

@@ -19,8 +19,8 @@
 #include "Game/TDestroyManager.h"
 #include "Game/TGameDefaultParam.h"
 #include "Game/TMovieManager.h"
-#include "Game/TOneFileAsyncManager.h"
 #include "Game/TPauseManager.h"
+#include "Game/TPerfomance.h"
 #include "Game/Task.h"
 #include "Game/TextureUVAnimManagerTask.h"
 #include "Game/Thread.h"
@@ -295,7 +295,7 @@ bool fn_801E1EB8(void) {
                                  Sonicteam::System::CreateStatic<UnkObject_80359424> >::Instance()
         ->DeleteFinished();
     fn_801E1BD4();
-    lbl_805EE1A8 = l_measuredFrameTime;
+    g_unclampedFrameTime = l_measuredFrameTime;
     Chao::CSD::fn_803649F8(l_frameTime);
 
     int frames = lbl_8057D6A0.field_0xC.field_0x0;

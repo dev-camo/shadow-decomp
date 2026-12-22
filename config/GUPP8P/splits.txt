@@ -481,7 +481,7 @@ Game/UnkMessageData_80049E1C.cpp:
 	.sbss2      start:0x805FC560 end:0x805FC570
 
 Game/UnkFile_8004CFB0.cpp:
-	.text       start:0x8004AC78 end:0x8004D344
+	.text       start:0x8004AC78 end:0x8004D424
 	.rodata     start:0x804ACC48 end:0x804ACD70
 	.data       start:0x8051E660 end:0x8051E728
 	.bss        start:0x80574C20 end:0x80574C38
@@ -490,10 +490,14 @@ Game/UnkFile_8004CFB0.cpp:
 	.sdata2     start:0x805F2D78 end:0x805F2D90
 
 Game/TOneFileAsyncManager.cpp:
-	.text       start:0x8004D344 end:0x8004DFF4
-	.ctors      start:0x804AAC88 end:0x804AAC8C
+	.text       start:0x8004D424 end:0x8004DF20
 	.rodata     start:0x804ACD70 end:0x804ACDE8
-	.sbss       start:0x805EF240 end:0x805EF268
+	.sbss       start:0x805EF240 end:0x805EF248
+
+Game/TPerfomance.cpp:
+	.text       start:0x8004DF20 end:0x8004DFF4
+	.ctors      start:0x804AAC88 end:0x804AAC8C
+	.sbss       start:0x805EF248 end:0x805EF268
 
 Game/Render.cpp:
 	.text       start:0x8004DFF4 end:0x8004E8A0

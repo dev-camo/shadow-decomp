@@ -82,7 +82,7 @@ extern "C" {
 /* Returns the index of the entry matching an upper-case copy of name (converting 'a'..'z' and
  * copying at most 0x2C characters), or -1 when the file is not loaded, name is null or no entry
  * matches (behaviour inferred from its body). */
-int fn_8004C910(UnkFile_8004CFB0 *file, const char *name);
+int fn_8004C910(const UnkFile_8004CFB0 *file, const char *name);
 /* Creates the clump stored in entry index of file and returns it (behaviour inferred). callback
  * and data go to the TOneFileAsync<RpClump> task it creates; with a callback it returns null
  * (behaviour from its body). */
@@ -107,10 +107,10 @@ RpDMorphAnimation *fn_8004ADB0(UnkFile_8004CFB0 *file, int index,
 /* Returns the index of the first entry of file, from entry start on, whose name contains
  * substring; -1 when the file is not loaded, substring is null or no such entry comes before an
  * entry that fn_8004CA28 does not return (behaviour from its body). */
-int fn_8004C850(UnkFile_8004CFB0 *file, const char *substring, int start);
+int fn_8004C850(const UnkFile_8004CFB0 *file, const char *substring, int start);
 /* Returns whether file is loaded: m_asyncBuf.ptr is not null or field_0x0 is not empty
  * (behaviour from its body). */
-bool fn_8004CAF8(UnkFile_8004CFB0 *file);
+bool fn_8004CAF8(const UnkFile_8004CFB0 *file);
 /* Synchronously opens and parses the archive called name into file. Returns true once the archive
  * is loaded (including when the same name is already loaded or name is null and a file is loaded),
  * or false while an asynchronous read is pending, when name is null and no file is loaded, when
