@@ -2,6 +2,7 @@
 #define GAME_UNKSOUNDMANAGERUSER_H
 
 #include "Game/UnkSoundManager_80053164.h"
+#include "layout_check.h"
 
 /* Matching workaround: this class stands for an original header that is not identified. The .bss of
  * the boss files that include it also holds the sound manager's static object and the record of its
@@ -16,5 +17,6 @@ class UnkSoundManagerUser {
         return UnkSoundManagerSingleton_80053164::Instance();
     }
 };
+CHECK_SIZEOF(UnkSoundManagerUser, 0x1);
 
 #endif

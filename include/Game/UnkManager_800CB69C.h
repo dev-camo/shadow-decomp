@@ -20,9 +20,9 @@ CHECK_SIZEOF(UnkEntry_80169310, 0x8);
  * 0x800CB69C; the class has no RTTI and the original function names are unknown. */
 class UnkManager_800CB69C : public Sonicteam::System::Singleton<UnkManager_800CB69C> {
   public:
-    /* Empty. That there is an inline constructor is inferred: CreateStatic's Create (0x800CB6D0)
+    /* Matching workaround: this empty constructor is inferred. CreateStatic's Create (0x800CB6D0)
      * constructs the object with no code, and without a constructor the compiler expands Create in
-     * the accessor. */
+     * the accessor. Revisit when a source for the original class is found. */
     UnkManager_800CB69C() {}
     /* Does nothing (0x800CB71C): the table is deleted by fn_80169258. */
     ~UnkManager_800CB69C() {}

@@ -46,9 +46,9 @@ namespace WarpHole {
  * WarpHole.h, so with the class in the header the pointer would be in SavePoint.cpp's. */
 class UnkWarpTable_80129504 : public Sonicteam::System::Singleton<UnkWarpTable_80129504> {
   public:
-    /* Empty. That there is an inline constructor is inferred: CreateStatic's Create (0x80129504)
+    /* Matching workaround: this empty constructor is inferred. CreateStatic's Create (0x80129504)
      * constructs the object with no code, and without a constructor the compiler expands Create in
-     * the accessor. */
+     * the accessor. Revisit when a source for the original class is found. */
     UnkWarpTable_80129504() {}
     /* Empty; the static instance registers it for destruction at exit. */
     ~UnkWarpTable_80129504() {}
