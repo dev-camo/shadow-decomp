@@ -4,14 +4,10 @@
  * Class name Player::PlayerCharaColliImpl is from the original RTTI/bind type name; internal
  * helper and static names (FilterCallback, SweepSphere, CheckGroundEffect, ResolveOverlap,
  * s_depeneMargin, s_edgeCliffThreshold) are inferred. Definitions are ordered in reverse address
- * order for MWCC -inline deferred.
- *
- * NonMatching residuals (89/91 USA, 90/92 Japan/PAL functions matched; .sdata2 constants verified
- * identical, 28/540 data bytes paired in report.json):
- * - ResolveOverlap: LICM does not hoist &filter (addi r27, r1, 0x90) before the 3-step loop
- *   (173 vs. 174 instructions, frame 0x100 vs. 0x110).
- * - SweepSphere: register swap r29/r30 (it.node vs. hit) and one addi r10, r1, 0x194 schedule
- *   difference (551/551 instructions). */
+ * order for MWCC -inline deferred. */
+
+/* Included first: this compiler emits a file's template functions in the order in which it read
+ * them, and the original has bind (USA 0x80099248) before the list's choose_insert (0x80099328). */
 #include "boost/bind.hpp"
 
 #include "Game/CharCommand.h"

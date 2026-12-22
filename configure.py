@@ -996,15 +996,7 @@ config.libs = [
             # and .sbss are 4 bytes shorter than the original's sizes, which include trailing
             # alignment padding. The same holds in Japan (GUPJ8P) and PAL (GUPP8P).
             Object(NonMatching, "Game/EggShadowAndroidAI.cpp", cflags=cflags_guarded),
-            # Three of the 256 functions differ in USA (GUPE8P), Japan (GUPJ8P) and PAL (GUPP8P).
-            # EggMecaCtrlUnit_Laser::fn_802A2830 is 0x68C bytes against the original's 0x688: the
-            # original expands the probe iterator's operator* and calls fn_800F8E88, where this
-            # build calls operator* and expands fn_800F8E88, and the locals sit 12 bytes lower.
-            # IronBall::fn_802A3490 is 0x144 against 0x148: the original keeps the two XZ vectors
-            # in other stack slots and lays out the zero-time early return separately. The two
-            # interpolations in FixLookCharCamera::fn_80291514 choose other float registers (10
-            # instructions).
-            Object(NonMatching, "Game/EggMecaCtrlUnit.cpp", cflags=cflags_guarded),
+            Object(Matching, "Game/EggMecaCtrlUnit.cpp", cflags=cflags_guarded),
             # In portable builds GET_ATK initializes the timer read by its first Update.
             Object(Matching, "Game/EggMecaModeCtrlUnit.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/fn_8004924C.cpp", cflags=cflags_game_cpp),
@@ -1779,9 +1771,7 @@ config.libs = [
             Object(Matching, "Game/AirWingCamera.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/AirWingModel.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_801B42E0.cpp", cflags=cflags_game_cpp),
-            # 26 of 28 functions match; ResolveOverlap and SweepSphere keep the residuals
-            # described at the top of the file.
-            Object(NonMatching, "Game/fn_80333098.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/fn_80333098.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_80334480.cpp", cflags=cflags_game_cpp),
             # NonMatching: of the eight original functions (with the weak_ptr assignment at USA
             # 0x80334D44 and the static initializer at 0x80334D9C), six match. fn_803349A0 differs
@@ -2585,21 +2575,7 @@ config.libs = [
             Object(Matching, "Game/TornadoCollision.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/CityChaosEmerald.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/Container.cpp", cflags=cflags_game_cpp),
-            # Relocatable comparison with the split original object, the same in USA (GUPE8P), Japan
-            # (GUPJ8P) and PAL (GUPP8P): 15 of its 17 functions have identical instruction words and
-            # relocation targets. The original's ProbeGround (USA 0x800F8D2C) calls the out-of-line
-            # copy of CollisionResult::fn_800F8E88 (0x800F8E88, 6 words), which undecompiled code at
-            # 0x801B9E54 and 0x802A2980 also calls; this build expands that inline function, so the
-            # copy is absent and ProbeGround is 88 words against 87: the call becomes five
-            # instructions, and one saved register fewer renumbers r28-r31. Positional: 47 of the 87
-            # paired words differ (no relocation target differs under equal words) and 1 build word
-            # is unpaired; aligned: 16 of 84 pairs differ, 3 words are only in the original and 4
-            # only in this build, and the original's call to the copy has no counterpart. A link
-            # with this object fails: the two callers of the copy have no definition. Data, compared
-            # object by object with the compiled copies that are absent from the original split set
-            # aside (41 weak functions and one local one, the data that only they use and the
-            # singletons' statics): every original object matches in bytes and relocation targets.
-            Object(NonMatching, "Game/ContainerBehavior.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/ContainerBehavior.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/Bomb.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/MissionClearCollision.cpp", cflags=cflags_game_cpp),
             # The data matches once the extra definitions of the compiled object are set aside for
@@ -2730,19 +2706,12 @@ config.libs = [
             Object(Matching, "Game/BulletManagerTask.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_800590F8.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BulletRing.cpp", cflags=cflags_game_cpp),
-            # Game/fn_8005A228.cpp (NonMatching; folds in Game/fn_8005A300.cpp).
-            # 31 of 34 original functions match in all regions. Register allocation around
-            # the hit loops differs in fn_8005A9D0 (24 of 276 words), fn_8005AFE4 (34 of 133)
-            # and fn_8005B2F0 (16 of 104). The iterator comparison keeps the end accessor
-            # call in all three. The data symbols retain placeholder names.
-            Object(NonMatching, "Game/fn_8005A228.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/fn_8005A228.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BulletBase.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BulletCannonBomb.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/BulletGun.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BulletHoming.cpp", cflags=cflags_game_cpp),
-            # Game/PlayerCharaColli.cpp (NonMatching; folds in Game/fn_80096B64.cpp).
-            # Only ResolveOverlap and SweepSphere still differ in the three regions.
-            Object(NonMatching, "Game/PlayerCharaColli.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/PlayerCharaColli.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/TGiHPGaugeBoss.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/TGiHdGage.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/TGiHissatu.cpp", cflags=cflags_guarded),
@@ -2935,9 +2904,7 @@ config.libs = [
             Object(Matching, "Game/ThrowObject.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BossRootTask.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerShadowSuper.cpp", cflags=cflags_guarded),
-            # Only Disk::Update differs. In a source link, seven instructions use different
-            # registers for the collision list, its first hit and the effect pointer.
-            Object(NonMatching, "Game/BlackDoomCtrlUnit.cpp", cflags=cflags_guarded),
+            Object(Matching, "Game/BlackDoomCtrlUnit.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/BlackDoomCtrlUnit_AlterEgo.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/BlackDoom.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BlackDoomModeCtrlUnit.cpp", cflags=cflags_guarded),
