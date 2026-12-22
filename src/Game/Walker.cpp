@@ -181,7 +181,7 @@ void Walker::OnCommand(CharCommand *command) {
     }
 }
 
-void Walker::fn_801B6348(const UnkProbeIterator_80027374 &hit) {}
+void Walker::fn_801B6348(UnkHitArgs_801B6348 &args) {}
 
 void Walker::SetPosition(const Vector3 *position, const UnkRotation3 *rotation) {
     TVehicleBase::SetPosition(position, rotation);

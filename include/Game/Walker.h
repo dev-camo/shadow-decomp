@@ -45,7 +45,7 @@ class Walker : public TVehicleBase {
     virtual void fn_801B634C();
     virtual void OnCommand(CharCommand *command);
     /* Does nothing. TVehicleBase's version is empty too, and this one does not call it. */
-    virtual void fn_801B6348(const UnkProbeIterator_80027374 &hit);
+    virtual void fn_801B6348(UnkHitArgs_801B6348 &args);
     virtual void Update(float dt);
     /* After TVehicleBase's: enters state 0, creates the attack probe and passes it with
      * fn_801AD700, fn_801AD6FC and fn_801AD61C as its callbacks to field_0xA4, plays sound

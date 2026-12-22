@@ -76,7 +76,7 @@ class AirSaucer : public TVehicleBase {
     /* When m_attack exists, the hit object has an attack object (fn_800C3ED4) and there is a
      * rider, passes the hit to fn_800C40C4 with m_attack; otherwise takes the hit as a crash with
      * damage 2 (fn_801AF7B8). */
-    virtual void fn_801B6348(const UnkProbeIterator_80027374 &hit);
+    virtual void fn_801B6348(UnkHitArgs_801B6348 &args);
     virtual void Update(float dt);
     /* After TVehicleBase's: replaces field_0x160 with sound 0x2043 and calls fn_801B115C. */
     virtual void fn_801B62C4(const boost::weak_ptr<CharInfo> &character);

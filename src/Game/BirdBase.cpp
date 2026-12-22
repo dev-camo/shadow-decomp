@@ -111,17 +111,16 @@ void BirdBase::OnCommand(CharCommand *command) {
     }
 }
 
-void BirdBase::fn_801B6348(const UnkProbeIterator_80027374 &hit) {
-    UnkProbeHit_8001E9BC *probeHit;
+void BirdBase::fn_801B6348(UnkHitArgs_801B6348 &args) {
     UnkWorld_80021B08 *world = WorldSingleton::Instance();
-    probeHit = hit.node->GetHit();
-    Vector3 normal(probeHit->GetNormal());
-    Vector3 point(probeHit->GetPoint());
+    UnkProbeHit_8001E9BC *hit = args.m_result->GetHit();
+    Vector3 normal(hit->GetNormal());
+    Vector3 point(hit->GetPoint());
 
-    if (field_0x10C.get() != 0 && fn_800C3ED4(world, hit.node)) {
+    if (field_0x10C.get() != 0 && fn_800C3ED4(world, args.m_result)) {
         /* The payload is the hit's normal, which fn_802CAB54 and fn_802CAAF8 read from
          * AttackCallbackParam::field_0x58 while this call runs. */
-        fn_800C40C4(world, field_0x10C, hit.node, &normal);
+        fn_800C40C4(world, field_0x10C, args.m_result, &normal);
     } else {
         fn_802CA9F8(m_params->field_0x50, &point, &normal);
     }

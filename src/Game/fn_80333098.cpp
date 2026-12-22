@@ -162,7 +162,9 @@ static bool SweepSphere(Vector3 *outNormal, Vehicle::TVehicleBase *vehicle, Vect
                     Vector3 perpendicular;
                     fn_8040F990(&along, &perpendicular, *motion, hitNormal);
                     if (vehicle != NULL) {
-                        vehicle->fn_801B6348(node);
+                        Vehicle::UnkHitArgs_801B6348 args;
+                        args.m_result = node;
+                        vehicle->fn_801B6348(args);
                     }
                     if (!IsNearZero(perpendicular) && Dot(perpendicular, *motion) <= 0.0f) {
                         motion->Clear();

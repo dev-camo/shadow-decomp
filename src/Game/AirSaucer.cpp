@@ -203,17 +203,16 @@ void AirSaucer::OnCommand(CharCommand *command) {
     }
 }
 
-void AirSaucer::fn_801B6348(const UnkProbeIterator_80027374 &hit) {
-    UnkProbeHit_8001E9BC *probeHit;
+void AirSaucer::fn_801B6348(UnkHitArgs_801B6348 &args) {
     UnkWorld_80021B08 *world = WorldSingleton::Instance();
-    probeHit = hit.node->GetHit();
-    Vector3 normal(probeHit->GetNormal());
-    Vector3 point(probeHit->GetPoint());
+    UnkProbeHit_8001E9BC *hit = args.m_result->GetHit();
+    Vector3 normal(hit->GetNormal());
+    Vector3 point(hit->GetPoint());
 
-    if (m_attack.get() != 0 && fn_800C3ED4(world, hit.node) && !fn_801B67C4().expired()) {
+    if (m_attack.get() != 0 && fn_800C3ED4(world, args.m_result) && !fn_801B67C4().expired()) {
         /* The payload is the hit's normal, which the saucer's callbacks (fn_801AF8E8,
          * fn_801AF940) read from AttackCallbackParam::field_0x58 while this call runs. */
-        fn_800C40C4(world, m_attack, hit.node, &normal);
+        fn_800C40C4(world, m_attack, args.m_result, &normal);
     } else {
         fn_801AF7B8(2.0f, &point, &normal);
     }
