@@ -18,7 +18,6 @@
 #include "Game/UnkManager_80078C88.h"
 #include "Game/UnkManager_80079808.h"
 #include "Game/fn_80027D5C.h"
-#include "Game/fn_8040C908.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
@@ -64,7 +63,7 @@ PlayerBase::PlayerBase(int arg0, UnkCharacterId character, const char *name)
     field_0x100.Clear();
     field_0x11C.SetIdentity();
     field_0x17C = up;
-    fn_8040C908(&field_0x188);
+    field_0x188.SetIdentity();
     field_0x198.SetIdentity();
     field_0x1C8 = field_0x17C;
     field_0x1D4 = field_0x188;

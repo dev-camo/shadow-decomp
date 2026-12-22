@@ -26,8 +26,7 @@ void Vector2::Normalize() {
     float length = Length();
 
     if (length < 1e-6f) {
-        x = lbl_805F1358.x;
-        y = lbl_805F1358.y;
+        *this = lbl_805F1358;
     } else {
         x /= length;
         y /= length;

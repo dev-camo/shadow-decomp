@@ -48,14 +48,6 @@ extern "C" {
  * the GravityChangeCollision gadget passes it to the box probe factory fn_800C7C34. */
 extern UnkRotation3 lbl_805E07B8;
 
-/* Four-component globals constructed by fn_8040CAF8.cpp. lbl_805E0790 = (0, 0, 0, 1)
- * is copied through fn_8007A34C at 0x801B0574 and 0x801B06B4; use as an identity rotation is
- * inferred. lbl_805E0780 is all zero; no reader was found in the original references. */
-extern Quat lbl_805E0780;
-extern Quat lbl_805E0790;
-
-/* Squared length of a 4-float vector. */
-float fn_8040CA84(const Quat *vector);
 /* Stores sin(angle) and cos(angle) through the two pointers. The E3 2005 prototype (G9SJ8P) calls
  * sin and cos directly in fn_8040D044, so this is probably an inline helper whose out-of-line copy
  * retail calls (inferred). */
@@ -99,17 +91,6 @@ float fn_8004924C(float from, float to, float a, float b);
  * math units, wherever they are defined. Their original names are unknown and the descriptions
  * are inferred from the code. A rotation vector holds the angles about the x, y and z axes; order
  * 0 to 2 selects the order in which they are applied. */
-/* Returns the rotation of the matrix as a quaternion. The quaternion is returned by value
- * (inferred): the reconstructed callers pass it straight to Quat's copy constructor or
- * assignment, fn_8024C290 (still assembly) passes its result slot straight to fn_80410204
- * (USA (GUPE8P) 0x8024C35C-0x8024C374), and with that form fn_8040EFA4 places the result
- * temporaries in the original's stack slots. */
-Quat fn_8040C55C(const Matrix34 *matrix);
-/* Returns the spherical interpolation from one quaternion to another by t, 0 to 1. The
- * quaternion is returned by value (inferred): its callers pass it straight on, and with that form
- * fn_8040EFA4, fn_8040F16C and Vehicle::AirSaucer's Update, fn_801B04AC and fn_801B05FC compile
- * to the original. */
-Quat fn_8040C3EC(const Quat *from, const Quat *to, float t);
 /* Wraps an angle in radians into the range -pi to pi (behaviour inferred). */
 float fn_8040E99C(float angle);
 /* Converts a rotation vector to a quaternion, and a quaternion to a rotation vector (behaviour

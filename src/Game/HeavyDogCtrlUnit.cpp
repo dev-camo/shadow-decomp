@@ -401,7 +401,7 @@ bool HeavyDogCtrlUnit_RocketLauncher::Update(float arg) {
         Matrix34 matrix;
         fn_80016370(&matrix, &fn_80415E70(m_heavyDogParam->field_0x3C, m_node)->matrix);
         Vector3 position(fn_8040FB08(&matrix));
-        UnkRotation3 rotation = fn_80410204(fn_8040C55C(&matrix), 0);
+        UnkRotation3 rotation = fn_80410204(Quat::FromMatrix(matrix), 0);
         fn_80016370(&matrix, &fn_80415E70(m_heavyDogParam->field_0x3C, 4010)->matrix);
         Vector3 away(position - fn_8040FB08(&matrix));
         away = away.Normalized() * 20.0f;

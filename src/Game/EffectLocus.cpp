@@ -247,7 +247,7 @@ void EffectLocus::fn_8042B938(float deltaTime) {
     } else {
         current = m_transform;
     }
-    currentRotation = fn_8040C55C(&current);
+    currentRotation = Quat::FromMatrix(current);
     float currentScaleX = std::sqrt(current.values[2][0] * current.values[2][0] +
                                     (current.values[0][0] * current.values[0][0] +
                                      current.values[1][0] * current.values[1][0]));
@@ -306,7 +306,7 @@ void EffectLocus::fn_8042B938(float deltaTime) {
                 m_head = unit;
             }
             float t = m_interval / m_accumulatedTime;
-            previousRotation = fn_8040C55C(previous);
+            previousRotation = Quat::FromMatrix(*previous);
             scale.x = std::sqrt(previous->values[2][0] * previous->values[2][0] +
                                 (previous->values[0][0] * previous->values[0][0] +
                                  previous->values[1][0] * previous->values[1][0]));
@@ -317,7 +317,7 @@ void EffectLocus::fn_8042B938(float deltaTime) {
                                 (previous->values[0][2] * previous->values[0][2] +
                                  previous->values[1][2] * previous->values[1][2]));
             unit->m_transform =
-                Matrix34::Rotation(fn_8040C3EC(&previousRotation, &currentRotation, t));
+                Matrix34::Rotation(Quat::Slerp(previousRotation, currentRotation, t));
             float previousWeight = 1.0f - t;
             unit->m_transform.values[0][3] =
                 previousWeight * previous->values[0][3] + t * current.values[0][3];

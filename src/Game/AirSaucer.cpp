@@ -36,8 +36,6 @@
 #include "Game/fn_80015D68.h"
 #include "Game/fn_8000A950_near_zero.h"
 #include "Game/fn_8006_resource_list.h"
-#include "Game/fn_8040C874.h"
-#include "Game/fn_8040C908.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 
@@ -95,8 +93,8 @@ AirSaucer::AirSaucer(int type) : TVehicleBase(type), m_model(0), field_0x118(0.0
     field_0xD0.fn_801B4DD0(this);
     field_0x18.Clear();
     fn_8040E970(&field_0x118);
-    fn_8040C908(&field_0x124);
-    fn_8040C908(&field_0x134);
+    field_0x124.SetIdentity();
+    field_0x134.SetIdentity();
     field_0x10C.Clear();
     field_0x154 = 0.0f;
     field_0xDC.Set(0.0f, 1.0f, 0.0f);
@@ -227,8 +225,8 @@ void AirSaucer::SetPosition(const Vector3 *position, const UnkRotation3 *rotatio
     field_0x18.Clear();
     field_0x64 = m_position;
     field_0x118 = m_rotation;
-    fn_8040C908(&field_0x124);
-    fn_8040C908(&field_0x134);
+    field_0x124.SetIdentity();
+    field_0x134.SetIdentity();
     field_0x148 = m_position + Vector3(0.0f, 5.0f, 0.0f);
     field_0x144.Set(6);
 }
@@ -351,7 +349,7 @@ void AirSaucer::Update(float dt) {
     Matrix34 matrix;
     matrix = lbl_805E0720;
 
-    Quat rotation(fn_8040CA10(&field_0x134, &field_0x124));
+    Quat rotation(field_0x134 * field_0x124);
     matrix.Rotate(rotation);
 
     /* Keep the saucer within 50 degrees of upright. */
@@ -359,7 +357,7 @@ void AirSaucer::Update(float dt) {
     float cosine = Dot(up, Vector3(0.0f, 1.0f, 0.0f));
     if (cosine < std::cos(DegreesToRadians(50.0f))) {
         float angle = std::acos(cosine);
-        rotation = fn_8040C3EC(&lbl_805E0790, &rotation, DegreesToRadians(50.0f) / angle);
+        rotation = Quat::Slerp(lbl_805E0790, rotation, DegreesToRadians(50.0f) / angle);
         matrix = lbl_805E0720;
         matrix.Rotate(rotation);
     }
@@ -614,12 +612,12 @@ void AirSaucer::fn_801B05FC(float dt) {
     if (cosine >= 0.9998f) {
         target = lbl_805E0790;
     } else {
-        target = fn_8040C874(&axis, fn_80015D68(cosine));
+        target = Quat::FromAxisAngle(axis, fn_80015D68(cosine));
     }
 
     float rate = 15.0f * dt;
     rate = Min(rate, 1.0f);
-    field_0x124 = fn_8040C3EC(&field_0x124, &target, rate);
+    field_0x124 = Quat::Slerp(field_0x124, target, rate);
 }
 
 void AirSaucer::fn_801B04AC(float dt) {
@@ -638,12 +636,12 @@ void AirSaucer::fn_801B04AC(float dt) {
     if (cosine >= 0.9998f) {
         target = lbl_805E0790;
     } else {
-        target = fn_8040C874(&axis, fn_80015D68(cosine));
+        target = Quat::FromAxisAngle(axis, fn_80015D68(cosine));
     }
 
     float rate = 7.5f * dt;
     rate = Min(rate, 1.0f);
-    field_0x134 = fn_8040C3EC(&field_0x134, &target, rate);
+    field_0x134 = Quat::Slerp(field_0x134, target, rate);
 }
 
 bool AirSaucer::fn_801B03A8(float dt) {

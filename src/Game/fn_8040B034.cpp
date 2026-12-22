@@ -297,7 +297,7 @@ Matrix34 Matrix34::LookAt(const Vector3 &eye, const Vector3 &up, const Vector3 &
 }
 
 Matrix34 Matrix34::Rotation(const Quat &rotation) {
-    float scale = 2.0f / fn_8040CA84(&rotation);
+    float scale = 2.0f / rotation.LengthSquared();
     float xs = rotation.x * scale;
     float ys = rotation.y * scale;
     float zs = rotation.z * scale;

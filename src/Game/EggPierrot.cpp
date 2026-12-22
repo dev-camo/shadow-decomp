@@ -26,8 +26,6 @@
 #include "Game/fn_801A1FA0.h"
 #include "Game/fn_801A4430.h"
 #include "Game/fn_8000A950_near_zero.h"
-#include "Game/fn_8040C908.h"
-#include "Game/fn_8040CAB4.h"
 #include "Game/fn_8040_random.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/UnkTaskManager_8001C4F8.h"
@@ -326,7 +324,7 @@ void PierrotBall::fn_8028B364() {
         Quat spin(axis.x, axis.y, axis.z, 0.0f);
         float dt = fn_8017C3B0(m_owner);
         current += spin * current * 0.5f * dt;
-        fn_8040C958(&current);
+        current.Normalize();
         field_0x4 = fn_80410204(current, 2);
         fn_8028AE94(center, field_0x4);
         break;

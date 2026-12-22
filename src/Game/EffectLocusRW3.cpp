@@ -6,7 +6,6 @@
 #include "Game/EffectSystemRW3.h"
 #include "Game/EffectCommandExec.h"
 #include "Game/UnkEffectFileData.h"
-#include "Game/fn_8040C874.h"
 
 namespace Effect {
 namespace RW3 {
@@ -171,7 +170,7 @@ void EffectLocusRW3::fn_80439B18() {
                 if (axis.Length() > 0.0001f) {
                     axis.Normalize();
                     float angle = std::acos(Dot(reference, direction));
-                    Quat rotation(fn_8040C874(&axis, angle));
+                    Quat rotation(Quat::FromAxisAngle(axis, angle));
                     matrix.Rotate(rotation);
                 }
             }

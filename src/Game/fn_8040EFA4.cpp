@@ -37,7 +37,7 @@ UnkRotation3 fn_8040F16C(const UnkRotation3 *from, const UnkRotation3 *to, int o
     Quat fromRotation(fn_804102F4(from, order));
     Quat toRotation(fn_804102F4(to, order));
 
-    return fn_80410204(fn_8040C3EC(&fromRotation, &toRotation, t), order);
+    return fn_80410204(Quat::Slerp(fromRotation, toRotation, t), order);
 }
 
 /* Interpolates a rotation matrix from one to another by t (0 to 1): the rotations through
@@ -49,10 +49,10 @@ Matrix34 fn_8040EFA4(const Matrix34 *from, const Matrix34 *to, float t) {
         return *to;
     } else {
         Matrix34 interpolated;
-        Quat fromRotation(fn_8040C55C(from));
-        Quat toRotation(fn_8040C55C(to));
+        Quat fromRotation(Quat::FromMatrix(*from));
+        Quat toRotation(Quat::FromMatrix(*to));
 
-        interpolated = Matrix34::Rotation(fn_8040C3EC(&fromRotation, &toRotation, t));
+        interpolated = Matrix34::Rotation(Quat::Slerp(fromRotation, toRotation, t));
 
         float fromWeight = 1.0f - t;
         interpolated.At(0, 3) = fromWeight * from->At(0, 3) + t * to->At(0, 3);
