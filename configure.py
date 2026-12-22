@@ -2170,6 +2170,13 @@ config.libs = [
             Object(Matching, "Game/NpcControlFlyType.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/GoalMission.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/EnemyMission.cpp", cflags=cflags_game_cpp),
+            # The path table has no .text address for category inference.
+            Object(
+                Matching,
+                "Game/FileList.cpp",
+                cflags=cflags_game_cpp,
+                progress_category=["game"],
+            ),
             Object(Matching, "Game/BasicMessage.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/CountMessage.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/Message.cpp", cflags=cflags_game_cpp),

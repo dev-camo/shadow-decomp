@@ -3659,6 +3659,12 @@ Game/EnemyMission.cpp:
 	.data       start:0x8053E490 end:0x8053E530
 	.sdata      start:0x805E8F20 end:0x805E8F38
 
+Game/FileList.cpp:
+	.rodata     start:0x804D31F8 end:0x804EB398
+	.data       start:0x8053E530 end:0x80541DA8
+	.bss        start:0x80583AF8 end:0x80583B68
+	.sdata2     start:0x805F6268 end:0x805F64A0
+
 Game/WeaponBlackSword.cpp:
 	.text       start:0x8005D8FC end:0x8005E014
 	.ctors      start:0x804A9C58 end:0x804A9C5C
