@@ -45,7 +45,7 @@ static u32 lbl_8053E1A8[4] = {0, 0, 0, 0};
 /* The bank that fn_801F2770 loads for kind 7, by the number it is given (taken to be a stage
  * number: the name is inferred); the list ends at -1. */
 struct UnkStageBank_8053E1B8 {
-    /* 0x0 */ int stage;
+    /* 0x0 */ s32 stage;
     /* 0x4 */ const char *path;
 };
 CHECK_SIZEOF(UnkStageBank_8053E1B8, 0x8);
@@ -211,7 +211,7 @@ bool AudioGCN::fn_801F2770(int kind, int stage) {
         break;
     case 7:
         for (int i = 0; lbl_8053E1B8[i].stage != -1; i++) {
-            if (lbl_8053E1B8[i].stage == stage) {
+            if (stage == lbl_8053E1B8[i].stage) {
                 loaded = fn_801F29D4(lbl_8053E1B8[i].path);
                 break;
             }

@@ -1041,8 +1041,7 @@ config.libs = [
             Object(NonMatching, "Game/fn_80171B38.cpp", cflags=cflags_game_cpp),
             # 8 of 9 functions match: fn_801720D8 differs in registers.
             Object(NonMatching, "Game/fn_80171FE0.cpp", cflags=cflags_game_cpp),
-            # 12 of 15 functions match: fn_80172930 and fn_801729F0 differ in code, fn_801726A0 in
-            # registers.
+            # 13 of 15 functions match: fn_80172930 differs in code, fn_801726A0 in registers.
             Object(NonMatching, "Game/fn_80172560.cpp", cflags=cflags_game_cpp),
             Object(NonMatching, "Game/TPjsEventActionManager.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/TPjsEventFolder.cpp", cflags=cflags_game_cpp),
@@ -1097,11 +1096,7 @@ config.libs = [
             # for the position and normal quantization tables. The table bytes match.
             Object(NonMatching, "rw/fn_804448B8.c", cflags=cflags_game_guarded),
             Object(Matching, "rw/fn_80445CF4.c", cflags=cflags_game_guarded),
-            # 14 of 15 functions match. fn_804472AC keeps flags and maxInterpKeyFrameSize in
-            # r26 and r27 instead of r27 and r31 around the free-list allocation: 7 words differ,
-            # and the prologue and epilogue call _savegpr_26 and _restgpr_26 instead of
-            # _savegpr_27 and _restgpr_27, in each region.
-            Object(NonMatching, "rw/fn_80446A04.c", cflags=cflags_game),
+            Object(Matching, "rw/fn_80446A04.c", cflags=cflags_game),
             Object(Matching, "rw/fn_80447598.c", cflags=cflags_game),
             Object(Matching, "rw/fn_804485BC.c", cflags=cflags_game),
             Object(Matching, "rw/fn_80448CB0.c", cflags=cflags_game),
@@ -1494,10 +1489,9 @@ config.libs = [
             Object(Matching, "Game/FlyTypeExecuter.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/DoomsEyeMotion.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/WakeupByRangeEventArgs.cpp", cflags=cflags_game_cpp),
-            # LightColli and LightColliMasterTask. 198 of 204 instruction bodies match in USA, Japan
+            # LightColli and LightColliMasterTask. 199 of 204 instruction bodies match in USA, Japan
             # and PAL. Four of those still call helpers under different names (five calls). The
-            # differences are in the parameter-label callback at USA 0x801EEB2C (22 of 109 words,
-            # two registers exchanged), UpdateBody (1 paired-differing, 2 original-only and 2
+            # differences are in UpdateBody (1 paired-differing, 2 original-only and 2
             # candidate-only words of 187; one load scheduled earlier in the original), the three
             # __find_or_insert copies (5, 5 and 2 paired words, 2 original-only and 1 candidate-only
             # each) and the std::less<weak_ptr<CharInfo> > copy (4 original-only words to convert a
@@ -3006,17 +3000,15 @@ config.libs = [
             Object(Matching, "Game/BossRender.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BossTarget.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BossAfterCtrl.cpp", cflags=cflags_game_cpp),
-            # 19 of the 25 functions are identical in USA, Japan and PAL. Four differ only in the
+            # 20 of the 25 functions are identical in USA, Japan and PAL. Four differ only in the
             # order in which fn_8043F41C's arguments are set up, with the same instructions:
             # fn_801F1F60 (one instruction at another place) and fn_801F214C, fn_801F25E8 and
             # fn_801F266C (two each); they match when the library declares the status parameter as
             # u8, which costs the library's own fn_8043F41C three words. fn_801F2298 copies its
             # value to another register on entry (3 paired-differing words and 1 candidate-only word
-            # of 26). fn_801F2770 lacks the original's second load of the table entry's stage at the
-            # start of the loop body (1 original-only word of 153, and 13 branches whose
-            # displacements span it). The candidate also emits weak copies of IAudio's destructor,
-            # three empty functions and vtable, and the file manager's accessor and statics, which
-            # the original's linker discarded. Data: the bytes and relocations agree and the named
+            # of 26). The candidate also emits weak copies of IAudio's destructor, three empty
+            # functions and vtable, and the file manager's accessor and statics, which the
+            # original's linker discarded. Data: the bytes and relocations agree and the named
             # objects sit at the original's offsets in all regions; the original's .rodata and
             # .sdata2 end in 1 and 4 alignment padding bytes that the candidate lacks, the
             # candidate's .data is 0x6C bytes larger (the discarded vtable) and its .sdata2 is
