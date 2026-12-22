@@ -141,7 +141,7 @@ bool PathImpl::fn_800ACB90() {
             return false;
         }
         SonicteamUSA::System::UnkJointPathList_80019910 *joints =
-            fn_80016BB4(&m_path, s_jointSearchDist, 1, 0);
+            m_path.fn_80016BB4(s_jointSearchDist, 1, 0);
         if (joints != 0) {
             SonicteamUSA::System::JointPathData *chosen = fn_800AC47C(joints, true);
             if (chosen != 0) {

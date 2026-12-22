@@ -612,7 +612,8 @@ config.libs = [
             Object(Matching, "Game/fn_8001102C.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_800115DC.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_80015B60.cpp", cflags=cflags_game_cpp),
-            Object(NonMatching, "Game/fn_80016478.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/PathCtrl.cpp", cflags=cflags_game_cpp),
+            Object(NonMatching, "Game/fn_80018F1C.cpp", cflags=cflags_game_cpp),
             Object(
                 Matching,
                 "Game/fn_8040D0AC.cpp",

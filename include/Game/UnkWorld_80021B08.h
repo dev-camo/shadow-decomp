@@ -326,7 +326,10 @@ bool fn_800245C8(const RwV3d *offset, RwV3d *motion, float *distance, float radi
  * axis, returning whether it does (the RwV3d counterpart of fn_800259C0; behaviour from its body). */
 bool fn_80025E2C(const RwV3d *point, const RwV3d *motion, const RwV3d *axis, RwV3d *result);
 /* Returns the vector as an Fn8040Vector3 (behaviour from its body). */
-Fn8040Vector3 fn_800169F8(const RwV3d *vector);
+inline Fn8040Vector3 fn_800169F8(const RwV3d *vector) {
+    Fn8040Vector3 result(vector->x, vector->y, vector->z);
+    return result;
+}
 /* Returns the vector as an RwV3d (behaviour from its body: it copies a zero template and stores
  * the three components). */
 RwV3d fn_8001DFE8(const Fn8040Vector3 &vector);
