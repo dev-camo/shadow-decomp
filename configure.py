@@ -2186,15 +2186,8 @@ config.libs = [
             Object(Matching, "Game/SuctionPillar.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PJSLauncher.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_80305AD8.cpp", cflags=cflags_game_cpp),
-            # USA and Japan contain only the matching 50 Hz getter. PAL adds the selection
-            # screen. Load has the original 142 instructions but differs in nine register
-            # assignments for the stream, dictionary and raster dimensions. The other twelve
-            # functions match. PAL still links the original object.
-            Object(
-                Matching if config.version != "GUPP8P" else NonMatching,
-                "Game/fn_80305BE8.cpp",
-                cflags=cflags_game_noauto,
-            ),
+            # USA and Japan contain only the 50 Hz getter. PAL adds the selection screen.
+            Object(Matching, "Game/fn_80305BE8.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/NpcSound.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/AdvRealMemoryCheck.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/SecretDisk.cpp", cflags=cflags_game_cpp),

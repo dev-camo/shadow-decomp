@@ -33,17 +33,18 @@ class UnkPalSel_803070B4 {
     BOOL Run();
     BOOL Load();
     void Release();
+    void DestroyTexture();
     void SwitchVideoMode(int mode, BOOL standard);
     BOOL Update();
     void DrawFade();
     void DrawQuad(const RwRect *screen, const RwRGBA *color, const RwRect *uv, RwRaster *raster);
     void DrawMenu();
-    inline void DrawMenuEntry(int index, RwRaster *raster);
+    void DrawMenuEntry(int index, RwRaster *raster);
     void DrawTest();
-    inline void DrawResult();
-    inline void ReadTextureFile();
-    inline BOOL ReadTextures();
-    inline void CreateRaster();
+    void DrawResult();
+    void ReadTextureFile();
+    BOOL ReadTextures();
+    void CreateRaster();
 
     /* 0x00 */ UnkPalSelParams_803070B4 m_params;
     /* The highlighted entry: 0 for 60 Hz, 1 for 50 Hz, 2 for the 60 Hz test. */
