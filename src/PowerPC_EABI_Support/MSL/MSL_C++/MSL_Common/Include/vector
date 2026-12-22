@@ -145,31 +145,30 @@ template <class T, class Allocator> class __vector_imp {
     T *data_;
 };
 
-/* Converts a From to a To of the same size by its representation (placeholder name): the vector of
- * pointers uses it to read T pointers as words of the shared vector. Not inline: the game has an
- * out-of-line copy (USA 0x801EA0D8 for TargetSearchList). It stores the word that it returns to a
- * stack slot that nothing reads, which the original's compiler keeps for this union when To is an
- * integer, but not when To is a pointer. ISO C++ leaves reading the union's other member undefined,
- * so other compilers, for which To is void *, convert the pointer instead. */
+/* Convert a pointer to the word type of the shared vector. Only MWCC reads the other
+ * member of the union. The portable vector stores void pointers and converts them directly.
+ *
+ * Matching workaround: the union constructor is inferred. In TargetSearchList the converter
+ * follows the iterator dereference and stores the word on the stack (USA 0x801EA0D8).
+ * An aggregate initializer folds the converter into operator* and a separate non-inline
+ * definition moves it past distance. Revisit if the original MSL conversion is found. */
 template <class To, class From> struct __reinterpret_convert {
     typedef To result_type;
 
-    To operator()(const From &x) const;
-};
-
-template <class To, class From>
-To __reinterpret_convert<To, From>::operator()(const From &x) const {
+    To operator()(const From &x) const {
 #ifdef __MWERKS__
-    union {
-        From from;
-        To to;
-    } value;
-    value.from = x;
-    return value.to;
+        union Value {
+            From from;
+            To to;
+
+            explicit Value(const From &input) : from(input) {}
+        };
+        return Value(x).to;
 #else
-    return const_cast<To>(static_cast<const void *>(x));
+        return const_cast<To>(static_cast<const void *>(x));
 #endif
-}
+    }
+};
 
 /* An iterator over Iterator that passes each element through Convert when it is read
  * (placeholder name): two words, the base iterator then the empty converter. The converter is
@@ -386,7 +385,8 @@ typename __vector_imp<T, Allocator>::value_type &__vector_imp<T, Allocator>::at(
  * converting iterator (USA 0x801EA030) that tests first != last through its operator!=, where
  * std::copy here compares with <. */
 template <class InputIterator, class OutputIterator>
-OutputIterator __vector_copy(InputIterator first, InputIterator last, OutputIterator result) {
+inline OutputIterator __vector_copy(InputIterator first, InputIterator last,
+                                    OutputIterator result) {
     for (; first != last; ++result, ++first) {
         *result = *first;
     }

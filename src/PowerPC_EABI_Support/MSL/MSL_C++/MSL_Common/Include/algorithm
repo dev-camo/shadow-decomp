@@ -159,7 +159,7 @@ inline const T& max(const T& a, const T& b) {
 }
 
 template <class InputIt, class Function>
-Function for_each(InputIt first, InputIt last, Function f) {
+inline Function for_each(InputIt first, InputIt last, Function f) {
     for (; first != last; ++first) {
         f(*first);
     }

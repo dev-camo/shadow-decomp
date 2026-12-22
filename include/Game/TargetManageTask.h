@@ -45,8 +45,8 @@ CHECK_SIZEOF(TargetList, 0x10);
 
 /* TargetSearchList (class name from RTTI, no bases): a vector of pointers to the weak pointers of
  * a TargetList that the filter members below narrow down. The filters move the entries they keep
- * to the front and store the new end in m_end; the entries from m_end to the vector's end are the
- * removed ones. The filter names are inferred from what they do.
+ * to the front and store the new end in m_end. Entries past that point may include duplicates
+ * of kept targets. The filter names are inferred from what they do.
  * The entries are the addresses of the weak pointers inside the source list's nodes, and a copy
  * copies those addresses, so the source list and the nodes it had must outlive every use of a
  * search list made from it (erasing a node leaves its entry dangling). Every filter except
@@ -109,6 +109,11 @@ class UnkTargetManager_80060058 {
   public:
     UnkTargetManager_80060058();
     ~UnkTargetManager_80060058();
+
+    /* The E3 2005 prototype (G9SJ8P) calls this from the target debug screen for the
+     * registration count and the selector. Its body at 0x8024E3E0 reads the list size at
+     * manager + 8. Retail keeps the size helpers here and drops the getter. Name inferred. */
+    int GetTargetCount() const;
 
     /* Returns a new TargetSearchList of the registered targets whose bit 0 of m_flags is set. The
      * new list is used without a null test, so the allocation must succeed, and every registered
