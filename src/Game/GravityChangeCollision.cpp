@@ -9,6 +9,7 @@
 #include "Game/Gadget.h"
 #include "Game/GadgetCharInfo.h"
 #include "Game/GadgetTypeInfo.h"
+#include "Game/MetersToUnits.h"
 #include "Game/UnkBitFlags_80014E04.h"
 #include "Game/UnkGadgetOwner_800C9CD0.h"
 #include "Game/UnkGravity_80293928.h"
@@ -22,9 +23,9 @@
 using Sonicteam::System::Geometry::Line;
 using SonicteamUSA::System::CharaColli::CharaColliBase;
 
-/* The gadget parameters in the order of the descriptor's table below. CopyFromOwner scales the
- * three sizes by 10 and halves them after reading them, so from then on they hold the half
- * extents of the box. */
+/* The gadget parameters in the order of the descriptor's table below. CopyFromOwner converts the
+ * three sizes from metres to the game's units and halves them after reading them, so from then on
+ * they hold the half extents of the box. */
 struct GravityChangeCollisionParams {
     GravityChangeCollisionParams() : sizeX(10.0f), sizeY(10.0f), sizeZ(10.0f), gravity(0) {}
 
@@ -121,9 +122,9 @@ void GravityChangeCollision::CopyFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
     fn_800C9F14(owner, &m_charInfo->m_position);
     fn_800C9ED4(owner, &m_charInfo->m_rotation);
     fn_800C9DBC(owner, &m_params, sizeof(m_params));
-    m_params.sizeX = 0.5f * (10.0f * m_params.sizeX);
-    m_params.sizeY = 0.5f * (10.0f * m_params.sizeY);
-    m_params.sizeZ = 0.5f * (10.0f * m_params.sizeZ);
+    m_params.sizeX = 0.5f * MetersToUnits(m_params.sizeX);
+    m_params.sizeY = 0.5f * MetersToUnits(m_params.sizeY);
+    m_params.sizeZ = 0.5f * MetersToUnits(m_params.sizeZ);
 }
 
 static GadgetParamInfo lbl_80548968[] = {

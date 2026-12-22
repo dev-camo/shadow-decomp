@@ -23,7 +23,7 @@ class TornadoTowing;
 
 /* The gadget parameters in the order of the TORNADO descriptor's table, whose entry names give
  * the member names. Tornado::ReadOwner converts the lengths and speeds from metres to the game's
- * units (times 10), halves the cylinder height and converts the launch angles to radians. */
+ * units, halves the cylinder height and converts the launch angles to radians. */
 struct TornadoParams {
     /* 0x00 */ u32 turn;              /* "TURN 0:L 1:R" */
     /* 0x04 */ float turnSpeed;       /* "TURN_SPEED m/s" */

@@ -13,6 +13,7 @@
 #include "Game/CharaColliBaseCharInfo.h"
 #include "Game/UpDownReel.h"
 #include "Game/AngleConversion.h"
+#include "Game/MetersToUnits.h"
 #include "Game/WrapAngle.h"
 #include "Game/CharCommandUnit.h"
 #include "Game/CharInfo.h"
@@ -226,7 +227,7 @@ void UpDownReel::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
 
     matrix = lbl_805E0720;
     matrix.Translate(m_charInfo->m_position);
-    matrix.Translate(0.0f, 10.0f * -m_params.pos, 0.0f);
+    matrix.Translate(0.0f, MetersToUnits(-m_params.pos), 0.0f);
     matrix.RotateY(m_charInfo->m_rotation.y);
 
     Vector3 center(0.0f, 0.0f, 0.0f);
@@ -254,7 +255,7 @@ void UpDownReel::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
 
     launchMatrix = lbl_805E0720;
     launchMatrix.Translate(m_charInfo->m_position);
-    launchMatrix.Translate(0.0f, 10.0f * -m_ropeLength, 0.0f);
+    launchMatrix.Translate(0.0f, MetersToUnits(-m_ropeLength), 0.0f);
     launchMatrix.RotateY(m_charInfo->m_rotation.y);
     launchMatrix.RotateX(DegreesToRadians(m_params.angle));
 
@@ -295,7 +296,7 @@ void UpDownReel::UpdateModelMatrix() {
     if (m_models[1] != 0) {
         matrix.SetIdentity();
         matrix.Translate(m_charInfo->m_position);
-        matrix.Translate(0.0f, 10.0f * -m_ropeLength, 0.0f);
+        matrix.Translate(0.0f, MetersToUnits(-m_ropeLength), 0.0f);
         matrix.RotateY(m_charInfo->m_rotation.y);
         matrix.RotateY(m_handleRotation.y);
         m_models[1]->fn_801633DC(&matrix);

@@ -20,10 +20,10 @@ class ColliDetectArgs;
  * them to the MeteorsTask fragments it creates and MeteorsHolder converts its gadget parameters
  * into them (0x8021FD54). The member names follow Meteors' use of them (inferred). */
 struct UnkMeteorsParams_8021FCE4 {
-    /* Converts the gadget parameters, as Meteor's ReadOwner does: the range and the speed scaled
-     * by 10, the angles converted to radians, the direction the z axis turned about the x axis,
-     * then about the y axis (behaviour inferred). That 0x8021FD54 is a constructor is inferred: it
-     * builds the object at its first argument and returns that address. */
+    /* Converts the gadget parameters, as Meteor's ReadOwner does: the range and the speed from
+     * metres to the game's units, the angles to radians, the direction to the z axis turned about
+     * the x axis, then about the y axis (behaviour inferred). That 0x8021FD54 is a constructor is
+     * inferred: it builds the object at its first argument and returns that address. */
     explicit UnkMeteorsParams_8021FCE4(const MeteorParams &params);
     UnkMeteorsParams_8021FCE4(float range, float moveSpeed, const Vector3 &direction,
                               UnkRotation3 rotateSpeed, float lifetime);

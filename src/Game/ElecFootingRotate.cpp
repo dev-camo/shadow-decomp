@@ -9,6 +9,7 @@
 #include "Game/GadgetModelInfo.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/AngleConversion.h"
+#include "Game/MetersToUnits.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/UnkTaskManager_8001C4F8.h"
@@ -199,7 +200,7 @@ void ElecFootingRotate::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
     fn_800C9ED4(owner, &rotation);
     m_angle = rotation.y;
     fn_800C9DBC(owner, &m_params, sizeof(m_params));
-    m_params.radius = 10.0f * m_params.radius;
+    m_params.radius = MetersToUnits(m_params.radius);
     m_params.circleSpeed = DegreesToRadians(m_params.circleSpeed);
 }
 

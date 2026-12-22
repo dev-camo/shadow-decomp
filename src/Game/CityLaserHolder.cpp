@@ -51,7 +51,7 @@ static const float s_beamRadius = MetersToUnits(1.0f);
 /* The gadget parameters in the order of the descriptor's table below. */
 struct CityLaserParams {
     /* 0x0 */ s32 mode;          /* 0 NORMAL or 1 RENDITION */
-    /* 0x4 */ float rangeLength; /* RANGE_LENGTH (m); the code scales it by 10 */
+    /* 0x4 */ float rangeLength; /* RANGE_LENGTH (m); converted to the game's units */
     /* 0x8 */ float timer;       /* TIMER (sec) */
 };
 CHECK_SIZEOF(CityLaserParams, 0xC);
@@ -450,7 +450,7 @@ void CityLaserHolder::CreateLaser(UnkGadgetOwner_800C9CD0 *owner) {
 
 void CityLaserHolder::CopyFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
     fn_800C9DBC(owner, &m_params, sizeof(m_params));
-    m_params.rangeLength = 10.0f * m_params.rangeLength;
+    m_params.rangeLength = MetersToUnits(m_params.rangeLength);
 }
 
 static GadgetParamInfo lbl_80524000[] = {

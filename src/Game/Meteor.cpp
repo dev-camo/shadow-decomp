@@ -240,8 +240,8 @@ void Meteor::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
     fn_800C9ED4(owner, &m_charInfo->m_rotation);
     fn_800C9DBC(owner, &m_params, sizeof(m_params));
 
-    m_params.range = 10.0f * m_params.range;
-    m_params.moveSpeed = 10.0f * m_params.moveSpeed;
+    m_params.range = MetersToUnits(m_params.range);
+    m_params.moveSpeed = MetersToUnits(m_params.moveSpeed);
     m_params.directionX = DegreesToRadians(m_params.directionX);
     m_params.directionY = DegreesToRadians(m_params.directionY);
     m_params.rotateSpeedX = DegreesToRadians(m_params.rotateSpeedX);

@@ -23,7 +23,7 @@ class StonePole;
 /* The gadget parameters in the order of the descriptor's table ("0:FLAT 1:SLOPE 2:AIR",
  * "FALL L/R 0:L 1:R", "RANGE_R m", "RANGE_HEIGHT m", "ROLLING_SPD m/sec", "ROLLING_DISTANCE m",
  * "STEP_2 0:SOFT 1:HARD" to "STEP_6 0:SOFT 1:HARD"). PoleHolder::ReadParams converts the
- * distances from metres to the game's units (times 10) and halves the range height. */
+ * distances from metres to the game's units and halves the range height. */
 struct PoleHolderParams {
     /* 0x00 */ u32 type; /* 0 flat, 1 slope or 2 air: the class of the pole */
     /* 0x04 */ u32 fall; /* 0 left or 1 right */

@@ -740,10 +740,10 @@ void PoleHolder::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
 void PoleHolder::ReadParams(UnkGadgetOwner_800C9CD0 *owner) {
     fn_800C9DBC(owner, &m_params, sizeof(m_params));
 
-    m_params.rangeRadius = 10.0f * m_params.rangeRadius;
-    m_params.rangeHeight = 0.5f * (10.0f * m_params.rangeHeight);
-    m_params.rollingSpeed = 10.0f * m_params.rollingSpeed;
-    m_params.rollingDistance = 10.0f * m_params.rollingDistance;
+    m_params.rangeRadius = MetersToUnits(m_params.rangeRadius);
+    m_params.rangeHeight = 0.5f * MetersToUnits(m_params.rangeHeight);
+    m_params.rollingSpeed = MetersToUnits(m_params.rollingSpeed);
+    m_params.rollingDistance = MetersToUnits(m_params.rollingDistance);
 }
 
 void PoleHolder::CreatePole(UnkGadgetOwner_800C9CD0 *owner) {
