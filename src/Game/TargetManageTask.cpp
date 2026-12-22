@@ -5,17 +5,10 @@
  * TargetSearchList filters bind; std::remove_if removes the entries for which they return true.
  * Their names are inferred from what they do.
  *
- * NonMatching (USA 0x801E769C-0x801EB194): 196 of the original's 197 functions have an identical
- * body in the build (relocation targets aside) in USA, Japan and PAL. The other one is the
- * predicate at 0x801E9014 (IsNotFacing): the original keeps the dot product and field_0x24 in
- * registers across the shared pointer's destructor and compares afterwards.
- * The build has 57 more functions than the original (254 against 197), among them weak
- * boost::shared_ptr/weak_ptr helpers, boost::bad_weak_ptr and std::exception members and members
- * of the shared vector (see <vector>), with their data: raw .text 0x4960 against 0x3AF8, .rodata
- * 0x10E against 0x80, .data 0x78 against 0x38, .sdata 0x38 against 0x20. .sbss holds the nine
- * placeholders and twelve compiler temporaries (0x55 bytes) against the original's _1 and twelve
- * temporaries (0x38). .sdata2 has the original's 16 bytes but is writable, where the original's
- * section is read-only. */
+ * All 197 retained functions match individually in USA (GUPE8P), Japan (GUPJ8P) and PAL
+ * (GUPP8P). The three const vector begin() functions follow TargetSearchList::Begin in this
+ * build. In the originals they follow FindNearest, before their only known caller (USA
+ * 0x801E8878). The unit stays NonMatching until their placement is understood. */
 #include "Game/TargetManageTask.h"
 #include "Game/DebugDisp.h"
 #include "Game/UnkWorld_80021B08.h"
@@ -38,17 +31,22 @@ static bool IsOutOfRange(TargetEntry entry, float rangeSquared) {
     return entry->lock()->field_0x4 > rangeSquared;
 }
 
-/* False for a target without bit 1 of m_flags; otherwise true when the dot product of the
- * normalised direction from the target's point to position with the target's field_0x14 is less
- * than its field_0x24. */
+/* Targets with bit 1 clear pass the filter regardless of direction. With the bit set,
+ * use the target's own point and facing limit. The local shared pointer goes out of scope
+ * before the comparison (USA 0x801E9014). */
 static bool IsNotFacing(TargetEntry entry, const Fn8040Vector3 &position) {
-    boost::shared_ptr<Target> target = entry->lock();
-    if (!target->TestFlags(2)) {
-        return false;
+    float dot;
+    float limit;
+    {
+        boost::shared_ptr<Target> target = entry->lock();
+        if (!target->TestFlags(2)) {
+            return false;
+        }
+        Fn8040Vector3 direction = fn_8040CEE8(position - target->fn_801E73EC(&position));
+        dot = fn_8040CF90(direction, target->field_0x14);
+        limit = target->field_0x24;
     }
-    Fn8040Vector3 direction = fn_8040CEE8(position - target->fn_801E73EC(&position));
-    float dot = fn_8040CF90(direction, target->field_0x14);
-    return dot < target->field_0x24;
+    return dot < limit;
 }
 
 static bool HasFlags(TargetEntry entry, u32 mask) {
@@ -180,6 +178,10 @@ void TargetSearchList::ExcludeCharacter(const boost::weak_ptr<CharInfo> &info) {
 UnkTargetManager_80060058::UnkTargetManager_80060058() : m_debugDraw(false) {}
 
 UnkTargetManager_80060058::~UnkTargetManager_80060058() {}
+
+int UnkTargetManager_80060058::GetTargetCount() const {
+    return static_cast<int>(m_list.m_targets.size());
+}
 
 void fn_801E7AF4(UnkTargetManager_80060058 *manager, boost::shared_ptr<Target> target) {
     if (!(target->m_flags & 0x800000)) {
