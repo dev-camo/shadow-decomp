@@ -114,8 +114,8 @@ extern "C" UnkResult_80051B58 fn_8005B2F0(int arg0, const Vector3 *start, const 
             result.field_0x0 = hit->GetPoint();
             result.field_0xC = hit->GetNormal();
             result.field_0x18 = *end - *start;
-            result.field_0x2C = node->GetRangeFlags() & 0x0FFFFFFF;
-            result.field_0x30 = node->GetRangeFlags() >> 28;
+            result.field_0x2C = node->GetRangeAttr();
+            result.field_0x30 = node->GetRangeKind();
             if (fn_800C3ED4(WorldSingleton::Instance(), node)) {
                 result.field_0x34 = 1;
                 result.field_0x35 = 0;
@@ -166,8 +166,8 @@ extern "C" UnkResult_80051B58 fn_8005AFE4(int arg0, const Vector3 *start, const 
             result.field_0x0 = hit->GetPoint();
             result.field_0xC = hit->GetNormal();
             result.field_0x18 = *end - *start;
-            result.field_0x2C = node->GetRangeFlags() & 0x0FFFFFFF;
-            result.field_0x30 = node->GetRangeFlags() >> 28;
+            result.field_0x2C = node->GetRangeAttr();
+            result.field_0x30 = node->GetRangeKind();
             UnkWorld_80021B08 *world = WorldSingleton::Instance();
             if (attack.get() != 0 && fn_800C3ED4(world, node)) {
                 fn_800C40C4(world, boost::weak_ptr<CharaColliAttack>(attack), node, &result);
@@ -223,8 +223,8 @@ extern "C" UnkResult_80051B58 fn_8005A9D0(int arg0, const Vector3 *start, const 
             result.field_0x0 = hit->GetPoint();
             result.field_0xC = hit->GetNormal();
             result.field_0x18 = *end - *start;
-            result.field_0x2C = node->GetRangeFlags() & 0x0FFFFFFF;
-            result.field_0x30 = node->GetRangeFlags() >> 28;
+            result.field_0x2C = node->GetRangeAttr();
+            result.field_0x30 = node->GetRangeKind();
             result.field_0x24 = hitCharInfo;
             if (result.field_0x35 != 0) {
                 result.field_0x34 = 1;

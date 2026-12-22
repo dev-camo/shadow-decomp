@@ -96,7 +96,7 @@ void JumpDash::Update(float dt) {
 
 void JumpDash::fn_800880F8(CollisionEventArgs &event) {
     SonicteamUSA::System::Collision::CollisionResult *result = event.field_0x8;
-    u32 attr = result->GetRangeFlags() & 0x0FFFFFFF;
+    u32 attr = result->GetRangeAttr();
     if ((attr & lbl_805E4518) == 0 && (attr & lbl_805E4514) != 0) {
         Vector3 normal(result->GetHit()->GetFaceNormal());
         if (m_player->field_0x22C->fn_800A7F14(InitializeArgsWallHang(normal, event.field_0xC))) {

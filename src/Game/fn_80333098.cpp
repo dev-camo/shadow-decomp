@@ -183,8 +183,8 @@ static bool SweepSphere(Vector3 *outNormal, Vehicle::TVehicleBase *vehicle, Vect
                                 *outNormal += hitNormal;
                                 normalCount += 1.0f;
                                 groundPoint = hit->GetPoint();
-                                groundAttr = node->GetRangeFlags() & 0x0FFFFFFF;
-                                groundKind = node->GetRangeFlags() >> 28;
+                                groundAttr = node->GetRangeAttr();
+                                groundKind = node->GetRangeKind();
                                 onGround = true;
                                 boost::shared_ptr<CharaColliBase> colliBase =
                                     node->GetTarget().lock();

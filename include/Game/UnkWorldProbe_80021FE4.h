@@ -269,6 +269,19 @@ struct CollisionResult {
     /* The flags of the range that was hit, or 0 without a range (name inferred; USA (GUPE8P)
      * 0x80026588). */
     u32 GetRangeFlags() const;
+    /* The two parts of the range's flags: the low 28 bits and the number in the high 4 bits (names
+     * inferred; the readers call them attr and kind).
+     * Matching workaround: two inferred functions that no release has a copy of. Every function that
+     * reads both parts calls GetRangeFlags twice in a row, and SweepSphere in Game/fn_80333098.cpp
+     * copies each part through a temporary, as the result of an inline function. With the two
+     * expressions in the assignments it has 1,952 bytes instead of 1,960; with a local variable for
+     * each it compiles the same as with these functions. Revisit when a copy is found. */
+    u32 GetRangeAttr() const {
+        return GetRangeFlags() & 0x0FFFFFFF;
+    }
+    u32 GetRangeKind() const {
+        return GetRangeFlags() >> 28;
+    }
 
     /* Whether the word at 0x14 of the range that was hit is -1 (placeholder name; the copy at USA
      * (GUPE8P) 0x800F8E88 serves its three callers, ContainerBehavior::ProbeGround among them). */
