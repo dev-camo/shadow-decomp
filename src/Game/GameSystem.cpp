@@ -89,13 +89,10 @@ GameSystem::~GameSystem() {
     l_started = false;
 }
 
-/* Returns whether path is one of the game's files. It copies at most 0x80 characters of path into a
- * 0x80-byte buffer, with lower-case letters made upper-case and '\\' replaced by '/', and compares
- * the copy with the paths of lbl_8053E530 that start with the same letter. Original behaviour: a
- * path of 0x80 characters or more leaves the copy without a terminator for strcmp. For a path that
- * starts below 'A' it searches the paths before lbl_80583AF8[1], and it does not check that the
- * first character is at most 'Z'. fn_801E2234 installs it in the file manager
- * (UnkFileManager_800371D8). */
+/* Tests files and directories against the disc path list. The copy converts lower-case letters
+ * to upper case and backslashes to slashes. A path of 0x80 characters or more leaves no room for
+ * the terminator. A first character below 'A' selects the 'A' range. The upper bound 'Z' is
+ * unchecked. fn_801E2234 installs this lookup in the file manager. */
 extern "C" inline bool fn_801E2718(const char *path) {
     char name[0x80];
     for (int i = 0; i < 0x80; i++) {
@@ -117,10 +114,10 @@ extern "C" inline bool fn_801E2718(const char *path) {
 
     if (name[0] < 'A') {
         first = 0;
-        last = lbl_80583AF8[1];
+        last = g_firstPathByLetter[1];
     } else {
-        first = lbl_80583AF8[name[0] - 'A'];
-        last = lbl_80583AF8[name[0] - 'A' + 1];
+        first = g_firstPathByLetter[name[0] - 'A'];
+        last = g_firstPathByLetter[name[0] - 'A' + 1];
     }
 
     if (first == -1) {
@@ -128,7 +125,7 @@ extern "C" inline bool fn_801E2718(const char *path) {
     }
 
     for (int i = first; i < last; i++) {
-        if (strcmp(lbl_8053E530[i], name) == 0) {
+        if (strcmp(g_filePaths[i], name) == 0) {
             return true;
         }
     }
