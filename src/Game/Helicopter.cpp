@@ -270,10 +270,10 @@ void Helicopter::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
 void Helicopter::UpdateModelMatrix() {
     Matrix34 matrix;
 
-    fn_8040C148(&matrix, &lbl_805E0720);
-    fn_8040B59C(&matrix, m_charInfo->m_position);
-    fn_8040B848(&matrix, m_charInfo->m_rotation.y);
-    fn_8040B884(&matrix, m_charInfo->m_rotation.x);
+    matrix = lbl_805E0720;
+    matrix.Translate(m_charInfo->m_position);
+    matrix.RotateY(m_charInfo->m_rotation.y);
+    matrix.RotateX(m_charInfo->m_rotation.x);
     m_model->fn_801633DC(&matrix);
 
     fn_800CCE38(m_target.get(), m_charInfo->m_position);
@@ -427,10 +427,10 @@ void Helicopter::OnCollision(ColliDetectArgs &args, bool barA) {
         if (charInfo.get() != 0 && player == charInfo) {
             Matrix34 matrix;
 
-            fn_8040C148(&matrix, &lbl_805E0720);
-            fn_8040B59C(&matrix, m_charInfo->m_position);
-            fn_8040B848(&matrix, m_charInfo->m_rotation.y);
-            fn_8040B884(&matrix, m_charInfo->m_rotation.x);
+            matrix = lbl_805E0720;
+            matrix.Translate(m_charInfo->m_position);
+            matrix.RotateY(m_charInfo->m_rotation.y);
+            matrix.RotateX(m_charInfo->m_rotation.x);
 
             /* The bar in the gadget's current placement. */
             const Line &bar = barA ? s_barA : s_barB;
@@ -442,7 +442,7 @@ void Helicopter::OnCollision(ColliDetectArgs &args, bool barA) {
 
             /* The original copies fn_8040BEF8's result into a second stack matrix
              * (fn_8040C148 at USA (GUPE8P) 0x802F77AC) and transforms with the copy. */
-            Matrix34 inverse = fn_8040BEF8(&matrix);
+            Matrix34 inverse = matrix.Inverse();
 
             m_hangOffset = inverse * m_hangPosition;
             SendTouchHang(player);

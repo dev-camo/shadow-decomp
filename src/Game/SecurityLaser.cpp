@@ -215,22 +215,22 @@ void SetSecurityLaser::UpdateModelMatrices() {
         RwMatrix *ltm = RwFrameGetLTM(m_beamFrame);
         Matrix34 matrix;
 
-        fn_8040B6F8(&matrix);
-        fn_8040B52C(&matrix, ltm->pos.x, ltm->pos.y, ltm->pos.z);
-        fn_8040B848(&matrix, m_charInfo->m_rotation.y);
-        fn_8040B884(&matrix, m_charInfo->m_rotation.x);
-        fn_8040B80C(&matrix, m_charInfo->m_rotation.z);
-        fn_8040B848(&matrix, m_angle);
-        fn_8040B720(&matrix, 1.0f, 1.0f, 0.1f * m_beamLength);
+        matrix.SetIdentity();
+        matrix.Translate(ltm->pos.x, ltm->pos.y, ltm->pos.z);
+        matrix.RotateY(m_charInfo->m_rotation.y);
+        matrix.RotateX(m_charInfo->m_rotation.x);
+        matrix.RotateZ(m_charInfo->m_rotation.z);
+        matrix.RotateY(m_angle);
+        matrix.Scale(1.0f, 1.0f, 0.1f * m_beamLength);
         m_beamModel->fn_801633DC(&matrix);
 
-        fn_8040B6F8(&matrix);
-        fn_8040B52C(&matrix, ltm->pos.x, ltm->pos.y, ltm->pos.z);
-        fn_8040B848(&matrix, m_charInfo->m_rotation.y);
-        fn_8040B884(&matrix, m_charInfo->m_rotation.x);
-        fn_8040B80C(&matrix, m_charInfo->m_rotation.z);
-        fn_8040B848(&matrix, m_angle);
-        fn_8040B52C(&matrix, 0.0f, 0.0f, m_beamLength);
+        matrix.SetIdentity();
+        matrix.Translate(ltm->pos.x, ltm->pos.y, ltm->pos.z);
+        matrix.RotateY(m_charInfo->m_rotation.y);
+        matrix.RotateX(m_charInfo->m_rotation.x);
+        matrix.RotateZ(m_charInfo->m_rotation.z);
+        matrix.RotateY(m_angle);
+        matrix.Translate(0.0f, 0.0f, m_beamLength);
         m_endModel->fn_801633DC(&matrix);
 
         /* An original quirk: the u16 id is compared with -1, so the test always passes. */
@@ -289,12 +289,12 @@ void SetSecurityLaser::UpdateBeam() {
     Vector3 end(0.0f, 0.0f, m_beamLength);
     Matrix34 matrix;
 
-    fn_8040B6F8(&matrix);
-    fn_8040B52C(&matrix, ltm->pos.x, ltm->pos.y, ltm->pos.z);
-    fn_8040B848(&matrix, m_charInfo->m_rotation.y);
-    fn_8040B884(&matrix, m_charInfo->m_rotation.x);
-    fn_8040B80C(&matrix, m_charInfo->m_rotation.z);
-    fn_8040B848(&matrix, m_angle);
+    matrix.SetIdentity();
+    matrix.Translate(ltm->pos.x, ltm->pos.y, ltm->pos.z);
+    matrix.RotateY(m_charInfo->m_rotation.y);
+    matrix.RotateX(m_charInfo->m_rotation.x);
+    matrix.RotateZ(m_charInfo->m_rotation.z);
+    matrix.RotateY(m_angle);
     start = matrix * start;
     end = matrix * end;
 

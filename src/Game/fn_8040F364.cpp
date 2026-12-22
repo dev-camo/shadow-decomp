@@ -16,23 +16,23 @@ extern "C" {
 
 Quat fn_804102F4(const UnkRotation3 *rotation, int order) {
     Matrix34 matrix;
-    fn_8040C148(&matrix, &lbl_805E0720);
+    matrix = lbl_805E0720;
 
     switch (order) {
     case 0:
-        fn_8040B80C(&matrix, rotation->z);
-        fn_8040B848(&matrix, rotation->y);
-        fn_8040B884(&matrix, rotation->x);
+        matrix.RotateZ(rotation->z);
+        matrix.RotateY(rotation->y);
+        matrix.RotateX(rotation->x);
         break;
     case 1:
-        fn_8040B80C(&matrix, rotation->z);
-        fn_8040B884(&matrix, rotation->x);
-        fn_8040B848(&matrix, rotation->y);
+        matrix.RotateZ(rotation->z);
+        matrix.RotateX(rotation->x);
+        matrix.RotateY(rotation->y);
         break;
     case 2:
-        fn_8040B848(&matrix, rotation->y);
-        fn_8040B884(&matrix, rotation->x);
-        fn_8040B80C(&matrix, rotation->z);
+        matrix.RotateY(rotation->y);
+        matrix.RotateX(rotation->x);
+        matrix.RotateZ(rotation->z);
         break;
     }
 
@@ -45,7 +45,7 @@ Quat fn_804102F4(const UnkRotation3 *rotation, int order) {
 
 /* Every order except 2 gives the zero vector; cases 0 and 1 are empty in the original. */
 UnkRotation3 fn_80410204(const Quat &quaternion, int order) {
-    Matrix34 matrix(fn_8040B228(quaternion));
+    Matrix34 matrix(Matrix34::Rotation(quaternion));
 
     switch (order) {
     case 2: {
@@ -93,23 +93,23 @@ Vector3 fn_80410098(const Vector3 &vector, const UnkRotation3 *rotation, int ord
 
 Matrix34 fn_8040FFBC(const Matrix34 &matrix, const UnkRotation3 *rotation, int order) {
     Matrix34 rotated;
-    fn_8040C148(&rotated, &matrix);
+    rotated = matrix;
 
     switch (order) {
     case 0:
-        fn_8040B80C(&rotated, rotation->z);
-        fn_8040B848(&rotated, rotation->y);
-        fn_8040B884(&rotated, rotation->x);
+        rotated.RotateZ(rotation->z);
+        rotated.RotateY(rotation->y);
+        rotated.RotateX(rotation->x);
         break;
     case 1:
-        fn_8040B80C(&rotated, rotation->z);
-        fn_8040B884(&rotated, rotation->x);
-        fn_8040B848(&rotated, rotation->y);
+        rotated.RotateZ(rotation->z);
+        rotated.RotateX(rotation->x);
+        rotated.RotateY(rotation->y);
         break;
     case 2:
-        fn_8040B848(&rotated, rotation->y);
-        fn_8040B884(&rotated, rotation->x);
-        fn_8040B80C(&rotated, rotation->z);
+        rotated.RotateY(rotation->y);
+        rotated.RotateX(rotation->x);
+        rotated.RotateZ(rotation->z);
         break;
     }
 
@@ -118,23 +118,23 @@ Matrix34 fn_8040FFBC(const Matrix34 &matrix, const UnkRotation3 *rotation, int o
 
 Matrix34 fn_8040FEBC(const Matrix34 *matrix, const UnkRotation3 *rotation, int order) {
     Matrix34 rotated;
-    fn_8040C148(&rotated, matrix);
+    rotated = *matrix;
 
     switch (order) {
     case 0:
-        fn_8040B884(&rotated, -rotation->x);
-        fn_8040B848(&rotated, -rotation->y);
-        fn_8040B80C(&rotated, -rotation->z);
+        rotated.RotateX(-rotation->x);
+        rotated.RotateY(-rotation->y);
+        rotated.RotateZ(-rotation->z);
         break;
     case 1:
-        fn_8040B848(&rotated, -rotation->y);
-        fn_8040B884(&rotated, -rotation->x);
-        fn_8040B80C(&rotated, -rotation->z);
+        rotated.RotateY(-rotation->y);
+        rotated.RotateX(-rotation->x);
+        rotated.RotateZ(-rotation->z);
         break;
     case 2:
-        fn_8040B80C(&rotated, -rotation->z);
-        fn_8040B884(&rotated, -rotation->x);
-        fn_8040B848(&rotated, -rotation->y);
+        rotated.RotateZ(-rotation->z);
+        rotated.RotateX(-rotation->x);
+        rotated.RotateY(-rotation->y);
         break;
     }
 
@@ -195,20 +195,20 @@ bool fn_8040FB88(const Line *segment, const Vector3 *point) {
     return true;
 }
 
-Vector3 fn_8040FB08(Matrix34 *matrix) {
-    return Vector3(fn_8040C168(matrix, 0, 3), fn_8040C168(matrix, 1, 3), fn_8040C168(matrix, 2, 3));
+Vector3 fn_8040FB08(const Matrix34 *matrix) {
+    return Vector3(matrix->At(0, 3), matrix->At(1, 3), matrix->At(2, 3));
 }
 
-void fn_8040FAA0(Vector3 *translation, Matrix34 *matrix) {
-    translation->x = fn_8040C168(matrix, 0, 3);
-    translation->y = fn_8040C168(matrix, 1, 3);
-    translation->z = fn_8040C168(matrix, 2, 3);
+void fn_8040FAA0(Vector3 *translation, const Matrix34 *matrix) {
+    translation->x = matrix->At(0, 3);
+    translation->y = matrix->At(1, 3);
+    translation->z = matrix->At(2, 3);
 }
 
 void fn_8040FA20(Matrix34 *matrix, const Vector3 &translation) {
-    *fn_8040C17C(matrix, 0, 3) = translation.x;
-    *fn_8040C17C(matrix, 1, 3) = translation.y;
-    *fn_8040C17C(matrix, 2, 3) = translation.z;
+    matrix->At(0, 3) = translation.x;
+    matrix->At(1, 3) = translation.y;
+    matrix->At(2, 3) = translation.z;
 }
 
 void fn_8040F990(Vector3 *parallel, Vector3 *perpendicular, const Vector3 &vector,

@@ -150,12 +150,12 @@ void Monster::UpdateBody(float dt) {
     case 2: {
         Matrix34 matrix;
 
-        fn_8040C148(&matrix, &lbl_805E0720);
-        fn_8040B59C(&matrix, m_charInfo->m_position);
-        fn_8040B80C(&matrix, m_charInfo->m_rotation.z);
-        fn_8040B884(&matrix, m_charInfo->m_rotation.x);
-        fn_8040B848(&matrix, m_charInfo->m_rotation.y);
-        fn_8040BCD4(&matrix);
+        matrix = lbl_805E0720;
+        matrix.Translate(m_charInfo->m_position);
+        matrix.RotateZ(m_charInfo->m_rotation.z);
+        matrix.RotateX(m_charInfo->m_rotation.x);
+        matrix.RotateY(m_charInfo->m_rotation.y);
+        matrix.Invert();
 
         boost::shared_ptr<CharInfo> character =
             fn_800A8B74(UnkManager_80074194::Instance(), lbl_805EE588).lock();
@@ -299,11 +299,11 @@ void Monster::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
 void Monster::UpdateModelMatrix() {
     Matrix34 matrix;
 
-    fn_8040C148(&matrix, &lbl_805E0720);
-    fn_8040B59C(&matrix, m_charInfo->m_position);
-    fn_8040B80C(&matrix, m_charInfo->m_rotation.z);
-    fn_8040B884(&matrix, m_charInfo->m_rotation.x);
-    fn_8040B848(&matrix, m_charInfo->m_rotation.y);
+    matrix = lbl_805E0720;
+    matrix.Translate(m_charInfo->m_position);
+    matrix.RotateZ(m_charInfo->m_rotation.z);
+    matrix.RotateX(m_charInfo->m_rotation.x);
+    matrix.RotateY(m_charInfo->m_rotation.y);
     m_model->fn_801633DC(&matrix);
 }
 

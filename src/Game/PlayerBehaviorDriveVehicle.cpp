@@ -206,27 +206,27 @@ void DriveVehicle::fn_8007E28C(Vector3 *outPos, UnkRotation3 *outRot) {
     if (vehicle.get() != 0) {
         vehicle->GetPosition(outPos, outRot);
         Matrix34 mat(lbl_805E0720);
-        fn_8040B848(&mat, outRot->y);
-        fn_8040B884(&mat, outRot->x);
-        fn_8040B80C(&mat, outRot->z);
+        mat.RotateY(outRot->y);
+        mat.RotateX(outRot->x);
+        mat.RotateZ(outRot->z);
         AddVector(outPos, mat * Vector3(0.0f, m_player->fn_8007E514(), 0.0f));
         switch (vehicle->fn_801B6938()) {
         case 7:
             if (m_flags.Test(1)) {
-                Matrix34 leftHand(fn_8040B034(*outPos));
-                fn_8040B848(&leftHand, outRot->y);
-                fn_8040B884(&leftHand, outRot->x);
-                fn_8040B80C(&leftHand, outRot->z);
+                Matrix34 leftHand(Matrix34::Translation(*outPos));
+                leftHand.RotateY(outRot->y);
+                leftHand.RotateX(outRot->x);
+                leftHand.RotateZ(outRot->z);
                 Matrix34 rightHand(leftHand);
-                fn_8040B59C(&leftHand, s_handOffsets[0]->position);
-                fn_8040B848(&leftHand, s_handOffsets[0]->rotation.y);
-                fn_8040B884(&leftHand, s_handOffsets[0]->rotation.x);
-                fn_8040B80C(&leftHand, s_handOffsets[0]->rotation.z);
+                leftHand.Translate(s_handOffsets[0]->position);
+                leftHand.RotateY(s_handOffsets[0]->rotation.y);
+                leftHand.RotateX(s_handOffsets[0]->rotation.x);
+                leftHand.RotateZ(s_handOffsets[0]->rotation.z);
                 m_player->field_0x230->fn_8006C09C(2, leftHand);
-                fn_8040B59C(&rightHand, s_handOffsets[1]->position);
-                fn_8040B848(&rightHand, s_handOffsets[1]->rotation.y);
-                fn_8040B884(&rightHand, s_handOffsets[1]->rotation.x);
-                fn_8040B80C(&rightHand, s_handOffsets[1]->rotation.z);
+                rightHand.Translate(s_handOffsets[1]->position);
+                rightHand.RotateY(s_handOffsets[1]->rotation.y);
+                rightHand.RotateX(s_handOffsets[1]->rotation.x);
+                rightHand.RotateZ(s_handOffsets[1]->rotation.z);
                 m_player->field_0x230->fn_8006C09C(3, rightHand);
             }
             outRot->x = 0.0f;

@@ -70,10 +70,10 @@ static void fn_80103D44(boost::shared_ptr<CharInfo> hit, void *arg) {
     Vector3 acceleration(0.0f, 1.0f, 0.0f);
     Matrix34 matrix;
 
-    fn_8040C148(&matrix, &lbl_805E0720);
-    fn_8040B848(&matrix, charInfo->m_rotation.y);
-    fn_8040B884(&matrix, charInfo->m_rotation.x);
-    fn_8040B80C(&matrix, charInfo->m_rotation.z);
+    matrix = lbl_805E0720;
+    matrix.RotateY(charInfo->m_rotation.y);
+    matrix.RotateX(charInfo->m_rotation.x);
+    matrix.RotateZ(charInfo->m_rotation.z);
     acceleration = matrix * acceleration;
     fn_8040CE38(&acceleration, context->m_params->power);
 
@@ -285,10 +285,10 @@ void Fan::UpdateModelMatrix() {
     if (m_model.get() != 0) {
         Matrix34 matrix;
 
-        fn_8040C148(&matrix, &lbl_805E0720);
-        fn_8040B59C(&matrix, m_charInfo->m_position);
-        fn_8040B848(&matrix, m_charInfo->m_rotation.y);
-        fn_8040B884(&matrix, m_charInfo->m_rotation.x);
+        matrix = lbl_805E0720;
+        matrix.Translate(m_charInfo->m_position);
+        matrix.RotateY(m_charInfo->m_rotation.y);
+        matrix.RotateX(m_charInfo->m_rotation.x);
         m_model->fn_801633DC(&matrix);
 
         if (!m_effect.expired()) {
@@ -456,10 +456,10 @@ bool Fan::IsInRange(Vector3 *position, Vector3 *center) {
         Matrix34 matrix;
 
         fn_8040CE04(&offset, &flatCenter);
-        fn_8040B6F8(&matrix);
-        fn_8040B848(&matrix, m_charInfo->m_rotation.y);
-        fn_8040B884(&matrix, m_charInfo->m_rotation.x);
-        matrix = fn_8040BEF8(&matrix);
+        matrix.SetIdentity();
+        matrix.RotateY(m_charInfo->m_rotation.y);
+        matrix.RotateX(m_charInfo->m_rotation.x);
+        matrix = matrix.Inverse();
         offset = matrix * offset;
 
         float halfWidth = 7.5f + m_params.x;

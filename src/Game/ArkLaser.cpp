@@ -55,12 +55,12 @@ static const float s_callbackValue = UnkStartupFloat_800E2570(100.0f).value;
  * original function (USA 0x8026ECC4, 0x9C bytes) does not have (0xAC bytes, measured). */
 static void MakeBeamMatrix(Matrix34 *matrix, const Vector3 *position, const UnkRotation3 *rotation,
                            float length) {
-    fn_8040C148(matrix, &lbl_805E0720);
-    fn_8040B59C(matrix, *position);
-    fn_8040B848(matrix, rotation->y);
-    fn_8040B884(matrix, rotation->x);
-    fn_8040B80C(matrix, rotation->z);
-    fn_8040B720(matrix, 1.0f, length / s_modelLength, 1.0f);
+    *matrix = lbl_805E0720;
+    matrix->Translate(*position);
+    matrix->RotateY(rotation->y);
+    matrix->RotateX(rotation->x);
+    matrix->RotateZ(rotation->z);
+    matrix->Scale(1.0f, length / s_modelLength, 1.0f);
 }
 
 const char *ArkLaser::s_name = "ArkLaser";
@@ -268,10 +268,10 @@ void ArkLaser::fn_8026DBB8(AttackCallbackParam &param) {
     Vector3 halfAxis(0.0f, 0.5f * m_params.length, 0.0f);
     Matrix34 matrix;
 
-    fn_8040C148(&matrix, &lbl_805E0720);
-    fn_8040B848(&matrix, m_charInfo->m_rotation.y);
-    fn_8040B884(&matrix, m_charInfo->m_rotation.x);
-    fn_8040B80C(&matrix, m_charInfo->m_rotation.z);
+    matrix = lbl_805E0720;
+    matrix.RotateY(m_charInfo->m_rotation.y);
+    matrix.RotateX(m_charInfo->m_rotation.x);
+    matrix.RotateZ(m_charInfo->m_rotation.z);
     halfAxis = matrix * halfAxis;
 
     Line axis(m_charInfo->m_position + halfAxis, m_charInfo->m_position - halfAxis);

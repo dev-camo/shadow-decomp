@@ -177,14 +177,14 @@ void UnkNpcHandImpl_80071508::UpdateTransform() {
     if (m_owner->fn_80073908() < 1.0f) {
         baseMatrix = m_owner->fn_80073844();
     } else {
-        fn_8040B6F8(&baseMatrix);
+        baseMatrix.SetIdentity();
     }
 
     for (int i = 0; i < 2; i++) {
         RwFrame *frame = static_cast<RwFrame *>(m_pairs[m_current].clumps[i]->object.parent);
         Matrix34 mat = *bones[i]->field_0x0;
-        fn_8040B80C(&mat, s_angles[i]);
-        mat = fn_8001E044(baseMatrix, mat);
+        mat.RotateZ(s_angles[i]);
+        mat = baseMatrix * mat;
         frame->modelling = fn_800591F0(mat);
         fn_8048722C(frame);
     }

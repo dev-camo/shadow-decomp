@@ -106,11 +106,11 @@ void UnkBossCharaColliImpl_8017956C::Update(float arg) {
         Matrix34 matrix;
         UnkProbeHit_8001E9BC *hit;
 
-        fn_8040C148(&matrix, &lbl_805E0720);
-        fn_8040B59C(&matrix, m_param->m_charInfo->m_position);
-        fn_8040B80C(&matrix, m_param->m_charInfo->m_rotation.z);
-        fn_8040B848(&matrix, m_param->m_charInfo->m_rotation.y);
-        fn_8040B884(&matrix, m_param->m_charInfo->m_rotation.x);
+        matrix = lbl_805E0720;
+        matrix.Translate(m_param->m_charInfo->m_position);
+        matrix.RotateZ(m_param->m_charInfo->m_rotation.z);
+        matrix.RotateY(m_param->m_charInfo->m_rotation.y);
+        matrix.RotateX(m_param->m_charInfo->m_rotation.x);
 
         Vector3 center = matrix * *sphereRecord->field_0x0;
         UnkSphere_80021C04 sphere(&center, sphereRecord->field_0x4);

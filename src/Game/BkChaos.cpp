@@ -356,7 +356,7 @@ static void fn_802B112C(_stMtnCallbackParam *data) {
     float size = *static_cast<float *>(data->argument);
     Vector3 scale(size, size, size);
     MatrixStack *stack = lbl_805F13A8;
-    fn_8040B790(&stack->matrices[stack->top], scale);
+    stack->matrices[stack->top].Scale(scale);
 }
 
 /* Motion callback of model frame 0xFA0 (registered with the motion control): moves the frame to
@@ -394,7 +394,7 @@ static void fn_802B0DC8(_stMtnCallbackParam *data) {
     }
     int eyeIndex = data->nodeId != 0x1774 ? 1 : 0;
     if (chaos->fn_8017CC74()->fn_801A4494() == 1) {
-        Vector3 local(fn_8040B67C(fn_8040BEF8(&node), chaos->Enemy::field_0x6C));
+        Vector3 local(node.Inverse() * chaos->Enemy::field_0x6C);
         Vector3 direction(fn_8040CEE8(local));
         Vector2 angles = fn_8040F760(direction);
         yaw = angles.x;
@@ -440,10 +440,10 @@ static void fn_802B0DC8(_stMtnCallbackParam *data) {
     }
     chaos->field_0x2F4[eyeIndex] = scale;
     Matrix34 turn;
-    fn_8040B6F8(&turn);
+    turn.SetIdentity();
     fn_8001E070(&turn, &chaos->field_0x2DC[eyeIndex], 1);
-    fn_8040B720(&turn, 1.0f, 1.0f, chaos->field_0x2F4[eyeIndex]);
-    fn_8040BAC4(&node, turn);
+    turn.Scale(1.0f, 1.0f, chaos->field_0x2F4[eyeIndex]);
+    node *= turn;
     fn_800163F4(data->matrix, &node);
 }
 

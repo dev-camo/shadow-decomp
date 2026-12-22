@@ -166,7 +166,7 @@ void Jump::fn_802EB4B8(int previousId, const InitializeArgs &args) {
     }
     Vector3 groundVel(fn_80078D58(m_player.get()));
     if (fn_8040CF90(groundVel, m_player->field_0x18) >= 0.0f) {
-        AddVector(&m_player->m_position, groundVel * (*m_player->GetField0x60()));
+        AddVector(&m_player->m_position, groundVel * *m_player->GetField0x60());
         AddVector(&m_player->field_0x18, groundVel);
     }
     m_noLandFrames = 10;
@@ -273,7 +273,7 @@ void Jump::Update(float dt) {
     m_noLandFrames = Max(m_noLandFrames, 0);
     m_player->field_0xA8.Reset(2);
     if (m_flags.Test(3)) {
-        Vector3 localDir(fn_8040BEF8(&m_player->field_0x11C) * fn_80016284(m_player->field_0x18));
+        Vector3 localDir(m_player->field_0x11C.Inverse() * fn_80016284(m_player->field_0x18));
         Vector2 angles = fn_8040F664(localDir);
         m_player->m_rotation.x = angles.x;
         if (fn_8000A980(Dot(fn_8040CEE8(localDir), m_player->field_0xE8)) < 0.998f) {

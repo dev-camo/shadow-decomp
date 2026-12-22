@@ -268,17 +268,17 @@ TObjEffCrash3DChildObj::TObjEffCrash3DChildObj(Task *parent, const Vector3 *orig
         m_rotation.y = rotation->y + yaw;
         m_rotation.z = 0.0f;
         Matrix34 matrix;
-        fn_8040B6F8(&matrix);
-        fn_8040B59C(&matrix, m_position);
-        fn_8040B848(&matrix, rotation->y);
+        matrix.SetIdentity();
+        matrix.Translate(m_position);
+        matrix.RotateY(rotation->y);
         random = s_random->fn_8040CB58();
         float angle = 30.0f * (2.0f * (random - 0.5f)) * (lbl_805FAD38 / 180.0f);
         random = s_random->fn_8040CB58();
-        fn_8040B848(&matrix, angle + 16384.0f * (180.0f * (random - 0.5f)));
+        matrix.RotateY(angle + 16384.0f * (180.0f * (random - 0.5f)));
         random = s_random->fn_8040CB58();
         angle = 30.0f * (2.0f * (random - 0.5f)) * (lbl_805FAD38 / 180.0f);
         random = s_random->fn_8040CB58();
-        fn_8040B884(&matrix, angle + 16384.0f * (180.0f * (random - 0.5f)));
+        matrix.RotateX(angle + 16384.0f * (180.0f * (random - 0.5f)));
         Vector3 offset(0.0f, height, 0.0f);
         m_position = matrix * offset;
         break;
@@ -289,12 +289,12 @@ TObjEffCrash3DChildObj::TObjEffCrash3DChildObj(Task *parent, const Vector3 *orig
         random = s_random->fn_8040CB58();
         m_rotation.y = 360.0f * (2.0f * (random - 0.5f)) * (lbl_805FAD38 / 180.0f);
         m_rotation.z = 0.0f;
-        Matrix34 matrix = fn_8040B034(m_position);
-        fn_8040B848(&matrix, rotation->y);
+        Matrix34 matrix = Matrix34::Translation(m_position);
+        matrix.RotateY(rotation->y);
         random = s_random->fn_8040CB58();
-        fn_8040B848(&matrix, 360.0f * (2.0f * (random - 0.5f)) * (lbl_805FAD38 / 180.0f));
+        matrix.RotateY(360.0f * (2.0f * (random - 0.5f)) * (lbl_805FAD38 / 180.0f));
         random = s_random->fn_8040CB58();
-        fn_8040B884(&matrix, 360.0f * (2.0f * (random - 0.5f)) * (lbl_805FAD38 / 180.0f));
+        matrix.RotateX(360.0f * (2.0f * (random - 0.5f)) * (lbl_805FAD38 / 180.0f));
         Vector3 offset(0.0f, height, 0.0f);
         m_position = matrix * offset;
         break;
@@ -546,26 +546,26 @@ TObjEffCrash3DRChildObj::TObjEffCrash3DRChildObj(Task *parent, const Vector3 *or
     random = s_random->fn_8040CB58();
     m_angularVelocity.z = (2.0f * random - 1.0f) * (lbl_805FAD38 / 180.0f);
 
-    Matrix34 matrix = fn_8040B034(*origin);
+    Matrix34 matrix = Matrix34::Translation(*origin);
     switch (m_rotationOrder) {
     case 0:
-        fn_8040B80C(&matrix, rotation->z);
-        fn_8040B848(&matrix, rotation->y);
-        fn_8040B884(&matrix, rotation->x);
+        matrix.RotateZ(rotation->z);
+        matrix.RotateY(rotation->y);
+        matrix.RotateX(rotation->x);
         break;
     case 1:
-        fn_8040B80C(&matrix, rotation->z);
-        fn_8040B884(&matrix, rotation->x);
-        fn_8040B848(&matrix, rotation->y);
+        matrix.RotateZ(rotation->z);
+        matrix.RotateX(rotation->x);
+        matrix.RotateY(rotation->y);
         break;
     case 2:
-        fn_8040B848(&matrix, rotation->y);
-        fn_8040B884(&matrix, rotation->x);
-        fn_8040B80C(&matrix, rotation->z);
+        matrix.RotateY(rotation->y);
+        matrix.RotateX(rotation->x);
+        matrix.RotateZ(rotation->z);
         break;
     }
-    fn_8040B790(&matrix, m_scale);
-    fn_8040BAC4(&matrix, fn_800635A4(&frame->modelling));
+    matrix.Scale(m_scale);
+    matrix *= fn_800635A4(&frame->modelling);
     Vector3 point(0.0f, 0.0f, 0.0f);
     m_position = matrix * point;
     m_rotation = *rotation;

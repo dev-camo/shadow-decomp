@@ -334,9 +334,9 @@ void ShadowMotion::fn_800B4804(float dt) {
     field_0x60.Reset(2);
     if (field_0x3E8 != 0) {
         field_0xA0 = m_owner->field_0x198;
-        fn_8040B848(&field_0xA0, m_owner->m_rotation.y);
-        fn_8040B884(&field_0xA0, m_owner->m_rotation.x);
-        fn_8040B80C(&field_0xA0, m_owner->m_rotation.z);
+        field_0xA0.RotateY(m_owner->m_rotation.y);
+        field_0xA0.RotateX(m_owner->m_rotation.x);
+        field_0xA0.RotateZ(m_owner->m_rotation.z);
         field_0x70 = field_0xA0;
         Vector3 offset;
         offset = field_0xA0 * Vector3(0.0f, -5.0f, 0.0f);
@@ -1247,26 +1247,26 @@ static void fn_800B23B0(_stMtnCallbackParam *data, int index) {
             target = fn_8040FB08(&record.field_0x90);
         }
         if (index == 1) {
-            Matrix34 frame = fn_8040B034(fn_8040FB08(data->matrix));
+            Matrix34 frame = Matrix34::Translation(fn_8040FB08(data->matrix));
             frame *= motion->m_owner->field_0x198;
-            fn_8040B80C(&frame, motion->m_owner->m_rotation.z);
-            fn_8040B884(&frame, motion->m_owner->m_rotation.x);
-            fn_8040B848(&frame, motion->m_owner->m_rotation.y);
-            fn_8040B80C(&frame, -40.0f * (lbl_805FAD38 / 180.0f));
+            frame.RotateZ(motion->m_owner->m_rotation.z);
+            frame.RotateX(motion->m_owner->m_rotation.x);
+            frame.RotateY(motion->m_owner->m_rotation.y);
+            frame.RotateZ(-40.0f * (lbl_805FAD38 / 180.0f));
             fn_80015DBC(&record.field_0x0[0], &record.field_0x0[1], &record.field_0x0[2], &target,
                         &frame, 1.4f, 0.5f, 1.35103f);
         } else {
-            Matrix34 frame = fn_8040B034(fn_8040FB08(data->matrix));
+            Matrix34 frame = Matrix34::Translation(fn_8040FB08(data->matrix));
             frame *= motion->m_owner->field_0x198;
-            fn_8040B80C(&frame, motion->m_owner->m_rotation.z);
-            fn_8040B884(&frame, motion->m_owner->m_rotation.x);
-            fn_8040B848(&frame, motion->m_owner->m_rotation.y);
-            fn_8040B848(&frame, 90.0f * (lbl_805FAD38 / 180.0f));
+            frame.RotateZ(motion->m_owner->m_rotation.z);
+            frame.RotateX(motion->m_owner->m_rotation.x);
+            frame.RotateY(motion->m_owner->m_rotation.y);
+            frame.RotateY(90.0f * (lbl_805FAD38 / 180.0f));
             fn_80015B60(&record.field_0x0[0], &record.field_0x0[1], &record.field_0x0[2], &target,
                         &frame, 1.4f, 0.5f, 1.35103f);
             Matrix34 scale(lbl_805E0720);
-            fn_8040B720(&scale, 1.0f, 1.0f, 1.2f * record.field_0xD0);
-            fn_8040BAC4(&record.field_0x0[2], scale);
+            scale.Scale(1.0f, 1.0f, 1.2f * record.field_0xD0);
+            record.field_0x0[2] *= scale;
         }
         Matrix34 current;
         fn_80016370(&current, data->matrix);
@@ -1286,7 +1286,7 @@ static void fn_800B23B0(_stMtnCallbackParam *data, int index) {
         if (dot < 0.99995f) {
             float angle = record.field_0xD0 * fn_80015D68(dot);
             Vector3 axis(fn_8040CEE8(fn_8040CFB8(forward, direction)));
-            matrix = fn_8001E044(fn_80049778(fn_8040CEE8(axis), angle), matrix);
+            matrix = fn_80049778(fn_8040CEE8(axis), angle) * matrix;
         }
         fn_8040FA20(&matrix, position);
         fn_800163F4(data->matrix, &matrix);
@@ -1320,7 +1320,7 @@ static void fn_800B21A8(_stMtnCallbackParam *data, int index) {
             if (dot < 0.99995f) {
                 float angle = record.field_0xD0 * fn_80015D68(dot);
                 Vector3 axis(fn_8040CEE8(fn_8040CFB8(forward, direction)));
-                matrix = fn_8001E044(fn_80049778(fn_8040CEE8(axis), angle), matrix);
+                matrix = fn_80049778(fn_8040CEE8(axis), angle) * matrix;
             }
         }
         fn_8040FA20(&matrix, position);
@@ -1354,7 +1354,7 @@ static void fn_800B1FB0(_stMtnCallbackParam *data, int index) {
         if (dot < 0.99995f) {
             float angle = record.field_0xD0 * fn_80015D68(dot);
             Vector3 axis(fn_8040CEE8(fn_8040CFB8(forward, direction)));
-            matrix = fn_8001E044(fn_80049778(fn_8040CEE8(axis), angle), matrix);
+            matrix = fn_80049778(fn_8040CEE8(axis), angle) * matrix;
         }
         fn_8040FA20(&matrix, position);
         fn_800163F4(data->matrix, &matrix);
@@ -1403,11 +1403,11 @@ static Matrix34 fn_800B1D34(Matrix34 *from, Matrix34 *to, float weight) {
     back = *from * Vector3(0.0f, 0.0f, -1.0f);
     UnkRotation3 rotation = fn_8040F364(fn_8040CEE8(back), fn_8040CEE8(up));
     Matrix34 matrix(lbl_805E0720);
-    fn_8040B848(&matrix, rotation.y);
-    fn_8040B884(&matrix, rotation.x);
-    fn_8040B80C(&matrix, rotation.z);
+    matrix.RotateY(rotation.y);
+    matrix.RotateX(rotation.x);
+    matrix.RotateZ(rotation.z);
     rotationFrom = fn_8040C55C(&matrix);
-    return fn_8040B228(fn_8040C3EC(&rotationFrom, &rotationTo, weight));
+    return Matrix34::Rotation(fn_8040C3EC(&rotationFrom, &rotationTo, weight));
 }
 
 /* The node callback of node 0x1C (behaviour inferred): turns the node towards the owner's target
@@ -1430,10 +1430,10 @@ static void fn_800B1B1C(_stMtnCallbackParam *data) {
             up = fn_8040CEE8(fn_8040CFB8(forward, side));
             UnkRotation3 rotation = fn_8040F364(forward, up);
             Matrix34 turn;
-            fn_8040B6F8(&turn);
-            fn_8040B848(&turn, rotation.y);
-            fn_8040B884(&turn, rotation.x);
-            fn_8040B80C(&turn, rotation.z);
+            turn.SetIdentity();
+            turn.RotateY(rotation.y);
+            turn.RotateX(rotation.x);
+            turn.RotateZ(rotation.z);
             matrix = fn_800B1D34(&matrix, &turn, motion->field_0x490[1].field_0xD0);
         }
         fn_8040FA20(&matrix, position);
@@ -1466,10 +1466,10 @@ static void fn_800B1838(_stMtnCallbackParam *data) {
         axis = fn_8040CEE8(fn_8040CFB8(forward, up));
         UnkRotation3 rotation = fn_8040F364(forward, axis);
         Matrix34 turn;
-        fn_8040B6F8(&turn);
-        fn_8040B848(&turn, rotation.y);
-        fn_8040B884(&turn, rotation.x);
-        fn_8040B80C(&turn, rotation.z);
+        turn.SetIdentity();
+        turn.RotateY(rotation.y);
+        turn.RotateX(rotation.x);
+        turn.RotateZ(rotation.z);
         matrix = fn_800B1D34(&matrix, &turn, motion->field_0x490[0].field_0xD0);
     }
     fn_8040FA20(&matrix, position);
@@ -1480,10 +1480,10 @@ static void fn_800B1838(_stMtnCallbackParam *data) {
     Vector3 forward;
     forward = fn_800796DC(motion->m_owner.get());
     UnkRotation3 rotation = fn_8040F364(forward, axis);
-    Matrix34 frame = fn_8040B034(position);
-    fn_8040B848(&frame, rotation.y);
-    fn_8040B884(&frame, rotation.x);
-    fn_8040B80C(&frame, rotation.z);
+    Matrix34 frame = Matrix34::Translation(position);
+    frame.RotateY(rotation.y);
+    frame.RotateX(rotation.x);
+    frame.RotateZ(rotation.z);
     held->fn_801E41C4(&frame);
 }
 
@@ -1563,7 +1563,7 @@ void UnkRotation_800B1618::fn_800B1308(_stMtnCallbackParam *data, float dt) {
         Vector3 direction;
         Vector3 position;
         position = motion->m_owner->field_0x24C->UnkSlot5();
-        local = fn_8040BEF8(&matrix) * position;
+        local = matrix.Inverse() * position;
         direction = fn_8040CEE8(local);
         angles = fn_8040F760(direction);
         angles.x =
@@ -1571,9 +1571,9 @@ void UnkRotation_800B1618::fn_800B1308(_stMtnCallbackParam *data, float dt) {
         angles.y =
             Clamp(angles.y, -45.0f * (lbl_805FAD38 / 180.0f), 45.0f * (lbl_805FAD38 / 180.0f));
         Matrix34 turn;
-        fn_8040B6F8(&turn);
-        fn_8040B848(&turn, angles.y);
-        fn_8040B884(&turn, angles.x);
+        turn.SetIdentity();
+        turn.RotateY(angles.y);
+        turn.RotateX(angles.x);
         target = fn_8040C55C(&turn);
         rate = 200.0f * (lbl_805FAD38 / 180.0f);
     } else {
@@ -1581,7 +1581,7 @@ void UnkRotation_800B1618::fn_800B1308(_stMtnCallbackParam *data, float dt) {
         fn_8040C908(&target);
         rate = 400.0f * (lbl_805FAD38 / 180.0f);
     }
-    Vector3 back(fn_8040B228(field_0x0) * Vector3(0.0f, 0.0f, -1.0f));
+    Vector3 back(Matrix34::Rotation(field_0x0) * Vector3(0.0f, 0.0f, -1.0f));
     Vector3 goal(0.0f, 0.0f, -1.0f);
     goal = fn_8040D118(goal, angles.x);
     goal = fn_8040D0AC(goal, angles.y);
@@ -1597,7 +1597,7 @@ void UnkRotation_800B1618::fn_800B1308(_stMtnCallbackParam *data, float dt) {
         t = 0.5f;
     }
     field_0x0 = fn_8040C3EC(&field_0x0, &target, t);
-    fn_8040B8C0(&matrix, &field_0x0);
+    matrix.Rotate(field_0x0);
     fn_800163F4(data->matrix, &matrix);
 }
 

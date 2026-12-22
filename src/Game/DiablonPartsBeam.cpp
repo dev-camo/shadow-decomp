@@ -139,12 +139,12 @@ void Beam::StartBeam() {
 }
 
 void Beam::UpdateMatrix() {
-    m_matrix = fn_8040B034(m_position);
+    m_matrix = Matrix34::Translation(m_position);
 
     UnkRotation3 angles = fn_8040F7F8(&m_direction);
-    fn_8040B848(&m_matrix, angles.y);
-    fn_8040B884(&m_matrix, angles.x);
-    fn_8040B720(&m_matrix, 1.0f, 1.0f, m_length / s_baseLength.value);
+    m_matrix.RotateY(angles.y);
+    m_matrix.RotateX(angles.x);
+    m_matrix.Scale(1.0f, 1.0f, m_length / s_baseLength.value);
 }
 
 void Beam::UpdateTargetPosition() {

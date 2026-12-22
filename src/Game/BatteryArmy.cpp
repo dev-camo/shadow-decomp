@@ -171,9 +171,9 @@ void BatteryArmy::UpdateModel() {
     if (m_model.get() != 0) {
         Matrix34 matrix;
 
-        fn_8040B6F8(&matrix);
-        fn_8040B59C(&matrix, m_position);
-        fn_8040B848(&matrix, m_rotation.y);
+        matrix.SetIdentity();
+        matrix.Translate(m_position);
+        matrix.RotateY(m_rotation.y);
         m_model->fn_801633DC(&matrix);
     }
 

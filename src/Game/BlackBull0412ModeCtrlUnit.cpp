@@ -59,9 +59,9 @@ void BlackBull0412ModeCtrlUnit_ATK_CHARGE::fn_803365D4(_stMtnCallbackParam &para
     Matrix34 matrix;
     fn_80016370(&matrix, param.matrix);
     if (m_probeIndex == 0) {
-        fn_8040B59C(&matrix, m_blackBull0412Param->field_0x188.field_0x10);
+        matrix.Translate(m_blackBull0412Param->field_0x188.field_0x10);
     } else {
-        fn_8040B59C(&matrix, m_blackBull0412Param->field_0x188.field_0x1C);
+        matrix.Translate(m_blackBull0412Param->field_0x188.field_0x1C);
     }
     Vector3 position(fn_8040FB08(&matrix));
     if (m_probes[m_probeIndex]) {

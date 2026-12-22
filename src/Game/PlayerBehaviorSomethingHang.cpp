@@ -134,10 +134,10 @@ void SomethingHang::Update(float dt) {
 
 Vector3 SomethingHang::fn_8008E2C8() const {
     Matrix34 matrix;
-    fn_8040C148(&matrix, &lbl_805E0720);
-    fn_8040B848(&matrix, m_angles->y);
-    fn_8040B884(&matrix, m_angles->x);
-    fn_8040B80C(&matrix, m_angles->z);
+    matrix = lbl_805E0720;
+    matrix.RotateY(m_angles->y);
+    matrix.RotateX(m_angles->x);
+    matrix.RotateZ(m_angles->z);
     return matrix * Vector3(0.0f, s_hangOffsetY.value, -s_hangOffsetZ.value);
 }
 

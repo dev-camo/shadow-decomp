@@ -139,7 +139,7 @@ bool UnkLocus_802DF0E0::Update() {
         int pointCount = m_samples.m_pointCount;
         if (m_matrix != 0) {
             for (int i = 0; i < pointCount; i++) {
-                m_transformed[i] = fn_8040B67C(*m_matrix, m_points[i]);
+                m_transformed[i] = m_matrix->TransformPoint(m_points[i]);
             }
             m_samples.Push(m_transformed.get());
         } else {

@@ -189,12 +189,12 @@ void EdgeHang::fn_8007F318(float dt) {
 }
 
 void EdgeHang::fn_8007F228(CharaColliMoveArgs &args) {
-    Matrix34 mat(fn_8040B034(args.field_0xC.field_0x0));
+    Matrix34 mat(Matrix34::Translation(args.field_0xC.field_0x0));
     mat = fn_8040FFBC(mat, &args.field_0xC.field_0xC, args.field_0xC.field_0x18);
     mat = fn_8040FEBC(&mat, &args.field_0x28.field_0xC, args.field_0x28.field_0x18);
-    fn_8040B59C(&mat, fn_80016284(args.field_0x28.field_0x0));
-    m_edgePos = fn_8040B67C(mat, m_edgePos);
-    m_edgeNormal = fn_8040B618(mat, m_edgeNormal);
+    mat.Translate(fn_80016284(args.field_0x28.field_0x0));
+    m_edgePos = mat * m_edgePos;
+    m_edgeNormal = mat.TransformDirection(m_edgeNormal);
     args.field_0x4->m_position = mat * args.field_0x4->m_position;
 }
 

@@ -93,8 +93,8 @@ void SetCloseWall::UpdateBody(float dt) {
          * (the constructors and operator-> calls inside it are at the inline depth limit). */
         Matrix34 rotation;
 
-        fn_8040B6F8(&rotation);
-        fn_8040B848(&rotation, m_rotation.y);
+        rotation.SetIdentity();
+        rotation.RotateY(m_rotation.y);
 
         Vector3 axis(1.0f, 0.0f, 0.0f);
 
@@ -130,8 +130,8 @@ void SetCloseWall::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
 
     Matrix34 rotation;
 
-    fn_8040B6F8(&rotation);
-    fn_8040B848(&rotation, m_rotation.y);
+    rotation.SetIdentity();
+    rotation.RotateY(m_rotation.y);
 
     Vector3 axis(1.0f, 0.0f, 0.0f);
 
@@ -150,15 +150,15 @@ void SetCloseWall::UpdateModelMatrices() {
     Matrix34 matrix2;
 
     if (m_model[0].get() != 0) {
-        fn_8040C148(&matrix, &lbl_805E0720);
-        fn_8040B59C(&matrix, m_charInfo[0]->m_position);
-        fn_8040B848(&matrix, m_charInfo[0]->m_rotation.y);
+        matrix = lbl_805E0720;
+        matrix.Translate(m_charInfo[0]->m_position);
+        matrix.RotateY(m_charInfo[0]->m_rotation.y);
         m_model[0]->fn_801633DC(&matrix);
     }
     if (m_model[1].get() != 0) {
-        fn_8040C148(&matrix2, &lbl_805E0720);
-        fn_8040B59C(&matrix2, m_charInfo[1]->m_position);
-        fn_8040B848(&matrix2, m_charInfo[1]->m_rotation.y);
+        matrix2 = lbl_805E0720;
+        matrix2.Translate(m_charInfo[1]->m_position);
+        matrix2.RotateY(m_charInfo[1]->m_rotation.y);
         m_model[1]->fn_801633DC(&matrix2);
     }
 }

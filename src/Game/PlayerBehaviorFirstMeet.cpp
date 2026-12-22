@@ -118,12 +118,12 @@ void FirstMeet::OnUpdate(SonicteamUSA::System::Camera::CameraModeUser::UpdateEve
 
 void FirstMeet::fn_801FBF00() {
     if (m_motion != 0) {
-        Matrix34 matrix = fn_8040B034(m_npc->m_position);
+        Matrix34 matrix = Matrix34::Translation(m_npc->m_position);
         matrix *= m_npc->field_0x1E4;
-        fn_8040B848(&matrix, m_npc->m_rotation.y);
-        fn_8040B884(&matrix, m_npc->m_rotation.x);
-        fn_8040B80C(&matrix, m_npc->m_rotation.z);
-        fn_8040B52C(&matrix, 0.0f, -m_npc->fn_80073814(), 0.0f);
+        matrix.RotateY(m_npc->m_rotation.y);
+        matrix.RotateX(m_npc->m_rotation.x);
+        matrix.RotateZ(m_npc->m_rotation.z);
+        matrix.Translate(0.0f, -m_npc->fn_80073814(), 0.0f);
         fn_8000FBFC(m_cameraMode, m_motion, &matrix, m_time);
     }
 }

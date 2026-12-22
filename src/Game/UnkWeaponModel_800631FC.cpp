@@ -168,10 +168,10 @@ UnkModel_8006465C::~UnkModel_8006465C() {
 
 void UnkModel_8006465C::SetTransform(const Vector3 *position, const UnkRotation3 *rotation) {
     RwFrame *frame = m_rootFrame;
-    Matrix34 matrix = fn_8040B034(*position);
-    fn_8040B848(&matrix, rotation->y);
-    fn_8040B884(&matrix, rotation->x);
-    fn_8040B80C(&matrix, rotation->z);
+    Matrix34 matrix = Matrix34::Translation(*position);
+    matrix.RotateY(rotation->y);
+    matrix.RotateX(rotation->x);
+    matrix.RotateZ(rotation->z);
     frame->modelling = fn_800591F0(matrix);
     fn_8048722C(m_rootFrame);
     UpdateParts(0.0f, 0.0f);
@@ -431,7 +431,7 @@ void UnkModel_8006465C::UpdateMotionNodeCallback(_stMtnCallbackParam *args) {
     const RwMatrix *ltm = RwFrameGetLTM(part->m_parentFrame);
     Matrix34 matrix = fn_800635A4(ltm);
     if (part->m_scale.x != 1.0f || part->m_scale.y != 1.0f || part->m_scale.z != 1.0f) {
-        matrix *= fn_8040B07C(part->m_scale);
+        matrix *= Matrix34::Scaling(part->m_scale);
     }
     fn_800163F4(args->matrix, &matrix);
 }

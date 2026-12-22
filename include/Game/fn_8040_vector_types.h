@@ -105,8 +105,6 @@ float fn_8040D180(const Vector3 &a, const Vector3 &b);
 float fn_8040D1B4(const Vector3 *a, const Vector3 *b);
 /* Matrix helpers of the segment in fn_8040B034.cpp. Their original names are unknown and their
  * descriptions are inferred from the code. */
-/* Copies source to destination. */
-void fn_8040C148(Matrix34 *destination, const Matrix34 *source);
 /* Original matrix conversion wrappers; C++ member identities are unknown. */
 void fn_80016370(Matrix34 *destination, const Matrix34 *source);
 /* The vector counterpart of fn_80016370: assigns source to destination through the vector's
@@ -117,67 +115,6 @@ void fn_80016350(Vector3 *destination, const Vector3 *source);
  * passed to fn_80015DE0 at 0x800B16FC and then reloaded as this function's destination at
  * 0x800B1708. */
 void fn_800163F4(Matrix34 *destination, const Matrix34 *source);
-/* Returns the address of the element at the given row and column. */
-float *fn_8040C17C(Matrix34 *matrix, int row, int column);
-/* Returns the element at the given row and column. */
-float fn_8040C168(const Matrix34 *matrix, int row, int column);
-/* Build the rotation matrices about the z, y and x axes (the angle is passed to the sine and
- * cosine helper fn_80031568). All three return the matrix by value (inferred; the code is that of
- * a result pointer): fn_8040B0C0's and fn_8040B1B0's bodies match the original only in that form
- * (the pointer form differs by two instructions each), Player::Behavior::Fall (USA (GUPE8P)
- * 0x80080784) receives fn_8040B1B0's result in a temporary of its matrix product, and
- * fn_8001E070's three rotation orders multiply each result straight in. */
-Matrix34 fn_8040B0C0(float angle);
-Matrix34 fn_8040B138(float angle);
-Matrix34 fn_8040B1B0(float angle);
-/* Builds the rotation matrix of a quaternion (x, y, z, w). The matrix is returned by value
- * (inferred): the definition compiles to the original only in that form, and
- * Player::Shadow::fn_800B1D34 passes its own return slot straight through. C++ code takes the
- * quaternion by const reference (inferred): with that standard spelling, fn_8040EFA4 passes
- * fn_8040C3EC's by-value result straight through and compiles to the original's argument order.
- * C sees a pointer. */
-Matrix34 fn_8040B228(const Quat &quaternion);
-/* Returns the matrix that looks from eye towards target with the given up direction. It returns
- * the matrix by value: its only caller, fn_8000A67C, also returns a matrix by value (its callers
- * pass a temporary and copy it afterwards) and passes its own result pointer straight through. C++
- * takes the vectors by const reference (inferred): fn_8000A67C passes fn_8000A7B8's by-value result
- * straight through and then compiles to the original's argument order. C sees pointers. */
-Matrix34 fn_8040B33C(const Vector3 &eye, const Vector3 &up, const Vector3 &target);
-/* Stores the transpose of the source's rotation, without a translation. */
-void fn_8040B4D0(Matrix34 *destination, const Matrix34 *source);
-/* Translates the matrix by an offset that the matrix's rotation turns first. */
-void fn_8040B52C(Matrix34 *matrix, float x, float y, float z);
-/* Sets the matrix to the identity. */
-void fn_8040B6F8(Matrix34 *matrix);
-/* Scales the matrix's three rotation columns by x, y and z (fn_8040B790 below takes them as a
- * vector). */
-void fn_8040B720(Matrix34 *matrix, float x, float y, float z);
-/* The three rotations that fn_8001E070 builds from the y, x and z angles of a rotation vector:
- * multiply the matrix by the rotation about the y, x and z axes. */
-void fn_8040B848(Matrix34 *matrix, float angle);
-void fn_8040B884(Matrix34 *matrix, float angle);
-void fn_8040B80C(Matrix34 *matrix, float angle);
-/* Multiplies the matrix by the rotation of a quaternion. */
-void fn_8040B8C0(Matrix34 *matrix, const Quat *quaternion);
-/* Returns left * right, applying right first. The by-value result is inferred; the code is that
- * of a result pointer. In each region the original has only two call sites: fn_8001E044 forwards
- * its result pointer straight through, and ThrowBombImpl::fn_8020C194 (USA (GUPE8P) 0x8020C44C)
- * builds the product in a stack slot at sp+0x30 below fn_800635A4's result temporary at sp+0x60
- * and passes it straight to fn_800496F8. */
-Matrix34 fn_8040B8FC(const Matrix34 *left, const Matrix34 *right);
-/* Inverts the matrix in place; when the computed single-precision determinant is zero the matrix
- * stays unchanged (USA (GUPE8P) test at 0x8040BD74; rounding can make a singular matrix's computed
- * determinant nonzero). */
-void fn_8040BCD4(Matrix34 *matrix);
-/* Returns the inverse of source, or a copy of source when the computed single-precision
- * determinant is zero (test at 0x8040BFAC). The by-value result
- * is inferred; the code is that of a result pointer. In each region 43 of the 44 call sites pass a
- * stack slot for the result and the other one passes on the result pointer it was given (USA
- * (GUPE8P) 0x802CA564). 18 copy the slot with fn_8040C148 (17 right after the call), 19 pass it
- * straight to fn_8040B67C and never use it again, and 6 pass it to another matrix function.
- * Helicopter::OnCollision copies the result into a second stack matrix (0x802F77AC), which a
- * matrix initialised from a by-value result reproduces and a result pointer does not. */
-Matrix34 fn_8040BEF8(const Matrix34 *source);
 /* Applies the three angles of rotation in the axis order selected by order, 0 to 2 (behaviour
  * inferred). */
 void fn_8001E070(Matrix34 *matrix, const UnkRotation3 *rotation, int order);
@@ -206,7 +143,7 @@ float fn_8004924C(float from, float to, float a, float b);
  * assignment, fn_8024C290 (still assembly) passes its result slot straight to fn_80410204
  * (USA (GUPE8P) 0x8024C35C-0x8024C374), and with that form fn_8040EFA4 places the result
  * temporaries in the original's stack slots. */
-Quat fn_8040C55C(Matrix34 *matrix);
+Quat fn_8040C55C(const Matrix34 *matrix);
 /* Returns the spherical interpolation from one quaternion to another by t, 0 to 1. The
  * quaternion is returned by value (inferred): its callers pass it straight on, and with that form
  * fn_8040EFA4, fn_8040F16C and Vehicle::AirSaucer's Update, fn_801B04AC and fn_801B05FC compile
@@ -233,7 +170,7 @@ UnkRotation3 fn_80410204(const Quat &quaternion, int order);
  * a result pointer): GravitySignBoard copies the result into its member with fn_8040C148, and
  * Player::Shadow::ShadowMotion copies it into a second stack matrix (USA (GUPE8P) 0x800B2018),
  * which a result temporary reproduces. */
-Matrix34 fn_8040EFA4(Matrix34 *from, Matrix34 *to, float t);
+Matrix34 fn_8040EFA4(const Matrix34 *from, const Matrix34 *to, float t);
 UnkRotation3 fn_8040F16C(const UnkRotation3 *from, const UnkRotation3 *to, int order, float t);
 Vector3 fn_8040F268(const Vector3 *from, const Vector3 *to, float t);
 float fn_8040F314(float from, float to, float t);
@@ -280,8 +217,8 @@ void fn_8003B9E8(const Vector3 &direction, float *pitch, float *yaw);
 float fn_8040F8FC(const Vector3 *a, const Vector3 *b);
 /* Reads the translation column of the matrix into a vector (fn_8040FAA0, and fn_8040FB08 that
  * returns it); fn_8040FA20 below writes it. */
-void fn_8040FAA0(Vector3 *translation, Matrix34 *matrix);
-Vector3 fn_8040FB08(Matrix34 *matrix);
+void fn_8040FAA0(Vector3 *translation, const Matrix34 *matrix);
+Vector3 fn_8040FB08(const Matrix34 *matrix);
 /* The closest point of a segment to a point, with its fraction along the segment when requested
  * (fn_8040FC78; fn_8040FC3C without the fraction). */
 Vector3 fn_8040FC3C(const Sonicteam::System::Geometry::Line *segment, const Vector3 *point);
@@ -301,49 +238,6 @@ float fn_8003C63C(const Vector3 *point, const Sonicteam::System::Geometry::Line 
  * a duration (behaviour inferred; the segment is in fn_804103E8.cpp). */
 void fn_804103E8(Vector3 *position, Vector3 *velocity, const Vector3 *acceleration, float drag,
                  float duration);
-/* The identity and zero matrices, built at startup (a __sinit_ function and a .ctors entry in
- * fn_8040B034.cpp). */
-extern Matrix34 lbl_805E0720; /* identity */
-extern Matrix34 lbl_805E0750; /* zero */
-}
-
-/* Copy constructor (inferred). The original has an out-of-line copy of it in
- * fn_8040B034.cpp (USA (GUPE8P) 0x8040BCB4, called at 0x8040BAF4 and 0x8040BFB4) that holds
- * fn_8040C148's loop. That file is built with automatic inlining (inferred from this copy, see
- * configure.py), where a function that calls fn_8040C148 is not expanded. */
-inline Matrix34::Matrix34(const Matrix34 &other) {
-    fn_8040C148(this, &other);
-}
-
-/* Copy assignment (inferred). GravitySignBoard's BuildTurnMatrix uses it to store a by-value
- * rotation through a pointer. The original copies a stack matrix filled by fn_800635A4 into
- * existing storage at USA (GUPE8P) 0x80328224 and 0x80328310. These copies compile to the same
- * code as direct fn_8040C148 calls, so they do not distinguish the operator spelling. An
- * out-of-line copy at USA (GUPE8P) 0x80325384 calls fn_8040C148 and returns the destination; its
- * two callers are the inner assignment of a chained one at 0x80324FD0 and fn_8040B6F8. */
-inline Matrix34 &Matrix34::operator=(const Matrix34 &other) {
-    fn_8040C148(this, &other);
-    return *this;
-}
-
-/* matrix = matrix * other, applying other first. C++ code takes other by const reference
- * (inferred): with that standard spelling, fn_8040B8C0, fn_8040B884, fn_8040B848 and fn_8040B80C
- * pass a by-value matrix straight through and compile to the original. C code sees the pointer
- * declaration in the shared block above. */
-extern "C" void fn_8040BAC4(Matrix34 *matrix, const Matrix34 &other);
-
-/* this = this * other, applying other first (name and the returned reference inferred from
- * fn_8040BAC4's behaviour; callers discard the result).
- * Matching workaround: no out-of-line copy of this operator is known. It stands for the inline
- * call the original code makes here: an inline call that is a whole statement keeps a smart
- * pointer's operator-> in its argument out of line, as the original does at USA (GUPE8P)
- * 0x801FBF40-0x801FBF50 (Player::Behavior::FirstMeet's fn_801FBF00: operator->, then addi
- * r4,r3,0x1E4 and the fn_8040BAC4 call; a direct call inlines operator-> and the function is 0xDC
- * bytes instead of 0xE0), and the same sequence is at 0x800A6E34-0x800A6E44 (CameraDemo's
- * fn_800A6DF4 in Game/PlayerEffect.cpp). Revisit when the original matrix API is identified. */
-inline Matrix34 &Matrix34::operator*=(const Matrix34 &other) {
-    fn_8040BAC4(this, other);
-    return *this;
 }
 
 struct RwMatrix;
@@ -380,38 +274,6 @@ extern "C" void fn_800498A0(Matrix34 *matrix, const Vector3 &axis, float angle);
  * product straight from sp+0x30 (USA (GUPE8P) 0x8020C454), below fn_800635A4's temporary at
  * sp+0x60. */
 extern "C" Vector3 fn_800496F8(const Matrix34 &matrix);
-
-/* Returns left * right, applying right first. The by-value result is inferred; the code is that
- * of a result pointer, which the function passes on to fn_8040B8FC. In USA (GUPE8P) all 55
- * call sites pass a stack slot for the result: 49 copy it with fn_8040C148 right after the call
- * and the other 6 pass it on to another call. In ThrowContainer::Container's UpdateModel that slot
- * (0x8027B508) lies below the slot of fn_8040B034's result from the statement before
- * (0x8027B4F0), which is where this compiler puts the temporary of a later statement. A named
- * matrix filled through a result pointer is placed above that temporary instead (measured: 4
- * words differ). The const references are inferred: Player::Behavior::Fall (USA 0x80080784)
- * passes the results of fn_8040B034, fn_8040B1B0 and the inner product straight on as
- * temporaries of one statement, which reference parameters reproduce without named copies; the
- * code is the same as that of pointer parameters. */
-extern "C" Matrix34 fn_8001E044(const Matrix34 &left, const Matrix34 &right);
-
-/* The matrix applied to vector, with the translation, returned by value (inferred; fn_8040B618
- * below applies only the rotation). The inline operator* below wraps it, and the operator's
- * out-of-line copy (USA (GUPE8P) 0x8007E4E8) calls it as well (0x8007E4FC), so a call of this
- * function does not show which of the two the source used. CatchStick, UpDownReel, ElecBar,
- * Balloon and StretchGrass call it by name where they assign the result through a smart
- * pointer. That spelling is inferred from the order of the code: the original loads the
- * pointer into a saved register before the call, as in CatchStick::UpdateLine (lwz r31 at
- * 0x800F4D84, bl fn_8040B67C at 0x800F4D94). At each of those statements this compiler gives
- * that order for a call by name and loads the pointer after the call when the operator is
- * used. Helicopter::UpdateModelMatrix has the second order in the original (call at
- * 0x802F7EF0, load of the target's pointer for fn_800CCE38 at 0x802F7EF4) and matches with the
- * operator. DashPanel's hit callback calls it by name in the argument of AddVector, where the
- * original calls it directly (0x800FFCDC) and the operator would be a call of its out-of-line
- * copy. The const references are inferred (the code is that of pointer parameters):
- * ElecBarSub::UpdateModelMatrix builds the vector argument at sp+0x50, below the result at
- * sp+0x5C (0x80150D3C and 0x80150D50), which a temporary passed to the call reproduces and a
- * named vector does not. */
-extern "C" Vector3 fn_8040B67C(const Matrix34 &matrix, const Vector3 &vector);
 
 /* Vector arithmetic around the cores fn_8040CDD0 (add), fn_8040CD74 (subtract), fn_8040CDA8
  * (scale) and fn_8040B67C (transform by a matrix), declared to return their results by value
@@ -459,10 +321,6 @@ inline Vector3 operator*(const Vector3 &vector, float factor) {
 inline Vector3 &operator+=(Vector3 &left, const Vector3 &right) {
     fn_8040CFF8(&left, &right);
     return left;
-}
-
-inline Vector3 operator*(const Matrix34 &matrix, const Vector3 &vector) {
-    return fn_8040B67C(matrix, vector);
 }
 
 /* Vector operations that return their result by value and take their vectors by const reference
@@ -548,25 +406,6 @@ extern "C" inline UnkRotation3 fn_800576CC(const Vector2 &angles) {
     return UnkRotation3(angles, 0.0f);
 }
 
-/* The matrix's rotation applied to vector, without the translation, returned by value
- * (inferred). The const references are inferred too: the ELEC_SEARCHLIGHT and HEALING_UNIT
- * gadgets build the vector in a stack slot below the result's, where this compiler places an
- * argument temporary made before the result (USA (GUPE8P) 0x80153828 and 0x8010821C), and the
- * HEALING_UNIT unit loads the destination's address before the call (0x80108218). */
-extern "C" Vector3 fn_8040B618(const Matrix34 &matrix, const Vector3 &vector);
-
-/* Scales the matrix's three rotation columns by the components of scale. The reference is
- * inferred (the code is that of a pointer parameter): the WEIGHT gadget passes a temporary scale
- * vector (0x8012B0CC), at r1+0x8 below its named locals, where MWCC places temporaries. */
-extern "C" void fn_8040B790(Matrix34 *matrix, const Vector3 &scale);
-
-/* Translates the matrix by an offset that the matrix's rotation turns first (fn_8040B52C with the
- * offset as a vector). The reference is inferred (the code is that of a pointer parameter).
- * Observed: the ESCAPE_PLANE gadget passes the vector that fn_80016284 returns, at r1+0x14 below
- * its named locals (0x8025588C); a temporary passed by reference fits that placement, and the
- * temporary is inferred as well. */
-extern "C" void fn_8040B59C(Matrix34 *matrix, const Vector3 &offset);
-
 /* Splits vector into its part along onto (parallel) and the remainder (perpendicular); either
  * output may be null. onto is assumed to be of unit length; it is not normalised. The const
  * references are inferred (neither is null-checked, and VacuumEgg::Update at USA 0x80277AC0
@@ -618,26 +457,6 @@ extern "C" bool fn_8003B03C(float *root0, float *root1, float *root2, float *roo
 extern "C" float fn_8003BC14(const Sonicteam::System::Geometry::Line *a,
                              const Sonicteam::System::Geometry::Line *b, const Vector3 *directionA,
                              const Vector3 *directionB, Vector3 *closestA, Vector3 *closestB);
-
-/* Returns the matrix with the identity rotation and the given translation. The by-value result
- * and the const reference are inferred; the code is that of a result pointer and a pointer
- * parameter. In USA (GUPE8P) all 77 call sites pass a stack slot for the result, and 65 of
- * them copy that slot with fn_8040C148 right after the call into the matrix they go on to use,
- * for example Weapon::ChaosSpear::ChaosSpear's UpdateMatrix at 0x802F0AF0 and 0x802F0AFC. Where
- * the translation comes through a smart pointer, the original calls the pointer's operator->
- * out of line before the call (0x802F0AE4). This compiler does that for the arguments of an
- * inline function that is called as a statement of its own, here the matrix's copy constructor
- * or assignment; a statement that calls this function with a result pointer has the operator
- * expanded in place (measured in ElecPillar's and ElecWakka's UpdateModelMatrix). Five call sites
- * construct the vector for the call with the out-of-line copy of its three-float constructor
- * and pass on the pointer that the constructor returns, for example Boss::Diablon::Parts::Bomb's
- * fn_8031E3B0 at 0x8031E440-0x8031E44C; a constructor call written as the argument gives that
- * code. */
-extern "C" Matrix34 fn_8040B034(const Vector3 &translation);
-/* Builds a scale matrix from the components of the vector. Returned by value (inferred from
- * fn_80063508 in Game/UnkWeaponModel_800631FC.cpp, which passes the temporary straight to
- * operator*= so its stack slot sits below fn_800635A4's temporary). */
-extern "C" Matrix34 fn_8040B07C(const Vector3 &scale);
 
 /* Returns the matrix that rotates by angle about the axis (by-value result inferred). Callers
  * copy the result into a matrix or use it directly. The by-value boundary keeps Aim's argument

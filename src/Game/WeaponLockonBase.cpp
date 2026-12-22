@@ -381,7 +381,7 @@ int LockonBaseImpl::GetTargetCount() {
 
 void LockonBaseImpl::SetSearchRay(Matrix34 *matrix, float range) {
     m_ray.start = fn_8040FB08(matrix);
-    m_ray.end = fn_8040B67C(*matrix, Vector3(0.0f, 0.0f, range));
+    m_ray.end = *matrix * Vector3(0.0f, 0.0f, range);
     m_range = range;
 }
 

@@ -280,9 +280,9 @@ void BalloonGenerator::Generate(int count) {
         Matrix34 matrix;
         Vector3 position(0.0f, 0.0f, m_params.radius);
 
-        fn_8040B6F8(&matrix);
-        fn_8040B59C(&matrix, m_charInfo->m_position);
-        fn_8040B848(&matrix, angles->Pop());
+        matrix.SetIdentity();
+        matrix.Translate(m_charInfo->m_position);
+        matrix.RotateY(angles->Pop());
         position = matrix * position;
 
         UnkBalloonParam_8013B2C0 param;

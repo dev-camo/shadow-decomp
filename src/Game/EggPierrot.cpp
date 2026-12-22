@@ -436,11 +436,11 @@ void PierrotBall::fn_8028AF14(AttackCallbackParam &param) {
 
 void PierrotBall::fn_8028AE94(const Vector3 &position, const UnkRotation3 &rotation) {
     Matrix34 matrix;
-    fn_8040C148(&matrix, &lbl_805E0720);
-    fn_8040B59C(&matrix, position);
-    fn_8040B848(&matrix, rotation.y);
-    fn_8040B884(&matrix, rotation.x);
-    fn_8040B80C(&matrix, rotation.z);
+    matrix = lbl_805E0720;
+    matrix.Translate(position);
+    matrix.RotateY(rotation.y);
+    matrix.RotateX(rotation.x);
+    matrix.RotateZ(rotation.z);
     fn_8028AD78(matrix);
 }
 

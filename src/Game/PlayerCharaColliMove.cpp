@@ -27,10 +27,10 @@ namespace {
  * names. */
 void DefaultCallback(CharaColliMoveArgs &args) {
     Matrix34 matrix;
-    matrix = fn_8040B034(args.field_0xC.field_0x0);
+    matrix = Matrix34::Translation(args.field_0xC.field_0x0);
     matrix = fn_8040FFBC(matrix, &args.field_0xC.field_0xC, args.field_0xC.field_0x18);
     matrix = fn_8040FEBC(&matrix, &args.field_0x28.field_0xC, args.field_0x28.field_0x18);
-    fn_8040B59C(&matrix, fn_80016284(args.field_0x28.field_0x0));
+    matrix.Translate(fn_80016284(args.field_0x28.field_0x0));
 
     args.field_0x4->m_position = matrix * args.field_0x4->m_position;
     args.field_0x4->m_rotation.y += args.field_0xC.field_0xC.y - args.field_0x28.field_0xC.y;

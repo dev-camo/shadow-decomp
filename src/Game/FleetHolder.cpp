@@ -437,10 +437,10 @@ void EggCannonBullet::Update(float dt) {
 void EggCannonBullet::UpdateModelMatrix() {
     if (m_model) {
         Matrix34 matrix(lbl_805E0720);
-        fn_8040B59C(&matrix, m_charInfo->m_position);
-        fn_8040B848(&matrix, m_charInfo->m_rotation.y);
-        fn_8040B884(&matrix, m_charInfo->m_rotation.x);
-        fn_8040B80C(&matrix, m_charInfo->m_rotation.z);
+        matrix.Translate(m_charInfo->m_position);
+        matrix.RotateY(m_charInfo->m_rotation.y);
+        matrix.RotateX(m_charInfo->m_rotation.x);
+        matrix.RotateZ(m_charInfo->m_rotation.z);
         m_model->fn_801633DC(&matrix);
     }
     if (m_target) {
@@ -462,7 +462,7 @@ void EggCannonBullet::OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackP
 }
 
 void EggCannon::fn_800CEB20(boost::shared_ptr<CharInfo> player, float dt) {
-    Matrix34 inverse(fn_8040BEF8(&m_baseMatrix));
+    Matrix34 inverse(m_baseMatrix.Inverse());
     Vector3 direction(inverse * player->m_position);
     Vector3 forward(0.0f, 0.0f, 1.0f);
     direction.y = 0.0f;
@@ -475,7 +475,7 @@ void EggCannon::fn_800CEB20(boost::shared_ptr<CharInfo> player, float dt) {
 }
 
 void EggCannon::fn_800CE900(boost::shared_ptr<CharInfo> player, float dt) {
-    Matrix34 inverse(fn_8040BEF8(&m_barrelMatrix));
+    Matrix34 inverse(m_barrelMatrix.Inverse());
     Vector3 direction(inverse * player->m_position);
     Vector3 up(0.0f, 1.0f, 0.0f);
     direction.x = 0.0f;
@@ -582,8 +582,8 @@ void fn_800CCE38(Target *object, const Vector3 &position) {
 void EggCannon::fn_800CE858() {
     if (m_barrelModel) {
         Matrix34 pitch(lbl_805E0720);
-        fn_8040B884(&pitch, m_pitch);
-        m_barrelMatrix = fn_8001E044(m_barrelMatrix, pitch);
+        pitch.RotateX(m_pitch);
+        m_barrelMatrix = m_barrelMatrix * pitch;
         fn_80049690(&m_barrelInfo->m_position, &m_barrelMatrix);
         fn_800493C4(&m_barrelInfo->m_rotation, &m_barrelMatrix);
         m_barrelModel->fn_801633DC(&m_barrelMatrix);
@@ -602,8 +602,8 @@ void EggCannon::fn_800CE9E8() {
 void EggCannon::fn_800CEA8C() {
     if (m_baseModel) {
         Matrix34 yaw(lbl_805E0720);
-        fn_8040B848(&yaw, m_yaw);
-        m_baseMatrix = fn_8001E044(m_baseMatrix, yaw);
+        yaw.RotateY(m_yaw);
+        m_baseMatrix = m_baseMatrix * yaw;
         fn_80049690(&m_baseInfo->m_position, &m_baseMatrix);
         fn_800493C4(&m_baseInfo->m_rotation, &m_baseMatrix);
         m_baseModel->fn_801633DC(&m_baseMatrix);
@@ -736,10 +736,10 @@ void EggFleet::fn_800CCCF8() {
     position.z -= field_0x0->field_0x4;
 
     Matrix34 matrix(lbl_805E0720);
-    fn_8040B59C(&matrix, field_0xC->m_position);
-    fn_8040B80C(&matrix, field_0xC->m_rotation.z);
-    fn_8040B884(&matrix, field_0xC->m_rotation.x);
-    fn_8040B848(&matrix, field_0xC->m_rotation.y);
+    matrix.Translate(field_0xC->m_position);
+    matrix.RotateZ(field_0xC->m_rotation.z);
+    matrix.RotateX(field_0xC->m_rotation.x);
+    matrix.RotateY(field_0xC->m_rotation.y);
     if (field_0x14) {
         field_0x14->fn_801633DC(&matrix);
     }
@@ -747,7 +747,7 @@ void EggFleet::fn_800CCCF8() {
         fn_800CCE38(field_0x24.get(), position);
     }
     if (field_0x2C) {
-        Vector3 offset = fn_8040B618(matrix, *field_0x0->field_0x28);
+        Vector3 offset = matrix.TransformDirection(*field_0x0->field_0x28);
         const Vector3 &targetPosition = offset + field_0xC->m_position;
         fn_802B44C8(field_0x2C.get(), &targetPosition);
     }

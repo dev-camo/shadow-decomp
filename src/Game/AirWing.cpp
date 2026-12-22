@@ -57,8 +57,8 @@ void AirWing::GetPosition(Vector3 *position, UnkRotation3 *rotation) {
             *position = fn_8040FB08(matrix);
         }
         if (rotation != 0) {
-            Vector3 up(fn_8040B618(*matrix, Vector3(0.0f, 1.0f, 0.0f)));
-            Vector3 forward(fn_8040B618(*matrix, Vector3(0.0f, 0.0f, -1.0f)));
+            Vector3 up(matrix->TransformDirection(Vector3(0.0f, 1.0f, 0.0f)));
+            Vector3 forward(matrix->TransformDirection(Vector3(0.0f, 0.0f, -1.0f)));
             *rotation = fn_8040F5F4(&forward, &up, 2);
         }
     }

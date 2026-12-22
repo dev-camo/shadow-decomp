@@ -80,11 +80,11 @@ static void fn_801213E8(boost::shared_ptr<CharInfo> hit, void *arg) {
      * inferred). */
     Matrix34 matrix;
 
-    fn_8040C148(&matrix, &lbl_805E0720);
-    fn_8040B848(&matrix, springInfo->m_rotation.y);
-    fn_8040B884(&matrix, springInfo->m_rotation.x);
-    fn_8040B80C(&matrix, springInfo->m_rotation.z);
-    fn_8040B884(&matrix, DegreesToRadians(90.0f));
+    matrix = lbl_805E0720;
+    matrix.RotateY(springInfo->m_rotation.y);
+    matrix.RotateX(springInfo->m_rotation.x);
+    matrix.RotateZ(springInfo->m_rotation.z);
+    matrix.RotateX(DegreesToRadians(90.0f));
 
     Vector3 upTurned = matrix * Vector3(0.0f, 1.0f, 0.0f);
 
@@ -109,9 +109,9 @@ static void fn_801213E8(boost::shared_ptr<CharInfo> hit, void *arg) {
     /* The launch direction: the spring's y axis turned by its x and z rotations. */
     Matrix34 launchMatrix;
 
-    fn_8040C148(&launchMatrix, &lbl_805E0720);
-    fn_8040B884(&launchMatrix, springInfo->m_rotation.x);
-    fn_8040B80C(&launchMatrix, springInfo->m_rotation.z);
+    launchMatrix = lbl_805E0720;
+    launchMatrix.RotateX(springInfo->m_rotation.x);
+    launchMatrix.RotateZ(springInfo->m_rotation.z);
 
     Vector3 direction(0.0f, 1.0f, 0.0f);
     direction = launchMatrix * direction;
@@ -185,10 +185,10 @@ void Spring::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
         Vector3 end(0.0f, 1000000.0f, 0.0f);
         Matrix34 matrix;
 
-        fn_8040C148(&matrix, &lbl_805E0720);
-        fn_8040B59C(&matrix, m_charInfo->m_position);
-        fn_8040B884(&matrix, m_charInfo->m_rotation.x);
-        fn_8040B80C(&matrix, m_charInfo->m_rotation.z);
+        matrix = lbl_805E0720;
+        matrix.Translate(m_charInfo->m_position);
+        matrix.RotateX(m_charInfo->m_rotation.x);
+        matrix.RotateZ(m_charInfo->m_rotation.z);
         start = matrix * start;
         end = matrix * end;
         fn_802E0B58(Line(start, end), lbl_805F06D8);
@@ -207,10 +207,10 @@ void Spring::UpdateModelMatrix() {
     if (m_model.get() != 0) {
         Matrix34 matrix;
 
-        fn_8040C148(&matrix, &lbl_805E0720);
-        fn_8040B59C(&matrix, m_charInfo->m_position);
-        fn_8040B884(&matrix, m_charInfo->m_rotation.x);
-        fn_8040B80C(&matrix, m_charInfo->m_rotation.z);
+        matrix = lbl_805E0720;
+        matrix.Translate(m_charInfo->m_position);
+        matrix.RotateX(m_charInfo->m_rotation.x);
+        matrix.RotateZ(m_charInfo->m_rotation.z);
         m_model->fn_801633DC(&matrix);
 
         Vector3 top(0.0f, 10.0f, 0.0f);

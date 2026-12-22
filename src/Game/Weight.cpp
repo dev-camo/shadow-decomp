@@ -296,11 +296,11 @@ void Weight::UpdateModelMatrix() {
     if (m_model.get() != 0) {
         Matrix34 matrix;
 
-        fn_8040C148(&matrix, &lbl_805E0720);
-        fn_8040B59C(&matrix, m_charInfo->m_position);
-        fn_8040B848(&matrix, m_charInfo->m_rotation.y);
+        matrix = lbl_805E0720;
+        matrix.Translate(m_charInfo->m_position);
+        matrix.RotateY(m_charInfo->m_rotation.y);
 
-        fn_8040B790(&matrix, Vector3(m_params.scaleX, m_params.scaleY, m_params.scaleZ));
+        matrix.Scale(Vector3(m_params.scaleX, m_params.scaleY, m_params.scaleZ));
         m_model->fn_801633DC(&matrix);
     }
 

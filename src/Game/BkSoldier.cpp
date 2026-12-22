@@ -247,7 +247,7 @@ static void fn_8018F630(_stMtnCallbackParam *data) {
     body = fn_8018F870(fn_8017C684(soldier), 0);
     if (soldier->field_0x359 && soldier->fn_8018D120()) {
         fn_8040FA20(&body, position);
-        Vector3 local(fn_8040B67C(fn_8040BEF8(&body), soldier->Enemy::field_0x6C));
+        Vector3 local(body.Inverse() * soldier->Enemy::field_0x6C);
         Vector3 direction(fn_8040CEE8(local));
         angles = fn_8040F760(direction);
         float limit = 30.0f * (lbl_805FAD38 / 180.0f);
@@ -268,11 +268,11 @@ static void fn_8018F630(_stMtnCallbackParam *data) {
     soldier->field_0x370.y =
         fn_8040F314(soldier->field_0x370.y, angles.y, 0.1f * fn_8018F860(soldier));
     Matrix34 turn;
-    fn_8040B6F8(&turn);
-    fn_8040B848(&turn, soldier->field_0x370.y + fn_8017C684(soldier)->y);
-    fn_8040B884(&turn, soldier->field_0x370.x);
-    fn_8040BAC4(&turn, fn_8040BEF8(&body));
-    node = fn_8001E044(turn, node);
+    turn.SetIdentity();
+    turn.RotateY(soldier->field_0x370.y + fn_8017C684(soldier)->y);
+    turn.RotateX(soldier->field_0x370.x);
+    turn *= body.Inverse();
+    node = turn * node;
     fn_8040FA20(&node, position);
     fn_800163F4(data->matrix, &node);
 }

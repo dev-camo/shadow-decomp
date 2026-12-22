@@ -110,9 +110,9 @@ void BDTrue::UpdateModelMatrix() {
         UnkRotation3 angles = fn_80109B80(UnkManager_80009548::Instance(), 0);
         Matrix34 matrix;
 
-        fn_8040C148(&matrix, &lbl_805E0720);
-        fn_8040B59C(&matrix, m_charInfo->m_position);
-        fn_8040B848(&matrix, angles.y);
+        matrix = lbl_805E0720;
+        matrix.Translate(m_charInfo->m_position);
+        matrix.RotateY(angles.y);
         m_model->fn_801633DC(&matrix);
     }
 }

@@ -56,9 +56,9 @@ void UnkBulletModel_8005930C::UpdateTransform(const Weapon::Bullet::BulletPositi
         return;
     }
 
-    Matrix34 matrix = fn_8040B034(motion.position);
-    fn_8040B848(&matrix, motion.rotation.y);
-    fn_8040B884(&matrix, motion.rotation.x);
+    Matrix34 matrix = Matrix34::Translation(motion.position);
+    matrix.RotateY(motion.rotation.y);
+    matrix.RotateX(motion.rotation.x);
     frame->modelling = fn_800591F0(matrix);
     /* Matching workaround: re-reading m_frame emits the original's lwz r3, 0x4(r30) (passing
      * frame emits mr r3, r31). */

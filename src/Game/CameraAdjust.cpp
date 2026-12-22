@@ -118,7 +118,7 @@ void CameraAdjust::fn_8000ABA8(CameraMode *mode) {
     }
 
     Matrix34 rotation(fn_8040FD8C(axis, angle * field_0x9C));
-    fn_8000ACE4(&field_0x64, fn_8040B67C(rotation, from));
+    fn_8000ACE4(&field_0x64, rotation * from);
 }
 
 void CameraAdjust::UnkSlot6() {}

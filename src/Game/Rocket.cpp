@@ -167,10 +167,10 @@ void Rocket::UpdateModelMatrix() {
     if (m_model.get() != 0) {
         Matrix34 matrix;
 
-        fn_8040C148(&matrix, &lbl_805E0720);
-        fn_8040B59C(&matrix, m_charInfo->m_position);
-        fn_8040B848(&matrix, m_charInfo->m_rotation.y);
-        fn_8040B884(&matrix, m_charInfo->m_rotation.x);
+        matrix = lbl_805E0720;
+        matrix.Translate(m_charInfo->m_position);
+        matrix.RotateY(m_charInfo->m_rotation.y);
+        matrix.RotateX(m_charInfo->m_rotation.x);
         m_model->fn_801633DC(&matrix);
 
         Vector3 hangOffset(0.0f, -8.0f, 1.0f);
@@ -326,10 +326,10 @@ void RocketBase::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
         Vector3 mount(m_mountMatrix->pos.x, m_mountMatrix->pos.y, m_mountMatrix->pos.z);
         Matrix34 matrix;
 
-        fn_8040C148(&matrix, &lbl_805E0720);
-        fn_8040B59C(&matrix, mount);
-        fn_8040B848(&matrix, m_charInfo->m_rotation.y);
-        fn_8040B884(&matrix, DegreesToRadians(-m_params.angle));
+        matrix = lbl_805E0720;
+        matrix.Translate(mount);
+        matrix.RotateY(m_charInfo->m_rotation.y);
+        matrix.RotateX(DegreesToRadians(-m_params.angle));
         start = matrix * start;
         end = matrix * end;
         fn_802E0B58(Line(start, end), lbl_805F06D8);
@@ -351,9 +351,9 @@ void RocketBase::UpdateModelMatrix() {
     if (m_model.get() != 0) {
         Matrix34 matrix;
 
-        fn_8040C148(&matrix, &lbl_805E0720);
-        fn_8040B59C(&matrix, m_charInfo->m_position);
-        fn_8040B848(&matrix, m_charInfo->m_rotation.y);
+        matrix = lbl_805E0720;
+        matrix.Translate(m_charInfo->m_position);
+        matrix.RotateY(m_charInfo->m_rotation.y);
         m_model->fn_801633DC(&matrix);
     }
 
@@ -373,9 +373,9 @@ void RocketBase::UpdateModelMatrix() {
         Vector3 up(0.0f, 1.0f, 0.0f);
         Matrix34 matrix;
 
-        fn_8040B6F8(&matrix);
-        fn_8040B848(&matrix, m_charInfo->m_rotation.y);
-        fn_8040B884(&matrix, DegreesToRadians(-m_params.angle));
+        matrix.SetIdentity();
+        matrix.RotateY(m_charInfo->m_rotation.y);
+        matrix.RotateX(DegreesToRadians(-m_params.angle));
 
         Vector3 velocity = matrix * up;
         fn_8040CE38(&velocity, 14.0f);

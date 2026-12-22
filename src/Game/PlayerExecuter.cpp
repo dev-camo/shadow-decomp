@@ -181,10 +181,10 @@ void Executer::fn_800A78FC(CharCommand *command) {
     case 3: {
         command->fn_801D9CFC(m_player);
         Matrix34 matrix = lbl_805E0720;
-        fn_8040B848(&matrix, m_player->m_rotation.y);
-        fn_8040B884(&matrix, m_player->m_rotation.x);
-        fn_8040B80C(&matrix, m_player->m_rotation.z);
-        matrix = fn_8001E044(fn_8040BEF8(&m_player->field_0x1E4), matrix);
+        matrix.RotateY(m_player->m_rotation.y);
+        matrix.RotateX(m_player->m_rotation.x);
+        matrix.RotateZ(m_player->m_rotation.z);
+        matrix = m_player->field_0x1E4.Inverse() * matrix;
         Vector3 forward;
         Vector3 up;
         forward = matrix * Vector3(0.0f, 0.0f, -1.0f);
@@ -255,8 +255,8 @@ void Executer::fn_800A7700() {
     }
 
     m_player->field_0x10C = fn_800934FC(m_player->field_0xF4);
-    m_player->field_0x11C = fn_8040B228(m_player->field_0x10C);
-    m_player->field_0x14C = fn_8040BEF8(&m_player->field_0x11C);
+    m_player->field_0x11C = Matrix34::Rotation(m_player->field_0x10C);
+    m_player->field_0x14C = m_player->field_0x11C.Inverse();
     fn_8040CE60(&m_player->field_0x100);
 
     if (fn_8006CD78(m_player->field_0xA8.field_0x0, 0)) {
@@ -290,7 +290,7 @@ void Executer::fn_800A750C(float dt) {
         const Vector3 &direction = fn_800796DC(m_player.get());
         float dot = fn_8040CF90(m_player->field_0xF4, direction);
         if (fn_8000A980(dot) > 0.985f) {
-            Matrix34 inverse = fn_8040BEF8(&m_player->field_0x11C);
+            Matrix34 inverse = m_player->field_0x11C.Inverse();
             Vector3 up(m_player->field_0xF4);
             Vector3 forward = inverse * fn_80079698(m_player.get()) * (dot < 0.0f ? 1.0f : -1.0f);
             target = fn_8040F364(forward, up);

@@ -276,13 +276,13 @@ void EffectParticle3DRW3::Update(float deltaTime) {
                     m_particles[i].clump = fn_80457090(m_clump);
                 }
                 Matrix34 transform(lbl_805E0720);
-                fn_8040B59C(&transform, particle->m_position);
-                fn_8040B80C(&transform, particle->m_rotation.z);
-                fn_8040B848(&transform, particle->m_rotation.y);
-                fn_8040B884(&transform, particle->m_rotation.x);
-                fn_8040B790(&transform, particle->m_scale);
+                transform.Translate(particle->m_position);
+                transform.RotateZ(particle->m_rotation.z);
+                transform.RotateY(particle->m_rotation.y);
+                transform.RotateX(particle->m_rotation.x);
+                transform.Scale(particle->m_scale);
                 if ((m_definitionFlags & 0x800) != 0) {
-                    transform = fn_8001E044(m_transform, transform);
+                    transform = m_transform * transform;
                 }
                 RwFrame *frame = static_cast<RwFrame *>(m_particles[i].clump->object.parent);
                 RwMatrix *matrix = &frame->modelling;
@@ -309,13 +309,13 @@ void EffectParticle3DRW3::Update(float deltaTime) {
                     return;
                 }
                 Matrix34 transform(lbl_805E0720);
-                fn_8040B59C(&transform, particle->m_position);
-                fn_8040B80C(&transform, particle->m_rotation.z);
-                fn_8040B848(&transform, particle->m_rotation.y);
-                fn_8040B884(&transform, particle->m_rotation.x);
-                fn_8040B790(&transform, particle->m_scale);
+                transform.Translate(particle->m_position);
+                transform.RotateZ(particle->m_rotation.z);
+                transform.RotateY(particle->m_rotation.y);
+                transform.RotateX(particle->m_rotation.x);
+                transform.Scale(particle->m_scale);
                 if ((m_definitionFlags & 0x800) != 0) {
-                    transform = fn_8001E044(m_transform, transform);
+                    transform = m_transform * transform;
                 }
                 for (int corner = 0; corner < 4; corner++) {
                     Vector3 position;

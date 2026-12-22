@@ -94,10 +94,10 @@ bool BossCtrlUnit_DamageEff::Update(float arg) {
 BossCtrlUnit_PlayCameraMotion::BossCtrlUnit_PlayCameraMotion(BossVarParam *param, int motionId,
                                                              float arg4, float arg5)
     : BossCtrlUnit(param) {
-    m_matrix = fn_8040B034(m_param->m_charInfo->m_position);
-    fn_8040B848(&m_matrix, m_param->m_charInfo->m_rotation.y);
-    fn_8040B884(&m_matrix, m_param->m_charInfo->m_rotation.x);
-    fn_8040B80C(&m_matrix, m_param->m_charInfo->m_rotation.z);
+    m_matrix = Matrix34::Translation(m_param->m_charInfo->m_position);
+    m_matrix.RotateY(m_param->m_charInfo->m_rotation.y);
+    m_matrix.RotateX(m_param->m_charInfo->m_rotation.x);
+    m_matrix.RotateZ(m_param->m_charInfo->m_rotation.z);
     Init(motionId, arg4, arg5);
 }
 
@@ -106,10 +106,10 @@ BossCtrlUnit_PlayCameraMotion::BossCtrlUnit_PlayCameraMotion(BossVarParam *param
                                                              const UnkRotation3 *rotation,
                                                              float arg4, float arg5)
     : BossCtrlUnit(param) {
-    m_matrix = fn_8040B034(*position);
-    fn_8040B848(&m_matrix, rotation->y);
-    fn_8040B884(&m_matrix, rotation->x);
-    fn_8040B80C(&m_matrix, rotation->z);
+    m_matrix = Matrix34::Translation(*position);
+    m_matrix.RotateY(rotation->y);
+    m_matrix.RotateX(rotation->x);
+    m_matrix.RotateZ(rotation->z);
     Init(motionId, arg4, arg5);
 }
 
@@ -329,11 +329,11 @@ BossCtrlUnit_StageObject::BossCtrlUnit_StageObject(BossVarParam *param, const Ve
     }
 
     Matrix34 matrix;
-    fn_8040C148(&matrix, &lbl_805E0720);
-    fn_8040B59C(&matrix, field_0x10);
-    fn_8040B80C(&matrix, rotation->z);
-    fn_8040B848(&matrix, rotation->y);
-    fn_8040B884(&matrix, rotation->x);
+    matrix = lbl_805E0720;
+    matrix.Translate(field_0x10);
+    matrix.RotateZ(rotation->z);
+    matrix.RotateY(rotation->y);
+    matrix.RotateX(rotation->x);
 
     m_parameters = new Unk801A35ACParameters;
     if (m_parameters != 0) {

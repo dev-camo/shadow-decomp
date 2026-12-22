@@ -135,8 +135,8 @@ void SlotSwitch::fn_8032EFE4() {
 
     Matrix34 *matrix = field_0x18->fn_802CD560(0x4B0);
     Vector3 position(fn_8040FB08(matrix));
-    Vector3 up(fn_8040B618(*matrix, Vector3(0.0f, 1.0f, 0.0f)));
-    Vector3 forward(fn_8040B618(*matrix, Vector3(0.0f, 0.0f, -1.0f)));
+    Vector3 up(matrix->TransformDirection(Vector3(0.0f, 1.0f, 0.0f)));
+    Vector3 forward(matrix->TransformDirection(Vector3(0.0f, 0.0f, -1.0f)));
     UnkRotation3 rotation = fn_8040F364(forward, up);
     field_0x20->SetPosition(position);
     field_0x20->SetRotation(rotation);

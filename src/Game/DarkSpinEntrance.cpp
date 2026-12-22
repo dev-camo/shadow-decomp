@@ -60,10 +60,10 @@ void DarkSpinEntrance::fn_80258910() {
     if (m_handle.get() != 0) {
         fn_8015BE64(m_handle.get());
 
-        Matrix34 matrix(fn_8040B034(m_charInfo->m_position));
-        fn_8040B848(&matrix, m_charInfo->m_rotation.y);
-        fn_8040B884(&matrix, m_charInfo->m_rotation.x);
-        fn_8040B80C(&matrix, m_charInfo->m_rotation.z);
+        Matrix34 matrix(Matrix34::Translation(m_charInfo->m_position));
+        matrix.RotateY(m_charInfo->m_rotation.y);
+        matrix.RotateX(m_charInfo->m_rotation.x);
+        matrix.RotateZ(m_charInfo->m_rotation.z);
 
         Vector3 position = matrix * Vector3(0.0f, 0.0f, 0.5f * -m_radius);
         fn_802E0D6C(&position, &m_charInfo->m_rotation, 2, 0.5f * m_radius, 1.25f);

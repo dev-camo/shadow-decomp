@@ -35,7 +35,7 @@ extern "C" void fn_80016414(Matrix34 *dst, const RwMatrix *src) {
 }
 
 extern "C" void fn_800163F4(Matrix34 *destination, const Matrix34 *source) {
-    fn_8040C148(destination, source);
+    *destination = *source;
 }
 
 extern "C" void fn_80016390(RwMatrix *dst, const Matrix34 *src) {
@@ -54,7 +54,7 @@ extern "C" void fn_80016390(RwMatrix *dst, const Matrix34 *src) {
 }
 
 extern "C" void fn_80016370(Matrix34 *destination, const Matrix34 *source) {
-    fn_8040C148(destination, source);
+    *destination = *source;
 }
 
 extern "C" void fn_80016350(Vector3 *destination, const Vector3 *source) {
@@ -97,9 +97,7 @@ extern "C" float fn_80016104(Matrix34 *out, const Vector3 *target, const Matrix3
     Vector3 diff;
     diff = fn_8040CD74(target, &origin);
 
-    Matrix34 inv;
-    fn_8040B4D0(&inv, frame);
-    diff = fn_8040B618(inv, diff);
+    diff = frame->Transposed().TransformDirection(diff);
     if (flip) {
         diff = fn_80016284(diff);
     }
@@ -112,10 +110,10 @@ extern "C" float fn_80016104(Matrix34 *out, const Vector3 *target, const Matrix3
         return 0.0f;
     }
 
-    fn_8040C148(out, frame);
-    fn_8040B884(out, fn_80016260(-diff.y, diff.z));
+    *out = *frame;
+    out->RotateX(fn_80016260(-diff.y, diff.z));
     float yz = std::sqrt(ySq + zSq);
-    fn_8040B848(out, fn_80016260(diff.x, yz));
+    out->RotateY(fn_80016260(diff.x, yz));
     return dist;
 }
 
@@ -127,10 +125,10 @@ extern "C" float fn_80015EC8(Matrix34 *first, Matrix34 *second, Matrix34 *third,
         return 0.0f;
     }
     if (dist > length2 + (length0 + length1)) {
-        fn_8040C148(second, first);
-        fn_8040B52C(second, 0.0f, 0.0f, length0);
-        fn_8040C148(third, second);
-        fn_8040B52C(third, 0.0f, 0.0f, length1);
+        *second = *first;
+        second->Translate(0.0f, 0.0f, length0);
+        *third = *second;
+        third->Translate(0.0f, 0.0f, length1);
         return dist;
     }
 
@@ -148,15 +146,15 @@ extern "C" float fn_80015EC8(Matrix34 *first, Matrix34 *second, Matrix34 *third,
     float cosTheta = (std::sqrt(disc) - b) / a;
     float theta = fn_80015D68(cosTheta);
     float alpha = std::atan((diff * std::sin(theta)) / (cosTheta * sum + length1));
-    fn_8040B884(first, bendPositive ? (alpha + theta) : -(alpha + theta));
+    first->RotateX(bendPositive ? (alpha + theta) : -(alpha + theta));
 
-    fn_8040C148(second, first);
-    fn_8040B52C(second, 0.0f, 0.0f, length0);
-    fn_8040B884(second, bendPositive ? -theta : theta);
+    *second = *first;
+    second->Translate(0.0f, 0.0f, length0);
+    second->RotateX(bendPositive ? -theta : theta);
 
-    fn_8040C148(third, second);
-    fn_8040B52C(third, 0.0f, 0.0f, length1);
-    fn_8040B884(third, bendPositive ? -theta : theta);
+    *third = *second;
+    third->Translate(0.0f, 0.0f, length1);
+    third->RotateX(bendPositive ? -theta : theta);
     return dist;
 }
 
@@ -166,10 +164,10 @@ extern "C" float fn_80015DE0(Matrix34 *first, Matrix34 *second, float length0, f
     if (dist < 0.0001f) {
         return 0.0f;
     }
-    fn_8040B884(first, fn_800162AC(length0, dist, length1, 0));
-    fn_8040C148(second, first);
-    fn_8040B52C(second, 0.0f, 0.0f, length0);
-    fn_8040B884(second, fn_800162AC(length0, length1, dist, 1));
+    first->RotateX(fn_800162AC(length0, dist, length1, 0));
+    *second = *first;
+    second->Translate(0.0f, 0.0f, length0);
+    second->RotateX(fn_800162AC(length0, length1, dist, 1));
     return dist;
 }
 
@@ -187,10 +185,10 @@ extern "C" float fn_80015B60(Matrix34 *first, Matrix34 *second, Matrix34 *third,
         return 0.0f;
     }
     if (dist > length2 + (length0 + length1)) {
-        fn_8040C148(second, first);
-        fn_8040B52C(second, 0.0f, 0.0f, -length0);
-        fn_8040C148(third, second);
-        fn_8040B52C(third, 0.0f, 0.0f, -length1);
+        *second = *first;
+        second->Translate(0.0f, 0.0f, -length0);
+        *third = *second;
+        third->Translate(0.0f, 0.0f, -length1);
         return dist;
     }
 
@@ -207,14 +205,14 @@ extern "C" float fn_80015B60(Matrix34 *first, Matrix34 *second, Matrix34 *third,
     float theta = fn_80015D68(cosTheta);
     float alpha = std::atan(((length2 - length0) * std::sin(theta)) /
                             (cosTheta * (length0 + length2) + length1));
-    fn_8040B884(first, alpha + theta);
+    first->RotateX(alpha + theta);
 
-    fn_8040C148(second, first);
-    fn_8040B52C(second, 0.0f, 0.0f, -length0);
-    fn_8040B884(second, -theta);
+    *second = *first;
+    second->Translate(0.0f, 0.0f, -length0);
+    second->RotateX(-theta);
 
-    fn_8040C148(third, second);
-    fn_8040B52C(third, 0.0f, 0.0f, -length1);
-    fn_8040B884(third, -theta);
+    *third = *second;
+    third->Translate(0.0f, 0.0f, -length1);
+    third->RotateX(-theta);
     return dist;
 }

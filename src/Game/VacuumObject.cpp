@@ -92,7 +92,7 @@ UnkVacuumState_802389BC::~UnkVacuumState_802389BC() {}
 #pragma auto_inline reset
 
 void UnkVacuumState_802389BC::fn_802388B8(const Vector3 *position) {
-    Matrix34 inverse = fn_8040BEF8(&field_0x18);
+    Matrix34 inverse = field_0x18.Inverse();
     field_0x48 = inverse * *position;
     fn_8040CE60(&field_0x54);
     field_0x68 = fn_8040CF50(field_0x48);
@@ -248,7 +248,7 @@ Matrix34 VacuumObject::fn_80237F10() {
         return *field_0x4->m_weapon.lock()->fn_80277620();
     } else if (!field_0x4->field_0xC.expired()) {
         boost::shared_ptr<CharInfo> charInfo = field_0x4->field_0xC.lock();
-        return fn_8040FFBC(fn_8040B034(charInfo->m_position), &charInfo->m_rotation,
+        return fn_8040FFBC(Matrix34::Translation(charInfo->m_position), &charInfo->m_rotation,
                            charInfo->field_0x30);
     }
     //! @bug When both the weapon and the character info have expired, the function returns

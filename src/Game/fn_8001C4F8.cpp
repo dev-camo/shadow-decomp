@@ -361,7 +361,7 @@ void UnkPathManager_8001B494::fn_8001DB08(const UnkPathPoints_80016AAC *resource
      * again below. */
     Matrix34 reflection;
     Matrix34 flip;
-    Matrix34 placement = fn_8040B034(*position);
+    Matrix34 placement = Matrix34::Translation(*position);
     fn_8001E070(&placement, &rotation, rotationOrder);
     bool hasMirror = mirror.field_0xC.x != lbl_805E07A0.x || mirror.field_0xC.y != lbl_805E07A0.y ||
                      mirror.field_0xC.z != lbl_805E07A0.z;
@@ -371,24 +371,23 @@ void UnkPathManager_8001B494::fn_8001DB08(const UnkPathPoints_80016AAC *resource
         mirrored = true;
         fn_8003B9E8(mirror.field_0xC, &pitch, &yaw);
         /* Turn the plane's normal onto the z axis, flip z, and turn back. */
-        reflection = fn_8040B034(fn_80016284(mirror.field_0x0));
-        reflection = fn_8001E044(fn_8040B138(-yaw), reflection);
-        reflection = fn_8001E044(fn_8040B1B0(-pitch), reflection);
+        reflection = Matrix34::Translation(fn_80016284(mirror.field_0x0));
+        reflection = Matrix34::RotationY(-yaw) * reflection;
+        reflection = Matrix34::RotationX(-pitch) * reflection;
         flip = lbl_805E0720;
         flip.values[2][2] = -1.0f;
-        reflection = fn_8001E044(flip, reflection);
-        reflection = fn_8001E044(fn_8040B1B0(pitch), reflection);
-        reflection = fn_8001E044(fn_8040B138(yaw), reflection);
-        reflection = fn_8001E044(
-            fn_8040B034(Vector3(mirror.field_0x0.x, mirror.field_0x0.y, mirror.field_0x0.z)),
-            reflection);
+        reflection = flip * reflection;
+        reflection = Matrix34::RotationX(pitch) * reflection;
+        reflection = Matrix34::RotationY(yaw) * reflection;
+        reflection = Matrix34::Translation(
+                         Vector3(mirror.field_0x0.x, mirror.field_0x0.y, mirror.field_0x0.z)) *
+                     reflection;
         placement *= reflection;
     }
     for (int i = 0; i < points->count; i++, source++, destination++) {
         Matrix34 transform;
         fn_800193B8(&transform, &source->rotation, 1);
-        transform = fn_8001E044(fn_8001E044(placement, fn_8040B034(fn_800169F8(&source->position))),
-                                transform);
+        transform = placement * Matrix34::Translation(fn_800169F8(&source->position)) * transform;
         destination->position = fn_8001DFE8(fn_800496F8(transform));
         if (mirrored) {
             transform *= flip;
@@ -470,35 +469,35 @@ extern "C" void fn_8001E070(Matrix34 *matrix, const UnkRotation3 *rotation, int 
     switch (order) {
     case 0:
         if (rotation->z != 0.0f) {
-            *matrix *= fn_8040B0C0(rotation->z);
+            *matrix *= Matrix34::RotationZ(rotation->z);
         }
         if (rotation->y != 0.0f) {
-            *matrix *= fn_8040B138(rotation->y);
+            *matrix *= Matrix34::RotationY(rotation->y);
         }
         if (rotation->x != 0.0f) {
-            *matrix *= fn_8040B1B0(rotation->x);
+            *matrix *= Matrix34::RotationX(rotation->x);
         }
         break;
     case 1:
         if (rotation->z != 0.0f) {
-            *matrix *= fn_8040B0C0(rotation->z);
+            *matrix *= Matrix34::RotationZ(rotation->z);
         }
         if (rotation->x != 0.0f) {
-            *matrix *= fn_8040B1B0(rotation->x);
+            *matrix *= Matrix34::RotationX(rotation->x);
         }
         if (rotation->y != 0.0f) {
-            *matrix *= fn_8040B138(rotation->y);
+            *matrix *= Matrix34::RotationY(rotation->y);
         }
         break;
     case 2:
         if (rotation->y != 0.0f) {
-            *matrix *= fn_8040B138(rotation->y);
+            *matrix *= Matrix34::RotationY(rotation->y);
         }
         if (rotation->x != 0.0f) {
-            *matrix *= fn_8040B1B0(rotation->x);
+            *matrix *= Matrix34::RotationX(rotation->x);
         }
         if (rotation->z != 0.0f) {
-            *matrix *= fn_8040B0C0(rotation->z);
+            *matrix *= Matrix34::RotationZ(rotation->z);
         }
         break;
     }

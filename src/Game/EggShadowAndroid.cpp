@@ -202,8 +202,8 @@ EggShadowAndroid::EggShadowAndroid()
     lbl_805EB588[0].field_0x0 = motion + 2;
     lbl_805EB590[0].field_0x0 = motion + 1;
     fn_8019B4BC(&lbl_805EB598);
-    fn_8040B6F8(&field_0x2C4);
-    fn_8040B6F8(&field_0x2F4);
+    field_0x2C4.SetIdentity();
+    field_0x2F4.SetIdentity();
 }
 
 /* Matching workaround: auto_inline around this destructor. The original's EggShadowAndroidTask
@@ -271,18 +271,18 @@ void EggShadowAndroid::fn_8019B3A8(float dt) {
         field_0x324 = false;
     }
     if (!field_0x2B4.expired()) {
-        fn_8040C148(&field_0x2C4, fn_8019448C(1));
+        field_0x2C4 = *fn_8019448C(1);
         // The head offset (1.2 and -1.6 one unit low in the last place), as in PlayerShadowMotion.
-        fn_8040B59C(&field_0x2C4, Vector3(0.0f, 1.1999999f, -1.5999999f));
+        field_0x2C4.Translate(Vector3(0.0f, 1.1999999f, -1.5999999f));
     }
     if (!field_0x2BC.expired()) {
         Vector3 direction(fn_8040CEE8(*fn_8028F324(this)));
         Vector2 angles = fn_8040F760(direction);
-        fn_8040B6F8(&field_0x2F4);
-        fn_8040B59C(&field_0x2F4, fn_8040FB08(fn_8019448C(1)));
-        fn_8040B59C(&field_0x2F4, fn_8040CDA8(&direction, 5.0f));
-        fn_8040B848(&field_0x2F4, angles.y);
-        fn_8040B884(&field_0x2F4, angles.x);
+        field_0x2F4.SetIdentity();
+        field_0x2F4.Translate(fn_8040FB08(fn_8019448C(1)));
+        field_0x2F4.Translate(fn_8040CDA8(&direction, 5.0f));
+        field_0x2F4.RotateY(angles.y);
+        field_0x2F4.RotateX(angles.x);
     }
 }
 
@@ -349,7 +349,7 @@ void EggShadowAndroid::fn_8029CC48() {
             Vector3 position;
             fn_8040FAA0(&position, frame);
             Vector3 direction(0.0f, 0.0f, -1.0f);
-            direction = fn_8040B618(*frame, direction);
+            direction = frame->TransformDirection(direction);
             UnkParams_80051D10 params(boost::weak_ptr<CharInfo>(fn_8017D014(m_enemy)), field_0x328,
                                       1, position, direction, lbl_805E07A0);
             lbl_8051DDA0.create(&params);

@@ -218,7 +218,7 @@ float Npc::fn_80073908() {
 }
 
 Matrix34 Npc::fn_80073844() {
-    Matrix34 mat = fn_8040B034(m_position);
+    Matrix34 mat = Matrix34::Translation(m_position);
     float z = 1.5f * field_0x290->field_0x8 + 1.0f;
     float y = 1.0f - std::pow(field_0x290->field_0x8, 0.4f);
     float x = 1.5f * field_0x290->field_0x8 + 1.0f;
@@ -226,8 +226,8 @@ Matrix34 Npc::fn_80073844() {
     scale.z = z;
     scale.y = y;
     scale.x = x;
-    fn_8040B790(&mat, scale);
-    fn_8040B59C(&mat, fn_80016284(m_position));
+    mat.Scale(scale);
+    mat.Translate(fn_80016284(m_position));
     return mat;
 }
 
@@ -249,9 +249,9 @@ float Npc::fn_80073814() {
 
 Vector3 Npc::fn_8007378C() {
     Matrix34 mat = field_0x198;
-    fn_8040B848(&mat, m_rotation.y);
-    fn_8040B884(&mat, m_rotation.x);
-    fn_8040B80C(&mat, m_rotation.z);
+    mat.RotateY(m_rotation.y);
+    mat.RotateX(m_rotation.x);
+    mat.RotateZ(m_rotation.z);
     return mat * Vector3(0.0f, -fn_80073814(), 0.0f);
 }
 

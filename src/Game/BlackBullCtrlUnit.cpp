@@ -36,7 +36,7 @@ using Sonicteam::System::Geometry::Line;
  * from its forward axis (behaviour from the body). */
 void fn_80242F0C(Matrix34 *matrix, const Vector3 &target, float maxAngle) {
     float limit = std::tan(maxAngle);
-    Vector3 local = fn_8040B67C(fn_8040BEF8(matrix), target);
+    Vector3 local = matrix->Inverse().TransformPoint(target);
     float depth = fn_8000A980(local.z);
     if (depth < 0.0001) {
         float length = std::sqrt(local.x * local.x + local.y * local.y);
@@ -58,8 +58,8 @@ void fn_80242F0C(Matrix34 *matrix, const Vector3 &target, float maxAngle) {
     }
     float pitch = std::atan(local.y);
     float yaw = std::atan(-local.x);
-    fn_8040B884(matrix, pitch);
-    fn_8040B848(matrix, yaw);
+    matrix->RotateX(pitch);
+    matrix->RotateY(yaw);
 }
 
 BlackBullCtrlUnit_GetStatus::BlackBullCtrlUnit_GetStatus(BlackBullVarParam *param)
@@ -321,13 +321,13 @@ BlackBullCtrlUnit_KnockOff::BlackBullCtrlUnit_KnockOff(BlackBullVarParam *param,
             angle = -limit;
         }
         Matrix34 rotation;
-        fn_8040C148(&rotation, &lbl_805E0720);
+        rotation = lbl_805E0720;
         if (axis.y < 0.0f) {
-            fn_8040B848(&rotation, angle);
+            rotation.RotateY(angle);
         } else {
-            fn_8040B848(&rotation, -angle);
+            rotation.RotateY(-angle);
         }
-        m_velocity = fn_8040B618(rotation, m_velocity);
+        m_velocity = rotation.TransformDirection(m_velocity);
     }
 }
 
@@ -411,8 +411,7 @@ void BlackBullCtrlUnit_AdjustNeck::fn_803365D4(_stMtnCallbackParam &param) {
     fn_80016370(&node, param.matrix);
     Matrix34 turned = node;
     Vector3 target(m_blackBullParam->field_0x138);
-    Vector3 position(*fn_8040C17C(&node, 0, 3), *fn_8040C17C(&node, 1, 3),
-                     *fn_8040C17C(&node, 2, 3));
+    Vector3 position(node.At(0, 3), node.At(1, 3), node.At(2, 3));
 
     /* The target may be no higher than the node, less so the further away it is. */
     Vector3 offset(target - position);
@@ -423,9 +422,9 @@ void BlackBullCtrlUnit_AdjustNeck::fn_803365D4(_stMtnCallbackParam &param) {
         target.y = limit;
     }
 
-    fn_8040B884(&turned, m_blackBullParam->field_0x16C * (lbl_805FAD38 / 180.0f));
+    turned.RotateX(m_blackBullParam->field_0x16C * (lbl_805FAD38 / 180.0f));
     fn_80242F0C(&turned, target, lbl_805FAD38 / 6.0f);
-    fn_8040B884(&turned, -m_blackBullParam->field_0x16C * (lbl_805FAD38 / 180.0f));
+    turned.RotateX(-m_blackBullParam->field_0x16C * (lbl_805FAD38 / 180.0f));
     Matrix34 blended = fn_8040EFA4(&node, &turned, m_weight);
     fn_800163F4(param.matrix, &blended);
 }
@@ -446,9 +445,9 @@ BlackBullCtrlUnit_FireBall::BlackBullCtrlUnit_FireBall(BlackBullVarParam *param,
     boost::shared_ptr<EffectElement> effect = m_effect.lock();
     if (effect) {
         Matrix34 matrix;
-        fn_8040C148(&matrix, &lbl_805E0720);
+        matrix = lbl_805E0720;
         float scale = m_radius / 20.0f;
-        fn_8040B720(&matrix, scale, scale, scale);
+        matrix.Scale(scale, scale, scale);
         fn_80425E68(effect.get(), matrix);
         effect->SetTranslationSource(&m_position);
         effect->SetTimeScaleSource(&lbl_8057D6A0.field_0xC.field_0x18);
@@ -552,10 +551,10 @@ BlackBullCtrlUnit_FireExplosion::BlackBullCtrlUnit_FireExplosion(BlackBullVarPar
     boost::shared_ptr<EffectElement> effect = m_effect.lock();
     if (effect) {
         Matrix34 matrix;
-        fn_8040C148(&matrix, &lbl_805E0720);
-        fn_8040B59C(&matrix, m_center);
+        matrix = lbl_805E0720;
+        matrix.Translate(m_center);
         float scale = m_maxRadius / 50.0f;
-        fn_8040B720(&matrix, scale, scale, scale);
+        matrix.Scale(scale, scale, scale);
         fn_80425E68(effect.get(), matrix);
         effect->SetTimeScaleSource(&lbl_8057D6A0.field_0xC.field_0x18);
     }
@@ -632,9 +631,9 @@ BlackBullCtrlUnit_WaveRingFire::BlackBullCtrlUnit_WaveRingFire(BlackBullVarParam
     }
     m_scale = 0.0f;
     m_growth = m_blackBullParam->field_0xB4 / 120.0f;
-    fn_8040C148(&m_matrix, &lbl_805E0720);
-    fn_8040B720(&m_matrix, m_scale, 1.0f, m_scale);
-    fn_8040B59C(&m_matrix, m_center);
+    m_matrix = lbl_805E0720;
+    m_matrix.Scale(m_scale, 1.0f, m_scale);
+    m_matrix.Translate(m_center);
     fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7B38, &m_center, 0, 1);
 }
 
@@ -656,9 +655,9 @@ bool BlackBullCtrlUnit_WaveRingFire::Update(float arg) {
         m_probe.reset();
     }
     m_scale += m_growth * arg;
-    fn_8040C148(&m_matrix, &lbl_805E0720);
-    fn_8040B59C(&m_matrix, m_center);
-    fn_8040B720(&m_matrix, m_scale, 1.0f, m_scale);
+    m_matrix = lbl_805E0720;
+    m_matrix.Translate(m_center);
+    m_matrix.Scale(m_scale, 1.0f, m_scale);
     fn_801D53C4(UnkSoundManagerSingleton_80053164::Instance(), 0x7B3A, &m_center, this, 3, 0, 3);
 
     Vector3 offset(m_blackBullParam->field_0x150 - m_center);
@@ -767,11 +766,11 @@ bool BlackBullCtrlUnit_WallFire::Update(float arg) {
     }
 
     Matrix34 matrix;
-    fn_8040C148(&matrix, &lbl_805E0720);
-    fn_8040B59C(&matrix, m_position);
-    fn_8040B848(&matrix, m_yaw);
+    matrix = lbl_805E0720;
+    matrix.Translate(m_position);
+    matrix.RotateY(m_yaw);
     /* The variables' field_0x150 in the wall's frame. */
-    Vector3 local = fn_8040B67C(fn_8040BEF8(&matrix), m_blackBullParam->field_0x150);
+    Vector3 local = matrix.Inverse().TransformPoint(m_blackBullParam->field_0x150);
     if (fn_8000A980(local.x) < 100.0f) {
         if (fn_8000A980(local.y) < m_blackBullParam->field_0xBC &&
             local.z < m_blackBullParam->field_0xC0 - 60.0f && local.z > -60.0f) {

@@ -101,10 +101,10 @@ void SuctionPillar::UpdateBody(float dt) {
             Vector3 offset(0.0f, 0.0f, m_rise);
             Matrix34 matrix;
 
-            fn_8040B6F8(&matrix);
-            fn_8040B848(&matrix, m_charInfo->m_rotation.y);
-            fn_8040B884(&matrix, m_charInfo->m_rotation.x);
-            fn_8040B80C(&matrix, m_charInfo->m_rotation.z);
+            matrix.SetIdentity();
+            matrix.RotateY(m_charInfo->m_rotation.y);
+            matrix.RotateX(m_charInfo->m_rotation.x);
+            matrix.RotateZ(m_charInfo->m_rotation.z);
             m_charInfo->m_position = m_basePosition + matrix * offset;
             UpdateModelMatrix();
         }
@@ -126,11 +126,11 @@ void SuctionPillar::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
         Vector3 end(0.0f, 60.0f, s_riseLimit);
         Matrix34 matrix;
 
-        fn_8040B6F8(&matrix);
-        fn_8040B59C(&matrix, m_charInfo->m_position);
-        fn_8040B848(&matrix, m_charInfo->m_rotation.y);
-        fn_8040B884(&matrix, m_charInfo->m_rotation.x);
-        fn_8040B80C(&matrix, m_charInfo->m_rotation.z);
+        matrix.SetIdentity();
+        matrix.Translate(m_charInfo->m_position);
+        matrix.RotateY(m_charInfo->m_rotation.y);
+        matrix.RotateX(m_charInfo->m_rotation.x);
+        matrix.RotateZ(m_charInfo->m_rotation.z);
 
         start = matrix * start;
 
@@ -158,11 +158,11 @@ void SuctionPillar::UpdateModelMatrix() {
         Vector3 offset;
         Vector3 offset2;
 
-        fn_8040B6F8(&matrix);
-        fn_8040B59C(&matrix, m_charInfo->m_position);
-        fn_8040B848(&matrix, m_charInfo->m_rotation.y);
-        fn_8040B884(&matrix, m_charInfo->m_rotation.x);
-        fn_8040B80C(&matrix, m_charInfo->m_rotation.z);
+        matrix.SetIdentity();
+        matrix.Translate(m_charInfo->m_position);
+        matrix.RotateY(m_charInfo->m_rotation.y);
+        matrix.RotateX(m_charInfo->m_rotation.x);
+        matrix.RotateZ(m_charInfo->m_rotation.z);
         m_model->fn_801633DC(&matrix);
 
         offset.Set(0.0f, 40.0f, 40.0f);

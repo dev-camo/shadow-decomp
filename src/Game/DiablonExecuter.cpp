@@ -122,10 +122,10 @@ bool UnkExecuterState_802DA530::ChangeBehavior(const Behavior::InitializeArgs &a
 
 /* Rebuilds m_matrix from the boss's position, then rotates it about z, y and x by its rotation. */
 void UnkExecuterState_802DA530::UpdateMatrix() {
-    m_matrix = fn_8040B034(m_diablon->m_position);
-    fn_8040B80C(&m_matrix, m_diablon->m_rotation.z);
-    fn_8040B848(&m_matrix, m_diablon->m_rotation.y);
-    fn_8040B884(&m_matrix, m_diablon->m_rotation.x);
+    m_matrix = Matrix34::Translation(m_diablon->m_position);
+    m_matrix.RotateZ(m_diablon->m_rotation.z);
+    m_matrix.RotateY(m_diablon->m_rotation.y);
+    m_matrix.RotateX(m_diablon->m_rotation.x);
 }
 
 Executer::Executer(Task *parent, const boost::shared_ptr<Diablon> &diablon)

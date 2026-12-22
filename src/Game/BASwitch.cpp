@@ -131,9 +131,9 @@ void BASwitch::CopyFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
 void BASwitch::UpdateModelMatrix() {
     Matrix34 matrix;
 
-    fn_8040C148(&matrix, &lbl_805E0720);
-    fn_8040B59C(&matrix, m_charInfo->m_position);
-    fn_8040B848(&matrix, m_charInfo->m_rotation.y);
+    matrix = lbl_805E0720;
+    matrix.Translate(m_charInfo->m_position);
+    matrix.RotateY(m_charInfo->m_rotation.y);
 
     for (int i = 0; i < 3; i++) {
         if (m_models[i].get() != 0) {

@@ -100,9 +100,9 @@ static void fn_8015A260(boost::shared_ptr<CharInfo> hit, void *arg) {
     /* The launch direction: the panel's y axis turned by its x and z rotations. */
     Matrix34 matrix;
 
-    fn_8040C148(&matrix, &lbl_805E0720);
-    fn_8040B884(&matrix, panelInfo->m_rotation.x);
-    fn_8040B80C(&matrix, panelInfo->m_rotation.z);
+    matrix = lbl_805E0720;
+    matrix.RotateX(panelInfo->m_rotation.x);
+    matrix.RotateZ(panelInfo->m_rotation.z);
 
     Vector3 direction(0.0f, 1.0f, 0.0f);
 
@@ -176,10 +176,10 @@ void SpringPanel::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
         Vector3 end(0.0f, 1000000.0f, 0.0f);
         Matrix34 matrix;
 
-        fn_8040C148(&matrix, &lbl_805E0720);
-        fn_8040B59C(&matrix, m_charInfo->m_position);
-        fn_8040B884(&matrix, m_charInfo->m_rotation.x);
-        fn_8040B80C(&matrix, m_charInfo->m_rotation.z);
+        matrix = lbl_805E0720;
+        matrix.Translate(m_charInfo->m_position);
+        matrix.RotateX(m_charInfo->m_rotation.x);
+        matrix.RotateZ(m_charInfo->m_rotation.z);
         start = matrix * start;
         end = matrix * end;
         fn_802E0B58(Line(start, end), lbl_805F06D8);
@@ -214,10 +214,10 @@ void SpringPanel::UpdateModelMatrix() {
     if (m_model != 0) {
         Matrix34 matrix;
 
-        fn_8040C148(&matrix, &lbl_805E0720);
-        fn_8040B59C(&matrix, m_charInfo->m_position);
-        fn_8040B884(&matrix, m_charInfo->m_rotation.x);
-        fn_8040B80C(&matrix, m_charInfo->m_rotation.z);
+        matrix = lbl_805E0720;
+        matrix.Translate(m_charInfo->m_position);
+        matrix.RotateX(m_charInfo->m_rotation.x);
+        matrix.RotateZ(m_charInfo->m_rotation.z);
         m_model->fn_801633DC(&matrix);
 
         Vector3 top(0.0f, 20.0f, 0.0f);

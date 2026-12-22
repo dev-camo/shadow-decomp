@@ -157,14 +157,14 @@ void EffectLocusRW3::fn_80439B18() {
         } else {
             updatePositions = true;
             if ((m_definitionFlags & 0x800) != 0) {
-                matrix = fn_8001E044(m_transform, unit->m_transform);
+                matrix = m_transform * unit->m_transform;
             } else {
-                fn_8040C148(&matrix, &unit->m_transform);
+                matrix = unit->m_transform;
             }
             if ((m_definitionFlags & 0x4000) != 0) {
                 Vector3 direction;
                 Vector3 reference(1.0f, 0.0f, 0.0f);
-                direction = fn_8040BEF8(&matrix) * cameraPosition;
+                direction = matrix.Inverse() * cameraPosition;
                 direction.z = 0.0f;
                 fn_8040CE74(&direction);
                 Vector3 axis = fn_8040CFB8(reference, direction);
@@ -172,7 +172,7 @@ void EffectLocusRW3::fn_80439B18() {
                     fn_8040CE74(&axis);
                     float angle = std::acos(fn_8040CF90(reference, direction));
                     Quat rotation(fn_8040C874(&axis, angle));
-                    fn_8040B8C0(&matrix, &rotation);
+                    matrix.Rotate(rotation);
                 }
             }
         }

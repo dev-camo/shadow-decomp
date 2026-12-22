@@ -62,13 +62,13 @@ PlayerBase::PlayerBase(int arg0, UnkCharacterId character, const char *name)
     field_0xE8 = up;
     field_0xF4 = up;
     fn_8040CE60(&field_0x100);
-    fn_8040B6F8(&field_0x11C);
+    field_0x11C.SetIdentity();
     field_0x17C = up;
     fn_8040C908(&field_0x188);
-    fn_8040B6F8(&field_0x198);
+    field_0x198.SetIdentity();
     field_0x1C8 = field_0x17C;
     field_0x1D4 = field_0x188;
-    fn_8040C148(&field_0x1E4, &field_0x198);
+    field_0x1E4 = field_0x198;
     field_0x21C = boost::shared_ptr<CharCommandUnit>(new CharCommandUnit());
     field_0x224 = NULL;
     field_0x228 = NULL;
@@ -184,11 +184,11 @@ Vector3 fn_80079698(Player::PlayerBase *player) {
 
 Vector3 fn_80079628(Player::PlayerBase *player, const Vector3 &offset) {
     Matrix34 mtx;
-    fn_8040C148(&mtx, &player->field_0x1E4);
-    fn_8040B848(&mtx, player->m_rotation.y);
-    fn_8040B884(&mtx, player->m_rotation.x);
-    fn_8040B80C(&mtx, player->m_rotation.z);
-    return fn_8040B67C(mtx, offset);
+    mtx = player->field_0x1E4;
+    mtx.RotateY(player->m_rotation.y);
+    mtx.RotateX(player->m_rotation.x);
+    mtx.RotateZ(player->m_rotation.z);
+    return mtx * offset;
 }
 
 Vector3 fn_80079508(Player::PlayerBase *player, const Vector3 &target) {
@@ -197,7 +197,7 @@ Vector3 fn_80079508(Player::PlayerBase *player, const Vector3 &target) {
     if (lenSq < 0.0001f) {
         return Vector3(0.0f, 0.0f, -1.0f);
     }
-    diff = fn_8040B67C(fn_8040BEF8(&player->field_0x1E4), diff);
+    diff = player->field_0x1E4.Inverse() * diff;
     diff = fn_8040D0AC(diff, -player->m_rotation.y);
     diff = fn_8040D118(diff, -player->m_rotation.x);
     diff = fn_8040D044(diff, -player->m_rotation.z);

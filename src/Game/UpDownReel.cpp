@@ -225,10 +225,10 @@ void UpDownReel::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
      * inferred). */
     Matrix34 matrix;
 
-    fn_8040C148(&matrix, &lbl_805E0720);
-    fn_8040B59C(&matrix, m_charInfo->m_position);
-    fn_8040B52C(&matrix, 0.0f, 10.0f * -m_params.pos, 0.0f);
-    fn_8040B848(&matrix, m_charInfo->m_rotation.y);
+    matrix = lbl_805E0720;
+    matrix.Translate(m_charInfo->m_position);
+    matrix.Translate(0.0f, 10.0f * -m_params.pos, 0.0f);
+    matrix.RotateY(m_charInfo->m_rotation.y);
 
     Vector3 center(0.0f, 0.0f, 0.0f);
     center = matrix * center;
@@ -253,11 +253,11 @@ void UpDownReel::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
 
     Matrix34 launchMatrix;
 
-    fn_8040C148(&launchMatrix, &lbl_805E0720);
-    fn_8040B59C(&launchMatrix, m_charInfo->m_position);
-    fn_8040B52C(&launchMatrix, 0.0f, 10.0f * -m_ropeLength, 0.0f);
-    fn_8040B848(&launchMatrix, m_charInfo->m_rotation.y);
-    fn_8040B884(&launchMatrix, DegreesToRadians(m_params.angle));
+    launchMatrix = lbl_805E0720;
+    launchMatrix.Translate(m_charInfo->m_position);
+    launchMatrix.Translate(0.0f, 10.0f * -m_ropeLength, 0.0f);
+    launchMatrix.RotateY(m_charInfo->m_rotation.y);
+    launchMatrix.RotateX(DegreesToRadians(m_params.angle));
 
     Vector3 lineStart(0.0f, -14.0f, 0.0f);
     Vector3 lineEnd(0.0f, -14.0f, 50.0f);
@@ -280,25 +280,25 @@ void UpDownReel::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
 void UpDownReel::UpdateModelMatrix() {
     Matrix34 matrix;
 
-    fn_8040C148(&matrix, &lbl_805E0720);
+    matrix = lbl_805E0720;
 
     if (m_models[0] != 0) {
-        fn_8040B59C(&matrix, m_charInfo->m_position);
-        fn_8040B848(&matrix, m_charInfo->m_rotation.y);
+        matrix.Translate(m_charInfo->m_position);
+        matrix.RotateY(m_charInfo->m_rotation.y);
         m_models[0]->fn_801633DC(&matrix);
     }
 
     if (m_models[2] != 0) {
-        fn_8040B720(&matrix, 1.0f, m_ropeLength, 1.0f);
+        matrix.Scale(1.0f, m_ropeLength, 1.0f);
         m_models[2]->fn_801633DC(&matrix);
     }
 
     if (m_models[1] != 0) {
-        fn_8040B6F8(&matrix);
-        fn_8040B59C(&matrix, m_charInfo->m_position);
-        fn_8040B52C(&matrix, 0.0f, 10.0f * -m_ropeLength, 0.0f);
-        fn_8040B848(&matrix, m_charInfo->m_rotation.y);
-        fn_8040B848(&matrix, m_handleRotation.y);
+        matrix.SetIdentity();
+        matrix.Translate(m_charInfo->m_position);
+        matrix.Translate(0.0f, 10.0f * -m_ropeLength, 0.0f);
+        matrix.RotateY(m_charInfo->m_rotation.y);
+        matrix.RotateY(m_handleRotation.y);
         m_models[1]->fn_801633DC(&matrix);
 
         if (m_handle.get() != 0) {
@@ -314,8 +314,8 @@ void UpDownReel::UpdateModelMatrix() {
          * original loads m_line before each call (USA (GUPE8P) 0x80127940 and 0x80127954), the
          * order this compiler gives a call by name and not the operator; see
          * fn_8040_vector_types.h. */
-        m_line->start = fn_8040B67C(matrix, right);
-        m_line->end = fn_8040B67C(matrix, left);
+        m_line->start = matrix.TransformPoint(right);
+        m_line->end = matrix.TransformPoint(left);
         m_hangPosition = (m_line->start + m_line->end) * 0.5f;
     }
 }
@@ -397,9 +397,9 @@ void UpDownReel::Launch() {
 
         Matrix34 matrix;
 
-        fn_8040C148(&matrix, &lbl_805E0720);
-        fn_8040B848(&matrix, m_charInfo->m_rotation.y);
-        fn_8040B884(&matrix, DegreesToRadians(m_params.angle));
+        matrix = lbl_805E0720;
+        matrix.RotateY(m_charInfo->m_rotation.y);
+        matrix.RotateX(DegreesToRadians(m_params.angle));
 
         Vector3 velocity(0.0f, 0.0f, 1.0f);
 

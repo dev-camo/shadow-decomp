@@ -120,11 +120,11 @@ float ChaosSpear::fn_8005C0CC(const Vector3 &arg) {
 
     fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), sound, 0, 0);
 
-    Matrix34 matrix(fn_8040B034(position));
-    fn_8040B848(&matrix, rotation.y);
-    fn_8040B884(&matrix, rotation.x);
-    fn_8040B80C(&matrix, rotation.z);
-    fn_8040B720(&matrix, scale, scale, scale);
+    Matrix34 matrix(Matrix34::Translation(position));
+    matrix.RotateY(rotation.y);
+    matrix.RotateX(rotation.x);
+    matrix.RotateZ(rotation.z);
+    matrix.Scale(scale, scale, scale);
     fn_803055F8(m_launcher.get(), &matrix, effect, fn_8005E4B8(charInfo));
 
     fn_8005EB94(1);
@@ -157,7 +157,7 @@ void ChaosSpear::UpdateMatrix() {
     boost::shared_ptr<CharInfo> charInfo(GetOwner().lock());
 
     if (charInfo.get() != 0) {
-        m_matrix = fn_8040B034(charInfo->m_position);
+        m_matrix = Matrix34::Translation(charInfo->m_position);
 
         m_matrix = fn_8040FFBC(m_matrix, &charInfo->m_rotation, fn_801DBD00(charInfo->field_0x30));
     }

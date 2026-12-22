@@ -112,11 +112,11 @@ static void fn_80118F68(boost::shared_ptr<CharInfo> hit, void *arg) {
             Vector3 position(0.0f, s_saveHeight.value, 0.0f);
             Matrix34 matrix;
 
-            fn_8040B6F8(&matrix);
-            fn_8040B59C(&matrix, info->m_position);
-            fn_8040B848(&matrix, info->m_rotation.y);
-            fn_8040B884(&matrix, info->m_rotation.x);
-            fn_8040B80C(&matrix, info->m_rotation.z);
+            matrix.SetIdentity();
+            matrix.Translate(info->m_position);
+            matrix.RotateY(info->m_rotation.y);
+            matrix.RotateX(info->m_rotation.x);
+            matrix.RotateZ(info->m_rotation.z);
             position = matrix * position;
             UnkManager_80079808::Instance()->SaveCheckpoint(position, info->m_rotation,
                                                             *context->m_priority);
@@ -267,13 +267,13 @@ void SavePoint::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
 void SavePoint::UpdateModelMatrix() {
     Matrix34 matrix;
 
-    fn_8040C148(&matrix, &lbl_805E0720);
+    matrix = lbl_805E0720;
 
     if (m_model.get() != 0) {
-        fn_8040B59C(&matrix, m_charInfo->m_position);
-        fn_8040B848(&matrix, m_charInfo->m_rotation.y);
-        fn_8040B884(&matrix, m_charInfo->m_rotation.x);
-        fn_8040B80C(&matrix, m_charInfo->m_rotation.z);
+        matrix.Translate(m_charInfo->m_position);
+        matrix.RotateY(m_charInfo->m_rotation.y);
+        matrix.RotateX(m_charInfo->m_rotation.x);
+        matrix.RotateZ(m_charInfo->m_rotation.z);
         m_model->fn_801633DC(&matrix);
     }
 

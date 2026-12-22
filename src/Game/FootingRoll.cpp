@@ -199,31 +199,31 @@ void FootingRoll::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
 void FootingRoll::UpdateModelMatrix() {
     Matrix34 rotation;
 
-    fn_8040C148(&rotation, &lbl_805E0720);
+    rotation = lbl_805E0720;
     fn_800C9ED4(m_owner, &m_charInfo->m_rotation);
-    fn_8040B848(&rotation, m_charInfo->m_rotation.y);
-    fn_8040B884(&rotation, m_charInfo->m_rotation.x);
-    fn_8040B80C(&rotation, m_charInfo->m_rotation.z);
+    rotation.RotateY(m_charInfo->m_rotation.y);
+    rotation.RotateX(m_charInfo->m_rotation.x);
+    rotation.RotateZ(m_charInfo->m_rotation.z);
     switch (m_params.rotAxis) {
     case 0:
-        fn_8040B884(&rotation, m_angle);
+        rotation.RotateX(m_angle);
         break;
 
     case 1:
-        fn_8040B848(&rotation, m_angle);
+        rotation.RotateY(m_angle);
         break;
 
     case 2:
-        fn_8040B80C(&rotation, m_angle);
+        rotation.RotateZ(m_angle);
         break;
     }
     fn_800494F8(&m_charInfo->m_rotation, &rotation);
 
     Matrix34 matrix;
 
-    fn_8040C148(&matrix, &lbl_805E0720);
-    fn_8040B59C(&matrix, m_charInfo->m_position);
-    matrix = fn_8001E044(matrix, rotation);
+    matrix = lbl_805E0720;
+    matrix.Translate(m_charInfo->m_position);
+    matrix = matrix * rotation;
     m_model->fn_801633DC(&matrix);
 }
 

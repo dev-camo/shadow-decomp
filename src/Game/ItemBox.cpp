@@ -485,11 +485,11 @@ void VacuumItemBox::Update(float dt) {
     if (m_model.get() != 0) {
         Matrix34 matrix;
 
-        fn_8040C148(&matrix, &lbl_805E0720);
-        fn_8040B59C(&matrix, position);
-        fn_8040B848(&matrix, rotation.y);
-        fn_8040B884(&matrix, rotation.x);
-        fn_8040B80C(&matrix, rotation.z);
+        matrix = lbl_805E0720;
+        matrix.Translate(position);
+        matrix.RotateY(rotation.y);
+        matrix.RotateX(rotation.x);
+        matrix.RotateZ(rotation.z);
         m_model->fn_801633DC(&matrix);
         m_model->fn_80162FB0(dt);
     }

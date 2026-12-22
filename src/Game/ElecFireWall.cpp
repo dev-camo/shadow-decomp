@@ -235,14 +235,14 @@ void ElecFireWall::UpdateModelMatrix() {
     if (m_model != 0) {
         Matrix34 matrix;
 
-        fn_8040C148(&matrix, &lbl_805E0720);
-        fn_8040B59C(&matrix, m_charInfo->m_position);
+        matrix = lbl_805E0720;
+        matrix.Translate(m_charInfo->m_position);
 
         Vector3 offset(0.0f, m_height, 0.0f);
 
-        fn_8040B59C(&matrix, offset);
-        fn_8040B848(&matrix, m_charInfo->m_rotation.y);
-        fn_8040B720(&matrix, m_params.scaleX, m_params.scaleY, m_params.scaleZ);
+        matrix.Translate(offset);
+        matrix.RotateY(m_charInfo->m_rotation.y);
+        matrix.Scale(m_params.scaleX, m_params.scaleY, m_params.scaleZ);
         m_model->fn_801633DC(&matrix);
     }
 }

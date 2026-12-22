@@ -106,8 +106,8 @@ void Bomb::StopEffect() {
 
 void Bomb::UpdateMatrix() {
     float scale = m_radius / s_baseRadius.value;
-    m_matrix = fn_8040B034(m_position);
-    fn_8040B720(&m_matrix, scale, scale, scale);
+    m_matrix = Matrix34::Translation(m_position);
+    m_matrix.Scale(scale, scale, scale);
 }
 
 void Bomb::fn_8031E3B0() {
@@ -118,7 +118,7 @@ void Bomb::fn_8031E3B0() {
     effect = weakEffect.lock();
 
     if (effect.get() != 0) {
-        Matrix34 matrix(fn_8040B034(Vector3(m_position.x, 0.0f, m_position.z)));
+        Matrix34 matrix(Matrix34::Translation(Vector3(m_position.x, 0.0f, m_position.z)));
         fn_80425E68(effect.get(), matrix);
     }
 }

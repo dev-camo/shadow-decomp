@@ -7,7 +7,7 @@
 
 UnkParams_80051D10 fn_80069540(const Weapon::WeaponBase *weapon, Matrix34 *matrix) {
     Vector3 pos(fn_8040FB08(matrix));
-    Vector3 dir(fn_8040B618(*matrix, Vector3(0.0f, 0.0f, 1.0f)));
+    Vector3 dir(matrix->TransformDirection(Vector3(0.0f, 0.0f, 1.0f)));
     boost::shared_ptr<CharInfo> owner(weapon->GetOwner().lock());
     int side;
     if (owner.get() != 0 && owner->field_0x5C == 1) {
@@ -21,7 +21,7 @@ UnkParams_80051D10 fn_80069540(const Weapon::WeaponBase *weapon, Matrix34 *matri
 UnkParams_80051D10 fn_80069424(const Weapon::WeaponBase *weapon, Matrix34 *matrix,
                                const Vector3 &arg) {
     Vector3 pos(fn_8040FB08(matrix));
-    Vector3 dir(fn_8040B618(*matrix, Vector3(0.0f, 0.0f, 1.0f)));
+    Vector3 dir(matrix->TransformDirection(Vector3(0.0f, 0.0f, 1.0f)));
     boost::shared_ptr<CharInfo> owner(weapon->GetOwner().lock());
     int side;
     if (owner.get() != 0 && owner->field_0x5C == 1) {
@@ -63,7 +63,7 @@ UnkParams_80051D10 fn_800690E4(const Weapon::WeaponBase *weapon, Matrix34 *matri
                                const boost::shared_ptr<Weapon::LockonTarget> &target) {
     Vector3 velocity;
     Vector3 pos(fn_8040FB08(matrix));
-    Vector3 dir(fn_8040B618(*matrix, Vector3(0.0f, 0.0f, 1.0f)));
+    Vector3 dir(matrix->TransformDirection(Vector3(0.0f, 0.0f, 1.0f)));
     boost::shared_ptr<CharInfo> owner(weapon->GetOwner().lock());
     int side;
     if (owner.get() != 0 && owner->field_0x5C == 1) {

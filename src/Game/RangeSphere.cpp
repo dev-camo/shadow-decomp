@@ -173,7 +173,7 @@ void RangeSphere::UnkSlot18(const Vector3 *position, const UnkRotation3 *rotatio
         field_0x4 = *position + UnkSlot1();
     } else {
         Matrix34 matrix;
-        matrix = fn_8040B034(*position);
+        matrix = Matrix34::Translation(*position);
         fn_8001E070(&matrix, rotation, arg2);
         field_0x4 = matrix * UnkSlot1();
     }

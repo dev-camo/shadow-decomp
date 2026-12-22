@@ -10,7 +10,7 @@ namespace Effect {
 namespace System {
 
 EffectLocusExecUnit::EffectLocusExecUnit() {
-    fn_8040C148(&m_transform, &lbl_805E0720);
+    m_transform = lbl_805E0720;
     m_age = 0.0f;
     m_prev = 0;
     m_next = 0;
@@ -243,9 +243,9 @@ void EffectLocus::fn_8042B938(float deltaTime) {
     Quat currentRotation;
     Vector3 scale;
     if ((m_definitionFlags & 0x800) != 0) {
-        fn_8040C148(&current, &lbl_805E0720);
+        current = lbl_805E0720;
     } else {
-        fn_8040C148(&current, &m_transform);
+        current = m_transform;
     }
     currentRotation = fn_8040C55C(&current);
     float currentScaleX = std::sqrt(current.values[2][0] * current.values[2][0] +
@@ -261,11 +261,11 @@ void EffectLocus::fn_8042B938(float deltaTime) {
     if (m_previousUnit == 0) {
         // The original assumes both initial allocations succeed.
         m_previousUnit = new EffectLocusExecUnit;
-        fn_8040C148(&m_previousUnit->m_transform, &current);
+        m_previousUnit->m_transform = current;
         EffectLocusExecUnit *unit = new EffectLocusExecUnit;
         m_tail = unit;
         m_head = unit;
-        fn_8040C148(&unit->m_transform, &current);
+        unit->m_transform = current;
         unit->m_age = m_accumulatedTime;
         m_accumulatedTime = 0.0f;
         ++m_unitCount;
@@ -316,7 +316,8 @@ void EffectLocus::fn_8042B938(float deltaTime) {
             scale.z = std::sqrt(previous->values[2][2] * previous->values[2][2] +
                                 (previous->values[0][2] * previous->values[0][2] +
                                  previous->values[1][2] * previous->values[1][2]));
-            unit->m_transform = fn_8040B228(fn_8040C3EC(&previousRotation, &currentRotation, t));
+            unit->m_transform =
+                Matrix34::Rotation(fn_8040C3EC(&previousRotation, &currentRotation, t));
             float previousWeight = 1.0f - t;
             unit->m_transform.values[0][3] =
                 previousWeight * previous->values[0][3] + t * current.values[0][3];
@@ -327,11 +328,11 @@ void EffectLocus::fn_8042B938(float deltaTime) {
             scale.x = previousWeight * scale.x + t * currentScaleX;
             scale.y = previousWeight * scale.y + t * currentScaleY;
             scale.z = previousWeight * scale.z + t * currentScaleZ;
-            fn_8040B790(&unit->m_transform, scale);
+            unit->m_transform.Scale(scale);
             m_accumulatedTime -= m_interval;
             unit->m_age = m_accumulatedTime;
         }
-        fn_8040C148(&m_previousUnit->m_transform, &current);
+        m_previousUnit->m_transform = current;
     }
 }
 

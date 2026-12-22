@@ -195,11 +195,11 @@ void Bomb::SetTransform(const Vector3 *position, const UnkRotation3 *rotation) {
     if (m_model.get() != 0) {
         Matrix34 matrix;
 
-        fn_8040C148(&matrix, &lbl_805E0720);
-        fn_8040B59C(&matrix, *position);
-        fn_8040B848(&matrix, rotation->y);
-        fn_8040B884(&matrix, rotation->x);
-        fn_8040B80C(&matrix, rotation->z);
+        matrix = lbl_805E0720;
+        matrix.Translate(*position);
+        matrix.RotateY(rotation->y);
+        matrix.RotateX(rotation->x);
+        matrix.RotateZ(rotation->z);
         m_model->fn_801633DC(&matrix);
     }
 }
@@ -229,7 +229,8 @@ void Bomb::OnCommand(CharCommand &command) {
             m_charInfo->m_position.y += 10.0f;
             fn_800494F8(&m_charInfo->m_rotation, &m_grabMatrix);
 
-            m_charInfo->field_0x18 = fn_8040B618(m_grabMatrix, Vector3(0.0f, 100.0f, -150.0f));
+            m_charInfo->field_0x18 =
+                m_grabMatrix.TransformDirection(Vector3(0.0f, 100.0f, -150.0f));
             m_state = STATE_FLYING;
             m_flags.Set(FLAG_ACCELERATE);
             m_flags.Set(FLAG_MOVING);
@@ -244,7 +245,7 @@ void Bomb::OnCommand(CharCommand &command) {
             fn_8040CE60(&m_charInfo->field_0x24);
             m_charInfo->m_position.y += 10.0f;
 
-            m_charInfo->field_0x18 = fn_8040B618(m_grabMatrix, Vector3(0.0f, 100.0f, 0.0f));
+            m_charInfo->field_0x18 = m_grabMatrix.TransformDirection(Vector3(0.0f, 100.0f, 0.0f));
             m_state = STATE_FLYING;
             m_flags.Set(FLAG_ACCELERATE);
             m_flags.Set(FLAG_MOVING);
@@ -266,7 +267,7 @@ void Bomb::OnCommand(CharCommand &command) {
 }
 
 void Bomb::OnSetGrabPosition(PickupCharInfo::SetGrabPositionArgs &args) {
-    fn_8040C148(&m_grabMatrix, args.m_matrix);
+    m_grabMatrix = *args.m_matrix;
 
     if (m_state == STATE_HELD) {
         UpdateHeldPosition();
@@ -279,8 +280,8 @@ void Bomb::UpdateHeldPosition() {
 
     Matrix34 matrix;
 
-    fn_8040C148(&matrix, &m_grabMatrix);
-    fn_8040B52C(&matrix, 0.0f, 10.0f, 0.0f);
+    matrix = m_grabMatrix;
+    matrix.Translate(0.0f, 10.0f, 0.0f);
     m_model->fn_801633DC(&matrix);
 }
 

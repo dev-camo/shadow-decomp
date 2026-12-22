@@ -131,7 +131,7 @@ static Vector3 fn_803484BC(Matrix34 *matrix) {
     Vector3 position;
     Vector3 forward;
     position = fn_8040FB08(matrix);
-    forward = fn_8040B618(*matrix, Vector3(0.0f, 0.0f, 1.0f));
+    forward = matrix->TransformDirection(Vector3(0.0f, 0.0f, 1.0f));
     if (forward.y < 0.0f) {
         forward.y = 0.0f;
         fn_8040CE74(&forward);
@@ -143,7 +143,7 @@ static Vector3 fn_803484BC(Matrix34 *matrix) {
     /* cos(60 degrees): within 60 degrees of the forward direction. */
     searchList.get()->KeepInCone(position, forward, 0.5f);
     /* Above the plane whose normal is the bone's (0, sin 60, cos 60) direction. */
-    Vector3 tilted = fn_8040B618(*matrix, Vector3(0.0f, 0.8660254f, 0.5f));
+    Vector3 tilted = matrix->TransformDirection(Vector3(0.0f, 0.8660254f, 0.5f));
     searchList.get()->KeepInCone(position, tilted, 0.0f);
     searchList.get()->KeepFacing(position);
     searchList.get()->KeepFlags(0x800);
@@ -188,7 +188,7 @@ static void fn_80348404(_stMtnCallbackParam *data) {
             recoil->m_offset.z = 0.0f;
         }
     }
-    fn_8040B59C(&matrix, recoil->m_offset);
+    matrix.Translate(recoil->m_offset);
     fn_800163F4(data->matrix, &matrix);
 }
 
@@ -197,7 +197,7 @@ static void fn_80348388(_stMtnCallbackParam *data) {
     UnkObject_80348184 *barrel = static_cast<UnkObject_80348184 *>(data->argument);
     fn_80016370(&barrel->m_matrix, data->matrix);
     barrel->m_position = fn_8040FB08(&barrel->m_matrix);
-    barrel->m_direction = fn_8040B618(barrel->m_matrix, Vector3(0.0f, 0.0f, -1.0f));
+    barrel->m_direction = barrel->m_matrix.TransformDirection(Vector3(0.0f, 0.0f, -1.0f));
 }
 
 /* Motion callback of the turret bone (0x66): turns m_forward towards the target direction by at
@@ -210,24 +210,24 @@ static void fn_803481C0(_stMtnCallbackParam *data) {
     if (aim->m_aiming) {
         aim->m_target = fn_803484BC(&matrix);
     } else {
-        aim->m_target = fn_8040B618(matrix, Vector3(0.0f, 0.0f, 1.0f));
+        aim->m_target = matrix.TransformDirection(Vector3(0.0f, 0.0f, 1.0f));
     }
 
-    Vector3 local = fn_8040B618(fn_8040BEF8(&matrix), aim->m_target);
+    Vector3 local = matrix.Inverse().TransformDirection(aim->m_target);
     float angle = fn_80015D68(fn_8040CF90(aim->m_forward, local));
     if (!fn_8000A950(angle)) {
         float step = Min(s_turnRate * aim->m_dt / angle, s_maxTurnStep);
         Vector3 axis = fn_8040CEE8(fn_8040CFB8(aim->m_forward, local));
         Matrix34 rotation = fn_8040FD8C(axis, step * angle);
-        aim->m_forward = fn_8040B67C(rotation, aim->m_forward);
+        aim->m_forward = rotation * aim->m_forward;
         fn_8040CE74(&aim->m_forward);
     } else {
         aim->m_forward = local;
     }
 
     UnkRotation3 rotation = fn_8040F7F8(&aim->m_forward);
-    fn_8040B848(&matrix, rotation.y);
-    fn_8040B884(&matrix, rotation.x);
+    matrix.RotateY(rotation.y);
+    matrix.RotateX(rotation.x);
     fn_800163F4(data->matrix, &matrix);
 }
 
@@ -298,7 +298,7 @@ void UnkObject_8034808C::Update(float dt) {
                                       m_barrels[m_barrel].m_direction);
             fn_80051C34(4, params);
             Matrix34 matrix = m_barrels[m_barrel].m_matrix;
-            fn_8040B848(&matrix, DegreesToRadians(180.0f));
+            matrix.RotateY(DegreesToRadians(180.0f));
             fn_8005B84C(4, matrix);
             m_barrels[m_barrel].m_recoil->m_active = 1;
         }

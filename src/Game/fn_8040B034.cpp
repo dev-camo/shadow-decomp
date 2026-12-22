@@ -1,45 +1,41 @@
-/* 3x4 matrix helpers (the unit's original file name is unknown): matrices of translation, scale and
- * rotation, products, inverses, and the identity and zero matrices that are built at startup.
- * Function names stay fn_ placeholders; descriptions of behaviour are inferred. Definitions are in
- * reverse address order (deferred inlining emits functions last-defined first). The file is
- * compiled with automatic inlining (see configure.py), so fn_8040C148 below is expanded where it is
- * called and the matrix's copy constructor and assignment, which call it, stay calls. */
+/* The functions of the matrix class (the original file name is unknown). Definitions are in reverse
+ * address order, because deferred inlining emits the last one first. The file is compiled with
+ * automatic inlining (see configure.py), so Copy is expanded in the copy constructor and the
+ * assignment, and these stay calls. */
 #include "Game/fn_8040_vector_types.h"
-
-extern "C" {
 
 /* Matching workaround: the original indexes all twelve floats as a single array. Using two
  * indices changes both accessors and the inlined copies. Portable builds keep each access
  * within its row. Revisit if the matrix storage is recovered as a flat array. */
-float *fn_8040C17C(Matrix34 *matrix, int row, int column) {
+float &Matrix34::At(int row, int column) {
 #ifdef SHADOW_MATCHING
-    float *elements = matrix->values[0];
-    return &elements[row * 4 + column];
-#else
-    return &matrix->values[row][column];
-#endif
-}
-
-float fn_8040C168(const Matrix34 *matrix, int row, int column) {
-#ifdef SHADOW_MATCHING
-    const float *elements = matrix->values[0];
+    float *elements = values[0];
     return elements[row * 4 + column];
 #else
-    return matrix->values[row][column];
+    return values[row][column];
 #endif
 }
 
-void fn_8040C148(Matrix34 *destination, const Matrix34 *source) {
+float Matrix34::At(int row, int column) const {
 #ifdef SHADOW_MATCHING
-    float *to = destination->values[0];
-    const float *from = source->values[0];
+    const float *elements = values[0];
+    return elements[row * 4 + column];
+#else
+    return values[row][column];
+#endif
+}
+
+void Matrix34::Copy(const Matrix34 &other) {
+#ifdef SHADOW_MATCHING
+    float *to = values[0];
+    const float *from = other.values[0];
     for (int i = 0; i < 12; i++) {
         to[i] = from[i];
     }
 #else
     for (int row = 0; row < 3; ++row) {
         for (int column = 0; column < 4; ++column) {
-            destination->values[row][column] = source->values[row][column];
+            values[row][column] = other.values[row][column];
         }
     }
 #endif
@@ -47,8 +43,8 @@ void fn_8040C148(Matrix34 *destination, const Matrix34 *source) {
 
 /* In both inverses, the first two terms of each translation cofactor determine which
  * product rounds before the fused addition. */
-Matrix34 fn_8040BEF8(const Matrix34 *source) {
-    const float (&m)[3][4] = source->values;
+Matrix34 Matrix34::Inverse() const {
+    const float (&m)[3][4] = values;
 
     /* Matching workaround: save the first-column entries for the second output row.
      * Reading both directly swaps the first two loads. Declaring the determinant after
@@ -64,7 +60,7 @@ Matrix34 fn_8040BEF8(const Matrix34 *source) {
     const float cofactor02 = m[1][0] * m[2][1] - m[1][1] * m[2][0];
     determinant = m[0][0] * cofactor00 + m[0][1] * cofactor01 + m[0][2] * cofactor02;
     if (determinant == 0.0f) {
-        return *source;
+        return *this;
     }
 
     const float scale = 1.0f / determinant;
@@ -90,8 +86,8 @@ Matrix34 fn_8040BEF8(const Matrix34 *source) {
 }
 
 /* Each output row depends on all three input rows. */
-void fn_8040BCD4(Matrix34 *matrix) {
-    const float (&m)[3][4] = matrix->values;
+void Matrix34::Invert() {
+    const float (&m)[3][4] = values;
     const float cofactor00 = m[1][1] * m[2][2] - m[1][2] * m[2][1];
     const float cofactor01 = m[1][2] * m[2][0] - m[1][0] * m[2][2];
     const float cofactor02 = m[1][0] * m[2][1] - m[1][1] * m[2][0];
@@ -124,181 +120,170 @@ void fn_8040BCD4(Matrix34 *matrix) {
     const float m00m12 = m00 * m12;
     const float m00m11 = m00 * m11;
 
-    matrix->values[0][0] = scale * (m11 * m22 - m12 * m21);
-    matrix->values[0][1] = scale * -(m01 * m22 - m02 * m21);
-    matrix->values[0][2] = scale * (m01m12 - m02 * m11);
-    matrix->values[0][3] = scale * -(m23 * m01m12 + m02 * m13 * m21 + m03 * m11 * m22 -
-                                     m03 * m12 * m21 - m02 * m11 * m23 - m01 * m13 * m22);
+    values[0][0] = scale * (m11 * m22 - m12 * m21);
+    values[0][1] = scale * -(m01 * m22 - m02 * m21);
+    values[0][2] = scale * (m01m12 - m02 * m11);
+    values[0][3] = scale * -(m23 * m01m12 + m02 * m13 * m21 + m03 * m11 * m22 - m03 * m12 * m21 -
+                             m02 * m11 * m23 - m01 * m13 * m22);
 
-    matrix->values[1][0] = scale * -(m10 * m22 - m12 * m20);
-    matrix->values[1][1] = scale * (m00 * m22 - m02 * m20);
-    matrix->values[1][2] = scale * -(m00m12 - m02 * m10);
-    matrix->values[1][3] = scale * (m23 * m00m12 + m02 * m13 * m20 + m03 * m10 * m22 -
-                                    m03 * m12 * m20 - m02 * m10 * m23 - m00 * m13 * m22);
+    values[1][0] = scale * -(m10 * m22 - m12 * m20);
+    values[1][1] = scale * (m00 * m22 - m02 * m20);
+    values[1][2] = scale * -(m00m12 - m02 * m10);
+    values[1][3] = scale * (m23 * m00m12 + m02 * m13 * m20 + m03 * m10 * m22 - m03 * m12 * m20 -
+                            m02 * m10 * m23 - m00 * m13 * m22);
 
-    matrix->values[2][0] = scale * (m10 * m21 - m11 * m20);
-    matrix->values[2][1] = scale * -(m00 * m21 - m01 * m20);
-    matrix->values[2][2] = scale * (m00m11 - m01 * m10);
-    matrix->values[2][3] = scale * -(m23 * m00m11 + m01 * m13 * m20 + m03 * m10 * m21 -
-                                     m03 * m11 * m20 - m01 * m10 * m23 - m00 * m13 * m21);
+    values[2][0] = scale * (m10 * m21 - m11 * m20);
+    values[2][1] = scale * -(m00 * m21 - m01 * m20);
+    values[2][2] = scale * (m00m11 - m01 * m10);
+    values[2][3] = scale * -(m23 * m00m11 + m01 * m13 * m20 + m03 * m10 * m21 - m03 * m11 * m20 -
+                             m01 * m10 * m23 - m00 * m13 * m21);
 }
 
-void fn_8040BAC4(Matrix34 *matrix, const Matrix34 &other) {
-    Matrix34 previous(*matrix);
+void Matrix34::Multiply(const Matrix34 &other) {
+    Matrix34 previous(*this);
 
-    matrix->values[0][0] = previous.values[0][0] * other.values[0][0] +
-                           previous.values[0][1] * other.values[1][0] +
-                           previous.values[0][2] * other.values[2][0];
-    matrix->values[0][1] = previous.values[0][0] * other.values[0][1] +
-                           previous.values[0][1] * other.values[1][1] +
-                           previous.values[0][2] * other.values[2][1];
-    matrix->values[0][2] = previous.values[0][0] * other.values[0][2] +
-                           previous.values[0][1] * other.values[1][2] +
-                           previous.values[0][2] * other.values[2][2];
-    matrix->values[0][3] = previous.values[0][0] * other.values[0][3] +
-                           previous.values[0][1] * other.values[1][3] +
-                           previous.values[0][2] * other.values[2][3] + previous.values[0][3];
-    matrix->values[1][0] = previous.values[1][0] * other.values[0][0] +
-                           previous.values[1][1] * other.values[1][0] +
-                           previous.values[1][2] * other.values[2][0];
-    matrix->values[1][1] = previous.values[1][0] * other.values[0][1] +
-                           previous.values[1][1] * other.values[1][1] +
-                           previous.values[1][2] * other.values[2][1];
-    matrix->values[1][2] = previous.values[1][0] * other.values[0][2] +
-                           previous.values[1][1] * other.values[1][2] +
-                           previous.values[1][2] * other.values[2][2];
-    matrix->values[1][3] = previous.values[1][0] * other.values[0][3] +
-                           previous.values[1][1] * other.values[1][3] +
-                           previous.values[1][2] * other.values[2][3] + previous.values[1][3];
-    matrix->values[2][0] = previous.values[2][0] * other.values[0][0] +
-                           previous.values[2][1] * other.values[1][0] +
-                           previous.values[2][2] * other.values[2][0];
-    matrix->values[2][1] = previous.values[2][0] * other.values[0][1] +
-                           previous.values[2][1] * other.values[1][1] +
-                           previous.values[2][2] * other.values[2][1];
-    matrix->values[2][2] = previous.values[2][0] * other.values[0][2] +
-                           previous.values[2][1] * other.values[1][2] +
-                           previous.values[2][2] * other.values[2][2];
-    matrix->values[2][3] = previous.values[2][0] * other.values[0][3] +
-                           previous.values[2][1] * other.values[1][3] +
-                           previous.values[2][2] * other.values[2][3] + previous.values[2][3];
+    values[0][0] = previous.values[0][0] * other.values[0][0] +
+                   previous.values[0][1] * other.values[1][0] +
+                   previous.values[0][2] * other.values[2][0];
+    values[0][1] = previous.values[0][0] * other.values[0][1] +
+                   previous.values[0][1] * other.values[1][1] +
+                   previous.values[0][2] * other.values[2][1];
+    values[0][2] = previous.values[0][0] * other.values[0][2] +
+                   previous.values[0][1] * other.values[1][2] +
+                   previous.values[0][2] * other.values[2][2];
+    values[0][3] = previous.values[0][0] * other.values[0][3] +
+                   previous.values[0][1] * other.values[1][3] +
+                   previous.values[0][2] * other.values[2][3] + previous.values[0][3];
+    values[1][0] = previous.values[1][0] * other.values[0][0] +
+                   previous.values[1][1] * other.values[1][0] +
+                   previous.values[1][2] * other.values[2][0];
+    values[1][1] = previous.values[1][0] * other.values[0][1] +
+                   previous.values[1][1] * other.values[1][1] +
+                   previous.values[1][2] * other.values[2][1];
+    values[1][2] = previous.values[1][0] * other.values[0][2] +
+                   previous.values[1][1] * other.values[1][2] +
+                   previous.values[1][2] * other.values[2][2];
+    values[1][3] = previous.values[1][0] * other.values[0][3] +
+                   previous.values[1][1] * other.values[1][3] +
+                   previous.values[1][2] * other.values[2][3] + previous.values[1][3];
+    values[2][0] = previous.values[2][0] * other.values[0][0] +
+                   previous.values[2][1] * other.values[1][0] +
+                   previous.values[2][2] * other.values[2][0];
+    values[2][1] = previous.values[2][0] * other.values[0][1] +
+                   previous.values[2][1] * other.values[1][1] +
+                   previous.values[2][2] * other.values[2][1];
+    values[2][2] = previous.values[2][0] * other.values[0][2] +
+                   previous.values[2][1] * other.values[1][2] +
+                   previous.values[2][2] * other.values[2][2];
+    values[2][3] = previous.values[2][0] * other.values[0][3] +
+                   previous.values[2][1] * other.values[1][3] +
+                   previous.values[2][2] * other.values[2][3] + previous.values[2][3];
 }
 
-Matrix34 fn_8040B8FC(const Matrix34 *left, const Matrix34 *right) {
+Matrix34 Matrix34::Product(const Matrix34 &left, const Matrix34 &right) {
     return Matrix34(
-        left->values[0][0] * right->values[0][0] + left->values[0][1] * right->values[1][0] +
-            left->values[0][2] * right->values[2][0],
-        left->values[0][0] * right->values[0][1] + left->values[0][1] * right->values[1][1] +
-            left->values[0][2] * right->values[2][1],
-        left->values[0][0] * right->values[0][2] + left->values[0][1] * right->values[1][2] +
-            left->values[0][2] * right->values[2][2],
-        left->values[0][0] * right->values[0][3] + left->values[0][1] * right->values[1][3] +
-            left->values[0][2] * right->values[2][3] + left->values[0][3],
-        left->values[1][0] * right->values[0][0] + left->values[1][1] * right->values[1][0] +
-            left->values[1][2] * right->values[2][0],
-        left->values[1][0] * right->values[0][1] + left->values[1][1] * right->values[1][1] +
-            left->values[1][2] * right->values[2][1],
-        left->values[1][0] * right->values[0][2] + left->values[1][1] * right->values[1][2] +
-            left->values[1][2] * right->values[2][2],
-        left->values[1][0] * right->values[0][3] + left->values[1][1] * right->values[1][3] +
-            left->values[1][2] * right->values[2][3] + left->values[1][3],
-        left->values[2][0] * right->values[0][0] + left->values[2][1] * right->values[1][0] +
-            left->values[2][2] * right->values[2][0],
-        left->values[2][0] * right->values[0][1] + left->values[2][1] * right->values[1][1] +
-            left->values[2][2] * right->values[2][1],
-        left->values[2][0] * right->values[0][2] + left->values[2][1] * right->values[1][2] +
-            left->values[2][2] * right->values[2][2],
-        left->values[2][0] * right->values[0][3] + left->values[2][1] * right->values[1][3] +
-            left->values[2][2] * right->values[2][3] + left->values[2][3]);
+        left.values[0][0] * right.values[0][0] + left.values[0][1] * right.values[1][0] +
+            left.values[0][2] * right.values[2][0],
+        left.values[0][0] * right.values[0][1] + left.values[0][1] * right.values[1][1] +
+            left.values[0][2] * right.values[2][1],
+        left.values[0][0] * right.values[0][2] + left.values[0][1] * right.values[1][2] +
+            left.values[0][2] * right.values[2][2],
+        left.values[0][0] * right.values[0][3] + left.values[0][1] * right.values[1][3] +
+            left.values[0][2] * right.values[2][3] + left.values[0][3],
+        left.values[1][0] * right.values[0][0] + left.values[1][1] * right.values[1][0] +
+            left.values[1][2] * right.values[2][0],
+        left.values[1][0] * right.values[0][1] + left.values[1][1] * right.values[1][1] +
+            left.values[1][2] * right.values[2][1],
+        left.values[1][0] * right.values[0][2] + left.values[1][1] * right.values[1][2] +
+            left.values[1][2] * right.values[2][2],
+        left.values[1][0] * right.values[0][3] + left.values[1][1] * right.values[1][3] +
+            left.values[1][2] * right.values[2][3] + left.values[1][3],
+        left.values[2][0] * right.values[0][0] + left.values[2][1] * right.values[1][0] +
+            left.values[2][2] * right.values[2][0],
+        left.values[2][0] * right.values[0][1] + left.values[2][1] * right.values[1][1] +
+            left.values[2][2] * right.values[2][1],
+        left.values[2][0] * right.values[0][2] + left.values[2][1] * right.values[1][2] +
+            left.values[2][2] * right.values[2][2],
+        left.values[2][0] * right.values[0][3] + left.values[2][1] * right.values[1][3] +
+            left.values[2][2] * right.values[2][3] + left.values[2][3]);
 }
 
-void fn_8040B8C0(Matrix34 *matrix, const Quat *quaternion) {
-    fn_8040BAC4(matrix, fn_8040B228(*quaternion));
+void Matrix34::Rotate(const Quat &rotation) {
+    Multiply(Rotation(rotation));
 }
 
-void fn_8040B884(Matrix34 *matrix, float angle) {
-    fn_8040BAC4(matrix, fn_8040B1B0(angle));
+void Matrix34::RotateX(float angle) {
+    Multiply(RotationX(angle));
 }
 
-void fn_8040B848(Matrix34 *matrix, float angle) {
-    fn_8040BAC4(matrix, fn_8040B138(angle));
+void Matrix34::RotateY(float angle) {
+    Multiply(RotationY(angle));
 }
 
-void fn_8040B80C(Matrix34 *matrix, float angle) {
-    fn_8040BAC4(matrix, fn_8040B0C0(angle));
+void Matrix34::RotateZ(float angle) {
+    Multiply(RotationZ(angle));
 }
 
-void fn_8040B790(Matrix34 *matrix, const Vector3 &scale) {
-    matrix->values[0][0] *= scale.x;
-    matrix->values[0][1] *= scale.y;
-    matrix->values[0][2] *= scale.z;
-    matrix->values[1][0] *= scale.x;
-    matrix->values[1][1] *= scale.y;
-    matrix->values[1][2] *= scale.z;
-    matrix->values[2][0] *= scale.x;
-    matrix->values[2][1] *= scale.y;
-    matrix->values[2][2] *= scale.z;
+void Matrix34::Scale(const Vector3 &scale) {
+    values[0][0] *= scale.x;
+    values[0][1] *= scale.y;
+    values[0][2] *= scale.z;
+    values[1][0] *= scale.x;
+    values[1][1] *= scale.y;
+    values[1][2] *= scale.z;
+    values[2][0] *= scale.x;
+    values[2][1] *= scale.y;
+    values[2][2] *= scale.z;
 }
 
-void fn_8040B720(Matrix34 *matrix, float x, float y, float z) {
-    matrix->values[0][0] *= x;
-    matrix->values[0][1] *= y;
-    matrix->values[0][2] *= z;
-    matrix->values[1][0] *= x;
-    matrix->values[1][1] *= y;
-    matrix->values[1][2] *= z;
-    matrix->values[2][0] *= x;
-    matrix->values[2][1] *= y;
-    matrix->values[2][2] *= z;
+void Matrix34::Scale(float x, float y, float z) {
+    values[0][0] *= x;
+    values[0][1] *= y;
+    values[0][2] *= z;
+    values[1][0] *= x;
+    values[1][1] *= y;
+    values[1][2] *= z;
+    values[2][0] *= x;
+    values[2][1] *= y;
+    values[2][2] *= z;
 }
 
-void fn_8040B6F8(Matrix34 *matrix) {
-    *matrix = lbl_805E0720;
+void Matrix34::SetIdentity() {
+    *this = lbl_805E0720;
 }
 
-Vector3 fn_8040B67C(const Matrix34 &matrix, const Vector3 &vector) {
-    return Vector3(matrix.values[0][0] * vector.x + matrix.values[0][1] * vector.y +
-                       matrix.values[0][2] * vector.z + matrix.values[0][3],
-                   matrix.values[1][0] * vector.x + matrix.values[1][1] * vector.y +
-                       matrix.values[1][2] * vector.z + matrix.values[1][3],
-                   matrix.values[2][0] * vector.x + matrix.values[2][1] * vector.y +
-                       matrix.values[2][2] * vector.z + matrix.values[2][3]);
+Vector3 Matrix34::TransformPoint(const Vector3 &point) const {
+    return Vector3(
+        values[0][0] * point.x + values[0][1] * point.y + values[0][2] * point.z + values[0][3],
+        values[1][0] * point.x + values[1][1] * point.y + values[1][2] * point.z + values[1][3],
+        values[2][0] * point.x + values[2][1] * point.y + values[2][2] * point.z + values[2][3]);
 }
 
-Vector3 fn_8040B618(const Matrix34 &matrix, const Vector3 &vector) {
-    return Vector3(matrix.values[0][0] * vector.x + matrix.values[0][1] * vector.y +
-                       matrix.values[0][2] * vector.z,
-                   matrix.values[1][0] * vector.x + matrix.values[1][1] * vector.y +
-                       matrix.values[1][2] * vector.z,
-                   matrix.values[2][0] * vector.x + matrix.values[2][1] * vector.y +
-                       matrix.values[2][2] * vector.z);
+Vector3 Matrix34::TransformDirection(const Vector3 &direction) const {
+    return Vector3(
+        values[0][0] * direction.x + values[0][1] * direction.y + values[0][2] * direction.z,
+        values[1][0] * direction.x + values[1][1] * direction.y + values[1][2] * direction.z,
+        values[2][0] * direction.x + values[2][1] * direction.y + values[2][2] * direction.z);
 }
 
-void fn_8040B59C(Matrix34 *matrix, const Vector3 &offset) {
-    matrix->values[0][3] += matrix->values[0][0] * offset.x + matrix->values[0][1] * offset.y +
-                            matrix->values[0][2] * offset.z;
-    matrix->values[1][3] += matrix->values[1][0] * offset.x + matrix->values[1][1] * offset.y +
-                            matrix->values[1][2] * offset.z;
-    matrix->values[2][3] += matrix->values[2][0] * offset.x + matrix->values[2][1] * offset.y +
-                            matrix->values[2][2] * offset.z;
+void Matrix34::Translate(const Vector3 &offset) {
+    values[0][3] += values[0][0] * offset.x + values[0][1] * offset.y + values[0][2] * offset.z;
+    values[1][3] += values[1][0] * offset.x + values[1][1] * offset.y + values[1][2] * offset.z;
+    values[2][3] += values[2][0] * offset.x + values[2][1] * offset.y + values[2][2] * offset.z;
 }
 
-void fn_8040B52C(Matrix34 *matrix, float x, float y, float z) {
-    matrix->values[0][3] +=
-        matrix->values[0][0] * x + matrix->values[0][1] * y + matrix->values[0][2] * z;
-    matrix->values[1][3] +=
-        matrix->values[1][0] * x + matrix->values[1][1] * y + matrix->values[1][2] * z;
-    matrix->values[2][3] +=
-        matrix->values[2][0] * x + matrix->values[2][1] * y + matrix->values[2][2] * z;
+void Matrix34::Translate(float x, float y, float z) {
+    values[0][3] += values[0][0] * x + values[0][1] * y + values[0][2] * z;
+    values[1][3] += values[1][0] * x + values[1][1] * y + values[1][2] * z;
+    values[2][3] += values[2][0] * x + values[2][1] * y + values[2][2] * z;
 }
 
-void fn_8040B4D0(Matrix34 *destination, const Matrix34 *source) {
-    destination->Set(source->values[0][0], source->values[1][0], source->values[2][0], 0.0f,
-                     source->values[0][1], source->values[1][1], source->values[2][1], 0.0f,
-                     source->values[0][2], source->values[1][2], source->values[2][2], 0.0f);
+Matrix34 Matrix34::Transposed() const {
+    return Matrix34(values[0][0], values[1][0], values[2][0], 0.0f, values[0][1], values[1][1],
+                    values[2][1], 0.0f, values[0][2], values[1][2], values[2][2], 0.0f);
 }
 
-Matrix34 fn_8040B33C(const Vector3 &eye, const Vector3 &up, const Vector3 &target) {
+Matrix34 Matrix34::LookAt(const Vector3 &eye, const Vector3 &up, const Vector3 &target) {
     Vector3 zAxis = eye - target;
     fn_8040CE74(&zAxis);
 
@@ -311,55 +296,54 @@ Matrix34 fn_8040B33C(const Vector3 &eye, const Vector3 &up, const Vector3 &targe
                     -fn_8040CF90(eye, yAxis), zAxis.x, zAxis.y, zAxis.z, -fn_8040CF90(eye, zAxis));
 }
 
-Matrix34 fn_8040B228(const Quat &quaternion) {
-    float scale = 2.0f / fn_8040CA84(&quaternion);
-    float xs = quaternion.x * scale;
-    float ys = quaternion.y * scale;
-    float zs = quaternion.z * scale;
-    float wx = quaternion.w * xs;
-    float wy = quaternion.w * ys;
-    float wz = quaternion.w * zs;
-    float xx = quaternion.x * xs;
-    float xy = quaternion.x * ys;
-    float xz = quaternion.x * zs;
-    float yy = quaternion.y * ys;
-    float yz = quaternion.y * zs;
-    float zz = quaternion.z * zs;
+Matrix34 Matrix34::Rotation(const Quat &rotation) {
+    float scale = 2.0f / fn_8040CA84(&rotation);
+    float xs = rotation.x * scale;
+    float ys = rotation.y * scale;
+    float zs = rotation.z * scale;
+    float wx = rotation.w * xs;
+    float wy = rotation.w * ys;
+    float wz = rotation.w * zs;
+    float xx = rotation.x * xs;
+    float xy = rotation.x * ys;
+    float xz = rotation.x * zs;
+    float yy = rotation.y * ys;
+    float yz = rotation.y * zs;
+    float zz = rotation.z * zs;
 
     return Matrix34(1.0f - (yy + zz), xy - wz, xz + wy, 0.0f, xy + wz, 1.0f - (xx + zz), yz - wx,
                     0.0f, xz - wy, yz + wx, 1.0f - (xx + yy), 0.0f);
 }
 
-Matrix34 fn_8040B1B0(float angle) {
+Matrix34 Matrix34::RotationX(float angle) {
     float sine;
     float cosine;
     fn_80031568(&sine, &cosine, angle);
     return Matrix34(1.0f, 0.0f, 0.0f, 0.0f, 0.0f, cosine, -sine, 0.0f, 0.0f, sine, cosine, 0.0f);
 }
 
-Matrix34 fn_8040B138(float angle) {
+Matrix34 Matrix34::RotationY(float angle) {
     float sine;
     float cosine;
     fn_80031568(&sine, &cosine, angle);
     return Matrix34(cosine, 0.0f, sine, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, -sine, 0.0f, cosine, 0.0f);
 }
 
-Matrix34 fn_8040B0C0(float angle) {
+Matrix34 Matrix34::RotationZ(float angle) {
     float sine;
     float cosine;
     fn_80031568(&sine, &cosine, angle);
     return Matrix34(cosine, -sine, 0.0f, 0.0f, sine, cosine, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f);
 }
 
-Matrix34 fn_8040B07C(const Vector3 &scale) {
+Matrix34 Matrix34::Scaling(const Vector3 &scale) {
     return Matrix34(scale.x, 0.0f, 0.0f, 0.0f, 0.0f, scale.y, 0.0f, 0.0f, 0.0f, 0.0f, scale.z,
                     0.0f);
 }
 
-Matrix34 fn_8040B034(const Vector3 &translation) {
-    return Matrix34(1.0f, 0.0f, 0.0f, translation.x, 0.0f, 1.0f, 0.0f, translation.y, 0.0f, 0.0f,
-                    1.0f, translation.z);
-}
+Matrix34 Matrix34::Translation(const Vector3 &offset) {
+    return Matrix34(1.0f, 0.0f, 0.0f, offset.x, 0.0f, 1.0f, 0.0f, offset.y, 0.0f, 0.0f, 1.0f,
+                    offset.z);
 }
 
 /* The two matrices are made at startup (a __sinit_ function and a .ctors entry). */

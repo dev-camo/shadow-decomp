@@ -272,7 +272,7 @@ bool RangeCylinder::UnkSlot12(const UnkSphere_80021C04 &sphere, UnkProbeHitPart_
 bool RangeCylinder::fn_80033960(const Line *segment, UnkProbeHitPart_8001E9E8 *info) {
     Vector3 worldDelta(segment->end - segment->start);
     Vector3 start(m_inverseWorld * segment->start);
-    Vector3 delta(fn_8040B618(m_inverseWorld, worldDelta));
+    Vector3 delta(m_inverseWorld.TransformDirection(worldDelta));
     float radius = m_cylinder.GetRadius();
     if (start.x * start.x + start.y * start.y <= 1.0001f * (radius * radius)) {
         if (fn_8000A980(start.z) <= m_cylinder.GetHalfLength()) {
@@ -283,7 +283,7 @@ bool RangeCylinder::fn_80033960(const Line *segment, UnkProbeHitPart_8001E9E8 *i
                 Vector2 radial(start.x, start.y);
                 fn_8040CC6C(&radial);
                 Vector3 normal(radial.x, radial.y, 0.0f);
-                info->fn_8002B278(fn_8040CEE8(fn_8040B618(m_world, normal)));
+                info->fn_8002B278(fn_8040CEE8(m_world.TransformDirection(normal)));
                 info->field_0x2C = 3;
             }
             return true;
@@ -319,7 +319,7 @@ bool RangeCylinder::fn_80033960(const Line *segment, UnkProbeHitPart_8001E9E8 *i
                     Vector2 radial(point.x, point.y);
                     fn_8040CC6C(&radial);
                     point.Set(radial.x, radial.y, 0.0f);
-                    info->fn_8002B278(fn_8040B618(m_world, point));
+                    info->fn_8002B278(m_world.TransformDirection(point));
                     info->field_0x2C = 0;
                 }
                 return true;
@@ -419,7 +419,7 @@ bool RangeCylinder::fn_80033548(const UnkSphere_80021C04 *sphere, Vector3 *motio
                 rim = fn_8040CEE8(rim) * m_cylinder.GetRadius();
                 rim.z = capZ;
                 info->fn_8002B29C(m_world * rim);
-                info->fn_8002B278(fn_8040B618(m_world, fn_8040CEE8(point - rim)));
+                info->fn_8002B278(m_world.TransformDirection(fn_8040CEE8(point - rim)));
                 info->field_0xC = sphere->m_radius;
                 info->field_0x10 = 0.0f;
                 info->field_0x34 = 0;
@@ -504,7 +504,7 @@ bool RangeCylinder::UnkSlot13(const UnkSphere_80021C04 *sphere, Vector3 *motion,
         return false;
     }
     Vector3 start(m_inverseWorld * sphere->m_center);
-    Vector3 delta(fn_8040B618(m_inverseWorld, *motion));
+    Vector3 delta(m_inverseWorld.TransformDirection(*motion));
     Vector3 end(start + delta);
     if ((0.001f + (start.z + sphere->m_radius) < -m_cylinder.GetHalfLength() &&
          0.001f + (end.z + sphere->m_radius) < -m_cylinder.GetHalfLength()) ||
@@ -576,7 +576,7 @@ bool RangeCylinder::UnkSlot13(const UnkSphere_80021C04 *sphere, Vector3 *motion,
                             info->fn_8002B29C(m_world * contact);
                             info->field_0xC = sphere->m_radius;
                             info->field_0x10 = 0.0f;
-                            info->fn_8002B278(fn_8040B618(m_world, normal));
+                            info->fn_8002B278(m_world.TransformDirection(normal));
                             info->field_0x34 = 0;
                             info->field_0x2C = 0;
                         }
@@ -616,24 +616,24 @@ bool RangeCylinder::fn_80032B54(const UnkSphere_80021C04 *sphere, Vector3 *motio
 }
 
 void RangeCylinder::UnkSlot18(const Vector3 *position, const UnkRotation3 *rotation, int arg2) {
-    m_world = fn_8040B034(*position);
+    m_world = Matrix34::Translation(*position);
     fn_8001E070(&m_world, rotation, arg2);
-    m_world *= fn_8040B034(UnkSlot1());
+    m_world *= Matrix34::Translation(UnkSlot1());
     fn_8001E070(&m_world, UnkSlot2(), UnkSlot3());
-    field_0x4.x = *fn_8040C17C(&m_world, 0, 3);
-    field_0x4.y = *fn_8040C17C(&m_world, 1, 3);
-    field_0x4.z = *fn_8040C17C(&m_world, 2, 3);
-    m_inverseWorld = fn_8040BEF8(&m_world);
+    field_0x4.x = m_world.At(0, 3);
+    field_0x4.y = m_world.At(1, 3);
+    field_0x4.z = m_world.At(2, 3);
+    m_inverseWorld = m_world.Inverse();
     fn_8003286C();
 }
 
 void RangeCylinder::UnkSlot19(const Matrix34 *matrix) {
-    m_world = fn_8001E044(*matrix, fn_8040B034(UnkSlot1()));
+    m_world = *matrix * Matrix34::Translation(UnkSlot1());
     fn_8001E070(&m_world, UnkSlot2(), UnkSlot3());
-    field_0x4.x = *fn_8040C17C(&m_world, 0, 3);
-    field_0x4.y = *fn_8040C17C(&m_world, 1, 3);
-    field_0x4.z = *fn_8040C17C(&m_world, 2, 3);
-    m_inverseWorld = fn_8040BEF8(&m_world);
+    field_0x4.x = m_world.At(0, 3);
+    field_0x4.y = m_world.At(1, 3);
+    field_0x4.z = m_world.At(2, 3);
+    m_inverseWorld = m_world.Inverse();
     fn_8003286C();
 }
 
@@ -643,7 +643,7 @@ float RangeCylinder::fn_80032914() {
 
 void RangeCylinder::fn_8003286C() {
     Vector3 axis(0.0f, 0.0f, fn_80032914());
-    axis = fn_8040B618(m_world, axis);
+    axis = m_world.TransformDirection(axis);
     m_axis.start = field_0x4 - axis;
     m_axis.end = field_0x4 + axis;
     m_direction = fn_8040CEE8(axis);
@@ -710,15 +710,15 @@ bool RangeCylinder::TestBox(const RangeBase *range, const RangeBase *other) {
         /* As in TestCylinder, the cylinder is first turned about its axis until the box's centre
          * lies in its x-z plane. */
         Vector3 offset =
-            fn_8040B618(cylinder->m_inverseWorld, box->field_0x4 - cylinder->field_0x4);
+            cylinder->m_inverseWorld.TransformDirection(box->field_0x4 - cylinder->field_0x4);
         float angle;
         if (fn_8000A980(offset.x) > 0.0001f) {
             angle = fn_80016260(offset.y, offset.x);
         } else {
             angle = 0.0f;
         }
-        Matrix34 rotation = fn_8001E044(fn_8040B0C0(-angle), cylinder->m_inverseWorld);
-        offset = fn_8040B618(rotation, box->field_0x4 - cylinder->field_0x4);
+        Matrix34 rotation = Matrix34::RotationZ(-angle) * cylinder->m_inverseWorld;
+        offset = rotation.TransformDirection(box->field_0x4 - cylinder->field_0x4);
         /* The box's axes in the turned space, then the separating axis test. */
         rotation *= *box->fn_8002A674();
         Vector3 axisX(rotation.values[0][0], rotation.values[1][0], rotation.values[2][0]);
@@ -826,7 +826,7 @@ bool TestCapsule(const RangeBase *range, const RangeBase *other) {
         /* As in TestCylinder: the cylinder is turned about its axis until the capsule's centre
          * lies in its x-z plane, and the capsule about its own axis likewise. */
         Vector3 offset =
-            fn_8040B618(cylinder->m_inverseWorld, capsule->field_0x4 - cylinder->field_0x4);
+            cylinder->m_inverseWorld.TransformDirection(capsule->field_0x4 - cylinder->field_0x4);
         float angle;
         if (fn_8000A980(offset.x) > 0.0001f) {
             angle = fn_80016260(offset.y, offset.x);
@@ -834,18 +834,18 @@ bool TestCapsule(const RangeBase *range, const RangeBase *other) {
             angle = 0.0f;
         }
         Vector3 otherOffset =
-            fn_8040B618(capsule->m_inverseWorld, cylinder->field_0x4 - capsule->field_0x4);
+            capsule->m_inverseWorld.TransformDirection(cylinder->field_0x4 - capsule->field_0x4);
         float otherAngle;
         if (fn_8000A980(otherOffset.x) > 0.0001f) {
             otherAngle = fn_80016260(otherOffset.y, otherOffset.x);
         } else {
             otherAngle = 0.0f;
         }
-        Matrix34 rotation = fn_8001E044(fn_8040B0C0(-angle), cylinder->m_inverseWorld);
-        offset = fn_8040B618(rotation, capsule->field_0x4 - cylinder->field_0x4);
+        Matrix34 rotation = Matrix34::RotationZ(-angle) * cylinder->m_inverseWorld;
+        offset = rotation.TransformDirection(capsule->field_0x4 - cylinder->field_0x4);
         /* The capsule's axes in the turned space, then the separating axis test of the
          * cylinder against the capsule's cylinder part (its segment widened by its radius). */
-        rotation *= fn_8001E044(*capsule->fn_80031EE4(), fn_8040B0C0(otherAngle));
+        rotation *= *capsule->fn_80031EE4() * Matrix34::RotationZ(otherAngle);
         Vector3 axisX(rotation.values[0][0], rotation.values[1][0], rotation.values[2][0]);
         Vector3 axisY(rotation.values[0][1], rotation.values[1][1], rotation.values[2][1]);
         Vector3 axisZ(rotation.values[0][2], rotation.values[1][2], rotation.values[2][2]);
@@ -1006,28 +1006,28 @@ bool TestCylinder(const RangeBase *range, const RangeBase *other) {
     if (cylinder->fn_80029118(otherCylinder)) {
         /* Both cylinders are round about their axes (local z), so each is first turned about its
          * axis until the other's centre lies in its x-z plane. */
-        Vector3 offset =
-            fn_8040B618(cylinder->m_inverseWorld, otherCylinder->field_0x4 - cylinder->field_0x4);
+        Vector3 offset = cylinder->m_inverseWorld.TransformDirection(otherCylinder->field_0x4 -
+                                                                     cylinder->field_0x4);
         float angle;
         if (fn_8000A980(offset.x) > 0.0001f) {
             angle = fn_80016260(offset.y, offset.x);
         } else {
             angle = 0.0f;
         }
-        Vector3 otherOffset = fn_8040B618(otherCylinder->m_inverseWorld,
-                                          cylinder->field_0x4 - otherCylinder->field_0x4);
+        Vector3 otherOffset = otherCylinder->m_inverseWorld.TransformDirection(
+            cylinder->field_0x4 - otherCylinder->field_0x4);
         float otherAngle;
         if (fn_8000A980(otherOffset.x) > 0.0001f) {
             otherAngle = fn_80016260(otherOffset.y, otherOffset.x);
         } else {
             otherAngle = 0.0f;
         }
-        Matrix34 rotation = fn_8001E044(fn_8040B0C0(-angle), cylinder->m_inverseWorld);
-        offset = fn_8040B618(rotation, otherCylinder->field_0x4 - cylinder->field_0x4);
+        Matrix34 rotation = Matrix34::RotationZ(-angle) * cylinder->m_inverseWorld;
+        offset = rotation.TransformDirection(otherCylinder->field_0x4 - cylinder->field_0x4);
         /* The other cylinder's axes in the turned space, then the separating axis test. A disc
          * of radius r reaches r * (|cosine * a| + |sine * b|) along an axis, with the sine and
          * cosine of the angle of the axis's components in the disc's plane (fn_80031504). */
-        rotation *= fn_8001E044(*otherCylinder->fn_800314FC(), fn_8040B0C0(otherAngle));
+        rotation *= *otherCylinder->fn_800314FC() * Matrix34::RotationZ(otherAngle);
         Vector3 axisX(rotation.values[0][0], rotation.values[1][0], rotation.values[2][0]);
         Vector3 axisY(rotation.values[0][1], rotation.values[1][1], rotation.values[2][1]);
         Vector3 axisZ(rotation.values[0][2], rotation.values[1][2], rotation.values[2][2]);

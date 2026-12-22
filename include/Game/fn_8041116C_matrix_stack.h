@@ -1,29 +1,14 @@
 #ifndef GAME_FN_8041116C_MATRIX_STACK_H
 #define GAME_FN_8041116C_MATRIX_STACK_H
 
+#include "Game/MatrixStack.h"
 #include "Game/fn_8040_vector_types.h"
-#include "layout_check.h"
-
-/* The current matrix stack of the transform helpers in fn_8041116C.cpp (name inferred): the helpers
- * take a null matrix to mean the matrix on top of the stack. fn_8040C204 pushes a copy of the top
- * matrix and fn_8040C244 pops one. The layout comes from their accesses and from the constructor
- * fn_8040C2B8, which stores its argument as the capacity (name inferred) and allocates that many
- * matrices; the game constructs the stack with a capacity of 100. */
-typedef struct MatrixStack {
-    MatrixStack(int count);
-    ~MatrixStack();
-    /* 0x00 */ Matrix34 *matrices;
-    /* 0x04 */ int capacity;
-    /* 0x08 */ int top;
-} MatrixStack;
-CHECK_SIZEOF(MatrixStack, 0xC);
 
 extern "C" {
 
+/* The current matrix stack: the functions below take a null matrix to mean the matrix on top of
+ * it. */
 extern MatrixStack *lbl_805F13A8;
-
-void fn_8040C204(MatrixStack *stack);
-void fn_8040C244(MatrixStack *stack);
 
 /* Stores the matrix in destination with each of its first three columns scaled to length 1 (a
  * column that is too short stays as it is; the translation column is copied unchanged). A null
@@ -42,8 +27,8 @@ void fn_8041157C(Vector3 *destination, const Matrix34 *matrix, const Vector3 *ve
  * base is null. A non-null result receives the product and the stack is left as it was; with a
  * null result the product replaces the top matrix. */
 void fn_80411634(Matrix34 *result, const Matrix34 *base, const Matrix34 *other);
+/* Makes stack the current one. */
 void fn_804116F8(MatrixStack *stack);
-Matrix34 *fn_80411700(MatrixStack *stack);
 }
 
 #endif

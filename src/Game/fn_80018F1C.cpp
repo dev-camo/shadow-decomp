@@ -27,22 +27,22 @@ void fn_800193B8(Matrix34 *matrix, const UnkRotation3 *rotation, int order) {
     switch (order) {
     case 0:
         if (rotation->z != 0.0f) {
-            *matrix = fn_8040B0C0(rotation->z);
+            *matrix = Matrix34::RotationZ(rotation->z);
             rotated = true;
         }
         if (rotation->y != 0.0f) {
             if (rotated) {
-                *matrix *= fn_8040B138(rotation->y);
+                *matrix *= Matrix34::RotationY(rotation->y);
             } else {
-                *matrix = fn_8040B138(rotation->y);
+                *matrix = Matrix34::RotationY(rotation->y);
             }
             rotated = true;
         }
         if (rotation->x != 0.0f) {
             if (rotated) {
-                *matrix *= fn_8040B1B0(rotation->x);
+                *matrix *= Matrix34::RotationX(rotation->x);
             } else {
-                *matrix = fn_8040B1B0(rotation->x);
+                *matrix = Matrix34::RotationX(rotation->x);
             }
             rotated = true;
         }
@@ -52,22 +52,22 @@ void fn_800193B8(Matrix34 *matrix, const UnkRotation3 *rotation, int order) {
         break;
     case 1:
         if (rotation->z != 0.0f) {
-            *matrix = fn_8040B0C0(rotation->z);
+            *matrix = Matrix34::RotationZ(rotation->z);
             rotated = true;
         }
         if (rotation->x != 0.0f) {
             if (rotated) {
-                *matrix *= fn_8040B1B0(rotation->x);
+                *matrix *= Matrix34::RotationX(rotation->x);
             } else {
-                *matrix = fn_8040B1B0(rotation->x);
+                *matrix = Matrix34::RotationX(rotation->x);
             }
             rotated = true;
         }
         if (rotation->y != 0.0f) {
             if (rotated) {
-                *matrix *= fn_8040B138(rotation->y);
+                *matrix *= Matrix34::RotationY(rotation->y);
             } else {
-                *matrix = fn_8040B138(rotation->y);
+                *matrix = Matrix34::RotationY(rotation->y);
             }
             rotated = true;
         }
@@ -77,22 +77,22 @@ void fn_800193B8(Matrix34 *matrix, const UnkRotation3 *rotation, int order) {
         break;
     case 2:
         if (rotation->y != 0.0f) {
-            *matrix = fn_8040B138(rotation->y);
+            *matrix = Matrix34::RotationY(rotation->y);
             rotated = true;
         }
         if (rotation->x != 0.0f) {
             if (rotated) {
-                *matrix *= fn_8040B1B0(rotation->x);
+                *matrix *= Matrix34::RotationX(rotation->x);
             } else {
-                *matrix = fn_8040B1B0(rotation->x);
+                *matrix = Matrix34::RotationX(rotation->x);
             }
             rotated = true;
         }
         if (rotation->z != 0.0f) {
             if (rotated) {
-                *matrix *= fn_8040B0C0(rotation->z);
+                *matrix *= Matrix34::RotationZ(rotation->z);
             } else {
-                *matrix = fn_8040B0C0(rotation->z);
+                *matrix = Matrix34::RotationZ(rotation->z);
             }
             rotated = true;
         }
@@ -137,12 +137,12 @@ void SonicteamUSA::System::UnkPathLink_80017E2C::fn_80019AFC(boost::shared_ptr<P
     }
     /* Undo the first path's rotation, then apply the joined path's. */
     Matrix34 matrix;
-    matrix = fn_8040B138(-from.y);
-    matrix *= fn_8040B1B0(-from.x);
-    matrix *= fn_8040B0C0(-from.z);
-    matrix *= fn_8040B0C0(to.z);
-    matrix *= fn_8040B1B0(to.x);
-    matrix *= fn_8040B138(to.y);
+    matrix = Matrix34::RotationY(-from.y);
+    matrix *= Matrix34::RotationX(-from.x);
+    matrix *= Matrix34::RotationZ(-from.z);
+    matrix *= Matrix34::RotationZ(to.z);
+    matrix *= Matrix34::RotationX(to.x);
+    matrix *= Matrix34::RotationY(to.y);
     fn_800493C4(&joint.rot, &matrix);
 }
 

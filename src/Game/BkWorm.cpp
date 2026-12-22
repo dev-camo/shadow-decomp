@@ -249,7 +249,7 @@ void BkWormBase::fn_80192608(Matrix34 *frame, const boost::shared_ptr<Weapon::Lo
         Vector3 position;
         fn_8040FAA0(&position, frame);
         Vector3 direction(0.0f, 0.0f, -1.0f);
-        direction = fn_8040B618(*frame, direction);
+        direction = frame->TransformDirection(direction);
         UnkParams_80051D10 params(boost::weak_ptr<CharInfo>(fn_8017D014(m_enemy)), target, 1,
                                   position, direction, lbl_805E07A0);
         fn_80051C34(kind, params);

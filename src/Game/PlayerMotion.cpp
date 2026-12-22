@@ -21,8 +21,8 @@ void UnkMotionRecord_800AAB74::fn_800AAB78() {
     if (field_0x35) {
         if (field_0x0 != 0) {
             Vector3 position(fn_8040FB08(field_0x0));
-            field_0x10 = fn_8040B618(*field_0x0, Vector3(0.0f, 0.0f, -1.0f));
-            field_0x1C = fn_8040B618(*field_0x0, Vector3(0.0f, 1.0f, 0.0f));
+            field_0x10 = field_0x0->TransformDirection(Vector3(0.0f, 0.0f, -1.0f));
+            field_0x1C = field_0x0->TransformDirection(Vector3(0.0f, 1.0f, 0.0f));
             field_0x28 = position - field_0x4;
             field_0x4 = position;
         } else {

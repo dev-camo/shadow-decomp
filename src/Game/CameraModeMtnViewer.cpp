@@ -103,9 +103,9 @@ void CameraModeMtnViewer::UnkSlot1(CameraRequest *, float) {
 
         UnkRotation3 angles(0.0f, 0.0f, 0.0f);
         fn_8003B9E8(offset, &angles.x, &angles.y);
-        fn_8040B848(&matrix, angles.y + DegreesToRadians(2.0f * turnY));
-        fn_8040B884(&matrix, DegreesToRadians(2.0f * turnX));
-        fn_8040B848(&matrix, -angles.y);
+        matrix.RotateY(angles.y + DegreesToRadians(2.0f * turnY));
+        matrix.RotateX(DegreesToRadians(2.0f * turnX));
+        matrix.RotateY(-angles.y);
         start = matrix * offset + end;
     }
 
@@ -120,7 +120,7 @@ void CameraModeMtnViewer::UnkSlot1(CameraRequest *, float) {
 
         UnkRotation3 angles(0.0f, 0.0f, 0.0f);
         fn_8003B9E8(offset, &angles.x, &angles.y);
-        fn_8040B848(&matrix, angles.y);
+        matrix.RotateY(angles.y);
         offset = Vector3(moveX, 0.0f, moveZ);
         offset = matrix * offset;
         AddVector(&start, offset * scale);
