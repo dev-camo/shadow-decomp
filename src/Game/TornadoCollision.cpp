@@ -126,7 +126,7 @@ void TornadoCollision::ProcessHits(float) {
                                 boost::shared_ptr<Player::Player> player =
                                     boost::static_pointer_cast<Player::Player>(charInfo);
 
-                                if (fn_8006CD78(player->field_0xA8.field_0x0, 0x14)) {
+                                if (player->field_0xA8.Test(0x14)) {
                                     continue;
                                 }
                             }

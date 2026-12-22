@@ -56,7 +56,7 @@ void Bukuu::fn_8009E17C(int) {
  * fn_80093DD0, scales the result by 60 * dt and sends the player a SetPositionCommand with the
  * player's position plus the result (the command is null when its allocation fails). */
 void Bukuu::Update(float dt) {
-    if (fn_8006CD78(m_player->field_0xA8.field_0x0, 0x2A)) {
+    if (m_player->field_0xA8.Test(0x2A)) {
         return;
     }
 

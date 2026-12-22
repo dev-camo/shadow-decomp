@@ -76,10 +76,6 @@ static RouteMarker lbl_805224D8[3] = {
     {"hero", "hero_shadow"},
 };
 
-bool UnkFlags_800BBDD8::fn_800BBDD8(int bit) const {
-    return (field_0x0 & (1 << bit)) != 0;
-}
-
 /* Constructs the members, copies field_0x30 and field_0x34 of the object of fn_800BADE8, takes
  * the scenes from the project, puts each of the three scenes at the end of its motion and starts
  * in state 0. */
@@ -153,7 +149,7 @@ void folderStoryRoute::fn_800BB7A4() {
             } else {
                 node->SetPattern(0);
 
-                if (!object->field_0x0.field_0x30.field_0x16E0.fn_800BBDD8(icon->bit)) {
+                if (!object->field_0x0.field_0x30.field_0x16E0.Test(icon->bit)) {
                     for (int corner = 0; corner < 4; corner++) {
                         node->SetColor(corner, dimmed);
                     }
@@ -194,7 +190,7 @@ void folderStoryRoute::fn_800BB3B4() {
                     }
                 }
             } else {
-                if (object->field_0x0.field_0x30.field_0x16E0.fn_800BBDD8(line->bit)) {
+                if (object->field_0x0.field_0x30.field_0x16E0.Test(line->bit)) {
                     for (int corner = 0; corner < 4; corner++) {
                         node->SetColor(corner, lit);
                     }

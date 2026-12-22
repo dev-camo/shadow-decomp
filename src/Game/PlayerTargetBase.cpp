@@ -26,9 +26,9 @@ PlayerTargetBase::~PlayerTargetBase() {}
 
 void PlayerTargetBase::UnkSlot1() {
     if (m_target != 0) {
-        if (!fn_8006CD78(m_owner->field_0xA8.field_0x0, 0x45)) {
+        if (!m_owner->field_0xA8.Test(0x45)) {
             Vector3 pos;
-            if (fn_8006CD78(m_owner->field_0xA8.field_0x0, 0x10)) {
+            if (m_owner->field_0xA8.Test(0x10)) {
                 boost::shared_ptr<Vehicle::TVehicleBase> vehicle(m_owner->field_0x258.lock());
                 vehicle->GetPosition(&pos, 0);
             } else {
@@ -36,8 +36,7 @@ void PlayerTargetBase::UnkSlot1() {
             }
             fn_800CCE38(m_target.get(), pos);
         }
-        if (fn_8006CD78(m_owner->field_0xA8.field_0x0, 0x27) ||
-            fn_8006CD78(m_owner->field_0xA8.field_0x0, 0x44)) {
+        if (m_owner->field_0xA8.Test(0x27) || m_owner->field_0xA8.Test(0x44)) {
             m_target->ClearFlags(1);
         } else {
             m_target->SetFlags(1);
@@ -45,8 +44,7 @@ void PlayerTargetBase::UnkSlot1() {
     }
 
     float targetAngle = 0.0f;
-    if (fn_8006CD78(m_owner->field_0xA8.field_0x0, 0x42) &&
-        fn_8006CD78(m_owner->field_0xA8.field_0x0, 0x1B)) {
+    if (m_owner->field_0xA8.Test(0x42) && m_owner->field_0xA8.Test(0x1B)) {
         float speed = m_owner->field_0xB8.Length();
         targetAngle = s_maxLeanAngle * Min(speed, 1.0f);
         switch (fn_80093C60(m_owner, &m_owner->field_0xB8)) {
@@ -104,7 +102,7 @@ boost::weak_ptr<Target> PlayerTargetBase::fn_80206814(const Vector3 &direction) 
     list.reset(UnkTargetManagerSingleton_80060058::Instance()->CreateSearchList());
     list->KeepFlags(0x400);
     list->ExcludeTarget(m_target);
-    if (!fn_8006CD78(m_owner->field_0xA8.field_0x0, 0x25)) {
+    if (!m_owner->field_0xA8.Test(0x25)) {
         list->KeepInCone(m_owner->m_position, -fn_80079698(m_owner.get()), 0.0f);
     }
 

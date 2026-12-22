@@ -39,7 +39,7 @@ void PickupWeapon::fn_802EB4B8(int, const InitializeArgs &args) {
         m_state = 1;
         m_target.reset();
     } else {
-        if (fn_8006CD78(m_player->field_0xA8.field_0x0, 0x1F)) {
+        if (m_player->field_0xA8.Test(0x1F)) {
             m_player->field_0x230->fn_8006CB7C(0x1A, 0.0f);
             m_player->field_0x230->fn_800AA6C0(false);
             m_player->field_0x238->UnkSlot11();

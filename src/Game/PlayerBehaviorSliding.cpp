@@ -81,7 +81,7 @@ void Sliding::Update(float dt) {
         break;
     }
 
-    if (fn_8006CD78(m_player->field_0xA8.field_0x0, 2)) {
+    if (m_player->field_0xA8.Test(2)) {
         m_player->field_0xA0.Set(1);
     } else {
         m_player->field_0xA0.Reset(1);
@@ -91,7 +91,7 @@ void Sliding::Update(float dt) {
     Vector3 parallel;
     fn_8040F990(&parallel, &perp, m_player->field_0x18, m_player->field_0x1C8);
     if (parallel.LengthSquared() > perp.LengthSquared()) {
-        if (fn_8006CD78(m_player->field_0xA8.field_0x0, 2)) {
+        if (m_player->field_0xA8.Test(2)) {
             m_player->field_0x22C->fn_800A7F14(InitializeArgsGround(false));
         } else {
             m_player->field_0x22C->fn_800A7F14(InitializeArgs(2));
@@ -101,7 +101,7 @@ void Sliding::Update(float dt) {
 
 void Sliding::fn_8008DA84(float dt) {
     fn_8008D8C4(true);
-    if (fn_8006CD78(m_player->field_0xA8.field_0x0, 0x1B)) {
+    if (m_player->field_0xA8.Test(0x1B)) {
         UnkRotation3 rot = m_player->m_rotation;
         fn_80093AF8(m_player, 2.0f * dt);
         m_player->field_0x18 = RotateY(m_player->field_0x18, -rot.y);

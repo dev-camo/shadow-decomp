@@ -49,10 +49,10 @@ void fn_8033E9A0(const Vector3 *position, const UnkRotation3 *rotation, const Ve
 
         {
             int tier = -1;
-            if (save->field_0x0.field_0x30.field_0x16E0.fn_800BBDD8(0)) {
+            if (save->field_0x0.field_0x30.field_0x16E0.Test(0)) {
                 tier = 0;
             }
-            if (save->field_0x0.field_0x30.field_0x16E0.fn_800BBDD8(1)) {
+            if (save->field_0x0.field_0x30.field_0x16E0.Test(1)) {
                 tier++;
             }
             if (tier >= 0) {
@@ -62,10 +62,10 @@ void fn_8033E9A0(const Vector3 *position, const UnkRotation3 *rotation, const Ve
 
         {
             int tier = -1;
-            if (save->field_0x0.field_0x30.field_0x16E0.fn_800BBDD8(2)) {
+            if (save->field_0x0.field_0x30.field_0x16E0.Test(2)) {
                 tier = 0;
             }
-            if (save->field_0x0.field_0x30.field_0x16E0.fn_800BBDD8(3)) {
+            if (save->field_0x0.field_0x30.field_0x16E0.Test(3)) {
                 tier++;
             }
             if (tier >= 0) {
@@ -75,10 +75,10 @@ void fn_8033E9A0(const Vector3 *position, const UnkRotation3 *rotation, const Ve
 
         {
             int tier = -1;
-            if (save->field_0x0.field_0x30.field_0x16E0.fn_800BBDD8(4)) {
+            if (save->field_0x0.field_0x30.field_0x16E0.Test(4)) {
                 tier = 0;
             }
-            if (save->field_0x0.field_0x30.field_0x16E0.fn_800BBDD8(5)) {
+            if (save->field_0x0.field_0x30.field_0x16E0.Test(5)) {
                 tier++;
             }
             if (tier >= 0) {
@@ -88,10 +88,10 @@ void fn_8033E9A0(const Vector3 *position, const UnkRotation3 *rotation, const Ve
 
         {
             int tier = -1;
-            if (save->field_0x0.field_0x30.field_0x16E0.fn_800BBDD8(6)) {
+            if (save->field_0x0.field_0x30.field_0x16E0.Test(6)) {
                 tier = 0;
             }
-            if (save->field_0x0.field_0x30.field_0x16E0.fn_800BBDD8(7)) {
+            if (save->field_0x0.field_0x30.field_0x16E0.Test(7)) {
                 tier++;
             }
             if (tier >= 0) {
@@ -101,10 +101,10 @@ void fn_8033E9A0(const Vector3 *position, const UnkRotation3 *rotation, const Ve
 
         {
             int tier = -1;
-            if (save->field_0x0.field_0x30.field_0x16E0.fn_800BBDD8(8)) {
+            if (save->field_0x0.field_0x30.field_0x16E0.Test(8)) {
                 tier = 0;
             }
-            if (save->field_0x0.field_0x30.field_0x16E0.fn_800BBDD8(9)) {
+            if (save->field_0x0.field_0x30.field_0x16E0.Test(9)) {
                 tier++;
             }
             if (tier >= 0) {
@@ -112,7 +112,7 @@ void fn_8033E9A0(const Vector3 *position, const UnkRotation3 *rotation, const Ve
             }
         }
 
-        if (save->field_0x0.field_0x30.field_0x16E0.fn_800BBDD8(10)) {
+        if (save->field_0x0.field_0x30.field_0x16E0.Test(10)) {
             weapons[5] = s_specialWeaponIds[10];
         }
 

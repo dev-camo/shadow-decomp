@@ -19,27 +19,6 @@
 #include <dolphin/types.h>
 #include "layout_check.h"
 
-/* Matching workaround: non-inline class-template member emits the 16-bit popcount in the
- * class-template instantiation pass between __dt__sp_counted_base_impl and
- * dispose__sp_counted_base_impl (USA 0x802D2384) without inlining. Revisit if UnkFlags_800BBDD8 is
- * recovered as a class template (such as a 16-bit bitset template). */
-template <int N> struct UnkFlags_802D2384 {
-    static u32 Count(const UnkFlags_800BBDD8 *flags);
-};
-
-template <int N> u32 UnkFlags_802D2384<N>::Count(const UnkFlags_800BBDD8 *flags) {
-    u16 bits = flags->field_0x0;
-    u32 mask = 1;
-    u32 count = 0;
-    for (int i = 0; i < N; i++) {
-        if ((bits & mask) != 0) {
-            count++;
-        }
-        mask <<= 1;
-    }
-    return count;
-}
-
 namespace StageSequence {
 namespace PlayStory {
 
@@ -93,7 +72,7 @@ Phase::Impl::Impl() : m_state(0), m_saveTask(0), m_skipNextFlag(false) {
                             ->GetRecord(story->field_0x4[story->field_0x0 - 1])
                             ->field_0x0;
         for (int i = 0; i < 0x14; i++) {
-            lbl_8057D6A0.field_0xCC.field_0x8[i] = story->field_0x74.fn_800BBDD8(i);
+            lbl_8057D6A0.field_0xCC.field_0x8[i] = story->field_0x74.Test(i);
         }
         break;
     }
@@ -343,15 +322,15 @@ bool Phase::Impl::StartSave() {
             if (routeId < 0) {
                 routeId = 0;
             }
-            save->field_0x0.field_0x30.field_0x16A0.fn_801E5798(routeId);
+            save->field_0x0.field_0x30.field_0x16A0.Set(routeId);
             save->field_0x0.field_0x30.field_0x0 = 0;
             s8 routeStages[8];
             fn_801E515C(UnkObject_800BB74C::Instance(), routeStages, routeId);
-            save->field_0x0.field_0x30.field_0x16E0.fn_801E5828(routeStages[6]);
+            save->field_0x0.field_0x30.field_0x16E0.Set(routeStages[6]);
         } else {
-            save->field_0x0.field_0x30.field_0x16E0.fn_801E5828(10);
+            save->field_0x0.field_0x30.field_0x16E0.Set(10);
         }
-        if (UnkFlags_802D2384<16>::Count(&save->field_0x0.field_0x30.field_0x16E0) >= 10) {
+        if (save->field_0x0.field_0x30.field_0x16E0.Count() >= 10) {
             save->field_0x0.field_0x30.field_0x1698 = 1;
         }
         started = true;
@@ -394,8 +373,7 @@ int Phase::Impl::SelectStaffroll(int *outFirstTime) {
         s8 routeStages[8];
         fn_801E515C(save, routeStages, routeId);
         s32 ending = routeStages[6];
-        *outFirstTime =
-            (save->field_0x0.field_0x30.field_0x16E0.fn_801E5828(ending).field_0x0 == 0);
+        *outFirstTime = (save->field_0x0.field_0x30.field_0x16E0.Set(ending).m_bits == 0);
         switch (ending) {
         case 0:
         case 1:

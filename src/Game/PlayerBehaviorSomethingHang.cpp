@@ -29,7 +29,7 @@ bool SomethingHang::fn_802EB530(int, const InitializeArgs &) {
     if (m_player->field_0x9C > 0.0f) {
         return false;
     }
-    return !fn_8006CD78(m_player->field_0xA8.field_0x0, 0x1E);
+    return !m_player->field_0xA8.Test(0x1E);
 }
 
 void SomethingHang::fn_802EB4B8(int, const InitializeArgs &args) {

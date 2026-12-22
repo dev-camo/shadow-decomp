@@ -127,7 +127,7 @@ void Grind::fn_80072420(CharCommand *command) {
         command->m_flags |= 2;
         break;
     case 0x106:
-        if (!fn_8006CD78(m_player->field_0xA8.field_0x0, 0x1E)) {
+        if (!m_player->field_0xA8.Test(0x1E)) {
             m_flags.Set(3);
         }
         command->m_flags |= 2;
@@ -204,7 +204,7 @@ void Grind::Update(float dt) {
             m_speed += 50.0f;
         } else if (m_flags.Test(5)) {
             m_flags.Reset(5);
-            if (fn_8006CD78(m_player->field_0xA8.field_0x0, 0x1F)) {
+            if (m_player->field_0xA8.Test(0x1F)) {
                 switch (m_player->field_0x238->UnkSlot6()) {
                 case 5:
                     m_player->field_0x230->fn_8006CB7C(0x20, 2.0f);
@@ -255,7 +255,7 @@ void Grind::Update(float dt) {
         if (fn_800A9E1C(m_player)) {
             m_state = 0;
         }
-        if (m_flags.Test(8) && !fn_8006CD78(m_player->field_0xA8.field_0x0, 0x1F)) {
+        if (m_flags.Test(8) && !m_player->field_0xA8.Test(0x1F)) {
             m_flags.Reset(8);
             m_state = 0;
         } else if (m_flags.Test(6)) {
@@ -281,7 +281,7 @@ void Grind::Update(float dt) {
 }
 
 UnkHandle_800ABCE8 Grind::fn_80081788(int *outDir) {
-    if (fn_8006CD78(m_player->field_0xA8.field_0x0, 0x1B)) {
+    if (m_player->field_0xA8.Test(0x1B)) {
         Vector3 localDir;
         switch (fn_80093C60(m_player, &m_player->field_0xB8)) {
         case 1:
@@ -379,7 +379,7 @@ void Grind::fn_800813D8(float dt) {
 }
 
 void Grind::fn_8008121C(float dt) {
-    if (fn_8006CD78(m_player->field_0xA8.field_0x0, 0x1F) && m_player->field_0x238->UnkSlot17()) {
+    if (m_player->field_0xA8.Test(0x1F) && m_player->field_0x238->UnkSlot17()) {
         boost::shared_ptr<Weapon::WeaponBase> weapon = m_player->field_0x238->fn_800813B8();
         float drag = 0.0f;
         if (weapon.get() != 0) {
@@ -387,7 +387,7 @@ void Grind::fn_8008121C(float dt) {
         }
         m_speed *= 1.0f - drag;
     }
-    if (!fn_8006CD78(m_player->field_0xA8.field_0x0, 0x2E)) {
+    if (!m_player->field_0xA8.Test(0x2E)) {
         float slope = Dot(m_player->field_0xF4, m_forward);
         if (slope >= 0.0f) {
             m_speed -= dt * (100.0f * slope);

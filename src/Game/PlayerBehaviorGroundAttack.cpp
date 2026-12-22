@@ -21,8 +21,7 @@ GroundAttack::GroundAttack(const boost::shared_ptr<PlayerBase> &player)
 GroundAttack::~GroundAttack() {}
 
 bool GroundAttack::fn_802EB530(int, const InitializeArgs &) {
-    if (fn_8006CD78(m_player->field_0xA8.field_0x0, 0x1F) &&
-        m_player->field_0x238->UnkSlot6() != 5) {
+    if (m_player->field_0xA8.Test(0x1F) && m_player->field_0x238->UnkSlot6() != 5) {
         return false;
     }
     return true;
@@ -34,7 +33,7 @@ void GroundAttack::fn_802EB4B8(int, const InitializeArgs &) {
     m_player->field_0xA8.Set(0x3E);
     m_player->field_0xA8.Set(0);
     m_player->field_0xA0.Set(6);
-    if (fn_8006CD78(m_player->field_0xA8.field_0x0, 0x1F)) {
+    if (m_player->field_0xA8.Test(0x1F)) {
         switch (m_player->field_0x238->UnkSlot6()) {
         case 5:
             m_player->field_0x230->fn_8006CB7C(0x1F, 0.0f);
@@ -59,7 +58,7 @@ void GroundAttack::fn_802EB454(int) {
 void GroundAttack::fn_80072420(CharCommand *command) {
     switch (command->m_type) {
     case 0x102:
-        if (!fn_8006CD78(m_player->field_0xA8.field_0x0, 0x1E)) {
+        if (!m_player->field_0xA8.Test(0x1E)) {
             m_flags.Set(2);
         }
         command->m_flags |= 2;
@@ -91,14 +90,14 @@ void GroundAttack::Update(float dt) {
         m_flags.Reset(2);
         m_flags.Reset(1);
     }
-    if (m_flags.Test(4) && !fn_8006CD78(m_player->field_0xA8.field_0x0, 0x1F)) {
+    if (m_flags.Test(4) && !m_player->field_0xA8.Test(0x1F)) {
         m_player->field_0x22C->fn_800A7F14(InitializeArgs(0));
         return;
     }
-    if (m_comboStep > 2 && !fn_8006CD78(m_player->field_0xA8.field_0x0, 0x1F)) {
+    if (m_comboStep > 2 && !m_player->field_0xA8.Test(0x1F)) {
         m_player->field_0xA8.Reset(2);
         m_player->field_0xA8.Reset(0);
-    } else if (!fn_8006CD78(m_player->field_0xA8.field_0x0, 2)) {
+    } else if (!m_player->field_0xA8.Test(2)) {
         m_player->field_0x22C->fn_800A7F14(InitializeArgs(2));
         return;
     }

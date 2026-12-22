@@ -61,10 +61,10 @@ ChaosControl::ChaosControl(const boost::shared_ptr<PlayerBase> &player)
 ChaosControl::~ChaosControl() {}
 
 bool ChaosControl::fn_802EB530(int previousId, const InitializeArgs &) {
-    if (previousId == 0x1D || fn_8006CD78(m_player->field_0xA8.field_0x0, 0x15)) {
+    if (previousId == 0x1D || m_player->field_0xA8.Test(0x15)) {
         return false;
     }
-    if (!fn_8006CD78(m_player->field_0xA8.field_0x0, 0x34)) {
+    if (!m_player->field_0xA8.Test(0x34)) {
         m_flags.Clear();
         if (lbl_8057D6A0.field_0xA8.field_0x8 != 0) {
             m_flags.Set(3);

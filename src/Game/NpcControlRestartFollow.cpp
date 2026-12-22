@@ -132,13 +132,13 @@ void NpcRestartFollow::Update(float) {
 }
 
 bool NpcRestartFollow::fn_8006D3B4(const boost::shared_ptr<PlayerBase> &target, Vector3 *outPos) {
-    if (!fn_8006CD78(target->field_0xA8.field_0x0, 2)) {
+    if (!target->field_0xA8.Test(2)) {
         return false;
     }
-    if (fn_8006CD78(target->field_0xA8.field_0x0, 0x31)) {
+    if (target->field_0xA8.Test(0x31)) {
         return false;
     }
-    if (fn_8006CD78(target->field_0xA8.field_0x0, 0x10)) {
+    if (target->field_0xA8.Test(0x10)) {
         return false;
     }
     for (int i = 0; i < 4; i++) {

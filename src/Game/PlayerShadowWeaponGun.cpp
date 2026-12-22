@@ -114,8 +114,8 @@ void ControlGun::Update(float dt) {
     }
 
     if (m_owner->m_flags.Test(2) && m_owner->m_owner->field_0x230->fn_800AA640()) {
-        if (m_cooldown == 0.0f && !fn_8006CD78(m_owner->m_owner->field_0xA8.field_0x0, 0x11) &&
-            !fn_8006CD78(m_owner->m_owner->field_0xA8.field_0x0, 0x12)) {
+        if (m_cooldown == 0.0f && !m_owner->m_owner->field_0xA8.Test(0x11) &&
+            !m_owner->m_owner->field_0xA8.Test(0x12)) {
             AnnounceAttack();
             Player::PlayerTargetBase *targeting = m_owner->m_owner->field_0x24C;
             if (targeting && targeting->UnkSlot3()) {
@@ -125,9 +125,8 @@ void ControlGun::Update(float dt) {
                 m_cooldown = m_weapon->Shoot(m_owner->m_owner->field_0x18);
             }
         }
-        if (!m_owner->m_flags.Test(0) &&
-            !fn_8006CD78(m_owner->m_owner->field_0xA8.field_0x0, 0x11) &&
-            !fn_8006CD78(m_owner->m_owner->field_0xA8.field_0x0, 0x12)) {
+        if (!m_owner->m_flags.Test(0) && !m_owner->m_owner->field_0xA8.Test(0x11) &&
+            !m_owner->m_owner->field_0xA8.Test(0x12)) {
             m_cooldown = m_weapon->fn_8005C0CC(m_owner->m_owner->field_0x18);
         }
     }

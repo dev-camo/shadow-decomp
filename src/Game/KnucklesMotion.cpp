@@ -337,7 +337,7 @@ void MotionImpl::fn_8020D650() {
         break;
     case 1:
         m_npcOwner->field_0xB4.Reset(3);
-        if (fn_8006CD78(m_npcOwner->field_0xA8.field_0x0, 2)) {
+        if (m_npcOwner->field_0xA8.Test(2)) {
             field_0x420[0] = 9 + (field_0x3E0 - 1);
             field_0x450++;
         }

@@ -2,6 +2,7 @@
 #define GAME_DIABLON_H
 
 #include "Game/CharInfo.h"
+#include "Game/UnkBitFlags_80014E04.h"
 #include "Game/fn_80027D5C.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
@@ -19,38 +20,6 @@ class Effect;
 class Executer;
 namespace Parts {
 class PartsBase;
-}
-
-/* Fixed-size bitset template (placeholder name; original class name unknown). Its weak
- * instantiations for N=32 are kept in DiablonBehaviorEvent.cpp (Set at 0x802D4ED4, Clear at
- * 0x802D4EF4) and DiablonBehaviorIdle.cpp (Test at 0x802D58FC). Method and member names are
- * inferred. Precondition: bit < N (indexed without a bounds check). */
-template <u32 N> struct UnkBitset_802D4ED4 {
-    /* Clears every bit (Diablon.cpp keeps the weak copy for N=32, 0x802D9DCC). */
-    UnkBitset_802D4ED4();
-    void Set(u32 bit);
-    void Clear(u32 bit);
-    bool Test(u32 bit) const;
-
-    /* 0x0 */ u32 m_words[(N + 31) / 32];
-};
-
-template <u32 N> UnkBitset_802D4ED4<N>::UnkBitset_802D4ED4() {
-    for (u32 i = 0; i < (N + 31) / 32; i++) {
-        m_words[i] = 0;
-    }
-}
-
-template <u32 N> void UnkBitset_802D4ED4<N>::Set(u32 bit) {
-    m_words[bit >> 5] |= (1u << (bit & 31));
-}
-
-template <u32 N> void UnkBitset_802D4ED4<N>::Clear(u32 bit) {
-    m_words[bit >> 5] &= ~(1u << (bit & 31));
-}
-
-template <u32 N> bool UnkBitset_802D4ED4<N>::Test(u32 bit) const {
-    return (m_words[bit >> 5] & (1u << (bit & 31))) != 0;
 }
 
 /* One of the three parameter tables at USA (GUPE8P) 0x80558710, 0x805587F4 and 0x805588D8
@@ -219,8 +188,8 @@ class Diablon : public CharInfo {
     /* The resource key that Behavior::Event passes to UnkResourceManager_800122D4::GetChunk with
      * the camera motion id. */
     /* 0x84 */ s32 field_0x84;
-    /* 32-bit state flag bitset (Set 0x802D4ED4, Clear 0x802D4EF4, Test 0x802D58FC). */
-    /* 0x88 */ UnkBitset_802D4ED4<32> field_0x88;
+    /* State flags. */
+    /* 0x88 */ UnkBitFlagArray<32> field_0x88;
     /* The parameter table that the factory stores (name inferred). */
     /* 0x8C */ const UnkDiablonParams_80558710 *m_params;
     /* The factory stores the boss's own shared pointer here; CreateTasks locks it to hand the

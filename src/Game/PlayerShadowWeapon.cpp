@@ -169,7 +169,7 @@ void ShadowWeapon::UnkSlot10() {
 }
 
 void ShadowWeapon::UnkSlot11() {
-    if (!fn_8006CD78(m_owner->field_0xA8.field_0x0, 0x33)) {
+    if (!m_owner->field_0xA8.Test(0x33)) {
         m_flags.Reset(0);
         m_owner->field_0xA8.Reset(0x19);
         DropWeapon();
@@ -220,7 +220,7 @@ void ShadowWeapon::DropWeapon() {
         rotation.z = 0.0f;
         m_weapon->fn_8005CF90(&position, &rotation);
 
-        if (fn_8006CD78(m_owner->field_0xA8.field_0x0, 0x10)) {
+        if (m_owner->field_0xA8.Test(0x10)) {
             velocity = Vector3(-8.0f, 20.0f, 15.0f);
         } else {
             velocity = Vector3(0.0f, 20.0f, 10.0f);
@@ -274,13 +274,13 @@ void ShadowWeapon::SetAmmo(int ammo) {
 
 void ShadowWeapon::AddAmmo(int amount) {
     UnkEntry_80178B5C *entry = fn_80178B5C(UnkManager_80079808::Instance(), m_owner->field_0x54);
-    if (entry && (amount > 0 || !fn_8006CD78(m_owner->field_0xA8.field_0x0, 0x3F))) {
+    if (entry && (amount > 0 || !m_owner->field_0xA8.Test(0x3F))) {
         fn_8016EF38(&entry->field_0x1C, amount);
     }
 }
 
 bool ShadowWeapon::fn_8023AAB4() {
-    if (fn_8006CD78(m_owner->field_0xA8.field_0x0, 0x3F)) {
+    if (m_owner->field_0xA8.Test(0x3F)) {
         return true;
     }
     UnkEntry_80178B5C *entry = fn_80178B5C(UnkManager_80079808::Instance(), m_owner->field_0x54);
@@ -343,7 +343,7 @@ void ShadowWeapon::SetWeapon(const boost::shared_ptr<Weapon::WeaponBase> &weapon
         m_gripAngle = 90.0f * fn_8005B92C(m_weapon->field_0x14);
 
         m_owner->field_0xA8.Set(0x1F);
-        if (!fn_8006CD78(m_owner->field_0xA8.field_0x0, 0x24)) {
+        if (!m_owner->field_0xA8.Test(0x24)) {
             UnkEntry_80178B5C *entry =
                 fn_80178B5C(UnkManager_80079808::Instance(), m_owner->field_0x54);
             if (entry) {

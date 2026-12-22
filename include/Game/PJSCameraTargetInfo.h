@@ -58,8 +58,7 @@ class PJSCameraTargetInfo : public SonicteamUSA::System::Camera::CameraTargetInf
     /* 0x802902C4. */
     virtual ~PJSCameraTargetInfo();
 
-    /* The stage camera manager passes the address of its words to fn_8006CD78 to test bits 2
-     * (0x801CA04C) and 0x3C (0x801CB468). */
+    /* The stage camera manager tests bits 2 (0x801CA04C) and 0x3C (0x801CB468). */
     /* 0x40 */ UnkPlayerFlags_8007A4D4 field_0x40;
     /* A two-component vector: the stage camera manager compares its squared length with 0.0001
      * (0x801CB4D0-0x801CB4E8), and the class's assignment (0x801C4198, implicit) copies it as one

@@ -75,7 +75,7 @@ void SubControlJump::Update(float dt) {
         m_frames++;
         break;
     default:
-        if (fn_8006CD78(npc->field_0xA8.field_0x0, 2)) {
+        if (npc->field_0xA8.Test(2)) {
             Finish();
             return;
         }

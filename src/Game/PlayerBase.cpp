@@ -137,8 +137,7 @@ void PlayerBase::fn_8007A4CC(int arg0) {
 extern "C" {
 
 void fn_80079860(Player::PlayerBase *player) {
-    Vector3 pos((player->m_position - player->field_0x17C * player->m_radius) +
-                player->field_0xE8);
+    Vector3 pos((player->m_position - player->field_0x17C * player->m_radius) + player->field_0xE8);
     fn_800935B4(player->field_0x278, pos, player->field_0xE8 * -300.0f, NULL);
 }
 
@@ -148,10 +147,10 @@ namespace Player {
 
 bool PlayerBase::fn_80079770() {
     s32 index = field_0x54;
-    if (fn_8006CD78(field_0xA8.field_0x0, 0x24)) {
+    if (field_0xA8.Test(0x24)) {
         return false;
     }
-    if (fn_8006CD78(field_0xA8.field_0x0, 0x20)) {
+    if (field_0xA8.Test(0x20)) {
         return false;
     }
     if (index >= 0) {
@@ -209,8 +208,7 @@ void fn_800794C8(Player::PlayerBase *player) {
 }
 
 void fn_80079404(Player::PlayerBase *player) {
-    if (fn_8006CD78(player->field_0xA8.field_0x0, 0x14) ||
-        fn_8006CD78(player->field_0xA8.field_0x0, 0x15)) {
+    if (player->field_0xA8.Test(0x14) || player->field_0xA8.Test(0x15)) {
         player->fn_801DC980(new Player::StartActionCommand(0));
     }
 }
@@ -245,14 +243,14 @@ void fn_800792D4(Player::PlayerBase *player, float duration) {
     if (player->field_0x8C < duration) {
         player->field_0x8C = duration;
     }
-    if (!fn_8006CD78(player->field_0xA8.field_0x0, 0x2B)) {
+    if (!player->field_0xA8.Test(0x2B)) {
         player->field_0xA8.Set(0x2B);
         fn_8007922C(player);
     }
 }
 
 void fn_80079284(Player::PlayerBase *player) {
-    if (!fn_8006CD78(player->field_0xA8.field_0x0, 0x2D)) {
+    if (!player->field_0xA8.Test(0x2D)) {
         player->field_0xA8.Set(0x2D);
         fn_8007922C(player);
     }
@@ -280,7 +278,7 @@ void fn_8007914C(Player::PlayerBase *player, float duration) {
     if (player->field_0x94 < duration) {
         player->field_0x94 = duration;
     }
-    if (!fn_8006CD78(player->field_0xA8.field_0x0, 0x2F)) {
+    if (!player->field_0xA8.Test(0x2F)) {
         player->field_0xA8.Set(0x2F);
         player->field_0x90++;
         player->field_0xA8.Set(0x2E);
@@ -288,7 +286,7 @@ void fn_8007914C(Player::PlayerBase *player, float duration) {
 }
 
 void fn_800790EC(Player::PlayerBase *player) {
-    if (!fn_8006CD78(player->field_0xA8.field_0x0, 0x30)) {
+    if (!player->field_0xA8.Test(0x30)) {
         player->field_0xA8.Set(0x30);
         player->field_0x90++;
         player->field_0xA8.Set(0x2E);

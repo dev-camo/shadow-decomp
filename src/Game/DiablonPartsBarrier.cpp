@@ -50,7 +50,7 @@ void Barrier::Update(float dt) {
 
     switch (m_state) {
     case STATE_DISABLE:
-        m_diablon->field_0x88.Clear(2);
+        m_diablon->field_0x88.Reset(2);
         m_probe->UnkSlot2(-1);
         m_scale = 0.0f;
         m_state++;

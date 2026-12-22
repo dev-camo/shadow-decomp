@@ -39,16 +39,6 @@ using Sonicteam::System::Singleton;
 namespace AdvReal {
 namespace StoryLibrary {
 
-/* Returns whether any of the 0x200 bits is set. */
-bool fn_802BCABC(const UnkBits_801E5734 *bits) {
-    for (int i = 0; i < 0x200; i++) {
-        if (bits->fn_801E5774(i)) {
-            return true;
-        }
-    }
-    return false;
-}
-
 class Phase::phaseImpl {
   public:
     phaseImpl(int arg);
@@ -560,7 +550,7 @@ void Phase::phaseImpl::fn_802BB4C4() {
     UnkObject_800BB74C *save = UnkObject_800BB74C::Instance();
     int i;
     for (i = 0; i < 0x146; i++) {
-        if (save->field_0x0.field_0x30.field_0x16A0.fn_801E5774(i)) {
+        if (save->field_0x0.field_0x30.field_0x16A0.Test(i)) {
             row++;
             count++;
             if (row > 8) {
@@ -593,7 +583,7 @@ bool Phase::phaseImpl::fn_802BB430() {
 
 /* Returns whether any library entry is unlocked. */
 bool Phase::phaseImpl::fn_802BB408() {
-    return fn_802BCABC(&UnkObject_800BB74C::Instance()->field_0x0.field_0x30.field_0x16A0);
+    return UnkObject_800BB74C::Instance()->field_0x0.field_0x30.field_0x16A0.Any();
 }
 
 /* Returns the save data's field_0x1698; the title menu shows "laststory" only when it is
@@ -735,7 +725,7 @@ void Phase::phaseImpl::fn_802BABD4() {
         },
     };
     for (int i = 0; i < 0x146; i++) {
-        if (save->field_0x0.field_0x30.field_0x16A0.fn_801E5774(i)) {
+        if (save->field_0x0.field_0x30.field_0x16A0.Test(i)) {
             s8 route[7];
             fn_801E515C(UnkObject_800BB74C::Instance(), route, i);
             int corner;
@@ -765,7 +755,7 @@ void Phase::phaseImpl::fn_802BABD4() {
         }
     }
     for (int ending = 0; ending < 10; ending++) {
-        if (save->field_0x0.field_0x30.field_0x16E0.fn_800BBDD8(ending)) {
+        if (save->field_0x0.field_0x30.field_0x16E0.Test(ending)) {
             sprintf(name, "%d", ending + 1);
             node = m_tours.fn_8003CEAC(s_sceneNames[2])->fn_8003CBEC()->fn_803666B4(name);
             for (int corner = 0; corner < 4; corner++) {
@@ -811,7 +801,7 @@ void Phase::phaseImpl::fn_802BA838() {
     int count = 0;
     UnkObject_800BB74C *save = UnkObject_800BB74C::Instance();
     for (int i = 0; i < 0x146; i++) {
-        if (save->field_0x0.field_0x30.field_0x16A0.fn_801E5774(i)) {
+        if (save->field_0x0.field_0x30.field_0x16A0.Test(i)) {
             count++;
             if (count == m_entry) {
                 s8 route[7];
@@ -837,7 +827,7 @@ void Phase::phaseImpl::fn_802BA738() {
     UnkObject_800BB74C *save = UnkObject_800BB74C::Instance();
     m_entryCount = 0;
     for (int i = 0; i < 0x146; i++) {
-        if (save->field_0x0.field_0x30.field_0x16A0.fn_801E5774(i)) {
+        if (save->field_0x0.field_0x30.field_0x16A0.Test(i)) {
             m_entryCount++;
         }
     }
@@ -942,7 +932,7 @@ void Phase::phaseImpl::fn_802BA0B0() {
     int page = 1;
     int row = 0;
     for (int i = 0; i < 0x146; i++) {
-        if (save->field_0x0.field_0x30.field_0x16A0.fn_801E5774(i)) {
+        if (save->field_0x0.field_0x30.field_0x16A0.Test(i)) {
             row++;
             count++;
             if (row > 8) {

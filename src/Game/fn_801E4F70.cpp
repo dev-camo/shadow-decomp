@@ -208,58 +208,6 @@ static const UnkNameNumber_801E4F70 l_nameNumbers[78] = {
     {"sng_EV_music3.adx", 54},
 };
 
-UnkFlags_800BBDD8 &UnkFlags_800BBDD8::fn_801E5828(int bit) {
-    field_0x0 |= 1 << bit;
-    return *this;
-}
-
-void UnkFlags_800BBDD8::fn_801E5810(int bit) {
-    field_0x0 &= ~(1 << bit);
-}
-
-UnkFlags_800BBDD8 &UnkFlags_800BBDD8::operator=(const UnkFlags_800BBDD8 &other) {
-    field_0x0 = other.field_0x0;
-    return *this;
-}
-
-UnkFlags_800BBDD8::UnkFlags_800BBDD8() {
-    field_0x0 = 0;
-}
-
-UnkBits_801E57B8 &UnkBits_801E57B8::operator=(const UnkBits_801E57B8 &other) {
-    for (int i = 0; i < 8; i++) {
-        field_0x0[i] = other.field_0x0[i];
-    }
-    return *this;
-}
-
-UnkBits_801E57B8::UnkBits_801E57B8() {
-    for (int i = 0; i < 8; i++) {
-        field_0x0[i] = 0;
-    }
-}
-
-void UnkBits_801E5734::fn_801E5798(u32 bit) {
-    field_0x0[bit >> 5] |= 1u << (bit & 0x1F);
-}
-
-bool UnkBits_801E5734::fn_801E5774(u32 bit) const {
-    return (field_0x0[bit >> 5] & (1u << (bit & 0x1F))) != 0;
-}
-
-UnkBits_801E5734 &UnkBits_801E5734::operator=(const UnkBits_801E5734 &other) {
-    for (int i = 0; i < 0x10; i++) {
-        field_0x0[i] = other.field_0x0[i];
-    }
-    return *this;
-}
-
-UnkBits_801E5734::UnkBits_801E5734() {
-    for (int i = 0; i < 0x10; i++) {
-        field_0x0[i] = 0;
-    }
-}
-
 int UnkRecord_801E5684::fn_801E5700() const {
     int count = 0;
     for (int i = 0; i < 5; i++) {
@@ -276,6 +224,18 @@ int UnkRecord_801E5684::fn_801E5700() const {
 UnkObject_801E5614::UnkObject_801E5614() {}
 
 UnkObject_801E55E0::UnkObject_801E55E0() {}
+
+/* Matching workaround: stands in for a function that the linker removed. This file has the first
+ * copies of UnkBitFlagWord<u16>'s Reset and Set (0x801E5810 and 0x801E5828 in USA (GUPE8P)), but
+ * none of its remaining functions calls them. The PS2 release (SLUS-21261) has the two copies here
+ * as well. Revisit if a build that keeps the function turns up. */
+void UnkDeadStripped_801E5810(UnkBitFlagWord<u16> *flags, int bit, bool value) {
+    if (value) {
+        flags->Set(bit);
+    } else {
+        flags->Reset(bit);
+    }
+}
 
 UnkObject_800BB74C::UnkObject_800BB74C() {
     fn_801E51E4(0);
@@ -324,7 +284,7 @@ bool fn_801E515C(UnkObject_800BB74C *object, s8 *entries, int row) {
     entries[4] = l_rows[row][4];
     entries[5] = l_rows[row][5];
     entries[6] = l_rows[row][6];
-    return object->field_0x0.field_0x30.field_0x16A0.fn_801E5774(row);
+    return object->field_0x0.field_0x30.field_0x16A0.Test(row);
 }
 
 int fn_801E5140(int table, int index) {
@@ -377,7 +337,7 @@ int fn_801E5038(UnkObject_800BB74C * /* object, not read */) {
 }
 
 const char *fn_801E4FE0(UnkObject_800BB74C *object, u32 index) {
-    if (index < 55 && object->field_0x0.field_0x30.field_0x16E4.fn_801E5774(index)) {
+    if (index < 55 && object->field_0x0.field_0x30.field_0x16E4.Test(index)) {
         return l_bgmNames[index];
     }
     return 0;
@@ -386,7 +346,7 @@ const char *fn_801E4FE0(UnkObject_800BB74C *object, u32 index) {
 void fn_801E4F70(UnkObject_800BB74C *object, const char *name) {
     for (u32 i = 0; i < 78; i++) {
         if (strcmp(name, l_nameNumbers[i].name) == 0) {
-            object->field_0x0.field_0x30.field_0x16E4.fn_801E5798(l_nameNumbers[i].number);
+            object->field_0x0.field_0x30.field_0x16E4.Set(l_nameNumbers[i].number);
         }
     }
 }

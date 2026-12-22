@@ -279,7 +279,7 @@ void UnkStaffRollMovies_803437D8::fn_80342E90(const UnkStaffRollState_80342244 *
     for (u32 i = 1; i < 5; i++) {
         int bit = fn_8025D280(s_movieEvents[i]);
         if (bit != -1 &&
-            fn_80174424(&UnkObject_800BB74C::Instance()->field_0x0.field_0x30.field_0x1724, bit)) {
+            UnkObject_800BB74C::Instance()->field_0x0.field_0x30.field_0x1724.Test(bit)) {
             UnkStaffRollMovie_80342E90 *watched = new UnkStaffRollMovie_80342E90;
             watched->movie = i;
             watched->firstPage = 0;

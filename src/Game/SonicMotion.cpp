@@ -19,14 +19,6 @@
 #include "Game/fn_8040_vector_types.h"
 #include "Game/fn_804157E8_motion_control.h"
 
-/* Matching workaround: fn_8006CD78 is declared extern "C" in Game/Player.h; defining it here
- * emits the original copy at USA 0x8006CD78 (behaviour from its body). Revisit if Game/Player.h
- * recovers the bitset class that owns it. */
-extern "C" bool fn_8006CD78(const u32 *bits, int bit) {
-    u32 idx = static_cast<u32>(bit);
-    return (bits[idx >> 5] & (1u << (idx & 31))) != 0;
-}
-
 namespace Player {
 namespace Npc {
 namespace Sonic {
@@ -392,7 +384,7 @@ void MotionImpl::fn_8006C3C0() {
         break;
     case 1:
         m_npcOwner->field_0xB4.Reset(3);
-        if (fn_8006CD78(m_npcOwner->field_0xA8.field_0x0, 2)) {
+        if (m_npcOwner->field_0xA8.Test(2)) {
             field_0x420[0] = 10 + (field_0x3E0 - 1);
             field_0x450++;
         }

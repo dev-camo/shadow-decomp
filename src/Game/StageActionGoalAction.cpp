@@ -466,9 +466,9 @@ void GoalAction::fn_80204D00() {
             }
             for (int i = 0; i < 0x14; ++i) {
                 if (lbl_8057D6A0.field_0xCC.field_0x8[i] != 0) {
-                    data->field_0x74.fn_801E5828(i);
+                    data->field_0x74.Set(i);
                 } else {
-                    data->field_0x74.fn_801E5810(i);
+                    data->field_0x74.Reset(i);
                 }
             }
             data->field_0x64 =

@@ -35,7 +35,7 @@ void Dead::fn_802EB4B8(int, const InitializeArgs &) {
     if (m_player->field_0x238 != 0) {
         m_player->field_0x238->UnkSlot11();
     }
-    if (fn_8006CD78(m_player->field_0xA8.field_0x0, 0x24)) {
+    if (m_player->field_0xA8.Test(0x24)) {
         fn_800A2B44(m_player->field_0x23C);
     }
     m_player->field_0xA8.Set(0);
@@ -43,13 +43,13 @@ void Dead::fn_802EB4B8(int, const InitializeArgs &) {
     m_player->field_0x230->fn_8006CB7C(0x2A, 5.0f);
     fn_800794C8(m_player.get());
     fn_8007922C(m_player.get());
-    bool flag = fn_8006CD78(m_player->field_0xA8.field_0x0, 0x2);
+    bool flag = m_player->field_0xA8.Test(0x2);
     int sound = 0x11;
     if (flag) {
         sound = 0x10;
     }
     m_player->field_0x240->fn_80305CA8(sound);
-    if (fn_8006CD78(m_player->field_0xA8.field_0x0, 0x13)) {
+    if (m_player->field_0xA8.Test(0x13)) {
         int effectId = -1;
         switch (lbl_8057D6A0.field_0xA8.field_0x0) {
         case 0x1F4:

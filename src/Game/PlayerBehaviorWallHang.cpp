@@ -230,7 +230,7 @@ void WallHang::fn_800913C8(const Vector3 &normal) {
 }
 
 Vector3 WallHang::fn_80091228() {
-    if (!fn_8006CD78(m_player->field_0xA8.field_0x0, 0x1B)) {
+    if (!m_player->field_0xA8.Test(0x1B)) {
         return m_wallNormal;
     }
     if (Dot(m_wallNormal, m_inputDir) > 0.70710677f) {

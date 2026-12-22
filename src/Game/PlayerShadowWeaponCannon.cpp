@@ -81,8 +81,8 @@ void ControlCannon::Update(float dt) {
     }
 
     if (m_owner->m_flags.Test(2) && m_owner->m_owner->field_0x230->fn_800AA640() &&
-        m_cooldown == 0.0f && !fn_8006CD78(m_owner->m_owner->field_0xA8.field_0x0, 0x11) &&
-        !fn_8006CD78(m_owner->m_owner->field_0xA8.field_0x0, 0x12)) {
+        m_cooldown == 0.0f && !m_owner->m_owner->field_0xA8.Test(0x11) &&
+        !m_owner->m_owner->field_0xA8.Test(0x12)) {
         m_cooldown = m_weapon->fn_8005E07C();
     }
 
@@ -142,7 +142,7 @@ void ControlCannon::UpdateAimEffect() {
     boost::shared_ptr<Effect::System::EffectElement> effect = m_aimEffect.lock();
     effect->SetFlags(Effect::System::ELEMENT_FLAG_8);
 
-    if (fn_8006CD78(m_owner->m_owner->field_0xA8.field_0x0, 0x10)) {
+    if (m_owner->m_owner->field_0xA8.Test(0x10)) {
         boost::shared_ptr<Vehicle::TVehicleBase> vehicle = m_owner->m_owner->field_0x258.lock();
         if (vehicle && vehicle->fn_801B624C()) {
             return;

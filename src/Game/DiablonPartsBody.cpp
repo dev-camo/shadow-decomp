@@ -118,7 +118,7 @@ void Body::Update(float dt) {
     if (fn_802DA7AC()->Test(3)) {
         m_diablon->field_0x88.Set(4);
     } else {
-        m_diablon->field_0x88.Clear(4);
+        m_diablon->field_0x88.Reset(4);
     }
     UpdateColliders();
     HandleMotionEvents();

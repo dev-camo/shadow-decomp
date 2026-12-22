@@ -82,8 +82,7 @@ void ControllerImpl::Update(float dt) {
         }
     }
 
-    if (!m_player->field_0xA0.Test(7) && fn_8006CD78(m_player->field_0xA8.field_0x0, 0x19) &&
-        fn_8009F234()) {
+    if (!m_player->field_0xA0.Test(7) && m_player->field_0xA8.Test(0x19) && fn_8009F234()) {
         m_player->fn_801DC980(new CancelUseWeaponCommand(2));
     }
 
@@ -124,14 +123,14 @@ bool ControllerImpl::fn_8009F398(const Control::InitializeArgs &args) {
  * handle to fn_8007684C and returns false; when it is clear, returns whether fn_800ABBD8 returns
  * 1, 2, 3 or 4. */
 bool ControllerImpl::fn_8009F29C() {
-    if (fn_8006CD78(m_player->field_0xA8.field_0x0, 0x32)) {
+    if (m_player->field_0xA8.Test(0x32)) {
         if (fn_800ABBD8(&m_handle, m_player) == 0) {
             m_player->field_0xA8.Reset(0x32);
         }
         return false;
     }
 
-    if (fn_8006CD78(m_player->field_0xA8.field_0x0, 0x31)) {
+    if (m_player->field_0xA8.Test(0x31)) {
         fn_8007684C(&m_handle);
     } else {
         switch (fn_800ABBD8(&m_handle, m_player)) {
@@ -179,17 +178,17 @@ void ControllerImpl::fn_8009EF64(float delta) {
         if (m_player->field_0x8C < 0.0f) {
             m_player->field_0x8C = 0.0f;
         }
-    } else if (fn_8006CD78(m_player->field_0xA8.field_0x0, 0x2B)) {
+    } else if (m_player->field_0xA8.Test(0x2B)) {
         m_player->field_0xA8.Reset(0x2B);
         fn_800791BC(m_player.get());
     }
 
     if (m_player->field_0xA4.Test(9)) {
-        if (!fn_8006CD78(m_player->field_0xA8.field_0x0, 0x2C)) {
+        if (!m_player->field_0xA8.Test(0x2C)) {
             m_player->field_0xA8.Set(0x2C);
             fn_8007922C(m_player.get());
         }
-    } else if (fn_8006CD78(m_player->field_0xA8.field_0x0, 0x2C)) {
+    } else if (m_player->field_0xA8.Test(0x2C)) {
         m_player->field_0xA8.Reset(0x2C);
         fn_800791BC(m_player.get());
     }
@@ -199,17 +198,17 @@ void ControllerImpl::fn_8009EF64(float delta) {
         if (m_player->field_0x94 < 0.0f) {
             m_player->field_0x94 = 0.0f;
         }
-    } else if (fn_8006CD78(m_player->field_0xA8.field_0x0, 0x2F)) {
+    } else if (m_player->field_0xA8.Test(0x2F)) {
         m_player->field_0xA8.Reset(0x2F);
         fn_80079074(m_player.get());
     }
 
-    if (fn_800B7B58(m_player) || fn_8006CD78(m_player->field_0xA8.field_0x0, 2)) {
-        if (fn_8006CD78(m_player->field_0xA8.field_0x0, 0x2D)) {
+    if (fn_800B7B58(m_player) || m_player->field_0xA8.Test(2)) {
+        if (m_player->field_0xA8.Test(0x2D)) {
             m_player->field_0xA8.Reset(0x2D);
             fn_800791BC(m_player.get());
         }
-        if (fn_8006CD78(m_player->field_0xA8.field_0x0, 0x30)) {
+        if (m_player->field_0xA8.Test(0x30)) {
             m_player->field_0xA8.Reset(0x30);
             fn_80079074(m_player.get());
         }

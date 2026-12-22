@@ -157,8 +157,8 @@ void Event::Enter(s32, const InitializeArgs &args) {
 
 /* Preconditions: m_diablon must be non-null; Enter() must have initialised m_flags. */
 void Event::Exit(s32) {
-    m_diablon->field_0x88.Clear(7);
-    m_diablon->field_0x88.Clear(8);
+    m_diablon->field_0x88.Reset(7);
+    m_diablon->field_0x88.Reset(8);
     fn_801CEAD4(m_request);
     if (m_flags.Test(0)) {
         UnkManager_80074470::Instance()->fn_80175EEC(3, false);

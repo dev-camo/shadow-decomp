@@ -45,10 +45,10 @@ void Landing::Update(float dt) {
         return;
     }
 
-    if (fn_8006CD78(m_player->field_0xA8.field_0x0, 2)) {
+    if (m_player->field_0xA8.Test(2)) {
         if (!m_landed) {
             m_landed = true;
-            if (!fn_8006CD78(m_player->field_0xA8.field_0x0, 0x1B)) {
+            if (!m_player->field_0xA8.Test(0x1B)) {
                 m_player->field_0x18.Clear();
             }
         }
@@ -56,7 +56,7 @@ void Landing::Update(float dt) {
         m_player->field_0xA0.Set(6);
         m_player->field_0xA0.Set(1);
         if ((m_timer <= 0.0f && m_player->field_0x18.LengthSquared() > 2500.0f) ||
-            fn_8006CD78(m_player->field_0xA8.field_0x0, 0x1B)) {
+            m_player->field_0xA8.Test(0x1B)) {
             m_player->field_0x22C->fn_800A7F14(InitializeArgsGround(false));
         }
     }

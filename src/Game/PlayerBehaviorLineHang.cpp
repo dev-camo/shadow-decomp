@@ -43,7 +43,7 @@ bool LineHang::fn_802EB530(int, const InitializeArgs &args) {
     if (m_player->field_0x9C > 0.0f) {
         return false;
     }
-    if (fn_8006CD78(m_player->field_0xA8.field_0x0, 0x1E)) {
+    if (m_player->field_0xA8.Test(0x1E)) {
         return false;
     }
     boost::shared_ptr<Line> seg = hangArgs.m_line.lock();
@@ -57,7 +57,7 @@ bool LineHang::fn_802EB530(int, const InitializeArgs &args) {
             return true;
         }
     } else {
-        if (fn_8006CD78(m_player->field_0xA8.field_0x0, 2)) {
+        if (m_player->field_0xA8.Test(2)) {
             return false;
         }
         Vector3 forward(fn_800796DC(m_player.get()));
@@ -147,7 +147,7 @@ void LineHang::fn_80072420(CharCommand *command) {
         break;
     }
     case 0x104:
-        if (fn_8006CD78(m_player->field_0xA8.field_0x0, 0xF)) {
+        if (m_player->field_0xA8.Test(0xF)) {
             m_player->field_0x22C->fn_800A7F14(InitializeArgs(0x18));
             command->m_flags |= 2;
         }
@@ -158,7 +158,7 @@ void LineHang::fn_80072420(CharCommand *command) {
             m_flags.Set(2);
             break;
         default:
-            if (fn_8006CD78(m_player->field_0xA8.field_0x0, 0xF)) {
+            if (m_player->field_0xA8.Test(0xF)) {
                 m_player->field_0x22C->fn_800A7F14(InitializeArgs(0x18));
             } else {
                 m_player->field_0x22C->fn_800A7F14(InitializeArgs(2));
@@ -207,7 +207,7 @@ void LineHang::Update(float dt) {
 }
 
 void LineHang::fn_8008AF08(float dt) {
-    if (fn_8006CD78(m_player->field_0xA8.field_0x0, 0xF)) {
+    if (m_player->field_0xA8.Test(0xF)) {
         m_player->field_0xF4 = m_gravity;
         if (m_player->field_0x230->fn_800AA7B0() != 0x28) {
             m_player->field_0x230->fn_8006CB7C(0x28, 10.0f);
@@ -219,8 +219,7 @@ void LineHang::fn_8008AF08(float dt) {
     }
     fn_8009339C(m_player, &m_player->field_0xF4);
     fn_8008A65C(dt);
-    if (!fn_8006CD78(m_player->field_0xA8.field_0x0, 0xF) &&
-        fn_8006CD78(m_player->field_0xA8.field_0x0, 0x1B) &&
+    if (!m_player->field_0xA8.Test(0xF) && m_player->field_0xA8.Test(0x1B) &&
         m_player->field_0xB8.LengthSquared() > 0.25f) {
         switch (fn_80093C60(m_player, &m_player->field_0xB8)) {
         case 1:
@@ -235,8 +234,7 @@ void LineHang::fn_8008AF08(float dt) {
 
 void LineHang::fn_8008AD14(float dt) {
     fn_8008A65C(dt);
-    if ((fn_8006CD78(m_player->field_0xA8.field_0x0, 0x1B) &&
-         m_player->field_0xB8.LengthSquared() > 0.25f) ||
+    if ((m_player->field_0xA8.Test(0x1B) && m_player->field_0xB8.LengthSquared() > 0.25f) ||
         m_flags.Test(2)) {
         Vector3 inputDir(fn_80093FC0(m_player));
         /* The original ignores the result of this call (USA (GUPE8P) 0x8008ADA0). */

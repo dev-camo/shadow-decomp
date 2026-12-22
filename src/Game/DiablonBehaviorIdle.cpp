@@ -42,9 +42,9 @@ void Idle::Enter(s32, const InitializeArgs &) {
 
 /* Preconditions: m_diablon must be non-null. */
 void Idle::Exit(s32) {
-    m_diablon->field_0x88.Clear(1);
-    m_diablon->field_0x88.Clear(3);
-    m_diablon->field_0x88.Clear(8);
+    m_diablon->field_0x88.Reset(1);
+    m_diablon->field_0x88.Reset(3);
+    m_diablon->field_0x88.Reset(8);
 }
 
 /* Preconditions: m_diablon, m_diablon->field_0x68, and m_diablon->m_params must be non-null;
@@ -53,11 +53,11 @@ void Idle::Update(float dt) {
     if (m_timer > 0.0f) {
         m_timer -= dt;
         if (m_diablon->field_0x88.Test(5)) {
-            m_diablon->field_0x88.Clear(5);
+            m_diablon->field_0x88.Reset(5);
             m_timer = Max(m_timer, m_diablon->m_params->field_0x10);
         }
         if (m_timer <= 0.0f) {
-            m_diablon->field_0x88.Clear(8);
+            m_diablon->field_0x88.Reset(8);
         }
     }
 

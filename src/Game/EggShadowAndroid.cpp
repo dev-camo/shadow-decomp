@@ -469,7 +469,7 @@ extern "C" Vector3 *fn_8029C750(Enemy *enemy) {
 namespace EggShadowAndroid {
 
 void EggShadowAndroid::fn_8029C648() {
-    UnkBitFlagArray<3> flags;
+    UnkPlayerFlags_8007A4D4 flags;
     if (field_0x2AC.Test(0)) {
         flags.Set(2);
     }

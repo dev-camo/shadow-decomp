@@ -29,7 +29,7 @@ void Player::fn_80073A80() {
 }
 
 bool Player::fn_80073A20() {
-    return fn_8006CD78(field_0xA8.field_0x0, 0x27);
+    return field_0xA8.Test(0x27);
 }
 
 void Player::fn_800735F8(const boost::weak_ptr<PickupCharInfo> &target) {

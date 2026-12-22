@@ -60,7 +60,7 @@ void WallJump::Update(float dt) {
         m_player->field_0x22C->fn_800A7F14(InitializeArgs(2));
         return;
     }
-    if (fn_8006CD78(m_player->field_0xA8.field_0x0, 0)) {
+    if (m_player->field_0xA8.Test(0)) {
         m_player->field_0x24 += m_jumpDir * 400.0f;
     } else {
         m_player->field_0x24 += m_jumpDir * 450.0f;
@@ -73,7 +73,7 @@ void WallJump::Update(float dt) {
     fn_80093AF8(m_player, 20.0f * dt);
     m_prevVel = m_player->field_0x18;
     fn_8009728C(m_player, 0);
-    if (fn_8006CD78(m_player->field_0xA8.field_0x0, 2)) {
+    if (m_player->field_0xA8.Test(2)) {
         m_player->field_0x22C->fn_800A7F14(InitializeArgs(3));
     }
 }
@@ -109,8 +109,7 @@ void WallJump::fn_80092500(CollisionEventArgs &event) {
     if (Dot(hit->GetNormal(), m_prevVel) > 0.0f) {
         return;
     }
-    if (!fn_8006CD78(m_player->field_0xA8.field_0x0, 0) && (attr & lbl_805E4518) == 0 &&
-        (attr & lbl_805E4514) != 0) {
+    if (!m_player->field_0xA8.Test(0) && (attr & lbl_805E4518) == 0 && (attr & lbl_805E4514) != 0) {
         Vector3 normal(hit->GetFaceNormal());
         m_player->field_0x22C->fn_800A7F14(InitializeArgsWallHang(normal, event.field_0xC));
     } else {

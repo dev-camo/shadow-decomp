@@ -79,8 +79,7 @@ void DriveVehicle::fn_802EB4B8(int, const InitializeArgs &args) {
     }
     boost::weak_ptr<CharInfo> opt1 = m_player->field_0x254->fn_800AADA4(1);
     vehicle->fn_801B66F4(opt1);
-    if (fn_8006CD78(m_player->field_0xA8.field_0x0, 0x1F) &&
-        m_player->field_0x238->UnkSlot6() == 5) {
+    if (m_player->field_0xA8.Test(0x1F) && m_player->field_0x238->UnkSlot6() == 5) {
         m_player->field_0x238->UnkSlot11();
     }
     m_vehicle = vehArgs.m_vehicle;
@@ -181,7 +180,7 @@ void DriveVehicle::Update(float dt) {
         if (m_flags.Test(2)) {
             m_player->field_0x230->fn_800AA7C0(vehicle->fn_801B6224());
         }
-        vehicle->fn_801B66AC(fn_8006CD78(m_player->field_0xA8.field_0x0, 0x2A));
+        vehicle->fn_801B66AC(m_player->field_0xA8.Test(0x2A));
     }
     if (!fn_8000A950(dt)) {
         m_player->field_0x18 = (m_player->m_position - m_player->field_0xD0) * (1.0f / dt);

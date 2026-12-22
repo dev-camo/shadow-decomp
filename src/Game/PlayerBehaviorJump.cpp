@@ -81,8 +81,7 @@ void Jump::fn_802EB4B8(int previousId, const InitializeArgs &args) {
     m_flags.Set(0);
     m_holdTimer = 0.75f;
     m_flags.Set(4);
-    if (fn_8006CD78(m_player->field_0xA8.field_0x0, 0x1B) &&
-        fn_8006CD78(m_player->field_0xA8.field_0x0, 0x3C)) {
+    if (m_player->field_0xA8.Test(0x1B) && m_player->field_0xA8.Test(0x3C)) {
         m_flags.Reset(1);
         m_flags.Reset(0);
         m_player->field_0xA8.Set(0x45);
@@ -174,13 +173,13 @@ void Jump::fn_802EB4B8(int previousId, const InitializeArgs &args) {
     }
     m_player->field_0xA8.Set(0x35);
     fn_80077950(m_player->field_0x234, 4);
-    if (fn_8006CD78(m_player->field_0xA8.field_0x0, 0x1E)) {
+    if (m_player->field_0xA8.Test(0x1E)) {
         m_holdTimer = 0.0f;
         m_flags.Reset(4);
         m_flags.Reset(0);
         m_player->field_0xA0.Reset(2);
     }
-    if (fn_8006CD78(m_player->field_0xA8.field_0x0, 0x19)) {
+    if (m_player->field_0xA8.Test(0x19)) {
         m_player->field_0xA0.Set(7);
     }
 }
@@ -205,7 +204,7 @@ void Jump::fn_802EB454(int) {
 }
 
 void Jump::Update(float dt) {
-    if (m_player->field_0xA0.Test(7) && !fn_8006CD78(m_player->field_0xA8.field_0x0, 0x19)) {
+    if (m_player->field_0xA0.Test(7) && !m_player->field_0xA8.Test(0x19)) {
         m_player->field_0xA0.Reset(7);
     }
     if (m_flags.Test(4) && m_holdTimer >= 0.0f) {
@@ -250,9 +249,9 @@ void Jump::Update(float dt) {
         m_player->field_0xA8.Reset(0x43);
     }
     if (m_flags.Test(1)) {
-        float gravity = fn_8006CD78(m_player->field_0xA8.field_0x0, 0x1E) ? 110.0f : 220.0f;
+        float gravity = m_player->field_0xA8.Test(0x1E) ? 110.0f : 220.0f;
         m_player->field_0x24 += m_player->field_0xB8 * gravity;
-        if (fn_8006CD78(m_player->field_0xA8.field_0x0, 0x1B)) {
+        if (m_player->field_0xA8.Test(0x1B)) {
             fn_80093AF8(m_player, 6.5f * dt);
         }
     }
@@ -263,7 +262,7 @@ void Jump::Update(float dt) {
     if (!m_flags.Test(5)) {
         fn_8009728C(m_player, 0);
     }
-    if (fn_8006CD78(m_player->field_0xA8.field_0x0, 2) && m_noLandFrames == 0) {
+    if (m_player->field_0xA8.Test(2) && m_noLandFrames == 0) {
         m_player->field_0x22C->fn_800A7F14(InitializeArgs(3));
         return;
     }

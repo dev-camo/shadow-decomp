@@ -41,59 +41,7 @@ class TVehicleBase;
 class UnkCharaColliMoveRecord_803334A4;
 } // namespace Vehicle
 
-/* Multi-word bit set template used for PlayerBase offset 0xA8 (placeholder type; method names
- * Set/Reset inferred, matching UnkBitFlagWord<T>). The 3-word constructor at 0x8007A4D4 clears its
- * three words, and history records copy it with its assignment at 0x80095364. Out-of-class template
- * definitions of Set (USA (GUPE8P) 0x80076CA8) and Reset (0x80076CC8) place their weak copies
- * after vtable-triggered inline virtuals in PlayerBehaviorElectricCircuit.cpp. */
-template <int N> class UnkBitFlagArray {
-  public:
-    UnkBitFlagArray();
-    UnkBitFlagArray(const UnkBitFlagArray &bits);
-    UnkBitFlagArray &operator=(const UnkBitFlagArray &bits);
-    void Set(int bit);
-    void Reset(int bit);
-    /* Clears every bit, as the constructor does (name inferred). */
-    void Clear();
-
-    /* 0x0 */ u32 field_0x0[N];
-};
-
-template <int N> UnkBitFlagArray<N>::UnkBitFlagArray() {
-    for (int i = 0; i < N; ++i) {
-        field_0x0[i] = 0;
-    }
-}
-
-template <int N> UnkBitFlagArray<N>::UnkBitFlagArray(const UnkBitFlagArray &bits) {
-    for (int i = 0; i < N; ++i) {
-        field_0x0[i] = bits.field_0x0[i];
-    }
-}
-
-template <int N> UnkBitFlagArray<N> &UnkBitFlagArray<N>::operator=(const UnkBitFlagArray &bits) {
-    for (int i = 0; i < N; ++i) {
-        field_0x0[i] = bits.field_0x0[i];
-    }
-    return *this;
-}
-
-template <int N> void UnkBitFlagArray<N>::Set(int bit) {
-    field_0x0[static_cast<u32>(bit) >> 5] |= 1u << (bit & 31);
-}
-
-template <int N> void UnkBitFlagArray<N>::Reset(int bit) {
-    field_0x0[static_cast<u32>(bit) >> 5] &= ~(1u << (bit & 31));
-}
-
-template <int N> void UnkBitFlagArray<N>::Clear() {
-    for (int i = 0; i < N; ++i) {
-        field_0x0[i] = 0;
-    }
-}
-
-typedef UnkBitFlagArray<3> UnkPlayerFlags_8007A4D4;
-CHECK_SIZEOF(UnkPlayerFlags_8007A4D4, 0xC);
+typedef UnkBitFlagArray<96> UnkPlayerFlags_8007A4D4;
 
 namespace Player {
 class PlayerBase;
@@ -346,9 +294,8 @@ class PlayerBase : public PlayerObject {
      * (see fn_8009EF64). It resets bits 1, 2 and 3 when it handles them; fn_8009728C resets bits 0
      * and 4. */
     /* 0x0A4 */ UnkBitFlags_80014E04 field_0xA4;
-    /* A bit set of three words, which the constructor initialises at 0xA8, 0xAC and 0xB0; bit n
-     * is in word n / 32 (fn_8006CD78). fn_80079770 tests bits 0x24 and 0x20 of the set, the
-     * TornadoCollision gadget bit 0x14 and Player::Behavior::Super bits 0x1B and 0x3C. */
+    /* fn_80079770 tests bits 0x24 and 0x20 of the set, the TornadoCollision gadget bit 0x14 and
+     * Player::Behavior::Super bits 0x1B and 0x3C. */
     /* 0x0A8 */ UnkPlayerFlags_8007A4D4 field_0xA8;
     /* The motion task mirrors its sixteen control work flags here. */
     /* 0x0B4 */ UnkBitFlags_80014E04 field_0xB4;
@@ -801,7 +748,7 @@ void fn_800938CC(Vector3 *position, Vector3 *velocity, const Vector3 *accelerati
  * flags 2, 7, 9 or 0x1D select a single step (behaviour from its body in Game/fn_800930AC.cpp).
  * up is a reference (inferred): EggShadowAndroid's fn_8029C648 passes a temporary vector. */
 void fn_80093728(Vector3 *position, Vector3 *velocity, const Vector3 *acceleration,
-                 const Vector3 &up, const UnkBitFlagArray<3> *flags, float dt);
+                 const Vector3 &up, const UnkPlayerFlags_8007A4D4 *flags, float dt);
 /* Updates player movement integration from player's vectors and flags (USA (GUPE8P) 0x800936F4). */
 void fn_800936F4(const boost::shared_ptr<Player::PlayerBase> &player, float dt);
 /* Empty hook called from PlayerBase::~PlayerBase (USA (GUPE8P) 0x80094070). */

@@ -59,7 +59,7 @@ void ShadowExecuter::fn_800AF53C(CharCommand &command) {
     }
     switch (command.m_type) {
     case 0x106:
-        if (fn_8006CD78(m_player->field_0xA8.field_0x0, 0x15)) {
+        if (m_player->field_0xA8.Test(0x15)) {
             fn_800A29E4(m_player->field_0x23C);
             command.m_flags |= 2;
         }
@@ -84,8 +84,8 @@ void ShadowExecuter::fn_800AF53C(CharCommand &command) {
 
     switch (command.m_type) {
     case 7:
-        if (!fn_8006CD78(m_player->field_0xA8.field_0x0, 0x17) &&
-            !fn_8006CD78(m_player->field_0xA8.field_0x0, 0x18) && m_behavior->m_id != 0x1E) {
+        if (!m_player->field_0xA8.Test(0x17) && !m_player->field_0xA8.Test(0x18) &&
+            m_behavior->m_id != 0x1E) {
             if (m_player->fn_80079770()) {
                 fn_800A7F14(Behavior::InitializeArgs(0x1F));
             } else {
@@ -104,19 +104,19 @@ void ShadowExecuter::fn_800AF53C(CharCommand &command) {
         command.m_flags |= 2;
         break;
     case 0x115:
-        if (fn_8006CD78(m_player->field_0xA8.field_0x0, 0x1F)) {
+        if (m_player->field_0xA8.Test(0x1F)) {
             m_player->field_0x238->UnkSlot8();
         }
         command.m_flags |= 2;
         break;
     case 0x116:
-        if (fn_8006CD78(m_player->field_0xA8.field_0x0, 0x1F)) {
+        if (m_player->field_0xA8.Test(0x1F)) {
             m_player->field_0x238->UnkSlot9();
         }
         command.m_flags |= 2;
         break;
     case 0x117:
-        if (fn_8006CD78(m_player->field_0xA8.field_0x0, 0x1F)) {
+        if (m_player->field_0xA8.Test(0x1F)) {
             m_player->field_0x238->UnkSlot10();
         }
         command.m_flags |= 2;
@@ -137,15 +137,14 @@ void ShadowExecuter::fn_800AF53C(CharCommand &command) {
 
 void ShadowExecuter::fn_800AF480() {
     boost::shared_ptr<Player> player = boost::dynamic_pointer_cast<Player>(m_player);
-    if (fn_8006CD78(player->field_0xA8.field_0x0, 0x1E) && player->fn_80073604().expired()) {
+    if (player->field_0xA8.Test(0x1E) && player->fn_80073604().expired()) {
         player->fn_800735FC();
     }
 }
 
 void ShadowExecuter::fn_800AF3D0() {
-    if (!fn_8006CD78(m_player->field_0xA8.field_0x0, 0x10) &&
-        !fn_8006CD78(m_player->field_0xA8.field_0x0, 0x23) &&
-        !fn_8006CD78(m_player->field_0xA8.field_0x0, 0x22)) {
+    if (!m_player->field_0xA8.Test(0x10) && !m_player->field_0xA8.Test(0x23) &&
+        !m_player->field_0xA8.Test(0x22)) {
         UnkManager_80079808 *manager = UnkManager_80079808::Instance();
         if (manager->field_0x70C.field_0x0[1][0] >= manager->field_0x70C.field_0x0[1][1]) {
             fn_800A2C00(m_player->field_0x23C);
@@ -162,7 +161,7 @@ void ShadowExecuter::fn_800AF3D0() {
  * passes fn_800A7F14 the id 0x1F when bit 0x25 is set, and otherwise calls the player's effect
  * task's fn_800A2B44. */
 void ShadowExecuter::fn_800AF2BC() {
-    if (!fn_8006CD78(m_player->field_0xA8.field_0x0, 0x24)) {
+    if (!m_player->field_0xA8.Test(0x24)) {
         return;
     }
     UnkEntry_80178B5C *entry = fn_80178B5C(UnkManager_80079808::Instance(), m_player->field_0x54);
@@ -178,7 +177,7 @@ void ShadowExecuter::fn_800AF2BC() {
         }
     }
     if (fn_8016F280(&entry->field_0x28) <= 0) {
-        if (fn_8006CD78(m_player->field_0xA8.field_0x0, 0x25)) {
+        if (m_player->field_0xA8.Test(0x25)) {
             fn_800A7F14(Behavior::InitializeArgs(0x1F));
         } else {
             fn_800A2B44(m_player->field_0x23C);
@@ -187,9 +186,9 @@ void ShadowExecuter::fn_800AF2BC() {
 }
 
 void ShadowExecuter::fn_800AF224() {
-    if (fn_8006CD78(m_player->field_0xA8.field_0x0, 0x15)) {
+    if (m_player->field_0xA8.Test(0x15)) {
         if (UnkManager_80079808::Instance()->field_0x70C.field_0x0[0][0] <= 0.0f ||
-            !fn_8006CD78(m_player->field_0xA8.field_0x0, 0x22)) {
+            !m_player->field_0xA8.Test(0x22)) {
             fn_800A29E4(m_player->field_0x23C);
         }
     }

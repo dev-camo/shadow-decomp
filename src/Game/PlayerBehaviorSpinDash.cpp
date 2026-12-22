@@ -132,7 +132,7 @@ void SpinDash::Update(float dt) {
             return;
         }
 #if !defined(VERSION_GUPE8P)
-        if (fn_8006CD78(m_player->field_0xA8.field_0x0, 0x1B) &&
+        if (m_player->field_0xA8.Test(0x1B) &&
             DistanceSquared(m_player->m_position, m_player->field_0xD0) <
                 s_stuckDist * s_stuckDist) {
             m_stuckTimer += dt;
@@ -146,7 +146,7 @@ void SpinDash::Update(float dt) {
 #endif
     }
 
-    if (fn_8006CD78(m_player->field_0xA8.field_0x0, 2)) {
+    if (m_player->field_0xA8.Test(2)) {
         m_player->field_0xA0.Set(1);
     } else {
         m_player->field_0xA0.Reset(1);
@@ -186,7 +186,7 @@ void SpinDash::fn_8008F044(float dt) {
  * 0x8008EED0, USA), likely an empty inline member called through m_player; which one is not
  * known yet. */
 void SpinDash::fn_8008ED8C(float dt) {
-    if (fn_8006CD78(m_player->field_0xA8.field_0x0, 0x1B)) {
+    if (m_player->field_0xA8.Test(0x1B)) {
         UnkRotation3 rot = m_player->m_rotation;
         fn_80093AF8(m_player, 2.0f * dt);
         m_player->field_0x18 = RotateY(m_player->field_0x18, -rot.y);
