@@ -108,7 +108,7 @@ extern "C" bool fn_800C0358(void) {
 }
 
 extern "C" const char *fn_800C02CC(const char *name) {
-    std::sprintf(lbl_8057A810, "%s%s.txd", name, lbl_8051D528[lbl_8057D6A0.field_0x58.field_0x0]);
+    std::sprintf(lbl_8057A810, "%s%s.txd", name, lbl_8051D528[lbl_8057D6A0.field_0x58.language]);
     char *copy = fn_80051810(lbl_8057A810);
     std::strcpy(lbl_8057A810, copy);
     fn_80051830(copy);

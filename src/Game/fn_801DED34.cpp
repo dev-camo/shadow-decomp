@@ -138,8 +138,8 @@ bool TGameDefaultParam::fn_801E0194(const char *path) {
 
     switch (field_0x0) {
     case 5:
-        lbl_805EE180 = 0;
-        lbl_8057D6A0.field_0x58.field_0x0 = 0;
+        lbl_805EE180 = LANGUAGE_JAPANESE;
+        lbl_8057D6A0.field_0x58.language = LANGUAGE_JAPANESE;
         lbl_8057D6A0.field_0x58.fn_801DF6A0(0, false);
         break;
     }
@@ -394,7 +394,7 @@ void TGameDefaultParam::fn_801DF898(TGameDefaultParam *param) {
 
 /* LANGUAGE: the text language, stored in lbl_805EE180 and at 0x58 of lbl_8057D6A0. The USA and
  * Japan releases (USA (GUPE8P) 0x801DF6F8, Japan (GUPJ8P) 0x801DFA5C) take it from the value:
- * 0 to 5 for JAPANESE, ENGLISH, FRENCH, SPANISH, GERMAN and ITALIAN. The PAL release (GUPP8P,
+ * JAPANESE, ENGLISH, FRENCH, SPANISH, GERMAN or ITALIAN. The PAL release (GUPP8P,
  * 0x801DFA98) reads the value but takes the language from OSGetLanguage instead (ENGLISH for a
  * language it does not list). */
 void TGameDefaultParam::fn_801DF6F8(TGameDefaultParam *param) {
@@ -405,49 +405,49 @@ void TGameDefaultParam::fn_801DF6F8(TGameDefaultParam *param) {
         /* OSGetLanguage's numbers: 0 English, 1 German, 2 French, 3 Spanish, 4 Italian. */
         switch (OSGetLanguage()) {
         case 0:
-            lbl_805EE180 = 1;
-            lbl_8057D6A0.field_0x58.field_0x0 = 1;
+            lbl_805EE180 = LANGUAGE_ENGLISH;
+            lbl_8057D6A0.field_0x58.language = LANGUAGE_ENGLISH;
             break;
         case 3:
-            lbl_805EE180 = 3;
-            lbl_8057D6A0.field_0x58.field_0x0 = 3;
+            lbl_805EE180 = LANGUAGE_SPANISH;
+            lbl_8057D6A0.field_0x58.language = LANGUAGE_SPANISH;
             break;
         case 2:
-            lbl_805EE180 = 2;
-            lbl_8057D6A0.field_0x58.field_0x0 = 2;
+            lbl_805EE180 = LANGUAGE_FRENCH;
+            lbl_8057D6A0.field_0x58.language = LANGUAGE_FRENCH;
             break;
         case 1:
-            lbl_805EE180 = 4;
-            lbl_8057D6A0.field_0x58.field_0x0 = 4;
+            lbl_805EE180 = LANGUAGE_GERMAN;
+            lbl_8057D6A0.field_0x58.language = LANGUAGE_GERMAN;
             break;
         case 4:
-            lbl_805EE180 = 5;
-            lbl_8057D6A0.field_0x58.field_0x0 = 5;
+            lbl_805EE180 = LANGUAGE_ITALIAN;
+            lbl_8057D6A0.field_0x58.language = LANGUAGE_ITALIAN;
             break;
         default:
-            lbl_805EE180 = 1;
-            lbl_8057D6A0.field_0x58.field_0x0 = 1;
+            lbl_805EE180 = LANGUAGE_ENGLISH;
+            lbl_8057D6A0.field_0x58.language = LANGUAGE_ENGLISH;
             break;
         }
 #else
         if (strstr(text, "JAPANESE") != 0) {
-            lbl_805EE180 = 0;
-            lbl_8057D6A0.field_0x58.field_0x0 = 0;
+            lbl_805EE180 = LANGUAGE_JAPANESE;
+            lbl_8057D6A0.field_0x58.language = LANGUAGE_JAPANESE;
         } else if (strstr(text, "ENGLISH") != 0) {
-            lbl_805EE180 = 1;
-            lbl_8057D6A0.field_0x58.field_0x0 = 1;
+            lbl_805EE180 = LANGUAGE_ENGLISH;
+            lbl_8057D6A0.field_0x58.language = LANGUAGE_ENGLISH;
         } else if (strstr(text, "SPANISH") != 0) {
-            lbl_805EE180 = 3;
-            lbl_8057D6A0.field_0x58.field_0x0 = 3;
+            lbl_805EE180 = LANGUAGE_SPANISH;
+            lbl_8057D6A0.field_0x58.language = LANGUAGE_SPANISH;
         } else if (strstr(text, "FRENCH") != 0) {
-            lbl_805EE180 = 2;
-            lbl_8057D6A0.field_0x58.field_0x0 = 2;
+            lbl_805EE180 = LANGUAGE_FRENCH;
+            lbl_8057D6A0.field_0x58.language = LANGUAGE_FRENCH;
         } else if (strstr(text, "GERMAN") != 0) {
-            lbl_805EE180 = 4;
-            lbl_8057D6A0.field_0x58.field_0x0 = 4;
+            lbl_805EE180 = LANGUAGE_GERMAN;
+            lbl_8057D6A0.field_0x58.language = LANGUAGE_GERMAN;
         } else if (strstr(text, "ITALIAN") != 0) {
-            lbl_805EE180 = 5;
-            lbl_8057D6A0.field_0x58.field_0x0 = 5;
+            lbl_805EE180 = LANGUAGE_ITALIAN;
+            lbl_8057D6A0.field_0x58.language = LANGUAGE_ITALIAN;
         }
 #endif
     }

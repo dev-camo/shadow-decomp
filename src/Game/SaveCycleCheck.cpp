@@ -299,8 +299,8 @@ void UnkObject_8035A408::fn_80359BC8() {
     if (saveData != 0) {
         const UnkRecord_801E51E4 &options = saveData->field_0x0.field_0x18;
         lbl_8057D6A0.field_0x88.field_0x4 = options.field_0x10;
-        lbl_8057D6A0.field_0x58.field_0x0 = options.field_0x0;
-        lbl_805EE180 = options.field_0x0;
+        lbl_8057D6A0.field_0x58.language = options.language;
+        lbl_805EE180 = options.language;
         fn_80305AF0(&lbl_8057D6A0.field_0x7C, options.field_0xC);
         if (OSGetSoundMode() == OS_SOUND_MODE_STEREO) {
             if (options.field_0x8 == 2) {

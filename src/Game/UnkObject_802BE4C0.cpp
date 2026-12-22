@@ -21,7 +21,8 @@ bool UnkObject_802BE4C0::fn_802BE410() {
     }
 #endif
     char path[32];
-    std::sprintf(path, "%s%s", "csdFiles/Loading", lbl_8051D528[lbl_8057D6A0.field_0x58.field_0x0]);
+    const UnkLanguage language = lbl_8057D6A0.field_0x58.language;
+    std::sprintf(path, "%s%s", "csdFiles/Loading", lbl_8051D528[language]);
 #if defined(VERSION_GUPE8P)
     m_loaded = m_project.LoadFile(TCsdSystem::Instance()->fn_800423B8(path, 0)) != 0;
     if (m_loaded) {

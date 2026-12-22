@@ -499,7 +499,7 @@ static UnkFileRequest_80045044 s_request;
 
 /* How it must be used (from what the functions check and what they do not):
  * - Init requires live TCsdSystem::Instance() and UnkFileManager_800371D8::Instance() objects and a
- *   language index in lbl_8057D6A0.field_0x58 that selects one of the six suffixes. It fills the
+ *   language in lbl_8057D6A0.field_0x58 that selects one of the six suffixes. It fills the
  *   static request (whose user data is the raw `this`) and passes it to the file manager's
  *   LoadAsync, ignoring the result: when the request is not queued, OnLoaded is never called and
  *   the task stays in state 0. The file queue takes the request's words, including the raw task
@@ -602,17 +602,10 @@ void ResultTask::Update(float dt) {
 }
 
 /* Requests the project file and creates the number display; returns true. The request is the
- * static s_request (see the contract above the constructor).
- *
- * Matching workaround: disable dead assignment elimination only for Init. Even with a
- * language local, the default puts the address of lbl_8057D6A0 in r4 instead of r6 at USA
- * (GUPE8P) 0x80203328, changing four of 70 words. A shared inline lookup gives the same
- * difference. Applying the setting file-wide changes seven other functions, three retained.
- * Revisit with the original language accessor or compiler settings. */
-#pragma opt_dead_assignments off
+ * static s_request (see the contract above the constructor). */
 bool ResultTask::Init() {
     char path[64];
-    const s32 language = lbl_8057D6A0.field_0x58.field_0x0;
+    const UnkLanguage language = lbl_8057D6A0.field_0x58.language;
     sprintf(path, "CsdFiles/Result%s", lbl_8051D528[language]);
     s_request.path = TCsdSystem::Instance()->fn_800423B8(path, 0);
     s_request.data = 0;
@@ -627,7 +620,6 @@ bool ResultTask::Init() {
     m_state = 0;
     return true;
 }
-#pragma opt_dead_assignments reset
 
 void ResultTask::OnLoaded(UnkFileRequest_80045044 *request) {
     ResultTask *task = static_cast<ResultTask *>(request->userData);

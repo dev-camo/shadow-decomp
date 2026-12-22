@@ -287,7 +287,7 @@ void UnkObject_800BB74C::fn_801E51E4(const UnkObject_801E55E0 *source) {
     } else {
         memset(&field_0x0, 0, sizeof(UnkObject_801E55E0));
         field_0x0.field_0x30.field_0x4[0] = 5;
-        field_0x0.field_0x18.field_0x0 = lbl_8057D6A0.field_0x58.field_0x0;
+        field_0x0.field_0x18.language = lbl_8057D6A0.field_0x58.language;
         field_0x0.field_0x18.field_0x4 = lbl_8057D6A0.field_0x58.field_0x4;
         field_0x0.field_0x18.field_0x8 = lbl_8057D6A0.field_0x78.mode;
         field_0x0.field_0x18.field_0xC = lbl_8057D6A0.field_0x7C.enabled;

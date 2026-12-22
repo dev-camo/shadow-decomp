@@ -23,8 +23,8 @@ class UnkObject_802BE4C0 {
      * when it did, the project's scene list is built and released at once (fn_8036D598 without a
      * creator). Returns m_loaded. Japan and PAL first unload a loaded project as fn_802BE810
      * does, and return false without loading when the allocation fails (behaviour from its
-     * body). The path is formatted into a 32-byte buffer without a bound: the language index at
-     * lbl_8057D6A0.field_0x58 must be 0 to 5 and its suffix shorter than 16 characters. */
+     * body). The path is formatted into a 32-byte buffer without a bound: the language in
+     * lbl_8057D6A0.field_0x58 must be one of the six and its suffix shorter than 16 characters. */
     bool fn_802BE410();
 #if !defined(VERSION_GUPE8P)
     /* Japan and PAL only (named after its Japan address; PAL 0x802BE804): deletes the project

@@ -14,9 +14,9 @@
 #include "boost/weak_ptr.hpp"
 
 /* The rows MessageTask::Update chooses from: arg5 and arg6 of fn_80049BC0, then the value for
- * TMessageDisp::field_0x64 when lbl_8057D6A0.field_0x58.field_0x0 is not 0 and when it
- * is 0 (meanings unknown). They are three objects: Update reaches them from one pooled base
- * register at offsets 0x0, 0x10 and 0x20, which a single 3x4 array does not give. */
+ * TMessageDisp::field_0x64 when the language is not Japanese and when it is (meanings unknown).
+ * They are three objects: Update reaches them from one pooled base register at offsets 0x0, 0x10
+ * and 0x20, which a single 3x4 array does not give. */
 static float lbl_80542690[4] = {0.56f, 0.18f, 0.038f, 0.04f};
 static float lbl_805426A0[4] = {0.55f, 0.22f, 0.038f, 0.04f};
 static float lbl_805426B0[4] = {0.61f, 0.18f, 0.04f, 0.04f};
@@ -78,7 +78,7 @@ void MessageTask::Update(float dt) {
     field_0x34 = row[0];
     field_0x38 = row[1];
 
-    if (lbl_8057D6A0.field_0x58.field_0x0 == 0) {
+    if (lbl_8057D6A0.field_0x58.language == LANGUAGE_JAPANESE) {
         field_0x3C = row[3];
     } else {
         field_0x3C = row[2];
