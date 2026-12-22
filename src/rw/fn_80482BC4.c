@@ -198,24 +198,21 @@ const RwChar *fn_80482FA4(const RwChar *string, RwStream *stream) {
 
 /* Reads the characters of a string chunk into string, or into a new string when it is NULL */
 static inline RwChar *StringReadNarrow(RwChar *string, RwStream *stream, RwUInt32 length) {
-    RwChar *dst;
     RwChar buffer[rwSTRINGREADCHUNK];
+    RwChar *dst;
 
     if (string == NULL) {
-        string = RwMalloc(length, rwMEMHINTDUR_EVENT | rwID_STRING);
+        string = RwMalloc(length * sizeof(RwChar), rwMEMHINTDUR_EVENT | rwID_STRING);
         if (string == NULL) {
-            RWERRORCORE((E_RW_NOMEM, length));
+            RWERRORCORE((E_RW_NOMEM, length * sizeof(RwChar)));
             return NULL;
         }
     }
     dst = string;
     while (length != 0) {
-        RwUInt32 chunk = rwSTRINGREADCHUNK;
+        RwUInt32 chunk = (length > rwSTRINGREADCHUNK) ? rwSTRINGREADCHUNK : length;
         RwUInt32 i;
 
-        if (length <= rwSTRINGREADCHUNK) {
-            chunk = length;
-        }
         if (chunk != fn_80480D4C(stream, buffer, chunk)) {
             return NULL;
         }
@@ -232,9 +229,8 @@ static inline RwChar *StringReadNarrow(RwChar *string, RwStream *stream, RwUInt3
  * new string when it is NULL */
 static inline RwChar *StringReadUnicode(RwChar *string, RwStream *stream, RwUInt32 length) {
     RwUInt16 buffer[rwUNICODESTRINGREADCHUNK / sizeof(RwUInt16)];
-    RwBool allocated = FALSE;
     RwChar *dst;
-    RwUInt32 i;
+    RwBool allocated = FALSE;
 
     if (string == NULL) {
         string = RwMalloc(length, rwMEMHINTDUR_EVENT | rwID_STRING);
@@ -246,22 +242,18 @@ static inline RwChar *StringReadUnicode(RwChar *string, RwStream *stream, RwUInt
     }
     dst = string;
     while (length != 0) {
-        RwUInt32 chunk;
+        RwUInt32 chunk = (length > rwUNICODESTRINGREADCHUNK) ? rwUNICODESTRINGREADCHUNK : length;
+        RwUInt32 i;
         RwUInt32 numChars;
 
-        if (length <= rwUNICODESTRINGREADCHUNK) {
-            chunk = length;
-        } else {
-            chunk = rwUNICODESTRINGREADCHUNK;
-        }
         if (chunk != fn_80480D4C(stream, buffer, chunk)) {
             if (allocated) {
                 RwFree(string);
             }
             return NULL;
         }
-        numChars = chunk >> 1;
         length -= chunk;
+        numChars = chunk / sizeof(RwUInt16);
         for (i = 0; i < numChars; i++) {
             dst[i] = (RwChar)buffer[i];
         }
