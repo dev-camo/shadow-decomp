@@ -62,13 +62,6 @@ CHECK_SIZEOF(Rt2dBrush, 0x78);
         (vertex)->a = (RwInt32)(col).alpha;                                                        \
     } while (0)
 
-#define RT2DEDGECOLOR(vertex, base, delta, t)                                                      \
-    do {                                                                                           \
-        RwRGBAReal col_;                                                                           \
-                                                                                                   \
-        RT2DEDGECOLORTO(vertex, base, delta, t, col_);                                             \
-    } while (0)
-
 typedef struct Rt2dPath Rt2dPath;
 
 /* The kinds of path segment */
