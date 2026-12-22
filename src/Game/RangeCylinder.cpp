@@ -109,11 +109,11 @@ bool RangeCylinder::fn_800342C4(const Line *segment, UnkProbeHitPart_8001E9E8 *i
         if (fn_8003BADC(segment, &cap, &hit)) {
             if (DistanceSquared(m_axis.start, hit) < radius * radius) {
                 if (info != NULL) {
-                    info->fn_8002B29C(hit);
-                    info->field_0xC = Distance(segment->start, hit);
-                    info->field_0x10 = info->fn_8002B270();
-                    info->fn_8002B278(-m_direction);
-                    info->field_0x2C = 0;
+                    info->SetPoint(hit);
+                    info->m_distance = Distance(segment->start, hit);
+                    info->SetSeparation(info->GetDistance());
+                    info->SetNormal(-m_direction);
+                    info->m_kind = 0;
                 }
                 return true;
             }
@@ -127,11 +127,11 @@ bool RangeCylinder::fn_800342C4(const Line *segment, UnkProbeHitPart_8001E9E8 *i
         if (fn_8003BADC(segment, &cap, &hit)) {
             if (DistanceSquared(m_axis.end, hit) < radius * radius) {
                 if (info != NULL) {
-                    info->fn_8002B29C(hit);
-                    info->field_0xC = Distance(segment->start, hit);
-                    info->field_0x10 = info->fn_8002B270();
-                    info->fn_8002B278(m_direction);
-                    info->field_0x2C = 0;
+                    info->SetPoint(hit);
+                    info->m_distance = Distance(segment->start, hit);
+                    info->SetSeparation(info->GetDistance());
+                    info->SetNormal(m_direction);
+                    info->m_kind = 0;
                 }
                 return true;
             }
@@ -160,11 +160,11 @@ bool RangeCylinder::UnkSlot12(const UnkSphere_80021C04 &sphere, UnkProbeHitPart_
             float fromAxis = Distance(m_axis.start, closest);
             if (fromAxis < radius) {
                 if (info != NULL) {
-                    info->fn_8002B29C(closest);
-                    info->field_0xC = distance;
-                    info->field_0x10 = distance - sphere.m_radius;
-                    info->field_0x2C = 0;
-                    info->fn_8002B278(-m_direction);
+                    info->SetPoint(closest);
+                    info->m_distance = distance;
+                    info->SetSeparation(distance - sphere.m_radius);
+                    info->m_kind = 0;
+                    info->SetNormal(-m_direction);
                 }
                 return true;
             }
@@ -173,15 +173,15 @@ bool RangeCylinder::UnkSlot12(const UnkSphere_80021C04 &sphere, UnkProbeHitPart_
                 float rimSquared = DistanceSquared(sphere.m_center, rim);
                 if (rimSquared < sphere.m_radius * sphere.m_radius) {
                     if (info != NULL) {
-                        info->fn_8002B29C(rim);
-                        info->field_0xC = std::sqrt(rimSquared);
-                        info->field_0x10 = info->fn_8002B270() - sphere.m_radius;
-                        info->field_0x2C = 1;
-                        info->fn_8002B278((sphere.m_center - rim).Normalized());
+                        info->SetPoint(rim);
+                        info->m_distance = std::sqrt(rimSquared);
+                        info->SetSeparation(info->GetDistance() - sphere.m_radius);
+                        info->m_kind = 1;
+                        info->SetNormal((sphere.m_center - rim).Normalized());
                         if (distance < fromAxis) {
-                            info->fn_8002B24C((closest - m_axis.start).Normalized());
+                            info->SetFaceNormal((closest - m_axis.start).Normalized());
                         } else {
-                            info->fn_8002B24C(-m_direction);
+                            info->SetFaceNormal(-m_direction);
                         }
                     }
                     return true;
@@ -201,11 +201,11 @@ bool RangeCylinder::UnkSlot12(const UnkSphere_80021C04 &sphere, UnkProbeHitPart_
             float fromAxis = Distance(m_axis.end, closest);
             if (fromAxis < radius) {
                 if (info != NULL) {
-                    info->fn_8002B29C(closest);
-                    info->field_0xC = distance;
-                    info->field_0x10 = distance - sphere.m_radius;
-                    info->field_0x2C = 0;
-                    info->fn_8002B278(m_direction);
+                    info->SetPoint(closest);
+                    info->m_distance = distance;
+                    info->SetSeparation(distance - sphere.m_radius);
+                    info->m_kind = 0;
+                    info->SetNormal(m_direction);
                 }
                 return true;
             }
@@ -214,15 +214,15 @@ bool RangeCylinder::UnkSlot12(const UnkSphere_80021C04 &sphere, UnkProbeHitPart_
                 float rimSquared = DistanceSquared(sphere.m_center, rim);
                 if (rimSquared < sphere.m_radius * sphere.m_radius) {
                     if (info != NULL) {
-                        info->fn_8002B29C(rim);
-                        info->field_0xC = std::sqrt(rimSquared);
-                        info->field_0x10 = info->fn_8002B270() - sphere.m_radius;
-                        info->field_0x2C = 1;
-                        info->fn_8002B278((sphere.m_center - rim).Normalized());
+                        info->SetPoint(rim);
+                        info->m_distance = std::sqrt(rimSquared);
+                        info->SetSeparation(info->GetDistance() - sphere.m_radius);
+                        info->m_kind = 1;
+                        info->SetNormal((sphere.m_center - rim).Normalized());
                         if (distance < fromAxis) {
-                            info->fn_8002B24C((closest - m_axis.end).Normalized());
+                            info->SetFaceNormal((closest - m_axis.end).Normalized());
                         } else {
-                            info->fn_8002B24C(m_direction);
+                            info->SetFaceNormal(m_direction);
                         }
                     }
                     return true;
@@ -240,15 +240,15 @@ bool RangeCylinder::UnkSlot12(const UnkSphere_80021C04 &sphere, UnkProbeHitPart_
     if (footSquared < radius * radius) {
         /* The centre is inside the cylinder. */
         if (info != NULL) {
-            info->fn_8002B29C(sphere.m_center);
-            info->field_0xC = 0.0f;
-            info->field_0x10 = -sphere.m_radius - (radius - std::sqrt(footSquared));
+            info->SetPoint(sphere.m_center);
+            info->m_distance = 0.0f;
+            info->SetSeparation(-sphere.m_radius - (radius - std::sqrt(footSquared)));
             if (0.0f == footSquared) {
-                info->field_0x2C = 4;
-                info->fn_8002B278(lbl_80570C00);
+                info->m_kind = 4;
+                info->SetNormal(lbl_80570C00);
             } else {
-                info->field_0x2C = 3;
-                info->fn_8002B278((sphere.m_center - foot).Normalized());
+                info->m_kind = 3;
+                info->SetNormal((sphere.m_center - foot).Normalized());
             }
         }
         return true;
@@ -256,11 +256,11 @@ bool RangeCylinder::UnkSlot12(const UnkSphere_80021C04 &sphere, UnkProbeHitPart_
     if (footSquared < outer * outer) {
         if (info != NULL) {
             Vector3 normal((sphere.m_center - foot).Normalized());
-            info->fn_8002B29C(foot + normal * radius);
-            info->fn_8002B278(normal);
-            info->field_0xC = std::sqrt(footSquared) - radius;
-            info->field_0x10 = std::sqrt(footSquared) - radius - sphere.m_radius;
-            info->field_0x2C = 0;
+            info->SetPoint(foot + normal * radius);
+            info->SetNormal(normal);
+            info->m_distance = std::sqrt(footSquared) - radius;
+            info->SetSeparation(std::sqrt(footSquared) - radius - sphere.m_radius);
+            info->m_kind = 0;
         }
         return true;
     }
@@ -275,14 +275,14 @@ bool RangeCylinder::fn_80033960(const Line *segment, UnkProbeHitPart_8001E9E8 *i
     if (start.x * start.x + start.y * start.y <= 1.0001f * (radius * radius)) {
         if (fn_8000A980(start.z) <= m_cylinder.GetHalfLength()) {
             if (info != NULL) {
-                info->fn_8002B29C(segment->start);
-                info->field_0xC = 0.0f;
-                info->field_0x10 = 0.0f;
+                info->SetPoint(segment->start);
+                info->m_distance = 0.0f;
+                info->SetSeparation(0.0f);
                 Vector2 radial(start.x, start.y);
                 radial.Normalize();
                 Vector3 normal(radial.x, radial.y, 0.0f);
-                info->fn_8002B278(m_world.TransformDirection(normal).Normalized());
-                info->field_0x2C = 3;
+                info->SetNormal(m_world.TransformDirection(normal).Normalized());
+                info->m_kind = 3;
             }
             return true;
         }
@@ -311,14 +311,14 @@ bool RangeCylinder::fn_80033960(const Line *segment, UnkProbeHitPart_8001E9E8 *i
             Vector3 point(start + delta * t);
             if (fn_8000A980(point.z) <= m_cylinder.GetHalfLength()) {
                 if (info != NULL) {
-                    info->fn_8002B29C(m_world * point);
-                    info->field_0xC = t * delta.Length();
-                    info->field_0x10 = info->fn_8002B270();
+                    info->SetPoint(m_world * point);
+                    info->m_distance = t * delta.Length();
+                    info->SetSeparation(info->GetDistance());
                     Vector2 radial(point.x, point.y);
                     radial.Normalize();
                     point.Set(radial.x, radial.y, 0.0f);
-                    info->fn_8002B278(m_world.TransformDirection(point));
-                    info->field_0x2C = 0;
+                    info->SetNormal(m_world.TransformDirection(point));
+                    info->m_kind = 0;
                 }
                 return true;
             }
@@ -408,12 +408,12 @@ bool RangeCylinder::fn_80033548(const UnkSphere_80021C04 *sphere, Vector3 *motio
                 Vector3 rim(point.x, point.y, 0.0f);
                 rim = rim.Normalized() * m_cylinder.GetRadius();
                 rim.z = capZ;
-                info->fn_8002B29C(m_world * rim);
-                info->fn_8002B278(m_world.TransformDirection((point - rim).Normalized()));
-                info->field_0xC = sphere->m_radius;
-                info->field_0x10 = 0.0f;
+                info->SetPoint(m_world * rim);
+                info->SetNormal(m_world.TransformDirection((point - rim).Normalized()));
+                info->m_distance = sphere->m_radius;
+                info->SetSeparation(0.0f);
                 info->field_0x34 = 0;
-                info->field_0x2C = 0;
+                info->m_kind = 0;
             }
             return true;
         }
@@ -441,13 +441,13 @@ bool RangeCylinder::fn_800333D8(const UnkSphere_80021C04 *sphere, Vector3 *motio
         }
         *motion *= t;
         if (info != NULL) {
-            info->fn_8002B278(m_direction);
+            info->SetNormal(m_direction);
             point.z -= sphere->m_radius;
-            info->fn_8002B29C(m_world * point);
-            info->field_0xC = sphere->m_radius;
-            info->field_0x10 = 0.0f;
+            info->SetPoint(m_world * point);
+            info->m_distance = sphere->m_radius;
+            info->SetSeparation(0.0f);
             info->field_0x34 = 0;
-            info->field_0x2C = 0;
+            info->m_kind = 0;
         }
         return true;
     }
@@ -473,13 +473,13 @@ bool RangeCylinder::fn_80033258(const UnkSphere_80021C04 *sphere, Vector3 *motio
         }
         *motion *= t;
         if (info != NULL) {
-            info->fn_8002B278(-m_direction);
+            info->SetNormal(-m_direction);
             point.z += sphere->m_radius;
-            info->fn_8002B29C(m_world * point);
-            info->field_0xC = sphere->m_radius;
-            info->field_0x10 = 0.0f;
+            info->SetPoint(m_world * point);
+            info->m_distance = sphere->m_radius;
+            info->SetSeparation(0.0f);
             info->field_0x34 = 0;
-            info->field_0x2C = 0;
+            info->m_kind = 0;
         }
         return true;
     }
@@ -563,12 +563,12 @@ bool RangeCylinder::UnkSlot13(const UnkSphere_80021C04 *sphere, Vector3 *motion,
                             Vector3 normal(Vector3(point.x, point.y, 0.0f).Normalized());
                             Vector3 contact(normal * m_cylinder.GetRadius());
                             contact.z = point.z;
-                            info->fn_8002B29C(m_world * contact);
-                            info->field_0xC = sphere->m_radius;
-                            info->field_0x10 = 0.0f;
-                            info->fn_8002B278(m_world.TransformDirection(normal));
+                            info->SetPoint(m_world * contact);
+                            info->m_distance = sphere->m_radius;
+                            info->SetSeparation(0.0f);
+                            info->SetNormal(m_world.TransformDirection(normal));
                             info->field_0x34 = 0;
-                            info->field_0x2C = 0;
+                            info->m_kind = 0;
                         }
                         return true;
                     }

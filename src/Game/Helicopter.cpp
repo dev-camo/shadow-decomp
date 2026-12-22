@@ -420,9 +420,9 @@ void Helicopter::OnCollision(ColliDetectArgs &args, bool barA) {
         fn_800A8B74(UnkManager_80074194::Instance(), lbl_805EE588).lock();
 
     for (UnkProbeIterator_80027374 iterator(args.m_hits->fn_8001EE04());
-         iterator != args.m_hits->fn_8001EDEC(); fn_80027374(&iterator, 0)) {
+         iterator != args.m_hits->fn_8001EDEC(); iterator++) {
         boost::shared_ptr<CharInfo> charInfo =
-            fn_800C4568(WorldSingleton::Instance(), fn_800587A0(&iterator.node->target)).lock();
+            fn_800C4568(WorldSingleton::Instance(), iterator.node->GetTarget()).lock();
 
         if (charInfo.get() != 0 && player == charInfo) {
             Matrix34 matrix;

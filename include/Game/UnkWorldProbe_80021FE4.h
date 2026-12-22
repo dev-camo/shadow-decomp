@@ -54,69 +54,79 @@ CHECK_SIZEOF(UnkProbeFilterRecord, 0x14);
 typedef bool (*UnkProbePredicate)(const UnkProbeFilterRecord *record);
 
 /* The record that a collision test fills for one hit (placeholder name; the original type name is
- * unknown). The callers of the collision objects' tests construct it (0x8001FF00: clears the word
- * at 0x2C, sets 0x30 to -1 and 0x34 to 1) and pass its address; a hit copies one into its 0xC
- * (0x800267F8 copies the 0x38 bytes member by member). The original passes the address of a hit's
- * copy, the hit's plus 0xC, to fn_8001E9E8, which returns the float at 0x10 (USA (GUPE8P) calls at
- * 0x8001E8B8, 0x8017922C, 0x801A82E0 and 0x8026EFFC); fn_8001E9BC returns the same address as the
- * vector at 0x0. */
+ * unknown, and the member names are inferred from what the tests store). The callers of the
+ * collision objects' tests construct it (0x8001FF00) and pass its address; a hit copies one into
+ * its 0xC (0x800267F8 copies the 0x38 bytes member by member). */
 struct UnkProbeHitPart_8001E9E8 {
     UnkProbeHitPart_8001E9E8();
-    /* WIP (0x8001FF1C). */
-    UnkProbeHitPart_8001E9E8(const Vector3 &point, const Vector3 &normal, int arg2, int arg3,
-                             int arg4, const Vector3 &arg5, float arg6, float arg7);
+    /* 0x8001FF1C. */
+    UnkProbeHitPart_8001E9E8(const Vector3 &point, const Vector3 &normal, int kind, int index,
+                             int arg4, const Vector3 &faceNormal, float distance, float separation);
 
-    /* Accessors of the vectors at 0x0, 0x14 and 0x20 and the float at 0xC (placeholder names). The
-     * range files call them out of line; the copies they use are kept in RangeBox's object (USA
-     * (GUPE8P) 0x8002B29C, 0x8002B278, 0x8002B24C and 0x8002B270). */
-    void fn_8002B29C(const Vector3 &vector) {
-        field_0x0 = vector;
+    /* The original keeps out-of-line copies of the three vector setters, of GetDistance (USA
+     * (GUPE8P) 0x8002B24C-0x8002B2BC, in RangeBox's object) and of GetSeparation (0x8001E9E8). It
+     * calls GetDistance only in the statements that set the separation. This compiler does so for
+     * a getter in the argument of an inline call, not for one in a plain assignment, so
+     * SetSeparation is inferred. The remaining getters are those that UnkProbeHit_8001E9BC's
+     * accessors forward to. The members without a setter are stored directly. */
+    const Vector3 &GetPoint() const {
+        return m_point;
     }
-    void fn_8002B278(const Vector3 &vector) {
-        field_0x14 = vector;
+    void SetPoint(const Vector3 &point) {
+        m_point = point;
     }
-    void fn_8002B24C(const Vector3 &vector) {
-        field_0x20 = vector;
+    float GetDistance() const {
+        return m_distance;
     }
-    /* Matching workaround: fn_8002B270 reads the float through a second inline accessor. Its
-     * copy is 8 bytes (lfs f1,0xC(r3); blr), yet the range files call it out of line (ten calls
-     * in RangeBox, more in the unit at 0x8002DC88), which this compiler does with a one-line
-     * inline function only when its body calls another inline function. The original inner
-     * function is not identified; revisit if a sub-object or accessor for 0x0-0xF turns up. */
-    float GetField0xC() {
-        return field_0xC;
+    float GetSeparation() const {
+        return m_separation;
     }
-    float fn_8002B270() {
-        return GetField0xC();
+    void SetSeparation(float separation) {
+        m_separation = separation;
     }
-
-    /* Edge or vertex index for a triangle hit (name inferred from fn_8001E9F8).
-     * Matching workaround: a direct field read in fn_8001EDF4 makes fn_8001E9F8 inline
-     * fn_8001EDF4, shortening the caller from 0x3F4 bytes to 0x3EC.
-     * Revisit if the original hit accessors are identified. */
+    void SetNormal(const Vector3 &normal) {
+        m_normal = normal;
+    }
+    /* The normal of the face that was hit, or of one that meets at the edge or corner. */
+    const Vector3 &GetFaceNormal() const {
+        if (m_kind == 1 || m_kind == 2) {
+            return m_faceNormal;
+        }
+        return m_normal;
+    }
+    void SetFaceNormal(const Vector3 &normal) {
+        m_faceNormal = normal;
+    }
+    int GetKind() const {
+        return m_kind;
+    }
     int GetIndex() const {
-        return field_0x30;
+        return m_index;
+    }
+    int GetField0x34() const {
+        return field_0x34;
     }
 
-    /* 0x00 */ Vector3 field_0x0;
-    /* 0x0C */ float field_0xC;
-    /* While this is negative, fn_8026EF38 adds the hit's vector at 0x20 times its negation; when
-     * the hit's word at 0x38 is 0, 3 or 4, fn_8001E858 returns the vector of fn_8001E9C4 times
-     * its negation. */
-    /* 0x10 */ float field_0x10;
-    /* The hit's vector at 0x20: fn_800266D4 returns it, and fn_8001E9C4 does unless the hit's
-     * word at 0x38 is 1 or 2. */
-    /* 0x14 */ Vector3 field_0x14;
-    /* The hit's vector at 0x2C: fn_8001E9C4 returns it when the hit's word at 0x38 is 1 or 2. */
-    /* 0x20 */ Vector3 field_0x20;
-    /* The hit's word at 0x38, which fn_8001E9F0 returns. */
-    /* 0x2C */ int field_0x2C;
-    /* 0x30 */ int field_0x30;
-    /* The hit's word at 0x40, which fn_80099080 returns. */
+    /* 0x00 */ Vector3 m_point;
+    /* From the start of the segment, or from the centre of the sphere, to the point. */
+    /* 0x0C */ float m_distance;
+    /* The distance between the surfaces: m_distance less the sphere's radius, so it is negative
+     * when they overlap. For a segment it equals m_distance. */
+    /* 0x10 */ float m_separation;
+    /* From the point towards the start of the segment or the centre of the sphere. */
+    /* 0x14 */ Vector3 m_normal;
+    /* Set for edges and corners only; see GetFaceNormal. */
+    /* 0x20 */ Vector3 m_faceNormal;
+    /* What was hit: 0 a face, 1 an edge, 2 a corner. It is 3 when the start of the segment or the
+     * centre of the sphere lies inside the shape, and 4 when it is the shape's own centre. */
+    /* 0x2C */ int m_kind;
+    /* The number of the edge or corner (for some faces, of the face), or -1. */
+    /* 0x30 */ int m_index;
+    /* 0 when the sphere only touches the shape (its separation is 0), else 1. */
     /* 0x34 */ int field_0x34;
 };
-CHECK_OFFSETOF(UnkProbeHitPart_8001E9E8, field_0x10, 0x10);
-CHECK_OFFSETOF(UnkProbeHitPart_8001E9E8, field_0x2C, 0x2C);
+CHECK_OFFSETOF(UnkProbeHitPart_8001E9E8, m_separation, 0x10);
+CHECK_OFFSETOF(UnkProbeHitPart_8001E9E8, m_kind, 0x2C);
 CHECK_SIZEOF(UnkProbeHitPart_8001E9E8, 0x38);
 
 /* The unit vector along y (USA (GUPE8P) 0x80570C00), defined in Game/fn_8001E858.cpp. The range
@@ -148,13 +158,39 @@ struct UnkProbeHit_8001E9BC {
      * (behaviour inferred from its body, 0x80026718). */
     static void operator delete(void *block);
 
+    /* Accessors of the record (names inferred). The original calls all of them out of line, also
+     * where a plain getter would be expanded; the reason is that each calls one of the record's
+     * getters. Their copies follow the first function in link order that uses them (USA (GUPE8P)
+     * 0x8001E9BC, 0x8001E9C4, 0x8001E9F0 and 0x8001EDF4 in Game/fn_8001E858.cpp; 0x80097D0C and
+     * 0x80099080 in Game/PlayerCharaColli.cpp). GetNormal is defined in
+     * Game/CollisionResultList.cpp (0x800266D4). */
+    const Vector3 &GetPoint() const {
+        return m_info.GetPoint();
+    }
+    const Vector3 &GetNormal() const;
+    const Vector3 &GetFaceNormal() const {
+        return m_info.GetFaceNormal();
+    }
+    float GetDistance() const {
+        return m_info.GetDistance();
+    }
+    int GetKind() const {
+        return m_info.GetKind();
+    }
+    int GetIndex() const {
+        return m_info.GetIndex();
+    }
+    int fn_80099080() const {
+        return m_info.GetField0x34();
+    }
+
     /* The pool's free-list links and whether the block came from the heap (names inferred from
      * UnkPool_8001FD6C and the operators). Only the default constructor clears the links; the
      * other two constructors leave all three to operator new. */
     /* 0x00 */ UnkProbeHit_8001E9BC *m_poolPrev;
     /* 0x04 */ UnkProbeHit_8001E9BC *m_poolNext;
     /* 0x08 */ bool m_poolHeap;
-    /* 0x0C */ UnkProbeHitPart_8001E9E8 field_0xC;
+    /* 0x0C */ UnkProbeHitPart_8001E9E8 m_info;
     /* 0x44 */ float field_0x44;
 
   private:
@@ -163,7 +199,7 @@ struct UnkProbeHit_8001E9BC {
     UnkProbeHit_8001E9BC(const UnkProbeHit_8001E9BC &);
     UnkProbeHit_8001E9BC &operator=(const UnkProbeHit_8001E9BC &);
 };
-CHECK_OFFSETOF(UnkProbeHit_8001E9BC, field_0xC, 0xC);
+CHECK_OFFSETOF(UnkProbeHit_8001E9BC, m_info, 0xC);
 CHECK_OFFSETOF(UnkProbeHit_8001E9BC, field_0x44, 0x44);
 CHECK_SIZEOF(UnkProbeHit_8001E9BC, 0x48);
 
@@ -219,11 +255,16 @@ struct CollisionResult {
      * pointer (0x800265A4). */
     ~CollisionResult();
 
-    /* Whether the word at 0x14 of the object at 0x0C is -1 (placeholder name; behaviour from the
-     * original's out-of-line copy at 0x800F8E88, which ContainerBehavior::ProbeGround and the code
-     * at 0x801B9E54 and 0x802A2980 call in the original). The compiler expands this inline form
-     * where it is called; the source form that gives the original's call and its out-of-line copy
-     * is not recovered (see configure.py). */
+    /* The object that was hit (name inferred; USA (GUPE8P) 0x800587A0). */
+    boost::weak_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> GetTarget() const {
+        return target;
+    }
+    /* The flags of the range that was hit, or 0 without a range (name inferred; USA (GUPE8P)
+     * 0x80026588). */
+    u32 GetRangeFlags() const;
+
+    /* Whether the word at 0x14 of the range that was hit is -1 (placeholder name; the copy at USA
+     * (GUPE8P) 0x800F8E88 serves its three callers, ContainerBehavior::ProbeGround among them). */
     bool fn_800F8E88() {
         return field_0xC->GetField0x14() == -1;
     }
@@ -291,6 +332,11 @@ struct UnkProbeIterator_80027374 {
         return node != other;
     }
 
+    /* Move to the next node; an iterator without a node stays so (USA (GUPE8P) 0x80027398 and
+     * 0x80027374, in Game/CollisionResultList.cpp). */
+    UnkProbeIterator_80027374 &operator++();
+    UnkProbeIterator_80027374 operator++(int);
+
     /* 0x0 */ SonicteamUSA::System::Collision::CollisionResult *node;
 };
 CHECK_SIZEOF(UnkProbeIterator_80027374, 0x4);
@@ -351,8 +397,12 @@ class CollisionResultList {
      * the node is null (0x80026AAC; behaviour from its body). The iterator is left on the deleted
      * node, so the caller must have moved past it first. */
     void fn_80026AAC(const UnkProbeIterator_80027374 &iterator);
+    /* Deletes all nodes but the end marker (name inferred; USA (GUPE8P) 0x80026A40). */
+    void Clear();
     /* The first node and the end marker, which iteration compares against (behaviour inferred). */
-    SonicteamUSA::System::Collision::CollisionResult *fn_8001EE04();
+    CollisionResult *fn_8001EE04() {
+        return first;
+    }
     CollisionResult *fn_8001EDEC() {
         return end;
     }
@@ -428,12 +478,7 @@ SonicteamUSA::System::Collision::CollisionResultList *
 fn_80021934(UnkWorld_80020D40 *world, const UnkSphere_80021C04 *sphere, Vector3 *motion, int flags,
             int arg4, SonicteamUSA::System::Collision::CollisionResultList *arg5,
             UnkProbePredicate predicate, void *context, bool arg8);
-Vector3 *fn_8001E9C4(UnkProbeHit_8001E9BC *hit);
-int fn_8001E9F0(UnkProbeHit_8001E9BC *hit);
 void fn_8001E9F8(SonicteamUSA::System::Collision::CollisionResultList *hits);
-/* Clears all nodes from a CollisionResultList (USA (GUPE8P) 0x80026A40). */
-void fn_80026A40(SonicteamUSA::System::Collision::CollisionResultList *hits);
-u32 fn_80026588(SonicteamUSA::System::Collision::CollisionResult *node);
 /* A plane that the two triangle tests check a triangle against (placeholder names; layout from
  * fn_80024AC8, which reads the point at 0x8 and the normal at 0x14 of each list node, after the
  * node's two links). */
@@ -471,26 +516,6 @@ bool fn_80024AC8(RwSphere *sphere, RwV3d **corners, RwV3d *contact, float *dista
 Vector3 fn_8001E858(UnkWorld_80020D40 *world, UnkProbeHit_8001E9BC *hit, const Vector3 *center,
                     float radius);
 
-/* Moves the iterator to the next pointer of its node (behaviour inferred). */
-void fn_80027398(UnkProbeIterator_80027374 *iterator);
-/* The postfix form of the same step: returns the iterator's previous value (behaviour inferred
- * from the stores in its body; arg1 is the dummy int of a postfix operator). */
-UnkProbeIterator_80027374 fn_80027374(UnkProbeIterator_80027374 *iterator, int arg1);
-/* The vector stored at 0xC of the hit (behaviour inferred). */
-Vector3 *fn_8001E9BC(UnkProbeHit_8001E9BC *hit);
-/* The vector stored at 0x20 of the hit (behaviour inferred). */
-Vector3 *fn_800266D4(UnkProbeHit_8001E9BC *hit);
-/* The float at 0x10 of the part at 0xC of a hit. */
-float fn_8001E9E8(UnkProbeHitPart_8001E9E8 *part);
-/* The word at 0x40 of the hit. */
-int fn_80099080(UnkProbeHit_8001E9BC *hit);
-/* The float at 0x18 of the hit (0x80097D0C). fn_800979E8 and fn_801BFDD0 return it as the hit's
- * distance when it is positive and -1.0f otherwise (name and meaning inferred). */
-float fn_80097D0C(UnkProbeHit_8001E9BC *hit);
-/* A weak pointer to the object a node refers to, built from the weak pointer at the node's start
- * (behaviour inferred). */
-boost::weak_ptr<SonicteamUSA::System::CharaColli::CharaColliBase>
-fn_800587A0(const boost::weak_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> *source);
 }
 
 namespace SonicteamUSA {
@@ -506,13 +531,14 @@ inline CollisionResult::CollisionResult(SonicteamUSA::System::Range::RangeBase *
 } // namespace SonicteamUSA
 
 inline UnkProbeHitPart_8001E9E8::UnkProbeHitPart_8001E9E8(const Vector3 &point,
-                                                          const Vector3 &normal, int arg2, int arg3,
-                                                          int arg4, const Vector3 &arg5, float arg6,
-                                                          float arg7)
-    : field_0x0(point), field_0xC(arg6), field_0x10(arg7), field_0x14(normal), field_0x20(arg5),
-      field_0x2C(arg2), field_0x30(arg3), field_0x34(arg4) {}
+                                                          const Vector3 &normal, int kind,
+                                                          int index, int arg4,
+                                                          const Vector3 &faceNormal, float distance,
+                                                          float separation)
+    : m_point(point), m_distance(distance), m_separation(separation), m_normal(normal),
+      m_faceNormal(faceNormal), m_kind(kind), m_index(index), field_0x34(arg4) {}
 
 inline UnkProbeHitPart_8001E9E8::UnkProbeHitPart_8001E9E8()
-    : field_0x2C(0), field_0x30(-1), field_0x34(1) {}
+    : m_kind(0), m_index(-1), field_0x34(1) {}
 
 #endif

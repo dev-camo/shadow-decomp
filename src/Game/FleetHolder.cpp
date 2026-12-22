@@ -418,12 +418,12 @@ void EggCannonBullet::Update(float dt) {
             ProbeWorldSingleton::Instance(), &sphere, &motion, 3, probe->field_0x4, 0, 0, 0, 0));
         if (hits) {
             for (UnkProbeIterator_80027374 iterator = hits->fn_8001EE04();
-                 iterator != hits->fn_8001EDEC(); fn_80027374(&iterator, 0)) {
+                 iterator != hits->fn_8001EDEC(); iterator++) {
                 if (iterator.node->field_0xC->flags & 0x40018) {
                     continue;
                 }
                 boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> target =
-                    fn_800587A0(&iterator.node->target).lock();
+                    iterator.node->GetTarget().lock();
                 if (target && target == probe) {
                     continue;
                 }

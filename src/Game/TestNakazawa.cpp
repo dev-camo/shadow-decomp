@@ -86,14 +86,14 @@ void TestNakazawa::Update(float dt) {
                 CollisionResult *node = *iterator;
 
                 if (node != 0) {
-                    boost::shared_ptr<CharaColliBase> target = fn_800587A0(&node->target).lock();
+                    boost::shared_ptr<CharaColliBase> target = node->GetTarget().lock();
 
                     if (target.get() != 0) {
-                        Vector3 hitPoint = *fn_8001E9BC(node->hit);
+                        Vector3 hitPoint = node->hit->GetPoint();
                         break;
                     }
                 }
-                fn_80027398(&iterator);
+                ++iterator;
             }
         }
         delete hits;

@@ -122,11 +122,11 @@ class ScatteringRing : public Task {
      * hoists record.num ahead of those stores). */
     static void Create(UnkScatterRecord_800B7E40 &record, bool arg1);
 
-    /* Tests a segment from the position 10000 units straight down (fn_80021FE4 with 1) and
-     * returns the y of the hit point (fn_8001E9BC) of the first node in the returned list that
-     * has an object at 0x0C and a hit at 0x14; 0 when there is no list or no such node. Deletes
-     * the list either way (name inferred; the function does not use the object it is called on;
-     * the reference spelling is inferred). */
+    /* Tests a segment from the position 10000 units straight down (fn_80021FE4 with 1) and returns
+     * the y of the hit point of the first node in the returned list that has an object at 0x0C and
+     * a hit at 0x14; 0 when there is no list or no such node. Deletes the list either way (name
+     * inferred; the function does not use the object it is called on; the reference spelling is
+     * inferred). */
     float GetGroundHeight(const Vector3 &position);
     /* Passes args to fn_8015B004 with the hit callback; true when the callback ran for a
      * character info whose fn_80078B2C (tested by fn_8015B004) and fn_80078B34 both returned

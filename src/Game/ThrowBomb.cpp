@@ -539,12 +539,12 @@ void ThrowBombImpl::Sweep(float dt) {
         }
 
         /* Unchecked: a returned list must have a first record. */
-        CollisionResult *result = list->fn_8001EE04();
-        UnkProbeHit_8001E9BC *hit = result->hit;
+        UnkProbeIterator_80027374 first(list->fn_8001EE04());
+        UnkProbeHit_8001E9BC *hit = (*first)->hit;
 
         if (hit != 0) {
-            Vector3 normal = *fn_8001E9C4(hit);
-            Vector3 point = *fn_8001E9BC(hit);
+            Vector3 normal = hit->GetFaceNormal();
+            Vector3 point = hit->GetPoint();
 
             sphere.m_center = point + normal * (0.001f + (0.001f + sphere.m_radius));
 
@@ -573,7 +573,7 @@ void ThrowBombImpl::Sweep(float dt) {
             m_charInfo->field_0x18 = tangentVelocity + -normalVelocity;
 
             {
-                boost::weak_ptr<CharaColliBase> other = fn_800587A0(&result->target);
+                boost::weak_ptr<CharaColliBase> other = (*first)->GetTarget();
 
                 if (!other.expired()) {
                     CharaColliBaseCharInfo *colli =

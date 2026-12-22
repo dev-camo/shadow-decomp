@@ -465,7 +465,7 @@ bool BlackDoomCtrlUnit_Disk::Update(float arg) {
                 ->Create(boost::shared_ptr<EffectLaunchInfo>(m_blackDoomParam->field_0x6C), 0x1A)
                 .lock();
         if (effect) {
-            fn_80425E4C(effect.get(), *fn_8001E9BC(hit));
+            fn_80425E4C(effect.get(), hit->GetPoint());
             effect->SetTimeScaleSource(&lbl_8057D6A0.field_0xC.field_0x18);
         }
         fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x8034, &m_position, 0, 1);
@@ -608,7 +608,7 @@ bool BlackDoomCtrlUnit_Meteor::Update(float arg) {
     Line segment(previous, m_position);
     CollisionResultList *hits = fn_80021FE4(ProbeWorldSingleton::Instance(), &segment, 1, 6, 0, 0);
     if (hits != 0) {
-        m_position = *fn_8001E9BC(hits->fn_8002735C()->hit);
+        m_position = hits->fn_8002735C()->hit->GetPoint();
         delete hits;
         return true;
     }
@@ -707,7 +707,7 @@ bool BlackDoomCtrlUnit_Boomerang::Update(float arg) {
     CollisionResultList *hits = fn_80021FE4(ProbeWorldSingleton::Instance(), &segment, 1, 6, 0, 0);
     if (hits != 0) {
         UnkProbeHit_8001E9BC *hit = hits->fn_8002735C()->hit;
-        m_position = *fn_8001E9BC(hit);
+        m_position = hit->GetPoint();
         boost::shared_ptr<EffectElement> effect =
             Effect::PJS::EffectManagerPJS::Instance()
                 ->Create(boost::shared_ptr<EffectLaunchInfo>(m_blackDoomParam->field_0x6C), 0x16)
@@ -718,7 +718,7 @@ bool BlackDoomCtrlUnit_Boomerang::Update(float arg) {
         }
         fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x8039, &m_position, 0, 1);
 
-        Vector3 axis(Cross(-m_velocity.Normalized(), *fn_8001E9C4(hit)));
+        Vector3 axis(Cross(-m_velocity.Normalized(), hit->GetFaceNormal()));
         Matrix34 rotation(lbl_805E0720);
         rotation.RotateY(2.0f * std::asin(axis.Length()));
         m_velocity = rotation.TransformDirection(-m_velocity);

@@ -137,12 +137,12 @@ static bool fn_801BFFD8(Vehicle::TVehicleBase *vehicle, u32 mask, Vector3 *posit
             float pushCount = 0.0f;
 
             for (UnkProbeIterator_80027374 iterator = hits->fn_8001EE04();
-                 iterator != hits->fn_8001EDEC(); fn_80027374(&iterator, 0)) {
+                 iterator != hits->fn_8001EDEC(); iterator++) {
                 CollisionResult *node = *iterator;
                 UnkProbeHit_8001E9BC *probeHit = node->hit;
-                Vector3 normal(*fn_800266D4(probeHit));
+                Vector3 normal(probeHit->GetNormal());
                 /* Copied but not used afterwards, as in the original (0x801C0190). */
-                Vector3 hitVector(*fn_8001E9C4(probeHit));
+                Vector3 hitVector(probeHit->GetFaceNormal());
 
                 float remainingAlong = Dot(normal, remaining);
                 if (remainingAlong <= 0.0f) {
@@ -172,8 +172,8 @@ static bool fn_801BFFD8(Vehicle::TVehicleBase *vehicle, u32 mask, Vector3 *posit
                 }
 
                 sphere.m_center += normal * s_hitSeparation;
-                if (fn_80099080(probeHit) == 1) {
-                    Vector3 offset = sphere.m_center - *fn_8001E9BC(probeHit);
+                if (probeHit->fn_80099080() == 1) {
+                    Vector3 offset = sphere.m_center - probeHit->GetPoint();
                     float offsetAlong = Dot(offset, normal);
 
                     if (offsetAlong >= 0.0f &&
@@ -187,7 +187,7 @@ static bool fn_801BFFD8(Vehicle::TVehicleBase *vehicle, u32 mask, Vector3 *posit
                 }
 
                 maxHits--;
-                boost::shared_ptr<CharaColliBase> colli = fn_800587A0(&node->target).lock();
+                boost::shared_ptr<CharaColliBase> colli = node->GetTarget().lock();
                 boost::weak_ptr<CharInfo> owner;
                 if (colli) {
                     /* The cast is not tested (see the function comment). */
@@ -251,16 +251,16 @@ static float fn_801BFDD0(Vehicle::TVehicleBase *vehicle, Vector3 *hitPoint, Vect
     CollisionResultList *hits = fn_80021FE4(world, segment, 3, arg5, IsProbeTarget, &context);
     if (hits != 0) {
         hit = hits->fn_8002735C()->hit;
-        float distance = fn_80097D0C(hit);
+        float distance = hit->GetDistance();
 
         if (distance <= 0.0f) {
             distance = -1.0f;
         } else {
             if (hitPoint != 0) {
-                *hitPoint = *fn_8001E9BC(hit);
+                *hitPoint = hit->GetPoint();
             }
             if (hitNormal != 0) {
-                *hitNormal = *fn_800266D4(hit);
+                *hitNormal = hit->GetNormal();
             }
         }
         delete hits;

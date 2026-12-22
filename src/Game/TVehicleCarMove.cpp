@@ -1787,12 +1787,12 @@ static bool fn_801B9CA8(TVehicleBase *vehicle, u32 mask, Vector3 *position, Vect
             float pushCount = 0.0f;
 
             for (UnkProbeIterator_80027374 iterator = hits->fn_8001EE04();
-                 iterator != hits->fn_8001EDEC(); fn_80027374(&iterator, 0)) {
+                 iterator != hits->fn_8001EDEC(); iterator++) {
                 CollisionResult *node = *iterator;
                 probeHit = node->hit;
 
                 if (!node->fn_800F8E88() && node->field_0xC->field_0x14 == 1) {
-                    boost::weak_ptr<CharaColliBase> target(fn_800587A0(&node->target));
+                    boost::weak_ptr<CharaColliBase> target(node->GetTarget());
                     boost::shared_ptr<CharaColliBase> colli(target.lock());
 
                     if (colli) {
@@ -1816,7 +1816,7 @@ static bool fn_801B9CA8(TVehicleBase *vehicle, u32 mask, Vector3 *position, Vect
                     }
                 }
 
-                Vector3 normal(*fn_800266D4(probeHit));
+                Vector3 normal(probeHit->GetNormal());
 
                 if (ground != 0) {
                     if (Dot(normal, Vector3(0.0f, 1.0f, 0.0f)) >= 0.5f &&
@@ -1824,7 +1824,7 @@ static bool fn_801B9CA8(TVehicleBase *vehicle, u32 mask, Vector3 *position, Vect
                         groundFound = true;
                         groundSum += normal;
                         if (hitPoint != 0) {
-                            *hitPoint = *fn_8001E9BC(probeHit);
+                            *hitPoint = probeHit->GetPoint();
                         }
                     } else {
                         steep = true;
@@ -1858,8 +1858,8 @@ static bool fn_801B9CA8(TVehicleBase *vehicle, u32 mask, Vector3 *position, Vect
                 }
 
                 sphere.m_center += normal * s_hitSeparation;
-                if (fn_80099080(probeHit) == 1) {
-                    Vector3 offset = sphere.m_center - *fn_8001E9BC(probeHit);
+                if (probeHit->fn_80099080() == 1) {
+                    Vector3 offset = sphere.m_center - probeHit->GetPoint();
                     float offsetAlong = Dot(offset, normal);
 
                     if (offsetAlong >= 0.0f &&
@@ -1872,7 +1872,7 @@ static bool fn_801B9CA8(TVehicleBase *vehicle, u32 mask, Vector3 *position, Vect
                     }
                 }
 
-                boost::shared_ptr<CharaColliBase> colli = fn_800587A0(&node->target).lock();
+                boost::shared_ptr<CharaColliBase> colli = node->GetTarget().lock();
                 boost::weak_ptr<CharInfo> owner;
                 if (colli) {
                     boost::shared_ptr<CharaColliBaseCharInfo> info =
@@ -1962,7 +1962,7 @@ bool TVehicleCarMove::fn_801B995C(Line segment, Vector3 *point, u32 *kind) {
     CollisionResult *node = fn_80021E24(world, &segment, 3, 1, IsProbeTarget, &context);
     if (node != 0) {
         if (node->hit != 0) {
-            *point = *fn_8001E9BC(node->hit);
+            *point = node->hit->GetPoint();
             *kind = node->field_0xC->flags >> 28;
         }
         delete node;

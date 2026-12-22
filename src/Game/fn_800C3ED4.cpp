@@ -231,14 +231,14 @@ void fn_800C76C0(UnkWorld_80021B08 *world, u32 count) {
 void fn_800C74F8(UnkWorld_80021B08 *world, CollisionResultList *hits, CollisionResult *node) {
     UnkProbeIterator_80027374 it = hits->fn_8001EE04();
     UnkProbeIterator_80027374 next;
-    boost::shared_ptr<CharaColliBase> object = fn_800587A0(&node->target).lock();
+    boost::shared_ptr<CharaColliBase> object = node->GetTarget().lock();
     if (!object) {
         return;
     }
     for (; it != hits->fn_8001EDEC(); it = next) {
         next = it;
-        fn_80027374(&next, 0);
-        boost::shared_ptr<CharaColliBase> target = fn_800587A0(&it.node->target).lock();
+        next++;
+        boost::shared_ptr<CharaColliBase> target = it.node->GetTarget().lock();
         if (!target) {
             hits->fn_80026AAC(it);
             continue;
@@ -260,8 +260,8 @@ void fn_800C73F0(UnkWorld_80021B08 *world, CollisionResultList *hits, CharaColli
     UnkProbeIterator_80027374 next;
     for (; it != hits->fn_8001EDEC(); it = next) {
         next = it;
-        fn_80027374(&next, 0);
-        boost::shared_ptr<CharaColliBase> target = fn_800587A0(&it.node->target).lock();
+        next++;
+        boost::shared_ptr<CharaColliBase> target = it.node->GetTarget().lock();
         if (!target) {
             hits->fn_80026AAC(it);
             continue;
@@ -346,10 +346,10 @@ void fn_800C6C80(UnkWorld_80021B08 *world) {
                     bool held = false;
                     for (hit = hits->fn_8001EE04(); hit != hits->fn_8001EDEC(); hit = hitNext) {
                         hitNext = hit;
-                        fn_80027374(&hitNext, 0);
+                        hitNext++;
                         CollisionResult *node = *hit;
                         boost::shared_ptr<CharaColliBase> holder =
-                            fn_800587A0(&node->target).lock();
+                            node->GetTarget().lock();
                         if (!holder) {
                             hits->fn_80026AAC(hit);
                             continue;
@@ -422,7 +422,7 @@ Vector3 fn_800C6BF8(UnkWorld_80021B08 *world, const CollisionResult *node) {
         return lbl_805E07A0;
     }
     if (node->hit != 0) {
-        return *fn_8001E9BC(node->hit);
+        return node->hit->GetPoint();
     }
     if (node->field_0xC != 0) {
         return node->field_0xC->field_0x4;
@@ -435,7 +435,7 @@ Vector3 fn_800C6B84(UnkWorld_80021B08 *world, const CollisionResult *node) {
         return lbl_805E07A0;
     }
     if (node->hit != 0) {
-        return *fn_800266D4(node->hit);
+        return node->hit->GetNormal();
     }
     return Vector3(0.0f, 1.0f, 0.0f);
 }
@@ -445,8 +445,8 @@ CollisionResult *fn_800C6AA0(UnkWorld_80021B08 *world, CharaColliBase *probe,
     CollisionResultList &hits = probe->hits;
     UnkProbeIterator_80027374 it;
     it = hits.fn_8001EE04();
-    for (; it != hits.fn_8001EDEC(); fn_80027374(&it, 0)) {
-        boost::shared_ptr<CharaColliBase> target(fn_800587A0(&it.node->target));
+    for (; it != hits.fn_8001EDEC(); it++) {
+        boost::shared_ptr<CharaColliBase> target(it.node->GetTarget());
         if (!target) {
             continue;
         }
@@ -703,7 +703,7 @@ CollisionResult *fn_800C5938(UnkWorld_80021B08 *world, const Line *segment, u32 
                     nearestRange = range;
                     nearest = target.lock();
                     nearestInfo = info;
-                    ray.end = info.field_0x0;
+                    ray.end = info.m_point;
                     /* A hit at the start: nothing nearer can follow in this group. */
                     if (ray.start == ray.end) {
                         break;
@@ -820,8 +820,9 @@ CollisionResultList *fn_800C4DE0(UnkWorld_80021B08 *world, const UnkSphere_80021
      * kept. A first result that already holds a type 1 hit starts that mode. */
     bool stationary = false;
     if (hits != 0 && withHit) {
-        UnkProbeHit_8001E9BC *firstHit = hits->fn_8001EE04()->hit;
-        if (firstHit != 0 && fn_80099080(firstHit) == 1) {
+        UnkProbeIterator_80027374 first(hits->fn_8001EE04());
+        UnkProbeHit_8001E9BC *firstHit = (*first)->hit;
+        if (firstHit != 0 && firstHit->fn_80099080() == 1) {
             stationary = true;
         }
     }
@@ -852,11 +853,11 @@ CollisionResultList *fn_800C4DE0(UnkWorld_80021B08 *world, const UnkSphere_80021
                 bool found = false;
                 UnkProbeIterator_80027374 hit;
                 hit = previous->fn_8001EE04();
-                for (; hit != previous->fn_8001EDEC(); fn_80027374(&hit, 0)) {
-                    if (fn_800587A0(&hit.node->target).expired()) {
+                for (; hit != previous->fn_8001EDEC(); hit++) {
+                    if (hit.node->GetTarget().expired()) {
                         continue;
                     }
-                    boost::shared_ptr<CharaColliBase> held(fn_800587A0(&hit.node->target));
+                    boost::shared_ptr<CharaColliBase> held(hit.node->GetTarget());
                     if (held.get() == probe) {
                         found = true;
                         break;
@@ -974,10 +975,10 @@ void fn_800C46DC(UnkWorld_80021B08 *world, CharaColliBase *probe) {
                 CollisionResultList *hits = &other->hits;
                 for (hit = hits->fn_8001EE04(); hit != hits->fn_8001EDEC(); hit = nextHit) {
                     nextHit = hit;
-                    fn_80027374(&nextHit, 0);
-                    if (fn_800587A0(&hit.node->target).expired()) {
+                    nextHit++;
+                    if (hit.node->GetTarget().expired()) {
                         hits->fn_80026AAC(hit);
-                    } else if (fn_800587A0(&hit.node->target).lock().get() == probe) {
+                    } else if (hit.node->GetTarget().lock().get() == probe) {
                         hits->fn_80026AAC(hit);
                     }
                 }
@@ -1039,14 +1040,14 @@ void fn_800C4190(UnkWorld_80021B08 *world, boost::weak_ptr<CharaColliAttack> att
     UnkProbeIterator_80027374 iterator;
 
     for (iterator = hits->fn_8001EE04(); iterator != hits->fn_8001EDEC();
-         fn_80027374(&iterator, 0)) {
+         iterator++) {
         fn_800C40C4(world, attack, iterator.node, payload);
     }
 }
 
 void fn_800C40C4(UnkWorld_80021B08 *world, boost::weak_ptr<CharaColliAttack> attack,
                  CollisionResult *node, void *payload) {
-    boost::shared_ptr<CharaColliBase> target = fn_800587A0(&node->target).lock();
+    boost::shared_ptr<CharaColliBase> target = node->GetTarget().lock();
     CharaColliBase *object = target.get();
     if (object == 0) {
         return;
@@ -1058,7 +1059,7 @@ void fn_800C40C4(UnkWorld_80021B08 *world, boost::weak_ptr<CharaColliAttack> att
 }
 
 bool fn_800C3ED4(UnkWorld_80021B08 *world, CollisionResult *node) {
-    boost::weak_ptr<CharaColliBase> target = fn_800587A0(&node->target);
+    boost::weak_ptr<CharaColliBase> target = node->GetTarget();
     if (!target.expired()) {
         boost::shared_ptr<CharaColliBase> probe(target);
         if (probe) {

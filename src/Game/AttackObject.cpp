@@ -91,11 +91,11 @@ int AttackObject::fn_80198DD8() {
     CollisionResult *node = fn_80021E24(world, &segment, 1, 6, 0, 0);
 
     if (node != 0) {
-        /* The hit is read before fn_80026588 is called, as in the original (USA (GUPE8P)
+        /* The hit is read before GetRangeFlags is called, as in the original (USA (GUPE8P)
          * 0x80198E30). */
         UnkProbeHit_8001E9BC *hit = node->hit;
 
-        result = fn_80190FF8(hit, fn_80026588(node));
+        result = fn_80190FF8(hit, node->GetRangeFlags());
         delete node;
     }
     return result;

@@ -78,11 +78,6 @@ static bool HomingProbeFilter(const UnkProbeFilterRecord *record) {
     return (record->flags & 0x000C0018) == 0;
 }
 
-extern "C" boost::weak_ptr<CharaColliBase>
-fn_800587A0(const boost::weak_ptr<CharaColliBase> *source) {
-    return *source;
-}
-
 static UnkResult_80051B58 fn_800582AC(int arg0,
                                       const boost::shared_ptr<Weapon::LockonTarget> &lockonTarget,
                                       const Vector3 *start, const Vector3 *end,
@@ -103,16 +98,16 @@ static UnkResult_80051B58 fn_800582AC(int arg0,
                 if (hits != 0) {
                     UnkResult_80051B58 result(false);
                     for (UnkProbeIterator_80027374 it(hits->fn_8001EE04());
-                         it != hits->fn_8001EDEC(); fn_80027374(&it, 0)) {
+                         it != hits->fn_8001EDEC(); it++) {
                         CollisionResult *node = *it;
                         hit = node->hit;
-                        result.field_0x0 = *fn_8001E9BC(hit);
-                        result.field_0xC = *fn_800266D4(hit);
+                        result.field_0x0 = hit->GetPoint();
+                        result.field_0xC = hit->GetNormal();
                         result.field_0x18 = *end - *start;
-                        result.field_0x2C = fn_80026588(node) & 0x0FFFFFFF;
-                        result.field_0x30 = fn_80026588(node) >> 28;
+                        result.field_0x2C = node->GetRangeFlags() & 0x0FFFFFFF;
+                        result.field_0x30 = node->GetRangeFlags() >> 28;
                         boost::shared_ptr<CharaColliBase> colliBase(
-                            fn_800587A0(&node->target).lock());
+                            node->GetTarget().lock());
                         boost::shared_ptr<CharInfo> hitOwner;
                         if (colliBase.get() != 0) {
                             boost::shared_ptr<CharaColliBaseCharInfo> colliInfo(

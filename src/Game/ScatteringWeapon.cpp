@@ -177,9 +177,9 @@ void ClipToSurface(Vector3 *position, Vector3 *velocity, const Vector3 &origin) 
         fn_80021FE4(ProbeWorldSingleton::Instance(), &segment, 1, 1, IsScatterTarget, 0);
     if (hits != 0) {
         hit = hits->fn_8002735C()->hit;
-        *position = *fn_8001E9BC(hit);
-        Vector3 normal(*fn_800266D4(hit));
-        *position += *fn_800266D4(hit) * fn_8005AE20(0.1f);
+        *position = hit->GetPoint();
+        Vector3 normal(hit->GetNormal());
+        *position += hit->GetNormal() * fn_8005AE20(0.1f);
         if (Dot(*velocity, normal) < 0.0f) {
             *velocity -= normal * (2.0f * Dot(normal, *velocity));
         }

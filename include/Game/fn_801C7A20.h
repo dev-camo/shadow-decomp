@@ -27,13 +27,12 @@ extern "C" {
  * fn_801C7A20, with dir the direction from first to the mode's start point normalised by
  * Vector3::Normalized (the zero vector when the two points are too close), tests with fn_801C7C70
  * the segment from first to the start point plus dir * margin. When that returns null it returns 0.
- * Otherwise, with near = the node's hit vector (fn_8001E9BC) - dir * margin and k = |near - first|
- * / |start point - first| (the division has no zero check), it takes c = second + (first - second)
- * * k, normalises c minus the mode's end point in place (Vector3::Normalize) and sets the new start
- * point to c plus that direction times |near - first|. It tests the segment from near to the new
- * start point with fn_801C7C70, replaces the new start point with the hit vector of the node it
- * returns, if any, passes the new start point and the mode's end point to fn_8000A5D4 and returns
- * 1. */
+ * Otherwise, with near = the node's hit point - dir * margin and k = |near - first| / |start point
+ * - first| (the division has no zero check), it takes c = second + (first - second) * k, normalises
+ * c minus the mode's end point in place (Vector3::Normalize) and sets the new start point to c plus
+ * that direction times |near - first|. It tests the segment from near to the new start point with
+ * fn_801C7C70, replaces the new start point with the hit vector of the node it returns, if any,
+ * passes the new start point and the mode's end point to fn_8000A5D4 and returns 1. */
 bool fn_801C7A20(SonicteamUSA::System::Camera::CameraMode *mode, const Vector3 *first,
                  const Vector3 *second, float margin);
 SonicteamUSA::System::Collision::CollisionResult *fn_801C7C70(const Vector3 *from,

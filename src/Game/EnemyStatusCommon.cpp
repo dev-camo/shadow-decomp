@@ -96,13 +96,13 @@ void EnemyStatusCommon::fn_801A8258(EnemyColliDetectArgs &args) {
         UnkProbeHit_8001E9BC *hit;
         CollisionResultList *hits = args.m_hits;
         for (UnkProbeIterator_80027374 iterator = hits->fn_8001EE04();
-             iterator != hits->fn_8001EDEC(); fn_80027398(&iterator)) {
+             iterator != hits->fn_8001EDEC(); ++iterator) {
             hit = iterator.node->hit;
-            if (hit != 0 && fn_80026588(iterator.node) != 0 &&
-                !(fn_80026588(iterator.node) & 0x40000) &&
-                !(fn_80026588(iterator.node) & 0x100000)) {
-                Vector3 push(*fn_8001E9C4(hit));
-                push *= -fn_8001E9E8(&hit->field_0xC);
+            if (hit != 0 && iterator.node->GetRangeFlags() != 0 &&
+                !(iterator.node->GetRangeFlags() & 0x40000) &&
+                !(iterator.node->GetRangeFlags() & 0x100000)) {
+                Vector3 push(hit->GetFaceNormal());
+                push *= -hit->m_info.GetSeparation();
                 push.y = 0.0f;
                 *fn_80181F0C(m_enemy) += push;
             }

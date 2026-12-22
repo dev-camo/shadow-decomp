@@ -533,15 +533,15 @@ void BkLarva::fn_8018A92C() {
         static int s_count = 0;
         s_count = 0;
         float total = 0.0f;
-        for (; it != hits->fn_8001EDEC(); fn_80027398(&it)) {
+        for (; it != hits->fn_8001EDEC(); ++it) {
             UnkProbeHit_8001E9BC *hit = it.node->hit;
-            if (hit == 0 || fn_80026588(it.node) == 0 || (fn_80026588(it.node) & 0x140000) != 0) {
+            if (hit == 0 || it.node->GetRangeFlags() == 0 || (it.node->GetRangeFlags() & 0x140000) != 0) {
                 continue;
             }
-            Vector3 direction = *fn_8001E9C4(hit);
+            Vector3 direction = hit->GetFaceNormal();
             direction = m_generator->field_0xFC * direction;
             direction.y = 0.0f;
-            float depth = hit->field_0xC.field_0x10;
+            float depth = hit->m_info.GetSeparation();
             direction *= -depth;
             direction = m_generator->m_matrix * direction;
             total += depth;

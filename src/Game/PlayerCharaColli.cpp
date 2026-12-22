@@ -105,10 +105,6 @@ static bool FilterCallback(const UnkProbeFilterRecord *record) {
 
 } // namespace
 
-extern "C" int fn_80099080(UnkProbeHit_8001E9BC *hit) {
-    return hit->field_0xC.field_0x34;
-}
-
 namespace {
 
 static bool SweepSphere(Vector3 *outNormal, u32 normalMask, u32 includeMask, u32 excludeMask,
@@ -166,12 +162,12 @@ static bool SweepSphere(Vector3 *outNormal, u32 normalMask, u32 includeMask, u32
             pushSum.z = 0.0f;
             float pushCount = 0.0f;
             for (UnkProbeIterator_80027374 it(hits->fn_8001EE04()); it != hits->fn_8001EDEC();
-                 fn_80027374(&it, 0)) {
+                 it++) {
                 CollisionResult *node = it.node;
                 hit = node->hit;
                 bool stopped = false;
-                Vector3 hitNormal(*fn_800266D4(hit));
-                Vector3 hitFaceNormal(*fn_8001E9C4(hit));
+                Vector3 hitNormal(hit->GetNormal());
+                Vector3 hitFaceNormal(hit->GetFaceNormal());
                 float dot = Dot(hitNormal, slideMotion);
                 if (dot <= 0.0f) {
                     slideMotion -= dot * hitNormal;
@@ -193,8 +189,8 @@ static bool SweepSphere(Vector3 *outNormal, u32 normalMask, u32 includeMask, u32
                     }
                 }
                 sphere.m_center += hitNormal * s_depeneMargin;
-                if (fn_80099080(hit) == 1) {
-                    Vector3 diff(sphere.m_center - *fn_8001E9BC(hit));
+                if (hit->fn_80099080() == 1) {
+                    Vector3 diff(sphere.m_center - hit->GetPoint());
                     float proj = Dot(diff, hitNormal);
                     float targetDist = sphere.m_radius + s_depeneMargin;
                     if (proj >= 0.0f && diff.LengthSquared() < targetDist * targetDist) {
@@ -204,7 +200,7 @@ static bool SweepSphere(Vector3 *outNormal, u32 normalMask, u32 includeMask, u32
                         pushCount += 1.0f;
                     }
                 }
-                u32 attr = fn_80026588(node) & 0x0FFFFFFF;
+                u32 attr = node->GetRangeFlags() & 0x0FFFFFFF;
                 if (!stopped && (attr & normalMask) != 0 &&
                     Dot(hitFaceNormal, player->field_0x1C8) >= 0.17364818f) {
                     *outNormal += hitFaceNormal;
@@ -224,7 +220,7 @@ static bool SweepSphere(Vector3 *outNormal, u32 normalMask, u32 includeMask, u32
                     player->field_0xA4.Set(4);
                 }
 
-                boost::shared_ptr<CharaColliBase> colliBase = fn_800587A0(&node->target).lock();
+                boost::shared_ptr<CharaColliBase> colliBase = node->GetTarget().lock();
                 boost::weak_ptr<CharInfo> hitCharInfo;
                 if (colliBase) {
                     boost::shared_ptr<CharaColliBaseCharInfo> colliCharInfo =
@@ -232,7 +228,7 @@ static bool SweepSphere(Vector3 *outNormal, u32 normalMask, u32 includeMask, u32
                     hitCharInfo = fn_800586EC(colliCharInfo.get());
                 }
                 if (outMoveRecord != NULL && !hitCharInfo.expired()) {
-                    fn_80333354(outMoveRecord, hitCharInfo, fn_800587A0(&node->target),
+                    fn_80333354(outMoveRecord, hitCharInfo, node->GetTarget(),
                                 node->field_0xC);
                 }
                 if (player->field_0x68) {
@@ -339,31 +335,31 @@ static Vector3 ResolveOverlap(const boost::shared_ptr<Player::PlayerBase> &playe
             fn_80021CA4(world, &sphere, 1, 2, FilterCallback, &filter, &extraHits);
         if (hits != NULL) {
             UnkProbeHit_8001E9BC *hit = hits->fn_8002735C()->hit;
-            if (fn_80097D0C(hit) < radius) {
-                pos = *fn_8001E9BC(hit) + *fn_800266D4(hit) * pushRadius;
+            if (hit->GetDistance() < radius) {
+                pos = hit->GetPoint() + hit->GetNormal() * pushRadius;
                 delete hits;
-                fn_80026A40(&extraHits);
+                extraHits.Clear();
                 continue;
             }
             delete hits;
         }
         bool done = true;
         for (UnkProbeIterator_80027374 it(extraHits.fn_8001EE04()); it != extraHits.fn_8001EDEC();
-             fn_80027374(&it, 0)) {
+             it++) {
             UnkProbeHit_8001E9BC *hit = it.node->hit;
             Line seg;
             seg.start = pos;
-            seg.end = *fn_8001E9BC(hit);
+            seg.end = hit->GetPoint();
             CollisionResult *ray = fn_80021E24(world, &seg, 1, 2, FilterCallback, &filter);
             if (ray != NULL) {
                 delete ray;
             } else {
-                pos = *fn_8001E9BC(hit) + *fn_800266D4(hit) * pushRadius;
+                pos = hit->GetPoint() + hit->GetNormal() * pushRadius;
                 done = false;
                 break;
             }
         }
-        fn_80026A40(&extraHits);
+        extraHits.Clear();
         if (done) {
             break;
         }
@@ -421,10 +417,6 @@ extern "C" bool fn_80097EB0(Vector3 *outPos, Vector3 *outNormal,
     return false;
 }
 
-extern "C" float fn_80097D0C(UnkProbeHit_8001E9BC *hit) {
-    return hit->field_0xC.field_0xC;
-}
-
 extern "C" float fn_800979E8(const boost::shared_ptr<Player::PlayerBase> &player, Vector3 *outPoint,
                              Vector3 *outNormal, boost::weak_ptr<CharaColliBaseCharInfo> *outColli,
                              u32 *outAttr, u32 *outKind, const Line *segment,
@@ -445,28 +437,28 @@ extern "C" float fn_800979E8(const boost::shared_ptr<Player::PlayerBase> &player
         fn_80021E24(ProbeWorldSingleton::Instance(), segment, 3, mode, FilterCallback, &filter);
     if (result != NULL) {
         hit = result->hit;
-        float dist = fn_80097D0C(hit);
+        float dist = hit->GetDistance();
         if (dist <= 0.0f) {
             dist = -1.0f;
         } else {
             if (outPoint != NULL) {
-                *outPoint = *fn_8001E9BC(hit);
+                *outPoint = hit->GetPoint();
             }
             if (outNormal != NULL) {
-                *outNormal = *fn_800266D4(hit);
+                *outNormal = hit->GetNormal();
             }
             if (outColli != NULL) {
                 outColli->reset();
-                boost::shared_ptr<CharaColliBase> base = fn_800587A0(&result->target).lock();
+                boost::shared_ptr<CharaColliBase> base = result->GetTarget().lock();
                 if (base) {
                     *outColli = boost::dynamic_pointer_cast<CharaColliBaseCharInfo>(base);
                 }
             }
             if (outAttr != NULL) {
-                *outAttr = fn_80026588(result) & 0x0FFFFFFF;
+                *outAttr = result->GetRangeFlags() & 0x0FFFFFFF;
             }
             if (outKind != NULL) {
-                *outKind = fn_80026588(result) >> 28;
+                *outKind = result->GetRangeFlags() >> 28;
             }
         }
         delete result;
@@ -623,8 +615,8 @@ extern "C" bool fn_80097050(const Vector3 *position) {
     CollisionResultList *hits = fn_80021CA4(probeWorld, &sphere, 2, 0, NULL, NULL, NULL);
     if (hits != NULL) {
         for (UnkProbeIterator_80027374 it(hits->fn_8001EE04()); it != hits->fn_8001EDEC();
-             fn_80027374(&it, 0)) {
-            boost::shared_ptr<CharaColliBase> base = fn_800587A0(&it.node->target).lock();
+             it++) {
+            boost::shared_ptr<CharaColliBase> base = it.node->GetTarget().lock();
             if (base) {
                 boost::shared_ptr<CharInfo> info =
                     fn_800C4568(colliWorld, boost::weak_ptr<CharaColliBase>(base)).lock();
@@ -813,8 +805,8 @@ void PlayerCharaColliImpl::fn_80096008() {
         field_0x8.reset();
 
         for (UnkProbeIterator_80027374 it(hitList->fn_8001EE04()); it != hitList->fn_8001EDEC();
-             fn_80027374(&it, 0)) {
-            boost::weak_ptr<CharaColliBase> colliWeak = fn_800587A0(&it.node->target);
+             it++) {
+            boost::weak_ptr<CharaColliBase> colliWeak = it.node->GetTarget();
             boost::shared_ptr<CharInfo> info = fn_800C4568(world, colliWeak).lock();
             if (info && !m_player->field_0x254->fn_80095EC4(info)) {
                 switch (info->GetField0x50()) {

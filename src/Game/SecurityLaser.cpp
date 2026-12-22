@@ -307,7 +307,7 @@ void SetSecurityLaser::UpdateBeam() {
                                                 IsNotOwnColli, colli.get());
 
             if (node != 0) {
-                Vector3 hitPosition = *fn_8001E9BC(node->hit);
+                Vector3 hitPosition = node->hit->GetPoint();
                 const Vector3 &difference = start - hitPosition;
                 m_beamLength = difference.Length();
                 end = hitPosition;

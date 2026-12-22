@@ -225,9 +225,9 @@ void CityLaser::Update(float dt) {
                                  position);
 
                     for (UnkProbeIterator_80027374 iterator(hits->fn_8001EE04());
-                         iterator != hits->fn_8001EDEC(); fn_80027374(&iterator, 0)) {
+                         iterator != hits->fn_8001EDEC(); iterator++) {
                         boost::shared_ptr<CharaColliBase> target =
-                            fn_800587A0(&iterator.node->target).lock();
+                            iterator.node->GetTarget().lock();
 
                         if (target.get() != 0) {
                             std::vector<boost::weak_ptr<CharaColliBase> >::iterator known;

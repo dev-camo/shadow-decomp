@@ -28,16 +28,16 @@ unsigned int fn_801A609C(const Vector3 *position, float *height, Vector3 *normal
     unsigned int result = 0;
     if (hits != 0 && hits->Size() > 0) {
         for (UnkProbeIterator_80027374 it(hits->fn_8001EE04()); it != hits->fn_8001EDEC();
-             fn_80027398(&it)) {
+             ++it) {
             hit = it.node->hit;
-            if (hit != 0 && fn_8001E9F0(hit) != 3) {
+            if (hit != 0 && hit->GetKind() != 3) {
                 if (height != 0) {
-                    *height = fn_8001E9BC(hit)->y;
+                    *height = hit->GetPoint().y;
                 }
                 if (normal != 0) {
-                    *normal = *fn_8001E9C4(hit);
+                    *normal = hit->GetFaceNormal();
                 }
-                result = fn_80026588(it.node);
+                result = it.node->GetRangeFlags();
                 break;
             }
         }
@@ -63,10 +63,10 @@ void Unk801A5E50::fn_801A5EA8(const Vector3 &position) {
     if (hits != 0) {
         fn_8001E9F8(hits);
         for (UnkProbeIterator_80027374 it(hits->fn_8001EE04()); it != hits->fn_8001EDEC();
-             fn_80027398(&it)) {
+             ++it) {
             hit = it.node->hit;
             if (hit != 0) {
-                Vector3 normal = *fn_8001E9C4(hit);
+                Vector3 normal = hit->GetFaceNormal();
                 if (normal.y < 0.5f) {
                     Vector3 displacement =
                         fn_8001E858(world, hit, &m_sphere.m_center, m_sphere.m_radius);

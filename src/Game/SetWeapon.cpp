@@ -296,7 +296,7 @@ extern "C" void fn_8011E938(int type, const Vector3 *position, UnkRotation3 *rot
 
     if (hit != 0) {
         if (hit->hit != 0) {
-            ground = *fn_8001E9BC(hit->hit);
+            ground = hit->hit->GetPoint();
         }
         delete hit;
     }
