@@ -285,6 +285,12 @@ template <class T> class __vector_val : private __vector_imp<void *, allocator<v
     }
 };
 
+#ifndef __MWERKS__
+/* A 64-bit host's pointers are larger than its floats, so other compilers store the floats
+ * themselves. */
+template <> class __vector_val<float> : public __vector_imp<float, allocator<float> > {};
+#endif
+
 /* Assignment loops for elements that are objects (and, for __vector_imp's erase, void pointers).
  * The game has an out-of-line copy of each wrapper and of each loop for objects, the wrapper
  * calling the loop; for void pointers the loop has no inline call and is expanded into the wrapper
@@ -822,8 +828,8 @@ template <class T> struct __vector_val_default_allocator<allocator<T>, T> {
 };
 
 template <class Allocator> class vector<float, Allocator> : private __vector_val<float> {
-    typedef
-        typename __vector_val_default_allocator<Allocator, float>::type default_allocator_only;
+    typedef typename __vector_val_default_allocator<Allocator, float>::type
+        default_allocator_only;
     typedef __vector_val<float> base;
 
   public:
