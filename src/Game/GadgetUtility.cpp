@@ -242,8 +242,8 @@ bool WatcherImpl::Check(const boost::weak_ptr<CharInfo> &target) {
 Watcher::Watcher() : m_impl(new WatcherImpl()) {}
 
 /* Matching workaround: #pragma auto_inline on on Watcher::~Watcher keeps
- * boost::checked_delete<Watcher> out of line under -inline noauto (same pattern as
- * AirWingCamera.cpp and PlayerShadowTarget.cpp). Revisit if a cleaner inline trigger is found. */
+ * boost::checked_delete<Watcher> out of line under -inline noauto. Revisit when this file leaves
+ * cflags_game_noauto. */
 #pragma auto_inline on
 Watcher::~Watcher() {}
 #pragma auto_inline reset

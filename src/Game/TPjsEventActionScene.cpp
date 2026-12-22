@@ -191,9 +191,6 @@ bool TPjsEventActionScene::fn_80171378() {
     return true;
 }
 
-/* Matching workaround: fn_801716EC expands this function inline while it also has its
- * out-of-line copy; auto_inline lets the compiler inline it (as for fn_8016F7F4). */
-#pragma auto_inline on
 void fn_801712F4(TPjsEventActionScene *scene, bool visible) {
     if (visible != scene->field_0x69) {
         scene->field_0x1040.fn_80172064(visible);
@@ -206,7 +203,6 @@ void fn_801712F4(TPjsEventActionScene *scene, bool visible) {
         scene->field_0x69 = visible;
     }
 }
-#pragma auto_inline reset
 
 void TPjsEventActionScene::Update(float dt) {
     if (field_0x60 == 7) {

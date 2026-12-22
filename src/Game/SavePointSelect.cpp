@@ -260,12 +260,6 @@ SavePointSelectImpl::SavePointSelectImpl(int count, int currentCheckpoint) {
     fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0xE000, 0, 0);
 }
 
-/* Matching workaround: auto_inline around this destructor. The original keeps checked_delete<T>
- * out of line and emits this destructor at its definition; with the stock GC/2.7 compiler and
- * -inline noauto that needs auto_inline here. A tooling constraint, not a claim about the original
- * source; revisit if a destructor called from checked_delete turns out to be inlined in the
- * original. */
-#pragma auto_inline on
 SavePointSelectImpl::~SavePointSelectImpl() {
     if (m_shadow != 0) {
         m_shadow->RemoveAllScenes();
@@ -285,7 +279,6 @@ SavePointSelectImpl::~SavePointSelectImpl() {
         m_box = 0;
     }
 }
-#pragma auto_inline reset
 
 void SavePointSelectImpl::Update(float dt) {
     if (m_box != 0) {

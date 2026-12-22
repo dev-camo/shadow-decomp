@@ -29,13 +29,7 @@ Phase::Impl::Impl() {
     lbl_8057D6A0.field_0x144 = -2;
 }
 
-/* Matching workaround: #pragma auto_inline on/reset around Impl::~Impl() keeps
- * boost::checked_delete<Impl> out of line under -inline noauto (without it,
- * scoped_ptr<Impl>::~scoped_ptr expands checked_delete<Impl> inline). Revisit if a cleaner
- * inline trigger is found. */
-#pragma auto_inline on
 Phase::Impl::~Impl() {}
-#pragma auto_inline reset
 
 bool Phase::Impl::UnkSlot1() {
     switch (m_stage->UnkSlot1()) {

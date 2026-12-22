@@ -59,13 +59,7 @@ UnkPlayerShadowTargetImpl_800B7538::UnkPlayerShadowTargetImpl_800B7538()
     m_aimRotation = lbl_805E07B8;
 }
 
-/* Matching workaround: #pragma auto_inline on keeps boost::checked_delete<UnkPlayerShadowTargetImpl_800B7538>
- * out of line in scoped_ptr::~scoped_ptr under -inline noauto (same pattern as
- * PlayerShadowMotionHand.cpp and PlayerShadowMotionEye.cpp). Revisit if a cleaner inline trigger
- * is found. */
-#pragma auto_inline on
 UnkPlayerShadowTargetImpl_800B7538::~UnkPlayerShadowTargetImpl_800B7538() {}
-#pragma auto_inline reset
 
 void UnkPlayerShadowTargetImpl_800B7538::Init(PlayerTarget *parent,
                                               const boost::shared_ptr<PlayerBase> &owner) {

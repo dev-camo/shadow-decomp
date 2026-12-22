@@ -7,8 +7,8 @@
  * remaining function is register-only:
  * - UnkSlot1 (USA 0x8006B090, 244 bytes, 98.93%): r30/r31 swap between the archive pointer and the
  *   array-allocation entry count.
- * Raw section sizes as emitted (original in brackets; all three regions): .text 0x48EC (0x25F0; 187
- * vs 72 functions, adding 115 weak copies from Chao::CSD::CProject, std::string,
+ * Raw section sizes as emitted (original in brackets; all three regions): .text 0x4A4C (0x25F0; 189
+ * vs 72 functions, adding 117 weak copies from Chao::CSD::CProject, std::string,
  * UnkManagerSingleton_80013BC4 and Resource that the link discards), .ctors 0x4 (0x4), .rodata
  * 0x2E4 (0x88; extra weak RTTI/template strings), .data 0x16C (0x80; extra weak vtables), .bss
  * 0x70 (0x18; extra weak singleton/destructor records), .sdata 0x50 (0x10; extra weak RTTI

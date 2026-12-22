@@ -137,15 +137,9 @@ CHECK_SIZEOF(AttackImpl, 0x34);
 
 AttackImpl::AttackImpl(const boost::shared_ptr<PlayerBase> &player) : m_player(player) {}
 
-/* Matching workaround: pragma auto_inline on around AttackImpl::~AttackImpl keeps
- * boost::checked_delete<AttackImpl> out of line in boost::scoped_ptr<AttackImpl>::~scoped_ptr
- * under -inline noauto (without it, ~scoped_ptr expands checked_delete inline; same pattern as
- * PlayerManage.cpp, PlayerBarrier.cpp and PlayerPath.cpp). */
-#pragma auto_inline on
 AttackImpl::~AttackImpl() {
     DestroyCollision();
 }
-#pragma auto_inline reset
 
 void AttackImpl::Update() {
     UpdateTransform();

@@ -65,8 +65,7 @@ extern "C" void fn_801738C4(TPjsEventActionManager *manager) {
 
 /* Matching workaround: the original has fn_80173ED0 both out of line and inlined into
  * fn_80173FA8, which this file's flags (-inline noauto) give only with auto-inlining switched on
- * for these two functions, as in TestEffLocusMultiVtx.cpp and PlayerCharaColli.cpp. Revisit if
- * the unit's real inlining flags are established. */
+ * for these two functions. Revisit when this file leaves cflags_game_noauto. */
 #pragma auto_inline on
 /* Swaps the script loaded from the big-endian file into the byte order the code reads (the
  * GameCube's own, so this reverses what a little-endian tool wrote; behaviour from the body). */

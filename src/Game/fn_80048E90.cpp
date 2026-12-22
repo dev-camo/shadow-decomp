@@ -2,13 +2,12 @@
  * copies of the debug listener's functions (USA (GUPE8P) 0x80048E90..0x8004924C; original file
  * name unknown). fn_80051850 passes each command here before its own cases.
  *
- * Compiled with -inline auto,level=1,deferred, like Game/fn_80050BA0.cpp: the compiler expands
- * the static helpers into fn_80048E90 except InitializeApplication, which stays out of line
- * because it calls the inline fn_80049108 (at level 1 a function that calls an inline function
- * is not expanded). The two expanded helpers are still emitted after the other functions, and the
- * link drops them. The E3 2005 prototype (G9SJ8P) has the same handler at 0x8005F93C with
- * InitializeApplication, fn_80049108 and the listener's construction expanded into it.
- * Definitions are in reverse address order (deferred inlining emits functions last-defined
+ * The compiler expands the static helpers into fn_80048E90 except InitializeApplication, which
+ * stays out of line because it calls the inline fn_80049108 (at level 1 a function that calls an
+ * inline function is not expanded). The two expanded helpers are still emitted after the other
+ * functions, and the link drops them. The E3 2005 prototype (G9SJ8P) has the same handler at
+ * 0x8005F93C with InitializeApplication, fn_80049108 and the listener's construction expanded into
+ * it. Definitions are in reverse address order (deferred inlining emits functions last-defined
  * first). */
 #include "Game/fn_80048E90.h"
 #include "Game/DefaultDebugListener.h"

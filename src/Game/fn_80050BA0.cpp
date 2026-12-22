@@ -2,11 +2,10 @@
  * (GUPJ8P) and Europe (GUPP8P) 0x80050BF8..0x80050FA8; original file name unknown). Definitions
  * are in reverse address order (deferred inlining emits functions last-defined first).
  *
- * Compiled with -inline auto,level=1,deferred, like Game/fn_80048E90.cpp. In Japan and Europe,
- * fn_80050C40 (enter critical region) and fn_80050BF8 (leave critical region) are defined after
- * fn_80050BA0, so deferred compilation emits fn_80050BF8 and its .rodata warning string before
- * fn_80050C40 and its wait string, expands both into fn_80050DFC/fn_80050E64, and keeps
- * fn_80050DFC/fn_80050E64 out of line at level 1 while USA expands them into
+ * In Japan and Europe, fn_80050C40 (enter critical region) and fn_80050BF8 (leave critical region)
+ * are defined after fn_80050BA0, so deferred compilation emits fn_80050BF8 and its .rodata warning
+ * string before fn_80050C40 and its wait string, expands both into fn_80050DFC/fn_80050E64, and
+ * keeps fn_80050DFC/fn_80050E64 out of line at level 1 while USA expands them into
  * fn_80050C44/fn_80050D7C. */
 #ifndef VERSION_GUPE8P
 #include <critical_regions.h>

@@ -232,18 +232,10 @@ UnkStageCameraImpl_801CBB30::UnkStageCameraImpl_801CBB30(int index)
       m_slot(index), m_timer(0.0f), m_state(0), m_flags(0), m_flags2(0), m_currentTrigger(0),
       m_entry(), m_requests(), m_modeTriggers(), m_noModeTriggers() {}
 
-/* Matching workaround: auto_inline around this destructor. The original keeps
- * checked_delete<UnkStageCameraImpl_801CBB30> out of line (0x801C9784, called from scoped_ptr's
- * destructor at 0x801C9738) and emits this destructor at its definition; with the stock GC/2.7
- * compiler and -inline noauto that needs auto_inline here. A tooling constraint, not a claim about
- * the original source; revisit if a destructor called from checked_delete turns out to be inlined
- * in the original. */
-#pragma auto_inline on
 UnkStageCameraImpl_801CBB30::~UnkStageCameraImpl_801CBB30() {
     Clear();
     UnkFollowerManagerSingleton_80099954::Instance()->RemoveStageCameraManager(m_owner);
 }
-#pragma auto_inline reset
 
 void UnkStageCameraImpl_801CBB30::fn_801CB894() {
     if (m_state != 3) {

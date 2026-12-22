@@ -172,11 +172,10 @@ void ElecCube::Create(UnkGadgetOwner_800C9CD0 *owner) {
     new ElecCube(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), owner);
 }
 
-/* Matching workaround: MWCC compiles these definitions in reverse order and expands each at
- * both call sites with automatic inlining. The linker drops the separate copies. Writing them
- * as explicit inline members or defining them before their callers changes the order of all nine
- * float literals and the 38 loads that refer to them. Revisit if the original file or the
- * compiler's inlining settings become available. */
+/* Picks the next target rotation, for the constructor and UpdateRotation (name inferred). The
+ * compiler expands it there; the North American Xbox release has it as a function of its own
+ * (0x1FAE40). Its place here is inferred from the order of the file's nine float literals, which
+ * starts with those of this function and the next one. */
 void ElecCube::PickNextRotation() {
     m_rotationTo.x = fn_8040EC80(0.1f * -lbl_805FAD38, 0.1f * lbl_805FAD38);
     m_rotationTo.y = fn_8040EC80(0.1f * -lbl_805FAD38, 0.1f * lbl_805FAD38);
@@ -197,6 +196,10 @@ void ElecCube::PickNextRotation() {
     m_rotationTo.z += m_rotationFrom.z;
 }
 
+/* Matching workaround: an inferred function (name included); its two callers have it expanded in
+ * every release, and none has a copy. That it is a function, here, shows in the place of its float
+ * literals, in front of those of the functions above it. Revisit if a build with a copy turns
+ * up. */
 void ElecCube::ApplyScale() {
     m_model->fn_801617D0(0, -2, 70.0f * m_scale, 1.0f, 1.0f);
 }

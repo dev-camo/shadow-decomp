@@ -809,12 +809,6 @@ void Phase::phaseImpl::fn_80340D10() {
 
 Phase::Phase() : m_impl(new phaseImpl()) {}
 
-/* Matching workaround: #pragma auto_inline on/reset around phaseImpl::~phaseImpl() keeps
- * boost::checked_delete<phaseImpl> out of line (USA 0x80340C54) under -inline noauto, with the
- * destructor's body in it as in the game, as in Game/AdvRealMemoryCheck.cpp. Without it the file
- * has no checked_delete<phaseImpl> and scoped_ptr<phaseImpl>::~scoped_ptr (USA 0x80340C08) differs.
- * Revisit if a cleaner inline trigger is found. */
-#pragma auto_inline on
 Phase::phaseImpl::~phaseImpl() {
     if (m_head != NULL) {
         Node *node = m_head;
@@ -825,7 +819,6 @@ Phase::phaseImpl::~phaseImpl() {
         }
     }
 }
-#pragma auto_inline reset
 
 Phase::~Phase() {}
 

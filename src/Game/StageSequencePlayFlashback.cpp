@@ -37,15 +37,9 @@ Phase::Impl::Impl() : m_isCancelling(false) {
     BuildQueue();
 }
 
-/* Matching workaround: #pragma auto_inline on/reset around Impl::~Impl() keeps
- * boost::checked_delete<Impl> out of line under -inline noauto (without it,
- * scoped_ptr<Impl>::~scoped_ptr expands checked_delete<Impl> inline). Revisit if a cleaner
- * inline trigger is found. */
-#pragma auto_inline on
 Phase::Impl::~Impl() {
     lbl_8057D6A0.field_0xCC.field_0x5A = 0;
 }
-#pragma auto_inline reset
 
 bool Phase::Impl::UnkSlot1() {
     if (m_stage.get() != 0 && m_stage->UnkSlot1() == 1) {

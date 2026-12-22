@@ -158,11 +158,6 @@ UnkDiablonModel_802DB4D0::UnkDiablonModel_802DB4D0(const boost::shared_ptr<Diabl
     PlayMotion(0, 0.0f);
 }
 
-/* Matching workaround: auto_inline around this destructor keeps
- * boost::checked_delete<UnkDiablonModel_802DB4D0> out of line in scoped_ptr's destructor under
- * -inline noauto (same pattern as DiablonExecuter.cpp and UnkModel_8022F058.cpp). Revisit if a
- * cleaner inline trigger is found. */
-#pragma auto_inline on
 UnkDiablonModel_802DB4D0::~UnkDiablonModel_802DB4D0() {
     fn_802DABEC();
     if (m_anim != 0) {
@@ -182,7 +177,6 @@ UnkDiablonModel_802DB4D0::~UnkDiablonModel_802DB4D0() {
         m_clump = 0;
     }
 }
-#pragma auto_inline reset
 
 /* index is not checked: it must be in [0, m_nodeCount). */
 Matrix34 *UnkDiablonModel_802DB4D0::GetNodeMatrix(int index) {

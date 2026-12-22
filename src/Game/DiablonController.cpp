@@ -33,16 +33,7 @@ Controller::Impl::Impl(const boost::shared_ptr<Diablon> &diablon) : m_diablon(di
     RegisterDesires();
 }
 
-/* Matching workaround: auto_inline around this destructor. The original keeps
- * boost::checked_delete<Impl> out of line (USA (GUPE8P) 0x802D5A9C, called from
- * boost::scoped_ptr<Impl>::~scoped_ptr at 0x802D5A50) and emits Controller::Impl::~Impl at its
- * definition; with GC/2.7 -inline noauto that needs auto_inline here: without it, checked_delete
- * is expanded into ~scoped_ptr and has no out-of-line copy (measured). A tooling constraint, not
- * a claim about the original source; revisit if another compiler configuration reproduces this
- * without the pragma. */
-#pragma auto_inline on
 Controller::Impl::~Impl() {}
-#pragma auto_inline reset
 
 void Controller::Impl::RegisterDesires() {
     fn_80337328(&m_desires, 0, fn_8031C074(m_diablon));

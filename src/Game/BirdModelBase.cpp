@@ -79,10 +79,9 @@ BirdModelBase::Impl::Impl(BirdBase *owner, const UnkModelDesc_804CD5E4 *desc)
     m_substate = 0;
 }
 
-/* Matching workaround: #pragma auto_inline on keeps boost::checked_delete<BirdModelBase::Impl>
- * out of line in scoped_ptr::~scoped_ptr under -inline noauto (same pattern as AirWingCamera.cpp,
- * PlayerShadowMotionHand.cpp and PlayerShadowTarget.cpp). Revisit if a cleaner inline trigger is
- * found. */
+/* Matching workaround: #pragma auto_inline on keeps boost::checked_delete<BirdModelBase::Impl> out
+ * of line in scoped_ptr::~scoped_ptr under -inline noauto. Revisit when this file leaves
+ * cflags_game_noauto. */
 #pragma auto_inline on
 BirdModelBase::Impl::~Impl() {
     DestroyModel();

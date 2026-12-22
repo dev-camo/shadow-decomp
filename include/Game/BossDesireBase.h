@@ -24,10 +24,10 @@ class DesireBase {
      * fn_802E7C7C at 0x802E7CEC, fn_802E8774 at 0x802E87C8, and Boss::Diablon::Desire::Move::Update
      * at 0x8031C440) all call boost::shared_ptr<Diablon>::operator->() out of line before loading
      * m_value and m_params' fill time, dividing dt by fill time, adding, and storing to m_value;
-     * under GC/2.7 -inline noauto that out-of-line operator-> call occurs when the argument is
-     * passed to an inline statement-level helper rather than a direct += expression.
-     * Matching workaround: the helper exists for that call (revisit if a Diablon desire shows
-     * the real accessor). */
+     * at the game's inline depth of 1 that out-of-line operator-> call occurs when the argument is
+     * passed to an inline statement-level helper rather than a direct += expression. Matching
+     * workaround: the helper exists for that call (revisit if a Diablon desire shows the real
+     * accessor). */
     void AddValue(float delta) {
         m_value += delta;
     }

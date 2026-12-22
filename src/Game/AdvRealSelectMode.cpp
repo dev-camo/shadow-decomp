@@ -116,8 +116,8 @@ Phase::phaseImpl::phaseImpl()
     field_0x20->fn_801ABDB8();
 }
 
-/* Matching workaround: #pragma auto_inline on/reset as in Game/AdvRealMovie.cpp keeps
- * boost::checked_delete<phaseImpl> out of line. */
+/* Matching workaround: #pragma auto_inline on/reset keeps boost::checked_delete<phaseImpl> out of
+ * line under -inline noauto. Revisit when this file leaves cflags_game_noauto. */
 #pragma auto_inline on
 Phase::phaseImpl::~phaseImpl() {}
 #pragma auto_inline reset

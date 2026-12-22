@@ -100,14 +100,7 @@ Icon::Icon(ManagerUnit *unit, int type, int index) : m_unit(unit), m_type(type),
     m_layer->m_drawCallback = RenderDrawCallback(boost::bind(&Icon::Draw, this, _1));
 }
 
-/* Matching workaround: auto_inline around the two destructors, the form used for checked_delete
- * chains. The original keeps checked_delete<ItemIcon::Icon> and
- * checked_delete<ItemIcon::ManagerUnit> (USA (GUPE8P) 0x80345828 and 0x8034539C) out of line and
- * has them call these destructors; without the pragma checked_delete is expanded into the
- * deleters' operator() (measured). Revisit with the destructor pragma decision. */
-#pragma auto_inline on
 Icon::~Icon() {}
-#pragma auto_inline reset
 
 /* Draws the icon as a 48-unit textured quad, 372 units below the top of its player's screen and
  * with the row about centred on the screen (26 units per icon against a 50-unit spacing), fading
@@ -161,11 +154,9 @@ ManagerUnit::ManagerUnit(int player) : m_player(player) {
     m_icons.reserve(16);
 }
 
-#pragma auto_inline on
 ManagerUnit::~ManagerUnit() {
     fn_80345564();
 }
-#pragma auto_inline reset
 
 /* Counts the timer down by dt (not while lbl_805EE1DC pauses the game) while the game state's
  * field_0x8 is 3, 5 or 9, and clears the row when it runs out or in any other state. Does

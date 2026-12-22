@@ -54,17 +54,11 @@ UnkEffectState_8034F620::UnkEffectState_8034F620(const boost::shared_ptr<TVehicl
     m_matrix = 0;
 }
 
-/* Matching workaround: #pragma auto_inline on/reset around the state's destructor keeps
- * boost::checked_delete<UnkEffectState_8034F620> out of line (USA (GUPE8P) 0x8034F36C), as in
- * Game/AdvRealSynopsis.cpp. Without it scoped_ptr's destructor (0x8034F320) takes the call in place
- * and the file loses checked_delete. Revisit if a cleaner inline trigger is found. */
-#pragma auto_inline on
 UnkEffectState_8034F620::~UnkEffectState_8034F620() {
     if (!m_effect.expired()) {
         m_effect.lock()->RequestStop();
     }
 }
-#pragma auto_inline reset
 
 void UnkEffectState_8034F620::Update() {
     UpdateEffect();

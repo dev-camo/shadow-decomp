@@ -141,13 +141,6 @@ EggPawnBase::EggPawnBase() : EnemyWalker(ENEMY_EGG_PAWN), field_0x2E0(0) {
     field_0x2F1 = false;
 }
 
-/* Matching workaround: auto_inline around this destructor. The original's EggPawn destructor calls
- * EnemyTemplate's, which calls this one. With the stock GC/2.7 compiler and -inline noauto,
- * EggPawn's expands EnemyTemplate's (61 words against 36) unless auto_inline is on here. Defining
- * this destructor inline gives the same code but moves it out of the original's function order. A
- * tooling constraint, not a claim about the original source; revisit if the original's inline
- * settings for this file are established. */
-#pragma auto_inline on
 EggPawnBase::~EggPawnBase() {
     if (!field_0x2E4.expired()) {
         field_0x2E4.lock()->fn_801A7478();
@@ -158,7 +151,6 @@ EggPawnBase::~EggPawnBase() {
         field_0x2E0 = 0;
     }
 }
-#pragma auto_inline reset
 
 int EggPawnBase::fn_80191A58() {
     int value;
@@ -305,15 +297,9 @@ int EggPawnBase::fn_8017C8C4() {
     return m_setData.appearType;
 }
 
-/* Matching workaround: auto_inline lets fn_8019B3A0 expand this getter, which EggPawnAI calls out
- * of line. The original's fn_8019B3A0 loads the weapon type before it builds the owner temporaries
- * and reads the weapon kind table after them; with a direct read of the member, or a call, it does
- * not. Revisit if the original's inlining settings are found. */
-#pragma auto_inline on
 int EggPawnBase::fn_8017C8BC() {
     return m_setData.weaponType;
 }
-#pragma auto_inline reset
 
 bool EggPawnBase::fn_8017C8B4() {
     return field_0x270;

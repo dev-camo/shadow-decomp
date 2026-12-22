@@ -27,6 +27,7 @@ class phaseImpl {
     ~phaseImpl();
     void CollectMovieFiles();
     void Draw(RednerDrawArgs &args);
+    void DrawMovieStat(const char *label, s32 value, int row); /* name inferred */
     bool Update();
     void Finish() {
         m_isFinished = true;
@@ -72,8 +73,6 @@ inline bool IsPadDown(u32 bits) {
     return false;
 }
 
-static void DrawMovieStat(const char *label, s32 value, int row);
-
 } // namespace
 
 phaseImpl::phaseImpl() : m_isFinished(false), m_state(0) {
@@ -83,13 +82,7 @@ phaseImpl::phaseImpl() : m_isFinished(false), m_state(0) {
         boost::function1<void, RednerDrawArgs &>(boost::bind(&phaseImpl::Draw, this, _1));
 }
 
-/* Matching workaround: auto_inline on around phaseImpl::~phaseImpl keeps
- * boost::checked_delete<phaseImpl> out of line in boost::scoped_ptr<phaseImpl>::~scoped_ptr
- * under -inline noauto (USA 0x8032FE0C; same pattern as StageSequencePlayHard.cpp). Revisit if a
- * cleaner inline trigger is found. */
-#pragma auto_inline on
 phaseImpl::~phaseImpl() {}
-#pragma auto_inline reset
 
 bool phaseImpl::Update() {
     if (m_isFinished) {
@@ -166,23 +159,15 @@ void phaseImpl::Draw(RednerDrawArgs & /* args */) {
     }
 }
 
-namespace {
-
-/* Matching workaround: non-inline static DrawMovieStat defined between Draw and CollectMovieFiles
- * under auto_inline on emits "%16s\t%d" into .sdata2 at +0x0C (after CollectMovieFiles's "." and
- * ".sfd" and before Draw case 0's "* %s" and "  %s") while still auto-inlining all 16 calls into
- * Draw case 1 (leaving DrawMovieStat dead-stripped by the linker). Without this, inline
- * DrawMovieStat places "%16s\t%d" at +0x1C after "  %s". Revisit if a cleaner source structure
- * reproduces the +0x0C .sdata2 literal order without auto_inline. */
-#pragma auto_inline on
-static void DrawMovieStat(const char *label, s32 value, int row) {
+/* Draws one line of statistics. The compiler expands all 16 calls in Draw; the North American Xbox
+ * release has it as a function of its own (0x23A7F0), which gets the object. Its place here is
+ * inferred from .sdata2: "%16s\t%d" (+0x0C) stands between the strings of CollectMovieFiles ("."
+ * and ".sfd") and those of Draw ("* %s", "  %s"). */
+void phaseImpl::DrawMovieStat(const char *label, s32 value, int row) {
     char buf[64];
     std::sprintf(buf, "%16s\t%d", label, value);
     fn_80051400(lbl_805EE170, buf, 40, row, 1);
 }
-#pragma auto_inline reset
-
-} // namespace
 
 void phaseImpl::CollectMovieFiles() {
     UnkDirEntry_80044EAC *entries;

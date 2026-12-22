@@ -425,12 +425,11 @@ template <class Key, class Value, class Compare, class Allocator> class __tree {
      * the out-of-line members in reverse order in a number of units. Declaring __destroy after
      * clear and before find puts its group after the comparisons in csdTexList (USA (GUPE8P)
      * 0x803625B0) and before clear in ElecBar (0x80152F0C). An inline definition emits it
-     * after the tree destructor and moves the CScene type names in GiHPGaugeEnemy. The files
-     * retaining __destroy use automatic inlining to expand one level of recursion. The copy
-     * at 0x803625B0 has four recursive calls in 240 bytes, versus two in 104 without it.
-     * Other files still emit 104- or 112-byte copies that the linker discards. Whether the
-     * original expanded those too is unknown. Revisit with the original MSL declarations
-     * or settings. */
+     * after the tree destructor and moves the CScene type names in GiHPGaugeEnemy. All
+     * 25 copies in the image have one level of the recursion expanded, which automatic inlining
+     * does: the copy at 0x803625B0 has four recursive calls in 240 bytes, versus two in 104
+     * without it. Files that are still built with -inline noauto emit 104- or 112-byte copies,
+     * which the linker discards. Revisit with the original MSL declarations. */
     pair<iterator, bool> insert(const Value &v);
     void erase(iterator position);
     void clear();

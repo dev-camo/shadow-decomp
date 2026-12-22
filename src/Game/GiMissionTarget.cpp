@@ -116,11 +116,6 @@ GiMissionTargetImpl::GiMissionTargetImpl(int mission, int upsideDown) {
     }
 }
 
-/* Matching workaround: auto_inline around this destructor. The original keeps checked_delete<T>
- * out of line and emits this destructor at its definition; with -inline noauto that needs
- * auto_inline here. Revisit if a destructor called from checked_delete turns out to be inlined in
- * the original. */
-#pragma auto_inline on
 GiMissionTargetImpl::~GiMissionTargetImpl() {
     if (m_model != 0) {
         RpWorld *world = fn_8046256C(m_model);
@@ -135,7 +130,6 @@ GiMissionTargetImpl::~GiMissionTargetImpl() {
         }
     }
 }
-#pragma auto_inline reset
 
 void GiMissionTargetImpl::OnDraw(RednerDrawArgs &args) {
     if (lbl_8057D6A0.field_0x148.field_0x0[0] && m_visible &&
@@ -187,12 +181,7 @@ void GiMissionTargetImpl::OnDraw(RednerDrawArgs &args) {
 GiMissionTarget::GiMissionTarget(int mission, int upsideDown)
     : m_impl(new GiMissionTargetImpl(mission, upsideDown)) {}
 
-/* Matching workaround: auto_inline around this destructor, as for the implementation's: the
- * shared_ptr counter's dispose deletes the target through checked_deleter and
- * checked_delete<GiMissionTarget>, which the original keeps out of line. */
-#pragma auto_inline on
 GiMissionTarget::~GiMissionTarget() {}
-#pragma auto_inline reset
 
 extern "C" u8 fn_802B4548(GiMissionTarget *object) {
     return fn_802B4490(object)->m_visible;

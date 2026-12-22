@@ -376,5 +376,5 @@ bool folderStoryRoute::fn_800BADF0() {
 /* Matching workaround: enable automatic inlining for the deferred templates. The tree cleanup
  * at USA (GUPE8P) 0x800BBDF4 expands one recursive level (252 bytes, 112 without it). Enabling
  * it for the whole file grows fn_800BB7A4 from 632 to 688 bytes.
- * Revisit when the original MSL settings are known. */
+ * Revisit when this file leaves cflags_game_noauto. */
 #pragma auto_inline on

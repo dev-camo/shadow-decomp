@@ -155,16 +155,7 @@ UnkEffBeltObject_802DE6E8::UnkEffBeltObject_802DE6E8(int pointCount,
                                                      float width)
     : m_color(color), m_width(width), m_points(pointCount), m_stopping(false), m_visible(true) {}
 
-/* Matching workaround: auto_inline around this destructor. The original keeps checked_delete<T>
- * out of line (USA (GUPE8P) 0x802DDDF8, called by scoped_ptr's destructor at 0x802DDDCC) and
- * emits this destructor at its definition; with the stock GC/2.7 compiler and -inline noauto
- * that needs auto_inline here. A tooling constraint, not a claim about the original source;
- * revisit if another compiler build reproduces this without the pragma. The destructor is
- * defined out of line, as a global symbol: an inline definition would be emitted at its first
- * use, after checked_delete, away from the original's position. */
-#pragma auto_inline on
 UnkEffBeltObject_802DE6E8::~UnkEffBeltObject_802DE6E8() {}
-#pragma auto_inline reset
 
 void UnkEffBeltObject_802DE6E8::AddPoint(const Vector3 &position) {
     Vector3 direction;

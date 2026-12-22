@@ -101,11 +101,7 @@ UnkManagerImpl_8027AC84::UnkManagerImpl_8027AC84() {
 
 UnkManager_80078C88::UnkManager_80078C88() : m_impl(new UnkManagerImpl_8027AC84()) {}
 
-/* Matching workaround: #pragma auto_inline on/reset keeps boost::checked_delete out of line
- * under GC/2.7 -inline noauto (same pattern as SetGenerator::Manager::~Manager). */
-#pragma auto_inline on
 UnkManager_80078C88::~UnkManager_80078C88() {}
-#pragma auto_inline reset
 
 /* Preconditions: m_impl must be non-null and index must be in 0..19. */
 int UnkManager_80078C88::GetResourceKey(int index) {

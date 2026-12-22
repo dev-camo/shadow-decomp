@@ -115,19 +115,12 @@ UnkCollisionEffectState_80344650::UnkCollisionEffectState_80344650() {
 #endif
 }
 
-/* Matching workaround: auto_inline around this destructor, the form used for checked_delete
- * chains. The original keeps checked_delete<UnkCollisionEffectState_80344650> (USA (GUPE8P)
- * 0x803445E4) out of line and has it call this destructor; without the pragma checked_delete is
- * expanded into ~scoped_ptr (0x80344598) and both differ (measured). Revisit with the destructor
- * pragma decision. */
-#pragma auto_inline on
 UnkCollisionEffectState_80344650::~UnkCollisionEffectState_80344650() {
     if (!m_effect.expired()) {
         boost::shared_ptr<EffectElement> effect = m_effect.lock();
         effect->RequestStop();
     }
 }
-#pragma auto_inline reset
 
 /* Stops the effect when no request came since the last call; otherwise sets the effect's time
  * scale to dt divided by field_0xC.field_0xC of lbl_8057D6A0 (a scaled frame time), or to 0 when

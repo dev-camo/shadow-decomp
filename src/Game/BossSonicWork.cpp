@@ -20,9 +20,8 @@ struct UnkObject_8033A8B4 {
     /* Matching workaround: the empty user-declared destructor is inferred. With it,
      * boost::checked_delete<UnkObject_8033A8B4> stays out of line in ~scoped_ptr (USA 0x8033A768,
      * called from 0x8033A73C: null check, then operator delete). An implicit destructor lets
-     * ~scoped_ptr expand checked_delete in place, and #pragma auto_inline around the work's
-     * destructor does not change that. Revisit if the object's real members or destructor are
-     * found. */
+     * ~scoped_ptr expand checked_delete in place. Revisit if the object's real members or
+     * destructor are found. */
     ~UnkObject_8033A8B4() {}
 };
 

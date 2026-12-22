@@ -26,9 +26,6 @@ void Gadget::Update(float dt) {
     }
 }
 
-/* fn_8015A858 and fn_8015A818 are expanded in place here (0x8015A898, USA) and still emitted
- * below as functions, which the BreakableOrnament gadget calls; this needs the unit's
- * -inline auto flag in configure.py. */
 bool Gadget::IsFinished() {
     if (fn_8015A858(this)) {
         Finish();

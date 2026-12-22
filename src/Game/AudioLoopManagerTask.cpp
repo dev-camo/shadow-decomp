@@ -32,20 +32,11 @@ void UnkSoundHandle_801D3DC8::fn_801D455C() {
     field_0xC.Clear();
 }
 
-/* Matching workaround: auto_inline around this constructor. The original keeps
- * CreateStatic<UnkSoundList_801D3CC8>::Create out of line (0x801D3CFC, called by the accessor
- * 0x801D3CC8) and emits this constructor at its definition (0x801D44E4). With the game's flags a
- * plain constructor lets Create expand into the accessor (one 0x6C function instead of 0x34 and
- * 0x58), and an inline constructor keeps Create out of line but emits the constructor as a weak
- * copy right after Create. auto_inline gives both. A tooling constraint, not a claim about the
- * original source; revisit if the original's inline settings for this file are found. */
-#pragma auto_inline on
 UnkSoundList_801D3CC8::UnkSoundList_801D3CC8() {
     field_0x0 = 0;
     field_0x10 = 0;
     field_0x4.clear();
 }
-#pragma auto_inline reset
 
 UnkSoundList_801D3CC8::~UnkSoundList_801D3CC8() {
     field_0x10 = 0;

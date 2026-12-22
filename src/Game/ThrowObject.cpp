@@ -148,19 +148,11 @@ ThrowObjectImpl::ThrowObjectImpl() {
     m_distance = 0.0f;
 }
 
-/* Matching workaround: auto_inline around this destructor. The original keeps checked_delete<T>
- * out of line (USA (GUPE8P) 0x8027D040, called by scoped_ptr's destructor at 0x8027CFF4) and
- * emits this destructor at its definition; with the stock GC/2.7 compiler and -inline noauto
- * that needs auto_inline here: without it checked_delete is expanded in scoped_ptr's destructor
- * and has no copy of its own (measured). A tooling constraint, not a claim about the original
- * source; revisit if another compiler build reproduces this without the pragma. */
-#pragma auto_inline on
 ThrowObjectImpl::~ThrowObjectImpl() {
     if (m_attack.get() != 0) {
         m_attack.reset();
     }
 }
-#pragma auto_inline reset
 
 void ThrowObjectImpl::Advance(float dt) {
     fn_804103E8(&m_position, &m_velocity, &m_acceleration, 0.0f, dt);

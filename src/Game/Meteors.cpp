@@ -150,14 +150,7 @@ Meteors::Meteors(Task *task, const Vector3 &position, const UnkRotation3 &rotati
     }
 }
 
-/* Matching workaround: auto_inline around this destructor. The original keeps checked_delete<T>
- * out of line and emits this destructor at its definition; with the stock GC/2.7 compiler and
- * -inline noauto that needs auto_inline here. A tooling constraint, not a claim about the original
- * source; revisit if a destructor called from checked_delete turns out to be inlined in the
- * original. */
-#pragma auto_inline on
 Meteors::~Meteors() {}
-#pragma auto_inline reset
 
 void Meteors::Update(float dt) {
     switch (m_state) {

@@ -67,18 +67,12 @@ AirWingCameraImpl::AirWingCameraImpl(const Vector3 *targetPosition,
     m_request = fn_801CED24(m_camera, 0, 2, &params, -1, 0, 0);
 }
 
-/* Matching workaround: #pragma auto_inline on keeps boost::checked_delete<AirWingCameraImpl>
- * out of line in scoped_ptr::~scoped_ptr under -inline noauto (same pattern as
- * PlayerShadowMotionHand.cpp and PlayerShadowTarget.cpp). Revisit if a cleaner inline trigger
- * is found. */
-#pragma auto_inline on
 AirWingCameraImpl::~AirWingCameraImpl() {
     fn_801CEAD4(m_request);
     if (m_camera.get() != 0) {
         fn_80009618(m_camera);
     }
 }
-#pragma auto_inline reset
 
 void AirWingCameraImpl::UpdateCamera() {
     if (m_camera.get() == 0) {

@@ -77,16 +77,9 @@ Rocket::Rocket(const boost::weak_ptr<CharInfo> &owner) : m_hangAngles(0.0f, 0.0f
     UpdateModelMatrix();
 }
 
-/* Matching workaround: auto_inline around this destructor. The original keeps checked_delete<T>
- * out of line and emits this destructor at its definition; with the stock GC/2.7 compiler and
- * -inline noauto that needs auto_inline here. A tooling constraint, not a claim about the original
- * source; revisit if a destructor called from checked_delete turns out to be inlined in the
- * original. */
-#pragma auto_inline on
 Rocket::~Rocket() {
     fn_8034DB60(field_0x68);
 }
-#pragma auto_inline reset
 
 void Rocket::Update(float dt) {
     m_flags.Reset(FLAG_TOUCHED);

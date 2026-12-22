@@ -1,13 +1,4 @@
 /* Effect::PJS::EffectTask and its 17 render/resource tasks (file name inferred from EffectTask). */
-/* Matching workaround: inline_max_size(24) keeps EffectDrawGlobalLensFlareAnotherTask's inline
- * constructor out of line at USA (GUPE8P) 0x801D2638 (right after
- * EffectDrawGlobalLensFlareTask::Update) while still inlining
- * boost::scoped_ptr<Impl>::scoped_ptr(Impl *) into EffectTask::EffectTask. Measured alternatives
- * (USA): default limit expands EffectDrawGlobalLensFlareAnotherTask's constructor into Update;
- * -inline off,deferred leaves scoped_ptr's constructor out of line; -inline auto,deferred,level=1
- * inlines 25/59 functions differently. A tooling constraint, not a claim about the original source;
- * revisit if another compiler setting reproduces both without the pragma. */
-#pragma inline_max_size(24)
 #include "Game/EffectTask.h"
 #include "Game/EffectManagerPJS.h"
 #include "Game/EffectSystem.h"
@@ -407,15 +398,7 @@ EffectTask::Impl::Impl(Task *parent, u32 poolSize) {
     fn_803566D4();
 }
 
-/* Matching workaround: auto_inline around this destructor. The original keeps
- * boost::checked_delete<EffectTask::Impl> out of line (USA (GUPE8P) 0x801D20D4, called by
- * scoped_ptr's destructor at 0x801D2088); measured without the pragma under GC/2.7 -inline noauto,
- * checked_delete<Impl> is expanded into scoped_ptr's destructor and not emitted out of line. Same
- * checked_delete-chain pattern as Game/TGiHPGaugeBoss.cpp and Game/PlayerEffect.cpp. A tooling
- * constraint, not a claim about the original source; revisit if another compiler build or global
- * inline setting reproduces this without the pragma. */
 /* Original precondition: assumes all 13 task pointers allocated by Impl::Impl are non-null. */
-#pragma auto_inline on
 EffectTask::Impl::~Impl() {
     fn_803566B0();
     m_opaqTask->Finish();
@@ -441,7 +424,6 @@ EffectTask::Impl::~Impl() {
     EffectManagerPJS::Instance()->fn_80432578();
     fn_80049B34(fn_8042A5D0()->Finish());
 }
-#pragma auto_inline reset
 
 } // namespace PJS
 } // namespace Effect

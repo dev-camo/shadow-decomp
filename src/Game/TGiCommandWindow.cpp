@@ -154,12 +154,6 @@ TGiCommandWindowImpl::TGiCommandWindowImpl() {
     }
 }
 
-/* Matching workaround: auto_inline around this destructor, as for TGiHPGaugeBossImpl. The
- * original keeps checked_delete<T> out of line and emits this destructor at its definition; with
- * the stock GC/2.7 compiler and -inline noauto that needs auto_inline here. A tooling constraint,
- * not a claim about the original source; revisit if a destructor called from checked_delete turns
- * out to be inlined in the original. */
-#pragma auto_inline on
 TGiCommandWindowImpl::~TGiCommandWindowImpl() {
     for (int i = 0; i < 2; i++) {
         if (m_projects[i] != 0) {
@@ -167,7 +161,6 @@ TGiCommandWindowImpl::~TGiCommandWindowImpl() {
         }
     }
 }
-#pragma auto_inline reset
 
 void TGiCommandWindowImpl::InitScenes(CProject *project) {
     RCPtr<CScene> scene;

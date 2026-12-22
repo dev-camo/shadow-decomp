@@ -106,8 +106,7 @@ bool UnkSoundData_801D8890::fn_801D8680(int stage, int kind) {
  * it (47 words, the original has 62); with -inline auto for the whole file, fn_801D852C also
  * expands fn_801D8498 (76 words, the original has 53). Declaring fn_801D8600 inline gives the same
  * fn_801D875C but no out-of-line copy at all, while the original keeps the copy at its address for
- * the audio manager's eight calls. Revisit when the original inline settings of this file, or an
- * inline form of fn_801D8600 that also keeps the copy, are found. */
+ * the audio manager's eight calls. Revisit when this file leaves cflags_game_noauto. */
 #pragma auto_inline on
 bool UnkSoundData_801D8890::fn_801D8600(int index) {
     if (index < 0 || index >= 8) {

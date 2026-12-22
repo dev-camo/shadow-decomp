@@ -56,11 +56,6 @@ UnkElectricObject_8028DDC0::UnkElectricObject_8028DDC0(const boost::shared_ptr<P
     m_state = 0;
 }
 
-/* Matching workaround: #pragma auto_inline on keeps
- * boost::checked_delete<UnkElectricObject_8028DDC0> out of line in scoped_ptr::~scoped_ptr under
- * -inline noauto (same pattern as AirWingCamera.cpp). Revisit if a cleaner inline trigger is
- * found. */
-#pragma auto_inline on
 UnkElectricObject_8028DDC0::~UnkElectricObject_8028DDC0() {
     fn_8028DAE8();
     m_player->field_0xA8.Reset(0x26);
@@ -68,7 +63,6 @@ UnkElectricObject_8028DDC0::~UnkElectricObject_8028DDC0() {
         m_player->field_0x230->fn_800AA58C(1.0f);
     }
 }
-#pragma auto_inline reset
 
 bool UnkElectricObject_8028DDC0::fn_8028DC64(float dt) {
     if (m_state != 2) {

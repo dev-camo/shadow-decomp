@@ -74,11 +74,6 @@ StageMovie::SubtitlePlayer::SubtitlePlayer(const char *path) : m_script(0) {
     }
 }
 
-/* Matching workaround: auto_inline on around SubtitlePlayer::~SubtitlePlayer keeps
- * boost::checked_delete<SubtitlePlayer> out of line (0x24 B at USA 0x802D2E28) instead of
- * inlining it into boost::scoped_ptr<SubtitlePlayer>::~scoped_ptr (which grows from 0x4C to
- * 0x50 B without it under -inline noauto). Revisit if a cleaner inline trigger is found. */
-#pragma auto_inline on
 StageMovie::SubtitlePlayer::~SubtitlePlayer() {
     if (m_script != 0) {
         fn_80049B34(m_script);
@@ -86,7 +81,6 @@ StageMovie::SubtitlePlayer::~SubtitlePlayer() {
     }
     fn_801FAFFC(UnkManager_80109D64::Instance());
 }
-#pragma auto_inline reset
 
 void StageMovie::SubtitlePlayer::Update(s32 prevFrame, s32 curFrame) {
     if (m_script == 0) {

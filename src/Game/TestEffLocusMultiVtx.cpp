@@ -125,14 +125,7 @@ UnkLocus_802DF0E0::UnkLocus_802DF0E0(int capacity, int pointCount, const Vector3
     m_hidden = false;
 }
 
-/* Matching workaround: auto_inline around this destructor. The original keeps checked_delete<T>
- * out of line (USA (GUPE8P) 0x802DEB1C, called by scoped_ptr's destructor at 0x802DEAF0) and
- * emits this destructor at its definition; with the stock GC/2.7 compiler and -inline noauto
- * that needs auto_inline here. A tooling constraint, not a claim about the original source;
- * revisit if another compiler build reproduces this without the pragma. */
-#pragma auto_inline on
 UnkLocus_802DF0E0::~UnkLocus_802DF0E0() {}
-#pragma auto_inline reset
 
 bool UnkLocus_802DF0E0::Update() {
     if (m_points != 0) {

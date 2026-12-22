@@ -373,12 +373,11 @@ void ElecBarSub::UpdateModelMatrix() {
     m_handle->m_probe->UnkSlot17(&offset, -2);
 }
 
-/* Matching workaround: this file and ElecCoreProgram.cpp both subtract the time spent in
- * whole cycles. The helper and its position are inferred. With automatic inlining, MWCC
- * expands it in the update and emits a separate copy that the linker drops. Its conversion
- * constant stays at 0x805F4860 in USA (GUPE8P), before 5.0f in UpdateModelMatrix.
- * Writing the expression in Update moves the constant to 0x805F4888. Revisit when the
- * original helper or settings are known. */
+/* The time since the start of the current cycle.
+ * Matching workaround: an inferred function (name included); its only caller has it expanded in
+ * every release, and none has a copy. That it is a function, here, shows in its conversion
+ * constant, which is at 0x805F4860 in USA (GUPE8P), before 5.0f in UpdateModelMatrix. Written in
+ * the caller, the constant moves to 0x805F4888. Revisit if a build with a copy turns up. */
 static float TimeInCycle(float time, float period) {
     return time - static_cast<int>(time / period) * period;
 }

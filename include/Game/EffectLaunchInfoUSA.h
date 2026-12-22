@@ -17,10 +17,9 @@ namespace Effect {
  * records of EffectLaunchInfo and EffectLaunchInfoUSA (names at 0x8050B684 and 0x8050B6A8, USA
  * (GUPE8P)) before those of the shared pointer's counter, which a unit gives when it emits weak
  * copies of these members and of the vtable; with the members declared out of line they come after
- * Launcher's (measured). Both call an inline member of EffectLaunchInfo, and under the game's
- * -inline noauto,level=1,deferred setting an inline function that calls another inline function
- * is not expanded at its call sites, so they stay out of line; 0x8002759C and 0x800275C0 are the
- * copies the linker kept. */
+ * Launcher's (measured). Both call an inline member of EffectLaunchInfo, and at the game's inline
+ * depth of 1 an inline function that calls another inline function is not expanded at its call
+ * sites, so they stay out of line; 0x8002759C and 0x800275C0 are the copies the linker kept. */
 class EffectLaunchInfoUSA : public ::Effect::System::EffectLaunchInfo {
   public:
     EffectLaunchInfoUSA(::Effect::System::UnkEffectFileData *file, ResourceOneFile *resource)

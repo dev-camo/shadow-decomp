@@ -60,17 +60,12 @@ UnkFeatherImpl_8032D4C0::UnkFeatherImpl_8032D4C0(const boost::shared_ptr<Npc> &o
     m_nodeMatrix = m_owner.get()->field_0x230->fn_800AA760(12)->field_0x0;
 }
 
-/* Matching workaround: boost::checked_delete<UnkFeatherImpl_8032D4C0> is kept out of line (USA
- * (GUPE8P) 0x8032D298) by -inline noauto only when ~UnkFeatherImpl_8032D4C0 is compiled with
- * auto_inline on, as in PlayerShadowMotionHand.cpp. Revisit if a cleaner inline trigger is found. */
-#pragma auto_inline on
 UnkFeatherImpl_8032D4C0::~UnkFeatherImpl_8032D4C0() {
     if (m_model != 0) {
         delete m_model;
         m_model = 0;
     }
 }
-#pragma auto_inline reset
 
 void UnkFeatherImpl_8032D4C0::Update(float dt) {
     UpdateModel(dt);

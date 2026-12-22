@@ -22,13 +22,7 @@ Phase::Impl::Impl()
     : m_stage(
           boost::shared_ptr<StageBase::Base>(new StageManager(lbl_80584720.field_0x08, false))) {}
 
-/* Matching workaround: #pragma auto_inline on/reset around Impl::~Impl() keeps
- * boost::checked_delete<Impl> out of line under -inline noauto (without it,
- * scoped_ptr<Impl>::~scoped_ptr expands checked_delete<Impl> inline). Revisit if a cleaner
- * inline trigger is found. */
-#pragma auto_inline on
 Phase::Impl::~Impl() {}
-#pragma auto_inline reset
 
 bool Phase::Impl::UnkSlot1() {
     if (m_stage->UnkSlot1() == 1) {

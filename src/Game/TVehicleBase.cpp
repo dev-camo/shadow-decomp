@@ -98,12 +98,7 @@ VehicleBaseImpl::VehicleBaseImpl(int type) : m_type(type), field_0x4(0.0f), fiel
     m_unit->m_handler = CharCommandHandler(boost::bind(&VehicleBaseImpl::OnCommand, this, _1));
 }
 
-/* Matching workaround: #pragma auto_inline on keeps boost::checked_delete<VehicleBaseImpl> out of
- * line in scoped_ptr::~scoped_ptr under -inline noauto (same pattern as BirdModelBase.cpp).
- * Revisit if a cleaner inline trigger is found. */
-#pragma auto_inline on
 VehicleBaseImpl::~VehicleBaseImpl() {}
-#pragma auto_inline reset
 
 void VehicleBaseImpl::fn_801B6F9C(CharCommand *command) {
     fn_801D9C0C(m_unit, command);

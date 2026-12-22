@@ -131,19 +131,12 @@ EggLastMechSlotDisp2D::Impl::Impl()
     }
 }
 
-/* Matching workaround: auto_inline around this destructor. The original keeps checked_delete<T>
- * out of line and emits this destructor at its definition; with the stock GC/2.7 compiler and
- * -inline noauto that needs auto_inline here. A tooling constraint, not a claim about the original
- * source; revisit if a destructor called from checked_delete turns out to be inlined in the
- * original. */
-#pragma auto_inline on
 EggLastMechSlotDisp2D::Impl::~Impl() {
     if (m_project != 0) {
         delete m_project;
         m_project = 0;
     }
 }
-#pragma auto_inline reset
 
 void EggLastMechSlotDisp2D::Impl::fn_8032DE1C(int choice, int kind) {
     if (m_displayLg.Get() != 0) {
@@ -224,12 +217,7 @@ void EggLastMechSlotDisp2D::Impl::fn_8032DB64(RednerDrawArgs &args) {
 
 EggLastMechSlotDisp2D::EggLastMechSlotDisp2D() : m_impl(new Impl) {}
 
-/* Matching workaround: auto_inline around this destructor, as for the implementation's: the
- * shared_ptr counter's dispose deletes the display through checked_deleter and checked_delete,
- * which the original keeps out of line. */
-#pragma auto_inline on
 EggLastMechSlotDisp2D::~EggLastMechSlotDisp2D() {}
-#pragma auto_inline reset
 
 void EggLastMechSlotDisp2D::fn_8032DA3C(int choice, int kind) {
     m_impl->fn_8032DE1C(choice, kind);
