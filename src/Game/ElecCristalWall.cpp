@@ -220,7 +220,7 @@ void ElecCristalWall::CopyFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
         Matrix34 matrix;
 
         fn_800193B8(&matrix, &m_charInfo->m_rotation, 2);
-        fn_8040B884(&matrix, 0.5f * lbl_805FAD38);
+        matrix.RotateX(0.5f * lbl_805FAD38);
         fn_800494F8(&m_charInfo->m_rotation, &matrix);
     }
     fn_800C9DBC(owner, &m_params, sizeof(m_params));
@@ -231,8 +231,8 @@ void ElecCristalWall::UpdateModelMatrix() {
     if (m_model != 0) {
         Matrix34 matrix;
 
-        fn_8040C148(&matrix, &lbl_805E0720);
-        fn_8040B59C(&matrix, m_position);
+        matrix = lbl_805E0720;
+        matrix.Translate(m_position);
         fn_8001E070(&matrix, &m_rotation, m_rotationOrder);
         fn_8001E070(&matrix, &m_charInfo->m_rotation, 2);
         m_model->fn_801633DC(&matrix);

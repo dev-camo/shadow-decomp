@@ -305,10 +305,10 @@ void TVehicleCarMove::fn_801BE8B0(float dt) {
     if (m_car->fn_801B64F8() <= 0.0f) {
         fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0x202E, 0, 0);
         if (m_car->field_0x74 != 0) {
-            Matrix34 matrix = fn_8040B034(m_bodies[0].m_position);
-            fn_8040B80C(&matrix, m_bodies[0].m_rotation.z);
-            fn_8040B884(&matrix, m_bodies[0].m_rotation.x);
-            fn_8040B848(&matrix, m_bodies[0].m_rotation.y);
+            Matrix34 matrix = Matrix34::Translation(m_bodies[0].m_position);
+            matrix.RotateZ(m_bodies[0].m_rotation.z);
+            matrix.RotateX(m_bodies[0].m_rotation.x);
+            matrix.RotateY(m_bodies[0].m_rotation.y);
             /* The vehicle's field_0x74 always holds its Vehicle::Effect task (see TVehicleBase). */
             static_cast<Effect *>(m_car->field_0x74)->fn_8034F1D0(&matrix);
         }
@@ -395,13 +395,13 @@ void TVehicleCarMove::fn_801BDFA8() {
                 partPosition.y = body->field_0x8C.field_0x10.y;
                 partPosition.z = body->field_0x8C.field_0x10.z;
                 UnkRotation3 angles(0.0f, 0.0f, 0.0f);
-                Matrix34 matrix = fn_8040B0C0(body->field_0x8C.field_0x1C.z);
-                fn_8040B884(&matrix, body->field_0x8C.field_0x1C.x);
-                fn_8040B848(&matrix, body->field_0x8C.field_0x1C.y);
-                fn_8040B59C(&matrix, Vector3(0.0f, body->field_0x4C, 0.0f));
-                fn_8040B884(&matrix, body->field_0x44);
-                fn_8040B80C(&matrix, body->field_0x48);
-                fn_8040B884(&matrix, -body->field_0x6C.field_0xC);
+                Matrix34 matrix = Matrix34::RotationZ(body->field_0x8C.field_0x1C.z);
+                matrix.RotateX(body->field_0x8C.field_0x1C.x);
+                matrix.RotateY(body->field_0x8C.field_0x1C.y);
+                matrix.Translate(Vector3(0.0f, body->field_0x4C, 0.0f));
+                matrix.RotateX(body->field_0x44);
+                matrix.RotateZ(body->field_0x48);
+                matrix.RotateX(-body->field_0x6C.field_0xC);
                 fn_800494F8(&angles, &matrix);
                 partRotation.x = angles.x;
                 partRotation.y = angles.y;
@@ -489,12 +489,12 @@ void TVehicleCarMove::fn_801BDFA8() {
         field_0x284.m_position.z = ltm->pos.z;
     }
 
-    Matrix34 matrix = fn_8040B0C0(body->field_0x8C.field_0x1C.z);
-    fn_8040B884(&matrix, body->field_0x8C.field_0x1C.x);
-    fn_8040B848(&matrix, body->field_0x8C.field_0x1C.y);
-    fn_8040B884(&matrix, body->field_0x44);
-    fn_8040B80C(&matrix, body->field_0x48);
-    fn_8040B884(&matrix, -body->field_0x6C.field_0xC);
+    Matrix34 matrix = Matrix34::RotationZ(body->field_0x8C.field_0x1C.z);
+    matrix.RotateX(body->field_0x8C.field_0x1C.x);
+    matrix.RotateY(body->field_0x8C.field_0x1C.y);
+    matrix.RotateX(body->field_0x44);
+    matrix.RotateZ(body->field_0x48);
+    matrix.RotateX(-body->field_0x6C.field_0xC);
     fn_800494F8(&field_0x284.m_rotation, &matrix);
 
     const UnkCarMoveParam_8053BAF0 *param = &s_params[m_index];
@@ -533,9 +533,9 @@ void TVehicleCarMove::fn_801BDD84(CharCommand *command) {
             m_bodies[0].m_wheels[0].field_0xC = velocity->m_velocity * lbl_805E8598;
             m_bodies[0].m_wheels[1].field_0xC = velocity->m_velocity * lbl_805E8598;
 
-            Matrix34 matrix = fn_8040B1B0(-m_bodies[0].m_rotation.x);
-            fn_8040B80C(&matrix, -m_bodies[0].m_rotation.z);
-            Vector3 local(fn_8040B618(matrix, velocity->m_velocity));
+            Matrix34 matrix = Matrix34::RotationX(-m_bodies[0].m_rotation.x);
+            matrix.RotateZ(-m_bodies[0].m_rotation.z);
+            Vector3 local(matrix.TransformDirection(velocity->m_velocity));
             UnkRotation3 angles(0.0f, 0.0f, 0.0f);
             fn_8003B9E8(fn_80016284(local), &angles.x, &angles.y);
             m_bodies[0].m_rotation.y = angles.y;
@@ -830,9 +830,9 @@ Vector3 TVehicleCarMove::fn_801BD2F4(UnkCarMoveWheel_801BF774 *wheel, const Matr
     const UnkCarMoveParam_8053BAF0 *param = &s_params[m_index];
     UnkCarMoveBody_801BF70C *body = &m_bodies[0];
     float previous = m_bodies[1].field_0x34;
-    Vector3 forward(fn_8040B618(*matrix, Vector3(0.0f, 0.0f, -1.0f)));
-    Vector3 up(fn_8040B618(*matrix, Vector3(0.0f, 1.0f, 0.0f)));
-    Vector3 right(fn_8040B618(*matrix, Vector3(1.0f, 0.0f, 0.0f)));
+    Vector3 forward(matrix->TransformDirection(Vector3(0.0f, 0.0f, -1.0f)));
+    Vector3 up(matrix->TransformDirection(Vector3(0.0f, 1.0f, 0.0f)));
+    Vector3 right(matrix->TransformDirection(Vector3(1.0f, 0.0f, 0.0f)));
     Vector3 push(lbl_805E07A0);
 
     if (fn_801B9B18(body, wheel)) {
@@ -973,18 +973,18 @@ void TVehicleCarMove::fn_801BC90C(float dt) {
         fn_801BA5A8();
     }
 
-    Matrix34 rotation = fn_8040B0C0(body->m_rotation.z);
-    fn_8040B884(&rotation, body->m_rotation.x);
-    fn_8040B848(&rotation, body->m_rotation.y);
-    Vector3 forward = fn_8040B618(rotation, Vector3(0.0f, 0.0f, -1.0f));
-    Vector3 up = fn_8040B618(rotation, Vector3(0.0f, 1.0f, 0.0f));
-    Vector3 side = fn_8040B618(rotation, Vector3(1.0f, 0.0f, 0.0f));
+    Matrix34 rotation = Matrix34::RotationZ(body->m_rotation.z);
+    rotation.RotateX(body->m_rotation.x);
+    rotation.RotateY(body->m_rotation.y);
+    Vector3 forward = rotation.TransformDirection(Vector3(0.0f, 0.0f, -1.0f));
+    Vector3 up = rotation.TransformDirection(Vector3(0.0f, 1.0f, 0.0f));
+    Vector3 side = rotation.TransformDirection(Vector3(1.0f, 0.0f, 0.0f));
     fn_801BD55C(dt);
 
-    Matrix34 inverse = fn_8040B138(-body->m_rotation.y);
-    fn_8040B884(&inverse, -body->m_rotation.x);
-    fn_8040B80C(&inverse, -body->m_rotation.z);
-    body->field_0x6C.field_0x14 = fn_8040B618(inverse, body->field_0x28);
+    Matrix34 inverse = Matrix34::RotationY(-body->m_rotation.y);
+    inverse.RotateX(-body->m_rotation.x);
+    inverse.RotateZ(-body->m_rotation.z);
+    body->field_0x6C.field_0x14 = inverse.TransformDirection(body->field_0x28);
 
     if (m_bodies[1].field_0x6C.field_0x0 > 0.0f) {
         Vector3 acceleration(lbl_805E07A0);
@@ -1024,7 +1024,7 @@ void TVehicleCarMove::fn_801BC90C(float dt) {
         fn_8000A980(body->field_0x34);
         float steering = fn_801BCE58();
         field_0x23C.field_0x4 = steering;
-        Matrix34 steered = fn_8001E044(rotation, fn_8040B138(steering));
+        Matrix34 steered = rotation * Matrix34::RotationY(steering);
         pushes[0] = fn_801BD2F4(&body->m_wheels[0], &steered);
         if (!fn_801B9B18(body, &body->m_wheels[1]) && fn_801B9B18(body, &body->m_wheels[0])) {
             AddVector(&pushes[1], pushes[0]);
@@ -1276,21 +1276,21 @@ void TVehicleCarMove::fn_801BB834(float dt) {
         up = body->field_0x1C;
     }
 
-    Matrix34 inverse = fn_8040B1B0(-angles.x);
-    fn_8040B848(&inverse, -angles.y);
-    up = fn_8040B618(inverse, up);
+    Matrix34 inverse = Matrix34::RotationX(-angles.x);
+    inverse.RotateY(-angles.y);
+    up = inverse.TransformDirection(up);
     float pitch;
     fn_8003B8F4(&up, &pitch, &angles.z);
     if (!fn_801B9B18(body, &body->m_wheels[0]) && !fn_801B9B18(body, &body->m_wheels[1])) {
         angles.z = fn_8004924C(0.0f, angles.z, 16.0f, 1.0f);
     }
 
-    Matrix34 rotation = fn_8040B138(angles.y);
-    fn_8040B884(&rotation, angles.x);
-    fn_8040B80C(&rotation, angles.z);
+    Matrix34 rotation = Matrix34::RotationY(angles.y);
+    rotation.RotateX(angles.x);
+    rotation.RotateZ(angles.z);
     fn_800493C4(&body->m_rotation, &rotation);
-    body->field_0x1C = fn_8040B618(rotation, Vector3(0.0f, 1.0f, 0.0f));
-    Vector3 forward = fn_8040B618(rotation, Vector3(0.0f, 0.0f, -1.0f));
+    body->field_0x1C = rotation.TransformDirection(Vector3(0.0f, 1.0f, 0.0f));
+    Vector3 forward = rotation.TransformDirection(Vector3(0.0f, 0.0f, -1.0f));
     body->m_position = (wheelPositions[0] + wheelPositions[1]) * 0.5f;
     AddVector(&body->m_position, fn_80016284(body->field_0x1C) * param->field_0x90);
     fn_801BA770();
@@ -1531,11 +1531,11 @@ void TVehicleCarMove::fn_801BB01C() {
         }
     }
 
-    Matrix34 matrix = fn_8040B034(m_bodies[0].m_position);
-    fn_8040B80C(&matrix, m_bodies[0].m_rotation.z);
-    fn_8040B884(&matrix, m_bodies[0].m_rotation.x);
-    fn_8040B848(&matrix, m_bodies[0].m_rotation.y);
-    Vector3 point = fn_8040B67C(matrix, offset);
+    Matrix34 matrix = Matrix34::Translation(m_bodies[0].m_position);
+    matrix.RotateZ(m_bodies[0].m_rotation.z);
+    matrix.RotateX(m_bodies[0].m_rotation.x);
+    matrix.RotateY(m_bodies[0].m_rotation.y);
+    Vector3 point = matrix * offset;
     Line segment(point + m_bodies[0].field_0x1C * param->field_0x84->y,
                  point - Vector3(0.0f, 1.0f, 0.0f));
     /* fn_801B995C writes kind whenever it returns true (see its declaration). */
@@ -1628,14 +1628,14 @@ void TVehicleCarMove::fn_801BA854(int flags, int arg4, float scaleX, float scale
 
 void TVehicleCarMove::fn_801BA770() {
     const UnkCarMoveParam_8053BAF0 *param = &s_params[m_index];
-    Matrix34 matrix = fn_8040B034(m_bodies[0].m_position);
-    fn_8040B80C(&matrix, m_bodies[0].m_rotation.z);
-    fn_8040B884(&matrix, m_bodies[0].m_rotation.x);
-    fn_8040B848(&matrix, m_bodies[0].m_rotation.y);
+    Matrix34 matrix = Matrix34::Translation(m_bodies[0].m_position);
+    matrix.RotateZ(m_bodies[0].m_rotation.z);
+    matrix.RotateX(m_bodies[0].m_rotation.x);
+    matrix.RotateY(m_bodies[0].m_rotation.y);
     m_bodies[0].m_wheels[0].field_0x0 =
-        fn_8040B67C(matrix, Vector3(0.0f, param->field_0x90, -param->field_0x94));
+        matrix * Vector3(0.0f, param->field_0x90, -param->field_0x94);
     m_bodies[0].m_wheels[1].field_0x0 =
-        fn_8040B67C(matrix, Vector3(0.0f, param->field_0x90, param->field_0x94));
+        matrix * Vector3(0.0f, param->field_0x90, param->field_0x94);
 }
 
 RwFrame *TVehicleCarMove::fn_801BA6D4(int part) const {

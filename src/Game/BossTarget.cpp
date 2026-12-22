@@ -64,7 +64,7 @@ void UnkBossTargetImpl_8017B218::Update(float arg) {
             Matrix34 matrix;
 
             fn_80016370(&matrix, &fn_80415E70(m_param->field_0x3C, record->field_0x4)->matrix);
-            fn_800CCE38((*it).get(), fn_8040B67C(matrix, *record->field_0x8));
+            fn_800CCE38((*it).get(), matrix.TransformPoint(*record->field_0x8));
             if (m_param->field_0x18 != 0 && ((*it)->m_flags & 1)) {
                 (*it)->ClearFlags(1);
             } else if (m_param->field_0x18 == 0 && !((*it)->m_flags & 1)) {

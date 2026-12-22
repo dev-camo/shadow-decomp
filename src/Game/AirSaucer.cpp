@@ -352,7 +352,7 @@ void AirSaucer::Update(float dt) {
     matrix = lbl_805E0720;
 
     Quat rotation(fn_8040CA10(&field_0x134, &field_0x124));
-    fn_8040B8C0(&matrix, &rotation);
+    matrix.Rotate(rotation);
 
     /* Keep the saucer within 50 degrees of upright. */
     Vector3 up = matrix * Vector3(0.0f, 1.0f, 0.0f);
@@ -361,12 +361,12 @@ void AirSaucer::Update(float dt) {
         float angle = std::acos(cosine);
         rotation = fn_8040C3EC(&lbl_805E0790, &rotation, DegreesToRadians(50.0f) / angle);
         matrix = lbl_805E0720;
-        fn_8040B8C0(&matrix, &rotation);
+        matrix.Rotate(rotation);
     }
 
-    fn_8040B848(&matrix, field_0x118.y);
-    fn_8040B884(&matrix, field_0x118.x);
-    fn_8040B80C(&matrix, field_0x118.z);
+    matrix.RotateY(field_0x118.y);
+    matrix.RotateX(field_0x118.x);
+    matrix.RotateZ(field_0x118.z);
     m_rotation =
         fn_8040F364(matrix * Vector3(0.0f, 0.0f, -1.0f), matrix * Vector3(0.0f, 1.0f, 0.0f));
 
@@ -489,10 +489,10 @@ void AirSaucer::fn_801B0CD4(CharaColliMoveArgs &args) {
     /* The transform from the old pose (field_0x28: position field_0x0, rotation field_0xC) to the
      * new pose (field_0xC): the rider moves and turns with the saucer. */
     Matrix34 matrix;
-    matrix = fn_8040B034(args.field_0xC.field_0x0);
+    matrix = Matrix34::Translation(args.field_0xC.field_0x0);
     matrix = fn_8040FFBC(matrix, &args.field_0xC.field_0xC, args.field_0xC.field_0x18);
     matrix = fn_8040FEBC(&matrix, &args.field_0x28.field_0xC, args.field_0x28.field_0x18);
-    fn_8040B59C(&matrix, fn_80016284(args.field_0x28.field_0x0));
+    matrix.Translate(fn_80016284(args.field_0x28.field_0x0));
 
     args.field_0x4->m_position = matrix * args.field_0x4->m_position;
     args.field_0x4->m_rotation.y += args.field_0xC.field_0xC.y - args.field_0x28.field_0xC.y;

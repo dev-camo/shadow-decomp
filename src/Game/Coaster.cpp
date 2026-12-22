@@ -550,36 +550,36 @@ void Coaster::BuildMatrices() {
     Matrix34 rotation;
     Matrix34 translation;
 
-    fn_8040C148(&m_matrix, &lbl_805E0720);
-    fn_8040B80C(&m_matrix, m_rotation.z);
-    fn_8040B884(&m_matrix, m_rotation.x);
-    fn_8040B848(&m_matrix, m_rotation.y);
+    m_matrix = lbl_805E0720;
+    m_matrix.RotateZ(m_rotation.z);
+    m_matrix.RotateX(m_rotation.x);
+    m_matrix.RotateY(m_rotation.y);
     if (s_stage->field_0x10) {
         angles.Set(0.0f, 0.0f, 0.0f);
         fn_800494F8(&angles, &m_matrix);
-        fn_8040C148(&m_matrix, &lbl_805E0720);
-        fn_8040B848(&m_matrix, angles.y);
+        m_matrix = lbl_805E0720;
+        m_matrix.RotateY(angles.y);
     }
 
-    fn_8040C148(&m_matrix2, &m_matrix);
+    m_matrix2 = m_matrix;
     if (m_reversed == 1) {
-        fn_8040B848(&m_matrix2, DegreesToRadians(180.0f));
+        m_matrix2.RotateY(DegreesToRadians(180.0f));
     }
 
     if (!fn_8000B044(m_roll)) {
         axis.Set(0.0f, 0.0f, 1.0f);
         axis = m_matrix * axis;
         fn_800498A0(&rotation, axis, m_roll);
-        m_matrix = fn_8001E044(rotation, m_matrix);
-        m_matrix2 = fn_8001E044(rotation, m_matrix2);
+        m_matrix = rotation * m_matrix;
+        m_matrix2 = rotation * m_matrix2;
     }
 
     fn_800493C4(&m_charInfo->m_rotation, &m_matrix);
 
-    fn_8040C148(&translation, &lbl_805E0720);
-    fn_8040B59C(&translation, m_charInfo->m_position);
-    m_matrix = fn_8001E044(translation, m_matrix);
-    m_matrix2 = fn_8001E044(translation, m_matrix2);
+    translation = lbl_805E0720;
+    translation.Translate(m_charInfo->m_position);
+    m_matrix = translation * m_matrix;
+    m_matrix2 = translation * m_matrix2;
 
     origin.Set(0.0f, s_stage->field_0x4, 0.0f);
     m_position = m_matrix * origin;
@@ -600,18 +600,18 @@ void Coaster::OnPathCallback(CameraUpdateEventArgs &args) {
     Vector3 end;
     Vector3 up;
 
-    fn_8040C148(&matrix, &lbl_805E0720);
-    fn_8040B80C(&matrix, m_rotation.z);
-    fn_8040B884(&matrix, m_rotation.x);
-    fn_8040B848(&matrix, m_rotation.y);
+    matrix = lbl_805E0720;
+    matrix.RotateZ(m_rotation.z);
+    matrix.RotateX(m_rotation.x);
+    matrix.RotateY(m_rotation.y);
     if (s_stage->field_0x10) {
         angles.Set(0.0f, 0.0f, 0.0f);
         fn_800494F8(&angles, &matrix);
-        fn_8040C148(&matrix, &lbl_805E0720);
-        fn_8040B848(&matrix, angles.y);
+        matrix = lbl_805E0720;
+        matrix.RotateY(angles.y);
     }
     if (m_reversed == 1) {
-        fn_8040B848(&matrix, DegreesToRadians(180.0f));
+        matrix.RotateY(DegreesToRadians(180.0f));
     }
 
     start.Set(0.0f, s_stage->field_0x4, 0.0f);
@@ -716,17 +716,17 @@ void Coaster::OnCommand(CharCommand &command) {
             strength *= lbl_8057D6A0.field_0xC.field_0x1C;
             strength *= fn_8040CF50(accelerate->m_vector);
 
-            fn_8040C148(&matrix, &lbl_805E0720);
-            fn_8040B80C(&matrix, m_rotation.z);
-            fn_8040B884(&matrix, m_rotation.x);
-            fn_8040B848(&matrix, m_rotation.y);
+            matrix = lbl_805E0720;
+            matrix.RotateZ(m_rotation.z);
+            matrix.RotateX(m_rotation.x);
+            matrix.RotateY(m_rotation.y);
             if (s_stage->field_0x10) {
                 angles.Set(0.0f, 0.0f, 0.0f);
                 fn_800494F8(&angles, &matrix);
-                fn_8040C148(&matrix, &lbl_805E0720);
-                fn_8040B848(&matrix, angles.y);
+                matrix = lbl_805E0720;
+                matrix.RotateY(angles.y);
             }
-            fn_8040BCD4(&matrix);
+            matrix.Invert();
 
             Vector3 direction = matrix * accelerate->m_vector;
             direction.y = 0.0f;

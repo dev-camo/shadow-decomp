@@ -62,16 +62,14 @@ static void fn_800FFB70(boost::shared_ptr<CharInfo> hit, void *arg) {
 
     Matrix34 matrix;
 
-    fn_8040C148(&matrix, &lbl_805E0720);
-    fn_8040B848(&matrix, panelInfo->m_rotation.y);
-    fn_8040B884(&matrix, panelInfo->m_rotation.x);
-    fn_8040B80C(&matrix, panelInfo->m_rotation.z);
+    matrix = lbl_805E0720;
+    matrix.RotateY(panelInfo->m_rotation.y);
+    matrix.RotateX(panelInfo->m_rotation.x);
+    matrix.RotateZ(panelInfo->m_rotation.z);
 
-    /* 5 units above the panel along its up direction. fn_8040B67C is called by name: the
-     * original calls it directly here (0x800FFCDC), and in AddVector's argument the inline
-     * operator* is a call of its out-of-line copy instead (measured: one word differs). */
+    /* 5 units above the panel along its up direction. */
     Vector3 position = panelInfo->m_position;
-    AddVector(&position, fn_8040B67C(matrix, Vector3(0.0f, 5.0f, 0.0f)));
+    AddVector(&position, matrix.TransformPoint(Vector3(0.0f, 5.0f, 0.0f)));
     hit->fn_801DC980(new SetPositionCommand(position, 4));
 
     float level = context->m_params->level;
@@ -160,11 +158,11 @@ void DashPanel::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
         /* Queues a debug line from the panel along its forward direction (behaviour inferred). */
         Matrix34 matrix;
 
-        fn_8040C148(&matrix, &lbl_805E0720);
-        fn_8040B59C(&matrix, m_charInfo->m_position);
-        fn_8040B848(&matrix, m_charInfo->m_rotation.y);
-        fn_8040B884(&matrix, m_charInfo->m_rotation.x);
-        fn_8040B80C(&matrix, m_charInfo->m_rotation.z);
+        matrix = lbl_805E0720;
+        matrix.Translate(m_charInfo->m_position);
+        matrix.RotateY(m_charInfo->m_rotation.y);
+        matrix.RotateX(m_charInfo->m_rotation.x);
+        matrix.RotateZ(m_charInfo->m_rotation.z);
 
         Vector3 start(0.0f, 0.0f, 0.0f);
         Vector3 end(0.0f, 0.0f, -1000000.0f);
@@ -185,11 +183,11 @@ void DashPanel::UpdateModelMatrix() {
     if (m_model.get() != 0) {
         Matrix34 matrix;
 
-        fn_8040C148(&matrix, &lbl_805E0720);
-        fn_8040B59C(&matrix, m_charInfo->m_position);
-        fn_8040B848(&matrix, m_charInfo->m_rotation.y);
-        fn_8040B884(&matrix, m_charInfo->m_rotation.x);
-        fn_8040B80C(&matrix, m_charInfo->m_rotation.z);
+        matrix = lbl_805E0720;
+        matrix.Translate(m_charInfo->m_position);
+        matrix.RotateY(m_charInfo->m_rotation.y);
+        matrix.RotateX(m_charInfo->m_rotation.x);
+        matrix.RotateZ(m_charInfo->m_rotation.z);
         m_model->fn_801633DC(&matrix);
     }
 }

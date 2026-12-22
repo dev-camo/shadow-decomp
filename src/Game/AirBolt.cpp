@@ -63,8 +63,8 @@ void AirBolt::GetPosition(Vector3 *position, UnkRotation3 *rotation) {
             *position = fn_8040FB08(matrix);
         }
         if (rotation != 0) {
-            Vector3 up(fn_8040B618(*matrix, Vector3(0.0f, 1.0f, 0.0f)));
-            Vector3 forward(fn_8040B618(*matrix, Vector3(0.0f, 0.0f, -1.0f)));
+            Vector3 up(matrix->TransformDirection(Vector3(0.0f, 1.0f, 0.0f)));
+            Vector3 forward(matrix->TransformDirection(Vector3(0.0f, 0.0f, -1.0f)));
             *rotation = fn_8040F5F4(&forward, &up, 2);
         }
     }
@@ -180,8 +180,8 @@ void AirBolt::fn_802CC464() {
 
     Vector3 position(fn_8040FB08(m_model->fn_802C8FC4(0)));
 
-    m_weaponMatrices[6] = fn_8040FFBC(fn_8040B034(position), &rotation, 2);
-    fn_8040B848(&m_weaponMatrices[6], DegreesToRadians(180.0f));
+    m_weaponMatrices[6] = fn_8040FFBC(Matrix34::Translation(position), &rotation, 2);
+    m_weaponMatrices[6].RotateY(DegreesToRadians(180.0f));
     if (m_weapon.get() != 0 && m_weapon->fn_8005F9C8() <= 0) {
         for (int i = 0; i < 6; ++i) {
             m_weaponMatrices[i] = m_weaponMatrices[6];

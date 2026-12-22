@@ -75,10 +75,10 @@ void ElecPillar::CopyFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
 
 void ElecPillar::UpdateModelMatrix() {
     if (m_model != 0) {
-        Matrix34 matrix(fn_8040B034(m_charInfo->m_position));
-        fn_8040B848(&matrix, m_charInfo->m_rotation.y);
-        fn_8040B884(&matrix, m_charInfo->m_rotation.x);
-        fn_8040B80C(&matrix, m_charInfo->m_rotation.z);
+        Matrix34 matrix(Matrix34::Translation(m_charInfo->m_position));
+        matrix.RotateY(m_charInfo->m_rotation.y);
+        matrix.RotateX(m_charInfo->m_rotation.x);
+        matrix.RotateZ(m_charInfo->m_rotation.z);
         m_model->fn_801633DC(&matrix);
     }
 }

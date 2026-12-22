@@ -504,7 +504,7 @@ void SetEggBalloon::AimAt(int first, int last) {
         matrix.values[2][2] = ltm->at.z;
         matrix.values[2][3] = ltm->pos.z;
 
-        Vector3 local = fn_8040BEF8(&matrix) * target;
+        Vector3 local = matrix.Inverse() * target;
         UnkRotation3 angles = fn_8040F7F8(&local);
 
         if (angles.y < minY) {

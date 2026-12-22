@@ -991,10 +991,10 @@ void EggMecaCtrlUnit_Laser::fn_802A2438() {
     if (effect) {
         UnkRotation3 rotation = fn_802A3070();
         fn_802A31A4();
-        Matrix34 matrix(fn_8040B034(m_origin));
-        fn_8040B848(&matrix, rotation.y);
-        fn_8040B884(&matrix, rotation.x);
-        fn_8040B790(&matrix, Vector3(m_width, m_width, m_length));
+        Matrix34 matrix(Matrix34::Translation(m_origin));
+        matrix.RotateY(rotation.y);
+        matrix.RotateX(rotation.x);
+        matrix.Scale(Vector3(m_width, m_width, m_length));
         fn_80425E68(effect.get(), matrix);
         effect->SetTimeScaleSource(&lbl_8057D6A0.field_0xC.field_0x18);
     }
@@ -1129,9 +1129,9 @@ bool EggMecaCtrlUnit_Bomb::Update(float arg) {
         boost::shared_ptr<EffectElement> effect(m_effect.lock());
         if (effect) {
             float scale = m_time / m_eggMecaParam->m_params.field_0xC0;
-            Matrix34 matrix(fn_8040B034(m_position));
-            fn_8040B848(&matrix, m_angle);
-            fn_8040B790(&matrix, Vector3(scale, scale, scale));
+            Matrix34 matrix(Matrix34::Translation(m_position));
+            matrix.RotateY(m_angle);
+            matrix.Scale(Vector3(scale, scale, scale));
             fn_80425E68(effect.get(), matrix);
         }
         break;
@@ -1255,7 +1255,7 @@ void EggMecaCtrlUnit_RollUpper::fn_802A09D0(_stMtnCallbackParam &param) {
             }
         }
     }
-    fn_8040B848(&matrix, m_angle);
+    matrix.RotateY(m_angle);
     fn_800163F4(param.matrix, &matrix);
 
     boost::shared_ptr<EffectElement> effect = m_effect.lock();

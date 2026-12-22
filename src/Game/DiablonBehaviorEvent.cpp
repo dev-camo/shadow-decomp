@@ -302,8 +302,8 @@ void Event::OnUpdate(SonicteamUSA::System::Camera::CameraModeUser::UpdateEventAr
 
 void Event::fn_802D3ADC() {
     if (m_motion != 0) {
-        Matrix34 matrix = fn_8040B034(m_diablon->m_position);
-        fn_8040B848(&matrix, m_diablon->m_rotation.y);
+        Matrix34 matrix = Matrix34::Translation(m_diablon->m_position);
+        matrix.RotateY(m_diablon->m_rotation.y);
         fn_8000FBFC(m_cameraMode, m_motion, &matrix, m_time);
     }
 }

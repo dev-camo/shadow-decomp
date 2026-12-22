@@ -367,8 +367,8 @@ void SetWatchCamera::WanderSight() {
         Vector3 offset(0.0f, 0.0f, distance);
         Matrix34 rotation;
 
-        fn_8040B6F8(&rotation);
-        fn_8040B848(&rotation, DegreesToRadians(yaw));
+        rotation.SetIdentity();
+        rotation.RotateY(DegreesToRadians(yaw));
         offset = rotation * offset;
         m_sightGoal = centerPosition + offset;
         m_sightVelocity = m_sightGoal - m_sightPosition;
@@ -428,7 +428,7 @@ void Monitor::Update(float dt) {
         Matrix34 matrix;
         Vector3 matrixPosition;
 
-        fn_8040C148(&matrix, GetEntryMatrix(UnkManager_80009548::Instance(), 0));
+        matrix = *GetEntryMatrix(UnkManager_80009548::Instance(), 0);
         fn_8040FAA0(&matrixPosition, &matrix);
         Vector3 direction = *(fn_800101F8(UnkManager_80009548::Instance(), 0)) - matrixPosition;
         fn_8040CE74(&direction);
@@ -438,8 +438,8 @@ void Monitor::Update(float dt) {
 
         RwCamera *camera = UnkSingleton_8000DCC0::Instance()->field_0x0;
 
-        fn_8040B720(&matrix, 2.0f * (camera->viewWindow.x * distance),
-                    2.0f * (camera->viewWindow.y * distance), 1.0f);
+        matrix.Scale(2.0f * (camera->viewWindow.x * distance),
+                     2.0f * (camera->viewWindow.y * distance), 1.0f);
         m_model->fn_801633DC(&matrix);
     }
 }

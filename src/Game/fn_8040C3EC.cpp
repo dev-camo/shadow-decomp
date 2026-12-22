@@ -74,35 +74,34 @@ Quat fn_8040C874(const Vector3 *axis, float angle) {
     return Quat(sine * unitAxis.x, sine * unitAxis.y, sine * unitAxis.z, cosine);
 }
 
-Quat fn_8040C55C(Matrix34 *matrix) {
-    float trace = fn_8040C168(matrix, 0, 0) + fn_8040C168(matrix, 1, 1) + fn_8040C168(matrix, 2, 2);
+Quat fn_8040C55C(const Matrix34 *matrix) {
+    float trace = matrix->At(0, 0) + matrix->At(1, 1) + matrix->At(2, 2);
     if (trace > 0.0f) {
         float root = std::sqrt(1.0f + trace);
         float scale = 0.5f / root;
-        return Quat(scale * (fn_8040C168(matrix, 2, 1) - fn_8040C168(matrix, 1, 2)),
-                    scale * (fn_8040C168(matrix, 0, 2) - fn_8040C168(matrix, 2, 0)),
-                    scale * (fn_8040C168(matrix, 1, 0) - fn_8040C168(matrix, 0, 1)), 0.5f * root);
+        return Quat(scale * (matrix->At(2, 1) - matrix->At(1, 2)),
+                    scale * (matrix->At(0, 2) - matrix->At(2, 0)),
+                    scale * (matrix->At(1, 0) - matrix->At(0, 1)), 0.5f * root);
     } else {
         int i = 0;
-        if (fn_8040C168(matrix, 1, 1) > fn_8040C168(matrix, 0, 0)) {
+        if (matrix->At(1, 1) > matrix->At(0, 0)) {
             i = 1;
         }
-        if (fn_8040C168(matrix, 2, 2) > fn_8040C168(matrix, i, i)) {
+        if (matrix->At(2, 2) > matrix->At(i, i)) {
             i = 2;
         }
         int j = nextIndex[i];
         int k = nextIndex[j];
         float components[3];
-        float root = std::sqrt(1.0f + (fn_8040C168(matrix, i, i) -
-                                       (fn_8040C168(matrix, j, j) + fn_8040C168(matrix, k, k))));
+        float root = std::sqrt(1.0f + (matrix->At(i, i) - (matrix->At(j, j) + matrix->At(k, k))));
         components[i] = 0.5f * root;
         if (root != 0.0f) {
             root = 0.5f / root;
         }
-        components[j] = root * (fn_8040C168(matrix, i, j) + fn_8040C168(matrix, j, i));
-        components[k] = root * (fn_8040C168(matrix, i, k) + fn_8040C168(matrix, k, i));
+        components[j] = root * (matrix->At(i, j) + matrix->At(j, i));
+        components[k] = root * (matrix->At(i, k) + matrix->At(k, i));
         return Quat(components[0], components[1], components[2],
-                    root * (fn_8040C168(matrix, k, j) - fn_8040C168(matrix, j, k)));
+                    root * (matrix->At(k, j) - matrix->At(j, k)));
     }
 }
 

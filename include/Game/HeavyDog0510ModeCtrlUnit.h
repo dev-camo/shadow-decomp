@@ -114,8 +114,8 @@ class HeavyDog0510ModeCtrlUnit_CHASE : public HeavyDog0510CtrlUnit {
                 velocity = fn_8040CEE8(velocity) * m_heavyDog0510Param->field_0x1E8;
 
                 Vector3 offset(m_heavyDog0510Param->field_0x1EC * fn_8040EE90(), 0.0f, 0.0f);
-                fn_8040C148(&matrix, &lbl_805E0720);
-                fn_8040B848(&matrix, lbl_805FAD38 * fn_8040EE90());
+                matrix = lbl_805E0720;
+                matrix.RotateY(lbl_805FAD38 * fn_8040EE90());
                 offset = matrix * offset;
                 fn_8040CFF8(&velocity, &offset);
 
@@ -190,8 +190,8 @@ class HeavyDog0510ModeCtrlUnit_ESCAPE : public HeavyDog0510CtrlUnit {
                 velocity = fn_8040CEE8(velocity) * m_heavyDog0510Param->field_0x1E8;
 
                 Vector3 offset(m_heavyDog0510Param->field_0x1EC * fn_8040EE90(), 0.0f, 0.0f);
-                fn_8040C148(&matrix, &lbl_805E0720);
-                fn_8040B848(&matrix, lbl_805FAD38 * fn_8040EE90());
+                matrix = lbl_805E0720;
+                matrix.RotateY(lbl_805FAD38 * fn_8040EE90());
                 offset = matrix * offset;
                 fn_8040CFF8(&velocity, &offset);
 
@@ -438,8 +438,8 @@ class HeavyDog0510ModeCtrlUnit_ATK_MINE : public HeavyDog0510CtrlUnit {
         velocity = fn_8040CEE8(velocity) * m_heavyDog0510Param->field_0x1E8;
 
         Vector3 offset(m_heavyDog0510Param->field_0x1EC * fn_8040EE90(), 0.0f, 0.0f);
-        fn_8040C148(&matrix, &lbl_805E0720);
-        fn_8040B848(&matrix, lbl_805FAD38 * fn_8040EE90());
+        matrix = lbl_805E0720;
+        matrix.RotateY(lbl_805FAD38 * fn_8040EE90());
         offset = matrix * offset;
         fn_8040CFF8(&velocity, &offset);
 

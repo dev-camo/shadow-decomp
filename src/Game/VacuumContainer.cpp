@@ -39,7 +39,7 @@ void Container::Update(float dt) {
     float progress = fn_8023800C();
     Matrix34 *matrix = fn_80238000();
     UnkRotation3 targetRotation =
-        fn_8040F364(fn_8040B618(*matrix, m_forward), fn_8040B618(*matrix, m_up));
+        fn_8040F364(matrix->TransformDirection(m_forward), matrix->TransformDirection(m_up));
     UnkRotation3 rotation(0.0f, 0.0f, 0.0f);
 
     /* As in the original, the first test is not chained to the second, so the rotation it
@@ -71,7 +71,7 @@ void Container::fn_80238184(const Vector3 *target) {
 
     Matrix34 matrix;
 
-    fn_8040C148(&matrix, &lbl_805E0720);
+    matrix = lbl_805E0720;
     ApplyRotation(&matrix);
 
     UnkRotation3 angles(0.0f, 0.0f, 0.0f);
@@ -86,7 +86,7 @@ Matrix34 Container::fn_80237EE4() {
     Matrix34 matrix = fn_80237F10();
     Vector3 offset(0.0f, 0.0f, 5.0f);
 
-    fn_8040B59C(&matrix, offset);
+    matrix.Translate(offset);
     return matrix;
 }
 
@@ -122,11 +122,11 @@ void Container::ChooseAxes() {
 void Container::ApplyRotation(Matrix34 *matrix) {
     UnkRotation3 rotation = fn_80238248();
 
-    fn_8040B848(matrix, rotation.y);
-    fn_8040B884(matrix, rotation.x);
-    fn_8040B80C(matrix, rotation.z);
-    fn_8040B884(matrix, m_spin);
-    fn_8040B848(matrix, s_yaw);
+    matrix->RotateY(rotation.y);
+    matrix->RotateX(rotation.x);
+    matrix->RotateZ(rotation.z);
+    matrix->RotateX(m_spin);
+    matrix->RotateY(s_yaw);
 }
 
 void Container::UpdateModelMatrix() {
@@ -135,9 +135,9 @@ void Container::UpdateModelMatrix() {
         /* The original fetches the rotation here as well and leaves it unused (0x8025462C);
          * ApplyRotation fetches it again. */
         UnkRotation3 rotation = fn_80238248();
-        Matrix34 matrix(fn_8040B034(position));
+        Matrix34 matrix(Matrix34::Translation(position));
         ApplyRotation(&matrix);
-        fn_8040B720(&matrix, s_scale, s_scale, s_scale);
+        matrix.Scale(s_scale, s_scale, s_scale);
         m_model->fn_801633DC(&matrix);
     }
 }

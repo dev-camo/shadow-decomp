@@ -181,12 +181,12 @@ void BlackSword::UpdateLine() {
         if (!fn_8004EAC0(m_trail)) {
             m_trail = 0;
         } else {
-            Matrix34 matrix(fn_8040B034(field_0x40));
+            Matrix34 matrix(Matrix34::Translation(field_0x40));
             float scale = GetScale();
 
-            fn_8040B848(&matrix, field_0x4C.y);
-            fn_8040B884(&matrix, field_0x4C.x);
-            fn_8040B80C(&matrix, field_0x4C.z);
+            matrix.RotateY(field_0x4C.y);
+            matrix.RotateX(field_0x4C.x);
+            matrix.RotateZ(field_0x4C.z);
 
             m_points[0] = matrix * Vector3(0.24f, -5.05f * scale, -0.31f);
             m_points[1] = matrix * Vector3(0.45f, -9.08f * scale, -1.25f);

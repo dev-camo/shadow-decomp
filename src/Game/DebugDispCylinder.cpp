@@ -22,10 +22,10 @@ void DebugDispCylinder::Draw() {
 void DebugDispCylinder::Render(const Vector3 &center, float halfLength, float radius,
                                const UnkRotation3 *rotation, const UnkDebugColor_802E0E84 &color,
                                int order) {
-    Matrix34 matrix = fn_8040B034(center);
+    Matrix34 matrix = Matrix34::Translation(center);
     fn_8001E070(&matrix, rotation, order);
     float diameter = 2.0f * radius;
-    fn_8040B720(&matrix, diameter, diameter, 2.0f * halfLength);
+    matrix.Scale(diameter, diameter, 2.0f * halfLength);
 
     /* Declared const: without it the clump is loaded into another register and copied (as in
      * DebugDispBox). */

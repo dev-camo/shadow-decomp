@@ -336,11 +336,11 @@ RwFrame *Unk801A35AC::fn_801A3704(int id) {
 void Unk801A35AC::fn_801A367C(const Vector3 &position, const UnkRotation3 &rotation) {
     if (m_count > 0) {
         Matrix34 matrix;
-        fn_8040C148(&matrix, &lbl_805E0720);
-        fn_8040B59C(&matrix, position);
-        fn_8040B848(&matrix, rotation.y);
-        fn_8040B884(&matrix, rotation.x);
-        fn_8040B80C(&matrix, rotation.z);
+        matrix = lbl_805E0720;
+        matrix.Translate(position);
+        matrix.RotateY(rotation.y);
+        matrix.RotateX(rotation.x);
+        matrix.RotateZ(rotation.z);
         m_items[0].fn_801A41D8(matrix);
     }
 }

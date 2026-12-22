@@ -19,10 +19,10 @@ void DebugDispSphere::Draw() {
 
 void DebugDispSphere::Render(const Vector3 &center, const UnkDebugColor_802E0E84 &color,
                              float radius) {
-    Matrix34 matrix = fn_8040B034(center);
+    Matrix34 matrix = Matrix34::Translation(center);
     /* Scaled by the diameter: the sphere model is one unit across (inferred). */
     radius *= 2.0f;
-    fn_8040B720(&matrix, radius, radius, radius);
+    matrix.Scale(radius, radius, radius);
 
     RpClump *const clump = lbl_805F06DC;
     RwFrame *frame = static_cast<RwFrame *>(clump->object.parent);

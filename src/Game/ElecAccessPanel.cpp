@@ -171,8 +171,8 @@ void ElecAccessPanel::fn_800CBC1C(float) {
 
 void ElecAccessPanel::UpdateModelMatrix() {
     if (m_model != 0) {
-        Matrix34 matrix(fn_8040B034(m_charInfo->m_position));
-        fn_8040B848(&matrix, m_charInfo->m_rotation.y);
+        Matrix34 matrix(Matrix34::Translation(m_charInfo->m_position));
+        matrix.RotateY(m_charInfo->m_rotation.y);
         m_model->fn_801633DC(&matrix);
     }
 

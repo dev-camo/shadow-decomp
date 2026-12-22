@@ -320,12 +320,12 @@ void ElecSearchLight::UpdateModelMatrix() {
     if (m_model != 0) {
         Matrix34 matrix(lbl_805E0720);
 
-        fn_8040B59C(&matrix, m_charInfo->m_position);
-        fn_8040B848(&matrix, m_charInfo->m_rotation.y);
-        fn_8040B884(&matrix, m_charInfo->m_rotation.x);
-        fn_8040B80C(&matrix, m_charInfo->m_rotation.z);
-        fn_8040B848(&matrix, m_yaw);
-        fn_8040B884(&matrix, m_pitch);
+        matrix.Translate(m_charInfo->m_position);
+        matrix.RotateY(m_charInfo->m_rotation.y);
+        matrix.RotateX(m_charInfo->m_rotation.x);
+        matrix.RotateZ(m_charInfo->m_rotation.z);
+        matrix.RotateY(m_yaw);
+        matrix.RotateX(m_pitch);
 
         m_beamEnd = matrix * Vector3(0.0f, 0.0f, 10.0f * -m_params.lightLength);
         m_model->fn_801633DC(&matrix);
@@ -442,12 +442,12 @@ void ElecSearchLight::PullTarget() {
 void ElecSearchLight::GetBeamAngles(UnkRotation3 *angles) {
     Matrix34 matrix(lbl_805E0720);
 
-    fn_8040B848(&matrix, m_charInfo->m_rotation.y);
-    fn_8040B884(&matrix, m_charInfo->m_rotation.x);
-    fn_8040B80C(&matrix, m_charInfo->m_rotation.z);
-    fn_8040B848(&matrix, m_yaw);
-    fn_8040B884(&matrix, m_pitch);
-    fn_8040B848(&matrix, lbl_805FAD38);
+    matrix.RotateY(m_charInfo->m_rotation.y);
+    matrix.RotateX(m_charInfo->m_rotation.x);
+    matrix.RotateZ(m_charInfo->m_rotation.z);
+    matrix.RotateY(m_yaw);
+    matrix.RotateX(m_pitch);
+    matrix.RotateY(lbl_805FAD38);
     fn_800494F8(angles, &matrix);
 }
 
@@ -485,11 +485,11 @@ void ElecSearchLight::TurnToTarget(float dt) {
 
     Matrix34 matrix(lbl_805E0720);
 
-    fn_8040B80C(&matrix, -m_charInfo->m_rotation.z);
-    fn_8040B884(&matrix, -m_charInfo->m_rotation.x);
-    fn_8040B848(&matrix, -m_charInfo->m_rotation.y);
-    fn_8040B848(&matrix, angles.y);
-    fn_8040B884(&matrix, angles.x);
+    matrix.RotateZ(-m_charInfo->m_rotation.z);
+    matrix.RotateX(-m_charInfo->m_rotation.x);
+    matrix.RotateY(-m_charInfo->m_rotation.y);
+    matrix.RotateY(angles.y);
+    matrix.RotateX(angles.x);
     fn_800494F8(&angles, &matrix);
 
     m_pitch = fn_8012773C(angles.x, m_pitch, s_turnSpeed * dt);
@@ -512,7 +512,7 @@ void ElecSearchLight::UpdateCone(const Matrix34 *matrix) {
         point = rotation * Vector3(0.0f, 50.0f, 10.0f * -m_params.lightLength);
         RwIm3DVertexSetPos(&m_cone[i * 2 + 1], point.x, point.y, point.z);
 
-        normal = fn_8040B618(rotation, Vector3(0.0f, 1.0f, 0.0f));
+        normal = rotation.TransformDirection(Vector3(0.0f, 1.0f, 0.0f));
         RwIm3DVertexSetNormal(&m_cone[i * 2], normal.x, normal.y, normal.z);
         RwIm3DVertexSetNormal(&m_cone[i * 2 + 1], normal.x, normal.y, normal.z);
 
@@ -528,7 +528,7 @@ void ElecSearchLight::UpdateCone(const Matrix34 *matrix) {
             RwIm3DVertexSetNormal(&m_cone[25], normal.x, normal.y, normal.z);
         }
 
-        fn_8040B80C(&rotation, angleStep);
+        rotation.RotateZ(angleStep);
     }
 
     RwUInt8 nearRed = 128.0f * m_brightness;

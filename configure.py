@@ -645,7 +645,6 @@ config.libs = [
                 cflags=cflags_game_cpp,
                 extra_cflags=["-Cpp_exceptions on"],
             ),
-            Object(Matching, "Game/fn_8040C244.cpp"),
             Object(Matching, "Game/PlayerActingInput.cpp", cflags=cflags_game_cpp),
             # NonMatching: all 56/56 functions match 100.00% across all three regions; order-only
             # residual for boost::scoped_ptr<Player::AttackImpl>::operator->() (USA 0x80077900),
@@ -663,26 +662,13 @@ config.libs = [
             Object(NonMatching, "Game/fn_8001C4F8.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_8001E858.cpp", cflags=cflags_game_cpp),
             Object(NonMatching, "Game/fn_800221A8.cpp", cflags=cflags_game_cpp),
-            # The stack push, destructor and constructor each have an exception-table record.
-            Object(
-                Matching,
-                "Game/fn_8040C204.cpp",
-                cflags=cflags_game_cpp,
-                extra_cflags=["-Cpp_exceptions on"],
-            ),
-            Object(
-                Matching,
-                "Game/fn_8040C25C.cpp",
-                cflags=cflags_game_cpp,
-                extra_cflags=["-Cpp_exceptions on"],
-            ),
             # Matching workaround: extab_padding writes the original's two padding bytes of the
-            # constructor's exception action record (extab+0x16, ac 02 in all three regions). MWCC
+            # constructor's exception action record (extab+0x26, ac 02 in all three regions). MWCC
             # fills that padding with leftover stack contents, so no compiler host reproduces it;
             # the code and the meaningful exception data match.
             Object(
                 Matching,
-                "Game/fn_8040C2B8.cpp",
+                "Game/fn_8040C204.cpp",
                 cflags=cflags_game_cpp,
                 extra_cflags=["-Cpp_exceptions on"],
                 extab_padding=b"\xac\x02",
@@ -3387,20 +3373,18 @@ config.libs = [
             # Replaceable memory functions of the library code at 0x80410630-0x8042166C.
             Object(Matching, "Game/fn_804110EC.c", extra_cflags=["-Cpp_exceptions on"]),
             # Transform helpers over the current matrix stack: a C++ unit of the library, built
-            # with the MSL headers for <cmath> and the library's flag set. The original keeps
-            # the functions in definition order; the deferred inlining of cflags_game_cpp emits
-            # them in reverse order and moves the 1.0f .sdata2 literal after the doubles (0x34
-            # bytes instead of 0x30).
+            # with the MSL headers for <cmath> and the library's flag set.
             Object(
                 Matching,
                 "Game/fn_8041116C.cpp",
                 cflags=[*cflags_base, *msl_includes],
                 extra_cflags=[
+                    *([] if config.non_matching else ["-DSHADOW_MATCHING"]),
                     "-Cpp_exceptions on",
                     "-O4,s",
                     "-use_lmw_stmw on",
                     "-str reuse,readonly",
-                    "-inline auto,level=1",
+                    "-inline auto,level=1,deferred",
                 ],
             ),
             # Numbered resources. The block iterator uses a C++ local-static guard.

@@ -130,14 +130,14 @@ void fn_803566B0(void) {
 void fn_80356544(const Vector3 &position, const Vector3 &up, const Vector3 &direction, float ratio,
                  float size) {
     if (s_task) {
-        Matrix34 matrix = fn_8040B034(position + up * fn_8005AE20(0.02f));
+        Matrix34 matrix = Matrix34::Translation(position + up * fn_8005AE20(0.02f));
         Vector3 side(fn_8040CFB8(up, direction));
         Vector3 forward(fn_8040CEE8(fn_8040CFB8(side, up)));
         UnkRotation3 rotation = fn_8040F364(forward, up);
-        fn_8040B848(&matrix, rotation.y);
-        fn_8040B884(&matrix, rotation.x);
-        fn_8040B80C(&matrix, rotation.z);
-        fn_8040B720(&matrix, size, 0.0f, size * ratio);
+        matrix.RotateY(rotation.y);
+        matrix.RotateX(rotation.x);
+        matrix.RotateZ(rotation.z);
+        matrix.Scale(size, 0.0f, size * ratio);
         s_task->Add(KageEntry(matrix));
     }
 }
@@ -147,7 +147,7 @@ void fn_80356544(const Vector3 &position, const Vector3 &up, const Vector3 &dire
  * tilted. */
 void fn_80356400(const Vector3 &position, const Vector3 &direction, float size) {
     if (s_task) {
-        Matrix34 matrix = fn_8040B034(position + direction * fn_8005AE20(0.02f));
+        Matrix34 matrix = Matrix34::Translation(position + direction * fn_8005AE20(0.02f));
         Vector3 up(0.0f, 1.0f, 0.0f);
         float cosine = fn_8040CF90(up, direction);
         if (cosine < 0.9995f) {
@@ -158,7 +158,7 @@ void fn_80356400(const Vector3 &position, const Vector3 &direction, float size) 
             float angle = fn_80015D68(cosine);
             matrix *= fn_8040FD8C(fn_8040CEE8(axis), angle);
         }
-        fn_8040B720(&matrix, size, 0.0f, size);
+        matrix.Scale(size, 0.0f, size);
         s_task->Add(KageEntry(matrix));
     }
 }

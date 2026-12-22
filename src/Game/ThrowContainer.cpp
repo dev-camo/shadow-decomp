@@ -71,9 +71,9 @@ Container::Container(const boost::weak_ptr<CharInfo> &owner,
     m_select = select;
     m_value = value;
 
-    fn_8040B848(&m_rotation, angles->y);
-    fn_8040B884(&m_rotation, angles->x);
-    fn_8040B80C(&m_rotation, angles->z);
+    m_rotation.RotateY(angles->y);
+    m_rotation.RotateX(angles->x);
+    m_rotation.RotateZ(angles->z);
 
     m_spin = spin;
     m_scale = scale;
@@ -87,9 +87,9 @@ void Container::Update(float dt) {
 
     Matrix34 turn = lbl_805E0720;
 
-    fn_8040B884(&turn, m_spin * dt);
+    turn.RotateX(m_spin * dt);
 
-    m_rotation = fn_8001E044(m_rotation, turn);
+    m_rotation = m_rotation * turn;
 
     UpdateModel();
 
@@ -121,10 +121,10 @@ void Container::OnHit() {
 void Container::UpdateModel() {
     if (m_model.get() != 0) {
         Vector3 position = GetPosition();
-        Matrix34 matrix(fn_8040B034(position));
+        Matrix34 matrix(Matrix34::Translation(position));
 
-        matrix = fn_8001E044(matrix, m_rotation);
-        fn_8040B720(&matrix, m_scale, m_scale, m_scale);
+        matrix = matrix * m_rotation;
+        matrix.Scale(m_scale, m_scale, m_scale);
 
         m_model->fn_801633DC(&matrix);
     }

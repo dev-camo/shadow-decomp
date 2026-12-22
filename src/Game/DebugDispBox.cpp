@@ -21,9 +21,9 @@ void DebugDispBox::Draw() {
 void DebugDispBox::Render(const Vector3 &center, const Vector3 &halfSize,
                           const UnkRotation3 *rotation, const UnkDebugColor_802E0E84 &color,
                           int order) {
-    Matrix34 matrix = fn_8040B034(center);
+    Matrix34 matrix = Matrix34::Translation(center);
     fn_8001E070(&matrix, rotation, order);
-    fn_8040B720(&matrix, 2.0f * halfSize.x, 2.0f * halfSize.y, 2.0f * halfSize.z);
+    matrix.Scale(2.0f * halfSize.x, 2.0f * halfSize.y, 2.0f * halfSize.z);
 
     /* Declared const: without it the clump is loaded into another register and copied (one
      * instruction more than the original). */

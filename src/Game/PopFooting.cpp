@@ -220,10 +220,10 @@ void SetPopFooting::UpdateCharInfoPosition() {
     Vector3 offset(0.0f, 0.0f, m_height);
     Matrix34 rotation;
 
-    fn_8040B6F8(&rotation);
-    fn_8040B848(&rotation, m_charInfo->m_rotation.y);
-    fn_8040B884(&rotation, m_charInfo->m_rotation.x);
-    fn_8040B80C(&rotation, m_charInfo->m_rotation.z);
+    rotation.SetIdentity();
+    rotation.RotateY(m_charInfo->m_rotation.y);
+    rotation.RotateX(m_charInfo->m_rotation.x);
+    rotation.RotateZ(m_charInfo->m_rotation.z);
     offset = rotation * offset;
 
     m_charInfo->m_position = m_position + offset;

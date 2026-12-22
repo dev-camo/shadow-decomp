@@ -221,10 +221,10 @@ void Vine::UpdateModelMatrix() {
     if (m_state == STATE_WAIT || m_state == STATE_ATTACK) {
         Matrix34 rotation;
 
-        fn_8040C148(&rotation, &lbl_805E0720);
-        fn_8040B848(&rotation, m_charInfo->m_rotation.y);
-        fn_8040B884(&rotation, m_charInfo->m_rotation.x);
-        fn_8040B80C(&rotation, m_charInfo->m_rotation.z);
+        rotation = lbl_805E0720;
+        rotation.RotateY(m_charInfo->m_rotation.y);
+        rotation.RotateX(m_charInfo->m_rotation.x);
+        rotation.RotateZ(m_charInfo->m_rotation.z);
 
         /* The vine's up direction, then the direction to the target. */
         Vector3 direction(0.0f, 1.0f, 0.0f);
@@ -250,11 +250,11 @@ void Vine::UpdateModelMatrix() {
 
     Matrix34 matrix;
 
-    fn_8040C148(&matrix, &lbl_805E0720);
-    fn_8040B59C(&matrix, m_charInfo->m_position);
-    fn_8040B848(&matrix, m_charInfo->m_rotation.y);
-    fn_8040B884(&matrix, m_charInfo->m_rotation.x);
-    fn_8040B80C(&matrix, m_charInfo->m_rotation.z);
+    matrix = lbl_805E0720;
+    matrix.Translate(m_charInfo->m_position);
+    matrix.RotateY(m_charInfo->m_rotation.y);
+    matrix.RotateX(m_charInfo->m_rotation.x);
+    matrix.RotateZ(m_charInfo->m_rotation.z);
     for (int i = 0; i < 2; i++) {
         if (m_models[i].get() != 0) {
             m_models[i]->fn_801633DC(&matrix);

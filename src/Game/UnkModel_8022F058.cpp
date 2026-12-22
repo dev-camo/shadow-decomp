@@ -208,7 +208,7 @@ UnkModel_8022F058::Impl::~Impl() {
  * frame: an animated clump through its motion, the others through their root frame. */
 void UnkModel_8022F058::Impl::SetTransform(const Vector3 *position, const UnkRotation3 *rotation) {
     RwFrame *frame = m_frame;
-    Matrix34 matrix(fn_8040FFBC(fn_8040B034(*position), rotation, 2));
+    Matrix34 matrix(fn_8040FFBC(Matrix34::Translation(*position), rotation, 2));
     frame->modelling = fn_800591F0(matrix);
     fn_8048722C(m_frame);
     for (int i = 0; i < m_partCount; i++) {

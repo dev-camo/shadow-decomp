@@ -394,11 +394,11 @@ void ThrowBombImpl::SetRotation(const UnkRotation3 &rotation) {
 void ThrowBombImpl::SetTransform(const Vector3 &position, const UnkRotation3 &rotation) {
     Matrix34 matrix;
 
-    fn_8040C148(&matrix, &lbl_805E0720);
-    fn_8040B59C(&matrix, position);
-    fn_8040B848(&matrix, rotation.y);
-    fn_8040B884(&matrix, rotation.x);
-    fn_8040B80C(&matrix, rotation.z);
+    matrix = lbl_805E0720;
+    matrix.Translate(position);
+    matrix.RotateY(rotation.y);
+    matrix.RotateX(rotation.x);
+    matrix.RotateZ(rotation.z);
     fn_8020C194(&matrix);
 }
 
@@ -441,7 +441,7 @@ void ThrowBombImpl::fn_8020C194(const Matrix34 *matrix) {
 
                     if (nodeMatrix != 0) {
                         Matrix34 local(fn_800635A4(nodeMatrix));
-                        Vector3 position = fn_800496F8(fn_8040B8FC(matrix, &local));
+                        Vector3 position = fn_800496F8(Matrix34::Product(*matrix, local));
 
                         fn_80425E4C(effect.get(), position);
                     }
@@ -480,8 +480,8 @@ void ThrowBombImpl::UpdateContacts() {
 void ThrowBombImpl::fn_8020BFBC(const UnkParams_80145B58 *params) {
     Matrix34 matrix;
 
-    fn_8040B6F8(&matrix);
-    fn_8040B59C(&matrix, params->field_0x0);
+    matrix.SetIdentity();
+    matrix.Translate(params->field_0x0);
     fn_8020C194(&matrix);
     m_charInfo->m_position = params->field_0x0;
     m_charInfo->field_0x18 = params->field_0xC;
@@ -664,7 +664,7 @@ void ThrowBombImpl::OnCommand(CharCommand &command) {
             fn_8040CE60(&m_charInfo->field_0x24);
             Vector3 velocity(0.0f, fn_8005AE20(10.0f), fn_8005AE20(-20.0f));
 
-            m_charInfo->field_0x18 = fn_8040B618(m_grabMatrix, velocity);
+            m_charInfo->field_0x18 = m_grabMatrix.TransformDirection(velocity);
             m_spin = RandomSpin();
             m_colli->UnkSlot1(-1);
             m_explodeOnTouch = true;
@@ -681,7 +681,7 @@ void ThrowBombImpl::OnCommand(CharCommand &command) {
             fn_8040CE60(&m_charInfo->field_0x24);
             Vector3 velocity(0.0f, fn_8005AE20(10.0f), fn_8005AE20(0.0f));
 
-            m_charInfo->field_0x18 = fn_8040B618(m_grabMatrix, velocity);
+            m_charInfo->field_0x18 = m_grabMatrix.TransformDirection(velocity);
             m_spin = RandomSpin();
             m_colli->UnkSlot1(-1);
             m_charInfo->m_target->SetFlags(1);
@@ -705,19 +705,19 @@ void ThrowBombImpl::OnCommand(CharCommand &command) {
 }
 
 void ThrowBombImpl::OnSetGrabPosition(PickupCharInfo::SetGrabPositionArgs &args) {
-    fn_8040C148(&m_grabMatrix, args.m_matrix);
-    fn_8040B52C(&m_grabMatrix, 0.0f, s_radius, 0.0f);
+    m_grabMatrix = *args.m_matrix;
+    m_grabMatrix.Translate(0.0f, s_radius, 0.0f);
 
     if (m_state == STATE_HELD) {
         m_charInfo->m_position = fn_800496F8(m_grabMatrix);
 
         Matrix34 matrix;
 
-        fn_8040B6F8(&matrix);
-        fn_8040B848(&matrix, m_charInfo->m_rotation.y);
-        fn_8040B884(&matrix, m_charInfo->m_rotation.x);
-        fn_8040B80C(&matrix, m_charInfo->m_rotation.z);
-        matrix = fn_8001E044(m_grabMatrix, matrix);
+        matrix.SetIdentity();
+        matrix.RotateY(m_charInfo->m_rotation.y);
+        matrix.RotateX(m_charInfo->m_rotation.x);
+        matrix.RotateZ(m_charInfo->m_rotation.z);
+        matrix = m_grabMatrix * matrix;
         fn_8020C194(&matrix);
     }
 }
@@ -909,7 +909,7 @@ Matrix34 VacuumThrowBomb::fn_80237EE4() {
     Matrix34 matrix = fn_80237F10();
     Vector3 offset(0.0f, 0.0f, s_radius);
 
-    fn_8040B59C(&matrix, offset);
+    matrix.Translate(offset);
     return matrix;
 }
 

@@ -70,7 +70,7 @@ static void BuildTurnMatrix(Matrix34 *matrix, const Vector3 *direction) {
         Vector3 axis = fn_8040CFB8(lbl_80584360, *direction);
         *matrix = fn_8040FD8C(axis, fn_8040F8FC(&lbl_80584360, direction));
     } else {
-        fn_8040C148(matrix, &lbl_805E0720);
+        *matrix = lbl_805E0720;
     }
 }
 
@@ -112,7 +112,7 @@ void GravitySignBoard::UpdateBody(float dt) {
 
     /* The gravity direction changed: start turning from the current turn to the new direction. */
     if (m_flags.Test(0)) {
-        fn_8040C148(&m_turnFrom, &m_turn);
+        m_turnFrom = m_turn;
         m_gravityIndex = fn_80293AC8();
         BuildTurnMatrix(&m_turnTo, fn_80293B60(m_gravityIndex));
         m_timer = 0.0f;
@@ -164,17 +164,17 @@ void GravitySignBoard::UpdateModelMatrix() {
     Matrix34 rotation;
     Matrix34 placed;
 
-    fn_8040C148(&rotation, &lbl_805E0720);
+    rotation = lbl_805E0720;
     fn_800C9ED4(m_owner, &m_charInfo->m_rotation);
-    fn_8040B848(&rotation, m_charInfo->m_rotation.y);
-    fn_8040B884(&rotation, m_charInfo->m_rotation.x);
-    fn_8040B80C(&rotation, m_charInfo->m_rotation.z);
-    rotation = fn_8001E044(m_turn, rotation);
+    rotation.RotateY(m_charInfo->m_rotation.y);
+    rotation.RotateX(m_charInfo->m_rotation.x);
+    rotation.RotateZ(m_charInfo->m_rotation.z);
+    rotation = m_turn * rotation;
     fn_800494F8(&m_charInfo->m_rotation, &rotation);
 
-    fn_8040C148(&placed, &lbl_805E0720);
-    fn_8040B59C(&placed, m_charInfo->m_position);
-    placed = fn_8001E044(placed, rotation);
+    placed = lbl_805E0720;
+    placed.Translate(m_charInfo->m_position);
+    placed = placed * rotation;
     m_model->fn_801633DC(&placed);
 }
 

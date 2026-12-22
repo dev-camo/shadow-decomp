@@ -49,9 +49,9 @@ void EnemyWeapon::fn_801AB650(Matrix34 *matrix) {
     if (matrix != 0) {
         fn_8040FAA0(&m_position, matrix);
         Vector3 forward(0.0f, 0.0f, -1.0f);
-        forward = fn_8040B618(*matrix, forward);
+        forward = matrix->TransformDirection(forward);
         Vector3 up(0.0f, -1.0f, 0.0f);
-        up = fn_8040B618(*matrix, up);
+        up = matrix->TransformDirection(up);
         m_rotation = fn_8040F364(forward, up);
     }
 }
@@ -60,9 +60,9 @@ void EnemyWeapon::fn_801AB590(Matrix34 *matrix) {
     if (matrix != 0) {
         fn_8040FAA0(&m_position, matrix);
         Vector3 forward(0.0f, 0.0f, -1.0f);
-        forward = fn_8040B618(*matrix, forward);
+        forward = matrix->TransformDirection(forward);
         Vector3 up(0.0f, 1.0f, 0.0f);
-        up = fn_8040B618(*matrix, up);
+        up = matrix->TransformDirection(up);
         m_rotation = fn_8040F364(forward, up);
     }
 }
@@ -147,10 +147,10 @@ void EnemyWeapon::fn_801AADC0() {
             boost::shared_ptr<CharInfo> character = target.lock();
 
             Matrix34 matrix;
-            fn_8040B6F8(&matrix);
-            fn_8040B848(&matrix, m_rotation.y);
-            fn_8040B884(&matrix, m_rotation.x);
-            fn_8040B80C(&matrix, m_rotation.z);
+            matrix.SetIdentity();
+            matrix.RotateY(m_rotation.y);
+            matrix.RotateX(m_rotation.x);
+            matrix.RotateZ(m_rotation.z);
 
             /* The squared distance within which the weapon locks on (300 units; name inferred).
              * The original initializes it the first time this block runs (after the frame,
@@ -158,7 +158,7 @@ void EnemyWeapon::fn_801AADC0() {
              * const one is folded). Writing 90000.0f instead of the
              * product gives the same object, so the spelling is inferred. */
             static float s_lockonRangeSquared = 300.0f * 300.0f;
-            Vector3 forward(fn_8040B67C(matrix, Vector3(0.0f, 0.0f, 1.0f)));
+            Vector3 forward(matrix * Vector3(0.0f, 0.0f, 1.0f));
             Vector3 toTarget(character->m_position - m_position);
             float distanceSquared = fn_8040CF2C(toTarget);
             fn_8040CE74(&toTarget);

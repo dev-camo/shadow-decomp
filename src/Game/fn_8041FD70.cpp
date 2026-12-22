@@ -13,21 +13,21 @@ void fn_8041FD70(void *data) {
     int unitsZ = (int)(MOTION_ANGLE_UNITS_PER_TURN * step->value->z / MOTION_RADIANS_PER_TURN);
 
     if (unitsZ != 0) {
-        fn_8040B80C(TopMatrix(),
-                    MOTION_RADIANS_PER_TURN * (unitsZ & 0xFFFF) / MOTION_ANGLE_UNITS_PER_TURN);
+        lbl_805F13A8->GetTop()->RotateZ(MOTION_RADIANS_PER_TURN * (unitsZ & 0xFFFF) /
+                                        MOTION_ANGLE_UNITS_PER_TURN);
     }
     if (unitsY != 0) {
-        fn_8040B848(TopMatrix(),
-                    MOTION_RADIANS_PER_TURN * (unitsY & 0xFFFF) / MOTION_ANGLE_UNITS_PER_TURN);
+        lbl_805F13A8->GetTop()->RotateY(MOTION_RADIANS_PER_TURN * (unitsY & 0xFFFF) /
+                                        MOTION_ANGLE_UNITS_PER_TURN);
     }
     if (unitsX != 0) {
-        fn_8040B884(TopMatrix(),
-                    MOTION_RADIANS_PER_TURN * (unitsX & 0xFFFF) / MOTION_ANGLE_UNITS_PER_TURN);
+        lbl_805F13A8->GetTop()->RotateX(MOTION_RADIANS_PER_TURN * (unitsX & 0xFFFF) /
+                                        MOTION_ANGLE_UNITS_PER_TURN);
     }
 }
 
 void fn_8041FED0(void *data) {
     MotionStaticStepData *step = (MotionStaticStepData *)data;
 
-    fn_8040B59C(TopMatrix(), *step->value);
+    lbl_805F13A8->GetTop()->Translate(*step->value);
 }

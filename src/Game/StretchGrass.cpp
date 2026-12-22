@@ -143,11 +143,11 @@ static void fn_8014D324(boost::shared_ptr<CharInfo> hit, void *arg) {
 
         Matrix34 matrix;
 
-        fn_8040C148(&matrix, &lbl_805E0720);
-        fn_8040B848(&matrix, grassInfo->m_rotation.y);
-        fn_8040B884(&matrix, grassInfo->m_rotation.x);
-        fn_8040B80C(&matrix, grassInfo->m_rotation.z);
-        fn_8040B884(&matrix, DegreesToRadians(context->m_params->angle));
+        matrix = lbl_805E0720;
+        matrix.RotateY(grassInfo->m_rotation.y);
+        matrix.RotateX(grassInfo->m_rotation.x);
+        matrix.RotateZ(grassInfo->m_rotation.z);
+        matrix.RotateX(DegreesToRadians(context->m_params->angle));
 
         Vector3 direction(0.0f, 0.0f, 1.0f);
 
@@ -263,18 +263,18 @@ void SetStretchGrass::UpdateBody(float dt) {
     if (m_charInfo.get() != 0) {
         Matrix34 matrix;
 
-        fn_8040C148(&matrix, &lbl_805E0720);
-        fn_8040B59C(&matrix, m_state.m_position);
-        fn_8040B848(&matrix, m_state.m_rotation.y);
-        fn_8040B884(&matrix, m_state.m_rotation.x);
-        fn_8040B80C(&matrix, m_state.m_rotation.z);
+        matrix = lbl_805E0720;
+        matrix.Translate(m_state.m_position);
+        matrix.RotateY(m_state.m_rotation.y);
+        matrix.RotateX(m_state.m_rotation.x);
+        matrix.RotateZ(m_state.m_rotation.z);
 
         Vector3 tip(0.0f, 0.0f, -50.0f * m_state.m_stretch);
 
         /* The call by name is inferred (the inline operator* reaches the same function): the
          * original loads m_charInfo before the call (USA (GUPE8P) 0x8014C350), the order this
          * compiler gives a call by name and not the operator; see fn_8040_vector_types.h. */
-        m_charInfo->m_position = fn_8040B67C(matrix, tip);
+        m_charInfo->m_position = matrix.TransformPoint(tip);
 
         Vector3 launch(0.0f, 0.0f, -50.0f * m_state.m_stretch - 5.0f);
 
@@ -315,12 +315,12 @@ void SetStretchGrass::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
     Vector3 end(0.0f, 0.0f, 1000000.0f);
     Matrix34 matrix;
 
-    fn_8040C148(&matrix, &lbl_805E0720);
-    fn_8040B59C(&matrix, m_state.m_position);
-    fn_8040B848(&matrix, m_state.m_rotation.y);
-    fn_8040B884(&matrix, m_state.m_rotation.x);
-    fn_8040B80C(&matrix, m_state.m_rotation.z);
-    fn_8040B884(&matrix, DegreesToRadians(m_params.angle));
+    matrix = lbl_805E0720;
+    matrix.Translate(m_state.m_position);
+    matrix.RotateY(m_state.m_rotation.y);
+    matrix.RotateX(m_state.m_rotation.x);
+    matrix.RotateZ(m_state.m_rotation.z);
+    matrix.RotateX(DegreesToRadians(m_params.angle));
 
     start = matrix * start;
 

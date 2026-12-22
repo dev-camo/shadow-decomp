@@ -162,7 +162,7 @@ void GunLift::SetPosition(const Vector3 *position, const UnkRotation3 *rotation)
 void GunLift::GetPosition(Vector3 *position, UnkRotation3 *rotation) {
     Matrix34 matrix;
 
-    fn_8040C148(&matrix, &lbl_805E0720);
+    matrix = lbl_805E0720;
     fn_80169EF0(&matrix, m_turretModel, 1, 10);
 
     if (position != 0) {
@@ -356,7 +356,7 @@ void GunLift::Update(float dt) {
         Vector3 direction(0.0f, 0.0f, -1.0f);
 
         muzzle = m_gunMatrix * s_muzzleOffset;
-        direction = fn_8040B618(m_gunMatrix, direction);
+        direction = m_gunMatrix.TransformDirection(direction);
 
         UnkParams_80051D10 params(fn_801B66EC(), 0, muzzle, direction, m_liftInfo->field_0x18);
         UnkResult_80051B58 result = fn_80051AF0(0x1C, params, 5.0f);
@@ -434,25 +434,25 @@ void GunLift::UpdateMatrices(float dt) {
 
         Matrix34 matrix;
 
-        fn_8040C148(&matrix, &lbl_805E0720);
-        fn_8040B59C(&matrix, m_liftInfo->m_position);
-        fn_8040B848(&matrix, m_liftInfo->m_rotation.y);
+        matrix = lbl_805E0720;
+        matrix.Translate(m_liftInfo->m_position);
+        matrix.RotateY(m_liftInfo->m_rotation.y);
         m_liftModel->fn_801633DC(&matrix);
     }
 
     Matrix34 matrix;
 
-    fn_8040C148(&matrix, &lbl_805E0720);
+    matrix = lbl_805E0720;
     fn_80169EF0(&matrix, m_liftModel, 0, 1);
     fn_8040FAA0(&m_turretInfo->m_position, &matrix);
     fn_800493C4(&m_turretInfo->m_rotation, &matrix);
     m_turretInfo->m_rotation.y += m_turretYaw;
 
-    fn_8040C148(&matrix, &lbl_805E0720);
-    fn_8040B59C(&matrix, m_turretInfo->m_position);
-    fn_8040B80C(&matrix, m_turretInfo->m_rotation.z);
-    fn_8040B884(&matrix, m_turretInfo->m_rotation.x);
-    fn_8040B848(&matrix, m_turretInfo->m_rotation.y);
+    matrix = lbl_805E0720;
+    matrix.Translate(m_turretInfo->m_position);
+    matrix.RotateZ(m_turretInfo->m_rotation.z);
+    matrix.RotateX(m_turretInfo->m_rotation.x);
+    matrix.RotateY(m_turretInfo->m_rotation.y);
     m_turretModel->fn_801633DC(&matrix);
 
     fn_80169EF0(&m_gunMatrix, m_turretModel, 1, 2);
@@ -460,11 +460,11 @@ void GunLift::UpdateMatrices(float dt) {
     fn_800494F8(&m_gunInfo->m_rotation, &m_gunMatrix);
     m_gunInfo->m_rotation.x += m_gunPitch;
 
-    fn_8040C148(&m_gunMatrix, &lbl_805E0720);
-    fn_8040B59C(&m_gunMatrix, m_gunInfo->m_position);
-    fn_8040B848(&m_gunMatrix, m_gunInfo->m_rotation.y);
-    fn_8040B884(&m_gunMatrix, m_gunInfo->m_rotation.x);
-    fn_8040B80C(&m_gunMatrix, m_gunInfo->m_rotation.z);
+    m_gunMatrix = lbl_805E0720;
+    m_gunMatrix.Translate(m_gunInfo->m_position);
+    m_gunMatrix.RotateY(m_gunInfo->m_rotation.y);
+    m_gunMatrix.RotateX(m_gunInfo->m_rotation.x);
+    m_gunMatrix.RotateZ(m_gunInfo->m_rotation.z);
     m_gunModel->fn_801633DC(&m_gunMatrix);
 
     TVehicleBase::SetPosition(&m_turretInfo->m_position, &m_turretInfo->m_rotation);
@@ -526,7 +526,7 @@ void GunLift::OnCameraUpdate(CameraUpdateEventArgs &args) {
 
         Vector3 up(0.0f, 1.0f, 0.0f);
 
-        up = fn_8040B618(m_gunMatrix, up);
+        up = m_gunMatrix.TransformDirection(up);
         AddVector(&target, up);
         fn_8000DB50(m_camera.get(), &target);
     }

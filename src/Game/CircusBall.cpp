@@ -98,9 +98,9 @@ static void fn_80130364(boost::shared_ptr<CharInfo> hit, void *arg) {
 
     Matrix34 matrix;
 
-    fn_8040C148(&matrix, &lbl_805E0720);
-    fn_8040B848(&matrix, ballInfo->m_rotation.y);
-    fn_8040B884(&matrix, -context->m_params->angle * (lbl_805FAD38 / 180.0f));
+    matrix = lbl_805E0720;
+    matrix.RotateY(ballInfo->m_rotation.y);
+    matrix.RotateX(-context->m_params->angle * (lbl_805FAD38 / 180.0f));
 
     Vector3 direction(0.0f, 1.0f, 0.0f);
 
@@ -240,10 +240,10 @@ void CircusBall::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
         Vector3 end(0.0f, 1000000.0f, 0.0f);
         Matrix34 matrix;
 
-        fn_8040C148(&matrix, &lbl_805E0720);
-        fn_8040B59C(&matrix, m_charInfo->m_position);
-        fn_8040B848(&matrix, m_charInfo->m_rotation.y);
-        fn_8040B884(&matrix, -m_params.angle * (lbl_805FAD38 / 180.0f));
+        matrix = lbl_805E0720;
+        matrix.Translate(m_charInfo->m_position);
+        matrix.RotateY(m_charInfo->m_rotation.y);
+        matrix.RotateX(-m_params.angle * (lbl_805FAD38 / 180.0f));
         start = matrix * start;
         end = matrix * end;
         fn_802E0B58(Line(start, end), lbl_805F06D8);
@@ -262,9 +262,9 @@ void CircusBall::UpdateModelMatrix() {
     if (m_model.get() != 0) {
         Matrix34 matrix;
 
-        fn_8040C148(&matrix, &lbl_805E0720);
-        fn_8040B59C(&matrix, m_charInfo->m_position);
-        fn_8040B848(&matrix, m_charInfo->m_rotation.y);
+        matrix = lbl_805E0720;
+        matrix.Translate(m_charInfo->m_position);
+        matrix.RotateY(m_charInfo->m_rotation.y);
         m_model->fn_801633DC(&matrix);
 
         Vector3 origin(0.0f, 0.0f, 0.0f);

@@ -93,7 +93,7 @@ void CEnemyVacuumObject::Update(float dt) {
     float progress = fn_8023800C();
     Matrix34 *matrix = fn_80238000();
     UnkRotation3 targetRotation =
-        fn_8040F364(fn_8040B618(*matrix, m_forward), fn_8040B618(*matrix, m_up));
+        fn_8040F364(matrix->TransformDirection(m_forward), matrix->TransformDirection(m_up));
     UnkRotation3 rotation(0.0f, 0.0f, 0.0f);
 
     /* As in Container, the first test is not chained to the second, so the rotation it stores is
@@ -143,7 +143,7 @@ Matrix34 CEnemyVacuumObject::fn_80237EE4() {
     Matrix34 matrix = fn_80237F10();
     Vector3 offset(0.0f, 0.0f, 5.0f);
 
-    fn_8040B59C(&matrix, offset);
+    matrix.Translate(offset);
     return matrix;
 }
 
@@ -151,11 +151,11 @@ void CEnemyVacuumObject::UpdateModelMatrix() {
     if (m_model.get() != 0) {
         Vector3 position = fn_802382B0();
         UnkRotation3 rotation = fn_80238248();
-        Matrix34 matrix(fn_8040B034(position));
+        Matrix34 matrix(Matrix34::Translation(position));
 
-        fn_8040B848(&matrix, rotation.y);
-        fn_8040B884(&matrix, rotation.x);
-        fn_8040B80C(&matrix, rotation.z);
+        matrix.RotateY(rotation.y);
+        matrix.RotateX(rotation.x);
+        matrix.RotateZ(rotation.z);
         m_model->fn_802CD6F0(matrix);
     }
 }

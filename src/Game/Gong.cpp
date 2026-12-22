@@ -120,10 +120,10 @@ static void fn_80138338(boost::shared_ptr<CharInfo> hit, void *arg) {
 
     Matrix34 matrix;
 
-    fn_8040C148(&matrix, &lbl_805E0720);
-    fn_8040B848(&matrix, gongInfo->m_rotation.y);
-    fn_8040B884(&matrix, gongInfo->m_rotation.x);
-    fn_8040B80C(&matrix, gongInfo->m_rotation.z);
+    matrix = lbl_805E0720;
+    matrix.RotateY(gongInfo->m_rotation.y);
+    matrix.RotateX(gongInfo->m_rotation.x);
+    matrix.RotateZ(gongInfo->m_rotation.z);
 
     Vector3 direction(0.0f, 1.0f, 0.0f);
 

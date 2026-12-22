@@ -111,7 +111,7 @@ static void fn_802ADAF0(_stMtnCallbackParam *data) {
     if (ninja->fn_802AC26C()) {
         Vector3 target(ninja->m_control->fn_80196628(-1.0f));
         fn_8040FA20(&body, position);
-        Vector3 local(fn_8040B67C(fn_8040BEF8(&body), target));
+        Vector3 local(body.Inverse() * target);
         Vector3 direction(fn_8040CEE8(local));
         angles = fn_8040F760(direction);
         float toRadians = lbl_805FAD38 / 180.0f;
@@ -129,11 +129,11 @@ static void fn_802ADAF0(_stMtnCallbackParam *data) {
     ninja->field_0x31C.x = fn_8040F314(ninja->field_0x31C.x, angles.x, 0.2f * fn_8018F860(ninja));
     ninja->field_0x31C.y = fn_8040F314(ninja->field_0x31C.y, angles.y, 0.2f * fn_8018F860(ninja));
     Matrix34 turn;
-    fn_8040B6F8(&turn);
-    fn_8040B848(&turn, ninja->field_0x31C.y + fn_8017C684(ninja)->y);
-    fn_8040B884(&turn, ninja->field_0x31C.x);
-    fn_8040BAC4(&turn, fn_8040BEF8(&body));
-    node = fn_8001E044(turn, node);
+    turn.SetIdentity();
+    turn.RotateY(ninja->field_0x31C.y + fn_8017C684(ninja)->y);
+    turn.RotateX(ninja->field_0x31C.x);
+    turn *= body.Inverse();
+    node = turn * node;
     fn_8040FA20(&node, position);
     fn_800163F4(data->matrix, &node);
 }
@@ -144,7 +144,7 @@ BkNinja::BkNinja() : EnemyWalkerCommon(ENEMY_BK_NINJA), field_0x2CC(0), field_0x
     m_enemy = this;
     fn_8019B4BC(&lbl_805F87E8);
     field_0x2E0 = false;
-    fn_8040B6F8(&field_0x2E4);
+    field_0x2E4.SetIdentity();
     field_0x314 = 0.0f;
     field_0x318 = fn_8040EC80(8.0f, 12.0f);
     fn_8040E988(&field_0x31C);
@@ -384,10 +384,10 @@ void BkNinja::fn_8019B3A8(float dt) {
     if (field_0x314 < 1.0f) {
         Matrix34 *frame = fn_8019448C(fn_80192B58());
         Vector3 position(fn_8040FB08(frame));
-        field_0x2E4 = fn_8040B034(position);
+        field_0x2E4 = Matrix34::Translation(position);
         float height = 1.0f - (float)pow(field_0x314, 0.4f);
-        fn_8040B720(&field_0x2E4, 1.5f * field_0x314 + 1.0f, height, 1.5f * field_0x314 + 1.0f);
-        fn_8040B59C(&field_0x2E4, fn_80016284(position));
+        field_0x2E4.Scale(1.5f * field_0x314 + 1.0f, height, 1.5f * field_0x314 + 1.0f);
+        field_0x2E4.Translate(fn_80016284(position));
     }
     EnemyWalkerCommon::fn_8019B3A8(dt);
     if (fn_8017B738() && !fn_8017B760()) {
@@ -492,8 +492,8 @@ void BkNinja::fn_801812C8() {
     if (matrix != 0) {
         Matrix34 raised;
         if (!field_0x2D8.expired()) {
-            raised = fn_8040B034(Vector3(0.0f, 7.02f, 0.0f));
-            fn_8040BAC4(&raised, *matrix);
+            raised = Matrix34::Translation(Vector3(0.0f, 7.02f, 0.0f));
+            raised *= *matrix;
             matrix = &raised;
         }
         fn_801A1ED8(matrix, 0x1DA);

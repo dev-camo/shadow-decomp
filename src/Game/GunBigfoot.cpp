@@ -137,7 +137,7 @@ static void fn_8028821C(_stMtnCallbackParam *data) {
     fn_80016370(&node, data->matrix);
     GunBigfoot *bigfoot = static_cast<GunBigfoot *>(data->argument);
     if (bigfoot != NULL && bigfoot->field_0x2A2) {
-        Vector3 local(fn_8040B67C(fn_8040BEF8(&node), bigfoot->fn_802883DC()));
+        Vector3 local(node.Inverse() * bigfoot->fn_802883DC());
         Vector3 direction(fn_8040CEE8(local));
         Vector2 angles = fn_8040F760(direction);
         angleX = angles.x;
@@ -167,9 +167,9 @@ static void fn_8028821C(_stMtnCallbackParam *data) {
     bigfoot->field_0x2A4.x = fn_8012773C(angleX, bigfoot->field_0x2A4.x, rate);
     bigfoot->field_0x2A4.z = fn_8012773C(0.0f, bigfoot->field_0x2A4.z, rate);
     Matrix34 turn;
-    fn_8040B6F8(&turn);
+    turn.SetIdentity();
     fn_8001E070(&turn, &bigfoot->field_0x2A4, 1);
-    fn_8040BAC4(&node, turn);
+    node *= turn;
     fn_800163F4(data->matrix, &node);
 }
 
@@ -331,7 +331,7 @@ void GunBigfoot::fn_802879A0() {
         Vector3 position;
         fn_8040FAA0(&position, frame);
         Vector3 direction(0.0f, 0.0f, -1.0f);
-        direction = fn_8040B618(*frame, direction);
+        direction = frame->TransformDirection(direction);
         UnkParams_80051D10 params(boost::weak_ptr<CharInfo>(fn_8017D014(m_enemy)), 1, position,
                                   direction, lbl_805E07A0);
         fn_80051C34(s_weaponKinds[m_setData.weaponType], params);
@@ -345,7 +345,7 @@ void GunBigfoot::fn_802875D8() {
         Vector3 position;
         fn_8040FAA0(&position, frame);
         Vector3 direction(0.0f, 0.0f, -1.0f);
-        direction = fn_8040B618(*frame, direction);
+        direction = frame->TransformDirection(direction);
         boost::shared_ptr<Weapon::LockonTarget> target =
             boost::shared_ptr<Weapon::LockonTarget>(new Weapon::LockonTarget());
         if (target) {

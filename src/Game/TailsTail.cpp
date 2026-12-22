@@ -93,7 +93,7 @@ void UnkTailImpl_8032D0FC::UpdateModel(float dt) {
     if (m_model != 0) {
         Matrix34 matrix;
         if (m_owner.get()->fn_80073908() < 1.0f) {
-            matrix = fn_8001E044(m_owner->fn_80073844(), *m_nodeMatrix);
+            matrix = m_owner->fn_80073844() * *m_nodeMatrix;
         } else {
             matrix = *m_nodeMatrix;
         }

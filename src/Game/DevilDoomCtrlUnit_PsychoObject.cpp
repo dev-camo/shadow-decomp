@@ -668,11 +668,11 @@ bool DevilDoomCtrlUnit_PsychoObject::Update(float arg) {
     m_rotation.z += arg * m_spin.z;
 
     Matrix34 matrix;
-    fn_8040C148(&matrix, &lbl_805E0720);
-    fn_8040B59C(&matrix, m_position);
-    fn_8040B80C(&matrix, m_rotation.z);
-    fn_8040B848(&matrix, m_rotation.y);
-    fn_8040B884(&matrix, m_rotation.x);
+    matrix = lbl_805E0720;
+    matrix.Translate(m_position);
+    matrix.RotateZ(m_rotation.z);
+    matrix.RotateY(m_rotation.y);
+    matrix.RotateX(m_rotation.x);
 
     for (i = 0; i < 2; i++) {
         if (m_frames[i] != 0) {
@@ -745,9 +745,9 @@ Vector3 DevilDoomCtrlUnit_PsychoObject::GetOrbitPosition() {
     Vector3 position(0.0f, 0.0f, -m_radius);
     Matrix34 matrix;
 
-    fn_8040C148(&matrix, &lbl_805E0720);
-    fn_8040B59C(&matrix, m_devilDoomParam->m_charInfo->m_position);
-    fn_8040B848(&matrix, m_devilDoomParam->field_0x1EC + m_link.m_angle);
+    matrix = lbl_805E0720;
+    matrix.Translate(m_devilDoomParam->m_charInfo->m_position);
+    matrix.RotateY(m_devilDoomParam->field_0x1EC + m_link.m_angle);
     position = matrix * position;
     position.y += m_height;
     position.y =

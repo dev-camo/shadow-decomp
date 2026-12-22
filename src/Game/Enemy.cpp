@@ -98,7 +98,7 @@ extern "C" void fn_8019B0F8(Enemy *enemy, const UnkRotation3 *rotation) {
     Matrix34 mtx;
     Vector3 forward(0.0f, 0.0f, -1.0f);
     fn_8001E070(&mtx, rotation, 2);
-    forward = fn_8040B67C(mtx, forward);
+    forward = mtx * forward;
     enemy->field_0x78 = forward;
     enemy->field_0x84.x = rotation->x;
     enemy->field_0x84.y = rotation->y;

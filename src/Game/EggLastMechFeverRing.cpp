@@ -198,14 +198,14 @@ void EggLastMechFeverRingGenerator::ThrowRing() {
     float yaw = DegreesToRadians(360.0f * fn_8040EE90());
     Matrix34 matrix;
 
-    fn_8040C148(&matrix, &lbl_805E0720);
+    matrix = lbl_805E0720;
 
     RpClump *clump = static_cast<RpClump *>(
         UnkResourceManager_800122D4::Instance()->GetData(RESOURCE_COMMON_GADGET, 0x7C));
 
-    fn_8040B6F8(&matrix);
-    fn_8040B848(&matrix, DegreesToRadians(360.0f * fn_8040EE90()));
-    fn_8040B848(&matrix, yaw);
+    matrix.SetIdentity();
+    matrix.RotateY(DegreesToRadians(360.0f * fn_8040EE90()));
+    matrix.RotateY(yaw);
 
     velocity = matrix * speed;
 

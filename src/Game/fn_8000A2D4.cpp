@@ -46,8 +46,8 @@ void fn_8000A800(const UnkCameraModePoints_8000AA70 *points, Vector3 *side, Vect
 
     if (!fn_8000A950(points->field_0x18)) {
         fn_8000A2D4(points, &roll, &forwardDirection);
-        sideDirection = fn_8040B67C(roll, sideDirection);
-        upDirection = fn_8040B67C(roll, upDirection);
+        sideDirection = roll * sideDirection;
+        upDirection = roll * upDirection;
     }
 
     if (side != 0) {
@@ -96,7 +96,7 @@ void fn_8000A6C4(Matrix34 *matrix, const UnkCameraModePoints_8000AA70 *points) {
 }
 
 Matrix34 fn_8000A67C(const UnkCameraModePoints_8000AA70 *points) {
-    return fn_8040B33C(points->m_start, fn_8000A7B8(points), points->m_end);
+    return Matrix34::LookAt(points->m_start, fn_8000A7B8(points), points->m_end);
 }
 
 UnkRotation3 fn_8000A610(const UnkCameraModePoints_8000AA70 *points) {

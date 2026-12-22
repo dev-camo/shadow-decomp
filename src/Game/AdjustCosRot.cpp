@@ -51,7 +51,7 @@ static Vector3 RotateLerp(const Vector3 &from, const Vector3 &to, float t, const
         }
         fn_8040CE74(&rotationAxis);
         float angle = fn_8040F8FC(&fromPerpendicular, &toPerpendicular);
-        perpendicular = fn_8040B67C(fn_8040FD8C(rotationAxis, angle * t), fromPerpendicular);
+        perpendicular = fn_8040FD8C(rotationAxis, angle * t) * fromPerpendicular;
         fn_8040CE38(&perpendicular, length);
     } else {
         perpendicular = toPerpendicular;

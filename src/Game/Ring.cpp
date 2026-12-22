@@ -317,11 +317,11 @@ void Ring::PlaceRings(const RingParams &params) {
         float spacing = params.param0 / m_count;
         Matrix34 matrix;
 
-        fn_8040C148(&matrix, &lbl_805E0720);
-        fn_8040B59C(&matrix, m_charInfo->m_position);
-        fn_8040B848(&matrix, m_charInfo->m_rotation.y);
-        fn_8040B884(&matrix, m_charInfo->m_rotation.x);
-        fn_8040B80C(&matrix, m_charInfo->m_rotation.z);
+        matrix = lbl_805E0720;
+        matrix.Translate(m_charInfo->m_position);
+        matrix.RotateY(m_charInfo->m_rotation.y);
+        matrix.RotateX(m_charInfo->m_rotation.x);
+        matrix.RotateZ(m_charInfo->m_rotation.z);
 
         Vector3 offset(0.0f, 0.0f, 0.0f);
 
@@ -342,18 +342,18 @@ void Ring::PlaceRings(const RingParams &params) {
         float angleStep = DegreesToRadians(360.0f / m_count);
         Matrix34 matrix;
 
-        fn_8040C148(&matrix, &lbl_805E0720);
+        matrix = lbl_805E0720;
 
         Vector3 offset(0.0f, 0.0f, radius);
 
         for (int i = 0; i < m_count; i++) {
             if (m_rings[i].m_flags.Test(1)) {
-                fn_8040B6F8(&matrix);
-                fn_8040B59C(&matrix, m_charInfo->m_position);
-                fn_8040B848(&matrix, m_charInfo->m_rotation.y);
-                fn_8040B884(&matrix, m_charInfo->m_rotation.x);
-                fn_8040B80C(&matrix, m_charInfo->m_rotation.z);
-                fn_8040B848(&matrix, angleStep * i);
+                matrix.SetIdentity();
+                matrix.Translate(m_charInfo->m_position);
+                matrix.RotateY(m_charInfo->m_rotation.y);
+                matrix.RotateX(m_charInfo->m_rotation.x);
+                matrix.RotateZ(m_charInfo->m_rotation.z);
+                matrix.RotateY(angleStep * i);
                 m_rings[i].m_position = matrix * offset;
                 m_rings[i].m_rotation.y = m_charInfo->m_rotation.y;
             }
@@ -370,7 +370,7 @@ void Ring::PlaceRings(const RingParams &params) {
         float angleStep = DegreesToRadians(180.0f / m_count);
         Matrix34 matrix;
 
-        fn_8040C148(&matrix, &lbl_805E0720);
+        matrix = lbl_805E0720;
 
         Vector3 offset(0.0f, 0.0f, 0.0f);
 
@@ -378,11 +378,11 @@ void Ring::PlaceRings(const RingParams &params) {
             if (m_rings[i].m_flags.Test(1)) {
                 offset.x = height * std::sin(angleStep * i);
                 offset.z = spacing * i;
-                fn_8040B6F8(&matrix);
-                fn_8040B59C(&matrix, m_charInfo->m_position);
-                fn_8040B848(&matrix, m_charInfo->m_rotation.y);
-                fn_8040B884(&matrix, m_charInfo->m_rotation.x);
-                fn_8040B80C(&matrix, m_charInfo->m_rotation.z);
+                matrix.SetIdentity();
+                matrix.Translate(m_charInfo->m_position);
+                matrix.RotateY(m_charInfo->m_rotation.y);
+                matrix.RotateX(m_charInfo->m_rotation.x);
+                matrix.RotateZ(m_charInfo->m_rotation.z);
                 m_rings[i].m_position = matrix * offset;
                 m_rings[i].m_rotation.y = m_charInfo->m_rotation.y;
             }

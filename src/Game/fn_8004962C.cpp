@@ -17,18 +17,18 @@ void fn_800498A0(Matrix34 *matrix, const Vector3 &axis, float angle) {
     float cosine = std::cos(angle);
     float oneMinusCosine = 1.0f - cosine;
 
-    *fn_8040C17C(matrix, 0, 0) = oneMinusCosine * (x * x) + cosine;
-    *fn_8040C17C(matrix, 1, 0) = oneMinusCosine * (x * y) + z * sine;
-    *fn_8040C17C(matrix, 2, 0) = oneMinusCosine * (z * x) - y * sine;
-    *fn_8040C17C(matrix, 0, 1) = oneMinusCosine * (x * y) - z * sine;
-    *fn_8040C17C(matrix, 1, 1) = oneMinusCosine * (y * y) + cosine;
-    *fn_8040C17C(matrix, 2, 1) = oneMinusCosine * (y * z) + x * sine;
-    *fn_8040C17C(matrix, 0, 2) = oneMinusCosine * (z * x) + y * sine;
-    *fn_8040C17C(matrix, 1, 2) = oneMinusCosine * (y * z) - x * sine;
-    *fn_8040C17C(matrix, 2, 2) = oneMinusCosine * (z * z) + cosine;
-    *fn_8040C17C(matrix, 0, 3) = 0.0f;
-    *fn_8040C17C(matrix, 1, 3) = 0.0f;
-    *fn_8040C17C(matrix, 2, 3) = 0.0f;
+    matrix->At(0, 0) = oneMinusCosine * (x * x) + cosine;
+    matrix->At(1, 0) = oneMinusCosine * (x * y) + z * sine;
+    matrix->At(2, 0) = oneMinusCosine * (z * x) - y * sine;
+    matrix->At(0, 1) = oneMinusCosine * (x * y) - z * sine;
+    matrix->At(1, 1) = oneMinusCosine * (y * y) + cosine;
+    matrix->At(2, 1) = oneMinusCosine * (y * z) + x * sine;
+    matrix->At(0, 2) = oneMinusCosine * (z * x) + y * sine;
+    matrix->At(1, 2) = oneMinusCosine * (y * z) - x * sine;
+    matrix->At(2, 2) = oneMinusCosine * (z * z) + cosine;
+    matrix->At(0, 3) = 0.0f;
+    matrix->At(1, 3) = 0.0f;
+    matrix->At(2, 3) = 0.0f;
 }
 
 Matrix34 fn_80049778(const Vector3 &axis, float angle) {
@@ -47,14 +47,13 @@ Matrix34 fn_80049778(const Vector3 &axis, float angle) {
 }
 
 Vector3 fn_800496F8(const Matrix34 &matrix) {
-    return Vector3(fn_8040C168(&matrix, 0, 3), fn_8040C168(&matrix, 1, 3),
-                   fn_8040C168(&matrix, 2, 3));
+    return Vector3(matrix.At(0, 3), matrix.At(1, 3), matrix.At(2, 3));
 }
 
 void fn_80049690(Vector3 *translation, const Matrix34 *matrix) {
-    translation->x = fn_8040C168(matrix, 0, 3);
-    translation->y = fn_8040C168(matrix, 1, 3);
-    translation->z = fn_8040C168(matrix, 2, 3);
+    translation->x = matrix->At(0, 3);
+    translation->y = matrix->At(1, 3);
+    translation->z = matrix->At(2, 3);
 }
 
 bool fn_8004962C(const Vector3 *v) {

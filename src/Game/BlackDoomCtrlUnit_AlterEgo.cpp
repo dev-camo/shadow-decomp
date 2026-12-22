@@ -464,8 +464,8 @@ void BlackDoomCtrlUnit_AlterEgo::fn_802BF6E4(float) {
 
 void BlackDoomCtrlUnit_AlterEgo::fn_802BF5F0() {
     Matrix34 matrix(lbl_805E0720);
-    fn_8040B59C(&matrix, m_blackDoomParam->m_alterEgos[m_slot].field_0x8);
-    fn_8040B848(&matrix, m_blackDoomParam->m_alterEgos[m_slot].field_0x14);
+    matrix.Translate(m_blackDoomParam->m_alterEgos[m_slot].field_0x8);
+    matrix.RotateY(m_blackDoomParam->m_alterEgos[m_slot].field_0x14);
     Vector3 offsets[2] = {
         Vector3(30.0f, 20.0f, 0.0f),
         Vector3(-30.0f, 20.0f, 0.0f),
@@ -477,8 +477,8 @@ void BlackDoomCtrlUnit_AlterEgo::fn_802BF5F0() {
 
 void BlackDoomCtrlUnit_AlterEgo::fn_802BF494() {
     Matrix34 matrix(lbl_805E0720);
-    fn_8040B59C(&matrix, m_blackDoomParam->m_alterEgos[m_slot].field_0x8);
-    fn_8040B848(&matrix, m_blackDoomParam->m_alterEgos[m_slot].field_0x14);
+    matrix.Translate(m_blackDoomParam->m_alterEgos[m_slot].field_0x8);
+    matrix.RotateY(m_blackDoomParam->m_alterEgos[m_slot].field_0x14);
     Vector3 offsets[5] = {
         Vector3(-25.0f, 10.0f, 0.0f), Vector3(-30.0f, 45.0f, 0.0f), Vector3(0.0f, 60.0f, 0.0f),
         Vector3(30.0f, 45.0f, 0.0f),  Vector3(25.0f, 10.0f, 0.0f),

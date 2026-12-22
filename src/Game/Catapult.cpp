@@ -67,12 +67,12 @@ static void fn_80142C88(boost::shared_ptr<CharInfo> user, UnkLaunchContext_80142
 
     Matrix34 matrix;
 
-    fn_8040C148(&matrix, &lbl_805E0720);
-    fn_8040B848(&matrix, catapultInfo->m_rotation.y);
-    fn_8040B884(&matrix, catapultInfo->m_rotation.x);
-    fn_8040B80C(&matrix, catapultInfo->m_rotation.z);
-    fn_8040B884(&matrix, DegreesToRadians(context->m_params->x));
-    fn_8040B80C(&matrix, DegreesToRadians(context->m_params->z));
+    matrix = lbl_805E0720;
+    matrix.RotateY(catapultInfo->m_rotation.y);
+    matrix.RotateX(catapultInfo->m_rotation.x);
+    matrix.RotateZ(catapultInfo->m_rotation.z);
+    matrix.RotateX(DegreesToRadians(context->m_params->x));
+    matrix.RotateZ(DegreesToRadians(context->m_params->z));
 
     Vector3 direction(0.0f, 1.0f, 0.0f);
 
@@ -188,17 +188,17 @@ void Catapult::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
          * inferred). */
         Matrix34 matrix;
 
-        fn_8040C148(&matrix, &lbl_805E0720);
-        fn_8040B59C(&matrix, m_charInfo->m_position);
-        fn_8040B848(&matrix, m_charInfo->m_rotation.y);
-        fn_8040B884(&matrix, m_charInfo->m_rotation.x);
-        fn_8040B80C(&matrix, m_charInfo->m_rotation.z);
+        matrix = lbl_805E0720;
+        matrix.Translate(m_charInfo->m_position);
+        matrix.RotateY(m_charInfo->m_rotation.y);
+        matrix.RotateX(m_charInfo->m_rotation.x);
+        matrix.RotateZ(m_charInfo->m_rotation.z);
 
         Vector3 start(0.0f, 0.0f, 0.0f);
         Vector3 end(0.0f, 1000000.0f, 0.0f);
 
-        fn_8040B884(&matrix, DegreesToRadians(m_params.x));
-        fn_8040B80C(&matrix, DegreesToRadians(m_params.z));
+        matrix.RotateX(DegreesToRadians(m_params.x));
+        matrix.RotateZ(DegreesToRadians(m_params.z));
 
         start = matrix * start;
         end = matrix * end;
@@ -217,9 +217,9 @@ void Catapult::UpdateModelMatrix() {
     if (m_model.get() != 0) {
         Matrix34 matrix;
 
-        fn_8040C148(&matrix, &lbl_805E0720);
-        fn_8040B59C(&matrix, m_charInfo->m_position);
-        fn_8040B848(&matrix, m_charInfo->m_rotation.y);
+        matrix = lbl_805E0720;
+        matrix.Translate(m_charInfo->m_position);
+        matrix.RotateY(m_charInfo->m_rotation.y);
         m_model->fn_801633DC(&matrix);
     }
 }

@@ -226,12 +226,12 @@ void Balloon::UpdateBody(float dt) {
 
         Matrix34 matrix = lbl_805E0720;
 
-        fn_8040B59C(&matrix, origin);
-        fn_8040B848(&matrix, DegreesToRadians(angle));
+        matrix.Translate(origin);
+        matrix.RotateY(DegreesToRadians(angle));
         /* The call by name is inferred (the inline operator* reaches the same function): the
          * original loads m_charInfo before the call (USA (GUPE8P) 0x800E72EC), the order this
          * compiler gives a call by name and not the operator; see fn_8040_vector_types.h. */
-        m_charInfo->m_position = fn_8040B67C(matrix, offset);
+        m_charInfo->m_position = matrix.TransformPoint(offset);
         break;
     }
 
@@ -324,9 +324,9 @@ void Balloon::UpdateModels() {
     if (m_model.get() != 0) {
         Matrix34 matrix;
 
-        fn_8040C148(&matrix, &lbl_805E0720);
-        fn_8040B59C(&matrix, m_charInfo->m_position);
-        fn_8040B848(&matrix, m_charInfo->m_rotation.y);
+        matrix = lbl_805E0720;
+        matrix.Translate(m_charInfo->m_position);
+        matrix.RotateY(m_charInfo->m_rotation.y);
         m_model->fn_801633DC(&matrix);
     }
 
@@ -434,12 +434,12 @@ void VacuumBalloon::Update(float dt) {
         float scale = 1.0f - (1.0f - s_endScale) * progress;
         Matrix34 matrix;
 
-        fn_8040C148(&matrix, &lbl_805E0720);
-        fn_8040B59C(&matrix, position);
-        fn_8040B848(&matrix, rotation.y);
-        fn_8040B884(&matrix, rotation.x);
-        fn_8040B80C(&matrix, rotation.z);
-        fn_8040B720(&matrix, scale, scale, scale);
+        matrix = lbl_805E0720;
+        matrix.Translate(position);
+        matrix.RotateY(rotation.y);
+        matrix.RotateX(rotation.x);
+        matrix.RotateZ(rotation.z);
+        matrix.Scale(scale, scale, scale);
         m_model->fn_801633DC(&matrix);
         m_model->fn_80162FB0(dt);
     }

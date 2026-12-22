@@ -243,8 +243,8 @@ void fn_80415EA4(_stMtnPlayWork *control) {
         return;
     }
 
-    fn_8040C204(lbl_805F13A8);
-    fn_8040B6F8(TopMatrix());
+    lbl_805F13A8->Push();
+    lbl_805F13A8->GetTop()->SetIdentity();
 
     control->flags &= ~0x00FF0000;
     for (i = 0; i < control->playerList.count; i++) {
@@ -267,7 +267,7 @@ void fn_80415EA4(_stMtnPlayWork *control) {
     fn_804188A0(control);
     fn_80418044(control);
     fn_804175C8(control);
-    fn_8040C244(lbl_805F13A8);
+    lbl_805F13A8->Pop();
 }
 
 /* Passes the index of the player of an id, a node id and two values to fn_8041CFB0 (it stores the

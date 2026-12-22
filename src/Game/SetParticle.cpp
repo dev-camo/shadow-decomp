@@ -80,12 +80,12 @@ void SetParticle::CopyFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
     fn_800C9ED4(owner, &m_charInfo->m_rotation);
     fn_800C9DBC(owner, &m_params, sizeof(m_params));
 
-    fn_8040B6F8(&m_matrix);
-    fn_8040B59C(&m_matrix, m_charInfo->m_position);
-    fn_8040B848(&m_matrix, m_charInfo->m_rotation.y);
-    fn_8040B884(&m_matrix, m_charInfo->m_rotation.x);
-    fn_8040B80C(&m_matrix, m_charInfo->m_rotation.z);
-    fn_8040B720(&m_matrix, m_params.scaleX, m_params.scaleY, m_params.scaleZ);
+    m_matrix.SetIdentity();
+    m_matrix.Translate(m_charInfo->m_position);
+    m_matrix.RotateY(m_charInfo->m_rotation.y);
+    m_matrix.RotateX(m_charInfo->m_rotation.x);
+    m_matrix.RotateZ(m_charInfo->m_rotation.z);
+    m_matrix.Scale(m_params.scaleX, m_params.scaleY, m_params.scaleZ);
 }
 
 extern "C" void fn_8011DC94(void) {}

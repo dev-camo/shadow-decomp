@@ -207,8 +207,8 @@ class BlackDoomModeCtrlUnit_ATK_DISK : public BlackDoomCtrlUnit {
     /* Places the two hands at their offsets from the boss, turned with it (name inferred). */
     void UpdateHands() {
         Matrix34 matrix(lbl_805E0720);
-        fn_8040B59C(&matrix, m_blackDoomParam->m_charInfo->m_position);
-        fn_8040B848(&matrix, m_blackDoomParam->m_charInfo->m_rotation.y);
+        matrix.Translate(m_blackDoomParam->m_charInfo->m_position);
+        matrix.RotateY(m_blackDoomParam->m_charInfo->m_rotation.y);
         Vector3 offsets[2] = {
             Vector3(30.0f, 20.0f, 0.0f),
             Vector3(-30.0f, 20.0f, 0.0f),
@@ -271,8 +271,8 @@ class BlackDoomModeCtrlUnit_ATK_METEOR : public BlackDoomCtrlUnit {
     /* Places the five points at their offsets from the boss, turned with it (name inferred). */
     void UpdatePoints() {
         Matrix34 matrix(lbl_805E0720);
-        fn_8040B59C(&matrix, m_blackDoomParam->m_charInfo->m_position);
-        fn_8040B848(&matrix, m_blackDoomParam->m_charInfo->m_rotation.y);
+        matrix.Translate(m_blackDoomParam->m_charInfo->m_position);
+        matrix.RotateY(m_blackDoomParam->m_charInfo->m_rotation.y);
         Vector3 offsets[5] = {
             Vector3(-25.0f, 10.0f, 0.0f), Vector3(-30.0f, 45.0f, 0.0f), Vector3(0.0f, 60.0f, 0.0f),
             Vector3(30.0f, 45.0f, 0.0f),  Vector3(25.0f, 10.0f, 0.0f),

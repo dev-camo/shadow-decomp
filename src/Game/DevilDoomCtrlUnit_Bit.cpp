@@ -71,7 +71,7 @@ DevilDoomCtrlUnit_BitAttackControl::DevilDoomCtrlUnit_BitAttackControl(DevilDoom
             for (slot = 0; slot < 8; slot++) {
                 slots[slot].m_position = matrix * Vector3(0.0f, 0.0f, s_groupRadii[2]);
                 slots[slot].m_blend = 0.0f;
-                fn_8040B848(&matrix, 2.0f * lbl_805FAD38 / 8.0f);
+                matrix.RotateY(2.0f * lbl_805FAD38 / 8.0f);
             }
         }
         break;
@@ -93,7 +93,7 @@ DevilDoomCtrlUnit_BitAttackControl::DevilDoomCtrlUnit_BitAttackControl(DevilDoom
             for (slot = 0; slot < 8; slot++) {
                 slots[slot].m_position = matrix * Vector3(0.0f, 0.0f, s_groupRadii[1]);
                 slots[slot].m_blend = 0.0f;
-                fn_8040B848(&matrix, 2.0f * lbl_805FAD38 / 8.0f);
+                matrix.RotateY(2.0f * lbl_805FAD38 / 8.0f);
             }
         }
         break;
@@ -216,7 +216,7 @@ void DevilDoomCtrlUnit_BitAttackControl::Finish() {
             slots[slot].m_position = matrix * Vector3(0.0f, 0.0f, s_groupRadii[group]);
             slots[slot].m_blend = 0.0f;
             slots[slot].m_recall = 1;
-            fn_8040B848(&matrix, 2.0f * lbl_805FAD38 / 8.0f);
+            matrix.RotateY(2.0f * lbl_805FAD38 / 8.0f);
         }
     }
     m_devilDoomParam->field_0x628 = 4;
@@ -251,7 +251,7 @@ DevilDoomCtrlUnit_BitGroupControl::DevilDoomCtrlUnit_BitGroupControl(DevilDoomVa
 #ifndef SHADOW_MATCHING
         slots[slot].m_rotation = lbl_805E07A0;
 #endif
-        fn_8040B848(&matrix, 2.0f * lbl_805FAD38 / 8.0f);
+        matrix.RotateY(2.0f * lbl_805FAD38 / 8.0f);
     }
 }
 
@@ -371,9 +371,9 @@ bool DevilDoomCtrlUnit_BitGroupControl::Update(float arg) {
     m_position = position;
 
     Matrix34 rotation(lbl_805E0720);
-    fn_8040B80C(&rotation, entry->m_rotation.z);
-    fn_8040B848(&rotation, entry->m_rotation.y);
-    fn_8040B884(&rotation, entry->m_rotation.x);
+    rotation.RotateZ(entry->m_rotation.z);
+    rotation.RotateY(entry->m_rotation.y);
+    rotation.RotateX(entry->m_rotation.x);
     if (blend < 1.0f) {
         rotation = fn_8040EFA4(&m_previousRotation, &rotation, blend);
     }
@@ -386,9 +386,9 @@ bool DevilDoomCtrlUnit_BitGroupControl::Update(float arg) {
     m_scale = scale;
 
     entry->m_matrix = lbl_805E0720;
-    fn_8040B59C(&entry->m_matrix, m_devilDoomParam->m_charInfo->m_position + position);
-    entry->m_matrix = fn_8001E044(entry->m_matrix, rotation);
-    fn_8040B790(&entry->m_matrix, scale);
+    entry->m_matrix.Translate(m_devilDoomParam->m_charInfo->m_position + position);
+    entry->m_matrix = entry->m_matrix * rotation;
+    entry->m_matrix.Scale(scale);
     m_worldPosition = fn_8040FB08(&entry->m_matrix);
     entry->m_blend = blend;
     return false;
@@ -637,16 +637,16 @@ bool DevilDoomCtrlUnit_Bit::Update(float arg) {
 
     AddVector(&place->m_rotation, fn_80093230(&m_spin, arg));
     Matrix34 rotation(lbl_805E0720);
-    fn_8040B80C(&rotation, place->m_rotation.z);
-    fn_8040B848(&rotation, place->m_rotation.y);
-    fn_8040B884(&rotation, place->m_rotation.x);
+    rotation.RotateZ(place->m_rotation.z);
+    rotation.RotateY(place->m_rotation.y);
+    rotation.RotateX(place->m_rotation.x);
     if (blend < 1.0f) {
         rotation = fn_8040EFA4(&m_previousRotation, &rotation, blend);
     }
 
     m_matrix = lbl_805E0720;
-    fn_8040B59C(&m_matrix, m_devilDoomParam->m_bitGroups[m_group].m_matrix * position);
-    m_matrix = fn_8001E044(m_matrix, rotation);
+    m_matrix.Translate(m_devilDoomParam->m_bitGroups[m_group].m_matrix * position);
+    m_matrix = m_matrix * rotation;
     place->m_blend = blend;
     m_laserStart = fn_8040FB08(&m_matrix);
     if (m_probe) {
@@ -731,10 +731,10 @@ bool DevilDoomCtrlUnit_Bit::Appear() {
             effect->SetTimeScaleSource(&lbl_8057D6A0.field_0xC.field_0x18);
         }
     }
-    m_position = fn_8040BEF8(&m_devilDoomParam->m_bitGroups[m_group].m_matrix) * start;
-    fn_8040B80C(&m_matrix, m_devilDoomParam->m_bitGroups[m_group].m_slots[m_slot].m_rotation.z);
-    fn_8040B848(&m_matrix, m_devilDoomParam->m_bitGroups[m_group].m_slots[m_slot].m_rotation.y);
-    fn_8040B884(&m_matrix, m_devilDoomParam->m_bitGroups[m_group].m_slots[m_slot].m_rotation.x);
+    m_position = m_devilDoomParam->m_bitGroups[m_group].m_matrix.Inverse() * start;
+    m_matrix.RotateZ(m_devilDoomParam->m_bitGroups[m_group].m_slots[m_slot].m_rotation.z);
+    m_matrix.RotateY(m_devilDoomParam->m_bitGroups[m_group].m_slots[m_slot].m_rotation.y);
+    m_matrix.RotateX(m_devilDoomParam->m_bitGroups[m_group].m_slots[m_slot].m_rotation.x);
     m_devilDoomParam->m_bitGroups[m_group].m_slots[m_slot].m_rotation.x =
         DegreesToRadians(180.0f - 360.0f * fn_8040EE90());
     m_devilDoomParam->m_bitGroups[m_group].m_slots[m_slot].m_rotation.y =
@@ -944,8 +944,8 @@ bool DevilDoomCtrlUnit_BitLaser::Update(float arg) {
         fn_8040CE74(&right);
     }
     up = fn_8040CFB8(forward, right);
-    fn_8040C148(&m_matrix, &lbl_805E0720);
-    fn_8040B59C(&m_matrix, m_start);
+    m_matrix = lbl_805E0720;
+    m_matrix.Translate(m_start);
     m_matrix.values[0][0] = right.x;
     m_matrix.values[1][0] = right.y;
     m_matrix.values[2][0] = right.z;
@@ -955,7 +955,7 @@ bool DevilDoomCtrlUnit_BitLaser::Update(float arg) {
     m_matrix.values[0][2] = forward.x;
     m_matrix.values[1][2] = forward.y;
     m_matrix.values[2][2] = forward.z;
-    fn_8040C148(&m_beamMatrix, &m_matrix);
+    m_beamMatrix = m_matrix;
 
     float length;
     if (m_follows) {
@@ -967,14 +967,14 @@ bool DevilDoomCtrlUnit_BitLaser::Update(float arg) {
         /* The beam moves on past its maximum length; once its end is behind the player, it
          * stops. */
         float overshoot;
-        fn_8040B52C(&m_beamMatrix, 0.0f, 0.0f, m_length - m_maxLength);
+        m_beamMatrix.Translate(0.0f, 0.0f, m_length - m_maxLength);
         length = m_maxLength;
         boost::shared_ptr<EffectElement> effect(m_startEffect.lock());
         if (effect && m_time > 0.5f) {
             effect->RequestStop();
         }
         overshoot = m_length - m_maxLength;
-        Vector3 player(fn_8040B67C(fn_8040BEF8(&m_matrix), m_devilDoomParam->field_0x1D4));
+        Vector3 player(m_matrix.Inverse().TransformPoint(m_devilDoomParam->field_0x1D4));
         if (overshoot > m_devilDoomParam->m_params.field_0xA8 && overshoot > player.z) {
             m_stopping = 1;
         }
@@ -982,9 +982,9 @@ bool DevilDoomCtrlUnit_BitLaser::Update(float arg) {
         length = m_length;
     }
 
-    fn_8040B720(&m_beamMatrix, m_width, m_width, length / 100.0f);
+    m_beamMatrix.Scale(m_width, m_width, length / 100.0f);
     Vector3 position(0.0f, 0.0f, 50.0f);
-    position = fn_8040B67C(m_beamMatrix, position);
+    position = m_beamMatrix * position;
     UnkRotation3 angles(0.0f, 0.0f, 0.0f);
     fn_80049290(&angles, &m_matrix);
     /* The original does not test the probe here; Init must have created it. */

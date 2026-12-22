@@ -648,7 +648,7 @@ void fn_804172D8(_stMtnPlayWork *control, const Matrix34 *matrix) {
         control->vectors[1].value.x = 0.0f;
         control->vectors[1].value.y = 0.0f;
         control->vectors[1].value.z = 0.0f;
-        fn_8040C148(&control->matrix, matrix);
+        control->matrix = *matrix;
         control->matrix.values[0][3] = 0.0f;
         control->matrix.values[1][3] = 0.0f;
         control->matrix.values[2][3] = 0.0f;
@@ -661,7 +661,7 @@ void fn_8041734C(_stMtnPlayWork *control, const Matrix34 *matrix) {
         control->vectors[1].value.x = 0.0f;
         control->vectors[1].value.y = 0.0f;
         control->vectors[1].value.z = 0.0f;
-        fn_8040C148(&control->matrix, matrix);
+        control->matrix = *matrix;
         control->matrix.values[0][3] = 0.0f;
         control->matrix.values[1][3] = 0.0f;
         control->matrix.values[2][3] = 0.0f;
@@ -684,19 +684,19 @@ void fn_804173A8(_stMtnPlayWork *control, const Vector3 *position, const Vector3
     }
     control->vectors[1].value = *rotation;
 
-    fn_8040C204(lbl_805F13A8);
-    fn_8040B6F8(TopMatrix());
+    lbl_805F13A8->Push();
+    lbl_805F13A8->GetTop()->SetIdentity();
     if (rotationOrder != 1) {
-        fn_8040B80C(TopMatrix(), rotation->z);
-        fn_8040B848(TopMatrix(), rotation->y);
-        fn_8040B884(TopMatrix(), rotation->x);
+        lbl_805F13A8->GetTop()->RotateZ(rotation->z);
+        lbl_805F13A8->GetTop()->RotateY(rotation->y);
+        lbl_805F13A8->GetTop()->RotateX(rotation->x);
     } else {
-        fn_8040B848(TopMatrix(), rotation->y);
-        fn_8040B884(TopMatrix(), rotation->x);
-        fn_8040B80C(TopMatrix(), rotation->z);
+        lbl_805F13A8->GetTop()->RotateY(rotation->y);
+        lbl_805F13A8->GetTop()->RotateX(rotation->x);
+        lbl_805F13A8->GetTop()->RotateZ(rotation->z);
     }
-    fn_8040C148(&control->matrix, fn_80411700(lbl_805F13A8));
-    fn_8040C244(lbl_805F13A8);
+    control->matrix = *lbl_805F13A8->GetTop();
+    lbl_805F13A8->Pop();
 }
 
 void stMtnRequestMotion(_stMtnPlayWork *control, int id, unsigned short motionId) {
@@ -752,13 +752,13 @@ void fn_804175C8(_stMtnPlayWork *control) {
         }
         control->vectors[2].value = control->vectors[0].value;
         control->vectors[3].value = control->vectors[1].value;
-        fn_8040C148(&control->unknownC0, &control->matrix);
+        control->unknownC0 = control->matrix;
     }
-    fn_8040C204(lbl_805F13A8);
-    fn_8040B6F8(TopMatrix());
-    fn_8040B59C(TopMatrix(), control->vectors[0].value);
-    fn_8040BAC4(TopMatrix(), control->matrix);
-    fn_8040BCD4(TopMatrix());
+    lbl_805F13A8->Push();
+    lbl_805F13A8->GetTop()->SetIdentity();
+    lbl_805F13A8->GetTop()->Translate(control->vectors[0].value);
+    lbl_805F13A8->GetTop()->Multiply(control->matrix);
+    lbl_805F13A8->GetTop()->Invert();
     for (int i = 0; i < control->playerList.count; i++) {
         int index = control->playerList.listedIndices[i];
         if (index == -1) {
@@ -766,12 +766,12 @@ void fn_804175C8(_stMtnPlayWork *control) {
         }
         MotionPlayer *player = &control->players[index];
         if (i == 0 || (player->flags & MOTION_PLAYER_ACTIVE)) {
-            fn_8040C204(lbl_805F13A8);
-            fn_8040BAC4(TopMatrix(), player->unknown00);
-            fn_8040C148(&player->unknown00, fn_80411700(lbl_805F13A8));
-            fn_8040C244(lbl_805F13A8);
+            lbl_805F13A8->Push();
+            lbl_805F13A8->GetTop()->Multiply(player->unknown00);
+            player->unknown00 = *lbl_805F13A8->GetTop();
+            lbl_805F13A8->Pop();
             if (player->flags & MOTION_PLAYER_FLAG_1000000) {
-                fn_8040C148(&player->unknown30, &player->unknown00);
+                player->unknown30 = player->unknown00;
             } else {
                 fn_804113E8(&player->unknown00, &player->unknown30);
             }
@@ -795,12 +795,12 @@ void fn_804175C8(_stMtnPlayWork *control) {
             }
             if (player->blend->flags & MOTION_BLEND_FLAG_1) {
                 if (i == 0) {
-                    fn_8040C204(lbl_805F13A8);
-                    fn_8040BAC4(TopMatrix(), control->unknown30);
-                    fn_8040C148(&control->unknown30, fn_80411700(lbl_805F13A8));
-                    fn_8040C244(lbl_805F13A8);
+                    lbl_805F13A8->Push();
+                    lbl_805F13A8->GetTop()->Multiply(control->unknown30);
+                    control->unknown30 = *lbl_805F13A8->GetTop();
+                    lbl_805F13A8->Pop();
                     if (control->flags & 0x10000) {
-                        fn_8040C148(&control->unknown60, &control->unknown30);
+                        control->unknown60 = control->unknown30;
                     } else {
                         fn_804113E8(&control->unknown30, &control->unknown60);
                     }
@@ -820,20 +820,20 @@ void fn_804175C8(_stMtnPlayWork *control) {
                             Vector3 offset;
                             a = other->unknownF0.value;
                             b = player->unknownF0.value;
-                            fn_8040C204(lbl_805F13A8);
-                            fn_8040C148(fn_80411700(lbl_805F13A8), &other->unknown00);
+                            lbl_805F13A8->Push();
+                            *lbl_805F13A8->GetTop() = other->unknown00;
                             offset.x = ratio * (b.x - a.x);
                             offset.y = ratio * (b.y - a.y);
                             offset.z = ratio * (b.z - a.z);
-                            fn_8040B59C(TopMatrix(), offset);
-                            fn_8040C148(&other->unknown00, fn_80411700(lbl_805F13A8));
-                            fn_8040C148(fn_80411700(lbl_805F13A8), &player->unknown00);
+                            lbl_805F13A8->GetTop()->Translate(offset);
+                            other->unknown00 = *lbl_805F13A8->GetTop();
+                            *lbl_805F13A8->GetTop() = player->unknown00;
                             offset.x = (1.0f - ratio) * (a.x - b.x);
                             offset.y = (1.0f - ratio) * (a.y - b.y);
                             offset.z = (1.0f - ratio) * (a.z - b.z);
-                            fn_8040B59C(TopMatrix(), offset);
-                            fn_8040C148(&player->unknown00, fn_80411700(lbl_805F13A8));
-                            fn_8040C244(lbl_805F13A8);
+                            lbl_805F13A8->GetTop()->Translate(offset);
+                            player->unknown00 = *lbl_805F13A8->GetTop();
+                            lbl_805F13A8->Pop();
                             player->range.speed =
                                 (other->range.speed *
                                  (player->range.endFrame - player->range.startFrame)) /
@@ -854,7 +854,7 @@ void fn_804175C8(_stMtnPlayWork *control) {
         Vector3 reference;
         movement = control->vectors[5].value;
         fn_8041157C(&movement, 0, &movement);
-        fn_8040C204(lbl_805F13A8);
+        lbl_805F13A8->Push();
         for (int i = 0; i < control->playerList.count; i++) {
             int index = control->playerList.listedIndices[i];
             if (index == -1) {
@@ -897,7 +897,7 @@ void fn_804175C8(_stMtnPlayWork *control) {
                 if (lbl_805E14D0[index] == 0) {
                     MotionPlayer *player = &control->players[index];
                     offset = player->unknownF0.value;
-                    fn_8040C148(fn_80411700(lbl_805F13A8), &player->unknown00);
+                    *lbl_805F13A8->GetTop() = player->unknown00;
                     fn_8041157C(&offset, 0, &offset);
                     if (lbl_805E14C0[index] != 0) {
                         if (lbl_805E14E0[index] == 0) {
@@ -941,10 +941,10 @@ void fn_804175C8(_stMtnPlayWork *control) {
             MotionPlayer *player = &control->players[index];
             if (player->flags & MOTION_PLAYER_ACTIVE) {
                 if (i == 0) {
-                    fn_8040B6F8(TopMatrix());
-                    fn_8040B59C(TopMatrix(), movement);
-                    fn_8040BAC4(TopMatrix(), control->unknown30);
-                    fn_8040C148(&control->unknown30, fn_80411700(lbl_805F13A8));
+                    lbl_805F13A8->GetTop()->SetIdentity();
+                    lbl_805F13A8->GetTop()->Translate(movement);
+                    lbl_805F13A8->GetTop()->Multiply(control->unknown30);
+                    control->unknown30 = *lbl_805F13A8->GetTop();
                 }
                 if (control->playerList.unknown0C[index] == -1) {
                     reference = lbl_805E1490[index];
@@ -952,15 +952,15 @@ void fn_804175C8(_stMtnPlayWork *control) {
                 offset.x = movement.x - reference.x;
                 offset.y = movement.y - reference.y;
                 offset.z = movement.z - reference.z;
-                fn_8040B6F8(TopMatrix());
-                fn_8040B59C(TopMatrix(), offset);
-                fn_8040BAC4(TopMatrix(), player->unknown00);
-                fn_8040C148(&player->unknown00, fn_80411700(lbl_805F13A8));
+                lbl_805F13A8->GetTop()->SetIdentity();
+                lbl_805F13A8->GetTop()->Translate(offset);
+                lbl_805F13A8->GetTop()->Multiply(player->unknown00);
+                player->unknown00 = *lbl_805F13A8->GetTop();
             }
         }
-        fn_8040C244(lbl_805F13A8);
+        lbl_805F13A8->Pop();
     }
-    fn_8040C244(lbl_805F13A8);
+    lbl_805F13A8->Pop();
     for (int i = 0; i < control->playerList.count; i++) {
         MotionPlayer *player = &control->players[i];
         player->requestedMotionId = 0;
@@ -978,8 +978,8 @@ void fn_804175C8(_stMtnPlayWork *control) {
 }
 
 void fn_80418044(_stMtnPlayWork *control) {
-    fn_8040B59C(TopMatrix(), control->vectors[0].value);
-    fn_8040BAC4(TopMatrix(), control->matrix);
+    lbl_805F13A8->GetTop()->Translate(control->vectors[0].value);
+    lbl_805F13A8->GetTop()->Multiply(control->matrix);
     if (control->rootNode->definition->values[0] == 1 &&
         (control->rootNode->definition->values[1] & MOTION_NODE_SCALED_TRACK)) {
         int changedPosition = 0;
@@ -1004,7 +1004,7 @@ void fn_80418044(_stMtnPlayWork *control) {
                 MotionScaledVectorTrack *track = (MotionScaledVectorTrack *)(player->tracks + 1);
                 player->unknownE0.value = track->value;
                 if ((player->flags & 0x1) || (player->stateFlags & MOTION_PLAYER_STATE_400)) {
-                    fn_8040C204(lbl_805F13A8);
+                    lbl_805F13A8->Push();
                     if (player->flags & MOTION_PLAYER_FLAG_80000) {
                         offset.x = -player->unknownE0.value.x;
                         if (control->flags & 0x1) {
@@ -1013,10 +1013,10 @@ void fn_80418044(_stMtnPlayWork *control) {
                             offset.y = 0.0f;
                         }
                         offset.z = -player->unknownE0.value.z;
-                        fn_8040B6F8(TopMatrix());
-                        fn_8040B59C(TopMatrix(), player->unknownB0.value);
-                        fn_8040BAC4(TopMatrix(), player->unknown60);
-                        fn_8040B59C(TopMatrix(), offset);
+                        lbl_805F13A8->GetTop()->SetIdentity();
+                        lbl_805F13A8->GetTop()->Translate(player->unknownB0.value);
+                        lbl_805F13A8->GetTop()->Multiply(player->unknown60);
+                        lbl_805F13A8->GetTop()->Translate(offset);
                         fn_804114D0(&player->unknownB0.value, 0);
                     } else {
                         offset.x = player->unknownD0.value.x - player->unknownE0.value.x;
@@ -1026,15 +1026,15 @@ void fn_80418044(_stMtnPlayWork *control) {
                             offset.y = 0.0f;
                         }
                         offset.z = player->unknownD0.value.z - player->unknownE0.value.z;
-                        fn_8040C148(fn_80411700(lbl_805F13A8), &player->unknown00);
-                        fn_8040B59C(TopMatrix(), offset);
-                        fn_8040C148(&player->unknown00, fn_80411700(lbl_805F13A8));
+                        *lbl_805F13A8->GetTop() = player->unknown00;
+                        lbl_805F13A8->GetTop()->Translate(offset);
+                        player->unknown00 = *lbl_805F13A8->GetTop();
                     }
-                    fn_8040C244(lbl_805F13A8);
+                    lbl_805F13A8->Pop();
                 }
             }
         }
-        fn_8040C148(&result, fn_80411700(lbl_805F13A8));
+        result = *lbl_805F13A8->GetTop();
         for (int i = 0; i < control->playerList.count; i++) {
             int index = control->playerList.listedIndices[i];
             if (index == -1) {
@@ -1042,76 +1042,76 @@ void fn_80418044(_stMtnPlayWork *control) {
             }
             MotionPlayer *player = &control->players[index];
             if (i == 0 || (player->flags & MOTION_PLAYER_ACTIVE)) {
-                fn_8040C204(lbl_805F13A8);
+                lbl_805F13A8->Push();
                 if (player->flags & MOTION_PLAYER_FLAG_80000) {
-                    fn_8040B6F8(TopMatrix());
-                    fn_8040B59C(TopMatrix(), player->unknownB0.value);
-                    fn_8040BAC4(TopMatrix(), player->unknown60);
+                    lbl_805F13A8->GetTop()->SetIdentity();
+                    lbl_805F13A8->GetTop()->Translate(player->unknownB0.value);
+                    lbl_805F13A8->GetTop()->Multiply(player->unknown60);
                 } else {
                     if (changedPosition || changedRotation) {
                         Matrix34 matrix;
                         Matrix34 rotation;
-                        fn_8040C148(&matrix, fn_80411700(lbl_805F13A8));
+                        matrix = *lbl_805F13A8->GetTop();
                         if (changedPosition) {
                             matrix.values[0][3] = control->vectors[2].value.x;
                             matrix.values[1][3] = control->vectors[2].value.y;
                             matrix.values[2][3] = control->vectors[2].value.z;
                         }
                         if (changedRotation) {
-                            fn_8040C204(lbl_805F13A8);
-                            fn_8040B6F8(TopMatrix());
-                            fn_8040BAC4(TopMatrix(), control->unknownC0);
-                            fn_8040C148(&rotation, fn_80411700(lbl_805F13A8));
-                            fn_8040C244(lbl_805F13A8);
+                            lbl_805F13A8->Push();
+                            lbl_805F13A8->GetTop()->SetIdentity();
+                            lbl_805F13A8->GetTop()->Multiply(control->unknownC0);
+                            rotation = *lbl_805F13A8->GetTop();
+                            lbl_805F13A8->Pop();
                             fn_804113E8(&matrix, &rotation);
                             player->flags |= MOTION_PLAYER_FLAG_80000;
                             player->flags |= MOTION_PLAYER_FLAG_1000000;
                         }
-                        fn_8040C148(fn_80411700(lbl_805F13A8), &matrix);
+                        *lbl_805F13A8->GetTop() = matrix;
                     }
-                    fn_8040BAC4(TopMatrix(), player->unknown00);
+                    lbl_805F13A8->GetTop()->Multiply(player->unknown00);
                 }
-                fn_8040C148(&player->unknown00, fn_80411700(lbl_805F13A8));
-                fn_8040C148(&result, &player->unknown00);
-                fn_8040C148(&lbl_805E12E0[i], &result);
-                fn_8040C244(lbl_805F13A8);
+                player->unknown00 = *lbl_805F13A8->GetTop();
+                result = player->unknown00;
+                lbl_805E12E0[i] = result;
+                lbl_805F13A8->Pop();
                 if (i == 0) {
                     if (player->blend->flags & MOTION_BLEND_FLAG_1) {
-                        fn_8040C204(lbl_805F13A8);
+                        lbl_805F13A8->Push();
                         if (changedPosition || changedRotation) {
                             Matrix34 matrix;
                             Matrix34 rotation;
-                            fn_8040C148(&matrix, fn_80411700(lbl_805F13A8));
+                            matrix = *lbl_805F13A8->GetTop();
                             if (changedPosition) {
                                 matrix.values[0][3] = control->vectors[2].value.x;
                                 matrix.values[1][3] = control->vectors[2].value.y;
                                 matrix.values[2][3] = control->vectors[2].value.z;
                             }
                             if (changedRotation) {
-                                fn_8040C204(lbl_805F13A8);
-                                fn_8040B6F8(TopMatrix());
-                                fn_8040BAC4(TopMatrix(), control->unknownC0);
-                                fn_8040C148(&rotation, fn_80411700(lbl_805F13A8));
-                                fn_8040C244(lbl_805F13A8);
+                                lbl_805F13A8->Push();
+                                lbl_805F13A8->GetTop()->SetIdentity();
+                                lbl_805F13A8->GetTop()->Multiply(control->unknownC0);
+                                rotation = *lbl_805F13A8->GetTop();
+                                lbl_805F13A8->Pop();
                                 fn_804113E8(&matrix, &rotation);
                                 control->flags |= 0x10000;
                             }
-                            fn_8040C148(fn_80411700(lbl_805F13A8), &matrix);
+                            *lbl_805F13A8->GetTop() = matrix;
                         }
-                        fn_8040BAC4(TopMatrix(), control->unknown30);
-                        fn_8040C148(&control->unknown30, fn_80411700(lbl_805F13A8));
-                        fn_8040C148(&lbl_805E12E0[4], &control->unknown30);
-                        fn_8040C244(lbl_805F13A8);
+                        lbl_805F13A8->GetTop()->Multiply(control->unknown30);
+                        control->unknown30 = *lbl_805F13A8->GetTop();
+                        lbl_805E12E0[4] = control->unknown30;
+                        lbl_805F13A8->Pop();
                         fn_80420590(&result, &result, &control->unknown30,
                                     player->blend->ratioSecond);
                     }
                 } else {
                     fn_80420590(&result, &result, &previous, player->blend->ratioSecond);
                 }
-                fn_8040C148(&previous, &result);
+                previous = result;
             }
         }
-        fn_8040C148(fn_80411700(lbl_805F13A8), &result);
+        *lbl_805F13A8->GetTop() = result;
     }
     for (int i = 0; i < control->playerList.count; i++) {
         int index = control->playerList.listedIndices[i];
@@ -1138,7 +1138,7 @@ void fn_804186A0(_stMtnPlayWork *control, MotionNode *node) {
 #endif
 
     if (node->second != 0) {
-        fn_8040C204(lbl_805F13A8);
+        lbl_805F13A8->Push();
     }
     for (int i = 0; i < control->playerList.count; i++) {
         int index = control->playerList.listedIndices[i];
@@ -1163,16 +1163,16 @@ void fn_804186A0(_stMtnPlayWork *control, MotionNode *node) {
     if (node->callback != 0) {
         _stMtnCallbackParam data;
         data.nodeId = node->definition->id;
-        data.matrix = TopMatrix();
+        data.matrix = lbl_805F13A8->GetTop();
         data.argument = node->callbackArgument;
         node->callback(&data);
     }
     if (node->transform != 0) {
-        fn_8040C148(&node->transform->matrix, fn_80411700(lbl_805F13A8));
+        node->transform->matrix = *lbl_805F13A8->GetTop();
     }
     if (control->flags & 0x2) {
         if (node->second != 0) {
-            fn_8040C244(lbl_805F13A8);
+            lbl_805F13A8->Pop();
         }
     } else {
         if (node->first != 0) {
@@ -1188,7 +1188,7 @@ void fn_804186A0(_stMtnPlayWork *control, MotionNode *node) {
             }
         }
         if (node->second != 0) {
-            fn_8040C244(lbl_805F13A8);
+            lbl_805F13A8->Pop();
             fn_804186A0(control, node->second);
         }
     }
@@ -1407,17 +1407,17 @@ void fn_80418A4C(_stMtnPlayWork *control) {
                                 if (!(control->flags & 0x1)) {
                                     offset.y = 0.0f;
                                 }
-                                fn_8040C204(lbl_805F13A8);
-                                fn_8040C148(fn_80411700(lbl_805F13A8), &player->unknown00);
+                                lbl_805F13A8->Push();
+                                *lbl_805F13A8->GetTop() = player->unknown00;
                                 while (player->range.currentFrame >= player->range.endFrame) {
                                     player->range.currentFrame -=
                                         player->range.endFrame - player->range.startFrame;
                                     player->unknownD0.value =
                                         fn_8040CD74(&player->unknownD0.value, &offset);
-                                    fn_8040B59C(TopMatrix(), offset);
+                                    lbl_805F13A8->GetTop()->Translate(offset);
                                 }
-                                fn_8040C148(&player->unknown00, fn_80411700(lbl_805F13A8));
-                                fn_8040C244(lbl_805F13A8);
+                                player->unknown00 = *lbl_805F13A8->GetTop();
+                                lbl_805F13A8->Pop();
                             } else {
                                 while (player->range.currentFrame >= player->range.endFrame) {
                                     player->range.currentFrame -=
@@ -1444,17 +1444,17 @@ void fn_80418A4C(_stMtnPlayWork *control) {
                                 if (!(control->flags & 0x1)) {
                                     offset.y = 0.0f;
                                 }
-                                fn_8040C204(lbl_805F13A8);
-                                fn_8040C148(fn_80411700(lbl_805F13A8), &player->unknown00);
+                                lbl_805F13A8->Push();
+                                *lbl_805F13A8->GetTop() = player->unknown00;
                                 while (player->range.currentFrame <= player->range.startFrame) {
                                     player->range.currentFrame +=
                                         player->range.endFrame - player->range.startFrame;
                                     player->unknownD0.value =
                                         fn_8040CD74(&player->unknownD0.value, &offset);
-                                    fn_8040B59C(TopMatrix(), offset);
+                                    lbl_805F13A8->GetTop()->Translate(offset);
                                 }
-                                fn_8040C148(&player->unknown00, fn_80411700(lbl_805F13A8));
-                                fn_8040C244(lbl_805F13A8);
+                                player->unknown00 = *lbl_805F13A8->GetTop();
+                                lbl_805F13A8->Pop();
                             } else {
                                 while (player->range.currentFrame <= player->range.startFrame) {
                                     player->range.currentFrame +=
@@ -1667,32 +1667,32 @@ void fn_804198E4(_stMtnPlayWork *control, int playerIndex) {
                     if ((other->flags & 0x1) || (other->stateFlags & MOTION_PLAYER_STATE_400)) {
                         player->unknownB0.value = other->unknownB0.value;
                     } else {
-                        fn_8040C204(lbl_805F13A8);
-                        fn_8040B6F8(TopMatrix());
-                        fn_8040B59C(TopMatrix(), other->unknownB0.value);
-                        fn_8040BAC4(TopMatrix(), other->unknown60);
-                        fn_8040B59C(TopMatrix(), other->unknownD0.value);
+                        lbl_805F13A8->Push();
+                        lbl_805F13A8->GetTop()->SetIdentity();
+                        lbl_805F13A8->GetTop()->Translate(other->unknownB0.value);
+                        lbl_805F13A8->GetTop()->Multiply(other->unknown60);
+                        lbl_805F13A8->GetTop()->Translate(other->unknownD0.value);
                         offset.x = -player->unknownD0.value.x;
                         offset.y = -player->unknownD0.value.y;
                         offset.z = -player->unknownD0.value.z;
-                        fn_8040B59C(TopMatrix(), offset);
+                        lbl_805F13A8->GetTop()->Translate(offset);
                         fn_804114D0(&player->unknownB0.value, 0);
-                        fn_8040C244(lbl_805F13A8);
+                        lbl_805F13A8->Pop();
                     }
                     player->unknownC0.value = other->unknownC0.value;
-                    fn_8040C148(&player->unknown60, &other->unknown60);
+                    player->unknown60 = other->unknown60;
                 } else {
-                    fn_8040C204(lbl_805F13A8);
-                    fn_8040C148(fn_80411700(lbl_805F13A8), &other->unknown00);
+                    lbl_805F13A8->Push();
+                    *lbl_805F13A8->GetTop() = other->unknown00;
                     fn_80419BA8(&offset, other, &other->range, 0);
-                    fn_8040B59C(TopMatrix(), offset);
+                    lbl_805F13A8->GetTop()->Translate(offset);
                     fn_80419BA8(&player->unknownD0.value, player, &range, 0);
                     offset.x = -player->unknownD0.value.x;
                     offset.y = -player->unknownD0.value.y;
                     offset.z = -player->unknownD0.value.z;
-                    fn_8040B59C(TopMatrix(), offset);
-                    fn_8040C148(&player->unknown00, fn_80411700(lbl_805F13A8));
-                    fn_8040C244(lbl_805F13A8);
+                    lbl_805F13A8->GetTop()->Translate(offset);
+                    player->unknown00 = *lbl_805F13A8->GetTop();
+                    lbl_805F13A8->Pop();
                     player->flags &= ~MOTION_PLAYER_FLAG_80000;
                 }
             }
@@ -1766,7 +1766,7 @@ void fn_80419D5C(_stMtnPlayWork *control, int playerIndex) {
     }
     if (!(player->stateFlags & MOTION_PLAYER_STATE_4)) {
         player->unknownC0.value = control->vectors[1].value;
-        fn_8040C148(&player->unknown60, &control->matrix);
+        player->unknown60 = control->matrix;
     } else {
         player->flags |= MOTION_PLAYER_FLAG_200000;
     }
@@ -1977,9 +1977,9 @@ void fn_8041A440(_stMtnPlayWork *control) {
         }
         MotionPlayer *player = &control->players[index];
         if (i == 0 && (player->blend->flags & MOTION_BLEND_FLAG_1)) {
-            fn_8040C148(&lbl_805E12E0[4], &control->unknown30);
+            lbl_805E12E0[4] = control->unknown30;
         }
-        fn_8040C148(&lbl_805E12E0[i], &player->unknown00);
+        lbl_805E12E0[i] = player->unknown00;
     }
     for (int i = 0; i < control->playerList.count; i++) {
         int index = control->playerList.listedIndices[i];
@@ -2024,7 +2024,7 @@ void fn_8041A440(_stMtnPlayWork *control) {
                 MotionPlayer *player = &control->players[index];
                 if (lbl_805E14C0[index] != 0) {
                     if (lbl_805E14E0[index] == 0) {
-                        fn_8040C148(&lbl_805E13D0[index], &player->unknown00);
+                        lbl_805E13D0[index] = player->unknown00;
                         lbl_805E14E0[index] = 1;
                     }
                 } else {
@@ -2048,7 +2048,7 @@ void fn_8041A440(_stMtnPlayWork *control) {
                         }
                         fn_80420590(destination, matrix, other, lbl_805E14F0[index]);
                     } else {
-                        fn_8040C148(destination, matrix);
+                        *destination = *matrix;
                     }
                 }
             }
@@ -2063,10 +2063,10 @@ void fn_8041A440(_stMtnPlayWork *control) {
         }
         lbl_805E14F0[index] = control->players[index].blend->ratioSecond;
     }
-    fn_8040C204(lbl_805F13A8);
-    fn_8040C148(fn_80411700(lbl_805F13A8), &control->unknown30);
+    lbl_805F13A8->Push();
+    *lbl_805F13A8->GetTop() = control->unknown30;
     fn_8041A83C(control, control->rootNode);
-    fn_8040C244(lbl_805F13A8);
+    lbl_805F13A8->Pop();
     control->playerList.count = playerCount;
 }
 
@@ -2091,10 +2091,10 @@ void fn_8041A83C(_stMtnPlayWork *control, MotionNode *node) {
     if (node->definition->values[0] == 1 &&
         (node->definition->values[1] & MOTION_NODE_SCALED_TRACK)) {
         useInverse = 1;
-        fn_8040C204(lbl_805F13A8);
-        fn_8040BCD4(TopMatrix());
-        fn_8040C148(&inverse, fn_80411700(lbl_805F13A8));
-        fn_8040C244(lbl_805F13A8);
+        lbl_805F13A8->Push();
+        lbl_805F13A8->GetTop()->Invert();
+        inverse = *lbl_805F13A8->GetTop();
+        lbl_805F13A8->Pop();
     }
     for (int i = 0; i < control->playerList.count; i++) {
         int index = control->playerList.listedIndices[i];
@@ -2113,18 +2113,18 @@ void fn_8041A83C(_stMtnPlayWork *control, MotionNode *node) {
     }
     if (node->transform != 0) {
         if (!useInverse) {
-            fn_8040B6F8(TopMatrix());
+            lbl_805F13A8->GetTop()->SetIdentity();
         }
         if (node->flags & MOTION_NODE_TRACK_400) {
             Vector3 *scale = &step->data.state->unknown30.value;
-            fn_8040C204(lbl_805F13A8);
-            fn_8040B6F8(TopMatrix());
+            lbl_805F13A8->Push();
+            lbl_805F13A8->GetTop()->SetIdentity();
             if (step->apply != 0) {
                 step->apply(&step->data);
             }
-            fn_8040C148(&scaleMatrix, fn_80411700(lbl_805F13A8));
+            scaleMatrix = *lbl_805F13A8->GetTop();
             fn_80411328(scale, &scaleMatrix);
-            fn_8040C244(lbl_805F13A8);
+            lbl_805F13A8->Pop();
             step = step->next;
         } else {
             MotionTransformState *state = step->data.state;
@@ -2138,14 +2138,14 @@ void fn_8041A83C(_stMtnPlayWork *control, MotionNode *node) {
             }
         }
         if (useInverse) {
-            fn_8040C204(lbl_805F13A8);
-            fn_8040C148(&matrix, fn_80411700(lbl_805F13A8));
-            fn_8040C148(fn_80411700(lbl_805F13A8), &inverse);
-            fn_8040BAC4(TopMatrix(), matrix);
-            fn_8040C148(&node->transform->state.matrix, fn_80411700(lbl_805F13A8));
-            fn_8040C244(lbl_805F13A8);
+            lbl_805F13A8->Push();
+            matrix = *lbl_805F13A8->GetTop();
+            *lbl_805F13A8->GetTop() = inverse;
+            lbl_805F13A8->GetTop()->Multiply(matrix);
+            node->transform->state.matrix = *lbl_805F13A8->GetTop();
+            lbl_805F13A8->Pop();
         } else {
-            fn_8040C148(&node->transform->state.matrix, fn_80411700(lbl_805F13A8));
+            node->transform->state.matrix = *lbl_805F13A8->GetTop();
         }
     }
     if (node->first != 0) {
@@ -2708,24 +2708,24 @@ _stMtnPlayWork *fn_8041B980(PackEntryInfo *info, int playerCount) {
         tracks[i] = control->players[i].tracks;
     }
     fn_8041BE30(control, &nextNode, blends, &entries, &nextTransform, tracks, root);
-    fn_8040C204(lbl_805F13A8);
-    fn_8040B6F8(TopMatrix());
+    lbl_805F13A8->Push();
+    lbl_805F13A8->GetTop()->SetIdentity();
     MotionTransform *transform = control->transforms;
     for (int i = 0; i < control->transformCount; i++) {
-        fn_8040C148(&transform->matrix, fn_80411700(lbl_805F13A8));
-        fn_8040C148(&transform->state.matrix, fn_80411700(lbl_805F13A8));
+        transform->matrix = *lbl_805F13A8->GetTop();
+        transform->state.matrix = *lbl_805F13A8->GetTop();
         transform++;
     }
-    fn_8040C148(&control->matrix, fn_80411700(lbl_805F13A8));
-    fn_8040C148(&control->unknownC0, fn_80411700(lbl_805F13A8));
-    fn_8040C148(&control->unknown30, fn_80411700(lbl_805F13A8));
-    fn_8040C148(&control->unknown60, fn_80411700(lbl_805F13A8));
+    control->matrix = *lbl_805F13A8->GetTop();
+    control->unknownC0 = *lbl_805F13A8->GetTop();
+    control->unknown30 = *lbl_805F13A8->GetTop();
+    control->unknown60 = *lbl_805F13A8->GetTop();
     for (int i = 0; i < playerCount; i++) {
-        fn_8040C148(&control->players[i].unknown30, fn_80411700(lbl_805F13A8));
-        fn_8040C148(&control->players[i].unknown00, fn_80411700(lbl_805F13A8));
-        fn_8040C148(&control->players[i].unknown60, fn_80411700(lbl_805F13A8));
+        control->players[i].unknown30 = *lbl_805F13A8->GetTop();
+        control->players[i].unknown00 = *lbl_805F13A8->GetTop();
+        control->players[i].unknown60 = *lbl_805F13A8->GetTop();
     }
-    fn_8040C244(lbl_805F13A8);
+    lbl_805F13A8->Pop();
     for (int i = 0; i < playerCount; i++) {
         fn_8041CC18(control->rootNode, i);
     }
@@ -3355,7 +3355,7 @@ void fn_8041D580(void *data) {
         }
     } while (pending);
     if (result.x != 1.0f || result.y != 1.0f || result.z != 1.0f) {
-        fn_8040B790(TopMatrix(), result);
+        lbl_805F13A8->GetTop()->Scale(result);
     }
 }
 
@@ -3440,7 +3440,7 @@ void fn_8041D89C(void *data) {
         }
     } while (pending);
     if (result.x != 1.0f || result.y != 1.0f || result.z != 1.0f) {
-        fn_8040B790(TopMatrix(), result);
+        lbl_805F13A8->GetTop()->Scale(result);
     }
 }
 
@@ -3457,7 +3457,7 @@ void fn_8041DBD4(void *data) {
         lbl_805E14D0[index] = 0;
         lbl_805E14E0[index] = 0;
     }
-    fn_8040C204(lbl_805F13A8);
+    lbl_805F13A8->Push();
     int pending;
     do {
         pending = 0;
@@ -3498,20 +3498,23 @@ void fn_8041DBD4(void *data) {
                     (int)(MOTION_ANGLE_UNITS_PER_TURN * rotation->z / MOTION_RADIANS_PER_TURN);
                 if (lbl_805E14C0[index] != 0) {
                     if (lbl_805E14E0[index] == 0) {
-                        fn_8040B6F8(TopMatrix());
+                        lbl_805F13A8->GetTop()->SetIdentity();
                         if (unitsZ != 0) {
-                            fn_8040B80C(TopMatrix(), MOTION_RADIANS_PER_TURN * (unitsZ & 0xFFFF) /
-                                                         MOTION_ANGLE_UNITS_PER_TURN);
+                            lbl_805F13A8->GetTop()->RotateZ(MOTION_RADIANS_PER_TURN *
+                                                            (unitsZ & 0xFFFF) /
+                                                            MOTION_ANGLE_UNITS_PER_TURN);
                         }
                         if (unitsY != 0) {
-                            fn_8040B848(TopMatrix(), MOTION_RADIANS_PER_TURN * (unitsY & 0xFFFF) /
-                                                         MOTION_ANGLE_UNITS_PER_TURN);
+                            lbl_805F13A8->GetTop()->RotateY(MOTION_RADIANS_PER_TURN *
+                                                            (unitsY & 0xFFFF) /
+                                                            MOTION_ANGLE_UNITS_PER_TURN);
                         }
                         if (unitsX != 0) {
-                            fn_8040B884(TopMatrix(), MOTION_RADIANS_PER_TURN * (unitsX & 0xFFFF) /
-                                                         MOTION_ANGLE_UNITS_PER_TURN);
+                            lbl_805F13A8->GetTop()->RotateX(MOTION_RADIANS_PER_TURN *
+                                                            (unitsX & 0xFFFF) /
+                                                            MOTION_ANGLE_UNITS_PER_TURN);
                         }
-                        fn_8040C148(&lbl_805E13D0[index], fn_80411700(lbl_805F13A8));
+                        lbl_805E13D0[index] = *lbl_805F13A8->GetTop();
                         lbl_805E14E0[index] = 1;
                     }
                 } else {
@@ -3528,20 +3531,23 @@ void fn_8041DBD4(void *data) {
                     if (lbl_805E14E0[index] != 0) {
                         source = &lbl_805E13D0[index];
                     } else {
-                        fn_8040B6F8(TopMatrix());
+                        lbl_805F13A8->GetTop()->SetIdentity();
                         if (unitsZ != 0) {
-                            fn_8040B80C(TopMatrix(), MOTION_RADIANS_PER_TURN * (unitsZ & 0xFFFF) /
-                                                         MOTION_ANGLE_UNITS_PER_TURN);
+                            lbl_805F13A8->GetTop()->RotateZ(MOTION_RADIANS_PER_TURN *
+                                                            (unitsZ & 0xFFFF) /
+                                                            MOTION_ANGLE_UNITS_PER_TURN);
                         }
                         if (unitsY != 0) {
-                            fn_8040B848(TopMatrix(), MOTION_RADIANS_PER_TURN * (unitsY & 0xFFFF) /
-                                                         MOTION_ANGLE_UNITS_PER_TURN);
+                            lbl_805F13A8->GetTop()->RotateY(MOTION_RADIANS_PER_TURN *
+                                                            (unitsY & 0xFFFF) /
+                                                            MOTION_ANGLE_UNITS_PER_TURN);
                         }
                         if (unitsX != 0) {
-                            fn_8040B884(TopMatrix(), MOTION_RADIANS_PER_TURN * (unitsX & 0xFFFF) /
-                                                         MOTION_ANGLE_UNITS_PER_TURN);
+                            lbl_805F13A8->GetTop()->RotateX(MOTION_RADIANS_PER_TURN *
+                                                            (unitsX & 0xFFFF) /
+                                                            MOTION_ANGLE_UNITS_PER_TURN);
                         }
-                        fn_8040C148(&current, fn_80411700(lbl_805F13A8));
+                        current = *lbl_805F13A8->GetTop();
                         source = &current;
                     }
                     if (step->tracks[index].state->flags & MOTION_BLEND_FLAG_1) {
@@ -3550,14 +3556,14 @@ void fn_8041DBD4(void *data) {
                         }
                         fn_8042062C(destination, source, destination, lbl_805E14F0[index]);
                     } else {
-                        fn_8040C148(destination, source);
+                        *destination = *source;
                     }
                 }
             }
         }
     } while (pending);
-    fn_8040C244(lbl_805F13A8);
-    fn_8040BAC4(TopMatrix(), result);
+    lbl_805F13A8->Pop();
+    lbl_805F13A8->GetTop()->Multiply(result);
 }
 
 void fn_8041E124(void *data) {
@@ -3643,14 +3649,14 @@ void fn_8041E124(void *data) {
             }
         }
     } while (pending);
-    fn_8040B59C(TopMatrix(), result);
+    lbl_805F13A8->GetTop()->Translate(result);
 }
 
 void fn_8041E420(void *data) {
     MotionStaticStepData *step = (MotionStaticStepData *)data;
 
     if (step->value->x != 1.0f || step->value->y != 1.0f || step->value->z != 1.0f) {
-        fn_8040B790(TopMatrix(), *step->value);
+        lbl_805F13A8->GetTop()->Scale(*step->value);
     }
 }
 
@@ -3664,23 +3670,23 @@ void fn_8041E480(void *data) {
     int unitsZ = (int)(MOTION_ANGLE_UNITS_PER_TURN * step->value->z / MOTION_RADIANS_PER_TURN);
 
     if (unitsZ != 0) {
-        fn_8040B80C(TopMatrix(),
-                    MOTION_RADIANS_PER_TURN * (unitsZ & 0xFFFF) / MOTION_ANGLE_UNITS_PER_TURN);
+        lbl_805F13A8->GetTop()->RotateZ(MOTION_RADIANS_PER_TURN * (unitsZ & 0xFFFF) /
+                                        MOTION_ANGLE_UNITS_PER_TURN);
     }
     if (unitsY != 0) {
-        fn_8040B848(TopMatrix(),
-                    MOTION_RADIANS_PER_TURN * (unitsY & 0xFFFF) / MOTION_ANGLE_UNITS_PER_TURN);
+        lbl_805F13A8->GetTop()->RotateY(MOTION_RADIANS_PER_TURN * (unitsY & 0xFFFF) /
+                                        MOTION_ANGLE_UNITS_PER_TURN);
     }
     if (unitsX != 0) {
-        fn_8040B884(TopMatrix(),
-                    MOTION_RADIANS_PER_TURN * (unitsX & 0xFFFF) / MOTION_ANGLE_UNITS_PER_TURN);
+        lbl_805F13A8->GetTop()->RotateX(MOTION_RADIANS_PER_TURN * (unitsX & 0xFFFF) /
+                                        MOTION_ANGLE_UNITS_PER_TURN);
     }
 }
 
 void fn_8041E5E0(void *data) {
     MotionStaticStepData *step = (MotionStaticStepData *)data;
 
-    fn_8040B59C(TopMatrix(), *step->value);
+    lbl_805F13A8->GetTop()->Translate(*step->value);
 }
 
 void fn_8041E618(void *data) {
@@ -3763,17 +3769,17 @@ void fn_8041E618(void *data) {
         }
     } while (pending);
     if (result.x != 1.0f || result.y != 1.0f || result.z != 1.0f) {
-        fn_8040C204(lbl_805F13A8);
+        lbl_805F13A8->Push();
         for (int i = 0; i < players->count; i++) {
             if (players->listedIndices[i] == -1) {
                 break;
             }
-            fn_8040C148(fn_80411700(lbl_805F13A8), &lbl_805E12E0[i]);
-            fn_8040B790(TopMatrix(), result);
-            fn_8040C148(&lbl_805E12E0[i], fn_80411700(lbl_805F13A8));
+            *lbl_805F13A8->GetTop() = lbl_805E12E0[i];
+            lbl_805F13A8->GetTop()->Scale(result);
+            lbl_805E12E0[i] = *lbl_805F13A8->GetTop();
         }
-        fn_8040C244(lbl_805F13A8);
-        fn_8040B790(TopMatrix(), result);
+        lbl_805F13A8->Pop();
+        lbl_805F13A8->GetTop()->Scale(result);
     }
 }
 
@@ -3858,17 +3864,17 @@ void fn_8041E9C4(void *data) {
         }
     } while (pending);
     if (result.x != 1.0f || result.y != 1.0f || result.z != 1.0f) {
-        fn_8040C204(lbl_805F13A8);
+        lbl_805F13A8->Push();
         for (int i = 0; i < players->count; i++) {
             if (players->listedIndices[i] == -1) {
                 break;
             }
-            fn_8040C148(fn_80411700(lbl_805F13A8), &lbl_805E12E0[i]);
-            fn_8040B790(TopMatrix(), result);
-            fn_8040C148(&lbl_805E12E0[i], fn_80411700(lbl_805F13A8));
+            *lbl_805F13A8->GetTop() = lbl_805E12E0[i];
+            lbl_805F13A8->GetTop()->Scale(result);
+            lbl_805E12E0[i] = *lbl_805F13A8->GetTop();
         }
-        fn_8040C244(lbl_805F13A8);
-        fn_8040B790(TopMatrix(), result);
+        lbl_805F13A8->Pop();
+        lbl_805F13A8->GetTop()->Scale(result);
     }
 }
 
@@ -3885,7 +3891,7 @@ void fn_8041ED8C(void *data) {
         lbl_805E14D0[index] = 0;
         lbl_805E14E0[index] = 0;
     }
-    fn_8040C204(lbl_805F13A8);
+    lbl_805F13A8->Push();
     for (int i = 0; i < players->count; i++) {
         int index = players->listedIndices[i];
         if (index == -1) {
@@ -3893,31 +3899,31 @@ void fn_8041ED8C(void *data) {
         }
         const Vector3 *rotation = &step->tracks[index].data.reflected->value;
         if ((step->tracks[index].state->flags & MOTION_BLEND_FLAG_1) && i == 0) {
-            fn_8040C148(&rotationMatrix, &step->state->matrix);
+            rotationMatrix = step->state->matrix;
             rotationMatrix.values[2][3] = 0.0f;
             rotationMatrix.values[1][3] = 0.0f;
             rotationMatrix.values[0][3] = 0.0f;
-            fn_8040C148(fn_80411700(lbl_805F13A8), &lbl_805E12E0[4]);
-            fn_8040BAC4(TopMatrix(), rotationMatrix);
-            fn_8040C148(&lbl_805E12E0[4], fn_80411700(lbl_805F13A8));
+            *lbl_805F13A8->GetTop() = lbl_805E12E0[4];
+            lbl_805F13A8->GetTop()->Multiply(rotationMatrix);
+            lbl_805E12E0[4] = *lbl_805F13A8->GetTop();
         }
-        fn_8040C148(fn_80411700(lbl_805F13A8), &lbl_805E12E0[i]);
+        *lbl_805F13A8->GetTop() = lbl_805E12E0[i];
         int unitsZ = (int)(MOTION_ANGLE_UNITS_PER_TURN * rotation->z / MOTION_RADIANS_PER_TURN);
         int unitsX = (int)(MOTION_ANGLE_UNITS_PER_TURN * rotation->x / MOTION_RADIANS_PER_TURN);
         int unitsY = (int)(MOTION_ANGLE_UNITS_PER_TURN * rotation->y / MOTION_RADIANS_PER_TURN);
         if (unitsZ != 0) {
-            fn_8040B80C(TopMatrix(),
-                        MOTION_RADIANS_PER_TURN * (unitsZ & 0xFFFF) / MOTION_ANGLE_UNITS_PER_TURN);
+            lbl_805F13A8->GetTop()->RotateZ(MOTION_RADIANS_PER_TURN * (unitsZ & 0xFFFF) /
+                                            MOTION_ANGLE_UNITS_PER_TURN);
         }
         if (unitsY != 0) {
-            fn_8040B848(TopMatrix(),
-                        MOTION_RADIANS_PER_TURN * (unitsY & 0xFFFF) / MOTION_ANGLE_UNITS_PER_TURN);
+            lbl_805F13A8->GetTop()->RotateY(MOTION_RADIANS_PER_TURN * (unitsY & 0xFFFF) /
+                                            MOTION_ANGLE_UNITS_PER_TURN);
         }
         if (unitsX != 0) {
-            fn_8040B884(TopMatrix(),
-                        MOTION_RADIANS_PER_TURN * (unitsX & 0xFFFF) / MOTION_ANGLE_UNITS_PER_TURN);
+            lbl_805F13A8->GetTop()->RotateX(MOTION_RADIANS_PER_TURN * (unitsX & 0xFFFF) /
+                                            MOTION_ANGLE_UNITS_PER_TURN);
         }
-        fn_8040C148(&lbl_805E12E0[i], fn_80411700(lbl_805F13A8));
+        lbl_805E12E0[i] = *lbl_805F13A8->GetTop();
     }
     int pending;
     do {
@@ -3952,7 +3958,7 @@ void fn_8041ED8C(void *data) {
             if (lbl_805E14D0[index] == 0) {
                 if (lbl_805E14C0[index] != 0) {
                     if (lbl_805E14E0[index] == 0) {
-                        fn_8040C148(&lbl_805E13D0[index], &lbl_805E12E0[i]);
+                        lbl_805E13D0[index] = lbl_805E12E0[i];
                         lbl_805E14E0[index] = 1;
                     }
                 } else {
@@ -3978,13 +3984,13 @@ void fn_8041ED8C(void *data) {
                         }
                         fn_8042062C(destination, source, previous, lbl_805E14F0[index]);
                     } else {
-                        fn_8040C148(destination, source);
+                        *destination = *source;
                     }
                 }
             }
         }
     } while (pending);
-    fn_8040C244(lbl_805F13A8);
+    lbl_805F13A8->Pop();
     fn_804113E8(0, &result);
 }
 
@@ -4004,7 +4010,7 @@ void fn_8041F290(void *data) {
         lbl_805E14D0[index] = 0;
         lbl_805E14E0[index] = 0;
     }
-    fn_8040C204(lbl_805F13A8);
+    lbl_805F13A8->Push();
     for (int i = 0; i < players->count; i++) {
         int index = players->listedIndices[i];
         if (index == -1) {
@@ -4015,13 +4021,13 @@ void fn_8041F290(void *data) {
             initialTranslation.x = step->state->matrix.values[0][3];
             initialTranslation.y = step->state->matrix.values[1][3];
             initialTranslation.z = step->state->matrix.values[2][3];
-            fn_8040C148(fn_80411700(lbl_805F13A8), &lbl_805E12E0[4]);
-            fn_8040B59C(TopMatrix(), initialTranslation);
-            fn_8040C148(&lbl_805E12E0[4], fn_80411700(lbl_805F13A8));
+            *lbl_805F13A8->GetTop() = lbl_805E12E0[4];
+            lbl_805F13A8->GetTop()->Translate(initialTranslation);
+            lbl_805E12E0[4] = *lbl_805F13A8->GetTop();
         }
-        fn_8040C148(fn_80411700(lbl_805F13A8), &lbl_805E12E0[i]);
-        fn_8040B59C(TopMatrix(), *translation);
-        fn_8040C148(&lbl_805E12E0[i], fn_80411700(lbl_805F13A8));
+        *lbl_805F13A8->GetTop() = lbl_805E12E0[i];
+        lbl_805F13A8->GetTop()->Translate(*translation);
+        lbl_805E12E0[i] = *lbl_805F13A8->GetTop();
     }
     int pending;
     do {
@@ -4096,26 +4102,26 @@ void fn_8041F290(void *data) {
             }
         }
     } while (pending);
-    fn_8040C244(lbl_805F13A8);
-    fn_8040C148(&matrix, fn_80411700(lbl_805F13A8));
+    lbl_805F13A8->Pop();
+    matrix = *lbl_805F13A8->GetTop();
     matrix.values[0][3] = result.x;
     matrix.values[1][3] = result.y;
     matrix.values[2][3] = result.z;
-    fn_8040C148(fn_80411700(lbl_805F13A8), &matrix);
+    *lbl_805F13A8->GetTop() = matrix;
 }
 
 void fn_8041F6F0(void *data) {
     MotionStaticStepData *step = (MotionStaticStepData *)data;
     const Vector3 *scale = step->value;
     if (scale->x != 1.0f || scale->y != 1.0f || scale->z != 1.0f) {
-        fn_8040C204(lbl_805F13A8);
+        lbl_805F13A8->Push();
         for (int i = 0; i < 5; i++) {
-            fn_8040C148(fn_80411700(lbl_805F13A8), &lbl_805E12E0[i]);
-            fn_8040B790(TopMatrix(), *scale);
-            fn_8040C148(&lbl_805E12E0[i], fn_80411700(lbl_805F13A8));
+            *lbl_805F13A8->GetTop() = lbl_805E12E0[i];
+            lbl_805F13A8->GetTop()->Scale(*scale);
+            lbl_805E12E0[i] = *lbl_805F13A8->GetTop();
         }
-        fn_8040C244(lbl_805F13A8);
-        fn_8040B790(TopMatrix(), *scale);
+        lbl_805F13A8->Pop();
+        lbl_805F13A8->GetTop()->Scale(*scale);
     }
 }
 
@@ -4125,56 +4131,56 @@ void fn_8041F7D0(void *data) {
     int unitsY = (int)(MOTION_ANGLE_UNITS_PER_TURN * step->value->y / MOTION_RADIANS_PER_TURN);
     int unitsZ = (int)(MOTION_ANGLE_UNITS_PER_TURN * step->value->z / MOTION_RADIANS_PER_TURN);
 
-    fn_8040C204(lbl_805F13A8);
+    lbl_805F13A8->Push();
     for (int i = 0; i < 5; i++) {
-        fn_8040C148(fn_80411700(lbl_805F13A8), &lbl_805E12E0[i]);
+        *lbl_805F13A8->GetTop() = lbl_805E12E0[i];
         if (unitsZ != 0) {
-            fn_8040B80C(TopMatrix(),
-                        MOTION_RADIANS_PER_TURN * (unitsZ & 0xFFFF) / MOTION_ANGLE_UNITS_PER_TURN);
+            lbl_805F13A8->GetTop()->RotateZ(MOTION_RADIANS_PER_TURN * (unitsZ & 0xFFFF) /
+                                            MOTION_ANGLE_UNITS_PER_TURN);
         }
         if (unitsY != 0) {
-            fn_8040B848(TopMatrix(),
-                        MOTION_RADIANS_PER_TURN * (unitsY & 0xFFFF) / MOTION_ANGLE_UNITS_PER_TURN);
+            lbl_805F13A8->GetTop()->RotateY(MOTION_RADIANS_PER_TURN * (unitsY & 0xFFFF) /
+                                            MOTION_ANGLE_UNITS_PER_TURN);
         }
         if (unitsX != 0) {
-            fn_8040B884(TopMatrix(),
-                        MOTION_RADIANS_PER_TURN * (unitsX & 0xFFFF) / MOTION_ANGLE_UNITS_PER_TURN);
+            lbl_805F13A8->GetTop()->RotateX(MOTION_RADIANS_PER_TURN * (unitsX & 0xFFFF) /
+                                            MOTION_ANGLE_UNITS_PER_TURN);
         }
-        fn_8040C148(&lbl_805E12E0[i], fn_80411700(lbl_805F13A8));
+        lbl_805E12E0[i] = *lbl_805F13A8->GetTop();
     }
-    fn_8040C244(lbl_805F13A8);
+    lbl_805F13A8->Pop();
     if (unitsZ != 0) {
-        fn_8040B80C(TopMatrix(),
-                    MOTION_RADIANS_PER_TURN * (unitsZ & 0xFFFF) / MOTION_ANGLE_UNITS_PER_TURN);
+        lbl_805F13A8->GetTop()->RotateZ(MOTION_RADIANS_PER_TURN * (unitsZ & 0xFFFF) /
+                                        MOTION_ANGLE_UNITS_PER_TURN);
     }
     if (unitsY != 0) {
-        fn_8040B848(TopMatrix(),
-                    MOTION_RADIANS_PER_TURN * (unitsY & 0xFFFF) / MOTION_ANGLE_UNITS_PER_TURN);
+        lbl_805F13A8->GetTop()->RotateY(MOTION_RADIANS_PER_TURN * (unitsY & 0xFFFF) /
+                                        MOTION_ANGLE_UNITS_PER_TURN);
     }
     if (unitsX != 0) {
-        fn_8040B884(TopMatrix(),
-                    MOTION_RADIANS_PER_TURN * (unitsX & 0xFFFF) / MOTION_ANGLE_UNITS_PER_TURN);
+        lbl_805F13A8->GetTop()->RotateX(MOTION_RADIANS_PER_TURN * (unitsX & 0xFFFF) /
+                                        MOTION_ANGLE_UNITS_PER_TURN);
     }
 }
 
 void fn_8041FA20(void *data) {
     MotionStaticStepData *step = (MotionStaticStepData *)data;
     const Vector3 *offset = step->value;
-    fn_8040C204(lbl_805F13A8);
+    lbl_805F13A8->Push();
     for (int i = 0; i < 5; i++) {
-        fn_8040C148(fn_80411700(lbl_805F13A8), &lbl_805E12E0[i]);
-        fn_8040B59C(TopMatrix(), *offset);
-        fn_8040C148(&lbl_805E12E0[i], fn_80411700(lbl_805F13A8));
+        *lbl_805F13A8->GetTop() = lbl_805E12E0[i];
+        lbl_805F13A8->GetTop()->Translate(*offset);
+        lbl_805E12E0[i] = *lbl_805F13A8->GetTop();
     }
-    fn_8040C244(lbl_805F13A8);
-    fn_8040B59C(TopMatrix(), *offset);
+    lbl_805F13A8->Pop();
+    lbl_805F13A8->GetTop()->Translate(*offset);
 }
 
 void fn_8041FAD8(void *data) {
     MotionDynamicStepData *step = (MotionDynamicStepData *)data;
     Vector3 *scale = &step->tracks[step->playerList->listedIndices[0]].data.vector->value;
     if (scale->x != 1.0f || scale->y != 1.0f || scale->z != 1.0f) {
-        fn_8040B790(TopMatrix(), *scale);
+        lbl_805F13A8->GetTop()->Scale(*scale);
     }
 }
 
@@ -4186,22 +4192,23 @@ void fn_8041FB4C(void *data) {
     int unitsZ = (int)(MOTION_ANGLE_UNITS_PER_TURN * rotation->z / MOTION_RADIANS_PER_TURN);
 
     if (unitsZ != 0) {
-        fn_8040B80C(TopMatrix(),
-                    MOTION_RADIANS_PER_TURN * (unitsZ & 0xFFFF) / MOTION_ANGLE_UNITS_PER_TURN);
+        lbl_805F13A8->GetTop()->RotateZ(MOTION_RADIANS_PER_TURN * (unitsZ & 0xFFFF) /
+                                        MOTION_ANGLE_UNITS_PER_TURN);
     }
     if (unitsY != 0) {
-        fn_8040B848(TopMatrix(),
-                    MOTION_RADIANS_PER_TURN * (unitsY & 0xFFFF) / MOTION_ANGLE_UNITS_PER_TURN);
+        lbl_805F13A8->GetTop()->RotateY(MOTION_RADIANS_PER_TURN * (unitsY & 0xFFFF) /
+                                        MOTION_ANGLE_UNITS_PER_TURN);
     }
     if (unitsX != 0) {
-        fn_8040B884(TopMatrix(),
-                    MOTION_RADIANS_PER_TURN * (unitsX & 0xFFFF) / MOTION_ANGLE_UNITS_PER_TURN);
+        lbl_805F13A8->GetTop()->RotateX(MOTION_RADIANS_PER_TURN * (unitsX & 0xFFFF) /
+                                        MOTION_ANGLE_UNITS_PER_TURN);
     }
 }
 
 void fn_8041FCC0(void *data) {
     MotionDynamicStepData *step = (MotionDynamicStepData *)data;
-    fn_8040B59C(TopMatrix(), step->tracks[step->playerList->listedIndices[0]].data.scaled->value);
+    lbl_805F13A8->GetTop()->Translate(
+        step->tracks[step->playerList->listedIndices[0]].data.scaled->value);
 }
 
 /* The same as fn_8041E420. */
@@ -4209,6 +4216,6 @@ void fn_8041FD0C(void *data) {
     MotionStaticStepData *step = (MotionStaticStepData *)data;
 
     if (step->value->x != 1.0f || step->value->y != 1.0f || step->value->z != 1.0f) {
-        fn_8040B790(TopMatrix(), *step->value);
+        lbl_805F13A8->GetTop()->Scale(*step->value);
     }
 }

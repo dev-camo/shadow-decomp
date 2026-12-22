@@ -255,7 +255,7 @@ Vector3 WallHang::fn_80091228() {
         }
     }
     Matrix34 rot = fn_80049778(m_player->field_0x1C8, angle);
-    return fn_8040B67C(rot, m_wallNormal);
+    return rot * m_wallNormal;
 }
 
 Behavior *WallHang::Create(const boost::shared_ptr<PlayerBase> &player) {

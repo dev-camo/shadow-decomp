@@ -139,13 +139,13 @@ void ChaosSpear::UpdateEffectMatrix() {
     boost::shared_ptr<EffectElement> effect(m_effect.lock());
 
     if (effect.get() != 0) {
-        Matrix34 matrix(fn_8040B034(m_motion.position));
+        Matrix34 matrix(Matrix34::Translation(m_motion.position));
 
         Vector2 angles = fn_8040F664(fn_80016284(m_motion.velocity));
 
-        fn_8040B884(&matrix, angles.x);
-        fn_8040B848(&matrix, angles.y);
-        fn_8040B720(&matrix, m_effectScale, m_effectScale, m_effectScale);
+        matrix.RotateX(angles.x);
+        matrix.RotateY(angles.y);
+        matrix.Scale(m_effectScale, m_effectScale, m_effectScale);
         fn_80425E68(effect.get(), matrix);
     }
 }

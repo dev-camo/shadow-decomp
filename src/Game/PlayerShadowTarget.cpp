@@ -145,7 +145,7 @@ Vector3 UnkPlayerShadowTargetImpl_800B7538::UpdateAimDirection(const Vector3 &ta
         Vector3 axis = fn_8040CEE8(fn_8040CFB8(curDir, desiredDir));
         Matrix34 rot;
         rot = fn_8040FD8C(axis, maxAngle);
-        desiredDir = fn_8040B67C(rot, curDir);
+        desiredDir = rot * curDir;
     }
 
     m_localAimDir = fn_80079508(m_owner.get(), desiredDir + m_owner->m_position);

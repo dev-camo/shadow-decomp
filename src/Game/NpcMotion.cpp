@@ -115,11 +115,11 @@ void NpcMotion::fn_801FD1C4(const Vector3 &vec) {
     fn_80415E34(field_0x3E8, &root);
     root = m_npcOwner->m_position + vec - root;
     fn_80415BDC(field_0x3E8, &root);
-    fn_8040B6F8(&field_0xA0);
+    field_0xA0.SetIdentity();
     field_0xA0 *= m_npcOwner->field_0x198;
-    fn_8040B848(&field_0xA0, m_npcOwner->m_rotation.y);
-    fn_8040B884(&field_0xA0, m_npcOwner->m_rotation.x);
-    fn_8040B80C(&field_0xA0, m_npcOwner->m_rotation.z);
+    field_0xA0.RotateY(m_npcOwner->m_rotation.y);
+    field_0xA0.RotateX(m_npcOwner->m_rotation.x);
+    field_0xA0.RotateZ(m_npcOwner->m_rotation.z);
     field_0x70 = field_0xA0;
     Matrix34 matrix;
     fn_800163F4(&matrix, &field_0xA0);

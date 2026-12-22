@@ -106,9 +106,9 @@ UnkParams_80145B58::UnkParams_80145B58(const Vector3 &vector0, const Vector3 &ve
 void UnkGunBeetleWeapon_80194C84::Update(float dt) {
     static Matrix34 s_matrix;
     if (m_frame != 0) {
-        fn_8040B6F8(&s_matrix);
-        fn_8040B52C(&s_matrix, m_type->offsetX, m_type->offsetY, 0.0f);
-        fn_8040BAC4(&s_matrix, *m_frame);
+        s_matrix.SetIdentity();
+        s_matrix.Translate(m_type->offsetX, m_type->offsetY, 0.0f);
+        s_matrix *= *m_frame;
         if (m_weapon != 0) {
             m_weapon->fn_801AB710(&s_matrix);
             m_weapon->fn_801AB4F4(dt);

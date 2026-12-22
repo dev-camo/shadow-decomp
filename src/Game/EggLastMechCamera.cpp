@@ -117,10 +117,10 @@ void EggLastMechCamera::fn_8031309C(int id, const Vector3 &position, const UnkRo
         }
         m_time = m_motion->field_0x4;
         m_request = fn_801CED24(m_cameraMode, 0, 0, 0, 0, 0, 1);
-        m_matrix = fn_8040B034(position);
-        fn_8040B848(&m_matrix, rotation.y);
-        fn_8040B884(&m_matrix, rotation.x);
-        fn_8040B80C(&m_matrix, rotation.z);
+        m_matrix = Matrix34::Translation(position);
+        m_matrix.RotateY(rotation.y);
+        m_matrix.RotateX(rotation.x);
+        m_matrix.RotateZ(rotation.z);
         m_finished = false;
     }
 }

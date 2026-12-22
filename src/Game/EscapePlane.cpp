@@ -195,19 +195,19 @@ void SetEscapePlane::UpdateModelMatrix() {
     if (field_0x14.get() != 0) {
         Matrix34 matrix;
 
-        fn_8040B6F8(&matrix);
-        fn_8040B59C(&matrix, m_charInfo->m_position);
-        fn_8040B59C(&matrix, fn_80016284(s_modelOffset));
-        fn_8040B848(&matrix, m_charInfo->m_rotation.y);
+        matrix.SetIdentity();
+        matrix.Translate(m_charInfo->m_position);
+        matrix.Translate(fn_80016284(s_modelOffset));
+        matrix.RotateY(m_charInfo->m_rotation.y);
         field_0x14->fn_801633DC(&matrix);
     }
 
     if (m_model.get() != 0) {
         Matrix34 matrix;
 
-        fn_8040B6F8(&matrix);
-        fn_8040B59C(&matrix, m_charInfo->m_position);
-        fn_8040B848(&matrix, m_charInfo->m_rotation.y);
+        matrix.SetIdentity();
+        matrix.Translate(m_charInfo->m_position);
+        matrix.RotateY(m_charInfo->m_rotation.y);
         m_model->fn_801633DC(&matrix);
     }
 

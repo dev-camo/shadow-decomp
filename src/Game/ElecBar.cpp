@@ -353,20 +353,21 @@ void ElecBarSub::UpdateModelMatrix() {
 
     Matrix34 matrix;
 
-    fn_8040C148(&matrix, &lbl_805E0720);
-    fn_8040B59C(&matrix, m_charInfo->m_position);
-    fn_8040B848(&matrix, m_charInfo->m_rotation.y);
-    fn_8040B59C(&matrix, offset);
+    matrix = lbl_805E0720;
+    matrix.Translate(m_charInfo->m_position);
+    matrix.RotateY(m_charInfo->m_rotation.y);
+    matrix.Translate(offset);
 
     /* The call by name is inferred (the inline operator* reaches the same function): the
      * original loads m_line before each call (USA (GUPE8P) 0x80150D4C and 0x80150DA4), the
      * order this compiler gives a call by name and not the operator; see
      * fn_8040_vector_types.h. */
     m_line->start =
-        fn_8040B67C(matrix, right * m_parent->m_params.scale - Vector3(3.75f, 0.0f, 0.0f));
-    m_line->end = fn_8040B67C(matrix, left * m_parent->m_params.scale + Vector3(3.75f, 0.0f, 0.0f));
+        matrix.TransformPoint(right * m_parent->m_params.scale - Vector3(3.75f, 0.0f, 0.0f));
+    m_line->end =
+        matrix.TransformPoint(left * m_parent->m_params.scale + Vector3(3.75f, 0.0f, 0.0f));
 
-    fn_8040B720(&matrix, m_parent->m_params.scale, 0.75f, 0.75f);
+    matrix.Scale(m_parent->m_params.scale, 0.75f, 0.75f);
     if (m_model != 0) {
         m_model->fn_801633DC(&matrix);
     }

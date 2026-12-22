@@ -46,7 +46,7 @@ void DebugDispCapsule::Draw() {
 void DebugDispCapsule::Render(const Vector3 &center, float halfLength, float radius,
                               const UnkRotation3 *rotation, const UnkDebugColor_802E0E84 &color,
                               int order) {
-    Matrix34 matrix = fn_8040B034(center);
+    Matrix34 matrix = Matrix34::Translation(center);
     fn_8001E070(&matrix, rotation, order);
 
     /* Declared const: without it the clump is loaded into another register and copied (as in

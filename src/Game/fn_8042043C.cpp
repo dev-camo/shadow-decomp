@@ -60,7 +60,7 @@ void fn_80420590(Matrix34 *result, Matrix34 *a, Matrix34 *b, float t) {
     blended.values[0][3] = t * a->values[0][3] + (1.0f - t) * b->values[0][3];
     blended.values[1][3] = t * a->values[1][3] + (1.0f - t) * b->values[1][3];
     blended.values[2][3] = t * a->values[2][3] + (1.0f - t) * b->values[2][3];
-    fn_8040C148(result, &blended);
+    *result = blended;
 }
 
 /* Blends two matrices: their rotations as quaternions, interpolated, then normalised to unit

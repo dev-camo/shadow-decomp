@@ -45,7 +45,7 @@ using SonicteamUSA::System::CharaColli::CharaColliBase;
 /* Turns matrix towards target, at most maxAngle away from its z axis (behaviour inferred). */
 void fn_8030B2F8(Matrix34 *matrix, const Vector3 *target, float maxAngle) {
     float limit = std::tan(maxAngle);
-    Vector3 local = fn_8040B67C(fn_8040BEF8(matrix), *target);
+    Vector3 local = matrix->Inverse().TransformPoint(*target);
     float depth = fn_8000A980(local.z);
     if (depth < 0.0001) {
         float length = std::sqrt(local.x * local.x + local.y * local.y);
@@ -67,8 +67,8 @@ void fn_8030B2F8(Matrix34 *matrix, const Vector3 *target, float maxAngle) {
     }
     float pitch = std::atan(-local.y);
     float yaw = std::atan(local.x);
-    fn_8040B884(matrix, pitch);
-    fn_8040B848(matrix, yaw);
+    matrix->RotateX(pitch);
+    matrix->RotateY(yaw);
 }
 
 DevilDoomCtrlUnit_GetStatus::DevilDoomCtrlUnit_GetStatus(DevilDoomVarParam *param)
@@ -373,7 +373,7 @@ void DevilDoomCtrlUnit_AdjustEye::fn_803365D4(_stMtnCallbackParam &param) {
             m_devilDoomParam->field_0x204[index] = lbl_805FAD38;
         }
     }
-    fn_8040B884(&matrix, m_devilDoomParam->field_0x204[index]);
+    matrix.RotateX(m_devilDoomParam->field_0x204[index]);
     if (open) {
         Matrix34 target(matrix);
         fn_8030B2F8(&target, &m_devilDoomParam->field_0x1D4, lbl_805FAD38 / 3.0f);
@@ -498,7 +498,7 @@ DevilDoomCtrlUnit_FireBreath::DevilDoomCtrlUnit_FireBreath(DevilDoomVarParam *pa
     }
     up = fn_8040CFB8(forward, right);
     m_matrix = lbl_805E0720;
-    fn_8040B59C(&m_matrix, m_position);
+    m_matrix.Translate(m_position);
     m_matrix.values[0][0] = right.x;
     m_matrix.values[1][0] = right.y;
     m_matrix.values[2][0] = right.z;
@@ -509,7 +509,7 @@ DevilDoomCtrlUnit_FireBreath::DevilDoomCtrlUnit_FireBreath(DevilDoomVarParam *pa
     m_matrix.values[1][2] = forward.y;
     m_matrix.values[2][2] = forward.z;
     m_effectMatrix = m_matrix;
-    fn_8040B52C(&m_effectMatrix, 0.0f, 0.0f, 50.0f);
+    m_effectMatrix.Translate(0.0f, 0.0f, 50.0f);
 
     field_0x3A8 = Effect::PJS::EffectManagerPJS::Instance()->Create(
         boost::shared_ptr<EffectLaunchInfo>(m_devilDoomParam->field_0x6C), 0xB);
@@ -620,22 +620,22 @@ bool DevilDoomCtrlUnit_FireBreath::Update(float arg) {
 
     fn_8040FA20(&m_matrix, m_position);
     m_effectMatrix = m_matrix;
-    fn_8040B52C(&m_effectMatrix, 0.0f, 0.0f, length - 50.0f);
+    m_effectMatrix.Translate(0.0f, 0.0f, length - 50.0f);
     float nearest = -1.0f;
     for (int i = 0; i < field_0x3A4; i++) {
         if (i == 0) {
             field_0xA4[i] = m_effectMatrix;
-            fn_8040B52C(&field_0xA4[i], 0.0f, 0.0f, 50.0f);
+            field_0xA4[i].Translate(0.0f, 0.0f, 50.0f);
         } else {
             field_0xA4[i] = field_0xA4[i - 1];
-            fn_8040B52C(&field_0xA4[i], 0.0f, 0.0f, -25.0f);
+            field_0xA4[i].Translate(0.0f, 0.0f, -25.0f);
         }
         if (i == field_0x3A4 - 1) {
             float rest = length - 50.0f * i;
-            fn_8040B52C(&field_0xA4[i], 0.0f, 0.0f, 0.5f * -rest);
-            fn_8040B720(&field_0xA4[i], 1.0f, 1.0f, rest / 50.0f);
+            field_0xA4[i].Translate(0.0f, 0.0f, 0.5f * -rest);
+            field_0xA4[i].Scale(1.0f, 1.0f, rest / 50.0f);
         } else {
-            fn_8040B52C(&field_0xA4[i], 0.0f, 0.0f, -25.0f);
+            field_0xA4[i].Translate(0.0f, 0.0f, -25.0f);
         }
         Vector3 point;
         point.x = field_0xA4[i].values[0][3];
@@ -649,7 +649,7 @@ bool DevilDoomCtrlUnit_FireBreath::Update(float arg) {
     }
     fn_801D53C4(UnkSoundManagerSingleton_80053164::Instance(), 0x813E, &field_0x38, this, 3, 0, 3);
 
-    if (fn_8040B67C(fn_8040BEF8(&m_matrix), m_devilDoomParam->field_0x1D4).z < 0.0f) {
+    if (m_matrix.Inverse().TransformPoint(m_devilDoomParam->field_0x1D4).z < 0.0f) {
         field_0x10 = 1;
     }
     Vector3 center = (field_0x14 + m_position) * 0.5f;
@@ -923,7 +923,7 @@ void DevilDoomCtrlUnit_WingControl::fn_8023357C(AttackCallbackParam &param) {
         fn_8040CE74(&right);
         up = fn_8040CFB8(forward, right);
         matrix = lbl_805E0720;
-        fn_8040B59C(&matrix, param.field_0x18);
+        matrix.Translate(param.field_0x18);
         matrix.values[0][0] = right.x;
         matrix.values[1][0] = right.y;
         matrix.values[2][0] = right.z;

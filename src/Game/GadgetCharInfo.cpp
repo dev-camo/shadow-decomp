@@ -31,23 +31,23 @@ void fn_8015CF7C(GadgetCharInfo *info) {
  * non-null). */
 void fn_8015CEA0(const CharInfo *info, Matrix34 *matrix) {
     if (matrix != 0) {
-        fn_8040B6F8(matrix);
-        fn_8040B59C(matrix, info->m_position);
+        matrix->SetIdentity();
+        matrix->Translate(info->m_position);
         switch (info->field_0x30) {
         case 2:
-            fn_8040B848(matrix, info->m_rotation.y);
-            fn_8040B884(matrix, info->m_rotation.x);
-            fn_8040B80C(matrix, info->m_rotation.z);
+            matrix->RotateY(info->m_rotation.y);
+            matrix->RotateX(info->m_rotation.x);
+            matrix->RotateZ(info->m_rotation.z);
             break;
         case 0:
-            fn_8040B80C(matrix, info->m_rotation.z);
-            fn_8040B848(matrix, info->m_rotation.y);
-            fn_8040B884(matrix, info->m_rotation.x);
+            matrix->RotateZ(info->m_rotation.z);
+            matrix->RotateY(info->m_rotation.y);
+            matrix->RotateX(info->m_rotation.x);
             break;
         case 1:
-            fn_8040B80C(matrix, info->m_rotation.z);
-            fn_8040B884(matrix, info->m_rotation.x);
-            fn_8040B848(matrix, info->m_rotation.y);
+            matrix->RotateZ(info->m_rotation.z);
+            matrix->RotateX(info->m_rotation.x);
+            matrix->RotateY(info->m_rotation.y);
             break;
         }
     }

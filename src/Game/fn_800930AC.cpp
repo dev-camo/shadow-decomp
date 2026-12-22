@@ -75,13 +75,13 @@ Vector3 fn_80093DD0(const boost::shared_ptr<Player::PlayerBase> &player, const V
     }
     float angle;
     if (player->field_0xA0.Test(0)) {
-        Matrix34 inv = fn_8040BEF8(&player->field_0x1E4);
-        dir = fn_8040B67C(inv, dir);
+        Matrix34 inv = player->field_0x1E4.Inverse();
+        dir = inv * dir;
         float offset = 180.0f * (lbl_805FAD38 / 180.0f);
         angle = fn_80016260(dir.x, dir.z) - offset;
     } else {
-        Matrix34 inv = fn_8040BEF8(&player->field_0x11C);
-        dir = fn_8040B67C(inv, dir);
+        Matrix34 inv = player->field_0x11C.Inverse();
+        dir = inv * dir;
         float offset = 180.0f * (lbl_805FAD38 / 180.0f);
         angle = fn_80016260(dir.x, dir.z) - offset;
     }
@@ -90,9 +90,9 @@ Vector3 fn_80093DD0(const boost::shared_ptr<Player::PlayerBase> &player, const V
 
 UnkRotation3 fn_80093D34(const boost::shared_ptr<Player::PlayerBase> &player, const Vector3 &arg1,
                          const Vector3 &arg2) {
-    Matrix34 inv = fn_8040BEF8(&player->field_0x11C);
-    Vector3 localA = fn_8040B67C(inv, arg1);
-    Vector3 localB = fn_8040B67C(inv, arg2);
+    Matrix34 inv = player->field_0x11C.Inverse();
+    Vector3 localA = inv * arg1;
+    Vector3 localB = inv * arg2;
     return fn_8040F364(localA, localB);
 }
 
@@ -113,7 +113,7 @@ int fn_80093C60(const boost::shared_ptr<Player::PlayerBase> &player, const Vecto
 
 void fn_80093BA0(const boost::shared_ptr<Player::PlayerBase> &player, const Vector3 &direction,
                  float rate) {
-    Vector3 localDir = fn_8040B67C(fn_8040BEF8(&player->field_0x1E4), direction);
+    Vector3 localDir = player->field_0x1E4.Inverse() * direction;
     float pitch;
     float yaw;
     fn_8003B9E8(localDir, &pitch, &yaw);
@@ -231,16 +231,16 @@ Quat fn_800934FC(const Vector3 &vector) {
 void fn_8009339C(const boost::shared_ptr<Player::PlayerBase> &player, const Vector3 *vec) {
     player->field_0x1C8 = *vec;
     player->field_0x1D4 = fn_800934FC(player->field_0x1C8);
-    player->field_0x1E4 = fn_8040B228(player->field_0x1D4);
+    player->field_0x1E4 = Matrix34::Rotation(player->field_0x1D4);
     float angle = fn_80015D68(fn_8040CF90(player->field_0x17C, player->field_0x1C8));
     float t = (15.0f * (lbl_805FAD38 / 180.0f)) / angle;
     t = Min(t, lbl_805E459C);
     player->field_0x188 = fn_8040C3EC(&player->field_0x188, &player->field_0x1D4, t);
-    player->field_0x198 = fn_8040B228(player->field_0x188);
+    player->field_0x198 = Matrix34::Rotation(player->field_0x188);
     /* Matching workaround: binding fn_8040B67C's return value to a const reference before
      * assigning player->field_0x17C prevents pass-1 CSE from hoisting player.px across
      * fn_8040B67C into r31 (which otherwise reuses r31 for both fn_8040C958 calls below). */
-    const Vector3 &up = fn_8040B67C(player->field_0x198, Vector3(0.0f, 1.0f, 0.0f));
+    const Vector3 &up = player->field_0x198 * Vector3(0.0f, 1.0f, 0.0f);
     player->field_0x17C = up;
     fn_8040C958(&player->field_0x188);
     fn_8040C958(&player->field_0x1D4);

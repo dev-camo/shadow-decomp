@@ -85,7 +85,7 @@ void fn_801963D0(_stMtnCallbackParam *data) {
     if (robot->fn_8019531C()) {
         Vector3 target(robot->m_control->fn_80196628(-1.0f));
         fn_8040FA20(&body, position);
-        Vector3 local(fn_8040B67C(fn_8040BEF8(&body), target));
+        Vector3 local(body.Inverse() * target);
         Vector3 direction(fn_8040CEE8(local));
         angles = fn_8040F760(direction);
         float toRadians = lbl_805FAD38 / 180.0f;
@@ -103,11 +103,11 @@ void fn_801963D0(_stMtnCallbackParam *data) {
     robot->field_0x2E8.x = fn_8040F314(robot->field_0x2E8.x, angles.x, 0.2f * fn_8018F860(robot));
     robot->field_0x2E8.y = fn_8040F314(robot->field_0x2E8.y, angles.y, 0.2f * fn_8018F860(robot));
     Matrix34 turn;
-    fn_8040B6F8(&turn);
-    fn_8040B848(&turn, robot->field_0x2E8.y + fn_8017C684(robot)->y);
-    fn_8040B884(&turn, robot->field_0x2E8.x);
-    fn_8040BAC4(&turn, fn_8040BEF8(&body));
-    node = fn_8001E044(turn, node);
+    turn.SetIdentity();
+    turn.RotateY(robot->field_0x2E8.y + fn_8017C684(robot)->y);
+    turn.RotateX(robot->field_0x2E8.x);
+    turn *= body.Inverse();
+    node = turn * node;
     fn_8040FA20(&node, position);
     fn_800163F4(data->matrix, &node);
 }

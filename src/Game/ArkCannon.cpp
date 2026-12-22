@@ -210,11 +210,11 @@ void ArkCannon::SetupModel() {
 void ArkCannon::UpdateModelMatrix() {
     Matrix34 matrix;
 
-    fn_8040C148(&matrix, &lbl_805E0720);
-    fn_8040B59C(&matrix, m_charInfo->m_position);
-    fn_8040B848(&matrix, m_charInfo->m_rotation.y);
-    fn_8040B884(&matrix, m_charInfo->m_rotation.x);
-    fn_8040B80C(&matrix, m_charInfo->m_rotation.z);
+    matrix = lbl_805E0720;
+    matrix.Translate(m_charInfo->m_position);
+    matrix.RotateY(m_charInfo->m_rotation.y);
+    matrix.RotateX(m_charInfo->m_rotation.x);
+    matrix.RotateZ(m_charInfo->m_rotation.z);
     m_model->fn_801633DC(&matrix);
     fn_800CCE38(m_object.get(), m_charInfo->m_position);
 
@@ -266,18 +266,18 @@ bool ArkCannon::TurnToTarget(boost::shared_ptr<CharInfo> target, float dt) {
     /* The owner's rotation turns the up direction. */
     ownerRotation.Set(0.0f, 0.0f, 0.0f);
     fn_800C9ED4(m_owner, &ownerRotation);
-    fn_8040C148(&ownerMatrix, &lbl_805E0720);
-    fn_8040B848(&ownerMatrix, ownerRotation.y);
-    fn_8040B884(&ownerMatrix, ownerRotation.x);
-    fn_8040B80C(&ownerMatrix, ownerRotation.z);
+    ownerMatrix = lbl_805E0720;
+    ownerMatrix.RotateY(ownerRotation.y);
+    ownerMatrix.RotateX(ownerRotation.x);
+    ownerMatrix.RotateZ(ownerRotation.z);
 
     up = ownerMatrix * up;
 
     /* The cannon's rotation turns the forward direction. */
-    fn_8040C148(&matrix, &lbl_805E0720);
-    fn_8040B848(&matrix, m_charInfo->m_rotation.y);
-    fn_8040B884(&matrix, m_charInfo->m_rotation.x);
-    fn_8040B80C(&matrix, m_charInfo->m_rotation.z);
+    matrix = lbl_805E0720;
+    matrix.RotateY(m_charInfo->m_rotation.y);
+    matrix.RotateX(m_charInfo->m_rotation.x);
+    matrix.RotateZ(m_charInfo->m_rotation.z);
 
     forward = matrix * forward;
 
@@ -303,7 +303,7 @@ bool ArkCannon::TurnToTarget(boost::shared_ptr<CharInfo> target, float dt) {
 
     turn = fn_80049778(axis, angle);
 
-    matrix = fn_8001E044(turn, matrix);
+    matrix = turn * matrix;
     fn_800494F8(&m_charInfo->m_rotation, &matrix);
 
     UpdateModelMatrix();

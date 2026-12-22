@@ -108,7 +108,7 @@ void WeaponVacuumBase::fn_80239A34(const Vector3 *position) {
     if (!field_0x40.expired()) {
         boost::shared_ptr<VacuumObject> object = field_0x40.lock();
         Matrix34 matrix(*fn_80063234(field_0x1C, 0));
-        Vector3 target = fn_8040B618(matrix, Vector3(0.0f, 0.0f, s_pullDistance));
+        Vector3 target = matrix.TransformDirection(Vector3(0.0f, 0.0f, s_pullDistance));
 
         fn_8040CFF8(&target, position);
         object->fn_80238184(&target);
@@ -118,7 +118,7 @@ void WeaponVacuumBase::fn_80239A34(const Vector3 *position) {
 boost::weak_ptr<Target> WeaponVacuumBase::fn_80239604(float radius) {
     Matrix34 *matrix = fn_80063234(field_0x1C, 0);
     Vector3 position = fn_8040FB08(matrix);
-    Vector3 direction = fn_8040B618(*matrix, Vector3(0.0f, 0.0f, 1.0f));
+    Vector3 direction = matrix->TransformDirection(Vector3(0.0f, 0.0f, 1.0f));
 
     /* Searches from one unit (fn_8005AE20) behind the model, along its z axis. */
     SubtractVector(&position, direction * fn_8005AE20(1.0f));

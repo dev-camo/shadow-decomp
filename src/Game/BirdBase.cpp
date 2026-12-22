@@ -73,8 +73,7 @@ void BirdBase::OnCommand(CharCommand *command) {
             command->m_flags |= 2;
             break;
         case 5: /* SetVelocityCommand: the velocity is given in the path's frame */
-            field_0xC8 =
-                fn_8040B67C(fn_802CA4C0(), static_cast<SetVelocityCommand *>(command)->m_velocity);
+            field_0xC8 = fn_802CA4C0() * static_cast<SetVelocityCommand *>(command)->m_velocity;
             command->m_flags |= 2;
             break;
         case 7: /* DamageCommand */ {
@@ -524,10 +523,10 @@ Matrix34 BirdBase::fn_802CA4C0() {
     field_0x104.GetPose(&point, &forward, &up);
     UnkRotation3 rotation = fn_8040F364(forward, up);
     Matrix34 frame = lbl_805E0720;
-    fn_8040B848(&frame, rotation.y);
-    fn_8040B884(&frame, rotation.x);
-    fn_8040B80C(&frame, rotation.z);
-    return fn_8040BEF8(&frame);
+    frame.RotateY(rotation.y);
+    frame.RotateX(rotation.x);
+    frame.RotateZ(rotation.z);
+    return frame.Inverse();
 }
 
 void BirdBase::fn_802CA378() {
@@ -536,11 +535,11 @@ void BirdBase::fn_802CA378() {
     Vector3 point;
     field_0x104.GetPose(&point, 0, 0);
     field_0xBC = m_position - point;
-    field_0xBC = fn_8040B67C(toPath, field_0xBC);
-    field_0xC8 = fn_8040B67C(toPath, field_0x18);
-    fn_8040B848(&toPath, m_rotation.y);
-    fn_8040B884(&toPath, m_rotation.x);
-    fn_8040B80C(&toPath, m_rotation.z);
+    field_0xBC = toPath * field_0xBC;
+    field_0xC8 = toPath * field_0x18;
+    toPath.RotateY(m_rotation.y);
+    toPath.RotateX(m_rotation.x);
+    toPath.RotateZ(m_rotation.z);
     field_0xB0 =
         fn_8040F364(toPath * Vector3(0.0f, 0.0f, -1.0f), toPath * Vector3(0.0f, 1.0f, 0.0f));
 }
@@ -584,9 +583,9 @@ void BirdBase::fn_802C98F4(float dt) {
         field_0x104.GetPose(0, &forward, &up);
         UnkRotation3 pathRotation = fn_8040F364(forward, up);
         Matrix34 frame = lbl_805E0720;
-        fn_8040B848(&frame, pathRotation.y);
-        fn_8040B884(&frame, pathRotation.x);
-        fn_8040B80C(&frame, pathRotation.z);
+        frame.RotateY(pathRotation.y);
+        frame.RotateX(pathRotation.x);
+        frame.RotateZ(pathRotation.z);
 
         if (field_0x9C.Test(1)) {
             if (!fn_8000A950(field_0xE0.x)) {
@@ -628,9 +627,9 @@ void BirdBase::fn_802C98F4(float dt) {
             }
         }
 
-        fn_8040B848(&frame, field_0xB0.y);
-        fn_8040B884(&frame, field_0xB0.x);
-        fn_8040B80C(&frame, field_0xB0.z);
+        frame.RotateY(field_0xB0.y);
+        frame.RotateX(field_0xB0.x);
+        frame.RotateZ(field_0xB0.z);
         m_rotation =
             fn_8040F364(frame * Vector3(0.0f, 0.0f, -1.0f), frame * Vector3(0.0f, 1.0f, 0.0f));
     } else if (field_0x104.IsAttached()) {
@@ -639,14 +638,14 @@ void BirdBase::fn_802C98F4(float dt) {
         field_0x104.GetPose(0, &forward, &up);
         UnkRotation3 pathRotation = fn_8040F364(forward, up);
         Matrix34 frame = lbl_805E0720;
-        fn_8040B848(&frame, pathRotation.y);
-        fn_8040B884(&frame, pathRotation.x);
-        fn_8040B80C(&frame, pathRotation.z);
+        frame.RotateY(pathRotation.y);
+        frame.RotateX(pathRotation.x);
+        frame.RotateZ(pathRotation.z);
 
-        Matrix34 local(fn_8040BEF8(&frame));
-        fn_8040B848(&local, m_rotation.y);
-        fn_8040B884(&local, m_rotation.x);
-        fn_8040B80C(&local, m_rotation.z);
+        Matrix34 local(frame.Inverse());
+        local.RotateY(m_rotation.y);
+        local.RotateX(m_rotation.x);
+        local.RotateZ(m_rotation.z);
         UnkRotation3 rotation(0.0f, 0.0f, 0.0f);
         rotation =
             fn_8040F364(local * Vector3(0.0f, 0.0f, -1.0f), local * Vector3(0.0f, 1.0f, 0.0f));
@@ -661,10 +660,10 @@ void BirdBase::fn_802C98F4(float dt) {
                 turn.x = dt * (field_0xE0.z * m_params->field_0x20);
             }
             if (0.0f != turn.x) {
-                fn_8040B884(&local, turn.x);
+                local.RotateX(turn.x);
             }
             if (0.0f != turn.y) {
-                fn_8040B848(&local, turn.y);
+                local.RotateY(turn.y);
             }
             rotation =
                 fn_8040F364(local * Vector3(0.0f, 0.0f, -1.0f), local * Vector3(0.0f, 1.0f, 0.0f));
@@ -673,17 +672,17 @@ void BirdBase::fn_802C98F4(float dt) {
         if (field_0x9C.Test(7)) {
             UnkRotation3 level(0.0f, 0.0f, 0.0f);
             fn_8040E970(&level);
-            Vector3 heading(fn_8040B67C(local, Vector3(0.0f, 0.0f, -1.0f)));
+            Vector3 heading(local * Vector3(0.0f, 0.0f, -1.0f));
             float angle = fn_80015D68(Dot(heading, Vector3(0.0f, 0.0f, -1.0f)));
             float t = DegreesToRadians(m_params->field_0x30) / angle;
             if (t > 0.5f) {
                 t = 0.5f;
             }
             rotation = fn_8040F16C(&rotation, &level, 2, t);
-            fn_8040B6F8(&local);
-            fn_8040B848(&local, rotation.y);
-            fn_8040B884(&local, rotation.x);
-            fn_8040B80C(&local, rotation.z);
+            local.SetIdentity();
+            local.RotateY(rotation.y);
+            local.RotateX(rotation.x);
+            local.RotateZ(rotation.z);
         }
 
         if (field_0x9C.Test(6)) {
@@ -702,14 +701,14 @@ void BirdBase::fn_802C98F4(float dt) {
                 correction.y = -(rotation.y + yLimit);
             }
             if (0.0f != correction.x) {
-                fn_8040B884(&local, correction.x);
+                local.RotateX(correction.x);
             }
             if (0.0f != correction.y) {
-                fn_8040B848(&local, correction.y);
+                local.RotateY(correction.y);
             }
         }
 
-        Matrix34 world(fn_8001E044(frame, local));
+        Matrix34 world(frame * local);
         m_rotation =
             fn_8040F364(world * Vector3(0.0f, 0.0f, -1.0f), world * Vector3(0.0f, 1.0f, 0.0f));
     }

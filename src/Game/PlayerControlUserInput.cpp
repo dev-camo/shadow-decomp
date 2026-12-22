@@ -308,9 +308,9 @@ Vector3 UserInput::fn_800A13C4(const UnkObject_80079F8C *input) {
         fn_8040CE74(&dir);
     }
     if (m_player->field_0xA0.Test(0)) {
-        dir = fn_8040B67C(m_player->field_0x1E4, dir);
+        dir = m_player->field_0x1E4 * dir;
     } else {
-        dir = fn_8040B67C(m_player->field_0x11C, dir);
+        dir = m_player->field_0x11C * dir;
     }
     return dir;
 }

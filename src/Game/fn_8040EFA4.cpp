@@ -42,7 +42,7 @@ UnkRotation3 fn_8040F16C(const UnkRotation3 *from, const UnkRotation3 *to, int o
 
 /* Interpolates a rotation matrix from one to another by t (0 to 1): the rotations through
  * quaternions, the translations linearly. */
-Matrix34 fn_8040EFA4(Matrix34 *from, Matrix34 *to, float t) {
+Matrix34 fn_8040EFA4(const Matrix34 *from, const Matrix34 *to, float t) {
     if (t <= 0.0f) {
         return *from;
     } else if (t >= 1.0f) {
@@ -52,15 +52,12 @@ Matrix34 fn_8040EFA4(Matrix34 *from, Matrix34 *to, float t) {
         Quat fromRotation(fn_8040C55C(from));
         Quat toRotation(fn_8040C55C(to));
 
-        interpolated = fn_8040B228(fn_8040C3EC(&fromRotation, &toRotation, t));
+        interpolated = Matrix34::Rotation(fn_8040C3EC(&fromRotation, &toRotation, t));
 
         float fromWeight = 1.0f - t;
-        *fn_8040C17C(&interpolated, 0, 3) =
-            fromWeight * fn_8040C168(from, 0, 3) + t * fn_8040C168(to, 0, 3);
-        *fn_8040C17C(&interpolated, 1, 3) =
-            fromWeight * fn_8040C168(from, 1, 3) + t * fn_8040C168(to, 1, 3);
-        *fn_8040C17C(&interpolated, 2, 3) =
-            fromWeight * fn_8040C168(from, 2, 3) + t * fn_8040C168(to, 2, 3);
+        interpolated.At(0, 3) = fromWeight * from->At(0, 3) + t * to->At(0, 3);
+        interpolated.At(1, 3) = fromWeight * from->At(1, 3) + t * to->At(1, 3);
+        interpolated.At(2, 3) = fromWeight * from->At(2, 3) + t * to->At(2, 3);
         return interpolated;
     }
 }

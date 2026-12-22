@@ -172,7 +172,7 @@ void VacuumEgg::Update(float dt) {
                     Vector3 parallel;
                     Vector3 perp;
                     fn_8040F990(&parallel, &perp, toMuzzle,
-                                fn_8040B618(*mat, Vector3(0.0f, 0.0f, 1.0f)));
+                                mat->TransformDirection(Vector3(0.0f, 0.0f, 1.0f)));
                     float dist = fn_8040CF50(parallel);
                     if (dist < 7.0f) {
                         charInfo->fn_801DC980(

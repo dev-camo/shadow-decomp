@@ -46,7 +46,7 @@ static Vector3 fn_800829E8(const Vector3 &from, const Vector3 &to, float maxAngl
         angle = maxAngle;
     }
     Matrix34 rot = fn_8040FD8C(fn_8040CEE8(axis), 0.5f * angle);
-    return fn_8040B67C(rot, from);
+    return rot * from;
 }
 
 Grind::Grind(const boost::shared_ptr<PlayerBase> &player) : Behavior(player, s_name, 0x11) {}

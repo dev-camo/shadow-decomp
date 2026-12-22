@@ -95,11 +95,11 @@ void UnkBossRenderImpl_8017AB18::Update(float arg) {
     if (m_param->field_0x3C == 0 && m_frame != 0) {
         Matrix34 matrix;
 
-        fn_8040C148(&matrix, &lbl_805E0720);
-        fn_8040B59C(&matrix, m_param->m_charInfo->m_position);
-        fn_8040B80C(&matrix, m_param->m_charInfo->m_rotation.z);
-        fn_8040B848(&matrix, m_param->m_charInfo->m_rotation.y);
-        fn_8040B884(&matrix, m_param->m_charInfo->m_rotation.x);
+        matrix = lbl_805E0720;
+        matrix.Translate(m_param->m_charInfo->m_position);
+        matrix.RotateZ(m_param->m_charInfo->m_rotation.z);
+        matrix.RotateY(m_param->m_charInfo->m_rotation.y);
+        matrix.RotateX(m_param->m_charInfo->m_rotation.x);
 
         RwMatrix *modelling = &m_frame->modelling;
         modelling->right.x = matrix.values[0][0];

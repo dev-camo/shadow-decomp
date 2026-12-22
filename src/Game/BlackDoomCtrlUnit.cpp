@@ -480,7 +480,7 @@ bool BlackDoomCtrlUnit_Disk::Update(float arg) {
     }
     fn_801D53C4(UnkSoundManagerSingleton_80053164::Instance(), 0x8033, &m_position, this, 3, 0, 3);
 
-    Vector3 player(fn_8040B67C(fn_8040BEF8(&m_matrix), m_blackDoomParam->field_0x13C));
+    Vector3 player(m_matrix.Inverse().TransformPoint(m_blackDoomParam->field_0x13C));
     if (fn_8040CF50(player) < m_radius && fn_8000A980(player.x) < 10.0f) {
         UnkWorld_80021B08 *world = WorldSingleton::Instance();
         fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x8034, &m_position, 0, 1);
@@ -505,11 +505,11 @@ bool BlackDoomCtrlUnit_Disk::Update(float arg) {
 void BlackDoomCtrlUnit_Disk::fn_80280B68() {
     float heading = fn_80016260(-m_velocity.x, -m_velocity.z);
     m_matrix = lbl_805E0720;
-    fn_8040B59C(&m_matrix, m_position);
-    fn_8040B848(&m_matrix, heading);
+    m_matrix.Translate(m_position);
+    m_matrix.RotateY(heading);
     m_effectMatrix = lbl_805E0720;
-    fn_8040B59C(&m_effectMatrix, m_position + m_effectOffset);
-    fn_8040B848(&m_effectMatrix, heading);
+    m_effectMatrix.Translate(m_position + m_effectOffset);
+    m_effectMatrix.RotateY(heading);
 }
 
 /* Sets the hit's direction from the disk and takes the damage from the attack object, and plays
@@ -721,8 +721,8 @@ bool BlackDoomCtrlUnit_Boomerang::Update(float arg) {
 
         Vector3 axis(fn_8040CFB8(fn_80016284(fn_8040CEE8(m_velocity)), *fn_8001E9C4(hit)));
         Matrix34 rotation(lbl_805E0720);
-        fn_8040B848(&rotation, 2.0f * std::asin(fn_8040CF50(axis)));
-        m_velocity = fn_8040B618(rotation, fn_80016284(m_velocity));
+        rotation.RotateY(2.0f * std::asin(fn_8040CF50(axis)));
+        m_velocity = rotation.TransformDirection(fn_80016284(m_velocity));
         //! @bug The collision result list is not deleted here, unlike in the other units of this
         //! file, so each bounce leaks it.
 #ifndef SHADOW_MATCHING

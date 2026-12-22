@@ -427,13 +427,13 @@ bool HeavyDogCtrlUnit_RocketLauncher::Update(float arg) {
         MotionTransform *barrel = fn_80415E70(m_heavyDogParam->field_0x3C, m_node + 1);
         Matrix34 matrix;
         fn_80016370(&matrix, &barrel->matrix);
-        fn_8040B884(&matrix, lbl_805FAD38);
+        matrix.RotateX(lbl_805FAD38);
         Vector3 offset(0.0f, 0.0f, 0.0f);
-        offset = fn_8040B67C(matrix, offset);
+        offset = matrix * offset;
         UnkParams_80051D10 shot(boost::weak_ptr<CharInfo>(m_heavyDogParam->m_charInfo),
                                 m_heavyDogParam->field_0x1A8, 1, &matrix, &offset);
         fn_80051C34(0x13, shot);
-        fn_8040B884(&matrix, lbl_805FAD38);
+        matrix.RotateX(lbl_805FAD38);
         fn_8005B84C(0x13, matrix);
         m_loaded = 0;
         m_aimed = 0;
@@ -539,7 +539,7 @@ void HeavyDogCtrlUnit_RocketLauncher::fn_803365D4(_stMtnCallbackParam &param) {
         if (effect) {
             fn_80425E4C(effect.get(), position);
         }
-        fn_8040B720(&matrix, 0.0f, 0.0f, 0.0f);
+        matrix.Scale(0.0f, 0.0f, 0.0f);
         fn_800163F4(param.matrix, &matrix);
         return;
     }
@@ -567,7 +567,7 @@ void HeavyDogCtrlUnit_RocketLauncher::fn_803365D4(_stMtnCallbackParam &param) {
                 m_aimAngle = 0.0f;
             }
         }
-        fn_8040B884(&matrix, m_aimAngle);
+        matrix.RotateX(m_aimAngle);
         fn_800163F4(param.matrix, &matrix);
     } else if (m_aiming) {
         m_aimed = 1;
@@ -580,7 +580,7 @@ void HeavyDogCtrlUnit_RocketLauncher::fn_803365D4(_stMtnCallbackParam &param) {
     MotionTransform *body = fn_80415E70(m_heavyDogParam->field_0x3C, 4010);
     if (body != 0) {
         fn_80016370(&matrix, &body->matrix);
-        position = fn_8040B67C(fn_8040BEF8(&matrix), position);
+        position = matrix.Inverse() * position;
         m_heavyDogParam->field_0x144[m_index].field_0x4 = fn_80016260(-position.x, -position.z);
         while (fn_8000A980(m_heavyDogParam->field_0x144[m_index].field_0x4) > lbl_805FAD38) {
             m_heavyDogParam->field_0x144[m_index].field_0x4 +=
@@ -639,8 +639,8 @@ void HeavyDogCtrlUnit_Engine::fn_8024B33C(_stMtnCallbackParam &param) {
         Matrix34 matrix;
         fn_80016370(&matrix, param.matrix);
         m_position = fn_8040FB08(&matrix);
-        fn_8040C148(&matrix, &lbl_805E0720);
-        fn_8040B59C(&matrix, m_position);
+        matrix = lbl_805E0720;
+        matrix.Translate(m_position);
         fn_800163F4(param.matrix, &matrix);
     }
 }
@@ -687,7 +687,7 @@ void HeavyDogCtrlUnit_Engine::fn_8024B128(_stMtnCallbackParam &param) {
         m_angle = DegreesToRadians(20.0f);
         m_angularSpeed = 0.0f;
     }
-    fn_8040B884(&matrix, m_angle);
+    matrix.RotateX(m_angle);
     fn_800163F4(param.matrix, &matrix);
 }
 

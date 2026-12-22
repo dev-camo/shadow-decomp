@@ -219,7 +219,7 @@ static Vector3 SteerDirection(const Vector3 &curDir, const Vector3 &targetDir, f
         return fn_8040CEE8(targetDir);
     }
     Matrix34 rot = fn_8040FD8C(axis, maxAngle);
-    return fn_8040CEE8(fn_8040B67C(rot, curDir));
+    return fn_8040CEE8(rot * curDir);
 }
 
 namespace Weapon {

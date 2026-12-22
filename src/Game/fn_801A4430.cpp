@@ -142,9 +142,9 @@ unsigned short Unk801A4430::fn_801A4494() {
 
 Matrix34 Unk801A4430::fn_801A4430(const UnkRotation3 &rotation) {
     Matrix34 matrix;
-    fn_8040B6F8(&matrix);
-    fn_8040B848(&matrix, rotation.y);
-    fn_8040B884(&matrix, rotation.x);
-    fn_8040B80C(&matrix, rotation.z);
+    matrix.SetIdentity();
+    matrix.RotateY(rotation.y);
+    matrix.RotateX(rotation.x);
+    matrix.RotateZ(rotation.z);
     return matrix;
 }

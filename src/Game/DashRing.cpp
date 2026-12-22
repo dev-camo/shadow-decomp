@@ -73,10 +73,10 @@ static void fn_80100CBC(boost::shared_ptr<CharInfo> hit, void *arg) {
 
     Matrix34 matrix;
 
-    fn_8040C148(&matrix, &lbl_805E0720);
-    fn_8040B848(&matrix, ringInfo->m_rotation.y);
-    fn_8040B884(&matrix, ringInfo->m_rotation.x);
-    fn_8040B80C(&matrix, ringInfo->m_rotation.z);
+    matrix = lbl_805E0720;
+    matrix.RotateY(ringInfo->m_rotation.y);
+    matrix.RotateX(ringInfo->m_rotation.x);
+    matrix.RotateZ(ringInfo->m_rotation.z);
 
     Vector3 velocity(0.0f, 0.0f, -1.0f);
     velocity = matrix * velocity;
@@ -142,11 +142,11 @@ void DashRing::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
         /* Queues a debug line from the ring along its forward direction (behaviour inferred). */
         Matrix34 matrix;
 
-        fn_8040C148(&matrix, &lbl_805E0720);
-        fn_8040B59C(&matrix, m_charInfo->m_position);
-        fn_8040B848(&matrix, m_charInfo->m_rotation.y);
-        fn_8040B884(&matrix, m_charInfo->m_rotation.x);
-        fn_8040B80C(&matrix, m_charInfo->m_rotation.z);
+        matrix = lbl_805E0720;
+        matrix.Translate(m_charInfo->m_position);
+        matrix.RotateY(m_charInfo->m_rotation.y);
+        matrix.RotateX(m_charInfo->m_rotation.x);
+        matrix.RotateZ(m_charInfo->m_rotation.z);
 
         Vector3 start(0.0f, 0.0f, 0.0f);
         Vector3 end(0.0f, 0.0f, -1000000.0f);
@@ -167,11 +167,11 @@ void DashRing::UpdateModelMatrix() {
     if (m_model.get() != 0) {
         Matrix34 matrix;
 
-        fn_8040C148(&matrix, &lbl_805E0720);
-        fn_8040B59C(&matrix, m_charInfo->m_position);
-        fn_8040B848(&matrix, m_charInfo->m_rotation.y);
-        fn_8040B884(&matrix, m_charInfo->m_rotation.x);
-        fn_8040B80C(&matrix, m_charInfo->m_rotation.z);
+        matrix = lbl_805E0720;
+        matrix.Translate(m_charInfo->m_position);
+        matrix.RotateY(m_charInfo->m_rotation.y);
+        matrix.RotateX(m_charInfo->m_rotation.x);
+        matrix.RotateZ(m_charInfo->m_rotation.z);
         m_model->fn_801633DC(&matrix);
     }
 }

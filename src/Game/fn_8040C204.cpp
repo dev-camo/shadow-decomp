@@ -1,8 +1,24 @@
-#include "Game/fn_8041116C_matrix_stack.h"
+/* The functions of the matrix stack (the original file name is unknown), in reverse address order. */
+#include "Game/MatrixStack.h"
 
-/* Pushes a copy of the current matrix. The caller must provide a live stack with a valid
- * top and space for one more matrix. The original file name is unknown. */
-void fn_8040C204(MatrixStack *stack) {
-    const Matrix34 &previous = stack->matrices[stack->top];
-    stack->matrices[++stack->top] = previous;
+MatrixStack::MatrixStack(int count) : capacity(count), top(0) {
+    matrices = new Matrix34[capacity];
+    matrices[0] = lbl_805E0720;
+}
+
+MatrixStack::~MatrixStack() {
+    if (matrices) {
+        delete[] matrices;
+    }
+}
+
+void MatrixStack::Pop() {
+    if (top > 0) {
+        top--;
+    }
+}
+
+void MatrixStack::Push() {
+    const Matrix34 &previous = matrices[top];
+    matrices[++top] = previous;
 }

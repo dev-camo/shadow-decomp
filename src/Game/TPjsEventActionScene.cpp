@@ -347,7 +347,7 @@ void fn_80170C58(TPjsEventActionScene *scene, int frameId, bool start, int effec
             if (found.frame != 0 && start) {
                 const Matrix34 &frameMatrix = fn_800635A4(&found.frame->modelling);
                 Matrix34 matrix;
-                fn_8040C148(&matrix, &frameMatrix);
+                matrix = frameMatrix;
                 fn_801D2B74(0, &matrix, effectId, 0);
             }
         }
@@ -359,7 +359,7 @@ void fn_80170C58(TPjsEventActionScene *scene, int frameId, bool start, int effec
             if (found.frame != 0 && start) {
                 const Matrix34 &frameMatrix = fn_800635A4(&found.frame->modelling);
                 Matrix34 matrix;
-                fn_8040C148(&matrix, &frameMatrix);
+                matrix = frameMatrix;
                 fn_801D2B74(0, &matrix, effectId, 0);
             }
         }

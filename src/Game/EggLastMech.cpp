@@ -566,7 +566,7 @@ void EggLastMech::fn_802FADB4(int kind, int index) {
             Vector3 position;
             fn_8040FAA0(&position, frame);
             Vector3 direction(0.0f, 0.0f, 1.0f);
-            direction = fn_8040B618(*frame, direction);
+            direction = frame->TransformDirection(direction);
             /* The argument is an int: passing the bool kind == 1 masks it to 8 bits (rlwinm)
              * where the original only shifts the comparison result (srwi). */
             UnkParams_80051D10 params(owner, lockon, kind == 1 ? 1 : 0, position, direction,

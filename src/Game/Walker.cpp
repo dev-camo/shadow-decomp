@@ -86,8 +86,8 @@ void Walker::GetPosition(Vector3 *position, UnkRotation3 *rotation) {
             *position = fn_8040FB08(frame);
         }
         if (rotation != 0) {
-            Vector3 up = fn_8040B618(*frame, Vector3(0.0f, 1.0f, 0.0f));
-            Vector3 forward = fn_8040B618(*frame, Vector3(0.0f, 0.0f, 1.0f));
+            Vector3 up = frame->TransformDirection(Vector3(0.0f, 1.0f, 0.0f));
+            Vector3 forward = frame->TransformDirection(Vector3(0.0f, 0.0f, 1.0f));
 
             *rotation = fn_8040F5F4(&forward, &up, 2);
         }
@@ -412,10 +412,10 @@ void Walker::fn_801AD8F4(CharaColliMoveArgs &args) {
     /* The transform from the old pose (field_0x28: position field_0x0, rotation field_0xC) to the
      * new pose (field_0xC): the rider moves and turns with the walker. */
     Matrix34 matrix;
-    matrix = fn_8040B034(args.field_0xC.field_0x0);
+    matrix = Matrix34::Translation(args.field_0xC.field_0x0);
     matrix = fn_8040FFBC(matrix, &args.field_0xC.field_0xC, args.field_0xC.field_0x18);
     matrix = fn_8040FEBC(&matrix, &args.field_0x28.field_0xC, args.field_0x28.field_0x18);
-    fn_8040B59C(&matrix, fn_80016284(args.field_0x28.field_0x0));
+    matrix.Translate(fn_80016284(args.field_0x28.field_0x0));
 
     args.field_0x4->m_position = matrix * args.field_0x4->m_position;
     args.field_0x4->m_rotation.y += args.field_0xC.field_0xC.y - args.field_0x28.field_0xC.y;
@@ -704,9 +704,9 @@ void Walker::fn_801ACB94() {
 void Walker::fn_801ACAB0(float dt) {
     Matrix34 matrix;
     matrix = lbl_805E0720;
-    fn_8040B848(&matrix, m_rotation.y);
-    fn_8040B884(&matrix, m_rotation.x);
-    fn_8040B80C(&matrix, m_rotation.z);
+    matrix.RotateY(m_rotation.y);
+    matrix.RotateX(m_rotation.x);
+    matrix.RotateZ(m_rotation.z);
 
     Vector3 position = m_position + matrix * Vector3(0.0f, -lbl_805EF77C.value, 0.0f);
 

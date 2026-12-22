@@ -124,11 +124,11 @@ void FruitTask::UpdateModelMatrix(const Vector3 *position, const UnkRotation3 *r
     if (m_model.get() != 0) {
         Matrix34 matrix;
 
-        fn_8040B6F8(&matrix);
-        fn_8040B59C(&matrix, *position);
-        fn_8040B848(&matrix, rotation->y);
-        fn_8040B884(&matrix, rotation->x);
-        fn_8040B80C(&matrix, rotation->z);
+        matrix.SetIdentity();
+        matrix.Translate(*position);
+        matrix.RotateY(rotation->y);
+        matrix.RotateX(rotation->x);
+        matrix.RotateZ(rotation->z);
         m_model->fn_801633DC(&matrix);
     }
 }

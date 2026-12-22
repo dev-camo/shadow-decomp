@@ -38,9 +38,9 @@ void Unk8032D6FC::fn_8032D518(Vector3 *arg0, Vector3 *arg1) {
         &rotation, 1);
     if (arg1 != 0) {
         Matrix34 matrix;
-        fn_8040B6F8(&matrix);
+        matrix.SetIdentity();
         fn_8001E070(&matrix, &rotation, 1);
-        *arg1 = fn_8040B67C(matrix, Vector3(0.0f, 0.0f, field_0x5C == 1 ? 1.0f : -1.0f));
+        *arg1 = matrix * Vector3(0.0f, 0.0f, field_0x5C == 1 ? 1.0f : -1.0f);
     }
 }
 

@@ -168,9 +168,9 @@ void BatteryBlackKiller::UpdateModel() {
     if (m_model.get() != 0) {
         Matrix34 matrix;
 
-        fn_8040B6F8(&matrix);
-        fn_8040B59C(&matrix, m_position);
-        fn_8040B848(&matrix, m_rotation.y);
+        matrix.SetIdentity();
+        matrix.Translate(m_position);
+        matrix.RotateY(m_rotation.y);
         m_model->fn_801633DC(&matrix);
     }
 
@@ -191,9 +191,9 @@ void BatteryBlackKiller::SetPosition(const Vector3 *position, const UnkRotation3
     if (m_model.get() != 0) {
         Matrix34 matrix;
 
-        fn_8040B6F8(&matrix);
-        fn_8040B59C(&matrix, *position);
-        fn_8040B848(&matrix, rotation->y);
+        matrix.SetIdentity();
+        matrix.Translate(*position);
+        matrix.RotateY(rotation->y);
         m_model->fn_801633DC(&matrix);
     }
 }
@@ -356,9 +356,9 @@ void BatteryBlackKiller::SendStartJump() {
     if (character) {
         Matrix34 matrix = fn_8040FFBC(lbl_805E0720, &m_rotation, field_0x30);
 
-        fn_8040B848(&matrix, m_angles.y);
+        matrix.RotateY(m_angles.y);
 
-        Vector3 direction = fn_8040CEE8(fn_8040B618(matrix, Vector3(0.0f, 1.0f, 1.0f)));
+        Vector3 direction = fn_8040CEE8(matrix.TransformDirection(Vector3(0.0f, 1.0f, 1.0f)));
 
         character->fn_801DC980(new Player::StartJumpCommand(direction, 4));
     }

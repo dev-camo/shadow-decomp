@@ -436,12 +436,12 @@ void CameraDemo::Update(float dt) {
 
 void CameraDemo::fn_800A6DF4() {
     if (m_motion != 0) {
-        Matrix34 matrix = fn_8040B034(m_player->m_position);
+        Matrix34 matrix = Matrix34::Translation(m_player->m_position);
         matrix *= m_player->field_0x1E4;
-        fn_8040B848(&matrix, m_player->m_rotation.y);
-        fn_8040B884(&matrix, m_player->m_rotation.x);
-        fn_8040B80C(&matrix, m_player->m_rotation.z);
-        fn_8040B52C(&matrix, 0.0f, -m_player->field_0x274, 0.0f);
+        matrix.RotateY(m_player->m_rotation.y);
+        matrix.RotateX(m_player->m_rotation.x);
+        matrix.RotateZ(m_player->m_rotation.z);
+        matrix.Translate(0.0f, -m_player->field_0x274, 0.0f);
         fn_8000FBFC(m_cameraMode, m_motion, &matrix, m_time);
     }
 }
@@ -665,7 +665,7 @@ void Jet::fn_800A53D0() {
              * point to live objects so *record->field_0x0 binds a valid matrix reference. */
             UnkMotionRecord_800AAB74 *record = m_player->field_0x230->fn_800AA760(s_jetRecords[i]);
             RwMatrix &matrix = m_frames[i]->modelling;
-            matrix = fn_800591F0(fn_8001E044(*record->field_0x0, fn_8040B138(m_angles[i])));
+            matrix = fn_800591F0(*record->field_0x0 * Matrix34::RotationY(m_angles[i]));
             fn_8048722C(m_frames[i]);
         }
     }

@@ -205,7 +205,7 @@ bool RangeCapsule::fn_8002FF34(const Line *segment, bool *inside, UnkProbeHitPar
     *inside = false;
     Vector3 worldDelta = segment->end - segment->start;
     Vector3 start = m_inverseWorld * segment->start;
-    Vector3 delta = fn_8040B618(m_inverseWorld, worldDelta);
+    Vector3 delta = m_inverseWorld.TransformDirection(worldDelta);
     float radius = m_capsule.GetRadius();
     if (start.x * start.x + start.y * start.y <= 1.0001f * (radius * radius)) {
         if (fn_8000A980(start.z) <= m_capsule.GetHalfLength()) {
@@ -216,7 +216,7 @@ bool RangeCapsule::fn_8002FF34(const Line *segment, bool *inside, UnkProbeHitPar
                 Vector2 radial(start.x, start.y);
                 fn_8040CC6C(&radial);
                 Vector3 normal(radial.x, radial.y, 0.0f);
-                info->fn_8002B278(fn_8040CEE8(fn_8040B618(m_world, normal)));
+                info->fn_8002B278(fn_8040CEE8(m_world.TransformDirection(normal)));
                 info->field_0x2C = 3;
             }
             return true;
@@ -246,7 +246,7 @@ bool RangeCapsule::fn_8002FF34(const Line *segment, bool *inside, UnkProbeHitPar
                     Vector2 radial(point.x, point.y);
                     fn_8040CC6C(&radial);
                     point.Set(radial.x, radial.y, 0.0f);
-                    info->fn_8002B278(fn_8040B618(m_world, point));
+                    info->fn_8002B278(m_world.TransformDirection(point));
                     info->field_0x2C = 0;
                 }
                 return true;
@@ -404,30 +404,30 @@ bool RangeCapsule::UnkSlot13(const UnkSphere_80021C04 *sphere, Vector3 *motion,
 }
 
 void RangeCapsule::UnkSlot18(const Vector3 *position, const UnkRotation3 *rotation, int arg2) {
-    m_world = fn_8040B034(*position);
+    m_world = Matrix34::Translation(*position);
     fn_8001E070(&m_world, rotation, arg2);
-    m_world *= fn_8040B034(UnkSlot1());
+    m_world *= Matrix34::Translation(UnkSlot1());
     fn_8001E070(&m_world, UnkSlot2(), UnkSlot3());
-    field_0x4.x = *fn_8040C17C(&m_world, 0, 3);
-    field_0x4.y = *fn_8040C17C(&m_world, 1, 3);
-    field_0x4.z = *fn_8040C17C(&m_world, 2, 3);
-    m_inverseWorld = fn_8040BEF8(&m_world);
+    field_0x4.x = m_world.At(0, 3);
+    field_0x4.y = m_world.At(1, 3);
+    field_0x4.z = m_world.At(2, 3);
+    m_inverseWorld = m_world.Inverse();
     fn_8002F5BC();
 }
 
 void RangeCapsule::UnkSlot19(const Matrix34 *matrix) {
-    m_world = fn_8001E044(*matrix, fn_8040B034(UnkSlot1()));
+    m_world = *matrix * Matrix34::Translation(UnkSlot1());
     fn_8001E070(&m_world, UnkSlot2(), UnkSlot3());
-    field_0x4.x = *fn_8040C17C(&m_world, 0, 3);
-    field_0x4.y = *fn_8040C17C(&m_world, 1, 3);
-    field_0x4.z = *fn_8040C17C(&m_world, 2, 3);
-    m_inverseWorld = fn_8040BEF8(&m_world);
+    field_0x4.x = m_world.At(0, 3);
+    field_0x4.y = m_world.At(1, 3);
+    field_0x4.z = m_world.At(2, 3);
+    m_inverseWorld = m_world.Inverse();
     fn_8002F5BC();
 }
 
 void RangeCapsule::fn_8002F5BC() {
     Vector3 axis(0.0f, 0.0f, fn_8002F2C0());
-    axis = fn_8040B618(m_world, axis);
+    axis = m_world.TransformDirection(axis);
     m_axis.start = field_0x4 - axis;
     m_axis.end = field_0x4 + axis;
     m_direction = fn_8040CEE8(axis);
@@ -512,15 +512,16 @@ bool RangeCapsule::TestBox(RangeBase *range, RangeBase *other) {
         /* The capsule is round about its axis (local z), so the test first turns about that axis
          * until the box's centre lies in the capsule's x-z plane; the capsule's y axis then needs
          * no test of its own. */
-        Vector3 offset = fn_8040B618(capsule->m_inverseWorld, box->field_0x4 - capsule->field_0x4);
+        Vector3 offset =
+            capsule->m_inverseWorld.TransformDirection(box->field_0x4 - capsule->field_0x4);
         float angle;
         if (fn_8000A980(offset.x) > 0.0001f) {
             angle = fn_80016260(offset.y, offset.x);
         } else {
             angle = 0.0f;
         }
-        Matrix34 rotation = fn_8001E044(fn_8040B0C0(-angle), capsule->m_inverseWorld);
-        offset = fn_8040B618(rotation, box->field_0x4 - capsule->field_0x4);
+        Matrix34 rotation = Matrix34::RotationZ(-angle) * capsule->m_inverseWorld;
+        offset = rotation.TransformDirection(box->field_0x4 - capsule->field_0x4);
         /* The box's axes and centre in the turned space, then the separating axis test: the
          * capsule's x and z axes, the box's three axes and the cross products of each capsule
          * axis with each box axis. */

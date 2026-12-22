@@ -110,11 +110,11 @@ void Barrier::UpdateEffect(float dt) {
 }
 
 void Barrier::UpdateMatrix() {
-    m_matrix = fn_8040B034(m_position);
+    m_matrix = Matrix34::Translation(m_position);
     Vector2 angles = fn_8040F760(m_hitDir);
-    fn_8040B848(&m_matrix, angles.y);
-    fn_8040B884(&m_matrix, angles.x);
-    fn_8040B720(&m_matrix, m_scale, m_scale, m_scale);
+    m_matrix.RotateY(angles.y);
+    m_matrix.RotateX(angles.x);
+    m_matrix.Scale(m_scale, m_scale, m_scale);
 }
 
 void Barrier::UpdateCollision() {

@@ -124,10 +124,10 @@ void fn_8033E9A0(const Vector3 *position, const UnkRotation3 *rotation, const Ve
             if (pWeapon[i] != 0) {
                 Vector3 dir(0.0f, 1.0f, -1.0f);
                 Matrix34 matrix;
-                fn_8040B6F8(&matrix);
-                fn_8040B848(&matrix, rotation->y);
-                fn_8040B848(&matrix, (60.0f * (float)i) * (lbl_805FAD38 / 180.0f));
-                dir = fn_8040B67C(matrix, dir);
+                matrix.SetIdentity();
+                matrix.RotateY(rotation->y);
+                matrix.RotateY((60.0f * (float)i) * (lbl_805FAD38 / 180.0f));
+                dir = matrix * dir;
                 fn_8040CE38(&dir, 10.0f);
                 fn_80221BA8(pos, *rotation, dir, pWeapon[i], -1);
                 spawned++;

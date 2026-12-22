@@ -99,7 +99,7 @@ UnkParams_80051D10::UnkParams_80051D10(const boost::weak_ptr<CharInfo> &owner,
     : m_owner(owner), m_target(target), field_0x28(*arg4), field_0x34(arg2) {
     /* fn_8040FB08 only reads the translation column of matrix. */
     field_0x10 = fn_8040FB08(const_cast<Matrix34 *>(matrix));
-    field_0x1C = fn_8040B618(*matrix, Vector3(0.0f, 0.0f, -1.0f));
+    field_0x1C = matrix->TransformDirection(Vector3(0.0f, 0.0f, -1.0f));
 }
 
 extern "C" {

@@ -172,7 +172,7 @@ void RainEffect::UpdateModelMatrix() {
     Matrix34 matrix;
     Vector3 matrixPosition;
 
-    fn_8040C148(&matrix, GetEntryMatrix(UnkManager_80009548::Instance(), 0));
+    matrix = *GetEntryMatrix(UnkManager_80009548::Instance(), 0);
     fn_8040FAA0(&matrixPosition, &matrix);
     Vector3 direction = *fn_800101F8(UnkManager_80009548::Instance(), 0) - matrixPosition;
     fn_8040CE74(&direction);
@@ -182,8 +182,8 @@ void RainEffect::UpdateModelMatrix() {
 
     RwCamera *camera = UnkSingleton_8000DCC0::Instance()->field_0x0;
 
-    fn_8040B720(&matrix, 2.0f * (camera->viewWindow.x * distance),
-                2.0f * (camera->viewWindow.y * distance), 1.0f);
+    matrix.Scale(2.0f * (camera->viewWindow.x * distance), 2.0f * (camera->viewWindow.y * distance),
+                 1.0f);
     m_model->fn_801633DC(&matrix);
 }
 

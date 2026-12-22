@@ -27,8 +27,8 @@ EffectElement::EffectElement(const UnkEffectElementData *definition, EffectLaunc
     : field_0x4(0), field_0x5(0), m_size(sizeof(EffectElement)), m_elapsed(0.0f), m_timeScale(1.0f),
       m_timeScaleSource(0), m_flags(ELEMENT_ACTIVE), m_manager(manager), field_0x30(0),
       m_definition(definition), m_matrixSource(0), m_translationSource(0), m_rotationSource(0) {
-    fn_8040C148(&m_transform, &lbl_805E0720);
-    fn_8040C148(&m_baseTransform, &lbl_805E0720);
+    m_transform = lbl_805E0720;
+    m_baseTransform = lbl_805E0720;
     m_previousTranslation.Set(0.0f, 0.0f, 0.0f);
     m_translationVelocity.Set(0.0f, 0.0f, 0.0f);
     m_translation.Set(0.0f, 0.0f, 0.0f);
@@ -133,7 +133,7 @@ bool EffectManager::fn_80425860(UnkEffectFileData *file) {
 } // namespace Effect
 
 extern "C" void fn_80425E68(Effect::System::EffectElement *effect, const Matrix34 &matrix) {
-    fn_8040C148(&effect->m_baseTransform, &matrix);
+    effect->m_baseTransform = matrix;
 }
 
 extern "C" void fn_80425E4C(Effect::System::EffectElement *effect, const Vector3 &position) {
@@ -144,16 +144,16 @@ extern "C" void fn_80425E4C(Effect::System::EffectElement *effect, const Vector3
 
 extern "C" void fn_80425D94(Effect::System::EffectElement *effect, const Vector3 &rotation) {
     Matrix34 matrix;
-    fn_8040C148(&matrix, &lbl_805E0720);
+    matrix = lbl_805E0720;
     Vector3 translation(effect->m_baseTransform.values[0][3], effect->m_baseTransform.values[1][3],
                         effect->m_baseTransform.values[2][3]);
-    fn_8040B80C(&matrix, rotation.z);
-    fn_8040B848(&matrix, rotation.y);
-    fn_8040B884(&matrix, rotation.x);
+    matrix.RotateZ(rotation.z);
+    matrix.RotateY(rotation.y);
+    matrix.RotateX(rotation.x);
     matrix.values[0][3] = translation.x;
     matrix.values[1][3] = translation.y;
     matrix.values[2][3] = translation.z;
-    fn_8040C148(&effect->m_baseTransform, &matrix);
+    effect->m_baseTransform = matrix;
 }
 
 extern "C" void fn_80425C34(Effect::System::EffectElement *effect, float deltaTime) {
@@ -170,13 +170,13 @@ extern "C" void fn_80425C34(Effect::System::EffectElement *effect, float deltaTi
             fn_80425D94(effect, *effect->m_rotationSource);
         }
     }
-    fn_8040C148(&effect->m_transform, &effect->m_baseTransform);
+    effect->m_transform = effect->m_baseTransform;
     AddVector(&effect->m_translation, fn_80093230(&effect->m_velocity, deltaTime));
-    fn_8040B59C(&effect->m_transform, effect->m_translation);
-    fn_8040B80C(&effect->m_transform, effect->m_rotation.z);
-    fn_8040B848(&effect->m_transform, effect->m_rotation.y);
-    fn_8040B884(&effect->m_transform, effect->m_rotation.x);
-    fn_8040B790(&effect->m_transform, effect->m_scale);
+    effect->m_transform.Translate(effect->m_translation);
+    effect->m_transform.RotateZ(effect->m_rotation.z);
+    effect->m_transform.RotateY(effect->m_rotation.y);
+    effect->m_transform.RotateX(effect->m_rotation.x);
+    effect->m_transform.Scale(effect->m_scale);
     Vector3 position(effect->m_transform.values[0][3], effect->m_transform.values[1][3],
                      effect->m_transform.values[2][3]);
     if ((effect->m_flags & Effect::System::ELEMENT_FLAG_2) != 0) {

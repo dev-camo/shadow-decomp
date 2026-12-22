@@ -163,9 +163,9 @@ void HealingUnit::SetTransform(const Vector3 *position, const UnkRotation3 *rota
     if (m_model.get() != 0) {
         Matrix34 matrix;
 
-        fn_8040B6F8(&matrix);
-        fn_8040B59C(&matrix, *position);
-        fn_8040B848(&matrix, rotation->y);
+        matrix.SetIdentity();
+        matrix.Translate(*position);
+        matrix.RotateY(rotation->y);
         m_model->fn_801633DC(&matrix);
     }
 }
@@ -190,7 +190,7 @@ void HealingUnit::OnCommand(CharCommand &command) {
             fn_8040CE60(&m_charInfo->field_0x24);
             fn_800494F8(&m_charInfo->m_rotation, &m_grabMatrix);
 
-            m_charInfo->field_0x18 = fn_8040B618(m_grabMatrix, Vector3(0.0f, 100.0f, -80.0f));
+            m_charInfo->field_0x18 = m_grabMatrix.TransformDirection(Vector3(0.0f, 100.0f, -80.0f));
             m_state = STATE_FLYING;
             m_flags.Set(FLAG_ACCELERATE);
             m_flags.Set(FLAG_MOVING);
@@ -204,7 +204,7 @@ void HealingUnit::OnCommand(CharCommand &command) {
             field_0x8C = -320.0f;
             fn_8040CE60(&m_charInfo->field_0x24);
 
-            m_charInfo->field_0x18 = fn_8040B618(m_grabMatrix, Vector3(0.0f, 100.0f, 0.0f));
+            m_charInfo->field_0x18 = m_grabMatrix.TransformDirection(Vector3(0.0f, 100.0f, 0.0f));
             m_state = STATE_FLYING;
             m_flags.Set(FLAG_ACCELERATE);
             m_flags.Set(FLAG_MOVING);
@@ -226,7 +226,7 @@ void HealingUnit::OnCommand(CharCommand &command) {
 }
 
 void HealingUnit::OnSetGrabPosition(PickupCharInfo::SetGrabPositionArgs &args) {
-    fn_8040C148(&m_grabMatrix, args.m_matrix);
+    m_grabMatrix = *args.m_matrix;
 
     if (m_state == STATE_HELD) {
         UpdateHeldPosition();

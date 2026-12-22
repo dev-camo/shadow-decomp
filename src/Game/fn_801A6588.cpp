@@ -65,7 +65,7 @@ bool Unk801A6844::fn_801A6588(float distance, Vector3 *position, UnkRotation3 *r
                                                                   distance, rotation, 1);
         if (rotation != 0) {
             Matrix34 matrix;
-            fn_8040B6F8(&matrix);
+            matrix.SetIdentity();
             fn_8001E070(&matrix, rotation, 1);
             fn_800494F8(rotation, &matrix);
         }

@@ -194,12 +194,12 @@ void BkLarvaGenerator::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
         }
     }
     field_0x148 = m_setData.num;
-    fn_8040B6F8(&m_matrix);
-    fn_8040B80C(&m_matrix, m_rotation.z);
-    fn_8040B884(&m_matrix, m_rotation.x);
-    fn_8040B848(&m_matrix, m_rotation.y);
-    m_up = fn_8040B67C(m_matrix, Vector3(0.0f, 1.0f, 0.0f));
-    fn_8040C148(&field_0xFC, &fn_8040BEF8(&m_matrix));
+    m_matrix.SetIdentity();
+    m_matrix.RotateZ(m_rotation.z);
+    m_matrix.RotateX(m_rotation.x);
+    m_matrix.RotateY(m_rotation.y);
+    m_up = m_matrix * Vector3(0.0f, 1.0f, 0.0f);
+    field_0xFC = m_matrix.Inverse();
 }
 
 void BkLarvaGenerator::fn_80189610(CharCommand &command) {
@@ -343,7 +343,7 @@ void BkLarva::fn_8018B3F0() {
     }
     Vector3 offset(distance, height, 0.0f);
     offset = fn_8040D0AC(offset, fn_8040EC80(0.0f, 2.0f * lbl_805FAD38));
-    offset = fn_8040B67C(m_generator->m_matrix, offset);
+    offset = m_generator->m_matrix * offset;
     m_charInfo->m_position = m_generator->m_position + offset;
     m_charInfo->m_rotation = m_generator->m_rotation;
     fn_8040CE60(&m_charInfo->field_0x18);
@@ -538,11 +538,11 @@ void BkLarva::fn_8018A92C() {
                 continue;
             }
             Vector3 direction = *fn_8001E9C4(hit);
-            direction = fn_8040B67C(m_generator->field_0xFC, direction);
+            direction = m_generator->field_0xFC * direction;
             direction.y = 0.0f;
             float depth = hit->field_0xC.field_0x10;
             fn_8040CE38(&direction, -depth);
-            direction = fn_8040B67C(m_generator->m_matrix, direction);
+            direction = m_generator->m_matrix * direction;
             total += depth;
             s_pushes[s_count].depth = depth;
             s_pushes[s_count].direction = direction;
@@ -600,7 +600,7 @@ void BkLarva::Update(float dt) {
                 if (character) {
                     direction = fn_8040CD74(&character->m_position, &m_charInfo->m_position);
                 }
-                direction = fn_8040B67C(m_generator->field_0xFC, direction);
+                direction = m_generator->field_0xFC * direction;
                 direction.y = 0.0f;
                 fn_8040CE74(&direction);
                 float minSpeed = 12.5f * m_generator->m_setData.moveSpeedRatio;

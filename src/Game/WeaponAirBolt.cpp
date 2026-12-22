@@ -11,21 +11,6 @@
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 
-namespace {
-
-/* Matching workaround: as in WeaponItem.cpp, an inline helper is inferred for this product.
- * Measured control with a direct fn_8001E044(m_muzzleMatrices[6], fn_8040B138(fn_8000AB90(180.0f)))
- * call (GUPE8P) keeps the 304-byte size and stack layout but swaps the two argument-setup
- * instructions before the m_effectMatrix assignment at +0x80/+0x84 (addi r4, r1, 0x48 before
- * addi r3, r31, 0x40 instead of r3 before r4). Binding a named local also swaps the two temporary
- * stack slots (r1+0x18 and r1+0x48). Revisit when Matrix34's original operator* is
- * identified. */
-inline Matrix34 MultiplyMatrix(const Matrix34 &left, const Matrix34 &right) {
-    return fn_8001E044(left, right);
-}
-
-} // namespace
-
 namespace Weapon {
 namespace AirBolt {
 
@@ -47,9 +32,7 @@ void AirBolt::Update(float dt) {
     fn_8005F854(&m_muzzleMatrices[6], lbl_8051DD8C.field_0x10);
     fn_8005FACC(dt);
     if (fn_8005F8C8()) {
-        const Matrix34 &prod =
-            MultiplyMatrix(m_muzzleMatrices[6], fn_8040B138(fn_8000AB90(180.0f)));
-        m_effectMatrix = prod;
+        m_effectMatrix = m_muzzleMatrices[6] * Matrix34::RotationY(fn_8000AB90(180.0f));
         if (m_lockonEffect.expired()) {
             m_lockonEffect = fn_801D2C28(0, &m_effectMatrix, 0x21B, 0);
         }

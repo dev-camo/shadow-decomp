@@ -179,10 +179,10 @@ void Katana::PlaySound(int index) {
 void Katana::RequestBullet() {
     boost::shared_ptr<CharInfo> owner(m_owner.lock());
 
-    Matrix34 matrix(fn_8040B034(owner->m_position));
+    Matrix34 matrix(Matrix34::Translation(owner->m_position));
 
     matrix = fn_8040FFBC(matrix, &owner->m_rotation, fn_801DBD00(owner->field_0x30));
-    fn_8040B848(&matrix, DegreesToRadians(180.0f));
+    matrix.RotateY(DegreesToRadians(180.0f));
 
     fn_80051C34(field_0x14, fn_80069540(this, &matrix));
 }
