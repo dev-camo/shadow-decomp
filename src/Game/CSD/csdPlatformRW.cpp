@@ -7,7 +7,7 @@
 namespace Chao {
 namespace CSD {
 
-void CPlatformRW::fn_803632E4(int blendMode, const s32 *values, int valueCount) {
+void CPlatformRW::fn_803632E4(int blendMode, const std::int32_t *values, int valueCount) {
     int srcBlend;
     int destBlend;
 
@@ -31,12 +31,12 @@ void CPlatformRW::fn_803632E4(int blendMode, const s32 *values, int valueCount) 
     RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)destBlend);
 }
 
-void CPlatformRW::fn_803632A0(int mode, const s32 *values, int valueCount) {
+void CPlatformRW::fn_803632A0(int mode, const std::int32_t *values, int valueCount) {
     RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)(mode == 1 ? 1 : 0));
 }
 
-void CPlatformRW::DrawPrimitive2D(const Vertex *vertices, int vertexCount, const s32 *values,
-                                  int valueCount) {
+void CPlatformRW::DrawPrimitive2D(const Vertex *vertices, int vertexCount,
+                                  const std::int32_t *values, int valueCount) {
     if (vertexCount > VERTEX_BUFFER_SIZE) {
         PrintError("libcsd_rw ASSERT: CPlatformRW::DrawPrimitive2D VERTEX_BUFFER_SIZE over\n");
         return;
@@ -56,12 +56,12 @@ void CPlatformRW::DrawPrimitive2D(const Vertex *vertices, int vertexCount, const
     RwIm2DRenderPrimitive(rwPRIMTYPETRISTRIP, m_vertices, vertexCount);
 }
 
-void CPlatformRW::fn_80363198(int mode, const s32 *values, int valueCount) {
+void CPlatformRW::fn_80363198(int mode, const std::int32_t *values, int valueCount) {
     RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)(mode == 1 ? 1 : 0));
 }
 
-void CPlatformRW::fn_803630C8(const PlainVertex *vertices, int vertexCount, const s32 *values,
-                              int valueCount) {
+void CPlatformRW::fn_803630C8(const PlainVertex *vertices, int vertexCount,
+                              const std::int32_t *values, int valueCount) {
     RwRenderStateSet(rwRENDERSTATETEXTURERASTER, NULL);
     if (vertexCount > VERTEX_BUFFER_SIZE) {
         return;

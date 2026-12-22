@@ -138,7 +138,7 @@ void RenderState::End() {
     }
 }
 
-void RenderState::SetField0x30(const s32 *values) {
+void RenderState::SetField0x30(const std::int32_t *values) {
     for (int i = 0; i < 3; i++) {
         if (m_field_0x30[i] != values[i]) {
             m_field_0x30[i] = values[i];

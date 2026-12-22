@@ -137,7 +137,7 @@ void ResolveProject(Project **project, void *file) {
 
         /* The chunk sizes are byte-reversed when this platform slot (which the GameCube
          * implementation answers with 1) returns nonzero. */
-        u32 size;
+        std::uint32_t size;
         if (GetPlatform()->fn_80363BE8()) {
             size = SwapU32(chunk->size);
         } else {

@@ -2,6 +2,7 @@
 #define GAME_CSD_MOTIONPALETTE_H
 
 #include <cstddef>
+#include <cstdint>
 #include <dolphin/types.h>
 #include "Game/CSD/Matrix.h"
 #include "layout_check.h"
@@ -31,14 +32,18 @@ CHECK_SIZEOF(Chao::CSD::Vector2, 0x8);
  * depends on the channel; class and member names inferred). The constructor sets it to zero (USA
  * (GUPE8P) 0x8035C5C0). Functions return it through memory, as the compiler does for a class with a
  * constructor. An entry's override block is an array of these indexed by EntryChannel, with the
- * layout of EntryChannels. */
+ * layout of EntryChannels (named fields there change the code of CMotionPattern::SetColor and
+ * SetValue). The block is allocated and the stored values are read from the file without a
+ * constructor call, so no word may be read before it is written.
+ * The integers are std::int32_t and std::uint32_t, here and in the channel records below, because
+ * they share four bytes with a float and the SDK's s32 and u32 are wider on some hosts. */
 class ChannelValue {
   public:
     ChannelValue() : integer(0) {}
 
     union {
-        s32 integer;
-        u32 bits;
+        std::int32_t integer;
+        std::uint32_t bits;
         f32 number;
     };
 };
@@ -227,7 +232,8 @@ CHECK_SIZEOF(Chao::CSD::FontList, 0xC);
 struct MotionPalette;
 struct MotionPaletteLayer;
 
-/* The number of animated values of an element. Each is a word, selected by a channel number. */
+/* The number of animated values of an element. Each is a four-byte word, selected by a channel
+ * number. */
 const int kEntryChannelCount = 15;
 
 /* The animated values of an entry, as named values and as words by channel number. The meanings
@@ -235,14 +241,14 @@ const int kEntryChannelCount = 15;
  * from the translation, rotation and scale, field_0x20 and field_0x24 follow hidden and tint,
  * and the pattern selects the texture region of a quad. */
 struct EntryChannelValues {
-    /* 0x00 */ s32 hidden;        /* channel 0 */
-    /* 0x04 */ Vector2 translate; /* channels 1 and 2 */
-    /* 0x0C */ f32 rotation;      /* channel 3 */
-    /* 0x10 */ Vector2 scale;     /* channels 4 and 5 */
-    /* 0x18 */ f32 pattern;       /* channel 6 */
-    /* 0x1C */ u32 tint;          /* channel 7 */
-    /* 0x20 */ u32 colors[4];     /* channels 8 to 11 */
-    /* 0x30 */ s32 field_0x30[3]; /* channels 12 to 14 */
+    /* 0x00 */ std::int32_t hidden;        /* channel 0 */
+    /* 0x04 */ Vector2 translate;          /* channels 1 and 2 */
+    /* 0x0C */ f32 rotation;               /* channel 3 */
+    /* 0x10 */ Vector2 scale;              /* channels 4 and 5 */
+    /* 0x18 */ f32 pattern;                /* channel 6 */
+    /* 0x1C */ std::uint32_t tint;         /* channel 7 */
+    /* 0x20 */ std::uint32_t colors[4];    /* channels 8 to 11 */
+    /* 0x30 */ std::int32_t field_0x30[3]; /* channels 12 to 14 */
 };
 CHECK_SIZEOF(Chao::CSD::EntryChannelValues, 0x3C);
 
@@ -263,7 +269,7 @@ enum EntryChannel {
 
 union EntryChannels {
     EntryChannelValues named;
-    u32 raw[kEntryChannelCount];
+    std::uint32_t raw[kEntryChannelCount];
 };
 CHECK_SIZEOF(Chao::CSD::EntryChannels, 0x3C);
 

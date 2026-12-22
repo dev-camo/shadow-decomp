@@ -1,6 +1,7 @@
 #ifndef GAME_CSD_RENDERSTATE_H
 #define GAME_CSD_RENDERSTATE_H
 
+#include <cstdint>
 #include <dolphin/types.h>
 #include "Game/CSD/CTexList.h"
 #include "Game/CSD/csdRCObject.h"
@@ -30,7 +31,7 @@ class RenderState {
     void SetBlendMode(int mode);
     void SetField0x24(int value);
     void SetTextured(int textured);
-    void SetField0x30(const s32 *values);
+    void SetField0x30(const std::int32_t *values);
 
     /* Sends what changed since the last call to the platform and the texture list. */
     void Apply();
@@ -51,8 +52,8 @@ class RenderState {
     /* 0x24 */ int m_field_0x24;
     /* 0x28 */ int m_textured;
     /* 0x2C */ int m_appliedTextured;
-    /* 0x30 */ s32 m_field_0x30[3];
-    /* 0x3C */ s32 m_appliedField0x30[3];
+    /* 0x30 */ std::int32_t m_field_0x30[3];
+    /* 0x3C */ std::int32_t m_appliedField0x30[3];
 };
 CHECK_SIZEOF(Chao::CSD::RenderState, 0x48);
 

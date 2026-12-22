@@ -92,7 +92,7 @@ void TransformPoint(Vector2 *out, const Matrix *matrix, const Vector2 *point) {
 
 void DrawQuadElement(const SceneData *scene, const ElementData *element,
                      const RCPtr<CTexList> &texList, const MotionPaletteEntry *entry) {
-    const s32 *values = entry->channels.named.field_0x30;
+    const std::int32_t *values = entry->channels.named.field_0x30;
 
     if (entry->textures != NULL) {
         GetRenderState().SetTexture(texList, entry->textures[0]);
@@ -116,7 +116,7 @@ void DrawTextElement(const SceneData *scene, const ElementData *element,
     if (entry->textures == NULL) {
         return;
     }
-    const s32 *values = entry->channels.named.field_0x30;
+    const std::int32_t *values = entry->channels.named.field_0x30;
 
     SetElementState(element, entry);
 
