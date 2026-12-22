@@ -1199,9 +1199,7 @@ config.libs = [
             Object(Matching, "rw/fn_804815F0.c", cflags=cflags_game),
             Object(Matching, "rw/fn_8048222C.c", cflags=cflags_game),
             Object(Matching, "rw/fn_80482984.c", cflags=cflags_game),
-            # 11 of 12 functions match. In the Unicode path of fn_80483060 the length, string
-            # and output cursor use r31/r30/r28 instead of r28/r31/r30 (17 words per region).
-            Object(NonMatching, "rw/fn_80482BC4.c", cflags=cflags_game),
+            Object(Matching, "rw/fn_80482BC4.c", cflags=cflags_game),
             Object(Matching, "rw/fn_80483444.c", cflags=cflags_game),
             Object(Matching, "rw/fn_8048349C.c", cflags=cflags_game),
             Object(Matching, "rw/fn_80483554.c", cflags=cflags_game),
