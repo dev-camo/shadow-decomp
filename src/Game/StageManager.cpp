@@ -5,6 +5,11 @@
  * front of those names and 12 after the TNumEdit names (also seen in CircusPole and ElecCoreWall),
  * so the later .rodata offsets sit lower than the original's. Revisit when the source of the zero
  * bytes is known.
+ *
+ * Not matching: the missing 0x28 bytes shift the string offsets in fn_801774B4 and fn_801775B0.
+ * The latter also computes the entry address in a different order and swaps r26 and r27.
+ * fn_80178020 differs in the fog allocation. The original also has the keyboard accessor
+ * fn_80177D1C here, though its only two direct callers are in other files.
  * Definitions are in reverse address order (deferred inlining emits functions last-defined
  * first). */
 #include "Game/CharaColliBaseCharInfo.h"
@@ -37,7 +42,6 @@
 #include "Game/TBGReadManager.h"
 #include "Game/UnkManager_80044254.h"
 #include "Game/fn_802BEBE0.h"
-#include "Game/SharedConstants.h"
 #include "Game/UnkManager_801D3140.h"
 #include "Game/UnkTaskGroup_801D0A78.h"
 #include "Game/ActStageController.h"
@@ -80,96 +84,23 @@
 using Sonicteam::System::CreateStatic;
 using Sonicteam::System::Singleton;
 
-/* The stage's table and file, loaded by fn_801775B0 (placeholder names; types from their uses). */
-
-static UnkFile_8004CFB0 *lbl_805EF318;
-/* The current StageManager, which fn_80177D14 returns. */
-static StageManager *lbl_805EF320;
-static void *lbl_805EF31C;
-static UnkTable_8040E61C *lbl_805EF324;
+/* The stage archive holds the input for the PATH.PTP read. Its result buffer and the
+ * table built from that buffer live until fn_8017743C. Names are inferred. */
+static UnkFile_8004CFB0 *s_stageArchive;
+static void *s_pathData;
+static StageManager *s_currentStage;
+static UnkTable_8040E61C *s_pathTable;
 
 /* Takes the path candidates whose first word has bit 22 set (behaviour from its body). */
 extern "C" bool fn_80177860(const UnkPathFilterRecord_8001CDA0 *record);
 
-UnkCheckpointEntry_8016F344::UnkCheckpointEntry_8016F344() {
-    field_0xC.x = 0.0f;
-    field_0xC.y = 0.0f;
-    field_0xC.z = 0.0f;
-}
-
-UnkCheckpoints_80178D9C::UnkCheckpoints_80178D9C() {}
-
-UnkManager_80079808::UnkManager_80079808() {
-    fn_80178C54(this, true);
-}
-
-/* Resets the manager's starting values, the stage state, the value at 0x724 and both entries,
- * setting each entry's count for the stage mode when arg1 is set (the stage start passes true,
- * the restart action false); otherwise takes one from
- * entry 0's count, or, when it has none left, sets it to 5 (behaviour from its body). */
-extern "C" void fn_80178C54(UnkManager_80079808 *manager, bool arg1) {
-    fn_8016F4E8(manager);
-    fn_8016F1C8(&manager->field_0x70C, lbl_805F4BF0);
-    fn_80335808(&manager->field_0x724);
-    for (int i = 0; i < 2; i++) {
-        UnkEntry_80178B5C *entry = manager->GetEntry(i);
-
-        fn_8016EF10(entry);
-        fn_8016EF74(&entry->field_0x1C, 0);
-        fn_8016F2DC(&entry->field_0x28);
-        fn_8016F62C(&entry->field_0x2C);
-        fn_8016F674(&entry->field_0x44, 0.0f);
-        if (arg1) {
-            fn_8016EFE8(&entry->field_0x20);
-        }
-    }
-    if (!arg1) {
-        if (fn_8016EF84(&manager->field_0x728[0].field_0x20) > 0) {
-            fn_8016EF8C(&manager->field_0x728[0].field_0x20, -1);
-        } else {
-            fn_8016EF8C(&manager->field_0x728[0].field_0x20,
-                        -fn_8016EF84(&manager->field_0x728[0].field_0x20));
-            fn_8016EF8C(&manager->field_0x728[0].field_0x20, 5);
-        }
-    }
-}
-
-/* Resets the stage state, copies the manager's two starting values to the stage clock, takes
- * one from entry 0's count when it is positive and resets both entries (behaviour from its
- * body). */
-extern "C" void fn_80178B80(UnkManager_80079808 *manager) {
-    fn_8016F1C8(&manager->field_0x70C, lbl_805F4BF0);
-    lbl_8057D6A0.field_0x88.field_0x8 = manager->field_0x4;
-    lbl_8057D6A0.field_0x88.field_0xC = manager->field_0x8;
-    if (fn_8016EF84(&manager->field_0x728[0].field_0x20) > 0) {
-        fn_8016EF8C(&manager->field_0x728[0].field_0x20, -1);
-    }
-    for (int i = 0; i < 2; i++) {
-        UnkEntry_80178B5C *entry = manager->GetEntry(i);
-
-        fn_8016EF10(entry);
-        fn_8016EF74(&entry->field_0x1C, 0);
-        fn_8016F2DC(&entry->field_0x28);
-        fn_8016F62C(&entry->field_0x2C);
-        fn_8016F674(&entry->field_0x44, 0.0f);
-    }
-}
-
-extern "C" UnkEntry_80178B5C *fn_80178B5C(UnkManager_80079808 *manager, int index) {
-    return manager->GetEntry(index);
-}
-
-extern "C" void fn_80178B20(UnkEntry_80178B5C *entry, s32 delta) {
-    fn_8016EF8C(&entry->field_0x20, fn_8016F288(&entry->field_0x28, delta));
-}
-
 StageManager::StageManager(s32 stageId, bool arg1)
     : StageBase::Base(1), field_0x08(0), field_0x28(1), field_0x29(arg1) {
     TBGReadManager::SetPaused(true);
-    field_0x0C = 0;
+    m_exitRequested = 0;
     fn_802038B4(&lbl_8057D6A0.field_0xA8, stageId);
     field_0x14 = 0;
-    lbl_805EF320 = this;
+    s_currentStage = this;
     UnkManager_80178678::Instance()->field_0x0 = arg1;
     if (lbl_8057D6A0.field_0xCC.field_0x5A || arg1) {
         fn_802BEBE0(-1);
@@ -184,20 +115,20 @@ StageManager::StageManager(s32 stageId, bool arg1)
 
 StageManager::~StageManager() {
     fn_80203890(&lbl_8057D6A0.field_0xA8);
-    lbl_805EF320 = 0;
+    s_currentStage = 0;
     fn_801D4C5C(
         Singleton<UnkSoundManager_80053164, CreateStatic<UnkSoundManager_80053164> >::Instance());
     fn_802BEBE0(-1);
 }
 
-extern "C" void fn_80178784(StageManager *manager) {
+void StageManager::UnkSlot2() {
     UnkManager_80074470 *actionManager = UnkManager_80074470::Instance();
     actionManager->field_0x10 = 2;
     TPauseManager *pauseManager = fn_800BADE8();
     fn_801E2F28(pauseManager);
     fn_801E2EDC(pauseManager);
     pauseManager->field_0x30 = 0;
-    manager->field_0x0C = 1;
+    m_exitRequested = 1;
 }
 
 /* Requests the ending step (behaviour from its body). */
@@ -401,20 +332,18 @@ bool StageManager::fn_80177E04() {
     Vibration::Manager::Instance()->Reset();
     fn_80411714();
     field_0x14 = 0;
-    if (lbl_805EF318 != 0) {
-        delete lbl_805EF318;
-        lbl_805EF318 = 0;
+    if (s_stageArchive != 0) {
+        delete s_stageArchive;
+        s_stageArchive = 0;
     }
     UnkManager_80074470::Instance()->fn_80174504();
     return true;
 }
 
-/* The running step of UnkSlot1: updates the action manager and, while field_0x0C is set,
- * requests action 16 in action states 3 to 6 and 11 to 14 (behaviour from its body). Always
- * returns true. */
+/* During an early exit, request action 16 in action states 3 to 6 and 11 to 14. */
 bool StageManager::fn_80177D88() {
     UnkManager_80074470::Instance()->fn_80174544();
-    if (field_0x0C) {
+    if (m_exitRequested) {
         switch (UnkManager_80074470::Instance()->field_0x8) {
         case 3:
         case 4:
@@ -432,12 +361,12 @@ bool StageManager::fn_80177D88() {
 }
 
 extern "C" StageManager *fn_80177D14(void) {
-    return lbl_805EF320;
+    return s_currentStage;
 }
 
 extern "C" u8 fn_80177CF8(void) {
-    if (lbl_805EF320 != 0) {
-        return lbl_805EF320->field_0x14;
+    if (s_currentStage != 0) {
+        return s_currentStage->field_0x14;
     }
     return 0;
 }
@@ -445,57 +374,56 @@ extern "C" u8 fn_80177CF8(void) {
 /* Returns whether there is a current StageManager whose stage archive is loaded (behaviour from
  * its body). */
 extern "C" bool fn_80177CB8(void) {
-    if (lbl_805EF320 != 0 && lbl_805EF318 != 0) {
-        return fn_8004CAF8(lbl_805EF318);
+    if (s_currentStage != 0 && s_stageArchive != 0) {
+        return fn_8004CAF8(s_stageArchive);
     }
     return false;
 }
 
 extern "C" boost::shared_ptr<TMessageDisp> fn_80177C80(void) {
-    if (lbl_805EF320 != 0) {
-        return lbl_805EF320->field_0x20;
+    if (s_currentStage != 0) {
+        return s_currentStage->field_0x20;
     }
     return boost::shared_ptr<TMessageDisp>();
 }
 
 /* Loads the message data called name, or the current stage's "stgNNNN" data when name is null,
- * into the current StageManager, starts showing it and returns it (behaviour from its body).
- * Without a current StageManager it only notifies UnkManager_80117514. */
+ * into the current StageManager, starts showing it and returns it. Requires a current stage. */
 extern "C" boost::shared_ptr<TMessageDisp> fn_8017792C(const char *name) {
-    if (lbl_805EF320 != 0) {
+    if (s_currentStage != 0) {
         fn_801FAFFC(UnkManager_80109D64::Instance());
-        lbl_805EF320->field_0x20.reset();
+        s_currentStage->field_0x20.reset();
         if (name != 0) {
-            lbl_805EF320->field_0x20 =
+            s_currentStage->field_0x20 =
                 boost::shared_ptr<TMessageDisp>(new TMessageDisp(name, true));
         } else {
             char stageName[32];
 
             sprintf(stageName, "stg%04d", lbl_8057D6A0.field_0xA8.field_0x0);
-            lbl_805EF320->field_0x20 =
+            s_currentStage->field_0x20 =
                 boost::shared_ptr<TMessageDisp>(new TMessageDisp(stageName, true));
         }
         fn_801FB0BC(UnkManager_80109D64::Instance(),
-                    boost::weak_ptr<TMessageDisp>(lbl_805EF320->field_0x20));
+                    boost::weak_ptr<TMessageDisp>(s_currentStage->field_0x20));
         fn_802E597C(Sonicteam::System::Singleton<
                         UnkManager_80117514,
                         Sonicteam::System::CreateStatic<UnkManager_80117514> >::Instance(),
-                    boost::weak_ptr<TMessageDisp>(lbl_805EF320->field_0x20));
-        return lbl_805EF320->field_0x20;
+                    boost::weak_ptr<TMessageDisp>(s_currentStage->field_0x20));
+        return s_currentStage->field_0x20;
     }
     //! @bug Without a current StageManager this still resets and returns the shared pointer at
     //! 0x20 of the null pointer.
-    lbl_805EF320->field_0x20.reset();
+    s_currentStage->field_0x20.reset();
     fn_802E5958(Sonicteam::System::Singleton<
                 UnkManager_80117514,
                 Sonicteam::System::CreateStatic<UnkManager_80117514> >::Instance());
-    return lbl_805EF320->field_0x20;
+    return s_currentStage->field_0x20;
 }
 
 /* Ends the message the current stage shows and releases the stage's message data (behaviour from
  * its body). */
 extern "C" void fn_8017786C(void) {
-    StageManager *manager = lbl_805EF320;
+    StageManager *manager = s_currentStage;
 
     fn_801FAFFC(UnkManager_80109D64::Instance());
     if (manager->field_0x20) {
@@ -513,8 +441,8 @@ extern "C" bool fn_80177860(const UnkPathFilterRecord_8001CDA0 *record) {
 extern "C" void fn_8017777C(int size, void *arg) {
     SonicteamUSA::System::UnkPathPoints_80016AAC **paths;
 
-    lbl_805EF324 = new UnkTable_8040E61C(lbl_805EF31C);
-    paths = static_cast<SonicteamUSA::System::UnkPathPoints_80016AAC **>(lbl_805EF324->field_0x14);
+    s_pathTable = new UnkTable_8040E61C(s_pathData);
+    paths = static_cast<SonicteamUSA::System::UnkPathPoints_80016AAC **>(s_pathTable->field_0x14);
     UnkPathManager_8001B494::Instance()->fn_8001E20C(paths);
     if (lbl_8057D6A0.field_0xA8.field_0x0 == 403) {
         UnkBss_80570B50 bounds(lbl_805E07A0, Fn8040Vector3(1.0f, 0.0f, 0.0f));
@@ -532,7 +460,7 @@ extern "C" void fn_801775B0(void *manager) {
     UnkArchiveHeader_8004CFB0 *header;
 
     printf("ステージデータコールバック\n");
-    header = lbl_805EF318->m_header;
+    header = s_stageArchive->m_header;
     for (int index = 2; index < header->m_entryCount + 2; index++) {
         /* Entries are indexed from 0x34 into the header, as fn_8004CA28 does. */
         UnkArchiveEntry_8004CA28 *entry = reinterpret_cast<UnkArchiveEntry_8004CA28 *>(
@@ -541,23 +469,23 @@ extern "C" void fn_801775B0(void *manager) {
         if (strcmp(entry->name, "PATH.PTP") == 0) {
             if (static_cast<StageManager *>(manager)->field_0x28) {
                 printf("パスPATH.PTPの読み込み\n");
-                lbl_805EF31C = fn_80049B90(entry->field_0x2C, 2);
-                if (lbl_805EF31C != 0) {
-                    fn_8004C748(lbl_805EF318, index, lbl_805EF31C, fn_8017777C, 0);
+                s_pathData = fn_80049B90(entry->field_0x2C, 2);
+                if (s_pathData != 0) {
+                    fn_8004C748(s_stageArchive, index, s_pathData, fn_8017777C, 0);
                 }
                 printf("パスPATH.PTPの読み込み完了\n");
             }
         } else if (strstr(entry->name, "BDT") != 0) {
             printf("ブロックデータ%sの読み込み\n", entry->name);
             UnkBlockFile_8003AB68 *data =
-                static_cast<UnkBlockFile_8003AB68 *>(fn_8004C358(lbl_805EF318, index, 0, 0));
+                static_cast<UnkBlockFile_8003AB68 *>(fn_8004C358(s_stageArchive, index, 0, 0));
             TBlockManage *blocks =
                 new TBlockManage(UnkTaskManager_8001C4F8::Instance()->GetLayer(10), 0, 0, 0);
             blocks->fn_8003AB68(data);
             printf("ブロックデータ%sの読み込み完了\n", entry->name);
         } else if (strstr(entry->name, "ADB") != 0) {
             printf("テクスチャデータチェンジデータ%sの読み込み\n", entry->name);
-            void *data = fn_8004C358(lbl_805EF318, index, 0, 0);
+            void *data = fn_8004C358(s_stageArchive, index, 0, 0);
             fn_8004FE88(UnkManagerSingleton_80013BC4::Instance(), data);
             printf("テクスチャデータチェンジデータ%sの読み込み完了\n", entry->name);
         }
@@ -571,21 +499,21 @@ extern "C" void fn_801775B0(void *manager) {
 bool StageManager::fn_801774B4(bool background) {
     char path[24];
 
-    lbl_805EF31C = 0;
-    lbl_805EF324 = 0;
-    lbl_805EF318 = 0;
+    s_pathData = 0;
+    s_pathTable = 0;
+    s_stageArchive = 0;
     sprintf(path, "stg%04d/stg%04d_dat.one", lbl_8057D6A0.field_0xA8.field_0x0,
             lbl_8057D6A0.field_0xA8.field_0x0);
-    lbl_805EF318 = new UnkFile_8004CFB0(0, 0);
-    if (lbl_805EF318 == 0) {
+    s_stageArchive = new UnkFile_8004CFB0(0, 0);
+    if (s_stageArchive == 0) {
         return false;
     }
     if (background) {
         printf("%s を裏読み開始\n", path);
-        return fn_8004CC6C(lbl_805EF318, path, fn_801775B0, this, 0, 0);
+        return fn_8004CC6C(s_stageArchive, path, fn_801775B0, this, 0, 0);
     }
     printf("%s を完了読み開始\n", path);
-    fn_8004CDF4(lbl_805EF318, path);
+    fn_8004CDF4(s_stageArchive, path);
     fn_801775B0(this);
     return true;
 }
@@ -598,13 +526,13 @@ void StageManager::fn_80177494() {
 /* Releases the stage's collision data, table and file (behaviour from its body). */
 extern "C" void fn_8017743C(StageManager *manager) {
     UnkPathManager_8001B494::Instance()->fn_8001E358();
-    if (lbl_805EF324 != 0) {
-        delete lbl_805EF324;
-        lbl_805EF324 = 0;
+    if (s_pathTable != 0) {
+        delete s_pathTable;
+        s_pathTable = 0;
     }
-    if (lbl_805EF31C != 0) {
-        fn_80049B34(lbl_805EF31C);
-        lbl_805EF31C = 0;
+    if (s_pathData != 0) {
+        fn_80049B34(s_pathData);
+        s_pathData = 0;
     }
 }
 

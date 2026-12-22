@@ -2455,13 +2455,17 @@ Game/fn_80176C84.cpp:
 	.sdata2     start:0x805F4E48 end:0x805F4E60
 
 Game/StageManager.cpp:
-	.text       start:0x801773AC end:0x80178DF8
+	.text       start:0x801773AC end:0x80178B20
 	.rodata     start:0x804C5CD0 end:0x804C6040
 	.data       start:0x8052BDF8 end:0x8052BE60
 	.bss        start:0x80580260 end:0x805802F8
 	.sdata      start:0x805E69A0 end:0x805E69D8
 	.sbss       start:0x805EF318 end:0x805EF340
-	.sdata2     start:0x805F4E60 end:0x805F4E88
+	.sdata2     start:0x805F4E60 end:0x805F4E80
+
+Game/UnkManager_80079808.cpp:
+	.text       start:0x80178B20 end:0x80178DF8
+	.sdata2     start:0x805F4E80 end:0x805F4E88
 
 Game/BossCharaColli.cpp:
 	.text       start:0x80178DF8 end:0x80179A34

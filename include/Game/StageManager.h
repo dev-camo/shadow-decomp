@@ -20,7 +20,7 @@ class Base {
      * 1 = running, 2 = exit sequence, 3..6 = round/stage completion or restart outcomes, 8 =
      * staffroll complete). */
     virtual int UnkSlot1();
-    /* Per-frame secondary/draw callback (vtable slot +0x10; base is a no-op). */
+    /* Requests an early exit from the session (vtable slot +0x10). The base does nothing. */
     virtual void UnkSlot2();
 
     /* 0x04 */ int m_kind; /* name inferred; 1 = StageManager, 2 = StageMovie, 3 = StageStaffroll */
@@ -31,13 +31,15 @@ CHECK_SIZEOF(StageBase::Base, 0x8);
 
 /* StageManager (class name from RTTI, base StageBase::Base, vtable at USA 0x8052BE04): 0x2C-byte
  * controller managing an active stage session. Created by the StageSequence::*::Phase
- * implementations and polled each frame via UnkSlot1() / UnkSlot2(). The current instance is
- * kept in a static that fn_80177D14 returns. */
+ * implementations, which call UnkSlot1 each frame and UnkSlot2 to request an early exit.
+ * fn_80177D14 returns the current instance. */
 class StageManager : public StageBase::Base {
   public:
     StageManager(s32 stageId, bool arg1);
     virtual ~StageManager();
     virtual int UnkSlot1();
+    /* Sets the action result to 2, clears the pause state and requests an early exit
+     * (USA 0x80178784). The running step requests action 16 once the action allows it. */
     virtual void UnkSlot2();
 
     /* The steps and helpers of UnkSlot1 (placeholder names; members because the original passes
@@ -53,9 +55,7 @@ class StageManager : public StageBase::Base {
 
     /* The step UnkSlot1 is at: 0 and 1 start the stage, 2 runs it, 3 ends it (inferred). */
     /* 0x08 */ s32 field_0x08;
-    /* While it is set, fn_80177D88 requests action 16 in some action states (meaning
-     * inferred). */
-    /* 0x0C */ u8 field_0x0C;
+    /* 0x0C */ u8 m_exitRequested; /* Name inferred from UnkSlot2 and fn_80177D88. */
     /* 0x0D */ u8 field_0x0D[0x14 - 0x0D];
     /* StageAction's wait step sets it once the players are frozen (meaning inferred). */
     /* 0x14 */ u8 field_0x14;
@@ -69,6 +69,7 @@ class StageManager : public StageBase::Base {
     /* 0x29 */ u8 field_0x29;
     /* 0x2A */ u8 field_0x2A[0x2C - 0x2A];
 };
+CHECK_OFFSETOF(StageManager, m_exitRequested, 0x0C);
 CHECK_OFFSETOF(StageManager, field_0x18, 0x18);
 CHECK_OFFSETOF(StageManager, field_0x20, 0x20);
 CHECK_OFFSETOF(StageManager, field_0x28, 0x28);
