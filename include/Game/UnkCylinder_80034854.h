@@ -8,12 +8,12 @@
 /* A cylinder of a centre, a half length, a radius and a rotation (placeholder name; layout from its
  * constructor at USA (GUPE8P) 0x80034854, which converts the centre to an RwV3d at 0x0, stores the
  * two floats at 0xC and 0x10, copies the rotation to 0x14 and stores its int argument at 0x20).
- * SonicteamUSA::System::DebugDispCylinder keeps one (passing 0 as arg2) and draws it with the half
- * length along z and the radius across x and y. The pointer parameters and the float names are
- * inferred. The constructor reads center and rotation without a null check and copies their values,
- * so both must point to readable objects while it runs. */
+ * SonicteamUSA::System::DebugDispCylinder keeps one and draws it with the half length along z and
+ * the radius across x and y; the collision world's fn_800C7B4C and fn_800C7A84 build their probes
+ * from it. order is the rotation order: RangeCylinder passes it to fn_8001E070 with the rotation.
+ * The float names are inferred. */
 struct UnkCylinder_80034854 {
-    UnkCylinder_80034854(const Vector3 *center, const UnkRotation3 *rotation, int arg2,
+    UnkCylinder_80034854(const Vector3 &center, const UnkRotation3 &rotation, int order,
                          float halfLength, float radius);
     /* Read the half length and the radius (names inferred). Matching workaround: no out-of-line
      * copy exists, so these inline accessors are inferred from the code they give. Reading the
@@ -31,7 +31,7 @@ struct UnkCylinder_80034854 {
     /* 0x0C */ float m_halfLength;
     /* 0x10 */ float m_radius;
     /* 0x14 */ UnkRotation3 m_rotation;
-    /* 0x20 */ int field_0x20;
+    /* 0x20 */ int m_order; /* name inferred */
 };
 CHECK_SIZEOF(UnkCylinder_80034854, 0x24);
 

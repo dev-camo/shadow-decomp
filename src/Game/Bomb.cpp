@@ -335,9 +335,8 @@ BombBlast::BombBlast(Task *parent, const Vector3 *position) : Task(parent) {
     m_name = s_name;
     m_position = *position;
 
-    boost::shared_ptr<CharaColliBase> probe =
-        fn_800C7EA8(WorldSingleton::Instance(), m_position, 1.0f, 0x40000, 0xF, 0,
-                    boost::weak_ptr<CharInfo>(lbl_805EE698), lbl_805E07A0);
+    boost::shared_ptr<CharaColliBase> probe = WorldSingleton::Instance()->fn_800C7EA8(
+        m_position, 1.0f, 0x40000, 0xF, 0, lbl_805EE698, lbl_805E07A0);
 
     m_handle = fn_8015B8C4(probe);
 
@@ -366,7 +365,7 @@ void BombBlast::Update(float dt) {
             m_timer = 0.0f;
             if (m_handle.get() != 0) {
                 boost::weak_ptr<CharaColliAttack> weakAttack =
-                    fn_800C4374(WorldSingleton::Instance(), m_handle->m_probe);
+                    WorldSingleton::Instance()->fn_800C4374(m_handle->m_probe);
 
                 if (boost::shared_ptr<CharaColliAttack> attack = weakAttack.lock()) {
                     attack->field_0x54 = 1;

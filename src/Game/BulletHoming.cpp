@@ -106,8 +106,7 @@ static UnkResult_80051B58 fn_800582AC(int arg0,
                         result.field_0x18 = *end - *start;
                         result.field_0x2C = node->GetRangeAttr();
                         result.field_0x30 = node->GetRangeKind();
-                        boost::shared_ptr<CharaColliBase> colliBase(
-                            node->GetTarget().lock());
+                        boost::shared_ptr<CharaColliBase> colliBase(node->GetTarget().lock());
                         boost::shared_ptr<CharInfo> hitOwner;
                         if (colliBase.get() != 0) {
                             boost::shared_ptr<CharaColliBaseCharInfo> colliInfo(
@@ -117,9 +116,8 @@ static UnkResult_80051B58 fn_800582AC(int arg0,
                             }
                         }
                         if (hitOwner == targetOwner && attack.get() != 0 &&
-                            fn_800C3ED4(world, node)) {
-                            fn_800C40C4(world, boost::weak_ptr<CharaColliAttack>(attack), node,
-                                        &result);
+                            world->fn_800C3ED4(node)) {
+                            world->fn_800C40C4(attack, node, &result);
                             result.field_0x35 = 0;
                         }
                         if (result.field_0x34 != 0) {

@@ -209,10 +209,10 @@ void AirSaucer::fn_801B6348(UnkHitArgs_801B6348 &args) {
     Vector3 normal(hit->GetNormal());
     Vector3 point(hit->GetPoint());
 
-    if (m_attack.get() != 0 && fn_800C3ED4(world, args.m_result) && !fn_801B67C4().expired()) {
+    if (m_attack.get() != 0 && world->fn_800C3ED4(args.m_result) && !fn_801B67C4().expired()) {
         /* The payload is the hit's normal, which the saucer's callbacks (fn_801AF8E8,
          * fn_801AF940) read from AttackCallbackParam::field_0x58 while this call runs. */
-        fn_800C40C4(world, m_attack, args.m_result, &normal);
+        world->fn_800C40C4(m_attack, args.m_result, &normal);
     } else {
         fn_801AF7B8(2.0f, &point, &normal);
     }
@@ -460,8 +460,7 @@ void AirSaucer::fn_801B12EC() {
 void AirSaucer::fn_801B115C() {
     UnkWorld_80021B08 *world = WorldSingleton::Instance();
     boost::shared_ptr<CharaColliBase> probe =
-        fn_800C7DEC(world, boost::weak_ptr<CharInfo>(GetSelf()), 0.51f + lbl_805EF7A8.value, 0x302,
-                    2, 0, &lbl_805E07A0);
+        world->fn_800C7DEC(GetSelf(), 0.51f + lbl_805EF7A8.value, 0x302, 2, 0, lbl_805E07A0);
 
     fn_801B6470(probe);
     fn_801B63D4(boost::shared_ptr<CharaColliBase>());

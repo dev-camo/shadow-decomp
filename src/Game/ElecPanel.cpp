@@ -151,9 +151,8 @@ ElecPanel::ElecPanel(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(pare
 
     Vector3 size(7.5f, 1.0f, 7.5f);
     Vector3 offset(0.0f, -1.0f, 0.0f);
-    boost::shared_ptr<CharaColliBase> probe =
-        fn_800C7C34(WorldSingleton::Instance(), boost::weak_ptr<CharInfo>(m_charInfo), size,
-                    0x40000, 10, 0, &offset, &lbl_805E07B8, 0);
+    boost::shared_ptr<CharaColliBase> probe = WorldSingleton::Instance()->fn_800C7C34(
+        m_charInfo, size, 0x40000, 10, 0, offset, lbl_805E07B8, 0);
     m_collision = fn_8015B8C4(probe);
     m_collision->field_0x0 =
         GadgetColliDetectCallback(boost::bind(&ElecPanel::OnCollision, this, _1));
@@ -409,10 +408,9 @@ void ElecPanel::OnCollision(ColliDetectArgs &args) {
         }
 
         UnkProbeIterator_80027374 hit;
-        for (hit = args.m_hits->fn_8001EE04(); hit != args.m_hits->fn_8001EDEC();
-             hit++) {
+        for (hit = args.m_hits->fn_8001EE04(); hit != args.m_hits->fn_8001EDEC(); hit++) {
             boost::shared_ptr<CharInfo> info(
-                fn_800C4568(WorldSingleton::Instance(), hit.node->GetTarget()));
+                WorldSingleton::Instance()->fn_800C4568(hit.node->GetTarget()));
             if (info && info->field_0x50 == 1 && info->field_0x5C == 1) {
                 if (field_0x88 == 0.0f) {
                     found = field_0x94.find(boost::weak_ptr<CharInfo>(info));

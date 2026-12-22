@@ -326,7 +326,7 @@ bool StageManager::fn_80177E04() {
     fn_801D2D14(3);
     Singleton<Unk801A2AF4, CreateStatic<Unk801A2AF4> >::Instance()->fn_801A2540();
     fn_800CB820(UnkOwnerManager_800C9B84::Instance());
-    fn_800C8B80(Singleton<UnkWorld_80021B08, CreateStatic<UnkWorld_80021B08> >::Instance());
+    Singleton<UnkWorld_80021B08, CreateStatic<UnkWorld_80021B08> >::Instance()->fn_800C8B80();
     fn_80177494();
     fn_801773AC();
     Vibration::Manager::Instance()->Reset();

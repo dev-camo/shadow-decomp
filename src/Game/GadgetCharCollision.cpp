@@ -22,7 +22,7 @@ GadgetCharCollision::GadgetCharCollision(boost::shared_ptr<CharaColliBase> probe
 GadgetCharCollision::~GadgetCharCollision() {
     field_0x34.clear();
     if (m_probe) {
-        fn_800C78B0(WorldSingleton::Instance(), &m_probe);
+        WorldSingleton::Instance()->fn_800C78B0(&m_probe);
     }
 }
 
@@ -82,7 +82,7 @@ extern "C" bool fn_8015BB28(GadgetCharCollision *target, CollisionResultList *hi
     for (; iterator != hits->fn_8001EDEC(); ++iterator) {
         collider = iterator.node->GetTarget();
         if (boost::shared_ptr<CharaColliBase> probe = collider.lock()) {
-            ownerRef = fn_800C4568(WorldSingleton::Instance(), probe);
+            ownerRef = WorldSingleton::Instance()->fn_800C4568(probe);
             if (boost::shared_ptr<CharInfo> charInfo = ownerRef.lock()) {
                 bool ignored = false;
                 std::vector<std::pair<s32, s32> >::iterator it = target->field_0x34.begin();

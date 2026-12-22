@@ -337,16 +337,16 @@ void Fan::CreateProbe() {
 
     switch (m_params.form) {
     case 1:
-        probe = fn_800C7C34(WorldSingleton::Instance(), boost::weak_ptr<CharInfo>(m_charInfo),
-                            halfExtents, 0x40100, 10, 0, &lbl_805E07A0, &lbl_805E07B8, 0);
+        probe = WorldSingleton::Instance()->fn_800C7C34(m_charInfo, halfExtents, 0x40100, 10, 0,
+                                                        lbl_805E07A0, lbl_805E07B8, 0);
         break;
     case 0: {
         /* The original stores all three components twice: zero, then the angles. */
         UnkRotation3 rotation(0.0f, 0.0f, 0.0f);
 
         rotation.Set(90.0f * (lbl_805FAD38 / 180.0f), 0.0f, 0.0f);
-        probe = fn_800C7A84(WorldSingleton::Instance(), boost::weak_ptr<CharInfo>(m_charInfo), 1.0f,
-                            1.0f, 0x40100, 10, 0, &lbl_805E07A0, &rotation, 0);
+        probe = WorldSingleton::Instance()->fn_800C7A84(m_charInfo, 1.0f, 1.0f, 0x40100, 10, 0,
+                                                        lbl_805E07A0, rotation, 0);
         break;
     }
     }

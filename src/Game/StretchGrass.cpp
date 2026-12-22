@@ -175,8 +175,8 @@ SetStretchGrass::SetStretchGrass(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
     m_charInfo->m_commandUnit->m_handler =
         CharCommandHandler(boost::bind(&SetStretchGrass::OnCommand, this, _1));
 
-    m_probe = fn_800C7DEC(WorldSingleton::Instance(), boost::weak_ptr<CharInfo>(m_charInfo), 10.0f,
-                          0x40000, 10, 0, &lbl_805E07A0);
+    m_probe =
+        WorldSingleton::Instance()->fn_800C7DEC(m_charInfo, 10.0f, 0x40000, 10, 0, lbl_805E07A0);
 
     m_layer = fn_8004DFB0(UnkLayerManager_80046178::Instance()->GetLevel(2), s_layerName);
     m_layer->m_drawCallback = RenderDrawCallback(boost::bind(&SetStretchGrass::OnDraw, this, _1));
@@ -202,7 +202,7 @@ SetStretchGrass::SetStretchGrass(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
 SetStretchGrass::~SetStretchGrass() {
     fn_801E7108(m_target);
     if (m_probe.get() != 0) {
-        fn_800C78B0(WorldSingleton::Instance(), &m_probe);
+        WorldSingleton::Instance()->fn_800C78B0(&m_probe);
     }
 }
 

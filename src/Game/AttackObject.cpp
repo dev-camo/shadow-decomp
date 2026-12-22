@@ -38,13 +38,13 @@ AttackObject::AttackObject(const AttackObjectParams &params)
     field_0x74 = 0;
 
     if (m_params.field_0x4 != 0) {
-        m_probe = fn_800C86A8(WorldSingleton::Instance(), m_params.field_0x4, &m_position,
-                              &m_rotation, m_params.field_0x8, m_params.field_0xC, 0,
-                              boost::weak_ptr<CharInfo>(lbl_805EE698));
+        m_probe = WorldSingleton::Instance()->fn_800C86A8(m_params.field_0x4, m_position,
+                                                          m_rotation, m_params.field_0x8,
+                                                          m_params.field_0xC, 0, lbl_805EE698);
 
         if (m_probe) {
             boost::weak_ptr<CharaColliAttack> attackWeak =
-                fn_800C4374(WorldSingleton::Instance(), m_probe);
+                WorldSingleton::Instance()->fn_800C4374(m_probe);
 
             if (boost::shared_ptr<CharaColliAttack> attack = attackWeak.lock()) {
                 attack->fn_80054DD0(
@@ -68,7 +68,7 @@ AttackObject::~AttackObject() {
 
 void AttackObject::fn_80198F24() {
     if (m_probe) {
-        fn_800C78B0(WorldSingleton::Instance(), &m_probe);
+        WorldSingleton::Instance()->fn_800C78B0(&m_probe);
     }
 }
 

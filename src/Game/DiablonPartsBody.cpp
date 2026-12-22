@@ -318,8 +318,8 @@ void Body::CreateColliders() {
     UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();
     UnkWorld_80021B08 *world = WorldSingleton::Instance();
     for (int i = 0; i < 8; i++) {
-        m_colliders[i] = fn_800C7EA8(world, lbl_805E07A0, s_colliders[i].radius, 0x202, 4, 0,
-                                     boost::weak_ptr<CharInfo>(m_diablon), lbl_805E07A0);
+        m_colliders[i] = world->fn_800C7EA8(lbl_805E07A0, s_colliders[i].radius, 0x202, 4, 0,
+                                            m_diablon, lbl_805E07A0);
         if (m_colliders[i].get() != 0) {
             m_colliders[i]->SetField0x2C(1);
             m_attacks[i] = CreateAttack(m_colliders[i], s_colliders[i]);
@@ -334,12 +334,12 @@ void Body::ReplaceColliders() {
     UnkWorld_80021B08 *world = WorldSingleton::Instance();
     for (int i = 0; i < 8; i++) {
         if (s_colliders[i].field_0x4) {
-            m_colliders[i] = fn_800C799C(
-                world, lbl_805E07A0,
-                UnkRotation3(DegreesToRadians(90.0f), DegreesToRadians(0.0f),
-                             DegreesToRadians(0.0f)),
-                0, 0x202, 4, 0, boost::weak_ptr<CharInfo>(m_diablon), Vector3(0.0f, 0.0f, 80.0f),
-                &lbl_805E07B8, 0, 80.0f, s_colliders[i].radius);
+            m_colliders[i] =
+                world->fn_800C799C(lbl_805E07A0,
+                                   UnkRotation3(DegreesToRadians(90.0f), DegreesToRadians(0.0f),
+                                                DegreesToRadians(0.0f)),
+                                   0, 0x202, 4, 0, m_diablon, Vector3(0.0f, 0.0f, 80.0f),
+                                   lbl_805E07B8, 0, 80.0f, s_colliders[i].radius);
             if (m_colliders[i].get() != 0) {
                 m_colliders[i]->SetField0x2C(1);
                 m_attacks[i] = CreateAttack(m_colliders[i], s_colliders[i]);
@@ -355,7 +355,7 @@ void Body::ReplaceColliders() {
 boost::weak_ptr<CharaColliAttack>
 Body::CreateAttack(const boost::shared_ptr<CharaColliBase> &collider, const ColliderDesc &desc) {
     UnkWorld_80021B08 *world = WorldSingleton::Instance();
-    boost::weak_ptr<CharaColliAttack> attack = fn_800C4374(world, collider);
+    boost::weak_ptr<CharaColliAttack> attack = world->fn_800C4374(collider);
     boost::shared_ptr<CharaColliAttack> locked = attack.lock();
     if (locked.get() != 0) {
         if (desc.receivesDamage) {

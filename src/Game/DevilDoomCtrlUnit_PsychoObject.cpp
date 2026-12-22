@@ -500,12 +500,11 @@ bool DevilDoomCtrlUnit_PsychoObject::Update(float arg) {
             RESOURCE_BOSS, s_kinds[m_link.m_kind].m_collision);
         if (collision != 0) {
             UnkWorld_80021B08 *world = WorldSingleton::Instance();
-            m_probe = fn_800C86A8(world, collision, &m_position, &m_rotation, 0, 4, 0,
-                                  boost::weak_ptr<CharInfo>(lbl_805EE698));
+            m_probe = world->fn_800C86A8(collision, m_position, m_rotation, 0, 4, 0, lbl_805EE698);
             if (m_probe) {
                 m_probe->SetField0x2C(1);
 
-                boost::weak_ptr<CharaColliAttack> attackWeak(fn_800C4374(world, m_probe));
+                boost::weak_ptr<CharaColliAttack> attackWeak(world->fn_800C4374(m_probe));
                 boost::shared_ptr<CharaColliAttack> attack(attackWeak.lock());
                 if (attack) {
                     attack->field_0x34 = 1.0f;
@@ -542,7 +541,7 @@ bool DevilDoomCtrlUnit_PsychoObject::Update(float arg) {
 
         {
             boost::shared_ptr<CharaColliAttack> attack(
-                fn_800C42D0(WorldSingleton::Instance(), m_probe).lock());
+                WorldSingleton::Instance()->fn_800C42D0(m_probe).lock());
             if (attack) {
                 attack->field_0x54 = 1;
             }

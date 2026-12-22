@@ -50,8 +50,7 @@ void SetSeOneShot::UpdateBody(float dt) {
             for (UnkProbeIterator_80027374 iterator(hits->fn_8001EE04());
                  iterator != hits->fn_8001EDEC(); iterator++) {
                 boost::shared_ptr<CharInfo> charInfo =
-                    fn_800C4568(WorldSingleton::Instance(), iterator.node->GetTarget())
-                        .lock();
+                    WorldSingleton::Instance()->fn_800C4568(iterator.node->GetTarget()).lock();
 
                 if (charInfo.get() != 0 && charInfo->fn_80078B4C()) {
                     if (m_params.type == 1) {
@@ -101,26 +100,26 @@ void SetSeOneShot::CreateCollision() {
 
     switch (m_params.rangeType) {
     case 0:
-        m_probe = fn_800C7DEC(WorldSingleton::Instance(), boost::weak_ptr<CharInfo>(m_charInfo),
-                              m_params.colliParam0, 0x50100, 0x10, 0, &lbl_805E07A0);
+        m_probe = WorldSingleton::Instance()->fn_800C7DEC(m_charInfo, m_params.colliParam0, 0x50100,
+                                                          0x10, 0, lbl_805E07A0);
         break;
     case 1: {
         /* Named: the original builds the half extents before the weak pointer argument. */
         Vector3 halfExtents(m_params.colliParam0, m_params.colliParam1, m_params.colliParam2);
 
-        m_probe = fn_800C7C34(WorldSingleton::Instance(), boost::weak_ptr<CharInfo>(m_charInfo),
-                              halfExtents, 0x50100, 0x10, 0, &lbl_805E07A0, &lbl_805E07B8, 0);
+        m_probe = WorldSingleton::Instance()->fn_800C7C34(m_charInfo, halfExtents, 0x50100, 0x10, 0,
+                                                          lbl_805E07A0, lbl_805E07B8, 0);
         break;
     }
     case 2:
-        m_probe = fn_800C78D4(WorldSingleton::Instance(), boost::weak_ptr<CharInfo>(m_charInfo),
-                              0x50100, 0x10, 0, &lbl_805E07A0, lbl_805E07B8, 0,
-                              m_params.colliParam2, m_params.colliParam0);
+        m_probe = WorldSingleton::Instance()->fn_800C78D4(
+            m_charInfo, 0x50100, 0x10, 0, lbl_805E07A0, lbl_805E07B8, 0, m_params.colliParam2,
+            m_params.colliParam0);
         break;
     case 3:
-        m_probe = fn_800C7A84(WorldSingleton::Instance(), boost::weak_ptr<CharInfo>(m_charInfo),
-                              m_params.colliParam2, m_params.colliParam0, 0x50100, 0x10, 0,
-                              &lbl_805E07A0, &lbl_805E07B8, 0);
+        m_probe = WorldSingleton::Instance()->fn_800C7A84(m_charInfo, m_params.colliParam2,
+                                                          m_params.colliParam0, 0x50100, 0x10, 0,
+                                                          lbl_805E07A0, lbl_805E07B8, 0);
         break;
     default:
         m_probe.reset();

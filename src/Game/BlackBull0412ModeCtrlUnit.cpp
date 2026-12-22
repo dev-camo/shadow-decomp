@@ -121,12 +121,12 @@ bool BlackBull0412ModeCtrlUnit_ATK_CHARGE::Update(float arg) {
             m_state = 1;
             UnkWorld_80021B08 *world = WorldSingleton::Instance();
             for (int i = 0; i < 2; i++) {
-                m_probes[i] = fn_800C7EA8(world, m_blackBull0412Param->m_charInfo->m_position,
-                                          m_blackBull0412Param->field_0x188.field_0x28, 0, 4, 0,
-                                          boost::weak_ptr<CharInfo>(lbl_805EE698), lbl_805E07A0);
+                m_probes[i] = world->fn_800C7EA8(m_blackBull0412Param->m_charInfo->m_position,
+                                                 m_blackBull0412Param->field_0x188.field_0x28, 0, 4,
+                                                 0, lbl_805EE698, lbl_805E07A0);
                 if (m_probes[i]) {
                     m_probes[i]->SetField0x2C(1);
-                    boost::weak_ptr<CharaColliAttack> attackWeak(fn_800C4374(world, m_probes[i]));
+                    boost::weak_ptr<CharaColliAttack> attackWeak(world->fn_800C4374(m_probes[i]));
                     boost::shared_ptr<CharaColliAttack> attack = attackWeak.lock();
                     if (attack) {
                         attack->field_0x34 = 1.0f;

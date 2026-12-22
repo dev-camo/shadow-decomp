@@ -304,8 +304,8 @@ void SetSecurityLaser::UpdateBeam() {
         boost::shared_ptr<CharaColliBase> colli(m_colli.lock());
 
         if (colli.get() != 0) {
-            CollisionResult *node = ProbeWorldSingleton::Instance()->fn_80021E24(&segment, 3, 8,
-                                                IsNotOwnColli, reinterpret_cast<std::intptr_t>(colli.get()));
+            CollisionResult *node = ProbeWorldSingleton::Instance()->fn_80021E24(
+                &segment, 3, 8, IsNotOwnColli, reinterpret_cast<std::intptr_t>(colli.get()));
 
             if (node != 0) {
                 Vector3 hitPosition = node->GetHit()->GetPoint();

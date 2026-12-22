@@ -99,7 +99,7 @@ extern "C" bool fn_80035840(const Vector3 &center, const Line *segment,
             info->m_distance = 0.0f;
             info->SetSeparation(0.0f);
             info->SetNormal(segment->start.y > segment->end.y ? Vector3(0.0f, 1.0f, 0.0f)
-                                                                : Vector3(0.0f, -1.0f, 0.0f));
+                                                              : Vector3(0.0f, -1.0f, 0.0f));
             info->m_kind = 3;
             return true;
         }

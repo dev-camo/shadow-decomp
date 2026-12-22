@@ -86,9 +86,8 @@ UpDownReel::UpDownReel(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
     m_models[1]->fn_80162A68(1, 0);
     m_state = STATE_WAITING;
 
-    boost::shared_ptr<CharaColliBase> probe =
-        fn_800C7EA8(WorldSingleton::Instance(), m_charInfo->m_position, 12.0f, 0x40000, 10, 0,
-                    boost::weak_ptr<CharInfo>(lbl_805EE698), lbl_805E07A0);
+    boost::shared_ptr<CharaColliBase> probe = WorldSingleton::Instance()->fn_800C7EA8(
+        m_charInfo->m_position, 12.0f, 0x40000, 10, 0, lbl_805EE698, lbl_805E07A0);
 
     m_handle = fn_8015B8C4(probe);
     m_handle->field_0x0 =

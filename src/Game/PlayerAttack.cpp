@@ -227,10 +227,11 @@ void AttackImpl::CreateCollision() {
     if (m_colli) {
         DestroyCollision();
     }
-    m_colli = fn_800C7EA8(world, lbl_805E07A0, param.radius, 0x40000, 3, 0,
-                          m_player->field_0x254->fn_800AADA4(param.optionIndex), lbl_805E07A0);
+    m_colli =
+        world->fn_800C7EA8(lbl_805E07A0, param.radius, 0x40000, 3, 0,
+                           m_player->field_0x254->fn_800AADA4(param.optionIndex), lbl_805E07A0);
     m_colli->SetField0x2C(1);
-    m_attack = fn_800C4374(world, m_colli);
+    m_attack = world->fn_800C4374(m_colli);
     boost::shared_ptr<CharaColliAttack> attack = m_attack.lock();
     if (attack) {
         if (prevColli) {

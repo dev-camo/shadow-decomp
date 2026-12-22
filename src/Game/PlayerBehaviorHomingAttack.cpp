@@ -169,10 +169,9 @@ void HomingAttack::fn_80084EB0(float dt) {
 }
 
 void HomingAttack::fn_80084E5C(CollisionEventArgs &args) {
-    if (!fn_800C3ED4(
-            Sonicteam::System::Singleton<
-                UnkWorld_80021B08, Sonicteam::System::CreateStatic<UnkWorld_80021B08> >::Instance(),
-            args.field_0x8)) {
+    if (!Sonicteam::System::Singleton<
+             UnkWorld_80021B08, Sonicteam::System::CreateStatic<UnkWorld_80021B08> >::Instance()
+             ->fn_800C3ED4(args.field_0x8)) {
         if (m_state == 0) {
             m_state = 1;
         }

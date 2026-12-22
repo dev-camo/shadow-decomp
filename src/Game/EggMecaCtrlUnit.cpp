@@ -126,7 +126,7 @@ EggMecaCtrlUnit_AttackCallback::EggMecaCtrlUnit_AttackCallback(EggMecaVarParam *
     int index;
     for (it = m_eggMecaParam->field_0x54->m_probes.Begin(), index = 0;
          it != m_eggMecaParam->field_0x54->m_probes.End(); it++, index++) {
-        attackWeak = fn_800C42D0(world, *it);
+        attackWeak = world->fn_800C42D0(*it);
         attack = attackWeak.lock();
         switch (index) {
         case 0:
@@ -790,7 +790,7 @@ bool EggMecaCtrlUnit_IronBall::Update(float arg) {
             4, 1.0f, 1,
             AttackCallback(boost::bind(&EggMecaCtrlUnit_IronBall::fn_802A35DC, this, _1)),
             AttackCallback(boost::bind(&EggMecaCtrlUnit_IronBall::fn_802A35D8, this, _1)));
-        fn_800C4190(WorldSingleton::Instance(), attack, hits, 0);
+        WorldSingleton::Instance()->fn_800C4190(attack, hits, 0);
         delete hits;
     }
     return false;
@@ -950,7 +950,7 @@ void EggMecaCtrlUnit_Laser::fn_802A2830(bool attack) {
                 4, m_eggMecaParam->m_params.field_0xA0, 1,
                 AttackCallback(boost::bind(&EggMecaCtrlUnit_Laser::fn_802A2114, this, _1)),
                 AttackCallback(boost::bind(&EggMecaCtrlUnit_Laser::fn_802A2110, this, _1)));
-            fn_800C4190(WorldSingleton::Instance(), beamAttack, hits, 0);
+            WorldSingleton::Instance()->fn_800C4190(beamAttack, hits, 0);
         }
         delete hits;
     }
@@ -981,7 +981,7 @@ void EggMecaCtrlUnit_Laser::fn_802A2830(bool attack) {
                 4, m_eggMecaParam->m_params.field_0xA0, 1,
                 AttackCallback(boost::bind(&EggMecaCtrlUnit_Laser::fn_802A2114, this, _1)),
                 AttackCallback(boost::bind(&EggMecaCtrlUnit_Laser::fn_802A2110, this, _1)));
-            fn_800C4190(WorldSingleton::Instance(), sweepAttack, hits, 0);
+            WorldSingleton::Instance()->fn_800C4190(sweepAttack, hits, 0);
             delete hits;
         }
     }
@@ -1167,7 +1167,7 @@ bool EggMecaCtrlUnit_Bomb::Update(float arg) {
         attack->fn_80054DD0(
             4, 1.0f, 1, AttackCallback(boost::bind(&EggMecaCtrlUnit_Bomb::fn_802A1380, this, _1)),
             AttackCallback(boost::bind(&EggMecaCtrlUnit_Bomb::fn_802A137C, this, _1)));
-        fn_800C4190(WorldSingleton::Instance(), attack, hits, 0);
+        WorldSingleton::Instance()->fn_800C4190(attack, hits, 0);
         delete hits;
     }
     return false;
@@ -1325,15 +1325,15 @@ EggMecaCtrlUnit_ShockWave::EggMecaCtrlUnit_ShockWave(EggMecaVarParam *param, int
 
     fn_8000D664(UnkManager_80009548::Instance(), 0, m_eggMecaParam->m_params.field_0x70,
                 m_eggMecaParam->m_params.field_0x74, m_eggMecaParam->m_params.field_0x78);
-    m_probe = fn_800C7EA8(WorldSingleton::Instance(), position, m_eggMecaParam->m_params.field_0x5C,
-                          0x40000, 6, 0, boost::weak_ptr<CharInfo>(lbl_805EE698), lbl_805E07A0);
+    m_probe = WorldSingleton::Instance()->fn_800C7EA8(position, m_eggMecaParam->m_params.field_0x5C,
+                                                      0x40000, 6, 0, lbl_805EE698, lbl_805E07A0);
     m_probe->SetField0x2C(1);
     m_position = position;
     m_half = effectIndex == 7;
 
     if (m_probe) {
         boost::weak_ptr<CharaColliAttack> attackWeak(
-            fn_800C4374(WorldSingleton::Instance(), m_probe));
+            WorldSingleton::Instance()->fn_800C4374(m_probe));
         if (boost::shared_ptr<CharaColliAttack> attack = attackWeak.lock()) {
             attack->field_0x54 = 1;
             attack->field_0x38 = 4;

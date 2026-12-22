@@ -17,10 +17,10 @@
 
 using Sonicteam::System::Geometry::Line;
 
-UnkBox_8002DBC8::UnkBox_8002DBC8(const Vector3 *center, const Vector3 *halfSize,
-                                 const UnkRotation3 *rotation, int arg3)
-    : m_center(ToRwV3d(*center)), m_halfSize(ToRwV3d(*halfSize)), m_rotation(*rotation),
-      field_0x24(arg3) {}
+UnkBox_8002DBC8::UnkBox_8002DBC8(const Vector3 &center, const Vector3 &halfSize,
+                                 const UnkRotation3 &rotation, int order)
+    : m_center(ToRwV3d(center)), m_halfSize(ToRwV3d(halfSize)), m_rotation(rotation),
+      m_order(order) {}
 
 namespace SonicteamUSA {
 namespace System {
@@ -359,10 +359,10 @@ bool RangeBox::UnkSlot13(const UnkSphere_80021C04 *sphere, Vector3 *motion,
                     info->SetPoint(m_world * hitPoint);
                     if (x == 0) {
                         info->SetNormal(Vector3(-m_world.values[0][0], -m_world.values[1][0],
-                                                  -m_world.values[2][0]));
+                                                -m_world.values[2][0]));
                     } else {
                         info->SetNormal(Vector3(m_world.values[0][0], m_world.values[1][0],
-                                                  m_world.values[2][0]));
+                                                m_world.values[2][0]));
                     }
                     info->m_distance = sphere->m_radius;
                     info->SetSeparation(0.0f);
@@ -439,10 +439,10 @@ bool RangeBox::UnkSlot13(const UnkSphere_80021C04 *sphere, Vector3 *motion,
                     info->SetPoint(m_world * hitPoint);
                     if (y == 0) {
                         info->SetNormal(Vector3(-m_world.values[0][1], -m_world.values[1][1],
-                                                  -m_world.values[2][1]));
+                                                -m_world.values[2][1]));
                     } else {
                         info->SetNormal(Vector3(m_world.values[0][1], m_world.values[1][1],
-                                                  m_world.values[2][1]));
+                                                m_world.values[2][1]));
                     }
                     info->m_distance = sphere->m_radius;
                     info->SetSeparation(0.0f);
@@ -523,10 +523,10 @@ bool RangeBox::UnkSlot13(const UnkSphere_80021C04 *sphere, Vector3 *motion,
                     info->SetPoint(m_world * hitPoint);
                     if (z == 0) {
                         info->SetNormal(Vector3(-m_world.values[0][2], -m_world.values[1][2],
-                                                  -m_world.values[2][2]));
+                                                -m_world.values[2][2]));
                     } else {
                         info->SetNormal(Vector3(m_world.values[0][2], m_world.values[1][2],
-                                                  m_world.values[2][2]));
+                                                m_world.values[2][2]));
                     }
                     info->m_distance = sphere->m_radius;
                     info->SetSeparation(0.0f);
@@ -1092,7 +1092,7 @@ void RangeBox::UnkSlot5(const Vector3 *center) {
 }
 
 int RangeBox::UnkSlot3() {
-    return m_box.field_0x24;
+    return m_box.m_order;
 }
 
 const UnkRotation3 *RangeBox::UnkSlot2() {
@@ -1109,7 +1109,7 @@ UnkRotation3 RangeBox::UnkSlot0() {
         owner->UnkSlot29();
         return fn_80029418(&m_world, owner->UnkSlot7());
     }
-    return fn_80029418(&m_world, m_box.field_0x24);
+    return fn_80029418(&m_world, m_box.m_order);
 }
 
 } // namespace Range

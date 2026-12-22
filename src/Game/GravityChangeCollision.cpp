@@ -68,8 +68,8 @@ GravityChangeCollision::GravityChangeCollision(Task *parent, UnkGadgetOwner_800C
 
     Vector3 halfExtents(m_params.sizeX, m_params.sizeY, m_params.sizeZ);
 
-    m_probe = fn_800C7C34(WorldSingleton::Instance(), boost::weak_ptr<CharInfo>(m_charInfo),
-                          halfExtents, 0x140100, 7, 0, &lbl_805E07A0, &lbl_805E07B8, 0);
+    m_probe = WorldSingleton::Instance()->fn_800C7C34(m_charInfo, halfExtents, 0x140100, 7, 0,
+                                                      lbl_805E07A0, lbl_805E07B8, 0);
 }
 
 GravityChangeCollision::~GravityChangeCollision() {}

@@ -41,6 +41,6 @@ extern "C" void fn_801DDDD4(void) {
             }
         }
     }
-    fn_800C76C0(WorldSingleton::Instance(), 18);
+    WorldSingleton::Instance()->fn_800C76C0(18);
     WorldSingleton::Instance()->field_0x8 = table;
 }

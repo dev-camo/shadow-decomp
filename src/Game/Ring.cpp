@@ -266,8 +266,8 @@ void Ring::CreateRings(const RingParams &params) {
                     m_rings[i].m_target = fn_801E7128(m_charInfo, 0x188);
                 }
 
-                m_rings[i].m_probe = fn_800C7EA8(WorldSingleton::Instance(), m_rings[i].m_position,
-                                                 5.0f, 0x40000, 0xA, 0, lbl_805EE698, lbl_805E07A0);
+                m_rings[i].m_probe = WorldSingleton::Instance()->fn_800C7EA8(
+                    m_rings[i].m_position, 5.0f, 0x40000, 0xA, 0, lbl_805EE698, lbl_805E07A0);
             }
         }
 
@@ -285,7 +285,7 @@ void Ring::DestroyRings() {
         }
 
         if (m_rings[i].m_probe.get() != 0) {
-            fn_800C78B0(WorldSingleton::Instance(), &m_rings[i].m_probe);
+            WorldSingleton::Instance()->fn_800C78B0(&m_rings[i].m_probe);
         }
     }
 
@@ -417,7 +417,7 @@ void Ring::CollectTouchedRings() {
                         m_rings[i].Suspend(1.0f);
                         m_rings[i].m_target->SetFlagWord(8);
                     } else {
-                        fn_800C78B0(WorldSingleton::Instance(), &m_rings[i].m_probe);
+                        WorldSingleton::Instance()->fn_800C78B0(&m_rings[i].m_probe);
                         fn_801E7108(m_rings[i].m_target);
                         m_rings[i].m_flags.Reset(1);
                         fn_8015D794(&m_rings[i].m_position, 0x8A);
@@ -507,7 +507,7 @@ void Ring::OnCommand(CharCommand &command) {
                     m_rings[i].Suspend(1.0f);
                     m_rings[i].m_target->SetFlagWord(8);
                 } else {
-                    fn_800C78B0(WorldSingleton::Instance(), &m_rings[i].m_probe);
+                    WorldSingleton::Instance()->fn_800C78B0(&m_rings[i].m_probe);
                     fn_801E7108(m_rings[i].m_target);
                     m_rings[i].m_flags.Reset(1);
                 }
@@ -537,7 +537,7 @@ void Ring::OnCommand(CharCommand &command) {
                     m_rings[i].Suspend(1.0f);
                     m_rings[i].m_target->SetFlagWord(8);
                 } else {
-                    fn_800C78B0(WorldSingleton::Instance(), &m_rings[i].m_probe);
+                    WorldSingleton::Instance()->fn_800C78B0(&m_rings[i].m_probe);
                     fn_801E7108(m_rings[i].m_target);
                     m_rings[i].m_flags.Reset(1);
 

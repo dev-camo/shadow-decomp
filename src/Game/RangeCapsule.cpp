@@ -18,10 +18,10 @@
 
 using Sonicteam::System::Geometry::Line;
 
-UnkCapsule_80030A5C::UnkCapsule_80030A5C(const Vector3 *center, const UnkRotation3 *rotation,
-                                         int arg2, float halfLength, float radius)
-    : m_center(ToRwV3d(*center)), m_halfLength(halfLength), m_radius(radius), m_rotation(*rotation),
-      field_0x20(arg2) {}
+UnkCapsule_80030A5C::UnkCapsule_80030A5C(const Vector3 &center, const UnkRotation3 &rotation,
+                                         int order, float halfLength, float radius)
+    : m_center(ToRwV3d(center)), m_halfLength(halfLength), m_radius(radius), m_rotation(rotation),
+      m_order(order) {}
 
 namespace SonicteamUSA {
 namespace System {
@@ -860,7 +860,7 @@ void RangeCapsule::UnkSlot5(const Vector3 *center) {
 }
 
 int RangeCapsule::UnkSlot3() {
-    return m_capsule.field_0x20;
+    return m_capsule.m_order;
 }
 
 const UnkRotation3 *RangeCapsule::UnkSlot2() {
@@ -877,7 +877,7 @@ UnkRotation3 RangeCapsule::UnkSlot0() {
         owner->UnkSlot29();
         return fn_80029418(&m_world, owner->UnkSlot7());
     }
-    return fn_80029418(&m_world, m_capsule.field_0x20);
+    return fn_80029418(&m_world, m_capsule.m_order);
 }
 
 } // namespace Range

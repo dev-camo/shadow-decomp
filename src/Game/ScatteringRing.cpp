@@ -125,8 +125,8 @@ ScatteringRing::ScatteringRing(Task *parent, const UnkRingParams_8011B170 &param
         CharCommandHandler(boost::bind(&ScatteringRing::OnCommand, this, _1));
     m_layer = fn_8004DFB0(UnkLayerManager_80046178::Instance()->GetLevel(2), "ScatteringRing");
     m_layer->m_drawCallback = RenderDrawCallback(boost::bind(&ScatteringRing::OnDraw, this, _1));
-    m_probe = fn_800C7EA8(WorldSingleton::Instance(), m_param.position, 5.0f, 0x40000, 0xA, 0,
-                          lbl_805EE698, lbl_805E07A0);
+    m_probe = WorldSingleton::Instance()->fn_800C7EA8(m_param.position, 5.0f, 0x40000, 0xA, 0,
+                                                      lbl_805EE698, lbl_805E07A0);
     m_target = fn_801E7128(m_charInfo, 0x180);
     m_flags.Clear();
     m_time = 10.0f;
@@ -136,7 +136,7 @@ ScatteringRing::~ScatteringRing() {
     fn_801E7108(m_target);
 
     if (m_probe.get() != 0) {
-        fn_800C78B0(WorldSingleton::Instance(), &m_probe);
+        WorldSingleton::Instance()->fn_800C78B0(&m_probe);
     }
 }
 
@@ -231,8 +231,7 @@ float ScatteringRing::GetGroundHeight(const Vector3 &position) {
     CollisionResultList *hits = ProbeWorldSingleton::Instance()->fn_80021FE4(&segment, 1, 0, 0, 0);
 
     if (hits != 0) {
-        for (UnkProbeIterator_80027374 it(hits->fn_8001EE04()); it != hits->fn_8001EDEC();
-             ++it) {
+        for (UnkProbeIterator_80027374 it(hits->fn_8001EE04()); it != hits->fn_8001EDEC(); ++it) {
             CollisionResult *node = *it;
 
             if (node != 0 && node->field_0xC != 0 && node->GetHit() != 0) {

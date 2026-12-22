@@ -110,8 +110,7 @@ void StageCameraPostProcess::Update(float) {
                     for (UnkProbeIterator_80027374 it(hits->fn_8001EE04());
                          it != hits->fn_8001EDEC(); it++) {
                         boost::shared_ptr<CharInfo> target(
-                            fn_800C4568(WorldSingleton::Instance(), it.node->GetTarget())
-                                .lock());
+                            WorldSingleton::Instance()->fn_800C4568(it.node->GetTarget()).lock());
                         if (target.get() != 0) {
                             m_currentHits.push_back(target);
                         }

@@ -84,9 +84,9 @@ ElecCoreWall::ElecCoreWall(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadge
     m_layer = fn_8004DFB0(UnkLayerManager_80046178::Instance()->GetLevel(10), "ElecCoreWall");
     m_layer->m_drawCallback = RenderDrawCallback(boost::bind(&ElecCoreWall::OnDraw, this, _1));
 
-    boost::shared_ptr<CharaColliBase> probe = fn_800C7C34(
-        WorldSingleton::Instance(), boost::weak_ptr<CharInfo>(m_charInfo),
-        Vector3(900.0f, 1000.0f, 750.0f), 0x40000, 10, 0, &lbl_805E07A0, &lbl_805E07B8, 0);
+    boost::shared_ptr<CharaColliBase> probe =
+        WorldSingleton::Instance()->fn_800C7C34(m_charInfo, Vector3(900.0f, 1000.0f, 750.0f),
+                                                0x40000, 10, 0, lbl_805E07A0, lbl_805E07B8, 0);
     m_handle = fn_8015B8C4(probe);
 
     m_handle->field_0x0 =

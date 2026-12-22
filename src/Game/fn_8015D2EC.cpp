@@ -47,10 +47,9 @@ bool fn_8015D4E4(SonicteamUSA::System::CharaColli::AttackCallbackParam *param) {
 
 bool fn_8015D3E8(SonicteamUSA::System::Collision::CollisionResultList *hits) {
     if (hits != NULL) {
-        for (UnkProbeIterator_80027374 it(hits->fn_8001EE04()); it != hits->fn_8001EDEC();
-             it++) {
+        for (UnkProbeIterator_80027374 it(hits->fn_8001EE04()); it != hits->fn_8001EDEC(); it++) {
             boost::shared_ptr<CharInfo> info(
-                fn_800C4568(WorldSingleton::Instance(), it.node->GetTarget()).lock());
+                WorldSingleton::Instance()->fn_800C4568(it.node->GetTarget()).lock());
             if (info.get() != NULL && info->fn_80078B2C()) {
                 return true;
             }
@@ -61,10 +60,9 @@ bool fn_8015D3E8(SonicteamUSA::System::Collision::CollisionResultList *hits) {
 
 bool fn_8015D2EC(SonicteamUSA::System::Collision::CollisionResultList *hits) {
     if (hits != NULL) {
-        for (UnkProbeIterator_80027374 it(hits->fn_8001EE04()); it != hits->fn_8001EDEC();
-             it++) {
+        for (UnkProbeIterator_80027374 it(hits->fn_8001EE04()); it != hits->fn_8001EDEC(); it++) {
             boost::shared_ptr<CharInfo> info(
-                fn_800C4568(WorldSingleton::Instance(), it.node->GetTarget()).lock());
+                WorldSingleton::Instance()->fn_800C4568(it.node->GetTarget()).lock());
             if (info.get() != NULL && info->fn_80078B44()) {
                 return true;
             }

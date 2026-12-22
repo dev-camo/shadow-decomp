@@ -685,12 +685,12 @@ bool DevilDoomCtrlUnit_Bit::Appear() {
     }
 
     UnkWorld_80021B08 *world = WorldSingleton::Instance();
-    m_probe = fn_800C7EA8(world, fn_8040FB08(&m_matrix), 15.0f, 0x80, 4, 0,
-                          boost::weak_ptr<CharInfo>(lbl_805EE698), lbl_805E07A0);
+    m_probe =
+        world->fn_800C7EA8(fn_8040FB08(&m_matrix), 15.0f, 0x80, 4, 0, lbl_805EE698, lbl_805E07A0);
     if (m_probe) {
         m_probe->SetField0x2C(1);
 
-        boost::weak_ptr<CharaColliAttack> attackWeak(fn_800C4374(world, m_probe));
+        boost::weak_ptr<CharaColliAttack> attackWeak(world->fn_800C4374(m_probe));
         boost::shared_ptr<CharaColliAttack> attack(attackWeak.lock());
         if (attack) {
             attack->field_0x54 = 0;
@@ -884,13 +884,12 @@ void DevilDoomCtrlUnit_BitLaser::Init() {
     }
 
     UnkWorld_80021B08 *world = WorldSingleton::Instance();
-    m_probe = fn_800C799C(world, m_start, lbl_805E07B8, 0, 0, 4, 0,
-                          boost::weak_ptr<CharInfo>(lbl_805EE698), lbl_805E07A0, &lbl_805E07B8, 0,
-                          0.5f * m_length, m_width);
+    m_probe = world->fn_800C799C(m_start, lbl_805E07B8, 0, 0, 4, 0, lbl_805EE698, lbl_805E07A0,
+                                 lbl_805E07B8, 0, 0.5f * m_length, m_width);
     if (m_probe) {
         m_probe->SetField0x2C(1);
 
-        boost::weak_ptr<CharaColliAttack> attackWeak(fn_800C4374(world, m_probe));
+        boost::weak_ptr<CharaColliAttack> attackWeak(world->fn_800C4374(m_probe));
         boost::shared_ptr<CharaColliAttack> attack(attackWeak.lock());
         if (attack) {
             attack->field_0x34 = 1.0f;

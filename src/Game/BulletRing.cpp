@@ -94,10 +94,10 @@ void Ring::SetupCollision(int arg0, boost::weak_ptr<CharInfo> owner, float attac
     UnkWorld_80021B08 *world = WorldSingleton::Instance();
     Vector2 angles = fn_8040F760(m_motion.velocity);
 
-    m_colli = fn_800C7B4C(world, lbl_805E07A0, UnkRotation3(angles.x, angles.y, 0.0f), 0, 0x40000,
-                          field_0x34, 0, boost::weak_ptr<CharInfo>(owner), &lbl_805E07A0,
-                          &lbl_805E07B8, 0, 0.0f, s_radius);
-    m_attack = fn_800C4374(world, m_colli);
+    m_colli =
+        world->fn_800C7B4C(lbl_805E07A0, UnkRotation3(angles.x, angles.y, 0.0f), 0, 0x40000,
+                           field_0x34, 0, owner, lbl_805E07A0, lbl_805E07B8, 0, 0.0f, s_radius);
+    m_attack = world->fn_800C4374(m_colli);
 
     boost::shared_ptr<CharaColliAttack> attack(m_attack.lock());
     if (attack.get() != 0) {

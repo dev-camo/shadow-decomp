@@ -262,7 +262,8 @@ static void fn_80209698(VacuumCommand *command, const boost::weak_ptr<ThrowBombI
 /* The predicate of the bomb's collision tests (name inferred): rejects the bomb's own collision
  * object (the context) and the records with flags 0x140000. */
 static bool IsBombTarget(const UnkProbeFilterRecord *record) {
-    if (record->target != 0 && record->target == reinterpret_cast<CharaColliBase *>(record->context)) {
+    if (record->target != 0 &&
+        record->target == reinterpret_cast<CharaColliBase *>(record->context)) {
         return false;
     }
     if (record->flags & 0x140000) {
@@ -302,7 +303,7 @@ ThrowBombImpl::~ThrowBombImpl() {
         m_effect.reset();
     }
     if (m_colli.get() != 0) {
-        fn_800C78B0(WorldSingleton::Instance(), &m_colli);
+        WorldSingleton::Instance()->fn_800C78B0(&m_colli);
     }
 }
 
@@ -471,8 +472,8 @@ void ThrowBombImpl::UpdateContacts() {
 
     UnkSphere_80021C04 sphere(&m_charInfo->m_position, s_radius);
 
-    m_contacts =
-        ProbeWorldSingleton::Instance()->fn_80021CA4(&sphere, 2, 1, IsBombTarget, reinterpret_cast<std::intptr_t>(m_colli.get()), 0);
+    m_contacts = ProbeWorldSingleton::Instance()->fn_80021CA4(
+        &sphere, 2, 1, IsBombTarget, reinterpret_cast<std::intptr_t>(m_colli.get()), 0);
 }
 
 void ThrowBombImpl::fn_8020BFBC(const UnkParams_80145B58 *params) {
@@ -531,8 +532,9 @@ void ThrowBombImpl::Sweep(float dt) {
 
     for (int i = 0; i < s_maxSteps; i++) {
         Vector3 previousMotion = motion;
-        list = ProbeWorldSingleton::Instance()->fn_80021934(&sphere, &motion, 3, 1, m_contacts,
-                           IsBombTarget, reinterpret_cast<std::intptr_t>(m_colli.get()), true);
+        list = ProbeWorldSingleton::Instance()->fn_80021934(
+            &sphere, &motion, 3, 1, m_contacts, IsBombTarget,
+            reinterpret_cast<std::intptr_t>(m_colli.get()), true);
 
         if (list == 0) {
             break;
@@ -767,12 +769,12 @@ void ThrowBombImpl::CreateCharInfo() {
 }
 
 void ThrowBombImpl::CreateCollision() {
-    m_colli = fn_800C7DEC(WorldSingleton::Instance(), boost::weak_ptr<CharInfo>(m_charInfo),
-                          s_radius, 0x80, 7, 0, &lbl_805E07A0);
+    m_colli =
+        WorldSingleton::Instance()->fn_800C7DEC(m_charInfo, s_radius, 0x80, 7, 0, lbl_805E07A0);
 
     if (m_colli.get() != 0) {
         boost::weak_ptr<CharaColliAttack> weakAttack =
-            fn_800C4374(WorldSingleton::Instance(), m_colli);
+            WorldSingleton::Instance()->fn_800C4374(m_colli);
 
         if (boost::shared_ptr<CharaColliAttack> attack = weakAttack.lock()) {
             attack->field_0x54 = 0;

@@ -9,13 +9,12 @@
  * constructor at USA (GUPE8P) 0x80030A5C, which converts the centre to an RwV3d at 0x0, stores the
  * two floats at 0xC and 0x10, copies the rotation to 0x14 and stores its int argument at 0x20).
  * It has the layout of UnkCylinder_80034854 but its own constructor.
- * SonicteamUSA::System::DebugDispCapsule keeps one (passing 0 as arg2) and draws it with the half
- * length along z and the radius across x and y; fn_800C78D4 builds one for a collision probe. The
- * pointer parameters and the float names are inferred. The constructor reads center and rotation
- * without a null check and copies their values, so both must point to readable objects while it
- * runs. */
+ * SonicteamUSA::System::DebugDispCapsule keeps one and draws it with the half length along z and
+ * the radius across x and y; the collision world's fn_800C799C and fn_800C78D4 build their probes
+ * from it. order is the rotation order: RangeCapsule passes it to fn_8001E070 with the rotation.
+ * The float names are inferred. */
 struct UnkCapsule_80030A5C {
-    UnkCapsule_80030A5C(const Vector3 *center, const UnkRotation3 *rotation, int arg2,
+    UnkCapsule_80030A5C(const Vector3 &center, const UnkRotation3 &rotation, int order,
                         float halfLength, float radius);
 
     /* Read the half length and the radius (names inferred). Matching workaround: no out-of-line
@@ -35,7 +34,7 @@ struct UnkCapsule_80030A5C {
     /* 0x0C */ float m_halfLength;
     /* 0x10 */ float m_radius;
     /* 0x14 */ UnkRotation3 m_rotation;
-    /* 0x20 */ int field_0x20;
+    /* 0x20 */ int m_order; /* name inferred */
 };
 CHECK_SIZEOF(UnkCapsule_80030A5C, 0x24);
 

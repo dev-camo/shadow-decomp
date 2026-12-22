@@ -1603,8 +1603,8 @@ void TVehicleCarMove::fn_801BAA4C() {
     center.y = size.y;
     size.x *= param->field_0x7C;
     size.z *= param->field_0x7C;
-    field_0x270 = fn_800C7C34(WorldSingleton::Instance(), boost::weak_ptr<CharInfo>(owner), size, 0,
-                              2, 0, &center, &lbl_805E07B8, 0);
+    field_0x270 =
+        WorldSingleton::Instance()->fn_800C7C34(owner, size, 0, 2, 0, center, lbl_805E07B8, 0);
     m_car->fn_801B63D4(field_0x270);
     field_0x280 = new UnkVehicleAttack_801B4EBC;
     field_0x280->fn_801B4DD0(m_car);
@@ -1621,8 +1621,8 @@ void TVehicleCarMove::fn_801BA854(int flags, int arg4, float scaleX, float scale
     size.x *= scaleX;
     size.y *= scaleY;
     size.z *= scaleZ;
-    field_0x278 = fn_800C7C34(WorldSingleton::Instance(), boost::weak_ptr<CharInfo>(owner), size,
-                              flags, arg4, 0, &center, &lbl_805E07B8, 0);
+    field_0x278 = WorldSingleton::Instance()->fn_800C7C34(owner, size, flags, arg4, 0, center,
+                                                          lbl_805E07B8, 0);
     m_car->fn_801B6470(field_0x278);
 }
 
@@ -1766,7 +1766,7 @@ static bool fn_801B9CA8(TVehicleBase *vehicle, u32 mask, Vector3 *position, Vect
         Vector3 start(motion);
 
         hits = world->fn_80021934(&sphere, &motion, 3, 1, previousHits, IsProbeTarget,
-                           reinterpret_cast<std::intptr_t>(&context), false);
+                                  reinterpret_cast<std::intptr_t>(&context), false);
         sphere.m_center += motion;
         if (hitOwner != 0) {
             hitOwner->reset();
@@ -1953,7 +1953,8 @@ bool TVehicleCarMove::fn_801B995C(Line segment, Vector3 *point, u32 *kind) {
     context.ignored2 = m_car->fn_801B6380();
     context.vehicle = 0;
 
-    CollisionResult *node = world->fn_80021E24(&segment, 3, 1, IsProbeTarget, reinterpret_cast<std::intptr_t>(&context));
+    CollisionResult *node = world->fn_80021E24(&segment, 3, 1, IsProbeTarget,
+                                               reinterpret_cast<std::intptr_t>(&context));
     if (node != 0) {
         if (node->GetHit() != 0) {
             *point = node->GetHit()->GetPoint();

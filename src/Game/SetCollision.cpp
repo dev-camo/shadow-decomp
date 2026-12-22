@@ -164,16 +164,16 @@ void SetCollision::CreateCollision() {
 
     switch (m_params.form) {
     case 0:
-        probe = fn_800C7DEC(WorldSingleton::Instance(), boost::weak_ptr<CharInfo>(m_charInfo), 1.0f,
-                            flags, arg, 0, &lbl_805E07A0);
+        probe =
+            WorldSingleton::Instance()->fn_800C7DEC(m_charInfo, 1.0f, flags, arg, 0, lbl_805E07A0);
         break;
     case 1:
-        probe = fn_800C7C34(WorldSingleton::Instance(), boost::weak_ptr<CharInfo>(m_charInfo),
-                            halfExtents, flags, arg, 0, &lbl_805E07A0, &lbl_805E07B8, 0);
+        probe = WorldSingleton::Instance()->fn_800C7C34(m_charInfo, halfExtents, flags, arg, 0,
+                                                        lbl_805E07A0, lbl_805E07B8, 0);
         break;
     case 2:
-        probe = fn_800C7A84(WorldSingleton::Instance(), boost::weak_ptr<CharInfo>(m_charInfo), 1.0f,
-                            1.0f, flags, arg, 0, &lbl_805E07A0, &lbl_805E07B8, 0);
+        probe = WorldSingleton::Instance()->fn_800C7A84(m_charInfo, 1.0f, 1.0f, flags, arg, 0,
+                                                        lbl_805E07A0, lbl_805E07B8, 0);
         break;
     }
 

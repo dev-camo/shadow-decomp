@@ -19,7 +19,7 @@ CharaColliManageTask::CharaColliManageTask(Task *parent) : Task(parent) {
 CharaColliManageTask::~CharaColliManageTask() {}
 
 void CharaColliManageTask::Update(float) {
-    fn_800C6C80(WorldSingleton::Instance());
+    WorldSingleton::Instance()->fn_800C6C80();
 }
 
 } // namespace CharaColli

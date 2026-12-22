@@ -199,12 +199,12 @@ bool UnkCameraTrigger_801C8AD0::CheckHit(boost::shared_ptr<CharInfo> charInfo,
                 boost::static_pointer_cast<Player::Player>(charInfo);
             Line segment(fn_80078CEC(player.get(), 1)->field_0xC, player->m_position);
 
-            return fn_800C6174(WorldSingleton::Instance(), &segment, m_probe, 0);
+            return WorldSingleton::Instance()->fn_800C6174(&segment, m_probe, 0);
         }
     } else {
         UnkSphere_80021C04 sphere(&charInfo->m_position, 0.0f);
 
-        return fn_800C5878(WorldSingleton::Instance(), &sphere, m_probe, 0);
+        return WorldSingleton::Instance()->fn_800C5878(&sphere, m_probe, 0);
     }
     return false;
 }

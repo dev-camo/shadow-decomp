@@ -517,7 +517,8 @@ bool UnkGeneralState_801C4594::fn_801C3534(const Vector3 &direction, const Vecto
     Vector3 start(center + flat);
     UnkSphere_80021C04 sphere(&center, s_unk805EF8E8);
     Vector3 motion(flat);
-    boost::shared_ptr<CollisionResultList> list(ProbeWorldSingleton::Instance()->fn_80021934(&sphere, &motion, 3, 13, 0, fn_801C7D20, 0, 0));
+    boost::shared_ptr<CollisionResultList> list(ProbeWorldSingleton::Instance()->fn_80021934(
+        &sphere, &motion, 3, 13, 0, fn_801C7D20, 0, 0));
 
     if (list.get() != NULL) {
         /* An iterator over the results is built from the first node but not used: start is the

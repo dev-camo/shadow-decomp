@@ -116,7 +116,7 @@ EggLastMech::~EggLastMech() {
         m_stateMachine = 0;
     }
     if (m_probe) {
-        fn_800C78B0(WorldSingleton::Instance(), &m_probe);
+        WorldSingleton::Instance()->fn_800C78B0(&m_probe);
     }
     fn_800BE2EC(false);
 }
@@ -362,12 +362,12 @@ void EggLastMech::fn_802FC574() {
 void EggLastMech::fn_802FBDE4() {
     void *collision = fn_8019A890(RESOURCE_BOSS, 0x11);
     if (m_model && collision != 0) {
-        m_probe = fn_800C7F7C(WorldSingleton::Instance(), fn_802FB430(), collision,
-                              m_model->fn_802CD420(), 5, 0);
+        m_probe = WorldSingleton::Instance()->fn_800C7F7C(fn_802FB430(), collision,
+                                                          m_model->fn_802CD420(), 5, 0);
         m_probe->SetField0x2C(1);
 
         boost::weak_ptr<CharaColliAttack> attackWeak =
-            fn_800C4374(WorldSingleton::Instance(), m_probe);
+            WorldSingleton::Instance()->fn_800C4374(m_probe);
         if (boost::shared_ptr<CharaColliAttack> attack = attackWeak.lock()) {
             attack->fn_80054DD0(1, 1.0f, 1,
                                 AttackCallback(boost::bind(&EggLastMech::fn_802FBA28, this, _1)),

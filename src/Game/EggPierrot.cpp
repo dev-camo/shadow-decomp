@@ -259,12 +259,12 @@ PierrotBall::PierrotBall(EggPierrot *owner)
     field_0x58.Clear();
     fn_8040E970(&field_0x4);
 
-    field_0x18 = fn_800C7EA8(WorldSingleton::Instance(), *fn_8017C690(m_owner), field_0x2C,
-                             g_unk_805F56D0[0], 4, 0,
-                             boost::weak_ptr<CharInfo>(fn_8017D014(m_owner)), lbl_805E07A0);
+    field_0x18 = WorldSingleton::Instance()->fn_800C7EA8(*fn_8017C690(m_owner), field_0x2C,
+                                                         g_unk_805F56D0[0], 4, 0,
+                                                         fn_8017D014(m_owner), lbl_805E07A0);
     if (field_0x18) {
         boost::weak_ptr<CharaColliAttack> attackRef =
-            fn_800C4374(WorldSingleton::Instance(), field_0x18);
+            WorldSingleton::Instance()->fn_800C4374(field_0x18);
         if (boost::shared_ptr<CharaColliAttack> attack = attackRef.lock()) {
             attack->fn_80054DD0(1, 1.0f, 1,
                                 AttackCallback(boost::bind(&PierrotBall::fn_8028AF94, this, _1)),
@@ -282,7 +282,7 @@ PierrotBall::PierrotBall(EggPierrot *owner)
 #pragma auto_inline on
 PierrotBall::~PierrotBall() {
     if (field_0x18) {
-        fn_800C78B0(WorldSingleton::Instance(), &field_0x18);
+        WorldSingleton::Instance()->fn_800C78B0(&field_0x18);
     }
     field_0x3C.fn_801D455C();
 }

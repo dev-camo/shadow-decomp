@@ -26,7 +26,7 @@ extern "C" void fn_8015B70C(ColliDetectArgs *args, ColliHitCallback callback, vo
     for (; iterator != hits->fn_8001EDEC(); ++iterator) {
         target = iterator.node->GetTarget();
         if (boost::shared_ptr<CharaColliBase> collider = target.lock()) {
-            ownerRef = fn_800C4568(WorldSingleton::Instance(), collider);
+            ownerRef = WorldSingleton::Instance()->fn_800C4568(collider);
             if (boost::shared_ptr<CharInfo> charInfo = ownerRef.lock()) {
                 if (value == charInfo->field_0x5C && callback != 0) {
                     callback(charInfo, context);
@@ -45,7 +45,7 @@ extern "C" bool fn_8015B544(ColliDetectArgs &args, s32 arg1, s32 arg2) {
     for (; iterator != hits->fn_8001EDEC(); ++iterator) {
         target = iterator.node->GetTarget();
         if (boost::shared_ptr<CharaColliBase> collider = target.lock()) {
-            ownerRef = fn_800C4568(WorldSingleton::Instance(), collider);
+            ownerRef = WorldSingleton::Instance()->fn_800C4568(collider);
             if (boost::shared_ptr<CharInfo> charInfo = ownerRef.lock()) {
                 if (arg1 == charInfo->field_0x5C && arg2 == charInfo->field_0x50) {
                     return true;
@@ -65,7 +65,7 @@ extern "C" void fn_8015B384(ColliDetectArgs *args, ColliHitCallback callback, vo
     for (; iterator != hits->fn_8001EDEC(); ++iterator) {
         target = iterator.node->GetTarget();
         if (boost::shared_ptr<CharaColliBase> collider = target.lock()) {
-            ownerRef = fn_800C4568(WorldSingleton::Instance(), collider);
+            ownerRef = WorldSingleton::Instance()->fn_800C4568(collider);
             if (boost::shared_ptr<CharInfo> charInfo = ownerRef.lock()) {
                 if (charInfo->fn_80073634() && callback != 0) {
                     callback(charInfo, context);
@@ -84,7 +84,7 @@ extern "C" bool fn_8015B1C4(ColliDetectArgs &args) {
     for (; iterator != hits->fn_8001EDEC(); ++iterator) {
         target = iterator.node->GetTarget();
         if (boost::shared_ptr<CharaColliBase> collider = target.lock()) {
-            ownerRef = fn_800C4568(WorldSingleton::Instance(), collider);
+            ownerRef = WorldSingleton::Instance()->fn_800C4568(collider);
             if (boost::shared_ptr<CharInfo> charInfo = ownerRef.lock()) {
                 if (charInfo->fn_80078B2C()) {
                     return true;
@@ -104,7 +104,7 @@ extern "C" void fn_8015B004(ColliDetectArgs *args, ColliHitCallback callback, vo
     for (; iterator != hits->fn_8001EDEC(); ++iterator) {
         target = iterator.node->GetTarget();
         if (boost::shared_ptr<CharaColliBase> collider = target.lock()) {
-            ownerRef = fn_800C4568(WorldSingleton::Instance(), collider);
+            ownerRef = WorldSingleton::Instance()->fn_800C4568(collider);
             if (boost::shared_ptr<CharInfo> charInfo = ownerRef.lock()) {
                 if (charInfo->fn_80078B2C() && callback != 0) {
                     callback(charInfo, context);
@@ -123,7 +123,7 @@ extern "C" void fn_8015AE44(ColliDetectArgs *args, ColliHitCallback callback, vo
     for (; iterator != hits->fn_8001EDEC(); ++iterator) {
         target = iterator.node->GetTarget();
         if (boost::shared_ptr<CharaColliBase> collider = target.lock()) {
-            ownerRef = fn_800C4568(WorldSingleton::Instance(), collider);
+            ownerRef = WorldSingleton::Instance()->fn_800C4568(collider);
             if (boost::shared_ptr<CharInfo> charInfo = ownerRef.lock()) {
                 if (charInfo->fn_80078B44() && callback != 0) {
                     callback(charInfo, context);
@@ -142,7 +142,7 @@ extern "C" bool fn_8015AC84(ColliDetectArgs &args) {
     for (; iterator != hits->fn_8001EDEC(); ++iterator) {
         target = iterator.node->GetTarget();
         if (boost::shared_ptr<CharaColliBase> collider = target.lock()) {
-            ownerRef = fn_800C4568(WorldSingleton::Instance(), collider);
+            ownerRef = WorldSingleton::Instance()->fn_800C4568(collider);
             if (boost::shared_ptr<CharInfo> charInfo = ownerRef.lock()) {
                 if (charInfo->fn_80078B4C()) {
                     return true;
@@ -162,7 +162,7 @@ extern "C" void fn_8015AA84(ColliDetectArgs *args, ColliHitCallback callback, vo
     for (; iterator != hits->fn_8001EDEC(); ++iterator) {
         target = iterator.node->GetTarget();
         if (boost::shared_ptr<CharaColliBase> collider = target.lock()) {
-            ownerRef = fn_800C4568(WorldSingleton::Instance(), collider);
+            ownerRef = WorldSingleton::Instance()->fn_800C4568(collider);
             if (boost::shared_ptr<CharInfo> charInfo = ownerRef.lock()) {
                 if (charInfo->fn_80078B4C() && callback != 0) {
                     callback(charInfo, context);
