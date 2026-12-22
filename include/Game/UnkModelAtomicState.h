@@ -26,9 +26,13 @@ CHECK_SIZEOF(UnkModelAtomicEntry, 0x14);
  * zeroes the other members; fn_801640A4 stores the entry and copies its colour. The gadgets find
  * it with GadgetModelInfo::fn_80162298 and replace the colour. */
 struct UnkModelAtomicState {
-    /* Clears the entry, the colour, the flags and the last four bytes (the model setup's
-     * allocation; inline, inferred from that expansion). */
-    UnkModelAtomicState() : entry(0) {
+    /* Clears the entry, the colour, the flags and the last four bytes, in the order of the model
+     * setup's allocation, where the original has this expanded (inline inferred from that). Not
+     * matching: this build calls it instead, because the colour's inline default constructor
+     * keeps it from being expanded. With a plain four-byte record for the colour the compiler
+     * expands it as in the original. That does not show how the original declared the member. */
+    UnkModelAtomicState() {
+        entry = 0;
         color.field_0x0 = 0;
         color.field_0x1 = 0;
         color.field_0x2 = 0;
@@ -40,10 +44,28 @@ struct UnkModelAtomicState {
         field_0xC[3] = 0;
     }
 
+    /* The fade of a whole model (GadgetModelInfo.cpp's fn_8015FDD8 and fn_8015FD10) sets the alpha
+     * and turns its use on, then off again (bit 1 of the flags; fn_801641EC reads both).
+     *
+     * Matching workaround: the three functions, their names and this class as their place are
+     * inferred. The original calls the list iterator's operator* out of line for each of these
+     * accesses, which happens when the result is an argument of an inline call; written directly
+     * in the loop, the dereference is expanded. SetClumpWorld and releaseMotion show the same
+     * call. Revisit if an out-of-line copy of one of them turns up. */
+    void SetAlpha(u8 alpha) {
+        field_0xC[0] = alpha;
+    }
+    void EnableAlpha() {
+        flags.Set(1);
+    }
+    void DisableAlpha() {
+        flags.Reset(1);
+    }
+
     /* 0x0 */ const UnkModelAtomicEntry *entry;
-    /* 0x4 */ UnkBitFlags_80014E04 flags; /* fn_801640A4 sets bit 0 */
+    /* 0x4 */ UnkBitFlags_80014E04 flags; /* bit 0: the colour is used; bit 1: the alpha is */
     /* 0x8 */ UnkDebugColor_802E0E84 color;
-    /* 0xC */ u8 field_0xC[0x10 - 0xC]; /* Unrecovered: four bytes that the setup zeroes. */
+    /* 0xC */ u8 field_0xC[0x10 - 0xC]; /* the first is an alpha; the setup zeroes all four */
 };
 CHECK_SIZEOF(UnkModelAtomicState, 0x10);
 

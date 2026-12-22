@@ -25,9 +25,7 @@
 #include <cstring>
 
 /* Flags that only fn_8015FA48 touches (clears, then sets bit 3); nothing in this file reads them
- * (purpose unknown, placeholder name). Not matching: the original's static initializer stores 0
- * itself (USA (GUPE8P) 0x80165764) where this calls UnkBitFlagWord's out-of-line default
- * constructor, as the class's other users in the original do. */
+ * (purpose unknown, placeholder name). */
 static UnkBitFlags_80014E04 lbl_805EF210;
 
 /* The texture dictionary that a part's texture animation needs loaded. */
@@ -66,21 +64,29 @@ static RpMaterial *fn_801643C8(RpMaterial *material, void *data) {
     UnkModelAtomicState *state = static_cast<UnkModelAtomicState *>(data);
     if (state != 0) {
         RwRGBA color;
+        color.alpha = state->color.field_0x0;
         color.red = state->color.field_0x1;
         color.green = state->color.field_0x2;
         color.blue = state->color.field_0x3;
-        color.alpha = state->color.field_0x0;
         material->color = color;
     }
     return material;
 }
 
-/* Sets the material's alpha to the byte data points to (an RpMaterialCallBack; behaviour from its
- * body). */
+/* Sets the material's alpha to the byte data points to and keeps its other channels (an
+ * RpMaterialCallBack; behaviour from its body). The compiler drops the three channels that are
+ * written back unchanged, but only after it has chosen the registers: the alpha is in r6 (USA
+ * (GUPE8P) 0x801643BC), not in r0. */
 static RpMaterial *fn_801643B4(RpMaterial *material, void *data) {
-    u8 *alpha = static_cast<u8 *>(data);
+    const u8 *alpha = static_cast<const u8 *>(data);
     if (alpha != 0) {
-        material->color.alpha = *alpha;
+        const RwRGBA *oldColor = &material->color;
+        RwRGBA color;
+        color.alpha = *alpha;
+        color.red = oldColor->red;
+        color.green = oldColor->green;
+        color.blue = oldColor->blue;
+        material->color = color;
     }
     return material;
 }
@@ -92,26 +98,27 @@ static RpAtomic *fn_801641EC(RpAtomic *atomic) {
     UnkModelAtomicParams *params = reinterpret_cast<UnkModelAtomicParams *>(fn_80037D5C(atomic));
     if (params != 0) {
         if (params->renderEntry != -1) {
-            UnkRenderManagerSingleton_800289B0::Instance()->SelectEntry(params->renderEntry);
+            UnkRenderManager_800289B0 *manager = UnkRenderManagerSingleton_800289B0::Instance();
+            manager->SelectEntry(params->renderEntry);
             UnkRenderManagerSingleton_800289B0::Instance()->ApplySelectedEntry();
         }
-        UnkModelAtomicState *state = params->state;
-        if (state != 0) {
-            if (state->flags.Test(2)) {
-                if (state->flags.Test(0)) {
+        if (params->state != 0) {
+            if (params->state->flags.Test(2)) {
+                if (params->state->flags.Test(0)) {
                     if (atomic->geometry != 0) {
                         fn_804590E8(atomic->geometry, fn_801643C8, params->state);
                     }
-                } else if (state->flags.Test(1)) {
+                } else if (params->state->flags.Test(1)) {
                     u8 alpha = params->state->field_0xC[0];
-                    if (atomic->geometry != 0) {
-                        atomic->geometry->flags |= rpGEOMETRYMODULATEMATERIALCOLOR;
-                        fn_804590E8(atomic->geometry, fn_801643B4, &alpha);
+                    RpGeometry *geometry = atomic->geometry;
+                    if (geometry != 0) {
+                        geometry->flags |= rpGEOMETRYMODULATEMATERIALCOLOR;
+                        fn_804590E8(geometry, fn_801643B4, &alpha);
                     }
                 } else if (atomic->geometry != 0) {
                     atomic->geometry->flags &= ~rpGEOMETRYMODULATEMATERIALCOLOR;
                 }
-            } else if (state->flags.Test(0)) {
+            } else if (params->state->flags.Test(0)) {
                 if (atomic->geometry != 0) {
                     fn_804590E8(atomic->geometry, fn_801643C8, params->state);
                 }
@@ -163,8 +170,9 @@ static RpAtomic *fn_801640A4(RpAtomic *atomic, void *data) {
     UnkModelAtomicParams *params = reinterpret_cast<UnkModelAtomicParams *>(fn_80037D5C(atomic));
     if (params != 0 && params->state != 0) {
         if (entry != 0) {
-            params->state->entry = entry;
-            params->state->color = entry->color;
+            UnkModelAtomicState *state = params->state;
+            state->entry = entry;
+            state->color = entry->color;
         }
         params->state->flags.Set(0);
     }
@@ -226,12 +234,10 @@ void GadgetModelInfo::fn_80163830() {
     for (std::list<UnkModelPartData>::iterator it = field_0x4C.begin(); it != field_0x4C.end();
          it++) {
         if (it->field_0x10->field_0x38 & 2) {
-            int index = fn_80169350(fn_80169364(it->field_0x0));
-            RpWorld *world = fn_800593D0(fn_8003A840(), index);
+            RpWorld *world = fn_800593D0(fn_8003A840(), fn_80169350(fn_80169364(it->field_0x0)));
             SetClumpWorld(world, (*it).field_0x0);
         } else {
-            int index = s_groupWorlds[it->field_0x10->field_0x30];
-            RpWorld *world = fn_800593D0(fn_8003A840(), index);
+            RpWorld *world = fn_800593D0(fn_8003A840(), s_groupWorlds[it->field_0x10->field_0x30]);
             SetClumpWorld(world, (*it).field_0x0);
         }
     }
@@ -335,8 +341,6 @@ void GadgetModelInfo::fn_801633DC(const Fn8040Matrix34 *matrix) {
     }
 }
 
-/* Not matching: this and the iterator of the probe loop get each other's saved registers (r30
- * and r31); the instructions are otherwise the same. */
 void GadgetModelInfo::fn_80162FB0(float dt) {
     /* Reports the probes' contacts unless collisions are switched off (flags 0 and 1): the 0x10
      * callback when a probe starts touching, the 0x4 callback every frame it touches and the 0x1C
@@ -345,7 +349,7 @@ void GadgetModelInfo::fn_80162FB0(float dt) {
         ColliDetectArgs args;
         for (std::list<UnkModelProbeData>::iterator it = field_0x64.begin(); it != field_0x64.end();
              ++it) {
-            SonicteamUSA::System::Collision::CollisionResultList *hits = &it->probe->hits;
+            SonicteamUSA::System::Collision::CollisionResultList *hits = it->probe->GetHits();
             if (hits != 0 && hits->Size() > 0) {
                 if (!(it->field_0x10 & 1)) {
                     if (!field_0x10.IsEmpty()) {
@@ -472,6 +476,10 @@ UnkModelPartData::UnkModelPartData()
     : field_0x0(0), field_0x4(0), field_0x8(0), field_0x10(0), field_0x14(0), field_0x18(0),
       field_0x1C(0), field_0x20(0) {}
 
+/* Not matching. The original has UnkModelAtomicState's constructor expanded here (see there). The
+ * only other difference is in the file's read-only data: the original starts it with a 0x1C-byte
+ * zero block and the type names of two CharaColli classes (USA (GUPE8P) 0x804C27B8), so its offsets
+ * to the three rotation axes and to s_partRenderEntries are 0x8C bytes larger. */
 bool GadgetModelInfo::fn_80162AD0(int index, bool arg1) {
     if (index > field_0x30->m_entryCount - 1) {
         return false;
@@ -491,7 +499,7 @@ bool GadgetModelInfo::fn_80162AD0(int index, bool arg1) {
         } else {
             part.field_0x8 = 0;
         }
-        part.field_0xC = UnkHandle_80039ED4();
+        part.field_0xC.Reset();
         RwTexDictionary *textures;
         if (part.field_0x10->motionName != 0 &&
             (textures = static_cast<RwTexDictionary *>(
@@ -506,10 +514,9 @@ bool GadgetModelInfo::fn_80162AD0(int index, bool arg1) {
         part.field_0x4 = static_cast<RwFrame *>(part.field_0x0->object.parent);
         part.field_0x18 = 0;
         part.field_0x14 = new RwMatrix;
-        UnkModelAtomicState *state = new UnkModelAtomicState;
-        part.field_0x1C = state;
+        part.field_0x1C = new UnkModelAtomicState;
         if (arg1) {
-            state->flags.Set(2);
+            part.field_0x1C->flags.Set(2);
         }
         fn_80169448(part.field_0x0);
 
@@ -517,12 +524,13 @@ bool GadgetModelInfo::fn_80162AD0(int index, bool arg1) {
         params.entry = part.field_0x10;
         params.renderEntry = s_partRenderEntries[part.field_0x10->kind];
         fn_80456C54(part.field_0x0, fn_80164168, &params);
-        fn_80456C54(part.field_0x0, fn_80164128, state);
+        fn_80456C54(part.field_0x0, fn_80164128, part.field_0x1C);
 
-        fn_8047EFC8(part.field_0x14, &s_zAxis, part.field_0x10->angleZ, rwCOMBINEREPLACE);
-        fn_8047EFC8(part.field_0x14, &s_xAxis, part.field_0x10->angleX, rwCOMBINEPOSTCONCAT);
-        fn_8047EFC8(part.field_0x14, &s_yAxis, part.field_0x10->angleY, rwCOMBINEPOSTCONCAT);
-        fn_8047F59C(part.field_0x14, &part.field_0x10->field_0x18, rwCOMBINEPOSTCONCAT);
+        const UnkCrashEntry_802086C0 *entry = part.field_0x10;
+        fn_8047EFC8(part.field_0x14, &s_zAxis, entry->angleZ, rwCOMBINEREPLACE);
+        fn_8047EFC8(part.field_0x14, &s_xAxis, entry->angleX, rwCOMBINEPOSTCONCAT);
+        fn_8047EFC8(part.field_0x14, &s_yAxis, entry->angleY, rwCOMBINEPOSTCONCAT);
+        fn_8047F59C(part.field_0x14, &entry->field_0x18, rwCOMBINEPOSTCONCAT);
         field_0x4C.push_back(part);
     }
     fn_80163830();
@@ -578,19 +586,18 @@ void GadgetModelInfo::fn_80162804() {
     fn_801635D8();
     for (std::list<UnkModelPartData>::iterator it = field_0x4C.begin(); it != field_0x4C.end();
          ++it) {
-        UnkModelPartData &part = *it;
-        if (part.field_0x8 != 0) {
-            fn_8010A458()->fn_801EB550(std::string(part.field_0x8));
+        if (it->field_0x8 != 0) {
+            fn_8010A458()->fn_801EB550(std::string(it->field_0x8));
         }
-        if (part.field_0x0 != 0) {
-            fn_80456C54(part.field_0x0, fn_80164064, 0);
-            RpWorld *world = fn_8046256C(part.field_0x0);
+        if (it->field_0x0 != 0) {
+            fn_80456C54(it->field_0x0, fn_80164064, 0);
+            RpWorld *world = fn_8046256C(it->field_0x0);
             if (world != 0) {
-                fn_804623EC(world, part.field_0x0);
+                fn_804623EC(world, it->field_0x0);
             }
-            fn_80457468(part.field_0x0);
+            fn_80457468(it->field_0x0);
         }
-        part.fn_80162944();
+        it->fn_80162944();
     }
     field_0x4C.clear();
     field_0x3C.Reset(2);
@@ -640,7 +647,8 @@ void GadgetModelInfo::fn_80162644() {
 int GadgetModelInfo::fn_801625D8(int arg0, bool arg1) {
     if (arg0 < 0) {
         arg0 = field_0x2C - 1;
-    } else if (arg0 > field_0x2C - 1) {
+    }
+    if (arg0 > field_0x2C - 1) {
         arg0 = 0;
     }
     fn_80162804();
@@ -705,7 +713,7 @@ UnkModelAtomicState *GadgetModelInfo::fn_80162298(int arg0) {
     for (std::list<UnkModelPartData>::iterator it = field_0x4C.begin(); it != field_0x4C.end();
          ++it) {
         UnkModelAtomicState *state = it->field_0x1C;
-        bool found = state->entry != 0 ? state->entry->id == arg0 : false;
+        bool found = state->entry != 0 ? arg0 == state->entry->id : false;
         if (found) {
             return state;
         }
@@ -1156,11 +1164,11 @@ void GadgetModelInfo::fn_801607A8(const char *name) {
     }
 }
 
-/* Clears a motion record and deletes its frame counter (name inferred). Matching workaround: the
- * original calls the list iterator's operator* out of line here, which happens when the record is
- * passed through an inline function; written inline in the loop, the dereference is inlined.
- * fn_80160670 shows the same out-of-line call. Revisit if an out-of-line copy of this helper or a
- * member with this body turns up. */
+/* Clears a motion record and deletes the object that updates its frames, Unk80015A7C (name
+ * inferred). Matching workaround: the original calls the list iterator's operator* out of line
+ * here, which happens when the record is passed through an inline function; written inline in the
+ * loop, the dereference is inlined. fn_80160670 shows the same out-of-line call. Revisit if an
+ * out-of-line copy of this helper or a member with this body turns up. */
 static inline void releaseMotion(UnkModelMotionData &motion) {
     motion.field_0x0 = 0;
     if (motion.field_0xC != 0) {
@@ -1279,7 +1287,7 @@ bool GadgetModelInfo::fn_80160040(int arg0) {
     if (!control.expired()) {
         boost::shared_ptr<_stMtnPlayWork> locked = control.lock();
         if (locked.get() != 0) {
-            return stMtnControlWorkFlag(locked.get(), 0, 3, 1) != 0;
+            return stMtnControlWorkFlag(locked.get(), 0, 3, 1);
         }
     }
     return false;
@@ -1367,10 +1375,6 @@ int fn_8015FF44(GadgetModelInfo *model) {
     return 0;
 }
 
-/* Not matching (this and fn_8015FD10): the original calls the part iterator's operator* out of
- * line for the colour state access and keeps the iterator on the stack, where this source inlines
- * it; the same out-of-line call appears where a dereferenced part is passed to an inline function
- * (fn_80163830, fn_801604FC), but no such function is known here. */
 /* Starts or updates a fade (flag 6): on the first call the parts leave their worlds and move into
  * world 10, then every part with a colour state gets bit 1 of its flags and the alpha
  * 255 * fraction (truncated as an int, then stored in the alpha byte). */
@@ -1382,8 +1386,8 @@ void fn_8015FDD8(GadgetModelInfo *model, float fraction) {
         for (std::list<UnkModelPartData>::iterator it = model->field_0x4C.begin();
              it != model->field_0x4C.end(); ++it) {
             if (it->field_0x1C != 0) {
-                (*it).field_0x1C->field_0xC[0] = alpha;
-                (*it).field_0x1C->flags.Set(1);
+                (*it).field_0x1C->SetAlpha(alpha);
+                (*it).field_0x1C->EnableAlpha();
             }
         }
         model->field_0x3C.Set(6);
@@ -1392,7 +1396,7 @@ void fn_8015FDD8(GadgetModelInfo *model, float fraction) {
         for (std::list<UnkModelPartData>::iterator it = model->field_0x4C.begin();
              it != model->field_0x4C.end(); ++it) {
             if (it->field_0x1C != 0) {
-                (*it).field_0x1C->field_0xC[0] = alpha;
+                (*it).field_0x1C->SetAlpha(alpha);
             }
         }
     }
@@ -1405,7 +1409,7 @@ void fn_8015FD10(GadgetModelInfo *model) {
         for (std::list<UnkModelPartData>::iterator it = model->field_0x4C.begin();
              it != model->field_0x4C.end(); ++it) {
             if (it->field_0x1C != 0) {
-                (*it).field_0x1C->flags.Reset(1);
+                (*it).field_0x1C->DisableAlpha();
             }
         }
         model->fn_801635D8();
