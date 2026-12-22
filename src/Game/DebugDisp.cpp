@@ -4,16 +4,14 @@
  * FrameRotationAxes.h are in the original .rodata (0x805058FC, USA (GUPE8P)), so the file
  * includes it although nothing here rotates a frame.
  * Not matching:
- * - in the original .rodata, 0x1C zero bytes (0x805058E0) come first and the string "Memory
- *   allocation failure" (0x805059E4) last. In no region does code read either: LoadModels uses the
- *   section start only as the base of its string offsets, and nothing addresses the string. The
- *   zero bytes are not reproduced, as in DebugDispCapsule.cpp (no kept code shows what they belong
- *   to). The string is the failure message of the allocator in <memory>; which function brought
- *   it here is unknown (probably a copy of the void-pointer list's insert, which <list> only
- *   declares; ElecSecurityCodeGenerator.cpp, which also uses the void-pointer list, has no copy of
- *   the string). So LoadModels' six string loads (0x802E0F60, USA) read offsets 0x1C lower than
- *   the original's, with the same registers and strings; they are the only differing words of the
- *   functions the original object has, and this .rodata is 0xE8 bytes against 0x120;
+ * - the original .rodata starts with 0x1C zero bytes (0x805058E0) that no code reads in any region:
+ *   LoadModels uses the section start only as the base of its string offsets. They are not
+ *   reproduced, as in DebugDispCapsule.cpp (no kept code shows what they belong to). The rest of
+ *   the section is the same, so LoadModels' six string loads (0x802E0F60, USA) read offsets 0x1C
+ *   lower than the original's, with the same registers and strings; they are the only differing
+ *   words of the functions the original object has, and this .rodata is 0x102 bytes against 0x120
+ *   (two are padding). Its last string, "Memory allocation failure" (0x805059E4), belongs to the
+ *   void-pointer list's insert (see <list>), whose copy the executable takes from another object;
  * - in the original .text the two push_front copies (0x802E0A34 and 0x802E0A54) come first, before
  *   fn_802E0AA0, where this build places them after it. The compiler emits a template copy right
  *   after the last-defined function that uses it, so the original file probably defined a later
@@ -28,8 +26,7 @@
  * - .sdata2 is 0x1C writable bytes against 0x10 read-only ones: the two doubles of <cmath>'s
  *   sqrtf come first, so "Task" and 0.0f are at 0x10 and 0x18 instead of 0 and 8;
  * - .sbss2 has 4 bytes that the original does not have.
- * Revisit when a kept reader of the zero bytes, the source of the string or the removed function
- * is found. */
+ * Revisit when a kept reader of the zero bytes or the removed function is found. */
 #include "Game/DebugDisp.h"
 #include "Game/DebugDispBase.h"
 #include "Game/DebugDispBox.h"
