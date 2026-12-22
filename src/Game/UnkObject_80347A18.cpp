@@ -26,9 +26,6 @@
 #include "boost/weak_ptr.hpp"
 #include "rw/rpworld.h"
 
-/* The largest share of the remaining turn that the aim callback takes in one frame (name
- * inferred). */
-static float s_maxTurnStep = 0.5f;
 /* The aim's turn rate, 300 degrees per second in radians (name inferred). */
 static float s_turnRate = DegreesToRadians(300.0f);
 
@@ -200,8 +197,8 @@ static void fn_80348388(_stMtnCallbackParam *data) {
     barrel->m_direction = barrel->m_matrix.TransformDirection(Vector3(0.0f, 0.0f, -1.0f));
 }
 
-/* Motion callback of the turret bone (0x66): turns m_forward towards the target direction by at
- * most s_turnRate per second (and at most s_maxTurnStep of the remaining angle), then yaws and
+/* Motion callback of the turret bone (0x66): turns m_forward towards the target direction, by at
+ * most s_turnRate per second and at most half of the remaining angle per call, then yaws and
  * pitches the bone to it. */
 static void fn_803481C0(_stMtnCallbackParam *data) {
     UnkObject_80348180 *aim = static_cast<UnkObject_80348180 *>(data->argument);
@@ -216,7 +213,7 @@ static void fn_803481C0(_stMtnCallbackParam *data) {
     Vector3 local = matrix.Inverse().TransformDirection(aim->m_target);
     float angle = fn_80015D68(Dot(aim->m_forward, local));
     if (!fn_8000A950(angle)) {
-        float step = Min(s_turnRate * aim->m_dt / angle, s_maxTurnStep);
+        float step = Min(s_turnRate * aim->m_dt / angle, 0.5f);
         Vector3 axis = Cross(aim->m_forward, local).Normalized();
         Matrix34 rotation = fn_8040FD8C(axis, step * angle);
         aim->m_forward = rotation * aim->m_forward;

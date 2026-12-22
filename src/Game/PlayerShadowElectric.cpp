@@ -8,16 +8,6 @@
 #include "Game/PlayerMotion.h"
 #include "boost/weak_ptr.hpp"
 
-/* The bounds of the effect's fade value (names inferred).
- *
- * Matching workaround: explicit_zero_data keeps the zero lower bound in .sdata, where the original
- * has it (after the upper bound); without it the variable is emitted in .sbss. Revisit when the
- * original declaration is found. */
-static float s_maxIntensity = 1.0f;
-#pragma explicit_zero_data on
-static float s_minIntensity = 0.0f;
-#pragma explicit_zero_data reset
-
 namespace Player {
 namespace Shadow {
 
@@ -91,7 +81,7 @@ bool UnkElectricObject_8028DDC0::fn_8028DC64(float dt) {
         break;
     case 1:
         m_intensity += dt / 0.3f;
-        m_intensity = Min(m_intensity, s_maxIntensity);
+        m_intensity = Min(m_intensity, 1.0f);
         break;
     case 2:
         return fn_8028DBE4(dt);
@@ -103,7 +93,7 @@ bool UnkElectricObject_8028DDC0::fn_8028DC64(float dt) {
 
 bool UnkElectricObject_8028DDC0::fn_8028DBE4(float dt) {
     m_intensity -= dt / 0.3f;
-    m_intensity = Max(m_intensity, s_minIntensity);
+    m_intensity = Max(m_intensity, 0.0f);
     if (m_effect.expired() && m_intensity <= 0.0f) {
         return false;
     }

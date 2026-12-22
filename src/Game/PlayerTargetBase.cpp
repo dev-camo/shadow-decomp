@@ -14,7 +14,6 @@
 static const float s_homingRange = MetersToUnits(15.0f);
 static const float s_maxLeanAngle = DegreesToRadians(40.0f);
 static const float s_leanRate = DegreesToRadians(200.0f);
-static float s_one = 1.0f;
 
 namespace Player {
 
@@ -49,7 +48,7 @@ void PlayerTargetBase::UnkSlot1() {
     if (fn_8006CD78(m_owner->field_0xA8.field_0x0, 0x42) &&
         fn_8006CD78(m_owner->field_0xA8.field_0x0, 0x1B)) {
         float speed = m_owner->field_0xB8.Length();
-        targetAngle = s_maxLeanAngle * Min(speed, s_one);
+        targetAngle = s_maxLeanAngle * Min(speed, 1.0f);
         switch (fn_80093C60(m_owner, &m_owner->field_0xB8)) {
         case 1:
             targetAngle = -targetAngle;
