@@ -25,10 +25,10 @@ CameraModeFixLook::~CameraModeFixLook() {}
  * point is the vector at 0x0 of the object that fn_801C0B98 returns for the index at 0xA0 plus
  * that object's vector at 0x30 times field_0xB0; the start point is the target point plus
  * field_0xAC times the unit direction from the end point to the target point. When the target
- * point is less than 1e-6 from the end point, fn_8040CE74 sets the direction to the zero vector
- * and the start point is the target point (for a finite field_0xAC). Then passes the object's
- * vector at 0x30 to fn_8000ACE4 and, when the shared pointer to the collision process is not
- * null, runs the process with the target point and the object's vector at 0x0. */
+ * point is less than 1e-6 from the end point, Vector3::Normalize sets the direction to the zero
+ * vector and the start point is the target point (for a finite field_0xAC). Then passes the
+ * object's vector at 0x30 to fn_8000ACE4 and, when the shared pointer to the collision process is
+ * not null, runs the process with the target point and the object's vector at 0x0. */
 void CameraModeFixLook::UnkSlot1(SonicteamUSA::System::Camera::CameraRequest *, float) {
     SetPoints(m_points.m_start, fn_8000B37C(&m_params));
 

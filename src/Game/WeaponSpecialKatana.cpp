@@ -100,7 +100,7 @@ class Katana : public Weapon::WeaponStickBase {
     void UpdateLine();
     /* Passes bullet parameters to fn_80051C34 with field_0x14 (the weapon type) as the bullet
      * kind. fn_80069540 builds them from a matrix at the owner's position, rotated by the owner's
-     * rotation in the owner's rotation order and then turned half a turn by fn_8040B848. The
+     * rotation in the owner's rotation order and then turned half a turn by Matrix34::RotateY. The
      * locked owner is not tested for null. */
     void RequestBullet();
 

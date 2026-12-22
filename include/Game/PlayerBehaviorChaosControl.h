@@ -46,7 +46,7 @@ class ChaosControl : public Behavior {
      * fn_8007939C(m_player.get(), true) and fn_802039E0(&lbl_8057D6A0.field_0xA8, true), plays
      * motion 0x25 (blend 0.0f), installs fn_8007BA24 bound to a raw this pointer as
      * m_player->field_0x74 (fn_802EB454() must clear it before ChaosControl is destroyed), zeros
-     * m_player->field_0x18 via fn_8040CE60, zeros m_speed and m_timer, and enters state 4 (with
+     * m_player->field_0x18 via Vector3::Clear, zeros m_speed and m_timer, and enters state 4 (with
      * fn_801D3888(2)) when m_flags bit 3 is set or configures m_handle via fn_800ABAA4(true) and
      * enters state 0 (with fn_801D3888(1)) otherwise. Also calls fn_800A2D7C(field_0x23C, 1) and
      * fn_80078F2C(m_player.get(), field_0x54, true). m_player and referenced sub-tasks must be

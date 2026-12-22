@@ -1,4 +1,5 @@
-/* The functions of the matrix stack (the original file name is unknown), in reverse address order. */
+/* The functions of the matrix stack (the original file name is unknown). Definitions are in
+ * reverse address order, because deferred inlining emits the last one first. */
 #include "Game/MatrixStack.h"
 
 MatrixStack::MatrixStack(int count) : capacity(count), top(0) {

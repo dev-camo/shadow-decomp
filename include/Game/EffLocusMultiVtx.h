@@ -24,14 +24,14 @@ class EffLocusMultiVtx : public Task {
      * (transformed by matrix when it is not null) and keeps the last capacity - 1 samples; while
      * the flag is set, updates only redraw the samples already kept. The object at 0x28 keeps the
      * points and matrix addresses (0x802DF10C, 0x802DF114) and reads both on each such update while
-     * the points pointer is set (0x802DEF00-0x802DEF40, matrix passed to fn_8040B67C), so they must
-     * stay valid until fn_802DE9DC clears that pointer; fn_802DE9DC does not clear the matrix
-     * pointer. Neither count is checked: adding samples needs a positive capacity and pointCount,
-     * and the allocations are not tested. color's first byte scales the alpha; the other three are
-     * the vertex red, green and blue. The weapons pass a capacity of 10, their own points (two, or
-     * seven for Weapon::BlackSword) and no matrix. points and matrix are pointers (null-checked at
-     * 0x802DEF04 and 0x802DEF14); their const qualifiers, and the const and reference spelling of
-     * color, are inferred. */
+     * the points pointer is set (0x802DEF00-0x802DEF40, matrix passed to Matrix34::TransformPoint),
+     * so they must stay valid until fn_802DE9DC clears that pointer; fn_802DE9DC does not clear the
+     * matrix pointer. Neither count is checked: adding samples needs a positive capacity and
+     * pointCount, and the allocations are not tested. color's first byte scales the alpha; the
+     * other three are the vertex red, green and blue. The weapons pass a capacity of 10, their own
+     * points (two, or seven for Weapon::BlackSword) and no matrix. points and matrix are pointers
+     * (null-checked at 0x802DEF04 and 0x802DEF14); their const qualifiers, and the const and
+     * reference spelling of color, are inferred. */
     EffLocusMultiVtx(int capacity, int pointCount, const Vector3 *points, const Matrix34 *matrix,
                      const UnkDebugColor_802E0E84 &color);
     virtual ~EffLocusMultiVtx();

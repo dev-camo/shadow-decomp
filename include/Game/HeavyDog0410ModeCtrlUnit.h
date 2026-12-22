@@ -204,9 +204,9 @@ class HeavyDog0410ModeCtrlUnit_ATK_MINE : public HeavyDog0410CtrlUnit {
          * of the motion's node 4500; arg3 is minePoint, the point field_0x1DC from node 4010's
          * translation towards field_0x194; arg2 is mineVector, the horizontal direction from
          * node 4010 towards field_0x194 scaled by field_0x1E0, with field_0x1E4 as its y, plus
-         * field_0x11C. fn_8040CEE8 gives the zero vector for a difference shorter than 1e-6, so
-         * minePoint is then node 4010's translation and mineVector has no horizontal part before
-         * field_0x11C is added. */
+         * field_0x11C. Vector3::Normalized gives the zero vector for a difference shorter than
+         * 1e-6, so minePoint is then node 4010's translation and mineVector has no horizontal part
+         * before field_0x11C is added. */
         Matrix34 matrix;
         MotionTransform *transform = fn_80415E70(m_heavyDog0410Param->field_0x3C, 4500);
         fn_80016370(&matrix, &transform->matrix);

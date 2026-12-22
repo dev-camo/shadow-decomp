@@ -1,8 +1,8 @@
-/* The functions of the three-component vector (the original file name is unknown). Definitions are in
- * reverse address order, because deferred inlining emits the last one first. */
-#include <cmath>
-
+/* The functions of the three-component vector (the original file name is unknown). Definitions are
+ * in reverse address order, because deferred inlining emits the last one first. */
 #include "Game/Vector3.h"
+
+#include <cmath>
 
 Vector3 lbl_805E07A0(0.0f, 0.0f, 0.0f);
 

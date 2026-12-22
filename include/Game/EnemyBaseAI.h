@@ -66,9 +66,9 @@ struct Unk8019F85C {
     float fn_8019F710();
     /* Sets the byte at 0x8 and stores the vector in field_0xC and the length of its x and z
      * components in field_0x18. When that length is above 0.1, also stores fn_8019B184 of the
-     * vector and of its negation (fn_80016284) in field_0x1C and field_0x20 and
-     * std::atan2 of its negated x and z in field_0x24; otherwise 0, pi (lbl_805FAD38) and the y
-     * angle of the enemy's fn_8017C684 (0x8019F74C). */
+     * vector and of its negation in field_0x1C and field_0x20 and std::atan2 of its negated x and
+     * z in field_0x24; otherwise 0, pi (lbl_805FAD38) and the y angle of the enemy's fn_8017C684
+     * (0x8019F74C). */
     void fn_8019F74C();
 
     /* 0x00 */ Enemy *field_0x0;

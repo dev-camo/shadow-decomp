@@ -231,8 +231,8 @@ MotionTransform *fn_80415E70(_stMtnPlayWork *control, unsigned int nodeId) {
 
 /* Updates a control (behaviour inferred): clears bits 16 to 23 of its flags, steps each listed
  * player (the list ends at -1), and then runs the six update functions for the whole control. All
- * of it happens on a matrix pushed onto the matrix stack and set to the identity by fn_8040B6F8,
- * which is popped at the end. */
+ * of it happens on a matrix pushed onto the matrix stack and set to the identity by
+ * Matrix34::SetIdentity, which is popped at the end. */
 void fn_80415EA4(_stMtnPlayWork *control) {
     // Matching workaround: declaring player in the loop changes ten words. Declaring it
     // before i leaves only the offset initialization. Revisit when the fragments are joined.

@@ -35,9 +35,9 @@ namespace Vehicle {
  * y, x and z by the angles, added to the position) as the camera position. Later updates move
  * the camera position 2.5% of the way towards the target point, then put it back at the offset's
  * length from the position along the resulting direction; when that direction is shorter than
- * 1e-6, fn_8040CEE8 returns the zero vector and the camera position becomes the position itself.
- * The update then passes the camera position and the position to the mode (SetPoints) and, only
- * when m_collision holds a process, runs that process after SetPoints. */
+ * 1e-6, Vector3::Normalized returns the zero vector and the camera position becomes the position
+ * itself. The update then passes the camera position and the position to the mode (SetPoints) and,
+ * only when m_collision holds a process, runs that process after SetPoints. */
 class TVehicleCamera {
   public:
     /* position and rotation are borrowed and read on every update without a check: they must

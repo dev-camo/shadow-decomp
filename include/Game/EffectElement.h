@@ -128,7 +128,7 @@ boost::weak_ptr<Effect::System::EffectElement> fn_80168B38(const Vector3 *positi
                                                            const UnkRotation3 *rotation, int id);
 /* These helpers write the base transform (names remain unknown). The const reference of
  * fn_80425D94 is inferred from fn_8030536C: the vector it passes (0x80305448, USA (GUPE8P)) is at
- * r1+0x30, below the vector fn_80016284 returned at r1+0x3C. A temporary constructed in the call
+ * r1+0x30, below the result of the negation at r1+0x3C. A temporary constructed in the call
  * gets that slot and a named local the slot above it (both measured). A pointer parameter cannot
  * take the temporary, and fn_80425C34 passes the stored rotation without a copy, which a by-value
  * parameter would make. The const reference of fn_80425E68 is inferred from BKTank::SetBKTank's

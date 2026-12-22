@@ -15,7 +15,7 @@ using Sonicteam::System::CreateStatic;
 using Sonicteam::System::Singleton;
 
 /* Removes the stored handle equal to this one when this one has an owner (nothing is removed when
- * none is equal), then clears every field but the position copy, which fn_8040CE60 resets. */
+ * none is equal), then clears every field but the position copy, which Vector3::Clear resets. */
 void UnkSoundHandle_801D3DC8::fn_801D455C() {
     if (field_0x0) {
         Singleton<UnkSoundList_801D3CC8, CreateStatic<UnkSoundList_801D3CC8> >::Instance()

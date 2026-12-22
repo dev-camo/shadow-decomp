@@ -61,9 +61,9 @@ class VacuumObject {
     /* Returns the object's matrix through fn_80237F10: while the weak pointer at 0x4 of the
      * object at 0x4 has not expired, the matrix that the pointee's virtual function at vtable
      * offset 0x44 returns; otherwise, while the object's weak_ptr<CharInfo> at 0xC has not
-     * expired, a matrix built from that character info (fn_8040B034, fn_8040FFBC); when both have
-     * expired it returns without writing the result (0x80237F90). The return type is inferred
-     * from the constructor, which copies the result with fn_8040C148. */
+     * expired, a matrix built from that character info (Matrix34::Translation, fn_8040FFBC); when
+     * both have expired it returns without writing the result (0x80237F90). The return type is
+     * inferred from the constructor, which copies the result with Matrix34::Copy. */
     virtual Matrix34 fn_80237EE4();
 
     /* Returns what fn_8023851C returns for the object at 0x4 (the type is inferred from

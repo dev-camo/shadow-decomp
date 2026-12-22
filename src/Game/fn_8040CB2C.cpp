@@ -1,6 +1,6 @@
-/* A random number generator with four words of state (behaviour inferred; the original name and file
- * name are unknown). Definitions are in reverse address order, because deferred inlining emits the
- * last one first. */
+/* A random number generator with four words of state (behaviour inferred; the original name and
+ * file name are unknown). Definitions are in reverse address order, because deferred inlining emits
+ * the last one first. */
 #include "Game/fn_8040CB58.h"
 
 float Unk8040CB2C::fn_8040CB58() {

@@ -381,7 +381,7 @@ void EggLastMech::fn_802FBDE4() {
 /* Locks the owner (m_owner) of the attack object that param.field_0x0 locks to (that lock is used
  * without a test). When the owner still exists, sets param.field_0x30 to 1 if field_0x114 > 0 and
  * the owner's field_0x5C is 1, and stores param.field_0x18 minus the owner's position in
- * param.field_0x34; otherwise zeroes param.field_0x34 (fn_8040CE60). */
+ * param.field_0x34; otherwise zeroes param.field_0x34 (Vector3::Clear). */
 void EggLastMech::fn_802FBA28(AttackCallbackParam &param) {
     boost::shared_ptr<CharInfo> owner = param.field_0x0.lock()->m_owner.lock();
     if (owner) {
@@ -404,7 +404,7 @@ void EggLastMech::fn_802FBA24(AttackCallbackParam &param) {}
  * param.field_0x18 and the angles of param.field_0x40 (fn_8003B9E8) to fn_801D2AFC; for any other
  * value it sets param.field_0x54 to 5. field_0xFC is used without a test. */
 void EggLastMech::fn_802FB8DC(AttackCallbackParam &param) {
-    /* Read before the call: the original loads param.field_0x14 before fn_8040CE38. */
+    /* Read before the call: the original loads param.field_0x14 before Vector3::Scale. */
     SonicteamUSA::System::Range::RangeBase *part = param.field_0x14;
     field_0x18 *= 0.5f;
     if (!param.field_0x0.expired() && (param.field_0x0.lock()->field_0x40 & 0xA10)) {

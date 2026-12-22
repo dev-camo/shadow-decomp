@@ -99,7 +99,7 @@ class CityGadget : public Gadget {
      * attaches the character info. Other states: nothing. */
     void SetupModel();
     /* Places the model at the character info's position, turned about the y, x and z axes by
-     * the character info's rotation and scaled by ScaleX, ScaleY and ScaleZ (fn_8040B790). */
+     * the character info's rotation and scaled by ScaleX, ScaleY and ScaleZ (Matrix34::Scale). */
     void UpdateModelMatrix();
     /* When the collision object that fn_80161614 returns for the type's model (STATE_INTACT) or
      * its broken model (any other state) can be locked, passes the three scale parameters to its

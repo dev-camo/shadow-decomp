@@ -74,7 +74,7 @@ class TargetSwitch : public Gadget {
     void UpdateModelMatrix();
     /* Places the character info at the owner's current position plus the offset's direction
      * scaled by half its length times 1 - cos(angle), the angle in degrees. An offset shorter
-     * than 1e-6 normalises to the zero vector (fn_8040CEE8), which leaves it at the owner's
+     * than 1e-6 normalises to the zero vector (Vector3::Normalized), which leaves it at the owner's
      * position. It also adds the owner's position to a copy of the offset, a result that it does
      * not use. */
     void UpdatePosition(float angle);

@@ -39,9 +39,9 @@ class Idle : public Behavior {
      * clear, m_player->field_0x18 has squared length < 0.0001f, and flag 2 is set (clearing flag 1
      * otherwise), and then requests behaviour 2 via fn_800A7F14(InitializeArgs(2)) when flag 2 is
      * clear, or Ground via fn_800A7F14(InitializeArgsGround(false)) when
-     * fn_8040CF2C(m_player->field_0x18) > 25.0f or flag 0x1B is set (in either case the executer
-     * can decline, leaving Idle active). m_player and m_player->field_0x22C (when a transition is
-     * requested) must be non-null (unchecked). */
+     * Vector3::LengthSquared(m_player->field_0x18) > 25.0f or flag 0x1B is set (in either case the
+     * executer can decline, leaving Idle active). m_player and m_player->field_0x22C (when a
+     * transition is requested) must be non-null (unchecked). */
     virtual void Update(float dt);
 
     /* Allocates an Idle for the player and constructs it when allocation succeeds (name

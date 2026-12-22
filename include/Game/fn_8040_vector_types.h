@@ -49,24 +49,17 @@ extern "C" {
 extern UnkRotation3 lbl_805E07B8;
 
 /* Stores sin(angle) and cos(angle) through the two pointers. The E3 2005 prototype (G9SJ8P) calls
- * sin and cos directly in fn_8040D044, so this is probably an inline helper whose out-of-line copy
+ * sin and cos directly in RotateZ, so this is probably an inline helper whose out-of-line copy
  * retail calls (inferred). */
 void fn_80031568(float *sine, float *cosine, float angle);
 /* Zeroes the vector (behaviour inferred). */
 void fn_8040E970(UnkRotation3 *vector);
 /* Sets both components to the float at USA (GUPE8P) 0x8051A4E8, 0.0f (behaviour from its body). */
 void fn_8040E988(Vector2 *vector);
-/* Matrix helpers of the segment in fn_8040B034.cpp. Their original names are unknown and their
- * descriptions are inferred from the code. */
-/* Original matrix conversion wrappers; C++ member identities are unknown. */
+/* Assign source to destination. The two for matrices have the same code. Their names are unknown;
+ * in the Xbox version they take no object, so they are not members. */
 void fn_80016370(Matrix34 *destination, const Matrix34 *source);
-/* The vector counterpart of fn_80016370: assigns source to destination through the vector's
- * assignment (0x800091D0). Its C++ member identity is unknown. */
 void fn_80016350(Vector3 *destination, const Vector3 *source);
-/* Has the same instructions as fn_80016370; the destination and source arguments are inferred
- * from its callers, which copy into an existing matrix: in USA (GUPE8P) the matrix at 0(r30) is
- * passed to fn_80015DE0 at 0x800B16FC and then reloaded as this function's destination at
- * 0x800B1708. */
 void fn_800163F4(Matrix34 *destination, const Matrix34 *source);
 /* Applies the three angles of rotation in the axis order selected by order, 0 to 2 (behaviour
  * inferred). */
@@ -99,14 +92,13 @@ float fn_8040E99C(float angle);
  * the result in a call temporary's stack slot below named locals and pass it straight to
  * Quat's copy constructor. */
 Quat fn_804102F4(const UnkRotation3 *rotation, int order);
-/* C++ code takes the quaternion by const reference (inferred): with that standard spelling,
- * fn_8040F16C passes fn_8040C3EC's by-value result straight through and compiles to the
- * original's argument order. C sees a pointer. */
+/* The const reference is inferred: with it, fn_8040F16C passes the result of Quat::Slerp straight
+ * through and compiles to the original's argument order. */
 UnkRotation3 fn_80410204(const Quat &quaternion, int order);
 /* Interpolation of the segment in fn_8040EFA4.cpp: matrices through quaternions with a linear
  * translation, rotation vectors through quaternions, positions linearly, and angles the shorter
  * way round. The matrix interpolation returns its result by value (inferred; the code is that of
- * a result pointer): GravitySignBoard copies the result into its member with fn_8040C148, and
+ * a result pointer): GravitySignBoard copies the result into its member with Matrix34::Copy, and
  * Player::Shadow::ShadowMotion copies it into a second stack matrix (USA (GUPE8P) 0x800B2018),
  * which a result temporary reproduces. */
 Matrix34 fn_8040EFA4(const Matrix34 *from, const Matrix34 *to, float t);
@@ -118,7 +110,7 @@ float fn_8040F314(float from, float to, float t);
 float fn_8000A980(float value);
 /* Returns a when it is less than b, otherwise b (behaviour from its copy; name a placeholder).
  * In USA (GUPE8P) the DOL keeps BkWingSmallAI's copy at 0x80181F18, after its first caller.
- * The calls there are arguments to AddVector and stay out of line (see AddVector). In
+ * The calls there are in the argument of Vector3's operator+= and stay out of line. In
  * CameraModeGeneral the upper limits on both screen coordinates use this function inline. */
 inline float fn_80181F18(float a, float b) {
     return a < b ? a : b;
@@ -140,9 +132,8 @@ UnkRotation3 fn_8040F5F4(const Vector3 *forward, const Vector3 *up, int order);
  * (fn_8040F7F8). */
 UnkRotation3 fn_8040F7F8(const Vector3 *direction);
 /* Stores the pitch and the yaw of a direction (behaviour inferred from its body, which takes
- * atan2 of the x and z components and corrects the quadrant). C++ takes the direction by
- * const reference (inferred). TVehicleCarMove passes the result of fn_80016284 directly.
- * C sees a pointer. */
+ * atan2 of the x and z components and corrects the quadrant). The const reference is inferred:
+ * TVehicleCarMove passes the result of a negation directly. */
 void fn_8003B9E8(const Vector3 &direction, float *pitch, float *yaw);
 /* Angle between two vectors, in radians. */
 float fn_8040F8FC(const Vector3 *a, const Vector3 *b);
@@ -158,7 +149,7 @@ Vector3 fn_8040FC78(float *fraction, const Sonicteam::System::Geometry::Line *se
 /* Returns the matrix rotated by the inverse of a rotation vector. The by-value result is inferred,
  * as for fn_8040FFBC below: Vehicle::AirSaucer::fn_801B0CD4 (USA (GUPE8P) 0x801B0D34) passes a
  * stack slot below the slots of the two matrix temporaries before it and copies it with
- * fn_8040C148 (0x801B0D40). */
+ * Matrix34::Copy (0x801B0D40). */
 Matrix34 fn_8040FEBC(const Matrix34 *matrix, const UnkRotation3 *rotation, int order);
 /* A segment helper outside fn_8040F364.cpp: the distance from point to the closest point of the
  * segment, which it also stores in closest unless that is null (the square root of fn_8003C660;
@@ -181,8 +172,8 @@ extern "C" Matrix34 fn_800635A4(const RwMatrix *matrix);
 /* The converse of fn_800635A4: returns the RenderWare matrix whose right, up, at and pos vectors
  * are the matrix's columns (behaviour inferred from its body). The by-value result and the const
  * reference are inferred; the code is that of a result pointer and a pointer parameter.
- * Game/PlayerEffect.cpp's Jet passes the product that fn_8001E044 returns, from the slot above its
- * rotation matrix, and copies the result into a frame's modelling matrix. */
+ * Game/PlayerEffect.cpp's Jet passes a product of two matrices, from the slot above its rotation
+ * matrix, and copies the result into a frame's modelling matrix. */
 extern "C" RwMatrix fn_800591F0(const Matrix34 &matrix);
 /* Builds the matrix that rotates by angle about axis. Requires non-null matrix; assumes axis is
  * unit-length (does not normalize axis) for callers expecting a rotation matrix. The const reference
@@ -191,10 +182,10 @@ extern "C" RwMatrix fn_800591F0(const Matrix34 &matrix);
  * temporary's address (USA (GUPE8P) 0x801C2414 and 0x801C2488). */
 extern "C" void fn_800498A0(Matrix34 *matrix, const Vector3 &axis, float angle);
 
-/* Returns the matrix's translation, read element by element with fn_8040C168 (behaviour from its
+/* Returns the matrix's translation, read element by element with Matrix34::At (behaviour from its
  * body; the by-value result is inferred: the HEALING_UNIT gadget's unit takes the destination's
  * address before the call and assigns the result to it). The const reference is inferred (the code
- * is that of a pointer parameter): ThrowBombImpl's fn_8020C194 passes fn_8040B8FC's by-value
+ * is that of a pointer parameter): ThrowBombImpl's fn_8020C194 passes Matrix34::Product's by-value
  * product straight from sp+0x30 (USA (GUPE8P) 0x8020C454), below fn_800635A4's temporary at
  * sp+0x60. */
 extern "C" Vector3 fn_800496F8(const Matrix34 &matrix);
@@ -213,16 +204,15 @@ extern "C" UnkRotation3 fn_8040F364(const Vector3 &forward, const Vector3 &up);
 
 /* Pitch and yaw of a direction (see fn_8040F760 above). The reference is inferred (the code is
  * that of a pointer parameter): six of the seven calls pass a temporary built just before the
- * call, five the vector that fn_80016284 returns and one a copy of fn_8040B67C's result, and load
- * the result slot's address into r3 before the temporary's into r4 (USA (GUPE8P) calls at
- * 0x80087624, 0x800A4128, 0x801ACCEC, 0x801B07A4, 0x802F1D5C and 0x8030542C); the seventh
- * (0x800AC5AC) passes a member. */
+ * call, five a negated vector and one a copy of a transformed point, and load the result slot's
+ * address into r3 before the temporary's into r4 (USA (GUPE8P) calls at 0x80087624, 0x800A4128,
+ * 0x801ACCEC, 0x801B07A4, 0x802F1D5C and 0x8030542C); the seventh (0x800AC5AC) passes a member. */
 extern "C" Vector2 fn_8040F664(const Vector3 &direction);
 /* Pitch and yaw of a direction by the other convention (see above). The reference is inferred
  * (the code is that of a pointer parameter): the laser bullet's Update (USA (GUPE8P) 0x80220DC4)
- * and fn_8005A228 (0x8005A290) pass the vector that fn_80016284 returns in place, its temporary
- * in the slot below the expression's result as for an argument bound to a reference; a named
- * vector passed by address takes the slots the other way round (measured on the laser bullet). */
+ * and fn_8005A228 (0x8005A290) pass a negated vector in place, its temporary in the slot below the
+ * expression's result as for an argument bound to a reference; a named vector passed by address
+ * takes the slots the other way round (measured on the laser bullet). */
 extern "C" Vector2 fn_8040F760(const Vector3 &direction);
 
 /* The rotation vector (angles.x, angles.y, 0): pitch and yaw with a zero roll (behaviour from its
@@ -235,7 +225,7 @@ extern "C" inline UnkRotation3 fn_800576CC(const Vector2 &angles) {
 /* Splits vector into its part along onto (parallel) and the remainder (perpendicular); either
  * output may be null. onto is assumed to be of unit length; it is not normalised. The const
  * references are inferred (neither is null-checked, and VacuumEgg::Update at USA 0x80277AC0
- * passes fn_8040B618's temporary directly as onto). */
+ * passes Matrix34::TransformDirection's temporary directly as onto). */
 extern "C" void fn_8040F990(Vector3 *parallel, Vector3 *perpendicular, const Vector3 &vector,
                             const Vector3 &onto);
 
@@ -294,19 +284,20 @@ extern "C" float fn_8003BC14(const Sonicteam::System::Geometry::Line *a,
  * copy the result into a matrix or use it directly. The by-value boundary keeps Aim's argument
  * calls out of line: USA (GUPE8P) 0x8031D320 and 0x8031D338, Japan (GUPJ8P) 0x8031D8D0,
  * and PAL (GUPP8P) 0x8031E978. A plain output-pointer call expands them. The axis is a const
- * reference (inferred): Vehicle::AirSaucer's turn helper passes the temporary that fn_8040CEE8
- * returns straight to it (USA (GUPE8P) 0x801B2A7C). */
+ * reference (inferred): Vehicle::AirSaucer's turn helper passes the temporary that
+ * Vector3::Normalized returns straight to it (USA (GUPE8P) 0x801B2A7C). */
 extern "C" Matrix34 fn_8040FD8C(const Vector3 &axis, float angle);
 
 /* Returns the matrix rotated by a rotation vector in the given rotation order. The by-value
  * result and const reference on matrix are inferred (the body passes matrix directly to
- * fn_8040C148 without a null check, and Vehicle::BirdBase::AirBolt::fn_802CC464 at USA 0x802CC4BC
- * passes fn_8040B034's temporary directly as matrix). In USA (GUPE8P) 12 of its 13 call sites
- * pass a stack slot for the result and copy it with fn_8040C148 right after the call, for example
- * Weapon::ChaosSpear::ChaosSpear's UpdateMatrix at 0x802F0B30 and 0x802F0B3C; the thirteenth
- * (0x80237FDC) passes on the result pointer it was given. In UpdateMatrix and in Katana's
- * RequestBullet (0x80275E50) the slot lies below the slot of fn_8040B034's result from the
- * statement before, which is where this compiler puts the temporary of a later statement. */
+ * Matrix34::Copy without a null check, and Vehicle::BirdBase::AirBolt::fn_802CC464 at USA
+ * 0x802CC4BC passes Matrix34::Translation's temporary directly as matrix). In USA (GUPE8P) 12 of
+ * its 13 call sites pass a stack slot for the result and copy it with Matrix34::Copy right after
+ * the call, for example Weapon::ChaosSpear::ChaosSpear's UpdateMatrix at 0x802F0B30 and 0x802F0B3C;
+ * the thirteenth (0x80237FDC) passes on the result pointer it was given. In UpdateMatrix and in
+ * Katana's RequestBullet (0x80275E50) the slot lies below the slot of Matrix34::Translation's
+ * result from the statement before, which is where this compiler puts the temporary of a later
+ * statement. */
 extern "C" Matrix34 fn_8040FFBC(const Matrix34 &matrix, const UnkRotation3 *rotation, int order);
 
 /* Writes the translation column of the matrix from a vector (see fn_8040FAA0 above). The const

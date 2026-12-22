@@ -85,12 +85,12 @@ class SetEscapePlane : public PathObject {
     virtual void Initialize();
     virtual void UnkSlot3();
     /* When there is a second model, passes it a matrix built from the identity, translated by
-     * the character info's position and by the negated s_modelOffset (fn_8040B59C) and turned by
-     * the character info's y angle (fn_8040B848); when there is a first model, passes it the same
-     * matrix without the offset. For each frame pointer that is not null, moves the matching
-     * target (the target pointer is not tested) to the position of the frame's local-to-world
-     * matrix. Moves field_0x24, when the pointer is not null, to the character info's position
-     * with s_objectHeight added to y. */
+     * the character info's position and by the negated s_modelOffset (Matrix34::Translate) and
+     * turned by the character info's y angle (Matrix34::RotateY); when there is a first model,
+     * passes it the same matrix without the offset. For each frame pointer that is not null, moves
+     * the matching target (the target pointer is not tested) to the position of the frame's
+     * local-to-world matrix. Moves field_0x24, when the pointer is not null, to the character
+     * info's position with s_objectHeight added to y. */
     virtual void UpdateModelMatrix();
     /* Whether FLAG_FINISHED is set. */
     virtual bool IsFinished();

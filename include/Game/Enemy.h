@@ -196,7 +196,7 @@ Vector3 fn_8019AADC(Enemy *enemy, const Vector3 *center, float range);
  * returns whether it locks to a non-null pointer whose m_position m_boundary.fn_801A68C0 accepts
  * (behaviour from its body). */
 bool fn_8019AF04(Enemy *enemy);
-/* Stores in out field_0x48 plus (0, 0, length) turned by a random angle (fn_8040D0AC), where
+/* Stores in out field_0x48 plus (0, 0, length) turned by a random angle (RotateY), where
  * length is random up to range when range is above 0 and below fn_8018346C's value, and up to
  * that value otherwise (behaviour from its body). */
 void fn_8019B000(const Enemy *enemy, Vector3 *out, float range);
@@ -209,14 +209,13 @@ void fn_8019B0B0(Enemy *enemy, const Vector3 *direction);
  * the matrix that fn_8001E070 builds from it in order 2 (behaviour from its body). */
 void fn_8019B0F8(Enemy *enemy, const UnkRotation3 *rotation);
 /* Returns std::atan2 of direction's x and z (behaviour from its body). The reference is inferred:
- * EnemyStatusCommon::fn_801A8020 passes the address of fn_80016284's result directly, without a
- * copy. */
+ * EnemyStatusCommon::fn_801A8020 passes the result of a negation directly, without a copy. */
 float fn_8019B1D8(Enemy *enemy, const Vector3 &direction);
 /* The y angle of fn_8017C684 minus the angle that fn_8019B1D8 gives for direction (std::atan2 of
  * its x and z), wrapped by fn_8040E99C (behaviour from its body). */
 float fn_8019B184(Enemy *enemy, const Vector3 *direction);
-/* Returns the squared length (fn_8040CF2C) of the enemy's position (fn_8017C690) minus point
- * (behaviour from its body). */
+/* Returns the squared length (Vector3::LengthSquared) of the enemy's position (fn_8017C690) minus
+ * point (behaviour from its body). */
 float fn_8019B200(Enemy *enemy, const Vector3 *point);
 /* Returns the distance from the enemy's position (fn_8017C690) to point (behaviour from its
  * body). */

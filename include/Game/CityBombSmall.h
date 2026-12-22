@@ -36,7 +36,7 @@ class CityBombSmall : public Gadget {
     virtual ~CityBombSmall();
     /* STATE_WAITING: when lbl_8057D6A0's word at 0xAC is 8 and fn_801DCB14 returns an entry for
      * 0x91, and that entry's character info locks to a non-null pointer, sets FLAG_TRIGGERED when
-     * the length of the character info's position minus that one's (fn_8040CF50) is below
+     * the length of the character info's position minus that one's (Vector3::Length) is below
      * m_range. Then it makes the same test with the character info nearest to the position
      * (fn_800A8A7C), when that one locks to a non-null pointer. When FLAG_TRIGGERED is set (by
      * these tests or by OnAttack), it passes 2 to the part target's fn_80167180, plays sound

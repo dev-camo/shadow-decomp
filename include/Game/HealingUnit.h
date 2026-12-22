@@ -173,7 +173,7 @@ class HealingUnit : public GadgetPickup::PickupBase {
      * of m_previousPosition, the movement since it, m_sweepFlags and 10 to fn_801BFC28; when the
      * result is true, moves m_charInfo to that copy, sets its velocity to the movement divided by
      * dt and enters STATE_BURST. Then stores m_charInfo's position in m_previousPosition and resets
-     * its acceleration with fn_8040CE60. */
+     * its acceleration with Vector3::Clear. */
     void UpdateMotion(float dt);
     /* Moves m_charInfo to the grab matrix's translation, places the model with the grab matrix
      * (without testing the model pointer) and copies m_charInfo's position and rotation to the
@@ -187,7 +187,7 @@ class HealingUnit : public GadgetPickup::PickupBase {
      *   clears bit 0 of m_charInfo's target flags, calls the model's fn_80161230(0, -1), enters
      *   STATE_PICKED and sets FLAG_PICKED and FLAG_MOVING.
      * - ThrowCommand (0x13) and CastCommand (0x12), in STATE_HELD: copy the command's vector to
-     *   field_0x90, set field_0x8C to -320, reset m_charInfo's acceleration with fn_8040CE60 and
+     *   field_0x90, set field_0x8C to -320, reset m_charInfo's acceleration with Vector3::Clear and
      *   set its velocity to the grab matrix's rotation applied to (0, 100, -80) for a throw or
      *   (0, 100, 0) for a cast; a throw also sets m_charInfo's rotation from the grab matrix
      *   (fn_800494F8) before the velocity. Both enter STATE_FLYING and set FLAG_ACCELERATE,

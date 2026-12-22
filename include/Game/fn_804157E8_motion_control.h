@@ -11,10 +11,10 @@
 /* The motion control: one original C++ file (its name is unknown) at 0x804157E8-0x80420724 with
  * the pooled float constants at 0x805FAE00-0x805FAE30, the .sbss variables at 0x805F13D0 and the
  * static initializer __sinit_fn_8042043C_cpp. All 100 functions have source. The file is kept as
- * consecutive units
- * with one source file each: Game/fn_804157E8.cpp, fn_8041583C.cpp, fn_80415854.cpp, fn_80416198.cpp,
- * fn_8041FD6C.cpp, fn_8041FD70.cpp, fn_8041FF08.cpp, fn_8041FF0C.cpp, fn_804202B8.cpp, fn_80420308.cpp,
- * fn_80420438.cpp and fn_8042043C.cpp, so that the units that already match keep their own objects.
+ * consecutive units with one source file each: Game/fn_804157E8.cpp, fn_8041583C.cpp,
+ * fn_80415854.cpp, fn_80416198.cpp, fn_8041FD6C.cpp, fn_8041FD70.cpp, fn_8041FF08.cpp,
+ * fn_8041FF0C.cpp, fn_804202B8.cpp, fn_80420308.cpp, fn_80420438.cpp and fn_8042043C.cpp, so that
+ * the units that already match keep their own objects.
  *
  * The control's record is _stMtnPlayWork (the original name, see below; the code calls it the
  * control); the stMtn function names are original symbols, and every other name here is inferred

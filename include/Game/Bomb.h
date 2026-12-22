@@ -199,7 +199,7 @@ class Bomb : public GadgetPickup::PickupBase {
      * of m_previousPosition, the movement since it, m_sweepFlags and 10 to fn_801BFC28; when the
      * result is true, moves m_charInfo to that copy, sets its velocity to the movement divided by
      * dt and enters STATE_BURST. Then stores m_charInfo's position in m_previousPosition and resets
-     * its acceleration with fn_8040CE60. */
+     * its acceleration with Vector3::Clear. */
     void UpdateMotion(float dt);
     /* The model's attack callback. In STATE_WAITING, when the attack object (param.field_0x0)
      * locks: if bit 1 of its flags at 0x40 is set, stores 5 in param.field_0x54; otherwise keeps
@@ -209,7 +209,7 @@ class Bomb : public GadgetPickup::PickupBase {
     /* Moves m_charInfo to the grab matrix's translation, copies its position and rotation to the
      * bomb's own character info (PickupBase::SetTransform) and places the model (without testing
      * the model pointer) with a copy of the grab matrix moved by (0, 10, 0) along its own axes
-     * (fn_8040B52C). */
+     * (Matrix34::Translate). */
     void UpdateHeldPosition();
     /* m_charInfo's grab position handler: copies *args.m_matrix to m_grabMatrix and, in STATE_HELD,
      * calls UpdateHeldPosition. */
@@ -219,8 +219,8 @@ class Bomb : public GadgetPickup::PickupBase {
      *   clears bit 0 of m_charInfo's target flags, calls the model's fn_80161230(0, -1) and
      *   releases m_behavior; enters STATE_PICKED and sets FLAG_PICKED and FLAG_MOVING.
      * - ThrowCommand (0x13) and CastCommand (0x12), in STATE_HELD: copy the command's vector to
-     *   field_0xA4, set field_0xA0 to -320, reset m_charInfo's acceleration with fn_8040CE60, raise
-     *   its position by 10 and set its velocity to the grab matrix's rotation applied to
+     *   field_0xA4, set field_0xA0 to -320, reset m_charInfo's acceleration with Vector3::Clear,
+     *   raise its position by 10 and set its velocity to the grab matrix's rotation applied to
      *   (0, 100, -150) for a throw or (0, 100, 0) for a cast; a throw first keeps the command's
      *   character info as the breaker, and sets m_charInfo's rotation from the grab matrix
      *   (fn_800494F8) before the velocity. Both enter STATE_FLYING and set FLAG_ACCELERATE,

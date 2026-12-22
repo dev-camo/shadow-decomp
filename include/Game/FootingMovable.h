@@ -44,10 +44,10 @@ CHECK_SIZEOF(FootingMovableParams, 0x28);
  * - Types 0, 4 and 6 ("normal") place it on the line from its start to the start plus the offset
  *   (X, Y, Z), at half the offset's length times 1 - cos of an angle in degrees: at the start for
  *   0 and 360, at the offset for 180. The direction (for types 0 and 4 computed as (start +
- *   offset) - start) goes through fn_8040CEE8, which returns the zero vector for a length below
- *   1e-6; such a footing stays at its start at every angle. Type 0 adds "acc" to the angle at
- *   every update, type 4 derives it from a sync time, type 6 adds dt * 20 * "acc" and pauses at
- *   180 and 360.
+ *   offset) - start) goes through Vector3::Normalized, which returns the zero vector for a length
+ *   below 1e-6; such a footing stays at its start at every angle. Type 0 adds "acc" to the angle at
+ *   every update, type 4 derives it from a sync time, type 6 adds dt * 20 * "acc" and pauses at 180
+ *   and 360.
  * - Types 1 and 5 ("path") place it along the path "path id" (fn_8001C91C) at the same half cosine
  *   of half the value fn_800183D8 returns for the path (its length, inferred). Type 2 ("loop
  *   path") places it along the path at a distance that grows by "acc" * dt per update and loses

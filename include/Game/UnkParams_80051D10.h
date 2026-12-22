@@ -79,7 +79,7 @@ class UnkParams_80051D10 {
     /* The constructor at 0x80051FC8: copies the owner, leaves the lock-on target empty, copies
      * position and direction to 0x10 and 0x1C and stores arg2 at 0x34; when the owner still
      * locks, it copies the locked character info's field_0x18 to 0x28, and otherwise sets 0x28
-     * to the clear value (fn_8040CE60) (behaviour from its body; the reference parameters are
+     * to the clear value (Vector3::Clear) (behaviour from its body; the reference parameters are
      * inferred). */
     UnkParams_80051D10(const boost::weak_ptr<CharInfo> &owner, int arg2, const Vector3 &position,
                        const Vector3 &direction);
@@ -198,9 +198,9 @@ void fn_80051CC8(int kind);
  * constructor above, arg as arg4 and arg2 0 when the weapon's owner locks and its field_0x5C is 1,
  * otherwise 1 (behaviour from their bodies). Both require a non-null live weapon and a valid
  * non-null matrix (both dereference matrix and call weapon->GetOwner() without null checks). The
- * direction is matrix applied to a constant vector (fn_8040B618) for fn_80069424, and the
- * normalised difference target - position for fn_80069298. The by-value return, the pointer, const
- * and reference spellings and the parameter names are inferred.
+ * direction is matrix applied to a constant vector (Matrix34::TransformDirection) for fn_80069424,
+ * and the normalised difference target - position for fn_80069298. The by-value return, the
+ * pointer, const and reference spellings and the parameter names are inferred.
  * Weapon::ChaosSpear::ChaosSpear::fn_8005C0CC computes arg2 with the same rule in its own body, so
  * the three may share an unidentified inline helper. */
 UnkParams_80051D10 fn_80069424(const Weapon::WeaponBase *weapon, Matrix34 *matrix,

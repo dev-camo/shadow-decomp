@@ -228,9 +228,8 @@ void Balloon::UpdateBody(float dt) {
 
         matrix.Translate(origin);
         matrix.RotateY(DegreesToRadians(angle));
-        /* The call by name is inferred (the inline operator* reaches the same function): the
-         * original loads m_charInfo before the call (USA (GUPE8P) 0x800E72EC), the order this
-         * compiler gives a call by name and not the operator; see fn_8040_vector_types.h. */
+        /* Not written with operator*: the original loads m_charInfo before the call (USA (GUPE8P)
+         * 0x800E72EC), and with the operator the compiler loads it after the call. */
         m_charInfo->m_position = matrix.TransformPoint(offset);
         break;
     }

@@ -70,10 +70,10 @@ const char *GunRobotTask::s_name = "GunRobot";
 /* Motion node callback for node 25 (registered by fn_801919C0 with the robot as its argument):
  * while fn_8019531C holds, turns the node towards the position the AI's fn_80196628(-1.0f)
  * returns. fn_8040F760 gives the direction's pitch in x and yaw in y. The pitch is applied about x
- * (fn_8040B884) and limited to 30 degrees, but the original tests its upper limit with 20 (USA
- * (GUPE8P) 0x801964F4), so a pitch between 20 and 30 becomes 30. The yaw is limited to 10 degrees
- * and applied about y with the body's yaw (fn_8040B848). Both stored angles ease with 0.2 of the
- * frame time. BkNinja's node callback is the same except for that test. */
+ * (Matrix34::RotateX) and limited to 30 degrees, but the original tests its upper limit with 20
+ * (USA (GUPE8P) 0x801964F4), so a pitch between 20 and 30 becomes 30. The yaw is limited to 10
+ * degrees and applied about y with the body's yaw (Matrix34::RotateY). Both stored angles ease with
+ * 0.2 of the frame time. BkNinja's node callback is the same except for that test. */
 void fn_801963D0(_stMtnCallbackParam *data) {
     GunRobot *robot = static_cast<GunRobot *>(data->argument);
     Matrix34 node;

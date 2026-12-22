@@ -64,14 +64,14 @@ class ArkLaser : public Gadget {
      * returns for index 11 as its parent. */
     static void Create(UnkGadgetOwner_800C9CD0 *owner);
 
-    /* The first callback of the probe's attack object (placeholder name). It builds the beam's axis:
-     * the segment from the character info's position plus h to that position minus h, where h is
-     * (0, half the length, 0) turned by the character info's rotation (about y, x and z). It
+    /* The first callback of the probe's attack object (placeholder name). It builds the beam's
+     * axis: the segment from the character info's position plus h to that position minus h, where h
+     * is (0, half the length, 0) turned by the character info's rotation (about y, x and z). It
      * stores field_0x18 minus the segment point that fn_8040FC3C returns for field_0x18 in
      * field_0x34 (the closest point, except that for a segment with squared length below 0.0001
      * fn_8040FC78 takes the fraction 1, the second endpoint), normalises it in place
-     * (fn_8040CE74, which makes it the zero vector when it is too short to normalise), and stores
-     * s_callbackValue (100) in field_0x4C and 1 in field_0x50. */
+     * (Vector3::Normalize, which makes it the zero vector when it is too short to normalise), and
+     * stores s_callbackValue (100) in field_0x4C and 1 in field_0x50. */
     void fn_8026DBB8(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* The second callback of the probe's attack object (placeholder name); it does nothing. */
     void fn_8026DBB4(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);

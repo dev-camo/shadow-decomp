@@ -15,9 +15,9 @@ class Task;
  * USA (GUPE8P) addresses). */
 class ThrowBomb {
   public:
-    /* ThrowBombImpl's fn_8020BFBC calls it with a matrix that it builds with fn_8040B6F8 and
-     * fn_8040B59C, and the implementation reads the twelve floats of a Matrix34 from its
-     * argument (pointee type inferred from both; const inferred). */
+    /* ThrowBombImpl's fn_8020BFBC calls it with a matrix that it builds with Matrix34::SetIdentity
+     * and Matrix34::Translate, and the implementation reads the twelve floats of a Matrix34 from
+     * its argument (pointee type inferred from both; const inferred). */
     virtual void fn_8020C194(const Matrix34 *matrix) = 0;
     /* fn_80209B58 passes its params here, and HeavyDog0510CtrlUnit_Bomb's constructor a record
      * it builds from a position and a velocity (the const pointer is inferred). */

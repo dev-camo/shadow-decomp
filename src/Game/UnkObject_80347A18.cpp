@@ -68,8 +68,8 @@ CHECK_SIZEOF(UnkObject_80348184, 0x4C);
 struct UnkObject_80348180 {
     UnkObject_80348180() {}
 
-    /* The direction the turret points; turned towards m_target after fn_8040BEF8's matrix of the
-     * bone has been applied to that. */
+    /* The direction the turret points; turned towards m_target after the inverse of the bone's
+     * matrix has been applied to that. */
     /* 0x00 */ Vector3 m_forward;
     /* The direction to turn to, as the bone's matrix gives it. */
     /* 0x0C */ Vector3 m_target;

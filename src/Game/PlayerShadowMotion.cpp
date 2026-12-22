@@ -1388,7 +1388,7 @@ static void fn_800B1ED8(_stMtnCallbackParam *data) {
 /* Returns from turned by weight towards to: a copy of to for a weight of 1 or more, otherwise a
  * rotation interpolated between from's and to's with a zero translation (behaviour inferred). The
  * matrix is returned by value (inferred): the original passes its return slot straight to
- * fn_8040B228, and fn_800B1838 assigns the result to its matrix through a call temporary. */
+ * Matrix34::Rotation, and fn_800B1838 assigns the result to its matrix through a call temporary. */
 static Matrix34 fn_800B1D34(Matrix34 *from, Matrix34 *to, float weight) {
     if (weight >= 1.0f) {
         return *to;

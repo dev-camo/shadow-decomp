@@ -310,10 +310,9 @@ void UpDownReel::UpdateModelMatrix() {
         Vector3 right(10.0f, -14.0f, 0.0f);
         Vector3 left(-10.0f, -14.0f, 0.0f);
 
-        /* The call by name is inferred (the inline operator* reaches the same function): the
-         * original loads m_line before each call (USA (GUPE8P) 0x80127940 and 0x80127954), the
-         * order this compiler gives a call by name and not the operator; see
-         * fn_8040_vector_types.h. */
+        /* Not written with operator*: the original loads m_line before each call (USA (GUPE8P)
+         * 0x80127940 and 0x80127954), and with the operator the compiler loads it after the
+         * call. */
         m_line->start = matrix.TransformPoint(right);
         m_line->end = matrix.TransformPoint(left);
         m_hangPosition = (m_line->start + m_line->end) * 0.5f;

@@ -94,8 +94,8 @@ class SpinDash : public Behavior {
      * m_dashTimer down by dt, and when m_dashTimer <= 0.0f or speed^2 < 22500.0f either calls
      * fn_8008ECDC() and requests Ground (InitializeArgsGround(false), which the executer may
      * decline) when fn_800A9E1C(m_player) and fn_8008EC04() succeed, or normalizes field_0x18 via
-     * fn_8040CEE8 and multiplies by 150.0f (which can increase a low speed, or yields zero below
-     * the normalization threshold) and resets m_dashTimer to 0.0f. */
+     * Vector3::Normalized and multiplies by 150.0f (which can increase a low speed, or yields zero
+     * below the normalization threshold) and resets m_dashTimer to 0.0f. */
     void fn_8008ED8C(float dt);
     /* Starts the dash trail effect (fn_800A2D54), sets player flag 0x35 and starts attack 5. */
     void fn_8008ED2C();

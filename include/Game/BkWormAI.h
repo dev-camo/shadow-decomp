@@ -17,10 +17,11 @@ class BkWormAI : public EnemyBaseAI {
     /* Stores in out the enemy's position (fn_8017C690) plus a horizontal offset. When the
      * horizontal distance from the position to the enemy's field_0x48 is below fn_8018346C less
      * 50, the offset is (0, 0, 50) turned about the y axis by a random angle; otherwise it is the
-     * horizontal vector from the position to field_0x48, normalised (fn_8040CE74, USA 0x801833E4)
-     * and scaled by 50 (fn_8040CE38, 0x801833F0), turned by a random angle of -45 to 45 degrees.
-     * At field_0x48 itself, with fn_8018346C at 50 or less, that vector is zero, fn_8040CE74
-     * leaves it zero and out is the unchanged position (behaviour from its body). */
+     * horizontal vector from the position to field_0x48, normalised (Vector3::Normalize, USA
+     * 0x801833E4) and scaled by 50 (Vector3::Scale, 0x801833F0), turned by a random angle of -45 to
+     * 45 degrees. At field_0x48 itself, with fn_8018346C at 50 or less, that vector is zero,
+     * Vector3::Normalize leaves it zero and out is the unchanged position (behaviour from its
+     * body). */
     void fn_80183300(Vector3 *out);
 
   protected:

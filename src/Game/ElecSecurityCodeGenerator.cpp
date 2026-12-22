@@ -51,7 +51,7 @@ void ElecSecurityCodeGenerator::UpdateBody(float dt) {
             boost::shared_ptr<CharInfo> nearest =
                 fn_800A8A7C(UnkManager_80074194::Instance(), &m_charInfo->m_position).lock();
             /* The second lookup must still return a live character. The original calls both
-             * operator-> functions and operator- here. Naming the result of fn_8040CEE8
+             * operator-> functions and operator- here. Naming the result of Vector3::Normalized
              * makes the compiler inline all three. */
             Vector2 rotation =
                 fn_8040F760((nearest->m_position - m_charInfo->m_position).Normalized());

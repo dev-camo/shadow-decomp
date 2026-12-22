@@ -970,7 +970,7 @@ config.libs = [
             # functions) with its .rodata, .data, .bss, .sdata, .sbss and .sdata2. Normal builds
             # link the original object. Compared with it, setting aside the definitions only this
             # build has (56 weak function copies: the sound manager's accessor, boost's shared and
-            # weak pointer and count members, Fn8040Vector3 members, the destructors of EnemyBaseAI,
+            # weak pointer and count members, Vector3 members, the destructors of EnemyBaseAI,
             # TEnemyAIState, its Wait and GoHome states, std::exception and boost::bad_weak_ptr,
             # UnkBitFlagWord<unsigned long>'s Set and Reset, EnemyStatFunc, EnemyParaFunc,
             # TEnemyAIState and EnemyBaseAI members, fn_8017D014, fn_8028F324, fn_8000A950,
@@ -1463,7 +1463,7 @@ config.libs = [
             # the task constructor and fn_801D4110 (USA 0x801D4048-0x801D4110); here clear follows
             # UnkSoundList_801D3CC8's constructor and end, __tail, operator* and begin follow
             # fn_801D4110. With the object's three extra weak bodies before fn_801D4110 set aside
-            # (the Fn8040Vector3 copy constructor and assignment and the handle destructor, 0x74
+            # (the Vector3 copy constructor and assignment and the handle destructor, 0x74
             # bytes, all linker-discarded), that moves fn_801D4110 by -0xC8, operator* by -0x8C and
             # the eight functions from fn_801D41F8 to the list constructor by -0x54 (in the raw
             # object fn_801D4110 is at 0x484, the original's at 0x4D8). The object also has a copy
@@ -1907,7 +1907,7 @@ config.libs = [
             Object(Matching, "Game/TestEffBelt.cpp", cflags=cflags_game_cpp),
             # Not matching: register choice in UnkLocus_802DF0E0::Draw (13 of 185 words) and
             # UnkLocus_802DF0E0::Update (4 of 82 words), the same in all three regions. The other 23
-            # functions match word for word; the object also has weak copies of Fn8040Vector3's
+            # functions match word for word; the object also has weak copies of Vector3's
             # default constructor and copy assignment and of the layer manager's accessor and
             # statics, which the original's link dropped. The data agree over their common extents:
             # the original's .rodata and .data end in 5 and 4 more zero bytes, and its .sdata2 is
@@ -2063,7 +2063,7 @@ config.libs = [
             # Normal builds link the original object. In USA, Japan (GUPJ8P) and PAL (GUPP8P) a
             # diagnostic link drops 25 weak functions and the data that only they use. The functions
             # are boost's smart pointer and count members, std::exception and boost::bad_weak_ptr
-            # members, Fn8040Vector3's copy constructor and assignment, the bit-flag Set and the
+            # members, Vector3's copy constructor and assignment, the bit-flag Set and the
             # accessors of the task and resource managers. The weak vtables of std::exception,
             # boost::bad_weak_ptr and boost::detail::sp_counted_base leave zero-filled holes in
             # .data. The other discarded data consists of the last two classes' type records, the
@@ -2077,7 +2077,7 @@ config.libs = [
             # in this build. The other relocation differences follow from the discarded data above.
             Object(NonMatching, "Game/EggPawn.cpp", cflags=cflags_game_cpp),
             # Normal builds link the original object. Compared with it, setting aside the
-            # definitions only this build has (the weak Fn8040Vector3::operator= copy, the weak copy
+            # definitions only this build has (the weak Vector3::operator= copy, the weak copy
             # of EnemyBaseAI's fn_8017C680, the shared states' weak instance statics and the weak
             # guard and flags of EnemyStatFunc's fn_8017B83C): 35 of the 36 functions have identical
             # instructions (four of them refer to .bss records at other offsets, see below);
@@ -2121,7 +2121,7 @@ config.libs = [
             ),
             # Normal builds link the original object. Compared with it, setting aside the
             # definitions only this build has (10 weak function copies: EnemyBaseAI's fn_8017C680,
-            # two Fn8040Vector3 members, Enemy's fn_8017DE10, EnemyStatFunc's slots 0x20 and 0x2C,
+            # two Vector3 members, Enemy's fn_8017DE10, EnemyStatFunc's slots 0x20 and 0x2C,
             # fn_8000A980, fabsf, and TEnemyAIState's destructor and slot 0x1C function;
             # TEnemyAIState's weak vtable; sqrtf's two constants; the guard and flags of
             # EnemyStatFunc's fn_8017B83C; the guard and instance statics of the twelve EnemyBaseAI
@@ -2153,7 +2153,7 @@ config.libs = [
             # Normal builds link the original object. Compared with it, setting aside the
             # definitions only this build has (weak copies of the destructors of FlyerCommonAI,
             # EnemyBaseAI, TEnemyAIState and the two states, TEnemyAIState's vtable and slot 0x1C
-            # function, two Fn8040Vector3 constructors, std::sin, Enemy.h's fn_80181F0C,
+            # function, two Vector3 constructors, std::sin, Enemy.h's fn_80181F0C,
             # EnemyStatFunc::fn_8017B61C, EnemySetFunc::fn_80180BE4, EnemyDispFunc::fn_801834D4 and
             # sqrtf's two constants, the weak copy of EnemyBaseAI's fn_8017C680, the weak guard and
             # flags of EnemyStatFunc's fn_8017B83C, and the guard and instance statics and
@@ -2205,7 +2205,7 @@ config.libs = [
             # Normal builds link the original object. Compared with it, setting aside the
             # definitions only this build has (weak copies of the shared states' instance statics
             # and of three of their destructors, TEnemyAIState's destructor, vtable and slot 0x1C
-            # function, Fn8040Vector3::operator=, three Enemy and EnemyStatFunc members,
+            # function, Vector3::operator=, three Enemy and EnemyStatFunc members,
             # EnemySetFunc's fn_80180BE4, EnemyDispFunc's fn_801834D4,
             # EnemyBaseAI's fn_8017C680 and the guard and flags of EnemyStatFunc's fn_8017B83C): 14
             # of the 15 functions have identical instructions (three of them refer to records at

@@ -57,9 +57,9 @@ class RollCircleObj {
     /* The two callbacks the object gives its attack object with fn_80054DD0. The first passes the
      * character info's vector at 0x18, divided by the float at 0x18 of lbl_8057D6A0, to the
      * attacked object as a direction at 0x34 and a length at 0x4C, with 1 at 0x50. The direction is
-     * normalised with fn_8040CE74, which gives the zero vector for a vector shorter than 1e-6, so a
-     * stationary character passes a zero direction. The second queues the object for breaking when
-     * bit 0 of the word at 0x54 is set (behaviour inferred). */
+     * normalised with Vector3::Normalize, which gives the zero vector for a vector shorter than
+     * 1e-6, so a stationary character passes a zero direction. The second queues the object for
+     * breaking when bit 0 of the word at 0x54 is set (behaviour inferred). */
     void fn_800D61C4(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     void fn_800D6170(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
 

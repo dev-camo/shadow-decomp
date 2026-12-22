@@ -128,8 +128,8 @@ bool BlackBull0210ModeCtrlUnit_ATK_WAVERING::Update(float arg) {
 BlackBull0210ModeCtrlUnit_ATK_BREATH::~BlackBull0210ModeCtrlUnit_ATK_BREATH() {}
 
 /* When the variables' field_0x184 is set, fires a fireball (kind 0) from the translation of model
- * frame 5030 along its z axis (the third column of its matrix, through fn_80016284), at the speed
- * in field_0xD0. Requests WAIT when the motion ends. */
+ * frame 5030 along its z axis (the negated third column of its matrix), at the speed in
+ * field_0xD0. Requests WAIT when the motion ends. */
 bool BlackBull0210ModeCtrlUnit_ATK_BREATH::Update(float arg) {
     if (m_blackBull0210Param->field_0x184) {
         MotionTransform *transform = fn_80415E70(m_blackBull0210Param->field_0x3C, 5030);

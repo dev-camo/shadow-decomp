@@ -27,8 +27,8 @@
  * returns false, slot 0 of the camera manager must hold an entry: fn_8000D0F0's lookup
  * (fn_8000DFD0) checks the index against the manager's count and aborts when it is out of range,
  * but nothing tests the shared pointer stored in the slot, and fn_80010244 (called at 0x801F4434)
- * returns the address 8 bytes into that entry (0x80010270) without a null test, where fn_8040D180
- * (0x801F4440) reads the vector. */
+ * returns the address 8 bytes into that entry (0x80010270) without a null test, where
+ * DistanceSquared (0x801F4440) reads the vector. */
 extern "C" bool fn_801F42C8(const boost::weak_ptr<Player::PlayerBase> &player,
                             const Vector3 &position);
 
