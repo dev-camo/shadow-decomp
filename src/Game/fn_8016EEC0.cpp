@@ -19,9 +19,10 @@ int fn_8016F1C0(const UnkState_8016F0CC *state) {
     return state->field_0x0[0][1];
 }
 
-/* Matching workaround: the inline helper is inferred. Both callers pass the same zero
- * by reference (USA 0x805E6808). Separate calls to Clamp give each its own zero.
- * Revisit if the original gauge type or lower bound is found. */
+/* Limits a gauge to the range from 0 to its bound (name inferred). It is an inline function in the
+ * original: both callers pass the same zero by reference (USA (GUPE8P) 0x805E6808), and separate
+ * calls to Clamp would give each its own. The PS2 release (SLUS-21261) has the clamp in both
+ * functions too (0x4518F0 and 0x4519C0), with one zero at 0x7C2908. */
 static inline void ClampGauge(UnkState_8016F0CC *state, int index) {
     state->field_0x0[index][0] =
         Clamp<s32>(state->field_0x0[index][0], 0, state->field_0x0[index][1]);
