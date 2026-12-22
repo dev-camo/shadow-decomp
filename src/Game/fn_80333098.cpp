@@ -3,17 +3,7 @@
  * 0x80333098-0x80334480). The file name and the names of the helpers in the unnamed namespace are
  * placeholders or inferred; the helpers follow the player's versions in Game/PlayerCharaColli.cpp.
  * Definitions are in reverse address order (deferred inlining emits functions last-defined
- * first).
- *
- * NonMatching residuals (26 of 28 functions match; the nine .sdata2 constants are identical, and
- * this object also carries the two weak sqrtf doubles that the link merges):
- * - ResolveOverlap (167 vs. 166 instructions): the original keeps &filter in a non-volatile
- *   register across the three-step loop; this build recomputes it with addi at both probe calls.
- *   It also adds 1.0f + radius with the operands in the other order. The player's ResolveOverlap
- *   in Game/PlayerCharaColli.cpp has the same difference.
- * - SweepSphere (490 vs. 488 instructions): the original copies the two ground attribute words
- *   through r0 (two extra mr), and this build schedules the zero for onGround one instruction
- *   later; the rest is register and stack-slot numbering. */
+ * first). */
 #include "Game/UnkObject_8033377C.h"
 
 #include "Game/CharInfo.h"
