@@ -103,7 +103,6 @@ void UnkBossCharaColliImpl_8017956C::Update(float arg) {
     const UnkBossParamRecord3 *sphereRecord = m_param->field_0x4->field_0x1C;
     if (sphereRecord != 0) {
         Matrix34 matrix;
-        UnkProbeHit_8001E9BC *hit;
 
         matrix = lbl_805E0720;
         matrix.Translate(m_param->m_charInfo->m_position);
@@ -121,7 +120,7 @@ void UnkBossCharaColliImpl_8017956C::Update(float arg) {
             UnkProbeIterator_80027374 iterator;
 
             for (iterator = hits->fn_8001EE04(); iterator != hits->fn_8001EDEC(); iterator++) {
-                hit = iterator.node->GetHit();
+                UnkProbeHit_8001E9BC *hit = iterator.node->GetHit();
                 if (hit != 0) {
                     Vector3 normal(hit->GetFaceNormal());
 

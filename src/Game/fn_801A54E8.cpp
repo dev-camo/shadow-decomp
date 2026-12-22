@@ -20,7 +20,6 @@ bool fn_801A61D0(const UnkProbeFilterRecord *record) {
 
 unsigned int fn_801A609C(const Vector3 *position, float *height, Vector3 *normal, int flags,
                          int arg) {
-    UnkProbeHit_8001E9BC *hit;
     Vector3 end(position->x, position->y - 10000.0f, position->z);
     Line segment(*position, end);
     CollisionResultList *hits =
@@ -28,7 +27,7 @@ unsigned int fn_801A609C(const Vector3 *position, float *height, Vector3 *normal
     unsigned int result = 0;
     if (hits != 0 && hits->Size() > 0) {
         for (UnkProbeIterator_80027374 it(hits->fn_8001EE04()); it != hits->fn_8001EDEC(); ++it) {
-            hit = it.node->GetHit();
+            UnkProbeHit_8001E9BC *hit = it.node->GetHit();
             if (hit != 0 && hit->GetKind() != 3) {
                 if (height != 0) {
                     *height = hit->GetPoint().y;
@@ -46,7 +45,6 @@ unsigned int fn_801A609C(const Vector3 *position, float *height, Vector3 *normal
 }
 
 void Unk801A5E50::fn_801A5EA8(const Vector3 &position) {
-    UnkProbeHit_8001E9BC *hit;
     field_0x14.Clear();
     bool touched = false;
     Vector3 difference = position - m_enemy->m_display->fn_8019B3DC();
@@ -62,7 +60,7 @@ void Unk801A5E50::fn_801A5EA8(const Vector3 &position) {
     if (hits != 0) {
         fn_8001E9F8(hits);
         for (UnkProbeIterator_80027374 it(hits->fn_8001EE04()); it != hits->fn_8001EDEC(); ++it) {
-            hit = it.node->GetHit();
+            UnkProbeHit_8001E9BC *hit = it.node->GetHit();
             if (hit != 0) {
                 Vector3 normal = hit->GetFaceNormal();
                 if (normal.y < 0.5f) {

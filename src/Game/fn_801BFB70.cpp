@@ -243,13 +243,10 @@ static float fn_801BFDD0(Vehicle::TVehicleBase *vehicle, Vector3 *hitPoint, Vect
         context.ignored2 = vehicle->fn_801B6380();
     }
 
-    /* Matching workaround: declaring hit at first use swaps the list and hit
-     * registers in six instructions. Revisit if the first-node getter changes. */
-    UnkProbeHit_8001E9BC *hit;
     CollisionResultList *hits = world->fn_80021FE4(segment, 3, arg5, IsProbeTarget,
                                                    reinterpret_cast<std::intptr_t>(&context));
     if (hits != 0) {
-        hit = hits->fn_8002735C()->GetHit();
+        UnkProbeHit_8001E9BC *hit = hits->fn_8002735C()->GetHit();
         float distance = hit->GetDistance();
 
         if (distance <= 0.0f) {
