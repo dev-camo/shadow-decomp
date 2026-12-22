@@ -23,10 +23,31 @@ class UnkAttackList_8005A8C0 {
         field_0x4 = 0;
     }
     /* Clears the list and releases its sentinel (0x8005A610). */
-    ~UnkAttackList_8005A8C0();
+    ~UnkAttackList_8005A8C0() {
+        Clear();
+        if (!field_0x8->m_allocated) {
+            field_0x0->Free(field_0x8);
+        } else {
+            delete field_0x8;
+        }
+    }
 
     /* Frees every entry before the sentinel node and resets the count to zero (name inferred). */
-    void Clear();
+    void Clear() {
+        UnkAttackListNode_800535A4 *node = field_0x8;
+        while (node != field_0xC) {
+            UnkAttackListNode_800535A4 *next = node->m_next;
+            if (!node->m_allocated) {
+                field_0x0->Free(node);
+            } else {
+                delete node;
+            }
+            node = next;
+        }
+        field_0xC->m_prev = 0;
+        field_0x8 = field_0xC;
+        field_0x4 = 0;
+    }
     /* Stores the next free node or a heap allocation in *out (name inferred). The caller
      * must supply a writable pointer and the allocation must succeed. */
     inline void AllocateNode(UnkAttackListNode_800535A4 **out);

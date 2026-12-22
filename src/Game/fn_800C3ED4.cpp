@@ -462,23 +462,23 @@ void fn_800C6664(UnkWorld_80021B08 *world, CharaColliBase *probe, CharaColliBase
     if (lbl_8057D6A0.field_0xA8.field_0x20) {
         return;
     }
-    /* As in fn_800C6220, both probes must be CharaColliBaseCharInfo objects: fn_8005AFC0 reads 0x38
+    /* As in fn_800C6220, both probes must be CharaColliBaseCharInfo objects: GetAttack reads 0x38
      * of each cast result before the null tests below. */
     CharaColliBaseCharInfo *probeColli = dynamic_cast<CharaColliBaseCharInfo *>(probe);
     CharaColliBaseCharInfo *targetColli = dynamic_cast<CharaColliBaseCharInfo *>(target);
-    if (fn_8005AFC0(probeColli).expired() || fn_8005AFC0(targetColli).expired()) {
+    if (probeColli->GetAttack().expired() || targetColli->GetAttack().expired()) {
         return;
     }
 
-    boost::shared_ptr<CharaColliAttack> probeAttack = fn_8005AFC0(probeColli).lock();
+    boost::shared_ptr<CharaColliAttack> probeAttack = probeColli->GetAttack().lock();
     CharaColliAttack *attacker = probeAttack.get();
-    boost::shared_ptr<CharaColliAttack> targetAttack = fn_8005AFC0(targetColli).lock();
+    boost::shared_ptr<CharaColliAttack> targetAttack = targetColli->GetAttack().lock();
     CharaColliAttack *defender = targetAttack.get();
     if (probeColli != 0 && attacker != 0 && targetColli != 0 && defender != 0) {
         AttackCallbackParam param;
         /* The probe's attack object hits the target's. */
         if (attacker->field_0x54 && defender->field_0x55 &&
-            !attacker->HasHit(fn_8005AFC0(targetColli)) && !attacker->field_0x10.IsEmpty() &&
+            !attacker->HasHit(targetColli->GetAttack()) && !attacker->field_0x10.IsEmpty() &&
             !defender->field_0x1C.IsEmpty() && attacker->field_0x38 > defender->field_0x3C) {
             param.field_0x50 = attacker->field_0x34;
             param.field_0x0 = probeAttack;
@@ -504,7 +504,7 @@ void fn_800C6664(UnkWorld_80021B08 *world, CharaColliBase *probe, CharaColliBase
         }
         /* The target's attack object hits the probe's, seen from the target's result. */
         if (attacker->field_0x55 && defender->field_0x54 &&
-            !defender->HasHit(fn_8005AFC0(probeColli)) && !defender->field_0x10.IsEmpty() &&
+            !defender->HasHit(probeColli->GetAttack()) && !defender->field_0x10.IsEmpty() &&
             !attacker->field_0x1C.IsEmpty() && attacker->field_0x3C < defender->field_0x38) {
             param.field_0x50 = defender->field_0x34;
             param.field_0x0 = targetAttack;
@@ -543,17 +543,17 @@ void fn_800C6220(UnkWorld_80021B08 *world, boost::weak_ptr<CharaColliAttack> att
         return;
     }
 
-    /* fn_8005AFC0 reads the attack pointer at 0x38 of colli before the null test below, so target
+    /* GetAttack reads the attack pointer at 0x38 of colli before the null test below, so target
      * must be a CharaColliBaseCharInfo; the test does not protect that read. The five probe
      * classes this file creates all derive from it, and any probe added to the world elsewhere
      * must as well. */
     CharaColliBaseCharInfo *colli = dynamic_cast<CharaColliBaseCharInfo *>(target);
-    boost::shared_ptr<CharaColliAttack> defending = fn_8005AFC0(colli).lock();
+    boost::shared_ptr<CharaColliAttack> defending = colli->GetAttack().lock();
     CharaColliAttack *defender = defending.get();
     if (colli != 0 && defender != 0) {
         AttackCallbackParam param;
         /* The attacker hits the target's attack object. */
-        if (attacker->field_0x54 && defender->field_0x55 && !attacker->HasHit(fn_8005AFC0(colli)) &&
+        if (attacker->field_0x54 && defender->field_0x55 && !attacker->HasHit(colli->GetAttack()) &&
             !attacker->field_0x10.IsEmpty() && !defender->field_0x1C.IsEmpty() &&
             attacker->field_0x38 > defender->field_0x3C) {
             param.field_0x50 = attacker->field_0x34;
@@ -995,7 +995,7 @@ boost::weak_ptr<CharInfo> fn_800C4568(UnkWorld_80021B08 *world,
     }
     CharaColliBaseCharInfo *colli = dynamic_cast<CharaColliBaseCharInfo *>(object);
     if (colli != 0) {
-        return fn_800586EC(colli);
+        return colli->GetOwner();
     }
     return lbl_805EE698;
 }

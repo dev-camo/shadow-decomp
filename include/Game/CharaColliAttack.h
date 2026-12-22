@@ -131,11 +131,23 @@ namespace CharaColli {
  * functions. */
 class CharaColliAttack {
   public:
-    CharaColliAttack();
+    CharaColliAttack()
+        : field_0x34(0.0f), field_0x38(3), field_0x3C(0), field_0x40(0), field_0x54(0),
+          field_0x55(0) {}
 
     /* Returns true if attack is expired or already recorded in field_0x44 (name inferred; USA
      * (GUPE8P) 0x8005AEAC). */
-    bool HasHit(boost::weak_ptr<CharaColliAttack> attack);
+    bool HasHit(boost::weak_ptr<CharaColliAttack> attack) {
+        if (attack.expired()) {
+            return true;
+        }
+        for (UnkAttackListIterator_80054D4C it(field_0x44.Begin()); it != field_0x44.End(); it++) {
+            if (!(*it).expired() && (*it).lock().get() == attack.lock().get()) {
+                return true;
+            }
+        }
+        return false;
+    }
 
     /* Stores arg0 at 0x38, arg1 at 0x34 and arg2 at 0x40, copies the two callbacks into the first
      * and third callback members and sets the byte at 0x54 (behaviour inferred; the arguments'

@@ -3397,7 +3397,7 @@ fn_800582AC__FiRCQ25boost35shared_ptr<Q26Weapon12LockonTarget>PC7Vector3PC7Vecto
 __ct<Q412SonicteamUSA6System10CharaColli16CharaColliAttack>__Q25boost63weak_ptr<Q412SonicteamUSA6System10CharaColli16CharaColliAttack>FRCQ25boost65shared_ptr<Q412SonicteamUSA6System10CharaColli16CharaColliAttack> = .text:0x80058654; // type:function size:0x40 scope:local
 __eq<8CharInfo,8CharInfo>__5boostFRCQ25boost21shared_ptr<8CharInfo>RCQ25boost21shared_ptr<8CharInfo> = .text:0x80058694; // type:function size:0x18 scope:local
 __as__Q25boost21shared_ptr<8CharInfo>FRCQ25boost21shared_ptr<8CharInfo> = .text:0x800586AC; // type:function size:0x40 scope:weak
-fn_800586EC = .text:0x800586EC; // type:function size:0x24 scope:weak
+GetOwner__Q412SonicteamUSA6System10CharaColli22CharaColliBaseCharInfoCFv = .text:0x800586EC; // type:function size:0x24 scope:weak
 __ct__Q25boost71shared_ptr<Q412SonicteamUSA6System10CharaColli22CharaColliBaseCharInfo>FRCQ25boost71shared_ptr<Q412SonicteamUSA6System10CharaColli22CharaColliBaseCharInfo> = .text:0x80058710; // type:function size:0x40 scope:weak
 __dt__Q25boost71shared_ptr<Q412SonicteamUSA6System10CharaColli22CharaColliBaseCharInfo>Fv = .text:0x80058750; // type:function size:0x50 scope:weak
 GetTarget__Q412SonicteamUSA6System9Collision15CollisionResultCFv = .text:0x800587A0; // type:function size:0x20 scope:weak
@@ -3505,7 +3505,7 @@ fn_8005AE20 = .text:0x8005AE20; // type:function size:0xC scope:weak
 __ct<Q412SonicteamUSA6System10CharaColli16CharaColliAttack>__Q25boost63weak_ptr<Q412SonicteamUSA6System10CharaColli16CharaColliAttack>FRCQ25boost65shared_ptr<Q412SonicteamUSA6System10CharaColli16CharaColliAttack> = .text:0x8005AE2C; // type:function size:0x40 scope:local
 __as<8CharInfo>__Q25boost19weak_ptr<8CharInfo>FRCQ25boost21shared_ptr<8CharInfo> = .text:0x8005AE6C; // type:function size:0x40 scope:local
 HasHit__Q412SonicteamUSA6System10CharaColli16CharaColliAttackFQ25boost63weak_ptr<Q412SonicteamUSA6System10CharaColli16CharaColliAttack> = .text:0x8005AEAC; // type:function size:0x114 scope:weak
-fn_8005AFC0 = .text:0x8005AFC0; // type:function size:0x24 scope:weak
+GetAttack__Q412SonicteamUSA6System10CharaColli22CharaColliBaseCharInfoCFv = .text:0x8005AFC0; // type:function size:0x24 scope:weak
 fn_8005AFE4 = .text:0x8005AFE4; // type:function size:0x214
 fn_8005B1F8 = .text:0x8005B1F8; // type:function size:0xF8
 fn_8005B2F0 = .text:0x8005B2F0; // type:function size:0x1A0

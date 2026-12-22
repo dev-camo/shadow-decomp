@@ -35,6 +35,15 @@ class CharaColliBaseCharInfo : public CharaColliBase {
     virtual void UnkSlot32() = 0;
     virtual void UnkSlot33() = 0;
 
+    /* A copy of m_owner (0x800586EC; name inferred). */
+    boost::weak_ptr<CharInfo> GetOwner() const {
+        return m_owner;
+    }
+    /* A weak pointer to the attack part (0x8005AFC0; name inferred). */
+    boost::weak_ptr<CharaColliAttack> GetAttack() const {
+        return boost::weak_ptr<CharaColliAttack>(field_0x38);
+    }
+
     /* 0x30 */ boost::weak_ptr<CharInfo> m_owner; /* name inferred from the constructor argument */
     /* 0x38 */ boost::shared_ptr<CharaColliAttack> field_0x38;
 };
@@ -68,18 +77,5 @@ inline CharaColliBaseCharInfo *CastToCharaColliBaseCharInfo(CharaColliBase *coll
  * lbl_805EE698 (see Game/CharInfo.h). The code at 0x80021D8C, 0x80021F60 and 0x800220F8 passes its
  * address to fn_80021BC4 to build the temporary it hands on (uses not recovered). */
 extern boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> lbl_805EE6A0;
-
-extern "C" {
-/* Returns a copy of the collider's owner, the weak pointer at 0x30 (behaviour inferred from its
- * body). */
-inline boost::weak_ptr<CharInfo>
-fn_800586EC(SonicteamUSA::System::CharaColli::CharaColliBaseCharInfo *colli) {
-    return colli->m_owner;
-}
-/* Returns a weak pointer to the collider's attack, the shared pointer at 0x38 (behaviour inferred
- * from its body). */
-boost::weak_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack>
-fn_8005AFC0(SonicteamUSA::System::CharaColli::CharaColliBaseCharInfo *colli);
-}
 
 #endif

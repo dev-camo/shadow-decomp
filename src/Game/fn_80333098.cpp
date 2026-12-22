@@ -66,7 +66,7 @@ static bool FilterCallback(const UnkProbeFilterRecord *record) {
         if (!param->rider.expired()) {
             CharaColliBaseCharInfo *colliInfo =
                 dynamic_cast<CharaColliBaseCharInfo *>(record->target);
-            if (colliInfo != NULL && fn_800586EC(colliInfo).lock() == param->rider.lock()) {
+            if (colliInfo != NULL && colliInfo->GetOwner().lock() == param->rider.lock()) {
                 return false;
             }
         }
@@ -194,9 +194,9 @@ static bool SweepSphere(Vector3 *outNormal, Vehicle::TVehicleBase *vehicle, Vect
                                         boost::dynamic_pointer_cast<CharaColliBaseCharInfo>(
                                             colliBase);
                                     /* The original assumes that a live ground collider is a
-                                     * CharaColliBaseCharInfo: fn_800586EC reads the owner
+                                     * CharaColliBaseCharInfo: GetOwner reads the owner
                                      * through the cast's result without a null check. */
-                                    hitCharInfo = fn_800586EC(colliCharInfo.get());
+                                    hitCharInfo = colliCharInfo->GetOwner();
                                     if (outMoveRecord != NULL && !hitCharInfo.expired()) {
                                         fn_80333354(outMoveRecord, hitCharInfo,
                                                     node->GetTarget(), node->field_0xC);

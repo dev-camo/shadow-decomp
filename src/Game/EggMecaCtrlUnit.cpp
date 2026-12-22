@@ -596,7 +596,7 @@ static bool fn_802A4780(const UnkProbeFilterRecord *record) {
     if (record->target != 0) {
         CharaColliBaseCharInfo *colli = dynamic_cast<CharaColliBaseCharInfo *>(record->target);
         if (colli != 0) {
-            boost::shared_ptr<CharInfo> owner = fn_800586EC(colli).lock();
+            boost::shared_ptr<CharInfo> owner = colli->GetOwner().lock();
             if (owner != 0 && ((u32)(owner->field_0x5C - 1) <= 1 ||
                                (owner->field_0x5C == 4 && !(colli->UnkSlot10(0) & 0x40004)))) {
                 return true;

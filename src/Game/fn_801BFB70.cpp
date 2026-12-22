@@ -84,7 +84,7 @@ static bool IsProbeTarget(const UnkProbeFilterRecord *record) {
  * of the last hit of the last pass, and empty when that last pass hit nothing (a pass that follows
  * a pass with hits may find none) or the last hit's object is gone or has no owner. The cast of a
  * live hit object to CharaColliBaseCharInfo is not tested: the owner is read through the result
- * (fn_800586EC), so every collision object that the tests can return must be one. The nodes and
+ * (GetOwner), so every collision object that the tests can return must be one. The nodes and
  * hits the vehicle sees belong to the pass's list, which is deleted before this function returns.
  *
  * The sweep tests the iterator against the end marker before using the result.
@@ -192,7 +192,7 @@ static bool fn_801BFFD8(Vehicle::TVehicleBase *vehicle, u32 mask, Vector3 *posit
                     boost::shared_ptr<CharaColliBaseCharInfo> info =
                         boost::dynamic_pointer_cast<CharaColliBaseCharInfo>(colli);
 
-                    owner = fn_800586EC(info.get());
+                    owner = info->GetOwner();
                 }
                 if (hitOwner != 0) {
                     *hitOwner = owner;

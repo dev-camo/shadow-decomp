@@ -12,6 +12,8 @@
  *   (173 vs. 174 instructions, frame 0x100 vs. 0x110).
  * - SweepSphere: register swap r29/r30 (it.node vs. hit) and one addi r10, r1, 0x194 schedule
  *   difference (551/551 instructions). */
+#include "boost/bind.hpp"
+
 #include "Game/CharCommand.h"
 #include "Game/CharInfo.h"
 #include "Game/CharaColliAttack.h"
@@ -35,7 +37,6 @@
 #include "Game/fn_8000AD08_near_equal.h"
 #include "Game/fn_8005AE20.h"
 #include "Game/fn_800979E8.h"
-#include "boost/bind.hpp"
 #include "layout_check.h"
 
 using Sonicteam::System::Geometry::Line;
@@ -84,7 +85,7 @@ static bool FilterCallback(const UnkProbeFilterRecord *record) {
             CharaColliBaseCharInfo *colliInfo =
                 dynamic_cast<CharaColliBaseCharInfo *>(record->target);
             if (colliInfo != NULL) {
-                boost::shared_ptr<CharInfo> info = fn_800586EC(colliInfo).lock();
+                boost::shared_ptr<CharInfo> info = colliInfo->GetOwner().lock();
                 if (info) {
                     int group = info->field_0x5C;
                     if (group == 1 || group == 2) {
@@ -225,7 +226,7 @@ static bool SweepSphere(Vector3 *outNormal, u32 normalMask, u32 includeMask, u32
                 if (colliBase) {
                     boost::shared_ptr<CharaColliBaseCharInfo> colliCharInfo =
                         boost::dynamic_pointer_cast<CharaColliBaseCharInfo>(colliBase);
-                    hitCharInfo = fn_800586EC(colliCharInfo.get());
+                    hitCharInfo = colliCharInfo->GetOwner();
                 }
                 if (outMoveRecord != NULL && !hitCharInfo.expired()) {
                     fn_80333354(outMoveRecord, hitCharInfo, node->GetTarget(),
@@ -404,7 +405,7 @@ extern "C" bool fn_80097EB0(Vector3 *outPos, Vector3 *outNormal,
         if (outTarget != NULL) {
             boost::shared_ptr<CharaColliBaseCharInfo> locked = hitColli.lock();
             if (locked) {
-                *outTarget = fn_800586EC(locked.get());
+                *outTarget = locked->GetOwner();
             }
         }
         if (wallDist >= 0.0f) {

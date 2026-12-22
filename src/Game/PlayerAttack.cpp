@@ -236,7 +236,7 @@ void AttackImpl::CreateCollision() {
         if (prevColli) {
             boost::shared_ptr<CharaColliBaseCharInfo> prevCharInfo =
                 boost::static_pointer_cast<CharaColliBaseCharInfo>(prevColli);
-            attack->fn_80054C6C(fn_8005AFC0(prevCharInfo.get()));
+            attack->fn_80054C6C(prevCharInfo->GetAttack());
         }
         attack->fn_80054DD0(3, param.power, param.flags,
                             boost::bind(&AttackImpl::OnHitBefore, this, _1),

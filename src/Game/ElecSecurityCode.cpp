@@ -223,7 +223,7 @@ static bool fn_80156BA8(const UnkProbeFilterRecord *record) {
      * read below, and the collider holds only a weak pointer: the reads rely on an owner outside
      * this function keeping the character info alive (which object that is is not identified). */
     if (collider != 0) {
-        owner = fn_800586EC(collider).lock().get();
+        owner = collider->GetOwner().lock().get();
     }
 
     if (owner == 0) {

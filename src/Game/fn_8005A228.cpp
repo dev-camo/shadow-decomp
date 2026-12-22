@@ -18,50 +18,6 @@ using SonicteamUSA::System::CharaColli::CharaColliBaseCharInfo;
 using SonicteamUSA::System::Collision::CollisionResult;
 using SonicteamUSA::System::Collision::CollisionResultList;
 
-UnkAttackList_8005A8C0::~UnkAttackList_8005A8C0() {
-    Clear();
-    if (!field_0x8->m_allocated) {
-        field_0x0->Free(field_0x8);
-    } else {
-        delete field_0x8;
-    }
-}
-
-void UnkAttackList_8005A8C0::Clear() {
-    UnkAttackListNode_800535A4 *node = field_0x8;
-    while (node != field_0xC) {
-        UnkAttackListNode_800535A4 *next = node->m_next;
-        if (!node->m_allocated) {
-            field_0x0->Free(node);
-        } else {
-            delete node;
-        }
-        node = next;
-    }
-    field_0xC->m_prev = 0;
-    field_0x8 = field_0xC;
-    field_0x4 = 0;
-}
-
-CharaColliAttack::CharaColliAttack()
-    : field_0x34(0.0f), field_0x38(3), field_0x3C(0), field_0x40(0), field_0x54(0), field_0x55(0) {}
-
-bool CharaColliAttack::HasHit(boost::weak_ptr<CharaColliAttack> attack) {
-    if (attack.expired()) {
-        return true;
-    }
-    for (UnkAttackListIterator_80054D4C it(field_0x44.Begin()); it != field_0x44.End(); it++) {
-        if (!(*it).expired() && (*it).lock().get() == attack.lock().get()) {
-            return true;
-        }
-    }
-    return false;
-}
-
-extern "C" boost::weak_ptr<CharaColliAttack> fn_8005AFC0(CharaColliBaseCharInfo *colli) {
-    return boost::weak_ptr<CharaColliAttack>(colli->field_0x38);
-}
-
 /* Unchecked contract: record->context is passed as an int * pointing to the owner id to ignore
  * (or -1 to accept all owners). */
 extern "C" bool fn_8005B5A0(const UnkProbeFilterRecord *record) {
@@ -72,7 +28,7 @@ extern "C" bool fn_8005B5A0(const UnkProbeFilterRecord *record) {
     if (record->target != 0) {
         CharaColliBaseCharInfo *info = dynamic_cast<CharaColliBaseCharInfo *>(record->target);
         if (info != 0) {
-            boost::shared_ptr<CharInfo> charInfo = fn_800586EC(info).lock();
+            boost::shared_ptr<CharInfo> charInfo = info->GetOwner().lock();
             if (charInfo.get() != 0) {
                 int id = *ownerId;
                 if (id != -1 && id == charInfo->field_0x54) {
@@ -210,8 +166,8 @@ extern "C" UnkResult_80051B58 fn_8005A9D0(int arg0, const Vector3 *start, const 
             if (colliBase.get() != 0) {
                 boost::shared_ptr<CharaColliBaseCharInfo> colliInfo =
                     boost::dynamic_pointer_cast<CharaColliBaseCharInfo>(colliBase);
-                boost::weak_ptr<CharaColliAttack> targetAttack = fn_8005AFC0(colliInfo.get());
-                hitCharInfo = fn_800586EC(colliInfo.get()).lock();
+                boost::weak_ptr<CharaColliAttack> targetAttack = colliInfo->GetAttack();
+                hitCharInfo = colliInfo->GetOwner().lock();
                 if (attack.get() != 0 && !targetAttack.expired() && attack->HasHit(targetAttack)) {
                     continue;
                 }
