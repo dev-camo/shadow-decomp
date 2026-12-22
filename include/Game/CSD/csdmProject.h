@@ -1,6 +1,8 @@
 #ifndef GAME_CSD_CSDMPROJECT_H
 #define GAME_CSD_CSDMPROJECT_H
 
+#include <list>
+#include <map>
 #include "Game/CSD/csdmSceneList.h"
 #include "Game/CSD/CTexList.h"
 #include "Game/CSD/csdAccess.h"
@@ -112,12 +114,21 @@ class CProject : public CResourceBase<Project>, public CBase {
     void Draw();
 
     /* The two indexes allow repeated names and draw-order values. Member names are inferred from
-     * the native insertion, strcmp and float comparisons. */
+     * the native insertion, strcmp and float comparisons. The members stand before the iterator
+     * class below, which uses one of the maps, because the original has the name map's functions
+     * before the order map's (USA (GUPE8P) 0x8036E5F4 and 0x8036E770). */
     typedef std::multimap<SceneName, RCPtr<CScene> > NameMap;
     typedef std::multimap<f32, RCPtr<CScene> > OrderMap;
     typedef std::list<RCPtr<CScene> > RemovalList;
     typedef std::pair<CScene *, f32> OrderChange;
     typedef std::list<OrderChange> OrderChangeList;
+
+    /* 0x0C */ NameMap m_scenes;
+    /* 0x1C */ OrderMap m_drawOrder;
+    /* 0x2C */ RCPtr<CTexList> m_texList;
+    /* 0x30 */ CFontCollection *m_fonts;
+    /* 0x34 */ RemovalList m_removals;
+    /* 0x40 */ OrderChangeList m_orderChanges;
 
     /* The public traversal wraps the order-map iterator and yields scenes, not map pairs
      * (class and operation names inferred). */
@@ -164,13 +175,6 @@ class CProject : public CResourceBase<Project>, public CBase {
                      UnkSceneCreator_8036C0C4 *creator);
     RCPtr<CSceneList> fn_8036D2FC(const char *name, UnkSceneCreator_8036C0C4 *creator);
     RCPtr<CSceneList> fn_8036D598(UnkSceneCreator_8036C0C4 *creator);
-
-    /* 0x0C */ NameMap m_scenes;
-    /* 0x1C */ OrderMap m_drawOrder;
-    /* 0x2C */ RCPtr<CTexList> m_texList;
-    /* 0x30 */ CFontCollection *m_fonts;
-    /* 0x34 */ RemovalList m_removals;
-    /* 0x40 */ OrderChangeList m_orderChanges;
 };
 CHECK_OFFSETOF(Chao::CSD::CProject, m_texList, 0x2C);
 CHECK_OFFSETOF(Chao::CSD::CProject, m_fonts, 0x30);

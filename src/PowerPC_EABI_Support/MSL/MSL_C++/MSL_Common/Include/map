@@ -411,8 +411,12 @@ template <class Key, class Value, class Compare, class Allocator> class __tree {
         return const_iterator(end_node());
     }
 
-    iterator lower_bound(const Key &k);
-    iterator upper_bound(const Key &k);
+    /* Member templates like find (inferred): the compiler emits those apart from the tree's other
+     * functions, and in both files that use a multimap the original has the two bounds there
+     * (USA (GUPE8P) 0x8036E5F4 and 0x8036E770 in csdmProject.cpp, 0x8025BFDC in ElecPanel.cpp,
+     * where find follows them). */
+    template <class K> iterator lower_bound(const K &k);
+    template <class K> iterator upper_bound(const K &k);
     pair<iterator, iterator> equal_range(const Key &k) {
         return make_pair(lower_bound(k), upper_bound(k));
     }
@@ -639,8 +643,9 @@ __tree<Key, Value, Compare, Allocator>::find(const K &k) {
 }
 
 template <class Key, class Value, class Compare, class Allocator>
+template <class K>
 typename __tree<Key, Value, Compare, Allocator>::iterator
-__tree<Key, Value, Compare, Allocator>::lower_bound(const Key &k) {
+__tree<Key, Value, Compare, Allocator>::lower_bound(const K &k) {
     __tree_node_base *x = root();
     __tree_node_base *y = end_node();
     while (x != 0) {
@@ -655,8 +660,9 @@ __tree<Key, Value, Compare, Allocator>::lower_bound(const Key &k) {
 }
 
 template <class Key, class Value, class Compare, class Allocator>
+template <class K>
 typename __tree<Key, Value, Compare, Allocator>::iterator
-__tree<Key, Value, Compare, Allocator>::upper_bound(const Key &k) {
+__tree<Key, Value, Compare, Allocator>::upper_bound(const K &k) {
     __tree_node_base *x = root();
     __tree_node_base *y = end_node();
     while (x != 0) {
