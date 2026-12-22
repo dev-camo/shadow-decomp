@@ -44,18 +44,12 @@ Render::Render(Task *parent, Task *owner, void (*callback)()) {
     field_0x24 = new RenderUnit(parent, this);
 }
 
-/* Matching workaround: auto_inline on prevents boost::checked_delete<Render> (USA 0x8004E1F4)
- * from being inlined into boost::checked_deleter<Render>::operator() (USA 0x8004E1D0), keeping
- * the original out-of-line call chain into ~Render (USA 0x8004E4B0). Revisit if a cleaner inline
- * trigger is found. */
-#pragma auto_inline on
 Render::~Render() {
     if (field_0x24 != 0) {
         field_0x24->Finish();
         field_0x24 = 0;
     }
 }
-#pragma auto_inline reset
 
 RenderUnit::RenderUnit(Task *parent, Render *render) : Task(parent) {
     m_name = s_renderUnitName;

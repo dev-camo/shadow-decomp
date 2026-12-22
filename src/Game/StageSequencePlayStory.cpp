@@ -21,8 +21,8 @@
 
 /* Matching workaround: non-inline class-template member emits the 16-bit popcount in the
  * class-template instantiation pass between __dt__sp_counted_base_impl and
- * dispose__sp_counted_base_impl (USA 0x802D2384) without inlining under -inline noauto. Revisit
- * if UnkFlags_800BBDD8 is recovered as a class template (such as a 16-bit bitset template). */
+ * dispose__sp_counted_base_impl (USA 0x802D2384) without inlining. Revisit if UnkFlags_800BBDD8 is
+ * recovered as a class template (such as a 16-bit bitset template). */
 template <int N> struct UnkFlags_802D2384 {
     static u32 Count(const UnkFlags_800BBDD8 *flags);
 };
@@ -110,17 +110,11 @@ Phase::Impl::Impl() : m_state(0), m_saveTask(0), m_skipNextFlag(false) {
     }
 }
 
-/* Matching workaround: #pragma auto_inline on/reset around Impl::~Impl() keeps
- * boost::checked_delete<Impl> out of line under -inline noauto (without it,
- * scoped_ptr<Impl>::~scoped_ptr expands checked_delete<Impl> inline). Revisit if a cleaner
- * inline trigger is found. */
-#pragma auto_inline on
 Phase::Impl::~Impl() {
     fn_802E5958(Sonicteam::System::Singleton<
                 UnkManager_80117514,
                 Sonicteam::System::CreateStatic<UnkManager_80117514> >::Instance());
 }
-#pragma auto_inline reset
 
 bool Phase::Impl::UnkSlot1() {
     switch (m_state) {

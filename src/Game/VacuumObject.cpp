@@ -79,15 +79,7 @@ UnkVacuumState_802389BC::UnkVacuumState_802389BC(int kind)
     field_0x64 = field_0x48.x >= 0.0f ? -1750.0f : 1750.0f;
 }
 
-/* Matching workaround: #pragma auto_inline on/reset around this destructor keeps
- * boost::checked_delete<UnkVacuumState_802389BC> out of line (USA (GUPE8P) 0x80238400) under
- * -inline noauto, with the destructor emitted here as in the game, as in Game/AdvRealSynopsis.cpp.
- * Without it the file has no checked_delete<UnkVacuumState_802389BC> and
- * scoped_ptr<UnkVacuumState_802389BC>::~scoped_ptr (USA 0x802383B4) differs. A tooling constraint,
- * not a claim about the original source; revisit if a cleaner inline trigger is found. */
-#pragma auto_inline on
 UnkVacuumState_802389BC::~UnkVacuumState_802389BC() {}
-#pragma auto_inline reset
 
 void UnkVacuumState_802389BC::fn_802388B8(const Vector3 *position) {
     Matrix34 inverse = field_0x18.Inverse();

@@ -96,14 +96,7 @@ CHECK_SIZEOF(PathImpl, 0x90);
 PathImpl::PathImpl(const boost::shared_ptr<PlayerBase> &player)
     : m_player(player), field_0x30(false) {}
 
-/* Matching workaround: auto_inline around this destructor. The original keeps checked_delete<T>
- * out of line and emits this destructor at its definition; with the stock GC/2.7 compiler and
- * -inline noauto that needs auto_inline here. A tooling constraint, not a claim about the original
- * source; revisit if a destructor called from checked_delete turns out to be inlined in the
- * original. */
-#pragma auto_inline on
 PathImpl::~PathImpl() {}
-#pragma auto_inline reset
 
 void PathImpl::fn_800ACFF8(const SonicteamUSA::System::PathCtrl *path, int dir) {
     m_path = *path;

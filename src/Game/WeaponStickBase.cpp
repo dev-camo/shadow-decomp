@@ -112,20 +112,9 @@ WeaponStickBaseImpl::WeaponStickBaseImpl(const boost::weak_ptr<CharInfo> &owner,
     m_flags.Clear();
 }
 
-/* Matching workaround: auto_inline around this destructor. The original keeps checked_delete<T>
- * out of line and emits this destructor at its definition; with the stock GC/2.7 compiler and
- * -inline noauto that needs auto_inline here. A tooling constraint, not a claim about the original
- * source; revisit if another compiler build reproduces this without the pragma, or if an original
- * checked_delete keeps out of line a destructor whose body calls only non-inline functions (the
- * pragma would inline that destructor into it). A destructor found inlined into checked_delete in
- * the original would instead mean that the original used auto_inline here.
- * The destructor is defined out of line, as a global symbol: an inline definition would be
- * emitted at its first use, after checked_delete, away from the original's position. */
-#pragma auto_inline on
 WeaponStickBaseImpl::~WeaponStickBaseImpl() {
     ReleaseAttack();
 }
-#pragma auto_inline reset
 
 void WeaponStickBaseImpl::Update(float dt) {
     bool attacked = false;

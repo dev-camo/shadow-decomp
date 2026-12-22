@@ -238,16 +238,7 @@ Chao::Chao(ChaoHolder *holder, UnkGadgetOwner_800C9CD0 *owner)
     m_timer = fn_8040EC80(0.5f, 6.0f);
 }
 
-/* Matching workaround: auto_inline around this destructor. The original keeps checked_delete<T>
- * out of line and emits this destructor at its definition; with the stock GC/2.7 compiler and
- * -inline noauto that needs auto_inline here. A tooling constraint, not a claim about the original
- * source; revisit if another compiler build reproduces this without the pragma, or if an original
- * checked_delete keeps out of line a destructor whose body calls only non-inline functions (the
- * pragma would inline that destructor into it). A destructor found inlined into checked_delete in
- * the original would instead mean that the original used auto_inline here. */
-#pragma auto_inline on
 Chao::~Chao() {}
-#pragma auto_inline reset
 
 void Chao::Update(float dt) {
     if (fn_8015D2EC(m_probe->GetHits())) {

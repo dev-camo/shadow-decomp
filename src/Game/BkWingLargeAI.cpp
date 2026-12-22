@@ -162,8 +162,8 @@ void BkWingLargeAI::fn_8019CCB4() {
 /* Matching workaround: DeadToAirWing::Update calls this function at 0x80180BA4 (USA,
  * GUPE8P). Level 1 alone expands the call and grows Update from 248 to 464 bytes. Disabling
  * automatic inlining for the whole file changes nine functions. Limiting it to this function
- * preserves all 46 bodies. Revisit if the original settings or a form that keeps the call
- * with the file defaults are found. */
+ * preserves all 46 bodies. Revisit when a form that keeps the call with the file's
+ * settings is found. */
 #pragma auto_inline off
 void BkWingLargeAI::fn_801811C4() {
     int type = 8;

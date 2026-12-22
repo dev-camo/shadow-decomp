@@ -147,18 +147,11 @@ GiHPGaugeEnemyImpl::GiHPGaugeEnemyImpl() {
     }
 }
 
-/* Matching workaround: auto_inline around this destructor. The original keeps checked_delete<T>
- * out of line and emits this destructor at its definition; with the stock GC/2.7 compiler and
- * -inline noauto that needs auto_inline here. A tooling constraint, not a claim about the original
- * source; revisit if a destructor called from checked_delete turns out to be inlined in the
- * original. */
-#pragma auto_inline on
 GiHPGaugeEnemyImpl::~GiHPGaugeEnemyImpl() {
     if (m_project != 0) {
         delete m_project;
     }
 }
-#pragma auto_inline reset
 
 bool GiHPGaugeEnemyImpl::PlaceScene(RCPtr<CScene> scene, int screen) {
     UnkSingleton_8000DCC0 *singleton = UnkSingleton_8000DCC0::Instance();
@@ -243,12 +236,7 @@ void GiHPGaugeEnemyImpl::OnDraw(RednerDrawArgs &args) {
 
 GiHPGaugeEnemy::GiHPGaugeEnemy() : m_impl(new GiHPGaugeEnemyImpl) {}
 
-/* Matching workaround: auto_inline around this destructor, as for the implementation's: the
- * shared_ptr counter's dispose deletes the gauge through checked_deleter and
- * checked_delete<GiHPGaugeEnemy>, which the original keeps out of line. */
-#pragma auto_inline on
 GiHPGaugeEnemy::~GiHPGaugeEnemy() {}
-#pragma auto_inline reset
 
 bool GiHPGaugeEnemy::IsEnabled() const {
     return m_impl->IsEnabled();

@@ -176,12 +176,7 @@ ThreatObj::ThreatObj(ThreatObjHolder *holder, UnkGadgetOwner_800C9CD0 *owner) : 
     UpdateModelMatrix();
 }
 
-/* Matching workaround: the original calls checked_delete and places this destructor before
- * the constructor. Without auto_inline, checked_delete disappears. An inline destructor moves
- * next to checked_delete instead. Revisit if the original compiler settings are recovered. */
-#pragma auto_inline on
 ThreatObj::~ThreatObj() {}
-#pragma auto_inline reset
 
 void ThreatObj::Update(float dt) {
     switch (m_state) {

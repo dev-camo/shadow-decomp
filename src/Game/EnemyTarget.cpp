@@ -58,20 +58,12 @@ EnemyTarget::EnemyTarget(Enemy *enemy, const UnkEnemyParaEntry_801A6230 *entries
 #endif
 }
 
-/* Matching workaround: auto_inline around this destructor. The original keeps checked_delete<T>
- * out of line and emits this destructor at its definition; with the stock GC/2.7 compiler and
- * -inline noauto that needs auto_inline here (without the pragma checked_delete<EnemyTarget> is
- * expanded in checked_deleter<EnemyTarget>::operator()). A tooling constraint, not a claim about
- * the original source; revisit if a destructor called from checked_delete turns out to be inlined
- * in the original. */
-#pragma auto_inline on
 EnemyTarget::~EnemyTarget() {
     /* Resets the slots from m_count - 1 down to 0, before the array's destructors run. */
     for (int i = m_count - 1; i >= 0; i--) {
         m_targets[i].reset();
     }
 }
-#pragma auto_inline reset
 
 void EnemyTarget::UpdatePositions() {
     for (int i = 0; i < m_count; i++) {

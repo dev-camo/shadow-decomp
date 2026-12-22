@@ -309,12 +309,8 @@ struct UnkNodeSearch_80038D24 {
 };
 
 /* Stores in data->frame the frame of the node with the ID data->id of the frame's animation
- * hierarchy, and otherwise searches the frame's children; does nothing once a frame is found.
- * Declared inline: fn_80038D24 holds an expanded copy for the root, and the copy at USA (GUPE8P)
- * 0x80038DD8 is the callback that the search passes to fn_8048752C. The functions this file calls
- * directly (fn_800389A4, fn_80038950, fn_80038780) stay calls, so the file is not compiled with
- * automatic inlining. */
-static inline RwFrame *fn_80038DD8(RwFrame *frame, void *data) {
+ * hierarchy, and otherwise searches the frame's children; does nothing once a frame is found. */
+static RwFrame *fn_80038DD8(RwFrame *frame, void *data) {
     UnkNodeSearch_80038D24 *search = static_cast<UnkNodeSearch_80038D24 *>(data);
     if (search->frame != NULL) {
         return frame;

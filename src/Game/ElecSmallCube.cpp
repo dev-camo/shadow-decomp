@@ -126,10 +126,10 @@ void ElecSmallCube::UpdateRotation(float dt) {
     }
 }
 
-/* Picks the next target rotation for the constructor and UpdateRotation (name inferred).
- * Matching workaround: automatic inlining expands both calls and leaves an unused copy.
- * Defining this member before UpdateRotation or marking it inline moves eight floats and
- * changes 34 load offsets. Revisit with the original source or compiler settings. */
+/* Picks the next target rotation, for the constructor and UpdateRotation (name inferred). The
+ * compiler expands it there; the North American Xbox release has it as a function of its own
+ * (0x204800). Its place here is inferred from the order of the float literals: before
+ * UpdateRotation, or marked inline, eight of them move. */
 void ElecSmallCube::PickNextRotation() {
     m_rotationTo.x = fn_8040EC80(0.1f * -lbl_805FAD38, 0.1f * lbl_805FAD38);
     m_rotationTo.y = fn_8040EC80(0.1f * -lbl_805FAD38, 0.1f * lbl_805FAD38);

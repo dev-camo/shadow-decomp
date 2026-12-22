@@ -108,13 +108,7 @@ ElecFootingRotateObj::ElecFootingRotateObj(UnkGadgetOwner_800C9CD0 *owner,
     UpdateModelMatrix();
 }
 
-/* Matching workaround: auto_inline around this destructor, as for RollCircleObj's. The original
- * keeps checked_delete<T> out of line and emits this destructor at its definition; with the stock
- * GC/2.7 compiler and -inline noauto that needs auto_inline here. A tooling constraint, not a
- * claim about the original source; revisit with RollCircleObj's. */
-#pragma auto_inline on
 ElecFootingRotateObj::~ElecFootingRotateObj() {}
-#pragma auto_inline reset
 
 void ElecFootingRotateObj::Update(float dt) {
     UpdatePosition();

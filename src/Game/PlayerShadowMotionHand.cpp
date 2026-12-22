@@ -246,9 +246,8 @@ UnkMotionHandImpl_800B0C3C::UnkMotionHandImpl_800B0C3C(const boost::shared_ptr<P
 }
 
 /* Matching workaround: boost::checked_delete<UnkMotionHandImpl_800B0C3C> is kept out of line by
- * -inline noauto only when ~UnkMotionHandImpl_800B0C3C is compiled with auto_inline on (same
- * pattern as ThrowObject.cpp, StageCameraManager.cpp, EffectTask.cpp, and DiablonController.cpp).
- * Revisit if a cleaner inline trigger is found. */
+ * -inline noauto only when ~UnkMotionHandImpl_800B0C3C is compiled with auto_inline on. Revisit
+ * when this file leaves cflags_game_noauto. */
 #pragma auto_inline on
 UnkMotionHandImpl_800B0C3C::~UnkMotionHandImpl_800B0C3C() {
     ReleaseResources();

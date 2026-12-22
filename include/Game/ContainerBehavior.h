@@ -17,11 +17,11 @@ class GadgetCharCollision;
  * words, which sits among the constructor's out-of-line template and inline copies. That shows a
  * contiguous block initialised together, not its original C++ type: grouping it as one member
  * type is inferred, and so are the member names and that the copy is a default constructor.
- * Under this unit's -inline noauto,level=1,deferred setting, this default constructor stays out
- * of line because its body makes inline calls through the vector members' component constructors
- * (assigning the components in its body, which goes through their empty default constructors,
- * gives the same copy), whereas eight plain float members, or these members declared directly in
- * ContainerBehavior, are stored inline in the constructor. */
+ * At the game's inline depth of 1, this default constructor stays out of line because its body
+ * makes inline calls through the vector members' component constructors (assigning the components
+ * in its body, which goes through their empty default constructors, gives the same copy), whereas
+ * eight plain float members, or these members declared directly in ContainerBehavior, are stored
+ * inline in the constructor. */
 struct UnkState_800F9570 {
     UnkState_800F9570()
         : m_position(0.0f, 0.0f, 0.0f), m_rotation(0.0f, 0.0f, 0.0f), field_0x18(0.0f),

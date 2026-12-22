@@ -173,20 +173,12 @@ void fn_8004EB80(Task *task, Task *parent) {
 }
 
 void fn_8004EAEC(Task *task, int *count) {
-    Task *grandchild;
     Task *child = task->m_child;
-    Task *node;
     while (task->m_child != 0 && child != 0) {
-        node = child;
+        Task *current = child;
         child = child->m_next;
         ++(*count);
-        grandchild = node->m_child;
-        while (node->m_child != 0 && grandchild != 0) {
-            Task *current = grandchild;
-            grandchild = grandchild->m_next;
-            ++(*count);
-            fn_8004EAEC(current, count);
-        }
+        fn_8004EAEC(current, count);
     }
 }
 

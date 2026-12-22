@@ -14,16 +14,9 @@ namespace Npc {
 
 NpcManageUnit::NpcManageUnit(const boost::shared_ptr<Npc> &npc) : field_0x0(npc) {}
 
-/* Matching workaround: auto_inline around this destructor keeps boost::checked_delete<NpcManageUnit>
- * out of line (USA (GUPE8P) 0x80074F7C, 0x24 bytes); without it checked_delete is expanded into
- * boost::checked_deleter<NpcManageUnit>::operator() (USA 0x80074F58). Same pattern as
- * Game/PlayerManage.cpp; revisit if a destructor called from checked_delete turns out to be
- * inlined in the original. */
-#pragma auto_inline on
 NpcManageUnit::~NpcManageUnit() {
     fn_80078B54(field_0x0.get());
 }
-#pragma auto_inline reset
 
 } // namespace Npc
 } // namespace Player

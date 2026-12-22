@@ -75,14 +75,6 @@ UnkExecuterState_802DA530::UnkExecuterState_802DA530(const boost::shared_ptr<Dia
     }
 }
 
-/* Matching workaround: auto_inline around this destructor. The original keeps
- * boost::checked_delete<UnkExecuterState_802DA530> out of line (USA (GUPE8P) 0x802DA18C, called
- * from boost::scoped_ptr's destructor at 0x802DA140) and emits this destructor at its definition;
- * with GC/2.7 -inline noauto that needs auto_inline here: without it, checked_delete is expanded
- * into ~scoped_ptr and has no out-of-line copy (measured). A tooling constraint, not a claim about
- * the original source; revisit if another compiler configuration reproduces this without the
- * pragma. */
-#pragma auto_inline on
 UnkExecuterState_802DA530::~UnkExecuterState_802DA530() {
     if (m_behavior) {
         m_behavior->Exit(7);
@@ -99,7 +91,6 @@ UnkExecuterState_802DA530::~UnkExecuterState_802DA530() {
     }
     m_diablon->m_partsRoot = 0;
 }
-#pragma auto_inline reset
 
 /* Replaces the current behaviour with the one for args.m_behaviorId (see CreateBehavior for the
  * id's range): the old behaviour's Exit gets the new id and the new behaviour's Enter the old one,

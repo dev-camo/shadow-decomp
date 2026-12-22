@@ -195,8 +195,8 @@ void BkWormAI::fn_8019CCB4() {
 
 /* Matching workaround: as in BkWingLargeAI (#2570), keep the call to this accessor.
  * Level one alone shortens fn_80183300 from 364 to 360 bytes. Disabling automatic inlining
- * throughout the file affects 14 functions. Revisit if the original settings are found or
- * the default compiler options retain this call. */
+ * throughout the file affects 14 functions. Revisit when a form that
+ * keeps the call with the file's settings is found. */
 #pragma auto_inline off
 float fn_8018346C(const Enemy *enemy) {
     return enemy->m_boundary.field_0x0.field_0x18;
@@ -219,7 +219,7 @@ void BkWormAI::fn_80183300(Vector3 *out) {
 
 /* Matching workaround: level one expands this load and shortens WaitAppear::Enter from
  * 192 to 188 bytes. As in BkWingLargeAI (#2570), limit the setting to the callee. Revisit
- * if the original settings are found or the default compiler options retain the call. */
+ * when a form that keeps the call with the file's settings is found. */
 #pragma auto_inline off
 float BkWormBase::fn_801832F8() {
     return m_setData.intervalSec;

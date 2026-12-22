@@ -265,5 +265,5 @@ int Mission::fn_8016AF38() {
 /* Matching workaround: enable automatic inlining for the deferred templates. The tree cleanup
  * at USA (GUPE8P) 0x8016D290 expands one recursive level (240 bytes, 104 without it). Enabling
  * it for the whole file expands fn_8016AF4C into fn_8016B270 (288 bytes instead of 52).
- * Revisit when the original MSL settings are known. */
+ * Revisit when this file leaves cflags_game_noauto. */
 #pragma auto_inline on

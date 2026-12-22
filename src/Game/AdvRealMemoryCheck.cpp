@@ -52,13 +52,6 @@ Phase::phaseImpl::phaseImpl() : m_state(0) {
     m_language = lbl_8057D6A0.field_0x58.language;
 }
 
-/* Matching workaround: #pragma auto_inline on/reset around phaseImpl::~phaseImpl() keeps
- * boost::checked_delete<phaseImpl> out of line (USA 0x80305E98, Japan 0x803063FC, PAL 0x803074A4)
- * under -inline noauto: without it, scoped_ptr<phaseImpl>::~scoped_ptr expands checked_delete and
- * the function is missing in all three regions. The original's USA checked_delete contains the
- * destructor's body, which is what auto_inline gives, as in Game/AdvRealMovie.cpp. Revisit if a
- * cleaner inline trigger is found. */
-#pragma auto_inline on
 Phase::phaseImpl::~phaseImpl() {
     if (m_check != 0) {
         delete m_check;
@@ -68,7 +61,6 @@ Phase::phaseImpl::~phaseImpl() {
     Singleton<UnkObject_802BE4C0, CreateStatic<UnkObject_802BE4C0> >::Instance()->fn_802BE410();
 #endif
 }
-#pragma auto_inline reset
 
 bool Phase::phaseImpl::UnkSlot1() {
     if (m_check != 0) {

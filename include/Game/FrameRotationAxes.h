@@ -20,9 +20,9 @@ static const RwV3d s_zAxis = {0.0f, 0.0f, 1.0f};
 /* The three functions below are inline (inferred): the executable has one copy of each, right
  * after the first function in link order that calls it (fn_800E9C64 and fn_800E9CEC after
  * 0x800E9A44, fn_80109AF8 after HintRing's OnDraw, USA (GUPE8P)), and each copy uses the axis of
- * the file it is in. They call the inline std::sin and std::cos, and under the game's
- * -inline noauto,level=1,deferred setting an inline function that calls another inline function
- * is not expanded at its call sites, so every use is a call. */
+ * the file it is in. They call the inline std::sin and std::cos, and at the game's inline depth of
+ * 1 an inline function that calls another inline function is not expanded at its call sites, so
+ * every use is a call. */
 
 /* Rotates the frame about the x axis by angle radians, with the combine operation combine
  * (behaviour inferred from the sine and cosine it computes and the matrix rotation it calls). */

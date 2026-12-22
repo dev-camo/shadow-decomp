@@ -84,13 +84,7 @@ UnkObject_802E472C::UnkObject_802E472C(int mode) {
     lbl_805F0708 = false;
 }
 
-/* Matching workaround: #pragma auto_inline on/reset around ~UnkObject_802E472C() keeps
- * boost::checked_delete<UnkObject_802E472C> out of line under -inline noauto (without it,
- * scoped_ptr<UnkObject_802E472C>::~scoped_ptr expands checked_delete inline). Revisit if a cleaner
- * inline trigger is found. */
-#pragma auto_inline on
 UnkObject_802E472C::~UnkObject_802E472C() {}
-#pragma auto_inline reset
 
 void UnkObject_802E472C::fn_802E3ED4(int mode) {
     if (field_0x0 && mode == field_0x0->m_mode) {

@@ -462,9 +462,6 @@ bool UnkActor_80170A9C::fn_8016F88C() {
     return attached;
 }
 
-/* Matching workaround: the destructor expands this function inline while it also has its
- * out-of-line copy; auto_inline lets the compiler inline it (see the project's other uses). */
-#pragma auto_inline on
 bool UnkActor_80170A9C::fn_8016F7F4() {
     field_0xE38 = false;
     if (field_0x20.field_0xC != 0) {
@@ -486,7 +483,6 @@ bool UnkActor_80170A9C::fn_8016F7F4() {
     }
     return removed;
 }
-#pragma auto_inline reset
 
 void UnkActor_80170A9C::fn_8016F7D0(UnkActor_80170A9C *target, u32 nodeId) {
     if (target != 0) {

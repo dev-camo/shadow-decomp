@@ -4,13 +4,13 @@
  * edge map (field_0x4) from save data. Definitions are in reverse address order because the C++
  * compiler emits them in reverse definition order.
  *
- * NonMatching: 29/34 functions (2,564/2,860 code bytes, 89.65% exact / 91.02% fuzzy) and 32/112
+ * NonMatching: 31/34 functions (2,688/2,860 code bytes, 93.99% exact / 95.24% fuzzy) and 32/112
  * data bytes (.bss s_lineBuf) match in GUPE8P, GUPJ8P, and GUPP8P (raw USA section sizes: .text
- * 0x1278 vs 0xB2C, .rodata 0x67 vs 0x48, .bss 0x3ED8 vs 0x20, .sdata 0x3 vs 0x8, .sbss 0x11 vs
+ * 0x1348 vs 0xB2C, .rodata 0x67 vs 0x48, .bss 0x3ED8 vs 0x20, .sdata 0x3 vs 0x8, .sbss 0x11 vs
  * 0x0).
- * The differences are MSL std::less<std::string>::operator() / operator< / basic_string::compare
- * and allocator<pair>::construct inlining pair's copy constructor, plus linker-discarded weak
- * basic_string / __tree_ops copies, singleton accessors and statics, and metadata. */
+ * The differences are MSL std::less<std::string>::operator() / operator< / basic_string::compare,
+ * plus linker-discarded weak basic_string / __tree_ops copies, singleton accessors and statics, and
+ * metadata. */
 #include "Game/UnkObject_801AC1B4.h"
 
 #include <cstdio>

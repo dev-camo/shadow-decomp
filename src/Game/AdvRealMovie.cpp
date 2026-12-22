@@ -29,13 +29,7 @@ class Phase::phaseImpl {
 };
 CHECK_SIZEOF(Phase::phaseImpl, 0x4);
 
-/* Matching workaround: #pragma auto_inline on/reset around phaseImpl::~phaseImpl() keeps
- * boost::checked_delete<phaseImpl> emitted out of line (0x28 B at USA 0x802D3420) under
- * -inline noauto (without it, scoped_ptr<phaseImpl>::~scoped_ptr calls __dl__FPv directly and
- * drops 0x802D3420). Revisit if a cleaner inline trigger is found. */
-#pragma auto_inline on
 Phase::phaseImpl::~phaseImpl() {}
-#pragma auto_inline reset
 
 Phase::phaseImpl::phaseImpl() : m_state(0) {
     Singleton<UnkObject_802B585C, CreateStatic<UnkObject_802B585C> >::Instance()->fn_802B57FC();

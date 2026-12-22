@@ -30,13 +30,7 @@ UnkDesireManagerState_80337558::UnkDesireManagerState_80337558() : m_desires(0) 
     m_count = 0;
 }
 
-/* Matching workaround: #pragma auto_inline on/reset around ~UnkDesireManagerState_80337558()
- * keeps boost::checked_delete<UnkDesireManagerState_80337558> out of line under -inline noauto
- * (without it, scoped_ptr<UnkDesireManagerState_80337558>::~scoped_ptr expands checked_delete,
- * USA (GUPE8P) 0x803374EC, inline). Revisit if a cleaner inline trigger is found. */
-#pragma auto_inline on
 UnkDesireManagerState_80337558::~UnkDesireManagerState_80337558() {}
-#pragma auto_inline reset
 
 UnkDesireManager_80337510::UnkDesireManager_80337510()
     : m_state(new UnkDesireManagerState_80337558) {}

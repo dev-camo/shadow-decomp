@@ -76,13 +76,13 @@ class TGiScoreDisplayImpl {
 
     /* Shrinks the pulse by dt, down to 1 (name inferred).
      * Matching workaround: an inline member, because TGiScoreDisplay::Update calls the scoped
-     * pointer's operator-> out of line (USA (GUPE8P) 0x80201008, 0x58 bytes for Update), as
-     * happens under -inline noauto,level=1,deferred where the member called through it is inline
-     * (as for SetScale, whose second caller is in the next file). Measured direct forms in Update
-     * (the arithmetic through m_impl->, through a pointer from m_impl.operator->() or
-     * m_impl.get(), through a reference to *m_impl or to the member) all expand the operator in
-     * place, giving a 0x28-byte Update without the out-of-line accessor. No other code supports
-     * this member's boundary or name; revisit if another build or caller shows it. */
+     * pointer's operator-> out of line (USA (GUPE8P) 0x80201008, 0x58 bytes for Update), as happens
+     * at the inline depth of 1 where the member called through it is inline (as for SetScale, whose
+     * second caller is in the next file). Measured direct forms in Update (the arithmetic through
+     * m_impl->, through a pointer from m_impl.operator->() or m_impl.get(), through a reference to
+     * *m_impl or to the member) all expand the operator in place, giving a 0x28-byte Update without
+     * the out-of-line accessor. No other code supports this member's boundary or name; revisit if
+     * another build or caller shows it. */
     void UpdatePulse(float dt) {
         m_pulse -= dt;
         if (m_pulse < 1.0f) {
@@ -159,18 +159,11 @@ TGiScoreDisplayImpl::TGiScoreDisplayImpl() {
     m_pulse = 1.0f;
 }
 
-/* Matching workaround: auto_inline around this destructor, as for TGiRingChallengeImpl. The
- * original keeps checked_delete<T> out of line and emits this destructor at its definition; with
- * the stock GC/2.7 compiler and -inline noauto that needs auto_inline here. A tooling constraint,
- * not a claim about the original source; revisit if a destructor called from checked_delete turns
- * out to be inlined in the original. */
-#pragma auto_inline on
 TGiScoreDisplayImpl::~TGiScoreDisplayImpl() {
     if (m_project != 0) {
         delete m_project;
     }
 }
-#pragma auto_inline reset
 
 void TGiScoreDisplayImpl::OnDraw(RednerDrawArgs &args) {
     if (!lbl_8057D6A0.field_0x148.field_0x0[0]) {

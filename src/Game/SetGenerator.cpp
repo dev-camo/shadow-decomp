@@ -173,13 +173,7 @@ namespace SetGenerator {
 Manager::Manager(UnkObjectParams_8027C3C4 &params)
     : field_0x0(new UnkObjectInner_8027CB14(params)) {}
 
-/* Matching workaround: #pragma auto_inline on/reset around Manager::~Manager() keeps
- * boost::checked_delete<Manager> out of line when called from
- * checked_deleter<Manager>::operator() under GC/2.7 -inline noauto (same checked_delete-chain
- * pattern as ThrowObject/EffectTask). Revisit if compiler flags change. */
-#pragma auto_inline on
 Manager::~Manager() {}
-#pragma auto_inline reset
 
 void Manager::fn_8027C6A8(float dt) {
     field_0x0->Update(dt);

@@ -62,13 +62,7 @@ CharaColliMove::Impl::Impl(const boost::shared_ptr<TVehicleBase> &vehicle) : m_v
     m_velocity.Clear();
 }
 
-/* Matching workaround: auto_inline around this destructor. The original keeps checked_delete<T>
- * out of line and emits this destructor at its definition; with stock GC/2.7 and -inline noauto
- * that needs auto_inline here (as for Player::CharaColliMove::Impl). Revisit if another compiler
- * build reproduces this without the pragma. */
-#pragma auto_inline on
 CharaColliMove::Impl::~Impl() {}
-#pragma auto_inline reset
 
 /* m_vehicle->field_0x60 must point to the frame time (TVehicleBase keeps it set); when it is near
  * zero the velocity keeps its cleared value. */

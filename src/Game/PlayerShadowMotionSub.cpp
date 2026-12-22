@@ -76,10 +76,6 @@ UnkMotionSubImpl_8034FBFC::UnkMotionSubImpl_8034FBFC(const boost::shared_ptr<Pla
     AddToWorlds();
 }
 
-/* Matching workaround: #pragma auto_inline on/reset around the state's destructor keeps
- * boost::checked_delete<UnkMotionSubImpl_8034FBFC> out of line (USA (GUPE8P) 0x8034F804), as in
- * Game/AdvRealSynopsis.cpp. Revisit if a cleaner inline trigger is found. */
-#pragma auto_inline on
 UnkMotionSubImpl_8034FBFC::~UnkMotionSubImpl_8034FBFC() {
     RemoveFromWorlds();
     for (int i = 0; i < 3; i++) {
@@ -89,7 +85,6 @@ UnkMotionSubImpl_8034FBFC::~UnkMotionSubImpl_8034FBFC() {
         }
     }
 }
-#pragma auto_inline reset
 
 void UnkMotionSubImpl_8034FBFC::PlaceModels() {
     for (int i = 0; i < 3; i++) {

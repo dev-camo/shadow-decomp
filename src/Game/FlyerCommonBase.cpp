@@ -45,20 +45,12 @@ void FlyerCommonBase::fn_80193790(UnkFlyerSetData_801907A8 *setData) {
     field_0x2F4 = 0;
 }
 
-/* Matching workaround: the unit inlines only functions declared inline or defined in their
- * class, so this function needs auto_inline to be expanded into fn_80193460 while its own copy
- * stays for the flyer AI code (called at 0x801819B4, 0x80183948 and 0x80183A00). The
- * original's fn_80193460 contains this body and builds its result as a byte (li 1 or li 0,
- * then clrlwi.) before it branches on it; a file-wide auto_inline gives the same code. Revisit
- * when the original's inline settings for this file are known. */
-#pragma auto_inline on
 bool FlyerCommonBase::fn_80193720() {
     if (fn_80183AC4() && field_0x2E8 <= field_0x2E4 && field_0x2E4 <= field_0x2EC) {
         return true;
     }
     return false;
 }
-#pragma auto_inline reset
 
 s32 *fn_80193714(Enemy *enemy) {
     return &enemy->m_charInfo->field_0x30;

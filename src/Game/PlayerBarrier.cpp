@@ -80,19 +80,13 @@ UnkBarrierObject_8033E5F8::UnkBarrierObject_8033E5F8(const boost::shared_ptr<Pla
     m_invincibleTimer = 0.0f;
 }
 
-/* Clears m_barrierTask before EndBarrierImmediate() so destruction does not touch child tasks
- * (the Task tree owns and destroys them separately).
- * Matching workaround: #pragma auto_inline on keeps boost::checked_delete<UnkBarrierObject_8033E5F8>
- * out of line in boost::scoped_ptr<UnkBarrierObject_8033E5F8>::~scoped_ptr under -inline noauto
- * (without it, ~scoped_ptr expands checked_delete inline; same pattern as PlayerManage.cpp and
- * PlayerShadowMotionEye.cpp). Revisit if a global flag or cleaner compiler setting reproduces it. */
-#pragma auto_inline on
+/* Clears m_barrierTask before EndBarrierImmediate() so destruction does not touch child tasks (the
+ * Task tree owns and destroys them separately). */
 UnkBarrierObject_8033E5F8::~UnkBarrierObject_8033E5F8() {
     m_barrierTask = 0;
     EndBarrierImmediate();
     EndInvincibility();
 }
-#pragma auto_inline reset
 
 void UnkBarrierObject_8033E5F8::Update(float dt) {
     if (m_flags.Test(0)) {

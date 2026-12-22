@@ -77,14 +77,7 @@ UnkNpcState_800745C8::UnkNpcState_800745C8(UnkMissionType type)
     field_0x18 = 0;
 }
 
-/* Matching workaround: auto_inline around this destructor keeps
- * boost::checked_delete<UnkNpcState_800745C8> out of line (USA (GUPE8P) 0x800742D8, 0x24 bytes)
- * and keeps ~scoped_ptr<UnkNpcState_800745C8> at 0x4C bytes (0x8007428C); without it
- * checked_delete is inlined into ~scoped_ptr (0x50 bytes). Same pattern as Game/PlayerManage.cpp
- * and Game/NpcHand.cpp. */
-#pragma auto_inline on
 UnkNpcState_800745C8::~UnkNpcState_800745C8() {}
-#pragma auto_inline reset
 
 bool UnkNpcState_800745C8::fn_8007435C(const boost::shared_ptr<PlayerBase> &self,
                                        const boost::weak_ptr<CharInfo> &other) {

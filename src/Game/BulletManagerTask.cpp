@@ -25,12 +25,7 @@ CHECK_SIZEOF(Weapon::Bullet::UnkBulletList_80058C60, 0xC);
 
 UnkBulletList_80058C60::UnkBulletList_80058C60() {}
 
-/* Matching workaround: auto_inline around this destructor keeps boost::checked_delete out of line
- * and emits this destructor at its definition (same as WeaponLockonMark.cpp / GiHPGaugeEnemy.cpp).
- * Revisit if a destructor called from checked_delete turns out to be inlined in the original. */
-#pragma auto_inline on
 UnkBulletList_80058C60::~UnkBulletList_80058C60() {}
-#pragma auto_inline reset
 
 void UnkBulletList_80058C60::Add(BulletBase *bullet) {
     m_bullets.push_back(bullet);

@@ -20,16 +20,9 @@ static const float s_typeParams[3][2] = {
     {3.0f, 7.0f},
 };
 
-/* Matching workaround: auto_inline around this constructor. The original expands it inline in
- * fn_8000EDD0 and also keeps it out of line for the camera manager, which calls it at USA (GUPE8P)
- * 0x8000D76C. Under -inline noauto only this makes the definition inlinable without inlining it in
- * the manager as well: without the pragma, fn_8000EDD0 calls it (0x7C bytes against the
- * original's 0x90). Revisit if the manager turns out to be built with the definition visible. */
-#pragma auto_inline on
 CameraShake::CameraShake(float duration, float amplitude, float frequency)
     : m_duration(duration), m_amplitude(amplitude), m_frequency(frequency), m_time(0.0f),
       m_stepMode(0), m_quarter(0) {}
-#pragma auto_inline reset
 
 CameraShake::~CameraShake() {}
 

@@ -75,16 +75,11 @@ CHECK_SIZEOF(Vehicle::AttackImpl, 0x38);
 
 AttackImpl::AttackImpl() {}
 
-/* Matching workaround: #pragma auto_inline on keeps boost::checked_delete<Vehicle::AttackImpl> out of
- * line in scoped_ptr::~scoped_ptr under -inline noauto (as for ~VehicleBaseImpl in
- * TVehicleBase.cpp). Revisit if a cleaner inline trigger is found. */
-#pragma auto_inline on
 AttackImpl::~AttackImpl() {
     fn_801B545C();
     fn_801B50C4();
     fn_801B5828();
 }
-#pragma auto_inline reset
 
 void AttackImpl::fn_801B5858(const boost::shared_ptr<CharaColliBase> &probe) {
     UnkWorld_80021B08 *world = WorldSingleton::Instance();

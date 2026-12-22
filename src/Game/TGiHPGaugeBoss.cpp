@@ -50,18 +50,11 @@ TGiHPGaugeBossImpl::TGiHPGaugeBossImpl() {
     m_project->fn_8036D598(0);
 }
 
-/* Matching workaround: auto_inline around this destructor. The original keeps checked_delete<T>
- * out of line and emits this destructor at its definition; with the stock GC/2.7 compiler and
- * -inline noauto that needs auto_inline here. A tooling constraint, not a claim about the original
- * source; revisit if a destructor called from checked_delete turns out to be inlined in the
- * original. */
-#pragma auto_inline on
 TGiHPGaugeBossImpl::~TGiHPGaugeBossImpl() {
     if (m_project != 0) {
         delete m_project;
     }
 }
-#pragma auto_inline reset
 
 void TGiHPGaugeBossImpl::Update() {
     if (m_project != 0 && s_enabled) {

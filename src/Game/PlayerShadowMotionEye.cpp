@@ -205,16 +205,10 @@ UnkMotionEyeImpl_800B623C::UnkMotionEyeImpl_800B623C(const boost::shared_ptr<Pla
     LoadResources();
 }
 
-/* Matching workaround: MWCC with -inline noauto,level=1,deferred inlines boost::checked_delete
- * into boost::scoped_ptr<UnkMotionEyeImpl_800B623C>::~scoped_ptr unless auto_inline is enabled on
- * UnkMotionEyeImpl_800B623C's destructor (matching PlayerShadowMotionHand.cpp). Revisit if the
- * project's global MWCC flags change. */
-#pragma auto_inline on
 UnkMotionEyeImpl_800B623C::~UnkMotionEyeImpl_800B623C() {
     ReleaseClumps();
     delete m_blink;
 }
-#pragma auto_inline reset
 
 void UnkMotionEyeImpl_800B623C::Update() {
     for (int i = 0; i < 2; i++) {

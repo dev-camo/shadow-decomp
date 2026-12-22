@@ -39,13 +39,7 @@ CHECK_SIZEOF(UnkNpcTargetImpl_802074E0, 0x18);
 
 UnkNpcTargetImpl_802074E0::UnkNpcTargetImpl_802074E0() {}
 
-/* Matching workaround: #pragma auto_inline on keeps
- * boost::checked_delete<UnkNpcTargetImpl_802074E0> out of line in scoped_ptr::~scoped_ptr under
- * -inline noauto (same pattern as PlayerShadowTarget.cpp); without it the scoped_ptr destructor
- * and checked_delete differ (measured). Revisit if a cleaner inline trigger is found. */
-#pragma auto_inline on
 UnkNpcTargetImpl_802074E0::~UnkNpcTargetImpl_802074E0() {}
-#pragma auto_inline reset
 
 void UnkNpcTargetImpl_802074E0::Init(NpcTarget *parent, const boost::shared_ptr<Npc> &npc) {
     m_parent = parent;

@@ -412,14 +412,7 @@ Monitor::Monitor() {
     m_model->fn_80162A68(1, 0);
 }
 
-/* Matching workaround: auto_inline around this destructor. The original keeps checked_delete<T>
- * out of line and emits this destructor at its definition; with the stock GC/2.7 compiler and
- * -inline noauto that needs auto_inline here. A tooling constraint, not a claim about the original
- * source; revisit if a destructor called from checked_delete turns out to be inlined in the
- * original. */
-#pragma auto_inline on
 Monitor::~Monitor() {}
-#pragma auto_inline reset
 
 void Monitor::Update(float dt) {
     if (m_model.get() != 0) {
@@ -466,15 +459,12 @@ Sight::Sight(const Vector3 *position) {
     }
 }
 
-/* Matching workaround: auto_inline around this destructor, as for Monitor's above. */
-#pragma auto_inline on
 Sight::~Sight() {
     if (boost::shared_ptr<EffectElement> effect = m_effect.lock()) {
         effect->ClearFlags(Effect::System::ELEMENT_ACTIVE);
     }
     m_effect.reset();
 }
-#pragma auto_inline reset
 
 void Sight::Hide() {
     if (boost::shared_ptr<EffectElement> effect = m_effect.lock()) {

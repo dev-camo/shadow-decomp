@@ -52,14 +52,7 @@ CHECK_SIZEOF(ControllerImpl, 0x20);
 
 ControllerImpl::ControllerImpl(const boost::shared_ptr<PlayerBase> &player) : m_player(player) {}
 
-/* Matching workaround: auto_inline around this destructor. The original keeps checked_delete<T>
- * out of line (USA (GUPE8P) 0x8009ED14, called by the scoped pointer's destructor at 0x8009ECC8)
- * and emits this destructor at its definition; with the stock GC/2.7 compiler and -inline noauto
- * that needs auto_inline here. A tooling constraint, not a claim about the original source;
- * revisit if a destructor called from checked_delete turns out to be inlined in the original. */
-#pragma auto_inline on
 ControllerImpl::~ControllerImpl() {}
-#pragma auto_inline reset
 
 /* Passes dt to fn_800A85B0 for the object that fn_8006F8D0 returns for the player, and the float
  * that the player's pointer at 0x60 refers to to fn_8009EF64; then calls fn_8009EED0 and

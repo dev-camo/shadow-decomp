@@ -194,15 +194,10 @@ UnkModel_8022F058::Impl::Impl(Vehicle::TVehicleBase *owner, int resourceKey,
     }
 }
 
-/* Matching workaround: #pragma auto_inline on keeps boost::checked_delete<UnkModel_8022F058::Impl>
- * out of line in scoped_ptr::~scoped_ptr under -inline noauto (same pattern as
- * BirdModelBase.cpp). Revisit if a cleaner inline trigger is found. */
-#pragma auto_inline on
 UnkModel_8022F058::Impl::~Impl() {
     DestroyParts();
     fn_80486E2C(m_frame);
 }
-#pragma auto_inline reset
 
 /* Places the root frame at position with rotation (order 2), then moves each clump to its
  * frame: an animated clump through its motion, the others through their root frame. */

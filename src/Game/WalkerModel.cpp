@@ -186,8 +186,8 @@ WalkerModelImpl::WalkerModelImpl(TVehicleBase *owner) : m_model(0), m_flags(), m
 }
 
 /* Matching workaround: #pragma auto_inline on keeps boost::checked_delete<WalkerModelImpl> out of
- * line in scoped_ptr::~scoped_ptr under -inline noauto (same pattern as BirdModelBase.cpp and
- * AirWingCamera.cpp). Revisit if a cleaner inline trigger is found. */
+ * line in scoped_ptr::~scoped_ptr under -inline noauto. Revisit when this file leaves
+ * cflags_game_noauto. */
 #pragma auto_inline on
 WalkerModelImpl::~WalkerModelImpl() {
     DestroyModel();

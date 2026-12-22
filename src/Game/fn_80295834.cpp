@@ -42,14 +42,7 @@ CHECK_SIZEOF(UnkObject_80295DA8, 0x18);
 
 UnkObject_80295DA8::UnkObject_80295DA8() {}
 
-/* Matching workaround: #pragma auto_inline on keeps
- * boost::checked_delete<UnkObject_80295DA8> out of line in scoped_ptr::~scoped_ptr under
- * -inline noauto (same pattern as NpcTarget.cpp and PlayerShadowTarget.cpp). Without it the
- * out-of-line copy (USA (GUPE8P) 0x8029594C) is inlined and the scoped_ptr destructor grows from
- * 0x4C to 0x50 bytes (measured). Revisit with those files. */
-#pragma auto_inline on
 UnkObject_80295DA8::~UnkObject_80295DA8() {}
-#pragma auto_inline reset
 
 void UnkObject_80295DA8::Init(BossSonicTarget *parent, const boost::shared_ptr<Npc> &npc) {
     m_parent = parent;

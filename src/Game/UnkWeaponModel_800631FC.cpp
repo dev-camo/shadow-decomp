@@ -155,16 +155,10 @@ UnkModel_8006465C::UnkModel_8006465C(int resourceKey, const boost::weak_ptr<Char
     SetupFrames(desc);
 }
 
-/* Matching workaround: #pragma auto_inline on/reset around UnkModel_8006465C::~UnkModel_8006465C()
- * keeps boost::checked_delete<UnkModel_8006465C> out of line under -inline noauto (without it,
- * scoped_ptr<UnkModel_8006465C>::~scoped_ptr expands checked_delete inline). Revisit if a
- * cleaner inline trigger is found. */
-#pragma auto_inline on
 UnkModel_8006465C::~UnkModel_8006465C() {
     DestroyParts();
     fn_80486E2C(m_rootFrame);
 }
-#pragma auto_inline reset
 
 void UnkModel_8006465C::SetTransform(const Vector3 *position, const UnkRotation3 *rotation) {
     RwFrame *frame = m_rootFrame;

@@ -4,13 +4,12 @@
  * and the empty functions of UnkLock_800379E4 (USA (GUPE8P) 0x800379DC..0x80038120; original file
  * name unknown).
  *
- * Compiled with -inline auto,level=1,deferred, like Game/fn_80048E90.cpp: the stream read callback
- * expands its call of fn_80037D80, which other files call, while fn_80037BB0 keeps its calls. The
- * E3 2005 prototype (G9SJ8P) has the plugin functions at 0x8004E854..0x8004EF14 without
- * fn_800379E8 and fn_80037AB4 and with one more accessor, which returns the whole plugin data
- * (0x8004EBC0); there the read callback also expands the colour setter and fn_80037BB0 expands its
- * calls. Definitions are in reverse address order (deferred inlining emits functions last-defined
- * first). */
+ * The stream read callback expands its call of fn_80037D80, which other files call, while
+ * fn_80037BB0 keeps its calls. The E3 2005 prototype (G9SJ8P) has the plugin functions at
+ * 0x8004E854..0x8004EF14 without fn_800379E8 and fn_80037AB4 and with one more accessor, which
+ * returns the whole plugin data (0x8004EBC0); there the read callback also expands the colour
+ * setter and fn_80037BB0 expands its calls. Definitions are in reverse address order (deferred
+ * inlining emits functions last-defined first). */
 #include "Game/UnkAtomicData_80037E0C.h"
 #include "Game/UnkLock_800379E4.h"
 #include "Game/fn_80037A80.h"

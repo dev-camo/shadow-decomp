@@ -45,17 +45,10 @@ UnkBossCtrlImpl_8017A108::UnkBossCtrlImpl_8017A108(Task *parent, BossCtrl *ctrl,
     new BossForceClear(m_parent);
 }
 
-/* Matching workaround: auto_inline around this destructor. The original keeps checked_delete<T>
- * out of line and emits this destructor at its definition; with the stock GC/2.7 compiler and
- * -inline noauto that needs auto_inline here. A tooling constraint, not a claim about the original
- * source; revisit if a destructor called from checked_delete turns out to be inlined in the
- * original. */
-#pragma auto_inline on
 UnkBossCtrlImpl_8017A108::~UnkBossCtrlImpl_8017A108() {
     m_param->m_ctrlUnits = 0;
     m_units.Clear();
 }
-#pragma auto_inline reset
 
 void UnkBossCtrlImpl_8017A108::Update(float arg) {
     for (int phase = 0; phase < 3; phase++) {

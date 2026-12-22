@@ -67,8 +67,7 @@ u32 fn_8004C748(const UnkFile_8004CFB0 *archive, int index, void *buffer, Expand
  *   (0x80013C30) and 31 in unrecovered code, of which 12 are in the event code (fn_80170DF8
  *   ".ADB", fn_80170E5C ".CEN", fn_80170EC4 ".SNN", fn_80170F2C ".SNB", fn_80170F94 ".TXD",
  *   three in fn_80172248 and four in fn_801729F0 with ".DFF", ".MTN", ".BON" and ".DMA") and 19
- *   are between 0x80014CF4 and 0x80160D3C. The game's settings expand only functions that are
- *   declared inline.
+ *   are between 0x80014CF4 and 0x80160D3C.
  * - Why the two Load functions call the function is not established. A Load of their shape
  *   expands it with the game's settings (as UnkCenFile_80329514::Load does); compiled with
  *   inline expansion off it has the 34 words of the function at 0x80171DEC, call displacements
@@ -84,7 +83,8 @@ u32 fn_8004C748(const UnkFile_8004CFB0 *archive, int index, void *buffer, Expand
  * - ResourceOneFile::LoadFiles matches with all 14 of its tests written as calls to this
  *   function. The bool local of the previous point gives the same bytes, so which form the
  *   original source used stays open.
- * Revisit when a file of the two Load functions is recovered. */
+ * Revisit when it is known why the files of the two Load functions (Game/fn_80171B38.cpp and
+ * Game/fn_8022873C.cpp) call the function. */
 inline bool HasExtension(const char *name, const char *extension) {
     const char *dot = strchr(name, '.');
     if (dot != NULL && strncmp(dot, extension, 4) == 0) {

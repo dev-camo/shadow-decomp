@@ -735,15 +735,11 @@ PlayerCharaColliImpl::PlayerCharaColliImpl(const boost::shared_ptr<PlayerBase> &
     fn_80096570();
 }
 
-/* Matching workaround: auto_inline around this destructor (same pattern as
- * CharaColliMove::Impl::~Impl and WeaponStickBaseImpl::~WeaponStickBaseImpl). */
-#pragma auto_inline on
 PlayerCharaColliImpl::~PlayerCharaColliImpl() {
     if (field_0x18) {
         WorldSingleton::Instance()->fn_800C78B0(&field_0x18);
     }
 }
-#pragma auto_inline reset
 
 void PlayerCharaColliImpl::fn_800965A4() {
     field_0x18->UnkSlot1(-1);

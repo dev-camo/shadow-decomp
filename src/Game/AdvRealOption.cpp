@@ -181,11 +181,11 @@ Phase::phaseImpl::phaseImpl()
 void UnkOptionSettings_802B9EBC::fn_802B9D1C() {}
 
 /* Matching workaround: #pragma auto_inline on/reset around phaseImpl::~phaseImpl() keeps
- * boost::checked_delete<phaseImpl> out of line under -inline noauto (USA (GUPE8P) 0x802B7EB4,
- * which calls this destructor) as in Game/AdvRealSynopsis.cpp. Without it the file has no
- * checked_delete<phaseImpl> and scoped_ptr<phaseImpl>::~scoped_ptr (USA 0x802B7E68) differs. The
- * destructor itself stays out of line because its member destructors are inline calls. Revisit if
- * a cleaner inline trigger is found. */
+ * boost::checked_delete<phaseImpl> out of line under -inline noauto (USA (GUPE8P) 0x802B7EB4, which
+ * calls this destructor). Without it the file has no checked_delete<phaseImpl> and
+ * scoped_ptr<phaseImpl>::~scoped_ptr (USA 0x802B7E68) differs. The destructor itself stays out of
+ * line because its member destructors are inline calls. Revisit when this file leaves
+ * cflags_game_noauto. */
 #pragma auto_inline on
 Phase::phaseImpl::~phaseImpl() {
     s_settings.fn_802B9D1C();

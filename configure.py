@@ -268,12 +268,15 @@ msl_includes = [
 ]
 
 # Game C++: the original carries MWCC RTTI type infos for its classes and is optimized for size
-# (saving register pairs with stmw/lmw). Only functions marked inline are inlined, and only those
-# whose bodies call no other inline function (level=1): a constructor that just stores three floats
-# is inlined into a static initializer, while weak_ptr's converting constructor, whose body calls
-# weak_count's inline constructor, is never inlined and leaves a local copy in each unit that uses
-# it. Inlining is deferred: functions are emitted in reverse definition order, and the RTTI names
-# are pooled before the function literals.
+# (saving register pairs with stmw/lmw). Small functions are inlined whether or not they are marked
+# inline, but only those whose bodies call no other function that could be inlined (level=1): a
+# constructor that just stores three floats is inlined into a static initializer, while
+# boost::checked_delete stays a call, and leaves a weak copy in the unit that uses it, if the
+# destructor it calls could be inlined there (one that is virtual or defined in another file could
+# not). When a whole statement is one call of an inline function, the calls in its arguments stay
+# calls. A function that calls itself is expanded into itself once, unless it calls another function
+# that could be inlined before that. Inlining is deferred: functions are emitted in reverse
+# definition order, and the RTTI names are pooled before the function literals.
 cflags_game_cpp = [
     *cflags_base,
     *msl_includes,
@@ -281,17 +284,21 @@ cflags_game_cpp = [
     "-use_lmw_stmw on",
     "-str reuse,readonly",
     "-RTTI on",
-    "-inline noauto,level=1,deferred",
+    "-inline auto,level=1,deferred",
 ]
+
+# Matching workaround: game files where automatic inlining expands a call that the original keeps.
+# Matched functions would be lost or, in three files, a function that does not match yet would get
+# further from the original. Known reasons: the called function or its caller uses an inline
+# function that this source writes out, or the two functions were in different files. Revisit each
+# file when its reason is found.
+cflags_game_noauto = [*cflags_game_cpp, "-inline noauto"]
 
 # The code between the CRI middleware and the effect system in the link order (USA
 # 0x8040ABC8-0x8042166C) looks like a library: math classes, input devices and motion code. Its
-# files have C++ exception tables, which the game's own files lack, and automatic inlining. The
-# matrix file shows the inlining: Copy is expanded in the copy constructor, which stays a call. The
-# math classes compile to the original code with these flags.
+# files have C++ exception tables, which the game's own files lack.
 cflags_library = [
     *cflags_game_cpp,
-    "-inline auto,level=1,deferred",
     "-Cpp_exceptions on",
 ]
 
@@ -303,6 +310,9 @@ cflags_library = [
 cflags_guarded = (
     cflags_game_cpp if config.non_matching else [*cflags_game_cpp, "-DSHADOW_MATCHING"]
 )
+
+# The cflags_guarded counterpart of cflags_game_noauto.
+cflags_guarded_noauto = [*cflags_guarded, "-inline noauto"]
 
 # Matching workaround: the cflags_library counterpart of cflags_guarded. The matrix functions index
 # each row on its own in portable builds. The control of motions saves all ratios before it
@@ -573,27 +583,21 @@ config.libs = [
             Object(Matching, "rw/fn_8046C4D0.c", cflags=cflags_game),
             Object(Matching, "rw/fn_8046D8C8.c", cflags=cflags_game),
             Object(Matching, "rw/fn_80470AC4.c", cflags=cflags_game),
-            Object(Matching, "Game/CameraAdjust.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/CameraAdjust.cpp", cflags=cflags_game_noauto),
             Object(Matching, "Game/UnkCameraParams_8000B31C.cpp", cflags=cflags_game_cpp),
-            # Matching workaround: tree cleanup at USA (GUPE8P) 0x8000C104 expands one
-            # level of recursion (252 bytes, 112 with noauto). Revisit with original MSL settings.
-            Object(
-                Matching,
-                "Game/CameraFactory.cpp",
-                cflags=[*cflags_game_cpp, "-inline auto,level=1,deferred"],
-            ),
-            Object(NonMatching, "Game/CameraManager.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/CameraMode.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/CameraFactory.cpp", cflags=cflags_game_cpp),
+            Object(NonMatching, "Game/CameraManager.cpp", cflags=cflags_game_noauto),
+            Object(Matching, "Game/CameraMode.cpp", cflags=cflags_game_noauto),
             Object(Matching, "Game/CameraRequest.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/CameraShake.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/fn_8000F2E8.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/fn_8000F2E8.cpp", cflags=cflags_game_noauto),
             Object(Matching, "Game/fn_8000F860.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_8000F8B4.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_800101F8.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/fn_8001102C.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/fn_800115DC.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/fn_800115DC.cpp", cflags=cflags_game_noauto),
             Object(Matching, "Game/fn_80015B60.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/PathCtrl.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/PathCtrl.cpp", cflags=cflags_game_noauto),
             Object(NonMatching, "Game/fn_80018F1C.cpp", cflags=cflags_game_cpp),
             Object(
                 Matching,
@@ -606,18 +610,18 @@ config.libs = [
             # residual for boost::scoped_ptr<Player::AttackImpl>::operator->() (USA 0x80077900),
             # see file comment.
             Object(NonMatching, "Game/PlayerAttack.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/PlayerBase.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/PlayerBase.cpp", cflags=cflags_game_noauto),
             Object(Matching, "Game/PlayerBehaviorAirAttack.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerBehaviorChaosBlast.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/PlayerBehaviorChaosControl.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/PlayerBehaviorChaosControl.cpp", cflags=cflags_game_noauto),
             Object(Matching, "Game/PlayerBehaviorDamage.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerBehaviorDarkSpin.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerBehaviorElectricCircuit.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/Player.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_8001C4B8.cpp", cflags=cflags_game_cpp),
-            Object(NonMatching, "Game/fn_8001C4F8.cpp", cflags=cflags_game_cpp),
+            Object(NonMatching, "Game/fn_8001C4F8.cpp", cflags=cflags_game_noauto),
             Object(Matching, "Game/fn_8001E858.cpp", cflags=cflags_game_cpp),
-            Object(NonMatching, "Game/fn_800221A8.cpp", cflags=cflags_game_cpp),
+            Object(NonMatching, "Game/fn_800221A8.cpp", cflags=cflags_game_noauto),
             # 45 of 46 functions match in all regions. LoadFile differs only in the line of its
             # allocation (137 in the original).
             #
@@ -680,131 +684,59 @@ config.libs = [
             # lines of its five allocations (471, 480, 494, 504 and 512 in the original).
             Object(NonMatching, "Game/CSD/csdLoader.cpp", cflags=cflags_csd),
             Object(Matching, "Game/CSD/csdMatrix.cpp", cflags=cflags_csd),
-            # Matching workaround: automatic inlining expands one level of the recursive
-            # tree cleanup at USA (GUPE8P) 0x80012EE4 (240 bytes, 104 with noauto).
-            # Revisit when the original MSL inlining settings are known.
-            Object(
-                Matching,
-                "Game/ResourceManagerTask.cpp",
-                cflags=[*cflags_game_cpp, "-inline auto,level=1,deferred"],
-            ),
+            Object(Matching, "Game/ResourceManagerTask.cpp", cflags=cflags_game_cpp),
             # Links from source in USA (GUPE8P), Japan (GUPJ8P) and PAL (GUPP8P). The string
             # copies after the file's own functions (0x80014CF4-0x800150FC) are its instances of
             # <string>. The linker discards the weak Resource destructor and vtable that the
             # file also emits (the original's copies precede it).
             Object(Matching, "Game/ResourceOneFile.cpp", cflags=cflags_game_cpp),
 
-            Object(Matching, "Game/fn_8000A2D4.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/CollisionResultList.cpp", cflags=cflags_guarded),
+            Object(Matching, "Game/fn_8000A2D4.cpp", cflags=cflags_game_noauto),
+            Object(Matching, "Game/CollisionResultList.cpp", cflags=cflags_guarded_noauto),
             Object(Matching, "Game/EffectArrangerUSA.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/EffectManagerUSACreate.cpp", cflags=cflags_game_cpp),
             Object(NonMatching, "Game/EffectManagerUSA.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/RangeBase.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/RangeBox.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/RangeCapsule.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/RangeCylinder.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/RangeCylinder.cpp", cflags=cflags_game_noauto),
             Object(Matching, "Game/RangePlane.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/RangeSphere.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/RangeTriangle.cpp", cflags=cflags_game_cpp),
-            # TMovieManager. Matching workaround: -inline auto (game C++ is otherwise compiled with
-            # -inline noauto). The original expands fn_80036464 in fn_8003636C and fn_80036244 and
-            # fn_8003727C in fn_80036E78, and still keeps each of them as a function that other
-            # units call: automatic inlining of ordinary functions, as for Game/Gadget.cpp. Declaring
-            # them inline would drop the out-of-line copies. Revisit if the flags of this part of
-            # the game are recovered. NonMatching: the 0x1C zero bytes after the frame rotation axes
-            # in .rodata (USA 0x804AB11C) are not reproduced (their source is unknown, as in
-            # Game/HintRing.cpp), which moves UploadFrame's four .rodata offsets. The weak sqrtf
-            # constants of <cmath> start .sdata2 here (the linker keeps an earlier copy), and .data,
-            # .sdata and .bss end 4 bytes before the next file's start (alignment padding).
-            Object(
-                NonMatching,
-                "Game/TMovieManager.cpp",
-                cflags=cflags_game_cpp,
-                extra_cflags=["-inline auto"],
-            ),
+            # NonMatching: the 0x1C zero bytes after the frame rotation axes in .rodata (USA
+            # 0x804AB11C) are not reproduced (their source is unknown, as in Game/HintRing.cpp),
+            # which moves UploadFrame's four .rodata offsets. The weak sqrtf constants of <cmath>
+            # start .sdata2 here (the linker keeps an earlier copy), and .data, .sdata and .bss end
+            # 4 bytes before the next file's start (alignment padding).
+            Object(NonMatching, "Game/TMovieManager.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/CharaColliBase.cpp", cflags=cflags_game_cpp),
-            # Matching workaround: automatic inlining for this unit, as for Game/fn_80048E90.cpp.
-            # The original expands fn_80037D80, which other files call, into the stream read
-            # callback (USA (GUPE8P) 0x80037FC8..0x80038004, where its loop bound 3 / 4 is 0) while
-            # fn_80037BB0 keeps its calls; with -inline noauto fn_80037D80 stays a call. Revisit if
-            # the original flags of this file are found.
-            Object(
-                Matching,
-                "Game/fn_800379DC.cpp",
-                cflags=cflags_guarded,
-                extra_cflags=["-inline auto,level=1,deferred"],
-            ),
+            Object(Matching, "Game/fn_800379DC.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/fn_80038120.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/fn_80039528.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_800396D0.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/fn_80039B94.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BitTable.cpp", cflags=cflags_game_cpp),
-            Object(NonMatching, "Game/TBlockManage.cpp", cflags=cflags_game_cpp),
+            Object(NonMatching, "Game/TBlockManage.cpp", cflags=cflags_game_noauto),
             Object(Matching, "Game/fn_8003B03C.cpp", cflags=cflags_game_cpp),
-            # Matching workaround: automatic inlining expands one level of the two recursive tree
-            # cleanups at USA (GUPE8P) 0x800417A8 and 0x80041A74 (as in Game/ResourceManagerTask.cpp).
-            # Revisit when the original MSL inlining settings are known. NonMatching: see the
-            # residual at the top of the file.
-            Object(
-                NonMatching,
-                "Game/TPjsCsd.cpp",
-                cflags=[*cflags_game_cpp, "-inline auto,level=1,deferred"],
-            ),
-            # Matching workaround: automatic inlining expands one level of the recursive tree
-            # cleanup at USA (GUPE8P) 0x80043218, as in Game/TPjsCsd.cpp. Revisit when the
-            # original MSL inlining settings are known. NonMatching: see the residual at the top
-            # of the file.
-            Object(
-                NonMatching,
-                "Game/TCsdSystem.cpp",
-                cflags=[*cflags_game_cpp, "-inline auto,level=1,deferred"],
-            ),
+            # NonMatching: see the residual at the top of the file.
+            Object(NonMatching, "Game/TPjsCsd.cpp", cflags=cflags_game_cpp),
+            # NonMatching: see the residual at the top of the file.
+            Object(NonMatching, "Game/TCsdSystem.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/TDestroyManager.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_80043C58.cpp", cflags=cflags_game_cpp),
             Object(NonMatching, "Game/TExpandBG.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/Fade.cpp", cflags=cflags_game_cpp),
-            # The file manager. Matching workaround: -inline auto (game C++ is otherwise compiled
-            # with -inline noauto). The original expands Read in Load and still keeps Read as a
-            # function that Game/TBGReadManager.cpp calls (TBGRead::Step): automatic inlining of
-            # an ordinary function, as for Game/TMovieManager.cpp. Declaring Read inline would
-            # drop the out-of-line copy. The E3 2005 prototype (G9SJ8P) has the same expansion
-            # and call. Revisit if the flags of this part of the game are recovered.
-            Object(
-                Matching,
-                "Game/UnkFileManager_800371D8.cpp",
-                cflags=cflags_game_cpp,
-                extra_cflags=["-inline auto"],
-            ),
+            Object(Matching, "Game/UnkFileManager_800371D8.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/TBGReadManager.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/Thread.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/Thread.cpp", cflags=cflags_game_noauto),
             Object(Matching, "Game/fn_800459CC.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_80045AD0.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/UnkHandleTable_80045E58.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/UnkHandleTable_80045E58.cpp", cflags=cflags_game_noauto),
             Object(Matching, "Game/fn_80045F9C.cpp", cflags=cflags_game_cpp),
-            Object(NonMatching, "Game/LandManager.cpp", cflags=cflags_game_cpp),
-            # Matching workaround: automatic inlining for this unit. The original expands
-            # SelectEntry in RestoreDefaultEntry (USA (GUPE8P) 0x80047780) and ClearSlots in
-            # CreateLights (0x8004854C), while other files call both, so they are not inline
-            # functions; with -inline noauto they stay calls. Revisit if the original flags of this
-            # file are found.
-            Object(
-                NonMatching,
-                "Game/UnkRenderManager_800289B0.cpp",
-                cflags=[*cflags_game_cpp, "-inline auto,level=1,deferred"],
-            ),
+            Object(NonMatching, "Game/LandManager.cpp", cflags=cflags_game_noauto),
+            Object(NonMatching, "Game/UnkRenderManager_800289B0.cpp", cflags=cflags_game_cpp),
             Object(NonMatching, "Game/UnkLightAnim_80048A44.cpp", cflags=cflags_guarded),
-            # Matching workaround: automatic inlining for this unit, as for
-            # Game/UnkRenderManager_800289B0.cpp. The original expands AttachRenderWarePlugins and
-            # InitializeRenderWare, which only fn_80048E90 calls, into it (USA (GUPE8P) 0x80048E90,
-            # 0x1F8 bytes) and keeps InitializeApplication out of line (0x80049088); with
-            # -inline noauto the two stay calls (0xD0 bytes). Revisit if the original flags of
-            # this file are found.
-            Object(
-                Matching,
-                "Game/fn_80048E90.cpp",
-                cflags=cflags_game_cpp,
-                extra_cflags=["-inline auto,level=1,deferred"],
-            ),
+            Object(Matching, "Game/fn_80048E90.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/EffectShimmerUSA.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/EffectObjectUSA.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/EffectParticleUSA.cpp", cflags=cflags_game_cpp),
@@ -913,21 +845,13 @@ config.libs = [
             # register fewer (r21-r31 instead of r20-r31), which renumbers registers elsewhere in
             # the function.
             Object(NonMatching, "Game/fn_80297AB0.cpp", cflags=cflags_game_cpp),
-            # Matching workaround: automatic inlining for the MD5 unit. The original keeps fn_802981C0
-            # as an ordinary global function and also inlines it into fn_80297FF4, which only
-            # automatic inlining gives (an inline function has no global copy). Revisit if another
-            # unit is found built with the same flags.
-            Object(
-                Matching,
-                "Game/fn_80297FF4.cpp",
-                cflags=[*cflags_game_cpp, "-inline auto,level=1,deferred"],
-            ),
-            Object(Matching, "Game/TMemoryCardCtrl.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/fn_80297FF4.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/TMemoryCardCtrl.cpp", cflags=cflags_game_noauto),
             # Inferred boundary. The three save-data helpers use no task statics. In all regions
             # the key starts an eight-byte aligned .sdata2 block after the five padding bytes
             # following the task's "%s" string.
             Object(Matching, "Game/fn_8029A078.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/fn_8029A228.cpp", cflags=cflags_guarded),
+            Object(Matching, "Game/fn_8029A228.cpp", cflags=cflags_guarded_noauto),
             # The split covers the whole original file: USA (GUPE8P) .text 0x8029C1F4-0x8029DBAC
             # (86 functions: the gadget hooks, the gadget task, the enemy, its belt task, the static
             # initialiser and 34 adjustment thunks) with its .ctors, .rodata, .data, .sdata, .sbss
@@ -969,7 +893,7 @@ config.libs = [
             Object(Matching, "Game/fn_8004924C.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_8004962C.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_80049AF4.cpp", cflags=cflags_game_cpp),
-            Object(NonMatching, "Game/UnkMessageData_80049E1C.cpp", cflags=cflags_game_cpp),
+            Object(NonMatching, "Game/UnkMessageData_80049E1C.cpp", cflags=cflags_game_noauto),
             # Portable builds keep archive offsets until use, initialize the request's last
             # word and the stream, and clear the buffer pointer after a failed read.
             Object(Matching, "Game/UnkFile_8004CFB0.cpp", cflags=cflags_guarded),
@@ -979,15 +903,9 @@ config.libs = [
             Object(Matching, "Game/fn_8004E85C.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/UnkPtrListPool_80028B30.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/Task.cpp", cflags=cflags_game_cpp),
-            Object(NonMatching, "Game/TTextureChange.cpp", cflags=cflags_game_cpp),
+            Object(NonMatching, "Game/TTextureChange.cpp", cflags=cflags_game_noauto),
             Object(Matching, "Game/UnkManager_80013BC4.cpp", cflags=cflags_game_cpp),
-            # Matching workaround: tree cleanup at USA (GUPE8P) 0x801662D0 expands one
-            # level of recursion (252 bytes, 112 with noauto). Revisit with original MSL settings.
-            Object(
-                NonMatching,
-                "Game/fn_80165770.cpp",
-                cflags=[*cflags_game_cpp, "-inline auto,level=1,deferred"],
-            ),
+            Object(NonMatching, "Game/fn_80165770.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/GadgetParticleCtrl.cpp", cflags=cflags_game_cpp),
             # 28 of 33 functions match: fn_8017066C, fn_8016F88C and the actor's destructor differ in
             # code, fn_8016FEC4 and fn_8016FAAC in registers.
@@ -997,17 +915,17 @@ config.libs = [
             Object(NonMatching, "Game/TPjsEventActionScene.cpp", cflags=cflags_guarded),
             # 10 of 13 functions match: fn_80171BA0 differs in four stack offsets, and the original
             # calls an out-of-line HasExtension from fn_80171DEC (see the source).
-            Object(NonMatching, "Game/fn_80171B38.cpp", cflags=cflags_game_cpp),
+            Object(NonMatching, "Game/fn_80171B38.cpp", cflags=cflags_game_noauto),
             # 8 of 9 functions match: fn_801720D8 differs in registers.
-            Object(NonMatching, "Game/fn_80171FE0.cpp", cflags=cflags_game_cpp),
+            Object(NonMatching, "Game/fn_80171FE0.cpp", cflags=cflags_game_noauto),
             # 13 of 15 functions match: fn_80172930 differs in code, fn_801726A0 in registers.
-            Object(NonMatching, "Game/fn_80172560.cpp", cflags=cflags_game_cpp),
-            Object(NonMatching, "Game/TPjsEventActionManager.cpp", cflags=cflags_game_cpp),
+            Object(NonMatching, "Game/fn_80172560.cpp", cflags=cflags_game_noauto),
+            Object(NonMatching, "Game/TPjsEventActionManager.cpp", cflags=cflags_game_noauto),
             Object(Matching, "Game/TPjsEventFolder.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/GadgetPickup.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/GadgetStageData.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_8016904C.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/GadgetUtility.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/GadgetUtility.cpp", cflags=cflags_game_noauto),
             Object(Matching, "Game/StageAction.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_80176BE4.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_80176C84.cpp", cflags=cflags_game_cpp),
@@ -1163,23 +1081,14 @@ config.libs = [
             Object(Matching, "rw/fn_804A869C.c", cflags=cflags_game),
             Object(Matching, "rw/fn_804A90F8.c", cflags=cflags_game),
             Object(Matching, "Game/fn_800150FC.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/fn_80015344.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/fn_80015344.cpp", cflags=cflags_game_noauto),
             # The loader and the task each have a 1.0f literal. The loader's pointer and
             # the task's creation guard also start at separate eight-byte boundaries.
-            Object(Matching, "Game/fn_8016A108.cpp", cflags=cflags_guarded),
+            Object(Matching, "Game/fn_8016A108.cpp", cflags=cflags_guarded_noauto),
             Object(Matching, "Game/TFogSet.cpp", cflags=cflags_guarded),
             # 236 of 237 functions match; the comment on GadgetModelInfo::fn_80162AD0 describes what
             # differs there.
-            # Matching workaround: with automatic inlining the static initializer at USA (GUPE8P)
-            # 0x80165764 stores 0 in the flags word itself (12 bytes); with -inline noauto it calls
-            # the constructor (36 bytes), as the functions of the file do either way. Revisit if
-            # the original flags of this file are found.
-            Object(
-                NonMatching,
-                "Game/GadgetModelInfo.cpp",
-                cflags=cflags_guarded,
-                extra_cflags=["-inline auto,level=1,deferred"],
-            ),
+            Object(NonMatching, "Game/GadgetModelInfo.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/BreakableOrnament.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_800E59F8.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BreakObj.cpp", cflags=cflags_game_cpp),
@@ -1192,7 +1101,7 @@ config.libs = [
             # Relocatable-object comparison, the same in USA (GUPE8P), Japan (GUPJ8P) and PAL
             # (GUPP8P): 30 of the 32 functions have identical words. fn_801A3CE4 is 87 words
             # against the original's 89 and fn_801A3F0C is 32 against 33.
-            Object(NonMatching, "Game/fn_801A35AC.cpp", cflags=cflags_game_cpp),
+            Object(NonMatching, "Game/fn_801A35AC.cpp", cflags=cflags_game_noauto),
             # fn_801A44DC is 0x74 bytes against the original's 0x6C, fn_801A4548 0x40 against 0x3C
             # and the map's __find_or_insert instance 0xEC against 0xF0; the other functions of
             # the original unit have identical instructions. As emitted in USA, .text is 0x1878
@@ -1200,19 +1109,13 @@ config.libs = [
             # (0x50) and .sdata (0x18) sections that the original unit does not have, and its
             # .sdata2 is 4 bytes and writable (WA) where the original's is 8 bytes and allocatable
             # only (A). Normal builds link the original object.
-            # Matching workaround: tree cleanup at USA (GUPE8P) 0x801A5094 expands one
-            # level of recursion (240 bytes, 104 with noauto). Revisit with original MSL settings.
-            Object(
-                NonMatching,
-                "Game/fn_801A4430.cpp",
-                cflags=[*cflags_game_cpp, "-inline auto,level=1,deferred"],
-            ),
+            Object(NonMatching, "Game/fn_801A4430.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_801A54E8.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_801A61E4.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_801A6588.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_801A687C.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/EnemyShield.cpp", cflags=cflags_game_cpp),
-            Object(NonMatching, "Game/EnemyStatusCommon.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/EnemyShield.cpp", cflags=cflags_game_noauto),
+            Object(NonMatching, "Game/EnemyStatusCommon.cpp", cflags=cflags_game_noauto),
             Object(Matching, "Game/EnemyWalker.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/EnemyWeapon.cpp", cflags=cflags_game_cpp),
             Object(NonMatching, "Game/UnkObject_801AC1B4.cpp", cflags=cflags_guarded),
@@ -1221,25 +1124,25 @@ config.libs = [
             Object(Matching, "Game/AttackImpl.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/TVehicleBase.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/TVehicleCamera.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/TVehicleCar.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/TVehicleCar.cpp", cflags=cflags_game_noauto),
             Object(Matching, "Game/fn_801B982C.cpp", cflags=cflags_game_cpp),
-            Object(NonMatching, "Game/TVehicleCarMove.cpp", cflags=cflags_game_cpp),
+            Object(NonMatching, "Game/TVehicleCarMove.cpp", cflags=cflags_game_noauto),
             Object(Matching, "Game/fn_801BFB70.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/VehicleResource.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/CameraModeFixEye.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/CameraModeFixEye2.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/CameraModeFree.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/CameraModeFixLook.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/CameraModeFixLook2.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/CameraModeFixLook2.cpp", cflags=cflags_game_noauto),
             Object(Matching, "Game/CameraModeFixLookChar.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/CameraModeGeneral.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/CameraModeGeneral.cpp", cflags=cflags_game_noauto),
             Object(Matching, "Game/CameraModeLookFront.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/CameraModeSetCamEdit.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/CameraModeSetEditor.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/CameraModeTestPlayer.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/CameraModeTestPlayerNoRot.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/EffectManagerPJS.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/CameraRender.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/CameraRender.cpp", cflags=cflags_game_noauto),
             Object(Matching, "Game/fn_801E45A4.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/RenderStatic.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_8005B760.cpp", cflags=cflags_game_cpp),
@@ -1247,7 +1150,7 @@ config.libs = [
             Object(Matching, "Game/WeaponAntiTankMissile.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/WeaponAutoRifle.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/WeaponBase.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/fn_801E4F70.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/fn_801E4F70.cpp", cflags=cflags_game_noauto),
             Object(Matching, "Game/fn_801E5840.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/WeaponBazooka.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/WeaponBigBarrel.cpp", cflags=cflags_game_cpp),
@@ -1256,7 +1159,7 @@ config.libs = [
             Object(Matching, "Game/WeaponFlashShot.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/WeaponBlackSword.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/WeaponCannonBase.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/fn_8005E26C.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/fn_8005E26C.cpp", cflags=cflags_game_noauto),
             Object(Matching, "Game/WeaponGrenade.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/WeaponSubMachineGun.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/WeaponGunBase.cpp", cflags=cflags_game_cpp),
@@ -1266,11 +1169,11 @@ config.libs = [
             Object(Matching, "Game/WeaponTankCannon.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_800690D8.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/WeaponLightShot.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/WeaponLockonBase.cpp", cflags=cflags_guarded),
-            Object(Matching, "Game/WeaponLockonMark.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/WeaponLockonBase.cpp", cflags=cflags_guarded_noauto),
+            Object(Matching, "Game/WeaponLockonMark.cpp", cflags=cflags_game_noauto),
             Object(Matching, "Game/WeaponVulcan.cpp", cflags=cflags_game_cpp),
             Object(NonMatching, "Game/ResourceOneFileReq.cpp", cflags=cflags_guarded),
-            Object(Matching, "Game/SonicMotion.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/SonicMotion.cpp", cflags=cflags_game_noauto),
             Object(Matching, "Game/NpcControlNoControl.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/NpcControlRestartFollow.cpp", cflags=cflags_game_cpp),
             Object(NonMatching, "Game/NpcControlSonicType.cpp", cflags=cflags_game_cpp),
@@ -1300,7 +1203,7 @@ config.libs = [
             # total), the statics of two singletons in .bss and .sbss, a writable 4-byte .sdata2
             # (original has 4 trailing zero bytes to 0x8), and .data (0x18) / .sdata (0x8) support
             # sections. Normal links use the original object.
-            Object(NonMatching, "Game/SetCameraDataManager.cpp", cflags=cflags_game_cpp),
+            Object(NonMatching, "Game/SetCameraDataManager.cpp", cflags=cflags_game_noauto),
             Object(Matching, "Game/fn_801C88A8.cpp", cflags=cflags_game_cpp),
             # NonMatching: with the 101 functions linked at their original addresses, and the extra
             # copies described below set aside with the data only they use, 37 of the 3070 .text
@@ -1332,7 +1235,7 @@ config.libs = [
             # NonMatching: all 46 retained instruction bodies match across all three regions after
             # accounting for relocations; the original places weak std::vector::end and
             # std::vector::begin wrappers before RemoveStageCameraManager (provenance inferred as an
-            # unrecovered dead-stripped caller). The candidate emits 52 extra functions (98 total)
+            # unrecovered dead-stripped caller). The candidate emits 53 extra functions (99 total)
             # including fn_8000D270 and the accessors of four singletons. Raw sizes are .rodata
             # 0x186 vs 0x100, .data 0x84 vs 0x28, .bss 0x54 vs none, .sdata 0x30 vs 0x18 and .sbss
             # 0x18 vs 0x8. Normal links use the original object.
@@ -1346,7 +1249,7 @@ config.libs = [
             Object(Matching, "Game/AdjustOnlyAov.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/AdjustCosRot.cpp", cflags=cflags_game_cpp),
             Object(NonMatching, "Game/PJSCameraFactory.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/ActStageController.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/ActStageController.cpp", cflags=cflags_game_noauto),
             # The 53 functions of the split have identical bodies; 14 of them are placed
             # differently. The original has the list's clear, end, __tail and begin copies between
             # the task constructor and fn_801D4110 (USA 0x801D4048-0x801D4110); here clear follows
@@ -1373,13 +1276,7 @@ config.libs = [
             Object(Matching, "Game/fn_801DA804.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/CharInfo.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_801EB194.cpp", cflags=cflags_game_cpp),
-            # Matching workaround: tree cleanup at USA (GUPE8P) 0x801EBB88 expands one
-            # level of recursion (252 bytes, 112 with noauto). Revisit with original MSL settings.
-            Object(
-                Matching,
-                "Game/TextureUVAnimManagerTask.cpp",
-                cflags=[*cflags_game_cpp, "-inline auto,level=1,deferred"],
-            ),
+            Object(Matching, "Game/TextureUVAnimManagerTask.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/FlyTypeExecuter.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/DoomsEyeMotion.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/WakeupByRangeEventArgs.cpp", cflags=cflags_game_cpp),
@@ -1390,7 +1287,7 @@ config.libs = [
             # __find_or_insert copies (5, 5 and 2 paired words, 2 original-only and 1 candidate-only
             # each) and the std::less<weak_ptr<CharInfo> > copy (4 original-only words to convert a
             # byte result to bool). The set's erase calls the prefix increment at USA 0x801F0F5C as
-            # in the original. The compiler emits 153 extra weak functions and four local functions.
+            # in the original. The compiler emits 157 extra weak functions and four local functions.
             # Of the 204 functions paired by name, 194 keep their relative order. Data sizes agree
             # for .data and .ctors. The source's .rodata (0x443 against 0x320), .sdata (0xA8 against
             # 0x68) and .sbss (0x6C against 0x38) include the extra copies' data and unused bind
@@ -1448,15 +1345,9 @@ config.libs = [
             # discards the object's five weak bit flag functions and the accessors and statics of
             # the sound manager and UnkObject_800BB74C. The raw object lacks trailing zeros in
             # .rodata (3 bytes), .data (4), .sdata (4) and .sdata2 (1). Its .sdata2 is writable.
-            Object(NonMatching, "Game/AudioManagerTask.cpp", cflags=cflags_game_cpp),
+            Object(NonMatching, "Game/AudioManagerTask.cpp", cflags=cflags_game_noauto),
             Object(Matching, "Game/fn_801DDDD4.cpp", cflags=cflags_game_cpp),
-            # Matching workaround: tree cleanup at USA (GUPE8P) 0x801DE608 expands one
-            # level of recursion (252 bytes, 112 with noauto). Revisit with original MSL settings.
-            Object(
-                Matching,
-                "Game/DeltaMorphAnimManagerTask.cpp",
-                cflags=[*cflags_game_cpp, "-inline auto,level=1,deferred"],
-            ),
+            Object(Matching, "Game/DeltaMorphAnimManagerTask.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PickupCharInfo.cpp", cflags=cflags_game_cpp),
             # TGameDefaultParam. 72 of the 74 functions are identical. The others differ in USA,
             # Japan and PAL alike (paired-differing words + unpaired words): fn_801DFDEC 1 + 1
@@ -1474,22 +1365,22 @@ config.libs = [
             # original the three weak vtables in .data are zero-filled (no relocations), and .rodata
             # and .data end with padding. With relocated fields masked, the retained bytes of
             # .rodata, .data, .sdata and .sdata2 are the original's.
-            Object(NonMatching, "Game/fn_801DED34.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/TObjBGM.cpp", cflags=cflags_game_cpp),
+            Object(NonMatching, "Game/fn_801DED34.cpp", cflags=cflags_game_noauto),
+            Object(Matching, "Game/TObjBGM.cpp", cflags=cflags_game_noauto),
             # Game/fn_801D844C.cpp, Game/fn_801D88EC.cpp and Game/fn_801D9964.cpp are three files,
             # as their .sdata2 pools show (USA addresses): "" at 0x805F5E00 is followed by 7 zero
             # bytes before the 4-byte constant at 0x805F5E08 (one file would place it at
             # 0x805F5E04), 60.0f at 0x805F5E48 by a zero word, and the pool from 0x805F5E50 repeats
             # 0.0f and 100.0f from the pool before it.
-            Object(Matching, "Game/fn_801D844C.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/fn_801D88EC.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/fn_801D844C.cpp", cflags=cflags_game_noauto),
+            Object(Matching, "Game/fn_801D88EC.cpp", cflags=cflags_game_noauto),
             Object(Matching, "Game/fn_801D9964.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/GameSystem.cpp", cflags=cflags_game_cpp),
             # The constructor of UnkObject_801E29CC and its Singleton pointer; the original file
             # name is unknown.
             Object(Matching, "Game/fn_801E29CC.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/LineTarget.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/fn_801E2E30.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/fn_801E2E30.cpp", cflags=cflags_game_noauto),
             Object(Matching, "Game/Target.cpp", cflags=cflags_game_cpp),
             Object(NonMatching, "Game/TargetManageTask.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/CommandCollision.cpp", cflags=cflags_game_cpp),
@@ -1510,42 +1401,22 @@ config.libs = [
             # .rodata+0x230 in the original and .rodata+0x208 here) and the .rodata addends of four
             # data relocations (the descriptor name, two RTTI names and s_name).
             Object(NonMatching, "Game/ElecCoreWall.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/ElecSearchLight.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/ElecSearchLight.cpp", cflags=cflags_game_noauto),
             Object(Matching, "Game/ElecSecurityCode.cpp", cflags=cflags_game_cpp),
             Object(
                 Matching, "Game/ElecSecurityCodeGenerator.cpp", cflags=cflags_guarded
             ),
             Object(Matching, "Game/ElecBlock.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/SpringPanel.cpp", cflags=cflags_game_cpp),
-            # Matching workaround: -inline auto,deferred,level=1 for this unit only (cflags_game_cpp
-            # has -inline noauto). The original expands fn_8015A858 and fn_8015A818 (owner load,
-            # null test, call to fn_800C9A64 or fn_800C996C) into Gadget::IsFinished and still
-            # emits both as functions, which BreakableOrnament::IsFinished calls; with -inline
-            # noauto they stay calls (IsFinished is then 0x70 bytes against 0xAC). Revisit if the
-            # original's flags or an inline declaration that reproduces both are found.
-            Object(
-                Matching,
-                "Game/Gadget.cpp",
-                cflags=[*cflags_game_cpp, "-inline auto,deferred,level=1"],
-            ),
+            Object(Matching, "Game/SpringPanel.cpp", cflags=cflags_game_noauto),
+            Object(Matching, "Game/Gadget.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_8015AA84.cpp", cflags=cflags_game_cpp),
-            # Matching workaround: automatic inlining for this unit. The original keeps
-            # checked_delete<GadgetCharCollision> out of line (USA (GUPE8P) 0x8015BAD0, called from
-            # checked_deleter's operator() at 0x8015BAAC) and emits the destructor at its
-            # definition; with -inline noauto that copy is missing. Revisit if the original flags of
-            # this file are found.
-            Object(
-                Matching,
-                "Game/GadgetCharCollision.cpp",
-                cflags=cflags_game_cpp,
-                extra_cflags=["-inline auto,level=1,deferred"],
-            ),
+            Object(Matching, "Game/GadgetCharCollision.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/GadgetCharInfo.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_8015D2EC.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/GadgetCommand.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/GadgetCommonData.cpp", cflags=cflags_game_cpp),
             # 26 of the 28 functions have identical words and relocations in USA (GUPE8P), Japan
-            # (GUPJ8P) and PAL (GUPP8P). The comparison of the compiled object sets aside 19 weak
+            # (GUPJ8P) and PAL (GUPP8P). The comparison of the compiled object sets aside 20 weak
             # functions and the data that the link discards with them; the retained data bytes and
             # relocation targets then agree (the compiled .sdata2 is writable, and the original's
             # ends with alignment after its last float). fn_8015F018 is 0x9C bytes against 0xA0: the
@@ -1593,24 +1464,11 @@ config.libs = [
             # pointer's operator-> out of line for the character info's position (0x8014E46C, USA)
             # and keeps the object in the saved r31; this build loads the pointer inline and saves
             # no register. Both copy the same three floats to the same stack slots.
-            Object(NonMatching, "Game/Vine.cpp", cflags=cflags_game_cpp),
-            # Matching workaround: tree cleanup at USA (GUPE8P) 0x80152F0C expands one
-            # level of recursion (240 bytes, 104 with noauto). Revisit with original MSL settings.
-            Object(
-                Matching,
-                "Game/ElecBar.cpp",
-                cflags=[*cflags_game_cpp, "-inline auto,level=1,deferred"],
-            ),
+            Object(NonMatching, "Game/Vine.cpp", cflags=cflags_game_noauto),
+            Object(Matching, "Game/ElecBar.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/SuperComputer.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_801F42C8.cpp", cflags=cflags_game_cpp),
-            # Matching workaround: auto inlines TimeInCycle and leaves a discarded copy.
-            # With noauto, UpdateIdle is 464 bytes instead of 504. See ElecCoreProgram.cpp.
-            # Revisit when the original cycle calculation or compiler flags are known.
-            Object(
-                Matching,
-                "Game/ElecCoreProgram.cpp",
-                cflags=[*cflags_game_cpp, "-inline auto,level=1,deferred"],
-            ),
+            Object(Matching, "Game/ElecCoreProgram.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_801F6488.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/ElecFireWall.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/ElecCristalWall.cpp", cflags=cflags_game_cpp),
@@ -1620,8 +1478,8 @@ config.libs = [
             Object(Matching, "Game/JumpBoard.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/LongSpring.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PoisonGas.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/fn_802FA9C0.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/EggLastMech.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/fn_802FA9C0.cpp", cflags=cflags_game_noauto),
+            Object(Matching, "Game/EggLastMech.cpp", cflags=cflags_game_noauto),
             Object(Matching, "Game/EggLastMechGadget.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/EggLastMechTask.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BAGunShip.cpp", cflags=cflags_game_cpp),
@@ -1630,49 +1488,49 @@ config.libs = [
             Object(Matching, "Game/Balloon.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BatteryArmy.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BatteryBlackKiller.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/Walker.cpp", cflags=cflags_game_cpp),
-            Object(NonMatching, "Game/ThrowBomb.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/Walker.cpp", cflags=cflags_game_noauto),
+            Object(NonMatching, "Game/ThrowBomb.cpp", cflags=cflags_game_noauto),
             Object(Matching, "Game/WaitInitialize.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_8020D1E8.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/KnucklesMotion.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/WalkerModel.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/NpcKnuckles.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/NpcSonic.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/NpcEggMonitor.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/NpcDoomsEye.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/NpcMaria.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/WalkerModel.cpp", cflags=cflags_game_noauto),
+            Object(Matching, "Game/NpcKnuckles.cpp", cflags=cflags_game_noauto),
+            Object(Matching, "Game/NpcSonic.cpp", cflags=cflags_game_noauto),
+            Object(Matching, "Game/NpcEggMonitor.cpp", cflags=cflags_game_noauto),
+            Object(Matching, "Game/NpcDoomsEye.cpp", cflags=cflags_game_noauto),
+            Object(Matching, "Game/NpcMaria.cpp", cflags=cflags_game_noauto),
             Object(Matching, "Game/MariaMotion.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/NpcTails.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/NpcTails.cpp", cflags=cflags_game_noauto),
             Object(NonMatching, "Game/TailsMotion.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/TailsTail.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/NpcOmega.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/NpcOmega.cpp", cflags=cflags_game_noauto),
             Object(Matching, "Game/OmegaMotion.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/NpcEspio.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/NpcEspio.cpp", cflags=cflags_game_noauto),
             Object(Matching, "Game/EspioMotion.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/NpcVector.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/NpcVector.cpp", cflags=cflags_game_noauto),
             Object(Matching, "Game/VectorMotion.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/NpcRouge.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/NpcRouge.cpp", cflags=cflags_game_noauto),
             Object(Matching, "Game/RougeMotion.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/NpcBee.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/NpcBee.cpp", cflags=cflags_game_noauto),
             Object(Matching, "Game/BeeMotion.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BeeFeather.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_8032D518.cpp", cflags=cflags_guarded),
             # Every function matches except the CScene holder's Assign for the DeleteRelease policy
             # (120 words at 0x8032E840 in USA (GUPE8P)), which passes allocation line 277 of
-            # csdRCObject.h versus native 410. The link discards the object's other 151 functions
-            # (150 weak and one local) and the data that only they use. The kept data match by
+            # csdRCObject.h versus native 410. The link discards the object's other 154 functions
+            # (152 weak and two local) and the data that only they use. The kept data match by
             # contents, but the split's .rodata ends with five bytes of padding, its retained .sbss
             # spans 21 bytes against the split's 24, and its .sdata2 is writable where the
             # original's is read-only. Normal links use the original object.
             Object(NonMatching, "Game/EggLastMechSlotDisp2D.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/EggLastMechSlotSwitch.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/NpcAmy.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/NpcAmy.cpp", cflags=cflags_game_noauto),
             Object(Matching, "Game/AmyMotion.cpp", cflags=cflags_game_cpp),
-            Object(NonMatching, "Game/AirSaucer.cpp", cflags=cflags_game_cpp),
+            Object(NonMatching, "Game/AirSaucer.cpp", cflags=cflags_game_noauto),
             Object(Matching, "Game/AirWing.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/AirWingCamera.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/AirWingModel.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/fn_801B42E0.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/fn_801B42E0.cpp", cflags=cflags_game_noauto),
             Object(Matching, "Game/fn_80333098.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_80334480.cpp", cflags=cflags_game_cpp),
             # NonMatching: of the eight original functions (with the weak_ptr assignment at USA
@@ -1685,7 +1543,7 @@ config.libs = [
             # data, along with the statics of three singletons. The retained constants match. The
             # original .sbss and .sdata2 end with four extra bytes of padding each. MWCC marks
             # .sdata2 writable.
-            Object(NonMatching, "Game/fn_80334918.cpp", cflags=cflags_game_cpp),
+            Object(NonMatching, "Game/fn_80334918.cpp", cflags=cflags_game_noauto),
             Object(Matching, "Game/VehicleCharaColliMove.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_803357B0.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/MaterialBlink.cpp", cflags=cflags_game_cpp),
@@ -1704,35 +1562,22 @@ config.libs = [
             Object(Matching, "Game/VehicleArrow.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BlastBreak.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BlockChange.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/BASwitch.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/BASwitch.cpp", cflags=cflags_game_noauto),
             Object(Matching, "Game/GrindGadget.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_802285A0.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/EffectLocusUSA.cpp", cflags=cflags_game_cpp),
-            # Matching workaround: -inline off keeps the out-of-line call to HasExtension matching
-            # the original (see include/Game/UnkArchive_8004CA28.h). Revisit when the original
-            # inline setting for HasExtension callers is established.
+            # Matching workaround: -inline off. The original calls HasExtension here (USA (GUPE8P)
+            # 0x802288A8), where automatic inlining expands it (see
+            # include/Game/UnkArchive_8004CA28.h). Revisit when it is known why this file and
+            # Game/fn_80171B38.cpp call it.
             Object(Matching, "Game/fn_8022873C.cpp", cflags=[*cflags_game_cpp, "-inline off"]),
             Object(Matching, "Game/CloseWall.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/DefenseWall.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/ElecCircuitColli.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/SetSeLoop.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/SetSeOneShot.cpp", cflags=cflags_game_cpp),
-            # Matching workaround: auto expands PickNextRotation in the constructor and
-            # UpdateRotation. With noauto both calls remain. See ElecSmallCube.cpp for the
-            # float order. Revisit when the original definitions or compiler flags are known.
-            Object(
-                Matching,
-                "Game/ElecSmallCube.cpp",
-                cflags=[*cflags_game_cpp, "-inline auto,level=1,deferred"],
-            ),
-            # Matching workaround: auto expands ApplyScale and PickNextRotation twice each.
-            # With noauto the four calls remain. See ElecCube.cpp for the literal order.
-            # Revisit when the original compiler settings or definitions are known.
-            Object(
-                Matching,
-                "Game/ElecCube.cpp",
-                cflags=[*cflags_game_cpp, "-inline auto,level=1,deferred"],
-            ),
+            Object(Matching, "Game/ElecSmallCube.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/ElecCube.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/ElecFan.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/Meteor.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/Meteors.cpp", cflags=cflags_game_cpp),
@@ -1765,16 +1610,7 @@ config.libs = [
             Object(Matching, "Game/ArkCannon.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/DiablonBehaviorBase.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/DiablonDesireBase.cpp", cflags=cflags_game_cpp),
-            # Matching workaround: -inline auto,deferred,level=1 for this unit only (cflags_game_cpp
-            # has -inline noauto). UpdateChildren (0x104) and OnActionChildren (0x8C) each expand
-            # one recursive call to themselves while also keeping their out-of-line bodies; under
-            # -inline noauto MWCC leaves the self-calls out of line (0xA0 and 0x60). Revisit if the
-            # original's flags or an inline declaration that reproduces both are found.
-            Object(
-                Matching,
-                "Game/DiablonPartsBase.cpp",
-                cflags=[*cflags_game_cpp, "-inline auto,deferred,level=1"],
-            ),
+            Object(Matching, "Game/DiablonPartsBase.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/DiablonPartsBody.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/DiablonPartsCharge.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/DiablonPartsChargeMeter.cpp", cflags=cflags_game_cpp),
@@ -1817,10 +1653,10 @@ config.libs = [
             Object(Matching, "Game/EggMeca511.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/EggMeca411.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/EggMeca310.cpp", cflags=cflags_guarded),
-            Object(Matching, "Game/Super.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/Super.cpp", cflags=cflags_game_noauto),
             Object(Matching, "Game/fn_8016A9E0.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/CountMission.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/Mission.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/Mission.cpp", cflags=cflags_game_noauto),
             Object(Matching, "Game/MissionManagerTask.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/RingMission.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_8016EEC0.cpp", cflags=cflags_game_cpp),
@@ -1830,10 +1666,10 @@ config.libs = [
             Object(Matching, "Game/TimerCountMission.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/TimerGoalMission.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/TimerMission.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/BirdModelBase.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/BirdModelBase.cpp", cflags=cflags_game_noauto),
             Object(Matching, "Game/UnkModel_8022F058.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/AirBoltModel.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/BirdBase.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/BirdBase.cpp", cflags=cflags_game_noauto),
             Object(Matching, "Game/AirBolt.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/StageSequenceBase.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/StageSequenceManager.cpp", cflags=cflags_game_cpp),
@@ -1852,16 +1688,7 @@ config.libs = [
             Object(Matching, "Game/StageSequencePlayFlashback.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_803546C0.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/StageSequencePlayHard.cpp", cflags=cflags_game_cpp),
-            # Matching workaround: automatic inlining keeps allocator::destroy out of line
-            # in both erase overloads with Entry's destructor defined next to its constructor.
-            # With -inline noauto, range erase grows by 16 bytes and single-element erase
-            # by 4. Revisit if the original compiler settings for this file are recovered.
-            Object(
-                Matching,
-                "Game/UnkHitList_803555CC.cpp",
-                cflags=cflags_game_cpp,
-                extra_cflags=["-inline auto,level=1,deferred"],
-            ),
+            Object(Matching, "Game/UnkHitList_803555CC.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/AdvCsdEffect.cpp", cflags=cflags_game_cpp),
             # All seven functions match in USA (GUPE8P). Six of the seven match in Japan
             # (GUPJ8P) and PAL (GUPP8P): fn_80356260 has the original's instructions and
@@ -1873,8 +1700,8 @@ config.libs = [
                 cflags=cflags_game_cpp,
             ),
             Object(Matching, "Game/EffectKage.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/EggLastMechFeverRing.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/ManagerImpGc.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/EggLastMechFeverRing.cpp", cflags=cflags_game_noauto),
+            Object(Matching, "Game/ManagerImpGc.cpp", cflags=cflags_game_noauto),
             Object(Matching, "Game/StageSequenceMovieTest.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/NpcControlFlyType.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/GoalMission.cpp", cflags=cflags_game_cpp),
@@ -1916,7 +1743,7 @@ config.libs = [
             # (GUPE8P)) that no code references between the literal 2 of fn_802F2C1C and s_name;
             # this object lacks it, so s_name and the three RTTI records sit 4 bytes lower and the
             # section ends at 0x20 against the original's 0x24 plus 4 bytes of end alignment.
-            Object(NonMatching, "Game/HintController.cpp", cflags=cflags_game_cpp),
+            Object(NonMatching, "Game/HintController.cpp", cflags=cflags_game_noauto),
             Object(Matching, "Game/HeavyShot.cpp", cflags=cflags_game_cpp),
             # The data match by contents once the 83 definitions the linker discards are set aside
             # (65 weak copies, such as boost::bad_weak_ptr's vtable, and 18 local ones, such as the
@@ -1928,18 +1755,7 @@ config.libs = [
             Object(Matching, "Game/FallRoad.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/BreakRoad.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/GunBuilding.cpp", cflags=cflags_game_cpp),
-            # Matching workaround: automatic inlining for this unit, with the flag set other game
-            # units use. The original expands fn_8032BAE0, fn_8032C0F4, fn_8032CC30 and
-            # fn_8032CC84 into their callers in this file. USA (GUPE8P) and Japan (GUPJ8P) keep
-            # all four separate copies for other files; PAL (GUPP8P) keeps only fn_8032BAE0's.
-            # Under -inline noauto they stay calls. The other functions stay calls either way
-            # (the same with or without level=1). Revisit if the unit's original flags are
-            # recovered.
-            Object(
-                Matching,
-                "Game/fn_8032BAE0.cpp",
-                cflags=[*cflags_game_cpp, "-inline auto,level=1,deferred"],
-            ),
+            Object(Matching, "Game/fn_8032BAE0.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/SavePointSelect.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/fn_80332918.cpp", cflags=cflags_game_cpp),
             # The split covers the whole original file: USA (GUPE8P) .text 0x8017B50C-0x8017DBCC
@@ -1978,33 +1794,9 @@ config.libs = [
             # other records; the three attack states' records sit 0x48 lower (from 0xCC, original
             # 0x114), which their accessors address. The same holds in Japan and PAL.
             Object(NonMatching, "Game/EggPawnAI.cpp", cflags=cflags_game_cpp),
-            # Matching workaround: in-class Instance definitions put the four states' guards
-            # and instances in declaration order. The default flags expand all four accessors.
-            # Level 1 retains the weak copies. See fn_801811C4 for the remaining call.
-            # Revisit when the original inlining settings are known.
-            Object(
-                Matching,
-                "Game/BkWingLargeAI.cpp",
-                cflags=[*cflags_game_cpp, "-inline auto,level=1,deferred"],
-            ),
-            # Matching workaround: defining Instance in each class places the state records
-            # in Caution, Attack, MoveOnPath order. The default flags expand the calls.
-            # Level 1 retains the three weak copies at 0x80181A08, 0x801820B8 and 0x801822B0
-            # (USA, GUPE8P). Revisit when the original inlining settings are known.
-            Object(
-                Matching,
-                "Game/BkWingSmallAI.cpp",
-                cflags=[*cflags_game_cpp, "-inline auto,level=1,deferred"],
-            ),
-            # Matching workaround: in-class Instance definitions put all six states in class
-            # order. Automatic inlining at level one retains the weak WaitAppear::Instance copy
-            # that the default settings expand.
-            # See BkWormAI.cpp for the two getter calls. Revisit with original compiler settings.
-            Object(
-                Matching,
-                "Game/BkWormAI.cpp",
-                cflags=[*cflags_game_cpp, "-inline auto,level=1,deferred"],
-            ),
+            Object(Matching, "Game/BkWingLargeAI.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/BkWingSmallAI.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/BkWormAI.cpp", cflags=cflags_game_cpp),
             # Normal builds link the original object. Compared with it, setting aside the
             # definitions only this build has (10 weak function copies: EnemyBaseAI's fn_8017C680,
             # two Vector3 members, Enemy's fn_8017DE10, EnemyStatFunc's slots 0x20 and 0x2C,
@@ -2023,19 +1815,7 @@ config.libs = [
             # preceding its Exit, and the copy of EnemyStatFunc's slot 0x34 (0x801801A4, 8 bytes) is
             # missing; none of the file's functions in the DOL calls slot 0x34. The same holds in
             # Japan (GUPJ8P) and PAL (GUPP8P).
-            # Matching workaround: -inline auto,deferred,level=1 for this unit only (cflags_game_cpp
-            # has -inline noauto). The original calls each state's Instance() out of line, emits its
-            # copy after its first caller in the emitted order (for example 0x8017F0AC after
-            # GoHome's Update at 0x8017EFC0, USA) and emits each constructor at its definition,
-            # after its SetOwner (Caution's at 0x80180A10). With Instance() defined in the class,
-            # that needs the constructors to be auto-inline candidates: under -inline noauto, plain
-            # constructors let every Instance() defined in the class be expanded into its callers.
-            # Revisit if the original's flags are found.
-            Object(
-                NonMatching,
-                "Game/BkSoldierAI.cpp",
-                cflags=[*cflags_game_cpp, "-inline auto,deferred,level=1"],
-            ),
+            Object(NonMatching, "Game/BkSoldierAI.cpp", cflags=cflags_game_cpp),
             # Normal builds link the original object. Compared with it, setting aside the
             # definitions only this build has (weak copies of the destructors of FlyerCommonAI,
             # EnemyBaseAI, TEnemyAIState and the two states, TEnemyAIState's vtable and slot 0x1C
@@ -2070,24 +1850,9 @@ config.libs = [
             # and .data+0x390); and their type information in .sdata addresses their type records at
             # .data+0x378 and .data+0x3A4 (original .data+0x358 and .data+0x384). The same holds in
             # Japan and PAL.
-            Object(NonMatching, "Game/FlyerCommonAI.cpp", cflags=cflags_game_cpp),
-            # Matching workaround: the in-class Instance definitions put Caution's guard,
-            # instance and destructor record before Attack's. The default flags inline the
-            # calls. Level 1 keeps the two out-of-line copies at 0x801842D0 and 0x80184468
-            # (USA, GUPE8P). Revisit if the shared state constructors change.
-            Object(
-                Matching,
-                "Game/GunBeetleAI.cpp",
-                cflags=[*cflags_game_cpp, "-inline auto,level=1,deferred"],
-            ),
-            # Matching workaround: in-class Instance definitions place the five states in
-            # class order. Automatic inlining at level one retains the five weak copies that
-            # the default settings expand. Revisit with the original inlining settings.
-            Object(
-                Matching,
-                "Game/GunBigfootAI.cpp",
-                cflags=[*cflags_game_cpp, "-inline auto,level=1,deferred"],
-            ),
+            Object(NonMatching, "Game/FlyerCommonAI.cpp", cflags=cflags_game_noauto),
+            Object(Matching, "Game/GunBeetleAI.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/GunBigfootAI.cpp", cflags=cflags_game_cpp),
             # Normal builds link the original object. Compared with it, setting aside the
             # definitions only this build has (weak copies of the shared states' instance statics
             # and of three of their destructors, TEnemyAIState's destructor, vtable and slot 0x1C
@@ -2111,20 +1876,7 @@ config.libs = [
             # 0x0 and 0x4) after the shared states' weak statics, which its accessor addresses. The
             # same holds in Japan and PAL.
             Object(NonMatching, "Game/GunRobotAI.cpp", cflags=cflags_game_cpp),
-            # Matching workaround: -inline auto,deferred,level=1 for this unit only (cflags_game_cpp
-            # has -inline noauto). The original calls each of its nine states' Instance() out of
-            # line, emits the copies of the eight this source defines in the class after the first
-            # caller in the emitted order, which is the reverse of the definition order (for example
-            # 0x8018699C after GoHome's Update at 0x801868B0, USA) and emits each constructor at its
-            # definition, after its SetOwner (Caution's at 0x80188630). With Instance() defined in
-            # the class, that needs the constructors to be auto-inline candidates: under -inline
-            # noauto, plain constructors let every Instance() defined in the class be expanded into
-            # its callers. Revisit if the original's flags are found.
-            Object(
-                Matching,
-                "Game/GunSoldierAI.cpp",
-                cflags=[*cflags_game_cpp, "-inline auto,deferred,level=1"],
-            ),
+            Object(Matching, "Game/GunSoldierAI.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/SoldierCommonAI.cpp", cflags=cflags_game_cpp),
             # Four functions differ: the larva constructor (USA (GUPE8P) 0x8018BB68) places two
             # temporaries at other stack offsets, the generator update (0x801897BC) and the push-out
@@ -2133,14 +1885,14 @@ config.libs = [
             # source and orders the RTTI names before the parameter names, and its .data and .sdata2
             # put the larva's constants (member function pointers, "BkLarva") ahead of the
             # generator's.
-            Object(NonMatching, "Game/BkLarva.cpp", cflags=cflags_game_cpp),
-            Object(NonMatching, "Game/BkSoldier.cpp", cflags=cflags_game_cpp),
+            Object(NonMatching, "Game/BkLarva.cpp", cflags=cflags_game_noauto),
+            Object(NonMatching, "Game/BkSoldier.cpp", cflags=cflags_game_noauto),
             # Two functions differ. FlyerCommonBase's destructor (USA (GUPE8P) 0x8019055C) calls
             # EnemyFlyerCommon's destructor out of line in the original, where this build expands
             # it. The static initialiser (0x80191030) addresses its statics 0x24 bytes further into
             # .bss: the original's .bss holds three more 12-byte records of function-local statics
             # ahead of them (18 against this build's 15).
-            Object(NonMatching, "Game/BkWingLarge.cpp", cflags=cflags_game_cpp),
+            Object(NonMatching, "Game/BkWingLarge.cpp", cflags=cflags_game_noauto),
             # Matches once the 125 definitions the linker discards are set aside: 70 weak function
             # copies (among them the destructors of EnemyFlyerCommon, FlyerCommonAI and
             # BkWingSmallAI, UnkFlyerSetData_801907A8's constructor and boost's shared pointer and
@@ -2167,13 +1919,13 @@ config.libs = [
             # 13 in .data and 26 in .sdata (pointers to those strings).
             Object(NonMatching, "Game/BkWorm.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/FlyerCommonBase.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/GunBeetle.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/GunBeetle.cpp", cflags=cflags_game_noauto),
             # GunRobot: 82 of 84 functions match in USA (GUPE8P), in the original's order. The
             # weapon setup (fn_8019B3A0) differs in registers. GetLabel differs in five
             # of its 171 words, all offsets into .rodata: the original has 0x1C zero bytes after the
             # TNumEdit type names and 0xC after the CharaColliBase name that nothing here produces,
             # so the strings after them are 0x28 lower in this build.
-            Object(NonMatching, "Game/GunRobot.cpp", cflags=cflags_game_cpp),
+            Object(NonMatching, "Game/GunRobot.cpp", cflags=cflags_game_noauto),
             # GunSoldier: 83 of 85 functions match in USA (GUPE8P), Japan (GUPJ8P) and PAL
             # (GUPP8P). The weapon setup loads the weapon type before calling fn_8017D014 (same
             # residual as GunRobot); the label callback differs only in pooled data offsets. Data:
@@ -2184,19 +1936,7 @@ config.libs = [
             Object(NonMatching, "Game/GunSoldier.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_801989D4.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/AttackObject.cpp", cflags=cflags_game_cpp),
-            # Matching workaround: -inline auto,deferred,level=1 for this unit only (cflags_game_cpp
-            # has -inline noauto). The original keeps the Caution state's Instance() out of line:
-            # its weak copy (USA 0x8019A4D8) follows its only caller, EnemyWalkerAI::fn_8019D278,
-            # and calls the constructor out of line. Instance() is defined in the class (its guard
-            # and instance are weak statics that the DOL keeps from an earlier file). Under -inline
-            # noauto it is expanded into fn_8019D278 (0x64 bytes against 0x38) and no copy is
-            # emitted; with the constructors as automatic inlining candidates it calls one and is
-            # not expanded. Revisit if the original's flags are found.
-            Object(
-                Matching,
-                "Game/EnemyWalkerAI.cpp",
-                cflags=[*cflags_game_cpp, "-inline auto,deferred,level=1"],
-            ),
+            Object(Matching, "Game/EnemyWalkerAI.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/Enemy.cpp", cflags=cflags_game_cpp),
             # EnemyBaseAI and its twelve states, USA (GUPE8P) .text 0x8019B500-0x8019FD5C.
             # The 139 function bodies, 98 data definitions and 748 relocations match by symbol
@@ -2209,17 +1949,7 @@ config.libs = [
             # Here it follows its only direct caller, Caution::Update. Linking this object moves
             # eight functions and the accessor, changing 455 code words and eight vtable entries
             # per region. Normal builds still link the original object.
-            #
-            # Matching workaround: -inline auto,deferred,level=1 keeps each state's Instance()
-            # out of line and expands Unk8019F944's constructor, fn_8019F944, fn_8019F9F0 and
-            # fn_8019F9FC here. With the default -inline noauto the twelve accessor copies are
-            # missing and only 95 instruction bodies match. Revisit if the original compiler
-            # settings are recovered.
-            Object(
-                NonMatching,
-                "Game/EnemyBaseAI.cpp",
-                cflags=[*cflags_guarded, "-inline auto,deferred,level=1"],
-            ),
+            Object(NonMatching, "Game/EnemyBaseAI.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/EnemyCharInfo.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerCommand.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerControl.cpp", cflags=cflags_game_cpp),
@@ -2246,7 +1976,7 @@ config.libs = [
             Object(Matching, "Game/PlayerShadowBehavior.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerShadowControl.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerShadowExecuter.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/PlayerShadowMotionHand.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/PlayerShadowMotionHand.cpp", cflags=cflags_game_noauto),
             Object(Matching, "Game/StageActionContinueAction.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/StageActionDeadAction.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/StageActionEndAction.cpp", cflags=cflags_game_cpp),
@@ -2272,17 +2002,8 @@ config.libs = [
             Object(Matching, "Game/AdvRealLogo.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/CollisionEffect.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/ItemIcon.cpp", cflags=cflags_game_cpp),
-            # Matching workaround: with automatic inlining and the clump accessor, the
-            # 36-byte checked_delete calls the cannon destructor at USA (GUPE8P) 0x80348044.
-            # The default folds checked_delete into ~scoped_ptr. Revisit if the original
-            # compiler flags for this file are found.
-            Object(
-                Matching,
-                "Game/UnkObject_80347A18.cpp",
-                cflags=cflags_guarded,
-                extra_cflags=["-inline auto,level=1,deferred"],
-            ),
-            Object(Matching, "Game/StageActionShowAction.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/UnkObject_80347A18.cpp", cflags=cflags_guarded),
+            Object(Matching, "Game/StageActionShowAction.cpp", cflags=cflags_game_noauto),
             Object(Matching, "Game/GamePeripheralTask.cpp", cflags=cflags_game_cpp),
             # Vibration::Manager and ManagerTask, then ManagerUnit and its request list: two units,
             # since each ends with its own run of template copies and every data section divides
@@ -2292,7 +2013,7 @@ config.libs = [
             # RequestHandle templates come after fn_8034AF24, their first user here, where the
             # original places them before it, and vector::at comes before the
             # sp_counted_base_impl dispose functions instead of after them.
-            Object(NonMatching, "Game/VibrationManager.cpp", cflags=cflags_game_cpp),
+            Object(NonMatching, "Game/VibrationManager.cpp", cflags=cflags_game_noauto),
             Object(Matching, "Game/VibrationManagerUnit.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/VibrationParams.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/VibrationRequest.cpp", cflags=cflags_game_cpp),
@@ -2314,30 +2035,19 @@ config.libs = [
             Object(Matching, "Game/PlayerTargetBase.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/NpcTarget.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/HintCollision.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/CrashInfoCtrl.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/CrashInfoCtrl.cpp", cflags=cflags_game_noauto),
             Object(Matching, "Game/StageTitleTask.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/PlayerShadowMotion.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/PlayerShadowMotion.cpp", cflags=cflags_game_noauto),
             Object(Matching, "Game/PlayerShadowMotionEye.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerShadowTarget.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_800B75DC.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerWatch.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerWeaponBase.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/TGiPause.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/folderPause.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/folderStoryRoute.cpp", cflags=cflags_guarded),
-            Object(Matching, "Game/folderTargetWindow.cpp", cflags=cflags_guarded),
-            # Matching workaround: -inline auto,deferred,level=1 for this unit only (cflags_game_cpp
-            # has -inline noauto), as for Game/Gadget.cpp. The original expands fn_800BCB2C, an
-            # ordinary member that folderTargetWindow and other files call, into fn_800BCC54 and
-            # still emits it as a function (0x800BCB2C, USA); with -inline noauto it stays a call
-            # in fn_800BCC54 (0x200 bytes against 0x204), and declared inline it gets no copy of
-            # its own. Revisit if the original's flags or a declaration that reproduces both are
-            # found.
-            Object(
-                Matching,
-                "Game/TGiNumberDisplay.cpp",
-                cflags=[*cflags_game_cpp, "-inline auto,deferred,level=1"],
-            ),
+            Object(Matching, "Game/folderPause.cpp", cflags=cflags_game_noauto),
+            Object(Matching, "Game/folderStoryRoute.cpp", cflags=cflags_guarded_noauto),
+            Object(Matching, "Game/folderTargetWindow.cpp", cflags=cflags_guarded_noauto),
+            Object(Matching, "Game/TGiNumberDisplay.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/CharaColliBaseCharInfo.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/CharaColliBody.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/CharaColliBodyCharInfo.cpp", cflags=cflags_game_cpp),
@@ -2346,29 +2056,9 @@ config.libs = [
             Object(Matching, "Game/CharaColliGeneralCharInfo.cpp", cflags=cflags_game_cpp),
             # The collision world's probe creation and attack dispatch (UnkWorld_80021B08) with
             # the inline copies the file emits: USA (GUPE8P) .text 0x800C3ED4-0x800C90B4.
-            #
-            # Matching workaround: automatic inlining for this file. The original expands an
-            # ordinary function at the end of the file into fn_800C6C80 (see DoSpheresOverlap
-            # there); with -inline noauto it stays a call. Revisit if the original flags of this
-            # file are found.
-            Object(
-                Matching,
-                "Game/fn_800C3ED4.cpp",
-                cflags=[*cflags_game_cpp, "-inline auto,level=1,deferred"],
-            ),
+            Object(Matching, "Game/fn_800C3ED4.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/CharaColliManageTask.cpp", cflags=cflags_game_cpp),
-            # Matching workaround: -inline auto,deferred,level=1 for this unit only (cflags_game_cpp
-            # has -inline noauto), as for Game/Gadget.cpp. The original expands fn_800C961C, an
-            # ordinary member that Vine.cpp and other files call, into the kept copy of the inline
-            # fn_800C9484 (0x800C9484, USA) and still emits it as a function; with -inline noauto
-            # fn_800C961C stays a call, fn_800C9484 is expanded at fn_800C9178's two calls and in
-            # fn_800C9528's copy, and gets no copy of its own. Revisit if the original's flags or
-            # a declaration that reproduces both are found.
-            Object(
-                Matching,
-                "Game/MotionSequenceModule.cpp",
-                cflags=[*cflags_game_cpp, "-inline auto,deferred,level=1"],
-            ),
+            Object(Matching, "Game/MotionSequenceModule.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_800C9690.cpp", cflags=cflags_game_cpp),
             # The set object manager (task name "SetManagerTask", files setid.bin and
             # stg%04d/stg%04d_*.dat): USA (GUPE8P) .text 0x800C9F68-0x800CBC1C. Not matching; the
@@ -2377,10 +2067,10 @@ config.libs = [
             # empty static initializer (0x800CBC18) is not emitted by this source, nor is its
             # pointer in .ctors. The .sbss also holds the function-local statics in the reverse
             # order of this object's (the functions' address order).
-            Object(NonMatching, "Game/fn_800C9F68.cpp", cflags=cflags_game_cpp),
+            Object(NonMatching, "Game/fn_800C9F68.cpp", cflags=cflags_game_noauto),
             # The split covers the whole original file: USA (GUPE8P) .text 0x800A25E0-0x800A72E4
             # (174 functions) with its .rodata, .data, .bss, .sdata, .sbss, .sdata2 and .sbss2.
-            Object(Matching, "Game/PlayerEffect.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/PlayerEffect.cpp", cflags=cflags_game_noauto),
             # Player::Executer, Player::WaitTalkingCommand and their template copies
             # span 0x800A72E4-0x800A82C8 in USA (GUPE8P).
             Object(Matching, "Game/PlayerExecuter.cpp", cflags=cflags_game_cpp),
@@ -2388,16 +2078,12 @@ config.libs = [
             # (255 functions) with its .ctors, .rodata, .data, .bss, .sdata, .sbss and .sdata2.
             # The source has bodies for FleetHolder, EggFleet, EggCannon and EggCannonBullet and
             # the static initialiser, and for Gadget::fn_800CBC1C and the parameter-label callback
-            # fn_800CBC20 at the start of the range; 245 of the 255 functions match in USA
-            # (GUPE8P). Not emitted by this object:
-            # - checked_delete<EggFleet> (0x800CBF70): checked_deleter<EggFleet>::operator()
-            #   calls it in the original, where this build inlines it and calls the destructor;
+            # fn_800CBC20 at the start of the range; 248 of the 255 functions match in every
+            # region. Not emitted by this object:
             # - the 8-byte pointer accessor at 0x800CD5F8 (load and return) and the function at
             #   0x800CD600 that calls the vector bounds check and error report at 0x800D11C4, which
             #   EggFleet::fn_800CCF30 calls out of line.
-            # Near misses: the static initialiser (6 words: the original loads its six float
-            # literals into other registers and in another order), the EggCannon constructor (8
-            # data offsets from the unit's data base differ, in five distinct pairs such as 0x4A0
+            # Near misses: the EggCannon constructor (8 data offsets from the unit's data base differ, in five distinct pairs such as 0x4A0
             # against 0x4E0 and 0x504 against 0x500, from the data layout below) and the functions
             # commented at their definitions.
             # Data: the original .rodata starts with 0x1C zero bytes and its .data with a 0x30-byte
@@ -2436,8 +2122,8 @@ config.libs = [
             # original object.
             Object(NonMatching, "Game/Gong.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/ShootingGameBalloon.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/ShootingGameManagerTask.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/EggLastMechAIState.cpp", cflags=cflags_guarded),
+            Object(Matching, "Game/ShootingGameManagerTask.cpp", cflags=cflags_game_noauto),
+            Object(Matching, "Game/EggLastMechAIState.cpp", cflags=cflags_guarded_noauto),
             Object(Matching, "Game/EggLastMechCamera.cpp", cflags=cflags_game_cpp),
             Object(NonMatching, "Game/fn_80313C10.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/BombingWall.cpp", cflags=cflags_game_cpp),
@@ -2456,7 +2142,7 @@ config.libs = [
             # Data agrees by contents/references; .sdata2 lacks three trailing zero
             # bytes and has a writable flag.
             Object(NonMatching, "Game/DiablonPartsCameraControl.cpp", cflags=cflags_guarded),
-            Object(Matching, "Game/BKTank.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/BKTank.cpp", cflags=cflags_game_noauto),
             Object(Matching, "Game/BKTankColi.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BKTankController.cpp", cflags=cflags_game_cpp),
             # Portable builds cap the random indices and initialize each object's alpha.
@@ -2467,7 +2153,7 @@ config.libs = [
             ),
             Object(Matching, "Game/DevilDoomCtrlUnit_Bit.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/FrameEffectPool.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/TPjsEventActionFade.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/TPjsEventActionFade.cpp", cflags=cflags_game_noauto),
             Object(Matching, "Game/PjsEventCen.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PjsEventCt.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BossDesireBase.cpp", cflags=cflags_game_cpp),
@@ -2507,13 +2193,13 @@ config.libs = [
             Object(
                 Matching if config.version != "GUPP8P" else NonMatching,
                 "Game/fn_80305BE8.cpp",
-                cflags=cflags_game_cpp,
+                cflags=cflags_game_noauto,
             ),
             Object(Matching, "Game/NpcSound.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/AdvRealMemoryCheck.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/SecretDisk.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BlackBull0210CtrlUnit.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/BlackBull0210.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/BlackBull0210.cpp", cflags=cflags_game_noauto),
             Object(Matching, "Game/BlackBull0210ModeCtrlUnit.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/GiantLantern.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/VacuumObject.cpp", cflags=cflags_guarded),
@@ -2523,7 +2209,7 @@ config.libs = [
             Object(Matching, "Game/BlackBull0412.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BlackBull0412ModeCtrlUnit.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/GravityChangeSwitch.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/ElecAccessPanel.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/ElecAccessPanel.cpp", cflags=cflags_game_noauto),
             Object(Matching, "Game/HeavyDogCtrlUnit.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/HeavyDog0510ModeCtrlUnit.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/HeavyDog0510.cpp", cflags=cflags_game_cpp),
@@ -2558,7 +2244,7 @@ config.libs = [
             # sections keep the original sizes.
             Object(NonMatching, "Game/HintRing.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/ItemBox.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/Ring.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/Ring.cpp", cflags=cflags_game_noauto),
             Object(Matching, "Game/Rocket.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/SavePoint.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/SetCharacter.cpp", cflags=cflags_game_cpp),
@@ -2600,7 +2286,7 @@ config.libs = [
             Object(Matching, "Game/UpDownReel.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/Stick.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/TurnOver.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/WarpHole.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/WarpHole.cpp", cflags=cflags_game_noauto),
             Object(Matching, "Game/ShootingGameScore.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/ThreatObjHolder.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/Weight.cpp", cflags=cflags_game_cpp),
@@ -2616,16 +2302,11 @@ config.libs = [
             Object(Matching, "Game/PlayerCharaColli.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/TGiHPGaugeBoss.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/TGiHdGage.cpp", cflags=cflags_guarded),
-            Object(Matching, "Game/TGiHissatu.cpp", cflags=cflags_guarded),
+            Object(Matching, "Game/TGiHissatu.cpp", cflags=cflags_guarded_noauto),
             Object(Matching, "Game/GiHPGaugeEnemy.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/TGameInfomation.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/UnkNodePool_8005A91C.cpp", cflags=cflags_game_cpp),
-            Object(
-                Matching,
-                "Game/fn_80050BA0.cpp",
-                cflags=cflags_game_cpp,
-                extra_cflags=["-inline auto,level=1,deferred"],
-            ),
+            Object(Matching, "Game/fn_80050BA0.cpp", cflags=cflags_game_cpp),
             Object(
                 Matching,
                 "Game/gcn.c",
@@ -2716,7 +2397,7 @@ config.libs = [
             Object(Matching, "Game/TGiRingChallenge.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/TGiScoreDisplay.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/ResultTask.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/fn_80203890.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/fn_80203890.cpp", cflags=cflags_game_noauto),
             Object(Matching, "Game/NpcNameDisplay.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/ElecPillar.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/ElecSmallPillar.cpp", cflags=cflags_game_cpp),
@@ -2724,7 +2405,7 @@ config.libs = [
             Object(Matching, "Game/GravityChangeCollision.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/GravityChangeZone.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/GravitySignBoard.cpp", cflags=cflags_game_cpp),
-            Object(NonMatching, "Game/ElecPanel.cpp", cflags=cflags_guarded),
+            Object(NonMatching, "Game/ElecPanel.cpp", cflags=cflags_guarded_noauto),
             Object(Matching, "Game/fn_8025D104.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/StageTriggerEventTask.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_8025DED4.cpp", cflags=cflags_game_cpp),
@@ -2737,7 +2418,7 @@ config.libs = [
             Object(Matching, "Game/ArkLaser.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_8026EE9C.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/WeaponSpecialShadowRifle.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/WeaponSpecialVacuumEgg.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/WeaponSpecialVacuumEgg.cpp", cflags=cflags_game_noauto),
             Object(Matching, "Game/WeaponWormShooter.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/WeaponSpecialHealCannon.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_80275AC4.cpp", cflags=cflags_game_cpp),
@@ -2745,11 +2426,11 @@ config.libs = [
             Object(Matching, "Game/WeaponSpecialOmochaoGun.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/WeaponSpecialSatelliteLaser.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/WeaponAirBolt.cpp", cflags=cflags_game_cpp),
-            Object(NonMatching, "Game/EnemyRender.cpp", cflags=cflags_game_cpp),
+            Object(NonMatching, "Game/EnemyRender.cpp", cflags=cflags_game_noauto),
             Object(Matching, "Game/ContainerSecret.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/CameraManagerUnit.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_802717C0.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/fn_80272BFC.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/fn_80272BFC.cpp", cflags=cflags_game_noauto),
             Object(Matching, "Game/EggBalloonColi.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/EggBalloonController.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_8027A5CC.cpp", cflags=cflags_game_cpp),
@@ -2783,7 +2464,7 @@ config.libs = [
             # expands EnemyTemplate<BkGiant, BkGiantAI>'s destructor (61 words against 36; see the
             # note in the source). In fn_8019B3A0, 22 of 49 words differ: the original loads the
             # weapon type right after operator new and the saved registers trade places.
-            Object(NonMatching, "Game/BkGiant.cpp", cflags=cflags_game_cpp),
+            Object(NonMatching, "Game/BkGiant.cpp", cflags=cflags_game_noauto),
             # The split covers the whole original file: USA (GUPE8P) .text 0x80289790-0x8028CD0C
             # with its .rodata, .data, .sdata, .sbss and .sdata2. Normal builds link the original
             # object. This source emits all 143 of the split's functions, 141 of them with the
@@ -2794,10 +2475,10 @@ config.libs = [
             # 2000) lacks some type-name strings that the original emits (CharaColliBase, the
             # TNumEdit classes, MotionSequenceModule and three sp_counted_base_impl and
             # checked_deleter names) and orders the rest differently.
-            Object(NonMatching, "Game/EggPierrot.cpp", cflags=cflags_game_cpp),
+            Object(NonMatching, "Game/EggPierrot.cpp", cflags=cflags_game_noauto),
             Object(Matching, "Game/EnemyVacuumBullet.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/EnemyVacuumObject.cpp", cflags=cflags_game_cpp),
-            # 46 of 47 functions match; fn_800ADDD8 swaps r0 and r4 (see its definition).
+            # 53 of 54 functions match; fn_800ADDD8 swaps r0 and r4 (see its definition).
             Object(NonMatching, "Game/PlayerShadowWeapon.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerShadowWeaponCannon.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/PlayerShadowWeaponGun.cpp", cflags=cflags_game_cpp),
@@ -2806,22 +2487,8 @@ config.libs = [
             Object(Matching, "Game/PlayerShadowWeaponVacuum.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/WeaponTorch.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/PlayerShadowElectric.cpp", cflags=cflags_game_cpp),
-            # Matching workaround: as in GunBigfootAI, in-class Instance definitions place the
-            # four states in class order, and automatic inlining at level one retains their weak
-            # copies that the default settings expand. Revisit with the original inlining settings.
-            Object(
-                Matching,
-                "Game/BkGiantAI.cpp",
-                cflags=[*cflags_game_cpp, "-inline auto,level=1,deferred"],
-            ),
-            # Matching workaround: as in GunBigfootAI, in-class Instance definitions place the
-            # five states in class order, and automatic inlining at level one retains their weak
-            # copies that the default settings expand. Revisit with the original inlining settings.
-            Object(
-                Matching,
-                "Game/EggPierrotAI.cpp",
-                cflags=[*cflags_game_cpp, "-inline auto,level=1,deferred"],
-            ),
+            Object(Matching, "Game/BkGiantAI.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/EggPierrotAI.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/CameraTargetInfo.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BossMotion.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BossCtrl.cpp", cflags=cflags_game_cpp),
@@ -2841,43 +2508,19 @@ config.libs = [
             # .sdata2 end in 1 and 4 alignment padding bytes that the candidate lacks, the
             # candidate's .data is 0x6C bytes larger (the discarded vtable) and its .sdata2 is
             # writable.
-            Object(NonMatching, "Game/AudioGCN.cpp", cflags=cflags_game_cpp),
+            Object(NonMatching, "Game/AudioGCN.cpp", cflags=cflags_game_noauto),
             Object(NonMatching, "Game/StageManager.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/UnkManager_80079808.cpp", cflags=cflags_game_cpp),
-            # Matching workaround: automatic inlining keeps the 36-byte checked_delete
-            # between the scoped_ptr destructor and the task constructor. With noauto
-            # the scoped_ptr destructor absorbs it and grows from 76 to 80 bytes.
-            # Revisit if the original compiler settings for this file are found.
-            Object(
-                Matching,
-                "Game/BossCharaColli.cpp",
-                cflags=cflags_game_cpp,
-                extra_cflags=["-inline auto,level=1,deferred"],
-            ),
+            Object(Matching, "Game/UnkManager_80079808.cpp", cflags=cflags_game_noauto),
+            Object(Matching, "Game/BossCharaColli.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PJSCameraTargetInfo.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BossCtrlUnit.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/Parachute.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/EscapePlane.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/EscapePlane.cpp", cflags=cflags_game_noauto),
             Object(Matching, "Game/EscapePlaneRail.cpp", cflags=cflags_game_cpp),
-            Object(NonMatching, "Game/BkNinja.cpp", cflags=cflags_game_cpp),
-            # Matching workaround: in-class Instance definitions put the four state records in
-            # class order. The default expands all four Instance definitions, while automatic
-            # inlining at level one retains the weak copies. Revisit with original settings.
-            Object(
-                Matching,
-                "Game/BkNinjaAI.cpp",
-                cflags=[*cflags_game_cpp, "-inline auto,level=1,deferred"],
-            ),
-            Object(NonMatching, "Game/BkChaos.cpp", cflags=cflags_game_cpp),
-            # Matching workaround: at level 1 the calls to the states' in-class Instance
-            # functions stay calls to weak copies (USA (GUPE8P) 0x802B308C onwards); with the
-            # default settings they are expanded in the Update functions, fn_8019D1C8 and
-            # fn_8019D278. Revisit when the original inlining settings are known.
-            Object(
-                Matching,
-                "Game/BkChaosAI.cpp",
-                cflags=[*cflags_game_cpp, "-inline auto,level=1,deferred"],
-            ),
+            Object(NonMatching, "Game/BkNinja.cpp", cflags=cflags_game_noauto),
+            Object(Matching, "Game/BkNinjaAI.cpp", cflags=cflags_game_cpp),
+            Object(NonMatching, "Game/BkChaos.cpp", cflags=cflags_game_noauto),
+            Object(Matching, "Game/BkChaosAI.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_802B3FE8.cpp", cflags=cflags_game_cpp),
             Object(NonMatching, "Game/GiMissionTarget.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/AdvBase.cpp", cflags=cflags_game_cpp),
@@ -2898,27 +2541,21 @@ config.libs = [
             # statics and destructor records (.bss and .sbss); Japan and PAL add those of the
             # UnkObject_802BE4C0 singleton their apply step uses. The retained .rodata and .sdata2
             # end before the original's trailing alignment padding (6 bytes and 1 byte).
-            Object(NonMatching, "Game/AdvRealOption.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/AdvRealStoryLibrary.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/AdvRealTitle.cpp", cflags=cflags_game_cpp),
-            # Automatic inlining: in Japan (GUPJ8P) and PAL (GUPP8P) fn_802BE410 has the body of
-            # fn_802BE810 in place, while AdvRealOption and AdvRealMemoryCheck call that function.
-            Object(
-                Matching,
-                "Game/UnkObject_802BE4C0.cpp",
-                cflags=[*cflags_game_cpp, "-inline auto,level=1,deferred"],
-            ),
+            Object(NonMatching, "Game/AdvRealOption.cpp", cflags=cflags_game_noauto),
+            Object(Matching, "Game/AdvRealStoryLibrary.cpp", cflags=cflags_game_noauto),
+            Object(Matching, "Game/AdvRealTitle.cpp", cflags=cflags_game_noauto),
+            Object(Matching, "Game/UnkObject_802BE4C0.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/NowLoading.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/AdvRealBattleMode.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/AdvRealBattleMode.cpp", cflags=cflags_game_noauto),
             Object(Matching, "Game/UnkObject_802BF214.cpp", cflags=cflags_game_cpp),
-            Object(NonMatching, "Game/AdvRealSelectMode.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/ElecCircuitExit.cpp", cflags=cflags_game_cpp),
+            Object(NonMatching, "Game/AdvRealSelectMode.cpp", cflags=cflags_game_noauto),
+            Object(Matching, "Game/ElecCircuitExit.cpp", cflags=cflags_game_noauto),
             Object(Matching, "Game/fn_802C8308.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/TestNakazawa.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/TestNakazawa.cpp", cflags=cflags_game_noauto),
             Object(Matching, "Game/BossForceClear.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/UnkPackList_801702E4.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/UnkRasterCache_802E0514.cpp", cflags=cflags_game_cpp),
-            Object(NonMatching, "Game/DebugDisp.cpp", cflags=cflags_game_cpp),
+            Object(NonMatching, "Game/DebugDisp.cpp", cflags=cflags_game_noauto),
             Object(NonMatching, "Game/DebugDispCapsule.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/DebugDispBox.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/DebugDispLine.cpp", cflags=cflags_game_cpp),
@@ -2928,13 +2565,13 @@ config.libs = [
             Object(Matching, "Game/GiGameOver.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/SaveCycle.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/SaveCycleCheckModule.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/SaveCycleCheck.cpp", cflags=cflags_guarded),
-            Object(Matching, "Game/SaveCycleLoad.cpp", cflags=cflags_guarded),
-            Object(Matching, "Game/SaveCycleSave.cpp", cflags=cflags_guarded),
+            Object(Matching, "Game/SaveCycleCheck.cpp", cflags=cflags_guarded_noauto),
+            Object(Matching, "Game/SaveCycleLoad.cpp", cflags=cflags_guarded_noauto),
+            Object(Matching, "Game/SaveCycleSave.cpp", cflags=cflags_guarded_noauto),
             # NonMatching: 0x1C zero bytes after FrameRotationAxes.h in .rodata are not reproduced
             # (moving fn_802E4C58/fn_802E4F60 displacements by -0x1C), fn_802E5220 differs in 6
             # words in its two pad-bit tests, and weak boost/Singleton/<cmath> copies are emitted.
-            Object(NonMatching, "Game/UnkManager_80117514.cpp", cflags=cflags_game_cpp),
+            Object(NonMatching, "Game/UnkManager_80117514.cpp", cflags=cflags_game_noauto),
             Object(Matching, "Game/BDHologram.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BDTrue.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/CSD/fn_8035BA0C.cpp", cflags=cflags_csd),
@@ -2996,15 +2633,7 @@ config.libs = [
             Object(Matching, "Game/fn_8040CBF8.cpp", cflags=cflags_library),
             Object(Matching, "Game/fn_8040CD74.cpp", cflags=cflags_library),
             Object(Matching, "Game/fn_8040D044.cpp", cflags=cflags_library),
-            # Matching workaround: automatic inlining expands the ten colour constructors at
-            # startup. Without it the initializer calls them and is 228 bytes instead of 236.
-            # Revisit if the original inlining settings for this file are recovered.
-            Object(
-                Matching,
-                "Game/fn_8040D254.cpp",
-                cflags=cflags_game_cpp,
-                extra_cflags=["-Cpp_exceptions on", "-inline auto,level=1,deferred"],
-            ),
+            Object(Matching, "Game/fn_8040D254.cpp", cflags=cflags_library),
             # Pad manager, split by role while the poll still differs. Boundaries inferred.
             Object(
                 Matching,
@@ -3039,11 +2668,12 @@ config.libs = [
                 # The read and destructor each have a retained unwind record.
                 extra_cflags=["-Cpp_exceptions on"],
             ),
+            # Matching workaround: -inline noauto, for the reason given at cflags_game_noauto.
             Object(
                 Matching,
                 "Game/Pad2KeyboardImplementor.cpp",
                 cflags=cflags_guarded,
-                extra_cflags=["-Cpp_exceptions on"],
+                extra_cflags=["-Cpp_exceptions on", "-inline noauto"],
             ),
             # File boundary inferred from the table operations and their unwind records.
             Object(Matching, "Game/UnkTable_8040E61C.cpp", cflags=cflags_library),

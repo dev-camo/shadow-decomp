@@ -85,9 +85,9 @@ LockonMarkImpl::LockonMarkImpl(const boost::weak_ptr<Target> &target)
     m_layer->m_drawCallback = RenderDrawCallback(boost::bind(&LockonMarkImpl::OnDraw, this, _1));
 }
 
-/* Matching workaround: auto_inline around this destructor. The original keeps checked_delete<T>
- * out of line and emits this destructor at its definition (same as GiHPGaugeEnemy.cpp). Revisit if
- * a destructor called from checked_delete turns out to be inlined in the original. */
+/* Matching workaround: auto_inline around this destructor. The original keeps checked_delete<T> out
+ * of line and emits this destructor at its definition. Revisit when this file leaves
+ * cflags_game_noauto. */
 #pragma auto_inline on
 LockonMarkImpl::~LockonMarkImpl() {
     AnnounceEnd();

@@ -69,8 +69,7 @@ void UnkSound_801D9888::fn_801D9888(s8 voice) {
  * -inline auto for the whole file, fn_801D898C also expands its other callees (546 words).
  * Declaring fn_801D984C inline (the keyword, or a definition in the class) gives the same three
  * callers but no out-of-line copy at all, while the original keeps the copy at its address for the
- * audio manager's three calls. Revisit when the original inline settings of this file, or an inline
- * form of fn_801D984C that also keeps the copy, are found. */
+ * audio manager's three calls. Revisit when this file leaves cflags_game_noauto. */
 #pragma auto_inline on
 void UnkSound_801D9888::fn_801D984C(s8 *high, s8 *low) {
     if (field_0x0 > 0x26) {

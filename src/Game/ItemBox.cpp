@@ -135,18 +135,9 @@ ItemBox::ItemBox(int type, float delay) {
     m_flags.Set(0);
 }
 
-/* Matching workaround: auto_inline around this destructor. The original keeps checked_delete<T>
- * out of line and emits this destructor at its definition; with the stock GC/2.7 compiler and
- * -inline noauto that needs auto_inline here. A tooling constraint, not a claim about the original
- * source; revisit if another compiler build reproduces this without the pragma, or if an original
- * checked_delete keeps out of line a destructor whose body calls only non-inline functions (the
- * pragma would inline that destructor into it). A destructor found inlined into checked_delete in
- * the original would instead mean that the original used auto_inline here. */
-#pragma auto_inline on
 ItemBox::~ItemBox() {
     fn_801E7108(m_target);
 }
-#pragma auto_inline reset
 
 void ItemBox::Update(float dt) {
     if (m_model.get() != 0) {

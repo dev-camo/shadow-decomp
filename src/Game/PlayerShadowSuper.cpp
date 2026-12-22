@@ -152,17 +152,11 @@ UnkSuperObject_8027EFC4::UnkSuperObject_8027EFC4(const boost::shared_ptr<PlayerB
     m_state = 0;
 }
 
-/* Matching workaround: MWCC with -inline noauto,level=1,deferred inlines boost::checked_delete
- * into boost::scoped_ptr<UnkSuperObject_8027EFC4>::~scoped_ptr unless auto_inline is enabled on
- * this destructor (as in PlayerShadowMotionEye.cpp). Revisit if the project's global MWCC flags
- * change. */
-#pragma auto_inline on
 UnkSuperObject_8027EFC4::~UnkSuperObject_8027EFC4() {
     Release();
     UnkManager_80078C88Singleton::Instance()->Release(0xE);
     fn_801D2D14(2);
 }
-#pragma auto_inline reset
 
 bool UnkSuperObject_8027EFC4::Update(float dt) {
     switch (m_state) {

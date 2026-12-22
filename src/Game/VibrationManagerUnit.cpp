@@ -35,10 +35,6 @@ UnkUnitData_8034D030::UnkUnitData_8034D030(int pad) : m_pad(pad), m_character(-1
     m_server = new ServerGC(pad);
 }
 
-/* Matching workaround: #pragma auto_inline on keeps boost::checked_delete<UnkUnitData_8034D030>
- * out of line in scoped_ptr::~scoped_ptr under -inline noauto (same pattern as
- * AirWingCamera.cpp and PlayerShadowTarget.cpp). Revisit if a cleaner inline trigger is found. */
-#pragma auto_inline on
 UnkUnitData_8034D030::~UnkUnitData_8034D030() {
     m_requests.clear();
     if (m_server != NULL) {
@@ -46,7 +42,6 @@ UnkUnitData_8034D030::~UnkUnitData_8034D030() {
     }
     m_server = NULL;
 }
-#pragma auto_inline reset
 
 void UnkUnitData_8034D030::fn_8034CE84() {
     Stop();

@@ -266,13 +266,12 @@ bool Unk8019F2D4::fn_8019F2E0(const Vector3 *direction) {
     return pitchDone & yawDone;
 }
 
-// Matching workaround: auto_inline off for these four functions. The unit is built with -inline
-// auto,deferred,level=1 (see its configure.py entry), but the original calls Unk8019F2D4's
+// Matching workaround: auto_inline off for these four functions. The original calls Unk8019F2D4's
 // constructor, fn_8019F160 and fn_8019F114 out of line from EnemyBaseAI's constructor (0x8019EE74,
-// 0x8019EEA0, 0x8019EEB4). As auto-inline candidates they are expanded there, and the constructor
-// grows from 0x19C to 0x1B0 bytes. fn_8019F16C, defined between them, stays out of line either way
-// (it calls fn_8019F944). Revisit if the original's inline settings for this file, or forms of
-// these functions that stay out of line under -inline auto,deferred,level=1, are found.
+// 0x8019EEA0, 0x8019EEB4). Without the pragma they are expanded there, and the constructor grows
+// from 0x19C to 0x1B0 bytes. fn_8019F16C, defined between them, stays out of line either way (it
+// calls fn_8019F944). Revisit when forms of these functions that stay out of line on their own are
+// found.
 #pragma auto_inline off
 Unk8019F2D4::Unk8019F2D4() : field_0x0(0) {}
 

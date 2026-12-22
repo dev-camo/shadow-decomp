@@ -482,8 +482,8 @@ EggPierrot::EggPierrot() : EnemyWalkerCommon(ENEMY_EGG_PIERROT) {
  * calls EnemyTemplate's, which calls this one. With the stock GC/2.7 compiler and -inline noauto,
  * EggPierrotTask's expands EnemyTemplate's (61 words against 36) unless auto_inline is on here.
  * Defining this destructor inline gives the same code but moves it out of the original's function
- * order. A tooling constraint, not a claim about the original source; revisit if the original's
- * inline settings for this file are established. */
+ * order. A tooling constraint, not a claim about the original source. Revisit when this file leaves
+ * cflags_game_noauto. */
 #pragma auto_inline on
 EggPierrot::~EggPierrot() {
     if (m_bakudan.get() != 0) {
