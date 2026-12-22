@@ -217,7 +217,7 @@ void DefenseSystem::UpdateModelMatrix() {
     for (u32 i = 0; it != m_objects.end(); ++i, ++it) {
         Vector3 offset(0.0f, s_objectDistance, 0.0f);
 
-        offset = fn_8040D044(offset, step * i);
+        offset = RotateZ(offset, step * i);
         offset = matrix * offset;
         fn_800CCE38(it->get(), offset);
     }

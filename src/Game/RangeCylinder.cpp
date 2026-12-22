@@ -15,7 +15,6 @@
 #include "Game/ToRwV3d.h"
 #include "Game/UnkRangeDesc_80037668.h"
 #include "Game/fn_8003B8F4.h"
-#include "Game/fn_8040C340.h"
 #include "Game/fn_8040CBF8.h"
 #include "boost/shared_ptr.hpp"
 #include <cmath>
@@ -103,18 +102,18 @@ bool RangeCylinder::fn_800342C4(const Line *segment, UnkProbeHitPart_8001E9E8 *i
     Vector3 motion(segment->end - segment->start);
     Vector3 offset(segment->start - m_axis.start);
     Vector3 axis(m_axis.end - m_axis.start);
-    float along = fn_8040CF90(axis, offset);
+    float along = Dot(axis, offset);
     float radius = m_cylinder.GetRadius();
     if (along < 0.0f) {
-        UnkBss_80570B50 cap(m_axis.start, fn_80016284(m_direction));
+        Plane cap(m_axis.start, -m_direction);
         Vector3 hit;
         if (fn_8003BADC(segment, &cap, &hit)) {
-            if (fn_8040D180(m_axis.start, hit) < radius * radius) {
+            if (DistanceSquared(m_axis.start, hit) < radius * radius) {
                 if (info != NULL) {
                     info->fn_8002B29C(hit);
-                    info->field_0xC = fn_8040D1B4(&segment->start, &hit);
+                    info->field_0xC = Distance(segment->start, hit);
                     info->field_0x10 = info->fn_8002B270();
-                    info->fn_8002B278(fn_80016284(m_direction));
+                    info->fn_8002B278(-m_direction);
                     info->field_0x2C = 0;
                 }
                 return true;
@@ -123,14 +122,14 @@ bool RangeCylinder::fn_800342C4(const Line *segment, UnkProbeHitPart_8001E9E8 *i
         }
         return false;
     }
-    if (along > fn_8040CF90(axis, axis)) {
-        UnkBss_80570B50 cap(m_axis.end, m_direction);
+    if (along > Dot(axis, axis)) {
+        Plane cap(m_axis.end, m_direction);
         Vector3 hit;
         if (fn_8003BADC(segment, &cap, &hit)) {
-            if (fn_8040D180(m_axis.end, hit) < radius * radius) {
+            if (DistanceSquared(m_axis.end, hit) < radius * radius) {
                 if (info != NULL) {
                     info->fn_8002B29C(hit);
-                    info->field_0xC = fn_8040D1B4(&segment->start, &hit);
+                    info->field_0xC = Distance(segment->start, hit);
                     info->field_0x10 = info->fn_8002B270();
                     info->fn_8002B278(m_direction);
                     info->field_0x2C = 0;
@@ -146,44 +145,44 @@ bool RangeCylinder::fn_800342C4(const Line *segment, UnkProbeHitPart_8001E9E8 *i
 
 bool RangeCylinder::UnkSlot12(const UnkSphere_80021C04 &sphere, UnkProbeHitPart_8001E9E8 *info) {
     float reach = 0.001f + (sphere.m_radius + field_0x10);
-    if (fn_8040D180(field_0x4, sphere.m_center) > reach * reach) {
+    if (DistanceSquared(field_0x4, sphere.m_center) > reach * reach) {
         return false;
     }
     Vector3 offset(sphere.m_center - m_axis.start);
     Vector3 axis(m_axis.end - m_axis.start);
-    float along = fn_8040CF90(axis, offset);
+    float along = Dot(axis, offset);
     float radius = m_cylinder.GetRadius();
     if (along < 0.0f) {
         /* Beyond the start: test the start cap's plane, then its rim. */
-        UnkBss_80570B50 cap(m_axis.start, fn_80016284(m_direction));
+        Plane cap(m_axis.start, -m_direction);
         Vector3 closest;
-        float distance = fn_8040C340(&cap, &sphere.m_center, &closest);
+        float distance = cap.Project(sphere.m_center, &closest);
         if (distance < sphere.m_radius) {
-            float fromAxis = fn_8040D1B4(&m_axis.start, &closest);
+            float fromAxis = Distance(m_axis.start, closest);
             if (fromAxis < radius) {
                 if (info != NULL) {
                     info->fn_8002B29C(closest);
                     info->field_0xC = distance;
                     info->field_0x10 = distance - sphere.m_radius;
                     info->field_0x2C = 0;
-                    info->fn_8002B278(fn_80016284(m_direction));
+                    info->fn_8002B278(-m_direction);
                 }
                 return true;
             }
             if (fromAxis < radius + sphere.m_radius) {
                 Vector3 rim(m_axis.start + (closest - m_axis.start) * (radius / fromAxis));
-                float rimSquared = fn_8040D180(sphere.m_center, rim);
+                float rimSquared = DistanceSquared(sphere.m_center, rim);
                 if (rimSquared < sphere.m_radius * sphere.m_radius) {
                     if (info != NULL) {
                         info->fn_8002B29C(rim);
                         info->field_0xC = std::sqrt(rimSquared);
                         info->field_0x10 = info->fn_8002B270() - sphere.m_radius;
                         info->field_0x2C = 1;
-                        info->fn_8002B278(fn_8040CEE8(sphere.m_center - rim));
+                        info->fn_8002B278((sphere.m_center - rim).Normalized());
                         if (distance < fromAxis) {
-                            info->fn_8002B24C(fn_8040CEE8(closest - m_axis.start));
+                            info->fn_8002B24C((closest - m_axis.start).Normalized());
                         } else {
-                            info->fn_8002B24C(fn_80016284(m_direction));
+                            info->fn_8002B24C(-m_direction);
                         }
                     }
                     return true;
@@ -194,13 +193,13 @@ bool RangeCylinder::UnkSlot12(const UnkSphere_80021C04 &sphere, UnkProbeHitPart_
         }
         return false;
     }
-    if (along > fn_8040CF90(axis, axis)) {
+    if (along > Dot(axis, axis)) {
         /* Beyond the end: the same for the end cap. */
-        UnkBss_80570B50 cap(m_axis.end, m_direction);
+        Plane cap(m_axis.end, m_direction);
         Vector3 closest;
-        float distance = fn_8040C340(&cap, &sphere.m_center, &closest);
+        float distance = cap.Project(sphere.m_center, &closest);
         if (distance < sphere.m_radius) {
-            float fromAxis = fn_8040D1B4(&m_axis.end, &closest);
+            float fromAxis = Distance(m_axis.end, closest);
             if (fromAxis < radius) {
                 if (info != NULL) {
                     info->fn_8002B29C(closest);
@@ -213,16 +212,16 @@ bool RangeCylinder::UnkSlot12(const UnkSphere_80021C04 &sphere, UnkProbeHitPart_
             }
             if (fromAxis < radius + sphere.m_radius) {
                 Vector3 rim(m_axis.end + (closest - m_axis.end) * (radius / fromAxis));
-                float rimSquared = fn_8040D180(sphere.m_center, rim);
+                float rimSquared = DistanceSquared(sphere.m_center, rim);
                 if (rimSquared < sphere.m_radius * sphere.m_radius) {
                     if (info != NULL) {
                         info->fn_8002B29C(rim);
                         info->field_0xC = std::sqrt(rimSquared);
                         info->field_0x10 = info->fn_8002B270() - sphere.m_radius;
                         info->field_0x2C = 1;
-                        info->fn_8002B278(fn_8040CEE8(sphere.m_center - rim));
+                        info->fn_8002B278((sphere.m_center - rim).Normalized());
                         if (distance < fromAxis) {
-                            info->fn_8002B24C(fn_8040CEE8(closest - m_axis.end));
+                            info->fn_8002B24C((closest - m_axis.end).Normalized());
                         } else {
                             info->fn_8002B24C(m_direction);
                         }
@@ -236,8 +235,8 @@ bool RangeCylinder::UnkSlot12(const UnkSphere_80021C04 &sphere, UnkProbeHitPart_
         return false;
     }
     /* Alongside the axis: test against the side. */
-    Vector3 foot(m_axis.start + axis * (along / fn_8040CF90(axis, axis)));
-    float footSquared = fn_8040D180(sphere.m_center, foot);
+    Vector3 foot(m_axis.start + axis * (along / Dot(axis, axis)));
+    float footSquared = DistanceSquared(sphere.m_center, foot);
     float outer = radius + sphere.m_radius;
     if (footSquared < radius * radius) {
         /* The centre is inside the cylinder. */
@@ -250,14 +249,14 @@ bool RangeCylinder::UnkSlot12(const UnkSphere_80021C04 &sphere, UnkProbeHitPart_
                 info->fn_8002B278(lbl_80570C00);
             } else {
                 info->field_0x2C = 3;
-                info->fn_8002B278(fn_8040CEE8(sphere.m_center - foot));
+                info->fn_8002B278((sphere.m_center - foot).Normalized());
             }
         }
         return true;
     }
     if (footSquared < outer * outer) {
         if (info != NULL) {
-            Vector3 normal(fn_8040CEE8(sphere.m_center - foot));
+            Vector3 normal((sphere.m_center - foot).Normalized());
             info->fn_8002B29C(foot + normal * radius);
             info->fn_8002B278(normal);
             info->field_0xC = std::sqrt(footSquared) - radius;
@@ -283,7 +282,7 @@ bool RangeCylinder::fn_80033960(const Line *segment, UnkProbeHitPart_8001E9E8 *i
                 Vector2 radial(start.x, start.y);
                 fn_8040CC6C(&radial);
                 Vector3 normal(radial.x, radial.y, 0.0f);
-                info->fn_8002B278(fn_8040CEE8(m_world.TransformDirection(normal)));
+                info->fn_8002B278(m_world.TransformDirection(normal).Normalized());
                 info->field_0x2C = 3;
             }
             return true;
@@ -314,7 +313,7 @@ bool RangeCylinder::fn_80033960(const Line *segment, UnkProbeHitPart_8001E9E8 *i
             if (fn_8000A980(point.z) <= m_cylinder.GetHalfLength()) {
                 if (info != NULL) {
                     info->fn_8002B29C(m_world * point);
-                    info->field_0xC = t * fn_8040CF50(delta);
+                    info->field_0xC = t * delta.Length();
                     info->field_0x10 = info->fn_8002B270();
                     Vector2 radial(point.x, point.y);
                     fn_8040CC6C(&radial);
@@ -370,8 +369,8 @@ bool RangeCylinder::fn_80033548(const UnkSphere_80021C04 *sphere, Vector3 *motio
     float pitch;
     float roll;
     fn_8003B8F4(delta, &pitch, &roll);
-    Vector3 direction(fn_8040D044(*delta, -roll));
-    Vector3 position(fn_8040D044(*start, -roll));
+    Vector3 direction(RotateZ(*delta, -roll));
+    Vector3 position(RotateZ(*start, -roll));
     position.z -= capZ;
 
     float slope = direction.y / direction.z;
@@ -412,14 +411,14 @@ bool RangeCylinder::fn_80033548(const UnkSphere_80021C04 *sphere, Vector3 *motio
             }
         }
         if (0.0f <= t && t <= 1.0f) {
-            fn_8040CE38(motion, t);
+            *motion *= t;
             if (info != NULL) {
                 Vector3 point(*delta * t + *start);
                 Vector3 rim(point.x, point.y, 0.0f);
-                rim = fn_8040CEE8(rim) * m_cylinder.GetRadius();
+                rim = rim.Normalized() * m_cylinder.GetRadius();
                 rim.z = capZ;
                 info->fn_8002B29C(m_world * rim);
-                info->fn_8002B278(m_world.TransformDirection(fn_8040CEE8(point - rim)));
+                info->fn_8002B278(m_world.TransformDirection((point - rim).Normalized()));
                 info->field_0xC = sphere->m_radius;
                 info->field_0x10 = 0.0f;
                 info->field_0x34 = 0;
@@ -449,7 +448,7 @@ bool RangeCylinder::fn_800333D8(const UnkSphere_80021C04 *sphere, Vector3 *motio
         if (point.x * point.x + point.y * point.y > reachSquared) {
             return false;
         }
-        fn_8040CE38(motion, t);
+        *motion *= t;
         if (info != NULL) {
             info->fn_8002B278(m_direction);
             point.z -= sphere->m_radius;
@@ -481,9 +480,9 @@ bool RangeCylinder::fn_80033258(const UnkSphere_80021C04 *sphere, Vector3 *motio
         if (point.x * point.x + point.y * point.y > reachSquared) {
             return false;
         }
-        fn_8040CE38(motion, t);
+        *motion *= t;
         if (info != NULL) {
-            info->fn_8002B278(fn_80016284(m_direction));
+            info->fn_8002B278(-m_direction);
             point.z += sphere->m_radius;
             info->fn_8002B29C(m_world * point);
             info->field_0xC = sphere->m_radius;
@@ -521,7 +520,7 @@ bool RangeCylinder::UnkSlot13(const UnkSphere_80021C04 *sphere, Vector3 *motion,
     /* The original computes this squared distance but does not use it. */
     float startSquared = fn_8040CCD4(&startAcross);
     if (UnkSlot12(*sphere, info)) {
-        fn_8040CE60(motion);
+        motion->Clear();
         return true;
     }
     float radiusSquared = m_cylinder.GetRadius() * m_cylinder.GetRadius();
@@ -568,9 +567,9 @@ bool RangeCylinder::UnkSlot13(const UnkSphere_80021C04 *sphere, Vector3 *motion,
                     }
                     Vector3 point(start + delta * t);
                     if (fn_8000A980(point.z) <= m_cylinder.GetHalfLength()) {
-                        fn_8040CE38(motion, t);
+                        *motion *= t;
                         if (info != NULL) {
-                            Vector3 normal(fn_8040CEE8(Vector3(point.x, point.y, 0.0f)));
+                            Vector3 normal(Vector3(point.x, point.y, 0.0f).Normalized());
                             Vector3 contact(normal * m_cylinder.GetRadius());
                             contact.z = point.z;
                             info->fn_8002B29C(m_world * contact);
@@ -646,7 +645,7 @@ void RangeCylinder::fn_8003286C() {
     axis = m_world.TransformDirection(axis);
     m_axis.start = field_0x4 - axis;
     m_axis.end = field_0x4 + axis;
-    m_direction = fn_8040CEE8(axis);
+    m_direction = axis.Normalized();
 }
 
 void RangeCylinder::UnkSlot20() {
@@ -713,7 +712,7 @@ bool RangeCylinder::TestBox(const RangeBase *range, const RangeBase *other) {
             cylinder->m_inverseWorld.TransformDirection(box->field_0x4 - cylinder->field_0x4);
         float angle;
         if (fn_8000A980(offset.x) > 0.0001f) {
-            angle = fn_80016260(offset.y, offset.x);
+            angle = std::atan2(offset.y, offset.x);
         } else {
             angle = 0.0f;
         }
@@ -829,7 +828,7 @@ bool TestCapsule(const RangeBase *range, const RangeBase *other) {
             cylinder->m_inverseWorld.TransformDirection(capsule->field_0x4 - cylinder->field_0x4);
         float angle;
         if (fn_8000A980(offset.x) > 0.0001f) {
-            angle = fn_80016260(offset.y, offset.x);
+            angle = std::atan2(offset.y, offset.x);
         } else {
             angle = 0.0f;
         }
@@ -837,7 +836,7 @@ bool TestCapsule(const RangeBase *range, const RangeBase *other) {
             capsule->m_inverseWorld.TransformDirection(cylinder->field_0x4 - capsule->field_0x4);
         float otherAngle;
         if (fn_8000A980(otherOffset.x) > 0.0001f) {
-            otherAngle = fn_80016260(otherOffset.y, otherOffset.x);
+            otherAngle = std::atan2(otherOffset.y, otherOffset.x);
         } else {
             otherAngle = 0.0f;
         }
@@ -921,17 +920,17 @@ bool TestCapsule(const RangeBase *range, const RangeBase *other) {
         Vector3 capCenter =
             cylinder->m_direction * (along > 0.0f ? cylinder->m_cylinder.GetHalfLength()
                                                   : -cylinder->m_cylinder.GetHalfLength());
-        Vector3 rim = fn_8040CFB8(capCenter, offset);
+        Vector3 rim = Cross(capCenter, offset);
         /* The original tests whether the end lies on the cylinder's axis here but does nothing
          * with the result. */
         if (fn_8000A980(rim.x) < 0.001f && fn_8000A980(rim.y) < 0.001f &&
             fn_8000A980(rim.z) < 0.001f) {
         }
-        rim = fn_8040CEE8(fn_8040CFB8(rim, capCenter)) * cylinder->m_cylinder.GetRadius();
+        rim = Cross(rim, capCenter).Normalized() * cylinder->m_cylinder.GetRadius();
         Vector3 rimPoint = cylinder->field_0x4 + capCenter + rim;
         Vector3 toEnd = capsule->m_axis.start - rimPoint;
         if (Dot(toEnd, capsule->m_direction) > -0.001f) {
-            fn_8040CE74(&toEnd);
+            toEnd.Normalize();
             float alongAxis = Dot(toEnd, capCenter);
             float alongRim = Dot(toEnd, rim);
             float alongOffset = Dot(toEnd, offset);
@@ -945,15 +944,15 @@ bool TestCapsule(const RangeBase *range, const RangeBase *other) {
         offset = *capsuleEnd - cylinder->field_0x4;
         along = Dot(offset, cylinder->m_direction);
         capCenter = cylinder->m_direction * (along > 0.0f ? h : -h);
-        rim = fn_8040CFB8(capCenter, offset);
+        rim = Cross(capCenter, offset);
         if (fn_8000A980(rim.x) < 0.001f && fn_8000A980(rim.y) < 0.001f &&
             fn_8000A980(rim.z) < 0.001f) {
         }
-        rim = fn_8040CEE8(fn_8040CFB8(rim, capCenter)) * r;
+        rim = Cross(rim, capCenter).Normalized() * r;
         rimPoint = cylinder->field_0x4 + capCenter + rim;
         toEnd = *capsuleEnd - rimPoint;
         if (Dot(toEnd, capsule->m_direction) < 0.001f) {
-            fn_8040CE74(&toEnd);
+            toEnd.Normalize();
             float alongAxis = Dot(toEnd, capCenter);
             float alongRim = Dot(toEnd, rim);
             float alongOffset = Dot(toEnd, offset);
@@ -978,7 +977,7 @@ extern "C" void fn_80031568(float *sine, float *cosine, float angle) {
     *cosine = cos(angle);
 }
 
-/* Stores the sine and cosine of the angle of the vector (x, y) (fn_80016260) through sine and
+/* Stores the sine and cosine of the angle of the vector (x, y) (std::atan2) through sine and
  * cosine; along the x axis (y equal to 0) the cosine is 0 and the sine 1, or 0 when x is 0 too
  * (0x80031504; placeholder name, behaviour from its body). */
 extern "C" void fn_80031504(float *sine, float *cosine, float x, float y) {
@@ -987,7 +986,7 @@ extern "C" void fn_80031504(float *sine, float *cosine, float x, float y) {
         *sine = (x == 0.0f) ? 0.0f : 1.0f;
         return;
     }
-    fn_80031568(sine, cosine, fn_80016260(x, y));
+    fn_80031568(sine, cosine, std::atan2(x, y));
 }
 
 namespace SonicteamUSA {
@@ -1010,7 +1009,7 @@ bool TestCylinder(const RangeBase *range, const RangeBase *other) {
                                                                      cylinder->field_0x4);
         float angle;
         if (fn_8000A980(offset.x) > 0.0001f) {
-            angle = fn_80016260(offset.y, offset.x);
+            angle = std::atan2(offset.y, offset.x);
         } else {
             angle = 0.0f;
         }
@@ -1018,7 +1017,7 @@ bool TestCylinder(const RangeBase *range, const RangeBase *other) {
             cylinder->field_0x4 - otherCylinder->field_0x4);
         float otherAngle;
         if (fn_8000A980(otherOffset.x) > 0.0001f) {
-            otherAngle = fn_80016260(otherOffset.y, otherOffset.x);
+            otherAngle = std::atan2(otherOffset.y, otherOffset.x);
         } else {
             otherAngle = 0.0f;
         }

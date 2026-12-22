@@ -93,7 +93,7 @@ void Idle::Update(float) {
         return;
     }
 
-    if (fn_8040CF2C(m_player->field_0x18) > 25.0f ||
+    if (m_player->field_0x18.LengthSquared() > 25.0f ||
         fn_8006CD78(m_player->field_0xA8.field_0x0, 0x1B)) {
         m_player->field_0x22C->fn_800A7F14(InitializeArgsGround(false));
     }

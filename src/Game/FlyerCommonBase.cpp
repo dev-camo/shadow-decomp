@@ -26,7 +26,7 @@ void FlyerCommonBase::fn_80193790(UnkFlyerSetData_801907A8 *setData) {
                                 setData->pathMirror != 0, 0);
         field_0x2E0 = setData->moveSpeedRatio * m_enemy->m_parameter->fn_80181F04();
         field_0x2E4 = 0.0f;
-        fn_8040CE60(&field_0x300);
+        field_0x300.Clear();
         field_0x268.fn_801A6588(0.0f, fn_8017C690(m_enemy), fn_8017C684(m_enemy));
         if (fn_80183AC4()) {
             field_0x2E8 = setData->attackStart * field_0x268.field_0x58;
@@ -73,10 +73,10 @@ void FlyerCommonBase::fn_80193460(float dt) {
     case 0:
         if (!field_0x268.fn_801A6588(field_0x2E4, &position, &rotation)) {
             field_0x300 = position - *fn_8017C690(m_enemy);
-            if (fn_8040CF2C(field_0x300) > step * step) {
-                field_0x300 = fn_8040CEE8(field_0x300) * step;
+            if (field_0x300.LengthSquared() > step * step) {
+                field_0x300 = field_0x300.Normalized() * step;
             }
-            AddVector(fn_80181F0C(m_enemy), field_0x300);
+            *fn_80181F0C(m_enemy) += field_0x300;
             if (!fn_80193720()) {
                 if ((field_0x2F8 -= dt * field_0x2FC) > 0.0f) {
                     /* The original stores zeros in both rotations before it copies into them. */
@@ -96,11 +96,11 @@ void FlyerCommonBase::fn_80193460(float dt) {
             }
             break;
         }
-        fn_8040CE74(&field_0x300);
+        field_0x300.Normalize();
         field_0x2F4 = 1;
         // fall through
     case 1:
-        AddVector(fn_80181F0C(m_enemy), field_0x300 * field_0x2E0 * dt);
+        *fn_80181F0C(m_enemy) += field_0x300 * field_0x2E0 * dt;
         break;
     }
 }

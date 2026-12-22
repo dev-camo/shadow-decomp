@@ -215,10 +215,10 @@ void Rocket::OnCommand(CharCommand &command) {
 }
 
 bool Rocket::Move() {
-    AddVector(&m_charInfo->m_position, m_velocity);
+    m_charInfo->m_position += m_velocity;
 
     Vector3 offset = m_charInfo->m_position - m_start;
-    if (fn_8040CF2C(offset) > m_distanceSq) {
+    if (offset.LengthSquared() > m_distanceSq) {
         return true;
     }
     return false;
@@ -378,7 +378,7 @@ void RocketBase::UpdateModelMatrix() {
         matrix.RotateX(DegreesToRadians(-m_params.angle));
 
         Vector3 velocity = matrix * up;
-        fn_8040CE38(&velocity, 14.0f);
+        velocity *= 14.0f;
 
         m_rocket->SetTransform(&position, &rotation);
         m_rocket->SetVelocity(&velocity);

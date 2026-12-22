@@ -138,7 +138,7 @@ static void fn_8028821C(_stMtnCallbackParam *data) {
     GunBigfoot *bigfoot = static_cast<GunBigfoot *>(data->argument);
     if (bigfoot != NULL && bigfoot->field_0x2A2) {
         Vector3 local(node.Inverse() * bigfoot->fn_802883DC());
-        Vector3 direction(fn_8040CEE8(local));
+        Vector3 direction(local.Normalized());
         Vector2 angles = fn_8040F760(direction);
         angleX = angles.x;
         angleY = angles.y;
@@ -182,7 +182,7 @@ GunBigfoot::GunBigfoot()
     field_0x2A1 = false;
     field_0x2A2 = false;
     fn_8040E970(&field_0x2A4);
-    fn_8040CE60(&field_0x2B0);
+    field_0x2B0.Clear();
 }
 
 /* Matching workaround: auto_inline around this destructor. The original's GunBigfootTask destructor

@@ -78,7 +78,7 @@ void Fall::fn_802EB454(int) {
 void Fall::fn_80072420(CharCommand *) {}
 
 void Fall::Update(float dt) {
-    AddVector(&m_player->field_0x24, m_player->field_0xB8 * 220.0f);
+    m_player->field_0x24 += m_player->field_0xB8 * 220.0f;
     if (m_idList.get() == 0 || !fn_80039EDC(m_idList)) {
         m_idList.reset();
         fn_80079720(m_player.get());
@@ -113,7 +113,7 @@ void Fall::Update(float dt) {
 
     UnkPlayerRecord_800A2FC8 *record = m_player->field_0x278;
     if (record->field_0x24 && (record->field_0x18 & 1) &&
-        fn_8040CF90(record->field_0xC, m_player->field_0x18) < 0.0f &&
+        Dot(record->field_0xC, m_player->field_0x18) < 0.0f &&
         record->field_0x20 < fn_8009325C(m_player)) {
         m_player->field_0x22C->fn_800A7F14(InitializeArgs(3));
         return;

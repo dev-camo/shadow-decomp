@@ -167,8 +167,8 @@ void ControlAI::fn_80294AD8(float) {
         Vector3 toTarget(target->m_position - m_npc->m_position);
         Vector3 forward(fn_800796DC(m_npc.get()));
         toTarget.y = 0.0f;
-        fn_8040CE74(&toTarget);
-        if (fn_8040CF90(forward, toTarget) < 0.94f) {
+        toTarget.Normalize();
+        if (Dot(forward, toTarget) < 0.94f) {
             m_npc->fn_801DC980(new AccelerateInputCommand(toTarget * 0.1f, 4));
         }
     }
@@ -177,10 +177,10 @@ void ControlAI::fn_80294AD8(float) {
 void ControlAI::fn_802949EC() {
     Vector3 direction(m_work->field_0x30 - m_npc->m_position);
     direction.y = 0.0f;
-    float distance = fn_8040CF50(direction);
-    fn_8040CE74(&direction);
+    float distance = direction.Length();
+    direction.Normalize();
     if (distance < 40.0f) {
-        fn_8040CE38(&direction, distance / 40.0f);
+        direction *= distance / 40.0f;
     }
     if (distance < m_work->field_0x2C->field_0xD0) {
         m_work->field_0x4.SetField0x4(1);

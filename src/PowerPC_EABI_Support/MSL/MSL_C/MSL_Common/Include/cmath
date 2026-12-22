@@ -226,6 +226,10 @@ inline float atan(float num) {
     return ::atanf(num);
 }
 
+inline float atan2(float y, float x) {
+    return ::atan2f(y, x);
+}
+
 inline float pow(float x, float y) {
     return ::pow(x, y);
 }

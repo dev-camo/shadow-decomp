@@ -63,7 +63,7 @@ bool HeavyDog0510CtrlUnit_Move::Update(float arg) {
 
         Vector3 horizontal(m_heavyDog0510Param->m_charInfo->m_position);
         horizontal.y = 0.0f;
-        m_heavyDog0510Param->field_0x1F8 = fn_8040CF50(horizontal);
+        m_heavyDog0510Param->field_0x1F8 = horizontal.Length();
 
         float difference = m_heavyDog0510Param->field_0x1F4 - m_heavyDog0510Param->field_0x1F8;
         float step = arg * m_heavyDog0510Param->field_0x1D8;
@@ -103,10 +103,9 @@ bool HeavyDog0510CtrlUnit_Move::Update(float arg) {
 
         m_heavyDog0510Param->field_0x128 =
             (m_heavyDog0510Param->field_0x11C - previousVelocity) * (1.0f / arg);
-        m_heavyDog0510Param->field_0x118 += fn_8040CF50(m_heavyDog0510Param->field_0x11C * arg);
+        m_heavyDog0510Param->field_0x118 += (m_heavyDog0510Param->field_0x11C * arg).Length();
 
-        if (fn_8040CF50(m_heavyDog0510Param->field_0x11C) >
-            m_heavyDog0510Param->m_params.field_0x14) {
+        if (m_heavyDog0510Param->field_0x11C.Length() > m_heavyDog0510Param->m_params.field_0x14) {
             fn_801D53C4(UnkSoundManagerSingleton_80053164::Instance(), 0x7D43,
                         &m_heavyDog0510Param->m_charInfo->m_position, this, 3, 0, 3);
         }

@@ -154,7 +154,7 @@ void SetSecurityLaser::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
         fn_802E0B58(Line(m_charInfo->m_position, end), lbl_805F06D8);
 
         Vector3 move(m_moveX, m_moveY, m_moveZ);
-        Vector3 back = fn_80016284(move);
+        Vector3 back = -move;
         Vector3 lineStart = m_charInfo->m_position + move;
         Vector3 lineEnd = m_charInfo->m_position + back;
         fn_802E0B58(Line(lineStart, lineEnd), lbl_805F06D8);
@@ -253,12 +253,12 @@ void SetSecurityLaser::UpdateMotion(float dt) {
 
         float phase = m_moveSpeed * m_moveTimer;
         Vector3 move(m_moveX, m_moveY, m_moveZ);
-        float distance = fn_8040CF50(move);
+        float distance = move.Length();
 
-        move = fn_8040CEE8(move);
+        move = move.Normalized();
         /* fn_8000AB90 converts degrees to radians as DegreesToRadians does; the original calls it
          * here and converts the swing's angles below in place. */
-        fn_8040CE38(&move, distance * std::sin(fn_8000AB90(phase)));
+        move *= distance * std::sin(fn_8000AB90(phase));
         m_charInfo->m_position = m_basePosition + move;
     }
 
@@ -309,7 +309,7 @@ void SetSecurityLaser::UpdateBeam() {
             if (node != 0) {
                 Vector3 hitPosition = *fn_8001E9BC(node->hit);
                 const Vector3 &difference = start - hitPosition;
-                m_beamLength = fn_8040CF50(difference);
+                m_beamLength = difference.Length();
                 end = hitPosition;
                 hit = true;
                 delete node;

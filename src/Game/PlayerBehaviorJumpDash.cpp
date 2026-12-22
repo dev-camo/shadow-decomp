@@ -67,7 +67,7 @@ void JumpDash::Update(float dt) {
     case 0:
         m_timer = 0.4f;
         m_accelTimer = 2.0f;
-        AddVector(&m_player->field_0x18, forward * 180.0f);
+        m_player->field_0x18 += forward * 180.0f;
         m_state++;
         /* fall through */
     case 1:
@@ -75,13 +75,13 @@ void JumpDash::Update(float dt) {
         if (m_accelTimer < 0.0f) {
             m_state++;
         } else {
-            AddVector(&m_player->field_0x24, forward * 430.0f);
+            m_player->field_0x24 += forward * 430.0f;
         }
         break;
     case 2:
         break;
     }
-    AddVector(&m_player->field_0x24, m_player->field_0xB8 * 220.0f);
+    m_player->field_0x24 += m_player->field_0xB8 * 220.0f;
     fn_80079720(m_player.get());
     fn_80093AF8(m_player, 6.5f * dt);
     fn_8009728C(m_player, 0);

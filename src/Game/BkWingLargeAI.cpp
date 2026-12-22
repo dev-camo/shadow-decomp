@@ -196,7 +196,7 @@ void EnemyAIState_BkWingLargeAI_ResistVacuum::Enter() {
 }
 
 void EnemyAIState_BkWingLargeAI_ResistVacuum::Update() {
-    Vector3 direction(fn_80016284(*m_ai->field_0x38.fn_8019F65C()));
+    Vector3 direction(-*m_ai->field_0x38.fn_8019F65C());
     m_ai->field_0x60.fn_8019F2E0(&direction);
     if (m_ai->IsTimeUp()) {
         m_ai->fn_8019D428();

@@ -171,7 +171,7 @@ extern "C" void fn_80425C34(Effect::System::EffectElement *effect, float deltaTi
         }
     }
     effect->m_transform = effect->m_baseTransform;
-    AddVector(&effect->m_translation, fn_80093230(&effect->m_velocity, deltaTime));
+    effect->m_translation += deltaTime * effect->m_velocity;
     effect->m_transform.Translate(effect->m_translation);
     effect->m_transform.RotateZ(effect->m_rotation.z);
     effect->m_transform.RotateY(effect->m_rotation.y);

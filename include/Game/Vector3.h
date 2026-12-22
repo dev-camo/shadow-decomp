@@ -4,48 +4,26 @@
 #include "Game/Vector2.h"
 #include "layout_check.h"
 
+/* Three floats: a position, a direction or a scale.
+ *
+ * The name comes from the game's EffCmdVector3Exec class, which handles the vector values of effect
+ * commands. The names of the functions are inferred from what they do. Which of them are members is
+ * known from the Xbox version of the game, where a member function receives its object in ecx: in
+ * the North American release, Length is at 0x30EE10, operator+= at 0x274D0, operator+ at 0x130F0
+ * and the free Dot at 0x13170. Sum, Difference and Product take no object there, so they could also
+ * be free functions.
+ *
+ * The operators are inline functions that call the named ones. That shows in the game's code: a
+ * call in the operand of an operator that is a statement of its own stays a call when it could be
+ * expanded, while the arguments of a named function are expanded. */
 struct Vector3 {
     Vector3() {}
-    /* The original has an out-of-line copy of this constructor at 0x80008E1C in USA (GUPE8P), Japan
-     * (GUPJ8P) and PAL (GUPP8P), directly after CameraModeMtnViewer's UnkSlot2 (0x80008DA8,
-     * fn_80008DA8.cpp), which has its two lowest calls. It calls the copy at 48 places and stores
-     * the components in place everywhere else. What follows each of the 48 calls fits a vector
-     * constructed in the arguments of an inline function called as a statement of its own (the
-     * expressions are inferred): the function that adds or subtracts a vector (26 places,
-     * fn_8040CFF8 or fn_8040CE04 follows), the member-by-member assignment of a rotation (12), a
-     * matrix copy (5, fn_8040C148 follows), a returned transform (2, fn_8040B67C is called with the
-     * function's own result pointer), and wrappers of fn_8000A5D4 (2) and of fn_80010010 (1, not
-     * identified). Measured with this compiler on DashPanel's hit callback and the AddVector and
-     * SetPoints statements: an inline call that is the whole statement is expanded and the calls in
-     * its arguments stay calls, while in a statement whose outermost call is this vector's copy
-     * constructor or assignment (neither is expanded, see below) the vector constructor is
-     * expanded. DashPanel's hit callback has both forms: the offset it adds to the position is
-     * constructed by a call (0x800FFCCC), and the two vectors whose transformed copies initialise
-     * named vectors are stored in place (0x800FFD8C, 0x800FFDBC). */
     Vector3(float x_, float y_, float z_) : x(x_), y(y_), z(z_) {}
-    /* The original calls the copy constructor (USA (GUPE8P) 0x800091EC) where a vector is
-     * initialised from another, for example in the segment's copy constructor (0x80021DE4), and
-     * the assignment (0x800091D0) where an existing vector is overwritten, for example in the
-     * segment's assignment (0x8002CCF0) and when PopFooting's UpdateCharInfoPosition stores a
-     * transformed result (0x8022BD28); which of the two is which is inferred from the segment's
-     * members. Not every copy goes through them: fn_800C9F14 copies a position component by
-     * component (0x800C9F18-0x800C9F34).
-     * Both are inline functions that the original calls out of line. Their copies directly
-     * follow CameraModeMtnViewer's UnkSlot1 (0x80008E2C, fn_80008DA8.cpp), which has the lowest
-     * call of each in the game, and together with the copy of operator*(vector, float)
-     * (0x800091A4) they are in reverse order of their first calls in it (0x80009040, 0x80008ED4,
-     * 0x80008E94). This compiler puts the out-of-line copies of inline functions there: after
-     * the function that first calls them.
-     * Matching workaround: both bodies store the components through Set. The game is compiled
-     * with an inline depth of one, where a function whose body calls an inline function is not
-     * expanded at its uses (measured: at a depth of two both members are expanded at every use
-     * and have no copies). With the stores written in the bodies, both are expanded at every
-     * use. That the inner call is to Set is inferred: Set is the type's own inline member with
-     * these stores, and it gives the seven instructions of each copy. Inline functions that
-     * copy or assign a vector then stay calls as well, as in the original:
-     * ContainerBehavior::GetPosition (0x800EF448), the assignment of ScatteringRing's record
-     * (0x8011B0F0) and the constructor of EggBalloon's parameter block (0x80145B58). Revisit
-     * when the original vector header or a name source for its members is found. */
+    /* Matching workaround: the copy constructor and the assignment store the components through
+     * Set. The original calls both of them (USA (GUPE8P) 0x800091EC and 0x800091D0). The game is
+     * compiled with one level of inlining, which leaves an inline function that calls another one
+     * as a call; with the stores written here, both are expanded everywhere. That the inner call is
+     * to Set is inferred. Revisit when a source for the class's inline functions is found. */
     Vector3(const Vector3 &other) {
         Set(other.x, other.y, other.z);
     }
@@ -53,24 +31,96 @@ struct Vector3 {
         Set(other.x, other.y, other.z);
         return *this;
     }
-    /* Stores the three components (name inferred): the arguments are evaluated before the first
-     * store, as the original does where a vector is assigned in place. */
+    Vector3 &operator+=(const Vector3 &other) {
+        Add(other);
+        return *this;
+    }
+    Vector3 &operator-=(const Vector3 &other) {
+        Subtract(other);
+        return *this;
+    }
+    Vector3 &operator*=(float factor) {
+        Scale(factor);
+        return *this;
+    }
+    /* Inferred: CollisionResultList::Size stays a call in the divisor (USA (GUPE8P) 0x8026F060). */
+    Vector3 &operator/=(float divisor) {
+        Scale(1.0f / divisor);
+        return *this;
+    }
+    bool operator==(const Vector3 &other) const {
+        return x == other.x && y == other.y && z == other.z;
+    }
+
     void Set(float x_, float y_, float z_) {
         x = x_;
         y = y_;
         z = z_;
     }
-    /* Whether all three components are equal (name inferred): fn_8001E9F8 compares triangle
-     * vertices this way, each test giving a bool that it then branches on. */
-    bool operator==(const Vector3 &other) const {
-        return x == other.x && y == other.y && z == other.z;
-    }
+    void Clear();
+    void Add(const Vector3 &other);
+    void Subtract(const Vector3 &other);
+    void Scale(float factor);
+    /* Scales the vector to length 1 and returns its previous length. A vector shorter than 1e-6
+     * becomes zero, and the result is 0. */
+    float Normalize();
+    Vector3 Normalized() const;
+
+    float Length() const;
+    float LengthSquared() const;
+    float Dot(const Vector3 &other) const;
+    Vector3 Cross(const Vector3 &other) const;
+
+    static Vector3 Sum(const Vector3 &left, const Vector3 &right);
+    static Vector3 Difference(const Vector3 &left, const Vector3 &right);
+    static Vector3 Product(const Vector3 &vector, float factor);
 
     /* 0x00 */ float x;
     /* 0x04 */ float y;
     /* 0x08 */ float z;
 };
 CHECK_SIZEOF(Vector3, 0xC);
+
+inline Vector3 operator+(const Vector3 &left, const Vector3 &right) {
+    return Vector3::Sum(left, right);
+}
+
+inline Vector3 operator-(const Vector3 &left, const Vector3 &right) {
+    return Vector3::Difference(left, right);
+}
+
+inline Vector3 operator-(const Vector3 &vector) {
+    return Vector3(-vector.x, -vector.y, -vector.z);
+}
+
+inline Vector3 operator*(const Vector3 &vector, float factor) {
+    return Vector3::Product(vector, factor);
+}
+
+inline Vector3 operator*(float factor, const Vector3 &vector) {
+    return Vector3::Product(vector, factor);
+}
+
+inline Vector3 operator/(const Vector3 &vector, float divisor) {
+    return Vector3::Product(vector, 1.0f / divisor);
+}
+
+inline float Dot(const Vector3 &left, const Vector3 &right) {
+    return left.Dot(right);
+}
+
+inline Vector3 Cross(const Vector3 &left, const Vector3 &right) {
+    return left.Cross(right);
+}
+
+/* Rotate the vector about one axis by an angle in radians. */
+Vector3 RotateX(const Vector3 &vector, float angle);
+Vector3 RotateY(const Vector3 &vector, float angle);
+Vector3 RotateZ(const Vector3 &vector, float angle);
+float Distance(const Vector3 &left, const Vector3 &right);
+float DistanceSquared(const Vector3 &left, const Vector3 &right);
+
+extern Vector3 lbl_805E07A0; /* zero */
 
 /* Three components about the x, y and z axes (placeholder name; the original type name is
  * unknown). Their unit depends on the use: radians in CharInfo::m_rotation, degrees in

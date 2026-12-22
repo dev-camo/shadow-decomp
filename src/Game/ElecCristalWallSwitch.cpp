@@ -86,7 +86,7 @@ bool ElecCristalWallSwitch::IsCharInfoInRange() {
         float rangeSquared = m_range * m_range;
 
         const Vector3 &offset = m_charInfo->m_position - nearest->m_position;
-        return fn_8040CF2C(offset) <= rangeSquared;
+        return offset.LengthSquared() <= rangeSquared;
     }
 
     return false;

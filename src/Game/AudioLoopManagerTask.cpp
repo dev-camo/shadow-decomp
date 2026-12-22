@@ -29,7 +29,7 @@ void UnkSoundHandle_801D3DC8::fn_801D455C() {
     field_0xA = 0;
     field_0xB = 0;
     field_0x18 = 0;
-    fn_8040CE60(&field_0xC);
+    field_0xC.Clear();
 }
 
 /* Matching workaround: auto_inline around this constructor. The original keeps

@@ -189,7 +189,7 @@ bool StoneStatue::IsCharacterInRange() {
     characterPosition.y = 0.0f;
     Vector3 offset = characterPosition - statuePosition;
 
-    if (fn_8040CF50(offset) > m_params.rangeRadius) {
+    if (offset.Length() > m_params.rangeRadius) {
         return false;
     }
 
@@ -213,9 +213,9 @@ void StoneStatue::TurnToCharacter(float dt) {
         characterPosition.y = 0.0f;
         Vector3 facing = characterPosition - statuePosition;
         Vector3 forward(0.0f, 0.0f, 1.0f);
-        forward = fn_8040D0AC(forward, m_charInfo->m_rotation.y);
-        fn_8040CE74(&facing);
-        Vector3 axis = fn_8040CFB8(facing, forward);
+        forward = RotateY(forward, m_charInfo->m_rotation.y);
+        facing.Normalize();
+        Vector3 axis = Cross(facing, forward);
 
         float angle = fn_8040F8FC(&facing, &forward);
         float maxTurn = dt * DegreesToRadians(40.0f);

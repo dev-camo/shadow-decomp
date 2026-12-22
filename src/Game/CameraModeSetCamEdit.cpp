@@ -7,6 +7,7 @@
 #include "Game/PJSCameraMode.h"
 #include "Game/UnkObject_80051734.h"
 #include "Game/fn_8040_vector_types.h"
+#include <cmath>
 
 using PJSCamera::CameraModeSetCamEdit;
 using SonicteamUSA::System::Camera::CameraMode;
@@ -35,7 +36,7 @@ void CameraModeSetCamEdit::UnkSlot3(SonicteamUSA::System::Camera::CameraRequest 
 /* The update with the flags, with "element" for the first element of fn_80051734's object and "the
  * three bits" for bits 0x10, 0x8 and 0x8000 of the element's word at 0x4, all set:
  * - when field_0xC0 is not 0 and the three bits are set, rotates (element.field_0x10.x, 0,
- *   element.field_0x10.y) about the y axis by the angle that fn_80016260 gives for the x and z of the
+ *   element.field_0x10.y) about the y axis by the angle that std::atan2 gives for the x and z of the
  *   end point minus the start point, minus 180 degrees, and adds its x and z times field_0xB8 to
  *   the end point's;
  * - when field_0xC4 and field_0xC8 are not 0 and the three bits are set, adds element.field_0x1C.x
@@ -67,7 +68,7 @@ void CameraModeSetCamEdit::fn_801C593C() {
         Vector3 view = fn_8000A3BC(&m_points);
 
         const float halfTurn = 180.0f * (lbl_805FAD38 / 180.0f);
-        move = fn_8040D0AC(move, fn_80016260(view.x, view.z) - halfTurn);
+        move = RotateY(move, std::atan2(view.x, view.z) - halfTurn);
         end.z += move.z * field_0xB8;
         end.x += move.x * field_0xB8;
     }
@@ -100,8 +101,8 @@ void CameraModeSetCamEdit::fn_801C593C() {
     if (field_0xC4 != 0) {
         Vector3 offset(0.0f, 0.0f, field_0xBC);
 
-        offset = fn_8040D118(offset, field_0xAC.x);
-        offset = fn_8040D0AC(offset, field_0xAC.y);
+        offset = RotateX(offset, field_0xAC.x);
+        offset = RotateY(offset, field_0xAC.y);
 
         const Vector3 &start = offset + end;
 
@@ -109,8 +110,8 @@ void CameraModeSetCamEdit::fn_801C593C() {
     } else {
         Vector3 direction = m_points.m_start - end;
 
-        field_0xBC = fn_8040CF50(direction);
-        fn_8040CE74(&direction);
+        field_0xBC = direction.Length();
+        direction.Normalize();
         fn_8003B9E8(direction, &field_0xAC.x, &field_0xAC.y);
         fn_8000A5D4(&m_points, &m_points.m_start, &end);
     }
@@ -127,7 +128,7 @@ void CameraModeSetCamEdit::fn_801C593C() {
  * The four floats are read once at the start.
  * Matching workaround: both updates name the half turn and use the same calculation as
  * DegreesToRadians. Calling the helper here puts the result in f30 instead of f28 across
- * fn_80016260 (0x801C5848), even with a named result. Revisit if the original angle conversion
+ * std::atan2 (0x801C5848), even with a named result. Revisit if the original angle conversion
  * is recovered. */
 void CameraModeSetCamEdit::fn_801C562C() {
     Vector3 end(m_points.m_end);
@@ -157,8 +158,8 @@ void CameraModeSetCamEdit::fn_801C562C() {
 
         Vector3 offset(0.0f, 0.0f, field_0xBC);
 
-        offset = fn_8040D118(offset, field_0xAC.x);
-        offset = fn_8040D0AC(offset, field_0xAC.y);
+        offset = RotateX(offset, field_0xAC.x);
+        offset = RotateY(offset, field_0xAC.y);
 
         const Vector3 &start = offset + end;
 
@@ -171,7 +172,7 @@ void CameraModeSetCamEdit::fn_801C562C() {
             Vector3 view = fn_8000A3BC(&m_points);
 
             const float halfTurn = 180.0f * (lbl_805FAD38 / 180.0f);
-            move = fn_8040D0AC(move, fn_80016260(view.x, view.z) - halfTurn);
+            move = RotateY(move, std::atan2(view.x, view.z) - halfTurn);
             end.z += move.z * field_0xB8;
             end.x += move.x * field_0xB8;
         }
@@ -182,8 +183,8 @@ void CameraModeSetCamEdit::fn_801C562C() {
 
         Vector3 direction = m_points.m_start - end;
 
-        field_0xBC = fn_8040CF50(direction);
-        fn_8040CE74(&direction);
+        field_0xBC = direction.Length();
+        direction.Normalize();
         fn_8003B9E8(direction, &field_0xAC.x, &field_0xAC.y);
         fn_8000A5D4(&m_points, &m_points.m_start, &end);
     }

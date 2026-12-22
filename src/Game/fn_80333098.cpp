@@ -135,12 +135,12 @@ static bool SweepSphere(Vector3 *outNormal, Vehicle::TVehicleBase *vehicle, Vect
             delete prevHits;
             prevHits = NULL;
         }
-        fn_8040CFF8(&sphere.m_center, &curMotion);
+        sphere.m_center += curMotion;
         if (hits != NULL) {
             if (outMoveRecord != NULL) {
                 fn_80333314(outMoveRecord);
             }
-            fn_8040CE60(outNormal);
+            outNormal->Clear();
             normalCount = 0.0f;
             Vector3 slideMotion(stepMotion - curMotion);
             Vector3 pushSum;
@@ -153,32 +153,32 @@ static bool SweepSphere(Vector3 *outNormal, Vehicle::TVehicleBase *vehicle, Vect
                 CollisionResult *node = it.node;
                 UnkProbeHit_8001E9BC *hit = node->hit;
                 Vector3 hitNormal(*fn_800266D4(hit));
-                float dot = fn_8040CF90(hitNormal, slideMotion);
+                float dot = Dot(hitNormal, slideMotion);
                 if (dot <= 0.0f) {
-                    SubtractVector(&slideMotion, fn_80093230(&hitNormal, dot));
+                    slideMotion -= dot * hitNormal;
                 }
-                if (fn_8040CF90(hitNormal, *motion) <= 0.0f) {
+                if (Dot(hitNormal, *motion) <= 0.0f) {
                     Vector3 along;
                     Vector3 perpendicular;
                     fn_8040F990(&along, &perpendicular, *motion, hitNormal);
                     if (vehicle != NULL) {
                         vehicle->fn_801B6348(node);
                     }
-                    if (!IsNearZero(perpendicular) && fn_8040CF90(perpendicular, *motion) <= 0.0f) {
-                        fn_8040CE60(motion);
+                    if (!IsNearZero(perpendicular) && Dot(perpendicular, *motion) <= 0.0f) {
+                        motion->Clear();
                     } else {
-                        float upDot = fn_8040CF90(hitNormal, Vector3(0.0f, 1.0f, 0.0f));
+                        float upDot = Dot(hitNormal, Vector3(0.0f, 1.0f, 0.0f));
                         if (fn_8000A980(upDot) < 0.087155744f) {
                             /* A wall: push back along it, harder the more the motion ran into
                              * it. */
-                            float alignment = fn_8040CF90(fn_8040CEE8(*motion), fn_8040CEE8(along));
+                            float alignment = Dot(motion->Normalized(), along.Normalized());
                             float halfAlignment = 0.5f * alignment;
-                            Vector3 pushBack(fn_80016284(along) * (1.0f + halfAlignment));
-                            fn_8040CFF8(motion, &pushBack);
+                            Vector3 pushBack(-along * (1.0f + halfAlignment));
+                            *motion += pushBack;
                         } else {
                             *motion = perpendicular;
                             if (upDot > 0.57357645f) {
-                                fn_8040CFF8(outNormal, &hitNormal);
+                                *outNormal += hitNormal;
                                 normalCount += 1.0f;
                                 groundPoint = *fn_8001E9BC(hit);
                                 groundAttr = fn_80026588(node) & 0x0FFFFFFF;
@@ -204,14 +204,14 @@ static bool SweepSphere(Vector3 *outNormal, Vehicle::TVehicleBase *vehicle, Vect
                         }
                     }
                 }
-                AddVector(&sphere.m_center, hitNormal * s_depeneMargin);
+                sphere.m_center += hitNormal * s_depeneMargin;
                 if (fn_80099080(hit) == 1) {
                     Vector3 diff(sphere.m_center - *fn_8001E9BC(hit));
-                    float proj = fn_8040CF90(diff, hitNormal);
-                    if (proj >= 0.0f && fn_8040CF2C(diff) < sphere.m_radius * sphere.m_radius) {
+                    float proj = Dot(diff, hitNormal);
+                    if (proj >= 0.0f && diff.LengthSquared() < sphere.m_radius * sphere.m_radius) {
                         Vector3 push(hitNormal * (sphere.m_radius - proj));
-                        fn_8040CFF8(&sphere.m_center, &push);
-                        fn_8040CFF8(&pushSum, &push);
+                        sphere.m_center += push;
+                        pushSum += push;
                         pushCount += 1.0f;
                     }
                 }
@@ -219,9 +219,9 @@ static bool SweepSphere(Vector3 *outNormal, Vehicle::TVehicleBase *vehicle, Vect
             }
             if (pushCount > 1.0f) {
                 Vector3 avgPush(pushSum * (1.0f / pushCount));
-                fn_8040CE04(&sphere.m_center, &avgPush);
+                sphere.m_center -= avgPush;
             }
-            if (fn_8040CF2C(slideMotion) > 0.001f) {
+            if (slideMotion.LengthSquared() > 0.001f) {
                 keepGoing = true;
                 curMotion = slideMotion;
             }
@@ -239,7 +239,7 @@ static bool SweepSphere(Vector3 *outNormal, Vehicle::TVehicleBase *vehicle, Vect
         delete prevHits;
     }
     if (normalCount >= 1.0f) {
-        fn_8040CE74(outNormal);
+        outNormal->Normalize();
         if (effect != NULL) {
             effect->fn_803444E0(&groundPoint, outNormal, groundAttr, groundKind);
         }
@@ -303,7 +303,7 @@ static Vector3 ResolveOverlap(const Vector3 *position, const Vector3 &up, float 
 } // namespace
 
 UnkObject_8033377C::UnkObject_8033377C(Vehicle::TVehicleBase *vehicle) : m_vehicle(vehicle) {
-    fn_8040CE60(&field_0x0);
+    field_0x0.Clear();
     field_0xC = Vector3(0.0f, 1.0f, 0.0f);
     m_effectEnabled = false;
 }

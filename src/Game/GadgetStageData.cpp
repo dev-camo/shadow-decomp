@@ -69,7 +69,7 @@ boost::weak_ptr<EffectElement> fn_80168C48(const Vector3 *position, const Vector
     boost::shared_ptr<EffectElement> effect(result.lock());
 
     if (effect.get() != 0) {
-        const Vector3 &negated = fn_80016284(*direction);
+        const Vector3 &negated = -*direction;
         Vector3 rotation;
 
         fn_8003B9E8(negated, &rotation.x, &rotation.y);

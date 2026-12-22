@@ -404,7 +404,7 @@ void UpDownReel::Launch() {
         Vector3 velocity(0.0f, 0.0f, 1.0f);
 
         velocity = matrix * velocity;
-        fn_8040CE38(&velocity, m_params.power);
+        velocity *= m_params.power;
 
         rider->fn_801DC980(new SetVelocityCommand(&velocity, 4));
         rider->fn_801DC980(new Player::LaunchCommand(0, 4));

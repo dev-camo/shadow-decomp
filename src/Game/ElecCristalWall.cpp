@@ -111,11 +111,11 @@ void ElecCristalWall::UpdateBody(float dt) {
             m_appearOffset.x = m_appearOffset.y = 0.0f;
             m_appearOffset.z = -75.0f;
 
-            m_appearOffset = fn_8040D118(m_appearOffset, DegreesToRadians(m_params.appearAngleX));
-            m_appearOffset = fn_8040D0AC(m_appearOffset, DegreesToRadians(m_params.appearAngleY));
+            m_appearOffset = RotateX(m_appearOffset, DegreesToRadians(m_params.appearAngleX));
+            m_appearOffset = RotateY(m_appearOffset, DegreesToRadians(m_params.appearAngleY));
 
             fn_800C9F14(m_owner, &m_position);
-            fn_8040CFF8(&m_position, &m_appearOffset);
+            m_position += m_appearOffset;
             fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x723F, &m_position, 0, 1);
         }
         break;
@@ -146,7 +146,7 @@ void ElecCristalWall::UpdateBody(float dt) {
         float remaining = cosine * cosine * cosine;
 
         fn_800C9F14(m_owner, &m_position);
-        AddVector(&m_position, m_appearOffset * remaining);
+        m_position += m_appearOffset * remaining;
         m_rotation.x = m_appearRotation.x * remaining;
         m_rotation.y = m_appearRotation.y * remaining;
         m_rotation.z = m_appearRotation.z * remaining;
@@ -203,8 +203,8 @@ void ElecCristalWall::fn_800CBC1C(float) {
 
     Vector3 direction(0.0f, 0.0f, -30.0f);
 
-    direction = fn_8040D118(direction, DegreesToRadians(m_params.appearAngleX));
-    direction = fn_8040D0AC(direction, DegreesToRadians(m_params.appearAngleY));
+    direction = RotateX(direction, DegreesToRadians(m_params.appearAngleX));
+    direction = RotateY(direction, DegreesToRadians(m_params.appearAngleY));
     Line line(m_charInfo->m_position, m_charInfo->m_position + direction);
 
     fn_802E0AA0(line, lbl_805F06D8, 3.0f);

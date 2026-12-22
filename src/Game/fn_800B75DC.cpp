@@ -120,7 +120,7 @@ bool fn_800B7B58(const boost::shared_ptr<Player::PlayerBase> &player) {
     if (fn_8006CD78(player->field_0xA8.field_0x0, 2)) {
         return false;
     }
-    return !(fn_8040CF90(player->field_0x18, player->field_0xE8) >= 0.0f);
+    return !(Dot(player->field_0x18, player->field_0xE8) >= 0.0f);
 }
 
 bool fn_800B7AD0(const boost::shared_ptr<CharInfo> &charInfo) {

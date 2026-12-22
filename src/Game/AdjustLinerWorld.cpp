@@ -27,8 +27,8 @@ void AdjustLinerWorld::UnkSlot2(CameraMode *mode, float) {
     Vector3 start(mode->m_points.m_start - fromStart);
     Vector3 end(mode->m_points.m_end - fromEnd);
 
-    fn_8040CE38(&start, field_0x9C);
-    fn_8040CE38(&end, field_0x9C);
+    start *= field_0x9C;
+    end *= field_0x9C;
     fn_8000A588(&field_0x64, start + fromStart, end + fromEnd, value);
 }
 

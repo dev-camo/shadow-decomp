@@ -63,6 +63,7 @@ using SonicteamUSA::System::CharaColli::CharaColliBaseCharInfo;
 
 #include "Game/UnkRangeDesc_80037668.h"
 #include "Game/UnkSphere_80035CEC.h"
+#include <cmath>
 
 /* Copies the player's position to field_0x194 and field_0x17C, then moves field_0x188 towards
  * field_0x17C by at most field_0xB4 per unit of time and keeps the result in both. From the boss
@@ -110,8 +111,8 @@ bool HeavyDogCtrlUnit_GetStatus::Update(float arg) {
     }
 
     Vector3 offset(m_heavyDogParam->field_0x17C - m_heavyDogParam->field_0x188);
-    if (fn_8040CF50(offset) > m_heavyDogParam->m_params.field_0x40 * arg) {
-        offset = fn_8040CEE8(offset) * m_heavyDogParam->m_params.field_0x40 * arg;
+    if (offset.Length() > m_heavyDogParam->m_params.field_0x40 * arg) {
+        offset = offset.Normalized() * m_heavyDogParam->m_params.field_0x40 * arg;
         m_heavyDogParam->field_0x17C = m_heavyDogParam->field_0x188 + offset;
     }
     m_heavyDogParam->field_0x188 = m_heavyDogParam->field_0x17C;
@@ -119,9 +120,9 @@ bool HeavyDogCtrlUnit_GetStatus::Update(float arg) {
     offset = m_heavyDogParam->field_0x17C - m_heavyDogParam->m_charInfo->m_position;
     m_heavyDogParam->field_0x1B4 = fn_8000A980(offset.y);
     offset.y = 0.0f;
-    m_heavyDogParam->field_0x1B0 = fn_8040CF50(offset);
-    m_heavyDogParam->field_0x1BC = fn_80016260(-offset.x, -offset.z);
-    if (fn_8040CF50(m_heavyDogParam->field_0x17C) < 10.0f) {
+    m_heavyDogParam->field_0x1B0 = offset.Length();
+    m_heavyDogParam->field_0x1BC = std::atan2(-offset.x, -offset.z);
+    if (m_heavyDogParam->field_0x17C.Length() < 10.0f) {
         //! @bug The original reads the player's facing here even when the lock failed (a null
         //! playerInfo). Builds without SHADOW_MATCHING use the boss's own facing then.
 #ifdef SHADOW_MATCHING
@@ -135,10 +136,10 @@ bool HeavyDogCtrlUnit_GetStatus::Update(float arg) {
 #endif
     } else {
         m_heavyDogParam->field_0x1B8 =
-            fn_80016260(-m_heavyDogParam->field_0x17C.x, -m_heavyDogParam->field_0x17C.z);
+            std::atan2(-m_heavyDogParam->field_0x17C.x, -m_heavyDogParam->field_0x17C.z);
     }
-    m_heavyDogParam->field_0x110 = fn_80016260(-m_heavyDogParam->m_charInfo->m_position.x,
-                                               -m_heavyDogParam->m_charInfo->m_position.z);
+    m_heavyDogParam->field_0x110 = std::atan2(-m_heavyDogParam->m_charInfo->m_position.x,
+                                              -m_heavyDogParam->m_charInfo->m_position.z);
 
     if (m_heavyDogParam->field_0x1A0) {
         fn_800CCE38(m_heavyDogParam->field_0x1A0.get(), m_heavyDogParam->field_0x17C);
@@ -266,9 +267,9 @@ bool HeavyDogCtrlUnit_Rotate::Update(float arg) {
     float heading = m_heavyDogParam->field_0x1BC -
                     m_heavyDogParam->field_0x144[m_heavyDogParam->field_0x138].field_0x4;
     if (!m_heavyDogParam->field_0x114 && m_heavyDogParam->field_0x116 &&
-        fn_8040CF50(m_heavyDogParam->field_0x11C) > 0.0001 &&
+        m_heavyDogParam->field_0x11C.Length() > 0.0001 &&
         m_heavyDogParam->field_0x108 > m_heavyDogParam->m_params.field_0x10) {
-        heading = fn_80016260(-m_heavyDogParam->field_0x11C.x, -m_heavyDogParam->field_0x11C.z);
+        heading = std::atan2(-m_heavyDogParam->field_0x11C.x, -m_heavyDogParam->field_0x11C.z);
     } else {
         while (fn_8000A980(heading) > lbl_805FAD38) {
             heading += heading > 0.0f ? -2.0f * lbl_805FAD38 : 2.0f * lbl_805FAD38;
@@ -404,7 +405,7 @@ bool HeavyDogCtrlUnit_RocketLauncher::Update(float arg) {
         UnkRotation3 rotation = fn_80410204(fn_8040C55C(&matrix), 0);
         fn_80016370(&matrix, &fn_80415E70(m_heavyDogParam->field_0x3C, 4010)->matrix);
         Vector3 away(position - fn_8040FB08(&matrix));
-        away = fn_8040CEE8(away) * 20.0f;
+        away = away.Normalized() * 20.0f;
         fn_80221BA8(position, rotation, away, 0x13, m_heavyDogParam->m_params.field_0x58);
         Vector3 effectVector(lbl_805E07A0);
         fn_801A1F54(&position, &effectVector, 0x72);
@@ -549,7 +550,7 @@ void HeavyDogCtrlUnit_RocketLauncher::fn_803365D4(_stMtnCallbackParam &param) {
             Vector3 offset(m_heavyDogParam->field_0x17C - position);
             float height = offset.y;
             offset.y = 0.0f;
-            float limit = fn_80016260(fn_8040CF50(offset), height);
+            float limit = std::atan2(offset.Length(), height);
             limit += DegreesToRadians(m_heavyDogParam->m_params.field_0x50);
             if (limit > 45.0f * (lbl_805FAD38 / 180.0f)) {
                 limit = 45.0f * (lbl_805FAD38 / 180.0f);
@@ -581,7 +582,7 @@ void HeavyDogCtrlUnit_RocketLauncher::fn_803365D4(_stMtnCallbackParam &param) {
     if (body != 0) {
         fn_80016370(&matrix, &body->matrix);
         position = matrix.Inverse() * position;
-        m_heavyDogParam->field_0x144[m_index].field_0x4 = fn_80016260(-position.x, -position.z);
+        m_heavyDogParam->field_0x144[m_index].field_0x4 = std::atan2(-position.x, -position.z);
         while (fn_8000A980(m_heavyDogParam->field_0x144[m_index].field_0x4) > lbl_805FAD38) {
             m_heavyDogParam->field_0x144[m_index].field_0x4 +=
                 m_heavyDogParam->field_0x144[m_index].field_0x4 > 0.0f ? -2.0f * lbl_805FAD38
@@ -666,10 +667,10 @@ void HeavyDogCtrlUnit_Engine::fn_8024B128(_stMtnCallbackParam &param) {
         angularAcceleration -= DegreesToRadians(20.0f);
     }
     bossAcceleration.y = 0.0f;
-    if (fn_8040CF50(bossAcceleration) < m_heavyDogParam->m_params.field_0x18) {
+    if (bossAcceleration.Length() < m_heavyDogParam->m_params.field_0x18) {
         m_flag = 0;
         angularAcceleration += DegreesToRadians(40.0f);
-    } else if (fn_8040CF90(bossAcceleration, offset) < 0.0f) {
+    } else if (Dot(bossAcceleration, offset) < 0.0f) {
         m_flag = 1;
         angularAcceleration -= DegreesToRadians(40.0f);
     } else {
@@ -803,7 +804,7 @@ bool HeavyDogCtrlUnit_Barrier::Update(float arg) {
     Vector3 offset(m_heavyDogParam->field_0x194 - m_position);
     float height = fn_8000A980(offset.y);
     offset.y = 0.0f;
-    if (fn_8040CF50(offset) < m_radius && height < 0.5f * m_heavyDogParam->m_params.field_0x60) {
+    if (offset.Length() < m_radius && height < 0.5f * m_heavyDogParam->m_params.field_0x60) {
         UnkWorld_80021B08 *world = WorldSingleton::Instance();
         m_probe = fn_800C7EA8(world, m_heavyDogParam->field_0x194, 10.0f, 0, 4, 0,
                               boost::weak_ptr<CharInfo>(lbl_805EE698), lbl_805E07A0);

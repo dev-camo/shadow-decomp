@@ -141,7 +141,7 @@ void BirdModelBase::Impl::fn_802C93EC(float dt) {
 void BirdModelBase::Impl::fn_802C9308(float dt) {
     (void)dt;
     Vector3 up(0.0f, 1.0f, 0.0f);
-    float dot = fn_8040CF90(fn_8040CEE8(m_owner->field_0x18), up);
+    float dot = Dot(m_owner->field_0x18.Normalized(), up);
     int substate;
     if (dot > 0.259f) {
         substate = 2;

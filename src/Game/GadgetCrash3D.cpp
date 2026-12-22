@@ -70,8 +70,8 @@ TObjEffCrash3D::~TObjEffCrash3D() {}
 
 UnkEffectParams_8015F4AC::UnkEffectParams_8015F4AC() {
     field_0x0 = 0;
-    fn_8040CE60(&field_0x4);
-    fn_8040CE60(&field_0x10);
+    field_0x4.Clear();
+    field_0x10.Clear();
     field_0x1C = 0.0f;
     field_0x20 = 0;
     field_0x24 = 0.0f;
@@ -88,8 +88,8 @@ UnkEffectParams_8015F4AC::UnkEffectParams_8015F4AC(int kind) {
         *this = s_crashParams[kind];
     }
     field_0x0 = UnkTaskManager_8001C4F8::Instance()->GetLayer(11);
-    fn_8040CE60(&field_0x4);
-    fn_8040CE60(&field_0x10);
+    field_0x4.Clear();
+    field_0x10.Clear();
 }
 
 UnkEffectParams_8015F4AC &
@@ -126,9 +126,9 @@ void UnkEffectParams_8015F4AC::fn_8015F358() {
 
 UnkEffectParams_8015F0B8::UnkEffectParams_8015F0B8() {
     field_0x0 = 0;
-    fn_8040CE60(&field_0x4);
-    fn_8040CE60(&field_0x10);
-    fn_8040CE60(&field_0x1C);
+    field_0x4.Clear();
+    field_0x10.Clear();
+    field_0x1C.Clear();
     field_0x28.x = field_0x28.y = field_0x28.z = 1.0f;
     field_0x34 = 0.0f;
     field_0x38 = 0;
@@ -149,7 +149,7 @@ UnkEffectParams_8015F0B8::UnkEffectParams_8015F0B8(const boost::shared_ptr<CharI
     field_0x10.x = charInfo->m_rotation.x;
     field_0x10.y = charInfo->m_rotation.y;
     field_0x10.z = charInfo->m_rotation.z;
-    fn_8040CE60(&field_0x1C);
+    field_0x1C.Clear();
     field_0x28.x = field_0x28.y = field_0x28.z = 1.0f;
     field_0x34 = 0.0f;
     field_0x38 = 0;
@@ -302,8 +302,8 @@ TObjEffCrash3DChildObj::TObjEffCrash3DChildObj(Task *parent, const Vector3 *orig
     }
 
     Vector3 direction = m_position - *origin;
-    float length = fn_8040CF50(direction);
-    fn_8040CE38(&direction, length > 0.0f ? speed / length : 0.0f);
+    float length = direction.Length();
+    direction *= length > 0.0f ? speed / length : 0.0f;
     m_velocity = direction;
     m_state = 1;
 
@@ -363,7 +363,7 @@ void TObjEffCrash3DChildObj::fn_8015E734() {
  * its time is cut to at most s_blinkTime. When the time or field_0x58 runs out it enters state 3,
  * and the next update marks the task finished. */
 void TObjEffCrash3DChildObj::Update(float) {
-    fn_8040CFF8(&m_position, &m_velocity);
+    m_position += m_velocity;
     if (m_groundY >= m_position.y) {
         m_velocity.x *= 0.989f;
         m_velocity.z *= 0.989f;
@@ -372,24 +372,24 @@ void TObjEffCrash3DChildObj::Update(float) {
             m_velocity.y = 0.0f;
             m_velocity.x *= 0.6f;
             m_velocity.z *= 0.6f;
-            fn_8040CE60(&m_angularVelocity);
+            m_angularVelocity.Clear();
         } else {
             m_velocity.y *= -0.6f;
-            fn_8040CE38(&m_angularVelocity, 0.6f);
+            m_angularVelocity *= 0.6f;
         }
     } else {
         m_velocity.x *= 0.989f;
         m_velocity.y = 0.989f * m_velocity.y - 0.089f;
         m_velocity.z *= 0.989f;
     }
-    fn_8040CFF8(&m_rotation, &m_angularVelocity);
-    fn_8040CE38(&m_angularVelocity, 0.989f);
+    m_rotation += m_angularVelocity;
+    m_angularVelocity *= 0.989f;
 
     switch (m_state) {
     case 1:
     case 2:
         m_time--;
-        if (m_state != 2 && fn_8000A980(fn_8040CF50(m_velocity)) < 0.01f) {
+        if (m_state != 2 && fn_8000A980(m_velocity.Length()) < 0.01f) {
             m_state = 2;
             if (m_time >= s_blinkTime) {
                 m_time = s_blinkTime;
@@ -571,14 +571,14 @@ TObjEffCrash3DRChildObj::TObjEffCrash3DRChildObj(Task *parent, const Vector3 *or
     m_rotation = *rotation;
 
     Vector3 direction = m_position - *origin;
-    float length = fn_8040CF50(direction);
+    float length = direction.Length();
     if (length <= 0.01f) {
         direction.x = velocityOffset->x;
         direction.y = speed + velocityOffset->y;
         direction.z = velocityOffset->z;
     } else {
-        fn_8040CE38(&direction, speed / length);
-        fn_8040CFF8(&direction, velocityOffset);
+        direction *= speed / length;
+        direction += *velocityOffset;
     }
     m_velocity = direction;
     m_frame = frame;
@@ -625,7 +625,7 @@ void TObjEffCrash3DRChildObj::fn_8015DC68() {
  * down to m_blinkTime; in state 2 its atomic is drawn only when bit 1 of its time is clear; when it
  * enters state 3 its atomic is hidden. */
 void TObjEffCrash3DRChildObj::Update(float) {
-    fn_8040CFF8(&m_position, &m_velocity);
+    m_position += m_velocity;
     if (m_bounce != 0 && m_groundY >= m_position.y) {
         m_velocity.x *= 0.989f;
         m_velocity.z *= 0.989f;
@@ -634,25 +634,25 @@ void TObjEffCrash3DRChildObj::Update(float) {
             m_velocity.y = 0.0f;
             m_velocity.x *= 0.6f;
             m_velocity.z *= 0.6f;
-            fn_8040CE60(&m_angularVelocity);
+            m_angularVelocity.Clear();
         } else {
             m_velocity.y *= -0.6f;
-            fn_8040CE38(&m_angularVelocity, 0.6f);
+            m_angularVelocity *= 0.6f;
         }
     } else {
         m_velocity.x *= 0.989f;
         m_velocity.y = 0.989f * m_velocity.y - 0.089f;
         m_velocity.z *= 0.989f;
     }
-    fn_8040CFF8(&m_rotation, &m_angularVelocity);
-    fn_8040CE38(&m_angularVelocity, 0.989f);
+    m_rotation += m_angularVelocity;
+    m_angularVelocity *= 0.989f;
 
     switch (m_state) {
     case 1:
     case 2:
         m_time--;
         if (m_bounce != 0) {
-            if (m_state != 2 && fn_8000A980(fn_8040CF50(m_velocity)) < 0.01f) {
+            if (m_state != 2 && fn_8000A980(m_velocity.Length()) < 0.01f) {
                 m_state = 2;
                 if (m_time >= m_blinkTime) {
                     m_time = m_blinkTime;

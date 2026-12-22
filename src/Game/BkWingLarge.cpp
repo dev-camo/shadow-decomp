@@ -156,9 +156,9 @@ int BkWingLargeAirCutter::fn_80198DD8() {
 
     /* The sphere sits 35 units ahead of the blade along its rotation. */
     Vector3 offset(0.0f, 0.0f, -35.0f);
-    offset = fn_8040D044(offset, m_rotation.z);
-    offset = fn_8040D118(offset, m_rotation.x);
-    offset = fn_8040D0AC(offset, m_rotation.y);
+    offset = RotateZ(offset, m_rotation.z);
+    offset = RotateX(offset, m_rotation.x);
+    offset = RotateY(offset, m_rotation.y);
     const Vector3 &center = m_position + offset;
 
     UnkSphere_80021C04 sphere(&center, 5.0f);

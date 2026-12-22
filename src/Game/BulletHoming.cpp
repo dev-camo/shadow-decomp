@@ -172,14 +172,14 @@ Homing::Homing(const UnkParams_80051D10 &params, int kind, float range)
     }
 
     m_motion.position = params.field_0x10;
-    m_motion.rotation = fn_800576CC(fn_8040F760(fn_80016284(params.field_0x1C)));
+    m_motion.rotation = fn_800576CC(fn_8040F760(-params.field_0x1C));
 
-    float fwdSpeed = fn_8040CF90(params.field_0x28, fn_8040CEE8(params.field_0x1C));
+    float fwdSpeed = Dot(params.field_0x28, params.field_0x1C.Normalized());
     float extraSpeed = 0.0f;
     if (fwdSpeed > extraSpeed) {
         extraSpeed = fwdSpeed;
     }
-    m_motion.velocity = fn_8040CEE8(params.field_0x1C) * (speed + extraSpeed);
+    m_motion.velocity = params.field_0x1C.Normalized() * (speed + extraSpeed);
 
     if (s_homingParams[m_kind].modelResIdx >= 0) {
         m_model = new UnkBulletModel_8005930C(s_homingParams[m_kind].modelResKey,
@@ -213,13 +213,13 @@ Homing::~Homing() {
 
 /* Rotates curDir toward targetDir by at most maxAngle radians (name inferred). */
 static Vector3 SteerDirection(const Vector3 &curDir, const Vector3 &targetDir, float maxAngle) {
-    Vector3 axis(fn_8040CEE8(fn_8040CFB8(curDir, targetDir)));
-    float angle = fn_80015D68(fn_8040CF90(fn_8040CEE8(curDir), fn_8040CEE8(targetDir)));
+    Vector3 axis(Cross(curDir, targetDir).Normalized());
+    float angle = fn_80015D68(Dot(curDir.Normalized(), targetDir.Normalized()));
     if (angle < maxAngle) {
-        return fn_8040CEE8(targetDir);
+        return targetDir.Normalized();
     }
     Matrix34 rot = fn_8040FD8C(axis, maxAngle);
-    return fn_8040CEE8(rot * curDir);
+    return (rot * curDir).Normalized();
 }
 
 namespace Weapon {
@@ -234,8 +234,8 @@ Weapon::Bullet::BulletPosition Homing::AdvanceMotion(const Weapon::Bullet::Bulle
             Vector3 targetPos(target->fn_801E73EC(&motion.position));
             next.velocity =
                 SteerDirection(motion.velocity, targetPos - motion.position, m_turnRate * dt);
-            fn_8040CE74(&next.velocity);
-            fn_8040CE38(&next.velocity, fn_8040CF50(motion.velocity));
+            next.velocity.Normalize();
+            next.velocity *= motion.velocity.Length();
         } else {
             next.velocity = motion.velocity;
         }
@@ -244,14 +244,14 @@ Weapon::Bullet::BulletPosition Homing::AdvanceMotion(const Weapon::Bullet::Bulle
     }
 
     next.position = motion.position + motion.velocity * dt;
-    next.rotation = fn_800576CC(fn_8040F760(fn_80016284(motion.velocity)));
+    next.rotation = fn_800576CC(fn_8040F760(-motion.velocity));
     return next;
 }
 
 void Homing::Update(float dt) {
     m_turnRate += m_turnAccel * dt;
     Weapon::Bullet::BulletPosition next(AdvanceMotion(m_motion, dt));
-    m_distance += fn_8040D1B4(&next.position, &m_motion.position);
+    m_distance += Distance(next.position, m_motion.position);
 
     UnkResult_80051B58 hit(false);
     if (m_flags.Test(2)) {
@@ -281,7 +281,7 @@ void Homing::Update(float dt) {
     }
 
     if (m_flags.Test(1) && m_distance >= m_range) {
-        OnHit(UnkResult_80051B58(false, m_motion.position, fn_8040CEE8(m_motion.velocity),
+        OnHit(UnkResult_80051B58(false, m_motion.position, m_motion.velocity.Normalized(),
                                  m_motion.velocity));
         delete this;
     }
@@ -320,8 +320,8 @@ void Homing::UpdateEffect() {
 }
 
 void Homing::OnAttackCallback0(AttackCallbackParam &param) {
-    param.field_0x34 = fn_8040CEE8(m_motion.velocity);
-    param.field_0x4C = fn_8040CF50(m_motion.velocity);
+    param.field_0x34 = m_motion.velocity.Normalized();
+    param.field_0x4C = m_motion.velocity.Length();
 }
 
 void Homing::OnAttackCallback1(AttackCallbackParam &param) {

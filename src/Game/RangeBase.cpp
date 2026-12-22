@@ -50,7 +50,7 @@ void RangeBase::UnkSlot21() {
 
 bool RangeBase::fn_80029118(const RangeBase *other) const {
     float radius = 0.001f + (field_0x10 + other->field_0x10);
-    return fn_8040D180(field_0x4, other->field_0x4) <= radius * radius;
+    return DistanceSquared(field_0x4, other->field_0x4) <= radius * radius;
 }
 
 bool RangeBase::fn_80028F64(const Vector3 *point, const Line *segment, float radius,
@@ -67,13 +67,13 @@ bool RangeBase::fn_80028F64(const Vector3 *point, const Line *segment, float rad
 
     Vector3 direction = segment->end - segment->start;
     Vector3 offset = *point - segment->start;
-    float along = fn_8040CF90(offset, direction);
+    float along = Dot(offset, direction);
     if (along > 0.0f) {
-        if (along >= fn_8040CF90(direction, direction)) {
+        if (along >= Dot(direction, direction)) {
             if (closest != 0) {
                 *closest = segment->end;
             }
-            float endSq = fn_8040D180(*point, segment->end);
+            float endSq = DistanceSquared(*point, segment->end);
             if (distanceSq != 0) {
                 *distanceSq = endSq;
             }
@@ -91,7 +91,7 @@ bool RangeBase::fn_80028F64(const Vector3 *point, const Line *segment, float rad
     if (closest != 0) {
         *closest = segment->start;
     }
-    float startSq = fn_8040CF2C(offset);
+    float startSq = offset.LengthSquared();
     if (distanceSq != 0) {
         *distanceSq = startSq;
     }

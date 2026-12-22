@@ -70,7 +70,7 @@ void EdgeHang::fn_802EB4B8(int, const InitializeArgs &args) {
     const InitializeArgsEdgeHang *edgeArgs = dynamic_cast<const InitializeArgsEdgeHang *>(&args);
     m_player->field_0xA8.Set(0xB);
     m_player->field_0xA0.Set(1);
-    fn_8040CE60(&m_player->field_0x18);
+    m_player->field_0x18.Clear();
     m_player->field_0x230->fn_8006CB7C(0xD, 0.0f);
     m_state = 0;
     m_subState = 0;
@@ -142,7 +142,7 @@ void EdgeHang::fn_8007F52C(float dt) {
         m_subState = 0;
         break;
     case 2:
-        m_player->field_0x18 = fn_80016284(fn_800796DC(m_player.get())) * 50.0f;
+        m_player->field_0x18 = -fn_800796DC(m_player.get()) * 50.0f;
         m_player->field_0x22C->fn_800A7F14(InitializeArgs(2));
         break;
     }
@@ -156,7 +156,7 @@ void EdgeHang::fn_8007F318(float dt) {
         m_player->field_0xA8.Reset(0x37);
         fn_80078E2C(m_player.get());
         fn_80078DD4(m_player.get());
-        AddVector(&m_player->field_0x18, m_player->field_0xF4 * 140.0f);
+        m_player->field_0x18 += m_player->field_0xF4 * 140.0f;
         m_player->field_0xA8.Set(0);
         m_player->field_0x230->fn_8006CB7C(0xC, 15.0f);
         m_climbTimer = 0.0f;
@@ -171,7 +171,7 @@ void EdgeHang::fn_8007F318(float dt) {
         /* Matching workaround: call operator->() explicitly so MWCC emits the same out-of-line
          * shared_ptr<PlayerBase>::operator->() call as the original (USA (GUPE8P) 0x8007F41C);
          * m_player.get() emits a separate weak get() copy that shifts the unit by 8 bytes. */
-        AddVector(&m_player->field_0x24, fn_800796DC(m_player.operator->()) * 220.0f);
+        m_player->field_0x24 += fn_800796DC(m_player.operator->()) * 220.0f;
         break;
     }
     fn_80079720(m_player.get());
@@ -192,7 +192,7 @@ void EdgeHang::fn_8007F228(CharaColliMoveArgs &args) {
     Matrix34 mat(Matrix34::Translation(args.field_0xC.field_0x0));
     mat = fn_8040FFBC(mat, &args.field_0xC.field_0xC, args.field_0xC.field_0x18);
     mat = fn_8040FEBC(&mat, &args.field_0x28.field_0xC, args.field_0x28.field_0x18);
-    mat.Translate(fn_80016284(args.field_0x28.field_0x0));
+    mat.Translate(-args.field_0x28.field_0x0);
     m_edgePos = mat * m_edgePos;
     m_edgeNormal = mat.TransformDirection(m_edgeNormal);
     args.field_0x4->m_position = mat * args.field_0x4->m_position;
@@ -204,8 +204,8 @@ void EdgeHang::fn_8007F11C(float dt) {
         (m_edgePos + m_player->field_0xF4 * s_hangUpOffset) + m_edgeNormal * s_hangNormalOffset;
     float t = 15.0f * dt;
     float blend = t < 1.0f ? t : 1.0f;
-    AddVector(&m_player->m_position, (targetPos - m_player->m_position) * blend);
-    fn_80093BA0(m_player, fn_80016284(m_edgeNormal), 6.5f * dt);
+    m_player->m_position += (targetPos - m_player->m_position) * blend;
+    fn_80093BA0(m_player, -m_edgeNormal, 6.5f * dt);
 }
 
 bool EdgeHang::fn_8007F058() {

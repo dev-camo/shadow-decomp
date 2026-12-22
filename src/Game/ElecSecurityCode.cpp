@@ -177,10 +177,10 @@ bool ElecSecurityCode::fn_80156C78(float dt) {
                 direction = m_charInfo->m_position - nearest->m_position;
 
                 if (direction.x == 0.0f && direction.z == 0.0f) {
-                    direction = fn_8040CEE8(Vector3(1.0f, 0.0f, 0.5f));
+                    direction = Vector3(1.0f, 0.0f, 0.5f).Normalized();
                 } else {
-                    direction = fn_8040CEE8(Vector3(direction.z, 0.0f, direction.x));
-                    direction = fn_8040D118(direction, 0.125f * lbl_805FAD38);
+                    direction = Vector3(direction.z, 0.0f, direction.x).Normalized();
+                    direction = RotateX(direction, 0.125f * lbl_805FAD38);
                 }
             } else {
                 direction = Vector3(1.0f, 0.0f, 0.0f);
@@ -249,14 +249,14 @@ void ElecSecurityCode::Chase(float dt) {
     m_rotation.y = fn_8012773C(rotation.y, m_rotation.y, s_turnStep);
 
     Vector3 forward(0.0f, 0.0f, -1.0f);
-    forward = fn_8040D118(forward, m_rotation.x);
-    forward = fn_8040D0AC(forward, m_rotation.y);
+    forward = RotateX(forward, m_rotation.x);
+    forward = RotateY(forward, m_rotation.y);
 
-    float distanceSquared = fn_8040CF2C(toNearest);
+    float distanceSquared = toNearest.LengthSquared();
 
     m_charInfo->field_0x24 = nearest->field_0x24;
     if (distanceSquared > 0.0f) {
-        AddVector(&m_charInfo->field_0x24, forward * 50.0f);
+        m_charInfo->field_0x24 += forward * 50.0f;
     }
 
     Move(dt);
@@ -281,14 +281,14 @@ void ElecSecurityCode::MoveApart(float dt) {
     m_rotation = rotation;
 
     Vector3 forward(0.0f, 0.0f, -1.0f);
-    forward = fn_8040D118(forward, m_rotation.x);
-    forward = fn_8040D0AC(forward, m_rotation.y);
+    forward = RotateX(forward, m_rotation.x);
+    forward = RotateY(forward, m_rotation.y);
 
-    float distanceSquared = fn_8040CF2C(toNearest);
+    float distanceSquared = toNearest.LengthSquared();
 
     m_charInfo->field_0x24 = nearest->field_0x24;
     if (distanceSquared > 0.0f) {
-        AddVector(&m_charInfo->field_0x24, forward * 75.0f);
+        m_charInfo->field_0x24 += forward * 75.0f;
     }
 
     Move(dt);
@@ -394,8 +394,8 @@ void ElecSecurityCode::ShowBreakEffect() {
 
 void ElecSecurityCode::fn_80156344(AttackCallbackParam &param) {
     param.field_0x34 = m_charInfo->field_0x18;
-    param.field_0x4C = fn_8040CF50(param.field_0x34);
-    fn_8040CE74(&param.field_0x34);
+    param.field_0x4C = param.field_0x34.Length();
+    param.field_0x34.Normalize();
 
     if (param.field_0x4C == 0.0f) {
         Vector3 up(0.0f, 1.0f, 0.0f);

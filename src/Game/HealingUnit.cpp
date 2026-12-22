@@ -187,7 +187,7 @@ void HealingUnit::OnCommand(CharCommand &command) {
         if (m_state == STATE_HELD) {
             field_0x90 = static_cast<ThrowCommand &>(command).field_0x1C;
             field_0x8C = -320.0f;
-            fn_8040CE60(&m_charInfo->field_0x24);
+            m_charInfo->field_0x24.Clear();
             fn_800494F8(&m_charInfo->m_rotation, &m_grabMatrix);
 
             m_charInfo->field_0x18 = m_grabMatrix.TransformDirection(Vector3(0.0f, 100.0f, -80.0f));
@@ -202,7 +202,7 @@ void HealingUnit::OnCommand(CharCommand &command) {
         if (m_state == STATE_HELD) {
             field_0x90 = static_cast<CastCommand &>(command).field_0x1C;
             field_0x8C = -320.0f;
-            fn_8040CE60(&m_charInfo->field_0x24);
+            m_charInfo->field_0x24.Clear();
 
             m_charInfo->field_0x18 = m_grabMatrix.TransformDirection(Vector3(0.0f, 100.0f, 0.0f));
             m_state = STATE_FLYING;
@@ -241,7 +241,7 @@ void HealingUnit::UpdateHeldPosition() {
 
 void HealingUnit::UpdateMotion(float dt) {
     if (m_flags.Test(FLAG_ACCELERATE)) {
-        AddVector(&m_charInfo->field_0x24, field_0x90 * field_0x8C);
+        m_charInfo->field_0x24 += field_0x90 * field_0x8C;
     }
     fn_804103E8(&m_charInfo->m_position, &m_charInfo->field_0x18, &m_charInfo->field_0x24, 1.0f,
                 dt);
@@ -265,7 +265,7 @@ void HealingUnit::UpdateMotion(float dt) {
     }
 
     m_previousPosition = m_charInfo->m_position;
-    fn_8040CE60(&m_charInfo->field_0x24);
+    m_charInfo->field_0x24.Clear();
 }
 
 /* The hit callback of HealingBlast::OnCollision (placeholder name): when the context is not null,

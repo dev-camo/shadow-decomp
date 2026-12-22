@@ -110,7 +110,7 @@ RangeBase *CharaColliBody::UnkSlot24(const UnkSphere_80021C04 *sphere,
         }
     }
 
-    if (fn_8040D180(*GetPosition(), sphere->m_center) > radius * radius) {
+    if (DistanceSquared(*GetPosition(), sphere->m_center) > radius * radius) {
         return 0;
     }
 
@@ -246,7 +246,7 @@ void CharaColliBody::UnkSlot27() {
 
 void CharaColliBody::UnkSlot31() {
     float rangeRadius = m_range->field_0x10;
-    float length = fn_8040CF50(m_range->UnkSlot1());
+    float length = m_range->UnkSlot1().Length();
     field_0x8 = length + rangeRadius;
 }
 

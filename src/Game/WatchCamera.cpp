@@ -74,7 +74,7 @@ SetWatchCamera::SetWatchCamera(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
 
     Vector3 sightPosition(m_params.lookPosX, m_params.lookPosY, m_params.lookPosZ);
 
-    AddVector(&sightPosition, m_charInfo->m_position);
+    sightPosition += m_charInfo->m_position;
     m_sightPosition = sightPosition;
     m_sight = boost::shared_ptr<Sight>(new Sight(&m_sightPosition));
     m_sight->Hide();
@@ -200,7 +200,7 @@ void SetWatchCamera::fn_800CBC1C(float dt) {
 
     Vector3 lookPosition(m_params.lookPosX, m_params.lookPosY, m_params.lookPosZ);
 
-    AddVector(&lookPosition, m_charInfo->m_position);
+    lookPosition += m_charInfo->m_position;
     fn_8015F5D8(&lookPosition, 20.0f);
 }
 
@@ -223,7 +223,7 @@ void SetWatchCamera::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
     m_flags.Clear();
     m_sightSpeed = 0.0f;
     m_sightState = 0;
-    fn_8040CE60(&m_sightVelocity);
+    m_sightVelocity.Clear();
 }
 
 void SetWatchCamera::UpdateModelMatrix() {
@@ -239,7 +239,7 @@ void SetWatchCamera::UpdateProbe() {
     if (m_handle.get() != 0) {
         Vector3 position(m_params.posX, m_params.posY, m_params.posZ);
 
-        AddVector(&position, m_charInfo->m_position);
+        position += m_charInfo->m_position;
 
         UnkRotation3 rotation(0.0f, 0.0f, 0.0f);
 
@@ -301,7 +301,7 @@ void SetWatchCamera::OnCameraUpdate(CameraUpdateEventArgs &args) {
 
         Vector3 lookPosition(m_params.lookPosX, m_params.lookPosY, m_params.lookPosZ);
 
-        AddVector(&lookPosition, m_charInfo->m_position);
+        lookPosition += m_charInfo->m_position;
         fn_8000DB50(m_cameraMode.get(), &lookPosition);
     }
 }
@@ -334,7 +334,7 @@ float SetWatchCamera::Shoot() {
     position.y += -20.0f;
 
     Vector3 direction = m_sight->m_position - position;
-    fn_8040CE74(&direction);
+    direction.Normalize();
 
     UnkParams_80051D10 params(boost::weak_ptr<CharInfo>(m_charInfo), 1, position, direction,
                               Vector3(0.0f, 0.0f, 0.0f));
@@ -372,15 +372,15 @@ void SetWatchCamera::WanderSight() {
         offset = rotation * offset;
         m_sightGoal = centerPosition + offset;
         m_sightVelocity = m_sightGoal - m_sightPosition;
-        m_sightVelocity = fn_8040CEE8(m_sightVelocity);
-        fn_8040CE38(&m_sightVelocity, 0.8f);
+        m_sightVelocity = m_sightVelocity.Normalized();
+        m_sightVelocity *= 0.8f;
         m_sightState = 1;
         break;
     }
     case 1: {
-        fn_8040CFF8(&m_sightPosition, &m_sightVelocity);
+        m_sightPosition += m_sightVelocity;
         const Vector3 &difference = m_sightPosition - m_sightGoal;
-        if (fn_8040CF50(difference) <= 5.0f) {
+        if (difference.Length() <= 5.0f) {
             m_sightState = 0;
         }
         break;
@@ -403,7 +403,7 @@ void SetWatchCamera::MoveSightToTarget() {
         if (m_sightSpeed > 1.0f) {
             m_sightSpeed = 1.0f;
         }
-        AddVector(&m_sightPosition, direction * m_sightSpeed);
+        m_sightPosition += direction * m_sightSpeed;
         m_sight->SetPosition(&m_sightPosition);
     }
 }
@@ -431,8 +431,8 @@ void Monitor::Update(float dt) {
         matrix = *GetEntryMatrix(UnkManager_80009548::Instance(), 0);
         fn_8040FAA0(&matrixPosition, &matrix);
         Vector3 direction = *(fn_800101F8(UnkManager_80009548::Instance(), 0)) - matrixPosition;
-        fn_8040CE74(&direction);
-        fn_8040CE38(&direction, distance);
+        direction.Normalize();
+        direction *= distance;
         const Vector3 &modelPosition = matrixPosition + direction;
         fn_8040FA20(&matrix, modelPosition);
 

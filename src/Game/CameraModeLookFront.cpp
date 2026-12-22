@@ -49,16 +49,16 @@ UnkLookFrontState_801C557C::UnkLookFrontState_801C557C()
  * y (first turn) or x (second turn) of the cross product of the two directions (field_0x18's
  * first) is above 0, and by -1 otherwise. */
 void UnkLookFrontState_801C557C::fn_801C5330(const Vector3 *target, float maxYaw, float maxPitch) {
-    if (!fn_8000B044(fn_8040CF50(*target))) {
+    if (!fn_8000B044(target->Length())) {
         Vector3 flatTarget(*target);
 
         flatTarget.y = 0.0f;
-        fn_8040CE74(&flatTarget);
+        flatTarget.Normalize();
 
         Vector3 flatDirection(field_0x18);
 
         flatDirection.y = 0.0f;
-        fn_8040CE74(&flatDirection);
+        flatDirection.Normalize();
 
         float angle = fn_8040F8FC(&flatDirection, &flatTarget);
 
@@ -69,22 +69,22 @@ void UnkLookFrontState_801C557C::fn_801C5330(const Vector3 *target, float maxYaw
             angle = maxYaw;
         }
         if (!fn_8000B044(angle)) {
-            Vector3 axis = fn_8040CFB8(flatDirection, flatTarget);
+            Vector3 axis = Cross(flatDirection, flatTarget);
 
             axis.y = axis.y > 0.0f ? 1.0f : -1.0f;
             angle *= axis.y;
-            field_0x18 = fn_8040D0AC(field_0x18, angle);
+            field_0x18 = RotateY(field_0x18, angle);
         }
 
         Vector3 sideTarget(*target);
 
         sideTarget.x = 0.0f;
-        fn_8040CE74(&sideTarget);
+        sideTarget.Normalize();
 
         Vector3 sideDirection(field_0x18);
 
         sideDirection.x = 0.0f;
-        fn_8040CE74(&sideDirection);
+        sideDirection.Normalize();
 
         angle = fn_8040F8FC(&sideDirection, &sideTarget);
         if (angle > DegreesToRadians(89.0f)) {
@@ -93,14 +93,14 @@ void UnkLookFrontState_801C557C::fn_801C5330(const Vector3 *target, float maxYaw
             angle = maxPitch;
         }
         if (!fn_8000B044(angle)) {
-            Vector3 axis = fn_8040CFB8(sideDirection, sideTarget);
+            Vector3 axis = Cross(sideDirection, sideTarget);
 
             axis.x = axis.x > 0.0f ? 1.0f : -1.0f;
             angle *= axis.x;
-            field_0x18 = fn_8040D118(field_0x18, angle);
+            field_0x18 = RotateX(field_0x18, angle);
         }
 
-        fn_8040CE74(&field_0x18);
+        field_0x18.Normalize();
     }
 }
 
@@ -111,26 +111,26 @@ void UnkLookFrontState_801C557C::fn_801C5330(const Vector3 *target, float maxYaw
  * times field_0x8) moved by field_0x4 away from the end point. */
 void UnkLookFrontState_801C557C::fn_801C51D4(CameraModeLookFront *mode,
                                              boost::shared_ptr<Player::Player> player, float arg2) {
-    if (fn_8040CF50(player->field_0x18) > s_minTurnSpeed) {
+    if (player->field_0x18.Length() > s_minTurnSpeed) {
         fn_801C5330(&player->field_0x18, arg2 * DegreesToRadians(field_0xC),
                     arg2 * DegreesToRadians(field_0x10));
     }
 
     Vector3 ahead(field_0x18);
 
-    fn_8040CE38(&ahead, field_0x0);
+    ahead *= field_0x0;
 
     Vector3 end = ahead + player->m_position;
     Vector3 raised = fn_80079698(player.get());
 
-    fn_8040CE74(&raised);
-    fn_8040CE38(&raised, field_0x8);
-    AddVector(&raised, player->m_position);
+    raised.Normalize();
+    raised *= field_0x8;
+    raised += player->m_position;
 
     Vector3 back = raised - end;
 
-    fn_8040CE74(&back);
-    fn_8040CE38(&back, field_0x4);
+    back.Normalize();
+    back *= field_0x4;
 
     const Vector3 &start = back + raised;
 
@@ -187,12 +187,12 @@ void CameraModeLookFront::UnkSlot2(SonicteamUSA::System::Camera::CameraRequest *
         boost::static_pointer_cast<Player::Player>(character);
 
     if (player) {
-        if (fn_8040CF50(player->field_0x18) > 1.0f) {
+        if (player->field_0x18.Length() > 1.0f) {
             field_0xAC->field_0x18 = player->field_0x18;
         } else {
             field_0xAC->field_0x18 = fn_800796DC(player.get());
         }
-        fn_8040CE74(&field_0xAC->field_0x18);
+        field_0xAC->field_0x18.Normalize();
     } else {
         field_0xAC->field_0x18 = Vector3(0.0f, 0.0f, -1.0f);
     }

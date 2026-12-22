@@ -127,7 +127,7 @@ void TargetSwitch::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
         Vector3 start = m_charInfo->m_position;
 
         Vector3 end(m_params.x, m_params.y, m_params.z);
-        fn_8040CFF8(&end, &start);
+        end += start;
         fn_802E0B58(Line(start, end), lbl_805F06D8);
     }
 }
@@ -163,14 +163,14 @@ void TargetSwitch::UpdatePosition(float angle) {
     Vector3 end(m_params.x, m_params.y, m_params.z);
 
     fn_800C9F14(m_owner, &start);
-    fn_8040CFF8(&end, &start);
+    end += start;
 
     Vector3 offset(m_params.x, m_params.y, m_params.z);
-    float halfLength = 0.5f * fn_8040CF50(offset);
+    float halfLength = 0.5f * offset.Length();
 
-    offset = fn_8040CEE8(offset);
+    offset = offset.Normalized();
 
-    fn_8040CE38(&offset, halfLength - halfLength * std::cos(fn_8000AB90(angle)));
+    offset *= halfLength - halfLength * std::cos(fn_8000AB90(angle));
 
     m_charInfo->m_position = offset + start;
 }

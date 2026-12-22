@@ -69,7 +69,7 @@ void fn_8040C908(Quat *result) {
 Quat fn_8040C874(const Vector3 *axis, float angle) {
     float sine;
     float cosine;
-    Vector3 unitAxis = fn_8040CEE8(*axis);
+    Vector3 unitAxis = axis->Normalized();
     fn_80031568(&sine, &cosine, 0.5f * angle);
     return Quat(sine * unitAxis.x, sine * unitAxis.y, sine * unitAxis.z, cosine);
 }

@@ -80,7 +80,7 @@ void ArtWork::Ornament::UpdateBody(float dt) {
         UnkResourceRecord_80208848 *record = fn_80208888(m_resource, recordName);
         if (record != 0) {
             Vector3 position(record->field_0x10, record->field_0x14, record->field_0x18);
-            AddVector(&position, m_charInfo->m_position);
+            position += m_charInfo->m_position;
             m_sound = fn_801D3E58(static_cast<u16>(record->field_0x8), &position, this);
         }
         break;

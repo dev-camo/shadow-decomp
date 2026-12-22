@@ -101,15 +101,15 @@ bool EggMecaCtrlUnit_GetStatus::Update(float arg) {
     }
 
     Vector3 offset(m_eggMecaParam->field_0x1CC - m_eggMecaParam->field_0x1D8);
-    if (fn_8040CF50(offset) > m_eggMecaParam->m_params.field_0x28 * arg) {
-        offset = fn_8040CEE8(offset) * m_eggMecaParam->m_params.field_0x28 * arg;
+    if (offset.Length() > m_eggMecaParam->m_params.field_0x28 * arg) {
+        offset = offset.Normalized() * m_eggMecaParam->m_params.field_0x28 * arg;
         m_eggMecaParam->field_0x1CC = m_eggMecaParam->field_0x1D8 + offset;
     }
 
     offset = m_eggMecaParam->field_0x1CC - m_eggMecaParam->m_charInfo->m_position;
     offset.y = 0.0f;
-    m_eggMecaParam->field_0x1F0 = fn_8040CF50(offset);
-    m_eggMecaParam->field_0x1F4 = fn_80016260(-offset.x, -offset.z);
+    m_eggMecaParam->field_0x1F0 = offset.Length();
+    m_eggMecaParam->field_0x1F4 = std::atan2(-offset.x, -offset.z);
     return false;
 }
 
@@ -269,7 +269,7 @@ bool EggMecaCtrlUnit_FixLookCharCamera::fn_80291514() {
     if (stage == 310) {
         Vector3 horizontal(m_eggMecaParam->field_0x1CC);
         horizontal.y = 0.0f;
-        float distance = fn_8040CF50(horizontal);
+        float distance = horizontal.Length();
         if (250.0f < distance) {
             boost::weak_ptr<ExternalCameraRequest> request = GetCameraRequest();
             if (!request.expired()) {
@@ -306,7 +306,7 @@ bool EggMecaCtrlUnit_FixLookCharCamera::fn_80291514() {
     } else if (stage == 511) {
         Vector3 horizontal(m_eggMecaParam->field_0x1CC);
         horizontal.y = 0.0f;
-        float distance = fn_8040CF50(horizontal);
+        float distance = horizontal.Length();
         boost::weak_ptr<ExternalCameraRequest> request = GetCameraRequest();
         if (!request.expired()) {
             boost::shared_ptr<ExternalCameraRequest> locked = request.lock();
@@ -621,7 +621,7 @@ bool EggMecaCtrlUnit_IronBall::Update(float arg) {
                 Vector3 target(m_eggMecaParam->field_0x1CC);
                 Vector3 offset(m_eggMecaParam->field_0x228 - m_eggMecaParam->field_0x1CC);
                 offset.y = 0.0f;
-                target += fn_8040CEE8(offset) * m_eggMecaParam->m_params.field_0x80;
+                target += offset.Normalized() * m_eggMecaParam->m_params.field_0x80;
                 float apex = m_eggMecaParam->field_0x228.y + m_eggMecaParam->m_params.field_0x3C;
                 target.y = 0.0f;
                 if (fn_802A3490(&m_eggMecaParam->field_0x228, &target, &m_velocity, apex,
@@ -821,7 +821,7 @@ bool EggMecaCtrlUnit_IronBall::fn_802A3490(const Vector3 *start, const Vector3 *
         Vector2 distance = fn_8040CBF8(&startXZ, &targetXZ);
         float speed = fn_8040CCEC(&distance) / time;
         fn_801F8040(&velocity->x, &velocity->z,
-                    fn_80016260(start->x - target->x, start->z - target->z), -speed);
+                    std::atan2(start->x - target->x, start->z - target->z), -speed);
         return true;
     }
     return false;
@@ -916,8 +916,8 @@ void EggMecaCtrlUnit_Laser::fn_802A2830(bool attack) {
     UnkWorld_80020D40 *world = ProbeWorldSingleton::Instance();
     Vector3 direction(0.0f, 0.0f, 1000.0f);
     UnkRotation3 rotation = fn_802A3070();
-    direction = fn_8040D118(direction, rotation.x);
-    direction = fn_8040D0AC(direction, rotation.y);
+    direction = RotateX(direction, rotation.x);
+    direction = RotateY(direction, rotation.y);
     Vector3 end(m_origin + direction);
     Line segment(m_origin, end);
     bool blocked = false;
@@ -953,7 +953,7 @@ void EggMecaCtrlUnit_Laser::fn_802A2830(bool attack) {
     }
 
     Vector3 beam(m_origin - m_end);
-    m_length = fn_8040CF50(beam) / m_eggMecaParam->m_params.field_0x94;
+    m_length = beam.Length() / m_eggMecaParam->m_params.field_0x94;
     if (!m_started) {
         m_previousEnd = m_end;
         m_started = 1;
@@ -1175,12 +1175,11 @@ bool EggMecaCtrlUnit_Bomb::Update(float arg) {
  * m_angle about the y axis. */
 void EggMecaCtrlUnit_Bomb::fn_802A13E4() {
     m_position =
-        m_center +
-        fn_8040D0AC(Vector3(0.0f, m_eggMecaParam->m_params.field_0xE0, m_distance), m_angle);
+        m_center + RotateY(Vector3(0.0f, m_eggMecaParam->m_params.field_0xE0, m_distance), m_angle);
 }
 
 void EggMecaCtrlUnit_Bomb::fn_802A1380(AttackCallbackParam &param) {
-    param.field_0x34 = fn_80016284(param.field_0x24);
+    param.field_0x34 = -param.field_0x24;
     param.field_0x50 = param.field_0x0.lock()->field_0x34;
 }
 
@@ -1481,8 +1480,8 @@ bool EggMecaCtrlUnit_AdjustCircleArea::Update(float arg) {
         m_eggMecaParam->m_charInfo->m_position.z = position.z;
         break;
     case 411:
-        if (fn_8040CF50(position) > m_eggMecaParam->m_params.field_0xEC) {
-            position = fn_8040CEE8(position) * m_eggMecaParam->m_params.field_0xEC;
+        if (position.Length() > m_eggMecaParam->m_params.field_0xEC) {
+            position = position.Normalized() * m_eggMecaParam->m_params.field_0xEC;
         }
         m_eggMecaParam->m_charInfo->m_position.x = position.x;
         m_eggMecaParam->m_charInfo->m_position.z = position.z;
@@ -1490,11 +1489,11 @@ bool EggMecaCtrlUnit_AdjustCircleArea::Update(float arg) {
     case 511:
         if (m_eggMecaParam->field_0x24 / m_eggMecaParam->field_0x8 < 0.5f &&
             m_eggMecaParam->field_0xC != 15) {
-            float distance = fn_8040CF50(position);
+            float distance = position.Length();
             if (distance > m_eggMecaParam->m_params.field_0xF4) {
-                position = fn_8040CEE8(position) * m_eggMecaParam->m_params.field_0xF4;
+                position = position.Normalized() * m_eggMecaParam->m_params.field_0xF4;
             } else if (distance != 0.0f && distance < m_eggMecaParam->m_params.field_0xF0) {
-                position = fn_8040CEE8(position) * m_eggMecaParam->m_params.field_0xF0;
+                position = position.Normalized() * m_eggMecaParam->m_params.field_0xF0;
             }
             m_eggMecaParam->m_charInfo->m_position.x = position.x;
             m_eggMecaParam->m_charInfo->m_position.z = position.z;

@@ -95,7 +95,7 @@ void ChaosControl::fn_802EB4B8(int, const InitializeArgs &) {
     m_player->field_0x230->fn_8006CB7C(0x25, 0.0f);
     fn_8007B470(&m_player->field_0x74,
                 MotionEventCallback(boost::bind(&ChaosControl::fn_8007BA24, this, _1)));
-    fn_8040CE60(&m_player->field_0x18);
+    m_player->field_0x18.Clear();
     m_speed = 0.0f;
     m_timer = 0.0f;
     if (m_flags.Test(3)) {
@@ -184,7 +184,7 @@ void ChaosControl::Update(float dt) {
          * the out-of-line boost::shared_ptr<PlayerBase>::operator->() call before fn_80079698
          * matches USA (GUPE8P) 0x8007BCE4 (.get() inlines to lwz). Revisit if fn_80079698 becomes
          * a member function on PlayerBase. */
-        AddVector(&m_player->field_0x24, fn_80079698(m_player.operator->()) * 12.5f);
+        m_player->field_0x24 += fn_80079698(m_player.operator->()) * 12.5f;
         if (m_flags.Test(2)) {
             m_player->field_0x22C->fn_800A7F14(InitializeArgs(2));
             return;

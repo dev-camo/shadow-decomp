@@ -184,7 +184,7 @@ static void fn_80152164(boost::shared_ptr<CharInfo> hit, void *arg) {
                 /* The copy of the difference is the argument (spelling inferred): the original
                  * calls fn_8040CF50 with the pointer that the copy constructor returns (USA
                  * (GUPE8P) call at 0x80152240). */
-                if (fn_8040CF50(Vector3(first - second)) < 0.1f) {
+                if (Vector3(first - second).Length() < 0.1f) {
                     squaredDistance = fn_8003C660(&first, line.get(), 0);
                 } else {
                     Line segment(first, second);

@@ -150,14 +150,14 @@ void Balloon::UpdateBody(float dt) {
 
             m_velocity = direction;
 
-            float speed = fn_8040CF50(m_velocity);
+            float speed = m_velocity.Length();
 
             if (m_params.sec != 0.0f) {
                 speed /= m_params.sec;
             }
 
-            m_velocity = fn_8040CEE8(m_velocity);
-            fn_8040CE38(&m_velocity, speed);
+            m_velocity = m_velocity.Normalized();
+            m_velocity *= speed;
             m_state = STATE_STRAIGHT;
             m_timer = 0.0f;
         } else if (m_params.type == TYPE_ROUNDTRIP) {
@@ -179,7 +179,7 @@ void Balloon::UpdateBody(float dt) {
         } else {
             Vector3 offset = m_velocity;
 
-            fn_8040CE38(&offset, m_timer);
+            offset *= m_timer;
 
             Vector3 origin;
 
@@ -200,13 +200,13 @@ void Balloon::UpdateBody(float dt) {
         Vector3 origin;
 
         fn_800C9F14(m_owner, &origin);
-        fn_8040CFF8(&end, &origin);
+        end += origin;
 
         Vector3 offset = end - origin;
-        float halfLength = 0.5f * fn_8040CF50(offset);
+        float halfLength = 0.5f * offset.Length();
 
-        offset = fn_8040CEE8(offset);
-        fn_8040CE38(&offset, halfLength - halfLength * std::cos(fn_8000AB90(angle)));
+        offset = offset.Normalized();
+        offset *= halfLength - halfLength * std::cos(fn_8000AB90(angle));
         m_charInfo->m_position = offset + origin;
         break;
     }
@@ -260,7 +260,7 @@ void Balloon::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
             Vector3 start = m_charInfo->m_position;
             Vector3 end(m_params.x, m_params.y, m_params.z);
 
-            fn_8040CFF8(&end, &start);
+            end += start;
             fn_802E0B58(Line(start, end), lbl_805F06D8);
         }
     }

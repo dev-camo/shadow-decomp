@@ -77,7 +77,7 @@ void BulletGun::Update(float dt) {
 
 void BulletGun::UpdateFly(float dt) {
     Weapon::Bullet::BulletPosition next(AdvanceMotion(m_motion, dt));
-    m_distance += fn_8040D1B4(&next.position, &m_motion.position);
+    m_distance += Distance(next.position, m_motion.position);
     m_hitResult = 2;
 
     UnkResult_80051B58 hit(fn_8005AFE4(field_0x34, &m_motion.position, &next.position, m_attack));
@@ -138,7 +138,7 @@ void BulletGun::OnHit(const UnkResult_80051B58 &hit) {
 }
 
 void BulletGun::OnAttackCallback0(AttackCallbackParam &param) {
-    param.field_0x34 = fn_8040CEE8(m_motion.velocity);
+    param.field_0x34 = m_motion.velocity.Normalized();
     param.field_0x4C = m_speed;
 }
 
@@ -334,7 +334,7 @@ UnkResult_80051B58 BulletGun::TestTrajectory(const UnkParams_80051D10 &params, f
                 return hit;
             }
         }
-        dist += fn_8040D1B4(&cur.position, &next.position);
+        dist += Distance(cur.position, next.position);
         if (dist > range) {
             break;
         }

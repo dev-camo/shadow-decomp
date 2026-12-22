@@ -581,9 +581,9 @@ bool fn_800CA588(UnkObject_800CB08C *object, UnkGadgetOwner_800C9CD0 *owner,
         return true;
     }
     Vector3 offset(record->position.x, record->position.y, record->position.z);
-    fn_8040CE04(&offset, position);
+    offset -= *position;
     float range = 10000.0f * (record->field_0x23 * record->field_0x23);
-    return fn_8040CF2C(offset) <= range;
+    return offset.LengthSquared() <= range;
 }
 
 bool fn_800CA4F0(UnkObject_800CB08C *object, UnkGadgetOwner_800C9CD0 *owner,

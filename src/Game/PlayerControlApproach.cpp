@@ -63,9 +63,9 @@ void Approach::Update(float dt) {
 
     Vector3 direction = target->fn_801E73EC(&m_player->m_position) - m_player->m_position;
     direction.y = 0.0f;
-    fn_8040CE74(&direction);
-    float dot = fn_8040CF90(direction, fn_800796DC(m_player.get()));
-    fn_8040CE38(&direction, 0.5f);
+    direction.Normalize();
+    float dot = Dot(direction, fn_800796DC(m_player.get()));
+    direction *= 0.5f;
     m_player->fn_801DC980(new AccelerateInputCommand(direction, 1));
 
     if (dot >= 0.966f) {

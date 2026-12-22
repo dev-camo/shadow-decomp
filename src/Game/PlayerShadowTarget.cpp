@@ -130,19 +130,19 @@ Vector3 UnkPlayerShadowTargetImpl_800B7538::ToWorldDir(const Vector3 &localDir) 
     if (fn_8006CD78(m_owner.get()->field_0xA8.field_0x0, 0x40)) {
         return fn_80079628(m_owner.get(), localDir);
     }
-    return m_owner->field_0x198 * fn_8040D0AC(localDir, m_owner->m_rotation.y);
+    return m_owner->field_0x198 * RotateY(localDir, m_owner->m_rotation.y);
 }
 
 Vector3 UnkPlayerShadowTargetImpl_800B7538::UpdateAimDirection(const Vector3 &targetPos) {
     Vector3 curDir = fn_80079628(m_owner.get(), m_localAimDir);
-    Vector3 desiredDir = fn_8040CD74(&targetPos, &m_owner->m_position);
-    float dist = fn_8040CF50(desiredDir);
-    fn_8040CE74(&desiredDir);
+    Vector3 desiredDir = targetPos - m_owner->m_position;
+    float dist = desiredDir.Length();
+    desiredDir.Normalize();
 
     float maxAngle = DegreesToRadians(360.0f * (*m_owner->field_0x60));
     float cosLimit = std::cos(maxAngle);
-    if (fn_8040CF90(curDir, desiredDir) < cosLimit) {
-        Vector3 axis = fn_8040CEE8(fn_8040CFB8(curDir, desiredDir));
+    if (Dot(curDir, desiredDir) < cosLimit) {
+        Vector3 axis = Cross(curDir, desiredDir).Normalized();
         Matrix34 rot;
         rot = fn_8040FD8C(axis, maxAngle);
         desiredDir = rot * curDir;
@@ -156,7 +156,7 @@ Vector3 UnkPlayerShadowTargetImpl_800B7538::UpdateAimDirection(const Vector3 &ta
 
 void UnkPlayerShadowTargetImpl_800B7538::SearchTargets() {
     Vector3 forward = Vector3(0.0f, 0.0f, -1.0f);
-    forward = fn_8040D0AC(forward, m_parent->fn_80206AD4());
+    forward = RotateY(forward, m_parent->fn_80206AD4());
     forward = ToWorldDir(forward);
 
     m_weaponTarget.reset();
@@ -255,12 +255,12 @@ boost::weak_ptr<Target> PlayerTarget::UnkSlot8() {
 
 Vector3 PlayerTarget::UnkSlot9(const Vector3 &vector) {
     Vector3 rotated;
-    rotated = fn_8040D118(vector, m_impl->m_aimRotation.x);
-    rotated = fn_8040D0AC(rotated, m_impl->m_aimRotation.y);
+    rotated = RotateX(vector, m_impl->m_aimRotation.x);
+    rotated = RotateY(rotated, m_impl->m_aimRotation.y);
     if (fn_8006CD78(m_owner->field_0xA8.field_0x0, 0x40)) {
         return fn_80079628(m_owner.get(), rotated);
     }
-    return m_owner->field_0x198 * fn_8040D0AC(rotated, m_owner->m_rotation.y);
+    return m_owner->field_0x198 * RotateY(rotated, m_owner->m_rotation.y);
 }
 
 } // namespace Shadow

@@ -71,7 +71,7 @@ void DarkSpin::fn_802EB4B8(int, const InitializeArgs &args) {
     const InitializeArgsDarkSpin &darkSpinArgs = static_cast<const InitializeArgsDarkSpin &>(args);
     fn_80076A58(&m_handle, darkSpinArgs.field_0x8);
     fn_800ABAA4(&m_handle, true);
-    m_speed = fn_8040CF50(m_player->field_0x18);
+    m_speed = m_player->field_0x18.Length();
     m_up = fn_80079698(m_player.get());
     fn_8007922C(m_player.get());
     m_player->field_0xA8.Set(0x31);

@@ -20,7 +20,7 @@ typedef const boost::weak_ptr<Target> *TargetEntry;
 /* Stores the squared distance from position to the target's point (its first virtual function,
  * see Target) in field_0x4. */
 static void StoreDistance(TargetEntry entry, const Vector3 &position) {
-    entry->lock()->field_0x4 = fn_8040CF2C(entry->lock()->fn_801E73EC(&position) - position);
+    entry->lock()->field_0x4 = (entry->lock()->fn_801E73EC(&position) - position).LengthSquared();
 }
 
 static bool IsInactive(TargetEntry entry) {
@@ -38,8 +38,8 @@ static bool IsNotFacing(TargetEntry entry, const Vector3 &position) {
     if (!target->TestFlags(2)) {
         return false;
     }
-    Vector3 direction = fn_8040CEE8(position - target->fn_801E73EC(&position));
-    float dot = fn_8040CF90(direction, target->field_0x14);
+    Vector3 direction = (position - target->fn_801E73EC(&position)).Normalized();
+    float dot = Dot(direction, target->field_0x14);
     return dot < target->GetFacingLimit();
 }
 
@@ -66,7 +66,7 @@ static bool IsOtherField0x5C(TargetEntry entry, s32 value) {
 static bool IsOutsideCone(TargetEntry entry, const Vector3 &position, const Vector3 &direction,
                           float limit) {
     Vector3 offset = entry->lock()->fn_801E73EC(&position) - position;
-    return !(fn_8040CF90(direction, fn_8040CEE8(offset)) > limit);
+    return !(Dot(direction, offset.Normalized()) > limit);
 }
 
 static bool IsSameTarget(TargetEntry entry, const boost::weak_ptr<Target> &target) {
@@ -115,13 +115,13 @@ boost::weak_ptr<Target> TargetSearchList::FindNearest(const Vector3 &position) {
     if (!target) {
         nearestDistance = 999999.9f;
     } else {
-        nearestDistance = fn_8040CF2C(target->fn_801E73EC(&position) - position);
+        nearestDistance = (target->fn_801E73EC(&position) - position).LengthSquared();
     }
 
     for (++it; it != m_end; ++it) {
         target = (*it)->lock();
         if (target) {
-            float distance = fn_8040CF2C(target->fn_801E73EC(&position) - position);
+            float distance = (target->fn_801E73EC(&position) - position).LengthSquared();
             if (nearestDistance > distance) {
                 nearestDistance = distance;
                 nearest = *it;

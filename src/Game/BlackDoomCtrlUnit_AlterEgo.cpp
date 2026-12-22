@@ -155,7 +155,7 @@ bool BlackDoomCtrlUnit_AlterEgo::Update(float arg) {
             offset = m_blackDoomParam->m_alterEgos[m_slot - 1].field_0x8 -
                      m_blackDoomParam->m_alterEgos[m_slot].field_0x8;
         }
-        if (fn_8040CF50(offset) < m_blackDoomParam->m_params.field_0x74) {
+        if (offset.Length() < m_blackDoomParam->m_params.field_0x74) {
             break;
         }
         m_blackDoomParam->m_alterEgos[m_slot].field_0x0 = 3;
@@ -183,13 +183,13 @@ bool BlackDoomCtrlUnit_AlterEgo::Update(float arg) {
                      m_blackDoomParam->m_alterEgos[m_slot].field_0x8;
             m_blackDoomParam->m_alterEgos[m_slot].field_0x8 =
                 m_blackDoomParam->m_charInfo->m_position -
-                fn_8040CEE8(offset) * m_blackDoomParam->m_params.field_0x74;
+                offset.Normalized() * m_blackDoomParam->m_params.field_0x74;
         } else {
             offset = m_blackDoomParam->m_alterEgos[m_slot - 1].field_0x8 -
                      m_blackDoomParam->m_alterEgos[m_slot].field_0x8;
             m_blackDoomParam->m_alterEgos[m_slot].field_0x8 =
                 m_blackDoomParam->m_alterEgos[m_slot - 1].field_0x8 -
-                fn_8040CEE8(offset) * m_blackDoomParam->m_params.field_0x74;
+                offset.Normalized() * m_blackDoomParam->m_params.field_0x74;
         }
         fn_802BF7E8(arg);
         fn_802BF6E4(arg);
@@ -229,7 +229,7 @@ bool BlackDoomCtrlUnit_AlterEgo::Update(float arg) {
         if (field_0x24) {
             Vector3 velocity(m_blackDoomParam->field_0x124 - field_0x28[m_point]);
             velocity.y = 0.0f;
-            velocity = fn_8040CEE8(velocity) * m_blackDoomParam->m_params.field_0x48;
+            velocity = velocity.Normalized() * m_blackDoomParam->m_params.field_0x48;
             m_blackDoomParam->AddCtrlUnit(
                 new BlackDoomCtrlUnit_Disk(m_blackDoomParam, &field_0x28[m_point], &velocity));
             m_remaining--;
@@ -327,7 +327,7 @@ bool BlackDoomCtrlUnit_AlterEgo::Update(float arg) {
                 break;
             }
             Vector3 velocity(m_blackDoomParam->field_0x124 - field_0x28[m_point]);
-            velocity = fn_8040CEE8(velocity) * m_blackDoomParam->m_params.field_0x54;
+            velocity = velocity.Normalized() * m_blackDoomParam->m_params.field_0x54;
             m_blackDoomParam->AddCtrlUnit(
                 new BlackDoomCtrlUnit_Meteor(m_blackDoomParam, &field_0x28[m_point], &velocity));
             m_remaining--;
@@ -368,7 +368,7 @@ bool BlackDoomCtrlUnit_AlterEgo::Update(float arg) {
             position.y = m_blackDoomParam->field_0xF0.y - 35.0f;
             Vector3 velocity(m_blackDoomParam->field_0x124 - position);
             velocity.y = 0.0f;
-            velocity = fn_8040CEE8(velocity) * m_blackDoomParam->m_params.field_0x58;
+            velocity = velocity.Normalized() * m_blackDoomParam->m_params.field_0x58;
             m_blackDoomParam->AddCtrlUnit(
                 new BlackDoomCtrlUnit_Boomerang(m_blackDoomParam, &position, &velocity));
             boost::shared_ptr<EffectElement> effect = field_0x64[0].lock();
@@ -413,7 +413,7 @@ bool BlackDoomCtrlUnit_AlterEgo::Update(float arg) {
 void BlackDoomCtrlUnit_AlterEgo::fn_802BF7E8(float arg) {
     Vector3 offset(m_blackDoomParam->field_0x124 - m_blackDoomParam->m_alterEgos[m_slot].field_0x8);
     float turn =
-        fn_80016260(-offset.x, -offset.z) - m_blackDoomParam->m_alterEgos[m_slot].field_0x14;
+        std::atan2(-offset.x, -offset.z) - m_blackDoomParam->m_alterEgos[m_slot].field_0x14;
     while (fn_8000A980(turn) > lbl_805FAD38) {
         turn += turn > 0.0f ? -2.0f * lbl_805FAD38 : 2.0f * lbl_805FAD38;
     }

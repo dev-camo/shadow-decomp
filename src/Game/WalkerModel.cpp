@@ -260,7 +260,7 @@ void WalkerModelImpl::UpdateState(float dt) {
 void WalkerModelImpl::fn_8020EDDC(float dt) {
     (void)dt;
     int motion = 0;
-    float speed = fn_8040CF50(m_owner->field_0x18);
+    float speed = m_owner->field_0x18.Length();
     switch (m_substate) {
     case 0:
         motion = 0;

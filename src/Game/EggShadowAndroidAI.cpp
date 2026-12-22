@@ -22,6 +22,7 @@
 #include "Game/fn_8040_vector_types.h"
 #include "boost/shared_ptr.hpp"
 #include "layout_check.h"
+#include <cmath>
 
 namespace EggShadowAndroid {
 
@@ -218,7 +219,7 @@ void EnemyAIState_EggShadowAndroidAI_Jump::Enter() {
 
 extern "C" bool fn_8029EB5C(EnemyCharInfo *chara, const Vector3 &target, float turnSpeed) {
     Vector3 direction = Vector3(target - chara->m_position);
-    float yaw = fn_80016260(-direction.x, -direction.z);
+    float yaw = std::atan2(-direction.x, -direction.z);
     float speed = turnSpeed < 0.0f ? chara->field_0xB4 : turnSpeed;
     chara->m_rotation.y = fn_8012773C(yaw, chara->m_rotation.y, speed * chara->fn_8019FFE0());
     if (fn_801C455C(yaw, chara->m_rotation.y)) {
@@ -242,7 +243,7 @@ void EnemyAIState_EggShadowAndroidAI_Jump::Update() {
      * would dereference an empty shared_ptr here. */
     fn_8029EB5C(fn_8017D014(m_ai->m_enemy).lock().get(), m_ai->m_target.lock()->m_position, 10.0f);
     if (!m_ai->IsTimeUp()) {
-        AddVector(fn_8029C750(m_ai->m_enemy), Vector3(0.0f, 270.0f, 0.0f));
+        *fn_8029C750(m_ai->m_enemy) += Vector3(0.0f, 270.0f, 0.0f);
     }
     if (!m_ai->m_target.expired() &&
         m_ai->m_target.lock()->m_position.y < fn_8017C690(m_ai->m_enemy)->y + 5.0f &&
@@ -342,11 +343,11 @@ void EnemyAIState_EggShadowAndroidAI_RejectHoming::Update() {
         return;
     }
     fn_8029E488(fn_8017D014(m_ai->m_enemy).lock().get(), m_ai->m_target.lock()->m_position, 10.0f);
-    Vector3 forward = fn_8040D0AC(Vector3(0.0f, 0.0f, -1.0f), fn_8017C684(m_ai->m_enemy)->y);
-    forward = fn_8040D118(forward, fn_8017C684(m_ai->m_enemy)->x);
-    forward = fn_8040D044(forward, fn_8017C684(m_ai->m_enemy)->z);
-    AddVector(fn_8029C750(m_ai->m_enemy), forward * 1000.0f);
-    *fn_8028F324(m_ai->m_enemy) = forward * fn_8040CF50(*fn_8028F324(m_ai->m_enemy));
+    Vector3 forward = RotateY(Vector3(0.0f, 0.0f, -1.0f), fn_8017C684(m_ai->m_enemy)->y);
+    forward = RotateX(forward, fn_8017C684(m_ai->m_enemy)->x);
+    forward = RotateZ(forward, fn_8017C684(m_ai->m_enemy)->z);
+    *fn_8029C750(m_ai->m_enemy) += forward * 1000.0f;
+    *fn_8028F324(m_ai->m_enemy) = forward * fn_8028F324(m_ai->m_enemy)->Length();
     m_ai->field_0x74->fn_8029C648();
 }
 
@@ -376,7 +377,7 @@ static const int s_homingJumpMotions[3] = {7, 8, 9};
 
 void EnemyAIState_EggShadowAndroidAI_HomingJump::Update() {
     if (!m_ai->IsTimeUp()) {
-        AddVector(fn_8029C750(m_ai->m_enemy), Vector3(0.0f, 200.0f, 0.0f));
+        *fn_8029C750(m_ai->m_enemy) += Vector3(0.0f, 200.0f, 0.0f);
     }
     switch (m_ai->field_0x24) {
     case 0:

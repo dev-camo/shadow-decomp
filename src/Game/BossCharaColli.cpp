@@ -127,14 +127,14 @@ void UnkBossCharaColliImpl_8017956C::Update(float arg) {
                 if (hit != 0) {
                     Vector3 normal(*fn_8001E9C4(hit));
 
-                    fn_8040CE38(&normal, -fn_8001E9E8(&hit->field_0xC));
-                    AddVector(&push, normal);
+                    normal *= -fn_8001E9E8(&hit->field_0xC);
+                    push += normal;
                 }
             }
             push.x *= m_param->field_0x58;
             push.y *= m_param->field_0x5C;
             push.z *= m_param->field_0x60;
-            AddVector(&m_param->m_charInfo->m_position, push);
+            m_param->m_charInfo->m_position += push;
             delete hits;
         }
     }

@@ -37,7 +37,7 @@ static float s_turnRate = DegreesToRadians(300.0f);
  * to -2, then clears m_active and lets it return at 15 units per second. Member names inferred. */
 struct UnkObject_80348188 {
     UnkObject_80348188() {
-        fn_8040CE60(&m_offset);
+        m_offset.Clear();
         m_active = 0;
     }
 
@@ -134,7 +134,7 @@ static Vector3 fn_803484BC(Matrix34 *matrix) {
     forward = matrix->TransformDirection(Vector3(0.0f, 0.0f, 1.0f));
     if (forward.y < 0.0f) {
         forward.y = 0.0f;
-        fn_8040CE74(&forward);
+        forward.Normalize();
     }
 
     /* CreateSearchList's result is used without a null check. */
@@ -153,11 +153,11 @@ static Vector3 fn_803484BC(Matrix34 *matrix) {
         boost::shared_ptr<Target> target = nearest.lock();
         float radius = target->field_0x20;
         Vector3 point = target->fn_801E73EC(&position);
-        float distanceSq = fn_8040D180(point, position);
+        float distanceSq = DistanceSquared(point, position);
         if (radius < 0.0f || distanceSq < radius * radius) {
             float range = fn_80051AC8(4);
             if (distanceSq < range * range) {
-                return fn_8040CEE8(point - position);
+                return (point - position).Normalized();
             }
         }
     }
@@ -214,13 +214,13 @@ static void fn_803481C0(_stMtnCallbackParam *data) {
     }
 
     Vector3 local = matrix.Inverse().TransformDirection(aim->m_target);
-    float angle = fn_80015D68(fn_8040CF90(aim->m_forward, local));
+    float angle = fn_80015D68(Dot(aim->m_forward, local));
     if (!fn_8000A950(angle)) {
         float step = Min(s_turnRate * aim->m_dt / angle, s_maxTurnStep);
-        Vector3 axis = fn_8040CEE8(fn_8040CFB8(aim->m_forward, local));
+        Vector3 axis = Cross(aim->m_forward, local).Normalized();
         Matrix34 rotation = fn_8040FD8C(axis, step * angle);
         aim->m_forward = rotation * aim->m_forward;
-        fn_8040CE74(&aim->m_forward);
+        aim->m_forward.Normalize();
     } else {
         aim->m_forward = local;
     }

@@ -125,7 +125,7 @@ static bool fn_801BFFD8(Vehicle::TVehicleBase *vehicle, u32 mask, Vector3 *posit
             delete previousHits;
             previousHits = 0;
         }
-        AddVector(&sphere.m_center, motion);
+        sphere.m_center += motion;
         if (hitOwner != 0) {
             hitOwner->reset();
         }
@@ -144,12 +144,12 @@ static bool fn_801BFFD8(Vehicle::TVehicleBase *vehicle, u32 mask, Vector3 *posit
                 /* Copied but not used afterwards, as in the original (0x801C0190). */
                 Vector3 hitVector(*fn_8001E9C4(probeHit));
 
-                float remainingAlong = fn_8040CF90(normal, remaining);
+                float remainingAlong = Dot(normal, remaining);
                 if (remainingAlong <= 0.0f) {
-                    SubtractVector(&remaining, fn_80093230(&normal, remainingAlong));
+                    remaining -= remainingAlong * normal;
                 }
 
-                if (fn_8040CF90(normal, *movement) <= 0.0f) {
+                if (Dot(normal, *movement) <= 0.0f) {
                     Vector3 along;
                     Vector3 across;
 
@@ -157,31 +157,31 @@ static bool fn_801BFFD8(Vehicle::TVehicleBase *vehicle, u32 mask, Vector3 *posit
                     if (vehicle != 0) {
                         vehicle->fn_801B6348(node);
                     }
-                    if (fn_8040CF90(across, *movement) <= 0.0f) {
-                        fn_8040CE60(movement);
+                    if (Dot(across, *movement) <= 0.0f) {
+                        movement->Clear();
                     } else if (slide) {
-                        float cosine = fn_8040CF90(fn_8040CEE8(*movement), fn_8040CEE8(along));
+                        float cosine = Dot(movement->Normalized(), along.Normalized());
                         /* The original rounds this product before the addition. */
                         float halfCosine = 0.5f * cosine;
-                        Vector3 bounce = fn_80016284(along) * (1.0f + halfCosine);
+                        Vector3 bounce = -along * (1.0f + halfCosine);
 
-                        AddVector(movement, bounce);
+                        *movement += bounce;
                     } else {
                         *movement = across;
                     }
                 }
 
-                AddVector(&sphere.m_center, normal * s_hitSeparation);
+                sphere.m_center += normal * s_hitSeparation;
                 if (fn_80099080(probeHit) == 1) {
                     Vector3 offset = sphere.m_center - *fn_8001E9BC(probeHit);
-                    float offsetAlong = fn_8040CF90(offset, normal);
+                    float offsetAlong = Dot(offset, normal);
 
                     if (offsetAlong >= 0.0f &&
-                        fn_8040CF2C(offset) < sphere.m_radius * sphere.m_radius) {
+                        offset.LengthSquared() < sphere.m_radius * sphere.m_radius) {
                         Vector3 depth = normal * (sphere.m_radius - offsetAlong);
 
-                        AddVector(&sphere.m_center, depth);
-                        AddVector(&push, depth);
+                        sphere.m_center += depth;
+                        push += depth;
                         pushCount += 1.0f;
                     }
                 }
@@ -204,9 +204,9 @@ static bool fn_801BFFD8(Vehicle::TVehicleBase *vehicle, u32 mask, Vector3 *posit
             if (pushCount > 1.0f) {
                 Vector3 excess = push * (1.0f / pushCount);
 
-                SubtractVector(&sphere.m_center, excess);
+                sphere.m_center -= excess;
             }
-            if (fn_8040CF2C(remaining) > 0.001f) {
+            if (remaining.LengthSquared() > 0.001f) {
                 again = true;
                 motion = remaining;
             }
@@ -287,7 +287,7 @@ bool fn_801BFC68(Vector3 *hitPoint, Vector3 *hitNormal, Vehicle::TVehicleBase *v
     Line segment(*position, *position + down);
 
     if (fn_801BFDD0(vehicle, hitPoint, hitNormal, &segment, probeMask, 1) >= 0.0f &&
-        fn_8040CF90(*movement, Vector3(0.0f, 1.0f, 0.0f)) <= 0.1f) {
+        Dot(*movement, Vector3(0.0f, 1.0f, 0.0f)) <= 0.1f) {
         flags->Set(0);
     }
     return hit;
@@ -300,7 +300,7 @@ bool fn_801BFC28(Vehicle::TVehicleBase *vehicle, Vector3 *position, Vector3 *mov
 
 /* point, normal and kind receive outputs that are not used. */
 bool fn_801BFB70(const Line &segment) {
-    if (fn_8040CF2C(segment.start - segment.end) < 0.0001f) {
+    if ((segment.start - segment.end).LengthSquared() < 0.0001f) {
         return false;
     }
 

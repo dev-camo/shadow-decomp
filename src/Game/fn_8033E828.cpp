@@ -128,7 +128,7 @@ void fn_8033E9A0(const Vector3 *position, const UnkRotation3 *rotation, const Ve
                 matrix.RotateY(rotation->y);
                 matrix.RotateY((60.0f * (float)i) * (lbl_805FAD38 / 180.0f));
                 dir = matrix * dir;
-                fn_8040CE38(&dir, 10.0f);
+                dir *= 10.0f;
                 fn_80221BA8(pos, *rotation, dir, pWeapon[i], -1);
                 spawned++;
             }

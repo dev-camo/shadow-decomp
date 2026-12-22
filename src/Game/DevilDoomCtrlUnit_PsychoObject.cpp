@@ -358,7 +358,7 @@ DevilDoomCtrlUnit_PsychoObject::DevilDoomCtrlUnit_PsychoObject(DevilDoomVarParam
     m_spin.x = fn_8040EE90() * DegreesToRadians(360.0f);
     m_spin.y = fn_8040EE90() * DegreesToRadians(360.0f);
     m_spin.z = fn_8040EE90() * DegreesToRadians(360.0f);
-    m_spin = fn_8040CEE8(m_spin) * DegreesToRadians(m_devilDoomParam->m_params.field_0x5C);
+    m_spin = m_spin.Normalized() * DegreesToRadians(m_devilDoomParam->m_params.field_0x5C);
     m_spinAcceleration = lbl_805E07A0;
 
     m_bobPeriod = m_devilDoomParam->m_params.field_0x60;
@@ -529,16 +529,16 @@ bool DevilDoomCtrlUnit_PsychoObject::Update(float arg) {
         FollowOrbit(arg);
         break;
     case 2:
-        if (fn_8040CF50(m_spinAcceleration) < 0.0001) {
+        if (m_spinAcceleration.Length() < 0.0001) {
             m_spinAcceleration =
-                fn_8040CEE8(m_spin) * DegreesToRadians(m_devilDoomParam->m_params.field_0x70);
+                m_spin.Normalized() * DegreesToRadians(m_devilDoomParam->m_params.field_0x70);
         }
-        AddVector(&m_spin, fn_80093230(&m_spinAcceleration, arg));
+        m_spin += arg * m_spinAcceleration;
         m_velocity = lbl_805E07A0;
         break;
     case 3: {
         m_velocity = m_devilDoomParam->field_0x1D4 - m_position;
-        m_velocity = fn_8040CEE8(m_velocity) * m_devilDoomParam->m_params.field_0x74;
+        m_velocity = m_velocity.Normalized() * m_devilDoomParam->m_params.field_0x74;
 
         {
             boost::shared_ptr<CharaColliAttack> attack(
@@ -571,7 +571,7 @@ bool DevilDoomCtrlUnit_PsychoObject::Update(float arg) {
             Vector3 offset(m_devilDoomParam->field_0x1C8 - m_position);
             if (Dot(offset, m_velocity) < 0.0f) {
                 float distance = s_kinds[m_link.m_kind].m_category == 3 ? 250.0f : 100.0f;
-                if (fn_8040CF50(offset) < distance) {
+                if (offset.Length() < distance) {
                     fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x8137, &m_position,
                                 0, 1);
                 }
@@ -662,7 +662,7 @@ bool DevilDoomCtrlUnit_PsychoObject::Update(float arg) {
     }
     }
 
-    AddVector(&m_position, fn_80093230(&m_velocity, arg));
+    m_position += arg * m_velocity;
     m_rotation.x += arg * m_spin.x;
     m_rotation.y += arg * m_spin.y;
     m_rotation.z += arg * m_spin.z;
@@ -759,12 +759,12 @@ Vector3 DevilDoomCtrlUnit_PsychoObject::GetOrbitPosition() {
 void DevilDoomCtrlUnit_PsychoObject::FollowOrbit(float arg) {
     Vector3 offset(GetOrbitPosition() - m_position);
     Vector3 acceleration(offset * m_devilDoomParam->m_params.field_0x68);
-    SubtractVector(&acceleration, m_velocity * m_devilDoomParam->m_params.field_0x6C);
-    AddVector(&m_velocity, acceleration * arg);
+    acceleration -= m_velocity * m_devilDoomParam->m_params.field_0x6C;
+    m_velocity += acceleration * arg;
 }
 
 void DevilDoomCtrlUnit_PsychoObject::Fall(float arg) {
     Vector3 acceleration = Vector3(0.0f, m_devilDoomParam->m_params.field_0x7C, 0.0f);
-    SubtractVector(&acceleration, m_velocity * m_devilDoomParam->m_params.field_0x6C);
-    AddVector(&m_velocity, acceleration * arg);
+    acceleration -= m_velocity * m_devilDoomParam->m_params.field_0x6C;
+    m_velocity += acceleration * arg;
 }

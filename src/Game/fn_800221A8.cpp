@@ -179,20 +179,20 @@ bool fn_800259C0(const Vector3 *point, const Vector3 *motion, const Vector3 *axi
         std::max(std::max(fn_8000A980(motion->x), fn_8000A980(motion->y)), fn_8000A980(motion->z));
     float axisScale =
         std::max(std::max(fn_8000A980(axis->x), fn_8000A980(axis->y)), fn_8000A980(axis->z));
-    Vector3 cross = fn_8040CFB8(*axis, *motion);
+    Vector3 cross = axis->Cross(*motion);
 
     float tolerance = 0.0001f * (axisScale * motionScale);
     if (fn_8000A980(cross.x) <= tolerance && fn_8000A980(cross.y) <= tolerance &&
         fn_8000A980(cross.z) <= tolerance) {
         /* The motion runs along the axis: it meets the segment only when the point lies on the
          * axis line, and then the segment's part it reaches decides the result. */
-        cross = fn_8040CFB8(*axis, *point);
+        cross = axis->Cross(*point);
         tolerance = 0.0001f * (axisScale * pointScale);
         if (fn_8000A980(cross.x) <= tolerance && fn_8000A980(cross.y) <= tolerance &&
             fn_8000A980(cross.z) <= tolerance) {
-            float startAlong = fn_8040CF90(*axis, *point);
-            float endAlong = fn_8040CF90(*axis, end);
-            float axisLengthSq = fn_8040CF2C(*axis);
+            float startAlong = axis->Dot(*point);
+            float endAlong = axis->Dot(end);
+            float axisLengthSq = axis->LengthSquared();
             if ((startAlong < 0.0f && endAlong < 0.0f) ||
                 (axisLengthSq < startAlong && axisLengthSq < endAlong)) {
                 return false;
@@ -226,15 +226,15 @@ bool fn_800259C0(const Vector3 *point, const Vector3 *motion, const Vector3 *axi
         }
     }
 
-    Vector3 normal = fn_8040CFB8(*axis, cross);
-    float side = fn_8040CF90(*point, normal);
-    if (side * fn_8040CF90(end, normal) > 0.0f) {
+    Vector3 normal = axis->Cross(cross);
+    float side = point->Dot(normal);
+    if (side * end.Dot(normal) > 0.0f) {
         return false;
     }
-    normal = fn_8040CFB8(*motion, cross);
+    normal = motion->Cross(cross);
     Vector3 toAxis = *axis - *point;
-    side = -fn_8040CF90(*point, normal);
-    float after = fn_8040CF90(toAxis, normal);
+    side = -point->Dot(normal);
+    float after = toAxis.Dot(normal);
     if (side * after > 0.0f) {
         return false;
     }
@@ -710,7 +710,7 @@ extern "C" bool fn_8002483C(const Vector3 *point, const Vector3 *direction, cons
         Vector3 offset(point->x - origin->x, point->y - origin->y, point->z - origin->z);
         float tolerance = 0.0001f * std::max(std::max(fn_8000A980(offset.x), fn_8000A980(offset.y)),
                                              fn_8000A980(offset.z));
-        return fn_8000A980(fn_8040CF90(*normal, offset)) < tolerance;
+        return fn_8000A980(Dot(*normal, offset)) < tolerance;
     }
     return false;
 }

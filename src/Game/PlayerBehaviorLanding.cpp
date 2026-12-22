@@ -49,13 +49,13 @@ void Landing::Update(float dt) {
         if (!m_landed) {
             m_landed = true;
             if (!fn_8006CD78(m_player->field_0xA8.field_0x0, 0x1B)) {
-                fn_8040CE60(&m_player->field_0x18);
+                m_player->field_0x18.Clear();
             }
         }
         m_timer -= dt;
         m_player->field_0xA0.Set(6);
         m_player->field_0xA0.Set(1);
-        if ((m_timer <= 0.0f && fn_8040CF2C(m_player->field_0x18) > 2500.0f) ||
+        if ((m_timer <= 0.0f && m_player->field_0x18.LengthSquared() > 2500.0f) ||
             fn_8006CD78(m_player->field_0xA8.field_0x0, 0x1B)) {
             m_player->field_0x22C->fn_800A7F14(InitializeArgsGround(false));
         }

@@ -230,7 +230,7 @@ void ArkCannon::UpdateModelMatrix() {
     for (u32 i = 0; it != m_objects.end(); ++i, ++it) {
         Vector3 offset(distance, 0.0f, 0.0f);
 
-        offset = fn_8040D044(offset, step * i);
+        offset = RotateZ(offset, step * i);
         offset = matrix * offset;
         fn_800CCE38(it->get(), offset);
     }
@@ -243,7 +243,7 @@ bool ArkCannon::IsTargetInRange() {
     if (nearest.get() != 0) {
         Vector3 distance = nearest->m_position - m_charInfo->m_position;
 
-        if (fn_8040CF50(distance) < m_params.range) {
+        if (distance.Length() < m_params.range) {
             return true;
         }
     }
@@ -261,7 +261,7 @@ bool ArkCannon::TurnToTarget(boost::shared_ptr<CharInfo> target, float dt) {
     Matrix34 matrix;
     Matrix34 turn;
 
-    fn_8040CE74(&direction);
+    direction.Normalize();
 
     /* The owner's rotation turns the up direction. */
     ownerRotation.Set(0.0f, 0.0f, 0.0f);
@@ -284,8 +284,8 @@ bool ArkCannon::TurnToTarget(boost::shared_ptr<CharInfo> target, float dt) {
     /* Both directions are compared in the plane perpendicular to the up direction. */
     fn_8040F990(0, &forward, forward, up);
     fn_8040F990(0, &direction, direction, up);
-    fn_8040CE74(&forward);
-    fn_8040CE74(&direction);
+    forward.Normalize();
+    direction.Normalize();
 
     /* Turn by at most 45 degrees a second.
      * Matching workaround: the limit is written out twice. The original stores it for the call
@@ -298,8 +298,8 @@ bool ArkCannon::TurnToTarget(boost::shared_ptr<CharInfo> target, float dt) {
     }
     angle = Min(angle, DegreesToRadians(45.0f * dt));
 
-    Vector3 axis = fn_8040CFB8(forward, direction);
-    fn_8040CE74(&axis);
+    Vector3 axis = Cross(forward, direction);
+    axis.Normalize();
 
     turn = fn_80049778(axis, angle);
 

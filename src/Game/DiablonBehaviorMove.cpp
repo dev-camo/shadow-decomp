@@ -59,7 +59,7 @@ void Move::Exit(s32) {
  * falls below the stop threshold. */
 void Move::Update(float dt) {
     Vector3 dir(0.0f, 0.0f, -1.0f * m_dir);
-    dir = fn_8040D0AC(dir, m_diablon->m_rotation.y);
+    dir = RotateY(dir, m_diablon->m_rotation.y);
     switch (m_state) {
     case 0: {
         m_diablon->field_0x24 = dir * m_diablon->m_params->field_0x24;
@@ -76,8 +76,8 @@ void Move::Update(float dt) {
         break;
     }
     case 1:
-        if (fn_8040CF2C(m_diablon->field_0x18) < 9.0f) {
-            fn_8040CE60(&m_diablon->field_0x18);
+        if (m_diablon->field_0x18.LengthSquared() < 9.0f) {
+            m_diablon->field_0x18.Clear();
             fn_802D9ED8(m_diablon->field_0x68, InitializeArgs(1));
             ++m_state;
         }
@@ -85,7 +85,7 @@ void Move::Update(float dt) {
     }
     fn_804103E8(&m_diablon->m_position, &m_diablon->field_0x18, &m_diablon->field_0x24,
                 m_diablon->m_params->field_0x28, dt);
-    fn_8040CE60(&m_diablon->field_0x24);
+    m_diablon->field_0x24.Clear();
 }
 
 /* Precondition: m_diablon must be non-null. */
@@ -93,8 +93,8 @@ float Move::GetTargetProjection() {
     Vector3 diff = m_targetPos - m_diablon->m_position;
     diff.y = 0.0f;
     Vector3 forward(0.0f, 0.0f, -1.0f);
-    forward = fn_8040D0AC(forward, m_diablon->m_rotation.y);
-    return fn_8000A980(fn_8040CF90(forward, diff));
+    forward = RotateY(forward, m_diablon->m_rotation.y);
+    return fn_8000A980(Dot(forward, diff));
 }
 
 } // namespace Behavior

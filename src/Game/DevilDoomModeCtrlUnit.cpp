@@ -21,6 +21,7 @@
 #include "Game/fn_804157E8_motion_range.h"
 #include "Game/UnkManager_80109D64.h"
 #include "boost/shared_ptr.hpp"
+#include <cmath>
 
 DevilDoomModeCtrlUnit_DEATH::~DevilDoomModeCtrlUnit_DEATH() {}
 
@@ -234,9 +235,9 @@ bool DevilDoomModeCtrlUnit_ATK_FIRE::Update(float arg) {
             position.y = 0.0f;
             Vector3 direction = position - m_devilDoomParam->m_charInfo->m_position;
             direction.y = 0.0f;
-            fn_8040CE74(&direction);
-            AddVector(&position, direction * 30.0f);
-            fn_8040CE38(&direction, m_devilDoomParam->m_params.field_0xEC);
+            direction.Normalize();
+            position += direction * 30.0f;
+            direction *= m_devilDoomParam->m_params.field_0xEC;
             m_devilDoomParam->AddCtrlUnit(
                 new DevilDoomCtrlUnit_FireBreath(m_devilDoomParam, &position, &direction));
         }
@@ -282,16 +283,16 @@ bool DevilDoomModeCtrlUnit_CHAOS_CONTROL::Update(float arg) {
          * m_params.field_0x4. */
         Vector3 position(m_devilDoomParam->field_0x1D4);
         position.y = 0.0f;
-        if (fn_8040CF50(position) > 0.0001) {
-            position = fn_8040CEE8(position) * m_devilDoomParam->m_params.field_0x4;
+        if (position.Length() > 0.0001) {
+            position = position.Normalized() * m_devilDoomParam->m_params.field_0x4;
             if (m_devilDoomParam->field_0x1F4 < m_devilDoomParam->m_params.field_0x4) {
-                position = fn_80016284(position);
+                position = -position;
             }
             m_devilDoomParam->m_charInfo->m_position = position;
         }
 
         Vector3 offset = m_devilDoomParam->field_0x1D4 - m_devilDoomParam->m_charInfo->m_position;
-        m_devilDoomParam->field_0x1F0 = fn_80016260(-offset.x, -offset.z);
+        m_devilDoomParam->field_0x1F0 = std::atan2(-offset.x, -offset.z);
         m_devilDoomParam->field_0x1EC = m_devilDoomParam->field_0x1F0;
         if (m_devilDoomParam->field_0x18F) {
             m_devilDoomParam->m_charInfo->m_rotation.y =
@@ -302,7 +303,7 @@ bool DevilDoomModeCtrlUnit_CHAOS_CONTROL::Update(float arg) {
         }
         m_devilDoomParam->field_0x1F8 = 0.0f;
         offset.y = 0.0f;
-        m_devilDoomParam->field_0x1F4 = fn_8040CF50(offset);
+        m_devilDoomParam->field_0x1F4 = offset.Length();
         if (field_0x10) {
             m_devilDoomParam->field_0x14 = 7; /* mode 7: ATK_PSYCHO_PREPARE */
         } else {

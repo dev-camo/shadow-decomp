@@ -84,7 +84,7 @@ BkChibiChaos::~BkChibiChaos() {
 
 Vector3 BkChibiChaos::fn_802B1D20() {
     Vector3 position(fn_8040EC80(10.0f, fn_8018346C(m_owner)), 0.0f, 0.0f);
-    position = fn_8040D0AC(position, fn_8040EC80(0.0f, 2.0f * lbl_805FAD38));
+    position = RotateY(position, fn_8040EC80(0.0f, 2.0f * lbl_805FAD38));
     position.x += m_owner->Enemy::field_0x48.x;
     position.y = fn_8040EC80(m_owner->field_0x268, m_owner->field_0x26C);
     position.z += m_owner->Enemy::field_0x48.z;
@@ -149,7 +149,7 @@ BkChibiChaos::BkChibiChaos(BkChaos *owner) : m_owner(owner), field_0x2C(0) {
         field_0x0 = 0;
         fn_802B1C94();
         field_0x30 = Vector3(fn_8040EC80(10.0f, fn_8018346C(m_owner)), 0.0f, 0.0f);
-        field_0x30 = fn_8040D0AC(field_0x30, fn_8040EC80(0.0f, 2.0f * lbl_805FAD38));
+        field_0x30 = RotateY(field_0x30, fn_8040EC80(0.0f, 2.0f * lbl_805FAD38));
         field_0x30.y = fn_8040EC80(m_owner->field_0x268, m_owner->field_0x26C);
         field_0x14->UnkSlot1(-1);
         field_0x24->SetFlags(1);
@@ -179,7 +179,7 @@ void BkChibiChaos::fn_802B14A4(float dt) {
     switch (field_0x0) {
     case 0: {
         float turn = dt * DegreesToRadians(0.5f);
-        field_0x30 = fn_8040D0AC(field_0x30, fn_8040EC80(-turn, turn));
+        field_0x30 = RotateY(field_0x30, fn_8040EC80(-turn, turn));
         field_0x30.y =
             0.8f * field_0x30.y + 0.2f * fn_8040EC80(m_owner->field_0x268, m_owner->field_0x26C);
         Vector3 target(m_owner->Enemy::field_0x48);
@@ -195,9 +195,9 @@ void BkChibiChaos::fn_802B14A4(float dt) {
                 continue;
             }
             Vector3 offset(field_0xC->m_position - other->field_0xC->m_position);
-            float distance = fn_8040CF50(offset);
+            float distance = offset.Length();
             if (distance > 0.1f && distance < 50.0f) {
-                AddVector(&field_0xC->field_0x24, fn_8040CEE8(offset) * 10.0f / distance);
+                field_0xC->field_0x24 += offset.Normalized() * 10.0f / distance;
             }
         }
         fn_804103E8(&field_0xC->m_position, &field_0xC->field_0x18, &field_0xC->field_0x24, 0.1f,
@@ -207,8 +207,8 @@ void BkChibiChaos::fn_802B14A4(float dt) {
         field_0xC->m_rotation.y = fn_8040F314(field_0xC->m_rotation.y, angles.y, 0.1f);
         Vector3 fromOwner(field_0xC->m_position - m_owner->Enemy::field_0x48);
         fromOwner.y = 0.0f;
-        if (fn_8040CF50(fromOwner) > fn_8018346C(m_owner)) {
-            Vector3 position(fn_8040CEE8(fromOwner) * fn_8018346C(m_owner) +
+        if (fromOwner.Length() > fn_8018346C(m_owner)) {
+            Vector3 position(fromOwner.Normalized() * fn_8018346C(m_owner) +
                              m_owner->Enemy::field_0x48);
             field_0xC->m_position.x = position.x;
             field_0xC->m_position.z = position.z;
@@ -228,14 +228,14 @@ void BkChibiChaos::fn_802B14A4(float dt) {
     }
     case 1: {
         Vector3 toOwner(m_owner->fn_802AF888() - field_0xC->m_position);
-        Vector3 velocity(fn_8040CEE8(toOwner) * fn_8018346C(m_owner) /
+        Vector3 velocity(toOwner.Normalized() * fn_8018346C(m_owner) /
                          m_owner->m_setData.combineTime);
         field_0xC->field_0x18 = velocity;
         fn_804103E8(&field_0xC->m_position, &field_0xC->field_0x18, &lbl_805E07A0, 0.1f, dt);
         Vector2 angles = fn_8040F760(field_0xC->field_0x18);
         field_0xC->m_rotation.x = fn_8040F314(field_0xC->m_rotation.x, angles.x, 0.1f);
         field_0xC->m_rotation.y = fn_8040F314(field_0xC->m_rotation.y, angles.y, 0.1f);
-        if (fn_8040CF50(toOwner) < dt * fn_8040CF50(velocity)) {
+        if (toOwner.Length() < dt * velocity.Length()) {
             field_0x14->UnkSlot2(-1);
             field_0x24->ClearFlags(1);
             field_0x1C->fn_802CD5CC();
@@ -248,7 +248,7 @@ void BkChibiChaos::fn_802B14A4(float dt) {
     }
     case 2: {
         Vector3 toPoint(field_0x30 - field_0xC->m_position);
-        float distance = fn_8040CF50(toPoint);
+        float distance = toPoint.Length();
         if (distance > 0.01f) {
             float speed = distance / 0.9f;
             float combineTime = m_owner->m_setData.combineTime;
@@ -257,10 +257,10 @@ void BkChibiChaos::fn_802B14A4(float dt) {
             if (!fn_8000B044(dt)) {
                 field_0xC->field_0x24 = (velocity - field_0xC->field_0x18) / dt;
             } else {
-                fn_8040CE60(&field_0xC->field_0x24);
+                field_0xC->field_0x24.Clear();
             }
         } else {
-            fn_8040CE60(&field_0xC->field_0x24);
+            field_0xC->field_0x24.Clear();
         }
         fn_804103E8(&field_0xC->m_position, &field_0xC->field_0x18, &field_0xC->field_0x24, 0.1f,
                     dt);
@@ -385,8 +385,8 @@ static void fn_802B0DC8(_stMtnCallbackParam *data) {
     float targetScale = 1.0f;
     float yaw = 0.0f;
     float pitch = 0.0f;
-    Vector3 offset(fn_8040CD74(&chaos->Enemy::field_0x6C, fn_8017C690(chaos)));
-    float distance = fn_8040CF50(offset);
+    Vector3 offset(chaos->Enemy::field_0x6C - *fn_8017C690(chaos));
+    float distance = offset.Length();
     float range = 50.0f * chaos->field_0x2A4;
     float ratio = 1.0f;
     if (distance > range) {
@@ -395,7 +395,7 @@ static void fn_802B0DC8(_stMtnCallbackParam *data) {
     int eyeIndex = data->nodeId != 0x1774 ? 1 : 0;
     if (chaos->fn_8017CC74()->fn_801A4494() == 1) {
         Vector3 local(node.Inverse() * chaos->Enemy::field_0x6C);
-        Vector3 direction(fn_8040CEE8(local));
+        Vector3 direction(local.Normalized());
         Vector2 angles = fn_8040F760(direction);
         yaw = angles.x;
         pitch = angles.y;

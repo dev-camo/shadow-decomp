@@ -165,7 +165,7 @@ void UnkCollisionEffectState_80344650::fn_80344980(const Vector3 *position,
         boost::shared_ptr<EffectElement> effect = m_effect.lock();
         if (effect) {
             Vector3 rotation = lbl_805E07A0;
-            fn_8003B9E8(fn_80016284(*direction), &rotation.x, &rotation.y);
+            fn_8003B9E8(-*direction, &rotation.x, &rotation.y);
             fn_80425E4C(effect.get(), *position);
             fn_80425D94(effect.get(), rotation);
             effect->ClearFlags(Effect::System::ELEMENT_FLAG_4);
@@ -194,7 +194,8 @@ void UnkCollisionEffectState_80344650::fn_803446E8(const Vector3 *position,
                 effect->RequestStop();
             }
             restart = true;
-        } else if (fn_8040CF2C(Vector3(m_position - *position)) >= s_maxDistance * s_maxDistance ||
+        } else if (Vector3(m_position - *position).LengthSquared() >=
+                       s_maxDistance * s_maxDistance ||
                    /* The inline Dot, not a direct fn_8040CF90 call: the original computes the dot
                     * product before the cosine and compares it as the left operand (USA (GUPE8P)
                     * 0x803447E0-0x80344800); a direct call computes the cosine first (measured). */
@@ -216,7 +217,7 @@ void UnkCollisionEffectState_80344650::fn_803446E8(const Vector3 *position,
     boost::shared_ptr<EffectElement> effect = m_effect.lock();
     if (effect) {
         Vector3 rotation = lbl_805E07A0;
-        fn_8003B9E8(fn_80016284(*direction), &rotation.x, &rotation.y);
+        fn_8003B9E8(-*direction, &rotation.x, &rotation.y);
         fn_80425E4C(effect.get(), *position);
         fn_80425D94(effect.get(), rotation);
         effect->ClearFlags(Effect::System::ELEMENT_FLAG_4);

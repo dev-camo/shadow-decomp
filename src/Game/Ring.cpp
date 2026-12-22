@@ -235,8 +235,8 @@ void Ring::CreateRings(const RingParams &params) {
             UnkResourceManager_800122D4::Instance()->GetData(RESOURCE_COMMON_GADGET, 0x5E));
 
         for (int i = 0; i < m_count; i++) {
-            fn_8040CE60(&m_rings[i].m_position);
-            fn_8040CE60(&m_rings[i].field_0xC);
+            m_rings[i].m_position.Clear();
+            m_rings[i].field_0xC.Clear();
             fn_8040E970(&m_rings[i].m_rotation);
             m_rings[i].m_phase = 0.0f;
             m_rings[i].m_clump = clump;

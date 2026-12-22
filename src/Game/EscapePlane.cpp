@@ -197,7 +197,7 @@ void SetEscapePlane::UpdateModelMatrix() {
 
         matrix.SetIdentity();
         matrix.Translate(m_charInfo->m_position);
-        matrix.Translate(fn_80016284(s_modelOffset));
+        matrix.Translate(-s_modelOffset);
         matrix.RotateY(m_charInfo->m_rotation.y);
         field_0x14->fn_801633DC(&matrix);
     }

@@ -356,7 +356,7 @@ void EffectParticle::fn_804272E8(float deltaTime) {
     float angleRange;
     float translationSpeed = 0.0f;
     if ((m_definitionFlags & 0x1000) != 0) {
-        translationSpeed = fn_8040CF50(m_translationVelocity);
+        translationSpeed = m_translationVelocity.Length();
     }
     for (int i = 0; i < quantity; ++i) {
         if (m_maxCount == m_count) {
@@ -489,11 +489,11 @@ void EffectParticle::fn_804272E8(float deltaTime) {
             particle->m_position = m_transform * particle->m_position;
             particle->m_velocity = m_transform.TransformDirection(particle->m_velocity);
             if (translationSpeed > 0.0001f) {
-                float projection = fn_8040CF90(particle->m_velocity, m_translationVelocity);
-                float velocityLength = fn_8040CF50(particle->m_velocity);
+                float projection = Dot(particle->m_velocity, m_translationVelocity);
+                float velocityLength = particle->m_velocity.Length();
                 float alignment = projection / (translationSpeed * velocityLength);
-                AddVector(&particle->m_velocity,
-                          m_translationVelocity * (alignment > 0.0 ? alignment : -alignment));
+                particle->m_velocity +=
+                    m_translationVelocity * (alignment > 0.0 ? alignment : -alignment);
             }
         }
         particle->m_command = field_0x124->command;
@@ -578,15 +578,15 @@ void EffectParticle::fn_80426FF4(float deltaTime) {
     }
 
     for (moving = m_head; moving != 0; moving = moving->m_next) {
-        AddVector(&moving->m_position, moving->m_velocity * deltaTime);
+        moving->m_position += moving->m_velocity * deltaTime;
         if (field_0x118 != 0.0f) {
-            float speed = fn_8040CF50(moving->m_velocity);
+            float speed = moving->m_velocity.Length();
             if (speed > 0.0001f) {
                 float loss = speed * field_0x118;
                 if (loss > speed) {
-                    fn_8040CE38(&moving->m_velocity, 0.0f);
+                    moving->m_velocity *= 0.0f;
                 } else {
-                    fn_8040CE38(&moving->m_velocity, (speed - loss) / speed);
+                    moving->m_velocity *= (speed - loss) / speed;
                 }
             }
         }

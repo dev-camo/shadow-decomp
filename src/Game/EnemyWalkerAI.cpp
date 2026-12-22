@@ -108,7 +108,7 @@ void EnemyAIState_EnemyWalkerAI_WaitAction_Standing::Update() {
         if (m_ai->field_0x74->fn_8019AD0C()) {
             m_ai->field_0x24++;
             Vector3 forward(0.0f, 0.0f, -1.0f);
-            forward = fn_8040D0AC(forward, m_ai->m_enemy->field_0x60.y);
+            forward = RotateY(forward, m_ai->m_enemy->field_0x60.y);
             fn_8019B0B0(m_ai->m_enemy, &forward);
         }
         break;
@@ -172,7 +172,7 @@ void EnemyAIState_EnemyWalkerAI_WaitAction_Moving::Update() {
         if (m_ai->field_0x74->fn_8019AD0C() || m_ai->IsTimeUp()) {
             m_ai->field_0x24 = 2;
             Vector3 forward(0.0f, 0.0f, -1.0f);
-            forward = fn_8040D0AC(forward, m_ai->m_enemy->field_0x60.y);
+            forward = RotateY(forward, m_ai->m_enemy->field_0x60.y);
             fn_8019B0B0(m_ai->m_enemy, &forward);
         }
         break;

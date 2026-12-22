@@ -91,12 +91,12 @@ void CameraManagerUnit::fn_80270618(float dt) {
         field_0x3C = fn_8000A67C(&field_0x8);
     }
 
-    field_0xF8.field_0x34 = fn_8040CD74(&field_0x8.m_start, &field_0xF8.field_0x0.m_start);
+    field_0xF8.field_0x34 = field_0x8.m_start - field_0xF8.field_0x0.m_start;
     if (fn_8000A950(dt)) {
         field_0xF8.field_0x34 = lbl_805E07A0;
     } else {
-        field_0xF8.field_0x34 = fn_8040CD74(&field_0x8.m_start, &field_0xF8.field_0x0.m_start);
-        field_0xF8.field_0x34 = fn_8040CDA8(&field_0xF8.field_0x34, 1.0f / dt);
+        field_0xF8.field_0x34 = field_0x8.m_start - field_0xF8.field_0x0.m_start;
+        field_0xF8.field_0x34 = field_0xF8.field_0x34 * (1.0f / dt);
     }
     field_0xF8.field_0x40 = field_0xF4->field_0x0;
     field_0xF8.field_0x0 = field_0x8;

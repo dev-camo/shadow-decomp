@@ -86,7 +86,7 @@ void EnemyStatusCommon::fn_801A8020(AttackCallbackParam *param) {
     } else {
         field_0x84 = 1;
         if (fn_801A84AC()) {
-            fn_8017C684(m_enemy)->y = fn_8019B1D8(m_enemy, fn_80016284(param->field_0x34));
+            fn_8017C684(m_enemy)->y = fn_8019B1D8(m_enemy, -param->field_0x34);
         }
     }
 }
@@ -102,9 +102,9 @@ void EnemyStatusCommon::fn_801A8258(EnemyColliDetectArgs &args) {
                 !(fn_80026588(iterator.node) & 0x40000) &&
                 !(fn_80026588(iterator.node) & 0x100000)) {
                 Vector3 push(*fn_8001E9C4(hit));
-                fn_8040CE38(&push, -fn_8001E9E8(&hit->field_0xC));
+                push *= -fn_8001E9E8(&hit->field_0xC);
                 push.y = 0.0f;
-                fn_8040CFF8(fn_80181F0C(m_enemy), &push);
+                *fn_80181F0C(m_enemy) += push;
             }
         }
     }
@@ -199,7 +199,7 @@ void EnemyStatusCommon::fn_801A8608(int kind) {
 
 void EnemyStatusCommon::fn_801A86A8(float dt) {
     *fn_801A89F0(m_enemy) = *fn_8017C690(m_enemy);
-    fn_8040CE60(fn_80181F0C(m_enemy));
+    fn_80181F0C(m_enemy)->Clear();
 
     if ((field_0x94 -= dt) < 0.0f) {
         field_0x94 = 0.0f;
@@ -323,7 +323,7 @@ void EnemyCharaColliModule::fn_801A93B0(AttackCallbackParam &param) {
 
 void EnemyCharaColliModule::fn_801A93EC(AttackCallbackParam &param) {
     boost::shared_ptr<CharInfo> attacker = param.field_0x0.lock()->m_owner.lock();
-    param.field_0x34 = fn_8040CD74(&param.field_0x18, &attacker->m_position);
+    param.field_0x34 = param.field_0x18 - attacker->m_position;
 
     if (m_enemy->m_status->fn_801A8494()) {
         boost::shared_ptr<CharInfo> other = param.field_0x8.lock()->m_owner.lock();

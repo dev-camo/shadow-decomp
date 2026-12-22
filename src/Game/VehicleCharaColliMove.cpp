@@ -28,7 +28,7 @@ void DefaultCallback(CharaColliMoveArgs &args) {
     matrix = Matrix34::Translation(args.field_0xC.field_0x0);
     matrix = fn_8040FFBC(matrix, &args.field_0xC.field_0xC, args.field_0xC.field_0x18);
     matrix = fn_8040FEBC(&matrix, &args.field_0x28.field_0xC, args.field_0x28.field_0x18);
-    matrix.Translate(fn_80016284(args.field_0x28.field_0x0));
+    matrix.Translate(-args.field_0x28.field_0x0);
 
     args.field_0x4->m_position = matrix * args.field_0x4->m_position;
     args.field_0x4->m_rotation.y += args.field_0xC.field_0xC.y - args.field_0x28.field_0xC.y;
@@ -58,8 +58,8 @@ CHECK_SIZEOF(CharaColliMove::Impl, 0xA4);
 
 CharaColliMove::Impl::Impl(const boost::shared_ptr<TVehicleBase> &vehicle) : m_vehicle(vehicle) {
     m_args.field_0x4 = m_vehicle;
-    fn_8040CE60(&m_deltaPos);
-    fn_8040CE60(&m_velocity);
+    m_deltaPos.Clear();
+    m_velocity.Clear();
 }
 
 /* Matching workaround: auto_inline around this destructor. The original keeps checked_delete<T>
@@ -73,8 +73,8 @@ CharaColliMove::Impl::~Impl() {}
 /* m_vehicle->field_0x60 must point to the frame time (TVehicleBase keeps it set); when it is near
  * zero the velocity keeps its cleared value. */
 void CharaColliMove::Impl::Update() {
-    fn_8040CE60(&m_deltaPos);
-    fn_8040CE60(&m_velocity);
+    m_deltaPos.Clear();
+    m_velocity.Clear();
     if (m_record.fn_803333E8()) {
         Vector3 prevPos = m_vehicle->m_position;
         if (m_callback) {

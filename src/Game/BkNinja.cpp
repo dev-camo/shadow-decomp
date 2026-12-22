@@ -112,7 +112,7 @@ static void fn_802ADAF0(_stMtnCallbackParam *data) {
         Vector3 target(ninja->m_control->fn_80196628(-1.0f));
         fn_8040FA20(&body, position);
         Vector3 local(body.Inverse() * target);
-        Vector3 direction(fn_8040CEE8(local));
+        Vector3 direction(local.Normalized());
         angles = fn_8040F760(direction);
         float toRadians = lbl_805FAD38 / 180.0f;
         if (angles.x > 30.0f * toRadians) {
@@ -240,13 +240,13 @@ static bool fn_802AD62C(const UnkProbeFilterRecord *record) {
 Vector3 BkNinja::fn_802AD404(const Vector3 &center, float radius) {
     for (int i = 0; i < 10; i++) {
         Vector3 point(0.0f, 0.0f, -radius);
-        point = fn_8040D0AC(point, fn_8040EC80(0.0f, 2.0f * lbl_805FAD38));
-        fn_8040CFF8(&point, &center);
+        point = RotateY(point, fn_8040EC80(0.0f, 2.0f * lbl_805FAD38));
+        point += center;
         if (!m_boundary.fn_801A6944(point)) {
-            fn_8040CE04(&point, fn_80198BD8(this));
+            point -= *fn_80198BD8(this);
             point.y = 0.0f;
-            fn_8040CE74(&point);
-            fn_8040CE38(&point, 0.95f * fn_8018346C(this));
+            point.Normalize();
+            point *= 0.95f * fn_8018346C(this);
             point.x += field_0x48.x;
             point.y = center.y;
             point.z += field_0x48.z;
@@ -387,7 +387,7 @@ void BkNinja::fn_8019B3A8(float dt) {
         field_0x2E4 = Matrix34::Translation(position);
         float height = 1.0f - (float)pow(field_0x314, 0.4f);
         field_0x2E4.Scale(1.5f * field_0x314 + 1.0f, height, 1.5f * field_0x314 + 1.0f);
-        field_0x2E4.Translate(fn_80016284(position));
+        field_0x2E4.Translate(-position);
     }
     EnemyWalkerCommon::fn_8019B3A8(dt);
     if (fn_8017B738() && !fn_8017B760()) {
@@ -530,7 +530,7 @@ void BkNinja::fn_801A84DC() {
         if (fn_8017B780() == 1) {
             yaw = -yaw;
         }
-        Vector3 offset = fn_8040D0AC(Vector3(0.0f, 20.0f, 10.0f), yaw);
+        Vector3 offset = RotateY(Vector3(0.0f, 20.0f, 10.0f), yaw);
         field_0x2CC->fn_801AA8A0(offset);
         delete field_0x2CC;
         field_0x2CC = 0;

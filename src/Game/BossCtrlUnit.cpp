@@ -456,7 +456,7 @@ bool BossCtrlUnit_StageObject::Update(float arg) {
         hits = fn_80021FE4(world, &toPlayer, 1, 6, 0, 0);
         if (hits != 0) {
             Vector3 hitPosition(*fn_8001E9BC(hits->fn_8002735C()->hit));
-            if (fn_8040CF50(hitPosition - field_0x10) < field_0xC) {
+            if ((hitPosition - field_0x10).Length() < field_0xC) {
                 blocking = true;
             }
             delete hits;
@@ -465,7 +465,7 @@ bool BossCtrlUnit_StageObject::Update(float arg) {
             hits = fn_80021FE4(world, &toCamera, 1, 6, 0, 0);
             if (hits != 0) {
                 Vector3 hitPosition(*fn_8001E9BC(hits->fn_8002735C()->hit));
-                if (fn_8040CF50(hitPosition - field_0x10) < field_0xC) {
+                if ((hitPosition - field_0x10).Length() < field_0xC) {
                     blocking = true;
                 }
                 delete hits;

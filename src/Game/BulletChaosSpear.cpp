@@ -69,7 +69,7 @@ ChaosSpear::~ChaosSpear() {
 void ChaosSpear::Update(float dt) {
     Weapon::Bullet::BulletPosition motion = AdvanceMotion(m_motion, dt);
 
-    m_distance += fn_8040D1B4(&motion.position, &m_motion.position);
+    m_distance += Distance(motion.position, m_motion.position);
 
     UnkResult_80051B58 hit =
         fn_8005AFE4(field_0x34, &m_motion.position, &motion.position, m_attack);
@@ -141,7 +141,7 @@ void ChaosSpear::UpdateEffectMatrix() {
     if (effect.get() != 0) {
         Matrix34 matrix(Matrix34::Translation(m_motion.position));
 
-        Vector2 angles = fn_8040F664(fn_80016284(m_motion.velocity));
+        Vector2 angles = fn_8040F664(-m_motion.velocity);
 
         matrix.RotateX(angles.x);
         matrix.RotateY(angles.y);
@@ -151,7 +151,7 @@ void ChaosSpear::UpdateEffectMatrix() {
 }
 
 void ChaosSpear::OnAttackCallback0(AttackCallbackParam &param) {
-    param.field_0x34 = fn_8040CEE8(m_motion.velocity);
+    param.field_0x34 = m_motion.velocity.Normalized();
     param.field_0x4C = s_speed;
 }
 

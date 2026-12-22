@@ -79,7 +79,7 @@ void Bukuu::Update(float dt) {
     float down = 10.0f * ((object->field_0x18 & 0x10) ? 1.0f : 0.0f);
     move.y -= down;
     move = fn_80093DD0(m_player, move);
-    fn_8040CE38(&move, 60.0f * dt);
+    move *= 60.0f * dt;
     m_player->fn_801DC980(new SetPositionCommand(m_player->m_position + move, 2));
 }
 

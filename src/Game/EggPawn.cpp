@@ -218,7 +218,7 @@ void EggPawnBase::fn_801A84DC() {
         if (m_enemy->m_status->fn_8017B780() == 1) {
             yaw = -yaw;
         }
-        Vector3 offset = fn_8040D0AC(Vector3(0.0f, 20.0f, 10.0f), yaw);
+        Vector3 offset = RotateY(Vector3(0.0f, 20.0f, 10.0f), yaw);
         field_0x2E0->fn_801AA8A0(offset);
         delete field_0x2E0;
         field_0x2E0 = 0;

@@ -246,7 +246,7 @@ void Torch::UpdateCollision() {
         }
 
         Vector3 step = m_tip - m_lastTip;
-        float halfLength = 0.5f * fn_8040CF50(step);
+        float halfLength = 0.5f * step.Length();
         UnkRotation3 rotation = fn_8040F7F8(&step);
         m_colli->SetPosition((m_tip + m_lastTip) * 0.5f);
         m_colli->SetRotation(rotation);

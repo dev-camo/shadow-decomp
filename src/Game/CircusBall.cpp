@@ -105,7 +105,7 @@ static void fn_80130364(boost::shared_ptr<CharInfo> hit, void *arg) {
     Vector3 direction(0.0f, 1.0f, 0.0f);
 
     direction = matrix * direction;
-    fn_8040CE38(&direction, speed);
+    direction *= speed;
 
     hit->fn_801DC980(new SetVelocityCommand(&direction, 4));
     hit->fn_801DC980(new Player::LaunchCommand(0, 4));
@@ -165,7 +165,7 @@ CircusBall::CircusBall(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(pa
     m_model->fn_80162A68(0, 0);
     m_model->fn_80160C28(0);
     m_model->fn_8015FF60();
-    fn_8040CE60(&m_position);
+    m_position.Clear();
     UpdateModelMatrix();
     m_handle = fn_801695B8();
 }

@@ -280,7 +280,7 @@ bool ThreatObj::IsCharacterInRange() {
     if (character.get() != 0) {
         Vector3 distance = character->m_position - m_charInfo->m_position;
 
-        if (fn_8040CF50(distance) < m_holder->GetParams()->radius) {
+        if (distance.Length() < m_holder->GetParams()->radius) {
             return true;
         }
     }

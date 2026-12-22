@@ -34,30 +34,30 @@ void Fly::fn_802EB454(int) {
 void Fly::fn_80072420(CharCommand *) {}
 
 void Fly::Update(float dt) {
-    AddVector(&m_player->field_0x24, m_player->field_0xB8 * 1200.0f);
+    m_player->field_0x24 += m_player->field_0xB8 * 1200.0f;
     m_player->field_0xA8.Set(2);
     fn_80079720(m_player.get());
     m_player->field_0xA8.Reset(2);
     fn_8009728C(m_player, 0);
 
     UnkRotation3 rot = m_player->m_rotation;
-    if (fn_8040CF2C(m_player->field_0x18) >= 40000.0f) {
+    if (m_player->field_0x18.LengthSquared() >= 40000.0f) {
         rot = fn_8040F364(m_player->field_0x18, m_player->field_0xE8);
     } else if (m_npc) {
         boost::shared_ptr<PlayerBase> target = m_npc->fn_8007363C().lock();
         if (target) {
             Vector3 diff(target->m_position - m_npc->m_position);
             fn_8040F990(0, &diff, diff, target->field_0xE8);
-            if (fn_8040CF2C(diff) > 25.0f) {
+            if (diff.LengthSquared() > 25.0f) {
                 Vector3 up(target->field_0xE8);
-                rot = fn_8040F364(fn_8040CEE8(diff), up);
+                rot = fn_8040F364(diff.Normalized(), up);
             }
         }
     }
 
     m_player->m_rotation = fn_8040F16C(&m_player->m_rotation, &rot, 2, 4.0f * dt);
 
-    float speed = fn_8040CF50(m_player->field_0x18);
+    float speed = m_player->field_0x18.Length();
     float rate;
     if (speed < 20.0f) {
         rate = speed / 20.0f;

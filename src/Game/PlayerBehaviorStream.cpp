@@ -43,7 +43,7 @@ void Stream::fn_80072420(CharCommand *command) {
 }
 
 void Stream::Update(float) {
-    AddVector(&m_player->field_0x24, m_player->field_0xB8 * 220.0f);
+    m_player->field_0x24 += m_player->field_0xB8 * 220.0f;
     fn_80079720(m_player.get());
     m_player->field_0xA8.Reset(2);
     fn_8009728C(m_player, 0);

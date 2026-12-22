@@ -47,19 +47,18 @@ bool HeavyDog0410CtrlUnit_Move::Update(float arg) {
         Vector3 difference(m_heavyDog0410Param->field_0xF8 -
                            m_heavyDog0410Param->m_charInfo->m_position);
         m_heavyDog0410Param->field_0x128 = difference * m_heavyDog0410Param->m_params.field_0x0;
-        SubtractVector(&m_heavyDog0410Param->field_0x128,
-                       m_heavyDog0410Param->field_0x11C * m_heavyDog0410Param->m_params.field_0x4);
-        AddVector(&m_heavyDog0410Param->field_0x11C, m_heavyDog0410Param->field_0x128 * arg);
-        AddVector(&m_heavyDog0410Param->m_charInfo->m_position,
-                  m_heavyDog0410Param->field_0x11C * arg);
-        m_heavyDog0410Param->field_0x118 += fn_8040CF50(m_heavyDog0410Param->field_0x11C * arg);
+        m_heavyDog0410Param->field_0x128 -=
+            m_heavyDog0410Param->field_0x11C * m_heavyDog0410Param->m_params.field_0x4;
+        m_heavyDog0410Param->field_0x11C += m_heavyDog0410Param->field_0x128 * arg;
+        m_heavyDog0410Param->m_charInfo->m_position += m_heavyDog0410Param->field_0x11C * arg;
+        m_heavyDog0410Param->field_0x118 += (m_heavyDog0410Param->field_0x11C * arg).Length();
     } else {
         m_heavyDog0410Param->field_0x11C = lbl_805E07A0;
         m_heavyDog0410Param->field_0x128 = lbl_805E07A0;
     }
 
     m_heavyDog0410Param->field_0x108 =
-        fn_8040CF50(m_heavyDog0410Param->field_0xF8 - m_heavyDog0410Param->m_charInfo->m_position);
+        (m_heavyDog0410Param->field_0xF8 - m_heavyDog0410Param->m_charInfo->m_position).Length();
     return false;
 }
 
@@ -233,9 +232,9 @@ bool HeavyDog0410CtrlUnit_Mine::Update(float arg) {
     if (!stopped) {
         Vector3 difference(m_destination - m_position);
         Vector3 acceleration(difference * m_heavyDog0410Param->field_0x1F4);
-        SubtractVector(&acceleration, m_velocity * m_heavyDog0410Param->field_0x1F8);
-        AddVector(&m_velocity, acceleration * arg);
-        AddVector(&m_position, m_velocity * arg);
+        acceleration -= m_velocity * m_heavyDog0410Param->field_0x1F8;
+        m_velocity += acceleration * arg;
+        m_position += m_velocity * arg;
     }
 
     for (i = 0; i < 2; i++) {

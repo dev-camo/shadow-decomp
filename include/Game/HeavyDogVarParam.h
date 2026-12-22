@@ -137,7 +137,7 @@ class HeavyDogVarParam : public BossVarParam {
      * height of the boss here. */
     /* 0x108 */ float field_0x108;
     /* 0x10C */ float field_0x10C;
-    /* HEAVY_DOG_0510's Init stores fn_80016260(-x, -z) of field_0xEC here. */
+    /* HEAVY_DOG_0510's Init stores std::atan2(-x, -z) of field_0xEC here. */
     /* 0x110 */ float field_0x110;
     /* 0x114 */ u8 field_0x114;
     /* 0x115 */ u8 field_0x115;

@@ -140,7 +140,7 @@ bool ElecBomb::IsCharacterNear() {
     character = fn_800A8A7C(UnkManager_80074194::Instance(), &m_charInfo->m_position).lock();
     if (character.get() != 0) {
         const Vector3 &difference = m_charInfo->m_position - character->m_position;
-        if (fn_8040CF2C(difference) <= 22500.0f) {
+        if (difference.LengthSquared() <= 22500.0f) {
             fn_8020642C(character, 0x35);
             return true;
         }

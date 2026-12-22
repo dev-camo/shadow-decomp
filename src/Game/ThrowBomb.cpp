@@ -275,7 +275,7 @@ static bool IsBombTarget(const UnkProbeFilterRecord *record) {
 
 ThrowBombImpl::ThrowBombImpl(int kind)
     : m_task(0), m_contacts(0), m_exploded(false), m_explodeOnTouch(false) {
-    fn_8040CE60(&m_spin);
+    m_spin.Clear();
     m_state = STATE_IDLE;
     field_0x14.Clear();
     m_contactFlags.Clear();
@@ -283,7 +283,7 @@ ThrowBombImpl::ThrowBombImpl(int kind)
     m_explosionRadius = 4.0f;
     m_alpha = 1.0f;
     CreateCharInfo();
-    fn_8040CE60(&m_gravityDirection);
+    m_gravityDirection.Clear();
     m_gravityDirection.y = 1.0f;
     m_gravity = s_gravity;
     if (kind == 2) {
@@ -555,8 +555,8 @@ void ThrowBombImpl::Sweep(float dt) {
             Vector3 tangentVelocity;
 
             fn_8040F990(&normalVelocity, &tangentVelocity, m_charInfo->field_0x18, normal);
-            fn_8040CE38(&tangentVelocity, 0.95f);
-            fn_8040CE38(&normalVelocity, 0.5f);
+            tangentVelocity *= 0.95f;
+            normalVelocity *= 0.5f;
 
             Vector3 normalTravel;
             Vector3 tangentTravel;
@@ -564,15 +564,15 @@ void ThrowBombImpl::Sweep(float dt) {
             fn_8040F990(&normalTravel, &tangentTravel, travelled, normal);
 
             static const float s_restSpeed = fn_8005AE20(1.0f);
-            float fall = fn_8040CF90(normal, GetGravity() * dt);
+            float fall = Dot(normal, GetGravity() * dt);
 
-            if (fn_8040CF50(normalVelocity) < s_restSpeed - fall) {
-                fn_8040CE60(&normalVelocity);
-                fn_8040CE60(&normalTravel);
+            if (normalVelocity.Length() < s_restSpeed - fall) {
+                normalVelocity.Clear();
+                normalTravel.Clear();
                 bounced = false;
             }
 
-            m_charInfo->field_0x18 = tangentVelocity + fn_80016284(normalVelocity);
+            m_charInfo->field_0x18 = tangentVelocity + -normalVelocity;
 
             {
                 boost::weak_ptr<CharaColliBase> other = fn_800587A0(&result->target);
@@ -592,10 +592,10 @@ void ThrowBombImpl::Sweep(float dt) {
                 }
             }
 
-            Vector3 axis = fn_8040CFB8(tangentVelocity, fn_80016284(normal));
+            Vector3 axis = Cross(tangentVelocity, -normal);
 
             m_spin = fn_8040F268(&m_spin, &axis, 0.6f);
-            motion = tangentTravel + fn_80016284(normalTravel);
+            motion = tangentTravel + -normalTravel;
         }
 
         delete list;
@@ -620,11 +620,11 @@ void ThrowBombImpl::Sweep(float dt) {
 }
 
 void ThrowBombImpl::UpdateFlying(float dt) {
-    AddVector(&m_charInfo->field_0x24, GetGravity());
+    m_charInfo->field_0x24 += GetGravity();
     m_prevPosition = m_charInfo->m_position;
     fn_804103E8(&m_charInfo->m_position, &m_charInfo->field_0x18, &m_charInfo->field_0x24, 1.0f,
                 dt);
-    fn_8040CE38(&m_spin, 0.98f);
+    m_spin *= 0.98f;
 
     Quat orientation(fn_804102F4(&m_charInfo->m_rotation, 2));
 
@@ -635,7 +635,7 @@ void ThrowBombImpl::UpdateFlying(float dt) {
     m_charInfo->m_rotation = fn_80410204(orientation, 2);
     m_contactFlags.Clear();
     Sweep(dt);
-    fn_8040CE60(&m_charInfo->field_0x24);
+    m_charInfo->field_0x24.Clear();
 }
 
 void ThrowBombImpl::OnCommand(CharCommand &command) {
@@ -661,7 +661,7 @@ void ThrowBombImpl::OnCommand(CharCommand &command) {
         if (m_state >= STATE_PICKED) {
             m_gravityDirection = static_cast<ThrowCommand &>(command).field_0x1C;
             m_gravity = s_gravity;
-            fn_8040CE60(&m_charInfo->field_0x24);
+            m_charInfo->field_0x24.Clear();
             Vector3 velocity(0.0f, fn_8005AE20(10.0f), fn_8005AE20(-20.0f));
 
             m_charInfo->field_0x18 = m_grabMatrix.TransformDirection(velocity);
@@ -678,7 +678,7 @@ void ThrowBombImpl::OnCommand(CharCommand &command) {
             m_gravityDirection = static_cast<CastCommand &>(command).field_0x1C;
             m_gravity = s_gravity;
             m_owner.reset();
-            fn_8040CE60(&m_charInfo->field_0x24);
+            m_charInfo->field_0x24.Clear();
             Vector3 velocity(0.0f, fn_8005AE20(10.0f), fn_8005AE20(0.0f));
 
             m_charInfo->field_0x18 = m_grabMatrix.TransformDirection(velocity);
@@ -808,7 +808,7 @@ void ThrowBombImpl::Explode() {
         }
         const Vector3 *camera = fn_80010244(UnkManager_80009548::Instance(), 0);
 
-        if (fn_8040CF2C(*camera - m_charInfo->m_position) < 40000.0f) {
+        if ((*camera - m_charInfo->m_position).LengthSquared() < 40000.0f) {
             fn_8000D8EC(UnkManager_80009548::Instance(), 0.5f, 0, 0);
         }
         fn_8034DE08(8, &m_charInfo->m_position, -2);

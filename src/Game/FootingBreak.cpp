@@ -301,7 +301,7 @@ void FootingBreak::SetState(int state) {
 
         m_moveStart = m_charInfo->m_position;
         fn_800C9F14(m_owner, &end);
-        fn_8040CFF8(&end, &move);
+        end += move;
         m_moveDelta = end - m_moveStart;
         m_timer = 0.0f;
         m_charInfo2->m_position = m_charInfo->m_position;

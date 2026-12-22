@@ -222,9 +222,9 @@ void PathImpl::fn_800AC854(Vector3 *position, Vector3 *forward, Vector3 *up) {
 void PathImpl::fn_800AC724(const Vector3 &pos, const UnkRotation3 &rot) {
     m_position = pos;
     m_up = Vector3(s_zero, s_one, s_zero);
-    m_up = fn_8040D0AC(m_up, rot.y);
-    m_up = fn_8040D118(m_up, rot.x);
-    m_up = fn_8040D044(m_up, rot.z);
+    m_up = RotateY(m_up, rot.y);
+    m_up = RotateX(m_up, rot.x);
+    m_up = RotateZ(m_up, rot.z);
     /* Matching workaround: a conditional expression swaps f0 and f1 in six
      * instructions. Revisit when the original direction selection is known. */
     float forwardZ;
@@ -234,9 +234,9 @@ void PathImpl::fn_800AC724(const Vector3 &pos, const UnkRotation3 &rot) {
         forwardZ = s_minusOne;
     }
     m_forward = Vector3(s_zero, s_zero, forwardZ);
-    m_forward = fn_8040D0AC(m_forward, rot.y);
-    m_forward = fn_8040D118(m_forward, rot.x);
-    m_forward = fn_8040D044(m_forward, rot.z);
+    m_forward = RotateY(m_forward, rot.y);
+    m_forward = RotateX(m_forward, rot.x);
+    m_forward = RotateZ(m_forward, rot.z);
 }
 
 SonicteamUSA::System::JointPathData *
@@ -252,9 +252,9 @@ PathImpl::fn_800AC4F4(std::list<SonicteamUSA::System::JointPathData> *joints) {
          * float uses f29 instead of f28 across the first rotation. Revisit with
          * the original rotation helpers. */
         const float angleY = angles.y;
-        inputDir = fn_8040D118(inputDir, -angles.x);
-        inputDir = fn_8040D0AC(inputDir, -angleY);
-        fn_8040CE74(&inputDir);
+        inputDir = RotateX(inputDir, -angles.x);
+        inputDir = RotateY(inputDir, -angleY);
+        inputDir.Normalize();
     }
 
     for (std::list<SonicteamUSA::System::JointPathData>::iterator it = joints->begin();
@@ -264,11 +264,11 @@ PathImpl::fn_800AC4F4(std::list<SonicteamUSA::System::JointPathData> *joints) {
         float ry = joint.rot.y;
         float rz = joint.rot.z;
         Vector3 v(s_zero, s_zero, s_one);
-        v = fn_8040D0AC(v, ry);
-        v = fn_8040D118(v, rx);
-        v = fn_8040D044(v, rz);
+        v = RotateY(v, ry);
+        v = RotateX(v, rx);
+        v = RotateZ(v, rz);
         if (!(v.z < -0.12186934f)) {
-            float d = fn_8040CF90(v, inputDir);
+            float d = Dot(v, inputDir);
             if (bestDot < d) {
                 bestDot = d;
                 best = &joint;
@@ -319,7 +319,7 @@ int PathImpl::fn_800ABECC(const SearchParams &params) {
             if ((flags & 0x80200) != 0) {
                 Vector3 pos;
                 fn_800AC854(&pos, 0, 0);
-                if (params.flag || fn_8040D1B4(&pos, &params.pos) < s_distThreshold1) {
+                if (params.flag || Distance(pos, params.pos) < s_distThreshold1) {
                     if ((flags & 0x80000) != 0) {
                         m_kind = 3;
                     } else {
@@ -335,7 +335,7 @@ int PathImpl::fn_800ABECC(const SearchParams &params) {
             if ((flags & 0x8000) != 0) {
                 Vector3 pos;
                 fn_800AC854(&pos, 0, 0);
-                if (params.flag || fn_8040D1B4(&pos, &params.pos) < s_distThreshold2) {
+                if (params.flag || Distance(pos, params.pos) < s_distThreshold2) {
                     m_kind = 4;
                     return m_kind;
                 }

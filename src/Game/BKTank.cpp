@@ -138,7 +138,7 @@ void SetBKTank::Update(float dt) {
         /* The copy of the difference is the argument (spelling inferred): the original calls
          * fn_8040CF50 with the pointer that the copy constructor returns (USA (GUPE8P) call at
          * 0x8031FA34). */
-        m_speed = fn_8040CF50(Vector3(m_previousPosition - m_charInfo->m_position)) / dt;
+        m_speed = Vector3(m_previousPosition - m_charInfo->m_position).Length() / dt;
     }
 
     boost::shared_ptr<EffectElement> effect;

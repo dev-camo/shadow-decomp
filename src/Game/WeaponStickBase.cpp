@@ -106,10 +106,10 @@ WeaponStickBaseImpl::WeaponStickBaseImpl(const boost::weak_ptr<CharInfo> &owner,
         field_0x50 = 4;
     }
 
-    fn_8040CE60(&m_lines[0].start);
-    fn_8040CE60(&m_lines[0].end);
-    fn_8040CE60(&m_lines[1].start);
-    fn_8040CE60(&m_lines[1].end);
+    m_lines[0].start.Clear();
+    m_lines[0].end.Clear();
+    m_lines[1].start.Clear();
+    m_lines[1].end.Clear();
     m_scale = 1.0f;
     m_flags.Clear();
 }
@@ -189,15 +189,15 @@ void WeaponStickBaseImpl::SweepAttack() {
     Vector3 endMove = m_lines[0].end - m_lines[1].end;
 
     /* The whole movements are scaled in place to one step's movement once the count is known. */
-    int count = (int)(fn_8040CF50(endMove) / s_sweepStep.value) + 1;
+    int count = (int)(endMove.Length() / s_sweepStep.value) + 1;
     float fraction = 1.0f / (float)count;
 
-    fn_8040CE38(&startMove, fraction);
-    fn_8040CE38(&endMove, fraction);
+    startMove *= fraction;
+    endMove *= fraction;
 
-    float length = fn_8040D1B4(&m_lines[0].end, &m_lines[0].start);
+    float length = Distance(m_lines[0].end, m_lines[0].start);
     /* Each segment's length, from the previous line's length towards the current one's. */
-    float segmentLength = fn_8040D1B4(&m_lines[1].end, &m_lines[1].start);
+    float segmentLength = Distance(m_lines[1].end, m_lines[1].start);
     float lengthStep = fraction * (length - segmentLength);
 
     Vector3 start = m_lines[1].start;
@@ -207,7 +207,7 @@ void WeaponStickBaseImpl::SweepAttack() {
         Line segment;
 
         segment.start = start;
-        segment.end = fn_8040CEE8(end - start) * segmentLength + start;
+        segment.end = (end - start).Normalized() * segmentLength + start;
 
         CollisionResultList *hits =
             fn_800C5D74(WorldSingleton::Instance(), &segment, field_0x4C, 1, 0, 0, 0, m_attack);
@@ -217,8 +217,8 @@ void WeaponStickBaseImpl::SweepAttack() {
             delete hits;
         }
 
-        fn_8040CFF8(&start, &startMove);
-        fn_8040CFF8(&end, &endMove);
+        start += startMove;
+        end += endMove;
         segmentLength += lengthStep;
     }
 }

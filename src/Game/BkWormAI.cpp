@@ -206,15 +206,14 @@ float fn_8018346C(const Enemy *enemy) {
 void BkWormAI::fn_80183300(Vector3 *out) {
     Vector3 offset(m_enemy->field_0x48 - *fn_8017C690(m_enemy));
     offset.y = 0.0f;
-    if (fn_8040CF50(offset) < fn_8018346C(m_enemy) - 50.0f) {
+    if (offset.Length() < fn_8018346C(m_enemy) - 50.0f) {
         *out = *fn_8017C690(m_enemy) +
-               fn_8040D0AC(Vector3(0.0f, 0.0f, 50.0f), fn_8040EC80(0.0f, DegreesToRadians(360.0f)));
+               RotateY(Vector3(0.0f, 0.0f, 50.0f), fn_8040EC80(0.0f, DegreesToRadians(360.0f)));
     } else {
-        fn_8040CE74(&offset);
-        fn_8040CE38(&offset, 50.0f);
-        *out = *fn_8017C690(m_enemy) +
-               fn_8040D0AC(offset,
-                           fn_8040EC80(0.0f, DegreesToRadians(90.0f)) - DegreesToRadians(45.0f));
+        offset.Normalize();
+        offset *= 50.0f;
+        *out = *fn_8017C690(m_enemy) + RotateY(offset, fn_8040EC80(0.0f, DegreesToRadians(90.0f)) -
+                                                           DegreesToRadians(45.0f));
     }
 }
 

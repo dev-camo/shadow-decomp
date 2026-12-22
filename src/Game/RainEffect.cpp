@@ -175,8 +175,8 @@ void RainEffect::UpdateModelMatrix() {
     matrix = *GetEntryMatrix(UnkManager_80009548::Instance(), 0);
     fn_8040FAA0(&matrixPosition, &matrix);
     Vector3 direction = *fn_800101F8(UnkManager_80009548::Instance(), 0) - matrixPosition;
-    fn_8040CE74(&direction);
-    fn_8040CE38(&direction, distance);
+    direction.Normalize();
+    direction *= distance;
     const Vector3 &modelPosition = matrixPosition + direction;
     fn_8040FA20(&matrix, modelPosition);
 

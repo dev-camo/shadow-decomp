@@ -131,7 +131,7 @@ void ElecFootingRotateObj::Reset() {
 void ElecFootingRotateObj::UpdatePosition() {
     float angle = m_holder->m_angle + m_angle;
     /* The offset from the centre: the radius along -z, turned about y by the footing's angle. */
-    Vector3 offset = fn_8040D0AC(Vector3(0.0f, 0.0f, -m_holder->m_params.radius), angle);
+    Vector3 offset = RotateY(Vector3(0.0f, 0.0f, -m_holder->m_params.radius), angle);
     Vector3 previous = m_charInfo->m_position;
     m_charInfo->m_position = m_holder->m_position + offset;
     m_charInfo->m_rotation.y = angle;

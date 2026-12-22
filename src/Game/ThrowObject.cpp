@@ -85,7 +85,7 @@ static bool SweepSphere(Vector3 *position, const Vector3 &move, u32 flags, int a
 
     hits = fn_80021934(world, &sphere, &motion, 3, arg3, 0, IsSweepTarget, &filter, false);
 
-    fn_8040CFF8(&sphere.m_center, &motion);
+    sphere.m_center += motion;
 
     if (hits != 0) {
         hit = true;
@@ -170,7 +170,7 @@ ThrowObjectImpl::~ThrowObjectImpl() {
 void ThrowObjectImpl::Advance(float dt) {
     fn_804103E8(&m_position, &m_velocity, &m_acceleration, 0.0f, dt);
     SetDirection(m_velocity);
-    m_distance += fn_8040D1B4(&m_position, &m_prevPosition);
+    m_distance += Distance(m_position, m_prevPosition);
 }
 
 void ThrowObjectImpl::SetDirection(const Vector3 &direction) {
@@ -204,8 +204,8 @@ void ThrowObjectImpl::CreateAttack(const boost::weak_ptr<CharInfo> &owner) {
 }
 
 void ThrowObjectImpl::OnAttackCallback0(AttackCallbackParam &param) {
-    param.field_0x34 = fn_8040CEE8(m_velocity);
-    param.field_0x4C = fn_8040CF50(m_velocity);
+    param.field_0x34 = m_velocity.Normalized();
+    param.field_0x4C = m_velocity.Length();
 }
 
 void ThrowObjectImpl::OnAttackCallback1(AttackCallbackParam &param) {

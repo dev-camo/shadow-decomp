@@ -97,7 +97,7 @@ void ElecFan::UpdateBody(float dt) {
         position.y = 0.0f;
 #endif
         fn_801F8040(&position.x, &position.z, angle, m_params.radius);
-        AddVector(&position, m_charInfo->m_position);
+        position += m_charInfo->m_position;
         new ElecFanDraw(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), position, angle,
                         m_params.radius, 0.5f * m_params.height);
     }
@@ -138,7 +138,7 @@ void ElecFan::BlowCharacter() {
                     }
 
                     Vector3 acceleration(0.0f, 1.0f, 0.0f);
-                    fn_8040CE38(&acceleration, m_params.power);
+                    acceleration *= m_params.power;
 
                     float above = target->m_position.y - m_charInfo->m_position.y;
                     if (above < 0.0f) {
@@ -146,7 +146,7 @@ void ElecFan::BlowCharacter() {
                     }
                     float top =
                         5.0f * std::cos(lbl_8057D6A0.field_0x88.field_0x10) + m_params.height;
-                    fn_8040CE38(&acceleration, (top - above) / top);
+                    acceleration *= (top - above) / top;
                     target->fn_801DC980(new AccelerateCommand(acceleration, 4));
 
                     m_target = target;

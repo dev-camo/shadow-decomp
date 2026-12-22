@@ -165,7 +165,7 @@ void ElecCircuitEntrance::fn_801F7F9C() {
 
         Vector3 position = lbl_805E07A0;
         fn_801F8040(&position.x, &position.z, m_charInfo->m_rotation.y, -10.0f);
-        AddVector(&position, m_charInfo->m_position);
+        position += m_charInfo->m_position;
 
         /* Matching workaround: read into a local first. Written inside the constructor call,
          * operator-> is called out of line, which the original does not do. Revisit if the

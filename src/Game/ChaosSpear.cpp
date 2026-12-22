@@ -71,9 +71,9 @@ float ChaosSpear::fn_8005C0CC(const Vector3 &arg) {
     fn_8005CF90(&position, &rotation);
 
     Vector3 direction(0.0f, 0.0f, 1.0f);
-    direction = fn_8040D044(direction, rotation.z);
-    direction = fn_8040D118(direction, rotation.x);
-    direction = fn_8040D0AC(direction, rotation.y);
+    direction = RotateZ(direction, rotation.z);
+    direction = RotateX(direction, rotation.x);
+    direction = RotateY(direction, rotation.y);
 
     boost::shared_ptr<CharInfo> charInfo(GetOwner().lock());
     /* The block's arg2: 0 when the owner locks and its field_0x5C is 1, else 1 (as in

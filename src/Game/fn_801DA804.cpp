@@ -93,7 +93,7 @@ const char *SetAngleCommand::fn_801D9CA8() const {
 
 void ClrVelocityCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver) {
     if (boost::shared_ptr<CharInfo> info = receiver.lock()) {
-        fn_8040CE60(&info.get()->field_0x18);
+        info.get()->field_0x18.Clear();
         m_flags |= 2;
     }
 }
@@ -104,7 +104,7 @@ const char *ClrVelocityCommand::fn_801D9CA8() const {
 
 void SetVelocityCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver) {
     if (boost::shared_ptr<CharInfo> info = receiver.lock()) {
-        AddVector(&info->field_0x18, m_velocity);
+        info->field_0x18 += m_velocity;
         m_flags |= 2;
     }
 }
@@ -121,7 +121,7 @@ const char *SetVelocityCommand::fn_801D9CA8() const {
 
 void AccelerateCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver) {
     if (boost::shared_ptr<CharInfo> info = receiver.lock()) {
-        AddVector(&info->field_0x24, m_acceleration);
+        info->field_0x24 += m_acceleration;
         m_flags |= 2;
     }
 }

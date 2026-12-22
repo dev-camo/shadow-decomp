@@ -29,8 +29,8 @@ void AdjustLinerLocal::UnkSlot1(const UnkCameraModePoints_8000AA70 *, CameraMode
 
     field_0xB0 = field_0x30.m_start - part->field_0x40;
     field_0xBC = field_0x30.m_end - field_0x30.m_start;
-    field_0xC8 = fn_8040CF50(field_0xBC);
-    fn_8040CE74(&field_0xBC);
+    field_0xC8 = field_0xBC.Length();
+    field_0xBC.Normalize();
 }
 
 /* With t the fraction field_0x9C. When the character info that fn_800A8C54 returns for the mode's
@@ -61,12 +61,12 @@ void AdjustLinerLocal::UnkSlot2(CameraMode *mode, float) {
 
         start = field_0xB0 * (1.0f - field_0x9C) + offset * field_0x9C + target->field_0x0;
         Vector3 span(modeEnd - modeStart);
-        float spanLength = fn_8040CF50(span);
+        float spanLength = span.Length();
         float length = field_0xC8 * (1.0f - field_0x9C) + spanLength * field_0x9C;
-        fn_8040CE74(&span);
+        span.Normalize();
         direction = field_0xBC * (1.0f - field_0x9C) + span * field_0x9C;
-        fn_8040CE74(&direction);
-        fn_8040CE38(&direction, length);
+        direction.Normalize();
+        direction *= length;
         fn_8000A588(&field_0x64, start, start + direction, value);
         return;
     }

@@ -306,9 +306,9 @@ void Coaster::UpdateBody(float dt) {
                 angle += DegreesToRadians(180.0f);
             }
 
-            launch = fn_8040D118(launch, pitch);
-            launch = fn_8040D0AC(launch, angle);
-            fn_8040CE38(&launch, m_params.launchSpeed);
+            launch = RotateX(launch, pitch);
+            launch = RotateY(launch, angle);
+            launch *= m_params.launchSpeed;
 
             character->fn_801DC980(new Player::IgnoreInputCommand(0, m_params.noControlTime));
             character->fn_801DC980(new ClrVelocityCommand(4));
@@ -461,9 +461,9 @@ void Coaster::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
     UnkRotation3 angles = m_charInfo->m_rotation;
 
     angles.x = m_params.launchAngle;
-    direction = fn_8040D118(direction, angles.x);
-    direction = fn_8040D0AC(direction, angles.y);
-    fn_8040CE38(&direction, 50.0f);
+    direction = RotateX(direction, angles.x);
+    direction = RotateY(direction, angles.y);
+    direction *= 50.0f;
     Line segment(m_position, m_position + direction);
 
     fn_802E0B58(segment, lbl_805F1370);
@@ -482,7 +482,7 @@ bool Coaster::IsFinished() {
 
             if (character.get() != 0) {
                 Vector3 distance = character->m_position - m_charInfo->m_position;
-                if (fn_8040CF50(distance) > fn_800C9938(m_owner)) {
+                if (distance.Length() > fn_800C9938(m_owner)) {
                     m_flags |= 1;
                     return true;
                 }
@@ -615,7 +615,7 @@ void Coaster::OnPathCallback(CameraUpdateEventArgs &args) {
     }
 
     start.Set(0.0f, s_stage->field_0x4, 0.0f);
-    AddVector(&start, Vector3(0.0f, s_stage->field_0x18, s_stage->field_0x1C));
+    start += Vector3(0.0f, s_stage->field_0x18, s_stage->field_0x1C);
 
     start = matrix * start + m_charInfo->m_position;
 
@@ -714,7 +714,7 @@ void Coaster::OnCommand(CharCommand &command) {
             float strength = 540.0f;
 
             strength *= lbl_8057D6A0.field_0xC.field_0x1C;
-            strength *= fn_8040CF50(accelerate->m_vector);
+            strength *= accelerate->m_vector.Length();
 
             matrix = lbl_805E0720;
             matrix.RotateZ(m_rotation.z);
@@ -730,7 +730,7 @@ void Coaster::OnCommand(CharCommand &command) {
 
             Vector3 direction = matrix * accelerate->m_vector;
             direction.y = 0.0f;
-            fn_8040CE74(&direction);
+            direction.Normalize();
 
             float side = 0.0f;
             float limit = std::cos(DegreesToRadians(60.0f));

@@ -64,8 +64,8 @@ UnkEnemyShieldState_801A7478::UnkEnemyShieldState_801A7478(Enemy *owner)
     : m_owner(owner), m_model(), m_state(0), m_rot(0.0f, 0.0f, 0.0f) {
     m_hp = 4.0f;
     m_timer = 1.5f;
-    fn_8040CE60(&m_pos);
-    fn_8040CE60(&m_vel);
+    m_pos.Clear();
+    m_vel.Clear();
     fn_8040E970(&m_rot);
 }
 
@@ -137,7 +137,7 @@ void UnkEnemyShieldState_801A7478::fn_801A7B40() {
         fn_800494F8(&m_rot, &mtx);
     }
     if (m_owner != 0) {
-        m_vel = fn_8040D0AC(Vector3(0.0f, 50.0f, 5.0f), fn_8017C684(m_owner)->y);
+        m_vel = RotateY(Vector3(0.0f, 50.0f, 5.0f), fn_8017C684(m_owner)->y);
     }
     m_model.fn_801A37C8();
 }

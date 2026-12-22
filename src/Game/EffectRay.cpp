@@ -526,15 +526,15 @@ void EffectRay::fn_80428B20(float deltaTime) {
     }
 
     for (moving = m_head; moving != 0; moving = moving->m_next) {
-        AddVector(&moving->m_position, moving->m_velocity * deltaTime);
+        moving->m_position += moving->m_velocity * deltaTime;
         if (m_friction != 0.0f) {
-            float speed = fn_8040CF50(moving->m_velocity);
+            float speed = moving->m_velocity.Length();
             if (speed > 0.0001f) {
                 float loss = speed * m_friction;
                 if (loss > speed) {
-                    fn_8040CE38(&moving->m_velocity, 0.0f);
+                    moving->m_velocity *= 0.0f;
                 } else {
-                    fn_8040CE38(&moving->m_velocity, (speed - loss) / speed);
+                    moving->m_velocity *= (speed - loss) / speed;
                 }
             }
         }

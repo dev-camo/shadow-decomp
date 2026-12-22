@@ -153,10 +153,10 @@ LamborghiniImpl::LamborghiniImpl(const boost::weak_ptr<CharInfo> &first,
     m_cameraMode->field_0xB8 =
         CameraSwitchCallback(boost::bind(&LamborghiniImpl::OnSwitchOff, this, _1));
 
-    fn_8040CE60(&m_firstOffset);
-    fn_8040CE60(&field_0x44);
-    fn_8040CE60(&m_secondOffset);
-    fn_8040CE60(&field_0x5C);
+    m_firstOffset.Clear();
+    field_0x44.Clear();
+    m_secondOffset.Clear();
+    field_0x5C.Clear();
     m_firstLimits.x = 10.0f;
     m_firstLimits.y = 20.0f;
     m_secondLimits.x = 80.0f;
@@ -219,8 +219,8 @@ Vector3 LamborghiniImpl::ClampPoint(const Vector3 &point, const Vector3 &target,
     result.y = Clamp(result.y, target.y - limits.y, target.y + limits.y);
 
     Vector3 offset = result - target;
-    if (fn_8040CF50(offset) > limits.x) {
-        result = target + fn_8040CEE8(offset) * limits.x;
+    if (offset.Length() > limits.x) {
+        result = target + offset.Normalized() * limits.x;
     }
     return result;
 }
@@ -254,7 +254,7 @@ void LamborghiniImpl::UpdatePoints(float dt) {
     /* Unless the horizontal distance is 0 as fn_8000A950 judges it: when the height is >= 0 and
      * the slope is above tan(m_pitchHigh), or the height is below 0 (or not a number) and the slope
      * is below tan(m_pitchLow), the height becomes the horizontal distance times that tangent. */
-    float length = fn_8040CF50(newFlat);
+    float length = newFlat.Length();
     float height = newDirection.y;
     if (!fn_8000A950(length)) {
         float slope = height / length;
@@ -273,8 +273,8 @@ void LamborghiniImpl::UpdatePoints(float dt) {
         }
     }
 
-    fn_8040CE74(&oldFlat);
-    fn_8040CE74(&newFlat);
+    oldFlat.Normalize();
+    newFlat.Normalize();
     float angle = fn_8040F8FC(&oldFlat, &newFlat);
     float maxTurn = dt * DegreesToRadians(300.0f);
 
@@ -292,13 +292,13 @@ void LamborghiniImpl::UpdatePoints(float dt) {
                 const s32 rotationOrder = charInfo->field_0x30;
                 forward =
                     fn_80410098(Vector3(0.0f, 0.0f, -1.0f), &charInfo->m_rotation, rotationOrder);
-                if (fn_8040CFB8(newFlat, forward).y >= 0.0f) {
+                if (Cross(newFlat, forward).y >= 0.0f) {
                     m_turnSign = 1.0f;
                 } else {
                     m_turnSign = -1.0f;
                 }
             } else {
-                if (fn_8040CFB8(oldFlat, newFlat).y >= 0.0f) {
+                if (Cross(oldFlat, newFlat).y >= 0.0f) {
                     m_turnSign = 1.0f;
                 } else {
                     m_turnSign = -1.0f;
@@ -308,10 +308,10 @@ void LamborghiniImpl::UpdatePoints(float dt) {
 
         if (angle > DegreesToRadians(45.0f)) {
             Vector3 offset = m_lookPoint - m_followPoint;
-            offset = fn_8040D0AC(offset, maxTurn * m_turnSign);
+            offset = RotateY(offset, maxTurn * m_turnSign);
             m_lookPoint = offset + followPoint;
         } else {
-            Vector3 axis = fn_8040CEE8(fn_8040CFB8(oldDirection, newDirection));
+            Vector3 axis = Cross(oldDirection, newDirection).Normalized();
             Matrix34 turn = fn_8040FD8C(axis, maxTurn);
             Vector3 offset = m_lookPoint - m_followPoint;
             offset = turn * offset;
@@ -344,7 +344,7 @@ void LamborghiniImpl::OnCameraUpdate(CameraUpdateEventArgs &args) {
     Vector3 lookPoint(m_lookPoint);
     Vector3 position;
     Vector3 direction = m_followPoint - m_lookPoint;
-    fn_8040CE74(&direction);
+    direction.Normalize();
     position = m_followPoint + direction * m_distance + m_cameraOffset;
     m_cameraMode->SetPoints(position, lookPoint);
 }

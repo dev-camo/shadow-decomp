@@ -82,8 +82,8 @@ void fn_801C4B18(float *across, float *along, const Vector3 *point, const Vector
     Vector3 parallel;
 
     fn_8040F990(&parallel, &perpendicular, *point - *center, *axis);
-    *across = fn_8040CF50(perpendicular);
-    *along = fn_8040CF90(parallel, *axis);
+    *across = perpendicular.Length();
+    *along = Dot(parallel, *axis);
 }
 
 /* As fn_801C4B18 (the same signed projection into *along, for a unit axis), but also stores the
@@ -93,8 +93,8 @@ void fn_801C4AA4(float *across, float *along, Vector3 *perpendicular, const Vect
     Vector3 parallel;
 
     fn_8040F990(&parallel, perpendicular, *point - *center, *axis);
-    *across = fn_8040CF50(*perpendicular);
-    *along = fn_8040CF90(parallel, *axis);
+    *across = perpendicular->Length();
+    *along = Dot(parallel, *axis);
 }
 
 /* Moves *point by across away from the line through center along axis (the direction from *point
@@ -105,10 +105,10 @@ void fn_801C49E8(Vector3 *point, const Vector3 *center, const Vector3 *axis, flo
     Vector3 perpendicular;
 
     fn_8040F990(NULL, &perpendicular, offset, *axis);
-    fn_8040CE74(&perpendicular);
-    fn_8040CE38(&perpendicular, -across);
+    perpendicular.Normalize();
+    perpendicular *= -across;
     offset = perpendicular + *axis * along;
-    fn_8040CFF8(point, &offset);
+    *point += offset;
 }
 
 /* Keeps *point within s_unk805EF8B4 sideways and s_unk805EF8C4 along axis of center. */
@@ -120,16 +120,16 @@ void fn_801C4928(Vector3 *point, const Vector3 *center, const Vector3 *axis) {
     fn_801C4AA4(&across, &along, &perpendicular, point, center, axis);
     across = Min(across, s_unk805EF8B4);
     along = Min(along, s_unk805EF8C4);
-    fn_8040CE74(&perpendicular);
-    fn_8040CE38(&perpendicular, across);
-    AddVector(&perpendicular, *axis * along);
+    perpendicular.Normalize();
+    perpendicular *= across;
+    perpendicular += *axis * along;
     *point = *center + perpendicular;
 }
 
 /* Sets *result to the normalised cross product of axis and direction. */
 void fn_801C48D8(Vector3 *result, const Vector3 *direction, const Vector3 *axis) {
-    *result = fn_8040CFB8(*axis, *direction);
-    fn_8040CE74(result);
+    *result = Cross(*axis, *direction);
+    result->Normalize();
 }
 
 float fn_801C47F4(float delta, float value, float low, float high, float speed) {
@@ -224,7 +224,7 @@ void UnkGeneralState_801C4594::fn_801C4344(SonicteamUSA::System::Camera::CameraR
 
             fn_801C3534(direction, field_0xE8, s_unk805EF8B0);
         } else if (field_0xF8 > field_0xFC && field_0xF8 < s_unk805EF8C4 &&
-                   fn_8040CF50(field_0x18->field_0xC) < s_unk805EF8E4 &&
+                   field_0x18->field_0xC.Length() < s_unk805EF8E4 &&
                    fn_801C455C(field_0x74.field_0x18, view->field_0x18) &&
                    fn_8000AD08(&field_0x74.field_0x24, &view->field_0x24) &&
                    fn_801C4758(&field_0x74, &field_0xE8, &field_0x120,
@@ -262,7 +262,7 @@ void UnkGeneralState_801C4594::fn_801C4150() {
 void UnkGeneralState_801C4594::fn_801C40EC() {
     Vector3 offset(field_0x18->field_0x30);
 
-    fn_8040CE38(&offset, *field_0x0);
+    offset *= *field_0x0;
     field_0xE8 = field_0x18->field_0x0 + offset;
 }
 
@@ -296,7 +296,7 @@ void UnkGeneralState_801C4594::fn_801C3F44(float dt) {
     Vector3 toCenter(field_0xE8 - start);
 
     fn_8000A508(&field_0x74, &offset);
-    fn_8000A430(&field_0x74, fn_8040CF50(toCenter));
+    fn_8000A430(&field_0x74, toCenter.Length());
     fn_801C4B18(&field_0xF4, &field_0xF8, &field_0x74.m_start, &field_0xE8,
                 &field_0x18->field_0x30);
     field_0xA8 = field_0x74;
@@ -322,7 +322,7 @@ void UnkGeneralState_801C4594::fn_801C3AFC(Vector3 *result,
             float weight = (angle - DegreesToRadians(125.0f)) / DegreesToRadians(40.0f);
 
             weight = Clamp(weight, 0.0f, 1.0f);
-            AddVector(result, flatMotion * weight);
+            *result += flatMotion * weight;
         }
     }
 
@@ -382,7 +382,7 @@ void UnkGeneralState_801C4594::fn_801C3AFC(Vector3 *result,
         along = field_0xFC;
     }
 
-    float speed = fn_8040CF50(field_0x18->field_0xC);
+    float speed = field_0x18->field_0xC.Length();
 
     if (speed > s_unk805EF8C8 && fn_8006CD78(field_0x18->field_0x40.field_0x0, 2)) {
         float weight = (speed - s_unk805EF8C8) / (s_unk805EF8CC - s_unk805EF8C8);
@@ -417,9 +417,9 @@ void UnkGeneralState_801C4594::fn_801C3AFC(Vector3 *result,
         along = offset + *field_0xC;
     }
 
-    fn_8040CE74(&perpendicular);
-    fn_8040CE38(&perpendicular, across);
-    AddVector(&perpendicular, field_0x18->field_0x30 * along);
+    perpendicular.Normalize();
+    perpendicular *= across;
+    perpendicular += field_0x18->field_0x30 * along;
     *result = field_0xE8 + perpendicular;
 }
 
@@ -511,9 +511,9 @@ bool UnkGeneralState_801C4594::fn_801C3534(const Vector3 &direction, const Vecto
     Vector3 flat(direction);
 
     fn_8040F990(NULL, &flat, flat, field_0x18->field_0x30);
-    fn_8040CE74(&flat);
-    fn_8040CE38(&flat, *field_0x8);
-    AddVector(&flat, field_0x18->field_0x30 * *field_0xC);
+    flat.Normalize();
+    flat *= *field_0x8;
+    flat += field_0x18->field_0x30 * *field_0xC;
 
     Vector3 start(center + flat);
     UnkSphere_80021C04 sphere(&center, s_unk805EF8E8);
@@ -576,7 +576,7 @@ void UnkGeneralState_801C4594::fn_801C3314(float dt) {
 
         fn_801C3534(direction, field_0xE8, 0.0f);
         field_0x10C = 0.0f;
-        fn_8040CE60(&field_0x100);
+        field_0x100.Clear();
         field_0xDC.Reset(0);
     }
 }
@@ -610,11 +610,11 @@ void UnkGeneralState_801C4594::fn_801C2DC8(float dt) {
             if (!fn_801C3534(direction, field_0xE8, s_unk805EF8B8)) {
                 *points = field_0xA8;
                 field_0x10C = 0.0f;
-                fn_8040CE60(&field_0x100);
+                field_0x100.Clear();
                 field_0xDC.Reset(0);
             } else {
                 field_0x10C = 0.0f;
-                fn_8040CE60(&field_0x100);
+                field_0x100.Clear();
                 field_0xDC.Reset(0);
             }
         } else {
@@ -626,14 +626,14 @@ void UnkGeneralState_801C4594::fn_801C2DC8(float dt) {
 
                 if (angle > DegreesToRadians(105.0f)) {
                     field_0x10C = 0.0f;
-                    fn_8040CE60(&field_0x100);
+                    field_0x100.Clear();
                     field_0xDC.Reset(0);
 
                     Vector3 direction(field_0x74.m_start - field_0xE8);
 
                     if (!fn_801C3534(direction, field_0xE8, s_unk805EF8B0)) {
                         direction = field_0x18->field_0x24;
-                        fn_8040CE38(&direction, -1.0f);
+                        direction *= -1.0f;
                         fn_801C3534(direction, field_0xE8, 0.0f);
                     }
                 }
@@ -652,7 +652,7 @@ void UnkGeneralState_801C4594::fn_801C2DC8(float dt) {
         field_0x10C = field_0x10C - 540.0f * dt;
         if (field_0x10C < 0.0f || fn_8000B044(field_0x10C)) {
             field_0x10C = 0.0f;
-            fn_8040CE60(&field_0x100);
+            field_0x100.Clear();
             field_0xDC.Reset(0);
         }
     }
@@ -671,7 +671,7 @@ void UnkGeneralState_801C4594::fn_801C2DC8(float dt) {
             float newAcross;
 
             fn_801C4B18(&newAcross, &newAlong, &start, &field_0xE8, &field_0x18->field_0x30);
-            AddVector(&start, field_0x18->field_0x30 * -(newAlong - along));
+            start += field_0x18->field_0x30 * -(newAlong - along);
         }
         fn_8000A5D4(&field_0x74, &start, &field_0x74.m_end);
     }
@@ -704,7 +704,7 @@ void UnkGeneralState_801C4594::fn_801C2C24(float dt) {
                 field_0x114 = 0.0f;
             } else {
                 direction = field_0x18->field_0x24;
-                fn_8040CE38(&direction, -1.0f);
+                direction *= -1.0f;
                 if (fn_801C3534(direction, field_0xE8, s_unk805EF8B0)) {
                     field_0x114 = 0.0f;
                 }
@@ -725,10 +725,10 @@ void UnkGeneralState_801C4594::fn_801C282C(float dt) {
     if (field_0xE0.Test(6)) {
         Vector3 start(field_0x74.m_start);
 
-        AddVector(&start, field_0x18->field_0xC * dt);
+        start += field_0x18->field_0xC * dt;
         field_0x140 = start - field_0xE8;
-        field_0x14C = fn_8040CF50(field_0x140);
-        fn_8040CE74(&field_0x140);
+        field_0x14C = field_0x140.Length();
+        field_0x140.Normalize();
     }
 
     Vector3 start(field_0xE8 + field_0x140 * field_0x14C);
@@ -738,7 +738,7 @@ void UnkGeneralState_801C4594::fn_801C282C(float dt) {
 
     Vector3 direction(field_0x74.m_start - field_0xE8);
 
-    fn_8040CE74(&direction);
+    direction.Normalize();
 
     {
         const Vector3 &probeEnd = field_0x74.m_start + direction * s_unk805EF8E8;
@@ -748,7 +748,7 @@ void UnkGeneralState_801C4594::fn_801C282C(float dt) {
         if (hit.get() != NULL) {
             Vector3 hitPosition(*fn_8001E9BC(hit.get()->hit));
 
-            AddVector(&hitPosition, direction * -s_unk805EF8E8);
+            hitPosition += direction * -s_unk805EF8E8;
 
             Vector3 hitOffset(hitPosition - field_0x74.m_start);
 
@@ -757,7 +757,7 @@ void UnkGeneralState_801C4594::fn_801C282C(float dt) {
         }
     }
     field_0x140 = field_0x74.m_start - field_0xE8;
-    fn_8040CE74(&field_0x140);
+    field_0x140.Normalize();
     field_0xA8 = field_0x74;
 }
 
@@ -766,7 +766,7 @@ Vector2 operator-(const Vector2 &left, const Vector2 &right) {
 }
 
 void UnkGeneralState_801C4594::fn_801C2510(float dt) {
-    float speed = fn_8040CF50(field_0x18->field_0xC);
+    float speed = field_0x18->field_0xC.Length();
 
     if (field_0xF4 < s_unk805EF8B0) {
         fn_8040CC5C(&field_0x118);
@@ -839,7 +839,7 @@ void UnkGeneralState_801C4594::fn_801C21D8(float) {
             fovY *= aspect.y;
 
             Vector3 direction(fn_8000A3BC(&field_0x74));
-            float distance = fn_8040CF50(direction);
+            float distance = direction.Length();
             float yawExcess = 0.0f;
             float pitchExcess = yawExcess;
 

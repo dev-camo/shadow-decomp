@@ -18,6 +18,7 @@
 #include "Game/fn_804157E8_motion_range.h"
 #include "Game/UnkManager_80109D64.h"
 #include "boost/shared_ptr.hpp"
+#include <cmath>
 
 using Effect::System::EffectElement;
 
@@ -47,8 +48,8 @@ bool HeavyDog0410ModeCtrlUnit_ATK_BARRIER::Update(float arg) {
 
     switch (m_state) {
     case 0:
-        if (m_timer > 1.5f && fn_8040CF50(m_heavyDog0410Param->field_0x11C) <
-                                  m_heavyDog0410Param->m_params.field_0x14) {
+        if (m_timer > 1.5f &&
+            m_heavyDog0410Param->field_0x11C.Length() < m_heavyDog0410Param->m_params.field_0x14) {
             Vector3 position(m_heavyDog0410Param->m_charInfo->m_position);
             if (m_heavyDog0410Param->field_0x194.y > 40.0f) {
                 position.y = 0.5f * m_heavyDog0410Param->m_params.field_0x60 + 40.0f;
@@ -163,7 +164,7 @@ bool HeavyDog0410ModeCtrlUnit_ESCAPE::Update(float arg) {
     for (i = 0; i < 4; i++) {
         offset = corners[i] - m_heavyDog0410Param->field_0x194;
         offset.y = 0.0f;
-        float distance = fn_8040CF50(offset);
+        float distance = offset.Length();
         if (distance < nearestDistance) {
             nearest = i;
             nearestDistance = distance;
@@ -175,11 +176,11 @@ bool HeavyDog0410ModeCtrlUnit_ESCAPE::Update(float arg) {
         if (i != nearest) {
             offset = m_heavyDog0410Param->m_charInfo->m_position - m_heavyDog0410Param->field_0x194;
             offset.y = 0.0f;
-            fn_8040CE74(&offset);
+            offset.Normalize();
             cornerOffset = corners[i] - m_heavyDog0410Param->field_0x194;
             cornerOffset.y = 0.0f;
-            fn_8040CE74(&cornerOffset);
-            float dot = fn_8040CF90(offset, cornerOffset);
+            cornerOffset.Normalize();
+            float dot = Dot(offset, cornerOffset);
             if (dot > bestDot) {
                 chosen = i;
                 bestDot = dot;
@@ -191,7 +192,7 @@ bool HeavyDog0410ModeCtrlUnit_ESCAPE::Update(float arg) {
         target = corners[chosen];
         offset = target - m_heavyDog0410Param->m_charInfo->m_position;
         offset.y = 0.0f;
-        float angle = fn_80016260(-offset.x, -offset.z);
+        float angle = std::atan2(-offset.x, -offset.z);
 
         /* From here to the store in field_0xF8, the steps of CHASE's Update with another angle and
          * distance. They are written out in both places, as is the creation of the mine below
@@ -212,7 +213,7 @@ bool HeavyDog0410ModeCtrlUnit_ESCAPE::Update(float arg) {
             direction.x = 1.0f;
             direction.z = 1.0f;
         }
-        fn_8040CE38(&direction, m_heavyDog0410Param->m_params.field_0x6C);
+        direction *= m_heavyDog0410Param->m_params.field_0x6C;
         m_heavyDog0410Param->field_0xF8 = m_heavyDog0410Param->m_charInfo->m_position + direction;
     }
 
@@ -232,12 +233,12 @@ bool HeavyDog0410ModeCtrlUnit_ESCAPE::Update(float arg) {
             Vector3 nodePosition4010 = fn_8040FB08(&matrix);
             Vector3 minePoint = m_heavyDog0410Param->field_0x194 - nodePosition4010;
             minePoint =
-                fn_8040CEE8(minePoint) * m_heavyDog0410Param->field_0x1DC + nodePosition4010;
+                minePoint.Normalized() * m_heavyDog0410Param->field_0x1DC + nodePosition4010;
             Vector3 mineVector = m_heavyDog0410Param->field_0x194 - nodePosition4010;
             mineVector.y = 0.0f;
-            mineVector = fn_8040CEE8(mineVector) * m_heavyDog0410Param->field_0x1E0;
+            mineVector = mineVector.Normalized() * m_heavyDog0410Param->field_0x1E0;
             mineVector.y = m_heavyDog0410Param->field_0x1E4;
-            fn_8040CFF8(&mineVector, &m_heavyDog0410Param->field_0x11C);
+            mineVector += m_heavyDog0410Param->field_0x11C;
             m_heavyDog0410Param->AddCtrlUnit(new HeavyDog0410CtrlUnit_Mine(
                 m_heavyDog0410Param, &nodePosition4500, &mineVector, &minePoint));
             m_heavyDog0410Param->field_0x118 = 0.0f;
@@ -267,7 +268,7 @@ bool HeavyDog0410ModeCtrlUnit_CHASE::Update(float arg) {
         direction.x = 1.0f;
         direction.z = 1.0f;
     }
-    fn_8040CE38(&direction, m_heavyDog0410Param->m_params.field_0x68);
+    direction *= m_heavyDog0410Param->m_params.field_0x68;
     m_heavyDog0410Param->field_0xF8 = m_heavyDog0410Param->m_charInfo->m_position + direction;
 
     if (m_timer > 1.5f &&

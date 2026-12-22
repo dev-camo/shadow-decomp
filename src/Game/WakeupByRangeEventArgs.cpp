@@ -32,9 +32,9 @@ UnkGadgetOwner_800C9CD0 *fn_801ED660(UnkGadgetOwner_800C9CD0 *owner,
     u32 flags = 0;
     Vector3 pos;
     fn_800C9F14(owner, &pos);
-    fn_8040CE04(&pos, &args->field_0x8);
+    pos -= args->field_0x8;
     pos.y = 0.0f;
-    if (fn_8040CF2C(pos) > args->field_0x14 || fn_800C996C(owner)) {
+    if (pos.LengthSquared() > args->field_0x14 || fn_800C996C(owner)) {
         return owner;
     }
     fn_800C9EC4(owner, &flags);

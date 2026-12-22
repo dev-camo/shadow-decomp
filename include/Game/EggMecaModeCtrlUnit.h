@@ -170,7 +170,7 @@ class EggMecaModeCtrlUnit_WAIT : public EggMecaCtrlUnit {
         transform = fn_80415E70(m_eggMecaParam->field_0x3C, 31);
         fn_80016390(&matrix, &transform->matrix);
         midpoint += fn_800169F8(&matrix.pos);
-        fn_8040CE38(&midpoint, 0.5f);
+        midpoint *= 0.5f;
         Sonicteam::System::Geometry::Line segment(midpoint, m_eggMecaParam->field_0x1CC);
         SonicteamUSA::System::Collision::CollisionResult *hit =
             fn_80021E24(ProbeWorldSingleton::Instance(), &segment, 1, 0, 0, 0);
@@ -180,7 +180,7 @@ class EggMecaModeCtrlUnit_WAIT : public EggMecaCtrlUnit {
         bool clear = false;
         if (hit->hit != 0) {
             Vector3 hitPosition(*fn_8001E9BC(hit->hit));
-            clear = fn_8040CF2C(Vector3(hitPosition - m_eggMecaParam->field_0x1CC)) < 100.0f;
+            clear = Vector3(hitPosition - m_eggMecaParam->field_0x1CC).LengthSquared() < 100.0f;
         }
         delete hit;
         return clear;
@@ -437,15 +437,15 @@ class EggMecaModeCtrlUnit_DASH : public EggMecaCtrlUnit {
         EggMecaVarParam *param = m_eggMecaParam;
         float reach = param->m_params.field_0x44 + param->m_params.field_0x48;
         float turn = fn_8000A980(fn_8040E99C(param->field_0x1F4 - param->m_charInfo->m_rotation.y));
-        if (fn_8040CF2C(m_eggMecaParam->field_0x1CC - m_eggMecaParam->m_charInfo->m_position) <=
-                reach * reach &&
+        if ((m_eggMecaParam->field_0x1CC - m_eggMecaParam->m_charInfo->m_position)
+                    .LengthSquared() <= reach * reach &&
             turn <= 0.5f * m_eggMecaParam->m_params.field_0x50 * (lbl_805FAD38 / 180.0f)) {
             m_eggMecaParam->field_0x14 = 13;
             return;
         }
         param = m_eggMecaParam;
         float limit = param->m_params.field_0x30 - reach;
-        if (fn_8040CF2C(param->field_0x210 - param->m_charInfo->m_position) >= limit * limit) {
+        if ((param->field_0x210 - param->m_charInfo->m_position).LengthSquared() >= limit * limit) {
             m_eggMecaParam->field_0x14 = 13;
         }
     }

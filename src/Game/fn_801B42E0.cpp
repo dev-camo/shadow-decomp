@@ -13,14 +13,14 @@ static bool fn_801B483C(const UnkPathFilterRecord_8001CDA0 *record) {
  * requires non-null forward and up). */
 static void fn_801B4724(Vector3 *forward, Vector3 *up, const UnkRotation3 &rot) {
     *up = Vector3(0.0f, 1.0f, 0.0f);
-    *up = fn_8040D0AC(*up, rot.y);
-    *up = fn_8040D118(*up, rot.x);
-    *up = fn_8040D044(*up, rot.z);
+    *up = RotateY(*up, rot.y);
+    *up = RotateX(*up, rot.x);
+    *up = RotateZ(*up, rot.z);
 
     *forward = Vector3(0.0f, 0.0f, -1.0f);
-    *forward = fn_8040D0AC(*forward, rot.y);
-    *forward = fn_8040D118(*forward, rot.x);
-    *forward = fn_8040D044(*forward, rot.z);
+    *forward = RotateY(*forward, rot.y);
+    *forward = RotateX(*forward, rot.x);
+    *forward = RotateZ(*forward, rot.z);
 }
 
 UnkPathFollower_801B42E0::Impl::Impl() {}

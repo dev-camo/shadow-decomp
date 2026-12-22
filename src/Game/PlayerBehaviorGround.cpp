@@ -37,15 +37,6 @@ const float s_stopSpeed = UnkStartupFloat_800E2570(0.02f * 10.0f).value;
 const float s_runFlagSpeed = UnkStartupFloat_800E2570(20.0f * 10.0f).value;
 const float s_walkMaxSpeed = UnkStartupFloat_800E2570(3.0f * 10.0f).value;
 
-/* Matching workaround: inline wrapper of fn_8040CE38 so m_player-> stays an out-of-line
- * operator-> call under -inline level=1 in Ground::Update (USA (GUPE8P) 0x800839B4) and
- * Ground::fn_80082FF4 (0x80083120), as in AddVector in fn_8040_vector_types.h and ScaleVector in
- * PlayerBehaviorLightDash.cpp / PlayerBehaviorElectricCircuit.cpp. Revisit when the original
- * inline helper (likely Vector3::operator*=) is identified. */
-static inline void ScaleVector(Vector3 *v, float s) {
-    fn_8040CE38(v, s);
-}
-
 } // namespace
 
 static const char *s_name = "Ground";
@@ -136,7 +127,7 @@ void Ground::Update(float dt) {
         if (weapon.get() != 0) {
             weight = weapon->fn_8005CEB0();
         }
-        ScaleVector(&m_player->field_0x18, 1.0f - weight);
+        m_player->field_0x18 *= 1.0f - weight;
         m_accel *= 1.0f - weight;
     }
 
@@ -153,7 +144,7 @@ void Ground::Update(float dt) {
         break;
     }
 
-    float speedSq = fn_8040CF2C(m_player->field_0x18);
+    float speedSq = m_player->field_0x18.LengthSquared();
     if (speedSq > 250.0f * 250.0f) {
         m_player->field_0xA0.Set(0);
     } else {
@@ -170,13 +161,13 @@ void Ground::Update(float dt) {
         Vector3 edgePos;
         if (fn_80096E20(&edgePos, m_player)) {
             m_player->m_position = edgePos;
-            fn_8040CE60(&m_player->field_0x18);
+            m_player->field_0x18.Clear();
             m_player->field_0x22C->fn_800A7F14(InitializeArgs(4));
         } else {
             m_player->field_0x22C->fn_800A7F14(InitializeArgs(2));
         }
     } else {
-        float postSpeedSq = fn_8040CF2C(m_player->field_0x18);
+        float postSpeedSq = m_player->field_0x18.LengthSquared();
         if (postSpeedSq > s_runFlagSpeed * s_runFlagSpeed) {
             m_player->field_0xA0.Set(4);
         } else {
@@ -184,7 +175,7 @@ void Ground::Update(float dt) {
         }
 
         if (!m_player->field_0xA0.Test(0) &&
-            fn_8040CF90(m_player->field_0x1C8, m_player->field_0xF4) < 0.42261827f) {
+            Dot(m_player->field_0x1C8, m_player->field_0xF4) < 0.42261827f) {
             m_player->field_0x18 = m_player->field_0x1C8 * 100.0f;
             m_player->field_0x22C->fn_800A7F14(InitializeArgs(2));
         } else if (postSpeedSq < s_stopSpeed * s_stopSpeed) {
@@ -215,8 +206,8 @@ void Ground::fn_800831D8(float dt) {
     if (fn_8007646C(&m_loopPath)) {
         if (m_player->field_0xA0.Test(0) && fn_800ABBA4(&m_loopPath, m_player)) {
             fn_800ABAE8(&m_loopPath, &pathPos, &pathFwd, &pathUp);
-            float mag = fn_8040CF50(inputDir);
-            inputDir = fn_8040CEE8(pathFwd) * mag;
+            float mag = inputDir.Length();
+            inputDir = pathFwd.Normalized() * mag;
         } else {
             fn_80082D4C();
         }
@@ -232,27 +223,27 @@ void Ground::fn_800831D8(float dt) {
 
     if (!fn_8006CD78(m_player->field_0xA8.field_0x0, 0x1B)) {
         fn_80082C48();
-    } else if (fn_8040CF2C(inputDir) < 0.9f * 0.9f) {
+    } else if (inputDir.LengthSquared() < 0.9f * 0.9f) {
         m_accel *= 0.9f;
         if (m_accel < m_accelMin) {
             m_accel = m_accelMin;
         }
         field_0x34 = 360.0f;
     } else {
-        Vector3 normInput(fn_8040CEE8(inputDir));
+        Vector3 normInput(inputDir.Normalized());
         Vector3 forward(fn_800796DC(m_player.get()));
         Vector3 up(fn_80079698(m_player.get()));
 
         float alignment;
-        if (fn_8040CF90(normInput, up) > 0.0f) {
+        if (Dot(normInput, up) > 0.0f) {
             Vector3 projected;
             fn_8040F990(0, &projected, normInput, up);
-            alignment = fn_8000A980(fn_8040CF90(forward, fn_8040CEE8(projected)));
+            alignment = fn_8000A980(Dot(forward, projected.Normalized()));
         } else {
-            alignment = fn_8000A980(fn_8040CF90(forward, normInput));
+            alignment = fn_8000A980(Dot(forward, normInput));
         }
 
-        float speed = fn_8040CF50(m_player->field_0x18);
+        float speed = m_player->field_0x18.Length();
         float blend;
         if (speed < 30.0f || alignment < 0.766f) {
             blend = 0.0f;
@@ -272,13 +263,13 @@ void Ground::fn_800831D8(float dt) {
         }
 
         if (fn_8007646C(&m_loopPath)) {
-            m_player->field_0x24 = inputDir * fn_8040CF50(m_player->field_0x24);
+            m_player->field_0x24 = inputDir * m_player->field_0x24.Length();
             m_player->field_0x18 = inputDir * speed;
             if (m_accel < nextAccel) {
                 m_accel = nextAccel;
             }
         } else if (fn_8006CD78(m_player->field_0xA8.field_0x0, 0x3B)) {
-            inputDir = forward * fn_8040CF50(inputDir);
+            inputDir = forward * inputDir.Length();
             if (m_accel < nextAccel) {
                 m_accel = nextAccel;
             }
@@ -287,16 +278,16 @@ void Ground::fn_800831D8(float dt) {
         }
     }
 
-    AddVector(&m_player.operator->()->field_0x24, inputDir * m_accel);
-    if (fn_8040CF50(m_player->field_0x24) > m_accelMax) {
-        m_player->field_0x24 = fn_8040CEE8(m_player->field_0x24) * m_accelMax;
+    m_player.operator->()->field_0x24 += inputDir * m_accel;
+    if (m_player->field_0x24.Length() > m_accelMax) {
+        m_player->field_0x24 = m_player->field_0x24.Normalized() * m_accelMax;
     }
     fn_80079720(m_player.get());
 
     if (fn_8007646C(&m_loopPath)) {
         Vector3 toPath(pathPos - m_player->m_position);
-        toPath = fn_8040CEE8(toPath) * fn_8040CF50(m_player->field_0x18) * dt * 0.1f;
-        AddVector(&m_player.operator->()->m_position, toPath);
+        toPath = toPath.Normalized() * m_player->field_0x18.Length() * dt * 0.1f;
+        m_player.operator->()->m_position += toPath;
     }
 
     fn_8009728C(m_player, 0);
@@ -307,7 +298,7 @@ void Ground::fn_800831D8(float dt) {
             fn_80093BA0(m_player, inputDir, 15.0f * dt);
         }
     } else {
-        float speedSq = fn_8040CF2C(m_player->field_0x18);
+        float speedSq = m_player->field_0x18.LengthSquared();
         if (speedSq <= 150.0f * 150.0f) {
             m_turnRate = 15.0f;
         } else if (speedSq > 300.0f * 300.0f) {
@@ -319,7 +310,7 @@ void Ground::fn_800831D8(float dt) {
         fn_80093AF8(m_player, m_turnRate * dt);
     }
 
-    float speed = fn_8040CF50(m_player->field_0x18);
+    float speed = m_player->field_0x18.Length();
     bool fastRun = false;
     bool dashEffect = false;
     float animRate;
@@ -380,14 +371,14 @@ void Ground::fn_80082FF4(float dt) {
     Vector3 inputDir(m_player->field_0xB8);
     m_accel = 2200.0f;
     m_turnRate = 15.0f;
-    AddVector(&m_player.operator->()->field_0x24, inputDir * m_accel);
+    m_player.operator->()->field_0x24 += inputDir * m_accel;
     fn_80079720(m_player.get());
     fn_80093BA0(m_player, fn_80093FC0(m_player), m_turnRate * dt);
     fn_8009728C(m_player, 0);
 
-    float speed = fn_8040CF50(m_player->field_0x18);
+    float speed = m_player->field_0x18.Length();
     if (speed >= s_walkMaxSpeed) {
-        ScaleVector(&m_player->field_0x18, s_walkMaxSpeed / speed);
+        m_player->field_0x18 *= s_walkMaxSpeed / speed;
     }
 
     float animRate = speed / s_walkMaxSpeed;
@@ -397,7 +388,7 @@ void Ground::fn_80082FF4(float dt) {
     m_player->field_0x230->fn_800AA7B8(animRate);
 
     if (!fn_8006CD78(m_player->field_0xA8.field_0x0, 0x1B) &&
-        fn_8040CF2C(m_player->field_0x18) < s_stopSpeed * s_stopSpeed) {
+        m_player->field_0x18.LengthSquared() < s_stopSpeed * s_stopSpeed) {
         m_player->field_0x22C->fn_800A7F14(InitializeArgs(0));
     }
 }
@@ -439,12 +430,12 @@ int Ground::fn_80082DF0(const Vector3 &inputDir) {
     if (!fn_8006CD78(m_player->field_0xA8.field_0x0, 0x1B)) {
         return 0;
     }
-    if (fn_8040CF2C(m_player->field_0x18) < 200.0f * 200.0f) {
+    if (m_player->field_0x18.LengthSquared() < 200.0f * 200.0f) {
         return 0;
     }
 
     Vector3 forward(fn_800796DC(m_player.get()));
-    float dot = fn_8040CF90(forward, fn_8040CEE8(inputDir));
+    float dot = Dot(forward, inputDir.Normalized());
     if (dot > std::cos(90.0f * (lbl_805FAD38 / 180.0f))) {
         return 0;
     }
@@ -478,7 +469,7 @@ void Ground::fn_80082CC8() {
 static float s_maxRatio = 1.0f;
 
 void Ground::fn_80082C48() {
-    float speed = fn_8040CF50(m_player->field_0x18);
+    float speed = m_player->field_0x18.Length();
     if (speed < 30.0f) {
         m_accel = m_accelMin;
     } else {

@@ -17,9 +17,9 @@ CharInfo::CharInfo(int arg0) {
     field_0x50 = arg0;
     field_0x54 = -1;
     field_0x58 = -1;
-    fn_8040CE60(&m_position);
-    fn_8040CE60(&field_0x18);
-    fn_8040CE60(&field_0x24);
+    m_position.Clear();
+    field_0x18.Clear();
+    field_0x24.Clear();
     fn_8040E970(&m_rotation);
     field_0x5C = 0;
     field_0x34 = 0;

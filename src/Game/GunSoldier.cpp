@@ -424,7 +424,7 @@ void GunSoldierBase::fn_801A84DC() {
         if (m_enemy->m_status->fn_8017B780() == 1) {
             angle = -angle;
         }
-        Vector3 push = fn_8040D0AC(Vector3(0.0f, 20.0f, 10.0f), angle);
+        Vector3 push = RotateY(Vector3(0.0f, 20.0f, 10.0f), angle);
         m_weapon->fn_801AA8A0(push);
         delete m_weapon;
         m_weapon = 0;

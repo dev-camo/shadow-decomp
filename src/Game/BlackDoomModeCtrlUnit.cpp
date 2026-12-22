@@ -117,7 +117,7 @@ bool BlackDoomModeCtrlUnit_ATK_BOOMERANG::Update(float arg) {
         position.y = m_blackDoomParam->field_0xF0.y - 35.0f;
         Vector3 velocity(m_blackDoomParam->field_0x124 - position);
         velocity.y = 0.0f;
-        velocity = fn_8040CEE8(velocity) * m_blackDoomParam->m_params.field_0x58;
+        velocity = velocity.Normalized() * m_blackDoomParam->m_params.field_0x58;
         m_blackDoomParam->AddCtrlUnit(
             new BlackDoomCtrlUnit_Boomerang(m_blackDoomParam, &position, &velocity));
         boost::shared_ptr<EffectElement> effect = m_effect.lock();
@@ -184,7 +184,7 @@ bool BlackDoomModeCtrlUnit_ATK_METEOR::Update(float arg) {
             return false;
         }
         Vector3 velocity(m_blackDoomParam->field_0x124 - m_points[m_point]);
-        velocity = fn_8040CEE8(velocity) * m_blackDoomParam->m_params.field_0x54;
+        velocity = velocity.Normalized() * m_blackDoomParam->m_params.field_0x54;
         m_blackDoomParam->AddCtrlUnit(
             new BlackDoomCtrlUnit_Meteor(m_blackDoomParam, &m_points[m_point], &velocity));
         m_remaining--;
@@ -224,7 +224,7 @@ bool BlackDoomModeCtrlUnit_ATK_DISK::Update(float arg) {
     if (m_blackDoomParam->field_0x284) {
         Vector3 velocity(m_blackDoomParam->field_0x124 - m_hands[m_hand]);
         velocity.y = 0.0f;
-        velocity = fn_8040CEE8(velocity) * m_blackDoomParam->m_params.field_0x48;
+        velocity = velocity.Normalized() * m_blackDoomParam->m_params.field_0x48;
         m_blackDoomParam->AddCtrlUnit(
             new BlackDoomCtrlUnit_Disk(m_blackDoomParam, &m_hands[m_hand], &velocity));
         m_remaining--;

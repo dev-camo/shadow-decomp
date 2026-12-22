@@ -175,9 +175,8 @@ void ControlGun::AnnounceAttack() {
 Weapon::Bullet::BulletPosition ControlGun::Reflect(Weapon::Bullet::LaserReflectEventArgs &hit) {
     Weapon::Bullet::BulletPosition motion(hit.next);
     if (hit.hit.field_0x35) {
-        motion.velocity =
-            hit.motion.velocity -
-            hit.hit.field_0xC * fn_8040CF90(hit.motion.velocity, hit.hit.field_0xC) * 2.0f;
+        motion.velocity = hit.motion.velocity -
+                          hit.hit.field_0xC * Dot(hit.motion.velocity, hit.hit.field_0xC) * 2.0f;
     } else {
         motion.velocity = hit.motion.velocity;
     }
@@ -193,11 +192,11 @@ ControlGun::ReflectToTarget(Weapon::Bullet::LaserReflectEventArgs &hit) {
     Vector3 direction;
     if (hit.hit.field_0x35) {
         direction = hit.motion.velocity -
-                    hit.hit.field_0xC * fn_8040CF90(hit.motion.velocity, hit.hit.field_0xC) * 2.0f;
+                    hit.hit.field_0xC * Dot(hit.motion.velocity, hit.hit.field_0xC) * 2.0f;
     } else {
         direction = hit.motion.velocity;
     }
-    fn_8040CE74(&direction);
+    direction.Normalize();
 
     {
         boost::shared_ptr<TargetSearchList> searchList(
@@ -217,8 +216,8 @@ ControlGun::ReflectToTarget(Weapon::Bullet::LaserReflectEventArgs &hit) {
         }
     }
 
-    float speed = fn_8040CF50(hit.motion.velocity);
-    motion.velocity = fn_8040CEE8(direction) * speed;
+    float speed = hit.motion.velocity.Length();
+    motion.velocity = direction.Normalized() * speed;
     return motion;
 }
 

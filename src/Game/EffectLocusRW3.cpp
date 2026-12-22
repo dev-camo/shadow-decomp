@@ -166,11 +166,11 @@ void EffectLocusRW3::fn_80439B18() {
                 Vector3 reference(1.0f, 0.0f, 0.0f);
                 direction = matrix.Inverse() * cameraPosition;
                 direction.z = 0.0f;
-                fn_8040CE74(&direction);
-                Vector3 axis = fn_8040CFB8(reference, direction);
-                if (fn_8040CF50(axis) > 0.0001f) {
-                    fn_8040CE74(&axis);
-                    float angle = std::acos(fn_8040CF90(reference, direction));
+                direction.Normalize();
+                Vector3 axis = Cross(reference, direction);
+                if (axis.Length() > 0.0001f) {
+                    axis.Normalize();
+                    float angle = std::acos(Dot(reference, direction));
                     Quat rotation(fn_8040C874(&axis, angle));
                     matrix.Rotate(rotation);
                 }

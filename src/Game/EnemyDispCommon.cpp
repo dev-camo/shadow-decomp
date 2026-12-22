@@ -107,7 +107,7 @@ void EnemyDispCommon::fn_801A128C() {
     }
     fn_80356544(Vector3(position.x, m_enemy->m_movement->fn_8019B458(), position.z),
                 *m_enemy->m_movement->fn_8017CAC8(),
-                fn_8040D0AC(Vector3(0.0f, 0.0f, -1.0f), fn_8017C684(m_enemy)->y), field_0x38,
+                RotateY(Vector3(0.0f, 0.0f, -1.0f), fn_8017C684(m_enemy)->y), field_0x38,
                 field_0x34);
 }
 

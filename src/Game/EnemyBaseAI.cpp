@@ -31,6 +31,7 @@
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "rw/rwcore.h"
+#include <cmath>
 
 EnemyAIState_EnemyBaseAI_None::EnemyAIState_EnemyBaseAI_None() : m_ai(0) {}
 
@@ -180,12 +181,12 @@ void Unk8019F85C::fn_8019F74C() {
     field_0xC = *field_0x4->fn_8017C3C8() - *fn_8017C690(field_0x0);
     Vector3 vector(field_0xC);
     vector.y = 0.0f;
-    field_0x18 = fn_8040CF50(vector);
+    field_0x18 = vector.Length();
     if (field_0x18 > 0.1f) {
         field_0x1C = fn_8019B184(field_0x0, &field_0xC);
-        vector = fn_80016284(field_0xC);
+        vector = -field_0xC;
         field_0x20 = fn_8019B184(field_0x0, &vector);
-        field_0x24 = fn_80016260(-field_0xC.x, -field_0xC.z);
+        field_0x24 = std::atan2(-field_0xC.x, -field_0xC.z);
     } else {
         field_0x1C = 0.0f;
         field_0x20 = lbl_805FAD38;
@@ -222,7 +223,7 @@ const Vector3 *Unk8019F85C::fn_8019F65C() {
 }
 
 bool Unk8019F2D4::fn_8019F53C(const Vector3 *direction) {
-    float yaw = fn_80016260(-direction->x, -direction->z);
+    float yaw = std::atan2(-direction->x, -direction->z);
     float limit = field_0x8 * field_0x4->field_0x20;
     float step = fn_8000A980(0.5f * fn_8040E99C(fn_8017C684(field_0x0)->y - yaw));
     step = limit < step ? limit : step;
@@ -564,25 +565,25 @@ Vector3 EnemyBaseAI::fn_80196628(float radius) {
                 }
                 Vector3 offset(*fn_8017C690(m_enemy) - player->m_position);
                 offset.y = 0.0f;
-                fn_8040CE74(&offset);
-                fn_8040CE38(&offset, distance);
+                offset.Normalize();
+                offset *= distance;
                 if (playerScreen.z > enemyScreen.z) {
                     if (playerScreen.x > enemyScreen.x) {
-                        AddVector(&result, fn_8040D0AC(offset, fn_8000AB90(-90.0f)));
+                        result += RotateY(offset, fn_8000AB90(-90.0f));
                     } else {
-                        AddVector(&result, fn_8040D0AC(offset, fn_8000AB90(90.0f)));
+                        result += RotateY(offset, fn_8000AB90(90.0f));
                     }
                 } else {
                     if (playerScreen.x > enemyScreen.x) {
-                        AddVector(&result, fn_8040D0AC(offset, fn_8000AB90(90.0f)));
+                        result += RotateY(offset, fn_8000AB90(90.0f));
                     } else {
-                        AddVector(&result, fn_8040D0AC(offset, fn_8000AB90(-90.0f)));
+                        result += RotateY(offset, fn_8000AB90(-90.0f));
                     }
                 }
             }
             if (radius > 0.0f) {
-                AddVector(&result, fn_8040D0AC(Vector3(0.0f, 0.0f, radius),
-                                               fn_8040EC80(0.0f, fn_8000AB90(360.0f))));
+                result +=
+                    RotateY(Vector3(0.0f, 0.0f, radius), fn_8040EC80(0.0f, fn_8000AB90(360.0f)));
             }
             return result;
         }

@@ -179,7 +179,7 @@ void CityLaser::Update(float dt) {
 
         if (character.get() != 0) {
             Vector3 distance = character->m_position - m_charInfo->m_position;
-            if (fn_8040CF50(distance) < m_holder->m_params.rangeLength) {
+            if (distance.Length() < m_holder->m_params.rangeLength) {
                 SetState(1);
             }
         }
@@ -261,11 +261,11 @@ void CityLaser::Update(float dt) {
                                     const Vector3 *position = target->GetPosition();
                                     Vector3 point = fn_8040FC3C(&segment, position);
                                     Vector3 clamped = *position - point;
-                                    if (fn_8040CF50(clamped) > s_hitRadius) {
-                                        fn_8040CE74(&clamped);
-                                        fn_8040CE38(&clamped, s_hitRadius);
+                                    if (clamped.Length() > s_hitRadius) {
+                                        clamped.Normalize();
+                                        clamped *= s_hitRadius;
                                     }
-                                    fn_8040CFF8(&point, &clamped);
+                                    point += clamped;
                                     SpawnBomb(&point);
                                 }
                             }

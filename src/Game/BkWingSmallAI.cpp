@@ -143,10 +143,9 @@ void EnemyAIState_BkWingSmallAI_Attack::Update() {
             }
             m_ai->field_0x24++;
         }
-        AddVector(
-            fn_80181F0C(m_ai->m_enemy),
-            fn_8040CEE8(m_ai->field_0x90) *
-                fn_80181F18(m_ai->field_0x8C->fn_8019166C() * m_ai->GetField0x20(), distance));
+        *fn_80181F0C(m_ai->m_enemy) +=
+            m_ai->field_0x90.Normalized() *
+            fn_80181F18(m_ai->field_0x8C->fn_8019166C() * m_ai->GetField0x20(), distance);
         break;
     case 1:
         if (m_ai->field_0x60.fn_8019F2E0(&m_ai->field_0x90)) {
@@ -159,18 +158,17 @@ void EnemyAIState_BkWingSmallAI_Attack::Update() {
         }
         break;
     case 2:
-        AddVector(fn_80181F0C(m_ai->m_enemy), fn_8040CEE8(m_ai->field_0x90) *
-                                                  m_ai->m_enemy->m_parameter->fn_80181F04() *
-                                                  m_ai->GetField0x20());
+        *fn_80181F0C(m_ai->m_enemy) += m_ai->field_0x90.Normalized() *
+                                       m_ai->m_enemy->m_parameter->fn_80181F04() *
+                                       m_ai->GetField0x20();
         break;
     case 3:
         if (distance < 2.0f || m_ai->IsTimeUp()) {
             m_ai->fn_8019D428();
         }
-        AddVector(fn_80181F0C(m_ai->m_enemy),
-                  fn_8040CEE8(m_ai->field_0x90) *
-                      fn_80181F18(m_ai->m_enemy->m_parameter->fn_80181F04() * m_ai->GetField0x20(),
-                                  distance));
+        *fn_80181F0C(m_ai->m_enemy) +=
+            m_ai->field_0x90.Normalized() *
+            fn_80181F18(m_ai->m_enemy->m_parameter->fn_80181F04() * m_ai->GetField0x20(), distance);
         break;
     }
 }

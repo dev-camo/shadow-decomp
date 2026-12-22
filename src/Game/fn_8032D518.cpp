@@ -31,10 +31,10 @@ void Unk8032D6FC::fn_8032D518(Vector3 *arg0, Vector3 *arg1) {
         return;
     }
     Vector3 pathPosition = m_path.fn_80018634();
-    float toPath = fn_8040CF50(pathPosition - m_mech->m_position);
+    float toPath = (pathPosition - m_mech->m_position).Length();
     UnkRotation3 rotation(0.0f, 0.0f, 0.0f);
     UnkPathManager_8001B494::Instance()->fn_8001C91C(
-        &m_path, field_0x5C, arg0, toPath + fn_8040CF50(m_mech->field_0x18) * m_mech->fn_8019FFE0(),
+        &m_path, field_0x5C, arg0, toPath + m_mech->field_0x18.Length() * m_mech->fn_8019FFE0(),
         &rotation, 1);
     if (arg1 != 0) {
         Matrix34 matrix;

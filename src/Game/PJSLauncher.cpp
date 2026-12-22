@@ -124,7 +124,7 @@ boost::weak_ptr<EffectElement> fn_8030536C(Launcher *launcher, const Vector3 *po
     boost::shared_ptr<EffectElement> effect(result.lock());
 
     if (effect.get() != 0) {
-        Vector2 angles = fn_8040F664(fn_80016284(*direction));
+        Vector2 angles = fn_8040F664(-*direction);
 
         fn_80425E4C(effect.get(), *position);
         fn_80425D94(effect.get(), Vector3(angles.x, angles.y, 0.0f));

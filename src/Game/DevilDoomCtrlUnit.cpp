@@ -108,15 +108,15 @@ bool DevilDoomCtrlUnit_GetStatus::Update(float arg) {
     }
 
     Vector3 offset(m_devilDoomParam->field_0x1D4 - m_devilDoomParam->field_0x1E0);
-    if (fn_8040CF50(offset) > m_devilDoomParam->m_params.field_0xC * arg) {
-        offset = fn_8040CEE8(offset) * m_devilDoomParam->m_params.field_0xC * arg;
+    if (offset.Length() > m_devilDoomParam->m_params.field_0xC * arg) {
+        offset = offset.Normalized() * m_devilDoomParam->m_params.field_0xC * arg;
         m_devilDoomParam->field_0x1D4 = m_devilDoomParam->field_0x1E0 + offset;
     }
     m_devilDoomParam->field_0x1E0 = m_devilDoomParam->field_0x1D4;
 
     offset = m_devilDoomParam->field_0x1D4 - m_devilDoomParam->m_charInfo->m_position;
     offset.y = 0.0f;
-    m_devilDoomParam->field_0x1F4 = fn_8040CF50(offset);
+    m_devilDoomParam->field_0x1F4 = offset.Length();
 
     m_devilDoomParam->field_0x1EC = m_devilDoomParam->m_charInfo->m_rotation.y;
     if (m_devilDoomParam->field_0x18F) {
@@ -128,7 +128,7 @@ bool DevilDoomCtrlUnit_GetStatus::Update(float arg) {
         m_devilDoomParam->field_0x1EC +=
             m_devilDoomParam->field_0x1EC > 0.0f ? -2.0f * lbl_805FAD38 : 2.0f * lbl_805FAD38;
     }
-    m_devilDoomParam->field_0x1F0 = fn_80016260(-offset.x, -offset.z);
+    m_devilDoomParam->field_0x1F0 = std::atan2(-offset.x, -offset.z);
     m_devilDoomParam->field_0x1F8 = m_devilDoomParam->field_0x1F0 - m_devilDoomParam->field_0x1EC;
     while (fn_8000A980(m_devilDoomParam->field_0x1F8) > lbl_805FAD38) {
         m_devilDoomParam->field_0x1F8 +=
@@ -488,15 +488,15 @@ DevilDoomCtrlUnit_FireBreath::DevilDoomCtrlUnit_FireBreath(DevilDoomVarParam *pa
     field_0x10 = 0;
 
     Vector3 up(0.0f, 1.0f, 0.0f);
-    Vector3 forward = fn_8040CEE8(m_direction);
-    Vector3 right = fn_8040CFB8(up, forward);
-    if (fn_8040CF50(right) < 0.0001) {
+    Vector3 forward = m_direction.Normalized();
+    Vector3 right = Cross(up, forward);
+    if (right.Length() < 0.0001) {
         up = Vector3(1.0f, 0.0f, 0.0f);
-        right = fn_8040CEE8(fn_8040CFB8(up, forward));
+        right = Cross(up, forward).Normalized();
     } else {
-        fn_8040CE74(&right);
+        right.Normalize();
     }
-    up = fn_8040CFB8(forward, right);
+    up = Cross(forward, right);
     m_matrix = lbl_805E0720;
     m_matrix.Translate(m_position);
     m_matrix.values[0][0] = right.x;
@@ -570,19 +570,19 @@ DevilDoomCtrlUnit_FireBreath::~DevilDoomCtrlUnit_FireBreath() {
  * tail has passed the tip (behaviour inferred). */
 bool DevilDoomCtrlUnit_FireBreath::Update(float arg) {
     if (field_0x10) {
-        m_position += fn_80093230(&m_direction, arg);
+        m_position += arg * m_direction;
     } else {
-        field_0x14 += fn_80093230(&m_direction, arg);
+        field_0x14 += arg * m_direction;
     }
     Vector3 span = field_0x14 - m_position;
     if (Dot(span, m_direction) < 0.0f) {
         return true;
     }
 
-    float length = fn_8040CF50(span);
+    float length = span.Length();
     if (length > 800.0f) {
         length = 800.0f;
-        m_position = field_0x14 - fn_8040CEE8(span) * 800.0f;
+        m_position = field_0x14 - span.Normalized() * 800.0f;
     }
     int count = static_cast<int>(length / 50.0f) + 1;
     if (count > 16) {
@@ -641,7 +641,7 @@ bool DevilDoomCtrlUnit_FireBreath::Update(float arg) {
         point.x = field_0xA4[i].values[0][3];
         point.y = field_0xA4[i].values[1][3];
         point.z = field_0xA4[i].values[2][3];
-        float distance = fn_8040CF50(m_devilDoomParam->field_0x1C8 - point);
+        float distance = (m_devilDoomParam->field_0x1C8 - point).Length();
         if (nearest < 0.0f || nearest > distance) {
             nearest = distance;
             field_0x38 = point;
@@ -890,7 +890,7 @@ void DevilDoomCtrlUnit_WingControl::fn_803365D4(_stMtnCallbackParam &param) {
  * are refused (behaviour inferred). */
 void DevilDoomCtrlUnit_WingControl::fn_8023357C(AttackCallbackParam &param) {
     Vector3 direction = param.field_0x18 - m_devilDoomParam->m_charInfo->m_position;
-    float angle = fn_80016260(-direction.x, -direction.z) - m_devilDoomParam->field_0x1EC;
+    float angle = std::atan2(-direction.x, -direction.z) - m_devilDoomParam->field_0x1EC;
     while (fn_8000A980(angle) > lbl_805FAD38) {
         angle += angle > 0.0f ? -2.0f * lbl_805FAD38 : 2.0f * lbl_805FAD38;
     }
@@ -918,10 +918,10 @@ void DevilDoomCtrlUnit_WingControl::fn_8023357C(AttackCallbackParam &param) {
 
         Matrix34 matrix;
         Vector3 up(0.0f, 1.0f, 0.0f);
-        Vector3 forward = fn_80016284(param.field_0x24);
-        Vector3 right = fn_8040CFB8(up, forward);
-        fn_8040CE74(&right);
-        up = fn_8040CFB8(forward, right);
+        Vector3 forward = -param.field_0x24;
+        Vector3 right = Cross(up, forward);
+        right.Normalize();
+        up = Cross(forward, right);
         matrix = lbl_805E0720;
         matrix.Translate(param.field_0x18);
         matrix.values[0][0] = right.x;
@@ -1014,13 +1014,13 @@ float DevilDoomCtrlUnit_WingControl::fn_80306FEC() {
     }
 
     Vector3 position(x, 0.0f, z);
-    float firstDistance = fn_8040CF50(intersections[0] - position);
-    float secondDistance = fn_8040CF50(intersections[1] - position);
+    float firstDistance = (intersections[0] - position).Length();
+    float secondDistance = (intersections[1] - position).Length();
     float angle;
     if (firstDistance < secondDistance) {
-        angle = fn_80016260(intersections[0].x, intersections[0].z);
+        angle = std::atan2(intersections[0].x, intersections[0].z);
     } else {
-        angle = fn_80016260(intersections[1].x, intersections[1].z);
+        angle = std::atan2(intersections[1].x, intersections[1].z);
     }
     angle = RadiansToDegrees(fn_8000A980(angle));
     angle += m_devilDoomParam->m_params.field_0x100;

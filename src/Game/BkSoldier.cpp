@@ -193,12 +193,12 @@ inline Enemy::Enemy(UnkEnemyKind kind)
     m_charInfo = fn_801A0030(field_0x1C);
     m_charInfo->fn_801DC984(fn_8019A8F4(kind));
     field_0x38 = m_charInfo;
-    fn_8040CE60(&field_0x48);
+    field_0x48.Clear();
     fn_8040E970(&field_0x60);
-    fn_8040CE60(&field_0x54);
-    fn_8040CE60(&field_0x6C);
+    field_0x54.Clear();
+    field_0x6C.Clear();
     fn_8040E970(&field_0x84);
-    fn_8040CE60(&field_0x78);
+    field_0x78.Clear();
     field_0xEC = 0.0f;
     field_0xF0 = 1.0f;
     field_0xF4 = 0;
@@ -248,7 +248,7 @@ static void fn_8018F630(_stMtnCallbackParam *data) {
     if (soldier->field_0x359 && soldier->fn_8018D120()) {
         fn_8040FA20(&body, position);
         Vector3 local(body.Inverse() * soldier->Enemy::field_0x6C);
-        Vector3 direction(fn_8040CEE8(local));
+        Vector3 direction(local.Normalized());
         angles = fn_8040F760(direction);
         float limit = 30.0f * (lbl_805FAD38 / 180.0f);
         if (angles.x > limit) {
@@ -280,7 +280,7 @@ static void fn_8018F630(_stMtnCallbackParam *data) {
 #include "Game/UnkTaskManager_8001C4F8.h"
 
 inline UnkSoldierEntry_8018EE4C::UnkSoldierEntry_8018EE4C() {
-    fn_8040CE60(&field_0x0);
+    field_0x0.Clear();
     field_0xC = 0.0f;
     field_0x10 = 0.0f;
     field_0x14 = 0;
@@ -821,7 +821,7 @@ void BkSoldierBase::fn_801A84DC() {
         if (m_enemy->m_status->fn_8017B780() == 1) {
             yaw = -yaw;
         }
-        Vector3 offset = fn_8040D0AC(Vector3(0.0f, 20.0f, 10.0f), yaw);
+        Vector3 offset = RotateY(Vector3(0.0f, 20.0f, 10.0f), yaw);
         field_0x354->fn_801AA8A0(offset);
         delete field_0x354;
         field_0x354 = 0;
@@ -838,9 +838,9 @@ void BkSoldierBase::fn_801A84D4() {
 void BkSoldierBase::fn_8019B43C(float dt) {
     if (m_setData.rideAirSaucer != 0) {
         if (boost::shared_ptr<Vehicle::TVehicleBase> vehicle = field_0x368.lock()) {
-            Vector3 toTarget = fn_8040CD74(&(Enemy::field_0x6C), fn_8017C690(this));
+            Vector3 toTarget = Enemy::field_0x6C - *fn_8017C690(this);
             vehicle->m_rotation.y = fn_8017C684(this)->y;
-            vehicle->fn_801DC980(new AccelerateInputCommand(fn_8040CEE8(toTarget), 4));
+            vehicle->fn_801DC980(new AccelerateInputCommand(toTarget.Normalized(), 4));
             vehicle->GetPosition(fn_8017C690(this), fn_8017C684(this));
             return;
         }

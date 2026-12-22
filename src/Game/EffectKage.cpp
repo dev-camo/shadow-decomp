@@ -131,8 +131,8 @@ void fn_80356544(const Vector3 &position, const Vector3 &up, const Vector3 &dire
                  float size) {
     if (s_task) {
         Matrix34 matrix = Matrix34::Translation(position + up * fn_8005AE20(0.02f));
-        Vector3 side(fn_8040CFB8(up, direction));
-        Vector3 forward(fn_8040CEE8(fn_8040CFB8(side, up)));
+        Vector3 side(Cross(up, direction));
+        Vector3 forward(Cross(side, up).Normalized());
         UnkRotation3 rotation = fn_8040F364(forward, up);
         matrix.RotateY(rotation.y);
         matrix.RotateX(rotation.x);
@@ -149,14 +149,14 @@ void fn_80356400(const Vector3 &position, const Vector3 &direction, float size) 
     if (s_task) {
         Matrix34 matrix = Matrix34::Translation(position + direction * fn_8005AE20(0.02f));
         Vector3 up(0.0f, 1.0f, 0.0f);
-        float cosine = fn_8040CF90(up, direction);
+        float cosine = Dot(up, direction);
         if (cosine < 0.9995f) {
             /* Assigned after a separate declaration: the original calls the vector's assignment
              * operator here, not its copy constructor. */
             Vector3 axis;
-            axis = fn_8040CFB8(up, direction);
+            axis = Cross(up, direction);
             float angle = fn_80015D68(cosine);
-            matrix *= fn_8040FD8C(fn_8040CEE8(axis), angle);
+            matrix *= fn_8040FD8C(axis.Normalized(), angle);
         }
         matrix.Scale(size, 0.0f, size);
         s_task->Add(KageEntry(matrix));

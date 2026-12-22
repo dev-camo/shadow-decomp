@@ -144,14 +144,14 @@ void FootingMovable::UpdateNormal(float dt) {
 
     /* Adds the start to the offset and subtracts it again, as the original does (it calls
      * fn_8040CFF8 and then fn_8040CD74). */
-    fn_8040CFF8(&end, &m_start);
+    end += m_start;
 
     Vector3 direction = end - m_start;
-    float halfLength = 0.5f * fn_8040CF50(direction);
+    float halfLength = 0.5f * direction.Length();
 
-    direction = fn_8040CEE8(direction);
+    direction = direction.Normalized();
     m_angle += m_params.acc;
-    fn_8040CE38(&direction, halfLength - halfLength * std::cos(fn_8000AB90(m_angle)));
+    direction *= halfLength - halfLength * std::cos(fn_8000AB90(m_angle));
     m_charInfo->m_position = direction + m_start;
     UpdateModelMatrix();
 }
@@ -190,7 +190,7 @@ void FootingMovable::UpdateOneWay(float dt) {
 
     Vector3 offset(m_params.param0, m_params.param1, m_params.param2);
 
-    fn_8040CE38(&offset, m_angle);
+    offset *= m_angle;
     m_charInfo->m_position = m_start + offset;
     UpdateModelMatrix();
 }
@@ -263,13 +263,13 @@ void FootingMovable::MoveNormalSync(float time) {
 
     /* Adds the start to the offset and subtracts it again, as the original does (it calls
      * fn_8040CFF8 and then fn_8040CD74). */
-    fn_8040CFF8(&end, &m_start);
+    end += m_start;
 
     Vector3 direction = end - m_start;
-    float halfLength = 0.5f * fn_8040CF50(direction);
+    float halfLength = 0.5f * direction.Length();
 
-    direction = fn_8040CEE8(direction);
-    fn_8040CE38(&direction, halfLength - halfLength * std::cos(fn_8000AB90(m_angle)));
+    direction = direction.Normalized();
+    direction *= halfLength - halfLength * std::cos(fn_8000AB90(m_angle));
     m_charInfo->m_position = direction + m_start;
 }
 
@@ -377,7 +377,7 @@ void FootingMovable::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
     Vector3 start = m_charInfo->m_position;
     Vector3 end(m_params.param0, m_params.param1, m_params.param2);
 
-    fn_8040CFF8(&end, &start);
+    end += start;
     fn_802E0B58(Line(start, end), lbl_805F06D8);
     m_model->fn_8016108C();
 }
@@ -459,9 +459,9 @@ void FootingMovable::MovePause(float dt) {
      * 0x80149E6C); without it the function is 93 words with two calls fewer instead of 100.
      * Revisit when the original's use of end is understood. */
     Vector3 end = m_start + offset;
-    float halfLength = 0.5f * fn_8040CF50(offset);
+    float halfLength = 0.5f * offset.Length();
 
-    offset = fn_8040CEE8(offset);
+    offset = offset.Normalized();
     if (m_flags.Test(FLAG_TO_END)) {
         if (m_angle > 180.0f) {
             m_angle = 180.0f;
@@ -480,7 +480,7 @@ void FootingMovable::MovePause(float dt) {
         }
     }
 
-    fn_8040CE38(&offset, halfLength - halfLength * std::cos(fn_8000AB90(m_angle)));
+    offset *= halfLength - halfLength * std::cos(fn_8000AB90(m_angle));
     m_charInfo->m_position = offset + m_start;
 }
 
@@ -497,7 +497,7 @@ void FootingMovable::UpdateSound(float dt) {
                 m_charInfo->field_0x18 = (m_charInfo->m_position - m_lastPosition) * (1.0f / dt);
             }
 
-            if (fn_8040CF50(m_charInfo->field_0x18) > s_moveSoundSpeed) {
+            if (m_charInfo->field_0x18.Length() > s_moveSoundSpeed) {
                 if (m_sound.field_0x0 == 0) {
                     m_sound = fn_801D3C38(m_moveSound, &m_charInfo->m_position, this);
                 }

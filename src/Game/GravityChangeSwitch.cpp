@@ -104,7 +104,7 @@ void GravityChangeSwitch::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
      * table's vector for the GRAVITY index away in the opposite direction. */
 
     Vector3 direction = *fn_80293B60(m_params.gravity);
-    fn_8040CE38(&direction, -50.0f);
+    direction *= -50.0f;
     const Vector3 &end = m_charInfo->m_position + direction;
 
     Line segment(m_charInfo->m_position, end);

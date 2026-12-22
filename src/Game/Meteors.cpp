@@ -88,8 +88,8 @@ UnkMeteorsParams_8021FCE4::UnkMeteorsParams_8021FCE4(const MeteorParams &params)
     Vector3 forward(0.0f, 0.0f, 1.0f);
 
     m_direction = forward;
-    m_direction = fn_8040D118(m_direction, DegreesToRadians(params.directionX));
-    m_direction = fn_8040D0AC(m_direction, DegreesToRadians(params.directionY));
+    m_direction = RotateX(m_direction, DegreesToRadians(params.directionX));
+    m_direction = RotateY(m_direction, DegreesToRadians(params.directionY));
 
     m_lifetime = params.lifetime;
 }
@@ -170,7 +170,7 @@ void Meteors::Update(float dt) {
             fn_800A8A7C(UnkManager_80074194::Instance(), &m_charInfo->m_position).lock());
         if (nearest.get() != 0) {
             Vector3 offset = nearest->m_position - m_charInfo->m_position;
-            if (fn_8040CF50(offset) < m_params.m_range) {
+            if (offset.Length() < m_params.m_range) {
                 m_state = 1;
             }
         }
@@ -178,7 +178,7 @@ void Meteors::Update(float dt) {
     }
     case 1: {
         m_charInfo->field_0x18 = m_params.m_direction * (m_params.m_moveSpeed * dt);
-        AddVector(&m_charInfo->m_position, m_charInfo->field_0x18);
+        m_charInfo->m_position += m_charInfo->field_0x18;
 
         m_timer -= dt;
         if (m_timer < 0.0f) {

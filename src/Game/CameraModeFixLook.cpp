@@ -37,8 +37,8 @@ void CameraModeFixLook::UnkSlot1(SonicteamUSA::System::Camera::CameraRequest *, 
     Vector3 point(target->field_0x0 + target->field_0x30 * field_0xB0);
     Vector3 offset(point - m_points.m_end);
 
-    fn_8040CE74(&offset);
-    fn_8040CE38(&offset, field_0xAC);
+    offset.Normalize();
+    offset *= field_0xAC;
     SetPoints(offset + point, m_points.m_end);
     fn_8000ACE4(&m_points, target->field_0x30);
 

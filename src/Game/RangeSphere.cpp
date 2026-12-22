@@ -94,7 +94,7 @@ extern "C" bool fn_80035840(const Vector3 &center, const Line *segment,
     bool hit = SonicteamUSA::System::Range::RangeBase::fn_80028F64(&center, segment, radiusSq,
                                                                    &closest, &distanceSq);
     if (hit && info != NULL) {
-        if (fn_8040D180(center, segment->start) < radiusSq) {
+        if (DistanceSquared(center, segment->start) < radiusSq) {
             info->fn_8002B29C(segment->start);
             info->field_0xC = 0.0f;
             info->field_0x10 = 0.0f;
@@ -113,7 +113,7 @@ extern "C" bool fn_80035840(const Vector3 &center, const Line *segment,
             info->fn_8002B29C(closest);
             info->field_0xC = fn_8000A980(closest.y - segment->start.y);
             info->field_0x10 = info->fn_8002B270();
-            info->fn_8002B278(fn_8040CEE8(closest - center));
+            info->fn_8002B278((closest - center).Normalized());
             info->field_0x2C = 0;
         }
     }
@@ -132,23 +132,23 @@ extern "C" bool fn_800356A4(const Vector3 &center, const Line *segment,
     float distanceSq = fn_8003C660(&center, segment, &closest);
     bool hit = distanceSq < radiusSq;
     if (hit && info != NULL) {
-        if (fn_8040D180(center, segment->start) < radiusSq) {
+        if (DistanceSquared(center, segment->start) < radiusSq) {
             info->fn_8002B29C(segment->start);
             info->field_0xC = 0.0f;
             info->field_0x10 = 0.0f;
-            info->fn_8002B278(fn_8040CEE8(segment->start - segment->end));
+            info->fn_8002B278((segment->start - segment->end).Normalized());
             info->field_0x2C = 3;
             return true;
         }
         if (distanceSq < radiusSq) {
             float lineDistanceSq = fn_8003C55C(&center, segment, &closest);
-            float back =
-                std::sqrt((radiusSq - lineDistanceSq) / fn_8040D180(segment->start, segment->end));
-            SubtractVector(&closest, (segment->end - segment->start) * back);
+            float back = std::sqrt((radiusSq - lineDistanceSq) /
+                                   DistanceSquared(segment->start, segment->end));
+            closest -= (segment->end - segment->start) * back;
             info->fn_8002B29C(closest);
-            info->field_0xC = fn_8040D1B4(&closest, &segment->start);
+            info->field_0xC = Distance(closest, segment->start);
             info->field_0x10 = info->fn_8002B270();
-            info->fn_8002B278(fn_8040CEE8(closest - center));
+            info->fn_8002B278((closest - center).Normalized());
             info->field_0x2C = 0;
         }
     }
@@ -216,7 +216,7 @@ bool TestSphere(RangeBase *range, RangeBase *other) {
     RangeSphere *sphere = static_cast<RangeSphere *>(range);
     RangeSphere *otherSphere = static_cast<RangeSphere *>(other);
     float reach = 0.001f + (sphere->UnkSlot22() + otherSphere->UnkSlot22());
-    return fn_8040D180(sphere->field_0x4, otherSphere->field_0x4) < reach * reach;
+    return DistanceSquared(sphere->field_0x4, otherSphere->field_0x4) < reach * reach;
 }
 
 } // namespace
@@ -231,7 +231,7 @@ bool TestSphere(RangeBase *range, RangeBase *other) {
  * point is on the given sphere's surface towards sphere's centre. info may be null. */
 extern "C" bool fn_80035010(const Vector3 &center, const UnkSphere_80021C04 &sphere,
                             UnkProbeHitPart_8001E9E8 *info, float radius) {
-    float distanceSq = fn_8040D180(center, sphere.m_center);
+    float distanceSq = DistanceSquared(center, sphere.m_center);
     if (distanceSq < radius * radius) {
         if (info != NULL) {
             info->fn_8002B29C(sphere.m_center);
@@ -242,13 +242,13 @@ extern "C" bool fn_80035010(const Vector3 &center, const UnkSphere_80021C04 &sph
                 info->fn_8002B278(lbl_80570C00);
             } else {
                 info->field_0x2C = 3;
-                info->fn_8002B278(fn_8040CEE8(sphere.m_center - center));
+                info->fn_8002B278((sphere.m_center - center).Normalized());
             }
         }
         return true;
     }
     if (distanceSq < (radius + sphere.m_radius) * (radius + sphere.m_radius)) {
-        Vector3 normal = fn_8040CEE8(sphere.m_center - center);
+        Vector3 normal = (sphere.m_center - center).Normalized();
         if (info != NULL) {
             info->fn_8002B29C(center + normal * radius);
             info->field_0xC = std::sqrt(distanceSq) - radius;
@@ -272,7 +272,7 @@ extern "C" bool fn_80034C1C(const Vector3 &point, const UnkSphere_80021C04 *sphe
     float distanceSq = Dot(offset, offset);
     float reach = radius + sphere->m_radius;
     if (distanceSq <= radius * radius) {
-        fn_8040CE60(motion);
+        motion->Clear();
         if (info != NULL) {
             info->fn_8002B29C(sphere->m_center);
             info->field_0xC = 0.0f;
@@ -283,15 +283,15 @@ extern "C" bool fn_80034C1C(const Vector3 &point, const UnkSphere_80021C04 *sphe
                 info->fn_8002B278(lbl_80570C00);
             } else {
                 info->field_0x2C = 3;
-                info->fn_8002B278(fn_8040CEE8(sphere->m_center - point));
+                info->fn_8002B278((sphere->m_center - point).Normalized());
             }
         }
         return true;
     }
     float reachSq = reach * reach;
     if (distanceSq < 0.001f + reachSq) {
-        Vector3 normal = fn_8040CEE8(sphere->m_center - point);
-        fn_8040CE60(motion);
+        Vector3 normal = (sphere->m_center - point).Normalized();
+        motion->Clear();
         if (info != NULL) {
             info->fn_8002B29C(point + normal * radius);
             info->field_0xC = std::sqrt(distanceSq) - radius;
@@ -323,17 +323,17 @@ extern "C" bool fn_80034C1C(const Vector3 &point, const UnkSphere_80021C04 *sphe
         }
         switch (roots) {
         case 1:
-            fn_8040CE38(motion, first);
+            *motion *= first;
             break;
         case 2:
-            fn_8040CE38(motion, second);
+            *motion *= second;
             break;
         case 3:
-            fn_8040CE38(motion, first < second ? first : second);
+            *motion *= first < second ? first : second;
             break;
         }
         if (info != NULL) {
-            Vector3 normal = fn_8040CEE8(offset + *motion);
+            Vector3 normal = (offset + *motion).Normalized();
             info->fn_8002B29C(point + normal * radius);
             info->field_0xC = sphere->m_radius;
             info->field_0x10 = 0.0f;

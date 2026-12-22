@@ -190,7 +190,7 @@ void AttackImpl::ClearCallback() {
 
 void AttackImpl::OnHitBefore(AttackCallbackParam &param) {
     param.field_0x50 = m_power;
-    param.field_0x34 = fn_8040CEE8(param.field_0x18 - m_player->m_position);
+    param.field_0x34 = (param.field_0x18 - m_player->m_position).Normalized();
 }
 
 void AttackImpl::OnHitAfter(AttackCallbackParam &param) {

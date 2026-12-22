@@ -80,7 +80,7 @@ static void fn_80100CBC(boost::shared_ptr<CharInfo> hit, void *arg) {
 
     Vector3 velocity(0.0f, 0.0f, -1.0f);
     velocity = matrix * velocity;
-    fn_8040CE38(&velocity, speed);
+    velocity *= speed;
 
     Vector3 up(0.0f, 1.0f, 0.0f);
     UnkRotation3 angles = fn_8040F5F4(&velocity, &up, 2);

@@ -72,7 +72,7 @@ const Vector3 *RangeTriangle::fn_80035E2C() {
     if (!field_0x68) {
         Vector3 edge1 = fn_80035F0C(1) - fn_80035F0C(0);
         Vector3 edge2 = fn_80035F0C(2) - fn_80035F0C(0);
-        field_0x5C = fn_8040CEE8(fn_8040CFB8(edge1, edge2));
+        field_0x5C = Cross(edge1, edge2).Normalized();
         field_0x68 = 1;
     }
     return &field_0x5C;

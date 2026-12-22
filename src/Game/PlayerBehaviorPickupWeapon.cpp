@@ -53,7 +53,7 @@ void PickupWeapon::fn_802EB4B8(int, const InitializeArgs &args) {
     fn_8007B470(&m_player->field_0x74,
                 MotionEventCallback(boost::bind(&PickupWeapon::fn_8008CCF4, this, _1)));
     m_eventFired = false;
-    fn_8040CE60(&m_player->field_0x18);
+    m_player->field_0x18.Clear();
 }
 
 void PickupWeapon::fn_802EB454(int) {

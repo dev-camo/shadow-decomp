@@ -205,7 +205,7 @@ void GunBeetleBase::fn_801A84DC() {
     EnemyStatusCommon::fn_801A84DC();
     if (m_weapon != 0) {
         if (s_weaponKinds[m_setData.weaponType] != 0) {
-            Vector3 offset = fn_8040D0AC(Vector3(0.0f, 0.0f, 5.0f), fn_8017C684(this)->y);
+            Vector3 offset = RotateY(Vector3(0.0f, 0.0f, 5.0f), fn_8017C684(this)->y);
             if (m_weapon->m_weapon != 0) {
                 m_weapon->m_weapon->fn_801AA8A0(offset);
             }

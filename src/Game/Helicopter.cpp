@@ -236,21 +236,21 @@ void Helicopter::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
     fn_800C9ED4(owner, &m_charInfo->m_rotation);
     m_charInfo->m_rotation.x = 0.0f;
     m_charInfo->m_rotation.z = 0.0f;
-    fn_8040CE60(&m_charInfo->field_0x18);
+    m_charInfo->field_0x18.Clear();
     fn_800C9DBC(owner, &m_params, sizeof(m_params));
 
     if (m_params.moveType == MOVE_CIRCLE) {
         Vector3 offset = Vector3(0.0f, 0.0f, -m_params.moveParam0);
 
-        offset = fn_8040D0AC(offset, DegreesToRadians(m_params.moveParam2));
-        AddVector(&m_charInfo->m_position, offset);
+        offset = RotateY(offset, DegreesToRadians(m_params.moveParam2));
+        m_charInfo->m_position += offset;
 
         if (!fn_8000A950(m_params.moveParam0) && !fn_8000A950(m_params.moveParam1)) {
-            Vector3 forward = fn_8040CFB8(offset, Vector3(0.0f, 1.0f, 0.0f));
+            Vector3 forward = Cross(offset, Vector3(0.0f, 1.0f, 0.0f));
 
-            fn_8040CE74(&forward);
+            forward.Normalize();
             if (m_params.moveParam1 < 0.0f) {
-                fn_8040CE38(&forward, -1.0f);
+                forward *= -1.0f;
             }
 
             UnkRotation3 angles = fn_8040F7F8(&forward);
@@ -286,7 +286,7 @@ void Helicopter::UpdateModelMatrix() {
         Vector3 direction = m_hangPosition - m_charInfo->m_position;
 
         direction.y = 0.0f;
-        fn_8040CE74(&direction);
+        direction.Normalize();
         m_hangAngles = fn_8040F7F8(&direction);
     }
 }
@@ -304,7 +304,7 @@ void Helicopter::MoveStraight(float dt) {
 
             fn_800C9F14(m_owner, &m_charInfo->m_position);
             if (m_moveBack == 0) {
-                AddVector(&m_charInfo->m_position, move * progress);
+                m_charInfo->m_position += move * progress;
             } else {
                 m_charInfo->m_position = m_charInfo->m_position + move * (1.0f - progress);
             }
@@ -337,9 +337,9 @@ void Helicopter::MoveCircle(float dt) {
         float angle = m_params.moveParam1 * dt / m_params.moveParam0;
         Vector3 offset = m_charInfo->m_position - center;
 
-        fn_8040CE74(&offset);
-        offset = fn_8040D0AC(offset, angle);
-        fn_8040CE38(&offset, m_params.moveParam0);
+        offset.Normalize();
+        offset = RotateY(offset, angle);
+        offset *= m_params.moveParam0;
         m_charInfo->m_position = center + offset;
     }
 }
@@ -367,7 +367,7 @@ void Helicopter::UpdateTilt(float dt) {
         if (!IsShort(horizontal)) {
             Vector3 forward(0.0f, 0.0f, 1.0f);
 
-            forward = fn_8040D0AC(forward, m_charInfo->m_rotation.y);
+            forward = RotateY(forward, m_charInfo->m_rotation.y);
 
             float angle = fn_8040F8FC(&forward, &horizontal);
 
@@ -376,7 +376,7 @@ void Helicopter::UpdateTilt(float dt) {
                 m_turnSpeed = Clamp(m_turnSpeed, 0.0f, DegreesToRadians(15.0f));
                 angle = Clamp(angle, 0.0f, m_turnSpeed * dt);
 
-                Vector3 axis = fn_8040CFB8(forward, horizontal);
+                Vector3 axis = Cross(forward, horizontal);
 
                 if (IsShort(axis)) {
                     axis = up;
@@ -388,7 +388,7 @@ void Helicopter::UpdateTilt(float dt) {
                 m_turnSpeed = 0.0f;
             }
 
-            float lean = fn_8040CF50(horizontal) / 60.0f;
+            float lean = horizontal.Length() / 60.0f;
 
             lean = Clamp(lean, 0.0f, 1.0f);
             m_charInfo->m_rotation.x = lean * DegreesToRadians(16.0f);

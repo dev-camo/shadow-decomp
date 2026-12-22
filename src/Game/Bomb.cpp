@@ -225,7 +225,7 @@ void Bomb::OnCommand(CharCommand &command) {
             m_breaker = thrown.field_0x14;
             field_0xA4 = thrown.field_0x1C;
             field_0xA0 = -320.0f;
-            fn_8040CE60(&m_charInfo->field_0x24);
+            m_charInfo->field_0x24.Clear();
             m_charInfo->m_position.y += 10.0f;
             fn_800494F8(&m_charInfo->m_rotation, &m_grabMatrix);
 
@@ -242,7 +242,7 @@ void Bomb::OnCommand(CharCommand &command) {
         if (m_state == STATE_HELD) {
             field_0xA4 = static_cast<CastCommand &>(command).field_0x1C;
             field_0xA0 = -320.0f;
-            fn_8040CE60(&m_charInfo->field_0x24);
+            m_charInfo->field_0x24.Clear();
             m_charInfo->m_position.y += 10.0f;
 
             m_charInfo->field_0x18 = m_grabMatrix.TransformDirection(Vector3(0.0f, 100.0f, 0.0f));
@@ -304,7 +304,7 @@ void Bomb::OnAttack(AttackCallbackParam &param) {
 
 void Bomb::UpdateMotion(float dt) {
     if (m_flags.Test(FLAG_ACCELERATE)) {
-        AddVector(&m_charInfo->field_0x24, field_0xA4 * field_0xA0);
+        m_charInfo->field_0x24 += field_0xA4 * field_0xA0;
     }
     fn_804103E8(&m_charInfo->m_position, &m_charInfo->field_0x18, &m_charInfo->field_0x24, 1.0f,
                 dt);
@@ -328,7 +328,7 @@ void Bomb::UpdateMotion(float dt) {
     }
 
     m_previousPosition = m_charInfo->m_position;
-    fn_8040CE60(&m_charInfo->field_0x24);
+    m_charInfo->field_0x24.Clear();
 }
 
 BombBlast::BombBlast(Task *parent, const Vector3 *position) : Task(parent) {

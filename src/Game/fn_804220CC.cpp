@@ -100,14 +100,14 @@ EffCmdVector2Exec::EffCmdVector2Exec(const UnkCommandData *command, unsigned int
     }
     if (m_duration < 0.0001f) {
         if (data->relative != 0) {
-            fn_8040CFF8(m_target, &m_rate);
+            *m_target += m_rate;
         } else {
             *m_target = m_rate;
         }
         m_target = 0;
     } else {
         if (data->relative == 0) {
-            fn_8040CE04(&m_rate, m_target);
+            m_rate -= *m_target;
         }
         m_rate /= m_duration;
         m_duration += 0.0001f;
@@ -132,7 +132,7 @@ bool EffCmdVector2Exec::Update(float deltaTime) {
         }
         return false;
     }
-    AddVector(m_target, m_rate * deltaTime);
+    *m_target += m_rate * deltaTime;
     return true;
 }
 
@@ -156,14 +156,14 @@ EffCmdVector3Exec::EffCmdVector3Exec(const UnkCommandData *command, unsigned int
     }
     if (m_duration < 0.0001f) {
         if (data->relative != 0) {
-            fn_8040CFF8(m_target, &m_rate);
+            *m_target += m_rate;
         } else {
             *m_target = m_rate;
         }
         m_target = 0;
     } else {
         if (data->relative == 0) {
-            fn_8040CE04(&m_rate, m_target);
+            m_rate -= *m_target;
         }
         m_rate /= m_duration;
         m_duration += 0.0001f;
@@ -188,7 +188,7 @@ bool EffCmdVector3Exec::Update(float deltaTime) {
         }
         return false;
     }
-    AddVector(m_target, m_rate * deltaTime);
+    *m_target += m_rate * deltaTime;
     return true;
 }
 
@@ -331,7 +331,7 @@ EffCmd3DSclExec::EffCmd3DSclExec(const UnkCommandData *command, unsigned int *fl
             m_rate.y *= m_target->y;
             m_rate.z *= m_target->z;
         }
-        fn_8040CE04(&m_rate, target);
+        m_rate -= *target;
         m_rate /= m_duration;
         m_duration += 0.0001f;
     }
@@ -355,7 +355,7 @@ bool EffCmd3DSclExec::Update(float deltaTime) {
         }
         return false;
     }
-    AddVector(m_target, m_rate * deltaTime);
+    *m_target += m_rate * deltaTime;
     return true;
 }
 
@@ -389,7 +389,7 @@ EffCmd2DSclExec::EffCmd2DSclExec(const UnkCommandData *command, unsigned int *fl
             m_rate.x *= m_target->x;
             m_rate.y *= m_target->y;
         }
-        fn_8040CE04(&m_rate, m_target);
+        m_rate -= *m_target;
         m_rate /= m_duration;
         m_duration += 0.0001f;
     }
@@ -413,7 +413,7 @@ bool EffCmd2DSclExec::Update(float deltaTime) {
         }
         return false;
     }
-    AddVector(m_target, m_rate * deltaTime);
+    *m_target += m_rate * deltaTime;
     return true;
 }
 

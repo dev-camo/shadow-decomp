@@ -75,14 +75,14 @@ void UnkObject_803345C4::Impl::GetPose(Vector3 *position, Vector3 *forward, Vect
 
 void UnkObject_803345C4::Impl::UpdateBasis(const UnkRotation3 &rot) {
     m_up = Vector3(0.0f, 1.0f, 0.0f);
-    m_up = fn_8040D0AC(m_up, rot.y);
-    m_up = fn_8040D118(m_up, rot.x);
-    m_up = fn_8040D044(m_up, rot.z);
+    m_up = RotateY(m_up, rot.y);
+    m_up = RotateX(m_up, rot.x);
+    m_up = RotateZ(m_up, rot.z);
 
     m_forward = Vector3(0.0f, 0.0f, m_reversed == 1 ? 1.0f : -1.0f);
-    m_forward = fn_8040D0AC(m_forward, rot.y);
-    m_forward = fn_8040D118(m_forward, rot.x);
-    m_forward = fn_8040D044(m_forward, rot.z);
+    m_forward = RotateY(m_forward, rot.y);
+    m_forward = RotateX(m_forward, rot.x);
+    m_forward = RotateZ(m_forward, rot.z);
 }
 
 UnkObject_803345C4::UnkObject_803345C4() : m_impl(new Impl()) {}
