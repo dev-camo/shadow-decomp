@@ -220,9 +220,9 @@ void UnkManager_80044254::SetColor(const RwRGBA *color) {
  * mr r26,r0). The locals of an inlined function are compiler temporaries, and the two copies
  * merge. The compiler numbers them in declaration order, and the original's registers need path,
  * asyncMode and fileSystem declared in that order and before buffer (declared at first use, 40
- * words differ). UnkPalSel_803070B4::Load (PAL, fn_80305BE8.cpp) reads its file the same way and
- * has the same extra copy; moved into such a function, its read gets the original's registers
- * only with size, path, file, asyncMode and fileSystem declared in this order. The function, its
+ * words differ). UnkPalSel_803070B4::ReadTextureFile (PAL, fn_80305BE8.cpp) reads its file the
+ * same way; Load, which the compiler expands it in, has the same extra copy, and its registers need
+ * the path, file, asyncMode and fileSystem declared in this order. The function, its
  * boundary and its name are inferred. Revisit if a form with first-use declarations gives the
  * original's registers. */
 inline void UnkManager_80044254::LoadLogo() {

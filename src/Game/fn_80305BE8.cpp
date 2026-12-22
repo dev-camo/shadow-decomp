@@ -143,12 +143,35 @@ BOOL UnkPalSel_803070B4::Run() {
     return FALSE;
 }
 
-/* Matching workaround: inferred file read, like LoadLogo in Fade.cpp. Writing the read
- * directly in Load adds a second copy of the saved async mode. With the locals declared at
- * first use the file read uses different registers. Revisit if the original file API or a
- * common declaration order is recovered. */
-inline void UnkPalSel_803070B4::ReadTextureFile() {
-    RwUInt32 size;
+/* Reads the screen's texture dictionary and its textures, and creates the camera and its raster.
+ * Returns FALSE when the textures could not be read. The camera returned by fn_80485A58 is not
+ * checked for NULL. */
+BOOL UnkPalSel_803070B4::Load() {
+    ReadTextureFile();
+
+    if (ReadTextures()) {
+        m_camera = fn_80485A58();
+        fn_8048D7C0(m_camera, fn_80486D00());
+        m_camera->frameBuffer = NULL;
+        CreateRaster();
+        return TRUE;
+    }
+    return FALSE;
+}
+
+/* Reads the texture dictionary file for m_params.language into m_txd, in a buffer of the file's
+ * length rounded up to 32 bytes; only the low word of the length is used. m_params.language is not
+ * checked against the six suffixes, the RwMalloc result is not checked for NULL, and the result of
+ * the read is ignored. When the file is missing, m_txd stays empty. The function is inferred
+ * (LoadLogo in Fade.cpp reads its file in the same way): the compiler expands it in Load, and the
+ * linker drops the copy.
+ *
+ * Matching workaround: the locals are declared here, and in this order. The compiler numbers the
+ * locals of an expanded function in the order of their declarations, and Load's registers need
+ * checkedPath, file, asyncMode and fileSystem in that order. Revisit if a form with first-use
+ * declarations gives the original's registers. */
+void UnkPalSel_803070B4::ReadTextureFile() {
+    RwUInt32 length;
     char *checkedPath;
     RtFile *file;
     RwBool asyncMode;
@@ -164,34 +187,64 @@ inline void UnkPalSel_803070B4::ReadTextureFile() {
     checkedPath = fn_80051810(path);
     file = static_cast<RtFile *>(fn_8047A178(checkedPath, "r"));
     if (file != NULL) {
-        /* The buffer is the file's length rounded up to 32 bytes; only the low word of the
-         * length is used. */
-        size = (static_cast<RwUInt32>(file->length.supportValue) + 31) & ~31;
-        m_txd.start = static_cast<RwUInt8 *>(RwMalloc(size, 0));
-        m_txd.length = size;
-        fn_8047A3E0(m_txd.start, size, 1, file);
+        /* Only the low word of the file's length is used. */
+        length = static_cast<RwUInt32>(file->length.supportValue);
+        m_txd.start = static_cast<RwUInt8 *>(RwMalloc(OSRoundUp32B(length), 0));
+        m_txd.length = OSRoundUp32B(length);
+        fn_8047A3E0(m_txd.start, OSRoundUp32B(length), 1, file);
         fn_8047A388(file);
     }
     fn_80051830(checkedPath);
     fn_804799B8(fileSystem, asyncMode);
 }
 
-/* Reads the screen's texture dictionary for m_params.language, then its textures, and creates the
- * camera and its raster. Returns FALSE when the textures could not be read. m_params.language is
- * not checked against the six suffixes, the RwMalloc result is not checked for NULL, and the
- * read's result is ignored; when the file is missing, m_txd stays empty and the textures are not
- * read. The camera returned by fn_80485A58 is not checked for NULL. */
-BOOL UnkPalSel_803070B4::Load() {
-    ReadTextureFile();
-
-    if (ReadTextures()) {
-        m_camera = fn_80485A58();
-        fn_8048D7C0(m_camera, fn_80486D00());
-        m_camera->frameBuffer = NULL;
-        CreateRaster();
-        return TRUE;
+/* Finds the texture for the current state ("Test" for the test pattern, "ScreenTest" otherwise)
+ * in the dictionary read from m_txd, adding a reference. The stream is not checked for NULL.
+ * Returns whether the dictionary was read.
+ *
+ * Matching workaround: an inferred function (name included), as CreateRaster is. The original has
+ * the code of both twice, in Load and in SwitchVideoMode; written out there, each of the two gives
+ * other registers in both functions. And stream is declared before loaded, which Load's registers
+ * need. Revisit if a build with a copy turns up. */
+BOOL UnkPalSel_803070B4::ReadTextures() {
+    RwStream *stream;
+    BOOL loaded = FALSE;
+    if (m_txd.start != NULL) {
+        stream = fn_80481368(rwSTREAMMEMORY, rwSTREAMREAD, &m_txd);
+        if (fn_8047CF50(stream, rwID_TEXDICTIONARY, NULL, NULL)) {
+            RwTexDictionary *dictionary = fn_80483FBC(stream);
+            if (dictionary != NULL) {
+                if (m_state == 1) {
+                    m_texture = fn_8048CFFC(dictionary, "Test");
+                    if (m_texture != NULL) {
+                        m_texture->refCount++;
+                    }
+                } else {
+                    m_texture = fn_8048CFFC(dictionary, "ScreenTest");
+                    if (m_texture != NULL) {
+                        m_texture->refCount++;
+                    }
+                }
+                fn_8048CB38(dictionary);
+                loaded = TRUE;
+            }
+            fn_8048124C(stream, &m_txd);
+        }
     }
-    return FALSE;
+    return loaded;
+}
+
+/* Replaces the camera's raster with one of the video mode's size. Matching workaround: an inferred
+ * function, see ReadTextures. */
+void UnkPalSel_803070B4::CreateRaster() {
+    RwInt32 width = m_videoMode.width;
+    RwInt32 height = m_videoMode.height;
+
+    if (m_raster != NULL) {
+        fn_80489BDC(m_raster);
+    }
+    m_raster = fn_80489E74(width, height, 0, 2);
+    m_camera->frameBuffer = m_raster;
 }
 
 void UnkPalSel_803070B4::Release() {
@@ -206,13 +259,21 @@ void UnkPalSel_803070B4::Release() {
         fn_804859F8(m_camera);
         m_camera = NULL;
     }
-    if (m_texture != NULL) {
-        fn_8048CD8C(m_texture);
-        m_texture = NULL;
-    }
+    DestroyTexture();
     if (m_txd.start != NULL) {
         RwFree(m_txd.start);
         m_txd.start = NULL;
+    }
+}
+
+/* Destroys the texture, if there is one.
+ * Matching workaround: an inferred function (name included), which the original expands everywhere.
+ * That there was one shows in the calls of Release (PAL 0x80306A9C), which stay calls because its
+ * body calls this one. Revisit if a build with a copy turns up. */
+void UnkPalSel_803070B4::DestroyTexture() {
+    if (m_texture != NULL) {
+        fn_8048CD8C(m_texture);
+        m_texture = NULL;
     }
 }
 
@@ -247,10 +308,7 @@ void UnkPalSel_803070B4::SwitchVideoMode(int mode, BOOL standard) {
         {8, 8, 10, 12, 10, 8, 8},
     };
 
-    if (m_texture != NULL) {
-        fn_8048CD8C(m_texture);
-        m_texture = NULL;
-    }
+    DestroyTexture();
     fn_80485EF4();
     fn_80486138();
     GameCubeDisplay *display = static_cast<GameCubeDisplay *>(m_params.openParams->displayID);
@@ -419,12 +477,12 @@ static const RwRect s_menuUvRects[4] = {
     {160, 88, 96, 32},
 };
 
-/* Entry 0 is the title. Entries 1 through 3 correspond to selections 0 through 2.
- * The selected entry reloads the raster and the test entry also draws a note.
- * Matching workaround: the shared inline draw is inferred. Writing the three cases
- * directly in DrawMenu reverses the note rectangles' stack slots in ten instructions.
- * Revisit if the original rectangle declarations are recovered. */
-inline void UnkPalSel_803070B4::DrawMenuEntry(int index, RwRaster *raster) {
+/* Draws an entry of the menu. Entry 0 is the title. Entries 1 through 3 correspond to selections 0
+ * through 2. The selected entry reloads the raster, and the test entry also draws a note.
+ * Matching workaround: an inferred function (name included), which the original expands three times
+ * in DrawMenu. Written out there, the note's two rectangles change places on the stack. Revisit if
+ * a build with a copy turns up. */
+void UnkPalSel_803070B4::DrawMenuEntry(int index, RwRaster *raster) {
     if (m_selection != index - 1) {
         DrawQuad(&s_menuScreenRects[index], &m_gray, &s_menuUvRects[index], raster);
     } else if (index == 3) {
@@ -458,53 +516,14 @@ void UnkPalSel_803070B4::DrawTest() {
 }
 
 /* Shows the message for the chosen mode (60 Hz or 50 Hz). m_selection indexes the two messages
- * unchecked; Update sets state 2 only for selection 0 or 1. */
-inline void UnkPalSel_803070B4::DrawResult() {
+ * unchecked; Update sets state 2 only for selection 0 or 1.
+ * Matching workaround: an inferred function (name included), which the original expands in Run.
+ * Written out there, the initial values of its rectangles stand in front of DrawMenu's. Revisit if
+ * a build with a copy turns up. */
+void UnkPalSel_803070B4::DrawResult() {
     RwRect screens[2] = {{64, 250, 512, 68}, {64, 250, 512, 68}};
     RwRect uvs[2] = {{0, 121, 512, 68}, {0, 190, 512, 68}};
     DrawQuad(&screens[m_selection], &m_white, &uvs[m_selection], m_texture->raster);
-}
-
-/* Finds the texture for the current state ("Test" for the test pattern, "ScreenTest" otherwise)
- * in the dictionary read from m_txd, adding a reference. The stream is not checked for NULL.
- * Returns whether the dictionary was read. */
-inline BOOL UnkPalSel_803070B4::ReadTextures() {
-    BOOL loaded = FALSE;
-    if (m_txd.start != NULL) {
-        RwStream *stream = fn_80481368(rwSTREAMMEMORY, rwSTREAMREAD, &m_txd);
-        if (fn_8047CF50(stream, rwID_TEXDICTIONARY, NULL, NULL)) {
-            RwTexDictionary *dictionary = fn_80483FBC(stream);
-            if (dictionary != NULL) {
-                if (m_state == 1) {
-                    m_texture = fn_8048CFFC(dictionary, "Test");
-                    if (m_texture != NULL) {
-                        m_texture->refCount++;
-                    }
-                } else {
-                    m_texture = fn_8048CFFC(dictionary, "ScreenTest");
-                    if (m_texture != NULL) {
-                        m_texture->refCount++;
-                    }
-                }
-                fn_8048CB38(dictionary);
-                loaded = TRUE;
-            }
-            fn_8048124C(stream, &m_txd);
-        }
-    }
-    return loaded;
-}
-
-/* Replaces the camera's raster with one of the video mode's size. */
-inline void UnkPalSel_803070B4::CreateRaster() {
-    RwInt32 width = m_videoMode.width;
-    RwInt32 height = m_videoMode.height;
-
-    if (m_raster != NULL) {
-        fn_80489BDC(m_raster);
-    }
-    m_raster = fn_80489E74(width, height, 0, 2);
-    m_camera->frameBuffer = m_raster;
 }
 
 #endif
