@@ -11,7 +11,9 @@
 #include "Game/UnkManager_80079808.h"
 /* Nothing here uses these two headers. The file's .sbss holds the instance pointers of
  * UnkManager_80178678 and UnkObject_80208D4C (USA (GUPE8P) 0x805EF310 and 0x805EF314), so the
- * original file includes both classes, in this order (see Game/Singleton.h). */
+ * original file includes both classes (see Game/Singleton.h). The compiler emits these pointers in
+ * reverse order of the classes' declarations, so StageTitleTask.h, which declares
+ * UnkObject_80208D4C, comes first here. */
 #include "Game/StageTitleTask.h"
 #include "Game/UnkManager_80178678.h"
 #include "Game/TBGReadManager.h"

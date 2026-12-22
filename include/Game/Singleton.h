@@ -16,8 +16,8 @@ namespace System {
  * and a creating function that constructs a function-local static object (registering its
  * destructor when it has one) and returns its address. Each accessor exists once, in the range of
  * the first file that calls it, and other units call it rather than expanding it. The E3 2005
- * prototype (G9SJ8P) does expand two of them, the task manager's in 213 callers and the player
- * manager's (UnkManager_80074194) in 62, as a compiler can with functions defined in a header. The
+ * prototype (G9SJ8P) does expand two of them, the task manager's at 213 places and the player
+ * manager's (UnkManager_80074194) at 62, as a compiler can with functions defined in a header. The
  * creating function is part of the accessor for USA (GUPE8P) 0x80117514 and 0x80119178, whose
  * classes have out-of-line constructors. It is a function of its own for 0x80117578 (0x801175AC),
  * 0x800CB69C (0x800CB6D0), 0x801294D0 (0x80129504) and the effect manager (0x800A3224), whose
