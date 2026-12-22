@@ -284,14 +284,30 @@ cflags_game_cpp = [
     "-inline noauto,level=1,deferred",
 ]
 
+# The code between the CRI middleware and the effect system in the link order (USA
+# 0x8040ABC8-0x8042166C) looks like a library: math classes, input devices and motion code. Its
+# files have C++ exception tables, which the game's own files lack, and automatic inlining. The
+# matrix file shows the inlining: Copy is expanded in the copy constructor, which stays a call. The
+# math classes compile to the original code with these flags.
+cflags_library = [
+    *cflags_game_cpp,
+    "-inline auto,level=1,deferred",
+    "-Cpp_exceptions on",
+]
+
 # Matching workaround: keep the original unchecked accesses and unset fields in matching
 # builds. The three displays, fog loader, fog task, mission target, project cache and the Egg
 # Mecha canopy, Eggman, iron ball, shock wave and save-cycle check, load, save and memory-card
 # units, the boss control units, the gadget model info and EnemyBaseAI use defined alternatives
-# in portable builds. The portable matrix helpers index each row separately. Revisit if a common
-# form reproduces the original behaviour and bytes.
+# in portable builds. Revisit if a common form reproduces the original behaviour and bytes.
 cflags_guarded = (
     cflags_game_cpp if config.non_matching else [*cflags_game_cpp, "-DSHADOW_MATCHING"]
+)
+
+# Matching workaround: the cflags_library counterpart of cflags_guarded. The matrix functions index
+# each row on its own in portable builds.
+cflags_library_guarded = (
+    cflags_library if config.non_matching else [*cflags_library, "-DSHADOW_MATCHING"]
 )
 
 # Matching workaround: the cflags_game counterpart of cflags_guarded. RenderWare units keep the
@@ -618,12 +634,6 @@ config.libs = [
                 cflags=cflags_game_cpp,
                 extra_cflags=["-Cpp_exceptions on"],
             ),
-            Object(
-                Matching,
-                "Game/fn_8040C340.cpp",
-                cflags=cflags_game_cpp,
-                extra_cflags=["-Cpp_exceptions on"],
-            ),
             Object(Matching, "Game/PlayerActingInput.cpp", cflags=cflags_game_cpp),
             # NonMatching: all 56/56 functions match 100.00% across all three regions; order-only
             # residual for boost::scoped_ptr<Player::AttackImpl>::operator->() (USA 0x80077900),
@@ -641,17 +651,6 @@ config.libs = [
             Object(NonMatching, "Game/fn_8001C4F8.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_8001E858.cpp", cflags=cflags_game_cpp),
             Object(NonMatching, "Game/fn_800221A8.cpp", cflags=cflags_game_cpp),
-            # Matching workaround: extab_padding writes the original's two padding bytes of the
-            # constructor's exception action record (extab+0x26, ac 02 in all three regions). MWCC
-            # fills that padding with leftover stack contents, so no compiler host reproduces it;
-            # the code and the meaningful exception data match.
-            Object(
-                Matching,
-                "Game/fn_8040C204.cpp",
-                cflags=cflags_game_cpp,
-                extra_cflags=["-Cpp_exceptions on"],
-                extab_padding=b"\xac\x02",
-            ),
             # 45 of 46 functions match in all regions. LoadFile differs only in the line of its
             # allocation (137 in the original).
             #
@@ -727,10 +726,6 @@ config.libs = [
             # <string>. The linker discards the weak Resource destructor and vtable that the
             # file also emits (the original's copies precede it).
             Object(Matching, "Game/ResourceOneFile.cpp", cflags=cflags_game_cpp),
-            # The fn_8040CB58 member owns the original extab/extabindex records.
-            Object(
-                Matching, "Game/fn_8040CB2C.cpp", extra_cflags=["-Cpp_exceptions on"]
-            ),
 
             Object(Matching, "Game/fn_8000A2D4.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/CollisionResultList.cpp", cflags=cflags_guarded),
@@ -2730,12 +2725,6 @@ config.libs = [
             Object(Matching, "Game/Stick.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/TurnOver.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/WarpHole.cpp", cflags=cflags_game_cpp),
-            Object(
-                Matching,
-                "Game/fn_8040C3EC.cpp",
-                cflags=cflags_game_cpp,
-                extra_cflags=["-Cpp_exceptions on"],
-            ),
             Object(Matching, "Game/ShootingGameScore.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/ThreatObjHolder.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/Weight.cpp", cflags=cflags_game_cpp),
@@ -3170,34 +3159,24 @@ config.libs = [
                 cflags=cflags_game_cpp,
                 extra_cflags=["-Cpp_exceptions on"],
             ),
-            # Matching workaround: -inline auto expands fn_8040C148 inside the matrix copy
-            # constructor and assignment. Without it, fn_8040BAC4, fn_8040BEF8 and fn_8040B6F8
-            # call fn_8040C148 directly. Revisit if the library's inline settings are found.
+            # The math classes: matrix, matrix stack, plane, quaternion, random numbers and vectors.
+            Object(Matching, "Game/fn_8040B034.cpp", cflags=cflags_library_guarded),
+            # Matching workaround: extab_padding writes the original's two padding bytes of the
+            # constructor's exception action record (extab+0x26, ac 02 in all three regions). MWCC
+            # fills that padding with leftover stack contents, so no compiler host reproduces it;
+            # the code and the meaningful exception data match.
             Object(
                 Matching,
-                "Game/fn_8040B034.cpp",
-                cflags=cflags_guarded,
-                extra_cflags=["-Cpp_exceptions on", "-inline auto"],
+                "Game/fn_8040C204.cpp",
+                cflags=cflags_library,
+                extab_padding=b"\xac\x02",
             ),
-            # Vector2, Vector3 and the free functions of Vector3.
-            Object(
-                Matching,
-                "Game/fn_8040CBF8.cpp",
-                cflags=cflags_game_cpp,
-                extra_cflags=["-Cpp_exceptions on"],
-            ),
-            Object(
-                Matching,
-                "Game/fn_8040CD74.cpp",
-                cflags=cflags_game_cpp,
-                extra_cflags=["-Cpp_exceptions on"],
-            ),
-            Object(
-                Matching,
-                "Game/fn_8040D044.cpp",
-                cflags=cflags_game_cpp,
-                extra_cflags=["-Cpp_exceptions on"],
-            ),
+            Object(Matching, "Game/fn_8040C340.cpp", cflags=cflags_library),
+            Object(Matching, "Game/fn_8040C3EC.cpp", cflags=cflags_library),
+            Object(Matching, "Game/fn_8040CB2C.cpp", cflags=cflags_library),
+            Object(Matching, "Game/fn_8040CBF8.cpp", cflags=cflags_library),
+            Object(Matching, "Game/fn_8040CD74.cpp", cflags=cflags_library),
+            Object(Matching, "Game/fn_8040D044.cpp", cflags=cflags_library),
             # Matching workaround: automatic inlining expands the ten colour constructors at
             # startup. Without it the initializer calls them and is 228 bytes instead of 236.
             # Revisit if the original inlining settings for this file are recovered.
@@ -3334,21 +3313,8 @@ config.libs = [
             ),
             # Replaceable memory functions of the library code at 0x80410630-0x8042166C.
             Object(Matching, "Game/fn_804110EC.c", extra_cflags=["-Cpp_exceptions on"]),
-            # Transform helpers over the current matrix stack: a C++ unit of the library, built
-            # with the MSL headers for <cmath> and the library's flag set.
-            Object(
-                Matching,
-                "Game/fn_8041116C.cpp",
-                cflags=[*cflags_base, *msl_includes],
-                extra_cflags=[
-                    *([] if config.non_matching else ["-DSHADOW_MATCHING"]),
-                    "-Cpp_exceptions on",
-                    "-O4,s",
-                    "-use_lmw_stmw on",
-                    "-str reuse,readonly",
-                    "-inline auto,level=1,deferred",
-                ],
-            ),
+            # Transform helpers over the current matrix stack.
+            Object(Matching, "Game/fn_8041116C.cpp", cflags=cflags_library_guarded),
             # Numbered resources. The block iterator uses a C++ local-static guard.
             # Matching workaround: deferred inlining emits the functions in reverse definition
             # order and places the name buffer before the two motion ranges. Without it, listing

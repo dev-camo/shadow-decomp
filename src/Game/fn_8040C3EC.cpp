@@ -15,8 +15,12 @@ void Quat::Add(const Quat &other) {
     w += other.w;
 }
 
+float Quat::Dot(const Quat &other) const {
+    return x * other.x + y * other.y + z * other.z + w * other.w;
+}
+
 float Quat::LengthSquared() const {
-    return Dot(*this);
+    return x * x + y * y + z * z + w * w;
 }
 
 Quat Quat::Product(const Quat &left, const Quat &right) {
@@ -27,7 +31,7 @@ Quat Quat::Product(const Quat &left, const Quat &right) {
 }
 
 void Quat::Normalize() {
-    float lengthSquared = Dot(*this);
+    float lengthSquared = LengthSquared();
     if (lengthSquared >= 1.0e-5f) {
         float inverse = 1.0f / std::sqrt(lengthSquared);
         x *= inverse;
