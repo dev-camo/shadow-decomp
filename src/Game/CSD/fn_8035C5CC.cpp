@@ -35,7 +35,7 @@ static void UpdateEntryTransform(MotionPaletteEntry *entry, const ElementData *e
 
 /* A colour as four channel bytes. */
 union ColorBytes {
-    u32 packed;
+    std::uint32_t packed;
     u8 channel[4];
 };
 CHECK_SIZEOF(Chao::CSD::ColorBytes, 0x4);
@@ -313,7 +313,7 @@ static void EvaluateChannels(MotionPaletteEntry *entry, const ElementData *eleme
                              const ChannelAnimation *animation, f32 frame, const SceneData *scene,
                              f32 frameStep) {
     u32 bit;
-    u32 *values = entry->channels.raw;
+    std::uint32_t *values = entry->channels.raw;
     int track = 0;
     s32 remaining = ENTRY_CHANNELS_MASK;
     int channel;

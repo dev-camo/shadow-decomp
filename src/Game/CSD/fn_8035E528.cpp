@@ -8,13 +8,13 @@ namespace CSD {
 void SwapBytes(void *data, int size) {
     switch (size) {
     case 2: {
-        u16 *value = static_cast<u16 *>(data);
+        std::uint16_t *value = static_cast<std::uint16_t *>(data);
 
         *value = SwapU16(*value);
         break;
     }
     case 4: {
-        u32 *value = static_cast<u32 *>(data);
+        std::uint32_t *value = static_cast<std::uint32_t *>(data);
 
         *value = SwapU32(*value);
         break;

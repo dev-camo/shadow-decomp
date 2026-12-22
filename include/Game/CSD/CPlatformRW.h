@@ -15,15 +15,15 @@ class CPlatformRW : public CPlatform {
     enum { VERTEX_BUFFER_SIZE = 4 };
 
     virtual ~CPlatformRW() {}
-    virtual void fn_803632E4(int blendMode, const s32 *values, int valueCount);
-    virtual void fn_803632A0(int mode, const s32 *values, int valueCount);
-    virtual void DrawPrimitive2D(const Vertex *vertices, int vertexCount, const s32 *values,
-                                 int valueCount);
-    virtual void fn_80362E74(const s32 *values, int valueCount) {}
-    virtual void fn_80363198(int mode, const s32 *values, int valueCount);
-    virtual void fn_803630C8(const PlainVertex *vertices, int vertexCount, const s32 *values,
-                             int valueCount);
-    virtual void fn_80362E78(const s32 *values, int valueCount) {}
+    virtual void fn_803632E4(int blendMode, const std::int32_t *values, int valueCount);
+    virtual void fn_803632A0(int mode, const std::int32_t *values, int valueCount);
+    virtual void DrawPrimitive2D(const Vertex *vertices, int vertexCount,
+                                 const std::int32_t *values, int valueCount);
+    virtual void fn_80362E74(const std::int32_t *values, int valueCount) {}
+    virtual void fn_80363198(int mode, const std::int32_t *values, int valueCount);
+    virtual void fn_803630C8(const PlainVertex *vertices, int vertexCount,
+                             const std::int32_t *values, int valueCount);
+    virtual void fn_80362E78(const std::int32_t *values, int valueCount) {}
     virtual void Print(const char *message) {}
     virtual void OnBegin();
     virtual void OnEnd();

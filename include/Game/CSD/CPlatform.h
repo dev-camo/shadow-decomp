@@ -1,6 +1,7 @@
 #ifndef GAME_CSD_CPLATFORM_H
 #define GAME_CSD_CPLATFORM_H
 
+#include <cstdint>
 #include <dolphin/types.h>
 #include "Game/CSD/csdBase.h"
 #include "layout_check.h"
@@ -32,21 +33,21 @@ class CPlatform : public CBase {
      * RenderState's three words at 0x30, passed with their count). The implementations
      * read only the first argument: fn_803632E4 sets two render states from a mode of 0 or 1, and
      * fn_803632A0 and fn_80363198 each set one render state to whether the mode is 1. */
-    virtual void fn_803632E4(int blendMode, const s32 *values, int valueCount) = 0;
-    virtual void fn_803632A0(int mode, const s32 *values, int valueCount) = 0;
+    virtual void fn_803632E4(int blendMode, const std::int32_t *values, int valueCount) = 0;
+    virtual void fn_803632A0(int mode, const std::int32_t *values, int valueCount) = 0;
     /* Name from the RenderWare implementation's assert text. DrawQuadElement and DrawTextElement
      * pass the four vertices of a quad; the implementations read only the vertices and their
      * count. */
-    virtual void DrawPrimitive2D(const Vertex *vertices, int vertexCount, const s32 *values,
-                                 int valueCount) = 0;
+    virtual void DrawPrimitive2D(const Vertex *vertices, int vertexCount,
+                                 const std::int32_t *values, int valueCount) = 0;
     /* Empty in every implementation. */
-    virtual void fn_80362E74(const s32 *values, int valueCount) = 0;
-    virtual void fn_80363198(int mode, const s32 *values, int valueCount) = 0;
+    virtual void fn_80362E74(const std::int32_t *values, int valueCount) = 0;
+    virtual void fn_80363198(int mode, const std::int32_t *values, int valueCount) = 0;
     /* The same call for vertices without texture coordinates. */
-    virtual void fn_803630C8(const PlainVertex *vertices, int vertexCount, const s32 *values,
-                             int valueCount) = 0;
+    virtual void fn_803630C8(const PlainVertex *vertices, int vertexCount,
+                             const std::int32_t *values, int valueCount) = 0;
     /* Empty in every implementation. */
-    virtual void fn_80362E78(const s32 *values, int valueCount) = 0;
+    virtual void fn_80362E78(const std::int32_t *values, int valueCount) = 0;
     /* Called by the outermost Begin and End; the RenderWare implementation saves and restores
      * render states here (names inferred). */
     virtual void OnBegin() = 0;

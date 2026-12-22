@@ -1,6 +1,7 @@
 #ifndef GAME_CSD_CTEXLIST_H
 #define GAME_CSD_CTEXLIST_H
 
+#include <cstdint>
 #include <dolphin/types.h>
 #include "Game/CSD/csdBase.h"
 #include "Game/CSD/csdRCObject.h"
@@ -27,9 +28,11 @@ class CTexList : public CBase {
     /* The next three set the texture, its filter and its addressing in the renderer (each
      * RenderWare implementation reads only the texture, the filter, or the two addressing modes;
      * the callers also pass the three words of RenderState at 0x30 and their count). */
-    virtual void fn_803637CC(int texture, const s32 *values, int valueCount) = 0;
-    virtual void fn_803636C8(int texture, int filter, const s32 *values, int valueCount) = 0;
-    virtual void fn_80363724(int addressU, int addressV, const s32 *values, int valueCount) = 0;
+    virtual void fn_803637CC(int texture, const std::int32_t *values, int valueCount) = 0;
+    virtual void fn_803636C8(int texture, int filter, const std::int32_t *values,
+                             int valueCount) = 0;
+    virtual void fn_80363724(int addressU, int addressV, const std::int32_t *values,
+                             int valueCount) = 0;
 
     /* Load with the current directory set to directory, when given (name inferred). */
     int LoadInDirectory(const void *data, u32 size, const char *directory);
