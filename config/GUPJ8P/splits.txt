@@ -6847,10 +6847,24 @@ Game/CSD/csdmNode.cpp:
 	.data       start:0x80560560 end:0x805605F8
 
 Game/CSD/csdmProject.cpp:
-	.text       start:0x8036C2E0 end:0x803702C8
-	.rodata     start:0x80513890 end:0x805139B8
-	.data       start:0x805605F8 end:0x80560660
+	.text       start:0x8036C2E0 end:0x8036FA44
+	.rodata     start:0x80513890 end:0x80513978
+	.data       start:0x805605F8 end:0x80560608
 	.bss        start:0x80586180 end:0x805861A0
+
+Game/CSD/csdmSceneList.cpp:
+	.text       start:0x8036FA44 end:0x8036FFA0
+	.rodata     start:0x80513978 end:0x805139B0
+	.data       start:0x80560608 end:0x80560610
+
+Game/CSD/csdmSceneMotionRepeat.cpp:
+	.text       start:0x8036FFA0 end:0x803700E8
+	.rodata     start:0x805139B0 end:0x805139B8
+	.data       start:0x80560610 end:0x80560638
+
+Game/CSD/csdmSceneObserver.cpp:
+	.text       start:0x803700E8 end:0x803702C8
+	.data       start:0x80560638 end:0x80560660
 
 dolphin/PPCArch.c:
 	.text       start:0x803702C8 end:0x803703DC

@@ -4,52 +4,38 @@
 #include "Game/CSD/csdm.h"
 #include <map>
 
-/* The csdmScene.cpp classes use handles from csdm.h (names and members remain working names where
- * evidence is absent; holder RTTI does not prove direct RTTI for each class). Each handle comes
- * with an owning class, as CMotionPaletteRef comes with CMotionPalette: it derives from CBase,
- * whose deleting destructor frees it through the current allocator. */
+/* The scene and the classes it is made of. The handles of a scene's parts are CResourceBase
+ * instances (csdmResourceBase.h), each with an owning class that adds CBase, whose deleting
+ * destructor frees the object through the current allocator. */
 namespace Chao {
 namespace CSD {
 
-/* The handle of one motion of a scene (the table Scene::motions points to). */
-class CSceneMotionRef {
+/* A handle of one motion of a scene (the table Scene::motions points to). The class name is
+ * inferred: one of the library's files is called csdmMotion.cpp. */
+class CMotion : public CResourceBase<Motion>, public CBase {
   public:
-    CSceneMotionRef();
-    virtual ~CSceneMotionRef();
-    virtual void Copy(const CSceneMotionRef &other);
-
-    /* Drops the reference and the motion. */
-    void Clear();
-
-    /* 0x04 */ RCPtr<unsigned char> m_ref;
-    /* 0x08 */ const Motion *m_motion;
-};
-CHECK_SIZEOF(Chao::CSD::CSceneMotionRef, 0xC);
-
-/* The scene's own handle of its motion. The class name is inferred: one of the library's files is
- * called csdmMotion.cpp. */
-class CMotion : public CSceneMotionRef, public CBase {
-  public:
-    /* A copy of another handle (the motion and its reference). */
-    explicit CMotion(const CSceneMotionRef &other);
-    /* A handle of the motion; ref counts the motion's block. */
-    CMotion(const Motion *motion, const RCPtr<unsigned char> &ref);
-    virtual ~CMotion();
-
-    /* Takes the motion and the reference that counts its block (name inferred). */
-    void Attach(const Motion *motion, const RCPtr<unsigned char> &ref);
+    CMotion(const CMotion &other) {
+        Copy(other);
+    }
+    /* ref counts the motion's block. */
+    CMotion(Motion *motion, const RCPtr<unsigned char> &ref) {
+        Attach(motion, ref);
+    }
+    virtual ~CMotion() {}
 };
 CHECK_SIZEOF(Chao::CSD::CMotion, 0xC);
 
-/* A copy of a handle of the fonts of a project. */
-class CFontCollection : public CFontListRef, public CBase {
+/* A handle of the fonts of a project. */
+class CFontCollection : public CResourceBase<FontCollection>, public CBase {
   public:
-    explicit CFontCollection(const CFontListRef &other);
-    /* The fonts of a project's file data; ref counts the block that holds them. */
-    CFontCollection(const FontCollection *fonts, const RCPtr<unsigned char> &ref) {
+    CFontCollection(const CFontCollection &other) {
+        Copy(other);
+    }
+    /* ref counts the block that holds the fonts. */
+    CFontCollection(FontCollection *fonts, const RCPtr<unsigned char> &ref) {
         Attach(fonts, ref);
     }
-    virtual ~CFontCollection();
+    virtual ~CFontCollection() {}
 };
 CHECK_SIZEOF(Chao::CSD::CFontCollection, 0xC);
 
@@ -67,30 +53,14 @@ class CScene;
 class CProject;
 class CTexList;
 
-/* The listener's list-owning base, identified by its constructor and destructor (name unknown).
- * Scene pointers are non-owning back-references. Its pure destructor has an out-of-line body. */
-class UnkSceneListenerBase_80365054 {
+/* What a scene reports to its observers (event names inferred). The first two events are the last
+ * frame at positive speed and the first frame at negative speed, the next two come before and
+ * after the update of the palette, the last two before and after drawing. The destructor takes the
+ * observer out of the scenes it observes. The scene's six callback lists hold another interface,
+ * CSceneCallback. */
+class CSceneObserver : public CObserverBase<CScene>, public CBase {
   public:
-    UnkSceneListenerBase_80365054();
-    virtual ~UnkSceneListenerBase_80365054() = 0;
-
-    void fn_80367A70(CScene *scene);
-
-  protected:
-    /* 0x04 */ std::list<CScene *> m_scenes;
-};
-CHECK_SIZEOF(Chao::CSD::UnkSceneListenerBase_80365054, 0x10);
-
-/* What a scene reports to its listeners (event names inferred from the vtables 0x8055FFB0 and
- * 0x8055FF88): six event slots and a destructor that releases the listener from
- * the scenes it listens to. Persistent listeners share one list in CSceneListenerSource; the
- * scene's six callback lists hold a separate interface. The
- * first two slots report the end boundary at positive speed and the start boundary at negative
- * speed (from CSceneMotionRepeat). The next two receive the scene before and after palette update;
- * the final two receive the scene around drawing. */
-class CSceneObserver : public UnkSceneListenerBase_80365054, public CBase {
-  public:
-    CSceneObserver();
+    CSceneObserver() {}
     virtual ~CSceneObserver();
     virtual void OnReachEnd(CScene *scene) {}
     virtual void OnReachStart(CScene *scene) {}
@@ -98,14 +68,11 @@ class CSceneObserver : public UnkSceneListenerBase_80365054, public CBase {
     virtual void fn_8036F970(CScene *scene) {}
     virtual void fn_8036F974(CScene *scene) {}
     virtual void fn_8036F978(CScene *scene) {}
-
-    /* Removes a scene back-reference without modifying that scene's listener list. */
-    void fn_8036542C(CScene *scene);
 };
 CHECK_SIZEOF(Chao::CSD::CSceneObserver, 0x10);
 
-/* What a scene does when its motion reaches the first or the last frame (names inferred from the
- * handlers; every scene starts with MOTION_REPEAT_LOOP for both). */
+/* What a scene does when its motion reaches the first or the last frame (names inferred; every
+ * scene starts with MOTION_REPEAT_LOOP for both). */
 enum MotionRepeatType {
     MOTION_REPEAT_ONCE = 0,    /* pause the scene */
     MOTION_REPEAT_LOOP = 1,    /* set both frame positions to the opposite boundary */
@@ -113,37 +80,40 @@ enum MotionRepeatType {
     MOTION_REPEAT_REMOVE = 3   /* remove the scene from its project */
 };
 
-/* The scene's reaction to the ends of its motion. */
+/* A scene's own observer, which reacts to the ends of the scene's motion. */
 class CSceneMotionRepeat : public CSceneObserver {
   public:
-    CSceneMotionRepeat();
+    CSceneMotionRepeat()
+        : m_endRepeatType(MOTION_REPEAT_LOOP), m_startRepeatType(MOTION_REPEAT_LOOP) {}
     virtual void OnReachEnd(CScene *scene);
     virtual void OnReachStart(CScene *scene);
 
-    /* Copies the two boundary actions, leaving listener connections unchanged. */
-    void fn_803676D4(const CSceneMotionRepeat &other);
+    /* Copies the two types, not the connections with subjects (names inferred; the Xbox version
+     * has both functions, the second one returning its object). */
+    void Copy(const CSceneMotionRepeat &other) {
+        m_endRepeatType = other.m_endRepeatType;
+        m_startRepeatType = other.m_startRepeatType;
+    }
+    CSceneMotionRepeat &operator=(const CSceneMotionRepeat &other) {
+        Copy(other);
+        return *this;
+    }
+
+    /* The two types (names inferred). */
+    void SetEndRepeatType(MotionRepeatType type) {
+        m_endRepeatType = type;
+    }
+    MotionRepeatType GetEndRepeatType() const {
+        return m_endRepeatType;
+    }
+    void SetStartRepeatType(MotionRepeatType type) {
+        m_startRepeatType = type;
+    }
 
     /* 0x10 */ MotionRepeatType m_endRepeatType;
     /* 0x14 */ MotionRepeatType m_startRepeatType;
 };
 CHECK_SIZEOF(Chao::CSD::CSceneMotionRepeat, 0x18);
-
-/* The scene's second base and raw listener list (class and method names inferred). The native
- * destructor releases the list; its pure virtual declaration supplies the derived destructor slot. */
-class CSceneListenerSource {
-  public:
-    CSceneListenerSource();
-    virtual ~CSceneListenerSource() = 0;
-    virtual CScene *GetSubject();
-
-    /* Invokes the selected listener member on each persistent listener. */
-    void fn_80365478(void (CSceneObserver::*event)(CScene *), CScene *scene);
-    /* Removes both sides of the non-owning listener connection. */
-    void fn_80365958(CSceneObserver *listener);
-
-    /* 0x04 */ std::list<CSceneObserver *> m_observers;
-};
-CHECK_SIZEOF(Chao::CSD::CSceneListenerSource, 0x10);
 
 /* The callback interface held by the scene's reference-counted lists
  * (class and method names inferred).
@@ -153,52 +123,63 @@ CHECK_SIZEOF(Chao::CSD::CSceneListenerSource, 0x10);
 class CSceneCallback {
   public:
     virtual bool Invoke(CScene *scene) = 0;
-    virtual ~CSceneCallback();
+    virtual ~CSceneCallback() {}
 };
 CHECK_SIZEOF(Chao::CSD::CSceneCallback, 0x4);
 
 /* Key of the node cache: the two indices copied from the node entry when creating or finding a
- * node (name inferred). The native comparator orders the signed layer, then the signed element. */
-struct SceneNodeKey {
+ * node (name inferred). */
+struct SceneNodeKey : public CBase {
     /* 0x00 */ s32 layer;
     /* 0x04 */ s32 element;
 
-    SceneNodeKey(s32 layerIndex, s32 elementIndex);
-    SceneNodeKey(const SceneNodeKey &other);
+    SceneNodeKey(s32 layerIndex, s32 elementIndex) : layer(layerIndex), element(elementIndex) {}
+    SceneNodeKey(const SceneNodeKey &other) : layer(other.layer), element(other.element) {}
+
+    /* Orders by layer, then by element. Inferred as an inline member: the map's value_compare calls
+     * std::less out of line, which GC/2.7 does only for an inline function that calls another. */
+    bool operator<(const SceneNodeKey &other) const {
+        if (layer == other.layer) {
+            return element < other.element;
+        }
+        return layer < other.layer;
+    }
 };
 CHECK_SIZEOF(Chao::CSD::SceneNodeKey, 0x8);
 
-struct SceneNodeKeyCompare {
-    bool operator()(const SceneNodeKey &left, const SceneNodeKey &right) const;
-};
-CHECK_SIZEOF(Chao::CSD::SceneNodeKeyCompare, 0x1);
-
-/* A scene: its file data (the CSceneDataRef base), a palette of runtime entries built from it and
- * the playback of one of its motions. CSceneListenerSource is its second base at 0xC; the six
+/* A scene: its file data (the CResourceBase base), a palette of runtime entries built from it and
+ * the playback of one of its motions. SubjectBase is its second base at 0xC; the six
  * callback lists and node cache are constructed separately by the native scene constructor. */
-class CScene : public CSceneDataRef, public CSceneListenerSource, public CBase {
+class CScene : public CResourceBase<Scene>,
+               public SubjectBase<CSceneObserver, CScene>,
+               public CBase {
   public:
     typedef std::list<RCPtr<CSceneCallback> > CallbackList;
-    typedef std::map<SceneNodeKey, RCPtr<CNode>, SceneNodeKeyCompare> NodeMap;
+    typedef std::map<SceneNodeKey, RCPtr<CNode> > NodeMap;
 
-    CScene();
+    CScene() : m_objects(NULL) {
+        fn_80367500();
+    }
     virtual ~CScene();
     /* other must be a CScene (inferred from the derived playback and handle fields read). */
-    virtual void Copy(const CSceneDataRef &other);
+    virtual void Copy(const CResourceBase<Scene> &other);
 
-    /* Frame update, drawing and sender conversion in their native virtual order. The update
-     * applies boundary policies before updating the palette and advancing the frame. */
+    /* Frame update, drawing and the subject its observers are told about, in the order of the
+     * vtable. The update reacts to a reached end before it updates the palette and advances the
+     * frame. */
     virtual void fn_803669B8(f32 step);
     virtual void fn_803667A4(const RCPtr<CTexList> &textures);
-    virtual CScene *GetSubject();
+    virtual CScene *GetSubject() {
+        return this;
+    }
 
     /* Initializes playback state and allocates the placement-object block when absent. */
     void fn_80367500();
     /* Attaches scene data, its project key and optional fonts (signature inferred). */
-    void fn_803648DC(const Scene *scene, const RCPtr<unsigned char> &ref, const char *key,
-                     CProject *project, const CFontListRef *fonts);
+    void fn_803648DC(Scene *scene, const RCPtr<unsigned char> &ref, const char *key,
+                     CProject *project, const CFontCollection *fonts);
     /* Replaces fonts in this scene and its cached nodes, then rebuilds with non-null fonts. */
-    void fn_80364538(const CFontListRef *fonts);
+    void fn_80364538(const CFontCollection *fonts);
     const char *fn_803674F8() const;
     f32 fn_80365424() const;
     /* Invokes the virtual update with the library's mutable default step. */
@@ -216,14 +197,26 @@ class CScene : public CSceneDataRef, public CSceneListenerSource, public CBase {
     f32 GetMotionEnd(const char *name);
     f32 GetMotionEnd(int index) const;
 
+    /* The scene's aspect ratio (name inferred; 1.3333 for data without one). */
+    f32 GetAspect() const;
+
     /* The pattern of the scene's own element, created when first needed (name inferred). */
     CMotionPattern *GetRootPattern();
 
-    /* Drops the old root, resets the 0x84 reference, then copies non-null pattern (name inferred). */
-    void SetRootPattern(const CMotionPatternRef *pattern);
+    /* Drops the old root pattern and the reference at 0x84, then copies pattern unless it is null
+     * (name inferred). */
+    void SetRootPattern(const CMotionPattern *pattern);
 
     /* Returns 1 if any layer's root palette entry has a non-null matrix.sub0, otherwise 0. */
     int fn_8036635C() const;
+
+    /* The same for one layer (name inferred; a function of its own in the Xbox version). */
+    int HasRootMatrix(const MotionPaletteLayer &layer, const LayerData &data) const {
+        if (layer.entries[data.rootIndex].matrix.sub0 != NULL) {
+            return 1;
+        }
+        return 0;
+    }
 
     /* Assigns the node reference, conditionally rebuilds its owning scene's palette, then drops
      * the standalone root pattern. */
@@ -252,8 +245,11 @@ class CScene : public CSceneDataRef, public CSceneListenerSource, public CBase {
     void SetMotion(int index);
 
     /* The frame range of the motion that is set, the frame before the last update and the frame
-     * set by SetFrame, which also becomes the previous one (names inferred). */
+     * set by SetFrame, which also becomes the previous one (names inferred). The game has no copy
+     * of the two setters, which its compiler expanded in their callers; the Xbox version has. */
+    void SetMotionStart(f32 frame);
     f32 GetMotionStart() const;
+    void SetMotionEnd(f32 frame);
     f32 GetMotionEnd() const;
     f32 GetLastFrame() const;
     void SetFrame(f32 frame);
@@ -270,6 +266,14 @@ class CScene : public CSceneDataRef, public CSceneListenerSource, public CBase {
     void Resume();
     void Pause();
 
+    /* The project the scene belongs to, or null (names inferred). */
+    CProject *GetProject() const {
+        return m_project;
+    }
+    void ClearProject() {
+        m_project = NULL;
+    }
+
     /* What happens at the two ends of the motion (names and signatures inferred). */
     void SetStartRepeatType(MotionRepeatType type);
     void SetEndRepeatType(MotionRepeatType type);
@@ -281,9 +285,8 @@ class CScene : public CSceneDataRef, public CSceneListenerSource, public CBase {
     /* 0x40 */ CallbackList m_afterUpdateCallbacks;
     /* 0x4C */ CallbackList m_beforeDrawCallbacks;
     /* 0x58 */ CallbackList m_afterDrawCallbacks;
-    /* Base-handle pointers: native Copy passes them to the owning classes' handle constructors. */
-    /* 0x64 */ CSceneMotionRef *m_motion;
-    /* 0x68 */ CFontListRef *m_fonts;
+    /* 0x64 */ CMotion *m_motion;
+    /* 0x68 */ CFontCollection *m_fonts;
     /* 0x6C */ CMotionPalette *m_palette;
     /* 0x70 */ f32 m_lastFrame;
     /* 0x74 */ f32 m_frame;

@@ -1,6 +1,6 @@
-/* Project resources and scene collections (original file name: csdmProject.cpp).
- * Definitions with established native identities follow descending original addresses;
- * deferred inlining emits the last definition first. */
+/* csdmProject.cpp (original name from the library's allocation calls): a project's file, textures
+ * and scenes. Definitions are in reverse address order (deferred inlining emits the last definition
+ * first). */
 #include <cstring>
 #include "Game/CSD/csdmProject.h"
 #include "Game/CSD/CFileSystem.h"
@@ -15,68 +15,10 @@ namespace CSD {
  * four characters of the type. */
 #define NO_TEXLIST_MESSAGE "[%c%c%c%c]を処理するテクスチャシステムが見つかりません。\n"
 
-CSceneObserver::~CSceneObserver() {
-    std::list<CScene *>::iterator scene;
-    for (scene = m_scenes.begin(); scene != m_scenes.end();) {
-        (*scene++)->fn_80365958(this);
-    }
-}
-
-void CSceneMotionRepeat::OnReachEnd(CScene *scene) {
-    switch (m_endRepeatType) {
-    case MOTION_REPEAT_ONCE:
-        scene->Pause();
-        break;
-    case MOTION_REPEAT_LOOP:
-        scene->SetFrame(scene->GetMotionStart());
-        break;
-    case MOTION_REPEAT_REVERSE:
-        scene->SetSpeed(-1.0f * scene->GetSpeed());
-        break;
-    case MOTION_REPEAT_REMOVE:
-        scene->m_project->RemoveScene(scene);
-        break;
-    }
-}
-
-void CSceneMotionRepeat::OnReachStart(CScene *scene) {
-    switch (m_startRepeatType) {
-    case MOTION_REPEAT_ONCE:
-        scene->Pause();
-        break;
-    case MOTION_REPEAT_LOOP:
-        scene->SetFrame(scene->GetMotionEnd());
-        break;
-    case MOTION_REPEAT_REVERSE:
-        scene->SetSpeed(-1.0f * scene->GetSpeed());
-        break;
-    case MOTION_REPEAT_REMOVE:
-        scene->m_project->RemoveScene(scene);
-        break;
-    }
-}
-
-void CSceneList::fn_8036F4F0(const RCPtr<CScene> &scene) {
-    m_scenes.insert(std::pair<const char *, RCPtr<CScene> >(scene->fn_803674F8(), scene));
-}
-
-RCPtr<CScene> CSceneList::fn_8036F470(const char *name) {
-    SceneMap::iterator scene;
-    scene = m_scenes.find(name);
-    if (scene != m_scenes.end()) {
-        return scene->second;
-    }
-    return RCPtr<CScene>(NULL);
-}
-
-bool SceneNameCompare::operator()(const char *const &left, const char *const &right) const {
-    return strcmp(left, right) < 0;
-}
-
 CProject::~CProject() {
     NameMap::iterator scene;
     for (scene = m_scenes.begin(); scene != m_scenes.end();) {
-        (scene++)->second.Get()->m_project = NULL;
+        (scene++)->second->ClearProject();
     }
     if (m_fonts != NULL) {
         delete m_fonts;
@@ -106,7 +48,7 @@ void CProject::fn_8036E39C() {
 int CProject::LoadFile(const char *path) {
     int result = 1;
 
-    if (m_data != NULL) {
+    if (GetData() != NULL) {
         return 0;
     }
     u32 size = GetFileSize(path);
@@ -130,12 +72,13 @@ int CProject::LoadFile(const char *path) {
         GetDirectory(savedDirectory, sizeof(savedDirectory));
 
         const char *slash = strrchr(path, '/');
+        const char *directoryEnd = slash;
         if (slash == NULL) {
-            slash = strrchr(path, '\\');
+            directoryEnd = strrchr(path, '\\');
         }
-        if (slash != NULL) {
+        if (directoryEnd != NULL) {
             char *directory = static_cast<char *>(Alloc(strlen(path) + 1, __FILE__, __LINE__));
-            int length = slash - path;
+            int length = directoryEnd - path;
 
             strncpy(directory, path, length);
             directory[length] = '\0';
@@ -164,12 +107,6 @@ int CProject::LoadFile(const char *path) {
     Attach(project, static_cast<unsigned char *>(projectPart), RCPtr<unsigned char>::FreeRelease());
     Free(file);
     return result;
-}
-
-void CFontListRef::Attach(const FontCollection *fonts, const RCPtr<unsigned char> &ref) {
-    Clear();
-    m_ref = ref;
-    m_fonts = fonts;
 }
 
 int CProject::Load(void *file, u32 size, const char *directory) {
@@ -215,7 +152,7 @@ int CProject::Load(void *file, u32 size, const char *directory) {
 }
 
 void CProject::fn_8036DAD4() {
-    if (m_data != NULL) {
+    if (GetData() != NULL) {
         fn_8036C3AC();
         fn_8036CB58();
         OrderMap::iterator scene;
@@ -226,7 +163,7 @@ void CProject::fn_8036DAD4() {
 }
 
 void CProject::Update(f32 dt) {
-    if (m_data != NULL) {
+    if (GetData() != NULL) {
         fn_8036C3AC();
         fn_8036CB58();
         OrderMap::iterator scene;
@@ -237,7 +174,7 @@ void CProject::Update(f32 dt) {
 }
 
 void CProject::Draw() {
-    if (m_data != NULL && m_texList.Get() != NULL) {
+    if (GetData() != NULL && m_texList.Get() != NULL) {
         GetRenderState().Enter();
         OrderMap::iterator scene;
         for (scene = m_drawOrder.begin(); scene != m_drawOrder.end(); ++scene) {
@@ -249,7 +186,7 @@ void CProject::Draw() {
 
 RCPtr<CScene> CProject::CreateScene(const char *name, int motion,
                                     UnkSceneCreator_8036C0C4 *creator) {
-    if (m_data == NULL) {
+    if (GetData() == NULL) {
         return RCPtr<CScene>(NULL);
     }
     RCPtr<CScene> scene = fn_8036C0C4(name, creator);
@@ -261,7 +198,7 @@ RCPtr<CScene> CProject::CreateScene(const char *name, int motion,
 
 RCPtr<CScene> CProject::fn_8036D7D4(const char *name, const char *motion,
                                     UnkSceneCreator_8036C0C4 *creator) {
-    if (m_data == NULL) {
+    if (GetData() == NULL) {
         return RCPtr<CScene>(NULL);
     }
     RCPtr<CScene> scene = fn_8036C0C4(name, creator);
@@ -291,25 +228,23 @@ RCPtr<CScene> CProject::GetScene(const char *name) {
 }
 
 RCPtr<CSceneList> CProject::fn_8036D598(UnkSceneCreator_8036C0C4 *creator) {
-    if (m_data == NULL) {
+    if (GetData() == NULL) {
         return RCPtr<CSceneList>(NULL);
     }
     RCPtr<CSceneList> scenes(CSD_NEW CSceneList, RCPtr<CSceneList>::DeleteRelease());
-    fn_8036D238(m_data->root, scenes, creator);
+    fn_8036D238(GetData()->root, scenes, creator);
     return scenes;
 }
 
-CSceneList::CSceneList() {}
-
 RCPtr<CSceneList> CProject::fn_8036D2FC(const char *name, UnkSceneCreator_8036C0C4 *creator) {
-    if (m_data == NULL) {
+    if (GetData() == NULL) {
         return RCPtr<CSceneList>(NULL);
     }
     SceneFolder *folder;
     if (strchr(name, '/') != NULL) {
-        folder = GetFolderByPath(name, m_data);
+        folder = GetFolderByPath(name, GetData());
     } else {
-        folder = GetFolderByName(name, m_data);
+        folder = GetFolderByName(name, GetData());
     }
     if (folder == NULL) {
         return RCPtr<CSceneList>(NULL);
@@ -330,7 +265,7 @@ void CProject::fn_8036D238(SceneFolder *folder, const RCPtr<CSceneList> &scenes,
     }
 }
 
-void CProject::fn_8036D1B0(const Scene *data, const char *name, const RCPtr<CSceneList> &scenes,
+void CProject::fn_8036D1B0(Scene *data, const char *name, const RCPtr<CSceneList> &scenes,
                            UnkSceneCreator_8036C0C4 *creator) {
     RCPtr<CScene> scene = fn_8036BCAC(data, name, scenes, creator);
     scene->SetMotion(0);
@@ -342,9 +277,9 @@ void CProject::fn_8036D0BC(const RCPtr<CScene> &scene) {
 }
 
 void CProject::fn_8036D054(const RCPtr<CScene> &scene) {
-    if (scene.Get()->m_project != NULL) {
+    if (scene->GetProject()) {
         fn_8036CE94(scene);
-        scene.Get()->m_project = NULL;
+        scene->ClearProject();
         fn_8036CDB0(scene);
     }
 }
@@ -398,7 +333,7 @@ void CProject::fn_8036CB58() {
     m_orderChanges.clear();
 }
 
-void CProject::fn_8036C8E0(const OrderChangeList::iterator &change) {
+void CProject::fn_8036C8E0(OrderChangeList::iterator &change) {
     std::pair<OrderMap::iterator, OrderMap::iterator> range =
         m_drawOrder.equal_range(change->second);
     RCPtr<CScene> scene;
@@ -422,7 +357,7 @@ RCPtr<CTexList> CProject::GetTexList() const {
     return m_texList;
 }
 
-void CProject::SetFonts(const CFontListRef *fonts) {
+void CProject::SetFonts(const CFontCollection *fonts) {
     if (m_fonts != NULL) {
         delete m_fonts;
         m_fonts = NULL;
@@ -450,15 +385,15 @@ void CProject::RemoveAllScenes() {
 }
 
 RCPtr<CScene> CProject::fn_8036C0C4(const char *name, UnkSceneCreator_8036C0C4 *creator) {
-    if (m_data == NULL) {
+    if (GetData() == NULL) {
         return RCPtr<CScene>(NULL);
     }
     const char *key = NULL;
-    const Scene *data;
+    Scene *data;
     if (strchr(name, '/') != NULL) {
-        data = GetSceneByPath(name, m_data, &key);
+        data = GetSceneByPath(name, GetData(), &key);
     } else {
-        data = GetSceneByName(name, m_data, &key);
+        data = GetSceneByName(name, GetData(), &key);
     }
     if (data == NULL) {
         return RCPtr<CScene>(NULL);
@@ -474,12 +409,7 @@ RCPtr<CScene> CProject::fn_8036C0C4(const char *name, UnkSceneCreator_8036C0C4 *
     return scene;
 }
 
-CScene::CScene() : m_objects(NULL) {
-    fn_80367500();
-}
-
-RCPtr<CScene> CProject::fn_8036BCAC(const Scene *data, const char *name,
-                                    const RCPtr<CSceneList> &scenes,
+RCPtr<CScene> CProject::fn_8036BCAC(Scene *data, const char *name, const RCPtr<CSceneList> &scenes,
                                     UnkSceneCreator_8036C0C4 *creator) {
     RCPtr<CScene> scene(NULL);
     if (creator != NULL) {

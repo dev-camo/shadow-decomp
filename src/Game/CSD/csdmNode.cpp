@@ -10,42 +10,14 @@
 namespace Chao {
 namespace CSD {
 
-void CNodeObserver::fn_8036B9FC(CNode *node) {
-    m_nodes.remove(node);
-}
-
-void CElementDataRef::Copy(const CElementDataRef &other) {
-    m_ref = other.m_ref;
-    m_element = other.m_element;
-}
-
-CNodeListenerSource::~CNodeListenerSource() {}
-
-CElementDataRef::CElementDataRef() {
-    Clear();
-}
-
-CNodeListenerSource::CNodeListenerSource() {}
-
-void CElementDataRef::Clear() {
-    m_ref.Reset(NULL);
-    m_element = NULL;
-}
-
-void CElementDataRef::Attach(Node *element, const RCPtr<unsigned char> &ref) {
-    Clear();
-    m_ref = ref;
-    m_element = element;
-}
-
 CNode::CNode(Node *element, const RCPtr<unsigned char> &ref, CMotionPalette *palette,
-             const UnkNodeEntry_80366640 &elementRef, CScene *scene, const CFontListRef *fonts)
+             const UnkNodeEntry_80366640 &elementRef, CScene *scene, const CFontCollection *fonts)
     : m_fonts(NULL) {
     Attach(element, ref);
     m_objects = static_cast<NodeObjects *>(Alloc(sizeof(NodeObjects), __FILE__, __LINE__));
     m_pattern = palette->GetPattern(&m_objects->pattern, elementRef);
-    m_pattern->m_aspect = scene->GetAspect();
-    m_pattern->m_node = this;
+    m_pattern->SetAspect(scene->GetAspect());
+    m_pattern->SetNode(this);
     field_0x30 = elementRef.name;
     m_scene = scene;
     if (fonts != NULL) {
@@ -53,12 +25,8 @@ CNode::CNode(Node *element, const RCPtr<unsigned char> &ref, CMotionPalette *pal
     }
 }
 
-CElementDataRef::~CElementDataRef() {
-    m_element = NULL;
-}
-
 CNode::~CNode() {
-    fn_8036AAC8(&CNodeObserver::fn_8036B9FC, GetSubject());
+    Notify(&CNodeObserver::OnSubjectDestroyed, GetSubject());
     m_observers.clear();
     if (m_pattern != NULL) {
         m_pattern->~CMotionPattern();
@@ -72,15 +40,14 @@ CNode::~CNode() {
 }
 
 void CNode::fn_8036AEE0(u32 value) {
-    m_element->field_0x8 = value;
+    GetData()->field_0x8 = value;
 }
 
 Vector2 CNode::GetTranslation() const {
-    const Vector2 &translation = m_pattern->GetTranslation();
-    Vector2 screen = translation;
+    Vector2 translation = GetEntryTranslation();
 
-    ToScreenA(&screen.x, &screen.y);
-    return screen;
+    ToScreenA(&translation.x, &translation.y);
+    return translation;
 }
 
 void CNode::SetTranslation(const Vector2 &translation) {
@@ -89,11 +56,11 @@ void CNode::SetTranslation(const Vector2 &translation) {
 
 void CNode::SetTranslation(f32 x, f32 y) {
     FromScreenA(&x, &y);
-    m_pattern->SetTranslation(x, y);
+    SetEntryTranslation(x, y);
 }
 
 ChannelValue CNode::GetInitialValue(int channel) const {
-    const Node *element = m_element;
+    const Node *element = GetData();
 
     if (element->channelMask == GetFullChannelMask()) {
         return element->channelValues[channel];
@@ -105,37 +72,39 @@ s32 CNode::GetHidden() const {
     return m_pattern->GetHidden();
 }
 
-/* Matching workaround: the original keeps five global setter bodies, with no calls to
- * them from this object, and expands them in the channel switch. Scoped automatic
- * inlining preserves those bodies; explicit inline drops them. Unit-wide automatic
- * inlining grows SetTranslation(const Vector2 &) from 40 to 84 bytes. Revisit with
- * the original inline settings. */
-#pragma auto_inline on
 void CNode::SetHidden(s32 hidden) {
     m_pattern->SetHidden(hidden);
 }
-#pragma auto_inline reset
 
 f32 CNode::GetRotation() const {
     return m_pattern->GetRotation();
 }
 
+void CNode::SetRotation(f32 rotation) {
+    m_pattern->SetRotation(rotation);
+}
+
 /* A pattern index without blending: the packed value (Animation.h) has the index as both its
  * first and its second pattern. */
 void CNode::SetPattern(int pattern) {
-    m_pattern->SetPattern(PackPatternBlend(pattern, pattern, 0.0f));
+    SetPattern(pattern, pattern, 0.0f);
+}
+
+void CNode::GetPattern(int *pattern, int *nextPattern, f32 *blend) const {
+    UnpackPatternBlend(pattern, nextPattern, blend, m_pattern->GetPattern());
+}
+
+void CNode::SetPattern(int pattern, int nextPattern, f32 blend) {
+    m_pattern->SetPattern(PackPatternBlend(pattern, nextPattern, blend));
 }
 
 u32 CNode::GetTint() const {
     return m_pattern->GetTint();
 }
 
-// Matching workaround: as for SetHidden
-#pragma auto_inline on
 void CNode::SetTint(const u32 &tint) {
     m_pattern->SetTint(tint);
 }
-#pragma auto_inline reset
 
 void CNode::ClearTint() {
     m_pattern->ClearTint();
@@ -145,12 +114,9 @@ u32 CNode::GetColor(int corner) const {
     return m_pattern->GetColor(corner);
 }
 
-// Matching workaround: as for SetHidden
-#pragma auto_inline on
 void CNode::SetColor(int corner, const u32 &color) {
     m_pattern->SetColor(corner, color);
 }
-#pragma auto_inline reset
 
 void CNode::ClearColor(int corner) {
     m_pattern->ClearColor(corner);
@@ -160,16 +126,12 @@ s32 CNode::GetValue(int index) const {
     return m_pattern->GetValue(index);
 }
 
-void CNodeListenerSource::fn_8036AAC8(void (CNodeObserver::*event)(CNode *), CNode *node) {
-    std::list<CNodeObserver *>::iterator listener;
-
-    for (listener = m_observers.begin(); listener != m_observers.end(); ++listener) {
-        ((*listener)->*event)(node);
-    }
+void CNode::SetValue(int index, s32 value) {
+    m_pattern->SetValue(index, value);
 }
 
 void CNode::fn_8036A954() {
-    fn_8036AAC8(&CNodeObserver::fn_0xC, this);
+    Notify(&CNodeObserver::fn_0xC, this);
     for (CallbackList::iterator callback = m_callbacks.begin(); callback != m_callbacks.end();) {
         if (!(*callback)->Invoke(this)) {
             callback = m_callbacks.erase(callback);
@@ -179,7 +141,7 @@ void CNode::fn_8036A954() {
     }
 }
 
-void CNode::SetFonts(const CFontListRef *fonts) {
+void CNode::SetFonts(const CFontCollection *fonts) {
     if (m_fonts != NULL) {
         m_fonts->~CFontCollection();
         m_fonts = NULL;
@@ -211,7 +173,7 @@ void CNode::fn_8036A44C(ChannelMap::iterator &node) {
         SetTranslateY(node->second->GetTranslateY());
         break;
     case CHANNEL_ROTATION:
-        m_pattern->SetRotation(node->second->GetRotation());
+        SetRotation(node->second->GetRotation());
         break;
     case CHANNEL_SCALE_X:
         SetScaleX(node->second->GetScaleX());
@@ -224,8 +186,8 @@ void CNode::fn_8036A44C(ChannelMap::iterator &node) {
         int second;
         f32 blend;
 
-        UnpackPatternBlend(&first, &second, &blend, node->second->m_pattern->GetPattern());
-        m_pattern->SetPattern(PackPatternBlend(first, second, blend));
+        node->second->GetPattern(&first, &second, &blend);
+        SetPattern(first, second, blend);
         break;
     }
     case CHANNEL_TINT:
@@ -244,23 +206,22 @@ void CNode::fn_8036A44C(ChannelMap::iterator &node) {
         SetColor(3, node->second->GetColor(3));
         break;
     case CHANNEL_FIELD_0x30:
-        m_pattern->SetValue(0, node->second->GetValue(0));
+        SetValue(0, node->second->GetValue(0));
         break;
     case CHANNEL_FIELD_0x30 + 1:
-        m_pattern->SetValue(1, node->second->GetValue(1));
+        SetValue(1, node->second->GetValue(1));
         break;
     case CHANNEL_FIELD_0x30 + 2:
-        m_pattern->SetValue(2, node->second->GetValue(2));
+        SetValue(2, node->second->GetValue(2));
         break;
     }
 }
 
 f32 CNode::GetTranslateX() const {
-    const Vector2 &translation = m_pattern->GetTranslation();
-    Vector2 screen = translation;
+    Vector2 translation = GetEntryTranslation();
 
-    ToScreenA(&screen.x, &screen.y);
-    return screen.x;
+    ToScreenA(&translation.x, &translation.y);
+    return translation.x;
 }
 
 /* The single-axis setters convert a coordinate pair (FromScreenA) whose other coordinate is
@@ -270,15 +231,14 @@ void CNode::SetTranslateX(f32 value) {
     f32 y = 0.0f;
 
     FromScreenA(&x, &y);
-    m_pattern->SetTranslateX(x);
+    SetEntryTranslateX(x);
 }
 
 f32 CNode::GetTranslateY() const {
-    const Vector2 &translation = m_pattern->GetTranslation();
-    Vector2 screen = translation;
+    Vector2 translation = GetEntryTranslation();
 
-    ToScreenA(&screen.x, &screen.y);
-    return screen.y;
+    ToScreenA(&translation.x, &translation.y);
+    return translation.y;
 }
 
 void CNode::SetTranslateY(f32 value) {
@@ -286,54 +246,38 @@ void CNode::SetTranslateY(f32 value) {
     f32 y = value;
 
     FromScreenA(&x, &y);
-    m_pattern->SetTranslateY(y);
+    SetEntryTranslateY(y);
 }
 
 f32 CNode::GetScaleX() const {
     return m_pattern->GetScale().x;
 }
 
-// Matching workaround: as for SetHidden
-#pragma auto_inline on
 void CNode::SetScaleX(f32 scaleX) {
     m_pattern->SetScaleX(scaleX);
 }
-#pragma auto_inline reset
 
 f32 CNode::GetScaleY() const {
     return m_pattern->GetScale().y;
 }
 
-// Matching workaround: as for SetHidden
-#pragma auto_inline on
 void CNode::SetScaleY(f32 scaleY) {
     m_pattern->SetScaleY(scaleY);
 }
-#pragma auto_inline reset
 
 void CNode::fn_8036A20C() {
-    u32 flags = m_element->flags;
+    u32 flags = GetData()->flags;
 
-    m_element->flags = flags & ~ELEMENT_SCALE_MASK;
-    m_scene->RebuildPalette();
-    m_element->flags = flags;
+    GetData()->flags = flags & ~ELEMENT_SCALE_MASK;
+    GetScene()->RebuildPalette();
+    GetData()->flags = flags;
 
-    MotionPattern *entry = m_pattern->m_entry;
+    MotionPattern *entry = m_pattern->GetData();
 
     entry->flags &= ~ENTRY_TRANSFORM_SET;
     entry->flags &= ~ENTRY_ALL_CHANNELS_SET;
     MarkEntryDirty(entry);
 }
 
-CNode *CNode::GetSubject() {
-    return this;
-}
-
 } // namespace CSD
 } // namespace Chao
-
-/* Matching workaround: enable automatic inlining for the deferred templates. The tree cleanup
- * at USA (GUPE8P) 0x8036BA28 expands one recursive level (252 bytes, 112 without it). Enabling
- * it for the whole file grows SetTranslation(const Vector2 &) from 40 to 84 bytes.
- * Revisit when the original MSL settings are known. */
-#pragma auto_inline on

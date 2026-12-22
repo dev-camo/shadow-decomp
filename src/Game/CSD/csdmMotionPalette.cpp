@@ -15,53 +15,35 @@ static void ReleasePaletteBlock(unsigned char *block) {
     }
 }
 
-void CMotionPaletteRef::Clear() {
-    m_ref.Reset(NULL);
-    m_palette = NULL;
-}
-
-CMotionPaletteRef::CMotionPaletteRef() {
-    Clear();
-}
-
 CMotionPalette::CMotionPalette(const Scene *scene, const FontCollection *fonts) {
-    m_palette = static_cast<MotionPalette *>(Alloc(GetPaletteSize(scene), __FILE__, __LINE__));
-    m_ref.Reset(reinterpret_cast<unsigned char *>(m_palette), ReleasePaletteBlock);
-    InitPalette(m_palette, scene, fonts);
+    m_data = static_cast<MotionPalette *>(Alloc(GetPaletteSize(scene), __FILE__, __LINE__));
+    m_ref.Reset(reinterpret_cast<unsigned char *>(m_data),
+                RCPtr<unsigned char>::FunctionRelease(ReleasePaletteBlock));
+    InitPalette(m_data, scene, fonts);
 }
 
-void CMotionPattern::Attach(MotionPattern *entry, const RCPtr<unsigned char> &ref) {
-    Clear();
-    m_ref = ref;
-    m_entry = entry;
+CMotionPattern *CMotionPalette::GetPattern(void *memory, const UnkNodeEntry_80366640 &element) {
+    MotionPattern *entry = &m_data->layers[element.layer].entries[element.element];
+
+    return ::new (memory) CMotionPattern(entry, m_ref);
 }
 
-CMotionPattern::CMotionPattern(MotionPattern *entry, const RCPtr<unsigned char> &ref) {
-    Attach(entry, ref);
-}
-
-CMotionPattern *CMotionPalette::GetPattern(CMotionPattern *result,
-                                           const UnkNodeEntry_80366640 &element) {
-    MotionPattern *entry = &m_palette->layers[element.layer].entries[element.element];
-
-    return ::new (result) CMotionPattern(entry, m_ref);
-}
-
-void CMotionPalette::Rebuild(const CSceneDataRef &scene, const CFontListRef &fonts) {
-    MotionPalette *palette = m_palette;
+void CMotionPalette::Rebuild(const CResourceBase<Scene> &scene,
+                             const CResourceBase<FontCollection> &fonts) {
+    MotionPalette *palette = GetData();
 
     if (palette->matrixPool != NULL) {
         Free(palette->matrixPool);
         palette->matrixPool = NULL;
     }
 
-    int matrixCount = CountPaletteMatrices(palette, scene.m_scene);
+    int matrixCount = CountPaletteMatrices(palette, scene.GetData());
     if (matrixCount > 0) {
         palette->matrixPool = static_cast<MatrixValue *>(
             Alloc(matrixCount * sizeof(MatrixValue), __FILE__, __LINE__));
     }
     SetMatrixPool(palette->matrixPool, matrixCount);
-    BuildPalette(palette, scene.m_scene, fonts.m_fonts);
+    BuildPalette(palette, scene.GetData(), fonts.GetData());
     ClearMatrixPool();
 }
 
