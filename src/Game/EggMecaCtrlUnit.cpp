@@ -280,8 +280,9 @@ bool EggMecaCtrlUnit_FixLookCharCamera::fn_80291514() {
                         field_0x8 = 60.0f + m_eggMecaParam->m_params.field_0xF8;
                         fixLook->field_0xAC = field_0x8;
                     } else if (250.0f < distance) {
-                        field_0x8 = 60.0f * ((distance - 250.0f) / 100.0f) +
-                                    m_eggMecaParam->m_params.field_0xF8;
+                        float ratio = distance - 250.0f;
+                        ratio /= 100.0f;
+                        field_0x8 = 60.0f * ratio + m_eggMecaParam->m_params.field_0xF8;
                         fixLook->field_0xAC = field_0x8;
                     }
                 }
@@ -320,8 +321,9 @@ bool EggMecaCtrlUnit_FixLookCharCamera::fn_80291514() {
                     field_0xC = 12.0f + m_eggMecaParam->m_params.field_0xFC;
                     fixLook->field_0xB0 = field_0xC;
                 } else {
-                    field_0xC = 12.0f * (1.0f - (distance - 225.0f) / 25.0f) +
-                                m_eggMecaParam->m_params.field_0xFC;
+                    float ratio = distance - 225.0f;
+                    ratio /= 25.0f;
+                    field_0xC = 12.0f * (1.0f - ratio) + m_eggMecaParam->m_params.field_0xFC;
                     fixLook->field_0xB0 = field_0xC;
                 }
             }
@@ -810,20 +812,22 @@ bool EggMecaCtrlUnit_IronBall::fn_802A3490(const Vector3 *start, const Vector3 *
     velocity->y = std::sqrt(2.0f * gravity * (apex - start->y));
     float root0;
     float root1;
+    float time;
     if (fn_8003B7AC(&root0, &root1, 0.5f * -gravity, velocity->y, -(target->y - start->y))) {
-        float time = root0 > root1 ? root0 : root1;
-        if (time == 0.0f) {
-            return false;
-        }
-        Vector2 targetXZ(target->x, target->z);
-        Vector2 startXZ(start->x, start->z);
-        Vector2 distance = Vector2::Difference(startXZ, targetXZ);
-        float speed = distance.Length() / time;
-        fn_801F8040(&velocity->x, &velocity->z,
-                    std::atan2(start->x - target->x, start->z - target->z), -speed);
-        return true;
+        time = root0 > root1 ? root0 : root1;
+    } else {
+        return false;
     }
-    return false;
+    if (time == 0.0f) {
+        return false;
+    }
+    /* The copy of the difference is what the original measures (spelling inferred): it copies the
+     * result of the subtraction to another temporary first (USA (GUPE8P) 0x802A3570). */
+    float speed =
+        Vector2(Vector2(start->x, start->z) - Vector2(target->x, target->z)).Length() / time;
+    fn_801F8040(&velocity->x, &velocity->z, std::atan2(start->x - target->x, start->z - target->z),
+                -speed);
+    return true;
 }
 
 EggMecaCtrlUnit_Laser::EggMecaCtrlUnit_Laser(EggMecaVarParam *param, int index)
@@ -901,7 +905,7 @@ UnkRotation3 EggMecaCtrlUnit_Laser::fn_802A3070() {
 }
 
 /* Places the hit effect at the beam's end. */
-void EggMecaCtrlUnit_Laser::fn_802A3018(boost::shared_ptr<EffectElement> effect) {
+void EggMecaCtrlUnit_Laser::fn_802A3018(boost::shared_ptr<EffectElement> effect, bool started) {
     if (effect) {
         fn_80425E4C(effect.get(), m_end);
         effect->SetTimeScaleSource(&lbl_8057D6A0.field_0xC.field_0x18);
@@ -951,8 +955,7 @@ void EggMecaCtrlUnit_Laser::fn_802A2830(bool attack) {
         delete hits;
     }
 
-    Vector3 beam(m_origin - m_end);
-    m_length = beam.Length() / m_eggMecaParam->m_params.field_0x94;
+    m_length = Vector3(m_origin - m_end).Length() / m_eggMecaParam->m_params.field_0x94;
     if (!m_started) {
         m_previousEnd = m_end;
         m_started = 1;
@@ -961,25 +964,25 @@ void EggMecaCtrlUnit_Laser::fn_802A2830(bool attack) {
                 boost::shared_ptr<EffectLaunchInfo>(m_eggMecaParam->field_0x6C), 0x17);
             if (blocked) {
                 boost::shared_ptr<EffectElement> effect(m_hitEffect.lock());
-                fn_802A3018(effect);
+                fn_802A3018(effect, false);
             }
         }
     } else if (attack) {
         if (blocked) {
             boost::shared_ptr<EffectElement> effect(m_hitEffect.lock());
-            fn_802A3018(effect);
+            fn_802A3018(effect, true);
         }
         UnkSphere_80021C04 sphere(&m_previousEnd, m_eggMecaParam->m_params.field_0x90);
         Vector3 motion(m_previousEnd - m_end);
-        CollisionResultList *sweepHits = fn_80021934(world, &sphere, &motion, 2, 6, 0, 0, 0, false);
-        if (sweepHits != 0) {
+        hits = fn_80021934(world, &sphere, &motion, 2, 6, 0, 0, 0, false);
+        if (hits != 0) {
             boost::shared_ptr<CharaColliAttack> sweepAttack(new CharaColliAttack);
             sweepAttack->fn_80054DD0(
                 4, m_eggMecaParam->m_params.field_0xA0, 1,
                 AttackCallback(boost::bind(&EggMecaCtrlUnit_Laser::fn_802A2114, this, _1)),
                 AttackCallback(boost::bind(&EggMecaCtrlUnit_Laser::fn_802A2110, this, _1)));
-            fn_800C4190(WorldSingleton::Instance(), sweepAttack, sweepHits, 0);
-            delete sweepHits;
+            fn_800C4190(WorldSingleton::Instance(), sweepAttack, hits, 0);
+            delete hits;
         }
     }
 }
@@ -1446,17 +1449,10 @@ bool EggMecaCtrlUnit_DispGuideCircle::Update(float arg) {
     return false;
 }
 
-//! @bug The virtual base is given m_eggMecaParam before it is set. The read never happens:
-//! EggMecaCtrlUnit is abstract, so the most derived unit always constructs BossCtrlUnit itself.
-EggMecaCtrlUnit::EggMecaCtrlUnit(EggMecaVarParam *param)
-    : BossCtrlUnit(m_eggMecaParam), m_eggMecaParam(param) {}
-
 EggMecaCtrlUnit_AdjustCircleArea::EggMecaCtrlUnit_AdjustCircleArea(EggMecaVarParam *param)
     : BossCtrlUnit(param), EggMecaCtrlUnit(param) {
     field_0x4 = 2;
 }
-
-EggMecaCtrlUnit::~EggMecaCtrlUnit() {}
 
 EggMecaCtrlUnit_AdjustCircleArea::~EggMecaCtrlUnit_AdjustCircleArea() {}
 
