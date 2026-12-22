@@ -132,7 +132,7 @@ const int lbl_804C62C4[4] = {0, 7, 17, 33};
 
 const char *EggPawn::s_name = "EggPawn";
 
-EggPawnBase::EggPawnBase() : EnemyWalker(12), field_0x2E0(0) {
+EggPawnBase::EggPawnBase() : EnemyWalker(ENEMY_EGG_PAWN), field_0x2E0(0) {
     m_enemy = this;
     fn_8019B4BC(&lbl_805F4F40);
     field_0x270 = false;
@@ -194,7 +194,7 @@ void EggPawnBase::fn_8019B360(UnkGadgetOwner_800C9CD0 *owner) {
 
 void EggPawnBase::fn_801919C0() {
     UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();
-    int key = Enemy::field_0x24;
+    int key = m_resourceKey;
     unsigned int resourceId = resources->GetPackId(key, 5);
     u32 resourceValue = resources->GetMotionId(key, 7);
     EnemyDispCommon::field_0x14 =
@@ -521,11 +521,11 @@ EggPawn::~EggPawn() {}
 
 extern "C" void fn_8017BA5C() {
     UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();
-    resources->Register(19, new ResourceOneFile("enemy/EggPawnData.one", false));
+    resources->Register(RESOURCE_EGG_PAWN, new ResourceOneFile("enemy/EggPawnData.one", false));
 }
 
 extern "C" void fn_8017BA34() {
-    UnkResourceManager_800122D4::Instance()->Remove(19);
+    UnkResourceManager_800122D4::Instance()->Remove(RESOURCE_EGG_PAWN);
 }
 
 void EggPawn::Create(UnkGadgetOwner_800C9CD0 *owner) {

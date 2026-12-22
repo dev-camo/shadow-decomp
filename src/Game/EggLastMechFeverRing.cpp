@@ -200,8 +200,8 @@ void EggLastMechFeverRingGenerator::ThrowRing() {
 
     fn_8040C148(&matrix, &lbl_805E0720);
 
-    RpClump *clump =
-        static_cast<RpClump *>(UnkResourceManager_800122D4::Instance()->GetData(0, 0x7C));
+    RpClump *clump = static_cast<RpClump *>(
+        UnkResourceManager_800122D4::Instance()->GetData(RESOURCE_COMMON_GADGET, 0x7C));
 
     fn_8040B6F8(&matrix);
     fn_8040B848(&matrix, DegreesToRadians(360.0f * fn_8040EE90()));

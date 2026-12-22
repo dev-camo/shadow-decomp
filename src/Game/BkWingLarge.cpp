@@ -99,7 +99,8 @@ static AttackObjectParams lbl_80580C40(5.0f, 0, 2, 6, 1.0f, 4, 0x40, 6, lbl_8058
 BkWingLargeAirCutter *fn_80190EC8(const Fn8040Vector3 &position, const UnkRotation3 &rotation) {
     lbl_80580C40.field_0x20 = position;
     lbl_80580C40.field_0x2C = rotation;
-    lbl_80580C40.field_0x4 = UnkResourceManager_800122D4::Instance()->GetData(13, 7);
+    lbl_80580C40.field_0x4 =
+        UnkResourceManager_800122D4::Instance()->GetData(RESOURCE_BK_WING_LARGE, 7);
 
     /* Sets 0x100000 in every record's flags (meaning unknown). */
     UnkCollisionRecord_80190EC8 *record =
@@ -171,7 +172,7 @@ int BkWingLargeAirCutter::fn_80198DD8() {
     return hit;
 }
 
-BkWingLargeBase::BkWingLargeBase() : FlyerCommonBase(6) {
+BkWingLargeBase::BkWingLargeBase() : FlyerCommonBase(ENEMY_BK_WING_LARGE) {
     m_enemy = this;
     fn_8019B4BC(&lbl_805F5310);
     m_status->fn_8017B788(0);
@@ -193,7 +194,7 @@ int BkWingLargeBase::fn_80191A58() {
 
 void BkWingLargeBase::fn_801919C0() {
     UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();
-    int key = Enemy::field_0x24;
+    int key = m_resourceKey;
     unsigned int resourceId = resources->GetPackId(key, 5);
     u32 resourceValue = resources->GetMotionId(key, 8);
     int alternate = ((m_setData.field_0x38 >> 4) & 0xF) ? 1 : 0;
@@ -302,11 +303,12 @@ BkWingLarge::~BkWingLarge() {
 
 extern "C" void fn_8018FCBC() {
     UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();
-    resources->Register(13, new ResourceOneFile("enemy/BkWingLargeData.one", false));
+    resources->Register(RESOURCE_BK_WING_LARGE,
+                        new ResourceOneFile("enemy/BkWingLargeData.one", false));
 }
 
 extern "C" void fn_8018FC94() {
-    UnkResourceManager_800122D4::Instance()->Remove(13);
+    UnkResourceManager_800122D4::Instance()->Remove(RESOURCE_BK_WING_LARGE);
 }
 
 void BkWingLarge::Create(UnkGadgetOwner_800C9CD0 *owner) {

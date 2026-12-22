@@ -49,7 +49,7 @@ Stick::Stick(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(parent, owne
     m_loadedModel = m_params.model;
     m_model = fn_8015F800(1, "STICK.BIN");
     m_resource = static_cast<UnkResource_80012700 *>(
-        UnkResourceManager_800122D4::Instance()->GetData(1, "STICK.BIN"));
+        UnkResourceManager_800122D4::Instance()->GetData(RESOURCE_STAGE_GADGET, "STICK.BIN"));
     if (!GadgetBuilder::fn_80208BB8(m_resource, m_params.model)) {
         fn_8015A794(this);
         m_flags |= 1;
@@ -292,8 +292,9 @@ void Stick::StartCrashEffect() {
         const UnkCrashEntry_802086C0 *entry = m_crashInfo->fn_802086C0();
 
         if (entry != 0) {
-            RpClump *clump = static_cast<RpClump *>(
-                UnkResourceManager_800122D4::Instance()->GetData(1, entry->fileName));
+            RpClump *clump =
+                static_cast<RpClump *>(UnkResourceManager_800122D4::Instance()->GetData(
+                    RESOURCE_STAGE_GADGET, entry->fileName));
 
             if (clump != 0) {
                 UnkEffectParams_8015F0B8 parameters(m_charInfo, 0);

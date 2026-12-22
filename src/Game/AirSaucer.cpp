@@ -453,10 +453,10 @@ void AirSaucer::fn_801B6208(const Unk801A35ACParameters *parameters) {
 void AirSaucer::fn_801B12EC() {
     UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();
 
-    void *collision = resources->GetData(3, 0x51);
+    void *collision = resources->GetData(RESOURCE_VEHICLE, 0x51);
 
     fn_801B641C(collision);
-    fn_801B64B8(resources->GetData(3, 0x52));
+    fn_801B64B8(resources->GetData(RESOURCE_VEHICLE, 0x52));
     field_0xD0.fn_801B4CF4();
     field_0xD0.fn_801B4D60();
 }

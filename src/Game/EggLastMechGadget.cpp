@@ -23,10 +23,10 @@ GadgetTypeInfo lbl_8055A7F8 = {
 /* The load hook addresses this array directly. A pointer would require another load. */
 static const char s_dataFile[] = "enemy/boss/EggLastMechData.one";
 
-/* The gadget's load hook: registers the boss's data file under kResourceKey and calls
+/* The gadget's load hook: registers the boss's data file under RESOURCE_BOSS and calls
  * fn_8032D9B8. */
 extern "C" void fn_802FDF30(void) {
-    UnkResourceManager_800122D4::Instance()->Register(EggLastMech::kResourceKey,
+    UnkResourceManager_800122D4::Instance()->Register(RESOURCE_BOSS,
                                                       new ResourceOneFile(s_dataFile, false));
     fn_8032D9B8();
 }
@@ -34,7 +34,7 @@ extern "C" void fn_802FDF30(void) {
 /* The gadget's unload hook. */
 extern "C" void fn_802FDF04(void) {
     fn_8032D970();
-    UnkResourceManager_800122D4::Instance()->Remove(EggLastMech::kResourceKey);
+    UnkResourceManager_800122D4::Instance()->Remove(RESOURCE_BOSS);
 }
 
 namespace EggLastMech {

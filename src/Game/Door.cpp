@@ -53,7 +53,7 @@ void SetDoor::Init() {
     ReadOwner(m_owner);
 
     m_resource = static_cast<UnkResource_80012700 *>(
-        UnkResourceManager_800122D4::Instance()->GetData(1, "DOOR.BIN"));
+        UnkResourceManager_800122D4::Instance()->GetData(RESOURCE_STAGE_GADGET, "DOOR.BIN"));
     m_modelIndex = m_params.model;
     m_model = fn_8015F800(1, "DOOR.BIN");
     m_model->fn_80162A68(m_modelIndex, 1);
@@ -412,15 +412,16 @@ void SetMorphDoor::Init() {
     ReadOwner(m_owner);
 
     m_resource = static_cast<UnkResource_80012700 *>(
-        UnkResourceManager_800122D4::Instance()->GetData(1, "MORPHDOOR.BIN"));
+        UnkResourceManager_800122D4::Instance()->GetData(RESOURCE_STAGE_GADGET, "MORPHDOOR.BIN"));
     m_modelIndex = m_params.model;
 
     /* fn_80037A80 hands the .DMA resource to each atomic of the clump. The resource loader returns
      * the clump of the .DFF file as an opaque pointer (type inferred from its uses). */
-    m_clump =
-        static_cast<RpClump *>(UnkResourceManager_800122D4::Instance()->GetData(1, m_clumpFile));
+    m_clump = static_cast<RpClump *>(
+        UnkResourceManager_800122D4::Instance()->GetData(RESOURCE_STAGE_GADGET, m_clumpFile));
 
-    void *dmaResource = UnkResourceManager_800122D4::Instance()->GetData(1, m_dmaFile);
+    void *dmaResource =
+        UnkResourceManager_800122D4::Instance()->GetData(RESOURCE_STAGE_GADGET, m_dmaFile);
 
     fn_80037A80(m_clump, dmaResource);
     m_layer = fn_8004DFB0(UnkLayerManager_80046178::Instance()->GetLevel(2), "MorphDoor");

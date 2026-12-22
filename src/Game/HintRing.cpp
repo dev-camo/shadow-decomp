@@ -56,7 +56,7 @@ HintRing::SetHintRing::SetHintRing(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
     m_layer->m_drawCallback = RenderDrawCallback(boost::bind(&SetHintRing::OnDraw, this, _1));
 
     m_clump = static_cast<RpClump *>(
-        UnkResourceManager_800122D4::Instance()->GetData(0, "HINTRING01.DFF"));
+        UnkResourceManager_800122D4::Instance()->GetData(RESOURCE_COMMON_GADGET, "HINTRING01.DFF"));
     UnkRegistry_8010A458::Instance()->fn_801EB660(std::string("HintRing"), m_clump);
 
     ReadOwner(owner);

@@ -4,6 +4,7 @@
 #include "Game/EnemyParaFunc.h"
 #include "Game/EnemyReferer.h"
 #include "Game/UnkEnemyParaData_8017B8E4.h"
+#include "Game/UnkEnemyKind.h"
 
 /* Original class and base names come from RTTI. */
 class EnemyParamCommon : public virtual EnemyReferer, public EnemyParaFunc {
@@ -72,6 +73,6 @@ CHECK_SIZEOF(EnemyParamCommon, 0x10);
 extern const float lbl_804CC424[15][7];
 extern const float lbl_804CC604[15][3];
 
-unsigned short fn_801A61E4(int kind);
+unsigned short fn_801A61E4(UnkEnemyKind kind);
 
 #endif

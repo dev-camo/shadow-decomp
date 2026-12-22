@@ -173,7 +173,8 @@ static void fn_8028821C(_stMtnCallbackParam *data) {
     fn_800163F4(data->matrix, &node);
 }
 
-GunBigfoot::GunBigfoot() : EnemyWalkerCommon(2), field_0x298(NULL), field_0x2A4(0.0f, 0.0f, 0.0f) {
+GunBigfoot::GunBigfoot()
+    : EnemyWalkerCommon(ENEMY_GUN_BIGFOOT), field_0x298(NULL), field_0x2A4(0.0f, 0.0f, 0.0f) {
     m_enemy = this;
     fn_8019B4BC(&lbl_805F8300);
     field_0x29C = 0;
@@ -269,7 +270,7 @@ void GunBigfoot::fn_801A84DC() {
  * copies it after the branch and adds a copy of the manager to r3 (58 words against 57). */
 void GunBigfoot::fn_801919C0() {
     UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();
-    int key = Enemy::field_0x24;
+    int key = m_resourceKey;
     int pack = 7;
     if (m_setData.weaponType != 0) {
         pack = 8;
@@ -478,11 +479,12 @@ extern "C" const char *fn_80287014(UnkParamCursor_800CBC20 *cursor) {
 
 extern "C" void fn_80286FB4() {
     UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();
-    resources->Register(9, new ResourceOneFile("enemy/GunBigfootData.one", false));
+    resources->Register(RESOURCE_GUN_BIGFOOT,
+                        new ResourceOneFile("enemy/GunBigfootData.one", false));
 }
 
 extern "C" void fn_80286F8C() {
-    UnkResourceManager_800122D4::Instance()->Remove(9);
+    UnkResourceManager_800122D4::Instance()->Remove(RESOURCE_GUN_BIGFOOT);
 }
 
 void GunBigfoot::GunBigfootTask::Create(UnkGadgetOwner_800C9CD0 *owner) {

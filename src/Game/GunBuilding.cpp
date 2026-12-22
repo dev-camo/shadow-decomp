@@ -147,7 +147,8 @@ void GunBuilding::ShowBreakEffect() {
             UnkEffectParams_8015F0B8 effect(m_charInfo, 0);
 
             effect.field_0x34 = 1.5f;
-            effect.field_0x44 = static_cast<RpClump *>(resources->GetData(1, entry->fileName));
+            effect.field_0x44 =
+                static_cast<RpClump *>(resources->GetData(RESOURCE_STAGE_GADGET, entry->fileName));
             effect.field_0x54 = 1;
             effect.field_0x4C = 150;
             fn_8015D93C(&effect);

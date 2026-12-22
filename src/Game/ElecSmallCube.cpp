@@ -165,7 +165,8 @@ void ElecSmallCube::fn_8021ADC0() {
             UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();
             UnkEffectParams_8015F0B8 parameters(m_charInfo, 0);
             parameters.field_0x34 = 1.5f;
-            parameters.field_0x44 = static_cast<RpClump *>(resources->GetData(1, entry->fileName));
+            parameters.field_0x44 =
+                static_cast<RpClump *>(resources->GetData(RESOURCE_STAGE_GADGET, entry->fileName));
             parameters.field_0x54 = 0;
             parameters.field_0x4C = 150;
             fn_8015D93C(&parameters);

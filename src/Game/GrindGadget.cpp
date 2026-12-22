@@ -94,7 +94,7 @@ void GrindGadget::UpdateBody(float dt) {
 
         SonicteamUSA::System::UnkPathPoints_80016AAC *resource =
             static_cast<SonicteamUSA::System::UnkPathPoints_80016AAC *>(
-                UnkResourceManager_800122D4::Instance()->GetData(1, *s_file));
+                UnkResourceManager_800122D4::Instance()->GetData(RESOURCE_STAGE_GADGET, *s_file));
         UnkPathManager_8001B494::Instance()->fn_8001DB08(
             resource, &m_charInfo->m_position, m_charInfo->m_rotation, m_charInfo->field_0x30,
             &m_path, lbl_80570B50);

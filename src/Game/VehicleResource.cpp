@@ -93,10 +93,10 @@ void fn_801C0654(void) {}
 
 void fn_801C05F8(void) {
     UnkResourceManager_800122D4::Instance()->Register(
-        3, new ResourceOneFileReq("common/vehicleResource.one", &lbl_80575EE4));
+        RESOURCE_VEHICLE, new ResourceOneFileReq("common/vehicleResource.one", &lbl_80575EE4));
 }
 
 void fn_801C05CC(void) {
-    UnkResourceManager_800122D4::Instance()->Remove(3);
+    UnkResourceManager_800122D4::Instance()->Remove(RESOURCE_VEHICLE);
     fn_801B486C();
 }

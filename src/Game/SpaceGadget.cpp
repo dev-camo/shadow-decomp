@@ -59,7 +59,8 @@ void SpaceGadget::UpdateBody(float dt) {
         UnkEffectParams_8015F0B8 parameters(m_charInfo, 0);
         UnkCrashEntry_802086C0 *entry = m_model->fn_8015F7BC(m_params.model + 1000);
         UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();
-        parameters.field_0x44 = static_cast<RpClump *>(resources->GetData(1, entry->fileName));
+        parameters.field_0x44 =
+            static_cast<RpClump *>(resources->GetData(RESOURCE_STAGE_GADGET, entry->fileName));
         parameters.field_0x40 = m_charInfo->m_position.y;
         parameters.field_0x34 = 1.0f;
         parameters.field_0x4A = 0;

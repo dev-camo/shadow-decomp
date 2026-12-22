@@ -19,7 +19,8 @@ SonicteamUSA::System::UnkPathPoints_80016AAC *Unk801A6844::fn_801A6790(int index
     /* Requires an index from 0 to 8. The original does not check it. */
     signed char resourceIndices[9] = {2, 3, 4, 5, 6, 7, 8, 9, 10};
     return static_cast<SonicteamUSA::System::UnkPathPoints_80016AAC *>(
-        UnkResourceManager_800122D4::Instance()->GetData(6, resourceIndices[index]));
+        UnkResourceManager_800122D4::Instance()->GetData(RESOURCE_ENEMY_PATH,
+                                                         resourceIndices[index]));
 }
 
 /* Matching workaround: common subexpression elimination introduces a temporary for the two

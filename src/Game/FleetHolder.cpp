@@ -551,8 +551,8 @@ void EggCannon::fn_800CE6BC() {
     }
 
     UnkEffectParams_8015F0B8 baseEffect(m_baseInfo, 0);
-    baseEffect.field_0x44 = static_cast<RpClump *>(
-        UnkResourceManager_800122D4::Instance()->GetData(1, "CN0402EGGCANONBASEBRK.DFF"));
+    baseEffect.field_0x44 = static_cast<RpClump *>(UnkResourceManager_800122D4::Instance()->GetData(
+        RESOURCE_STAGE_GADGET, "CN0402EGGCANONBASEBRK.DFF"));
     baseEffect.field_0x40 = m_baseInfo->m_position.y;
     baseEffect.field_0x34 = 1.0f;
     baseEffect.field_0x4A = 0;
@@ -560,8 +560,9 @@ void EggCannon::fn_800CE6BC() {
     fn_8015D93C(&baseEffect);
 
     UnkEffectParams_8015F0B8 barrelEffect(m_barrelInfo, 0);
-    barrelEffect.field_0x44 = static_cast<RpClump *>(
-        UnkResourceManager_800122D4::Instance()->GetData(1, "CN0402EGGCANONBRLBRK.DFF"));
+    barrelEffect.field_0x44 =
+        static_cast<RpClump *>(UnkResourceManager_800122D4::Instance()->GetData(
+            RESOURCE_STAGE_GADGET, "CN0402EGGCANONBRLBRK.DFF"));
     /* The barrel's effect also starts at the base's height. */
     barrelEffect.field_0x40 = m_baseInfo->m_position.y;
     barrelEffect.field_0x34 = 1.0f;

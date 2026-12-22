@@ -332,14 +332,15 @@ static const Unk801A35ACEntry s_parts[8] = {
     {9, -1}, {10, 5001}, {11, 5001}, {14, 5001}, {12, 5001}, {4, 5001}, {6, 5001}, {8, 5001},
 };
 
-/* Builds the model wrapper from the resources of kResourceKey and, when that gives one, places it
+/* Builds the model wrapper from the resources of RESOURCE_BOSS and, when that gives one, places it
  * at the position and rotation, passes motion 12 to its Unk801A4430's fn_801A4898, calls its
  * update with 0 and installs fn_802FB670 as its motion event callback. */
 void EggLastMech::fn_802FC574() {
-    unsigned int resourceId = UnkResourceManager_800122D4::Instance()->GetPackId(kResourceKey, 0xF);
-    u32 resourceValue = UnkResourceManager_800122D4::Instance()->GetMotionId(kResourceKey, 0x19);
+    unsigned int resourceId =
+        UnkResourceManager_800122D4::Instance()->GetPackId(RESOURCE_BOSS, 0xF);
+    u32 resourceValue = UnkResourceManager_800122D4::Instance()->GetMotionId(RESOURCE_BOSS, 0x19);
     m_model =
-        fn_802CDB08(kResourceKey, Unk801A35ACDescriptor(s_parts, 8), resourceId, resourceValue);
+        fn_802CDB08(RESOURCE_BOSS, Unk801A35ACDescriptor(s_parts, 8), resourceId, resourceValue);
     if (m_model) {
         m_model->fn_802CD638(1.0f);
         m_model->fn_802CD728(m_position, m_rotation);
@@ -351,7 +352,7 @@ void EggLastMech::fn_802FC574() {
     }
 }
 
-/* First looks up the resource of kResourceKey and index 0x11 (fn_8019A890, USA (GUPE8P)
+/* First looks up the resource of RESOURCE_BOSS and index 0x11 (fn_8019A890, USA (GUPE8P)
  * 0x802FBE08). That call comes before the model wrapper is tested, so it runs, and stores 0x202 in
  * the resource's entries when it finds the resource, even when there is no model wrapper. Only
  * when there is both a model wrapper and a resource does it build the probe (fn_800C7F7C) from the
@@ -359,7 +360,7 @@ void EggLastMech::fn_802FC574() {
  * probe's attack object still exists, install fn_802FBA28 and fn_802FBA24 (fn_80054DD0) and
  * fn_802FB8DC (fn_80096B64) as its callbacks. */
 void EggLastMech::fn_802FBDE4() {
-    void *collision = fn_8019A890(kResourceKey, 0x11);
+    void *collision = fn_8019A890(RESOURCE_BOSS, 0x11);
     if (m_model && collision != 0) {
         m_probe = fn_800C7F7C(WorldSingleton::Instance(), fn_802FB430(), collision,
                               m_model->fn_802CD420(), 5, 0);

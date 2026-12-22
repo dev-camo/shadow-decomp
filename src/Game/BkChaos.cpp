@@ -126,7 +126,7 @@ BkChibiChaos::BkChibiChaos(BkChaos *owner) : m_owner(owner), field_0x2C(0) {
         field_0x1C->fn_802CD768(field_0xC->m_position, field_0xC->m_rotation);
         field_0x1C->fn_802CD7E8();
     }
-    void *collision = fn_8019A890(0x11, 0xD);
+    void *collision = fn_8019A890(RESOURCE_BK_CHAOS, 0xD);
     if (field_0x1C && field_0xC && collision != 0) {
         field_0x14 = fn_800C81F4(WorldSingleton::Instance(), boost::weak_ptr<CharInfo>(field_0xC),
                                  collision, 5, 0);
@@ -448,16 +448,16 @@ static void fn_802B0DC8(_stMtnCallbackParam *data) {
 }
 
 /* Registers the body and chibi drop UV animations of the enemy's resources under their names. */
-BkChaos::BkChaos() : EnemyFlyerCommon(10), field_0x268(0.0f), field_0x26C(0.0f) {
+BkChaos::BkChaos() : EnemyFlyerCommon(ENEMY_BK_CHAOS), field_0x268(0.0f), field_0x26C(0.0f) {
     m_enemy = this;
     fn_8019B4BC(&lbl_805F88E0);
     field_0x2CC = 0;
     field_0x2D0 = 0;
     field_0x2D4 = 0.0f;
     UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();
-    void *bodyAnimation = resources->GetData(Enemy::field_0x24, 4);
+    void *bodyAnimation = resources->GetData(m_resourceKey, 4);
     UnkRegistry_8010A458::Instance()->fn_801EB660(std::string("CHAOSBODY_UVA"), bodyAnimation);
-    void *dropAnimation = resources->GetData(Enemy::field_0x24, 6);
+    void *dropAnimation = resources->GetData(m_resourceKey, 6);
     UnkRegistry_8010A458::Instance()->fn_801EB660(std::string("CHIBIDROP_UVA"), dropAnimation);
     fn_8040E970(&field_0x2DC[0]);
     fn_8040E970(&field_0x2DC[1]);
@@ -546,7 +546,7 @@ const Unk801A35ACEntry lbl_804FD6FC[3] = {
  * follows frame 0xBB8 (0xFA0) and the two eyes (0x1776 and 0x1774). */
 void BkChaos::fn_801919C0() {
     UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();
-    int key = Enemy::field_0x24;
+    int key = m_resourceKey;
     unsigned int resourceId = resources->GetPackId(key, 11);
     u32 resourceValue = resources->GetMotionId(key, 14);
     EnemyDispCommon::field_0x14 =
@@ -852,11 +852,11 @@ extern "C" const char *fn_802AF3E0(UnkParamCursor_800CBC20 *cursor) {
 
 extern "C" void fn_802AF380() {
     UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();
-    resources->Register(17, new ResourceOneFile("enemy/BkChaosData.one", false));
+    resources->Register(RESOURCE_BK_CHAOS, new ResourceOneFile("enemy/BkChaosData.one", false));
 }
 
 extern "C" void fn_802AF358() {
-    UnkResourceManager_800122D4::Instance()->Remove(17);
+    UnkResourceManager_800122D4::Instance()->Remove(RESOURCE_BK_CHAOS);
 }
 
 void BkChaosTask::Create(UnkGadgetOwner_800C9CD0 *owner) {

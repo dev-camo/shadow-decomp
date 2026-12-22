@@ -246,10 +246,10 @@ void TVehicleCar::fn_801B90FC() {
     const VehicleCarTypeData &data = lbl_804CDAF8[fn_801B6938() - 1];
 
     if (data.m_motionBanks[0] >= 0) {
-        m_models.m_motionBanks[0] = resources->GetPackId(3, data.m_motionBanks[0]);
+        m_models.m_motionBanks[0] = resources->GetPackId(RESOURCE_VEHICLE, data.m_motionBanks[0]);
     }
     if (data.m_motionData > 0) {
-        m_models.m_motionBase = resources->GetMotionId(3, data.m_motionData);
+        m_models.m_motionBase = resources->GetMotionId(RESOURCE_VEHICLE, data.m_motionData);
     }
 }
 
@@ -271,8 +271,8 @@ void TVehicleCar::fn_801B8F04(int index) {
 
     if (m_models.m_body[index].m_clump == 0) {
         if (data.m_body[index].m_model >= 0) {
-            RpClump *clump =
-                static_cast<RpClump *>(resources->GetData(3, data.m_body[index].m_model));
+            RpClump *clump = static_cast<RpClump *>(
+                resources->GetData(RESOURCE_VEHICLE, data.m_body[index].m_model));
             if (clump != 0) {
                 m_models.m_body[index].m_clump = fn_80457090(clump);
                 m_models.m_body[index].m_world =
@@ -312,8 +312,8 @@ void TVehicleCar::fn_801B8CEC(int row, int index) {
 
     if (m_models.m_parts[row][index].m_clump == 0) {
         if (data.m_parts[row][index].m_model >= 0) {
-            RpClump *clump =
-                static_cast<RpClump *>(resources->GetData(3, data.m_parts[row][index].m_model));
+            RpClump *clump = static_cast<RpClump *>(
+                resources->GetData(RESOURCE_VEHICLE, data.m_parts[row][index].m_model));
             if (clump != 0) {
                 m_models.m_parts[row][index].m_clump = fn_80457090(clump);
                 m_models.m_parts[row][index].m_world =

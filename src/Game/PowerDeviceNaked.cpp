@@ -200,8 +200,9 @@ void PowerDeviceNaked::UpdateBody(float dt) {
 
             UnkEffectParams_8015F0B8 effect(m_charInfo, 0);
 
-            effect.field_0x44 = static_cast<RpClump *>(
-                UnkResourceManager_800122D4::Instance()->GetData(1, "CN0402POWERDIVICEBRK.DFF"));
+            effect.field_0x44 =
+                static_cast<RpClump *>(UnkResourceManager_800122D4::Instance()->GetData(
+                    RESOURCE_STAGE_GADGET, "CN0402POWERDIVICEBRK.DFF"));
             effect.field_0x40 = m_charInfo->m_position.y;
             effect.field_0x34 = 1.5f;
             effect.field_0x4A = 0;

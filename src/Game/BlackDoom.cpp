@@ -52,12 +52,12 @@ static GadgetParamInfo s_paramInfo[] = {
 
 extern "C" void fn_802838D4(void) {
     UnkResourceManager_800122D4::Instance()->Register(
-        0x16, new ResourceOneFile("enemy/boss/BlackDoomOne.one", false));
+        RESOURCE_BOSS, new ResourceOneFile("enemy/boss/BlackDoomOne.one", false));
     lbl_805F0240 = fn_801D2CA4(3);
 }
 
 extern "C" void fn_802838A4(void) {
-    UnkResourceManager_800122D4::Instance()->Remove(0x16);
+    UnkResourceManager_800122D4::Instance()->Remove(RESOURCE_BOSS);
     lbl_805F0240.reset();
 }
 

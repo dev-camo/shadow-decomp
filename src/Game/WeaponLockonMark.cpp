@@ -74,8 +74,8 @@ LockonMarkImpl::LockonMarkImpl(const boost::weak_ptr<Target> &target)
     m_alpha = 0.0f;
     m_state = 0;
     m_offset = lbl_805E07A0;
-    RwTexDictionary *dict =
-        static_cast<RwTexDictionary *>(UnkResourceManager_800122D4::Instance()->GetData(2, 0x56));
+    RwTexDictionary *dict = static_cast<RwTexDictionary *>(
+        UnkResourceManager_800122D4::Instance()->GetData(RESOURCE_WEAPON, 0x56));
     if (dict != NULL) {
         m_texture0 = fn_8048CFFC(dict, "am_tgt0");
         m_texture1 = fn_8048CFFC(dict, "am_tgt1");

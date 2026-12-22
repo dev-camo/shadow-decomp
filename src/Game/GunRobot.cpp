@@ -112,7 +112,7 @@ void fn_801963D0(_stMtnCallbackParam *data) {
     fn_800163F4(data->matrix, &node);
 }
 
-GunRobot::GunRobot() : EnemyWalker(3), m_weapon(0), field_0x2E8(0.0f, 0.0f) {
+GunRobot::GunRobot() : EnemyWalker(ENEMY_GUN_ROBOT), m_weapon(0), field_0x2E8(0.0f, 0.0f) {
     m_enemy = this;
     fn_8019B4BC(&lbl_805F54C0);
     field_0x2E0 = 0.0f;
@@ -231,7 +231,7 @@ void GunRobot::fn_801919C0() {
         Unk801A35ACDescriptor(lbl_804CA1A0, 3),
     };
     UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();
-    int key = Enemy::field_0x24;
+    int key = m_resourceKey;
     unsigned int resourceId = resources->GetPackId(key, 10);
     u32 resourceValue = resources->GetMotionId(key, 12);
     EnemyDispCommon::field_0x14 =
@@ -476,11 +476,11 @@ GunRobotTask::~GunRobotTask() {}
 
 extern "C" void fn_80194FC4() {
     UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();
-    resources->Register(10, new ResourceOneFile("enemy/GunRobotData.one", false));
+    resources->Register(RESOURCE_GUN_ROBOT, new ResourceOneFile("enemy/GunRobotData.one", false));
 }
 
 extern "C" void fn_80194F9C() {
-    UnkResourceManager_800122D4::Instance()->Remove(10);
+    UnkResourceManager_800122D4::Instance()->Remove(RESOURCE_GUN_ROBOT);
 }
 
 void GunRobotTask::Create(UnkGadgetOwner_800C9CD0 *owner) {

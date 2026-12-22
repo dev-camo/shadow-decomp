@@ -58,7 +58,7 @@ BlackDoomCtrlUnit_AlterEgo::BlackDoomCtrlUnit_AlterEgo(BlackDoomVarParam *param)
     m_blackDoomParam->m_alterEgos[m_slot].field_0x14 = m_blackDoomParam->m_charInfo->m_rotation.y;
 
     RpClump *source = static_cast<RpClump *>(UnkResourceManager_800122D4::Instance()->GetData(
-        0x16, m_blackDoomParam->field_0x4->field_0x0));
+        RESOURCE_BOSS, m_blackDoomParam->field_0x4->field_0x0));
     m_clump = 0;
     if (source != 0) {
         m_clump = fn_80457090(source);
@@ -71,7 +71,7 @@ BlackDoomCtrlUnit_AlterEgo::BlackDoomCtrlUnit_AlterEgo(BlackDoomVarParam *param)
             fn_80038198(m_clump, field_0x18);
         }
         unsigned int packId = UnkResourceManager_800122D4::Instance()->GetPackId(
-            0x16, m_blackDoomParam->field_0x4->field_0x4);
+            RESOURCE_BOSS, m_blackDoomParam->field_0x4->field_0x4);
         field_0x1C = fn_8041B908(packId, 1);
     }
     field_0x20 = 0;

@@ -232,7 +232,7 @@ void EnemyStatusCommon::fn_801A86A8(float dt) {
             fn_801A8608(1);
         }
         fn_801A84DC();
-        if (m_enemy->field_0x20 == 0) {
+        if (m_enemy->GetKind() == ENEMY_GUN_SOLDIER) {
             fn_801A89CC(false, true);
         } else {
             m_enemy->m_set->fn_8019B358();
@@ -442,7 +442,7 @@ void EnemyCharaColliModule::fn_801A9C70() {
 
     int index = m_enemy->m_parameter->fn_8019B4B4();
     if (index >= 0) {
-        void *data = fn_8019A890(m_enemy->field_0x24, index);
+        void *data = fn_8019A890(m_enemy->m_resourceKey, index);
         if (data != 0) {
             collision = fn_800C7F7C(WorldSingleton::Instance(),
                                     boost::weak_ptr<CharInfo>(fn_8017D014(m_enemy)), data,

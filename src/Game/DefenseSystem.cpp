@@ -125,8 +125,8 @@ void DefenseSystem::UpdateBody(float dt) {
     if (m_attackFlags.Test(1)) {
         UnkEffectParams_8015F0B8 effect(m_charInfo, 0);
 
-        effect.field_0x44 = static_cast<RpClump *>(
-            UnkResourceManager_800122D4::Instance()->GetData(1, s_breakModels->aftBrkFile));
+        effect.field_0x44 = static_cast<RpClump *>(UnkResourceManager_800122D4::Instance()->GetData(
+            RESOURCE_STAGE_GADGET, s_breakModels->aftBrkFile));
         effect.field_0x34 = 1.0f;
         effect.field_0x4A = 0;
         effect.field_0x54 = 1;
@@ -157,8 +157,8 @@ void DefenseSystem::UpdateBody(float dt) {
     if (m_attackFlags.Test(0)) {
         UnkEffectParams_8015F0B8 effect(m_charInfo, 0);
 
-        effect.field_0x44 = static_cast<RpClump *>(
-            UnkResourceManager_800122D4::Instance()->GetData(1, s_breakModels->brkFile));
+        effect.field_0x44 = static_cast<RpClump *>(UnkResourceManager_800122D4::Instance()->GetData(
+            RESOURCE_STAGE_GADGET, s_breakModels->brkFile));
         effect.field_0x34 = 1.0f;
         effect.field_0x4A = 0;
         effect.field_0x54 = 1;

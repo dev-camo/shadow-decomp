@@ -363,7 +363,7 @@ EggMecaCtrlUnit_DispCanopy::EggMecaCtrlUnit_DispCanopy(EggMecaVarParam *param, i
 #endif
 
     RpClump *source = static_cast<RpClump *>(
-        UnkResourceManager_800122D4::Instance()->GetData(0x16, resourceIndex));
+        UnkResourceManager_800122D4::Instance()->GetData(RESOURCE_BOSS, resourceIndex));
     if (source != 0) {
         m_clump = fn_80457090(source);
     }
@@ -408,7 +408,7 @@ EggMecaCtrlUnit_DispEggman::EggMecaCtrlUnit_DispEggman(EggMecaVarParam *param, i
 #endif
 
     RpClump *source = static_cast<RpClump *>(
-        UnkResourceManager_800122D4::Instance()->GetData(0x16, resourceIndex));
+        UnkResourceManager_800122D4::Instance()->GetData(RESOURCE_BOSS, resourceIndex));
     if (source != 0) {
         m_clump = fn_80457090(source);
     }
@@ -507,7 +507,7 @@ EggMecaCtrlUnit_IronBall::EggMecaCtrlUnit_IronBall(EggMecaVarParam *param)
 #endif
 
     RpClump *source =
-        static_cast<RpClump *>(UnkResourceManager_800122D4::Instance()->GetData(0x16, 9));
+        static_cast<RpClump *>(UnkResourceManager_800122D4::Instance()->GetData(RESOURCE_BOSS, 9));
     if (source != 0) {
         m_clump = fn_80457090(source);
     }
@@ -524,7 +524,8 @@ EggMecaCtrlUnit_IronBall::EggMecaCtrlUnit_IronBall(EggMecaVarParam *param)
     }
 
     if (lbl_8057D6A0.field_0xA8.field_0x0 == 411) {
-        source = static_cast<RpClump *>(UnkResourceManager_800122D4::Instance()->GetData(0x16, 15));
+        source = static_cast<RpClump *>(
+            UnkResourceManager_800122D4::Instance()->GetData(RESOURCE_BOSS, 15));
         UnkRegistry_8010A458::Instance()->fn_801EB660(std::string("IronBall"), source);
         if (source != 0) {
             m_stageClump = fn_80457090(source);
@@ -1376,7 +1377,7 @@ EggMecaCtrlUnit_DispAura::EggMecaCtrlUnit_DispAura(EggMecaVarParam *param)
     : BossCtrlUnit(param), EggMecaCtrlUnit(param), m_clump(0), m_motion(0), m_parameters(0) {
     field_0x4 = 3;
     RpClump *source =
-        static_cast<RpClump *>(UnkResourceManager_800122D4::Instance()->GetData(0x16, 7));
+        static_cast<RpClump *>(UnkResourceManager_800122D4::Instance()->GetData(RESOURCE_BOSS, 7));
     UnkRegistry_8010A458::Instance()->fn_801EB660(std::string("Aura"), source);
     if (source != 0) {
         m_clump = fn_80457090(source);

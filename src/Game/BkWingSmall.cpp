@@ -34,7 +34,7 @@ const Unk801A35ACEntry lbl_805F5388[1] = {
     {3, -1},
 };
 
-BkWingSmallBase::BkWingSmallBase() : FlyerCommonBase(7) {
+BkWingSmallBase::BkWingSmallBase() : FlyerCommonBase(ENEMY_BK_WING_SMALL) {
     m_enemy = this;
     fn_8019B4BC(&lbl_805F5380);
     m_status->fn_8017B788(0);
@@ -49,7 +49,7 @@ int BkWingSmallBase::fn_80191A58() {
 
 void BkWingSmallBase::fn_801919C0() {
     UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();
-    int key = Enemy::field_0x24;
+    int key = m_resourceKey;
     unsigned int resourceId = resources->GetPackId(key, 4);
     u32 resourceValue = resources->GetMotionId(key, 6);
     EnemyDispCommon::field_0x14 =
@@ -155,11 +155,12 @@ BkWingSmall::~BkWingSmall() {}
 
 extern "C" void fn_8019130C() {
     UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();
-    resources->Register(14, new ResourceOneFile("enemy/BkWingSmallData.one", false));
+    resources->Register(RESOURCE_BK_WING_SMALL,
+                        new ResourceOneFile("enemy/BkWingSmallData.one", false));
 }
 
 extern "C" void fn_801912E4() {
-    UnkResourceManager_800122D4::Instance()->Remove(14);
+    UnkResourceManager_800122D4::Instance()->Remove(RESOURCE_BK_WING_SMALL);
 }
 
 void BkWingSmall::Create(UnkGadgetOwner_800C9CD0 *owner) {

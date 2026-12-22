@@ -138,7 +138,7 @@ static void fn_802ADAF0(_stMtnCallbackParam *data) {
     fn_800163F4(data->matrix, &node);
 }
 
-BkNinja::BkNinja() : EnemyWalkerCommon(11), field_0x2CC(0), field_0x31C(0.0f, 0.0f) {
+BkNinja::BkNinja() : EnemyWalkerCommon(ENEMY_BK_NINJA), field_0x2CC(0), field_0x31C(0.0f, 0.0f) {
     field_0x2D0 = 0;
     field_0x2D4 = false;
     m_enemy = this;
@@ -302,7 +302,7 @@ void BkNinja::fn_801A7FA0() {
 
 void BkNinja::fn_801919C0() {
     UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();
-    int key = Enemy::field_0x24;
+    int key = m_resourceKey;
     unsigned int resourceId = resources->GetPackId(key, 4);
     u32 resourceValue = resources->GetMotionId(key, 6);
     EnemyDispCommon::field_0x14 =
@@ -603,11 +603,11 @@ extern "C" const char *fn_802ABF6C(UnkParamCursor_800CBC20 *cursor) {
 
 extern "C" void fn_802ABF0C() {
     UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();
-    resources->Register(18, new ResourceOneFile("enemy/BkNinjaData.one", false));
+    resources->Register(RESOURCE_BK_NINJA, new ResourceOneFile("enemy/BkNinjaData.one", false));
 }
 
 extern "C" void fn_802ABEE4() {
-    UnkResourceManager_800122D4::Instance()->Remove(18);
+    UnkResourceManager_800122D4::Instance()->Remove(RESOURCE_BK_NINJA);
 }
 
 void BkNinjaTask::Create(UnkGadgetOwner_800C9CD0 *owner) {

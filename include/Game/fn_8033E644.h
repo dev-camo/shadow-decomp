@@ -12,7 +12,7 @@ extern "C" {
 /* Container break-effect helper (USA (GUPE8P) 0x8033E644; original name unknown):
  * - When model is non-null, looks up model entries modelIndex + 1000, +2000 and +3000 via
  *   GadgetModelInfo::fn_8015F7BC and resolves each non-null entry's file name to an RpClump via
- *   UnkResourceManager_800122D4::Instance()->GetData(0, name).
+ *   UnkResourceManager_800122D4::Instance()->GetData(RESOURCE_COMMON_GADGET, name).
  * - If at least one clump is resolved, fills an UnkEffectParams_8015F4AC from position and
  *   rotation, probes the floor via fn_8015F358, and launches GadgetCrash3D debris via fn_8015D97C.
  * - Reads model->field_0x30 unconditionally; if non-null and fn_80208848 finds a record for

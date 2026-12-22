@@ -26,7 +26,7 @@ ElecKyuu::ElecKyuu(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(parent
     m_name = s_name;
     m_charInfo = fn_8015CB88(0x58, 4, "ElecKyuu");
     m_clump = static_cast<RpClump *>(
-        UnkResourceManager_800122D4::Instance()->GetData(1, "DE0403KYUU1.DFF"));
+        UnkResourceManager_800122D4::Instance()->GetData(RESOURCE_STAGE_GADGET, "DE0403KYUU1.DFF"));
     m_layer = fn_8004DFB0(UnkLayerManager_80046178::Instance()->GetLevel(2), "ElecKyuu");
     m_layer->m_drawCallback = RenderDrawCallback(boost::bind(&ElecKyuu::OnDraw, this, _1));
 

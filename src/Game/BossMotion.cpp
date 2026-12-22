@@ -55,11 +55,11 @@ CHECK_SIZEOF(UnkBossMotionImpl_8017A66C, 0xC);
  * hook). */
 UnkBossMotionImpl_8017A66C::UnkBossMotionImpl_8017A66C(BossVarParam *param)
     : field_0x4(0), m_param(param) {
-    unsigned int packId =
-        UnkResourceManager_800122D4::Instance()->GetPackId(0x16, m_param->field_0x4->field_0x4);
+    unsigned int packId = UnkResourceManager_800122D4::Instance()->GetPackId(
+        RESOURCE_BOSS, m_param->field_0x4->field_0x4);
 
-    m_param->field_0x44 =
-        UnkResourceManager_800122D4::Instance()->GetMotionId(0x16, m_param->field_0x4->field_0x8);
+    m_param->field_0x44 = UnkResourceManager_800122D4::Instance()->GetMotionId(
+        RESOURCE_BOSS, m_param->field_0x4->field_0x8);
     m_param->field_0x44 -= m_param->field_0x4->field_0xC;
     m_motion = fn_8041B908(packId, m_param->field_0x4->field_0x10);
     m_param->field_0x3C = m_motion;

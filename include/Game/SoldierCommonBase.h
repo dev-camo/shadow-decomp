@@ -26,7 +26,7 @@ CHECK_SIZEOF(UnkSoldierEntry_8018EE4C, 0x18);
  * then four overrides of secondary-base slots that it redeclares pure. */
 class SoldierCommonBase : public EnemyWalkerCommon {
   public:
-    SoldierCommonBase(int kind);
+    SoldierCommonBase(UnkEnemyKind kind);
     inline virtual ~SoldierCommonBase();
     /* Returns an int for the record field_0x288[index] (the BkSoldierBase and GunSoldierBase
      * implementations switch on the record's field_0x14). */

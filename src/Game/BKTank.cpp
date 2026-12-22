@@ -447,7 +447,8 @@ void SetBKTank::StartCrashEffect() {
             UnkEffectParams_8015F0B8 parameters(m_charInfo, 0);
 
             parameters.field_0x34 = 2.0f;
-            parameters.field_0x44 = static_cast<RpClump *>(resources->GetData(1, entry->fileName));
+            parameters.field_0x44 =
+                static_cast<RpClump *>(resources->GetData(RESOURCE_STAGE_GADGET, entry->fileName));
             parameters.field_0x54 = 1;
             parameters.field_0x4C = 150;
             fn_8015D93C(&parameters);

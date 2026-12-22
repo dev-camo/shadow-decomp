@@ -160,7 +160,7 @@ CircusBall::CircusBall(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(pa
     m_charInfo = fn_8015CB88(0x41, 4, "CircusBall");
     ReadOwner(m_owner);
     m_resource = static_cast<UnkResource_80012700 *>(
-        UnkResourceManager_800122D4::Instance()->GetData(1, "CIRCUSBALL.BIN"));
+        UnkResourceManager_800122D4::Instance()->GetData(RESOURCE_STAGE_GADGET, "CIRCUSBALL.BIN"));
     m_model = fn_8015F800(1, "CIRCUSBALL.BIN");
     m_model->fn_80162A68(0, 0);
     m_model->fn_80160C28(0);
