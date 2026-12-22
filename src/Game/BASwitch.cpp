@@ -330,9 +330,13 @@ void fn_80301E60(void) {
     }
 }
 
+/* This lookup and the first loops of the next two read the record's id into a variable before they
+ * compare it. The original has the id on the left (cmpw r0, r3 at USA (GUPE8P) 0x80301E34), where
+ * the compiler puts the parameter if the condition reads the table itself. */
 bool fn_80301E1C(s32 id) {
     for (int i = 0; i < 4; i++) {
-        if (s_switchRecords[i].id == id) {
+        s32 recordId = s_switchRecords[i].id;
+        if (recordId == id) {
             return s_switchRecords[i].on;
         }
     }
@@ -341,7 +345,8 @@ bool fn_80301E1C(s32 id) {
 
 void fn_80301D90(s32 id) {
     for (int i = 0; i < 4; i++) {
-        if (s_switchRecords[i].id == id) {
+        s32 recordId = s_switchRecords[i].id;
+        if (recordId == id) {
             s_switchRecords[i].id = id;
             s_switchRecords[i].on = true;
             return;
@@ -358,7 +363,8 @@ void fn_80301D90(s32 id) {
 
 void fn_80301D04(s32 id) {
     for (int i = 0; i < 4; i++) {
-        if (s_switchRecords[i].id == id) {
+        s32 recordId = s_switchRecords[i].id;
+        if (recordId == id) {
             s_switchRecords[i].id = id;
             s_switchRecords[i].on = false;
             return;
