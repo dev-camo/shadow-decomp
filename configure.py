@@ -347,7 +347,9 @@ cflags_game_gcax = [
 # Chao::CSD UI library (game C++ without RTTI): small data off (globals in .bss, constants in
 # .rodata), read-only strings (literals in .rodata), size-optimized with stmw/lmw, deferred inlining
 # (functions in reverse definition order) one level deep (recursive inline functions are expanded
-# once).
+# once). The library passes __FILE__ and __LINE__ to its operator new. The original source files are
+# longer than the ones here, so most functions that allocate differ in these line numbers and in
+# nothing else. The notes of the files give the original's numbers.
 cflags_csd = [
     *cflags_base,
     *msl_includes,
@@ -685,16 +687,11 @@ config.libs = [
                 extra_cflags=["-Cpp_exceptions on"],
                 extab_padding=b"\xac\x02",
             ),
-            # 45 of its 46 functions match individually. LoadFile (57 words, 228 bytes) differs
-            # in one allocation immediate. It passes line 47 instead of 137. All 46 functions
-            # keep their relative order. The compiler also emits an unreferenced weak copy
-            # of CMemoryAlloc::FreeObject.
-            # Weak byte-holder and CFunctorBase destructors and their 12-byte and 16-byte tables
-            # are also emitted. They shift the CTexList table: source .data is 66 bytes versus
-            # 40 native bytes, and the object comparison's matched-data count is 8 bytes rather
-            # than 48. Normal links use the original object.
-            # Matching workaround: tree cleanup at USA (GUPE8P) 0x803625B0 expands one
-            # level of recursion (240 bytes, 104 with noauto). Revisit with original MSL settings.
+            # 45 of 46 functions match in all regions. LoadFile differs only in the line of its
+            # allocation (137 in the original).
+            #
+            # Matching workaround: tree cleanup at USA (GUPE8P) 0x803625B0 expands one level of
+            # recursion (240 bytes, 104 with noauto). Revisit with original MSL settings.
             Object(
                 NonMatching,
                 "Game/CSD/csdTexList.cpp",
@@ -707,11 +704,12 @@ config.libs = [
                 "Game/CSD/csdPlatformRW.cpp",
                 cflags=cflags_csd if config.non_matching else [*cflags_csd, "-DSHADOW_MATCHING"],
             ),
-            # Matching workaround: -inline auto,deferred,level=1 expands both TexArray
-            # methods in CTexListRW::Load and ~CTexListRW while retaining their out-of-line
-            # copies. With noauto the calls remain. Revisit with original inline declarations.
-            # 13 of 16 functions match in all regions. Only the allocation lines differ in
-            # Load and the TexArray constructor (31 vs 70) and Assign (277 vs 410).
+            # 13 of 16 functions match in all regions. Load, the TexArray constructor (both 70 in
+            # the original) and Assign (410) differ only in the line of their allocation.
+            #
+            # Matching workaround: -inline auto,deferred,level=1 expands both TexArray methods in
+            # CTexListRW::Load and ~CTexListRW while retaining their out-of-line copies. With noauto
+            # the calls remain. Revisit with original inline declarations.
             Object(
                 NonMatching,
                 "Game/CSD/csdTexListRW.cpp",
@@ -722,8 +720,8 @@ config.libs = [
             # and at +0 here. The first eight bytes have no identified owner.
             # Normal builds link the original startup and texture objects.
             Object(NonMatching, "Game/CSD/csdInitRW.cpp", cflags=cflags_csd),
-            # CTexListRW2 uses an existing texture dictionary. Six of seven functions match.
-            # Assign differs only in the holder allocation line (277 vs 410).
+            # CTexListRW2 uses an existing texture dictionary. Six of seven functions match in all
+            # regions. Assign differs only in the line of its allocation (410 in the original).
             Object(NonMatching, "Game/CSD/fn_80364058.cpp", cflags=cflags_csd),
             # The code between csdAccess and csdMatrix (USA (GUPE8P) 0x8035C5CC-0x8035F81C) is six
             # files. Only the name of the last one, csdLoader.cpp, is known, from its allocations.
@@ -742,12 +740,9 @@ config.libs = [
             ),
             Object(Matching, "Game/CSD/fn_8035E528.cpp", cflags=cflags_csd),
             Object(Matching, "Game/CSD/fn_8035E564.cpp", cflags=cflags_csd),
-            # 17 of 18 functions match in all regions. Assign passes 277 instead of 410 as the line
-            # of the holder allocation. Automatic inlining would expand Begin in Enter, which the
-            # original calls. The source also emits weak copies of AllocObject, FreeObject, five
-            # RCPtr<CTexList> members, the holder's constructor for the default policy and the
-            # holder and CFunctorBase destructors with their two tables (28 bytes of .data, where
-            # the original has none). Normal links use the original object.
+            # 17 of 18 functions match in all regions. Assign differs only in the line of its
+            # allocation (410 in the original). Automatic inlining would expand Begin in Enter,
+            # which the original calls.
             Object(NonMatching, "Game/CSD/fn_8035EB70.cpp", cflags=cflags_csd),
             Object(Matching, "Game/CSD/fn_8035F394.cpp", cflags=cflags_csd),
             # Six of seven functions match in all regions. ExtractFileParts differs only in the
@@ -888,35 +883,14 @@ config.libs = [
             Object(Matching, "Game/EffectParticleUSA.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/EffectRayUSA.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/EffectSystemUSA.cpp", cflags=cflags_game_cpp),
-            # The palette object of a scene (CMotionPalette, which owns the palette block
-            # through a reference-counted handle) and the CMotionPattern constructor that wraps
-            # one of its entries. 12 of 12 functions are sourced; 8 match in raw instruction
-            # words. Source read-only data is 70 bytes against the original 72-byte extent.
-            # The CMotionPalette constructor and Rebuild differ in one word each, the __LINE__
-            # of their allocations (the original passes 55 and 100). The holder Assign for the
-            # function release policy has the original 115-word size and differs only in
-            # allocation line 277 versus native 410. GetPattern retains seven positional setup/load
-            # scheduling differences, including an equivalent palette-pointer base register.
-            # The holder's SetRelease matches but comes last in the unit, where the original
-            # has it right after the holder constructor for the function policy (see csdRCObject.h).
-            # The source also emits weak copies of RCPtr<unsigned char>::Reset, the holder
-            # constructor for the delete policy and CMemoryAlloc::AllocObject, plus a local
-            # delete-policy Assign referenced only by that source Reset. It also emits a weak
-            # RCObject<unsigned char> vtable (the original unit has no .data). Normal links
-            # select the original unit and its existing providers; these links do not include
-            # this source object or establish which source weak copies would be discarded.
-            # Additional weak copies include byte and MatrixValue default constructors,
-            # no-policy Assign and holder constructors, plus their holder/CFunctorBase destructors
-            # and tables. Source .data is 56 bytes; the original has none.
+            # The palette object of a scene. 9 of 12 functions match in all regions. The
+            # constructor, Rebuild and Assign differ only in the line of their allocation (55, 100
+            # and 410 in the original).
             Object(NonMatching, "Game/CSD/csdmMotionPalette.cpp", cflags=cflags_csd),
-            # CMotionPattern: 17 of 32 functions match in all regions. Thirteen differ only in
-            # allocation line numbers (one word each, two in UpdateTransform). Both holder Assign
-            # bodies pass line 277 instead of 410. The four strings match in order and offset. The
-            # split includes two trailing alignment bytes in .rodata and seven after the one-byte
-            # .bss release policy. Source .data is 72 bytes against 16 with the extra RCObject and
-            # CFunctorBase tables. Extra weak copies include the destructor retained in
-            # csdmScene.cpp. Normal links use the original object.
-            # Matching builds keep the original's read of an unset y value after a setter for x.
+            # 17 of 32 functions match in all regions. The other 15 differ only in the lines of
+            # their allocations (54, 240, 247, 339, 399, 495, 659, 735, 816, 894, 934, 960, 1023,
+            # 1067 and, in both Assign functions, 410 in the original). Matching builds keep the
+            # original's reads of unset members (see the @bug notes in the file).
             Object(
                 NonMatching,
                 "Game/CSD/csdmMotionPattern.cpp",
@@ -937,154 +911,65 @@ config.libs = [
             # the Xbox version, too. As one file they could not: Visual C++ emits functions in
             # source order, and this compiler's deferred inlining emits them in reverse.
             Object(Matching, "Game/CSD/fn_803616E4.cpp", cflags=cflags_csd),
-            # Scene objects, playback, node lookup and non-owning listeners. Of the 195 native
-            # bodies, this source emits 167 identified counterparts. The 158 instruction-identical
-            # bodies include two tree methods that call the key comparator instead of distinct
-            # value_compare wrappers. The source expands those wrappers into their callers; the
-            # original keeps separate copies and emits the key comparator after the first wrapper.
-            # Five destructor models remain provisional, and five
-            # operations are expanded in headers. Remaining helpers are external to this object;
-            # five are emitted by Node. Unidentified callback/functor tables keep placeholders.
-            # The nested CFunctorBase name comes from the original name pool; its association with
-            # the holder's +0x0C pointer and CBase inheritance remain inferred. Matching deleting
-            # instructions and table/destructor references alone do not identify fn_80367FB4,
-            # fn_80364BE4, fn_80365F28, lbl_8055FE98 or lbl_8055FEA8 in USA (GUPE8P).
-            # Nine bodies differ in allocation lines, pooled constants, indexed addressing,
-            # iterator accessors, return-object stores or the final repeated motion-index copy.
-            # Scene initialization passes allocation line 128 rather than native 173; root-pattern
-            # allocations pass 486/473 rather than 1124/1102.
-            # Definitions with established native identities follow descending addresses; callback
-            # destructor placement is provisional. Of 164 functions paired by symbol name,
-            # 137 keep their relative order. Generated helpers still differ. Map traversal helpers
-            # precede the font-handle copy constructor, while callback-list and map/reference
-            # destruction helpers follow the scene destructor instead of their earlier native
-            # positions. Tree find/insert helper order and the reversed GetSubject/destructor
-            # adjustment thunks also remain. The MatrixValue default reference constructor and its
-            # assignment/holder helpers follow CMotionPattern's copy constructor as in the original.
-            # The first 0x58 .data bytes and 0x4C .rodata bytes match with their relocations; this
-            # includes the member-pointer constants used by the now-identical frame update.
-            # Node lookup emits both 64-byte pair constructors and has the original 372-byte size;
-            # its remaining instruction difference is allocation line 420 versus native 974.
-            # Source .data is 448 bytes versus 464 native bytes. One unused direct member pointer
-            # is unemitted; two native 28-byte zero ranges remain unclassified. The provisional
-            # callback-holder table has a four-byte native zero tail. Read-only data is 130 bytes
-            # before alignment versus 136 native bytes. The one-byte policy object does not identify
-            # the remaining seven native BSS bytes. Extra weak reference/functor copies remain.
-            # A source link with Node, without Project, lacks the constructor helpers fn_80364F30
-            # and fn_8036528C. Normal links retain the original Scene object in every region.
-            Object(NonMatching, "Game/CSD/csdmScene.cpp", cflags=cflags_csd),
-            # The complete node source, including its constructor, destructor, callbacks, channel
-            # map and owned data. The original translate-X/Y cases read the pair directly; the
-            # other 13 call outlined iterator and reference arrows. Ten cases preserve the original
-            # calls and operations. Rotation, pattern and the three value cases expand the arrows
-            # to six words instead of four, adding eight bytes per case. All 97 native functions
-            # are emitted, with 95 identical instruction bodies. In USA (GUPE8P), Japan (GUPJ8P)
-            # and PAL (GUPP8P), the switch is 760 bytes versus 720, with 124 differing positional
-            # words and 10 extra source words. The five expanded cases and default/epilogue branch
-            # displacements remain. The constructor differs in its allocation line (45 versus 51).
-            # The callback reference destructor has the original 0x198-byte body. The object also
-            # emits a 0x20-byte weak typed-pointer remove copy, whose native definition is in Scene
-            # at 0x803655D0 in USA, and a 0x1C-byte weak RCPtr<CNode>::operator-> copy that the
-            # original object references externally. Both member pointers, all three vtable groups
-            # and the literal contents are represented. The switch-table addends differ, and a
-            # weak byte-holder vtable shifts the element-data-reference vtable.
-            # The map destruction group follows the callback compressed-pair constructors.
-            # The pair destructor moves into that group from its original position before
-            # ClearHidden. The element-data-reference destructor follows root() instead of the
-            # node destructor. Map and callback-list constructors precede Attach/Clear here and
-            # follow them in the original. fn_8036B9FC follows Copy instead of
-            # the callback compressed-pair constructors. The two adjustment thunks are reversed:
-            # GetSubject precedes the destructor. Extra weak reference/container copies and their
-            # support data are also emitted. A local, non-weak 0x1CC delete-policy Assign is reached
-            # only by the weak RCPtr<unsigned char>::Reset. Normal links retain the original object
-            # in every region. Weak holder/CFunctorBase destructors and tables are emitted for
-            # CNode, MatrixValue, CNodeCallback, unsigned char and UnkNodePayload_80364C40. Byte and
-            # payload default constructors, no-policy Assign and holder constructors are also
-            # emitted. The source object's .data is 292 bytes versus 152 native bytes, before link
-            # selection of weak copies.
-            Object(NonMatching, "Game/CSD/csdmNode.cpp", cflags=cflags_csd),
-            # Project resources, scene/collection creation, named and ordered indexes, queued
-            # changes and listener cleanup. USA (GUPE8P), Japan (GUPJ8P) and PAL (GUPP8P) each
-            # have 169 emitted counterparts for 178 native functions; 151 instruction streams
-            # are identical. Nine iterator and comparator operations have no separate
-            # emitted copy. Five of the 151 bodies make seven calls to SceneNameCompare where the
-            # original calls distinct value_compare wrappers (USA functions 8036E5F4, 8036E6CC,
-            # 8036EDA4, 8036F580 and 8036F688). For example, 8036E5F4+0x48 calls native 8036E678;
-            # the source expands value_compare and calls the key comparator directly. The
-            # original emits its comparator immediately after the first separate wrapper.
-            # In 8036D0BC and 8036F4F0, three calls also use local weak const-key pair destructors
-            # instead of the original external definitions at 800418A4 and 80041B70 in USA.
+            # 158 of 195 functions match in all regions. Six more differ only in the line of their
+            # allocation (173, 410, 428, 974, 1102 and 1124 in the original).
             #
-            # Differing bodies: USA addresses identify the corresponding functions in all regions.
-            # Sizes and positional counts below agree in each region. Different words are counted
-            # at equal positions in the overlap; tail words are unpaired by length, not an aligned
-            # instruction-edit distance. Allocation lines, inlining and stack/register choices
-            # remain. LoadFile combines the original cmplwi and mr into one mr. instruction;
-            # in 8036C318 the source loads before two prologue stores instead of after them.
-            # In fn_8036C8E0 the source loads the order-change iterator's node pointer once before
-            # the loop, into r30, where the original loads it in every pass; the loop's registers
-            # differ with it, and the prologue loads the change's node and forms its key's
-            # address as its third and fifth instructions, where the original has them eighth and
-            # tenth.
-            # Definitions follow descending established original addresses. Of the 169 paired
-            # bodies, 111 retain their original relative order. The tree lookup at USA 0x8036F580
-            # now precedes the tree erase helpers. The original places it after them.
-            # USA address  Native bytes  Source bytes  Different words  Native tail  Source tail
-            # 8036BCAC        312           312               1            0            0
-            # 8036BE04        480           480               1            0            0
-            # 8036C0C4        388           388               1            0            0
-            # 8036C318         84            84               3            0            0
-            # 8036C46C        248           248               1            0            0
-            # 8036C8E0        412           412              19            0            0
-            # 8036D054        104           136              22            0            8
-            # 8036D2FC        276           276               1            0            0
-            # 8036D448        180           180               1            0            0
-            # 8036D598        200           200               1            0            0
-            # 8036DD44        212           212               1            0            0
-            # 8036DF18        460           460               1            0            0
-            # 8036E114        648           644             121            1            0
-            # 8036E3A8        176           176               1            0            0
-            # 8036E458        308           320              47            0            3
-            # 8036ECF0        176           176               1            0            0
-            # 8036EE74        176           176               1            0            0
-            # 8036F470        128           128               4            0            0
+            # The other 31 are weak functions that nothing here uses, and 41 functions stand
+            # elsewhere in the object. Both point to functions that the linker removed from the game
+            # while it kept the weak functions that they used first. With a second constructor after
+            # fn_803649F8 (USA (GUPE8P) 0x803649F8) that takes the scene's data, 26 of the 31
+            # appear. The other five stand between 0x8036542C and 0x803659CC and belong to a
+            # function that ends the scene's connections to its observers.
             #
-            # The source keeps weak copies of the SceneList-handle destructor, raw Scene-pointer
-            # reset, Node-handle, callback-list and scene-node-map constructors, and the begin/end
-            # pairs for the removal and order-change lists. The original callback-list and
-            # scene-node-map constructors belong to Scene; the other seven definitions are outside
-            # these CSD files. For example, original removal processing at 8036C3AC calls external
-            # list begin/end at 8003EB64/8003EB28 in USA; this source keeps local weak copies.
-            # The Project destructor also calls local weak order-change-list, float-multimap and
-            # name-multimap destructors instead of the external definitions at 8003E874, 8003EF90
-            # and 8003F0A8 in USA. Each immediate destructor has the original 76-byte instruction
-            # shape after masking branch displacements; the different call targets remain.
-            # The weak SceneList release helper has the original 328-byte body and direct calls;
-            # the combined source link selects its external definition at 80042B10 in USA. The
-            # implicit CSceneList destructor emits a 92-byte weak copy; the linked definition
-            # remains the original external one at 80042CB4 in USA.
+            # Matching workaround: automatic inlining for this file. The original expands
+            # SetMotionStart and SetMotionEnd in SetMotion (0xD0 bytes, 0xD8 with noauto), and
+            # GetMotionStart and GetMotionEnd in their versions for an index (0x28 and 0x2C bytes,
+            # 0x40 and 0x44 with noauto), although all four also exist as functions. Revisit if the
+            # original flags are found.
+            Object(
+                NonMatching,
+                "Game/CSD/csdmScene.cpp",
+                cflags=[*cflags_csd, "-inline auto,level=1,deferred"],
+            ),
+            # 96 of 97 functions match in all regions. The constructor differs only in the line of
+            # its allocation (51 in the original). The destructor of the channel map's pair (USA
+            # (GUPE8P) 0x8036A86C) stands elsewhere in the object.
             #
-            # Weak copies include the nested holder CFunctorBase destructors and tables for byte,
-            # Scene, SceneList, CTexList, CNode, SceneCallback and UnkNodePayload references.
-            # The pointer association and CBase inheritance remain inferred as in csdRCObject.h;
-            # these emitted names do not identify the unnamed native tables. Holder allocations
-            # pass line 277 (295 without a release policy), including the explicit DeleteRelease
-            # Reset overload.
-            # Inline reference-copy constructors and assignment operators call the inferred
-            # counted-reference helpers directly. Their weak copies have the original bodies and
-            # call targets; the combined source link retains the original external definitions.
-            # The combined source link includes this file's real CScene constructor, which emits
-            # the scene-node-map and callback-list constructor helpers needed by Scene/Node.
-            # Strings, table slots and policy values are represented; pooling, order, alignment
-            # and table selection differ. The combined scene/node/project source link has a
-            # 120-byte Project-to-next-object data interval, including six alignment bytes after
-            # its 114-byte named extent, versus the native 104-byte span. Two locally kept
-            # 12-byte holder tables have native definitions outside Project. BSS contains seven
-            # one-byte empty-object temporaries at four-byte strides. After their 28-byte slot
-            # span, alignment to the following 32-byte-aligned OS.c BSS adds 12 bytes in USA and
-            # four in Japan/PAL.
-            # The normal link retains the original project object.
-            Object(NonMatching, "Game/CSD/csdmProject.cpp", cflags=cflags_csd),
+            # Matching workaround: automatic inlining for this file. The original expands the
+            # version of SetPattern that takes a blend in the one that takes only a pattern (0x40
+            # bytes, 0x2C with noauto), although it also exists as a function. Revisit if the
+            # original flags are found.
+            Object(
+                NonMatching,
+                "Game/CSD/csdmNode.cpp",
+                cflags=[*cflags_csd, "-inline auto,level=1,deferred"],
+            ),
+            # 132 of 144 functions match in all regions. Eleven more differ only in the lines of
+            # their allocations (83, 134, 161, 662, 718, 1318, 1401 and 1427, 197 in csdmProject.h
+            # and, in three functions, 410 in the original).
+            #
+            # The scene map iterator's assignment operator (USA (GUPE8P) 0x8036D2F0) is missing,
+            # because here only csdmSceneList.cpp uses it. That points to a function that the linker
+            # removed from the game while it kept the weak functions that it used first. 39
+            # functions stand elsewhere in the object.
+            #
+            # Matching workaround: automatic inlining for this file. With noauto the erase functions
+            # of the two multimaps (USA (GUPE8P) 0x8036ECF0 and 0x8036EE74) advance the iterator's
+            # node directly, where the original calls the iterator's operator++. Revisit if the
+            # original flags are found.
+            Object(
+                NonMatching,
+                "Game/CSD/csdmProject.cpp",
+                cflags=[*cflags_csd, "-inline auto,level=1,deferred"],
+            ),
+            # All 17 functions match in all regions, but the original has the scene map's end() and
+            # the tree's (USA (GUPE8P) 0x8036F410) before fn_8036F470, the only function left in the
+            # game that calls the map's. GC/2.7 puts an inline function behind its first user. So a
+            # function after fn_8036F470 in the source called end() first, and the linker removed it
+            # from the game. Its purpose and signature are unknown.
+            Object(NonMatching, "Game/CSD/csdmSceneList.cpp", cflags=cflags_csd),
+            Object(Matching, "Game/CSD/csdmSceneMotionRepeat.cpp", cflags=cflags_csd),
+            Object(Matching, "Game/CSD/csdmSceneObserver.cpp", cflags=cflags_csd),
             Object(Matching, "Game/fn_80293AC8.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BossSonic.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BossSonicControlAI.cpp", cflags=cflags_guarded),

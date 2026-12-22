@@ -3,8 +3,8 @@
 
 #include "Game/CSD/csdmScene.h"
 
-/* The objects only csdmNode.cpp uses (CNode is in csdm.h, which CMotionPattern also needs;
- * names remain working names where evidence is absent; holder RTTI does not prove direct class RTTI). */
+/* The classes only csdmNode.cpp uses. CNode itself is in csdm.h, because CMotionPattern needs it,
+ * too. The names CNodeCallback and NodeObjects are inferred. */
 namespace Chao {
 namespace CSD {
 
@@ -18,20 +18,13 @@ class CNodeCallback {
 };
 CHECK_SIZEOF(Chao::CSD::CNodeCallback, 0x4);
 
-/* Partial persistent-listener interface (member names inferred). Native dispatch uses
- * slot 0x0C and removal uses the node-pointer list at 0x04. Slot 0x08 is unestablished: fn_0x8
- * reserves that slot, with an unknown signature, and is never called through this interface.
- * The full listener extent is unknown. This declaration is not used to construct or delete it. */
-class CNodeObserver {
+/* What a node reports to its observers. Nothing in the game derives from it, so its destructor and
+ * the body of its event are not known. */
+class CNodeObserver : public CObserverBase<CNode>, public CBase {
   public:
-    virtual void fn_0x8() = 0;
+    /* Called after the frame of the node's scene has advanced (see CNode::fn_8036A954). */
     virtual void fn_0xC(CNode *node) = 0;
-
-    void fn_8036B9FC(CNode *node);
-
-    /* 0x04 */ std::list<CNode *> m_nodes;
 };
-/* Size of the declared view, not the unknown complete listener object. */
 CHECK_SIZEOF(Chao::CSD::CNodeObserver, 0x10);
 
 /* The two objects a node creates in the block it allocates for them: the pattern of its entry

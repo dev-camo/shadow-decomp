@@ -14,9 +14,6 @@
 namespace Chao {
 namespace CSD {
 
-/* The release policy of the matrix pool of an entry that has no quads. */
-static RCPtr<MatrixValue>::FreeRelease s_freeRelease;
-
 /* Releases an entry created by the constructor: its pieces, then the block itself. */
 static void ReleaseEntryBlock(unsigned char *block) {
     ReleaseEntry(reinterpret_cast<MotionPattern *>(block));
@@ -26,24 +23,30 @@ static void ReleaseEntryBlock(unsigned char *block) {
 }
 
 CMotionPattern::CMotionPattern(f32 aspect) : m_aspect(aspect) {
+    //! @bug m_node is not set, and CScene::SetRootPattern copies it with the rest of the pattern. A
+    //! getter follows it when the channel has neither an override nor a computed value.
+#ifndef SHADOW_MATCHING
+    m_node = NULL;
+#endif
     MotionPattern *entry =
         static_cast<MotionPattern *>(Alloc(sizeof(MotionPattern), __FILE__, __LINE__));
     ResetEntry(entry);
 
-    RCPtr<unsigned char> block(reinterpret_cast<unsigned char *>(entry), ReleaseEntryBlock);
+    RCPtr<unsigned char>::FunctionRelease release(ReleaseEntryBlock);
+    RCPtr<unsigned char> block(reinterpret_cast<unsigned char *>(entry), release);
     Attach(entry, block);
 }
 
-void CMotionPattern::Copy(const CMotionPatternRef &other) {
+void CMotionPattern::Copy(const CResourceBase<MotionPattern> &other) {
     const CMotionPattern &pattern = static_cast<const CMotionPattern &>(other);
 
-    CMotionPatternRef::Copy(other);
+    CResourceBase<MotionPattern>::Copy(other);
     m_node = pattern.m_node;
     m_aspect = pattern.m_aspect;
 }
 
 Vector2 CMotionPattern::GetTranslation() const {
-    MotionPattern *entry = m_entry;
+    MotionPattern *entry = GetData();
 
     if (entry->overrideMask & (1 << CHANNEL_TRANSLATE_X)) {
         Vector2 override;
@@ -72,7 +75,7 @@ Vector2 CMotionPattern::GetTranslation() const {
 }
 
 void CMotionPattern::UpdateTransform() {
-    MotionPattern *entry = m_entry;
+    MotionPattern *entry = GetData();
     f32 sizeAWidth;
     f32 sizeAHeight;
     f32 sizeBWidth;
@@ -87,7 +90,7 @@ void CMotionPattern::UpdateTransform() {
 
     if (entry->screenState == NULL) {
         m_pool.Reset(static_cast<MatrixValue *>(Alloc(2 * sizeof(MatrixValue), __FILE__, __LINE__)),
-                     s_freeRelease);
+                     RCPtr<MatrixValue>::FreeRelease());
         SetMatrixPool(&*m_pool, 2);
         AllocEntryMatrices(entry);
         ClearMatrixPool();
@@ -152,7 +155,7 @@ void CMotionPattern::UpdateTransform() {
 }
 
 void CMotionPattern::SetTranslation(f32 x, f32 y) {
-    MotionPattern *entry = m_entry;
+    MotionPattern *entry = GetData();
     u32 bits = (1 << CHANNEL_TRANSLATE_X) | (1 << CHANNEL_TRANSLATE_Y);
 
     if ((entry->overrideMask & (1 << CHANNEL_TRANSLATE_X)) &&
@@ -175,7 +178,7 @@ void CMotionPattern::SetTranslation(f32 x, f32 y) {
 }
 
 void CMotionPattern::SetHidden(s32 hidden) {
-    MotionPattern *entry = m_entry;
+    MotionPattern *entry = GetData();
 
     if ((entry->overrideMask & (1 << CHANNEL_HIDDEN)) &&
         entry->overrides[CHANNEL_HIDDEN].integer == hidden) {
@@ -193,7 +196,7 @@ void CMotionPattern::SetHidden(s32 hidden) {
 }
 
 void CMotionPattern::ClearHidden() {
-    MotionPattern *entry = m_entry;
+    MotionPattern *entry = GetData();
 
     if (entry->overrideMask & (1 << CHANNEL_HIDDEN)) {
         entry->overrideMask &= ~(1 << CHANNEL_HIDDEN);
@@ -204,7 +207,7 @@ void CMotionPattern::ClearHidden() {
 }
 
 s32 CMotionPattern::GetHidden() const {
-    MotionPattern *entry = m_entry;
+    MotionPattern *entry = GetData();
 
     if (entry->overrideMask & (1 << CHANNEL_HIDDEN)) {
         return entry->overrides[CHANNEL_HIDDEN].integer;
@@ -217,7 +220,7 @@ s32 CMotionPattern::GetHidden() const {
 }
 
 f32 CMotionPattern::GetRotation() const {
-    MotionPattern *entry = m_entry;
+    MotionPattern *entry = GetData();
 
     if (entry->overrideMask & (1 << CHANNEL_ROTATION)) {
         return entry->overrides[CHANNEL_ROTATION].number;
@@ -230,7 +233,7 @@ f32 CMotionPattern::GetRotation() const {
 }
 
 void CMotionPattern::SetRotation(f32 rotation) {
-    MotionPattern *entry = m_entry;
+    MotionPattern *entry = GetData();
 
     if ((entry->overrideMask & (1 << CHANNEL_ROTATION)) &&
         entry->overrides[CHANNEL_ROTATION].number == rotation) {
@@ -249,7 +252,7 @@ void CMotionPattern::SetRotation(f32 rotation) {
 }
 
 Vector2 CMotionPattern::GetScale() const {
-    MotionPattern *entry = m_entry;
+    MotionPattern *entry = GetData();
 
     if (entry->overrideMask & (1 << CHANNEL_SCALE_X)) {
         Vector2 override;
@@ -278,7 +281,7 @@ Vector2 CMotionPattern::GetScale() const {
 }
 
 u32 CMotionPattern::GetTint() const {
-    MotionPattern *entry = m_entry;
+    MotionPattern *entry = GetData();
 
     if (entry->overrideMask & (1 << CHANNEL_TINT)) {
         return entry->overrides[CHANNEL_TINT].bits;
@@ -291,7 +294,7 @@ u32 CMotionPattern::GetTint() const {
 }
 
 void CMotionPattern::SetTint(const u32 &tint) {
-    MotionPattern *entry = m_entry;
+    MotionPattern *entry = GetData();
 
     if ((entry->overrideMask & (1 << CHANNEL_TINT)) &&
         entry->overrides[CHANNEL_TINT].bits == tint) {
@@ -309,7 +312,7 @@ void CMotionPattern::SetTint(const u32 &tint) {
 }
 
 void CMotionPattern::ClearTint() {
-    MotionPattern *entry = m_entry;
+    MotionPattern *entry = GetData();
 
     if (entry->overrideMask & (1 << CHANNEL_TINT)) {
         entry->overrideMask &= ~(1 << CHANNEL_TINT);
@@ -320,7 +323,7 @@ void CMotionPattern::ClearTint() {
 }
 
 f32 CMotionPattern::GetPattern() const {
-    MotionPattern *entry = m_entry;
+    MotionPattern *entry = GetData();
 
     if (entry->overrideMask & (1 << CHANNEL_PATTERN)) {
         return entry->overrides[CHANNEL_PATTERN].number;
@@ -333,7 +336,7 @@ f32 CMotionPattern::GetPattern() const {
 }
 
 void CMotionPattern::SetPattern(f32 pattern) {
-    MotionPattern *entry = m_entry;
+    MotionPattern *entry = GetData();
 
     if ((entry->overrideMask & (1 << CHANNEL_PATTERN)) &&
         entry->overrides[CHANNEL_PATTERN].number == pattern) {
@@ -346,8 +349,8 @@ void CMotionPattern::SetPattern(f32 pattern) {
     }
     entry->overrides[CHANNEL_PATTERN].number = pattern;
     entry->channels.named.pattern = pattern;
-    if (m_node->m_scene != NULL) {
-        SetEntryPattern(m_entry, m_node->m_element, m_node->m_scene->m_scene);
+    if (m_node->GetScene() != NULL) {
+        SetEntryPattern(GetData(), m_node->GetData(), m_node->GetScene()->GetData());
     }
     entry->flags &= ~(1 << CHANNEL_PATTERN);
     entry->flags &= ~ENTRY_ALL_CHANNELS_SET;
@@ -355,7 +358,7 @@ void CMotionPattern::SetPattern(f32 pattern) {
 }
 
 u32 CMotionPattern::GetColor(int corner) const {
-    MotionPattern *entry = m_entry;
+    MotionPattern *entry = GetData();
     u32 bit = (1 << CHANNEL_COLOR_0) << corner;
 
     if (bit & entry->overrideMask) {
@@ -369,7 +372,7 @@ u32 CMotionPattern::GetColor(int corner) const {
 }
 
 void CMotionPattern::SetColor(int corner, const u32 &color) {
-    MotionPattern *entry = m_entry;
+    MotionPattern *entry = GetData();
     u32 bit = (1 << CHANNEL_COLOR_0) << corner;
 
     if ((entry->overrideMask & bit) && entry->overrides[CHANNEL_COLOR_0 + corner].bits == color) {
@@ -382,13 +385,13 @@ void CMotionPattern::SetColor(int corner, const u32 &color) {
     }
     entry->overrides[CHANNEL_COLOR_0 + corner].bits = color;
     entry->channels.named.colors[corner] = color;
-    SetEntryColors(m_entry);
-    TintEntryColors(m_entry);
+    SetEntryColors(GetData());
+    TintEntryColors(GetData());
     entry->flags |= bit;
 }
 
 void CMotionPattern::ClearColor(int corner) {
-    MotionPattern *entry = m_entry;
+    MotionPattern *entry = GetData();
     u32 bit = (1 << CHANNEL_COLOR_0) << corner;
 
     if (entry->overrideMask & bit) {
@@ -400,7 +403,7 @@ void CMotionPattern::ClearColor(int corner) {
 }
 
 s32 CMotionPattern::GetValue(int index) const {
-    MotionPattern *entry = m_entry;
+    MotionPattern *entry = GetData();
     u32 bit = (1 << CHANNEL_FIELD_0x30) << index;
 
     if (bit & entry->overrideMask) {
@@ -414,7 +417,7 @@ s32 CMotionPattern::GetValue(int index) const {
 }
 
 void CMotionPattern::SetValue(int index, s32 value) {
-    MotionPattern *entry = m_entry;
+    MotionPattern *entry = GetData();
 
     if ((entry->overrideMask & ((1 << CHANNEL_FIELD_0x30) << index)) &&
         entry->overrides[CHANNEL_FIELD_0x30 + index].integer == value) {
@@ -431,7 +434,7 @@ void CMotionPattern::SetValue(int index, s32 value) {
 }
 
 void CMotionPattern::SetTranslateX(f32 x) {
-    MotionPattern *entry = m_entry;
+    MotionPattern *entry = GetData();
 
     if ((entry->overrideMask & (1 << CHANNEL_TRANSLATE_X)) &&
         entry->overrides[CHANNEL_TRANSLATE_X].number == x) {
@@ -450,7 +453,7 @@ void CMotionPattern::SetTranslateX(f32 x) {
 }
 
 void CMotionPattern::SetTranslateY(f32 y) {
-    MotionPattern *entry = m_entry;
+    MotionPattern *entry = GetData();
 
     if ((entry->overrideMask & (1 << CHANNEL_TRANSLATE_Y)) &&
         entry->overrides[CHANNEL_TRANSLATE_Y].number == y) {
@@ -469,7 +472,7 @@ void CMotionPattern::SetTranslateY(f32 y) {
 }
 
 void CMotionPattern::SetScaleX(f32 scaleX) {
-    MotionPattern *entry = m_entry;
+    MotionPattern *entry = GetData();
 
     if ((entry->overrideMask & (1 << CHANNEL_SCALE_X)) &&
         entry->overrides[CHANNEL_SCALE_X].number == scaleX) {
@@ -488,7 +491,7 @@ void CMotionPattern::SetScaleX(f32 scaleX) {
 }
 
 void CMotionPattern::SetScaleY(f32 scaleY) {
-    MotionPattern *entry = m_entry;
+    MotionPattern *entry = GetData();
 
     if ((entry->overrideMask & (1 << CHANNEL_SCALE_Y)) &&
         entry->overrides[CHANNEL_SCALE_Y].number == scaleY) {

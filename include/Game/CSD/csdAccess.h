@@ -32,7 +32,7 @@ struct Project {
     /* The key of the texture-list type the project's textures need (four characters, as
      * CTexList::GetType returns; name inferred from CProject::LoadFile). */
     /* 0x08 */ u32 texListType;
-    /* 0x0C */ const FontCollection *fonts;
+    /* 0x0C */ FontCollection *fonts;
 };
 CHECK_SIZEOF(Chao::CSD::Project, 0x10);
 

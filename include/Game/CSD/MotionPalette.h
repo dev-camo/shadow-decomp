@@ -198,7 +198,7 @@ struct Scene {
     /* 0x2C */ s32 nodeCount;
     /* 0x30 */ UnkNodeEntry_80366640 *nodes;
     /* 0x34 */ s32 nameCount; /* also the number of motions */
-    /* 0x38 */ const Motion *motions;
+    /* 0x38 */ Motion *motions;
     /* 0x3C */ NameEntry *names;
     /* 0x40 */ f32 aspect;
     /* 0x44 */ const FrameRange *frameRanges;
