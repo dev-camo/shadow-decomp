@@ -50,7 +50,19 @@ Vector2 CMotionPattern::GetTranslation() const {
         Vector2 override;
 
         override.x = entry->overrides[CHANNEL_TRANSLATE_X].number;
+        //! @bug Only the x bit is tested. After SetTranslateX alone, nothing has written the y word
+        //! of a new block. Builds without SHADOW_MATCHING take y as if it had no override then.
+#ifdef SHADOW_MATCHING
         override.y = entry->overrides[CHANNEL_TRANSLATE_Y].number;
+#else
+        if (entry->overrideMask & (1 << CHANNEL_TRANSLATE_Y)) {
+            override.y = entry->overrides[CHANNEL_TRANSLATE_Y].number;
+        } else if (entry->field_0x140 != 0) {
+            override.y = entry->channels.named.translate.y;
+        } else {
+            override.y = m_node->GetInitialValue(CHANNEL_TRANSLATE_Y).number;
+        }
+#endif
         return override;
     }
     if (entry->field_0x140 != 0) {
@@ -244,7 +256,19 @@ Vector2 CMotionPattern::GetScale() const {
         Vector2 override;
 
         override.x = entry->overrides[CHANNEL_SCALE_X].number;
+        //! @bug Only the x bit is tested. After SetScaleX alone, nothing has written the y word
+        //! of a new block. Builds without SHADOW_MATCHING take y as if it had no override then.
+#ifdef SHADOW_MATCHING
         override.y = entry->overrides[CHANNEL_SCALE_Y].number;
+#else
+        if (entry->overrideMask & (1 << CHANNEL_SCALE_Y)) {
+            override.y = entry->overrides[CHANNEL_SCALE_Y].number;
+        } else if (entry->field_0x140 != 0) {
+            override.y = entry->channels.named.scale.y;
+        } else {
+            override.y = m_node->GetInitialValue(CHANNEL_SCALE_Y).number;
+        }
+#endif
         return override;
     }
     if (entry->field_0x140 != 0) {

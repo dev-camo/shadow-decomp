@@ -33,8 +33,7 @@ CHECK_SIZEOF(Chao::CSD::Vector2, 0x8);
  * (GUPE8P) 0x8035C5C0). Functions return it through memory, as the compiler does for a class with a
  * constructor. An entry's override block is an array of these indexed by EntryChannel, with the
  * layout of EntryChannels (named fields there change the code of CMotionPattern::SetColor and
- * SetValue). The block is allocated and the stored values are read from the file without a
- * constructor call, so no word may be read before it is written.
+ * SetValue). Neither that block nor the values in the file data are constructed.
  * The integers are std::int32_t and std::uint32_t, here and in the channel records below, because
  * they share four bytes with a float and the SDK's s32 and u32 are wider on some hosts. */
 class ChannelValue {
