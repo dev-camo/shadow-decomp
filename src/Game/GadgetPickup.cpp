@@ -4,7 +4,7 @@
  * "(name inferred)" are not original. Definitions are in reverse address order (deferred
  * inlining emits functions last-defined first). */
 #include "Game/GadgetPickup.h"
-#include "Game/UnkStartupFloat_800E2570.h"
+#include "Game/MetersToUnits.h"
 #include "Game/fn_80169BE4.h"
 #include "Game/UnkTaskManager_8001C4F8.h"
 
@@ -13,12 +13,8 @@ namespace GadgetPickup {
 const char *SetPickupBaseTask::s_name = "SetPickupBaseTask";
 
 /* s_extraRadius (name inferred): SetPickupBaseTask::ResetFromOwner adds it to fn_800C9E18's value
- * for the owner before squaring the sum into the task's m_radiusSq.
- * Matching workaround: UnkStartupFloat_800E2570 stands in for the original type of this variable.
- * The original sets it with a start-up function in .ctors (a plain float initialiser would put the
- * value in .sdata instead), and the shared stand-in reproduces that function.
- * Revisit when the original wrapper type is found. */
-static UnkStartupFloat_800E2570 s_extraRadius(50.0f);
+ * for the owner before squaring the sum into the task's m_radiusSq. */
+static const float s_extraRadius = MetersToUnits(5.0f);
 
 void PickupBase::SetTransform(const Vector3 *position, const UnkRotation3 *rotation) {
     m_position = *position;
@@ -98,7 +94,7 @@ void SetPickupBaseTask::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
 
         float radius = 0.0f;
         fn_800C9E18(owner, &radius);
-        radius += s_extraRadius.value;
+        radius += s_extraRadius;
         m_task->m_radiusSq = radius * radius;
     }
 }

@@ -10,12 +10,12 @@
 #include "Game/CharCommandUnit.h"
 #include "Game/CharInfo.h"
 #include "Game/GadgetTypeInfo.h"
+#include "Game/MetersToUnits.h"
 #include "Game/MissionClearCollision.h"
 #include "Game/UnkActor_800740E4.h"
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/UnkManager_8006D6A8.h"
 #include "Game/UnkSoundManager_80053164.h"
-#include "Game/UnkStartupFloat_800E2570.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/UnkManager_80074194.h"
@@ -24,14 +24,10 @@
 #include "boost/function.hpp"
 #include "boost/weak_ptr.hpp"
 
-/* The height of the second object above the character info and the value passed to its
- * fn_802B4498 (names inferred).
- * Matching workaround: UnkStartupFloat_800E2570 stands in for the original type of these
- * variables. The original sets them with a start-up function in .ctors (a constant float
- * initialiser would be emitted as initialised .sdata data instead), and the shared stand-in
- * reproduces that function. Revisit when the original wrapper type is found. */
-static UnkStartupFloat_800E2570 s_object2Height(10.0f);
-static UnkStartupFloat_800E2570 s_object2Value(200.0f);
+/* The height of the second object above the character info and the distance beyond which it is not
+ * drawn (names inferred). */
+static const float s_object2Height = MetersToUnits(1.0f);
+static const float s_object2FarDistance = MetersToUnits(20.0f);
 
 const char *Researcher::s_name = "Researcher";
 
@@ -57,10 +53,10 @@ Researcher::Researcher(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
     m_object = fn_801E7128(boost::weak_ptr<CharInfo>(m_charInfo), 0xA000);
 
     m_object2 = fn_802B4254(MISSION_HERO, 0);
-    fn_802B4498(m_object2.get(), s_object2Value.value);
+    fn_802B4498(m_object2.get(), s_object2FarDistance);
     fn_802B4510(m_object2.get(), 1);
 
-    Vector3 above(0.0f, s_object2Height.value, 0.0f);
+    Vector3 above(0.0f, s_object2Height, 0.0f);
     const Vector3 &position = m_charInfo->m_position + above;
 
     fn_802B44C8(m_object2.get(), &position);

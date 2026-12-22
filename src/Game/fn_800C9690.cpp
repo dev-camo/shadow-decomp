@@ -6,25 +6,21 @@
 #include "Game/CharInfo.h"
 #include "Game/Gadget.h"
 #include "Game/GadgetTypeInfo.h"
+#include "Game/MetersToUnits.h"
 #include "Game/SetAdapterState.h"
 #include "Game/UnkBitFlags_80014E04.h"
 #include "Game/UnkFileManager_800371D8.h"
 #include "Game/UnkGadgetOwner_800C9CD0.h"
 #include "Game/UnkOwnerManager_800C9B84.h"
-#include "Game/UnkStartupFloat_800E2570.h"
 #include "Game/fn_80169BE4.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 #include <cstring>
 
-/* Added to 100 times the record's byte at 0x23 to give the distance that fn_800C996C tests
- * (name inferred).
- * Matching workaround: UnkStartupFloat_800E2570 stands in for the original type of this variable.
- * The original sets it with a start-up function in .ctors (a constant float initialiser would be
- * emitted as initialised .sdata data instead), and the shared stand-in reproduces that function.
- * Revisit when the original wrapper type is found. */
-static UnkStartupFloat_800E2570 s_rangeMargin(50.0f);
+/* Added to 100 times the record's byte at 0x23 to give the distance that fn_800C996C tests (name
+ * inferred). */
+static const float s_rangeMargin = MetersToUnits(5.0f);
 /* The flags described with fn_800C96A4 in Game/Gadget.h (placeholder name). */
 static UnkBitFlags_80014E04 s_flags;
 
@@ -188,7 +184,7 @@ bool fn_800C996C(UnkGadgetOwner_800C9CD0 *owner) {
     }
     Vector3 position(owner->m_record->position.x, owner->m_record->position.y,
                      owner->m_record->position.z);
-    float range = 100.0f * owner->m_record->field_0x23 + s_rangeMargin.value;
+    float range = 100.0f * owner->m_record->field_0x23 + s_rangeMargin;
     range *= range;
     return fn_80169BE4(&position, range);
 }

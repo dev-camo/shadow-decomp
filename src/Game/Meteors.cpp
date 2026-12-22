@@ -20,12 +20,12 @@
 #include "Game/DebugDisp.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/Meteors.h"
+#include "Game/MetersToUnits.h"
 #include "Game/MinMax.h"
 #include "Game/UnkEffectParams_8015F0B8.h"
 #include "Game/UnkModelAtomicState.h"
 #include "Game/UnkResource_80012700.h"
 #include "Game/UnkSoundManager_80053164.h"
-#include "Game/UnkStartupFloat_800E2570.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "Game/fn_8006_resource_list.h"
@@ -45,13 +45,8 @@ using SonicteamUSA::System::CharaColli::CharaColliAttack;
 using SonicteamUSA::System::CharaColli::CharaColliBase;
 using SonicteamUSA::System::Collision::CollisionResultList;
 
-/* The radius of the sphere that a moving meteor sweeps along its velocity (name inferred).
- * Matching workaround: UnkStartupFloat_800E2570 stands in for the original type of this variable.
- * The original's start-up function in .ctors (0x80220124) loads the value and stores it to this
- * .sbss word (0x805EFD74); a constant float initialiser would be emitted as initialised .sdata data
- * instead, and the shared stand-in reproduces that store. The original type is unknown. Revisit
- * when the original wrapper type is found. */
-static UnkStartupFloat_800E2570 s_sweepRadius(25.0f);
+/* The radius of the sphere that a moving meteor sweeps along its velocity (name inferred). */
+static const float s_sweepRadius = MetersToUnits(2.5f);
 
 /* The model colour at the start and at the end of the last second of the lifetime (names
  * inferred), the same values as Meteor's. */
@@ -218,7 +213,7 @@ void Meteors::Update(float dt) {
         if (!m_flags.Test(0)) {
             boost::shared_ptr<CharaColliBase> probe(m_model->fn_80161614(0).lock());
             if (probe.get() != 0) {
-                UnkSphere_80021C04 sphere(&m_charInfo->m_position, s_sweepRadius.value);
+                UnkSphere_80021C04 sphere(&m_charInfo->m_position, s_sweepRadius);
 
                 Vector3 motion = m_charInfo->field_0x18;
                 boost::shared_ptr<CollisionResultList> hits(

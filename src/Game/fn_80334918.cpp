@@ -5,18 +5,15 @@
  * Not yet matching: fn_803349A0 and fn_80334A70 differ (see configure.py). */
 #include "Game/CharInfo.h"
 #include "Game/EggLastMech.h"
+#include "Game/MetersToUnits.h"
 #include "Game/UnkGlobal_8057D6A0.h"
-#include "Game/UnkStartupFloat_800E2570.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 #include <dolphin/types.h>
 
-/* Half the width of a grid cell's centre band (name inferred).
- * Matching workaround: the original's static initialiser stores 200.0f here at startup;
- * UnkStartupFloat_800E2570 supplies that dynamic initialisation, as in PoleHolder.cpp.
- * Revisit when the original initialiser is known. */
-static const float s_cellHalfWidth = UnkStartupFloat_800E2570(200.0f).value;
+/* Half the width of a grid cell's centre band (name inferred). */
+static const float s_cellHalfWidth = MetersToUnits(20.0f);
 
 namespace EggLastMech {
 

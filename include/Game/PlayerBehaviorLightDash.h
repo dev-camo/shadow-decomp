@@ -51,7 +51,7 @@ class LightDash : public Behavior {
      * out of the loop, still updating position/rotation/collision below). Updates m_position,
      * m_rotation (fn_80093D34), collision (fn_8009728C) and clears player flag 2. In Japan
      * (GUPJ8P) and PAL (GUPP8P), if squared displacement from field_0xD0 to m_position is below
-     * s_stuckDist^2 (1.0f), accumulates m_stuckTimer by dt and requests behaviour 2 once > 1.0f
+     * s_stuckDist^2, accumulates m_stuckTimer by dt and requests behaviour 2 once > 1.0f
      * (returning early); otherwise resets m_stuckTimer to 0.0f. m_player, m_player->field_0x22C
      * (on transition requests), m_player->field_0x24C (in fn_80089A4C) and m_target.lock() inside
      * the advance loop after !m_target.expired() must be non-null (unchecked). */
@@ -64,10 +64,10 @@ class LightDash : public Behavior {
     static Behavior *Create(const boost::shared_ptr<PlayerBase> &player);
 
   private:
-    /* Searches from pos + dir * 1.0f in a 45-degree cone via m_player->field_0x24C->fn_802065D8
-     * (mask 8, cos(45 deg)) and returns the target if live, active (flag bit 0 set) and closer
-     * than s_searchRange (80.0f); otherwise returns an empty weak_ptr. m_player and
-     * m_player->field_0x24C must be non-null (unchecked). */
+    /* Searches from one unit along dir from pos in a 45-degree cone via
+     * m_player->field_0x24C->fn_802065D8 (mask 8, cos(45 deg)) and returns the target if live,
+     * active (flag bit 0 set) and closer than s_searchRange; otherwise returns an empty weak_ptr.
+     * m_player and m_player->field_0x24C must be non-null (unchecked). */
     boost::weak_ptr<Target> fn_80089A4C(const Vector3 &pos, const Vector3 &dir);
     /* Tests the segment from m_player->m_position to m_targetPos with fn_800979E8 (mask 0x1A93,
      * flags 0x40000, mode 2). Returns true if no hit (distance <= 0.0f) or if the hit collision

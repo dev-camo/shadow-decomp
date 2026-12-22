@@ -13,9 +13,9 @@
 #include "Game/UnkBitFlags_80014E04.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/UnkSoundManager_80053164.h"
-#include "Game/UnkStartupFloat_800E2570.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "Game/WeaponStickBase.h"
+#include "Game/MetersToUnits.h"
 #include "Game/UnkWeaponModel_800631FC.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/bind.hpp"
@@ -88,10 +88,8 @@ class WeaponStickBaseImpl {
 };
 CHECK_SIZEOF(Weapon::WeaponStickBaseImpl, 0x54);
 
-/* The distance between two tested segments of a sweep (name inferred). The original initialises
- * the word at start-up with a 12-byte startup function listed in .ctors that stores the pooled
- * literal; a plain literal initialiser would place it in .sdata. */
-static UnkStartupFloat_800E2570 s_sweepStep(5.0f);
+/* The distance between two tested segments of a sweep (name inferred). */
+static const float s_sweepStep = MetersToUnits(0.5f);
 
 WeaponStickBaseImpl::WeaponStickBaseImpl(const boost::weak_ptr<CharInfo> &owner, float arg1) {
     field_0x48 = arg1;
@@ -189,7 +187,7 @@ void WeaponStickBaseImpl::SweepAttack() {
     Vector3 endMove = m_lines[0].end - m_lines[1].end;
 
     /* The whole movements are scaled in place to one step's movement once the count is known. */
-    int count = (int)(endMove.Length() / s_sweepStep.value) + 1;
+    int count = (int)(endMove.Length() / s_sweepStep) + 1;
     float fraction = 1.0f / (float)count;
 
     startMove *= fraction;

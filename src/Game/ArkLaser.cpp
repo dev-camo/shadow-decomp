@@ -14,8 +14,8 @@
 #include "Game/AngleConversion.h"
 #include "Game/CharInfo.h"
 #include "Game/GadgetTypeInfo.h"
+#include "Game/MetersToUnits.h"
 #include "Game/UnkSoundManager_80053164.h"
-#include "Game/UnkStartupFloat_800E2570.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/fn_804157E8_motion_control.h"
 #include "Game/fn_8006_resource_list.h"
@@ -29,25 +29,17 @@ using Sonicteam::System::Geometry::Line;
 using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
 
-/* The beam length at which the model is not scaled: MakeBeamMatrix scales the model along y by
- * the length divided by this (name inferred).
- * Matching workaround: UnkStartupFloat_800E2570 stands in for the unknown expression that
- * initialises this and the two const floats below. The original's static initialiser (USA
- * (GUPE8P) 0x8026EE44) stores 100, 50 and 100 to these three .sbss words at startup (a constant
- * initialiser would give initialised data and no store). The const qualifier is measured on each:
- * without it the initialiser has the same instructions in another order. Of its 22 words, 4
- * differ when only s_modelLength is not const, 3 when only s_radius is not, 2 when only
- * s_callbackValue is not and 7 when none of the three is. Revisit when the original expressions
- * are found. */
-static const float s_modelLength = UnkStartupFloat_800E2570(100.0f).value;
+/* The beam length at which the model is not scaled: MakeBeamMatrix scales the model along y by the
+ * length divided by this (name inferred). */
+static const float s_modelLength = MetersToUnits(10.0f);
 /* The radius of the probe (name inferred). */
-static const float s_radius = UnkStartupFloat_800E2570(50.0f).value;
+static const float s_radius = MetersToUnits(5.0f);
 /* The direction that effect 0x27 is created with (name inferred). It is copy-constructed from a
  * temporary, as in the original (the call of the copy constructor at USA 0x8026EE80). */
 static Vector3 s_effectDirection = Vector3(0.0f, 0.0f, -1.0f);
-/* What fn_8026DBB8 stores in the callback parameter's field_0x4C (placeholder name; the meaning of
- * that member is unknown). */
-static const float s_callbackValue = UnkStartupFloat_800E2570(100.0f).value;
+/* What fn_8026DBB8 stores in the callback parameter's field_0x4C, where the bullets store their
+ * speed (name inferred). */
+static const float s_callbackSpeed = MetersToUnits(10.0f);
 
 /* Builds the matrix of the beam (name inferred): the identity moved to position, turned about y,
  * x and z by rotation and scaled along y by length / s_modelLength. The matrix is written through
@@ -278,7 +270,7 @@ void ArkLaser::fn_8026DBB8(AttackCallbackParam &param) {
 
     param.field_0x34 = param.field_0x18 - nearest;
     param.field_0x34.Normalize();
-    param.field_0x4C = s_callbackValue;
+    param.field_0x4C = s_callbackSpeed;
     param.field_0x50 = 1.0f;
 }
 

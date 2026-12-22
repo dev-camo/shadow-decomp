@@ -2,6 +2,7 @@
 
 #include "Game/DoomsEyeMotion.h"
 #include "Game/FlyTypeExecuter.h"
+#include "Game/MetersToUnits.h"
 #include "Game/Npc.h"
 #include "Game/NpcFlyType.h"
 #include "Game/NpcManage.h"
@@ -17,7 +18,6 @@
 #include "Game/PlayerWatch.h"
 #include "Game/Task.h"
 #include "Game/UnkManager_8006F754.h"
-#include "Game/UnkStartupFloat_800E2570.h"
 #include "Game/UnkTaskManager_8001C4F8.h"
 #include "boost/shared_ptr.hpp"
 
@@ -26,13 +26,8 @@
  * would be placed after them. */
 static const char s_name[] = "DoomsEye";
 
-/* The value that the constructor stores in the float at 0x274 (name inferred).
- * Matching workaround: UnkStartupFloat_800E2570 stands in for the unknown way the original
- * initialises this float at startup. The original's static initialiser (USA (GUPE8P) 0x802112B8)
- * stores it to .sbss; a constant initialiser would give initialised data and no store. As in
- * Game/CameraModeLookFront.cpp, the float itself is a plain const float, so the constructor loads
- * it once, before the vtable store. Revisit when the original initialiser expression is found. */
-static const float s_startValue = UnkStartupFloat_800E2570(5.0f).value;
+/* The value that the constructor stores in the float at 0x274 (name inferred). */
+static const float s_startValue = MetersToUnits(0.5f);
 
 namespace Player {
 namespace Npc {

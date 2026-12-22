@@ -67,7 +67,7 @@ class PowerDeviceCage : public Gadget {
      * "CoreMtn" and the model parameter, creates m_target, passes fn_80169D00 and a weak pointer to
      * m_target to the model's fn_8015FA78, requests sound 0x733A for m_state1Sound and releases
      * m_object. State 0 requests sound 0x7338 for m_state0Sound and creates m_object, placed
-     * s_objectHeight (58) units above the character info. */
+     * s_objectHeight above the character info. */
     void EnterState(int state);
     /* Leaves state 0 or 1; other values do nothing (name inferred). State 1 calls the model's
      * fn_801604FC, releases m_target and stops m_state1Sound; state 0 stops m_state0Sound. */

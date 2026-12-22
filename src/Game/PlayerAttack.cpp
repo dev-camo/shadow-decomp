@@ -11,6 +11,7 @@
  * otherwise unwritten m_effect member) likely triggered its earlier emission. */
 #include "Game/PlayerAttack.h"
 #include "Game/CharaColliAttack.h"
+#include "Game/MetersToUnits.h"
 #include "Game/UnkAttackList_8005A8C0.h"
 #include "Game/CharaColliBase.h"
 #include "Game/CharaColliBaseCharInfo.h"
@@ -21,7 +22,6 @@
 #include "Game/PlayerOption.h"
 #include "Game/Task.h"
 #include "Game/fn_80169BB0.h"
-#include "Game/UnkStartupFloat_800E2570.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/bind.hpp"
@@ -49,23 +49,13 @@ struct AttackParam {
 };
 CHECK_SIZEOF(AttackParam, 0x14);
 
-/* Matching workaround: UnkStartupFloat_800E2570 stands in for the original startup float
- * initializer expression (unknown) that stores the 12 radii into s_attackParams in __sinit
- * (same pattern as PlayerControlUserInput.cpp and PlayerBarrierHeatEffect.cpp). Revisit when
- * the original initializer is identified. */
 static AttackParam s_attackParams[12] = {
-    {5, UnkStartupFloat_800E2570(5.0f).value, 1, 1.0f, 0},
-    {3, UnkStartupFloat_800E2570(5.0f).value, 1, 1.0f, 0},
-    {9, UnkStartupFloat_800E2570(5.0f).value, 1, 1.0f, 0},
-    {7, UnkStartupFloat_800E2570(5.0f).value, 1, 1.0f, 0},
-    {0, UnkStartupFloat_800E2570(7.0f).value, 2, 2.0f, 0},
-    {11, UnkStartupFloat_800E2570(7.0f).value, 4, 2.0f, 0},
-    {11, UnkStartupFloat_800E2570(8.0f).value, 4, 2.0f, 0},
-    {11, UnkStartupFloat_800E2570(8.0f).value, 8, 2.0f, 0},
-    {2, UnkStartupFloat_800E2570(15.0f).value, 1, 1.0f, 0},
-    {12, UnkStartupFloat_800E2570(8.0f).value, 1, 1.0f, 0},
-    {11, UnkStartupFloat_800E2570(8.0f).value, 16, 12.0f, 1},
-    {11, UnkStartupFloat_800E2570(100.0f).value, 512, 2.0f, 1},
+    {5, MetersToUnits(0.5f), 1, 1.0f, 0},    {3, MetersToUnits(0.5f), 1, 1.0f, 0},
+    {9, MetersToUnits(0.5f), 1, 1.0f, 0},    {7, MetersToUnits(0.5f), 1, 1.0f, 0},
+    {0, MetersToUnits(0.7f), 2, 2.0f, 0},    {11, MetersToUnits(0.7f), 4, 2.0f, 0},
+    {11, MetersToUnits(0.8f), 4, 2.0f, 0},   {11, MetersToUnits(0.8f), 8, 2.0f, 0},
+    {2, MetersToUnits(1.5f), 1, 1.0f, 0},    {12, MetersToUnits(0.8f), 1, 1.0f, 0},
+    {11, MetersToUnits(0.8f), 16, 12.0f, 1}, {11, MetersToUnits(10.0f), 512, 2.0f, 1},
 };
 
 /* Wrapper around AttackCallback at AttackImpl +0x24 (name and method names inferred). Its

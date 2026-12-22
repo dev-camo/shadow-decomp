@@ -4,6 +4,7 @@
  * in reverse address order (deferred inlining emits functions last-defined first). */
 #include "Game/VehicleArrow.h"
 #include "Game/CSD/csdmProject.h"
+#include "Game/MetersToUnits.h"
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/Render.h"
 #include "Game/Task.h"
@@ -11,7 +12,6 @@
 #include "Game/UnkManager_80009548.h"
 #include "Game/UnkScreen_80272E94.h"
 #include "Game/UnkSingleton_8000DCC0.h"
-#include "Game/UnkStartupFloat_800E2570.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/shared_ptr.hpp"
@@ -21,11 +21,10 @@ using Chao::CSD::CProject;
 using Chao::CSD::CScene;
 using Chao::CSD::RCPtr;
 
-/* The defaults of each arrow's distances. The startup code stores them (USA (GUPE8P) 0x8033BA5C),
- * so they are constructor-initialised values. */
-static const float s_nearDistance = UnkStartupFloat_800E2570(20.0f).value;
-static const float s_farDistance = UnkStartupFloat_800E2570(200.0f).value;
-static const float s_scaleDistance = UnkStartupFloat_800E2570(60.0f).value;
+/* The defaults of each arrow's distances. */
+static const float s_nearDistance = MetersToUnits(2.0f);
+static const float s_farDistance = MetersToUnits(20.0f);
+static const float s_scaleDistance = MetersToUnits(6.0f);
 
 /* The project that every arrow copies; fn_8033A938 loads it and fn_8033A8F0 deletes it. */
 static CProject *s_project;

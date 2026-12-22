@@ -13,9 +13,9 @@
  * unit's .rodata/.data/.sdata (emitted by its stand-in inline functions); revisit when the
  * original TNumEdit debug registration is recovered. */
 #include "Game/TNumEdit.h"
+#include "Game/MetersToUnits.h"
 #include "Game/UnkParams_80051D10.h"
 #include "Game/UnkSoundManager_80053164.h"
-#include "Game/UnkStartupFloat_800E2570.h"
 #include "Game/UnkWeaponModel_800631FC.h"
 #include "Game/WeaponItem.h"
 #include "Game/WeaponLockonBase.h"
@@ -381,16 +381,14 @@ GadgetTypeInfo lbl_8054D094 = {
     0,
 };
 
-/* The weapon description of "WormShooter" (layout in WeaponItem.h).
- * Matching workaround: UnkStartupFloat_800E2570 stands in for the unknown runtime initializer
- * storing 1.0f and 5.0f in __sinit. Revisit when the original initializer is found. */
+/* The weapon description of "WormShooter" (layout in WeaponItem.h). */
 UnkWeaponDescription_8005B9D4 lbl_8054D0B8 = {
     WormShooterBase::s_name,
     WormShooterBase::Create,
     WormShooterBase::CreateItem,
     WormShooterBase::PlayShotSoundAt,
-    UnkStartupFloat_800E2570(1.0f).value,
-    UnkStartupFloat_800E2570(5.0f).value,
+    MetersToUnits(0.1f),
+    MetersToUnits(0.5f),
     WormShooterBase::s_ammo,
     1,
     0x2003,
@@ -420,8 +418,8 @@ UnkWeaponDescription_8005B9D4 lbl_8054D10C = {
     WormShooterBase::CreateWide,
     WormShooterBase::CreateItemWide,
     WormShooterBase::PlayShotSoundAtWide,
-    UnkStartupFloat_800E2570(1.0f).value,
-    UnkStartupFloat_800E2570(5.0f).value,
+    MetersToUnits(0.1f),
+    MetersToUnits(0.5f),
     WormShooterBase::s_ammoWide,
     1,
     0x2003,
@@ -451,8 +449,8 @@ UnkWeaponDescription_8005B9D4 lbl_8054D160 = {
     WormShooterBase::CreateBig,
     WormShooterBase::CreateItemBig,
     WormShooterBase::PlayShotSoundAtBig,
-    UnkStartupFloat_800E2570(1.0f).value,
-    UnkStartupFloat_800E2570(5.0f).value,
+    MetersToUnits(0.1f),
+    MetersToUnits(0.5f),
     WormShooterBase::s_ammoBig,
     1,
     0x2003,

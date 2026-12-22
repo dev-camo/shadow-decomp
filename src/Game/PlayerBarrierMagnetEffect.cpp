@@ -2,24 +2,21 @@
  * MagnetEffect class name from RTTI at 0x80510DD0). */
 #include "Game/PlayerBarrierMagnetEffect.h"
 #include "Game/CharInfo.h"
+#include "Game/MetersToUnits.h"
 #include "Game/MinMax.h"
 #include "Game/PlayerBase.h"
 #include "Game/PlayerCommands.h"
 #include "Game/Target.h"
 #include "Game/TargetManageTask.h"
 #include "Game/Task.h"
-#include "Game/UnkStartupFloat_800E2570.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 #include "layout_check.h"
 
 namespace {
 
-/* Matching workaround: UnkStartupFloat_800E2570 stands in for the original startup float
- * initializer expression (unknown) that stores 40.0f into s_vacuumRadius in __sinit (same pattern
- * as WeaponVacuumPod.cpp and WeaponSpecialVacuumEgg.cpp). Revisit when the original initializer is
- * identified. */
-static float s_vacuumRadius = UnkStartupFloat_800E2570(40.0f).value;
+/* The search radius for Targets (name inferred). */
+static const float s_vacuumRadius = MetersToUnits(4.0f);
 
 /* MagnetEffect (class name from RTTI): a 0x38-byte Task subclass that searches for the nearest
  * Target with flag 0x100 within s_vacuumRadius of m_player->m_position when m_cooldown <= 0.0f,

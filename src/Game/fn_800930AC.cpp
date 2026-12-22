@@ -1,12 +1,12 @@
 /* Player movement, orientation, and ground-probe helpers (USA (GUPE8P) 0x800930AC..0x80094088).
  * Definitions are ordered in reverse address order for MWCC -inline deferred. */
 #include "Game/CameraModeUser.h"
+#include "Game/MetersToUnits.h"
 #include "Game/MinMax.h"
 #include "Game/Player.h"
 #include "Game/PlayerBase.h"
 #include "Game/SharedConstants.h"
 #include "Game/UnkManager_80009548.h"
-#include "Game/UnkStartupFloat_800E2570.h"
 #include "Game/fn_8000A950_near_zero.h"
 #include "Game/fn_80015D68.h"
 #include "Game/fn_8004962C.h"
@@ -30,11 +30,8 @@ float lbl_805E4594 = 30.0f;
 float lbl_805E4598 = 10.0f;
 float lbl_805E459C = 0.2f;
 
-/* Startup-initialized floats in .sbss (0x805EE500..0x805EE504).
- * Matching workaround: UnkStartupFloat_800E2570 produces the __sinit store from .sdata2 into
- * .sbss, as in PlayerAttack.cpp and PlayerTargetBase.cpp. */
-UnkStartupFloat_800E2570 lbl_805EE500(15.0f);
-UnkStartupFloat_800E2570 lbl_805EE504(100.0f);
+const float lbl_805EE500 = MetersToUnits(1.5f);
+const float lbl_805EE504 = MetersToUnits(10.0f);
 
 } // namespace
 
@@ -263,11 +260,11 @@ float fn_8009325C(const boost::shared_ptr<Player::PlayerBase> &player) {
     UnkPlayerRecord_800A2FC8 *record = player->field_0x278;
     float factor;
     if (record->field_0x24) {
-        factor = fn_8000A980(Dot(player->field_0x18, record->field_0xC)) / lbl_805EE504.value;
+        factor = fn_8000A980(Dot(player->field_0x18, record->field_0xC)) / lbl_805EE504;
     } else {
         factor = 0.0f;
     }
-    return lbl_805EE500.value * factor;
+    return lbl_805EE500 * factor;
 }
 
 Vector3 fn_800930AC(const Vector3 &arg0, const Vector3 &arg1, const Vector3 &arg2, float t) {

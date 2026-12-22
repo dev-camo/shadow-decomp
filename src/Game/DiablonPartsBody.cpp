@@ -24,12 +24,12 @@
 #include "Game/DiablonPartsShoulder.h"
 #include "Game/EggLastMech.h"
 #include "Game/MaterialBlink.h"
+#include "Game/MetersToUnits.h"
 #include "Game/MinMax.h"
 #include "Game/UnkActor_800740E4.h"
 #include "Game/fn_80169BB0.h"
 #include "Game/UnkResource_80012700.h"
 #include "Game/UnkSoundManager_80053164.h"
-#include "Game/UnkStartupFloat_800E2570.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/fn_804157E8_motion_control.h"
 #include "Game/UnkManager_80109D64.h"
@@ -43,13 +43,8 @@ using SonicteamUSA::System::CharaColli::CharaColliAttack;
 using SonicteamUSA::System::CharaColli::CharaColliBase;
 using SonicteamUSA::System::Collision::CollisionResult;
 
-/* Nothing in this file reads this float; the original only stores 10 in it at startup.
- * Matching workaround: UnkStartupFloat_800E2570 stands in for the original type of this variable.
- * The original sets it with a start-up function in .ctors (USA (GUPE8P) 0x802D7B58; a constant
- * float initialiser would be emitted as initialised .sdata data instead), and the shared stand-in
- * reproduces that function. Revisit when the original wrapper type or a reader of the value is
- * found. */
-static UnkStartupFloat_800E2570 s_unusedValue(10.0f);
+/* Nothing in this file reads this value; that it is a length is inferred. */
+static const float s_unusedValue = MetersToUnits(1.0f);
 
 namespace Boss {
 namespace Diablon {

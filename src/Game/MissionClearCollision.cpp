@@ -8,9 +8,9 @@
 #include "Game/MissionClearCollision.h"
 #include "Game/DebugDisp.h"
 #include "Game/GadgetTypeInfo.h"
+#include "Game/MetersToUnits.h"
 #include "Game/UnkActor_800740E4.h"
 #include "Game/GiMissionTarget.h"
-#include "Game/UnkStartupFloat_800E2570.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/UnkManager_8006D6A8.h"
 #include "Game/UnkManager_80074194.h"
@@ -24,14 +24,8 @@ static UnkDebugColor_802E0E84 s_colorNM(0x80, 0xFF, 0xFF, 0x10);
 static UnkDebugColor_802E0E84 s_colorHR(0x80, 0x35, 0xAD, 0xFF);
 static UnkDebugColor_802E0E84 *s_sphereColors[] = {&s_colorDK, &s_colorNM, &s_colorHR};
 
-/* How far above the gadget the object is placed.
- * Matching workaround: the original sets this float with the unit's start-up function in .ctors;
- * a constant initialiser gives no store. UnkStartupFloat_800E2570 stands in for the original
- * initialiser expression, which is unknown, and gives the start-up function. The const qualifier
- * (inferred) is what lets the start-up function reload the saved link register (0x80231AF4)
- * between the load of the value and its store, as the original does; with a non-const float the
- * store comes before that reload. Revisit when the original initialiser is found. */
-static const float s_objectHeight = UnkStartupFloat_800E2570(40.0f).value;
+/* How far above the gadget the object is placed. */
+static const float s_objectHeight = MetersToUnits(4.0f);
 
 MissionClearCollision::MissionClearCollision(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
     : Gadget(parent, owner) {

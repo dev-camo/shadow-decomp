@@ -14,6 +14,7 @@
 #include "Game/AngleConversion.h"
 #include "Game/CharInfo.h"
 #include "Game/GadgetTypeInfo.h"
+#include "Game/MetersToUnits.h"
 #include "Game/UnkEffectParams_8015F0B8.h"
 #include "Game/UnkFrameSearch_80169E8C.h"
 #include "Game/UnkManager_800CB69C.h"
@@ -22,7 +23,6 @@
 #include "Game/UnkParams_80051D10.h"
 #include "Game/UnkResource_80012700.h"
 #include "Game/UnkSoundManager_80053164.h"
-#include "Game/UnkStartupFloat_800E2570.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/fn_80221BA8.h"
 #include "Game/fn_804157E8_motion_control.h"
@@ -40,13 +40,9 @@ using SonicteamUSA::System::CharaColli::CharaColliBase;
 static const char *s_modelFile = "BAGUNSHIP.BIN";
 static const char *s_crashFile = "DM0000GUNSHIPBRK.DFF";
 
-/* Nothing in this file reads this float; the original only stores 500 in it at startup. The
- * BDHologram file sets the same value at startup as the default of its parameter "distance".
- * Matching workaround: UnkStartupFloat_800E2570 stands in for the original type of this variable.
- * The original sets it with a start-up function in .ctors (a constant float initialiser would be
- * emitted as initialised .sdata data instead), and the shared stand-in reproduces that function.
- * Revisit when the original wrapper type or a reader of the value is found. */
-static UnkStartupFloat_800E2570 s_unusedValue(500.0f);
+/* Nothing in this file reads this value. That it is a length is inferred: the BDHologram file has
+ * the same one as the default of its parameter "distance". */
+static const float s_unusedValue = MetersToUnits(50.0f);
 
 namespace BAGunShip {
 

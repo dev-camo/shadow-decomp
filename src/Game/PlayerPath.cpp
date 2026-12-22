@@ -1,5 +1,6 @@
 /* Player path-following implementation (Player::PathImpl, class name from RTTI in .rodata;
  * filename inferred from Player::PathImpl and adjacent Player* units). */
+#include "Game/MetersToUnits.h"
 #include "Game/UnkHandle_800ABCE8.h"
 
 #include "Game/CharInfo.h"
@@ -8,7 +9,6 @@
 #include "Game/PlayerBase.h"
 #include "Game/UnkActor_800740E4.h"
 #include "Game/UnkManager_8006D6A8.h"
-#include "Game/UnkStartupFloat_800E2570.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/bind.hpp"
 #include "boost/shared_ptr.hpp"
@@ -27,12 +27,11 @@ extern const float s_minusOne;
 /* Name inferred from the two distance thresholds initialized below. */
 extern const float s_defaultDistance;
 
-/* Matching workaround: UnkStartupFloat_800E2570 stands in for the unknown runtime initializer that
- * places these three floats in .sbss and initializes them in __sinit_PlayerPath_cpp (USA (GUPE8P)
- * 0x800AD280 / 0x805EE59C..0x805EE5A4). Revisit when the original initializer is identified. */
-const float s_distThreshold1 = UnkStartupFloat_800E2570(s_defaultDistance).value;
-const float s_distThreshold2 = UnkStartupFloat_800E2570(s_defaultDistance).value;
-const float s_jointSearchDist = UnkStartupFloat_800E2570(600.0f).value;
+/* The distances from the path position within which fn_800ABECC takes the two kinds of path, and
+ * the distance that the joint search covers (names inferred). */
+const float s_distThreshold1 = s_defaultDistance;
+const float s_distThreshold2 = s_defaultDistance;
+const float s_jointSearchDist = MetersToUnits(60.0f);
 
 } // namespace
 

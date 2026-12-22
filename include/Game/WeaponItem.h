@@ -133,11 +133,7 @@ struct UnkWeaponDescription_8005B9D4 {
     /* fn_8005B84C passes its second argument to it; the callers pass a matrix (inferred from the
      * matrix rotation one of them applies to it first). */
     /* 0x0C */ void (*field_0xC)(const Matrix34 *matrix);
-    /* fn_8005B898 returns this float and the next as a Vector2. The pair is probably one
-     * Vector2 member (inferred): the GunBattery and BKBattery descriptions get these two
-     * floats from a start-up function and everything else statically. MWCC rejects a brace
-     * initialiser for a struct with a member that has a constructor, and a constructor for the
-     * whole struct would initialise every member at start-up, so the floats stay separate. */
+    /* Two lengths that fn_8005B898 returns as a Vector2. */
     /* 0x10 */ float field_0x10;
     /* 0x14 */ float field_0x14;
     /* 0x18 */ int field_0x18;   /* returned by fn_8005B9AC */

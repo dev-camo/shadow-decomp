@@ -10,6 +10,7 @@
 #include "Game/FleetHolder.h"
 #include "Game/EggFleet.h"
 #include "Game/GadgetModelInfo.h"
+#include "Game/MetersToUnits.h"
 #include "Game/MinMax.h"
 #include "Game/Target.h"
 #include "Game/RangeBase.h"
@@ -45,7 +46,6 @@
 #include "Game/fn_8040_vector_types.h"
 #include "Game/fn_8000A950_near_zero.h"
 #include "Game/UnkManager_80074194.h"
-#include "Game/UnkStartupFloat_800E2570.h"
 #include "Game/UnkTaskManager_8001C4F8.h"
 
 using Sonicteam::System::Geometry::Line;
@@ -58,24 +58,22 @@ const char *fn_800CBC20(UnkParamCursor_800CBC20 *cursor) {
 }
 
 /* The fleet configurations, one per FleetHolder kind (0: BATTLE, 1: MOTHER), and the tuning values
- * they and the cannons use (names inferred from their use).
- * Matching workaround: UnkStartupFloat_800E2570 stands in for the original type of the floats
- * that the static initialiser (USA (GUPE8P) 0x800D202C) stores into .sbss. */
+ * they and the cannons use (names inferred from their use). */
 static const float s_battleFleetHealth = 80.0f;
 static const float s_motherShipHealth = 120.0f;
-static UnkStartupFloat_800E2570 s_battleFleetHeight(500.0f);
-static UnkStartupFloat_800E2570 s_motherShipHeight(1250.0f);
+static const float s_battleFleetHeight = MetersToUnits(50.0f);
+static const float s_motherShipHeight = MetersToUnits(125.0f);
 static Vector3 s_battleFleetTargetOffset(0.0f, 200.0f, -600.0f);
 static Vector3 s_motherShipTargetOffset(0.0f, -200.0f, -1400.0f);
-static UnkStartupFloat_800E2570 s_battleFleetDistance(1000.0f +
-                                                      fn_8000A980(s_battleFleetTargetOffset.z));
-static UnkStartupFloat_800E2570 s_motherShipDistance(1000.0f +
-                                                     fn_8000A980(s_motherShipTargetOffset.z));
-static UnkStartupFloat_800E2570 s_muzzleDistance(100.0f);
-static UnkStartupFloat_800E2570 s_bulletRadius(15.0f);
-static UnkStartupFloat_800E2570 s_bulletSpeed(250.0f);
-static UnkStartupFloat_800E2570 s_bulletHomingRange(10.0f);
-static UnkStartupFloat_800E2570 s_bulletMaxDistance(10000.0f);
+static const float s_battleFleetDistance =
+    MetersToUnits(100.0f) + fn_8000A980(s_battleFleetTargetOffset.z);
+static const float s_motherShipDistance =
+    MetersToUnits(100.0f) + fn_8000A980(s_motherShipTargetOffset.z);
+static const float s_muzzleDistance = MetersToUnits(10.0f);
+static const float s_bulletRadius = MetersToUnits(1.5f);
+static const float s_bulletSpeed = MetersToUnits(25.0f);
+static const float s_bulletHomingRange = MetersToUnits(1.0f);
+static const float s_bulletMaxDistance = MetersToUnits(1000.0f);
 
 static const int s_battleFleetBaseFrames[] = {0xFDF5C, 0xFDF5D, 0xFDF5E};
 static const int s_battleFleetCannonIds[] = {1, 2, 3};
@@ -85,7 +83,7 @@ static const int s_motherShipCannonIds[] = {1, 2, 3, 4, 5, 6, 7, 8};
 
 static UnkFleetConfig_80522CC8 s_battleFleetConfig = {
     &s_battleFleetHealth,
-    s_battleFleetHeight.value,
+    s_battleFleetHeight,
     3,
     s_battleFleetBaseFrames,
     s_battleFleetCannonIds,
@@ -96,12 +94,12 @@ static UnkFleetConfig_80522CC8 s_battleFleetConfig = {
     0x7347,
     0x7348,
     &s_battleFleetTargetOffset,
-    s_battleFleetDistance.value,
+    s_battleFleetDistance,
     0,
 };
 static UnkFleetConfig_80522CC8 s_motherShipConfig = {
     &s_motherShipHealth,
-    s_motherShipHeight.value,
+    s_motherShipHeight,
     8,
     s_motherShipBaseFrames,
     s_motherShipCannonIds,
@@ -112,7 +110,7 @@ static UnkFleetConfig_80522CC8 s_motherShipConfig = {
     0x7347,
     0x7348,
     &s_motherShipTargetOffset,
-    s_motherShipDistance.value,
+    s_motherShipDistance,
     0,
 };
 UnkFleetConfig_80522CC8 lbl_80522CC8[] = {s_battleFleetConfig, s_motherShipConfig};
@@ -373,18 +371,18 @@ void EggCannonBullet::Update(float dt) {
         }
         Matrix34 rotation(fn_80049778(axis, turn));
         m_direction = rotation * m_direction;
-        m_charInfo->field_0x18 = m_direction * (s_bulletSpeed.value * dt);
+        m_charInfo->field_0x18 = m_direction * (s_bulletSpeed * dt);
 
         Vector3 distance(m_targetPosition - m_charInfo->m_position);
         distance.y = 0.0f;
-        if (distance.Length() < s_bulletHomingRange.value) {
+        if (distance.Length() < s_bulletHomingRange) {
             m_state = 1;
         }
         m_spin += dt * DegreesToRadians(720.0f);
         break;
     }
     case 1:
-        m_charInfo->field_0x18 = m_direction * (s_bulletSpeed.value * dt);
+        m_charInfo->field_0x18 = m_direction * (s_bulletSpeed * dt);
         m_spin += dt * DegreesToRadians(720.0f);
         break;
     case 2:
@@ -404,7 +402,7 @@ void EggCannonBullet::Update(float dt) {
     if (m_modelTarget) {
         m_modelTarget->fn_8016761C(dt);
     }
-    if (m_distance > s_bulletMaxDistance.value) {
+    if (m_distance > s_bulletMaxDistance) {
         m_state = 2;
         return;
     }
@@ -412,7 +410,7 @@ void EggCannonBullet::Update(float dt) {
     boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> probe =
         m_model->fn_80161518("CannonBulletColli").lock();
     if (probe) {
-        UnkSphere_80021C04 sphere(&m_charInfo->m_position, s_bulletRadius.value);
+        UnkSphere_80021C04 sphere(&m_charInfo->m_position, s_bulletRadius);
         Vector3 motion(m_charInfo->field_0x18);
         boost::shared_ptr<SonicteamUSA::System::Collision::CollisionResultList> hits(
             ProbeWorldSingleton::Instance()->fn_80021934(&sphere, &motion, 3, probe->field_0x4, 0,
@@ -523,7 +521,7 @@ void EggCannon::fn_800CECCC(float dt) {
         direction = m_barrelMatrix * direction;
         direction = direction - m_barrelInfo->m_position;
         direction.Normalize();
-        Vector3 start(m_barrelInfo->m_position + direction * s_muzzleDistance.value);
+        Vector3 start(m_barrelInfo->m_position + direction * s_muzzleDistance);
         new EggCannonBullet(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), start, direction,
                             player->m_position);
         fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(),

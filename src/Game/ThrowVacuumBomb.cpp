@@ -8,19 +8,14 @@
 #include "Game/CharInfo.h"
 #include "Game/GadgetModelInfo.h"
 #include "Game/HealingUnit.h"
+#include "Game/MetersToUnits.h"
 #include "Game/ThrowObject.h"
-#include "Game/UnkStartupFloat_800E2570.h"
 #include "layout_check.h"
 
-/* The radius of the bomb's swept sphere (5), and the range of a bomb that fn_8033ED10 creates
- * (600); names inferred from what the code does with them.
- * Matching workaround: the original sets these two floats with the file's start-up function in
- * .ctors (constant initializers would be emitted as initialized .sdata data instead).
- * UnkStartupFloat_800E2570 stands in for the original initializer expressions, which are unknown,
- * and gives those stores (same pattern as ThrowContainer.cpp). Revisit when the original
- * initializers are found. */
-static const float s_radius = UnkStartupFloat_800E2570(5.0f).value;
-static const float s_vacuumedRange = UnkStartupFloat_800E2570(600.0f).value;
+/* The radius of the bomb's swept sphere, and the range of a bomb that fn_8033ED10 creates (names
+ * inferred from what the code does with them). */
+static const float s_radius = MetersToUnits(0.5f);
+static const float s_vacuumedRange = MetersToUnits(60.0f);
 /* The acceleration of a bomb that fn_8033ED10 creates. */
 static const Vector3 s_noAcceleration(0.0f, 0.0f, 0.0f);
 

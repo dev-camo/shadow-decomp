@@ -4,6 +4,7 @@
 #include "Game/PlayerBehaviorLineHang.h"
 #include "Game/CharCommand.h"
 #include "Game/CharInfo.h"
+#include "Game/MetersToUnits.h"
 #include "Game/MinMax.h"
 #include "Game/Player.h"
 #include "Game/PlayerCommands.h"
@@ -12,7 +13,6 @@
 #include "Game/SoundBase.h"
 #include "Game/fn_80169BB0.h"
 #include "Game/UnkSoundManager_80053164.h"
-#include "Game/UnkStartupFloat_800E2570.h"
 #include "Game/fn_8000A950_near_zero.h"
 #include "Game/fn_802285A0.h"
 #include "Game/fn_8040_vector_types.h"
@@ -21,15 +21,11 @@ using Sonicteam::System::Geometry::Line;
 
 namespace {
 
-/* Hang offset floats (names inferred).
- * Matching workaround: UnkStartupFloat_800E2570 stands in for the unknown runtime initializer
- * expression that places these four floats in .sbss (USA (GUPE8P) 0x805EE468..0x805EE478) and
- * initializes them at startup (0x8008BC38). Revisit if the original constant wrapper is
- * identified. */
-const float s_mode0UpOffset = UnkStartupFloat_800E2570(6.0f).value;
-const float s_mode0ForwardOffset = UnkStartupFloat_800E2570(0.5f).value;
-const float s_mode1UpOffset = UnkStartupFloat_800E2570(4.0f).value;
-const float s_mode1ForwardOffset = UnkStartupFloat_800E2570(0.0f).value;
+/* Hang offsets (names inferred). */
+const float s_mode0UpOffset = MetersToUnits(0.6f);
+const float s_mode0ForwardOffset = MetersToUnits(0.05f);
+const float s_mode1UpOffset = MetersToUnits(0.4f);
+const float s_mode1ForwardOffset = MetersToUnits(0.0f);
 
 } // namespace
 

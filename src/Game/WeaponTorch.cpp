@@ -11,9 +11,9 @@
 #include "Game/EffLocusMultiVtx.h"
 #include "Game/EffectElement.h"
 #include "Game/GadgetTypeInfo.h"
+#include "Game/MetersToUnits.h"
 #include "Game/Task.h"
 #include "Game/UnkResourceKey.h"
-#include "Game/UnkStartupFloat_800E2570.h"
 #include "Game/UnkWeaponModel_800631FC.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/WeaponItem.h"
@@ -31,12 +31,8 @@ using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
 using SonicteamUSA::System::CharaColli::CharaColliBase;
 
-/* The radius of the flame's attack collision (name inferred).
- * Matching workaround: the original sets this float with a start-up function in .ctors (a constant
- * initialiser would be emitted as initialised .sdata data instead). UnkStartupFloat_800E2570 stands
- * in for the original initialiser expression, as in BulletRing.cpp. Revisit when the original
- * initialiser is found. */
-static const float s_flameRadius = UnkStartupFloat_800E2570(10.0f).value;
+/* The radius of the flame's attack collision (name inferred). */
+static const float s_flameRadius = MetersToUnits(1.0f);
 
 namespace {
 
@@ -389,17 +385,14 @@ GadgetTypeInfo g_Torch0300GadgetTypeInfo = {
     Torch0300::s_name, Torch0300::Initialize, Torch0300::Finalize, 0, 0, 0x80, 0x102, 4, 0, 0, 0,
 };
 
-/* The weapon description record for "Torch0300" (name inferred).
- * Matching workaround: UnkStartupFloat_800E2570 stands in for the unknown runtime initializer
- * storing 1.0f and 5.0f in __sinit (as in WeaponStick.cpp). Revisit when the original
- * initializer is found. */
+/* The weapon description record for "Torch0300" (name inferred). */
 UnkWeaponDescription_8005B9D4 g_Torch0300Description = {
     Torch0300::s_name,
     Torch0300::Create,
     Torch0300::CreateItem,
     0,
-    UnkStartupFloat_800E2570(1.0f).value,
-    UnkStartupFloat_800E2570(5.0f).value,
+    MetersToUnits(0.1f),
+    MetersToUnits(0.5f),
     4,
     3,
     0x2001,

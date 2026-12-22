@@ -13,6 +13,7 @@
 #include "Game/GadgetCharInfo.h"
 #include "Game/GadgetModelInfo.h"
 #include "Game/GadgetTypeInfo.h"
+#include "Game/MetersToUnits.h"
 #include "Game/Target.h"
 #include "Game/UnkActor_800740E4.h"
 #include "Game/UnkFrameSearch_80169E8C.h"
@@ -20,7 +21,6 @@
 #include "Game/UnkManager_80109D64.h"
 #include "Game/GiMissionTarget.h"
 #include "Game/UnkSoundManager_80053164.h"
-#include "Game/UnkStartupFloat_800E2570.h"
 #include "Game/GadgetParticleCtrl.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_vector_types.h"
@@ -44,13 +44,9 @@ static s32 s_frameIds[3] = {111, 222, 333};
 static Vector3 s_modelOffset(0.186f, -59.141f, 6.969f);
 
 /* The value that FindFrames stores in each Target's float at 0x20, and what UpdateModelMatrix adds
- * to the y of the character info's position for field_0x24 (names inferred).
- * Matching workaround: UnkStartupFloat_800E2570 stands in for the original initialiser
- * expression. The original sets both values with its start-up function in .ctors (a constant
- * float initialiser would be emitted as initialised .sdata data instead), and the shared stand-in
- * reproduces that function. Revisit when the original initialiser is found. */
-static const float s_targetField20 = UnkStartupFloat_800E2570(1000.0f).value;
-static const float s_objectHeight = UnkStartupFloat_800E2570(-50.0f).value;
+ * to the y of the character info's position for field_0x24 (names inferred). */
+static const float s_targetField20 = MetersToUnits(100.0f);
+static const float s_objectHeight = MetersToUnits(-5.0f);
 
 namespace EscapePlane {
 

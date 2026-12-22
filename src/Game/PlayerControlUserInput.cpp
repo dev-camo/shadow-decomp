@@ -3,6 +3,7 @@
 #include "Game/CharaColliBaseCharInfo.h"
 #include "Game/CharCommand.h"
 #include "Game/CharInfo.h"
+#include "Game/MetersToUnits.h"
 #include "Game/Player.h"
 #include "Game/PlayerBase.h"
 #include "Game/PlayerCommands.h"
@@ -19,7 +20,6 @@
 #include "Game/UnkHandle_800ABCE8.h"
 #include "Game/UnkManager_8006D6A8.h"
 #include "Game/UnkManager_80079808.h"
-#include "Game/UnkStartupFloat_800E2570.h"
 #include "Game/VehicleArrow.h"
 #include "Game/VehicleCharaColliMove.h"
 #include "Game/fn_8000A950_near_zero.h"
@@ -34,11 +34,8 @@ using Sonicteam::System::Geometry::Line;
 
 namespace {
 
-/* LightDash target search range (50.0f; name inferred).
- * Matching workaround: UnkStartupFloat_800E2570 stands in for the unknown runtime initializer that
- * places this float in .sbss and initializes it in __sinit_PlayerControlUserInput_cpp (USA
- * (GUPE8P) 0x800A25D4 / 0x805EE560). Revisit when the original initializer is identified. */
-static const float s_lightDashDistance = UnkStartupFloat_800E2570(50.0f).value;
+/* The LightDash target search range (name inferred). */
+static const float s_lightDashDistance = MetersToUnits(5.0f);
 
 } // namespace
 

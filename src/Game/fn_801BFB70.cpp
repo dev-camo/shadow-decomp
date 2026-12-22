@@ -2,11 +2,11 @@
  * exported functions are described in Game/fn_801BFC28.h). The original file name is unknown.
  * Definitions are in reverse address order (deferred inlining emits functions last-defined first,
  * as in Game/fn_8026EE9C.cpp). */
+#include "Game/MetersToUnits.h"
 #include "Game/fn_801BFC28.h"
 #include "Game/CharaColliBaseCharInfo.h"
 #include "Game/CharInfo.h"
 #include "Game/TVehicleBase.h"
-#include "Game/UnkStartupFloat_800E2570.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/fn_800979E8.h"
@@ -31,15 +31,8 @@ struct UnkProbeContext_801BFF9C {
 };
 CHECK_SIZEOF(UnkProbeContext_801BFF9C, 0x14);
 
-/* How far each hit pushes the sphere out along the hit's vector at 0x20 (name inferred).
- * Matching workaround: the original stores this float in a start-up function (USA (GUPE8P)
- * 0x801C05C0), from the constant 0x3CA3D70B at 0x805F5B40. That constant is one unit in the last
- * place above 0.02f (0x3CA3D70A), as a float product such as 0.1f * 0.2f rounds; this compiler
- * folds such a product, also of const float objects, into initialised .sdata data instead
- * (measured). The original expression and the mechanism are unknown, so the stand-in of
- * UnkStartupFloat_800E2570.h holds the exact value. Revisit when the original initialiser is
- * found. */
-static const float s_hitSeparation = UnkStartupFloat_800E2570(0.020000001f).value;
+/* How far each hit pushes the sphere out along the hit's vector at 0x20 (name inferred). */
+static const float s_hitSeparation = MetersToUnits(0.002f);
 
 /* The predicate of both tests (name inferred): rejects the vehicle's own two collision objects and
  * accepts any other record whose flags share a bit with the context's mask. The context is always

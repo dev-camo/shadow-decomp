@@ -2,6 +2,7 @@
  * File name inferred from the class. Definitions are in reverse address order (deferred inlining
  * emits functions last-defined first). */
 #include "Game/PlayerBehaviorWallHang.h"
+#include "Game/MetersToUnits.h"
 #include "Game/Player.h"
 #include "Game/PlayerCommands.h"
 #include "Game/PlayerExecuter.h"
@@ -9,7 +10,6 @@
 #include "Game/SharedConstants.h"
 #include "Game/SoundBase.h"
 #include "Game/fn_80169BB0.h"
-#include "Game/UnkStartupFloat_800E2570.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "Game/VehicleCharaColliMove.h"
 #include "Game/fn_8004962C.h"
@@ -25,11 +25,8 @@ static const char *s_name = "WallHang";
 u32 lbl_805E4514 = 2;
 u32 lbl_805E4518 = 0x200;
 
-/* Matching workaround: UnkStartupFloat_800E2570 produces the dynamic startup float initializer in
- * __sinit_PlayerBehaviorWallHang_cpp (USA (GUPE8P) 0x800924A8) and .ctors entry (0x804A9CD8),
- * placing s_wallCheckOffset (4.0f) in .sbss instead of folding it into .sdata2. Revisit when the
- * original startup initializer expression is identified. */
-static const float s_wallCheckOffset = UnkStartupFloat_800E2570(4.0f).value;
+/* Added to the player's field_0x274 to give the length of the wall probe (name inferred). */
+static const float s_wallCheckOffset = MetersToUnits(0.4f);
 
 WallHang::WallHang(const boost::shared_ptr<PlayerBase> &player)
     : Behavior(player, s_name, 0xD)

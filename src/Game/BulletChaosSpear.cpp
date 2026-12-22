@@ -10,8 +10,8 @@
 #include "Game/BulletChaosSpear.h"
 #include "Game/CharaColliAttack.h"
 #include "Game/EffectElement.h"
+#include "Game/MetersToUnits.h"
 #include "Game/UnkResult_80051B58.h"
-#include "Game/UnkStartupFloat_800E2570.h"
 #include "Game/fn_8005E418.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/bind.hpp"
@@ -21,13 +21,9 @@ using Effect::System::EffectElement;
 using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 
 /* The spear's speed, which is also stored in field_0x4C of the attack callback's parameters, and
- * the distance after which it destroys itself (names inferred).
- * Matching workaround: the original sets these floats with a start-up function in .ctors (a
- * constant initialiser would be emitted as initialised .sdata data instead).
- * UnkStartupFloat_800E2570 stands in for the original initialiser expression and gives that
- * start-up function. Revisit when the original initialiser is found. */
-static const float s_speed = UnkStartupFloat_800E2570(500.0f).value;
-static const float s_range = UnkStartupFloat_800E2570(400.0f).value;
+ * the distance after which it destroys itself (names inferred). */
+static const float s_speed = MetersToUnits(50.0f);
+static const float s_range = MetersToUnits(40.0f);
 
 static Weapon::Bullet::BulletPosition AdvanceMotion(const Weapon::Bullet::BulletPosition &motion,
                                                     float dt);

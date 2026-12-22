@@ -2,9 +2,9 @@
  * Weapon::WeaponLockonBase as its direct base). File name inferred from namespace. Definitions
  * are in reverse address order (deferred inlining emits functions last-defined first). */
 #include "Game/DebugDisp.h"
+#include "Game/MetersToUnits.h"
 #include "Game/UnkParams_80051D10.h"
 #include "Game/UnkSoundManager_80053164.h"
-#include "Game/UnkStartupFloat_800E2570.h"
 #include "Game/UnkWeaponModel_800631FC.h"
 #include "Game/WeaponItem.h"
 #include "Game/WeaponLockonBase.h"
@@ -141,16 +141,14 @@ Weapon::Item *SatelliteLaser::CreateItem02() {
 
 } // namespace WeaponSpecialSatelliteLaser
 
-/* Matching workaround: UnkStartupFloat_800E2570 stands in for the startup-initialized 1.0f and
- * 5.0f fields in both descriptions (same pattern as WeaponSpecialShadowRifle.cpp). Revisit when
- * the original initializer is found. */
+/* The descriptions of the two weapon types (layout in WeaponItem.h). */
 UnkWeaponDescription_8005B9D4 lbl_8054D460 = {
     WeaponSpecialSatelliteLaser::SatelliteLaser::s_name01,
     WeaponSpecialSatelliteLaser::SatelliteLaser::Create01,
     WeaponSpecialSatelliteLaser::SatelliteLaser::CreateItem01,
     0,
-    UnkStartupFloat_800E2570(1.0f).value,
-    UnkStartupFloat_800E2570(5.0f).value,
+    MetersToUnits(0.1f),
+    MetersToUnits(0.5f),
     6,
     1,
     0x2002,
@@ -164,8 +162,8 @@ UnkWeaponDescription_8005B9D4 lbl_8054D490 = {
     WeaponSpecialSatelliteLaser::SatelliteLaser::Create02,
     WeaponSpecialSatelliteLaser::SatelliteLaser::CreateItem02,
     0,
-    UnkStartupFloat_800E2570(1.0f).value,
-    UnkStartupFloat_800E2570(5.0f).value,
+    MetersToUnits(0.1f),
+    MetersToUnits(0.5f),
     10,
     1,
     0x2002,

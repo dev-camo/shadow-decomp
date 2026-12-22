@@ -20,12 +20,12 @@
 #include "Game/CharInfo.h"
 #include "Game/DebugDisp.h"
 #include "Game/GadgetTypeInfo.h"
+#include "Game/MetersToUnits.h"
 #include "Game/PlayerCommands.h"
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/UnkManager_800CB69C.h"
 #include "Game/UnkParamCursor_800CBC20.h"
 #include "Game/UnkResource_80012700.h"
-#include "Game/UnkStartupFloat_800E2570.h"
 #include "Game/fn_8000A950_near_zero.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/UnkTaskManager_8001C4F8.h"
@@ -39,11 +39,8 @@ using SonicteamUSA::System::CharaColli::CharaColliAttack;
 using SonicteamUSA::System::CharaColli::CharaColliBase;
 
 /* The length of the character info's velocity (field_0x18) above which UpdateSound requests the
- * move sound (name inferred). Matching workaround: the original stores 0.5 here at startup (USA
- * (GUPE8P) 0x8014BD08), which the stand-in class of UnkStartupFloat_800E2570.h reproduces; a plain
- * float initialiser would place the value in .sdata. Revisit when the original wrapper type is
- * found. */
-static const float s_moveSoundSpeed = UnkStartupFloat_800E2570(0.5f).value;
+ * move sound (name inferred). */
+static const float s_moveSoundSpeed = MetersToUnits(0.05f);
 
 /* value modulo divisor rounded to the nearest integer, or 0 unless divisor >= 0.5 (so also for
  * NaN) (name inferred). */

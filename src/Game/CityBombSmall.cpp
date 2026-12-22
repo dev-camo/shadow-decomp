@@ -10,6 +10,7 @@
 #include "Game/CharInfo.h"
 #include "Game/CommonBomb.h"
 #include "Game/GadgetTypeInfo.h"
+#include "Game/MetersToUnits.h"
 #include "Game/MissionClearCollision.h"
 #include "Game/Mission.h"
 #include "Game/PlayerCommands.h"
@@ -20,7 +21,6 @@
 #include "Game/UnkManager_800CB69C.h"
 #include "Game/UnkResource_80012700.h"
 #include "Game/UnkSoundManager_80053164.h"
-#include "Game/UnkStartupFloat_800E2570.h"
 #include "Game/fn_8000A950_near_zero.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_vector_types.h"
@@ -37,15 +37,10 @@ using SonicteamUSA::System::CharaColli::CharaColliAttack;
 /* Set at startup to lbl_805F72B0 / 10 (the expression VacuumContainer.cpp uses for its model
  * scale); nothing in this file reads it. */
 static const float s_unusedValue = lbl_805F72B0 / 10.0f;
-/* The height of the second object above the position it follows and the value passed to its
- * fn_802B4498 (names inferred from their uses).
- * Matching workaround: UnkStartupFloat_800E2570 stands in for the unknown way the original
- * initialises these floats at startup. The original sets them with a start-up function in .ctors
- * (0x802F6320; a constant float initialiser would be emitted as initialised .sdata data instead),
- * and the shared stand-in reproduces those two float stores. The bytes do not establish the
- * variables' original type. Revisit when the original initialiser is found. */
-static UnkStartupFloat_800E2570 s_object2Height(16.0f);
-static UnkStartupFloat_800E2570 s_object2Value(400.0f);
+/* The height of the second object above the position it follows and the distance beyond which it is
+ * not drawn (names inferred from their uses). */
+static const float s_object2Height = MetersToUnits(1.6f);
+static const float s_object2FarDistance = MetersToUnits(40.0f);
 
 const char *CityBombSmall::s_name = "CityBombSmall";
 
@@ -86,7 +81,7 @@ CityBombSmall::CityBombSmall(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
     m_object = fn_801E7128(m_charInfo, 0xA480);
     if (lbl_8057D6A0.field_0xA8.field_0x4 == 12) {
         m_object2 = fn_802B4254(MISSION_HERO, 0);
-        fn_802B4498(m_object2.get(), s_object2Value.value);
+        fn_802B4498(m_object2.get(), s_object2FarDistance);
         fn_802B4510(m_object2.get(), 1);
     }
     UpdateModelMatrix();
@@ -235,7 +230,7 @@ void CityBombSmall::UpdateModelMatrix() {
     }
 
     if (m_object2.get() != 0) {
-        Vector3 above(0.0f, s_object2Height.value, 0.0f);
+        Vector3 above(0.0f, s_object2Height, 0.0f);
 
         const Vector3 &position = above + m_charInfo->m_position;
         fn_802B44C8(m_object2.get(), &position);
@@ -325,7 +320,7 @@ void VacuumCityBombSmall::Update(float dt) {
     }
 
     if (m_object2.get() != 0) {
-        Vector3 above(0.0f, s_object2Height.value, 0.0f);
+        Vector3 above(0.0f, s_object2Height, 0.0f);
 
         const Vector3 &abovePosition = position + above;
         fn_802B44C8(m_object2.get(), &abovePosition);

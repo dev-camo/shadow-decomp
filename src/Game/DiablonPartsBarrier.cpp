@@ -8,8 +8,8 @@
 #include "Game/DiablonPartsBarrier.h"
 #include "Game/CharInfo.h"
 #include "Game/DiablonEffect.h"
+#include "Game/MetersToUnits.h"
 #include "Game/UnkSoundManager_80053164.h"
-#include "Game/UnkStartupFloat_800E2570.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/bind.hpp"
@@ -18,14 +18,10 @@
 using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
 
-/* Base collision sphere radius (40.0f) and vertical offset added to *m_matrixSrc's translation
- * (15.0f) (names inferred from their uses).
- * Matching workaround: UnkStartupFloat_800E2570 stands in for the original type of these
- * variables. The original sets them with a start-up function in .ctors (USA 0x802E96EC), and the
- * shared stand-in reproduces that function; plain float initialisers would place the values in
- * initialised data instead. Revisit when the original wrapper type is found. */
-static UnkStartupFloat_800E2570 s_baseRadius(40.0f);
-static UnkStartupFloat_800E2570 s_yOffset(15.0f);
+/* The radius of the base collision sphere and the vertical offset added to *m_matrixSrc's
+ * translation (names inferred from their uses). */
+static const float s_baseRadius = MetersToUnits(4.0f);
+static const float s_yOffset = MetersToUnits(1.5f);
 
 namespace Boss {
 namespace Diablon {
@@ -50,7 +46,7 @@ Barrier::~Barrier() {
 
 void Barrier::Update(float dt) {
     m_position = fn_8040FB08(m_matrixSrc);
-    m_position.y += s_yOffset.value;
+    m_position.y += s_yOffset;
 
     switch (m_state) {
     case STATE_DISABLE:
@@ -120,7 +116,7 @@ void Barrier::UpdateMatrix() {
 void Barrier::UpdateCollision() {
     if (m_probe.get() != 0) {
         m_probe->SetPosition(m_position);
-        m_probe->SetSize(m_scale * s_baseRadius.value, -2, 0.0f, 0.0f);
+        m_probe->SetSize(m_scale * s_baseRadius, -2, 0.0f, 0.0f);
     }
 }
 
@@ -132,7 +128,7 @@ void Barrier::CreateCollision() {
     }
 
     Vector3 pos;
-    m_probe = world->fn_800C7EA8(pos, s_baseRadius.value, 0x202, 4, 0, m_diablon, lbl_805E07A0);
+    m_probe = world->fn_800C7EA8(pos, s_baseRadius, 0x202, 4, 0, m_diablon, lbl_805E07A0);
     m_probe->SetField0x2C(1);
 
     m_attack = world->fn_800C4374(m_probe);

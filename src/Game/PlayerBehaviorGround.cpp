@@ -2,6 +2,7 @@
  * inferred from the class. Definitions are in reverse address order (deferred inlining emits
  * functions last-defined first). */
 #include "Game/PlayerBehaviorGround.h"
+#include "Game/MetersToUnits.h"
 #include "Game/MinMax.h"
 #include "Game/Player.h"
 #include "Game/PlayerBehaviorLanding.h"
@@ -12,7 +13,6 @@
 #include "Game/PlayerWeaponBase.h"
 #include "Game/SharedConstants.h"
 #include "Game/SoundBase.h"
-#include "Game/UnkStartupFloat_800E2570.h"
 #include "Game/WeaponBase.h"
 #include "Game/fn_8000A950_near_zero.h"
 #include "Game/fn_80015B60.h"
@@ -26,16 +26,10 @@ namespace Behavior {
 
 namespace {
 
-/* Unit-converted speed thresholds (names inferred).
- * Matching workaround: UnkStartupFloat_800E2570 produces the dynamic startup float initializers in
- * __sinit_PlayerBehaviorGround_cpp (USA (GUPE8P) 0x8008409C) and .ctors entry (0x804A9CBC),
- * placing these three floats in .sbss (0x805EE410..0x805EE41C) instead of folding them into
- * .sdata2. Revisit when the original startup initializer expression is identified. */
-/* 0.02f * 10.0f produces IEEE-754 0x3E4CCCCC as in the original .sdata2 (a 0.2f literal rounds
- * to 0x3E4CCCCD). */
-const float s_stopSpeed = UnkStartupFloat_800E2570(0.02f * 10.0f).value;
-const float s_runFlagSpeed = UnkStartupFloat_800E2570(20.0f * 10.0f).value;
-const float s_walkMaxSpeed = UnkStartupFloat_800E2570(3.0f * 10.0f).value;
+/* Speed thresholds (names inferred). */
+const float s_stopSpeed = MetersToUnits(0.02f);
+const float s_runFlagSpeed = MetersToUnits(20.0f);
+const float s_walkMaxSpeed = MetersToUnits(3.0f);
 
 } // namespace
 

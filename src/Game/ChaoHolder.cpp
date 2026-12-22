@@ -9,6 +9,7 @@
 #include "Game/Gadget.h"
 #include "Game/GadgetCharInfo.h"
 #include "Game/GadgetModelInfo.h"
+#include "Game/MetersToUnits.h"
 #include "Game/Target.h"
 #include "Game/fn_804157E8_motion_control.h"
 #include "Game/GadgetTypeInfo.h"
@@ -22,7 +23,6 @@
 #include "Game/GiMissionTarget.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/UnkSoundManager_80053164.h"
-#include "Game/UnkStartupFloat_800E2570.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_random.h"
 #include "Game/fn_8000A950_near_zero.h"
@@ -43,16 +43,15 @@ using SonicteamUSA::System::CharaColli::CharaColliBase;
 class Chao;
 class ChaoHolder;
 
-/* Five floats that the original builds at startup (names inferred from their uses): the height
- * of the character info (probe centre) above the Chao's position, the radius of the probe around
- * the character info, the height of the second object (m_object2) above the character info, the
- * value passed to that object's fn_802B4498, and the movement speed that corresponds to the
- * walking motion's normal frame speed. */
-static UnkStartupFloat_800E2570 s_charInfoHeight(2.0f);
-static UnkStartupFloat_800E2570 s_probeRadius(2.0f);
-static UnkStartupFloat_800E2570 s_object2Height(8.0f);
-static UnkStartupFloat_800E2570 s_object2Value(80.0f);
-static UnkStartupFloat_800E2570 s_animationSpeedBase(7.0f);
+/* The height of the character info (probe centre) above the Chao's position, the radius of the
+ * probe around the character info, the height of the second object (m_object2) above the character
+ * info, the distance beyond which that object is not drawn, and the movement speed that corresponds
+ * to the walking motion's normal frame speed (names inferred from their uses). */
+static const float s_charInfoHeight = MetersToUnits(0.2f);
+static const float s_probeRadius = MetersToUnits(0.2f);
+static const float s_object2Height = MetersToUnits(0.8f);
+static const float s_object2FarDistance = MetersToUnits(8.0f);
+static const float s_animationSpeedBase = MetersToUnits(0.7f);
 
 /* The gadget parameters in the order of the descriptor's table below. */
 struct ChaoParams {
@@ -210,7 +209,7 @@ Chao::Chao(ChaoHolder *holder, UnkGadgetOwner_800C9CD0 *owner)
             }
 
             m_object2 = fn_802B4254(MISSION_HERO, 0);
-            fn_802B4498(m_object2.get(), s_object2Value.value);
+            fn_802B4498(m_object2.get(), s_object2FarDistance);
             fn_802B4510(m_object2.get(), 1);
         }
     } else {
@@ -226,8 +225,8 @@ Chao::Chao(ChaoHolder *holder, UnkGadgetOwner_800C9CD0 *owner)
     m_model = fn_8015F800(RESOURCE_STAGE_GADGET, m_entry->file);
     SetMotion(&m_entry->motions[m_state], false);
 
-    m_probe = WorldSingleton::Instance()->fn_800C7DEC(m_charInfo, s_probeRadius.value, 2, 7, 0,
-                                                      lbl_805E07A0);
+    m_probe =
+        WorldSingleton::Instance()->fn_800C7DEC(m_charInfo, s_probeRadius, 2, 7, 0, lbl_805E07A0);
 
     boost::weak_ptr<CharaColliAttack> attackWeak = WorldSingleton::Instance()->fn_800C4374(m_probe);
     boost::shared_ptr<CharaColliAttack> attack = attackWeak.lock();
@@ -380,7 +379,7 @@ void Chao::UpdateMovement(float dt) {
                 }
 
                 stMtnRequestFrameSpeed(control.get(), 0,
-                                       speed / (60.0f * (s_animationSpeedBase.value / 60.0f)));
+                                       speed / (60.0f * (s_animationSpeedBase / 60.0f)));
             }
         }
         break;
@@ -420,7 +419,7 @@ void Chao::UpdateModelMatrix() {
     Matrix34 matrix;
 
     m_charInfo->m_position = m_data->m_position;
-    m_charInfo->m_position.y += s_charInfoHeight.value;
+    m_charInfo->m_position.y += s_charInfoHeight;
 
     matrix = lbl_805E0720;
     matrix.Translate(m_data->m_position);
@@ -430,7 +429,7 @@ void Chao::UpdateModelMatrix() {
     fn_800CCE38(m_object.get(), m_charInfo->m_position);
 
     if (m_object2.get() != 0) {
-        Vector3 above(0.0f, s_object2Height.value, 0.0f);
+        Vector3 above(0.0f, s_object2Height, 0.0f);
 
         const Vector3 &object2Position = above + m_charInfo->m_position;
         fn_802B44C8(m_object2.get(), &object2Position);

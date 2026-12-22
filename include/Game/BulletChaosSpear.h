@@ -90,8 +90,7 @@ extern "C" {
  * allocation or constructor result in r3, and the only caller discards it. */
 void fn_802F1BB0(const UnkParams_80051D10 &params,
                  const boost::shared_ptr<Effect::PJS::Launcher> &launcher, float charge);
-/* Returns the distance after which the spear destroys itself (400, set by the file's start-up
- * code). */
+/* Returns the distance after which the spear destroys itself (40 metres). */
 float fn_802F1C08(void);
 }
 

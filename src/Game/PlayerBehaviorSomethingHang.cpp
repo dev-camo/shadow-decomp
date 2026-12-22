@@ -3,11 +3,11 @@
  * functions last-defined first). */
 #include "Game/PlayerBehaviorSomethingHang.h"
 #include "Game/CharInfo.h"
+#include "Game/MetersToUnits.h"
 #include "Game/Player.h"
 #include "Game/PlayerCommands.h"
 #include "Game/PlayerExecuter.h"
 #include "Game/PlayerMotion.h"
-#include "Game/UnkStartupFloat_800E2570.h"
 #include "Game/fn_8000A950_near_zero.h"
 #include "Game/fn_8040_vector_types.h"
 
@@ -16,12 +16,9 @@ namespace Behavior {
 
 static const char *s_name = "SomethingHang";
 
-/* Matching workaround: UnkStartupFloat_800E2570 emits the dynamic startup initializers into .sbss
- * (USA (GUPE8P) 0x805EE4A8/0x805EE4AC), __sinit_PlayerBehaviorSomethingHang_cpp (0x8008EBA0) and
- * .ctors (0x804A9CD0); plain static const float initializers fold into .sdata2 and omit those
- * sections. Revisit when the original startup float initializer expression is identified. */
-static const UnkStartupFloat_800E2570 s_hangOffsetY(6.0f);
-static const UnkStartupFloat_800E2570 s_hangOffsetZ(0.5f);
+/* The hang offsets, upwards and forwards (names inferred). */
+static const float s_hangOffsetY = MetersToUnits(0.6f);
+static const float s_hangOffsetZ = MetersToUnits(0.05f);
 
 SomethingHang::SomethingHang(const boost::shared_ptr<PlayerBase> &player)
     : Behavior(player, s_name, 0xF) {}
@@ -138,7 +135,7 @@ Vector3 SomethingHang::fn_8008E2C8() const {
     matrix.RotateY(m_angles->y);
     matrix.RotateX(m_angles->x);
     matrix.RotateZ(m_angles->z);
-    return matrix * Vector3(0.0f, s_hangOffsetY.value, -s_hangOffsetZ.value);
+    return matrix * Vector3(0.0f, s_hangOffsetY, -s_hangOffsetZ);
 }
 
 void SomethingHang::fn_8008E16C(float dt) {

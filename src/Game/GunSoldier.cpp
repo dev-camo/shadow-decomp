@@ -11,6 +11,7 @@
 #include "Game/EnemyCtrlFunc.h"
 #include "Game/Gadget.h"
 #include "Game/GadgetTypeInfo.h"
+#include "Game/MetersToUnits.h"
 #include "Game/UnkEnemyParaData_8017B8E4.h"
 #include "Game/UnkParamCursor_800CBC20.h"
 #include <cstdio>
@@ -37,19 +38,9 @@ namespace GunSoldier {
  * at 0x90; nothing in the DOL writes it. */
 static bool lbl_805E7E30 = true;
 
-/* The square of a value (helper name inferred). Matching workaround: the original computes the
- * range below in the unit's static initializer (USA 0x80198898 stores 90000.0f into the .sbss
- * word), which shows the value is not a constant expression but not which helper or call the
- * source used. Written as 300.0f * 300.0f, the value becomes initialized .sdata with no static
- * initializer; through this inline function it stays in .sbss and is set at start-up, as in the
- * original. Revisit if the original helper is found. */
-inline float Square(float value) {
-    return value * value;
-}
-
 /* The squared distance within which a waiting soldier reacts: it is compared with fn_8019B200,
  * the squared distance from the enemy to its control component's position. */
-static float s_reactRangeSquared = Square(300.0f);
+static const float s_reactRangeSquared = MetersToUnits(30.0f) * MetersToUnits(30.0f);
 
 static const char *s_weaponLabels[7] = {
     "Weapon : NONE",  "Weapon : KNIFE",   "Weapon : GUN",     "Weapon : MACHINEGUN",

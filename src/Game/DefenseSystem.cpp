@@ -13,6 +13,7 @@
 #include "Game/CharInfo.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/AngleConversion.h"
+#include "Game/MetersToUnits.h"
 #include "Game/UnkActor_800740E4.h"
 #include "Game/UnkEffectParams_8015F0B8.h"
 #include "Game/UnkGadgetOwner_800C9CD0.h"
@@ -20,7 +21,6 @@
 #include "Game/UnkManager_800CB69C.h"
 #include "Game/UnkResource_80012700.h"
 #include "Game/UnkSoundManager_80053164.h"
-#include "Game/UnkStartupFloat_800E2570.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8000A950_near_zero.h"
 #include "Game/fn_8040_vector_types.h"
@@ -57,18 +57,11 @@ static const u32 kObjectCount = 4;
 
 const char *DefenseSystem::s_name = "DefenseSystem";
 
-/* Values that the original sets in its static initialiser (names inferred from their uses): the
- * distance of the Targets from the gadget, the height of the second object above it and the value
- * passed to its fn_802B4498.
- * Matching workaround: UnkStartupFloat_800E2570 stands in for the original initialiser expression
- * and gives the start-up stores; the const qualifier is what lets UpdateModelMatrix load the
- * distance once before its loop, as the original does (with a non-const object the loop reloads it
- * after every call: 0x180 bytes instead of 0x190). The constructor's two values give the same code
- * with or without const; they share the distance's form. Revisit when the original initialiser is
- * found. */
-static const float s_objectDistance = UnkStartupFloat_800E2570(15.0f).value;
-static const float s_object2Height = UnkStartupFloat_800E2570(60.0f).value;
-static const float s_object2Value = UnkStartupFloat_800E2570(800.0f).value;
+/* The distance of the Targets from the gadget, the height of the second object above it and the
+ * distance beyond which that object is not drawn (names inferred from their uses). */
+static const float s_objectDistance = MetersToUnits(1.5f);
+static const float s_object2Height = MetersToUnits(6.0f);
+static const float s_object2FarDistance = MetersToUnits(80.0f);
 
 DefenseSystem::DefenseSystem(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
     : Gadget(parent, owner), m_setState(0), m_attackFlags(0), m_comId(0), m_angle(0.0f) {
@@ -83,7 +76,7 @@ DefenseSystem::DefenseSystem(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
     }
 
     m_object2 = fn_802B4254(MISSION_DARK, 0);
-    fn_802B4498(m_object2.get(), s_object2Value);
+    fn_802B4498(m_object2.get(), s_object2FarDistance);
     fn_802B4510(m_object2.get(), 1);
 
     Vector3 above(0.0f, s_object2Height, 0.0f);

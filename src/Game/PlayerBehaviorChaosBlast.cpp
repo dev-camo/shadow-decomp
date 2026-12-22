@@ -2,6 +2,7 @@
  * from the class. Definitions are in reverse address order (deferred inlining emits functions
  * last-defined first). */
 #include "Game/PlayerBehaviorChaosBlast.h"
+#include "Game/MetersToUnits.h"
 #include "Game/PlayerBehaviorChaosControl.h"
 #include "Game/ActStageController.h"
 #include "Game/EffectElement.h"
@@ -14,19 +15,14 @@
 #include "Game/UnkManager_80009548.h"
 #include "Game/UnkManager_80079808.h"
 #include "Game/fn_80169BB0.h"
-#include "Game/UnkStartupFloat_800E2570.h"
 #include "boost/bind.hpp"
 #include <cmath>
 
 namespace {
 
-/* Matching workaround: UnkStartupFloat_800E2570 stands in for the unknown runtime initializer
- * expression that places these blast-radius bounds (10.0f and 200.0f) in .sbss and initializes
- * them in __sinit_PlayerBehaviorChaosBlast_cpp (USA (GUPE8P) 0x8007B948 / 0x805EE38C-0x805EE390).
- * Plain float constants fold into .sdata2 and drop the .ctors initializer. Revisit when the
- * original runtime initializer is identified. */
-const float s_minRadius = UnkStartupFloat_800E2570(10.0f).value;
-const float s_maxRadius = UnkStartupFloat_800E2570(200.0f).value;
+/* The blast's radius grows from the first to the second (names inferred). */
+const float s_minRadius = MetersToUnits(1.0f);
+const float s_maxRadius = MetersToUnits(20.0f);
 
 } // namespace
 

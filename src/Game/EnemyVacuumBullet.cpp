@@ -6,19 +6,16 @@
 #include "Game/EnemyVacuumBullet.h"
 #include "Game/EffectElement.h"
 #include "Game/EnemyVacuumObject.h"
+#include "Game/MetersToUnits.h"
 #include "Game/ThrowObject.h"
 #include "Game/EnemyRender.h"
-#include "Game/UnkStartupFloat_800E2570.h"
 #include "Game/VacuumObject.h"
 #include "layout_check.h"
 
-/* The radius of the bullet's swept sphere (3) and its range (500); names inferred from what
- * ThrowObject does with them.
- * Matching workaround: as in ThrowVacuumBomb.cpp, the original sets these two floats with the
- * file's start-up function in .ctors; UnkStartupFloat_800E2570 stands in for the unknown original
- * initializer expressions. Revisit when they are found. */
-static const float s_radius = UnkStartupFloat_800E2570(3.0f).value;
-static const float s_range = UnkStartupFloat_800E2570(500.0f).value;
+/* The radius of the bullet's swept sphere and its range (names inferred from what ThrowObject does
+ * with them). */
+static const float s_radius = MetersToUnits(0.3f);
+static const float s_range = MetersToUnits(50.0f);
 
 namespace {
 

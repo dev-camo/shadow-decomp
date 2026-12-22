@@ -13,12 +13,12 @@
 #include "Game/CharInfo.h"
 #include "Game/DebugDisp.h"
 #include "Game/GadgetTypeInfo.h"
+#include "Game/MetersToUnits.h"
 #include "Game/UnkFrameSearch_80169E8C.h"
 #include "Game/UnkParamCursor_800CBC20.h"
 #include "Game/UnkResource_80012700.h"
 #include "Game/UnkResult_80051B58.h"
 #include "Game/UnkSoundManager_80053164.h"
-#include "Game/UnkStartupFloat_800E2570.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_vector_types.h"
@@ -38,17 +38,11 @@ using SonicteamUSA::System::Collision::CollisionResult;
 static const char *s_modelFile = "SECURITYLASER.BIN";
 
 /* The default of the parameter "length", the distance by which the beam stops short of its end or
- * of the object it hits, and a third value that nothing in this file reads (names inferred).
- * Matching workaround: the original sets these floats (and the table entry that shows the
- * default) with a start-up function in .ctors (a constant initialiser would be emitted as
- * initialised .sdata data instead). UnkStartupFloat_800E2570 stands in for the original
- * initialiser expression and gives that start-up function. The const qualifier lets the
- * constructor load s_defaultLength before the store to m_modelIndex, as the original does; the
- * load of a non-const object waits for that store, which may alias it. Revisit when the original
- * initialiser is found. */
-static const float s_defaultLength = UnkStartupFloat_800E2570(100.0f).value;
-static const float s_beamMargin = UnkStartupFloat_800E2570(10.0f).value;
-static const float s_unusedValue = UnkStartupFloat_800E2570(3.0f).value;
+ * of the object it hits, and a third value that nothing in this file reads (the names are
+ * inferred, and that the third one is a length). */
+static const float s_defaultLength = MetersToUnits(10.0f);
+static const float s_beamMargin = MetersToUnits(1.0f);
+static const float s_unusedValue = MetersToUnits(0.3f);
 
 /* The probe predicate of UpdateBeam: skips the gadget's own collision object, which the probe
  * passes as the context (name inferred). */

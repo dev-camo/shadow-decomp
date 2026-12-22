@@ -8,10 +8,10 @@
 #include "Game/DiablonPartsBomb.h"
 #include "Game/CharInfo.h"
 #include "Game/DiablonEffect.h"
+#include "Game/MetersToUnits.h"
 #include "Game/fn_80169BB0.h"
 #include "Game/MinMax.h"
 #include "Game/UnkSoundManager_80053164.h"
-#include "Game/UnkStartupFloat_800E2570.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/bind.hpp"
@@ -21,13 +21,9 @@ using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
 
 /* The radius at which UpdateMatrix leaves the matrix unscaled, and the radius that the bomb starts
- * with and grows from (names inferred from their uses; both are 60).
- * Matching workaround: UnkStartupFloat_800E2570 stands in for the original type of these
- * variables. The original sets them with a start-up function in .ctors (0x8031E950), and the
- * shared stand-in reproduces that function; plain float initialisers would place the values in
- * initialised data instead. Revisit when the original wrapper type is found. */
-static UnkStartupFloat_800E2570 s_baseRadius(60.0f);
-static UnkStartupFloat_800E2570 s_startRadius(60.0f);
+ * with and grows from (names inferred from their uses). */
+static const float s_baseRadius = MetersToUnits(6.0f);
+static const float s_startRadius = MetersToUnits(6.0f);
 
 namespace Boss {
 namespace Diablon {
@@ -36,7 +32,7 @@ namespace Parts {
 Bomb::Bomb(PartsBase *parent, const boost::shared_ptr<Diablon> &diablon, Matrix34 *matrix)
     : PartsBase(parent, "Bomb", diablon) {
     m_position = fn_8040FB08(matrix);
-    m_radius = s_startRadius.value;
+    m_radius = s_startRadius;
     m_state = STATE_START;
 }
 
@@ -58,7 +54,7 @@ void Bomb::Update(float dt) {
     case STATE_GROWING: {
         const UnkDiablonParams_80558710 *params = m_diablon->m_params;
 
-        m_radius += dt * (params->field_0x70 - s_startRadius.value) / params->field_0x74;
+        m_radius += dt * (params->field_0x70 - s_startRadius) / params->field_0x74;
         m_radius = Min(m_radius, params->field_0x70);
         break;
     }
@@ -105,7 +101,7 @@ void Bomb::StopEffect() {
 }
 
 void Bomb::UpdateMatrix() {
-    float scale = m_radius / s_baseRadius.value;
+    float scale = m_radius / s_baseRadius;
     m_matrix = Matrix34::Translation(m_position);
     m_matrix.Scale(scale, scale, scale);
 }

@@ -71,7 +71,7 @@ class ArkLaser : public Gadget {
      * field_0x34 (the closest point, except that for a segment with squared length below 0.0001
      * fn_8040FC78 takes the fraction 1, the second endpoint), normalises it in place
      * (Vector3::Normalize, which makes it the zero vector when it is too short to normalise), and
-     * stores s_callbackValue (100) in field_0x4C and 1 in field_0x50. */
+     * stores s_callbackSpeed in field_0x4C and 1 in field_0x50. */
     void fn_8026DBB8(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* The second callback of the probe's attack object (placeholder name); it does nothing. */
     void fn_8026DBB4(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);

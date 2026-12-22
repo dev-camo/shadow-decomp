@@ -39,7 +39,7 @@ class Grind : public Behavior {
      * unchecked: caller must pass InitializeArgsGrind): queries the rail position/forward/up via
      * fn_800ABAE8, requires the player (or previous record from fn_80078CEC(player, 1), unchecked)
      * to be above the rail plane, requires dot(velocity, up) <= 0.01f, and requires squared
-     * distance to the rail point to be <= s_enterRadius^2 (9.0f). m_player must be non-null
+     * distance to the rail point to be <= s_enterRadius^2. m_player must be non-null
      * (unchecked). */
     virtual bool fn_802EB530(int previousId, const InitializeArgs &args);
     /* Enters Grind from args (static_cast to InitializeArgsGrind, unchecked): copies m_handle to

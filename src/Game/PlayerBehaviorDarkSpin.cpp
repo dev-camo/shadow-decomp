@@ -4,22 +4,18 @@
 #include "Game/PlayerBehaviorDarkSpin.h"
 #include "Game/AngleConversion.h"
 #include "Game/EffectElement.h"
+#include "Game/MetersToUnits.h"
 #include "Game/Player.h"
 #include "Game/PlayerEffect.h"
 #include "Game/PlayerExecuter.h"
 #include "Game/PlayerMotion.h"
 #include "Game/SoundBase.h"
-#include "Game/UnkStartupFloat_800E2570.h"
 #include "Game/fn_8000A950_near_zero.h"
 
 namespace {
 
-/* Matching workaround: UnkStartupFloat_800E2570 stands in for the unknown runtime initializer
- * expression that places this target speed constant (340.0f) in .sbss and initializes it in
- * __sinit_\PlayerBehaviorDarkSpin_cpp (USA 0x8007D794 / 0x805EE3C0). A plain float constant
- * folds into .sdata2 and drops the .ctors initializer. Revisit when the original runtime
- * initializer is identified. */
-const float s_maxSpeed = UnkStartupFloat_800E2570(340.0f).value;
+/* The speed that m_speed approaches (name inferred). */
+const float s_maxSpeed = MetersToUnits(34.0f);
 
 } // namespace
 

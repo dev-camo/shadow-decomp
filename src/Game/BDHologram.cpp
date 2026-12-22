@@ -11,11 +11,11 @@
 #include "Game/GadgetCharInfo.h"
 #include "Game/GadgetModelInfo.h"
 #include "Game/GadgetTypeInfo.h"
+#include "Game/MetersToUnits.h"
 #include "Game/UnkActor_800740E4.h"
 #include "Game/UnkManager_8006D6A8.h"
 #include "Game/UnkManager_80009548.h"
 #include "Game/UnkSoundManager_80053164.h"
-#include "Game/UnkStartupFloat_800E2570.h"
 #include "Game/GadgetParticleCtrl.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/UnkManager_80109D64.h"
@@ -33,12 +33,8 @@ struct BDHologramParams {
 };
 CHECK_SIZEOF(BDHologramParams, 0x8);
 
-/* The default value of the parameter "distance".
- * Matching workaround: UnkStartupFloat_800E2570 stands in for the original type of this variable.
- * The original sets it (and the table entry that shows it) with a start-up function in .ctors (a
- * constant float initialiser would be emitted as initialised .sdata data instead), and the shared
- * stand-in reproduces that function. Revisit when the original wrapper type is found. */
-static UnkStartupFloat_800E2570 s_defaultDistance(500.0f);
+/* The default value of the parameter "distance". */
+static const float s_defaultDistance = MetersToUnits(50.0f);
 
 namespace BDHologram {
 
@@ -72,7 +68,7 @@ CHECK_SIZEOF(BDHologram, 0x58);
 const char *BDHologram::s_name = "BDHologram";
 
 BDHologram::BDHologram(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
-    : Gadget(parent, owner), m_params(s_defaultDistance.value, 0) {
+    : Gadget(parent, owner), m_params(s_defaultDistance, 0) {
     m_name = s_name;
     m_charInfo = fn_8015CD90(0x8B, 4);
     CopyFromOwner(owner);
@@ -178,7 +174,7 @@ void BDHologram::BDHologram::Create(UnkGadgetOwner_800C9CD0 *owner) {
 }
 
 static GadgetParamInfo s_paramInfo[] = {
-    {4, "distance", 0, 0, 0, s_defaultDistance.value, 0.0f, 65536.0f, fn_800CBC20, 0},
+    {4, "distance", 0, 0, 0, s_defaultDistance, 0.0f, 65536.0f, fn_800CBC20, 0},
     {1, "voice id", 0, 0, 0x10000, 0.0f, 0.0f, 0.0f, fn_800CBC20, 0},
     {0},
 };

@@ -17,12 +17,12 @@
 #include "Game/GadgetTypeInfo.h"
 #include "Game/Meteor.h"
 #include "Game/Meteors.h"
+#include "Game/MetersToUnits.h"
 #include "Game/MinMax.h"
 #include "Game/UnkEffectParams_8015F0B8.h"
 #include "Game/UnkModelAtomicState.h"
 #include "Game/UnkResource_80012700.h"
 #include "Game/UnkSoundManager_80053164.h"
-#include "Game/UnkStartupFloat_800E2570.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8000A950_near_zero.h"
 #include "Game/fn_8040_vector_types.h"
@@ -46,15 +46,8 @@ static const s32 s_partIds[3] = {1, 2, 3};
 static UnkDebugColor_802E0E84 s_startColor(0xFF, 0x4B, 0x1B, 0x1B);
 static UnkDebugColor_802E0E84 s_endColor(0xFF, 0xFF, 0x73, 0x00);
 
-/* The fragments' move speed (meaning inferred from Meteors' use of the setting).
- * Matching workaround: the original sets this float with its start-up function in .ctors
- * (0x8021DD64 stores it to the .sbss word 0x805EFD5C); a constant initialiser gives no store.
- * UnkStartupFloat_800E2570 stands in for the original initialiser expression, which is unknown,
- * and gives the start-up function. The const qualifier (inferred) is what lets the start-up
- * function reload the saved link register (0x8021DDA4) between the load of the value and its
- * store, as the original does; with a non-const float the store comes before that reload.
- * Revisit when the original initialiser is found. */
-static const float lbl_805EFD5C = UnkStartupFloat_800E2570(100.0f).value;
+/* The fragments' move speed (meaning inferred from Meteors' use of the setting). */
+static const float lbl_805EFD5C = MetersToUnits(10.0f);
 
 const char *Meteor::s_name = "Meteor";
 

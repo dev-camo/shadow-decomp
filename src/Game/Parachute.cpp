@@ -9,9 +9,9 @@
 #include "Game/AngleConversion.h"
 #include "Game/CharCommandUnit.h"
 #include "Game/CharaColliBase.h"
+#include "Game/MetersToUnits.h"
 #include "Game/PlayerCommands.h"
 #include "Game/UnkSoundManager_80053164.h"
-#include "Game/UnkStartupFloat_800E2570.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/fn_801BFC28.h"
@@ -30,13 +30,8 @@ static const char *s_modelFile = "ROCKET.BIN";
 
 const float Parachute::s_driftRadius = 200.0f;
 
-/* How far below the parachute UpdateMotion looks for the ground (name inferred).
- * Matching workaround: the original sets this float with the unit's start-up function in .ctors
- * (USA (GUPE8P) 0x80293904 stores 20 to .sbss 0x805F032C), which shows only that its initialiser
- * is not a constant expression. UnkStartupFloat_800E2570 stands in for that initialiser, which is
- * unknown. The const qualifier follows the other files that use this form; here the code is the
- * same without it (measured). Revisit when the original initialiser is known. */
-static const float s_groundDistance = UnkStartupFloat_800E2570(20.0f).value;
+/* How far below the parachute UpdateMotion looks for the ground (name inferred). */
+static const float s_groundDistance = MetersToUnits(2.0f);
 /* Two degrees in radians. No code reads it; the start-up function stores it (0x805F0330). */
 static const float s_unusedAngle = DegreesToRadians(2.0f);
 

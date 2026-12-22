@@ -3,6 +3,7 @@
  * last-defined first). */
 #include "Game/PlayerBehaviorSliding.h"
 #include "Game/CharCommand.h"
+#include "Game/MetersToUnits.h"
 #include "Game/Player.h"
 #include "Game/PlayerAttack.h"
 #include "Game/PlayerBehaviorLanding.h"
@@ -10,7 +11,6 @@
 #include "Game/PlayerExecuter.h"
 #include "Game/PlayerMotion.h"
 #include "Game/SoundBase.h"
-#include "Game/UnkStartupFloat_800E2570.h"
 #include "Game/fn_8040_vector_types.h"
 
 namespace Player {
@@ -18,13 +18,10 @@ namespace Behavior {
 
 static const char *s_name = "Sliding";
 
-/* Matching workaround: UnkStartupFloat_800E2570 produces the dynamic startup float initializers
- * in __sinit_PlayerBehaviorSliding_cpp (USA 0x8008E10C) and .ctors entry (USA 0x804A9CCC),
- * placing s_minHeight (2.0f) and s_heightStep (10.0f) in .sbss (USA 0x805EE4A0/0x805EE4A4)
- * instead of folding them into .sdata2. Revisit when the original startup initializer expression
- * is identified. */
-static const float s_minHeight = UnkStartupFloat_800E2570(2.0f).value;
-static const float s_heightStep = UnkStartupFloat_800E2570(10.0f).value;
+/* The height of the player's position above the ground while sliding, and how much it changes per
+ * update (names inferred). */
+static const float s_minHeight = MetersToUnits(0.2f);
+static const float s_heightStep = MetersToUnits(1.0f);
 
 Sliding::Sliding(const boost::shared_ptr<PlayerBase> &player) : Behavior(player, s_name, 0x7) {}
 
@@ -142,7 +139,7 @@ void Sliding::fn_8008DA10(float) {
 }
 
 void Sliding::fn_8008D9B0() {
-    fn_800A2D54(m_player->field_0x23C, s_minHeight - 0.01f * 10.0f);
+    fn_800A2D54(m_player->field_0x23C, s_minHeight - MetersToUnits(0.01f));
     m_player->field_0xA8.Set(0x35);
     fn_80077950(m_player->field_0x234, 6);
 }

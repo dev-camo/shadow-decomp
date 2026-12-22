@@ -11,12 +11,12 @@
 #include "Game/CharInfo.h"
 #include "Game/DebugDisp.h"
 #include "Game/GadgetTypeInfo.h"
+#include "Game/MetersToUnits.h"
 #include "Game/PlayerCommands.h"
 #include "Game/Target.h"
 #include "Game/UnkFrameSearch_80169E8C.h"
 #include "Game/fn_80169BB0.h"
 #include "Game/UnkSoundManager_80053164.h"
-#include "Game/UnkStartupFloat_800E2570.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/fn_804157E8_motion_control.h"
 #include "Game/fn_8006_resource_list.h"
@@ -30,15 +30,8 @@ using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
 using SonicteamUSA::System::CharaColli::CharaColliBase;
 
-/* The value that UpdateLineTarget stores in the line target's float at 0x20 (name inferred).
- * Matching workaround: UnkStartupFloat_800E2570 stands in for the original initialiser
- * expression. The original sets the value with a start-up function in .ctors (a constant float
- * initialiser would be emitted as initialised .sdata data instead), and the shared stand-in
- * reproduces that function; as in Fire.cpp, the const qualifier lets UpdateLineTarget load the
- * value after the out-of-line operator-> call, as the original does (USA (GUPE8P) lfs at
- * 0x80126224 after the call at 0x80126220). Revisit when the original
- * initialiser is found. */
-static const float s_lineTargetField20 = UnkStartupFloat_800E2570(20.0f).value;
+/* The value that UpdateLineTarget stores in the line target's float at 0x20 (name inferred). */
+static const float s_lineTargetField20 = MetersToUnits(2.0f);
 
 namespace TurnOver {
 

@@ -12,6 +12,7 @@
 #include "Game/GadgetCharInfo.h"
 #include "Game/GadgetModelInfo.h"
 #include "Game/GadgetTypeInfo.h"
+#include "Game/MetersToUnits.h"
 #include "Game/SetAdapterState.h"
 #include "Game/Target.h"
 #include "Game/UnkActor_800740E4.h"
@@ -26,7 +27,6 @@
 #include "Game/UnkResource_80012700.h"
 #include "Game/UnkSoundHandle_801D3DC8.h"
 #include "Game/UnkSoundManager_80053164.h"
-#include "Game/UnkStartupFloat_800E2570.h"
 #include "Game/GadgetParticleCtrl.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_vector_types.h"
@@ -111,10 +111,10 @@ class PowerDeviceNakedSetState : public SetAdapterState {
 };
 CHECK_SIZEOF(PowerDeviceNakedSetState, 0xC);
 
-/* Values that the original builds at startup (names inferred from their uses): the height of
- * m_object above the character info, the colours of the two core parts for each damage level,
- * the height of m_object2 above the character info and the value passed to its fn_802B4498. */
-static UnkStartupFloat_800E2570 s_objectHeight(35.0f);
+/* The height of m_object above the character info, the colours of the two core parts for each
+ * damage level, the height of m_object2 above the character info and the distance beyond which it
+ * is not drawn (names inferred from their uses). */
+static const float s_objectHeight = MetersToUnits(3.5f);
 static UnkDebugColor_802E0E84 s_part0Colors[4] = {
     UnkDebugColor_802E0E84(0xFF, 0x13, 0xFF, 0x68),
     UnkDebugColor_802E0E84(0xFF, 0xFF, 0xFC, 0x00),
@@ -127,8 +127,8 @@ static UnkDebugColor_802E0E84 s_part1Colors[4] = {
     UnkDebugColor_802E0E84(0xFF, 0x7E, 0x3B, 0x00),
     UnkDebugColor_802E0E84(0xFF, 0x7E, 0x03, 0x00),
 };
-static UnkStartupFloat_800E2570 s_object2Height(54.0f);
-static UnkStartupFloat_800E2570 s_object2Value(200.0f);
+static const float s_object2Height = MetersToUnits(5.4f);
+static const float s_object2FarDistance = MetersToUnits(20.0f);
 
 /* The damage level for the core's health (name inferred): 0 from three quarters of the full
  * health of 12 up, 3 below one quarter. */
@@ -305,7 +305,7 @@ void PowerDeviceNaked::EnterState(int state) {
         m_coreModel->fn_80160B18(0);
         m_object->SetFlags(1);
         m_object2 = fn_802B4254(MISSION_HERO, 0);
-        fn_802B4498(m_object2.get(), s_object2Value.value);
+        fn_802B4498(m_object2.get(), s_object2FarDistance);
         fn_802B4510(m_object2.get(), 1);
         UpdateModelMatrix();
         m_sound = fn_801D3E58(0x7339, &m_charInfo->m_position, this);
@@ -357,11 +357,11 @@ void PowerDeviceNaked::UpdateModelMatrix() {
         m_coreModel->fn_801633DC(&matrix);
 
         Vector3 objectPosition = m_charInfo->m_position;
-        objectPosition.y += s_objectHeight.value;
+        objectPosition.y += s_objectHeight;
         fn_800CCE38(m_object.get(), objectPosition);
 
         if (m_object2.get() != 0) {
-            Vector3 above(0.0f, s_object2Height.value, 0.0f);
+            Vector3 above(0.0f, s_object2Height, 0.0f);
 
             const Vector3 &object2Position = above + m_charInfo->m_position;
             fn_802B44C8(m_object2.get(), &object2Position);

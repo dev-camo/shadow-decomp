@@ -1,6 +1,7 @@
 #include "Game/BossSonic.h"
 
 #include "Game/BossSonicControlRestart.h"
+#include "Game/MetersToUnits.h"
 #include "Game/Npc.h"
 #include "Game/NpcManage.h"
 #include "Game/NpcMotion.h"
@@ -16,7 +17,6 @@
 #include "Game/PlayerWatch.h"
 #include "Game/Task.h"
 #include "Game/UnkManager_8006F754.h"
-#include "Game/UnkStartupFloat_800E2570.h"
 #include "Game/UnkTaskManager_8001C4F8.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
@@ -26,15 +26,11 @@
 static const char s_name[] = "BossSonic";
 
 /* The value that the constructor stores in the float at 0x274 and passes to fn_80073820 (name
- * inferred).
- * Matching workaround: UnkStartupFloat_800E2570 stands in for the unknown way the original
- * initialises this float at startup, as in Game/NpcSonic.cpp. The original's static initialiser
- * (USA (GUPE8P) 0x80294988) stores it to .sbss. Revisit when the original initialiser expression
- * is found. */
-static const float s_startValue = UnkStartupFloat_800E2570(5.0f).value;
+ * inferred). */
+static const float s_startValue = MetersToUnits(0.5f);
 /* The value that the constructor passes to fn_80073838 (name inferred; set up like
  * s_startValue). */
-static const float s_value2 = UnkStartupFloat_800E2570(13000.0f).value;
+static const float s_value2 = MetersToUnits(1300.0f);
 
 namespace Player {
 namespace Npc {

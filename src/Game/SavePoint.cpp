@@ -17,6 +17,7 @@
 #include "Game/CharInfo.h"
 #include "Game/DebugMissionClearCollision.h"
 #include "Game/GadgetTypeInfo.h"
+#include "Game/MetersToUnits.h"
 #include "Game/SavePointSelect.h"
 #include "Game/UnkActor_800740E4.h"
 #include "Game/Player.h"
@@ -32,7 +33,6 @@
 #include "Game/TPauseManager.h"
 #include "Game/Singleton.h"
 #include "Game/UnkSoundManager_80053164.h"
-#include "Game/UnkStartupFloat_800E2570.h"
 #include "Game/WarpHole.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_801A1FA0.h"
@@ -50,12 +50,9 @@
 using Sonicteam::System::CreateStatic;
 using Sonicteam::System::Singleton;
 
-/* The height above the gadget, in its frame, of the position that a save records (name inferred).
- * Matching workaround: UnkStartupFloat_800E2570 stands in for the original type of this variable.
- * The original sets it with a start-up function in .ctors (a constant float initialiser would be
- * emitted as initialised .sdata data instead), and the shared stand-in reproduces that function.
- * Revisit when the original wrapper type is found. */
-static UnkStartupFloat_800E2570 s_saveHeight(10.0f);
+/* The height above the gadget, in its frame, of the position that a save records (name
+ * inferred). */
+static const float s_saveHeight = MetersToUnits(1.0f);
 
 /* What the hit callback needs to know about the gadget (placeholder name): its character info and
  * its "priority" parameter, and, as output, whether the callback saved. */
@@ -109,7 +106,7 @@ static void fn_80118F68(boost::shared_ptr<CharInfo> hit, void *arg) {
 
     if (context != 0 && !context->m_saved) {
         if (boost::shared_ptr<GadgetCharInfo> info = context->m_charInfo.lock()) {
-            Vector3 position(0.0f, s_saveHeight.value, 0.0f);
+            Vector3 position(0.0f, s_saveHeight, 0.0f);
             Matrix34 matrix;
 
             matrix.SetIdentity();

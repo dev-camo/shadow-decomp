@@ -2,9 +2,9 @@
  * and unnamed namespace come from the RTTI name "@unnamed@WeaponReflector_cpp@::Reflector".
  * Definitions are in reverse address order (deferred inlining emits functions last-defined first). */
 #include "Game/GadgetTypeInfo.h"
+#include "Game/MetersToUnits.h"
 #include "Game/UnkParams_80051D10.h"
 #include "Game/UnkSoundManager_80053164.h"
-#include "Game/UnkStartupFloat_800E2570.h"
 #include "Game/UnkWeaponModel_800631FC.h"
 #include "Game/WeaponItem.h"
 #include "Game/WeaponLaserBase.h"
@@ -157,16 +157,14 @@ GadgetTypeInfo g_reflectorGadgetTypeInfo = {
     Reflector::s_name, fn_80225390, fn_80225358, 0, 0, 0x80, 0x00F3, 4, 0, 0, 0,
 };
 
-/* Matching workaround: UnkStartupFloat_800E2570 stands in for the startup-initialized 1.0f and
- * 5.0f fields in g_reflectorDescription (same pattern as WeaponSpecialOmochaoGun.cpp). Revisit
- * when the original initializer is found. */
+/* The weapon type description (layout in WeaponItem.h). */
 UnkWeaponDescription_8005B9D4 g_reflectorDescription = {
     Reflector::s_name,
     Reflector::Create,
     Reflector::CreateItem,
     0,
-    UnkStartupFloat_800E2570(1.0f).value,
-    UnkStartupFloat_800E2570(5.0f).value,
+    MetersToUnits(0.1f),
+    MetersToUnits(0.5f),
     20,
     3,
     0x2003,

@@ -18,11 +18,12 @@ namespace Parts {
 
 /* Boss::Diablon::Parts::Barrier (class name from RTTI, with PartsBase as its only base): a part
  * that fn_802E8938 creates around the matrix source it is given. Each Update tracks the translation
- * of *m_matrixSrc shifted up by s_yOffset (15.0f), drives the barrier state machine from
+ * of *m_matrixSrc shifted up by s_yOffset, drives the barrier state machine from
  * m_diablon->field_0x88 bit 3 (enabling/disabling m_probe and m_diablon->field_0x88 bit 2, and
  * growing m_scale from 0.01f to 1.0f over 0.5 seconds), updates the sphere probe while bit 2 is
  * set, and updates the hit effect timer. Behaviour inferred; method and member names are inferred
- * unless they are placeholders, and so are the parameters' pointer, reference and const spellings. */
+ * unless they are placeholders, and so are the parameters' pointer, reference and const spellings.
+ * */
 class Barrier : public PartsBase {
   public:
     /* The values of m_state (names inferred); no other value is stored. */
@@ -82,7 +83,7 @@ class Barrier : public PartsBase {
     /* Resets m_probe when it is not null. */
     void DestroyCollision();
     /* Replaces any existing m_probe via DestroyCollision, creates a sphere probe with radius
-     * s_baseRadius (40.0f) for m_diablon (fn_800C7EA8 with 0x202, 4 and 0; passes an
+     * s_baseRadius for m_diablon (fn_800C7EA8 with 0x202, 4 and 0; passes an
      * uninitialised local Vector3 as the initial position), sets the probe's byte at 0x2C
      * (m_probe is dereferenced without a null test, so fn_800C7EA8 must succeed), registers an
      * attack object via fn_800C4374 in m_attack, binds a raw `this` Barrier pointer into OnAttack

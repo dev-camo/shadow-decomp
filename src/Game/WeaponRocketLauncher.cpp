@@ -10,9 +10,9 @@
  * unit's .rodata/.data/.sdata (emitted by its stand-in inline functions); revisit when the
  * original TNumEdit debug registration is recovered. */
 #include "Game/TNumEdit.h"
+#include "Game/MetersToUnits.h"
 #include "Game/UnkParams_80051D10.h"
 #include "Game/UnkSoundManager_80053164.h"
-#include "Game/UnkStartupFloat_800E2570.h"
 #include "Game/UnkWeaponModel_800631FC.h"
 #include "Game/WeaponItem.h"
 #include "Game/WeaponLockonBase.h"
@@ -259,16 +259,14 @@ GadgetTypeInfo g_rocketLauncher4GadgetTypeInfo = {
     0,
 };
 
-/* The weapon description record for "RocketLauncher4" (name inferred; USA 0x8051EEA8).
- * Matching workaround: UnkStartupFloat_800E2570 stands in for the unknown runtime initializer
- * storing 1.0f and 5.0f in __sinit. Revisit when the original initializer is found. */
+/* The weapon description record for "RocketLauncher4" (name inferred; USA 0x8051EEA8). */
 UnkWeaponDescription_8005B9D4 g_rocketLauncher4Description = {
     Weapon::RocketLauncher::s_name4,
     Weapon::RocketLauncher::Create4,
     Weapon::RocketLauncher::CreateItem4,
     Weapon::RocketLauncher::PlayShotEffectsAt,
-    UnkStartupFloat_800E2570(1.0f).value,
-    UnkStartupFloat_800E2570(5.0f).value,
+    MetersToUnits(0.1f),
+    MetersToUnits(0.5f),
     Weapon::RocketLauncher::s_ammo4,
     1,
     0x2002,
@@ -292,16 +290,14 @@ GadgetTypeInfo g_rocketLauncher8GadgetTypeInfo = {
     0,
 };
 
-/* The weapon description record for "RocketLauncher8" (name inferred; USA 0x8051EEFC).
- * Matching workaround: UnkStartupFloat_800E2570 stands in for the unknown runtime initializer
- * storing 1.0f and 5.0f in __sinit. Revisit when the original initializer is found. */
+/* The weapon description record for "RocketLauncher8" (name inferred; USA 0x8051EEFC). */
 UnkWeaponDescription_8005B9D4 g_rocketLauncher8Description = {
     Weapon::RocketLauncher::s_name8,
     Weapon::RocketLauncher::Create8,
     Weapon::RocketLauncher::CreateItem8,
     0,
-    UnkStartupFloat_800E2570(1.0f).value,
-    UnkStartupFloat_800E2570(5.0f).value,
+    MetersToUnits(0.1f),
+    MetersToUnits(0.5f),
     Weapon::RocketLauncher::s_ammo8,
     1,
     0x2002,

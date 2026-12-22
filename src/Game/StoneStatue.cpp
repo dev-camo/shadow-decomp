@@ -11,12 +11,12 @@
 #include "Game/CharaColliAttack.h"
 #include "Game/DebugDisp.h"
 #include "Game/GadgetTypeInfo.h"
+#include "Game/MetersToUnits.h"
 #include "Game/SetWeapon.h"
 #include "Game/UnkEffectParams_8015F0B8.h"
 #include "Game/UnkGadgetOwner_800C9CD0.h"
 #include "Game/UnkResource_80012700.h"
 #include "Game/UnkSoundManager_80053164.h"
-#include "Game/UnkStartupFloat_800E2570.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8000A950_near_zero.h"
@@ -30,12 +30,8 @@ using SonicteamUSA::System::CharaColli::CharaColliAttack;
 using SonicteamUSA::System::CharaColli::CharaColliBase;
 
 /* How far below the statue's position (m_charInfo) the range cylinder starts (name inferred from
- * its uses).
- * Matching workaround: UnkStartupFloat_800E2570 stands in for the original type of this variable.
- * The original's start-up function (0x800DD770) loads the float and stores it to the .sbss value at
- * 0x805EE824 (a constant float initialiser would be emitted as initialised .sdata data instead),
- * and the shared stand-in reproduces that function. Revisit when the original type is found. */
-static UnkStartupFloat_800E2570 s_rangeDepth(50.0f);
+ * its uses). */
+static const float s_rangeDepth = MetersToUnits(5.0f);
 
 /* The file of the break effect, by the parameter MIRROR (both entries name the same file). */
 static const char *s_breakFiles[] = {"CN0000STONESTATUEBRK.DFF", "CN0000STONESTATUEBRK.DFF"};
@@ -193,7 +189,7 @@ bool StoneStatue::IsCharacterInRange() {
         return false;
     }
 
-    float height = character->m_position.y - (m_charInfo->m_position.y - s_rangeDepth.value);
+    float height = character->m_position.y - (m_charInfo->m_position.y - s_rangeDepth);
 
     if (height < 0.0f || height > m_params.rangeHeight) {
         return false;
@@ -287,7 +283,7 @@ void StoneStatue::Break() {
 
 void StoneStatue::DrawRange() {
     Vector3 center = m_charInfo->m_position;
-    center.y -= s_rangeDepth.value;
+    center.y -= s_rangeDepth;
 
     float halfHeight = 0.5f * m_params.rangeHeight;
 

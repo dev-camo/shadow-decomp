@@ -2,12 +2,12 @@
  * inferred from the class. Definitions are in reverse address order (deferred inlining emits
  * functions last-defined first). */
 #include "Game/PlayerBehaviorDamage.h"
+#include "Game/MetersToUnits.h"
 #include "Game/Player.h"
 #include "Game/PlayerExecuter.h"
 #include "Game/PlayerMotion.h"
 #include "Game/SoundBase.h"
 #include "Game/fn_80169BB0.h"
-#include "Game/UnkStartupFloat_800E2570.h"
 #include "Game/fn_8040_vector_types.h"
 
 namespace Player {
@@ -15,12 +15,8 @@ namespace Behavior {
 
 static const char *s_name = "Damage";
 
-/* The knockback speed used when player flag 0x25 is set (name inferred from that use).
- * Matching workaround: UnkStartupFloat_800E2570 produces the dynamic startup float initializer in
- * __sinit_PlayerBehaviorDamage_cpp (USA 0x8007D024) and .ctors entry (USA 0x804A9CA4), placing
- * s_flag25KnockbackSpeed (700.0f) in .sbss (USA 0x805EE3B8) instead of folding it into .sdata2.
- * Revisit when the original startup initializer expression is identified. */
-static const float s_flag25KnockbackSpeed = UnkStartupFloat_800E2570(700.0f).value;
+/* The knockback speed used when player flag 0x25 is set (name inferred from that use). */
+static const float s_flag25KnockbackSpeed = MetersToUnits(70.0f);
 
 Damage::Damage(const boost::shared_ptr<PlayerBase> &player) : Behavior(player, s_name, 0x1E) {}
 

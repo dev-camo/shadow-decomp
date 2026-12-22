@@ -26,7 +26,6 @@
 #include "Game/PlayerMotionEventArgs.h"
 #include "Game/PlayerOption.h"
 #include "Game/SharedConstants.h"
-#include "Game/UnkStartupFloat_800E2570.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/VehicleCharaColliMove.h"
@@ -58,11 +57,8 @@ struct UnkProbeFilterParam_80097E74 {
 };
 CHECK_SIZEOF(UnkProbeFilterParam_80097E74, 0x1C);
 
-/* Matching workaround: UnkStartupFloat_800E2570 stands in for the runtime initializer
- * (__sinit_PlayerCharaColli_cpp at USA (GUPE8P) 0x80099644) that loads 0.02f (0x3CA3D70B,
- * 0.002f * 10.0f) and 60.0f from .sdata2 into .sbss. */
-static float s_depeneMargin = UnkStartupFloat_800E2570(0.002f * 10.0f).value;
-static float s_edgeCliffThreshold = UnkStartupFloat_800E2570(60.0f).value;
+static const float s_depeneMargin = MetersToUnits(0.002f);
+static const float s_edgeCliffThreshold = MetersToUnits(6.0f);
 
 static bool FilterCallback(const UnkProbeFilterRecord *record) {
     const UnkProbeFilterParam_80097E74 *param =

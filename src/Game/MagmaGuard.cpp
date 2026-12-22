@@ -7,12 +7,12 @@
 #include "Game/MagmaGuard.h"
 #include "Game/CharInfo.h"
 #include "Game/GadgetTypeInfo.h"
+#include "Game/MetersToUnits.h"
 #include "Game/UnkActor_800740E4.h"
 #include "Game/UnkManager_8006D6A8.h"
 #include "Game/UnkManager_800CB69C.h"
 #include "Game/fn_80169BB0.h"
 #include "Game/UnkSoundManager_80053164.h"
-#include "Game/UnkStartupFloat_800E2570.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/UnkTaskManager_8001C4F8.h"
@@ -23,12 +23,8 @@
 using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
 
-/* The height of the second object above the character info's position (name inferred).
- * Matching workaround: UnkStartupFloat_800E2570 stands in for the original type of this variable.
- * The original sets it with a start-up function in .ctors (a constant float initialiser would be
- * emitted as initialised .sdata data instead), and the shared stand-in reproduces that function.
- * Revisit when the original wrapper type is found. */
-static UnkStartupFloat_800E2570 s_object2Height(94.0f);
+/* The height of the second object above the character info's position (name inferred). */
+static const float s_object2Height = MetersToUnits(9.4f);
 
 /* The health of an undamaged gadget (name inferred). */
 static const float s_fullHealth = 12.0f;
@@ -162,7 +158,7 @@ void SetMagmaGuard::UpdateModelMatrix() {
     }
     if (m_object2.get() != 0) {
         Vector3 object2Position = m_charInfo->m_position;
-        object2Position.y += s_object2Height.value;
+        object2Position.y += s_object2Height;
         fn_802B44C8(m_object2.get(), &object2Position);
     }
 }
