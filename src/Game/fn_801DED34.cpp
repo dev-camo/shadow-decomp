@@ -309,8 +309,7 @@ void TGameDefaultParam::fn_801DFC2C(TGameDefaultParam *param) {
 /* DEBUGWHO */
 void TGameDefaultParam::fn_801DFC28(TGameDefaultParam *param) {}
 
-/* PLAYER: the entry index (0 or 1, not checked) and six numbers for field_0x0 and field_0xC of the
- * selected record's entry. */
+/* PLAYER gives the player index, position and rotation. The index must be 0 or 1. */
 void TGameDefaultParam::fn_801DFB0C(TGameDefaultParam *param) {
     UnkRecord_801E1A24 *record = field_0x2C50 == -1 ? 0 : &field_0x10[field_0x2C50];
     int values[7];
@@ -318,12 +317,12 @@ void TGameDefaultParam::fn_801DFB0C(TGameDefaultParam *param) {
     if (record != 0 && fn_801DFDEC(values, 7)) {
         int index = values[0];
 
-        record->field_0x0[index].field_0x0.x = values[1];
-        record->field_0x0[index].field_0x0.y = values[2];
-        record->field_0x0[index].field_0x0.z = values[3];
-        record->field_0x0[index].field_0xC.x = values[4];
-        record->field_0x0[index].field_0xC.y = values[5];
-        record->field_0x0[index].field_0xC.z = values[6];
+        record->starts[index].position.x = values[1];
+        record->starts[index].position.y = values[2];
+        record->starts[index].position.z = values[3];
+        record->starts[index].rotation.x = values[4];
+        record->starts[index].rotation.y = values[5];
+        record->starts[index].rotation.z = values[6];
     }
 }
 
@@ -369,8 +368,7 @@ void TGameDefaultParam::fn_801DF9E0(TGameDefaultParam *param) {
 /* LOGREPORT */
 void TGameDefaultParam::fn_801DF9DC(TGameDefaultParam *param) {}
 
-/* STARTSPD: the entry index (0 or 1, not checked) and three numbers for field_0x18 of the selected
- * record's entry. */
+/* STARTSPD gives the player index and three speed components. */
 void TGameDefaultParam::fn_801DF914(TGameDefaultParam *param) {
     UnkRecord_801E1A24 *record = field_0x2C50 == -1 ? 0 : &field_0x10[field_0x2C50];
     int values[4];
@@ -378,20 +376,19 @@ void TGameDefaultParam::fn_801DF914(TGameDefaultParam *param) {
     if (record != 0 && fn_801DFDEC(values, 4)) {
         int index = values[0];
 
-        record->field_0x0[index].field_0x18.x = values[1];
-        record->field_0x0[index].field_0x18.y = values[2];
-        record->field_0x0[index].field_0x18.z = values[3];
+        record->starts[index].speed.x = values[1];
+        record->starts[index].speed.y = values[2];
+        record->starts[index].speed.z = values[3];
     }
 }
 
-/* STARTDEMO: the entry index (0 or 1, not checked) and whether field_0x24 of the selected record's
- * entry is set (any number but 0). */
+/* STARTDEMO gives the player index and a flag. Any nonzero value sets the flag. */
 void TGameDefaultParam::fn_801DF898(TGameDefaultParam *param) {
     UnkRecord_801E1A24 *record = field_0x2C50 == -1 ? 0 : &field_0x10[field_0x2C50];
     int values[2];
 
     if (record != 0 && fn_801DFDEC(values, 2)) {
-        record->field_0x0[values[0]].field_0x24 = values[1] != 0;
+        record->starts[values[0]].startDemo = values[1] != 0;
     }
 }
 

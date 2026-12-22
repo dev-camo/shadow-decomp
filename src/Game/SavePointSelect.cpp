@@ -206,7 +206,7 @@ SavePointSelectImpl::SavePointSelectImpl(int count, int currentCheckpoint) {
         if (m_currentCheckpoint == id) {
             m_entries[i].m_enabled = true;
             m_selection = i;
-        } else if (!save->field_0xC[0][id].field_0x18) {
+        } else if (!save->m_checkpoints[0][id].m_saved) {
             m_entries[i].m_enabled = false;
         } else {
             m_entries[i].m_enabled = true;

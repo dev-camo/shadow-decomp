@@ -2115,9 +2115,8 @@ config.libs = [
             Object(Matching, "Game/Mission.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/MissionManagerTask.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/RingMission.cpp", cflags=cflags_game_cpp),
-            # Non-matching: 39/40 functions match in USA (GUPE8P), Japan (GUPJ8P) and PAL
-            # (GUPP8P); fn_8016F4E8 differs in 2 of 52 words (r28 vs r30 for act at +0x30 and
-            # +0x38) in all three regions.
+            # ResetCheckpoints differs in the two words that hold the stage number across
+            # the table lookup. The other 39 functions match in all three regions.
             Object(NonMatching, "Game/fn_8016EEC0.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/TimerCountMission.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/TimerGoalMission.cpp", cflags=cflags_game_cpp),
