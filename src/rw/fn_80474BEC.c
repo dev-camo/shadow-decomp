@@ -142,25 +142,22 @@ Rt2dPath *fn_80475260(Rt2dPath *path) {
     rt2dPathNode *first = fn_8047DFAC(curr->points);
     rt2dPathNode *last = fn_8047E0CC(curr->points, numPoints - 1);
     RwV2d pos;
-    RwReal sumX;
-    RwReal sumY;
+    RwV2d normal; /* the closing line's unscaled normal, then the sum of the end points' normals */
     RwReal scale;
-    RwReal dx;
-    RwReal dy;
 
     pos = first->pos;
-    dy = pos.y - last->pos.y;
-    dx = last->pos.x - pos.x;
-    if (0.0f != dy || 0.0f != dx) {
+    normal.x = pos.y - last->pos.y;
+    normal.y = last->pos.x - pos.x;
+    if (normal.x != 0.0f || normal.y != 0.0f) {
         PATHADDLINE(path->curr, pos.x, pos.y);
         first = fn_8047DFAC(curr->points);
         last = fn_8047E0CC(curr->points, numPoints);
     }
-    sumX = first->normal.x + last->normal.x;
-    sumY = first->normal.y + last->normal.y;
-    scale = 1.0f / (first->normal.x * sumX + first->normal.y * sumY);
-    last->normal.x = sumX * scale;
-    last->normal.y = sumY * scale;
+    normal.x = first->normal.x + last->normal.x;
+    normal.y = first->normal.y + last->normal.y;
+    scale = 1.0f / (first->normal.x * normal.x + first->normal.y * normal.y);
+    last->normal.x = normal.x * scale;
+    last->normal.y = normal.y * scale;
     first->normal = last->normal;
     curr->closed = TRUE;
     return path;
@@ -178,72 +175,85 @@ Rt2dPath *fn_8047548C(void) {
     return lbl_805E1950.scratchPath;
 }
 
-/* Adds a cubic curve as lines, halving it until both control points are within a pixel of the
- * chord or the depth is used up */
-void fn_804754F4(Rt2dPath *path, const RwV2d *bezier, RwInt32 depth) {
-    RwV2d chord;
-    RwV2d control;
-    RwV2d left[4];
-    RwV2d right[4];
-    RwReal chordSq;
-    RwReal controlSq;
-    RwReal dot;
-    RwBool flat;
-    RwBool depthUsedUp;
+/* Splits a cubic curve at its middle into two (name inferred; a function of its own in the PS2
+ * release, 0x20F6F0) */
+static inline void CurveSplit(const RwV2d *bezier, RwV2d *left, RwV2d *right) {
+    RwV2d sum;
+    RwV2d middle;
 
-    /* Matching workaround: the depth test is computed as a value before it is branched on.
-     * `if (--depth < 0)` compiles to an addic. and a branch on the condition register instead of
-     * the original's sign-bit test (srwi.). fn_804754F4 is then 0x3DC bytes and 229 of the
-     * original's 245 words differ by position (aligned: 57 pairs differ, 15 words are only in the
-     * original and 17 only in the build); with the value it is 0x3E0 bytes and 110 words differ by
-     * position (aligned: 55, 14 and 17). Revisit when the original form of the test is found. */
-    depthUsedUp = --depth < 0;
-    if (depthUsedUp) {
-        PATHADDLINE(path, bezier[3].x, bezier[3].y);
-        return;
-    }
+    middle.x = bezier[1].x + bezier[2].x;
+    middle.y = bezier[1].y + bezier[2].y;
+    middle.x = middle.x * 0.5f;
+    middle.y = middle.y * 0.5f;
 
-    chord.x = bezier[3].x - bezier[0].x;
-    chord.y = bezier[3].y - bezier[0].y;
-    control.x = bezier[1].x - bezier[0].x;
-    control.y = bezier[1].y - bezier[0].y;
-    chordSq = chord.x * chord.x + chord.y * chord.y;
-    controlSq = control.x * control.x + control.y * control.y;
-    dot = control.x * chord.x + control.y * chord.y;
-    flat = chordSq * (controlSq - lbl_805E1950.pixelSizeSq) < dot * dot;
-    if (flat) {
-        control.x = bezier[2].x - bezier[0].x;
-        control.y = bezier[2].y - bezier[0].y;
-        controlSq = control.x * control.x + control.y * control.y;
-        dot = control.x * chord.x + control.y * chord.y;
-        flat = chordSq * (controlSq - lbl_805E1950.pixelSizeSq) < dot * dot;
-    }
-    if (flat) {
-        PATHADDLINE(path, bezier[3].x, bezier[3].y);
-        return;
-    }
+    sum.x = bezier[0].x + bezier[1].x;
+    sum.y = bezier[0].y + bezier[1].y;
+    left[1].x = sum.x * 0.5f;
+    left[1].y = sum.y * 0.5f;
+    sum.x = bezier[3].x + bezier[2].x;
+    sum.y = bezier[3].y + bezier[2].y;
+    right[2].x = sum.x * 0.5f;
+    right[2].y = sum.y * 0.5f;
 
-    left[1].x = 0.5f * (bezier[0].x + bezier[1].x);
-    left[1].y = 0.5f * (bezier[0].y + bezier[1].y);
-    right[2].x = 0.5f * (bezier[2].x + bezier[3].x);
-    right[2].y = 0.5f * (bezier[2].y + bezier[3].y);
-    {
-        RwV2d middle;
+    sum.x = left[1].x + middle.x;
+    sum.y = left[1].y + middle.y;
+    left[2].x = sum.x * 0.5f;
+    left[2].y = sum.y * 0.5f;
+    sum.x = right[2].x + middle.x;
+    sum.y = right[2].y + middle.y;
+    right[1].x = sum.x * 0.5f;
+    right[1].y = sum.y * 0.5f;
 
-        middle.x = 0.5f * (bezier[1].x + bezier[2].x);
-        middle.y = 0.5f * (bezier[1].y + bezier[2].y);
-        left[2].x = 0.5f * (left[1].x + middle.x);
-        left[2].y = 0.5f * (left[1].y + middle.y);
-        right[1].x = 0.5f * (right[2].x + middle.x);
-        right[1].y = 0.5f * (right[2].y + middle.y);
-    }
-    left[3].x = 0.5f * (left[2].x + right[1].x);
-    left[3].y = 0.5f * (left[2].y + right[1].y);
+    sum.x = left[2].x + right[1].x;
+    sum.y = left[2].y + right[1].y;
+    left[3].x = sum.x * 0.5f;
+    left[3].y = sum.y * 0.5f;
+
     left[0] = bezier[0];
     right[0] = left[3];
     right[3] = bezier[3];
-    fn_804754F4(path, left, depth);
-    fn_804754F4(path, right, depth);
+}
+
+/* Adds a cubic curve as lines, halving it until both control points are within a pixel of the
+ * chord or the depth is used up */
+void fn_804754F4(Rt2dPath *path, const RwV2d *bezier, RwInt32 depth) {
+    RwBool flat = --depth < 0;
+
+    if (flat) {
+        PATHADDLINE(path, bezier[3].x, bezier[3].y);
+    } else {
+        RwV2d chord;
+        RwV2d control;
+        RwReal chordSq;
+        RwReal controlSq;
+        RwReal dot;
+
+        chord.x = bezier[3].x - bezier[0].x;
+        chord.y = bezier[3].y - bezier[0].y;
+        chordSq = chord.x * chord.x + chord.y * chord.y;
+        control.x = bezier[1].x - bezier[0].x;
+        control.y = bezier[1].y - bezier[0].y;
+        controlSq = control.x * control.x + control.y * control.y;
+        dot = control.x * chord.x + control.y * chord.y;
+        flat = chordSq * (controlSq - lbl_805E1950.pixelSizeSq) < dot * dot;
+        if (flat) {
+            control.x = bezier[2].x - bezier[0].x;
+            control.y = bezier[2].y - bezier[0].y;
+            controlSq = control.x * control.x + control.y * control.y;
+            dot = control.x * chord.x + control.y * chord.y;
+            flat = chordSq * (controlSq - lbl_805E1950.pixelSizeSq) < dot * dot;
+        }
+        if (flat) {
+            PATHADDLINE(path, bezier[3].x, bezier[3].y);
+        } else {
+            RwV2d left[4];
+            RwV2d right[4];
+
+            CurveSplit(bezier, left, right);
+            fn_804754F4(path, left, depth);
+            fn_804754F4(path, right, depth);
+        }
+    }
 }
 
 /* Adds a subpath's points to a path, with its curves as lines */

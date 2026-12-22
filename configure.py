@@ -1142,18 +1142,13 @@ config.libs = [
             Object(Matching, "rw/fn_8046FC1C.c", cflags=cflags_game),
             Object(Matching, "rw/fn_80470474.c", cflags=cflags_game),
             Object(Matching, "rw/fn_80473E9C.c", cflags=cflags_game),
-            # Not matching: 14 of 16 functions match. In fn_80475260 the closing test
-            # differs in register assignments in seven words. In fn_804754F4 the flatness
-            # test uses different float registers. Subdivision reloads bezier[0].y and
-            # both fields of bezier[1], changing the arithmetic order (0x3E0 vs 0x3D4).
-            # The compiled .sdata2 is writable where the original's is read-only.
             # Matching workaround: level 7 limits recursion in fn_80476830. The lowest
             # inline_max_size that also matches fn_80474C7C without regressions is 481.
             # Values 481 through 487 work. At 480 fn_80475E2C and fn_804760C8 lose a
             # level, and at 488 fn_80474C7C gains one. The original settings are unknown.
             # Revisit if the recursive source forms or library flags are recovered.
             Object(
-                NonMatching,
+                Matching,
                 "rw/fn_80474BEC.c",
                 cflags=[*cflags_game, "-inline auto,level=7", "-pragma \"inline_max_size(481)\""],
             ),
