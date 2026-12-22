@@ -31,7 +31,7 @@ void Wipe::Enter(s32, const InitializeArgs &) {
 
 /* Precondition: m_diablon must be non-null. */
 void Wipe::Exit(s32) {
-    m_diablon->field_0x88.Clear(7);
+    m_diablon->field_0x88.Reset(7);
 }
 
 /* Preconditions: m_diablon, m_diablon->m_params, and m_diablon->field_0x68 must be non-null;

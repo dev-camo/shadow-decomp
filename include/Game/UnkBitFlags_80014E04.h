@@ -4,51 +4,33 @@
 #include <dolphin/types.h>
 #include "layout_check.h"
 
-/* A word of flag bits addressed by bit number (placeholder name: the original class is unknown).
- * The game calls every member out of line; the copies the linker kept are the default constructor
- * at 0x80014E04, the value constructor at 0x8000AAEC, the assignment at 0x8000B21C, Clear at
- * 0x80014E10, Set at 0x80014E1C, Test at 0x80014E34, Reset at 0x8006127C and the copy constructor
- * at 0x801C7E80. Method names are inferred from what those copies do.
+/* The game's two templates for sets of flag bits (placeholder names; the names of the members and
+ * the meaning of the array's parameter are inferred). UnkBitFlagWord keeps the bits in one word of
+ * type T, UnkBitFlagArray in as many words as N bits need. No bit number is range checked.
  *
- * Matching workaround: the class template and its word-type parameter are inferred; the game has
- * only the u32 instance, so neither the parameter nor the template's name is recoverable. Every
- * kept copy sits in the file of its member's earliest caller (USA (GUPE8P): ResourceOneFile's
- * constructor for the default constructor, Clear and Set, 0x80014C9C-0x80014CD8; 0x80014A30 for
- * Test; 0x8000AA4C, 0x8000B0C8, 0x8005FA54 and 0x801C80E4 for the value constructor, the
- * assignment, Reset and the copy constructor), which is where the linker keeps weak copies.
- * Under the game's inline settings (auto, level 1, deferred) MWCC expands in-class members of this
- * size at their calls, while members of a class template defined outside the class stay out of line
- * as weak copies, emitted after the file's own functions in declaration order. The original places
- * the copy constructor before SetCameraDataManager::Clear, just after the
- * UnkCameraModeParams_8000EBB0 copy constructor (not a template). This build emits the flag copy
- * constructor after that file's own functions instead, and does not emit the
- * UnkCameraModeParams_8000EBB0 copy constructor at all: it is declared out of line, so the file
- * calls it externally. Revisit if a file with two different instances, or the original class, turns
- * up. */
+ * All members are called in the GameCube and the PS2 release (SLUS-21261), even those of one
+ * instruction: they are defined outside the classes and not declared inline, so the compiler
+ * creates an instance only after the code of the functions that use it. Its one copy stands behind
+ * the ordinary functions of the first file that needs it. The PS2 release shows that every member
+ * that changes the bits returns the object. */
 template <class T> class UnkBitFlagWord {
   public:
     /* Clears every bit. */
     UnkBitFlagWord();
-    /* Starts with the given bits (0x8000AAEC; stores its argument). */
+    /* Starts with the given bits. */
     explicit UnkBitFlagWord(T bits);
-    /* Copies the bits (0x801C7E80; the camera set-data entry's copy constructor at 0x801C80A4
-     * calls it for the flags at 0x10). */
     UnkBitFlagWord(const UnkBitFlagWord &other);
-    void Clear();
-    /* Returns the object: the copy at 0x80014E1C leaves its address in r3, and EnemyBaseAI's
-     * command handler reads the flags word through the result (0x8019E07C). */
-    UnkBitFlagWord &Set(int bit);
-    /* Sets the bit at index bit when value is true and clears it otherwise (0x803375E8 in USA
-     * (GUPE8P)). The name and the void return are inferred: r3 still holds the object on both
-     * paths, and the one caller (fn_80337300) ignores it. */
-    void Set(int bit, bool value);
-    bool Test(int bit) const;
-    void Reset(int bit);
-    /* Flips the bit at index bit (0x80082AE4 in USA (GUPE8P); name inferred). */
-    void Flip(int bit);
-    /* Copies the bits (0x8000B21C; the FireRing gadget assigns a flags object made with the value
-     * constructor through it). */
     UnkBitFlagWord &operator=(const UnkBitFlagWord &other);
+
+    UnkBitFlagWord &Clear();
+    UnkBitFlagWord &Reset(int bit);
+    UnkBitFlagWord &Set(int bit);
+    /* Sets the bit when value is true and clears it otherwise. */
+    UnkBitFlagWord &Set(int bit, bool value);
+    UnkBitFlagWord &Flip(int bit);
+    bool Test(int bit) const;
+    /* The number of bits that are set. */
+    u32 Count() const;
 
     /* 0x0 */ T m_bits;
 };
@@ -60,8 +42,14 @@ template <class T> UnkBitFlagWord<T>::UnkBitFlagWord(T bits) : m_bits(bits) {}
 template <class T>
 UnkBitFlagWord<T>::UnkBitFlagWord(const UnkBitFlagWord &other) : m_bits(other.m_bits) {}
 
-template <class T> void UnkBitFlagWord<T>::Clear() {
+template <class T> UnkBitFlagWord<T> &UnkBitFlagWord<T>::operator=(const UnkBitFlagWord &other) {
+    m_bits = other.m_bits;
+    return *this;
+}
+
+template <class T> UnkBitFlagWord<T> &UnkBitFlagWord<T>::Clear() {
     m_bits = 0;
+    return *this;
 }
 
 template <class T> UnkBitFlagWord<T> &UnkBitFlagWord<T>::Set(int bit) {
@@ -69,33 +57,120 @@ template <class T> UnkBitFlagWord<T> &UnkBitFlagWord<T>::Set(int bit) {
     return *this;
 }
 
-template <class T> void UnkBitFlagWord<T>::Set(int bit, bool value) {
+template <class T> UnkBitFlagWord<T> &UnkBitFlagWord<T>::Set(int bit, bool value) {
     if (value) {
         m_bits |= 1U << bit;
     } else {
         m_bits &= ~(1U << bit);
     }
+    return *this;
+}
+
+template <class T> UnkBitFlagWord<T> &UnkBitFlagWord<T>::Reset(int bit) {
+    m_bits &= ~(1U << bit);
+    return *this;
+}
+
+template <class T> UnkBitFlagWord<T> &UnkBitFlagWord<T>::Flip(int bit) {
+    m_bits ^= 1U << bit;
+    return *this;
 }
 
 template <class T> bool UnkBitFlagWord<T>::Test(int bit) const {
     return (m_bits & (1U << bit)) != 0;
 }
 
-template <class T> void UnkBitFlagWord<T>::Reset(int bit) {
-    m_bits &= ~(1U << bit);
+template <class T> u32 UnkBitFlagWord<T>::Count() const {
+    T bits = m_bits;
+    u32 mask = 1;
+    u32 count = 0;
+    for (u32 i = 0; i < sizeof(T) * 8; i++) {
+        if ((bits & mask) != 0) {
+            count++;
+        }
+        mask <<= 1;
+    }
+    return count;
 }
 
-template <class T> void UnkBitFlagWord<T>::Flip(int bit) {
-    m_bits ^= 1U << bit;
+typedef UnkBitFlagWord<u32> UnkBitFlags_80014E04;
+CHECK_SIZEOF(UnkBitFlags_80014E04, 0x4);
+CHECK_SIZEOF(UnkBitFlagWord<u16>, 0x2);
+
+/* The parameter is taken to be the number of bits, not of words: Any counts up to 512 for the set
+ * of sixteen words (0x802BCABC in USA (GUPE8P)), and Boss::Diablon uses an instance with a single
+ * word although UnkBitFlagWord exists. The exact number is unknown when it is not a multiple of
+ * 32. */
+template <int N> class UnkBitFlagArray {
+  public:
+    /* Clears every bit. */
+    UnkBitFlagArray();
+    UnkBitFlagArray(const UnkBitFlagArray &other);
+    UnkBitFlagArray &operator=(const UnkBitFlagArray &other);
+
+    UnkBitFlagArray &Clear();
+    /* Whether any bit is set. */
+    bool Any() const;
+    bool Test(u32 bit) const;
+    UnkBitFlagArray &Set(u32 bit);
+    UnkBitFlagArray &Reset(u32 bit);
+
+    enum { WORD_COUNT = (N + 31) / 32 };
+
+    /* 0x0 */ u32 m_words[WORD_COUNT];
+};
+
+template <int N> UnkBitFlagArray<N>::UnkBitFlagArray() {
+    for (int i = 0; i < WORD_COUNT; i++) {
+        m_words[i] = 0;
+    }
 }
 
-template <class T> UnkBitFlagWord<T> &UnkBitFlagWord<T>::operator=(const UnkBitFlagWord &other) {
-    m_bits = other.m_bits;
+template <int N> UnkBitFlagArray<N>::UnkBitFlagArray(const UnkBitFlagArray &other) {
+    for (int i = 0; i < WORD_COUNT; i++) {
+        m_words[i] = other.m_words[i];
+    }
+}
+
+template <int N> UnkBitFlagArray<N> &UnkBitFlagArray<N>::operator=(const UnkBitFlagArray &other) {
+    for (int i = 0; i < WORD_COUNT; i++) {
+        m_words[i] = other.m_words[i];
+    }
     return *this;
 }
 
-/* The game's only instance, under its earlier placeholder name. */
-typedef UnkBitFlagWord<u32> UnkBitFlags_80014E04;
-CHECK_SIZEOF(UnkBitFlags_80014E04, 0x4);
+template <int N> UnkBitFlagArray<N> &UnkBitFlagArray<N>::Clear() {
+    for (int i = 0; i < WORD_COUNT; i++) {
+        m_words[i] = 0;
+    }
+    return *this;
+}
+
+template <int N> bool UnkBitFlagArray<N>::Any() const {
+    for (int i = 0; i < N; i++) {
+        if (Test(i)) {
+            return true;
+        }
+    }
+    return false;
+}
+
+template <int N> bool UnkBitFlagArray<N>::Test(u32 bit) const {
+    return (m_words[bit / 32] & (1U << (bit % 32))) != 0;
+}
+
+template <int N> UnkBitFlagArray<N> &UnkBitFlagArray<N>::Set(u32 bit) {
+    m_words[bit / 32] |= 1U << (bit % 32);
+    return *this;
+}
+
+template <int N> UnkBitFlagArray<N> &UnkBitFlagArray<N>::Reset(u32 bit) {
+    m_words[bit / 32] &= ~(1U << (bit % 32));
+    return *this;
+}
+
+CHECK_SIZEOF(UnkBitFlagArray<96>, 0xC);
+CHECK_SIZEOF(UnkBitFlagArray<256>, 0x20);
+CHECK_SIZEOF(UnkBitFlagArray<512>, 0x40);
 
 #endif

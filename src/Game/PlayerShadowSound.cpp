@@ -685,7 +685,7 @@ void Sound::fn_80305CE4(int index, int idOffset) {
 void Sound::fn_80305CA8(int index) {
     switch (index) {
     case 15:
-        if (fn_8006CD78(m_player->field_0xA8.field_0x0, 0x24)) {
+        if (m_player->field_0xA8.Test(0x24)) {
             fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0x8131, 0, 0);
             if ((++field_0x38 & 1) == 0) {
                 fn_801D51A0(UnkSoundManagerSingleton_80053164::Instance(), 0x1150, -1, -1);

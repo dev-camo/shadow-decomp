@@ -195,12 +195,12 @@ bool StageMovie::StartMovie() {
     int movieBit = fn_8025D280(m_eventId);
     if (movieBit != -1) {
         UnkObject_800BB74C *save = UnkObject_800BB74C::Instance();
-        if (fn_80174424(&save->field_0x0.field_0x30.field_0x1724, movieBit)) {
+        if (save->field_0x0.field_0x30.field_0x1724.Test(movieBit)) {
             m_unskippable = false;
         } else {
             m_unskippable = true;
         }
-        fn_80174448(&save->field_0x0.field_0x30.field_0x1724, movieBit);
+        save->field_0x0.field_0x30.field_0x1724.Set(movieBit);
     }
     fn_802BEB90();
     return true;

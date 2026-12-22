@@ -110,7 +110,7 @@ void Executer::fn_800A7D78() {
     fn_800A750C(dt);
 
     fn_80078D34(m_player.get());
-    if (fn_8006CD78(m_player->field_0xA8.field_0x0, 0x43)) {
+    if (m_player->field_0xA8.Test(0x43)) {
         fn_80095AD0(m_player->field_0x248);
     } else {
         fn_80095AF4(m_player->field_0x248);
@@ -246,8 +246,8 @@ void Executer::fn_800A78FC(CharCommand *command) {
  * the flags at 0xA0 set) or at 0xF4, where s is -0.0625 (bit 1 set), otherwise -800 (bit 2 set),
  * otherwise -320, and adds it to CharInfo's vector at 0x24. */
 void Executer::fn_800A7700() {
-    if (!fn_8006CD78(m_player->field_0xA8.field_0x0, 0x39)) {
-        if (fn_8006CD78(m_player->field_0xA8.field_0x0, 0x3E)) {
+    if (!m_player->field_0xA8.Test(0x39)) {
+        if (m_player->field_0xA8.Test(0x3E)) {
             fn_800932B4(m_player);
         } else {
             m_player->field_0xF4 = m_player->field_0xE8;
@@ -259,16 +259,16 @@ void Executer::fn_800A7700() {
     m_player->field_0x14C = m_player->field_0x11C.Inverse();
     m_player->field_0x100.Clear();
 
-    if (fn_8006CD78(m_player->field_0xA8.field_0x0, 0)) {
+    if (m_player->field_0xA8.Test(0)) {
         float scale;
-        if (fn_8006CD78(m_player->field_0xA8.field_0x0, 1)) {
+        if (m_player->field_0xA8.Test(1)) {
             scale = -0.0625f;
-        } else if (fn_8006CD78(m_player->field_0xA8.field_0x0, 2)) {
+        } else if (m_player->field_0xA8.Test(2)) {
             scale = -800.0f;
         } else {
             scale = -320.0f;
         }
-        if (!fn_8006CD78(m_player->field_0xA8.field_0x0, 0xD) && m_player->field_0xA0.Test(0)) {
+        if (!m_player->field_0xA8.Test(0xD) && m_player->field_0xA0.Test(0)) {
             m_player->field_0x100 = m_player->field_0x1C8 * scale;
         } else {
             m_player->field_0x100 = m_player->field_0xF4 * scale;
@@ -285,7 +285,7 @@ void Executer::fn_800A7700() {
  * product is negative, with the vector at 0xF4 as the up direction. Then, in every case, wraps
  * the three angles into the range -pi to pi (fn_8040E99C). */
 void Executer::fn_800A750C(float dt) {
-    if (!fn_8006CD78(m_player->field_0xA8.field_0x0, 0x38)) {
+    if (!m_player->field_0xA8.Test(0x38)) {
         UnkRotation3 target(0.0f, 0.0f, 0.0f);
         const Vector3 &direction = fn_800796DC(m_player.get());
         float dot = Dot(m_player->field_0xF4, direction);

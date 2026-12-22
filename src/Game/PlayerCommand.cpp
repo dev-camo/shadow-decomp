@@ -157,8 +157,8 @@ void CancelBehaviorCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver) {
 void StartAttackCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver) {
     boost::shared_ptr<PlayerBase> player = fn_8009CC30(receiver);
     if (player) {
-        if (fn_8006CD78(player->field_0xA8.field_0x0, 2)) {
-            if (fn_8006CD78(player->field_0xA8.field_0x0, 0x1F)) {
+        if (player->field_0xA8.Test(2)) {
+            if (player->field_0xA8.Test(0x1F)) {
                 switch (player->field_0x238->UnkSlot6()) {
                 case 1:
                 case 3:
@@ -315,11 +315,10 @@ void ChaosControlCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver) {
 void PickupWeaponCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver) {
     boost::shared_ptr<PlayerBase> player = fn_8009CC30(receiver);
     if (player) {
-        if (fn_8006CD78(player->field_0xA8.field_0x0, 2) &&
-            !fn_8006CD78(player->field_0xA8.field_0x0, 3)) {
+        if (player->field_0xA8.Test(2) && !player->field_0xA8.Test(3)) {
             player->field_0x22C->fn_800A7F14(Behavior::InitializeArgsPickupWeapon(m_weapon));
         } else {
-            if (fn_8006CD78(player->field_0xA8.field_0x0, 0x1F)) {
+            if (player->field_0xA8.Test(0x1F)) {
                 player->field_0x238->UnkSlot11();
             }
             boost::shared_ptr<CharInfo> target = m_weapon.lock();
@@ -334,9 +333,8 @@ void PickupWeaponCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver) {
 void CastWeaponCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver) {
     boost::shared_ptr<PlayerBase> player = fn_8009CC30(receiver);
     if (player) {
-        if (fn_8006CD78(player->field_0xA8.field_0x0, 0x1F)) {
-            if (fn_8006CD78(player->field_0xA8.field_0x0, 2) &&
-                !fn_8006CD78(player->field_0xA8.field_0x0, 3)) {
+        if (player->field_0xA8.Test(0x1F)) {
+            if (player->field_0xA8.Test(2) && !player->field_0xA8.Test(3)) {
                 player->field_0x22C->fn_800A7F14(Behavior::InitializeArgsPickupWeapon());
             } else {
                 player->field_0x238->UnkSlot11();
@@ -349,7 +347,7 @@ void CastWeaponCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver) {
 void AddWeaponCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver) {
     boost::shared_ptr<PlayerBase> player = fn_8009CC30(receiver);
     if (player) {
-        if (fn_8006CD78(player->field_0xA8.field_0x0, 0x1F)) {
+        if (player->field_0xA8.Test(0x1F)) {
             if (m_weaponType != player->field_0x238->UnkSlot5()) {
                 player->field_0x238->UnkSlot11();
             }
@@ -646,14 +644,14 @@ void ToSuperCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver) {
     boost::shared_ptr<PlayerBase> player = fn_8009CC30(receiver);
     if (player) {
         if (m_enable != 0) {
-            if (!fn_8006CD78(player->field_0xA8.field_0x0, 0x24)) {
+            if (!player->field_0xA8.Test(0x24)) {
                 fn_800A2B78(player->field_0x23C);
             }
             if (!player->field_0x22C->fn_800A7EEC(0x22)) {
                 player->field_0x22C->fn_800A7F14(Behavior::InitializeArgs(0));
             }
         } else {
-            if (fn_8006CD78(player->field_0xA8.field_0x0, 0x24)) {
+            if (player->field_0xA8.Test(0x24)) {
                 fn_800A2B44(player->field_0x23C);
             }
             if (player->field_0x22C->fn_800A7EEC(0x22)) {
@@ -725,7 +723,7 @@ ResetCommand::~ResetCommand() {}
 void ResetCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver) {
     boost::shared_ptr<PlayerBase> player = fn_8009CC30(receiver);
     if (player) {
-        if (player->field_0x238 != NULL && !fn_8006CD78(player->field_0xA8.field_0x0, 0x33)) {
+        if (player->field_0x238 != NULL && !player->field_0xA8.Test(0x33)) {
             player->field_0x238->UnkSlot12();
         }
         player->fn_80073600();

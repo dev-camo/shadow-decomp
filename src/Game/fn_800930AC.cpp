@@ -121,7 +121,7 @@ void fn_80093BA0(const boost::shared_ptr<Player::PlayerBase> &player, const Vect
 
 void fn_80093AF8(const boost::shared_ptr<Player::PlayerBase> &player, float rate) {
     Vector3 dir;
-    if (fn_8006CD78(player->field_0xA8.field_0x0, 0x1B)) {
+    if (player->field_0xA8.Test(0x1B)) {
         dir = player->field_0xB8;
     } else {
         fn_8040F990(NULL, &dir, player->field_0x18, player->field_0x1C8);
@@ -156,12 +156,12 @@ UnkObject_800938C8::~UnkObject_800938C8() {}
 extern "C" {
 
 void fn_80093728(Vector3 *position, Vector3 *velocity, const Vector3 *acceleration,
-                 const Vector3 &up, const UnkBitFlagArray<3> *flags, float dt) {
-    if (fn_8006CD78(flags->field_0x0, 7) || fn_8006CD78(flags->field_0x0, 9)) {
+                 const Vector3 &up, const UnkPlayerFlags_8007A4D4 *flags, float dt) {
+    if (flags->Test(7) || flags->Test(9)) {
         fn_800938CC(position, velocity, acceleration, lbl_805E4590, dt);
-    } else if (fn_8006CD78(flags->field_0x0, 2)) {
+    } else if (flags->Test(2)) {
         fn_800938CC(position, velocity, acceleration, lbl_805E458C, dt);
-    } else if (fn_8006CD78(flags->field_0x0, 0x1D)) {
+    } else if (flags->Test(0x1D)) {
         fn_800938CC(position, velocity, acceleration, lbl_805E4588, dt);
     } else {
         Vector3 velPerp;
@@ -238,7 +238,7 @@ void fn_8009339C(const boost::shared_ptr<Player::PlayerBase> &player, const Vect
 
 bool fn_8009330C(const boost::shared_ptr<Player::PlayerBase> &player) {
     bool result = false;
-    if (!fn_8006CD78(player->field_0xA8.field_0x0, 0x1B)) {
+    if (!player->field_0xA8.Test(0x1B)) {
         float dot = Dot(player->field_0xE8, player->field_0x1C8);
         if (dot > std::cos(lbl_805E4594 * (lbl_805FAD38 / 180.0f))) {
             result = true;

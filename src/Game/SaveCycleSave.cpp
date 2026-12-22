@@ -300,13 +300,13 @@ bool UnkObject_8035B9FC::fn_8035B014() {
     };
 
     for (u32 i = 0; i < 5; i++) {
-        if (current.field_0x16E0.fn_800BBDD8(settings[i].bit1) !=
-                saved.field_0x16E0.fn_800BBDD8(settings[i].bit1) ||
-            current.field_0x16E0.fn_800BBDD8(settings[i].bit2) !=
-                saved.field_0x16E0.fn_800BBDD8(settings[i].bit2)) {
+        if (current.field_0x16E0.Test(settings[i].bit1) !=
+                saved.field_0x16E0.Test(settings[i].bit1) ||
+            current.field_0x16E0.Test(settings[i].bit2) !=
+                saved.field_0x16E0.Test(settings[i].bit2)) {
             /* One bit set in the first half selects message[0], both select message[1]. */
-            int index = (current.field_0x16E0.fn_800BBDD8(settings[i].bit1) != false) +
-                        (current.field_0x16E0.fn_800BBDD8(settings[i].bit2) != false) - 1;
+            int index = (current.field_0x16E0.Test(settings[i].bit1) != false) +
+                        (current.field_0x16E0.Test(settings[i].bit2) != false) - 1;
 #ifdef SHADOW_MATCHING
             /* When neither bit is set in the first half (only the second half has them), the
              * original reads message[-1], which is the row's bit2 (USA 0x8035B118). */
@@ -318,22 +318,22 @@ bool UnkObject_8035B9FC::fn_8035B014() {
             if (fn_802E58B4(
                     Singleton<UnkManager_80117514, CreateStatic<UnkManager_80117514> >::Instance(),
                     message, 0, 0) == 2) {
-                if (current.field_0x16E0.fn_800BBDD8(settings[i].bit1)) {
-                    saved.field_0x16E0.fn_801E5828(settings[i].bit1);
+                if (current.field_0x16E0.Test(settings[i].bit1)) {
+                    saved.field_0x16E0.Set(settings[i].bit1);
                 }
-                if (current.field_0x16E0.fn_800BBDD8(settings[i].bit2)) {
-                    saved.field_0x16E0.fn_801E5828(settings[i].bit2);
+                if (current.field_0x16E0.Test(settings[i].bit2)) {
+                    saved.field_0x16E0.Set(settings[i].bit2);
                 }
             }
             return true;
         }
     }
 
-    if (current.field_0x16E0.fn_800BBDD8(10) != saved.field_0x16E0.fn_800BBDD8(10)) {
+    if (current.field_0x16E0.Test(10) != saved.field_0x16E0.Test(10)) {
         if (fn_802E58B4(
                 Singleton<UnkManager_80117514, CreateStatic<UnkManager_80117514> >::Instance(),
                 0x44, 0, 0) == 2) {
-            saved.field_0x16E0.fn_801E5828(10);
+            saved.field_0x16E0.Set(10);
         }
         return true;
     }

@@ -46,7 +46,7 @@ ChaosBlast::ChaosBlast(const boost::shared_ptr<PlayerBase> &player)
 ChaosBlast::~ChaosBlast() {}
 
 bool ChaosBlast::fn_802EB530(int, const InitializeArgs &) {
-    if (!fn_8006CD78(m_player->field_0xA8.field_0x0, 0x34)) {
+    if (!m_player->field_0xA8.Test(0x34)) {
         return true;
     }
     m_player->field_0x240->fn_80305CA8(0x1B);

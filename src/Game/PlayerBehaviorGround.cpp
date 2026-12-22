@@ -115,7 +115,7 @@ void Ground::fn_802EB454(int) {
 
 void Ground::Update(float dt) {
     fn_80082CC8();
-    if (fn_8006CD78(m_player->field_0xA8.field_0x0, 0x1F) && m_player->field_0x238->UnkSlot17()) {
+    if (m_player->field_0xA8.Test(0x1F) && m_player->field_0x238->UnkSlot17()) {
         boost::shared_ptr<Weapon::WeaponBase> weapon(m_player->field_0x238->fn_800813B8());
         float weight = 0.0f;
         if (weapon.get() != 0) {
@@ -145,13 +145,13 @@ void Ground::Update(float dt) {
         m_player->field_0xA0.Reset(0);
     }
 
-    if (!fn_8006CD78(m_player->field_0xA8.field_0x0, 0x3C) && speedSq > 150.0f * 150.0f) {
+    if (!m_player->field_0xA8.Test(0x3C) && speedSq > 150.0f * 150.0f) {
         m_player->field_0xA8.Set(0x3B);
     } else {
         m_player->field_0xA8.Reset(0x3B);
     }
 
-    if (!fn_8006CD78(m_player->field_0xA8.field_0x0, 2)) {
+    if (!m_player->field_0xA8.Test(2)) {
         Vector3 edgePos;
         if (fn_80096E20(&edgePos, m_player)) {
             m_player->m_position = edgePos;
@@ -179,7 +179,7 @@ void Ground::Update(float dt) {
 }
 
 void Ground::fn_800831D8(float dt) {
-    if (fn_8006CD78(m_player->field_0xA8.field_0x0, 0x3C)) {
+    if (m_player->field_0xA8.Test(0x3C)) {
         m_state = 1;
         m_subState = 0;
         fn_80082FF4(dt);
@@ -215,7 +215,7 @@ void Ground::fn_800831D8(float dt) {
         return;
     }
 
-    if (!fn_8006CD78(m_player->field_0xA8.field_0x0, 0x1B)) {
+    if (!m_player->field_0xA8.Test(0x1B)) {
         fn_80082C48();
     } else if (inputDir.LengthSquared() < 0.9f * 0.9f) {
         m_accel *= 0.9f;
@@ -262,7 +262,7 @@ void Ground::fn_800831D8(float dt) {
             if (m_accel < nextAccel) {
                 m_accel = nextAccel;
             }
-        } else if (fn_8006CD78(m_player->field_0xA8.field_0x0, 0x3B)) {
+        } else if (m_player->field_0xA8.Test(0x3B)) {
             inputDir = forward * inputDir.Length();
             if (m_accel < nextAccel) {
                 m_accel = nextAccel;
@@ -327,7 +327,7 @@ void Ground::fn_800831D8(float dt) {
         fastRun = true;
     }
 
-    if (fn_8006CD78(m_player->field_0xA8.field_0x0, 0x1E)) {
+    if (m_player->field_0xA8.Test(0x1E)) {
         dashEffect = false;
     }
 
@@ -348,7 +348,7 @@ void Ground::fn_800831D8(float dt) {
 }
 
 void Ground::fn_80082FF4(float dt) {
-    if (!fn_8006CD78(m_player->field_0xA8.field_0x0, 0x3C)) {
+    if (!m_player->field_0xA8.Test(0x3C)) {
         m_state = 0;
         m_subState = 0;
         fn_800831D8(dt);
@@ -381,7 +381,7 @@ void Ground::fn_80082FF4(float dt) {
     }
     m_player->field_0x230->fn_800AA7B8(animRate);
 
-    if (!fn_8006CD78(m_player->field_0xA8.field_0x0, 0x1B) &&
+    if (!m_player->field_0xA8.Test(0x1B) &&
         m_player->field_0x18.LengthSquared() < s_stopSpeed * s_stopSpeed) {
         m_player->field_0x22C->fn_800A7F14(InitializeArgs(0));
     }
@@ -418,10 +418,10 @@ int Ground::fn_80082DF0(const Vector3 &inputDir) {
     if (fn_8007646C(&m_loopPath)) {
         return 0;
     }
-    if (fn_8006CD78(m_player->field_0xA8.field_0x0, 0x2E)) {
+    if (m_player->field_0xA8.Test(0x2E)) {
         return 0;
     }
-    if (!fn_8006CD78(m_player->field_0xA8.field_0x0, 0x1B)) {
+    if (!m_player->field_0xA8.Test(0x1B)) {
         return 0;
     }
     if (m_player->field_0x18.LengthSquared() < 200.0f * 200.0f) {
@@ -450,7 +450,7 @@ void Ground::fn_80082D4C() {
 }
 
 void Ground::fn_80082CC8() {
-    if (fn_8006CD78(m_player->field_0xA8.field_0x0, 0x1E)) {
+    if (m_player->field_0xA8.Test(0x1E)) {
         m_accelMin = 1000.0f;
         m_accelMax = 3000.0f;
     } else {

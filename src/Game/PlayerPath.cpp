@@ -290,7 +290,7 @@ PathImpl::fn_800AC47C(std::list<SonicteamUSA::System::JointPathData> *joints, bo
 SonicteamUSA::System::JointPathData *
 PathImpl::fn_800AC3EC(SonicteamUSA::System::BranchCallBackParam &param) {
     SonicteamUSA::System::JointPathData *chosen;
-    if (fn_8006CD78(m_player->field_0xA8.field_0x0, 0x14)) {
+    if (m_player->field_0xA8.Test(0x14)) {
         chosen = fn_800AC47C(param.joints, false);
     } else {
         chosen = fn_800AC4F4(param.joints);

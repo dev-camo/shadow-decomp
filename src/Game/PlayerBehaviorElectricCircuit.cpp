@@ -104,8 +104,7 @@ void ElectricCircuit::fn_802EB454(int) {
 void ElectricCircuit::fn_80072420(CharCommand *command) {
     switch (command->m_type) {
     case 7:
-        if (!fn_8006CD78(m_player->field_0xA8.field_0x0, 0x17) &&
-            !fn_8006CD78(m_player->field_0xA8.field_0x0, 0x18)) {
+        if (!m_player->field_0xA8.Test(0x17) && !m_player->field_0xA8.Test(0x18)) {
             if (m_player->fn_80079770()) {
                 m_player->field_0x22C->fn_800A7F14(InitializeArgs(0x1F));
             } else {

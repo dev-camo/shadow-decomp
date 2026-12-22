@@ -87,7 +87,7 @@ class UnkStageCameraImpl_801CBB30 {
      * from state 3 (front is called without a check at 0x801CA110, 0x801C9F54 and, while m_slot
      * is active, 0x801CA584); for state 4 from state 3, the front request must not be empty (read
      * at 0x801C9F68). For state 4 otherwise, m_target must not be null (passed to the
-     * UnkCameraModeParams_8000EBB0 constructor at 0x801CA03C and, plus 0x40, to fn_8006CD78 at
+     * UnkCameraModeParams_8000EBB0 constructor at 0x801CA03C; its bit set is tested at
      * 0x801CA04C). For state 2, trigger must not be null (read at 0x801CA360). While m_slot is
      * active, the camera modes compared through UnkSlot0 must be live: m_slot's (read at
      * 0x801CA5C8, 0x801CA6B0, 0x801CA758 and 0x801CA800), m_entry's in state 3 (0x801CA5E0) and,
@@ -150,8 +150,8 @@ class UnkStageCameraImpl_801CBB30 {
      * m_flags) unless it is in state 4 already. Otherwise sets bits 1 and 3 of m_flags while bit
      * 0x3C of the target's bit set is set, bits 1 and 2 while the target's floats at 0x4C and 0x50
      * are not both near 0, and, outside state 4, bit 5 when neither holds any more and m_slot was
-     * not active when the bit-0x3C phase began. m_target must not be null (loaded at 0x801CB45C and
-     * passed, plus 0x40, to fn_8006CD78 at 0x801CB468). */
+     * not active when the bit-0x3C phase began. m_target must not be null (loaded at 0x801CB45C;
+     * its bit set is tested at 0x801CB468). */
     void UpdateFlags();
     /* 0x801CB580: removes request from m_requests. When none is left, tries the triggers for the
      * character and enters state 1 when there is none, or state 0 when the character info is
@@ -272,7 +272,7 @@ void UnkStageCameraImpl_801CBB30::UpdateFlags() {
             m_flags.Set(4);
             SetState(4, 0, 0);
         }
-    } else if (fn_8006CD78(m_target->field_0x40.field_0x0, 0x3C)) {
+    } else if (m_target->field_0x40.Test(0x3C)) {
         m_flags.Set(1);
         m_flags.Set(3);
         if (!m_flags2.Test(0)) {
@@ -532,8 +532,7 @@ void UnkStageCameraImpl_801CBB30::SetState(int state, UnkCameraTrigger_801C8AD0 
             UnkCameraModeParams_8000EBB0 modeParams(
                 *fn_80010244(UnkManager_80009548::Instance(), m_index), m_target->field_0x0,
                 g_unk805F1708, g_unk805EDFA8, 0);
-            UnkCameraParams_8000B31C params(fn_8006CD78(m_target->field_0x40.field_0x0, 2) ? 1.0f
-                                                                                           : 0.2f);
+            UnkCameraParams_8000B31C params(m_target->field_0x40.Test(2) ? 1.0f : 0.2f);
             boost::shared_ptr<CameraMode> mode = fn_8026F6A4(7, &modeParams, m_index);
             m_entry = fn_8026F464(mode, 0x15, 2, &params, 0);
         }

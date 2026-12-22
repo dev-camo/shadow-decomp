@@ -32,10 +32,10 @@ bool JumpDash::fn_802EB530(int, const InitializeArgs &) {
 void JumpDash::fn_802EB4B8(int, const InitializeArgs &) {
     m_player->field_0xA8.Set(5);
     m_player->field_0xA8.Reset(0x32);
-    if (fn_8006CD78(m_player->field_0xA8.field_0x0, 0x25)) {
+    if (m_player->field_0xA8.Test(0x25)) {
         m_player->field_0xA0.Set(7);
         m_player->field_0x230->fn_8006CB7C(0x2C, 5.0f);
-        if (fn_8006CD78(m_player->field_0xA8.field_0x0, 0x1B)) {
+        if (m_player->field_0xA8.Test(0x1B)) {
             fn_80093AF8(m_player, 1.0f);
         }
     } else {
@@ -89,7 +89,7 @@ void JumpDash::Update(float dt) {
     if (m_timer <= 0.0f) {
         m_player->field_0x22C->fn_800A7F14(InitializeArgs(2));
     }
-    if (fn_8006CD78(m_player->field_0xA8.field_0x0, 2)) {
+    if (m_player->field_0xA8.Test(2)) {
         m_player->field_0x22C->fn_800A7F14(InitializeArgs(3));
     }
 }

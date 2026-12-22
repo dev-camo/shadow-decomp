@@ -108,7 +108,7 @@ void ControlVacuum::Update(float dt) {
         break;
     }
 
-    m_weapon->fn_80239D8C(fn_8006CD78(m_owner->m_owner->field_0xA8.field_0x0, 0x3F));
+    m_weapon->fn_80239D8C(m_owner->m_owner->field_0xA8.Test(0x3F));
     if (m_weapon->fn_80239DD4()) {
         m_owner->m_owner->field_0xA8.Set(0x41);
     } else {

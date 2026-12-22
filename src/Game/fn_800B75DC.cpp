@@ -81,11 +81,11 @@ void fn_800B7D48(const boost::shared_ptr<Player::PlayerBase> &player, s32 count)
     if (entryIndex < 0) {
         return;
     }
-    if (fn_8006CD78(player->field_0xA8.field_0x0, 0x20)) {
+    if (player->field_0xA8.Test(0x20)) {
         fn_800A28EC(player->field_0x23C);
         return;
     }
-    if (fn_8006CD78(player->field_0xA8.field_0x0, 0x24)) {
+    if (player->field_0xA8.Test(0x24)) {
         return;
     }
     if (player->field_0x214.Test(1)) {
@@ -117,7 +117,7 @@ void fn_800B7BCC(const boost::shared_ptr<Player::PlayerBase> &player) {
 }
 
 bool fn_800B7B58(const boost::shared_ptr<Player::PlayerBase> &player) {
-    if (fn_8006CD78(player->field_0xA8.field_0x0, 2)) {
+    if (player->field_0xA8.Test(2)) {
         return false;
     }
     return !(Dot(player->field_0x18, player->field_0xE8) >= 0.0f);
@@ -127,7 +127,7 @@ bool fn_800B7AD0(const boost::shared_ptr<CharInfo> &charInfo) {
     boost::shared_ptr<Player::PlayerBase> player =
         boost::dynamic_pointer_cast<Player::PlayerBase>(charInfo);
     if (player.get() != 0) {
-        return fn_8006CD78(player->field_0xA8.field_0x0, 2);
+        return player->field_0xA8.Test(2);
     }
     return false;
 }
@@ -136,7 +136,7 @@ bool fn_800B7A48(const boost::shared_ptr<CharInfo> &charInfo) {
     boost::shared_ptr<Player::PlayerBase> player =
         boost::dynamic_pointer_cast<Player::PlayerBase>(charInfo);
     if (player.get() != 0) {
-        return fn_8006CD78(player->field_0xA8.field_0x0, 6);
+        return player->field_0xA8.Test(6);
     }
     return false;
 }
@@ -145,7 +145,7 @@ bool fn_800B79C0(const boost::shared_ptr<CharInfo> &charInfo) {
     boost::shared_ptr<Player::PlayerBase> player =
         boost::dynamic_pointer_cast<Player::PlayerBase>(charInfo);
     if (player.get() != 0) {
-        return fn_8006CD78(player->field_0xA8.field_0x0, 8);
+        return player->field_0xA8.Test(8);
     }
     return false;
 }
@@ -154,7 +154,7 @@ bool fn_800B7938(const boost::shared_ptr<CharInfo> &charInfo) {
     boost::shared_ptr<Player::PlayerBase> player =
         boost::dynamic_pointer_cast<Player::PlayerBase>(charInfo);
     if (player.get() != 0) {
-        return fn_8006CD78(player->field_0xA8.field_0x0, 0xF);
+        return player->field_0xA8.Test(0xF);
     }
     return false;
 }
@@ -163,7 +163,7 @@ bool fn_800B78B0(const boost::shared_ptr<CharInfo> &charInfo) {
     boost::shared_ptr<Player::PlayerBase> player =
         boost::dynamic_pointer_cast<Player::PlayerBase>(charInfo);
     if (player.get() != 0) {
-        return fn_8006CD78(player->field_0xA8.field_0x0, 0xA);
+        return player->field_0xA8.Test(0xA);
     }
     return false;
 }
@@ -172,7 +172,7 @@ bool fn_800B7828(const boost::shared_ptr<CharInfo> &charInfo) {
     boost::shared_ptr<Player::PlayerBase> player =
         boost::dynamic_pointer_cast<Player::PlayerBase>(charInfo);
     if (player.get() != 0) {
-        return fn_8006CD78(player->field_0xA8.field_0x0, 0x29);
+        return player->field_0xA8.Test(0x29);
     }
     return false;
 }
@@ -181,7 +181,7 @@ bool fn_800B77A0(const boost::shared_ptr<CharInfo> &charInfo) {
     boost::shared_ptr<Player::PlayerBase> player =
         boost::dynamic_pointer_cast<Player::PlayerBase>(charInfo);
     if (player.get() != 0) {
-        return fn_8006CD78(player->field_0xA8.field_0x0, 0x12);
+        return player->field_0xA8.Test(0x12);
     }
     return false;
 }

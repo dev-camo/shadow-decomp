@@ -96,8 +96,7 @@ void UnkBarrierObject_8033E5F8::Update(float dt) {
         }
         /* As in the original, the true branch tests bit 1 and discards the result; bit 1 is never
          * set in this TU. */
-        if (fn_8006CD78(m_player->field_0xA8.field_0x0, 0x22) ||
-            fn_8006CD78(m_player->field_0xA8.field_0x0, 0x23)) {
+        if (m_player->field_0xA8.Test(0x22) || m_player->field_0xA8.Test(0x23)) {
             m_flags.Test(1);
         } else if (m_flags.Test(1)) {
             EndInvincibility();
@@ -135,13 +134,13 @@ void UnkBarrierObject_8033E5F8::HandleItem(Task *parent, int itemKind) {
 }
 
 void UnkBarrierObject_8033E5F8::ClearBarrier() {
-    if (fn_8006CD78(m_player->field_0xA8.field_0x0, 0x20)) {
+    if (m_player->field_0xA8.Test(0x20)) {
         EndBarrier();
     }
 }
 
 void UnkBarrierObject_8033E5F8::ClearBarrierImmediate() {
-    if (fn_8006CD78(m_player->field_0xA8.field_0x0, 0x20)) {
+    if (m_player->field_0xA8.Test(0x20)) {
         EndBarrierImmediate();
     }
 }
@@ -217,8 +216,7 @@ void UnkBarrierObject_8033E5F8::StartInvincibility() {
         }
         m_player->field_0x230->field_0x28[2] = fn_800A2854(m_player->field_0x23C, 1, 0x26D);
 
-        if (!fn_8006CD78(m_player->field_0xA8.field_0x0, 0x22) &&
-            !fn_8006CD78(m_player->field_0xA8.field_0x0, 0x23)) {
+        if (!m_player->field_0xA8.Test(0x22) && !m_player->field_0xA8.Test(0x23)) {
             fn_801D3888(5);
         }
     }

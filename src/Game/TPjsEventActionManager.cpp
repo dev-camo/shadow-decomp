@@ -488,14 +488,6 @@ extern "C" void fn_80173834(float value, int arg2) {
     UnkManagerSingleton_80044254::Instance()->FadeIn(value, arg2);
 }
 
-extern "C" void fn_80174448(UnkBits_801E57B8 *bits, u32 bit) {
-    bits->field_0x0[bit / 32] |= 1U << (bit % 32);
-}
-
-extern "C" bool fn_80174424(const UnkBits_801E57B8 *bits, u32 bit) {
-    return (bits->field_0x0[bit / 32] & (1U << (bit % 32))) != 0;
-}
-
 /* Creates the manager for eventId when obj has a parent task, then records the event's movie as
  * watched, setting field_0x8 when it had not been watched before. */
 extern "C" void fn_8017430C(UnkObject_801723E0 *obj, int eventId) {
@@ -505,12 +497,12 @@ extern "C" void fn_8017430C(UnkObject_801723E0 *obj, int eventId) {
     int bit = fn_8025D280(eventId);
     if (bit != -1) {
         UnkObject_800BB74C *save = UnkObject_800BB74C::Instance();
-        if (fn_80174424(&save->field_0x0.field_0x30.field_0x1724, bit)) {
+        if (save->field_0x0.field_0x30.field_0x1724.Test(bit)) {
             obj->field_0x8 = false;
         } else {
             obj->field_0x8 = true;
         }
-        fn_80174448(&save->field_0x0.field_0x30.field_0x1724, bit);
+        save->field_0x0.field_0x30.field_0x1724.Set(bit);
     }
 }
 

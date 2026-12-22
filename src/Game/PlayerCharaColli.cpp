@@ -85,7 +85,7 @@ static bool FilterCallback(const UnkProbeFilterRecord *record) {
                         if (playerGroup != group && playerGroup != 3) {
                             return false;
                         }
-                        if (fn_8006CD78(param->player->field_0xA8.field_0x0, 8)) {
+                        if (param->player->field_0xA8.Test(8)) {
                             return false;
                         }
                     }
@@ -169,7 +169,7 @@ static bool SweepSphere(Vector3 *outNormal, u32 normalMask, u32 includeMask, u32
                     stopped = true;
                 }
                 if (Dot(hitNormal, player->field_0x18) <= 0.0f) {
-                    if (!fn_8006CD78(player->field_0xA8.field_0x0, 2) &&
+                    if (!player->field_0xA8.Test(2) &&
                         Dot(player->field_0x18, player->field_0xE8) < 0.0f) {
                         float speed = player->field_0x18.Length();
                         if (!fn_8000A950(speed)) {
@@ -487,10 +487,10 @@ extern "C" void fn_8009728C(const boost::shared_ptr<Player::PlayerBase> &player,
     u32 normalMask = 1;
     u32 includeMask = 0x1A93;
     includeMask &= kMask_805F2A08;
-    if (fn_8006CD78(player->field_0xA8.field_0x0, 2)) {
+    if (player->field_0xA8.Test(2)) {
         includeMask |= kMask_805F2A0C;
     }
-    if (fn_8006CD78(player->field_0xA8.field_0x0, 0xD)) {
+    if (player->field_0xA8.Test(0xD)) {
         normalMask = Player::Behavior::lbl_805E4514 | 1;
     }
 
@@ -507,7 +507,7 @@ extern "C" void fn_8009728C(const boost::shared_ptr<Player::PlayerBase> &player,
         groundNormal = player->field_0xF4;
     }
 
-    if (fn_8006CD78(player->field_0xA8.field_0x0, 0xD)) {
+    if (player->field_0xA8.Test(0xD)) {
         Vector3 downOffset;
         downOffset = player->field_0xF4 * -(motion.Length() + 2.37f * player->GetRadius());
         Line seg(pos, pos + downOffset);
@@ -563,7 +563,7 @@ extern "C" void fn_8009728C(const boost::shared_ptr<Player::PlayerBase> &player,
                 }
             }
         }
-        if ((fn_8006CD78(player->field_0xA8.field_0x0, 2) || hit) && canSnap) {
+        if ((player->field_0xA8.Test(2) || hit) && canSnap) {
             Vector3 snapPos(pos);
             Vector3 snapNormal(groundNormal);
             if (SweepSphere(&snapNormal, normalMask, includeMask, 0x40000, player, &snapPos,
@@ -586,11 +586,11 @@ extern "C" void fn_8009728C(const boost::shared_ptr<Player::PlayerBase> &player,
     } else {
         player->field_0xA8.Reset(2);
     }
-    if (fn_8006CD78(player->field_0xA8.field_0x0, 0x36)) {
+    if (player->field_0xA8.Test(0x36)) {
         groundNormal = player->field_0x1C8;
     }
     fn_8009339C(player, &groundNormal);
-    if (!fn_8006CD78(player->field_0xA8.field_0x0, 0x37) && !fn_80096E20(NULL, player)) {
+    if (!player->field_0xA8.Test(0x37) && !fn_80096E20(NULL, player)) {
         fn_80078E00(player.get(), moveRecord);
     }
 }
@@ -636,7 +636,7 @@ extern "C" bool fn_80096E20(Vector3 *outPos, const boost::shared_ptr<Player::Pla
     if (!player->field_0x22C->fn_800A7EEC(1)) {
         return false;
     }
-    if (fn_8006CD78(player->field_0xA8.field_0x0, 0x2E)) {
+    if (player->field_0xA8.Test(0x2E)) {
         return false;
     }
     if (player->field_0xA4.Test(4)) {
@@ -909,7 +909,7 @@ void PlayerCharaColliImpl::fn_80095C24(
     }
     /* Unchecked contract: when flag 0x21 is set, the original dereferences the locked attacker
      * without a null test (USA (GUPE8P) 0x80095E2C-0x80095E30). */
-    if (fn_8006CD78(m_player->field_0xA8.field_0x0, 0x21) && (attacker->field_0x40 & 0x200) != 0) {
+    if (m_player->field_0xA8.Test(0x21) && (attacker->field_0x40 & 0x200) != 0) {
         param.field_0x54 = 8;
         return;
     }

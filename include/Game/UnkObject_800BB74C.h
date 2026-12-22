@@ -3,6 +3,7 @@
 
 #include <dolphin/types.h>
 #include "Game/Singleton.h"
+#include "Game/UnkBitFlags_80014E04.h"
 #include "Game/UnkGameTime_801E45A4.h"
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "layout_check.h"
@@ -38,60 +39,6 @@ struct UnkRecord_801E5684 {
     /* 0x4C */ s32 field_0x4C[5];
 };
 CHECK_SIZEOF(UnkRecord_801E5684, 0x60);
-
-/* A halfword of flag bits (placeholder name; the original class is unknown). */
-class UnkFlags_800BBDD8 {
-  public:
-    /* Clears every bit (0x801E57F8 in the USA release). */
-    UnkFlags_800BBDD8();
-    /* Copies the halfword (0x801E5804). */
-    UnkFlags_800BBDD8 &operator=(const UnkFlags_800BBDD8 &other);
-
-    /* Whether the bit is set (name unknown; 0x800BBDD8 in the USA release, after
-     * folderStoryRoute's constructor). */
-    bool fn_800BBDD8(int bit) const;
-    /* Clears the bit (0x801E5810; the name is unknown). The bit number is not range checked. */
-    void fn_801E5810(int bit);
-    /* Sets the bit and returns *this (0x801E5828; the name is unknown). The bit number is not
-     * range checked. */
-    UnkFlags_800BBDD8 &fn_801E5828(int bit);
-
-    /* 0x0 */ u16 field_0x0;
-};
-CHECK_SIZEOF(UnkFlags_800BBDD8, 0x2);
-
-/* 0x200 flag bits in sixteen words (placeholder name after its constructor; the original class is
- * unknown). */
-class UnkBits_801E5734 {
-  public:
-    /* Clears every word (0x801E5734 in the USA release). */
-    UnkBits_801E5734();
-    /* Copies the sixteen words (0x801E5754). */
-    UnkBits_801E5734 &operator=(const UnkBits_801E5734 &other);
-
-    /* Whether the bit is set (0x801E5774; the name is unknown). The bit number is not range
-     * checked: valid numbers are 0 to 0x1FF. */
-    bool fn_801E5774(u32 bit) const;
-    /* Sets the bit (0x801E5798; the name is unknown), with the same unchecked range. */
-    void fn_801E5798(u32 bit);
-
-    /* 0x00 */ u32 field_0x0[0x10];
-};
-CHECK_SIZEOF(UnkBits_801E5734, 0x40);
-
-/* Eight words that are cleared and copied like those of UnkBits_801E5734 (placeholder name after
- * its constructor; the original class is unknown). The functions of this file only clear and copy
- * them; none tests or sets a bit. */
-class UnkBits_801E57B8 {
-  public:
-    /* Clears every word (0x801E57B8 in the USA release). */
-    UnkBits_801E57B8();
-    /* Copies the eight words (0x801E57D8). */
-    UnkBits_801E57B8 &operator=(const UnkBits_801E57B8 &other);
-
-    /* 0x00 */ u32 field_0x0[8];
-};
-CHECK_SIZEOF(UnkBits_801E57B8, 0x20);
 
 /* The 0x1744-byte object at 0x30 of a UnkObject_801E55E0 (placeholder name after its
  * constructor at 0x801E5614 in the USA release; the original class is unknown).
@@ -129,19 +76,19 @@ struct UnkObject_801E5614 {
      * fn_801E333C (pause text entry 2) store the word at 0x20 of entry 0 of UnkManager_80079808
      * here when the byte at 0x125 of lbl_8057D6A0 is set (meaning unknown). */
     /* 0x0070 */ s32 field_0x70;
-    /* 0x0074 */ UnkFlags_800BBDD8 field_0x74;
+    /* 0x0074 */ UnkBitFlagWord<u16> field_0x74;
     /* 0x0078 */ UnkRecord_801E5684 field_0x78[0x3B];
     /* 0x1698 */ u8 field_0x1698;
     /* 0x1699 */ u8 field_0x1699;
     /* 0x169C */ s32 field_0x169C;
     /* fn_801E515C returns whether the bit of its row number is set here (meaning unknown). */
-    /* 0x16A0 */ UnkBits_801E5734 field_0x16A0;
-    /* 0x16E0 */ UnkFlags_800BBDD8 field_0x16E0;
+    /* 0x16A0 */ UnkBitFlagArray<512> field_0x16A0;
+    /* 0x16E0 */ UnkBitFlagWord<u16> field_0x16E0;
     /* One bit for each of the 55 numbers of the file name table: fn_801E4F70 sets the bit of a
      * BGM or movie file name, and fn_801E4FE0 returns a number's BGM file name only when its bit
      * is set. */
-    /* 0x16E4 */ UnkBits_801E5734 field_0x16E4;
-    /* 0x1724 */ UnkBits_801E57B8 field_0x1724;
+    /* 0x16E4 */ UnkBitFlagArray<512> field_0x16E4;
+    /* 0x1724 */ UnkBitFlagArray<256> field_0x1724;
 };
 CHECK_SIZEOF(UnkObject_801E5614, 0x1744);
 
@@ -240,12 +187,6 @@ int fn_801E5140(int table, int index);
  * bit is set in field_0x0.field_0x30.field_0x16A0; returns false without storing when row is not
  * in 0 to 325. For rows 0 to 325 it requires a live object and room for seven entries. */
 bool fn_801E515C(UnkObject_800BB74C *object, s8 *entries, int row);
-/* Tests bit in a 256-bit UnkBits_801E57B8 bitset without bounds checking (requires bits non-null
- * and bit < 256; behavior from body). */
-bool fn_80174424(const UnkBits_801E57B8 *bits, u32 bit);
-/* Sets bit in a 256-bit UnkBits_801E57B8 bitset without bounds checking (requires bits non-null
- * and bit < 256; behavior from body). */
-void fn_80174448(UnkBits_801E57B8 *bits, u32 bit);
 }
 
 #endif

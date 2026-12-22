@@ -93,7 +93,7 @@ void Charge::OnAction(const Action &action) {
         break;
     case 12:
         StopLevelEffect();
-        m_diablon->field_0x88.Clear(1);
+        m_diablon->field_0x88.Reset(1);
         break;
     }
 }

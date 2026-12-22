@@ -29,7 +29,7 @@ void Idle::fn_80072420(CharCommand *command) {
     switch (command->m_type) {
     case 0x132:
         m_idleCount++;
-        if (m_idleCount >= 5 && !fn_8006CD78(m_player->field_0xA8.field_0x0, 0x1E)) {
+        if (m_idleCount >= 5 && !m_player->field_0xA8.Test(0x1E)) {
             m_idleCount = 0;
             m_player->field_0x230->fn_800AA7B8(-2.0f);
             command->m_flags |= 0x2;
@@ -73,27 +73,26 @@ void Idle::fn_802EB454(int) {
 }
 
 void Idle::Update(float) {
-    if (!fn_8006CD78(m_player->field_0xA8.field_0x0, 0x47)) {
+    if (!m_player->field_0xA8.Test(0x47)) {
         return;
     }
 
     fn_80079720(m_player.get());
     fn_8009728C(m_player, 0);
 
-    if (fn_8009330C(m_player) && !fn_8006CD78(m_player->field_0xA8.field_0x0, 0x1B) &&
-        IsNearZero(m_player->field_0x18) && fn_8006CD78(m_player->field_0xA8.field_0x0, 2)) {
+    if (fn_8009330C(m_player) && !m_player->field_0xA8.Test(0x1B) &&
+        IsNearZero(m_player->field_0x18) && m_player->field_0xA8.Test(2)) {
         m_player->field_0xA8.Set(1);
     } else {
         m_player->field_0xA8.Reset(1);
     }
 
-    if (!fn_8006CD78(m_player->field_0xA8.field_0x0, 2)) {
+    if (!m_player->field_0xA8.Test(2)) {
         m_player->field_0x22C->fn_800A7F14(InitializeArgs(2));
         return;
     }
 
-    if (m_player->field_0x18.LengthSquared() > 25.0f ||
-        fn_8006CD78(m_player->field_0xA8.field_0x0, 0x1B)) {
+    if (m_player->field_0x18.LengthSquared() > 25.0f || m_player->field_0xA8.Test(0x1B)) {
         m_player->field_0x22C->fn_800A7F14(InitializeArgsGround(false));
     }
 }

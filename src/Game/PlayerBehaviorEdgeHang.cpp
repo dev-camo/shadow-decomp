@@ -51,7 +51,7 @@ void EdgeHang::fn_80072420(CharCommand *command) {
 }
 
 bool EdgeHang::fn_802EB530(int, const InitializeArgs &) {
-    if (fn_8006CD78(m_player->field_0xA8.field_0x0, 0x1E)) {
+    if (m_player->field_0xA8.Test(0x1E)) {
         return false;
     }
     if (m_player->field_0x278->field_0x24 != 0 && m_player->field_0x278->field_0x20 < 20.0f) {
@@ -115,7 +115,7 @@ void EdgeHang::fn_8007F52C(float dt) {
         }
         break;
     case 1:
-        if (fn_8006CD78(m_player->field_0xA8.field_0x0, 0x1B)) {
+        if (m_player->field_0xA8.Test(0x1B)) {
             switch (fn_80093C60(m_player, &m_player->field_0xB8)) {
             case 0:
                 m_action = 1;
@@ -177,7 +177,7 @@ void EdgeHang::fn_8007F318(float dt) {
         m_player->field_0x22C->fn_800A7F14(InitializeArgs(2));
         return;
     }
-    if (fn_8006CD78(m_player->field_0xA8.field_0x0, 2)) {
+    if (m_player->field_0xA8.Test(2)) {
         m_player->field_0x22C->fn_800A7F14(InitializeArgs(3));
     }
 }

@@ -45,7 +45,7 @@ void Fall::fn_802EB4B8(int previousId, const InitializeArgs &) {
     case 5:
         m_player->field_0xA0.Set(6);
         m_timer = 0.0f;
-        if (!fn_8006CD78(m_player->field_0xA8.field_0x0, 0x1E)) {
+        if (!m_player->field_0xA8.Test(0x1E)) {
             m_player->field_0xA0.Set(2);
             fn_800806D0();
         }
@@ -79,8 +79,7 @@ void Fall::Update(float dt) {
     if (m_idList.get() == 0 || !fn_80039EDC(m_idList)) {
         m_idList.reset();
         fn_80079720(m_player.get());
-        if (fn_8006CD78(m_player->field_0xA8.field_0x0, 0x1B) &&
-            !fn_8006CD78(m_player->field_0xA8.field_0x0, 0x3C)) {
+        if (m_player->field_0xA8.Test(0x1B) && !m_player->field_0xA8.Test(0x3C)) {
             fn_80093AF8(m_player, 15.0f * dt);
         }
     }
@@ -115,7 +114,7 @@ void Fall::Update(float dt) {
         m_player->field_0x22C->fn_800A7F14(InitializeArgs(3));
         return;
     }
-    if (fn_8006CD78(m_player->field_0xA8.field_0x0, 2)) {
+    if (m_player->field_0xA8.Test(2)) {
         m_player->field_0x22C->fn_800A7F14(InitializeArgs(3));
     }
 }

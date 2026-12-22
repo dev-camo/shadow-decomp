@@ -140,7 +140,7 @@ void WatchJump::Update(float dt) {
             m_npc->fn_801DC980(new EndJumpCommand(4));
             Finish();
         }
-        if (fn_8006CD78(m_npc->field_0xA8.field_0x0, 2)) {
+        if (m_npc->field_0xA8.Test(2)) {
             Finish();
         }
         break;
@@ -366,8 +366,7 @@ void NpcSonicType::fn_8006F238(float) {
     if (m_npc->fn_80073708() && target) {
         UnkPlayerRecord_80078CEC *cur = target->field_0x250->fn_800A82C8(0);
         UnkPlayerRecord_80078CEC *prev = target->field_0x250->fn_800A82C8(1);
-        if (fn_8006CD78(cur->field_0x58.field_0x0, 4) &&
-            !fn_8006CD78(prev->field_0x58.field_0x0, 4)) {
+        if (cur->field_0x58.Test(4) && !prev->field_0x58.Test(4)) {
             float delay;
             switch (m_state) {
             case 2:
@@ -384,7 +383,7 @@ void NpcSonicType::fn_8006F238(float) {
                 new WatchJump(m_npc, target, delay);
             }
         }
-        if (!fn_801E7094(m_target) && fn_8006CD78(target->field_0xA8.field_0x0, 3)) {
+        if (!fn_801E7094(m_target) && target->field_0xA8.Test(3)) {
             m_state = 3;
         }
     }
@@ -487,7 +486,7 @@ void NpcSonicType::fn_8006E984(float) {
                 new AttackJump(&m_attackJump, m_npc, m_target, -1.0f, true);
                 m_state = 1;
             } else if (m_flags.Test(3)) {
-                if (fn_8006CD78(m_npc->field_0xA8.field_0x0, 2)) {
+                if (m_npc->field_0xA8.Test(2)) {
                     if (vertDist >= 20.0f) {
                         m_flags.Reset(3);
                     } else if (horizDist < 30.0f) {
@@ -617,7 +616,7 @@ void NpcSonicType::fn_8006E4B8(float) {
         dir *= dist / 40.0f;
     }
     float minLen = 0.152344f;
-    if (fn_8006CD78(m_npc->field_0xA8.field_0x0, 2)) {
+    if (m_npc->field_0xA8.Test(2)) {
         if (m_flags.Test(2)) {
             minLen = 1.0f;
         } else if (fn_801E7094(m_target)) {
@@ -642,8 +641,7 @@ void NpcSonicType::fn_8006E014(float dt) {
             t = pow(static_cast<double>(t), 0.5);
 
             UnkPlayerRecord_80078CEC *rec = target->field_0x250->fn_800A82C8(0);
-            if (fn_8006CD78(m_npc->field_0xA8.field_0x0, 2) &&
-                fn_8006CD78(rec->field_0x58.field_0x0, 2)) {
+            if (m_npc->field_0xA8.Test(2) && rec->field_0x58.Test(2)) {
                 Vector3 accel(rec->field_0x24 - target->field_0x100);
                 accel *= t;
                 m_npc->fn_801DC980(new AccelerateCommand(accel, 4));
@@ -651,7 +649,7 @@ void NpcSonicType::fn_8006E014(float dt) {
             } else {
                 m_npc->fn_801DC980(new AccelerateInputCommand(rec->field_0x0, 4));
             }
-            if (fn_8006CD78(m_npc->field_0xA8.field_0x0, 2) && !m_npc->field_0xA4.Test(0)) {
+            if (m_npc->field_0xA8.Test(2) && !m_npc->field_0xA4.Test(0)) {
                 Vector3 pull(m_goalPos - m_npc->m_position);
                 fn_8040F990(NULL, &pull, pull, fn_80079698(m_npc.get()));
                 m_npc->fn_801DC980(new AccelerateCommand(pull * 25.0f, 4));

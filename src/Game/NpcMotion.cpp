@@ -33,7 +33,7 @@ bool NpcMotion::fn_801FD4AC() {
     if (m_npcOwner->fn_80073A20()) {
         slot13 = false;
     }
-    if (fn_8006CD78(m_npcOwner->field_0xA8.field_0x0, 0x18)) {
+    if (m_npcOwner->field_0xA8.Test(0x18)) {
         if (++field_0x3EC & 1) {
             slot13 = false;
         }

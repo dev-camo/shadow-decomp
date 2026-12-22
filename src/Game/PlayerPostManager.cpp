@@ -77,8 +77,7 @@ void fn_80297798() {
             info.field_0x24 = fn_800796DC(player.get());
             info.field_0x30 = player->field_0xE8;
             info.field_0x40 = player->field_0xA8;
-            if (!lbl_8057D6A0.field_0xA8.field_0x20 &&
-                !fn_8006CD78(player->field_0xA8.field_0x0, 0x2A)) {
+            if (!lbl_8057D6A0.field_0xA8.field_0x20 && !player->field_0xA8.Test(0x2A)) {
                 /* Matching workaround: operator->() is called explicitly because the original
                  * calls shared_ptr<PlayerBase>::operator-> out of line here (USA (GUPE8P)
                  * 0x80297954); player.get() calls the weak get() instead. Revisit if the

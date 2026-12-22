@@ -428,8 +428,7 @@ void CameraDemo::Update(float dt) {
         }
         break;
     }
-    if (!fn_8006CD78(m_player->field_0xA8.field_0x0, 0x16) &&
-        !fn_8006CD78(m_player->field_0xA8.field_0x0, 0x14)) {
+    if (!m_player->field_0xA8.Test(0x16) && !m_player->field_0xA8.Test(0x14)) {
         Finish();
     }
 }
@@ -814,15 +813,14 @@ void Awake::Update(float) {
     const UnkAwakeParams_804B2904 *params = &s_awakeParams[m_type];
     float speed = *m_player->field_0x60;
     UnkManager_80079808 *manager = UnkManager_80079808::Instance();
-    if (!fn_8006CD78(m_player->field_0xA8.field_0x0, 0x16) &&
-        !fn_8006CD78(m_player->field_0xA8.field_0x0, 0x14) &&
-        !fn_8006CD78(m_player->field_0xA8.field_0x0, 0x15)) {
+    if (!m_player->field_0xA8.Test(0x16) && !m_player->field_0xA8.Test(0x14) &&
+        !m_player->field_0xA8.Test(0x15)) {
         fn_8016F0CC(&manager->field_0x70C, params->field_0x14, -1500.0f * speed);
     }
     if (manager->field_0x70C.field_0x0[params->field_0x14][0] <= 0.0f) {
         m_player->field_0xA8.Reset(params->field_0x0);
     }
-    if (!fn_8006CD78(m_player->field_0xA8.field_0x0, params->field_0x0)) {
+    if (!m_player->field_0xA8.Test(params->field_0x0)) {
         if (m_state < 500) {
             m_state = 500;
         }
@@ -855,9 +853,8 @@ void Awake::Update(float) {
     case 101:
         break;
     case 500:
-        if (!fn_8006CD78(m_player->field_0xA8.field_0x0, 0x16) &&
-            !fn_8006CD78(m_player->field_0xA8.field_0x0, 0x14) &&
-            !fn_8006CD78(m_player->field_0xA8.field_0x0, 0x15)) {
+        if (!m_player->field_0xA8.Test(0x16) && !m_player->field_0xA8.Test(0x14) &&
+            !m_player->field_0xA8.Test(0x15)) {
             m_state++;
         }
         break;
@@ -1003,8 +1000,7 @@ Footmark::~Footmark() {
 
 void Footmark::Update(float) {
     boost::shared_ptr<EffectElement> element = m_effect.lock();
-    if (fn_8006CD78(m_player->field_0xA8.field_0x0, 2) &&
-        fn_8006CD78(m_player->field_0xA8.field_0x0, 3)) {
+    if (m_player->field_0xA8.Test(2) && m_player->field_0xA8.Test(3)) {
         UnkMotionRecord_800AAB74 *right = m_player->field_0x230->fn_800AA760(0xA);
         UnkMotionRecord_800AAB74 *left = m_player->field_0x230->fn_800AA760(8);
         Vector3 position;
@@ -1262,7 +1258,7 @@ void EffectImpl::fn_800A30C8() {
 }
 
 void EffectImpl::fn_800A2FC8(int type) {
-    if (fn_8006CD78(m_player->field_0xA8.field_0x0, 2) && !m_player->fn_80073A20()) {
+    if (m_player->field_0xA8.Test(2) && !m_player->fn_80073A20()) {
         UnkPlayerRecord_800A2FC8 *record = m_player->field_0x278;
         int sound = -1;
         switch (type) {

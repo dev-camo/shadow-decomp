@@ -157,8 +157,7 @@ void ShadowMotion::Update(float dt) {
     field_0x478 = dt;
     fn_800B4754();
     PlayerMotion::Update(field_0x478);
-    if (fn_8006CD78(m_owner->field_0xA8.field_0x0, 0x1E) &&
-        fn_8006CD78(m_owner->field_0xA8.field_0x0, 0x3D)) {
+    if (m_owner->field_0xA8.Test(0x1E) && m_owner->field_0xA8.Test(0x3D)) {
         fn_800B4088();
     } else {
         fn_8006C098(0);
@@ -174,7 +173,7 @@ void ShadowMotion::Update(float dt) {
 }
 
 void ShadowMotion::fn_8006CB7C(int arg0, float arg1) {
-    if (!fn_8006CD78(m_owner->field_0xA8.field_0x0, 0x26) && field_0x42C != arg0) {
+    if (!m_owner->field_0xA8.Test(0x26) && field_0x42C != arg0) {
         field_0x428 = field_0x42C;
         field_0x42C = arg0;
         field_0x430 = arg1;
@@ -390,8 +389,7 @@ void ShadowMotion::fn_800B4804(float dt) {
     }
     fn_800A9E48();
     fn_80079860(m_owner.get());
-    if (!fn_8006CD78(m_owner->field_0xA8.field_0x0, 0x27) &&
-        !fn_8006CD78(m_owner->field_0xA8.field_0x0, 0x28)) {
+    if (!m_owner->field_0xA8.Test(0x27) && !m_owner->field_0xA8.Test(0x28)) {
         fn_803563D0(m_owner->field_0x278, 4.0f);
     }
 }
@@ -403,7 +401,7 @@ void ShadowMotion::fn_800B4754() {
     if (m_owner->fn_80073A20()) {
         slot13 = false;
     }
-    if (fn_8006CD78(m_owner->field_0xA8.field_0x0, 0x18)) {
+    if (m_owner->field_0xA8.Test(0x18)) {
         if (++field_0x3EC & 1) {
             slot13 = false;
         }
@@ -582,7 +580,7 @@ void ShadowMotion::fn_800B3AAC() {
         }
     case 1: {
         int motion = 0x67;
-        if (fn_8006CD78(m_owner->field_0xA8.field_0x0, 0x1F)) {
+        if (m_owner->field_0xA8.Test(0x1F)) {
             switch (m_owner->field_0x238->UnkSlot6()) {
             case 5:
                 motion = 0x69;
@@ -636,7 +634,7 @@ void ShadowMotion::fn_800B38C8() {
         {{0x67, 0x93}, {0x93, 0x88}, {0x88, 0x91}, {0x91, 0x66}},
         {{0x85, 0x87}, {0x87, 0x88}, {0x88, 0x88}, {0x88, 0x88}},
     };
-    int flag = fn_8006CD78(m_owner->field_0xA8.field_0x0, 0x1E) ? 1 : 0;
+    int flag = m_owner->field_0xA8.Test(0x1E) ? 1 : 0;
     float speed = field_0x438;
     int handState;
     int first;
@@ -744,7 +742,7 @@ void ShadowMotion::fn_800B36F8() {
 void ShadowMotion::fn_800B3624() {
     switch (field_0x450) {
     case 0: {
-        if (fn_8006CD78(m_owner->field_0xA8.field_0x0, 0x1E)) {
+        if (m_owner->field_0xA8.Test(0x1E)) {
             field_0x420[0] = field_0x3E0 + 0x7A;
             field_0x420[1] = -1;
         } else {
@@ -1017,7 +1015,7 @@ void ShadowMotion::fn_800B2EA4() {
 void ShadowMotion::fn_800B2E28() {
     switch (field_0x450) {
     case 0: {
-        int motion = fn_8006CD78(m_owner->field_0xA8.field_0x0, 2) ? 0x86 : 0x7C;
+        int motion = m_owner->field_0xA8.Test(2) ? 0x86 : 0x7C;
         field_0x420[0] = motion + (field_0x3E0 - 1);
         field_0x420[1] = -1;
         field_0x450++;
@@ -1128,7 +1126,7 @@ void ShadowMotion::fn_800B2A84() {
         break;
     case 1:
         m_owner->field_0xB4.Reset(3);
-        if (fn_8006CD78(m_owner->field_0xA8.field_0x0, 2)) {
+        if (m_owner->field_0xA8.Test(2)) {
             field_0x420[0] = field_0x3E0 + 0x44;
             field_0x450++;
         }
@@ -1137,7 +1135,7 @@ void ShadowMotion::fn_800B2A84() {
 }
 
 void ShadowMotion::fn_800B2A18() {
-    if (fn_8006CD78(m_owner->field_0xA8.field_0x0, 2)) {
+    if (m_owner->field_0xA8.Test(2)) {
         field_0x420[0] = field_0x3E0 + 0x81;
         field_0x420[1] = -1;
     } else {
@@ -1413,7 +1411,7 @@ static Matrix34 fn_800B1D34(Matrix34 *from, Matrix34 *to, float weight) {
  * by the weight of IK target 1 when status bit 0x1F is set. */
 static void fn_800B1B1C(_stMtnCallbackParam *data) {
     ShadowMotion *motion = static_cast<ShadowMotion *>(data->argument);
-    if (fn_8006CD78(motion->m_owner->field_0xA8.field_0x0, 0x1F)) {
+    if (motion->m_owner->field_0xA8.Test(0x1F)) {
         Matrix34 matrix;
         fn_80016370(&matrix, data->matrix);
         Vector3 position(fn_8040FB08(&matrix));
@@ -1445,7 +1443,7 @@ static void fn_800B1B1C(_stMtnCallbackParam *data) {
  * passes the node's frame to the held object's grab position handler. */
 static void fn_800B1838(_stMtnCallbackParam *data) {
     ShadowMotion *motion = static_cast<ShadowMotion *>(data->argument);
-    if (!fn_8006CD78(motion->m_owner->field_0xA8.field_0x0, 0x1E)) {
+    if (!motion->m_owner->field_0xA8.Test(0x1E)) {
         return;
     }
     if (motion->m_owner->fn_80073604().expired()) {

@@ -78,7 +78,7 @@ void HomingJump::Update(float dt) {
         m_player->field_0x22C->fn_800A7F14(InitializeArgs(2));
         return;
     }
-    if (fn_8006CD78(m_player->field_0xA8.field_0x0, 2)) {
+    if (m_player->field_0xA8.Test(2)) {
         m_player->field_0x22C->fn_800A7F14(InitializeArgs(3));
     }
 }

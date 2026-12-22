@@ -49,9 +49,9 @@ void Move::Enter(s32, const InitializeArgs &) {
 
 /* Precondition: m_diablon must be non-null. */
 void Move::Exit(s32) {
-    m_diablon->field_0x88.Clear(1);
-    m_diablon->field_0x88.Clear(3);
-    m_diablon->field_0x88.Clear(8);
+    m_diablon->field_0x88.Reset(1);
+    m_diablon->field_0x88.Reset(3);
+    m_diablon->field_0x88.Reset(8);
 }
 
 /* Preconditions: m_diablon and m_diablon->m_params must be non-null; Enter() must have initialized

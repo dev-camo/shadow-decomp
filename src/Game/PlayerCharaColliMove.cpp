@@ -36,7 +36,7 @@ void DefaultCallback(CharaColliMoveArgs &args) {
     args.field_0x4->m_rotation.y += args.field_0xC.field_0xC.y - args.field_0x28.field_0xC.y;
 
     boost::shared_ptr<PlayerBase> player = boost::static_pointer_cast<PlayerBase>(args.field_0x4);
-    UnkBitFlagArray<3> savedFlags = player->field_0xA8;
+    UnkPlayerFlags_8007A4D4 savedFlags = player->field_0xA8;
     UnkContainer_80097D98 ignored;
     if (args.field_0x0 != NULL && args.field_0x0->fn_803333E8() &&
         !args.field_0x0->field_0xC.expired()) {

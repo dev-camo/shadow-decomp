@@ -115,8 +115,8 @@ void BossSonicExecuter::fn_80338FF4(CharCommand &command) {
         command.m_flags |= 2;
         break;
     case 7:
-        if (!fn_8006CD78(m_player->field_0xA8.field_0x0, 0x17) &&
-            !fn_8006CD78(m_player->field_0xA8.field_0x0, 0x18) && m_behavior->m_id != 0x1E) {
+        if (!m_player->field_0xA8.Test(0x17) && !m_player->field_0xA8.Test(0x18) &&
+            m_behavior->m_id != 0x1E) {
             if (command.m_type == 7) {
                 DamageCommand &damage = static_cast<DamageCommand &>(command);
                 fn_800A7F14(Behavior::InitializeArgsDamage(damage.field_0x18));

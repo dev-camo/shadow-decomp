@@ -107,9 +107,9 @@ void Super::fn_802EB0C4(float dt) {
     }
 
     Vector3 vectorB8(m_player->field_0xB8);
-    if (!fn_8006CD78(m_player->field_0xA8.field_0x0, 0x1B)) {
+    if (!m_player->field_0xA8.Test(0x1B)) {
         fn_802EB060();
-    } else if (fn_8006CD78(m_player->field_0xA8.field_0x0, 0x3C)) {
+    } else if (m_player->field_0xA8.Test(0x3C)) {
         field_0x24 = 250.0f;
     } else if (m_player->field_0xB8.LengthSquared() < 0.9f * 0.9f) {
         field_0x24 = 250.0f;
@@ -137,7 +137,7 @@ void Super::fn_802EB0C4(float dt) {
     m_player->field_0xA8.Reset(2);
     fn_8009728C(m_player, 0);
 
-    if (fn_8006CD78(m_player->field_0xA8.field_0x0, 0x3C)) {
+    if (m_player->field_0xA8.Test(0x3C)) {
         field_0x28 = 15.0f;
         fn_80093BA0(m_player, fn_80093FC0(m_player), field_0x28 * dt);
     } else {
@@ -151,7 +151,7 @@ void Super::fn_802EB0C4(float dt) {
             field_0x28 = 2.0f * ((speed - 300.0f) / -150.0f) + 2.0f;
         }
 
-        if (fn_8006CD78(m_player->field_0xA8.field_0x0, 0x1B)) {
+        if (m_player->field_0xA8.Test(0x1B)) {
             fn_80093AF8(m_player, field_0x28 * dt);
         }
     }

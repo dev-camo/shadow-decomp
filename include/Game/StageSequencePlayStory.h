@@ -40,7 +40,7 @@ namespace PlayStory {
  *   index in 0..0x3A.
  * - SelectStaffroll requires UnkObject_800BB74C::Instance() non-null and routeId in 0..325 when
  *   field_0x04 != 2. For a normal route (field_0x04 != 2), SelectStaffroll calls
- *   fn_801E5828(ending) on the save data's 16-bit ending-flags word BEFORE testing whether that
+ *   Set(ending) on the save data's 16-bit ending-flags word BEFORE testing whether that
  *   returned word is zero: for any ending in 0..9, this immediately sets the ending bit in save
  *   data (before StartSave later runs and sets it again) and makes the zero check false, so
  *   *outFirstTime is written as 0 rather than 1. When field_0x04 == 2 (Last Story), SelectStaffroll
