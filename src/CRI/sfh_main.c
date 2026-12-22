@@ -1,12 +1,6 @@
 /* CRI Sofdec file header analyser (sfh_main.c): validates the 0x800-byte SofdecStream header and
  * reads the pack/element/feature fields out of it.
- *
- * NonMatching: the seven little-endian 32-bit readers (SFH_AnlyElemSmpHz, SFH_AnlyMaxFrmNum,
- * SFH_AnlyMaxPlyLenVid, SFH_AnlyMaxPlyLenAud, SFH_AnlyPackSiz, SFH_AnlyHdrSiz and
- * SFH_AnlyByteRate) store the byte-swapped word with one `stwbrx`, where the original swaps it
- * with a `rlwinm`/`rlwimi` chain and stores it with a plain `stw`. The readers are 83, 35 and 40
- * words long against the original's 87, 39 and 44; no natural source shape is known that
- * reproduces the original (see SFH_AnlyElemSmpHz). */
+ */
 #include <string.h>
 
 #include "CRI/cri_xpt.h"
@@ -29,18 +23,8 @@ const Char8 SFH_sbver_str[] = "\nCRI SFH/GC Ver.1.19 Build:Feb 28 2005 19:36:31\
 #define SFH_HDR_TOOLSTR_OFS 0x60
 #define SFH_HDR_TOOLSTR_LEN 0x20
 
-#define SFH_HDR_SIZ_OFS 0x80
-#define SFH_HDR_PACKTYPE_OFS 0x84
-#define SFH_HDR_PKETSIZLEN_OFS 0x88
-#define SFH_HDR_PACKSIZ_OFS 0x8C
-#define SFH_HDR_NUMELEM_TOT_OFS 0xB0
-#define SFH_HDR_NUMELEM_AUD_OFS 0xB1
-#define SFH_HDR_NUMELEM_VID_OFS 0xB2
-#define SFH_HDR_NUMELEM_PRV_OFS 0xB3
-#define SFH_HDR_BYTERATE_OFS 0xB4
-#define SFH_HDR_MAXPLYLEN_AUD_OFS 0xB8
-#define SFH_HDR_MAXPLYLEN_VID_OFS 0xBC
-#define SFH_HDR_MAXFRMNUM_OFS 0xC0
+#define SFH_HDR_PACKINF_OFS 0x80
+#define SFH_HDR_STMINF_OFS 0xB0
 #define SFH_HDR_ELEM_OFS 0x180
 #define SFH_HDR_ELEM_NUM 26
 #define SFH_ELEM_SIZE 0x40
@@ -62,6 +46,34 @@ typedef struct SFH_OBJ {
     Sint32 ver;  /* 0x0C */
 } SFH_OBJ;
 CHECK_SIZEOF(SFH_OBJ, 0x10);
+
+/* pack layout record of the header (offset 0x80, record name inferred); the numbers are
+ * little-endian */
+typedef struct {
+    Uint32 hdrsiz;     /* 0x00 */
+    Uint8 packtype;    /* 0x04 */
+    Uint8 unk05[3];    /* 0x05 */
+    Sint16 pketsizlen; /* 0x08 */
+    Uint8 unk0A[2];    /* 0x0A */
+    Uint32 packsiz;    /* 0x0C */
+} SFH_PACKINF;
+CHECK_SIZEOF(SFH_PACKINF, 0x10);
+
+/* stream totals record of the header (offset 0xB0, record name inferred); the numbers are
+ * little-endian. Only the fields that the GameCube build has a reader for: the PlayStation 2
+ * release (SLUS-21261) has two more readers, for the words at 0x14 and 0x18 (0x1BBB30 and
+ * 0x1BBB68), and calls neither. */
+typedef struct {
+    Uint8 numelem_tot;    /* 0x00 */
+    Uint8 numelem_aud;    /* 0x01 */
+    Uint8 numelem_vid;    /* 0x02 */
+    Uint8 numelem_prv;    /* 0x03 */
+    Uint32 byterate;      /* 0x04 */
+    Uint32 maxplylen_aud; /* 0x08 */
+    Uint32 maxplylen_vid; /* 0x0C */
+    Uint32 maxfrmnum;     /* 0x10 */
+} SFH_STMINF;
+CHECK_SIZEOF(SFH_STMINF, 0x14);
 
 /* one stream element record (0x40 bytes); bytes 0x1A..0x1F are read as audio or video fields
  * depending on the stream type: the 16-bit bit rate and the 32-bit sampling rate are
@@ -111,9 +123,25 @@ static Sint32 sfh_init_cont = 0;
 static SFH_OBJINF sfh_objinf;
 static const Char8 *sfhlib_version_dummy;
 
-#define SWAP16(x) ((Uint16)((((x) & 0xFF) << 8) | (((x) >> 8) & 0xFF)))
-#define SWAP32(x)                                                                                  \
-    (((x) << 24) | (((x) << 8) & 0x00FF0000) | (((x) >> 8) & 0x0000FF00) | (((x) >> 24) & 0xFF))
+/* The header is little-endian. The two conversions below split a value into its bytes and join them
+ * in the opposite order; their names are inferred. As a single expression of shifts and masks the
+ * 32-bit one would become a `stwbrx` at its readers, where the original keeps the four rotates and
+ * a plain `stw`. */
+static Uint16 sfh_SwapU16(Uint16 val) {
+    Uint8 b0 = val & 0xFF;
+    Uint8 b1 = val >> 8;
+
+    return (b0 << 8) | b1;
+}
+
+static Uint32 sfh_SwapU32(Uint32 val) {
+    Uint8 b0 = val & 0xFF;
+    Uint8 b1 = (val >> 8) & 0xFF;
+    Uint8 b2 = (val >> 16) & 0xFF;
+    Uint8 b3 = val >> 24;
+
+    return (b0 << 24) | (b1 << 16) | (b2 << 8) | b3;
+}
 
 /* Picture rate code (1..8) -> frame rate x1000 (23976 .. 60000); 0 for unknown. Not an
  * exported symbol of the original (its bytes exist only inlined into SFH_AnlyElemPicRate), so
@@ -484,10 +512,8 @@ Bool SFH_AnlyElemBitRate(SFH sfh, Uint8 id, Sint32 *val) {
     }
     /* The swapped value is converted to Sint16 before widening, so it is sign-extended and the
      * "unknown" test against 0xFFFF below can never succeed. The original compiles the same dead
-     * test (extsh, then cmplwi against 0xFFFF). The high byte is taken with a (Uint8) cast: the
-     * `& 0xFF` mask of SWAP16 changes the object. */
-    rate = (Sint16)(Uint16)(((elem->fld1A.vid.bitrate & 0xFF) << 8) |
-                            (Uint8)(elem->fld1A.vid.bitrate >> 8));
+     * test (extsh, then cmplwi against 0xFFFF). */
+    rate = (Sint16)sfh_SwapU16(elem->fld1A.vid.bitrate);
     if (rate == 0xFFFF) {
         rate = 0;
     }
@@ -512,9 +538,6 @@ Bool SFH_AnlyElemCodecVid(SFH sfh, Uint8 id, Sint32 *val) {
 }
 
 /* Audio element: sampling rate (little-endian 32-bit). */
-/* The original stores the swapped word with `stw` after a `rlwinm`/`rlwimi` chain; the compiler
- * folds this swap and store into `stwbrx` (the note on this unit in configure.py gives the fold
- * condition). */
 Bool SFH_AnlyElemSmpHz(SFH sfh, Uint8 id, Sint32 *val) {
     SFH_ELEM *elem;
 
@@ -526,7 +549,7 @@ Bool SFH_AnlyElemSmpHz(SFH sfh, Uint8 id, Sint32 *val) {
     if (sfh_GetStmType(id) != SFH_STM_AUD) {
         return FALSE;
     }
-    *val = SWAP32(elem->fld1C.aud.smphz);
+    *val = sfh_SwapU32(elem->fld1C.aud.smphz);
     return TRUE;
 }
 
@@ -581,125 +604,163 @@ Bool SFH_AnlyElemCodecAud(SFH sfh, Uint8 id, Sint32 *val) {
     return TRUE;
 }
 
-/* Little-endian 32-bit header field after the handle checks (same residual as
- * SFH_AnlyElemSmpHz). */
-static Bool sfh_GetHdrU32(SFH sfh, Sint32 ofs, Sint32 *val) {
-    Uint8 *hdr = sfh->hdr;
-
-    if (!sfh_IsAnlyOk(sfh)) {
-        return FALSE;
-    }
-    *val = SWAP32(*(Uint32 *)(hdr + ofs));
-    return TRUE;
-}
-
-/* Little-endian 16-bit header field after the handle checks. */
-static Bool sfh_GetHdrS16(SFH sfh, Sint32 ofs, Sint32 *val) {
-    Uint8 *hdr = sfh->hdr;
-
-    if (!sfh_IsAnlyOk(sfh)) {
-        return FALSE;
-    }
-    *val = (Sint16)SWAP16(*(Sint16 *)(hdr + ofs));
-    return TRUE;
-}
-
-/* Byte header field after the handle checks. */
-static Bool sfh_GetHdrU8(SFH sfh, Sint32 ofs, Sint32 *val) {
-    Uint8 *hdr = sfh->hdr;
-
-    if (!sfh_IsAnlyOk(sfh)) {
-        return FALSE;
-    }
-    *val = hdr[ofs];
-    return TRUE;
-}
-
-/* Little-endian 32-bit header field, only for tool versions >= `ver` (same residual as
- * SFH_AnlyElemSmpHz). */
-static Bool sfh_GetHdrU32Ver(SFH sfh, Sint32 ofs, Sint32 ver, Sint32 *val) {
-    Uint8 *hdr = sfh->hdr;
-
-    if (!sfh_IsAnlyOk(sfh)) {
-        return FALSE;
-    }
-    if (sfh->ver < ver) {
-        return FALSE;
-    }
-    *val = SWAP32(*(Uint32 *)(hdr + ofs));
-    return TRUE;
-}
-
 /* Total video frame count (offset 0xC0; what mwPlyGetHdrInf reports as maxfrm). */
 Bool SFH_AnlyMaxFrmNum(SFH sfh, Sint32 *val) {
+    SFH_STMINF *stm;
+
     *val = 0;
-    return sfh_GetHdrU32(sfh, SFH_HDR_MAXFRMNUM_OFS, val);
+    stm = (SFH_STMINF *)(sfh->hdr + SFH_HDR_STMINF_OFS);
+    if (!sfh_IsAnlyOk(sfh)) {
+        return FALSE;
+    }
+    *val = sfh_SwapU32(stm->maxfrmnum);
+    return TRUE;
 }
 
 /* Maximum video packet payload length (0xBC). */
 Bool SFH_AnlyMaxPlyLenVid(SFH sfh, Sint32 *val) {
+    SFH_STMINF *stm;
+
     *val = 0;
-    return sfh_GetHdrU32(sfh, SFH_HDR_MAXPLYLEN_VID_OFS, val);
+    stm = (SFH_STMINF *)(sfh->hdr + SFH_HDR_STMINF_OFS);
+    if (!sfh_IsAnlyOk(sfh)) {
+        return FALSE;
+    }
+    *val = sfh_SwapU32(stm->maxplylen_vid);
+    return TRUE;
 }
 
 /* Maximum audio packet payload length (0xB8). */
 Bool SFH_AnlyMaxPlyLenAud(SFH sfh, Sint32 *val) {
+    SFH_STMINF *stm;
+
     *val = 0;
-    return sfh_GetHdrU32(sfh, SFH_HDR_MAXPLYLEN_AUD_OFS, val);
+    stm = (SFH_STMINF *)(sfh->hdr + SFH_HDR_STMINF_OFS);
+    if (!sfh_IsAnlyOk(sfh)) {
+        return FALSE;
+    }
+    *val = sfh_SwapU32(stm->maxplylen_aud);
+    return TRUE;
 }
 
-/* Byte rate (0xB4; versions before 1.10 report it negative). */
+/* Byte rate (0xB4); fails for tool versions before 1.10. */
 Bool SFH_AnlyByteRate(SFH sfh, Sint32 *val) {
+    SFH_STMINF *stm;
+
     *val = 0;
-    return sfh_GetHdrU32Ver(sfh, SFH_HDR_BYTERATE_OFS, SFH_VER_110, val);
+    stm = (SFH_STMINF *)(sfh->hdr + SFH_HDR_STMINF_OFS);
+    if (!sfh_IsAnlyOk(sfh)) {
+        return FALSE;
+    }
+    if (sfh->ver < SFH_VER_110) {
+        return FALSE;
+    }
+    *val = sfh_SwapU32(stm->byterate);
+    return TRUE;
 }
 
 /* Number of private elements (0xB3). */
 Bool SFH_AnlyNumElemPrv(SFH sfh, Sint32 *val) {
+    SFH_STMINF *stm;
+
     *val = 0;
-    return sfh_GetHdrU8(sfh, SFH_HDR_NUMELEM_PRV_OFS, val);
+    stm = (SFH_STMINF *)(sfh->hdr + SFH_HDR_STMINF_OFS);
+    if (!sfh_IsAnlyOk(sfh)) {
+        return FALSE;
+    }
+    *val = stm->numelem_prv;
+    return TRUE;
 }
 
 /* Number of video elements (0xB2). */
 Bool SFH_AnlyNumElemVid(SFH sfh, Sint32 *val) {
+    SFH_STMINF *stm;
+
     *val = 0;
-    return sfh_GetHdrU8(sfh, SFH_HDR_NUMELEM_VID_OFS, val);
+    stm = (SFH_STMINF *)(sfh->hdr + SFH_HDR_STMINF_OFS);
+    if (!sfh_IsAnlyOk(sfh)) {
+        return FALSE;
+    }
+    *val = stm->numelem_vid;
+    return TRUE;
 }
 
 /* Number of audio elements (0xB1). */
 Bool SFH_AnlyNumElemAud(SFH sfh, Sint32 *val) {
+    SFH_STMINF *stm;
+
     *val = 0;
-    return sfh_GetHdrU8(sfh, SFH_HDR_NUMELEM_AUD_OFS, val);
+    stm = (SFH_STMINF *)(sfh->hdr + SFH_HDR_STMINF_OFS);
+    if (!sfh_IsAnlyOk(sfh)) {
+        return FALSE;
+    }
+    *val = stm->numelem_aud;
+    return TRUE;
 }
 
 /* Total element count (0xB0). */
 Bool SFH_AnlyNumElemTot(SFH sfh, Sint32 *val) {
+    SFH_STMINF *stm;
+
     *val = 0;
-    return sfh_GetHdrU8(sfh, SFH_HDR_NUMELEM_TOT_OFS, val);
+    stm = (SFH_STMINF *)(sfh->hdr + SFH_HDR_STMINF_OFS);
+    if (!sfh_IsAnlyOk(sfh)) {
+        return FALSE;
+    }
+    *val = stm->numelem_tot;
+    return TRUE;
 }
 
 /* Pack size (0x8C; 0x800 for GameCube movies). */
 Bool SFH_AnlyPackSiz(SFH sfh, Sint32 *val) {
+    SFH_PACKINF *pack;
+
     *val = 0;
-    return sfh_GetHdrU32(sfh, SFH_HDR_PACKSIZ_OFS, val);
+    pack = (SFH_PACKINF *)(sfh->hdr + SFH_HDR_PACKINF_OFS);
+    if (!sfh_IsAnlyOk(sfh)) {
+        return FALSE;
+    }
+    *val = sfh_SwapU32(pack->packsiz);
+    return TRUE;
 }
 
 /* Packet size field length (0x88). */
 Bool SFH_AnlyPketSizLen(SFH sfh, Sint32 *val) {
+    SFH_PACKINF *pack;
+
     *val = 0;
-    return sfh_GetHdrS16(sfh, SFH_HDR_PKETSIZLEN_OFS, val);
+    pack = (SFH_PACKINF *)(sfh->hdr + SFH_HDR_PACKINF_OFS);
+    if (!sfh_IsAnlyOk(sfh)) {
+        return FALSE;
+    }
+    *val = (Sint16)sfh_SwapU16(pack->pketsizlen);
+    return TRUE;
 }
 
 /* Pack type (0x84). */
 Bool SFH_AnlyPackType(SFH sfh, Sint32 *val) {
+    SFH_PACKINF *pack;
+
     *val = -1;
-    return sfh_GetHdrU8(sfh, SFH_HDR_PACKTYPE_OFS, val);
+    pack = (SFH_PACKINF *)(sfh->hdr + SFH_HDR_PACKINF_OFS);
+    if (!sfh_IsAnlyOk(sfh)) {
+        return FALSE;
+    }
+    *val = pack->packtype;
+    return TRUE;
 }
 
 /* Header size (0x80). */
 Bool SFH_AnlyHdrSiz(SFH sfh, Sint32 *val) {
+    SFH_PACKINF *pack;
+
     *val = 0;
-    return sfh_GetHdrU32(sfh, SFH_HDR_SIZ_OFS, val);
+    pack = (SFH_PACKINF *)(sfh->hdr + SFH_HDR_PACKINF_OFS);
+    if (!sfh_IsAnlyOk(sfh)) {
+        return FALSE;
+    }
+    *val = sfh_SwapU32(pack->hdrsiz);
+    return TRUE;
 }
 
 /* Muxer tool version: the larger of the binary version bytes (0x38/0x39) and the "Ver.M.m" parsed
