@@ -16,10 +16,9 @@ RwInt32 lbl_805F1538;
 #define FONTCHARINDEX(index, font, code)                                                           \
     do {                                                                                           \
         if ((code) >= rt2dFONTMAPSIZE) {                                                           \
-            RwInt32 offset_ = (code) - (font)->extMapOffset;                                       \
-                                                                                                   \
-            if (offset_ >= 0 && offset_ < (font)->extMapSize) {                                    \
-                (index) = (font)->extMap[offset_];                                                 \
+            (index) = (code) - (font)->extMapOffset;                                               \
+            if ((index) >= 0 && (index) < (font)->extMapSize) {                                    \
+                (index) = (font)->extMap[index];                                                   \
             } else {                                                                               \
                 (index) = -1;                                                                      \
             }                                                                                      \
@@ -1107,21 +1106,22 @@ RwReal fn_80473584(Rt2dFont *font, const RwChar *string, RwReal height) {
     RwUInt8 lowMask;
     const RwUInt8 *p;
     RwInt32 charSize;
-    RwInt32 lowShift;
+    RwInt32 index;
     RwInt32 lowIndex;
     RwInt32 highShift;
+    RwInt32 lowShift;
     RwInt32 code;
 
     FONTCHARSETUP(font);
     p = (const RwUInt8 *)string;
     for (code = FONTCHARCODE(p); code > 0; code = FONTCHARCODE(p)) {
-        RwInt32 index;
-
         FONTCHARINDEX(index, font, code);
 
         p += charSize;
         if (index >= 0) {
-            width += charRects[index].width + font->intergap;
+            rt2dCharRect *charRect = &charRects[index];
+
+            width += charRect->width + font->intergap;
         }
     }
     return width * height;
