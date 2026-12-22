@@ -139,7 +139,7 @@ void CameraModeSetCamEdit::fn_801C562C() {
     float turnX = UnkObjectSingleton_80051734::Instance()->field_0x28[0].field_0x1C.y;
     Vector2 turn(turnY, turnX);
 
-    if (fn_8040CCEC(&turn) > 0.25f ||
+    if (turn.Length() > 0.25f ||
         (UnkObjectSingleton_80051734::Instance()->field_0x28[0].flags & 0x10) == 0x10) {
         orbit = 1;
     }

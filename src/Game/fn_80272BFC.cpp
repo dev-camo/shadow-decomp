@@ -101,7 +101,7 @@ void fn_80272DB0(Vector2 *out, int screen) {
         out->x *= s_aspectScale.x;
         out->y *= s_aspectScale.y;
         if (screen != 0) {
-            *out = fn_80033934(*out, 1.25f);
+            *out = *out * 1.25f;
         }
     } else {
         *out = Vector2(1.0f, 1.0f);

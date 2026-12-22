@@ -22,7 +22,6 @@
 #include "Game/fn_8000AD08_near_equal.h"
 #include "Game/fn_8004962C.h"
 #include "Game/fn_801C7A20.h"
-#include "Game/fn_8040CBF8.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/UnkManager_80074194.h"
 #include "boost/scoped_ptr.hpp"
@@ -492,7 +491,7 @@ void UnkGeneralState_801C4594::fn_801C36FC(Vector3 *start, float dt) {
             along < s_unk805EF8C0) {
             fn_801C49E8(start, &field_0xE8, &field_0x18->field_0x30, acrossDelta, alongDelta);
         } else {
-            fn_8040CC5C(&field_0x138);
+            field_0x138.Clear();
         }
     }
     if (!fn_8000B044(field_0x134)) {
@@ -761,35 +760,31 @@ void UnkGeneralState_801C4594::fn_801C282C(float dt) {
     field_0xA8 = field_0x74;
 }
 
-Vector2 operator-(const Vector2 &left, const Vector2 &right) {
-    return fn_8040CBF8(&left, &right);
-}
-
 void UnkGeneralState_801C4594::fn_801C2510(float dt) {
     float speed = field_0x18->field_0xC.Length();
 
     if (field_0xF4 < s_unk805EF8B0) {
-        fn_8040CC5C(&field_0x118);
-        fn_8040CC5C(&field_0x120);
+        field_0x118.Clear();
+        field_0x120.Clear();
     } else {
         if (field_0xF4 < s_unk805EF8B8) {
-            field_0x118 = fn_80033934(s_unk805EF898, (field_0xF4 - s_unk805EF8B0) /
-                                                         (s_unk805EF8B8 - s_unk805EF8B0));
+            field_0x118 =
+                s_unk805EF898 * ((field_0xF4 - s_unk805EF8B0) / (s_unk805EF8B8 - s_unk805EF8B0));
         } else if (speed < s_unk805EF8A8 || !fn_8006CD78(field_0x18->field_0x40.field_0x0, 2)) {
             field_0x118 = s_unk805EF898;
         } else if (speed < s_unk805EF8AC) {
-            field_0x118 = fn_80033934(s_unk805EF898, 1.0f - (speed - s_unk805EF8A8) /
-                                                                (s_unk805EF8AC - s_unk805EF8A8));
+            field_0x118 =
+                s_unk805EF898 * (1.0f - (speed - s_unk805EF8A8) / (s_unk805EF8AC - s_unk805EF8A8));
         } else {
-            fn_8040CC5C(&field_0x118);
+            field_0x118.Clear();
         }
 
         Vector2 step(field_0x118 - field_0x120);
-        Vector2 maxStep(fn_80033934(s_unk805EF8A0, dt));
+        Vector2 maxStep(s_unk805EF8A0 * dt);
 
         step.x = Clamp(step.x, -maxStep.x, maxStep.x);
         step.y = Clamp(step.y, -maxStep.y, maxStep.y);
-        fn_8040CD3C(&field_0x120, &step);
+        field_0x120 += step;
     }
     if (field_0xE0.Test(1) && field_0x130 < 0.0f) {
         Vector3 view(fn_8000F57C(&field_0x74, &field_0xE8,
@@ -821,13 +816,13 @@ void UnkGeneralState_801C4594::fn_801C21D8(float) {
 
     if (fn_8000B044(field_0x120.x) && fn_8000B044(field_0x120.y)) {
         fn_8000A5D4(&field_0x74, &field_0x74.m_start, &field_0xE8);
-        fn_8040CC5C(&limited);
+        limited.Clear();
     } else {
         RwCamera *camera = UnkSingleton_8000DCC0::Instance()->field_0x0;
 
         if (-view.z < camera->nearPlane) {
             fn_8000A5D4(&field_0x74, &field_0x74.m_start, &field_0xE8);
-            fn_8040CC5C(&limited);
+            limited.Clear();
         } else {
             const Vector2 &fov = field_0x74.fn_801C2508();
             float fovX = fov.x;
