@@ -88,25 +88,17 @@ Rt2dFont *fn_80470AC4(Rt2dFont *font, const RwChar *string, RwReal height, RwV2d
     return font;
 }
 
-/* Sets a vertex's colour from the brush: interpolated along an edge, or uniform.
- *
- * Matching workaround: the uniform colour is read into byte locals before it is stored. Storing
- * each component straight from the brush makes fn_80470C54 differ in 191 words instead of 183.
- * Revisit when the original form of the colour copy is found. */
+/* Sets a vertex's colour from the brush: interpolated along an edge, or uniform. The uniform
+ * colour is read through a pointer to const: through a plain pointer the compiler swaps the
+ * registers of green and alpha (r6 and r3 at USA (GUPE8P) 0x80470F64). */
 #define BRUSHVERTEXCOLOR(vertex, edge, dedge, t)                                                   \
     do {                                                                                           \
         if (brush->flag & FIELDRGBA) {                                                             \
-            RT2DEDGECOLOR(vertex, brush->edge.col, brush->dedge.col, t);                           \
+            RT2DEDGECOLORTO(vertex, brush->edge.col, brush->dedge.col, t, col);                    \
         } else {                                                                                   \
-            RwUInt8 red_ = brush->colorCache.red;                                                  \
-            RwUInt8 green_ = brush->colorCache.green;                                              \
-            RwUInt8 blue_ = brush->colorCache.blue;                                                \
-            RwUInt8 alpha_ = brush->colorCache.alpha;                                              \
+            const RwRGBA *color_ = &brush->colorCache;                                             \
                                                                                                    \
-            (vertex)->r = red_;                                                                    \
-            (vertex)->g = green_;                                                                  \
-            (vertex)->b = blue_;                                                                   \
-            (vertex)->a = alpha_;                                                                  \
+            RwIm3DVertexSetRGBA(vertex, color_->red, color_->green, color_->blue, color_->alpha);  \
         }                                                                                          \
     } while (0)
 
@@ -116,7 +108,7 @@ Rt2dFont *fn_80470AC4(Rt2dFont *font, const RwChar *string, RwReal height, RwV2d
         if (numIndices != 0 &&                                                                     \
             fn_8049A82C(lbl_805E1950.vertexBuffer, vertex - lbl_805E1950.vertexBuffer, ltm,        \
                         rwIM3D_VERTEXUV | rwIM3D_NOCLIP) != NULL) {                                \
-            fn_8049A95C(rwPRIMTYPETRILIST, indices, numIndices);                                   \
+            fn_8049A95C(rwPRIMTYPETRILIST, lbl_805E1950.fontIndices, numIndices);                  \
             fn_8049A90C();                                                                         \
         }                                                                                          \
     } while (0)
@@ -125,26 +117,29 @@ Rt2dFont *fn_80470AC4(Rt2dFont *font, const RwChar *string, RwReal height, RwV2d
  * the same, coloured across the string by the brush */
 Rt2dFont *fn_80470C54(Rt2dFont *font, const RwChar *string, RwReal height, RwV2d *anchor,
                       Rt2dBrush *brush) {
+    RwReal t;
+    RwReal x;
+    RwReal y;
+    RwReal invWidth;
     RwReal layerDepth = lbl_805E1950.layerDepth;
+    RwRGBAReal col;
+    RwIm3DVertex *vertex;
+    RwTexture *texture;
+    RwInt32 numIndices;
+    RwInt32 charSize;
+    RwUInt8 lowMask;
+    RwInt32 lowIndex;
+    RwInt32 highShift;
+    RwInt32 lowShift;
+    rt2dCharRect *charRects;
+    const RwUInt8 *text;
+    RwMatrix *ltm;
+    RwInt32 code;
 
     if (font != NULL) {
-        rt2dCharRect *charRects = fn_8047DFAC(font->charRects);
-        RwInt32 charSize;
-        RwUInt8 lowMask;
-        RwInt32 lowIndex;
-        RwInt32 highShift;
-        RwInt32 lowShift;
-        RwMatrix *ltm;
-        RwReal x;
-        RwReal t;
-        RwReal invWidth;
-        RwIm3DVertex *vertex;
-        RwImVertexIndex *indices;
-        RwTexture *texture;
-        RwInt32 numIndices;
-        RwInt32 code;
-
+        charRects = fn_8047DFAC(font->charRects);
         FONTCHARSETUP(font);
+        text = (const RwUInt8 *)string;
 
         fn_804747A0();
         fn_80474964(anchor->x, anchor->y);
@@ -154,19 +149,18 @@ Rt2dFont *fn_80470C54(Rt2dFont *font, const RwChar *string, RwReal height, RwV2d
 
         invWidth = 1.0f / fn_80473584(font, string, 1.0f);
         t = 0.0f;
+        x = 0.0f;
+        y = 0.0f;
         vertex = lbl_805E1950.vertexBuffer;
-        x = t;
-        indices = lbl_805E1950.fontIndices;
         texture = NULL;
         numIndices = 0;
 
-        for (code = FONTCHARCODE((const RwUInt8 *)string); code > 0;
-             code = FONTCHARCODE((const RwUInt8 *)string)) {
+        for (code = FONTCHARCODE(text); code > 0; code = FONTCHARCODE(text)) {
             RwInt32 index;
 
             FONTCHARINDEX(index, font, code);
 
-            string += charSize;
+            text += charSize;
             if (index >= 0) {
                 rt2dCharRect *charRect = &charRects[index];
 
@@ -185,35 +179,30 @@ Rt2dFont *fn_80470C54(Rt2dFont *font, const RwChar *string, RwReal height, RwV2d
                     }
                 }
 
-                vertex[0].x = x;
-                vertex[0].y = 0.0f;
-                vertex[0].z = layerDepth;
-                vertex[0].u = charRect->uvTopLeft.x;
-                vertex[0].v = charRect->uvBottomRight.y;
-                BRUSHVERTEXCOLOR(&vertex[0], bottom, dbottom, t * invWidth);
+                RwIm3DVertexSetPos(vertex, x, y, layerDepth);
+                vertex->u = charRect->uvTopLeft.x;
+                vertex->v = charRect->uvBottomRight.y;
+                BRUSHVERTEXCOLOR(vertex, bottom, dbottom, t * invWidth);
+                vertex++;
 
-                vertex[1].x = x;
-                vertex[1].y = 1.0f;
-                vertex[1].z = layerDepth;
-                vertex[1].u = charRect->uvTopLeft.x;
-                vertex[1].v = charRect->uvTopLeft.y;
-                BRUSHVERTEXCOLOR(&vertex[1], top, dtop, t * invWidth);
+                RwIm3DVertexSetPos(vertex, x, y + 1.0f, layerDepth);
+                vertex->u = charRect->uvTopLeft.x;
+                vertex->v = charRect->uvTopLeft.y;
+                BRUSHVERTEXCOLOR(vertex, top, dtop, t * invWidth);
+                vertex++;
 
-                vertex[2].x = x + charRect->width;
-                vertex[2].y = 0.0f;
-                vertex[2].z = layerDepth;
-                vertex[2].u = charRect->uvBottomRight.x;
-                vertex[2].v = charRect->uvBottomRight.y;
-                BRUSHVERTEXCOLOR(&vertex[2], bottom, dbottom, invWidth * (t + charRect->width));
+                RwIm3DVertexSetPos(vertex, x + charRect->width, y, layerDepth);
+                vertex->u = charRect->uvBottomRight.x;
+                vertex->v = charRect->uvBottomRight.y;
+                BRUSHVERTEXCOLOR(vertex, bottom, dbottom, (t + charRect->width) * invWidth);
+                vertex++;
 
-                vertex[3].x = x + charRect->width;
-                vertex[3].y = 1.0f;
-                vertex[3].z = layerDepth;
-                vertex[3].u = charRect->uvBottomRight.x;
-                vertex[3].v = charRect->uvTopLeft.y;
-                BRUSHVERTEXCOLOR(&vertex[3], top, dtop, invWidth * (t + charRect->width));
+                RwIm3DVertexSetPos(vertex, x + charRect->width, y + 1.0f, layerDepth);
+                vertex->u = charRect->uvBottomRight.x;
+                vertex->v = charRect->uvTopLeft.y;
+                BRUSHVERTEXCOLOR(vertex, top, dtop, (t + charRect->width) * invWidth);
+                vertex++;
 
-                vertex += 4;
                 numIndices += 6;
                 x += charRect->width + font->intergap;
                 t += charRect->width + font->intergap;
