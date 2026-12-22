@@ -48,7 +48,7 @@ bool fn_801C7A20(CameraMode *mode, const Vector3 *first, const Vector3 *second, 
         return false;
     }
 
-    Vector3 *hitPos = fn_8001E9BC(hit.get()->hit);
+    const Vector3 *hitPos = &hit.get()->hit->GetPoint();
     float totalDist = offset.Length();
     Vector3 nearPos = -dir * margin + *hitPos;
     float nearDist = (nearPos - *first).Length();
@@ -63,7 +63,7 @@ bool fn_801C7A20(CameraMode *mode, const Vector3 *first, const Vector3 *second, 
     {
         boost::shared_ptr<CollisionResult> secondHit(fn_801C7C70(&nearPos, &newStart));
         if (secondHit.get() != 0) {
-            newStart = *fn_8001E9BC(secondHit.get()->hit);
+            newStart = secondHit.get()->hit->GetPoint();
         }
     }
     fn_8000A5D4(&mode->m_points, &newStart, &mode->m_points.m_end);
@@ -95,8 +95,8 @@ bool fn_801C72B8(const Vector3 *from, const Vector3 *to, Vector3 *outPos, float 
         if (list) {
             UnkProbeIterator_80027374 firstIt(list->fn_8001EE04());
             UnkProbeHit_8001E9BC *firstHit = firstIt.node->hit;
-            Vector3 firstPos = *fn_8001E9BC(firstHit);
-            Vector3 *firstNormal = fn_800266D4(firstHit);
+            Vector3 firstPos = firstHit->GetPoint();
+            const Vector3 *firstNormal = &firstHit->GetNormal();
             Vector3 backDir = *from - *to;
             float moveLen = backDir.Length();
             backDir.Normalize();
@@ -108,12 +108,12 @@ bool fn_801C72B8(const Vector3 *from, const Vector3 *to, Vector3 *outPos, float 
             Vector3 pushSum(0.0f, 0.0f, 0.0f);
             float pushCount = 0.0f;
             for (UnkProbeIterator_80027374 it(list->fn_8001EE04()); it != list->fn_8001EDEC();
-                 fn_80027374(&it, 0)) {
+                 it++) {
                 UnkProbeHit_8001E9BC *hit = it.node->hit;
-                Vector3 normal = *fn_800266D4(hit);
+                Vector3 normal = hit->GetNormal();
                 pos += normal * 0.0002f;
-                if (fn_80099080(hit) == 1) {
-                    Vector3 rel = pos - *fn_8001E9BC(hit);
+                if (hit->fn_80099080() == 1) {
+                    Vector3 rel = pos - hit->GetPoint();
                     float dist = Dot(rel, normal);
                     if (dist >= 0.0f && rel.LengthSquared() < radius * radius) {
                         Vector3 push = normal * (radius - dist);
@@ -133,7 +133,7 @@ bool fn_801C72B8(const Vector3 *from, const Vector3 *to, Vector3 *outPos, float 
                 fn_80021E24(ProbeWorldSingleton::Instance(), &seg, 3, 13, fn_801C7D20, 0));
             if (slideHit.get() != 0) {
                 UnkProbeHit_8001E9BC *hit = slideHit.get()->hit;
-                *outPos = *fn_8001E9BC(hit) - slideDir * sphere.m_radius;
+                *outPos = hit->GetPoint() - slideDir * sphere.m_radius;
             } else {
                 *outPos = dest;
             }

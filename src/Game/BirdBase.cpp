@@ -115,8 +115,8 @@ void BirdBase::fn_801B6348(const UnkProbeIterator_80027374 &hit) {
     UnkProbeHit_8001E9BC *probeHit;
     UnkWorld_80021B08 *world = WorldSingleton::Instance();
     probeHit = hit.node->hit;
-    Vector3 normal(*fn_800266D4(probeHit));
-    Vector3 point(*fn_8001E9BC(probeHit));
+    Vector3 normal(probeHit->GetNormal());
+    Vector3 point(probeHit->GetPoint());
 
     if (field_0x10C.get() != 0 && fn_800C3ED4(world, hit.node)) {
         /* The payload is the hit's normal, which fn_802CAB54 and fn_802CAAF8 read from
@@ -723,8 +723,8 @@ void BirdBase::fn_802C977C() {
         CollisionResultList *hits = probe->GetHits();
         if (hits != 0) {
             for (UnkProbeIterator_80027374 iterator = hits->fn_8001EE04();
-                 iterator != hits->fn_8001EDEC(); fn_80027374(&iterator, 0)) {
-                boost::weak_ptr<CharaColliBase> target = fn_800587A0(&iterator.node->target);
+                 iterator != hits->fn_8001EDEC(); iterator++) {
+                boost::weak_ptr<CharaColliBase> target = iterator.node->GetTarget();
                 boost::shared_ptr<CharInfo> charInfo = fn_800C4568(world, target).lock();
                 if (charInfo) {
                     /* Character type 0x74 (meaning unknown) blocks the steering input. */

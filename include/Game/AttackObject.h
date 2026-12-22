@@ -88,8 +88,8 @@ class AttackObject {
      * fn_80190FCC. */
     virtual void fn_80198E80(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* Tests the segment from field_0x10 to m_position (fn_80021E24 with 1 and 6). When it meets
-     * something, returns fn_80190FF8 for the nearest hit and fn_80026588 of its node and deletes
-     * the node; otherwise returns 0. The int result is inferred. */
+     * something, returns fn_80190FF8 for the nearest hit and its node's range flags and deletes the
+     * node; otherwise returns 0. The int result is inferred. */
     virtual int fn_80198DD8();
     /* Adds the float at 0x20 of lbl_8057D6A0 to the timer and calls fn_80198D58 once the timer is
      * greater than m_params.field_0x0. The empty parameter list is inferred. */

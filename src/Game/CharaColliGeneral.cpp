@@ -165,10 +165,10 @@ RangeBase *CharaColliGeneral::UnkSlot22(const Line *segment, UnkProbeHitPart_800
             }
         }
         if (range->UnkSlot10(segment, info)) {
-            if (hitRange != 0 && info->field_0xC > nearest.field_0xC) {
+            if (hitRange != 0 && info->m_distance > nearest.m_distance) {
                 restore = true;
             }
-            if (hitRange == 0 || info->field_0xC <= nearest.field_0xC) {
+            if (hitRange == 0 || info->m_distance <= nearest.m_distance) {
                 hitRange = range;
                 nearest = *info;
             }
@@ -218,10 +218,10 @@ RangeBase *CharaColliGeneral::UnkSlot23(const Line *segment, UnkProbeHitPart_800
             }
         }
         if (range->UnkSlot11(segment, info)) {
-            if (hitRange != 0 && info->field_0xC > nearest.field_0xC) {
+            if (hitRange != 0 && info->m_distance > nearest.m_distance) {
                 restore = true;
             }
-            if (hitRange == 0 || info->field_0xC <= nearest.field_0xC) {
+            if (hitRange == 0 || info->m_distance <= nearest.m_distance) {
                 hitRange = range;
                 nearest = *info;
             }
@@ -273,10 +273,10 @@ RangeBase *CharaColliGeneral::UnkSlot24(const UnkSphere_80021C04 *sphere,
             }
         }
         if (range->UnkSlot12(*sphere, info)) {
-            if (hitRange != 0 && info->field_0xC > nearest.field_0xC) {
+            if (hitRange != 0 && info->m_distance > nearest.m_distance) {
                 restore = true;
             }
-            if (hitRange == 0 || info->field_0xC <= nearest.field_0xC) {
+            if (hitRange == 0 || info->m_distance <= nearest.m_distance) {
                 hitRange = range;
                 nearest = *info;
             }
@@ -333,10 +333,10 @@ RangeBase *CharaColliGeneral::UnkSlot25(const UnkSphere_80021C04 *sphere, Vector
             }
         }
         if (range->UnkSlot13(sphere, motion, info)) {
-            if (hitRange != 0 && info->field_0xC > nearest.field_0xC) {
+            if (hitRange != 0 && info->m_distance > nearest.m_distance) {
                 restore = true;
             }
-            if (hitRange == 0 || info->field_0xC <= nearest.field_0xC) {
+            if (hitRange == 0 || info->m_distance <= nearest.m_distance) {
                 hitRange = range;
                 nearest = *info;
             }

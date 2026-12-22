@@ -122,12 +122,12 @@ void UnkBossCharaColliImpl_8017956C::Update(float arg) {
             UnkProbeIterator_80027374 iterator;
 
             for (iterator = hits->fn_8001EE04(); iterator != hits->fn_8001EDEC();
-                 fn_80027374(&iterator, 0)) {
+                 iterator++) {
                 hit = iterator.node->hit;
                 if (hit != 0) {
-                    Vector3 normal(*fn_8001E9C4(hit));
+                    Vector3 normal(hit->GetFaceNormal());
 
-                    normal *= -fn_8001E9E8(&hit->field_0xC);
+                    normal *= -hit->m_info.GetSeparation();
                     push += normal;
                 }
             }

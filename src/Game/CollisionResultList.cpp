@@ -22,13 +22,14 @@ void UnkResultListPool_80026964::Free(CollisionResultList *block) {
     m_used--;
 }
 
-void fn_80027398(UnkProbeIterator_80027374 *iterator) {
-    iterator->node = iterator->node != 0 ? iterator->node->next : 0;
+UnkProbeIterator_80027374 &UnkProbeIterator_80027374::operator++() {
+    node = node != 0 ? node->next : 0;
+    return *this;
 }
 
-UnkProbeIterator_80027374 fn_80027374(UnkProbeIterator_80027374 *iterator, int arg1) {
-    UnkProbeIterator_80027374 previous = *iterator;
-    iterator->node = iterator->node != 0 ? iterator->node->next : 0;
+UnkProbeIterator_80027374 UnkProbeIterator_80027374::operator++(int) {
+    UnkProbeIterator_80027374 previous = *this;
+    node = node != 0 ? node->next : 0;
     return previous;
 }
 
@@ -141,7 +142,7 @@ void CollisionResultList::operator delete(void *pointer) {
     }
 }
 
-/* fn_80026A40 clears the list and leaves its end marker in place. The destructor
+/* Clear empties the list and leaves its end marker in place. The destructor
  * at 0x80026FB4 repeats this loop inline before deleting the marker. */
 static inline void ClearNodes(CollisionResultList *list) {
     CollisionResult *node = list->first;
@@ -182,7 +183,7 @@ static inline void InsertBefore(CollisionResultList *list, CollisionResult *at,
 
 void CollisionResultList::fn_80026EA0(CollisionResult *node) {
     UnkProbeIterator_80027374 it;
-    for (it = fn_8001EE04(); it != fn_8001EDEC(); fn_80027374(&it, 0)) {
+    for (it = fn_8001EE04(); it != fn_8001EDEC(); it++) {
         if (it.node->hit == 0 || node->hit->field_0x44 <= it.node->hit->field_0x44) {
             InsertBefore(this, it.node, node);
             return;
@@ -193,9 +194,9 @@ void CollisionResultList::fn_80026EA0(CollisionResult *node) {
 
 void CollisionResultList::fn_80026D8C(CollisionResult *node) {
     UnkProbeIterator_80027374 it;
-    for (it = fn_8001EE04(); it != fn_8001EDEC(); fn_80027374(&it, 0)) {
+    for (it = fn_8001EE04(); it != fn_8001EDEC(); it++) {
         if (it.node->hit == 0 ||
-            node->hit->field_0xC.field_0xC <= it.node->hit->field_0xC.field_0xC) {
+            node->hit->m_info.m_distance <= it.node->hit->m_info.m_distance) {
             InsertBefore(this, it.node, node);
             return;
         }
@@ -205,7 +206,7 @@ void CollisionResultList::fn_80026D8C(CollisionResult *node) {
 
 void CollisionResultList::fn_80026BF4(CollisionResult *node) {
     UnkProbeIterator_80027374 it;
-    for (it = fn_8001EE04(); it != fn_8001EDEC(); fn_80027374(&it, 0)) {
+    for (it = fn_8001EE04(); it != fn_8001EDEC(); it++) {
         if (node->hit->field_0x44 <= it.node->hit->field_0x44) {
             InsertBefore(this, it.node, node);
             break;
@@ -219,7 +220,7 @@ void CollisionResultList::fn_80026BF4(CollisionResult *node) {
         UnkProbeIterator_80027374 current;
         while (it != fn_8001EDEC()) {
             current = it;
-            fn_80027374(&it, 0);
+            it++;
             if (node->hit->field_0x44 + 0.001f < current.node->hit->field_0x44) {
                 fn_80026AAC(current);
             }
@@ -273,8 +274,8 @@ void CollisionResultList::fn_80026AAC(const UnkProbeIterator_80027374 &iterator)
     }
 }
 
-void fn_80026A40(CollisionResultList *hits) {
-    ClearNodes(hits);
+void CollisionResultList::Clear() {
+    ClearNodes(this);
 }
 
 /* The accessor passes 0x20. The array length is fixed even though count controls the
@@ -325,11 +326,11 @@ void UnkResultListPool_80026964::fn_800268B0(CollisionResultList **out) {
 }
 
 UnkProbeHit_8001E9BC::UnkProbeHit_8001E9BC(RangeBase *range, const UnkProbeHitPart_8001E9E8 &info)
-    : field_0xC(info), field_0x44(info.field_0xC) {}
+    : m_info(info), field_0x44(info.m_distance) {}
 
 UnkProbeHit_8001E9BC::UnkProbeHit_8001E9BC(RangeBase *range, const UnkProbeHitPart_8001E9E8 &info,
                                            float value)
-    : field_0xC(info), field_0x44(value) {}
+    : m_info(info), field_0x44(value) {}
 
 void UnkProbeHit_8001E9BC::operator delete(void *pointer) {
     UnkProbeHit_8001E9BC *block = static_cast<UnkProbeHit_8001E9BC *>(pointer);
@@ -355,8 +356,8 @@ void UnkProbeHit_8001E9BC::operator delete(void *pointer) {
 
 UnkProbeHit_8001E9BC::~UnkProbeHit_8001E9BC() {}
 
-Vector3 *fn_800266D4(UnkProbeHit_8001E9BC *hit) {
-    return &hit->field_0xC.field_0x14;
+const Vector3 &UnkProbeHit_8001E9BC::GetNormal() const {
+    return m_info.m_normal;
 }
 
 CollisionResult::~CollisionResult() {
@@ -371,9 +372,9 @@ CollisionResult::~CollisionResult() {
     target.reset();
 }
 
-u32 fn_80026588(CollisionResult *node) {
-    if (node->field_0xC != 0) {
-        return node->field_0xC->flags;
+u32 CollisionResult::GetRangeFlags() const {
+    if (field_0xC != 0) {
+        return field_0xC->flags;
     }
     return 0;
 }

@@ -289,14 +289,14 @@ bool fn_80024AC8(RwSphere *sphere, RwV3d **corners, RwV3d *contact, float *dista
 
     if (previous != 0) {
         UnkProbeIterator_80027374 it;
-        for (it = previous->fn_8001EE04(); it != previous->fn_8001EDEC(); fn_80027374(&it, 0)) {
+        for (it = previous->fn_8001EE04(); it != previous->fn_8001EDEC(); it++) {
             SonicteamUSA::System::Collision::CollisionResult *node = it.node;
             SonicteamUSA::System::Range::RangeBase *range = node->field_0xC;
             if (range->field_0x14 == -1) {
                 if (!arg10) {
                     UnkProbeHit_8001E9BC *hit = node->hit;
                     if (hit != 0) {
-                        const Vector3 *point = fn_8001E9BC(hit);
+                        const Vector3 *point = &hit->GetPoint();
                         SonicteamUSA::System::Range::RangeTriangle *triangle =
                             static_cast<SonicteamUSA::System::Range::RangeTriangle *>(range);
                         if (IsBehind(corners[0], *triangle->fn_80035E2C(), *point) &&
@@ -308,9 +308,9 @@ bool fn_80024AC8(RwSphere *sphere, RwV3d **corners, RwV3d *contact, float *dista
                 } else {
                     UnkProbeHit_8001E9BC *hit = node->hit;
                     if (hit != 0) {
-                        const Vector3 *point = fn_8001E9BC(hit);
+                        const Vector3 *point = &hit->GetPoint();
                         if (fn_8002483C(reinterpret_cast<const Vector3 *>(corners[0]), &normal,
-                                        point, fn_800266D4(hit))) {
+                                        point, &hit->GetNormal())) {
                             return false;
                         }
                     }
@@ -319,8 +319,8 @@ bool fn_80024AC8(RwSphere *sphere, RwV3d **corners, RwV3d *contact, float *dista
                 if (arg9) {
                     UnkProbeHit_8001E9BC *hit = node->hit;
                     if (hit != 0) {
-                        const Vector3 *point = fn_8001E9BC(hit);
-                        const Vector3 *hitNormal = fn_800266D4(hit);
+                        const Vector3 *point = &hit->GetPoint();
+                        const Vector3 *hitNormal = &hit->GetNormal();
                         if (IsBehind(corners[0], *hitNormal, *point) &&
                             IsBehind(corners[1], *hitNormal, *point) &&
                             IsBehind(corners[2], *hitNormal, *point)) {
@@ -331,9 +331,9 @@ bool fn_80024AC8(RwSphere *sphere, RwV3d **corners, RwV3d *contact, float *dista
             } else {
                 UnkProbeHit_8001E9BC *hit = node->hit;
                 if (hit != 0) {
-                    const Vector3 *point = fn_8001E9BC(hit);
+                    const Vector3 *point = &hit->GetPoint();
                     if (fn_8002483C(reinterpret_cast<const Vector3 *>(corners[0]), &normal, point,
-                                    fn_800266D4(hit))) {
+                                    &hit->GetNormal())) {
                         return false;
                     }
                 }
@@ -1259,13 +1259,13 @@ checked:;
         }
     } else if (previous != 0) {
         UnkProbeIterator_80027374 it;
-        for (it = previous->fn_8001EE04(); it != previous->fn_8001EDEC(); fn_80027374(&it, 0)) {
+        for (it = previous->fn_8001EE04(); it != previous->fn_8001EDEC(); it++) {
             SonicteamUSA::System::Collision::CollisionResult *node = it.node;
             SonicteamUSA::System::Range::RangeBase *range = node->field_0xC;
             if (range->field_0x14 == -1) {
                 UnkProbeHit_8001E9BC *hit = node->hit;
                 if (hit != 0) {
-                    const Vector3 *point = fn_8001E9BC(hit);
+                    const Vector3 *point = &hit->GetPoint();
                     SonicteamUSA::System::Range::RangeTriangle *triangle =
                         static_cast<SonicteamUSA::System::Range::RangeTriangle *>(range);
                     if (IsBehind(corners[0], *triangle->fn_80035E2C(), *point) &&
@@ -1277,8 +1277,8 @@ checked:;
             } else if (arg10) {
                 UnkProbeHit_8001E9BC *hit = node->hit;
                 if (hit != 0) {
-                    const Vector3 *point = fn_8001E9BC(hit);
-                    const Vector3 *hitNormal = fn_800266D4(hit);
+                    const Vector3 *point = &hit->GetPoint();
+                    const Vector3 *hitNormal = &hit->GetNormal();
                     if (IsBehind(corners[0], *hitNormal, *point) &&
                         IsBehind(corners[1], *hitNormal, *point) &&
                         IsBehind(corners[2], *hitNormal, *point)) {

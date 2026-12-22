@@ -126,7 +126,7 @@ int ContainerBehavior::ProbeGround(const Vector3 &start, const Vector3 &end, flo
             if (node->hit != 0) {
                 UnkProbeHit_8001E9BC *hit = node->hit;
                 bool flag = node->fn_800F8E88();
-                Vector3 position = *fn_8001E9BC(hit);
+                Vector3 position = hit->GetPoint();
 
                 delete node;
                 *groundY = position.y;

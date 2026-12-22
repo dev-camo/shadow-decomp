@@ -410,9 +410,9 @@ void ElecPanel::OnCollision(ColliDetectArgs &args) {
 
         UnkProbeIterator_80027374 hit;
         for (hit = args.m_hits->fn_8001EE04(); hit != args.m_hits->fn_8001EDEC();
-             fn_80027374(&hit, 0)) {
+             hit++) {
             boost::shared_ptr<CharInfo> info(
-                fn_800C4568(WorldSingleton::Instance(), fn_800587A0(&hit.node->target)));
+                fn_800C4568(WorldSingleton::Instance(), hit.node->GetTarget()));
             if (info && info->field_0x50 == 1 && info->field_0x5C == 1) {
                 if (field_0x88 == 0.0f) {
                     found = field_0x94.find(boost::weak_ptr<CharInfo>(info));

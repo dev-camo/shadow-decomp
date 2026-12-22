@@ -85,15 +85,9 @@ bool RangeBox::UnkSlot10(const Line *segment, UnkProbeHitPart_8001E9E8 *info) {
     Line local(m_inverseWorld * segment->start, m_inverseWorld * segment->end);
     bool hit = fn_8002CFAC(&local, info);
     if (hit && info != NULL) {
-        info->fn_8002B29C(m_world * info->field_0x0);
-        info->fn_8002B278(m_world.TransformDirection(info->field_0x14));
-        const Vector3 *direction;
-        if (info->field_0x2C == 1 || info->field_0x2C == 2) {
-            direction = &info->field_0x20;
-        } else {
-            direction = &info->field_0x14;
-        }
-        info->fn_8002B24C(m_world.TransformDirection(*direction));
+        info->SetPoint(m_world * info->m_point);
+        info->SetNormal(m_world.TransformDirection(info->m_normal));
+        info->SetFaceNormal(m_world.TransformDirection(info->GetFaceNormal()));
     }
     return hit;
 }
@@ -106,15 +100,9 @@ bool RangeBox::UnkSlot11(const Line *segment, UnkProbeHitPart_8001E9E8 *info) {
     Line local(m_inverseWorld * segment->start, m_inverseWorld * segment->end);
     bool hit = fn_8002CFAC(&local, info);
     if (hit && info != NULL) {
-        info->fn_8002B29C(m_world * info->field_0x0);
-        info->fn_8002B278(m_world.TransformDirection(info->field_0x14));
-        const Vector3 *direction;
-        if (info->field_0x2C == 1 || info->field_0x2C == 2) {
-            direction = &info->field_0x20;
-        } else {
-            direction = &info->field_0x14;
-        }
-        info->fn_8002B24C(m_world.TransformDirection(*direction));
+        info->SetPoint(m_world * info->m_point);
+        info->SetNormal(m_world.TransformDirection(info->m_normal));
+        info->SetFaceNormal(m_world.TransformDirection(info->GetFaceNormal()));
     }
     return hit;
 }
@@ -144,11 +132,11 @@ bool RangeBox::fn_8002CFAC(const Line *segment, UnkProbeHitPart_8001E9E8 *info) 
     if (startRegion == 13) {
         /* The segment starts inside the box. */
         if (info != NULL) {
-            info->fn_8002B29C(segment->start);
-            info->field_0xC = 0.0f;
-            info->field_0x10 = info->fn_8002B270();
-            info->fn_8002B278(-direction.Normalized());
-            info->field_0x2C = 3;
+            info->SetPoint(segment->start);
+            info->m_distance = 0.0f;
+            info->SetSeparation(info->GetDistance());
+            info->SetNormal(-direction.Normalized());
+            info->m_kind = 3;
         }
         return true;
     }
@@ -163,32 +151,32 @@ bool RangeBox::fn_8002CFAC(const Line *segment, UnkProbeHitPart_8001E9E8 *info) 
             if (startRegion == 12 || startRegion == 14) {
                 t = ((startX == 0 ? -halfSize.x : halfSize.x) - segment->start.x) / direction.x;
                 if (startRegion == 12) {
-                    info->fn_8002B278(Vector3(-1.0f, 0.0f, 0.0f));
+                    info->SetNormal(Vector3(-1.0f, 0.0f, 0.0f));
                 }
                 if (startRegion == 14) {
-                    info->fn_8002B278(Vector3(1.0f, 0.0f, 0.0f));
+                    info->SetNormal(Vector3(1.0f, 0.0f, 0.0f));
                 }
             } else if (startRegion == 10 || startRegion == 16) {
                 t = ((startY == 0 ? -halfSize.y : halfSize.y) - segment->start.y) / direction.y;
                 if (startRegion == 10) {
-                    info->fn_8002B278(Vector3(0.0f, -1.0f, 0.0f));
+                    info->SetNormal(Vector3(0.0f, -1.0f, 0.0f));
                 }
                 if (startRegion == 16) {
-                    info->fn_8002B278(Vector3(0.0f, 1.0f, 0.0f));
+                    info->SetNormal(Vector3(0.0f, 1.0f, 0.0f));
                 }
             } else if (startRegion == 4 || startRegion == 22) {
                 t = ((startZ == 0 ? -halfSize.z : halfSize.z) - segment->start.z) / direction.z;
                 if (startRegion == 4) {
-                    info->fn_8002B278(Vector3(0.0f, 0.0f, -1.0f));
+                    info->SetNormal(Vector3(0.0f, 0.0f, -1.0f));
                 }
                 if (startRegion == 22) {
-                    info->fn_8002B278(Vector3(0.0f, 0.0f, 1.0f));
+                    info->SetNormal(Vector3(0.0f, 0.0f, 1.0f));
                 }
             }
-            info->fn_8002B29C(segment->start + direction * t);
-            info->field_0xC = t * direction.Length();
-            info->field_0x10 = info->fn_8002B270();
-            info->field_0x2C = 0;
+            info->SetPoint(segment->start + direction * t);
+            info->m_distance = t * direction.Length();
+            info->SetSeparation(info->GetDistance());
+            info->m_kind = 0;
         }
         return true;
     }
@@ -199,15 +187,15 @@ bool RangeBox::fn_8002CFAC(const Line *segment, UnkProbeHitPart_8001E9E8 *info) 
         float t = ((startX == 0 ? -halfSize.x : halfSize.x) - segment->start.x) / direction.x;
         Vector3 hit = segment->start + direction * t;
         if (fn_8000A980(hit.y) < halfSize.y && fn_8000A980(hit.z) < halfSize.z) {
-            info->fn_8002B29C(hit);
-            info->field_0xC = t * direction.Length();
-            info->field_0x10 = info->fn_8002B270();
-            info->field_0x2C = 0;
+            info->SetPoint(hit);
+            info->m_distance = t * direction.Length();
+            info->SetSeparation(info->GetDistance());
+            info->m_kind = 0;
             if (startX == 0) {
-                info->fn_8002B278(Vector3(-1.0f, 0.0f, 0.0f));
+                info->SetNormal(Vector3(-1.0f, 0.0f, 0.0f));
             }
             if (startX == 2) {
-                info->fn_8002B278(Vector3(1.0f, 0.0f, 0.0f));
+                info->SetNormal(Vector3(1.0f, 0.0f, 0.0f));
             }
             return true;
         }
@@ -216,15 +204,15 @@ bool RangeBox::fn_8002CFAC(const Line *segment, UnkProbeHitPart_8001E9E8 *info) 
         float t = ((startY == 0 ? -halfSize.y : halfSize.y) - segment->start.y) / direction.y;
         Vector3 hit = segment->start + direction * t;
         if (fn_8000A980(hit.x) < halfSize.x && fn_8000A980(hit.z) < halfSize.z) {
-            info->fn_8002B29C(hit);
-            info->field_0xC = t * direction.Length();
-            info->field_0x10 = info->fn_8002B270();
-            info->field_0x2C = 0;
+            info->SetPoint(hit);
+            info->m_distance = t * direction.Length();
+            info->SetSeparation(info->GetDistance());
+            info->m_kind = 0;
             if (startY == 0) {
-                info->fn_8002B278(Vector3(0.0f, -1.0f, 0.0f));
+                info->SetNormal(Vector3(0.0f, -1.0f, 0.0f));
             }
             if (startY == 2) {
-                info->fn_8002B278(Vector3(0.0f, 1.0f, 0.0f));
+                info->SetNormal(Vector3(0.0f, 1.0f, 0.0f));
             }
             return true;
         }
@@ -233,15 +221,15 @@ bool RangeBox::fn_8002CFAC(const Line *segment, UnkProbeHitPart_8001E9E8 *info) 
         float t = ((startZ == 0 ? -halfSize.z : halfSize.z) - segment->start.z) / direction.z;
         Vector3 hit = segment->start + direction * t;
         if (fn_8000A980(hit.x) < halfSize.x && fn_8000A980(hit.y) < halfSize.y) {
-            info->fn_8002B29C(hit);
-            info->field_0xC = t * direction.Length();
-            info->field_0x10 = info->fn_8002B270();
-            info->field_0x2C = 0;
+            info->SetPoint(hit);
+            info->m_distance = t * direction.Length();
+            info->SetSeparation(info->GetDistance());
+            info->m_kind = 0;
             if (startZ == 0) {
-                info->fn_8002B278(Vector3(0.0f, 0.0f, -1.0f));
+                info->SetNormal(Vector3(0.0f, 0.0f, -1.0f));
             }
             if (startZ == 2) {
-                info->fn_8002B278(Vector3(0.0f, 0.0f, 1.0f));
+                info->SetNormal(Vector3(0.0f, 0.0f, 1.0f));
             }
             return true;
         }
@@ -257,15 +245,9 @@ bool RangeBox::UnkSlot12(const UnkSphere_80021C04 &sphere, UnkProbeHitPart_8001E
     Vector3 center = m_inverseWorld * sphere.m_center;
     bool hit = fn_8002A704(&center, info, sphere.m_radius);
     if (hit && info != NULL) {
-        info->fn_8002B29C(m_world * info->field_0x0);
-        info->fn_8002B278(m_world.TransformDirection(info->field_0x14));
-        const Vector3 *direction;
-        if (info->field_0x2C == 1 || info->field_0x2C == 2) {
-            direction = &info->field_0x20;
-        } else {
-            direction = &info->field_0x14;
-        }
-        info->fn_8002B24C(m_world.TransformDirection(*direction));
+        info->SetPoint(m_world * info->m_point);
+        info->SetNormal(m_world.TransformDirection(info->m_normal));
+        info->SetFaceNormal(m_world.TransformDirection(info->GetFaceNormal()));
     }
     return hit;
 }
@@ -298,15 +280,9 @@ bool RangeBox::UnkSlot13(const UnkSphere_80021C04 *sphere, Vector3 *motion,
         /* Already touching: no motion. */
         motion->Clear();
         if (info != NULL) {
-            info->fn_8002B29C(m_world * info->field_0x0);
-            info->fn_8002B278(m_world.TransformDirection(info->field_0x14));
-            const Vector3 *direction;
-            if (info->field_0x2C == 1 || info->field_0x2C == 2) {
-                direction = &info->field_0x20;
-            } else {
-                direction = &info->field_0x14;
-            }
-            info->fn_8002B24C(m_world.TransformDirection(*direction));
+            info->SetPoint(m_world * info->m_point);
+            info->SetNormal(m_world.TransformDirection(info->m_normal));
+            info->SetFaceNormal(m_world.TransformDirection(info->GetFaceNormal()));
         }
         return true;
     }
@@ -332,8 +308,8 @@ bool RangeBox::UnkSlot13(const UnkSphere_80021C04 *sphere, Vector3 *motion,
             Vector3 point = UnkSlot23(featureIndex);
             if (fn_80034C1C(point, sphere, motion, info, 0.0f)) {
                 if (info != NULL) {
-                    info->field_0x2C = 2;
-                    info->field_0x30 = featureIndex;
+                    info->m_kind = 2;
+                    info->m_index = featureIndex;
                 }
                 return true;
             }
@@ -353,9 +329,9 @@ bool RangeBox::UnkSlot13(const UnkSphere_80021C04 *sphere, Vector3 *motion,
         Line edge = UnkSlot22(featureIndex);
         if (fn_8002DFB4(&edge, sphere, motion, info, 0.0f, length)) {
             if (info != NULL) {
-                info->field_0x2C = 1;
-                info->field_0x30 = featureIndex;
-                info->fn_8002B24C(m_world.TransformDirection(fn_8002CD30(&center, &halfSize)));
+                info->m_kind = 1;
+                info->m_index = featureIndex;
+                info->SetFaceNormal(m_world.TransformDirection(fn_8002CD30(&center, &halfSize)));
             }
             return true;
         }
@@ -380,18 +356,18 @@ bool RangeBox::UnkSlot13(const UnkSphere_80021C04 *sphere, Vector3 *motion,
             if (fn_8000A980(hitPoint.y) <= halfSize.y && fn_8000A980(hitPoint.z) <= halfSize.z) {
                 *motion *= t;
                 if (info != NULL) {
-                    info->fn_8002B29C(m_world * hitPoint);
+                    info->SetPoint(m_world * hitPoint);
                     if (x == 0) {
-                        info->fn_8002B278(Vector3(-m_world.values[0][0], -m_world.values[1][0],
+                        info->SetNormal(Vector3(-m_world.values[0][0], -m_world.values[1][0],
                                                   -m_world.values[2][0]));
                     } else {
-                        info->fn_8002B278(Vector3(m_world.values[0][0], m_world.values[1][0],
+                        info->SetNormal(Vector3(m_world.values[0][0], m_world.values[1][0],
                                                   m_world.values[2][0]));
                     }
-                    info->field_0xC = sphere->m_radius;
-                    info->field_0x10 = 0.0f;
-                    info->field_0x2C = 0;
-                    info->field_0x30 = (x == 0) ? 0 : 1;
+                    info->m_distance = sphere->m_radius;
+                    info->SetSeparation(0.0f);
+                    info->m_kind = 0;
+                    info->m_index = (x == 0) ? 0 : 1;
                     info->field_0x34 = 0;
                 }
                 return true;
@@ -403,9 +379,9 @@ bool RangeBox::UnkSlot13(const UnkSphere_80021C04 *sphere, Vector3 *motion,
                 edge = UnkSlot22(index);
                 if (fn_8002DFB4(&edge, sphere, motion, info, 0.0f, halfSize.z)) {
                     if (info != NULL) {
-                        info->field_0x2C = 1;
-                        info->field_0x30 = index;
-                        info->fn_8002B24C(
+                        info->m_kind = 1;
+                        info->m_index = index;
+                        info->SetFaceNormal(
                             m_world.TransformDirection(fn_8002CD30(&center, &halfSize)));
                     }
                     return true;
@@ -418,9 +394,9 @@ bool RangeBox::UnkSlot13(const UnkSphere_80021C04 *sphere, Vector3 *motion,
                 edge = UnkSlot22(index);
                 if (fn_8002DFB4(&edge, sphere, motion, info, 0.0f, halfSize.y)) {
                     if (info != NULL) {
-                        info->field_0x2C = 1;
-                        info->field_0x30 = index;
-                        info->fn_8002B24C(
+                        info->m_kind = 1;
+                        info->m_index = index;
+                        info->SetFaceNormal(
                             m_world.TransformDirection(fn_8002CD30(&center, &halfSize)));
                     }
                     return true;
@@ -435,8 +411,8 @@ bool RangeBox::UnkSlot13(const UnkSphere_80021C04 *sphere, Vector3 *motion,
                 Vector3 point = UnkSlot23(corner);
                 if (fn_80034C1C(point, sphere, motion, info, 0.0f)) {
                     if (info != NULL) {
-                        info->field_0x2C = 2;
-                        info->field_0x30 = corner;
+                        info->m_kind = 2;
+                        info->m_index = corner;
                     }
                     return true;
                 }
@@ -460,22 +436,22 @@ bool RangeBox::UnkSlot13(const UnkSphere_80021C04 *sphere, Vector3 *motion,
             if (fn_8000A980(hitPoint.x) <= halfSize.x && fn_8000A980(hitPoint.z) <= halfSize.z) {
                 *motion *= t;
                 if (info != NULL) {
-                    info->fn_8002B29C(m_world * hitPoint);
+                    info->SetPoint(m_world * hitPoint);
                     if (y == 0) {
-                        info->fn_8002B278(Vector3(-m_world.values[0][1], -m_world.values[1][1],
+                        info->SetNormal(Vector3(-m_world.values[0][1], -m_world.values[1][1],
                                                   -m_world.values[2][1]));
                     } else {
-                        info->fn_8002B278(Vector3(m_world.values[0][1], m_world.values[1][1],
+                        info->SetNormal(Vector3(m_world.values[0][1], m_world.values[1][1],
                                                   m_world.values[2][1]));
                     }
-                    info->field_0xC = sphere->m_radius;
-                    info->field_0x10 = 0.0f;
-                    info->field_0x2C = 0;
+                    info->m_distance = sphere->m_radius;
+                    info->SetSeparation(0.0f);
+                    info->m_kind = 0;
                     int face = 3;
                     if (y == 0) {
                         face = 2;
                     }
-                    info->field_0x30 = face;
+                    info->m_index = face;
                     info->field_0x34 = 0;
                 }
                 return true;
@@ -487,9 +463,9 @@ bool RangeBox::UnkSlot13(const UnkSphere_80021C04 *sphere, Vector3 *motion,
                 edge = UnkSlot22(index);
                 if (fn_8002DFB4(&edge, sphere, motion, info, 0.0f, halfSize.z)) {
                     if (info != NULL) {
-                        info->field_0x2C = 1;
-                        info->field_0x30 = index;
-                        info->fn_8002B24C(
+                        info->m_kind = 1;
+                        info->m_index = index;
+                        info->SetFaceNormal(
                             m_world.TransformDirection(fn_8002CD30(&center, &halfSize)));
                     }
                     return true;
@@ -502,9 +478,9 @@ bool RangeBox::UnkSlot13(const UnkSphere_80021C04 *sphere, Vector3 *motion,
                 edge = UnkSlot22(index);
                 if (fn_8002DFB4(&edge, sphere, motion, info, 0.0f, halfSize.x)) {
                     if (info != NULL) {
-                        info->field_0x2C = 1;
-                        info->field_0x30 = index;
-                        info->fn_8002B24C(
+                        info->m_kind = 1;
+                        info->m_index = index;
+                        info->SetFaceNormal(
                             m_world.TransformDirection(fn_8002CD30(&center, &halfSize)));
                     }
                     return true;
@@ -519,8 +495,8 @@ bool RangeBox::UnkSlot13(const UnkSphere_80021C04 *sphere, Vector3 *motion,
                 Vector3 point = UnkSlot23(corner);
                 if (fn_80034C1C(point, sphere, motion, info, 0.0f)) {
                     if (info != NULL) {
-                        info->field_0x2C = 2;
-                        info->field_0x30 = corner;
+                        info->m_kind = 2;
+                        info->m_index = corner;
                     }
                     return true;
                 }
@@ -544,22 +520,22 @@ bool RangeBox::UnkSlot13(const UnkSphere_80021C04 *sphere, Vector3 *motion,
             if (fn_8000A980(hitPoint.x) <= halfSize.x && fn_8000A980(hitPoint.y) <= halfSize.y) {
                 *motion *= t;
                 if (info != NULL) {
-                    info->fn_8002B29C(m_world * hitPoint);
+                    info->SetPoint(m_world * hitPoint);
                     if (z == 0) {
-                        info->fn_8002B278(Vector3(-m_world.values[0][2], -m_world.values[1][2],
+                        info->SetNormal(Vector3(-m_world.values[0][2], -m_world.values[1][2],
                                                   -m_world.values[2][2]));
                     } else {
-                        info->fn_8002B278(Vector3(m_world.values[0][2], m_world.values[1][2],
+                        info->SetNormal(Vector3(m_world.values[0][2], m_world.values[1][2],
                                                   m_world.values[2][2]));
                     }
-                    info->field_0xC = sphere->m_radius;
-                    info->field_0x10 = 0.0f;
-                    info->field_0x2C = 0;
+                    info->m_distance = sphere->m_radius;
+                    info->SetSeparation(0.0f);
+                    info->m_kind = 0;
                     int face = 5;
                     if (z == 0) {
                         face = 4;
                     }
-                    info->field_0x30 = face;
+                    info->m_index = face;
                     info->field_0x34 = 0;
                 }
                 return true;
@@ -571,9 +547,9 @@ bool RangeBox::UnkSlot13(const UnkSphere_80021C04 *sphere, Vector3 *motion,
                 edge = UnkSlot22(index);
                 if (fn_8002DFB4(&edge, sphere, motion, info, 0.0f, halfSize.y)) {
                     if (info != NULL) {
-                        info->field_0x2C = 1;
-                        info->field_0x30 = index;
-                        info->fn_8002B24C(
+                        info->m_kind = 1;
+                        info->m_index = index;
+                        info->SetFaceNormal(
                             m_world.TransformDirection(fn_8002CD30(&center, &halfSize)));
                     }
                     return true;
@@ -586,9 +562,9 @@ bool RangeBox::UnkSlot13(const UnkSphere_80021C04 *sphere, Vector3 *motion,
                 edge = UnkSlot22(index);
                 if (fn_8002DFB4(&edge, sphere, motion, info, 0.0f, halfSize.x)) {
                     if (info != NULL) {
-                        info->field_0x2C = 1;
-                        info->field_0x30 = index;
-                        info->fn_8002B24C(
+                        info->m_kind = 1;
+                        info->m_index = index;
+                        info->SetFaceNormal(
                             m_world.TransformDirection(fn_8002CD30(&center, &halfSize)));
                     }
                     return true;
@@ -603,8 +579,8 @@ bool RangeBox::UnkSlot13(const UnkSphere_80021C04 *sphere, Vector3 *motion,
                 Vector3 point = UnkSlot23(corner);
                 if (fn_80034C1C(point, sphere, motion, info, 0.0f)) {
                     if (info != NULL) {
-                        info->field_0x2C = 2;
-                        info->field_0x30 = corner;
+                        info->m_kind = 2;
+                        info->m_index = corner;
                     }
                     return true;
                 }
@@ -693,41 +669,41 @@ bool RangeBox::fn_8002A704(const Vector3 *center, UnkProbeHitPart_8001E9E8 *info
     int region = y * 3 + z * 9 + x;
     if (region == 13) {
         if (info != NULL) {
-            info->fn_8002B29C(*center);
-            info->field_0xC = 0.0f;
+            info->SetPoint(*center);
+            info->m_distance = 0.0f;
             if (field_0x4 == *center) {
-                info->field_0x2C = 4;
+                info->m_kind = 4;
                 switch (SmallestAxis(halfSize.x, halfSize.y, halfSize.z)) {
                 case 0:
-                    info->fn_8002B278(Vector3(1.0f, 0.0f, 0.0f));
-                    info->field_0x10 = -halfSize.x - radius;
+                    info->SetNormal(Vector3(1.0f, 0.0f, 0.0f));
+                    info->SetSeparation(-halfSize.x - radius);
                     break;
                 case 1:
-                    info->fn_8002B278(Vector3(0.0f, 1.0f, 0.0f));
-                    info->field_0x10 = -halfSize.y - radius;
+                    info->SetNormal(Vector3(0.0f, 1.0f, 0.0f));
+                    info->SetSeparation(-halfSize.y - radius);
                     break;
                 case 2:
-                    info->fn_8002B278(Vector3(0.0f, 0.0f, 1.0f));
-                    info->field_0x10 = -halfSize.z - radius;
+                    info->SetNormal(Vector3(0.0f, 0.0f, 1.0f));
+                    info->SetSeparation(-halfSize.z - radius);
                     break;
                 }
             } else {
-                info->field_0x2C = 3;
+                info->m_kind = 3;
                 float dx = halfSize.x - fn_8000A980(center->x);
                 float dy = halfSize.y - fn_8000A980(center->y);
                 float dz = halfSize.z - fn_8000A980(center->z);
                 switch (SmallestAxis(dx, dy, dz)) {
                 case 0:
-                    info->fn_8002B278(Vector3(center->x < 0.0f ? -1.0f : 1.0f, 0.0f, 0.0f));
-                    info->field_0x10 = -dx - radius;
+                    info->SetNormal(Vector3(center->x < 0.0f ? -1.0f : 1.0f, 0.0f, 0.0f));
+                    info->SetSeparation(-dx - radius);
                     break;
                 case 1:
-                    info->fn_8002B278(Vector3(0.0f, center->y < 0.0f ? -1.0f : 1.0f, 0.0f));
-                    info->field_0x10 = -dy - radius;
+                    info->SetNormal(Vector3(0.0f, center->y < 0.0f ? -1.0f : 1.0f, 0.0f));
+                    info->SetSeparation(-dy - radius);
                     break;
                 case 2:
-                    info->fn_8002B278(Vector3(0.0f, 0.0f, center->z < 0.0f ? -1.0f : 1.0f));
-                    info->field_0x10 = -dz - radius;
+                    info->SetNormal(Vector3(0.0f, 0.0f, center->z < 0.0f ? -1.0f : 1.0f));
+                    info->SetSeparation(-dz - radius);
                     break;
                 }
             }
@@ -738,11 +714,11 @@ bool RangeBox::fn_8002A704(const Vector3 *center, UnkProbeHitPart_8001E9E8 *info
         if (fn_8000A980(distance) < reach) {
             Vector3 offset(0.0f, 0.0f, distance);
             if (info != NULL) {
-                info->fn_8002B29C(*center - offset);
-                info->field_0xC = fn_8000A980(distance);
-                info->field_0x10 = info->fn_8002B270() - radius;
-                info->field_0x2C = 0;
-                info->fn_8002B278(Vector3(0.0f, 0.0f, distance < 0.0f ? -1.0f : 1.0f));
+                info->SetPoint(*center - offset);
+                info->m_distance = fn_8000A980(distance);
+                info->SetSeparation(info->GetDistance() - radius);
+                info->m_kind = 0;
+                info->SetNormal(Vector3(0.0f, 0.0f, distance < 0.0f ? -1.0f : 1.0f));
             }
             return true;
         }
@@ -752,11 +728,11 @@ bool RangeBox::fn_8002A704(const Vector3 *center, UnkProbeHitPart_8001E9E8 *info
         if (fn_8000A980(distance) < reach) {
             Vector3 offset(0.0f, distance, 0.0f);
             if (info != NULL) {
-                info->fn_8002B29C(*center - offset);
-                info->field_0xC = fn_8000A980(distance);
-                info->field_0x10 = info->fn_8002B270() - radius;
-                info->field_0x2C = 0;
-                info->fn_8002B278(Vector3(0.0f, distance < 0.0f ? -1.0f : 1.0f, 0.0f));
+                info->SetPoint(*center - offset);
+                info->m_distance = fn_8000A980(distance);
+                info->SetSeparation(info->GetDistance() - radius);
+                info->m_kind = 0;
+                info->SetNormal(Vector3(0.0f, distance < 0.0f ? -1.0f : 1.0f, 0.0f));
             }
             return true;
         }
@@ -766,11 +742,11 @@ bool RangeBox::fn_8002A704(const Vector3 *center, UnkProbeHitPart_8001E9E8 *info
         if (fn_8000A980(distance) < reach) {
             Vector3 offset(distance, 0.0f, 0.0f);
             if (info != NULL) {
-                info->fn_8002B29C(*center - offset);
-                info->field_0xC = fn_8000A980(distance);
-                info->field_0x10 = info->fn_8002B270() - radius;
-                info->field_0x2C = 0;
-                info->fn_8002B278(Vector3(distance < 0.0f ? -1.0f : 1.0f, 0.0f, 0.0f));
+                info->SetPoint(*center - offset);
+                info->m_distance = fn_8000A980(distance);
+                info->SetSeparation(info->GetDistance() - radius);
+                info->m_kind = 0;
+                info->SetNormal(Vector3(distance < 0.0f ? -1.0f : 1.0f, 0.0f, 0.0f));
             }
             return true;
         }
@@ -787,12 +763,12 @@ bool RangeBox::fn_8002A704(const Vector3 *center, UnkProbeHitPart_8001E9E8 *info
         float reach = 0.001f + radius;
         if (distanceSq < reach * reach) {
             if (info != NULL) {
-                info->fn_8002B29C(corner);
-                info->field_0xC = std::sqrt(distanceSq);
-                info->field_0x10 = info->fn_8002B270() - radius;
-                info->field_0x2C = 2;
-                info->fn_8002B278((*center - corner).Normalized());
-                info->fn_8002B24C(fn_8002CD30(center, &halfSize));
+                info->SetPoint(corner);
+                info->m_distance = std::sqrt(distanceSq);
+                info->SetSeparation(info->GetDistance() - radius);
+                info->m_kind = 2;
+                info->SetNormal((*center - corner).Normalized());
+                info->SetFaceNormal(fn_8002CD30(center, &halfSize));
             }
             return true;
         }
@@ -850,30 +826,30 @@ bool RangeBox::fn_8002A704(const Vector3 *center, UnkProbeHitPart_8001E9E8 *info
         float reach = 0.001f + radius;
         if (distanceSq < reach * reach) {
             if (info != NULL) {
-                info->fn_8002B29C(nearest);
-                info->field_0xC = std::sqrt(distanceSq);
-                info->field_0x10 = info->fn_8002B270() - radius;
-                info->field_0x2C = 1;
-                info->fn_8002B278((*center - nearest).Normalized());
+                info->SetPoint(nearest);
+                info->m_distance = std::sqrt(distanceSq);
+                info->SetSeparation(info->GetDistance() - radius);
+                info->m_kind = 1;
+                info->SetNormal((*center - nearest).Normalized());
                 float dx = fn_8000A980(center->x) - halfSize.x;
                 float dy = fn_8000A980(center->y) - halfSize.y;
                 float dz = fn_8000A980(center->z) - halfSize.z;
                 if (x == 1) {
                     if (dz < dy) {
-                        info->fn_8002B24C(Vector3(0.0f, center->y < 0.0f ? -1.0f : 1.0f, 0.0f));
+                        info->SetFaceNormal(Vector3(0.0f, center->y < 0.0f ? -1.0f : 1.0f, 0.0f));
                     } else {
-                        info->fn_8002B24C(Vector3(0.0f, 0.0f, center->z < 0.0f ? -1.0f : 1.0f));
+                        info->SetFaceNormal(Vector3(0.0f, 0.0f, center->z < 0.0f ? -1.0f : 1.0f));
                     }
                 } else if (y == 1) {
                     if (dz < dx) {
-                        info->fn_8002B24C(Vector3(center->x < 0.0f ? -1.0f : 1.0f, 0.0f, 0.0f));
+                        info->SetFaceNormal(Vector3(center->x < 0.0f ? -1.0f : 1.0f, 0.0f, 0.0f));
                     } else {
-                        info->fn_8002B24C(Vector3(0.0f, 0.0f, center->z < 0.0f ? -1.0f : 1.0f));
+                        info->SetFaceNormal(Vector3(0.0f, 0.0f, center->z < 0.0f ? -1.0f : 1.0f));
                     }
                 } else if (dy < dx) {
-                    info->fn_8002B24C(Vector3(center->x < 0.0f ? -1.0f : 1.0f, 0.0f, 0.0f));
+                    info->SetFaceNormal(Vector3(center->x < 0.0f ? -1.0f : 1.0f, 0.0f, 0.0f));
                 } else {
-                    info->fn_8002B24C(Vector3(0.0f, center->y < 0.0f ? -1.0f : 1.0f, 0.0f));
+                    info->SetFaceNormal(Vector3(0.0f, center->y < 0.0f ? -1.0f : 1.0f, 0.0f));
                 }
             }
             return true;

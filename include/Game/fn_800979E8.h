@@ -41,12 +41,11 @@ float fn_800979A0(const boost::shared_ptr<Player::PlayerBase> &player,
  * first two words of the context record that the call passes to its predicate, player is copied
  * into the record's shared pointer at 0x14 and arg10 is fn_80021E24's fourth argument.
  *
- * Without a hit it returns -1.0f and leaves the outputs alone. With a hit whose float at 0x18
- * (fn_80097D0C) is not positive it also returns -1.0f and leaves them alone. Otherwise it returns
- * that float and stores the hit's vectors at 0xC and 0x20 in point and normal, resets colli and,
- * when the node's collision object still exists, stores it there cast to CharaColliBaseCharInfo,
- * and stores the low 28 and the high 4 bits of fn_80026588's word for the node in attribute and
- * kind. Each output pointer may be null. The node
+ * Without a hit it returns -1.0f and leaves the outputs alone. With a hit whose distance is not
+ * positive it also returns -1.0f and leaves them alone. Otherwise it returns the distance and
+ * stores the hit's point and normal in point and normal, resets colli and, when the node's
+ * collision object still exists, stores it there cast to CharaColliBaseCharInfo, and stores the two
+ * parts of the node's range flags in attribute and kind. Each output pointer may be null. The node
  * is deleted before the function returns. */
 float fn_800979E8(const boost::shared_ptr<Player::PlayerBase> &player, Vector3 *point,
                   Vector3 *normal,

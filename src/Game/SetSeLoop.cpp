@@ -43,9 +43,9 @@ void SetSeLoop::UpdateBody(float dt) {
 
     if (hits != 0) {
         for (UnkProbeIterator_80027374 iterator(hits->fn_8001EE04());
-             iterator != hits->fn_8001EDEC(); fn_80027374(&iterator, 0)) {
+             iterator != hits->fn_8001EDEC(); iterator++) {
             boost::shared_ptr<CharInfo> charInfo =
-                fn_800C4568(WorldSingleton::Instance(), fn_800587A0(&iterator.node->target)).lock();
+                fn_800C4568(WorldSingleton::Instance(), iterator.node->GetTarget()).lock();
 
             if (charInfo.get() != 0 && charInfo->fn_80078B4C()) {
                 if (m_params.type == 0) {

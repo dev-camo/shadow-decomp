@@ -188,8 +188,8 @@ bool Beam::Probe(Vector3 &position, Vector3 &hitVector) {
     CollisionResultList *hits = fn_80021FE4(ProbeWorldSingleton::Instance(), &segment, 1, 6, 0, 0);
     if (hits != 0) {
         hit = hits->fn_8002735C()->hit;
-        position = *fn_8001E9BC(hit);
-        hitVector = *fn_800266D4(hit);
+        position = hit->GetPoint();
+        hitVector = hit->GetNormal();
         float distance = (position - m_position).Length();
         if (m_length > distance) {
             m_length = distance;
@@ -221,7 +221,7 @@ void Beam::ApplyAttack() {
             while (iterator != hits->fn_8001EDEC()) {
                 CollisionResult *node = *iterator;
                 fn_800C40C4(world, m_attack, node, 0);
-                fn_80027374(&iterator, 0);
+                iterator++;
             }
             delete hits;
         }

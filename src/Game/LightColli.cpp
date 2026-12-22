@@ -85,8 +85,8 @@ void LightColli::UpdateBody(float) {
     }
 
     for (iterator = hits->fn_8001EE04(); iterator != hits->fn_8001EDEC();
-         fn_80027374(&iterator, 0)) {
-        target = fn_800587A0(&iterator.node->target);
+         iterator++) {
+        target = iterator.node->GetTarget();
 
         if (boost::shared_ptr<CharaColliBase> collider = target.lock()) {
             ownerRef = fn_800C4568(WorldSingleton::Instance(), collider);

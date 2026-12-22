@@ -53,10 +53,10 @@ class JumpDash : public Behavior {
 
   private:
     /* Collision callback bound to m_player->field_0x68: when the lower 28 bits of
-     * fn_80026588(event.field_0x8) clear lbl_805E4518 and share a bit with lbl_805E4514, requests
-     * WallHang via InitializeArgsWallHang(normal, event.field_0xC); otherwise (or if WallHang is
-     * declined) requests behaviour 2. event.field_0x8, its hit, m_player and field_0x22C must be
-     * non-null (unchecked). */
+     * event.field_0x8->GetRangeFlags() clear lbl_805E4518 and share a bit with lbl_805E4514,
+     * requests WallHang via InitializeArgsWallHang(normal, event.field_0xC); otherwise (or if
+     * WallHang is declined) requests behaviour 2. event.field_0x8, its hit, m_player and
+     * field_0x22C must be non-null (unchecked). */
     void fn_800880F8(CollisionEventArgs &event);
 
     /* 0x1C */ int m_state;

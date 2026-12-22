@@ -598,8 +598,8 @@ void UnkGeneralState_801C4594::fn_801C2DC8(float dt) {
 
         iterator = list->fn_8001EE04();
         UnkProbeHit_8001E9BC *hit = list.get()->first->hit;
-        Vector3 hitPosition(*fn_8001E9BC(hit));
-        Vector3 *normal = fn_800266D4(hit);
+        Vector3 hitPosition(hit->GetPoint());
+        const Vector3 *normal = &hit->GetNormal();
 
         if (field_0xE0.Test(1)) {
             Vector3 direction(field_0x74.m_start - field_0xE8);
@@ -745,7 +745,7 @@ void UnkGeneralState_801C4594::fn_801C282C(float dt) {
 
         /* Only the result is tested: a non-null result must hold a valid hit record. */
         if (hit.get() != NULL) {
-            Vector3 hitPosition(*fn_8001E9BC(hit.get()->hit));
+            Vector3 hitPosition(hit.get()->hit->GetPoint());
 
             hitPosition += direction * -s_unk805EF8E8;
 

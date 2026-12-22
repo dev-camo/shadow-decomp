@@ -149,10 +149,10 @@ static bool SweepSphere(Vector3 *outNormal, Vehicle::TVehicleBase *vehicle, Vect
             pushSum.z = 0.0f;
             float pushCount = 0.0f;
             for (UnkProbeIterator_80027374 it(hits->fn_8001EE04()); it != hits->fn_8001EDEC();
-                 fn_80027374(&it, 0)) {
+                 it++) {
                 CollisionResult *node = it.node;
                 UnkProbeHit_8001E9BC *hit = node->hit;
-                Vector3 hitNormal(*fn_800266D4(hit));
+                Vector3 hitNormal(hit->GetNormal());
                 float dot = Dot(hitNormal, slideMotion);
                 if (dot <= 0.0f) {
                     slideMotion -= dot * hitNormal;
@@ -180,12 +180,12 @@ static bool SweepSphere(Vector3 *outNormal, Vehicle::TVehicleBase *vehicle, Vect
                             if (upDot > 0.57357645f) {
                                 *outNormal += hitNormal;
                                 normalCount += 1.0f;
-                                groundPoint = *fn_8001E9BC(hit);
-                                groundAttr = fn_80026588(node) & 0x0FFFFFFF;
-                                groundKind = fn_80026588(node) >> 28;
+                                groundPoint = hit->GetPoint();
+                                groundAttr = node->GetRangeFlags() & 0x0FFFFFFF;
+                                groundKind = node->GetRangeFlags() >> 28;
                                 onGround = true;
                                 boost::shared_ptr<CharaColliBase> colliBase =
-                                    fn_800587A0(&node->target).lock();
+                                    node->GetTarget().lock();
                                 boost::weak_ptr<CharInfo> hitCharInfo;
                                 if (colliBase) {
                                     boost::shared_ptr<CharaColliBaseCharInfo> colliCharInfo =
@@ -197,7 +197,7 @@ static bool SweepSphere(Vector3 *outNormal, Vehicle::TVehicleBase *vehicle, Vect
                                     hitCharInfo = fn_800586EC(colliCharInfo.get());
                                     if (outMoveRecord != NULL && !hitCharInfo.expired()) {
                                         fn_80333354(outMoveRecord, hitCharInfo,
-                                                    fn_800587A0(&node->target), node->field_0xC);
+                                                    node->GetTarget(), node->field_0xC);
                                     }
                                 }
                             }
@@ -205,8 +205,8 @@ static bool SweepSphere(Vector3 *outNormal, Vehicle::TVehicleBase *vehicle, Vect
                     }
                 }
                 sphere.m_center += hitNormal * s_depeneMargin;
-                if (fn_80099080(hit) == 1) {
-                    Vector3 diff(sphere.m_center - *fn_8001E9BC(hit));
+                if (hit->fn_80099080() == 1) {
+                    Vector3 diff(sphere.m_center - hit->GetPoint());
                     float proj = Dot(diff, hitNormal);
                     if (proj >= 0.0f && diff.LengthSquared() < sphere.m_radius * sphere.m_radius) {
                         Vector3 push(hitNormal * (sphere.m_radius - proj));
@@ -268,31 +268,31 @@ static Vector3 ResolveOverlap(const Vector3 *position, const Vector3 &up, float 
             fn_80021CA4(world, &sphere, 1, 2, FilterCallback, &filter, &extraHits);
         if (hits != NULL) {
             UnkProbeHit_8001E9BC *hit = hits->fn_8002735C()->hit;
-            if (fn_80097D0C(hit) < radius) {
-                pos = *fn_8001E9BC(hit) + *fn_800266D4(hit) * pushRadius;
+            if (hit->GetDistance() < radius) {
+                pos = hit->GetPoint() + hit->GetNormal() * pushRadius;
                 delete hits;
-                fn_80026A40(&extraHits);
+                extraHits.Clear();
                 continue;
             }
             delete hits;
         }
         bool done = true;
         for (UnkProbeIterator_80027374 it(extraHits.fn_8001EE04()); it != extraHits.fn_8001EDEC();
-             fn_80027374(&it, 0)) {
+             it++) {
             UnkProbeHit_8001E9BC *hit = it.node->hit;
             Line seg;
             seg.start = pos;
-            seg.end = *fn_8001E9BC(hit);
+            seg.end = hit->GetPoint();
             CollisionResult *ray = fn_80021E24(world, &seg, 1, 2, FilterCallback, &filter);
             if (ray != NULL) {
                 delete ray;
             } else {
-                pos = *fn_8001E9BC(hit) + *fn_800266D4(hit) * pushRadius;
+                pos = hit->GetPoint() + hit->GetNormal() * pushRadius;
                 done = false;
                 break;
             }
         }
-        fn_80026A40(&extraHits);
+        extraHits.Clear();
         if (done) {
             break;
         }

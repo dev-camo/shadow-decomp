@@ -50,8 +50,8 @@ void BlockChange::ProcessHits(float) {
     UnkProbeIterator_80027374 iterator;
 
     for (iterator = hits->fn_8001EE04(); iterator != hits->fn_8001EDEC();
-         fn_80027374(&iterator, 0)) {
-        boost::weak_ptr<CharaColliBase> target = fn_800587A0(&iterator.node->target);
+         iterator++) {
+        boost::weak_ptr<CharaColliBase> target = iterator.node->GetTarget();
 
         if (boost::shared_ptr<CharaColliBase> collider = target.lock()) {
             boost::weak_ptr<CharInfo> ownerRef = fn_800C4568(WorldSingleton::Instance(), collider);

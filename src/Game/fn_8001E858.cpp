@@ -566,8 +566,8 @@ void fn_800201D4(UnkWorld_80020D40 *world, RpIntersection *intersection, RpWorld
     if (distance < 0.0f && lbl_805EE048 != 0) {
         if (kind == 0) {
             UnkProbeHit_8001E9BC *hit = result->hit;
-            hit->field_0xC.field_0xC = distance * intersection->t.sphere.radius;
-            hit->field_0xC.field_0x10 = (distance - 1.0f) * intersection->t.sphere.radius;
+            hit->m_info.m_distance = distance * intersection->t.sphere.radius;
+            hit->m_info.SetSeparation((distance - 1.0f) * intersection->t.sphere.radius);
             lbl_805EE048->fn_80026D8C(result);
         } else if (result != 0) {
             delete result;
@@ -701,8 +701,9 @@ fn_8001EE0C(UnkWorld_80020D40 *world, RpWorld *rpWorld, RwSphere *sphere, RwV3d 
                 }
                 if (!resting && SquaredLength(motion) < 0.001f * 0.001f) {
                     if (hits != 0) {
-                        /* the original casts the first hit's range and discards the result */
-                        (void)dynamic_cast<RangeTriangle *>(hits->fn_8001EE04()->field_0xC);
+                        /* The original casts the first hit's range and discards the result. */
+                        UnkProbeIterator_80027374 first(hits->fn_8001EE04());
+                        (void)dynamic_cast<RangeTriangle *>((*first)->field_0xC);
                     }
                     resting = true;
                     if (hits != 0) {
@@ -783,15 +784,6 @@ fn_8001EE0C(UnkWorld_80020D40 *world, RpWorld *rpWorld, RwSphere *sphere, RwV3d 
     return hits;
 }
 
-CollisionResult *CollisionResultList::fn_8001EE04() {
-    return first;
-}
-
-/* The word at 0x3C of the hit (its part's word at 0x30; behaviour from its body). */
-extern "C" inline int fn_8001EDF4(UnkProbeHit_8001E9BC *hit) {
-    return hit->field_0xC.GetIndex();
-}
-
 /* Removes the edge and vertex hits that duplicate a face hit (behaviour from its body; names
  * inferred): a node whose hit lies on an edge (kind 1) or a vertex (kind 2) of its triangle is
  * deleted when a later node's face hit (kind 0) is on a triangle with the same edge, in either
@@ -806,26 +798,26 @@ extern "C" void fn_8001E9F8(CollisionResultList *hits) {
     UnkProbeIterator_80027374 current;
     for (it = UnkProbeIterator_80027374(hits->fn_8001EE04()); it != hits->fn_8001EDEC();) {
         current = it;
-        fn_80027374(&it, 0);
+        it++;
         UnkProbeHit_8001E9BC *hit = current.node->hit;
         RangeTriangle *triangle = static_cast<RangeTriangle *>(current.node->field_0xC);
         if (triangle == 0 || triangle->field_0x14 != -1) {
             continue;
         }
-        int kind = fn_8001E9F0(hit);
+        int kind = hit->GetKind();
         if (kind != 1 && kind != 2) {
             continue;
         }
-        for (other = it; other != hits->fn_8001EDEC(); fn_80027374(&other, 0)) {
+        for (other = it; other != hits->fn_8001EDEC(); other++) {
             RangeTriangle *face = static_cast<RangeTriangle *>(other.node->field_0xC);
             UnkProbeHit_8001E9BC *faceHit = other.node->hit;
-            if (face == 0 || face->field_0x14 != -1 || fn_8001E9F0(faceHit) != 0) {
+            if (face == 0 || face->field_0x14 != -1 || faceHit->GetKind() != 0) {
                 continue;
             }
             /* The edge index (kind 1) or vertex index (kind 2) of the hit. It must be 0 to 2:
              * for any other value the edge ends below are read uninitialised and
              * fn_80035F0C reads outside the vertices (unchecked). */
-            int index = fn_8001EDF4(hit);
+            int index = hit->GetIndex();
             if (kind == 1) {
                 Vector3 edgeStart;
                 Vector3 edgeEnd;
@@ -872,40 +864,20 @@ extern "C" void fn_8001E9F8(CollisionResultList *hits) {
     }
 }
 
-int fn_8001E9F0(UnkProbeHit_8001E9BC *hit) {
-    return hit->field_0xC.field_0x2C;
-}
-
-float fn_8001E9E8(UnkProbeHitPart_8001E9E8 *part) {
-    return part->field_0x10;
-}
-
-Vector3 *fn_8001E9C4(UnkProbeHit_8001E9BC *hit) {
-    int kind = hit->field_0xC.field_0x2C;
-    if (kind == 1 || kind == 2) {
-        return &hit->field_0xC.field_0x20;
-    }
-    return &hit->field_0xC.field_0x14;
-}
-
-Vector3 *fn_8001E9BC(UnkProbeHit_8001E9BC *hit) {
-    return &hit->field_0xC.field_0x0;
-}
-
 Vector3 fn_8001E858(UnkWorld_80020D40 *world, UnkProbeHit_8001E9BC *hit, const Vector3 *center,
                     float radius) {
-    UnkProbeHitPart_8001E9E8 *part = &hit->field_0xC;
-    switch (fn_8001E9F0(hit)) {
+    const UnkProbeHitPart_8001E9E8 *part = &hit->m_info;
+    switch (hit->GetKind()) {
     case 0:
     case 3:
     case 4:
-        return *fn_8001E9C4(hit) * -fn_8001E9E8(part);
+        return hit->GetFaceNormal() * -part->GetSeparation();
     case 1:
     case 2: {
-        float along = Dot(-*fn_8001E9C4(hit), *fn_8001E9BC(hit) - *center);
-        Vector3 nearest = *fn_8001E9BC(hit) + *fn_8001E9C4(hit) * along;
+        float along = Dot(-hit->GetFaceNormal(), hit->GetPoint() - *center);
+        Vector3 nearest = hit->GetPoint() + hit->GetFaceNormal() * along;
         float depth = std::sqrt(radius * radius - DistanceSquared(nearest, *center));
-        return *fn_8001E9C4(hit) * (depth - along);
+        return hit->GetFaceNormal() * (depth - along);
     }
     default:
         return Vector3(0.0f, 0.0f, 0.0f);

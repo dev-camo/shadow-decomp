@@ -105,13 +105,13 @@ bool WallJump::fn_800925FC(const Vector3 &pos, const Vector3 &offset) {
 void WallJump::fn_80092500(CollisionEventArgs &event) {
     SonicteamUSA::System::Collision::CollisionResult *result = event.field_0x8;
     UnkProbeHit_8001E9BC *hit = result->hit;
-    u32 attr = fn_80026588(result) & 0x0FFFFFFF;
-    if (Dot(*fn_800266D4(hit), m_prevVel) > 0.0f) {
+    u32 attr = result->GetRangeFlags() & 0x0FFFFFFF;
+    if (Dot(hit->GetNormal(), m_prevVel) > 0.0f) {
         return;
     }
     if (!fn_8006CD78(m_player->field_0xA8.field_0x0, 0) && (attr & lbl_805E4518) == 0 &&
         (attr & lbl_805E4514) != 0) {
-        Vector3 normal(*fn_8001E9C4(hit));
+        Vector3 normal(hit->GetFaceNormal());
         m_player->field_0x22C->fn_800A7F14(InitializeArgsWallHang(normal, event.field_0xC));
     } else {
         m_player->field_0x22C->fn_800A7F14(InitializeArgs(2));
