@@ -8,8 +8,10 @@
 #include "layout_check.h"
 
 /* The runtime records the Chao::CSD library builds from a scene's file data, and that file data.
- * csdMotionPalette.cpp builds them, the csdm* files animate and draw them. Every type and member
- * name here is inferred from that code; members without a supported meaning keep their offset. */
+ * csdMotionPalette.cpp builds them, the csdm* files animate and draw them. The names Scene, Node
+ * and MotionPattern are the ones the library has in later games (see csdm.h). Every other type and
+ * member name here is inferred from that code; members without a supported meaning keep their
+ * offset. */
 namespace Chao {
 namespace CSD {
 
@@ -79,7 +81,7 @@ CHECK_SIZEOF(Chao::CSD::PlainVertex, 0xC);
  * values (names inferred from EvaluateChannels in fn_8035C5CC.cpp, which reads them through
  * GetChannelValue) have one word for each set bit of channelMask, in channel order; when the mask
  * is full, EvaluateChannels indexes the 15 words by channel directly. */
-struct ElementData {
+struct Node {
     /* 0x00 */ s32 field_0x0;
     /* 0x04 */ s32 type;
     /* 0x08 */ u32 field_0x8;
@@ -95,7 +97,7 @@ struct ElementData {
     /* 0x4C */ f32 charSpacing;
 };
 /* Only the members up to 0x50 are known. */
-CHECK_SIZEOF(Chao::CSD::ElementData, 0x50);
+CHECK_SIZEOF(Chao::CSD::Node, 0x50);
 
 /* Fields of an element's packed word (fn_803616E4.cpp; placeholder names). DrawQuadElement and
  * DrawTextElement pass fn_803616F0 and fn_803616E4 to RenderState::SetAddressing, fn_80361714 to
@@ -103,15 +105,15 @@ CHECK_SIZEOF(Chao::CSD::ElementData, 0x50);
  * fn_80361720. SetEntryPattern swaps the u corners of a pattern when fn_80361708 is set and the v
  * corners when fn_803616FC is set (a horizontal and a vertical flip, inferred). They are functions
  * and not members: the Xbox version passes the element on the stack. */
-int fn_803616E4(const ElementData *element);
-int fn_803616F0(const ElementData *element);
-int fn_803616FC(const ElementData *element);
-int fn_80361708(const ElementData *element);
-int fn_80361714(const ElementData *element);
-int fn_80361720(const ElementData *element);
-int fn_8036172C(const ElementData *element);
+int fn_803616E4(const Node *element);
+int fn_803616F0(const Node *element);
+int fn_803616FC(const Node *element);
+int fn_80361708(const Node *element);
+int fn_80361714(const Node *element);
+int fn_80361720(const Node *element);
+int fn_8036172C(const Node *element);
 
-/* Bits of ElementData::flags that UpdateEntryTransform and csdLoader.cpp test (names inferred;
+/* Bits of Node::flags that UpdateEntryTransform and csdLoader.cpp test (names inferred;
  * meanings that are not clear keep the value). The translation bits select which coordinates of
  * the entry's translation the matrix stack transforms, and the scale bits (ELEMENT_FLAG_0x400,
  * ELEMENT_FLAG_0x800) select how the entry's scale combines with its parent's. */
@@ -137,7 +139,7 @@ CHECK_SIZEOF(Chao::CSD::ElementLink, 0x8);
 /* File data of one scene layer. */
 struct LayerData {
     /* 0x00 */ s32 elementCount;
-    /* 0x04 */ ElementData **elements;
+    /* 0x04 */ Node **elements;
     /* 0x08 */ s32 rootIndex;
     /* 0x0C */ ElementLink *links;
 };
@@ -168,7 +170,7 @@ struct UnkNodeEntry_80366640 {
 };
 CHECK_SIZEOF(Chao::CSD::UnkNodeEntry_80366640, 0xC);
 
-struct SceneMotion;
+struct Motion;
 
 /* The first and last frame of one motion of a scene (names inferred from CScene's frame range). */
 struct FrameRange {
@@ -181,7 +183,7 @@ CHECK_SIZEOF(Chao::CSD::FrameRange, 0x8);
  * the entry transform divides the screen's aspect ratio by it, ApplyScreenAspect divides it by
  * the screen's) is present only when the version (name inferred from that test) is at least 1;
  * otherwise they use 1.3333. The frame ranges are present only when the version is at least 2. */
-struct SceneData {
+struct Scene {
     /* 0x00 */ s32 version;
     /* 0x04 */ f32 field_0x4;
     /* 0x08 */ f32 field_0x8;
@@ -196,16 +198,16 @@ struct SceneData {
     /* 0x2C */ s32 nodeCount;
     /* 0x30 */ UnkNodeEntry_80366640 *nodes;
     /* 0x34 */ s32 nameCount; /* also the number of motions */
-    /* 0x38 */ const SceneMotion *motions;
+    /* 0x38 */ const Motion *motions;
     /* 0x3C */ NameEntry *names;
     /* 0x40 */ f32 aspect;
     /* 0x44 */ const FrameRange *frameRanges;
 };
 /* Only the members up to 0x48 are known. */
-CHECK_SIZEOF(Chao::CSD::SceneData, 0x48);
-CHECK_OFFSETOF(Chao::CSD::SceneData, field_0x8, 0x8);
-CHECK_OFFSETOF(Chao::CSD::SceneData, field_0xC, 0xC);
-CHECK_OFFSETOF(Chao::CSD::SceneData, field_0x10, 0x10);
+CHECK_SIZEOF(Chao::CSD::Scene, 0x48);
+CHECK_OFFSETOF(Chao::CSD::Scene, field_0x8, 0x8);
+CHECK_OFFSETOF(Chao::CSD::Scene, field_0xC, 0xC);
+CHECK_OFFSETOF(Chao::CSD::Scene, field_0x10, 0x10);
 
 /* A character code and its glyph index, sorted by code. */
 struct FontCharacter {
@@ -221,12 +223,12 @@ struct Font {
 CHECK_SIZEOF(Chao::CSD::Font, 0x8);
 
 /* The fonts of a project and their name table (searched by FindNameIndex). */
-struct FontList {
+struct FontCollection {
     /* 0x00 */ s32 count;
     /* 0x04 */ Font *fonts;
     /* 0x08 */ const NameEntry *names;
 };
-CHECK_SIZEOF(Chao::CSD::FontList, 0xC);
+CHECK_SIZEOF(Chao::CSD::FontCollection, 0xC);
 
 struct MotionPalette;
 struct MotionPaletteLayer;
@@ -272,7 +274,7 @@ union EntryChannels {
 };
 CHECK_SIZEOF(Chao::CSD::EntryChannels, 0x3C);
 
-/* Bits of MotionPaletteEntry::flags (names inferred from the update code of fn_8035C5CC.cpp). The
+/* Bits of MotionPattern::flags (names inferred from the update code of fn_8035C5CC.cpp). The
  * bit of each channel number (the low 15 bits) is set once the channel's value is final. */
 enum EntryFlags {
     ENTRY_TRANSFORM_CHANNELS = 0x3E, /* channels 1 to 5 */
@@ -303,7 +305,7 @@ CHECK_SIZEOF(Chao::CSD::ScreenState, 0x18);
 /* The runtime state of one element. Quad elements keep their vertices inline; text elements
  * allocate four vertices of each kind and one texture index per character. An entry that has no
  * quads keeps a ScreenState in the same slot. */
-struct MotionPaletteEntry {
+struct MotionPattern {
     /* 0x00 */ Matrix matrix;
     /* 0x20 */ s32 field_0x20;
     /* 0x24 */ u32 field_0x24;
@@ -315,7 +317,7 @@ struct MotionPaletteEntry {
     /* 0x74 */ u32 overrideMask;
     /* 0x78 */ ChannelValue *overrides;
     /* 0x7C */ s32 flags;
-    /* 0x80 */ MotionPaletteEntry *parent;
+    /* 0x80 */ MotionPattern *parent;
     /* 0x84 */ MotionPaletteLayer *layer;
     /* 0x88 */ s32 quadCount;
     union {
@@ -330,11 +332,11 @@ struct MotionPaletteEntry {
     /* 0x13C */ s32 ownsVertices;
     /* 0x140 */ s32 field_0x140;
 };
-CHECK_SIZEOF(Chao::CSD::MotionPaletteEntry, 0x144);
+CHECK_SIZEOF(Chao::CSD::MotionPattern, 0x144);
 
 struct MotionPaletteLayer {
     /* 0x00 */ s32 entryCount;
-    /* 0x04 */ MotionPaletteEntry *entries;
+    /* 0x04 */ MotionPattern *entries;
     /* 0x08 */ s32 field_0x8;
     /* 0x0C */ MotionPalette *palette;
 };
@@ -349,29 +351,29 @@ struct MotionPalette {
     /* 0x08 */ s32 field_0x8;
     /* 0x0C */ f32 lastFrame;
     /* 0x10 */ f32 lastFrameStep;
-    /* 0x14 */ const MotionPaletteEntry *lastParent;
+    /* 0x14 */ const MotionPattern *lastParent;
     /* 0x18 */ f32 screenSizeA[2];
     /* 0x20 */ f32 screenSizeB[2];
     /* 0x28 */ f32 screenOffsetA[2];
     /* 0x30 */ s32 field_0x30;
-    /* 0x34 */ const SceneMotion *lastMotion;
-    /* 0x38 */ const FontList *lastFonts;
+    /* 0x34 */ const Motion *lastMotion;
+    /* 0x38 */ const FontCollection *lastFonts;
     /* 0x3C */ MatrixValue *matrixPool;
 };
 CHECK_SIZEOF(Chao::CSD::MotionPalette, 0x40);
 
 void ClearMatrixPool();
 void SetMatrixPool(MatrixValue *pool, int count);
-int CountPaletteMatrices(MotionPalette *palette, const SceneData *scene);
-void MarkEntryDirty(MotionPaletteEntry *entry);
-void ReleaseEntry(MotionPaletteEntry *entry);
+int CountPaletteMatrices(MotionPalette *palette, const Scene *scene);
+void MarkEntryDirty(MotionPattern *entry);
+void ReleaseEntry(MotionPattern *entry);
 void ReleasePalette(MotionPalette *palette);
-void AllocEntryMatrices(MotionPaletteEntry *entry);
-void BuildEntry(MotionPaletteEntry *entry, const ElementData *element, const SceneData *scene,
-                const FontList *fonts);
-void BuildPalette(MotionPalette *palette, const SceneData *scene, const FontList *fonts);
-void InitPalette(MotionPalette *palette, const SceneData *scene, const FontList *fonts);
-u32 GetPaletteSize(const SceneData *scene);
+void AllocEntryMatrices(MotionPattern *entry);
+void BuildEntry(MotionPattern *entry, const Node *element, const Scene *scene,
+                const FontCollection *fonts);
+void BuildPalette(MotionPalette *palette, const Scene *scene, const FontCollection *fonts);
+void InitPalette(MotionPalette *palette, const Scene *scene, const FontCollection *fonts);
+u32 GetPaletteSize(const Scene *scene);
 
 } // namespace CSD
 } // namespace Chao

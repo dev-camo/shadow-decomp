@@ -148,28 +148,28 @@ void TGiCommandWindowImpl::InitScenes(CProject *project) {
     scene->SetMotion("Open");
     scene->SetFrame(scene->GetMotionStart("Open"));
     scene->SetSpeed(-1.0f);
-    scene->fn_803659DC(Chao::CSD::MOTION_END_PAUSE);
-    scene->fn_803659CC(Chao::CSD::MOTION_END_PAUSE);
+    scene->SetEndRepeatType(Chao::CSD::MOTION_REPEAT_ONCE);
+    scene->SetStartRepeatType(Chao::CSD::MOTION_REPEAT_ONCE);
 
     scene = project->GetScene("Weapon");
     scene->SetMotion("Open");
     scene->SetFrame(scene->GetMotionStart("Open"));
     scene->SetSpeed(-1.0f);
-    scene->fn_803659DC(Chao::CSD::MOTION_END_PAUSE);
-    scene->fn_803659CC(Chao::CSD::MOTION_END_PAUSE);
+    scene->SetEndRepeatType(Chao::CSD::MOTION_REPEAT_ONCE);
+    scene->SetStartRepeatType(Chao::CSD::MOTION_REPEAT_ONCE);
 
     scene = project->GetScene("Car_BCom");
     scene->SetMotion("Open");
     scene->SetFrame(scene->GetMotionStart("Open"));
     scene->SetSpeed(-1.0f);
-    scene->fn_803659DC(Chao::CSD::MOTION_END_PAUSE);
-    scene->fn_803659CC(Chao::CSD::MOTION_END_PAUSE);
+    scene->SetEndRepeatType(Chao::CSD::MOTION_REPEAT_ONCE);
+    scene->SetStartRepeatType(Chao::CSD::MOTION_REPEAT_ONCE);
 
     scene = project->GetScene("CarMeter");
     scene->SetMotion("DefaultAnim");
     scene->SetSpeed(0.0f);
-    scene->fn_803659DC(Chao::CSD::MOTION_END_PAUSE);
-    scene->fn_803659CC(Chao::CSD::MOTION_END_PAUSE);
+    scene->SetEndRepeatType(Chao::CSD::MOTION_REPEAT_ONCE);
+    scene->SetStartRepeatType(Chao::CSD::MOTION_REPEAT_ONCE);
     scene->SetHidden(1);
 }
 

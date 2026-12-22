@@ -30,8 +30,8 @@ static u32 s_cachedMask;
 static u32 s_fullChannelMask;
 
 /* Functions that are used above their definition. */
-static SceneData *FindScene(const char *name, const SceneFolder *folder, const char **foundName);
-static SceneData *FindSceneByPath(char *path, const SceneFolder *folder, const char **foundName);
+static Scene *FindScene(const char *name, const SceneFolder *folder, const char **foundName);
+static Scene *FindSceneByPath(char *path, const SceneFolder *folder, const char **foundName);
 static SceneFolder *FindFolderByName(const char *name, const SceneFolder *folder);
 static SceneFolder *FindFolderByPath(char *path, const SceneFolder *folder);
 static void RemoveFirstComponent(char *path);
@@ -115,9 +115,9 @@ int CompareNames(const void *a, const void *b) {
     return strcmp(static_cast<const NameEntry *>(a)->name, static_cast<const NameEntry *>(b)->name);
 }
 
-void ResetEntry(MotionPaletteEntry *entry) {
+void ResetEntry(MotionPattern *entry) {
     SetUpChannelDefaults();
-    memset(entry, 0, sizeof(MotionPaletteEntry));
+    memset(entry, 0, sizeof(MotionPattern));
     SetMatrixIdentity(&entry->matrix);
     entry->field_0x24 = -1;
     EntryChannelValues &values = entry->channels.named;
@@ -130,14 +130,14 @@ void ResetEntry(MotionPaletteEntry *entry) {
     entry->charSpacing = -1000000.0f;
 }
 
-SceneData *GetSceneByName(const char *name, const Project *project, const char **foundName) {
+Scene *GetSceneByName(const char *name, const Project *project, const char **foundName) {
     if (foundName != NULL) {
         *foundName = NULL;
     }
     return FindScene(name, project->root, foundName);
 }
 
-static SceneData *FindScene(const char *name, const SceneFolder *folder, const char **foundName) {
+static Scene *FindScene(const char *name, const SceneFolder *folder, const char **foundName) {
     NameEntry key;
     key.name = name;
     key.index = -1;
@@ -151,7 +151,7 @@ static SceneData *FindScene(const char *name, const SceneFolder *folder, const c
         return folder->scenes[entry->index];
     }
     for (int i = 0; i < folder->folderCount; i++) {
-        SceneData *scene = FindScene(name, &folder->folders[i], foundName);
+        Scene *scene = FindScene(name, &folder->folders[i], foundName);
         if (scene != NULL) {
             return scene;
         }
@@ -159,7 +159,7 @@ static SceneData *FindScene(const char *name, const SceneFolder *folder, const c
     return NULL;
 }
 
-const UnkNodeEntry_80366640 *FindNode(const char *name, const SceneData *scene) {
+const UnkNodeEntry_80366640 *FindNode(const char *name, const Scene *scene) {
     UnkNodeEntry_80366640 key;
     key.name = name;
     key.layer = -1;
@@ -173,7 +173,7 @@ const UnkNodeEntry_80366640 *FindNode(const char *name, const SceneData *scene) 
     return NULL;
 }
 
-SceneData *GetSceneByPath(const char *path, const Project *project, const char **foundName) {
+Scene *GetSceneByPath(const char *path, const Project *project, const char **foundName) {
     if (foundName != NULL) {
         *foundName = NULL;
     }
@@ -186,7 +186,7 @@ SceneData *GetSceneByPath(const char *path, const Project *project, const char *
         return NULL;
     }
     RemoveFirstComponent(copy);
-    SceneData *scene = FindSceneByPath(copy, project->root, foundName);
+    Scene *scene = FindSceneByPath(copy, project->root, foundName);
     Free(copy);
     return scene;
 }
@@ -227,7 +227,7 @@ static int HasSeparator(char *path) {
     return strchr(path, '/') != NULL;
 }
 
-static SceneData *FindSceneByPath(char *path, const SceneFolder *folder, const char **foundName) {
+static Scene *FindSceneByPath(char *path, const SceneFolder *folder, const char **foundName) {
     if (HasSeparator(path)) {
         char *component = static_cast<char *>(Alloc(strlen(path) + 1, __FILE__, __LINE__));
         if (component == NULL) {

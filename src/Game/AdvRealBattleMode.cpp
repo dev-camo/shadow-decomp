@@ -208,8 +208,8 @@ void Phase::phaseImpl::fn_802C3754() {
     scene.Get()->SetMotion("CharaOpen");
     scene.Get()->SetFrame(scene.Get()->GetMotionStart("CharaOpen"));
     scene.Get()->SetSpeed(1.0f);
-    scene.Get()->fn_803659DC(Chao::CSD::MOTION_END_PAUSE);
-    scene.Get()->fn_803659CC(Chao::CSD::MOTION_END_PAUSE);
+    scene.Get()->SetEndRepeatType(Chao::CSD::MOTION_REPEAT_ONCE);
+    scene.Get()->SetStartRepeatType(Chao::CSD::MOTION_REPEAT_ONCE);
     scene.Get()->Resume();
 
     scene = m_project->GetScene("Buttons");
@@ -224,41 +224,41 @@ void Phase::phaseImpl::fn_802C3754() {
     //! @bug The start frame is read from "ButtonOpen", not the "ButtonsOpen" motion just set.
     scene.Get()->SetFrame(scene.Get()->GetMotionStart("ButtonOpen"));
     scene.Get()->SetSpeed(1.0f);
-    scene.Get()->fn_803659DC(Chao::CSD::MOTION_END_PAUSE);
+    scene.Get()->SetEndRepeatType(Chao::CSD::MOTION_REPEAT_ONCE);
     scene.Get()->Resume();
 
     scene = m_project->GetScene("Arena");
     scene.Get()->SetMotion("ArenaOpen");
     scene.Get()->SetFrame(scene.Get()->GetMotionStart("ArenaOpen"));
     scene.Get()->SetSpeed(-1.0f);
-    scene.Get()->fn_803659CC(Chao::CSD::MOTION_END_PAUSE);
+    scene.Get()->SetStartRepeatType(Chao::CSD::MOTION_REPEAT_ONCE);
 
     scene = m_project->GetScene("1PCharaSelect");
     scene.Get()->SetMotion("1PClose");
     scene.Get()->SetFrame(scene.Get()->GetMotionEnd("1PClose"));
     scene.Get()->SetSpeed(1.0f);
-    scene.Get()->fn_803659DC(Chao::CSD::MOTION_END_PAUSE);
+    scene.Get()->SetEndRepeatType(Chao::CSD::MOTION_REPEAT_ONCE);
     scene.Get()->Resume();
 
     scene = m_project->GetScene("2PCharaSelect");
     scene.Get()->SetMotion("2PClose");
     scene.Get()->SetFrame(scene.Get()->GetMotionEnd("2PClose"));
     scene.Get()->SetSpeed(1.0f);
-    scene.Get()->fn_803659DC(Chao::CSD::MOTION_END_PAUSE);
+    scene.Get()->SetEndRepeatType(Chao::CSD::MOTION_REPEAT_ONCE);
     scene.Get()->Resume();
 
     scene = m_project->GetScene("Cursor1P");
     scene.Get()->SetMotion("Close");
     scene.Get()->SetFrame(scene.Get()->GetMotionEnd("Close"));
     scene.Get()->SetSpeed(1.0f);
-    scene.Get()->fn_803659DC(Chao::CSD::MOTION_END_PAUSE);
+    scene.Get()->SetEndRepeatType(Chao::CSD::MOTION_REPEAT_ONCE);
     scene.Get()->Resume();
 
     scene = m_project->GetScene("Cursor2P");
     scene.Get()->SetMotion("Close");
     scene.Get()->SetFrame(scene.Get()->GetMotionEnd("Close"));
     scene.Get()->SetSpeed(1.0f);
-    scene.Get()->fn_803659DC(Chao::CSD::MOTION_END_PAUSE);
+    scene.Get()->SetEndRepeatType(Chao::CSD::MOTION_REPEAT_ONCE);
     scene.Get()->Resume();
 }
 
@@ -333,7 +333,7 @@ bool Phase::phaseImpl::fn_802C2238() {
             if (IsScenePaused(scene.operator->())) {
                 scene.Get()->SetMotion("Select");
                 scene.Get()->SetFrame(scene.Get()->GetMotionStart("Select"));
-                scene.Get()->fn_803659DC(Chao::CSD::MOTION_END_WRAP);
+                scene.Get()->SetEndRepeatType(Chao::CSD::MOTION_REPEAT_LOOP);
                 scene.Get()->Resume();
                 m_selectShown = true;
             }
@@ -350,7 +350,7 @@ bool Phase::phaseImpl::fn_802C2238() {
             scene = m_project->GetScene("Cursor1P");
             scene.Get()->SetMotion("On");
             scene.Get()->SetFrame(scene.Get()->GetMotionStart("On"));
-            scene.Get()->fn_803659DC(Chao::CSD::MOTION_END_PAUSE);
+            scene.Get()->SetEndRepeatType(Chao::CSD::MOTION_REPEAT_ONCE);
             scene.Get()->Resume();
             fn_801D51A0(Singleton<UnkSoundManager_80053164,
                                   CreateStatic<UnkSoundManager_80053164> >::Instance(),
@@ -381,7 +381,7 @@ bool Phase::phaseImpl::fn_802C2238() {
         scene = m_project->GetScene("Cursor2P");
         scene.Get()->SetMotion("Open");
         scene.Get()->SetFrame(scene.Get()->GetMotionStart("Open"));
-        scene.Get()->fn_803659DC(Chao::CSD::MOTION_END_PAUSE);
+        scene.Get()->SetEndRepeatType(Chao::CSD::MOTION_REPEAT_ONCE);
         scene.Get()->Resume();
         scene = m_project->GetScene("Kazari");
         node = scene.Get()->fn_803666B4("tx_1p");
@@ -404,7 +404,7 @@ bool Phase::phaseImpl::fn_802C2238() {
             if (IsScenePaused(scene.operator->())) {
                 scene.Get()->SetMotion("Select");
                 scene.Get()->SetFrame(scene.Get()->GetMotionStart("Select"));
-                scene.Get()->fn_803659DC(Chao::CSD::MOTION_END_WRAP);
+                scene.Get()->SetEndRepeatType(Chao::CSD::MOTION_REPEAT_LOOP);
                 scene.Get()->Resume();
                 m_selectShown = true;
             }
@@ -421,7 +421,7 @@ bool Phase::phaseImpl::fn_802C2238() {
             scene = m_project->GetScene("Cursor2P");
             scene.Get()->SetMotion("On");
             scene.Get()->SetFrame(scene.Get()->GetMotionStart("On"));
-            scene.Get()->fn_803659DC(Chao::CSD::MOTION_END_PAUSE);
+            scene.Get()->SetEndRepeatType(Chao::CSD::MOTION_REPEAT_ONCE);
             scene.Get()->Resume();
             fn_801D51A0(Singleton<UnkSoundManager_80053164,
                                   CreateStatic<UnkSoundManager_80053164> >::Instance(),
@@ -441,7 +441,7 @@ bool Phase::phaseImpl::fn_802C2238() {
             scene = m_project->GetScene("Cursor2P");
             scene.Get()->SetMotion("Close");
             scene.Get()->SetFrame(scene.Get()->GetMotionStart("Close"));
-            scene.Get()->fn_803659DC(Chao::CSD::MOTION_END_PAUSE);
+            scene.Get()->SetEndRepeatType(Chao::CSD::MOTION_REPEAT_ONCE);
             scene.Get()->Resume();
             scene = m_project->GetScene("Kazari");
             node = scene.Get()->fn_803666B4("tx_1p");
@@ -494,7 +494,7 @@ bool Phase::phaseImpl::fn_802C2238() {
         scene = m_project->GetScene("Cursor1P");
         scene.Get()->SetMotion("Close");
         scene.Get()->SetFrame(scene.Get()->GetMotionStart("Close"));
-        scene.Get()->fn_803659DC(Chao::CSD::MOTION_END_PAUSE);
+        scene.Get()->SetEndRepeatType(Chao::CSD::MOTION_REPEAT_ONCE);
         scene.Get()->Resume();
         scene = m_project->GetScene("2PCharaSelect");
         scene.Get()->SetMotion("2PClose");
@@ -503,7 +503,7 @@ bool Phase::phaseImpl::fn_802C2238() {
         scene = m_project->GetScene("Cursor2P");
         scene.Get()->SetMotion("Close");
         scene.Get()->SetFrame(scene.Get()->GetMotionStart("Close"));
-        scene.Get()->fn_803659DC(Chao::CSD::MOTION_END_PAUSE);
+        scene.Get()->SetEndRepeatType(Chao::CSD::MOTION_REPEAT_ONCE);
         scene.Get()->Resume();
         fn_802C3F3C(2, true);
         break;
@@ -530,7 +530,7 @@ bool Phase::phaseImpl::fn_802C1BA0() {
         scene.Get()->SetMotion("ArenaOpen");
         scene.Get()->SetFrame(scene.Get()->GetMotionStart("ArenaOpen"));
         scene.Get()->SetSpeed(1.0f);
-        scene.Get()->fn_803659DC(Chao::CSD::MOTION_END_PAUSE);
+        scene.Get()->SetEndRepeatType(Chao::CSD::MOTION_REPEAT_ONCE);
         scene.Get()->Resume();
         m_selectShown = false;
         m_step = 1;
@@ -543,7 +543,7 @@ bool Phase::phaseImpl::fn_802C1BA0() {
             }
             scene.Get()->SetMotion("Select");
             scene.Get()->SetFrame(scene.Get()->GetMotionStart("Select"));
-            scene.Get()->fn_803659DC(Chao::CSD::MOTION_END_WRAP);
+            scene.Get()->SetEndRepeatType(Chao::CSD::MOTION_REPEAT_LOOP);
             scene.Get()->Resume();
             m_selectShown = true;
         } else {
@@ -576,7 +576,7 @@ bool Phase::phaseImpl::fn_802C1BA0() {
             scene.Get()->SetMotion("ArenaOpen");
             scene.Get()->SetFrame(scene.Get()->GetMotionEnd("ArenaOpen"));
             scene.Get()->SetSpeed(-1.0f);
-            scene.Get()->fn_803659CC(Chao::CSD::MOTION_END_PAUSE);
+            scene.Get()->SetStartRepeatType(Chao::CSD::MOTION_REPEAT_ONCE);
             scene.Get()->Resume();
             scene = m_project->GetScene("Kazari");
             scene.Get()->SetSpeed(-1.0f);

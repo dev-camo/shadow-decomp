@@ -15,42 +15,42 @@ namespace CSD {
  * four characters of the type. */
 #define NO_TEXLIST_MESSAGE "[%c%c%c%c]を処理するテクスチャシステムが見つかりません。\n"
 
-CSceneListener::~CSceneListener() {
+CSceneObserver::~CSceneObserver() {
     std::list<CScene *>::iterator scene;
     for (scene = m_scenes.begin(); scene != m_scenes.end();) {
         (*scene++)->fn_80365958(this);
     }
 }
 
-void CMotionEndPolicy::OnReachEnd(CScene *scene) {
-    switch (m_endAction) {
-    case MOTION_END_PAUSE:
+void CSceneMotionRepeat::OnReachEnd(CScene *scene) {
+    switch (m_endRepeatType) {
+    case MOTION_REPEAT_ONCE:
         scene->Pause();
         break;
-    case MOTION_END_WRAP:
+    case MOTION_REPEAT_LOOP:
         scene->SetFrame(scene->GetMotionStart());
         break;
-    case MOTION_END_REVERSE:
+    case MOTION_REPEAT_REVERSE:
         scene->SetSpeed(-1.0f * scene->GetSpeed());
         break;
-    case MOTION_END_REMOVE:
+    case MOTION_REPEAT_REMOVE:
         scene->m_project->RemoveScene(scene);
         break;
     }
 }
 
-void CMotionEndPolicy::OnReachStart(CScene *scene) {
-    switch (m_startAction) {
-    case MOTION_END_PAUSE:
+void CSceneMotionRepeat::OnReachStart(CScene *scene) {
+    switch (m_startRepeatType) {
+    case MOTION_REPEAT_ONCE:
         scene->Pause();
         break;
-    case MOTION_END_WRAP:
+    case MOTION_REPEAT_LOOP:
         scene->SetFrame(scene->GetMotionEnd());
         break;
-    case MOTION_END_REVERSE:
+    case MOTION_REPEAT_REVERSE:
         scene->SetSpeed(-1.0f * scene->GetSpeed());
         break;
-    case MOTION_END_REMOVE:
+    case MOTION_REPEAT_REMOVE:
         scene->m_project->RemoveScene(scene);
         break;
     }
@@ -95,7 +95,7 @@ void CProject::Copy(const CResourceBase<Project> &other) {
         m_fonts = NULL;
     }
     if (project.m_fonts != NULL) {
-        m_fonts = CSD_NEW CFontList(*project.m_fonts);
+        m_fonts = CSD_NEW CFontCollection(*project.m_fonts);
     }
 }
 
@@ -166,7 +166,7 @@ int CProject::LoadFile(const char *path) {
     return result;
 }
 
-void CFontListRef::Attach(const FontList *fonts, const RCPtr<unsigned char> &ref) {
+void CFontListRef::Attach(const FontCollection *fonts, const RCPtr<unsigned char> &ref) {
     Clear();
     m_ref = ref;
     m_fonts = fonts;
@@ -330,7 +330,7 @@ void CProject::fn_8036D238(SceneFolder *folder, const RCPtr<CSceneList> &scenes,
     }
 }
 
-void CProject::fn_8036D1B0(const SceneData *data, const char *name, const RCPtr<CSceneList> &scenes,
+void CProject::fn_8036D1B0(const Scene *data, const char *name, const RCPtr<CSceneList> &scenes,
                            UnkSceneCreator_8036C0C4 *creator) {
     RCPtr<CScene> scene = fn_8036BCAC(data, name, scenes, creator);
     scene->SetMotion(0);
@@ -428,7 +428,7 @@ void CProject::SetFonts(const CFontListRef *fonts) {
         m_fonts = NULL;
     }
     if (fonts != NULL) {
-        m_fonts = CSD_NEW CFontList(*fonts);
+        m_fonts = CSD_NEW CFontCollection(*fonts);
     }
     for (NameMap::iterator scene = m_scenes.begin(); scene != m_scenes.end(); ++scene) {
         scene->second->fn_80364538(fonts);
@@ -454,7 +454,7 @@ RCPtr<CScene> CProject::fn_8036C0C4(const char *name, UnkSceneCreator_8036C0C4 *
         return RCPtr<CScene>(NULL);
     }
     const char *key = NULL;
-    const SceneData *data;
+    const Scene *data;
     if (strchr(name, '/') != NULL) {
         data = GetSceneByPath(name, m_data, &key);
     } else {
@@ -478,7 +478,7 @@ CScene::CScene() : m_objects(NULL) {
     fn_80367500();
 }
 
-RCPtr<CScene> CProject::fn_8036BCAC(const SceneData *data, const char *name,
+RCPtr<CScene> CProject::fn_8036BCAC(const Scene *data, const char *name,
                                     const RCPtr<CSceneList> &scenes,
                                     UnkSceneCreator_8036C0C4 *creator) {
     RCPtr<CScene> scene(NULL);

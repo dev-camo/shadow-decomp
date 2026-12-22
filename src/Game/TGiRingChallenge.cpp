@@ -81,12 +81,12 @@ TGiRingChallengeImpl::TGiRingChallengeImpl() {
         scene = m_project->GetScene("Ring1P");
         if (scene.Get() != 0) {
             scene.Get()->SetFrame(scene.Get()->GetMotionEnd("OpenRing"));
-            scene.Get()->fn_803659DC(Chao::CSD::MOTION_END_PAUSE);
+            scene.Get()->SetEndRepeatType(Chao::CSD::MOTION_REPEAT_ONCE);
         }
         scene = m_project->GetScene("Ring2P");
         if (scene.Get() != 0) {
             scene.Get()->SetFrame(scene.Get()->GetMotionEnd("OpenRing"));
-            scene.Get()->fn_803659DC(Chao::CSD::MOTION_END_PAUSE);
+            scene.Get()->SetEndRepeatType(Chao::CSD::MOTION_REPEAT_ONCE);
         }
     } else {
         m_project = new CProject;
@@ -98,16 +98,16 @@ TGiRingChallengeImpl::TGiRingChallengeImpl() {
             scene.Get()->SetMotion("Open");
             scene.Get()->SetFrame(scene.Get()->GetMotionStart("Open"));
             scene.Get()->SetSpeed(1.0f);
-            scene.Get()->fn_803659DC(Chao::CSD::MOTION_END_PAUSE);
-            scene.Get()->fn_803659CC(Chao::CSD::MOTION_END_PAUSE);
+            scene.Get()->SetEndRepeatType(Chao::CSD::MOTION_REPEAT_ONCE);
+            scene.Get()->SetStartRepeatType(Chao::CSD::MOTION_REPEAT_ONCE);
         }
         scene = m_project->GetScene("Zanki");
         if (scene.Get() != 0) {
             scene.Get()->SetMotion("Open");
             scene.Get()->SetFrame(scene.Get()->GetMotionStart("Open"));
             scene.Get()->SetSpeed(1.0f);
-            scene.Get()->fn_803659DC(Chao::CSD::MOTION_END_PAUSE);
-            scene.Get()->fn_803659CC(Chao::CSD::MOTION_END_PAUSE);
+            scene.Get()->SetEndRepeatType(Chao::CSD::MOTION_REPEAT_ONCE);
+            scene.Get()->SetStartRepeatType(Chao::CSD::MOTION_REPEAT_ONCE);
         }
     }
 

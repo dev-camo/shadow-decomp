@@ -84,13 +84,13 @@ GiGameOver::GiGameOver(Task *parent) : Task(parent) {
                 scene.Get()->SetMotion("GameoverOpen");
                 m_state = 0;
             }
-            scene.Get()->fn_803659DC(Chao::CSD::MOTION_END_PAUSE);
+            scene.Get()->SetEndRepeatType(Chao::CSD::MOTION_REPEAT_ONCE);
         }
 
         scene = m_project->GetScene("Loop");
         if (scene.Get() != 0) {
             scene.Get()->SetMotion("Loop");
-            scene.Get()->fn_803659DC(Chao::CSD::MOTION_END_WRAP);
+            scene.Get()->SetEndRepeatType(Chao::CSD::MOTION_REPEAT_LOOP);
         }
     }
 
@@ -128,7 +128,7 @@ void GiGameOver::Update(float dt) {
         if (IsScenePaused(scene.operator->())) {
             scene.Get()->SetMotion("ContinueOpen");
             scene.Get()->SetFrame(scene.Get()->GetMotionStart("ContinueOpen"));
-            scene.Get()->fn_803659DC(Chao::CSD::MOTION_END_PAUSE);
+            scene.Get()->SetEndRepeatType(Chao::CSD::MOTION_REPEAT_ONCE);
             scene.Get()->Resume();
             m_state++;
         }
@@ -137,7 +137,7 @@ void GiGameOver::Update(float dt) {
         if (IsScenePaused(scene.operator->())) {
             scene.Get()->SetMotion("Select");
             scene.Get()->SetFrame(scene.Get()->GetMotionStart("Select"));
-            scene.Get()->fn_803659DC(Chao::CSD::MOTION_END_WRAP);
+            scene.Get()->SetEndRepeatType(Chao::CSD::MOTION_REPEAT_LOOP);
             scene.Get()->Resume();
             m_busy = false;
             m_state++;
@@ -147,7 +147,7 @@ void GiGameOver::Update(float dt) {
         if (m_confirmed) {
             scene.Get()->SetMotion("On");
             scene.Get()->SetFrame(scene.Get()->GetMotionStart("On"));
-            scene.Get()->fn_803659DC(Chao::CSD::MOTION_END_PAUSE);
+            scene.Get()->SetEndRepeatType(Chao::CSD::MOTION_REPEAT_ONCE);
             scene.Get()->Resume();
             if (m_yes) {
                 if (!lbl_8057D6A0.field_0xA8.field_0xA) {
@@ -170,7 +170,7 @@ void GiGameOver::Update(float dt) {
             scene.Get()->SetMotion("ContinueOpen");
             scene.Get()->SetFrame(scene.Get()->GetMotionEnd("ContinueOpen"));
             scene.Get()->SetSpeed(-1.0f);
-            scene.Get()->fn_803659CC(Chao::CSD::MOTION_END_PAUSE);
+            scene.Get()->SetStartRepeatType(Chao::CSD::MOTION_REPEAT_ONCE);
             scene.Get()->Resume();
             m_state++;
         }

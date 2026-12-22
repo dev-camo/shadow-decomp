@@ -1,5 +1,5 @@
 /* csdmMotionPalette.cpp (original name from the library's allocation calls): the palette of a
- * scene's runtime entries as an object (csdm.h). Class and function names are inferred.
+ * scene's runtime entries as an object (csdm.h). Function names are inferred.
  * Definitions are in reverse address order (deferred inlining emits the last definition first). */
 #include "Game/CSD/csdm.h"
 #include <new>
@@ -24,25 +24,25 @@ CMotionPaletteRef::CMotionPaletteRef() {
     Clear();
 }
 
-CMotionPalette::CMotionPalette(const SceneData *scene, const FontList *fonts) {
+CMotionPalette::CMotionPalette(const Scene *scene, const FontCollection *fonts) {
     m_palette = static_cast<MotionPalette *>(Alloc(GetPaletteSize(scene), __FILE__, __LINE__));
     m_ref.Reset(reinterpret_cast<unsigned char *>(m_palette), ReleasePaletteBlock);
     InitPalette(m_palette, scene, fonts);
 }
 
-void CMotionPattern::Attach(MotionPaletteEntry *entry, const RCPtr<unsigned char> &ref) {
+void CMotionPattern::Attach(MotionPattern *entry, const RCPtr<unsigned char> &ref) {
     Clear();
     m_ref = ref;
     m_entry = entry;
 }
 
-CMotionPattern::CMotionPattern(MotionPaletteEntry *entry, const RCPtr<unsigned char> &ref) {
+CMotionPattern::CMotionPattern(MotionPattern *entry, const RCPtr<unsigned char> &ref) {
     Attach(entry, ref);
 }
 
 CMotionPattern *CMotionPalette::GetPattern(CMotionPattern *result,
                                            const UnkNodeEntry_80366640 &element) {
-    MotionPaletteEntry *entry = &m_palette->layers[element.layer].entries[element.element];
+    MotionPattern *entry = &m_palette->layers[element.layer].entries[element.element];
 
     return ::new (result) CMotionPattern(entry, m_ref);
 }

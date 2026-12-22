@@ -94,12 +94,12 @@ bool TPjsCsd::fn_8003FB10() {
     }
     if (scene != lbl_805EE118) {
         if (field_0x0->flag) {
-            if (scene->fn_803659D4() != Chao::CSD::MOTION_END_PAUSE) {
-                scene->fn_803659DC(Chao::CSD::MOTION_END_PAUSE);
+            if (scene->GetEndRepeatType() != Chao::CSD::MOTION_REPEAT_ONCE) {
+                scene->SetEndRepeatType(Chao::CSD::MOTION_REPEAT_ONCE);
             }
         } else {
-            if (scene->fn_803659D4() != Chao::CSD::MOTION_END_WRAP) {
-                scene->fn_803659DC(Chao::CSD::MOTION_END_WRAP);
+            if (scene->GetEndRepeatType() != Chao::CSD::MOTION_REPEAT_LOOP) {
+                scene->SetEndRepeatType(Chao::CSD::MOTION_REPEAT_LOOP);
             }
         }
         scene->SetFrame(0.0f);
@@ -281,11 +281,11 @@ void TPjsSceneTour::fn_8003D6E8(const char *motion, int mode) {
     field_0xC->Resume();
     switch (mode) {
     case 1:
-        field_0xC->fn_803659DC(Chao::CSD::MOTION_END_PAUSE);
+        field_0xC->SetEndRepeatType(Chao::CSD::MOTION_REPEAT_ONCE);
         field_0x10 = false;
         break;
     case 2:
-        field_0xC->fn_803659DC(Chao::CSD::MOTION_END_WRAP);
+        field_0xC->SetEndRepeatType(Chao::CSD::MOTION_REPEAT_LOOP);
         field_0x10 = false;
         break;
     }

@@ -20,18 +20,17 @@ static ChannelValue InterpolateColor(const Keyframe *first, const Keyframe *seco
 static ChannelValue InterpolateHermite(const Keyframe *first, const Keyframe *second, f32 frame);
 static ChannelValue HoldKeyValue(const Keyframe *first, const Keyframe *second, f32 frame);
 static void UpdateEntries(MotionPaletteLayer *layer, int index, const LayerData *source,
-                          const LayerMotion *motion, const FontList *fonts, f32 frame,
-                          MotionPaletteEntry *parent, const SceneData *scene, s32 flags,
-                          f32 frameStep, int depth);
-static void UpdateEntry(MotionPaletteEntry *entry, const ElementData *element,
-                        const ChannelAnimation *animation, f32 frame,
-                        const MotionPaletteEntry *parent, const SceneData *scene, u32 flags,
-                        f32 frameStep);
-static void EvaluateChannels(MotionPaletteEntry *entry, const ElementData *element,
-                             const ChannelAnimation *animation, f32 frame, const SceneData *scene,
+                          const LayerMotion *motion, const FontCollection *fonts, f32 frame,
+                          MotionPattern *parent, const Scene *scene, s32 flags, f32 frameStep,
+                          int depth);
+static void UpdateEntry(MotionPattern *entry, const Node *element,
+                        const ChannelAnimation *animation, f32 frame, const MotionPattern *parent,
+                        const Scene *scene, u32 flags, f32 frameStep);
+static void EvaluateChannels(MotionPattern *entry, const Node *element,
+                             const ChannelAnimation *animation, f32 frame, const Scene *scene,
                              f32 frameStep);
-static void UpdateEntryTransform(MotionPaletteEntry *entry, const ElementData *element,
-                                 const MotionPaletteEntry *parent, const SceneData *scene);
+static void UpdateEntryTransform(MotionPattern *entry, const Node *element,
+                                 const MotionPattern *parent, const Scene *scene);
 
 /* A colour as four channel bytes. */
 union ColorBytes {
@@ -49,8 +48,8 @@ enum PaletteUpdate {
     UPDATE_SCREEN = 8  /* the screen changed: the entries are rebuilt */
 };
 
-void UpdatePalette(MotionPalette *palette, const SceneData *scene, const SceneMotion *motion,
-                   const FontList *fonts, f32 frame, MotionPaletteEntry *parent) {
+void UpdatePalette(MotionPalette *palette, const Scene *scene, const Motion *motion,
+                   const FontCollection *fonts, f32 frame, MotionPattern *parent) {
     if (frame < 0.0f) {
         frame = 0.0f;
     }
@@ -170,7 +169,7 @@ void UpdatePalette(MotionPalette *palette, const SceneData *scene, const SceneMo
     }
 }
 
-int FindSceneNameIndex(const SceneData *scene, const char *name) {
+int FindSceneNameIndex(const Scene *scene, const char *name) {
     NameEntry key;
     key.name = name;
     key.index = -1;
@@ -186,10 +185,10 @@ int FindSceneNameIndex(const SceneData *scene, const char *name) {
 /* Updates the entry of an element, then its children and its next sibling. Flags are those of
  * UpdatePalette; depth is the number of ancestors below the palette's parent. */
 static void UpdateEntries(MotionPaletteLayer *layer, int index, const LayerData *source,
-                          const LayerMotion *motion, const FontList *fonts, f32 frame,
-                          MotionPaletteEntry *parent, const SceneData *scene, s32 flags,
-                          f32 frameStep, int depth) {
-    MotionPaletteEntry *entry = &layer->entries[index];
+                          const LayerMotion *motion, const FontCollection *fonts, f32 frame,
+                          MotionPattern *parent, const Scene *scene, s32 flags, f32 frameStep,
+                          int depth) {
+    MotionPattern *entry = &layer->entries[index];
 
     if (depth > 0) {
         entry->parent = parent;
@@ -262,10 +261,9 @@ static void UpdateEntries(MotionPaletteLayer *layer, int index, const LayerData 
 
 /* Evaluates the entry's channels at a frame, and applies what changed. Flags are those of
  * UpdatePalette. */
-static void UpdateEntry(MotionPaletteEntry *entry, const ElementData *element,
-                        const ChannelAnimation *animation, f32 frame,
-                        const MotionPaletteEntry *parent, const SceneData *scene, u32 flags,
-                        f32 frameStep) {
+static void UpdateEntry(MotionPattern *entry, const Node *element,
+                        const ChannelAnimation *animation, f32 frame, const MotionPattern *parent,
+                        const Scene *scene, u32 flags, f32 frameStep) {
     if (entry->vertices == NULL) {
         return;
     }
@@ -309,8 +307,8 @@ static void UpdateEntry(MotionPaletteEntry *entry, const ElementData *element,
 /* Sets the entry's channel values. The entry's own values always apply; otherwise a channel that
  * is not final yet comes from the animation track (evaluated at the frame) or from the element's
  * values (the library defaults for channels the element does not store). The scene is unused. */
-static void EvaluateChannels(MotionPaletteEntry *entry, const ElementData *element,
-                             const ChannelAnimation *animation, f32 frame, const SceneData *scene,
+static void EvaluateChannels(MotionPattern *entry, const Node *element,
+                             const ChannelAnimation *animation, f32 frame, const Scene *scene,
                              f32 frameStep) {
     u32 bit;
     std::uint32_t *values = entry->channels.raw;
@@ -367,8 +365,8 @@ static void EvaluateChannels(MotionPaletteEntry *entry, const ElementData *eleme
 /* Applies what changed to the entry: builds the matrix from the translation, rotation and scale
  * channels, and updates the hidden state and the tint (combined with the parent's as the element
  * asks) and the colours of the vertices. */
-static void UpdateEntryTransform(MotionPaletteEntry *entry, const ElementData *element,
-                                 const MotionPaletteEntry *parent, const SceneData *scene) {
+static void UpdateEntryTransform(MotionPattern *entry, const Node *element,
+                                 const MotionPattern *parent, const Scene *scene) {
     u32 flags = element->flags;
 
     if (entry->flags & ENTRY_MATRIX_CHANGED) {
@@ -513,7 +511,7 @@ static void UpdateEntryTransform(MotionPaletteEntry *entry, const ElementData *e
 
 /* Sets the colour of the four corners of every quad of an entry to the entry's corner colours.
  * Entries without textures are read with a 0xC vertex stride (PlainVertex, inferred). */
-void SetEntryColors(MotionPaletteEntry *entry) {
+void SetEntryColors(MotionPattern *entry) {
     if (entry->textures != NULL) {
         for (int quad = 0; quad < entry->quadCount; quad++) {
             for (int corner = 0; corner < 4; corner++) {
@@ -533,7 +531,7 @@ void SetEntryColors(MotionPaletteEntry *entry) {
 /* Sets the draw colour of every vertex of an entry to the vertex colour with each channel scaled by
  * the same channel of the word at 0x24 of the entry (field_0x24, used as four channel bytes), as a
  * fraction of 255. */
-void TintEntryColors(MotionPaletteEntry *entry) {
+void TintEntryColors(MotionPattern *entry) {
     ColorBytes tint;
 
     tint.packed = entry->field_0x24;
@@ -570,7 +568,7 @@ void TintEntryColors(MotionPaletteEntry *entry) {
     }
 }
 
-void ApplyScreenAspect(MotionPaletteEntry *entry, const SceneData *scene) {
+void ApplyScreenAspect(MotionPattern *entry, const Scene *scene) {
     /* The scene's aspect ratio (4:3 in version 0 files) relative to the screen's. */
     f32 aspect = 1.3333f;
     if (scene->version >= 1) {
@@ -620,8 +618,7 @@ void ApplyScreenAspect(MotionPaletteEntry *entry, const SceneData *scene) {
 /* Sets the texture region of a type 1 element's quad from the entry's pattern: the glyph of the
  * pattern, or the blend of the glyphs of two patterns, with the element's flips applied. The quad
  * is given the layout of a textured quad if it was not one. */
-void SetEntryPattern(MotionPaletteEntry *entry, const ElementData *element,
-                     const SceneData *scene) {
+void SetEntryPattern(MotionPattern *entry, const Node *element, const Scene *scene) {
     if (element->type != 1) {
         return;
     }

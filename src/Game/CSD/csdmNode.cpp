@@ -10,7 +10,7 @@
 namespace Chao {
 namespace CSD {
 
-void CNodeListener::fn_8036B9FC(CNode *node) {
+void CNodeObserver::fn_8036B9FC(CNode *node) {
     m_nodes.remove(node);
 }
 
@@ -32,13 +32,13 @@ void CElementDataRef::Clear() {
     m_element = NULL;
 }
 
-void CElementDataRef::Attach(ElementData *element, const RCPtr<unsigned char> &ref) {
+void CElementDataRef::Attach(Node *element, const RCPtr<unsigned char> &ref) {
     Clear();
     m_ref = ref;
     m_element = element;
 }
 
-CNode::CNode(ElementData *element, const RCPtr<unsigned char> &ref, CMotionPalette *palette,
+CNode::CNode(Node *element, const RCPtr<unsigned char> &ref, CMotionPalette *palette,
              const UnkNodeEntry_80366640 &elementRef, CScene *scene, const CFontListRef *fonts)
     : m_fonts(NULL) {
     Attach(element, ref);
@@ -49,7 +49,7 @@ CNode::CNode(ElementData *element, const RCPtr<unsigned char> &ref, CMotionPalet
     field_0x30 = elementRef.name;
     m_scene = scene;
     if (fonts != NULL) {
-        m_fonts = ::new (&m_objects->fonts) CFontList(*fonts);
+        m_fonts = ::new (&m_objects->fonts) CFontCollection(*fonts);
     }
 }
 
@@ -58,14 +58,14 @@ CElementDataRef::~CElementDataRef() {
 }
 
 CNode::~CNode() {
-    fn_8036AAC8(&CNodeListener::fn_8036B9FC, GetSender());
-    m_listeners.clear();
+    fn_8036AAC8(&CNodeObserver::fn_8036B9FC, GetSubject());
+    m_observers.clear();
     if (m_pattern != NULL) {
         m_pattern->~CMotionPattern();
         m_pattern = NULL;
     }
     if (m_fonts != NULL) {
-        m_fonts->~CFontList();
+        m_fonts->~CFontCollection();
         m_fonts = NULL;
     }
     Free(m_objects);
@@ -93,7 +93,7 @@ void CNode::SetTranslation(f32 x, f32 y) {
 }
 
 ChannelValue CNode::GetInitialValue(int channel) const {
-    const ElementData *element = m_element;
+    const Node *element = m_element;
 
     if (element->channelMask == GetFullChannelMask()) {
         return element->channelValues[channel];
@@ -160,16 +160,16 @@ s32 CNode::GetValue(int index) const {
     return m_pattern->GetValue(index);
 }
 
-void CNodeListenerSource::fn_8036AAC8(void (CNodeListener::*event)(CNode *), CNode *node) {
-    std::list<CNodeListener *>::iterator listener;
+void CNodeListenerSource::fn_8036AAC8(void (CNodeObserver::*event)(CNode *), CNode *node) {
+    std::list<CNodeObserver *>::iterator listener;
 
-    for (listener = m_listeners.begin(); listener != m_listeners.end(); ++listener) {
+    for (listener = m_observers.begin(); listener != m_observers.end(); ++listener) {
         ((*listener)->*event)(node);
     }
 }
 
 void CNode::fn_8036A954() {
-    fn_8036AAC8(&CNodeListener::fn_0xC, this);
+    fn_8036AAC8(&CNodeObserver::fn_0xC, this);
     for (CallbackList::iterator callback = m_callbacks.begin(); callback != m_callbacks.end();) {
         if (!(*callback)->Invoke(this)) {
             callback = m_callbacks.erase(callback);
@@ -181,11 +181,11 @@ void CNode::fn_8036A954() {
 
 void CNode::SetFonts(const CFontListRef *fonts) {
     if (m_fonts != NULL) {
-        m_fonts->~CFontList();
+        m_fonts->~CFontCollection();
         m_fonts = NULL;
     }
     if (fonts != NULL) {
-        m_fonts = ::new (&m_objects->fonts) CFontList(*fonts);
+        m_fonts = ::new (&m_objects->fonts) CFontCollection(*fonts);
     }
 }
 
@@ -318,14 +318,14 @@ void CNode::fn_8036A20C() {
     m_scene->RebuildPalette();
     m_element->flags = flags;
 
-    MotionPaletteEntry *entry = m_pattern->m_entry;
+    MotionPattern *entry = m_pattern->m_entry;
 
     entry->flags &= ~ENTRY_TRANSFORM_SET;
     entry->flags &= ~ENTRY_ALL_CHANNELS_SET;
     MarkEntryDirty(entry);
 }
 
-CNode *CNode::GetSender() {
+CNode *CNode::GetSubject() {
     return this;
 }
 

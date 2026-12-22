@@ -130,10 +130,10 @@ void Result2PAction::fn_8017458C() {
         m_project->Load(m_projectData, m_projectSize, 0);
         m_project->fn_8036D598(0);
         scene = m_project->GetScene("Result");
-        scene.Get()->fn_803659DC(Chao::CSD::MOTION_END_PAUSE);
+        scene.Get()->SetEndRepeatType(Chao::CSD::MOTION_REPEAT_ONCE);
         scene.Get()->SetSpeed(0.0f);
         scene = m_project->GetScene("TimeUp");
-        scene.Get()->fn_803659DC(Chao::CSD::MOTION_END_PAUSE);
+        scene.Get()->SetEndRepeatType(Chao::CSD::MOTION_REPEAT_ONCE);
         scene.Get()->SetSpeed(0.0f);
     }
 

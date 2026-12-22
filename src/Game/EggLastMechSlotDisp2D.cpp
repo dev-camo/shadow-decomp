@@ -111,12 +111,12 @@ EggLastMechSlotDisp2D::Impl::Impl()
             m_project->fn_8036D598(0);
 
             m_displayLg = m_project->GetScene("DisplayLg");
-            m_displayLg->fn_803659DC(Chao::CSD::MOTION_END_PAUSE);
+            m_displayLg->SetEndRepeatType(Chao::CSD::MOTION_REPEAT_ONCE);
             m_displayLg->Pause();
 
             m_displaySml = m_project->GetScene("DisplaySml");
-            m_displaySml->fn_803659DC(Chao::CSD::MOTION_END_PAUSE);
-            m_displaySml->fn_803659CC(Chao::CSD::MOTION_END_PAUSE);
+            m_displaySml->SetEndRepeatType(Chao::CSD::MOTION_REPEAT_ONCE);
+            m_displaySml->SetStartRepeatType(Chao::CSD::MOTION_REPEAT_ONCE);
             m_displaySml->Pause();
 
             RCPtr<CNode> node = m_displaySml->fn_803666B4("Null_display_sml");
@@ -124,7 +124,7 @@ EggLastMechSlotDisp2D::Impl::Impl()
             for (int i = 0; i < 3; i++) {
                 m_iconScenes[i] = m_project->GetScene(s_iconSceneNames[i]);
                 m_iconScenes[i]->fn_803663C0(node);
-                m_iconScenes[i]->fn_803659DC(Chao::CSD::MOTION_END_WRAP);
+                m_iconScenes[i]->SetEndRepeatType(Chao::CSD::MOTION_REPEAT_LOOP);
                 m_iconScenes[i]->Pause();
             }
         }
