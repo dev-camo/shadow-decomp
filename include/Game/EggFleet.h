@@ -162,8 +162,8 @@ class EggFleet {
     /* 0x40 */ float field_0x40;
     /* 0x44 */ float field_0x44;
     /* 0x48 */ std::vector<boost::shared_ptr<EggCannon> > field_0x48;
-    /* Cannon indices: only this storage layout is recovered. The original uses the void-pointer
-     * vector implementation; its element type and implementation remain unresolved. */
+    /* Cannon indices (inferred). The game's code shows only that they are four-byte values in the
+     * shared vector (see <vector>); that they are unsigned is inferred. */
     /* 0x54 */ std::vector<u32> field_0x54;
     /* 0x60 */ UnkSoundHandle_801D3DC8 field_0x60;
 };

@@ -2711,21 +2711,13 @@ config.libs = [
             # (255 functions) with its .ctors, .rodata, .data, .bss, .sdata, .sbss and .sdata2.
             # The source has bodies for FleetHolder, EggFleet, EggCannon and EggCannonBullet and
             # the static initialiser, and for Gadget::fn_800CBC1C and the parameter-label callback
-            # fn_800CBC20 at the start of the range; 238 of the 255 functions match in USA
+            # fn_800CBC20 at the start of the range; 245 of the 255 functions match in USA
             # (GUPE8P). Not emitted by this object:
-            # - the collision-callback assignment at 0x800D0B64, a 0x30-byte function that calls
-            #   the function at 0x800D0B94 and returns this. This object emits the function1
-            #   operator= (0x58 bytes: copy construct, swap, destroy), swap, copy constructor and
-            #   assign_to_own, which pair with 0x800D0B94, 0x800D0BEC, 0x800D0C4C and 0x800D0C8C.
-            #   The symbol list keeps the operator= name on the wrapper because every caller,
-            #   including those in source-linked units, binds to 0x800D0B64 by that name; moving
-            #   it to 0x800D0B94 changes main.dol. The four paired functions keep placeholders;
             # - checked_delete<EggFleet> (0x800CBF70): checked_deleter<EggFleet>::operator()
             #   calls it in the original, where this build inlines it and calls the destructor;
             # - the 8-byte pointer accessor at 0x800CD5F8 (load and return) and the function at
             #   0x800CD600 that calls the vector bounds check and error report at 0x800D11C4, which
-            #   EggFleet::fn_800CCF30 calls out of line;
-            # - the std::vector<void *> reserve copy and its helper (0x800D15A4).
+            #   EggFleet::fn_800CCF30 calls out of line.
             # Near misses: the static initialiser (6 words: the original loads its six float
             # literals into other registers and in another order), the EggCannon constructor (8
             # data offsets from the unit's data base differ, in five distinct pairs such as 0x4A0
