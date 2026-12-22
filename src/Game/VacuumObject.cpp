@@ -6,11 +6,11 @@
 #include "Game/AngleConversion.h"
 #include "Game/CharInfo.h"
 #include "Game/EffectElement.h"
+#include "Game/MetersToUnits.h"
 #include "Game/PlayerCommands.h"
 #include "Game/UnkBitFlags_80014E04.h"
 #include "Game/UnkSoundManager_80053164.h"
 #include "Game/WeaponVacuumBase.h"
-#include "Game/fn_8005AE20.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/UnkTaskManager_8001C4F8.h"
 #include "boost/shared_ptr.hpp"
@@ -63,11 +63,9 @@ const float lbl_805F72B0 = 3.5f;
 /* -1080 degrees in radians (see the header). */
 const float lbl_805EFEE8 = DegreesToRadians(-1080.0f);
 /* The magnitudes of the pull towards the origin in fn_80238654 while the character info is alive
- * and after it has expired (purpose inferred). The original's static initialiser (USA (GUPE8P)
- * 0x80238A4C) stores 1500 and 6000 to these .sbss words at startup, as fn_8005AE20 (ten times
- * its argument) gives for 150 and 600; the arguments are inferred from that factor. */
-static const float lbl_805EFEEC = fn_8005AE20(150.0f);
-static const float lbl_805EFEF0 = fn_8005AE20(600.0f);
+ * and after it has expired (purpose inferred). */
+static const float lbl_805EFEEC = MetersToUnits(150.0f);
+static const float lbl_805EFEF0 = MetersToUnits(600.0f);
 
 UnkVacuumState_802389BC::UnkVacuumState_802389BC(int kind)
     : m_kind(kind), field_0x6C(0.0f, 0.0f, 0.0f) {

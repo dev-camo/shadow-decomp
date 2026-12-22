@@ -3501,7 +3501,7 @@ Instance__Q39Sonicteam6System91Singleton<20UnkNodePool_8005A91C,Q39Sonicteam6Sys
 __ct__26UnkAttackCallback_8005A98CFv = .text:0x8005A98C; // type:function size:0x30 scope:weak
 __ct__Q25boost113function1<v,RQ412SonicteamUSA6System10CharaColli19AttackCallbackParam,Q23std34allocator<Q25boost13function_base>>Fv = .text:0x8005A9BC; // type:function size:0x14 scope:weak
 fn_8005A9D0 = .text:0x8005A9D0; // type:function size:0x450
-fn_8005AE20 = .text:0x8005AE20; // type:function size:0xC scope:weak
+MetersToUnits__Ff = .text:0x8005AE20; // type:function size:0xC scope:weak
 __ct<Q412SonicteamUSA6System10CharaColli16CharaColliAttack>__Q25boost63weak_ptr<Q412SonicteamUSA6System10CharaColli16CharaColliAttack>FRCQ25boost65shared_ptr<Q412SonicteamUSA6System10CharaColli16CharaColliAttack> = .text:0x8005AE2C; // type:function size:0x40 scope:local
 __as<8CharInfo>__Q25boost19weak_ptr<8CharInfo>FRCQ25boost21shared_ptr<8CharInfo> = .text:0x8005AE6C; // type:function size:0x40 scope:local
 HasHit__Q412SonicteamUSA6System10CharaColli16CharaColliAttackFQ25boost63weak_ptr<Q412SonicteamUSA6System10CharaColli16CharaColliAttack> = .text:0x8005AEAC; // type:function size:0x114 scope:weak

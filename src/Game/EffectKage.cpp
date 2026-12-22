@@ -5,13 +5,13 @@
  * above the ground point, turns it to the ground's normal and flattens it (y scale 0).
  * Definitions are in reverse address order (the compiler emits functions last-defined first). */
 #include "Game/EffectKage.h"
+#include "Game/MetersToUnits.h"
 #include "Game/PlayerBase.h"
 #include "Game/Render.h"
 #include "Game/Task.h"
 #include "Game/UnkManager_80078C88.h"
 #include "Game/UnkResource_80012700.h"
 #include "Game/fn_80015D68.h"
-#include "Game/fn_8005AE20.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/UnkTaskManager_8001C4F8.h"
 #include "boost/bind.hpp"
@@ -124,13 +124,13 @@ void fn_803566B0(void) {
 }
 
 /* up must be a unit vector that is not parallel to direction: the forward axis is the normalised
- * (Vector3::Normalized) cross product of their cross product and up. The model is raised 0.02 m
- * (fn_8005AE20 converts metres) along up, turned to the frame of up and direction, and scaled by
- * size across and size * ratio along. */
+ * (Vector3::Normalized) cross product of their cross product and up. The model is raised 0.02
+ * metres along up, turned to the frame of up and direction, and scaled by size across and
+ * size * ratio along. */
 void fn_80356544(const Vector3 &position, const Vector3 &up, const Vector3 &direction, float ratio,
                  float size) {
     if (s_task) {
-        Matrix34 matrix = Matrix34::Translation(position + up * fn_8005AE20(0.02f));
+        Matrix34 matrix = Matrix34::Translation(position + up * MetersToUnits(0.02f));
         Vector3 side(Cross(up, direction));
         Vector3 forward(Cross(side, up).Normalized());
         UnkRotation3 rotation = fn_8040F364(forward, up);
@@ -147,7 +147,7 @@ void fn_80356544(const Vector3 &position, const Vector3 &up, const Vector3 &dire
  * tilted. */
 void fn_80356400(const Vector3 &position, const Vector3 &direction, float size) {
     if (s_task) {
-        Matrix34 matrix = Matrix34::Translation(position + direction * fn_8005AE20(0.02f));
+        Matrix34 matrix = Matrix34::Translation(position + direction * MetersToUnits(0.02f));
         Vector3 up(0.0f, 1.0f, 0.0f);
         float cosine = Dot(up, direction);
         if (cosine < 0.9995f) {

@@ -4,18 +4,18 @@
  * emits functions last-defined first). */
 #include "Game/WeaponVacuumBase.h"
 #include "Game/CharInfo.h"
+#include "Game/MetersToUnits.h"
 #include "Game/Target.h"
 #include "Game/TargetManageTask.h"
 #include "Game/UnkWeaponModel_800631FC.h"
 #include "Game/VacuumObject.h"
-#include "Game/fn_8005AE20.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 
 /* The distance ahead of the weapon's model at which fn_80239A34 places the target of the object it
- * pulls in (name inferred). Initialised at startup through fn_8005AE20, which gives 300. */
-static float s_pullDistance = fn_8005AE20(30.0f);
+ * pulls in (name inferred). */
+static const float s_pullDistance = MetersToUnits(30.0f);
 
 namespace Weapon {
 
@@ -120,8 +120,8 @@ boost::weak_ptr<Target> WeaponVacuumBase::fn_80239604(float radius) {
     Vector3 position = fn_8040FB08(matrix);
     Vector3 direction = matrix->TransformDirection(Vector3(0.0f, 0.0f, 1.0f));
 
-    /* Searches from one unit (fn_8005AE20) behind the model, along its z axis. */
-    position -= direction * fn_8005AE20(1.0f);
+    /* Searches from one metre behind the model, along its z axis. */
+    position -= direction * MetersToUnits(1.0f);
 
     boost::shared_ptr<TargetSearchList> searchList;
     searchList.reset(UnkTargetManagerSingleton_80060058::Instance()->CreateSearchList());

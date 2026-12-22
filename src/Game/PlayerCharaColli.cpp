@@ -15,6 +15,7 @@
 #include "Game/CharaColliAttack.h"
 #include "Game/CharaColliBase.h"
 #include "Game/CharaColliBaseCharInfo.h"
+#include "Game/MetersToUnits.h"
 #include "Game/Player.h"
 #include "Game/PlayerBase.h"
 #include "Game/PlayerCommands.h"
@@ -31,7 +32,6 @@
 #include "Game/VehicleCharaColliMove.h"
 #include "Game/fn_8000A950_near_zero.h"
 #include "Game/fn_8000AD08_near_equal.h"
-#include "Game/fn_8005AE20.h"
 #include "Game/fn_800979E8.h"
 #include "layout_check.h"
 
@@ -521,7 +521,7 @@ extern "C" void fn_8009728C(const boost::shared_ptr<Player::PlayerBase> &player,
             Vector3 snapPos(pos);
             Vector3 snapMotion;
             snapMotion = hitPoint - snapPos;
-            snapMotion -= snapMotion.Normalized() * fn_8005AE20(0.1f);
+            snapMotion -= snapMotion.Normalized() * MetersToUnits(0.1f);
             Vector3 snapNormal;
             if (SweepSphere(&snapNormal, normalMask, includeMask, 0x40000, player, &snapPos,
                             &snapMotion, NULL, NULL, NULL, 1)) {
@@ -539,7 +539,7 @@ extern "C" void fn_8009728C(const boost::shared_ptr<Player::PlayerBase> &player,
         float dist = fn_800979E8(player, &hitPoint, NULL, NULL, NULL, NULL, &seg, NULL, includeMask,
                                  0x40000, 2);
         downOffset = hitPoint - pos;
-        downOffset -= downOffset.Normalized() * fn_8005AE20(0.1f);
+        downOffset -= downOffset.Normalized() * MetersToUnits(0.1f);
         if (dist < 0.0f) {
             dist = 100000.0f;
         }

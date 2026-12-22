@@ -1,15 +1,14 @@
 /* The Monster gadget (class and behaviour described in Game/Monster.h) and the methods of its
  * MonsterCharInfo. File name inferred from the class. Definitions are in reverse address order
- * (deferred inlining emits functions last-defined first). The lengths in metres below assume that
- * fn_8005AE20 converts metres to the game's units (inferred). */
+ * (deferred inlining emits functions last-defined first). */
 #include "Game/Monster.h"
 #include "Game/CharInfo.h"
 #include "Game/GadgetTypeInfo.h"
+#include "Game/MetersToUnits.h"
 #include "Game/MonsterControl.h"
 #include "Game/UnkCharInfoTable_800DDF20.h"
 #include "Game/UnkSoundManager_80053164.h"
 #include "Game/UnkWorld_80021B08.h"
-#include "Game/fn_8005AE20.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_804157E8_motion_control.h"
 #include "Game/fn_8000A950_near_zero.h"
@@ -25,19 +24,19 @@ using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
 
 /* The half extents of the box probe (fn_800C7C34's halfExtents), 6 by 6 by 0.5 metres. */
-static Vector3 s_probeHalfExtents(fn_8005AE20(6.0f), fn_8005AE20(6.0f), fn_8005AE20(0.5f));
+static Vector3 s_probeHalfExtents(MetersToUnits(6.0f), MetersToUnits(6.0f), MetersToUnits(0.5f));
 /* The vector the constructor passes as fn_800C7C34's arg6, where ElecCircuitColli passes the zero
  * vector lbl_805E07A0 (not understood). */
-static Vector3 s_probeVector(0.0f, fn_8005AE20(-5.0f), fn_8005AE20(-6.0f));
+static Vector3 s_probeVector(0.0f, MetersToUnits(-5.0f), MetersToUnits(-6.0f));
 /* The absolute z of s_probeVector (60), which UpdateBody subtracts from the character's
  * distance. */
 static const float s_probeVectorDepth = fn_8000A980(s_probeVector.z);
 /* The initial m_leadDistance (15 metres) and the amount that a MISS takes off it (7.5 metres). */
-static const float s_leadDistance = fn_8005AE20(15.0f);
-static const float s_missDistance = fn_8005AE20(7.5f);
+static const float s_leadDistance = MetersToUnits(15.0f);
+static const float s_missDistance = MetersToUnits(7.5f);
 /* For a movement speed v, UpdateBody requests the motion frame speed v / (60 * (this / 80)); this
  * is 50 metres a second. */
-static const float s_motionSpeedBase = fn_8005AE20(50.0f);
+static const float s_motionSpeedBase = MetersToUnits(50.0f);
 
 /* The sound that START, MISS, END and a finishing attack play. */
 static const u16 s_actionSound = 0x744F;
@@ -290,10 +289,10 @@ bool Monster::IsFinished() {
 
 void Monster::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
     fn_800C9DBC(owner, &m_params, sizeof(m_params));
-    m_params.minSpeed = fn_8005AE20(m_params.minSpeed);
-    m_params.maxSpeed = fn_8005AE20(m_params.maxSpeed);
-    m_params.accel = fn_8005AE20(m_params.accel);
-    m_params.decel = fn_8005AE20(m_params.decel);
+    m_params.minSpeed = MetersToUnits(m_params.minSpeed);
+    m_params.maxSpeed = MetersToUnits(m_params.maxSpeed);
+    m_params.accel = MetersToUnits(m_params.accel);
+    m_params.decel = MetersToUnits(m_params.decel);
 }
 
 void Monster::UpdateModelMatrix() {

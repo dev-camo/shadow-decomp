@@ -5,6 +5,7 @@
  * Member and method names are inferred from the code.
  * Definitions are in reverse address order (deferred inlining emits functions last-defined
  * first). */
+#include "Game/MetersToUnits.h"
 #include "Game/MinMax.h"
 #include "Game/Task.h"
 #include "Game/SetWeapon.h"
@@ -12,7 +13,6 @@
 #include "Game/UnkStartupFloat_800E2570.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "Game/WeaponItem.h"
-#include "Game/fn_8005AE20.h"
 #include "Game/fn_801BFC28.h"
 #include "Game/fn_80221BA8.h"
 #include "Game/fn_8040_vector_types.h"
@@ -161,12 +161,12 @@ bool IsScatterTarget(const UnkProbeFilterRecord *record) {
     return (record->flags & 0xC0018) == 0;
 }
 
-/* Probes the segment from origin to position plus twice the unit direction from origin to position.
- * When the probe returns a list, moves position to the list's first hit, lifted along the hit's
- * vector at 0x20 (taken as the surface normal) by fn_8005AE20(0.1f), and reflects velocity on that
- * normal when it points into the surface. Requires a live world from
- * ProbeWorldSingleton::Instance(), and a returned list whose first node holds a hit (neither is
- * checked). Leaves both vectors unchanged when no list is returned. */
+/* Probes the segment that starts at origin and ends 0.2 metres beyond position. When the probe
+ * returns a list, moves position to the list's first hit, lifted 0.1 metres along the hit's vector
+ * at 0x20 (taken as the surface normal), and reflects velocity on that normal when it points into
+ * the surface. Requires a live world from ProbeWorldSingleton::Instance(), and a returned list
+ * whose first node holds a hit (neither is checked). Leaves both vectors unchanged when no list is
+ * returned. */
 void ClipToSurface(Vector3 *position, Vector3 *velocity, const Vector3 &origin) {
     Line segment;
     segment.start = origin;
@@ -178,7 +178,7 @@ void ClipToSurface(Vector3 *position, Vector3 *velocity, const Vector3 &origin) 
         UnkProbeHit_8001E9BC *hit = hits->GetFirst()->GetHit();
         *position = hit->GetPoint();
         Vector3 normal(hit->GetNormal());
-        *position += hit->GetNormal() * fn_8005AE20(0.1f);
+        *position += hit->GetNormal() * MetersToUnits(0.1f);
         if (Dot(*velocity, normal) < 0.0f) {
             *velocity -= normal * (2.0f * Dot(normal, *velocity));
         }

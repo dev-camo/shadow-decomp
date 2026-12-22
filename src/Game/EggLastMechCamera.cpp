@@ -5,11 +5,11 @@
 #include "Game/EggLastMech.h"
 #include "Game/ExternalCameraRequest.h"
 #include "Game/LamborghiniCamera.h"
+#include "Game/MetersToUnits.h"
 #include "Game/Player.h"
 #include "Game/Task.h"
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/UnkResource_80012700.h"
-#include "Game/fn_8005AE20.h"
 #include "Game/UnkTaskManager_8001C4F8.h"
 #include "boost/bind.hpp"
 
@@ -39,9 +39,9 @@ CHECK_SIZEOF(CameraTask, 0x30);
 
 /* The offsets and limits of the Lamborghini camera's two targets (names inferred). */
 static Vector3 s_firstOffset = Vector3(0.0f, 5.0f, 0.0f);
-static Vector2 s_firstLimits = Vector2(fn_8005AE20(1.0f), fn_8005AE20(2.0f));
+static Vector2 s_firstLimits = Vector2(MetersToUnits(1.0f), MetersToUnits(2.0f));
 static Vector3 s_secondOffset = Vector3(0.0f, 40.0f, 0.0f);
-static Vector2 s_secondLimits = Vector2(fn_8005AE20(6.0f), fn_8005AE20(1.0f));
+static Vector2 s_secondLimits = Vector2(MetersToUnits(6.0f), MetersToUnits(1.0f));
 
 CameraTask::CameraTask(EggLastMechCamera *camera)
     : Task(UnkTaskManager_8001C4F8::Instance()->GetLayer(15)), m_owner(0), m_camera(camera) {

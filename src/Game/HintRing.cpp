@@ -16,6 +16,7 @@
 #include "Game/HintRing.h"
 #include "Game/CharInfo.h"
 #include "Game/GadgetTypeInfo.h"
+#include "Game/MetersToUnits.h"
 #include "Game/UnkActor_800740E4.h"
 #include "Game/GadgetCharCollision.h"
 #include "Game/UnkManager_80009548.h"
@@ -27,7 +28,6 @@
 #include "Game/UnkResource_80012700.h"
 #include "Game/UnkSoundManager_80053164.h"
 #include "Game/UnkString_8004F888.h"
-#include "Game/fn_8005AE20.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/UnkTaskManager_8001C4F8.h"
@@ -212,7 +212,7 @@ void HintRing::SetHintRing::CreateTarget() {
     }
 
     if (m_target.get() != 0) {
-        m_target->SetField20(fn_8005AE20(m_params.range));
+        m_target->SetField20(MetersToUnits(m_params.range));
     }
 }
 

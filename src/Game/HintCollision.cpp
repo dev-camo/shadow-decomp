@@ -13,13 +13,13 @@
 #include "Game/HintCollision.h"
 #include "Game/CharInfo.h"
 #include "Game/GadgetTypeInfo.h"
+#include "Game/MetersToUnits.h"
 #include "Game/Target.h"
 #include "Game/UnkActor_800740E4.h"
 #include "Game/UnkManager_8006D6A8.h"
 #include "Game/UnkManager_800CB69C.h"
 #include "Game/UnkParamCursor_800CBC20.h"
 #include "Game/UnkWorld_80021B08.h"
-#include "Game/fn_8005AE20.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/UnkManager_80109D64.h"
 #include "Game/UnkTaskManager_8001C4F8.h"
@@ -201,7 +201,7 @@ void SetHintCollision::CreateTarget() {
     }
 
     if (m_target.get() != 0) {
-        m_target->SetField20(fn_8005AE20(m_params.range));
+        m_target->SetField20(MetersToUnits(m_params.range));
     }
 }
 
