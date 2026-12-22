@@ -14,13 +14,15 @@
 class CharCommand;
 class Task;
 struct Unk801A35ACParameters;
-struct UnkProbeIterator_80027374;
 
 namespace SonicteamUSA {
 namespace System {
 namespace CharaColli {
 class CharaColliBase;
 } // namespace CharaColli
+namespace Collision {
+struct CollisionResult;
+} // namespace Collision
 } // namespace System
 } // namespace SonicteamUSA
 
@@ -35,6 +37,17 @@ class VehicleTask;
  * type name of the boost::bind object that its constructor makes from one of its member
  * functions; it is defined in TVehicleBase.cpp. */
 class VehicleBaseImpl;
+
+/* The argument of TVehicleBase::fn_801B6348 (placeholder name; Player::CollisionEventArgs is the
+ * player's counterpart). The sweeps in Game/fn_801BFB70.cpp, Game/TVehicleCarMove.cpp and
+ * Game/fn_80333098.cpp declare one as a local for each such hit: in the last one its stack word
+ * (USA (GUPE8P) 0x80333E1C) lies next to the loop's iterator, above the temporaries of the
+ * earlier statements. The result and its hit belong to the sweep's list, which the sweep deletes
+ * before it returns, so an override must copy what it needs afterwards. */
+struct UnkHitArgs_801B6348 {
+    /* 0x0 */ SonicteamUSA::System::Collision::CollisionResult *m_result;
+};
+CHECK_SIZEOF(UnkHitArgs_801B6348, 0x4);
 
 /* Vehicle::TVehicleBase (class name from RTTI, with CharInfo as its only base): the 0x9C-byte base
  * class of the vehicles. The layout comes from its constructor (0x801B6C4C) and destructor
@@ -72,15 +85,9 @@ class TVehicleBase : public CharInfo {
     /* Pure (name inferred). 0x801B6EDC calls it on the vehicle that the object at 0x98 keeps at
      * its 0xC, passing its own second argument; GunLift's implementation handles commands. */
     virtual void OnCommand(CharCommand *command) = 0;
-    /* Empty here (0x801B6348). The parameter is inferred from its uses. The ground sweep
-     * (fn_801BFFD8 in Game/fn_801BFB70.cpp, USA (GUPE8P) 0x801C0208-0x801C0220) keeps the node
-     * of a hit in a register, stores it in one stack word and passes that word's address, which a
-     * const reference bound to an iterator built from the node gives with this compiler; a
-     * by-value parameter adds a second store of the node. BirdBase's override (0x802CBD70) reads
-     * the node through it. The node and its hit belong to the sweep's collision list, which the
-     * sweep deletes before it returns (0x801C0508, 0x801C051C). An override may read them during
-     * the call (BirdBase at 0x802CBD8C-0x802CBD94) and must copy what it needs afterwards. */
-    virtual void fn_801B6348(const UnkProbeIterator_80027374 &hit);
+    /* Called by the vehicle's sweeps for a hit that the vehicle moves into. Empty here
+     * (0x801B6348). */
+    virtual void fn_801B6348(UnkHitArgs_801B6348 &args);
     /* Pure. Vehicle::VehicleTask's update (0x801B5B2C) passes the float that the vehicle's
      * field_0x60 points to (name inferred). */
     virtual void Update(float dt) = 0;

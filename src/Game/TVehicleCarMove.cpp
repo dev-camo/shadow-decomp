@@ -1834,7 +1834,9 @@ static bool fn_801B9CA8(TVehicleBase *vehicle, u32 mask, Vector3 *position, Vect
 
                     fn_8040F990(&along, &across, *movement, normal);
                     if (vehicle != 0) {
-                        vehicle->fn_801B6348(node);
+                        Vehicle::UnkHitArgs_801B6348 args;
+                        args.m_result = node;
+                        vehicle->fn_801B6348(args);
                     }
                     if (Dot(across, *movement) <= 0.0f) {
                         movement->Clear();
