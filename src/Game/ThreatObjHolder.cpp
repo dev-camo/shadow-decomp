@@ -12,6 +12,7 @@
 #include "Game/Gadget.h"
 #include "Game/GadgetCharInfo.h"
 #include "Game/GadgetModelInfo.h"
+#include "Game/MetersToUnits.h"
 #include "Game/fn_804157E8_motion_control.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/CharaColliAttack.h"
@@ -393,7 +394,7 @@ void ThreatObjHolder::ReadParams(UnkGadgetOwner_800C9CD0 *owner) {
         fn_800C9D68(owner, &m_params, sizeof(m_params));
     }
 
-    m_params.radius = 10.0f * m_params.radius;
+    m_params.radius = MetersToUnits(m_params.radius);
 }
 
 void ThreatObjHolder::CreateThreatObj(UnkGadgetOwner_800C9CD0 *owner) {

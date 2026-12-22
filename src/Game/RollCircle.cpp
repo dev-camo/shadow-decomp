@@ -14,6 +14,7 @@
 #include "Game/RollCircle.h"
 #include "Game/CharInfo.h"
 #include "Game/GadgetTypeInfo.h"
+#include "Game/MetersToUnits.h"
 #include "Game/SetAdapterState.h"
 #include "Game/AngleConversion.h"
 #include "Game/UnkEffectParams_8015F0B8.h"
@@ -254,7 +255,7 @@ void RollCircle::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
     fn_800C9F14(owner, &m_position);
     fn_800C9ED4(owner, &m_rotation);
     fn_800C9DBC(owner, &m_params, sizeof(m_params));
-    m_params.radius = 10.0f * m_params.radius;
+    m_params.radius = MetersToUnits(m_params.radius);
     m_params.circleSpeed = DegreesToRadians(m_params.circleSpeed);
     m_params.objAngSpdX = DegreesToRadians(m_params.objAngSpdX);
     m_params.objAngSpdY = DegreesToRadians(m_params.objAngSpdY);

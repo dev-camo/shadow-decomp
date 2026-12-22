@@ -8,6 +8,7 @@
 #include "Game/CharCommand.h"
 #include "Game/DebugDisp.h"
 #include "Game/GadgetTypeInfo.h"
+#include "Game/MetersToUnits.h"
 #include "Game/PlayerCommands.h"
 #include "Game/UnkCharInfoTable_800DDF20.h"
 #include "Game/UnkManager_80009548.h"
@@ -309,14 +310,14 @@ void Tornado::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
     fn_800C9E60(owner, &m_tag);
     fn_800C9DBC(owner, &m_params, sizeof(m_params));
 
-    m_params.turnSpeed = 10.0f * m_params.turnSpeed;
-    m_params.upSpeed = 10.0f * m_params.upSpeed;
-    m_params.cylinderRadius = 10.0f * m_params.cylinderRadius;
-    m_params.cylinderY = 0.5f * (10.0f * m_params.cylinderY);
-    m_params.cylinderOffsetY = 10.0f * m_params.cylinderOffsetY;
+    m_params.turnSpeed = MetersToUnits(m_params.turnSpeed);
+    m_params.upSpeed = MetersToUnits(m_params.upSpeed);
+    m_params.cylinderRadius = MetersToUnits(m_params.cylinderRadius);
+    m_params.cylinderY = 0.5f * MetersToUnits(m_params.cylinderY);
+    m_params.cylinderOffsetY = MetersToUnits(m_params.cylinderOffsetY);
     m_params.launchX = DegreesToRadians(m_params.launchX);
     m_params.launchY = DegreesToRadians(m_params.launchY);
-    m_params.launchSpeed = 10.0f * m_params.launchSpeed;
+    m_params.launchSpeed = MetersToUnits(m_params.launchSpeed);
 
     m_charInfo->m_position.y += m_params.cylinderOffsetY;
 }

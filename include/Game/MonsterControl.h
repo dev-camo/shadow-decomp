@@ -8,8 +8,8 @@
 #include <dolphin/types.h>
 #include "layout_check.h"
 
-/* The gadget parameters in the order of the descriptor's table. ReadOwner scales the three lengths
- * by 10 after reading them. */
+/* The gadget parameters in the order of the descriptor's table. ReadOwner converts the three
+ * lengths from metres to the game's units. */
 struct MonsterControlParams {
     /* 0x0 */ s32 kind;      /* "0:START 1:MISS 2:END"; passed on to the monster */
     /* 0x4 */ float xLength; /* X_LENGTH m */

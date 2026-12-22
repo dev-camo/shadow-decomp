@@ -12,6 +12,7 @@
 #include "Game/CharInfo.h"
 #include "Game/GadgetCharInfo.h"
 #include "Game/GadgetCommand.h"
+#include "Game/MetersToUnits.h"
 #include "Game/Mission.h"
 #include "Game/PathCtrl.h"
 #include "Game/PlayerCommands.h"
@@ -78,7 +79,7 @@ class UnkPathCtrl_8025FE00 {
     /* 0x00 */ SonicteamUSA::System::PathCtrl m_path;
     /* 0x58 */ s32 m_route;      /* index into the route table */
     /* 0x5C */ float m_distance; /* along the current path */
-    /* 0x60 */ float m_speed;
+    /* 0x60 */ float m_speed;    /* metres a second (inferred) */
     /* 0x64 */ float m_targetSpeed;
     /* 0x68 */ float field_0x68; /* the constructor clears it; nothing else in the file uses it */
     /* 0x6C */ float m_targetYaw;
@@ -153,7 +154,7 @@ bool UnkPathCtrl_8025FE00::Update(const boost::weak_ptr<CharInfo> &charInfo) {
                         m_speed = m_targetSpeed;
                     }
                 }
-                m_distance += lbl_8057D6A0.field_0xC.field_0x14 * (10.0f * m_speed);
+                m_distance += lbl_8057D6A0.field_0xC.field_0x14 * MetersToUnits(m_speed);
             }
             m_path.fn_80018304();
             UnkRotation3 rotation(0.0f, 0.0f, 0.0f);

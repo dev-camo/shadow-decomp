@@ -10,6 +10,7 @@
 #include "Game/Gadget.h"
 #include "Game/GadgetModelInfo.h"
 #include "Game/GadgetTypeInfo.h"
+#include "Game/MetersToUnits.h"
 #include "Game/UnkTaskGroup_801D0A78.h"
 #include "Game/UnkManager_80009548.h"
 #include "Game/UnkParamCursor_800CBC20.h"
@@ -30,9 +31,9 @@ using SonicteamUSA::System::CharaColli::CharaColliBase;
 /* The sounds that the gadget plays at random while the probe touches the entry's position. */
 static const u16 s_sounds[2] = {0x7340, 0x7341};
 
-/* The gadget parameters in the order of the descriptor's table below. ReadOwner scales the three
- * sizes by 10 and halves them after reading them, so from then on they hold the half extents of
- * the box. */
+/* The gadget parameters in the order of the descriptor's table below. ReadOwner converts the three
+ * sizes from metres to the game's units and halves them after reading them, so from then on they
+ * hold the half extents of the box. */
 struct RainEffectParams {
     /* 0x0 */ float width;  /* COLLI_WIDTH m */
     /* 0x4 */ float height; /* COLLI_HEIGHT m */
@@ -150,9 +151,9 @@ void RainEffect::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
     fn_800C9F14(owner, &m_position);
     fn_800C9ED4(owner, &m_rotation);
     fn_800C9DBC(owner, &m_params, sizeof(m_params));
-    m_params.width = 0.5f * (10.0f * m_params.width);
-    m_params.height = 0.5f * (10.0f * m_params.height);
-    m_params.depth = 0.5f * (10.0f * m_params.depth);
+    m_params.width = 0.5f * MetersToUnits(m_params.width);
+    m_params.height = 0.5f * MetersToUnits(m_params.height);
+    m_params.depth = 0.5f * MetersToUnits(m_params.depth);
 }
 
 void RainEffect::UpdateProbe() {

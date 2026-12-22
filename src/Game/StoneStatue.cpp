@@ -149,8 +149,8 @@ void StoneStatue::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
     fn_800C9ED4(owner, &m_charInfo->m_rotation);
     fn_800C9DBC(owner, &m_params, sizeof(m_params));
 
-    m_params.rangeRadius = 10.0f * m_params.rangeRadius;
-    m_params.rangeHeight = 10.0f * m_params.rangeHeight;
+    m_params.rangeRadius = MetersToUnits(m_params.rangeRadius);
+    m_params.rangeHeight = MetersToUnits(m_params.rangeHeight);
     m_tracking = false;
 
     dynamic_cast<StoneStatueSetState *>(m_owner->m_adapterState)->Reset();

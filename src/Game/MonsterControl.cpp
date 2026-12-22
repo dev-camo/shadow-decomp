@@ -4,6 +4,7 @@
 #include "Game/MonsterControl.h"
 #include "Game/CharInfo.h"
 #include "Game/GadgetTypeInfo.h"
+#include "Game/MetersToUnits.h"
 #include "Game/MonsterCharInfo.h"
 #include "Game/UnkCharInfoTable_800DDF20.h"
 #include "Game/UnkTaskManager_8001C4F8.h"
@@ -62,9 +63,9 @@ void MonsterControl::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
 
 void MonsterControl::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
     fn_800C9DBC(owner, &m_params, sizeof(m_params));
-    m_params.xLength = 10.0f * m_params.xLength;
-    m_params.yLength = 10.0f * m_params.yLength;
-    m_params.zLength = 10.0f * m_params.zLength;
+    m_params.xLength = MetersToUnits(m_params.xLength);
+    m_params.yLength = MetersToUnits(m_params.yLength);
+    m_params.zLength = MetersToUnits(m_params.zLength);
     fn_800C9F14(owner, &m_position);
     fn_800C9ED4(owner, &m_rotation);
 }

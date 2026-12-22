@@ -56,8 +56,8 @@ static const float s_animationSpeedBase = MetersToUnits(0.7f);
 /* The gadget parameters in the order of the descriptor's table below. */
 struct ChaoParams {
     /* 0x0 */ u32 type;         /* 0 CHAO or 1 CHEEZ */
-    /* 0x4 */ float moveRadius; /* MOVE_RADIUS (m); the code scales it by 10 */
-    /* 0x8 */ float moveSpeed;  /* MOVE_SPPED, sic (m/sec); the code scales it by 10 */
+    /* 0x4 */ float moveRadius; /* MOVE_RADIUS (m); converted to the game's units */
+    /* 0x8 */ float moveSpeed;  /* MOVE_SPPED, sic (m/sec); converted to units per second */
 };
 CHECK_SIZEOF(ChaoParams, 0xC);
 
@@ -529,8 +529,8 @@ void ChaoHolder::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
 
 void ChaoHolder::ReadParams(UnkGadgetOwner_800C9CD0 *owner) {
     fn_800C9DBC(owner, &m_params, sizeof(m_params));
-    m_params.moveRadius = 10.0f * m_params.moveRadius;
-    m_params.moveSpeed = 10.0f * m_params.moveSpeed;
+    m_params.moveRadius = MetersToUnits(m_params.moveRadius);
+    m_params.moveSpeed = MetersToUnits(m_params.moveSpeed);
 }
 
 void ChaoHolder::CreateChao(UnkGadgetOwner_800C9CD0 *owner) {

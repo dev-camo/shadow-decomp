@@ -20,7 +20,7 @@ struct ElecSearchLightParams {
     /* 0x00 */ s32 type;          /* 0 "NORMAL" or 1 "ENEMY_ID" (the table's value labels) */
     /* 0x04 */ float rotateRange; /* degrees */
     /* 0x08 */ float rotateSpeed; /* degrees per unit of the timer */
-    /* 0x0C */ float lightLength; /* the beam is 10 * lightLength long */
+    /* 0x0C */ float lightLength; /* the length of the beam in metres */
 };
 CHECK_SIZEOF(ElecSearchLightParams, 0x10);
 

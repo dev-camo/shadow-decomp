@@ -15,8 +15,8 @@
 class RollCircle;
 
 /* The gadget parameters in the order of the descriptor's table; the field names follow the
- * table's labels. ReadOwner multiplies the radius by 10 (the label gives it in metres) and converts
- * the speeds from degrees to radians per second. */
+ * table's labels. ReadOwner converts the radius from metres to the game's units and the speeds from
+ * degrees to radians per second. */
 struct RollCircleParams {
     /* 0x00 */ u32 model;         /* "MODEL 0:Big 1:Sml 2:Head" */
     /* 0x04 */ u32 objNum;        /* "OBJ_NUM": the number of objects on the circle */

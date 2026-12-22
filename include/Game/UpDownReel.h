@@ -22,10 +22,11 @@ struct UpDownReelParams {
      * (inferred). */
     UpDownReelParams() : length(0.0f), pos(0.0f), angle(0.0f), power(0.0f) {}
 
-    /* 0x00 */ float length; /* the rope length while nobody hangs on the handle */
-    /* 0x04 */ float pos;    /* the rope length that a ride moves to */
-    /* 0x08 */ float angle;  /* degrees; tilts the launch direction about the x axis */
-    /* 0x0C */ float power;  /* the speed of the launch */
+    /* 0x00 */ float
+        length; /* the rope length in metres (inferred) while nobody hangs on the handle */
+    /* 0x04 */ float pos;   /* the rope length in metres (inferred) that a ride moves to */
+    /* 0x08 */ float angle; /* degrees; tilts the launch direction about the x axis */
+    /* 0x0C */ float power; /* the speed of the launch */
 };
 CHECK_SIZEOF(UpDownReelParams, 0x10);
 

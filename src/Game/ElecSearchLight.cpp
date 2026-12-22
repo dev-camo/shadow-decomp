@@ -16,6 +16,7 @@
 #include "Game/AngleConversion.h"
 #include "Game/CharCommandUnit.h"
 #include "Game/GadgetTypeInfo.h"
+#include "Game/MetersToUnits.h"
 #include "Game/PlayerCommands.h"
 #include "Game/SharedConstants.h"
 #include "Game/UnkEffectParams_8015F0B8.h"
@@ -327,7 +328,7 @@ void ElecSearchLight::UpdateModelMatrix() {
         matrix.RotateY(m_yaw);
         matrix.RotateX(m_pitch);
 
-        m_beamEnd = matrix * Vector3(0.0f, 0.0f, 10.0f * -m_params.lightLength);
+        m_beamEnd = matrix * Vector3(0.0f, 0.0f, MetersToUnits(-m_params.lightLength));
         m_model->fn_801633DC(&matrix);
         UpdateCone(&matrix);
     }
@@ -509,7 +510,7 @@ void ElecSearchLight::UpdateCone(const Matrix34 *matrix) {
         point = rotation * Vector3(0.0f, 25.0f, -40.0f);
         RwIm3DVertexSetPos(&m_cone[i * 2], point.x, point.y, point.z);
 
-        point = rotation * Vector3(0.0f, 50.0f, 10.0f * -m_params.lightLength);
+        point = rotation * Vector3(0.0f, MetersToUnits(5.0f), MetersToUnits(-m_params.lightLength));
         RwIm3DVertexSetPos(&m_cone[i * 2 + 1], point.x, point.y, point.z);
 
         normal = rotation.TransformDirection(Vector3(0.0f, 1.0f, 0.0f));
@@ -521,7 +522,8 @@ void ElecSearchLight::UpdateCone(const Matrix34 *matrix) {
             point = rotation * Vector3(0.0f, 25.0f, -40.0f);
             RwIm3DVertexSetPos(&m_cone[24], point.x, point.y, point.z);
 
-            point = rotation * Vector3(0.0f, 50.0f, 10.0f * -m_params.lightLength);
+            point =
+                rotation * Vector3(0.0f, MetersToUnits(5.0f), MetersToUnits(-m_params.lightLength));
             RwIm3DVertexSetPos(&m_cone[25], point.x, point.y, point.z);
 
             RwIm3DVertexSetNormal(&m_cone[24], normal.x, normal.y, normal.z);

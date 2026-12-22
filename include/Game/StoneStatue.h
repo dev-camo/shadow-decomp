@@ -32,7 +32,7 @@ CHECK_SIZEOF(StoneStatueSetState, 0x8);
 
 /* The gadget parameters in the order of the descriptor's table ("ACTIVE 0:off 1:On",
  * "MIRROR 0:off 1:On", "RANGE_RADIUS m", "RANGE_HEIGHT m"). ReadOwner converts the two ranges from
- * metres to the game's units (times 10). */
+ * metres to the game's units. */
 struct StoneStatueParams {
     /* 0x0 */ u32 active; /* turns to a character in range and calls fn_8011E938 when broken */
     /* 0x4 */ u32 mirror; /* the model index, and the index of the break file */

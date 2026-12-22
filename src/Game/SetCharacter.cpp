@@ -6,6 +6,7 @@
 #include "Game/CharInfo.h"
 #include "Game/DebugMissionClearCollision.h"
 #include "Game/GadgetTypeInfo.h"
+#include "Game/MetersToUnits.h"
 #include "Game/Npc.h"
 #include "Game/PlayerCommands.h"
 #include "Game/UnkActor_800740E4.h"
@@ -62,13 +63,13 @@ class SetCharacterTask : public Gadget {
      * character, replaces it with fn_80076218's result when it has expired, and passes it to
      * PlaceCharacter unless that one has expired too (name and behaviour inferred). */
     void SetCharacter(UnkGadgetOwner_800C9CD0 *owner);
-    /* Does nothing unless the character info still exists, is a Player::Npc::Npc (dynamic cast)
-     * and its fn_80073708 returns false. Then it reads the owner's parameters again (copied only
-     * when their size is 8), passes the character info, the owner's position and its rotation to
-     * fn_800B8000, passes 10 times "ContactRange(m)" to the character's fn_80073770 and, when the
-     * byte at 0xB1 of lbl_8057D6A0 is non-zero, also to its fn_80073838. Last it passes the new
-     * command ShowCommand(0, 4) to the character's fn_801DC980 (null when the allocation fails;
-     * the call still happens) (name and behaviour inferred). */
+    /* Does nothing unless the character info still exists, is a Player::Npc::Npc (dynamic cast) and
+     * its fn_80073708 returns false. Then it reads the owner's parameters again (copied only when
+     * their size is 8), passes the character info, the owner's position and its rotation to
+     * fn_800B8000, passes "ContactRange(m)", converted from metres, to the character's fn_80073770
+     * and, when the byte at 0xB1 of lbl_8057D6A0 is non-zero, also to its fn_80073838. Last it
+     * passes the new command ShowCommand(0, 4) to the character's fn_801DC980 (null when the
+     * allocation fails; the call still happens) (name and behaviour inferred). */
     void PlaceCharacter(const boost::weak_ptr<CharInfo> &charInfo, UnkGadgetOwner_800C9CD0 *owner);
 };
 CHECK_SIZEOF(SetCharacterTask, 0x30);
@@ -136,10 +137,10 @@ void SetCharacterTask::PlaceCharacter(const boost::weak_ptr<CharInfo> &charInfo,
         fn_800C9F14(owner, &position);
         fn_800C9ED4(owner, &rotation);
         fn_800B8000(charInfo, position, rotation);
-        npc->fn_80073770(10.0f * params.contactRange);
+        npc->fn_80073770(MetersToUnits(params.contactRange));
 
         if (lbl_8057D6A0.field_0xA8.field_0x9 != 0) {
-            npc->fn_80073838(10.0f * params.contactRange);
+            npc->fn_80073838(MetersToUnits(params.contactRange));
         }
 
         npc->fn_801DC980(new ShowCommand(0, 4));

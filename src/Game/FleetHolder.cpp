@@ -156,10 +156,10 @@ void FleetHolder::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
 
 void FleetHolder::fn_800CBC38(UnkGadgetOwner_800C9CD0 *owner) {
     fn_800C9DBC(owner, &m_params, sizeof(m_params));
-    m_params.rangeR = 10.0f * m_params.rangeR;
-    m_params.rangeHeight = 0.5f * (10.0f * m_params.rangeHeight);
-    m_params.moveLength = 10.0f * m_params.moveLength;
-    m_params.moveSpeed = 10.0f * m_params.moveSpeed;
+    m_params.rangeR = MetersToUnits(m_params.rangeR);
+    m_params.rangeHeight = 0.5f * MetersToUnits(m_params.rangeHeight);
+    m_params.moveLength = MetersToUnits(m_params.moveLength);
+    m_params.moveSpeed = MetersToUnits(m_params.moveSpeed);
 }
 
 static GadgetParamInfo s_paramInfo[] = {

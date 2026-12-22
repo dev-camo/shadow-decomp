@@ -13,8 +13,8 @@
 
 /* The gadget parameters in the order of the descriptor's table (names from the table's labels). */
 struct MeteorParams {
-    /* 0x00 */ float range;        /* RANGE m; the code scales it by 10 */
-    /* 0x04 */ float moveSpeed;    /* MOVE_SPD m/s; scaled by 10 */
+    /* 0x00 */ float range;        /* RANGE m; converted to the game's units */
+    /* 0x04 */ float moveSpeed;    /* MOVE_SPD m/s; converted to units per second */
     /* 0x08 */ float directionX;   /* DIRECTION_X deg; converted to radians */
     /* 0x0C */ float directionY;   /* DIRECTION_Y deg; converted to radians */
     /* 0x10 */ float rotateSpeedX; /* ROT_SPD_X deg/s; converted to radians */

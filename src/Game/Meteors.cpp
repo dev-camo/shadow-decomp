@@ -75,8 +75,8 @@ static bool fn_8021FE5C(const UnkProbeFilterRecord *record) {
 /* The original stores zero to the three rotation speeds before it stores the converted values. */
 UnkMeteorsParams_8021FCE4::UnkMeteorsParams_8021FCE4(const MeteorParams &params)
     : m_rotateSpeed(0.0f, 0.0f, 0.0f) {
-    m_range = 10.0f * params.range;
-    m_moveSpeed = 10.0f * params.moveSpeed;
+    m_range = MetersToUnits(params.range);
+    m_moveSpeed = MetersToUnits(params.moveSpeed);
     m_rotateSpeed.x = DegreesToRadians(params.rotateSpeedX);
     m_rotateSpeed.z = DegreesToRadians(params.rotateSpeedZ);
     m_rotateSpeed.y = DegreesToRadians(params.rotateSpeedY);

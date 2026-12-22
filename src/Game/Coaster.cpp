@@ -89,8 +89,8 @@ static const CoasterStage *s_stage;
 /* The gadget parameters in the order of the descriptor's table below. */
 struct CoasterParams {
     /* 0x00 */ u32 pathNo;
-    /* 0x04 */ float moveSpeed;     /* MOVE_SPPED m/sec; the code scales it by 10 */
-    /* 0x08 */ float launchSpeed;   /* LAUNCH_SPD m/sec; scaled by 10 */
+    /* 0x04 */ float moveSpeed;     /* MOVE_SPPED m/sec; converted to units per second */
+    /* 0x08 */ float launchSpeed;   /* LAUNCH_SPD m/sec; converted to units per second */
     /* 0x0C */ float launchAngle;   /* LAUNCH_ANG deg; converted to radians */
     /* 0x10 */ float noControlTime; /* LAUNCH_NO_CTRL_TIME sec */
 };
@@ -514,8 +514,8 @@ void Coaster::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
         fn_800C9D68(owner, &m_params, sizeof(m_params));
     }
 
-    m_params.moveSpeed = 10.0f * m_params.moveSpeed;
-    m_params.launchSpeed = 10.0f * m_params.launchSpeed;
+    m_params.moveSpeed = MetersToUnits(m_params.moveSpeed);
+    m_params.launchSpeed = MetersToUnits(m_params.launchSpeed);
     m_params.launchAngle = DegreesToRadians(m_params.launchAngle);
 }
 
