@@ -2453,13 +2453,17 @@ config.libs = [
             Object(Matching, "Game/CharaColliGeneralBone.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/CharaColliGeneralCharInfo.cpp", cflags=cflags_game_cpp),
             # The collision world's probe creation and attack dispatch (UnkWorld_80021B08) with
-            # the inline copies the file emits: USA (GUPE8P) .text 0x800C3ED4-0x800C90B4. All 104
-            # functions match in USA, Japan (GUPJ8P) and PAL (GUPP8P); stays NonMatching because
-            # the six weak UnkWorldEntry_800C7768 iterator/access copies (0x800C4650-0x800C46DC)
-            # emit before fn_800C46DC in the original while our object emits them after it with
-            # Erase, .sdata2 places 0.0001f before 0.0f and 1.0f, and .sbss starts with
-            # Singleton<UnkObject_800C18AC>::s_instance (0x805EE6A8) which has no reference here.
-            Object(NonMatching, "Game/fn_800C3ED4.cpp", cflags=cflags_game_cpp),
+            # the inline copies the file emits: USA (GUPE8P) .text 0x800C3ED4-0x800C90B4.
+            #
+            # Matching workaround: automatic inlining for this file. The original expands an
+            # ordinary function at the end of the file into fn_800C6C80 (see DoSpheresOverlap
+            # there); with -inline noauto it stays a call. Revisit if the original flags of this
+            # file are found.
+            Object(
+                Matching,
+                "Game/fn_800C3ED4.cpp",
+                cflags=[*cflags_game_cpp, "-inline auto,level=1,deferred"],
+            ),
             Object(Matching, "Game/CharaColliManageTask.cpp", cflags=cflags_game_cpp),
             # Matching workaround: -inline auto,deferred,level=1 for this unit only (cflags_game_cpp
             # has -inline noauto), as for Game/Gadget.cpp. The original expands fn_800C961C, an

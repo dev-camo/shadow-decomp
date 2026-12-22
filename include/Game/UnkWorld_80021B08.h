@@ -217,6 +217,12 @@ class UnkWorld_80021B08 {
      * inferred from its body). The pointer is typed as the base class: the body reads only the
      * group through it and compares it with the probes that the entries refer to. */
     void fn_800C46DC(SonicteamUSA::System::CharaColli::CharaColliBase *probe);
+    /* Calls UnkSlot26 of every probe, which must all still exist (unchecked); the gadgets call it
+     * where they draw their ranges for debugging (name inferred). The E3 2005 prototype (G9SJ8P)
+     * has this function at 0x800EA608 and calls it once per frame from its TestNaitoTask. Here
+     * nothing calls it, so the linker removes it, but the copies of the list and iterator functions
+     * that it uses stay (USA (GUPE8P) 0x800C4650 to 0x800C46DC). */
+    void DrawProbes();
     /* The character info that the probe belongs to, or an empty pointer (behaviour inferred). */
     boost::weak_ptr<CharInfo>
     fn_800C4568(boost::weak_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> target);
@@ -245,6 +251,10 @@ class UnkWorld_80021B08 {
      * hit (behaviour from its body). fn_8005AFE4 and Vehicle::AirSaucer call it before
      * fn_800C40C4. */
     bool fn_800C3ED4(SonicteamUSA::System::Collision::CollisionResult *node);
+    /* Whether the bounding spheres of the two probes overlap, with a small tolerance (inferred
+     * function, see its definition). */
+    bool DoSpheresOverlap(SonicteamUSA::System::CharaColli::CharaColliBase *probe,
+                          SonicteamUSA::System::CharaColli::CharaColliBase *other);
 
     /* 0x00 */ UnkWorldEntry_800C7768 *field_0x0; /* field_0x4 entries (new[]) */
     /* 0x04 */ int field_0x4;                     /* compared signed (USA (GUPE8P) 0x800C4A0C) */

@@ -371,10 +371,7 @@ void UnkWorld_80021B08::fn_800C6C80() {
                         continue;
                     }
 
-                    /* Drop the pair unless the probes' bounding spheres overlap. */
-                    float reach = 0.0001f + (probe->UnkSlot12() + otherProbe->UnkSlot12());
-                    if (!(DistanceSquared(*probe->GetPosition(), *otherProbe->GetPosition()) <=
-                          reach * reach)) {
+                    if (!DoSpheresOverlap(probe, otherProbe)) {
                         if (held) {
                             hits->fn_80026AAC(hit);
                             fn_800C73F0(otherHits, probe);
@@ -984,6 +981,15 @@ void UnkWorld_80021B08::fn_800C46DC(CharaColliBase *probe) {
     }
 }
 
+void UnkWorld_80021B08::DrawProbes() {
+    for (int i = 0; i < field_0x4; i++) {
+        UnkWorldEntryIterator_800C4658 it;
+        for (it = field_0x0[i].Begin(); it != field_0x0[i].End(); it++) {
+            (*it).lock()->UnkSlot26();
+        }
+    }
+}
+
 boost::weak_ptr<CharInfo> UnkWorld_80021B08::fn_800C4568(boost::weak_ptr<CharaColliBase> target) {
     CharaColliBase *object;
     if (target.expired() || (object = target.lock().get()) == 0) {
@@ -1068,4 +1074,15 @@ bool UnkWorld_80021B08::fn_800C3ED4(CollisionResult *node) {
         }
     }
     return false;
+}
+
+/* Matching workaround: an inferred function (name inferred). The original contains it only expanded
+ * into fn_800C6C80. The compiler generates the functions of a file from the last definition to the
+ * first and adds their constants to .sdata2 in that order. There 0.0001 stands before the 0.0 and
+ * 1.0 of fn_800C4DE0, although only fn_800C6C80, which comes later, uses it. So a function defined
+ * after fn_800C4DE0 used it as well, and the linker removed that function because nothing calls
+ * it. Revisit if a build that still contains it is found. */
+bool UnkWorld_80021B08::DoSpheresOverlap(CharaColliBase *probe, CharaColliBase *other) {
+    float reach = probe->UnkSlot12() + other->UnkSlot12() + 0.0001f;
+    return DistanceSquared(*probe->GetPosition(), *other->GetPosition()) <= reach * reach;
 }
