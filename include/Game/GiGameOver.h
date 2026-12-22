@@ -27,7 +27,7 @@ class Render;
  * - 2: once fn_802E3AEC has confirmed the choice, plays "On". For "yes" in one-player play it
  *   passes 0x2A, -1 and -1 to fn_801D51A0 (with UnkSoundManagerSingleton_80053164::Instance's
  *   manager) and sets m_wait to 3.29
- *   (language 0, lbl_8057D6A0.field_0x58.field_0x0) or 1.97 (any other language); for "yes" in
+ *   (LANGUAGE_JAPANESE) or 1.97 (any other language); for "yes" in
  *   two-player play it sets m_wait to 0. For "no" it leaves m_wait as it is (0 from the
  *   constructor).
  * - 3: subtracts dt from m_wait; once m_wait is below 0, plays "ContinueOpen" backwards from its

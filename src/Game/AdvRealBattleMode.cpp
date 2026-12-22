@@ -296,8 +296,8 @@ static u32 s_doneShadow2pTint = 0xFFFFFFFF;
 
 /* State 1: the character select. Step 0 opens the scenes, steps 1 and 3 let player 1 (pad 4)
  * and player 2 (pad 5) move their cursor and confirm, steps 2 and 4 wait for the character's
- * voice (inferred; m_wait seconds, longer when field_0x0 of lbl_8057D6A0's field_0x58 is
- * non-zero) and step 5 closes the scenes and enters the match count menu (state 2). Set 2
+ * voice (inferred; m_wait seconds, longer when the language is not Japanese) and step 5
+ * closes the scenes and enters the match count menu (state 2). Set 2
  * leaves the menu from player 1's choice (state 3) or returns from player 2's to player 1's. */
 bool Phase::phaseImpl::fn_802C2238() {
     RCPtr<CScene> scene;
@@ -357,7 +357,7 @@ bool Phase::phaseImpl::fn_802C2238() {
             fn_801D51A0(Singleton<UnkSoundManager_80053164,
                                   CreateStatic<UnkSoundManager_80053164> >::Instance(),
                         0x18, -1, -1);
-            if (lbl_8057D6A0.field_0x58.field_0x0 == 0) {
+            if (lbl_8057D6A0.field_0x58.language == LANGUAGE_JAPANESE) {
                 m_wait = 2.39f;
             } else {
                 m_wait = 3.56f;
@@ -429,7 +429,7 @@ bool Phase::phaseImpl::fn_802C2238() {
             fn_801D51A0(Singleton<UnkSoundManager_80053164,
                                   CreateStatic<UnkSoundManager_80053164> >::Instance(),
                         0x1A, -1, -1);
-            if (lbl_8057D6A0.field_0x58.field_0x0 == 0) {
+            if (lbl_8057D6A0.field_0x58.language == LANGUAGE_JAPANESE) {
                 m_wait = 2.1f;
             } else {
                 m_wait = 2.43f;

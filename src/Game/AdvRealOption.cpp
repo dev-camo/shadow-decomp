@@ -471,9 +471,9 @@ void UnkOptionSettings_802B9EBC::fn_802B9084(bool languageOffset) {
     m_current.value[kRowVibe] = lbl_8057D6A0.field_0x7C.enabled == 0;
     m_current.value[kRowSound] = 0;
     if (languageOffset) {
-        m_current.value[kRowSubtitle] = lbl_8057D6A0.field_0x58.field_0x0 - 1;
+        m_current.value[kRowSubtitle] = lbl_8057D6A0.field_0x58.language - 1;
     } else {
-        m_current.value[kRowSubtitle] = lbl_8057D6A0.field_0x58.field_0x0;
+        m_current.value[kRowSubtitle] = lbl_8057D6A0.field_0x58.language;
     }
     m_current.value[kRowLoad] = 0;
     switch (lbl_8057D6A0.field_0x78.mode) {
@@ -765,10 +765,11 @@ void Phase::phaseImpl::fn_802B81CC() {
         if (m_languageOffset) {
             int language = settings.m_current.value[kRowSubtitle] + 1;
             lbl_805EE180 = language;
-            lbl_8057D6A0.field_0x58.field_0x0 = language;
+            lbl_8057D6A0.field_0x58.language = static_cast<UnkLanguage>(language);
         } else {
             lbl_805EE180 = settings.m_current.value[kRowSubtitle];
-            lbl_8057D6A0.field_0x58.field_0x0 = settings.m_current.value[kRowSubtitle];
+            lbl_8057D6A0.field_0x58.language =
+                static_cast<UnkLanguage>(settings.m_current.value[kRowSubtitle]);
         }
         Singleton<UnkObject_802B585C, CreateStatic<UnkObject_802B585C> >::Instance()->fn_802B5760(
             m_project, s_projectName);
@@ -795,7 +796,7 @@ void Phase::phaseImpl::fn_802B81CC() {
 
     UnkObject_800BB74C *save = UnkObject_800BB74C::Instance();
     if (save != NULL) {
-        save->field_0x0.field_0x18.field_0x0 = lbl_8057D6A0.field_0x58.field_0x0;
+        save->field_0x0.field_0x18.language = lbl_8057D6A0.field_0x58.language;
         save->field_0x0.field_0x18.field_0x4 = lbl_8057D6A0.field_0x58.field_0x4;
         save->field_0x0.field_0x18.field_0x8 = lbl_8057D6A0.field_0x78.mode;
         save->field_0x0.field_0x18.field_0xC = lbl_8057D6A0.field_0x7C.enabled;

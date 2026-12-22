@@ -38,7 +38,7 @@ bool UnkObject_80208D4C::Load(int stage) {
         return false;
     }
     sprintf(textures, "csdFiles/stageTitle/StageTitle%04d%s.txd", stage,
-            lbl_8051D528[lbl_8057D6A0.field_0x58.field_0x0]);
+            lbl_8051D528[lbl_8057D6A0.field_0x58.language]);
     UnkFileManager_800371D8 *files = UnkFileManager_800371D8::Instance();
     if (!files->m_exists(textures)) {
         return false;

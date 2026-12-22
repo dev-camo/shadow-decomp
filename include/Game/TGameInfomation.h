@@ -26,10 +26,10 @@ extern RwTexDictionary *lbl_805EE68C;
 /* Defined in TGameInfomation.cpp (purpose unknown); ResultTask uses it as the index of the style
  * of its lines (0 or 1). */
 extern u32 g_gameInfomationUnk_805EE690;
-/* Formats name, the language suffix ("_JP", "_EN", ...) that lbl_8057D6A0.field_0x58.field_0x0
+/* Formats name, the language suffix ("_JP", "_EN", ...) that lbl_8057D6A0.field_0x58.language
  * selects and ".txd" into a 0x40-byte static buffer, replaces the buffer's contents with the copy
  * that fn_80051810 makes of them and returns the buffer (behaviour inferred from its body;
- * requires non-null name, lbl_8057D6A0.field_0x58.field_0x0 in [0, 5], non-null result from
+ * requires non-null name, one of the six languages in lbl_8057D6A0, non-null result from
  * fn_80051810, the complete formatted path including its NUL terminator under 0x40 bytes -- with
  * the 3-byte language suffix and 4-byte ".txd" extension, name can be at most 56 bytes -- and the
  * normalized copy returned by fn_80051810 including NUL under 0x40 bytes; subsequent calls

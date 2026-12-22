@@ -6,6 +6,20 @@
 #include <dolphin/types.h>
 #include "layout_check.h"
 
+/* The text languages, in the order of the suffixes in lbl_8051D528. The enumerators follow the
+ * values of TGameDefaultParam's LANGUAGE key (type and enumerator names inferred). The original has
+ * an enum here: Mission::Mission's fn_8016AF4C and ResultTask::Init keep the language in a variable
+ * before they index the suffixes, and GC/2.7 leaves such a variable alone for an enum, while it
+ * replaces an int by the value it was set from. */
+enum UnkLanguage {
+    LANGUAGE_JAPANESE,
+    LANGUAGE_ENGLISH,
+    LANGUAGE_FRENCH,
+    LANGUAGE_SPANISH,
+    LANGUAGE_GERMAN,
+    LANGUAGE_ITALIAN
+};
+
 /* The two words at 0x58 of lbl_8057D6A0 (placeholder name): every call of fn_801DF6A0 (USA
  * (GUPE8P) 0x801DF65C, 0x801DF68C, 0x801E023C and 0x802B8218) passes their address as this.
  *
@@ -18,10 +32,9 @@ struct UnkLanguage_801DF6A0 {
      * (the parameter names are inferred). */
     void fn_801DF6A0(s32 voice, bool noReload);
 
-    /* The index of the language suffix in lbl_8051D528 that Mission::Mission's fn_8016AF4C
-     * appends to the failure display's file name; TGameDefaultParam's LANGUAGE key and
-     * fn_801E0194 set it (meaning inferred from those uses). */
-    /* 0x0 */ s32 field_0x0;
+    /* The text language: TGameDefaultParam's LANGUAGE key and fn_801E0194 set it, and the file
+     * names of texts take their suffix by it (name inferred from those uses). */
+    /* 0x0 */ UnkLanguage language;
     /* fn_801D80AC loads the voice archive only when this differs from the value it last recorded
      * (this word after a successful load; 6 initially, after a failed load and after fn_801D83AC
      * or fn_801D830C). The SPEECH key of TGameDefaultParam sets it to 0 for JAPANESE and 1 for
@@ -332,7 +345,7 @@ CHECK_SIZEOF(UnkGlobal_8057D6A0, 0x150);
 extern UnkGlobal_8057D6A0 lbl_8057D6A0;
 
 /* The language suffixes "_JP", "_EN", "_FR", "_SP", "_GE" and "_IT" (USA (GUPE8P) .data
- * 0x8051D528; name and defining file unknown), indexed by lbl_8057D6A0.field_0x58.field_0x0. */
+ * 0x8051D528; name and defining file unknown), indexed by UnkLanguage. */
 extern const char *lbl_8051D528[6];
 
 /* fn_802039C8 returns the record's byte at 0x23 and fn_802039E8 whether its byte at 0x21 or 0x23

@@ -221,12 +221,6 @@ void Mission::fn_8016B058() {
     }
 }
 
-/* Matching workaround: disable dead assignment elimination only for the lookup's caller.
- * Even with a language local, the default puts the address of lbl_8057D6A0 in r4 instead of
- * r5 at USA (GUPE8P) 0x8016AF4C, changing eight of 67 words. A shared inline lookup gives the
- * same difference. Applying the setting file-wide changes 18 other retained functions.
- * Revisit with the original language accessor or compiler settings. */
-#pragma opt_dead_assignments off
 void Mission::fn_8016AF4C() {
     if (UnkManager_80074470::Instance()->field_0x8 == 9) {
         return;
@@ -243,7 +237,7 @@ void Mission::fn_8016AF4C() {
         char file[0x40];
         memset(file, 0, sizeof(file));
         /* The index must select one of the six three-character suffixes. */
-        const s32 language = lbl_8057D6A0.field_0x58.field_0x0;
+        const UnkLanguage language = lbl_8057D6A0.field_0x58.language;
         sprintf(file, "CsdFiles/MissionFailed%s", lbl_8051D528[language]);
         if (field_0x8 == 2) {
             fn_8035367C(file, "mf", "Hero");
@@ -255,7 +249,6 @@ void Mission::fn_8016AF4C() {
 
     manager->fn_8016D9D8();
 }
-#pragma opt_dead_assignments reset
 
 void Mission::fn_8016AF48() {}
 

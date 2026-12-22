@@ -4,6 +4,7 @@
 #include <dolphin/types.h>
 #include "Game/Singleton.h"
 #include "Game/UnkGameTime_801E45A4.h"
+#include "Game/UnkGlobal_8057D6A0.h"
 #include "layout_check.h"
 
 /* One of the three 0x18-byte parts at 0x4 of a UnkRecord_801E5684 (placeholder name). The
@@ -153,10 +154,10 @@ CHECK_SIZEOF(UnkPair_801E52F0, 0x8);
 
 /* The 0x18 bytes at 0x18 of UnkObject_801E55E0, which its copy assignment copies as one block
  * (placeholder name). UnkObject_800BB74C::fn_801E51E4 fills the first 0xD bytes of an object that
- * it clears from lbl_8057D6A0: the two language words at 0x58, the sound mode word at 0x78 and the
- * byte at 0x7C. */
+ * it clears from lbl_8057D6A0: the text and the voice language at 0x58, the sound mode word at
+ * 0x78 and the byte at 0x7C. */
 struct UnkRecord_801E51E4 {
-    /* 0x00 */ s32 field_0x0;
+    /* 0x00 */ UnkLanguage language; /* name inferred */
     /* 0x04 */ s32 field_0x4;
     /* 0x08 */ s32 field_0x8;
     /* bool inferred: UnkObject_8035A408::fn_80359BC8 passes it to fn_80305AF0's bool parameter

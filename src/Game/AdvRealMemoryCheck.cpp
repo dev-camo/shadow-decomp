@@ -42,14 +42,14 @@ class Phase::phaseImpl {
 
     /* 0x00 */ s32 m_state;                 /* name inferred; 0 while the check runs, 1 after it */
     /* 0x04 */ UnkObject_802E472C *m_check; /* name inferred */
-    /* 0x08 */ s32 m_language;              /* name inferred; the last language index seen */
+    /* 0x08 */ UnkLanguage m_language;      /* name inferred; the last language seen */
 };
 CHECK_SIZEOF(Phase::phaseImpl, 0xC);
 
 Phase::phaseImpl::phaseImpl() : m_state(0) {
     fn_80173834(0.0f, 0);
     m_check = new UnkObject_802E472C(3);
-    m_language = lbl_8057D6A0.field_0x58.field_0x0;
+    m_language = lbl_8057D6A0.field_0x58.language;
 }
 
 /* Matching workaround: #pragma auto_inline on/reset around phaseImpl::~phaseImpl() keeps
@@ -84,12 +84,8 @@ bool Phase::phaseImpl::UnkSlot1() {
                 m_state = 1;
                 fn_80173878(1.0f, 1, 1);
             } else {
-                /* Matching workaround: keeping the previous language index in an int
-                 * puts it in r4 and the new index in r0. Direct comparison and an s32
-                 * local use r0 and r3 instead. Recheck with the original language API. */
-                const int previousLanguage = m_language;
-                if (previousLanguage != lbl_8057D6A0.field_0x58.field_0x0) {
-                    m_language = lbl_8057D6A0.field_0x58.field_0x0;
+                if (m_language != lbl_8057D6A0.field_0x58.language) {
+                    m_language = lbl_8057D6A0.field_0x58.language;
                     Singleton<UnkObject_802BF214, CreateStatic<UnkObject_802BF214> >::Instance()
                         ->fn_802BEF78();
                     Singleton<UnkObject_802BF214, CreateStatic<UnkObject_802BF214> >::Instance()
