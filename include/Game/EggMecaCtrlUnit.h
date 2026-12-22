@@ -36,8 +36,11 @@ class CharaColliBase;
  * constructors and not mapped yet. */
 class EggMecaCtrlUnit : public virtual BossCtrlUnit {
   public:
-    EggMecaCtrlUnit(EggMecaVarParam *param);
-    virtual ~EggMecaCtrlUnit();
+    //! @bug The virtual base is given m_eggMecaParam before it is set. The read never happens:
+    //! EggMecaCtrlUnit is abstract, so the most derived unit always constructs BossCtrlUnit itself.
+    EggMecaCtrlUnit(EggMecaVarParam *param)
+        : BossCtrlUnit(m_eggMecaParam), m_eggMecaParam(param) {}
+    virtual ~EggMecaCtrlUnit() {}
 
     /* 0x08 */ EggMecaVarParam *m_eggMecaParam;
 };
@@ -209,7 +212,9 @@ class EggMecaCtrlUnit_Laser : public EggMecaCtrlUnit {
     void fn_802A2110(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     void fn_802A2438();
     void fn_802A2830(bool attack);
-    void fn_802A3018(boost::shared_ptr<Effect::System::EffectElement> effect);
+    /* Moves the hit effect to the end of the beam (behaviour from its body). fn_802A2830 passes
+     * whether the beam existed before this update; the function does not use it (type inferred). */
+    void fn_802A3018(boost::shared_ptr<Effect::System::EffectElement> effect, bool started);
     UnkRotation3 fn_802A3070();
     void fn_802A30B4();
     void fn_802A31A4();

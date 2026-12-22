@@ -123,9 +123,8 @@ int ContainerBehavior::ProbeGround(const Vector3 &start, const Vector3 &end, flo
                                             IsNotModelColli, model->fn_80161614(0).lock().get());
 
         if (node != 0) {
-            UnkProbeHit_8001E9BC *hit = node->hit;
-
-            if (hit != 0) {
+            if (node->hit != 0) {
+                UnkProbeHit_8001E9BC *hit = node->hit;
                 bool flag = node->fn_800F8E88();
                 Vector3 position = *fn_8001E9BC(hit);
 

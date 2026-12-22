@@ -225,7 +225,7 @@ struct CollisionResult {
      * where it is called; the source form that gives the original's call and its out-of-line copy
      * is not recovered (see configure.py). */
     bool fn_800F8E88() {
-        return field_0xC->field_0x14 == -1;
+        return field_0xC->GetField0x14() == -1;
     }
 
     /* 0x00 */ boost::weak_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> target;

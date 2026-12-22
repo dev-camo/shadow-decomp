@@ -132,6 +132,13 @@ class RangeBase {
         field_0x24 = owner;
     }
 
+    /* Read by CollisionResult::fn_800F8E88 (inferred inline member with a placeholder name): that
+     * function's callers call its copy, as this compiler does with an inline function that calls
+     * another one. */
+    s32 GetField0x14() const {
+        return field_0x14;
+    }
+
     /* 0x04 */ Vector3 field_0x4;
     /* 0x10 */ float field_0x10; /* not initialised by the constructor */
     /* The constructor's first argument (RangeSphere passes 0). CharaColliBody's UnkSlot30 compares
