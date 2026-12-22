@@ -17,6 +17,7 @@
 #include "Game/TCsdSystem.h"
 #include "Game/UnkSoundManager_80053164.h"
 #include "Game/fn_80204874.h"
+#include "Game/UnkManager_80074194.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 
@@ -28,12 +29,12 @@ using Chao::CSD::RCPtr;
 namespace StageAction {
 
 Result2PAction::Result2PAction() {
-    fn_800A8D48(fn_80074194());
+    fn_800A8D48(UnkManager_80074194::Instance());
     fn_80203970(&lbl_8057D6A0.field_0xA8, true);
     m_savedField0xD1 = lbl_8057D6A0.field_0xCC.field_0x5;
-    UnkManager_80074470 *mgr = fn_80074470();
+    UnkManager_80074470 *mgr = UnkManager_80074470::Instance();
     mgr->field_0x14 = 1;
-    m_layer = fn_8004E24C(fn_80046178()->m_levels[21]);
+    m_layer = fn_8004E24C(UnkLayerManager_80046178::Instance()->GetLevel(21));
     m_layer->m_drawCallback = RenderDrawCallback(boost::bind(&Result2PAction::OnDraw, this, _1));
     m_project = 0;
 
@@ -43,7 +44,7 @@ Result2PAction::Result2PAction() {
     req.field_0x8 = 0;
     req.userData = this;
     req.callback = &Result2PAction::OnTexListLoaded;
-    fn_800371D8()->LoadAsync(&req, 1);
+    UnkFileManager_800371D8::Instance()->LoadAsync(&req, 1);
     m_texListData = 0;
     m_texListSize = 0;
     m_texListLoadFailed = false;
@@ -53,19 +54,19 @@ Result2PAction::Result2PAction() {
     req.field_0x8 = 0;
     req.userData = this;
     req.callback = &Result2PAction::OnProjectLoaded;
-    fn_800371D8()->LoadAsync(&req, 1);
+    UnkFileManager_800371D8::Instance()->LoadAsync(&req, 1);
     m_projectData = 0;
     m_projectSize = 0;
     m_projectLoadFailed = false;
 
-    boost::shared_ptr<CharInfo> p0 = fn_800A8C54(fn_80074194(), 0).lock();
-    boost::shared_ptr<CharInfo> p1 = fn_800A8C54(fn_80074194(), 1).lock();
+    boost::shared_ptr<CharInfo> p0 = fn_800A8C54(UnkManager_80074194::Instance(), 0).lock();
+    boost::shared_ptr<CharInfo> p1 = fn_800A8C54(UnkManager_80074194::Instance(), 1).lock();
     if (p0.get() != 0 && p1.get() != 0) {
         bool dead0 = fn_800B77A0(p0);
         bool dead1 = fn_800B77A0(p1);
         if (!dead0 && !dead1) {
-            s32 rings0 = fn_8016F280(&fn_80178B5C(fn_80079808(), 0)->field_0x28);
-            s32 rings1 = fn_8016F280(&fn_80178B5C(fn_80079808(), 1)->field_0x28);
+            s32 rings0 = fn_8016F280(&fn_80178B5C(UnkManager_80079808::Instance(), 0)->field_0x28);
+            s32 rings1 = fn_8016F280(&fn_80178B5C(UnkManager_80079808::Instance(), 1)->field_0x28);
             if (rings0 == rings1) {
                 lbl_8057D6A0.field_0x144 = -1;
                 m_result = 0;
@@ -105,7 +106,7 @@ Result2PAction::Result2PAction() {
 
 Result2PAction::~Result2PAction() {
     lbl_8057D6A0.field_0xCC.field_0x5 = m_savedField0xD1;
-    fn_800A8DFC(fn_80074194());
+    fn_800A8DFC(UnkManager_80074194::Instance());
     if (m_project != 0) {
         delete m_project;
     }
@@ -229,14 +230,14 @@ void Result2PAction::fn_8017458C() {
                 eventId = 0x3B6;
                 break;
             }
-            fn_8017430C(fn_801723E0(), eventId);
+            fn_8017430C(UnkObject_801723E0::Instance(), eventId);
             lbl_8057D6A0.field_0x148.field_0x0[0] = 0;
-            fn_800A8D9C(fn_80074194());
+            fn_800A8D9C(UnkManager_80074194::Instance());
             m_state = 6;
         }
         break;
     case 6: {
-        UnkObject_801723E0 *evMgr = fn_801723E0();
+        UnkObject_801723E0 *evMgr = UnkObject_801723E0::Instance();
         TPjsEventActionManager *ev = evMgr->field_0x0 != 0 ? evMgr->field_0x0 : 0;
         if (ev != 0) {
             if (ev->field_0x28 != 5) {
@@ -256,7 +257,7 @@ void Result2PAction::fn_8017458C() {
         if (m_waitFrames > 2) {
             TBlockManage *obj = lbl_8051CE88[0];
             if ((obj->field_0x978 | (obj->field_0x40 != 0)) == 0) {
-                UnkObject_801723E0 *evMgr = fn_801723E0();
+                UnkObject_801723E0 *evMgr = UnkObject_801723E0::Instance();
                 TPjsEventActionManager *ev = evMgr->field_0x0 != 0 ? evMgr->field_0x0 : 0;
                 if (ev != 0) {
                     fn_80172F48(ev, false);
@@ -312,16 +313,16 @@ void Result2PAction::fn_8017458C() {
     case 11:
         if (fn_80044E10() == 1) {
             if (m_result == 0) {
-                fn_80074470()->fn_80175EEC(7, true);
+                UnkManager_80074470::Instance()->fn_80175EEC(7, true);
             } else {
                 lbl_8057D6A0.field_0xCC.field_0x5 = 1;
-                fn_801742E0(fn_801723E0());
+                fn_801742E0(UnkObject_801723E0::Instance());
                 if (m_result == 2) {
-                    fn_80074470()->fn_80175EEC(11, true);
+                    UnkManager_80074470::Instance()->fn_80175EEC(11, true);
                 } else {
-                    UnkManager_80074470 *mgr = fn_80074470();
+                    UnkManager_80074470 *mgr = UnkManager_80074470::Instance();
                     mgr->field_0x10 = 4;
-                    fn_80074470()->fn_80175EEC(16, true);
+                    UnkManager_80074470::Instance()->fn_80175EEC(16, true);
                 }
             }
         }

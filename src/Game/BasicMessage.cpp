@@ -16,8 +16,7 @@ BasicMessage::~BasicMessage() {}
 /* Whether fn_802EBE68 removes message for arg:
  * - arg 1: when the record's word at 0x8 is 0, after calling fn_802EEAF0(index) on the message;
  * - arg 2: when the record's word at 0x8 is 1; fn_802EEAF0(index) is called on the message first
- *   only when the record's word at 0x14 is -1 or equals the word at 0x20 of the manager that
- *   fn_8006D6A8 returns;
+ *   only when the record's word at 0x14 is -1 or equals the word at 0x20 of UnkManager_8006D6A8;
  * - otherwise the message is kept. */
 static bool fn_802EC130(BasicMessagePtr message, int index, s32 arg) {
     const UnkMessageRecord_802EEBF8 *record = message->field_0x4;
@@ -31,7 +30,7 @@ static bool fn_802EC130(BasicMessagePtr message, int index, s32 arg) {
             message->fn_802EEAF0(index);
             return true;
         }
-        if (record->field_0x14 == fn_8006D6A8()->field_0x20) {
+        if (record->field_0x14 == UnkManager_8006D6A8::Instance()->field_0x20) {
             message->fn_802EEAF0(index);
         }
         return true;

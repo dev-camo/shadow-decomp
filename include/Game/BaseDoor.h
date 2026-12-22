@@ -21,12 +21,12 @@ namespace Door {
  * 1000 above it (m_motionModel), which plays the opening and closing motions. Only one of them is
  * shown at a time (ShowModels). Its parameters have the names, order and layout of the DOOR
  * gadget's, so it uses SetDoorParams. A key door (type 1) waits until the entry of its com id in
- * the manager of fn_800CB69C reports 1 and then opens for good; a normal door starts opening in
- * an update in which fn_8015AC84 accepts one of its box probe's hits (see OnCollision; bit 0 of
- * m_flags), and once it is open, it starts closing in the first update without an accepted hit,
- * even while hits that fn_8015AC84 rejects remain. Member names, method names and the method
- * signatures (argument and return types, const qualifiers) are inferred from the code, except
- * OnCollision's type, which the RTTI of its boost::bind callback gives. */
+ * UnkManager_800CB69C reports 1 and then opens for good; a normal door starts opening in an update
+ * in which fn_8015AC84 accepts one of its box probe's hits (see OnCollision; bit 0 of m_flags), and
+ * once it is open, it starts closing in the first update without an accepted hit, even while hits
+ * that fn_8015AC84 rejects remain. Member names, method names and the method signatures (argument
+ * and return types, const qualifiers) are inferred from the code, except OnCollision's type, which
+ * the RTTI of its boost::bind callback gives. */
 class SetBaseDoor : public Gadget {
   public:
     /* Reads the owner's parameters (fn_800C9DBC copies them only when the owner's block is 0x20

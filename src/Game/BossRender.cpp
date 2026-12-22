@@ -75,7 +75,7 @@ UnkBossRenderImpl_8017AB18::UnkBossRenderImpl_8017AB18(BossVarParam *param)
     }
     if (m_clump != 0) {
         int index = fn_80169350(fn_80169364(m_clump));
-        RpWorld *world = fn_800593D0(fn_8003A840(), index);
+        RpWorld *world = UnkManager_8003A840::Instance()->GetWorld(index);
         SetClumpWorld(world, m_clump);
 
         m_frame = static_cast<RwFrame *>(m_clump->object.parent);
@@ -138,7 +138,7 @@ void UnkBossRenderImpl_8017AB18::Update(float arg) {
             }
             if (fn_8046256C(m_clump) == 0) {
                 int index = fn_80169350(fn_80169364(m_clump));
-                RpWorld *world = fn_800593D0(fn_8003A840(), index);
+                RpWorld *world = UnkManager_8003A840::Instance()->GetWorld(index);
                 SetClumpWorld(world, m_clump);
             }
         }

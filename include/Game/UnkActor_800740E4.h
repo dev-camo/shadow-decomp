@@ -12,11 +12,10 @@ class UnkManager_80109D64;
  * hint manager. */
 
 extern "C" {
-/* Singleton managers (constructed on first use, as fn_8001C4F8 does) and calls on them whose
- * names and meaning are unknown (behaviour inferred from the code around the calls). */
-UnkManager_8006D6A8 *fn_8006D6A8(void);
+/* Calls on the mission manager (Game/UnkManager_8006D6A8.h) and on the hint manager
+ * (Game/UnkManager_80109D64.h) whose names and meaning are unknown (behaviour inferred from the
+ * code around the calls). */
 boost::weak_ptr<Mission::Mission> fn_800740E4(UnkManager_8006D6A8 *manager, int id);
-UnkManager_80109D64 *fn_80109D64(void);
 /* Returns -1 at once when the manager's word at 0x24 is non-zero. Otherwise it locks the manager's
  * weak pointer and returns -1 when that gives no object. It then passes the object, id, 0 and each
  * index from 0 up to 35 to fn_80049E1C until one returns null, and returns -1 when none does or

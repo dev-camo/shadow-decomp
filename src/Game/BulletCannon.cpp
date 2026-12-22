@@ -62,23 +62,6 @@ static CannonParams s_cannonParams[9] = {
     {0.0f, UnkStartupFloat_800E2570(300.0f).value, 0x1FD},
 };
 
-#ifdef __MWERKS__
-/* Matching workaround: MWCC emits this weak copy after Cannon::OnHit (USA (GUPE8P) 0x80053164).
- * Other files see only the declaration in UnkSoundManager_80053164.h and call this copy without
- * emitting their own. Revisit if the original singleton declaration is recovered. */
-namespace Sonicteam {
-namespace System {
-inline UnkSoundManager_80053164 *
-Singleton<UnkSoundManager_80053164, CreateStatic<UnkSoundManager_80053164> >::Instance() {
-    if (s_instance == 0) {
-        s_instance = CreateStatic<UnkSoundManager_80053164>::Create();
-    }
-    return s_instance;
-}
-} // namespace System
-} // namespace Sonicteam
-#endif
-
 namespace Weapon {
 namespace Bullet {
 

@@ -16,7 +16,7 @@ UnkBulletModel_8005930C::UnkBulletModel_8005930C(int resourceKey, int resourceIn
         m_clump = fn_80457090(m_clump);
         m_frame = fn_804872D8(static_cast<RwFrame *>(m_clump->object.parent));
         int worldIndex = fn_80169350(fn_80169364(m_clump));
-        SetClumpWorld(fn_800593D0(fn_8003A840(), worldIndex), m_clump);
+        SetClumpWorld(UnkManager_8003A840::Instance()->GetWorld(worldIndex), m_clump);
     }
 }
 

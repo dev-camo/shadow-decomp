@@ -24,6 +24,8 @@
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_801F8040.h"
 #include "Game/fn_8040_random.h"
+#include "Game/UnkManager_80074194.h"
+#include "Game/UnkTaskManager_8001C4F8.h"
 #include "rw/rpworld.h"
 #include "boost/bind.hpp"
 
@@ -50,7 +52,7 @@ void ElecFan::UpdateBody(float dt) {
     m_state.Reset(0);
 
     if (m_comId != 0) {
-        if (fn_8016904C(fn_800CB69C(), m_comId) == 1) {
+        if (fn_8016904C(UnkManager_800CB69C::Instance(), m_comId) == 1) {
             m_state.Set(2);
         } else {
             m_state.Reset(2);
@@ -96,8 +98,8 @@ void ElecFan::UpdateBody(float dt) {
 #endif
         fn_801F8040(&position.x, &position.z, angle, m_params.radius);
         AddVector(&position, m_charInfo->m_position);
-        new ElecFanDraw(fn_801EB304(fn_8001C4F8(), 11), position, angle, m_params.radius,
-                        0.5f * m_params.height);
+        new ElecFanDraw(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), position, angle,
+                        m_params.radius, 0.5f * m_params.height);
     }
 }
 
@@ -119,7 +121,8 @@ void ElecFan::CopyFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
 
 void ElecFan::BlowCharacter() {
     if (m_state.Test(2)) {
-        boost::shared_ptr<CharInfo> target(fn_800A8A7C(fn_80074194(), &m_charInfo->m_position));
+        boost::shared_ptr<CharInfo> target(
+            fn_800A8A7C(UnkManager_80074194::Instance(), &m_charInfo->m_position));
 
         if (target.get() != 0) {
             float dy = target->m_position.y - m_charInfo->m_position.y;
@@ -181,7 +184,7 @@ extern "C" void fn_80266708(void) {
 extern "C" void fn_80266704(void) {}
 
 void ElecFan::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    new ElecFan(fn_801EB304(fn_8001C4F8(), 11), owner);
+    new ElecFan(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), owner);
 }
 
 static GadgetParamInfo s_paramInfo[] = {
@@ -204,7 +207,7 @@ ElecFanDraw::ElecFanDraw(Task *parent, Fn8040Vector3 position, float angle, floa
     m_name = s_name;
     m_clump = static_cast<RpClump *>(
         UnkResourceManager_800122D4::Instance()->GetData(1, "DE0403DENSIRYUU.DFF"));
-    m_layer = fn_8004DFB0(fn_80046178()->m_levels[10], "ElecFan");
+    m_layer = fn_8004DFB0(UnkLayerManager_80046178::Instance()->GetLevel(10), "ElecFan");
     m_layer->m_drawCallback = RenderDrawCallback(boost::bind(&ElecFanDraw::OnDraw, this, _1));
     m_timer = 0.0f;
 

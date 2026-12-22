@@ -69,10 +69,10 @@ class Monitor {
     Monitor();
     ~Monitor();
 
-    /* When there is a model: places it at the matrix of entry 0 of the camera manager, moved
-     * 1.1 units from the matrix's translation towards the entry's vector at 0x14 (not moved when
-     * the two are too close to normalise their difference, which fn_8040CE74 then zeroes), with
-     * the x and y axes scaled by twice the x and y of the view window of fn_8000DCC0's camera
+    /* When there is a model: places it at the matrix of entry 0 of the camera manager, moved 1.1
+     * units from the matrix's translation towards the entry's vector at 0x14 (not moved when the
+     * two are too close to normalise their difference, which fn_8040CE74 then zeroes), with the x
+     * and y axes scaled by twice the x and y of the view window of UnkSingleton_8000DCC0's camera
      * times 1.1 (the code of RainEffect's UpdateModelMatrix). dt is not used. */
     void Update(float dt);
     /* Call fn_80162790 (Hide) or fn_8016271C (Show) of the model when there is one; the gadget

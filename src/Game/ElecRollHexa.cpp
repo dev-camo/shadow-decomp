@@ -7,6 +7,7 @@
 #include "Game/UnkResource_80012700.h"
 #include "Game/UnkSoundManager_80053164.h"
 #include "Game/fn_8006_resource_list.h"
+#include "Game/UnkTaskManager_8001C4F8.h"
 #include "boost/bind.hpp"
 #include <cmath>
 
@@ -123,7 +124,7 @@ extern "C" void fn_80267138() {
 extern "C" void fn_80267134() {}
 
 void ElecRollHexa::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    new ElecRollHexa(fn_801EB304(fn_8001C4F8(), 11), owner);
+    new ElecRollHexa(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), owner);
 }
 
 static GadgetParamInfo lbl_8054C25C[] = {

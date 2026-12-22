@@ -43,12 +43,14 @@
 #include "Game/fn_80177CF8.h"
 #include "Game/fn_8020D1E8.h"
 #include "Game/fn_8040_random.h"
+#include "Game/UnkManager_80074194.h"
+#include "Game/UnkTaskManager_8001C4F8.h"
 #include "boost/bind.hpp"
 #include <cstring>
 #include <cstdio>
 
 void BkLarvaGenerator::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    new BkLarvaGenerator(fn_801EB304(fn_8001C4F8(), 14), owner);
+    new BkLarvaGenerator(UnkTaskManager_8001C4F8::Instance()->GetLayer(14), owner);
 }
 
 extern "C" void fn_80189504() {
@@ -246,7 +248,8 @@ void BkLarvaGenerator::UpdateBody(float dt) {
     }
     case STATE_WATCH: {
         if ((lbl_8057D6A0.field_0x88.field_0x8 & 7) == 0) {
-            boost::weak_ptr<CharInfo> player = fn_800A8B74(fn_80074194(), lbl_805EE588);
+            boost::weak_ptr<CharInfo> player =
+                fn_800A8B74(UnkManager_80074194::Instance(), lbl_805EE588);
             boost::shared_ptr<CharInfo> character = player.lock();
             if (character) {
                 field_0x138 = m_boundary.fn_801A68C0(character->m_position);
@@ -589,7 +592,8 @@ void BkLarva::Update(float dt) {
         if (m_timer < 0.0f) {
             m_timer = fn_8040EC80(1.0f, 2.0f);
             if (m_generator->field_0x138) {
-                boost::weak_ptr<CharInfo> player = fn_800A8B74(fn_80074194(), lbl_805EE588);
+                boost::weak_ptr<CharInfo> player =
+                    fn_800A8B74(UnkManager_80074194::Instance(), lbl_805EE588);
                 boost::shared_ptr<CharInfo> character = player.lock();
                 Fn8040Vector3 direction(0.0f, 0.0f, 0.0f);
                 if (character) {

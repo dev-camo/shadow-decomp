@@ -9,6 +9,7 @@
 #include "Game/UnkManager_801D3140.h"
 #include "Game/UnkSoundManager_80053164.h"
 #include "Game/fn_802062FC.h"
+#include "Game/UnkTaskManager_8001C4F8.h"
 #include "layout_check.h"
 
 Advertise::Advertise() {
@@ -24,7 +25,7 @@ bool Advertise::UnkSlot1() {
     case 6:
     case 7:
     case 8:
-        m_task = new AdvReal::AdvFolder(fn_80046178()->m_levels[14]);
+        m_task = new AdvReal::AdvFolder(UnkLayerManager_80046178::Instance()->GetLevel(14));
         fn_802062FC(&lbl_8057D6A0.field_0xCC);
         break;
     }
@@ -48,7 +49,7 @@ bool Advertise::UnkSlot3() {
         m_task->m_flags |= 1;
     }
     fn_801D615C(UnkSoundManagerSingleton_80053164::Instance(), 0);
-    fn_801EB314(fn_8001C4F8());
+    UnkTaskManager_8001C4F8::Instance()->ResetScene();
     return true;
 }
 

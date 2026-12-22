@@ -15,6 +15,7 @@
 #include "Game/ResourceOneFile.h"
 #include "Game/UnkResource_80012700.h"
 #include "Game/fn_801A35AC.h"
+#include "Game/UnkTaskManager_8001C4F8.h"
 
 /* Parameter groups passed to EnemyParamCommon's slot 0x40 (layout from its readers). */
 const UnkEnemyParaEntry_800C9178 lbl_804C9100[2] = {
@@ -116,7 +117,8 @@ FlyingObject::FlyingObject(const FlyingObjectParams &params, const AttackObjectP
 
 BkWingLargeAirCutter::BkWingLargeAirCutter(const FlyingObjectParams &params,
                                            const AttackObjectParams &attack)
-    : FlyingObject(params, attack), Task(fn_801EB304(fn_8001C4F8(), 14)), m_soundTimer(0.0f) {
+    : FlyingObject(params, attack), Task(UnkTaskManager_8001C4F8::Instance()->GetLayer(14)),
+      m_soundTimer(0.0f) {
     boost::shared_ptr<Effect::System::EffectElement> effect = m_effect.lock();
     if (!effect) {
         m_effectAngles.x = m_rotation.x;
@@ -308,7 +310,7 @@ extern "C" void fn_8018FC94() {
 }
 
 void BkWingLarge::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    new BkWingLarge(fn_801EB304(fn_8001C4F8(), 14), owner);
+    new BkWingLarge(UnkTaskManager_8001C4F8::Instance()->GetLayer(14), owner);
 }
 
 float BkWingLargeBase::fn_8019B4E0() const {

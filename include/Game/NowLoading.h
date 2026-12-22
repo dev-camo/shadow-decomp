@@ -57,8 +57,8 @@ class NowLoading : public Task {
     NowLoading(Task *parent);
     virtual ~NowLoading();
     /* Hides the screen on REQUEST_HIDE: finishes the thread and suspends this task again.
-     * Otherwise shows it on REQUEST_SHOW: suspends the task layer 5 of fn_8001C4F8's manager and
-     * creates the thread with the raster at 0x10 of fn_8000DCC0's object. Otherwise, while the
+     * Otherwise shows it on REQUEST_SHOW: suspends the task layer 5 of UnkTaskManager_8001C4F8 and
+     * creates the thread with the raster at 0x10 of UnkSingleton_8000DCC0. Otherwise, while the
      * screen is shown, switches the UnkObject_80208D4C title when m_stage changed to 0 or more
      * (behaviour from its body). */
     virtual void Update(float dt);

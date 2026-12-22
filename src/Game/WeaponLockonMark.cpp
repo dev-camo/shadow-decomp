@@ -11,6 +11,7 @@
 #include "Game/UnkResource_80012700.h"
 #include "Game/UnkScreen_80272E94.h"
 #include "Game/UnkSingleton_8000DCC0.h"
+#include "Game/UnkTaskManager_8001C4F8.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/shared_ptr.hpp"
@@ -33,10 +34,12 @@ namespace Weapon {
 
 /* Implementation of Weapon::LockonMark (name from the draw callback binder RTTI).
  * Contracts (unchecked in the original):
- * - LockonMarkImpl constructor requires UnkResourceManager_800122D4::Instance(), fn_80046178(),
- *   and the layer returned by fn_8004E24C(fn_80046178()->m_levels[12]) to be non-null; it leaves
+ * - LockonMarkImpl constructor requires UnkResourceManager_800122D4::Instance(),
+ *   UnkLayerManager_80046178::Instance(), and the layer returned by
+ *   fn_8004E24C(UnkLayerManager_80046178::Instance()->GetLevel(12)) to be non-null; it leaves
  *   m_position and m_scale uninitialized until the first UpdateFadeIn() call.
- * - OnDraw requires m_texture0, m_texture1, fn_8000DCC0(), and fn_80272E94(...) to be non-null.
+ * - OnDraw requires m_texture0, m_texture1, UnkSingleton_8000DCC0::Instance(), and fn_80272E94(...)
+ *   to be non-null.
  * - AnnounceStart, AnnounceEnd, and GetTargetPosition assume a non-expired Target weak_ptr locks
  *   to a non-null Target. */
 class LockonMarkImpl {
@@ -78,7 +81,7 @@ LockonMarkImpl::LockonMarkImpl(const boost::weak_ptr<Target> &target)
         m_texture1 = fn_8048CFFC(dict, "am_tgt1");
     }
     AnnounceStart();
-    m_layer = fn_8004E24C(fn_80046178()->m_levels[12]);
+    m_layer = fn_8004E24C(UnkLayerManager_80046178::Instance()->GetLevel(12));
     m_layer->m_drawCallback = RenderDrawCallback(boost::bind(&LockonMarkImpl::OnDraw, this, _1));
 }
 
@@ -220,13 +223,13 @@ namespace Weapon {
 
 void LockonMarkImpl::OnDraw(RednerDrawArgs &) {
     float nearZ = RwIm2DGetNearScreenZ();
-    int index = fn_8000DCC0()->fn_800623A8();
+    int index = UnkSingleton_8000DCC0::Instance()->fn_800623A8();
     Fn8040Vector3 projected = fn_8000F654(m_position, index);
     Fn8040Vector3 screenPos;
     screenPos.x = projected.x;
     screenPos.y = projected.y;
     screenPos.z = nearZ;
-    UnkRect_80272E94 *rect = fn_80272E94(fn_8000DCC0()->fn_800623A0());
+    UnkRect_80272E94 *rect = fn_80272E94(UnkSingleton_8000DCC0::Instance()->fn_800623A0());
     screenPos.x -= static_cast<float>(fn_8000F850(rect));
     screenPos.y -= static_cast<float>(fn_8000F858(rect));
     float halfSize = 32.0f;
@@ -285,7 +288,7 @@ Fn8040Vector3 LockonMarkImpl::GetTargetPosition(const boost::weak_ptr<Target> &t
 }
 
 LockonMark::LockonMark(LockonMark **ownerSlot, const boost::weak_ptr<Target> &target)
-    : Task(fn_801EB304(fn_8001C4F8(), 15)), m_impl(new LockonMarkImpl(target)),
+    : Task(UnkTaskManager_8001C4F8::Instance()->GetLayer(15)), m_impl(new LockonMarkImpl(target)),
       m_ownerSlot(ownerSlot) {
     m_name = "LockonMark";
     m_flags |= 0x100;

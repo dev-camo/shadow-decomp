@@ -44,9 +44,8 @@ boost::weak_ptr<Vibration::RequestHandle> fn_8034DD9C(int kind, const Fn8040Vect
  * argument (behaviour inferred from the 0x30-byte wrapper). SuctionPillar keeps the result. */
 boost::weak_ptr<Vibration::RequestHandle> fn_80169B1C(int kind, const Fn8040Vector3 *position);
 /* Stops the vibration: unless the handle has expired, passes a locked copy of it to
- * Vibration::Manager::Stop on fn_80177F38's result; then empties the weak pointer (behaviour
- * inferred). SuctionPillar calls it when it stops rising and from
- * its destructor. */
+ * Vibration::Manager::Stop; then empties the weak pointer (behaviour inferred). SuctionPillar calls
+ * it when it stops rising and from its destructor. */
 void fn_8034DB60(boost::weak_ptr<Vibration::RequestHandle> &handle);
 /* Requests a vibration of the given kind at position: forwards to fn_8034DD24 with -2 as its last
  * argument (behaviour inferred from the 0x30-byte wrapper). MagmaGuard passes 7 and 2.0 at its

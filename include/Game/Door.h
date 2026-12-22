@@ -39,11 +39,11 @@ CHECK_SIZEOF(SetDoorParams, 0x20);
 
 /* Door::SetDoor (class name from RTTI; the gadget's descriptor is "DOOR"): a door that shows the
  * DOOR.BIN model entry its "model" parameter selects and keeps a box probe. A key door (type 1)
- * waits until the entry of its com id in the manager of fn_800CB69C reports 1 and then opens for
- * good; a normal door opens while the probe has hits and closes again once they are gone. Opening
- * and closing play the model's motions and the sounds of the resource records named after the
- * model with "_open", "_openend", "_close" and "_closestart" appended (behaviour inferred). Member
- * names and the names of the methods are inferred from the code. */
+ * waits until the entry of its com id in UnkManager_800CB69C reports 1 and then opens for good; a
+ * normal door opens while the probe has hits and closes again once they are gone. Opening and
+ * closing play the model's motions and the sounds of the resource records named after the model
+ * with "_open", "_openend", "_close" and "_closestart" appended (behaviour inferred). Member names
+ * and the names of the methods are inferred from the code. */
 class SetDoor : public Gadget {
   public:
     SetDoor(Task *parent, UnkGadgetOwner_800C9CD0 *owner);

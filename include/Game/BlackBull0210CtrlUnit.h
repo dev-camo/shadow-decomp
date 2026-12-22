@@ -33,8 +33,8 @@ CHECK_SIZEOF(BlackBull0210CtrlUnit, 0x20);
 
 /* Selects and blends movement motions from field_0x44 offsets based on field_0x118 (radians,
  * compared against field_0x88 and field_0xE0 in degrees) and motion flags, after clearing
- * fn_8006F754()->field_0xC. Update requires non-null fn_8006F754(), m_blackBull0210Param, and
- * m_blackBull0210Param->field_0x3C. */
+ * UnkManager_8006F754::Instance()->field_0xC. Update requires non-null
+ * UnkManager_8006F754::Instance(), m_blackBull0210Param, and m_blackBull0210Param->field_0x3C. */
 class BlackBull0210CtrlUnit_MoveMotion : public BlackBull0210CtrlUnit {
   public:
     BlackBull0210CtrlUnit_MoveMotion(BlackBull0210VarParam *param);

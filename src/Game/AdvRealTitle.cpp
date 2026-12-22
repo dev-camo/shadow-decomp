@@ -659,7 +659,7 @@ void Phase::phaseImpl::fn_802BCF14() {
  * unlocked, hard mode game saved). */
 void Phase::phaseImpl::fn_802BCD00() {
     m_stageStarted = false;
-    UnkObject_800BB74C *save = fn_800BB74C();
+    UnkObject_800BB74C *save = UnkObject_800BB74C::Instance();
     RCPtr<CNode> hardMode =
         m_tours.fn_8003CEAC(s_sceneNames[1])->fn_8003CBEC()->fn_803666B4("hardmode");
     if (save->field_0x0.field_0x30.field_0x1699) {

@@ -19,15 +19,6 @@
 #include <dolphin/types.h>
 #include "layout_check.h"
 
-static inline s32 GetStageId(UnkObject_800B74B4 * /* object */, s32 index) {
-    return lbl_804C4A18[index].field_0x0;
-}
-
-static inline const UnkRecord_80176C3C *GetStageRecord(UnkObject_800B74B4 * /* object */,
-                                                       s32 index) {
-    return &lbl_804C4A18[index];
-}
-
 /* Matching workaround: non-inline class-template member emits the 16-bit popcount in the
  * class-template instantiation pass between __dt__sp_counted_base_impl and
  * dispose__sp_counted_base_impl (USA 0x802D2384) without inlining under -inline noauto. Revisit
@@ -79,14 +70,14 @@ struct Phase::Impl {
 CHECK_SIZEOF(StageSequence::PlayStory::Phase::Impl, 0x24);
 
 Phase::Impl::Impl() : m_state(0), m_saveTask(0), m_skipNextFlag(false) {
-    UnkObject_800BB74C *save = fn_800BB74C();
+    UnkObject_800BB74C *save = UnkObject_800BB74C::Instance();
     switch (lbl_80584720.field_0x04) {
     case 0: {
         m_nextStageId = 100;
         save->field_0x0.field_0x30.field_0x0 = 0;
         save->field_0x0.field_0x30.field_0x4[0] = 5;
         m_prevStageId = -1;
-        UnkObject_800BB74C *resetSave = fn_800BB74C();
+        UnkObject_800BB74C *resetSave = UnkObject_800BB74C::Instance();
         resetSave->field_0x0.field_0x30.field_0x64 = 5;
         for (int i = 0; i < 0x14; i++) {
             lbl_8057D6A0.field_0xCC.field_0x8[i] = 0;
@@ -95,8 +86,12 @@ Phase::Impl::Impl() : m_state(0), m_saveTask(0), m_skipNextFlag(false) {
     }
     case 1: {
         UnkObject_801E5614 *story = &save->field_0x0.field_0x30;
-        m_nextStageId = GetStageId(fn_800B74B4(), story->field_0x4[story->field_0x0]);
-        m_prevStageId = GetStageId(fn_800B74B4(), story->field_0x4[story->field_0x0 - 1]);
+        m_nextStageId = UnkObject_800B74B4::Instance()
+                            ->GetRecord(story->field_0x4[story->field_0x0])
+                            ->field_0x0;
+        m_prevStageId = UnkObject_800B74B4::Instance()
+                            ->GetRecord(story->field_0x4[story->field_0x0 - 1])
+                            ->field_0x0;
         for (int i = 0; i < 0x14; i++) {
             lbl_8057D6A0.field_0xCC.field_0x8[i] = story->field_0x74.fn_800BBDD8(i);
         }
@@ -105,7 +100,7 @@ Phase::Impl::Impl() : m_state(0), m_saveTask(0), m_skipNextFlag(false) {
     case 2: {
         m_nextStageId = 700;
         m_prevStageId = -1;
-        UnkObject_800BB74C *resetSave = fn_800BB74C();
+        UnkObject_800BB74C *resetSave = UnkObject_800BB74C::Instance();
         resetSave->field_0x0.field_0x30.field_0x64 = 5;
         for (int i = 0; i < 0x14; i++) {
             lbl_8057D6A0.field_0xCC.field_0x8[i] = 1;
@@ -159,7 +154,8 @@ void Phase::Impl::QueueTransitionEvents() {
     fn_8025D504(
         Sonicteam::System::Singleton<
             UnkManager_801D3140, Sonicteam::System::CreateStatic<UnkManager_801D3140> >::Instance(),
-        fn_80176C04(fn_800B74B4(), m_prevStageId), fn_80176C04(fn_800B74B4(), m_nextStageId));
+        UnkObject_800B74B4::Instance()->FindIndex(m_prevStageId),
+        UnkObject_800B74B4::Instance()->FindIndex(m_nextStageId));
 }
 
 bool Phase::Impl::UpdatePreEvents() {
@@ -236,10 +232,10 @@ void Phase::Impl::UnkSlot2() {
 }
 
 bool Phase::Impl::AdvanceStage(int status) {
-    UnkObject_800BB74C *save = fn_800BB74C();
+    UnkObject_800BB74C *save = UnkObject_800BB74C::Instance();
     dynamic_cast<StageManager *>(m_stage.get());
     s32 curIdx = lbl_8057D6A0.field_0xA8.field_0x4;
-    const UnkRecord_80176C3C *rec = GetStageRecord(fn_800B74B4(), curIdx);
+    const UnkRecord_80176C3C *rec = UnkObject_800B74B4::Instance()->GetRecord(curIdx);
     if ((rec->field_0x8 & 1) != 0) {
         status = 6;
     }
@@ -282,7 +278,7 @@ bool Phase::Impl::AdvanceStage(int status) {
     if (nextIdx == -2) {
         m_nextStageId = -1;
     } else {
-        m_nextStageId = GetStageId(fn_800B74B4(), nextIdx);
+        m_nextStageId = UnkObject_800B74B4::Instance()->GetRecord(nextIdx)->field_0x0;
     }
     return true;
 }
@@ -346,17 +342,17 @@ bool Phase::Impl::UpdatePostEvents() {
 
 bool Phase::Impl::StartSave() {
     bool started = false;
-    UnkObject_800BB74C *save = fn_800BB74C();
+    UnkObject_800BB74C *save = UnkObject_800BB74C::Instance();
     if (save != 0) {
         if (lbl_80584720.field_0x04 != 2) {
-            int routeId = fn_801E5040(fn_800BB74C());
+            int routeId = fn_801E5040(UnkObject_800BB74C::Instance());
             if (routeId < 0) {
                 routeId = 0;
             }
             save->field_0x0.field_0x30.field_0x16A0.fn_801E5798(routeId);
             save->field_0x0.field_0x30.field_0x0 = 0;
             s8 routeStages[8];
-            fn_801E515C(fn_800BB74C(), routeStages, routeId);
+            fn_801E515C(UnkObject_800BB74C::Instance(), routeStages, routeId);
             save->field_0x0.field_0x30.field_0x16E0.fn_801E5828(routeStages[6]);
         } else {
             save->field_0x0.field_0x30.field_0x16E0.fn_801E5828(10);
@@ -370,7 +366,8 @@ bool Phase::Impl::StartSave() {
                         UnkManager_80117514,
                         Sonicteam::System::CreateStatic<UnkManager_80117514> >::Instance(),
                     boost::weak_ptr<TMessageDisp>(m_saveMsg));
-        m_saveTask = new SaveCycle::CycleTask(fn_80046178()->m_levels[16], 2);
+        m_saveTask =
+            new SaveCycle::CycleTask(UnkLayerManager_80046178::Instance()->GetLevel(16), 2);
     }
     return started;
 }
@@ -398,7 +395,7 @@ bool Phase::Impl::UpdateSave() {
 
 int Phase::Impl::SelectStaffroll(int *outFirstTime) {
     if (lbl_80584720.field_0x04 != 2) {
-        UnkObject_800BB74C *save = fn_800BB74C();
+        UnkObject_800BB74C *save = UnkObject_800BB74C::Instance();
         int routeId = fn_801E5040(save);
         s8 routeStages[8];
         fn_801E515C(save, routeStages, routeId);

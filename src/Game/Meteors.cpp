@@ -30,6 +30,8 @@
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8000A950_near_zero.h"
 #include "Game/fn_8040_vector_types.h"
+#include "Game/UnkManager_80074194.h"
+#include "Game/UnkTaskManager_8001C4F8.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/shared_ptr.hpp"
@@ -164,7 +166,7 @@ void Meteors::Update(float dt) {
     switch (m_state) {
     case 0: {
         boost::shared_ptr<CharInfo> nearest(
-            fn_800A8A7C(fn_80074194(), &m_charInfo->m_position).lock());
+            fn_800A8A7C(UnkManager_80074194::Instance(), &m_charInfo->m_position).lock());
         if (nearest.get() != 0) {
             Fn8040Vector3 offset = nearest->m_position - m_charInfo->m_position;
             if (fn_8040CF50(offset) < m_params.m_range) {
@@ -375,7 +377,8 @@ extern "C" void fn_8021E19C(void) {
 extern "C" void fn_8021E198(void) {}
 
 void MeteorsHolder::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    MeteorsHolder *holder = new MeteorsHolder(fn_801EB304(fn_8001C4F8(), 11), owner);
+    MeteorsHolder *holder =
+        new MeteorsHolder(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), owner);
 
     holder->CreateMeteors(owner);
     fn_800C9AD4(owner);

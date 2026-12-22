@@ -10,6 +10,7 @@
 #include "Game/UnkManager_80074470.h"
 #include "Game/UnkSoundManager_80053164.h"
 #include "Game/fn_80136B5C.h"
+#include "Game/UnkTaskManager_8001C4F8.h"
 #include "boost/shared_ptr.hpp"
 #include <cstring>
 
@@ -158,7 +159,8 @@ static bool fn_8013D33C(UnkManager_80074470 *manager) {
 }
 
 void ManagerTask::Update(float dt) {
-    if (fn_80074470()->field_0x8 != 3 && fn_8013D33C(fn_80074470())) {
+    if (UnkManager_80074470::Instance()->field_0x8 != 3 &&
+        fn_8013D33C(UnkManager_80074470::Instance())) {
         if (s_table != 0) {
             memset(s_table, 0, sizeof(*s_table));
         }
@@ -168,7 +170,7 @@ void ManagerTask::Update(float dt) {
 const char *ManagerTask::s_name = "ShootingGame::ManagerTask";
 
 ManagerTask *ManagerTask::Create() {
-    Task *parent = fn_801EB304(fn_8001C4F8(), 0);
+    Task *parent = UnkTaskManager_8001C4F8::Instance()->GetLayer(0);
 
     return new ManagerTask(parent);
 }

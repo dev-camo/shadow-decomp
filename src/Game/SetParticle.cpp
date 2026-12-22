@@ -3,6 +3,7 @@
  * first). */
 #include "Game/SetParticle.h"
 #include "Game/GadgetTypeInfo.h"
+#include "Game/UnkTaskManager_8001C4F8.h"
 
 using Effect::System::EffectElement;
 
@@ -92,7 +93,7 @@ extern "C" void fn_8011DC94(void) {}
 extern "C" void fn_8011DC90(void) {}
 
 void SetParticle::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    new SetParticle(fn_801EB304(fn_8001C4F8(), 11), owner);
+    new SetParticle(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), owner);
 }
 
 static GadgetParamInfo s_paramInfo[] = {

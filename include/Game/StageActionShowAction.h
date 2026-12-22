@@ -21,8 +21,8 @@ class ShowAction : public IAction {
   public:
     /* Sets lbl_8057D6A0.field_0xA8 flag, pauses sound in mode 1 (requires live sound manager),
      * clears lbl_8057D6A0.field_0x60.field_0x0 and field_0xD1, registers OnDraw on layer level 21
-     * (requires fn_80046178() and its level-21 layer non-null), loads "CsdFiles/2P_Start", clears
-     * field_0x148, and stops BGM via fn_801D522C.
+     * (requires UnkLayerManager_80046178::Instance() and its level-21 layer non-null), loads
+     * "CsdFiles/2P_Start", clears field_0x148, and stops BGM via fn_801D522C.
      *
      * Draw-callback lifetime: binds raw `this` to m_layer->m_drawCallback before m_project is
      * assigned and leaves m_sceneStarted uninitialized until the state-0 fn_8017458C() update sets
@@ -40,12 +40,12 @@ class ShowAction : public IAction {
      * installed. */
     ~ShowAction();
 
-    /* Drives the 5-state 2P intro sequence (0..4): plays P1 intro event + "1P" CSD motion, then
-     * P2 intro event + "2P" CSD motion, then fades in and plays "Start" CSD motion before
-     * requesting stage action 3. Requires live sound manager, non-null fn_801723E0() (with
+    /* Drives the 5-state 2P intro sequence (0..4): plays P1 intro event + "1P" CSD motion, then P2
+     * intro event + "2P" CSD motion, then fades in and plays "Start" CSD motion before requesting
+     * stage action 3. Requires live sound manager, non-null UnkObject_801723E0::Instance() (with
      * non-null field_0x0 immediately after fn_8017430C in states 0 and 1), non-null m_project,
      * non-null m_project->GetScene("Start") in state 3 when m_sceneStarted is true, and non-null
-     * fn_80074470() in state 4. */
+     * UnkManager_80074470::Instance() in state 4. */
     virtual void fn_8017458C(); /* 0x8034897C */
 
     /* Draws m_project when m_project is non-null and m_sceneStarted is set (name inferred). */

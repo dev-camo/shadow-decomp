@@ -16,11 +16,6 @@
 #include <cstdio>
 #include "layout_check.h"
 
-static inline const UnkRecord_80176C3C &GetStageRecord(UnkObject_800B74B4 * /* object */,
-                                                       s32 index) {
-    return lbl_804C4A18[index];
-}
-
 namespace StageSequence {
 namespace PlayFlashback {
 
@@ -91,7 +86,7 @@ bool Phase::Impl::BuildQueue() {
     s32 routePos = 1;
     s8 routeStages[8];
     s32 routeId = lbl_80584720.field_0x228;
-    fn_801E515C(fn_800BB74C(), routeStages, routeId);
+    fn_801E515C(UnkObject_800BB74C::Instance(), routeStages, routeId);
     lbl_80584720.m_flashbackQueue.Clear();
 
     s32 prevStage = -1;
@@ -101,13 +96,13 @@ bool Phase::Impl::BuildQueue() {
         fn_8025D6FC(Sonicteam::System::Singleton<
                     UnkManager_801D3140,
                     Sonicteam::System::CreateStatic<UnkManager_801D3140> >::Instance());
-        s32 savedBranch = fn_800BB74C()->field_0x0.field_0x30.field_0x68;
-        fn_800BB74C()->field_0x0.field_0x30.field_0x68 = branch;
+        s32 savedBranch = UnkObject_800BB74C::Instance()->field_0x0.field_0x30.field_0x68;
+        UnkObject_800BB74C::Instance()->field_0x0.field_0x30.field_0x68 = branch;
         fn_8025D504(Sonicteam::System::Singleton<
                         UnkManager_801D3140,
                         Sonicteam::System::CreateStatic<UnkManager_801D3140> >::Instance(),
                     prevStage, curStage);
-        fn_800BB74C()->field_0x0.field_0x30.field_0x68 = savedBranch;
+        UnkObject_800BB74C::Instance()->field_0x0.field_0x30.field_0x68 = savedBranch;
 
         UnkEntry_801D3140 ev;
         while (fn_8025D41C(Sonicteam::System::Singleton<
@@ -129,18 +124,18 @@ bool Phase::Impl::BuildQueue() {
             break;
         }
 
-        const UnkRecord_80176C3C &rec = GetStageRecord(fn_800B74B4(), curStage);
+        const UnkRecord_80176C3C *rec = UnkObject_800B74B4::Instance()->GetRecord(curStage);
         bool matched = false;
         if (branch != 0) {
             switch (branch) {
             case 3:
-                curStage = rec.field_0x1C[0][0];
+                curStage = rec->field_0x1C[0][0];
                 break;
             case 4:
-                curStage = rec.field_0x1C[1][0];
+                curStage = rec->field_0x1C[1][0];
                 break;
             case 5:
-                curStage = rec.field_0x1C[2][0];
+                curStage = rec->field_0x1C[2][0];
                 break;
             }
             branch = 0;
@@ -157,7 +152,7 @@ bool Phase::Impl::BuildQueue() {
                 routePos++;
             } else {
                 for (int i = 0; i < 3; ++i) {
-                    if (rec.field_0x1C[i][1] != -1 && rec.field_0x1C[i][0] == nextStage) {
+                    if (rec->field_0x1C[i][1] != -1 && rec->field_0x1C[i][0] == nextStage) {
                         curStage = nextStage;
                         matched = true;
                         routePos++;
@@ -165,10 +160,11 @@ bool Phase::Impl::BuildQueue() {
                 }
             }
             if (!matched) {
-                curStage = rec.field_0x1C[0][0];
-                const UnkRecord_80176C3C &bossRec = GetStageRecord(fn_800B74B4(), curStage);
+                curStage = rec->field_0x1C[0][0];
+                const UnkRecord_80176C3C *bossRec =
+                    UnkObject_800B74B4::Instance()->GetRecord(curStage);
                 for (int i = 0; i < 3; ++i) {
-                    if (bossRec.field_0x1C[i][0] == nextStage) {
+                    if (bossRec->field_0x1C[i][0] == nextStage) {
                         switch (i) {
                         case 0:
                             branch = 3;

@@ -30,6 +30,7 @@
 #include "Game/fn_8005AE20.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_vector_types.h"
+#include "Game/UnkTaskManager_8001C4F8.h"
 #include "rw/rpworld.h"
 #include "rw/rwcore.h"
 #include "boost/bind.hpp"
@@ -51,39 +52,20 @@ HintRing::SetHintRing::SetHintRing(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
     m_model->m_collisionCallback =
         ColliDetectCallback(boost::bind(&SetHintRing::OnCollision, this, _1));
 
-    m_layer = fn_8004E24C(fn_80046178()->m_levels[2]);
+    m_layer = fn_8004E24C(UnkLayerManager_80046178::Instance()->GetLevel(2));
     m_layer->m_drawCallback = RenderDrawCallback(boost::bind(&SetHintRing::OnDraw, this, _1));
 
     m_clump = static_cast<RpClump *>(
         UnkResourceManager_800122D4::Instance()->GetData(0, "HINTRING01.DFF"));
-    fn_8010A458()->fn_801EB660(std::string("HintRing"), m_clump);
+    UnkRegistry_8010A458::Instance()->fn_801EB660(std::string("HintRing"), m_clump);
 
     ReadOwner(owner);
     CreateTarget();
     UpdateModelMatrix();
 }
 
-/* Matching workaround: fn_8010A458, fn_80109D64 and fn_80109B80 are defined here as ordinary
- * functions, at the addresses of the original's copies. Every call to them from other files comes
- * from a higher address, as if they were out-of-line copies of inline functions that the linker
- * kept from the first file that uses them; the headers that declare them keep the plain
- * declarations their other callers use. Revisit when their original header is recovered. */
-
-/* Builds the registry on the first call and caches its address. */
-extern "C" UnkRegistry_8010A458 *fn_8010A458() {
-    static UnkRegistry_8010A458 *s_registry;
-
-    if (s_registry == 0) {
-        static UnkRegistry_8010A458 registry;
-
-        s_registry = &registry;
-    }
-
-    return s_registry;
-}
-
 HintRing::SetHintRing::~SetHintRing() {
-    fn_8010A458()->fn_801EB550(std::string("HintRing"));
+    UnkRegistry_8010A458::Instance()->fn_801EB550(std::string("HintRing"));
 
     if (m_target.get() != 0) {
         fn_801E7108(m_target);
@@ -109,7 +91,7 @@ void HintRing::SetHintRing::UpdateBody(float dt) {
         break;
 
     case 1:
-        if (m_comId > 0 && fn_8016904C(fn_800CB69C(), m_comId) == 1) {
+        if (m_comId > 0 && fn_8016904C(UnkManager_800CB69C::Instance(), m_comId) == 1) {
             m_flags.Reset(0);
         } else {
             m_flags.Set(0);
@@ -133,7 +115,7 @@ void HintRing::SetHintRing::UpdateBody(float dt) {
         break;
 
     case 2:
-        if (fn_801FAAC8(fn_80109D64(), m_messageId)) {
+        if (fn_801FAAC8(UnkManager_80109D64::Instance(), m_messageId)) {
             m_flags.Set(0);
             m_flags.Reset(5);
             m_state = 1;
@@ -234,19 +216,6 @@ void HintRing::SetHintRing::CreateTarget() {
     }
 }
 
-/* Builds the manager on the first call and caches its address. */
-extern "C" UnkManager_80109D64 *fn_80109D64(void) {
-    static UnkManager_80109D64 *s_manager;
-
-    if (s_manager == 0) {
-        static UnkManager_80109D64 manager;
-
-        s_manager = &manager;
-    }
-
-    return s_manager;
-}
-
 void HintRing::SetHintRing::OnCollision(ColliDetectArgs &args) {
     if (m_flags.Test(0)) {
         if (m_flags.Test(1) ? fn_8015B1C4(args) : fn_8015AC84(args)) {
@@ -256,20 +225,23 @@ void HintRing::SetHintRing::OnCollision(ColliDetectArgs &args) {
                 m_messageId = 0;
 
                 if (m_params.branchId >= 0) {
-                    m_messageId =
-                        fn_801FAF00(fn_80109D64(), m_params.messageId, m_params.branchId, 1, 0);
+                    m_messageId = fn_801FAF00(UnkManager_80109D64::Instance(), m_params.messageId,
+                                              m_params.branchId, 1, 0);
                 } else {
-                    switch (fn_8006D6A8()->field_0x20) {
+                    switch (UnkManager_8006D6A8::Instance()->field_0x20) {
                     case 1:
-                        m_messageId = fn_801FAF00(fn_80109D64(), m_params.messageId, 1, 1, 0);
+                        m_messageId = fn_801FAF00(UnkManager_80109D64::Instance(),
+                                                  m_params.messageId, 1, 1, 0);
                         break;
 
                     case 2:
-                        m_messageId = fn_801FAF00(fn_80109D64(), m_params.messageId, 2, 1, 0);
+                        m_messageId = fn_801FAF00(UnkManager_80109D64::Instance(),
+                                                  m_params.messageId, 2, 1, 0);
                         break;
 
                     case 0:
-                        m_messageId = fn_801FAF00(fn_80109D64(), m_params.messageId, 0, 1, 0);
+                        m_messageId = fn_801FAF00(UnkManager_80109D64::Instance(),
+                                                  m_params.messageId, 0, 1, 0);
                         break;
                     }
                 }
@@ -285,7 +257,12 @@ void HintRing::SetHintRing::OnCollision(ColliDetectArgs &args) {
 }
 
 /* Returns the angles that fn_8000A610 computes from the entry with the given index of the manager
- * (behaviour inferred). The BDTrue gadget and OnDraw above use them as rotation angles. */
+ * (behaviour inferred). The BDTrue gadget and OnDraw use them as rotation angles.
+ * Matching workaround: this is an ordinary function, at the address of the original's copy. Every
+ * call to it from other files comes from a higher address, as if it were the out-of-line copy of an
+ * inline function that the linker kept from the first file that uses it; UnkManager_80009548.h
+ * keeps the plain declaration that its other callers use. Revisit when the original's header is
+ * recovered. */
 extern "C" UnkRotation3 fn_80109B80(UnkManager_80009548 *manager, int index) {
     return fn_8000A610(&fn_8000D0F0(manager, index)->field_0x8);
 }
@@ -319,7 +296,7 @@ extern "C" void fn_801099C8(void) {
 extern "C" void fn_801099C4(void) {}
 
 void HintRing::SetHintRing::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    new SetHintRing(fn_801EB304(fn_8001C4F8(), 11), owner);
+    new SetHintRing(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), owner);
 }
 
 /* The labels of the "Brunch" parameter: for a value of 0 or more, and for a negative value. */

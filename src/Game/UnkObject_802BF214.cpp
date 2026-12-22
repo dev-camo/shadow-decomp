@@ -27,7 +27,7 @@ UnkObject_802BF214::UnkObject_802BF214() {}
 
 void UnkObject_802BF214::fn_802BF1BC() {
     fn_802BEFB4();
-    fn_801FB0BC(fn_80109D64(), boost::weak_ptr<TMessageDisp>(field_0x0));
+    fn_801FB0BC(UnkManager_80109D64::Instance(), boost::weak_ptr<TMessageDisp>(field_0x0));
     field_0x8 = 0.04f;
 }
 
@@ -45,7 +45,7 @@ int UnkObject_802BF214::fn_802BEFB4() {
 }
 
 int UnkObject_802BF214::fn_802BEF78() {
-    fn_801FAFFC(fn_80109D64());
+    fn_801FAFFC(UnkManager_80109D64::Instance());
     field_0x0.reset();
     return 1;
 }

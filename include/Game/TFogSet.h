@@ -32,12 +32,9 @@ struct UnkFogRecord_8016A108 {
 };
 CHECK_SIZEOF(UnkFogRecord_8016A108, 0x28);
 
-/* The stage's fog file, loaded on request (placeholder name). Its one instance is the
- * function-local static of Sonicteam::System::CreateStatic<UnkFogData_8016A4C8>::Create, which
- * fn_8016A4C8 calls on first use; that this template is used is inferred from the code of the
- * creating function, which is the template's (Game/Singleton.h). Method and member names are
- * inferred. */
-class UnkFogData_8016A4C8 {
+/* The stage's fog file, loaded on request (placeholder name after its accessor, USA (GUPE8P)
+ * 0x8016A4C8; the class has no RTTI). Method and member names are inferred. */
+class UnkFogData_8016A4C8 : public Sonicteam::System::Singleton<UnkFogData_8016A4C8> {
   public:
     /* Returns false while a load is in progress (m_state 1). Otherwise clears field_0x8, releases
      * the data when there is some, formats the path and requests the file with fn_8016A108 as the
@@ -61,10 +58,6 @@ class UnkFogData_8016A4C8 {
     /* 0x09 */ char m_path[0x30 - 0x9];
 
   private:
-    /* The cached pointer belongs to the loader file. Its form as a class static is inferred. */
-    static UnkFogData_8016A4C8 *s_instance;
-    friend UnkFogData_8016A4C8 *fn_8016A4C8();
-
     /* Sets m_state to 0 and nothing else (0x8016A350): Load and Unload rely on the zeroed storage
      * of the one static instance for m_data, so only CreateStatic::Create constructs it. */
     UnkFogData_8016A4C8();
@@ -77,19 +70,14 @@ class UnkFogData_8016A4C8 {
 };
 CHECK_SIZEOF(UnkFogData_8016A4C8, 0x30);
 
-/* Returns the fog data, which CreateStatic::Create constructs at the first call (0x8016A4C8). Code
- * outside this file calls it too (USA (GUPE8P) 0x801740C0, 0x80174170, 0x801E5A14 and
- * 0x801E5B50). */
-UnkFogData_8016A4C8 *fn_8016A4C8();
-
 /* TFogSet (class name from RTTI, with Task as its only base): blends the camera's near, far and
  * fog distances and the fog colour towards the averages of the fog records that apply. The
  * names of fn_8016A35C and fn_8016A3A4 are placeholders. */
 class TFogSet : public Task {
   public:
-    /* Requests the fog file, stores index, sets the camera's near and far planes to 1 and 30000
-     * and clears field_0x1809 of fn_8003A840's object (0x8016A958). The one call (0x801783F8, in
-     * 0x80178020) passes the word at 0x8 of fn_80046178's manager as parent and 0 as index. */
+    /* Requests the fog file, stores index, sets the camera's near and far planes to 1 and 30000 and
+     * clears field_0x1809 of UnkManager_8003A840 (0x8016A958). The one call (0x801783F8, in
+     * 0x80178020) passes the word at 0x8 of UnkLayerManager_80046178 as parent and 0 as index. */
     TFogSet(Task *parent, int index);
     /* Unloads the fog file and calls fn_8016A35C (0x8016A8EC). */
     virtual ~TFogSet();
@@ -99,7 +87,7 @@ class TFogSet : public Task {
      * averages (a near plane below 1 becomes 1); when some of them are of type 1, also moves the
      * camera's fog distance and the fog colour 2% of the way towards their averages with those
      * records' field_0x1C and colours, sets the fog type to linear, sets field_0x1809 of
-     * fn_8003A840's object and stores the colour at the start of lbl_8057D6A0, and otherwise clears
+     * UnkManager_8003A840 and stores the colour at the start of lbl_8057D6A0, and otherwise clears
      * field_0x1809 (0x8016A520). The planes are left alone when no record is marked. dt is not
      * used. */
     virtual void Update(float dt);
@@ -110,8 +98,8 @@ class TFogSet : public Task {
      * original leaves active unset (USA (GUPE8P) 0x8016A3D0). Portable builds clear it.
      * active must point to 24 writable bytes (USA function start 0x8016A3A4). */
     void fn_8016A3A4(u8 *active);
-    /* Clears field_0x1809 of fn_8003A840's object and stores 0 in the blue, green and red of the
-     * fog colour at the start of lbl_8057D6A0 (0x8016A35C). */
+    /* Clears field_0x1809 of UnkManager_8003A840 and stores 0 in the blue, green and red of the fog
+     * colour at the start of lbl_8057D6A0 (0x8016A35C). */
     void fn_8016A35C();
 
     static const char *s_name;

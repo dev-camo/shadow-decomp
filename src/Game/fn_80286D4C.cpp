@@ -1,4 +1,4 @@
-/* Stage callbacks referenced by lbl_804C4A18 (Game/fn_80176BE4.cpp). Definitions are in reverse
+/* Stage callbacks that the stage table (Game/fn_80176BE4.cpp) points to. Definitions are in reverse
  * address order (deferred inlining emits functions last-defined first). The file boundary is
  * inferred: the original file may also hold the code that follows (USA (GUPE8P) 0x80286ED4 on). */
 #include "Game/PJSLauncher.h"

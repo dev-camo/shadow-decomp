@@ -24,22 +24,23 @@ class StageMovie : public StageBase::Base {
      * = 2, m_unskippable = true, m_state = 0, allocates the 0xC-byte SubtitlePlayer (loading
      * "Movie" message data and "event/event%04d.scr"; Draw() requires m_subtitles non-null and any
      * loaded script buffer to contain `count` complete 0x80-byte entries starting at offset 0x188),
-     * calls fn_802BEB90(), and sets fn_80109D64()->field_0x2D = 1 (requires fn_80109D64()
-     * non-null). */
+     * calls fn_802BEB90(), and sets UnkManager_80109D64::Instance()->field_0x2D = 1 (requires
+     * UnkManager_80109D64::Instance() non-null). */
     explicit StageMovie(const char *path);
-    /* Marks any live TMovieManager finished (m_flags |= 1), clears fn_80109D64()->field_0x2D = 0,
-     * destroys m_subtitles (freeing any loaded script and calling fn_801FAFFC(fn_80109D64())), and
-     * releases m_layer. The bound draw callback holds a raw StageMovie * and must not outlive
-     * ~StageMovie(). */
+    /* Marks any live TMovieManager finished (m_flags |= 1), clears
+     * UnkManager_80109D64::Instance()->field_0x2D = 0, destroys m_subtitles (freeing any loaded
+     * script and calling fn_801FAFFC(UnkManager_80109D64::Instance())), and releases m_layer. The
+     * bound draw callback holds a raw StageMovie * and must not outlive ~StageMovie(). */
     virtual ~StageMovie();
     /* Advances movie playback (states 0, 1, 4 return 1; states 2, 3, or any other return 7):
-     * - state 0: counts down m_startDelay to 0, then calls StartMovie() (which scans m_eventId
-     *   from m_filename without checking sscanf; on fn_80036E78 success requires live save data
-     *   fn_800BB74C(), a live render layer from fn_8004E24C(fn_80046178()->m_levels[19]), and on
-     *   the tracked-movie path fn_8025D280(m_eventId) != -1 requires 0 <= movieBit < 256 for
-     *   unchecked 256-bit bitset indexing); on success enters state 1 (fading in via
-     *   fn_80173834(0.0f, 1)) or state 4 (m_fadeDelay = 0.5f) for event 1001 (0x3E9); on failure
-     *   increments m_retryCount and enters state 2 once > 100.
+     * - state 0: counts down m_startDelay to 0, then calls StartMovie() (which scans m_eventId from
+     *   m_filename without checking sscanf; on fn_80036E78 success requires live save data
+     *   UnkObject_800BB74C::Instance(), a live render layer from
+     *   fn_8004E24C(UnkLayerManager_80046178::Instance()->GetLevel(19)), and on the tracked-movie
+     *   path fn_8025D280(m_eventId) != -1 requires 0 <= movieBit < 256 for unchecked 256-bit bitset
+     *   indexing); on success enters state 1 (fading in via fn_80173834(0.0f, 1)) or state 4
+     *   (m_fadeDelay = 0.5f) for event 1001 (0x3E9); on failure increments m_retryCount and enters
+     *   state 2 once > 100.
      * - state 1: while lbl_805EE0B0 is live, stops the movie (m_flags |= 1) if m_forceStop is set
      *   or (!m_unskippable && (UnkObjectSingleton_80051734::Instance()->field_0x28[4].field_0x8 &
      *   0x400) == 0x400; requires UnkObjectSingleton_80051734::Instance() non-null when skippable);

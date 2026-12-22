@@ -228,7 +228,7 @@ namespace Test {
 EffLocusMultiVtx::EffLocusMultiVtx(int capacity, int pointCount, const Fn8040Vector3 *points,
                                    const Fn8040Matrix34 *matrix,
                                    const UnkDebugColor_802E0E84 &color)
-    : Task(fn_80046178()->m_levels[8]),
+    : Task(UnkLayerManager_80046178::Instance()->GetLevel(8)),
       m_locus(new UnkLocus_802DF0E0(capacity, pointCount, points, matrix, color)) {
     m_name = "Eff::LocusMultiVtx";
     m_flags |= 0x100;

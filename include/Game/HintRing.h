@@ -24,10 +24,11 @@ struct SetHintRingParams {
     SetHintRingParams() : messageId(0), branchId(-1), range(10.0f), sec(0.0f), navi(7) {}
 
     /* 0x00 */ s32 messageId; /* "Message Id" */
-    /* 0x04 */ s32 branchId;  /* "Brunch": a negative value takes the branch from fn_8006D6A8 */
-    /* 0x08 */ float range;   /* "range": 10 times it goes to the Target's float at 0x20 */
-    /* 0x0C */ float sec;     /* "sec": not read in this file */
-    /* 0x10 */ s32 navi;      /* "navi": selects the Target kind, 0 to 7 (labels in the .cpp) */
+    /* "Brunch": a negative value takes the branch from UnkManager_8006D6A8. */
+    /* 0x04 */ s32 branchId;
+    /* 0x08 */ float range; /* "range": 10 times it goes to the Target's float at 0x20 */
+    /* 0x0C */ float sec;   /* "sec": not read in this file */
+    /* 0x10 */ s32 navi;    /* "navi": selects the Target kind, 0 to 7 (labels in the .cpp) */
 };
 CHECK_SIZEOF(SetHintRingParams, 0x14);
 
@@ -36,7 +37,7 @@ CHECK_SIZEOF(SetHintRingParams, 0x14);
  * hands to a draw layer it also renders the clump of HINTRING01.DFF at its position, turned by the
  * angles that fn_80109B80 returns, while bit 2 of its flags is clear and its sphere of radius 10 is
  * in view (behaviour inferred). The constructor adds a reference to the clump under the name
- * "HintRing" in the registry of fn_8010A458; the destructor releases one reference to that name.
+ * "HintRing" in UnkRegistry_8010A458; the destructor releases one reference to that name.
  *
  * Bits of m_flags, by their set and clear points (meanings inferred). ReadOwner clears all bits,
  * then sets bit 0. Bit 0: in state 1 UpdateBody clears it when the com id is positive and
@@ -75,13 +76,13 @@ class SetHintRing : public Gadget {
     void CreateTarget();
     /* The model's collision callback (name inferred). Only while bit 0 of the flags is set: a hit
      * is tested with fn_8015B1C4 when bit 1 is set and with fn_8015AC84 otherwise. A hit sets bit
-     * 3; when bits 5 and 4 are both clear it also sets the message id to 0 and requests the
-     * message "Message Id" through fn_801FAF00 with the branch "Brunch", or, when that is
-     * negative, with the branch 0, 1 or 2 equal to the word at 0x20 of fn_8006D6A8's manager (for
-     * any other value of that word no request is made and the message id stays 0). Then, unless
-     * the message id is -1, it calls fn_801D560C for sound 0xE01B (which returns 0 and does
-     * nothing more when its lookup returns null), sets bit 5 and moves to state 2; this also
-     * happens when no request was made. */
+     * 3; when bits 5 and 4 are both clear it also sets the message id to 0 and requests the message
+     * "Message Id" through fn_801FAF00 with the branch "Brunch", or, when that is negative, with
+     * the branch 0, 1 or 2 equal to the word at 0x20 of UnkManager_8006D6A8 (for any other value of
+     * that word no request is made and the message id stays 0). Then, unless the message id is -1,
+     * it calls fn_801D560C for sound 0xE01B (which returns 0 and does nothing more when its lookup
+     * returns null), sets bit 5 and moves to state 2; this also happens when no request was
+     * made. */
     void OnCollision(ColliDetectArgs &args);
     /* The draw layer's callback (name inferred): see the class comment. */
     void OnDraw(RednerDrawArgs &args);

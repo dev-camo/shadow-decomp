@@ -51,7 +51,8 @@ void fn_8016F4E8(UnkManager_80079808 *manager) {
     manager->field_0x8 = 0.0f;
 
     int act = lbl_8057D6A0.field_0xA8.field_0x0;
-    const UnkRecord_801E1A24 &record = fn_800CBAA4()->field_0x10[fn_80176C04(fn_800B74B4(), act)];
+    const UnkRecord_801E1A24 &record =
+        TGameDefaultParam::Instance()->field_0x10[UnkObject_800B74B4::Instance()->FindIndex(act)];
     for (int i = 0; i < 2; i++) {
         manager->field_0xC[i][0].field_0x0 = record.field_0x0[i].field_0x0;
         manager->field_0xC[i][0].field_0xC.x = record.field_0x0[i].field_0xC.x;
@@ -111,9 +112,8 @@ Fn8040Vector3 *fn_8016F344(UnkManager_80079808 *manager, int index, int row) {
 }
 
 void fn_8016F2DC(s32 *word) {
-    int index = lbl_8057D6A0.field_0xA8.field_0x4;
-    fn_800B74B4();
-    const UnkRecord_80176C3C *record = lbl_804C4A18 + index;
+    const UnkRecord_80176C3C *record =
+        UnkObject_800B74B4::Instance()->GetRecord(lbl_8057D6A0.field_0xA8.field_0x4);
     if (record->field_0x8 & 8) {
         *word = 50;
     } else {
@@ -198,12 +198,12 @@ void fn_8016F094(UnkState_8016F0CC *state, int index) {
 
 void fn_8016EFE8(UnkCount_8016EF8C *count) {
     if (lbl_8057D6A0.field_0xCC.field_0x59 != 0) {
-        count->field_0x0 = fn_800BB74C()->field_0x0.field_0x30.field_0x70;
+        count->field_0x0 = UnkObject_800BB74C::Instance()->field_0x0.field_0x30.field_0x70;
     } else if (lbl_8057D6A0.field_0xCC.field_0x0 == 1) {
-        if (fn_80176C3C(fn_800B74B4(), -1)->field_0x0 == 0x2C6) {
+        if (UnkObject_800B74B4::Instance()->FindRecord(-1)->field_0x0 == 0x2C6) {
             count->field_0x0 = lbl_8057D6A0.field_0xCC.field_0x5C;
         } else {
-            count->field_0x0 = fn_800BB74C()->field_0x0.field_0x30.field_0x64;
+            count->field_0x0 = UnkObject_800BB74C::Instance()->field_0x0.field_0x30.field_0x64;
         }
     } else {
         count->field_0x0 = 5;

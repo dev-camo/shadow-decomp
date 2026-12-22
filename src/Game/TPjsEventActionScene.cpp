@@ -22,11 +22,6 @@
 using Sonicteam::System::CreateStatic;
 using Sonicteam::System::Singleton;
 
-/* The object fn_801723E0 returns and the pointer it caches. */
-UnkObject_801723E0 lbl_80580208;
-
-UnkObject_801723E0 *lbl_805EF294;
-
 const char *TPjsEventActionScene::s_name = "TPjsEventActionScene";
 
 TPjsEventActionScene::TPjsEventActionScene(Task *parent, int scene)
@@ -66,12 +61,12 @@ bool TPjsEventActionScene::fn_801717BC() {
     char nextPath[0x40];
     sprintf(nextPath, "event\\event%04d_scene%c.one", lbl_805EF2A0, sceneLetter + 1);
     sprintf(field_0x40, "event\\event%04d_scene%c.one", lbl_805EF2A0, sceneLetter);
-    UnkFileManager_800371D8 *files = fn_800371D8();
+    UnkFileManager_800371D8 *files = UnkFileManager_800371D8::Instance();
     if (files->m_exists(nextPath)) {
         /* Size the buffer for the larger of this archive and the next scene's. */
         if (field_0x6C == 0) {
-            s32 size = fn_800371D8()->GetFileSize(field_0x40);
-            s32 nextSize = fn_800371D8()->GetFileSize(nextPath);
+            s32 size = UnkFileManager_800371D8::Instance()->GetFileSize(field_0x40);
+            s32 nextSize = UnkFileManager_800371D8::Instance()->GetFileSize(nextPath);
             if (size > nextSize) {
                 field_0x6C = size;
             } else {

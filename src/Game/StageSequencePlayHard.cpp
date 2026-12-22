@@ -18,10 +18,6 @@ static s32 lbl_8055F600[23] = {
     5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27,
 };
 
-static inline s32 GetStageId(UnkObject_800B74B4 * /* object */, s32 index) {
-    return lbl_804C4A18[index].field_0x0;
-}
-
 namespace StageSequence {
 namespace PlayHard {
 
@@ -42,12 +38,12 @@ struct Phase::Impl {
 CHECK_SIZEOF(StageSequence::PlayHard::Phase::Impl, 0x18);
 
 Phase::Impl::Impl() : m_saveTask(0) {
-    UnkObject_800BB74C *save = fn_800BB74C();
+    UnkObject_800BB74C *save = UnkObject_800BB74C::Instance();
     switch (lbl_80584720.field_0x20) {
     case 0: {
         save->field_0x0.field_0x30.field_0x6C = 0;
         save->field_0x0.field_0x30.field_0x70 = 0;
-        UnkObject_800BB74C *resetSave = fn_800BB74C();
+        UnkObject_800BB74C *resetSave = UnkObject_800BB74C::Instance();
         resetSave->field_0x0.field_0x30.field_0x70 = 3;
         break;
     }
@@ -61,8 +57,11 @@ Phase::Impl::Impl() : m_saveTask(0) {
 
     lbl_8057D6A0.field_0xCC.field_0x59 = 1;
     fn_800CBBFC(lbl_8057D6A0.field_0x148.field_0x0, 1, 3);
-    m_stage = boost::shared_ptr<StageBase::Base>(new StageManager(
-        GetStageId(fn_800B74B4(), lbl_8055F600[save->field_0x0.field_0x30.field_0x6C]), false));
+    m_stage = boost::shared_ptr<StageBase::Base>(
+        new StageManager(UnkObject_800B74B4::Instance()
+                             ->GetRecord(lbl_8055F600[save->field_0x0.field_0x30.field_0x6C])
+                             ->field_0x0,
+                         false));
     m_state = 0;
 }
 
@@ -102,12 +101,14 @@ void Phase::Impl::UpdatePlaying() {
     case 4:
     case 5:
     case 6: {
-        UnkObject_800BB74C *save = fn_800BB74C();
+        UnkObject_800BB74C *save = UnkObject_800BB74C::Instance();
         if (static_cast<u32>(save->field_0x0.field_0x30.field_0x6C) < 23) {
             m_stage.reset();
             fn_800CBBFC(lbl_8057D6A0.field_0x148.field_0x0, 1, 3);
             m_stage = boost::shared_ptr<StageBase::Base>(new StageManager(
-                GetStageId(fn_800B74B4(), lbl_8055F600[save->field_0x0.field_0x30.field_0x6C]),
+                UnkObject_800B74B4::Instance()
+                    ->GetRecord(lbl_8055F600[save->field_0x0.field_0x30.field_0x6C])
+                    ->field_0x0,
                 false));
         } else {
             m_stage.reset();
@@ -127,7 +128,8 @@ void Phase::Impl::UpdateStaffroll() {
                         UnkManager_80117514,
                         Sonicteam::System::CreateStatic<UnkManager_80117514> >::Instance(),
                     m_saveMessage);
-        m_saveTask = new SaveCycle::CycleTask(fn_80046178()->m_levels[16], 2);
+        m_saveTask =
+            new SaveCycle::CycleTask(UnkLayerManager_80046178::Instance()->GetLevel(16), 2);
         m_state = 2;
     }
 }

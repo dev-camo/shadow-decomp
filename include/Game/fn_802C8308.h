@@ -12,9 +12,10 @@ struct UnkHolder_802C8390 {
     /* Clears the pointer. The game-data file (Game/fn_801E5840.cpp) constructs the only one as a
      * singleton's static object, which is what makes this the constructor. */
     UnkHolder_802C8390();
-    /* Allocates a SavedataAnalyzer::StoryCheck with fn_800BB74C(), stores it in field_0x0, and
-     * calls fn_801ABDB8() (field_0x0 should not hold an unfreed object, and allocation must succeed
-     * as fn_801ABDB8() is called without a null check; behaviour inferred). */
+    /* Allocates a SavedataAnalyzer::StoryCheck with UnkObject_800BB74C::Instance(), stores it in
+     * field_0x0, and calls fn_801ABDB8() (field_0x0 should not hold an unfreed object, and
+     * allocation must succeed as fn_801ABDB8() is called without a null check; behaviour
+     * inferred). */
     void fn_802C8338();
     /* Deletes field_0x0 when non-null without clearing the pointer (callers must not destroy twice
      * without reinitializing; behaviour inferred). */

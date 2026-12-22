@@ -10,6 +10,7 @@
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/fn_801C7A20.h"
 #include "Game/fn_8040_vector_types.h"
+#include "Game/UnkManager_80074194.h"
 #include "boost/bind.hpp"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
@@ -54,7 +55,8 @@ StageCameraPostProcess::~StageCameraPostProcess() {}
 void StageCameraPostProcess::ResetTransparency() {
     if (m_playerFaded) {
         int index = m_manager->GetIndex();
-        boost::shared_ptr<CharInfo> player(fn_800A8C54(fn_80074194(), index).lock());
+        boost::shared_ptr<CharInfo> player(
+            fn_800A8C54(UnkManager_80074194::Instance(), index).lock());
         if (player.get() != 0) {
             player->fn_801DC980(new SetTransparentCommand(false, 1.0f, m_manager->GetIndex()));
         }
@@ -78,7 +80,7 @@ void StageCameraPostProcess::Update(float) {
     }
 
     int index = m_manager->GetIndex();
-    boost::shared_ptr<CharInfo> player(fn_800A8C54(fn_80074194(), index).lock());
+    boost::shared_ptr<CharInfo> player(fn_800A8C54(UnkManager_80074194::Instance(), index).lock());
     if (player.get() != 0) {
         boost::shared_ptr<SonicteamUSA::System::Camera::CameraRequest> entry(
             GetActiveModeEntry(UnkManager_80009548::Instance(), index));

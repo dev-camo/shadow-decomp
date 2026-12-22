@@ -13,6 +13,7 @@
 #include "Game/fn_80015D68.h"
 #include "Game/fn_8005AE20.h"
 #include "Game/fn_8040_vector_types.h"
+#include "Game/UnkTaskManager_8001C4F8.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/shared_ptr.hpp"
@@ -64,7 +65,7 @@ KageTask *s_task;
 
 KageEntry::KageEntry(const Fn8040Matrix34 &matrix_) : matrix(matrix_) {}
 
-KageTask::KageTask() : Task(fn_801EB304(fn_8001C4F8(), 6)) {
+KageTask::KageTask() : Task(UnkTaskManager_8001C4F8::Instance()->GetLayer(6)) {
     m_name = "Kage";
     m_clump = 0;
     m_state = 0;
@@ -82,7 +83,7 @@ void KageTask::Update(float) {
             int key = UnkManager_80078C88Singleton::Instance()->GetResourceKey(kModelEntry);
             m_clump = static_cast<RpClump *>(resources->GetData(key, 8));
             if (m_clump) {
-                m_layer = fn_8004E24C(fn_80046178()->m_levels[6]);
+                m_layer = fn_8004E24C(UnkLayerManager_80046178::Instance()->GetLevel(6));
                 m_layer->m_drawCallback =
                     RenderDrawCallback(boost::bind(&KageTask::Draw, this, _1));
                 m_state++;

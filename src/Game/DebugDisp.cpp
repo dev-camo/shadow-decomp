@@ -37,6 +37,7 @@
 #include "Game/FrameRotationAxes.h"
 #include "Game/UnkFile_8004CFB0.h"
 #include "Game/Render.h"
+#include "Game/UnkTaskManager_8001C4F8.h"
 #include "Game/UnkWorld_80021B08.h"
 #include <list>
 #include <rw/rpworld.h>
@@ -142,13 +143,16 @@ static void DrawLevel14() {
 namespace SonicteamUSA {
 namespace System {
 
-/* Neither fn_80046178's result nor the created layers are checked for null. */
-DebugDisp::DebugDisp() : Task(fn_801EB304(fn_8001C4F8(), 0)) {
+/* Neither UnkLayerManager_80046178's instance nor the created layers are checked for null. */
+DebugDisp::DebugDisp() : Task(UnkTaskManager_8001C4F8::Instance()->GetLayer(0)) {
     m_name = s_taskName;
     LoadModels();
-    m_opaqueLayer = fn_8004E2D4(fn_80046178()->m_levels[2], this, DrawOpaque);
-    m_translucentLayer = fn_8004E2D4(fn_80046178()->m_levels[6], this, DrawTranslucent);
-    m_level14Layer = fn_8004E2D4(fn_80046178()->m_levels[14], this, DrawLevel14);
+    m_opaqueLayer =
+        fn_8004E2D4(UnkLayerManager_80046178::Instance()->GetLevel(2), this, DrawOpaque);
+    m_translucentLayer =
+        fn_8004E2D4(UnkLayerManager_80046178::Instance()->GetLevel(6), this, DrawTranslucent);
+    m_level14Layer =
+        fn_8004E2D4(UnkLayerManager_80046178::Instance()->GetLevel(14), this, DrawLevel14);
 }
 
 DebugDisp::~DebugDisp() {

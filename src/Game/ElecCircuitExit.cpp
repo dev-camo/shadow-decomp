@@ -9,6 +9,7 @@
 #include "Game/UnkState_802C7FC0.h"
 #include "Game/GadgetCharCollision.h"
 #include "Game/fn_8040_vector_types.h"
+#include "Game/UnkTaskManager_8001C4F8.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 #include "rw/rwcore.h"
@@ -85,7 +86,7 @@ extern "C" void fn_802C8100(void) {}
 extern "C" void fn_802C80FC(void) {}
 
 void ElecCircuitExit::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    new ElecCircuitExit(fn_801EB304(fn_8001C4F8(), 11), owner);
+    new ElecCircuitExit(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), owner);
 }
 
 GadgetTypeInfo lbl_80557B00 = {

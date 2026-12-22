@@ -28,6 +28,7 @@
 #include "boost/function.hpp"
 #include "boost/weak_ptr.hpp"
 #include "Game/RangeBase.h"
+#include "Game/UnkTaskManager_8001C4F8.h"
 
 using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
@@ -129,9 +130,9 @@ void SetEscapePlane::Update(float dt) {
             SetStage(0);
             m_state = STATE_STAGE1;
 
-            int voice = fn_801FAAC4(fn_8006D6A8()->field_0x20);
+            int voice = fn_801FAAC4(UnkManager_8006D6A8::Instance()->field_0x20);
             if (voice != -1) {
-                fn_801FAF00(fn_80109D64(), 0x4F2, voice, 0, 0);
+                fn_801FAF00(UnkManager_80109D64::Instance(), 0x4F2, voice, 0, 0);
             }
         }
         break;
@@ -141,9 +142,9 @@ void SetEscapePlane::Update(float dt) {
             SetStage(1);
             m_state = STATE_STAGE2;
 
-            int voice = fn_801FAAC4(fn_8006D6A8()->field_0x20);
+            int voice = fn_801FAAC4(UnkManager_8006D6A8::Instance()->field_0x20);
             if (voice != -1) {
-                fn_801FAF00(fn_80109D64(), 0x4F3, voice, 0, 0);
+                fn_801FAF00(UnkManager_80109D64::Instance(), 0x4F3, voice, 0, 0);
             }
         }
         break;
@@ -153,9 +154,9 @@ void SetEscapePlane::Update(float dt) {
             SetStage(2);
             m_state = STATE_STAGE3;
 
-            int voice = fn_801FAAC4(fn_8006D6A8()->field_0x20);
+            int voice = fn_801FAAC4(UnkManager_8006D6A8::Instance()->field_0x20);
             if (voice != -1) {
-                fn_801FAF00(fn_80109D64(), 0x4F4, voice, 0, 0);
+                fn_801FAF00(UnkManager_80109D64::Instance(), 0x4F4, voice, 0, 0);
             }
         }
         break;
@@ -390,7 +391,7 @@ extern "C" void fn_80255074(void) {
     boost::shared_ptr<PathObject> object =
         boost::shared_ptr<PathObject>(new EscapePlane::SetEscapePlane());
 
-    Task *parent = fn_801EB304(fn_8001C4F8(), 6);
+    Task *parent = UnkTaskManager_8001C4F8::Instance()->GetLayer(6);
 
     s_controller = new EscapePlaneController::Controller(parent, object);
 }

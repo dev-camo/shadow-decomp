@@ -30,15 +30,16 @@ namespace SavedataAnalyzer {
 class StoryCheck {
   public:
     /* Constructs the empty tree and stores value at 0x0 (folderStoryRoute passes 0; fn_802C8338
-     * passes fn_800BB74C()). */
+     * passes UnkObject_800BB74C::Instance()). */
     StoryCheck(UnkObject_800BB74C *value);
 
-    /* Rebuilds field_0x4 and field_0x14 from field_0x0 (or fn_800BB74C() when field_0x0 is null).
-     * Returns false when no save object is available, true otherwise (the bool return type is
-     * inferred from the 0/1 results in r3; all known callers ignore the return value).
-     * Preconditions: in the route at field_0x0.field_0x30 of the save object, the record indices
-     * field_0x4[0] up to and including field_0x4[count] (where count is the route's field_0x0),
-     * as well as lbl_804C4A18[i].field_0x1C[j][0], must be in 0..0x3A (indexed unchecked). */
+    /* Rebuilds field_0x4 and field_0x14 from field_0x0 (or UnkObject_800BB74C::Instance() when
+     * field_0x0 is null). Returns false when no save object is available, true otherwise (the bool
+     * return type is inferred from the 0/1 results in r3; all known callers ignore the return
+     * value). Preconditions: in the route at field_0x0.field_0x30 of the save object, the record
+     * indices field_0x4[0] up to and including field_0x4[count] (where count is the route's
+     * field_0x0), as well as field_0x1C[j][0] of each stage record, must be in 0..0x3A (indexed
+     * unchecked). */
     bool fn_801ABDB8();
 
     /* Returns field_0x14[index] without bounds checking (index must be in 0..0x3A). */

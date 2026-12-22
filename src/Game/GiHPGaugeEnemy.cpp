@@ -30,13 +30,13 @@ class GiHPGaugeEnemyImpl {
     GiHPGaugeEnemyImpl();
     ~GiHPGaugeEnemyImpl();
 
-    /* Stores fn_8000F654's projection of the position in m_screenPosition. Returns false when its
-     * z is below the near plane or above the far plane of fn_8000DCC0's camera, below the near
-     * distance or above the far distance, or when its x or y is outside the first rectangle of the
-     * screen's record (fn_80272E94). Otherwise it sets both scales to the scale distance divided
-     * by z, multiplies them by the first rectangle's width and height and divides them by the
-     * second rectangle's (fn_80272E7C), gives the scene the translation of the point from the first
-     * rectangle's corner and the two scales, and returns true. */
+    /* Stores fn_8000F654's projection of the position in m_screenPosition. Returns false when its z
+     * is below the near plane or above the far plane of UnkSingleton_8000DCC0's camera, below the
+     * near distance or above the far distance, or when its x or y is outside the first rectangle of
+     * the screen's record (fn_80272E94). Otherwise it sets both scales to the scale distance
+     * divided by z, multiplies them by the first rectangle's width and height and divides them by
+     * the second rectangle's (fn_80272E7C), gives the scene the translation of the point from the
+     * first rectangle's corner and the two scales, and returns true. */
     bool PlaceScene(RCPtr<CScene> scene, int screen);
     /* Does nothing unless the scene has the nodes "outline", "outlinel" and "outliner". Otherwise
      * the factor is a quarter of the width, or 1 when the width is negative: it becomes the x
@@ -116,7 +116,7 @@ GiHPGaugeEnemyImpl::GiHPGaugeEnemyImpl() {
     m_nearDistance = 20.0f;
     m_farDistance = 200.0f;
     m_width = -1.0f;
-    m_layer = fn_8004E24C(fn_80046178()->m_levels[12]);
+    m_layer = fn_8004E24C(UnkLayerManager_80046178::Instance()->GetLevel(12));
     m_layer->m_drawCallback =
         RenderDrawCallback(boost::bind(&GiHPGaugeEnemyImpl::OnDraw, this, _1));
 
@@ -161,7 +161,7 @@ GiHPGaugeEnemyImpl::~GiHPGaugeEnemyImpl() {
 #pragma auto_inline reset
 
 bool GiHPGaugeEnemyImpl::PlaceScene(RCPtr<CScene> scene, int screen) {
-    UnkSingleton_8000DCC0 *singleton = fn_8000DCC0();
+    UnkSingleton_8000DCC0 *singleton = UnkSingleton_8000DCC0::Instance();
 
     m_screenPosition = fn_8000F654(m_position, lbl_805F0170);
 
@@ -224,7 +224,7 @@ void GiHPGaugeEnemyImpl::OnDraw(RednerDrawArgs &args) {
         RCPtr<CScene> scene = m_project->GetScene("HPBar");
 
         if (scene.Get() != 0) {
-            int screen = fn_8000DCC0()->fn_800623A0();
+            int screen = UnkSingleton_8000DCC0::Instance()->fn_800623A0();
 
             if (!PlaceScene(scene, screen)) {
                 return;

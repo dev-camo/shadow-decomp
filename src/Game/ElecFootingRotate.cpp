@@ -11,6 +11,7 @@
 #include "Game/AngleConversion.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_vector_types.h"
+#include "Game/UnkTaskManager_8001C4F8.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 #include <list>
@@ -155,7 +156,7 @@ extern "C" void fn_802DD28C(void) {
 extern "C" void fn_802DD288(void) {}
 
 void ElecFootingRotate::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    new ElecFootingRotate(fn_801EB304(fn_8001C4F8(), 11), owner);
+    new ElecFootingRotate(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), owner);
 }
 
 ElecFootingRotate::ElecFootingRotate(Task *parent, UnkGadgetOwner_800C9CD0 *owner)

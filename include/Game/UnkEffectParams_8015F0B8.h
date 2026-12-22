@@ -12,12 +12,12 @@ struct RpClump;
 
 /* A 0x5C-byte parameter block, constructed in many places in the game (placeholder name; the
  * original class is unknown). For a kind below 0x20 the constructor first copies a 0x5C-byte entry
- * of a table; then it stores fn_801EB304(fn_8001C4F8(), 11) at 0x00 and copies the position, the
- * rotation and the word at 0x30 of the character info (behaviour inferred). fn_8015D93C passes it
- * to the GadgetCrash3D::TObjEffCrash3DR it creates (that constructor in GadgetCrash3D.cpp shows
- * how the members are used). The members are the ones that the implicit copy assignment
- * (0x8015F140, USA (GUPE8P)) copies: it skips the bytes at 0x4B and 0x55-0x57, which are
- * padding. */
+ * of a table; then it stores UnkTaskManager_8001C4F8::Instance()->GetLayer(11) at 0x00 and copies
+ * the position, the rotation and the word at 0x30 of the character info (behaviour inferred).
+ * fn_8015D93C passes it to the GadgetCrash3D::TObjEffCrash3DR it creates (that constructor in
+ * GadgetCrash3D.cpp shows how the members are used). The members are the ones that the implicit
+ * copy assignment (0x8015F140, USA (GUPE8P)) copies: it skips the bytes at 0x4B and 0x55-0x57,
+ * which are padding. */
 struct UnkEffectParams_8015F0B8 {
     /* The constructor at 0x8015F2C4: the defaults of the table entries (zero vectors, a scale of
      * 1 in each axis at 0x28, 0x12C at 0x4C, zero elsewhere). */
@@ -28,7 +28,8 @@ struct UnkEffectParams_8015F0B8 {
      * other members, among them 0x12C at 0x4C and the character info's y position at 0x40. */
     UnkEffectParams_8015F0B8(const boost::shared_ptr<CharInfo> &charInfo);
 
-    /* 0x00 */ Task *field_0x0;         /* the constructor stores fn_801EB304(fn_8001C4F8(), 11) */
+    /* The constructor stores layer 11 of UnkTaskManager_8001C4F8 here. */
+    /* 0x00 */ Task *field_0x0;
     /* 0x04 */ Fn8040Vector3 field_0x4; /* the constructor copies the character info's position */
     /* The constructor copies the character info's rotation here. */
     /* 0x10 */ Fn8040Vector3 field_0x10;

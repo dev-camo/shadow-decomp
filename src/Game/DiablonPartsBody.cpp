@@ -31,6 +31,7 @@
 #include "Game/UnkStartupFloat_800E2570.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/fn_804157E8_motion_control.h"
+#include "Game/UnkManager_80109D64.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include <cmath>
@@ -211,7 +212,7 @@ void Body::OnAction(const Action &action) {
         fn_802D96B0(m_diablon.get(), -static_cast<const ActionDamage &>(action).m_damage);
         if (!m_diablon->field_0x88.Test(6)) {
             m_diablon->field_0x88.Set(6);
-            UnkManager_80109D64 *manager = fn_80109D64();
+            UnkManager_80109D64 *manager = UnkManager_80109D64::Instance();
             fn_801FAF00(manager, m_diablon->m_params->field_0x94, 0, 1, 0);
             fn_801FAF00(manager, m_diablon->m_params->field_0x98, 0, 0, 0);
         }

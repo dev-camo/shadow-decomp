@@ -29,14 +29,14 @@ static UnkObject_800BB74C *s_saveObject;
 
 void fn_80299FE0(void) {
     if (s_banner == 0) {
-        s_banner = fn_800371D8()->Load("mc_bunner_e.tp", 0);
+        s_banner = UnkFileManager_800371D8::Instance()->Load("mc_bunner_e.tp", 0);
     }
     for (int i = 0; i != 3; i++) {
         if (s_icons[i] == 0) {
-            s_icons[i] = fn_800371D8()->Load(s_iconNames[i], 0);
+            s_icons[i] = UnkFileManager_800371D8::Instance()->Load(s_iconNames[i], 0);
         }
     }
-    s_saveObject = fn_800BB74C();
+    s_saveObject = UnkObject_800BB74C::Instance();
 }
 
 void fn_80299F5C(void) {

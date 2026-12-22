@@ -202,13 +202,13 @@ void UnkDiablonModel_802DB4D0::Update() {
  * itself is not checked. */
 void UnkDiablonModel_802DB4D0::CreateClump(const UnkDiablonModelDesc_80501B38 *desc) {
     UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();
-    UnkManager_8003A840 *worlds = fn_8003A840();
+    UnkManager_8003A840 *worlds = UnkManager_8003A840::Instance();
     m_clump = static_cast<RpClump *>(resources->GetData(m_diablon->field_0x84, desc->field_0x0));
     if (m_clump != 0) {
         m_clump = fn_80457090(m_clump);
         fn_80038C84(m_clump);
         int worldIndex = fn_80169350(fn_80169364(m_clump));
-        SetClumpWorld(fn_800593D0(worlds, worldIndex), m_clump);
+        SetClumpWorld(worlds->GetWorld(worldIndex), m_clump);
         fn_80038198(m_clump, &m_diablon->field_0x98);
     }
 }

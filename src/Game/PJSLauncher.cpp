@@ -6,6 +6,7 @@
 #include "Game/EffectManagerPJS.h"
 #include "Game/ResourceOneFile.h"
 #include "Game/UnkResource_80012700.h"
+#include "Game/UnkTaskManager_8001C4F8.h"
 
 using Effect::PJS::Launcher;
 using Effect::PJS::Loader;
@@ -157,7 +158,7 @@ static void fn_80305260(Launcher *launcher) {
 }
 
 Loader::Loader(const boost::shared_ptr<Launcher> &launcher)
-    : Task(fn_801EB304(fn_8001C4F8(), 3)), m_launcher(launcher) {
+    : Task(UnkTaskManager_8001C4F8::Instance()->GetLayer(3)), m_launcher(launcher) {
     m_name = "Launcher Loader";
 }
 

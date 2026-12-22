@@ -3,6 +3,7 @@
  * functions last-defined first). */
 #include "Game/DiablonBehaviorBase.h"
 #include "Game/UnkActor_800740E4.h"
+#include "Game/UnkManager_80109D64.h"
 
 namespace Boss {
 namespace Diablon {
@@ -54,7 +55,7 @@ void Beam::Update(float dt) {
         if (m_diablon->field_0x88.Test(4)) {
             fn_802D9E4C(m_diablon->field_0x68, Parts::Action(6));
             fn_802D9E4C(m_diablon->field_0x68, Parts::Action(13));
-            fn_801FAF00(fn_80109D64(), m_diablon->m_params->field_0xB0, 0, 1, 0);
+            fn_801FAF00(UnkManager_80109D64::Instance(), m_diablon->m_params->field_0xB0, 0, 1, 0);
             m_timer = 0.0f;
             ++m_state;
         }

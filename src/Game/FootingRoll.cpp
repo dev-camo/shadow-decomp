@@ -14,6 +14,7 @@
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8000A950_near_zero.h"
 #include "Game/fn_8040_vector_types.h"
+#include "Game/UnkTaskManager_8001C4F8.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 
@@ -46,12 +47,12 @@ extern "C" void fn_80261658(void) {
 extern "C" void fn_80261654(void) {}
 
 void FootingRoll::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    new FootingRoll(fn_801EB304(fn_8001C4F8(), 11), owner);
+    new FootingRoll(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), owner);
 }
 
 void FootingRoll::UpdateBody(float dt) {
     if (m_state == 0) {
-        if (m_comId == 0 || fn_8016904C(fn_800CB69C(), m_comId) == 1) {
+        if (m_comId == 0 || fn_8016904C(UnkManager_800CB69C::Instance(), m_comId) == 1) {
             m_state = 1;
         }
     } else if (m_state == 1) {

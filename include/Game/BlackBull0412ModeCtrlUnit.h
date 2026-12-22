@@ -15,6 +15,7 @@
 #include "Game/fn_80169BB0.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/fn_804157E8_motion_control.h"
+#include "Game/UnkManager_80109D64.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 #include <dolphin/types.h>
@@ -171,7 +172,7 @@ class BlackBull0412ModeCtrlUnit_DEATH : public BlackBull0412CtrlUnit {
             new BossCtrlUnit_PlayCameraMotion(m_blackBull0412Param, 9, 0.0f, 0.0f));
         m_blackBull0412Param->field_0x1A = 0;
         m_blackBull0412Param->field_0x184 = 0;
-        fn_801FAF00(fn_80109D64(), 179, 2, 0, 0);
+        fn_801FAF00(UnkManager_80109D64::Instance(), 179, 2, 0, 0);
         fn_8034DF48(7, -2);
     }
     virtual ~BlackBull0412ModeCtrlUnit_DEATH();
@@ -301,7 +302,7 @@ class BlackBull0412ModeCtrlUnit_START : public BlackBull0412CtrlUnit {
         m_blackBull0412Param->AddCtrlUnit(new BossCtrlUnit_PlayCameraMotion(
             m_blackBull0412Param, 8, &lbl_805E07A0, &lbl_805E07B8, 0.0f, 0.0f));
         m_blackBull0412Param->field_0x1A = 0;
-        fn_801FAF00(fn_80109D64(), 176, 0, 0, 0);
+        fn_801FAF00(UnkManager_80109D64::Instance(), 176, 0, 0, 0);
         fn_8035367C("CsdFiles/BChara_BBull", "bchara", "open");
         m_blackBull0412Param->field_0x184 = 0;
     }

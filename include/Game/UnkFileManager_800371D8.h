@@ -1,6 +1,7 @@
 #ifndef GAME_UNKFILEMANAGER_800371D8_H
 #define GAME_UNKFILEMANAGER_800371D8_H
 
+#include "Game/Singleton.h"
 #include <dolphin/types.h>
 #include "layout_check.h"
 
@@ -10,11 +11,10 @@ struct RwStream;
 struct UnkDirEntry_80044EAC;
 struct UnkFileRequest_80045044;
 
-/* The object that fn_800371D8 returns (placeholder class name; the original class has no RTTI): a
- * static object (at 0x805EE0C8 in the USA release, GUPE8P) that the function constructs on the
- * first call, registering its destructor, and caches in a static pointer. Its functions are in
- * Game/UnkFileManager_800371D8.cpp; their names and the member names are inferred from the code. */
-class UnkFileManager_800371D8 {
+/* The file manager (placeholder name after its accessor, USA (GUPE8P) 0x800371D8; the class has no
+ * RTTI). Its functions are in Game/UnkFileManager_800371D8.cpp; their names and the member names
+ * are inferred from the code. */
+class UnkFileManager_800371D8 : public Sonicteam::System::Singleton<UnkFileManager_800371D8> {
   public:
     /* Installs Exists as the existence check. It leaves m_parent unset; Init sets it. */
     UnkFileManager_800371D8();
@@ -93,12 +93,7 @@ CHECK_SIZEOF(UnkDirEntry_80044EAC, 0x108);
 
 /* The names, the parameter types and the const qualifiers are not known (inferred); the
  * behaviour comes from the bodies. */
-/* The pointer fn_800371D8 caches (placeholder name; defined with the data of an earlier file, USA
- * (GUPE8P) 0x805EDFC4). */
-extern UnkFileManager_800371D8 *lbl_805EDFC4;
-
 extern "C" {
-UnkFileManager_800371D8 *fn_800371D8(void);
 /* Wrappers of the setters in Game/fn_80051AB4.c (fn_80049AF4 calls fn_80051AB4; fn_80049B14 passes
  * value to fn_80051AC0). */
 void fn_80049AF4(void);

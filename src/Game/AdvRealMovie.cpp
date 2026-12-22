@@ -57,11 +57,11 @@ bool Phase::phaseImpl::UnkSlot2() {
     case 0:
         if (lbl_805EE0B0 != 0) {
             m_state = 1;
-            fn_801E4F70(fn_800BB74C(), "Op.sfd");
+            fn_801E4F70(UnkObject_800BB74C::Instance(), "Op.sfd");
             fn_80036244();
         } else if (fn_80036E78("Op.sfd", 0, 0, 0)) {
             m_state = 1;
-            fn_801E4F70(fn_800BB74C(), "Op.sfd");
+            fn_801E4F70(UnkObject_800BB74C::Instance(), "Op.sfd");
         } else {
             m_state = 2;
         }

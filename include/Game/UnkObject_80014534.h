@@ -15,10 +15,10 @@ typedef Sonicteam::System::Singleton<UnkObject_80014534,
     UnkObjectSingleton_80014534;
 
 extern "C" {
-/* Opens the file name through fn_800371D8's OpenStream and returns the texture dictionary it
- * holds, after adding its textures to the cache (fn_802E0658); NULL when the file cannot be opened
- * or has no texture dictionary chunk. A chunk that fails to read is passed on as a null
- * dictionary, which fn_802E0658 does not accept (behaviour from its body in
+/* Opens the file name through UnkFileManager_800371D8's OpenStream and returns the texture
+ * dictionary it holds, after adding its textures to the cache (fn_802E0658); NULL when the file
+ * cannot be opened or has no texture dictionary chunk. A chunk that fails to read is passed on as a
+ * null dictionary, which fn_802E0658 does not accept (behaviour from its body in
  * Game/fn_80039528.cpp). manager is not read. */
 RwTexDictionary *fn_80039650(UnkObject_80014534 *manager, const char *name);
 /* Sets the filter mode of each texture of dictionary whose raster has mip levels to filterMode

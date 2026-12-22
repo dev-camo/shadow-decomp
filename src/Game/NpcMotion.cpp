@@ -154,7 +154,7 @@ void NpcMotion::fn_801FD130(const Fn8040Vector3 &vec) {
  * UnkResourceManager_800122D4::Instance must return a live manager. On the attach path the clone
  * goes to the wrapper's constructor (which dereferences it), the world functions and fn_80038198
  * without a check, although fn_80457090 can return null; and fn_80169350 must give a world index of
- * 0 to 14, because fn_800593D0 indexes its 15-entry world table without a bounds check, and the
+ * 0 to 14, because GetWorld indexes its 15-entry world table without a bounds check, and the
  * indexed world must be live when SetClumpWorld adds the clone to it. */
 Unk80015A7C *NpcMotion::fn_801FD030(boost::shared_ptr<PlayerBase> owner, _stMtnPlayWork *work,
                                     int resourceKey, int index) {
@@ -164,9 +164,9 @@ Unk80015A7C *NpcMotion::fn_801FD030(boost::shared_ptr<PlayerBase> owner, _stMtnP
     if (work != 0 && clump != 0) {
         clump = fn_80457090(clump);
         model = new Unk80015A7C(clump, work);
-        UnkManager_8003A840 *worlds = fn_8003A840();
+        UnkManager_8003A840 *worlds = UnkManager_8003A840::Instance();
         int worldIndex = fn_80169350(fn_80169364(clump));
-        SetClumpWorld(fn_800593D0(worlds, worldIndex), clump);
+        SetClumpWorld(worlds->GetWorld(worldIndex), clump);
         if (owner->field_0x230 != 0) {
             fn_80038198(clump, owner->field_0x230->fn_800AA584());
         }

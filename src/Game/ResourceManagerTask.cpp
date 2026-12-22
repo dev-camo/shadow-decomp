@@ -127,20 +127,6 @@ ResourceManagerTask::ResourceManagerTask(Task *parent) : Task(parent) {
 
 ResourceManagerTask::~ResourceManagerTask() {}
 
-UnkResourceManager_800122D4 *UnkResourceManager_800122D4::Create() {
-    static UnkResourceManager_800122D4 instance;
-    return &instance;
-}
-
-UnkResourceManager_800122D4 *UnkResourceManager_800122D4::s_instance;
-
-UnkResourceManager_800122D4 *UnkResourceManager_800122D4::Instance() {
-    if (s_instance == 0) {
-        s_instance = Create();
-    }
-    return s_instance;
-}
-
 void ResourceManagerTask::Update(float dt) {
     UnkResourceManager_800122D4::Instance()->Update(dt);
 }

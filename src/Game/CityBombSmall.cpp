@@ -24,6 +24,9 @@
 #include "Game/fn_8000A950_near_zero.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_vector_types.h"
+#include "Game/UnkManager_8006D6A8.h"
+#include "Game/UnkManager_80074194.h"
+#include "Game/UnkTaskManager_8001C4F8.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/weak_ptr.hpp"
@@ -107,7 +110,7 @@ extern "C" void fn_802F5340(void) {
 extern "C" void fn_802F533C(void) {}
 
 void CityBombSmall::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    new CityBombSmall(fn_801EB304(fn_8001C4F8(), 11), owner);
+    new CityBombSmall(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), owner);
 }
 
 static GadgetParamInfo s_paramInfo[] = {
@@ -141,7 +144,7 @@ void CityBombSmall::UpdateBody(float dt) {
 
         {
             boost::shared_ptr<CharInfo> nearest =
-                fn_800A8A7C(fn_80074194(), &m_charInfo->m_position).lock();
+                fn_800A8A7C(UnkManager_80074194::Instance(), &m_charInfo->m_position).lock();
 
             if (nearest.get() != 0) {
                 Fn8040Vector3 offset = m_charInfo->m_position - nearest->m_position;
@@ -181,7 +184,7 @@ void CityBombSmall::UpdateBody(float dt) {
             fn_801DD0BC(&m_charInfo->m_position, 1, 7, 8.0f);
             fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x714C,
                         &m_charInfo->m_position, 0, 1);
-            fn_8016907C(fn_800CB69C(), m_comId, 1);
+            fn_8016907C(UnkManager_800CB69C::Instance(), m_comId, 1);
             m_object2.reset();
             fn_800C9B04(m_owner);
             m_flags |= 1;
@@ -250,17 +253,19 @@ void CityBombSmall::OnCommand(CharCommand &command) {
             m_state = STATE_VACUUMED;
 
             {
-                boost::shared_ptr<Mission::Mission> mission = fn_800740E4(fn_8006D6A8(), 2).lock();
+                boost::shared_ptr<Mission::Mission> mission =
+                    fn_800740E4(UnkManager_8006D6A8::Instance(), 2).lock();
 
                 if (mission.get() != 0) {
                     mission->fn_8016B224(1, 0);
                 }
             }
 
-            fn_8016907C(fn_800CB69C(), m_comId, 1);
+            fn_8016907C(UnkManager_800CB69C::Instance(), m_comId, 1);
 
             {
-                boost::shared_ptr<CharInfo> charInfo = fn_800A8C54(fn_80074194(), 0).lock();
+                boost::shared_ptr<CharInfo> charInfo =
+                    fn_800A8C54(UnkManager_80074194::Instance(), 0).lock();
 
                 if (charInfo.get() != 0) {
                     fn_8020642C(charInfo, 0x38);

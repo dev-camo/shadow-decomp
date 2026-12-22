@@ -27,7 +27,7 @@ static const RwRGBA s_kind2Color = {0, 0, 0, 0};
 
 void fn_80328DDC(int kind) {
     if (!s_stopped) {
-        TPjsEventActionManager *manager = GetEventActionManager(fn_801723E0());
+        TPjsEventActionManager *manager = GetEventActionManager(UnkObject_801723E0::Instance());
 
         if (manager != 0) {
             new TPjsEventActionFade(manager, kind);
@@ -53,7 +53,7 @@ TPjsEventActionFade::TPjsEventActionFade(Task *parent, int kind)
         fn_80173878(1.0f, 0, 1);
         break;
     case 3:
-        m_layer = fn_8004E24C(fn_80046178()->m_levels[6]);
+        m_layer = fn_8004E24C(UnkLayerManager_80046178::Instance()->GetLevel(6));
         m_layer->m_drawCallback =
             RenderDrawCallback(boost::bind(&TPjsEventActionFade::OnDraw, this, _1));
         m_rect.x = 0;

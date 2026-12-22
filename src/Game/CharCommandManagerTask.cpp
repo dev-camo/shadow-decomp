@@ -7,6 +7,7 @@
 #include "Game/Singleton.h"
 #include "Game/UnkCharCommandManager_8009978C.h"
 #include "Game/UnkGadgetOwner_800C9CD0.h"
+#include "Game/UnkOwnerManager_800C9B84.h"
 #include "boost/shared_ptr.hpp"
 
 using Sonicteam::System::CreateStatic;
@@ -47,8 +48,8 @@ void UnkCharCommandManager_8009978C::fn_801DA204(float) {
                         }
                     } else {
                         /* Original behaviour: the loop has no effect in this build. */
-                        for (UnkGadgetOwner_800C9CD0 *owner =
-                                 fn_800CB560(fn_800C9B84(), command->field_0x6);
+                        for (UnkGadgetOwner_800C9CD0 *owner = fn_800CB560(
+                                 UnkOwnerManager_800C9B84::Instance(), command->field_0x6);
                              owner != 0; owner = owner->m_next) {
                         }
                     }

@@ -25,6 +25,7 @@
 #include "Game/fn_80177CF8.h"
 #include "Game/fn_8012773C.h"
 #include "Game/fn_8040_vector_types.h"
+#include "Game/UnkManager_8006D6A8.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/shared_ptr.hpp"
@@ -310,7 +311,8 @@ void Controller::Update(float dt) {
         if (m_object.get() != 0) {
             m_object->Update(dt);
         }
-        boost::shared_ptr<Mission::Mission> mission = fn_800740E4(fn_8006D6A8(), 0).lock();
+        boost::shared_ptr<Mission::Mission> mission =
+            fn_800740E4(UnkManager_8006D6A8::Instance(), 0).lock();
 
         if (mission.get() != 0) {
             mission->fn_8016B224(1, 0);
@@ -322,7 +324,8 @@ void Controller::Update(float dt) {
         if (m_object.get() != 0) {
             m_object->Update(dt);
         }
-        boost::shared_ptr<Mission::Mission> mission = fn_800740E4(fn_8006D6A8(), 0).lock();
+        boost::shared_ptr<Mission::Mission> mission =
+            fn_800740E4(UnkManager_8006D6A8::Instance(), 0).lock();
 
         if (mission.get() != 0) {
             mission->fn_8016B270();

@@ -18,7 +18,6 @@
  * singletons), and the destructor records that those singletons' Instance copies use. */
 #include "Game/fn_8003A840.h"
 #include "Game/Render.h"
-#include "Game/Singleton.h"
 #include "Game/TBlockManage.h"
 #include "Game/TDestroyManager.h"
 #include "Game/UnkArchive_8004CA28.h"
@@ -30,13 +29,14 @@
 #include "Game/UnkRenderManager_800289B0.h"
 #include "Game/UnkSingleton_8000DCC0.h"
 #include "Game/fn_8003815C.h"
+#include "Game/UnkTaskManager_8001C4F8.h"
 #include "rw/rpworld.h"
 #include "rw/rwcore.h"
 #include <cstdio>
 #include <dolphin/gx/GXEnum.h>
 #include <cstring>
 
-UnkWorldEntry_8051D208 lbl_8051D208[15] = {
+UnkWorldEntry_8051D208 UnkManager_8003A840::s_worldTable[15] = {
     {"_N_", "LandDispManager_N", 0x28, 1, NULL, NULL},
     {"_D_", "LandDispManager_D", 0x28, 1, NULL, NULL},
     {"_OS_", "LandDispManager_OS", 0x2C, 1, NULL, NULL},
@@ -92,10 +92,6 @@ inline UnkBlockPart_8003A540 *UnkManager_8003A840::FindFreePart() {
         }
     }
     return NULL;
-}
-
-inline Task *UnkManager_8003A840::GetDispParent(int index) {
-    return fn_80046178()->GetLevel(lbl_8051D208[index].layer);
 }
 
 inline int UnkManager_8003A840::GetTexIndex(const char *name) {
@@ -166,9 +162,9 @@ UnkManager_8003A840::UnkManager_8003A840()
 
 UnkManager_8003A840::~UnkManager_8003A840() {
     for (int i = 0; i < 15; i++) {
-        if (lbl_8051D208[i].world != NULL) {
-            fn_8045FFA0(lbl_8051D208[i].world);
-            lbl_8051D208[i].world = NULL;
+        if (s_worldTable[i].world != NULL) {
+            fn_8045FFA0(s_worldTable[i].world);
+            s_worldTable[i].world = NULL;
         }
     }
     FreeAll();
@@ -226,18 +222,18 @@ void UnkManager_8003A840::Render(RwCamera *camera, int index) {
         if (part->m_state == 5 && world != NULL && blocks->fn_8003AA30(part->m_block, 1)) {
             fn_80462130(world, camera);
             fn_804854DC(camera);
-            SetRenderState(lbl_8051D208[index].renderFlags, world);
+            SetRenderState(s_worldTable[index].renderFlags, world);
             fn_8045FF5C(world);
             fn_804854B4(camera);
             fn_80462184(world, camera);
         }
     }
     if (!m_showCollision) {
-        RpWorld *world = fn_800593D0(this, index);
+        RpWorld *world = GetWorld(index);
         if (world != NULL && world->numClumpsInWorld > 0) {
             fn_80462130(world, camera);
             fn_804854DC(camera);
-            SetRenderState(lbl_8051D208[index].renderFlags, world);
+            SetRenderState(s_worldTable[index].renderFlags, world);
             fn_8045FF5C(world);
             fn_804854B4(camera);
             fn_80462184(world, camera);
@@ -324,7 +320,7 @@ void UnkManager_8003A840::CreateWorlds() {
         RwBBox box;
         box.inf.x = box.inf.y = box.inf.z = -1e7f;
         box.sup.x = box.sup.y = box.sup.z = 1e7f;
-        lbl_8051D208[i].world = fn_80460138(&box);
+        s_worldTable[i].world = fn_80460138(&box);
     }
 }
 
@@ -417,10 +413,11 @@ void LandALoadMananger::Update(float dt) {
     case 2: {
         UnkArchiveHeader_8004CFB0 *header = m_file->m_header;
         while (m_entry < header->m_entryCount + 2) {
-            m_texIndex = fn_8003A840()->GetTexIndex(fn_8004CA28(m_file, m_entry)->name);
+            m_texIndex =
+                UnkManager_8003A840::Instance()->GetTexIndex(fn_8004CA28(m_file, m_entry)->name);
             m_entry++;
             if (m_texIndex != 0) {
-                if (fn_8003A840()->GetTexRefCount(m_texIndex) == 0) {
+                if (UnkManager_8003A840::Instance()->GetTexRefCount(m_texIndex) == 0) {
                     m_texFile = new UnkFile_8004CFB0(NULL, NULL);
                     if (m_texFile != NULL) {
                         char path[0x40];
@@ -436,7 +433,7 @@ void LandALoadMananger::Update(float dt) {
                         m_texFile = NULL;
                     }
                 } else {
-                    fn_8003A840()->AddTexRef(m_texIndex);
+                    UnkManager_8003A840::Instance()->AddTexRef(m_texIndex);
                 }
             }
         }
@@ -445,7 +442,7 @@ void LandALoadMananger::Update(float dt) {
     }
     case 3:
         if (fn_8004CAF8(m_texFile)) {
-            if (fn_8003A840()->GetTexDict(m_texIndex) == NULL) {
+            if (UnkManager_8003A840::Instance()->GetTexDict(m_texIndex) == NULL) {
                 fn_8004BF40(m_texFile, 2, OnTexDictLoaded, this);
             }
             m_state = 4;
@@ -481,15 +478,16 @@ bool LandALoadMananger::LoadModels(UnkBlockPart_8003A540 *part, UnkFile_8004CFB0
     bool started = false;
     memset(m_pending, 0, sizeof(m_pending));
     for (int i = 0; i < 15; i++) {
-        int index = fn_8004C850(file, lbl_8051D208[i].tag, 2);
+        int index = fn_8004C850(file, UnkManager_8003A840::s_worldTable[i].tag, 2);
         if (index > 0) {
             UnkBlockModel_800476D4 *model = &part->m_models[i];
-            model->texIndex = fn_8003A840()->GetTexIndex(fn_8004CA28(file, index)->name);
+            model->texIndex =
+                UnkManager_8003A840::Instance()->GetTexIndex(fn_8004CA28(file, index)->name);
             int texIndex = model->texIndex;
             if (texIndex != 0) {
-                fn_8048D0C4(fn_8003A840()->GetTexDict(texIndex));
+                fn_8048D0C4(UnkManager_8003A840::Instance()->GetTexDict(texIndex));
             } else {
-                fn_8048D0C4(fn_8003A840()->m_blockDict);
+                fn_8048D0C4(UnkManager_8003A840::Instance()->m_blockDict);
             }
             UnkModelRequest_80046504 *request = new UnkModelRequest_80046504;
             request->task = this;
@@ -534,8 +532,9 @@ static void OnCollisionLoaded(void *result, void *user) {
 
 static void OnTexDictLoaded(void *result, void *user) {
     LandALoadMananger *task = static_cast<LandALoadMananger *>(user);
-    fn_8003A840()->SetTexDict(task->m_texIndex, static_cast<RwTexDictionary *>(result));
-    fn_8003A840()->AddTexRef(task->m_texIndex);
+    UnkManager_8003A840::Instance()->SetTexDict(task->m_texIndex,
+                                                static_cast<RwTexDictionary *>(result));
+    UnkManager_8003A840::Instance()->AddTexRef(task->m_texIndex);
     task->m_state = 5;
 }
 
@@ -546,15 +545,16 @@ UnkBlockPart_8003A540 *UnkManager_8003A840::CreatePart(UnkBlockFile_8003AB68 *da
     UnkBlockPart_8003A540 *part = FindFreePart();
     if (part != NULL) {
         memset(part, 0, sizeof(*part));
-        new LandALoadMananger(fn_801EB304(fn_8001C4F8(), 10), data->m_name, block, part);
+        new LandALoadMananger(UnkTaskManager_8001C4F8::Instance()->GetLayer(10), data->m_name,
+                              block, part);
     }
     return part;
 }
 
 LandDispManager::LandDispManager(Task *parent, int index) : Task(parent) {
-    m_name = lbl_8051D208[index].taskName;
+    m_name = UnkManager_8003A840::s_worldTable[index].taskName;
     fn_80045A64(*this);
-    lbl_8051D208[index].disp = this;
+    UnkManager_8003A840::s_worldTable[index].disp = this;
     SetUpdateWhilePaused();
     m_index = index;
 }
@@ -562,38 +562,30 @@ LandDispManager::LandDispManager(Task *parent, int index) : Task(parent) {
 /* The first task also calls the land manager's accessor and discards the result. */
 void LandDispManager::Update(float dt) {
     if (m_index == 0) {
-        fn_8003A840();
+        UnkManager_8003A840::Instance();
     }
-    fn_8003A840()->Render(fn_8000DCC0()->field_0x0, m_index);
-}
-
-/* Singleton<UnkLayerManager_80046178, CreateStatic<UnkLayerManager_80046178> >::Instance in the
- * original, whose copy follows its first caller, LandDispManager::CreateAll. */
-UnkLayerManager_80046178 *fn_80046178(void) {
-    if (lbl_805EDFC0 == NULL) {
-        lbl_805EDFC0 = Sonicteam::System::CreateStatic<UnkLayerManager_80046178>::Create();
-    }
-    return lbl_805EDFC0;
-}
-
-Task *UnkLayerManager_80046178::GetLevel(int index) {
-    return m_levels[index];
+    UnkManager_8003A840::Instance()->Render(UnkSingleton_8000DCC0::Instance()->field_0x0, m_index);
 }
 
 void LandDispManager::CreateAll() {
-    /* Matching workaround: the original fetches the land manager again for each of the three
-     * stores (calls at USA (GUPE8P) 0x800460A8, 0x800460B4 and 0x8004614C) and loads each stored
-     * 0 after the call; a store written through the call (fn_8003A840()->field_0x1810 = 0) loads
-     * the constant before it. Revisit if the manager's setters are recovered. */
-    UnkManager_8003A840 *manager = fn_8003A840();
+    /* Matching workaround: the original fetches the land manager again for each of the three stores
+     * (calls at USA (GUPE8P) 0x800460A8, 0x800460B4 and 0x8004614C) and loads each stored 0 after
+     * the call; a store written through the call (UnkManager_8003A840::Instance()->field_0x1810 =
+     * 0) loads the constant before it. Revisit if the manager's setters are recovered. */
+    UnkManager_8003A840 *manager = UnkManager_8003A840::Instance();
     manager->field_0x1810 = 0;
-    manager = fn_8003A840();
+    manager = UnkManager_8003A840::Instance();
     manager->m_showCollision = false;
     for (int i = 0; i < 15; i++) {
-        LandDispManager *disp = new LandDispManager(fn_8003A840()->GetDispParent(i), i);
-        s_dispHandles[i] = *disp->fn_80039ED4();
+        /* One expression, because the original calls GetLevel here (0x800460F8): with the new task
+         * in a local, the compiler expands it. */
+        s_dispHandles[i] =
+            *(new LandDispManager(UnkLayerManager_80046178::Instance()->GetLevel(
+                                      UnkManager_8003A840::Instance()->s_worldTable[i].layer),
+                                  i))
+                 ->fn_80039ED4();
     }
-    manager = fn_8003A840();
+    manager = UnkManager_8003A840::Instance();
     manager->field_0x1809 = 0;
 }
 

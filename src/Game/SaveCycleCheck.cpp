@@ -295,7 +295,7 @@ bool UnkObject_8035A408::Update() {
 }
 
 void UnkObject_8035A408::fn_80359BC8() {
-    UnkObject_800BB74C *saveData = fn_800BB74C();
+    UnkObject_800BB74C *saveData = UnkObject_800BB74C::Instance();
     if (saveData != 0) {
         const UnkRecord_801E51E4 &options = saveData->field_0x0.field_0x18;
         lbl_8057D6A0.field_0x88.field_0x4 = options.field_0x10;
@@ -312,9 +312,9 @@ void UnkObject_8035A408::fn_80359BC8() {
             fn_80305B88(&lbl_8057D6A0.field_0x78, 1);
         }
     }
-    /* Outside the null check in the original (USA 0x80359C68); fn_800BB74C constructs the save
-     * data on first use and never returns null. */
-    fn_800BB74C()->field_0x1F5C = saveData->field_0x0;
+    /* Outside the null check in the original (USA 0x80359C68); UnkObject_800BB74C::Instance
+     * constructs the save data on first use and never returns null. */
+    UnkObject_800BB74C::Instance()->field_0x1F5C = saveData->field_0x0;
 }
 
 namespace SaveCycle {

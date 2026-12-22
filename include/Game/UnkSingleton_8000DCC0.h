@@ -3,16 +3,16 @@
 
 #include <dolphin/types.h>
 #include "Game/CameraScreen.h"
+#include "Game/Singleton.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/shared_ptr.hpp"
 #include "layout_check.h"
 #include "rw/rwcore.h"
 #include <vector>
 
-/* The object that fn_8000DCC0 returns: a static object (at 0x8056EE5C in the USA release) that the
- * function constructs and registers for destruction on first use (behaviour inferred, as for
- * the camera manager). The original class is unknown. */
-class UnkSingleton_8000DCC0 {
+/* The manager of the camera screens (placeholder name after its accessor, USA (GUPE8P) 0x8000DCC0;
+ * the class has no RTTI). */
+class UnkSingleton_8000DCC0 : public Sonicteam::System::Singleton<UnkSingleton_8000DCC0> {
   public:
     UnkSingleton_8000DCC0();
     ~UnkSingleton_8000DCC0();
@@ -33,12 +33,12 @@ class UnkSingleton_8000DCC0 {
     /* Returns the int at 0x805F0174 in the USA release without reading the object: the index that
      * fn_80271D28 stores there together with the first word of that record of the table at
      * 0x80584104 (lbl_805F0170). GiHPGaugeEnemyImpl passes it as the index of that table's record
-     * (the current screen's, meaning inferred). Its three call sites call it through the object
-     * that fn_8000DCC0 returns, so it is declared as a member (inferred). */
+     * (the current screen's, meaning inferred). Its three call sites call it through the one
+     * instance, so it is declared as a member (inferred). */
     int fn_800623A0();
     /* Returns lbl_805F0170, the entry index fn_8000F654 projects with, without reading the object
      * (USA (GUPE8P) 0x800623A8; declared as a member like fn_800623A0 because every caller passes
-     * fn_8000DCC0() in r3). */
+     * the instance in r3). */
     int fn_800623A8();
     /* CameraMatrixChangeFor2D::Update calls fn_80271A68 when m_set2D is set (the task named
      * "CameraMatrix->Set2D") and fn_8027195C otherwise (names not established). fn_80271A68 selects
@@ -71,7 +71,6 @@ class UnkSingleton_8000DCC0 {
     /* 0x30 */ Fn8040Vector2 field_0x30;
     /* The camera frame's matrix saved by fn_80271A68. */
     /* 0x38 */ Fn8040Matrix34 field_0x38;
-    /* 0x68 */ u8 field_0x68[0x6C - 0x68];
 };
 CHECK_OFFSETOF(UnkSingleton_8000DCC0, field_0x10, 0x10);
 CHECK_OFFSETOF(UnkSingleton_8000DCC0, m_screens, 0x14);
@@ -79,17 +78,13 @@ CHECK_OFFSETOF(UnkSingleton_8000DCC0, field_0x20, 0x20);
 CHECK_OFFSETOF(UnkSingleton_8000DCC0, field_0x24, 0x24);
 CHECK_OFFSETOF(UnkSingleton_8000DCC0, field_0x30, 0x30);
 CHECK_OFFSETOF(UnkSingleton_8000DCC0, field_0x38, 0x38);
-CHECK_SIZEOF(UnkSingleton_8000DCC0, 0x6C);
-
-/* The pointer fn_8000DCC0 caches (placeholder name; USA (GUPE8P) 0x805EDFC8, Japan (GUPJ8P)
- * 0x805EE5C8, PAL (GUPP8P) 0x805EF068; defining file unknown). */
-extern UnkSingleton_8000DCC0 *g_unkSingleton_8000DCC0;
+/* The size follows from Game/fn_80272BFC.cpp's .bss, which ends with a copy of the static object:
+ * the next file's .bss starts 0x68 bytes after the copy (USA (GUPE8P) 0x80584268). */
+CHECK_SIZEOF(UnkSingleton_8000DCC0, 0x68);
 
 extern "C" {
-UnkSingleton_8000DCC0 *fn_8000DCC0(void);
-/* Configures the active screen/viewport and camera mode on fn_8000DCC0's singleton (behaviour
- * inferred from their bodies and callers in RenderStatic.cpp; fn_80271D84 stores value at
- * offset 0x20 of the singleton). */
+/* Configures the active screen/viewport and camera mode of the manager (behaviour inferred from
+ * their bodies and callers in RenderStatic.cpp; fn_80271D84 stores value at offset 0x20 of it). */
 void fn_80271BA8(UnkSingleton_8000DCC0 *singleton, s32 mode);
 void fn_80271D28(UnkSingleton_8000DCC0 *singleton, s32 index);
 void fn_80271D84(UnkSingleton_8000DCC0 *singleton, s32 value);

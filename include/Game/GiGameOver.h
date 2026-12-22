@@ -49,10 +49,10 @@ class Render;
  *   keeps it waiting for good. */
 class GiGameOver : public Task {
   public:
-    /* Records this task as the single instance, loads the project and starts the scenes
-     * "GameOver" and "Loop" (when they exist), and draws through a new layer of render level 15.
-     * It requires a live fn_80046178() object and a non-null layer from fn_8004E24C. When the
-     * project cannot be allocated, Update marks the task finished. */
+    /* Records this task as the single instance, loads the project and starts the scenes "GameOver"
+     * and "Loop" (when they exist), and draws through a new layer of render level 15. It requires a
+     * live UnkLayerManager_80046178::Instance() object and a non-null layer from fn_8004E24C. When
+     * the project cannot be allocated, Update marks the task finished. */
     explicit GiGameOver(Task *parent);
     /* Deletes the project and clears the single instance. */
     virtual ~GiGameOver();
@@ -94,8 +94,8 @@ bool fn_802E3B20(void);
 /* Marks the task finished and returns true, or returns false without a task (USA 0x802E3B3C). */
 bool fn_802E3B3C(void);
 /* Returns false when the task exists. Otherwise allocates one under the task manager's layer 3
- * parent (fn_801EB304(fn_8001C4F8(), 3)) and returns true, also when the allocation fails
- * (USA 0x802E3B64). */
+ * parent (UnkTaskManager_8001C4F8::Instance()->GetLayer(3)) and returns true, also when the
+ * allocation fails (USA 0x802E3B64). */
 bool fn_802E3B64(void);
 }
 

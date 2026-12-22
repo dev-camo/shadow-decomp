@@ -18,6 +18,8 @@
 #include "Game/UnkStartupFloat_800E2570.h"
 #include "Game/GadgetParticleCtrl.h"
 #include "Game/fn_8006_resource_list.h"
+#include "Game/UnkManager_80109D64.h"
+#include "Game/UnkTaskManager_8001C4F8.h"
 #include "layout_check.h"
 
 static const char *s_modelFile = "BDHOLOGRAM.BIN";
@@ -121,9 +123,9 @@ void BDHologram::UpdateBody(float dt) {
             }
             m_state = 2;
 
-            int arg2 = fn_801FAAC4(fn_8006D6A8()->field_0x20);
+            int arg2 = fn_801FAAC4(UnkManager_8006D6A8::Instance()->field_0x20);
             if (arg2 != -1) {
-                fn_801FAF00(fn_80109D64(), m_params.voiceId, arg2, 0, 0);
+                fn_801FAF00(UnkManager_80109D64::Instance(), m_params.voiceId, arg2, 0, 0);
             }
             fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7941,
                         &m_charInfo->m_position, 0, 1);
@@ -170,7 +172,7 @@ extern "C" void fn_803037AC(void) {
 extern "C" void fn_803037A8(void) {}
 
 void BDHologram::BDHologram::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    Task *parent = fn_801EB304(fn_8001C4F8(), 11);
+    Task *parent = UnkTaskManager_8001C4F8::Instance()->GetLayer(11);
 
     new BDHologram(parent, owner);
 }

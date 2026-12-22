@@ -5,6 +5,7 @@
 #include "Game/UnkActor_800740E4.h"
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/fn_8040_random.h"
+#include "Game/UnkManager_80109D64.h"
 
 /* An entry of the message table (placeholder name): count message ids, of which one is
  * requested. */
@@ -95,7 +96,7 @@ static void fn_802FAA58(int index) {
         if (choice->count > 1) {
             i = fn_8040EA90(choice->count);
         }
-        fn_801FAC44(fn_80109D64(), choice->ids[i], 1);
+        fn_801FAC44(UnkManager_80109D64::Instance(), choice->ids[i], 1);
     }
 }
 

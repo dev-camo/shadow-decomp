@@ -26,6 +26,8 @@
 #include "Game/fn_801F8040.h"
 #include "Game/fn_804157E8_motion_control.h"
 #include "Game/fn_804157E8_motion_range.h"
+#include "Game/UnkManager_80074194.h"
+#include "Game/UnkManager_80109D64.h"
 #include <cmath>
 #include <dolphin/types.h>
 #include "layout_check.h"
@@ -67,7 +69,8 @@ class EggMecaModeCtrlUnit_WAIT : public EggMecaCtrlUnit {
      * is set, and otherwise moves (mode 5) at half health or more or jumps (mode 13, ATK_JUMP)
      * below. */
     virtual bool Update(float arg) {
-        boost::weak_ptr<CharInfo> player = fn_800A8B74(fn_80074194(), lbl_805EE588);
+        boost::weak_ptr<CharInfo> player =
+            fn_800A8B74(UnkManager_80074194::Instance(), lbl_805EE588);
         boost::shared_ptr<CharInfo> playerInfo = player.lock();
         if (playerInfo && fn_800B77A0(playerInfo)) {
             return false;
@@ -132,7 +135,7 @@ class EggMecaModeCtrlUnit_WAIT : public EggMecaCtrlUnit {
         EggMecaVarParam *param = m_eggMecaParam;
         if (0.0f == param->field_0x244) {
             if (!fn_802A9AF0()) {
-                fn_801FAF00(fn_80109D64(), 0xD8, 0, 0, 0);
+                fn_801FAF00(UnkManager_80109D64::Instance(), 0xD8, 0, 0, 0);
                 m_eggMecaParam->field_0x244 = m_eggMecaParam->m_params.field_0xAC;
             }
         } else {
@@ -507,10 +510,10 @@ class EggMecaModeCtrlUnit_ATK_SHOOT : public EggMecaCtrlUnit {
                 m_eggMecaParam->field_0x1B5 = 1;
                 switch (lbl_8057D6A0.field_0xA8.field_0x0) {
                 case 310:
-                    fn_801FAF00(fn_80109D64(), 0xC0, 0, 0, 0);
+                    fn_801FAF00(UnkManager_80109D64::Instance(), 0xC0, 0, 0, 0);
                     break;
                 case 411:
-                    fn_801FAF00(fn_80109D64(), 0xCC, 0, 0, 0);
+                    fn_801FAF00(UnkManager_80109D64::Instance(), 0xCC, 0, 0, 0);
                     break;
                 case 511:
                     break;
@@ -594,7 +597,7 @@ class EggMecaModeCtrlUnit_ATK_BOMB : public EggMecaCtrlUnit {
         fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7C3A,
                     &m_eggMecaParam->m_charInfo->m_position, 0, 1);
         m_eggMecaParam->m_charInfo->m_position.y = 0.0f;
-        fn_801FAF00(fn_80109D64(), 0xCB, 0, 0, 0);
+        fn_801FAF00(UnkManager_80109D64::Instance(), 0xCB, 0, 0, 0);
     }
     virtual ~EggMecaModeCtrlUnit_ATK_BOMB() {}
     /* At the end of motion 1, start motion 2 and play sound 0x7C3B. At the end of any
@@ -684,12 +687,12 @@ class EggMecaModeCtrlUnit_ATK_JUMP : public EggMecaCtrlUnit {
         // Case 411 has no break, so stage 411 asks fn_801FAF00 for entry 0xD7 twice.
         switch (lbl_8057D6A0.field_0xA8.field_0x0) {
         case 310:
-            fn_801FAF00(fn_80109D64(), 0xBF, 0, 0, 0);
+            fn_801FAF00(UnkManager_80109D64::Instance(), 0xBF, 0, 0, 0);
             break;
         case 411:
-            fn_801FAF00(fn_80109D64(), 0xD7, 0, 0, 0);
+            fn_801FAF00(UnkManager_80109D64::Instance(), 0xD7, 0, 0, 0);
         case 511:
-            fn_801FAF00(fn_80109D64(), 0xD7, 0, 0, 0);
+            fn_801FAF00(UnkManager_80109D64::Instance(), 0xD7, 0, 0, 0);
             break;
         }
         fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7C33,
@@ -831,13 +834,13 @@ class EggMecaModeCtrlUnit_BELOW_HALF : public EggMecaCtrlUnit {
         m_eggMecaParam->field_0x24B = 1;
         switch (lbl_8057D6A0.field_0xA8.field_0x0) {
         case 310:
-            fn_801FAF00(fn_80109D64(), 0xBD, 0, 0, 0);
+            fn_801FAF00(UnkManager_80109D64::Instance(), 0xBD, 0, 0, 0);
             break;
         case 411:
-            fn_801FAF00(fn_80109D64(), 0xC9, 0, 0, 0);
+            fn_801FAF00(UnkManager_80109D64::Instance(), 0xC9, 0, 0, 0);
             break;
         case 511:
-            fn_801FAF00(fn_80109D64(), 0xD5, 0, 0, 0);
+            fn_801FAF00(UnkManager_80109D64::Instance(), 0xD5, 0, 0, 0);
             break;
         }
     }
@@ -892,13 +895,13 @@ class EggMecaModeCtrlUnit_DEATH : public EggMecaCtrlUnit {
         m_eggMecaParam->field_0x24B = 1;
         switch (lbl_8057D6A0.field_0xA8.field_0x0) {
         case 310:
-            fn_801FAF00(fn_80109D64(), 0xBE, 0, 0, 0);
+            fn_801FAF00(UnkManager_80109D64::Instance(), 0xBE, 0, 0, 0);
             break;
         case 411:
-            fn_801FAF00(fn_80109D64(), 0xCA, 0, 0, 0);
+            fn_801FAF00(UnkManager_80109D64::Instance(), 0xCA, 0, 0, 0);
             break;
         case 511:
-            fn_801FAF00(fn_80109D64(), 0xD6, 0, 0, 0);
+            fn_801FAF00(UnkManager_80109D64::Instance(), 0xD6, 0, 0, 0);
             break;
         }
         m_effect = Effect::PJS::EffectManagerPJS::Instance()->Create(
@@ -930,7 +933,7 @@ class EggMecaModeCtrlUnit_DEATH : public EggMecaCtrlUnit {
             m_eggMecaParam->field_0x21C = 0;
         }
         if (!m_finished && stMtnControlWorkFlag(m_eggMecaParam->field_0x3C, 0, 3, 1)) {
-            fn_80074470()->fn_80175EEC(6, false);
+            UnkManager_80074470::Instance()->fn_80175EEC(6, false);
             m_finished = true;
         }
         return false;

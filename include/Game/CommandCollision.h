@@ -87,8 +87,8 @@ CHECK_SIZEOF(UnkCallbackSlot_8025E1BC, 0xC);
  * to m_callback with an Args struct pointing to the detect args, m_params and m_flags while
  * m_callback is non-empty and bit 0 of m_flags is clear. UpdateBody advances m_state:
  * - 0: advances to state 1.
- * - 1: when m_comId > 0 and fn_8016904C(fn_800CB69C(), m_comId) == 1, sets bit 0 of m_flags;
- *   when bit 0 of m_flags is set, advances to state 2.
+ * - 1: when m_comId > 0 and fn_8016904C(UnkManager_800CB69C::Instance(), m_comId) == 1, sets bit 0
+ *   of m_flags; when bit 0 of m_flags is set, advances to state 2.
  * - 2: calls fn_8015A794(this) and sets bit 0 of Task::m_flags.
  * Member and helper names are inferred. */
 class CommandCollision : public Gadget {

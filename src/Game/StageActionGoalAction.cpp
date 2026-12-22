@@ -29,13 +29,11 @@
 #include "Game/UnkSoundManager_80053164.h"
 #include "Game/fn_8003A840.h"
 #include "Game/fn_80204874.h"
+#include "Game/NpcManage.h"
+#include "Game/UnkManager_80074194.h"
+#include "Game/UnkManager_80178678.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
-
-static inline const UnkRecord_80176C3C *GetStageRecord(UnkObject_800B74B4 *object, int index) {
-    (void)object;
-    return &lbl_804C4A18[index];
-}
 
 static inline bool IsEarlierTime(const UnkGameTime_801E45A4 &a, const UnkGameTime_801E45A4 &b) {
     if (a.m_minutes < b.m_minutes) {
@@ -59,10 +57,10 @@ static inline bool IsEarlierTime(const UnkGameTime_801E45A4 &a, const UnkGameTim
 namespace StageAction {
 
 GoalAction::GoalAction() {
-    fn_800A8D48(fn_80074194());
-    fn_800A8CF4(fn_80074194());
+    fn_800A8D48(UnkManager_80074194::Instance());
+    fn_800A8CF4(UnkManager_80074194::Instance());
     fn_80203970(&lbl_8057D6A0.field_0xA8, true);
-    UnkManager_80074470 *mgr = fn_80074470();
+    UnkManager_80074470 *mgr = UnkManager_80074470::Instance();
     mgr->field_0x14 = 1;
     fn_801D522C(UnkSoundManagerSingleton_80053164::Instance());
     fn_802050A0();
@@ -73,13 +71,13 @@ GoalAction::GoalAction() {
 }
 
 GoalAction::~GoalAction() {
-    fn_800A8DFC(fn_80074194());
+    fn_800A8DFC(UnkManager_80074194::Instance());
     lbl_8057D6A0.field_0xCC.field_0x5 = m_savedField0xD1;
-    fn_8003A840()->FreeAll();
-    UnkManager_8003A840 *mgr = fn_8003A840();
+    UnkManager_8003A840::Instance()->FreeAll();
+    UnkManager_8003A840 *mgr = UnkManager_8003A840::Instance();
     mgr->field_0x1810 = 1;
     lbl_8057D6A0.field_0xA8.field_0xD = 0;
-    fn_801FAAA4(fn_80109D64());
+    fn_801FAAA4(UnkManager_80109D64::Instance());
     fn_801D4C5C(UnkSoundManagerSingleton_80053164::Instance());
 }
 
@@ -92,8 +90,8 @@ void GoalAction::fn_8017458C() {
                 return;
             }
             fn_802051F8(1.0f);
-            const UnkRecord_80176C3C *record = fn_80176C3C(fn_800B74B4(), -1);
-            fn_800A8D9C(fn_80074194());
+            const UnkRecord_80176C3C *record = UnkObject_800B74B4::Instance()->FindRecord(-1);
+            fn_800A8D9C(UnkManager_80074194::Instance());
             Sonicteam::System::Singleton<
                 Effect::PJS::EffectManagerPJS,
                 Sonicteam::System::CreateStatic<Effect::PJS::EffectManagerPJS> >::Instance()
@@ -108,18 +106,18 @@ void GoalAction::fn_8017458C() {
                 Effect::PJS::EffectManagerPJS,
                 Sonicteam::System::CreateStatic<Effect::PJS::EffectManagerPJS> >::Instance()
                 ->fn_8042E098(param);
-            fn_801FAAB4(fn_80109D64());
+            fn_801FAAB4(UnkManager_80109D64::Instance());
             m_state = 1;
-            int missionEvent = fn_800746E0(fn_8006F754(), m_missionType);
-            int bossEvent = fn_800747E0(fn_8006F754());
+            int missionEvent = fn_800746E0(UnkManager_8006F754::Instance(), m_missionType);
+            int bossEvent = fn_800747E0(UnkManager_8006F754::Instance());
             fn_8017743C(fn_80177D14());
-            fn_80074CA8(fn_8006F754());
+            fn_80074CA8(UnkManager_8006F754::Instance());
             UnkManager_80078C88Singleton::Instance()->UnloadAll();
             int eventId;
             if (lbl_8057D6A0.field_0xCC.field_0x59 != 0 ||
                 lbl_8057D6A0.field_0xA8.field_0x0 == 0x2BC) {
                 eventId = 0x3D4;
-            } else if ((fn_80176C3C(fn_800B74B4(), -1)->field_0x8 & 0x8) != 0) {
+            } else if ((UnkObject_800B74B4::Instance()->FindRecord(-1)->field_0x8 & 0x8) != 0) {
                 eventId = 0x39E;
             } else if ((record->field_0x8 & 0x1) != 0) {
                 eventId = fn_8025D2C4(
@@ -161,16 +159,16 @@ void GoalAction::fn_8017458C() {
                 }
             }
             fn_8017786C();
-            UnkManager_80109D64 *msgMgr = fn_80109D64();
+            UnkManager_80109D64 *msgMgr = UnkManager_80109D64::Instance();
             msgMgr->field_0x2C = 0;
-            fn_8017430C(fn_801723E0(), eventId);
+            fn_8017430C(UnkObject_801723E0::Instance(), eventId);
             fn_801D4E78(UnkSoundManagerSingleton_80053164::Instance());
             lbl_8057D6A0.field_0x148.field_0x0[0] = 0;
             fn_800C0358();
         }
         break;
     case 1: {
-        TPjsEventActionManager *ev = GetEventActionManager(fn_801723E0());
+        TPjsEventActionManager *ev = GetEventActionManager(UnkObject_801723E0::Instance());
         if (ev != 0) {
             if (ev->field_0x28 == 5) {
                 fn_80172F48(ev, true);
@@ -189,7 +187,7 @@ void GoalAction::fn_8017458C() {
             TBlockManage *obj = lbl_8051CE88[0];
             /* Evaluates both flags eagerly to match the original or. at USA 0x80205568. */
             if (!(obj->field_0x978 | (obj->field_0x40 != 0))) {
-                TPjsEventActionManager *ev = GetEventActionManager(fn_801723E0());
+                TPjsEventActionManager *ev = GetEventActionManager(UnkObject_801723E0::Instance());
                 if (ev != 0) {
                     fn_80172F48(ev, false);
                 }
@@ -210,7 +208,7 @@ void GoalAction::fn_8017458C() {
             if (lbl_8057D6A0.field_0xCC.field_0x59 != 0) {
                 m_state = 6;
                 m_timer = 0;
-            } else if ((fn_80176C3C(fn_800B74B4(), -1)->field_0x8 & 0x10) != 0) {
+            } else if ((UnkObject_800B74B4::Instance()->FindRecord(-1)->field_0x8 & 0x10) != 0) {
                 m_state = 5;
                 m_timer = 0;
             } else if (lbl_8057D6A0.field_0xA8.field_0xA == 0) {
@@ -306,15 +304,15 @@ void GoalAction::fn_8017458C() {
         if (fn_80044E10() == 1) {
             if (m_timer == 0) {
                 lbl_8057D6A0.field_0xCC.field_0x5 = 1;
-                fn_801742E0(fn_801723E0());
+                fn_801742E0(UnkObject_801723E0::Instance());
                 fn_80177FA4(Sonicteam::System::Singleton<
                             UnkManager_80117578,
                             Sonicteam::System::CreateStatic<UnkManager_80117578> >::Instance());
-            } else if (m_timer > 3 && fn_801723E0()->field_0x0 == 0) {
-                if (fn_8025DBC0(fn_80178678(), 1)) {
+            } else if (m_timer > 3 && UnkObject_801723E0::Instance()->field_0x0 == 0) {
+                if (fn_8025DBC0(UnkManager_80178678::Instance(), 1)) {
                     m_state = 8;
                     fn_8017792C(0);
-                    fn_801FAAB4(fn_80109D64());
+                    fn_801FAAB4(UnkManager_80109D64::Instance());
                 } else {
                     m_state = 10;
                 }
@@ -323,7 +321,7 @@ void GoalAction::fn_8017458C() {
         }
         break;
     case 8: {
-        TPjsEventActionManager *ev = GetEventActionManager(fn_801723E0());
+        TPjsEventActionManager *ev = GetEventActionManager(UnkObject_801723E0::Instance());
         if (ev != 0 && ev->field_0x28 == 5) {
             fn_80173834(0.0f, 1);
             m_state = 9;
@@ -331,7 +329,7 @@ void GoalAction::fn_8017458C() {
         break;
     }
     case 9:
-        if (fn_801723E0()->field_0x0 == 0) {
+        if (UnkObject_801723E0::Instance()->field_0x0 == 0) {
             fn_80173878(1.0f, 0, 1);
             m_state = 10;
         }
@@ -339,29 +337,29 @@ void GoalAction::fn_8017458C() {
     case 10:
         if (fn_80044E10() == 1) {
             if (lbl_8057D6A0.field_0xA8.field_0x9 != 0) {
-                UnkManager_80074470 *mgr = fn_80074470();
+                UnkManager_80074470 *mgr = UnkManager_80074470::Instance();
                 mgr->field_0x10 = 6;
             } else {
                 switch (m_missionType) {
                 case 0: {
-                    UnkManager_80074470 *mgr = fn_80074470();
+                    UnkManager_80074470 *mgr = UnkManager_80074470::Instance();
                     mgr->field_0x10 = 3;
                     break;
                 }
                 case 2: {
-                    UnkManager_80074470 *mgr = fn_80074470();
+                    UnkManager_80074470 *mgr = UnkManager_80074470::Instance();
                     mgr->field_0x10 = 5;
                     break;
                 }
                 case 1: {
-                    UnkManager_80074470 *mgr = fn_80074470();
+                    UnkManager_80074470 *mgr = UnkManager_80074470::Instance();
                     mgr->field_0x10 = 4;
                     break;
                 }
                 }
             }
             lbl_8057D6A0.field_0xCC.field_0x5 = 1;
-            fn_801742E0(fn_801723E0());
+            fn_801742E0(UnkObject_801723E0::Instance());
             fn_80204D00();
             switch (lbl_8057D6A0.field_0x38.rom) {
             case 6:
@@ -379,25 +377,25 @@ void GoalAction::fn_8017458C() {
                 case 0x2B:
                 case 0x2C:
                     if (lbl_8057D6A0.field_0xCC.field_0x0 == 1) {
-                        fn_80074470()->fn_80175EEC(0x10, true);
+                        UnkManager_80074470::Instance()->fn_80175EEC(0x10, true);
                     } else {
-                        fn_80074470()->fn_80175EEC(0xA, true);
+                        UnkManager_80074470::Instance()->fn_80175EEC(0xA, true);
                     }
                     break;
                 case 0x1B:
                     if (lbl_8057D6A0.field_0xCC.field_0x59 != 0) {
-                        fn_80074470()->fn_80175EEC(0x10, true);
+                        UnkManager_80074470::Instance()->fn_80175EEC(0x10, true);
                     } else {
-                        fn_80074470()->fn_80175EEC(0xA, true);
+                        UnkManager_80074470::Instance()->fn_80175EEC(0xA, true);
                     }
                     break;
                 default:
-                    fn_80074470()->fn_80175EEC(0xA, true);
+                    UnkManager_80074470::Instance()->fn_80175EEC(0xA, true);
                     break;
                 }
                 break;
             default:
-                fn_80074470()->fn_80175EEC(0x10, true);
+                UnkManager_80074470::Instance()->fn_80175EEC(0x10, true);
                 break;
             }
         }
@@ -426,13 +424,14 @@ void GoalAction::fn_802050A0() {
     m_missionType = 1;
     if (lbl_8057D6A0.field_0xA8.field_0x9 == 0) {
         for (int i = 0; i < 3; ++i) {
-            boost::shared_ptr<Mission::Mission> mission = fn_800740E4(fn_8006D6A8(), i).lock();
+            boost::shared_ptr<Mission::Mission> mission =
+                fn_800740E4(UnkManager_8006D6A8::Instance(), i).lock();
             if (mission && mission->Field0xCEquals(1)) {
                 m_missionType = i;
             }
         }
     } else {
-        switch (fn_800BB74C()->field_0x0.field_0x30.field_0x68) {
+        switch (UnkObject_800BB74C::Instance()->field_0x0.field_0x30.field_0x68) {
         case 3:
             m_missionType = 0;
             break;
@@ -448,22 +447,22 @@ void GoalAction::fn_802050A0() {
 }
 
 void GoalAction::fn_80204D00() {
-    UnkObject_800BB74C *save = fn_800BB74C();
+    UnkObject_800BB74C *save = UnkObject_800BB74C::Instance();
     if (save == 0) {
         return;
     }
     UnkObject_801E5614 *data = &save->field_0x0.field_0x30;
     if (lbl_8057D6A0.field_0xCC.field_0x0 == 1) {
-        if ((fn_80176C3C(fn_800B74B4(), -1)->field_0x8 & 0x10) != 0) {
+        if ((UnkObject_800B74B4::Instance()->FindRecord(-1)->field_0x8 & 0x10) != 0) {
             lbl_8057D6A0.field_0xCC.field_0x5C =
-                fn_80178B5C(fn_80079808(), 0)->field_0x20.field_0x0;
+                fn_80178B5C(UnkManager_80079808::Instance(), 0)->field_0x20.field_0x0;
         } else {
             data->field_0x4[data->field_0x0] = lbl_8057D6A0.field_0xA8.field_0x4;
             data->field_0x0++;
             data->field_0x4[data->field_0x0] =
-                fn_80176C3C(fn_800B74B4(), -1)->field_0x1C[m_missionType][0];
+                UnkObject_800B74B4::Instance()->FindRecord(-1)->field_0x1C[m_missionType][0];
             if (lbl_8057D6A0.field_0xA8.field_0x9 == 0) {
-                data->field_0x68 = fn_80074470()->field_0x10;
+                data->field_0x68 = UnkManager_80074470::Instance()->field_0x10;
             }
             for (int i = 0; i < 0x14; ++i) {
                 if (lbl_8057D6A0.field_0xCC.field_0x8[i] != 0) {
@@ -472,12 +471,13 @@ void GoalAction::fn_80204D00() {
                     data->field_0x74.fn_801E5810(i);
                 }
             }
-            data->field_0x64 = fn_80178B5C(fn_80079808(), 0)->field_0x20.field_0x0;
+            data->field_0x64 =
+                fn_80178B5C(UnkManager_80079808::Instance(), 0)->field_0x20.field_0x0;
         }
     }
     if (lbl_8057D6A0.field_0xCC.field_0x59 != 0) {
         data->field_0x6C++;
-        data->field_0x70 = fn_80178B5C(fn_80079808(), 0)->field_0x20.field_0x0;
+        data->field_0x70 = fn_80178B5C(UnkManager_80079808::Instance(), 0)->field_0x20.field_0x0;
     } else {
         int slot = (lbl_8057D6A0.field_0xA8.field_0x9 != 0) ? 1 : m_missionType;
         UnkRecord_801E5684 *stageRec =
@@ -506,7 +506,7 @@ void GoalAction::fn_80204D00() {
                 if (stageIdx == 0x1B) {
                     continue;
                 }
-                const UnkRecord_80176C3C *rec = GetStageRecord(fn_800B74B4(), stageIdx);
+                const UnkRecord_80176C3C *rec = UnkObject_800B74B4::Instance()->GetRecord(stageIdx);
                 if ((rec->field_0x8 & 1) != 0) {
                     if (save->field_0x0.field_0x30.field_0x78[stageIdx].field_0x4[1].field_0x4 ==
                         0) {

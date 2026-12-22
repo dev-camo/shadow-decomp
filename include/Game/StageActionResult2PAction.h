@@ -21,11 +21,13 @@ namespace StageAction {
 class Result2PAction : public IAction {
   public:
     /* Freezes players via fn_800A8D48, locks stage action requests, saves lbl_8057D6A0.field_0xD1,
-     * sets fn_80074470()->field_0x14 = 1, registers OnDraw on layer level 21 (requires
-     * fn_80046178() and its level-21 layer non-null), queues async loads of "csdFiles/2P_Result"
-     * texlist and GNCP data (requires fn_800371D8() non-null), and resolves the 2P round outcome
-     * from player death states and ring counts (requires fn_80074194() and fn_80079808() live, and
-     * entries 0 and 1 of fn_80178B5C non-null when neither player is dead).
+     * sets UnkManager_80074470::Instance()->field_0x14 = 1, registers OnDraw on layer level 21
+     * (requires UnkLayerManager_80046178::Instance() and its level-21 layer non-null), queues async
+     * loads of "csdFiles/2P_Result" texlist and GNCP data (requires
+     * UnkFileManager_800371D8::Instance() non-null), and resolves the 2P round outcome from player
+     * death states and ring counts (requires UnkManager_80074194::Instance() and
+     * UnkManager_80079808::Instance() live, and entries 0 and 1 of fn_80178B5C non-null when
+     * neither player is dead).
      *
      * Initial state contract: m_state and m_result are assigned only if both player CharInfo
      * handles (players 0 and 1) lock to non-null, so both players must be live at construction
@@ -60,9 +62,10 @@ class Result2PAction : public IAction {
      * round).
      *
      * Preconditions and original timer behavior: requires live sound manager, non-null
-     * fn_80074194(), fn_80074470(), fn_801723E0(), live lbl_8051CE88[0] in state 7, and valid
-     * "Result"/"TimeUp" scenes in m_project. When both async buffers arrive, both `new CProject()`
-     * and `CreateTexList(0x2E525754)` must succeed (both are dereferenced immediately without null
+     * UnkManager_80074194::Instance(), UnkManager_80074470::Instance(),
+     * UnkObject_801723E0::Instance(), live lbl_8051CE88[0] in state 7, and valid "Result"/"TimeUp"
+     * scenes in m_project. When both async buffers arrive, both `new CProject()` and
+     * `CreateTexList(0x2E525754)` must succeed (both are dereferenced immediately without null
      * checks). State 5 indexes lbl_8057D6A0.field_0x13C with winner index 0 or 1 (field_0x144).
      * Every call subtracts lbl_8057D6A0.field_0xC.field_0xC from m_timer before switching on
      * m_state, so the time-up (state 0) and double-death (state 2) paths read and decrement m_timer

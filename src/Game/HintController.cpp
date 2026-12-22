@@ -11,6 +11,8 @@
 #include "Game/UnkManager_8006D6A8.h"
 #include "Game/UnkTable_8040E61C.h"
 #include "Game/fn_8040_random.h"
+#include "Game/UnkManager_80109D64.h"
+#include "Game/UnkTaskManager_8001C4F8.h"
 #include <cstdio>
 
 /* A row of message ids (placeholder name; the rows are indexed by the word at 0xAC of
@@ -125,19 +127,20 @@ void HintController::UpdateBody(float dt) {
         m_timer -= dt;
         if (m_timer <= 0.0f) {
             if (m_entry->branch >= 0) {
-                fn_801FAF00(fn_80109D64(), m_entry->messageId, m_entry->branch, 0, 0);
+                fn_801FAF00(UnkManager_80109D64::Instance(), m_entry->messageId, m_entry->branch, 0,
+                            0);
             } else {
-                switch (fn_8006D6A8()->field_0x20) {
+                switch (UnkManager_8006D6A8::Instance()->field_0x20) {
                 case 1:
-                    fn_801FAF00(fn_80109D64(), m_entry->messageId, 1, 0, 0);
+                    fn_801FAF00(UnkManager_80109D64::Instance(), m_entry->messageId, 1, 0, 0);
                     break;
 
                 case 2:
-                    fn_801FAF00(fn_80109D64(), m_entry->messageId, 2, 0, 0);
+                    fn_801FAF00(UnkManager_80109D64::Instance(), m_entry->messageId, 2, 0, 0);
                     break;
 
                 case 0:
-                    fn_801FAF00(fn_80109D64(), m_entry->messageId, 0, 0, 0);
+                    fn_801FAF00(UnkManager_80109D64::Instance(), m_entry->messageId, 0, 0, 0);
                     break;
                 }
             }
@@ -183,7 +186,7 @@ extern "C" void fn_802F2E44(void) {
     s_table = 0;
     s_entries = 0;
 
-    s_data = fn_800371D8()->Load(path, &size);
+    s_data = UnkFileManager_800371D8::Instance()->Load(path, &size);
     if (s_data != 0) {
         s_table = new UnkTable_8040E61C(s_data);
         s_entries = static_cast<const UnkHintEntry_802F2F5C *>(s_table->field_0x14);
@@ -208,7 +211,7 @@ extern "C" void fn_802F2DEC(void) {
 }
 
 void HintController::HintController::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    Task *parent = fn_801EB304(fn_8001C4F8(), 11);
+    Task *parent = UnkTaskManager_8001C4F8::Instance()->GetLayer(11);
 
     new HintController(parent, owner);
 }
@@ -222,7 +225,7 @@ static const int &fn_802F2D7C(const int &a, const int &b) {
  * negative (name and file-local linkage inferred). */
 static void fn_802F2D34(int messageId, int branch) {
     if (messageId >= 0) {
-        fn_801FAF00(fn_80109D64(), messageId, branch, 1, 0);
+        fn_801FAF00(UnkManager_80109D64::Instance(), messageId, branch, 1, 0);
     }
 }
 

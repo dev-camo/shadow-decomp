@@ -166,7 +166,8 @@ class UnkActor_80170A9C {
      * fn_80170440 receives it. Returns 1. */
     int fn_80170540(UnkFile_8004CFB0 *archive, int index, int part, int slot);
 
-    /* The index of the world the actor's clumps go in (fn_800593D0); 4 from the constructor. */
+    /* The index of the world the actor's clumps go in (the land manager's GetWorld); 4 from the
+     * constructor. */
     /* 0x000 */ s32 field_0x0;
     /* The actor's main clump, which fn_8016F88C puts in the world. */
     /* 0x004 */ RpClump *field_0x4;

@@ -282,7 +282,7 @@ PathImpl::fn_800AC4F4(std::list<SonicteamUSA::System::JointPathData> *joints) {
 SonicteamUSA::System::JointPathData *
 PathImpl::fn_800AC47C(std::list<SonicteamUSA::System::JointPathData> *joints, bool flag) {
     u32 mask;
-    switch (fn_8006D6A8()->field_0x20) {
+    switch (UnkManager_8006D6A8::Instance()->field_0x20) {
     case 0:
         mask = 0x40000;
         break;

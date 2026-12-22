@@ -118,7 +118,7 @@ void TGameDefaultParam::fn_801E0258() {
  * '\r', since fn_801DFFB4 scans each line up to one of those and writes there. */
 bool TGameDefaultParam::fn_801E0194(const char *path) {
     u32 size;
-    char *data = (char *)fn_800371D8()->Load(path, &size);
+    char *data = (char *)UnkFileManager_800371D8::Instance()->Load(path, &size);
 
     if (data == 0) {
         return false;
@@ -149,8 +149,8 @@ bool TGameDefaultParam::fn_801E0194(const char *path) {
 
 /* Ends the current line at its first '\n' or '\r' (or keeps its NUL) and returns the address after
  * that character. A line that starts with '[' selects the record: none for "[ALL]", otherwise the
- * record whose stage name in lbl_804C4A18 equals the text between the '[' and the first ']' (none
- * when no name matches). Any other line that does not start with '#' calls the handler of the
+ * record whose stage name in the stage table equals the text between the '[' and the first ']'
+ * (none when no name matches). Any other line that does not start with '#' calls the handler of the
  * first key whose name it contains. */
 char *TGameDefaultParam::fn_801DFFB4() {
     char *p;
@@ -179,13 +179,7 @@ char *TGameDefaultParam::fn_801DFFB4() {
             }
 
             for (int i = 0; i < 0x3B; i++) {
-                /* Matching workaround: a call of fn_800B74B4 whose result is unused and an
-                 * indexing of the table stand for a lookup through the object
-                 * (fn_800B74B4()->record(i), inferred), as in folderStoryRoute's fn_800BB3B4; the
-                 * original tests the record's address for null. Revisit when UnkObject_800B74B4
-                 * is defined. */
-                fn_800B74B4();
-                const UnkRecord_80176C3C *record = &lbl_804C4A18[i];
+                const UnkRecord_80176C3C *record = UnkObject_800B74B4::Instance()->GetRecord(i);
 
                 if (record != 0 && strcmp(field_0x2E04 + 1, record->field_0x4) == 0) {
                     field_0x2C50 = i;
@@ -566,9 +560,9 @@ void TGameDefaultParam::fn_801DF1E8(TGameDefaultParam *param) {
     }
 }
 
-/* Reads two numbers into the words at 0x8 and 0xC of an entry of fn_8006D6A8's mission table,
- * when it has the entry. The mission id is the selected stage record's field_0x40 in lbl_804C4A18
- * when id is 0x1A, otherwise the one that fn_80176BE4 returns for level (0 to 2) of that record. */
+/* Reads two numbers into the words at 0x8 and 0xC of an entry of UnkManager_8006D6A8's mission
+ * table, when it has the entry. The mission id is the selected stage record's field_0x40 when id is
+ * 0x1A, otherwise the one that GetMission returns for level (0 to 2) of that record. */
 void TGameDefaultParam::fn_801DF0D0(int level, int id) {
     int values[2];
 
@@ -577,19 +571,11 @@ void TGameDefaultParam::fn_801DF0D0(int level, int id) {
         const UnkRecord_8016C508 *entry;
 
         if (id != 0x1A) {
-            mission = fn_80176BE4(fn_800B74B4(), field_0x2C50, level);
-            entry = fn_8006D6A8()->field_0x30.fn_8016C3D8(mission);
+            mission = UnkObject_800B74B4::Instance()->GetMission(field_0x2C50, level);
+            entry = UnkManager_8006D6A8::Instance()->field_0x30.fn_8016C3D8(mission);
         } else {
-            /* Matching workaround: as in fn_801DFFB4, an unused call of fn_800B74B4 and an
-             * indexing of the table stand for a lookup through the object (inferred). Revisit
-             * when UnkObject_800B74B4 is defined. */
-            int stage = field_0x2C50;
-
-            fn_800B74B4();
-            const UnkRecord_80176C3C *stageRecord = &lbl_804C4A18[stage];
-
-            mission = stageRecord->field_0x40;
-            entry = fn_8006D6A8()->field_0x30.fn_8016C3D8(mission);
+            mission = UnkObject_800B74B4::Instance()->GetRecord(field_0x2C50)->field_0x40;
+            entry = UnkManager_8006D6A8::Instance()->field_0x30.fn_8016C3D8(mission);
         }
 
         if (entry != 0) {
@@ -597,7 +583,7 @@ void TGameDefaultParam::fn_801DF0D0(int level, int id) {
 
             record.field_0x8 = values[0];
             record.field_0xC = values[1];
-            fn_8006D6A8()->field_0x30.fn_8016C2AC(mission, record);
+            UnkManager_8006D6A8::Instance()->field_0x30.fn_8016C2AC(mission, record);
         }
     }
 }

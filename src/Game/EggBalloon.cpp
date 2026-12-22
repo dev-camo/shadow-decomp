@@ -31,6 +31,8 @@
 #include "Game/fn_8012773C.h"
 #include "Game/fn_80209B58.h"
 #include "Game/fn_8040_vector_types.h"
+#include "Game/UnkManager_80074194.h"
+#include "Game/UnkTaskManager_8001C4F8.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/weak_ptr.hpp"
@@ -176,9 +178,9 @@ void SetEggBalloon::Update(float dt) {
             SetStage(0);
             m_state = STATE_STAGE1;
 
-            int voice = fn_801FAAC4(fn_8006D6A8()->field_0x20);
+            int voice = fn_801FAAC4(UnkManager_8006D6A8::Instance()->field_0x20);
             if (voice != -1) {
-                fn_801FAF00(fn_80109D64(), 0x430, voice, 0, 0);
+                fn_801FAF00(UnkManager_80109D64::Instance(), 0x430, voice, 0, 0);
             }
         }
         break;
@@ -188,9 +190,9 @@ void SetEggBalloon::Update(float dt) {
             SetStage(1);
             m_state = STATE_STAGE2;
 
-            int voice = fn_801FAAC4(fn_8006D6A8()->field_0x20);
+            int voice = fn_801FAAC4(UnkManager_8006D6A8::Instance()->field_0x20);
             if (voice != -1) {
-                fn_801FAF00(fn_80109D64(), 0x431, voice, 0, 0);
+                fn_801FAF00(UnkManager_80109D64::Instance(), 0x431, voice, 0, 0);
             }
         }
         break;
@@ -200,9 +202,9 @@ void SetEggBalloon::Update(float dt) {
             SetStage(2);
             m_state = STATE_STAGE3;
 
-            int voice = fn_801FAAC4(fn_8006D6A8()->field_0x20);
+            int voice = fn_801FAAC4(UnkManager_8006D6A8::Instance()->field_0x20);
             if (voice != -1) {
-                fn_801FAF00(fn_80109D64(), 0x432, voice, 0, 0);
+                fn_801FAF00(UnkManager_80109D64::Instance(), 0x432, voice, 0, 0);
             }
         }
         break;
@@ -467,7 +469,8 @@ void SetEggBalloon::Aim() {
 
 void SetEggBalloon::AimAt(int first, int last) {
     Fn8040Vector3 target(0.0f, 0.0f, 0.0f);
-    boost::weak_ptr<CharInfo> nearest = fn_800A8A7C(fn_80074194(), &m_charInfo->m_position);
+    boost::weak_ptr<CharInfo> nearest =
+        fn_800A8A7C(UnkManager_80074194::Instance(), &m_charInfo->m_position);
 
     if (!nearest.expired()) {
         boost::shared_ptr<CharInfo> character = nearest.lock();
@@ -651,7 +654,7 @@ float SetEggBalloon::Drop() {
         params.field_0xC = direction;
         params.field_0x18 = 5.0f;
         params.field_0x20 = false;
-        fn_80209B58(fn_801EB304(fn_8001C4F8(), 11), 0, &params);
+        fn_80209B58(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), 0, &params);
     }
 
     return m_shotInterval <= 0.0f ? 2.0f : m_shotInterval;
@@ -706,7 +709,7 @@ extern "C" void fn_8014565C(void) {
     boost::shared_ptr<PathObject> object =
         boost::shared_ptr<PathObject>(new EggBalloon::SetEggBalloon());
 
-    Task *parent = fn_801EB304(fn_8001C4F8(), 6);
+    Task *parent = UnkTaskManager_8001C4F8::Instance()->GetLayer(6);
 
     s_controller = new EggBalloonController::Controller(parent, object);
 }

@@ -656,13 +656,13 @@ void Phase::phaseImpl::fn_803413D0() {
     }
 }
 
-/* Builds the lines from the route in the save data (UnkObject_801E5614 at 0x30 of fn_800BB74C's
- * object, n = its field_0x0): the lines of the final stage field_0x4[n], then one line for the
- * stage field_0x4[n - 2] when n >= 2 and three for the stage field_0x4[n - 1] when n >= 1 (shorter
- * routes have fewer previous stages). A stage that is not fixed takes
- * its lines from the entry that the following stages select (field_0x68 + 2 when the stage after it
- * is the fixed final stage). Then sets the scroll speed so that the lines take the sum of their
- * durations (plus 0.5 s each) to scroll their total spacing plus 280.
+/* Builds the lines from the route in the save data (UnkObject_801E5614 at 0x30 of
+ * UnkObject_800BB74C, n = its field_0x0): the lines of the final stage field_0x4[n], then one line
+ * for the stage field_0x4[n - 2] when n >= 2 and three for the stage field_0x4[n - 1] when n >= 1
+ * (shorter routes have fewer previous stages). A stage that is not fixed takes its lines from the
+ * entry that the following stages select (field_0x68 + 2 when the stage after it is the fixed final
+ * stage). Then sets the scroll speed so that the lines take the sum of their durations (plus 0.5 s
+ * each) to scroll their total spacing plus 280.
  *
  * Unchecked contract: n must be 0 to 23 (field_0x4 has 24 entries), and field_0x4[n] must be 6 to
  * 43 (it indexes both tables) but not 27: that row has no lines, so no node is added before the
@@ -671,7 +671,7 @@ void Phase::phaseImpl::fn_803413D0() {
  * (that text id indexes s_lineVoices far before its start); for the field_0x68 + 2 case this needs
  * field_0x68 0 to 5. */
 void Phase::phaseImpl::fn_80340EFC() {
-    UnkObject_800BB74C *save = fn_800BB74C();
+    UnkObject_800BB74C *save = UnkObject_800BB74C::Instance();
     int language = 0;
     if (lbl_8057D6A0.field_0x58.field_0x4 != 0) {
         language = 1;

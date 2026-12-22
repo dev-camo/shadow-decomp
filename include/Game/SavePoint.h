@@ -68,16 +68,16 @@ class SavePoint : public Gadget {
      * model's fn_80161308 without checking the model pointer (name inferred). */
     void OnSelect(SavePointSelect::Args &args);
     /* The SavePointSelectTask's second callback: stores state 2, passes false to fn_80203970 for
-     * the record at 0xA8 of lbl_8057D6A0 unless the word at 0x8 of the manager of fn_80074470 is
-     * 6, and stores 1 in the word at 0x30 of the object of fn_800BADE8; the argument is not used
-     * (name inferred). */
+     * the record at 0xA8 of lbl_8057D6A0 unless the word at 0x8 of UnkManager_80074470 is 6, and
+     * stores 1 in the word at 0x30 of the object of fn_800BADE8; the argument is not used (name
+     * inferred). */
     void OnCancel(SavePointSelect::Args &args);
     /* The character info's command handler: a command with id 0xD sets flag 0 when the gadget is
      * in state 2; nothing else happens (name inferred). */
     void OnCommand(CharCommand &command);
     /* Whether a save may start: false while the byte at 0x84 of lbl_8057D6A0 is set, when
-     * fn_8020261C is false for the singleton UnkManager_80117578, or when the word at 0x8 of the
-     * manager of fn_80074470 is 6; otherwise whether fn_802E5810 is true for the singleton
+     * fn_8020261C is false for the singleton UnkManager_80117578, or when the word at 0x8 of
+     * UnkManager_80074470 is 6; otherwise whether fn_802E5810 is true for the singleton
      * UnkManager_80117514, tested in that order (name inferred). */
     bool CanSave();
 

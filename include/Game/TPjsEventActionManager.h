@@ -1,6 +1,7 @@
 #ifndef GAME_TPJSEVENTACTIONMANAGER_H
 #define GAME_TPJSEVENTACTIONMANAGER_H
 
+#include "Game/Singleton.h"
 #include "Game/Task.h"
 #include "Game/UnkSnnLoader_8022873C.h"
 #include "Game/PjsEventCen.h"
@@ -306,9 +307,10 @@ extern TPjsEventActionScene *lbl_805EF2AC[2];
 extern bool lbl_805EF2B5;
 extern bool lbl_805EF2BC;
 
-/* The object that fn_801723E0 returns (placeholder name; USA 0x80580208 in .bss). Its size is
- * unknown. */
-class UnkObject_801723E0 {
+/* The object that holds the running event (placeholder name after its accessor, USA (GUPE8P)
+ * 0x801723E0; the class has no RTTI). It is 0xC to 0x10 bytes: the static object at 0x80580208 is
+ * followed by another file's .bss at 0x80580218. */
+class UnkObject_801723E0 : public Sonicteam::System::Singleton<UnkObject_801723E0> {
   public:
     /* fn_8017430C stores the manager it creates here. */
     /* 0x00 */ TPjsEventActionManager *field_0x0;
@@ -319,12 +321,6 @@ class UnkObject_801723E0 {
 };
 /* Checks only the mapped prefix, not the object's size. */
 CHECK_SIZEOF(UnkObject_801723E0, 0xC);
-
-/* The object fn_801723E0 returns and the pointer it caches (placeholder names; USA 0x80580208
- * in .bss and 0x805EF294 in .sbss). They lie in the scene file's data, while fn_801723E0 itself is
- * in the second actor table's file. */
-extern UnkObject_801723E0 lbl_80580208;
-extern UnkObject_801723E0 *lbl_805EF294;
 
 /* Set while the event's frame value is being reset (meaning unknown; placeholder name; USA
  * 0x805EF2B4 in .sbss, defined in Game/fn_80172560.cpp). */
@@ -340,16 +336,13 @@ inline TPjsEventActionManager *GetEventActionManager(UnkObject_801723E0 *obj) {
 }
 
 extern "C" {
-/* Returns the address of the object at USA 0x80580208, which it stores in a static pointer on the
- * first call (behaviour inferred from its body). */
-UnkObject_801723E0 *fn_801723E0(void);
 /* Formats a debug message and discards it (Game/TPjsEventActionManager.cpp). */
 void fn_80174250(UnkObject_801723E0 *obj, const char *format, ...);
 /* Allocates and starts a TPjsEventActionManager for eventId on obj->field_0x4 when non-null,
  * storing the created manager in obj->field_0x0 (USA 0x8017430C; requires obj to be non-null). */
 void fn_8017430C(UnkObject_801723E0 *obj, int eventId);
-/* Does nothing (USA 0x801743B8; empty body; the parameter follows the StageManager teardown,
- * which passes fn_801723E0's result). */
+/* Does nothing (USA 0x801743B8; empty body; the parameter follows the StageManager teardown, which
+ * passes UnkObject_801723E0's instance). */
 void fn_801743B8(UnkObject_801723E0 *obj);
 /* Creates a TPjsEventFolder under task layer 3 and keeps it at 0x4 of obj (USA 0x801743BC;
  * see Game/TPjsEventFolder.h). */

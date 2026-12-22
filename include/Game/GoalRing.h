@@ -17,9 +17,9 @@ namespace GoalRing {
  * the namespace GoalRing, that shows the GOALRING.BIN model with a sound and two effects at the
  * owner's position. Its parameter "color" selects the model entry (fn_80162A68; inferred) and,
  * through a table of effect ids, a colour effect; colour 7 has no colour effect. When the model's
- * collision callback reports a character, it passes the manager of fn_8006D6A8 to fn_8016DA34,
- * calls the model's fn_801612E0, stops the sound and, unless the colour is 7, sets the byte at 0xC1
- * of lbl_8057D6A0 to 1 (behaviour inferred). Method and member names are inferred. */
+ * collision callback reports a character, it passes UnkManager_8006D6A8 to fn_8016DA34, calls the
+ * model's fn_801612E0, stops the sound and, unless the colour is 7, sets the byte at 0xC1 of
+ * lbl_8057D6A0 to 1 (behaviour inferred). Method and member names are inferred. */
 class GoalRing : public Gadget {
   public:
     GoalRing(Task *parent, UnkGadgetOwner_800C9CD0 *owner);

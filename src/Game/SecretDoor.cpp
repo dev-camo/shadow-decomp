@@ -10,6 +10,8 @@
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8011BE9C.h"
 #include "Game/fn_8040_vector_types.h"
+#include "Game/UnkManager_80074194.h"
+#include "Game/UnkTaskManager_8001C4F8.h"
 #include "rw/rpworld.h"
 #include "rw/rwcore.h"
 
@@ -126,7 +128,7 @@ void SecretDoor::UpdateBody(float dt) {
     switch (m_state) {
     case STATE_START:
         m_state = STATE_WAIT_KEYS;
-        m_character = fn_800A8B74(fn_80074194(), lbl_805EE588);
+        m_character = fn_800A8B74(UnkManager_80074194::Instance(), lbl_805EE588);
 
         /* When the owner has all of the bits 0x400000 (fn_800C9E80), the door removes up to
          * KEY_COUNT lock parts without effects and opens at once, without setting the owner
@@ -262,7 +264,7 @@ extern "C" void fn_8011B62C(void) {
 extern "C" void fn_8011B628(void) {}
 
 void SecretDoor::SecretDoor::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    Task *parent = fn_801EB304(fn_8001C4F8(), 11);
+    Task *parent = UnkTaskManager_8001C4F8::Instance()->GetLayer(11);
 
     new SecretDoor(parent, owner);
 }

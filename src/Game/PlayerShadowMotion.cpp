@@ -435,9 +435,9 @@ void ShadowMotion::fn_800B44B4() {
         manager->GetData(field_0x7EC.field_0x0.field_0x0, field_0x7EC.field_0x0.field_0x4));
     if (clump != 0) {
         clump = fn_80457090(clump);
-        UnkManager_8003A840 *worlds = fn_8003A840();
+        UnkManager_8003A840 *worlds = UnkManager_8003A840::Instance();
         int index = fn_80169350(fn_80169364(clump));
-        SetClumpWorld(fn_800593D0(worlds, index), clump);
+        SetClumpWorld(worlds->GetWorld(index), clump);
         fn_80038198(clump, fn_800AA584());
     }
     /* The motion pack's resource value is the id of its bone data. */

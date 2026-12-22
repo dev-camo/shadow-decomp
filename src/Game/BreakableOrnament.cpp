@@ -21,6 +21,7 @@
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_804157E8_motion_control.h"
 #include "Game/fn_8040_vector_types.h"
+#include "Game/UnkTaskManager_8001C4F8.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/weak_ptr.hpp"
@@ -104,7 +105,7 @@ void BreakableOrnament::UpdateBody(float dt) {
         s32 comId;
 
         fn_800C9E50(m_owner, &comId);
-        if (fn_8016904C(fn_800CB69C(), comId) == 1) {
+        if (fn_8016904C(UnkManager_800CB69C::Instance(), comId) == 1) {
             if (!m_model->fn_801626F4()) {
                 m_model->fn_80162790();
                 if (m_target.get() != 0) {
@@ -466,7 +467,7 @@ extern "C" void fn_800E3FDC(void) {
 extern "C" void fn_800E3FD8(void) {}
 
 extern "C" void fn_800E3F78(UnkGadgetOwner_800C9CD0 *owner) {
-    Task *parent = fn_801EB304(fn_8001C4F8(), 11);
+    Task *parent = UnkTaskManager_8001C4F8::Instance()->GetLayer(11);
 
     new ArtWork::BreakableOrnament(parent, owner, "ARTISTGADGET.BIN");
 }
@@ -478,7 +479,7 @@ extern "C" void fn_800E3F4C(void) {
 extern "C" void fn_800E3F48(void) {}
 
 extern "C" void fn_800E3EE8(UnkGadgetOwner_800C9CD0 *owner) {
-    Task *parent = fn_801EB304(fn_8001C4F8(), 11);
+    Task *parent = UnkTaskManager_8001C4F8::Instance()->GetLayer(11);
 
     new ArtWork::BreakableOrnament(parent, owner, "ARTGADGETZONE.BIN");
 }

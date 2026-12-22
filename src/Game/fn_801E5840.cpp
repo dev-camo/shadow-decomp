@@ -19,7 +19,7 @@
 #include "Game/DeltaMorphAnimManagerTask.h"
 #include "Game/EffectManagerPJS.h"
 #include "Game/FrameEffectPool.h"
-#include "Game/GetTaskGroup.h"
+#include "Game/UnkTaskGroup_801D0A78.h"
 #include "Game/LightColli.h"
 /* Matching workaround: ElecPanel.h follows LightColli.h because the compiler emits the container
  * functions in the order the container types are first declared, and the original places the
@@ -102,6 +102,12 @@
 #include "Game/fn_801A1FA0.h"
 #include "Game/fn_801B982C.h"
 #include "Game/fn_802C8308.h"
+#include "Game/NpcManage.h"
+#include "Game/UnkManager_8006D6A8.h"
+#include "Game/UnkManager_80074194.h"
+#include "Game/UnkManager_80109D64.h"
+#include "Game/UnkManager_80178678.h"
+#include "Game/UnkTaskManager_8001C4F8.h"
 #include "boost/shared_ptr.hpp"
 #include <dolphin/types.h>
 #include <map>
@@ -157,11 +163,11 @@ class UnkObject_8001C5C8 {
 CHECK_SIZEOF(UnkObject_8001C5C8, 0xC);
 
 extern "C" void fn_801E59C4(void) {
-    fn_80074194();
-    fn_8006F754();
+    UnkManager_80074194::Instance();
+    UnkManager_8006F754::Instance();
     UnkManagerSingleton_800522A8::Instance();
-    fn_8006D6A8();
-    fn_800C9B84();
+    UnkManager_8006D6A8::Instance();
+    UnkOwnerManager_800C9B84::Instance();
     UnkResourceManager_800122D4::Instance();
     UnkPtrListPoolSingleton_80028B30::Instance();
     UnkAttackListPoolSingleton::Instance();
@@ -169,12 +175,12 @@ extern "C" void fn_801E59C4(void) {
     SonicteamUSA::System::Collision::UnkResultPool::Instance();
     UnkResultListPool::Instance();
     RangeTrianglePool::Instance();
-    fn_80109D64();
+    UnkManager_80109D64::Instance();
     Singleton<UnkManager_80117578, CreateStatic<UnkManager_80117578> >::Instance();
     UnkObject_801E68A4::Instance();
-    Singleton<UnkObject_80208D4C, CreateStatic<UnkObject_80208D4C> >::Instance();
+    UnkObject_80208D4C::Instance();
     UnkManagerSingleton_80170D8C::Instance();
-    fn_8016A4C8();
+    UnkFogData_8016A4C8::Instance();
     UnkCarResources::Instance();
     UnkRenderManagerSingleton_800289B0::Instance();
     Singleton<UnkLightColliManager_801EEA70,
@@ -191,17 +197,17 @@ extern "C" void fn_801E59C4(void) {
     UnkLockSingleton::Instance();
     UnkObjectSingleton_80014534::Instance();
     UnkManagerSingleton_80044254::Instance();
-    fn_800371D8();
+    UnkFileManager_800371D8::Instance();
     UnkHandleListPoolSingleton_80045AD0::Instance();
     UnkHandleTableSingleton_80045A00::Instance();
     UnkManagerSingleton_80014B90::Instance();
-    fn_8003A840();
+    UnkManager_8003A840::Instance();
     TOneFileAsyncManagerSingleton::Instance();
     Singleton<UnkObject_801E6488, CreateStatic<UnkObject_801E6488> >::Instance();
     UnkManager_80009548::Instance();
-    fn_8000DCC0();
+    UnkSingleton_8000DCC0::Instance();
     UnkVertexFormatsSingleton_800144C8::Instance();
-    fn_80170234();
+    UnkMotionSystem_800151EC::Instance();
     TCsdSystem::Instance();
     Singleton<UnkPackList_801702E4, CreateStatic<UnkPackList_801702E4> >::Instance();
     Singleton<UnkObject_8025BEEC, CreateStatic<UnkObject_8025BEEC> >::Instance();
@@ -215,17 +221,17 @@ extern "C" void fn_801E59C4(void) {
     Singleton<UnkObject_801DDE9C, CreateStatic<UnkObject_801DDE9C> >::Instance();
     UnkRegistry_801DE414Singleton::Instance();
     Singleton<UnkFileIndex_801E2878, CreateStatic<UnkFileIndex_801E2878> >::Instance();
-    fn_800CBAA4();
+    TGameDefaultParam::Instance();
     UnkObjectSingleton_80051734::Instance();
     Singleton<UnkObject_801E29CC, CreateStatic<UnkObject_801E29CC> >::Instance();
-    fn_80109D64();
+    UnkManager_80109D64::Instance();
     Singleton<UnkBuildDate_801E4700, CreateStatic<UnkBuildDate_801E4700> >::Instance();
-    fn_80046178();
-    fn_800BB74C();
+    UnkLayerManager_80046178::Instance();
+    UnkObject_800BB74C::Instance();
     Singleton<UnkObject_801E59B8, CreateStatic<UnkObject_801E59B8> >::Instance();
     UnkTargetManagerSingleton_80060058::Instance();
-    fn_8001C4F8();
-    fn_8010A458();
+    UnkTaskManager_8001C4F8::Instance();
+    UnkRegistry_8010A458::Instance();
     Singleton<UnkObject_802B585C, CreateStatic<UnkObject_802B585C> >::Instance();
     Singleton<UnkObject_802B7534, CreateStatic<UnkObject_802B7534> >::Instance();
     Singleton<UnkObject_802BF214, CreateStatic<UnkObject_802BF214> >::Instance();
@@ -234,7 +240,7 @@ extern "C" void fn_801E59C4(void) {
     Singleton<UnkObject_801E5C8C, CreateStatic<UnkObject_801E5C8C> >::Instance();
     Singleton<UnkSoundList_801D3CC8, CreateStatic<UnkSoundList_801D3CC8> >::Instance();
     UnkSoundManagerSingleton_80053164::Instance();
-    GetTaskGroup();
+    UnkTaskGroup_801D0A78::Instance();
     UnkFollowerManagerSingleton_80099954::Instance();
     Singleton<UnkObject_800C18AC, CreateStatic<UnkObject_800C18AC> >::Instance();
     WorldSingleton::Instance();
@@ -242,27 +248,27 @@ extern "C" void fn_801E59C4(void) {
               CreateStatic<Effect::PJS::EffectManagerPJS> >::Instance();
     Singleton<Unk801A2AF4, CreateStatic<Unk801A2AF4> >::Instance();
     Singleton<UnkManager_80117578, CreateStatic<UnkManager_80117578> >::Instance();
-    Singleton<UnkObject_80208D4C, CreateStatic<UnkObject_80208D4C> >::Instance();
+    UnkObject_80208D4C::Instance();
     Singleton<UnkObject_800A26E0, CreateStatic<UnkObject_800A26E0> >::Instance();
     Singleton<UnkObject_802E4908, CreateStatic<UnkObject_802E4908> >::Instance();
     Singleton<UnkManager_80117514, CreateStatic<UnkManager_80117514> >::Instance();
-    fn_800C9B84();
-    fn_80074470();
-    fn_800B74B4();
-    fn_80079808();
-    fn_80178678();
-    fn_801723E0();
+    UnkOwnerManager_800C9B84::Instance();
+    UnkManager_80074470::Instance();
+    UnkObject_800B74B4::Instance();
+    UnkManager_80079808::Instance();
+    UnkManager_80178678::Instance();
+    UnkObject_801723E0::Instance();
     Singleton<UnkManager_801D3140, CreateStatic<UnkManager_801D3140> >::Instance();
     Singleton<UnkPackList_801702E4, CreateStatic<UnkPackList_801702E4> >::Instance();
     Singleton<UnkFrameEffectPool_803284B4, CreateStatic<UnkFrameEffectPool_803284B4> >::Instance();
     UnkManagerSingleton_80170D8C::Instance();
     UnkItemDisplaySingleton_8009B6A0::Instance();
-    fn_8016A4C8();
+    UnkFogData_8016A4C8::Instance();
     SwitchCounterSingleton::Instance();
     Singleton<UnkLightColliManager_801EEA70,
               CreateStatic<UnkLightColliManager_801EEA70> >::Instance();
     Singleton<UnkObject_8025BEEC, CreateStatic<UnkObject_8025BEEC> >::Instance();
-    fn_8006D6A8();
+    UnkManager_8006D6A8::Instance();
     Singleton<UnkObject_802BE4C0, CreateStatic<UnkObject_802BE4C0> >::Instance();
     UnkCarResources::Instance();
     UnkManagerSingleton_800522A8::Instance();

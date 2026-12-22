@@ -5,6 +5,7 @@
 #include "Game/Diablon.h"
 #include "Game/LamborghiniCamera.h"
 #include "Game/Task.h"
+#include "Game/UnkTaskManager_8001C4F8.h"
 
 namespace {
 
@@ -65,7 +66,7 @@ CHECK_SIZEOF(CameraControl, 0x30);
 namespace {
 
 UpdateTask::UpdateTask(UpdateTask **owner, Boss::Camera::Lamborghini *camera)
-    : Task(fn_801EB304(fn_8001C4F8(), 15)), m_owner(owner), m_camera(camera) {
+    : Task(UnkTaskManager_8001C4F8::Instance()->GetLayer(15)), m_owner(owner), m_camera(camera) {
     m_name = "LamborghiniUpdate";
     if (m_owner != 0) {
         *m_owner = this;

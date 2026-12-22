@@ -1,18 +1,16 @@
 #ifndef GAME_UNKOBJECT_800B74B4_H
 #define GAME_UNKOBJECT_800B74B4_H
 
+#include "Game/Singleton.h"
 #include <dolphin/types.h>
 #include "layout_check.h"
 
-/* The object that fn_800B74B4 returns (placeholder name; the original class is unknown). */
-class UnkObject_800B74B4;
-
-/* One of the 0x3B records of 0x50 bytes in the constant table that fn_80176C3C searches (at
- * 0x804C4A18 in the USA release; placeholder name, the original type is unknown). Field types
+/* One of the 0x3B records of 0x50 bytes in the stage table (UnkObject_800B74B4::s_records;
+ * placeholder name, the original type is unknown). Field types
  * come from the table's initializers and callers; meanings beyond field_0x0, field_0x4 and the
  * documented flag/entry uses are not established. */
 struct UnkRecord_80176C3C {
-    /* 0x00 */ s32 field_0x0; /* the number fn_80176C3C looks for */
+    /* 0x00 */ s32 field_0x0; /* the number FindRecord looks for */
     /* 0x04 */ const char *field_0x4;
     /* TGiPause loads the pause project "CsdFiles/pause/pauseBoss" when the record of
      * lbl_8057D6A0.field_0xA8.field_0x0 has bit 0x10 or bit 0x4 set; TStageInitalizeTask tests
@@ -70,24 +68,30 @@ bool fn_80286E88(void);
 }
 bool fn_80286E90();
 
-/* The table of the 0x3B records (placeholder name; 0x804C4A18 in the USA release). */
-extern const UnkRecord_80176C3C lbl_804C4A18[0x3B];
+/* The class through which the stage table is read (placeholder name after its accessor, USA
+ * (GUPE8P) 0x800B74B4; it has no RTTI). It is empty by inference: the accessor constructs nothing
+ * and no function reads the object. The names of the methods are inferred from their bodies, which
+ * are in Game/fn_80176BE4.cpp with the table. */
+class UnkObject_800B74B4 : public Sonicteam::System::Singleton<UnkObject_800B74B4> {
+  public:
+    /* The record at index, which is not checked. Inferred inline function: its callers read the
+     * index, call Instance and take the record's address without using the object, and several of
+     * them then compare that address with null. */
+    const UnkRecord_80176C3C *GetRecord(int index) {
+        return &s_records[index];
+    }
+    /* The record whose field_0x0 is number, or null when there is none; -1 stands for
+     * lbl_8057D6A0.field_0xA8.field_0x0 (0x80176C3C). */
+    const UnkRecord_80176C3C *FindRecord(int number);
+    /* The index (0 to 0x3A) of the record whose field_0x0 is number, or -1 when there is none
+     * (0x80176C04). */
+    int FindIndex(int number);
+    /* field_0x1C[entry][1] of the record at index; neither is checked (0x80176BE4). */
+    s32 GetMission(int index, int entry);
 
-/* The names, the parameter types and the const qualifiers are not known (inferred); the behaviour
- * comes from the bodies. */
-extern "C" {
-/* Returns the object, setting a static pointer to the 4-byte static object (at 0x805EE5F8 in the
- * USA release) on the first call. */
-UnkObject_800B74B4 *fn_800B74B4(void);
-/* Returns field_0x1C[subIndex][1] of lbl_804C4A18[recordIndex]. The body does not read object
- * or bounds-check either index. */
-s32 fn_80176BE4(UnkObject_800B74B4 *object, int recordIndex, int subIndex);
-/* Returns the index (0 to 0x3A) of the table's record whose field_0x0 is number, or -1 when there
- * is none. The body does not read object. */
-int fn_80176C04(UnkObject_800B74B4 *object, int number);
-/* Returns the table's record whose field_0x0 is number, or null when there is none; -1 stands for
- * lbl_8057D6A0.field_0xA8.field_0x0. The body does not read object. */
-const UnkRecord_80176C3C *fn_80176C3C(UnkObject_800B74B4 *object, int number);
-}
+    /* The table, at 0x804C4A18 in the USA release (name inferred). */
+    static const UnkRecord_80176C3C s_records[0x3B];
+};
+CHECK_SIZEOF(UnkObject_800B74B4, 0x1);
 
 #endif

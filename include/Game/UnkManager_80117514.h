@@ -53,9 +53,9 @@ void fn_802E5958(UnkManager_80117514 *manager);
 /* Assigns message to manager->field_0x0->m_message via boost::weak_ptr::operator=() (USA
  * 0x802E597C; requires manager and manager->field_0x0 to be non-null). */
 void fn_802E597C(UnkManager_80117514 *manager, const boost::weak_ptr<TMessageDisp> &message);
-/* Creates SaveCycle::MessageDrawTask under level 16 of fn_80046178() and stores it in
- * manager->field_0x0->field_0x28 when that pointer is null (USA 0x802E59A0; requires manager and
- * manager->field_0x0 to be non-null). */
+/* Creates SaveCycle::MessageDrawTask under level 16 of UnkLayerManager_80046178::Instance() and
+ * stores it in manager->field_0x0->field_0x28 when that pointer is null (USA 0x802E59A0; requires
+ * manager and manager->field_0x0 to be non-null). */
 void fn_802E59A0(UnkManager_80117514 *manager);
 }
 

@@ -2,6 +2,7 @@
 #define GAME_UNKOBJECT_800BB74C_H
 
 #include <dolphin/types.h>
+#include "Game/Singleton.h"
 #include "Game/UnkGameTime_801E45A4.h"
 #include "layout_check.h"
 
@@ -111,19 +112,19 @@ struct UnkObject_801E5614 {
      * remaining ones 0xFFFFFFC0 when the scene has that node (meaning unknown).
      * UnkObject_800BB74C::fn_801E51E4 stores 5 in the first word of an object that it clears. */
     /* 0x0004 */ s32 field_0x4[0x18];
-    /* fn_80204D00 stores the word at 0x20 of entry 0 of fn_80079808's manager here (0x80204E40),
-     * in the branch where it also extends field_0x4: the word at 0xCC of lbl_8057D6A0 is 1 and
-     * bit 0x10 of the word at 0x8 of the current stage record is clear (meaning unknown). */
+    /* fn_80204D00 stores the word at 0x20 of entry 0 of UnkManager_80079808 here (0x80204E40), in
+     * the branch where it also extends field_0x4: the word at 0xCC of lbl_8057D6A0 is 1 and bit
+     * 0x10 of the word at 0x8 of the current stage record is clear (meaning unknown). */
     /* 0x0064 */ s32 field_0x64;
-    /* In the same branch, fn_80204D00 stores the word at 0x10 of fn_80074470's manager here when
-     * the byte at 0xB1 of lbl_8057D6A0 is clear (0x80204DE0; meaning unknown). fn_801E5040
-     * compares it with 3 and 5 for record number 0x27. */
+    /* In the same branch, fn_80204D00 stores the word at 0x10 of UnkManager_80074470 here when the
+     * byte at 0xB1 of lbl_8057D6A0 is clear (0x80204DE0; meaning unknown). fn_801E5040 compares it
+     * with 3 and 5 for record number 0x27. */
     /* 0x0068 */ s32 field_0x68;
     /* fn_80204D00 adds 1 to it when the byte at 0x125 of lbl_8057D6A0 is set (0x80204E60; meaning
      * unknown). */
     /* 0x006C */ s32 field_0x6C;
     /* fn_80204D00 (0x80204E74) and TPauseManager's fn_801E3120 (answer 2 of fn_802E58B4) and
-     * fn_801E333C (pause text entry 2) store the word at 0x20 of entry 0 of fn_80079808's manager
+     * fn_801E333C (pause text entry 2) store the word at 0x20 of entry 0 of UnkManager_80079808
      * here when the byte at 0x125 of lbl_8057D6A0 is set (meaning unknown). */
     /* 0x0070 */ s32 field_0x70;
     /* 0x0074 */ UnkFlags_800BBDD8 field_0x74;
@@ -190,9 +191,9 @@ struct UnkObject_801E55E0 {
 };
 CHECK_SIZEOF(UnkObject_801E55E0, 0x1F5C);
 
-/* The 0x3EB8-byte static object (at 0x80576958 in the USA release) that fn_800BB74C constructs and
- * caches on first use (placeholder name; the original class is unknown). */
-class UnkObject_800BB74C {
+/* The save data (placeholder name after its accessor, USA (GUPE8P) 0x800BB74C; the class has no
+ * RTTI). */
+class UnkObject_800BB74C : public Sonicteam::System::Singleton<UnkObject_800BB74C> {
   public:
     /* Constructs both halves and calls fn_801E51E4 with a null source (0x801E559C in the USA
      * release). */
@@ -211,12 +212,7 @@ class UnkObject_800BB74C {
 };
 CHECK_SIZEOF(UnkObject_800BB74C, 0x3EB8);
 
-/* The pointer that fn_800BB74C caches (placeholder name; 0x805EE014 in the USA release). */
-extern UnkObject_800BB74C *lbl_805EE014;
-
 extern "C" {
-/* Returns the object, constructing it on first use. */
-UnkObject_800BB74C *fn_800BB74C(void);
 /* For each of the 78 name and number pairs at USA 0x804D2470 whose name equals name, sets the bit
  * of the pair's number in field_0x0.field_0x30.field_0x16E4 of the object (the purpose and the
  * void return are inferred). The names in the table are BGM (.adx) and movie (.sfd) file names;
@@ -226,8 +222,8 @@ void fn_801E4F70(UnkObject_800BB74C *object, const char *name);
 /* The BGM file name of number index, or null when index is 55 or more or fn_801E4F70 has not set
  * the number's bit. */
 const char *fn_801E4FE0(UnkObject_800BB74C *object, u32 index);
-/* The number of BGM file names (55). object is not read; each caller passes fn_800BB74C()'s
- * object, as for fn_801E4F70 and fn_801E4FE0 (parameter inferred from the callers). */
+/* The number of BGM file names (55). object is not read; each caller passes UnkObject_800BB74C, as
+ * for fn_801E4F70 and fn_801E4FE0 (parameter inferred from the callers). */
 int fn_801E5038(UnkObject_800BB74C *object);
 /* The first of the 326 rows of the row table (USA 0x804D1690) whose seven entries all select, in
  * the seven tables at USA 0x8053D9B0, a record number that is among the object's used record

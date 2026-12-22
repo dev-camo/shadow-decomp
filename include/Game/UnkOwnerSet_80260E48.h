@@ -21,8 +21,8 @@ class UnkOwnerSet_80260E48 {
     ~UnkOwnerSet_80260E48();
 
     /* Populates m_owners from owner lists 1-255 with every owner matching kind (behaviour inferred
-     * from 0x80260D58). Requires fn_800C9B84() to return a live owner manager whose lists hold
-     * valid UnkGadgetOwner_800C9CD0 nodes. */
+     * from 0x80260D58). Requires UnkOwnerManager_800C9B84::Instance() to return a live owner
+     * manager whose lists hold valid UnkGadgetOwner_800C9CD0 nodes. */
     void CollectOwners(u16 kind);
     /* Removes the first entry matching owner; returns true when an entry was removed and m_owners
      * is empty afterwards, false otherwise (behaviour inferred from 0x80260C18). */

@@ -12,6 +12,7 @@
 #include "Game/UnkSoundManager_80053164.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_vector_types.h"
+#include "Game/UnkTaskManager_8001C4F8.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/weak_ptr.hpp"
@@ -114,7 +115,7 @@ void Cage::UpdateBody(float dt) {
 
     switch (m_state) {
     case 0:
-        if (fn_8016904C(fn_800CB69C(), m_comId) == 1) {
+        if (fn_8016904C(UnkManager_800CB69C::Instance(), m_comId) == 1) {
             m_state = 2;
 
             if (m_model.get() != 0) {
@@ -217,7 +218,7 @@ void Cage::UpdateModelMatrix() {
 /* The original builds a context and calls fn_8015B70C separately in each branch (two stack
  * contexts, two calls); one shared context compiles 15 words shorter. */
 void Cage::OnCollision(ColliDetectArgs &args) {
-    if (fn_8016904C(fn_800CB69C(), m_comId) != 1) {
+    if (fn_8016904C(UnkManager_800CB69C::Instance(), m_comId) != 1) {
         UnkHitContext_800F22BC context;
 
         context.m_charInfo = m_charInfo;
@@ -257,7 +258,7 @@ extern "C" void fn_800F2228(void) {
 extern "C" void fn_800F2224(void) {}
 
 void Cage::Cage::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    Task *parent = fn_801EB304(fn_8001C4F8(), 11);
+    Task *parent = UnkTaskManager_8001C4F8::Instance()->GetLayer(11);
 
     new Cage(parent, owner);
 }

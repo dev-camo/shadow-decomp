@@ -14,6 +14,7 @@
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8000A950_near_zero.h"
 #include "Game/fn_8040_vector_types.h"
+#include "Game/UnkTaskManager_8001C4F8.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/weak_ptr.hpp"
@@ -37,7 +38,7 @@ DefenseShield::DefenseShield(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
 
     m_setState = dynamic_cast<DefenseShieldSetState *>(owner->m_adapterState);
 
-    if (fn_8016904C(fn_800CB69C(), m_comId) == 1 || m_setState->m_health < 0.0f ||
+    if (fn_8016904C(UnkManager_800CB69C::Instance(), m_comId) == 1 || m_setState->m_health < 0.0f ||
         fn_8000A950(m_setState->m_health)) {
         ChangeState(m_state, 3);
         m_object->ClearFlags(1);
@@ -57,11 +58,11 @@ extern "C" void fn_80223000(void) {
 extern "C" void fn_80222FFC(void) {}
 
 void DefenseShield::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    new DefenseShield(fn_801EB304(fn_8001C4F8(), 11), owner);
+    new DefenseShield(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), owner);
 }
 
 void DefenseShield::UpdateBody(float dt) {
-    if (m_state != 3 && fn_8016904C(fn_800CB69C(), m_comId) == 1) {
+    if (m_state != 3 && fn_8016904C(UnkManager_800CB69C::Instance(), m_comId) == 1) {
         m_flags.Set(1);
     }
 

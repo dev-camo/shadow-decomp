@@ -71,13 +71,13 @@ void folderPause::fn_800BA734(CProject *project) {
     }
 
     if (lbl_8057D6A0.field_0xCC.field_0x0 != 1 ||
-        (fn_80176C3C(fn_800B74B4(), -1)->field_0x8 & 0x10)) {
+        (UnkObject_800B74B4::Instance()->FindRecord(-1)->field_0x8 & 0x10)) {
         field_0x4 = false;
     } else {
         field_0x4 = true;
     }
 
-    const UnkRecord_80176C3C *record = fn_80176C3C(fn_800B74B4(), -1);
+    const UnkRecord_80176C3C *record = UnkObject_800B74B4::Instance()->FindRecord(-1);
 
     if (record != 0) {
         for (int i = 0; i < 3; i++) {
@@ -293,10 +293,10 @@ void folderPause::fn_800B9B2C() {
     switch (m_state) {
     case 2:
         if (!lbl_8057D6A0.field_0xCC.field_0x59) {
-            const UnkRecord_80176C3C *record = fn_80176C3C(fn_800B74B4(), -1);
+            const UnkRecord_80176C3C *record = UnkObject_800B74B4::Instance()->FindRecord(-1);
 
             if (record->field_0x1C[lbl_805EF9F4->field_0x34.field_0x0[0]][1] != -1) {
-                int number = fn_80176C3C(fn_800B74B4(), -1)->field_0x44;
+                int number = UnkObject_800B74B4::Instance()->FindRecord(-1)->field_0x44;
 
                 if (number > 0) {
                     boost::shared_ptr<TMessageDisp> data = fn_80177C80();

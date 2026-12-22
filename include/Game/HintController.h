@@ -20,7 +20,7 @@ class Npc;
  * HintController steps through its entries until one whose message id is -1. */
 struct UnkHintEntry_802F2F5C {
     /* 0x0 */ s32 messageId;
-    /* A negative value takes the branch from the word at 0x20 of fn_8006D6A8's manager. */
+    /* A negative value takes the branch from the word at 0x20 of UnkManager_8006D6A8. */
     /* 0x4 */ s32 branch;
     /* The time HintController waits before requesting the message, in the units of dt. */
     /* 0x8 */ float delay;
@@ -35,7 +35,7 @@ namespace HintController {
  * starts the entry's delay in state 1. In state 1 it counts the delay down by dt; when the
  * remaining time is 0 or less (not when it is NaN) it requests the entry's message through
  * fn_801FAF00 and returns to state 0. When the branch is negative it passes the branch 0, 1 or 2
- * equal to the word at 0x20 of fn_8006D6A8's manager; for any other value of that word it makes no
+ * equal to the word at 0x20 of UnkManager_8006D6A8; for any other value of that word it makes no
  * request but still returns to state 0. State 2 finishes the gadget (fn_8015A794 and Task flag
  * 0x01). Member names and the names of the non-virtual methods are inferred. */
 class HintController : public Gadget {

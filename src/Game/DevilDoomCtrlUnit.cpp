@@ -31,6 +31,8 @@
 #include "Game/fn_80411714_resource_groups.h"
 #include "Game/fn_804157E8_motion_control.h"
 #include "Game/fn_804157E8_motion_range.h"
+#include "Game/UnkManager_80074194.h"
+#include "Game/UnkManager_80109D64.h"
 #include "rw/rpworld.h"
 #include <cmath>
 
@@ -83,7 +85,7 @@ DevilDoomCtrlUnit_GetStatus::DevilDoomCtrlUnit_GetStatus(DevilDoomVarParam *para
     m_devilDoomParam->field_0x1D4 = Fn8040Vector3(0.0f, 0.0f, 0.0f);
     m_devilDoomParam->field_0x1E0 = Fn8040Vector3(0.0f, 0.0f, 0.0f);
 #endif
-    boost::weak_ptr<CharInfo> player = fn_800A8B74(fn_80074194(), lbl_805EE588);
+    boost::weak_ptr<CharInfo> player = fn_800A8B74(UnkManager_80074194::Instance(), lbl_805EE588);
     boost::shared_ptr<CharInfo> playerInfo = player.lock();
     if (playerInfo) {
         m_devilDoomParam->field_0x1E0 = playerInfo->m_position;
@@ -96,7 +98,7 @@ DevilDoomCtrlUnit_GetStatus::~DevilDoomCtrlUnit_GetStatus() {}
  * field_0xC of the parameters a second), the boss's distance and angles to it, its health and
  * an inverse of field_0x28 in four steps, and counts down four timers (behaviour inferred). */
 bool DevilDoomCtrlUnit_GetStatus::Update(float arg) {
-    boost::weak_ptr<CharInfo> player = fn_800A8B74(fn_80074194(), lbl_805EE588);
+    boost::weak_ptr<CharInfo> player = fn_800A8B74(UnkManager_80074194::Instance(), lbl_805EE588);
     boost::shared_ptr<CharInfo> playerInfo = player.lock();
     if (playerInfo) {
         m_devilDoomParam->field_0x1C8 = playerInfo->m_position;
@@ -197,7 +199,7 @@ void DevilDoomCtrlUnit_AttackCallbackEye::fn_8023357C(AttackCallbackParam &param
         m_devilDoomParam->field_0x24 = 0.0f;
     }
     float health = m_devilDoomParam->field_0x24;
-    UnkManager_80079808 *manager = fn_80079808();
+    UnkManager_80079808 *manager = UnkManager_80079808::Instance();
     fn_8016F0CC(&manager->field_0x70C, 0,
                 (float)m_devilDoomParam->m_params.field_0x8 * param.field_0x50);
 
@@ -947,10 +949,10 @@ void DevilDoomCtrlUnit_WingControl::fn_8023357C(AttackCallbackParam &param) {
             stMtnRequestBlendFrame(m_motions[side], 0, 70.0f);
             if (side == 0) {
                 fn_80417568(m_motions[0], m_devilDoomParam->field_0x44 + 22);
-                fn_801FAF00(fn_80109D64(), 0x1A6, 0, 0, 0);
+                fn_801FAF00(UnkManager_80109D64::Instance(), 0x1A6, 0, 0, 0);
             } else {
                 fn_80417568(m_motions[1], m_devilDoomParam->field_0x44 + 19);
-                fn_801FAF00(fn_80109D64(), 0x1A7, 0, 0, 0);
+                fn_801FAF00(UnkManager_80109D64::Instance(), 0x1A7, 0, 0, 0);
             }
             MotionRange range;
             fn_80415D40(m_motions[1 - side], 0, &range);
@@ -1080,7 +1082,8 @@ DevilDoomCtrlUnit_Cloud::DevilDoomCtrlUnit_Cloud(DevilDoomVarParam *param)
             continue;
         }
         m_clumps[i] = fn_80457090(source);
-        RpWorld *world = fn_800593D0(fn_8003A840(), fn_80169350(fn_80169364(m_clumps[i])));
+        RpWorld *world =
+            UnkManager_8003A840::Instance()->GetWorld(fn_80169350(fn_80169364(m_clumps[i])));
         SetClumpWorld(world, m_clumps[i]);
 
         m_motions[i] =
@@ -1256,7 +1259,8 @@ bool DevilDoomCtrlUnit_DoomsEye::Update(float arg) {
         if (range.currentFrame < m_startFrame) {
             return false;
         }
-        RpWorld *world = fn_800593D0(fn_8003A840(), fn_80169350(fn_80169364(m_clump)));
+        RpWorld *world =
+            UnkManager_8003A840::Instance()->GetWorld(fn_80169350(fn_80169364(m_clump)));
         SetClumpWorld(world, m_clump);
         if (range.currentFrame > m_startFrame) {
             stMtnRequestCurrentFrame(m_motion, 0, range.currentFrame);

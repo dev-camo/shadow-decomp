@@ -16,6 +16,7 @@
 #include "Game/fn_8040_vector_types.h"
 #include "Game/fn_804157E8_motion_control.h"
 #include "Game/fn_804157E8_motion_range.h"
+#include "Game/UnkManager_80109D64.h"
 #include "boost/shared_ptr.hpp"
 
 using Effect::System::EffectElement;
@@ -180,7 +181,7 @@ bool BlackBull0210ModeCtrlUnit_DEATH::Update(float arg) {
         MotionRange range;
         fn_80415D40(m_blackBull0210Param->field_0x3C, 0, &range);
         if (range.currentFrame > range.endFrame - 60.0f) {
-            fn_80074470()->fn_80175EEC(6, false);
+            UnkManager_80074470::Instance()->fn_80175EEC(6, false);
             field_0x18 = 1;
         }
     }
@@ -191,9 +192,9 @@ BlackBull0210ModeCtrlUnit_BELOW_HALF::~BlackBull0210ModeCtrlUnit_BELOW_HALF() {
     m_blackBull0210Param->field_0x18 = 0;
     m_blackBull0210Param->field_0x171 = 1;
     m_blackBull0210Param->field_0x1A = 1;
-    fn_801FAAA4(fn_80109D64());
-    fn_801FAF00(fn_80109D64(), 166, 2, 0, 0);
-    fn_801FAAB4(fn_80109D64());
+    fn_801FAAA4(UnkManager_80109D64::Instance());
+    fn_801FAF00(UnkManager_80109D64::Instance(), 166, 2, 0, 0);
+    fn_801FAAB4(UnkManager_80109D64::Instance());
 }
 
 /* Blends from motion 1 into motion 5 when motion 1 ends, and requests ESCAPE when motion 5
@@ -226,9 +227,9 @@ BlackBull0210ModeCtrlUnit_GET_ATK::~BlackBull0210ModeCtrlUnit_GET_ATK() {
         if (!m_blackBull0210Param->field_0x124 &&
             m_blackBull0210Param->field_0x17C >= m_blackBull0210Param->field_0x98) {
             if (m_blackBull0210Param->field_0x24 / m_blackBull0210Param->field_0x8 <= 0.5f) {
-                fn_801FAF00(fn_80109D64(), 169, 2, 0, 0);
+                fn_801FAF00(UnkManager_80109D64::Instance(), 169, 2, 0, 0);
             } else {
-                fn_801FAF00(fn_80109D64(), 168, 2, 0, 0);
+                fn_801FAF00(UnkManager_80109D64::Instance(), 168, 2, 0, 0);
             }
         }
         m_blackBull0210Param->field_0x18 = 0;
@@ -248,9 +249,9 @@ bool BlackBull0210ModeCtrlUnit_GET_ATK::Update(float arg) {
             if (!m_blackBull0210Param->field_0x124 &&
                 m_blackBull0210Param->field_0x17C >= m_blackBull0210Param->field_0x98) {
                 if (m_blackBull0210Param->field_0x24 / m_blackBull0210Param->field_0x8 <= 0.5f) {
-                    fn_801FAF00(fn_80109D64(), 169, 2, 0, 0);
+                    fn_801FAF00(UnkManager_80109D64::Instance(), 169, 2, 0, 0);
                 } else {
-                    fn_801FAF00(fn_80109D64(), 168, 2, 0, 0);
+                    fn_801FAF00(UnkManager_80109D64::Instance(), 168, 2, 0, 0);
                 }
             }
         }

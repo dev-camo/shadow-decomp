@@ -16,6 +16,7 @@
 #include "Game/UnkStartupFloat_800E2570.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_vector_types.h"
+#include "Game/UnkTaskManager_8001C4F8.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/weak_ptr.hpp"
@@ -117,7 +118,8 @@ void SetSuperComputer::UpdateBody(float dt) {
     case 5: {
         /* The inner scope releases the mission before the calls below. */
         {
-            boost::shared_ptr<Mission::Mission> mission = fn_800740E4(fn_8006D6A8(), 0).lock();
+            boost::shared_ptr<Mission::Mission> mission =
+                fn_800740E4(UnkManager_8006D6A8::Instance(), 0).lock();
 
             if (mission.get() != 0) {
                 mission->fn_8016B224(1, 0);
@@ -127,7 +129,7 @@ void SetSuperComputer::UpdateBody(float dt) {
         s32 id;
 
         fn_800C9E50(m_owner, &id);
-        fn_8016907C(fn_800CB69C(), id, 1);
+        fn_8016907C(UnkManager_800CB69C::Instance(), id, 1);
         fn_8015A768(this);
         m_state = 6;
         m_flags.Reset(1);
@@ -307,7 +309,7 @@ extern "C" void fn_8022D9F4(void) {
 extern "C" void fn_8022D9F0(void) {}
 
 void SuperComputer::SetSuperComputer::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    Task *parent = fn_801EB304(fn_8001C4F8(), 11);
+    Task *parent = UnkTaskManager_8001C4F8::Instance()->GetLayer(11);
 
     new SetSuperComputer(parent, owner);
 }

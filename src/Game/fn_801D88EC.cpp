@@ -9,6 +9,7 @@
 #include "Game/UnkSoundManager_80053164.h"
 #include "Game/UnkSound_801D9888.h"
 #include "Game/fn_8040_vector_types.h"
+#include "Game/UnkManager_80074194.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 #include <cmath>
@@ -288,7 +289,7 @@ s8 UnkSound_801D9888::fn_801D9214(s8 *rear) {
 s16 UnkSound_801D9888::fn_801D9068() {
     Fn8040Vector3 listener(0.0f, 0.0f, 0.0f);
     float pitch = field_0xA;
-    boost::weak_ptr<CharInfo> player = fn_800A8B74(fn_80074194(), lbl_805EE588);
+    boost::weak_ptr<CharInfo> player = fn_800A8B74(UnkManager_80074194::Instance(), lbl_805EE588);
     if (!player.expired()) {
         boost::shared_ptr<CharInfo> character = player.lock();
         listener = character->m_position;

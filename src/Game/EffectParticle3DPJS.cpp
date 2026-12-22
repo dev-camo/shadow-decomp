@@ -21,7 +21,7 @@ EffectParticle3DPJS::EffectParticle3DPJS(const System::UnkEffectElementData5 *de
         int slot = fn_80169364(m_clump);
         if (slot != 0) {
             int index = fn_80169350(slot);
-            m_world = fn_800593D0(fn_8003A840(), index);
+            m_world = UnkManager_8003A840::Instance()->GetWorld(index);
         }
     }
 }

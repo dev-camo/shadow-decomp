@@ -1,7 +1,6 @@
-/* TextureUVAnimManagerTask (class name from RTTI) and the functions of the registry that
- * fn_8010A458 returns (UnkRegistry_8010A458), with the std::map copies they use. The file name is
- * inferred from the class. Definitions are in reverse address order (deferred inlining emits
- * functions last-defined first). */
+/* TextureUVAnimManagerTask (class name from RTTI) and the functions of UnkRegistry_8010A458, with
+ * the std::map copies they use. The file name is inferred from the class. Definitions are in
+ * reverse address order (deferred inlining emits functions last-defined first). */
 #include "Game/TextureUVAnimManagerTask.h"
 #include "Game/UnkRegistry_8010A458.h"
 #include "Game/fn_80038E84.h"
@@ -55,5 +54,5 @@ TextureUVAnimManagerTask::TextureUVAnimManagerTask(Task *parent) : Task(parent) 
 TextureUVAnimManagerTask::~TextureUVAnimManagerTask() {}
 
 void TextureUVAnimManagerTask::Update(float dt) {
-    fn_8010A458()->fn_801EB764(dt);
+    UnkRegistry_8010A458::Instance()->fn_801EB764(dt);
 }

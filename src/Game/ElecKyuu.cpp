@@ -12,6 +12,7 @@
 #include "Game/UnkResource_80012700.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/fn_8006_resource_list.h"
+#include "Game/UnkTaskManager_8001C4F8.h"
 #include "rw/rpworld.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
@@ -26,7 +27,7 @@ ElecKyuu::ElecKyuu(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(parent
     m_charInfo = fn_8015CB88(0x58, 4, "ElecKyuu");
     m_clump = static_cast<RpClump *>(
         UnkResourceManager_800122D4::Instance()->GetData(1, "DE0403KYUU1.DFF"));
-    m_layer = fn_8004DFB0(fn_80046178()->m_levels[2], "ElecKyuu");
+    m_layer = fn_8004DFB0(UnkLayerManager_80046178::Instance()->GetLevel(2), "ElecKyuu");
     m_layer->m_drawCallback = RenderDrawCallback(boost::bind(&ElecKyuu::OnDraw, this, _1));
 
     boost::shared_ptr<CharaColliBase> probe =
@@ -81,7 +82,7 @@ extern "C" void fn_80230594(void) {
 extern "C" void fn_80230590(void) {}
 
 void ElecKyuu::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    new ElecKyuu(fn_801EB304(fn_8001C4F8(), 11), owner);
+    new ElecKyuu(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), owner);
 }
 
 GadgetTypeInfo lbl_80546F34 = {

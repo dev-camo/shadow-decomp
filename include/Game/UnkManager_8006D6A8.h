@@ -2,6 +2,7 @@
 #define GAME_UNKMANAGER_8006D6A8_H
 
 #include "Game/Mission.h"
+#include "Game/Singleton.h"
 #include "Game/UnkTable_8016C764.h"
 #include "boost/shared_ptr.hpp"
 #include <dolphin/types.h>
@@ -13,11 +14,11 @@ namespace Mission {
 class MissionManagerTask;
 }
 
-/* The mission manager that fn_8006D6A8 returns (placeholder name: the original class name is
- * unknown; fn_8006D6A8 is declared in UnkActor_800740E4.h). Owns up to three active missions
- * (dark, normal, hero at indices 0..2), tracks the selected and checkpoint-saved mission indices
- * and timer-mission flags, and holds the mission table at 0x30. */
-class UnkManager_8006D6A8 {
+/* The mission manager (placeholder name after its accessor, USA (GUPE8P) 0x8006D6A8; the class has
+ * no RTTI). Owns up to three active missions (dark, normal, hero at indices 0..2), tracks the
+ * selected and checkpoint-saved mission indices and timer-mission flags, and holds the mission
+ * table at 0x30. */
+class UnkManager_8006D6A8 : public Sonicteam::System::Singleton<UnkManager_8006D6A8> {
   public:
     UnkManager_8006D6A8();
     ~UnkManager_8006D6A8();
@@ -29,8 +30,8 @@ class UnkManager_8006D6A8 {
     /* Updates each non-null mission slot via Mission::fn_8016B1D0(dt) (called by
      * MissionManagerTask::Update). */
     void fn_8016D974(float dt);
-    /* Unless one of the missions in field_0x8[0..2] is non-null with field_0xC != 2, passes 15
-     * and false to fn_80175EEC with fn_80074470's manager. */
+    /* Unless one of the missions in field_0x8[0..2] is non-null with field_0xC != 2, passes 15 and
+     * false to fn_80175EEC with UnkManager_80074470. */
     void fn_8016D9D8();
     /* Collects goal and timer-goal missions (fn_8016AF38() == 5 or 1), calls fn_8016B2A4 on the
      * first non-failed type-5 mission (field_0xC != 2) or else the first type-1 mission and
@@ -40,10 +41,10 @@ class UnkManager_8006D6A8 {
      * for index == 1, or field_0x8[index]->GetField0x14() != 0 when that slot is non-null (caller
      * must pass index in [0, 2] when index != 1). */
     u8 fn_8016DDC4(int index);
-    /* Stores index at field_0x20 and passes it to fn_800749FC with fn_8006F754's object; then,
-     * when field_0x28 is set and field_0x29 is clear, sets lbl_8057D6A0.field_0x148.field_0x0[2]
-     * to 1 when field_0x8[index] is non-null and its fn_8016AA90() returns non-zero (low byte), or
-     * 0 otherwise (caller must pass index in [0, 2] when field_0x28 && !field_0x29). */
+    /* Stores index at field_0x20 and passes it to fn_800749FC with UnkManager_8006F754; then, when
+     * field_0x28 is set and field_0x29 is clear, sets lbl_8057D6A0.field_0x148.field_0x0[2] to 1
+     * when field_0x8[index] is non-null and its fn_8016AA90() returns non-zero (low byte), or 0
+     * otherwise (caller must pass index in [0, 2] when field_0x28 && !field_0x29). */
     void fn_8016DE3C(int index);
     /* Resets each non-null mission via fn_8016B0AC, resets the timer at &lbl_8057D6A0.field_0x88
      * to field_0x2C when field_0x28 is set, selects slot 1 via fn_8016DE3C(1), and runs
@@ -60,7 +61,7 @@ class UnkManager_8006D6A8 {
      * and selects that slot in field_0x20, field_0x24, and fn_8016DE3C. */
     void fn_8016E070();
     /* Initializes the mission slots for stageIndex (caller must ensure stageIndex is a valid index
-     * into lbl_804C4A18), configures timer flags/duration and lbl_8057D6A0's timer record, runs
+     * into the stage table), configures timer flags/duration and lbl_8057D6A0's timer record, runs
      * fn_8016E070(), and allocates a MissionManagerTask under parent stored in field_0x0.
      * Precondition: because fn_8016E108 overwrites field_0x0 and ~MissionManagerTask calls
      * fn_8016D89C() on this same manager (clearing field_0x4, field_0x8[0..2], the timer record,

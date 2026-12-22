@@ -49,9 +49,9 @@ float EffectSystemUSA::Random() {
     return fn_8040EE90();
 }
 
-/* Returns the RenderWare camera of fn_8000DCC0's object. */
+/* Returns the RenderWare camera of UnkSingleton_8000DCC0. */
 RwCamera *EffectSystemUSA::GetCamera() {
-    return fn_8000DCC0()->field_0x0;
+    return UnkSingleton_8000DCC0::Instance()->field_0x0;
 }
 
 } // namespace Effect

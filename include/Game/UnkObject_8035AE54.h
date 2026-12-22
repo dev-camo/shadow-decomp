@@ -28,8 +28,8 @@ class UnkObject_8035AE54 {
      * the save cycle's byte (fn_802E478C(true)), and state 19 clears the latter; both end the
      * load. Every state change also clears field_0x14. */
     bool Update();
-    /* Copies words of the loaded save data's first half (fn_800BB74C) to lbl_8057D6A0 and the
-     * options it holds to their setters, passes the name of the BGM that is playing back to the
+    /* Copies words of the loaded save data's first half (UnkObject_800BB74C) to lbl_8057D6A0 and
+     * the options it holds to their setters, passes the name of the BGM that is playing back to the
      * audio manager, then copies the first half to the second. Does not read this. */
     void fn_8035A5CC();
     /* Steps the nested cycle; when it has ended, moves to field_0x4 if fn_802E4774 returned

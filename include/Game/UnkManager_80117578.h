@@ -24,8 +24,8 @@ void fn_80177FA4(UnkManager_80117578 *manager);
  * type is inferred). */
 bool fn_8020261C(UnkManager_80117578 *manager);
 /* Closes the manager's task (fn_80177FA4) and stores a new ResultTask of type mode, under
- * fn_80046178()->m_levels[14], in it; returns true (USA 0x80202688; requires manager non-null;
- * the result type is inferred from the constant). */
+ * UnkLayerManager_80046178::Instance()->GetLevel(14), in it; returns true (USA 0x80202688; requires
+ * manager non-null; the result type is inferred from the constant). */
 bool fn_80202688(UnkManager_80117578 *manager, int mode);
 }
 

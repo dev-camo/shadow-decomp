@@ -61,12 +61,13 @@ CHECK_SIZEOF(StageMovie::SubtitlePlayer, 0xC);
 StageMovie::SubtitlePlayer::SubtitlePlayer(const char *path) : m_script(0) {
     m_msgData = boost::shared_ptr<TMessageDisp>(new TMessageDisp("Movie", true));
     if (m_msgData.get() != 0) {
-        fn_801FB0BC(fn_80109D64(), boost::weak_ptr<TMessageDisp>(m_msgData));
+        fn_801FB0BC(UnkManager_80109D64::Instance(), boost::weak_ptr<TMessageDisp>(m_msgData));
         int eventId;
         std::sscanf(path, "E%04d.sfd", &eventId);
         char scriptPath[64];
         std::sprintf(scriptPath, "event/event%04d.scr", eventId);
-        m_script = static_cast<UnkEventScript_80173ED0 *>(fn_800371D8()->Load(scriptPath, 0));
+        m_script = static_cast<UnkEventScript_80173ED0 *>(
+            UnkFileManager_800371D8::Instance()->Load(scriptPath, 0));
         if (m_script != 0) {
             fn_80173ED0(m_script);
         }
@@ -83,7 +84,7 @@ StageMovie::SubtitlePlayer::~SubtitlePlayer() {
         fn_80049B34(m_script);
         m_script = 0;
     }
-    fn_801FAFFC(fn_80109D64());
+    fn_801FAFFC(UnkManager_80109D64::Instance());
 }
 #pragma auto_inline reset
 
@@ -96,7 +97,7 @@ void StageMovie::SubtitlePlayer::Update(s32 prevFrame, s32 curFrame) {
         if (m_script->entries[i].frame > prevFrame && m_script->entries[i].frame <= curFrame) {
             msgId = m_script->entries[i].messageId;
             if (msgId >= 0) {
-                fn_801FAF00(fn_80109D64(), msgId, 0, 1, 0);
+                fn_801FAF00(UnkManager_80109D64::Instance(), msgId, 0, 1, 0);
             }
         }
     }
@@ -107,7 +108,7 @@ StageMovie::StageMovie(const char *path)
       m_retryCount(0), m_forceStop(false), m_state(0), m_subtitles(new SubtitlePlayer(path)) {
     fn_802BEB90();
     strcpy(m_filename, path);
-    UnkManager_80109D64 *msg = fn_80109D64();
+    UnkManager_80109D64 *msg = UnkManager_80109D64::Instance();
     msg->field_0x2D = 1;
 }
 
@@ -115,7 +116,7 @@ StageMovie::~StageMovie() {
     if (lbl_805EE0B0 != 0) {
         GetMovieManager()->m_flags |= 1;
     }
-    UnkManager_80109D64 *msg = fn_80109D64();
+    UnkManager_80109D64 *msg = UnkManager_80109D64::Instance();
     msg->field_0x2D = 0;
 }
 
@@ -190,16 +191,16 @@ void StageMovie::Draw(RednerDrawArgs & /* args */) {
 bool StageMovie::StartMovie() {
     std::sscanf(m_filename, "E%04d.sfd", &m_eventId);
     if (fn_80036E78(m_filename, 0, 0, 0)) {
-        fn_801E4F70(fn_800BB74C(), m_filename);
+        fn_801E4F70(UnkObject_800BB74C::Instance(), m_filename);
     } else {
         return false;
     }
-    m_layer = fn_8004E24C(fn_80046178()->m_levels[19]);
+    m_layer = fn_8004E24C(UnkLayerManager_80046178::Instance()->GetLevel(19));
     m_layer->m_drawCallback =
         boost::function1<void, RednerDrawArgs &>(boost::bind(&StageMovie::Draw, this, _1));
     int movieBit = fn_8025D280(m_eventId);
     if (movieBit != -1) {
-        UnkObject_800BB74C *save = fn_800BB74C();
+        UnkObject_800BB74C *save = UnkObject_800BB74C::Instance();
         if (fn_80174424(&save->field_0x0.field_0x30.field_0x1724, movieBit)) {
             m_unskippable = false;
         } else {

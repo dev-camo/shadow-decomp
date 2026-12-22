@@ -47,11 +47,11 @@ class GiMissionTargetImpl {
     ~GiMissionTargetImpl();
 
     /* The draw layer's callback. Does nothing unless lbl_8057D6A0's byte at 0x148 is set, the
-     * target is visible, its mission is the active one (fn_8006D6A8's field_0x20) and it has a
-     * model. It moves the model to the position and, when the projected depth is between the near
-     * and far distances, turns it to face the camera (with its up axis downwards when m_upsideDown
-     * is set), scales it up beyond 200 units of depth so that it keeps its size on the screen and
-     * renders it. */
+     * target is visible, its mission is the active one (UnkManager_8006D6A8's field_0x20) and it
+     * has a model. It moves the model to the position and, when the projected depth is between the
+     * near and far distances, turns it to face the camera (with its up axis downwards when
+     * m_upsideDown is set), scales it up beyond 200 units of depth so that it keeps its size on the
+     * screen and renders it. */
     void OnDraw(RednerDrawArgs &args);
 
     void SetPosition(const Fn8040Vector3 &position) {
@@ -77,7 +77,7 @@ GiMissionTargetImpl::GiMissionTargetImpl(int mission, int upsideDown) {
     m_visible = 0;
     m_nearDistance = 40.0f;
     m_farDistance = 200.0f;
-    m_layer = fn_8004E24C(fn_80046178()->m_levels[12]);
+    m_layer = fn_8004E24C(UnkLayerManager_80046178::Instance()->GetLevel(12));
     m_layer->m_drawCallback =
         RenderDrawCallback(boost::bind(&GiMissionTargetImpl::OnDraw, this, _1));
     m_model = 0;
@@ -138,13 +138,13 @@ GiMissionTargetImpl::~GiMissionTargetImpl() {
 
 void GiMissionTargetImpl::OnDraw(RednerDrawArgs &args) {
     if (lbl_8057D6A0.field_0x148.field_0x0[0] && m_visible &&
-        m_mission == fn_8006D6A8()->field_0x20 && m_model != 0 && m_frame != 0) {
+        m_mission == UnkManager_8006D6A8::Instance()->field_0x20 && m_model != 0 && m_frame != 0) {
         RwMatrix *matrix = &m_frame->modelling;
         matrix->pos.x = m_position.x;
         matrix->pos.y = m_position.y;
         matrix->pos.z = m_position.z;
 
-        fn_8000DCC0();
+        UnkSingleton_8000DCC0::Instance();
         Fn8040Vector3 projected(fn_8000F654(m_position, lbl_805F0170));
         if (projected.z < m_nearDistance) {
             return;

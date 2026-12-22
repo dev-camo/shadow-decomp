@@ -53,6 +53,20 @@ class DevilDoomCtrlUnit : public virtual BossCtrlUnit {
 };
 CHECK_SIZEOF(DevilDoomCtrlUnit, 0x1C);
 
+/* The constructor is inline: the boss task's copy (0x8030C27C) is the one the linker keeps. Its
+ * vtable (0x8055B84C-0x8055B884, USA) points to the destructor, Update and CreateUnit declared
+ * below; its other function entries are adjustment thunks. The words after the vtable are
+ * CreateUnit's switch table. */
+class DevilDoomModeCtrlUnit : public DevilDoomCtrlUnit, public BossModeCtrlUnit {
+  public:
+    DevilDoomModeCtrlUnit(DevilDoomVarParam *param)
+        : BossCtrlUnit(param), DevilDoomCtrlUnit(param), BossModeCtrlUnit(param) {}
+    virtual ~DevilDoomModeCtrlUnit();
+    virtual bool Update(float arg);
+    virtual BossCtrlUnit *CreateUnit(int mode);
+};
+CHECK_SIZEOF(DevilDoomModeCtrlUnit, 0x28);
+
 /* Constructor at 0x8030AB70. */
 class DevilDoomCtrlUnit_AttackCallback : public DevilDoomCtrlUnit, public AttackCallbackContainer {
   public:

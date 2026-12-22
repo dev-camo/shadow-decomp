@@ -75,7 +75,8 @@ static float s_narrowScale = 0.8f;
 /* The id of each window's mission for fn_800740E4 (name inferred). */
 static int s_missionIds[2] = {0, 2};
 
-/* Matching workaround: both callers fetch the mission id before calling fn_8006D6A8.
+/* Matching workaround: both callers fetch the mission id before calling
+ * UnkManager_8006D6A8::Instance.
  * An inline lookup gives the same temporary in both. Direct subscripts change two words in
  * fn_800BC364 and six in fn_800BC0C0. Revisit if the original table interface is recovered. */
 static inline int GetMissionId(int index) {
@@ -137,7 +138,8 @@ void folderTargetWindow::fn_800BC4D0(CProject *project) {
  * most 14 characters. */
 void folderTargetWindow::fn_800BC364(int index) {
     int id = GetMissionId(index);
-    boost::shared_ptr<Mission::Mission> mission = fn_800740E4(fn_8006D6A8(), id).lock();
+    boost::shared_ptr<Mission::Mission> mission =
+        fn_800740E4(UnkManager_8006D6A8::Instance(), id).lock();
 
     if (mission) {
         char text[16];
@@ -197,7 +199,8 @@ bool folderTargetWindow::fn_800BC0C0() {
     for (int i = 0; i < 2; i++) {
         Window *window = &m_windows[i];
         int id = GetMissionId(i);
-        boost::shared_ptr<Mission::Mission> mission = fn_800740E4(fn_8006D6A8(), id).lock();
+        boost::shared_ptr<Mission::Mission> mission =
+            fn_800740E4(UnkManager_8006D6A8::Instance(), id).lock();
 
         if (mission) {
             if (mission->GetField0x14()) {
@@ -250,7 +253,7 @@ bool folderTargetWindow::fn_800BC0C0() {
         if (mission) {
             switch (window->state) {
             case 0: {
-                const UnkManager_8006D6A8 *manager = fn_8006D6A8();
+                const UnkManager_8006D6A8 *manager = UnkManager_8006D6A8::Instance();
                 const int missionIndex = mission->field_0x8;
 
                 if (manager->field_0x20 == missionIndex) {
@@ -270,7 +273,7 @@ bool folderTargetWindow::fn_800BC0C0() {
                 }
                 break;
             case 2: {
-                const UnkManager_8006D6A8 *manager = fn_8006D6A8();
+                const UnkManager_8006D6A8 *manager = UnkManager_8006D6A8::Instance();
                 const int missionIndex = mission->field_0x8;
 
                 if (manager->field_0x20 != missionIndex) {

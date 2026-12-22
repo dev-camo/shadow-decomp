@@ -111,7 +111,7 @@ void Phase::phaseImpl::fn_802C7E9C() {
 
 Phase::phaseImpl::phaseImpl()
     : m_state(0), field_0x20(boost::shared_ptr<SavedataAnalyzer::StoryCheck>(
-                      new SavedataAnalyzer::StoryCheck(fn_800BB74C()))) {
+                      new SavedataAnalyzer::StoryCheck(UnkObject_800BB74C::Instance()))) {
     memset(&field_0x28, 0, 0xC);
     fn_80173834(0.0f, 1);
     field_0x20->fn_801ABDB8();
@@ -240,7 +240,8 @@ void Phase::phaseImpl::fn_802C6784(int stage, int picture, int slot, bool select
                 .Get()
                 ->SetHidden(1);
         }
-        const UnkRecord_801E5684 &saved = fn_800BB74C()->field_0x0.field_0x30.field_0x78[stage];
+        const UnkRecord_801E5684 &saved =
+            UnkObject_800BB74C::Instance()->field_0x0.field_0x30.field_0x78[stage];
         m_tours.fn_8003CEAC(s_tourNames[0])
             ->fn_8003CBEC()
             .Get()
@@ -351,7 +352,8 @@ void Phase::phaseImpl::fn_802C5F60(int stage, int picture, bool selected, bool p
                 .Get()
                 ->SetHidden(1);
         }
-        const UnkRecord_801E5684 &saved = fn_800BB74C()->field_0x0.field_0x30.field_0x78[stage];
+        const UnkRecord_801E5684 &saved =
+            UnkObject_800BB74C::Instance()->field_0x0.field_0x30.field_0x78[stage];
         m_tours.fn_8003CEAC(s_tourNames[0])
             ->fn_8003CBEC()
             .Get()
@@ -492,7 +494,7 @@ void Phase::phaseImpl::fn_802C7300() {
                     }
                 }
             } else if (fn_802B7D5C(1, 4)) {
-                UnkObject_800BB74C *save = fn_800BB74C();
+                UnkObject_800BB74C *save = UnkObject_800BB74C::Instance();
                 bool played = false;
                 if (extra) {
                     if (save->field_0x0.field_0x30.field_0x78[fn_802BF244(slot, false)].field_0x0 >
@@ -612,13 +614,11 @@ void Phase::phaseImpl::fn_802C7300() {
 }
 
 /* Shows the stage select (mode 3 of the information panel): for every cell of the story grid (6
- * columns of 5 rows), hides the expert icon ("%04d" of the "Star" tour) of fn_802BF2EC's stage
- * when its filtered lookup gives none, and updates the story stage (fn_802C54A0) and the expert
- * stage (fn_802C5F60) of the cell, the selected cell being the one in s_settings; then the ten
- * extra stages (fn_802C6784). Skips the rest of a cell whose expert icon is missing (parameter
- * name inferred). Matching workaround: each discarded fn_800B74B4() call plus lbl_804C4A18[index]
- * stands for a lookup through the object (fn_800B74B4()->record(index), inferred), the same form
- * as folderStoryRoute's. Revisit when UnkObject_800B74B4 is defined. */
+ * columns of 5 rows), hides the expert icon ("%04d" of the "Star" tour) of fn_802BF2EC's stage when
+ * its filtered lookup gives none, and updates the story stage (fn_802C54A0) and the expert stage
+ * (fn_802C5F60) of the cell, the selected cell being the one in s_settings; then the ten extra
+ * stages (fn_802C6784). Skips the rest of a cell whose expert icon is missing (parameter name
+ * inferred). */
 void Phase::phaseImpl::fn_802C6FB0(bool panelOpen) {
     field_0x28 = 3;
     for (int column = 0; column < 6; column++) {
@@ -626,8 +626,7 @@ void Phase::phaseImpl::fn_802C6FB0(bool panelOpen) {
             int icon = fn_802BF2EC(column, row, false);
             if (icon != -1) {
                 char name[0x20];
-                fn_800B74B4();
-                sprintf(name, "%04d", lbl_804C4A18[icon].field_0x0);
+                sprintf(name, "%04d", UnkObject_800B74B4::Instance()->GetRecord(icon)->field_0x0);
                 RCPtr<CNode> node =
                     m_tours.fn_8003CEAC(s_tourNames[2])->fn_8003CBEC().Get()->fn_803666B4(name);
                 if (node == lbl_805EE11C) {
@@ -642,8 +641,7 @@ void Phase::phaseImpl::fn_802C6FB0(bool panelOpen) {
 
             int story = fn_802BF3C0(column, row, false);
             if (story != -1) {
-                fn_800B74B4();
-                const UnkRecord_80176C3C *stage = &lbl_804C4A18[story];
+                const UnkRecord_80176C3C *stage = UnkObject_800B74B4::Instance()->GetRecord(story);
                 if (stage != NULL) {
                     bool atCursor =
                         column == s_settings.cur.field_0x0 && row == s_settings.cur.field_0x4;
@@ -657,8 +655,7 @@ void Phase::phaseImpl::fn_802C6FB0(bool panelOpen) {
 
             int expert = fn_802BF2EC(column, row, true);
             if (expert != -1) {
-                fn_800B74B4();
-                const UnkRecord_80176C3C *stage = &lbl_804C4A18[expert];
+                const UnkRecord_80176C3C *stage = UnkObject_800B74B4::Instance()->GetRecord(expert);
                 if (stage != NULL) {
                     bool atCursor =
                         column == s_settings.cur.field_0x0 && row == s_settings.cur.field_0x4;
@@ -674,8 +671,7 @@ void Phase::phaseImpl::fn_802C6FB0(bool panelOpen) {
     for (int slot = 0; slot < 10; slot++) {
         int index = fn_802BF244(slot, false);
         if (index != -1) {
-            fn_800B74B4();
-            const UnkRecord_80176C3C *stage = &lbl_804C4A18[index];
+            const UnkRecord_80176C3C *stage = UnkObject_800B74B4::Instance()->GetRecord(index);
             if (stage != NULL) {
                 fn_802C6784(index, stage->field_0x0, slot,
                             s_settings.cur.field_0x10 && slot == s_settings.cur.field_0xC,
@@ -686,15 +682,12 @@ void Phase::phaseImpl::fn_802C6FB0(bool panelOpen) {
 }
 
 /* Updates the stage icon of picture ("star%04d" and "pic%04d" of the "Star" tour) for stage: shows
- * the picture when the story check's word for the stage has bit 0 set, and the star only while
- * save data is present and no part of the stage has a non-zero field_0x4; when selected, moves the
+ * the picture when the story check's word for the stage has bit 0 set, and the star only while save
+ * data is present and no part of the stage has a non-zero field_0x4; when selected, moves the
  * cursor onto the star and fills in the panel (picture, key count, ranks; when panelOpen is set,
  * the stage's panel being open, also the keys and panel mode 1), and makes the picture full size,
  * otherwise half size (parameter names inferred). Returns early when either node is missing. stage
- * must index the stage table and the save records (unchecked). Matching workaround: the discarded
- * fn_800B74B4() call plus &lbl_804C4A18[stage] stands for a lookup through the object
- * (fn_800B74B4()->record(stage), inferred), the same form as folderStoryRoute's. Revisit when
- * UnkObject_800B74B4 is defined. */
+ * must index the stage table and the save records (unchecked). */
 void Phase::phaseImpl::fn_802C54A0(int stage, int picture, bool selected, bool panelOpen) {
     char starName[0x20];
     char pictureName[0x20];
@@ -718,9 +711,8 @@ void Phase::phaseImpl::fn_802C54A0(int stage, int picture, bool selected, bool p
         pictureNode.Get()->SetHidden(1);
     }
 
-    UnkObject_800BB74C *save = fn_800BB74C();
-    fn_800B74B4();
-    const UnkRecord_80176C3C *record = &lbl_804C4A18[stage];
+    UnkObject_800BB74C *save = UnkObject_800BB74C::Instance();
+    const UnkRecord_80176C3C *record = UnkObject_800B74B4::Instance()->GetRecord(stage);
     if (save != NULL &&
         (record->field_0x1C[0][1] == -1 ||
          save->field_0x0.field_0x30.field_0x78[stage].field_0x4[0].field_0x4 == 0) &&
@@ -748,7 +740,8 @@ void Phase::phaseImpl::fn_802C54A0(int stage, int picture, bool selected, bool p
         cursor.Get()->SetScaleX(1.0f);
         cursor.Get()->SetScaleY(1.0f);
 
-        const UnkRecord_801E5684 &saved = fn_800BB74C()->field_0x0.field_0x30.field_0x78[stage];
+        const UnkRecord_801E5684 &saved =
+            UnkObject_800BB74C::Instance()->field_0x0.field_0x30.field_0x78[stage];
         m_tours.fn_8003CEAC(s_tourNames[0])
             ->fn_8003CBEC()
             .Get()
@@ -843,7 +836,8 @@ static const char *s_keyNodes[5] = {"key1", "key2", "key3", "key4", "key5"};
  * fn_801E5700), for the first 0x1C stages; the icons of the other stages are all off. stage
  * must index the save data's 0x3B records (unchecked). */
 void Phase::phaseImpl::fn_802C5304(int stage) {
-    const UnkRecord_801E5684 &record = fn_800BB74C()->field_0x0.field_0x30.field_0x78[stage];
+    const UnkRecord_801E5684 &record =
+        UnkObject_800BB74C::Instance()->field_0x0.field_0x30.field_0x78[stage];
     if (stage < 0x1C) {
         for (int i = 0; i < 5; i++) {
             m_tours.fn_8003CEAC(s_tourNames[0])
@@ -870,13 +864,10 @@ static u32 s_storyIconTint = 0xFFFFFFFF;
 static u32 s_expertIconTint = 0xFFFFFFFF;
 static u32 s_lineTint = 0x007CB0FF;
 
-/* Tints the stage icons of the "IconsBG" tour (named after the stage number for the story stages
- * of fn_802BF3C0's table, "1" to "10" for fn_802BF244's) white, or clears their tint when
- * clearIcons is set; then the same for the "Null_lines" node of the "SelectMode" tour with
- * clearLines (parameter names inferred).
- * Matching workaround: each discarded fn_800B74B4() call plus &lbl_804C4A18[index] stands for a
- * lookup through the object (fn_800B74B4()->record(index), inferred), the same form as
- * folderStoryRoute's. Revisit when UnkObject_800B74B4 is defined. */
+/* Tints the stage icons of the "IconsBG" tour (named after the stage number for the story stages of
+ * fn_802BF3C0's table, "1" to "10" for fn_802BF244's) white, or clears their tint when clearIcons
+ * is set; then the same for the "Null_lines" node of the "SelectMode" tour with clearLines
+ * (parameter names inferred). */
 void Phase::phaseImpl::fn_802C4F28(bool clearIcons, bool clearLines) {
     char name[0x20];
     int i;
@@ -887,8 +878,7 @@ void Phase::phaseImpl::fn_802C4F28(bool clearIcons, bool clearLines) {
             if (index == -1) {
                 continue;
             }
-            fn_800B74B4();
-            const UnkRecord_80176C3C *stage = &lbl_804C4A18[index];
+            const UnkRecord_80176C3C *stage = UnkObject_800B74B4::Instance()->GetRecord(index);
             if (stage == NULL) {
                 continue;
             }
@@ -915,8 +905,7 @@ void Phase::phaseImpl::fn_802C4F28(bool clearIcons, bool clearLines) {
         if (index == -1) {
             continue;
         }
-        fn_800B74B4();
-        const UnkRecord_80176C3C *stage = &lbl_804C4A18[index];
+        const UnkRecord_80176C3C *stage = UnkObject_800B74B4::Instance()->GetRecord(index);
         if (stage == NULL) {
             continue;
         }
@@ -1044,7 +1033,7 @@ void Phase::phaseImpl::fn_802C485C() {
     Singleton<UnkDigitFontLoader_80353AB0, CreateStatic<UnkDigitFontLoader_80353AB0> >::Instance()
         ->m_font->SetScale(s_digitScaleX, s_digitScaleY);
 
-    UnkObject_800BB74C *save = fn_800BB74C();
+    UnkObject_800BB74C *save = UnkObject_800BB74C::Instance();
     const UnkRecord_801E5684 &record = save->field_0x0.field_0x30.field_0x78[field_0x2C];
     switch (field_0x28) {
     case 1:
@@ -1208,27 +1197,21 @@ void Phase::phaseImpl::fn_802C4448() {
 
 /* Starts the selected stage: field_0x8 picks fn_802BF2EC's table, field_0x10 fn_802BF244's,
  * otherwise fn_802BF3C0's. Unchecked contract: the lookup returns a valid stage index (it returns
- * -1 only for selections out of range, which the menu does not produce).
- * Matching workaround: each discarded fn_800B74B4() call plus &lbl_804C4A18[index] stands for a
- * lookup through the object (fn_800B74B4()->record(index), inferred), the same form as
- * folderStoryRoute's. Revisit when UnkObject_800B74B4 is defined. */
+ * -1 only for selections out of range, which the menu does not produce). */
 void Phase::phaseImpl::fn_802C4334() {
     UnkStateFields_802C7FC0 &settings = s_settings.cur;
     Singleton<UnkObject_801E59B8, CreateStatic<UnkObject_801E59B8> >::Instance()->fn_801E5858(5);
     StageSequence::Manager::SetNextMode(0);
     const UnkRecord_80176C3C *stage;
     if (s_settings.cur.field_0x8) {
-        int index = fn_802BF2EC(settings.field_0x0, settings.field_0x4, false);
-        fn_800B74B4();
-        stage = &lbl_804C4A18[index];
+        stage = UnkObject_800B74B4::Instance()->GetRecord(
+            fn_802BF2EC(settings.field_0x0, settings.field_0x4, false));
     } else if (s_settings.cur.field_0x10) {
-        int index = fn_802BF244(s_settings.cur.field_0xC, false);
-        fn_800B74B4();
-        stage = &lbl_804C4A18[index];
+        stage =
+            UnkObject_800B74B4::Instance()->GetRecord(fn_802BF244(s_settings.cur.field_0xC, false));
     } else {
-        int index = fn_802BF3C0(settings.field_0x0, settings.field_0x4, false);
-        fn_800B74B4();
-        stage = &lbl_804C4A18[index];
+        stage = UnkObject_800B74B4::Instance()->GetRecord(
+            fn_802BF3C0(settings.field_0x0, settings.field_0x4, false));
     }
     lbl_80584720.field_0x00 = stage->field_0x0;
     fn_802062FC(&lbl_8057D6A0.field_0xCC);

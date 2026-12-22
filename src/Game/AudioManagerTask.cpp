@@ -620,7 +620,7 @@ void fn_801D5288(UnkSoundManager_80053164 *, UnkSound_801D9888 *sound, u16 *flag
 
 void fn_801D524C(UnkSoundManager_80053164 *, const char *name) {
     fn_801D7F2C(name);
-    fn_801E4F70(fn_800BB74C(), name);
+    fn_801E4F70(UnkObject_800BB74C::Instance(), name);
 }
 
 void fn_801D522C(UnkSoundManager_80053164 *) {

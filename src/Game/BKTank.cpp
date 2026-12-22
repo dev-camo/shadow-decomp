@@ -37,6 +37,7 @@
 #include "Game/fn_804157E8_motion_control.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_vector_types.h"
+#include "Game/UnkTaskManager_8001C4F8.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/weak_ptr.hpp"
@@ -519,7 +520,7 @@ static BKTankController::Controller *s_controller;
 extern "C" void fn_8031EBEC(void) {
     boost::shared_ptr<PathObject> object = boost::shared_ptr<PathObject>(new BKTank::SetBKTank());
 
-    Task *parent = fn_801EB304(fn_8001C4F8(), 9);
+    Task *parent = UnkTaskManager_8001C4F8::Instance()->GetLayer(9);
 
     s_controller = new BKTankController::Controller(parent, object);
 }

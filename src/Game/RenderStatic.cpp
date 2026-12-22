@@ -3,6 +3,7 @@
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/Render.h"
 #include "Game/UnkSingleton_8000DCC0.h"
+#include "Game/UnkTaskManager_8001C4F8.h"
 #include <dolphin/types.h>
 #include "layout_check.h"
 
@@ -79,7 +80,7 @@ CameraStart::CameraStart(Task *parent) : Task(parent) {
 }
 
 void CameraStart::Update(float dt) {
-    fn_80271D84(fn_8000DCC0(), lbl_8057D6A0.field_0x60.field_0x0);
+    fn_80271D84(UnkSingleton_8000DCC0::Instance(), lbl_8057D6A0.field_0x60.field_0x0);
 }
 
 CameraEnd::CameraEnd(Task *parent) : Task(parent) {
@@ -96,7 +97,7 @@ RenderDiv::RenderDiv(Task *parent) : Task(parent) {
  * (modes 1 and 2) rendering, calling fn_8004EC68 between the two passes; modes outside 0..2 are
  * ignored. */
 void RenderDiv::Update(float dt) {
-    UnkSingleton_8000DCC0 *singleton = fn_8000DCC0();
+    UnkSingleton_8000DCC0 *singleton = UnkSingleton_8000DCC0::Instance();
     lbl_8057D6A0.field_0x60.field_0x10 = 0;
     if (lbl_8057D6A0.field_0x60.field_0x0 == 0) {
         lbl_8057D6A0.field_0x60.field_0xC = 0;
@@ -133,27 +134,27 @@ RenderStatic::RenderStatic(Task *parent) : Task(parent) {
 }
 
 void RenderStatic::Update(float dt) {
-    UnkSingleton_8000DCC0 *singleton = fn_8000DCC0();
+    UnkSingleton_8000DCC0 *singleton = UnkSingleton_8000DCC0::Instance();
     lbl_8057D6A0.field_0x60.field_0x10 = 0;
     lbl_8057D6A0.field_0x60.field_0xC = 0;
     fn_80271D28(singleton, 0);
     fn_80271BA8(singleton, lbl_8057D6A0.field_0x60.field_0x4[lbl_8057D6A0.field_0x60.field_0x10]);
 }
 
-/* Builds the four attach tasks and 23 render-level tasks under layer 5 of fn_8001C4F8's task
- * manager, plus the RenderStart, CameraMatrixChangeFor2D, CameraRender, CameraRenderClose and
- * RenderStop tasks. Dereferences each newly allocated attach and level task without a null check. */
+/* Builds the four attach tasks and 23 render-level tasks under layer 5 of UnkTaskManager_8001C4F8,
+ * plus the RenderStart, CameraMatrixChangeFor2D, CameraRender, CameraRenderClose and RenderStop
+ * tasks. Dereferences each newly allocated attach and level task without a null check. */
 UnkLayerManager_80046178::UnkLayerManager_80046178() {
-    m_attach[0] = new CameraStart(fn_801EB304(fn_8001C4F8(), 5));
+    m_attach[0] = new CameraStart(UnkTaskManager_8001C4F8::Instance()->GetLayer(5));
     m_attach[0]->m_name = "RenderAttach_Start";
 
-    m_attach[1] = new RenderDiv(fn_801EB304(fn_8001C4F8(), 5));
+    m_attach[1] = new RenderDiv(UnkTaskManager_8001C4F8::Instance()->GetLayer(5));
     m_attach[1]->m_name = "RenderAttach_Div";
 
-    m_attach[2] = new RenderStatic(fn_801EB304(fn_8001C4F8(), 5));
+    m_attach[2] = new RenderStatic(UnkTaskManager_8001C4F8::Instance()->GetLayer(5));
     m_attach[2]->m_name = "RenderAttach_Static";
 
-    m_attach[3] = new CameraEnd(fn_801EB304(fn_8001C4F8(), 5));
+    m_attach[3] = new CameraEnd(UnkTaskManager_8001C4F8::Instance()->GetLayer(5));
     m_attach[3]->m_name = "RenderAttach_End";
 
     Task *staticAttach = m_attach[2];

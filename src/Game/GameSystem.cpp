@@ -45,11 +45,12 @@
 #include "Game/UnkTaskGroup_801D0A78.h"
 #include "Game/fn_8003A840.h"
 #include "Game/fn_80051A94.h"
-#include "Game/fn_80177F38.h"
+#include "Game/Vibration.h"
 #include "Game/fn_8032BAE0.h"
 #include "Game/fn_80305BE8.h"
 #include "Game/fn_803560C8.h"
 #include "Game/fn_804157E8_motion_control.h"
+#include "Game/UnkTaskManager_8001C4F8.h"
 #include "CRI/mwsfd.h"
 #include "layout_check.h"
 #include "rw/rpuvanim.h"
@@ -88,13 +89,13 @@ GameSystem::~GameSystem() {
     l_started = false;
 }
 
-/* Returns whether path is one of the game's files. It copies at most 0x80 characters of path
- * into a 0x80-byte buffer, with lower-case letters made upper-case and '\\' replaced by '/', and
- * compares the copy with the paths of lbl_8053E530 that start with the same letter. Original
- * behaviour: a path of 0x80 characters or more leaves the copy without a terminator for strcmp.
- * For a path that starts below 'A' it searches the paths before lbl_80583AF8[1], and it does not
- * check that the first character is at most 'Z'. fn_801E2234 installs it in the file manager
- * (fn_800371D8). */
+/* Returns whether path is one of the game's files. It copies at most 0x80 characters of path into a
+ * 0x80-byte buffer, with lower-case letters made upper-case and '\\' replaced by '/', and compares
+ * the copy with the paths of lbl_8053E530 that start with the same letter. Original behaviour: a
+ * path of 0x80 characters or more leaves the copy without a terminator for strcmp. For a path that
+ * starts below 'A' it searches the paths before lbl_80583AF8[1], and it does not check that the
+ * first character is at most 'Z'. fn_801E2234 installs it in the file manager
+ * (UnkFileManager_800371D8). */
 extern "C" inline bool fn_801E2718(const char *path) {
     char name[0x80];
     for (int i = 0; i < 0x80; i++) {
@@ -176,39 +177,39 @@ bool fn_801E2234(void) {
 
     fn_8004EA88(&arg);
     UnkHandleTableSingleton_80045A00::Instance();
-    fn_8001C4F8();
-    fn_80046178();
+    UnkTaskManager_8001C4F8::Instance();
+    UnkLayerManager_80046178::Instance();
     fn_802E59A0(Sonicteam::System::Singleton<
                 UnkManager_80117514,
                 Sonicteam::System::CreateStatic<UnkManager_80117514> >::Instance());
-    fn_800371D8()->Init(fn_801EB304(fn_8001C4F8(), 0));
-    fn_800CBAA4()->fn_801E0258();
-    fn_800CBAA4()->fn_801E0194("nukkoro.inf");
-    fn_800CBAA4()->fn_801E0194("nukkoro2.inf");
+    UnkFileManager_800371D8::Instance()->Init(UnkTaskManager_8001C4F8::Instance()->GetLayer(0));
+    TGameDefaultParam::Instance()->fn_801E0258();
+    TGameDefaultParam::Instance()->fn_801E0194("nukkoro.inf");
+    TGameDefaultParam::Instance()->fn_801E0194("nukkoro2.inf");
     Sonicteam::System::Singleton<
         UnkFileIndex_801E2878, Sonicteam::System::CreateStatic<UnkFileIndex_801E2878> >::Instance();
 
-    UnkFileManager_800371D8 *file_manager = fn_800371D8();
+    UnkFileManager_800371D8 *file_manager = UnkFileManager_800371D8::Instance();
 
     file_manager->m_exists = fn_801E2718;
     fn_800CBB10(&lbl_8057D6A0);
-    lbl_805EE190 = fn_801EB304(fn_8001C4F8(), 0);
+    lbl_805EE190 = UnkTaskManager_8001C4F8::Instance()->GetLayer(0);
     fn_80349F28(UnkObjectSingleton_80051734::Instance());
-    new GamePeripheralTask(fn_801EB304(fn_8001C4F8(), 0));
+    new GamePeripheralTask(UnkTaskManager_8001C4F8::Instance()->GetLayer(0));
     fn_803563C0();
-    fn_80177F38()->fn_8034B4F4();
+    Vibration::Manager::Instance()->fn_8034B4F4();
     fn_801D0AD8();
     fn_801D6858(UnkSoundManagerSingleton_80053164::Instance());
-    new AudioManagerTask(fn_801EB304(fn_8001C4F8(), 1));
-    new AudioLoopManagerTask(fn_801EB304(fn_8001C4F8(), 1));
-    new TDestroyManager(fn_801EB304(fn_8001C4F8(), 0));
+    new AudioManagerTask(UnkTaskManager_8001C4F8::Instance()->GetLayer(1));
+    new AudioLoopManagerTask(UnkTaskManager_8001C4F8::Instance()->GetLayer(1));
+    new TDestroyManager(UnkTaskManager_8001C4F8::Instance()->GetLayer(0));
     fn_801D6644(UnkSoundManagerSingleton_80053164::Instance());
     fn_801D656C(UnkSoundManagerSingleton_80053164::Instance());
 
     if (lbl_8057D6A0.field_0x50 == 50) {
-        fn_8003727C(fn_801EB304(fn_8001C4F8(), 3), 1);
+        fn_8003727C(UnkTaskManager_8001C4F8::Instance()->GetLayer(3), 1);
     } else {
-        fn_8003727C(fn_801EB304(fn_8001C4F8(), 3), 0);
+        fn_8003727C(UnkTaskManager_8001C4F8::Instance()->GetLayer(3), 0);
     }
 
     Sonicteam::System::Singleton<UnkObject_801E59B8,
@@ -218,20 +219,21 @@ bool fn_801E2234(void) {
     Sonicteam::System::Singleton<UnkObject_802BE4C0,
                                  Sonicteam::System::CreateStatic<UnkObject_802BE4C0> >::Instance()
         ->fn_802BE410();
-    new NowLoading(fn_801EB304(fn_8001C4F8(), 0));
+    new NowLoading(UnkTaskManager_8001C4F8::Instance()->GetLayer(0));
     fn_802BEBE0(-1);
     fn_801E3F24();
-    fn_80170234();
+    UnkMotionSystem_800151EC::Instance();
 
     UnkResourceManager_800122D4 *resource_manager = UnkResourceManager_800122D4::Instance();
 
     resource_manager->field_0x14 = 0x17;
-    new ResourceManagerTask(fn_801EB304(fn_8001C4F8(), 0));
+    new ResourceManagerTask(UnkTaskManager_8001C4F8::Instance()->GetLayer(0));
     new SonicteamUSA::System::DebugDisp;
-    fn_8003A840();
-    fn_8004414C(fn_801EB304(fn_8001C4F8(), 0), fn_80046178()->m_levels[15]);
-    fn_8010A458();
-    new TextureUVAnimManagerTask(fn_801EB304(fn_8001C4F8(), 0));
+    UnkManager_8003A840::Instance();
+    fn_8004414C(UnkTaskManager_8001C4F8::Instance()->GetLayer(0),
+                UnkLayerManager_80046178::Instance()->GetLevel(15));
+    UnkRegistry_8010A458::Instance();
+    new TextureUVAnimManagerTask(UnkTaskManager_8001C4F8::Instance()->GetLayer(0));
     UnkRegistry_801DE414Singleton::Instance();
     fn_801DDEF0();
     fn_800AD3A8(14);
@@ -240,7 +242,7 @@ bool fn_801E2234(void) {
     Sonicteam::System::Singleton<
         Effect::PJS::EffectManagerPJS,
         Sonicteam::System::CreateStatic<Effect::PJS::EffectManagerPJS> >::Instance();
-    fn_80474258(fn_8000DCC0()->field_0x0);
+    fn_80474258(UnkSingleton_8000DCC0::Instance()->field_0x0);
     fn_801E59C4();
     CARDInit();
 #if !defined(VERSION_GUPE8P)
@@ -283,7 +285,7 @@ bool fn_801E1EB8(void) {
             return false;
         }
 
-        fn_801EB370(fn_8001C4F8(), l_frameTime);
+        UnkTaskManager_8001C4F8::Instance()->Update(l_frameTime);
         l_started = true;
         return true;
     }
@@ -303,7 +305,7 @@ bool fn_801E1EB8(void) {
     }
 
     fn_804157E8(60.0f / static_cast<float>(lbl_8057D6A0.field_0x50) * static_cast<float>(frames));
-    fn_801EB370(fn_8001C4F8(), l_frameTime);
+    UnkTaskManager_8001C4F8::Instance()->Update(l_frameTime);
     fn_801E3EC4(lbl_805EF9F4);
 
     if (g_unk805EF9A8->UnkSlot2()) {
@@ -314,9 +316,9 @@ bool fn_801E1EB8(void) {
 
         delete g_unk805EF9A8;
         g_unk805EF9A8 = 0;
-        fn_801EB370(fn_8001C4F8(), l_frameTime);
-        fn_801EB370(fn_8001C4F8(), l_frameTime);
-        fn_801EB370(fn_8001C4F8(), l_frameTime);
+        UnkTaskManager_8001C4F8::Instance()->Update(l_frameTime);
+        UnkTaskManager_8001C4F8::Instance()->Update(l_frameTime);
+        UnkTaskManager_8001C4F8::Instance()->Update(l_frameTime);
         TDestroyManager::DestroyAll();
         Sonicteam::System::Singleton<
             UnkObject_801E59B8, Sonicteam::System::CreateStatic<UnkObject_801E59B8> >::Instance()

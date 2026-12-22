@@ -26,6 +26,7 @@
 #include "Game/SetClumpWorld.h"
 #include "Game/UnkBossCharaColliImpl_8017956C.h"
 #include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/UnkManager_80074194.h"
 #include "Game/UnkManager_80079808.h"
 #include "Game/UnkPtrList_80028B30.h"
 #include "Game/UnkResource_80012700.h"
@@ -62,7 +63,7 @@ BlackDoomCtrlUnit_GetStatus::BlackDoomCtrlUnit_GetStatus(BlackDoomVarParam *para
     m_blackDoomParam->field_0x164 = 0.0f;
 #endif
 
-    boost::weak_ptr<CharInfo> player = fn_800A8B74(fn_80074194(), lbl_805EE588);
+    boost::weak_ptr<CharInfo> player = fn_800A8B74(UnkManager_80074194::Instance(), lbl_805EE588);
     boost::shared_ptr<CharInfo> playerInfo = player.lock();
     if (playerInfo) {
         m_blackDoomParam->field_0x130 = playerInfo->m_position;
@@ -72,7 +73,7 @@ BlackDoomCtrlUnit_GetStatus::BlackDoomCtrlUnit_GetStatus(BlackDoomVarParam *para
 BlackDoomCtrlUnit_GetStatus::~BlackDoomCtrlUnit_GetStatus() {}
 
 bool BlackDoomCtrlUnit_GetStatus::Update(float arg) {
-    boost::weak_ptr<CharInfo> player = fn_800A8B74(fn_80074194(), lbl_805EE588);
+    boost::weak_ptr<CharInfo> player = fn_800A8B74(UnkManager_80074194::Instance(), lbl_805EE588);
     boost::shared_ptr<CharInfo> playerInfo = player.lock();
     if (playerInfo) {
         m_blackDoomParam->field_0x13C = playerInfo->m_position;
@@ -172,7 +173,7 @@ void BlackDoomCtrlUnit_AttackCallback::fn_8023357C(AttackCallbackParam &param) {
     float health = m_blackDoomParam->field_0x24;
     m_blackDoomParam->field_0x154 += param.field_0x50;
     m_blackDoomParam->field_0x160 += param.field_0x50;
-    fn_8016F0CC(&fn_80079808()->field_0x70C, 0,
+    fn_8016F0CC(&UnkManager_80079808::Instance()->field_0x70C, 0,
                 (float)m_blackDoomParam->m_params.field_0x1C * param.field_0x50);
 
     boost::shared_ptr<CharaColliAttack> attack = param.field_0x0.lock();
@@ -790,7 +791,7 @@ BlackDoomCtrlUnit_DispEye::BlackDoomCtrlUnit_DispEye(BlackDoomVarParam *param)
     }
     if (m_clump != 0) {
         int index = fn_80169350(fn_80169364(m_clump));
-        RpWorld *world = fn_800593D0(fn_8003A840(), index);
+        RpWorld *world = UnkManager_8003A840::Instance()->GetWorld(index);
         SetClumpWorld(world, m_clump);
         m_frame = static_cast<RwFrame *>(m_clump->object.parent);
         m_parameters = new Unk801A35ACParameters;
@@ -852,7 +853,7 @@ BlackDoomCtrlUnit_DispAura::BlackDoomCtrlUnit_DispAura(BlackDoomVarParam *param)
     }
     if (m_clump != 0) {
         int index = fn_80169350(fn_80169364(m_clump));
-        RpWorld *world = fn_800593D0(fn_8003A840(), index);
+        RpWorld *world = UnkManager_8003A840::Instance()->GetWorld(index);
         SetClumpWorld(world, m_clump);
         if (m_blackDoomParam->field_0x3C != 0) {
             m_motion = new Unk80015A7C(m_clump, m_blackDoomParam->field_0x3C);

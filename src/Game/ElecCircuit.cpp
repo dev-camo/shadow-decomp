@@ -8,6 +8,7 @@
 #include "Game/GadgetTypeInfo.h"
 #include "Game/UnkManager_800CB69C.h"
 #include "Game/fn_8006_resource_list.h"
+#include "Game/UnkTaskManager_8001C4F8.h"
 #include "layout_check.h"
 
 class ElecCircuit : public Gadget {
@@ -62,7 +63,7 @@ void ElecCircuit::UpdateBody(float dt) {
 
     switch (m_state) {
     case 0:
-        if (fn_8016904C(fn_800CB69C(), field_0x3C) == 1) {
+        if (fn_8016904C(UnkManager_800CB69C::Instance(), field_0x3C) == 1) {
             m_state = 3;
             m_model->fn_80161880();
             m_model->fn_801604FC();
@@ -73,7 +74,7 @@ void ElecCircuit::UpdateBody(float dt) {
         }
         break;
     case 1:
-        if (fn_8016904C(fn_800CB69C(), field_0x3C) == 1) {
+        if (fn_8016904C(UnkManager_800CB69C::Instance(), field_0x3C) == 1) {
             m_state = 3;
             m_model->fn_80161880();
             m_model->fn_80162804();
@@ -124,7 +125,7 @@ extern "C" void fn_801F7910(void) {
 extern "C" void fn_801F790C(void) {}
 
 void ElecCircuit::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    new ElecCircuit(fn_801EB304(fn_8001C4F8(), 11), owner);
+    new ElecCircuit(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), owner);
 }
 
 GadgetTypeInfo lbl_805422C0 = {

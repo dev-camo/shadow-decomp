@@ -20,8 +20,10 @@
 #include "Game/UnkCameraResource_80011CE8.h"
 #include "Game/UnkManager_80009548.h"
 #include "Game/UnkManager_80013BC4.h"
+#include "Game/UnkManager_80074194.h"
 #include "Game/UnkManager_80074470.h"
 #include "Game/UnkManager_80079808.h"
+#include "Game/UnkManager_80109D64.h"
 #include "Game/UnkResource_80012700.h"
 #include "Game/UnkSingleton_8000DCC0.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
@@ -210,7 +212,7 @@ bool BossCtrlUnit_FixLookCharCamera::Update(float arg) {
 
     if (fn_80291514()) {
         if (field_0x28.expired()) {
-            UnkEntry_80178B5C *entry = fn_80178B5C(fn_80079808(), 0);
+            UnkEntry_80178B5C *entry = fn_80178B5C(UnkManager_80079808::Instance(), 0);
             if (entry == 0 || fn_8016EEC8(entry) != 12) {
                 UnkCameraModeParams_8000EBB0 params;
                 params.field_0x4C[0] = field_0x8;
@@ -251,7 +253,7 @@ BossCtrlUnit_CheckFirstDamage::~BossCtrlUnit_CheckFirstDamage() {}
 
 bool BossCtrlUnit_CheckFirstDamage::Update(float arg) {
     if (m_param->field_0x24 < m_param->field_0x8) {
-        fn_801FAF00(fn_80109D64(), field_0xC, field_0x10, 0, 0);
+        fn_801FAF00(UnkManager_80109D64::Instance(), field_0xC, field_0x10, 0, 0);
         return true;
     }
     return false;
@@ -280,18 +282,18 @@ BossCtrlUnit_CheckEvent::BossCtrlUnit_CheckEvent(BossVarParam *param) : BossCtrl
 BossCtrlUnit_CheckEvent::~BossCtrlUnit_CheckEvent() {}
 
 bool BossCtrlUnit_CheckEvent::Update(float arg) {
-    boost::weak_ptr<CharInfo> player = fn_800A8B74(fn_80074194(), lbl_805EE588);
+    boost::weak_ptr<CharInfo> player = fn_800A8B74(UnkManager_80074194::Instance(), lbl_805EE588);
     boost::shared_ptr<CharInfo> playerInfo = player.lock();
     if (playerInfo && fn_800B77A0(playerInfo)) {
         return false;
     }
     if (m_param->field_0x1A != 0) {
-        if (fn_80074470()->field_0x8 != 3) {
-            fn_80074470()->fn_80175EEC(3, false);
+        if (UnkManager_80074470::Instance()->field_0x8 != 3) {
+            UnkManager_80074470::Instance()->fn_80175EEC(3, false);
         }
         m_param->field_0x28 += arg;
-    } else if (fn_80074470()->field_0x8 == 3) {
-        fn_80074470()->fn_80175EEC(4, false);
+    } else if (UnkManager_80074470::Instance()->field_0x8 == 3) {
+        UnkManager_80074470::Instance()->fn_80175EEC(4, false);
     }
     return false;
 }
@@ -348,7 +350,7 @@ BossCtrlUnit_StageObject::BossCtrlUnit_StageObject(BossVarParam *param,
     }
     if (m_clumps[0] != 0) {
         int index = fn_80169350(fn_80169364(m_clumps[0]));
-        RpWorld *world = fn_800593D0(fn_8003A840(), index);
+        RpWorld *world = UnkManager_8003A840::Instance()->GetWorld(index);
         SetClumpWorld(world, m_clumps[0]);
         if (m_parameters != 0) {
             fn_80038198(m_clumps[0], m_parameters);
@@ -389,7 +391,7 @@ BossCtrlUnit_StageObject::BossCtrlUnit_StageObject(BossVarParam *param,
         }
         if (m_clumps[1] != 0) {
             int index = fn_80169350(fn_80169364(m_clumps[1]));
-            RpWorld *world = fn_800593D0(fn_8003A840(), index);
+            RpWorld *world = UnkManager_8003A840::Instance()->GetWorld(index);
             SetClumpWorld(world, m_clumps[1]);
             if (m_parameters != 0) {
                 fn_80038198(m_clumps[1], m_parameters);
@@ -432,9 +434,9 @@ BossCtrlUnit_StageObject::~BossCtrlUnit_StageObject() {
 
 bool BossCtrlUnit_StageObject::Update(float arg) {
     bool blocking = false;
-    Fn8040Vector3 camera(
-        *fn_80010244(UnkManager_80009548::Instance(), fn_8000DCC0()->fn_800623A8()));
-    boost::weak_ptr<CharInfo> player = fn_800A8B74(fn_80074194(), lbl_805EE588);
+    Fn8040Vector3 camera(*fn_80010244(UnkManager_80009548::Instance(),
+                                      UnkSingleton_8000DCC0::Instance()->fn_800623A8()));
+    boost::weak_ptr<CharInfo> player = fn_800A8B74(UnkManager_80074194::Instance(), lbl_805EE588);
     boost::shared_ptr<CharInfo> playerInfo = player.lock();
     Fn8040Vector3 playerPosition;
     if (playerInfo) {
@@ -480,12 +482,12 @@ bool BossCtrlUnit_StageObject::Update(float arg) {
     for (int i = 0; i < 2; i++) {
         if (m_clumps[i] != 0) {
             int index = fn_80169350(fn_80169364(m_clumps[i]));
-            RpWorld *own = fn_800593D0(fn_8003A840(), index);
+            RpWorld *own = UnkManager_8003A840::Instance()->GetWorld(index);
             RpWorld *current = fn_8046256C(m_clumps[i]);
             if (alpha < 1.0f) {
                 if (index < 8 && own == current) {
                     fn_804623EC(current, m_clumps[i]);
-                    SetClumpWorld(fn_800593D0(fn_8003A840(), 9), m_clumps[i]);
+                    SetClumpWorld(UnkManager_8003A840::Instance()->GetWorld(9), m_clumps[i]);
                 }
             } else if (own != current) {
                 fn_804623EC(current, m_clumps[i]);

@@ -40,7 +40,7 @@ void fn_8033E9A0(const Fn8040Vector3 *position, const UnkRotation3 *rotation,
     static const float s_height = initHeight;
 
     int spawned = 0;
-    UnkObject_800BB74C *save = fn_800BB74C();
+    UnkObject_800BB74C *save = UnkObject_800BB74C::Instance();
     if (save != 0) {
         int weapons[6];
         for (int i = 0; i < 6; ++i) {

@@ -370,8 +370,8 @@ void GetItemCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver) {
             playerIdx = 0;
             playSound = false;
         }
-        UnkManager_80079808 *mgr = fn_80079808();
-        UnkEntry_80178B5C *entry = fn_80178B5C(fn_80079808(), playerIdx);
+        UnkManager_80079808 *mgr = UnkManager_80079808::Instance();
+        UnkEntry_80178B5C *entry = fn_80178B5C(UnkManager_80079808::Instance(), playerIdx);
         if (entry != NULL) {
             switch (m_item) {
             case 7:

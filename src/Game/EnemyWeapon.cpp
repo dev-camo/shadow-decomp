@@ -13,6 +13,7 @@
 #include "Game/WeaponStickBase.h"
 #include "Game/WeaponVacuumBase.h"
 #include "Game/fn_80221BA8.h"
+#include "Game/UnkManager_80074194.h"
 
 EnemyWeapon::EnemyWeapon(const boost::weak_ptr<CharInfo> &owner, int weaponType)
     : field_0x0(0), m_owner(owner), m_rotation(0.0f, 0.0f, 0.0f), field_0x30(0), field_0x34(0.0f) {
@@ -138,7 +139,8 @@ void EnemyWeapon::fn_801AADC0() {
     boost::shared_ptr<Weapon::WeaponLockonBase> lockon =
         boost::dynamic_pointer_cast<Weapon::WeaponLockonBase>(m_weapon);
     if (lockon) {
-        boost::weak_ptr<CharInfo> target = fn_800A8B74(fn_80074194(), lbl_805EE588);
+        boost::weak_ptr<CharInfo> target =
+            fn_800A8B74(UnkManager_80074194::Instance(), lbl_805EE588);
         if (!target.expired()) {
             /* Dereferenced without a null check: the target must not expire between expired()
              * and lock(). */

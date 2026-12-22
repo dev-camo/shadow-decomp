@@ -4,6 +4,7 @@
 #include "Game/FlyTypeExecuter.h"
 #include "Game/Npc.h"
 #include "Game/NpcFlyType.h"
+#include "Game/NpcManage.h"
 #include "Game/NpcSound.h"
 #include "Game/NpcTarget.h"
 #include "Game/NpcWatch.h"
@@ -18,6 +19,7 @@
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/UnkManager_8006F754.h"
 #include "Game/UnkStartupFloat_800E2570.h"
+#include "Game/UnkTaskManager_8001C4F8.h"
 #include "boost/shared_ptr.hpp"
 
 /* The character name (name inferred). The original has one "EggMonitor" (USA (GUPE8P) 0x804EE838),
@@ -85,8 +87,8 @@ NpcEggMonitor::~NpcEggMonitor() {}
 void NpcEggMonitor::fn_80079AB0() {
     boost::shared_ptr<Npc> npc = boost::dynamic_pointer_cast<Npc>(field_0x260.lock());
 
-    field_0x268 = fn_80075E30(fn_801EB304(fn_8001C4F8(), 7), npc);
-    field_0x26C = new Task(fn_801EB304(fn_8001C4F8(), 13));
+    field_0x268 = fn_80075E30(UnkTaskManager_8001C4F8::Instance()->GetLayer(7), npc);
+    field_0x26C = new Task(UnkTaskManager_8001C4F8::Instance()->GetLayer(13));
     field_0x26C->m_name = s_name;
     fn_800B8310(field_0x268, field_0x260);
 
@@ -117,7 +119,7 @@ void NpcEggMonitor::fn_80079AB0() {
 boost::weak_ptr<CharInfo> fn_802102C4() {
     boost::shared_ptr<Player::Npc::Npc> npc = Player::Npc::EggMonitor::NpcEggMonitor::Create();
     if (npc) {
-        fn_80074D94(fn_8006F754(), npc);
+        fn_80074D94(UnkManager_8006F754::Instance(), npc);
         npc->field_0x224->fn_8009EBA4(Player::Control::InitializeArgs(2));
         fn_8006F8D0(npc.get())->fn_800A871C(1);
     }

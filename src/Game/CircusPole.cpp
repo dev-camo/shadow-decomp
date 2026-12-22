@@ -24,6 +24,7 @@
 #include "Game/UnkString_8004F888.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_vector_types.h"
+#include "Game/UnkTaskManager_8001C4F8.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/shared_ptr.hpp"
@@ -75,7 +76,7 @@ CircusPole::CircusPole(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(pa
         UnkResourceManager_800122D4::Instance()->GetData(1, "PR0302CIRCUSPOLETOP.DFF"));
     fn_80037A80(m_clump, dmaResource);
     fn_801DE0EC(UnkRegistry_801DE414Singleton::Instance(), std::string("CircusPole"), m_clump);
-    m_layer = fn_8004DFB0(fn_80046178()->m_levels[2], "CircusPole");
+    m_layer = fn_8004DFB0(UnkLayerManager_80046178::Instance()->GetLevel(2), "CircusPole");
     m_layer->m_drawCallback = RenderDrawCallback(boost::bind(&CircusPole::OnDraw, this, _1));
     UpdateModelMatrix();
 }
@@ -151,7 +152,7 @@ extern "C" void fn_801307D8(void) {
 extern "C" void fn_801307D4(void) {}
 
 void CircusPole::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    new CircusPole(fn_801EB304(fn_8001C4F8(), 11), owner);
+    new CircusPole(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), owner);
 }
 
 static GadgetParamInfo s_paramInfo[] = {

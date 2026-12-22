@@ -14,6 +14,7 @@
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8000A950_near_zero.h"
 #include "Game/fn_8040_vector_types.h"
+#include "Game/UnkTaskManager_8001C4F8.h"
 #include "boost/bind.hpp"
 
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
@@ -38,7 +39,7 @@ extern "C" void fn_8026B164(void) {
 extern "C" void fn_8026B160(void) {}
 
 void SpaceGadget::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    new SpaceGadget(fn_801EB304(fn_8001C4F8(), 11), owner);
+    new SpaceGadget(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), owner);
 }
 
 void SpaceGadget::UpdateBody(float dt) {

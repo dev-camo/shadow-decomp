@@ -37,7 +37,7 @@ BossRootTask::~BossRootTask() {
 void BossRootTask::Update(float dt) {
     if (!m_initialized) {
         if (UnkResourceManager_800122D4::Instance()->GetLoadState(0x16) == 3 &&
-            fn_80074470()->field_0x8 == 3) {
+            UnkManager_80074470::Instance()->field_0x8 == 3) {
             Init();
             m_initialized = true;
         } else {

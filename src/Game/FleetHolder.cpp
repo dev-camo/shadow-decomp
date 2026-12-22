@@ -43,7 +43,9 @@
 #include "Game/DebugDisp.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/fn_8000A950_near_zero.h"
+#include "Game/UnkManager_80074194.h"
 #include "Game/UnkStartupFloat_800E2570.h"
+#include "Game/UnkTaskManager_8001C4F8.h"
 
 using Sonicteam::System::Geometry::Line;
 
@@ -130,7 +132,7 @@ extern "C" void fn_800CC030(void) {
 extern "C" void fn_800CC02C(void) {}
 
 void FleetHolder::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    FleetHolder *holder = new FleetHolder(fn_801EB304(fn_8001C4F8(), 11), owner);
+    FleetHolder *holder = new FleetHolder(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), owner);
     holder->fn_800CBD58(owner);
 }
 
@@ -485,7 +487,8 @@ void EggCannon::fn_800CE900(boost::shared_ptr<CharInfo> player, float dt) {
 }
 
 void EggCannon::fn_800CECCC(float dt) {
-    boost::shared_ptr<CharInfo> player = fn_800A8A7C(fn_80074194(), &m_baseInfo->m_position).lock();
+    boost::shared_ptr<CharInfo> player =
+        fn_800A8A7C(UnkManager_80074194::Instance(), &m_baseInfo->m_position).lock();
 
     fn_800CEBE8();
     if (player) {
@@ -519,7 +522,8 @@ void EggCannon::fn_800CECCC(float dt) {
         direction = direction - m_barrelInfo->m_position;
         fn_8040CE74(&direction);
         Fn8040Vector3 start(m_barrelInfo->m_position + direction * s_muzzleDistance.value);
-        new EggCannonBullet(fn_801EB304(fn_8001C4F8(), 11), start, direction, player->m_position);
+        new EggCannonBullet(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), start, direction,
+                            player->m_position);
         fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(),
                     m_fleet->field_0x0->m_fireSoundId, &m_barrelInfo->m_position, 0, 1);
         field_0x8.Reset(0);
@@ -694,7 +698,8 @@ void EggFleet::fn_800CC814() {
     fn_800C9B04(field_0x8);
 
     {
-        boost::shared_ptr<Mission::Mission> mission = fn_800740E4(fn_8006D6A8(), 0).lock();
+        boost::shared_ptr<Mission::Mission> mission =
+            fn_800740E4(UnkManager_8006D6A8::Instance(), 0).lock();
         if (mission.get() != 0) {
             mission->fn_8016B224(1, 0);
         }
@@ -704,7 +709,8 @@ void EggFleet::fn_800CC814() {
 }
 
 bool EggFleet::fn_800CCBBC() {
-    boost::shared_ptr<CharInfo> player = fn_800A8A7C(fn_80074194(), &field_0xC->m_position).lock();
+    boost::shared_ptr<CharInfo> player =
+        fn_800A8A7C(UnkManager_80074194::Instance(), &field_0xC->m_position).lock();
     if (!player) {
         return false;
     }

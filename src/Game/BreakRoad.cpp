@@ -1,11 +1,11 @@
 /* BreakRoad (class name from RTTI; the gadget's descriptor is "FALL_HIWAY"): a road section whose
- * model sets up one entry per road type. When the state of its tag in the manager of fn_800CB69C
- * reads 1, it starts the motion of that entry, creates a target object and plays sound 0x7154. An
- * accepted attack starts the motion without the target and the sound. Half a second later it
- * calls the model's fn_80161880, and once the motion's work flag 3 is set it finishes
- * (behaviour inferred). File name inferred from the class. Method names marked
- * "(name inferred)" in the header are not original. Definitions are in reverse address order
- * (deferred inlining emits functions last-defined first). */
+ * model sets up one entry per road type. When the state of its tag in UnkManager_800CB69C reads 1,
+ * it starts the motion of that entry, creates a target object and plays sound 0x7154. An accepted
+ * attack starts the motion without the target and the sound. Half a second later it calls the
+ * model's fn_80161880, and once the motion's work flag 3 is set it finishes (behaviour inferred).
+ * File name inferred from the class. Method names marked "(name inferred)" in the header are not
+ * original. Definitions are in reverse address order (deferred inlining emits functions
+ * last-defined first). */
 #include "Game/BreakRoad.h"
 #include "Game/CharInfo.h"
 #include "Game/GadgetTypeInfo.h"
@@ -15,6 +15,7 @@
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_804157E8_motion_control.h"
 #include "Game/fn_8040_vector_types.h"
+#include "Game/UnkTaskManager_8001C4F8.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/weak_ptr.hpp"
@@ -60,7 +61,7 @@ void BreakRoad::UpdateBody(float dt) {
 
     switch (m_state) {
     case 0:
-        if (fn_8016904C(fn_800CB69C(), m_tag) == 1) {
+        if (fn_8016904C(UnkManager_800CB69C::Instance(), m_tag) == 1) {
             m_model->fn_80162804();
             m_model->fn_80162A68(m_modelType, 0);
             m_model->fn_80160C28(m_modelType);
@@ -175,7 +176,7 @@ extern "C" void fn_80329F2C(void) {
 extern "C" void fn_80329F28(void) {}
 
 void BreakRoad::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    new BreakRoad(fn_801EB304(fn_8001C4F8(), 11), owner);
+    new BreakRoad(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), owner);
 }
 
 static GadgetParamInfo lbl_8055D008[] = {

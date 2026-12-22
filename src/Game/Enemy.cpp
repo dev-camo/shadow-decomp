@@ -12,9 +12,10 @@
  *   enemy->m_charInfo must be non-null (and for fn_8019A908, stay alive while the sound handle is
  *   active); UnkSoundManagerSingleton_80053164::Instance() must return non-null.
  * - fn_8019AAA4, fn_8019AAD4, fn_8019AADC, fn_8019AEE0, fn_8019AF04, fn_8019B000, fn_8019B0B0,
- *   fn_8019B0F8, fn_8019B184, fn_8019B1D8, fn_8019B200, fn_8019B24C, fn_8019B298, Enemy::fn_8019ABF4,
- *   Enemy::fn_8019AD0C: all pointer parameters (and this->m_parameter, this->m_display,
- *   this->m_charInfo, fn_80074194()) must be non-null where dereferenced unchecked. */
+ *   fn_8019B0F8, fn_8019B184, fn_8019B1D8, fn_8019B200, fn_8019B24C, fn_8019B298,
+ *   Enemy::fn_8019ABF4, Enemy::fn_8019AD0C: all pointer parameters (and this->m_parameter,
+ *   this->m_display, this->m_charInfo, UnkManager_80074194::Instance()) must be non-null where
+ *   dereferenced unchecked. */
 #include "Game/Enemy.h"
 
 #include "Game/AngleConversion.h"
@@ -58,6 +59,7 @@ static const char *s_enemyNames[16] = {
 };
 
 #include "Game/EnemyDestructor.h"
+#include "Game/UnkManager_80074194.h"
 
 extern "C" float fn_8019B298(Enemy *enemy, const Fn8040Vector3 *target) {
     Fn8040Vector3 diff(*fn_8017C690(enemy));
@@ -130,7 +132,8 @@ static inline bool CheckTargetBoundary(Enemy *enemy, const Fn8040Vector3 &pos) {
 }
 
 extern "C" bool fn_8019AF04(Enemy *enemy) {
-    boost::weak_ptr<CharInfo> nearest = fn_800A8A7C(fn_80074194(), fn_8017C690(enemy));
+    boost::weak_ptr<CharInfo> nearest =
+        fn_800A8A7C(UnkManager_80074194::Instance(), fn_8017C690(enemy));
     boost::shared_ptr<CharInfo> locked = nearest.lock();
     if (locked && CheckTargetBoundary(enemy, locked->m_position)) {
         enemy->field_0x40 = nearest;

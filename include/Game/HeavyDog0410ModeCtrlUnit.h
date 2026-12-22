@@ -11,32 +11,19 @@
 #include "Game/fn_80169BB0.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/fn_804157E8_motion_control.h"
+#include "Game/UnkManager_80109D64.h"
 #include "boost/weak_ptr.hpp"
 #include <dolphin/types.h>
 #include "layout_check.h"
 
-/* The mode control unit of the HEAVY_DOG_0410 boss and the units it creates, one for each mode
- * (class names and bases from RTTI; see HeavyDogCtrlUnit.h). The units request the next mode by
+/* The units that HeavyDog0410ModeCtrlUnit (HeavyDog0410CtrlUnit.h) creates, one for each mode of
+ * the HEAVY_DOG_0410 boss (class names and bases from RTTI). The units request the next mode by
  * storing it in BossVarParam::field_0x14, which BossModeCtrlUnit::Update moves to field_0xC and
  * passes to CreateUnit (see BossVarParam; the word "mode" is inferred from the class names). The
  * mode units' constructors are inline: the copies the linker keeps are those of
  * HeavyDog0410ModeCtrlUnit.cpp, which follow CreateUnit. Each unit uses the variables through
  * m_heavyDog0410Param; the parameter types are inferred from the boss task, which passes its
  * HeavyDog0410VarParam. */
-
-/* The constructor is inline: the boss task's copy (0x8024E9E0) is the one the linker keeps. Its
- * vtable (0x80549280-0x805492B8, USA) points to the destructor, Update and CreateUnit declared
- * below; its other function entries are adjustment thunks. The words after the vtable are
- * CreateUnit's switch table. */
-class HeavyDog0410ModeCtrlUnit : public HeavyDog0410CtrlUnit, public BossModeCtrlUnit {
-  public:
-    HeavyDog0410ModeCtrlUnit(HeavyDog0410VarParam *param)
-        : BossCtrlUnit(param), HeavyDog0410CtrlUnit(param), BossModeCtrlUnit(param) {}
-    virtual ~HeavyDog0410ModeCtrlUnit();
-    virtual bool Update(float arg);
-    virtual BossCtrlUnit *CreateUnit(int mode);
-};
-CHECK_SIZEOF(HeavyDog0410ModeCtrlUnit, 0x2C);
 
 class HeavyDog0410ModeCtrlUnit_WAIT : public HeavyDog0410CtrlUnit {
   public:
@@ -120,7 +107,7 @@ class HeavyDog0410ModeCtrlUnit_START : public HeavyDog0410CtrlUnit {
         m_heavyDog0410Param->AddCtrlUnit(new BossCtrlUnit_PlayCameraMotion(
             m_heavyDog0410Param, 14, &lbl_805E07A0, &lbl_805E07B8, 0.0f, 0.0f));
         m_heavyDog0410Param->field_0x1A = 0;
-        fn_801FAF00(fn_80109D64(), 223, 0, 0, 0);
+        fn_801FAF00(UnkManager_80109D64::Instance(), 223, 0, 0, 0);
         fn_8035367C("CsdFiles/BChara_HDog", "bchara", "open");
     }
     virtual ~HeavyDog0410ModeCtrlUnit_START();
@@ -139,7 +126,7 @@ class HeavyDog0410ModeCtrlUnit_BELOW_HALF : public HeavyDog0410CtrlUnit {
         m_heavyDog0410Param->AddCtrlUnit(
             new BossCtrlUnit_PlayCameraMotion(m_heavyDog0410Param, 12, 0.0f, 0.0f));
         m_heavyDog0410Param->field_0x1A = 0;
-        fn_801FAF00(fn_80109D64(), 225, 0, 0, 0);
+        fn_801FAF00(UnkManager_80109D64::Instance(), 225, 0, 0, 0);
         fn_8034DF48(12, -2);
     }
     virtual ~HeavyDog0410ModeCtrlUnit_BELOW_HALF();
@@ -162,7 +149,7 @@ class HeavyDog0410ModeCtrlUnit_DESTROY : public HeavyDog0410CtrlUnit {
             m_heavyDog0410Param, 13, &m_heavyDog0410Param->m_charInfo->m_position,
             &m_heavyDog0410Param->m_charInfo->m_rotation, 0.0f, 0.0f));
         m_heavyDog0410Param->field_0x1A = 0;
-        fn_801FAF00(fn_80109D64(), 226, 0, 0, 0);
+        fn_801FAF00(UnkManager_80109D64::Instance(), 226, 0, 0, 0);
         m_heavyDog0410Param->AddCtrlUnit(new HeavyDogCtrlUnit_DestroyEffect(m_heavyDog0410Param));
         fn_8034DF48(7, -2);
     }
@@ -195,7 +182,7 @@ class HeavyDog0410ModeCtrlUnit_ATK_BARRIER : public HeavyDog0410CtrlUnit {
         m_heavyDog0410Param->field_0x114 = 0;
         m_heavyDog0410Param->field_0x115 = 1;
         m_timer = 0.0f;
-        fn_801FAF00(fn_80109D64(), 229, 0, 0, 0);
+        fn_801FAF00(UnkManager_80109D64::Instance(), 229, 0, 0, 0);
         m_heavyDog0410Param->field_0x1C0 = m_heavyDog0410Param->field_0x1C4 + 1.0f;
         m_state = 0;
     }

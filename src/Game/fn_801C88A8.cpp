@@ -184,7 +184,8 @@ UnkCameraTrigger_801C8AD0::~UnkCameraTrigger_801C8AD0() {}
 bool UnkCameraTrigger_801C8AD0::CheckHit(boost::shared_ptr<CharInfo> charInfo,
                                          const PJSCamera::PJSCameraTargetInfo *target,
                                          bool useSegment) {
-    if (m_data->field_0x10.Test(2) && fn_8016904C(fn_800CB69C(), m_data->field_0x18) != 1) {
+    if (m_data->field_0x10.Test(2) &&
+        fn_8016904C(UnkManager_800CB69C::Instance(), m_data->field_0x18) != 1) {
         return false;
     }
     if (m_data->field_0x10.Test(6) &&

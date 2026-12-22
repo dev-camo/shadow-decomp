@@ -5,7 +5,7 @@
 
 #include "Game/ExternalCameraRequest.h"
 
-#include "Game/GetTaskGroup.h"
+#include "Game/UnkTaskGroup_801D0A78.h"
 #include "Game/SetCameraDataManager.h"
 #include "Game/StageCameraManager.h"
 #include "Game/Task.h"
@@ -13,7 +13,6 @@
 #include "Game/UnkManager_80009548.h"
 #include "Game/fn_8000D270.h"
 #include "Game/UnkObject_800B74B4.h"
-#include "Game/UnkTaskGroup_801D0A78.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 #include "layout_check.h"
@@ -87,8 +86,8 @@ void UnkFollowerManager_80099954::fn_801CE9F4(
 }
 
 void UnkFollowerManager_80099954::InitStage(int stageId) {
-    Task *parent = GetTaskGroup()->field_0x0;
-    if (fn_80176C3C(fn_800B74B4(), -1)->field_0x8 & 4) {
+    Task *parent = UnkTaskGroup_801D0A78::Instance()->field_0x0;
+    if (UnkObject_800B74B4::Instance()->FindRecord(-1)->field_0x8 & 4) {
         m_count = 2;
         fn_8000D270(UnkManager_80009548::Instance(), 1);
     } else {

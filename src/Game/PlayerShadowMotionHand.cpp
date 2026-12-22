@@ -139,7 +139,7 @@ void HandPart::CollectClump(std::vector<void *> &objects) {
 void HandPart::AttachToWorld() {
     if (m_clump != 0) {
         int worldIndex = fn_80169350(fn_80169364(m_clump));
-        RpWorld *world = fn_800593D0(fn_8003A840(), worldIndex);
+        RpWorld *world = UnkManager_8003A840::Instance()->GetWorld(worldIndex);
         if (world != 0) {
             SetClumpWorld(world, m_clump);
         }

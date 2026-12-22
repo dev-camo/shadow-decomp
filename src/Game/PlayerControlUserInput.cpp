@@ -111,7 +111,7 @@ void UserInput::Update(float dt) {
     }
 
     if (lbl_8057D6A0.field_0xCC.field_0x59 == 0) {
-        UnkManager_8006D6A8 *mgr = fn_8006D6A8();
+        UnkManager_8006D6A8 *mgr = UnkManager_8006D6A8::Instance();
         int cur = mgr->field_0x20;
         int next = cur;
         if ((input->field_0x20 & 0x200) != 0) {
@@ -560,7 +560,7 @@ void UserInput::fn_8009FD64(const UnkObject_80079F8C *input, const Fn8040Vector3
 void UserInput::fn_8009FA8C(const CommandPair *cmdX, const CommandPair *cmdA,
                             const CommandPair *cmdB, const CommandPair *cmdY) {
     (void)cmdA;
-    UnkEntry_80178B5C *entry = fn_80178B5C(fn_80079808(), m_player->field_0x54);
+    UnkEntry_80178B5C *entry = fn_80178B5C(UnkManager_80079808::Instance(), m_player->field_0x54);
     int iconX = 0;
     int iconB = 0;
     int iconY = 0;
@@ -666,7 +666,7 @@ void UserInput::fn_8009FA8C(const CommandPair *cmdX, const CommandPair *cmdA,
 }
 
 void UserInput::fn_8009FA44() {
-    UnkEntry_80178B5C *entry = fn_80178B5C(fn_80079808(), m_player->field_0x54);
+    UnkEntry_80178B5C *entry = fn_80178B5C(UnkManager_80079808::Instance(), m_player->field_0x54);
     if (entry != 0) {
         fn_8016EEF0(entry, 0);
     }

@@ -23,6 +23,7 @@
 #include "Game/UnkSoundManager_80053164.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_vector_types.h"
+#include "Game/UnkTaskManager_8001C4F8.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/shared_ptr.hpp"
@@ -203,7 +204,7 @@ void CircusBall::UpdateBody(float dt) {
         break;
 
     case 1:
-        if (fn_8016904C(fn_800CB69C(), m_key) == 1) {
+        if (fn_8016904C(UnkManager_800CB69C::Instance(), m_key) == 1) {
             m_model->fn_8016271C();
             m_model->fn_80160A84(0, 1);
             m_state = 2;
@@ -299,7 +300,7 @@ extern "C" void fn_8012F6F8(void) {
 extern "C" void fn_8012F6F4(void) {}
 
 void CircusBall::CircusBall::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    Task *parent = fn_801EB304(fn_8001C4F8(), 11);
+    Task *parent = UnkTaskManager_8001C4F8::Instance()->GetLayer(11);
 
     new CircusBall(parent, owner);
 }

@@ -28,6 +28,8 @@
 #include "Game/fn_804157E8_motion_control.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_vector_types.h"
+#include "Game/UnkManager_80074194.h"
+#include "Game/UnkTaskManager_8001C4F8.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 
@@ -138,7 +140,7 @@ void BAGunShip::UpdateBody(float dt) {
     switch (m_state) {
     case 0:
         if (m_comId > 0) {
-            if (fn_8016904C(fn_800CB69C(), m_comId) == 1) {
+            if (fn_8016904C(UnkManager_800CB69C::Instance(), m_comId) == 1) {
                 m_state = 2;
             }
         } else {
@@ -419,7 +421,8 @@ float BAGunShip::Shoot() {
         RwMatrix *ltm = RwFrameGetLTM(m_muzzleFrame);
         Fn8040Vector3 muzzle(ltm->pos.x, ltm->pos.y, ltm->pos.z);
         Fn8040Vector3 target(0.0f, 0.0f, 0.0f);
-        boost::weak_ptr<CharInfo> character = fn_800A8B74(fn_80074194(), lbl_805EE588);
+        boost::weak_ptr<CharInfo> character =
+            fn_800A8B74(UnkManager_80074194::Instance(), lbl_805EE588);
 
         if (boost::shared_ptr<CharInfo> info = character.lock()) {
             target = info->m_position;
@@ -451,7 +454,7 @@ extern "C" void fn_802FE2A8(void) {
 extern "C" void fn_802FE2A4(void) {}
 
 void BAGunShip::BAGunShip::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    Task *parent = fn_801EB304(fn_8001C4F8(), 11);
+    Task *parent = UnkTaskManager_8001C4F8::Instance()->GetLayer(11);
 
     new BAGunShip(parent, owner);
 }

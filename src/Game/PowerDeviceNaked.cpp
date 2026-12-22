@@ -30,6 +30,8 @@
 #include "Game/GadgetParticleCtrl.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_vector_types.h"
+#include "Game/UnkManager_8006D6A8.h"
+#include "Game/UnkTaskManager_8001C4F8.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/shared_ptr.hpp"
@@ -154,7 +156,7 @@ extern "C" void fn_800D49B8(void) {
 extern "C" void fn_800D49B4(void) {}
 
 void PowerDeviceNaked::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    new PowerDeviceNaked(fn_801EB304(fn_8001C4F8(), 11), owner);
+    new PowerDeviceNaked(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), owner);
 }
 
 PowerDeviceNaked::PowerDeviceNaked(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
@@ -215,10 +217,11 @@ void PowerDeviceNaked::UpdateBody(float dt) {
 
             state->m_broken = true;
             fn_800C985C(m_owner);
-            fn_8016907C(fn_800CB69C(), m_tag, 1);
+            fn_8016907C(UnkManager_800CB69C::Instance(), m_tag, 1);
 
             {
-                boost::shared_ptr<Mission::Mission> mission = fn_800740E4(fn_8006D6A8(), 2).lock();
+                boost::shared_ptr<Mission::Mission> mission =
+                    fn_800740E4(UnkManager_8006D6A8::Instance(), 2).lock();
 
                 if (mission.get() != 0) {
                     mission->fn_8016B224(1, 0);

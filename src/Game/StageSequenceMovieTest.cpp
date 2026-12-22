@@ -78,7 +78,7 @@ static void DrawMovieStat(const char *label, s32 value, int row);
 
 phaseImpl::phaseImpl() : m_isFinished(false), m_state(0) {
     CollectMovieFiles();
-    m_layer = fn_8004E24C(fn_80046178()->m_levels[16]);
+    m_layer = fn_8004E24C(UnkLayerManager_80046178::Instance()->GetLevel(16));
     m_layer->m_drawCallback =
         boost::function1<void, RednerDrawArgs &>(boost::bind(&phaseImpl::Draw, this, _1));
 }
@@ -186,7 +186,7 @@ static void DrawMovieStat(const char *label, s32 value, int row) {
 
 void phaseImpl::CollectMovieFiles() {
     UnkDirEntry_80044EAC *entries;
-    int count = fn_800371D8()->ReadDirectory(&entries, ".", 0);
+    int count = UnkFileManager_800371D8::Instance()->ReadDirectory(&entries, ".", 0);
     m_movieCount = 0;
     m_selectedIndex = 0;
     if (entries != 0) {

@@ -5,6 +5,7 @@
 #define GAME_UNKMANAGER_80074194_H
 
 #include "Game/PlayerManage.h"
+#include "Game/Singleton.h"
 #include "boost/shared_ptr.hpp"
 #include <vector>
 #include "layout_check.h"
@@ -26,9 +27,10 @@ CHECK_SIZEOF(PlayerManageUnit, 0x8);
 
 } // namespace Player
 
-/* The manager returned by fn_80074194 (placeholder name). Its constructor reserves four list
- * entries. The list holds PlayerManageUnit objects through shared pointers. */
-class UnkManager_80074194 {
+/* The player manager (placeholder name after its accessor, USA (GUPE8P) 0x80074194; the class has
+ * no RTTI). Its constructor reserves four list entries. The list holds PlayerManageUnit objects
+ * through shared pointers. */
+class UnkManager_80074194 : public Sonicteam::System::Singleton<UnkManager_80074194> {
   public:
     typedef std::vector<boost::shared_ptr<Player::PlayerManageUnit> > UnitList;
 

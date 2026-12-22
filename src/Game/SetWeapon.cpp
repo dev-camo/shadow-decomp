@@ -21,6 +21,7 @@
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_80169BE4.h"
 #include "Game/fn_8040_vector_types.h"
+#include "Game/UnkTaskManager_8001C4F8.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/weak_ptr.hpp"
@@ -250,7 +251,7 @@ extern "C" void fn_8011EC80(void) {
 extern "C" void fn_8011EC7C(void) {}
 
 void SetWeapon::SetWeaponTask::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    new SetWeaponTask(fn_801EB304(fn_8001C4F8(), 11), owner);
+    new SetWeaponTask(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), owner);
 }
 
 /* The label callback of the "weapon" parameter: the name of the weapon type the value selects, or
@@ -309,7 +310,7 @@ extern "C" void fn_8011E938(int type, const Fn8040Vector3 *position, UnkRotation
         arms->SetTransform(&ground, rotation);
 
         /* The parent is looked up before the allocation here (unlike in Create). */
-        Task *parent = fn_801EB304(fn_8001C4F8(), 11);
+        Task *parent = UnkTaskManager_8001C4F8::Instance()->GetLayer(11);
 
         new SetWeapon::WeaponTask(parent, arms);
     }
@@ -327,7 +328,7 @@ extern "C" void fn_8011E630(const boost::shared_ptr<Weapon::Item> &item,
     arms->SetTransform(position, &rotation);
 
     /* The parent is looked up before the allocation here (unlike in Create). */
-    Task *parent = fn_801EB304(fn_8001C4F8(), 11);
+    Task *parent = UnkTaskManager_8001C4F8::Instance()->GetLayer(11);
 
     new SetWeapon::WeaponTask(parent, arms);
 }

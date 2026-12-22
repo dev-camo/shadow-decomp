@@ -20,6 +20,7 @@
 #include "Game/fn_802062FC.h"
 #include "Game/fn_80305AD8.h"
 #include "Game/fn_8040_vector_types.h"
+#include "Game/UnkTaskManager_8001C4F8.h"
 #include <cstdio>
 #include <cstring>
 
@@ -79,18 +80,10 @@ void fn_800CBB10(UnkGlobal_8057D6A0 *global) {
     fn_80203890(&global->field_0xA8);
 }
 
-TGameDefaultParam *fn_800CBAA4(void) {
-    if (TGameDefaultParam::s_instance == 0) {
-        static TGameDefaultParam param;
-        TGameDefaultParam::s_instance = &param;
-    }
-    return TGameDefaultParam::s_instance;
-}
-
 void fn_800CBA58(UnkBuildSettings_800CBA58 *settings) {
-    settings->rom = fn_800CBAA4()->field_0x0;
-    settings->region = fn_800CBAA4()->field_0x4;
-    settings->area = fn_800CBAA4()->field_0x8;
+    settings->rom = TGameDefaultParam::Instance()->field_0x0;
+    settings->region = TGameDefaultParam::Instance()->field_0x4;
+    settings->area = TGameDefaultParam::Instance()->field_0x8;
 }
 
 } // extern "C"
@@ -155,7 +148,7 @@ void fn_800CB798(UnkOwnerManager_800C9B84 *manager) {
         fn_800CA1E0(manager->field_0x0);
         manager->field_0x4 = 1;
     }
-    fn_801691F4(fn_800CB69C());
+    fn_801691F4(UnkManager_800CB69C::Instance());
 }
 
 void fn_800CB758(UnkOwnerManager_800C9B84 *manager) {
@@ -165,31 +158,12 @@ void fn_800CB758(UnkOwnerManager_800C9B84 *manager) {
     }
 }
 
-} // extern "C"
-
-UnkManager_800CB69C::~UnkManager_800CB69C() {}
-
-extern "C" {
-
-UnkManager_800CB69C *fn_800CB6D0(void) {
-    static UnkManager_800CB69C manager;
-    return &manager;
-}
-
-UnkManager_800CB69C *fn_800CB69C(void) {
-    static UnkManager_800CB69C *s_instance;
-    if (s_instance == 0) {
-        s_instance = fn_800CB6D0();
-    }
-    return s_instance;
-}
-
 void fn_800CB654(UnkOwnerManager_800C9B84 *manager) {
     if (manager->field_0x0 != 0) {
         fn_800CA0CC(manager->field_0x0);
         manager->field_0x4 = 1;
     }
-    fn_80169174(fn_800CB69C());
+    fn_80169174(UnkManager_800CB69C::Instance());
 }
 
 void fn_800CB594(UnkOwnerManager_800C9B84 *manager, float dt) {
@@ -257,7 +231,7 @@ SetManagerTask::SetManagerTask(Task *parent) : Task(parent) {
 SetManagerTask::~SetManagerTask() {}
 
 void SetManagerTask::Update(float dt) {
-    fn_800CB594(fn_800C9B84(), dt);
+    fn_800CB594(UnkOwnerManager_800C9B84::Instance(), dt);
 }
 
 extern "C" {
@@ -351,8 +325,8 @@ UnkObject_800CB08C::~UnkObject_800CB08C() {
 extern "C" {
 
 bool fn_800CADBC(UnkObject_800CB08C *object, const char *path) {
-    UnkSetFileHeader_800CB368 *file =
-        static_cast<UnkSetFileHeader_800CB368 *>(fn_800371D8()->Load(path, 0));
+    UnkSetFileHeader_800CB368 *file = static_cast<UnkSetFileHeader_800CB368 *>(
+        UnkFileManager_800371D8::Instance()->Load(path, 0));
     if (file != 0) {
         fn_800CB368(file);
         if (strncmp(file->magic, s_setFileMagic, 4) != 0) {
@@ -412,8 +386,8 @@ bool fn_800CAD04(UnkObject_800CB08C *object, const char *path, u32 setBits, u32 
 
 bool fn_800CAC5C(UnkObject_800CB08C *object, const char *path) {
     u32 size;
-    UnkSetIdHeader_800CB340 *file =
-        static_cast<UnkSetIdHeader_800CB340 *>(fn_800371D8()->Load(path, &size));
+    UnkSetIdHeader_800CB340 *file = static_cast<UnkSetIdHeader_800CB340 *>(
+        UnkFileManager_800371D8::Instance()->Load(path, &size));
     fn_800CB340(file);
     s32 count = file->count;
     object->m_setIdCount = count;
@@ -710,7 +684,7 @@ void fn_800CA258(UnkObject_800CB08C *object) {
     for (int i = 0; i < UnkObject_800CB08C::OWNER_COUNT; i++) {
         object->m_records[i].flags |= 4;
     }
-    fn_801EB2C4(fn_8001C4F8());
+    UnkTaskManager_8001C4F8::Instance()->fn_801EB2C4();
 }
 
 void fn_800CA1E0(UnkObject_800CB08C *object) {
@@ -727,7 +701,7 @@ void fn_800CA194(UnkObject_800CB08C *object) {
     for (int i = 0; i < UnkObject_800CB08C::OWNER_COUNT; i++) {
         object->m_records[i].flags |= 4;
     }
-    fn_801EB2C4(fn_8001C4F8());
+    UnkTaskManager_8001C4F8::Instance()->fn_801EB2C4();
 }
 
 void fn_800CA0CC(UnkObject_800CB08C *object) {

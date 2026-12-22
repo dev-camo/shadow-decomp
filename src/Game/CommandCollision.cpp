@@ -70,7 +70,7 @@ void CommandCollision::UpdateBody(float dt) {
         m_state = 1;
         break;
     case 1:
-        if (m_comId > 0 && fn_8016904C(fn_800CB69C(), m_comId) == 1) {
+        if (m_comId > 0 && fn_8016904C(UnkManager_800CB69C::Instance(), m_comId) == 1) {
             m_flags.Set(0);
         }
         if (m_flags.Test(0)) {

@@ -13,6 +13,7 @@
 #include "Game/UnkResource_80012700.h"
 #include "Game/UnkScreen_80272E94.h"
 #include "Game/UnkSingleton_8000DCC0.h"
+#include "Game/UnkTaskManager_8001C4F8.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/shared_ptr.hpp"
@@ -95,7 +96,7 @@ static RwIm2DVertex s_vertices[4];
 /* Creates the icon's layer under render level 19 and binds Draw to it. The bound callback keeps
  * this icon's raw pointer, so the icon must stay alive while the layer can still draw. */
 Icon::Icon(ManagerUnit *unit, int type, int index) : m_unit(unit), m_type(type), m_index(index) {
-    m_layer = fn_8004E24C(fn_80046178()->m_levels[19]);
+    m_layer = fn_8004E24C(UnkLayerManager_80046178::Instance()->GetLevel(19));
     m_layer->m_drawCallback = RenderDrawCallback(boost::bind(&Icon::Draw, this, _1));
 }
 
@@ -116,10 +117,10 @@ Icon::~Icon() {}
  * goes below 0, so the alpha stays in 0..255). The vertices are shared by all icons; their u and v
  * are set once by the singleton's constructor. */
 void Icon::Draw(RednerDrawArgs &) {
-    if (fn_80074470()->field_0x8 == 5) {
+    if (UnkManager_80074470::Instance()->field_0x8 == 5) {
         return;
     }
-    int screen = fn_80271D8C(fn_8000DCC0(), m_unit->m_player);
+    int screen = fn_80271D8C(UnkSingleton_8000DCC0::Instance(), m_unit->m_player);
     if (screen == -1) {
         return;
     }
@@ -171,7 +172,7 @@ ManagerUnit::~ManagerUnit() {
  * nothing for an empty row. */
 void ManagerUnit::fn_80345888(float dt) {
     if (!m_icons.empty()) {
-        int state = fn_80074470()->field_0x8;
+        int state = UnkManager_80074470::Instance()->field_0x8;
         if (state != 3 && state != 9 && state != 5) {
             fn_80345564();
         } else {
@@ -230,7 +231,7 @@ UnkItemDisplay_8009B6A0::~UnkItemDisplay_8009B6A0() {
  * here: the task tree owns it, and its destructor calls fn_80344F24. m_task stays null if the
  * allocation fails. */
 void UnkItemDisplay_8009B6A0::fn_80344F70() {
-    m_task = new ManagerTask(fn_801EB304(fn_8001C4F8(), 15));
+    m_task = new ManagerTask(UnkTaskManager_8001C4F8::Instance()->GetLayer(15));
 }
 
 /* Called by the task's destructor: clears every row, forgets the textures (the dictionary is

@@ -4,6 +4,7 @@
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/UnkManager_80044254.h"
 #include "Game/UnkManager_80074470.h"
+#include "Game/UnkManager_80178678.h"
 #include <dolphin/types.h>
 
 /* Stage init state read by InitAction::fn_8017458C and set to 1 by fn_80176C84.cpp. */
@@ -27,12 +28,12 @@ void InitAction::fn_8017458C() {
         break;
     case 1:
         if (lbl_8057D6A0.field_0xA8.field_0xA != 0) {
-            fn_80074470()->fn_80175EEC(12, true);
+            UnkManager_80074470::Instance()->fn_80175EEC(12, true);
         } else if (lbl_8057D6A0.field_0xCC.field_0x5A != 0) {
-            fn_80074470()->fn_80175EEC(13, true);
+            UnkManager_80074470::Instance()->fn_80175EEC(13, true);
         } else {
-            fn_80074470()->fn_80175EEC(3, true);
-            fn_8025DBC0(fn_80178678(), 0);
+            UnkManager_80074470::Instance()->fn_80175EEC(3, true);
+            fn_8025DBC0(UnkManager_80178678::Instance(), 0);
             UnkManagerSingleton_80044254::Instance()->SetAlpha(1.0f);
         }
         break;

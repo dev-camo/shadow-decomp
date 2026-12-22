@@ -15,6 +15,7 @@
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/fn_801BFC28.h"
+#include "Game/UnkTaskManager_8001C4F8.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 
@@ -222,7 +223,7 @@ extern "C" void fn_80292A64(const boost::weak_ptr<CharInfo> &rider, const Fn8040
     /* The parent has a variable of its own: the original keeps the pointer in a scratch register
      * across the load of the allocation size (USA (GUPE8P) 0x80292A8C-0x80292A94); written as the
      * constructor's argument, the function is one instruction shorter (measured). */
-    Task *parent = fn_801EB304(fn_8001C4F8(), 11);
+    Task *parent = UnkTaskManager_8001C4F8::Instance()->GetLayer(11);
 
     new Parachute::Parachute(parent, rider, position, angles);
 }

@@ -111,10 +111,10 @@ void UnkMotionSubImpl_8034FBFC::CollectModels(std::vector<void *> &objects) {
 }
 
 void UnkMotionSubImpl_8034FBFC::AddToWorlds() {
-    UnkManager_8003A840 *manager = fn_8003A840();
+    UnkManager_8003A840 *manager = UnkManager_8003A840::Instance();
     for (int i = 0; i < 3; i++) {
         if (m_clumps[i] != 0) {
-            RpWorld *world = fn_800593D0(manager, fn_80169350(fn_80169364(m_clumps[i])));
+            RpWorld *world = manager->GetWorld(fn_80169350(fn_80169364(m_clumps[i])));
             if (world != 0) {
                 SetClumpWorld(world, m_clumps[i]);
             }

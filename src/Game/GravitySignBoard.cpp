@@ -15,6 +15,7 @@
 #include "Game/fn_8000AD08_near_equal.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_vector_types.h"
+#include "Game/UnkTaskManager_8001C4F8.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 #include "layout_check.h"
@@ -101,7 +102,7 @@ extern "C" void fn_802590D0(void) {
 }
 
 void GravitySignBoard::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    new GravitySignBoard(fn_801EB304(fn_8001C4F8(), 11), owner);
+    new GravitySignBoard(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), owner);
 }
 
 void GravitySignBoard::UpdateBody(float dt) {

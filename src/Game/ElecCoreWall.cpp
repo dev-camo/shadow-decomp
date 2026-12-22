@@ -26,6 +26,7 @@
 #include "Game/fn_80037A80.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_vector_types.h"
+#include "Game/UnkTaskManager_8001C4F8.h"
 #include "rw/rpdmorph.h"
 #include "rw/rpworld.h"
 #include "boost/bind.hpp"
@@ -78,7 +79,7 @@ ElecCoreWall::ElecCoreWall(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadge
     fn_80037A80(m_clump11, dma11);
     fn_80037A80(m_clump21, dma21);
 
-    m_layer = fn_8004DFB0(fn_80046178()->m_levels[10], "ElecCoreWall");
+    m_layer = fn_8004DFB0(UnkLayerManager_80046178::Instance()->GetLevel(10), "ElecCoreWall");
     m_layer->m_drawCallback = RenderDrawCallback(boost::bind(&ElecCoreWall::OnDraw, this, _1));
 
     boost::shared_ptr<CharaColliBase> probe = fn_800C7C34(
@@ -265,7 +266,7 @@ extern "C" void fn_802647B8(void) {
 extern "C" void fn_802647B4(void) {}
 
 void ElecCoreWall::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    new ElecCoreWall(fn_801EB304(fn_8001C4F8(), 11), owner);
+    new ElecCoreWall(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), owner);
 }
 
 GadgetTypeInfo lbl_8054C084 = {

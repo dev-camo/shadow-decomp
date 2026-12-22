@@ -19,6 +19,8 @@
 #include "Game/UnkResource_80012700.h"
 #include "Game/UnkSphere_80035CEC.h"
 #include "Game/fn_8040_vector_types.h"
+#include "Game/UnkManager_80109D64.h"
+#include "Game/UnkTaskManager_8001C4F8.h"
 #include "boost/shared_ptr.hpp"
 
 static UnkSphere_80035CEC s_sphere(Fn8040Vector3(0.0f, 0.0f, 0.0f), 25.0f);
@@ -63,7 +65,7 @@ EggMeca511::EggMeca511(Task *parent, UnkGadgetOwner_800C9CD0 *owner, bool flag)
     : BossRootTask(parent, owner, flag, &m_varParam) {}
 
 void EggMeca511::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    new EggMeca511(fn_801EB304(fn_8001C4F8(), 14), owner, false);
+    new EggMeca511(UnkTaskManager_8001C4F8::Instance()->GetLayer(14), owner, false);
 }
 
 extern "C" void fn_802E9D60(void) {}
@@ -104,7 +106,7 @@ void EggMeca511::Init() {
         m_varParam.field_0x14 = 14;
     }
 
-    fn_801FAF00(fn_80109D64(), 211, 0, 0, 0);
+    fn_801FAF00(UnkManager_80109D64::Instance(), 211, 0, 0, 0);
     m_varParam.m_params.field_0x110 = 22;
     m_varParam.m_params.field_0x114 = 20;
 }

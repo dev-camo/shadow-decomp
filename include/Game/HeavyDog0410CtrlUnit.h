@@ -33,6 +33,20 @@ class HeavyDog0410CtrlUnit : public HeavyDogCtrlUnit {
 };
 CHECK_SIZEOF(HeavyDog0410CtrlUnit, 0x20);
 
+/* The constructor is inline: the boss task's copy (0x8024E9E0) is the one the linker keeps. Its
+ * vtable (0x80549280-0x805492B8, USA) points to the destructor, Update and CreateUnit declared
+ * below; its other function entries are adjustment thunks. The words after the vtable are
+ * CreateUnit's switch table. */
+class HeavyDog0410ModeCtrlUnit : public HeavyDog0410CtrlUnit, public BossModeCtrlUnit {
+  public:
+    HeavyDog0410ModeCtrlUnit(HeavyDog0410VarParam *param)
+        : BossCtrlUnit(param), HeavyDog0410CtrlUnit(param), BossModeCtrlUnit(param) {}
+    virtual ~HeavyDog0410ModeCtrlUnit();
+    virtual bool Update(float arg);
+    virtual BossCtrlUnit *CreateUnit(int mode);
+};
+CHECK_SIZEOF(HeavyDog0410ModeCtrlUnit, 0x2C);
+
 /* The three classes below are defined in HeavyDog0410CtrlUnit.cpp. */
 
 /* Moves the boss (see Update in HeavyDog0410CtrlUnit.cpp). */

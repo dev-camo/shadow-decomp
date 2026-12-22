@@ -20,6 +20,7 @@
 #include "Game/UnkParamCursor_800CBC20.h"
 #include "Game/UnkSoundManager_80053164.h"
 #include "Game/fn_8006_resource_list.h"
+#include "Game/UnkTaskManager_8001C4F8.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include <cstdio>
@@ -163,7 +164,7 @@ void Balloon::OnAttack(AttackCallbackParam &param) {
 }
 
 void Balloon::Create(const UnkBalloonParam_8013B2C0 &param) {
-    new Balloon(fn_801EB304(fn_8001C4F8(), 11), param);
+    new Balloon(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), param);
 }
 
 BalloonGenerator::BalloonGenerator(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
@@ -318,7 +319,7 @@ extern "C" void fn_8013AEC4(void) {
 }
 
 void BalloonGenerator::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    Task *parent = fn_801EB304(fn_8001C4F8(), 11);
+    Task *parent = UnkTaskManager_8001C4F8::Instance()->GetLayer(11);
 
     new BalloonGenerator(parent, owner);
 }

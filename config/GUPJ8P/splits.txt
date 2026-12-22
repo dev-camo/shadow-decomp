@@ -1468,7 +1468,7 @@ Game/PoleHolder.cpp:
 	.ctors      start:0x804AA34C end:0x804AA350
 	.rodata     start:0x804B7D28 end:0x804B84E0
 	.data       start:0x80523C90 end:0x805241A0
-	.bss        start:0x8057DEC0 end:0x8057DF58
+	.bss        start:0x8057DEC0 end:0x8057DFE8
 	.sdata      start:0x805E5598 end:0x805E5678
 	.sbss       start:0x805EEDE0 end:0x805EEE28
 	.sdata2     start:0x805F3890 end:0x805F38D8
@@ -2440,7 +2440,7 @@ Game/fn_8016EEC0.cpp:
 Game/fn_8016F67C.cpp:
 	.text       start:0x8016FA24 end:0x80171000
 	.bss        start:0x80580820 end:0x80580848
-	.sbss       start:0x805EF888 end:0x805EF89C
+	.sbss       start:0x805EF888 end:0x805EF8A0
 	.sdata2     start:0x805F5238 end:0x805F5250
 
 Game/TPjsEventActionScene.cpp:
@@ -2449,7 +2449,7 @@ Game/TPjsEventActionScene.cpp:
 	.data       start:0x8052C0B0 end:0x8052C0F8
 	.bss        start:0x80580848 end:0x80580898
 	.sdata      start:0x805E6E30 end:0x805E6E50
-	.sbss       start:0x805EF89C end:0x805EF8A8
+	.sbss       start:0x805EF8A0 end:0x805EF8A8
 	.sdata2     start:0x805F5250 end:0x805F5288
 
 Game/fn_80171B38.cpp:
@@ -2503,6 +2503,7 @@ Game/fn_80176C84.cpp:
 	.rodata     start:0x804C6320 end:0x804C6348
 	.data       start:0x8052C448 end:0x8052C480
 	.sdata      start:0x805E6F90 end:0x805E6FB0
+	.sbss       start:0x805EF918 end:0x805EF920
 	.sdata2     start:0x805F5470 end:0x805F5488
 
 Game/StageManager.cpp:
@@ -2511,7 +2512,7 @@ Game/StageManager.cpp:
 	.data       start:0x8052C480 end:0x8052C4E8
 	.bss        start:0x805808E0 end:0x80580978
 	.sdata      start:0x805E6FB0 end:0x805E6FE8
-	.sbss       start:0x805EF918 end:0x805EF948
+	.sbss       start:0x805EF920 end:0x805EF948
 	.sdata2     start:0x805F5488 end:0x805F54B0
 
 Game/BossCharaColli.cpp:
@@ -9532,6 +9533,6 @@ Game/fn_80272BFC.cpp:
 	.text       start:0x80272FFC end:0x802737C4
 	.ctors      start:0x804AA558 end:0x804AA55C
 	.data       start:0x8054D348 end:0x8054D358
-	.bss        start:0x805846F0 end:0x80584820
+	.bss        start:0x805846F0 end:0x80584890
 	.sbss       start:0x805F0788 end:0x805F07A0
 	.sdata2     start:0x805F84D0 end:0x805F84F8

@@ -24,6 +24,7 @@
 #include "Game/fn_80136B5C.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_vector_types.h"
+#include "Game/UnkTaskManager_8001C4F8.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/weak_ptr.hpp"
@@ -322,7 +323,7 @@ void Gong::OnModel2Collision(ColliDetectArgs &args) {
 namespace CSD {
 
 GongCSD::GongCSD(Task *parent, int motion) : Task(parent) {
-    m_layer = fn_8004DFB0(fn_80046178()->m_levels[14], "GongCSD");
+    m_layer = fn_8004DFB0(UnkLayerManager_80046178::Instance()->GetLevel(14), "GongCSD");
     m_layer->m_drawCallback = RenderDrawCallback(boost::bind(&GongCSD::OnDraw, this, _1));
 
     UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();
@@ -383,7 +384,7 @@ void GongCSD::OnDraw(RednerDrawArgs &args) {
 
 extern "C" void fn_80136B5C(int arg0) {
     if (arg0 != 5) {
-        Task *parent = fn_801EB304(fn_8001C4F8(), 11);
+        Task *parent = UnkTaskManager_8001C4F8::Instance()->GetLayer(11);
 
         new Gong::CSD::GongCSD(parent, arg0);
     }
@@ -397,7 +398,7 @@ extern "C" void fn_80136B14(void) {
 extern "C" void fn_80136B10(void) {}
 
 void Gong::Gong::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    new Gong(fn_801EB304(fn_8001C4F8(), 11), owner);
+    new Gong(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), owner);
 }
 
 static GadgetParamInfo s_paramInfo[] = {

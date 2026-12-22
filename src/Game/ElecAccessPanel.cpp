@@ -24,6 +24,8 @@
 #include "Game/fn_80038E84.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_vector_types.h"
+#include "Game/UnkManager_8006D6A8.h"
+#include "Game/UnkTaskManager_8001C4F8.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/weak_ptr.hpp"
@@ -45,8 +47,8 @@ static void fn_802496C0(boost::shared_ptr<CharInfo> hit, void *arg) {
     ElecAccessPanel **panel = static_cast<ElecAccessPanel **>(arg);
 
     if (panel != 0) {
-        if (fn_8016904C(fn_800CB69C(), (*panel)->m_comId) != 1) {
-            fn_801690D0(fn_800CB69C(), (*panel)->m_comId, 1);
+        if (fn_8016904C(UnkManager_800CB69C::Instance(), (*panel)->m_comId) != 1) {
+            fn_801690D0(UnkManager_800CB69C::Instance(), (*panel)->m_comId, 1);
             (*panel)->Activate();
         }
     }
@@ -67,7 +69,7 @@ ElecAccessPanel::ElecAccessPanel(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
     } else if (dynamic_cast<ElecAccessPanelData *>(m_owner->m_adapterState)->m_state == 3) {
         const u8 comId = m_comId;
 
-        fn_801690D0(fn_800CB69C(), comId, 1);
+        fn_801690D0(UnkManager_800CB69C::Instance(), comId, 1);
     }
 
     m_model = new GadgetModelInfo(1, "ACCESS.BIN");
@@ -79,7 +81,7 @@ ElecAccessPanel::ElecAccessPanel(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
 
     ElecAccessPanelData *data = dynamic_cast<ElecAccessPanelData *>(m_owner->m_adapterState);
 
-    if (fn_8016904C(fn_800CB69C(), m_comId) != 1) {
+    if (fn_8016904C(UnkManager_800CB69C::Instance(), m_comId) != 1) {
         m_state = 0;
         data->m_state = 0;
         m_model->fn_8015FA78(fn_80248AE0, 0);
@@ -126,13 +128,15 @@ void ElecAccessPanel::UpdateBody(float dt) {
             /* The original repeats the lookup in each branch (one lookup with the id chosen
              * first compiles to different code). */
             if (lbl_8057D6A0.field_0xCC.field_0x59 != 0) {
-                boost::shared_ptr<Mission::Mission> mission = fn_800740E4(fn_8006D6A8(), 1).lock();
+                boost::shared_ptr<Mission::Mission> mission =
+                    fn_800740E4(UnkManager_8006D6A8::Instance(), 1).lock();
 
                 if (mission.get() != 0) {
                     mission->fn_8016B224(1, 0);
                 }
             } else {
-                boost::shared_ptr<Mission::Mission> mission = fn_800740E4(fn_8006D6A8(), 2).lock();
+                boost::shared_ptr<Mission::Mission> mission =
+                    fn_800740E4(UnkManager_8006D6A8::Instance(), 2).lock();
 
                 if (mission.get() != 0) {
                     mission->fn_8016B224(1, 0);
@@ -226,7 +230,7 @@ extern "C" void fn_802489E4(void) {
 extern "C" void fn_802489E0(void) {}
 
 void ElecAccessPanel::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    new ElecAccessPanel(fn_801EB304(fn_8001C4F8(), 11), owner);
+    new ElecAccessPanel(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), owner);
 }
 
 GadgetTypeInfo lbl_80548B70 = {

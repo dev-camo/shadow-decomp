@@ -17,10 +17,10 @@ template <class T> class RCPtr;
 class UnkObject_802BF214 {
   public:
     UnkObject_802BF214();
-    /* Both return 1. AdvReal::MemoryCheck::Phase calls them one after the other when the
-     * language at 0x58 of lbl_8057D6A0 changes. fn_802BEF78 calls fn_801FAFFC on fn_80109D64's
-     * manager and releases field_0x0; fn_802BEFB4 replaces field_0x0 with new "Advertise" message
-     * data and passes a weak pointer to it to fn_802E597C (behaviour from their bodies). */
+    /* Both return 1. AdvReal::MemoryCheck::Phase calls them one after the other when the language
+     * at 0x58 of lbl_8057D6A0 changes. fn_802BEF78 calls fn_801FAFFC on UnkManager_80109D64 and
+     * releases field_0x0; fn_802BEFB4 replaces field_0x0 with new "Advertise" message data and
+     * passes a weak pointer to it to fn_802E597C (behaviour from their bodies). */
     int fn_802BEF78();
     int fn_802BEFB4();
     /* Sets the brush at 0x58 of field_0x0's object to entry colour of a table of six colours
@@ -41,8 +41,8 @@ class UnkObject_802BF214 {
     /* Returns fn_802BEF78() (AdvReal::AdvFolder's destructor calls it; behaviour from its body). */
     int fn_802BF184();
     /* Calls fn_802BEFB4, passes a weak pointer to the new message data to fn_801FB0BC on
-     * fn_80109D64's manager and sets field_0x8 to 0.04 (AdvReal::AdvFolder's constructor calls
-     * it; behaviour from its body). */
+     * UnkManager_80109D64 and sets field_0x8 to 0.04 (AdvReal::AdvFolder's constructor calls it;
+     * behaviour from its body). */
     void fn_802BF1BC();
 
     /* 0x0 */ boost::shared_ptr<TMessageDisp> field_0x0;

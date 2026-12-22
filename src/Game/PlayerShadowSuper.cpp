@@ -393,8 +393,8 @@ void UnkSuperObject_8027EFC4::RemoveAll() {
 void UnkSuperObject_8027EFC4::AddToWorld(RpClump *clump) {
     if (clump != 0) {
         int index = fn_80169350(fn_80169364(clump));
-        UnkManager_8003A840 *worlds = fn_8003A840();
-        RpWorld *world = fn_800593D0(worlds, index);
+        UnkManager_8003A840 *worlds = UnkManager_8003A840::Instance();
+        RpWorld *world = worlds->GetWorld(index);
         if (world != 0) {
             SetClumpWorld(world, clump);
         }

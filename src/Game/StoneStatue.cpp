@@ -21,6 +21,8 @@
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8000A950_near_zero.h"
 #include "Game/fn_8040_vector_types.h"
+#include "Game/UnkManager_80074194.h"
+#include "Game/UnkTaskManager_8001C4F8.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 
@@ -47,7 +49,7 @@ extern "C" void fn_800DD604(void) {
 extern "C" void fn_800DD600(void) {}
 
 void StoneStatue::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    new StoneStatue(fn_801EB304(fn_8001C4F8(), 11), owner);
+    new StoneStatue(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), owner);
 }
 
 StoneStatue::StoneStatue(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
@@ -175,7 +177,7 @@ void StoneStatue::UpdateModelMatrix() {
 
 bool StoneStatue::IsCharacterInRange() {
     boost::shared_ptr<CharInfo> character =
-        fn_800A8A7C(fn_80074194(), &m_charInfo->m_position).lock();
+        fn_800A8A7C(UnkManager_80074194::Instance(), &m_charInfo->m_position).lock();
 
     if (character.get() == 0) {
         return false;
@@ -202,7 +204,7 @@ bool StoneStatue::IsCharacterInRange() {
 
 void StoneStatue::TurnToCharacter(float dt) {
     boost::shared_ptr<CharInfo> character =
-        fn_800A8A7C(fn_80074194(), &m_charInfo->m_position).lock();
+        fn_800A8A7C(UnkManager_80074194::Instance(), &m_charInfo->m_position).lock();
 
     if (character.get() != 0) {
         Fn8040Vector3 statuePosition = m_charInfo->m_position;

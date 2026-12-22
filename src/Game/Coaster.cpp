@@ -43,6 +43,8 @@
 #include "Game/fn_8012773C.h"
 #include "Game/fn_8000A950_near_zero.h"
 #include "Game/fn_8040_vector_types.h"
+#include "Game/UnkManager_80074194.h"
+#include "Game/UnkTaskManager_8001C4F8.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/shared_ptr.hpp"
@@ -238,7 +240,7 @@ extern "C" void fn_80132BBC(void) {
 }
 
 void Coaster::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    new Coaster(fn_801EB304(fn_8001C4F8(), 11), owner);
+    new Coaster(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), owner);
 }
 
 void Coaster::UpdateBody(float dt) {
@@ -249,7 +251,8 @@ void Coaster::UpdateBody(float dt) {
         return;
     }
 
-    boost::shared_ptr<CharInfo> character = fn_800A8B74(fn_80074194(), lbl_805EE588).lock();
+    boost::shared_ptr<CharInfo> character =
+        fn_800A8B74(UnkManager_80074194::Instance(), lbl_805EE588).lock();
 
     if (character.get() == 0) {
         return;
@@ -469,7 +472,8 @@ bool Coaster::IsFinished() {
         }
 
         if (m_state == 2 || m_state == 3) {
-            boost::shared_ptr<CharInfo> character = fn_800A8B74(fn_80074194(), lbl_805EE588).lock();
+            boost::shared_ptr<CharInfo> character =
+                fn_800A8B74(UnkManager_80074194::Instance(), lbl_805EE588).lock();
 
             if (character.get() != 0) {
                 Fn8040Vector3 distance = character->m_position - m_charInfo->m_position;
@@ -629,7 +633,8 @@ void Coaster::SendCommand(boost::shared_ptr<CharInfo> hit) {
 void Coaster::OnCollision(ColliDetectArgs &args) {
     if (m_state == 0 || m_state == 3) {
         if (fn_8015D2EC(args.m_hits)) {
-            boost::shared_ptr<CharInfo> character = fn_800A8B74(fn_80074194(), lbl_805EE588).lock();
+            boost::shared_ptr<CharInfo> character =
+                fn_800A8B74(UnkManager_80074194::Instance(), lbl_805EE588).lock();
 
             if (character.get() != 0) {
                 SendCommand(character);

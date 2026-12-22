@@ -26,6 +26,7 @@
 #include "Game/WakeupByRangeEventArgs.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_803560C8.h"
+#include "Game/UnkOwnerManager_800C9B84.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/shared_ptr.hpp"
@@ -187,7 +188,8 @@ SavePointSelectImpl::SavePointSelectImpl(int count, int currentCheckpoint) {
     }
 
     /* The layer name is spelt this way in the original. */
-    m_layer = fn_8004DFB0(fn_80046178()->m_levels[14], "SavePointSelectImpll");
+    m_layer =
+        fn_8004DFB0(UnkLayerManager_80046178::Instance()->GetLevel(14), "SavePointSelectImpll");
     m_layer->m_drawCallback =
         RenderDrawCallback(boost::bind(&SavePointSelectImpl::OnDraw, this, _1));
 
@@ -197,7 +199,7 @@ SavePointSelectImpl::SavePointSelectImpl(int count, int currentCheckpoint) {
         box->fn_803659DC(Chao::CSD::MOTION_END_PAUSE);
     }
 
-    UnkManager_80079808 *save = fn_80079808();
+    UnkManager_80079808 *save = UnkManager_80079808::Instance();
     /* Checkpoint ids start at 1. */
     int id = 1;
     for (int i = 0; i < m_count; i++, id++) {
@@ -430,7 +432,7 @@ bool SavePointSelectImpl::IsSaveBlocked() {
             Singleton<UnkManager_80117578, CreateStatic<UnkManager_80117578> >::Instance())) {
         return true;
     }
-    if (fn_80074470()->field_0x8 == 6) {
+    if (UnkManager_80074470::Instance()->field_0x8 == 6) {
         return true;
     }
     return !fn_802E5810(
@@ -482,7 +484,7 @@ extern "C" {
 void fn_80330CC4(void) {
     SavePointSelect::EventArgs args;
     args.field_0x0 = 0;
-    fn_800CB47C(fn_800C9B84(), fn_80330E54, &args);
+    fn_800CB47C(UnkOwnerManager_800C9B84::Instance(), fn_80330E54, &args);
 
     s_hasCheckpointFile = true;
     s_checkpointCount = args.m_count;

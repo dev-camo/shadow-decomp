@@ -557,7 +557,7 @@ void Phase::phaseImpl::fn_802BB4C4() {
     int count = 0;
     int page = 1;
     int row = 0;
-    UnkObject_800BB74C *save = fn_800BB74C();
+    UnkObject_800BB74C *save = UnkObject_800BB74C::Instance();
     int i;
     for (i = 0; i < 0x146; i++) {
         if (save->field_0x0.field_0x30.field_0x16A0.fn_801E5774(i)) {
@@ -588,18 +588,18 @@ void Phase::phaseImpl::fn_802BB45C() {
 
 /* Returns whether the save data has a story in progress (its first word is non-zero). */
 bool Phase::phaseImpl::fn_802BB430() {
-    return fn_800BB74C()->field_0x0.field_0x30.field_0x0 != 0;
+    return UnkObject_800BB74C::Instance()->field_0x0.field_0x30.field_0x0 != 0;
 }
 
 /* Returns whether any library entry is unlocked. */
 bool Phase::phaseImpl::fn_802BB408() {
-    return fn_802BCABC(&fn_800BB74C()->field_0x0.field_0x30.field_0x16A0);
+    return fn_802BCABC(&UnkObject_800BB74C::Instance()->field_0x0.field_0x30.field_0x16A0);
 }
 
 /* Returns the save data's field_0x1698; the title menu shows "laststory" only when it is
  * non-zero (meaning otherwise unknown). */
 u8 Phase::phaseImpl::fn_802BB3E4() {
-    return fn_800BB74C()->field_0x0.field_0x30.field_0x1698;
+    return UnkObject_800BB74C::Instance()->field_0x0.field_0x30.field_0x1698;
 }
 
 /* The items of the title menu, in the scene "Window". */
@@ -678,9 +678,7 @@ void Phase::phaseImpl::fn_802BABD4() {
     char name[16];
     int record;
     for (record = 5; record < 0x1B; record++) {
-        /* Matching workaround: as in fn_802BAA2C. */
-        fn_800B74B4();
-        sprintf(name, "%04d", lbl_804C4A18[record].field_0x0);
+        sprintf(name, "%04d", UnkObject_800B74B4::Instance()->GetRecord(record)->field_0x0);
         node = m_tours.fn_8003CEAC(s_sceneNames[2])->fn_8003CBEC()->fn_803666B4(name);
         for (int corner = 0; corner < 4; corner++) {
             node->SetColor(corner, s_stageColor);
@@ -696,7 +694,7 @@ void Phase::phaseImpl::fn_802BABD4() {
         node->SetPattern(0);
     }
 
-    UnkObject_800BB74C *save = fn_800BB74C();
+    UnkObject_800BB74C *save = UnkObject_800BB74C::Instance();
     /* The index in m_nodes of the line from the stage of step k (0 to 4) on branch a to the stage
      * of step k + 1 on branch b, or -1: lines[k][a][b]. */
     const int lines[5][5][5] = {
@@ -739,7 +737,7 @@ void Phase::phaseImpl::fn_802BABD4() {
     for (int i = 0; i < 0x146; i++) {
         if (save->field_0x0.field_0x30.field_0x16A0.fn_801E5774(i)) {
             s8 route[7];
-            fn_801E515C(fn_800BB74C(), route, i);
+            fn_801E515C(UnkObject_800BB74C::Instance(), route, i);
             int corner;
             int step;
             for (step = 1; step < 6; step++) {
@@ -758,9 +756,7 @@ void Phase::phaseImpl::fn_802BABD4() {
         if (save->field_0x0.field_0x30.field_0x78[record].field_0x4[0].field_0x0 ||
             save->field_0x0.field_0x30.field_0x78[record].field_0x4[1].field_0x0 ||
             save->field_0x0.field_0x30.field_0x78[record].field_0x4[2].field_0x0) {
-            /* Matching workaround: as in fn_802BAA2C. */
-            fn_800B74B4();
-            sprintf(name, "%04d", lbl_804C4A18[record].field_0x0);
+            sprintf(name, "%04d", UnkObject_800B74B4::Instance()->GetRecord(record)->field_0x0);
             node = m_tours.fn_8003CEAC(s_sceneNames[2])->fn_8003CBEC()->fn_803666B4(name);
             for (int corner = 0; corner < 4; corner++) {
                 node->SetColor(corner, s_clearedStageColor);
@@ -794,16 +790,12 @@ void Phase::phaseImpl::fn_802BAA2C() {
     fn_802BABD4();
     int number;
     int index = 0;
-    UnkObject_800BB74C *save = fn_800BB74C();
+    UnkObject_800BB74C *save = UnkObject_800BB74C::Instance();
     RCPtr<CNode> node;
     while (index <= save->field_0x0.field_0x30.field_0x0) {
         number = save->field_0x0.field_0x30.field_0x4[index];
-        /* Matching workaround: as in folderStoryRoute.cpp, the original calls fn_800B74B4,
-         * discards the result and indexes the table (a lookup through the object, inferred).
-         * Revisit when UnkObject_800B74B4 is defined. */
-        fn_800B74B4();
         char name[8];
-        sprintf(name, "%04d", lbl_804C4A18[number].field_0x0);
+        sprintf(name, "%04d", UnkObject_800B74B4::Instance()->GetRecord(number)->field_0x0);
         node = m_tours.fn_8003CEAC(s_sceneNames[2])->fn_8003CBEC()->fn_803666B4(name);
         if (node.Get() != NULL) {
             node->SetPattern(1);
@@ -817,14 +809,14 @@ void Phase::phaseImpl::fn_802BAA2C() {
 void Phase::phaseImpl::fn_802BA838() {
     fn_802BABD4();
     int count = 0;
-    UnkObject_800BB74C *save = fn_800BB74C();
+    UnkObject_800BB74C *save = UnkObject_800BB74C::Instance();
     for (int i = 0; i < 0x146; i++) {
         if (save->field_0x0.field_0x30.field_0x16A0.fn_801E5774(i)) {
             count++;
             if (count == m_entry) {
                 s8 route[7];
                 char name[12];
-                fn_801E515C(fn_800BB74C(), route, i);
+                fn_801E515C(UnkObject_800BB74C::Instance(), route, i);
                 RCPtr<CNode> node;
                 for (int stage = 0; stage < 6; stage++) {
                     sprintf(name, "%04d", (stage + 1) * 100 + route[stage]);
@@ -842,7 +834,7 @@ void Phase::phaseImpl::fn_802BA838() {
 
 /* Counts the unlocked entries and pages and clamps the selection to them. */
 void Phase::phaseImpl::fn_802BA738() {
-    UnkObject_800BB74C *save = fn_800BB74C();
+    UnkObject_800BB74C *save = UnkObject_800BB74C::Instance();
     m_entryCount = 0;
     for (int i = 0; i < 0x146; i++) {
         if (save->field_0x0.field_0x30.field_0x16A0.fn_801E5774(i)) {
@@ -945,7 +937,7 @@ void Phase::phaseImpl::fn_802BA0B0() {
      * 0x802BA184), which a named factor gives; a literal 1.0f is folded away. Name inferred.
      * Revisit if the factor turns out to be a setting or member that happens to hold 1.0. */
     float scale = 1.0f;
-    UnkObject_800BB74C *save = fn_800BB74C();
+    UnkObject_800BB74C *save = UnkObject_800BB74C::Instance();
     int count = 0;
     int page = 1;
     int row = 0;

@@ -32,7 +32,7 @@ class Launcher : public SonicteamUSA::System::Effect::EffectLaunchInfoUSA {
 CHECK_SIZEOF(Launcher, 0x14);
 
 /* Class name from RTTI; its task name is "Launcher Loader". fn_80304F40 creates one for each
- * launcher, under the parent task fn_801EB304 gives for layer 3. When
+ * launcher, under the parent task UnkTaskManager_8001C4F8::GetLayer gives for layer 3. When
  * UnkResourceManager_800122D4::GetLoadState returns 3 for the launcher's key, Update stores what
  * UnkResourceManager_800122D4::GetData returns for that key and index 2 in the launcher's field_0x4
  * and sets the task's flag 0x01; otherwise it does nothing (behaviour from the bodies). */

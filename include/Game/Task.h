@@ -47,37 +47,7 @@ class Task {
 };
 CHECK_SIZEOF(Task, 0x28);
 
-/* fn_8001C4F8 returns the task manager (placeholder class name); fn_801EB304 returns its parent
- * task for new tasks of the given layer (behaviour inferred). fn_8001C4F8 constructs a
- * function-local static manager on the first call, registers its destructor and caches its address
- * in a static pointer. The E3 2005 prototype (G9SJ8P) expands this sequence in its callers (213
- * copies), which suggests a header inline accessor. */
-class UnkTaskManager_8001C4F8 {
-  public:
-    UnkTaskManager_8001C4F8();
-    ~UnkTaskManager_8001C4F8();
-
-    /* 0x00 */ Task *m_root;
-    /* 0x04 */ Task *m_layers[19];
-};
-CHECK_SIZEOF(UnkTaskManager_8001C4F8, 0x50);
-
 extern "C" {
-UnkTaskManager_8001C4F8 *fn_8001C4F8(void);
-Task *fn_801EB304(UnkTaskManager_8001C4F8 *manager, int index);
-/* Marks all descendants of the Gadget (11), Vehicle (12) and Enemy (14) layers finished
- * (Game/fn_801EB194.cpp). */
-void fn_801EB2C4(UnkTaskManager_8001C4F8 *manager);
-/* Defined in Game/fn_801EB194.cpp (behaviour not described here). */
-void fn_801EB314(UnkTaskManager_8001C4F8 *manager);
-/* Passes dt to fn_8004EC68 on the manager's root task when there is one (behaviour from its body
- * in Game/fn_801EB194.cpp). */
-void fn_801EB370(UnkTaskManager_8001C4F8 *manager, float dt);
-/* fn_801EB358 clears and fn_801EB364 sets the task system's flag at 0x805EE1DC, which
- * fn_8004EC68, among others, reads; both ignore manager (behaviour from their bodies; every caller passes the
- * manager from fn_8001C4F8). */
-void fn_801EB358(UnkTaskManager_8001C4F8 *manager);
-void fn_801EB364(UnkTaskManager_8001C4F8 *manager);
 /* Frees lbl_805EE1E0 (if non-null) and deletes lbl_TickSource_805EE1E4 (behaviour from its body). */
 void fn_8004EA40(void);
 /* Allocates lbl_TickSource_805EE1E4; arg0 is unused (behaviour from its body; GameSystem.cpp
@@ -109,7 +79,8 @@ UnkTick fn_8004EE64(const UnkTick &second, const UnkTick &first);
 void fn_8004EE88(Task *task);
 }
 
-/* The flag that fn_801EB358 clears and fn_801EB364 sets (USA (GUPE8P) .sbss 0x805EE1DC). */
+/* Set while the task manager pauses the task tree (UnkTaskManager_8001C4F8::Pause and Resume; USA
+ * (GUPE8P) .sbss 0x805EE1DC). */
 extern u8 lbl_805EE1DC;
 
 #endif

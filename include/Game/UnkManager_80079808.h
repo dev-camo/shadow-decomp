@@ -2,11 +2,12 @@
 #define GAME_UNKMANAGER_80079808_H
 
 #include <dolphin/types.h>
+#include "Game/Singleton.h"
 #include "Game/fn_8040_vector_types.h"
 #include "layout_check.h"
 
-/* The state at 0x70C of the object that fn_80079808 returns (placeholder name; the original class
- * is unknown). fn_8016F0CC reads it as 0xC-byte entries of three words; only the two entries that
+/* The state at 0x70C of UnkManager_80079808 (placeholder name; the original class is unknown).
+ * fn_8016F0CC reads it as 0xC-byte entries of three words; only the two entries that
  * its guard loop walks are mapped and the size is not known. */
 class UnkState_8016F0CC {
   public:
@@ -72,9 +73,8 @@ class UnkEntry_80178B5C {
 CHECK_OFFSETOF(UnkEntry_80178B5C, field_0x20, 0x20);
 CHECK_SIZEOF(UnkEntry_80178B5C, 0x4C);
 
-/* An entry of the two rows of saved checkpoints in the object that fn_80079808 returns
- * (placeholder name; layout from fn_8016F344, fn_8016F3A0 and fn_8016F3D4, which index the rows
- * and the entries). */
+/* An entry of the two rows of saved checkpoints in UnkManager_80079808 (placeholder name; layout
+ * from fn_8016F344, fn_8016F3A0 and fn_8016F3D4, which index the rows and the entries). */
 class UnkCheckpointEntry_8016F344 {
   public:
     /* Clears the three rotation floats (USA 0x80178DE4). */
@@ -109,11 +109,12 @@ class UnkCheckpoints_80178D9C {
 };
 CHECK_SIZEOF(UnkCheckpoints_80178D9C, 0x70C);
 
-/* The object that fn_80079808 returns: a static object (at 0x80575FBC in the USA release) that the
- * function constructs and caches on first use (placeholder name; the original class is unknown).
- * Only the members that FallBuildingHolder, the SECRETKEY gadget's file and the checkpoint
- * selection screen use are mapped; its size is not known. */
-class UnkManager_80079808 : public UnkCheckpoints_80178D9C {
+/* A manager of the players' counters and the stage's checkpoints (placeholder name after its
+ * accessor, USA (GUPE8P) 0x80079808; the class has no RTTI). Only the members that
+ * FallBuildingHolder, the SECRETKEY gadget's file and the checkpoint selection screen use are
+ * mapped. */
+class UnkManager_80079808 : public Sonicteam::System::Singleton<UnkManager_80079808>,
+                            public UnkCheckpoints_80178D9C {
   public:
     UnkManager_80079808();
 
@@ -141,8 +142,6 @@ CHECK_OFFSETOF(UnkManager_80079808, field_0x724, 0x724);
 CHECK_SIZEOF(UnkManager_80079808, 0x7C4);
 
 extern "C" {
-extern UnkManager_80079808 *lbl_805EE020;
-UnkManager_80079808 *fn_80079808(void);
 /* Resets the manager's state at 0x70C and its checkpoint entries (USA 0x80178C54; the bool
  * parameter follows the byte test in its body; its meaning is unknown). */
 void fn_80178C54(UnkManager_80079808 *manager, bool arg1);

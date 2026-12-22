@@ -19,6 +19,7 @@
 #include "Game/fn_8041116C_matrix_stack.h"
 #include "Game/fn_804157E8_motion_control.h"
 #include "Game/fn_804157E8_motion_range.h"
+#include "Game/UnkManager_80109D64.h"
 #include "boost/shared_ptr.hpp"
 
 DevilDoomModeCtrlUnit_DEATH::~DevilDoomModeCtrlUnit_DEATH() {}
@@ -50,7 +51,7 @@ bool DevilDoomModeCtrlUnit_DEATH::Update(float arg) {
                 MotionRange range;
                 fn_80415D40(m_devilDoomParam->field_0x3C, 0, &range);
                 if (range.currentFrame > range.endFrame - 60.0f) {
-                    fn_80074470()->fn_80175EEC(6, false);
+                    UnkManager_80074470::Instance()->fn_80175EEC(6, false);
                     field_0xC = 1;
                 }
             }
@@ -167,7 +168,7 @@ bool DevilDoomModeCtrlUnit_ATK_PSYCHO_PREPARE::Update(float arg) {
             m_devilDoomParam->AddCtrlUnit(
                 new DevilDoomCtrlUnit_PsychoObjectControl(m_devilDoomParam));
             m_devilDoomParam->field_0x634 = 0;
-            fn_801FAF00(fn_80109D64(), 426, 0, 0, 0);
+            fn_801FAF00(UnkManager_80109D64::Instance(), 426, 0, 0, 0);
             fn_8034DE74(8, -2, 3.0f);
         }
         if (stMtnControlWorkFlag(m_devilDoomParam->field_0x3C, 0, 3, 1) != 0) {
@@ -269,7 +270,7 @@ DevilDoomModeCtrlUnit_CHAOS_CONTROL::~DevilDoomModeCtrlUnit_CHAOS_CONTROL() {
     m_devilDoomParam->field_0x18 = 0;
     m_devilDoomParam->field_0x1B = 0;
     m_devilDoomParam->field_0x19A = 1;
-    fn_801FAF00(fn_80109D64(), 430, 0, 0, 0);
+    fn_801FAF00(UnkManager_80109D64::Instance(), 430, 0, 0, 0);
 }
 
 bool DevilDoomModeCtrlUnit_CHAOS_CONTROL::Update(float arg) {

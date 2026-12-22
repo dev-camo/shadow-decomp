@@ -22,6 +22,7 @@
 #include "Game/fn_80037A80.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_vector_types.h"
+#include "Game/UnkTaskManager_8001C4F8.h"
 #include "rw/rpworld.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
@@ -105,7 +106,7 @@ void SetDoor::UpdateBody(float dt) {
         break;
 
     case 1:
-        if (fn_8016904C(fn_800CB69C(), m_comId) == 1) {
+        if (fn_8016904C(UnkManager_800CB69C::Instance(), m_comId) == 1) {
             SetState(4);
             PlayMotion(1);
             m_target->fn_80166D14();
@@ -365,7 +366,7 @@ extern "C" void fn_80143FE0(void) {
 extern "C" void fn_80143FDC(void) {}
 
 void Door::SetDoor::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    SetDoor *door = new SetDoor(fn_801EB304(fn_8001C4F8(), 11), owner);
+    SetDoor *door = new SetDoor(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), owner);
 
     door->Init();
 }
@@ -422,7 +423,7 @@ void SetMorphDoor::Init() {
     void *dmaResource = UnkResourceManager_800122D4::Instance()->GetData(1, m_dmaFile);
 
     fn_80037A80(m_clump, dmaResource);
-    m_layer = fn_8004DFB0(fn_80046178()->m_levels[2], "MorphDoor");
+    m_layer = fn_8004DFB0(UnkLayerManager_80046178::Instance()->GetLevel(2), "MorphDoor");
     m_layer->m_drawCallback = RenderDrawCallback(boost::bind(&SetMorphDoor::OnDraw, this, _1));
 
     m_model = fn_8015F800(1, "MORPHDOOR.BIN");
@@ -515,8 +516,8 @@ extern "C" void fn_80143504(void) {
 extern "C" void fn_80143500(void) {}
 
 void Door::SetMorphDoor::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    SetMorphDoor *door = new SetMorphDoor(fn_801EB304(fn_8001C4F8(), 11), owner, s_clumpFile,
-                                          s_dmaFile, 0.25f, 80.0f);
+    SetMorphDoor *door = new SetMorphDoor(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), owner,
+                                          s_clumpFile, s_dmaFile, 0.25f, 80.0f);
 
     door->Init();
 }

@@ -9,11 +9,17 @@
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/UnkManager_80074470.h"
 #include "Game/UnkManager_80079808.h"
+/* Nothing here uses these two headers. The file's .sbss holds the instance pointers of
+ * UnkManager_80178678 and UnkObject_80208D4C (USA (GUPE8P) 0x805EF310 and 0x805EF314), so the
+ * original file includes both classes, in this order (see Game/Singleton.h). */
+#include "Game/StageTitleTask.h"
+#include "Game/UnkManager_80178678.h"
 #include "Game/TBGReadManager.h"
 #include "Game/TBlockManage.h"
 #include "Game/UnkObject_80051734.h"
 #include "Game/UnkObject_800B74B4.h"
 #include "Game/fn_8040_vector_types.h"
+#include "Game/UnkManager_80074194.h"
 #include "layout_check.h"
 
 extern "C" {
@@ -47,7 +53,7 @@ void TStageInitalizeTask::Update(float dt) {
     }
     if (m_blockTriggered == 0 && (m_pendingMask & 3) != 0) {
         if (lbl_8051CE88[0] != 0) {
-            m_startPos = *fn_8016F380(fn_80079808(), 0);
+            m_startPos = *fn_8016F380(UnkManager_80079808::Instance(), 0);
             lbl_8051CE88[0]->fn_8003ACA8(&m_startPos);
             lbl_8051CE88[0]->fn_8003A52C();
             m_blockTriggered = 1;
@@ -72,8 +78,8 @@ void TStageInitalizeTask::Update(float dt) {
             if (stageMgr != 0) {
                 stageMgr->field_0x14 = 1;
                 fn_802BEB90();
-                fn_800A8D9C(fn_80074194());
-                fn_800A8DFC(fn_80074194());
+                fn_800A8D9C(UnkManager_80074194::Instance());
+                fn_800A8DFC(UnkManager_80074194::Instance());
             }
             lbl_805EFC20 = 1;
             m_flags |= 1;
@@ -83,7 +89,7 @@ void TStageInitalizeTask::Update(float dt) {
 
 /* Polls block readiness and, when ready, optionally spawns players and updates the block target
  * position. Native input requirements on the ready path:
- * - When spawnPlayers is true, fn_80176C3C must return a non-null stage record for
+ * - When spawnPlayers is true, FindRecord must return a non-null stage record for
  *   lbl_8057D6A0.field_0xA8.field_0x0 (dereferenced immediately without a null check).
  * - On the ready path in every region, lbl_8051CE88[0] must hold a live object: fn_8003ACA8
  *   stores through its first argument without a null check, and in USA (GUPE8P) the readiness
@@ -99,7 +105,7 @@ bool TStageInitalizeTask::fn_80176FE8(bool spawnPlayers) {
         (block->field_0x978 | (block->field_0x40 != 0)) == 0) {
         if (spawnPlayers == true) {
             const UnkRecord_80176C3C *record =
-                fn_80176C3C(fn_800B74B4(), lbl_8057D6A0.field_0xA8.field_0x0);
+                UnkObject_800B74B4::Instance()->FindRecord(lbl_8057D6A0.field_0xA8.field_0x0);
             if ((record->field_0x8 & 4) == 0) {
                 fn_800AD298(0xE, 0, 0);
             } else {
@@ -116,7 +122,7 @@ bool TStageInitalizeTask::fn_80176FE8(bool spawnPlayers) {
             }
             fn_80176E84(spawnPlayers);
         }
-        const UnkRecord_80176C3C *current = fn_80176C3C(fn_800B74B4(), -1);
+        const UnkRecord_80176C3C *current = UnkObject_800B74B4::Instance()->FindRecord(-1);
         if (current != 0 && (current->field_0x8 & 8) != 0) {
             fn_800B7E44(lbl_805EE588);
         }
@@ -127,7 +133,7 @@ bool TStageInitalizeTask::fn_80176FE8(bool spawnPlayers) {
 }
 
 extern "C" void fn_80176E84(bool useOffset) {
-    UnkManager_80079808 *manager = fn_80079808();
+    UnkManager_80079808 *manager = UnkManager_80079808::Instance();
     if (fn_80177D14()->field_0x29 != 0 || lbl_8057D6A0.field_0xCC.field_0x5A != 0) {
         Fn8040Vector3 pos(-100000.0f, -100000.0f, -100000.0f);
         fn_800B7F88(lbl_805EE588, pos, *fn_8016F360(manager, lbl_805EE588));
@@ -167,9 +173,9 @@ void TStageKeyNoInput::Update(float dt) {
             0.0f == UnkObjectSingleton_80051734::Instance()->GetElement(4).field_0x10.y) {
             m_elapsed += dt;
             if (m_elapsed >= m_timeout) {
-                UnkManager_80074470 *manager = fn_80074470();
+                UnkManager_80074470 *manager = UnkManager_80074470::Instance();
                 manager->field_0x10 = 2;
-                fn_80074470()->fn_80175EEC(0x10, false);
+                UnkManager_80074470::Instance()->fn_80175EEC(0x10, false);
                 m_flags |= 1;
             }
         } else {

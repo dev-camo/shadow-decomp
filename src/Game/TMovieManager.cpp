@@ -8,7 +8,6 @@
  * the original has at the start of this file's .rodata (USA (GUPE8P) 0x804AB0F8). The header the
  * original file got them from is not known. Revisit when it is found. */
 #include "Game/FrameRotationAxes.h"
-#include "Game/Singleton.h"
 #include "Game/StageManager.h"
 #include "Game/Task.h"
 #include "Game/UnkFileManager_800371D8.h"
@@ -120,23 +119,9 @@ void fn_8003723C(void) {
     s_initialized = false;
 }
 
-/* The object is made by CreateStatic<UnkFileManager_800371D8>::Create (Game/Singleton.h). Its
- * guard and object are this file's last .sbss objects (USA 0x805EE0C5 and 0x805EE0C8), and the
- * inline call keeps this function a call in fn_80036E78, as in the original: a plain
- * function-local static here would be expanded there under -inline auto. The accessor itself has
- * Singleton<T, CreateStatic<T> >::Instance's code, but its cached pointer is in an earlier file's
- * .sbss, where that template's static member would be emitted only if the earlier file used it
- * too; it stays a plain function until that file is recovered. */
-UnkFileManager_800371D8 *fn_800371D8(void) {
-    if (lbl_805EDFC4 == NULL) {
-        lbl_805EDFC4 = Sonicteam::System::CreateStatic<UnkFileManager_800371D8>::Create();
-    }
-    return lbl_805EDFC4;
-}
-
 bool fn_80036E78(const char *path, int sizeMode, TMovieManagerCallback callback,
                  void *callbackArg) {
-    UnkFileManager_800371D8 *fileManager = fn_800371D8();
+    UnkFileManager_800371D8 *fileManager = UnkFileManager_800371D8::Instance();
     if (!fileManager->m_exists(path)) {
         return false;
     }
@@ -270,7 +255,8 @@ void TMovieManager::UploadFrame(MWS_FRM *frame) {
         float u = (float)frame->width / textureWidth;
         float v = (float)frame->height / textureHeight;
         RwV2d texCoords[4] = {{0.0f, 0.0f}, {u, 0.0f}, {0.0f, v}, {u, v}};
-        RwRaster *screen = fn_8000DCC0()->field_0x10; /* must be set (unchecked) */
+        RwRaster *screen =
+            UnkSingleton_8000DCC0::Instance()->field_0x10; /* must be set (unchecked) */
         float screenWidth = screen->width;
         float screenHeight = screen->height;
         RwV2d positions[4] = {

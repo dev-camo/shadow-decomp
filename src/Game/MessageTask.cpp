@@ -24,14 +24,14 @@ static float lbl_805426B0[4] = {0.61f, 0.18f, 0.04f, 0.04f};
 MessageTask::MessageTask(Task *parent)
     : Task(parent), field_0x28(0.0f), field_0x2C(0), field_0x30(0) {
     m_name = "MessageTask";
-    fn_801FABE4(fn_80109D64());
-    UnkManager_80109D64 *manager = fn_80109D64();
+    fn_801FABE4(UnkManager_80109D64::Instance());
+    UnkManager_80109D64 *manager = UnkManager_80109D64::Instance();
     manager->field_0x2C = 1;
     m_flags |= 0x100;
 }
 
 MessageTask::~MessageTask() {
-    fn_801FABE4(fn_80109D64());
+    fn_801FABE4(UnkManager_80109D64::Instance());
 }
 
 /* Returns at once while fn_802039E8 is true for lbl_8057D6A0.field_0xA8. Otherwise it takes
@@ -67,7 +67,7 @@ void MessageTask::Update(float dt) {
         return;
     }
 
-    if (fn_80109D64()->field_0x2D) {
+    if (UnkManager_80109D64::Instance()->field_0x2D) {
         row = lbl_805426B0;
     } else if (lbl_8057D6A0.field_0xA8.field_0x9) {
         row = lbl_805426A0;
@@ -84,7 +84,7 @@ void MessageTask::Update(float dt) {
         field_0x3C = row[2];
     }
 
-    UnkManager_80109D64 *manager = fn_80109D64();
+    UnkManager_80109D64 *manager = UnkManager_80109D64::Instance();
     boost::shared_ptr<TMessageDisp> data = manager->field_0xC.lock();
 
     if (data.get() != 0) {
@@ -92,7 +92,7 @@ void MessageTask::Update(float dt) {
         s32 id;
 
         if (manager->field_0x0.empty() && manager->field_0x14 < 0) {
-            fn_80109D64()->field_0x28 = -1;
+            UnkManager_80109D64::Instance()->field_0x28 = -1;
             return;
         }
 
@@ -128,7 +128,7 @@ void MessageTask::Update(float dt) {
         }
 
         if (manager->field_0x14 < 0) {
-            fn_80109D64()->field_0x28 = -1;
+            UnkManager_80109D64::Instance()->field_0x28 = -1;
             return;
         }
 
@@ -150,7 +150,7 @@ void MessageTask::Update(float dt) {
                 duration = 180;
             }
 
-            fn_80109D64()->field_0x28 = field_0x30->field_0x8;
+            UnkManager_80109D64::Instance()->field_0x28 = field_0x30->field_0x8;
             field_0x28 += dt;
 
             if (field_0x28 >= duration / 60.0f) {
@@ -178,7 +178,7 @@ extern "C" {
 void fn_801FB0BC(UnkManager_80109D64 *manager, const boost::weak_ptr<TMessageDisp> &data) {
     fn_801FAFFC(manager);
     manager->field_0xC = data;
-    manager->field_0x30 = new MessageTask(fn_80046178()->m_levels[21]);
+    manager->field_0x30 = new MessageTask(UnkLayerManager_80046178::Instance()->GetLevel(21));
     manager->field_0x14 = -1;
     manager->field_0x20 = -1;
     manager->field_0x24 = 0;

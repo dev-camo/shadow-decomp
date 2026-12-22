@@ -228,7 +228,7 @@ SaveCycle::MessageDrawTask::MessageDrawTask(Task *parent) : Task(parent) {
 extern "C" void fn_802E59A0(UnkManager_80117514 *manager) {
     if (manager->field_0x0->field_0x28 == NULL) {
         manager->field_0x0->field_0x28 =
-            new SaveCycle::MessageDrawTask(fn_80046178()->m_levels[16]);
+            new SaveCycle::MessageDrawTask(UnkLayerManager_80046178::Instance()->GetLevel(16));
     }
 }
 

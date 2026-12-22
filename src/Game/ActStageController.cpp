@@ -33,10 +33,9 @@ CHECK_SIZEOF(ActStageController, 0x28);
 
 using AudioController::ActStageController;
 
-/* A song file for a record of the table that fn_80176C04 searches (type and member names
- * inferred). */
+/* A song file for a record of the stage table (type and member names inferred). */
 struct StageSong {
-    /* 0x0 */ int recordIndex; /* the index fn_80176C04 returns */
+    /* 0x0 */ int recordIndex; /* the index FindIndex returns */
     /* 0x4 */ const char *file;
 };
 CHECK_SIZEOF(StageSong, 0x8);
@@ -93,7 +92,7 @@ ActStageController::ActStageController(Task *parent, int stage) : Task(parent) {
     s_songStarted = false;
     s_flags.Clear();
 
-    int recordIndex = fn_80176C04(fn_800B74B4(), s_stage);
+    int recordIndex = UnkObject_800B74B4::Instance()->FindIndex(s_stage);
     const char *file = 0;
     for (int i = 0; s_stageSongs[i].recordIndex != -1; i++) {
         if (recordIndex == s_stageSongs[i].recordIndex) {
@@ -107,7 +106,7 @@ ActStageController::ActStageController(Task *parent, int stage) : Task(parent) {
         sprintf(s_songFile, "sng_stg%04d.adx", s_stage);
     }
 
-    UnkFileManager_800371D8 *manager = fn_800371D8();
+    UnkFileManager_800371D8 *manager = UnkFileManager_800371D8::Instance();
     if (!manager->m_exists(s_songFile)) {
         strcpy(s_songFile, "");
     }

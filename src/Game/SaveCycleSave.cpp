@@ -287,8 +287,8 @@ bool UnkObject_8035B9FC::Update() {
 }
 
 bool UnkObject_8035B9FC::fn_8035B014() {
-    UnkObject_801E5614 &current = fn_800BB74C()->field_0x0.field_0x30;
-    UnkObject_801E5614 &saved = fn_800BB74C()->field_0x1F5C.field_0x30;
+    UnkObject_801E5614 &current = UnkObject_800BB74C::Instance()->field_0x0.field_0x30;
+    UnkObject_801E5614 &saved = UnkObject_800BB74C::Instance()->field_0x1F5C.field_0x30;
     struct Setting {
         int bit1;
         int bit2;

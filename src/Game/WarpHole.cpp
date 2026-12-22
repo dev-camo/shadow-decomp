@@ -25,8 +25,11 @@
 #include "Game/UnkSoundManager_80053164.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/fn_800B8000.h"
+#include "Game/UnkOwnerManager_800C9B84.h"
+#include "Game/UnkTaskManager_8001C4F8.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
+#include "layout_check.h"
 
 using Sonicteam::System::CreateStatic;
 using Sonicteam::System::Singleton;
@@ -34,6 +37,30 @@ using Sonicteam::System::Singleton;
 using SonicteamUSA::System::CharaColli::CharaColliBase;
 
 namespace WarpHole {
+
+/* A table of one word per com id (placeholder name after its creating function, USA (GUPE8P)
+ * 0x80129504; the class has no RTTI). A ManagerTask created with a com id of 0 or more sets that
+ * entry to 1 and clears it when it is destroyed. The methods are named after the functions that
+ * implement them. The class is defined here and not in WarpHole.h because its instance pointer is
+ * in this file's .sbss (0x805EEE28); SavePoint.cpp is linked before this file and includes
+ * WarpHole.h, so with the class in the header the pointer would be in SavePoint.cpp's. */
+class UnkWarpTable_80129504 : public Sonicteam::System::Singleton<UnkWarpTable_80129504> {
+  public:
+    /* Empty. That there is an inline constructor is inferred: CreateStatic's Create (0x80129504)
+     * constructs the object with no code, and without a constructor the compiler expands Create in
+     * the accessor. */
+    UnkWarpTable_80129504() {}
+    /* Empty; the static instance registers it for destruction at exit. */
+    ~UnkWarpTable_80129504() {}
+
+    /* Both clear every word (fn_80129E38 for the descriptor's first hook, fn_80129E10 for the
+     * second). */
+    void fn_80129E10();
+    void fn_80129E38();
+
+    /* 0x000 */ s32 m_busy[256];
+};
+CHECK_SIZEOF(WarpHole::UnkWarpTable_80129504, 0x400);
 
 /* Walks the owners with the com id of the search's owner and, for the first other owner of kind
  * 0x1F (also the id in this file's descriptor; that both mean the warp hole is inferred), copies
@@ -45,8 +72,9 @@ static void FindPartner(boost::shared_ptr<CharInfo> user, UnkPartnerSearch_8012A
 
         fn_800C9E50(search->m_owner, &comId);
 
-        for (UnkGadgetOwner_800C9CD0 *owner = fn_800CB560(fn_800C9B84(), comId); owner != 0;
-             owner = owner->m_next) {
+        for (UnkGadgetOwner_800C9CD0 *owner =
+                 fn_800CB560(UnkOwnerManager_800C9B84::Instance(), comId);
+             owner != 0; owner = owner->m_next) {
             if (owner != search->m_owner && fn_800C9D24(owner) == 0x1F) {
                 fn_800C9F14(owner, &search->m_position);
                 search->m_user = user;
@@ -97,12 +125,12 @@ void SetWarpHole::UpdateBody(float dt) {
     case 3:
         break;
     case 4: {
-        /* Matching workaround: reading m_comId into a local before calling GetInstance() matches
+        /* Matching workaround: reading m_comId into a local before calling Instance() matches
          * the original load order (USA 0x8012A24C); indexing m_busy[m_comId] directly loads
          * m_comId after the call (13 of 40 words differ). Revisit if the original form of the
          * busy-table lookup is identified. */
         s32 comId = m_comId;
-        if (!UnkWarpTable_80129504::GetInstance()->m_busy[comId]) {
+        if (!UnkWarpTable_80129504::Instance()->m_busy[comId]) {
             m_state = 3;
         }
         break;
@@ -189,7 +217,7 @@ ManagerTask::ManagerTask(Task *parent, const Fn8040Vector3 &position,
     m_state = 0;
 
     if (m_comId >= 0) {
-        UnkWarpTable_80129504::GetInstance()->m_busy[m_comId] = 1;
+        UnkWarpTable_80129504::Instance()->m_busy[m_comId] = 1;
         m_warpFlags.Set(0);
     }
 
@@ -208,10 +236,10 @@ ManagerTask::ManagerTask(Task *parent, const Fn8040Vector3 &position,
 
 ManagerTask::~ManagerTask() {
     if (m_warpFlags.Test(0)) {
-        UnkWarpTable_80129504::GetInstance()->m_busy[m_comId] = 0;
+        UnkWarpTable_80129504::Instance()->m_busy[m_comId] = 0;
     }
 
-    if (fn_80074470()->field_0x8 != 6) {
+    if (UnkManager_80074470::Instance()->field_0x8 != 6) {
         /* Japan and PAL test fn_80342284 here; the USA build has no copy of that function and tests
          * fn_802E5810 instead. */
 #if defined(VERSION_GUPE8P)
@@ -308,7 +336,7 @@ void ManagerTask::Update(float dt) {
 
 void ManagerTask::Create(const Fn8040Vector3 &position,
                          const boost::shared_ptr<Player::Player> &user, int comId) {
-    new ManagerTask(fn_801EB304(fn_8001C4F8(), 11), position, user, comId);
+    new ManagerTask(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), position, user, comId);
 }
 
 void ManagerTask::Create(const Fn8040Vector3 &position,
@@ -319,31 +347,15 @@ void ManagerTask::Create(const Fn8040Vector3 &position,
 } // namespace WarpHole
 
 extern "C" void fn_80129594(void) {
-    WarpHole::UnkWarpTable_80129504::GetInstance()->fn_80129E38();
-}
-
-WarpHole::UnkWarpTable_80129504 *WarpHole::UnkWarpTable_80129504::fn_80129504() {
-    static UnkWarpTable_80129504 s_table;
-
-    return &s_table;
-}
-
-WarpHole::UnkWarpTable_80129504 *WarpHole::UnkWarpTable_80129504::GetInstance() {
-    static UnkWarpTable_80129504 *s_instance;
-
-    if (s_instance == 0) {
-        s_instance = fn_80129504();
-    }
-
-    return s_instance;
+    WarpHole::UnkWarpTable_80129504::Instance()->fn_80129E38();
 }
 
 extern "C" void fn_801294AC(void) {
-    WarpHole::UnkWarpTable_80129504::GetInstance()->fn_80129E10();
+    WarpHole::UnkWarpTable_80129504::Instance()->fn_80129E10();
 }
 
 void WarpHole::SetWarpHole::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    new SetWarpHole(fn_801EB304(fn_8001C4F8(), 11), owner);
+    new SetWarpHole(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), owner);
 }
 
 GadgetTypeInfo lbl_805280DC = {

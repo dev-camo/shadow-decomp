@@ -13,6 +13,7 @@
 #include "Game/UnkManager_800CB69C.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_vector_types.h"
+#include "Game/UnkTaskManager_8001C4F8.h"
 #include "layout_check.h"
 
 using Sonicteam::System::Geometry::Line;
@@ -82,7 +83,7 @@ void EscapePlaneRail::UpdateBody(float dt) {
 
     switch (m_state) {
     case 0:
-        if (fn_8016904C(fn_800CB69C(), m_switchId) == 1) {
+        if (fn_8016904C(UnkManager_800CB69C::Instance(), m_switchId) == 1) {
             m_state = 1;
         }
         break;
@@ -151,7 +152,7 @@ extern "C" void fn_802ABAF0(void) {
 extern "C" void fn_802ABAEC(void) {}
 
 void EscapePlaneRail::EscapePlaneRail::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    Task *parent = fn_801EB304(fn_8001C4F8(), 11);
+    Task *parent = UnkTaskManager_8001C4F8::Instance()->GetLayer(11);
 
     new EscapePlaneRail(parent, owner);
 }

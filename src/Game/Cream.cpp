@@ -24,6 +24,9 @@
 #include "Game/UnkStartupFloat_800E2570.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_vector_types.h"
+#include "Game/UnkManager_8006D6A8.h"
+#include "Game/UnkManager_80109D64.h"
+#include "Game/UnkTaskManager_8001C4F8.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/shared_ptr.hpp"
@@ -149,7 +152,7 @@ extern "C" void fn_80134840(void) {
 extern "C" void fn_8013483C(void) {}
 
 void Cream::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    new Cream(fn_801EB304(fn_8001C4F8(), 11), owner);
+    new Cream(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), owner);
 }
 
 void Cream::UpdateBody(float dt) {
@@ -166,22 +169,22 @@ void Cream::UpdateBody(float dt) {
 
                     {
                         boost::shared_ptr<Mission::Mission> mission =
-                            fn_800740E4(fn_8006D6A8(), 2).lock();
+                            fn_800740E4(UnkManager_8006D6A8::Instance(), 2).lock();
 
                         if (mission.get() != 0) {
                             mission->fn_8016B224(1, 0);
 
                             if (mission->Field0xCEquals(1)) {
-                                fn_801FAF00(fn_80109D64(), 0x3D1, 0, 0, 0);
+                                fn_801FAF00(UnkManager_80109D64::Instance(), 0x3D1, 0, 0, 0);
                             } else {
-                                fn_801FAF00(fn_80109D64(), 0x3D0, 0, 0, 0);
+                                fn_801FAF00(UnkManager_80109D64::Instance(), 0x3D0, 0, 0, 0);
                             }
                         }
                     }
 
                     m_object2.reset();
                     fn_800C985C(m_owner);
-                    fn_8016907C(fn_800CB69C(), m_tag, 1);
+                    fn_8016907C(UnkManager_800CB69C::Instance(), m_tag, 1);
                 }
             }
 

@@ -64,12 +64,12 @@ class TBlockManage : public Task, public HandleUser {
     /* Unloads the table (fn_8003AB08), then loads path with the file manager's Load and passes the
      * file to fn_8003AB68; returns true without loading when path is null. */
     bool fn_8003AC4C(const char *path);
-    /* Takes data as the table: swaps its words to the CPU's byte order, limits m_count to
-     * BLOCK_MAX and has fn_8003A840's manager load "<name>/<name>_texCM.one". Returns false when
-     * data is null. */
+    /* Takes data as the table: swaps its words to the CPU's byte order, limits m_count to BLOCK_MAX
+     * and has UnkManager_8003A840 load "<name>/<name>_texCM.one". Returns false when data is
+     * null. */
     bool fn_8003AB68(UnkBlockFile_8003AB68 *data);
-    /* Frees the table, has fn_8003A840's manager free what it loaded (FreeAll) and clears
-     * the members from m_current up to, but not including, field_0x978, then field_0x979. */
+    /* Frees the table, has UnkManager_8003A840 free what it loaded (FreeAll) and clears the members
+     * from m_current up to, but not including, field_0x978, then field_0x979. */
     void fn_8003AB08();
     /* Requests a block for the next fn_8003A8AC: 1 counts it as inside, 2 as outside, anything
      * else leaves it to the box test. BlockChange passes its "BLOCK" values. */

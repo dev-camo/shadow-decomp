@@ -25,6 +25,7 @@
 #include "Game/UnkSoundManager_80053164.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_vector_types.h"
+#include "Game/UnkTaskManager_8001C4F8.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/shared_ptr.hpp"
@@ -265,7 +266,7 @@ extern "C" void fn_801201C4(void) {
 extern "C" void fn_801201C0(void) {}
 
 void Spring::Spring::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    new Spring(fn_801EB304(fn_8001C4F8(), 11), owner);
+    new Spring(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), owner);
 }
 
 static GadgetParamInfo s_paramInfo[] = {

@@ -6,11 +6,13 @@
  *
  * NonMatching: 28/34 functions (1,700/2,860 code bytes, 59.44% exact / 91.01% fuzzy) and 32/112
  * data bytes (.bss s_lineBuf) match in GUPE8P, GUPJ8P, and GUPP8P (raw USA section sizes: .text
- * 0x1204 vs 0xB2C, .rodata 0x67 vs 0x48, .bss 0x20 vs 0x20, .sdata 0x3 vs 0x8, .sbss 0x1 vs 0x0).
+ * 0x1278 vs 0xB2C, .rodata 0x67 vs 0x48, .bss 0x3ED8 vs 0x20, .sdata 0x3 vs 0x8, .sbss 0x11 vs
+ * 0x0).
  * fn_801ABDB8 is 99.95% (one r20 vs r23 register difference on the second route index load and
  * multiply in loop 2); remaining differences are MSL std::less<std::string>::operator() /
  * operator< / basic_string::compare and allocator<pair>::construct inlining pair's copy
- * constructor, plus linker-discarded weak basic_string / __tree_ops copies and metadata. */
+ * constructor, plus linker-discarded weak basic_string / __tree_ops copies, singleton accessors and
+ * statics, and metadata. */
 #include "Game/UnkObject_801AC1B4.h"
 
 #include <cstdio>
@@ -33,7 +35,7 @@ bool SavedataAnalyzer::StoryCheck::fn_801ABDB8() {
     if (field_0x0 != NULL) {
         save = field_0x0;
     } else {
-        UnkObject_800BB74C *globalSave = fn_800BB74C();
+        UnkObject_800BB74C *globalSave = UnkObject_800BB74C::Instance();
         save = globalSave;
         if (globalSave == NULL) {
             return false;
@@ -55,13 +57,10 @@ bool SavedataAnalyzer::StoryCheck::fn_801ABDB8() {
                      * it (lwz/ori/stw); initialize to 0 in portable builds. */
                     value.field_0x8 = 0;
 #endif
-                    /* Matching workaround: unused fn_800B74B4() call plus direct table read stands
-                     * in for an inferred inline accessor on fn_800B74B4(). */
-                    fn_800B74B4();
-                    value.field_0x0 = lbl_804C4A18[i].field_0x0;
-                    int next = lbl_804C4A18[i].field_0x1C[j][0];
-                    fn_800B74B4();
-                    value.field_0x4 = lbl_804C4A18[next].field_0x0;
+                    const UnkRecord_80176C3C *stage = UnkObject_800B74B4::Instance()->GetRecord(i);
+                    value.field_0x0 = stage->field_0x0;
+                    int next = stage->field_0x1C[j][0];
+                    value.field_0x4 = UnkObject_800B74B4::Instance()->GetRecord(next)->field_0x0;
                     value.field_0x8 |= 1;
 
                     std::sprintf(s_lineBuf, "line%3d-%3d", value.field_0x0, value.field_0x4);
@@ -88,11 +87,9 @@ bool SavedataAnalyzer::StoryCheck::fn_801ABDB8() {
         value.field_0x8 = 0;
 #endif
         int cur = route->field_0x4[i];
-        fn_800B74B4();
-        value.field_0x0 = lbl_804C4A18[cur].field_0x0;
+        value.field_0x0 = UnkObject_800B74B4::Instance()->GetRecord(cur)->field_0x0;
         int next = route->field_0x4[i + 1];
-        fn_800B74B4();
-        value.field_0x4 = lbl_804C4A18[next].field_0x0;
+        value.field_0x4 = UnkObject_800B74B4::Instance()->GetRecord(next)->field_0x0;
         value.field_0x8 |= 2;
 
         std::sprintf(s_lineBuf, "line%3d-%3d", value.field_0x0, value.field_0x4);

@@ -3,6 +3,7 @@
 
 #include <dolphin/types.h>
 #include <map>
+#include "Game/Singleton.h"
 #include "rw/rwcore.h"
 #include "layout_check.h"
 
@@ -49,24 +50,13 @@ class Resource;
  * (GetLoadState, GetChunk, GetMotionId, GetPackId, GetData) return zero (GetLoadState: 4) when
  * key is absent; the resource stored under a key must be live. A successful Register gives the
  * manager the resource, and Remove deletes it. */
-class UnkResourceManager_800122D4 {
+class UnkResourceManager_800122D4
+    : public Sonicteam::System::Singleton<UnkResourceManager_800122D4> {
   public:
     /* Both empty the map and clear the two counters. Emptying frees only the map's nodes: the
      * destructor does not release or delete resources still registered. */
     UnkResourceManager_800122D4();
     ~UnkResourceManager_800122D4();
-
-    /* Returns the manager, creating it on the first call: Create constructs a function-local
-     * static instance and registers its destructor, and Instance keeps the result in s_instance.
-     * Matching workaround: the pair has the shape of Sonicteam::System::Singleton with the
-     * CreateStatic policy (Game/Singleton.h), but derived from those templates the class does not
-     * match. With the constructor and destructor out of line, Create is expanded into Instance;
-     * the original has it as its own function (USA (GUPE8P) 0x80012308). Defined in the class,
-     * they are emitted right after Create instead of at 0x80012B58 and 0x80012C90. Static members
-     * of the class give the original's code and order. Revisit if the original's form of the
-     * singleton is found. */
-    static UnkResourceManager_800122D4 *Instance();
-    static UnkResourceManager_800122D4 *Create();
 
     /* Returns the loading state of the resource under key (Resource slot 3), or 4 when key is
      * absent. Callers wait for 3 (the PJS launcher's loader, for one). */
@@ -104,9 +94,6 @@ class UnkResourceManager_800122D4 {
     /* 0x10 */ int m_loadingCount;
     /* fn_801E2234 stores 0x17 here at start-up: the first key that Register(Resource *) tries. */
     /* 0x14 */ int field_0x14;
-
-  private:
-    static UnkResourceManager_800122D4 *s_instance;
 };
 CHECK_SIZEOF(UnkResourceManager_800122D4, 0x18);
 

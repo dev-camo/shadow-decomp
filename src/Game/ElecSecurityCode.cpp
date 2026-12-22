@@ -24,6 +24,7 @@
 #include "Game/fn_8012773C.h"
 #include "Game/fn_8026EE9C.h"
 #include "Game/fn_8040_vector_types.h"
+#include "Game/UnkManager_80074194.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "rw/rpworld.h"
@@ -169,7 +170,7 @@ bool ElecSecurityCode::fn_80156C78(float dt) {
              * normalised and turned by pi / 8 about the x axis; (1, 0, 0.5) normalised
              * when that direction has no x or z, and (1, 0, 0) without a character info. */
             boost::shared_ptr<CharInfo> nearest =
-                fn_800A8A7C(fn_80074194(), &m_charInfo->m_position).lock();
+                fn_800A8A7C(UnkManager_80074194::Instance(), &m_charInfo->m_position).lock();
             Fn8040Vector3 direction;
 
             if (nearest.get() != 0) {
@@ -238,7 +239,7 @@ static bool fn_80156BA8(const UnkProbeFilterRecord *record) {
 
 void ElecSecurityCode::Chase(float dt) {
     boost::shared_ptr<CharInfo> nearest =
-        fn_800A8A7C(fn_80074194(), &m_charInfo->m_position).lock();
+        fn_800A8A7C(UnkManager_80074194::Instance(), &m_charInfo->m_position).lock();
     /* nearest is used without a null test, as in the original. */
     Fn8040Vector3 toNearest = nearest->m_position - m_charInfo->m_position;
 
@@ -263,7 +264,7 @@ void ElecSecurityCode::Chase(float dt) {
 
 void ElecSecurityCode::MoveApart(float dt) {
     boost::shared_ptr<CharInfo> nearest =
-        fn_800A8A7C(fn_80074194(), &m_charInfo->m_position).lock();
+        fn_800A8A7C(UnkManager_80074194::Instance(), &m_charInfo->m_position).lock();
     /* nearest is used without a null test, as in the original. */
     Fn8040Vector3 toNearest = nearest->m_position - m_charInfo->m_position;
 

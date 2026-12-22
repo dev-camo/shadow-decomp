@@ -576,7 +576,7 @@ Jet::Jet(Task *parent, const boost::shared_ptr<PlayerBase> &player, Jet **slot, 
     m_level = 0.0f;
 
     UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();
-    UnkManager_8003A840 *worlds = fn_8003A840();
+    UnkManager_8003A840 *worlds = UnkManager_8003A840::Instance();
     int key = UnkManager_80078C88Singleton::Instance()->GetResourceKey(0xC);
     m_clumps[0] = static_cast<RpClump *>(resources->GetData(key, "SHADOW_FOOTEFF_R.DFF"));
     m_clumps[1] = 0;
@@ -590,7 +590,7 @@ Jet::Jet(Task *parent, const boost::shared_ptr<PlayerBase> &player, Jet **slot, 
     for (int i = 0; i < 4; i++) {
         if (m_clumps[i] != 0) {
             int index = fn_80169350(fn_80169364(m_clumps[i]));
-            SetClumpWorld(fn_800593D0(worlds, index), m_clumps[i]);
+            SetClumpWorld(worlds->GetWorld(index), m_clumps[i]);
             m_frames[i] = fn_804872D8(static_cast<RwFrame *>(m_clumps[i]->object.parent));
         }
         m_angles[i] = 0.0f;
@@ -783,7 +783,7 @@ Awake::Awake(Task *parent, const boost::shared_ptr<PlayerBase> &player, Awake **
     m_player->field_0xA8.Set(params->field_0x0);
     m_player->field_0x240->fn_80305CA8(params->field_0xC);
     fn_801D3888(params->field_0x10);
-    fn_8016F0B4(&fn_80079808()->field_0x70C, params->field_0x18);
+    fn_8016F0B4(&UnkManager_80079808::Instance()->field_0x70C, params->field_0x18);
     fn_8034DE74(8, m_player->field_0x54, 2.0f);
     m_state = 0;
 }
@@ -800,7 +800,7 @@ Awake::~Awake() {
     }
     const UnkAwakeParams_804B2904 *params = &s_awakeParams[m_type];
     fn_801D3838(params->field_0x10);
-    fn_8016F094(&fn_80079808()->field_0x70C, params->field_0x18);
+    fn_8016F094(&UnkManager_80079808::Instance()->field_0x70C, params->field_0x18);
     fn_800A47D0();
     if (m_30 != 0) {
         delete m_30;
@@ -813,7 +813,7 @@ Awake::~Awake() {
 void Awake::Update(float) {
     const UnkAwakeParams_804B2904 *params = &s_awakeParams[m_type];
     float speed = *m_player->field_0x60;
-    UnkManager_80079808 *manager = fn_80079808();
+    UnkManager_80079808 *manager = UnkManager_80079808::Instance();
     if (!fn_8006CD78(m_player->field_0xA8.field_0x0, 0x16) &&
         !fn_8006CD78(m_player->field_0xA8.field_0x0, 0x14) &&
         !fn_8006CD78(m_player->field_0xA8.field_0x0, 0x15)) {
@@ -907,7 +907,7 @@ void Awake::fn_800A48AC() {
 void Awake::fn_800A481C() {
     if (m_30 != 0) {
         RpClump *clump = m_30->field_0x0;
-        RpWorld *world = fn_800593D0(fn_8003A840(), fn_80169350(fn_80169364(clump)));
+        RpWorld *world = UnkManager_8003A840::Instance()->GetWorld(fn_80169350(fn_80169364(clump)));
         if (world != 0) {
             SetClumpWorld(world, clump);
         }
@@ -970,7 +970,7 @@ void Slow::Update(float dt) {
     }
     lbl_8057D6A0.field_0xC.field_0x18 = lbl_8057D6A0.field_0xC.field_0x24 = 0.125f * m_level;
     fn_800A43C8();
-    fn_8016F0CC(&fn_80079808()->field_0x70C, 0, -2000.0f * *m_player->field_0x60);
+    fn_8016F0CC(&UnkManager_80079808::Instance()->field_0x70C, 0, -2000.0f * *m_player->field_0x60);
     if (m_level <= 0.0f) {
         m_flags |= 1;
     }

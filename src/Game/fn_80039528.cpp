@@ -32,7 +32,7 @@ static inline RwTexDictionary *ReadTexDictionary(RwStream *stream) {
 
 extern "C" RwTexDictionary *fn_80039650(UnkObject_80014534 *manager, const char *name) {
     RwTexDictionary *dictionary = NULL;
-    RwStream *stream = fn_800371D8()->OpenStream(name);
+    RwStream *stream = UnkFileManager_800371D8::Instance()->OpenStream(name);
     if (stream != NULL) {
         dictionary = ReadTexDictionary(stream);
         fn_8048124C(stream, NULL);

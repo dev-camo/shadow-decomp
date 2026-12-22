@@ -5,7 +5,7 @@
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/UnkObject_800B74B4.h"
 
-const UnkRecord_80176C3C lbl_804C4A18[0x3B] = {
+const UnkRecord_80176C3C UnkObject_800B74B4::s_records[0x3B] = {
     {0,
      "Practice",
      0,
@@ -419,31 +419,28 @@ const UnkRecord_80176C3C lbl_804C4A18[0x3B] = {
     {911, "EVENT0911", 0x20, 0, 0, 0, 0, {{-2, -1, -1}, {-2, -1, -1}, {-2, -1, -1}}, -1, -1, -1, 0},
 };
 
-extern "C" const UnkRecord_80176C3C *fn_80176C3C(UnkObject_800B74B4 *object, int number) {
-    (void)object;
+const UnkRecord_80176C3C *UnkObject_800B74B4::FindRecord(int number) {
     if (number == -1) {
         number = lbl_8057D6A0.field_0xA8.field_0x0;
     }
     for (int i = 0; i < 0x3B; i++) {
-        if (number == lbl_804C4A18[i].field_0x0) {
-            return &lbl_804C4A18[i];
+        if (number == s_records[i].field_0x0) {
+            return &s_records[i];
         }
     }
     return 0;
 }
 
-extern "C" int fn_80176C04(UnkObject_800B74B4 *object, int number) {
-    (void)object;
+int UnkObject_800B74B4::FindIndex(int number) {
     for (int i = 0; i < 0x3B; i++) {
-        if (number == lbl_804C4A18[i].field_0x0) {
+        if (number == s_records[i].field_0x0) {
             return i;
         }
     }
     return -1;
 }
 
-extern "C" s32 fn_80176BE4(UnkObject_800B74B4 *object, int recordIndex, int subIndex) {
-    (void)object;
-    const UnkRecord_80176C3C *record = &lbl_804C4A18[recordIndex];
-    return record->field_0x1C[subIndex][1];
+s32 UnkObject_800B74B4::GetMission(int index, int entry) {
+    const UnkRecord_80176C3C *record = &s_records[index];
+    return record->field_0x1C[entry][1];
 }

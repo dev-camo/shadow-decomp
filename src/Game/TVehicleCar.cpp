@@ -276,7 +276,7 @@ void TVehicleCar::fn_801B8F04(int index) {
             if (clump != 0) {
                 m_models.m_body[index].m_clump = fn_80457090(clump);
                 m_models.m_body[index].m_world =
-                    fn_800593D0(fn_8003A840(), data.m_body[index].m_world);
+                    UnkManager_8003A840::Instance()->GetWorld(data.m_body[index].m_world);
                 SetClumpWorld(m_models.m_body[index].m_world, m_models.m_body[index].m_clump);
 
                 if (data.m_body[index].m_motion >= 0) {
@@ -317,7 +317,7 @@ void TVehicleCar::fn_801B8CEC(int row, int index) {
             if (clump != 0) {
                 m_models.m_parts[row][index].m_clump = fn_80457090(clump);
                 m_models.m_parts[row][index].m_world =
-                    fn_800593D0(fn_8003A840(), data.m_parts[row][index].m_world);
+                    UnkManager_8003A840::Instance()->GetWorld(data.m_parts[row][index].m_world);
                 SetClumpWorld(m_models.m_parts[row][index].m_world,
                               m_models.m_parts[row][index].m_clump);
 

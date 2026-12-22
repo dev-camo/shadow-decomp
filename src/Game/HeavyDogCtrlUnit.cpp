@@ -36,6 +36,7 @@
 #include "Game/UnkManager_80009548.h"
 #include "Game/UnkManager_80079808.h"
 #include "Game/Target.h"
+#include "Game/UnkManager_80074194.h"
 #include "Game/UnkParams_80051D10.h"
 #include "Game/UnkPtrList_80028B30.h"
 #include "Game/UnkResult_80051B58.h"
@@ -91,7 +92,7 @@ HeavyDogCtrlUnit_GetStatus::HeavyDogCtrlUnit_GetStatus(HeavyDogVarParam *param)
     m_heavyDogParam->field_0x188 = m_heavyDogParam->m_charInfo->m_position;
     m_heavyDogParam->field_0x194 = m_heavyDogParam->m_charInfo->m_position;
 #endif
-    boost::weak_ptr<CharInfo> player = fn_800A8B74(fn_80074194(), lbl_805EE588);
+    boost::weak_ptr<CharInfo> player = fn_800A8B74(UnkManager_80074194::Instance(), lbl_805EE588);
     boost::shared_ptr<CharInfo> playerInfo = player.lock();
     if (playerInfo) {
         m_heavyDogParam->field_0x188 = playerInfo->m_position;
@@ -101,7 +102,7 @@ HeavyDogCtrlUnit_GetStatus::HeavyDogCtrlUnit_GetStatus(HeavyDogVarParam *param)
 HeavyDogCtrlUnit_GetStatus::~HeavyDogCtrlUnit_GetStatus() {}
 
 bool HeavyDogCtrlUnit_GetStatus::Update(float arg) {
-    boost::weak_ptr<CharInfo> player = fn_800A8B74(fn_80074194(), lbl_805EE588);
+    boost::weak_ptr<CharInfo> player = fn_800A8B74(UnkManager_80074194::Instance(), lbl_805EE588);
     boost::shared_ptr<CharInfo> playerInfo = player.lock();
     if (playerInfo) {
         m_heavyDogParam->field_0x194 = playerInfo->m_position;
@@ -206,7 +207,7 @@ void HeavyDogCtrlUnit_AttackCallbackCanopy::fn_8023357C(AttackCallbackParam &par
     param.field_0x54 = 1;
     m_heavyDogParam->field_0x117 = 1;
     m_heavyDogParam->AddCtrlUnit(new BossCtrlUnit_DamageEff(m_heavyDogParam));
-    fn_8016F0CC(&fn_80079808()->field_0x70C, 1,
+    fn_8016F0CC(&UnkManager_80079808::Instance()->field_0x70C, 1,
                 (float)m_heavyDogParam->m_params.field_0x28 * param.field_0x50);
 
     float before = m_heavyDogParam->field_0x24;
@@ -473,7 +474,7 @@ void HeavyDogCtrlUnit_RocketLauncher::fn_8023357C(AttackCallbackParam &param) {
     }
     param.field_0x54 = 1;
     m_heavyDogParam->field_0x117 = 1;
-    fn_8016F0CC(&fn_80079808()->field_0x70C, 1,
+    fn_8016F0CC(&UnkManager_80079808::Instance()->field_0x70C, 1,
                 (float)m_heavyDogParam->m_params.field_0x2C * param.field_0x50);
     m_heavyDogParam->AddCtrlUnit(new BossCtrlUnit_DamageEff(m_heavyDogParam));
 
@@ -876,7 +877,7 @@ HeavyDogCtrlUnit_DispCanopy::HeavyDogCtrlUnit_DispCanopy(HeavyDogVarParam *param
     }
     if (m_clump != 0) {
         int index = fn_80169350(fn_80169364(m_clump));
-        RpWorld *world = fn_800593D0(fn_8003A840(), index);
+        RpWorld *world = UnkManager_8003A840::Instance()->GetWorld(index);
         SetClumpWorld(world, m_clump);
         m_frame = static_cast<RwFrame *>(m_clump->object.parent);
         fn_800389F8(m_clump, 8);
@@ -927,7 +928,7 @@ HeavyDogCtrlUnit_DispEnergy::HeavyDogCtrlUnit_DispEnergy(HeavyDogVarParam *param
     }
     if (m_clump != 0) {
         int index = fn_80169350(fn_80169364(m_clump));
-        RpWorld *world = fn_800593D0(fn_8003A840(), index);
+        RpWorld *world = UnkManager_8003A840::Instance()->GetWorld(index);
         SetClumpWorld(world, m_clump);
         m_frame = static_cast<RwFrame *>(m_clump->object.parent);
         fn_800389F8(m_clump, 8);

@@ -8,7 +8,9 @@
 #include "Game/Gadget.h"
 #include "Game/GadgetCharInfo.h"
 #include "Game/GadgetTypeInfo.h"
+#include "Game/UnkManager_80074194.h"
 #include "Game/UnkManager_800CB69C.h"
+#include "Game/UnkTaskManager_8001C4F8.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 #include "layout_check.h"
@@ -52,8 +54,8 @@ ElecCristalWallSwitch::~ElecCristalWallSwitch() {}
 
 void ElecCristalWallSwitch::UpdateBody(float dt) {
     if (IsCharInfoInRange()) {
-        if (fn_8016904C(fn_800CB69C(), field_0x3C) != 1) {
-            fn_801690D0(fn_800CB69C(), field_0x3C, 1);
+        if (fn_8016904C(UnkManager_800CB69C::Instance(), field_0x3C) != 1) {
+            fn_801690D0(UnkManager_800CB69C::Instance(), field_0x3C, 1);
         }
     }
 }
@@ -78,7 +80,7 @@ void ElecCristalWallSwitch::CopyFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
 
 bool ElecCristalWallSwitch::IsCharInfoInRange() {
     boost::shared_ptr<CharInfo> nearest =
-        fn_800A8A7C(fn_80074194(), &m_charInfo->m_position).lock();
+        fn_800A8A7C(UnkManager_80074194::Instance(), &m_charInfo->m_position).lock();
 
     if (nearest.get() != 0) {
         float rangeSquared = m_range * m_range;
@@ -95,7 +97,7 @@ extern "C" void fn_801F9FF4(void) {}
 extern "C" void fn_801F9FF0(void) {}
 
 void ElecCristalWallSwitch::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    new ElecCristalWallSwitch(fn_801EB304(fn_8001C4F8(), 11), owner);
+    new ElecCristalWallSwitch(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), owner);
 }
 
 static GadgetParamInfo lbl_80542528[] = {

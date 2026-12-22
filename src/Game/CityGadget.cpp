@@ -16,6 +16,7 @@
 #include "Game/fn_8000A950_near_zero.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_vector_types.h"
+#include "Game/UnkTaskManager_8001C4F8.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/weak_ptr.hpp"
@@ -60,7 +61,7 @@ extern "C" void fn_802F6F88(void) {
 extern "C" void fn_802F6F84(void) {}
 
 void CityGadget::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    new CityGadget(fn_801EB304(fn_8001C4F8(), 11), owner);
+    new CityGadget(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), owner);
 }
 
 void CityGadget::UpdateBody(float dt) {

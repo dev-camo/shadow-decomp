@@ -17,6 +17,7 @@
 #include "Game/fn_8033F0F8.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_vector_types.h"
+#include "Game/UnkTaskManager_8001C4F8.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 
@@ -364,7 +365,7 @@ extern "C" void fn_801074E0(void) {
 extern "C" void fn_801074DC(void) {}
 
 void HealingUnit::HealingUnit::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    Task *parent = fn_801EB304(fn_8001C4F8(), 11);
+    Task *parent = UnkTaskManager_8001C4F8::Instance()->GetLayer(11);
     boost::shared_ptr<GadgetPickup::PickupBase> unit =
         boost::shared_ptr<GadgetPickup::PickupBase>(new HealingUnit());
 
@@ -387,7 +388,7 @@ static void fn_8010735C(boost::shared_ptr<GadgetPickup::PickupBase> &unit,
     unit->Initialize(0);
     unit->ResetTransform(position, rotation);
 
-    Task *parent = fn_801EB304(fn_8001C4F8(), 11);
+    Task *parent = UnkTaskManager_8001C4F8::Instance()->GetLayer(11);
     GadgetPickup::PickupBaseTask *task = new GadgetPickup::PickupBaseTask(parent, unit);
     task->SetRadius(radius);
 }
@@ -410,7 +411,7 @@ extern "C" void fn_801070CC(const Fn8040Vector3 *position, const UnkRotation3 *r
 
 extern "C" void fn_80107060(const boost::weak_ptr<CharInfo> &owner, const Fn8040Vector3 *position,
                             int type) {
-    Task *parent = fn_801EB304(fn_8001C4F8(), 11);
+    Task *parent = UnkTaskManager_8001C4F8::Instance()->GetLayer(11);
 
     new HealingUnit::HealingBlast(parent, owner, position, type, 1.0f);
 }

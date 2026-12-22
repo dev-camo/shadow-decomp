@@ -3,7 +3,7 @@
  */
 #include "Game/fn_80305AD8.h"
 #include "Game/UnkSoundManager_80053164.h"
-#include "Game/fn_80177F38.h"
+#include "Game/Vibration.h"
 #include <dolphin/os.h>
 #include <dolphin/types.h>
 #include "layout_check.h"
@@ -47,7 +47,7 @@ void fn_80305AF0(UnkRumbleOption_80305AD8 *self, bool enabled) {
     if (self->enabled != enabled) {
         self->enabled = enabled;
         if (self->enabled == 0) {
-            fn_80177F38()->StopAll();
+            Vibration::Manager::Instance()->StopAll();
         }
     }
 }

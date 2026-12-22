@@ -283,7 +283,7 @@ bool UnkObject_8035AE54::Update() {
 }
 
 void UnkObject_8035AE54::fn_8035A5CC() {
-    UnkObject_800BB74C *saveData = fn_800BB74C();
+    UnkObject_800BB74C *saveData = UnkObject_800BB74C::Instance();
     if (saveData != 0) {
         char bgmName[0x100];
         const char *playing = fn_801D51CC(UnkSoundManagerSingleton_80053164::Instance());
@@ -315,9 +315,9 @@ void UnkObject_8035AE54::fn_8035A5CC() {
             fn_801D524C(UnkSoundManagerSingleton_80053164::Instance(), bgmName);
         }
     }
-    /* Outside the null check in the original (USA 0x8035A6A0); fn_800BB74C constructs the save
-     * data on first use and never returns null. */
-    fn_800BB74C()->field_0x1F5C = saveData->field_0x0;
+    /* Outside the null check in the original (USA 0x8035A6A0); UnkObject_800BB74C::Instance
+     * constructs the save data on first use and never returns null. */
+    UnkObject_800BB74C::Instance()->field_0x1F5C = saveData->field_0x0;
 }
 
 namespace SaveCycle {

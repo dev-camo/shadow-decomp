@@ -233,16 +233,9 @@ void fn_80170298(void *data, void *user) {
     actor->fn_8017014C();
 }
 
-extern "C" UnkMotionSystem_800151EC *fn_80170234(void) {
-    if (lbl_805EDFF8 == 0) {
-        lbl_805EDFF8 = CreateStatic<UnkMotionSystem_800151EC>::Create();
-    }
-    return lbl_805EDFF8;
-}
-
 void UnkActor_80170A9C::fn_8017014C() {
     if (field_0x20.field_0x18 == 2) {
-        fn_80170234()->fn_800150FC(1);
+        UnkMotionSystem_800151EC::Instance()->fn_800150FC(1);
         if (field_0x20.field_0x0 == 0 && field_0x20.field_0x18 == 2) {
             field_0x20.field_0x0 = fn_8041B908(field_0x20.field_0x14, 1);
             stMtnControlWorkFlag(field_0x20.field_0x0, 0, 15, 0);
@@ -253,7 +246,7 @@ void UnkActor_80170A9C::fn_8017014C() {
                 stMtnControlWorkFlag(field_0xB4[i].field_0x3C, 0, 15, 0);
             }
         }
-        fn_80170234()->fn_800150FC(2);
+        UnkMotionSystem_800151EC::Instance()->fn_800150FC(2);
     }
     fn_8017000C();
 }
@@ -431,9 +424,7 @@ void fn_8016F9E0(s32 *world, const char *name) {
     }
     for (int i = 0; i < 15; i++) {
         char tag[0x10];
-        /* The land manager's accessor is called and its result discarded, as in LandManager. */
-        fn_8003A840();
-        strcpy(tag, lbl_8051D208[i].tag);
+        strcpy(tag, UnkManager_8003A840::Instance()->s_worldTable[i].tag);
         for (int j = 0; j < 8; j++) {
             if (tag[j] == '_') {
                 tag[j] = '!';
@@ -452,7 +443,7 @@ bool UnkActor_80170A9C::fn_8016F88C() {
     field_0xE38 = true;
     RpClump *clump = field_0x4;
     if (clump != 0) {
-        SetClumpWorld(fn_800593D0(fn_8003A840(), field_0x0), clump);
+        SetClumpWorld(UnkManager_8003A840::Instance()->GetWorld(field_0x0), clump);
         attached = true;
         Singleton<UnkFrameEffectPool_803284B4,
                   CreateStatic<UnkFrameEffectPool_803284B4> >::Instance()
@@ -461,7 +452,7 @@ bool UnkActor_80170A9C::fn_8016F88C() {
     for (int i = 1; i < 20; i++) {
         RpClump *part = field_0xB4[i].field_0x8;
         if (part != 0) {
-            SetClumpWorld(fn_800593D0(fn_8003A840(), field_0x0), part);
+            SetClumpWorld(UnkManager_8003A840::Instance()->GetWorld(field_0x0), part);
             attached = true;
             Singleton<UnkFrameEffectPool_803284B4,
                       CreateStatic<UnkFrameEffectPool_803284B4> >::Instance()

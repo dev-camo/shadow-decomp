@@ -146,7 +146,7 @@ void ShadowExecuter::fn_800AF3D0() {
     if (!fn_8006CD78(m_player->field_0xA8.field_0x0, 0x10) &&
         !fn_8006CD78(m_player->field_0xA8.field_0x0, 0x23) &&
         !fn_8006CD78(m_player->field_0xA8.field_0x0, 0x22)) {
-        UnkManager_80079808 *manager = fn_80079808();
+        UnkManager_80079808 *manager = UnkManager_80079808::Instance();
         if (manager->field_0x70C.field_0x0[1][0] >= manager->field_0x70C.field_0x0[1][1]) {
             fn_800A2C00(m_player->field_0x23C);
         } else if (manager->field_0x70C.field_0x0[0][0] >= manager->field_0x70C.field_0x0[0][1]) {
@@ -155,17 +155,17 @@ void ShadowExecuter::fn_800AF3D0() {
     }
 }
 
-/* When bit 0x24 of the player's bit set at 0xA8 is set and fn_80079808's table has an entry for
- * the player's word at 0x54: adds the float that the player's pointer at 0x60 refers to to
- * field_0x50, and when that reaches 1, takes 1 off and, unless bit 1 of the player's flags at
- * 0x214 is set, adds -1 to the entry's word at 0x28 (fn_8016F288). When that word is not
- * positive, it passes fn_800A7F14 the id 0x1F when bit 0x25 is set, and otherwise calls the
- * player's effect task's fn_800A2B44. */
+/* When bit 0x24 of the player's bit set at 0xA8 is set and UnkManager_80079808's table has an entry
+ * for the player's word at 0x54: adds the float that the player's pointer at 0x60 refers to to
+ * field_0x50, and when that reaches 1, takes 1 off and, unless bit 1 of the player's flags at 0x214
+ * is set, adds -1 to the entry's word at 0x28 (fn_8016F288). When that word is not positive, it
+ * passes fn_800A7F14 the id 0x1F when bit 0x25 is set, and otherwise calls the player's effect
+ * task's fn_800A2B44. */
 void ShadowExecuter::fn_800AF2BC() {
     if (!fn_8006CD78(m_player->field_0xA8.field_0x0, 0x24)) {
         return;
     }
-    UnkEntry_80178B5C *entry = fn_80178B5C(fn_80079808(), m_player->field_0x54);
+    UnkEntry_80178B5C *entry = fn_80178B5C(UnkManager_80079808::Instance(), m_player->field_0x54);
     if (entry == 0) {
         return;
     }
@@ -188,7 +188,7 @@ void ShadowExecuter::fn_800AF2BC() {
 
 void ShadowExecuter::fn_800AF224() {
     if (fn_8006CD78(m_player->field_0xA8.field_0x0, 0x15)) {
-        if (fn_80079808()->field_0x70C.field_0x0[0][0] <= 0.0f ||
+        if (UnkManager_80079808::Instance()->field_0x70C.field_0x0[0][0] <= 0.0f ||
             !fn_8006CD78(m_player->field_0xA8.field_0x0, 0x22)) {
             fn_800A29E4(m_player->field_0x23C);
         }

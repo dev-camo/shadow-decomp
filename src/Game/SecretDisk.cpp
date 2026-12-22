@@ -14,6 +14,7 @@
 #include "Game/UnkStartupFloat_800E2570.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_vector_types.h"
+#include "Game/UnkTaskManager_8001C4F8.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/weak_ptr.hpp"
@@ -70,7 +71,8 @@ void SecretDisk::UpdateBody(float dt) {
         m_state = 1;
         break;
     case 2: {
-        boost::shared_ptr<Mission::Mission> mission = fn_800740E4(fn_8006D6A8(), 2).lock();
+        boost::shared_ptr<Mission::Mission> mission =
+            fn_800740E4(UnkManager_8006D6A8::Instance(), 2).lock();
 
         if (mission.get() != 0) {
             mission->fn_8016B224(1, 0);
@@ -132,7 +134,7 @@ extern "C" void fn_802F9E44(void) {
 extern "C" void fn_802F9E40(void) {}
 
 void SecretDisk::SecretDisk::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    Task *parent = fn_801EB304(fn_8001C4F8(), 11);
+    Task *parent = UnkTaskManager_8001C4F8::Instance()->GetLayer(11);
 
     new SecretDisk(parent, owner);
 }

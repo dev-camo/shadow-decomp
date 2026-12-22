@@ -24,6 +24,8 @@
 #include "Game/fn_8040_random.h"
 #include "Game/fn_8000A950_near_zero.h"
 #include "Game/fn_8040_vector_types.h"
+#include "Game/UnkManager_80074194.h"
+#include "Game/UnkTaskManager_8001C4F8.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/shared_ptr.hpp"
@@ -271,7 +273,8 @@ void ThreatObj::UpdateModelMatrix() {
 }
 
 bool ThreatObj::IsCharacterInRange() {
-    boost::shared_ptr<CharInfo> character = fn_800A8B74(fn_80074194(), lbl_805EE588).lock();
+    boost::shared_ptr<CharInfo> character =
+        fn_800A8B74(UnkManager_80074194::Instance(), lbl_805EE588).lock();
 
     if (character.get() != 0) {
         Fn8040Vector3 distance = character->m_position - m_charInfo->m_position;
@@ -349,7 +352,8 @@ extern "C" void fn_8013F268(void) {
 }
 
 void ThreatObjHolder::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    ThreatObjHolder *holder = new ThreatObjHolder(fn_801EB304(fn_8001C4F8(), 11), owner);
+    ThreatObjHolder *holder =
+        new ThreatObjHolder(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), owner);
 
     holder->CreateThreatObj(owner);
 }

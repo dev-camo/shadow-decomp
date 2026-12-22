@@ -17,6 +17,9 @@
 #include "Game/fn_80076218.h"
 #include "Game/fn_802285A0.h"
 #include "Game/fn_8040_vector_types.h"
+#include "Game/NpcManage.h"
+#include "Game/UnkManager_8006D6A8.h"
+#include "Game/UnkTaskManager_8001C4F8.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 #include "layout_check.h"
@@ -34,18 +37,17 @@ struct SetCharacterParams {
 };
 CHECK_SIZEOF(SetCharacterParams, 0x8);
 
-/* SetCharacterTask (class name from RTTI): in the first update in which the word at 0x8 of the
- * manager that fn_80074470 returns is 3, the gadget tries to place the character that its
- * "Characotr" parameter selects at its owner's position and rotation (SetCharacter), and then sets
- * Task flag 0x01 whether or not it placed it (behaviour inferred). It has no members of its
- * own. */
+/* SetCharacterTask (class name from RTTI): in the first update in which the word at 0x8 of
+ * UnkManager_80074470 is 3, the gadget tries to place the character that its "Characotr" parameter
+ * selects at its owner's position and rotation (SetCharacter), and then sets Task flag 0x01 whether
+ * or not it placed it (behaviour inferred). It has no members of its own. */
 class SetCharacterTask : public Gadget {
   public:
     SetCharacterTask(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(parent, owner) {}
     /* Passes the owner to fn_800C9AD4 when there is one. */
     virtual ~SetCharacterTask();
-    /* When the word at 0x8 of fn_80074470's manager is 3, runs SetCharacter with the owner and
-     * sets Task flag 0x01; otherwise it does nothing. */
+    /* When the word at 0x8 of UnkManager_80074470 is 3, runs SetCharacter with the owner and sets
+     * Task flag 0x01; otherwise it does nothing. */
     virtual void UpdateBody(float dt);
     /* Does nothing. */
     virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
@@ -78,7 +80,7 @@ SetCharacterTask::~SetCharacterTask() {
 }
 
 void SetCharacterTask::UpdateBody(float dt) {
-    if (fn_80074470()->field_0x8 == 3) {
+    if (UnkManager_80074470::Instance()->field_0x8 == 3) {
         SetCharacter(m_owner);
         m_flags |= 1;
     }
@@ -97,14 +99,14 @@ void SetCharacterTask::SetCharacter(UnkGadgetOwner_800C9CD0 *owner) {
      * destructor call at 0x80119C9C). */
     {
         boost::weak_ptr<Mission::Mission> mission =
-            fn_800740E4(fn_8006D6A8(), fn_802285A0(character));
+            fn_800740E4(UnkManager_8006D6A8::Instance(), fn_802285A0(character));
 
         if (!mission.expired() && mission.lock()->field_0xC == 2) {
             return;
         }
     }
 
-    boost::weak_ptr<CharInfo> charInfo = fn_8007488C(fn_8006F754(), character);
+    boost::weak_ptr<CharInfo> charInfo = fn_8007488C(UnkManager_8006F754::Instance(), character);
 
     if (charInfo.expired()) {
         charInfo = fn_80076218(character);
@@ -151,7 +153,7 @@ extern "C" void fn_80119A88(void) {}
 extern "C" void fn_80119A84(void) {}
 
 void SetCharacterTask::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    new SetCharacterTask(fn_801EB304(fn_8001C4F8(), 11), owner);
+    new SetCharacterTask(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), owner);
 }
 
 /* The label callback of the "Characotr" parameter: the character's name from fn_802285D4 for

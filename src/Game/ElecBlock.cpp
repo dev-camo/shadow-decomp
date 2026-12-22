@@ -12,6 +12,8 @@
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8000A950_near_zero.h"
 #include "Game/fn_8040_vector_types.h"
+#include "Game/UnkManager_80074194.h"
+#include "Game/UnkTaskManager_8001C4F8.h"
 #include "boost/weak_ptr.hpp"
 #include <cmath>
 
@@ -141,7 +143,7 @@ void ElecBlock::ApplyScale() {
 bool ElecBlock::IsCharInfoInRange() {
     boost::shared_ptr<CharInfo> nearest;
 
-    nearest = fn_800A8A7C(fn_80074194(), &m_charInfo->m_position).lock();
+    nearest = fn_800A8A7C(UnkManager_80074194::Instance(), &m_charInfo->m_position).lock();
 
     if (nearest.get() != 0) {
         float rangeSquared = m_params.searchRange * m_params.searchRange;
@@ -201,7 +203,7 @@ extern "C" void fn_80158684(void) {
 extern "C" void fn_80158680(void) {}
 
 void ElecBlock::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    new ElecBlock(fn_801EB304(fn_8001C4F8(), 11), owner);
+    new ElecBlock(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), owner);
 }
 
 /* The names of the values of the "BlockType" and "CollisionFlag" parameters. */

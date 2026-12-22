@@ -34,7 +34,8 @@ TFileControlAsycManager::TFileControlAsycManager(TBGRead *thread, Task *parent,
 
 void TFileControlAsycManager::Create(TBGRead *thread, UnkFileRequest_80045044 *request,
                                      RtFile *file) {
-    new TFileControlAsycManager(thread, fn_800371D8()->m_parent, request, file);
+    new TFileControlAsycManager(thread, UnkFileManager_800371D8::Instance()->m_parent, request,
+                                file);
 }
 
 void TFileControlAsycManager::Update(float dt) {
@@ -75,8 +76,8 @@ bool TBGRead::Step() {
     }
     RtFile *file = m_file;
     if (file != NULL) {
-        m_request.field_0x8 =
-            fn_800371D8()->Read(file, &m_request.data, m_request.field_0x8, 0x2000);
+        m_request.field_0x8 = UnkFileManager_800371D8::Instance()->Read(
+            file, &m_request.data, m_request.field_0x8, 0x2000);
     }
     PostNotice();
     return false;
@@ -98,7 +99,8 @@ static inline void Dequeue(int queue) {
     }
 }
 
-TBGReadManager::TBGReadManager() : Task(fn_800371D8()->m_parent), m_loading(false) {
+TBGReadManager::TBGReadManager()
+    : Task(UnkFileManager_800371D8::Instance()->m_parent), m_loading(false) {
     m_name = s_managerName;
     m_flags |= 0x100;
     memset(s_queues, 0, sizeof(s_queues));

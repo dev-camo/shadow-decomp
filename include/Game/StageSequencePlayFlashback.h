@@ -19,7 +19,7 @@ class Phase : public StageSequenceBase {
      * lbl_8057D6A0.field_0x126 = 1 and builds lbl_80584720.m_flashbackQueue from route
      * lbl_80584720.field_0x228. Callers must ensure lbl_80584720.field_0x228 is a valid route ID
      * in 0..325 (otherwise fn_801E515C leaves routeStages uninitialized), every stage index
-     * traversed by the route stays in 0..0x3A (lbl_804C4A18 is indexed unchecked), and the
+     * traversed by the route stays in 0..0x3A (the stage table is indexed unchecked), and the
      * resulting sequence fits in FlashbackQueue's 64-entry capacity (pushed unchecked).
      * UnkSlot1() and UnkSlot2() dereference m_impl without null checks, so m_impl allocation must
      * succeed before polling this phase. */

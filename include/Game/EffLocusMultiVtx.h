@@ -19,17 +19,16 @@ namespace Test {
  * names are placeholders and the constructor's parameter names are inferred. */
 class EffLocusMultiVtx : public Task {
   public:
-    /* Creates the task under the task that fn_80046178's manager holds at m_levels[8]. Each update
-     * with the flag lbl_805EE1DC clear adds a sample of the pointCount points at points
+    /* Creates the task under the task that UnkLayerManager_80046178 holds at m_levels[8]. Each
+     * update with the flag lbl_805EE1DC clear adds a sample of the pointCount points at points
      * (transformed by matrix when it is not null) and keeps the last capacity - 1 samples; while
      * the flag is set, updates only redraw the samples already kept. The object at 0x28 keeps the
-     * points and matrix addresses (0x802DF10C, 0x802DF114) and reads both on each such update
-     * while the points pointer is set (0x802DEF00-0x802DEF40, matrix passed to fn_8040B67C), so
-     * they must stay valid until
-     * fn_802DE9DC clears that pointer; fn_802DE9DC does not clear the matrix pointer. Neither
-     * count is checked: adding samples needs a positive capacity and pointCount, and the
-     * allocations are not tested. color's first byte scales the alpha; the other three are the
-     * vertex red, green and blue. The weapons pass a capacity of 10, their own points (two, or
+     * points and matrix addresses (0x802DF10C, 0x802DF114) and reads both on each such update while
+     * the points pointer is set (0x802DEF00-0x802DEF40, matrix passed to fn_8040B67C), so they must
+     * stay valid until fn_802DE9DC clears that pointer; fn_802DE9DC does not clear the matrix
+     * pointer. Neither count is checked: adding samples needs a positive capacity and pointCount,
+     * and the allocations are not tested. color's first byte scales the alpha; the other three are
+     * the vertex red, green and blue. The weapons pass a capacity of 10, their own points (two, or
      * seven for Weapon::BlackSword) and no matrix. points and matrix are pointers (null-checked at
      * 0x802DEF04 and 0x802DEF14); their const qualifiers, and the const and reference spelling of
      * color, are inferred. */

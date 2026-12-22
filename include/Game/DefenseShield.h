@@ -25,15 +25,15 @@ class DefenseShieldSetState : public SetAdapterState {
 };
 CHECK_SIZEOF(DefenseShieldSetState, 0x8);
 
-/* DefenseShield (class name from RTTI; the gadget's descriptor is "DEFENSE_SHIELD"): the gadget
- * of a shield (model file DEFENSESHIELD.BIN) whose health is kept in a DefenseShieldSetState that
- * the owner keeps. Attacks take their value off the health in states 1 and 2. A health below 0
- * or within 0.0001 of 0, or an entry of 1 for its com id in the fn_800CB69C manager, requests
- * state 3. An attack that leaves the health above that requests state 2 only when the shield
- * is in state 1, no request for state 3 is pending and the health is below 5 or within 0.0001 of
- * it. UpdateBody carries out the requests, state 3 first. The constructor makes the same tests to
- * choose the first state. States 1, 2 and 3 pass 0, 1 and 2 to the model's fn_80162A68
- * (behaviour inferred). Method and member names marked "(name inferred)" are not original. */
+/* DefenseShield (class name from RTTI; the gadget's descriptor is "DEFENSE_SHIELD"): the gadget of
+ * a shield (model file DEFENSESHIELD.BIN) whose health is kept in a DefenseShieldSetState that the
+ * owner keeps. Attacks take their value off the health in states 1 and 2. A health below 0 or
+ * within 0.0001 of 0, or an entry of 1 for its com id in UnkManager_800CB69C, requests state 3. An
+ * attack that leaves the health above that requests state 2 only when the shield is in state 1, no
+ * request for state 3 is pending and the health is below 5 or within 0.0001 of it. UpdateBody
+ * carries out the requests, state 3 first. The constructor makes the same tests to choose the first
+ * state. States 1, 2 and 3 pass 0, 1 and 2 to the model's fn_80162A68 (behaviour inferred). Method
+ * and member names marked "(name inferred)" are not original. */
 class DefenseShield : public Gadget {
   public:
     DefenseShield(Task *parent, UnkGadgetOwner_800C9CD0 *owner);

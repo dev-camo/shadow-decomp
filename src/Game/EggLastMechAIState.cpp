@@ -13,6 +13,7 @@
 #include "Game/fn_801A4430.h"
 #include "Game/fn_8040_random.h"
 #include "Game/fn_8040_vector_types.h"
+#include "Game/UnkManager_80074194.h"
 
 namespace EggLastMech {
 namespace AIState {
@@ -61,9 +62,9 @@ static UnkStartupFloat_800E2570 s_unusedValue(300.0f);
  * when the original wrapper type is found. */
 static const float s_wakeUpRange = UnkStartupFloat_800E2570(100.0f).value;
 
-/* Passes 30000 to entry 1 of the state at 0x70C of fn_80079808's object (fn_8016F178). */
+/* Passes 30000 to entry 1 of the state at 0x70C of UnkManager_80079808 (fn_8016F178). */
 static void fn_80312600() {
-    fn_8016F178(&fn_80079808()->field_0x70C, 1, lbl_805F4BF0);
+    fn_8016F178(&UnkManager_80079808::Instance()->field_0x70C, 1, lbl_805F4BF0);
 }
 
 /* Creates the fever ring generator at the position that EggLastMech::fn_80334918 returns, with
@@ -121,7 +122,7 @@ Event *Event::Instance() {
  * camera motion at the boss, or at the origin after moving the boss there and clearing its
  * vectors when the event does not keep the position. */
 static void fn_80312174(EggLastMech *mech, int index) {
-    fn_80074470()->fn_80175EEC(4, false);
+    UnkManager_80074470::Instance()->fn_80175EEC(4, false);
     mech->field_0x10C = index;
     mech->field_0x110.Set(index);
     const EventInfo *event = &s_events[index];
@@ -148,7 +149,7 @@ static void fn_803120EC(EggLastMech *mech) {
         mech->m_rotation = s_savedRotation;
     }
     mech->GetCamera()->fn_80312814();
-    fn_80074470()->fn_80175EEC(3, false);
+    UnkManager_80074470::Instance()->fn_80175EEC(3, false);
 }
 
 /* Plays the current event's sound and shows its message. */
@@ -204,7 +205,7 @@ void Event::Execute(EggLastMech *mech) {
                         mech->fn_802FCFE4(Idle::Instance(), 0);
                         return;
                     }
-                    fn_800A8DFC(fn_80074194());
+                    fn_800A8DFC(UnkManager_80074194::Instance());
                     switch (mech->field_0x10C) {
                     case 7: {
                         fn_803125B4(player);
@@ -257,7 +258,7 @@ void Start::Enter(EggLastMech *mech, std::intptr_t arg) {
 }
 
 void Start::Execute(EggLastMech *mech) {
-    if (fn_80074470()->field_0x8 == 3) {
+    if (UnkManager_80074470::Instance()->field_0x8 == 3) {
         fn_8035367C("csdFiles/BChara_EDealer", "bchara", "open");
         mech->fn_802FCFE4(Event::Instance(), 0);
         EggLastMech::fn_802FAB88(-2);
@@ -704,7 +705,7 @@ void End::Execute(EggLastMech *mech) {
     case 0:
         if (mech->GetCamera()->fn_803127CC() < 180.0f) {
             fn_8032D970();
-            fn_80074470()->fn_80175EEC(6, false);
+            UnkManager_80074470::Instance()->fn_80175EEC(6, false);
             mech->m_phase = 1;
         }
         break;

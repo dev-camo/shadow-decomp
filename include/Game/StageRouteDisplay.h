@@ -19,17 +19,17 @@ struct RednerDrawArgs;
  * 0x1C-byte story route display session (constructor USA 0x80352448). */
 class StageRouteDisplay : public StageBase::Base {
   public:
-    /* Constructs a story route display for stageId. When stageId >= 700 (0x2BC) or
-     * (stageId % 100) / 10 != 0, leaves m_project null so UnkSlot1() immediately returns 2.
-     * Otherwise acquires render layer 21 (requires fn_80046178() and
-     * fn_8004E24C(fn_80046178()->m_levels[21]) non-null), loads "CsdFiles/RouteDisplay" into a
-     * new Chao::CSD::CProject (requires live CSD allocator and scenes "IconsBG", "Pics", "Arrows"
-     * with their stage/line/cursor nodes), hides all 22 stage picture nodes, cursor, and 45 arrow
-     * nodes, then unhides visited stages and arrows along fn_800BB74C()->field_0x0.field_0x30
-     * (requires fn_800BB74C() non-null, field_0x0 <= 0x17, and each record index in 0..0x3A),
-     * positions the cursor on the latest visited stage, calls fn_802BEB90(), and starts fade-in
-     * via fn_80173834(0.0f, 1). Leaves m_elapsedTime uninitialized (matching original
-     * initialization order). */
+    /* Constructs a story route display for stageId. When stageId >= 700 (0x2BC) or (stageId % 100)
+     * / 10 != 0, leaves m_project null so UnkSlot1() immediately returns 2. Otherwise acquires
+     * render layer 21 (requires UnkLayerManager_80046178::Instance() and
+     * fn_8004E24C(UnkLayerManager_80046178::Instance()->GetLevel(21)) non-null), loads
+     * "CsdFiles/RouteDisplay" into a new Chao::CSD::CProject (requires live CSD allocator and
+     * scenes "IconsBG", "Pics", "Arrows" with their stage/line/cursor nodes), hides all 22 stage
+     * picture nodes, cursor, and 45 arrow nodes, then unhides visited stages and arrows along
+     * UnkObject_800BB74C::Instance()->field_0x0.field_0x30 (requires UnkObject_800BB74C::Instance()
+     * non-null, field_0x0 <= 0x17, and each record index in 0..0x3A), positions the cursor on the
+     * latest visited stage, calls fn_802BEB90(), and starts fade-in via fn_80173834(0.0f, 1).
+     * Leaves m_elapsedTime uninitialized (matching original initialization order). */
     explicit StageRouteDisplay(s32 stageId);
     /* Deletes m_project if non-null and releases m_layer. The bound draw callback holds a raw
      * StageRouteDisplay * and must not outlive ~StageRouteDisplay(). */

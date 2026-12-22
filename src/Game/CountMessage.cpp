@@ -53,7 +53,7 @@ void CountMessageManage::fn_802ED4E0(int count) {
         if (field_0x14 > count) {
             return;
         }
-        int manager_word = fn_8006D6A8()->field_0x20;
+        int manager_word = UnkManager_8006D6A8::Instance()->field_0x20;
         // The copy of the message is destroyed before the message is removed from the list.
         {
             CountMessagePtr message = field_0x18.back();

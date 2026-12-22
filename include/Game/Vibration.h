@@ -1,6 +1,7 @@
 #ifndef GAME_VIBRATION_H
 #define GAME_VIBRATION_H
 
+#include "Game/Singleton.h"
 #include "Game/UnkBitFlags_80014E04.h"
 #include "Game/Task.h"
 #include "Game/fn_8040_vector_types.h"
@@ -202,8 +203,8 @@ class ManagerTask : public Task {
 CHECK_SIZEOF(ManagerTask, 0x28);
 
 /* The vibration manager (name inferred from Vibration::ManagerTask, ManagerUnit and the task
- * name "VibrationManager"; fn_80177F38 returns the single instance). */
-class Manager {
+ * name "VibrationManager"). */
+class Manager : public Sonicteam::System::Singleton<Manager> {
   public:
     typedef std::vector<boost::shared_ptr<ManagerUnit> > UnitList;
 

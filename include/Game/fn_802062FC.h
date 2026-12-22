@@ -19,14 +19,14 @@ void fn_80206354(UnkRecord_802062FC *record);
  * non-sentinel id after unloading (sentinel id 0x27 returns 0 before reading the cache). */
 void fn_80206494(void);
 
-/* Loads "common/ScoreData.bin" via fn_800371D8()->Load(...) (requires fn_800371D8()
- * non-null). When the load returns null, the previous UnkTable_8040E61C wrapper and cached row
- * pointer are left untouched. Otherwise wraps the borrowed file buffer in a heap-allocated
- * UnkTable_8040E61C (requires allocation to succeed) and reads a row-base pointer through
- * *static_cast<UnkScoreRow_8020642C **>(table->field_0x14) (requires field_0x14 to point to a
- * valid pointer to the 0x18-byte row array, and the file buffer and row storage to remain valid
- * until fn_80206494() unloads them). Calling again without fn_80206494() leaks the previous table
- * and buffer. */
+/* Loads "common/ScoreData.bin" via UnkFileManager_800371D8::Instance()->Load(...) (requires
+ * UnkFileManager_800371D8::Instance() non-null). When the load returns null, the previous
+ * UnkTable_8040E61C wrapper and cached row pointer are left untouched. Otherwise wraps the borrowed
+ * file buffer in a heap-allocated UnkTable_8040E61C (requires allocation to succeed) and reads a
+ * row-base pointer through *static_cast<UnkScoreRow_8020642C **>(table->field_0x14) (requires
+ * field_0x14 to point to a valid pointer to the 0x18-byte row array, and the file buffer and row
+ * storage to remain valid until fn_80206494() unloads them). Calling again without fn_80206494()
+ * leaks the previous table and buffer. */
 void fn_802064E4(void);
 }
 

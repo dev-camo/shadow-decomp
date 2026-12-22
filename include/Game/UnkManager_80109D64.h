@@ -1,6 +1,7 @@
 #ifndef GAME_UNKMANAGER_80109D64_H
 #define GAME_UNKMANAGER_80109D64_H
 
+#include "Game/Singleton.h"
 #include "boost/weak_ptr.hpp"
 #include <dolphin/types.h>
 #include <vector>
@@ -20,13 +21,12 @@ struct UnkMessageRequest_801FAF00 {
 };
 CHECK_SIZEOF(UnkMessageRequest_801FAF00, 0xC);
 
-/* The object that fn_80109D64 returns (placeholder name; the original class is unknown): a static
- * object that fn_80109D64 constructs on first use and registers for destruction. Its constructor
- * (0x801FB180, USA (GUPE8P)) constructs the vector and the weak pointer, then calls 0x801FBDA8 with
- * 0x40, whose error message is "vector::reserve length error". Its destructor (0x80109DD0) only
- * destroys the weak pointer and the vector. The HINTRING gadget passes it to fn_801FAF00 and
- * fn_801FAAC8. */
-class UnkManager_80109D64 {
+/* The hint message manager (placeholder name after its accessor, USA (GUPE8P) 0x80109D64; the class
+ * has no RTTI). Its constructor (0x801FB180) constructs the vector and the weak pointer, then calls
+ * 0x801FBDA8 with 0x40, whose error message is "vector::reserve length error". Its destructor
+ * (0x80109DD0) only destroys the weak pointer and the vector. The HINTRING gadget passes it to
+ * fn_801FAF00 and fn_801FAAC8. */
+class UnkManager_80109D64 : public Sonicteam::System::Singleton<UnkManager_80109D64> {
   public:
     UnkManager_80109D64();
 
@@ -80,7 +80,7 @@ extern "C" {
  * resets the manager's weak pointer (requires manager non-null; behaviour from its body). */
 void fn_801FAFFC(UnkManager_80109D64 *manager);
 /* Calls fn_801FAFFC, stores data in the manager's weak pointer, creates a MessageTask under the
- * task at m_levels[21] of fn_80046178's manager and resets the manager's state words (requires
+ * task at m_levels[21] of UnkLayerManager_80046178 and resets the manager's state words (requires
  * manager non-null; behaviour from its body; the parameter type follows the weak_ptr copy
  * assignment it calls). */
 void fn_801FB0BC(UnkManager_80109D64 *manager, const boost::weak_ptr<TMessageDisp> &data);

@@ -113,11 +113,11 @@ CameraScreen::CameraScreen(int screen) : m_screen(screen), m_frameBuffer(0), m_z
         m_frameBuffer = fn_80489E74(0, 0, 0, rwRASTERTYPECAMERA);
         m_zBuffer = fn_80489E74(0, 0, 0, rwRASTERTYPEZBUFFER);
         RwRect rwRect = ToRwRect(*fn_80272E94(m_screen));
-        fn_80489DC4(m_frameBuffer, fn_8000DCC0()->field_0x8, &rwRect);
-        fn_80489DC4(m_zBuffer, fn_8000DCC0()->field_0xC, &rwRect);
+        fn_80489DC4(m_frameBuffer, UnkSingleton_8000DCC0::Instance()->field_0x8, &rwRect);
+        fn_80489DC4(m_zBuffer, UnkSingleton_8000DCC0::Instance()->field_0xC, &rwRect);
     } else {
-        m_frameBuffer = fn_8000DCC0()->field_0x4;
-        m_zBuffer = fn_8000DCC0()->field_0xC;
+        m_frameBuffer = UnkSingleton_8000DCC0::Instance()->field_0x4;
+        m_zBuffer = UnkSingleton_8000DCC0::Instance()->field_0xC;
     }
 }
 
@@ -133,7 +133,7 @@ CameraScreen::~CameraScreen() {
 }
 
 void CameraScreen::Apply() {
-    UnkSingleton_8000DCC0 *mgr = fn_8000DCC0();
+    UnkSingleton_8000DCC0 *mgr = UnkSingleton_8000DCC0::Instance();
     mgr->field_0x0->frameBuffer = m_frameBuffer;
     mgr->field_0x0->zBuffer = m_zBuffer;
 }

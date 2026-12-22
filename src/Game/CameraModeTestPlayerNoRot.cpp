@@ -10,6 +10,7 @@
 #include "Game/UnkManager_80009548.h"
 #include "Game/UnkObject_80051734.h"
 #include "Game/fn_8040_vector_types.h"
+#include "Game/UnkManager_80074194.h"
 #include "boost/shared_ptr.hpp"
 
 using PJSCamera::CameraModeTestPlayerNoRot;
@@ -41,7 +42,7 @@ CameraModeTestPlayerNoRot::~CameraModeTestPlayerNoRot() {}
 void CameraModeTestPlayerNoRot::UnkSlot1(SonicteamUSA::System::Camera::CameraRequest *, float) {
     boost::shared_ptr<CharInfo> character;
 
-    character = fn_800A8C54(fn_80074194(), field_0xA0).lock();
+    character = fn_800A8C54(UnkManager_80074194::Instance(), field_0xA0).lock();
     if (character) {
         Fn8040Vector3 start(m_points.m_start);
         Fn8040Vector3 target(character->m_position);
@@ -97,7 +98,8 @@ void CameraModeTestPlayerNoRot::UnkSlot1(SonicteamUSA::System::Camera::CameraReq
  * points (fn_8000A544) and keeps the new start point minus the character info's position in
  * field_0xAC. */
 void CameraModeTestPlayerNoRot::UnkSlot2(SonicteamUSA::System::Camera::CameraRequest *) {
-    boost::shared_ptr<CharInfo> character = fn_800A8B74(fn_80074194(), lbl_805EE588).lock();
+    boost::shared_ptr<CharInfo> character =
+        fn_800A8B74(UnkManager_80074194::Instance(), lbl_805EE588).lock();
 
     if (character) {
         fn_8000A544(&m_points, fn_80009370(UnkManager_80009548::Instance(), 0));

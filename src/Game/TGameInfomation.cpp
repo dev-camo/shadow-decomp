@@ -17,8 +17,10 @@
 #include "Game/UnkFilePath_80051810.h"
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/UnkItemDisplay_8009B6A0.h"
+#include "Game/UnkManager_8006D6A8.h"
 #include "Game/UnkRasterCache_802E0514.h"
 #include "Game/UnkObject_80014534.h"
+#include "Game/UnkTaskManager_8001C4F8.h"
 #include "boost/weak_ptr.hpp"
 #include <cstdio>
 #include <cstring>
@@ -54,7 +56,7 @@ TGameInfomation::TGameInfomation(Task *parent) : Task(parent) {
                 new TGiHPGaugeBoss(this);
             }
 
-            UnkManager_8006D6A8 *manager = fn_8006D6A8();
+            UnkManager_8006D6A8 *manager = UnkManager_8006D6A8::Instance();
             boost::weak_ptr<Mission::Mission> mission2 = fn_800740E4(manager, 2);
             boost::weak_ptr<Mission::Mission> mission0 = fn_800740E4(manager, 0);
             if (!mission2.expired()) {
@@ -85,7 +87,7 @@ TGameInfomation::~TGameInfomation() {
 
 extern "C" void fn_800C03AC(void) {
     if (g_gameInfomation == 0) {
-        g_gameInfomation = new TGameInfomation(fn_801EB304(fn_8001C4F8(), 3));
+        g_gameInfomation = new TGameInfomation(UnkTaskManager_8001C4F8::Instance()->GetLayer(3));
     }
 }
 

@@ -21,6 +21,8 @@
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/fn_8005AE20.h"
 #include "Game/fn_8040_vector_types.h"
+#include "Game/UnkManager_80109D64.h"
+#include "Game/UnkTaskManager_8001C4F8.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/weak_ptr.hpp"
@@ -69,7 +71,7 @@ void SetHintCollision::UpdateBody(float dt) {
         }
         break;
     case 1:
-        if (fn_8016904C(fn_800CB69C(), m_comId) == 1) {
+        if (fn_8016904C(UnkManager_800CB69C::Instance(), m_comId) == 1) {
             m_state = 2;
             if (m_handle.get() != 0) {
                 m_handle->m_probe->UnkSlot1(-1);
@@ -80,7 +82,7 @@ void SetHintCollision::UpdateBody(float dt) {
         }
         break;
     case 2:
-        if (m_params.appear == 0 && fn_8016904C(fn_800CB69C(), m_comId) == 1) {
+        if (m_params.appear == 0 && fn_8016904C(UnkManager_800CB69C::Instance(), m_comId) == 1) {
             m_state = 3;
         }
         break;
@@ -217,18 +219,18 @@ void SetHintCollision::OnCollision(ColliDetectArgs &args) {
 
     if (hit) {
         if (m_params.brunch >= 0) {
-            fn_801FAF00(fn_80109D64(), m_params.messageId, m_params.brunch, 0, 0);
+            fn_801FAF00(UnkManager_80109D64::Instance(), m_params.messageId, m_params.brunch, 0, 0);
         } else {
             /* The cases are in the order of the original's code. */
-            switch (fn_8006D6A8()->field_0x20) {
+            switch (UnkManager_8006D6A8::Instance()->field_0x20) {
             case 1:
-                fn_801FAF00(fn_80109D64(), m_params.messageId, 1, 0, 0);
+                fn_801FAF00(UnkManager_80109D64::Instance(), m_params.messageId, 1, 0, 0);
                 break;
             case 2:
-                fn_801FAF00(fn_80109D64(), m_params.messageId, 2, 0, 0);
+                fn_801FAF00(UnkManager_80109D64::Instance(), m_params.messageId, 2, 0, 0);
                 break;
             case 0:
-                fn_801FAF00(fn_80109D64(), m_params.messageId, 0, 0, 0);
+                fn_801FAF00(UnkManager_80109D64::Instance(), m_params.messageId, 0, 0, 0);
                 break;
             }
         }
@@ -240,7 +242,7 @@ void SetHintCollision::OnCollision(ColliDetectArgs &args) {
 } // namespace HintCollision
 
 void HintCollision::SetHintCollision::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    Task *parent = fn_801EB304(fn_8001C4F8(), 11);
+    Task *parent = UnkTaskManager_8001C4F8::Instance()->GetLayer(11);
 
     new SetHintCollision(parent, owner);
 }

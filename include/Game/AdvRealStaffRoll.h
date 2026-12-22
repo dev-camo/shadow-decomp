@@ -114,8 +114,7 @@ CHECK_SIZEOF(StaffRollTask, 0x90);
  * 0x8055EDC4): draws the movie and the text of the staff roll each frame. */
 class StaffRollDrawTask : public Task {
   public:
-    /* Creates the task on render level 14. */
-    StaffRollDrawTask() : Task(fn_80046178()->m_levels[14]), m_movies(0), m_text(0), m_roll(0) {}
+    StaffRollDrawTask(Task *parent) : Task(parent), m_movies(0), m_text(0), m_roll(0) {}
     virtual ~StaffRollDrawTask();
     virtual void Update(float dt);
 

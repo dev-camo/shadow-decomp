@@ -197,16 +197,10 @@ UnkRenderManager_800289B0::~UnkRenderManager_800289B0() {
     }
 }
 
-/* NonMatching. The original calls LoadLightFile here (USA (GUPE8P) 0x8004874C), but this file
- * expands it. fn_800371D8, the file manager accessor that LoadLightFile calls, has the code of
- * Singleton<UnkFileManager_800371D8, CreateStatic<UnkFileManager_800371D8> >::Instance, and the
- * original probably called it as that inline function (inferred): with this file's automatic
- * inlining (see configure.py), a call to an inline function with a body keeps LoadLightFile from
- * being expanded. In this project fn_800371D8 is a plain function (see Game/TMovieManager.cpp for
- * why), so nothing stops the expansion.
- * After a successful load the original also compares m_entries with itself (0x8004875C) and, as
- * the two are equal, skips a memcpy of FILE_ENTRY_COUNT entries from the table onto itself. No
- * copy ever runs, and the source of that check is not recovered, so it is left out. */
+/* NonMatching. After a successful load the original also compares m_entries with itself (USA
+ * (GUPE8P) 0x8004875C) and, as the two are equal, skips a memcpy of FILE_ENTRY_COUNT entries from
+ * the table onto itself. No copy ever runs, and the source of that check is not recovered, so it is
+ * left out; the other instructions are the same. */
 bool UnkRenderManager_800289B0::LoadStageLights(int stage) {
     char path[32];
 
@@ -221,7 +215,7 @@ bool UnkRenderManager_800289B0::LoadLightFile(UnkLightEntry_80047F34 *entries, c
     if (entries == NULL) {
         entries = m_entries;
     }
-    void *data = fn_800371D8()->Load(path, &size);
+    void *data = UnkFileManager_800371D8::Instance()->Load(path, &size);
     if (data != NULL) {
         if (size >= sizeof(UnkLightEntry_80047F34) * FILE_ENTRY_COUNT) {
             memcpy(entries, data, sizeof(UnkLightEntry_80047F34) * FILE_ENTRY_COUNT);

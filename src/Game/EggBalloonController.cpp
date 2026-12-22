@@ -24,6 +24,7 @@
 #include "Game/UnkSoundManager_80053164.h"
 #include "Game/GadgetParticleCtrl.h"
 #include "Game/fn_80177CF8.h"
+#include "Game/UnkManager_8006D6A8.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/shared_ptr.hpp"
@@ -246,7 +247,8 @@ void Controller::Update(float dt) {
             m_object->Update(dt);
         }
         {
-            boost::shared_ptr<Mission::Mission> mission = fn_800740E4(fn_8006D6A8(), 2).lock();
+            boost::shared_ptr<Mission::Mission> mission =
+                fn_800740E4(UnkManager_8006D6A8::Instance(), 2).lock();
 
             if (mission.get() != 0) {
                 mission->fn_8016B224(1, 0);
@@ -259,7 +261,8 @@ void Controller::Update(float dt) {
             m_object->Update(dt);
         }
         {
-            boost::shared_ptr<Mission::Mission> mission = fn_800740E4(fn_8006D6A8(), 2).lock();
+            boost::shared_ptr<Mission::Mission> mission =
+                fn_800740E4(UnkManager_8006D6A8::Instance(), 2).lock();
 
             if (mission.get() != 0) {
                 mission->fn_8016B270();

@@ -20,6 +20,7 @@
 #include "Game/UnkResource_80012700.h"
 #include "Game/fn_800B8000.h"
 #include "Game/fn_8040_vector_types.h"
+#include "Game/UnkManager_80109D64.h"
 #include "boost/bind.hpp"
 #include <dolphin/mtx.h>
 
@@ -160,7 +161,7 @@ void Event::Exit(s32) {
     m_diablon->field_0x88.Clear(8);
     fn_801CEAD4(m_request);
     if (m_flags.Test(0)) {
-        fn_80074470()->fn_80175EEC(3, false);
+        UnkManager_80074470::Instance()->fn_80175EEC(3, false);
     }
 }
 
@@ -176,7 +177,7 @@ void Event::Update(float dt) {
     case 1:
         m_timer -= dt;
         if (m_timer <= 0.0f) {
-            fn_80074470()->fn_80175EEC(4, false);
+            UnkManager_80074470::Instance()->fn_80175EEC(4, false);
             m_flags.Set(0);
             fn_802D3934();
             fn_802D9E4C(m_diablon->field_0x68, Parts::Action(s_events[m_eventId].m_action));
@@ -189,7 +190,7 @@ void Event::Update(float dt) {
         if (m_motion != 0 && !m_flags.Test(1) && m_eventId == 2 &&
             m_time >= m_motion->field_0x8 - 60.0f) {
             m_flags.Set(1);
-            fn_80074470()->fn_80175EEC(6, false);
+            UnkManager_80074470::Instance()->fn_80175EEC(6, false);
         }
         if (m_motion == 0 || fn_80011B7C(m_motion, &m_time, &m_speed) != 0) {
             fn_802D466C();
@@ -213,7 +214,7 @@ namespace Behavior {
 /* Preconditions: m_diablon and m_diablon->m_params must be non-null (event 2 also requires
  * m_diablon->field_0x68). */
 void Event::fn_802D4768() {
-    UnkManager_80109D64 *manager = fn_80109D64();
+    UnkManager_80109D64 *manager = UnkManager_80109D64::Instance();
     switch (m_eventId) {
     case 0:
         fn_8035367C("CSDFiles/BChara_SandD", "bchara", "open");
@@ -244,7 +245,7 @@ void Event::fn_802D4768() {
 
 /* Preconditions: m_diablon and m_diablon->m_params must be non-null. */
 void Event::fn_802D466C() {
-    UnkManager_80109D64 *manager = fn_80109D64();
+    UnkManager_80109D64 *manager = UnkManager_80109D64::Instance();
     switch (m_eventId) {
     case 0:
         /* Event 0 does nothing here. The case is listed: without it the compiler compares
@@ -263,7 +264,7 @@ void Event::fn_802D466C() {
     case 2:
         if (!m_flags.Test(1)) {
             m_flags.Set(1);
-            fn_80074470()->fn_80175EEC(6, false);
+            UnkManager_80074470::Instance()->fn_80175EEC(6, false);
         }
         break;
     }

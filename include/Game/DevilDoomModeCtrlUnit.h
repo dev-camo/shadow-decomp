@@ -11,11 +11,12 @@
 #include "Game/UnkSoundManager_80053164.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/fn_804157E8_motion_control.h"
+#include "Game/UnkManager_80109D64.h"
 #include <dolphin/types.h>
 #include "layout_check.h"
 
-/* The mode control unit of the DEVIL_DOOM boss and the units it creates, one for each mode (class
- * names and bases from RTTI; see DevilDoomCtrlUnit.h). The units request the next mode by storing
+/* The units that DevilDoomModeCtrlUnit (DevilDoomCtrlUnit.h) creates, one for each mode of the
+ * DEVIL_DOOM boss (class names and bases from RTTI). The units request the next mode by storing
  * it in BossVarParam::field_0x14, which BossModeCtrlUnit::Update moves to field_0xC and passes to
  * CreateUnit (see BossVarParam; the word "mode" is inferred from the class names). The mode units'
  * constructors are inline: the copies the linker keeps are those of DevilDoomModeCtrlUnit.cpp,
@@ -26,20 +27,6 @@
  * id. Where a unit compares fn_80415CDC's result with a motion id, both are locals and the id is
  * set before the call, as the original computes it there and compares the result with it (a
  * later motion request, when made, reads field_0x44 again). */
-
-/* The constructor is inline: the boss task's copy (0x8030C27C) is the one the linker keeps. Its
- * vtable (0x8055B84C-0x8055B884, USA) points to the destructor, Update and CreateUnit declared
- * below; its other function entries are adjustment thunks. The words after the vtable are
- * CreateUnit's switch table. */
-class DevilDoomModeCtrlUnit : public DevilDoomCtrlUnit, public BossModeCtrlUnit {
-  public:
-    DevilDoomModeCtrlUnit(DevilDoomVarParam *param)
-        : BossCtrlUnit(param), DevilDoomCtrlUnit(param), BossModeCtrlUnit(param) {}
-    virtual ~DevilDoomModeCtrlUnit();
-    virtual bool Update(float arg);
-    virtual BossCtrlUnit *CreateUnit(int mode);
-};
-CHECK_SIZEOF(DevilDoomModeCtrlUnit, 0x28);
 
 class DevilDoomModeCtrlUnit_WAIT : public DevilDoomCtrlUnit {
   public:
@@ -161,7 +148,7 @@ class DevilDoomModeCtrlUnit_CHAOS_CONTROL : public DevilDoomCtrlUnit {
         } else {
             field_0x10 = 0;
         }
-        fn_801FAF00(fn_80109D64(), 429, 0, 0, 0);
+        fn_801FAF00(UnkManager_80109D64::Instance(), 429, 0, 0, 0);
         fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0x8134, 0, 0);
         fn_8034DF48(8, -2);
     }
@@ -192,7 +179,7 @@ class DevilDoomModeCtrlUnit_ATK_FIRE : public DevilDoomCtrlUnit {
         m_devilDoomParam->field_0x18 = 1;
         m_devilDoomParam->field_0x18C = 0;
         m_devilDoomParam->field_0x195 = 0;
-        fn_801FAF00(fn_80109D64(), 428, 0, 0, 0);
+        fn_801FAF00(UnkManager_80109D64::Instance(), 428, 0, 0, 0);
     }
     virtual ~DevilDoomModeCtrlUnit_ATK_FIRE();
     virtual bool Update(float arg);
@@ -296,7 +283,7 @@ class DevilDoomModeCtrlUnit_ATK_BIT2 : public DevilDoomCtrlUnit {
         m_devilDoomParam->field_0x628 = 2;
         m_devilDoomParam->AddCtrlUnit(new DevilDoomCtrlUnit_BitAttackControl(m_devilDoomParam));
         m_devilDoomParam->field_0x634 = 0;
-        fn_801FAF00(fn_80109D64(), 427, 0, 0, 0);
+        fn_801FAF00(UnkManager_80109D64::Instance(), 427, 0, 0, 0);
     }
     virtual ~DevilDoomModeCtrlUnit_ATK_BIT2();
     virtual bool Update(float arg);
@@ -333,7 +320,7 @@ class DevilDoomModeCtrlUnit_START : public DevilDoomCtrlUnit {
         m_devilDoomParam->field_0x1A = 0;
         m_devilDoomParam->field_0x19C = 0;
         m_devilDoomParam->field_0x19A = 0;
-        fn_801FAF00(fn_80109D64(), 420, 0, 0, 0);
+        fn_801FAF00(UnkManager_80109D64::Instance(), 420, 0, 0, 0);
         fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0x8144, 0, 0);
         fn_8035367C("CsdFiles/BChara_DevDoom", "bchara", "open");
     }
@@ -387,7 +374,7 @@ class DevilDoomModeCtrlUnit_BELOW_HALF : public DevilDoomCtrlUnit {
         m_devilDoomParam->AddCtrlUnit(
             new DevilDoomCtrlUnit_DoomsEye(m_devilDoomParam, m_devilDoomParam->field_0x44 + 25));
         m_devilDoomParam->field_0x19C = 0;
-        fn_801FAF00(fn_80109D64(), 424, 0, 0, 0);
+        fn_801FAF00(UnkManager_80109D64::Instance(), 424, 0, 0, 0);
         fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0x8144, 0, 0);
         fn_8034DF48(12, -2);
     }
@@ -427,7 +414,7 @@ class DevilDoomModeCtrlUnit_DEATH : public DevilDoomCtrlUnit {
         m_devilDoomParam->field_0x1A = 0;
         m_devilDoomParam->field_0x19C = 0;
         m_devilDoomParam->field_0x19A = 0;
-        fn_801FAF00(fn_80109D64(), 425, 0, 0, 0);
+        fn_801FAF00(UnkManager_80109D64::Instance(), 425, 0, 0, 0);
         fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0x8145, 0, 0);
         fn_8034DF48(7, -2);
     }

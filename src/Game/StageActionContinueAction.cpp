@@ -2,7 +2,6 @@
  * in reverse address order (deferred inlining emits functions last-defined first). */
 #include "Game/EffectManagerPJS.h"
 #include "Game/Gadget.h"
-#include "Game/GetTaskGroup.h"
 #include "Game/PlayerManage.h"
 #include "Game/Singleton.h"
 #include "Game/StageAction.h"
@@ -22,6 +21,10 @@
 #include "Game/UnkRenderManager_800289B0.h"
 #include "Game/UnkSwitchCounter_801660A0.h"
 #include "Game/fn_801A1FA0.h"
+#include "Game/NpcManage.h"
+#include "Game/UnkManager_80074194.h"
+#include "Game/UnkManager_80109D64.h"
+#include "Game/UnkTaskManager_8001C4F8.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 
@@ -32,7 +35,7 @@ void fn_80178B80(UnkManager_80079808 *manager);
 namespace StageAction {
 
 ContinueAction::ContinueAction() : m_state(0), m_timer(0) {
-    UnkManager_80074470 *mgr = fn_80074470();
+    UnkManager_80074470 *mgr = UnkManager_80074470::Instance();
     mgr->field_0x14 = 1;
     fn_80173878(1.0f, 0, 1);
     fn_80203970(&lbl_8057D6A0.field_0xA8, true);
@@ -40,7 +43,7 @@ ContinueAction::ContinueAction() : m_state(0), m_timer(0) {
 }
 
 ContinueAction::~ContinueAction() {
-    UnkManager_80074470 *mgr = fn_80074470();
+    UnkManager_80074470 *mgr = UnkManager_80074470::Instance();
     mgr->field_0x14 = 0;
     lbl_8057D6A0.field_0xC.field_0x10 = 1.0f;
 }
@@ -49,7 +52,7 @@ void ContinueAction::fn_8017458C() {
     switch (m_state) {
     case 0:
         if (fn_80044E10() == 1) {
-            fn_801FABE4(fn_80109D64());
+            fn_801FABE4(UnkManager_80109D64::Instance());
             Sonicteam::System::Singleton<
                 Effect::PJS::EffectManagerPJS,
                 Sonicteam::System::CreateStatic<Effect::PJS::EffectManagerPJS> >::Instance()
@@ -64,8 +67,8 @@ void ContinueAction::fn_8017458C() {
                 Effect::PJS::EffectManagerPJS,
                 Sonicteam::System::CreateStatic<Effect::PJS::EffectManagerPJS> >::Instance()
                 ->fn_8042E098(param);
-            fn_800CB758(fn_800C9B84());
-            fn_80074C10(fn_8006F754());
+            fn_800CB758(UnkOwnerManager_800C9B84::Instance());
+            fn_80074C10(UnkManager_8006F754::Instance());
             SwitchCounterSingleton::Instance()->fn_80165D4C();
             m_timer = 2;
             m_state = 1;
@@ -73,18 +76,18 @@ void ContinueAction::fn_8017458C() {
         break;
     case 1:
         if (m_timer-- < 0) {
-            if (fn_80178B5C(fn_80079808(), 0)->field_0x20.field_0x0 == 0) {
-                fn_800CB654(fn_800C9B84());
-                fn_80074470()->fn_80175EEC(11, true);
+            if (fn_80178B5C(UnkManager_80079808::Instance(), 0)->field_0x20.field_0x0 == 0) {
+                fn_800CB654(UnkOwnerManager_800C9B84::Instance());
+                UnkManager_80074470::Instance()->fn_80175EEC(11, true);
             } else {
-                fn_80178B80(fn_80079808());
+                fn_80178B80(UnkManager_80079808::Instance());
 #if defined(VERSION_GUPE8P)
-                fn_8006D6A8()->fn_8016DF7C();
+                UnkManager_8006D6A8::Instance()->fn_8016DF7C();
 #endif
-                fn_80074B58(fn_8006F754());
+                fn_80074B58(UnkManager_8006F754::Instance());
                 fn_80176E84(true);
                 for (int i = 0; i < 2; ++i) {
-                    boost::weak_ptr<CharInfo> wp = fn_800A8B74(fn_80074194(), i);
+                    boost::weak_ptr<CharInfo> wp = fn_800A8B74(UnkManager_80074194::Instance(), i);
                     boost::shared_ptr<CharInfo> sp = wp.lock();
                     if (sp) {
                         fn_800B7EF8(boost::weak_ptr<CharInfo>(sp));
@@ -97,18 +100,18 @@ void ContinueAction::fn_8017458C() {
         break;
     case 2:
         if (m_timer-- < 0) {
-            fn_800CB654(fn_800C9B84());
-            new TStageInitalizeTask(fn_801EB304(fn_8001C4F8(), 3), 2);
-            fn_80074470()->fn_80175EEC(2, true);
+            fn_800CB654(UnkOwnerManager_800C9B84::Instance());
+            new TStageInitalizeTask(UnkTaskManager_8001C4F8::Instance()->GetLayer(3), 2);
+            UnkManager_80074470::Instance()->fn_80175EEC(2, true);
             Sonicteam::System::Singleton<Unk801A2AF4,
                                          Sonicteam::System::CreateStatic<Unk801A2AF4> >::Instance()
                 ->fn_801A24EC();
 #if !defined(VERSION_GUPE8P)
-            fn_8006D6A8()->fn_8016DF7C();
+            UnkManager_8006D6A8::Instance()->fn_8016DF7C();
 #endif
             UnkRenderManagerSingleton_800289B0::Instance()->ClearSlots();
             const UnkRecord_80176C3C *record =
-                fn_80176C3C(fn_800B74B4(), lbl_8057D6A0.field_0xA8.field_0x0);
+                UnkObject_800B74B4::Instance()->FindRecord(lbl_8057D6A0.field_0xA8.field_0x0);
             if (record != 0 && record->field_0x10 != 0) {
                 record->field_0x10();
             }

@@ -34,13 +34,15 @@ using Chao::CSD::RCPtr;
  * How it must be used (from what the functions check and what they do not):
  * - TGiRingChallenge's constructor assumes that allocating this object succeeds: this object's
  *   constructor sets up the draw callback, so the display exists only through it.
- * - The constructor requires live fn_80046178() and TCsdSystem::Instance() objects and a non-null draw
- *   layer from fn_8004E24C, and uses the new project and number displays without a null check
- *   (operator new is assumed to succeed). It checks each scene lookup.
+ * - The constructor requires live UnkLayerManager_80046178::Instance() and TCsdSystem::Instance()
+ *   objects and a non-null draw layer from fn_8004E24C, and uses the new project and number
+ *   displays without a null check (operator new is assumed to succeed). It checks each scene
+ *   lookup.
  * - The draw callback holds the raw `this`: the layer must not draw after the object is
  *   destroyed, so nothing else may keep the layer drawing once m_layer is released.
- * - The draw callback requires a live fn_80079808() manager. In two-player play it checks the
- *   project and both entries; otherwise it checks entry 0 and uses the project without a check.
+ * - The draw callback requires a live UnkManager_80079808::Instance() manager. In two-player play
+ *   it checks the project and both entries; otherwise it checks entry 0 and uses the project
+ *   without a check.
  * - In one-player play, once the Zanki scene has stopped, the lives and key counts are drawn
  *   only while its speed is positive, before any change of direction. Each frame stamp
  *   (field_0x4 of the entry's count and the manager's field_0x724) gives its own unsigned test
@@ -66,7 +68,7 @@ class TGiRingChallengeImpl {
 CHECK_SIZEOF(TGiRingChallengeImpl, 0x24);
 
 TGiRingChallengeImpl::TGiRingChallengeImpl() {
-    m_layer = fn_8004E24C(fn_80046178()->m_levels[14]);
+    m_layer = fn_8004E24C(UnkLayerManager_80046178::Instance()->GetLevel(14));
     m_layer->m_drawCallback =
         RenderDrawCallback(boost::bind(&TGiRingChallengeImpl::OnDraw, this, _1));
 
@@ -155,19 +157,19 @@ void TGiRingChallengeImpl::OnDraw(RednerDrawArgs &args) {
         m_project->Draw();
 
         scene = m_project->GetScene("Ring1P");
-        if (scene.Get() != 0 && (entry = fn_80178B5C(fn_80079808(), 0)) != 0 &&
+        if (scene.Get() != 0 && (entry = fn_80178B5C(UnkManager_80079808::Instance(), 0)) != 0 &&
             IsScenePaused(scene.operator->())) {
             sprintf(text, "%03d", fn_8016F280(&entry->field_0x28));
             m_numbers[0]->fn_800BC7BC(text, 1, 84.0f, 68.0f);
         }
         scene = m_project->GetScene("Ring2P");
-        if (scene.Get() != 0 && (entry = fn_80178B5C(fn_80079808(), 1)) != 0 &&
+        if (scene.Get() != 0 && (entry = fn_80178B5C(UnkManager_80079808::Instance(), 1)) != 0 &&
             IsScenePaused(scene.operator->())) {
             sprintf(text, "%03d", fn_8016F280(&entry->field_0x28));
             m_numbers[1]->fn_800BC7BC(text, 1, 560.0f, 68.0f);
         }
     } else {
-        entry = fn_80178B5C(fn_80079808(), 0);
+        entry = fn_80178B5C(UnkManager_80079808::Instance(), 0);
         if (entry == 0) {
             return;
         }
@@ -186,7 +188,7 @@ void TGiRingChallengeImpl::OnDraw(RednerDrawArgs &args) {
             if (scene.Get()->GetSpeed() > 0.0f) {
                 sprintf(text, "%d", fn_8016EF84(&entry->field_0x20));
                 m_numbers[1]->fn_800BC7BC(text, 1, 78.0f, 332.0f);
-                sprintf(text, "%d", fn_803357B8(&fn_80079808()->field_0x724));
+                sprintf(text, "%d", fn_803357B8(&UnkManager_80079808::Instance()->field_0x724));
                 m_numbers[2]->fn_800BC7BC(text, 1, 78.0f, 266.0f);
             }
 
@@ -198,7 +200,8 @@ void TGiRingChallengeImpl::OnDraw(RednerDrawArgs &args) {
              * direction and is made only while the scene points the other way. */
             bool show = false;
             if (lbl_8057D6A0.field_0x84 ||
-                lbl_8057D6A0.field_0x88.field_0x8 - fn_803357B0(&fn_80079808()->field_0x724) <
+                lbl_8057D6A0.field_0x88.field_0x8 -
+                        fn_803357B0(&UnkManager_80079808::Instance()->field_0x724) <
                     180 ||
                 lbl_8057D6A0.field_0x88.field_0x8 - fn_8016EF7C(&entry->field_0x20) < 180) {
                 show = true;

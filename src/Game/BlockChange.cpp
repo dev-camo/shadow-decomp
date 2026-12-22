@@ -6,6 +6,7 @@
 #include "Game/GadgetTypeInfo.h"
 #include "Game/Player.h"
 #include "Game/TBlockManage.h"
+#include "Game/UnkTaskManager_8001C4F8.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "boost/weak_ptr.hpp"
@@ -20,7 +21,7 @@ extern "C" void fn_800ED9E4(void) {}
 extern "C" void fn_800ED9E0(void) {}
 
 void BlockChange::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    new BlockChange(fn_801EB304(fn_8001C4F8(), 11), owner);
+    new BlockChange(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), owner);
 }
 
 BlockChange::BlockChange(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Task(parent) {

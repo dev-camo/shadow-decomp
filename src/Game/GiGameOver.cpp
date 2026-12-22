@@ -10,6 +10,7 @@
 #include "Game/Render.h"
 #include "Game/TCsdSystem.h"
 #include "Game/UnkSoundManager_80053164.h"
+#include "Game/UnkTaskManager_8001C4F8.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include <dolphin/types.h>
@@ -28,7 +29,7 @@ bool fn_802E3B64(void) {
     if (s_instance != 0) {
         return false;
     }
-    new GiGameOver(fn_801EB304(fn_8001C4F8(), 3));
+    new GiGameOver(UnkTaskManager_8001C4F8::Instance()->GetLayer(3));
     return true;
 }
 
@@ -93,7 +94,7 @@ GiGameOver::GiGameOver(Task *parent) : Task(parent) {
         }
     }
 
-    m_layer = fn_8004E24C(fn_80046178()->m_levels[15]);
+    m_layer = fn_8004E24C(UnkLayerManager_80046178::Instance()->GetLevel(15));
     m_layer->m_drawCallback = RenderDrawCallback(boost::bind(&GiGameOver::OnDraw, this, _1));
 }
 

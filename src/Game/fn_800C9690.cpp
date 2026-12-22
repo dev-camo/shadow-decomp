@@ -1,7 +1,6 @@
 /* The functions that read and change a gadget owner (UnkGadgetOwner_800C9CD0) and its record,
- * the flags that fn_800C9A64 tests, and the getter of the owner manager. Original filename
- * unknown. Definitions are in reverse address order (deferred inlining emits functions
- * last-defined first). */
+ * and the flags that fn_800C9A64 tests. Original filename unknown. Definitions are in reverse
+ * address order (deferred inlining emits functions last-defined first). */
 #include "Game/AngleConversion.h"
 #include "Game/CharCommand.h"
 #include "Game/CharInfo.h"
@@ -144,26 +143,10 @@ void fn_800C9BE8(UnkGadgetOwner_800C9CD0 *owner) {
     owner->m_charInfo.reset();
 }
 
-UnkOwnerManager_800C9B84 *fn_800C9B84() {
-    if (UnkOwnerManager_800C9B84::s_instance == 0) {
-        static UnkOwnerManager_800C9B84 manager;
-        UnkOwnerManager_800C9B84::s_instance = &manager;
-    }
-    return UnkOwnerManager_800C9B84::s_instance;
-}
-
-} // extern "C"
-
-/* Defined after fn_800C9B84: the original's .sbss has this pointer after that function's local
- * static and its guard (a definition ahead of the function puts it before them). */
-UnkOwnerManager_800C9B84 *UnkOwnerManager_800C9B84::s_instance;
-
-extern "C" {
-
 void fn_800C9B34(UnkGadgetOwner_800C9CD0 *owner) {
     owner->m_record->flags &= ~1;
     fn_800C9BE8(owner);
-    fn_800CB534(fn_800C9B84(), owner->m_record->field_0x22, owner);
+    fn_800CB534(UnkOwnerManager_800C9B84::Instance(), owner->m_record->field_0x22, owner);
 }
 
 void fn_800C9B04(UnkGadgetOwner_800C9CD0 *owner) {

@@ -104,7 +104,7 @@ void DriveVehicle::fn_802EB4B8(int, const InitializeArgs &args) {
     m_startPos = m_player->m_position;
     m_startRot = m_player->m_rotation;
     m_state = 0;
-    UnkEntry_80178B5C *entry = fn_80178B5C(fn_80079808(), m_player->field_0x54);
+    UnkEntry_80178B5C *entry = fn_80178B5C(UnkManager_80079808::Instance(), m_player->field_0x54);
     if (entry != 0) {
         fn_8016EED8(entry, vehicle->fn_801B6938());
         fn_8016F66C(&entry->field_0x44, vehicle->fn_801B6564());
@@ -125,7 +125,7 @@ void DriveVehicle::fn_802EB454(int) {
         m_player->field_0x230->fn_800AA700(true);
     }
     fn_8007DDA4();
-    UnkEntry_80178B5C *entry = fn_80178B5C(fn_80079808(), m_player->field_0x54);
+    UnkEntry_80178B5C *entry = fn_80178B5C(UnkManager_80079808::Instance(), m_player->field_0x54);
     fn_8016EED8(entry, 0);
 }
 
@@ -170,7 +170,8 @@ void DriveVehicle::Update(float dt) {
             fn_8007E51C();
             break;
         }
-        UnkEntry_80178B5C *entry = fn_80178B5C(fn_80079808(), m_player->field_0x54);
+        UnkEntry_80178B5C *entry =
+            fn_80178B5C(UnkManager_80079808::Instance(), m_player->field_0x54);
         if (entry != 0) {
             fn_8016F674(&entry->field_0x44, vehicle->fn_801B64F8());
         }
@@ -267,7 +268,7 @@ void DriveVehicle::fn_8007DDA4() {
     m_flags.Reset(2);
     m_player->field_0x230->fn_8006C098(2);
     m_player->field_0x230->fn_8006C098(3);
-    UnkEntry_80178B5C *entry = fn_80178B5C(fn_80079808(), m_player->field_0x54);
+    UnkEntry_80178B5C *entry = fn_80178B5C(UnkManager_80079808::Instance(), m_player->field_0x54);
     if (entry != 0) {
         fn_8016F674(&entry->field_0x44, 0.0f);
     }

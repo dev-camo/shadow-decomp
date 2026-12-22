@@ -3,6 +3,7 @@
 
 #include <dolphin/types.h>
 #include "rw/rwcore.h"
+#include "Game/Singleton.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/function.hpp"
 #include "layout_check.h"
@@ -49,9 +50,9 @@ enum UnkRankIndex { RANK_D, RANK_N, RANK_H };
 
 /* One of the 59 0xC0-byte records at 0x10 of TGameDefaultParam (placeholder name, after the
  * function that its constructor fn_801E0910 passes to __construct_array for them): the values
- * that a "[name]" section of the parameter file sets for the stage record of that name in
- * lbl_804C4A18 (the record at the same index). The .CEN reader indexes the records with the word
- * at 0xAC of lbl_8057D6A0. */
+ * that a "[name]" section of the parameter file sets for the stage record of that name (the record
+ * at the same index of the stage table). The .CEN reader indexes the records with the word at 0xAC
+ * of lbl_8057D6A0. */
 struct UnkRecord_801E1A24 {
     /* 0x00 */ UnkStart_801E1A68 field_0x0[2];
     /* The reader takes element 1 or the element chosen by the word at 0xC4 of lbl_8057D6A0. */
@@ -103,9 +104,7 @@ struct UnkKey_801E19AC {
 CHECK_SIZEOF(UnkKey_801E19AC, 0x10);
 
 /* TGameDefaultParam (class name from the boost::bind type name that its constructor's function
- * objects record): the reader of the game's parameter files. The object that fn_800CBAA4
- * returns is a static one (at 0x8057A894 in the USA release, GUPE8P) that the function constructs
- * on the first call and caches in a static pointer.
+ * objects record): the reader of the game's parameter files.
  *
  * fn_801E0194 reads the file line by line. A line that starts with '[' selects the stage record
  * of that name ("[ALL]" selects none); any other line that does not start with '#' and contains
@@ -113,7 +112,7 @@ CHECK_SIZEOF(UnkKey_801E19AC, 0x10);
  * ':'. The handlers that set a stage record do nothing when no record is selected, and CHECKSIZE
  * only works when none is. Method names are placeholders; each handler's comment gives its key.
  * The handlers' parameter is the object itself (the function objects pass it) and is not read. */
-class TGameDefaultParam {
+class TGameDefaultParam : public Sonicteam::System::Singleton<TGameDefaultParam> {
   public:
     TGameDefaultParam();
     ~TGameDefaultParam();
@@ -173,10 +172,6 @@ class TGameDefaultParam {
     /* 0x2C54 */ UnkKey_801E19AC field_0x2C54[27];
     /* The current line of the file while fn_801E0194 reads it. */
     /* 0x2E04 */ char *field_0x2E04;
-
-    /* The object that fn_800CBAA4 returns, set on its first call (name inferred). It is defined
-     * in another file: USA (GUPE8P) .sbss 0x805EE2F0, apart from the object and its guard. */
-    static TGameDefaultParam *s_instance;
 };
 /* The static object's .bss space is 0x2E0C bytes (it is followed by a 32-byte aligned object);
  * the declared members end at 0x2E08. */
@@ -185,10 +180,5 @@ CHECK_SIZEOF(TGameDefaultParam, 0x2E08);
 /* The text language that the LANGUAGE key also stores at 0x58 of lbl_8057D6A0 (placeholder name;
  * defined in another file). */
 extern s32 lbl_805EE180;
-
-extern "C" {
-/* Returns the object, constructing it on first use (behaviour from its body). */
-TGameDefaultParam *fn_800CBAA4(void);
-}
 
 #endif
