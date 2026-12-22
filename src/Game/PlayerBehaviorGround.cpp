@@ -459,16 +459,13 @@ void Ground::fn_80082CC8() {
     }
 }
 
-/* Name inferred: 1.0f upper bound passed to Min. */
-static float s_maxRatio = 1.0f;
-
 void Ground::fn_80082C48() {
     float speed = m_player->field_0x18.Length();
     if (speed < 30.0f) {
         m_accel = m_accelMin;
     } else {
         float t = speed / 750.0f;
-        t = Min(t, s_maxRatio);
+        t = Min(t, 1.0f);
         m_accel = m_accelMin + t * (m_accelMax - m_accelMin);
     }
 }

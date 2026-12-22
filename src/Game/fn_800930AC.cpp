@@ -28,7 +28,6 @@ float lbl_805E458C = 20.0f;
 float lbl_805E4590 = 1.0f;
 float lbl_805E4594 = 30.0f;
 float lbl_805E4598 = 10.0f;
-float lbl_805E459C = 0.2f;
 
 const float lbl_805EE500 = MetersToUnits(1.5f);
 const float lbl_805EE504 = MetersToUnits(10.0f);
@@ -229,7 +228,7 @@ void fn_8009339C(const boost::shared_ptr<Player::PlayerBase> &player, const Vect
     player->field_0x1E4 = Matrix34::Rotation(player->field_0x1D4);
     float angle = fn_80015D68(Dot(player->field_0x17C, player->field_0x1C8));
     float t = (15.0f * (lbl_805FAD38 / 180.0f)) / angle;
-    t = Min(t, lbl_805E459C);
+    t = Min(t, 0.2f);
     player->field_0x188 = Quat::Slerp(player->field_0x188, player->field_0x1D4, t);
     player->field_0x198 = Matrix34::Rotation(player->field_0x188);
     player->field_0x17C = player->field_0x198 * Vector3(0.0f, 1.0f, 0.0f);
