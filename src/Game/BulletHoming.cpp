@@ -94,7 +94,7 @@ static UnkResult_80051B58 fn_800582AC(int arg0,
                 UnkWorld_80020D40 *probeWorld = ProbeWorldSingleton::Instance();
                 Line seg(*start, *end);
                 CollisionResultList *hits =
-                    fn_80021FE4(probeWorld, &seg, 3, arg0, HomingProbeFilter, 0);
+                    probeWorld->fn_80021FE4(&seg, 3, arg0, HomingProbeFilter, 0);
                 if (hits != 0) {
                     UnkResult_80051B58 result(false);
                     for (UnkProbeIterator_80027374 it(hits->fn_8001EE04());

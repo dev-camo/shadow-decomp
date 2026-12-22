@@ -105,7 +105,7 @@ void StageCameraPostProcess::Update(float) {
             {
                 Line segment(player->m_position, *camPos);
                 boost::shared_ptr<SonicteamUSA::System::Collision::CollisionResultList> hits(
-                    fn_80021FE4(ProbeWorldSingleton::Instance(), &segment, 2, 0xD, fn_801C7D04, 0));
+                    ProbeWorldSingleton::Instance()->fn_80021FE4(&segment, 2, 0xD, fn_801C7D04, 0));
                 if (hits.get() != 0) {
                     for (UnkProbeIterator_80027374 it(hits->fn_8001EE04());
                          it != hits->fn_8001EDEC(); it++) {

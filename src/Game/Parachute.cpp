@@ -172,7 +172,7 @@ void Parachute::UpdateMotion(float dt) {
 
     Line segment(start, end);
     CollisionResult *hit =
-        fn_80021E24(ProbeWorldSingleton::Instance(), &segment, 3, 8, fn_802937E4, 0);
+        ProbeWorldSingleton::Instance()->fn_80021E24(&segment, 3, 8, fn_802937E4, 0);
 
     if (hit != 0) {
         if (hit->GetHit() != 0) {

@@ -115,7 +115,7 @@ static bool fn_801BFFD8(Vehicle::TVehicleBase *vehicle, u32 mask, Vector3 *posit
         Vector3 start(motion);
 
         /* The previous pass's list is passed on and deleted after the call. */
-        hits = fn_80021934(world, &sphere, &motion, 3, 1, previousHits, IsProbeTarget,
+        hits = world->fn_80021934(&sphere, &motion, 3, 1, previousHits, IsProbeTarget,
                            reinterpret_cast<std::intptr_t>(&context), false);
         if (previousHits != 0) {
             delete previousHits;
@@ -246,7 +246,7 @@ static float fn_801BFDD0(Vehicle::TVehicleBase *vehicle, Vector3 *hitPoint, Vect
     /* Matching workaround: declaring hit at first use swaps the list and hit
      * registers in six instructions. Revisit if the first-node getter changes. */
     UnkProbeHit_8001E9BC *hit;
-    CollisionResultList *hits = fn_80021FE4(world, segment, 3, arg5, IsProbeTarget, reinterpret_cast<std::intptr_t>(&context));
+    CollisionResultList *hits = world->fn_80021FE4(segment, 3, arg5, IsProbeTarget, reinterpret_cast<std::intptr_t>(&context));
     if (hits != 0) {
         hit = hits->fn_8002735C()->GetHit();
         float distance = hit->GetDistance();

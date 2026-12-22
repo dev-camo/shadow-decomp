@@ -24,27 +24,7 @@ using SonicteamUSA::System::Collision::CollisionResultList;
 using SonicteamUSA::System::Range::RangeTriangle;
 
 extern "C" {
-CollisionResult *fn_80021678(UnkWorld_80020D40 *world, RpWorld *rpWorld, const Line *segment,
-                             UnkProbePredicate predicate, std::intptr_t context, float *distance,
-                             float arg6);
-CollisionResultList *fn_800215C0(UnkWorld_80020D40 *world, RpWorld *rpWorld,
-                                 const UnkSphere_80021C04 *sphere, UnkProbePredicate predicate,
-                                 std::intptr_t context, CollisionResultList *hits,
-                                 CollisionResultList *negativeHits);
-}
-
-extern "C" {
 RwV3d fn_8001DFE8(const Vector3 &vector);
-CollisionResultList *fn_8001EE0C(UnkWorld_80020D40 *world, RpWorld *rpWorld, RwSphere *sphere,
-                                 RwV3d *motion, UnkProbeList_80023AF0 *arg4,
-                                 CollisionResultList *previous, UnkProbePredicate predicate,
-                                 std::intptr_t context, CollisionResultList *hits, bool arg9, float radius);
-void fn_800201D4(UnkWorld_80020D40 *world, RpIntersection *intersection, RpWorldSector *sector,
-                 RpCollisionTriangle *triangle, float distance);
-CollisionResultList *fn_80021480(UnkWorld_80020D40 *world, RpWorld *rpWorld,
-                                 const UnkSphere_80021C04 *sphere, Vector3 *motion,
-                                 CollisionResultList *previous, UnkProbePredicate predicate,
-                                 std::intptr_t context, CollisionResultList *hits, bool arg8);
 RpCollisionTriangle *fn_80020C24(RpIntersection *intersection, RpWorldSector *sector,
                                  RpCollisionTriangle *triangle, RwReal distance, void *data);
 RpCollisionTriangle *fn_80020DC0(RpIntersection *intersection, RpWorldSector *sector,
@@ -74,7 +54,7 @@ static RpCollisionTriangle lbl_80570C0C;
  * fn_80021FE4, which a definition here gives (definitions are in reverse address order). */
 UnkWorld_80020D40::~UnkWorld_80020D40() {}
 
-CollisionResultList *fn_80021FE4(UnkWorld_80020D40 *world, const Line *segment, int flags, int arg3,
+CollisionResultList *UnkWorld_80020D40::fn_80021FE4(const Line *segment, int flags, int group,
                                  UnkProbePredicate predicate, std::intptr_t context) {
     CollisionResultList *hits = 0;
     if (flags & 1) {
@@ -87,7 +67,7 @@ CollisionResultList *fn_80021FE4(UnkWorld_80020D40 *world, const Line *segment, 
                 UnkBlockPart_8003A540 *part = block->fn_8003A540(index);
                 if (part != 0 && part->world != 0) {
                     CollisionResult *hit =
-                        fn_80021678(world, part->world, segment, predicate, context, 0, 0.0f);
+                        fn_80021678(part->world, segment, predicate, context, 0, 0.0f);
                     if (hit != 0) {
                         if (hits == 0) {
                             hits = new CollisionResultList;
@@ -101,13 +81,13 @@ CollisionResultList *fn_80021FE4(UnkWorld_80020D40 *world, const Line *segment, 
         }
     }
     if (flags & 2) {
-        hits = fn_800C5D74(WorldSingleton::Instance(), segment, arg3, 1, hits, predicate, context,
+        hits = fn_800C5D74(WorldSingleton::Instance(), segment, group, 1, hits, predicate, context,
                            lbl_805EE6A0);
     }
     return hits;
 }
 
-CollisionResult *fn_80021E24(UnkWorld_80020D40 *world, const Line *segment, int flags, int arg3,
+CollisionResult *UnkWorld_80020D40::fn_80021E24(const Line *segment, int flags, int group,
                              UnkProbePredicate predicate, std::intptr_t context) {
     Line line(*segment);
     CollisionResult *nearest = 0;
@@ -122,7 +102,7 @@ CollisionResult *fn_80021E24(UnkWorld_80020D40 *world, const Line *segment, int 
                 if (part != 0 && part->world != 0) {
                     float distance;
                     CollisionResult *hit =
-                        fn_80021678(world, part->world, &line, predicate, context, &distance, 0.0f);
+                        fn_80021678(part->world, &line, predicate, context, &distance, 0.0f);
                     if (hit != 0) {
                         if (nearest != 0) {
                             delete nearest;
@@ -136,7 +116,7 @@ CollisionResult *fn_80021E24(UnkWorld_80020D40 *world, const Line *segment, int 
     }
     if (flags & 2) {
         CollisionResult *hit;
-        if ((hit = fn_800C5938(WorldSingleton::Instance(), &line, arg3, 1, predicate, context,
+        if ((hit = fn_800C5938(WorldSingleton::Instance(), &line, group, 1, predicate, context,
                                lbl_805EE6A0)) != 0) {
             if (nearest != 0) {
                 delete nearest;
@@ -149,8 +129,8 @@ CollisionResult *fn_80021E24(UnkWorld_80020D40 *world, const Line *segment, int 
 
 Line::Line(const Line &other) : start(other.start), end(other.end) {}
 
-CollisionResultList *fn_80021CA4(UnkWorld_80020D40 *world, const UnkSphere_80021C04 *sphere,
-                                 int flags, int arg3, UnkProbePredicate predicate, std::intptr_t context,
+CollisionResultList *UnkWorld_80020D40::fn_80021CA4(const UnkSphere_80021C04 *sphere,
+                                 int flags, int group, UnkProbePredicate predicate, std::intptr_t context,
                                  CollisionResultList *negativeHits) {
     CollisionResultList *hits = 0;
     if (flags & 1) {
@@ -161,7 +141,7 @@ CollisionResultList *fn_80021CA4(UnkWorld_80020D40 *world, const UnkSphere_80021
                 if (block->fn_8003AA30(i, 0)) {
                     UnkBlockPart_8003A540 *part = block->fn_8003A540(i);
                     if (part != 0 && part->world != 0) {
-                        hits = fn_800215C0(world, part->world, sphere, predicate, context, hits,
+                        hits = fn_800215C0(part->world, sphere, predicate, context, hits,
                                            negativeHits);
                     }
                 }
@@ -169,7 +149,7 @@ CollisionResultList *fn_80021CA4(UnkWorld_80020D40 *world, const UnkSphere_80021
         }
     }
     if (flags & 2) {
-        hits = fn_800C5478(WorldSingleton::Instance(), sphere, arg3, 1, hits, predicate, context,
+        hits = fn_800C5478(WorldSingleton::Instance(), sphere, group, 1, hits, predicate, context,
                            lbl_805EE6A0);
     }
     return hits;
@@ -179,8 +159,8 @@ UnkHandle_80039ED4 fn_80021C80(int index) {
     return lbl_80571484[index];
 }
 
-CollisionResultList *fn_80021934(UnkWorld_80020D40 *world, const UnkSphere_80021C04 *sphere,
-                                 Vector3 *motion, int flags, int arg4, CollisionResultList *arg5,
+CollisionResultList *UnkWorld_80020D40::fn_80021934(const UnkSphere_80021C04 *sphere,
+                                 Vector3 *motion, int flags, int group, CollisionResultList *previous,
                                  UnkProbePredicate predicate, std::intptr_t context, bool arg8) {
     CollisionResultList *hits = 0;
     if (flags & 1) {
@@ -191,7 +171,7 @@ CollisionResultList *fn_80021934(UnkWorld_80020D40 *world, const UnkSphere_80021
                 if (block->fn_8003AA30(i, 0)) {
                     UnkBlockPart_8003A540 *part = block->fn_8003A540(i);
                     if (part != 0 && part->world != 0) {
-                        hits = fn_80021480(world, part->world, sphere, motion, arg5, predicate,
+                        hits = fn_80021480(part->world, sphere, motion, previous, predicate,
                                            context, hits, !arg8);
                     }
                 }
@@ -201,17 +181,17 @@ CollisionResultList *fn_80021934(UnkWorld_80020D40 *world, const UnkSphere_80021
     if (flags & 2) {
         UnkSphere_80021C04 moved(&sphere->m_center, sphere->m_radius);
         if (arg8) {
-            hits = fn_800C4DE0(WorldSingleton::Instance(), &moved, motion, arg4, 1, hits, predicate,
-                               context, lbl_805EE6A0, arg5);
+            hits = fn_800C4DE0(WorldSingleton::Instance(), &moved, motion, group, 1, hits, predicate,
+                               context, lbl_805EE6A0, previous);
         } else {
-            hits = fn_800C4DE0(WorldSingleton::Instance(), &moved, motion, arg4, 1, hits, predicate,
+            hits = fn_800C4DE0(WorldSingleton::Instance(), &moved, motion, group, 1, hits, predicate,
                                context, lbl_805EE6A0, 0);
         }
     }
     return hits;
 }
 
-CollisionResult *fn_80021678(UnkWorld_80020D40 *world, RpWorld *rpWorld, const Line *segment,
+CollisionResult *UnkWorld_80020D40::fn_80021678(RpWorld *rpWorld, const Line *segment,
                              UnkProbePredicate predicate, std::intptr_t context, float *distance,
                              float length) {
     RpIntersection intersection;
@@ -254,7 +234,7 @@ CollisionResult *fn_80021678(UnkWorld_80020D40 *world, RpWorld *rpWorld, const L
     return result;
 }
 
-CollisionResultList *fn_800215C0(UnkWorld_80020D40 *world, RpWorld *rpWorld,
+CollisionResultList *UnkWorld_80020D40::fn_800215C0(RpWorld *rpWorld,
                                  const UnkSphere_80021C04 *sphere, UnkProbePredicate predicate,
                                  std::intptr_t context, CollisionResultList *hits,
                                  CollisionResultList *negativeHits) {
@@ -272,21 +252,21 @@ CollisionResultList *fn_800215C0(UnkWorld_80020D40 *world, RpWorld *rpWorld,
     return lbl_805EE044;
 }
 
-extern "C" CollisionResultList *fn_80021480(UnkWorld_80020D40 *world, RpWorld *rpWorld,
+CollisionResultList *UnkWorld_80020D40::fn_80021480(RpWorld *rpWorld,
                                             const UnkSphere_80021C04 *sphere, Vector3 *motion,
                                             CollisionResultList *previous,
                                             UnkProbePredicate predicate, std::intptr_t context,
                                             CollisionResultList *hits, bool arg8) {
     if (motion->LengthSquared() < 0.0001f * 0.0001f) {
         *motion = Vector3(0.0f, 0.0f, 0.0f);
-        return fn_800215C0(world, rpWorld, sphere, predicate, context, hits, 0);
+        return fn_800215C0(rpWorld, sphere, predicate, context, hits, 0);
     }
     RwSphere bounds;
     RwV3d step;
     bounds.center = fn_8001DFE8(sphere->m_center);
     bounds.radius = sphere->m_radius;
     step = fn_8001DFE8(*motion);
-    hits = fn_8001EE0C(world, rpWorld, &bounds, &step, 0, previous, predicate, context, hits, arg8,
+    hits = fn_8001EE0C(rpWorld, &bounds, &step, 0, previous, predicate, context, hits, arg8,
                        bounds.radius);
     *motion = fn_800169F8(&step);
     return hits;
@@ -385,7 +365,7 @@ extern "C" RpCollisionTriangle *fn_80020C24(RpIntersection *intersection, RpWorl
         if (lbl_805EE048 == 0 && distance < 0.0f) {
             return triangle;
         }
-        fn_800201D4(ProbeWorldSingleton::Instance(), intersection, sector, triangle, distance);
+        ProbeWorldSingleton::Instance()->fn_800201D4(intersection, sector, triangle, distance);
     }
     return triangle;
 }
@@ -437,7 +417,7 @@ Line::Line(const Vector3 &start, const Vector3 &end) : start(start), end(end) {}
  * only face hits; the others go to lbl_805EE044, which is created on the first hit. The new
  * range, hit and node are used without null checks; their operators new take a pool block or a
  * heap block and write through it unchecked themselves. */
-void fn_800201D4(UnkWorld_80020D40 *world, RpIntersection *intersection, RpWorldSector *sector,
+void UnkWorld_80020D40::fn_800201D4(RpIntersection *intersection, RpWorldSector *sector,
                  RpCollisionTriangle *triangle, float distance) {
     u32 flags = TriangleFlags(sector, triangle);
     RangeTriangle *range = new RangeTriangle(triangle, flags);
@@ -623,12 +603,12 @@ static inline float SquaredLength(const RwV3d *vector) {
  * null, and the remaining triangles go to fn_80024AC8 with the motion it started with. Each hit
  * becomes a new RangeTriangle, UnkProbeHit_8001E9BC and CollisionResult, inserted into hits with
  * fn_80026BF4 while moving or fn_80026EA0 once resting; the first one creates the list. Returns
- * hits. world is not used. rpWorld, sphere and motion must be valid and a new list is used
- * without a null check. A sector with any user data array (fn_80452C04 nonzero) must have a
- * flag word for each triangle in array 0, and a non-null hits passed in must have a first node
- * if the sphere comes to rest, because the range of that node is cast (all unchecked). */
-extern "C" CollisionResultList *
-fn_8001EE0C(UnkWorld_80020D40 *world, RpWorld *rpWorld, RwSphere *sphere, RwV3d *motion,
+ * hits. rpWorld, sphere and motion must be valid and a new list is used without a null check. A
+ * sector with any user data array (fn_80452C04 nonzero) must have a flag word for each triangle in
+ * array 0, and a non-null hits passed in must have a first node if the sphere comes to rest,
+ * because the range of that node is cast (all unchecked). */
+CollisionResultList *
+UnkWorld_80020D40::fn_8001EE0C(RpWorld *rpWorld, RwSphere *sphere, RwV3d *motion,
             UnkProbeList_80023AF0 *arg4, CollisionResultList *previous, UnkProbePredicate predicate,
             std::intptr_t context, CollisionResultList *hits, bool arg9, float radius) {
     RwV3d startMotion = *motion;
@@ -864,7 +844,7 @@ extern "C" void fn_8001E9F8(CollisionResultList *hits) {
     }
 }
 
-Vector3 fn_8001E858(UnkWorld_80020D40 *world, UnkProbeHit_8001E9BC *hit, const Vector3 *center,
+Vector3 UnkWorld_80020D40::fn_8001E858(UnkProbeHit_8001E9BC *hit, const Vector3 *center,
                     float radius) {
     const UnkProbeHitPart_8001E9E8 *part = &hit->m_info;
     switch (hit->GetKind()) {

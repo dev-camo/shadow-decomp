@@ -253,7 +253,7 @@ Vector3 BkNinja::fn_802AD404(const Vector3 &center, float radius) {
         }
         Line segment(point + Vector3(0.0f, 100.0f, 0.0f), point + Vector3(0.0f, -1000.0f, 0.0f));
         CollisionResultList *hits =
-            fn_80021FE4(ProbeWorldSingleton::Instance(), &segment, 1, 4, fn_802AD62C, 0);
+            ProbeWorldSingleton::Instance()->fn_80021FE4(&segment, 1, 4, fn_802AD62C, 0);
         if (hits != 0) {
             if (hits->Size() != 0) {
                 /* The list is not empty, so its first result exists. */

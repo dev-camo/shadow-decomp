@@ -292,7 +292,7 @@ extern "C" void fn_8011E938(int type, const Vector3 *position, UnkRotation3 *rot
 
     Line segment(start, end);
     CollisionResult *hit =
-        fn_80021E24(ProbeWorldSingleton::Instance(), &segment, 3, 8, fn_8011EB7C, 0);
+        ProbeWorldSingleton::Instance()->fn_80021E24(&segment, 3, 8, fn_8011EB7C, 0);
 
     if (hit != 0) {
         if (hit->GetHit() != 0) {

@@ -16,21 +16,6 @@
 /* Include Game/CollisionResultPool.h to allocate probe hits or result lists, or to
  * access the pools. Queries that only inspect results need just this header. */
 
-/* The world probe that the TestNakazawa task calls, with placeholder names: ProbeWorldSingleton
- * returns a world object, and fn_80021FE4 asks it for the objects along a line segment, returning a
- * newly allocated CollisionResultList of 0x1C bytes (nullable). The list is a doubly linked list of
- * nodes whose first eight bytes are a weak pointer to the object found; the original class names of
- * the world, the nodes and the iterator are unknown. */
-/* The world the probes below search (placeholder name). It has no members that the code reads: its
- * creating function (USA (GUPE8P) 0x80020D74) constructs nothing and registers the destructor
- * (0x80022150), which is defined out of line in Game/fn_8001E858.cpp. The empty inline constructor
- * is inferred: without a constructor the compiler expands the creating function into the accessor,
- * while the original keeps it as a function of its own. */
-class UnkWorld_80020D40 {
-  public:
-    UnkWorld_80020D40() {}
-    ~UnkWorld_80020D40();
-};
 namespace SonicteamUSA {
 namespace System {
 namespace CharaColli {
@@ -39,6 +24,10 @@ class CharaColliBase;
 } // namespace System
 } // namespace SonicteamUSA
 struct UnkSphere_80021C04;
+struct RpCollisionTriangle;
+struct RpIntersection;
+struct RpWorld;
+struct RpWorldSector;
 
 /* The record supplied to probe predicates (names inferred from its producers). */
 struct UnkProbeFilterRecord {
@@ -463,42 +452,6 @@ typedef Sonicteam::System::Singleton<UnkResultListPool_80026964,
                                      Sonicteam::System::CreateStatic<UnkResultListPool_80026964> >
     UnkResultListPool;
 
-/* Instance() and Create() are kept in Game/fn_8001E858.cpp's object (USA (GUPE8P) 0x80020D40 and
- * 0x80020D74), the first file in the link that calls them; the copies the other callers compile are
- * discarded by the linker. */
-typedef Sonicteam::System::Singleton<UnkWorld_80020D40,
-                                     Sonicteam::System::CreateStatic<UnkWorld_80020D40> >
-    ProbeWorldSingleton;
-
-extern "C" {
-/* Collects the objects along the segment; flags and the three further arguments are passed on to
- * the world's collision tests (behaviour inferred). */
-SonicteamUSA::System::Collision::CollisionResultList *
-fn_80021FE4(UnkWorld_80020D40 *world, const Sonicteam::System::Geometry::Line *segment, int flags,
-            int arg3, UnkProbePredicate predicate, std::intptr_t context);
-/* Tests the segment like fn_80021FE4 but keeps only one newly allocated node: each hit replaces
- * the previous one and shortens the segment to its point, so the result is the hit nearest to the
- * segment's start, or null (behaviour inferred from its body). */
-SonicteamUSA::System::Collision::CollisionResult *
-fn_80021E24(UnkWorld_80020D40 *world, const Sonicteam::System::Geometry::Line *segment, int flags,
-            int arg3, UnkProbePredicate predicate, std::intptr_t context);
-
-/* Collects sphere hits; negativeHits optionally receives negative-distance hits (inferred). */
-SonicteamUSA::System::Collision::CollisionResultList *
-fn_80021CA4(UnkWorld_80020D40 *world, const UnkSphere_80021C04 *sphere, int flags, int arg3,
-            UnkProbePredicate predicate, std::intptr_t context,
-            SonicteamUSA::System::Collision::CollisionResultList *negativeHits);
-/* Collects the hits of the sphere moved along motion (behaviour inferred): bits 0 and 1 of flags
- * select its two tests. Bit 0 runs a loop over 0xA8 entries that passes arg5 and !arg8 to
- * fn_80021480; bit 1 calls fn_800C4DE0 with arg4 and, when arg8 is set, arg5 (otherwise 0). The
- * meanings of arg4, arg5 and arg8 are unknown. arg5 is a list: fn_8026F204 calls this function in
- * a loop, passes the list that the previous call returned (null the first time) and deletes
- * that list after the call. */
-SonicteamUSA::System::Collision::CollisionResultList *
-fn_80021934(UnkWorld_80020D40 *world, const UnkSphere_80021C04 *sphere, Vector3 *motion, int flags,
-            int arg4, SonicteamUSA::System::Collision::CollisionResultList *arg5,
-            UnkProbePredicate predicate, std::intptr_t context, bool arg8);
-void fn_8001E9F8(SonicteamUSA::System::Collision::CollisionResultList *hits);
 /* A plane that the two triangle tests check a triangle against (placeholder names; layout from
  * fn_80024AC8, which reads the point at 0x8 and the normal at 0x14 of each list node, after the
  * node's two links). */
@@ -513,6 +466,82 @@ struct UnkProbePlane_80023AF0 {
  * not a CollisionResultList, whose nodes link at 0x1C. */
 typedef std::list<UnkProbePlane_80023AF0> UnkProbeList_80023AF0;
 
+/* The stage's collision world (placeholder name): it searches the stage's blocks and the probes of
+ * the second world (UnkWorld_80021B08). It has no members that the code reads: its creating
+ * function (USA (GUPE8P) 0x80020D74) constructs nothing and registers the destructor (0x80022150),
+ * which is defined out of line in Game/fn_8001E858.cpp. The empty inline constructor is inferred:
+ * without a constructor the compiler expands the creating function into the accessor, while the
+ * original keeps it as a function of its own.
+ * The functions are members: the Xbox version takes the world in ecx for each of them, and they
+ * remove only their other arguments from the stack. */
+class UnkWorld_80020D40 {
+  public:
+    UnkWorld_80020D40() {}
+    ~UnkWorld_80020D40();
+
+    /* The three queries below return a new list that the caller deletes, or 0 when they hit
+     * nothing. Bit 0 of flags selects the blocks and bit 1 the second world's probes of group.
+     * predicate, unless it is 0, is asked before each test, with context in its record. */
+    /* Collects the hits along segment, ordered by their distance. */
+    SonicteamUSA::System::Collision::CollisionResultList *
+    fn_80021FE4(const Sonicteam::System::Geometry::Line *segment, int flags, int group,
+                UnkProbePredicate predicate, std::intptr_t context);
+    /* Collects the hits of sphere; negativeHits, unless it is 0, receives those with a negative
+     * distance (inferred). */
+    SonicteamUSA::System::Collision::CollisionResultList *
+    fn_80021CA4(const UnkSphere_80021C04 *sphere, int flags, int group, UnkProbePredicate predicate,
+                std::intptr_t context,
+                SonicteamUSA::System::Collision::CollisionResultList *negativeHits);
+    /* Collects the hits of sphere moved along motion. previous is the list that the previous call
+     * of a loop returned, or 0; the caller deletes it (fn_8026F204). The meaning of arg8 is
+     * unknown: the blocks' test receives its negation, and the probes' test receives previous only
+     * when it is set. */
+    SonicteamUSA::System::Collision::CollisionResultList *
+    fn_80021934(const UnkSphere_80021C04 *sphere, Vector3 *motion, int flags, int group,
+                SonicteamUSA::System::Collision::CollisionResultList *previous,
+                UnkProbePredicate predicate, std::intptr_t context, bool arg8);
+    /* The hit along segment that is nearest to its start, as a new result that the caller deletes,
+     * or 0. */
+    SonicteamUSA::System::Collision::CollisionResult *
+    fn_80021E24(const Sonicteam::System::Geometry::Line *segment, int flags, int group,
+                UnkProbePredicate predicate, std::intptr_t context);
+    /* The movement along the hit's face normal that takes a sphere of the given radius at center
+     * out of the surface it touches (behaviour inferred from its body). */
+    Vector3 fn_8001E858(UnkProbeHit_8001E9BC *hit, const Vector3 *center, float radius);
+
+    /* The tests of one block's world, which the queries above call for each block (see their
+     * definitions). */
+    SonicteamUSA::System::Collision::CollisionResult *
+    fn_80021678(RpWorld *rpWorld, const Sonicteam::System::Geometry::Line *segment,
+                UnkProbePredicate predicate, std::intptr_t context, float *distance, float length);
+    SonicteamUSA::System::Collision::CollisionResultList *
+    fn_800215C0(RpWorld *rpWorld, const UnkSphere_80021C04 *sphere, UnkProbePredicate predicate,
+                std::intptr_t context, SonicteamUSA::System::Collision::CollisionResultList *hits,
+                SonicteamUSA::System::Collision::CollisionResultList *negativeHits);
+    SonicteamUSA::System::Collision::CollisionResultList *
+    fn_80021480(RpWorld *rpWorld, const UnkSphere_80021C04 *sphere, Vector3 *motion,
+                SonicteamUSA::System::Collision::CollisionResultList *previous,
+                UnkProbePredicate predicate, std::intptr_t context,
+                SonicteamUSA::System::Collision::CollisionResultList *hits, bool arg8);
+    SonicteamUSA::System::Collision::CollisionResultList *
+    fn_8001EE0C(RpWorld *rpWorld, RwSphere *sphere, RwV3d *motion, UnkProbeList_80023AF0 *arg4,
+                SonicteamUSA::System::Collision::CollisionResultList *previous,
+                UnkProbePredicate predicate, std::intptr_t context,
+                SonicteamUSA::System::Collision::CollisionResultList *hits, bool arg9, float radius);
+    /* Called by the triangle callback of fn_800215C0. */
+    void fn_800201D4(RpIntersection *intersection, RpWorldSector *sector,
+                     RpCollisionTriangle *triangle, float distance);
+};
+
+/* Instance() and Create() are kept in Game/fn_8001E858.cpp's object (USA (GUPE8P) 0x80020D40 and
+ * 0x80020D74), the first file in the link that calls them; the copies the other callers compile are
+ * discarded by the linker. */
+typedef Sonicteam::System::Singleton<UnkWorld_80020D40,
+                                     Sonicteam::System::CreateStatic<UnkWorld_80020D40> >
+    ProbeWorldSingleton;
+
+extern "C" {
+void fn_8001E9F8(SonicteamUSA::System::Collision::CollisionResultList *hits);
 /* Solves inPlane = e1 * t1 + e2 * t2 for a point in the plane with normal n (defined in
  * fn_8001E858.cpp; behaviour from its body). */
 extern "C" void fn_80020F48(const Vector3 *e1, const Vector3 *e2, const Vector3 *inPlane,
@@ -533,9 +562,6 @@ bool fn_80024AC8(RwSphere *sphere, RwV3d **corners, RwV3d *contact, float *dista
                  int *index, UnkProbeList_80023AF0 *list,
                  SonicteamUSA::System::Collision::CollisionResultList *arg7, float radius,
                  RwV3d *motion, bool arg9, bool arg10);
-Vector3 fn_8001E858(UnkWorld_80020D40 *world, UnkProbeHit_8001E9BC *hit, const Vector3 *center,
-                    float radius);
-
 }
 
 namespace SonicteamUSA {

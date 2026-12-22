@@ -31,7 +31,7 @@ bool fn_801C7D04(const UnkProbeFilterRecord *record) {
 CollisionResult *fn_801C7C70(const Vector3 *from, const Vector3 *to) {
     if (VectorNotEqual(*from, *to)) {
         Line segment(*from, *to);
-        return fn_80021E24(ProbeWorldSingleton::Instance(), &segment, 1, 13, fn_801C7D20, 0);
+        return ProbeWorldSingleton::Instance()->fn_80021E24(&segment, 1, 13, fn_801C7D20, 0);
     }
     return 0;
 }
@@ -74,8 +74,7 @@ bool fn_801C7920(const Vector3 *from, const Vector3 *to, float radius) {
     if (VectorNotEqual(*from, *to)) {
         UnkSphere_80021C04 sphere(from, radius);
         Vector3 motion = *to - *from;
-        boost::shared_ptr<CollisionResultList> list(fn_80021934(
-            ProbeWorldSingleton::Instance(), &sphere, &motion, 3, 13, 0, fn_801C7D20, 0, 0));
+        boost::shared_ptr<CollisionResultList> list(ProbeWorldSingleton::Instance()->fn_80021934(&sphere, &motion, 3, 13, 0, fn_801C7D20, 0, 0));
         if (list.get() != 0) {
             return true;
         }
@@ -90,8 +89,7 @@ bool fn_801C72B8(const Vector3 *from, const Vector3 *to, Vector3 *outPos, float 
     if (VectorNotEqual(*from, *to)) {
         UnkSphere_80021C04 sphere(from, radius);
         Vector3 motion = *to - *from;
-        boost::shared_ptr<CollisionResultList> list(fn_80021934(
-            ProbeWorldSingleton::Instance(), &sphere, &motion, 3, 13, 0, fn_801C7D20, 0, 0));
+        boost::shared_ptr<CollisionResultList> list(ProbeWorldSingleton::Instance()->fn_80021934(&sphere, &motion, 3, 13, 0, fn_801C7D20, 0, 0));
         if (list) {
             UnkProbeIterator_80027374 firstIt(list->fn_8001EE04());
             UnkProbeHit_8001E9BC *firstHit = firstIt.node->GetHit();
@@ -130,7 +128,7 @@ bool fn_801C72B8(const Vector3 *from, const Vector3 *to, Vector3 *outPos, float 
             Vector3 dest = pos + slideDir * (moveLen - motion.Length());
             Line seg(pos, dest + slideDir * sphere.m_radius);
             boost::shared_ptr<CollisionResult> slideHit(
-                fn_80021E24(ProbeWorldSingleton::Instance(), &seg, 3, 13, fn_801C7D20, 0));
+                ProbeWorldSingleton::Instance()->fn_80021E24(&seg, 3, 13, fn_801C7D20, 0));
             if (slideHit.get() != 0) {
                 UnkProbeHit_8001E9BC *hit = slideHit.get()->GetHit();
                 *outPos = hit->GetPoint() - slideDir * sphere.m_radius;

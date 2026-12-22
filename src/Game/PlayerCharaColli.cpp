@@ -146,7 +146,7 @@ static bool SweepSphere(Vector3 *outNormal, u32 normalMask, u32 includeMask, u32
             *outLastMotion = curMotion;
         }
         Vector3 stepMotion(curMotion);
-        hits = fn_80021934(world, &sphere, &curMotion, 3, 2, prevHits, FilterCallback, reinterpret_cast<std::intptr_t>(&filter), 0);
+        hits = world->fn_80021934(&sphere, &curMotion, 3, 2, prevHits, FilterCallback, reinterpret_cast<std::intptr_t>(&filter), 0);
         if (prevHits != NULL) {
             delete prevHits;
             prevHits = NULL;
@@ -333,7 +333,7 @@ static Vector3 ResolveOverlap(const boost::shared_ptr<Player::PlayerBase> &playe
         CollisionResultList extraHits;
         UnkSphere_80021C04 sphere(&pos, probeRadius);
         CollisionResultList *hits =
-            fn_80021CA4(world, &sphere, 1, 2, FilterCallback, reinterpret_cast<std::intptr_t>(&filter), &extraHits);
+            world->fn_80021CA4(&sphere, 1, 2, FilterCallback, reinterpret_cast<std::intptr_t>(&filter), &extraHits);
         UnkProbeHit_8001E9BC *hit;
         if (hits != NULL) {
             hit = hits->fn_8002735C()->GetHit();
@@ -352,7 +352,7 @@ static Vector3 ResolveOverlap(const boost::shared_ptr<Player::PlayerBase> &playe
             Line seg;
             seg.start = pos;
             seg.end = hit->GetPoint();
-            CollisionResult *ray = fn_80021E24(world, &seg, 1, 2, FilterCallback, reinterpret_cast<std::intptr_t>(&filter));
+            CollisionResult *ray = world->fn_80021E24(&seg, 1, 2, FilterCallback, reinterpret_cast<std::intptr_t>(&filter));
             if (ray != NULL) {
                 delete ray;
             } else {
@@ -436,7 +436,7 @@ extern "C" float fn_800979E8(const boost::shared_ptr<Player::PlayerBase> &player
     }
     UnkProbeHit_8001E9BC *hit;
     CollisionResult *result =
-        fn_80021E24(ProbeWorldSingleton::Instance(), segment, 3, mode, FilterCallback, reinterpret_cast<std::intptr_t>(&filter));
+        ProbeWorldSingleton::Instance()->fn_80021E24(segment, 3, mode, FilterCallback, reinterpret_cast<std::intptr_t>(&filter));
     if (result != NULL) {
         hit = result->GetHit();
         float dist = hit->GetDistance();
@@ -614,7 +614,7 @@ extern "C" bool fn_80097050(const Vector3 *position) {
     flags.Clear();
 
     UnkSphere_80021C04 sphere(position, 15.0f);
-    CollisionResultList *hits = fn_80021CA4(probeWorld, &sphere, 2, 0, NULL, 0, NULL);
+    CollisionResultList *hits = probeWorld->fn_80021CA4(&sphere, 2, 0, NULL, 0, NULL);
     if (hits != NULL) {
         for (UnkProbeIterator_80027374 it(hits->fn_8001EE04()); it != hits->fn_8001EDEC();
              it++) {

@@ -83,7 +83,7 @@ static bool SweepSphere(Vector3 *position, const Vector3 &move, u32 flags, int a
     CollisionResultList *hits;
     bool hit = false;
 
-    hits = fn_80021934(world, &sphere, &motion, 3, arg3, 0, IsSweepTarget, reinterpret_cast<std::intptr_t>(&filter), false);
+    hits = world->fn_80021934(&sphere, &motion, 3, arg3, 0, IsSweepTarget, reinterpret_cast<std::intptr_t>(&filter), false);
 
     sphere.m_center += motion;
 

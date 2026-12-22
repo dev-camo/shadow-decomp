@@ -173,7 +173,7 @@ class EggMecaModeCtrlUnit_WAIT : public EggMecaCtrlUnit {
         midpoint *= 0.5f;
         Sonicteam::System::Geometry::Line segment(midpoint, m_eggMecaParam->field_0x1CC);
         SonicteamUSA::System::Collision::CollisionResult *hit =
-            fn_80021E24(ProbeWorldSingleton::Instance(), &segment, 1, 0, 0, 0);
+            ProbeWorldSingleton::Instance()->fn_80021E24(&segment, 1, 0, 0, 0);
         if (hit == 0) {
             return true;
         }

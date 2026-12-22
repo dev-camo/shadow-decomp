@@ -1765,7 +1765,7 @@ static bool fn_801B9CA8(TVehicleBase *vehicle, u32 mask, Vector3 *position, Vect
         again = false;
         Vector3 start(motion);
 
-        hits = fn_80021934(world, &sphere, &motion, 3, 1, previousHits, IsProbeTarget,
+        hits = world->fn_80021934(&sphere, &motion, 3, 1, previousHits, IsProbeTarget,
                            reinterpret_cast<std::intptr_t>(&context), false);
         sphere.m_center += motion;
         if (hitOwner != 0) {
@@ -1953,7 +1953,7 @@ bool TVehicleCarMove::fn_801B995C(Line segment, Vector3 *point, u32 *kind) {
     context.ignored2 = m_car->fn_801B6380();
     context.vehicle = 0;
 
-    CollisionResult *node = fn_80021E24(world, &segment, 3, 1, IsProbeTarget, reinterpret_cast<std::intptr_t>(&context));
+    CollisionResult *node = world->fn_80021E24(&segment, 3, 1, IsProbeTarget, reinterpret_cast<std::intptr_t>(&context));
     if (node != 0) {
         if (node->GetHit() != 0) {
             *point = node->GetHit()->GetPoint();

@@ -28,7 +28,7 @@ bool fn_8026F204(Vector3 *velocity, Vector3 *position, Vector3 *motion, UnkProbe
         sphere.m_center = current;
 
         previousHits = hits;
-        hits = fn_80021934(world, &sphere, &step, 3, 5, previousHits, predicate, context, true);
+        hits = world->fn_80021934(&sphere, &step, 3, 5, previousHits, predicate, context, true);
         if (previousHits != 0) {
             delete previousHits;
         }

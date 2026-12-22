@@ -472,7 +472,7 @@ void ThrowBombImpl::UpdateContacts() {
     UnkSphere_80021C04 sphere(&m_charInfo->m_position, s_radius);
 
     m_contacts =
-        fn_80021CA4(ProbeWorldSingleton::Instance(), &sphere, 2, 1, IsBombTarget, reinterpret_cast<std::intptr_t>(m_colli.get()), 0);
+        ProbeWorldSingleton::Instance()->fn_80021CA4(&sphere, 2, 1, IsBombTarget, reinterpret_cast<std::intptr_t>(m_colli.get()), 0);
 }
 
 void ThrowBombImpl::fn_8020BFBC(const UnkParams_80145B58 *params) {
@@ -531,7 +531,7 @@ void ThrowBombImpl::Sweep(float dt) {
 
     for (int i = 0; i < s_maxSteps; i++) {
         Vector3 previousMotion = motion;
-        list = fn_80021934(ProbeWorldSingleton::Instance(), &sphere, &motion, 3, 1, m_contacts,
+        list = ProbeWorldSingleton::Instance()->fn_80021934(&sphere, &motion, 3, 1, m_contacts,
                            IsBombTarget, reinterpret_cast<std::intptr_t>(m_colli.get()), true);
 
         if (list == 0) {
