@@ -1,8 +1,7 @@
 /* TPjsEventActionManager (class name from RTTI), the task that runs an event (USA (GUPE8P)
- * 0x80172F48-0x80173C70), and the object that loads the event's script and runs its entries
- * (0x80173C70-0x80174234). File name inferred from the class. Definitions are in reverse
- * address order (deferred inlining emits functions last-defined first). Function names are
- * placeholders unless stated.
+ * 0x80172F48-0x80173C70). File name inferred from the class. Definitions are in reverse address
+ * order (deferred inlining emits functions last-defined first). Function names are placeholders
+ * unless stated.
  *
  * Matching workaround: FrameRotationAxes.h and TNumEdit.h come first, for data that no code here
  * reads: .rodata starts with the axes of the one and the class names of the other. The linker drops
@@ -12,8 +11,7 @@
  * Not matching, only in Update: the original also has 0x28 zero bytes in front of the axes (USA
  * 0x804C3C90, Japan (GUPJ8P) 0x804C4328, PAL (GUPP8P) 0x804C4D60), which no code reads and whose
  * source is unknown. Without them the song names stand 0x28 bytes lower, which changes the four
- * instructions that address one. Besides, .rodata ends with a type name that the original does not
- * have here (boost::detail::sp_counted_base). */
+ * instructions that address one. */
 #include "Game/FrameRotationAxes.h"
 #include "Game/TNumEdit.h"
 #include "Game/TPjsEventActionManager.h"
@@ -23,9 +21,6 @@
 #include "Game/UnkFileManager_800371D8.h"
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/UnkManager_80170D8C.h"
-#include "Game/TFogSet.h"
-#include "Game/fn_80043C58.h"
-#include "Game/UnkSingleton_8000DCC0.h"
 #include "Game/FrameEffectPool.h"
 #include "Game/PlayerManage.h"
 #include "Game/TPjsEventActionFade.h"
@@ -35,8 +30,6 @@
 #include "Game/fn_80015A7C.h"
 #include "Game/CameraRender.h"
 #include "Game/TBlockManage.h"
-#include "Game/UnkActor_800740E4.h"
-#include "Game/UnkManager_80109D64.h"
 #include "Game/TObjBGM.h"
 #include "Game/UnkManager_80074194.h"
 #include "Game/UnkObject_80051734.h"
@@ -44,129 +37,6 @@
 
 using Sonicteam::System::CreateStatic;
 using Sonicteam::System::Singleton;
-
-UnkManager_80170D8C::UnkManager_80170D8C() {
-    field_0x8 = 0;
-}
-
-UnkManager_80170D8C::~UnkManager_80170D8C() {
-    fn_8017409C();
-}
-
-bool UnkManager_80170D8C::fn_8017411C() {
-    sprintf(field_0x10, "event/event%04d.scr", TPjsEventActionData::s_eventId);
-    UnkFileRequest_80045044 request;
-    request.path = field_0x10;
-    request.data = 0;
-    request.field_0x8 = 0;
-    request.userData = this;
-    request.callback = fn_80173FA8;
-    UnkFogData_8016A4C8::Instance()->field_0x8 = true;
-    field_0xC = UnkSingleton_8000DCC0::Instance()->field_0x0->farPlane;
-    UnkSingleton_8000DCC0::Instance()->SetFarPlane(30000.0f);
-    if (UnkFileManager_800371D8::Instance()->LoadAsync(&request, 1)) {
-        m_state = STATE_LOADING;
-        return true;
-    }
-    m_state = STATE_NONE;
-    return false;
-}
-
-bool UnkManager_80170D8C::fn_8017409C() {
-    m_state = STATE_NONE;
-    UnkFogData_8016A4C8::Instance()->field_0x8 = false;
-    UnkSingleton_8000DCC0::Instance()->SetFarPlane(field_0xC);
-    if (field_0x8 != 0) {
-        fn_80049B34(field_0x8);
-        field_0x8 = 0;
-        return true;
-    }
-    return false;
-}
-
-extern "C" void fn_80173FA8(UnkFileRequest_80045044 *request) {
-    UnkManager_80170D8C *loader = static_cast<UnkManager_80170D8C *>(request->userData);
-    loader->m_state = UnkManager_80170D8C::STATE_LOADED;
-    loader->field_0x8 = static_cast<UnkPoints_80170D8C *>(request->data);
-    fn_80173ED0(loader->field_0x8);
-}
-
-extern "C" void fn_80173ED0(UnkPoints_80170D8C *script) {
-    if (script == 0) {
-        return;
-    }
-    fn_80043D0C(&script->field_0x0, 4);
-    fn_80043D0C(&script->field_0x4, 4);
-    fn_80043D0C(script->field_0x8, sizeof(script->field_0x8));
-    int i;
-    UnkScriptEntry_80173ED0 *entry = script->field_0x188;
-    for (i = 0; i < script->field_0x4; i++) {
-        fn_80043D0C(&entry->field_0x0, 4);
-        fn_80043D0C(&entry->field_0x4, 4);
-        fn_80043D0C(&entry->field_0x8, 4);
-        fn_80043D0C(&entry->field_0xC, 4);
-        fn_80043D0C(&entry->field_0x10, 4);
-        fn_80043D0C(&entry->field_0x34, 4);
-        fn_80043D0C(&entry->field_0x38, 4);
-        fn_80043D0C(&entry->field_0x3C, 4);
-        fn_80043D0C(&entry->field_0x40, 4);
-        //! @bug The far plane at 0x44 is not swapped: the 15000 of event 8004 is read as a negative
-        //! number and ignored, and the 50000 of event 8001 as 1354956800.
-        entry++;
-    }
-}
-
-bool UnkManager_80170D8C::fn_80173CD4(int sceneNumber, float current, float previous) const {
-    if (m_state != STATE_LOADED) {
-        return false;
-    }
-    UnkScriptEntry_80173ED0 *entries = field_0x8->field_0x188;
-    for (int i = 0; i < field_0x8->field_0x4; i++) {
-        if (entries[i].field_0x4 > previous && entries[i].field_0x4 <= current) {
-            if (entries[i].field_0x8 >= 0) {
-                fn_80173C70(entries[i].field_0x8);
-            }
-            if (entries[i].field_0xC >= 0) {
-                fn_801D51A0(UnkSoundManagerSingleton_80053164::Instance(), entries[i].field_0xC, -1,
-                            -1);
-            }
-            if (entries[i].field_0x10 >= 0) {
-                fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), entries[i].field_0x10, 0,
-                            0);
-            }
-            if (entries[i].field_0x14[0] != 0) {
-                fn_801D5138(UnkSoundManagerSingleton_80053164::Instance(), entries[i].field_0x14);
-            }
-            if (entries[i].field_0x34 > 0) {
-                if (UnkObject_801723E0::Instance()->GetManager() != 0) {
-                    TPjsEventActionScene *scene =
-                        UnkObject_801723E0::Instance()->GetManager()->GetScene();
-                    if (scene != 0) {
-                        scene->fn_80170C58(entries[i].field_0x34, entries[i].field_0x38 != 0,
-                                           entries[i].field_0x3C);
-                    }
-                }
-            }
-            if (entries[i].field_0x40 > 0) {
-                fn_80328DDC(entries[i].field_0x40);
-            }
-            if (entries[i].field_0x44 > 1) {
-                UnkSingleton_8000DCC0::Instance()->SetFarPlane(entries[i].field_0x44);
-            }
-            return true;
-        }
-    }
-    return true;
-}
-
-int UnkManager_80170D8C::fn_80173C70(int id) const {
-    if (UnkManager_80109D64::Instance()->field_0x24 != 0) {
-        fn_801FAAA4(UnkManager_80109D64::Instance());
-        fn_801FAF00(UnkManager_80109D64::Instance(), id, 0, 1, 0);
-        fn_801FAAB4(UnkManager_80109D64::Instance());
-    }
-    return 0;
-}
 
 const char *TPjsEventActionManager::s_name = "TPjsEventActionManager";
 
