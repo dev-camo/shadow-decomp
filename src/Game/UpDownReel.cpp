@@ -14,7 +14,6 @@
 #include "Game/UpDownReel.h"
 #include "Game/AngleConversion.h"
 #include "Game/MetersToUnits.h"
-#include "Game/WrapAngle.h"
 #include "Game/CharCommandUnit.h"
 #include "Game/CharInfo.h"
 #include "Game/DebugDisp.h"
@@ -317,30 +316,6 @@ void UpDownReel::UpdateModelMatrix() {
         m_hangPosition = (m_line->start + m_line->end) * 0.5f;
     }
 }
-
-} // namespace UpDownReel
-
-/* The turn helper declared in Game/fn_8012773C.h (other gadgets call it too); its body is in this
- * file. */
-extern "C" float fn_8012773C(float target, float current, float step) {
-    float difference = WrapAngle(target - current);
-
-    if (difference <= step && difference >= -step) {
-        return target;
-    }
-
-    float result;
-
-    if (difference < 0.0f) {
-        result = current - step;
-    } else {
-        result = current + step;
-    }
-
-    return WrapAngle(result);
-}
-
-namespace UpDownReel {
 
 void UpDownReel::OnCommand(CharCommand &command) {
     switch (command.m_type) {
