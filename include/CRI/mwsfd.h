@@ -158,6 +158,16 @@ typedef struct {
 } MWS_FRM;
 CHECK_SIZEOF(MWS_FRM, 0x90);
 
+/* The user's work for the component buffers; buf is NULL when they come from the callbacks. The
+ * names of the record and its members are inferred. */
+typedef struct {
+    /* 0x00 */ void *buf;
+    /* 0x04 */ Uint32 size;
+    /* 0x08 */ Uint8 *ptr; /* next free byte */
+    /* 0x0C */ Uint32 used;
+} MWSFD_CWK;
+CHECK_SIZEOF(MWSFD_CWK, 0x10);
+
 /* MW player object (0x2A8 bytes; the libwork holds eight). Only the fields the sourced code uses
  * are named. */
 struct MWPLY_OBJ {
@@ -202,10 +212,10 @@ struct MWPLY_OBJ {
     /* 0x0B8 */ Sint32 sfh_cur; /* header number of the current frame */
     /* 0x0BC */ Sint32 sfh_wr;  /* next sfhinf slot */
     /* 0x0C0 */ MWSFFRM_SFHINF sfhinf[MWSFFRM_SFHINF_NUM];
-    /* 0x160 */ MWSFD_PICUSR picusr; /* picusr_ptr points here for no user data */
-    /* 0x16C */ Uint8 x16c[0x178 - 0x16C];
-    /* 0x178 */ MWSFD_PICUSR *picusr_ptr;
-    /* 0x17C */ SJ ainf_sj; /* additional-info stream joint */
+    /* 0x160 */ MWSFD_PICUSR picusr; /* the player's own buffer, used unless the caller gives one */
+    /* 0x16C */ MWSFD_PICUSR user_picusr; /* the caller's buffer (name inferred) */
+    /* 0x178 */ MWSFD_PICUSR *picusr_ptr; /* the one of the two in use */
+    /* 0x17C */ SJ ainf_sj;               /* additional-info stream joint */
     /* 0x180 */ Uint8 *ainf_buf;
     /* 0x184 */ Sint32 ainf_bsize;
     /* 0x188 */ Uint8 *addinf_buf; /* user buffer that receives a copy of the tag block */
@@ -233,10 +243,7 @@ struct MWPLY_OBJ {
     /* 0x1E0 */ SJ mem_sj; /* memory stream joint */
     /* 0x1E4 */ void *mem_buf;
     /* 0x1E8 */ Sint32 mem_size;
-    /* 0x1EC */ void *cwk_buf; /* user work for the component buffers, NULL for the callbacks */
-    /* 0x1F0 */ Uint32 cwk_size;
-    /* 0x1F4 */ Uint8 *cwk_ptr; /* next free byte of the user work */
-    /* 0x1F8 */ Uint32 cwk_used;
+    /* 0x1EC */ MWSFD_CWK cwk;
     /* 0x1FC */ Sint32 cwk_cnt; /* blocks allocated */
     /* 0x200 */ void *cwk_tbl[MWSFD_CWK_NUM];
     /* 0x280 */ MWSST_OBJ sst;
@@ -364,6 +371,8 @@ Sint32 mwPlyCalcWorkCprmSfd(MWSFD_CRPRM *cprm);
 Sint32 mwPlyCalcWorkSfd(MWSFD_CRPRM *cprm);
 Sint32 MWSFCRE_ResetSfdHn(MWPLY mwply);
 void MWSFCRE_SetSupplySj(MWPLY mwply);
+void mwPlySetFrmBuf(Sint32 num, Sint32 size, void **buf);
+void mwPlyAttachPicUsrBuf(MWPLY mwply, void *buf, Sint32 bsize, Sint32 usize);
 
 /* mwsfdset.c */
 SFD mwPlyGetSfdHn(MWPLY mwply);

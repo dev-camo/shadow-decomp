@@ -4432,24 +4432,19 @@ config.libs = [
                     "-use_lmw_stmw on",
                 ],
             ),
-            # NonMatching, USA raw differing words per function (branch displacements included;
-            # data, rodata and bss match): mwSfdDestroy, MWSFCRE_ResetSfdHn, mwsfcre_MallocRfb,
-            # MWSFCRE_SetSupplySj and mwPlyCalcWorkCprmSfd exact; mwsfcre_MallocCompoWork 69 of
-            # 177 and mwPlyCreateSofdec 116 of 1037, register colouring only (the handle and the
-            # creation parameters take different callee-saved registers); mwPlyCalcWorkSfd 13 of
-            # 119, register colouring and the order of the last two additions; mwsfcre_CreateSfd
-            # is 12 words short (908 of 920) and at objdiff row alignment 44 rows differ (32
-            # register, 12 other): the original keeps the allocator's negative size test in the
-            # 0x4000 and 0x700 allocations (10 words), plus one additional branch in each of
-            # its two ADXT type-4 arms. The explicit type-4 comparisons are reproduced.
+            # Matching workaround: -inline auto,deferred. The functions (0x80403EC4 to 0x804066B8)
+            # come in the reverse of their order in the PlayStation 2 release (0x19A398 to
+            # 0x19B980), as a deferred compile emits them. Revisit if the original unit's compiler
+            # flags are found.
             Object(
-                NonMatching,
+                Matching,
                 "CRI/mwsfdcre.c",
                 extra_cflags=[
                     "-sdata 0",
                     "-sdata2 0",
                     "-str readonly",
                     "-use_lmw_stmw on",
+                    "-inline auto,deferred",
                 ],
             ),
             Object(
