@@ -1,6 +1,10 @@
 /* Setup of Sega's GameCube AX sound library: work area and ARAM setup, the AX frame callback and
  * its frame update, and the aux effects. The original file name is unknown. Definitions are in
- * reverse address order (deferred inlining). */
+ * reverse address order (deferred inlining).
+ *
+ * gcaxSndInitEffects, gcaxSndShutdownEffects and gcaxSndNewBanks have no copy in retail. They are
+ * functions of their own in the RC1 prototype (disc ID GUPP8P), at 0x8043BDEC, 0x8043BD90 and
+ * 0x8043BBE8; their names are inferred. */
 #include "Game/gcaxSnd.h"
 #include <dolphin/mix.h>
 #include <string.h>
@@ -12,37 +16,36 @@ static s32 lbl_805F1408; /* the caller supplied the work area */
 GcaxWork *lbl_805F1404;
 static void *lbl_805F1400; /* the work area allocation */
 
-/* The caller's buffer for the work area, or a new allocation (NULL when none is left) */
-static inline void *gcaxSndGetBuffer(void *buffer, u32 size) {
-    if (buffer != NULL) {
-        lbl_805F1408 = 1;
-        return buffer;
-    }
-    return OSAllocFromHeap(__OSCurrHeap, size);
-}
-
 /* Allocates the work area (unless the caller supplies one), puts the sound heap after it and sets
  * the default aux effect parameters */
 void fn_8043E9C4(void *buffer, u32 size) {
+    void *memory;
     BOOL enabled = OSDisableInterrupts();
     u8 *heap;
+    u32 heapSize;
 
-    buffer = gcaxSndGetBuffer(buffer, size);
-    if (buffer == NULL) {
+    if (buffer != NULL) {
+        lbl_805F1408 = 1;
+        memory = buffer;
+    } else {
+        memory = OSAllocFromHeap(__OSCurrHeap, size);
+    }
+    if (memory == NULL) {
         OSReport("AX SDLIB: Panic: cannot allocate memory (%d)\n", size);
         for (;;) {
         }
     }
     OSReport("AX SDLIB: allocated (%d)\n", size);
-    lbl_805F1400 = buffer;
-    lbl_805F1404 = (GcaxWork *)(((u32)buffer + 31) & ~31);
+    lbl_805F1400 = memory;
+    lbl_805F1404 = (GcaxWork *)(((u32)memory + 31) & ~31);
     lbl_805F1404->active = 0;
     lbl_805F1404->inCallback = 0;
     OSRestoreInterrupts(enabled);
 
     memset(lbl_805F1404, 0, sizeof(GcaxWork));
     heap = (u8 *)(((u32)lbl_805F1404 + sizeof(GcaxWork) + 31) & ~31);
-    fn_8043AEBC(heap, size - (heap - (u8 *)buffer));
+    heapSize = size - (heap - (u8 *)memory);
+    fn_8043AEBC(heap, heapSize);
 
     lbl_805F1404->reverbStd.tempDisableFX = 0;
     lbl_805F1404->reverbStd.time = 3.0f;
@@ -71,13 +74,20 @@ void fn_8043E9C4(void *buffer, u32 size) {
     lbl_805F1404->delay.output[2] = 100;
 }
 
-/* Sets up the aux effects. A separate function in the RC1 prototype (disc ID GUPP8P) at 0x8043BDEC;
- * retail has no copy of it. The name is inferred. */
+/* Sets up the aux effects */
 static void gcaxSndInitEffects(void) {
     AXFXReverbStdInit(&lbl_805F1404->reverbStd);
     AXFXReverbHiInit(&lbl_805F1404->reverbHi);
     AXFXChorusInit(&lbl_805F1404->chorus);
     AXFXDelayInit(&lbl_805F1404->delay);
+}
+
+/* Shuts the aux effects down */
+static void gcaxSndShutdownEffects(void) {
+    AXFXReverbStdShutdown(&lbl_805F1404->reverbStd);
+    AXFXReverbHiShutdown(&lbl_805F1404->reverbHi);
+    AXFXChorusShutdown(&lbl_805F1404->chorus);
+    AXFXDelayShutdown(&lbl_805F1404->delay);
 }
 
 /* Sets up the voices and the aux effects */
@@ -87,15 +97,33 @@ void fn_8043E950(void) {
     gcaxSndInitEffects();
 }
 
-/* Reserves ARAM for every bank with a configured size */
-static inline void gcaxSndNewBanks(void) {
+/* Sets the ARAM bank sizes, reserves ARAM for every bank that has one and reports the rest */
+static void gcaxSndNewBanks(void) {
     int i;
 
+    lbl_805F1404->config[0] = 0x7D000;
+    lbl_805F1404->config[1] = 0x704E0;
+    lbl_805F1404->config[2] = 0x57E40;
+    lbl_805F1404->config[3] = 0x61A80;
+    lbl_805F1404->config[4] = 0x57E40;
+    lbl_805F1404->config[5] = 0x57E40;
+    lbl_805F1404->config[6] = 0x222E0;
+    lbl_805F1404->config[7] = 0x186A0;
+    lbl_805F1404->config[8] = 0x29820;
+    lbl_805F1404->config[9] = 0x30D40;
+    lbl_805F1404->config[10] = 0x3A980;
+    lbl_805F1404->config[11] = 0x5DC0;
+    lbl_805F1404->config[12] = 0x61A80;
+    lbl_805F1404->config[13] = 0x9C40;
+    /* the original sets config[0..13] here and fn_8043B25C then overwrites config[0..15] and
+     * field_0x13A44 */
+    fn_8043B25C();
     for (i = 0; i < GCAX_BANKS; i++) {
         if (lbl_805F1404->config[i] != 0) {
             gcaxNewAramBank(i, (lbl_805F1404->config[i] + 31) & ~31);
         }
     }
+    OSReport("AX SDLIB: aramRest=%d\n", lbl_805F1404->aramRest);
 }
 
 /* Sets up the library: the work area and sound heap in size bytes of buffer (allocated when
@@ -123,25 +151,7 @@ s32 fn_8043E6F4(void *buffer, s32 maxVoices, u32 size, u32 aramSize) {
     lbl_805F1404->aramRest -= 0x500;
 
     lbl_805F1404->field_0x13A44 = 1.0f;
-    lbl_805F1404->config[0] = 0x7D000;
-    lbl_805F1404->config[1] = 0x704E0;
-    lbl_805F1404->config[2] = 0x57E40;
-    lbl_805F1404->config[3] = 0x61A80;
-    lbl_805F1404->config[4] = 0x57E40;
-    lbl_805F1404->config[5] = 0x57E40;
-    lbl_805F1404->config[6] = 0x222E0;
-    lbl_805F1404->config[7] = 0x186A0;
-    lbl_805F1404->config[8] = 0x29820;
-    lbl_805F1404->config[9] = 0x30D40;
-    lbl_805F1404->config[10] = 0x3A980;
-    lbl_805F1404->config[11] = 0x5DC0;
-    lbl_805F1404->config[12] = 0x61A80;
-    lbl_805F1404->config[13] = 0x9C40;
-    /* the original sets config[0..13] here and fn_8043B25C then overwrites config[0..15] and
-     * field_0x13A44 */
-    fn_8043B25C();
     gcaxSndNewBanks();
-    OSReport("AX SDLIB: aramRest=%d\n", lbl_805F1404->aramRest);
     lbl_805F1404->field_0x44 = 1;
     fn_8043E950();
     lbl_805F1404->active = 1;
@@ -151,20 +161,17 @@ s32 fn_8043E6F4(void *buffer, s32 maxVoices, u32 size, u32 aramSize) {
 /* Shuts the library down: stops the frame updates and the aux effects and frees the work area
  * (unless the caller supplied it) and the ARAM */
 void fn_8043E624(void) {
+    BOOL enabled;
     u32 length;
 
     if (lbl_805F1404 != NULL) {
-        BOOL enabled = OSDisableInterrupts();
-
+        enabled = OSDisableInterrupts();
         lbl_805F1404->active = 0;
         lbl_805F1404->lock++;
         OSRestoreInterrupts(enabled);
     }
     /* the original shuts the effects down outside the lbl_805F1404 != NULL checks */
-    AXFXReverbStdShutdown(&lbl_805F1404->reverbStd);
-    AXFXReverbHiShutdown(&lbl_805F1404->reverbHi);
-    AXFXChorusShutdown(&lbl_805F1404->chorus);
-    AXFXDelayShutdown(&lbl_805F1404->delay);
+    gcaxSndShutdownEffects();
     if (lbl_805F1404 != NULL) {
         lbl_805F1404 = NULL;
         if (lbl_805F1408 != 0) {
@@ -211,12 +218,12 @@ void fn_8043E494(void) {
 }
 
 void fn_8043E47C(s32 mono) {
-    lbl_805F1404->monoMix = mono != 0;
+    lbl_805F1404->monoMix = mono ? TRUE : FALSE;
 }
 
 /* Sets the AX mode: 0 stereo, else Dolby Pro Logic II */
 void fn_8043E430(s32 surround) {
-    lbl_805F1404->auxMix = surround != 0;
+    lbl_805F1404->auxMix = surround ? TRUE : FALSE;
     if (surround) {
         AXSetMode(2);
     } else {
