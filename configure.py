@@ -565,10 +565,6 @@ config.libs = [
         "mw_version": config.linker_version,
         "cflags": cflags_game,
         "objects": [
-            # Matching workaround: -inline noauto; see the comment on rw/fn_80440410.c.
-            Object(
-                NonMatching, "rw/fn_8044BAB4.c", cflags=[*cflags_game, "-inline noauto"]
-            ),
             # NonMatching: fn_8044D344, fn_8044DA3C, fn_8044DE74 and fn_8044E408 differ.
             Object(NonMatching, "rw/fn_8044CDC4.c", cflags=cflags_game),
             Object(NonMatching, "rw/fn_8044E6BC.c", cflags=cflags_game),
@@ -1043,11 +1039,10 @@ config.libs = [
                 # The native constructors retain 52 bytes of extab and 36 bytes of extabindex.
                 extra_cflags=["-Cpp_exceptions on"],
             ),
-            # Matching workaround: -inline noauto on fn_80440410.c and fn_8044BAB4.c. With the
-            # library default fn_80440D58..fn_80440E80 and fn_8044C56C..fn_8044CD4C grow (e.g.
-            # fn_80440E80 0x198 -> 0x404, fn_8044C5FC 0x158 -> 0x1F8); the other units from
-            # fn_80442B98.c through fn_80451A6C.c build to the same code and data with or
-            # without the flag. Revisit when the original unit flags are known.
+            # Matching workaround: -inline noauto on fn_80440410.c. With the library default
+            # fn_80440D58..fn_80440E80 grow (e.g. fn_80440E80 0x198 -> 0x404); the other units
+            # from fn_80442B98.c through fn_80451A6C.c build with the default. Revisit when the
+            # original unit flags are known.
             Object(Matching, "rw/fn_80440410.c", cflags=[*cflags_game, "-inline noauto"]),
             Object(Matching, "rw/fn_80442B98.c", cflags=cflags_game),
             Object(Matching, "rw/fn_80443044.c", cflags=cflags_game),
@@ -1065,6 +1060,8 @@ config.libs = [
             Object(Matching, "rw/fn_804485BC.c", cflags=cflags_game),
             Object(Matching, "rw/fn_80448CB0.c", cflags=cflags_game),
             Object(Matching, "rw/fn_8044920C.c", cflags=cflags_game),
+            Object(Matching, "rw/fn_8044BAB4.c", cflags=cflags_game),
+            Object(Matching, "rw/fn_8044BDF0.c", cflags=cflags_game),
             Object(Matching, "rw/fn_80450D6C.c", cflags=cflags_game),
             Object(Matching, "rw/fn_80451A6C.c", cflags=cflags_game),
             Object(Matching, "rw/fn_80451F48.c", cflags=cflags_game_guarded),

@@ -8814,7 +8814,10 @@ rw/fn_8044920C.c:
 	.sdata2     start:0x805FB6C0 end:0x805FB6D0
 
 rw/fn_8044BAB4.c:
-	.text       start:0x8044C0F4 end:0x8044D404
+	.text       start:0x8044C0F4 end:0x8044C430
+
+rw/fn_8044BDF0.c:
+	.text       start:0x8044C430 end:0x8044D404
 	.data       start:0x8056DD88 end:0x8056DDC8
 	.bss        start:0x805E1B58 end:0x805E1B80
 	.sdata      start:0x805EE390 end:0x805EE398
