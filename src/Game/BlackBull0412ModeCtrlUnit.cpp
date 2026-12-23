@@ -297,9 +297,9 @@ BlackBull0412ModeCtrlUnit_BELOW_HALF::~BlackBull0412ModeCtrlUnit_BELOW_HALF() {
     m_blackBull0412Param->field_0x18 = 0;
     m_blackBull0412Param->field_0x171 = 1;
     m_blackBull0412Param->field_0x1A = 1;
-    fn_801FAAA4(UnkManager_80109D64::Instance());
-    fn_801FAF00(UnkManager_80109D64::Instance(), 178, 2, 0, 0);
-    fn_801FAAB4(UnkManager_80109D64::Instance());
+    UnkManager_80109D64::Instance()->fn_801FAAA4();
+    UnkManager_80109D64::Instance()->EntryMessage(178, 2, 0, 0);
+    UnkManager_80109D64::Instance()->fn_801FAAB4();
 }
 
 /* Blends from motion 1 into motion 5 when motion 1 ends, and requests WAIT when motion 5 ends. */
@@ -331,9 +331,9 @@ BlackBull0412ModeCtrlUnit_GET_ATK::~BlackBull0412ModeCtrlUnit_GET_ATK() {
     if (!m_blackBull0412Param->field_0x124 &&
         m_blackBull0412Param->field_0x17C >= m_blackBull0412Param->m_params.field_0x24) {
         if (m_blackBull0412Param->field_0x24 / m_blackBull0412Param->field_0x8 <= 0.5f) {
-            fn_801FAF00(UnkManager_80109D64::Instance(), 181, 2, 0, 0);
+            UnkManager_80109D64::Instance()->EntryMessage(181, 2, 0, 0);
         } else {
-            fn_801FAF00(UnkManager_80109D64::Instance(), 180, 2, 0, 0);
+            UnkManager_80109D64::Instance()->EntryMessage(180, 2, 0, 0);
         }
     }
 }
@@ -351,9 +351,9 @@ bool BlackBull0412ModeCtrlUnit_GET_ATK::Update(float arg) {
             if (!m_blackBull0412Param->field_0x124 &&
                 m_blackBull0412Param->field_0x17C >= m_blackBull0412Param->m_params.field_0x24) {
                 if (m_blackBull0412Param->field_0x24 / m_blackBull0412Param->field_0x8 <= 0.5f) {
-                    fn_801FAF00(UnkManager_80109D64::Instance(), 181, 2, 0, 0);
+                    UnkManager_80109D64::Instance()->EntryMessage(181, 2, 0, 0);
                 } else {
-                    fn_801FAF00(UnkManager_80109D64::Instance(), 180, 2, 0, 0);
+                    UnkManager_80109D64::Instance()->EntryMessage(180, 2, 0, 0);
                 }
             }
         }

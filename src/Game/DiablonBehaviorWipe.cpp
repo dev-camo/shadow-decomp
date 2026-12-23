@@ -40,7 +40,7 @@ void Wipe::Update(float dt) {
     switch (m_state) {
     case 0:
         fn_802D9E4C(m_diablon->field_0x68, Parts::Action(2));
-        fn_801FAF00(UnkManager_80109D64::Instance(), m_diablon->m_params->field_0xAC, 0, 1, 0);
+        UnkManager_80109D64::Instance()->EntryMessage(m_diablon->m_params->field_0xAC, 0, 1, 0);
         ++m_state;
         break;
     case 1:

@@ -524,13 +524,13 @@ class EggLastMech : public EnemyCharInfo, public boost::enable_shared_from_this<
     static boost::shared_ptr<EggLastMech> Create(Task *task);
 
     /* For id -2, calls fn_801FABE4 on the message manager (UnkManager_80109D64); -1 does nothing.
-     * Any other id is passed to fn_801FAF00 plus 0x11E, 0x149 or 0x15D for the stages 37, 39 and 40
-     * (the word at 0x4 of lbl_8057D6A0's record at 0xA8; other stages pass nothing), with
-     * fn_801FAAA4 called before and fn_801FAAB4 after when the manager's word at 0x24 is set. It
-     * takes no object. That it is a static member of the boss is inferred, and so is its place in
-     * this file: it is the first function after the stage message file (Game/fn_802FA9C0.cpp), and
-     * nothing in the code places it on one side of that boundary. Its callers outside this file are
-     * at USA (GUPE8P) 0x80311BD0, 0x80312090 and 0x8032EC7C. */
+     * Any other id is passed to UnkManager_80109D64::EntryMessage plus 0x11E, 0x149 or 0x15D for
+     * the stages 37, 39 and 40 (the word at 0x4 of lbl_8057D6A0's record at 0xA8; other stages pass
+     * nothing), with fn_801FAAA4 called before and fn_801FAAB4 after when the manager's word at
+     * 0x24 is set. It takes no object. That it is a static member of the boss is inferred, and so
+     * is its place in this file: it is the first function after the stage message file
+     * (Game/fn_802FA9C0.cpp), and nothing in the code places it on one side of that boundary. Its
+     * callers outside this file are at USA (GUPE8P) 0x80311BD0, 0x80312090 and 0x8032EC7C. */
     static void fn_802FAB88(int id);
 
     /* Reads the position and rotation from the owner, installs the command handler, builds the

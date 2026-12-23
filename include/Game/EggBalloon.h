@@ -76,8 +76,9 @@ class SetEggBalloon : public PathObject {
      * true, it counts m_fireTime and m_shotTimer down the same way. Then it runs the state:
      * - STATE_START creates field_0x1C when there is a model and enters STATE_STAGE0.
      * - STATE_STAGE0 to STATE_STAGE3 call SetStage with 0 to 3 once m_health is below 300, 200 or
-     *   100, or is 0 or less, and enter the next state; the first three also pass 0x430, 0x431
-     *   or 0x432 and fn_801FAAC4's result to fn_801FAF00 unless that result is -1.
+     *   100, or is 0 or less, and enter the next state; the first three also pass 0x430, 0x431 or
+     *   0x432 and fn_801FAAC4's result to UnkManager_80109D64::EntryMessage unless that result is
+     *   -1.
      * - STATE_DEFEATED sets m_timer to 2; once STATE_COUNTDOWN has counted it down to 0 or less,
      *   it enters STATE_FINISHED, sets FLAG_FINISHED and clears the four firing flags (bits
      *   1-4).

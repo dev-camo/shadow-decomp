@@ -173,9 +173,9 @@ void Cream::UpdateBody(float dt) {
                             mission->AddCount(1, 0);
 
                             if (mission->Field0xCEquals(1)) {
-                                fn_801FAF00(UnkManager_80109D64::Instance(), 0x3D1, 0, 0, 0);
+                                UnkManager_80109D64::Instance()->EntryMessage(0x3D1, 0, 0, 0);
                             } else {
-                                fn_801FAF00(UnkManager_80109D64::Instance(), 0x3D0, 0, 0, 0);
+                                UnkManager_80109D64::Instance()->EntryMessage(0x3D0, 0, 0, 0);
                             }
                         }
                     }

@@ -29,7 +29,7 @@ class StageMovie : public StageBase::Base {
     explicit StageMovie(const char *path);
     /* Marks any live TMovieManager finished (m_flags |= 1), clears
      * UnkManager_80109D64::Instance()->field_0x2D = 0, destroys m_subtitles (freeing any loaded
-     * script and calling fn_801FAFFC(UnkManager_80109D64::Instance())), and releases m_layer. The
+     * script and calling UnkManager_80109D64::Instance()->fn_801FAFFC()), and releases m_layer. The
      * bound draw callback holds a raw StageMovie * and must not outlive ~StageMovie(). */
     virtual ~StageMovie();
     /* Advances movie playback (states 0, 1, 4 return 1; states 2, 3, or any other return 7):

@@ -13,7 +13,8 @@ class Unk802FA9C0 {
     ~Unk802FA9C0();
     /* When bit index of m_requested is clear, requests the message of slot index (fn_802FAA58) and
      * then sets that bit whatever the request did: nothing is requested for a stage without
-     * messages, and fn_801FAC44 can refuse the request (it returns -1 without queueing). */
+     * messages, and UnkManager_80109D64::EntryMessageRandom can refuse the request (it returns -1
+     * without queueing). */
     void fn_802FA9C0(int index);
 
     /* 0x0 */ u32 m_requested; /* one bit per slot, set by the first attempt (name inferred) */

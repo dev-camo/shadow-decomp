@@ -949,10 +949,10 @@ void DevilDoomCtrlUnit_WingControl::fn_8023357C(AttackCallbackParam &param) {
             stMtnRequestBlendFrame(m_motions[side], 0, 70.0f);
             if (side == 0) {
                 fn_80417568(m_motions[0], m_devilDoomParam->field_0x44 + 22);
-                fn_801FAF00(UnkManager_80109D64::Instance(), 0x1A6, 0, 0, 0);
+                UnkManager_80109D64::Instance()->EntryMessage(0x1A6, 0, 0, 0);
             } else {
                 fn_80417568(m_motions[1], m_devilDoomParam->field_0x44 + 19);
-                fn_801FAF00(UnkManager_80109D64::Instance(), 0x1A7, 0, 0, 0);
+                UnkManager_80109D64::Instance()->EntryMessage(0x1A7, 0, 0, 0);
             }
             MotionRange range;
             fn_80415D40(m_motions[1 - side], 0, &range);

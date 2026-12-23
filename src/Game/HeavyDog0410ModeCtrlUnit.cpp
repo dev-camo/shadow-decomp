@@ -66,7 +66,7 @@ bool HeavyDog0410ModeCtrlUnit_ATK_BARRIER::Update(float arg) {
     case 1:
         m_heavyDog0410Param->field_0x118 = 0.0f;
         if (m_timer > m_heavyDog0410Param->m_params.field_0x64) {
-            fn_801FAF00(UnkManager_80109D64::Instance(), 227, 0, 0, 0);
+            UnkManager_80109D64::Instance()->EntryMessage(227, 0, 0, 0);
             m_heavyDog0410Param->field_0x14 = 2; /* mode 2: WAIT */
         }
         break;
@@ -219,7 +219,7 @@ bool HeavyDog0410ModeCtrlUnit_ESCAPE::Update(float arg) {
 
     if (m_heavyDog0410Param->field_0x1C0 >= m_heavyDog0410Param->field_0x1C4) {
         m_heavyDog0410Param->field_0x14 = 2; /* mode 2: WAIT */
-        fn_801FAF00(UnkManager_80109D64::Instance(), 228, 0, 0, 0);
+        UnkManager_80109D64::Instance()->EntryMessage(228, 0, 0, 0);
     }
 
     if (m_heavyDog0410Param->field_0x1B0 < m_heavyDog0410Param->m_params.field_0x5C) {

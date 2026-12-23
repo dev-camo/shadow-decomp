@@ -138,7 +138,7 @@ class TPauseManager : public Task, public HandleUser {
     bool fn_801E3260();
     /* Unless the byte at 0x125 of lbl_8057D6A0 is set, reads field_0x48 of the stage record
      * FindRecord returns for -1; when that field is positive, calls fn_801FABE4 and then passes the
-     * field and the selected mission icon to fn_801FAF00. */
+     * field and the selected mission icon to UnkManager_80109D64::EntryMessage. */
     void fn_801E32C4();
     /* Acts on the selected pause text entry (the second selection word): returns 1 for entry 0 and
      * 3 for entry 1; for entry 2 it does what fn_801E3120 does for the answer 2 and returns 4;

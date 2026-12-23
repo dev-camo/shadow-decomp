@@ -38,9 +38,9 @@ CHECK_SIZEOF(SetHintCollisionParams, 0x28);
 
 /* HintCollision::SetHintCollision (class name from RTTI; the gadget's descriptor is "HINT
  * COLLISION"): a probe without a model, a sphere, box or cylinder by the parameter "form", sized by
- * "X", "Y" and "Z", that requests a message (fn_801FAF00) once its hit test reports true, and
- * optionally a Target with the bits that "flag" selects. Behaviour inferred; method names are
- * inferred.
+ * "X", "Y" and "Z", that requests a message (UnkManager_80109D64::EntryMessage) once its hit test
+ * reports true, and optionally a Target with the bits that "flag" selects. Behaviour inferred;
+ * method names are inferred.
  *
  * Each update first runs the handle target (fn_8015BE9C), when there is one, which can call
  * OnCollision and so set state 3 before the same update's switch runs; then: state 0 becomes state
@@ -68,13 +68,13 @@ class SetHintCollision : public Gadget {
     /* Creates the gadget under task root 11. */
     static void Create(SetAdapter *owner);
 
-    /* The handle target's callback, a one-shot message request: unless bit 1 of m_hintFlags is
-     * set, when fn_8015B1C4 (bit 0 of m_hintFlags set) or fn_8015AC84 (bit 0 clear) reports true
-     * for the hits, it requests "Message Id" with "Brunch" through fn_801FAF00, or with a negative
-     * "Brunch" with the branch that the mission manager's field_0x20 holds (0-2; for other values
-     * it requests nothing). fn_801FAF00's result is ignored, so a request that fails (-1) still
-     * counts. Either way it then sets bit 1 of m_hintFlags and the state 3, which consumes the
-     * activation; CopyFromOwner clears bit 1 again. */
+    /* The handle target's callback, a one-shot message request: unless bit 1 of m_hintFlags is set,
+     * when fn_8015B1C4 (bit 0 of m_hintFlags set) or fn_8015AC84 (bit 0 clear) reports true for the
+     * hits, it requests "Message Id" with "Brunch" through UnkManager_80109D64::EntryMessage, or
+     * with a negative "Brunch" with the branch that the mission manager's field_0x20 holds (0-2;
+     * for other values it requests nothing). UnkManager_80109D64::EntryMessage's result is ignored,
+     * so a request that fails (-1) still counts. Either way it then sets bit 1 of m_hintFlags and
+     * the state 3, which consumes the activation; CopyFromOwner clears bit 1 again. */
     void OnCollision(ColliDetectArgs &args);
     /* Releases the Target and sets bit 0 of m_hintFlags; then creates a Target (fn_801E72DC) whose
      * flags have "H" as 0x200000 and "D" as 0x400000: 0x200000 for "flag" 0 and 4, 0x400000 for

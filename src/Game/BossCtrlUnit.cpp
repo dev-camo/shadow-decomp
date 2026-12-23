@@ -253,7 +253,7 @@ BossCtrlUnit_CheckFirstDamage::~BossCtrlUnit_CheckFirstDamage() {}
 
 bool BossCtrlUnit_CheckFirstDamage::Update(float arg) {
     if (m_param->field_0x24 < m_param->field_0x8) {
-        fn_801FAF00(UnkManager_80109D64::Instance(), field_0xC, field_0x10, 0, 0);
+        UnkManager_80109D64::Instance()->EntryMessage(field_0xC, field_0x10, 0, 0);
         return true;
     }
     return false;

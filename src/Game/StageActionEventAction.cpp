@@ -42,7 +42,7 @@ EventAction::EventAction() {
 
     UnkManager_80109D64 *msg = UnkManager_80109D64::Instance();
     msg->field_0x2C = 1;
-    fn_801FAAB4(UnkManager_80109D64::Instance());
+    UnkManager_80109D64::Instance()->fn_801FAAB4();
     msg = UnkManager_80109D64::Instance();
     msg->field_0x2D = 1;
 
@@ -58,7 +58,7 @@ EventAction::~EventAction() {
     fn_801D4DF0(UnkSoundManagerSingleton_80053164::Instance(), s_soundMode);
     lbl_8057D6A0.field_0xC.field_0x10 = 1.0f;
     fn_800A8DFC(UnkManager_80074194::Instance());
-    fn_801FAAA4(UnkManager_80109D64::Instance());
+    UnkManager_80109D64::Instance()->fn_801FAAA4();
     UnkManager_80109D64 *msg = UnkManager_80109D64::Instance();
     msg->field_0x2D = 0;
     lbl_8057D6A0.field_0x148.field_0x0[0] = m_savedFlag;

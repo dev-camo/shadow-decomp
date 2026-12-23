@@ -473,9 +473,9 @@ void TPauseManager::fn_801E32C4() {
         /* The record is used without a null test (0x801E32FC, USA). */
         const UnkRecord_80176C3C *record = UnkObject_800B74B4::Instance()->FindRecord(-1);
         if (record->field_0x48 > 0) {
-            fn_801FABE4(UnkManager_80109D64::Instance());
-            fn_801FAF00(UnkManager_80109D64::Instance(), record->field_0x48,
-                        m_status.selections.field_0x0[0], 0, 0);
+            UnkManager_80109D64::Instance()->fn_801FABE4();
+            UnkManager_80109D64::Instance()->EntryMessage(record->field_0x48,
+                                                          m_status.selections.field_0x0[0], 0, 0);
         }
     }
 }
@@ -552,7 +552,7 @@ void TPauseManager::fn_801E2F88() {
 
     m_status.selections.field_0x0[1] = 0;
     m_status.selections.field_0x0[0] = MissionManager::Instance()->m_selected;
-    fn_801FABE4(UnkManager_80109D64::Instance());
+    UnkManager_80109D64::Instance()->fn_801FABE4();
 
     /* Moves the selection off a mission icon without an entry. The record is used without a null
      * test, and the selection from MissionManager must be 0 to 2: it indexes the record's

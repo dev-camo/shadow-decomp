@@ -107,7 +107,7 @@ class HeavyDog0410ModeCtrlUnit_START : public HeavyDog0410CtrlUnit {
         m_heavyDog0410Param->AddCtrlUnit(new BossCtrlUnit_PlayCameraMotion(
             m_heavyDog0410Param, 14, &lbl_805E07A0, &lbl_805E07B8, 0.0f, 0.0f));
         m_heavyDog0410Param->field_0x1A = 0;
-        fn_801FAF00(UnkManager_80109D64::Instance(), 223, 0, 0, 0);
+        UnkManager_80109D64::Instance()->EntryMessage(223, 0, 0, 0);
         fn_8035367C("CsdFiles/BChara_HDog", "bchara", "open");
     }
     virtual ~HeavyDog0410ModeCtrlUnit_START();
@@ -126,7 +126,7 @@ class HeavyDog0410ModeCtrlUnit_BELOW_HALF : public HeavyDog0410CtrlUnit {
         m_heavyDog0410Param->AddCtrlUnit(
             new BossCtrlUnit_PlayCameraMotion(m_heavyDog0410Param, 12, 0.0f, 0.0f));
         m_heavyDog0410Param->field_0x1A = 0;
-        fn_801FAF00(UnkManager_80109D64::Instance(), 225, 0, 0, 0);
+        UnkManager_80109D64::Instance()->EntryMessage(225, 0, 0, 0);
         fn_8034DF48(12, -2);
     }
     virtual ~HeavyDog0410ModeCtrlUnit_BELOW_HALF();
@@ -149,7 +149,7 @@ class HeavyDog0410ModeCtrlUnit_DESTROY : public HeavyDog0410CtrlUnit {
             m_heavyDog0410Param, 13, &m_heavyDog0410Param->m_charInfo->m_position,
             &m_heavyDog0410Param->m_charInfo->m_rotation, 0.0f, 0.0f));
         m_heavyDog0410Param->field_0x1A = 0;
-        fn_801FAF00(UnkManager_80109D64::Instance(), 226, 0, 0, 0);
+        UnkManager_80109D64::Instance()->EntryMessage(226, 0, 0, 0);
         m_heavyDog0410Param->AddCtrlUnit(new HeavyDogCtrlUnit_DestroyEffect(m_heavyDog0410Param));
         fn_8034DF48(7, -2);
     }
@@ -182,7 +182,7 @@ class HeavyDog0410ModeCtrlUnit_ATK_BARRIER : public HeavyDog0410CtrlUnit {
         m_heavyDog0410Param->field_0x114 = 0;
         m_heavyDog0410Param->field_0x115 = 1;
         m_timer = 0.0f;
-        fn_801FAF00(UnkManager_80109D64::Instance(), 229, 0, 0, 0);
+        UnkManager_80109D64::Instance()->EntryMessage(229, 0, 0, 0);
         m_heavyDog0410Param->field_0x1C0 = m_heavyDog0410Param->field_0x1C4 + 1.0f;
         m_state = 0;
     }

@@ -55,7 +55,7 @@ void Beam::Update(float dt) {
         if (m_diablon->field_0x88.Test(4)) {
             fn_802D9E4C(m_diablon->field_0x68, Parts::Action(6));
             fn_802D9E4C(m_diablon->field_0x68, Parts::Action(13));
-            fn_801FAF00(UnkManager_80109D64::Instance(), m_diablon->m_params->field_0xB0, 0, 1, 0);
+            UnkManager_80109D64::Instance()->EntryMessage(m_diablon->m_params->field_0xB0, 0, 1, 0);
             m_timer = 0.0f;
             ++m_state;
         }

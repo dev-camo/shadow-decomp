@@ -26,10 +26,10 @@ namespace HintController {
  * turn. In state 0 it takes the next entry: one with message id -1 moves it to state 2, any other
  * starts the entry's delay in state 1. In state 1 it counts the delay down by dt; when the
  * remaining time is 0 or less (not when it is NaN) it requests the entry's message through
- * fn_801FAF00 and returns to state 0. When the branch is negative it passes the branch 0, 1 or 2
- * equal to the word at 0x20 of MissionManager; for any other value of that word it makes no
- * request but still returns to state 0. State 2 finishes the gadget (fn_8015A794 and Task flag
- * 0x01). Member names and the names of the non-virtual methods are inferred. */
+ * UnkManager_80109D64::EntryMessage and returns to state 0. When the branch is negative it passes
+ * the branch 0, 1 or 2 equal to the word at 0x20 of MissionManager; for any other value of that
+ * word it makes no request but still returns to state 0. State 2 finishes the gadget (fn_8015A794
+ * and Task flag 0x01). Member names and the names of the non-virtual methods are inferred. */
 class HintController : public Gadget {
   public:
     HintController(Task *parent, SetAdapter *owner);

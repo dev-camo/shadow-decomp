@@ -598,26 +598,26 @@ bool EggLastMech::fn_802FAC7C() {
 
 void EggLastMech::fn_802FAB88(int id) {
     if (id == -2) {
-        fn_801FABE4(UnkManager_80109D64::Instance());
+        UnkManager_80109D64::Instance()->fn_801FABE4();
     } else if (id != -1) {
         bool paused = false;
         if (UnkManager_80109D64::Instance()->field_0x24 != 0) {
             paused = true;
-            fn_801FAAA4(UnkManager_80109D64::Instance());
+            UnkManager_80109D64::Instance()->fn_801FAAA4();
         }
         switch (lbl_8057D6A0.field_0xA8.field_0x4) {
         case 37:
-            fn_801FAF00(UnkManager_80109D64::Instance(), id + 0x11E, 0, 0, 0);
+            UnkManager_80109D64::Instance()->EntryMessage(id + 0x11E, 0, 0, 0);
             break;
         case 39:
-            fn_801FAF00(UnkManager_80109D64::Instance(), id + 0x149, 0, 0, 0);
+            UnkManager_80109D64::Instance()->EntryMessage(id + 0x149, 0, 0, 0);
             break;
         case 40:
-            fn_801FAF00(UnkManager_80109D64::Instance(), id + 0x15D, 0, 0, 0);
+            UnkManager_80109D64::Instance()->EntryMessage(id + 0x15D, 0, 0, 0);
             break;
         }
         if (paused) {
-            fn_801FAAB4(UnkManager_80109D64::Instance());
+            UnkManager_80109D64::Instance()->fn_801FAAB4();
         }
     }
 }

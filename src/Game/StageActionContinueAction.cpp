@@ -47,7 +47,7 @@ void ContinueAction::fn_8017458C() {
     switch (m_state) {
     case 0:
         if (fn_80044E10() == UnkManager_80044254::STATE_COVERED) {
-            fn_801FABE4(UnkManager_80109D64::Instance());
+            UnkManager_80109D64::Instance()->fn_801FABE4();
             Sonicteam::System::Singleton<
                 Effect::PJS::EffectManagerPJS,
                 Sonicteam::System::CreateStatic<Effect::PJS::EffectManagerPJS> >::Instance()

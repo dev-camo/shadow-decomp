@@ -210,8 +210,8 @@ void Body::OnAction(const Action &action) {
         if (!m_diablon->field_0x88.Test(6)) {
             m_diablon->field_0x88.Set(6);
             UnkManager_80109D64 *manager = UnkManager_80109D64::Instance();
-            fn_801FAF00(manager, m_diablon->m_params->field_0x94, 0, 1, 0);
-            fn_801FAF00(manager, m_diablon->m_params->field_0x98, 0, 0, 0);
+            manager->EntryMessage(m_diablon->m_params->field_0x94, 0, 1, 0);
+            manager->EntryMessage(m_diablon->m_params->field_0x98, 0, 0, 0);
         }
         fn_80336888(m_diablon->m_controller, &m_diablon->field_0x98, 1.0f, 0.0f, 0.0f, 1.0f);
         break;

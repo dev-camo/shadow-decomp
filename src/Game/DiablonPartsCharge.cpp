@@ -47,7 +47,7 @@ void Charge::Update(float dt) {
         if (m_flags.Test(0)) {
             m_flags.Reset(0);
             UnkManager_80109D64 *manager = UnkManager_80109D64::Instance();
-            fn_801FAF00(manager, m_diablon->m_params->field_0xB8, 0, 1, 0);
+            manager->EntryMessage(m_diablon->m_params->field_0xB8, 0, 1, 0);
         }
         if (m_sound.field_0x0 == 0) {
             m_sound = fn_801D3DC8(0x7E2E, &m_diablon->m_position, this);
@@ -59,7 +59,7 @@ void Charge::Update(float dt) {
             m_riseEffect = m_diablon->m_effect->fn_802DC998(m_matrix, 0x1F);
             if (m_diablon->field_0xD0 >= 5) {
                 UnkManager_80109D64 *manager = UnkManager_80109D64::Instance();
-                fn_801FAF00(manager, m_diablon->m_params->field_0xBC, 0, 1, 0);
+                manager->EntryMessage(m_diablon->m_params->field_0xBC, 0, 1, 0);
                 fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7E2F,
                             &m_diablon->m_position, 0, 1);
             }

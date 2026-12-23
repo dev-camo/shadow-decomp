@@ -218,18 +218,19 @@ void SetHintCollision::OnCollision(ColliDetectArgs &args) {
 
     if (hit) {
         if (m_params.brunch >= 0) {
-            fn_801FAF00(UnkManager_80109D64::Instance(), m_params.messageId, m_params.brunch, 0, 0);
+            UnkManager_80109D64::Instance()->EntryMessage(m_params.messageId, m_params.brunch, 0,
+                                                          0);
         } else {
             /* The cases are in the order of the original's code. */
             switch (MissionManager::Instance()->m_selected) {
             case MISSION_NORMAL:
-                fn_801FAF00(UnkManager_80109D64::Instance(), m_params.messageId, 1, 0, 0);
+                UnkManager_80109D64::Instance()->EntryMessage(m_params.messageId, 1, 0, 0);
                 break;
             case MISSION_HERO:
-                fn_801FAF00(UnkManager_80109D64::Instance(), m_params.messageId, 2, 0, 0);
+                UnkManager_80109D64::Instance()->EntryMessage(m_params.messageId, 2, 0, 0);
                 break;
             case MISSION_DARK:
-                fn_801FAF00(UnkManager_80109D64::Instance(), m_params.messageId, 0, 0, 0);
+                UnkManager_80109D64::Instance()->EntryMessage(m_params.messageId, 0, 0, 0);
                 break;
             }
         }

@@ -124,18 +124,18 @@ class EggMecaModeCtrlUnit_WAIT : public EggMecaCtrlUnit {
     }
 
     /* Stage 511 (behaviour from the body). field_0x244 counts down to zero; at zero, unless the
-     * boss faces field_0x1F4 within half of m_params.field_0xA8 degrees, fn_801FAF00 is asked for
-     * entry 0xD8 and field_0x244 restarts at m_params.field_0xAC. Once field_0xC is zero and the
-     * boss faces field_0x1F4 within half of m_params.field_0xA4 degrees, it fires the laser
-     * (mode 12) at half health or more when fn_802A9938 reports a clear line, and below half
-     * health dashes (mode 6) when closer than m_params.field_0x30 or without a clear line and
-     * fires otherwise. Returns false; WAIT's Update ignores the result (bool return type
-     * inferred from the zero it leaves in r3). */
+     * boss faces field_0x1F4 within half of m_params.field_0xA8 degrees,
+     * UnkManager_80109D64::EntryMessage is asked for entry 0xD8 and field_0x244 restarts at
+     * m_params.field_0xAC. Once field_0xC is zero and the boss faces field_0x1F4 within half of
+     * m_params.field_0xA4 degrees, it fires the laser (mode 12) at half health or more when
+     * fn_802A9938 reports a clear line, and below half health dashes (mode 6) when closer than
+     * m_params.field_0x30 or without a clear line and fires otherwise. Returns false; WAIT's Update
+     * ignores the result (bool return type inferred from the zero it leaves in r3). */
     bool fn_802A9800() {
         EggMecaVarParam *param = m_eggMecaParam;
         if (0.0f == param->field_0x244) {
             if (!fn_802A9AF0()) {
-                fn_801FAF00(UnkManager_80109D64::Instance(), 0xD8, 0, 0, 0);
+                UnkManager_80109D64::Instance()->EntryMessage(0xD8, 0, 0, 0);
                 m_eggMecaParam->field_0x244 = m_eggMecaParam->m_params.field_0xAC;
             }
         } else {
@@ -494,9 +494,10 @@ class EggMecaModeCtrlUnit_ATK_SHOOT : public EggMecaCtrlUnit {
     }
     virtual ~EggMecaModeCtrlUnit_ATK_SHOOT() {}
 
-    /* At the end of motion 10 starts motion 11, sets field_0x220, plays sound 0x7C37 and in
-     * stages 310 and 411 asks fn_801FAF00 for entry 0xC0 or 0xCC; at the end of motion 11 starts
-     * motion 12 and plays sound 0x7C38; at the end of any other motion requests mode 2. */
+    /* At the end of motion 10 starts motion 11, sets field_0x220, plays sound 0x7C37 and in stages
+     * 310 and 411 asks UnkManager_80109D64::EntryMessage for entry 0xC0 or 0xCC; at the end of
+     * motion 11 starts motion 12 and plays sound 0x7C38; at the end of any other motion requests
+     * mode 2. */
     virtual bool Update(float arg) {
         u16 current = fn_80415CDC(m_eggMecaParam->field_0x3C, 0);
         if (current == (u16)(m_eggMecaParam->field_0x44 + 10)) {
@@ -510,10 +511,10 @@ class EggMecaModeCtrlUnit_ATK_SHOOT : public EggMecaCtrlUnit {
                 m_eggMecaParam->field_0x1B5 = 1;
                 switch (lbl_8057D6A0.field_0xA8.field_0x0) {
                 case 310:
-                    fn_801FAF00(UnkManager_80109D64::Instance(), 0xC0, 0, 0, 0);
+                    UnkManager_80109D64::Instance()->EntryMessage(0xC0, 0, 0, 0);
                     break;
                 case 411:
-                    fn_801FAF00(UnkManager_80109D64::Instance(), 0xCC, 0, 0, 0);
+                    UnkManager_80109D64::Instance()->EntryMessage(0xCC, 0, 0, 0);
                     break;
                 case 511:
                     break;
@@ -570,7 +571,7 @@ class EggMecaModeCtrlUnit_ATK_BOMB : public EggMecaCtrlUnit {
   public:
     /* Starts motion 1 and launches m_params.field_0xCC bombs around the boss at even angles from
      * its heading, at the speed m_params.field_0xDC below half health and 0 otherwise; plays
-     * sound 0x7C3A and asks fn_801FAF00 for entry 0xCB. */
+     * sound 0x7C3A and asks UnkManager_80109D64::EntryMessage for entry 0xCB. */
     EggMecaModeCtrlUnit_ATK_BOMB(EggMecaVarParam *param)
         : BossCtrlUnit(param), EggMecaCtrlUnit(param) {
         stMtnPrepareBlendWithTarget(m_eggMecaParam->field_0x3C, MOTION_BLEND_TIMED, -1, -1);
@@ -597,7 +598,7 @@ class EggMecaModeCtrlUnit_ATK_BOMB : public EggMecaCtrlUnit {
         fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7C3A,
                     &m_eggMecaParam->m_charInfo->m_position, 0, 1);
         m_eggMecaParam->m_charInfo->m_position.y = 0.0f;
-        fn_801FAF00(UnkManager_80109D64::Instance(), 0xCB, 0, 0, 0);
+        UnkManager_80109D64::Instance()->EntryMessage(0xCB, 0, 0, 0);
     }
     virtual ~EggMecaModeCtrlUnit_ATK_BOMB() {}
     /* At the end of motion 1, start motion 2 and play sound 0x7C3B. At the end of any
@@ -684,15 +685,15 @@ class EggMecaModeCtrlUnit_ATK_JUMP : public EggMecaCtrlUnit {
         stMtnRequestBlendFrame(m_eggMecaParam->field_0x3C, 0, 10.0f);
         m_eggMecaParam->field_0x1B4 = 1;
         m_eggMecaParam->field_0x1B5 = 1;
-        // Case 411 has no break, so stage 411 asks fn_801FAF00 for entry 0xD7 twice.
+        // Case 411 has no break, so stage 411 requests message 0xD7 twice.
         switch (lbl_8057D6A0.field_0xA8.field_0x0) {
         case 310:
-            fn_801FAF00(UnkManager_80109D64::Instance(), 0xBF, 0, 0, 0);
+            UnkManager_80109D64::Instance()->EntryMessage(0xBF, 0, 0, 0);
             break;
         case 411:
-            fn_801FAF00(UnkManager_80109D64::Instance(), 0xD7, 0, 0, 0);
+            UnkManager_80109D64::Instance()->EntryMessage(0xD7, 0, 0, 0);
         case 511:
-            fn_801FAF00(UnkManager_80109D64::Instance(), 0xD7, 0, 0, 0);
+            UnkManager_80109D64::Instance()->EntryMessage(0xD7, 0, 0, 0);
             break;
         }
         fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7C33,
@@ -834,13 +835,13 @@ class EggMecaModeCtrlUnit_BELOW_HALF : public EggMecaCtrlUnit {
         m_eggMecaParam->field_0x24B = 1;
         switch (lbl_8057D6A0.field_0xA8.field_0x0) {
         case 310:
-            fn_801FAF00(UnkManager_80109D64::Instance(), 0xBD, 0, 0, 0);
+            UnkManager_80109D64::Instance()->EntryMessage(0xBD, 0, 0, 0);
             break;
         case 411:
-            fn_801FAF00(UnkManager_80109D64::Instance(), 0xC9, 0, 0, 0);
+            UnkManager_80109D64::Instance()->EntryMessage(0xC9, 0, 0, 0);
             break;
         case 511:
-            fn_801FAF00(UnkManager_80109D64::Instance(), 0xD5, 0, 0, 0);
+            UnkManager_80109D64::Instance()->EntryMessage(0xD5, 0, 0, 0);
             break;
         }
     }
@@ -895,13 +896,13 @@ class EggMecaModeCtrlUnit_DEATH : public EggMecaCtrlUnit {
         m_eggMecaParam->field_0x24B = 1;
         switch (lbl_8057D6A0.field_0xA8.field_0x0) {
         case 310:
-            fn_801FAF00(UnkManager_80109D64::Instance(), 0xBE, 0, 0, 0);
+            UnkManager_80109D64::Instance()->EntryMessage(0xBE, 0, 0, 0);
             break;
         case 411:
-            fn_801FAF00(UnkManager_80109D64::Instance(), 0xCA, 0, 0, 0);
+            UnkManager_80109D64::Instance()->EntryMessage(0xCA, 0, 0, 0);
             break;
         case 511:
-            fn_801FAF00(UnkManager_80109D64::Instance(), 0xD6, 0, 0, 0);
+            UnkManager_80109D64::Instance()->EntryMessage(0xD6, 0, 0, 0);
             break;
         }
         m_effect = Effect::PJS::EffectManagerPJS::Instance()->Create(

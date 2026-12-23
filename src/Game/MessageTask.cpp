@@ -24,14 +24,14 @@ static float lbl_805426B0[4] = {0.61f, 0.18f, 0.04f, 0.04f};
 MessageTask::MessageTask(Task *parent)
     : Task(parent), field_0x28(0.0f), field_0x2C(0), field_0x30(0) {
     m_name = "MessageTask";
-    fn_801FABE4(UnkManager_80109D64::Instance());
+    UnkManager_80109D64::Instance()->fn_801FABE4();
     UnkManager_80109D64 *manager = UnkManager_80109D64::Instance();
     manager->field_0x2C = 1;
     SetUpdateWhilePaused();
 }
 
 MessageTask::~MessageTask() {
-    fn_801FABE4(UnkManager_80109D64::Instance());
+    UnkManager_80109D64::Instance()->fn_801FABE4();
 }
 
 /* Returns at once while fn_802039E8 is true for lbl_8057D6A0.field_0xA8. Otherwise it takes
@@ -100,23 +100,23 @@ void MessageTask::Update(float dt) {
 
         if (request != manager->field_0x0.end()) {
             UnkMessageEntry_80049BC0 *entry =
-                fn_80049E1C(data.get(), request->field_0x0, request->field_0x4, request->field_0x8);
+                fn_80049E1C(data.get(), request->id, request->branch, request->index);
 
             if (entry != 0) {
                 if (manager->field_0x14 == -1 || field_0x30 == 0 ||
                     entry->field_0x8 > field_0x30->field_0x8 ||
-                    (manager->field_0x14 != request->field_0x0 &&
+                    (manager->field_0x14 != request->id &&
                      entry->field_0x8 == field_0x30->field_0x8)) {
-                    if (manager->field_0x14 != request->field_0x0) {
+                    if (manager->field_0x14 != request->id) {
                         field_0x2C = 1;
                     } else {
                         field_0x2C = 0;
                     }
 
-                    manager->field_0x14 = request->field_0x0;
+                    manager->field_0x14 = request->id;
                     started = true;
-                    manager->field_0x18 = request->field_0x4;
-                    manager->field_0x1C = request->field_0x8;
+                    manager->field_0x18 = request->branch;
+                    manager->field_0x1C = request->index;
                     field_0x28 = 0.0f;
                     manager->field_0x0.erase(request);
                 } else if (entry->field_0x8 < field_0x30->field_0x8) {
@@ -173,63 +173,61 @@ UnkManager_80109D64::UnkManager_80109D64() {
     field_0x0.reserve(64);
 }
 
-extern "C" {
-
-void fn_801FB0BC(UnkManager_80109D64 *manager, const boost::weak_ptr<TMessageDisp> &data) {
-    fn_801FAFFC(manager);
-    manager->field_0xC = data;
-    manager->field_0x30 = new MessageTask(UnkLayerManager_80046178::Instance()->GetLevel(21));
-    manager->field_0x14 = -1;
-    manager->field_0x20 = -1;
-    manager->field_0x24 = 0;
-    manager->field_0x2D = 0;
-    manager->field_0x28 = -1;
+void UnkManager_80109D64::fn_801FB0BC(const boost::weak_ptr<TMessageDisp> &data) {
+    fn_801FAFFC();
+    field_0xC = data;
+    field_0x30 = new MessageTask(UnkLayerManager_80046178::Instance()->GetLevel(21));
+    field_0x14 = -1;
+    field_0x20 = -1;
+    field_0x24 = 0;
+    field_0x2D = 0;
+    field_0x28 = -1;
 }
 
-void fn_801FAFFC(UnkManager_80109D64 *manager) {
-    if (manager->field_0x30 != 0) {
-        manager->field_0x30->Finish();
-        manager->field_0x30 = 0;
+void UnkManager_80109D64::fn_801FAFFC() {
+    if (field_0x30 != 0) {
+        field_0x30->Finish();
+        field_0x30 = 0;
     }
 
-    manager->field_0xC.reset();
+    field_0xC.reset();
 }
 
-int fn_801FAF00(UnkManager_80109D64 *manager, int id, int arg2, int arg3, int arg4) {
-    if (manager->field_0x24 != 0) {
+int UnkManager_80109D64::EntryMessage(int id, int branch, int arg3, int index) {
+    if (field_0x24 != 0) {
         return -1;
     }
 
-    boost::shared_ptr<TMessageDisp> data = manager->field_0xC.lock();
+    boost::shared_ptr<TMessageDisp> data = field_0xC.lock();
 
     if (data.get() != 0) {
-        UnkMessageEntry_80049BC0 *entry = fn_80049E1C(data.get(), id, arg2, 0);
+        UnkMessageEntry_80049BC0 *entry = fn_80049E1C(data.get(), id, branch, 0);
 
-        if (entry == 0 || entry->field_0x8 < manager->field_0x28) {
+        if (entry == 0 || entry->field_0x8 < field_0x28) {
             return -1;
         }
     }
 
-    fn_801FABE4(manager);
+    fn_801FABE4();
 
-    for (; arg4 < 36; arg4++) {
+    for (; index < 36; index++) {
         UnkMessageRequest_801FAF00 request;
 
-        request.field_0x0 = id;
-        request.field_0x4 = arg2;
-        request.field_0x8 = arg4;
-        manager->field_0x0.push_back(request);
+        request.id = id;
+        request.branch = branch;
+        request.index = index;
+        field_0x0.push_back(request);
     }
 
-    return id * 1000 + arg2 * 100;
+    return id * 1000 + branch * 100;
 }
 
-int fn_801FAC44(UnkManager_80109D64 *manager, int id, int arg2) {
-    if (manager->field_0x24 != 0) {
+int UnkManager_80109D64::EntryMessageRandom(int id, int arg2) {
+    if (field_0x24 != 0) {
         return -1;
     }
 
-    boost::shared_ptr<TMessageDisp> data = manager->field_0xC.lock();
+    boost::shared_ptr<TMessageDisp> data = field_0xC.lock();
     int index;
 
     if (data.get() != 0) {
@@ -249,39 +247,39 @@ int fn_801FAC44(UnkManager_80109D64 *manager, int id, int arg2) {
     if (data.get() != 0) {
         UnkMessageEntry_80049BC0 *entry = fn_80049E1C(data.get(), id, 0, 0);
 
-        if (entry == 0 || entry->field_0x8 < manager->field_0x28) {
+        if (entry == 0 || entry->field_0x8 < field_0x28) {
             return -1;
         }
     }
 
     UnkMessageRequest_801FAF00 request;
 
-    request.field_0x8 = fn_8040EA90(index);
-    request.field_0x0 = id;
-    request.field_0x4 = 0;
+    request.index = fn_8040EA90(index);
+    request.id = id;
+    request.branch = 0;
 
-    manager->field_0x0.push_back(request);
+    field_0x0.push_back(request);
     return id * 1000;
 }
 
-void fn_801FABE4(UnkManager_80109D64 *manager) {
-    manager->field_0x0.clear();
-    fn_801D517C(UnkSoundManagerSingleton_80053164::Instance(), manager->field_0x20);
-    manager->field_0x14 = -1;
+void UnkManager_80109D64::fn_801FABE4() {
+    field_0x0.clear();
+    fn_801D517C(UnkSoundManagerSingleton_80053164::Instance(), field_0x20);
+    field_0x14 = -1;
 }
 
-bool fn_801FAAC8(UnkManager_80109D64 *manager, int id) {
+bool UnkManager_80109D64::fn_801FAAC8(int id) {
     if (id < 0) {
-        return !manager->field_0x0.empty();
+        return !field_0x0.empty();
     }
 
-    if (id == manager->field_0x14 * 1000 + manager->field_0x18 * 100) {
+    if (id == field_0x14 * 1000 + field_0x18 * 100) {
         return false;
     }
 
-    for (std::vector<UnkMessageRequest_801FAF00>::iterator request = manager->field_0x0.begin();
-         request != manager->field_0x0.end(); request++) {
-        if (id == request->field_0x0 * 1000 + request->field_0x4 * 100) {
+    for (std::vector<UnkMessageRequest_801FAF00>::iterator request = field_0x0.begin();
+         request != field_0x0.end(); request++) {
+        if (id == request->id * 1000 + request->branch * 100) {
             return false;
         }
     }
@@ -289,15 +287,17 @@ bool fn_801FAAC8(UnkManager_80109D64 *manager, int id) {
     return true;
 }
 
+extern "C" {
+
 int fn_801FAAC4(int arg0) {
     return arg0;
 }
-
-void fn_801FAAB4(UnkManager_80109D64 *manager) {
-    manager->field_0x24++;
 }
 
-void fn_801FAAA4(UnkManager_80109D64 *manager) {
-    manager->field_0x24--;
+void UnkManager_80109D64::fn_801FAAB4() {
+    field_0x24++;
 }
+
+void UnkManager_80109D64::fn_801FAAA4() {
+    field_0x24--;
 }

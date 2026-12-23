@@ -92,9 +92,10 @@ struct UnkDiablonParams_80558710 {
     /* 0x84 */ float field_0x84;
     /* 0x88 */ float field_0x88;
     /* 0x8C */ float field_0x8C;
-    /* Message/voice ids passed to fn_801FAF00: Behavior::Event's events use 0x90 (event 0), 0x9C
-     * and 0xA0 (event 1 at its end) and 0xA4 and 0xA8 (event 2 at its start). Behavior::Event
-     * does not read 0x94 or 0x98, whose table values (0x10F and 0x10B) are in the same id range. Behavior::Wipe uses 0xAC, Behavior::Beam 0xB0 and Behavior::Bomb 0xB4 (roles
+    /* Message/voice ids passed to UnkManager_80109D64::EntryMessage: Behavior::Event's events use
+     * 0x90 (event 0), 0x9C and 0xA0 (event 1 at its end) and 0xA4 and 0xA8 (event 2 at its start).
+     * Behavior::Event does not read 0x94 or 0x98, whose table values (0x10F and 0x10B) are in the
+     * same id range. Behavior::Wipe uses 0xAC, Behavior::Beam 0xB0 and Behavior::Bomb 0xB4 (roles
      * inferred). */
     /* 0x90 */ s32 field_0x90;
     /* 0x94 */ s32 field_0x94;
@@ -106,8 +107,9 @@ struct UnkDiablonParams_80558710 {
     /* 0xAC */ s32 field_0xAC;
     /* 0xB0 */ s32 field_0xB0;
     /* 0xB4 */ s32 field_0xB4;
-    /* Message ids that Parts::Charge passes to fn_801FAF00: 0xB8 on its first charging update
-     * after a kind 14 action, 0xBC when the charge level reaches 5 (roles inferred). */
+    /* Message ids that Parts::Charge passes to UnkManager_80109D64::EntryMessage: 0xB8 on its first
+     * charging update after a kind 14 action, 0xBC when the charge level reaches 5 (roles
+     * inferred). */
     /* 0xB8 */ s32 field_0xB8;
     /* 0xBC */ s32 field_0xBC;
     /* Boss Sonic's work points at the same tables (BossSonicWork::field_0x2C). Its desires read

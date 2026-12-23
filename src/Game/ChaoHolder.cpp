@@ -261,8 +261,8 @@ void Chao::Update(float dt) {
                                 mission->AddCount(1, 0);
 
                                 if (!mission->Field0xCEquals(1)) {
-                                    fn_801FAF00(UnkManager_80109D64::Instance(), 0x3D2,
-                                                fn_801FAAC4(MISSION_HERO), 0, 0);
+                                    UnkManager_80109D64::Instance()->EntryMessage(
+                                        0x3D2, fn_801FAAC4(MISSION_HERO), 0, 0);
                                 }
                             }
                         }

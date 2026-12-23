@@ -138,10 +138,6 @@ const EventDesc s_events[3] = {
 
 } // namespace
 
-} // namespace Behavior
-
-namespace Behavior {
-
 Event::Event(const boost::shared_ptr<Diablon> &diablon) : BehaviorBase(diablon, "Event", 6) {
     m_motion = 0;
 }
@@ -212,10 +208,6 @@ bool Event::fn_802D49D0() {
     return !m_diablon->field_0x78.expired();
 }
 
-} // namespace Behavior
-
-namespace Behavior {
-
 /* Preconditions: m_diablon and m_diablon->m_params must be non-null (event 2 also requires
  * m_diablon->field_0x68). */
 void Event::fn_802D4768() {
@@ -223,7 +215,7 @@ void Event::fn_802D4768() {
     switch (m_eventId) {
     case 0:
         fn_8035367C("CSDFiles/BChara_SandD", "bchara", "open");
-        fn_801FAF00(manager, m_diablon->m_params->field_0x90, 0, 0, 0);
+        manager->EntryMessage(m_diablon->m_params->field_0x90, 0, 0, 0);
         break;
     case 1: {
         m_diablon->field_0x88.Set(0);
@@ -235,12 +227,12 @@ void Event::fn_802D4768() {
     }
     case 2:
         if (m_flags.Test(0)) {
-            fn_801FAAA4(manager);
+            manager->fn_801FAAA4();
         }
-        fn_801FAF00(manager, m_diablon->m_params->field_0xA4, 0, 1, 0);
-        fn_801FAF00(manager, m_diablon->m_params->field_0xA8, 0, 0, 0);
+        manager->EntryMessage(m_diablon->m_params->field_0xA4, 0, 1, 0);
+        manager->EntryMessage(m_diablon->m_params->field_0xA8, 0, 0, 0);
         if (m_flags.Test(0)) {
-            fn_801FAAB4(manager);
+            manager->fn_801FAAB4();
         }
         fn_802D9E4C(m_diablon->field_0x68, Parts::Action(12));
         fn_8034DF48(7, -2);
@@ -258,12 +250,12 @@ void Event::fn_802D466C() {
         break;
     case 1:
         if (m_flags.Test(0)) {
-            fn_801FAAA4(manager);
+            manager->fn_801FAAA4();
         }
-        fn_801FAF00(manager, m_diablon->m_params->field_0x9C, 0, 1, 0);
-        fn_801FAF00(manager, m_diablon->m_params->field_0xA0, 0, 0, 0);
+        manager->EntryMessage(m_diablon->m_params->field_0x9C, 0, 1, 0);
+        manager->EntryMessage(m_diablon->m_params->field_0xA0, 0, 0, 0);
         if (m_flags.Test(0)) {
-            fn_801FAAB4(manager);
+            manager->fn_801FAAB4();
         }
         break;
     case 2:

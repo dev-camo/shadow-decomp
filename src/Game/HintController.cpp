@@ -45,20 +45,20 @@ void HintController::UpdateBody(float dt) {
         m_timer -= dt;
         if (m_timer <= 0.0f) {
             if (m_entry->branch >= 0) {
-                fn_801FAF00(UnkManager_80109D64::Instance(), m_entry->messageId, m_entry->branch, 0,
-                            0);
+                UnkManager_80109D64::Instance()->EntryMessage(m_entry->messageId, m_entry->branch,
+                                                              0, 0);
             } else {
                 switch (MissionManager::Instance()->m_selected) {
                 case MISSION_NORMAL:
-                    fn_801FAF00(UnkManager_80109D64::Instance(), m_entry->messageId, 1, 0, 0);
+                    UnkManager_80109D64::Instance()->EntryMessage(m_entry->messageId, 1, 0, 0);
                     break;
 
                 case MISSION_HERO:
-                    fn_801FAF00(UnkManager_80109D64::Instance(), m_entry->messageId, 2, 0, 0);
+                    UnkManager_80109D64::Instance()->EntryMessage(m_entry->messageId, 2, 0, 0);
                     break;
 
                 case MISSION_DARK:
-                    fn_801FAF00(UnkManager_80109D64::Instance(), m_entry->messageId, 0, 0, 0);
+                    UnkManager_80109D64::Instance()->EntryMessage(m_entry->messageId, 0, 0, 0);
                     break;
                 }
             }

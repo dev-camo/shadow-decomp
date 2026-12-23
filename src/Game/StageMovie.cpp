@@ -62,7 +62,7 @@ CHECK_SIZEOF(StageMovie::SubtitlePlayer, 0xC);
 StageMovie::SubtitlePlayer::SubtitlePlayer(const char *path) : m_script(0) {
     m_msgData = boost::shared_ptr<TMessageDisp>(new TMessageDisp("Movie", true));
     if (m_msgData.get() != 0) {
-        fn_801FB0BC(UnkManager_80109D64::Instance(), boost::weak_ptr<TMessageDisp>(m_msgData));
+        UnkManager_80109D64::Instance()->fn_801FB0BC(boost::weak_ptr<TMessageDisp>(m_msgData));
         int eventId;
         std::sscanf(path, "E%04d.sfd", &eventId);
         char scriptPath[64];
@@ -80,7 +80,7 @@ StageMovie::SubtitlePlayer::~SubtitlePlayer() {
         fn_80049B34(m_script);
         m_script = 0;
     }
-    fn_801FAFFC(UnkManager_80109D64::Instance());
+    UnkManager_80109D64::Instance()->fn_801FAFFC();
 }
 
 void StageMovie::SubtitlePlayer::Update(s32 prevFrame, s32 curFrame) {
@@ -92,7 +92,7 @@ void StageMovie::SubtitlePlayer::Update(s32 prevFrame, s32 curFrame) {
         if (m_script->entries[i].frame > prevFrame && m_script->entries[i].frame <= curFrame) {
             msgId = m_script->entries[i].messageId;
             if (msgId >= 0) {
-                fn_801FAF00(UnkManager_80109D64::Instance(), msgId, 0, 1, 0);
+                UnkManager_80109D64::Instance()->EntryMessage(msgId, 0, 1, 0);
             }
         }
     }
