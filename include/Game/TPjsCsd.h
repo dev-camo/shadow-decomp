@@ -3,6 +3,7 @@
 
 #include "Game/CSD/CTexList.h"
 #include "Game/CSD/csdRCObject.h"
+#include <cstring>
 #include <dolphin/types.h>
 #include "layout_check.h"
 
@@ -89,6 +90,14 @@ class TPjsCsd {
     /* The project's scene named m_sceneName, or the null scene pointer lbl_805EE118 when there
      * is no project. */
     Chao::CSD::RCPtr<Chao::CSD::CScene> fn_8003FAC4() const;
+    /* Copies name, which must be shorter than 0x40 bytes, into m_sceneName. Matching workaround: an
+     * inferred inline member (name inferred), of which no copy is known. TGiHissatu's LoadProjects
+     * (USA (GUPE8P) 0x800BD9B0) stays a call in the constructor of its own file (0x800BDF90), which
+     * the compiler does only to a function that contains a call that could be expanded as well.
+     * Revisit when a release with a copy turns up. */
+    void SetSceneName(const char *name) {
+        strcpy(m_sceneName, name);
+    }
 
     /* 0x08 */ Chao::CSD::CProject *m_project;
     /* 0x0C */ Chao::CSD::RCPtr<Chao::CSD::CTexList> m_texList;

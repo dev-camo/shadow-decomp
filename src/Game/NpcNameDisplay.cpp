@@ -11,7 +11,6 @@
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/shared_ptr.hpp"
-#include <cstring>
 #include <dolphin/types.h>
 #include "layout_check.h"
 
@@ -164,7 +163,7 @@ void NpcNameDisplay::OnLoadComplete(UnkFileRequest_80045044 *request) {
     NpcNameDisplay *self = static_cast<NpcNameDisplay *>(request->userData);
     self->fn_8003E750(request->data, request->field_0x8);
     fn_80049B34(request->data);
-    strcpy(self->m_sceneName, "MissionCharacters");
+    self->SetSceneName("MissionCharacters");
     self->fn_8003E414(0, true);
     self->fn_8003FB10();
     self->m_state = 2;

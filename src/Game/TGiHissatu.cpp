@@ -7,7 +7,6 @@
 #include "Game/UnkManager_80079808.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
-#include <cstring>
 
 /* The project, the scene and the three motions of each display, and the value of the word at 0xC
  * of UnkEntry_80178B5C that opens it (name inferred). */
@@ -93,7 +92,7 @@ void TGiHissatu::LoadProjects() {
     for (int i = 0; i < 2; i++) {
         csd = &m_displays[i].csd;
         csd->fn_8003FA08(s_displays[i].project);
-        strcpy(csd->m_sceneName, s_displays[i].scene);
+        csd->SetSceneName(s_displays[i].scene);
         csd->fn_8003E388(s_displays[i].closeMotion, true);
         csd->fn_8003FB10();
     }
