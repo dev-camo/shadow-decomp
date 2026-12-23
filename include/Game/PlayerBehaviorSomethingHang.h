@@ -63,11 +63,11 @@ class SomethingHang : public Behavior {
      * - 1 (AccelerateInputCommand, static_cast unchecked): if m_target locks non-null, forwards a
      *   new AccelerateInputCommand with the same vector and arg 4.
      * - 0x106 (Player::StartActionCommand): when (m_flags & 4) == 0, requests behaviour 2 via
-     *   m_player->field_0x22C->fn_800A7F14 (the executer can decline) and marks
-     *   command->m_flags |= 2.
+     *   m_player->field_0x22C->fn_800A7F14 (the executer can decline) and marks the command as
+     *   received.
      * - 0x112 (Player::TouchHangCommand, static_cast unchecked): updates m_target if its locked
-     *   pointer differs, replaces borrowed m_position/m_angles pointers and m_flags, and marks
-     *   command->m_flags |= 2.
+     *   pointer differs, replaces borrowed m_position/m_angles pointers and m_flags, and marks the
+     *   command as received.
      * command, m_player, and m_player->field_0x22C (on command 0x106 with (m_flags & 4) == 0) must
      * be non-null (unchecked). */
     virtual void fn_80072420(CharCommand *command);

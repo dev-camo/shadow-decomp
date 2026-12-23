@@ -56,7 +56,7 @@ void Ground::fn_80072420(CharCommand *command) {
                 fn_80082D9C(loopCmd->m_handle);
             }
         }
-        command->m_flags |= 2;
+        command->m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     }
     case 0x124:

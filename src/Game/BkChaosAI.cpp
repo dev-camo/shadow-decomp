@@ -158,16 +158,16 @@ BkChaosAI::BkChaosAI() {
 BkChaosAI::~BkChaosAI() {}
 
 /* Command 0x14 (the same command BkWingLargeAI answers with ResistVacuum) goes to the enemy's
- * fn_802AFA44 and fn_802AF8E0 and is marked handled; other commands go to EnemyBaseAI. */
+ * fn_802AFA44 and fn_802AF8E0 and is marked as received; other commands go to EnemyBaseAI. */
 void BkChaosAI::fn_8019DC9C(CharCommand &command) {
     switch (command.m_type) {
     case 0x14:
         field_0x74->fn_802AFA44();
         field_0x74->fn_802AF8E0();
-        command.m_flags |= 2;
+        command.m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     }
-    if (!(command.m_flags & 2)) {
+    if (!(command.m_flags & CharCommand::FLAG_RECEIVED)) {
         EnemyBaseAI::fn_8019DC9C(command);
     }
 }

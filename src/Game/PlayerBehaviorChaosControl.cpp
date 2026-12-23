@@ -125,7 +125,7 @@ void ChaosControl::fn_802EB454(int) {
 
 void ChaosControl::fn_80072420(CharCommand *command) {
     fn_8007C810(command);
-    if ((command->m_flags & 2) == 0) {
+    if ((command->m_flags & CharCommand::FLAG_RECEIVED) == 0) {
         switch (command->m_type) {
         case 0x106:
             m_flags.Set(1);

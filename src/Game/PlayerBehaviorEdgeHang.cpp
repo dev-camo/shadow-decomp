@@ -39,13 +39,13 @@ void EdgeHang::fn_80072420(CharCommand *command) {
     switch (command->m_type) {
     case 0x104:
         m_action = 1;
-        command->m_flags |= 2;
+        command->m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     case 0x105:
         break;
     case 0x106:
         m_action = 2;
-        command->m_flags |= 2;
+        command->m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     }
 }

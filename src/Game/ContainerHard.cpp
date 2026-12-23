@@ -261,7 +261,7 @@ void ContainerHard::OnCommand(CharCommand &command) {
     }
     }
 
-    command.m_flags |= 2;
+    command.m_flags |= CharCommand::FLAG_RECEIVED;
 }
 
 void ContainerHard::OnSetGrabPosition(PickupCharInfo::SetGrabPositionArgs &args) {

@@ -38,7 +38,7 @@ class Dead : public Behavior {
     /* Exits Dead: clears flags 0, 0x12, 0x13 and calls fn_800791BC. m_player must be non-null
      * (unchecked). */
     virtual void fn_802EB454(int nextId);
-    /* Marks command handled (m_flags |= 2) for m_type >= 0x100 except 0x101, 0x117, 0x127, 0x137
+    /* Marks the command as received for m_type >= 0x100 except 0x101, 0x117, 0x127, 0x137
      * (and 0x15 in the switch). command must be non-null (unchecked). */
     virtual void fn_80072420(CharCommand *command);
     /* Requires fn_802EB4B8() to have initialized m_requested to false before the first call.

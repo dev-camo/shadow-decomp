@@ -95,13 +95,13 @@ void WallHang::fn_80072420(CharCommand *command) {
             }
             m_player->field_0x22C->fn_800A7F14(InitializeArgsWallJump(m_wallNormal, jumpDir));
         }
-        command->m_flags |= 2;
+        command->m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     case 0x106:
         if (m_lockTimer <= 0.0f) {
             fn_80091640();
         }
-        command->m_flags |= 2;
+        command->m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     }
 }

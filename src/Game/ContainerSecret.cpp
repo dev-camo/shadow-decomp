@@ -273,7 +273,7 @@ void ContainerSecret::OnCommand(CharCommand &command) {
     }
     }
 
-    command.m_flags |= 2;
+    command.m_flags |= CharCommand::FLAG_RECEIVED;
 }
 
 void ContainerSecret::OnSetGrabPosition(PickupCharInfo::SetGrabPositionArgs &args) {

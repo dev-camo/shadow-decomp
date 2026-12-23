@@ -57,8 +57,8 @@ class TurnOver : public Behavior {
      * m_player must be non-null (unchecked). */
     virtual void fn_802EB454(int nextId);
     /* Handles commands:
-     * - 0x104: if m_flags bit 3 is set, marks command->m_flags |= 2.
-     * - 0x106 / 0x11C: sets m_flags bit 3 and marks command->m_flags |= 2.
+     * - 0x104: if m_flags bit 3 is set, marks the command as received.
+     * - 0x106 / 0x11C: sets m_flags bit 3 and marks the command as received.
      * command must be non-null (unchecked). */
     virtual void fn_80072420(CharCommand *command);
     /* If m_flags bit 1 is set, sets m_flags bit 4 when fn_800A9E1C(m_player) succeeds. Otherwise

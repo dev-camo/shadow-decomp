@@ -120,25 +120,25 @@ void Grind::fn_80072420(CharCommand *command) {
     switch (command->m_type) {
     case 0x102:
         m_flags.Set(5);
-        command->m_flags |= 2;
+        command->m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     case 0x104:
         m_flags.Set(2);
-        command->m_flags |= 2;
+        command->m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     case 0x106:
         if (!m_player->field_0xA8.Test(0x1E)) {
             m_flags.Set(3);
         }
-        command->m_flags |= 2;
+        command->m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     case 0x11E:
         m_flags.Set(4);
-        command->m_flags |= 2;
+        command->m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     case 2:
     case 0x121:
-        command->m_flags |= 2;
+        command->m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     case 3:
         if (fn_8007646C(&m_rail)) {
@@ -147,16 +147,16 @@ void Grind::fn_80072420(CharCommand *command) {
             fn_800ABB80(&m_rail);
             fn_800ABAE8(&m_rail, 0, &m_forward, 0);
         }
-        command->m_flags |= 2;
+        command->m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     case 4:
         m_speed = 0.0f;
-        command->m_flags |= 2;
+        command->m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     case 5: {
         SetVelocityCommand *velCmd = static_cast<SetVelocityCommand *>(command);
         m_speed = velCmd->m_velocity.Length();
-        command->m_flags |= 2;
+        command->m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     }
     }

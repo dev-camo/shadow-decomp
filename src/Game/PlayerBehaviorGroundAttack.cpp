@@ -61,11 +61,11 @@ void GroundAttack::fn_80072420(CharCommand *command) {
         if (!m_player->field_0xA8.Test(0x1E)) {
             m_flags.Set(2);
         }
-        command->m_flags |= 2;
+        command->m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     case 0x103:
         m_flags.Reset(3);
-        command->m_flags |= 2;
+        command->m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     }
 }

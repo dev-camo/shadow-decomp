@@ -24,7 +24,7 @@ class Stream : public Behavior {
     /* For command type 0x122 (Player::StreamCommand, static_cast unchecked): when
      * StreamCommand::m_arg0 == 0, requests behaviour 2 via
      * m_player->field_0x22C->fn_800A7F14(InitializeArgs(2)) (the executer can decline, leaving
-     * Stream active); always marks command->m_flags |= 0x2. command, m_player, and
+     * Stream active); always marks the command as received. command, m_player, and
      * m_player->field_0x22C (when m_type == 0x122 and m_arg0 == 0) must be non-null (unchecked). */
     virtual void fn_80072420(CharCommand *command);
     /* Adds m_player->field_0xB8 * 220.0f to m_player->field_0x24 via Vector3::Add, calls

@@ -189,7 +189,7 @@ void TVehicleCar::OnCommand(CharCommand *command) {
     std::string name = command->fn_801D9CB0();
 
     m_move->fn_801BDD84(command);
-    if ((command->m_flags & 2) != 0) {
+    if ((command->m_flags & CharCommand::FLAG_RECEIVED) != 0) {
         return;
     }
     fn_801B6860(command);

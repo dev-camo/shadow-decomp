@@ -333,15 +333,15 @@ void BkChibiChaos::fn_802B1178(CharCommand &command) {
             m_owner->fn_802AFA44();
             field_0x2C |= 4;
         }
-        command.m_flags |= 2;
+        command.m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     }
     }
-    if (!(command.m_flags & 2)) {
+    if (!(command.m_flags & CharCommand::FLAG_RECEIVED)) {
         command.fn_801D9CFC(boost::weak_ptr<CharInfo>(field_0xC));
     }
-    if (!(command.m_flags & 2)) {
-        command.m_flags |= 2;
+    if (!(command.m_flags & CharCommand::FLAG_RECEIVED)) {
+        command.m_flags |= CharCommand::FLAG_RECEIVED;
         printf("Command isn't Received ! : (%d)%s\n", command.m_type, command.fn_801D9CA8());
     }
 }

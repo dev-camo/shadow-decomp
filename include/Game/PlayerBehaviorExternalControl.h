@@ -63,7 +63,7 @@ class ExternalControl : public Behavior {
      * shared_ptr keeps it live across dispatch). */
     virtual void fn_802EB454(int nextId);
     /* For command type 0x12C, sets bit 0 of m_flags (requesting exit on the next Update()) and
-     * marks command->m_flags |= 0x2. command must be non-null (unchecked). */
+     * marks the command as received. command must be non-null (unchecked). */
     virtual void fn_80072420(CharCommand *command);
     /* Requires fn_802EB4B8() to have initialized m_posPtr, m_rotPtr, and m_controlFlags before the
      * first call. When (m_controlFlags & 0x2) != 0 and m_controller.expired(), sets bit 0 of

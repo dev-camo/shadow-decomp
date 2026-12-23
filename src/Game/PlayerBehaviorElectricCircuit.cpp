@@ -112,7 +112,7 @@ void ElectricCircuit::fn_80072420(CharCommand *command) {
                 m_player->fn_80079028(2.0f);
             }
         }
-        command->m_flags |= 2;
+        command->m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     }
 }

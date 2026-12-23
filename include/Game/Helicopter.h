@@ -161,10 +161,9 @@ class Helicopter : public Gadget {
      * position, keeps it in the model's space (m_hangOffset), sends that character a
      * TouchHangCommand, sets STATE_TOUCHED and stops. */
     void OnCollision(ColliDetectArgs &args, bool barA);
-    /* The character info's command handler. Command 11 (a RideCommand), only while
-     * STATE_TOUCHED is set: clears it, makes the command's rider the rider, sets bit 1 of both
-     * handle targets' flags and sets STATE_RIDDEN. Command 12: ReleaseRider. Sets bit 1 of the
-     * command's flags in every case. */
+    /* The character info's command handler. Command 11 (a RideCommand), only while STATE_TOUCHED is
+     * set: clears it, makes the command's rider the rider, sets bit 1 of both handle targets' flags
+     * and sets STATE_RIDDEN. Command 12: ReleaseRider. Marks every command as received. */
     void OnCommand(CharCommand &command);
     /* Clears STATE_RIDDEN and STATE_TOUCHED, clears bit 1 of both handle targets' flags,
      * suspends both probes for 1 second and resets the rider. */

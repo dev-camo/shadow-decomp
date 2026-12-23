@@ -35,7 +35,7 @@ class AirAttack : public Behavior {
     /* Clears player flag 0x1D and field_0xA0 bits 6 and 7, and calls fn_800A2CE4 with field_0x23C.
      * m_player and field_0x23C must be non-null (unchecked). */
     virtual void fn_802EB454(int nextId);
-    /* Marks command->m_flags |= 2 for command types 0x102 and 0x103. command must be non-null
+    /* Marks the command as received for command types 0x102 and 0x103. command must be non-null
      * (unchecked). */
     virtual void fn_80072420(CharCommand *command);
     /* Dispatches on m_state (0: requests behaviour 2 when fn_800A9E1C succeeds; 2: calls

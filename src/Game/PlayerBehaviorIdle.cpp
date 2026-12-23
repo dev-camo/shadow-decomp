@@ -32,7 +32,7 @@ void Idle::fn_80072420(CharCommand *command) {
         if (m_idleCount >= 5 && !m_player->field_0xA8.Test(0x1E)) {
             m_idleCount = 0;
             m_player->field_0x230->fn_800AA7B8(-2.0f);
-            command->m_flags |= 0x2;
+            command->m_flags |= CharCommand::FLAG_RECEIVED;
         } else {
             m_player->field_0x230->fn_800AA7B8(-1.0f);
         }

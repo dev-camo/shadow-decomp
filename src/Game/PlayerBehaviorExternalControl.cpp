@@ -19,7 +19,7 @@ void ExternalControl::fn_80072420(CharCommand *command) {
     switch (command->m_type) {
     case 0x12C:
         m_flags.Set(0);
-        command->m_flags |= 0x2;
+        command->m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     }
 }

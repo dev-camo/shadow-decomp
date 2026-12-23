@@ -34,7 +34,7 @@ class Super : public Behavior {
     /* Calls UnkManager_80078C88::Release for entry 0xE and resets bits 2, 7 and 9 of the
      * player's flags at 0xA0. */
     virtual void fn_802EB454(int nextId);
-    /* Sets bit 1 of the command's flags only in STATE_WAIT_LOADED. */
+    /* Marks the command as received only in STATE_WAIT_LOADED. */
     virtual void fn_80072420(CharCommand *command);
     /* Runs fn_802EB39C in STATE_WAIT_LOADED and fn_802EB0C4 in STATE_ACTIVE; any other value does
      * nothing. */

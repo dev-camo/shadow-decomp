@@ -87,7 +87,7 @@ void SomethingHang::fn_80072420(CharCommand *command) {
     case 0x106:
         if ((m_flags & 4) == 0) {
             m_player->field_0x22C->fn_800A7F14(InitializeArgs(2));
-            command->m_flags |= 2;
+            command->m_flags |= CharCommand::FLAG_RECEIVED;
         }
         break;
     case 0x112: {
@@ -98,7 +98,7 @@ void SomethingHang::fn_80072420(CharCommand *command) {
         m_position = hangCmd->field_0x1C;
         m_angles = hangCmd->field_0x20;
         m_flags = hangCmd->field_0x24;
-        command->m_flags |= 2;
+        command->m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     }
     }

@@ -33,14 +33,14 @@ void SonicTypeExecuter::Update(float) {
     fn_800A7D78();
 }
 
-/* Handles a command in steps, returning before each step after the first when bit 1 of the
- * command's flags is set:
+/* Handles a command in steps, returning before each step after the first when the command is marked
+ * as received:
  * - for every command except ids 1 and 6 it first calls fn_80078D10 for the player, and for id
  *   0x11B, when the weak pointer that the NPC's fn_8007363C returns has not expired, it calls the
- *   command's fn_801D9CFC with that pointer and sets the bit;
+ *   command's fn_801D9CFC with that pointer and marks it;
  * - the current behaviour's fn_80072420, when there is a current behaviour;
  * - Player::Executer's fn_800A78FC;
- * - ids 7, 8, 0x101 and 0x108 set the bit: id 7 (DamageCommand) first passes fn_800A7F14
+ * - ids 7, 8, 0x101 and 0x108 mark the command: id 7 (DamageCommand) first passes fn_800A7F14
  *   InitializeArgsDamage (id 0x1E) with the command's vector at 0x18 when bits 0x17 and 0x18 of
  *   m_player->field_0xA8 are clear and m_behavior->m_id != 0x1E; id 0x108 passes fn_800A7F14
  *   InitializeArgs(6);
@@ -56,11 +56,11 @@ void SonicTypeExecuter::fn_80072080(CharCommand &command) {
     case 0x11B:
         if (!m_npc->fn_8007363C().expired()) {
             command.fn_801D9CFC(m_npc->fn_8007363C());
-            command.m_flags |= 2;
+            command.m_flags |= CharCommand::FLAG_RECEIVED;
         }
         break;
     }
-    if (command.m_flags & 2) {
+    if (command.m_flags & CharCommand::FLAG_RECEIVED) {
         return;
     }
 
@@ -68,18 +68,18 @@ void SonicTypeExecuter::fn_80072080(CharCommand &command) {
         boost::shared_ptr<Behavior::Behavior> behavior = m_behavior;
         behavior->fn_80072420(&command);
     }
-    if (command.m_flags & 2) {
+    if (command.m_flags & CharCommand::FLAG_RECEIVED) {
         return;
     }
 
     fn_800A78FC(&command);
-    if (command.m_flags & 2) {
+    if (command.m_flags & CharCommand::FLAG_RECEIVED) {
         return;
     }
 
     switch (command.m_type) {
     case 0x101:
-        command.m_flags |= 2;
+        command.m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     case 7:
         if (!m_player->field_0xA8.Test(0x17) && !m_player->field_0xA8.Test(0x18) &&
@@ -87,24 +87,24 @@ void SonicTypeExecuter::fn_80072080(CharCommand &command) {
             DamageCommand &damage = dynamic_cast<DamageCommand &>(command);
             fn_800A7F14(Behavior::InitializeArgsDamage(damage.field_0x18));
         }
-        command.m_flags |= 2;
+        command.m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     case 8:
-        command.m_flags |= 2;
+        command.m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     case 0x108:
         fn_800A7F14(Behavior::InitializeArgs(6));
-        command.m_flags |= 2;
+        command.m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     }
-    if (command.m_flags & 2) {
+    if (command.m_flags & CharCommand::FLAG_RECEIVED) {
         return;
     }
 
     command.fn_801D9CFC(m_player->field_0x260);
     /* Every step is followed by the same test, the last one included (USA (GUPE8P)
      * 0x8007230C-0x80072310), matching FlyTypeExecuter and ShadowExecuter. */
-    if (command.m_flags & 2) {
+    if (command.m_flags & CharCommand::FLAG_RECEIVED) {
         return;
     }
 }

@@ -54,8 +54,8 @@ class PickupObject : public Behavior {
      * m_target, and calls m_player->fn_800735FC() when m_flags bit 1 is clear. m_player must be
      * non-null (unchecked). */
     virtual void fn_802EB454(int nextId);
-    /* Handles CharCommand types 0xE (sets m_flags bit 1 and command->m_flags bit 1) and 0xF (sets
-     * m_flags bit 2 and command->m_flags bit 1). command must be non-null (unchecked). */
+    /* Handles CharCommand types 0xE (sets m_flags bit 1) and 0xF (sets m_flags bit 2) and marks
+     * them as received. command must be non-null (unchecked). */
     virtual void fn_80072420(CharCommand *command);
     /* If m_target has expired, sets m_flags bit 3; otherwise locks m_target and dispatches on
      * m_state (0: when m_flags bit 0 is set, allocates a PickupCommand at the player's grab offset

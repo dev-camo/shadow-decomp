@@ -479,28 +479,28 @@ void GunLift::OnCommand(CharCommand *command) {
         m_gunPitch += 1.5f * DegreesToRadians(input->m_vector.z);
         m_turretYaw -= 1.5f * DegreesToRadians(input->m_vector.x);
         m_gunPitch = Clamp(m_gunPitch, DegreesToRadians(-10.0f), DegreesToRadians(60.0f));
-        command->m_flags |= 2;
+        command->m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     }
     case 0x15: /* ControlVehicleCommand */
         switch (static_cast<ControlVehicleCommand *>(command)->m_control) {
         case 1:
             SendStartJump();
-            command->m_flags |= 2;
+            command->m_flags |= CharCommand::FLAG_RECEIVED;
             break;
         case 6:
             m_liftFlags.Set(0);
             m_shotTimer = 0.0f;
-            command->m_flags |= 2;
+            command->m_flags |= CharCommand::FLAG_RECEIVED;
             break;
         case 7:
             m_liftFlags.Reset(0);
             fn_8034DB60(m_shotObject);
-            command->m_flags |= 2;
+            command->m_flags |= CharCommand::FLAG_RECEIVED;
             break;
         case 4:
             SendStartJump();
-            command->m_flags |= 2;
+            command->m_flags |= CharCommand::FLAG_RECEIVED;
             break;
         case 2:
             m_liftFlags.Set(2);

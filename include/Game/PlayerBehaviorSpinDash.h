@@ -44,10 +44,10 @@ class SpinDash : public Behavior {
      * m_player->field_0x234 and m_player->field_0x23C must be non-null (unchecked). */
     virtual void fn_802EB454(int nextId);
     /* Handles commands:
-     * - 0x107: sets m_released to true, stops m_sound and marks command->m_flags |= 2.
-     * - 0x104: when !fn_8008EC04(), marks command->m_flags |= 2.
-     * - 0x113: when !fn_8008EC04(), plays sound 0 on m_player->field_0x240 and marks
-     *   command->m_flags |= 2.
+     * - 0x107: sets m_released to true, stops m_sound and marks the command as received.
+     * - 0x104: when !fn_8008EC04(), marks the command as received.
+     * - 0x113: when !fn_8008EC04(), plays sound 0 on m_player->field_0x240 and marks the command as
+     *   received.
      * command, m_player and m_player->field_0x240 (on 0x113 with !fn_8008EC04()) must be non-null
      * (unchecked). */
     virtual void fn_80072420(CharCommand *command);

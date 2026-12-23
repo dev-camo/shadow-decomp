@@ -58,54 +58,54 @@ BirdBase::~BirdBase() {
 }
 
 void BirdBase::OnCommand(CharCommand *command) {
-    if (!(command->m_flags & 2)) {
+    if (!(command->m_flags & CharCommand::FLAG_RECEIVED)) {
         switch (command->m_type) {
         case 1: /* AccelerateInputCommand */
             if (field_0x9C.Test(3) && !field_0x9C.Test(9)) {
                 field_0xE0 += static_cast<AccelerateInputCommand *>(command)->m_vector;
                 field_0x9C.Set(1);
                 field_0x9C.Reset(7);
-                command->m_flags |= 2;
+                command->m_flags |= CharCommand::FLAG_RECEIVED;
             }
             break;
         case 4: /* ClrVelocityCommand */
             field_0xC8.Clear();
-            command->m_flags |= 2;
+            command->m_flags |= CharCommand::FLAG_RECEIVED;
             break;
         case 5: /* SetVelocityCommand: the velocity is given in the path's frame */
             field_0xC8 = fn_802CA4C0() * static_cast<SetVelocityCommand *>(command)->m_velocity;
-            command->m_flags |= 2;
+            command->m_flags |= CharCommand::FLAG_RECEIVED;
             break;
         case 7: /* DamageCommand */ {
             DamageCommand *damage = static_cast<DamageCommand *>(command);
 
             fn_802CAC14(damage->field_0x14, &m_position, &damage->field_0x18);
-            command->m_flags |= 2;
+            command->m_flags |= CharCommand::FLAG_RECEIVED;
             break;
         }
         case 0x15: /* ControlVehicleCommand */
             switch (static_cast<ControlVehicleCommand *>(command)->m_control) {
             case 1:
                 fn_801B6030(0);
-                command->m_flags |= 2;
+                command->m_flags |= CharCommand::FLAG_RECEIVED;
                 break;
             case 2:
                 field_0x9C.Set(2);
-                command->m_flags |= 2;
+                command->m_flags |= CharCommand::FLAG_RECEIVED;
                 break;
             case 3:
                 field_0x9C.Reset(2);
-                command->m_flags |= 2;
+                command->m_flags |= CharCommand::FLAG_RECEIVED;
                 break;
             case 4:
                 fn_801B6030(0);
-                command->m_flags |= 2;
+                command->m_flags |= CharCommand::FLAG_RECEIVED;
                 break;
             }
             break;
         }
 
-        if (!(command->m_flags & 2)) {
+        if (!(command->m_flags & CharCommand::FLAG_RECEIVED)) {
             fn_801B6860(command);
         }
     }

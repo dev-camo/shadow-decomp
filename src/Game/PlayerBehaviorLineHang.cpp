@@ -143,13 +143,13 @@ void LineHang::fn_80072420(CharCommand *command) {
         } else {
             m_gravity = -accelCmd->m_acceleration.Normalized();
         }
-        command->m_flags |= 2;
+        command->m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     }
     case 0x104:
         if (m_player->field_0xA8.Test(0xF)) {
             m_player->field_0x22C->fn_800A7F14(InitializeArgs(0x18));
-            command->m_flags |= 2;
+            command->m_flags |= CharCommand::FLAG_RECEIVED;
         }
         break;
     case 0x106:
@@ -165,7 +165,7 @@ void LineHang::fn_80072420(CharCommand *command) {
             }
             break;
         }
-        command->m_flags |= 2;
+        command->m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     case 0x107:
         m_flags.Reset(2);
@@ -175,7 +175,7 @@ void LineHang::fn_80072420(CharCommand *command) {
         if (m_charInfo.lock() == touchCmd->m_charInfo.lock()) {
             m_line = touchCmd->m_line;
         }
-        command->m_flags |= 2;
+        command->m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     }
     case 0x122: {
@@ -185,7 +185,7 @@ void LineHang::fn_80072420(CharCommand *command) {
         } else {
             fn_8008AC84();
         }
-        command->m_flags |= 2;
+        command->m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     }
     }

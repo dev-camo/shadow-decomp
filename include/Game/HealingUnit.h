@@ -182,7 +182,7 @@ class HealingUnit : public GadgetPickup::PickupBase {
     /* m_charInfo's grab position handler: copies *args.m_matrix to m_grabMatrix and, in STATE_HELD,
      * calls UpdateHeldPosition. */
     void OnSetGrabPosition(PickupCharInfo::SetGrabPositionArgs &args);
-    /* m_charInfo's command handler; sets bit 1 of every command's flags byte after handling it.
+    /* m_charInfo's command handler; marks every command as received after handling it.
      * - PickupCommand (0x11), in STATE_WAITING with FLAG_PICKED clear: keeps the command's picker,
      *   clears bit 0 of m_charInfo's target flags, calls the model's fn_80161230(0, -1), enters
      *   STATE_PICKED and sets FLAG_PICKED and FLAG_MOVING.

@@ -53,9 +53,9 @@ class DriveVehicle : public Behavior {
      * m_player->field_0x54 must be non-null (unchecked). */
     virtual void fn_802EB454(int nextId);
     /* Does nothing once m_vehicle has expired. Otherwise forwards command 0x1
-     * (AccelerateInputCommand, marked handled only when forwarded) and 0x15
-     * (ControlVehicleCommand, always marked handled) to the vehicle when m_flags bit 1 is set, and
-     * marks commands 0x111 and 0x112 handled. command must be non-null (unchecked). */
+     * (AccelerateInputCommand, marked as received only when forwarded) and 0x15
+     * (ControlVehicleCommand, always marked as received) to the vehicle when m_flags bit 1 is set,
+     * and marks commands 0x111 and 0x112 as received. command must be non-null (unchecked). */
     virtual void fn_80072420(CharCommand *command);
     /* Advances boarding interpolation (state 0) or seat tracking (state 1), updates HUD meter and
      * vehicle flags, recomputes player velocity when dt is non-zero, and exits via Jump when

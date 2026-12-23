@@ -38,14 +38,14 @@ void ShadowExecuter::Update(float) {
     fn_800A7D78();
 }
 
-/* Handles a command in steps, and before each step after the first returns when bit 1 of the
- * command's flags is set:
+/* Handles a command in steps, and before each step after the first returns when the command is
+ * marked as received:
  * - for every command except ids 1 and 0x17 it first calls fn_80078D10 for the player, and
- *   for id 0x106 it calls the player's effect task's fn_800A29E4 and sets the bit when bit 0x15
+ *   for id 0x106 it calls the player's effect task's fn_800A29E4 and marks it when bit 0x15
  *   of the player's bit set at 0xA8 is set;
  * - the current behaviour's fn_80072420, when there is a current behaviour;
  * - Player::Executer's fn_800A78FC;
- * - ids 7, 8, 0x108 and 0x115 to 0x117 below, which all set the bit;
+ * - ids 7, 8, 0x108 and 0x115 to 0x117 below, which all mark it;
  * - the command's fn_801D9CFC with the player's weak pointer at 0x260.
  * Unless bit 0x17 or 0x18 of the bit set is set or the current behaviour's id is 0x1E (the
  * behaviour is not tested for null), id 7 (DamageCommand) passes fn_800A7F14 the id 0x1F when
@@ -61,11 +61,11 @@ void ShadowExecuter::fn_800AF53C(CharCommand &command) {
     case 0x106:
         if (m_player->field_0xA8.Test(0x15)) {
             fn_800A29E4(m_player->field_0x23C);
-            command.m_flags |= 2;
+            command.m_flags |= CharCommand::FLAG_RECEIVED;
         }
         break;
     }
-    if (command.m_flags & 2) {
+    if (command.m_flags & CharCommand::FLAG_RECEIVED) {
         return;
     }
 
@@ -73,12 +73,12 @@ void ShadowExecuter::fn_800AF53C(CharCommand &command) {
         boost::shared_ptr<Behavior::Behavior> behavior = m_behavior;
         behavior->fn_80072420(&command);
     }
-    if (command.m_flags & 2) {
+    if (command.m_flags & CharCommand::FLAG_RECEIVED) {
         return;
     }
 
     fn_800A78FC(&command);
-    if (command.m_flags & 2) {
+    if (command.m_flags & CharCommand::FLAG_RECEIVED) {
         return;
     }
 
@@ -93,36 +93,36 @@ void ShadowExecuter::fn_800AF53C(CharCommand &command) {
                 fn_800A7F14(Behavior::InitializeArgsDamage(damage.field_0x18));
             }
         }
-        command.m_flags |= 2;
+        command.m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     case 8:
         fn_800A7F14(Behavior::InitializeArgs(0x1F));
-        command.m_flags |= 2;
+        command.m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     case 0x108:
         fn_800A7F14(Behavior::InitializeArgs(6));
-        command.m_flags |= 2;
+        command.m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     case 0x115:
         if (m_player->field_0xA8.Test(0x1F)) {
             m_player->field_0x238->UnkSlot8();
         }
-        command.m_flags |= 2;
+        command.m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     case 0x116:
         if (m_player->field_0xA8.Test(0x1F)) {
             m_player->field_0x238->UnkSlot9();
         }
-        command.m_flags |= 2;
+        command.m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     case 0x117:
         if (m_player->field_0xA8.Test(0x1F)) {
             m_player->field_0x238->UnkSlot10();
         }
-        command.m_flags |= 2;
+        command.m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     }
-    if (command.m_flags & 2) {
+    if (command.m_flags & CharCommand::FLAG_RECEIVED) {
         return;
     }
 
@@ -130,7 +130,7 @@ void ShadowExecuter::fn_800AF53C(CharCommand &command) {
     /* Each step that the comment above lists ends with the same test, the last one included: the
      * original loads the flags and tests the bit after the last call too (USA (GUPE8P)
      * 0x800AF8C8-0x800AF8CC), with nothing left to skip. */
-    if (command.m_flags & 2) {
+    if (command.m_flags & CharCommand::FLAG_RECEIVED) {
         return;
     }
 }

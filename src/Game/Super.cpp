@@ -53,7 +53,7 @@ void Super::fn_802EB454(int) {
 
 void Super::fn_80072420(CharCommand *command) {
     if (m_state == STATE_WAIT_LOADED) {
-        command->m_flags |= 2;
+        command->m_flags |= CharCommand::FLAG_RECEIVED;
     }
 }
 

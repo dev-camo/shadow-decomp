@@ -127,7 +127,7 @@ void Executer::fn_800A7D78() {
 }
 
 /* Handles the commands that reach the executer. For every command it handles except ids 3 and
- * 0x17 it sets bit 1 of the command's flags:
+ * 0x17 it marks the command as received:
  * - 1 (AccelerateInputCommand): unless the vector's squared length compares below 1e-4 (so an
  *   unordered value also passes), sets bit 0x1B of the player's bit set at 0xA8 and adds the
  *   vector to the player's vector at 0xB8.
@@ -160,7 +160,7 @@ void Executer::fn_800A78FC(CharCommand *command) {
             Vector3 vector(input->m_vector);
             m_player->field_0xB8 += vector;
         }
-        command->m_flags |= 2;
+        command->m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     }
     case 2: {
@@ -168,7 +168,7 @@ void Executer::fn_800A78FC(CharCommand *command) {
         m_player->field_0xD0 = position->m_position;
         m_player->m_position = position->m_position;
         m_player->field_0xDC = position->m_position;
-        command->m_flags |= 2;
+        command->m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     }
     case 5:
@@ -176,7 +176,7 @@ void Executer::fn_800A78FC(CharCommand *command) {
         if (Dot(m_player->field_0x18, m_player->field_0x1C8) > 0.0f) {
             m_player->field_0xA8.Reset(2);
         }
-        command->m_flags |= 2;
+        command->m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     case 3: {
         command->fn_801D9CFC(m_player);
@@ -194,7 +194,7 @@ void Executer::fn_800A78FC(CharCommand *command) {
     }
     case 0xB:
     case 0xC:
-        command->m_flags |= 2;
+        command->m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     case 0x17: {
         SetTransparentCommand *transparent = static_cast<SetTransparentCommand *>(command);
@@ -205,7 +205,7 @@ void Executer::fn_800A78FC(CharCommand *command) {
         if (m_player->field_0x230 != 0) {
             m_player->field_0x230->fn_800AA638(static_cast<SetLightCommand *>(command)->field_0x14);
         }
-        command->m_flags |= 2;
+        command->m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     case 0x1C: {
         ScoreCommand *score = static_cast<ScoreCommand *>(command);
@@ -224,7 +224,7 @@ void Executer::fn_800A78FC(CharCommand *command) {
             fn_8016F0CC(&manager->field_0x70C, 0, score->field_0x24);
             fn_8016F0CC(&manager->field_0x70C, 1, score->field_0x20);
         }
-        command->m_flags |= 2;
+        command->m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     }
     case 0x132:
@@ -233,7 +233,7 @@ void Executer::fn_800A78FC(CharCommand *command) {
         } else {
             fn_802F299C(m_player, 0.005f);
         }
-        command->m_flags |= 2;
+        command->m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     }
 }

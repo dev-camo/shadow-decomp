@@ -248,7 +248,7 @@ void SetDoor::OnCommand(CharCommand &command) {
         break;
     }
     }
-    command.m_flags |= 2;
+    command.m_flags |= CharCommand::FLAG_RECEIVED;
 }
 
 /* Each sound repeats the record lookup with its own name buffer, as the original does: its frame

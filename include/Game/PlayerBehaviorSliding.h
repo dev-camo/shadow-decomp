@@ -35,9 +35,9 @@ class Sliding : public Behavior {
      * 0x113.
      * - Command 0x104: if fn_8008D888() returns true, builds normalized (fn_80079698 * 2.0f -
      *   fn_800796DC) and requests Jump via fn_800A7F14(InitializeArgsJump(dir)) (the executer can
-     *   decline, leaving Sliding active); always marks command->m_flags |= 0x2.
+     *   decline, leaving Sliding active); always marks the command as received.
      * - Command 0x113: if fn_8008D888() returns false, plays sound 0 on m_player->field_0x240 and
-     *   marks command->m_flags |= 0x2.
+     *   marks the command as received.
      * command, m_player, m_player->field_0x22C (on 0x104 when fn_8008D888() is true), and
      * m_player->field_0x240 (on 0x113 when fn_8008D888() is false) must be non-null
      * (unchecked). */

@@ -224,13 +224,13 @@ void TVehicleBase::fn_801B6860(CharCommand *command) {
     case 0x122:
     case 0x12B:
     case 0x12C:
-        command->m_flags |= 2;
+        command->m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     }
 
-    if ((command->m_flags & 2) == 0 && !field_0x80.expired()) {
+    if ((command->m_flags & CharCommand::FLAG_RECEIVED) == 0 && !field_0x80.expired()) {
         field_0x80.lock()->fn_801DC97C(command);
-        command->m_flags |= 2;
+        command->m_flags |= CharCommand::FLAG_RECEIVED;
     }
 }
 

@@ -354,61 +354,61 @@ void EnemyBaseAI::fn_8019DC9C(CharCommand &command) {
     switch (command.m_type) {
     case 0x201:
         fn_8019D504();
-        command.m_flags |= 2;
+        command.m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     case 0x202:
         fn_8019D4D8();
-        command.m_flags |= 2;
+        command.m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     case 0x203:
         fn_8019D428();
-        command.m_flags |= 2;
+        command.m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     case 0x204:
         fn_8019D378();
-        command.m_flags |= 2;
+        command.m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     case 0x205:
         fn_8019D278();
-        command.m_flags |= 2;
+        command.m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     case 0x206:
         fn_8019D1C8();
-        command.m_flags |= 2;
+        command.m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     case 0x207:
         fn_8019D0C8();
-        command.m_flags |= 2;
+        command.m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     case 0x208:
         fn_8019CF6C();
-        command.m_flags |= 2;
+        command.m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     case 0x209:
         fn_8019CE10();
-        command.m_flags |= 2;
+        command.m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     case 0x20A:
         fn_8019CCB4();
-        command.m_flags |= 2;
+        command.m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     case 0x20B:
         fn_8019CCB0();
-        command.m_flags |= 2;
+        command.m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     case 0x20C:
         fn_8019CB4C();
-        command.m_flags |= 2;
+        command.m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     }
 
     switch (command.m_type) {
     case 0x16:
-        command.m_flags |= 2;
+        command.m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     case 0x19:
         field_0x28.fn_8019F944(EnemyAIState_EnemyBaseAI_WarpWait::Instance());
-        command.m_flags |= 2;
+        command.m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     case 0x1A:
         if (lbl_8057D6A0.field_0x88.field_0x8 - m_enemy->field_0xF8 < 10 &&
@@ -417,7 +417,7 @@ void EnemyBaseAI::fn_8019DC9C(CharCommand &command) {
             field_0x28.fn_8019F9F0();
             field_0x28.fn_8019F944(EnemyAIState_EnemyBaseAI_CaptureWait::Instance());
         }
-        command.m_flags |= 2;
+        command.m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     case 0x1B:
         // The original calls Set(0xE) here and tests the flags word through the returned object
@@ -428,7 +428,7 @@ void EnemyBaseAI::fn_8019DC9C(CharCommand &command) {
             field_0x28.fn_8019F9F0();
             fn_8019D428();
         }
-        command.m_flags |= 2;
+        command.m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     case 0x10: {
         RecoverCommand &recover = static_cast<RecoverCommand &>(command);
@@ -447,13 +447,13 @@ void EnemyBaseAI::fn_8019DC9C(CharCommand &command) {
             }
         }
         fn_8019CB4C();
-        command.m_flags |= 2;
+        command.m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     }
     case 0x17: {
         SetTransparentCommand &transparent = static_cast<SetTransparentCommand &>(command);
         fn_8019AAA4(m_enemy, transparent.m_enable, transparent.field_0x1C);
-        command.m_flags |= 2;
+        command.m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     }
     case 0x14: {
@@ -487,12 +487,12 @@ void EnemyBaseAI::fn_8019DC9C(CharCommand &command) {
             }
             m_enemy->m_set->fn_80180BE4();
         }
-        command.m_flags |= 2;
+        command.m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     }
     }
 
-    if (!(command.m_flags & 2)) {
+    if (!(command.m_flags & CharCommand::FLAG_RECEIVED)) {
         command.fn_801D9CFC(fn_8017D014(m_enemy));
     }
 }

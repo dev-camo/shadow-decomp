@@ -57,11 +57,11 @@ class Grind : public Behavior {
      * Player::Effect via fn_800A2C4C. m_player and referenced sub-tasks must be non-null
      * (unchecked). */
     virtual void fn_802EB454(int nextId);
-    /* Handles commands during Grind (command must be non-null, unchecked): marks handled commands
-     * with flag 2 (0x102 sets m_flags bit 5; 0x104 sets bit 2; 0x106 sets bit 3 when player flag
-     * 0x1E is clear; 0x11E sets bit 4; 2 and 0x121 consume only; 3 (SetAngleCommand) when
-     * fn_8007646C(&m_rail) is true copies m_angles to player rotation and refreshes
-     * m_rail/m_forward, and marks handled either way; 4 (ClrVelocityCommand) zeroes m_speed;
+    /* Handles commands during Grind (command must be non-null, unchecked): marks the handled
+     * commands as received (0x102 sets m_flags bit 5; 0x104 sets bit 2; 0x106 sets bit 3 when
+     * player flag 0x1E is clear; 0x11E sets bit 4; 2 and 0x121 consume only; 3 (SetAngleCommand)
+     * when fn_8007646C(&m_rail) is true copies m_angles to player rotation and refreshes
+     * m_rail/m_forward, and marks it as received either way; 4 (ClrVelocityCommand) zeroes m_speed;
      * 5 (SetVelocityCommand) sets m_speed to velocity magnitude). */
     virtual void fn_80072420(CharCommand *command);
     /* Advances along m_rail by m_speed * dt (requests behaviour 2 and returns if m_rail is empty

@@ -452,7 +452,7 @@ void FootingBreak::OnCommand(CharCommand &command) {
         break;
     }
     }
-    command.m_flags |= 2;
+    command.m_flags |= CharCommand::FLAG_RECEIVED;
 }
 
 void FootingBreak::OnCommand2(CharCommand &command) {
@@ -469,7 +469,7 @@ void FootingBreak::OnCommand2(CharCommand &command) {
         break;
     }
     }
-    command.m_flags |= 2;
+    command.m_flags |= CharCommand::FLAG_RECEIVED;
 }
 
 static GadgetParamInfo s_paramInfo[] = {

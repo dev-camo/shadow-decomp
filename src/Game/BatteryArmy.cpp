@@ -116,27 +116,27 @@ void BatteryArmy::OnCommand(CharCommand *command) {
         }
 
         AudioManager::Instance()->Play(0x1013, 0, this, SE_OPTION_RENEW, 0, 2);
-        command->m_flags |= 2;
+        command->m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     }
     case 0x15: /* ControlVehicleCommand */
         switch (static_cast<ControlVehicleCommand *>(command)->m_control) {
         case 1:
             SendStartJump();
-            command->m_flags |= 2;
+            command->m_flags |= CharCommand::FLAG_RECEIVED;
             break;
         case 6:
             m_flags.Set(0);
             m_shotTimer = 0.0f;
-            command->m_flags |= 2;
+            command->m_flags |= CharCommand::FLAG_RECEIVED;
             break;
         case 7:
             m_flags.Reset(0);
-            command->m_flags |= 2;
+            command->m_flags |= CharCommand::FLAG_RECEIVED;
             break;
         case 4:
             SendStartJump();
-            command->m_flags |= 2;
+            command->m_flags |= CharCommand::FLAG_RECEIVED;
             break;
         }
         break;

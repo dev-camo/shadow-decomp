@@ -848,7 +848,7 @@ void DevilDoomCtrlUnit_WingControl::fn_80307888(CharCommand &command) {
         break;
     }
     }
-    command.m_flags |= 2;
+    command.m_flags |= CharCommand::FLAG_RECEIVED;
 }
 
 /* Composes the anchor node with the matching node of a wing motion for nodes 0x406-0x409 (first

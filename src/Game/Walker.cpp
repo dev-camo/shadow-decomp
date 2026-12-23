@@ -113,7 +113,7 @@ void Walker::OnCommand(CharCommand *command) {
     switch (command->m_type) {
     case 1: /* AccelerateInputCommand */
         field_0xF8 += static_cast<AccelerateInputCommand *>(command)->m_vector;
-        command->m_flags |= 2;
+        command->m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     case 2: /* SetPositionCommand */ {
         SetPositionCommand *setPosition = static_cast<SetPositionCommand *>(command);
@@ -121,30 +121,30 @@ void Walker::OnCommand(CharCommand *command) {
         field_0x64 = setPosition->m_position;
         m_position = setPosition->m_position;
         field_0x104.Set(7);
-        command->m_flags |= 2;
+        command->m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     }
     case 3: /* SetAngleCommand */
         m_rotation.y = static_cast<SetAngleCommand *>(command)->m_angles.y;
-        command->m_flags |= 2;
+        command->m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     case 4:
     case 5:
         command->fn_801D9CFC(GetSelf());
-        command->m_flags |= 2;
+        command->m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     case 7: /* DamageCommand */ {
         DamageCommand *damage = static_cast<DamageCommand *>(command);
 
         fn_801AD7DC(damage->field_0x14, &m_position, &damage->field_0x18);
-        command->m_flags |= 2;
+        command->m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     }
     case 0x15: /* ControlVehicleCommand */
         switch (static_cast<ControlVehicleCommand *>(command)->m_control) {
         case 1:
             fn_801B6030(0);
-            command->m_flags |= 2;
+            command->m_flags |= CharCommand::FLAG_RECEIVED;
             break;
         case 2:
             if (field_0xA8->fn_80333518()) {
@@ -159,7 +159,7 @@ void Walker::OnCommand(CharCommand *command) {
             break;
         case 4:
             field_0x104.Set(4);
-            command->m_flags |= 2;
+            command->m_flags |= CharCommand::FLAG_RECEIVED;
             break;
         case 6:
             if (m_cannon != 0) {
@@ -175,7 +175,7 @@ void Walker::OnCommand(CharCommand *command) {
         break;
     }
 
-    if (!(command->m_flags & 2)) {
+    if (!(command->m_flags & CharCommand::FLAG_RECEIVED)) {
         fn_801B6860(command);
     }
 }

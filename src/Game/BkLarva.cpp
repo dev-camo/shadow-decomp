@@ -419,11 +419,11 @@ void BkLarva::fn_8018A6D0(CharCommand &command) {
         break;
     }
     }
-    command.m_flags |= 2;
-    if (!(command.m_flags & 2)) {
+    command.m_flags |= CharCommand::FLAG_RECEIVED;
+    if (!(command.m_flags & CharCommand::FLAG_RECEIVED)) {
         command.fn_801D9CFC(boost::weak_ptr<CharInfo>(m_charInfo));
     }
-    if (!(command.m_flags & 2)) {
+    if (!(command.m_flags & CharCommand::FLAG_RECEIVED)) {
         printf("Command isn't Received ! : (%d)%s\n", command.m_type, command.fn_801D9CA8());
     }
 }
@@ -639,7 +639,7 @@ void BkLarvaGenerator::ReadOwner(SetAdapter *owner) {
 
 void BkLarvaGenerator::fn_80189610(CharCommand &command) {
     if (command.m_type == 0x19) {
-        command.m_flags |= 2;
+        command.m_flags |= CharCommand::FLAG_RECEIVED;
     }
 }
 

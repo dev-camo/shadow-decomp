@@ -208,7 +208,7 @@ void CityBombBig::OnCommand(CharCommand &command) {
         }
         break;
     }
-    command.m_flags |= 2;
+    command.m_flags |= CharCommand::FLAG_RECEIVED;
 }
 
 void CityBombBig::OnAttack(AttackCallbackParam &param) {

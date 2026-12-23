@@ -34,10 +34,9 @@ class Ground : public Behavior {
      * releases m_loopPath via fn_80082D4C(), and calls fn_800A2C98(field_0x23C). m_player and
      * m_player->field_0x23C must be non-null (unchecked). */
     virtual void fn_802EB454(int nextId);
-    /* Handles CharCommands while m_state == 0: SetLoopPathCommand (0x10C, marks bit 1 of
-     * command->m_flags and starts loop path via fn_80082D9C when player flags permit) and motion
-     * switches 0x124 / 0x125. command, m_player, and m_player->field_0x230 must be non-null
-     * (unchecked). */
+    /* Handles CharCommands while m_state == 0: SetLoopPathCommand (0x10C, marks the command as
+     * received and starts loop path via fn_80082D9C when player flags permit) and motion switches
+     * 0x124 / 0x125. command, m_player, and m_player->field_0x230 must be non-null (unchecked). */
     virtual void fn_80072420(CharCommand *command);
     /* Advances Ground movement (with weapon weight scaling when carrying a weapon), dispatches
      * state updates, updates speed flags, and transitions to Ottotto (id 4), Fall (id 2), or
