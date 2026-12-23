@@ -39,25 +39,25 @@ RwBool fn_8046B110(RpGeometry *geometry, RpGameCubeBuiltStream **builtStreams,
     morphTarget = geometry->morphTarget;
     numStreams = 0;
     streams[numStreams].data = morphTarget->verts;
-    streams[numStreams].kind = 8;
+    streams[numStreams].type = rwDATATYPE_V3D;
     streams[numStreams].dependencies[0] = -1;
     numStreams++;
     if (geometry->flags & rpGEOMETRYNORMALS) {
         streams[numStreams].data = morphTarget->normals;
-        streams[numStreams].kind = 8;
+        streams[numStreams].type = rwDATATYPE_V3D;
         streams[numStreams].dependencies[0] = -1;
         numStreams++;
     }
     if (geometry->flags & rpGEOMETRYPRELIT) {
         streams[numStreams].data = geometry->preLitLum;
-        streams[numStreams].kind = 4;
+        streams[numStreams].type = rwDATATYPE_INT32;
         streams[numStreams].dependencies[0] = -1;
         numStreams++;
     }
     if (geometry->flags & (rpGEOMETRYTEXTURED | rpGEOMETRYTEXTURED2)) {
         for (i = 0; i < geometry->numTexCoordSets; i++) {
             streams[numStreams].data = geometry->texCoords[i];
-            streams[numStreams].kind = 7;
+            streams[numStreams].type = rwDATATYPE_V2D;
             streams[numStreams].dependencies[0] = -1;
             numStreams++;
         }
@@ -534,7 +534,7 @@ RwBool fn_8046C4D0(RpWorld *world, RpWorldSector *sector, RpGameCubeBuiltStream 
 
     numStreams = 0;
     streams[numStreams].data = sector->vertices;
-    streams[numStreams].kind = 8;
+    streams[numStreams].type = rwDATATYPE_V3D;
     streams[numStreams].dependencies[0] = -1;
     numStreams++;
     if (world->flags & rpWORLDNORMALS) {
@@ -542,20 +542,20 @@ RwBool fn_8046C4D0(RpWorld *world, RpWorldSector *sector, RpGameCubeBuiltStream 
             sector->normals[i].pad = 0;
         }
         streams[numStreams].data = sector->normals;
-        streams[numStreams].kind = 4;
+        streams[numStreams].type = rwDATATYPE_INT32;
         streams[numStreams].dependencies[0] = -1;
         numStreams++;
     }
     if (world->flags & rpWORLDPRELIT) {
         streams[numStreams].data = sector->preLitLum;
-        streams[numStreams].kind = 4;
+        streams[numStreams].type = rwDATATYPE_INT32;
         streams[numStreams].dependencies[0] = -1;
         numStreams++;
     }
     if (world->flags & (rpWORLDTEXTURED | rpWORLDTEXTURED2)) {
         for (i = 0; i < world->numTexCoordSets; i++) {
             streams[numStreams].data = sector->texCoords[i];
-            streams[numStreams].kind = 7;
+            streams[numStreams].type = rwDATATYPE_V2D;
             streams[numStreams].dependencies[0] = -1;
             numStreams++;
         }
