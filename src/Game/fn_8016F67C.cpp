@@ -283,6 +283,7 @@ void UnkActor_80170A9C::fn_8017000C() {
 
 bool UnkActor_80170A9C::fn_8016FEC4() {
     bool loading = false;
+    bool busy;
     for (int i = 0; i < 12; i++) {
         /* The second test is redundant; the original makes both comparisons. */
         if (field_0x20.field_0x4C[i] == 1 && field_0x20.field_0x4C[i] != 0) {
@@ -294,7 +295,7 @@ bool UnkActor_80170A9C::fn_8016FEC4() {
     }
     for (int i = 1; i < 20; i++) {
         int empty = 0;
-        bool busy = false;
+        busy = false;
         for (int j = 0; j < 12; j++) {
             if (field_0xB4[i].field_0x74[j] == 0) {
                 empty++;
