@@ -514,7 +514,7 @@ bool Phase::phaseImpl::UnkSlot2() {
 /* Starts the hard mode stage sequence (mode 6): field_0x20 of lbl_80584720 gets 1 to resume and
  * 0 to start a new game. */
 void Phase::phaseImpl::fn_802BD2C4(bool resume) {
-    UnkObject_801E59B8::Instance()->fn_801E5858(5);
+    UnkObject_801E59B8::Instance()->fn_801E5858(UnkObject_801E59B8::MODE_STAGESEQUENCE);
     StageSequence::Manager::SetNextMode(6);
     if (resume) {
         lbl_80584720.field_0x20 = 1;

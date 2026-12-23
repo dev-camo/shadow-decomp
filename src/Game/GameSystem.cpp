@@ -210,7 +210,7 @@ bool fn_801E2234(void) {
         fn_8003727C(TaskManager::Instance()->GetTaskRoot(3), 0);
     }
 
-    UnkObject_801E59B8::Instance()->fn_801E590C(1);
+    UnkObject_801E59B8::Instance()->fn_801E590C(UnkObject_801E59B8::MODE_WAITINIT);
     TCsdSystem::Instance();
     Sonicteam::System::Singleton<UnkObject_802BE4C0,
                                  Sonicteam::System::CreateStatic<UnkObject_802BE4C0> >::Instance()
