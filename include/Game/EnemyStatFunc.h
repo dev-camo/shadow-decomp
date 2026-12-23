@@ -98,7 +98,7 @@ class EnemyStatFunc {
         return 0;
     } // 0x6C
     // 0x70; the base (0x801A8020) locks the CharaColliAttack weak pointer at 0x0 of its argument,
-    // stores 1 at 0x54 and reads the float at 0x50: an attack callback parameter (pointer rather
+    // stores 1 at 0x54 and reads the damage at 0x50: an attack callback parameter (pointer rather
     // than reference is inferred).
     virtual void fn_801A8020(SonicteamUSA::System::CharaColli::AttackCallbackParam *) {}
     virtual int fn_8017B780() const { // 0x74

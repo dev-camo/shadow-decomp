@@ -227,7 +227,7 @@ void Beam::ApplyAttack() {
 void Beam::fn_8031C83C(AttackCallbackParam &param) {
     param.field_0x34 = m_direction;
     param.field_0x4C = 1.0f;
-    param.field_0x50 = 1.0f;
+    param.m_damage = 1.0f;
 }
 
 void Beam::fn_8031C838(AttackCallbackParam &param) {}

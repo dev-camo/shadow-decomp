@@ -62,7 +62,7 @@ class Meteors {
     /* The callback of the attack object for an attack on it (name inferred). */
     void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* The two callbacks the meteor gives its attack object with fn_80054DD0; the first passes the
-     * meteor's direction, speed and a strength of 3 to the attacked object, the second breaks the
+     * meteor's direction, speed and a damage of 3 to the attacked object, the second breaks the
      * meteor up when the result word at 0x54 is 1 (behaviour inferred). */
     void fn_8021E4D8(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     void fn_8021E4A4(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
@@ -79,7 +79,7 @@ class Meteors {
     /* 0x40 */ boost::shared_ptr<GadgetModelInfo> m_model;
     /* 0x48 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_target;
     /* 0x50 */ float m_timer;  /* counts the lifetime down while moving (inferred) */
-    /* 0x54 */ float m_health; /* 1 at start; attacks subtract strength (inferred) */
+    /* 0x54 */ float m_health; /* 1 at start; attacks subtract their damage (inferred) */
 };
 CHECK_SIZEOF(Meteors, 0x58);
 

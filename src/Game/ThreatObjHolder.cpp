@@ -286,7 +286,7 @@ bool ThreatObj::IsCharacterInRange() {
 
 void ThreatObj::fn_8013F390(SonicteamUSA::System::CharaColli::AttackCallbackParam &param) {
     if (m_state == 1) {
-        m_health -= param.field_0x50;
+        m_health -= param.m_damage;
 
         if (m_health < 0.0f || fn_8000B044(m_health)) {
             UnkEffectParams_8015F0B8 effect(m_charInfo, 0);

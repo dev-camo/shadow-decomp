@@ -196,7 +196,7 @@ void SetSuperComputer::OnAttack(AttackCallbackParam &param) {
             return;
         }
 
-        m_health -= param.field_0x50;
+        m_health -= param.m_damage;
         m_recoveryTime = 0.2f;
         if (m_health <= 0.0f) {
             if (boost::shared_ptr<CharInfo> attacker = attack->m_owner.lock()) {

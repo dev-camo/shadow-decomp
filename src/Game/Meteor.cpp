@@ -267,7 +267,7 @@ void Meteor::UpdateModelMatrix() {
 void Meteor::fn_8021CA5C(AttackCallbackParam &param) {
     param.field_0x34 = m_direction;
     param.field_0x4C = m_params.moveSpeed;
-    param.field_0x50 = 5.0f;
+    param.m_damage = 5.0f;
 }
 
 void Meteor::fn_8021CA58(AttackCallbackParam &param) {}
@@ -275,7 +275,7 @@ void Meteor::fn_8021CA58(AttackCallbackParam &param) {}
 void Meteor::OnAttack(AttackCallbackParam &param) {
     param.field_0x54 = 1;
     if (m_state != 2) {
-        m_health -= param.field_0x50;
+        m_health -= param.m_damage;
         if (m_health < 0.0f || fn_8000A950(m_health)) {
             param.field_0x54 = 3;
 

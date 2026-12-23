@@ -178,7 +178,7 @@ void SetMagmaGuard::OnAttack(AttackCallbackParam &param) {
         }
 
         param.field_0x54 = 1;
-        m_health -= param.field_0x50;
+        m_health -= param.m_damage;
         if (m_health <= 0.0f) {
             m_state = 2;
             m_flags.Set(3);

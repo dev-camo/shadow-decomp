@@ -165,7 +165,7 @@ void AttackImpl::ClearCallback() {
 }
 
 void AttackImpl::OnHitBefore(AttackCallbackParam &param) {
-    param.field_0x50 = m_power;
+    param.m_damage = m_power;
     param.field_0x34 = (param.field_0x18 - m_player->m_position).Normalized();
 }
 

@@ -186,7 +186,7 @@ void CityGadget::OnAttack(AttackCallbackParam &param) {
 
         if (attack.get() != 0 && (m_type->attackMask & attack->field_0x40)) {
             param.field_0x54 = 1;
-            m_health -= param.field_0x50;
+            m_health -= param.m_damage;
             param.field_0x40 = param.field_0x24;
             if (m_health < 0.0f || fn_8000A950(m_health)) {
                 param.field_0x54 = 3;

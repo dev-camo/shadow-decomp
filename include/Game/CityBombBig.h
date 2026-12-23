@@ -18,12 +18,12 @@
  * CITYBOMBBIG.BIN model, with sound 0x714A started by the constructor (PlayLoopAt). Reading the
  * owner puts it in state 1 with a health of 10. Command 0x1A puts it in state 0 unless it is in
  * state 2, and command 0x1B puts it back in state 1 from state 0. Only in state 1 do attacks
- * subtract their field_0x50 from the health; the attack after which the health is below 0, or 0
- * as fn_8000A950 judges it, sets bit 0 of m_stateFlags. An update in state 1 that finds the bit
- * set enters state 2, and from then on each update subtracts its time step from m_countdown (1
- * after ReadOwner). When m_countdown is below 0, or 0 as fn_8000A950 judges it, the gadget
- * requests a CommonBomb at its position (fn_801DD0BC) and finishes (see UpdateBody). Behaviour,
- * method, member and constant names are inferred. */
+ * subtract their damage from the health; the attack after which the health is below 0, or 0 as
+ * fn_8000A950 judges it, sets bit 0 of m_stateFlags. An update in state 1 that finds the bit set
+ * enters state 2, and from then on each update subtracts its time step from m_countdown (1 after
+ * ReadOwner). When m_countdown is below 0, or 0 as fn_8000A950 judges it, the gadget requests a
+ * CommonBomb at its position (fn_801DD0BC) and finishes (see UpdateBody). Behaviour, method, member
+ * and constant names are inferred. */
 class CityBombBig : public Gadget {
   public:
     /* m_state values (names inferred: attacks only count in STATE_ARMED). */
@@ -66,11 +66,11 @@ class CityBombBig : public Gadget {
     /* The character info's command handler: command 0x1A enters state 0 unless the state is 2,
      * command 0x1B enters state 1 only from state 0. Every command is marked as received. */
     void OnCommand(CharCommand &command);
-    /* The callback that the constructor passes to the attack object's fn_80096B64. Stores 5 in
-     * the parameter's field_0x54; in state 1 it stores 1 there instead, subtracts the parameter's
-     * field_0x50 from the health and copies its field_0x24 to its field_0x40. When the health is
-     * then below 0, or 0 as fn_8000A950 judges it, it stores 3 and, unless bit 0 of m_stateFlags
-     * is already set, passes the character info that fn_8015D570 returns for the parameter to
+    /* The callback that the constructor passes to the attack object's fn_80096B64. Stores 5 in the
+     * parameter's field_0x54; in state 1 it stores 1 there instead, subtracts the parameter's
+     * m_damage from the health and copies its field_0x24 to its field_0x40. When the health is then
+     * below 0, or 0 as fn_8000A950 judges it, it stores 3 and, unless bit 0 of m_stateFlags is
+     * already set, passes the character info that fn_8015D570 returns for the parameter to
      * fn_8020642C with 0x36 when it is not null, and sets the bit. */
     void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
 

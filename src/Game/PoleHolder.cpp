@@ -1,6 +1,6 @@
 /* PoleHolder (class name from RTTI; the gadget's descriptor is "STONE_POLE"): a stone pole with
  * five stones that falls when the character nearest to it (in three dimensions) comes into its
- * range, or when an attack whose strength has a magnitude of at least 0.0001 hits it (behaviour
+ * range, or when an attack whose damage has a magnitude of at least 0.0001 hits it (behaviour
  * inferred). The pole is a StonePoleFlat, StonePoleSlope or StonePoleAir (StonePole), and its
  * stones are FallingStoneSoft or FallingStoneHard (FallingStone); all class names come from RTTI.
  * File name inferred from the gadget class. Method names marked "(name inferred)" in the header
@@ -210,7 +210,7 @@ void FallingStoneHard::SetPushDirection(AttackCallbackParam &param) {
 
     param.field_0x34 = RotateY(param.field_0x34, m_pole->m_charInfo->m_rotation.y);
     param.field_0x34.Normalize();
-    param.field_0x50 = 1.0f;
+    param.m_damage = 1.0f;
 }
 
 void FallingStoneHard::OnHit(AttackCallbackParam &param) {
@@ -223,11 +223,11 @@ void FallingStoneHard::OnHit(AttackCallbackParam &param) {
 void FallingStoneHard::OnAttack(AttackCallbackParam &param) {
     param.field_0x54 = 1;
 
-    if (m_pole->m_state == 0 && !fn_8000B044(param.field_0x50)) {
+    if (m_pole->m_state == 0 && !fn_8000B044(param.m_damage)) {
         m_pole->Fall();
     }
 
-    m_health -= param.field_0x50;
+    m_health -= param.m_damage;
 
     if (m_health < 0.0001f) {
         param.field_0x54 = 3;
@@ -282,7 +282,7 @@ void FallingStoneSoft::Break() {
 void FallingStoneSoft::OnAttack(AttackCallbackParam &param) {
     param.field_0x54 = 1;
 
-    if (m_pole->m_state == 0 && !fn_8000B044(param.field_0x50)) {
+    if (m_pole->m_state == 0 && !fn_8000B044(param.m_damage)) {
         m_pole->Fall();
     }
 }
@@ -568,7 +568,7 @@ void StonePole::CreateCollision() {
 void StonePole::OnAttack(AttackCallbackParam &param) {
     param.field_0x54 = 1;
 
-    if (m_state == 0 && !fn_8000B044(param.field_0x50)) {
+    if (m_state == 0 && !fn_8000B044(param.m_damage)) {
         Fall();
     }
 }

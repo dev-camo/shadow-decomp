@@ -136,7 +136,7 @@ void SetRailSwitch::OnAttack(AttackCallbackParam &param) {
             return;
         }
 
-        if (param.field_0x50 < 0.9f) {
+        if (param.m_damage < 0.9f) {
             param.field_0x54 = 5;
             m_hitDelay = 1.0f;
             return;

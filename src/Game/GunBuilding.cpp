@@ -1,6 +1,6 @@
 /* GunBuilding (class name from RTTI; the gadget's descriptor is "GUN_BUILDING"): a building with a
- * probe and a target at (60, 55, 0) in its own frame. Each hit subtracts the attack parameter's
- * field_0x50 from a health of 10, at most once every 0.05. When the health runs out, the building
+ * probe and a target at (60, 55, 0) in its own frame. Each hit subtracts the attack's damage from
+ * a health of 10, at most once every 0.05. When the health runs out, the building
  * breaks: it shows a break effect, switches its model to entry 1, creates an object of kind 8 and
  * removes its probe.
  * The state of its tag in UnkManager_800CB69C is 1 while it stands and 0 once it is broken
@@ -125,7 +125,7 @@ void GunBuilding::OnAttack(AttackCallbackParam &param) {
         return;
     }
 
-    m_health -= param.field_0x50;
+    m_health -= param.m_damage;
     m_hitDelay = 0.05f;
     if (m_health <= 0.0f) {
         param.field_0x54 = 3;

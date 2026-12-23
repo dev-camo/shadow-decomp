@@ -150,12 +150,11 @@ bool EggMecaCtrlUnit_AttackCallback::Update(float arg) {
 
 /* While the variables' field_0x19 is set the hit is refused (result 5). Otherwise the hit is
  * accepted (result 1): a damage effect unit and effect 0x225 at the hit position are created, the
- * health in field_0x24 drops by the attack's damage (field_0x50) but not below 0, field_0x1FC
- * gains the damage, and the damage times m_params.field_0x20 is added to the first entry of the
- * manager's field_0x70C. The requested mode (field_0x14) becomes 0x10 when the health is used up,
- * 0xF when it falls below half of field_0x8, and 4 when the attack object of field_0x0 has bit 3
- * of field_0x40 (behaviour from the body; meanings inferred). That attack object is not checked
- * for null. */
+ * health in field_0x24 drops by the attack's damage but not below 0, field_0x1FC gains the damage,
+ * and the damage times m_params.field_0x20 is added to the first entry of the manager's
+ * field_0x70C. The requested mode (field_0x14) becomes 0x10 when the health is used up, 0xF when it
+ * falls below half of field_0x8, and 4 when the attack object of field_0x0 has bit 3 of field_0x40
+ * (behaviour from the body; meanings inferred). That attack object is not checked for null. */
 void EggMecaCtrlUnit_AttackCallback::fn_802A6388(AttackCallbackParam &param) {
     if (m_eggMecaParam->field_0x19) {
         param.field_0x54 = 5;
@@ -168,14 +167,14 @@ void EggMecaCtrlUnit_AttackCallback::fn_802A6388(AttackCallbackParam &param) {
     fn_801A1F54(&param.field_0x18, &effectVector, 0x225);
 
     float previousHealth = m_eggMecaParam->field_0x24;
-    m_eggMecaParam->field_0x24 = previousHealth - param.field_0x50;
+    m_eggMecaParam->field_0x24 = previousHealth - param.m_damage;
     if (m_eggMecaParam->field_0x24 < 0.0f) {
         m_eggMecaParam->field_0x24 = 0.0f;
     }
     float health = m_eggMecaParam->field_0x24;
-    m_eggMecaParam->field_0x1FC += param.field_0x50;
+    m_eggMecaParam->field_0x1FC += param.m_damage;
     fn_8016F0CC(&UnkManager_80079808::Instance()->field_0x70C, 0,
-                (float)m_eggMecaParam->m_params.field_0x20 * param.field_0x50);
+                (float)m_eggMecaParam->m_params.field_0x20 * param.m_damage);
 
     boost::shared_ptr<CharaColliAttack> attack = param.field_0x0.lock();
     if (health <= 0.0f) {
@@ -196,7 +195,7 @@ void EggMecaCtrlUnit_AttackCallback::fn_802A6388(AttackCallbackParam &param) {
 /* Copies the attack's field_0x24 to field_0x34 and sets its damage to 1. */
 void EggMecaCtrlUnit_AttackCallback::fn_802A634C(AttackCallbackParam &param) {
     param.field_0x34 = param.field_0x24;
-    param.field_0x50 = 1.0f;
+    param.m_damage = 1.0f;
 }
 
 EggMecaCtrlUnit_Move::EggMecaCtrlUnit_Move(EggMecaVarParam *param)
@@ -798,7 +797,7 @@ bool EggMecaCtrlUnit_IronBall::Update(float arg) {
 
 void EggMecaCtrlUnit_IronBall::fn_802A35DC(AttackCallbackParam &param) {
     param.field_0x34 = param.field_0x24;
-    param.field_0x50 = param.field_0x0.lock()->field_0x34;
+    param.m_damage = param.field_0x0.lock()->field_0x34;
 }
 
 void EggMecaCtrlUnit_IronBall::fn_802A35D8(AttackCallbackParam &param) {}
@@ -1069,7 +1068,7 @@ bool EggMecaCtrlUnit_Laser::Update(float arg) {
 }
 
 void EggMecaCtrlUnit_Laser::fn_802A2114(AttackCallbackParam &param) {
-    param.field_0x50 = param.field_0x0.lock()->field_0x34;
+    param.m_damage = param.field_0x0.lock()->field_0x34;
 }
 
 void EggMecaCtrlUnit_Laser::fn_802A2110(AttackCallbackParam &param) {}
@@ -1181,7 +1180,7 @@ void EggMecaCtrlUnit_Bomb::fn_802A13E4() {
 
 void EggMecaCtrlUnit_Bomb::fn_802A1380(AttackCallbackParam &param) {
     param.field_0x34 = -param.field_0x24;
-    param.field_0x50 = param.field_0x0.lock()->field_0x34;
+    param.m_damage = param.field_0x0.lock()->field_0x34;
 }
 
 void EggMecaCtrlUnit_Bomb::fn_802A137C(AttackCallbackParam &param) {}

@@ -437,7 +437,7 @@ void EnemyStatusCommon::fn_801A8020(AttackCallbackParam *param) {
     boost::shared_ptr<CharInfo> attacker = param->field_0x0.lock()->m_owner.lock();
 
     float before = field_0x7C;
-    if (!field_0x76 && fn_801A8388(param->field_0x50)) {
+    if (!field_0x76 && fn_801A8388(param->m_damage)) {
         field_0x76 = 1;
         if (attacker) {
             fn_801A85B4(attacker);

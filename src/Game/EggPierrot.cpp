@@ -394,7 +394,7 @@ void PierrotBall::fn_8028AF14(AttackCallbackParam &param) {
     field_0x58.Set(0);
     param.field_0x54 = 1;
     field_0x38 += 0.5f;
-    if ((field_0x28 -= param.field_0x50) < 0.0f) {
+    if ((field_0x28 -= param.m_damage) < 0.0f) {
         field_0x58.Set(1);
         field_0x28 = 0.0f;
     }

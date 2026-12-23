@@ -65,7 +65,7 @@ class Bomb : public PartsBase {
     void fn_8031DB8C(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* The attack object's first callback (see Explode): stores the normalised direction from the
      * diablon's position to param's field_0x18 in field_0x34 (the zero vector when that
-     * difference is too short to normalise), and 1 in field_0x4C and field_0x50. */
+     * difference is too short to normalise), and 1 in field_0x4C and m_damage. */
     void fn_8031DB90(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* When the probe pointer is not null, moves the probe to m_position and passes m_radius to its
      * SetSize (with -2, 0 and 0). */

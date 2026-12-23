@@ -77,7 +77,7 @@ void BlackBull0412ModeCtrlUnit_ATK_CHARGE::fn_80233574(AttackCallbackParam &para
     boost::weak_ptr<CharaColliAttack> attackWeak = param.field_0x0;
     param.field_0x34 = param.field_0x18 - m_blackBull0412Param->m_charInfo->m_position;
     /* Locked without a test, as in the original: the attack calls this while it exists. */
-    param.field_0x50 = attackWeak.lock()->field_0x34;
+    param.m_damage = attackWeak.lock()->field_0x34;
     AudioManager::Instance()->Play(0x7B41, &m_blackBull0412Param->field_0x150, 0,
                                    SE_OPTION_POSITION);
 }

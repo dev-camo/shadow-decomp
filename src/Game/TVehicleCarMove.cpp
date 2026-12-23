@@ -1374,7 +1374,7 @@ int TVehicleCarMove::fn_801BB698() const {
 
 void TVehicleCarMove::fn_801BB5F4(AttackCallbackParam &param) {
     if (m_bodies[0].field_0x40 == 0) {
-        m_car->fn_801B6510(-param.field_0x50);
+        m_car->fn_801B6510(-param.m_damage);
         if (m_car->fn_801B64F8() > 0.0f) {
             param.field_0x54 = 1;
             AudioManager::Instance()->Play(0x202F, 0, 0);
@@ -1399,7 +1399,7 @@ void TVehicleCarMove::fn_801BB554(AttackCallbackParam &param) {
         }
     }
     field_0x23C.field_0x18 = fn_801BB698();
-    param.field_0x50 = field_0x23C.field_0x18;
+    param.m_damage = field_0x23C.field_0x18;
 }
 
 void TVehicleCarMove::fn_801BB4B8(AttackCallbackParam &param) {

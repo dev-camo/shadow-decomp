@@ -364,7 +364,7 @@ void BAGunShip::OnAttack(AttackCallbackParam &param) {
                 return;
             }
 
-            m_health -= param.field_0x50;
+            m_health -= param.m_damage;
             m_hitTimer = 0.5f;
 
             if (m_health > 0.0f) {

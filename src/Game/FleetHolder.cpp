@@ -473,7 +473,7 @@ void EggCannon::fn_800CE6BC() {
 
 void EggCannon::DamageCallback(SonicteamUSA::System::CharaColli::AttackCallbackParam &param) {
     EggFleetData *data = dynamic_cast<EggFleetData *>(m_fleet->field_0x8->m_adapterState);
-    data->m_cannonHealth[m_index] -= param.field_0x50;
+    data->m_cannonHealth[m_index] -= param.m_damage;
     param.field_0x54 = 1;
     if (data->m_cannonHealth[m_index] < 0.0001f) {
         if (!m_fleet->fn_800CC39C(m_index)) {
@@ -718,7 +718,7 @@ bool EggFleet::fn_800CCBBC() {
 
 void EggFleet::fn_800CCB48(SonicteamUSA::System::CharaColli::AttackCallbackParam &param) {
     param.field_0x54 = 1;
-    DamageCallback(param.field_0x50, fn_8015D570(&param));
+    DamageCallback(param.m_damage, fn_8015D570(&param));
     if (field_0x38.Test(1)) {
         param.field_0x54 = 3;
     }

@@ -69,8 +69,8 @@ class PowerDeviceNaked : public Gadget {
     /* Enters state 0 (the core is intact and can be attacked) or state 1 (the core is broken)
      * (name inferred). */
     void EnterState(int state);
-    /* The core attack object's callback (behaviour inferred): an accepted attack takes the
-     * attack's value at 0x50 from the core's health. */
+    /* The core attack object's callback (behaviour inferred): an accepted attack takes the attack's
+     * damage from the core's health. */
     void OnAttack(AttackCallbackParam &param);
 
     static const char *s_name;
@@ -398,7 +398,7 @@ void PowerDeviceNaked::OnAttack(AttackCallbackParam &param) {
             PowerDeviceNakedSetState *state =
                 dynamic_cast<PowerDeviceNakedSetState *>(m_owner->m_adapterState);
 
-            state->m_health -= param.field_0x50;
+            state->m_health -= param.m_damage;
             param.field_0x54 = 1;
 
             if (state->m_health < 0.0001f) {
@@ -412,7 +412,7 @@ void PowerDeviceNaked::OnAttack(AttackCallbackParam &param) {
                     fn_8020642C(attacker, 0x42);
                 }
             } else {
-                if (GetDamageLevel(state->m_health + param.field_0x50) !=
+                if (GetDamageLevel(state->m_health + param.m_damage) !=
                     GetDamageLevel(state->m_health)) {
                     m_flags.Set(2);
                 }

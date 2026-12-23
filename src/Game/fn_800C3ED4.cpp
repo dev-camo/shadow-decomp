@@ -471,7 +471,7 @@ void UnkWorld_80021B08::fn_800C6664(CharaColliBase *probe, CharaColliBase *targe
         if (attacker->field_0x54 && defender->field_0x55 &&
             !attacker->HasHit(targetColli->GetAttack()) && !attacker->field_0x10.IsEmpty() &&
             !defender->field_0x1C.IsEmpty() && attacker->field_0x38 > defender->field_0x3C) {
-            param.field_0x50 = attacker->field_0x34;
+            param.m_damage = attacker->field_0x34;
             param.field_0x0 = probeAttack;
             param.field_0x8 = targetAttack;
             param.field_0x10 = node->field_0x8;
@@ -497,7 +497,7 @@ void UnkWorld_80021B08::fn_800C6664(CharaColliBase *probe, CharaColliBase *targe
         if (attacker->field_0x55 && defender->field_0x54 &&
             !defender->HasHit(probeColli->GetAttack()) && !defender->field_0x10.IsEmpty() &&
             !attacker->field_0x1C.IsEmpty() && attacker->field_0x3C < defender->field_0x38) {
-            param.field_0x50 = defender->field_0x34;
+            param.m_damage = defender->field_0x34;
             param.field_0x0 = targetAttack;
             param.field_0x8 = probeAttack;
             param.field_0x10 = node->field_0x8;
@@ -547,7 +547,7 @@ void UnkWorld_80021B08::fn_800C6220(boost::weak_ptr<CharaColliAttack> attack,
         if (attacker->field_0x54 && defender->field_0x55 && !attacker->HasHit(colli->GetAttack()) &&
             !attacker->field_0x10.IsEmpty() && !defender->field_0x1C.IsEmpty() &&
             attacker->field_0x38 > defender->field_0x3C) {
-            param.field_0x50 = attacker->field_0x34;
+            param.m_damage = attacker->field_0x34;
             param.field_0x0 = attack;
             param.field_0x8 = defending;
             param.field_0x14 = node->field_0xC;
@@ -567,7 +567,7 @@ void UnkWorld_80021B08::fn_800C6220(boost::weak_ptr<CharaColliAttack> attack,
         if (attacker->field_0x55 && defender->field_0x54 && !defender->HasHit(attack) &&
             !defender->field_0x10.IsEmpty() && !attacker->field_0x1C.IsEmpty() &&
             attacker->field_0x3C < defender->field_0x38) {
-            param.field_0x50 = defender->field_0x34;
+            param.m_damage = defender->field_0x34;
             param.field_0x0 = defending;
             param.field_0x8 = attack;
             param.field_0x10 = node->field_0xC;

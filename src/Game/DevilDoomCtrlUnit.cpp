@@ -195,14 +195,14 @@ void DevilDoomCtrlUnit_AttackCallbackEye::fn_8023357C(AttackCallbackParam &param
     AudioManager::Instance()->Play(0x8142, &param.field_0x18, 0, SE_OPTION_POSITION);
 
     float previousHealth = m_devilDoomParam->field_0x24;
-    m_devilDoomParam->field_0x24 = previousHealth - param.field_0x50;
+    m_devilDoomParam->field_0x24 = previousHealth - param.m_damage;
     if (m_devilDoomParam->field_0x24 < 0.0f) {
         m_devilDoomParam->field_0x24 = 0.0f;
     }
     float health = m_devilDoomParam->field_0x24;
     UnkManager_80079808 *manager = UnkManager_80079808::Instance();
     fn_8016F0CC(&manager->field_0x70C, 0,
-                (float)m_devilDoomParam->m_params.field_0x8 * param.field_0x50);
+                (float)m_devilDoomParam->m_params.field_0x8 * param.m_damage);
 
     if (health <= 0.0f) {
         m_devilDoomParam->field_0x14 = 0xE;
@@ -670,7 +670,7 @@ void DevilDoomCtrlUnit_FireBreath::fn_80233574(AttackCallbackParam &param) {
     boost::shared_ptr<CharaColliAttack> attack = attackWeak.lock();
     param.field_0x34 = param.field_0x18 - m_devilDoomParam->m_charInfo->m_position;
     /* Locked without a test, as in the original: the attack calls this while it exists. */
-    param.field_0x50 = attackWeak.lock()->field_0x34;
+    param.m_damage = attackWeak.lock()->field_0x34;
 }
 
 DevilDoomCtrlUnit_WingControl::DevilDoomCtrlUnit_WingControl(DevilDoomVarParam *param)
@@ -944,7 +944,7 @@ void DevilDoomCtrlUnit_WingControl::fn_8023357C(AttackCallbackParam &param) {
             effect->SetTimeScaleSource(&lbl_8057D6A0.field_0xC.field_0x18);
         }
 
-        field_0x1C[side] -= param.field_0x50;
+        field_0x1C[side] -= param.m_damage;
         if (field_0x1C[side] < 0.0f) {
             field_0x1C[side] = 0.0f;
             stMtnPrepareBlendWithTarget(m_motions[side], ST_MTN_BLEND_TYPE_TRANS, -1, -1);

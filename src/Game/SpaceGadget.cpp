@@ -132,7 +132,7 @@ void SpaceGadget::OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam
     param.field_0x54 = 1;
 
     if (m_state != 1) {
-        m_health -= param.field_0x50;
+        m_health -= param.m_damage;
 
         if (m_health < 0.0f || fn_8000A950(m_health)) {
             param.field_0x54 = 3;

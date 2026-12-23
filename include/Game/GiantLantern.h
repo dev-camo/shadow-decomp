@@ -42,9 +42,8 @@ class GiantLantern : public Gadget {
      * which fn_8015D4E4 is true and whose flag word has bit 0x400 lights the lantern while it is
      * unlit and is answered with 1; every other attack is answered with 5. */
     void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
-    /* The first callback passed to fn_80054DD0: stores the normalised direction from the
-     * character info's position to param's field_0x18 in field_0x34, 10 in field_0x4C and 1 in
-     * field_0x50. */
+    /* The first callback passed to fn_80054DD0: stores the normalised direction from the character
+     * info's position to param's field_0x18 in field_0x34, 10 in field_0x4C and 1 in m_damage. */
     void fn_8023684C(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* The second callback passed to fn_80054DD0; it does nothing. */
     void fn_80236848(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);

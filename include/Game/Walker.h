@@ -95,7 +95,7 @@ class Walker : public TVehicleBase {
      * records the attack in field_0x10C, and returns if param.field_0x30 is set, also when it was
      * set before the call and the attack is new. With an expired reference the list and that
      * early return are skipped. Then param.field_0x30 is set when the state is not 2 or when the
-     * hit (param.field_0x18) is not below m_position; otherwise the damage (param.field_0x50) is
+     * hit (param.field_0x18) is not below m_position; otherwise the damage (param.m_damage) is
      * set to 4, param.field_0x4C to the speed (field_0x18's length) and param.field_0x34 to
      * (0, -1, 0). */
     void fn_801AD700(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);

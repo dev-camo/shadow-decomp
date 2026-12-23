@@ -322,14 +322,14 @@ void BreakableOrnament::OnAttack(AttackCallbackParam &param) {
                 return;
             }
 
-            m_health -= param.field_0x50;
+            m_health -= param.m_damage;
             if (m_health <= 0.0f) {
                 param.field_0x54 = 3;
                 m_state = 2;
                 if (boost::shared_ptr<CharInfo> attacker = attack->m_owner.lock()) {
                     fn_8020642C(attacker, 0x23);
                 }
-            } else if (param.field_0x50 > 0.9f) {
+            } else if (param.m_damage > 0.9f) {
                 param.field_0x54 = 1;
                 if (m_model.get() != 0) {
                     m_model->fn_8016268C(0.25f);

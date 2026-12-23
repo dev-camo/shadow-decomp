@@ -119,13 +119,13 @@ class SetEggBalloon : public PathObject {
      * m_fireTime. Other commands and kinds are ignored. */
     virtual void OnCommand(CharCommand &command);
 
-    /* The attack object's callback (name inferred). It first sets the result (param's word at
-     * 0x54) to 5. When m_hitTimer is above 0, or the attack object no longer exists, or none of
-     * the bits 0x3D0 of its word at 0x40 is set, nothing else happens. Otherwise it subtracts the
-     * parameter's float at 0x50 from m_health and sets m_hitTimer to 0.5; while m_health stays
-     * above 0 the result becomes 1 and it plays the sound 0x754F (FLAG_HIT_SOUND set, which it
-     * clears) or 0x754E (FLAG_HIT_SOUND clear, which it sets) at the character info's position;
-     * otherwise the result becomes 3. */
+    /* The attack object's callback (name inferred). It first sets the result (param's word at 0x54)
+     * to 5. When m_hitTimer is above 0, or the attack object no longer exists, or none of the bits
+     * 0x3D0 of its word at 0x40 is set, nothing else happens. Otherwise it subtracts the
+     * parameter's m_damage from m_health and sets m_hitTimer to 0.5; while m_health stays above 0
+     * the result becomes 1 and it plays the sound 0x754F (FLAG_HIT_SOUND set, which it clears) or
+     * 0x754E (FLAG_HIT_SOUND clear, which it sets) at the character info's position; otherwise the
+     * result becomes 3. */
     void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* For the shot frames 3-5 (FLAG_FIRE_3TO5) or else 0-2 (FLAG_FIRE_0TO2), passes the position
      * of each frame whose pointer is not null and (0, 0, 1) transformed by the frame's matrix

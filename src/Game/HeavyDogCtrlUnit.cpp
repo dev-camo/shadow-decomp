@@ -176,7 +176,7 @@ HeavyDogCtrlUnit_AttackCallback::HeavyDogCtrlUnit_AttackCallback(HeavyDogVarPara
 void HeavyDogCtrlUnit_AttackCallbackBody::fn_80233574(AttackCallbackParam &param) {
     boost::shared_ptr<CharInfo> owner = param.field_0x0.lock()->m_owner.lock();
     param.field_0x34 = param.field_0x18 - owner->m_position;
-    param.field_0x50 = param.field_0x0.lock()->field_0x34;
+    param.m_damage = param.field_0x0.lock()->field_0x34;
 }
 
 void HeavyDogCtrlUnit_AttackCallbackBody::fn_8023357C(AttackCallbackParam &param) {
@@ -190,10 +190,10 @@ void HeavyDogCtrlUnit_AttackCallbackBody::fn_8023357C(AttackCallbackParam &param
 void HeavyDogCtrlUnit_AttackCallbackCanopy::fn_80233574(AttackCallbackParam &param) {
     boost::shared_ptr<CharInfo> owner = param.field_0x0.lock()->m_owner.lock();
     param.field_0x34 = param.field_0x18 - owner->m_position;
-    param.field_0x50 = param.field_0x0.lock()->field_0x34;
+    param.m_damage = param.field_0x0.lock()->field_0x34;
 }
 
-/* Hit callback of the canopy. The boss's health (field_0x24) loses the hit's strength. While
+/* Hit callback of the canopy. The boss's health (field_0x24) loses the hit's damage. While
  * more than one launcher is left, the selected launcher's health (field_0xE8) loses it too; when
  * that runs out, a launcher is destroyed (the next intact one when the last launcher is
  * selected, otherwise the selected one, whose selection then moves on) and field_0xE8 gets
@@ -208,17 +208,17 @@ void HeavyDogCtrlUnit_AttackCallbackCanopy::fn_8023357C(AttackCallbackParam &par
     m_heavyDogParam->field_0x117 = 1;
     m_heavyDogParam->AddCtrlUnit(new BossCtrlUnit_DamageEff(m_heavyDogParam));
     fn_8016F0CC(&UnkManager_80079808::Instance()->field_0x70C, 1,
-                (float)m_heavyDogParam->m_params.field_0x28 * param.field_0x50);
+                (float)m_heavyDogParam->m_params.field_0x28 * param.m_damage);
 
     float before = m_heavyDogParam->field_0x24;
-    m_heavyDogParam->field_0x24 -= param.field_0x50;
+    m_heavyDogParam->field_0x24 -= param.m_damage;
     if (m_heavyDogParam->field_0x24 < 0.0f) {
         m_heavyDogParam->field_0x24 = 0.0f;
     }
     float after = m_heavyDogParam->field_0x24;
 
     if (m_heavyDogParam->field_0x140 > 1) {
-        m_heavyDogParam->field_0xE8 -= param.field_0x50;
+        m_heavyDogParam->field_0xE8 -= param.m_damage;
         if (m_heavyDogParam->field_0xE8 < 0.0f) {
             if (m_heavyDogParam->field_0x138 == m_heavyDogParam->field_0x13C - 1) {
                 int next = m_heavyDogParam->field_0x138;
@@ -462,7 +462,7 @@ bool HeavyDogCtrlUnit_RocketLauncher::Update(float arg) {
 }
 
 /* Hit callback of the launcher's probe. The variables' field_0x24 (the boss's health) and the
- * launcher's own health (field_0xE8) both lose the hit's strength. A launcher whose health runs
+ * launcher's own health (field_0xE8) both lose the hit's damage. A launcher whose health runs
  * out is destroyed (field_0x1 of its entry) and field_0xE8 gets m_params.field_0x48 back; when it
  * was the selected launcher, the selection moves on to the next launcher that is still present
  * and not destroyed. Once the boss's health has fallen from above half to half or less of
@@ -475,17 +475,17 @@ void HeavyDogCtrlUnit_RocketLauncher::fn_8023357C(AttackCallbackParam &param) {
     param.field_0x54 = 1;
     m_heavyDogParam->field_0x117 = 1;
     fn_8016F0CC(&UnkManager_80079808::Instance()->field_0x70C, 1,
-                (float)m_heavyDogParam->m_params.field_0x2C * param.field_0x50);
+                (float)m_heavyDogParam->m_params.field_0x2C * param.m_damage);
     m_heavyDogParam->AddCtrlUnit(new BossCtrlUnit_DamageEff(m_heavyDogParam));
 
     float before = m_heavyDogParam->field_0x24;
-    m_heavyDogParam->field_0x24 -= param.field_0x50;
+    m_heavyDogParam->field_0x24 -= param.m_damage;
     if (m_heavyDogParam->field_0x24 < 0.0f) {
         m_heavyDogParam->field_0x24 = 0.0f;
     }
     float after = m_heavyDogParam->field_0x24;
 
-    m_heavyDogParam->field_0xE8 -= param.field_0x50;
+    m_heavyDogParam->field_0xE8 -= param.m_damage;
     if (m_heavyDogParam->field_0xE8 < 0.0f) {
         //! @bug A launcher whose target could not be created keeps this callback with m_index -1
         //! (see the constructor), and the original then writes before field_0x144. Builds without
@@ -828,7 +828,7 @@ void HeavyDogCtrlUnit_Barrier::fn_80233574(AttackCallbackParam &param) {
     boost::weak_ptr<CharaColliAttack> attackWeak = param.field_0x0;
     param.field_0x34 = param.field_0x18 - m_position;
     /* Locked without a test, as in the original: the attack calls this while it exists. */
-    param.field_0x50 = attackWeak.lock()->field_0x34;
+    param.m_damage = attackWeak.lock()->field_0x34;
 }
 
 HeavyDogCtrlUnit_CheckLauncherNum::HeavyDogCtrlUnit_CheckLauncherNum(HeavyDogVarParam *param,

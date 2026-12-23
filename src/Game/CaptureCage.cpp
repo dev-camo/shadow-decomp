@@ -187,7 +187,7 @@ void CaptureCage::OnAttack(AttackCallbackParam &param) {
                 return;
             }
 
-            m_health -= param.field_0x50;
+            m_health -= param.m_damage;
 
             if (m_health <= 0.0f) {
                 param.field_0x54 = 3;

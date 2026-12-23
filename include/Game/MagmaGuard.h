@@ -15,7 +15,7 @@ namespace MagmaGuard {
 
 /* MagmaGuard::SetMagmaGuard (class name from RTTI; the gadget's descriptor is "MAGMA GUARD"): a
  * gadget, in the namespace MagmaGuard, that shows the MAGMAGUARD.BIN model with a second object
- * (fn_802B4254) above it. An attack subtracts its value from a health of 12; when the health
+ * (fn_802B4254) above it. An attack subtracts its damage from a health of 12; when the health
  * falls to 10.8, 6 and 0 or below, the part target (m_target) is passed the selectors 1, 2 and 3
  * through PlayRefExternal (the last two after the previous selector through fn_80166E20). Once the
  * health is used up, the next update sets the state of the gadget's com id to 1 (fn_801690D0),
@@ -39,9 +39,9 @@ class SetMagmaGuard : public Gadget {
      * info's position (name inferred). */
     void UpdateModelMatrix();
     /* The model attack object's callback (name inferred). In state 1 and while m_recoveryTime is
-     * not positive, an attack whose attack object has one of the bits 0x3D1 set in its word at
-     * 0x40 subtracts the attack's value (the float at 0x50 of the parameter) from the health; the
-     * callback then reports 1, and 5 otherwise. */
+     * not positive, an attack whose attack object has one of the bits 0x3D1 set in its word at 0x40
+     * subtracts the attack's damage from the health; the callback then reports 1, and 5
+     * otherwise. */
     void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
 
     static const char *s_name;

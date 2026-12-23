@@ -117,7 +117,7 @@ class AirSaucer : public TVehicleBase {
      * (param.field_0x54) is 1, at param.field_0x18 against the vector at param.field_0x58 when
      * that is set. */
     void fn_801AF8E8(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
-    /* The first callback of m_attack: sets the damage (param.field_0x50) from the speed
+    /* The first callback of m_attack: sets the damage (param.m_damage) from the speed
      * (field_0x18's length / 100, at most 2), scaled by how directly the saucer moves against the
      * vector at param.field_0x58 when that is set, and rounded down. */
     void fn_801AF940(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);

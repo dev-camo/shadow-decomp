@@ -150,7 +150,7 @@ bool BlackDoomCtrlUnit_AttackCallback::Update(float arg) {
 void BlackDoomCtrlUnit_AttackCallback::fn_80233574(AttackCallbackParam &param) {
     boost::shared_ptr<CharInfo> owner = param.field_0x0.lock()->m_owner.lock();
     param.field_0x34 = param.field_0x18 - owner->m_position;
-    param.field_0x50 = param.field_0x0.lock()->field_0x34;
+    param.m_damage = param.field_0x0.lock()->field_0x34;
 }
 
 void BlackDoomCtrlUnit_AttackCallback::fn_8023357C(AttackCallbackParam &param) {
@@ -165,15 +165,15 @@ void BlackDoomCtrlUnit_AttackCallback::fn_8023357C(AttackCallbackParam &param) {
     fn_801A1F54(&param.field_0x18, &effectVector, 0x69);
 
     float previousHealth = m_blackDoomParam->field_0x24;
-    m_blackDoomParam->field_0x24 = previousHealth - param.field_0x50;
+    m_blackDoomParam->field_0x24 = previousHealth - param.m_damage;
     if (m_blackDoomParam->field_0x24 < 0.0f) {
         m_blackDoomParam->field_0x24 = 0.0f;
     }
     float health = m_blackDoomParam->field_0x24;
-    m_blackDoomParam->field_0x154 += param.field_0x50;
-    m_blackDoomParam->field_0x160 += param.field_0x50;
+    m_blackDoomParam->field_0x154 += param.m_damage;
+    m_blackDoomParam->field_0x160 += param.m_damage;
     fn_8016F0CC(&UnkManager_80079808::Instance()->field_0x70C, 0,
-                (float)m_blackDoomParam->m_params.field_0x1C * param.field_0x50);
+                (float)m_blackDoomParam->m_params.field_0x1C * param.m_damage);
 
     boost::shared_ptr<CharaColliAttack> attack = param.field_0x0.lock();
     if (health <= 0.0f) {
@@ -518,7 +518,7 @@ void BlackDoomCtrlUnit_Disk::fn_80233574(AttackCallbackParam &param) {
     boost::weak_ptr<CharaColliAttack> attackWeak = param.field_0x0;
     param.field_0x34 = param.field_0x18 - m_position;
     /* Locked without a test, as in the original: the attack calls this while it exists. */
-    param.field_0x50 = attackWeak.lock()->field_0x34;
+    param.m_damage = attackWeak.lock()->field_0x34;
 
     boost::shared_ptr<EffectElement> effect =
         Effect::PJS::EffectManagerPJS::Instance()
@@ -631,7 +631,7 @@ void BlackDoomCtrlUnit_Meteor::fn_80233574(AttackCallbackParam &param) {
     boost::weak_ptr<CharaColliAttack> attackWeak = param.field_0x0;
     param.field_0x34 = param.field_0x18 - m_position;
     /* Locked without a test, as in the original: the attack calls this while it exists. */
-    param.field_0x50 = attackWeak.lock()->field_0x34;
+    param.m_damage = attackWeak.lock()->field_0x34;
     m_hit = 1;
 }
 
@@ -758,7 +758,7 @@ void BlackDoomCtrlUnit_Boomerang::fn_80233574(AttackCallbackParam &param) {
     boost::weak_ptr<CharaColliAttack> attackWeak = param.field_0x0;
     param.field_0x34 = param.field_0x18 - m_position;
     /* Locked without a test, as in the original: the attack calls this while it exists. */
-    param.field_0x50 = attackWeak.lock()->field_0x34;
+    param.m_damage = attackWeak.lock()->field_0x34;
     field_0x40 = param.field_0x18;
 }
 

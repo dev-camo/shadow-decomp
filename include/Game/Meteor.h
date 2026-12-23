@@ -45,7 +45,7 @@ class Meteor : public Gadget {
     /* The callback of the meteor's attack object for an attack on it (name inferred). */
     void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* The two callbacks the meteor gives its attack object with fn_80054DD0; the first passes the
-     * meteor's direction, speed and a strength of 5 to the attacked object (behaviour inferred). */
+     * meteor's direction, speed and a damage of 5 to the attacked object (behaviour inferred). */
     void fn_8021CA5C(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     void fn_8021CA58(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
 
@@ -59,7 +59,7 @@ class Meteor : public Gadget {
     /* 0x70 */ s32 m_state;         /* 0 waiting, 1 moving, 2 breaking up (inferred) */
     /* 0x74 */ Vector3 m_direction; /* the unit direction of the movement (inferred) */
     /* 0x80 */ float m_timer;       /* counts the lifetime down while moving (inferred) */
-    /* 0x84 */ float m_health;      /* 1 at start; attacks subtract strength (inferred) */
+    /* 0x84 */ float m_health;      /* 1 at start; attacks subtract their damage (inferred) */
 };
 CHECK_SIZEOF(Meteor, 0x88);
 

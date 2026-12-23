@@ -82,7 +82,7 @@ class CityBombSmall : public Gadget {
     void OnCommand(CharCommand &command);
     /* The callback that the constructor passes to the attack object's fn_80096B64. Stores 5 in
      * the parameter's field_0x54; in STATE_WAITING it stores 1 there instead, subtracts the
-     * parameter's field_0x50 from the health and copies its field_0x24 to its field_0x40. When
+     * parameter's m_damage from the health and copies its field_0x24 to its field_0x40. When
      * the health is then below 0, or 0 as fn_8000A950 judges it, it stores 3 and, unless
      * FLAG_TRIGGERED is already set, passes the character info that fn_8015D570 returns for the
      * parameter to fn_8020642C with 0x37 when it is not null, and sets the flag. */

@@ -61,7 +61,7 @@ CHECK_SIZEOF(WeightParams, 0x24);
  * allocation passes a null command), and clears the caught flag either way.
  * Outside the pause, an attack whose attack object exists and has bit 1 of its word at 0x40 set
  * gets 5 in the parameter's word at 0x54 and leaves the health unchanged. Any other attack gets 1
- * there and subtracts its value from the health, which ReadOwner sets to 10. When the health is
+ * there and subtracts its damage from the health, which ReadOwner sets to 10. When the health is
  * then <= 0 (a NaN is not), the callback saves the current state, switches to STATE_PAUSED with
  * the timer at "intv damage(sec)" and refills the health. The following updates count the pause
  * down. When its timer runs out the saved state comes back, with its wait restarted only if it

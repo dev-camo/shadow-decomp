@@ -88,10 +88,9 @@ class Vine : public Gadget {
     void UpdateModelMatrix();
     /* The attack callback of the vine model: while the vine waits or attacks, an attack whose
      * attack object still locks and has none of the bits 0x3D1 set in its word at 0x40 is ignored
-     * (the callback reports 5); otherwise, including when the attack object has expired, its
-     * value (the parameter's float at 0x50) is taken from the health and the vine enters
-     * STATE_DIE when that is used up and STATE_DAMAGE otherwise (the callback reports 1). In the
-     * other states the callback reports 5. */
+     * (the callback reports 5); otherwise, including when the attack object has expired, its damage
+     * is taken from the health and the vine enters STATE_DIE when that is used up and STATE_DAMAGE
+     * otherwise (the callback reports 1). In the other states the callback reports 5. */
     void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* When the first model and the launch frame (m_launchFrame) both exist, creates a
      * Vine::FireBall through FireBall::Create at that frame, flying towards m_targetPosition at a

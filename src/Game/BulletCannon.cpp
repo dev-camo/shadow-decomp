@@ -130,7 +130,7 @@ Weapon::Bullet::BulletPosition Cannon::AdvanceMotion(const Weapon::Bullet::Bulle
 void Cannon::OnAttackCallback0(AttackCallbackParam &param) {
     param.field_0x34 = m_motion.velocity.Normalized();
     param.field_0x4C = m_motion.velocity.Length();
-    if (0.0f == param.field_0x50) {
+    if (0.0f == param.m_damage) {
         UnkResult_80051B58 *result = static_cast<UnkResult_80051B58 *>(param.field_0x58);
         result->field_0x34 = 1;
         param.field_0x30 = 1;

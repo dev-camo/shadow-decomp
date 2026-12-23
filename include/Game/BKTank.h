@@ -116,7 +116,7 @@ class SetBKTank : public PathObject {
      * none of the bits 0x3FA of its word at 0x40 is set, nothing else happens. When one of the
      * bits 0xA is set, it increments field_0x2C, and when that is then 3 or more it clears bit 0
      * of m_target's flags (the pointer is not tested) and returns with the result still 5.
-     * Otherwise it subtracts param's float at 0x50 from m_health, sets m_hitTimer to 0.05 and
+     * Otherwise it subtracts param's m_damage from m_health, sets m_hitTimer to 0.05 and
      * field_0x28 to 2, and creates an effect at param's field_0x18 and field_0x24 (fn_80168C48):
      * effect 3 (0x71) when m_health is now above 149.98999 (it also fetches the effect manager
      * and discards it), effect 4 (0x64) when it is above 50 and effect 6 (0x7F) otherwise,
@@ -131,7 +131,7 @@ class SetBKTank : public PathObject {
      * position, and a stop is requested only when the effect still exists. */
     void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* The first callback passed to fn_80054DD0: stores (0, 1, 0) in param's field_0x34 and 1 in
-     * field_0x4C and field_0x50. */
+     * field_0x4C and m_damage. */
     void fn_8031F908(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* The second callback passed to fn_80054DD0; it does nothing. */
     void fn_8031F904(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
@@ -157,7 +157,7 @@ class SetBKTank : public PathObject {
     /* 0x0C */ boost::shared_ptr<GadgetModelInfo> m_model;
     /* Nothing in this file sets it; Update passes it dt (fn_8016761C) when it is not null. */
     /* 0x14 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> field_0x14;
-    /* 0x1C */ float m_health; /* 350 at construction; OnAttack subtracts param's field_0x50 */
+    /* 0x1C */ float m_health; /* 350 at construction; OnAttack subtracts param's m_damage */
     /* 0.05 after an accepted hit; OnAttack ignores hits while it is above 0. */
     /* 0x20 */ float m_hitTimer;
     /* 0x24 */ float m_timer; /* 1.5 on entering STATE_COUNTDOWN */

@@ -768,19 +768,19 @@ void AirSaucer::fn_801AF940(AttackCallbackParam &param) {
     float damage = 0.0f;
     damage = speed / 100.0f;
     damage = Min(damage, kMaxDamage);
-    param.field_0x50 = damage;
+    param.m_damage = damage;
 
     /* The payload is the hit normal that fn_801B6348 passes. */
     const Vector3 *normal = static_cast<const Vector3 *>(param.field_0x58);
     if (normal != 0) {
         float facing = -Dot(field_0x18.Normalized(), *normal);
         if (facing <= 0.0f) {
-            param.field_0x50 = 0.0f;
+            param.m_damage = 0.0f;
         } else {
-            param.field_0x50 *= facing;
+            param.m_damage *= facing;
         }
     }
-    param.field_0x50 = std::floor(param.field_0x50);
+    param.m_damage = std::floor(param.m_damage);
 }
 
 /* Case 3, which fn_801AF750 stores when fn_801B64F8 returns 0 or less, changes nothing. The
@@ -833,7 +833,7 @@ void AirSaucer::fn_801AF7B8(float damage, const Vector3 *position, const Vector3
 }
 
 void AirSaucer::fn_801AF750(AttackCallbackParam &param) {
-    fn_801AFA1C(param.field_0x50, &param.field_0x18, &param.field_0x24);
+    fn_801AFA1C(param.m_damage, &param.field_0x18, &param.field_0x24);
     if (fn_801B64F8() <= 0.0f) {
         param.field_0x54 = 3;
     } else {

@@ -184,7 +184,7 @@ void TargetSwitch::OnAttack(AttackCallbackParam &param) {
             }
         }
 
-        m_hitpoints -= param.field_0x50;
+        m_hitpoints -= param.m_damage;
         if (m_hitpoints <= 0.0f) {
             param.field_0x54 = 3;
             m_state = STATE_DESTROYED;
