@@ -359,12 +359,12 @@ BkLarva::BkLarva(BkLarvaGenerator *generator, int index) : Task(generator), m_ge
     m_target = fn_801E7128(boost::weak_ptr<CharInfo>(m_charInfo), 0x20C80);
     m_target->SetFlags(1);
     if (fn_8020D1E8() & 4) {
-        m_missionTarget = fn_802B4254(2, 0);
+        m_missionTarget = fn_802B4254(MISSION_HERO, 0);
         if (m_missionTarget) {
             fn_802B4510(m_missionTarget.get(), 1);
         }
     }
-    field_0x44.fn_801A3CA4(0x10, 3, 0);
+    field_0x44.fn_801A3CA4(RESOURCE_BK_LARVA, 3, 0);
     MotionTransform *transform = fn_80415E70(BkLarvaGenerator::s_motions[m_motionIndex], 10);
     fn_80016390(&field_0x4C, &transform->matrix);
     fn_8018B3F0();
@@ -417,8 +417,8 @@ void BkLarva::fn_8018A6D0(CharCommand &command) {
         UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();
         unsigned int packId = resources->GetPackId(RESOURCE_BK_LARVA, 4);
         u32 motionId = resources->GetMotionId(RESOURCE_BK_LARVA, 5);
-        boost::shared_ptr<EnemyRender> model =
-            fn_802CDB08(0x10, Unk801A35ACDescriptor(s_vacuumModelParts, 1), packId, motionId);
+        boost::shared_ptr<EnemyRender> model = fn_802CDB08(
+            RESOURCE_BK_LARVA, Unk801A35ACDescriptor(s_vacuumModelParts, 1), packId, motionId);
         if (model) {
             model->fn_802CD68C(1, 30.0f);
             fn_8028CFC4(&vacuum, model, &m_charInfo->m_position, &m_charInfo->m_rotation, true);

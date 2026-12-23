@@ -209,7 +209,7 @@ Chao::Chao(ChaoHolder *holder, UnkGadgetOwner_800C9CD0 *owner)
                 m_state = 0;
             }
 
-            m_object2 = fn_802B4254(2, 0);
+            m_object2 = fn_802B4254(MISSION_HERO, 0);
             fn_802B4498(m_object2.get(), s_object2Value.value);
             fn_802B4510(m_object2.get(), 1);
         }
@@ -223,7 +223,7 @@ Chao::Chao(ChaoHolder *holder, UnkGadgetOwner_800C9CD0 *owner)
         }
     }
 
-    m_model = fn_8015F800(1, m_entry->file);
+    m_model = fn_8015F800(RESOURCE_STAGE_GADGET, m_entry->file);
     SetMotion(&m_entry->motions[m_state], false);
 
     m_probe = fn_800C7DEC(WorldSingleton::Instance(), boost::weak_ptr<CharInfo>(m_charInfo),

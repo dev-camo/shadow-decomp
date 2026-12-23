@@ -42,7 +42,7 @@ Arms::Arms(const boost::shared_ptr<Weapon::Item> &item, u32 bit) {
     m_charInfo->m_commandUnit->m_handler =
         CharCommandHandler(boost::bind(&Arms::OnCommand, this, _1));
 
-    m_model = fn_8015F9D8(0, kArmsModelId);
+    m_model = fn_8015F9D8(RESOURCE_COMMON_GADGET, kArmsModelId);
     m_model->fn_80162A68(0, 0);
     m_model->fn_80161FC8(0, boost::weak_ptr<CharInfo>(m_charInfo));
 

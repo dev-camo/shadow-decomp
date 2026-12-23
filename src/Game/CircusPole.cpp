@@ -64,7 +64,7 @@ CircusPole::CircusPole(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(pa
     m_name = s_name;
     m_charInfo = fn_8015CB88(0x42, 4, "CircusPole");
     ReadOwner(owner);
-    m_model = fn_8015F800(1, "CIRCUSPOLE.BIN");
+    m_model = fn_8015F800(RESOURCE_STAGE_GADGET, "CIRCUSPOLE.BIN");
     m_model->fn_80162A68(0, 0);
 
     /* fn_80037A80 hands the .DMA resource to each atomic of the clump. The resource loader returns

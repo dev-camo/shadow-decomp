@@ -17,7 +17,7 @@ Footing::Footing(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(parent, 
     m_charInfo = fn_8015CD90(4, 4);
     m_modelIndex = m_modelParam;
 
-    m_model = new GadgetModelInfo(1, "FOOTING.BIN");
+    m_model = new GadgetModelInfo(RESOURCE_STAGE_GADGET, "FOOTING.BIN");
     m_model->fn_80162A68(m_modelIndex, 0);
     m_model->fn_80161FC8(m_modelIndex, boost::weak_ptr<CharInfo>(m_charInfo));
 

@@ -157,7 +157,7 @@ CityLaser::CityLaser(CityLaserHolder *holder, UnkGadgetOwner_800C9CD0 *owner)
     fn_800C9F14(owner, &m_charInfo->m_position);
     fn_800C9E60(owner, &m_tag);
 
-    m_model = fn_8015F800(1, "CITYLASER.BIN");
+    m_model = fn_8015F800(RESOURCE_STAGE_GADGET, "CITYLASER.BIN");
 }
 
 /* Matching workaround: auto_inline around this destructor. The original keeps checked_delete<T>

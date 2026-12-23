@@ -19,7 +19,7 @@ ElecRollHexa::ElecRollHexa(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadge
     m_name = s_name;
     fn_800C9DBC(owner, &m_rotateSpeed, 4);
     m_charInfo = fn_8015CB88(0x58, 4, "ElecRollHexa");
-    m_model = new GadgetModelInfo(1, "ROLLHEXA.BIN");
+    m_model = new GadgetModelInfo(RESOURCE_STAGE_GADGET, "ROLLHEXA.BIN");
     m_model->fn_80162A68(0, 0);
     m_model->fn_80161F08("col", m_charInfo);
     boost::weak_ptr<CharaColliAttack> weakAttack = m_model->fn_80161428(0);

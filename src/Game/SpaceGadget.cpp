@@ -26,7 +26,7 @@ SpaceGadget::SpaceGadget(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
     m_name = s_name;
     m_charInfo = fn_8015CD90(0x65, 4);
     ReadOwner(owner);
-    m_model = fn_8015F800(1, "SPACEGADGET.BIN");
+    m_model = fn_8015F800(RESOURCE_STAGE_GADGET, "SPACEGADGET.BIN");
     SetupModel();
 }
 

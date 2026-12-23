@@ -3,8 +3,10 @@
 
 /* The fixed keys of UnkResourceManager_800122D4, named after the file that the game registers under
  * each (type and enumerator names inferred; no use of 4 or 5 is known). The manager also gives out
- * keys of its own, so its functions take an int. The original has an enum here: EnemyShield's
- * fn_801A7D90 keeps an enemy's key in a variable that GC/2.7 leaves alone only for an enum. */
+ * keys of its own, so its functions take an int. The original has an enum here: the PlayStation 2
+ * release, whose enums take one byte, stores the key of an enemy and of a gadget model in a byte,
+ * and EnemyShield's fn_801A7D90 keeps an enemy's key in a variable that GC/2.7 leaves alone only
+ * for an enum. */
 enum UnkResourceKey {
     RESOURCE_COMMON_GADGET = 0, /* stg_cmn_gdt.one */
     RESOURCE_STAGE_GADGET,      /* the stage's own gadget file */

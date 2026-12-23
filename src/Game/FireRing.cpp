@@ -56,7 +56,7 @@ FireRing::FireRing(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(parent
     m_charInfo = fn_8015CB88(0x1A, 4, "FireRing");
     ReadOwner(m_owner);
 
-    m_model = fn_8015F800(1, "FIRERING.BIN");
+    m_model = fn_8015F800(RESOURCE_STAGE_GADGET, "FIRERING.BIN");
     m_model->fn_801629D8("ring", 0);
     m_model->fn_80161F08("ring", boost::weak_ptr<CharInfo>(m_charInfo));
 

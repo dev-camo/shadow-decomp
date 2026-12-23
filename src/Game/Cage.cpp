@@ -81,7 +81,7 @@ Cage::Cage(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(parent, owner)
     m_name = s_name;
     m_charInfo = fn_8015CB88(0x3A, 4, "Cage");
     CopyFromOwner(m_owner);
-    m_model = fn_8015F800(0, "CASE.BIN");
+    m_model = fn_8015F800(RESOURCE_COMMON_GADGET, "CASE.BIN");
     m_loadedModel = m_params.model;
     m_model->fn_80162A68(m_loadedModel, 0);
     m_model->fn_80161FC8(m_loadedModel, m_charInfo);

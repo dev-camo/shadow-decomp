@@ -30,7 +30,7 @@ namespace Fruit {
 
 FruitTask::FruitTask(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(parent, owner) {
     m_charInfo = fn_8015CB88(0x75, 4, "Fruit");
-    m_model = fn_8015F9D8(0, 0xD3);
+    m_model = fn_8015F9D8(RESOURCE_COMMON_GADGET, 0xD3);
     m_model->fn_80162A68(0, 0);
 
     if (m_model->fn_80161FC8(0, m_charInfo)) {

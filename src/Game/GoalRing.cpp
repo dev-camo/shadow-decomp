@@ -40,7 +40,7 @@ GoalRing::GoalRing(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
     m_name = s_name;
     m_charInfo = fn_8015CD90(7, 4);
     CopyFromOwner(m_owner);
-    m_model = fn_8015F800(0, "GOALRING.BIN");
+    m_model = fn_8015F800(RESOURCE_COMMON_GADGET, "GOALRING.BIN");
     m_shownColor = m_color;
     m_model->fn_80162A68(m_shownColor, 0);
     m_model->fn_80161F08("ring", boost::weak_ptr<CharInfo>(m_charInfo));

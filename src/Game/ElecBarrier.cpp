@@ -28,7 +28,7 @@ ElecBarrier::ElecBarrier(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(
     m_name = s_name;
     fn_800C9DBC(owner, &m_barrierType, sizeof(m_barrierType));
     m_charInfo = fn_8015CB88(0x56, 4, "ElecBarrier");
-    m_model = new GadgetModelInfo(1, "BARRIER.BIN");
+    m_model = new GadgetModelInfo(RESOURCE_STAGE_GADGET, "BARRIER.BIN");
     m_modelType = m_barrierType;
     m_model->fn_80162A68(m_modelType, 0);
     m_model->fn_80162424(m_modelType);

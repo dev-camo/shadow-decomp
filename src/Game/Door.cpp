@@ -55,7 +55,7 @@ void SetDoor::Init() {
     m_resource = static_cast<UnkResource_80012700 *>(
         UnkResourceManager_800122D4::Instance()->GetData(RESOURCE_STAGE_GADGET, "DOOR.BIN"));
     m_modelIndex = m_params.model;
-    m_model = fn_8015F800(1, "DOOR.BIN");
+    m_model = fn_8015F800(RESOURCE_STAGE_GADGET, "DOOR.BIN");
     m_model->fn_80162A68(m_modelIndex, 1);
     m_model->fn_80160C28(m_modelIndex);
     m_model->fn_8015FF60();
@@ -427,7 +427,7 @@ void SetMorphDoor::Init() {
     m_layer = fn_8004DFB0(UnkLayerManager_80046178::Instance()->GetLevel(2), "MorphDoor");
     m_layer->m_drawCallback = RenderDrawCallback(boost::bind(&SetMorphDoor::OnDraw, this, _1));
 
-    m_model = fn_8015F800(1, "MORPHDOOR.BIN");
+    m_model = fn_8015F800(RESOURCE_STAGE_GADGET, "MORPHDOOR.BIN");
     m_model->fn_80161FC8(m_modelIndex, boost::weak_ptr<CharInfo>(m_charInfo));
 
     Fn8040Vector3 center(m_params.x, m_params.y + m_params.height, m_params.z);

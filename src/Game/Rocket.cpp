@@ -68,7 +68,7 @@ Rocket::Rocket(const boost::weak_ptr<CharInfo> &owner) : m_hangAngles(0.0f, 0.0f
         m_charInfo->m_rotation = base->m_rotation;
     }
 
-    m_model = fn_8015F800(0, "ROCKET.BIN");
+    m_model = fn_8015F800(RESOURCE_COMMON_GADGET, "ROCKET.BIN");
     m_model->fn_801629D8("rocket", 0);
     m_model->fn_80161F08("area", boost::weak_ptr<CharInfo>(m_charInfo));
     m_model->fn_80161F08("rocket", boost::weak_ptr<CharInfo>(m_charInfo));
@@ -264,7 +264,7 @@ RocketBase::RocketBase(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(pa
 
     ReadOwner(owner);
 
-    m_model = fn_8015F800(0, "ROCKET.BIN");
+    m_model = fn_8015F800(RESOURCE_COMMON_GADGET, "ROCKET.BIN");
     m_model->fn_801629D8("base", 0);
     m_model->fn_80161F08("base", boost::weak_ptr<CharInfo>(m_charInfo));
 

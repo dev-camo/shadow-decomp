@@ -30,7 +30,7 @@ const char *GunBuilding::s_name = "GunBuilding";
 GunBuilding::GunBuilding(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(parent, owner) {
     m_name = s_name;
     m_charInfo = fn_8015CB88(0x93, 4, "GunBuilding");
-    m_model = new GadgetModelInfo(1, "GUNBUILDING.BIN");
+    m_model = new GadgetModelInfo(RESOURCE_STAGE_GADGET, "GUNBUILDING.BIN");
     m_model->fn_80162A68(0, 0);
     m_model->fn_80161F08("GunBuilding", boost::weak_ptr<CharInfo>(m_charInfo));
     ReadOwner(owner);

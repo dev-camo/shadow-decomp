@@ -41,7 +41,7 @@ const char *ElecCircuit::s_name = "ElecCircuit";
 ElecCircuit::ElecCircuit(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(parent, owner) {
     m_name = s_name;
     m_charInfo = fn_8015CB88(0x58, 4, "ElecCircuit");
-    m_model = new GadgetModelInfo(1, "CIRCUIT.BIN");
+    m_model = new GadgetModelInfo(RESOURCE_STAGE_GADGET, "CIRCUIT.BIN");
     m_model->fn_80162A68(0, 0);
     m_model->fn_80161F08("col", m_charInfo);
     CopyFromOwner(m_owner);

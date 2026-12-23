@@ -245,15 +245,15 @@ void GadgetModelInfo::fn_80163830() {
     }
 }
 
-GadgetModelInfo::GadgetModelInfo(int group, int id) {
-    field_0x70 = group;
+GadgetModelInfo::GadgetModelInfo(UnkResourceKey key, int id) {
+    field_0x70 = key;
     field_0x30 = static_cast<UnkResource_80012700 *>(
         UnkResourceManager_800122D4::Instance()->GetData(field_0x70, id));
     fn_80163D8C();
 }
 
-GadgetModelInfo::GadgetModelInfo(int group, const char *fileName) {
-    field_0x70 = group;
+GadgetModelInfo::GadgetModelInfo(UnkResourceKey key, const char *fileName) {
+    field_0x70 = key;
     field_0x30 = static_cast<UnkResource_80012700 *>(
         UnkResourceManager_800122D4::Instance()->GetData(field_0x70, fileName));
     fn_80163D8C();
@@ -1361,13 +1361,13 @@ void fn_8015FA48(void) {
     lbl_805EF210.Set(3);
 }
 
-boost::shared_ptr<GadgetModelInfo> fn_8015F9D8(int arg0, int id) {
-    boost::shared_ptr<GadgetModelInfo> model(new GadgetModelInfo(arg0, id));
+boost::shared_ptr<GadgetModelInfo> fn_8015F9D8(UnkResourceKey key, int id) {
+    boost::shared_ptr<GadgetModelInfo> model(new GadgetModelInfo(key, id));
     return model;
 }
 
-boost::shared_ptr<GadgetModelInfo> fn_8015F800(int arg0, const char *fileName) {
-    boost::shared_ptr<GadgetModelInfo> model(new GadgetModelInfo(arg0, fileName));
+boost::shared_ptr<GadgetModelInfo> fn_8015F800(UnkResourceKey key, const char *fileName) {
+    boost::shared_ptr<GadgetModelInfo> model(new GadgetModelInfo(key, fileName));
     return model;
 }
 

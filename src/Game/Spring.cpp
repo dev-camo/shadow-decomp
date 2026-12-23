@@ -139,7 +139,7 @@ Spring::Spring(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(parent, ow
     m_charInfo->m_commandUnit->m_handler =
         CharCommandHandler(boost::bind(&Spring::OnCommand, this, _1));
 
-    m_model = fn_8015F800(0, "SPRING.BIN");
+    m_model = fn_8015F800(RESOURCE_COMMON_GADGET, "SPRING.BIN");
     m_model->fn_80162A68(0, 0);
     m_model->fn_80161F08("col0", boost::weak_ptr<CharInfo>(m_charInfo));
     m_model->m_collisionCallback = ColliDetectCallback(boost::bind(&Spring::OnCollision, this, _1));

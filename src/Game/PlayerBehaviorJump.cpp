@@ -3,8 +3,7 @@
  * first).
  *
  * NonMatching: 13 of 14 functions match. In fn_802EB4B8 (USA (GUPE8P) 0x800877C0), the
- * original moves the result of GetField0x60 to r4 before loading the time step. The registers
- * used to look up canBall also differ. */
+ * original moves the result of GetField0x60 to r4 before loading the time step. */
 #include "Game/PlayerBehaviorJump.h"
 #include "Game/CharCommand.h"
 #include "Game/EffectElement.h"

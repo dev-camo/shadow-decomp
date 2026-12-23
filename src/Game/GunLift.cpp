@@ -100,15 +100,15 @@ void GunLift::fn_801B634C() {
     m_gunInfo = fn_8015CD90(0x5E, 4);
     m_gunInfo->field_0x30 = 2;
 
-    m_liftModel = fn_8015F800(1, "GUNLIFT.BIN");
+    m_liftModel = fn_8015F800(RESOURCE_STAGE_GADGET, "GUNLIFT.BIN");
     m_liftModel->fn_80162A68(0, 0);
     m_liftModel->fn_80161FC8(0, boost::weak_ptr<CharInfo>(m_liftInfo));
 
-    m_turretModel = fn_8015F800(1, "GUNLIFT.BIN");
+    m_turretModel = fn_8015F800(RESOURCE_STAGE_GADGET, "GUNLIFT.BIN");
     m_turretModel->fn_80162A68(1, 0);
     m_turretModel->fn_80161FC8(1, boost::weak_ptr<CharInfo>(GetSelf()));
 
-    m_gunModel = fn_8015F800(1, "GUNLIFT.BIN");
+    m_gunModel = fn_8015F800(RESOURCE_STAGE_GADGET, "GUNLIFT.BIN");
     m_gunModel->fn_80162A68(2, 0);
     m_gunModel->fn_80161FC8(2, boost::weak_ptr<CharInfo>(m_gunInfo));
 

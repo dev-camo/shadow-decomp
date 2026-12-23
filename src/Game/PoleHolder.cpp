@@ -50,7 +50,7 @@ FallingStone::FallingStone(UnkGadgetOwner_800C9CD0 *owner, StonePole *pole, u32 
     : m_index(index), m_pole(pole), m_owner(owner), m_rolledDistance(0.0f) {
     m_charInfo = fn_8015CD90(0x2E, 4);
     m_charInfo->field_0x30 = 1;
-    m_model = fn_8015F800(1, "STONEPOLE.BIN");
+    m_model = fn_8015F800(RESOURCE_STAGE_GADGET, "STONEPOLE.BIN");
 }
 
 FallingStone::~FallingStone() {}
@@ -312,7 +312,7 @@ StonePole::StonePole(PoleHolder *holder, UnkGadgetOwner_800C9CD0 *owner)
     m_charInfo = fn_8015CD90(0x2D, 4);
     m_charInfo->field_0x30 = 1;
 
-    m_model = fn_8015F800(1, "STONEPOLE.BIN");
+    m_model = fn_8015F800(RESOURCE_STAGE_GADGET, "STONEPOLE.BIN");
     m_model->fn_80162A68(m_holder->GetParams()->type, 0);
     CreateCollision();
     m_model->fn_80160C28(m_holder->GetParams()->type);

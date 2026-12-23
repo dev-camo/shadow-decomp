@@ -180,11 +180,11 @@ Gong::Gong(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(parent, owner)
     m_charInfo = fn_8015CB88(0x4A, 4, "Gong");
     ReadOwner(owner);
 
-    m_model0 = fn_8015F800(1, s_modelFileName);
+    m_model0 = fn_8015F800(RESOURCE_STAGE_GADGET, s_modelFileName);
     m_model0->fn_80162A68(0, 0);
     m_model0->fn_80161FC8(0, boost::weak_ptr<CharInfo>(m_charInfo));
 
-    m_model2 = fn_8015F800(1, s_modelFileName);
+    m_model2 = fn_8015F800(RESOURCE_STAGE_GADGET, s_modelFileName);
     m_model2->fn_80162A68(2, 0);
     m_model2->fn_80161FC8(2, boost::weak_ptr<CharInfo>(m_charInfo));
     m_model2->m_collisionCallback =
@@ -192,7 +192,7 @@ Gong::Gong(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(parent, owner)
     m_model2->fn_80160C28(1);
     m_model2->fn_8015FF60();
 
-    m_model1 = fn_8015F800(1, s_modelFileName);
+    m_model1 = fn_8015F800(RESOURCE_STAGE_GADGET, s_modelFileName);
     m_model1->fn_80162A68(1, 0);
     m_model1->fn_80161FC8(1, boost::weak_ptr<CharInfo>(m_charInfo));
     m_model1->m_collisionCallback =

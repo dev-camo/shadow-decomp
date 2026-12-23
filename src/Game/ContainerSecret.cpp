@@ -62,7 +62,7 @@ void ContainerSecret::Initialize(UnkGadgetOwner_800C9CD0 *owner) {
     m_charInfo->m_grabHandler = PickupCharInfo::SetGrabPositionHandler(
         boost::bind(&ContainerSecret::OnSetGrabPosition, this, _1));
 
-    m_model = fn_8015F800(0, s_modelFile);
+    m_model = fn_8015F800(RESOURCE_COMMON_GADGET, s_modelFile);
     m_model->fn_80162A68(MODEL_INDEX, 1);
     m_model->fn_80161FC8(0, boost::weak_ptr<CharInfo>(m_charInfo));
 

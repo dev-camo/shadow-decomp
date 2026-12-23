@@ -79,7 +79,7 @@ const char *RainEffect::s_name = "RainEffect";
 RainEffect::RainEffect(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
     : Gadget(parent, owner), m_rotation(0.0f, 0.0f, 0.0f), m_state(0) {
     m_name = s_name;
-    m_model = fn_8015F800(1, "RAINEFFECT.BIN");
+    m_model = fn_8015F800(RESOURCE_STAGE_GADGET, "RAINEFFECT.BIN");
     m_model->fn_80162A68(0, 0);
     m_model->fn_80162790();
     ReadOwner(owner);

@@ -72,7 +72,7 @@ PowerDeviceCage::PowerDeviceCage(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
     m_name = s_name;
     m_charInfo = fn_8015CD90(0x2B, 4);
     ReadOwner(owner);
-    m_model = fn_8015F800(1, "POWERDEVICECAGE.BIN");
+    m_model = fn_8015F800(RESOURCE_STAGE_GADGET, "POWERDEVICECAGE.BIN");
     m_model->fn_80162A68(m_params.model, 0);
     m_model->fn_80162424(0);
     m_model->fn_80162424(1);
@@ -211,7 +211,7 @@ void PowerDeviceCage::EnterState(int state) {
 
     case 0: {
         m_state0Sound = fn_801D3E58(0x7338, &m_charInfo->m_position, this);
-        m_object = fn_802B4254(0, 0);
+        m_object = fn_802B4254(MISSION_DARK, 0);
         fn_802B4498(m_object.get(), s_objectValue.value);
         fn_802B4510(m_object.get(), 1);
 

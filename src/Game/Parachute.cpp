@@ -73,7 +73,7 @@ Parachute::Parachute(Task *parent, const boost::weak_ptr<CharInfo> &rider,
     m_charInfo->m_rotation = *angles;
     m_anchor = m_previousPosition = m_charInfo->m_position;
 
-    m_model = fn_8015F800(0, s_modelFile);
+    m_model = fn_8015F800(RESOURCE_COMMON_GADGET, s_modelFile);
     m_model->fn_80162A68(2, 0);
     m_model->fn_80160C28(2);
     m_model->fn_80160B18(2);

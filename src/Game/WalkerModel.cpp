@@ -9,6 +9,7 @@
 #include "Game/UnkBitFlags_80014E04.h"
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/UnkModel_8022F058.h"
+#include "Game/UnkResourceKey.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/bind.hpp"
@@ -383,9 +384,9 @@ void WalkerModelImpl::CreateModel() {
         DestroyModel();
     }
     if (m_owner->fn_801B6938() == 5) {
-        m_model = new UnkModel_8022F058(m_owner, 3, &lbl_804EE420);
+        m_model = new UnkModel_8022F058(m_owner, RESOURCE_VEHICLE, &lbl_804EE420);
     } else {
-        m_model = new UnkModel_8022F058(m_owner, 3, &lbl_804EE4A4);
+        m_model = new UnkModel_8022F058(m_owner, RESOURCE_VEHICLE, &lbl_804EE4A4);
     }
     m_effect = fn_801D2C28(0, GetMatrix(0), 0x243, m_owner->GetField0x60() + 1);
 }

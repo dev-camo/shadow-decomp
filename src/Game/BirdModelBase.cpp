@@ -4,6 +4,7 @@
 #include "Game/TVehicleBase.h"
 #include "Game/UnkBitFlags_80014E04.h"
 #include "Game/UnkModel_8022F058.h"
+#include "Game/UnkResourceKey.h"
 #include "Game/fn_8040_vector_types.h"
 #include <dolphin/types.h>
 #include "layout_check.h"
@@ -197,7 +198,7 @@ void BirdModelBase::Impl::fn_802C91BC(const UnkModelDesc_804CD5E4 *desc) {
     if (m_model != 0) {
         DestroyModel();
     }
-    m_model = new UnkModel_8022F058(m_owner, 3, desc);
+    m_model = new UnkModel_8022F058(m_owner, RESOURCE_VEHICLE, desc);
 }
 
 BirdModelBase::BirdModelBase(BirdBase *owner, const UnkModelDesc_804CD5E4 *desc)

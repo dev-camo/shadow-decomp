@@ -138,7 +138,7 @@ ElecPanel::ElecPanel(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(pare
         m_colour = m_params.colour;
     }
 
-    m_model = new GadgetModelInfo(1, "PANEL.BIN");
+    m_model = new GadgetModelInfo(RESOURCE_STAGE_GADGET, "PANEL.BIN");
     m_model->fn_80162A68(m_colour, 0);
     m_model->fn_8016239C("mat");
     field_0x8C = 0.0f;

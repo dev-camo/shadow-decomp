@@ -45,7 +45,7 @@ ElecBomb::ElecBomb(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(parent
         m_state = dynamic_cast<ElecBombData *>(m_owner->m_adapterState)->m_state;
     }
 
-    m_model = new GadgetModelInfo(1, "ELECBOMB.BIN");
+    m_model = new GadgetModelInfo(RESOURCE_STAGE_GADGET, "ELECBOMB.BIN");
     m_model->fn_80162A68(0, 0);
 
     if (m_state == 0) {
@@ -59,7 +59,7 @@ ElecBomb::ElecBomb(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(parent
         }
         m_model->fn_8015FA78(fn_80263F38, reinterpret_cast<void *>(0x4));
         m_model->fn_8015FA78(fn_80263F38, reinterpret_cast<void *>(0x8003));
-        m_object = fn_802B4254(0, 0);
+        m_object = fn_802B4254(MISSION_DARK, 0);
         fn_802B4498(m_object.get(), 1200.0f);
         fn_802B4510(m_object.get(), 1);
     } else {

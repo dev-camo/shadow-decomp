@@ -23,7 +23,7 @@ SetMagma::SetMagma(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(parent
     ReadOwner(owner);
 
     m_modelEntry = m_params.model;
-    m_model = fn_8015F800(1, "MAGMA.BIN");
+    m_model = fn_8015F800(RESOURCE_STAGE_GADGET, "MAGMA.BIN");
     m_model->fn_80162A68(m_modelEntry, 0);
     m_model->fn_80161FC8(m_modelEntry, m_charInfo);
     UpdateModelMatrix();

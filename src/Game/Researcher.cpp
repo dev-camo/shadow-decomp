@@ -53,10 +53,10 @@ Researcher::Researcher(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
     m_charInfo->m_commandUnit->m_handler =
         CharCommandHandler(boost::bind(&Researcher::OnCommand, this, _1));
     ReadOwner(owner);
-    m_model = fn_8015F800(1, "RESEARCHER.BIN");
+    m_model = fn_8015F800(RESOURCE_STAGE_GADGET, "RESEARCHER.BIN");
     m_object = fn_801E7128(boost::weak_ptr<CharInfo>(m_charInfo), 0xA000);
 
-    m_object2 = fn_802B4254(2, 0);
+    m_object2 = fn_802B4254(MISSION_HERO, 0);
     fn_802B4498(m_object2.get(), s_object2Value.value);
     fn_802B4510(m_object2.get(), 1);
 

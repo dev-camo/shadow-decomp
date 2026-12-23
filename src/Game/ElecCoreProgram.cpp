@@ -66,7 +66,7 @@ ElecCoreProgram::ElecCoreProgram(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
     m_name = s_name;
     m_charInfo = fn_8015CB88(5, 4, "ElecCoreProgram");
 
-    m_object2 = fn_802B4254(0, 0);
+    m_object2 = fn_802B4254(MISSION_DARK, 0);
     fn_802B4498(m_object2.get(), 1200.0f);
     fn_802B4510(m_object2.get(), 1);
 
@@ -74,7 +74,7 @@ ElecCoreProgram::ElecCoreProgram(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
     m_charInfo->m_commandUnit->m_handler =
         CharCommandHandler(boost::bind(&ElecCoreProgram::OnCommand, this, _1));
 
-    m_model = new GadgetModelInfo(1, "CORE.BIN");
+    m_model = new GadgetModelInfo(RESOURCE_STAGE_GADGET, "CORE.BIN");
     m_model->fn_80162A68(0, 0);
     m_model->fn_80161F08("col", boost::weak_ptr<CharInfo>(m_charInfo));
     m_target = fn_801E72DC(0xC00);

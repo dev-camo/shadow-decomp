@@ -740,7 +740,7 @@ void AirSaucer::fn_801AFF80() {
             m_model = 0;
         }
     }
-    m_model = new UnkWeaponModel_800631FC(3, &lbl_804CD0C8);
+    m_model = new UnkWeaponModel_800631FC(RESOURCE_VEHICLE, &lbl_804CD0C8);
     if (field_0x74 != 0) {
         fn_8034F250(field_0x74, fn_80063234(m_model, 0));
     }

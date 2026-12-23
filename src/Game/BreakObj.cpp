@@ -32,7 +32,7 @@ BreakObj::BreakObj(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(parent
     m_name = s_name;
     fn_800C9DBC(owner, &m_kind, sizeof(m_kind));
     m_charInfo = fn_8015CD90(0x11, 4);
-    m_model = new GadgetModelInfo(0, "BREAKOBJ.BIN");
+    m_model = new GadgetModelInfo(RESOURCE_COMMON_GADGET, "BREAKOBJ.BIN");
     m_loadedKind = m_kind;
     m_model->fn_80162A68(m_loadedKind, 0);
 

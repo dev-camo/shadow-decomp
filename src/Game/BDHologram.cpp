@@ -76,7 +76,7 @@ BDHologram::BDHologram(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
     m_name = s_name;
     m_charInfo = fn_8015CD90(0x8B, 4);
     CopyFromOwner(owner);
-    m_model = fn_8015F800(1, s_modelFile);
+    m_model = fn_8015F800(RESOURCE_STAGE_GADGET, s_modelFile);
     m_model->fn_80162A68(0, 0);
     if (m_model.get() != 0) {
         m_target = fn_80166AF4();

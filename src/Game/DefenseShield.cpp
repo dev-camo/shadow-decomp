@@ -30,7 +30,7 @@ DefenseShield::DefenseShield(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
     m_charInfo = fn_8015CD90(0x60, 4);
     ReadOwner(owner);
     m_object = fn_801E72DC(0xA800);
-    m_model = fn_8015F800(1, "DEFENSESHIELD.BIN");
+    m_model = fn_8015F800(RESOURCE_STAGE_GADGET, "DEFENSESHIELD.BIN");
 
     if (owner->m_adapterState == 0) {
         fn_800C9930(owner, new DefenseShieldSetState);

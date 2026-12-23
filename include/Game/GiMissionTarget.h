@@ -1,6 +1,7 @@
 #ifndef GAME_GIMISSIONTARGET_H
 #define GAME_GIMISSIONTARGET_H
 
+#include "Game/UnkMissionType.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/scoped_ptr.hpp"
 #include "boost/shared_ptr.hpp"
@@ -13,18 +14,18 @@ class GiMissionTargetImpl;
 
 /* GiMissionTarget (class name from the RTTI names of boost::checked_deleter<GiMissionTarget> and of
  * the shared_ptr counter that deletes it): the mission target marker that the gadgets and enemies
- * of a mission show over themselves, the model common/mtargetr.dff (mission 0) or
- * common/mtargetb.dff (mission 2) drawn facing the camera while its mission is the active one. It
- * owns an implementation object; the functions below store into that object's members. The
+ * of a mission show over themselves, the model common/mtargetr.dff (dark mission) or
+ * common/mtargetb.dff (hero mission) drawn facing the camera while its mission is the active one.
+ * It owns an implementation object; the functions below store into that object's members. The
  * scoped_ptr member follows from the member destructor's call to checked_delete (USA (GUPE8P)
  * 0x802B4604). Unchecked contract: the implementation's allocation succeeded; the constructor
  * stores its result without a check and every function below dereferences it. */
 class GiMissionTarget {
   public:
     /* Requires a live layer manager from UnkLayerManager_80046178::Instance and a layer from
-     * fn_8004E24C for the draw callback. mission is 0 or 2 (fn_802B4254 creates no other);
-     * upsideDown is inferred from the draw callback, which turns the model's up axis downwards when
-     * it is nonzero. */
+     * fn_8004E24C for the draw callback. mission is MISSION_DARK or MISSION_HERO (fn_802B4254
+     * creates no other); upsideDown is inferred from the draw callback, which turns the model's up
+     * axis downwards when it is nonzero. */
     GiMissionTarget(int mission, int upsideDown);
     ~GiMissionTarget();
 
@@ -37,10 +38,11 @@ CHECK_SIZEOF(GiMissionTarget, 0x4);
 extern "C" {
 /* Releases the two shared models: each one that is in a world is removed from it first. */
 void fn_802B4124(void);
-/* Loads the shared model of mission 0 or 2 from its file (through fn_80051810); other missions
- * have none. Unchecked contract: a model already loaded for that mission is not released first. */
-void fn_802B4194(int missionId);
-/* Returns a new target for mission 0 or 2 and an empty pointer for any other mission (the
+/* Loads the shared model of the dark or the hero mission from its file (through fn_80051810); the
+ * normal mission has none. Unchecked contract: a model already loaded for that mission is not
+ * released first. */
+void fn_802B4194(int mission);
+/* Returns a new target for the dark or the hero mission and an empty pointer for any other (the
  * argument names are inferred from the constructor). */
 boost::shared_ptr<GiMissionTarget> fn_802B4254(int mission, int upsideDown);
 /* Returns the target's implementation object (an out-of-line function of the target's file that

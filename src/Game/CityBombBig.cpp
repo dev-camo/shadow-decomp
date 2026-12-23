@@ -57,7 +57,7 @@ CityBombBig::CityBombBig(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(
         CharCommandHandler(boost::bind(&CityBombBig::OnCommand, this, _1));
     ReadOwner(owner);
 
-    m_model = fn_8015F800(1, "CITYBOMBBIG.BIN");
+    m_model = fn_8015F800(RESOURCE_STAGE_GADGET, "CITYBOMBBIG.BIN");
     m_model->fn_80162A68(0, 0);
     m_model->fn_80161FC8(0, m_charInfo);
 
@@ -70,7 +70,7 @@ CityBombBig::CityBombBig(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(
     }
 
     m_object = fn_801E7128(m_charInfo, 0xAC00);
-    m_object2 = fn_802B4254(0, 0);
+    m_object2 = fn_802B4254(MISSION_DARK, 0);
     fn_802B4498(m_object2.get(), s_objectValue.value);
     fn_802B4510(m_object2.get(), 1);
     UpdateModelMatrix();

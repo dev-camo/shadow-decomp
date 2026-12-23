@@ -75,7 +75,7 @@ Helicopter::Helicopter(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
     m_barTargetA = fn_801E7128(boost::weak_ptr<CharInfo>(m_charInfo), 0x8400);
     m_barTargetB = fn_801E7128(boost::weak_ptr<CharInfo>(m_charInfo), 0x8400);
 
-    m_model = fn_8015F800(1, "HELICOPTER.BIN");
+    m_model = fn_8015F800(RESOURCE_STAGE_GADGET, "HELICOPTER.BIN");
     m_model->fn_80162A68(0, 0);
     m_model->fn_80160C28(0);
     m_model->fn_8016082C(0);

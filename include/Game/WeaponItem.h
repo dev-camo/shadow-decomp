@@ -25,10 +25,10 @@ class Item {
      * files' item factories pass their item model description. The const on desc and its pointer
      * spelling are inferred (the body only forwards the address, which a reference would too). */
     Item(const UnkWeaponModelDesc_8006465C *desc);
-    /* The constructor at USA 0x8005F318: builds the model from kind and desc via
+    /* The constructor at USA 0x8005F318: builds the model from resourceKey and desc via
      * UnkWeaponModel_800631FC(int, const UnkWeaponModelDesc_8006465C *) (which passes an empty
      * CharInfo weak_ptr to fn_8006465C). */
-    Item(int kind, const UnkWeaponModelDesc_8006465C *desc);
+    Item(int resourceKey, const UnkWeaponModelDesc_8006465C *desc);
     virtual ~Item();
     /* Stores value at 0xC (the type table's creator passes its second argument here). */
     virtual void fn_8005BBEC(int value);

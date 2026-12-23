@@ -29,7 +29,7 @@ ContainerUnbreak::ContainerUnbreak(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
     fn_8015CF7C(m_charInfo.get());
     m_charInfo->m_commandUnit->m_handler =
         CharCommandHandler(boost::bind(&ContainerUnbreak::OnCommand, this, _1));
-    m_model = fn_8015F9D8(0, 0xCD);
+    m_model = fn_8015F9D8(RESOURCE_COMMON_GADGET, 0xCD);
     m_modelKind = m_kind;
     m_model->fn_80162A68(m_modelKind, 1);
     m_model->fn_80161F08("col", boost::weak_ptr<CharInfo>(m_charInfo));

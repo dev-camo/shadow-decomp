@@ -36,7 +36,7 @@ SecretDisk::SecretDisk(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(pa
     m_name = s_name;
     m_charInfo = fn_8015CD90(0x40, 4);
     CopyFromOwner(owner);
-    m_model = fn_8015F800(1, s_modelFile);
+    m_model = fn_8015F800(RESOURCE_STAGE_GADGET, s_modelFile);
     m_model->fn_80162A68(0, 0);
     m_model->fn_80161FC8(0, boost::weak_ptr<CharInfo>(m_charInfo));
     m_model->m_collisionCallback =
@@ -44,7 +44,7 @@ SecretDisk::SecretDisk(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(pa
     m_model->fn_80160C28(0);
     m_model->fn_8015FF60();
     m_model->fn_80160A84(0, 1);
-    m_object = fn_802B4254(2, 0);
+    m_object = fn_802B4254(MISSION_HERO, 0);
     fn_802B4510(m_object.get(), 1);
     UpdateModelMatrix();
 }

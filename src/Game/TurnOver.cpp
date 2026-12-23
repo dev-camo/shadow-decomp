@@ -42,7 +42,7 @@ static const float s_lineTargetField20 = UnkStartupFloat_800E2570(20.0f).value;
 
 namespace TurnOver {
 
-TurnOverTask::TurnOverTask(Task *parent, UnkGadgetOwner_800C9CD0 *owner, int modelArg,
+TurnOverTask::TurnOverTask(Task *parent, UnkGadgetOwner_800C9CD0 *owner, UnkResourceKey modelKey,
                            const char *fileName)
     : Gadget(parent, owner) {
     m_charInfo = fn_8015CB88(0x25, 4, "TurnOver");
@@ -52,9 +52,9 @@ TurnOverTask::TurnOverTask(Task *parent, UnkGadgetOwner_800C9CD0 *owner, int mod
     ReadOwner(owner);
 
     m_resource = static_cast<UnkResource_80012700 *>(
-        UnkResourceManager_800122D4::Instance()->GetData(modelArg, fileName));
+        UnkResourceManager_800122D4::Instance()->GetData(modelKey, fileName));
     m_modelIndex = m_params.model;
-    m_model = fn_8015F800(modelArg, fileName);
+    m_model = fn_8015F800(modelKey, fileName);
     m_model->fn_80162A68(m_modelIndex, 0);
     m_model->fn_80160C28(m_modelIndex);
     m_model->fn_8015FF60();
@@ -447,7 +447,7 @@ extern "C" void fn_8012561C(void) {}
 void TurnOver::TurnOverTask::CreateTurnOver(UnkGadgetOwner_800C9CD0 *owner) {
     Task *parent = UnkTaskManager_8001C4F8::Instance()->GetLayer(11);
 
-    new TurnOverTask(parent, owner, 1, "TURNOVER.BIN");
+    new TurnOverTask(parent, owner, RESOURCE_STAGE_GADGET, "TURNOVER.BIN");
 }
 
 extern "C" void fn_8012558C(void) {
@@ -459,7 +459,7 @@ extern "C" void fn_80125588(void) {}
 void TurnOver::TurnOverTask::CreateTank(UnkGadgetOwner_800C9CD0 *owner) {
     Task *parent = UnkTaskManager_8001C4F8::Instance()->GetLayer(11);
 
-    new TurnOverTask(parent, owner, 0, "TANK.BIN");
+    new TurnOverTask(parent, owner, RESOURCE_COMMON_GADGET, "TANK.BIN");
 }
 
 static GadgetParamInfo s_paramInfo[] = {

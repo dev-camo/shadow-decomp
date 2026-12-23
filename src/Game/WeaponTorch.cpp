@@ -12,6 +12,7 @@
 #include "Game/EffectElement.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/Task.h"
+#include "Game/UnkResourceKey.h"
 #include "Game/UnkStartupFloat_800E2570.h"
 #include "Game/UnkWeaponModel_800631FC.h"
 #include "Game/UnkWorld_80021B08.h"
@@ -51,7 +52,7 @@ const int kFlameEffect = 0x19;
  * Weapon::Stick. */
 class Torch : public Weapon::WeaponStickBase {
   public:
-    Torch(const boost::weak_ptr<CharInfo> &owner, int type, int kind,
+    Torch(const boost::weak_ptr<CharInfo> &owner, int type, int resourceKey,
           const UnkWeaponModelDesc_8006465C *desc, float arg2);
     virtual ~Torch();
     virtual void fn_8005CFF0(const Fn8040Vector3 *position, const UnkRotation3 *rotation);
@@ -91,7 +92,7 @@ CHECK_SIZEOF(Torch, 0x90);
 /* TorchItem (class name from RTTI): the torch's pickup, with the flame on its model frame 2. */
 class TorchItem : public Weapon::Item {
   public:
-    TorchItem(int kind, const UnkWeaponModelDesc_8006465C *desc);
+    TorchItem(int resourceKey, const UnkWeaponModelDesc_8006465C *desc);
     virtual ~TorchItem();
     virtual void Update(float dt);
 
@@ -105,11 +106,11 @@ class TorchItem : public Weapon::Item {
 CHECK_OFFSETOF(TorchItem, m_flamePosition, 0x10);
 CHECK_SIZEOF(TorchItem, 0x24);
 
-Torch::Torch(const boost::weak_ptr<CharInfo> &owner, int type, int kind,
+Torch::Torch(const boost::weak_ptr<CharInfo> &owner, int type, int resourceKey,
              const UnkWeaponModelDesc_8006465C *desc, float arg2)
     : WeaponStickBase(owner, type, arg2) {
     m_hidden = false;
-    field_0x1C = new UnkWeaponModel_800631FC(m_owner, kind, desc);
+    field_0x1C = new UnkWeaponModel_800631FC(m_owner, resourceKey, desc);
     //! @bug m_flamePosition is unset here (Fn8040Vector3's default constructor leaves it), yet
     //! StartEffect passes it to fn_80168C48, which places the new flame there through fn_80425E4C
     //! (USA (GUPE8P) 0x80168D0C). UpdateLine later moves the flame to the stick's end.
@@ -299,7 +300,8 @@ void Torch::OnAttack(AttackCallbackParam &param) {
 
 void Torch::OnAttackEnd(AttackCallbackParam &) {}
 
-TorchItem::TorchItem(int kind, const UnkWeaponModelDesc_8006465C *desc) : Item(kind, desc) {
+TorchItem::TorchItem(int resourceKey, const UnkWeaponModelDesc_8006465C *desc)
+    : Item(resourceKey, desc) {
     //! @bug m_flamePosition stays unset until UpdateEffect, but Update calls StartEffect first, so
     //! the flame created on the first update is placed at the unset position (fn_80168C48 passes
     //! it to fn_80425E4C, USA (GUPE8P) 0x80168D0C) before UpdateEffect moves it to model frame 2.
@@ -372,11 +374,11 @@ void Finalize() {
 }
 
 Weapon::WeaponBase *Create(const boost::weak_ptr<CharInfo> &owner) {
-    return new Torch(owner, kTorchType, 1, &s_weaponModel, 1.0f);
+    return new Torch(owner, kTorchType, RESOURCE_STAGE_GADGET, &s_weaponModel, 1.0f);
 }
 
 Weapon::Item *CreateItem() {
-    return new TorchItem(1, &s_itemModel);
+    return new TorchItem(RESOURCE_STAGE_GADGET, &s_itemModel);
 }
 
 } // namespace Torch0300

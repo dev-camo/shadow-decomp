@@ -34,6 +34,7 @@
 #include "Game/UnkBitFlags_80014E04.h"
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/UnkManager_80009548.h"
+#include "Game/UnkResourceKey.h"
 #include "Game/fn_80169BB0.h"
 #include "Game/UnkSoundManager_80053164.h"
 #include "Game/UnkWorld_80021B08.h"
@@ -733,11 +734,11 @@ bool ThrowBombImpl::UpdateTimer(float dt) {
 void ThrowBombImpl::SetupModel(int kind) {
     switch (kind) {
     case 0:
-        m_model.fn_801A3CE4(8, Unk801A35ACDescriptor(s_parts, 2), 0);
+        m_model.fn_801A3CE4(RESOURCE_GUN_BEETLE, Unk801A35ACDescriptor(s_parts, 2), 0);
         break;
 
     case 1:
-        m_model.fn_801A3CA4(0x14, 3, 0);
+        m_model.fn_801A3CA4(RESOURCE_EGG_PIERROT, 3, 0);
         if (GetStageGroup() != -1) {
             m_effect = fn_801D2BB0(0, s_effects[GetStageGroup()].id, 0);
         }

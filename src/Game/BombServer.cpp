@@ -38,7 +38,7 @@ BombServer::BombServer(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
     m_charInfo->m_commandUnit->m_handler =
         CharCommandHandler(boost::bind(&BombServer::OnCommand, this, _1));
     ReadOwner(owner);
-    m_model = fn_8015F800(1, "BOMBSERVER.BIN");
+    m_model = fn_8015F800(RESOURCE_STAGE_GADGET, "BOMBSERVER.BIN");
     SetupModel();
 }
 

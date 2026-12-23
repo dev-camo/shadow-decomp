@@ -71,7 +71,7 @@ CityBombSmall::CityBombSmall(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
         CharCommandHandler(boost::bind(&CityBombSmall::OnCommand, this, _1));
     ReadOwner(owner);
 
-    m_model = fn_8015F800(1, "CITYBOMBSMALL.BIN");
+    m_model = fn_8015F800(RESOURCE_STAGE_GADGET, "CITYBOMBSMALL.BIN");
     m_model->fn_80162A68(0, 0);
     m_model->fn_80161FC8(0, m_charInfo);
 
@@ -85,7 +85,7 @@ CityBombSmall::CityBombSmall(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
 
     m_object = fn_801E7128(m_charInfo, 0xA480);
     if (lbl_8057D6A0.field_0xA8.field_0x4 == 12) {
-        m_object2 = fn_802B4254(2, 0);
+        m_object2 = fn_802B4254(MISSION_HERO, 0);
         fn_802B4498(m_object2.get(), s_object2Value.value);
         fn_802B4510(m_object2.get(), 1);
     }

@@ -87,7 +87,7 @@ SetEggBalloon::~SetEggBalloon() {
 void SetEggBalloon::Initialize() {
     m_charInfo = fn_8015CB88(0x3D, 4, "SetEggBalloon");
 
-    m_model = fn_8015F800(1, s_fileName);
+    m_model = fn_8015F800(RESOURCE_STAGE_GADGET, s_fileName);
     m_model->fn_80162A68(0, 0);
     m_model->fn_80160C28(0);
     m_model->fn_8015FF60();
@@ -104,7 +104,7 @@ void SetEggBalloon::Initialize() {
 
     FindFrames(0);
 
-    field_0x24 = fn_802B4254(2, 0);
+    field_0x24 = fn_802B4254(MISSION_HERO, 0);
     fn_802B4510(field_0x24.get(), 1);
     fn_802B4498(field_0x24.get(), 300.0f);
 
