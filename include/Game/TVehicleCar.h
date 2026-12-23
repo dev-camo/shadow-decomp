@@ -174,11 +174,20 @@ class TVehicleCar : public TVehicleBase {
     void fn_801B8CEC(int row, int index);
     /* Calls fn_801B8CEC for each enabled model of row of the parts. */
     void fn_801B8C68(int row);
-    /* Releases each model of the body that has a clump: deletes its Unk80015A7C, releases its
-     * motion control (fn_8041B884), takes the clump out of its world and destroys it. */
+    /* Releases the models of the body (ReleaseBodyModel). */
     void fn_801B8BB4();
-    /* The same for row of the parts. */
+    /* Releases the models of row of the parts (ReleasePartModel). */
     void fn_801B8AFC(int row);
+    /* Releases m_models.m_body[index] when it has a clump: deletes its Unk80015A7C, releases its
+     * motion control (fn_8041B884), takes the clump out of its world and destroys it (name
+     * inferred). Inferred to be an inline function of the original, like ReleasePartModel: the
+     * North American Xbox release has both as functions of their own (0x2409E0 and 0x2404B0),
+     * called for each index. Here they are expanded. fn_801B8BB4 and fn_801B8AFC, short as they
+     * are, stay calls in fn_801B9078, because each contains a call that could be expanded as
+     * well. */
+    void ReleaseBodyModel(int index);
+    /* The same for m_models.m_parts[row][index] (name inferred). */
+    void ReleasePartModel(int row, int index);
 
     /* Cleared by the constructor and set by the first update (name inferred). */
     /* 0x09C */ int m_started;
