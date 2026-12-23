@@ -388,6 +388,18 @@ typedef struct MotionDynamicStepData {
 } MotionDynamicStepData;
 CHECK_SIZEOF(MotionDynamicStepData, 0x10);
 
+/* The two words of a player in the tracks above, for a callback that has moved its data pointer to
+ * the tracks.
+ * Matching workaround: the byte offset of the word is written out. The callbacks that blend the
+ * players number the word first and then scale the number (0x8041D7B0: addi, slwi, lwzx); with an
+ * index into an array of pointers or of MotionStepTrack the compiler adds the 1 to the offset of
+ * the load instead (20 words of fn_8041D580 differ). Revisit if a plain index gives the original's
+ * three instructions. */
+#define MOTION_STEP_TRACK(type, tracks, index)                                                     \
+    (*(type **)((char *)(tracks) + (index) * 2 * sizeof(void *)))
+#define MOTION_STEP_BLEND(tracks, index)                                                           \
+    (*(MotionBlend **)((char *)(tracks) + ((index) * 2 + 1) * sizeof(void *)))
+
 /* A step of a node (partial layout, names inferred): fn_804186A0 runs the callback of every step
  * of a node on the data that follows the header of the step, at 0x08. The flags of the node say
  * which steps the node has, in this order: a step for MOTION_NODE_TRACK_400, then always three
