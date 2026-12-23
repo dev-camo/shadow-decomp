@@ -1,6 +1,15 @@
 /* EggPierrot, the EGG_PIERROT enemy: the enemy part, its ball, its bombs and its gadget task
  * (class names from RTTI); original filename unknown. Functions are defined in reverse address
  * order (deferred inlining emits functions last-defined first). */
+/* The unit's .rodata starts with what three headers produce, in this order: 0xC of the 0x1C zero
+ * bytes at USA (GUPE8P) 0x804F8DB0 (the template of ToRwV3d.h; the source of the other 0x10 is not
+ * known) and the type names of CharaColliBaseCharInfo.h and TNumEdit.h (see those headers).
+ * Matching workaround: the headers' stand-in inline functions (see TNumEdit.h) emit that RTTI
+ * data; revisit when the original inline functions or their real callers are recovered. ToRwV3d.h
+ * is included only for its template; nothing here calls its function. */
+#include "Game/ToRwV3d.h"
+#include "Game/CharaColliBaseCharInfo.h"
+#include "Game/TNumEdit.h"
 #include "Game/EggPierrot.h"
 #include "Game/AngleConversion.h"
 #include "Game/CharInfo.h"
@@ -80,62 +89,27 @@ static int s_variant = -1;
 /* The frames of the enemy's display model that hold the three bombs. */
 static unsigned int s_bombFrames[3] = {3000, 4000, 5000};
 
-const char *EggPierrotTask::s_name = "EggPierrot";
-
-static const char *s_appearTypeLabels[2] = {
-    "AppearType : WANDER",
-    "AppearType : OFFSET",
-};
-
-static GadgetParamInfo s_paramInfo[] = {
-    {4, "MoveRange", 0, 0, 0, 200.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
-    {4, "SearchRange", 0, 0, 0, 0.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
-    {4, "SearchAngle", 0, 0, 0, 0.0f, -360.0f, 360.0f, fn_800CBC20, 0},
-    {4, "SearchWidth", 0, 0, 0, 100.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
-    {4, "SearchHeight", 0, 0, 0, 100.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
-    {4, "SearchHeightOffset", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, fn_800CBC20, 0},
-    {4, "MoveSpeedRatio", 0, 0, 0, 1.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
-    {1, "AppearType", 0, 0, 1, 0.0f, 0.0f, 0.0f, fn_80289928, 0},
-    {1, "NOT_USE", 0, 0, 0, 0.0f, 0.0f, 0.0f, fn_800CBC20, 0},
-    {4, "BakudanTime", 0, 0, 0, 5.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
-    {4, "OffsetPos_X", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, fn_80289928, 0},
-    {4, "OffsetPos_Y", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, fn_80289928, 0},
-    {4, "OffsetPos_Z", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, fn_80289928, 0},
-    {0, 0, 0, 0, 0, 0.0f, 0.0f, 0.0f, 0, 0},
-};
-
-GadgetTypeInfo lbl_80550810 = {
-    "EGG_PIERROT", fn_80289818, fn_802897E8, EggPierrotTask::Create, 0, 0, 0x78, 2, 0, 5,
-    s_paramInfo,
-};
-
 BakudanManager::BakudanManager(EggPierrot *owner) : m_owner(owner) {
-    m_state = 0;
+    m_state = STATE_START;
 }
 
-// Matching workaround: auto_inline around this destructor. The original keeps checked_delete<T> out of
-// line and emits this destructor at its definition; with the stock GC/2.7 compiler and -inline
-// noauto that needs auto_inline here. A tooling constraint, not a claim about the original source;
-// revisit if a destructor called from checked_delete turns out to be inlined in the original.
-#pragma auto_inline on
 BakudanManager::~BakudanManager() {
     field_0x20.fn_801D455C();
     m_owner = 0;
     fn_8028C42C();
 }
-#pragma auto_inline reset
 
 void BakudanManager::fn_8028C5D8() {
     fn_8028C010();
     switch (m_state) {
-    case 0:
+    case STATE_START:
         fn_8028C284();
-        m_state = 1;
+        m_state = STATE_REFILL;
         break;
-    case 1:
+    case STATE_REFILL:
         fn_8028C284();
         break;
-    case 2: {
+    case STATE_THROW: {
         if (boost::shared_ptr<ThrowBomb> bomb = m_bombs[2].lock()) {
             Unk801A4430 *frames = m_owner->fn_8017CC74();
             if (frames != 0 && frames->fn_801A46E4(s_bombFrames[2]) != 0) {
@@ -163,14 +137,13 @@ void BakudanManager::fn_8028C5D8() {
                 }
             }
         }
-        m_state = 0;
+        m_state = STATE_START;
         break;
     }
-    case 3:
+    case STATE_FADE_OUT:
         fn_8028C100();
         break;
-    case 4:
-        /* Nothing in this file or EggPierrotAI stores 4, but the original switch tests for it. */
+    case STATE_NONE:
         break;
     }
 }
@@ -250,16 +223,13 @@ void BakudanManager::fn_8028C010() {
 
 void PierrotBall::fn_8028C00C(AttackCallbackParam &param) {}
 
-/* Not matching: for the probe, the original loads field_0x2C into f31 before the calls to
- * fn_8017C690 and UnkWorld_80021B08's Instance() and saves f31 in the frame (16 bytes more);
- * this build loads it after them. */
 PierrotBall::PierrotBall(EggPierrot *owner) : m_owner(owner), field_0x2C(12.0f), field_0x38(1.0f) {
-    field_0x34 = 0;
+    m_state = STATE_START;
     field_0x28 = 6.0f;
     field_0x58.Clear();
     fn_8040E970(&field_0x4);
 
-    field_0x18 = WorldSingleton::Instance()->fn_800C7EA8(*fn_8017C690(m_owner), field_0x2C,
+    field_0x18 = WorldSingleton::Instance()->fn_800C7EA8(*fn_8017C690(m_owner), fn_8028B260(),
                                                          g_unk_805F56D0[0], 4, 0,
                                                          fn_8017D014(m_owner), lbl_805E07A0);
     if (field_0x18) {
@@ -278,24 +248,21 @@ PierrotBall::PierrotBall(EggPierrot *owner) : m_owner(owner), field_0x2C(12.0f),
     field_0x10 = fn_801E7128(boost::weak_ptr<CharInfo>(fn_8017D014(m_owner)), 0x40800);
 }
 
-// Matching workaround: auto_inline around this destructor, as for BakudanManager's.
-#pragma auto_inline on
 PierrotBall::~PierrotBall() {
     if (field_0x18) {
         WorldSingleton::Instance()->fn_800C78B0(&field_0x18);
     }
     field_0x3C.fn_801D455C();
 }
-#pragma auto_inline reset
 
 void PierrotBall::fn_8028B364() {
     fn_8028B0C8();
     Vector3 center(*fn_8017C690(m_owner) + Vector3(0.0f, field_0x2C, 0.0f));
-    switch (field_0x34) {
-    case 0:
+    switch (m_state) {
+    case STATE_START:
         field_0x10->SetFlags(1);
         // fall through
-    case 1: {
+    case STATE_ROLL: {
         Vector3 velocity(*fn_80181F0C(m_owner));
         if (!fn_8000A950(fn_8017C3B0(m_owner))) {
             velocity *= 1.0f / fn_8017C3B0(m_owner);
@@ -467,19 +434,11 @@ EggPierrot::EggPierrot() : EnemyWalkerCommon(ENEMY_EGG_PIERROT) {
     field_0x2A5 = false;
 }
 
-/* Matching workaround: auto_inline around this destructor. The original's EggPierrotTask destructor
- * calls EnemyTemplate's, which calls this one. With the stock GC/2.7 compiler and -inline noauto,
- * EggPierrotTask's expands EnemyTemplate's (61 words against 36) unless auto_inline is on here.
- * Defining this destructor inline gives the same code but moves it out of the original's function
- * order. A tooling constraint, not a claim about the original source. Revisit when this file leaves
- * cflags_game_noauto. */
-#pragma auto_inline on
 EggPierrot::~EggPierrot() {
     if (m_bakudan.get() != 0) {
         m_bakudan.reset();
     }
 }
-#pragma auto_inline reset
 
 void EggPierrot::fn_8019B35C(UnkGadgetOwner_800C9CD0 *owner) {
     fn_8019B360(owner);
@@ -594,7 +553,7 @@ void EggPierrot::fn_8019B408(EnemyMotionEventArg &event) {
     EnemyDispCommon::fn_8019B408(event);
     if (event.field_0x0 == 0x5000 && static_cast<const int *>(event.field_0x4)[0] == 2 &&
         field_0x2A5) {
-        m_bakudan->SetState(2);
+        m_bakudan->SetState(BakudanManager::STATE_THROW);
     }
 }
 
@@ -670,11 +629,11 @@ void EggPierrot::fn_801A84DC() {
 }
 
 void EggPierrot::fn_80289D08() {
-    m_bakudan->SetState(3);
+    m_bakudan->SetState(BakudanManager::STATE_FADE_OUT);
 }
 
 void EggPierrot::fn_80289CD4() {
-    m_bakudan->SetState(0);
+    m_bakudan->SetState(BakudanManager::STATE_START);
 }
 
 bool EggPierrot::fn_80289CA4() const {
@@ -684,6 +643,8 @@ bool EggPierrot::fn_80289CA4() const {
     return false;
 }
 
+const char *EggPierrotTask::s_name = "EggPierrot";
+
 EggPierrotTask::EggPierrotTask(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
     : EnemyTemplate<EggPierrot, EggPierrotAI>(parent, owner) {
     m_enemy = this;
@@ -691,6 +652,11 @@ EggPierrotTask::EggPierrotTask(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
 }
 
 EggPierrotTask::~EggPierrotTask() {}
+
+static const char *s_appearTypeLabels[2] = {
+    "AppearType : WANDER",
+    "AppearType : OFFSET",
+};
 
 } // namespace EggPierrot
 
@@ -716,9 +682,9 @@ extern "C" const char *fn_80289928(UnkParamCursor_800CBC20 *cursor) {
 
 /* Registers the resource file of the stage's variant (stages 300 and 301: horror; 501 and 602:
  * busou; others: pierro) and records the variant for the sound tables. */
-/* Not matching: the three resource file names are at .rodata+0x438, +0x458 and +0x478 in this
- * build against +0x4F8, +0x518 and +0x538 in the original, so three addi offsets differ; the
- * shorter .rodata is described in configure.py. */
+/* Not matching: the three resource file names are at .rodata+0x4E8, +0x508 and +0x528 in this
+ * build against +0x4F8, +0x518 and +0x538 in the original, so three addi offsets differ (see the
+ * comment on the includes). */
 extern "C" void fn_80289818() {
     UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();
     switch (lbl_8057D6A0.field_0xA8.field_0x0) {
@@ -750,3 +716,29 @@ extern "C" void fn_802897E8() {
 void EggPierrot::EggPierrotTask::Create(UnkGadgetOwner_800C9CD0 *owner) {
     new EggPierrotTask(UnkTaskManager_8001C4F8::Instance()->GetLayer(14), owner);
 }
+
+namespace EggPierrot {
+
+static GadgetParamInfo s_paramInfo[] = {
+    {4, "MoveRange", 0, 0, 0, 200.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
+    {4, "SearchRange", 0, 0, 0, 0.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
+    {4, "SearchAngle", 0, 0, 0, 0.0f, -360.0f, 360.0f, fn_800CBC20, 0},
+    {4, "SearchWidth", 0, 0, 0, 100.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
+    {4, "SearchHeight", 0, 0, 0, 100.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
+    {4, "SearchHeightOffset", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, fn_800CBC20, 0},
+    {4, "MoveSpeedRatio", 0, 0, 0, 1.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
+    {1, "AppearType", 0, 0, 1, 0.0f, 0.0f, 0.0f, fn_80289928, 0},
+    {1, "NOT_USE", 0, 0, 0, 0.0f, 0.0f, 0.0f, fn_800CBC20, 0},
+    {4, "BakudanTime", 0, 0, 0, 5.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
+    {4, "OffsetPos_X", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, fn_80289928, 0},
+    {4, "OffsetPos_Y", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, fn_80289928, 0},
+    {4, "OffsetPos_Z", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, fn_80289928, 0},
+    {0, 0, 0, 0, 0, 0.0f, 0.0f, 0.0f, 0, 0},
+};
+
+GadgetTypeInfo lbl_80550810 = {
+    "EGG_PIERROT", fn_80289818, fn_802897E8, EggPierrotTask::Create, 0, 0, 0x78, 2, 0, 5,
+    s_paramInfo,
+};
+
+} // namespace EggPierrot
