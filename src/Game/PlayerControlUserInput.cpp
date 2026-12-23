@@ -483,7 +483,7 @@ void UserInput::fn_8009FD64(const UnkObject_80079F8C *input, const Vector3 &move
         case 0x86:
             if (!m_player->field_0xA8.Test(0xB) && !m_player->field_0xA8.Test(0x1E)) {
                 Vector3 worldDir = fn_80410098(Vector3(0.0f, 0.0f, -1.0f), &nearChar->m_rotation,
-                                               nearChar->field_0x30);
+                                               nearChar->m_rotateOrder);
                 UnkHandle_800ABCE8 handle;
                 if (fn_800ABC0C(&handle, m_player, m_player->m_position, worldDir, 40.0f, true) ==
                     4) {

@@ -68,7 +68,7 @@ RollCircleObj::RollCircleObj(SetAdapter *owner, RollCircle *holder, u32 index)
     : m_index(index), m_holder(holder), m_owner(owner) {
     m_angle = index * (DegreesToRadians(360.0f) / m_holder->m_params.objNum);
     m_charInfo = fn_8015CD90(0x2C, 4);
-    m_charInfo->field_0x30 = 1;
+    m_charInfo->m_rotateOrder = 1;
     m_model = fn_8015F800(RESOURCE_STAGE_GADGET, "ROLLCIRCLE.BIN");
     m_model->CreateModel(m_holder->m_params.model, 0);
     m_model->fn_80161FC8(m_holder->m_params.model, boost::weak_ptr<CharInfo>(m_charInfo));

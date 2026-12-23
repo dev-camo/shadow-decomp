@@ -23,7 +23,7 @@ class UnkPlayerOptions_800AAF64 {
     UnkPlayerOptions_800AAF64(const boost::shared_ptr<Player::PlayerBase> &player);
     ~UnkPlayerOptions_800AAF64();
 
-    /* Copies the player's position, rotation, the vectors at 0x18 and 0x24, the word at 0x30 and
+    /* Copies the player's position, rotation, the vectors at 0x18 and 0x24, the rotate order and
      * the pointer at 0x60 to both options. */
     void fn_800AAE14();
     /* Returns a weak pointer to the option at index (not range-checked). */

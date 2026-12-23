@@ -6,7 +6,7 @@
 #include "Game/CharCommandUnit.h"
 
 GadgetCharInfo::GadgetCharInfo(int arg0) : CharInfo(arg0), m_commandUnit() {
-    field_0x30 = 2;
+    m_rotateOrder = 2;
     field_0x5C = 4;
 }
 
@@ -32,7 +32,7 @@ void fn_8015CEA0(const CharInfo *info, Matrix34 *matrix) {
     if (matrix != 0) {
         matrix->SetIdentity();
         matrix->Translate(info->m_position);
-        switch (info->field_0x30) {
+        switch (info->m_rotateOrder) {
         case 2:
             matrix->RotateY(info->m_rotation.y);
             matrix->RotateX(info->m_rotation.x);

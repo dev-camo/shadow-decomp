@@ -26,7 +26,7 @@ DarkSpinEntrance::DarkSpinEntrance(Task *parent, SetAdapter *owner) : Gadget(par
      * this local until the constructor returns, and nothing reads it. */
     boost::shared_ptr<GadgetCharInfo> charInfo = fn_8015CB88(0x86, 4, "DarkSpinEntrance");
     m_charInfo = fn_8015CB88(0x86, 4, "DarkSpinEntrance");
-    m_charInfo->field_0x30 = 2;
+    m_charInfo->m_rotateOrder = 2;
 
     boost::shared_ptr<CharaColliBase> probe = WorldSingleton::Instance()->fn_800C7A84(
         m_charInfo, 2.5f, m_radius, 0x40000, 10, 0, lbl_805E07A0, lbl_80584068, 0);

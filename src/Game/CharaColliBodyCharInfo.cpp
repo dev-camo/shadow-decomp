@@ -11,7 +11,7 @@ CharaColliBodyCharInfo::CharaColliBodyCharInfo(boost::weak_ptr<CharInfo> owner,
                                                const UnkRangeDesc_80037668 *desc, u16 arg0,
                                                u16 arg1)
     : CharaColliBody(desc, owner.lock()->m_position, owner.lock()->m_rotation,
-                     owner.lock()->field_0x30, arg0, arg1, owner) {}
+                     owner.lock()->m_rotateOrder, arg0, arg1, owner) {}
 
 /* Borrows the owner's raw pointer: the temporary shared pointer from lock() is destroyed
  * (0x800C16F0) before the null test and the first read of the owner's fields (0x800C170C), so
@@ -40,8 +40,8 @@ void CharaColliBodyCharInfo::UnkSlot32() {
         field_0x28 = 1;
     }
 
-    if (charInfo->field_0x30 != field_0x58) {
-        field_0x58 = charInfo->field_0x30;
+    if (charInfo->m_rotateOrder != field_0x58) {
+        field_0x58 = charInfo->m_rotateOrder;
         field_0x28 = 1;
     }
 }

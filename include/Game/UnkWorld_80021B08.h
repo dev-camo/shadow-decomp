@@ -43,10 +43,10 @@ class UnkWorld_80021B08 {
     void fn_800C8B80();
 
     /* The functions that create a probe, add it to the world and return it (behaviour inferred).
-     * flags goes to the probe's ranges, group selects the probe's list, and the word after it is
-     * passed on to both and not understood. owner is the character info that the probe belongs to;
-     * fn_800C81F4, fn_800C7F7C, fn_800C7DEC, fn_800C7C34, fn_800C7A84 and fn_800C78D4 also take the
-     * position and the rotation from it. */
+     * flags goes to the probe's ranges, group (the culling group of a collision setting) selects
+     * the probe's list, and the word after it is passed on to both and not understood. owner is the
+     * character info that the probe belongs to; fn_800C81F4, fn_800C7F7C, fn_800C7DEC, fn_800C7C34,
+     * fn_800C7A84 and fn_800C78D4 also take the position and the rotation from it. */
     /* From the loaded collision data collision: a CharaColliBody for one shape or a
      * CharaColliGeneral for more (the word at 0x14 of the data is not 0). group is a full word:
      * AttackObject's constructor passes a word member unchanged (USA (GUPE8P) 0x801993B0), and this

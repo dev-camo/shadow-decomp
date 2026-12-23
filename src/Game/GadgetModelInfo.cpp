@@ -39,11 +39,11 @@ static UnkBitFlags_80014E04 lbl_805EF210;
 /* The texture dictionary that a part's texture animation needs loaded. */
 static const char *s_textureDictionary = "STG_GDT.TXD";
 
-/* Indexed by the words at 0x8 and 0xC of a probe table entry: the word that the attach methods
- * store at 0x30 of the owner's character info, and the argument they pass to the probe factory.
- * The indices are not checked. */
-static const int s_ownerWords[] = {0, 1, 2};
-static const int s_probeArguments[] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 10, 11};
+/* The values for the rotate orders and the culling groups of the probe table's entries: the order
+ * that the attach methods store in the owner's character info, and the group they pass to the probe
+ * factory. The indices are not checked. */
+static const int s_rotateOrders[] = {0, 1, 2};
+static const int s_cullingGroups[] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 10, 11};
 
 /* The entry of the light table (CLIGHT) of each part kind (the word at 0x34 of a part's entry). */
 static const int s_partLightEntries[] = {4, 5, 6, 7, 0, 1, 2, 3, 8, 9, 10, 11, 12, 13, 14, 15};
@@ -749,13 +749,13 @@ bool GadgetModelInfo::EnableCollisionSettingSub(int index, boost::weak_ptr<CharI
         UnkModelProbeData probe;
         probe.name = entry->name;
         probe.probe = WorldSingleton::Instance()->fn_800C81F4(
-            info, collision, s_probeArguments[entry->field_0xC], 0);
+            info, collision, s_cullingGroups[entry->cullingGroup], 0);
         probe.resource = entry;
         field_0x64.push_back(probe);
 
         boost::shared_ptr<CharInfo> owner = info.lock();
         if (owner.get() != 0) {
-            owner->field_0x30 = s_ownerWords[entry->field_0x8];
+            owner->m_rotateOrder = s_rotateOrders[entry->rotateOrder];
         }
         return true;
     }
@@ -794,13 +794,13 @@ bool GadgetModelInfo::fn_80161CDC(int index, boost::weak_ptr<CharInfo> info,
         UnkModelProbeData probe;
         probe.name = entry->name;
         probe.probe = WorldSingleton::Instance()->fn_800C7F7C(
-            info, collision, motion, s_probeArguments[entry->field_0xC], 0);
+            info, collision, motion, s_cullingGroups[entry->cullingGroup], 0);
         probe.resource = entry;
         field_0x64.push_back(probe);
 
         boost::shared_ptr<CharInfo> owner = info.lock();
         if (owner.get() != 0) {
-            owner->field_0x30 = s_ownerWords[entry->field_0x8];
+            owner->m_rotateOrder = s_rotateOrders[entry->rotateOrder];
         }
         return true;
     }
@@ -1024,7 +1024,7 @@ void GadgetModelInfo::fn_80161090(const char *name, int arg1) {
 void GadgetModelInfo::fn_8016108C() {}
 
 UnkModelMotionData::UnkModelMotionData()
-    : field_0x0(0), field_0xC(0), field_0x10(0), field_0x14(0), field_0x18(0), field_0x1C(0) {}
+    : field_0x0(0), field_0xC(0), field_0x10(0), motionId(0), field_0x18(0), field_0x1C(0) {}
 
 bool GadgetModelInfo::SetupMotionSub(int index) {
     const UnkModelMotionResource *resource = &field_0x30->m_motions[index];
@@ -1059,7 +1059,7 @@ bool GadgetModelInfo::SetupMotionSub(int index) {
             motion.field_0x0 = resource->name;
             motion.field_0x4 = boost::shared_ptr<_stMtnPlayWork>(control, fn_8041B884);
             motion.field_0x10 = id;
-            motion.field_0x14 = motionId;
+            motion.motionId = motionId;
             motion.field_0xC = counter;
             motion.field_0x18 = resource;
             field_0x58.push_back(motion);
@@ -1097,7 +1097,7 @@ bool GadgetModelInfo::fn_80160B18(int arg0) {
          ++it) {
         UnkModelMotionData &entry = *it;
         if (arg0 == entry.field_0x18->field_0x18) {
-            fn_80417568(entry.field_0x4.get(), static_cast<u16>(entry.field_0x14));
+            fn_80417568(entry.field_0x4.get(), static_cast<u16>(entry.motionId));
             return true;
         }
     }
@@ -1109,7 +1109,7 @@ bool GadgetModelInfo::fn_80160A84(int arg0, int arg1) {
          ++it) {
         UnkModelMotionData &entry = *it;
         if (arg0 == entry.field_0x18->field_0x18) {
-            fn_80417568(entry.field_0x4.get(), static_cast<u16>(arg1 + entry.field_0x14 - 1));
+            fn_80417568(entry.field_0x4.get(), static_cast<u16>(arg1 + entry.motionId - 1));
             return true;
         }
     }
@@ -1121,7 +1121,7 @@ bool GadgetModelInfo::fn_801609F8(const char *name) {
          ++it) {
         UnkModelMotionData &entry = *it;
         if (strcmp(entry.field_0x0, name) == 0) {
-            fn_80417568(entry.field_0x4.get(), static_cast<u16>(entry.field_0x14));
+            fn_80417568(entry.field_0x4.get(), static_cast<u16>(entry.motionId));
             return true;
         }
     }
@@ -1133,7 +1133,7 @@ bool GadgetModelInfo::fn_80160960(const char *name, int arg1) {
          ++it) {
         UnkModelMotionData &entry = *it;
         if (strcmp(entry.field_0x0, name) == 0) {
-            fn_80417568(entry.field_0x4.get(), static_cast<u16>(arg1 + entry.field_0x14 - 1));
+            fn_80417568(entry.field_0x4.get(), static_cast<u16>(arg1 + entry.motionId - 1));
             return true;
         }
     }
@@ -1145,7 +1145,7 @@ bool GadgetModelInfo::fn_801608AC(int arg0, int arg1) {
          ++it) {
         UnkModelMotionData &entry = *it;
         if (arg0 == entry.field_0x18->field_0x18) {
-            u16 motion = arg1 + entry.field_0x14 - 1;
+            u16 motion = arg1 + entry.motionId - 1;
             fn_80417568(entry.field_0x4.get(), motion);
             MotionRange range;
             fn_804125F4(&range, motion);
@@ -1186,7 +1186,7 @@ static inline void releaseMotion(UnkModelMotionData &motion) {
         motion.field_0xC = 0;
     }
     motion.field_0x10 = 0;
-    motion.field_0x14 = 0;
+    motion.motionId = 0;
     motion.field_0x18 = 0;
     motion.field_0x1C = 0;
 }
@@ -1286,7 +1286,7 @@ s32 GadgetModelInfo::GetMotionID(const char *name) {
     for (std::list<UnkModelMotionData>::iterator it = field_0x58.begin(); it != field_0x58.end();
          ++it) {
         if (strcmp(it->field_0x0, name) == 0) {
-            return it->field_0x14;
+            return it->motionId;
         }
     }
     return 0;

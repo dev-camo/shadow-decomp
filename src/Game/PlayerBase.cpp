@@ -45,7 +45,7 @@ PlayerBase::PlayerBase(int arg0, UnkCharacterId character, const char *name)
     field_0x5C = arg0;
     fn_801DC984(name);
     m_character = character;
-    field_0x30 = 2;
+    m_rotateOrder = 2;
     m_invincibleCount = 0;
     m_unlimitedBulletCount = 0;
     m_ignoreInputCount = 0;

@@ -238,7 +238,7 @@ Matrix34 VacuumObject::fn_80237F10() {
     } else if (!field_0x4->field_0xC.expired()) {
         boost::shared_ptr<CharInfo> charInfo = field_0x4->field_0xC.lock();
         return fn_8040FFBC(Matrix34::Translation(charInfo->m_position), &charInfo->m_rotation,
-                           charInfo->field_0x30);
+                           charInfo->m_rotateOrder);
     }
     //! @bug When both the weapon and the character info have expired, the function returns
     //! without writing its result, and the callers copy whatever the result holds.

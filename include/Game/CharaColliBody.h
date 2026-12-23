@@ -72,7 +72,7 @@ class CharaColliBody : public CharaColliBaseCharInfo {
 
     /* 0x40 */ Vector3 m_position;      /* name inferred from GetPosition and SetPosition */
     /* 0x4C */ UnkRotation3 m_rotation; /* name inferred from SetRotation */
-    /* CharaColliBodyCharInfo copies CharInfo::field_0x30 into it; UnkSlot33 passes it to the
+    /* CharaColliBodyCharInfo copies CharInfo::m_rotateOrder into it; UnkSlot33 passes it to the
      * range's slot 18 after the position and the rotation. */
     /* 0x58 */ int field_0x58;
     /* The range that the factory creates in the constructor; the destructor deletes it (name

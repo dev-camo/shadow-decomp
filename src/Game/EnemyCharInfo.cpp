@@ -17,7 +17,7 @@ EnemyCharInfo::EnemyCharInfo(int arg0)
       field_0x98(1.0f), field_0x9C(lbl_805E07A0), field_0xA8(10.0f), field_0xAC(50.0f),
       field_0xB0(50.0f), field_0xB4(6.0f), field_0xB8(DegreesToRadians(30.0f)) {
     field_0x5C = 3;
-    field_0x30 = 2;
+    m_rotateOrder = 2;
 }
 
 EnemyCharInfo::~EnemyCharInfo() {}

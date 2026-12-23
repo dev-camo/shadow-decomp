@@ -47,7 +47,7 @@ struct UnkModelMotionData {
     /* 0x04 */ boost::shared_ptr<_stMtnPlayWork> field_0x4;
     /* 0x0C */ Unk80015A7C *field_0xC;
     /* 0x10 */ unsigned int field_0x10;
-    /* 0x14 */ u32 field_0x14;
+    /* 0x14 */ u32 motionId; /* returned by GadgetModelInfo::GetMotionID */
     /* 0x18 */ const UnkModelMotionResource *field_0x18;
     /* 0x1C */ u32 field_0x1C;
 };
@@ -76,12 +76,14 @@ CHECK_SIZEOF(UnkModelPartData, 0x24);
 /* An entry of the resource's probe table (the array at 0x18 of the model resource, 0x18 bytes
  * apart). EnableCollisionSettingSub attaches a probe from it: the name the probe is attached under,
  * the collision file passed to GetData, two small indices into its lookup tables and the id that
- * the probe lookups compare. */
+ * the probe lookups compare. The North American Xbox release says that the indices are an "illegal
+ * rotate order" and an "illegal culling group" when they are too large (0x17D540, 0x17D9A0). */
 struct UnkModelProbeResource {
     /* 0x00 */ const char *name;
     /* 0x04 */ const char *fileName;
-    /* 0x08 */ int field_0x8;    /* index into the owner word table (0 to 2, unchecked) */
-    /* 0x0C */ int field_0xC;    /* index into the probe argument table (0 to 10, unchecked) */
+    /* 0x08 */ int rotateOrder; /* 0 to 2, unchecked */
+    /* 0x0C */ int
+        cullingGroup; /* index into the table of the culling groups (0 to 10, unchecked) */
     /* 0x10 */ u8 field_0x10[4]; /* Unrecovered storage. */
     /* 0x14 */ int id;
 };

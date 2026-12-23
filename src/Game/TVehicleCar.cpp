@@ -176,7 +176,7 @@ TVehicleCar::TVehicleCar(int type) : TVehicleBase(type), m_started(0) {
     fn_801B91A4();
     m_move = boost::shared_ptr<TVehicleCarMove>(
         new TVehicleCarMove(this, TVehicleCarMove::fn_801BA558(type)));
-    field_0x30 = 1;
+    m_rotateOrder = 1;
 }
 
 TVehicleCar::~TVehicleCar() {

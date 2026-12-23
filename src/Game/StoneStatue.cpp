@@ -53,7 +53,7 @@ StoneStatue::StoneStatue(Task *parent, SetAdapter *owner)
     m_name = s_name;
 
     m_charInfo = fn_8015CD90(0x2F, 4);
-    m_charInfo->field_0x30 = 1;
+    m_charInfo->m_rotateOrder = 1;
 
     if (owner->m_adapterState == 0) {
         fn_800C9930(owner, new StoneStatueSetState);

@@ -161,7 +161,7 @@ UnkEffectParams_8015F0B8::UnkEffectParams_8015F0B8(const boost::shared_ptr<CharI
     field_0x4C = 300;
     field_0x50 = 0;
     field_0x54 = 0;
-    field_0x58 = charInfo->field_0x30;
+    field_0x58 = charInfo->m_rotateOrder;
 }
 
 UnkEffectParams_8015F0B8::UnkEffectParams_8015F0B8(const boost::shared_ptr<CharInfo> &charInfo,
@@ -174,7 +174,7 @@ UnkEffectParams_8015F0B8::UnkEffectParams_8015F0B8(const boost::shared_ptr<CharI
     field_0x10.x = charInfo->m_rotation.x;
     field_0x10.y = charInfo->m_rotation.y;
     field_0x10.z = charInfo->m_rotation.z;
-    field_0x58 = charInfo->field_0x30;
+    field_0x58 = charInfo->m_rotateOrder;
 }
 
 void fn_8015F018(void) {

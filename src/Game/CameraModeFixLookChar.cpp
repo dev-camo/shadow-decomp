@@ -41,7 +41,7 @@ void CameraModeFixLookChar::UnkSlot1(SonicteamUSA::System::Camera::CameraRequest
 
     if (owner) {
         Vector3 end(owner->m_position +
-                    fn_80410098(field_0xBC, &owner->m_rotation, owner->field_0x30));
+                    fn_80410098(field_0xBC, &owner->m_rotation, owner->m_rotateOrder));
 
         m_points.SetEnd(end);
 

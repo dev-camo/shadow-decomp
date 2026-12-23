@@ -98,7 +98,7 @@ ElecFootingRotateObj::ElecFootingRotateObj(SetAdapter *owner, ElecFootingRotate 
     : m_index(index), m_holder(holder), m_owner(owner) {
     m_angle = index * (DegreesToRadians(360.0f) / m_holder->m_params.objNum);
     m_charInfo = fn_8015CD90(0x20, 4);
-    m_charInfo->field_0x30 = 2;
+    m_charInfo->m_rotateOrder = 2;
     m_charInfo->m_rotation.x = m_charInfo->m_rotation.z = 0.0f;
     m_model = fn_8015F800(RESOURCE_STAGE_GADGET, "FOOTINGROTATE.BIN");
     m_model->CreateModel(0, 0);
