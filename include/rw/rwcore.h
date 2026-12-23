@@ -2149,7 +2149,7 @@ RwBool fn_804864AC(void);                                           /* terminate
 RwBool fn_804864F8(const RwMemoryFunctions *memFuncs, RwUInt32 initFlags,
                    RwUInt32 resArenaSize); /* initialize */
 /* Waits for the queued frames, then gives the shown external frame buffer and the one the next
- * frame is copied to (src/rw/fn_804953C0.c). */
+ * frame is copied to (src/rw/driver/gcn/dldevice.c). */
 void fn_804953C0(void **shownFrameBuffer, void **nextFrameBuffer);
 
 /* The records of the dependency pass of unlocking a pipeline (the unit fn_8049D408.c); fn_8049C1E0

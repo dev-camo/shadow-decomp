@@ -12,6 +12,9 @@
 extern "C" {
 #endif
 
+/* The toolkit's plugin ID, for its errors and memory hints (inferred) */
+#define rwID_CHARSET 0x180
+
 /* A character set is a raster holding the font's characters */
 typedef RwRaster RtCharset;
 

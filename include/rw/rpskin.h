@@ -162,6 +162,10 @@ RwInt32 fn_8044EE3C(const RpAtomic *atomic);                         /* atomic s
 /* the instancing of the skin's geometry (inferred) */
 RwResEntry *fn_8044F9E4(RpGeometry *geometry, void *owner, RwResEntry **resEntryOwner);
 RwResEntry *fn_80450938(RpGeometry *geometry, void *owner, RwResEntry **resEntryOwner);
+/* the callbacks of the material effects pipeline: instance, reinstance and render */
+RpAtomic *fn_80451A6C(RpAtomic *atomic, RpGameCubeRenderMesh *renderMesh);
+RpAtomic *fn_80451B20(RpAtomic *atomic, RpGameCubeRenderMesh *renderMesh);
+RpAtomic *fn_80451BCC(RpAtomic *atomic, RpGameCubeRenderMesh *renderMesh);
 RwBool fn_80451D60(RwUInt32 flags);                    /* opens the pipelines */
 RwBool fn_80451E0C(void);                              /* closes the pipelines */
 RpAtomic *fn_80451E6C(RpAtomic *atomic, RwInt32 type); /* sets the skin pipeline */

@@ -154,6 +154,8 @@ RwBool fn_80448A1C(RpAtomic *atomic, RpPTankData *ptankGlobal, RwInt32 actPCount
                    RwUInt32 instFlags);
 RwBool fn_80448A24(RpAtomic *atomic, RpPTankData *ptankGlobal, RwInt32 actPCount);
 
+extern RpPTankCallBacks lbl_8056D6F8; /* the default callbacks */
+
 /* the engine plugin constructor and destructor, which create and destroy the tank pipeline
  * (GameCube) */
 void *fn_804485BC(void *object, RwInt32 offset, RwInt32 size);
@@ -162,6 +164,17 @@ void *fn_80448610(void *object, RwInt32 offset, RwInt32 size);
 /* the lighting and render callbacks of the tank pipeline (GameCube) */
 void *fn_80448CB0(void *object, RpGameCubeRenderMesh *renderMesh);
 RpAtomic *fn_80448D04(RpAtomic *atomic, RpGameCubeRenderMesh *renderMesh);
+
+/* a tank constant, addressed from the tank's streams (RpPTankAtomicExtPrv.publicData) */
+#define PTANKCONSTANT(member) (RpPTankAtomicExtPrv.member - RpPTankAtomicExtPrv.publicData)
+
+/* a member of one of the two camera axes (RpPTankData.cameraAxes) */
+#define PTANKCAMERAAXIS(index, member) ((index) * sizeof(RwV3d) + RwV3d.member)
+
+/* the constants of the particle kernels (GameCube) */
+extern const RwUInt32 lbl_805FB0A0; /* the address of the GX vertex FIFO */
+extern const RwReal *lbl_805EDD78;  /* the offsets of a corner from the center: {0.5, -0.5} */
+extern const RwReal *lbl_805EDD7C;  /* the constants of the sine and cosine */
 
 /* the particle kernels (GameCube, hand-written assembly), in pairs without and with a center: a
  * matrix per particle, no per-particle matrix, size or rotation (the constant size or the constant

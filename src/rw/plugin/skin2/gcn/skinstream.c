@@ -1,0 +1,183 @@
+/* RenderWare skinning plugin (plugin ID 0x116), GameCube: the stream format of a skin's native data
+ * (the byte weights and indices the kernels read). */
+#include "rw/rpskin.h"
+#include <string.h>
+
+/* The size of a native skin in the stream. The bind-pose buffers go back to the geometry's
+ * instanced data first, which the generic instancing then owns. */
+RwInt32 fn_8044E7D0(const RpGeometry *geometry) {
+    RwInt32 size;
+    RpSkin *skin = RPSKINGEOMETRYGETDATA(geometry);
+
+    /* the struct chunk header, the platform and the counts, then the used bones */
+    size = skin->numBoneIds + 20;
+    if (skin->maxNumWeightsForVertex > 1) {
+        size += geometry->numVertices * (skin->maxNumWeightsForVertex * 2);
+    }
+    size += skin->numBones * sizeof(RwMatrix);
+    if (skin->positions != NULL) {
+        RpGameCubeInstanceData *vbHeader = (RpGameCubeInstanceData *)(geometry->repEntry + 1);
+
+        SKINVERTEXBUFFERENTRY(vbHeader->vertexDescriptors[0].data)->ownerRef = NULL;
+        vbHeader->vertexDescriptors[0].data = skin->positions;
+        if (geometry->flags & rpGEOMETRYNORMALS) {
+            vbHeader->vertexDescriptors[1].data = skin->normals;
+        }
+        geometry->repEntry->destroyNotify = fn_8046288C;
+        skin->positions = NULL;
+        skin->normals = NULL;
+    }
+    size += fn_8044BDBC(skin);
+    return size;
+}
+
+/* Writes a native skin: a struct chunk with the platform, the counts, the used bones, the byte
+ * indices and weights, the matrices and the split data */
+RwStream *fn_8044E89C(RwStream *stream, const RpGeometry *geometry) {
+    RwPlatformID id = rwID_GAMECUBE;
+    RwUInt32 skinInfo;
+    RwInt32 numVertices;
+    RwInt32 size;
+    RwInt32 maxWeights;
+    const RpSkin *skin;
+
+    if (fn_8047CEF0(stream, rwID_STRUCT, fn_8044E7D0(geometry) - 12, RW_STREAM_VERSION,
+                    RW_STREAM_BUILD) == NULL) {
+        return NULL;
+    }
+    if (fn_8047D458(stream, &id, sizeof(RwInt32)) == NULL) {
+        return NULL;
+    }
+
+    numVertices = geometry->numVertices;
+    skin = RPSKINGEOMETRYGETDATA(geometry);
+    /* the byte lengths below use this count, read with the packed counts */
+    maxWeights = skin->maxNumWeightsForVertex;
+    skinInfo =
+        ((maxWeights & 0xFF) << 16) | ((skin->numBoneIds & 0xFF) << 8) | (skin->numBones & 0xFF);
+    if (fn_8047D458(stream, (RwInt32 *)&skinInfo, sizeof(RwUInt32)) == NULL) {
+        return NULL;
+    }
+    if (fn_80480ED0(stream, skin->boneIds, skin->numBoneIds) == NULL) {
+        return NULL;
+    }
+    if (skin->maxNumWeightsForVertex > 1) {
+        size = maxWeights * numVertices;
+        if (fn_80480ED0(stream, skin->indices, size) == NULL) {
+            return NULL;
+        }
+        if (fn_80480ED0(stream, skin->weights, size) == NULL) {
+            return NULL;
+        }
+    }
+    if (fn_80480ED0(stream, skin->skinToBoneMatrices, skin->numBones * sizeof(RwMatrix)) == NULL) {
+        return NULL;
+    }
+    if (fn_8044BB18(stream, skin) != NULL) {
+        return stream;
+    }
+    return NULL;
+}
+
+/* Reads a native skin; its byte weights and indices, matrices and used bones share one block */
+RwStream *fn_8044EAD0(RwStream *stream, RpGeometry *geometry) {
+    RwUInt32 version;
+    RwUInt32 size;
+    RwUInt32 skinInfo;
+    RwInt32 numVertices;
+    RwPlatformID id;
+    RpSkin *skin;
+
+    if (!fn_8047CF50(stream, rwID_STRUCT, &size, &version)) {
+        return NULL;
+    }
+    if (version < rwLIBRARYBASEVERSION || version > RW_STREAM_VERSION) {
+        RWERRORPLUGIN(rpID_SKINPLUGIN, (E_RW_BADVERSION));
+        return NULL;
+    }
+    if (fn_8047D868(stream, &id, sizeof(RwInt32)) == NULL) {
+        return NULL;
+    }
+    if (id != rwID_GAMECUBE) {
+        return NULL;
+    }
+
+    skin = RwFreeListAlloc(lbl_8056D708.freeList, rwMEMHINT_SKIN);
+    memset(skin, 0, sizeof(RpSkin));
+    if (fn_8047D868(stream, (RwInt32 *)&skinInfo, sizeof(RwUInt32)) == NULL) {
+        return NULL;
+    }
+    skin->numBones = skinInfo & 0xFF;
+    skin->numBoneIds = (skinInfo >> 8) & 0xFF;
+    skin->maxNumWeightsForVertex = (skinInfo >> 16) & 0xFF;
+    numVertices = geometry->numVertices;
+
+    /* the rest of the chunk, after the platform and the counts */
+    size -= 8;
+    if (skin->maxNumWeightsForVertex > 1) {
+        skin->weights = RwMalloc(size + 5, rwMEMHINT_SKIN);
+        skin->indices = skin->weights + skin->maxNumWeightsForVertex * numVertices;
+        skin->indices = (RwUInt8 *)(((RwUInt32)skin->indices + 3) & ~3);
+        skin->skinToBoneMatrices =
+            (RwMatrix *)(skin->indices + skin->maxNumWeightsForVertex * numVertices);
+        skin->skinToBoneMatrices = (RwMatrix *)(((RwUInt32)skin->skinToBoneMatrices + 3) & ~3);
+        skin->boneIds = (RwUInt8 *)(skin->skinToBoneMatrices + skin->numBones);
+
+        size = skin->numBoneIds;
+        if (fn_80480D4C(stream, skin->boneIds, size) != size) {
+            return NULL;
+        }
+        size = skin->maxNumWeightsForVertex * numVertices;
+        if (fn_80480D4C(stream, skin->indices, size) != size) {
+            return NULL;
+        }
+        size = skin->maxNumWeightsForVertex * numVertices;
+        if (fn_80480D4C(stream, skin->weights, size) != size) {
+            return NULL;
+        }
+        size = skin->numBones * sizeof(RwMatrix);
+        if (fn_80480D4C(stream, skin->skinToBoneMatrices, size) != size) {
+            return NULL;
+        }
+    } else {
+        skin->weights = RwMalloc(size + 3, rwMEMHINT_SKIN);
+        skin->skinToBoneMatrices = (RwMatrix *)skin->weights;
+        skin->skinToBoneMatrices = (RwMatrix *)(((RwUInt32)skin->skinToBoneMatrices + 3) & ~3);
+        skin->boneIds = (RwUInt8 *)(skin->skinToBoneMatrices + skin->numBones);
+
+        size = skin->numBoneIds;
+        if (fn_80480D4C(stream, skin->boneIds, size) != size) {
+            return NULL;
+        }
+        size = skin->numBones * sizeof(RwMatrix);
+        if (fn_80480D4C(stream, skin->skinToBoneMatrices, size) != size) {
+            return NULL;
+        }
+    }
+
+    if (fn_8044BBFC(stream, skin) == NULL) {
+        return NULL;
+    }
+    fn_8044CCC0(geometry, skin);
+    return stream;
+}
+
+/* The size of an atomic's skin chunk: none, but the atomic's bind-pose buffers are given back to
+ * its instanced data first */
+RwInt32 fn_8044EE3C(const RpAtomic *atomic) {
+    SkinAtomicData *atomicData = RPSKINATOMICGETDATA(atomic);
+
+    if (atomicData->positions != NULL) {
+        RpGameCubeInstanceData *vbHeader = (RpGameCubeInstanceData *)(atomic->repEntry + 1);
+
+        SKINVERTEXBUFFERENTRY(vbHeader->vertexDescriptors[0].data)->ownerRef = NULL;
+        vbHeader->vertexDescriptors[0].data = atomicData->positions;
+        if (atomic->geometry->flags & rpGEOMETRYNORMALS) {
+            vbHeader->vertexDescriptors[1].data = atomicData->normals;
+        }
+        atomic->repEntry->destroyNotify = fn_8046288C;
+        atomicData->positions = NULL;
+        atomicData->normals = NULL;
+    }
+    return 0;
+}

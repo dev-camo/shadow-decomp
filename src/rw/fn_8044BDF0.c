@@ -7,7 +7,6 @@
 
 #define rpID_TOONPLUGIN 0x12E /* (inferred) */
 
-SkinGlobals lbl_8056D708 = {0};
 RwFreeList lbl_805E1538;   /* the skin free list */
 RwInt32 lbl_805EDD80 = 20; /* skins per free list block */
 RwInt32 lbl_805EDD84 = 1;  /* free list blocks allocated up front */
