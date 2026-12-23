@@ -78,7 +78,7 @@ Game/CameraMode.cpp:
 	.sdata2     start:0x805F27F8 end:0x805F2800
 
 Game/CameraRequest.cpp:
-	.text       start:0x8000EC28 end:0x8000EDC0
+	.text       start:0x8000EC28 end:0x8000EDD0
 
 Game/CameraShake.cpp:
 	.text       start:0x8000EDD0 end:0x8000F2E8
@@ -2549,7 +2549,8 @@ Game/fn_80176BE4.cpp:
 	.sdata2     start:0x805F5E78 end:0x805F5EF0
 
 Game/fn_80176C84.cpp:
-	.text       start:0x80177068 end:0x8017775C
+	.text       start:0x80177068 end:0x80177760
+	.ctors      start:0x804AADF4 end:0x804AADF8
 	.rodata     start:0x804C6D58 end:0x804C6D80
 	.data       start:0x8052CEC8 end:0x8052CF00
 	.sdata      start:0x805E7A30 end:0x805E7A50
@@ -6215,7 +6216,7 @@ Game/PjsEventCt.cpp:
 	.sdata2     start:0x805FAD80 end:0x805FAD88
 
 Game/BossDesireBase.cpp:
-	.text       start:0x8032AC4C end:0x8032ACF0
+	.text       start:0x8032AC4C end:0x8032AD30
 	.rodata     start:0x8050EBD0 end:0x8050EBF0
 	.data       start:0x8055E028 end:0x8055E040
 	.sdata      start:0x805EE488 end:0x805EE490

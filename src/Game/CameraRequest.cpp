@@ -1,10 +1,7 @@
 /* SonicteamUSA::System::Camera::CameraRequest (described in Game/CameraModeUser.h). USA (GUPE8P),
- * Japan (GUPJ8P) and PAL (GUPP8P) 0x8000EC28-0x8000EDC0. File name inferred from the class.
- * Definitions are in reverse address order (deferred inlining emits functions last-defined first).
- * The weak copy of boost::shared_ptr<CameraMode>'s default constructor that follows (0x8000EDC0)
- * stays outside the unit: no function here calls it, so this file does not emit it. Its callers
- * are elsewhere (for example USA 0x801C9220 and 0x802709F4); why the link keeps the copy at this
- * address is not known. */
+ * Japan (GUPJ8P) and PAL (GUPP8P) 0x8000EC28-0x8000EDD0. File name inferred from the class.
+ * Definitions are in reverse address order (deferred inlining emits functions last-defined
+ * first). */
 #include "Game/CameraModeUser.h"
 
 #include "Game/CameraAdjust.h"
@@ -14,6 +11,14 @@
 namespace SonicteamUSA {
 namespace System {
 namespace Camera {
+
+/* Matching workaround: stands in for a function that the linker removed. The first copy of
+ * boost::shared_ptr<CameraMode>'s default constructor stands behind this file's functions
+ * (0x8000EDC0), but none of them calls it; its callers are in later files. Revisit if a build that
+ * keeps the function turns up. */
+boost::shared_ptr<CameraMode> UnkDeadStripped_8000EDC0() {
+    return boost::shared_ptr<CameraMode>();
+}
 
 CameraRequest::CameraRequest(boost::shared_ptr<CameraMode> mode, int arg1, int arg2,
                              const UnkCameraParams_8000B31C *params, int arg4)

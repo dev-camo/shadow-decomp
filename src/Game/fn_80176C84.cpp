@@ -31,6 +31,14 @@ void fn_800B7E44(s32 playerId);
 
 extern s32 lbl_805EFC20;
 
+/* Matching workaround: nothing uses these two vectors. The file's static initialiser is empty
+ * (0x801773A8), so it defines objects whose constructor does nothing; the linker removed the
+ * objects and kept the initialiser. The E3 2005 prototype (G9SJ8P) still has 0x18 bytes that
+ * nothing refers to at the start of this file's .bss (0x8049B6C8), the size of two vectors. Revisit
+ * if a build that uses them turns up. */
+static Vector3 s_unusedVector0;
+static Vector3 s_unusedVector1;
+
 const char *lbl_805E6970 = "TStageInitalizeTask";
 
 /* Defined below; declared in Game/PlayerManage.h. */
