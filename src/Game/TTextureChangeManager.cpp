@@ -22,15 +22,15 @@ TTextureChangeManager::TTextureChangeManager() {
 
 TTextureChangeManager::~TTextureChangeManager() {}
 
-extern "C" void fn_8004FF84(TTextureChangeManager *manager) {
-    while (manager->m_first != NULL) {
-        fn_8004FE00(manager, manager->m_first);
+void TTextureChangeManager::fn_8004FF84() {
+    while (m_first != NULL) {
+        fn_8004FE00(m_first);
     }
-    manager->m_seen.clear();
+    m_seen.clear();
     fn_8005001C();
 }
 
-UnkManagerNode_80013BC4 *fn_8004FE88(TTextureChangeManager *manager, void *data) {
+UnkManagerNode_80013BC4 *TTextureChangeManager::EntryAdsFile(void *data) {
     UnkManagerNode_80013BC4 *cur;
     UnkTextureAnimData_8004F0A4 *anim;
     int i;
@@ -48,12 +48,12 @@ UnkManagerNode_80013BC4 *fn_8004FE88(TTextureChangeManager *manager, void *data)
             fn_80043D0C(&frames[i].textureIndex, 4);
         }
 
-        cur = manager->m_first;
+        cur = m_first;
         if (cur == NULL) {
-            manager->m_first = static_cast<UnkManagerNode_80013BC4 *>(
+            m_first = static_cast<UnkManagerNode_80013BC4 *>(
                 fn_80049B60(sizeof(UnkManagerNode_80013BC4), 1, 1));
-            manager->m_first->next = NULL;
-            node = manager->m_first;
+            m_first->next = NULL;
+            node = m_first;
         } else {
             while (cur->next != NULL) {
                 cur = cur->next;
@@ -68,8 +68,8 @@ UnkManagerNode_80013BC4 *fn_8004FE88(TTextureChangeManager *manager, void *data)
     return NULL;
 }
 
-bool fn_8004FE00(TTextureChangeManager *manager, UnkManagerNode_80013BC4 *node) {
-    UnkManagerNode_80013BC4 *cur = manager->m_first;
+bool TTextureChangeManager::fn_8004FE00(UnkManagerNode_80013BC4 *node) {
+    UnkManagerNode_80013BC4 *cur = m_first;
     UnkManagerNode_80013BC4 *prev = NULL;
     while (cur != NULL) {
         if (cur == node) {
@@ -77,7 +77,7 @@ bool fn_8004FE00(TTextureChangeManager *manager, UnkManagerNode_80013BC4 *node) 
             if (prev != NULL) {
                 prev->next = cur->next;
             } else {
-                manager->m_first = cur->next;
+                m_first = cur->next;
             }
             fn_80049B34(node);
             return true;
@@ -88,15 +88,15 @@ bool fn_8004FE00(TTextureChangeManager *manager, UnkManagerNode_80013BC4 *node) 
     return false;
 }
 
-extern "C" bool fn_8004FCC8(TTextureChangeManager *manager, void *target) {
-    for (std::vector<UnkSeenEntry_80013BC4>::iterator it = manager->m_seen.begin();
-         it != manager->m_seen.end(); ++it) {
+bool TTextureChangeManager::fn_8004FCC8(void *target) {
+    for (std::vector<UnkSeenEntry_80013BC4>::iterator it = m_seen.begin(); it != m_seen.end();
+         ++it) {
         if (it->m_object == target) {
             return true;
         }
     }
     UnkSeenEntry_80013BC4 value(target);
-    manager->m_seen.push_back(value);
+    m_seen.push_back(value);
     return false;
 }
 
@@ -118,19 +118,19 @@ extern "C" RpMaterial *fn_8004FC34(RpMaterial *material, void *data) {
     return material;
 }
 
-extern "C" UnkHandle_80039ED4 fn_8004FB78(TTextureChangeManager *manager, RpWorld *world,
-                                          UnkManagerNode_80013BC4 *node, const char *name,
-                                          bool checkSeen, Task *parent) {
+UnkHandle_80039ED4 TTextureChangeManager::fn_8004FB78(RpWorld *world, UnkManagerNode_80013BC4 *node,
+                                                      const char *name, bool checkSeen,
+                                                      Task *parent) {
     s_pendingDescCount = 0;
-    if (checkSeen && fn_8004FCC8(manager, world)) {
+    if (checkSeen && fn_8004FCC8(world)) {
         return UnkHandle_80039ED4();
     }
     if (node != NULL) {
         RpWorldForAllMaterials(world, fn_8004FC34, node);
     } else {
-        RpWorldForAllMaterials(world, fn_8004FC34, manager->m_first);
+        RpWorldForAllMaterials(world, fn_8004FC34, m_first);
     }
-    return fn_8004F930(manager, name, parent);
+    return fn_8004F930(name, parent);
 }
 
 extern "C" RpAtomic *fn_8004FAA4(RpAtomic *atomic, void *data) {
@@ -162,32 +162,29 @@ extern "C" RpAtomic *fn_8004FAA4(RpAtomic *atomic, void *data) {
     return atomic;
 }
 
-extern "C" UnkHandle_80039ED4 fn_8004F9E8(TTextureChangeManager *manager, RpClump *clump,
-                                          UnkManagerNode_80013BC4 *node, const char *name,
-                                          bool checkSeen, Task *parent) {
-    if (checkSeen && fn_8004FCC8(manager, clump)) {
+UnkHandle_80039ED4 TTextureChangeManager::fn_8004F9E8(RpClump *clump, UnkManagerNode_80013BC4 *node,
+                                                      const char *name, bool checkSeen,
+                                                      Task *parent) {
+    if (checkSeen && fn_8004FCC8(clump)) {
         return UnkHandle_80039ED4();
     }
     s_pendingDescCount = 0;
     if (node != NULL) {
         RpClumpForAllAtomics(clump, fn_8004FAA4, node);
     } else {
-        RpClumpForAllAtomics(clump, fn_8004FAA4, manager->m_first);
+        RpClumpForAllAtomics(clump, fn_8004FAA4, m_first);
     }
-    return fn_8004F930(manager, name, parent);
+    return fn_8004F930(name, parent);
 }
 
-extern "C" void fn_8004F99C(TTextureChangeManager *manager, UnkHandle_80039ED4 handle) {
-    (void)manager;
+void TTextureChangeManager::fn_8004F99C(UnkHandle_80039ED4 handle) {
     HandleUser *user = fn_80045A98(handle);
     if (user != NULL) {
         dynamic_cast<TTextureChange *>(user)->Finish();
     }
 }
 
-extern "C" UnkHandle_80039ED4 fn_8004F930(TTextureChangeManager *manager, const char *name,
-                                          Task *parent) {
-    (void)manager;
+UnkHandle_80039ED4 TTextureChangeManager::fn_8004F930(const char *name, Task *parent) {
     if (s_pendingDescCount != 0) {
         return TTextureChange::Create(s_pendingDescs, s_pendingDescCount, name, parent);
     }

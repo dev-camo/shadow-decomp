@@ -375,8 +375,8 @@ BossCtrlUnit_StageObject::BossCtrlUnit_StageObject(BossVarParam *param, const Ve
                 RwTexDictionarySetCurrent(textures);
                 UnkManagerNode_80013BC4 *node = static_cast<UnkManagerNode_80013BC4 *>(
                     UnkResourceManager_800122D4::Instance()->GetData(RESOURCE_BOSS, animation));
-                fn_8004F9E8(TTextureChangeManagerSingleton::Instance(), m_clumps[0], node,
-                            animation, true, 0);
+                TTextureChangeManagerSingleton::Instance()->fn_8004F9E8(m_clumps[0], node,
+                                                                        animation, true, 0);
             }
         }
     }
