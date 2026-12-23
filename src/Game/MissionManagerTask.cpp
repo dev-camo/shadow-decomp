@@ -208,7 +208,7 @@ void MissionManager::fn_8016D9D8() {
             return;
         }
     }
-    UnkManager_80074470::Instance()->fn_80175EEC(15, false);
+    UnkManager_80074470::Instance()->fn_80175EEC(StageAction::Timeup, false);
 }
 
 void MissionManager::fn_8016D974(float dt) {

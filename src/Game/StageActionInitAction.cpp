@@ -28,11 +28,11 @@ void InitAction::fn_8017458C() {
         break;
     case 1:
         if (lbl_8057D6A0.field_0xA8.field_0xA != 0) {
-            UnkManager_80074470::Instance()->fn_80175EEC(12, true);
+            UnkManager_80074470::Instance()->fn_80175EEC(StageAction::Show, true);
         } else if (lbl_8057D6A0.field_0xCC.field_0x5A != 0) {
-            UnkManager_80074470::Instance()->fn_80175EEC(13, true);
+            UnkManager_80074470::Instance()->fn_80175EEC(StageAction::Flashback, true);
         } else {
-            UnkManager_80074470::Instance()->fn_80175EEC(3, true);
+            UnkManager_80074470::Instance()->fn_80175EEC(StageAction::Play, true);
             fn_8025DBC0(UnkManager_80178678::Instance(), 0);
             UnkManagerSingleton_80044254::Instance()->SetAlpha(1.0f);
         }

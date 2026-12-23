@@ -63,8 +63,8 @@ class Event : public EggLastMechAIStateBase {
 };
 CHECK_SIZEOF(Event, 0x8);
 
-/* The first state. Holds the state machine until UnkManager_80074470 reaches step 3, then shows the
- * boss's name card and changes to Event 0. */
+/* The first state. Holds the state machine until the running stage action is StageAction::Play,
+ * then shows the boss's name card and changes to Event 0. */
 class Start : public EggLastMechAIStateBase {
   public:
     static Start *Instance();
@@ -240,7 +240,8 @@ class BreakTime : public EggLastMechAIStateBase {
 CHECK_SIZEOF(BreakTime, 0x4);
 
 /* The boss is defeated (EggLastMech::fn_802FD2F8): plays event 2, then waits until the camera
- * motion has less than 180 left, calls fn_8032D970 and passes 6 to the manager's fn_80175EEC. */
+ * motion has less than 180 left, calls fn_8032D970 and passes StageAction::Goal to the manager's
+ * fn_80175EEC. */
 class End : public EggLastMechAIStateBase {
   public:
     static End *Instance();

@@ -92,14 +92,14 @@ void Mission::fn_8016B0AC() {
 }
 
 void Mission::fn_8016B058() {
-    if (UnkManager_80074470::Instance()->field_0x8 != 9) {
+    if (UnkManager_80074470::Instance()->field_0x8 != StageAction::Dead) {
         field_0x18.fn_802EBE68(1);
-        UnkManager_80074470::Instance()->fn_80175EEC(6, false);
+        UnkManager_80074470::Instance()->fn_80175EEC(StageAction::Goal, false);
     }
 }
 
 void Mission::fn_8016AF4C() {
-    if (UnkManager_80074470::Instance()->field_0x8 == 9) {
+    if (UnkManager_80074470::Instance()->field_0x8 == StageAction::Dead) {
         return;
     }
 

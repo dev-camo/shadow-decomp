@@ -173,7 +173,7 @@ void ShowAction::fn_8017458C() {
         }
         break;
     case 4:
-        UnkManager_80074470::Instance()->fn_80175EEC(3, true);
+        UnkManager_80074470::Instance()->fn_80175EEC(StageAction::Play, true);
         break;
     }
     if (m_project != 0 && m_sceneStarted) {

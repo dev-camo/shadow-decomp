@@ -150,7 +150,7 @@ int StageManager::UnkSlot1() {
         if (stageInitialize()) {
             field_0x08 = 2;
             TPauseManager::Instance()->Enable();
-            UnkManager_80074470::Instance()->fn_80175EEC(2, false);
+            UnkManager_80074470::Instance()->fn_80175EEC(StageAction::Init, false);
         } else {
             field_0x08 = 1;
         }
@@ -159,7 +159,7 @@ int StageManager::UnkSlot1() {
         if (fn_80177FC8()) {
             field_0x08 = 2;
             TPauseManager::Instance()->Enable();
-            UnkManager_80074470::Instance()->fn_80175EEC(2, false);
+            UnkManager_80074470::Instance()->fn_80175EEC(StageAction::Init, false);
         }
         break;
     case 2:
@@ -329,20 +329,21 @@ bool StageManager::stageFinalize() {
     return true;
 }
 
-/* During an early exit, request action 16 in action states 3 to 6 and 11 to 14. */
+/* During an early exit, request StageAction::End in the actions StageAction::Play to
+ * StageAction::Goal and StageAction::TryAgain to StageAction::Result2P. */
 bool StageManager::fn_80177D88() {
     UnkManager_80074470::Instance()->fn_80174544();
     if (m_exitRequested) {
         switch (UnkManager_80074470::Instance()->field_0x8) {
-        case 3:
-        case 4:
-        case 5:
-        case 6:
-        case 11:
-        case 12:
-        case 13:
-        case 14:
-            UnkManager_80074470::Instance()->fn_80175EEC(16, false);
+        case StageAction::Play:
+        case StageAction::Event:
+        case StageAction::Pause:
+        case StageAction::Goal:
+        case StageAction::TryAgain:
+        case StageAction::Show:
+        case StageAction::Flashback:
+        case StageAction::Result2P:
+            UnkManager_80074470::Instance()->fn_80175EEC(StageAction::End, false);
             break;
         }
     }

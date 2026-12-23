@@ -73,7 +73,7 @@ void ContinueAction::fn_8017458C() {
         if (m_timer-- < 0) {
             if (fn_80178B5C(UnkManager_80079808::Instance(), 0)->field_0x20.field_0x0 == 0) {
                 fn_800CB654(UnkOwnerManager_800C9B84::Instance());
-                UnkManager_80074470::Instance()->fn_80175EEC(11, true);
+                UnkManager_80074470::Instance()->fn_80175EEC(StageAction::TryAgain, true);
             } else {
                 fn_80178B80(UnkManager_80079808::Instance());
 #if defined(VERSION_GUPE8P)
@@ -97,7 +97,7 @@ void ContinueAction::fn_8017458C() {
         if (m_timer-- < 0) {
             fn_800CB654(UnkOwnerManager_800C9B84::Instance());
             new TStageInitalizeTask(TaskManager::Instance()->GetTaskRoot(3), 2);
-            UnkManager_80074470::Instance()->fn_80175EEC(2, true);
+            UnkManager_80074470::Instance()->fn_80175EEC(StageAction::Init, true);
             Sonicteam::System::Singleton<Unk801A2AF4,
                                          Sonicteam::System::CreateStatic<Unk801A2AF4> >::Instance()
                 ->fn_801A24EC();

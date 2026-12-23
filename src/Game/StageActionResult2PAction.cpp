@@ -311,16 +311,16 @@ void Result2PAction::fn_8017458C() {
     case 11:
         if (fn_80044E10() == UnkManager_80044254::STATE_COVERED) {
             if (m_result == 0) {
-                UnkManager_80074470::Instance()->fn_80175EEC(7, true);
+                UnkManager_80074470::Instance()->fn_80175EEC(StageAction::Restart, true);
             } else {
                 lbl_8057D6A0.field_0xCC.field_0x5 = 1;
                 UnkObject_801723E0::Instance()->fn_801742E0();
                 if (m_result == 2) {
-                    UnkManager_80074470::Instance()->fn_80175EEC(11, true);
+                    UnkManager_80074470::Instance()->fn_80175EEC(StageAction::TryAgain, true);
                 } else {
                     UnkManager_80074470 *mgr = UnkManager_80074470::Instance();
                     mgr->field_0x10 = 4;
-                    UnkManager_80074470::Instance()->fn_80175EEC(16, true);
+                    UnkManager_80074470::Instance()->fn_80175EEC(StageAction::End, true);
                 }
             }
         }

@@ -41,7 +41,7 @@ void EndAction::fn_8017458C() {
         } else {
             m_timer--;
             if (m_timer == 0) {
-                UnkManager_80074470::Instance()->fn_80175EEC(1, false);
+                UnkManager_80074470::Instance()->fn_80175EEC(StageAction::Reset, false);
                 UnkManager_80074470 *manager = UnkManager_80074470::Instance();
                 manager->field_0x14 = false;
                 m_timer = 10;

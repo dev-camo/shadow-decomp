@@ -225,7 +225,7 @@ void SetCollision::OnCollisionStart(ColliDetectArgs &args) {
 
 void SetCollision::OnCollisionGoal(ColliDetectArgs &args) {
     if (m_state == 2 && fn_8015D3E8(args.m_hits)) {
-        UnkManager_80074470::Instance()->fn_80175EEC(6, false);
+        UnkManager_80074470::Instance()->fn_80175EEC(StageAction::Goal, false);
         m_state = 3;
     }
 }

@@ -134,7 +134,7 @@ void TPauseManager::Update(float dt) {
         if (!fn_803560C8(1, field_0x50)) {
             fn_801E2EDC();
             m_status.state = PAUSE_STATE_READY;
-            UnkManager_80074470::Instance()->fn_80175EEC(3, true);
+            UnkManager_80074470::Instance()->fn_80175EEC(StageAction::Play, true);
         }
         break;
     case PAUSE_STATE_DISABLED:
@@ -160,7 +160,7 @@ void TPauseManager::Update(float dt) {
         case 3:
             fn_801E2F28();
             fn_801E2EDC();
-            UnkManager_80074470::Instance()->fn_80175EEC(7, true);
+            UnkManager_80074470::Instance()->fn_80175EEC(StageAction::Restart, true);
             m_status.state = PAUSE_STATE_READY;
             break;
         case 4:
@@ -227,8 +227,8 @@ void TPauseManager::Update(float dt) {
 }
 
 void TPauseManager::fn_801E3B40(u32 pad) {
-    if (UnkManager_80074470::Instance()->field_0x8 == 3 &&
-        UnkManager_80074470::Instance()->field_0xC == 0 &&
+    if (UnkManager_80074470::Instance()->field_0x8 == StageAction::Play &&
+        UnkManager_80074470::Instance()->m_entry == StageAction::None &&
         fn_80044E10() == UnkManager_80044254::STATE_CLEAR &&
         m_status.state != PAUSE_STATE_DISABLED) {
         field_0x54 = UnkObjectSingleton_80051734::Instance()->field_0x11C[1] == pad ? 1 : 0;
@@ -236,10 +236,10 @@ void TPauseManager::fn_801E3B40(u32 pad) {
 }
 
 int TPauseManager::fn_801E3A28() {
-    if (UnkManager_80074470::Instance()->field_0x8 != 3) {
+    if (UnkManager_80074470::Instance()->field_0x8 != StageAction::Play) {
         return -1;
     }
-    if (UnkManager_80074470::Instance()->field_0xC != 0) {
+    if (UnkManager_80074470::Instance()->m_entry != StageAction::None) {
         return -1;
     }
     if (fn_80044E10() != UnkManager_80044254::STATE_CLEAR) {
@@ -276,7 +276,7 @@ int TPauseManager::fn_801E3404() {
     if (field_0x4D == 0 ||
         !fn_802E5810(
             Singleton<UnkManager_80117514, CreateStatic<UnkManager_80117514> >::Instance()) ||
-        UnkManager_80074470::Instance()->field_0x8 == 10) {
+        UnkManager_80074470::Instance()->field_0x8 == StageAction::Save) {
         return 0;
     }
 
@@ -458,9 +458,9 @@ int TPauseManager::fn_801E333C() const {
             UnkObject_800BB74C *route = UnkObject_800BB74C::Instance();
             route->field_0x0.field_0x30.progress.field_0x70 =
                 fn_80178B5C(UnkManager_80079808::Instance(), 0)->field_0x20.field_0x0;
-            UnkManager_80074470::Instance()->fn_80175EEC(10, true);
+            UnkManager_80074470::Instance()->fn_80175EEC(StageAction::Save, true);
         } else {
-            UnkManager_80074470::Instance()->fn_80175EEC(0x10, true);
+            UnkManager_80074470::Instance()->fn_80175EEC(StageAction::End, true);
         }
         return 4;
     }
@@ -496,7 +496,7 @@ int TPauseManager::fn_801E31E8() {
         fn_802E58B4(Singleton<UnkManager_80117514, CreateStatic<UnkManager_80117514> >::Instance(),
                     0x13, field_0x50, 0)) {
     case 2:
-        UnkManager_80074470::Instance()->fn_80175EEC(7, true);
+        UnkManager_80074470::Instance()->fn_80175EEC(StageAction::Restart, true);
         return 1;
     case 1:
         return 2;
@@ -516,9 +516,9 @@ int TPauseManager::fn_801E3120() {
             UnkObject_800BB74C *route = UnkObject_800BB74C::Instance();
             route->field_0x0.field_0x30.progress.field_0x70 =
                 fn_80178B5C(UnkManager_80079808::Instance(), 0)->field_0x20.field_0x0;
-            UnkManager_80074470::Instance()->fn_80175EEC(10, true);
+            UnkManager_80074470::Instance()->fn_80175EEC(StageAction::Save, true);
         } else {
-            UnkManager_80074470::Instance()->fn_80175EEC(0x10, true);
+            UnkManager_80074470::Instance()->fn_80175EEC(StageAction::End, true);
         }
         return 1;
     }
@@ -579,7 +579,7 @@ void TPauseManager::fn_801E2F88() {
     field_0x40 = 0.2f;
     AudioManager::Instance()->PauseADX();
     field_0x4C = 1;
-    UnkManager_80074470::Instance()->fn_80175EEC(5, true);
+    UnkManager_80074470::Instance()->fn_80175EEC(StageAction::Pause, true);
     lbl_8057D6A0.field_0xA8.field_0xD = 1;
 }
 
@@ -604,7 +604,7 @@ void TPauseManager::fn_801E2E88() {
     m_status.state = PAUSE_STATE_SUSPENDED;
     m_request = REQUEST_PAUSE;
     fn_80203970(&lbl_8057D6A0.field_0xA8, true);
-    UnkManager_80074470::Instance()->fn_80175EEC(5, true);
+    UnkManager_80074470::Instance()->fn_80175EEC(StageAction::Pause, true);
 }
 
 void TPauseManager::fn_801E2E30() {
@@ -612,5 +612,5 @@ void TPauseManager::fn_801E2E30() {
     m_status.state = PAUSE_STATE_READY;
     m_request = REQUEST_RESUME;
     fn_80203970(&lbl_8057D6A0.field_0xA8, false);
-    UnkManager_80074470::Instance()->fn_80175EEC(3, true);
+    UnkManager_80074470::Instance()->fn_80175EEC(StageAction::Play, true);
 }

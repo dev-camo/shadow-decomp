@@ -52,7 +52,7 @@ bool BlackDoomModeCtrlUnit_DEATH::Update(float arg) {
         MotionRange range;
         fn_80415D40(m_blackDoomParam->field_0x3C, 0, &range);
         if (range.currentFrame > range.endFrame - 60.0f) {
-            UnkManager_80074470::Instance()->fn_80175EEC(6, false);
+            UnkManager_80074470::Instance()->fn_80175EEC(StageAction::Goal, false);
             field_0x14 = 1;
         }
     }

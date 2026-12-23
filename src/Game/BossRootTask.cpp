@@ -36,7 +36,7 @@ BossRootTask::~BossRootTask() {
 void BossRootTask::Update(float dt) {
     if (!m_initialized) {
         if (UnkResourceManager_800122D4::Instance()->GetLoadState(RESOURCE_BOSS) == 3 &&
-            UnkManager_80074470::Instance()->field_0x8 == 3) {
+            UnkManager_80074470::Instance()->field_0x8 == StageAction::Play) {
             Init();
             m_initialized = true;
         } else {

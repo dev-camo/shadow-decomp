@@ -81,7 +81,7 @@ bool UnkNpcState_800745C8::fn_8007435C(const boost::shared_ptr<PlayerBase> &self
     if (!self->field_0x22C->fn_800A7EEC(0) && !self->field_0x22C->fn_800A7EEC(1)) {
         return false;
     }
-    if (UnkManager_80074470::Instance()->field_0x8 != 3) {
+    if (UnkManager_80074470::Instance()->field_0x8 != StageAction::Play) {
         return false;
     }
     return true;

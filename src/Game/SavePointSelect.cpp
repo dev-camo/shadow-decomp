@@ -423,7 +423,7 @@ bool SavePointSelectImpl::IsSaveBlocked() {
             Singleton<UnkManager_80117578, CreateStatic<UnkManager_80117578> >::Instance())) {
         return true;
     }
-    if (UnkManager_80074470::Instance()->field_0x8 == 6) {
+    if (UnkManager_80074470::Instance()->field_0x8 == StageAction::Goal) {
         return true;
     }
     return !fn_802E5810(

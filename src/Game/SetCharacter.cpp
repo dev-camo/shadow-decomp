@@ -38,8 +38,8 @@ struct SetCharacterParams {
 };
 CHECK_SIZEOF(SetCharacterParams, 0x8);
 
-/* SetCharacterTask (class name from RTTI): in the first update in which the word at 0x8 of
- * UnkManager_80074470 is 3, the gadget tries to place the character that its "Characotr" parameter
+/* SetCharacterTask (class name from RTTI): in the first update in which the running stage action is
+ * StageAction::Play, the gadget tries to place the character that its "Characotr" parameter
  * selects at its owner's position and rotation (SetCharacter), and then sets Task flag 0x01 whether
  * or not it placed it (behaviour inferred). It has no members of its own. */
 class SetCharacterTask : public Gadget {
@@ -47,7 +47,7 @@ class SetCharacterTask : public Gadget {
     SetCharacterTask(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {}
     /* Passes the owner to fn_800C9AD4 when there is one. */
     virtual ~SetCharacterTask();
-    /* When the word at 0x8 of UnkManager_80074470 is 3, runs SetCharacter with the owner and sets
+    /* When the running stage action is StageAction::Play, runs SetCharacter with the owner and sets
      * Task flag 0x01; otherwise it does nothing. */
     virtual void UpdateBody(float dt);
     /* Does nothing. */
@@ -81,7 +81,7 @@ SetCharacterTask::~SetCharacterTask() {
 }
 
 void SetCharacterTask::UpdateBody(float dt) {
-    if (UnkManager_80074470::Instance()->field_0x8 == 3) {
+    if (UnkManager_80074470::Instance()->field_0x8 == StageAction::Play) {
         SetCharacter(m_owner);
         Finish();
     }

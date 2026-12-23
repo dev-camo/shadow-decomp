@@ -57,10 +57,10 @@ void FlashbackAction::fn_8017458C() {
             if (m_entry->stageId == lbl_8057D6A0.field_0xA8.field_0x0) {
                 m_state = 1;
             } else {
-                UnkManager_80074470::Instance()->fn_80175EEC(16, true);
+                UnkManager_80074470::Instance()->fn_80175EEC(StageAction::End, true);
             }
         } else {
-            UnkManager_80074470::Instance()->fn_80175EEC(16, true);
+            UnkManager_80074470::Instance()->fn_80175EEC(StageAction::End, true);
         }
         break;
     case 1:

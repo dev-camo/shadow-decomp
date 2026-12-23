@@ -83,8 +83,8 @@ class SetCollision : public Gadget {
      * state 3 (name inferred). */
     void OnCollisionStart(ColliDetectArgs &args);
     /* The callback for kind 11 ("Goal"): in state 2, when fn_8015D3E8 reports true for the hits,
-     * passes 6 and false to fn_80175EEC with UnkManager_80074470 and moves the gadget to state 3
-     * (name inferred). */
+     * passes StageAction::Goal and false to fn_80175EEC with UnkManager_80074470 and moves the
+     * gadget to state 3 (name inferred). */
     void OnCollisionGoal(ColliDetectArgs &args);
     /* The callback for kind 12 ("Off"): in state 2, when fn_8015D3E8 reports true for the hits,
      * sets the state of entry "Id" of UnkManager_800CB69C's table to 0 and moves the gadget to

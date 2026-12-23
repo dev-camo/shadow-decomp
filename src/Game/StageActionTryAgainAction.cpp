@@ -40,7 +40,7 @@ void TryAgainAction::fn_8017458C() {
     if (lbl_8057D6A0.field_0xCC.field_0x59 != 0) {
         UnkObject_800BB74C *save = UnkObject_800BB74C::Instance();
         save->field_0x0.field_0x30.progress.field_0x6C = 0;
-        UnkManager_80074470::Instance()->fn_80175EEC(10, true);
+        UnkManager_80074470::Instance()->fn_80175EEC(StageAction::Save, true);
         UnkManager_80074470 *mgr = UnkManager_80074470::Instance();
         mgr->field_0x10 = 2;
         return;
@@ -101,7 +101,7 @@ void TryAgainAction::fn_8017458C() {
     case 2:
         if (!fn_802E3B20()) {
             if (record != 0 && (record->field_0x8 & 4) != 0) {
-                UnkManager_80074470::Instance()->fn_80175EEC(16, true);
+                UnkManager_80074470::Instance()->fn_80175EEC(StageAction::End, true);
                 if (m_selection) {
                     UnkManager_80074470 *mgr = UnkManager_80074470::Instance();
                     mgr->field_0x10 = 6;
@@ -110,15 +110,15 @@ void TryAgainAction::fn_8017458C() {
                     mgr->field_0x10 = 2;
                 }
             } else if (m_selection) {
-                UnkManager_80074470::Instance()->fn_80175EEC(7, true);
+                UnkManager_80074470::Instance()->fn_80175EEC(StageAction::Restart, true);
             } else {
-                UnkManager_80074470::Instance()->fn_80175EEC(16, true);
+                UnkManager_80074470::Instance()->fn_80175EEC(StageAction::End, true);
             }
             m_state = 3;
         }
         break;
     case 4:
-        UnkManager_80074470::Instance()->fn_80175EEC(16, true);
+        UnkManager_80074470::Instance()->fn_80175EEC(StageAction::End, true);
         break;
     }
 }
