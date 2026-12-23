@@ -17,6 +17,7 @@ namespace CSD {
 static void NormalizeFolder(SceneFolder *folder);
 static void NormalizeScene(Scene *scene);
 static void NormalizeLayer(LayerData *layer);
+static void NormalizeNode(Node *node);
 
 void NormalizeProject(Project *project) {
     NormalizeFolder(project->root);
@@ -37,20 +38,23 @@ static void NormalizeScene(Scene *scene) {
     }
 }
 
+/* Matching workaround: NormalizeNode is an inferred function (name inferred), of which no copy is
+ * known. It is why NormalizeScene calls this small function (USA (GUPE8P) 0x8035F74C) and does not
+ * expand it: the compiler leaves such a call only where the called function contains a call that
+ * could be expanded as well. Revisit when a release with a copy turns up. */
 static void NormalizeLayer(LayerData *layer) {
-    Node *element;
-    int i;
+    for (int i = 0; i < layer->elementCount; i++) {
+        NormalizeNode(layer->elements[i]);
+    }
+}
 
-    for (i = 0; i < layer->elementCount; i++) {
-        element = layer->elements[i];
-
-        if (!(element->flags & 0xD000)) {
-            if (element->flags & 0x1) {
-                element->flags |= ELEMENT_TRANSLATE_MASK;
-            }
-            if (element->flags & 0x4) {
-                element->flags |= ELEMENT_SCALE_MASK;
-            }
+static void NormalizeNode(Node *node) {
+    if (!(node->flags & 0xD000)) {
+        if (node->flags & 0x1) {
+            node->flags |= ELEMENT_TRANSLATE_MASK;
+        }
+        if (node->flags & 0x4) {
+            node->flags |= ELEMENT_SCALE_MASK;
         }
     }
 }

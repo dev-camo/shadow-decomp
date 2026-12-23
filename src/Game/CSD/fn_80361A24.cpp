@@ -25,6 +25,31 @@ struct ScreenInfo {
     ScreenInfo()
         : width(0.0f), height(0.0f), invWidth(0.0f), invHeight(0.0f), offsetX(0.0f), offsetY(0.0f) {
     }
+
+    /* Matching workaround: the three members below are inferred inline members (names inferred), of
+     * which no copy is known. SetScreenSize calls SetScreenSizeA and SetScreenSizeB (USA (GUPE8P)
+     * 0x80361C88 and 0x80361C94), GetScaledScreenOffsetA calls GetScreenOffsetA and ScaleByScreenA
+     * (0x80361A90 and 0x80361A9C). All four are small enough to be expanded, and the compiler
+     * leaves such a call only where the called function contains a call that could be expanded as
+     * well. The PS2 release (SLUS-21261) has all of it expanded in SetScreenSize (0x162380).
+     * Revisit when a release with copies turns up. */
+    void SetSize(f32 newWidth, f32 newHeight) {
+        width = newWidth;
+        height = newHeight;
+        invWidth = 1.0f / newWidth;
+        invHeight = 1.0f / newHeight;
+        aspect = width / height;
+    }
+
+    void GetOffset(f32 *x, f32 *y) const {
+        *x = offsetX;
+        *y = offsetY;
+    }
+
+    void Scale(f32 *x, f32 *y) const {
+        *x *= width;
+        *y *= height;
+    }
 };
 CHECK_SIZEOF(ScreenInfo, 0x1C);
 
@@ -38,19 +63,11 @@ void SetScreenSize(f32 width, f32 height) {
 }
 
 void SetScreenSizeA(f32 width, f32 height) {
-    s_screenA.width = width;
-    s_screenA.height = height;
-    s_screenA.invWidth = 1.0f / width;
-    s_screenA.invHeight = 1.0f / height;
-    s_screenA.aspect = s_screenA.width / s_screenA.height;
+    s_screenA.SetSize(width, height);
 }
 
 void SetScreenSizeB(f32 width, f32 height) {
-    s_screenB.width = width;
-    s_screenB.height = height;
-    s_screenB.invWidth = 1.0f / width;
-    s_screenB.invHeight = 1.0f / height;
-    s_screenB.aspect = s_screenB.width / s_screenB.height;
+    s_screenB.SetSize(width, height);
 }
 
 void ToScreenA(f32 *x, f32 *y) {
@@ -93,13 +110,11 @@ void GetScaledScreenOffsetA(f32 *x, f32 *y) {
 }
 
 void GetScreenOffsetA(f32 *x, f32 *y) {
-    *x = s_screenA.offsetX;
-    *y = s_screenA.offsetY;
+    s_screenA.GetOffset(x, y);
 }
 
 void ScaleByScreenA(f32 *x, f32 *y) {
-    *x *= s_screenA.width;
-    *y *= s_screenA.height;
+    s_screenA.Scale(x, y);
 }
 
 f32 GetScreenAspectB() {

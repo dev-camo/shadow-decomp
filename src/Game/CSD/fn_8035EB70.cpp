@@ -27,7 +27,7 @@ void RenderState::SetTexture(const RCPtr<CTexList> &texList, int texture) {
     if (!(m_texList == texList) || m_texture != texture) {
         m_texList = texList;
         m_texture = texture;
-        m_changed = 1;
+        MarkChanged();
     }
 }
 
@@ -37,7 +37,7 @@ void RenderState::SetAddressing(int addressU, int addressV) {
     }
     m_addressU = addressU;
     m_addressV = addressV;
-    m_changed = 1;
+    MarkChanged();
 }
 
 void RenderState::SetFilter(int filter) {
@@ -45,7 +45,7 @@ void RenderState::SetFilter(int filter) {
         return;
     }
     m_filter = filter;
-    m_changed = 1;
+    MarkChanged();
 }
 
 void RenderState::SetBlendMode(int mode) {
@@ -53,7 +53,7 @@ void RenderState::SetBlendMode(int mode) {
         return;
     }
     m_blendMode = mode;
-    m_changed = 1;
+    MarkChanged();
 }
 
 void RenderState::SetField0x24(int value) {
@@ -61,7 +61,7 @@ void RenderState::SetField0x24(int value) {
         return;
     }
     m_field_0x24 = value;
-    m_changed = 1;
+    MarkChanged();
 }
 
 void RenderState::Apply() {
@@ -103,7 +103,7 @@ void RenderState::SetTextured(int textured) {
         return;
     }
     m_textured = textured;
-    m_changed = 1;
+    MarkChanged();
 }
 
 void RenderState::Enter() {
@@ -123,7 +123,7 @@ void RenderState::Leave() {
 void RenderState::Begin() {
     GetPlatform()->Begin();
     m_applied = 0;
-    m_changed = 1;
+    MarkChanged();
 }
 
 void RenderState::End() {
@@ -142,7 +142,7 @@ void RenderState::SetField0x30(const std::int32_t *values) {
     for (int i = 0; i < 3; i++) {
         if (m_field_0x30[i] != values[i]) {
             m_field_0x30[i] = values[i];
-            m_changed = 1;
+            MarkChanged();
         }
     }
 }
