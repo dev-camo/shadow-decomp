@@ -35,7 +35,7 @@ static const UnkModelPart_804CD594 lbl_804EE2F8[16] = {
     {0x61, 0xA, 0xC}, {0x61, 0xB, 0xD}, {0x61, 0xC, 0}, {0x61, 0x7, 0xF},
 };
 
-/* The clumps of the walker (vehicle type 5). */
+/* The clumps of the walker (vehicle kind 5). */
 static const UnkModelGroup_804CD5D0 lbl_804EE3B8[4] = {
     {-1, 0x2D, 0xA, lbl_804EE2F8, 16},
     {1, 0x2A, -1, 0, 0},
@@ -49,7 +49,7 @@ static const UnkModelDesc_804CD5E4 lbl_804EE420 = {
     lbl_804EE3B8, 4, lbl_804EE408, 6, lbl_804EE238, 0x61, 0x64,
 };
 
-/* The clumps of the walker cannon (vehicle type 6): the same body with other attachments. */
+/* The clumps of the walker cannon (vehicle kind 6): the same body with other attachments. */
 static const UnkModelGroup_804CD5D0 lbl_804EE43C[4] = {
     {-1, 0x1C, 0x6, lbl_804EE2F8, 16},
     {1, 0x1B, -1, 0, 0},
@@ -66,7 +66,7 @@ static const UnkModelDesc_804CD5E4 lbl_804EE4A4 = {
 namespace Vehicle {
 
 /* Vehicle::WalkerModelImpl (class name from the type name of the boost::bind in fn_8020EA14). It
- * builds the walker's model for the vehicle's type, plays its motions through a small state
+ * builds the walker's model for the vehicle's kind, plays its motions through a small state
  * machine (m_state selects the handler, m_substate is the handler's step) and keeps the effects
  * attached to the model's frames. Member names are inferred.
  *
@@ -75,8 +75,8 @@ namespace Vehicle {
  * at once, and the state handlers, SetState and the show/hide helpers use m_model unchecked. */
 class WalkerModelImpl {
   public:
-    /* owner must be non-null and outlive the object; its type (fn_801B6938) must be 5 or 6 when
-     * the model is built, any other type gets the walker cannon's descriptor. */
+    /* owner must be non-null and outlive the object; its kind (fn_801B6938) must be 5 or 6 when the
+     * model is built, any other kind gets the walker cannon's descriptor. */
     explicit WalkerModelImpl(TVehicleBase *owner);
     ~WalkerModelImpl();
 
@@ -110,7 +110,7 @@ class WalkerModelImpl {
     void fn_8020E6D0(float dt);
     /* Sets flag 3 for the motion event 0x5000. */
     void OnMotionEvent(MotionEventArgs &args);
-    /* Builds the model with the descriptor of the owner's type, replacing any earlier one, and
+    /* Builds the model with the descriptor of the owner's kind, replacing any earlier one, and
      * requests effect 0x243 on its frame 0.
      * The effect requests (here and in StartEffects) may return empty weak pointers. A started
      * effect keeps a pointer to the model's frame matrix and one to the owner's float at

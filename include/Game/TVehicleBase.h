@@ -33,7 +33,7 @@ class UnkCharaColliMoveRecord_803334A4;
 class VehicleTask;
 
 /* Vehicle::VehicleBaseImpl: the 0x2C-byte object that TVehicleBase's constructor allocates and
- * constructs with the vehicle type (0x801B7338) and keeps at 0x98. The class name comes from the
+ * constructs with the vehicle kind (0x801B7338) and keeps at 0x98. The class name comes from the
  * type name of the boost::bind object that its constructor makes from one of its member
  * functions; it is defined in TVehicleBase.cpp. */
 class VehicleBaseImpl;
@@ -60,9 +60,9 @@ CHECK_SIZEOF(UnkHitArgs_801B6348, 0x4);
  * GetPosition are inferred, and so are the parameter spellings. */
 class TVehicleBase : public CharInfo {
   public:
-    /* Passes 0x33 to CharInfo's constructor and type to the constructor of the object at 0x98,
+    /* Passes 0x33 to CharInfo's constructor and kind to the constructor of the object at 0x98,
      * and sets the word at 0x5C to 6 and m_rotateOrder to 2. */
-    explicit TVehicleBase(int type);
+    explicit TVehicleBase(int kind);
     virtual ~TVehicleBase();
     /* Passes the command to the object at 0x98 (0x801B6B2C). */
     virtual void fn_801DC980(CharCommand *command);
@@ -204,7 +204,7 @@ class TVehicleBase : public CharInfo {
      * then, unless it is marked, passes the command to fn_801DC97C of the character info at 0x80
      * when it has not expired and marks it (0x801B6860). */
     void fn_801B6860(CharCommand *command);
-    /* Returns the vehicle type, the word at 0x0 of the object at 0x98 (0x801B6938). */
+    /* Returns the vehicle kind, the word at 0x0 of the object at 0x98 (0x801B6938). */
     int fn_801B6938();
     /* Returns a copy of m_self (name inferred). The game calls a copy that the linker kept from
      * another unit (0x800E8CD4). */

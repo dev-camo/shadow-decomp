@@ -63,7 +63,8 @@ static Vector3 s_cameraOffset(0.0f, 13.039f, 0.3f);
 
 namespace Vehicle {
 
-GunLift::GunLift(int kind, int type) : TVehicleBase(type), m_kind(kind), m_speeds(&s_speeds[kind]) {
+GunLift::GunLift(int kind, int vehicleKind)
+    : TVehicleBase(vehicleKind), m_kind(kind), m_speeds(&s_speeds[kind]) {
     /* The base constructor has stored 6 in field_0x5C and 2 in m_rotateOrder; the original stores 6
      * again and replaces the 2 with 1. */
     field_0x5C = 6;
@@ -556,12 +557,12 @@ void GunLift::Initialize() {
 
 void GunLift::Finalize() {}
 
-TVehicleBase *GunLift::CreateExpress(int type) {
-    return new GunLift(0, type);
+TVehicleBase *GunLift::CreateExpress(int vehicleKind) {
+    return new GunLift(0, vehicleKind);
 }
 
-TVehicleBase *GunLift::CreateLocal(int type) {
-    return new GunLift(1, type);
+TVehicleBase *GunLift::CreateLocal(int vehicleKind) {
+    return new GunLift(1, vehicleKind);
 }
 
 bool GunLift::fn_801B6244() {
@@ -575,7 +576,7 @@ bool GunLift::fn_801B624C() {
 } // namespace Vehicle
 
 /* The descriptor named "GunLift" has no create function: Initialize sets the flag bytes of the
- * vehicle types 12 and 13, whose entries in the vehicle type table point to the two records
+ * vehicle kinds 12 and 13, whose entries in the vehicle kind table point to the two records
  * below, and adds GUNLIFT.BIN to the resource list (fn_8006B474). */
 GadgetTypeInfo lbl_8055C06C = {"GunLift",
                                Vehicle::GunLift::Initialize,
@@ -589,7 +590,7 @@ GadgetTypeInfo lbl_8055C06C = {"GunLift",
                                0,
                                0};
 
-/* The records of the vehicle types "GunLiftExpress" (12) and "GunLiftLocal" (13). The names are
+/* The records of the vehicle kinds "GunLiftExpress" (12) and "GunLiftLocal" (13). The names are
  * copied in by the static initialiser. */
-Vehicle::VehicleTypeInfo lbl_805ED118 = {s_expressName, Vehicle::GunLift::CreateExpress};
-Vehicle::VehicleTypeInfo lbl_805ED120 = {s_localName, Vehicle::GunLift::CreateLocal};
+Vehicle::VehicleKindInfo lbl_805ED118 = {s_expressName, Vehicle::GunLift::CreateExpress};
+Vehicle::VehicleKindInfo lbl_805ED120 = {s_localName, Vehicle::GunLift::CreateLocal};

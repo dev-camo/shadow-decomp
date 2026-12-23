@@ -166,15 +166,15 @@ CHECK_SIZEOF(Vehicle::UnkCarMoveSub_801BF6F0, 0x1C);
  * offsets or their functions' addresses unless noted. */
 class TVehicleCarMove {
   public:
-    /* Keeps car at 0x264 and index at 0x25C; index is the result of fn_801BA558 for the car's
-     * type. */
+    /* Keeps car at 0x264 and index at 0x25C; index is the result of fn_801BA558 for the car's kind.
+     * */
     TVehicleCarMove(TVehicleCar *car, int index);
     ~TVehicleCarMove();
 
-    /* Returns 0, 1, 2 and 3 for the vehicle types 1 to 4 and 0 for any other type. */
-    static int fn_801BA558(int type);
-    /* Empty; the car types' first hooks call it with their type. */
-    static void fn_801BF7C0(int type);
+    /* Returns 0, 1, 2 and 3 for the vehicle kinds 1 to 4 and 0 for any other kind. */
+    static int fn_801BA558(int kind);
+    /* Empty; the car kinds' first hooks call it with their kind. */
+    static void fn_801BF7C0(int kind);
 
     /* The car passes its new position and rotation here after storing them; the car move's own
      * code passes two null pointers (0x801BF568). */
@@ -230,7 +230,7 @@ class TVehicleCarMove {
      * copy turns up. */
     void StopAttack();
     /* Lower and raise the first body's tilt, the angle at 0x6C + 0xC (fn_801BDFA8 turns by its
-     * negative about the x axis), by 0x78 of the car type's record per unit of dt: down to 0 and up
+     * negative about the x axis), by 0x78 of the car kind's record per unit of dt: down to 0 and up
      * to the record's 0x74.
      * Matching workaround: two inferred inline members (names inferred), of which no copy is known.
      * fn_801BD55C has them expanded: at each of the three places it loads m_index and forms the
@@ -248,7 +248,7 @@ class TVehicleCarMove {
     void fn_801BA618(u8 arg) const;
     RwFrame *fn_801BA6D4(int part) const;
     /* The clump of the model that part belongs to: a body model or a model of the row in use, by
-     * the car type's part table (name inferred). In the North American Xbox release it is a
+     * the car kind's part table (name inferred). In the North American Xbox release it is a
      * function of its own (0x241770), which fn_801BA618 and fn_801BA6D4 call. Here both have it
      * expanded. fn_801BA6D4 stays a call in fn_801BA618 (USA (GUPE8P) 0x801BA690), because it
      * contains a call that could be expanded as well. */
@@ -285,7 +285,7 @@ class TVehicleCarMove {
     /* 0x000 */ int field_0x0;
     /* 0x004 */ UnkCarMoveBody_801BF70C m_bodies[2];
     /* 0x23C */ UnkCarMoveSub_801BF708 field_0x23C;
-    /* The car type's index into the parameter records (constructor argument). */
+    /* The car kind's index into the parameter records (constructor argument). */
     /* 0x25C */ int m_index;
     /* The word of fn_80051734's object that fn_801BEE58 selects with its arg. */
     /* 0x260 */ u32 field_0x260;

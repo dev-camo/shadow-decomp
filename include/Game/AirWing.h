@@ -24,7 +24,7 @@ namespace BirdBase {
  * "(name inferred)" are inferred from their bodies and callers. */
 class AirWing : public BirdBase {
   public:
-    explicit AirWing(int type);
+    explicit AirWing(int kind);
     virtual ~AirWing();
     /* Reads the index-0 matrix of m_model (when m_model is non-null), writing its translation to
      * position and its order-2 Euler angles (from transformed +Y and -Z axes) to rotation when
@@ -46,13 +46,13 @@ class AirWing : public BirdBase {
      * destroyed. */
     void CreateModel();
 
-    /* Prints "%s::Initialize\n", registers vehicle type 8 and AirWing model resources (0x53, 0x54)
+    /* Prints "%s::Initialize\n", registers vehicle kind 8 and AirWing model resources (0x53, 0x54)
      * (name inferred). */
     static void Initialize();
     /* Prints "%s::Finalize\n" (name inferred). */
     static void Finalize();
     /* Allocates and returns a new AirWing (name inferred). */
-    static TVehicleBase *Create(int type);
+    static TVehicleBase *Create(int kind);
 
     static const char *s_name;
 

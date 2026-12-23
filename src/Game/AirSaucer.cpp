@@ -82,7 +82,7 @@ static Vector3 fn_801B29C4(const Vector3 &from, const Vector3 &to, float maxAngl
 
 namespace Vehicle {
 
-AirSaucer::AirSaucer(int type) : TVehicleBase(type), m_model(0) {
+AirSaucer::AirSaucer(int kind) : TVehicleBase(kind), m_model(0) {
     field_0xD0.fn_801B4DD0(this);
     field_0x18.Clear();
     fn_8040E970(&field_0x118);
@@ -857,8 +857,8 @@ void AirSaucer::Finalize() {
     printf("%s::Finalize\n", s_name);
 }
 
-TVehicleBase *AirSaucer::Create(int type) {
-    return new AirSaucer(type);
+TVehicleBase *AirSaucer::Create(int kind) {
+    return new AirSaucer(kind);
 }
 
 bool AirSaucer::fn_801B6234() {
@@ -868,7 +868,7 @@ bool AirSaucer::fn_801B6234() {
 } // namespace Vehicle
 
 /* The descriptor of the gadget type "AirSaucer" (layout in GadgetTypeInfo.h). Its name, like the
- * name of the vehicle type record below, is copied in by the static initialiser. */
+ * name of the vehicle kind record below, is copied in by the static initialiser. */
 GadgetTypeInfo lbl_8053B4B0 = {
     Vehicle::AirSaucer::s_name,
     Vehicle::AirSaucer::Initialize,
@@ -883,5 +883,5 @@ GadgetTypeInfo lbl_8053B4B0 = {
     0,
 };
 
-/* The record of vehicle type 7. */
-Vehicle::VehicleTypeInfo lbl_805E8440 = {Vehicle::AirSaucer::s_name, Vehicle::AirSaucer::Create};
+/* The record of vehicle kind 7. */
+Vehicle::VehicleKindInfo lbl_805E8440 = {Vehicle::AirSaucer::s_name, Vehicle::AirSaucer::Create};

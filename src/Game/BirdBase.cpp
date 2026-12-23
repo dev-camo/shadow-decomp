@@ -35,8 +35,8 @@ using SonicteamUSA::System::Collision::CollisionResultList;
 namespace Vehicle {
 namespace BirdBase {
 
-BirdBase::BirdBase(int type, const UnkBirdBaseParams_8053B5E8 *params)
-    : TVehicleBase(type), m_params(params) {
+BirdBase::BirdBase(int kind, const UnkBirdBaseParams_8053B5E8 *params)
+    : TVehicleBase(kind), m_params(params) {
     m_model = 0;
     field_0x100 = 0;
     field_0x108.fn_801B4DD0(this);

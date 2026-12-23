@@ -19,7 +19,7 @@ namespace BirdBase {
  * from their bodies and callers. */
 class AirBolt : public BirdBase {
   public:
-    explicit AirBolt(int type);
+    explicit AirBolt(int kind);
     virtual ~AirBolt();
     /* Reads the index-0 matrix of m_model (when m_model is non-null), writing its translation to
      * position and its order-2 Euler angles (from transformed +Y and -Z axes) to rotation when
@@ -76,13 +76,13 @@ class AirBolt : public BirdBase {
     /* Resets m_weapon when non-null. */
     void fn_802CC364();
 
-    /* Prints "%s::Initialize\n", registers vehicle type 9, AirBoltModel (fn_802C96A0), and
+    /* Prints "%s::Initialize\n", registers vehicle kind 9, AirBoltModel (fn_802C96A0), and
      * collision resources (0x53, 0x54) (name inferred). */
     static void Initialize();
     /* Prints "%s::Finalize\n" (name inferred). */
     static void Finalize();
     /* Allocates and returns a new AirBolt (name inferred). */
-    static TVehicleBase *Create(int type);
+    static TVehicleBase *Create(int kind);
 
     static const char *s_name;
 

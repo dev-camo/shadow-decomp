@@ -21,7 +21,7 @@
 
 namespace {
 
-/* Hand IK offset and rotation (in radians) for vehicle type 7 (struct, member, and variable names
+/* Hand IK offset and rotation (in radians) for vehicle kind 7 (struct, member, and variable names
  * inferred; initialized at startup at USA (GUPE8P) 0x8007EEF8 into .bss 0x80576780 and
  * 0x80576798). */
 struct HandOffset {

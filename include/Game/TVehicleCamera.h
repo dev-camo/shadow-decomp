@@ -19,7 +19,7 @@ namespace Vehicle {
 /* Vehicle::TVehicleCamera (class name from the type names of the boost::bind objects its
  * constructor makes, USA (GUPE8P) 0x804CD924 and 0x804CDA00): the camera that follows a vehicle.
  * The car code creates it (0x801BEEF8) with pointers to the words at 0x2A8 and 0x14 of the object
- * it is working on and a vector from its vehicle type's table (meanings inferred from this file:
+ * it is working on and a vector from its vehicle kind's table (meanings inferred from this file:
  * a position, three rotation angles and an offset).
  * Lifecycle: the constructor creates a camera mode user (fn_80009704, whose result must not be
  * null: it is dereferenced unchecked), installs the enter, update and leave callbacks with the

@@ -13,7 +13,7 @@ struct Unk801A35ACParameters;
  * Game/UnkObject_80347A18.cpp. */
 class UnkObject_8034808C;
 
-/* The 4-byte object that Vehicle::Walker keeps at 0x9C when its vehicle type is 6 (WalkerCannon)
+/* The 4-byte object that Vehicle::Walker keeps at 0x9C when its vehicle kind is 6 (WalkerCannon)
  * (placeholder name after its constructor, USA (GUPE8P) 0x80347A18). It owns a UnkObject_8034808C
  * through a boost::scoped_ptr (operator-> kept out of line at 0x803477CC, the pointer's
  * destructor at 0x803479A8), and its members forward to that object. Defined in

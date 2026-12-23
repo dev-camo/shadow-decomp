@@ -39,7 +39,7 @@ static float lbl_805E84DC = 30.0f;
 
 namespace Vehicle {
 
-/* The object that a vehicle keeps at 0x98: the vehicle type, two floats that fn_801B6510 keeps
+/* The object that a vehicle keeps at 0x98: the vehicle kind, two floats that fn_801B6510 keeps
  * the second of between 0 and the first, the vehicle, its two collision probes, its command unit
  * and the time without a rider (names inferred). The constructor leaves m_vehicle and m_idleTime
  * unset. fn_801B6958 stores the vehicle. The task's update reads the time only when bit 2 of the
@@ -48,7 +48,7 @@ namespace Vehicle {
  * that sets bit 2 has to clear the time as well. */
 class VehicleBaseImpl {
   public:
-    explicit VehicleBaseImpl(int type);
+    explicit VehicleBaseImpl(int kind);
     ~VehicleBaseImpl();
 
     /* Remove the probe at 0x18 from the world when there is one (0x801B6CF0), and create it from
@@ -78,7 +78,7 @@ class VehicleBaseImpl {
         m_vehicle = vehicle;
     }
 
-    /* 0x00 */ int m_type;
+    /* 0x00 */ int m_kind;
     /* 0x04 */ float field_0x4;
     /* 0x08 */ float field_0x8;
     /* 0x0C */ TVehicleBase *m_vehicle;
@@ -93,7 +93,7 @@ CHECK_SIZEOF(Vehicle::VehicleBaseImpl, 0x2C);
  * holds this object's raw pointer, so the unit must not dispatch a command after this object is
  * destroyed (copies of m_unit included), and fn_801B6958 must have stored the vehicle before the
  * first dispatch (see OnCommand). */
-VehicleBaseImpl::VehicleBaseImpl(int type) : m_type(type), field_0x4(0.0f), field_0x8(0.0f) {
+VehicleBaseImpl::VehicleBaseImpl(int kind) : m_kind(kind), field_0x4(0.0f), field_0x8(0.0f) {
     m_unit = boost::shared_ptr<CharCommandUnit>(new CharCommandUnit);
     m_unit->m_handler = CharCommandHandler(boost::bind(&VehicleBaseImpl::OnCommand, this, _1));
 }
@@ -154,7 +154,7 @@ void VehicleBaseImpl::fn_801B6CF0() {
 
 /* The VehicleBaseImpl allocation is not checked: every function in this file that goes through
  * field_0x98 dereferences it. */
-TVehicleBase::TVehicleBase(int type) : CharInfo(0x33), field_0x98(new VehicleBaseImpl(type)) {
+TVehicleBase::TVehicleBase(int kind) : CharInfo(0x33), field_0x98(new VehicleBaseImpl(kind)) {
     field_0x5C = 6;
     field_0x74 = 0;
     field_0x78 = 0;
@@ -211,7 +211,7 @@ void TVehicleBase::fn_801B6944() {
 }
 
 int TVehicleBase::fn_801B6938() {
-    return field_0x98->m_type;
+    return field_0x98->m_kind;
 }
 
 /* command must be non-null. */

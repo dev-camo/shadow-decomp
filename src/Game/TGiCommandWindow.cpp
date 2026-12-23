@@ -53,7 +53,7 @@ class TGiCommandWindowImpl {
     /* The patterns of the nodes "icon_gun" (the first six) and "icon_car" (the others). The names
      * are inferred from the pictures that the pattern lists of the two CSD projects select, and
      * from what the player holds or can do when each is shown: the weapon's type
-     * (Weapon::WeaponBase::GetType), the vehicle's type (Vehicle::TVehicleBase::fn_801B6938) or the
+     * (Weapon::WeaponBase::GetType), the vehicle's kind (Vehicle::TVehicleBase::fn_801B6938) or the
      * command that Player::Control::UserInput offers. */
     enum Icon {
         ICON_STICK,  /* a knife */

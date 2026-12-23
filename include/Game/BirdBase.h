@@ -132,7 +132,7 @@ class BirdBase : public TVehicleBase {
         STATE_DESTROYED = 4,
     };
 
-    BirdBase(int type, const UnkBirdBaseParams_8053B5E8 *params);
+    BirdBase(int kind, const UnkBirdBaseParams_8053B5E8 *params);
     virtual ~BirdBase();
     virtual void SetPosition(const Vector3 *position, const UnkRotation3 *rotation);
     virtual void OnCommand(CharCommand *command);

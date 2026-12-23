@@ -16,8 +16,8 @@ class BkWingLargeAI : public FlyerCommonAI {
     virtual void fn_8019D278();
     virtual void fn_8019CCB4();
 
-    /* Creates a vehicle of type 9 when any of bits 4-7 of the placement word at 0x38 is set,
-     * otherwise of type 8 (fn_801B48D4). When one is created, passes it the enemy's position and
+    /* Creates a vehicle of kind 9 when any of bits 4-7 of the placement word at 0x38 is set,
+     * otherwise of kind 8 (fn_801B48D4). When one is created, passes it the enemy's position and
      * rotation, calls its fn_801B5CE8, passes fn_800C9938 of the set owner (500.0f without one) to
      * its fn_801B5D1C, plays sound 0x6045 at the enemy's position and calls the display
      * component's slot 0x50 (behaviour from its body). */

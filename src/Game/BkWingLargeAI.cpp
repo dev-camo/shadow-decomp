@@ -166,11 +166,11 @@ void BkWingLargeAI::fn_8019CCB4() {
  * settings is found. */
 #pragma auto_inline off
 void BkWingLargeAI::fn_801811C4() {
-    int type = 8;
+    int kind = 8;
     if ((field_0x8C->m_setData.field_0x38 >> 4) & 0xF) {
-        type = 9;
+        kind = 9;
     }
-    Vehicle::VehicleTask *task = fn_801B48D4(type);
+    Vehicle::VehicleTask *task = fn_801B48D4(kind);
     if (task != 0) {
         task->fn_801B5D24(fn_8017C690(m_enemy), fn_8017C684(m_enemy));
         task->fn_801B5CE8();
