@@ -277,7 +277,11 @@ class PlayerBase : public PlayerObject {
     /* 0x074 */ UnkMotionEventCallback_8007A390 field_0x74;
     /* 0x080 */ int field_0x80;
     /* 0x084 */ int field_0x84;
-    /* 0x088 */ int field_0x88;
+    /* How many reasons there are to ignore the player's input (bit 0x2A of the bit set at 0xA8) and
+     * acceleration (0x90, bit 0x2E). The North American Xbox release names both: before it
+     * decrements them it passes the texts "IgnoreInputCount is 0" and "IgnoreAccelCount is 0" to a
+     * check. */
+    /* 0x088 */ int m_ignoreInputCount;
     /* Four times that the controller's state counts down at every update while they are greater
      * than 0.0f, stopping at 0 (fn_8009EF64 in Game/PlayerController.cpp, by the float that the
      * pointer at 0x60 refers to), with one exception: the time at 0x98 is not counted down while
@@ -285,7 +289,7 @@ class PlayerBase : public PlayerObject {
      * 0x50. When the time at 0x8C or 0x94 is not greater than 0.0f, the update clears a bit of the
      * bit set at 0xA8 if it is set (0x2B and 0x2F) and calls fn_800791BC or fn_80079074. */
     /* 0x08C */ float field_0x8C;
-    /* 0x090 */ int field_0x90;
+    /* 0x090 */ int m_ignoreAccelCount;
     /* 0x094 */ float field_0x94;
     /* 0x098 */ float field_0x98;
     /* 0x09C */ float field_0x9C;
@@ -630,9 +634,9 @@ Vector3 fn_80093DD0(const boost::shared_ptr<Player::PlayerBase> &player, const V
 /* Player functions that the state of the Player::Controller task calls (behaviour from their
  * bodies; names unknown, the void results inferred). */
 extern "C" {
-/* fn_8007922C increments the words at 0x88 and 0x90 and sets bits 0x2A and 0x2E of the bit set at
- * 0xA8; fn_800791BC decrements both words and clears bit 0x2A or 0x2E when its word reaches 0;
- * fn_80079074 does that for the word at 0x90 and bit 0x2E alone. */
+/* fn_8007922C increments m_ignoreInputCount and m_ignoreAccelCount and sets bits 0x2A and 0x2E of
+ * the bit set at 0xA8; fn_800791BC decrements both and clears bit 0x2A or 0x2E when its count
+ * reaches 0; fn_80079074 does that for m_ignoreAccelCount and bit 0x2E alone. */
 void fn_8007922C(Player::PlayerBase *player);
 void fn_80079074(Player::PlayerBase *player);
 void fn_800791BC(Player::PlayerBase *player);
