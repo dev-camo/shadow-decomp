@@ -3325,9 +3325,15 @@ Game/fn_801C72B8.cpp:
 	.sbss       start:0x805F09C0 end:0x805F09C8
 	.sdata2     start:0x805F6D58 end:0x805F6D68
 
+Game/UnkSetCameraData_801C7D58.cpp:
+	.text       start:0x801C80DC end:0x801C822C
+
 Game/SetCameraDataManager.cpp:
-	.text       start:0x801C80DC end:0x801C8C48
+	.text       start:0x801C822C end:0x801C8810
 	.rodata     start:0x804D0110 end:0x804D01E0
+
+Game/UnkCameraShape_801C886C.cpp:
+	.text       start:0x801C8810 end:0x801C8C48
 	.sdata2     start:0x805F6D68 end:0x805F6D70
 
 Game/fn_801C88A8.cpp:
