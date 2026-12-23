@@ -58,9 +58,10 @@ CHECK_SIZEOF(TOneFileNotice, 0x38);
  * assumes m_archive is non-null/loaded and fn_8004CA28(m_archive, m_index) is non-null; the
  * fallback heap-1 allocation in state 0 and RwStreamOpen result in state 2 are unchecked, matching
  * the original. On the failed-read path (m_mem.length == 0 in state 1), the original frees m_buf
- * without clearing it (causing state 4 to free m_buf a second time for T != void) and jumps to
- * state 4 where m_stream is tested even though the constructor never initializes it; portable
- * builds (!SHADOW_MATCHING) clear m_buf after the first free and initialize m_stream to NULL. */
+ * without clearing it (causing state 4 to free m_buf a second time for T != void), leaves the task
+ * in TOneFileAsyncManager's list and jumps to state 4 where m_stream is tested even though the
+ * constructor never initializes it; portable builds (!SHADOW_MATCHING) clear m_buf after the first
+ * free, remove the task from the list and initialize m_stream to NULL. */
 template <class T> class TOneFileAsync : public Task {
   public:
     typedef UnkArchiveCallback_8004C358 Callback;
@@ -106,12 +107,13 @@ template <class T> class TOneFileAsync : public Task {
             if (!m_reading) {
                 if (m_mem.length == 0) {
                     fn_80049B34(m_buf);
-                    //! @bug The task stays registered. Non-void loaders free a non-null
-                    //! buffer again in state 4.
-                    /* Matching workaround: clear the pointer only in portable builds.
-                     * Revisit if the failed-read path changes. */
+                    //! @bug The task stays registered, and the end of the stage waits until the
+                    //! list is empty. Non-void loaders free a non-null buffer again in state 4.
+                    /* Matching workaround: only portable builds clear the pointer and remove the
+                     * task. Revisit if the failed-read path changes. */
 #ifndef SHADOW_MATCHING
                     m_buf = NULL;
+                    TOneFileAsyncManagerSingleton::Instance()->Remove(this);
 #endif
                     m_state = 4;
                     return false;
