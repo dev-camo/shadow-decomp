@@ -2092,19 +2092,9 @@ config.libs = [
             Object(Matching, "Game/PlayerExecuter.cpp", cflags=cflags_game_cpp),
             # The split covers the whole original file: USA (GUPE8P) .text 0x800CBC1C-0x800D216C
             # (255 functions) with its .ctors, .rodata, .data, .bss, .sdata, .sbss and .sdata2.
-            # The source has bodies for FleetHolder, EggFleet, EggCannon and EggCannonBullet and
-            # the static initialiser, and for Gadget::fn_800CBC1C and the parameter-label callback
-            # fn_800CBC20 at the start of the range; 248 of the 255 functions match in every
-            # region. Not emitted by this object:
-            # - the 8-byte pointer accessor at 0x800CD5F8 (load and return) and the function at
-            #   0x800CD600 that calls the vector bounds check and error report at 0x800D11C4, which
-            #   EggFleet::fn_800CCF30 calls out of line.
-            # Near misses: the EggCannon constructor (8 data offsets from the unit's data base differ, in five distinct pairs such as 0x4A0
-            # against 0x4E0 and 0x504 against 0x500, from the data layout below) and the functions
-            # commented at their definitions.
-            # Data: the original .rodata starts with 0x1C zero bytes and its .data with a 0x30-byte
-            # table before the fleet configurations, neither of which the source defines yet, so
-            # data offsets differ. The normal link uses the original object.
+            # 253 of the functions match in every region; the first comment of the source says what
+            # differs in the constructors of EggCannon and EggCannonBullet. The normal link uses the
+            # original object.
             Object(NonMatching, "Game/FleetHolder.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PowerDeviceCage.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PowerDeviceNaked.cpp", cflags=cflags_game_cpp),

@@ -228,6 +228,13 @@ class CharaColliBase {
         return field_0x2A;
     }
 
+    /* The kind of the collision object (name inferred), which the collision world's queries take as
+     * their group. The compiler keeps a copy for the light dash (USA (GUPE8P) 0x800898C8); in the
+     * PS2 release (SLUS-21261), the copy at 0x3919C0 is called there and by EggCannonBullet. */
+    u16 GetKind() const {
+        return field_0x4;
+    }
+
     /* The constructor's first argument. Unsigned: the predicate of the Parachute task's probe
      * reads it with a zero-extending load (USA (GUPE8P) 0x802937F0) and rejects 1, 2 and 13. */
     /* 0x04 */ u16 field_0x4;

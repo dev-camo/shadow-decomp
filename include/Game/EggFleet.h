@@ -206,6 +206,14 @@ class EggCannon {
      * player, updates the models, shows the fleet's hit flash, and fires a shell when flag 0 is
      * set (the fleet sets it on the cannon it picks). */
     void fn_800CECCC(float dt);
+    /* Has the next update fire a shell.
+     * Matching workaround: this inline member stands for an unknown original one (name inferred).
+     * EggFleet::fn_800CCF30 calls the smart pointer's operator-> out of line for it (USA (GUPE8P)
+     * 0x800CD244), which it does not do when it sets the flag itself. Revisit when a copy of the
+     * original function is found. */
+    void Fire() {
+        field_0x8.Set(0);
+    }
 
     /* 0x00 */ u32 m_index;
     /* 0x04 */ EggFleet *m_fleet;

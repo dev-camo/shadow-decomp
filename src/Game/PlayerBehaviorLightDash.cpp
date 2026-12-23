@@ -31,18 +31,14 @@ static const float s_searchRange = MetersToUnits(8.0f);
 static const float s_stuckDist = MetersToUnits(0.1f);
 #endif
 
-/* Collision-kind helpers; the compiler keeps IsPassableColli (USA (GUPE8P) 0x80089884) and
- * GetColliKind (0x800898C8) out of line as local functions (names inferred). */
-static inline u16 GetColliKind(const SonicteamUSA::System::CharaColli::CharaColliBase *colli) {
-    return colli->field_0x4;
-}
-
+/* Collision-kind helpers (names inferred); the compiler keeps IsPassableColli (USA (GUPE8P)
+ * 0x80089884) out of line as a local function. */
 static inline bool IsKind4Or5(u32 kind) {
     return kind == 4 || kind == 5;
 }
 
 static inline bool IsPassableColli(const SonicteamUSA::System::CharaColli::CharaColliBase *colli) {
-    return IsKind4Or5(GetColliKind(colli));
+    return IsKind4Or5(colli->GetKind());
 }
 
 LightDash::LightDash(const boost::shared_ptr<PlayerBase> &player)
