@@ -1172,10 +1172,7 @@ config.libs = [
             Object(Matching, "rw/fn_804A55CC.c", cflags=cflags_game),
             Object(Matching, "rw/fn_804A6128.c", cflags=cflags_game),
             Object(Matching, "rw/fn_804A6C74.c", cflags=cflags_game),
-            # Five of six functions match. fn_804A6F8C is 0x119C bytes instead of 0x1194:
-            # two extra register copies in the GQR setup, different table load order and
-            # register allocation through the display list loops.
-            Object(NonMatching, "rw/fn_804A6CDC.c", cflags=cflags_game_guarded),
+            Object(Matching, "rw/fn_804A6CDC.c", cflags=cflags_game_guarded),
             Object(Matching, "rw/fn_804A869C.c", cflags=cflags_game),
             Object(Matching, "rw/fn_804A90F8.c", cflags=cflags_game),
             Object(Matching, "Game/fn_800150FC.cpp", cflags=cflags_game_cpp),

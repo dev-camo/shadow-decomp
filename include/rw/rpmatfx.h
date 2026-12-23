@@ -154,11 +154,10 @@ void fn_804A457C(RpMesh *mesh, RpGameCubeDisplayList *displayList, RpAtomic *ato
                  RpGameCubeRenderMesh *renderMesh);
 extern RpGameCubeVertexFormat *lbl_805F16B8; /* the vertex format of material effects geometries */
 /* builds the binormals and tangents of a skinned geometry's render mesh */
-void fn_804A8120(RpGameCubeRenderMesh *renderMesh, RpGameCubeVertexFormat *format,
-                 RwInt32 numVertices);
+void fn_804A8120(RpGameCubeRenderMesh *pipeData, RpGameCubeVertexFormat *vtxFmt, RwInt32 numVerts);
 /* whether any of a render mesh's materials has a GameCube multi-texture effect that needs
  * binormals and tangents */
-RwBool fn_804A8478(RpGameCubeRenderMesh *renderMesh);
+RwBool fn_804A8478(RpGameCubeRenderMesh *pipeData);
 
 /* platform pipelines and render setup (inferred) */
 RwBool fn_804A5494(void);                          /* creates the pipelines */
