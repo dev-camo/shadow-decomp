@@ -101,13 +101,6 @@ bool UnkSoundData_801D8890::fn_801D8680(int stage, int kind) {
     return false;
 }
 
-/* Matching workaround: auto_inline is switched on for this definition only. The original keeps
- * fn_801D8600's own copy but expands its body in fn_801D875C. Without the pragma fn_801D875C calls
- * it (47 words, the original has 62); with -inline auto for the whole file, fn_801D852C also
- * expands fn_801D8498 (76 words, the original has 53). Declaring fn_801D8600 inline gives the same
- * fn_801D875C but no out-of-line copy at all, while the original keeps the copy at its address for
- * the audio manager's eight calls. Revisit when this file leaves cflags_game_noauto. */
-#pragma auto_inline on
 bool UnkSoundData_801D8890::fn_801D8600(int index) {
     if (index < 0 || index >= 8) {
         return false;
@@ -124,7 +117,6 @@ bool UnkSoundData_801D8890::fn_801D8600(int index) {
     }
     return true;
 }
-#pragma auto_inline reset
 
 UnkSoundEntry_801D852C *UnkSoundData_801D8890::fn_801D852C(u16 id) {
     UnkSoundGroup_801D88D4 *group = fn_801D8498(id);
@@ -160,47 +152,40 @@ UnkSoundEntry_801D852C *UnkSoundData_801D8890::fn_801D852C(u16 id) {
 }
 
 UnkSoundGroup_801D88D4 *UnkSoundData_801D8890::fn_801D8498(u16 id) {
-    int index;
-    switch (id >> 12) {
-    case 0xE:
-        index = 0;
-        break;
-    case 1:
-        index = 1;
-        break;
-    case 2:
-        index = 2;
-        break;
-    case 3:
-        index = 3;
-        break;
-    case 4:
-        index = 4;
-        break;
-    case 5:
-        index = 5;
-        break;
-    case 6:
-        index = 6;
-        break;
-    case 7:
-        index = 7;
-        break;
-    case 8:
-        index = 7;
-        break;
-    case 9:
-        index = 7;
-        break;
-    default:
-        index = -1;
-        break;
-    }
-
+    int index = GetGroupIndex(id);
     if (index < 0) {
         return 0;
     }
     return &m_groups[index];
+}
+
+int UnkSoundData_801D8890::GetGroupIndex(u16 id) {
+    /* The mask and the byte follow the copy in the PS2 release (SLUS-21261, 0x306204 to 0x30620C);
+     * the GameCube compiler gives the same code for id >> 12. */
+    u8 category = (id & 0xF000) >> 12;
+    switch (category) {
+    case 0xE:
+        return 0;
+    case 1:
+        return 1;
+    case 2:
+        return 2;
+    case 3:
+        return 3;
+    case 4:
+        return 4;
+    case 5:
+        return 5;
+    case 6:
+        return 6;
+    case 7:
+        return 7;
+    case 8:
+        return 7;
+    case 9:
+        return 7;
+    }
+    return -1;
 }
 
 void UnkSoundData_801D8890::fn_801D844C() {
