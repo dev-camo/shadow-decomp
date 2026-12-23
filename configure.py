@@ -1572,11 +1572,10 @@ config.libs = [
             Object(Matching, "Game/BkWorm.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/FlyerCommonBase.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/GunBeetle.cpp", cflags=cflags_game_cpp),
-            # GunRobot: 82 of 84 functions match in USA (GUPE8P), in the original's order. The
-            # weapon setup (fn_8019B3A0) differs in registers. GetLabel differs in five
-            # of its 171 words, all offsets into .rodata: the original has 0x1C zero bytes after the
-            # TNumEdit type names and 0xC after the CharaColliBase name that nothing here produces,
-            # so the strings after them are 0x28 lower in this build.
+            # GunRobot: 83 of 84 functions match in USA (GUPE8P), in the original's order. GetLabel
+            # differs in five of its 171 words, all offsets into .rodata: the original has 0x1C zero
+            # bytes after the TNumEdit type names and 0xC after the CharaColliBase name that nothing
+            # here produces, so the strings after them are 0x28 lower in this build.
             Object(NonMatching, "Game/GunRobot.cpp", cflags=cflags_game_cpp),
             # GunSoldier: 83 of 85 functions match in USA (GUPE8P), Japan (GUPJ8P) and PAL
             # (GUPP8P). The weapon setup loads the weapon type before calling fn_8017D014 (same
@@ -2028,14 +2027,7 @@ config.libs = [
             Object(Matching, "Game/BlackDoomModeCtrlUnit.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/fn_80286D4C.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/GunBigfoot.cpp", cflags=cflags_game_cpp),
-            # The split covers the whole original file: USA (GUPE8P) .text 0x80288530-0x80289790
-            # with its .rodata, .data, .sdata, .sbss and .sdata2. Normal builds link the original
-            # object. This source emits all 73 of the split's functions, 72 of them with the
-            # original's instructions, plus 137 definitions only this build has (134 weak copies
-            # of shared inline functions and three local template constructors). In fn_8019B3A0, 22
-            # of 49 words differ: the original loads the weapon type right after operator new and
-            # the saved registers trade places.
-            Object(NonMatching, "Game/BkGiant.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/BkGiant.cpp", cflags=cflags_game_cpp),
             # One function differs: fn_80289818 addresses its three resource names 0x10 bytes lower.
             # The original's .rodata starts with 0x1C zero bytes, and ToRwV3d.h's template accounts
             # for the first 0xC of them only.

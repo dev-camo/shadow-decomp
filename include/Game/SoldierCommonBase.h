@@ -53,6 +53,16 @@ class SoldierCommonBase : public EnemyWalkerCommon {
     int fn_80188E04() {
         return field_0x280;
     }
+    /* Returns the weapon type, which fn_801989D4 copies from the parameters. Matching workaround:
+     * an inferred inline member (name inferred); no release has a copy. The fn_8019B3A0 of
+     * BkSoldierBase and GunSoldierBase load the type before they build the weapon's first
+     * constructor argument (USA (GUPE8P) 0x8018DD7C against 0x8018DD88 and 0x80197C3C against
+     * 0x80197C48), where the compiler reads an inline function's result. In the plain form the
+     * second argument names the member, which is then read after the calls of the first. Revisit
+     * when a release with a copy turns up. */
+    int GetWeaponType() const {
+        return field_0x278;
+    }
 
     /* 0x270 */ bool field_0x270;
     /* 0x274 */ int field_0x274;

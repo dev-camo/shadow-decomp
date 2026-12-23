@@ -320,7 +320,7 @@ void GunSoldierAI::fn_8019D278() {
 }
 
 void GunSoldierAI::fn_80187DEC() {
-    if (field_0x7C->field_0x278 == 0 || field_0x7C->field_0x278 == 1) {
+    if (field_0x7C->GetWeaponType() == 0 || field_0x7C->GetWeaponType() == 1) {
         field_0x28.fn_8019F944(EnemyAIState_GunSoldierAI_ChaseTarget::Instance());
     } else {
         field_0x28.fn_8019F944(EnemyAIState_GunSoldierAI_Attack::Instance());
@@ -436,7 +436,7 @@ void EnemyAIState_GunSoldierAI_Caution::Enter() {
 
 void EnemyAIState_GunSoldierAI_Caution::Update() {
     m_ai->field_0x60.fn_8019F53C(m_ai->field_0x38.fn_8019F65C());
-    if (m_ai->field_0x7C->field_0x278 == 0 || m_ai->field_0x7C->field_0x278 == 1) {
+    if (m_ai->field_0x7C->GetWeaponType() == 0 || m_ai->field_0x7C->GetWeaponType() == 1) {
         m_ai->field_0x28.fn_8019F944(EnemyAIState_GunSoldierAI_ChaseTarget::Instance());
     } else if (m_ai->m_enemy->m_status->fn_8017B708()) {
         m_ai->fn_80187DEC();
