@@ -96,12 +96,7 @@ Phase::phaseImpl::phaseImpl(int arg)
     fn_80173834(0.0f, 1);
 }
 
-/* Matching workaround: #pragma auto_inline on/reset around phaseImpl::~phaseImpl() keeps
- * boost::checked_delete<phaseImpl> out of line under -inline noauto (USA (GUPE8P) 0x802BA02C,
- * which calls this destructor) as in Game/AdvRealOption.cpp. Revisit with that file. */
-#pragma auto_inline on
 Phase::phaseImpl::~phaseImpl() {}
-#pragma auto_inline reset
 
 /* Runs the step of the state, then updates the scenes and the effect; always returns true.
  * Unchecked contract: m_effect must exist. When the project fails to load, fn_802BC890 enters
