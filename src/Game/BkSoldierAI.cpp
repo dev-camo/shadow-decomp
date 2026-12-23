@@ -270,9 +270,9 @@ void BkSoldierAI::fn_8019D278() {
 }
 
 void BkSoldierAI::fn_801801AC() {
-    if (field_0x80->field_0x278 == 0 || field_0x80->field_0x278 == 1) {
+    if (field_0x80->GetWeaponType() == 0 || field_0x80->GetWeaponType() == 1) {
         field_0x28.fn_8019F944(EnemyAIState_BkSoldierAI_ChaseTarget::Instance());
-    } else if (field_0x80->field_0x278 == 6) {
+    } else if (field_0x80->GetWeaponType() == 6) {
         field_0x28.fn_8019F944(EnemyAIState_BkSoldierAI_AttackVacuum::Instance());
     } else {
         field_0x28.fn_8019F944(EnemyAIState_BkSoldierAI_Attack::Instance());
@@ -299,7 +299,7 @@ void EnemyAIState_BkSoldierAI_Caution::Enter() {
 
 void EnemyAIState_BkSoldierAI_Caution::Update() {
     m_ai->field_0x60.fn_8019F53C(m_ai->field_0x38.fn_8019F65C());
-    if (m_ai->field_0x80->field_0x278 == 0 || m_ai->field_0x80->field_0x278 == 1) {
+    if (m_ai->field_0x80->GetWeaponType() == 0 || m_ai->field_0x80->GetWeaponType() == 1) {
         m_ai->field_0x28.fn_8019F944(EnemyAIState_BkSoldierAI_ChaseTarget::Instance());
     } else if (m_ai->m_enemy->m_status->fn_8017B708()) {
         m_ai->fn_801801AC();

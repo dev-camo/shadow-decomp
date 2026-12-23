@@ -461,9 +461,9 @@ void BkSoldierBase::fn_8019B3A0() {
     if (field_0x34C.expired() && field_0x270) {
         field_0x34C = fn_8018DF90();
     }
-    if (field_0x354 == 0 && field_0x278 != 0) {
+    if (field_0x354 == 0 && GetWeaponType() != 0) {
         field_0x354 = new EnemyWeapon(boost::weak_ptr<CharInfo>(fn_8017D014(this)),
-                                      lbl_804C8A68[field_0x278]);
+                                      lbl_804C8A68[GetWeaponType()]);
     }
     if (field_0x368.expired() && m_setData.rideAirSaucer != 0 && fn_801B4B5C(7)) {
         Vehicle::VehicleTask *task = fn_801B48D4(7);
@@ -561,7 +561,7 @@ int BkSoldierBase::fn_8017EE98() {
     if (m_setData.rideAirSaucer) {
         return fn_8017E14C();
     }
-    switch (field_0x278) {
+    switch (GetWeaponType()) {
     case 0:
     case 1:
         return 3;
@@ -575,7 +575,7 @@ int BkSoldierBase::fn_8019B4C8() {
 }
 
 int BkSoldierBase::fn_8018019C() const {
-    switch (field_0x278) {
+    switch (GetWeaponType()) {
     case 0:
     case 1:
         return 0;
@@ -585,7 +585,7 @@ int BkSoldierBase::fn_8018019C() const {
 }
 
 int BkSoldierBase::fn_8017FA78() {
-    switch (field_0x278) {
+    switch (GetWeaponType()) {
     case 0:
         return field_0x348 == 0 ? 9 : 10;
     case 1:
@@ -611,7 +611,7 @@ int BkSoldierBase::fn_8018D6E4(int index) {
     int result = 0;
     switch (field_0x288[index].field_0x14) {
     case 0:
-        if (field_0x278 != 0) {
+        if (GetWeaponType() != 0) {
             result = m_enemy->m_parameter->fn_8017FA78();
         } else {
             result = fn_8017E14C();

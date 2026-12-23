@@ -107,6 +107,15 @@ class GunRobot : public EnemyWalker {
     virtual void fn_801A7FA0();
 
     int fn_801954DC(); // returns the word at 0x28C
+    /* Returns the weapon type of the placement parameters. Matching workaround: an inferred inline
+     * member (name inferred); no release has a copy. fn_8019B3A0 loads the type before it builds
+     * the weapon's first constructor argument (USA (GUPE8P) 0x80195AE0 against 0x80195AEC), where
+     * the compiler reads an inline function's result. In the plain form the second argument names
+     * the member, which is then read after the calls of the first, as in fn_8019B35C (0x80196018),
+     * which reads the parameters itself. Revisit when a release with a copy turns up. */
+    int GetWeaponType() const {
+        return m_setData.weaponType;
+    }
     // True while the status reports the attack kind of fn_8017FA78 and the control's target
     // position (fn_8017C3C8) is inside the enemy's boundary (name a placeholder).
     bool fn_8019531C();

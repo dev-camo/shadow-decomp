@@ -235,18 +235,15 @@ void GunRobot::fn_801919C0() {
 }
 
 /* Recreates the weapon for the WeaponType (s_weaponKinds has an entry for each of its values,
- * 0..5 from the parameter table).
- * Not matching (registers and order): the original loads the WeaponType after the allocation
- * succeeds and uses one register less; passing m_setData.weaponType directly is further off. */
+ * 0..5 from the parameter table). */
 void GunRobot::fn_8019B3A0() {
     EnemyDispCommon::fn_8019B3A0();
     if (m_weapon != 0) {
         delete m_weapon;
         m_weapon = 0;
     }
-    int weaponType = m_setData.weaponType;
-    m_weapon =
-        new EnemyWeapon(boost::weak_ptr<CharInfo>(fn_8017D014(this)), s_weaponKinds[weaponType]);
+    m_weapon = new EnemyWeapon(boost::weak_ptr<CharInfo>(fn_8017D014(this)),
+                               s_weaponKinds[GetWeaponType()]);
 }
 
 /* Aims and runs the weapon. While field_0x2E5 is clear, stops the effect at 0x2F0; when it is set
@@ -319,7 +316,7 @@ float GunRobot::fn_8019B4E8() const {
 }
 
 int GunRobot::fn_8017E14C() const {
-    switch (m_setData.weaponType) {
+    switch (GetWeaponType()) {
     case 0:
     case 1:
     case 5:
@@ -341,7 +338,7 @@ int GunRobot::fn_8019B4C8() {
 }
 
 int GunRobot::fn_8018019C() const {
-    switch (m_setData.weaponType) {
+    switch (GetWeaponType()) {
     case 0:
     case 1:
     case 5:
@@ -355,7 +352,7 @@ int GunRobot::fn_8018019C() const {
 }
 
 int GunRobot::fn_8017FA78() {
-    switch (m_setData.weaponType) {
+    switch (GetWeaponType()) {
     case 0:
     case 1:
     case 5:

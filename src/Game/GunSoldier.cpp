@@ -458,9 +458,9 @@ void GunSoldierBase::fn_8019B3A0() {
     if (m_shield.expired() && field_0x270) {
         m_shield = fn_801972D4();
     }
-    if (m_weapon == 0 && field_0x278 != 0) {
+    if (m_weapon == 0 && GetWeaponType() != 0) {
         m_weapon = new EnemyWeapon(boost::weak_ptr<CharInfo>(fn_8017D014(this)),
-                                   s_weaponKinds[field_0x278]);
+                                   s_weaponKinds[GetWeaponType()]);
     }
 }
 
@@ -556,7 +556,7 @@ int GunSoldierBase::fn_8017E14C() const {
 
 int GunSoldierBase::fn_8017EE98() {
     int result = 3;
-    switch (field_0x278) {
+    switch (GetWeaponType()) {
     case 0:
     case 1:
     case 2:
@@ -581,7 +581,7 @@ int GunSoldierBase::fn_8019B4C8() {
 
 int GunSoldierBase::fn_8018019C() const {
     int result = 0;
-    switch (field_0x278) {
+    switch (GetWeaponType()) {
     case 0:
     case 1:
     case 2:
@@ -602,7 +602,7 @@ int GunSoldierBase::fn_8018019C() const {
 
 int GunSoldierBase::fn_8017FA78() {
     int result = -1;
-    switch (field_0x278) {
+    switch (GetWeaponType()) {
     case 0:
         if (field_0x344 == 0) {
             result = 19;

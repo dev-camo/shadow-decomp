@@ -76,6 +76,16 @@ class BkGiant : public EnemyWalkerCommon {
     virtual void fn_8019B360(UnkGadgetOwner_800C9CD0 *owner);                               // 0x288
     virtual void fn_801A84DC();                                                             // 0x28C
 
+    /* Returns the weapon type of the placement parameters. Matching workaround: an inferred inline
+     * member (name inferred); no release has a copy. fn_8019B3A0 loads the type before it builds
+     * the weapon's first constructor argument (USA (GUPE8P) 0x80289138 against 0x80289144), where
+     * the compiler reads an inline function's result. In the plain form the second argument names
+     * the member, which is then read after the calls of the first. Revisit when a release with a
+     * copy turns up. */
+    int GetWeaponType() const {
+        return m_setData.weaponType;
+    }
+
     /* 0x270 */ UnkBkGiantSetData_80289538 m_setData;
     /* Created by fn_8019B3A0 with the kind of m_setData.weaponType; fn_801A84DC drops it (after
      * placing it at an offset from the enemy) and the destructor deletes it. */
