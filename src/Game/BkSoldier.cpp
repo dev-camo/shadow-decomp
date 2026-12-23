@@ -32,7 +32,6 @@
 #include "Game/fn_804157E8_motion_control.h"
 #include "Game/fn_80169BB0.h"
 #include "Game/fn_8040_random.h"
-#include "Game/EnemyDestructor.h"
 #include "Game/EnemyShield.h"
 #include "Game/fn_801A4430.h"
 
