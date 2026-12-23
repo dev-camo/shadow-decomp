@@ -9,12 +9,12 @@
  * incrementing the serial, and the slots are numbered 0 to 0xFFF). The default handle (0, -1) is
  * invalid.
  * Matching workaround: the empty inline destructor is inferred. Under the project's inline depth
- * of 1, an inline function whose body calls another inline function is not expanded, and the
- * original calls HandleUser's destructor (USA (GUPE8P) 0x8003AD44) out of line at all six call
+ * of 1, a small function that contains a call that could be expanded as well is not expanded, and
+ * the original calls HandleUser's destructor (USA (GUPE8P) 0x8003AD44) out of line at all six call
  * sites (0x8003AD0C, 0x80045FEC, 0x8004F418, 0x801D0344, 0x801D03B4 and 0x801E3FBC) although that
  * copy is a plain destructor. HandleUser's destructor implicitly calls the member's inline
- * destructor, so it counts as calling an inline function even though that call expands to
- * nothing. Revisit when the type and its other members are recovered. */
+ * destructor, which is such a call even though it expands to nothing. Revisit when the type and
+ * its other members are recovered. */
 struct UnkHandle_80039ED4 {
     UnkHandle_80039ED4() : m_serial(0), m_index(-1) {}
     UnkHandle_80039ED4(const UnkHandle_80039ED4 &other)
@@ -27,8 +27,8 @@ struct UnkHandle_80039ED4 {
     /* Makes the handle the default, invalid one. Matching workaround: an inferred inline function.
      * The handle table's Unregister and the node pool's constructor store the two values
      * directly, and the pool's constructor is called out of line, which under the inline depth of
-     * 1 means that its body calls an inline function. Revisit when the handle type's original
-     * members are known. */
+     * 1 means that its body contains a call that could be expanded. Revisit when the handle type's
+     * original members are known. */
     void Reset() {
         m_serial = 0;
         m_index = -1;

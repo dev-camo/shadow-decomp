@@ -147,7 +147,8 @@ template <class T> class allocator {
         ::operator delete(p);
     }
     /* The game has an out-of-line copy per element type (0x80225088 in the USA release, for the
-     * vector of the DEFENSE_SYSTEM gadget's targets), so its body calls an inline function. */
+     * vector of the DEFENSE_SYSTEM gadget's targets), so its body contains a call that could be
+     * expanded. */
     size_type max_size() const {
         return numeric_limits<size_type>::max() / sizeof(T);
     }
