@@ -20,7 +20,6 @@
 #include "Game/fn_8003815C.h"
 #include "Game/UnkFileManager_800371D8.h"
 #include "Game/UnkManager_80079808.h"
-#include "Game/UnkManager_80170D8C.h"
 #include "rw/rpdmorph.h"
 #include <cstring>
 
@@ -336,33 +335,34 @@ void UnkActor_80170A9C::fn_8016FAAC(float from, float to) {
     }
 
     /* Switch the main motion to the current event slot's, registering its data first. */
-    if (field_0x20.field_0x0 != 0 && field_0x20.field_0x80 != lbl_805EF2B8) {
-        if (field_0x20.field_0x1C[lbl_805EF2B8] != 0) {
-            s32 motionId =
-                fn_80412BFC(field_0x20.field_0x1C[lbl_805EF2B8], field_0xE24, fn_80049B34, 0);
+    if (field_0x20.field_0x0 != 0 && field_0x20.field_0x80 != TPjsEventActionData::s_keyIndex) {
+        if (field_0x20.field_0x1C[TPjsEventActionData::s_keyIndex] != 0) {
+            s32 motionId = fn_80412BFC(field_0x20.field_0x1C[TPjsEventActionData::s_keyIndex],
+                                       field_0xE24, fn_80049B34, 0);
             if (field_0x20.field_0x80 >= 0) {
                 fn_804129D4(field_0x20.field_0x7C);
                 field_0x20.field_0x80 = -1;
             }
             field_0x20.field_0x7C = motionId;
         }
-        field_0x20.field_0x1C[lbl_805EF2B8] = 0;
-        field_0x20.field_0x80 = lbl_805EF2B8;
-        fn_804173A8(field_0x20.field_0x0, &lbl_80580230, 0, 0);
+        field_0x20.field_0x1C[TPjsEventActionData::s_keyIndex] = 0;
+        field_0x20.field_0x80 = TPjsEventActionData::s_keyIndex;
+        fn_804173A8(field_0x20.field_0x0, &TPjsEventActionData::s_position, 0, 0);
         fn_80417568(field_0x20.field_0x0, field_0x20.field_0x7C);
     }
     for (int i = 1; i < 20; i++) {
         if (field_0xB4[i].field_0x8 != 0 && field_0xB4[i].field_0x3C != 0 &&
-            field_0xB4[i].field_0xA8 != lbl_805EF2B8) {
+            field_0xB4[i].field_0xA8 != TPjsEventActionData::s_keyIndex) {
             if (field_0xB4[i].field_0xA4 >= 0) {
                 fn_804129D4(field_0xB4[i].field_0xA4);
                 field_0xB4[i].field_0xA4 = -1;
             }
-            field_0xB4[i].field_0xA4 = fn_80412BFC(field_0xB4[i].field_0x44[lbl_805EF2B8],
-                                                   field_0xB4[i].field_0x10, fn_80049B34, 0);
-            field_0xB4[i].field_0x44[lbl_805EF2B8] = 0;
-            field_0xB4[i].field_0xA8 = lbl_805EF2B8;
-            fn_804173A8(field_0xB4[i].field_0x3C, &lbl_80580230, 0, 0);
+            field_0xB4[i].field_0xA4 =
+                fn_80412BFC(field_0xB4[i].field_0x44[TPjsEventActionData::s_keyIndex],
+                            field_0xB4[i].field_0x10, fn_80049B34, 0);
+            field_0xB4[i].field_0x44[TPjsEventActionData::s_keyIndex] = 0;
+            field_0xB4[i].field_0xA8 = TPjsEventActionData::s_keyIndex;
+            fn_804173A8(field_0xB4[i].field_0x3C, &TPjsEventActionData::s_position, 0, 0);
             fn_80417568(field_0xB4[i].field_0x3C, field_0xB4[i].field_0xA4);
         }
     }
@@ -392,8 +392,8 @@ void UnkActor_80170A9C::fn_8016FAAC(float from, float to) {
                 }
             }
         } else {
-            RwFrameTranslate(static_cast<RwFrame *>(field_0x4->object.parent), &lbl_80580218,
-                             rwCOMBINEREPLACE);
+            RwFrameTranslate(static_cast<RwFrame *>(field_0x4->object.parent),
+                             &TPjsEventActionData::s_basePosition, rwCOMBINEREPLACE);
         }
     }
 
@@ -405,8 +405,8 @@ void UnkActor_80170A9C::fn_8016FAAC(float from, float to) {
         }
     }
     if (field_0x20.field_0x0 == 0 && field_0xC.field_0x0 == 0) {
-        RwFrameTranslate(static_cast<RwFrame *>(field_0x4->object.parent), &lbl_80580218,
-                         rwCOMBINEREPLACE);
+        RwFrameTranslate(static_cast<RwFrame *>(field_0x4->object.parent),
+                         &TPjsEventActionData::s_basePosition, rwCOMBINEREPLACE);
     }
     for (int i = 1; i < 20; i++) {
         if (field_0xB4[i].field_0x8 != 0 && field_0xB4[i].field_0x3C != 0) {

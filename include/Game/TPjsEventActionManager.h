@@ -3,20 +3,12 @@
 
 #include "Game/Singleton.h"
 #include "Game/Task.h"
+#include "Game/TPjsEventActionData.h"
 #include "Game/UnkSnnLoader_8022873C.h"
 #include "Game/PjsEventCen.h"
 #include "Game/CameraModeUser.h"
 #include "Game/ExternalCameraRequest.h"
 #include "layout_check.h"
-
-/* TPjsEventActionData (class name from RTTI): a base class of TPjsEventActionManager. The manager's
- * RTTI base list gives it offset 0, the same as Task, so it has no data members and no virtual
- * functions; its member functions are unknown. TPjsEventActionScene's RTTI base list (USA
- * 0x8052BA10) also names it at offset 0, so that class, which has no source yet, derives from
- * this one too. */
-class TPjsEventActionData {};
-/* An empty class has size 1 on its own; as a base of the manager it takes no room. */
-CHECK_SIZEOF(TPjsEventActionData, 0x1);
 
 /* TPjsEventActionManager (class name from RTTI): the 0x90-byte task that fn_8017430C creates
  * (USA 0x80174330-0x80174350). Its RTTI base list names Task and then TPjsEventActionData, both at
@@ -45,10 +37,38 @@ class TPjsEventActionManager : public TPjsEventActionData, public Task {
         m_player = player;
     }
 
+    /* The running scene, or null. Matching workaround: an inferred inline function (name and const
+     * inferred), of which no copy is known. UnkManager_80170D8C::fn_80173CD4 replaces a null scene
+     * by a null (USA (GUPE8P) 0x80173E28-0x80173E34; 0x380CA8-0x380CB0 in the PS2 release,
+     * SLUS-21261). It does the same with the manager, whose accessor GetManager has such a
+     * conditional and a copy. Five forms that read s_scenes directly give other code: into a local
+     * with m_slot, with GetSlot() or with the slot in a local of its own, into a variable that the
+     * condition declares, and twice without a variable. Revisit when a copy of the function is
+     * found. */
+    TPjsEventActionScene *GetScene() const {
+        return s_scenes[m_slot] != 0 ? s_scenes[m_slot] : 0;
+    }
+
+    /* Sets or clears field_0x68 of the running scene, if there is one, which stops the scene or
+     * lets it go on (USA 0x80172F48). */
+    void fn_80172F48(bool arg0);
+    /* Returns the slot that the running scene does not use (USA 0x80172F80). */
+    int fn_80172F80();
+    /* Creates scene sceneId in slot (the slot not in use when slot is negative) unless the slot is
+     * taken, and returns whether it did (USA 0x80172F9C). */
+    bool fn_80172F9C(int sceneId, int slot);
+    /* Sets field_0x34 when lbl_8057D6A0.field_0xCC.field_0x5 is set (USA 0x801738C4). */
+    void fn_801738C4();
+    /* Releases every pack that UnkPackList_801702E4 registered (USA 0x801738E4). */
+    void fn_801738E4();
+    /* Resets the scene list and the state, then lists which of the scene files A to L of the event
+     * exist; with none, field_0x28 becomes 8 (USA 0x80173908). */
+    void fn_80173908();
+
     /* Event state polled by StageAction::GoalAction (5 = ready/playing; meaning inferred). */
     /* 0x28 */ s32 field_0x28;
-    /* The scene slot (0 or 1) in use; fn_80172F80 returns the other one. */
-    /* 0x2C */ s32 field_0x2C;
+    /* The slot (0 or 1) of s_scenes that holds the running scene. */
+    /* 0x2C */ s32 m_slot;
     /* Cleared by fn_80173908 (meaning unknown). */
     /* 0x30 */ float field_0x30;
     /* Set by fn_801738C4 when lbl_8057D6A0.field_0xCC.field_0x5 is set; StageTriggerEventTask's
@@ -85,8 +105,6 @@ struct RwTexDictionary;
 class UnkFile_8004CFB0;
 class UnkActor_80170A9C;
 
-class TPjsEventActionScene;
-
 /* Records of a scene's two kinds of actor tables (placeholder names). */
 struct UnkSceneActorA_80170C58 {
     /* The actor's name; empty for a free record (fn_801726A0). */
@@ -120,7 +138,7 @@ struct UnkSceneTrack_80171B38 {
     /* The loaded .SNB file. */
     /* 0x04 */ void *field_0x4;
     /* 0x08 */ float field_0x8;
-    /* fn_80171124 reports the scene ready while it is set (meaning inferred). */
+    /* Set when the camera motion reports its end (fn_80171BA0). */
     /* 0x0C */ bool field_0xC;
     /* Set once the camera mode and its request exist (fn_80171BA0). */
     /* 0x0D */ bool field_0xD;
@@ -251,7 +269,7 @@ class TPjsEventActionScene : public TPjsEventActionData, public Task {
      * request its entries, 6 waits for every part and then sets 7 (ready) and the end time
      * (behaviour from its body). */
     void fn_80170FF8();
-    /* Task::Update override (slot 3 of the vtable): per-frame update by dt frames. While loading
+    /* Task::Update override (slot 3 of the vtable): per-frame update by dt seconds. While loading
      * it runs fn_80170FF8; once ready (and unless field_0x68 is set) it advances the event time and
      * updates every part of the scene. */
     virtual void Update(float dt);
@@ -268,11 +286,23 @@ class TPjsEventActionScene : public TPjsEventActionData, public Task {
     /* Once the archive is open (state 5), requests every entry from index 2 on from the part
      * that loads its kind and sets state 6; otherwise sets state 8 and returns false. */
     bool fn_80171378();
+    /* Shows or hides the scene's actor tables when visible changes; the third table only follows
+     * while field_0x3C is not negative (USA 0x801712F4). */
+    void fn_801712F4(bool visible);
+    /* Whether the scene has loaded, runs (field_0x68 is clear) and its camera motion has ended
+     * (USA 0x80171124). */
+    bool fn_80171124();
+    /* For every actor of the first two tables that has a frame with id frameId, starts effect
+     * effectId at the frame's matrix when start is set; the effect handle is dropped (USA
+     * 0x80170C58). */
+    void fn_80170C58(int frameId, bool start, u32 effectId);
+
     /* The scene number (a letter code) the manager compares with its list. */
     /* 0x28 */ s32 field_0x28;
-    /* Frame values: 0x2C is set from the manager's running frame when the scene starts, 0x30 is
-     * added to it when the scene ends, and Update ends the scene when 0x30 - 0x34 - 0x2C drops
-     * below 50 (meanings inferred). */
+    /* In frames of s_frame: where the scene starts, which is where the one before it ended (0 for
+     * the first); where its camera motion ends; and how far the scene is. When the last scene has
+     * less than 50 frames left, the manager's Update sets its own field_0x50 (meanings
+     * inferred). */
     /* 0x2C */ float field_0x2C;
     /* 0x30 */ float field_0x30;
     /* 0x34 */ float field_0x34;
@@ -284,7 +314,8 @@ class TPjsEventActionScene : public TPjsEventActionData, public Task {
     /* 0x60 */ s32 field_0x60;
     /* The event archive while it is open; released once it has no pending reads. */
     /* 0x64 */ UnkFile_8004CFB0 *field_0x64;
-    /* Set and cleared by fn_80172F48 (meaning unknown). */
+    /* While it is set, Update does not advance the scene once it has loaded. The manager's
+     * fn_80172F48 and Update set and clear it. */
     /* 0x68 */ bool field_0x68;
     /* The visibility fn_801712F4 last applied. */
     /* 0x69 */ bool field_0x69;
@@ -309,14 +340,6 @@ class TPjsEventActionScene : public TPjsEventActionData, public Task {
     /* 0x1C5C */ u8 field_0x1C5C[0x1C60 - 0x1C5C];
 };
 CHECK_SIZEOF(TPjsEventActionScene, 0x1C60);
-
-/* The two scene slots (USA 0x805EF2AC in .sbss; defined in Game/fn_80172560.cpp). */
-extern TPjsEventActionScene *lbl_805EF2AC[2];
-
-/* Event state defined in Game/fn_80172560.cpp (placeholder names; USA .sbss): set while a manager
- * is running, and whether the event number is below 950 (meanings inferred). */
-extern bool lbl_805EF2B5;
-extern bool lbl_805EF2BC;
 
 /* The object that holds the running event (placeholder name after its accessor, USA (GUPE8P)
  * 0x801723E0; the class has no RTTI). It is 0xC to 0x10 bytes: the static object at 0x80580208 is
@@ -355,41 +378,7 @@ class UnkObject_801723E0 : public Sonicteam::System::Singleton<UnkObject_801723E
 /* Checks only the mapped prefix, not the object's size. */
 CHECK_SIZEOF(UnkObject_801723E0, 0xC);
 
-/* Set while the event's frame value is being reset (meaning unknown; placeholder name; USA
- * 0x805EF2B4 in .sbss, defined in Game/fn_80172560.cpp). */
-extern u8 lbl_805EF2B4;
-
-extern "C" {
-/* Sets pause/hold state on a TPjsEventActionManager (USA 0x80172F48; requires manager non-null). */
-void fn_80172F48(TPjsEventActionManager *manager, bool arg1);
-/* Clears the event's shared state (in the scene code; behaviour from its body). */
-void fn_80172EE8(TPjsEventActionManager *manager);
-/* Resets the manager's slots and state, then lists which of the scene files A to L of the current
- * event (lbl_805EF2A0) exist; with none, sets field_0x28 to 8 (behaviour from the body). */
-void fn_80173908(TPjsEventActionManager *manager);
-/* Whether eventId is below 1000 (meaning unknown). */
-bool fn_80174234(int eventId);
-/* Scene functions in the scene code (behaviour from the calls in Update; names unknown). */
-bool fn_80171124(TPjsEventActionScene *scene);
-/* Shows or hides the scene's actor tables when visible changes; the third table only follows
- * while field_0x3C is not negative (behaviour from its body). */
-void fn_801712F4(TPjsEventActionScene *scene, bool visible);
-/* Event state defined in Game/fn_80172560.cpp (placeholder name; USA .sbss): a frame value that
- * Update clears when the first scene is ready. */
-extern float lbl_805EF2A8;
-
-/* For every actor of the scene that has a frame with id frameId, starts effect effectId at the
- * frame's matrix when start is set (behaviour from its body; the effect handle is dropped). */
-void fn_80170C58(TPjsEventActionScene *scene, int frameId, bool start, int effectId);
-/* Releases every pack that UnkPackList_801702E4 registered; manager is not read. */
-void fn_801738E4(TPjsEventActionManager *manager);
-/* Sets manager->field_0x34 when lbl_8057D6A0.field_0xCC.field_0x5 is set. */
-void fn_801738C4(TPjsEventActionManager *manager);
-/* Returns the scene slot other than manager->field_0x2C. */
-int fn_80172F80(TPjsEventActionManager *manager);
-/* Creates a scene for eventId in slot (the other slot when slot is negative) unless the slot is
- * taken, and returns whether it did. */
-bool fn_80172F9C(TPjsEventActionManager *manager, int eventId, int slot);
-}
+/* Whether eventId is below 1000 (meaning unknown; defined in Game/fn_80174234.cpp). */
+extern "C" bool fn_80174234(int eventId);
 
 #endif

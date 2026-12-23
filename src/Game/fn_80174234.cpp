@@ -46,7 +46,7 @@ void UnkObject_801723E0::fn_8017430C(int eventId) {
 
 void UnkObject_801723E0::fn_801742E0() {
     if (field_0x0 != 0) {
-        fn_801738C4(field_0x0);
+        field_0x0->fn_801738C4();
     }
 }
 

@@ -59,8 +59,8 @@ bool TPjsEventActionScene::fn_801717BC() {
     char sceneLetter = field_0x28 + 'A';
     void *buffer = 0;
     char nextPath[0x40];
-    sprintf(nextPath, "event\\event%04d_scene%c.one", lbl_805EF2A0, sceneLetter + 1);
-    sprintf(field_0x40, "event\\event%04d_scene%c.one", lbl_805EF2A0, sceneLetter);
+    sprintf(nextPath, "event\\event%04d_scene%c.one", s_eventId, sceneLetter + 1);
+    sprintf(field_0x40, "event\\event%04d_scene%c.one", s_eventId, sceneLetter);
     UnkFileManager_800371D8 *files = UnkFileManager_800371D8::Instance();
     if (files->m_exists(nextPath)) {
         /* Size the buffer for the larger of this archive and the next scene's. */
@@ -98,7 +98,7 @@ bool TPjsEventActionScene::fn_801717BC() {
 }
 
 void TPjsEventActionScene::fn_801716EC() {
-    fn_801712F4(this, false);
+    fn_801712F4(false);
     UnkManagerNode_80013BC4 *node = field_0x1C58;
     if (node != 0) {
         fn_8004FE00(UnkManagerSingleton_80013BC4::Instance(), node);
@@ -191,16 +191,16 @@ bool TPjsEventActionScene::fn_80171378() {
     return true;
 }
 
-void fn_801712F4(TPjsEventActionScene *scene, bool visible) {
-    if (visible != scene->field_0x69) {
-        scene->field_0x1040.fn_80172064(visible);
-        scene->field_0x234.fn_8017262C(visible);
-        if (scene->field_0x3C >= 0.0f) {
-            scene->field_0x164C.fn_80172064(visible);
+void TPjsEventActionScene::fn_801712F4(bool visible) {
+    if (visible != field_0x69) {
+        field_0x1040.fn_80172064(visible);
+        field_0x234.fn_8017262C(visible);
+        if (field_0x3C >= 0.0f) {
+            field_0x164C.fn_80172064(visible);
         } else {
-            scene->field_0x164C.fn_80172064(false);
+            field_0x164C.fn_80172064(false);
         }
-        scene->field_0x69 = visible;
+        field_0x69 = visible;
     }
 }
 
@@ -209,17 +209,17 @@ void TPjsEventActionScene::Update(float dt) {
         if (field_0x68) {
             return;
         }
-        float previous = lbl_805EF2A8;
-        if (lbl_805EF2B5) {
-            lbl_805EF2A8 = 30.0f * dt + previous;
+        float previous = s_frame;
+        if (s_isHalfRate) {
+            s_frame = 30.0f * dt + previous;
         } else {
-            lbl_805EF2A8 = 60.0f * dt + previous;
+            s_frame = 60.0f * dt + previous;
         }
-        /* Looping scenes go back one frame before the track's end. */
-        if (lbl_805EF2BC && lbl_805EF2A8 >= field_0x180.fn_80171B38()) {
-            lbl_805EF2A8 = field_0x180.fn_80171B38() - 1.0f;
+        /* Hold the frame before the end of the scene's camera motion. */
+        if (s_holdsLastFrame && s_frame >= field_0x180.fn_80171B38()) {
+            s_frame = field_0x180.fn_80171B38() - 1.0f;
         }
-        field_0x34 = lbl_805EF2A8 - field_0x2C;
+        field_0x34 = s_frame - field_0x2C;
         if (field_0x34 < 0.0f) {
             field_0x34 = 0.0f;
         } else if ((Singleton<UnkObject_80051734, CreateStatic<UnkObject_80051734> >::Instance()
@@ -228,15 +228,14 @@ void TPjsEventActionScene::Update(float dt) {
                     1) == 1) {
             field_0x3C = field_0x34;
         }
-        SetTextureChangeTime(lbl_805EF2A8);
-        field_0x180.fn_80171DB8(lbl_805EF2A8 + dt);
-        if (field_0x78.Update(lbl_805EF2A8)) {
-            fn_80228844(&field_0x1E0, lbl_805EF2A8);
-            field_0x234.fn_80172560(lbl_805EF2A8);
-            field_0x1040.fn_80171FE0(lbl_805EF2A8);
+        SetTextureChangeTime(s_frame);
+        field_0x180.fn_80171DB8(s_frame + dt);
+        if (field_0x78.Update(s_frame)) {
+            fn_80228844(&field_0x1E0, s_frame);
+            field_0x234.fn_80172560(s_frame);
+            field_0x1040.fn_80171FE0(s_frame);
             field_0x164C.fn_80171FE0(field_0x34 - field_0x3C);
-            UnkManagerSingleton_80170D8C::Instance()->fn_80173CD4(field_0x28, lbl_805EF2A8,
-                                                                  previous);
+            UnkManagerSingleton_80170D8C::Instance()->fn_80173CD4(field_0x28, s_frame, previous);
             Singleton<UnkFrameEffectPool_803284B4,
                       CreateStatic<UnkFrameEffectPool_803284B4> >::Instance()
                 ->UpdateMatrices();
@@ -247,12 +246,12 @@ void TPjsEventActionScene::Update(float dt) {
     }
 }
 
-bool fn_80171124(TPjsEventActionScene *scene) {
-    if (scene->field_0x60 == 7) {
-        if (scene->field_0x68) {
+bool TPjsEventActionScene::fn_80171124() {
+    if (field_0x60 == 7) {
+        if (field_0x68) {
             return false;
         }
-        if (scene->field_0x180.field_0xC) {
+        if (field_0x180.field_0xC) {
             return true;
         }
     }
@@ -262,8 +261,8 @@ bool fn_80171124(TPjsEventActionScene *scene) {
 void TPjsEventActionScene::fn_80170FF8() {
     switch (field_0x60) {
     case 1:
-        if (!lbl_805EF2B4 && fn_801717BC()) {
-            lbl_805EF2B4 = 1;
+        if (!s_isLoading && fn_801717BC()) {
+            s_isLoading = true;
         }
         break;
     case 3:
@@ -287,7 +286,7 @@ void TPjsEventActionScene::fn_80170FF8() {
             }
             delete field_0x64;
             field_0x64 = 0;
-            lbl_805EF2B4 = 0;
+            s_isLoading = false;
         }
         field_0x60 = 7;
         field_0x30 = field_0x180.fn_80171B38();
@@ -335,27 +334,21 @@ bool TPjsEventActionScene::fn_80170DF8(const char *name) {
     return false;
 }
 
-void fn_80170C58(TPjsEventActionScene *scene, int frameId, bool start, int effectId) {
+void TPjsEventActionScene::fn_80170C58(int frameId, bool start, u32 effectId) {
     for (u32 i = 0; i < 64; i++) {
-        if (scene->field_0x234.field_0x0[i].field_0x34 != 0) {
-            UnkFrameRef_8016F67C found =
-                scene->field_0x234.field_0x0[i].field_0x34->fn_8016F67C(frameId);
+        if (field_0x234.field_0x0[i].field_0x34 != 0) {
+            UnkFrameRef_8016F67C found = field_0x234.field_0x0[i].field_0x34->fn_8016F67C(frameId);
             if (found.frame != 0 && start) {
-                const Matrix34 &frameMatrix = fn_800635A4(&found.frame->modelling);
-                Matrix34 matrix;
-                matrix = frameMatrix;
+                Matrix34 matrix(fn_800635A4(&found.frame->modelling));
                 fn_801D2B74(0, &matrix, effectId, 0);
             }
         }
     }
     for (u32 i = 0; i < 32; i++) {
-        if (scene->field_0x1040.field_0x0[i].field_0x2C != 0) {
-            UnkFrameRef_8016F67C found =
-                scene->field_0x1040.field_0x0[i].field_0x2C->fn_8016F67C(frameId);
+        if (field_0x1040.field_0x0[i].field_0x2C != 0) {
+            UnkFrameRef_8016F67C found = field_0x1040.field_0x0[i].field_0x2C->fn_8016F67C(frameId);
             if (found.frame != 0 && start) {
-                const Matrix34 &frameMatrix = fn_800635A4(&found.frame->modelling);
-                Matrix34 matrix;
-                matrix = frameMatrix;
+                Matrix34 matrix(fn_800635A4(&found.frame->modelling));
                 fn_801D2B74(0, &matrix, effectId, 0);
             }
         }

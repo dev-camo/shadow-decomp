@@ -13,7 +13,6 @@
 #include "Game/EffectElement.h"
 #include "Game/UnkFileManager_800371D8.h"
 #include "Game/UnkManager_80079808.h"
-#include "Game/UnkManager_80170D8C.h"
 #include <cstring>
 
 const char lbl_805F4C60[] = ".SNB";
@@ -73,7 +72,9 @@ void UnkSceneTrack_80171B38::fn_80171BA0() {
      * out-of-line constructor, which this compiler emits for a vector built in the arguments of an
      * inline call that is a statement of its own (see Vector3); ApplyMotion is that inferred
      * inline function. */
-    ApplyMotion(Vector3(lbl_80580218.x, lbl_80580218.y, lbl_80580218.z));
+    ApplyMotion(Vector3(TPjsEventActionData::s_basePosition.x,
+                        TPjsEventActionData::s_basePosition.y,
+                        TPjsEventActionData::s_basePosition.z));
     field_0x58->SetViewAngles(Vector2(fn_8000AB90(lbl_805E6838[0]), fn_8000AB90(lbl_805E6838[1])));
     float step = 1.0f / static_cast<float>(lbl_8057D6A0.field_0x50);
     field_0x8 -= step;
