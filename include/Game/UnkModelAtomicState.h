@@ -27,16 +27,16 @@ CHECK_SIZEOF(UnkModelAtomicEntry, 0x14);
  * it with GadgetModelInfo::fn_80162298 and replace the colour. */
 struct UnkModelAtomicState {
     /* Clears the entry, the colour, the flags and the last four bytes, in the order of the model
-     * setup's allocation, where the original has this expanded (inline inferred from that). Not
-     * matching: this build calls it instead, because the colour's inline default constructor
-     * keeps it from being expanded. With a plain four-byte record for the colour the compiler
-     * expands it as in the original. That does not show how the original declared the member. */
+     * setup's allocation, where the original has this expanded (inline inferred from that). The
+     * colour is no UnkDebugColor_802E0E84: with a member of that class this constructor would
+     * contain a call that could be expanded as well (of the class's default constructor), and the
+     * compiler would call it instead (USA (GUPE8P) 0x80162C9C to 0x80162CD4). */
     UnkModelAtomicState() {
         entry = 0;
-        color.field_0x0 = 0;
-        color.field_0x1 = 0;
-        color.field_0x2 = 0;
-        color.field_0x3 = 0;
+        color[0] = 0;
+        color[1] = 0;
+        color[2] = 0;
+        color[3] = 0;
         flags.Clear();
         field_0xC[0] = 0;
         field_0xC[1] = 0;
@@ -48,16 +48,16 @@ struct UnkModelAtomicState {
      * as functions of their own, from 0x486E90 (byte 0) down to 0x486E60 (byte 3): the copies of
      * fn_80154C6C that it expands call them. */
     void SetColor0(u8 value) {
-        color.field_0x0 = value;
+        color[0] = value;
     }
     void SetColor1(u8 value) {
-        color.field_0x1 = value;
+        color[1] = value;
     }
     void SetColor2(u8 value) {
-        color.field_0x2 = value;
+        color[2] = value;
     }
     void SetColor3(u8 value) {
-        color.field_0x3 = value;
+        color[3] = value;
     }
     /* Sets the whole colour.
      *
@@ -68,10 +68,21 @@ struct UnkModelAtomicState {
      * or one and the same value, the code does not tell this from the four functions above. Revisit
      * if a copy turns up. */
     void SetColor(u8 alpha, u8 red, u8 green, u8 blue) {
-        color.field_0x0 = alpha;
-        color.field_0x1 = red;
-        color.field_0x2 = green;
-        color.field_0x3 = blue;
+        color[0] = alpha;
+        color[1] = red;
+        color[2] = green;
+        color[3] = blue;
+    }
+
+    /* Copies a whole colour (name inferred). The North American Xbox release has this function at
+     * 0x1C6CF0: SetRailSwitch::OnAttack calls it there for one of its two colours (at 0x218E54) and
+     * expands it for the other, and the other callers expand it. The three GameCube images have no
+     * copy: every caller expands it. */
+    void SetColor(const UnkDebugColor_802E0E84 &value) {
+        color[0] = value.field_0x0;
+        color[1] = value.field_0x1;
+        color[2] = value.field_0x2;
+        color[3] = value.field_0x3;
     }
 
     /* The fade of a whole model (GadgetModelInfo.cpp's fn_8015FDD8 and fn_8015FD10) sets the alpha
@@ -94,7 +105,7 @@ struct UnkModelAtomicState {
 
     /* 0x0 */ const UnkModelAtomicEntry *entry;
     /* 0x4 */ UnkBitFlags_80014E04 flags; /* bit 0: the colour is used; bit 1: the alpha is */
-    /* 0x8 */ UnkDebugColor_802E0E84 color;
+    /* 0x8 */ u8 color[4]; /* alpha, red, green, blue (fn_801643C8 hands them to a material) */
     /* 0xC */ u8 field_0xC[0x10 - 0xC]; /* the first is an alpha; the setup zeroes all four */
 };
 CHECK_SIZEOF(UnkModelAtomicState, 0x10);

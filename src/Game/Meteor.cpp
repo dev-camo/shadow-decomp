@@ -60,7 +60,7 @@ Meteor::Meteor(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(parent, ow
     m_model->fn_80162A68(0, 0);
     m_model->fn_80162424(0);
     UnkModelAtomicState *state = m_model->fn_80162298(0);
-    state->color = s_startColor;
+    state->SetColor(s_startColor);
     UpdateModelMatrix();
 
     m_target = fn_80166AF4();

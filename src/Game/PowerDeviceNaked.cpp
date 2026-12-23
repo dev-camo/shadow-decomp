@@ -376,13 +376,13 @@ void PowerDeviceNaked::ApplyDamageLevel() {
     UnkModelAtomicState *part = m_coreModel->fn_80162298(0);
 
     if (part != 0) {
-        part->color = s_part0Colors[level];
+        part->SetColor(s_part0Colors[level]);
     }
 
     part = m_coreModel->fn_80162298(1);
 
     if (part != 0) {
-        part->color = s_part1Colors[level];
+        part->SetColor(s_part1Colors[level]);
     }
 
     if (m_target.get() != 0) {

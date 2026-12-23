@@ -60,11 +60,11 @@ SetRailSwitch::SetRailSwitch(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gad
 
     if (lbl_8054B8E0[m_params.route].field_0x8 == 1) {
         m_model->fn_80160A84(0, 2);
-        m_material->color = s_colors[1];
+        m_material->SetColor(s_colors[1]);
         m_flags.Set(1);
         m_on = 1;
     } else {
-        m_material->color = s_colors[0];
+        m_material->SetColor(s_colors[0]);
         m_flags.Reset(1);
         m_on = 0;
     }
@@ -146,11 +146,11 @@ void SetRailSwitch::OnAttack(AttackCallbackParam &param) {
         m_on = m_on ? 0 : 1;
         if (m_on == 1) {
             m_model->fn_80160A84(0, 2);
-            m_material->color = s_colors[1];
+            m_material->SetColor(s_colors[1]);
             m_flags.Set(1);
         } else {
             m_model->fn_80160A84(0, 1);
-            m_material->color = s_colors[0];
+            m_material->SetColor(s_colors[0]);
             m_flags.Reset(1);
         }
 

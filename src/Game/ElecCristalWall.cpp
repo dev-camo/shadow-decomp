@@ -36,16 +36,6 @@ static UnkDebugColor_802E0E84 s_appearColorEnd(0xFF, 0x00, 0x33, 0x00);
 static UnkDebugColor_802E0E84 s_damageColorMiddle(0xFF, 0x26, 0x26, 0x00);
 static UnkDebugColor_802E0E84 s_damageColorEnd(0xFF, 0x33, 0x00, 0x00);
 
-/* Sets the last three bytes of color to the blend to * t + from * (1 - t) (name inferred). With
- * t above 1 (below 2 health) the blend extrapolates: at 1 health, byte 2 is 0 * 2 + 0x26 * -1 =
- * -38, which the original converts and stores as its low byte, 0xDA (USA 0x801F94B0-0x801F94BC). */
-static inline void BlendColor(UnkDebugColor_802E0E84 &color, const UnkDebugColor_802E0E84 &from,
-                              const UnkDebugColor_802E0E84 &to, float t) {
-    color.field_0x1 = to.field_0x1 * t + from.field_0x1 * (1.0f - t);
-    color.field_0x2 = to.field_0x2 * t + from.field_0x2 * (1.0f - t);
-    color.field_0x3 = to.field_0x3 * t + from.field_0x3 * (1.0f - t);
-}
-
 const char *ElecCristalWall::s_name = "ElecCristalWall";
 
 ElecCristalWall::ElecCristalWall(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
@@ -173,16 +163,27 @@ void ElecCristalWall::UpdateBody(float dt) {
     } else {
         UnkModelAtomicState *state = m_model->fn_801621F0("mat");
         if (state != 0) {
-            /* The original divides by the health in the lower half, so t passes 1 below 2
-             * health. */
+            /* The original divides by the health in the lower half, so t passes 1 below 2 health
+             * and the blend extrapolates: at 1 health, byte 2 is 0 * 2 + 0x26 * -1 = -38, which the
+             * original converts and stores as its low byte, 0xDA (USA 0x801F94B0-0x801F94BC). */
             if (m_health <= 3) {
                 float t = (float)(3 - m_health) / m_health;
 
-                BlendColor(state->color, s_damageColorMiddle, s_damageColorEnd, t);
+                state->SetColor1(s_damageColorEnd.field_0x1 * t +
+                                 s_damageColorMiddle.field_0x1 * (1.0f - t));
+                state->SetColor2(s_damageColorEnd.field_0x2 * t +
+                                 s_damageColorMiddle.field_0x2 * (1.0f - t));
+                state->SetColor3(s_damageColorEnd.field_0x3 * t +
+                                 s_damageColorMiddle.field_0x3 * (1.0f - t));
             } else {
                 float t = (float)(6 - m_health) / 3.0f;
 
-                BlendColor(state->color, s_appearColorEnd, s_damageColorMiddle, t);
+                state->SetColor1(s_damageColorMiddle.field_0x1 * t +
+                                 s_appearColorEnd.field_0x1 * (1.0f - t));
+                state->SetColor2(s_damageColorMiddle.field_0x2 * t +
+                                 s_appearColorEnd.field_0x2 * (1.0f - t));
+                state->SetColor3(s_damageColorMiddle.field_0x3 * t +
+                                 s_appearColorEnd.field_0x3 * (1.0f - t));
             }
         }
     }

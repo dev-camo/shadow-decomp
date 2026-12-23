@@ -108,7 +108,7 @@ Meteors::Meteors(Task *task, const Vector3 &position, const UnkRotation3 &rotati
     m_model->fn_80162A68(0, 0);
     m_model->fn_80162424(0);
     UnkModelAtomicState *atomicState = m_model->fn_80162298(0);
-    atomicState->color = s_startColor;
+    atomicState->SetColor(s_startColor);
     UpdateModelMatrix();
 
     m_target = fn_80166AF4();
