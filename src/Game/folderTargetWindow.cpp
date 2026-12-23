@@ -302,12 +302,8 @@ void folderTargetWindow::fn_800BC040() {
 
         m_font.fn_800BCB7C(text->colors);
         m_font.fn_800BCB2C(text->z);
-        float scaleY = text->scaleY;
-        float scaleX = text->scaleX;
-
-        m_font.m_style.scaleX = scaleX;
-        m_font.m_style.scaleY = scaleY;
-        m_font.m_style.spacing = text->spacing;
+        m_font.SetScale(text->scaleX, text->scaleY);
+        m_font.SetSpacing(text->spacing);
     }
 }
 
@@ -317,11 +313,7 @@ void folderTargetWindow::fn_800BC004(float scale) {
     for (int i = 0; i < 2; i++) {
         const WindowText *text = &s_windowData[i].text;
 
-        float scaleX = text->scaleX * scale;
-        float scaleY = text->scaleY;
-
-        m_font.m_style.scaleX = scaleX;
-        m_font.m_style.scaleY = scaleY;
+        m_font.SetScale(text->scaleX * scale, text->scaleY);
     }
 }
 
