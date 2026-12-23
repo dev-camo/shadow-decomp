@@ -43,9 +43,7 @@ class FlyerCommonBase : public EnemyFlyerCommon {
     }
     /* Defined in the class: the original emits FlyerCommonBase's vtable and type records with
      * fn_801A7FA0 in the file at 0x80193434, while the destructor's copy (0x8019055C) is among
-     * the inline copies in Game/BkWingLarge.cpp. That copy (36 words) calls EnemyFlyerCommon's
-     * destructor (0x801905C0), where the weak copy compiled from these headers (57 words)
-     * expands it. */
+     * the inline copies in Game/BkWingLarge.cpp. */
     virtual ~FlyerCommonBase() {}
     virtual void fn_801A7FA0();
     // The four in-class slots have copies in FlyerCommonAI (USA 0x80183A58, 0x80183AC4,

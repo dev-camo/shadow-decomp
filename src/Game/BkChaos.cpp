@@ -466,13 +466,7 @@ BkChaos::BkChaos() : EnemyFlyerCommon(ENEMY_BK_CHAOS), field_0x268(0.0f), field_
     field_0x300 = false;
 }
 
-/* Each chibi removes itself from field_0x2C0 when it is deleted.
- *
- * Not matching: the original calls EnemyFlyerCommon's destructor (USA (GUPE8P) 0x801905EC) out of
- * line, where ours expands it. Declaring that destructor out of line fixes this function but makes
- * BkWingSmallBase's destructor expand FlyerCommonBase's; defining TEnemyCommonBase's destructor
- * in the class (its copy follows EnemyWalkerCommon's at 0x8018E8D4) fixes it too but adds weak
- * copies and type data to four matched files. */
+/* Each chibi removes itself from field_0x2C0 when it is deleted. */
 BkChaos::~BkChaos() {
     if (!field_0x304.expired()) {
         field_0x304.lock()->RequestStop();

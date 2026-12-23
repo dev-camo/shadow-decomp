@@ -1921,23 +1921,21 @@ config.libs = [
             # generator's.
             Object(NonMatching, "Game/BkLarva.cpp", cflags=cflags_game_noauto),
             Object(NonMatching, "Game/BkSoldier.cpp", cflags=cflags_game_noauto),
-            # Two functions differ. FlyerCommonBase's destructor (USA (GUPE8P) 0x8019055C) calls
-            # EnemyFlyerCommon's destructor out of line in the original, where this build expands
-            # it. The static initialiser (0x80191030) addresses its statics 0x24 bytes further into
-            # .bss: the original's .bss holds three more 12-byte records of function-local statics
-            # ahead of them (18 against this build's 15).
+            # One function differs: the static initialiser (USA (GUPE8P) 0x80191030) addresses its
+            # statics 0x24 bytes further into .bss, because the original's .bss holds three more
+            # 12-byte records of function-local statics ahead of them (18 against this build's 15).
+            # 14 of the adjustment thunks are in another order.
             Object(NonMatching, "Game/BkWingLarge.cpp", cflags=cflags_game_noauto),
-            # Matches once the 125 definitions the linker discards are set aside: 70 weak function
-            # copies (among them the destructors of EnemyFlyerCommon, FlyerCommonAI and
-            # BkWingSmallAI, UnkFlyerSetData_801907A8's constructor and boost's shared pointer and
-            # count members), the weak vtables of EnemyFlyerCommon and
-            # boost::detail::sp_counted_base with the latter's type record and name, the guards and
-            # objects of 15 function-local statics in .sbss and 14 local records in .bss (no
-            # relocation in the object refers to either), and the 7 .sdata2 literals that only the
-            # discarded copies of FlyerCommonBase::fn_80183EB4, EnemyStatusCommon::fn_8017B8D4 and
-            # that constructor load. The original's .rodata ends with 6 bytes of alignment padding
-            # and its .data and .sdata with 4; its .sdata2 is allocatable only (A) where this
-            # build's is writable (WA).
+            # Matches once the definitions that the linker discards are set aside: weak function
+            # copies (among them the destructors of EnemyFlyerCommon, TEnemyCommonBase,
+            # EnemyRefBase, FlyerCommonAI and BkWingSmallAI, UnkFlyerSetData_801907A8's constructor
+            # and boost's shared pointer and count members), the weak vtables of EnemyFlyerCommon,
+            # TEnemyCommonBase, EnemyRefBase, MotionSequenceModule and
+            # boost::detail::sp_counted_base with the last two's type records and names, weak
+            # statics in .sbss and .bss with their destructor records, and .sdata2 literals that
+            # only the discarded copies load. The original's .rodata ends with 6 bytes of alignment
+            # padding and its .data and .sdata with 4; its .sdata2 is allocatable only (A) where
+            # this build's is writable (WA).
             Object(Matching, "Game/BkWingSmall.cpp", cflags=cflags_game_cpp),
             # The split covers the whole original file: USA (GUPE8P) .text 0x80191CF0-0x80193434 (67
             # functions: the static initialiser at 0x80193314 and 29 adjustment thunks among them)
@@ -2476,8 +2474,8 @@ config.libs = [
             # The split covers the whole original file: USA (GUPE8P) .text 0x80286F2C-0x80288530
             # with its .rodata, .data, .sdata, .sbss and .sdata2. Normal builds link the original
             # object. This source emits all 80 of the split's functions, 79 of them with the
-            # original's instructions, plus 119 definitions only this build has (116 weak copies of
-            # shared inline functions and three local template constructors). fn_801919C0 has 58
+            # original's instructions, plus 157 definitions only this build has (152 weak copies of
+            # shared inline functions and five local template constructors). fn_801919C0 has 58
             # words against 57 (46 differing positions and one extra word): the original copies the
             # key to r4 before the branch on the weapon type, while this build copies it after the
             # branch and adds a copy of the manager to r3.
@@ -2485,22 +2483,21 @@ config.libs = [
             # The split covers the whole original file: USA (GUPE8P) .text 0x80288530-0x80289790
             # with its .rodata, .data, .sdata, .sbss and .sdata2. Normal builds link the original
             # object. This source emits all 73 of the split's functions, 71 of them with the
-            # original's instructions, plus 94 definitions only this build has (93 weak copies of
-            # shared inline functions and a local template constructor). BkGiantTask's destructor
-            # expands EnemyTemplate<BkGiant, BkGiantAI>'s destructor (61 words against 36; see the
-            # note in the source). In fn_8019B3A0, 22 of 49 words differ: the original loads the
-            # weapon type right after operator new and the saved registers trade places.
+            # original's instructions, plus 137 definitions only this build has (134 weak copies
+            # of shared inline functions and three local template constructors). BkGiantTask's
+            # destructor expands EnemyTemplate<BkGiant, BkGiantAI>'s destructor (61 words against
+            # 36; see the note in the source). In fn_8019B3A0, 22 of 49 words differ: the original
+            # loads the weapon type right after operator new and the saved registers trade places.
             Object(NonMatching, "Game/BkGiant.cpp", cflags=cflags_game_noauto),
             # The split covers the whole original file: USA (GUPE8P) .text 0x80289790-0x8028CD0C
             # with its .rodata, .data, .sdata, .sbss and .sdata2. Normal builds link the original
             # object. This source emits all 143 of the split's functions, 141 of them with the
-            # original's instructions, plus 151 definitions only this build has (147 weak copies of
-            # shared inline functions and four local template constructors). PierrotBall's
+            # original's instructions, plus 190 definitions only this build has (184 weak copies of
+            # shared inline functions and six local template constructors). PierrotBall's
             # constructor differs in evaluation order (see its comment), and fn_80289818 addresses
-            # its three resource names at other .rodata offsets. The .rodata (1644 bytes against
-            # 2000) lacks some type-name strings that the original emits (CharaColliBase, the
-            # TNumEdit classes, MotionSequenceModule and three sp_counted_base_impl and
-            # checked_deleter names) and orders the rest differently.
+            # its three resource names at other .rodata offsets. The .rodata (1804 bytes against
+            # 2000) lacks the type names of CharaColliBase, CharaColliBaseCharInfo and the four
+            # TNumEdit classes, which the original emits, and orders the rest differently.
             Object(NonMatching, "Game/EggPierrot.cpp", cflags=cflags_game_noauto),
             Object(Matching, "Game/EnemyVacuumBullet.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/EnemyVacuumObject.cpp", cflags=cflags_game_cpp),

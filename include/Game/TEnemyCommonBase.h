@@ -10,9 +10,15 @@
  * (0x110) components; it adds no virtual slots or members. */
 class TEnemyCommonBase : public EnemyRefBase, public EnemyParamCommon, public EnemyStatusCommon {
   public:
-    /* The original's copy is 0x8018F1D8 (USA); kind is passed on to the bases. */
-    TEnemyCommonBase(UnkEnemyKind kind);
-    virtual ~TEnemyCommonBase();
+    /* The constructor and the destructor are inline: the DOL's copies (0x8018F1D8 and 0x8018E8D4,
+     * USA (GUPE8P)) are in BkSoldier's file, the first that calls them. kind is passed on to the
+     * bases. */
+    TEnemyCommonBase(UnkEnemyKind kind) : EnemyRefBase(kind) {
+        m_enemy = this;
+        m_parameter = this;
+        m_status = this;
+    }
+    virtual ~TEnemyCommonBase() {}
 };
 CHECK_SIZEOF(TEnemyCommonBase, 0x1AC);
 
