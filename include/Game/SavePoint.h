@@ -25,13 +25,12 @@ namespace SavePoint {
  * 2, acts on flag 1: it clears flag 1 when CanSave is false; when CanSave is true, fn_80330CB0 is
  * true and a checkpoint has been saved, it creates a SavePointSelectTask in layer 11 (the
  * callbacks are assigned without checking the allocation), binds OnSelect and OnCancel to it, goes
- * to state 3, passes true to fn_80203970 for the record at 0xA8 of lbl_8057D6A0, clears flag 1,
- * passes the object of fn_800BADE8 to fn_801E2F28 and fn_801E2EDC and stores 0 in its word at
- * 0x30; in any other case flag 1 stays set for the next update. Both callbacks store state 2. The
- * second model (the entry with id 1 of the same resource) gets the first model's matrix. While the
- * byte at 0x84 of lbl_8057D6A0 is set, the PauseWatch task the constructor creates clears flags 0
- * and 1 in its own updates. Behaviour inferred; method and member names marked "(name inferred)"
- * are not original. */
+ * to state 3, passes true to fn_80203970 for the record at 0xA8 of lbl_8057D6A0, clears flag 1
+ * and disables the pause menu; in any other case flag 1 stays set for the next update. Both
+ * callbacks store state 2. The second model (the entry with id 1 of the same resource) gets the
+ * first model's matrix. While the byte at 0x84 of lbl_8057D6A0 is set, the PauseWatch task the
+ * constructor creates clears flags 0 and 1 in its own updates. Behaviour inferred; method and
+ * member names marked "(name inferred)" are not original. */
 class SavePoint : public Gadget {
   public:
     SavePoint(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
@@ -69,8 +68,7 @@ class SavePoint : public Gadget {
     void OnSelect(SavePointSelect::Args &args);
     /* The SavePointSelectTask's second callback: stores state 2, passes false to fn_80203970 for
      * the record at 0xA8 of lbl_8057D6A0 unless the word at 0x8 of UnkManager_80074470 is 6, and
-     * stores 1 in the word at 0x30 of the object of fn_800BADE8; the argument is not used (name
-     * inferred). */
+     * enables the pause menu again; the argument is not used (name inferred). */
     void OnCancel(SavePointSelect::Args &args);
     /* The character info's command handler: a command with id 0xD sets flag 0 when the gadget is
      * in state 2; nothing else happens (name inferred). */

@@ -218,7 +218,7 @@ bool fn_801E2234(void) {
         ->fn_802BE410();
     new NowLoading(UnkTaskManager_8001C4F8::Instance()->GetLayer(0));
     fn_802BEBE0(-1);
-    fn_801E3F24();
+    TPauseManager::fn_801E3F24();
     UnkMotionSystem_800151EC::Instance();
 
     UnkResourceManager_800122D4 *resource_manager = UnkResourceManager_800122D4::Instance();
@@ -304,7 +304,7 @@ bool fn_801E1EB8(void) {
 
     fn_804157E8(60.0f / static_cast<float>(lbl_8057D6A0.field_0x50) * static_cast<float>(frames));
     UnkTaskManager_8001C4F8::Instance()->Update(l_frameTime);
-    fn_801E3EC4(lbl_805EF9F4);
+    TPauseManager::Instance()->fn_801E3EC4();
 
     if (g_unk805EF9A8->UnkSlot2()) {
         if (!g_unk805EF9A8->UnkSlot3()) {
@@ -322,11 +322,7 @@ bool fn_801E1EB8(void) {
             UnkObject_801E59B8, Sonicteam::System::CreateStatic<UnkObject_801E59B8> >::Instance()
             ->fn_801E5860();
 
-        TPauseManager *pause = fn_800BADE8();
-
-        fn_801E2F28(pause);
-        fn_801E2EDC(pause);
-        pause->field_0x30 = 0;
+        TPauseManager::Instance()->Disable();
         return true;
     }
 

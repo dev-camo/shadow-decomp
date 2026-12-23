@@ -29,17 +29,15 @@ class ManagerTask : public Task {
   public:
     /* Stores the position, the user and the com id and, for a com id of 0 or more, sets its table
      * entry and bit 0 of m_warpFlags. Sends the user the two commands, passes true to fn_80203970,
-     * passes the object of fn_800BADE8 to fn_801E2F28 and fn_801E2EDC and clears its field_0x30,
-     * and clears bit 1 of m_warpFlags. It calls through user without testing it. */
+     * disables the pause menu and clears bit 1 of m_warpFlags. It calls through user without
+     * testing it. */
     ManagerTask(Task *parent, const Vector3 &position,
                 const boost::shared_ptr<Player::Player> &user, int comId);
     /* Clears the table entry when bit 0 of m_warpFlags is set; unless the word at 0x8 of
      * UnkManager_80074470 is 6, passes false to fn_80203970 when fn_802E5810 is true (USA) or when
-     * fn_80342284 does not return 1 (Japan and PAL); then sets field_0x30 of the object of
-     * fn_800BADE8 to 1. */
+     * fn_80342284 does not return 1 (Japan and PAL); then enables the pause menu. */
     virtual ~ManagerTask();
-    /* Each update first sets field_0x30 of the object of fn_800BADE8 to 1 when fn_802E5810 is
-     * false. Then, by state:
+    /* Each update first enables the pause menu when fn_802E5810 is false. Then, by state:
      * 0: passes 1.0f to UnkManager_80044254::FadeOut, plays sound 0xE014 and moves to 1.
      * 1: once the fade's m_state is 1: if the user still exists, places it
      *    at m_position with its own rotation through fn_800B8000 (which has its own conditions)

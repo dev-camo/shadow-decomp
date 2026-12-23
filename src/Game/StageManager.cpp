@@ -124,10 +124,7 @@ StageManager::~StageManager() {
 void StageManager::UnkSlot2() {
     UnkManager_80074470 *actionManager = UnkManager_80074470::Instance();
     actionManager->field_0x10 = 2;
-    TPauseManager *pauseManager = fn_800BADE8();
-    fn_801E2F28(pauseManager);
-    fn_801E2EDC(pauseManager);
-    pauseManager->field_0x30 = 0;
+    TPauseManager::Instance()->Disable();
     m_exitRequested = 1;
 }
 
@@ -143,8 +140,7 @@ int StageManager::UnkSlot1() {
     case 0:
         if (fn_80178020()) {
             field_0x08 = 2;
-            TPauseManager *pauseManager = fn_800BADE8();
-            pauseManager->field_0x30 = 1;
+            TPauseManager::Instance()->Enable();
             UnkManager_80074470::Instance()->fn_80175EEC(2, false);
         } else {
             field_0x08 = 1;
@@ -153,8 +149,7 @@ int StageManager::UnkSlot1() {
     case 1:
         if (fn_80177FC8()) {
             field_0x08 = 2;
-            TPauseManager *pauseManager = fn_800BADE8();
-            pauseManager->field_0x30 = 1;
+            TPauseManager::Instance()->Enable();
             UnkManager_80074470::Instance()->fn_80175EEC(2, false);
         }
         break;

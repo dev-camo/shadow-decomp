@@ -54,10 +54,8 @@ class folderPause {
     /* 0x84 */ TPjsSceneTour m_pause;                            /* "Pause" */
     /* 0x98 */ TPjsSceneTour m_pauseText;                        /* "PauseText" */
     /* 0xAC */ TPjsSceneTour m_srText;                           /* "SRText" */
-    /* The values of field_0x30 and field_0x34 of the object of fn_800BADE8 that the folder last
-     * acted on. */
-    /* 0xC0 */ s32 field_0xC0;
-    /* 0xC4 */ UnkPair_800BADE8 field_0xC4;
+    /* The TPauseManager's status that the folder last acted on. */
+    /* 0xC0 */ UnkPauseStatus_800BADE8 m_status;
 };
 CHECK_SIZEOF(folderPause, 0xCC);
 

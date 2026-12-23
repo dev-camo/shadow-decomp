@@ -19,20 +19,10 @@ using Chao::CSD::RCPtr;
  * (meanings unknown). */
 static float lbl_805224C8[3] = {0.63f, 0.25f, 0.036f};
 
-/* Returns the static object pointer (placeholder name). Its code is the last of this file's range
- * (0x800BADE8 in the USA release), which this first definition gives; that it belongs to this
- * file and not to the next one is inferred. */
-TPauseManager *fn_800BADE8(void) {
-    return lbl_805EF9F4;
-}
-
-/* Copies field_0x30 and field_0x34 of the object of fn_800BADE8, takes the scenes from the
- * project, puts each of the nine scenes at the end of its motion and starts in state 0. */
+/* Copies the pause manager's status, takes the scenes from the project, puts each of the nine
+ * scenes at the end of its motion and starts in state 0. */
 folderPause::folderPause(CProject *project) {
-    TPauseManager *object = fn_800BADE8();
-
-    field_0xC0 = object->field_0x30;
-    field_0xC4 = object->field_0x34;
+    m_status = TPauseManager::Instance()->m_status;
     fn_800BA734(project);
     m_mission.fn_8003D9B0();
     m_iconHero.fn_8003D9B0();
@@ -106,9 +96,9 @@ void folderPause::fn_800BA734(CProject *project) {
 
 /* Queues the opening motions of the eight scenes, places the "resume", "restart" and "quit" nodes
  * of the pause text at the positions of its "nresume", "nrestart" and "nquit" nodes and shows
- * "restart" when the byte at 0x3D of the object of fn_800BADE8 is set; otherwise places "resume"
- * and "quit" at "nresume2" and "nquit2" and hides "restart". With field_0x4 set it also queues
- * the "SRText" scene's opening motion. It ends with fn_800BA110 and fn_800B9FAC and state 1. */
+ * "restart" when the pause manager's byte at 0x3D is set; otherwise places "resume" and "quit" at
+ * "nresume2" and "nquit2" and hides "restart". With field_0x4 set it also queues the "SRText"
+ * scene's opening motion. It ends with fn_800BA110 and fn_800B9FAC and state 1. */
 void folderPause::fn_800BA1A8() {
     m_mission.fn_8003DA58("MissionOpen", 1);
     m_iconHero.fn_8003DA58("HeroOpen", 1);
@@ -124,7 +114,7 @@ void folderPause::fn_800BA1A8() {
         RCPtr<CNode> restart = m_pauseText.fn_8003CBEC()->fn_803666B4("restart");
         RCPtr<CNode> quit = m_pauseText.fn_8003CBEC()->fn_803666B4("quit");
 
-        if (lbl_805EF9F4->field_0x3D) {
+        if (TPauseManager::Instance()->field_0x3D) {
             RCPtr<CNode> resumePlace = m_pauseText.fn_8003CBEC()->fn_803666B4("nresume");
             RCPtr<CNode> restartPlace = m_pauseText.fn_8003CBEC()->fn_803666B4("nrestart");
             RCPtr<CNode> quitPlace = m_pauseText.fn_8003CBEC()->fn_803666B4("nquit");
@@ -153,9 +143,9 @@ void folderPause::fn_800BA1A8() {
 }
 
 /* Queues the pause text's "Resume", "Restart" or "Quit" motion for the values 0, 1 and 2 of the
- * object's second selection word and copies that word. */
+ * pause manager's second selection word and copies that word. */
 void folderPause::fn_800BA110() {
-    switch (lbl_805EF9F4->field_0x34.field_0x0[1]) {
+    switch (TPauseManager::Instance()->m_status.selections.field_0x0[1]) {
     case 0:
         m_pauseText.fn_8003DA58("Resume", 1);
         break;
@@ -167,14 +157,14 @@ void folderPause::fn_800BA110() {
         break;
     }
 
-    field_0xC4.field_0x0[1] = lbl_805EF9F4->field_0x34.field_0x0[1];
+    m_status.selections.field_0x0[1] = TPauseManager::Instance()->m_status.selections.field_0x0[1];
 }
 
-/* For the values 0, 1 and 2 of the object's first selection word, queues the "arrowLend",
+/* For the values 0, 1 and 2 of the pause manager's first selection word, queues the "arrowLend",
  * "arrowM" or "arrowRend" motion of the "ChangeMission" scene and the select motion of the dark,
  * normal or hero icon with the stationary motions of the other two, then copies that word. */
 void folderPause::fn_800B9FAC() {
-    switch (lbl_805EF9F4->field_0x34.field_0x0[0]) {
+    switch (TPauseManager::Instance()->m_status.selections.field_0x0[0]) {
     case 0:
         m_changeMission.fn_8003DA58("arrowLend", 1);
         break;
@@ -186,7 +176,7 @@ void folderPause::fn_800B9FAC() {
         break;
     }
 
-    switch (lbl_805EF9F4->field_0x34.field_0x0[0]) {
+    switch (TPauseManager::Instance()->m_status.selections.field_0x0[0]) {
     case 0:
         m_iconDark.fn_8003DA58("DarkSelect", 1);
         m_iconNormal.fn_8003DA58("NormalStationary", 1);
@@ -204,21 +194,22 @@ void folderPause::fn_800B9FAC() {
         break;
     }
 
-    field_0xC4.field_0x0[0] = lbl_805EF9F4->field_0x34.field_0x0[0];
+    m_status.selections.field_0x0[0] = TPauseManager::Instance()->m_status.selections.field_0x0[0];
 }
 
-/* State 0 opens (fn_800BA1A8) when the object's field_0x30 is 2 or 3. States 1 and 3 wait until
+/* State 0 opens (fn_800BA1A8) when the pause manager's state is 2 or 3. States 1 and 3 wait until
  * the "Mission" scene has nothing queued and its motion is over, then go to state 2 and state 0.
  * State 2 follows the two selection words: a changed first word queues "arrowL" when it went
  * down or "arrowR" when it went up and calls fn_800B9FAC, a changed second word calls
- * fn_800BA110; when field_0x30 is neither 2 nor 3 it queues the closing motions and goes to
- * state 3. Every call then calls fn_8003D914(false) on the nine scene wrappers and returns
- * whether any of those calls returned true. */
+ * fn_800BA110; when the pause manager's state is neither 2 nor 3 it queues the closing motions
+ * and goes to state 3. Every call then calls fn_8003D914(false) on the nine scene wrappers and
+ * returns whether any of those calls returned true. */
 bool folderPause::fn_800B9D04() {
     switch (m_state) {
     case 0:
-        if (lbl_805EF9F4->field_0x30 == 2 || lbl_805EF9F4->field_0x30 == 3) {
-            field_0xC0 = lbl_805EF9F4->field_0x30;
+        if (TPauseManager::Instance()->m_status.state == 2 ||
+            TPauseManager::Instance()->m_status.state == 3) {
+            m_status.state = TPauseManager::Instance()->m_status.state;
             fn_800BA1A8();
         }
         break;
@@ -228,22 +219,24 @@ bool folderPause::fn_800B9D04() {
         }
         break;
     case 2: {
-        s32 last = field_0xC4.field_0x0[0];
+        s32 last = m_status.selections.field_0x0[0];
 
-        if (last != lbl_805EF9F4->field_0x34.field_0x0[0]) {
-            if (lbl_805EF9F4->field_0x34.field_0x0[0] < last) {
+        if (last != TPauseManager::Instance()->m_status.selections.field_0x0[0]) {
+            if (TPauseManager::Instance()->m_status.selections.field_0x0[0] < last) {
                 m_changeMission.fn_8003DA58("arrowL", 1);
-            } else if (lbl_805EF9F4->field_0x34.field_0x0[0] > last) {
+            } else if (TPauseManager::Instance()->m_status.selections.field_0x0[0] > last) {
                 m_changeMission.fn_8003DA58("arrowR", 1);
             }
             fn_800B9FAC();
         }
 
-        if (field_0xC4.field_0x0[1] != lbl_805EF9F4->field_0x34.field_0x0[1]) {
+        if (m_status.selections.field_0x0[1] !=
+            TPauseManager::Instance()->m_status.selections.field_0x0[1]) {
             fn_800BA110();
         }
 
-        if (lbl_805EF9F4->field_0x30 != 2 && lbl_805EF9F4->field_0x30 != 3) {
+        if (TPauseManager::Instance()->m_status.state != 2 &&
+            TPauseManager::Instance()->m_status.state != 3) {
             m_mission.fn_8003DA58("MissionClose", 1);
             m_iconHero.fn_8003DA58("HeroClose", 1);
             m_iconNormal.fn_8003DA58("NormalClose", 1);
@@ -263,7 +256,7 @@ bool folderPause::fn_800B9D04() {
     }
     case 3:
         if (m_mission.fn_8003DBB0()) {
-            field_0xC0 = lbl_805EF9F4->field_0x30;
+            m_status.state = TPauseManager::Instance()->m_status.state;
             m_state = 0;
         }
         break;
@@ -295,7 +288,8 @@ void folderPause::fn_800B9B2C() {
         if (!lbl_8057D6A0.field_0xCC.field_0x59) {
             const UnkRecord_80176C3C *record = UnkObject_800B74B4::Instance()->FindRecord(-1);
 
-            if (record->field_0x1C[lbl_805EF9F4->field_0x34.field_0x0[0]][1] != -1) {
+            if (record->field_0x1C[TPauseManager::Instance()->m_status.selections.field_0x0[0]]
+                                  [1] != -1) {
                 int number = UnkObject_800B74B4::Instance()->FindRecord(-1)->field_0x44;
 
                 if (number > 0) {
@@ -305,10 +299,12 @@ void folderPause::fn_800B9B2C() {
                         data->field_0x64 = lbl_805224C8[2];
 
                         if (fn_80305BE8()) {
-                            fn_80049BC0(data.get(), number, lbl_805EF9F4->field_0x34.field_0x0[0],
+                            fn_80049BC0(data.get(), number,
+                                        TPauseManager::Instance()->m_status.selections.field_0x0[0],
                                         0, 0, lbl_805224C8[0], 1.24f * lbl_805224C8[1], 0);
                         } else {
-                            fn_80049BC0(data.get(), number, lbl_805EF9F4->field_0x34.field_0x0[0],
+                            fn_80049BC0(data.get(), number,
+                                        TPauseManager::Instance()->m_status.selections.field_0x0[0],
                                         0, 0, lbl_805224C8[0], lbl_805224C8[1], 0);
                         }
                     }

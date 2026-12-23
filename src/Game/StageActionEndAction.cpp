@@ -19,10 +19,7 @@ EndAction::EndAction() : m_flag(0), m_timer(10) {
     fn_80173878(1.0f, 0, 1);
     UnkManager_80074470 *manager = UnkManager_80074470::Instance();
     manager->field_0x14 = true;
-    TPauseManager *pause = fn_800BADE8();
-    fn_801E2F28(pause);
-    fn_801E2EDC(pause);
-    pause->field_0x30 = 0;
+    TPauseManager::Instance()->Disable();
     UnkManager_8003A840 *render = UnkManager_8003A840::Instance();
     render->field_0x1810 = 1;
     fn_801D4E78(UnkSoundManagerSingleton_80053164::Instance());

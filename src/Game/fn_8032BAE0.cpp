@@ -641,7 +641,7 @@ s32 fn_8032BE74(s32 arg0, s32 arg1) {
     g_unk805F0BB0 = FALSE;
     fn_801E1BD4();
     if (lbl_8057D6A0.field_0x84 == 0) {
-        fn_801E3B40(lbl_805EF9F4, 0);
+        TPauseManager::Instance()->fn_801E3B40(0);
     }
     return 1;
 }
