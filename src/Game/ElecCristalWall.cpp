@@ -137,7 +137,7 @@ void ElecCristalWall::UpdateBody(float dt) {
 
         UnkModelAtomicState *state = m_model->fn_801621F0("mat");
         if (state != 0) {
-            fn_80154C6C(state, m_appearTime, s_appearColorStart, s_appearColorEnd, 0.0f, 1.0f);
+            fn_80154C6C(state, m_appearTime, 0.0f, 1.0f, s_appearColorStart, s_appearColorEnd);
         }
 
         /* The remaining part of the offset and of the spin: cos^3 of a quarter turn times the

@@ -44,6 +44,22 @@ struct UnkModelAtomicState {
         field_0xC[3] = 0;
     }
 
+    /* Set one byte of the colour each (names inferred). The PS2 release (SLUS-21261) has the four
+     * as functions of their own, from 0x486E90 (byte 0) down to 0x486E60 (byte 3): the copies of
+     * fn_80154C6C that it expands call them. */
+    void SetColor0(u8 value) {
+        color.field_0x0 = value;
+    }
+    void SetColor1(u8 value) {
+        color.field_0x1 = value;
+    }
+    void SetColor2(u8 value) {
+        color.field_0x2 = value;
+    }
+    void SetColor3(u8 value) {
+        color.field_0x3 = value;
+    }
+
     /* The fade of a whole model (GadgetModelInfo.cpp's fn_8015FDD8 and fn_8015FD10) sets the alpha
      * and turns its use on, then off again (bit 1 of the flags; fn_801641EC reads both).
      *
@@ -70,10 +86,20 @@ struct UnkModelAtomicState {
 CHECK_SIZEOF(UnkModelAtomicState, 0x10);
 
 extern "C" {
-/* Sets each of the four bytes at 0x8 of state to from + (to - from) * (t - t0) / (t1 - t0), byte
- * by byte (behaviour inferred from its body). */
-void fn_80154C6C(UnkModelAtomicState *state, float t, const UnkDebugColor_802E0E84 &from,
-                 const UnkDebugColor_802E0E84 &to, float t0, float t1);
+/* Sets each of the four bytes at 0x8 of state to from + (to - from) * (t - t0) / (t1 - t0), byte by
+ * byte (behaviour inferred from its body). An inline function: the PS2 release (SLUS-21261) expands
+ * it in each of its callers, for example three times in the SpringPanel gadget's UpdateColor
+ * (0x486600). The parameters are in the order in which they lie on the stack in the North American
+ * Xbox release (its copy is 0x1F29E0). */
+inline void fn_80154C6C(UnkModelAtomicState *state, float t, float t0, float t1,
+                        const UnkDebugColor_802E0E84 &from, const UnkDebugColor_802E0E84 &to) {
+    float ratio = (t - t0) / (t1 - t0);
+
+    state->SetColor0(from.field_0x0 + ratio * (to.field_0x0 - from.field_0x0));
+    state->SetColor1(from.field_0x1 + ratio * (to.field_0x1 - from.field_0x1));
+    state->SetColor2(from.field_0x2 + ratio * (to.field_0x2 - from.field_0x2));
+    state->SetColor3(from.field_0x3 + ratio * (to.field_0x3 - from.field_0x3));
+}
 }
 
 #endif

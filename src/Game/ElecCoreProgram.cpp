@@ -168,30 +168,30 @@ void ElecCoreProgram::UpdateBreakColors(float dt) {
 
     if (mat1 != 0) {
         if (0.0f <= time && time < 0.2f) {
-            fn_80154C6C(mat1, time, s_mat1Color0, s_mat1Color1, 0.0f, 0.2f);
+            fn_80154C6C(mat1, time, 0.0f, 0.2f, s_mat1Color0, s_mat1Color1);
         } else if (0.2f <= time && time < 0.8f) {
-            fn_80154C6C(mat1, time, s_mat1Color1, s_mat1Color2, 0.2f, 0.8f);
+            fn_80154C6C(mat1, time, 0.2f, 0.8f, s_mat1Color1, s_mat1Color2);
         } else {
-            fn_80154C6C(mat1, time, s_mat1Color2, s_mat1Color3, 0.8f, 1.0f);
+            fn_80154C6C(mat1, time, 0.8f, 1.0f, s_mat1Color2, s_mat1Color3);
         }
     }
 
     if (mat2 != 0 && mat3 != 0 && mat4_1 != 0 && mat4_2 != 0 && mat4_3 != 0 && mat4_4 != 0 &&
         mat4_5 != 0 && 0.8f <= time) {
-        fn_80154C6C(mat2, time, s_fadeColor0, s_fadeColor1, 0.8f, 1.0f);
-        fn_80154C6C(mat3, time, s_fadeColor0, s_fadeColor1, 0.8f, 1.0f);
-        fn_80154C6C(mat4_1, time, s_fadeColor0, s_fadeColor1, 0.8f, 1.0f);
-        fn_80154C6C(mat4_2, time, s_fadeColor0, s_fadeColor1, 0.8f, 1.0f);
-        fn_80154C6C(mat4_3, time, s_fadeColor0, s_fadeColor1, 0.8f, 1.0f);
-        fn_80154C6C(mat4_4, time, s_fadeColor0, s_fadeColor1, 0.8f, 1.0f);
-        fn_80154C6C(mat4_5, time, s_fadeColor0, s_fadeColor1, 0.8f, 1.0f);
+        fn_80154C6C(mat2, time, 0.8f, 1.0f, s_fadeColor0, s_fadeColor1);
+        fn_80154C6C(mat3, time, 0.8f, 1.0f, s_fadeColor0, s_fadeColor1);
+        fn_80154C6C(mat4_1, time, 0.8f, 1.0f, s_fadeColor0, s_fadeColor1);
+        fn_80154C6C(mat4_2, time, 0.8f, 1.0f, s_fadeColor0, s_fadeColor1);
+        fn_80154C6C(mat4_3, time, 0.8f, 1.0f, s_fadeColor0, s_fadeColor1);
+        fn_80154C6C(mat4_4, time, 0.8f, 1.0f, s_fadeColor0, s_fadeColor1);
+        fn_80154C6C(mat4_5, time, 0.8f, 1.0f, s_fadeColor0, s_fadeColor1);
     }
 
     if (mat5 != 0) {
         if (0.0f <= time && time < 0.1f) {
-            fn_80154C6C(mat5, time, s_mat5Color0, s_mat5Color1, 0.0f, 0.1f);
+            fn_80154C6C(mat5, time, 0.0f, 0.1f, s_mat5Color0, s_mat5Color1);
         } else if (0.8f <= time) {
-            fn_80154C6C(mat5, time, s_mat5Color1, s_mat5Color0, 0.8f, 1.0f);
+            fn_80154C6C(mat5, time, 0.8f, 1.0f, s_mat5Color1, s_mat5Color0);
         }
     }
 }
@@ -211,9 +211,9 @@ void ElecCoreProgram::UpdateIdle(float dt) {
     UnkModelAtomicState *mat1 = m_model->fn_801621F0("mat1");
     if (mat1 != 0) {
         if (0.0f <= phase && phase < 0.25f) {
-            fn_80154C6C(mat1, phase, s_pulseColor0, s_pulseColor1, 0.0f, 0.25f);
+            fn_80154C6C(mat1, phase, 0.0f, 0.25f, s_pulseColor0, s_pulseColor1);
         } else {
-            fn_80154C6C(mat1, phase, s_pulseColor1, s_pulseColor0, 0.25f, period);
+            fn_80154C6C(mat1, phase, 0.25f, period, s_pulseColor1, s_pulseColor0);
         }
     }
 
