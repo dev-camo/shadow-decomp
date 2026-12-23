@@ -1,51 +1,41 @@
 /* Sequence playback of Sega's GameCube AX sound library: Standard MIDI File tracks from the sound
  * data, played through a player's MIDI event queue, with pause and resume. The original file name
- * is unknown. Definitions are in reverse address order (deferred inlining). */
+ * is unknown. Definitions are in reverse address order (deferred inlining).
+ *
+ * gcaxSndReadVarLen has no copy in retail. It is a function of its own in the RC1 prototype
+ * (disc ID GUPP8P), at 0x8043D6A4; its name is inferred. */
 #include "Game/gcaxSnd.h"
 #include <string.h>
 
 /* Reads a MIDI variable-length quantity at *p and moves *p past it; -1 when it is longer than four
- * bytes (then *p stays). */
-static inline s32 gcaxSndReadVarLen(u8 **p) {
-    s32 more = 0;
-    s32 value;
+ * bytes (then *p stays) */
+static s32 gcaxSndReadVarLen(u8 **p) {
     int i;
-    u8 *q;
-    u8 *start;
+    int more;
+    s32 value;
+    u8 *cursor = *p;
 
-    start = *p;
-    q = start;
-
-    for (i = 0; i < 4; i++) {
-        if (!(*q & 0x80)) {
+    for (more = 0; more < 4; more++) {
+        if (!(cursor[more] & 0x80)) {
             goto found;
         }
-        more++;
-        q++;
     }
     return -1;
 
 found:
     value = 0;
     for (i = 0; i < more + 1; i++) {
-        value = (value << 7) + (*start++ & 0x7F);
+        value <<= 7;
+        value += *cursor & 0x7F;
+        cursor++;
     }
-    *p = start;
+    *p = cursor;
     return value;
-}
-
-/* Ends the player's sequence: silences its notes and clears the sequence state */
-static inline void gcaxSndEndSequence(GcaxPlayer *player) {
-    player->state &= ~GCAX_PLAYER_SEQUENCE;
-    if (player->notes.head != NULL) {
-        fn_8043B840(&player->notes);
-        player->notes.head = NULL;
-    }
-    memset(&player->seq, 0, sizeof(GcaxSequence));
 }
 
 /* Plays the player's sequence up to the current frame time */
 void fn_8043FF5C(GcaxPlayer *player) {
+    GcaxSequence *seq;
     u8 *cursor;
     u8 *next;
     u8 status;
@@ -61,25 +51,26 @@ void fn_8043FF5C(GcaxPlayer *player) {
     if (player->state & GCAX_PLAYER_PAUSED) {
         return;
     }
-    cursor = player->seq.cursor;
+    seq = &player->seq;
+    cursor = seq->cursor;
     if (cursor == NULL) {
         return;
     }
-    lbl_805F1404->elapsed = lbl_805F1404->time - player->seq.lastTime;
+    lbl_805F1404->elapsed = lbl_805F1404->time - seq->lastTime;
     if (lbl_805F1404->elapsed < 0) {
         lbl_805F1404->elapsed = -lbl_805F1404->elapsed;
     }
 
 restart:
-    player->seq.beatTime = 60.0f / player->seq.tempo;
+    seq->beatTime = 60.0f / seq->tempo;
     frameTicks = OSTicksToMicroseconds((u32)lbl_805F1404->elapsed);
     frameTicks *= lbl_805F1404->field_0x13A44;
-    frameTicks *= player->seq.division;
-    frameTicks *= player->seq.tempo;
+    frameTicks *= seq->division;
+    frameTicks *= seq->tempo;
     frameTicks /= 60000000.0f;
-    player->seq.prevNow = player->seq.now;
-    player->seq.delta = frameTicks;
-    player->seq.now += frameTicks;
+    seq->prevNow = seq->now;
+    seq->delta = frameTicks;
+    seq->now += frameTicks;
     do {
         next = cursor;
         delta = gcaxSndReadVarLen(&next);
@@ -87,25 +78,24 @@ restart:
             cursor = NULL;
             break;
         }
-        if (player->seq.time + delta > player->seq.now) {
+        if (seq->time + delta > seq->now) {
             break;
         }
         cursor = next;
-        player->seq.prevTime = player->seq.time;
-        player->seq.time += delta;
+        seq->prevTime = seq->time;
+        seq->time += delta;
 
         if (*cursor & 0x80) {
             status = *cursor++;
         } else {
-            status = player->seq.runningStatus;
+            status = seq->runningStatus;
         }
         if (status == 0xFF) {
-            player->seq.runningStatus = 0xFF;
+            seq->runningStatus = 0xFF;
             switch (*cursor) {
             case 0x51:
                 /* set tempo: microseconds per quarter note */
-                player->seq.tempo =
-                    60000000.0f / ((cursor[2] << 16) + (cursor[3] << 8) + cursor[4]);
+                seq->tempo = 60000000.0f / ((cursor[2] << 16) + (cursor[3] << 8) + cursor[4]);
                 cursor += 5;
                 break;
             case 0x2F:
@@ -119,72 +109,79 @@ restart:
             case 0x90:
             case 0xE0:
                 fn_8043E004(player, (status << 24) + (cursor[0] << 16) + (cursor[1] << 8) +
-                                        (u8)player->seq.priority);
-                player->seq.runningStatus = status;
+                                        (u8)seq->priority);
+                seq->runningStatus = status;
                 cursor += 2;
                 break;
             case 0xB0:
                 if (cursor[0] == 0x1F) {
                     /* controller 0x1F marks a loop: the first one sets the loop point and count (0
                      * loops forever), later ones jump back while the count lasts */
-                    if (player->seq.loopStart == NULL) {
-                        player->seq.loopStart = cursor + 2;
-                        player->seq.loopCount = cursor[1];
+                    if (seq->loopStart == NULL) {
+                        seq->loopStart = cursor + 2;
+                        seq->loopCount = cursor[1];
                         cursor += 2;
-                        player->seq.loopTime = player->seq.time;
-                        player->seq.loopNow = player->seq.prevNow;
-                        player->seq.loopTempo = player->seq.tempo;
+                        seq->loopTime = seq->time;
+                        seq->loopNow = seq->prevNow;
+                        seq->loopTempo = seq->tempo;
                         break;
                     }
-                    if (player->seq.loopCount == 0) {
+                    if (seq->loopCount == 0) {
                     loop:
-                        cursor = player->seq.loopStart;
-                        player->seq.now = player->seq.loopNow;
-                        player->seq.time = player->seq.loopTime;
-                        player->seq.tempo = player->seq.loopTempo;
+                        cursor = seq->loopStart;
+                        seq->now = seq->loopNow;
+                        seq->time = seq->loopTime;
+                        seq->tempo = seq->loopTempo;
                         goto restart;
                     }
-                    if (player->seq.loopCount > 0) {
-                        player->seq.loopCount--;
-                        if (player->seq.loopCount > 0) {
+                    if (seq->loopCount > 0) {
+                        seq->loopCount--;
+                        if (seq->loopCount > 0) {
                             goto loop;
                         }
-                        player->seq.runningStatus = 0;
+                        seq->runningStatus = 0;
                         cursor += 2;
                     }
                     break;
                 }
                 fn_8043E004(player, (status << 24) + (cursor[0] << 16) + (cursor[1] << 8) +
-                                        (u8)player->seq.priority);
-                player->seq.runningStatus = status;
+                                        (u8)seq->priority);
+                seq->runningStatus = status;
                 cursor += 2;
                 break;
             case 0xA0:
             case 0xC0:
             case 0xD0:
                 fn_8043E004(player, (status << 24) + (cursor[0] << 16));
-                player->seq.runningStatus = status;
+                seq->runningStatus = status;
                 cursor += 1;
                 break;
             }
         }
-    } while (player->seq.time < player->seq.now);
+    } while (seq->time < seq->now);
 
 done:
-    player->seq.cursor = cursor;
-    player->seq.lastTime = lbl_805F1404->time;
+    seq->cursor = cursor;
+    seq->lastTime = lbl_805F1404->time;
     if (cursor == NULL) {
-        gcaxSndEndSequence(player);
+        player->state &= ~GCAX_PLAYER_SEQUENCE;
+        if (player->notes.head != NULL) {
+            fn_8043B840(&player->notes);
+            player->notes.head = NULL;
+        }
+        memset(&player->seq, 0, sizeof(GcaxSequence));
     }
 }
 
 /* Starts song song (the top byte of its entry) of the sound data of bank bank */
 s32 fn_8043FDF8(GcaxPlayer *player, s32 bank, s32 song, s32 priority) {
+    u8 *midi;
     u32 *table;
     u32 *entry;
-    BOOL enabled;
-    u8 *file;
     GcaxSequence *seq;
+    GcaxFileHeader *file;
+    u16 *info;
+    BOOL enabled;
 
     if (!(player->flags & GCAX_PLAYER_IN_USE)) {
         return -1;
@@ -201,9 +198,8 @@ s32 fn_8043FDF8(GcaxPlayer *player, s32 bank, s32 song, s32 priority) {
     return -1;
 
 found:
-    file = (u8 *)table + GCAX_OFFSET(*entry);
-    if (((GcaxFileHeader *)file)->magic != GCAX_MAGIC ||
-        ((GcaxFileHeader *)file)->kind != GCAX_KIND_MSBM) {
+    file = (GcaxFileHeader *)((u8 *)table + GCAX_OFFSET(*entry));
+    if (file->magic != GCAX_MAGIC || file->kind != GCAX_KIND_MSBM) {
         return -1;
     }
     enabled = OSDisableInterrupts();
@@ -214,22 +210,24 @@ found:
         player->notes.head = NULL;
     }
     seq = &player->seq;
-    /* The original reads the entry again here and recomputes file (lwz r0,0(r28) and
-     * add r30,r29,r0 at fn_8043FDF8+0xE0, after OSDisableInterrupts and fn_8043B840). */
-    file = (u8 *)table + GCAX_OFFSET(*entry);
+    /* behind the header there is a halfword and then a Standard MIDI File */
+    info = (u16 *)((u8 *)table + GCAX_OFFSET(*entry) + 0x10);
+    midi = (u8 *)table + GCAX_OFFSET(*entry) + 0x12;
     /* the original sets this before clearing the whole state */
-    seq->field_0x0 = *(u16 *)(file + 0x10);
+    seq->field_0x0 = *info;
     memset(seq, 0, sizeof(GcaxSequence));
-    seq->division = *(u16 *)(file + 0x1E);
+    seq->division = *(u16 *)(midi + 12); /* the last member of the header chunk */
+    midi += 22;                          /* the first event of the track chunk */
     seq->lastTime = seq->startTime = lbl_805F1404->time;
     seq->tempo = 120.0f;
     seq->priority = priority;
-    seq->cursor = seq->start = file + 0x28;
+    seq->start = midi;
+    seq->cursor = midi;
     OSRestoreInterrupts(enabled);
     return 0;
 }
 
-/* Stops the player's sequence */
+/* Stops the player's sequence: silences its notes and clears the sequence state */
 s32 fn_8043FD70(GcaxPlayer *player) {
     BOOL enabled;
 
@@ -237,7 +235,12 @@ s32 fn_8043FD70(GcaxPlayer *player) {
         return -1;
     }
     enabled = OSDisableInterrupts();
-    gcaxSndEndSequence(player);
+    player->state &= ~GCAX_PLAYER_SEQUENCE;
+    if (player->notes.head != NULL) {
+        fn_8043B840(&player->notes);
+        player->notes.head = NULL;
+    }
+    memset(&player->seq, 0, sizeof(GcaxSequence));
     OSRestoreInterrupts(enabled);
     return 0;
 }

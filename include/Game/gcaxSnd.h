@@ -260,7 +260,7 @@ CHECK_SIZEOF(GcaxFade, 0x10);
 
 /* A Standard MIDI File track being played (0x58 bytes). Times are in ticks. */
 typedef struct GcaxSequence {
-    /* 0x00 */ u16 field_0x0;
+    /* 0x00 */ s16 field_0x0;
     /* 0x04 */ s32 division; /* ticks per quarter note */
     /* 0x08 */ f32 time;     /* of the last event read; the next is due delta ticks later */
     /* 0x0C */ f32 prevTime;
