@@ -285,7 +285,7 @@ void NpcSonicType::Update(float dt) {
     if (fn_801F42C8(m_npc->field_0x260, m_anchorPos)) {
         return;
     }
-    if (lbl_8057D6A0.field_0xA8.field_0x20 != 0) {
+    if (lbl_8057D6A0.field_0xA8.IsStopped()) {
         return;
     }
     if (m_npc->fn_80073708() && fn_8006F8D0(m_npc.get())->GetIdleTime() == 0.0f) {

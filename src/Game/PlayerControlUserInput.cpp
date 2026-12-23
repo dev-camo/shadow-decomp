@@ -75,7 +75,7 @@ void UserInput::Update(float dt) {
         m_indicator->SetVisible(false);
     }
 
-    if (lbl_8057D6A0.field_0xA8.field_0x20 != 0 || m_player->field_0xA8.Test(0x2A)) {
+    if (lbl_8057D6A0.field_0xA8.IsStopped() || m_player->field_0xA8.Test(0x2A)) {
         if (m_player->field_0xA8.Test(0x19)) {
             m_player->fn_801DC980(new EndUseWeaponCommand(2));
         }

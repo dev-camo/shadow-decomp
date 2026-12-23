@@ -32,6 +32,16 @@ class ThrowBomb {
     /* The destructor slot in ThrowBomb's vtable is null. ThrowBombImpl's destructor stores
      * that vtable directly. The pure destructor has an empty definition in ThrowBomb.cpp. */
     virtual ~ThrowBomb() = 0;
+
+    /* The class's own name, which no function reads, so the linker dropped the pointer. The North
+     * American Xbox release keeps it (0x4EB538), and nothing reads it there either. The compiler
+     * creates an initializer's string where the initializer stands, so this one follows the type
+     * name that CreateCollision's body creates and precedes VacuumThrowBomb's (USA (GUPE8P)
+     * 0x804EDE58). ThrowBomb's type information and the two functions that name their objects
+     * "ThrowBomb" share it. That the pointer is a member of this class is inferred: the other
+     * unread name pointers in the Xbox release, such as BkWormBase's (0x4FD898), hold the name of
+     * their class. */
+    static const char *s_name;
 };
 CHECK_SIZEOF(ThrowBomb, 0x4);
 

@@ -23,8 +23,8 @@ void fn_80336FF8(UnkRecord_80336FF8 *clock, u8 paused) {
         clock->field_0x8++;
     }
 
-    /* The global's frame time; field_0xC holds while field_0x20 of field_0xA8 is set. */
-    if (!lbl_8057D6A0.field_0xA8.field_0x20) {
+    /* The global's frame time; field_0xC holds while play is stopped. */
+    if (!lbl_8057D6A0.field_0xA8.IsStopped()) {
         clock->field_0xC += lbl_8057D6A0.field_0xC.field_0x14;
     }
     clock->field_0x10 += lbl_8057D6A0.field_0xC.field_0x14;

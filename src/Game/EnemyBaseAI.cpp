@@ -317,7 +317,7 @@ void EnemyBaseAI::fn_8019E798() {
             field_0x28.fn_8019F9F0();
             fn_8019CCB4();
         }
-    } else if (lbl_8057D6A0.field_0xA8.field_0x20) {
+    } else if (lbl_8057D6A0.field_0xA8.IsStopped()) {
         field_0x28.fn_8019F944(EnemyAIState_EnemyBaseAI_Idle::Instance());
     } else if (m_enemy->m_status->fn_8017B83C()->Test(5)) {
         m_enemy->m_status->fn_8017B83C()->Reset(5);
@@ -651,7 +651,7 @@ void EnemyAIState_EnemyBaseAI_Idle::Enter() {
 }
 
 void EnemyAIState_EnemyBaseAI_Idle::Update() {
-    if (!lbl_8057D6A0.field_0xA8.field_0x20) {
+    if (!lbl_8057D6A0.field_0xA8.IsStopped()) {
         m_ai->field_0x28.fn_8019F9F0();
         m_ai->field_0x28.fn_8019F898();
     } else if (m_ai->m_enemy->m_status->fn_8017B700()) {

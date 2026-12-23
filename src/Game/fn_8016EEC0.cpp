@@ -44,7 +44,7 @@ void fn_8016F0CC(UnkState_8016F0CC *state, int index, int amount) {
     if (state->field_0x0[index][2] > 0) {
         return;
     }
-    if (amount <= 0 && lbl_8057D6A0.field_0xA8.field_0x20 != 0) {
+    if (amount <= 0 && lbl_8057D6A0.field_0xA8.IsStopped()) {
         return;
     }
     state->field_0x0[index][0] += amount;
