@@ -95,10 +95,10 @@ void HomingAttack::Update(float dt) {
     }
 
     fn_80084EB0(dt);
-    Vector3 forward(fn_800796DC(m_player.get()));
+    Vector3 forward(m_player->fn_800796DC());
     m_player->field_0x24 += forward * 1000.0f;
     m_player->field_0x18 = forward * m_player->field_0x18.Length();
-    fn_80079720(m_player.get());
+    m_player->fn_80079720();
     fn_8009728C(m_player, 0);
 }
 
@@ -151,7 +151,7 @@ void HomingAttack::fn_80084EB0(float dt) {
     Vector3 targetUp(Cross(targetRight, toTarget).Normalized());
     UnkRotation3 targetRot = fn_8040F364(toTarget, targetUp);
 
-    Vector3 forward(fn_800796DC(m_player.get()));
+    Vector3 forward(m_player->fn_800796DC());
     Vector3 curRight(Cross(forward, m_player->field_0x1C8).Normalized());
     Vector3 curUp(Cross(curRight, forward).Normalized());
     UnkRotation3 curRot = fn_8040F364(forward, curUp);

@@ -132,18 +132,10 @@ void PlayerBase::fn_8007A4CC(int arg0) {
     }
 }
 
-} // namespace Player
-
-extern "C" {
-
-void fn_80079860(Player::PlayerBase *player) {
-    Vector3 pos((player->m_position - player->field_0x17C * player->m_radius) + player->field_0xE8);
-    fn_800935B4(player->field_0x278, pos, player->field_0xE8 * -300.0f, NULL);
+void PlayerBase::fn_80079860() {
+    Vector3 pos((m_position - field_0x17C * m_radius) + field_0xE8);
+    fn_800935B4(field_0x278, pos, field_0xE8 * -300.0f, NULL);
 }
-
-} // extern "C"
-
-namespace Player {
 
 bool PlayerBase::fn_80079770() {
     s32 index = field_0x54;
@@ -162,188 +154,184 @@ bool PlayerBase::fn_80079770() {
     return false;
 }
 
-} // namespace Player
-
-extern "C" {
-
-void fn_80079720(Player::PlayerBase *player) {
-    fn_800936F4(player->field_0x260.lock(), *player->field_0x60);
+void PlayerBase::fn_80079720() {
+    fn_800936F4(field_0x260.lock(), *field_0x60);
 }
 
-Vector3 fn_800796DC(Player::PlayerBase *player) {
+Vector3 PlayerBase::fn_800796DC() {
     Vector3 forward(0.0f, 0.0f, -1.0f);
-    return fn_80079628(player, forward);
+    return fn_80079628(forward);
 }
 
-Vector3 fn_80079698(Player::PlayerBase *player) {
+Vector3 PlayerBase::fn_80079698() {
     Vector3 up(0.0f, 1.0f, 0.0f);
-    return fn_80079628(player, up);
+    return fn_80079628(up);
 }
 
-Vector3 fn_80079628(Player::PlayerBase *player, const Vector3 &offset) {
+Vector3 PlayerBase::fn_80079628(const Vector3 &offset) {
     Matrix34 mtx;
-    mtx = player->field_0x1E4;
-    mtx.RotateY(player->m_rotation.y);
-    mtx.RotateX(player->m_rotation.x);
-    mtx.RotateZ(player->m_rotation.z);
+    mtx = field_0x1E4;
+    mtx.RotateY(m_rotation.y);
+    mtx.RotateX(m_rotation.x);
+    mtx.RotateZ(m_rotation.z);
     return mtx * offset;
 }
 
-Vector3 fn_80079508(Player::PlayerBase *player, const Vector3 &target) {
-    Vector3 diff(target - player->m_position);
+Vector3 PlayerBase::fn_80079508(const Vector3 &target) {
+    Vector3 diff(target - m_position);
     float lenSq = diff.x * diff.x + diff.y * diff.y + diff.z * diff.z;
     if (lenSq < 0.0001f) {
         return Vector3(0.0f, 0.0f, -1.0f);
     }
-    diff = player->field_0x1E4.Inverse() * diff;
-    diff = RotateY(diff, -player->m_rotation.y);
-    diff = RotateX(diff, -player->m_rotation.x);
-    diff = RotateZ(diff, -player->m_rotation.z);
+    diff = field_0x1E4.Inverse() * diff;
+    diff = RotateY(diff, -m_rotation.y);
+    diff = RotateX(diff, -m_rotation.x);
+    diff = RotateZ(diff, -m_rotation.z);
     return diff.Normalized();
 }
 
-void fn_800794C8(Player::PlayerBase *player) {
-    player->field_0xA8.Reset(0x23);
-    player->field_0xA8.Reset(0x22);
+void PlayerBase::fn_800794C8() {
+    field_0xA8.Reset(0x23);
+    field_0xA8.Reset(0x22);
 }
 
-void fn_80079404(Player::PlayerBase *player) {
-    if (player->field_0xA8.Test(0x14) || player->field_0xA8.Test(0x15)) {
-        player->fn_801DC980(new Player::StartActionCommand(0));
+void PlayerBase::fn_80079404() {
+    if (field_0xA8.Test(0x14) || field_0xA8.Test(0x15)) {
+        fn_801DC980(new StartActionCommand(0));
     }
 }
 
-void fn_8007939C(Player::PlayerBase *player, bool add) {
+void PlayerBase::fn_8007939C(bool add) {
     if (add) {
-        player->field_0x80++;
+        field_0x80++;
     } else {
-        player->field_0x80--;
+        field_0x80--;
     }
-    if (player->field_0x80 > 0) {
-        player->field_0xA8.Set(0x17);
+    if (field_0x80 > 0) {
+        field_0xA8.Set(0x17);
     } else {
-        player->field_0xA8.Reset(0x17);
+        field_0xA8.Reset(0x17);
     }
 }
 
-void fn_80079334(Player::PlayerBase *player, bool add) {
+void PlayerBase::fn_80079334(bool add) {
     if (add) {
-        player->field_0x84++;
+        field_0x84++;
     } else {
-        player->field_0x84--;
+        field_0x84--;
     }
-    if (player->field_0x84 > 0) {
-        player->field_0xA8.Set(0x3F);
+    if (field_0x84 > 0) {
+        field_0xA8.Set(0x3F);
     } else {
-        player->field_0xA8.Reset(0x3F);
+        field_0xA8.Reset(0x3F);
     }
 }
 
-void fn_800792D4(Player::PlayerBase *player, float duration) {
-    if (player->field_0x8C < duration) {
-        player->field_0x8C = duration;
+void PlayerBase::fn_800792D4(float duration) {
+    if (field_0x8C < duration) {
+        field_0x8C = duration;
     }
-    if (!player->field_0xA8.Test(0x2B)) {
-        player->field_0xA8.Set(0x2B);
-        fn_8007922C(player);
-    }
-}
-
-void fn_80079284(Player::PlayerBase *player) {
-    if (!player->field_0xA8.Test(0x2D)) {
-        player->field_0xA8.Set(0x2D);
-        fn_8007922C(player);
+    if (!field_0xA8.Test(0x2B)) {
+        field_0xA8.Set(0x2B);
+        fn_8007922C();
     }
 }
 
-void fn_8007922C(Player::PlayerBase *player) {
-    player->m_ignoreInputCount++;
-    player->field_0xA8.Set(0x2A);
-    fn_800790B4(player);
-}
-
-void fn_800791BC(Player::PlayerBase *player) {
-    player->m_ignoreInputCount--;
-    if (player->m_ignoreInputCount == 0) {
-        player->field_0xA8.Reset(0x2A);
-    }
-    fn_80079074(player);
-}
-
-void fn_8007914C(Player::PlayerBase *player, float duration) {
-    if (player->field_0x94 < duration) {
-        player->field_0x94 = duration;
-    }
-    if (!player->field_0xA8.Test(0x2F)) {
-        player->field_0xA8.Set(0x2F);
-        fn_800790B4(player);
+void PlayerBase::fn_80079284() {
+    if (!field_0xA8.Test(0x2D)) {
+        field_0xA8.Set(0x2D);
+        fn_8007922C();
     }
 }
 
-void fn_800790EC(Player::PlayerBase *player) {
-    if (!player->field_0xA8.Test(0x30)) {
-        player->field_0xA8.Set(0x30);
-        fn_800790B4(player);
+void PlayerBase::fn_8007922C() {
+    m_ignoreInputCount++;
+    field_0xA8.Set(0x2A);
+    fn_800790B4();
+}
+
+void PlayerBase::fn_800791BC() {
+    m_ignoreInputCount--;
+    if (m_ignoreInputCount == 0) {
+        field_0xA8.Reset(0x2A);
+    }
+    fn_80079074();
+}
+
+void PlayerBase::fn_8007914C(float duration) {
+    if (field_0x94 < duration) {
+        field_0x94 = duration;
+    }
+    if (!field_0xA8.Test(0x2F)) {
+        field_0xA8.Set(0x2F);
+        fn_800790B4();
     }
 }
 
-void fn_800790B4(Player::PlayerBase *player) {
-    player->m_ignoreAccelCount++;
-    player->field_0xA8.Set(0x2E);
-}
-
-void fn_80079074(Player::PlayerBase *player) {
-    player->m_ignoreAccelCount--;
-    if (player->m_ignoreAccelCount == 0) {
-        player->field_0xA8.Reset(0x2E);
+void PlayerBase::fn_800790EC() {
+    if (!field_0xA8.Test(0x30)) {
+        field_0xA8.Set(0x30);
+        fn_800790B4();
     }
 }
 
-void fn_80079028(Player::PlayerBase *player, float duration) {
-    if (duration >= player->field_0x27C) {
-        player->field_0x27C = duration;
-    }
-    if (player->field_0x27C > 0.0f) {
-        player->field_0xA8.Set(0x18);
+void PlayerBase::fn_800790B4() {
+    m_ignoreAccelCount++;
+    field_0xA8.Set(0x2E);
+}
+
+void PlayerBase::fn_80079074() {
+    m_ignoreAccelCount--;
+    if (m_ignoreAccelCount == 0) {
+        field_0xA8.Reset(0x2E);
     }
 }
 
-void fn_80078FEC(Player::PlayerBase *player) {
-    if (player->field_0x27C > 0.0f) {
-        player->field_0x27C = 0.0f;
-        player->field_0xA8.Reset(0x18);
+void PlayerBase::fn_80079028(float duration) {
+    if (duration >= field_0x27C) {
+        field_0x27C = duration;
+    }
+    if (field_0x27C > 0.0f) {
+        field_0xA8.Set(0x18);
     }
 }
 
-void fn_80078F64(Player::PlayerBase *player, float dt) {
-    if (player->field_0x27C > 0.0f) {
-        player->field_0xA8.Set(0x18);
-        player->field_0x27C -= dt;
-        if (player->field_0x27C <= 0.0f) {
-            player->field_0x27C = 0.0f;
-            player->field_0xA8.Reset(0x18);
+void PlayerBase::fn_80078FEC() {
+    if (field_0x27C > 0.0f) {
+        field_0x27C = 0.0f;
+        field_0xA8.Reset(0x18);
+    }
+}
+
+void PlayerBase::fn_80078F64(float dt) {
+    if (field_0x27C > 0.0f) {
+        field_0xA8.Set(0x18);
+        field_0x27C -= dt;
+        if (field_0x27C <= 0.0f) {
+            field_0x27C = 0.0f;
+            field_0xA8.Reset(0x18);
         }
     }
 }
 
-void fn_80078F2C(Player::PlayerBase *player, int index, bool add) {
+void PlayerBase::SetIgnoreCameraTranparent(int index, bool add) {
     if (add) {
-        player->field_0x280[index]++;
+        field_0x280[index]++;
     } else {
-        player->field_0x280[index]--;
+        field_0x280[index]--;
     }
 }
 
-void fn_80078F1C(Player::PlayerBase *player, int index, float value) {
-    player->field_0x288[index] = value;
+void PlayerBase::fn_80078F1C(int index, float value) {
+    field_0x288[index] = value;
 }
 
-void fn_80078E84(Player::PlayerBase *player) {
-    if (player->field_0x230 != NULL) {
-        Unk801A35ACParameters *params = player->field_0x230->fn_800AA584();
+void PlayerBase::fn_80078E84() {
+    if (field_0x230 != NULL) {
+        Unk801A35ACParameters *params = field_0x230->fn_800AA584();
         for (int i = 0; i < 2; ++i) {
-            float value = player->field_0x288[i];
-            if (player->field_0x280[i] > 0) {
+            float value = field_0x288[i];
+            if (field_0x280[i] > 0) {
                 value = 1.0f;
             }
             SetMotionAlphaFactor(params, i, value);
@@ -351,84 +339,83 @@ void fn_80078E84(Player::PlayerBase *player) {
     }
 }
 
-void fn_80078E58(Player::PlayerBase *player, const CharaColliMoveCallback &callback) {
-    if (player->field_0x228 != NULL) {
-        player->field_0x228->fn_800949E4(callback);
+void PlayerBase::fn_80078E58(const CharaColliMoveCallback &callback) {
+    if (field_0x228 != NULL) {
+        field_0x228->fn_800949E4(callback);
     }
 }
 
-void fn_80078E2C(Player::PlayerBase *player) {
-    if (player->field_0x228 != NULL) {
-        player->field_0x228->fn_800946BC();
+void PlayerBase::fn_80078E2C() {
+    if (field_0x228 != NULL) {
+        field_0x228->fn_800946BC();
     }
 }
 
-void fn_80078E00(Player::PlayerBase *player,
-                 const Vehicle::UnkCharaColliMoveRecord_803334A4 &record) {
-    if (player->field_0x228 != NULL) {
-        player->field_0x228->fn_8009414C(record);
+void PlayerBase::fn_80078E00(const Vehicle::UnkCharaColliMoveRecord_803334A4 &record) {
+    if (field_0x228 != NULL) {
+        field_0x228->fn_8009414C(record);
     }
 }
 
-void fn_80078DD4(Player::PlayerBase *player) {
-    if (player->field_0x228 != NULL) {
-        player->field_0x228->fn_80094104();
+void PlayerBase::fn_80078DD4() {
+    if (field_0x228 != NULL) {
+        field_0x228->fn_80094104();
     }
 }
 
-Vehicle::UnkCharaColliMoveRecord_803334A4 *fn_80078DA0(const Player::PlayerBase *player) {
-    if (player->field_0x228 != NULL) {
-        return player->field_0x228->fn_800940F8();
+Vehicle::UnkCharaColliMoveRecord_803334A4 *PlayerBase::fn_80078DA0() const {
+    if (field_0x228 != NULL) {
+        return field_0x228->fn_800940F8();
     }
     return NULL;
 }
 
-Vector3 fn_80078D58(const Player::PlayerBase *player) {
-    if (player->field_0x228 != NULL) {
-        return player->field_0x228->fn_800940D0();
+Vector3 PlayerBase::fn_80078D58() const {
+    if (field_0x228 != NULL) {
+        return field_0x228->fn_800940D0();
     }
     return lbl_805E07A0;
 }
 
-void fn_80078D34(Player::PlayerBase *player) {
-    player->field_0x250->fn_800A82EC();
+void PlayerBase::fn_80078D34() {
+    field_0x250->fn_800A82EC();
 }
 
-void fn_80078D10(Player::PlayerBase *player) {
-    player->field_0x250->fn_800A82E8();
+void PlayerBase::fn_80078D10() {
+    field_0x250->fn_800A82E8();
 }
 
-UnkPlayerRecord_80078CEC *fn_80078CEC(Player::PlayerBase *player, int index) {
-    return player->field_0x250->fn_800A82C8(index);
+UnkPlayerRecord_80078CEC *PlayerBase::fn_80078CEC(int index) {
+    return field_0x250->fn_800A82C8(index);
 }
 
-int fn_80078C4C(Player::PlayerBase *player) {
+int PlayerBase::fn_80078C4C() {
     return UnkManager_80078C88Singleton::Instance()->GetResourceKey(
-        UnkManager_80078C88::fn_8027A994(player->m_character));
+        UnkManager_80078C88::fn_8027A994(m_character));
 }
 
-void fn_80078B54(Player::PlayerBase *player) {
-    if (player->field_0x26C != NULL) {
-        player->field_0x26C->Finish();
-        player->field_0x26C = NULL;
+void PlayerBase::fn_80078B54() {
+    if (field_0x26C != NULL) {
+        field_0x26C->Finish();
+        field_0x26C = NULL;
     }
-    if (player->field_0x268 != NULL) {
-        player->field_0x268->Finish();
-        player->field_0x268 = NULL;
+    if (field_0x268 != NULL) {
+        field_0x268->Finish();
+        field_0x268 = NULL;
     }
-    if (player->field_0x248 != NULL) {
-        delete player->field_0x248;
-        player->field_0x248 = NULL;
+    if (field_0x248 != NULL) {
+        delete field_0x248;
+        field_0x248 = NULL;
     }
-    if (player->field_0x24C != NULL) {
-        delete player->field_0x24C;
-        player->field_0x24C = NULL;
+    if (field_0x24C != NULL) {
+        delete field_0x24C;
+        field_0x24C = NULL;
     }
-    if (player->field_0x254 != NULL) {
-        delete player->field_0x254;
-        player->field_0x254 = NULL;
+    if (field_0x254 != NULL) {
+        delete field_0x254;
+        field_0x254 = NULL;
     }
-    player->field_0x21C->m_handler.Clear();
+    field_0x21C->m_handler.Clear();
 }
 
-} // extern "C"
+} // namespace Player

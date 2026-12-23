@@ -15,7 +15,7 @@ namespace Npc {
 NpcManageUnit::NpcManageUnit(const boost::shared_ptr<Npc> &npc) : field_0x0(npc) {}
 
 NpcManageUnit::~NpcManageUnit() {
-    fn_80078B54(field_0x0.get());
+    field_0x0->fn_80078B54();
 }
 
 } // namespace Npc

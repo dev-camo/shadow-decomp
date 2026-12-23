@@ -76,8 +76,8 @@ void EdgeHang::fn_802EB4B8(int, const InitializeArgs &args) {
     {
         Vehicle::UnkCharaColliMoveRecord_803334A4 record;
         record.fn_803333A4(m_edgeInfo);
-        fn_80078E58(m_player.get(), boost::bind(&EdgeHang::fn_8007F228, this, _1));
-        fn_80078E00(m_player.get(), record);
+        m_player->fn_80078E58(boost::bind(&EdgeHang::fn_8007F228, this, _1));
+        m_player->fn_80078E00(record);
         m_player->field_0xA8.Set(0x37);
     }
     m_player->field_0x240->fn_80305CA8(0x12);
@@ -89,8 +89,8 @@ void EdgeHang::fn_802EB454(int) {
     m_player->field_0xA8.Reset(0xB);
     m_player->field_0xA0.Reset(1);
     m_player->field_0xA8.Reset(0x37);
-    fn_80078E2C(m_player.get());
-    fn_80078DD4(m_player.get());
+    m_player->fn_80078E2C();
+    m_player->fn_80078DD4();
 }
 
 void EdgeHang::Update(float dt) {
@@ -136,20 +136,20 @@ void EdgeHang::fn_8007F52C(float dt) {
         m_subState = 0;
         break;
     case 2:
-        m_player->field_0x18 = -fn_800796DC(m_player.get()) * 50.0f;
+        m_player->field_0x18 = -m_player->fn_800796DC() * 50.0f;
         m_player->field_0x22C->fn_800A7F14(InitializeArgs(2));
         break;
     }
     fn_8007F11C(dt);
-    fn_80079720(m_player.get());
+    m_player->fn_80079720();
 }
 
 void EdgeHang::fn_8007F318(float dt) {
     switch (m_subState) {
     case 0:
         m_player->field_0xA8.Reset(0x37);
-        fn_80078E2C(m_player.get());
-        fn_80078DD4(m_player.get());
+        m_player->fn_80078E2C();
+        m_player->fn_80078DD4();
         m_player->field_0x18 += m_player->field_0xF4 * 140.0f;
         m_player->field_0xA8.Set(0);
         m_player->field_0x230->fn_8006CB7C(0xC, 15.0f);
@@ -165,10 +165,10 @@ void EdgeHang::fn_8007F318(float dt) {
         /* Matching workaround: call operator->() explicitly so MWCC emits the same out-of-line
          * shared_ptr<PlayerBase>::operator->() call as the original (USA (GUPE8P) 0x8007F41C);
          * m_player.get() emits a separate weak get() copy that shifts the unit by 8 bytes. */
-        m_player->field_0x24 += fn_800796DC(m_player.operator->()) * 220.0f;
+        m_player->field_0x24 += m_player->fn_800796DC() * 220.0f;
         break;
     }
-    fn_80079720(m_player.get());
+    m_player->fn_80079720();
     if (m_subState >= 2) {
         fn_8009728C(m_player, 0);
     }
@@ -205,8 +205,8 @@ void EdgeHang::fn_8007F11C(float dt) {
 bool EdgeHang::fn_8007F058() {
     Line seg;
     seg.start = m_player->m_position;
-    seg.end = m_player->m_position +
-              fn_800796DC(m_player.get()) * (s_probeExtraDist + m_player->GetRadius());
+    seg.end =
+        m_player->m_position + m_player->fn_800796DC() * (s_probeExtraDist + m_player->GetRadius());
     return !(fn_800979A0(m_player, &seg, 0, 0x1A93, 0x40000, 2) < 0.0f);
 }
 

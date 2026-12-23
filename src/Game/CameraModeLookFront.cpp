@@ -117,7 +117,7 @@ void UnkLookFrontState_801C557C::fn_801C51D4(CameraModeLookFront *mode,
     ahead *= field_0x0;
 
     Vector3 end = ahead + player->m_position;
-    Vector3 raised = fn_80079698(player.get());
+    Vector3 raised = player->fn_80079698();
 
     raised.Normalize();
     raised *= field_0x8;
@@ -178,7 +178,7 @@ void CameraModeLookFront::UnkSlot2(SonicteamUSA::System::Camera::CameraRequest *
         if (player->field_0x18.Length() > 1.0f) {
             field_0xAC->field_0x18 = player->field_0x18;
         } else {
-            field_0xAC->field_0x18 = fn_800796DC(player.get());
+            field_0xAC->field_0x18 = player->fn_800796DC();
         }
         field_0xAC->field_0x18.Normalize();
     } else {

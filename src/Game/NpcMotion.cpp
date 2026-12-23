@@ -55,7 +55,7 @@ bool NpcMotion::fn_801FD4AC() {
  * the previous state (field_0x428) and store the old state back into field_0x42C. */
 bool NpcMotion::fn_801FD3F0() {
     UnkResourceManager_800122D4 *manager = UnkResourceManager_800122D4::Instance();
-    if (manager->GetLoadState(fn_80078C4C(m_npcOwner.get())) == 3) {
+    if (manager->GetLoadState(m_npcOwner->fn_80078C4C()) == 3) {
         fn_801ECD34();
         m_npcOwner->field_0xA8.Set(0x47);
         m_npcOwner->field_0xA8.Set(0x46);

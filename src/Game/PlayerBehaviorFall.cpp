@@ -78,7 +78,7 @@ void Fall::Update(float dt) {
     m_player->field_0x24 += m_player->field_0xB8 * 220.0f;
     if (m_idList.get() == 0 || !fn_80039EDC(m_idList)) {
         m_idList.reset();
-        fn_80079720(m_player.get());
+        m_player->fn_80079720();
         if (m_player->field_0xA8.Test(0x1B) && !m_player->field_0xA8.Test(0x3C)) {
             fn_80093AF8(m_player, 15.0f * dt);
         }

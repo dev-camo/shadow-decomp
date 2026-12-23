@@ -117,7 +117,7 @@ UnkSuperObject_8027EFC4::UnkSuperObject_8027EFC4(const boost::shared_ptr<PlayerB
     if (lbl_8057D6A0.field_0xA8.field_0x0 == 710) {
         m_player->field_0xA8.Set(0x25);
     }
-    fn_80079334(m_player.get(), true);
+    m_player->fn_80079334(true);
     {
         boost::weak_ptr<CharInfo> owner = m_player->field_0x254->fn_800AADA4(1);
 #ifdef SHADOW_MATCHING
@@ -404,7 +404,7 @@ void Super::fn_8027E0D8() {
     }
     field_0x28->m_player->field_0xA8.Reset(0x24);
     field_0x28->m_player->field_0xA8.Reset(0x25);
-    fn_80079334(field_0x28->m_player.get(), false);
+    field_0x28->m_player->fn_80079334(false);
     field_0x28->m_player->field_0xA8.Reset(0x33);
     if (field_0x28->m_player->field_0x238 != 0) {
         field_0x28->m_player->field_0x238->UnkSlot11();

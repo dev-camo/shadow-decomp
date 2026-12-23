@@ -42,7 +42,7 @@ class Landing : public Behavior {
      * m_player must be non-null (unchecked). */
     virtual void fn_802EB454(int nextId);
     /* Requires fn_802EB4B8() to have initialized m_timer and m_landed before the first call.
-     * Always calls fn_80079720(m_player.get()) and fn_8009728C(m_player, 0). When
+     * Always calls m_player->fn_80079720() and fn_8009728C(m_player, 0). When
      * fn_800A9E1C(m_player) returns true, requests behaviour 0 via fn_800A7F14(InitializeArgs(0))
      * and returns (the executer can decline, leaving Landing active). Otherwise, when player flag
      * 2 is set: on the first grounded update (m_landed == false) sets m_landed = true and zeros

@@ -368,7 +368,7 @@ void UnkMotionHandImpl_800B0C3C::ApplyPendingMotion() {
 void UnkMotionHandImpl_800B0C3C::LoadResources() {
     u32 bonIds[2];
     UnkResourceManager_800122D4 *resMgr = UnkResourceManager_800122D4::Instance();
-    fn_80078C4C(m_owner.get());
+    m_owner->fn_80078C4C();
 
     bonIds[0] = fn_80410630("lte.bon");
     bonIds[1] = fn_80410630("rte.bon");

@@ -26,7 +26,7 @@ class Ottotto : public Behavior {
     virtual void fn_802EB454(int nextId);
     /* Requires fn_802EB4B8() to have initialized m_state before the first call. When m_state == 0,
      * plays sound 0x15 on m_player->field_0x240 and increments m_state. Always calls
-     * fn_80079720(m_player.get()) and fn_8009728C(m_player, 0); when fn_800A9E1C(m_player) returns
+     * m_player->fn_80079720() and fn_8009728C(m_player, 0); when fn_800A9E1C(m_player) returns
      * true, requests behaviour 0 via m_player->field_0x22C->fn_800A7F14(InitializeArgs(0)) (the
      * executer can decline, leaving Ottotto active). m_player, m_player->field_0x240 (when
      * m_state == 0), and m_player->field_0x22C (when fn_800A9E1C returns true) must be non-null

@@ -72,7 +72,7 @@ void UnkFeatherImpl_8032D4C0::Update(float dt) {
 }
 
 void UnkFeatherImpl_8032D4C0::LoadModel() {
-    m_model = new WeaponModel(fn_80078C4C(m_owner.get()), &s_featherModel);
+    m_model = new WeaponModel(m_owner->fn_80078C4C(), &s_featherModel);
 }
 
 /* Places the model at the node matrix, carried through the owner's matrix from fn_80073844 while

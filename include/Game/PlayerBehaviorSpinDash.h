@@ -52,7 +52,7 @@ class SpinDash : public Behavior {
      * (unchecked). */
     virtual void fn_80072420(CharCommand *command);
     /* Dispatches on m_state (0: fn_8008F1AC, 1: fn_8008F044, 2: fn_8008ED8C), runs
-     * fn_80079720(m_player.get()) and fn_8009728C(m_player, 0), and when m_effect has not expired
+     * m_player->fn_80079720() and fn_8009728C(m_player, 0), and when m_effect has not expired
      * updates its transform from motion record 0 and sets or clears ELEMENT_FLAG_8. When m_state
      * == 2, if the velocity component parallel to field_0x1C8 exceeds the perpendicular component
      * and fn_8008EC04() succeeds, clamps the parallel component to s_maxAirSpeed if above it,

@@ -52,7 +52,7 @@ void FirstMeet::Update(float dt) {
     if (!field_0x30 && fn_801FCBC0()) {
         fn_801FCB4C();
     }
-    fn_80079720(m_player.get());
+    m_player->fn_80079720();
     fn_8009728C(m_player, 0);
     m_speed = 60.0f * dt;
     if (field_0x30) {
@@ -89,7 +89,7 @@ void FirstMeet::fn_801FCAFC() {
 
 void FirstMeet::fn_801FC614() {
     UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();
-    int key = fn_80078C4C(m_npc.get());
+    int key = m_npc->fn_80078C4C();
     int motion = s_firstMeetMotions[m_npc->GetCharacter()];
     if (motion < 0) {
         return;

@@ -90,7 +90,7 @@ boost::weak_ptr<Target> PlayerTargetBase::UnkSlot8() {
 }
 
 Vector3 PlayerTargetBase::UnkSlot9(const Vector3 &vector) {
-    return fn_80079628(m_owner.get(), vector);
+    return m_owner->fn_80079628(vector);
 }
 
 float PlayerTargetBase::fn_80206AD4() {
@@ -103,7 +103,7 @@ boost::weak_ptr<Target> PlayerTargetBase::fn_80206814(const Vector3 &direction) 
     list->KeepFlags(0x400);
     list->ExcludeTarget(m_target);
     if (!m_owner->field_0xA8.Test(0x25)) {
-        list->KeepInCone(m_owner->m_position, -fn_80079698(m_owner.get()), 0.0f);
+        list->KeepInCone(m_owner->m_position, -m_owner->fn_80079698(), 0.0f);
     }
 
     if (direction.LengthSquared() > 0.09f) {
@@ -120,7 +120,7 @@ boost::weak_ptr<Target> PlayerTargetBase::fn_80206814(const Vector3 &direction) 
         return result;
     } else {
         float cos90 = std::cos(DegreesToRadians(90.0f));
-        list->KeepInCone(m_owner->m_position, fn_800796DC(m_owner.get()), cos90);
+        list->KeepInCone(m_owner->m_position, m_owner->fn_800796DC(), cos90);
         list->KeepInRange(m_owner->m_position, s_homingRange);
         list->KeepFacing(m_owner->m_position);
         boost::weak_ptr<Target> result(list->FindNearest(m_owner->m_position));

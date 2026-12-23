@@ -192,17 +192,17 @@ void ControllerImpl::fn_8009EF64(float delta) {
         }
     } else if (m_player->field_0xA8.Test(0x2B)) {
         m_player->field_0xA8.Reset(0x2B);
-        fn_800791BC(m_player.get());
+        m_player->fn_800791BC();
     }
 
     if (m_player->field_0xA4.Test(9)) {
         if (!m_player->field_0xA8.Test(0x2C)) {
             m_player->field_0xA8.Set(0x2C);
-            fn_8007922C(m_player.get());
+            m_player->fn_8007922C();
         }
     } else if (m_player->field_0xA8.Test(0x2C)) {
         m_player->field_0xA8.Reset(0x2C);
-        fn_800791BC(m_player.get());
+        m_player->fn_800791BC();
     }
 
     if (m_player->field_0x94 > 0.0f) {
@@ -212,17 +212,17 @@ void ControllerImpl::fn_8009EF64(float delta) {
         }
     } else if (m_player->field_0xA8.Test(0x2F)) {
         m_player->field_0xA8.Reset(0x2F);
-        fn_80079074(m_player.get());
+        m_player->fn_80079074();
     }
 
     if (fn_800B7B58(m_player) || m_player->field_0xA8.Test(2)) {
         if (m_player->field_0xA8.Test(0x2D)) {
             m_player->field_0xA8.Reset(0x2D);
-            fn_800791BC(m_player.get());
+            m_player->fn_800791BC();
         }
         if (m_player->field_0xA8.Test(0x30)) {
             m_player->field_0xA8.Reset(0x30);
-            fn_80079074(m_player.get());
+            m_player->fn_80079074();
         }
     }
 

@@ -114,7 +114,7 @@ void Super::fn_802EB0C4(float dt) {
     } else if (m_player->field_0xB8.LengthSquared() < 0.9f * 0.9f) {
         field_0x24 = 250.0f;
     } else {
-        float dot = Dot(fn_800796DC(m_player.get()), vectorB8.Normalized());
+        float dot = Dot(m_player->fn_800796DC(), vectorB8.Normalized());
         float factor;
         if (dot < 0.766f) {
             factor = 0.0f;
@@ -133,7 +133,7 @@ void Super::fn_802EB0C4(float dt) {
         m_player->field_0x24 += along.Normalized() * 25.0f;
     }
 
-    fn_80079720(m_player.get());
+    m_player->fn_80079720();
     m_player->field_0xA8.Reset(2);
     fn_8009728C(m_player, 0);
 

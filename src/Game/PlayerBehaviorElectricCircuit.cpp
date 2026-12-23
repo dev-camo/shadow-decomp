@@ -63,7 +63,7 @@ void ElectricCircuit::fn_802EB4B8(int, const InitializeArgs &args) {
     fn_80076A58(&m_handle, ecArgs.field_0x8);
     fn_800ABAA4(&m_handle, ecArgs.field_0x10);
     m_speed = m_player->field_0x18.Length();
-    m_up = fn_80079698(m_player.get());
+    m_up = m_player->fn_80079698();
     m_player->field_0xA8.Set(0xA);
     m_player->field_0xA8.Set(0x31);
     m_player->field_0xA8.Set(0x34);
@@ -109,7 +109,7 @@ void ElectricCircuit::fn_80072420(CharCommand *command) {
                 m_player->field_0x22C->fn_800A7F14(InitializeArgs(0x1F));
             } else {
                 fn_800B7D48(m_player, 10);
-                fn_80079028(m_player.get(), 2.0f);
+                m_player->fn_80079028(2.0f);
             }
         }
         command->m_flags |= 2;

@@ -29,7 +29,7 @@ void Throw::fn_802EB4B8(int, const InitializeArgs &args) {
     if (!throwArgs.m_target.expired()) {
         m_player->fn_800735F8(throwArgs.m_target);
     }
-    fn_8007922C(m_player.get());
+    m_player->fn_8007922C();
     m_player->field_0x230->fn_8006CB7C(0x18, 0.0f);
     fn_8007B470(&m_player->field_0x74,
                 MotionEventCallback(boost::bind(&Throw::fn_8008FA9C, this, _1)));
@@ -41,7 +41,7 @@ void Throw::fn_802EB4B8(int, const InitializeArgs &args) {
 void Throw::fn_802EB454(int) {
     m_player->fn_800735FC();
     fn_8007AFE8(&m_player->field_0x74);
-    fn_800791BC(m_player.get());
+    m_player->fn_800791BC();
 }
 
 void Throw::fn_80072420(CharCommand *) {}

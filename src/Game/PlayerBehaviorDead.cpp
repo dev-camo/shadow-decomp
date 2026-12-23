@@ -41,8 +41,8 @@ void Dead::fn_802EB4B8(int, const InitializeArgs &) {
     m_player->field_0xA8.Set(0);
     m_player->field_0xA8.Set(0x12);
     m_player->field_0x230->fn_8006CB7C(0x2A, 5.0f);
-    fn_800794C8(m_player.get());
-    fn_8007922C(m_player.get());
+    m_player->fn_800794C8();
+    m_player->fn_8007922C();
     bool flag = m_player->field_0xA8.Test(0x2);
     int sound = 0x11;
     if (flag) {
@@ -70,7 +70,7 @@ void Dead::fn_802EB454(int) {
     m_player->field_0xA8.Reset(0);
     m_player->field_0xA8.Reset(0x12);
     m_player->field_0xA8.Reset(0x13);
-    fn_800791BC(m_player.get());
+    m_player->fn_800791BC();
 }
 
 void Dead::fn_80072420(CharCommand *command) {
@@ -97,7 +97,7 @@ void Dead::Update(float) {
             mgr->fn_80175EEC(9, false);
         }
     }
-    fn_80079720(m_player.get());
+    m_player->fn_80079720();
     fn_8009728C(m_player, 0);
     if (!m_effect.expired()) {
         boost::shared_ptr< ::Effect::System::EffectElement> element(m_effect.lock());

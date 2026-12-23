@@ -68,7 +68,7 @@ void WallJump::Update(float dt) {
             m_timer = 0.0f;
         }
     }
-    fn_80079720(m_player.get());
+    m_player->fn_80079720();
     m_player->field_0xA8.Reset(0x1B);
     fn_80093AF8(m_player, 20.0f * dt);
     m_prevVel = m_player->field_0x18;

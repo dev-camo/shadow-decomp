@@ -82,7 +82,7 @@ void PickupWeapon::Update(float) {
         }
         m_eventFired = false;
     }
-    fn_80079720(m_player.get());
+    m_player->fn_80079720();
     fn_8009728C(m_player, 0);
     if (fn_800A9E1C(m_player)) {
         switch (m_state) {

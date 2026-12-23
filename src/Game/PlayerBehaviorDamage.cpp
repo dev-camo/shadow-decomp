@@ -45,13 +45,12 @@ void Damage::fn_802EB4B8(int, const InitializeArgs &args) {
     if (m_player->field_0xA8.Test(0x25)) {
         m_player->field_0x230->fn_8006CB7C(0x2D, 5.0f);
         m_player->field_0xA8.Reset(2);
-        m_player->field_0x18 = fn_800796DC(m_player.get()) * -s_flag25KnockbackSpeed;
+        m_player->field_0x18 = m_player->fn_800796DC() * -s_flag25KnockbackSpeed;
     } else {
         m_player->field_0xA8.Set(0);
         m_player->field_0x230->fn_8006CB7C(0x29, 5.0f);
         m_player->field_0xA8.Reset(2);
-        m_player->field_0x18 =
-            fn_80079698(m_player.get()) * 100.0f - fn_800796DC(m_player.get()) * 100.0f;
+        m_player->field_0x18 = m_player->fn_80079698() * 100.0f - m_player->fn_800796DC() * 100.0f;
         fn_800B7D48(m_player, 10);
     }
 
@@ -66,7 +65,7 @@ void Damage::fn_802EB454(int) {
     m_player->field_0xA8.Reset(0);
     m_player->field_0xA8.Reset(0x11);
     m_player->field_0xA8.Reset(0x44);
-    fn_80079028(m_player.get(), 2.0f);
+    m_player->fn_80079028(2.0f);
 }
 
 void Damage::Update(float dt) {
@@ -89,7 +88,7 @@ void Damage::Update(float dt) {
         break;
     }
 
-    fn_80079720(m_player.get());
+    m_player->fn_80079720();
     fn_8009728C(m_player, 0);
 }
 
@@ -97,12 +96,12 @@ void Damage::fn_8007C9F4() {
     if (m_player->field_0xA8.Test(0x25)) {
         m_player->field_0x22C->fn_800A7F14(InitializeArgs(0x22));
     } else {
-        fn_80079028(m_player.get(), 2.0f);
+        m_player->fn_80079028(2.0f);
         switch (m_subState) {
         case 0: {
             m_player->field_0xA8.Reset(2);
             m_player->field_0x18 += m_player->field_0xF4 * 130.0f;
-            Vector3 groundVel(fn_80078D58(m_player.get()));
+            Vector3 groundVel(m_player->fn_80078D58());
             if (Dot(groundVel, m_player->field_0x18) >= 0.0f) {
                 m_player->field_0x18 += groundVel;
             }

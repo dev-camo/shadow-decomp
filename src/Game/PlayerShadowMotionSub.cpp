@@ -59,7 +59,7 @@ UnkMotionSubImpl_8034FBFC::UnkMotionSubImpl_8034FBFC(const boost::shared_ptr<Pla
                                                      int variant)
     : m_owner(owner) {
     UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();
-    int key = fn_80078C4C(m_owner.get());
+    int key = m_owner->fn_80078C4C();
     const UnkMotionSubModel_80511C20 *model = lbl_80511C20[variant];
     for (int i = 0; i < 3; model++, i++) {
         if (model->node < 0xE) {

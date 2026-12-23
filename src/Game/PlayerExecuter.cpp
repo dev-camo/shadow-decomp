@@ -98,7 +98,7 @@ void Executer::fn_800A7D78() {
     float dt = *m_player->field_0x60;
 
     fn_800A72E4(dt);
-    fn_80078F64(m_player.get(), dt);
+    m_player->fn_80078F64(dt);
     fn_800A7700();
     if (m_player->field_0xB8.LengthSquared() > 1.0f) {
         m_player->field_0xB8.Normalize();
@@ -109,7 +109,7 @@ void Executer::fn_800A7D78() {
     }
     fn_800A750C(dt);
 
-    fn_80078D34(m_player.get());
+    m_player->fn_80078D34();
     if (m_player->field_0xA8.Test(0x43)) {
         fn_80095AD0(m_player->field_0x248);
     } else {
@@ -123,7 +123,7 @@ void Executer::fn_800A7D78() {
     m_player->field_0xB8.Clear();
     m_player->field_0xA8.Reset(0x1B);
     m_player->field_0xD0 = m_player->m_position;
-    fn_80078E84(m_player.get());
+    m_player->fn_80078E84();
 }
 
 /* Handles the commands that reach the executer. For every command it handles except ids 3 and
@@ -198,7 +198,7 @@ void Executer::fn_800A78FC(CharCommand *command) {
         break;
     case 0x17: {
         SetTransparentCommand *transparent = static_cast<SetTransparentCommand *>(command);
-        fn_80078F1C(m_player.get(), transparent->field_0x1C, transparent->m_alpha);
+        m_player->fn_80078F1C(transparent->field_0x1C, transparent->m_alpha);
         break;
     }
     case 0x18:
@@ -287,12 +287,12 @@ void Executer::fn_800A7700() {
 void Executer::fn_800A750C(float dt) {
     if (!m_player->field_0xA8.Test(0x38)) {
         UnkRotation3 target;
-        const Vector3 &direction = fn_800796DC(m_player.get());
+        const Vector3 &direction = m_player->fn_800796DC();
         float dot = Dot(m_player->field_0xF4, direction);
         if (fn_8000A980(dot) > 0.985f) {
             Matrix34 inverse = m_player->field_0x11C.Inverse();
             Vector3 up(m_player->field_0xF4);
-            Vector3 forward = inverse * fn_80079698(m_player.get()) * (dot < 0.0f ? 1.0f : -1.0f);
+            Vector3 forward = inverse * m_player->fn_80079698() * (dot < 0.0f ? 1.0f : -1.0f);
             target = fn_8040F364(forward, up);
         } else {
             target.x = 0.0f;

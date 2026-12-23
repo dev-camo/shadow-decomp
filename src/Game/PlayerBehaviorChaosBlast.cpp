@@ -62,7 +62,7 @@ fn_8007B470(UnkMotionEventCallback_8007A390 *callback, const MotionEventCallback
 void ChaosBlast::fn_802EB4B8(int, const InitializeArgs &) {
     m_player->field_0xA8.Reset(2);
     m_player->field_0xA8.Set(0x16);
-    fn_8007939C(m_player.get(), true);
+    m_player->fn_8007939C(true);
     m_player->field_0x230->fn_8006CB7C(0x24, 0.0f);
     fn_8007B470(&m_player->field_0x74,
                 MotionEventCallback(boost::bind(&ChaosBlast::fn_8007ACA8, this, _1)));
@@ -72,7 +72,7 @@ void ChaosBlast::fn_802EB4B8(int, const InitializeArgs &) {
     m_flags.Clear();
     fn_801D3888(0);
     fn_8034DE74(7, m_player->field_0x54, 3.0f);
-    fn_80078F2C(m_player.get(), m_player->field_0x54, true);
+    m_player->SetIgnoreCameraTranparent(m_player->field_0x54, true);
 }
 
 extern "C" inline UnkMotionEventCallback_8007A390 *
@@ -83,13 +83,13 @@ fn_8007AFE8(UnkMotionEventCallback_8007A390 *callback) {
 
 void ChaosBlast::fn_802EB454(int) {
     m_player->field_0xA8.Reset(0x16);
-    fn_8007939C(m_player.get(), false);
+    m_player->fn_8007939C(false);
     m_player->field_0xA8.Reset(0x35);
     fn_8007792C(m_player->field_0x234);
     fn_8007AFE8(&m_player->field_0x74);
     UnkManager_80009548::Instance()->StopShake(0);
     fn_801D3838(0);
-    fn_80078F2C(m_player.get(), m_player->field_0x54, false);
+    m_player->SetIgnoreCameraTranparent(m_player->field_0x54, false);
 }
 
 void ChaosBlast::fn_80072420(CharCommand *command) {
@@ -118,7 +118,7 @@ void ChaosBlast::Update(float dt) {
              * m_player.get() so the out-of-line boost::shared_ptr<PlayerBase>::operator->() call
              * before fn_80079698 matches USA (GUPE8P) 0x8007ADFC (.get() inlines to lwz). Revisit
              * if fn_80079698 becomes a member function on PlayerBase. */
-            m_player->field_0x24 += fn_80079698(m_player.operator->()) * 12.5f;
+            m_player->field_0x24 += m_player->fn_80079698() * 12.5f;
         }
         break;
     case 2:
@@ -136,7 +136,7 @@ void ChaosBlast::Update(float dt) {
         m_player->field_0x22C->fn_800A7F14(InitializeArgs(2));
         return;
     }
-    fn_80079720(m_player.get());
+    m_player->fn_80079720();
     fn_8009728C(m_player, 0);
     if (fn_800A9E1C(m_player)) {
         m_state = 3;

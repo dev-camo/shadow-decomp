@@ -33,7 +33,7 @@ void Bukuu::fn_8009E1A4(int, const InitializeArgs &) {
             fn_8026F6A4(3, 0, player->field_0x54);
         m_cameraEntry = fn_8026F464(mode, 0x401, 0, 0, 0);
     }
-    fn_8007939C(m_player.get(), true);
+    m_player->fn_8007939C(true);
     m_flags.Clear();
 }
 
@@ -44,7 +44,7 @@ void Bukuu::fn_8009E17C(int) {
     if (player.get() != 0) {
         fn_8026F444(m_cameraEntry);
     }
-    fn_8007939C(m_player.get(), false);
+    m_player->fn_8007939C(false);
 }
 
 /* Does nothing while bit 0x2A of the player's bit set at 0xA8 is set. Otherwise sets bit 0 of

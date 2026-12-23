@@ -188,7 +188,7 @@ void DriveVehicle::Update(float dt) {
     fn_8009339C(m_player, &m_player->field_0xF4);
     if (m_flags.Test(0)) {
         fn_8007DDA4();
-        m_player->field_0x22C->fn_800A7F14(InitializeArgsJump(fn_80079698(m_player.get())));
+        m_player->field_0x22C->fn_800A7F14(InitializeArgsJump(m_player->fn_80079698()));
     }
 }
 

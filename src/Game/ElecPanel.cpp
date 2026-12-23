@@ -289,7 +289,7 @@ void ElecPanel::OnAttack(AttackCallbackParam &param) {
             boost::shared_ptr<Player::PlayerBase> player =
                 boost::dynamic_pointer_cast<Player::PlayerBase>(nearest);
             if (player) {
-                Vehicle::UnkCharaColliMoveRecord_803334A4 *record = fn_80078DA0(player.get());
+                Vehicle::UnkCharaColliMoveRecord_803334A4 *record = player->fn_80078DA0();
                 if (record != 0 && record->fn_803333E8()) {
                     boost::shared_ptr<CharInfo> vehicle = record->field_0x4.lock();
                     if (vehicle == m_charInfo) {

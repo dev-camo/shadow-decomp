@@ -56,7 +56,7 @@ void Sliding::fn_80072420(CharCommand *command) {
     switch (command->m_type) {
     case 0x104:
         if (fn_8008D888()) {
-            Vector3 jumpDir(fn_80079698(m_player.get()) * 2.0f - fn_800796DC(m_player.get()));
+            Vector3 jumpDir(m_player->fn_80079698() * 2.0f - m_player->fn_800796DC());
             jumpDir.Normalize();
             m_player->field_0x22C->fn_800A7F14(InitializeArgsJump(jumpDir));
         }
@@ -114,7 +114,7 @@ void Sliding::fn_8008DA84(float dt) {
         fn_80093BA0(m_player, m_player->field_0x18, 2.0f * dt);
     }
 
-    fn_80079720(m_player.get());
+    m_player->fn_80079720();
     fn_8009728C(m_player, 0);
     if (fn_800A9E1C(m_player)) {
         m_slowFrames++;
@@ -134,7 +134,7 @@ void Sliding::fn_8008DA10(float) {
     if (fn_8008D8C4(false)) {
         m_player->field_0x22C->fn_800A7F14(InitializeArgsGround(false));
     }
-    fn_80079720(m_player.get());
+    m_player->fn_80079720();
     fn_8009728C(m_player, 0);
 }
 

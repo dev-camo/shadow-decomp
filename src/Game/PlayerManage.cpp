@@ -15,7 +15,7 @@ namespace Player {
 PlayerManageUnit::PlayerManageUnit(const boost::shared_ptr<Player> &player) : field_0x0(player) {}
 
 PlayerManageUnit::~PlayerManageUnit() {
-    fn_80078B54(field_0x0.get());
+    field_0x0->fn_80078B54();
 }
 
 } // namespace Player
@@ -75,14 +75,14 @@ void fn_800A8D9C(UnkManager_80074194 *manager) {
 void fn_800A8D48(UnkManager_80074194 *manager) {
     for (UnkManager_80074194::UnitList::iterator it = manager->field_0x0.begin();
          it != manager->field_0x0.end(); ++it) {
-        fn_800794C8((*it)->field_0x0.get());
+        (*it)->field_0x0->fn_800794C8();
     }
 }
 
 void fn_800A8CF4(UnkManager_80074194 *manager) {
     for (UnkManager_80074194::UnitList::iterator it = manager->field_0x0.begin();
          it != manager->field_0x0.end(); ++it) {
-        fn_80079404((*it)->field_0x0.get());
+        (*it)->field_0x0->fn_80079404();
     }
 }
 

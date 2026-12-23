@@ -494,7 +494,7 @@ void EndParallelMoveCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver) {
 void InvincibleCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver) {
     boost::shared_ptr<PlayerBase> player = fn_8009CC30(receiver);
     if (player) {
-        fn_8007939C(player.get(), m_enable);
+        player->fn_8007939C(m_enable);
         m_flags |= 2;
     }
 }
@@ -507,19 +507,19 @@ void IgnoreInputCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver) {
         case 0:
             switch (field_0x18) {
             case 0:
-                fn_800792D4(player.get(), m_seconds);
+                player->fn_800792D4(m_seconds);
                 cleared = true;
                 break;
             case 1:
-                fn_80079284(player.get());
+                player->fn_80079284();
                 cleared = true;
                 break;
             case 2:
-                fn_8007922C(player.get());
+                player->fn_8007922C();
                 cleared = true;
                 break;
             case 3:
-                fn_800791BC(player.get());
+                player->fn_800791BC();
                 break;
             }
             if (cleared) {
@@ -530,19 +530,19 @@ void IgnoreInputCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver) {
         case 1:
             switch (field_0x18) {
             case 0:
-                fn_8007914C(player.get(), m_seconds);
+                player->fn_8007914C(m_seconds);
                 cleared = true;
                 break;
             case 1:
-                fn_800790EC(player.get());
+                player->fn_800790EC();
                 cleared = true;
                 break;
             case 2:
-                fn_800790B4(player.get());
+                player->fn_800790B4();
                 cleared = true;
                 break;
             case 3:
-                fn_80079074(player.get());
+                player->fn_80079074();
                 break;
             }
             if (cleared) {
@@ -730,7 +730,7 @@ void ResetCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver) {
             fn_800A28B0(player->field_0x23C);
         }
         player->field_0xA8.Reset(0x3C);
-        fn_80078FEC(player.get());
+        player->fn_80078FEC();
         m_flags |= 2;
     }
     /* Clears command manager slots 1..6 even when receiver is not a PlayerBase. */

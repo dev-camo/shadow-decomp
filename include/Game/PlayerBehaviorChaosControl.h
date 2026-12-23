@@ -43,20 +43,21 @@ class ChaosControl : public Behavior {
      * (unchecked). */
     virtual bool fn_802EB530(int previousId, const InitializeArgs &args);
     /* Enters ChaosControl: updates player flags (sets 0x38 and 0x14, resets 2), calls
-     * fn_8007939C(m_player.get(), true) and fn_802039E0(&lbl_8057D6A0.field_0xA8, true), plays
-     * motion 0x25 (blend 0.0f), installs fn_8007BA24 bound to a raw this pointer as
-     * m_player->field_0x74 (fn_802EB454() must clear it before ChaosControl is destroyed), zeros
-     * m_player->field_0x18 via Vector3::Clear, zeros m_speed and m_timer, and enters state 4 (with
-     * fn_801D3888(2)) when m_flags bit 3 is set or configures m_handle via fn_800ABAA4(true) and
-     * enters state 0 (with fn_801D3888(1)) otherwise. Also calls fn_800A2D7C(field_0x23C, 1) and
-     * fn_80078F2C(m_player.get(), field_0x54, true). m_player and referenced sub-tasks must be
-     * non-null (unchecked). */
+     * m_player->fn_8007939C(true) and fn_802039E0(&lbl_8057D6A0.field_0xA8, true), plays motion
+     * 0x25 (blend 0.0f), installs fn_8007BA24 bound to a raw this pointer as m_player->field_0x74
+     * (fn_802EB454() must clear it before ChaosControl is destroyed), zeros m_player->field_0x18
+     * via Vector3::Clear, zeros m_speed and m_timer, and enters state 4 (with fn_801D3888(2)) when
+     * m_flags bit 3 is set or configures m_handle via fn_800ABAA4(true) and enters state 0 (with
+     * fn_801D3888(1)) otherwise. Also calls fn_800A2D7C(field_0x23C, 1) and
+     * m_player->SetIgnoreCameraTranparent(field_0x54, true). m_player and referenced sub-tasks must
+     * be non-null (unchecked). */
     virtual void fn_802EB4B8(int previousId, const InitializeArgs &args);
     /* Exits ChaosControl: resets player flags 0x38, 0x14 and 0x35, calls
-     * fn_8007939C(m_player.get(), false), fn_802039E0(&lbl_8057D6A0.field_0xA8, false),
+     * m_player->fn_8007939C(false), fn_802039E0(&lbl_8057D6A0.field_0xA8, false),
      * fn_8007AFE8(&m_player->field_0x74), fn_8007792C(field_0x234), fn_8034DB60(m_effect),
-     * fn_800A2A08/fn_800A2A30(field_0x23C) by m_flags bit 3, and fn_80078F2C(..., false).
-     * m_player and referenced sub-tasks must be non-null (unchecked). */
+     * fn_800A2A08/fn_800A2A30(field_0x23C) by m_flags bit 3, and
+     * Player::PlayerBase::SetIgnoreCameraTranparent(..., false). m_player and referenced sub-tasks
+     * must be non-null (unchecked). */
     virtual void fn_802EB454(int nextId);
     /* Forwards command to fn_8007C810; if command bit 1 is still clear and command->m_type ==
      * 0x106, sets m_flags bit 1 and sets command->m_flags |= 2. command must be non-null

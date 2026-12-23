@@ -61,7 +61,7 @@ void WallHang::fn_802EB4B8(int, const InitializeArgs &args) {
     {
         Vehicle::UnkCharaColliMoveRecord_803334A4 record;
         record.fn_803333A4(m_wallInfo);
-        fn_80078E00(m_player.get(), record);
+        m_player->fn_80078E00(record);
         m_player->field_0xA8.Set(0x37);
     }
     m_player->field_0x240->fn_80305CA8(0x13);
@@ -77,7 +77,7 @@ void WallHang::fn_802EB454(int) {
     m_player->field_0xA0.Reset(1);
     fn_800858B0(&m_player->field_0x68);
     m_player->field_0xA8.Reset(0x37);
-    fn_80078DD4(m_player.get());
+    m_player->fn_80078DD4();
 }
 
 void WallHang::fn_80072420(CharCommand *command) {
@@ -85,7 +85,7 @@ void WallHang::fn_80072420(CharCommand *command) {
     case 0x104:
         if (m_lockTimer <= 0.0f) {
             Vector3 jumpDir(fn_80091228());
-            Vehicle::UnkCharaColliMoveRecord_803334A4 *record = fn_80078DA0(m_player.get());
+            Vehicle::UnkCharaColliMoveRecord_803334A4 *record = m_player->fn_80078DA0();
             if (record != 0) {
                 boost::shared_ptr<CharInfo> wallChar(record->field_0x4.lock());
                 if (wallChar) {
@@ -125,7 +125,7 @@ void WallHang::Update(float dt) {
     }
 
     Vector3 forward;
-    forward = fn_800796DC(m_player.get());
+    forward = m_player->fn_800796DC();
 
     bool hasInput = inputVec.LengthSquared() > 0.4f * 0.4f;
     m_inputDir = inputVec.Normalized();
@@ -168,7 +168,7 @@ void WallHang::Update(float dt) {
         break;
     case 2:
         m_player->field_0x24 += forward * 500.0f;
-        fn_80079720(m_player.get());
+        m_player->fn_80079720();
         m_player->field_0xF4 = m_wallNormal;
         if (!hasInput || Dot(inputVec, forward) <= 0.0f) {
             fn_80091640();
@@ -216,7 +216,7 @@ void WallHang::fn_800913C8(const Vector3 &normal) {
     tangent.Normalize();
     Vector3 up(Cross(tangent, normal));
     up.Normalize();
-    Vector3 forward(fn_800796DC(m_player.get()));
+    Vector3 forward(m_player->fn_800796DC());
     if (Dot(tangent, forward) <= 0.0f) {
         tangent = -tangent;
     }
@@ -236,7 +236,7 @@ Vector3 WallHang::fn_80091228() {
     if (Dot(m_wallNormal, m_inputDir) > 0.70710677f) {
         return m_inputDir;
     }
-    Vector3 forward(fn_800796DC(m_player.get()));
+    Vector3 forward(m_player->fn_800796DC());
     float angle;
     if (Dot(Cross(forward, m_player->field_0x1C8), m_wallNormal) >= 0.0f) {
         if (Dot(forward, m_inputDir) >= 0.0f) {

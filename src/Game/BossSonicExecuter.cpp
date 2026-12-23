@@ -93,7 +93,7 @@ void BossSonicExecuter::Update(float) {
  * ensures, and otherwise passes (0, 1, 0) (USA (GUPE8P) 0x80339110-0x8033915C). */
 void BossSonicExecuter::fn_80338FF4(CharCommand &command) {
     if (command.m_type != 1) {
-        fn_80078D10(m_player.get());
+        m_player->fn_80078D10();
     }
     if (m_behavior.get() != 0) {
         m_behavior->fn_80072420(&command);

@@ -37,7 +37,7 @@ class Grind : public Behavior {
 
     /* Checks whether the player can enter Grind from args (dynamic_cast to InitializeArgsGrind,
      * unchecked: caller must pass InitializeArgsGrind): queries the rail position/forward/up via
-     * fn_800ABAE8, requires the player (or previous record from fn_80078CEC(player, 1), unchecked)
+     * fn_800ABAE8, requires the player (or previous record from player->fn_80078CEC(1), unchecked)
      * to be above the rail plane, requires dot(velocity, up) <= 0.01f, and requires squared
      * distance to the rail point to be <= s_enterRadius^2. m_player must be non-null
      * (unchecked). */
