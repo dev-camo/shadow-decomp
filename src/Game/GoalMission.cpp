@@ -10,7 +10,7 @@ GoalMission::GoalMission(int id, int index) : Mission(id, index) {}
 GoalMission::~GoalMission() {}
 
 int GoalMission::fn_8016AF38() {
-    return 1;
+    return MISSION_KIND_GOAL;
 }
 
 } // namespace Mission

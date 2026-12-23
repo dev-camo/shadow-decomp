@@ -10,7 +10,7 @@ TimerGoalMission::TimerGoalMission(int id, int index, float time)
 TimerGoalMission::~TimerGoalMission() {}
 
 int TimerGoalMission::fn_8016AF38() {
-    return 5;
+    return MISSION_KIND_TIMER_GOAL;
 }
 
 } // namespace Mission

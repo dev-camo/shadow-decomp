@@ -24,7 +24,7 @@ void EnemyMission::fn_8016AA98() {
 }
 
 int EnemyMission::fn_8016AF38() {
-    return 3;
+    return MISSION_KIND_ENEMY;
 }
 
 } // namespace Mission

@@ -28,7 +28,7 @@ void TimerCountMission::fn_8016AF48() {
 }
 
 int TimerCountMission::fn_8016AF38() {
-    return 6;
+    return MISSION_KIND_TIMER_COUNT;
 }
 
 void TimerCountMission::fn_8016AA98() {

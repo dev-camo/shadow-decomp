@@ -7,17 +7,16 @@
 #include "layout_check.h"
 
 /* A mission id's entry in the MissionFactory (placeholder name). fn_8016B384 selects the class of
- * the mission it creates by field_0x0 (0 Mission, 1 GoalMission, 2 CountMission, 3 EnemyMission,
- * 4 TimerMission, 5 TimerGoalMission, 6 TimerCountMission, 7 RingMission) and passes words of the
- * entry to that class's constructor: 0x8 and 0xC for a CountMission or TimerCountMission, 0x4 and
- * 0x8 for an EnemyMission, 0x8 for the others except Mission and GoalMission. */
+ * the mission it creates by the kind and passes words of the entry to that class's constructor:
+ * 0x8 and 0xC for a CountMission or TimerCountMission, 0x4 and 0x8 for an EnemyMission, 0x8 for the
+ * others except Mission and GoalMission. */
 struct UnkRecord_8016C508 {
-    /* Stores 1 at 0x8 and 0 at 0xC (the parameter names are placeholders). RegistInfo stores the
-     * four words in place; the PS2 release (SLUS-21261) has a copy (0x4292D0), which it calls. */
-    UnkRecord_8016C508(int arg0, int arg1)
-        : field_0x0(arg0), field_0x4(arg1), field_0x8(1), field_0xC(0) {}
+    /* Stores 1 at 0x8 and 0 at 0xC (arg1 is a placeholder). RegistInfo stores the four words in
+     * place; the PS2 release (SLUS-21261) has a copy (0x4292D0), which it calls. */
+    UnkRecord_8016C508(int kind, int arg1)
+        : m_kind(kind), field_0x4(arg1), field_0x8(1), field_0xC(0) {}
 
-    /* 0x0 */ int field_0x0;
+    /* 0x0 */ int m_kind; /* an UnkMissionKind (name inferred) */
     /* 0x4 */ int field_0x4;
     /* 0x8 */ int field_0x8;
     /* 0xC */ int field_0xC;
@@ -35,11 +34,11 @@ class MissionFactory {
     /* Adds the 41 entries of mission ids 0 to 40. */
     MissionFactory();
     ~MissionFactory();
-    /* Adds the entry {arg1, arg2, 1, 0} for id unless id has one: insert keeps the old entry,
-     * whatever the message says (the parameter names are placeholders). */
-    void RegistInfo(int id, int arg1, int arg2);
+    /* Adds the entry {kind, arg2, 1, 0} for id unless id has one: insert keeps the old entry,
+     * whatever the message says (arg2 is a placeholder). */
+    void RegistInfo(int id, int kind, int arg2);
     /* Creates the mission for id's entry, passing id and index to its constructor; the result holds
-     * null when there is no entry for id, when the entry's field_0x0 is outside 0 to 7 or when
+     * null when there is no entry for id, when the entry's kind is none of the eight or when
      * allocating the mission object fails. If allocating the shared_ptr's count fails, the count's
      * constructor deletes the mission and passes std::bad_alloc to boost::throw_exception. The Xbox
      * release passes the object in ecx (0x22EB90), so it is a member. */
