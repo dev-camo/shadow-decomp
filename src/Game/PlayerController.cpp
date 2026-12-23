@@ -118,6 +118,18 @@ bool ControllerImpl::fn_8009F398(const Control::InitializeArgs &args) {
     return true;
 }
 
+/* Matching workaround: stands in for a function that the linker removed. The copy constructor of
+ * the control's shared pointer (USA (GUPE8P) 0x8009F358) stands ahead of fn_8009F398, which calls
+ * it, and behind fn_8009F29C, which does not. The compiler puts an inline function's copy behind
+ * the first function that calls it, and it generates a file's last function first, so there was a
+ * function here that called the copy constructor. It did not call the pointer's destructor, whose
+ * copy (0x8009F524) stands behind fn_8009F398, so it probably returned a shared pointer to a
+ * control by value. The class has only one, so that is what this returns. Revisit if a build that
+ * keeps the function turns up. */
+boost::shared_ptr<Control::ControlBase> UnkDeadStripped_8009F358(ControllerImpl *impl) {
+    return impl->m_control;
+}
+
 /* While bit 0x32 of the player's bit set at 0xA8 is set, clears that bit when fn_800ABBD8 returns
  * 0 for the handle and the player, and returns false. Otherwise, when bit 0x31 is set, passes the
  * handle to fn_8007684C and returns false; when it is clear, returns whether fn_800ABBD8 returns
