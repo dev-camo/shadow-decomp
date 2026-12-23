@@ -7443,7 +7443,7 @@ PowerPC_EABI_Support/Runtime/Src/Gecko_ExceptionPPC.cp:
 	.text       start:0x803A255C end:0x803A3994
 	.rodata     start:0x80514D30 end:0x80514DC8
 	.data       start:0x80568DE8 end:0x80568ED0
-	.bss        start:0x805A61F0 end:0x805A61FC
+	.bss        start:0x805A61F0 end:0x805A6200
 	.sdata      start:0x805EED58 end:0x805EED68
 
 Runtime.PPCEABI.H/GCN_Mem_Alloc.c:
@@ -7453,9 +7453,13 @@ Runtime.PPCEABI.H/GCN_Mem_Alloc.c:
 Runtime.PPCEABI.H/alloc.c:
 	.text       start:0x803A3C90 end:0x803A547C
 	.rodata     start:0x80514E40 end:0x80514E58
+	.bss        start:0x805A6300 end:0x805A6338
+	.sbss       start:0x805F2390 end:0x805F2398
 
 Runtime.PPCEABI.H/abort_exit.c:
 	.text       start:0x803A3B04 end:0x803A3C90
+	.bss        start:0x805A6200 end:0x805A6300
+	.sbss       start:0x805F2380 end:0x805F2390
 
 PowerPC_EABI_Support/MSL/MSL_C/MSL_Common/Src/ansi_files.c:
 	.text       start:0x803A547C end:0x803A5594
