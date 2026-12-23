@@ -29,7 +29,7 @@ int CountMission::fn_8016B230() {
     return field_0xC;
 }
 
-void CountMission::fn_8016B224(int value, int which) {
+void CountMission::AddCount(int value, int which) {
     if (which == 0) {
         if (value < 0) {
             field_0x18 += value;
@@ -51,7 +51,7 @@ void CountMission::fn_8016B224(int value, int which) {
     }
 }
 
-void CountMission::fn_8016B220(int value, int which) {
+void CountMission::SetCount(int value, int which) {
     if (which == 0) {
         if (value < 0) {
             field_0x18 = 0;
@@ -70,7 +70,7 @@ void CountMission::fn_8016B220(int value, int which) {
     }
 }
 
-void CountMission::fn_8016B21C(int value, int which) {
+void CountMission::SetMaxCount(int value, int which) {
     if (which == 0) {
         field_0x8 = value;
     } else {

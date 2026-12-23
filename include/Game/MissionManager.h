@@ -14,14 +14,15 @@ namespace Mission {
 class MissionManagerTask;
 }
 
-/* The mission manager (placeholder name after its accessor, USA (GUPE8P) 0x8006D6A8; the class has
- * no RTTI). Owns up to three active missions (dark, normal, hero at indices 0..2), tracks the
- * selected and checkpoint-saved mission indices and timer-mission flags, and holds the mission
- * table at 0x30. */
-class UnkManager_8006D6A8 : public Sonicteam::System::Singleton<UnkManager_8006D6A8> {
+/* The mission manager. The North American Xbox release names the class and Initialize in a message
+ * of the function at 0x22FD50; the class has no RTTI. Owns up to three active missions (dark,
+ * normal, hero at indices 0..2), tracks the selected and checkpoint-saved mission indices and
+ * timer-mission flags, and holds the mission table at 0x30. Its accessor is at USA (GUPE8P)
+ * 0x8006D6A8. */
+class MissionManager : public Sonicteam::System::Singleton<MissionManager> {
   public:
-    UnkManager_8006D6A8();
-    ~UnkManager_8006D6A8();
+    MissionManager();
+    ~MissionManager();
 
     /* Resets field_0x4 to -1, releases all three mission slots, resets the timer record at
      * &lbl_8057D6A0.field_0x88 via fn_80336FD0, and clears field_0x0 (called by
@@ -63,11 +64,11 @@ class UnkManager_8006D6A8 : public Sonicteam::System::Singleton<UnkManager_8006D
     /* Initializes the mission slots for stageIndex (caller must ensure stageIndex is a valid index
      * into the stage table), configures timer flags/duration and lbl_8057D6A0's timer record, runs
      * fn_8016E070(), and allocates a MissionManagerTask under parent stored in field_0x0.
-     * Precondition: because fn_8016E108 overwrites field_0x0 and ~MissionManagerTask calls
+     * Precondition: because Initialize overwrites field_0x0 and ~MissionManagerTask calls
      * fn_8016D89C() on this same manager (clearing field_0x4, field_0x8[0..2], the timer record,
      * and field_0x0), any previous MissionManagerTask must finish destruction before calling
-     * fn_8016E108 again. */
-    void fn_8016E108(Task *parent, int stageIndex);
+     * Initialize again. */
+    void Initialize(Task *parent, int stageIndex);
 
     /* 0x00 */ Mission::MissionManagerTask *field_0x0;
     /* 0x04 */ int field_0x4;
@@ -87,14 +88,14 @@ class UnkManager_8006D6A8 : public Sonicteam::System::Singleton<UnkManager_8006D
   private:
     /* Copying is disabled in this reconstructed interface because the copy contract is
      * unrecovered. */
-    UnkManager_8006D6A8(const UnkManager_8006D6A8 &);
-    UnkManager_8006D6A8 &operator=(const UnkManager_8006D6A8 &);
+    MissionManager(const MissionManager &);
+    MissionManager &operator=(const MissionManager &);
 };
-CHECK_OFFSETOF(UnkManager_8006D6A8, field_0x8, 0x8);
-CHECK_OFFSETOF(UnkManager_8006D6A8, m_selected, 0x20);
-CHECK_OFFSETOF(UnkManager_8006D6A8, field_0x29, 0x29);
-CHECK_OFFSETOF(UnkManager_8006D6A8, field_0x2C, 0x2C);
-CHECK_OFFSETOF(UnkManager_8006D6A8, field_0x30, 0x30);
-CHECK_SIZEOF(UnkManager_8006D6A8, 0x30 + sizeof(MissionFactory));
+CHECK_OFFSETOF(MissionManager, field_0x8, 0x8);
+CHECK_OFFSETOF(MissionManager, m_selected, 0x20);
+CHECK_OFFSETOF(MissionManager, field_0x29, 0x29);
+CHECK_OFFSETOF(MissionManager, field_0x2C, 0x2C);
+CHECK_OFFSETOF(MissionManager, field_0x30, 0x30);
+CHECK_SIZEOF(MissionManager, 0x30 + sizeof(MissionFactory));
 
 #endif

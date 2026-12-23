@@ -8,7 +8,7 @@ namespace Mission {
 
 /* Mission::MissionManagerTask (class name from RTTI): per-frame task that drives the mission
  * manager's update (fn_8016D974) and resets the mission manager (fn_8016D89C) on destruction.
- * Allocated by UnkManager_8006D6A8::fn_8016E108 and linked into the task tree under its parent. */
+ * Allocated by MissionManager::Initialize and linked into the task tree under its parent. */
 class MissionManagerTask : public Task {
   public:
     MissionManagerTask(Task *parent) : Task(parent) {

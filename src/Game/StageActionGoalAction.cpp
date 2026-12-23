@@ -14,7 +14,7 @@
 #include "Game/UnkGameTime_801E45A4.h"
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/UnkManager_80044254.h"
-#include "Game/UnkManager_8006D6A8.h"
+#include "Game/MissionManager.h"
 #include "Game/UnkManager_8006F754.h"
 #include "Game/UnkManager_80074470.h"
 #include "Game/UnkManager_80078C88.h"
@@ -395,7 +395,7 @@ void GoalAction::fn_802050A0() {
     if (lbl_8057D6A0.field_0xA8.field_0x9 == 0) {
         for (int i = 0; i < 3; ++i) {
             boost::shared_ptr<Mission::Mission> mission =
-                fn_800740E4(UnkManager_8006D6A8::Instance(), i).lock();
+                fn_800740E4(MissionManager::Instance(), i).lock();
             if (mission && mission->Field0xCEquals(1)) {
                 m_missionType = static_cast<UnkMissionType>(i);
             }

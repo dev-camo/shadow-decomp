@@ -1,10 +1,10 @@
 /* ElecBomb (class name from RTTI; the gadget's descriptor is "ELEC_BOMB"): a bomb of the electric
  * circuit area that shows ELECBOMB.BIN. When a character comes near, it plays a sound and switches
- * parts of the model; on the next frame it explodes: it passes -1 to its target's Play,
- * calls fn_8016B224(1, 0) on the mission that fn_800740E4 returns for 0 when it locks to a non-null
- * pointer, releases its object, stores state 2 in the owner's ElecBombData, calls fn_800C985C,
- * shakes the camera and calls fn_8034DE74 (behaviour inferred). File name inferred from the class.
- * Method names marked "(name inferred)" are not original. Definitions are in reverse address order
+ * parts of the model; on the next frame it explodes: it passes -1 to its target's Play, calls
+ * AddCount(1, 0) on the mission that fn_800740E4 returns for 0 when it locks to a non-null pointer,
+ * releases its object, stores state 2 in the owner's ElecBombData, calls fn_800C985C, shakes the
+ * camera and calls fn_8034DE74 (behaviour inferred). File name inferred from the class. Method
+ * names marked "(name inferred)" are not original. Definitions are in reverse address order
  * (deferred inlining emits functions last-defined first). */
 #include "Game/ElecBomb.h"
 #include "Game/DebugDisp.h"
@@ -17,7 +17,7 @@
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_80169BB0.h"
 #include "Game/fn_8040_vector_types.h"
-#include "Game/UnkManager_8006D6A8.h"
+#include "Game/MissionManager.h"
 #include "Game/UnkManager_80074194.h"
 #include "Game/UnkTaskManager_8001C4F8.h"
 #include "boost/weak_ptr.hpp"
@@ -95,10 +95,10 @@ void ElecBomb::UpdateBody(float dt) {
         m_target->Play(-1);
         {
             boost::shared_ptr<Mission::Mission> mission =
-                fn_800740E4(UnkManager_8006D6A8::Instance(), MISSION_DARK).lock();
+                fn_800740E4(MissionManager::Instance(), MISSION_DARK).lock();
 
             if (mission.get() != 0) {
-                mission->fn_8016B224(1, 0);
+                mission->AddCount(1, 0);
             }
         }
         m_object.reset();

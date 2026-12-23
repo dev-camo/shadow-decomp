@@ -33,7 +33,7 @@
 #include "boost/function.hpp"
 #include "boost/bind.hpp"
 #include "Game/UnkSoundManager_80053164.h"
-#include "Game/UnkManager_8006D6A8.h"
+#include "Game/MissionManager.h"
 #include "Game/UnkManager_80009548.h"
 #include "Game/UnkActor_800740E4.h"
 #include "Game/Mission.h"
@@ -764,9 +764,9 @@ void EggFleet::fn_800CC814() {
 
     {
         boost::shared_ptr<Mission::Mission> mission =
-            fn_800740E4(UnkManager_8006D6A8::Instance(), MISSION_DARK).lock();
+            fn_800740E4(MissionManager::Instance(), MISSION_DARK).lock();
         if (mission.get() != 0) {
-            mission->fn_8016B224(1, 0);
+            mission->AddCount(1, 0);
         }
     }
     field_0x2C.reset();

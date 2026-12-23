@@ -12,7 +12,7 @@
 #include "Game/GadgetTypeInfo.h"
 #include "Game/MetersToUnits.h"
 #include "Game/UnkActor_800740E4.h"
-#include "Game/UnkManager_8006D6A8.h"
+#include "Game/MissionManager.h"
 #include "Game/UnkManager_80009548.h"
 #include "Game/UnkSoundManager_80053164.h"
 #include "Game/GadgetParticleCtrl.h"
@@ -118,7 +118,7 @@ void BDHologram::UpdateBody(float dt) {
             }
             m_state = 2;
 
-            int arg2 = fn_801FAAC4(UnkManager_8006D6A8::Instance()->m_selected);
+            int arg2 = fn_801FAAC4(MissionManager::Instance()->m_selected);
             if (arg2 != -1) {
                 fn_801FAF00(UnkManager_80109D64::Instance(), m_params.voiceId, arg2, 0, 0);
             }

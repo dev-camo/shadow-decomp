@@ -71,7 +71,7 @@ class TimerMessageManage : public MessageManage {
     virtual void fn_802EB9E0();
     /* Repeats while field_0x14 >= 0, or field_0x14 is 0 as fn_8000A950 judges it, and returns
      * unless time <= field_0x14 or time equals field_0x14 as fn_801C455C judges it. Each pass reads
-     * the word at 0x20 of UnkManager_8006D6A8 and takes the last message of field_0x18, then:
+     * the word at 0x20 of MissionManager and takes the last message of field_0x18, then:
      * - when the message's record has -1 at 0x14 and the index at 0xC equals that word, calls
      *   the message's fn_802EEAF0 with the index;
      * - otherwise, when the record's word at 0x14 equals that word, calls it with the record's

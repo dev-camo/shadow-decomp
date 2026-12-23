@@ -12,7 +12,7 @@
 #include "Game/UnkActor_800740E4.h"
 #include "Game/GiMissionTarget.h"
 #include "Game/fn_8040_vector_types.h"
-#include "Game/UnkManager_8006D6A8.h"
+#include "Game/MissionManager.h"
 #include "Game/UnkManager_80074194.h"
 #include "Game/UnkTaskManager_8001C4F8.h"
 
@@ -82,7 +82,7 @@ void MissionClearCollision::UpdateBody(float dt) {
 
         if (distance.Length() < m_params.radius) {
             boost::shared_ptr<Mission::Mission> mission =
-                fn_800740E4(UnkManager_8006D6A8::Instance(), m_params.type).lock();
+                fn_800740E4(MissionManager::Instance(), m_params.type).lock();
 
             if (mission.get() != 0 && !mission->Field0xCEquals(2) && !mission->Field0xCEquals(1)) {
                 mission->fn_8016B2A4();

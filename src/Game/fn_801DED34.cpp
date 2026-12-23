@@ -11,7 +11,7 @@
 #include "Game/UnkActor_800740E4.h"
 #include "Game/UnkFileManager_800371D8.h"
 #include "Game/UnkGlobal_8057D6A0.h"
-#include "Game/UnkManager_8006D6A8.h"
+#include "Game/MissionManager.h"
 #include "Game/UnkObject_800B74B4.h"
 #include "Game/UnkSoundManager_80053164.h"
 #include "boost/bind.hpp"
@@ -568,7 +568,7 @@ void TGameDefaultParam::fn_801DF1E8(TGameDefaultParam *param) {
     }
 }
 
-/* Reads two numbers into the words at 0x8 and 0xC of an entry of UnkManager_8006D6A8's mission
+/* Reads two numbers into the words at 0x8 and 0xC of an entry of MissionManager's mission
  * table, when it has the entry. The mission id is the selected stage record's field_0x40 when id is
  * 0x1A, otherwise the one that GetMission returns for level (0 to 2) of that record. */
 void TGameDefaultParam::fn_801DF0D0(int level, int id) {
@@ -580,10 +580,10 @@ void TGameDefaultParam::fn_801DF0D0(int level, int id) {
 
         if (id != 0x1A) {
             mission = UnkObject_800B74B4::Instance()->GetMission(field_0x2C50, level);
-            entry = UnkManager_8006D6A8::Instance()->field_0x30.fn_8016C3D8(mission);
+            entry = MissionManager::Instance()->field_0x30.fn_8016C3D8(mission);
         } else {
             mission = UnkObject_800B74B4::Instance()->GetRecord(field_0x2C50)->field_0x40;
-            entry = UnkManager_8006D6A8::Instance()->field_0x30.fn_8016C3D8(mission);
+            entry = MissionManager::Instance()->field_0x30.fn_8016C3D8(mission);
         }
 
         if (entry != 0) {
@@ -591,7 +591,7 @@ void TGameDefaultParam::fn_801DF0D0(int level, int id) {
 
             record.field_0x8 = values[0];
             record.field_0xC = values[1];
-            UnkManager_8006D6A8::Instance()->field_0x30.fn_8016C2AC(mission, record);
+            MissionManager::Instance()->field_0x30.fn_8016C2AC(mission, record);
         }
     }
 }

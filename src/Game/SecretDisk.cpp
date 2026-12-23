@@ -10,7 +10,7 @@
 #include "Game/GadgetTypeInfo.h"
 #include "Game/MetersToUnits.h"
 #include "Game/UnkActor_800740E4.h"
-#include "Game/UnkManager_8006D6A8.h"
+#include "Game/MissionManager.h"
 #include "Game/UnkSoundManager_80053164.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_vector_types.h"
@@ -68,10 +68,10 @@ void SecretDisk::UpdateBody(float dt) {
         break;
     case 2: {
         boost::shared_ptr<Mission::Mission> mission =
-            fn_800740E4(UnkManager_8006D6A8::Instance(), MISSION_HERO).lock();
+            fn_800740E4(MissionManager::Instance(), MISSION_HERO).lock();
 
         if (mission.get() != 0) {
-            mission->fn_8016B224(1, 0);
+            mission->AddCount(1, 0);
         }
 
         Vector3 effectPosition = m_charInfo->m_position;

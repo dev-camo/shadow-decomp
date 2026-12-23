@@ -19,7 +19,7 @@ namespace MagmaGuard {
  * falls to 10.8, 6 and 0 or below, the part target (m_target) is passed the selectors 1, 2 and 3
  * through PlayRefExternal (the last two after the previous selector through fn_80166E20). Once the
  * health is used up, the next update sets the state of the gadget's com id to 1 (fn_801690D0),
- * calls fn_8016B224(1, 0) on the mission that fn_800740E4 returns for 0 when it locks to a non-null
+ * calls AddCount(1, 0) on the mission that fn_800740E4 returns for 0 when it locks to a non-null
  * pointer, and sets bit 0x400000 of the owner's record; a gadget whose owner has that bit set
  * starts destroyed (behaviour inferred). Method and member names are inferred. */
 class SetMagmaGuard : public Gadget {

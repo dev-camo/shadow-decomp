@@ -23,9 +23,9 @@ class CountMission : public virtual Mission {
     virtual int fn_8016B240(int which);
     virtual int fn_8016B238();
     virtual int fn_8016B230();
-    virtual void fn_8016B224(int value, int which);
-    virtual void fn_8016B220(int value, int which);
-    virtual void fn_8016B21C(int value, int which);
+    virtual void AddCount(int value, int which);
+    virtual void SetCount(int value, int which);
+    virtual void SetMaxCount(int value, int which);
     virtual void fn_8016AF40();
     virtual void fn_8016AF44();
     virtual void fn_8016AF48();

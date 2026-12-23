@@ -14,7 +14,7 @@
 #include "Game/MissionClearCollision.h"
 #include "Game/UnkActor_800740E4.h"
 #include "Game/UnkGlobal_8057D6A0.h"
-#include "Game/UnkManager_8006D6A8.h"
+#include "Game/MissionManager.h"
 #include "Game/UnkSoundManager_80053164.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_vector_types.h"
@@ -178,10 +178,10 @@ void Researcher::OnCommand(CharCommand &command) {
 
             {
                 boost::shared_ptr<Mission::Mission> mission =
-                    fn_800740E4(UnkManager_8006D6A8::Instance(), type).lock();
+                    fn_800740E4(MissionManager::Instance(), type).lock();
 
                 if (mission.get() != 0) {
-                    mission->fn_8016B224(1, 0);
+                    mission->AddCount(1, 0);
                 }
             }
 

@@ -19,7 +19,7 @@
 #include "Game/fn_802285A0.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/NpcManage.h"
-#include "Game/UnkManager_8006D6A8.h"
+#include "Game/MissionManager.h"
 #include "Game/UnkTaskManager_8001C4F8.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
@@ -100,7 +100,7 @@ void SetCharacterTask::SetCharacter(UnkGadgetOwner_800C9CD0 *owner) {
      * destructor call at 0x80119C9C). */
     {
         boost::weak_ptr<Mission::Mission> mission =
-            fn_800740E4(UnkManager_8006D6A8::Instance(), fn_802285A0(character));
+            fn_800740E4(MissionManager::Instance(), fn_802285A0(character));
 
         if (!mission.expired() && mission.lock()->field_0xC == 2) {
             return;

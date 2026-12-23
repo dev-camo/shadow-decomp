@@ -10,7 +10,7 @@
 #include "Game/MetersToUnits.h"
 #include "Game/UnkActor_800740E4.h"
 #include "Game/UnkEffectParams_8015F0B8.h"
-#include "Game/UnkManager_8006D6A8.h"
+#include "Game/MissionManager.h"
 #include "Game/UnkManager_800CB69C.h"
 #include "Game/UnkResource_80012700.h"
 #include "Game/UnkSoundManager_80053164.h"
@@ -115,10 +115,10 @@ void SetSuperComputer::UpdateBody(float dt) {
         /* The inner scope releases the mission before the calls below. */
         {
             boost::shared_ptr<Mission::Mission> mission =
-                fn_800740E4(UnkManager_8006D6A8::Instance(), MISSION_DARK).lock();
+                fn_800740E4(MissionManager::Instance(), MISSION_DARK).lock();
 
             if (mission.get() != 0) {
-                mission->fn_8016B224(1, 0);
+                mission->AddCount(1, 0);
             }
         }
 

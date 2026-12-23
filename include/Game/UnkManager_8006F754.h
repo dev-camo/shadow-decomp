@@ -29,7 +29,7 @@ void fn_800749FC(UnkManager_8006F754 *manager, UnkMissionType type);
  * from its body). */
 void fn_80074AEC(UnkManager_8006F754 *manager);
 /* Sends ShowCommand(2, 0) to each listed NPC whose fn_80073A08() equals
- * UnkManager_8006D6A8::Instance()->m_selected (behaviour from its body). */
+ * MissionManager::Instance()->m_selected (behaviour from its body). */
 void fn_80074B58(UnkManager_8006F754 *manager);
 /* Erases every listed NPC whose fn_800739B8() is false (behaviour from its body). */
 void fn_80074C10(UnkManager_8006F754 *manager);

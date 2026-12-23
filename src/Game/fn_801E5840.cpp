@@ -106,7 +106,7 @@
 #include "Game/fn_801B982C.h"
 #include "Game/fn_802C8308.h"
 #include "Game/NpcManage.h"
-#include "Game/UnkManager_8006D6A8.h"
+#include "Game/MissionManager.h"
 #include "Game/UnkManager_80074194.h"
 #include "Game/UnkManager_80109D64.h"
 #include "Game/UnkManager_80178678.h"
@@ -133,7 +133,7 @@ extern "C" void fn_801E59C4(void) {
     UnkManager_80074194::Instance();
     UnkManager_8006F754::Instance();
     UnkManagerSingleton_800522A8::Instance();
-    UnkManager_8006D6A8::Instance();
+    MissionManager::Instance();
     UnkOwnerManager_800C9B84::Instance();
     UnkResourceManager_800122D4::Instance();
     UnkPtrListPoolSingleton_80028B30::Instance();
@@ -233,7 +233,7 @@ extern "C" void fn_801E59C4(void) {
     SwitchCounterSingleton::Instance();
     UnkLightColliManager_801EEA70::Instance();
     Singleton<UnkObject_8025BEEC, CreateStatic<UnkObject_8025BEEC> >::Instance();
-    UnkManager_8006D6A8::Instance();
+    MissionManager::Instance();
     Singleton<UnkObject_802BE4C0, CreateStatic<UnkObject_802BE4C0> >::Instance();
     UnkCarResources::Instance();
     UnkManagerSingleton_800522A8::Instance();

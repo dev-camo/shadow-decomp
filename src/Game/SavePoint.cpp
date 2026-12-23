@@ -23,7 +23,7 @@
 #include "Game/Player.h"
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/GadgetCharCollision.h"
-#include "Game/UnkManager_8006D6A8.h"
+#include "Game/MissionManager.h"
 #include "Game/UnkManager_8006F754.h"
 #include "Game/UnkManager_80074470.h"
 #include "Game/UnkManager_80079808.h"
@@ -121,7 +121,7 @@ static void fn_80118F68(boost::shared_ptr<CharInfo> hit, void *arg) {
         }
 
         fn_80074AEC(UnkManager_8006F754::Instance());
-        UnkManager_8006D6A8::Instance()->fn_8016DFF8();
+        MissionManager::Instance()->fn_8016DFF8();
         fn_800CB508(UnkOwnerManager_800C9B84::Instance());
         Singleton<Unk801A2AF4, CreateStatic<Unk801A2AF4> >::Instance()->fn_801A23F4();
         fn_801690F8(UnkManager_800CB69C::Instance());

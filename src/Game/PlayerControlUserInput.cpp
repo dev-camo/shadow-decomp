@@ -18,7 +18,7 @@
 #include "Game/UnkBitFlags_80014E04.h"
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/UnkHandle_800ABCE8.h"
-#include "Game/UnkManager_8006D6A8.h"
+#include "Game/MissionManager.h"
 #include "Game/UnkManager_80079808.h"
 #include "Game/VehicleArrow.h"
 #include "Game/VehicleCharaColliMove.h"
@@ -95,7 +95,7 @@ void UserInput::Update(float dt) {
     }
 
     if (lbl_8057D6A0.field_0xCC.field_0x59 == 0) {
-        UnkManager_8006D6A8 *mgr = UnkManager_8006D6A8::Instance();
+        MissionManager *mgr = MissionManager::Instance();
         UnkMissionType cur = mgr->m_selected;
         UnkMissionType next = cur;
         if ((input->field_0x20 & 0x200) != 0) {

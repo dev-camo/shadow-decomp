@@ -7,7 +7,7 @@
 #include <vector>
 #include "Game/TimerMessage.h"
 #include "Game/UnkActor_800740E4.h"
-#include "Game/UnkManager_8006D6A8.h"
+#include "Game/MissionManager.h"
 #include "Game/fn_8000A950_near_zero.h"
 #include "Game/fn_8040_vector_types.h"
 #include <algorithm>
@@ -37,7 +37,7 @@ void TimerMessageManage::fn_802EF224(float time) {
         if (!(time <= field_0x14 || fn_801C455C(time, field_0x14))) {
             return;
         }
-        UnkMissionType selected = UnkManager_8006D6A8::Instance()->m_selected;
+        UnkMissionType selected = MissionManager::Instance()->m_selected;
         // The copy of the message is destroyed before the message is removed from the list.
         {
             TimerMessagePtr message = field_0x18.back();

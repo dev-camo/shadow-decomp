@@ -1,11 +1,11 @@
-/* Mission::MissionManagerTask and mission manager (UnkManager_8006D6A8) implementation.
+/* Mission::MissionManagerTask and mission manager (MissionManager) implementation.
  * Definitions are ordered to match the original translation unit (deferred inlining emits
  * last-defined first). */
 #include "Game/MissionManagerTask.h"
 #include "Game/MinMax.h"
 #include "Game/UnkActor_800740E4.h"
 #include "Game/UnkGlobal_8057D6A0.h"
-#include "Game/UnkManager_8006D6A8.h"
+#include "Game/MissionManager.h"
 #include "Game/UnkManager_8006F754.h"
 #include "Game/UnkManager_80074470.h"
 #include "Game/UnkObject_800B74B4.h"
@@ -17,21 +17,20 @@ namespace Mission {
 const char *MissionManagerTask::s_name = "MissionManagerTask";
 
 MissionManagerTask::~MissionManagerTask() {
-    UnkManager_8006D6A8::Instance()->fn_8016D89C();
+    MissionManager::Instance()->fn_8016D89C();
 }
 
 void MissionManagerTask::Update(float dt) {
-    UnkManager_8006D6A8::Instance()->fn_8016D974(dt);
+    MissionManager::Instance()->fn_8016D974(dt);
 }
 
 } // namespace Mission
 
-UnkManager_8006D6A8::UnkManager_8006D6A8()
-    : field_0x0(0), field_0x4(-1), m_selected(MISSION_NORMAL) {}
+MissionManager::MissionManager() : field_0x0(0), field_0x4(-1), m_selected(MISSION_NORMAL) {}
 
-UnkManager_8006D6A8::~UnkManager_8006D6A8() {}
+MissionManager::~MissionManager() {}
 
-void UnkManager_8006D6A8::fn_8016E108(Task *parent, int stageIndex) {
+void MissionManager::Initialize(Task *parent, int stageIndex) {
     field_0x4 = stageIndex;
     m_savedSelected = MISSION_NORMAL;
     m_selected = MISSION_NORMAL;
@@ -89,7 +88,7 @@ void UnkManager_8006D6A8::fn_8016E108(Task *parent, int stageIndex) {
     field_0x0 = new Mission::MissionManagerTask(parent);
 }
 
-void UnkManager_8006D6A8::fn_8016E070() {
+void MissionManager::fn_8016E070() {
     for (int i = 0; i < 3; i++) {
         if (field_0x8[i].get() != 0) {
             switch (field_0x8[i]->GetField0x4()) {
@@ -105,7 +104,7 @@ void UnkManager_8006D6A8::fn_8016E070() {
     }
 }
 
-void UnkManager_8006D6A8::fn_8016DFF8() {
+void MissionManager::fn_8016DFF8() {
     for (int i = 0; i < 3; i++) {
         if (field_0x8[i].get() != 0) {
             field_0x8[i].get()->fn_8016B170();
@@ -117,7 +116,7 @@ void UnkManager_8006D6A8::fn_8016DFF8() {
     m_savedSelected = m_selected;
 }
 
-void UnkManager_8006D6A8::fn_8016DF7C() {
+void MissionManager::fn_8016DF7C() {
     for (int i = 0; i < 3; i++) {
         if (field_0x8[i].get() != 0) {
             field_0x8[i].get()->fn_8016B110();
@@ -129,7 +128,7 @@ void UnkManager_8006D6A8::fn_8016DF7C() {
     fn_8016DE3C(m_savedSelected);
 }
 
-void UnkManager_8006D6A8::fn_8016DEF4() {
+void MissionManager::fn_8016DEF4() {
     for (int i = 0; i < 3; i++) {
         if (field_0x8[i].get() != 0) {
             field_0x8[i].get()->fn_8016B0AC();
@@ -142,7 +141,7 @@ void UnkManager_8006D6A8::fn_8016DEF4() {
     fn_8016E070();
 }
 
-void UnkManager_8006D6A8::fn_8016DE3C(UnkMissionType type) {
+void MissionManager::fn_8016DE3C(UnkMissionType type) {
     m_selected = type;
     fn_800749FC(UnkManager_8006F754::Instance(), m_selected);
     if (field_0x28 != 0 && field_0x29 == 0) {
@@ -158,7 +157,7 @@ void UnkManager_8006D6A8::fn_8016DE3C(UnkMissionType type) {
     }
 }
 
-u8 UnkManager_8006D6A8::fn_8016DDC4(UnkMissionType type) {
+u8 MissionManager::fn_8016DDC4(UnkMissionType type) {
     if (lbl_8057D6A0.field_0xA8.field_0x9 != 0) {
         return 0;
     }
@@ -171,7 +170,7 @@ u8 UnkManager_8006D6A8::fn_8016DDC4(UnkMissionType type) {
     return 0;
 }
 
-bool UnkManager_8006D6A8::fn_8016DA34() {
+bool MissionManager::fn_8016DA34() {
     std::vector<boost::shared_ptr<Mission::Mission> > goalMissions;
     goalMissions.clear();
     goalMissions.reserve(3);
@@ -203,7 +202,7 @@ bool UnkManager_8006D6A8::fn_8016DA34() {
     return false;
 }
 
-void UnkManager_8006D6A8::fn_8016D9D8() {
+void MissionManager::fn_8016D9D8() {
     for (int i = 0; i < 3; i++) {
         if (field_0x8[i].get() != 0 && field_0x8[i].get()->field_0xC != 2) {
             return;
@@ -212,7 +211,7 @@ void UnkManager_8006D6A8::fn_8016D9D8() {
     UnkManager_80074470::Instance()->fn_80175EEC(15, false);
 }
 
-void UnkManager_8006D6A8::fn_8016D974(float dt) {
+void MissionManager::fn_8016D974(float dt) {
     for (int i = 0; i < 3; i++) {
         if (field_0x8[i].get() != 0) {
             field_0x8[i].get()->fn_8016B1D0(dt);
@@ -220,7 +219,7 @@ void UnkManager_8006D6A8::fn_8016D974(float dt) {
     }
 }
 
-void UnkManager_8006D6A8::fn_8016D89C() {
+void MissionManager::fn_8016D89C() {
     field_0x4 = -1;
     for (int i = 0; i < 3; i++) {
         field_0x8[i].reset();

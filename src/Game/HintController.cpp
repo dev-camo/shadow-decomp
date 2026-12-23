@@ -7,7 +7,7 @@
 #include "Game/UnkActor_800740E4.h"
 #include "Game/UnkFileManager_800371D8.h"
 #include "Game/UnkGlobal_8057D6A0.h"
-#include "Game/UnkManager_8006D6A8.h"
+#include "Game/MissionManager.h"
 #include "Game/UnkTable_8040E61C.h"
 #include "Game/UnkManager_80109D64.h"
 #include "Game/UnkTaskManager_8001C4F8.h"
@@ -49,7 +49,7 @@ void HintController::UpdateBody(float dt) {
                 fn_801FAF00(UnkManager_80109D64::Instance(), m_entry->messageId, m_entry->branch, 0,
                             0);
             } else {
-                switch (UnkManager_8006D6A8::Instance()->m_selected) {
+                switch (MissionManager::Instance()->m_selected) {
                 case MISSION_NORMAL:
                     fn_801FAF00(UnkManager_80109D64::Instance(), m_entry->messageId, 1, 0, 0);
                     break;

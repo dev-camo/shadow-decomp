@@ -21,7 +21,7 @@
 #include "Game/UnkResource_80012700.h"
 #include "Game/GadgetParticleCtrl.h"
 #include "Game/fn_80177CF8.h"
-#include "Game/UnkManager_8006D6A8.h"
+#include "Game/MissionManager.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/shared_ptr.hpp"
@@ -141,7 +141,7 @@ bool UnkPathControl_80322450::NextRoute() {
 
 void UnkPathControl_80322450::SetRoute(int route, float fraction) {
     boost::shared_ptr<Mission::Mission> mission =
-        fn_800740E4(UnkManager_8006D6A8::Instance(), MISSION_HERO).lock();
+        fn_800740E4(MissionManager::Instance(), MISSION_HERO).lock();
 
     if (mission.get() != 0 && mission->Field0xCEquals(2)) {
         return;
@@ -225,7 +225,7 @@ void Controller::Update(float dt) {
 
         if (pathEnded && !m_pathControl->NextRoute()) {
             boost::shared_ptr<Mission::Mission> mission =
-                fn_800740E4(UnkManager_8006D6A8::Instance(), MISSION_HERO).lock();
+                fn_800740E4(MissionManager::Instance(), MISSION_HERO).lock();
 
             if (mission.get() != 0) {
                 mission->fn_8016B270();
@@ -244,10 +244,10 @@ void Controller::Update(float dt) {
         }
         {
             boost::shared_ptr<Mission::Mission> mission =
-                fn_800740E4(UnkManager_8006D6A8::Instance(), MISSION_HERO).lock();
+                fn_800740E4(MissionManager::Instance(), MISSION_HERO).lock();
 
             if (mission.get() != 0) {
-                mission->fn_8016B224(1, 0);
+                mission->AddCount(1, 0);
             }
             m_state = STATE_DONE;
         }
@@ -321,7 +321,7 @@ void Controller::OnCommand(CharCommand &command) {
     }
     case 2: {
         boost::shared_ptr<Mission::Mission> mission =
-            fn_800740E4(UnkManager_8006D6A8::Instance(), MISSION_HERO).lock();
+            fn_800740E4(MissionManager::Instance(), MISSION_HERO).lock();
 
         if (mission.get() != 0 && mission->Field0xCEquals(2)) {
             return;

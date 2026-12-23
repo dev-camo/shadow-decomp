@@ -50,7 +50,7 @@ class folderTargetWindow {
         /* 0 closed, 1 opening, 2 open, 3 closing (meanings inferred from the motions that
          * fn_800BC0C0 queues at each change). */
         /* 0x00 */ int state;
-        /* Whether the mission's word at 0x8 equals the word at 0x20 of UnkManager_8006D6A8; updated
+        /* Whether the mission's word at 0x8 equals the word at 0x20 of MissionManager; updated
          * only in the states 0 and 2, while the mission exists. */
         /* 0x04 */ bool field_0x4;
         /* Set from the mission's word at 0x4 while its byte at 0x14 is non-zero, cleared when

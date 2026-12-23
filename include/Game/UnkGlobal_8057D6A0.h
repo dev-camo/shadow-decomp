@@ -233,7 +233,7 @@ template <class T> void Fill(T *values, T value, u32 count) {
  * - [0]: the draw callbacks of the in-game display's gauge tasks (the functions at 0x800BCFA4,
  *   0x800BD950 and 0x800BE468 in the USA release) draw only while it is non-zero.
  * - [1]: ResultTask::Update draws its project only while it is set.
- * - [2]: set by UnkManager_8006D6A8 when the active mission slot (or every mission slot) is a
+ * - [2]: set by MissionManager when the active mission slot (or every mission slot) is a
  *   timer mission, and cleared otherwise. */
 struct UnkDisplayFlags_800CBBA8 {
     /* Both clear all three (names inferred). fn_800CBB10 calls Init (USA (GUPE8P) 0x800CBBA8), so

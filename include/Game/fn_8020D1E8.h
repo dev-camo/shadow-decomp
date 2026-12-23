@@ -1,7 +1,7 @@
 #ifndef GAME_FN_8020D1E8_H
 #define GAME_FN_8020D1E8_H
 
-/* Two queries on the missions of UnkManager_8006D6A8 (Game/fn_8020D1E8.cpp; names are
+/* Two queries on the missions of MissionManager (Game/fn_8020D1E8.cpp; their names are
  * placeholders). Each looks a mission up with fn_800740E4 and holds it in a locked shared pointer
  * for the calls it makes. A mission counts only when Mission::fn_8016AF38 returns 3, which an
  * EnemyMission does. */

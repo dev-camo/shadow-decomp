@@ -5,7 +5,7 @@
 #include "Game/Mission.h"
 #include "Game/TGameInfomation.h"
 #include "Game/UnkActor_800740E4.h"
-#include "Game/UnkManager_8006D6A8.h"
+#include "Game/MissionManager.h"
 #include "boost/shared_ptr.hpp"
 #include <cstdio>
 
@@ -76,7 +76,7 @@ static float s_narrowScale = 0.8f;
 static UnkMissionType s_missionTypes[2] = {MISSION_DARK, MISSION_HERO};
 
 /* Matching workaround: both callers fetch the mission's type before calling
- * UnkManager_8006D6A8::Instance.
+ * MissionManager::Instance.
  * An inline lookup in the call gives the same temporary in both. A subscript in the call reads
  * the table after Instance and makes each function one word shorter; a subscript kept in a local
  * changes two words in fn_800BC364 and six in fn_800BC0C0. Revisit if the original table
@@ -140,7 +140,7 @@ void folderTargetWindow::fn_800BC4D0(CProject *project) {
  * most 14 characters. */
 void folderTargetWindow::fn_800BC364(int index) {
     boost::shared_ptr<Mission::Mission> mission =
-        fn_800740E4(UnkManager_8006D6A8::Instance(), GetMissionType(index)).lock();
+        fn_800740E4(MissionManager::Instance(), GetMissionType(index)).lock();
 
     if (mission) {
         char text[16];
@@ -195,7 +195,7 @@ bool folderTargetWindow::fn_800BC0C0() {
     for (int i = 0; i < 2; i++) {
         Window *window = &m_windows[i];
         boost::shared_ptr<Mission::Mission> mission =
-            fn_800740E4(UnkManager_8006D6A8::Instance(), GetMissionType(i)).lock();
+            fn_800740E4(MissionManager::Instance(), GetMissionType(i)).lock();
 
         if (mission) {
             if (mission->GetField0x14()) {
@@ -248,7 +248,7 @@ bool folderTargetWindow::fn_800BC0C0() {
         if (mission) {
             switch (window->state) {
             case 0: {
-                const UnkManager_8006D6A8 *manager = UnkManager_8006D6A8::Instance();
+                const MissionManager *manager = MissionManager::Instance();
                 const UnkMissionType type = mission->m_type;
 
                 if (manager->m_selected == type) {
@@ -268,7 +268,7 @@ bool folderTargetWindow::fn_800BC0C0() {
                 }
                 break;
             case 2: {
-                const UnkManager_8006D6A8 *manager = UnkManager_8006D6A8::Instance();
+                const MissionManager *manager = MissionManager::Instance();
                 const UnkMissionType type = mission->m_type;
 
                 if (manager->m_selected != type) {

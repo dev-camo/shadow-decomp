@@ -5,7 +5,7 @@
 #include "Game/CsdOneShot.h"
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/UnkManager_80074470.h"
-#include "Game/UnkManager_8006D6A8.h"
+#include "Game/MissionManager.h"
 #include "Game/UnkSoundManager_80053164.h"
 #include <cstdio>
 #include <cstring>
@@ -49,11 +49,11 @@ float Mission::fn_8016B228() {
     return 0.0f;
 }
 
-void Mission::fn_8016B224(int value, int which) {}
+void Mission::AddCount(int value, int which) {}
 
-void Mission::fn_8016B220(int value, int which) {}
+void Mission::SetCount(int value, int which) {}
 
-void Mission::fn_8016B21C(int value, int which) {}
+void Mission::SetMaxCount(int value, int which) {}
 
 int Mission::fn_8016B214() {
     return 0;
@@ -103,7 +103,7 @@ void Mission::fn_8016AF4C() {
         return;
     }
 
-    UnkManager_8006D6A8 *manager = UnkManager_8006D6A8::Instance();
+    MissionManager *manager = MissionManager::Instance();
     if (m_type == manager->m_selected) {
         manager->fn_8016DE3C(MISSION_NORMAL);
     }

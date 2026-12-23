@@ -41,7 +41,7 @@ class Controller : public Task {
      *   fn_8016B270 is called on the mission that fn_800740E4 returns for 2 if it exists, and the
      *   state becomes done. When the object's IsFinished returns true, the state becomes finished
      *   (also right after it became done);
-     * - finished: updates the object if the pointer is not null, calls fn_8016B224(1, 0) on that
+     * - finished: updates the object if the pointer is not null, calls AddCount(1, 0) on that
      *   mission if it exists and goes on to done;
      * - done: updates the object if the pointer is not null. */
     virtual void Update(float dt);
