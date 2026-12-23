@@ -194,16 +194,27 @@ UnkRenderManager_800289B0::~UnkRenderManager_800289B0() {
     }
 }
 
-/* NonMatching. After a successful load the original also compares m_entries with itself (USA
- * (GUPE8P) 0x8004875C) and, as the two are equal, skips a memcpy of FILE_ENTRY_COUNT entries from
- * the table onto itself. No copy ever runs, and the source of that check is not recovered, so it is
- * left out; the other instructions are the same. */
 bool UnkRenderManager_800289B0::LoadStageLights(int stage) {
     char path[32];
 
     /* Unchecked: the 32 bytes hold the path for a stage number of up to seven characters. */
     sprintf(path, "stg%04d/stg%04d_light.bin", stage, stage);
-    return LoadLightFile(NULL, path);
+    if (LoadLightFile(NULL, path)) {
+        /* LoadLightFile has filled m_entries itself, so this check (USA (GUPE8P) 0x8004875C, and
+         * 0x46AD74 in the PS2 release (SLUS-21261)) always skips the copy.
+         *
+         * Matching workaround: the local entries stands in for what the original compared, which is
+         * not known. If m_entries is compared with itself, the compiler drops the comparison and
+         * 16 of 32 words differ. An inline function that copies the table to a destination other
+         * than the table itself gives the same object when it is called with the table, but no copy
+         * of one is known. Revisit if the original's statement is found. */
+        UnkLightEntry_80047F34 *entries = m_entries;
+        if (entries != m_entries) {
+            memcpy(entries, m_entries, sizeof(UnkLightEntry_80047F34) * FILE_ENTRY_COUNT);
+        }
+        return true;
+    }
+    return false;
 }
 
 bool UnkRenderManager_800289B0::LoadLightFile(UnkLightEntry_80047F34 *entries, const char *path) {

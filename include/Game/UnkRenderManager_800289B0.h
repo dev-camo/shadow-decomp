@@ -126,6 +126,22 @@ class UnkRenderManager_800289B0 {
         ApplyEntry(m_selectedEntry);
     }
 
+    /* Accessors for a light, an entry and a light's description. index is not checked.
+     * Matching workaround: three inferred inline members (names inferred); no release has a copy.
+     * UnkLightAnim_80048A44's constructor reads the index before it calls Instance() (USA (GUPE8P)
+     * 0x80048C1C, 0x80048C44 and 0x80048CC0), as the compiler does for the argument of an inline
+     * function but not in the plain form, an index of the array itself. Revisit when a release with
+     * copies turns up. */
+    UnkLight_80047D10 *GetLight(int index) {
+        return m_lights[index];
+    }
+    UnkLightEntry_80047F34 *GetEntry(s8 index) {
+        return &m_entries[index];
+    }
+    UnkLightParams_80047848 *GetLightParams(s8 index) {
+        return &field_0x394[index];
+    }
+
     /* 0x000 */ UnkLight_80047D10 *m_lights[LIGHT_COUNT];
     /* 0x020 */ UnkLightEntry_80047F34 m_entries[ENTRY_COUNT];
     /* Not written by any recovered function. UnkLightAnim_80048A44's constructor (USA (GUPE8P)
