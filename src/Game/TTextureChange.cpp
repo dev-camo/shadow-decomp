@@ -96,7 +96,7 @@ void TTextureChange::ApplyEntry(int index) {
     UnkTextureAnimEntry_8004F0A4 *entry = &m_entries[index];
     int frame = CalcFrameIndex(entry);
     if (frame >= 0 && frame != entry->currentFrame) {
-        fn_8045B270(entry->material, entry->textures[frame]);
+        RpMaterialSetTexture(entry->material, entry->textures[frame]);
         entry->currentFrame = frame;
     }
 }

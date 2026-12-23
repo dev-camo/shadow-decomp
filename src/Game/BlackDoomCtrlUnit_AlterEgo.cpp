@@ -61,7 +61,7 @@ BlackDoomCtrlUnit_AlterEgo::BlackDoomCtrlUnit_AlterEgo(BlackDoomVarParam *param)
         RESOURCE_BOSS, m_blackDoomParam->field_0x4->field_0x0));
     m_clump = 0;
     if (source != 0) {
-        m_clump = fn_80457090(source);
+        m_clump = RpClumpClone(source);
     }
     field_0x1C = 0;
     if (m_clump != 0) {
@@ -102,11 +102,11 @@ BlackDoomCtrlUnit_AlterEgo::~BlackDoomCtrlUnit_AlterEgo() {
         field_0x18 = 0;
     }
     if (m_clump != 0) {
-        RpWorld *world = fn_8046256C(m_clump);
+        RpWorld *world = RpClumpGetWorld(m_clump);
         if (world != 0) {
-            fn_804623EC(world, m_clump);
+            RpWorldRemoveClump(world, m_clump);
         }
-        fn_80457468(m_clump);
+        RpClumpDestroy(m_clump);
         m_clump = 0;
     }
 }
@@ -159,7 +159,7 @@ bool BlackDoomCtrlUnit_AlterEgo::Update(float arg) {
             break;
         }
         m_blackDoomParam->m_alterEgos[m_slot].field_0x0 = 3;
-        if (fn_8046256C(m_clump) == 0) {
+        if (RpClumpGetWorld(m_clump) == 0) {
             RpWorld *world = UnkManager_8003A840::Instance()->GetWorld(14);
             SetClumpWorld(world, m_clump);
         }
@@ -390,9 +390,9 @@ bool BlackDoomCtrlUnit_AlterEgo::Update(float arg) {
             arg * m_blackDoomParam->m_params.field_0x70 / m_blackDoomParam->m_params.field_0x6C;
         if (m_fade < 0.0f) {
             m_fade = 0.0f;
-            RpWorld *world = fn_8046256C(m_clump);
+            RpWorld *world = RpClumpGetWorld(m_clump);
             if (world != 0) {
-                fn_804623EC(world, m_clump);
+                RpWorldRemoveClump(world, m_clump);
             }
             m_blackDoomParam->m_alterEgos[m_slot].field_0x0 = 9;
         }

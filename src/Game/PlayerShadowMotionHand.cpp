@@ -73,9 +73,9 @@ struct HandPart {
     }
     void DetachFromWorld() {
         if (m_clump != 0) {
-            RpWorld *world = fn_8046256C(m_clump);
+            RpWorld *world = RpClumpGetWorld(m_clump);
             if (world != 0) {
-                fn_804623EC(world, m_clump);
+                RpWorldRemoveClump(world, m_clump);
             }
         }
     }
@@ -88,9 +88,9 @@ CHECK_SIZEOF(HandPart, 0xC);
 
 void HandPart::Destroy() {
     if (m_clump != 0) {
-        RpWorld *world = fn_8046256C(m_clump);
+        RpWorld *world = RpClumpGetWorld(m_clump);
         if (world != 0) {
-            fn_804623EC(world, m_clump);
+            RpWorldRemoveClump(world, m_clump);
         }
     }
     m_clump = 0;
@@ -392,7 +392,7 @@ void UnkMotionHandImpl_800B0C3C::LoadResources() {
                 m_resources.field_0x8[i].field_0x0, m_resources.field_0x8[i].field_0x4));
         }
         if (m_clumps[i] != 0) {
-            m_clumps[i] = fn_80457090(m_clumps[i]);
+            m_clumps[i] = RpClumpClone(m_clumps[i]);
             if (m_owner->field_0x230 != 0) {
                 fn_80038198(m_clumps[i], m_owner->field_0x230->fn_800AA584());
             }
@@ -428,11 +428,11 @@ void UnkMotionHandImpl_800B0C3C::ReleaseResources() {
         fn_8041B884(m_playWorks[i]);
         m_playWorks[i] = 0;
         if (m_clumps[i] != 0) {
-            RpWorld *world = fn_8046256C(m_clumps[i]);
+            RpWorld *world = RpClumpGetWorld(m_clumps[i]);
             if (world != 0) {
-                fn_804623EC(world, m_clumps[i]);
+                RpWorldRemoveClump(world, m_clumps[i]);
             }
-            fn_80457468(m_clumps[i]);
+            RpClumpDestroy(m_clumps[i]);
             m_clumps[i] = 0;
         }
     }

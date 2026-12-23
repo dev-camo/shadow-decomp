@@ -75,23 +75,23 @@ static UnkLightEntry_80047F34 s_lastEntry = {
     {1.0f, 1.0f, 1.0f, 1.0f}, {0.0f, 0.0f, 0.0f, 0.0f}, {0.0f, 0.0f, 1.0f}, {0, 0}};
 
 /* The RenderWare light type of each UnkLightType_80047D10, sign-extended when it is passed on:
- * fn_8045AD34 keeps only the low byte. */
+ * RpLightCreate keeps only the low byte. */
 static s8 s_rwLightTypes[UNK_LIGHT_TYPE_COUNT] = {
     rpLIGHTAMBIENT, rpLIGHTDIRECTIONAL, static_cast<s8>(rpLIGHTPOINT), static_cast<s8>(rpLIGHTSPOT),
     static_cast<s8>(rpLIGHTSPOTSOFT)};
 
 inline void UnkLight_80047D10::Destroy() {
     if (m_light != NULL) {
-        RpWorld *world = fn_804626EC(m_light);
+        RpWorld *world = RpLightGetWorld(m_light);
         RwFrame *frame = RpLightGetFrame(m_light);
         if (world != NULL) {
-            fn_80462618(world, m_light);
+            RpWorldRemoveLight(world, m_light);
         }
         if (frame != NULL) {
             _rwObjectHasFrameSetFrame(m_light, NULL);
             RwFrameDestroy(frame);
         }
-        fn_8045ACD4(m_light);
+        RpLightDestroy(m_light);
     }
     m_type = -1;
 }
@@ -147,7 +147,7 @@ inline bool UnkLight_80047D10::SetRadius(f32 radius) {
         return false;
     }
     m_radius = radius;
-    fn_8045A784(m_light, m_radius);
+    RpLightSetRadius(m_light, m_radius);
     return true;
 }
 
@@ -157,7 +157,7 @@ inline bool UnkLight_80047D10::SetConeAngle(f32 angle) {
     }
     if (m_type == UNK_LIGHT_SPOT || m_type == UNK_LIGHT_SOFT_SPOT) {
         m_coneAngle = angle;
-        fn_8045AA44(m_light, m_coneAngle);
+        RpLightSetConeAngle(m_light, m_coneAngle);
         return true;
     }
     return false;
@@ -165,20 +165,20 @@ inline bool UnkLight_80047D10::SetConeAngle(f32 angle) {
 
 inline void UnkLight_80047D10::RemoveFromWorld() {
     if (m_light != NULL) {
-        RpWorld *world = fn_804626EC(m_light);
+        RpWorld *world = RpLightGetWorld(m_light);
         if (world != NULL) {
-            fn_80462618(world, m_light);
+            RpWorldRemoveLight(world, m_light);
         }
     }
 }
 
 inline void UnkLight_80047D10::AddToWorld(RpWorld *world) {
     if (m_light != NULL) {
-        RpWorld *oldWorld = fn_804626EC(m_light);
+        RpWorld *oldWorld = RpLightGetWorld(m_light);
         if (oldWorld != NULL) {
-            fn_80462618(oldWorld, m_light);
+            RpWorldRemoveLight(oldWorld, m_light);
         }
-        fn_80462578(world, m_light);
+        RpWorldAddLight(world, m_light);
         m_world = world;
     }
 }
@@ -188,12 +188,12 @@ UnkRenderManager_800289B0::UnkRenderManager_800289B0() {
 
     box.inf.x = box.inf.y = box.inf.z = -10000000.0f;
     box.sup.x = box.sup.y = box.sup.z = 10000000.0f;
-    m_world = fn_80460138(&box);
+    m_world = RpWorldCreate(&box);
 }
 
 UnkRenderManager_800289B0::~UnkRenderManager_800289B0() {
     if (m_world != NULL) {
-        fn_8045FFA0(m_world);
+        RpWorldDestroy(m_world);
     }
 }
 
@@ -418,7 +418,7 @@ RpLight *UnkLight_80047D10::Create(s8 type) {
     if (m_light != NULL) {
         Destroy();
     }
-    m_light = fn_8045AD34(s_rwLightTypes[type]);
+    m_light = RpLightCreate(s_rwLightTypes[type]);
     if (m_light != NULL) {
         if (type != UNK_LIGHT_AMBIENT) {
             RwFrame *frame = RwFrameCreate();
@@ -440,7 +440,7 @@ RpLight *UnkLight_80047D10::Create(UnkLightParams_80047848 *params) {
     if (m_light != NULL) {
         Destroy();
     }
-    m_light = fn_8045AD34(s_rwLightTypes[params->type]);
+    m_light = RpLightCreate(s_rwLightTypes[params->type]);
     if (m_light != NULL) {
         if (params->type != UNK_LIGHT_AMBIENT) {
             RwFrame *frame = RwFrameCreate();
@@ -467,7 +467,7 @@ bool UnkLight_80047D10::SetColor(RwRGBAReal *color) {
     if (m_light != NULL) {
         RwRGBAReal *lightColor = &m_color;
         *lightColor = *color;
-        fn_8045A7C4(m_light, lightColor);
+        RpLightSetColor(m_light, lightColor);
     } else {
         return false;
     }

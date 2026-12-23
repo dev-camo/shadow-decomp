@@ -284,7 +284,7 @@ void HintRing::SetHintRing::OnDraw(RednerDrawArgs &args) {
             fn_800E9C64(frame, rwCOMBINEPOSTCONCAT, angles.x);
             fn_800E9CEC(frame, rwCOMBINEPOSTCONCAT, angles.y);
             RwFrameTranslate(frame, &sphere.center, rwCOMBINEPOSTCONCAT);
-            fn_80456BC4(m_clump);
+            RpClumpRender(m_clump);
         }
     }
 }

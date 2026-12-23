@@ -471,13 +471,13 @@ void Ring::OnDraw(RednerDrawArgs &args) {
 
                     fn_800E9CEC(frame, rwCOMBINEREPLACE, m_rings[i].m_rotation.y);
                     RwFrameTranslate(frame, &sphere.center, rwCOMBINEPOSTCONCAT);
-                    fn_80456BC4(m_rings[i].m_ghostClump);
+                    RpClumpRender(m_rings[i].m_ghostClump);
                 } else {
                     RwFrame *frame = static_cast<RwFrame *>(m_rings[i].m_clump->object.parent);
 
                     fn_800E9CEC(frame, rwCOMBINEREPLACE, m_rings[i].m_rotation.y);
                     RwFrameTranslate(frame, &sphere.center, rwCOMBINEPOSTCONCAT);
-                    fn_80456BC4(m_rings[i].m_clump);
+                    RpClumpRender(m_rings[i].m_clump);
                 }
             }
         }

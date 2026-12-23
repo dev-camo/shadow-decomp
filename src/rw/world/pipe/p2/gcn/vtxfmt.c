@@ -3,20 +3,20 @@
 #include "rw/rpworld.h"
 #include <dolphin/gx.h>
 
-static RpGameCubeVertexFormat lbl_805E1688; /* the default vertex format */
+static RpGameCubeVertexFormat _RpDlVtxFmtDefault; /* the default vertex format */
 
 /* declared in reverse address order (the compiler places them in .sbss last first) */
-static RwModuleInfo lbl_805F1528; /* the vertex format module (inferred) */
-RwInt32 lbl_805F1524;             /* world plugin offset of the vertex format */
-RwInt32 lbl_805F1520;             /* geometry plugin offset of the vertex format */
+static RwModuleInfo _RpVtxFmtModule; /* the vertex format module */
+RwInt32 _rpDlWorldVtxFmtOffset;      /* world plugin offset of the vertex format */
+RwInt32 _rpDlGeomVtxFmtOffset;       /* geometry plugin offset of the vertex format */
 
 /* Sets the GX vertex descriptors, formats and arrays of a mesh's instanced data */
-void fn_80462C30(RpGameCubeVertexFormat *fmt, RpGameCubeRenderMesh *pipeData) {
+void _rwDlVtxFmtSetup(RpGameCubeVertexFormat *fmt, RpGameCubeRenderMesh *pipeData) {
     RwUInt32 count = 0;
     RpGameCubeInstanceData *vbHeader;
 
     if (fmt == NULL) {
-        fmt = &lbl_805E1688;
+        fmt = &_RpDlVtxFmtDefault;
     }
     vbHeader = (RpGameCubeInstanceData *)(pipeData->repEntry + 1);
     GXClearVtxDesc();
@@ -65,83 +65,86 @@ void fn_80462C30(RpGameCubeVertexFormat *fmt, RpGameCubeRenderMesh *pipeData) {
     }
 }
 
-RpGameCubeVertexFormat *fn_80462E1C(void) {
-    return &lbl_805E1688;
+RpGameCubeVertexFormat *_rpGameCubeVtxFmtGetDefault(void) {
+    return &_RpDlVtxFmtDefault;
 }
 
 /* geometry and world plugin constructor and destructor of the vertex format */
-static void *fn_80462E28(void *object, RwInt32 offsetInObject, RwInt32 size) {
+static void *_rxDlVertexFmtConst(void *object, RwInt32 offsetInObject, RwInt32 size) {
     *RWPLUGINOFFSET(RpGameCubeVertexFormat *, object, offsetInObject) = NULL;
     return object;
 }
 
-static void *fn_80462E34(void *object, RwInt32 offsetInObject, RwInt32 size) {
+static void *_rxDlVertexFmtDest(void *object, RwInt32 offsetInObject, RwInt32 size) {
     RpGameCubeVertexFormat **vtxFmt =
         RWPLUGINOFFSET(RpGameCubeVertexFormat *, object, offsetInObject);
 
     if (*vtxFmt != NULL) {
-        fn_804630C0(*vtxFmt);
+        RpGameCubeVtxFmtDestroy(*vtxFmt);
     }
     return object;
 }
 
 /* engine plugin constructor: the default vertex format */
-static void *fn_80462E70(void *object, RwInt32 offset, RwInt32 size) {
-    if (++lbl_805F1528.numInstances == 1) {
-        fn_80462FAC(&lbl_805E1688);
+static void *_rpDlVtxFmtOpen(void *object, RwInt32 offset, RwInt32 size) {
+    if (++_RpVtxFmtModule.numInstances == 1) {
+        RpGameCubeVtxFmtInit(&_RpDlVtxFmtDefault);
     }
     return object;
 }
 
 /* engine plugin destructor */
-static void *fn_80462EC0(void *object, RwInt32 offset, RwInt32 size) {
-    lbl_805F1528.numInstances--;
+static void *_rpDlVtxFmtClose(void *object, RwInt32 offset, RwInt32 size) {
+    _RpVtxFmtModule.numInstances--;
     return object;
 }
 
 /* Attaches the vertex format plugin: TRUE on success */
-RwBool fn_80462ED4(void) {
+RwBool _rpDlVtxFmtPluginAttach(void) {
     RwInt32 rpDlEngineVtxFmtOffset =
-        RwEngineRegisterPlugin(0, rwID_VERTEXFMTPLUGIN, fn_80462E70, fn_80462EC0);
+        RwEngineRegisterPlugin(0, rwID_VERTEXFMTPLUGIN, _rpDlVtxFmtOpen, _rpDlVtxFmtClose);
 
     if (rpDlEngineVtxFmtOffset < 0) {
         return FALSE;
     }
-    lbl_805F1520 = fn_8045994C(sizeof(RpGameCubeVertexFormat *), rwID_VERTEXFMTPLUGIN, fn_80462E28,
-                               fn_80462E34, NULL);
-    if (lbl_805F1520 < 0) {
+    _rpDlGeomVtxFmtOffset =
+        RpGeometryRegisterPlugin(sizeof(RpGameCubeVertexFormat *), rwID_VERTEXFMTPLUGIN,
+                                 _rxDlVertexFmtConst, _rxDlVertexFmtDest, NULL);
+    if (_rpDlGeomVtxFmtOffset < 0) {
         return FALSE;
     }
-    lbl_805F1524 = fn_80460790(sizeof(RpGameCubeVertexFormat *), rwID_VERTEXFMTPLUGIN, fn_80462E28,
-                               fn_80462E34, NULL);
-    if (lbl_805F1524 < 0) {
+    _rpDlWorldVtxFmtOffset =
+        RpWorldRegisterPlugin(sizeof(RpGameCubeVertexFormat *), rwID_VERTEXFMTPLUGIN,
+                              _rxDlVertexFmtConst, _rxDlVertexFmtDest, NULL);
+    if (_rpDlWorldVtxFmtOffset < 0) {
         return FALSE;
     }
     return TRUE;
 }
 
-void fn_80462F7C(RpGameCubeVertexFormat *fmt, RpGameCubeCompType type, RwUInt8 frac) {
+void RpGameCubeVtxFmtSetPosition(RpGameCubeVertexFormat *fmt, RpGameCubeCompType type,
+                                 RwUInt8 frac) {
     fmt->posType = type;
     fmt->posFrac = frac;
 }
 
-void fn_80462F88(RpGameCubeVertexFormat *fmt, RpGameCubeCompType type, RwBool nbt) {
+void RpGameCubeVtxFmtSetNormal(RpGameCubeVertexFormat *fmt, RpGameCubeCompType type, RwBool nbt) {
     fmt->normalType = type;
     fmt->normalNbt = nbt;
 }
 
-void fn_80462F94(RpGameCubeVertexFormat *fmt, RwTextureCoordinateIndex index,
-                 RpGameCubeCompType type, RwUInt8 frac) {
+void RpGameCubeVtxFmtSetTexCoord(RpGameCubeVertexFormat *fmt, RwTextureCoordinateIndex index,
+                                 RpGameCubeCompType type, RwUInt8 frac) {
     fmt->texCoordType[index - 1] = type;
     fmt->texCoordFrac[index - 1] = frac;
 }
 
-void fn_80462FA4(RpGameCubeVertexFormat *fmt, RpGameCubeColorCompType type) {
+void RpGameCubeVtxFmtSetPreLight(RpGameCubeVertexFormat *fmt, RpGameCubeColorCompType type) {
     fmt->colorType = type;
 }
 
 /* Initialises a vertex format: floats, RGBA8 colors */
-void fn_80462FAC(RpGameCubeVertexFormat *fmt) {
+void RpGameCubeVtxFmtInit(RpGameCubeVertexFormat *fmt) {
     RwInt32 i;
 
     fmt->posType = GX_F32;
@@ -159,16 +162,16 @@ void fn_80462FAC(RpGameCubeVertexFormat *fmt) {
     fmt->refCount = 1;
 }
 
-RpGameCubeVertexFormat *fn_8046301C(void) {
+RpGameCubeVertexFormat *RpGameCubeVtxFmtCreate(void) {
     RpGameCubeVertexFormat *fmt =
         RwMalloc(sizeof(RpGameCubeVertexFormat), rwMEMHINTDUR_EVENT | rwID_WORLDPIPEMODULE);
 
-    fn_80462FAC(fmt);
+    RpGameCubeVtxFmtInit(fmt);
     return fmt;
 }
 
 /* Releases a vertex format: frees it with the last reference */
-void fn_804630C0(RpGameCubeVertexFormat *fmt) {
+void RpGameCubeVtxFmtDestroy(RpGameCubeVertexFormat *fmt) {
     if (fmt->refCount == 1) {
         RwFree(fmt);
     } else {
@@ -176,11 +179,11 @@ void fn_804630C0(RpGameCubeVertexFormat *fmt) {
     }
 }
 
-void fn_80463104(RpGeometry *geometry, RpGameCubeVertexFormat *fmt) {
+void RpGameCubeGeometrySetVtxFmt(RpGeometry *geometry, RpGameCubeVertexFormat *fmt) {
     RpGameCubeVertexFormat **vtxFmt = &GAMECUBEVERTEXFORMAT(geometry);
 
     if (*vtxFmt != NULL) {
-        fn_804630C0(*vtxFmt);
+        RpGameCubeVtxFmtDestroy(*vtxFmt);
     }
     *vtxFmt = fmt;
     (*vtxFmt)->refCount++;

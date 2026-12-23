@@ -66,9 +66,9 @@ EffectObjectPJS::EffectObjectPJS(System::UnkEffectElementData4 *definition,
 
 EffectObjectPJS::~EffectObjectPJS() {
     if (m_clump != 0 && m_inWorld != 0) {
-        RpWorld *world = fn_8046256C(m_clump);
+        RpWorld *world = RpClumpGetWorld(m_clump);
         if (world != 0) {
-            fn_804623EC(world, m_clump);
+            RpWorldRemoveClump(world, m_clump);
         }
     }
     if (field_0x128 != 0) {

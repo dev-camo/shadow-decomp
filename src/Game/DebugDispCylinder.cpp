@@ -36,7 +36,7 @@ void DebugDispCylinder::Render(const Vector3 &center, float halfLength, float ra
 
     RwRGBA rgba = ToRwRGBA(color);
     fn_80037B84(clump, &rgba);
-    fn_80456BC4(clump);
+    RpClumpRender(clump);
 }
 
 } // namespace System

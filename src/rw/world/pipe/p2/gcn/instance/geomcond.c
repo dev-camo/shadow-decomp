@@ -61,9 +61,9 @@ static inline RwBool TypeCheckEqual(rwDataType type, void *a, void *b) {
 
 /* Remaps mesh indices into a stream's distinct values: an index is replaced by the earlier vertex it
  * duplicates, less the duplicates before that vertex.
- * The compiler expanded this function in fn_80465CDC. A debug build of another GameCube game with
- * this version of the library has it as a function of its own, with this name, these parameters
- * and these variables. */
+ * The compiler expanded this function in IndexDataCreateRemapped. A debug build of another GameCube
+ * game with this version of the library has it as a function of its own, with this name, these
+ * parameters and these variables. */
 static inline void IndicesRemap(RxVertexIndex *dstIndexList, RxVertexIndex *srcIndexList,
                                 RwInt32 *map, RwUInt32 numIndices) {
     RwUInt32 i;
@@ -86,8 +86,9 @@ static inline void IndicesRemap(RxVertexIndex *dstIndexList, RxVertexIndex *srcI
 }
 
 /* Remaps a mesh's indices into each stream's distinct values */
-rwGCNIndexDataRemapped *fn_80465CDC(RpGameCubeStreamRemap *remaps, rwGCNIndexData *indices,
-                                    RwUInt32 numStreams, RwUInt32 numIndices) {
+rwGCNIndexDataRemapped *IndexDataCreateRemapped(RpGameCubeStreamRemap *remaps,
+                                                rwGCNIndexData *indices, RwUInt32 numStreams,
+                                                RwUInt32 numIndices) {
     RwUInt32 indicesSize = numIndices * sizeof(RxVertexIndex);
     RwUInt32 headerSize = numStreams * sizeof(rwGCNIndexDataRemapped);
     rwGCNIndexDataRemapped *remapped =
@@ -112,8 +113,9 @@ rwGCNIndexDataRemapped *fn_80465CDC(RpGameCubeStreamRemap *remaps, rwGCNIndexDat
 }
 
 /* Builds each stream's distinct values, in vertex order */
-RpGameCubeBuiltStream *fn_80465ED4(RpGameCubeStreamRemap *remaps, RpGameCubeStreamSource *streams,
-                                   RwUInt32 numStreams, RwUInt32 numVertices) {
+RpGameCubeBuiltStream *VertexDataCreateRemapped(RpGameCubeStreamRemap *remaps,
+                                                RpGameCubeStreamSource *streams,
+                                                RwUInt32 numStreams, RwUInt32 numVertices) {
     size_t headerSize = numStreams * sizeof(RpGameCubeBuiltStream);
     RwUInt32 size = headerSize;
     RpGameCubeBuiltStream *built;
@@ -156,8 +158,8 @@ RpGameCubeBuiltStream *fn_80465ED4(RpGameCubeStreamRemap *remaps, RpGameCubeStre
 /* Finds the duplicate values of each stream: a vertex duplicates an earlier one when the stream
  * and each stream it depends on have equal values there. Each stream's remap gives the earlier
  * vertex, or -1 for a distinct value. */
-RpGameCubeStreamRemap *fn_80466194(RpGameCubeStreamSource *streams, RwUInt32 numStreams,
-                                   RwUInt32 numVertices) {
+RpGameCubeStreamRemap *VertexDataCreateMaps(RpGameCubeStreamSource *streams, RwUInt32 numStreams,
+                                            RwUInt32 numVertices) {
     RwUInt32 numEntries = numStreams * numVertices;
     size_t headerSize = numStreams * sizeof(RpGameCubeStreamRemap);
     RpGameCubeStreamRemap *remaps = RwMalloc(headerSize + numEntries * sizeof(RwInt32),
@@ -210,8 +212,8 @@ RpGameCubeStreamRemap *fn_80466194(RpGameCubeStreamSource *streams, RwUInt32 num
                 dependent = streams[i].dependencies[0];
                 /* (sic) The size is read before the list end is tested, so it reads
                  * streams[-1] at the end of the list (unused then). Computing it inside the loop makes
-                 * fn_80466194 0x94 bytes shorter than the original (0x714 against 0x7A8), so the
-                 * original order is kept. */
+                 * VertexDataCreateMaps 0x94 bytes shorter than the original (0x714 against 0x7A8),
+                 * so the original order is kept. */
                 dependentSize = TypeGetSize(streams[dependent].type);
                 while (dependent >= 0) {
                     RpGameCubeStreamSource *dependentStream = &streams[dependent];

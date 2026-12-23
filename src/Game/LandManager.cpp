@@ -163,7 +163,7 @@ UnkManager_8003A840::UnkManager_8003A840()
 UnkManager_8003A840::~UnkManager_8003A840() {
     for (int i = 0; i < 15; i++) {
         if (s_worldTable[i].world != NULL) {
-            fn_8045FFA0(s_worldTable[i].world);
+            RpWorldDestroy(s_worldTable[i].world);
             s_worldTable[i].world = NULL;
         }
     }
@@ -220,23 +220,23 @@ void UnkManager_8003A840::Render(RwCamera *camera, int index) {
             world = part->world;
         }
         if (part->m_state == 5 && world != NULL && blocks->fn_8003AA30(part->m_block, 1)) {
-            fn_80462130(world, camera);
+            RpWorldAddCamera(world, camera);
             RwCameraBeginUpdate(camera);
             SetRenderState(s_worldTable[index].renderFlags, world);
-            fn_8045FF5C(world);
+            RpWorldRender(world);
             RwCameraEndUpdate(camera);
-            fn_80462184(world, camera);
+            RpWorldRemoveCamera(world, camera);
         }
     }
     if (!m_showCollision) {
         RpWorld *world = GetWorld(index);
         if (world != NULL && world->numClumpsInWorld > 0) {
-            fn_80462130(world, camera);
+            RpWorldAddCamera(world, camera);
             RwCameraBeginUpdate(camera);
             SetRenderState(s_worldTable[index].renderFlags, world);
-            fn_8045FF5C(world);
+            RpWorldRender(world);
             RwCameraEndUpdate(camera);
-            fn_80462184(world, camera);
+            RpWorldRemoveCamera(world, camera);
         }
     }
 }
@@ -321,7 +321,7 @@ void UnkManager_8003A840::CreateWorlds() {
         RwBBox box;
         box.inf.x = box.inf.y = box.inf.z = -1e7f;
         box.sup.x = box.sup.y = box.sup.z = 1e7f;
-        s_worldTable[i].world = fn_80460138(&box);
+        s_worldTable[i].world = RpWorldCreate(&box);
     }
 }
 

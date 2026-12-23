@@ -8,14 +8,15 @@ RwBool fn_80451D60(RwUInt32 flags) {
     SkinGlobals *globals = &lbl_8056D708;
 
     if (flags & SKINPIPELINEOPENGENERIC) {
-        globals->pipelines[SKINPIPELINEGENERIC] = fn_8046335C(
+        globals->pipelines[SKINPIPELINEGENERIC] = _rpDlAtomicPipelineCreate(
             rpID_SKINPLUGIN, SKINPIPELINEGENERIC, (RpGameCubeInstanceCallBack)fn_8044D924,
-            (RpGameCubeInstanceCallBack)fn_8044DA3C, fn_80463428,
+            (RpGameCubeInstanceCallBack)fn_8044DA3C, _rxGCAtomicDefaultLightingCallback,
             (RpGameCubeRenderCallBack)fn_8044DE74);
     }
     if (flags & SKINPIPELINEOPENMATFX) {
-        globals->pipelines[SKINPIPELINEMATFX] = fn_8046335C(
-            rpID_SKINPLUGIN, SKINPIPELINEMATFX, fn_80451A6C, fn_80451B20, fn_80463428, fn_80451BCC);
+        globals->pipelines[SKINPIPELINEMATFX] =
+            _rpDlAtomicPipelineCreate(rpID_SKINPLUGIN, SKINPIPELINEMATFX, fn_80451A6C, fn_80451B20,
+                                      _rxGCAtomicDefaultLightingCallback, fn_80451BCC);
     }
     return TRUE;
 }
@@ -52,7 +53,7 @@ RpAtomic *fn_80451E6C(RpAtomic *atomic, RwInt32 type) {
         break;
     case SKINPIPELINEAUTO:
     default:
-        if (fn_80458C90(rpID_MATFXPLUGIN) > 0 && fn_804A2064(atomic)) {
+        if (RpAtomicGetPluginOffset(rpID_MATFXPLUGIN) > 0 && fn_804A2064(atomic)) {
             skin->pipelineType = SKINPIPELINEMATFX;
             pipeline = SKINPIPELINEMATFX;
         } else {

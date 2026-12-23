@@ -39,7 +39,7 @@ static const RwRGBA s_charsetBackground = {64, 64, 64, 0};
  * skinning, the game's own plugin (fn_80037E0C), material effects, UV animation, delta morphing,
  * user data and particle tanks. Returns FALSE at the first that fails (name inferred). */
 static RwBool AttachRenderWarePlugins(void) {
-    if (!fn_8046080C()) {
+    if (!RpWorldPluginAttach()) {
         return FALSE;
     }
     if (!fn_80441028()) {

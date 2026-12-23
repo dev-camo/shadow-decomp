@@ -585,7 +585,7 @@ RpWorld *fn_80442AA4(RpWorld *world, RpIntersection *intersection,
         fn_80441BF8(world, intersection, callback, data);
         return world;
     case rpINTERSECTATOMIC: {
-        RwSphere sphere = *fn_804566D0(intersection->t.object);
+        RwSphere sphere = *RpAtomicGetWorldBoundingSphere(intersection->t.object);
 
         fn_80442210(world, &sphere, intersection, callback, data);
         return world;

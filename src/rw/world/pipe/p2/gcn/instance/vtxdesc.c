@@ -12,7 +12,7 @@ static inline void SetField(RwUInt32 *word, RwUInt32 mask, RwUInt32 value) {
 
 /* Clears a builder: the VAT A and B words start with the GX byte dequantization and vertex cache
  * enhancement bits set */
-void fn_8046FC1C(RpGameCubeVertexDescBuilder *builder) {
+void _rwVertexDescriptorInit(RpGameCubeVertexDescBuilder *builder) {
     builder->vertexFormat = 0;
     builder->vat[0] = 0x40000000;
     builder->vat[1] = 0x80000000;
@@ -23,14 +23,14 @@ void fn_8046FC1C(RpGameCubeVertexDescBuilder *builder) {
 }
 
 /* Sets the GX vertex format the builder is for */
-void fn_8046FC48(RpGameCubeVertexDescBuilder *builder, RwInt32 vertexFormat) {
+void _rwGCNVertexDescSetVAT(RpGameCubeVertexDescBuilder *builder, RwInt32 vertexFormat) {
     builder->vertexFormat = vertexFormat;
 }
 
 /* Sets an attribute's component count, type and fraction in the VAT words. The original's
  * masks clear texture coordinate set 4's count bit with set 3 and leave it out of set 4 (sic). */
-void fn_8046FC50(RpGameCubeVertexDescBuilder *builder, RwInt32 attribute, RwInt32 count,
-                 RwInt32 type, RwUInt8 frac) {
+void _rwGCNVertexDescSetElementAttr(RpGameCubeVertexDescBuilder *builder, RwInt32 attribute,
+                                    RwInt32 count, RwInt32 type, RwUInt8 frac) {
     switch (attribute) {
     case GX_VA_POS:
         SetField(&builder->vat[0], 0x1FF, count | (type << 1) | (frac << 4));
@@ -100,7 +100,8 @@ void fn_8046FC50(RpGameCubeVertexDescBuilder *builder, RwInt32 attribute, RwInt3
     } while (0)
 
 /* Sets how an attribute is sent (the VCD mode) and updates the XF attribute counts */
-void fn_8046FF34(RpGameCubeVertexDescBuilder *builder, RwInt32 attribute, RwInt32 mode) {
+void _rwGCNVertexDescSetElementDesc(RpGameCubeVertexDescBuilder *builder, RwInt32 attribute,
+                                    RwInt32 mode) {
     switch (attribute) {
     case GX_VA_PNMTXIDX:
         SetField(&builder->vcd[0], 1, mode);
@@ -198,6 +199,7 @@ void fn_8046FF34(RpGameCubeVertexDescBuilder *builder, RwInt32 attribute, RwInt3
 
 /* Sets the number of attributes, which is the number of vertex descriptors of the instanced
  * data */
-void fn_8047046C(RpGameCubeVertexDescBuilder *builder, RwUInt8 numAttributes) {
+void _rwGCNVertexDescSetNumIndexedAttr(RpGameCubeVertexDescBuilder *builder,
+                                       RwUInt8 numAttributes) {
     builder->numAttributes = numAttributes;
 }

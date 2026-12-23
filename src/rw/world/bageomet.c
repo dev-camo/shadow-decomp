@@ -35,25 +35,25 @@ typedef union StreamTriangle {
 } StreamTriangle;
 CHECK_SIZEOF(StreamTriangle, 0x8);
 
-static RwPluginRegistry lbl_8056D810 = {sizeof(RpGeometry), sizeof(RpGeometry), 0, 0, NULL, NULL};
+static RwPluginRegistry geometryTKList = {sizeof(RpGeometry), sizeof(RpGeometry), 0, 0, NULL, NULL};
 
-static RwModuleInfo lbl_805F14D0;
+static RwModuleInfo geometryModule;
 
 /* engine plugin constructor */
-void *fn_80458CF8(void *instance, RwInt32 offset, RwInt32 size) {
-    lbl_805F14D0.globalsOffset = offset;
-    lbl_805F14D0.numInstances++;
+void *_rpGeometryOpen(void *instance, RwInt32 offset, RwInt32 size) {
+    geometryModule.globalsOffset = offset;
+    geometryModule.numInstances++;
     return instance;
 }
 
 /* engine plugin destructor */
-void *fn_80458D10(void *instance, RwInt32 offset, RwInt32 size) {
-    lbl_805F14D0.numInstances--;
+void *_rpGeometryClose(void *instance, RwInt32 offset, RwInt32 size) {
+    geometryModule.numInstances--;
     return instance;
 }
 
-RpGeometry *fn_80458D24(RwReal radius) {
-    RpGeometry *geometry = fn_80459464(0, 0, 0);
+RpGeometry *RpGeometryCreateSpace(RwReal radius) {
+    RpGeometry *geometry = RpGeometryCreate(0, 0, 0);
 
     if (geometry != NULL) {
         RpMorphTarget *morphTarget = geometry->morphTarget;
@@ -64,8 +64,8 @@ RpGeometry *fn_80458D24(RwReal radius) {
         morphTarget->boundingSphere.radius = radius;
     }
     /* as in the original, a NULL geometry (creation failed) is passed on to these two calls */
-    if (fn_804591C4(geometry) == NULL) {
-        fn_8045985C(geometry);
+    if (RpGeometryUnlock(geometry) == NULL) {
+        RpGeometryDestroy(geometry);
         return NULL;
     }
     return geometry;
@@ -73,7 +73,7 @@ RpGeometry *fn_80458D24(RwReal radius) {
 
 /* Adds morph targets to a geometry: each target's vertex arrays follow all the targets in one
  * block, so the block grows and the old arrays move up past the new targets */
-RwInt32 fn_80458DB0(RpGeometry *geometry, RwInt32 numMorphTargets) {
+RwInt32 RpGeometryAddMorphTargets(RpGeometry *geometry, RwInt32 numMorphTargets) {
     RwUInt32 targetSize;
     RwUInt32 size;
     RpMorphTarget *morphTargets;
@@ -149,13 +149,14 @@ RwInt32 fn_80458DB0(RpGeometry *geometry, RwInt32 numMorphTargets) {
 
 /* Sets the material of a triangle, adding it to the geometry's material list; no material is
  * 0xFFFF */
-RpGeometry *fn_8045905C(RpGeometry *geometry, RpTriangle *triangle, RpMaterial *material) {
+RpGeometry *RpGeometryTriangleSetMaterial(RpGeometry *geometry, RpTriangle *triangle,
+                                          RpMaterial *material) {
     RwInt32 index;
 
     if (material != NULL) {
-        index = fn_8045B8EC(&geometry->matList, material);
+        index = _rpMaterialListFindMaterialIndex(&geometry->matList, material);
         if (index < 0) {
-            index = fn_8045B7AC(&geometry->matList, material);
+            index = _rpMaterialListAppendMaterial(&geometry->matList, material);
             if (index < 0) {
                 return NULL;
             }
@@ -168,7 +169,8 @@ RpGeometry *fn_8045905C(RpGeometry *geometry, RpTriangle *triangle, RpMaterial *
 }
 
 /* Calls a function for each material of a geometry until it returns NULL */
-RpGeometry *fn_804590E8(RpGeometry *geometry, RpMaterialCallBack callBack, void *data) {
+RpGeometry *RpGeometryForAllMaterials(RpGeometry *geometry, RpMaterialCallBack callBack,
+                                      void *data) {
     RwInt32 numMaterials = geometry->matList.numMaterials;
     RwInt32 i;
 
@@ -181,10 +183,10 @@ RpGeometry *fn_804590E8(RpGeometry *geometry, RpMaterialCallBack callBack, void 
 }
 
 /* Locks parts of a geometry for editing; locking the triangles drops the mesh */
-RpGeometry *fn_8045916C(RpGeometry *geometry, RwInt32 lockMode) {
+RpGeometry *RpGeometryLock(RpGeometry *geometry, RwInt32 lockMode) {
     geometry->lockedSinceLastInst |= lockMode;
     if ((lockMode & rpGEOMETRYLOCKPOLYGONS) && geometry->mesh != NULL) {
-        fn_8045C2D4(geometry->mesh);
+        _rpMeshDestroy(geometry->mesh);
         geometry->mesh = NULL;
     }
     return geometry;
@@ -192,7 +194,7 @@ RpGeometry *fn_8045916C(RpGeometry *geometry, RwInt32 lockMode) {
 
 /* Unlocks a geometry: rebuilds its mesh when it has none, ordering the triangles by material and
  * the indices of their textures, rasters and pipelines */
-RpGeometry *fn_804591C4(RpGeometry *geometry) {
+RpGeometry *RpGeometryUnlock(RpGeometry *geometry) {
     RwTexture **textures;
     RwRaster **rasters;
     RxPipeline **pipelines;
@@ -213,7 +215,7 @@ RpGeometry *fn_804591C4(RpGeometry *geometry) {
     RwRaster *raster;
 
     if (geometry->mesh == NULL) {
-        buildMesh = fn_8045C144(geometry->numTriangles);
+        buildMesh = _rpBuildMeshCreate(geometry->numTriangles);
         if (buildMesh != NULL) {
 
             if (geometry->matList.numMaterials > 0) {
@@ -225,7 +227,7 @@ RpGeometry *fn_804591C4(RpGeometry *geometry) {
                 for (i = 0; i < geometry->numTriangles; i++) {
                     raster = NULL;
                     triangle = &geometry->triangles[i];
-                    material = fn_8045B79C(&geometry->matList, triangle->matIndex);
+                    material = _rpMaterialListGetMaterial(&geometry->matList, triangle->matIndex);
                     texture = material->texture;
 
                     for (textureIndex = 0; textureIndex < numTextures; textureIndex++) {
@@ -262,9 +264,10 @@ RpGeometry *fn_804591C4(RpGeometry *geometry) {
                         numPipelines++;
                     }
 
-                    fn_8045C340(buildMesh, material, triangle->vertIndex[0], triangle->vertIndex[1],
-                                triangle->vertIndex[2], triangle->matIndex, textureIndex,
-                                rasterIndex, pipelineIndex);
+                    _rpBuildMeshAddTriangle(buildMesh, material, triangle->vertIndex[0],
+                                            triangle->vertIndex[1], triangle->vertIndex[2],
+                                            triangle->matIndex, textureIndex, rasterIndex,
+                                            pipelineIndex);
                 }
 
                 RwFree(textures);
@@ -273,15 +276,15 @@ RpGeometry *fn_804591C4(RpGeometry *geometry) {
             }
 
             if (geometry->flags & rpGEOMETRYTRISTRIP) {
-                mesh = fn_8045F1FC(buildMesh, TRUE);
+                mesh = _rpMeshOptimise(buildMesh, TRUE);
             } else {
-                mesh = fn_8045F1FC(buildMesh, FALSE);
+                mesh = _rpMeshOptimise(buildMesh, FALSE);
             }
             if (mesh != NULL) {
                 geometry->mesh = mesh;
                 return geometry;
             }
-            fn_8045C26C(buildMesh);
+            _rpBuildMeshDestroy(buildMesh);
             return NULL;
         }
         return NULL;
@@ -291,7 +294,7 @@ RpGeometry *fn_804591C4(RpGeometry *geometry) {
 
 /* Creates a geometry: the format's flags and texture coordinate sets, and one allocation for the
  * geometry, its prelit colours, texture coordinates and triangles; then one morph target */
-RpGeometry *fn_80459464(RwInt32 numVertices, RwInt32 numTriangles, RwUInt32 format) {
+RpGeometry *RpGeometryCreate(RwInt32 numVertices, RwInt32 numTriangles, RwUInt32 format) {
     RwUInt8 *data;
     RwUInt32 size;
     RwUInt32 numTexCoordSets;
@@ -310,7 +313,7 @@ RpGeometry *fn_80459464(RwInt32 numVertices, RwInt32 numTriangles, RwUInt32 form
         return NULL;
     }
 
-    size = lbl_8056D810.sizeOfStruct;
+    size = geometryTKList.sizeOfStruct;
     formatFlags = format & 0xFF;
     texCoordSetBits = format & 0xFF0000;
     if (texCoordSetBits != 0) {
@@ -340,7 +343,7 @@ RpGeometry *fn_80459464(RwInt32 numVertices, RwInt32 numTriangles, RwUInt32 form
     if (geometry == NULL) {
         return NULL;
     }
-    if (fn_8045B788(&geometry->matList) == NULL) {
+    if (_rpMaterialListInitialize(&geometry->matList) == NULL) {
         return NULL;
     }
 
@@ -361,7 +364,7 @@ RpGeometry *fn_80459464(RwInt32 numVertices, RwInt32 numTriangles, RwUInt32 form
     geometry->numVertices = numVertices;
 
     if (!native) {
-        data = (RwUInt8 *)geometry + lbl_8056D810.sizeOfStruct;
+        data = (RwUInt8 *)geometry + geometryTKList.sizeOfStruct;
         if ((flags & rpGEOMETRYPRELIT) && numVertices != 0) {
             geometry->preLitLum = (RwRGBA *)data;
             data += numVertices * sizeof(RwRGBA);
@@ -380,16 +383,16 @@ RpGeometry *fn_80459464(RwInt32 numVertices, RwInt32 numTriangles, RwUInt32 form
         }
     }
 
-    if (fn_80458DB0(geometry, 1) < 0) {
-        fn_8045B6F0(&geometry->matList);
+    if (RpGeometryAddMorphTargets(geometry, 1) < 0) {
+        _rpMaterialListDeinitialize(&geometry->matList);
         RwFree(geometry);
         return NULL;
     }
-    _rwPluginRegistryInitObject(&lbl_8056D810, geometry);
+    _rwPluginRegistryInitObject(&geometryTKList, geometry);
     return geometry;
 }
 
-RpGeometry *fn_8045984C(RpGeometry *geometry) {
+RpGeometry *RpGeometryAddRef(RpGeometry *geometry) {
     geometry->refCount++;
     return geometry;
 }
@@ -404,20 +407,20 @@ static inline RwBool GeometryAnnihilate(RpGeometry *geometry) {
     /* the caller has dropped the last reference; it is raised again while the geometry is locked
      * and torn down, and dropped before the free */
     geometry->refCount++;
-    fn_8045916C(geometry, rpGEOMETRYLOCKALL);
-    _rwPluginRegistryDeInitObject(&lbl_8056D810, geometry);
+    RpGeometryLock(geometry, rpGEOMETRYLOCKALL);
+    _rwPluginRegistryDeInitObject(&geometryTKList, geometry);
     if (geometry->morphTarget != NULL) {
         RwFree(geometry->morphTarget);
         geometry->morphTarget = NULL;
     }
-    fn_8045B6F0(&geometry->matList);
+    _rpMaterialListDeinitialize(&geometry->matList);
     geometry->refCount--;
     RwFree(geometry);
     return TRUE;
 }
 
 /* Releases a geometry; the last reference destroys it */
-RwBool fn_8045985C(RpGeometry *geometry) {
+RwBool RpGeometryDestroy(RpGeometry *geometry) {
     RwBool result = TRUE;
 
     if (geometry->refCount - 1 <= 0) {
@@ -433,20 +436,22 @@ RwBool fn_8045985C(RpGeometry *geometry) {
 }
 
 /* plugin registration with geometries */
-RwInt32 fn_8045994C(RwInt32 size, RwUInt32 pluginID, RwPluginObjectConstructor constructor,
-                    RwPluginObjectDestructor destructor, RwPluginObjectCopy copy) {
-    return _rwPluginRegistryAddPlugin(&lbl_8056D810, size, pluginID, constructor, destructor, copy);
+RwInt32 RpGeometryRegisterPlugin(RwInt32 size, RwUInt32 pluginID,
+                                 RwPluginObjectConstructor constructor,
+                                 RwPluginObjectDestructor destructor, RwPluginObjectCopy copy) {
+    return _rwPluginRegistryAddPlugin(&geometryTKList, size, pluginID, constructor, destructor,
+                                      copy);
 }
 
-RwInt32 fn_8045998C(RwUInt32 pluginID, RwPluginDataChunkReadCallBack read,
-                    RwPluginDataChunkWriteCallBack write,
-                    RwPluginDataChunkGetSizeCallBack getSize) {
-    return _rwPluginRegistryAddPluginStream(&lbl_8056D810, pluginID, read, write, getSize);
+RwInt32 RpGeometryRegisterPluginStream(RwUInt32 pluginID, RwPluginDataChunkReadCallBack read,
+                                       RwPluginDataChunkWriteCallBack write,
+                                       RwPluginDataChunkGetSizeCallBack getSize) {
+    return _rwPluginRegistryAddPluginStream(&geometryTKList, pluginID, read, write, getSize);
 }
 
 /* Reads a geometry: its header, prelit colours, texture coordinates and triangles (unless it is
  * native), its morph targets, its material list and plugin data, then builds its mesh */
-RpGeometry *fn_804599C8(RwStream *stream) {
+RpGeometry *RpGeometryStreamRead(RwStream *stream) {
     RpGeometry *geometry;
     GeometryChunk header;
     RwUInt32 version;
@@ -463,12 +468,13 @@ RpGeometry *fn_804599C8(RwStream *stream) {
     }
     RwMemNative32(&header, sizeof(header));
 
-    geometry = fn_80459464(header.numVertices, header.numTriangles, header.format);
+    geometry = RpGeometryCreate(header.numVertices, header.numTriangles, header.format);
     if (geometry == NULL) {
         return NULL;
     }
-    if (header.numMorphTargets > 1 && fn_80458DB0(geometry, header.numMorphTargets - 1) < 0) {
-        fn_8045985C(geometry);
+    if (header.numMorphTargets > 1 &&
+        RpGeometryAddMorphTargets(geometry, header.numMorphTargets - 1) < 0) {
+        RpGeometryDestroy(geometry);
         return NULL;
     }
 
@@ -477,7 +483,7 @@ RpGeometry *fn_804599C8(RwStream *stream) {
             RwUInt32 size = geometry->numVertices * sizeof(RwRGBA);
 
             if (size != RwStreamRead(stream, geometry->preLitLum, size)) {
-                fn_8045985C(geometry);
+                RpGeometryDestroy(geometry);
                 return NULL;
             }
         }
@@ -488,7 +494,7 @@ RpGeometry *fn_804599C8(RwStream *stream) {
 
             for (i = 0; i < geometry->numTexCoordSets; i++) {
                 if (RwStreamReadReal(stream, (RwReal *)geometry->texCoords[i], size) == NULL) {
-                    fn_8045985C(geometry);
+                    RpGeometryDestroy(geometry);
                     return NULL;
                 }
             }
@@ -503,7 +509,7 @@ RpGeometry *fn_804599C8(RwStream *stream) {
             numTriangles = geometry->numTriangles;
             size = numTriangles * sizeof(RpTriangle);
             if (size != RwStreamRead(stream, triangles, size)) {
-                fn_8045985C(geometry);
+                RpGeometryDestroy(geometry);
                 return NULL;
             }
             RwMemNative32(triangles, size);
@@ -530,7 +536,7 @@ RpGeometry *fn_804599C8(RwStream *stream) {
 
             if (RwStreamRead(stream, &morphTargetHeader, sizeof(morphTargetHeader)) !=
                 sizeof(morphTargetHeader)) {
-                fn_8045985C(geometry);
+                RpGeometryDestroy(geometry);
                 return NULL;
             }
             RwMemNative32(&morphTargetHeader, sizeof(morphTargetHeader));
@@ -540,20 +546,20 @@ RpGeometry *fn_804599C8(RwStream *stream) {
                 /* the normals follow the points */
                 if (RwStreamReadReal(stream, (RwReal *)morphTarget->verts,
                                      geometry->numVertices * (sizeof(RwV3d) * 2)) == NULL) {
-                    fn_8045985C(geometry);
+                    RpGeometryDestroy(geometry);
                     return NULL;
                 }
             } else {
                 if (morphTargetHeader.pointsPresent &&
                     RwStreamReadReal(stream, (RwReal *)morphTarget->verts,
                                      geometry->numVertices * sizeof(RwV3d)) == NULL) {
-                    fn_8045985C(geometry);
+                    RpGeometryDestroy(geometry);
                     return NULL;
                 }
                 if (morphTargetHeader.normalsPresent &&
                     RwStreamReadReal(stream, (RwReal *)morphTarget->normals,
                                      geometry->numVertices * sizeof(RwV3d)) == NULL) {
-                    fn_8045985C(geometry);
+                    RpGeometryDestroy(geometry);
                     return NULL;
                 }
             }
@@ -565,20 +571,20 @@ RpGeometry *fn_804599C8(RwStream *stream) {
         return NULL;
     }
     if (version < rwLIBRARYBASEVERSION || version > RW_STREAM_VERSION) {
-        fn_8045985C(geometry);
+        RpGeometryDestroy(geometry);
         RPWORLDERROR((E_RW_BADVERSION));
         return NULL;
     }
-    if (fn_8045B924(stream, &geometry->matList) == NULL) {
-        fn_8045985C(geometry);
+    if (_rpMaterialListStreamRead(stream, &geometry->matList) == NULL) {
+        RpGeometryDestroy(geometry);
         return NULL;
     }
-    if (_rwPluginRegistryReadDataChunks(&lbl_8056D810, stream, geometry) == NULL) {
-        fn_8045985C(geometry);
+    if (_rwPluginRegistryReadDataChunks(&geometryTKList, stream, geometry) == NULL) {
+        RpGeometryDestroy(geometry);
         return NULL;
     }
-    if (fn_804591C4(geometry) == NULL) {
-        fn_8045985C(geometry);
+    if (RpGeometryUnlock(geometry) == NULL) {
+        RpGeometryDestroy(geometry);
         return NULL;
     }
     return geometry;

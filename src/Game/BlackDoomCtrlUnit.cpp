@@ -783,7 +783,7 @@ BlackDoomCtrlUnit_DispEye::BlackDoomCtrlUnit_DispEye(BlackDoomVarParam *param)
     RpClump *source =
         static_cast<RpClump *>(UnkResourceManager_800122D4::Instance()->GetData(RESOURCE_BOSS, 6));
     if (source != 0) {
-        m_clump = fn_80457090(source);
+        m_clump = RpClumpClone(source);
     }
     if (m_clump != 0) {
         int index = fn_80169350(fn_80169364(m_clump));
@@ -801,11 +801,11 @@ BlackDoomCtrlUnit_DispEye::BlackDoomCtrlUnit_DispEye(BlackDoomVarParam *param)
 
 BlackDoomCtrlUnit_DispEye::~BlackDoomCtrlUnit_DispEye() {
     if (m_clump != 0) {
-        RpWorld *world = fn_8046256C(m_clump);
+        RpWorld *world = RpClumpGetWorld(m_clump);
         if (world != 0) {
-            fn_804623EC(world, m_clump);
+            RpWorldRemoveClump(world, m_clump);
         }
-        fn_80457468(m_clump);
+        RpClumpDestroy(m_clump);
         m_clump = 0;
         m_frame = 0;
     }
@@ -845,7 +845,7 @@ BlackDoomCtrlUnit_DispAura::BlackDoomCtrlUnit_DispAura(BlackDoomVarParam *param)
     RpClump *source =
         static_cast<RpClump *>(UnkResourceManager_800122D4::Instance()->GetData(RESOURCE_BOSS, 7));
     if (source != 0) {
-        m_clump = fn_80457090(source);
+        m_clump = RpClumpClone(source);
     }
     if (m_clump != 0) {
         int index = fn_80169350(fn_80169364(m_clump));
@@ -871,11 +871,11 @@ BlackDoomCtrlUnit_DispAura::~BlackDoomCtrlUnit_DispAura() {
         m_motion = 0;
     }
     if (m_clump != 0) {
-        RpWorld *world = fn_8046256C(m_clump);
+        RpWorld *world = RpClumpGetWorld(m_clump);
         if (world != 0) {
-            fn_804623EC(world, m_clump);
+            RpWorldRemoveClump(world, m_clump);
         }
-        fn_80457468(m_clump);
+        RpClumpDestroy(m_clump);
         m_clump = 0;
     }
     if (m_parameters != 0) {

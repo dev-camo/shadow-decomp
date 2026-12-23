@@ -157,23 +157,23 @@ DebugDisp::DebugDisp() : Task(UnkTaskManager_8001C4F8::Instance()->GetLayer(0)) 
 
 DebugDisp::~DebugDisp() {
     if (lbl_805F06DC != 0) {
-        fn_80457468(lbl_805F06DC);
+        RpClumpDestroy(lbl_805F06DC);
         lbl_805F06DC = 0;
     }
     if (lbl_805F06E0 != 0) {
-        fn_80457468(lbl_805F06E0);
+        RpClumpDestroy(lbl_805F06E0);
         lbl_805F06E0 = 0;
     }
     if (lbl_805F06E4 != 0) {
-        fn_80457468(lbl_805F06E4);
+        RpClumpDestroy(lbl_805F06E4);
         lbl_805F06E4 = 0;
     }
     if (lbl_805F06E8 != 0) {
-        fn_80457468(lbl_805F06E8);
+        RpClumpDestroy(lbl_805F06E8);
         lbl_805F06E8 = 0;
     }
     if (s_coneModel != 0) {
-        fn_80457468(s_coneModel);
+        RpClumpDestroy(s_coneModel);
         s_coneModel = 0;
     }
     delete m_opaqueLayer;

@@ -522,17 +522,17 @@ void *fn_80444E7C(void *object, RpGameCubeRenderMesh *renderMesh) {
  * geometries instanced natively (inferred) */
 RpAtomic *fn_80445934(RpAtomic *atomic, RpGameCubeRenderMesh *renderMesh) {
     if (atomic->geometry->flags & rpGEOMETRYNATIVEINSTANCE) {
-        RwInt32 mode = fn_80462C28();
+        RwInt32 mode = RxGameCubePreInstanceGetOptimize();
 
         if (mode == 1) {
-            fn_80462C20(0);
+            RxGameCubePreInstanceSetOptimize(0);
         }
-        fn_804639AC(atomic, renderMesh);
+        _rxGCAtomicDefaultInstanceCallback(atomic, renderMesh);
         if (mode == 1) {
-            fn_80462C20(1);
+            RxGameCubePreInstanceSetOptimize(1);
         }
     } else {
-        fn_804639AC(atomic, renderMesh);
+        _rxGCAtomicDefaultInstanceCallback(atomic, renderMesh);
     }
     return atomic;
 }
@@ -762,11 +762,11 @@ vertex:
 
 /* Creates the delta morph pipeline */
 RwBool fn_80445C38(RwInt32 pluginData) {
-    /* fn_80444E7C and fn_80462914 take an untyped object, so their types are cast to the
-     * callbacks' */
-    RxPipeline *pipeline = fn_8046335C(rpID_DMORPHPLUGIN, pluginData, fn_80445934,
-                                       (RpGameCubeInstanceCallBack)fn_80444E7C, fn_80463428,
-                                       (RpGameCubeRenderCallBack)fn_80462914);
+    /* fn_80444E7C and _rxGCDefaultRenderCallback take an untyped object, so their types are cast to
+     * the callbacks' */
+    RxPipeline *pipeline = _rpDlAtomicPipelineCreate(
+        rpID_DMORPHPLUGIN, pluginData, fn_80445934, (RpGameCubeInstanceCallBack)fn_80444E7C,
+        _rxGCAtomicDefaultLightingCallback, (RpGameCubeRenderCallBack)_rxGCDefaultRenderCallback);
 
     if (pipeline == NULL) {
         return FALSE;

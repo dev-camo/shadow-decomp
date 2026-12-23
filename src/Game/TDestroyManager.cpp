@@ -8,7 +8,7 @@
 TDestroyManager *TDestroyManager::s_instance;
 
 bool fn_80043A64(RpWorld *world, const char *file, int line) {
-    fn_8045FFA0(world);
+    RpWorldDestroy(world);
     return true;
 }
 
@@ -39,14 +39,14 @@ bool TDestroyManager::DestroyNext() {
 
     std::vector<Entry>::iterator entry = m_entries.begin();
     if (entry->world != NULL) {
-        fn_8045FFA0(entry->world);
+        RpWorldDestroy(entry->world);
     } else if (entry->clump != NULL) {
         /* A clump is destroyed only when it is in a world; one outside a world is dropped from the
          * queue without being destroyed. */
-        RpWorld *world = fn_8046256C(entry->clump);
+        RpWorld *world = RpClumpGetWorld(entry->clump);
         if (world != NULL) {
-            fn_804623EC(world, entry->clump);
-            fn_80457468(entry->clump);
+            RpWorldRemoveClump(world, entry->clump);
+            RpClumpDestroy(entry->clump);
         }
     } else if (entry->texDict != NULL) {
         fn_802E0600(entry->texDict);

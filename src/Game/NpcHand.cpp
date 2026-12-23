@@ -37,9 +37,9 @@ class UnkNpcHandImpl_80071508 {
             if (active) {
                 for (int i = 0; i < 2; i++) {
                     if (clumps[i] != NULL) {
-                        RpWorld *world = fn_8046256C(clumps[i]);
+                        RpWorld *world = RpClumpGetWorld(clumps[i]);
                         if (world != NULL) {
-                            fn_804623EC(world, clumps[i]);
+                            RpWorldRemoveClump(world, clumps[i]);
                         }
                     }
                 }

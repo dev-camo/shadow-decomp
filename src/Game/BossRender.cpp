@@ -35,11 +35,11 @@ class UnkBossRenderImpl_8017AB18 {
     /* Inline: checked_delete expands it (0x8017A800). */
     ~UnkBossRenderImpl_8017AB18() {
         if (m_clump != 0) {
-            RpWorld *world = fn_8046256C(m_clump);
+            RpWorld *world = RpClumpGetWorld(m_clump);
             if (world != 0) {
-                fn_804623EC(world, m_clump);
+                RpWorldRemoveClump(world, m_clump);
             }
-            fn_80457468(m_clump);
+            RpClumpDestroy(m_clump);
             m_clump = 0;
             m_frame = 0;
             m_param->field_0x2C = 0;
@@ -57,8 +57,8 @@ class UnkBossRenderImpl_8017AB18 {
 
   private:
     /* Copying is disabled in this reconstructed interface because the copy contract is
-     * unrecovered: the destructor destroys the clump (fn_80457468) and deletes the parameters, so
-     * a memberwise copy would release both twice. Declared and not defined. */
+     * unrecovered: the destructor destroys the clump (RpClumpDestroy) and deletes the parameters,
+     * so a memberwise copy would release both twice. Declared and not defined. */
     UnkBossRenderImpl_8017AB18(const UnkBossRenderImpl_8017AB18 &);
     UnkBossRenderImpl_8017AB18 &operator=(const UnkBossRenderImpl_8017AB18 &);
 };
@@ -71,7 +71,7 @@ UnkBossRenderImpl_8017AB18::UnkBossRenderImpl_8017AB18(BossVarParam *param)
     RpClump *source = static_cast<RpClump *>(UnkResourceManager_800122D4::Instance()->GetData(
         RESOURCE_BOSS, m_param->field_0x4->field_0x0));
     if (source != 0) {
-        m_clump = fn_80457090(source);
+        m_clump = RpClumpClone(source);
     }
     if (m_clump != 0) {
         int index = fn_80169350(fn_80169364(m_clump));
@@ -126,9 +126,9 @@ void UnkBossRenderImpl_8017AB18::Update(float arg) {
             m_param->field_0x38 -= arg;
             if (m_param->field_0x38 < 0.0f) {
                 m_param->field_0x38 = 0.0f;
-                RpWorld *world = fn_8046256C(m_clump);
+                RpWorld *world = RpClumpGetWorld(m_clump);
                 if (world != 0) {
-                    fn_804623EC(world, m_clump);
+                    RpWorldRemoveClump(world, m_clump);
                 }
             }
         } else {
@@ -136,7 +136,7 @@ void UnkBossRenderImpl_8017AB18::Update(float arg) {
             if (m_param->field_0x38 > 1.0f) {
                 m_param->field_0x38 = 1.0f;
             }
-            if (fn_8046256C(m_clump) == 0) {
+            if (RpClumpGetWorld(m_clump) == 0) {
                 int index = fn_80169350(fn_80169364(m_clump));
                 RpWorld *world = UnkManager_8003A840::Instance()->GetWorld(index);
                 SetClumpWorld(world, m_clump);

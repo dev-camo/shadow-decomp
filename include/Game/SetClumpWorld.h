@@ -20,12 +20,12 @@
  * reads the clump before it calls the getter. Where the original expands the getter, the world
  * is in a local before the call. Revisit when the original function or its header is found. */
 inline void SetClumpWorld(RpWorld *world, RpClump *clump) {
-    RpWorld *current = fn_8046256C(clump);
+    RpWorld *current = RpClumpGetWorld(clump);
     if (current != world) {
         if (current != 0) {
-            fn_804623EC(current, clump);
+            RpWorldRemoveClump(current, clump);
         }
-        fn_804622FC(world, clump);
+        RpWorldAddClump(world, clump);
     }
 }
 

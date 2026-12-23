@@ -429,7 +429,8 @@ bool ResourceOneFileReq::LoadFiles(UnkFile_8004CFB0 *file) {
             field_0x14[i].type = UnkResourceOneFileReqRecord::TYPE_DFF;
             field_0x14[i].size = entry->field_0x2C;
             if (texList != NULL) {
-                fn_80456C54(static_cast<RpClump *>(field_0x14[i].data), fn_8006B638, texList);
+                RpClumpForAllAtomics(static_cast<RpClump *>(field_0x14[i].data), fn_8006B638,
+                                     texList);
             }
             UnkVertexFormatsSingleton_800144C8::Instance()->AttachToClump(
                 static_cast<RpClump *>(field_0x14[i].data), 0);
@@ -557,11 +558,11 @@ bool ResourceOneFileReq::UnloadFiles() {
             fn_804129D4(field_0x14[i].motionId);
             break;
         case UnkResourceOneFileReqRecord::TYPE_DFF: {
-            RpWorld *world = fn_8046256C(static_cast<RpClump *>(field_0x14[i].data));
+            RpWorld *world = RpClumpGetWorld(static_cast<RpClump *>(field_0x14[i].data));
             if (world != NULL) {
-                fn_804623EC(world, static_cast<RpClump *>(field_0x14[i].data));
+                RpWorldRemoveClump(world, static_cast<RpClump *>(field_0x14[i].data));
             }
-            fn_80457468(static_cast<RpClump *>(field_0x14[i].data));
+            RpClumpDestroy(static_cast<RpClump *>(field_0x14[i].data));
             break;
         }
         case UnkResourceOneFileReqRecord::TYPE_TXD:

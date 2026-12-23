@@ -243,14 +243,15 @@ RwBool fn_804A8EFC(RwPlatformID platformID, RwUInt32 pluginID, RwUInt32 size) {
     rpMultiTexturePlatform *platform;
     RwInt32 offset;
 
-    offset = fn_8045B2CC(sizeof(RpMultiTexture *), pluginID, fn_804A871C, fn_804A8728, fn_804A87D8);
+    offset = RpMaterialRegisterPlugin(sizeof(RpMultiTexture *), pluginID, fn_804A871C, fn_804A8728,
+                                      fn_804A87D8);
     if (offset < 0) {
         return FALSE;
     }
     platform = &lbl_805E32D8[platformID];
     platform->offset = offset;
 
-    offset = fn_8045B30C(pluginID, fn_804A8B08, fn_804A89C4, fn_804A8924);
+    offset = RpMaterialRegisterPluginStream(pluginID, fn_804A8B08, fn_804A89C4, fn_804A8924);
     if (offset < 0) {
         return FALSE;
     }

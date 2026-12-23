@@ -29,11 +29,11 @@ class UnkMotionEyeBlink_800B6550 {
     ~UnkMotionEyeBlink_800B6550() {
         for (int i = 0; i < 5; i++) {
             if (m_clumps[i] != 0) {
-                RpWorld *world = fn_8046256C(m_clumps[i]);
+                RpWorld *world = RpClumpGetWorld(m_clumps[i]);
                 if (world != 0) {
-                    fn_804623EC(world, m_clumps[i]);
+                    RpWorldRemoveClump(world, m_clumps[i]);
                 }
-                fn_80457468(m_clumps[i]);
+                RpClumpDestroy(m_clumps[i]);
             }
         }
     }
@@ -118,7 +118,7 @@ UnkMotionEyeBlink_800B6550::UnkMotionEyeBlink_800B6550(const boost::shared_ptr<P
     UnkManager_8003A840 *worlds = UnkManager_8003A840::Instance();
     for (int i = 0; i < 5; i++) {
         if (m_clumps[i] != 0) {
-            m_clumps[i] = fn_80457090(m_clumps[i]);
+            m_clumps[i] = RpClumpClone(m_clumps[i]);
             int index = fn_80169350(fn_80169364(m_clumps[i]));
             RpWorld *world = worlds->GetWorld(index);
             if (world != 0) {
@@ -244,9 +244,9 @@ void UnkMotionEyeImpl_800B623C::Show() {
 void UnkMotionEyeImpl_800B623C::Hide() {
     for (int i = 0; i < 2; i++) {
         if (m_eyeClumps[i] != 0) {
-            RpWorld *world = fn_8046256C(m_eyeClumps[i]);
+            RpWorld *world = RpClumpGetWorld(m_eyeClumps[i]);
             if (world != 0) {
-                fn_804623EC(world, m_eyeClumps[i]);
+                RpWorldRemoveClump(world, m_eyeClumps[i]);
             }
         }
     }
@@ -267,7 +267,7 @@ void UnkMotionEyeImpl_800B623C::LoadResources() {
         }
         for (i = 0; i < 2; i++) {
             if (m_eyeClumps[i] != 0) {
-                m_eyeClumps[i] = fn_80457090(m_eyeClumps[i]);
+                m_eyeClumps[i] = RpClumpClone(m_eyeClumps[i]);
                 fn_80038198(m_eyeClumps[i], motion->fn_800AA584());
             }
         }
@@ -279,7 +279,7 @@ void UnkMotionEyeImpl_800B623C::ReleaseClumps() {
     Hide();
     for (int i = 0; i < 2; i++) {
         if (m_eyeClumps[i] != 0) {
-            fn_80457468(m_eyeClumps[i]);
+            RpClumpDestroy(m_eyeClumps[i]);
             m_eyeClumps[i] = 0;
         }
     }

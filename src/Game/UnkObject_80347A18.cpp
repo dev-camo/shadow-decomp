@@ -342,14 +342,14 @@ void UnkObject_8034808C::Show() {
 }
 
 /* Failure paths (from the code): the clone is used without a check, like the other users of
- * fn_80457090. */
+ * RpClumpClone. */
 void UnkObject_8034808C::Load() {
     UnkResourceManager_800122D4 *manager = UnkResourceManager_800122D4::Instance();
     UnkManager_8003A840 *worlds = UnkManager_8003A840::Instance();
     m_motion = fn_8041B908(manager->GetPackId(RESOURCE_VEHICLE, 5), 1);
     RpClump *clump = static_cast<RpClump *>(manager->GetData(RESOURCE_VEHICLE, 0x18));
     if (m_motion != 0 && clump != 0) {
-        clump = fn_80457090(clump);
+        clump = RpClumpClone(clump);
         fn_80038C84(clump);
         int index = fn_80169350(fn_80169364(clump));
         SetClumpWorld(worlds->GetWorld(index), clump);
@@ -380,11 +380,11 @@ void UnkObject_8034808C::Release() {
         m_motion = 0;
     }
     if (clump != 0) {
-        RpWorld *world = fn_8046256C(clump);
+        RpWorld *world = RpClumpGetWorld(clump);
         if (world != 0) {
-            fn_804623EC(world, clump);
+            RpWorldRemoveClump(world, clump);
         }
-        fn_80457468(clump);
+        RpClumpDestroy(clump);
     }
 }
 

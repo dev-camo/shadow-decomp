@@ -583,9 +583,9 @@ Jet::Jet(Task *parent, const boost::shared_ptr<PlayerBase> &player, Jet **slot, 
     m_clumps[2] = 0;
     m_clumps[3] = 0;
     if (m_clumps[0] != 0) {
-        m_clumps[1] = fn_80457090(m_clumps[0]);
-        m_clumps[2] = fn_80457090(m_clumps[0]);
-        m_clumps[0] = fn_80457090(m_clumps[0]);
+        m_clumps[1] = RpClumpClone(m_clumps[0]);
+        m_clumps[2] = RpClumpClone(m_clumps[0]);
+        m_clumps[0] = RpClumpClone(m_clumps[0]);
     }
     for (int i = 0; i < 4; i++) {
         if (m_clumps[i] != 0) {
@@ -603,11 +603,11 @@ Jet::~Jet() {
     }
     for (int i = 0; i < 4; i++) {
         if (m_clumps[i] != 0) {
-            RpWorld *world = fn_8046256C(m_clumps[i]);
+            RpWorld *world = RpClumpGetWorld(m_clumps[i]);
             if (world != 0) {
-                fn_804623EC(world, m_clumps[i]);
+                RpWorldRemoveClump(world, m_clumps[i]);
             }
-            fn_80457468(m_clumps[i]);
+            RpClumpDestroy(m_clumps[i]);
         }
     }
     m_sound.fn_801D455C();
@@ -917,9 +917,9 @@ void Awake::fn_800A481C() {
 void Awake::fn_800A47D0() {
     if (m_30 != 0) {
         RpClump *clump = m_30->field_0x0;
-        RpWorld *world = fn_8046256C(clump);
+        RpWorld *world = RpClumpGetWorld(clump);
         if (world != 0) {
-            fn_804623EC(world, clump);
+            RpWorldRemoveClump(world, clump);
         }
     }
 }

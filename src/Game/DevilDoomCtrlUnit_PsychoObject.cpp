@@ -412,7 +412,7 @@ DevilDoomCtrlUnit_PsychoObject::DevilDoomCtrlUnit_PsychoObject(DevilDoomVarParam
         RpClump *source = static_cast<RpClump *>(UnkResourceManager_800122D4::Instance()->GetData(
             RESOURCE_BOSS, s_kinds[m_link.m_kind].m_models[i]));
         if (source != 0) {
-            m_clumps[i] = fn_80457090(source);
+            m_clumps[i] = RpClumpClone(source);
         }
         if (m_clumps[i] != 0) {
             int index = fn_80169350(fn_80169364(m_clumps[i]));
@@ -448,11 +448,11 @@ DevilDoomCtrlUnit_PsychoObject::~DevilDoomCtrlUnit_PsychoObject() {
 
     for (int i = 0; i < 2; i++) {
         if (m_clumps[i] != 0) {
-            RpWorld *world = fn_8046256C(m_clumps[i]);
+            RpWorld *world = RpClumpGetWorld(m_clumps[i]);
             if (world != 0) {
-                fn_804623EC(world, m_clumps[i]);
+                RpWorldRemoveClump(world, m_clumps[i]);
             }
-            fn_80457468(m_clumps[i]);
+            RpClumpDestroy(m_clumps[i]);
             m_clumps[i] = 0;
             m_frames[i] = 0;
         }
@@ -651,9 +651,9 @@ bool DevilDoomCtrlUnit_PsychoObject::Update(float arg) {
 
         for (i = 0; i < 2; i++) {
             if (m_clumps[i] != 0) {
-                RpWorld *world = fn_8046256C(m_clumps[i]);
+                RpWorld *world = RpClumpGetWorld(m_clumps[i]);
                 if (world != 0) {
-                    fn_804623EC(world, m_clumps[i]);
+                    RpWorldRemoveClump(world, m_clumps[i]);
                 }
             }
         }

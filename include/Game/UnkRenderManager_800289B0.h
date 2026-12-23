@@ -31,7 +31,7 @@ struct UnkLightParams_80047848 {
     /* 0x18 */ f32 angleY;
     /* 0x1C */ RwV3d position;
     /* 0x28 */ f32 radius;
-    /* 0x2C */ f32 coneAngle; /* in radians, for fn_8045AA44 */
+    /* 0x2C */ f32 coneAngle; /* in radians, for RpLightSetConeAngle */
 };
 CHECK_SIZEOF(UnkLightParams_80047848, 0x30);
 
@@ -66,10 +66,10 @@ class UnkRenderManager_800289B0 {
     /* The number of lights, of lighting entries and of entries that a light file can replace. */
     enum { LIGHT_COUNT = 8, ENTRY_COUNT = 17, FILE_ENTRY_COUNT = 16 };
 
-    /* Stores in m_world the empty world that fn_80460138 creates for a box 10^7 units across in
+    /* Stores in m_world the empty world that RpWorldCreate creates for a box 10^7 units across in
      * each direction from the origin (USA (GUPE8P) 0x800487E4). */
     UnkRenderManager_800289B0();
-    /* Destroys that world (fn_8045FFA0) when there is one (USA (GUPE8P) 0x80048790). */
+    /* Destroys that world (RpWorldDestroy) when there is one (USA (GUPE8P) 0x80048790). */
     ~UnkRenderManager_800289B0();
 
     /* Loads the light file of stage ("stg%04d/stg%04d_light.bin") into the first 16 entries and

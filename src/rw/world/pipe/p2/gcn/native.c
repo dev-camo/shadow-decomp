@@ -35,8 +35,8 @@ static inline void _rpNativeOffset2Pointer(RpGameCubeInstanceData *vbHeader,
 /* Reads an object's instanced data from its native data chunk into a new resource entry: the
  * header, then the display lists and the vertex data aligned to 32 bytes, whose offsets are turned
  * back into pointers. Returns the object, or NULL on failure. */
-static void *fn_80464A94(RwStream *stream, void *owner, RwResEntry **resEntryPointer,
-                         RwUInt32 numMeshes) {
+static void *_rpNativeRead(RwStream *stream, void *owner, RwResEntry **resEntryPointer,
+                           RwUInt32 numMeshes) {
     RwUInt32 version;
     RwUInt32 size;
     RwUInt32 headerSize;
@@ -86,7 +86,7 @@ static void *fn_80464A94(RwStream *stream, void *owner, RwResEntry **resEntryPoi
     (*resEntryPointer)->owner = owner;
     (*resEntryPointer)->size = size;
     (*resEntryPointer)->ownerRef = resEntryPointer;
-    (*resEntryPointer)->destroyNotify = fn_8046288C;
+    (*resEntryPointer)->destroyNotify = _rxGCResEntryWaitDone;
     vbHeader->syncToken = _RwDlTokenCurrent;
     DCFlushRange(*resEntryPointer + 1, (*resEntryPointer)->size);
     GXInvalidateVtxCache();
@@ -95,7 +95,7 @@ static void *fn_80464A94(RwStream *stream, void *owner, RwResEntry **resEntryPoi
 
 /* Writes a resource entry's instanced data as a native data chunk, with its pointers turned into
  * offsets while it is written */
-static RwStream *fn_80464DAC(RwStream *stream, RwResEntry *resEntry, RwUInt32 numMeshes) {
+static RwStream *_rpNativeWrite(RwStream *stream, RwResEntry *resEntry, RwUInt32 numMeshes) {
     RwPlatformID id = rwID_GAMECUBE;
     RwUInt32 chunkSize;
     RwUInt32 headerSize;
@@ -125,9 +125,9 @@ static RwStream *fn_80464DAC(RwStream *stream, RwResEntry *resEntry, RwUInt32 nu
     }
 
     /* Matching workaround: these loops are the function _rpNativePointer2Offset in the debug build.
-     * They are written out here, because with that function the compiler expands fn_80464DAC in its
-     * two callers, which call it (USA (GUPE8P) 0x80465164, 0x80465240). Revisit if another reason
-     * for these two calls is found. */
+     * They are written out here, because with that function the compiler expands _rpNativeWrite in
+     * its two callers, which call it (USA (GUPE8P) 0x80465164, 0x80465240). Revisit if another
+     * reason for these two calls is found. */
     baseAddress = (RwUInt8 *)(((size_t)(dList + numMeshes) + 31) & ~31);
     for (i = 0; i < vbHeader->numVertexDescriptors; i++) {
         vbHeader->vertexDescriptors[i].data =
@@ -149,46 +149,47 @@ static RwStream *fn_80464DAC(RwStream *stream, RwResEntry *resEntry, RwUInt32 nu
 }
 
 /* The native data of a geometry: its size, writing and reading */
-RwInt32 fn_8046510C(const RpGeometry *geometry) {
+RwInt32 _rpGeometryNativeSize(const RpGeometry *geometry) {
     if ((geometry->flags & rpGEOMETRYNATIVE) && geometry->repEntry != NULL) {
         return _rpNativeSize(geometry->repEntry);
     }
     return 0;
 }
 
-RwStream *fn_80465138(RwStream *stream, const RpGeometry *geometry) {
+RwStream *_rpGeometryNativeWrite(RwStream *stream, const RpGeometry *geometry) {
     if (geometry->flags & rpGEOMETRYNATIVE) {
-        fn_80464DAC(stream, geometry->repEntry, geometry->mesh->numMeshes);
+        _rpNativeWrite(stream, geometry->repEntry, geometry->mesh->numMeshes);
     }
     return stream;
 }
 
-RpGeometry *fn_80465180(RwStream *stream, RpGeometry *geometry) {
+RpGeometry *_rpGeometryNativeRead(RwStream *stream, RpGeometry *geometry) {
     RpGeometry *result =
-        fn_80464A94(stream, geometry, &geometry->repEntry, geometry->mesh->numMeshes);
+        _rpNativeRead(stream, geometry, &geometry->repEntry, geometry->mesh->numMeshes);
 
     return result;
 }
 
 /* The native data of a world sector: its size, writing and reading */
-RwInt32 fn_804651AC(const RpWorldSector *sector) {
-    if ((fn_8045FEA0(sector)->flags & rpWORLDNATIVE) && sector->repEntry != NULL) {
+RwInt32 _rpWorldSectorNativeSize(const RpWorldSector *sector) {
+    if ((RpWorldSectorGetWorld(sector)->flags & rpWORLDNATIVE) && sector->repEntry != NULL) {
         return _rpNativeSize(sector->repEntry);
     }
     return 0;
 }
 
-RwStream *fn_80465200(RwStream *stream, const RpWorldSector *sector) {
-    RpWorld *world = fn_8045FEA0(sector);
+RwStream *_rpWorldSectorNativeWrite(RwStream *stream, const RpWorldSector *sector) {
+    RpWorld *world = RpWorldSectorGetWorld(sector);
 
     if (world->flags & rpWORLDNATIVE) {
-        fn_80464DAC(stream, sector->repEntry, sector->mesh->numMeshes);
+        _rpNativeWrite(stream, sector->repEntry, sector->mesh->numMeshes);
     }
     return stream;
 }
 
-RpWorldSector *fn_80465260(RwStream *stream, RpWorldSector *sector) {
-    RpWorldSector *result = fn_80464A94(stream, sector, &sector->repEntry, sector->mesh->numMeshes);
+RpWorldSector *_rpWorldSectorNativeRead(RwStream *stream, RpWorldSector *sector) {
+    RpWorldSector *result =
+        _rpNativeRead(stream, sector, &sector->repEntry, sector->mesh->numMeshes);
 
     return result;
 }

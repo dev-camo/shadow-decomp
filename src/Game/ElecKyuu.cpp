@@ -52,7 +52,7 @@ void ElecKyuu::OnDraw(RednerDrawArgs &args) {
         for (int i = 0; i < 16; i++) {
             fn_800E9CEC(frame, rwCOMBINEREPLACE, i * angleStep + m_charInfo->m_rotation.y);
             RwFrameTranslate(frame, &position, rwCOMBINEPOSTCONCAT);
-            fn_80456BC4(m_clump);
+            RpClumpRender(m_clump);
         }
     }
 }

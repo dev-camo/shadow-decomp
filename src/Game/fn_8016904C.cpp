@@ -6,7 +6,7 @@
  *   overwrites manager->m_entries without freeing any prior table (call fn_80169258 first).
  * - fn_80169350: index must be in [0, 13] (s_worldTable is indexed unchecked; callers passing the
  *   world attribute returned by fn_80169364 must ensure the attribute value lies in [0, 13]).
- * - fn_80169364, fn_80169448: clump must be non-null for fn_80456C54, and any matching
+ * - fn_80169364, fn_80169448: clump must be non-null for RpClumpForAllAtomics, and any matching
  *   rpINTUSERDATA ("ATTR_WORLDPARM.ATTR_WORLDPARM" / "ATTR_OBJPARM.ATTR_OBJPARM") array must have
  *   at least one element with non-null data (element 0 is read unchecked). */
 #include <cstdio>
@@ -51,7 +51,7 @@ static RpAtomic *fn_80169474(RpAtomic *atomic, void *userData) {
 }
 
 extern "C" void fn_80169448(RpClump *clump) {
-    fn_80456C54(clump, fn_80169474, 0);
+    RpClumpForAllAtomics(clump, fn_80169474, 0);
 }
 
 static RpAtomic *fn_8016939C(RpAtomic *atomic, void *userData) {
@@ -72,7 +72,7 @@ static RpAtomic *fn_8016939C(RpAtomic *atomic, void *userData) {
 
 extern "C" int fn_80169364(RpClump *clump) {
     int result = 0;
-    fn_80456C54(clump, fn_8016939C, &result);
+    RpClumpForAllAtomics(clump, fn_8016939C, &result);
     return result;
 }
 

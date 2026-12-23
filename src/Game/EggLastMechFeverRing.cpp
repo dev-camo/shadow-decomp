@@ -163,7 +163,7 @@ void EggLastMechFeverRing::OnDraw(RednerDrawArgs &args) {
 
             fn_800E9CEC(frame, rwCOMBINEREPLACE, m_param.rotation.y);
             RwFrameTranslate(frame, &sphere.center, rwCOMBINEPOSTCONCAT);
-            fn_80456BC4(m_param.clump);
+            RpClumpRender(m_param.clump);
         }
     }
 

@@ -179,8 +179,8 @@ class GadgetModelInfo {
      * 0x4C for which the word at 0x10 of the object that the state's first word points to equals
      * arg0, or null (behaviour inferred from its body). */
     UnkModelAtomicState *fn_80162298(int arg0);
-    /* Calls fn_80456C54 with the callback fn_80164014 for the clump of each part of the list at
-     * 0x4C (purpose unknown). */
+    /* Calls RpClumpForAllAtomics with the callback fn_80164014 for the clump of each part of the
+     * list at 0x4C (purpose unknown). */
     void fn_8016232C();
     /* Finds the entry with the id arg0 in the table at 0x20 of the object at 0x30 and passes its
      * index to fn_8016248C, returning that result, or false when there is none (behaviour

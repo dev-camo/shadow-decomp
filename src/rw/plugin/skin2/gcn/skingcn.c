@@ -395,16 +395,16 @@ void *fn_8044D924(void *object, RpGameCubeRenderMesh *pipeData) {
 
     if (skin->maxNumWeightsForVertex > 1 || skin->pipelineType == SKINPIPELINETOON) {
         if (geometry->flags & rpGEOMETRYNATIVEINSTANCE) {
-            if (lbl_805EDDD8 == 1) {
+            if (_RwDlPreInstanceOptimize == 1) {
                 pipeData->repEntry = fn_8044F9E4(geometry, owner, resEntryOwner);
             } else {
-                pipeData->repEntry = fn_8046C0D4(geometry, owner, resEntryOwner);
+                pipeData->repEntry = _rwDlGeometryInstanceFast(geometry, owner, resEntryOwner);
             }
         } else {
-            pipeData->repEntry = fn_8046C0D4(geometry, owner, resEntryOwner);
+            pipeData->repEntry = _rwDlGeometryInstanceFast(geometry, owner, resEntryOwner);
         }
     } else if (geometry->flags & rpGEOMETRYNATIVEINSTANCE) {
-        if (lbl_805EDDD8 == 1) {
+        if (_RwDlPreInstanceOptimize == 1) {
             pipeData->repEntry = fn_8044F9E4(geometry, owner, resEntryOwner);
         } else {
             pipeData->repEntry = fn_80450938(geometry, owner, resEntryOwner);
@@ -441,7 +441,7 @@ void *fn_8044DA3C(void *object, RpGameCubeRenderMesh *pipeData) {
 
         if (*positions == NULL) {
             if (!(geometry->flags & rpGEOMETRYNATIVE)) {
-                fn_80463840(atomic, pipeData);
+                _rxGCAtomicDefaultReinstanceCallback(atomic, pipeData);
             }
             *positions = vbHeader->vertexDescriptors[0].data;
             vbHeader->vertexDescriptors[0].data = NULL;
@@ -458,10 +458,10 @@ void *fn_8044DA3C(void *object, RpGameCubeRenderMesh *pipeData) {
                 void *tmpNormals = vbHeader->vertexDescriptors[1].data;
 
                 vbHeader->vertexDescriptors[1].data = *normals;
-                fn_80463840(atomic, pipeData);
+                _rxGCAtomicDefaultReinstanceCallback(atomic, pipeData);
                 vbHeader->vertexDescriptors[1].data = tmpNormals;
             } else {
-                fn_80463840(atomic, pipeData);
+                _rxGCAtomicDefaultReinstanceCallback(atomic, pipeData);
             }
             vbHeader->vertexDescriptors[0].data = tmpPositions;
         }
@@ -548,7 +548,7 @@ void *fn_8044DE74(void *object, RpGameCubeRenderMesh *pipeData) {
     dList = RPGAMECUBEINSTANCEDISPLAYLISTS(vbHeader);
     vbHeader->syncToken = _RwDlTokenCurrent;
     ltm = RwFrameGetLTM(((RpAtomic *)object)->object.parent);
-    fn_80462C30(GAMECUBEVERTEXFORMAT(((RpAtomic *)object)->geometry), pipeData);
+    _rwDlVtxFmtSetup(GAMECUBEVERTEXFORMAT(((RpAtomic *)object)->geometry), pipeData);
 
     skin = fn_8044CCAC(((RpAtomic *)object)->geometry);
     if (skin->maxNumWeightsForVertex > 1 || skin->pipelineType == SKINPIPELINETOON) {
@@ -559,11 +559,12 @@ void *fn_8044DE74(void *object, RpGameCubeRenderMesh *pipeData) {
     /* the format is looked up here, but not used */
     fmt = GAMECUBEVERTEXFORMAT(((RpAtomic *)object)->geometry);
     if (fmt == NULL) {
-        fmt = fn_80462E1C();
+        fmt = _rpGameCubeVtxFmtGetDefault();
     }
 
-    matFunc = fn_804655D4(pipeData->geometryFlags, pipeData->lightMask, pipeData->hasAmbient,
-                          vbHeader->flags & rpGAMECUBEINSTANCEPRELITALPHA);
+    matFunc =
+        _rwDlObjectRenderSetup(pipeData->geometryFlags, pipeData->lightMask, pipeData->hasAmbient,
+                               vbHeader->flags & rpGAMECUBEINSTANCEPRELITALPHA);
     numMeshes = pipeData->meshHeader->numMeshes;
     mesh = (RpMesh *)(pipeData->meshHeader + 1);
 

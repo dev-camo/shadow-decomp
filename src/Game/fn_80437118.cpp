@@ -197,12 +197,12 @@ void UnkEffectManagerRW3Data4C::fn_80437118(RpClump *clump, unsigned char flag, 
     }
     fn_804376EC();
     if (RwCameraBeginUpdate(camera) != 0) {
-        fn_80456BC4(clump);
+        RpClumpRender(clump);
         RwCameraEndUpdate(camera);
     }
     BeginBackFacePass();
     if (RwCameraBeginUpdate(camera) != 0) {
-        fn_80456BC4(clump);
+        RpClumpRender(clump);
         RwCameraEndUpdate(camera);
     }
     fn_804372A8(flag, count, color);

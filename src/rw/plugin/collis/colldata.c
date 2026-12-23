@@ -132,12 +132,13 @@ static inline RwBool CollisionGeometryPluginAttach(void) {
     RwBool result;
     RwInt32 offset;
 
-    offset =
-        fn_8045994C(sizeof(RpCollisionData), rpID_COLLISPLUGIN, fn_80440DA8, fn_80440D58, NULL);
+    offset = RpGeometryRegisterPlugin(sizeof(RpCollisionData), rpID_COLLISPLUGIN, fn_80440DA8,
+                                      fn_80440D58, NULL);
     lbl_805F141C = offset;
     result = offset >= 0;
     if (result) {
-        offset = fn_8045998C(rpID_COLLISPLUGIN, fn_80440E80, fn_80440DEC, fn_80440DB4);
+        offset = RpGeometryRegisterPluginStream(rpID_COLLISPLUGIN, fn_80440E80, fn_80440DEC,
+                                                fn_80440DB4);
         result = offset >= 0;
     }
     return result;
@@ -148,12 +149,13 @@ static inline RwBool CollisionWorldSectorPluginAttach(void) {
     RwBool result;
     RwInt32 offset;
 
-    offset =
-        fn_8045F2F8(sizeof(RpCollisionData), rpID_COLLISPLUGIN, fn_80440DA8, fn_80440D58, NULL);
+    offset = RpWorldSectorRegisterPlugin(sizeof(RpCollisionData), rpID_COLLISPLUGIN, fn_80440DA8,
+                                         fn_80440D58, NULL);
     lbl_805F1420 = offset;
     result = offset >= 0;
     if (result) {
-        offset = fn_8045F338(rpID_COLLISPLUGIN, fn_80440E80, fn_80440DEC, fn_80440DB4);
+        offset = RpWorldSectorRegisterPluginStream(rpID_COLLISPLUGIN, fn_80440E80, fn_80440DEC,
+                                                   fn_80440DB4);
         result = offset >= 0;
     }
     return result;
@@ -172,7 +174,8 @@ RwBool fn_80441028(void) {
         RwEngineRegisterPlugin(sizeof(void *), rpID_COLLISPLUGIN, fn_80440D28, fn_80440D48);
     result = lbl_805F1414 > 0;
     if (result) {
-        lbl_805F1418 = fn_80458B6C(sizeof(void *), rpID_COLLISPLUGIN, fn_80441018, NULL, NULL);
+        lbl_805F1418 =
+            RpAtomicRegisterPlugin(sizeof(void *), rpID_COLLISPLUGIN, fn_80441018, NULL, NULL);
         result = lbl_805F1418 > 0 && CollisionWorldSectorPluginAttach() &&
                  CollisionGeometryPluginAttach();
     }

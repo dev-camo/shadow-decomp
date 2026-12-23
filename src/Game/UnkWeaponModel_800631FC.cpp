@@ -322,7 +322,7 @@ void UnkModel_8006465C::SetupParts(int resourceKey, const UnkWeaponModelDesc_800
         RpClump *srcClump =
             static_cast<RpClump *>(resMgr->GetData(resourceKey, partDesc->field_0x8));
         if (srcClump != 0) {
-            part->m_clump = fn_80457090(srcClump);
+            part->m_clump = RpClumpClone(srcClump);
             int worldIndex = fn_80169350(fn_80169364(part->m_clump));
             fn_80038C84(part->m_clump);
             SetClumpWorld(worldMgr->GetWorld(worldIndex), part->m_clump);
@@ -357,11 +357,11 @@ void UnkModel_8006465C::DestroyParts() {
         part->m_motionBinding = 0;
         part->m_playWork = 0;
         if (part->m_clump != 0) {
-            RpWorld *world = fn_8046256C(part->m_clump);
+            RpWorld *world = RpClumpGetWorld(part->m_clump);
             if (world != 0) {
-                fn_804623EC(world, part->m_clump);
+                RpWorldRemoveClump(world, part->m_clump);
             }
-            fn_80457468(part->m_clump);
+            RpClumpDestroy(part->m_clump);
         }
     }
 }

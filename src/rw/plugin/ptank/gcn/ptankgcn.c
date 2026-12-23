@@ -6,7 +6,8 @@ RxPipeline *lbl_805F1450; /* the tank pipeline */
 
 /* Engine plugin constructor: creates the tank pipeline */
 void *fn_804485BC(void *object, RwInt32 offset, RwInt32 size) {
-    lbl_805F1450 = fn_8046335C(rpID_PTANKPLUGIN, 0, NULL, NULL, fn_80448CB0, fn_80448D04);
+    lbl_805F1450 =
+        _rpDlAtomicPipelineCreate(rpID_PTANKPLUGIN, 0, NULL, NULL, fn_80448CB0, fn_80448D04);
     return object;
 }
 

@@ -5,15 +5,15 @@
 #include <dolphin/gx.h>
 
 /* opaque white and opaque black */
-static const GXColor lbl_805FB1D8 = {255, 255, 255, 255};
-static const GXColor lbl_805FB1DC = {0, 0, 0, 255};
+static const GXColor OpaqueWhite = {255, 255, 255, 255};
+static const GXColor OpaqueBlack = {0, 0, 0, 255};
 
 /* Material colour callbacks: they receive the mesh's ambient colour, the material colour and the
  * material's ambient coefficient */
 
 /* the material colour in TEV register 0, and the material colour scaled by the ambient light in
  * TEV register 1 */
-static void fn_8046528C(RwRGBAReal *ambient, RwRGBA *color, RwReal ambientCoef) {
+static void MatFunc1(RwRGBAReal *ambient, RwRGBA *color, RwReal ambientCoef) {
     GXColor ambientColor;
 
     ambientColor.r = color->red * (ambient->red * ambientCoef);
@@ -25,7 +25,7 @@ static void fn_8046528C(RwRGBAReal *ambient, RwRGBA *color, RwReal ambientCoef) 
 }
 
 /* the ambient light in TEV register 1 */
-static void fn_80465370(RwRGBAReal *ambient, RwRGBA *color, RwReal ambientCoef) {
+static void MatFunc2(RwRGBAReal *ambient, RwRGBA *color, RwReal ambientCoef) {
     GXColor ambientColor;
     RwReal scale = 255.0f * ambientCoef;
 
@@ -37,7 +37,7 @@ static void fn_80465370(RwRGBAReal *ambient, RwRGBA *color, RwReal ambientCoef) 
 }
 
 /* the ambient light as the channel ambient colour */
-static void fn_804653F8(RwRGBAReal *ambient, RwRGBA *color, RwReal ambientCoef) {
+static void MatFunc3(RwRGBAReal *ambient, RwRGBA *color, RwReal ambientCoef) {
     GXColor ambientColor;
     RwReal scale = 255.0f * ambientCoef;
 
@@ -50,7 +50,7 @@ static void fn_804653F8(RwRGBAReal *ambient, RwRGBA *color, RwReal ambientCoef) 
 
 /* the material colour as the channel material colour, and the ambient light as the channel
  * ambient colour */
-static void fn_80465480(RwRGBAReal *ambient, RwRGBA *color, RwReal ambientCoef) {
+static void MatFunc4(RwRGBAReal *ambient, RwRGBA *color, RwReal ambientCoef) {
     GXColor ambientColor;
     RwReal scale = 255.0f * ambientCoef;
 
@@ -63,12 +63,12 @@ static void fn_80465480(RwRGBAReal *ambient, RwRGBA *color, RwReal ambientCoef) 
 }
 
 /* the material colour as the channel material colour */
-static void fn_8046551C(RwRGBAReal *ambient, RwRGBA *color, RwReal ambientCoef) {
+static void MatFunc5(RwRGBAReal *ambient, RwRGBA *color, RwReal ambientCoef) {
     GXSetChanMatColor(GX_COLOR0A0, *(GXColor *)color);
 }
 
 /* the ambient light as the channel material colour */
-static void fn_8046554C(RwRGBAReal *ambient, RwRGBA *color, RwReal ambientCoef) {
+static void MatFunc6(RwRGBAReal *ambient, RwRGBA *color, RwReal ambientCoef) {
     GXColor ambientColor;
     RwReal scale = 255.0f * ambientCoef;
 
@@ -82,8 +82,8 @@ static void fn_8046554C(RwRGBAReal *ambient, RwRGBA *color, RwReal ambientCoef) 
 /* Sets up the GX colour channels and TEV stages for a mesh with the geometry flags, the hardware
  * lights in lightMask, whether it has ambient light and whether its prelit colours have alpha.
  * Returns the callback that sets each material's colour, or NULL. */
-RpGameCubeMaterialColorCallBack fn_804655D4(RwInt32 geometryFlags, RwUInt32 lightMask,
-                                            RwBool hasAmbient, RwBool prelitAlpha) {
+RpGameCubeMaterialColorCallBack _rwDlObjectRenderSetup(RwInt32 geometryFlags, RwUInt32 lightMask,
+                                                       RwBool hasAmbient, RwBool prelitAlpha) {
     RwUInt32 textured = geometryFlags & (rpGEOMETRYTEXTURED | rpGEOMETRYTEXTURED2);
     RpGameCubeMaterialColorCallBack setMaterialColor = NULL;
     GXBool colorLighting;
@@ -100,14 +100,14 @@ RpGameCubeMaterialColorCallBack fn_804655D4(RwInt32 geometryFlags, RwUInt32 ligh
         if (prelit && hasAmbient == TRUE) {
             if (lightMask != 0) {
                 if (geometryFlags & rpGEOMETRYMODULATEMATERIALCOLOR) {
-                    setMaterialColor = fn_8046528C;
+                    setMaterialColor = MatFunc1;
                 } else {
-                    GXSetTevColor(GX_TEVREG0, lbl_805FB1D8);
-                    setMaterialColor = fn_80465370;
+                    GXSetTevColor(GX_TEVREG0, OpaqueWhite);
+                    setMaterialColor = MatFunc2;
                 }
                 colorMaterialSource = GX_SRC_REG;
                 alphaMaterialSource = GX_SRC_REG;
-                GXSetChanMatColor(GX_COLOR0A0, lbl_805FB1D8);
+                GXSetChanMatColor(GX_COLOR0A0, OpaqueWhite);
                 colorLighting = GX_TRUE;
                 colorAmbientSource = GX_SRC_VTX;
                 if (prelitAlpha == TRUE) {
@@ -115,15 +115,15 @@ RpGameCubeMaterialColorCallBack fn_804655D4(RwInt32 geometryFlags, RwUInt32 ligh
                     alphaLighting = GX_TRUE;
                 } else {
                     alphaAmbientSource = GX_SRC_REG;
-                    GXSetChanAmbColor(GX_ALPHA0, lbl_805FB1DC);
+                    GXSetChanAmbColor(GX_ALPHA0, OpaqueBlack);
                     alphaLighting = GX_FALSE;
                 }
             } else {
                 if (geometryFlags & rpGEOMETRYMODULATEMATERIALCOLOR) {
-                    setMaterialColor = fn_8046528C;
+                    setMaterialColor = MatFunc1;
                 } else {
-                    GXSetTevColor(GX_TEVREG0, lbl_805FB1D8);
-                    setMaterialColor = fn_80465370;
+                    GXSetTevColor(GX_TEVREG0, OpaqueWhite);
+                    setMaterialColor = MatFunc2;
                 }
                 colorAmbientSource = GX_SRC_REG;
                 alphaAmbientSource = GX_SRC_REG;
@@ -132,7 +132,7 @@ RpGameCubeMaterialColorCallBack fn_804655D4(RwInt32 geometryFlags, RwUInt32 ligh
                     alphaMaterialSource = GX_SRC_VTX;
                 } else {
                     alphaMaterialSource = GX_SRC_REG;
-                    GXSetChanMatColor(GX_ALPHA0, lbl_805FB1DC);
+                    GXSetChanMatColor(GX_ALPHA0, OpaqueBlack);
                 }
                 colorLighting = GX_FALSE;
                 alphaLighting = GX_FALSE;
@@ -154,21 +154,21 @@ RpGameCubeMaterialColorCallBack fn_804655D4(RwInt32 geometryFlags, RwUInt32 ligh
                             alphaLighting = GX_TRUE;
                         } else {
                             alphaAmbientSource = GX_SRC_REG;
-                            GXSetChanAmbColor(GX_ALPHA0, lbl_805FB1DC);
+                            GXSetChanAmbColor(GX_ALPHA0, OpaqueBlack);
                             alphaLighting = GX_FALSE;
                         }
-                        setMaterialColor = fn_8046551C;
+                        setMaterialColor = MatFunc5;
                     } else {
                         colorAmbientSource = GX_SRC_REG;
                         alphaAmbientSource = GX_SRC_REG;
                         alphaLighting = GX_FALSE;
-                        GXSetChanAmbColor(GX_ALPHA0, lbl_805FB1DC);
-                        setMaterialColor = fn_80465480;
+                        GXSetChanAmbColor(GX_ALPHA0, OpaqueBlack);
+                        setMaterialColor = MatFunc4;
                     }
                 } else {
                     colorMaterialSource = GX_SRC_REG;
                     alphaMaterialSource = GX_SRC_REG;
-                    GXSetChanMatColor(GX_COLOR0A0, lbl_805FB1D8);
+                    GXSetChanMatColor(GX_COLOR0A0, OpaqueWhite);
                     colorLighting = GX_TRUE;
                     if (prelit) {
                         colorAmbientSource = GX_SRC_VTX;
@@ -182,7 +182,7 @@ RpGameCubeMaterialColorCallBack fn_804655D4(RwInt32 geometryFlags, RwUInt32 ligh
                     } else {
                         colorAmbientSource = GX_SRC_REG;
                         alphaAmbientSource = GX_SRC_REG;
-                        setMaterialColor = fn_804653F8;
+                        setMaterialColor = MatFunc3;
                         alphaLighting = GX_FALSE;
                     }
                 }
@@ -197,16 +197,16 @@ RpGameCubeMaterialColorCallBack fn_804655D4(RwInt32 geometryFlags, RwUInt32 ligh
                         alphaLighting = GX_TRUE;
                     } else {
                         alphaAmbientSource = GX_SRC_REG;
-                        GXSetChanAmbColor(GX_ALPHA0, lbl_805FB1DC);
+                        GXSetChanAmbColor(GX_ALPHA0, OpaqueBlack);
                         alphaLighting = GX_FALSE;
                     }
-                    setMaterialColor = fn_8046551C;
+                    setMaterialColor = MatFunc5;
                 } else {
                     colorAmbientSource = GX_SRC_REG;
                     alphaAmbientSource = GX_SRC_REG;
                     alphaLighting = GX_FALSE;
-                    GXSetChanAmbColor(GX_ALPHA0, lbl_805FB1DC);
-                    setMaterialColor = fn_80465480;
+                    GXSetChanAmbColor(GX_ALPHA0, OpaqueBlack);
+                    setMaterialColor = MatFunc4;
                 }
             } else {
                 if (prelit) {
@@ -215,13 +215,13 @@ RpGameCubeMaterialColorCallBack fn_804655D4(RwInt32 geometryFlags, RwUInt32 ligh
                         alphaMaterialSource = GX_SRC_VTX;
                     } else {
                         alphaMaterialSource = GX_SRC_REG;
-                        GXSetChanMatColor(GX_ALPHA0, lbl_805FB1DC);
+                        GXSetChanMatColor(GX_ALPHA0, OpaqueBlack);
                     }
                 } else {
                     colorMaterialSource = GX_SRC_REG;
                     alphaMaterialSource = GX_SRC_REG;
-                    GXSetChanMatColor(GX_ALPHA0, lbl_805FB1DC);
-                    setMaterialColor = fn_8046554C;
+                    GXSetChanMatColor(GX_ALPHA0, OpaqueBlack);
+                    setMaterialColor = MatFunc6;
                 }
                 colorLighting = GX_FALSE;
                 alphaLighting = GX_FALSE;
@@ -237,7 +237,7 @@ RpGameCubeMaterialColorCallBack fn_804655D4(RwInt32 geometryFlags, RwUInt32 ligh
         if (lightMask != 0) {
             colorMaterialSource = GX_SRC_REG;
             alphaMaterialSource = GX_SRC_REG;
-            GXSetChanMatColor(GX_COLOR0A0, lbl_805FB1D8);
+            GXSetChanMatColor(GX_COLOR0A0, OpaqueWhite);
             colorLighting = GX_TRUE;
             if (geometryFlags & rpGEOMETRYPRELIT) {
                 colorAmbientSource = GX_SRC_VTX;
@@ -252,7 +252,7 @@ RpGameCubeMaterialColorCallBack fn_804655D4(RwInt32 geometryFlags, RwUInt32 ligh
                 colorAmbientSource = GX_SRC_REG;
                 alphaAmbientSource = GX_SRC_REG;
                 alphaLighting = GX_FALSE;
-                GXSetChanAmbColor(GX_COLOR0A0, lbl_805FB1DC);
+                GXSetChanAmbColor(GX_COLOR0A0, OpaqueBlack);
             }
         } else {
             if (geometryFlags & rpGEOMETRYPRELIT) {
@@ -261,12 +261,12 @@ RpGameCubeMaterialColorCallBack fn_804655D4(RwInt32 geometryFlags, RwUInt32 ligh
                     alphaMaterialSource = GX_SRC_VTX;
                 } else {
                     alphaMaterialSource = GX_SRC_REG;
-                    GXSetChanMatColor(GX_ALPHA0, lbl_805FB1DC);
+                    GXSetChanMatColor(GX_ALPHA0, OpaqueBlack);
                 }
             } else {
                 colorMaterialSource = GX_SRC_REG;
                 alphaMaterialSource = GX_SRC_REG;
-                GXSetChanMatColor(GX_COLOR0A0, lbl_805FB1DC);
+                GXSetChanMatColor(GX_COLOR0A0, OpaqueBlack);
             }
             colorAmbientSource = GX_SRC_REG;
             alphaAmbientSource = GX_SRC_REG;
@@ -275,10 +275,10 @@ RpGameCubeMaterialColorCallBack fn_804655D4(RwInt32 geometryFlags, RwUInt32 ligh
         }
         numStages = 1;
         if (geometryFlags & rpGEOMETRYMODULATEMATERIALCOLOR) {
-            setMaterialColor = fn_8046528C;
+            setMaterialColor = MatFunc1;
         } else {
-            GXSetTevColor(GX_TEVREG0, lbl_805FB1D8);
-            setMaterialColor = fn_80465370;
+            GXSetTevColor(GX_TEVREG0, OpaqueWhite);
+            setMaterialColor = MatFunc2;
         }
         /* the lit colour times the material colour, plus the ambient light */
         GXSetTevColorIn(GX_TEVSTAGE0, GX_CC_ZERO, GX_CC_RASC, GX_CC_C0, GX_CC_C1);

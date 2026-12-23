@@ -366,7 +366,7 @@ EggMecaCtrlUnit_DispCanopy::EggMecaCtrlUnit_DispCanopy(EggMecaVarParam *param, i
     RpClump *source = static_cast<RpClump *>(
         UnkResourceManager_800122D4::Instance()->GetData(RESOURCE_BOSS, resourceIndex));
     if (source != 0) {
-        m_clump = fn_80457090(source);
+        m_clump = RpClumpClone(source);
     }
     if (m_clump != 0) {
         int index = fn_80169350(fn_80169364(m_clump));
@@ -379,11 +379,11 @@ EggMecaCtrlUnit_DispCanopy::EggMecaCtrlUnit_DispCanopy(EggMecaVarParam *param, i
 
 EggMecaCtrlUnit_DispCanopy::~EggMecaCtrlUnit_DispCanopy() {
     if (m_clump != 0) {
-        RpWorld *world = fn_8046256C(m_clump);
+        RpWorld *world = RpClumpGetWorld(m_clump);
         if (world != 0) {
-            fn_804623EC(world, m_clump);
+            RpWorldRemoveClump(world, m_clump);
         }
-        fn_80457468(m_clump);
+        RpClumpDestroy(m_clump);
         m_clump = 0;
         m_frame = 0;
     }
@@ -411,7 +411,7 @@ EggMecaCtrlUnit_DispEggman::EggMecaCtrlUnit_DispEggman(EggMecaVarParam *param, i
     RpClump *source = static_cast<RpClump *>(
         UnkResourceManager_800122D4::Instance()->GetData(RESOURCE_BOSS, resourceIndex));
     if (source != 0) {
-        m_clump = fn_80457090(source);
+        m_clump = RpClumpClone(source);
     }
     if (m_clump != 0) {
         int index = fn_80169350(fn_80169364(m_clump));
@@ -424,11 +424,11 @@ EggMecaCtrlUnit_DispEggman::EggMecaCtrlUnit_DispEggman(EggMecaVarParam *param, i
 
 EggMecaCtrlUnit_DispEggman::~EggMecaCtrlUnit_DispEggman() {
     if (m_clump != 0) {
-        RpWorld *world = fn_8046256C(m_clump);
+        RpWorld *world = RpClumpGetWorld(m_clump);
         if (world != 0) {
-            fn_804623EC(world, m_clump);
+            RpWorldRemoveClump(world, m_clump);
         }
-        fn_80457468(m_clump);
+        RpClumpDestroy(m_clump);
         m_clump = 0;
         m_frame = 0;
     }
@@ -510,7 +510,7 @@ EggMecaCtrlUnit_IronBall::EggMecaCtrlUnit_IronBall(EggMecaVarParam *param)
     RpClump *source =
         static_cast<RpClump *>(UnkResourceManager_800122D4::Instance()->GetData(RESOURCE_BOSS, 9));
     if (source != 0) {
-        m_clump = fn_80457090(source);
+        m_clump = RpClumpClone(source);
     }
     if (m_clump != 0) {
         int index = fn_80169350(fn_80169364(m_clump));
@@ -529,7 +529,7 @@ EggMecaCtrlUnit_IronBall::EggMecaCtrlUnit_IronBall(EggMecaVarParam *param)
             UnkResourceManager_800122D4::Instance()->GetData(RESOURCE_BOSS, 15));
         UnkRegistry_8010A458::Instance()->fn_801EB660(std::string("IronBall"), source);
         if (source != 0) {
-            m_stageClump = fn_80457090(source);
+            m_stageClump = RpClumpClone(source);
         }
         if (m_stageClump != 0) {
             int index = fn_80169350(fn_80169364(m_stageClump));
@@ -554,20 +554,20 @@ EggMecaCtrlUnit_IronBall::EggMecaCtrlUnit_IronBall(EggMecaVarParam *param)
 EggMecaCtrlUnit_IronBall::~EggMecaCtrlUnit_IronBall() {
     UnkRegistry_8010A458::Instance()->fn_801EB550(std::string("IronBall"));
     if (m_clump != 0) {
-        RpWorld *world = fn_8046256C(m_clump);
+        RpWorld *world = RpClumpGetWorld(m_clump);
         if (world != 0) {
-            fn_804623EC(world, m_clump);
+            RpWorldRemoveClump(world, m_clump);
         }
-        fn_80457468(m_clump);
+        RpClumpDestroy(m_clump);
         m_clump = 0;
         m_frame = 0;
     }
     if (m_stageClump != 0) {
-        RpWorld *world = fn_8046256C(m_stageClump);
+        RpWorld *world = RpClumpGetWorld(m_stageClump);
         if (world != 0) {
-            fn_804623EC(world, m_stageClump);
+            RpWorldRemoveClump(world, m_stageClump);
         }
-        fn_80457468(m_stageClump);
+        RpClumpDestroy(m_stageClump);
         m_stageClump = 0;
         m_stageFrame = 0;
     }
@@ -670,9 +670,9 @@ bool EggMecaCtrlUnit_IronBall::Update(float arg) {
             m_stageParameters->field_0x28 = lbl_8057D6A0.field_0xC.field_0x14;
         }
     } else if (field_0x61 && m_stageClump != 0) {
-        RpWorld *world = fn_8046256C(m_stageClump);
+        RpWorld *world = RpClumpGetWorld(m_stageClump);
         if (world != 0) {
-            fn_804623EC(world, m_stageClump);
+            RpWorldRemoveClump(world, m_stageClump);
         }
     }
     field_0x61 = m_eggMecaParam->field_0x24A;
@@ -1379,7 +1379,7 @@ EggMecaCtrlUnit_DispAura::EggMecaCtrlUnit_DispAura(EggMecaVarParam *param)
         static_cast<RpClump *>(UnkResourceManager_800122D4::Instance()->GetData(RESOURCE_BOSS, 7));
     UnkRegistry_8010A458::Instance()->fn_801EB660(std::string("Aura"), source);
     if (source != 0) {
-        m_clump = fn_80457090(source);
+        m_clump = RpClumpClone(source);
     }
     if (m_clump != 0) {
         int index = fn_80169350(fn_80169364(m_clump));
@@ -1405,11 +1405,11 @@ EggMecaCtrlUnit_DispAura::~EggMecaCtrlUnit_DispAura() {
         m_motion = 0;
     }
     if (m_clump != 0) {
-        RpWorld *world = fn_8046256C(m_clump);
+        RpWorld *world = RpClumpGetWorld(m_clump);
         if (world != 0) {
-            fn_804623EC(world, m_clump);
+            RpWorldRemoveClump(world, m_clump);
         }
-        fn_80457468(m_clump);
+        RpClumpDestroy(m_clump);
         m_clump = 0;
     }
     if (m_parameters != 0) {
@@ -1433,9 +1433,9 @@ bool EggMecaCtrlUnit_DispAura::Update(float arg) {
             m_parameters->field_0x28 = lbl_8057D6A0.field_0xC.field_0x14;
         }
     } else if (m_visible && m_clump != 0) {
-        RpWorld *world = fn_8046256C(m_clump);
+        RpWorld *world = RpClumpGetWorld(m_clump);
         if (world != 0) {
-            fn_804623EC(world, m_clump);
+            RpWorldRemoveClump(world, m_clump);
         }
     }
     m_visible = m_eggMecaParam->field_0x24A;

@@ -38,7 +38,7 @@ EffectParticleRW3::EffectParticleRW3(System::UnkEffectElementData2 *definition,
         m_flags &= ~System::ELEMENT_ACTIVE;
         return;
     }
-    fn_80458CBC(m_atomic, m_frame);
+    RpAtomicSetFrame(m_atomic, m_frame);
     PTANKEXT(m_atomic)->instFlags |= rpPTANKIFLAGACTPCOUNT;
     PTANKEXT(m_atomic)->actPCount = 0;
     PTANKEXT(m_atomic)->vertexAlphaBlend = TRUE;
@@ -80,7 +80,7 @@ EffectParticleRW3::EffectParticleRW3(System::UnkEffectElementData2 *definition,
             RwTexture *texture =
                 RwTexDictionaryFindNamedTexture(rwInfo->field_0x8, definition->field_0x58->name);
             if (texture != 0) {
-                fn_8045B270(m_atomic->geometry->matList.materials[0], texture);
+                RpMaterialSetTexture(m_atomic->geometry->matList.materials[0], texture);
             }
         }
     }
@@ -103,14 +103,14 @@ EffectParticleRW3::EffectParticleRW3(System::UnkEffectElementData2 *definition,
 
 EffectParticleRW3::~EffectParticleRW3() {
     if (m_atomic != 0) {
-        RpWorld *world = fn_804622F0(m_atomic);
+        RpWorld *world = RpAtomicGetWorld(m_atomic);
         if (world != 0) {
-            fn_8046221C(world, m_atomic);
+            RpWorldRemoveAtomic(world, m_atomic);
         }
-        fn_80458CBC(m_atomic, 0);
+        RpAtomicSetFrame(m_atomic, 0);
         PTANKEXT(m_atomic)->instFlags |= rpPTANKIFLAGACTPCOUNT;
         PTANKEXT(m_atomic)->actPCount = 0;
-        fn_8045B270(m_atomic->geometry->matList.materials[0], 0);
+        RpMaterialSetTexture(m_atomic->geometry->matList.materials[0], 0);
         static_cast<EffectManagerRW3 *>(m_manager)->fn_804324A0(m_atomic, m_maxCount);
     }
     if (m_frame != 0) {
@@ -255,11 +255,11 @@ EffectParticle3DRW3::~EffectParticle3DRW3() {
     if (m_particles != 0) {
         for (int i = 0; i < m_maxCount; i++) {
             if (m_particles[i].clump != 0) {
-                RpWorld *world = fn_8046256C(m_particles[i].clump);
+                RpWorld *world = RpClumpGetWorld(m_particles[i].clump);
                 if (world != 0) {
-                    fn_804623EC(world, m_particles[i].clump);
+                    RpWorldRemoveClump(world, m_particles[i].clump);
                 }
-                fn_80457468(m_particles[i].clump);
+                RpClumpDestroy(m_particles[i].clump);
             }
         }
         delete[] m_particles;
@@ -277,7 +277,7 @@ void EffectParticle3DRW3::Update(float deltaTime) {
                     return;
                 }
                 if (m_particles[i].clump == 0) {
-                    m_particles[i].clump = fn_80457090(m_clump);
+                    m_particles[i].clump = RpClumpClone(m_clump);
                 }
                 Matrix34 transform(lbl_805E0720);
                 transform.Translate(particle->m_position);
@@ -348,9 +348,9 @@ void EffectParticle3DRW3::Render() {
         if (m_world != 0) {
             for (int i = 0; i < m_maxCount; i++) {
                 if (m_particles[i].clump != 0 && m_particles[i].inWorld != 0) {
-                    RpWorld *world = fn_8046256C(m_particles[i].clump);
+                    RpWorld *world = RpClumpGetWorld(m_particles[i].clump);
                     if (world != 0) {
-                        fn_804623EC(world, m_particles[i].clump);
+                        RpWorldRemoveClump(world, m_particles[i].clump);
                     }
                     m_particles[i].inWorld = 0;
                 }
@@ -362,17 +362,17 @@ void EffectParticle3DRW3::Render() {
             if (particle != 0) {
                 if (m_world != 0) {
                     if (m_particles[i].inWorld == 0) {
-                        fn_804622FC(m_world, m_particles[i].clump);
+                        RpWorldAddClump(m_world, m_particles[i].clump);
                         m_particles[i].inWorld = 1;
                     }
                 } else {
-                    fn_80456BC4(m_particles[i].clump);
+                    RpClumpRender(m_particles[i].clump);
                 }
                 particle = particle->m_next;
             } else if (m_particles[i].inWorld != 0) {
-                RpWorld *world = fn_8046256C(m_particles[i].clump);
+                RpWorld *world = RpClumpGetWorld(m_particles[i].clump);
                 if (world != 0) {
-                    fn_804623EC(world, m_particles[i].clump);
+                    RpWorldRemoveClump(world, m_particles[i].clump);
                 }
                 m_particles[i].inWorld = 0;
             }

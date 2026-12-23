@@ -307,7 +307,7 @@ TObjEffCrash3DChildObj::TObjEffCrash3DChildObj(Task *parent, const Vector3 *orig
     m_velocity = direction;
     m_state = 1;
 
-    m_clump = fn_80457090(clump);
+    m_clump = RpClumpClone(clump);
     if (m_clump == 0) {
         Finish();
         return;
@@ -321,11 +321,11 @@ TObjEffCrash3DChildObj::TObjEffCrash3DChildObj(Task *parent, const Vector3 *orig
 
 TObjEffCrash3DChildObj::~TObjEffCrash3DChildObj() {
     if (m_clump != 0) {
-        RpWorld *world = fn_8046256C(m_clump);
+        RpWorld *world = RpClumpGetWorld(m_clump);
         if (world != 0) {
-            fn_804623EC(world, m_clump);
+            RpWorldRemoveClump(world, m_clump);
         }
-        fn_80457468(m_clump);
+        RpClumpDestroy(m_clump);
         m_clump = 0;
     }
 }
@@ -418,7 +418,7 @@ TObjEffCrash3DR::TObjEffCrash3DR(UnkEffectParams_8015F0B8 *params) : Task(params
     m_position = params->field_0x4;
     m_rotation = params->field_0x10;
     field_0x48 = params->field_0x50;
-    m_clump = fn_80457090(params->field_0x44);
+    m_clump = RpClumpClone(params->field_0x44);
     if (m_clump == 0) {
         Finish();
         return;
@@ -464,7 +464,7 @@ TObjEffCrash3DR::TObjEffCrash3DR(UnkEffectParams_8015F0B8 *params) : Task(params
                 break;
             }
             lbl_805EF200 = 0;
-            fn_80456C54(m_clump, fn_8015E17C, frame);
+            RpClumpForAllAtomics(m_clump, fn_8015E17C, frame);
             if (RpAtomic *atomic = lbl_805EF200) {
                 new TObjEffCrash3DRChildObj(this, &m_position, &m_rotation, &params->field_0x1C,
                                             &params->field_0x28, frame, atomic, params->field_0x34,
@@ -482,11 +482,11 @@ TObjEffCrash3DR::TObjEffCrash3DR(UnkEffectParams_8015F0B8 *params) : Task(params
 
 TObjEffCrash3DR::~TObjEffCrash3DR() {
     if (m_clump != 0) {
-        RpWorld *world = fn_8046256C(m_clump);
+        RpWorld *world = RpClumpGetWorld(m_clump);
         if (world != 0) {
-            fn_804623EC(world, m_clump);
+            RpWorldRemoveClump(world, m_clump);
         }
-        fn_80457468(m_clump);
+        RpClumpDestroy(m_clump);
         m_clump = 0;
     }
 }

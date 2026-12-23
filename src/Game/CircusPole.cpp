@@ -127,7 +127,7 @@ void CircusPole::OnDraw(RednerDrawArgs &args) {
 
         fn_800E9CEC(frame, rwCOMBINEREPLACE, m_charInfo->m_rotation.y);
         RwFrameTranslate(frame, &sphere.center, rwCOMBINEPOSTCONCAT);
-        fn_80456BC4(m_clump);
+        RpClumpRender(m_clump);
     }
 
     sphere.center.x = m_charInfo->m_position.x;
@@ -139,7 +139,7 @@ void CircusPole::OnDraw(RednerDrawArgs &args) {
 
         fn_800E9CEC(frame, rwCOMBINEREPLACE, m_charInfo->m_rotation.y);
         RwFrameTranslate(frame, &sphere.center, rwCOMBINEPOSTCONCAT);
-        fn_80456BC4(m_clump);
+        RpClumpRender(m_clump);
     }
 }
 

@@ -12,8 +12,8 @@
  * its triangles are valid. With preserveWindingOrder every strip starts at an even triangle, which
  * keeps its winding: a strip that would start at an odd one starts a triangle earlier, and a single
  * degenerate triangle before an odd one stays in the strip */
-void fn_8046D8C8(RxVertexIndex *indices, RwUInt32 numIndices, RwUInt32 *numStripsOut,
-                 RwUInt32 *numIndicesOut, RwBool preserveWindingOrder) {
+void _rwGCNTriStripGetStats(RxVertexIndex *indices, RwUInt32 numIndices, RwUInt32 *numStripsOut,
+                            RwUInt32 *numIndicesOut, RwBool preserveWindingOrder) {
     RwUInt32 length;
     RwUInt32 i;
 
@@ -56,9 +56,9 @@ void fn_8046D8C8(RxVertexIndex *indices, RwUInt32 numIndices, RwUInt32 *numStrip
 }
 
 /* Writes indices of a GX index type at a stride. The compiler expanded this function in
- * fn_8046DA24. A debug build of another GameCube game with this version of the library has it as a
- * function of its own, with this name and these parameters. It is not static there; this game has
- * no copy of it. */
+ * _rwGCNInstanceIndices. A debug build of another GameCube game with this version of the library
+ * has it as a function of its own, with this name and these parameters. It is not static there;
+ * this game has no copy of it. */
 static inline void _rwGCNInstanceIndicesCopy(RxVertexIndex *indices, RwUInt32 numIndices,
                                              RwUInt32 stride, RwUInt32 indexType, void *memory) {
     if (indexType == GX_INDEX8) {
@@ -91,9 +91,9 @@ static inline void _rwGCNInstanceIndicesCopy(RxVertexIndex *indices, RwUInt32 nu
 
 /* Writes one attribute's indices into a mesh's display list, split into the triangle strips that
  * the position indices give, each after its 3-byte header */
-void fn_8046DA24(RxVertexIndex *posIndices, RxVertexIndex *indices, RwUInt32 numIndices,
-                 RwBool removeDegen, RwUInt32 stride, RwUInt32 indexType,
-                 RwBool preserveWindingOrder, void *memory) {
+void _rwGCNInstanceIndices(RxVertexIndex *posIndices, RxVertexIndex *indices, RwUInt32 numIndices,
+                           RwBool removeDegen, RwUInt32 stride, RwUInt32 indexType,
+                           RwBool preserveWindingOrder, void *memory) {
     RwUInt32 numStripsWritten = 0;
     RwUInt32 numIndicesWritten = 0;
     RwUInt32 length = 0;
@@ -147,9 +147,9 @@ void fn_8046DA24(RxVertexIndex *posIndices, RxVertexIndex *indices, RwUInt32 num
 
 /* Writes the 3-byte headers of a mesh's display list: the GX primitive and its vertex count, for
  * each triangle strip or for the whole mesh */
-static void fn_8046E3E0(RxVertexIndex *posIndices, RwUInt32 numIndices, RwBool removeDegen,
-                        RwUInt32 stride, RwUInt8 primTypeVAT, RwBool preserveWindingOrder,
-                        void *memory) {
+static void WriteHeaders(RxVertexIndex *posIndices, RwUInt32 numIndices, RwBool removeDegen,
+                         RwUInt32 stride, RwUInt8 primTypeVAT, RwBool preserveWindingOrder,
+                         void *memory) {
     RwUInt32 i;
     RwUInt32 numStripsWritten = 0;
     RwUInt32 numIndicesWritten = 0;
@@ -199,8 +199,9 @@ static void fn_8046E3E0(RxVertexIndex *posIndices, RwUInt32 numIndices, RwBool r
 #define FILLINDEXED(offset, type)                                                                  \
     do {                                                                                           \
         if ((type) != GX_NONE) {                                                                   \
-            fn_8046DA24(displayListData->indices[GX_VA_POS], displayListData->indices[i],          \
-                        numIndices, removeDegen, stride, (type), preserveWindingOrder, memory);    \
+            _rwGCNInstanceIndices(displayListData->indices[GX_VA_POS],                             \
+                                  displayListData->indices[i], numIndices, removeDegen, stride,    \
+                                  (type), preserveWindingOrder, memory);                           \
             if ((type) == GX_INDEX8) {                                                             \
                 (offset) += 1;                                                                     \
             } else if ((type) == GX_INDEX16) {                                                     \
@@ -217,8 +218,9 @@ static void fn_8046E3E0(RxVertexIndex *posIndices, RwUInt32 numIndices, RwBool r
         if (type == GX_DIRECT) {                                                                   \
             fmt = (componentType);                                                                 \
             scale = (fixedPointScale);                                                             \
-            fn_8046A270(memory, displayListData->indices[i], fmt, numIndices, stride, scale);      \
-            (offset) += fn_80466A54(vtxDesc, n);                                                   \
+            _rwGCNVtxFmtInstTex(memory, displayListData->indices[i], fmt, numIndices, stride,      \
+                                scale);                                                            \
+            (offset) += rwGCNTexGetSize(vtxDesc, n);                                               \
         } else {                                                                                   \
             FILLINDEXED(offset, type);                                                             \
         }                                                                                          \
@@ -229,18 +231,18 @@ static void fn_8046E3E0(RxVertexIndex *posIndices, RwUInt32 numIndices, RwBool r
 #define TEXSCALE(vat, shift) ((1 << ((vat) >> (shift))) & 0x1F)
 
 /* Writes a mesh's display list: the strip headers, then each vertex's attributes in GX order */
-void fn_8046E594(RpGameCubeVertexDescBuilder *vtxDesc, RpGameCubeDisplayList *displayList,
-                 RpGameCubeIndexSource *displayListData, RwUInt32 numIndices, RwBool removeDegen,
-                 RwUInt32 stride, RwBool preserveWindingOrder, RwUInt8 primTypeVAT,
-                 const RwV3d *posOrigin) {
+void _rwGCNDisplayListFill(RpGameCubeVertexDescBuilder *vtxDesc, RpGameCubeDisplayList *displayList,
+                           RpGameCubeIndexSource *displayListData, RwUInt32 numIndices,
+                           RwBool removeDegen, RwUInt32 stride, RwBool preserveWindingOrder,
+                           RwUInt8 primTypeVAT, const RwV3d *posOrigin) {
     RwUInt32 offset;
     RwUInt32 type; /* of the attribute's descriptor */
     RwUInt32 fmt;  /* the component type */
     RwReal scale;
     RwUInt32 i; /* the attribute */
 
-    fn_8046E3E0(displayListData->indices[GX_VA_POS], numIndices, removeDegen, stride, primTypeVAT,
-                preserveWindingOrder, displayList->data);
+    WriteHeaders(displayListData->indices[GX_VA_POS], numIndices, removeDegen, stride, primTypeVAT,
+                 preserveWindingOrder, displayList->data);
     /* the vertex attributes, which come before the array attributes, after the strip's header */
     for (i = GX_VA_PNMTXIDX, offset = 3; i < GX_POS_MTX_ARRAY; i++) {
         void *memory = (RwUInt8 *)displayList->data + offset;
@@ -256,9 +258,9 @@ void fn_8046E594(RpGameCubeVertexDescBuilder *vtxDesc, RpGameCubeDisplayList *di
         case GX_VA_TEX6MTXIDX:
         case GX_VA_TEX7MTXIDX:
             if ((1 << i) & vtxDesc->vcd[0]) {
-                fn_8046DA24(displayListData->indices[GX_VA_POS], displayListData->indices[i],
-                            numIndices, removeDegen, stride, GX_INDEX8, preserveWindingOrder,
-                            memory);
+                _rwGCNInstanceIndices(displayListData->indices[GX_VA_POS],
+                                      displayListData->indices[i], numIndices, removeDegen, stride,
+                                      GX_INDEX8, preserveWindingOrder, memory);
                 offset++;
             }
             break;
@@ -271,9 +273,9 @@ void fn_8046E594(RpGameCubeVertexDescBuilder *vtxDesc, RpGameCubeDisplayList *di
                     RwUInt32 fmt = (vtxDesc->vat[0] >> 1) & 7;
                     RwReal scale = 1 << ((vtxDesc->vat[0] >> 4) & 0x1F);
 
-                    fn_80466B58(memory, displayListData->indices[i], fmt, numIndices, stride,
-                                posOrigin, scale);
-                    offset += fn_8046693C(vtxDesc);
+                    _rwGCNVtxFmtInstPos3D(memory, displayListData->indices[i], fmt, numIndices,
+                                          stride, posOrigin, scale);
+                    offset += rwGCNPosGetSize(vtxDesc);
                 }
             } else {
                 FILLINDEXED(offset, type);
@@ -285,15 +287,15 @@ void fn_8046E594(RpGameCubeVertexDescBuilder *vtxDesc, RpGameCubeDisplayList *di
             type = (vtxDesc->vcd[0] >> 11) & 3;
             if (cnt == GX_NRM_NBT) {
                 if (type == GX_DIRECT) {
-                    offset += fn_804669A0(vtxDesc) * 3;
+                    offset += rwGCNNrmGetSize(vtxDesc) * 3;
                 } else if (type != GX_NONE) {
                     RwUInt32 indexCnt;
 
                     if ((vtxDesc->vat[0] >> 31) == 0) {
                         indexCnt = 1;
-                        fn_8046DA24(displayListData->indices[GX_VA_POS],
-                                    displayListData->indices[i], numIndices, removeDegen, stride,
-                                    type, preserveWindingOrder, memory);
+                        _rwGCNInstanceIndices(displayListData->indices[GX_VA_POS],
+                                              displayListData->indices[i], numIndices, removeDegen,
+                                              stride, type, preserveWindingOrder, memory);
                     } else {
                         indexCnt = 3;
                     }
@@ -306,8 +308,8 @@ void fn_8046E594(RpGameCubeVertexDescBuilder *vtxDesc, RpGameCubeDisplayList *di
             } else if (type == GX_DIRECT) {
                 RwUInt32 fmt = (vtxDesc->vat[0] >> 10) & 7;
 
-                fn_80467BC8(memory, displayListData->indices[i], fmt, numIndices, stride);
-                offset += fn_804669A0(vtxDesc);
+                _rwGCNVtxFmtInstNrm(memory, displayListData->indices[i], fmt, numIndices, stride);
+                offset += rwGCNNrmGetSize(vtxDesc);
             } else {
                 FILLINDEXED(offset, type);
             }
@@ -319,8 +321,8 @@ void fn_8046E594(RpGameCubeVertexDescBuilder *vtxDesc, RpGameCubeDisplayList *di
             if (type == GX_DIRECT) {
                 RwUInt32 fmt = (vtxDesc->vat[0] >> ((i - GX_VA_CLR0) * 4 + 14)) & 7;
 
-                fn_804699F0(memory, displayListData->indices[i], fmt, numIndices, stride);
-                offset += fn_804669EC(vtxDesc, i - GX_VA_CLR0);
+                _rwGCNVtxFmtInstClr(memory, displayListData->indices[i], fmt, numIndices, stride);
+                offset += rwGCNClrGetSize(vtxDesc, i - GX_VA_CLR0);
             } else {
                 FILLINDEXED(offset, type);
             }
@@ -331,8 +333,9 @@ void fn_8046E594(RpGameCubeVertexDescBuilder *vtxDesc, RpGameCubeDisplayList *di
             if (type == GX_DIRECT) {
                 scale = 1 << ((vtxDesc->vat[0] >> 25) & 0x1F);
                 fmt = (vtxDesc->vat[0] >> 22) & 7;
-                fn_8046A270(memory, displayListData->indices[i], fmt, numIndices, stride, scale);
-                offset += fn_80466A54(vtxDesc, 0);
+                _rwGCNVtxFmtInstTex(memory, displayListData->indices[i], fmt, numIndices, stride,
+                                    scale);
+                offset += rwGCNTexGetSize(vtxDesc, 0);
             } else {
                 FILLINDEXED(offset, type);
             }

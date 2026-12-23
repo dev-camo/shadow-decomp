@@ -32,12 +32,12 @@ extern "C" void fn_80038B18(RpClump *clump);
  * ApplySelectedEntry) before it calls the render callback it replaced (behaviour from its body). */
 extern "C" void fn_800389F8(RpClump *clump, int value);
 
-/* Registers the game's 0x20-byte plugin (ID 0x1FF) with fn_80458B6C and its stream callbacks
- * with fn_80458BEC, keeping the plugin's offset for the accessors of Game/fn_800379DC.cpp.
- * Returns 1 when the stream registration returns that offset and 0 otherwise, also when the
- * first registration fails (behaviour from its body; the result is a RenderWare boolean, declared
- * int here so that this header needs no RenderWare header). Game/fn_80048E90.cpp calls it with
- * the plugin attach functions. */
+/* Registers the game's 0x20-byte plugin (ID 0x1FF) with RpAtomicRegisterPlugin and its stream
+ * callbacks with RpAtomicRegisterPluginStream, keeping the plugin's offset for the accessors of
+ * Game/fn_800379DC.cpp. Returns 1 when the stream registration returns that offset and 0 otherwise,
+ * also when the first registration fails (behaviour from its body; the result is a RenderWare
+ * boolean, declared int here so that this header needs no RenderWare header). Game/fn_80048E90.cpp
+ * calls it with the plugin attach functions. */
 extern "C" int fn_80037E0C(void);
 
 #endif

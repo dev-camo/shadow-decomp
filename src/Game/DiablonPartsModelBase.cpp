@@ -169,11 +169,11 @@ UnkDiablonModel_802DB4D0::~UnkDiablonModel_802DB4D0() {
     m_anim = 0;
     m_player = 0;
     if (m_clump != 0) {
-        RpWorld *world = fn_8046256C(m_clump);
+        RpWorld *world = RpClumpGetWorld(m_clump);
         if (world != 0) {
-            fn_804623EC(world, m_clump);
+            RpWorldRemoveClump(world, m_clump);
         }
-        fn_80457468(m_clump);
+        RpClumpDestroy(m_clump);
         m_clump = 0;
     }
 }
@@ -199,7 +199,7 @@ void UnkDiablonModel_802DB4D0::CreateClump(const UnkDiablonModelDesc_80501B38 *d
     UnkManager_8003A840 *worlds = UnkManager_8003A840::Instance();
     m_clump = static_cast<RpClump *>(resources->GetData(m_diablon->field_0x84, desc->field_0x0));
     if (m_clump != 0) {
-        m_clump = fn_80457090(m_clump);
+        m_clump = RpClumpClone(m_clump);
         fn_80038C84(m_clump);
         int worldIndex = fn_80169350(fn_80169364(m_clump));
         SetClumpWorld(worlds->GetWorld(worldIndex), m_clump);

@@ -13,7 +13,7 @@ UnkBulletModel_8005930C::UnkBulletModel_8005930C(int resourceKey, int resourceIn
     m_clump = static_cast<RpClump *>(
         UnkResourceManager_800122D4::Instance()->GetData(resourceKey, resourceIndex));
     if (m_clump != 0) {
-        m_clump = fn_80457090(m_clump);
+        m_clump = RpClumpClone(m_clump);
         m_frame = RwFrameGetRoot(static_cast<RwFrame *>(m_clump->object.parent));
         int worldIndex = fn_80169350(fn_80169364(m_clump));
         SetClumpWorld(UnkManager_8003A840::Instance()->GetWorld(worldIndex), m_clump);
@@ -22,11 +22,11 @@ UnkBulletModel_8005930C::UnkBulletModel_8005930C(int resourceKey, int resourceIn
 
 UnkBulletModel_8005930C::~UnkBulletModel_8005930C() {
     if (m_clump != 0) {
-        RpWorld *world = fn_8046256C(m_clump);
+        RpWorld *world = RpClumpGetWorld(m_clump);
         if (world != 0) {
-            fn_804623EC(world, m_clump);
+            RpWorldRemoveClump(world, m_clump);
         }
-        fn_80457468(m_clump);
+        RpClumpDestroy(m_clump);
         m_clump = 0;
         m_frame = 0;
     }

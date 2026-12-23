@@ -82,7 +82,7 @@ static RpAtomic *fn_80167944(RpAtomic *atomic, void *data) {
 
 GadgetParticleCtrl::GadgetParticleCtrl(RpClump *clump) {
     if (clump != 0) {
-        fn_80456C54(clump, fn_80167944, &m_entries);
+        RpClumpForAllAtomics(clump, fn_80167944, &m_entries);
     }
 }
 
@@ -231,7 +231,7 @@ void GadgetParticleCtrl::fn_80167010(int attrId) {
 }
 
 void GadgetParticleCtrl::fn_80166FDC(RpClump *clump) {
-    fn_80456C54(clump, fn_80167944, &m_entries);
+    RpClumpForAllAtomics(clump, fn_80167944, &m_entries);
 }
 
 void GadgetParticleCtrl::fn_80166F88() {

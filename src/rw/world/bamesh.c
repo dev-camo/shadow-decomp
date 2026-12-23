@@ -38,27 +38,27 @@ CHECK_SIZEOF(BinMesh, 0x8);
  * original symbol is (0x805EDDC0); without it the pointer is emitted in .sbss. Revisit when the
  * original declaration is found. */
 #pragma explicit_zero_data on
-static RwFreeList *lbl_805EDDC0 = NULL;
+static RwFreeList *MeshStatic = NULL;
 #pragma explicit_zero_data reset
 
-RwModuleInfo lbl_805F14F0;
+RwModuleInfo meshModule;
 
 /* Allocates a mesh header of size bytes, with its meshes */
-RpMeshHeader *fn_8045BF30(RwUInt32 size) {
+RpMeshHeader *_rpMeshHeaderCreate(RwUInt32 size) {
     return RwMalloc(size, rwMEMHINTDUR_EVENT | rwID_MESHMODULE);
 }
 
 /* Destroys the build mesh free list (inferred) */
 static inline void MeshDestroyFreeList(void) {
-    if (lbl_805EDDC0 != NULL) {
-        RwFreeListDestroy(lbl_805EDDC0);
-        lbl_805EDDC0 = NULL;
+    if (MeshStatic != NULL) {
+        RwFreeListDestroy(MeshStatic);
+        MeshStatic = NULL;
     }
 }
 
 /* engine plugin destructor: the last instance destroys the build mesh free list */
-void *fn_8045BF64(void *instance, RwInt32 offset, RwInt32 size) {
-    if (--lbl_805F14F0.numInstances == 0) {
+void *_rpMeshClose(void *instance, RwInt32 offset, RwInt32 size) {
+    if (--meshModule.numInstances == 0) {
         MeshDestroyFreeList();
     }
     return instance;
@@ -66,18 +66,18 @@ void *fn_8045BF64(void *instance, RwInt32 offset, RwInt32 size) {
 
 /* engine plugin constructor: the build mesh free list, the serial numbers and the primitive type
  * tables */
-void *fn_8045BFBC(void *instance, RwInt32 offset, RwInt32 size) {
-    lbl_805F14F0.globalsOffset = offset;
-    if (lbl_805F14F0.numInstances == 0) {
-        lbl_805EDDC0 =
+void *_rpMeshOpen(void *instance, RwInt32 offset, RwInt32 size) {
+    meshModule.globalsOffset = offset;
+    if (meshModule.numInstances == 0) {
+        MeshStatic =
             RwFreeListCreate(sizeof(RpBuildMesh), 50, 4, rwMEMHINTDUR_GLOBAL | rwID_MESHMODULE);
-        if (lbl_805EDDC0 == NULL) {
+        if (MeshStatic == NULL) {
             MeshDestroyFreeList();
             return NULL;
         }
     }
     RPMESHGLOBAL(nextSerialNum) = 1;
-    lbl_805F14F0.numInstances++;
+    meshModule.numInstances++;
 
     RPMESHGLOBAL(meshFlagsToPrimType)[0] = rwPRIMTYPETRILIST;
     RPMESHGLOBAL(meshFlagsToPrimType)[rpMESHHEADERTRISTRIP] = rwPRIMTYPETRISTRIP;
@@ -96,8 +96,8 @@ void *fn_8045BFBC(void *instance, RwInt32 offset, RwInt32 size) {
 }
 
 /* Creates a build mesh with room for numTriangles triangles */
-RpBuildMesh *fn_8045C144(RwUInt32 numTriangles) {
-    RpBuildMesh *buildMesh = RwFreeListAlloc(lbl_805EDDC0, rwMEMHINTDUR_EVENT | rwID_MESHMODULE);
+RpBuildMesh *_rpBuildMeshCreate(RwUInt32 numTriangles) {
+    RpBuildMesh *buildMesh = RwFreeListAlloc(MeshStatic, rwMEMHINTDUR_EVENT | rwID_MESHMODULE);
 
     if (buildMesh != NULL) {
         buildMesh->numTriangles = 0;
@@ -107,7 +107,7 @@ RpBuildMesh *fn_8045C144(RwUInt32 numTriangles) {
             buildMesh->meshTriangles =
                 RwMalloc(bytes, rwMEMHINTFLAG_RESIZABLE | rwMEMHINTDUR_EVENT | rwID_MESHMODULE);
             if (buildMesh->meshTriangles == NULL) {
-                RwFreeListFree(lbl_805EDDC0, buildMesh);
+                RwFreeListFree(MeshStatic, buildMesh);
                 RPWORLDERROR((E_RW_NOMEM, bytes));
                 return NULL;
             }
@@ -122,17 +122,17 @@ RpBuildMesh *fn_8045C144(RwUInt32 numTriangles) {
     return NULL;
 }
 
-RwBool fn_8045C26C(RpBuildMesh *buildMesh) {
+RwBool _rpBuildMeshDestroy(RpBuildMesh *buildMesh) {
     if (buildMesh->meshTriangles != NULL) {
         RwFree(buildMesh->meshTriangles);
         buildMesh->meshTriangles = NULL;
     }
-    RwFreeListFree(lbl_805EDDC0, buildMesh);
+    RwFreeListFree(MeshStatic, buildMesh);
     return TRUE;
 }
 
 /* Destroys a mesh header; the shared empty header, all zero, is not freed */
-RwBool fn_8045C2D4(RpMeshHeader *mesh) {
+RwBool _rpMeshDestroy(RpMeshHeader *mesh) {
     if (mesh->flags != 0 || mesh->numMeshes != 0 || mesh->serialNum != 0 ||
         mesh->totalIndicesInMesh != 0 || mesh->firstMeshOffset != 0) {
         RwFree(mesh);
@@ -141,9 +141,10 @@ RwBool fn_8045C2D4(RpMeshHeader *mesh) {
 }
 
 /* Adds a triangle, growing the triangle buffer by one when it is full */
-RpBuildMesh *fn_8045C340(RpBuildMesh *buildMesh, RpMaterial *material, RwUInt16 vert0,
-                         RwUInt16 vert1, RwUInt16 vert2, RwUInt16 matIndex, RwUInt16 textureIndex,
-                         RwUInt16 rasterIndex, RwUInt16 pipelineIndex) {
+RpBuildMesh *_rpBuildMeshAddTriangle(RpBuildMesh *buildMesh, RpMaterial *material, RwUInt16 vert0,
+                                     RwUInt16 vert1, RwUInt16 vert2, RwUInt16 matIndex,
+                                     RwUInt16 textureIndex, RwUInt16 rasterIndex,
+                                     RwUInt16 pipelineIndex) {
     if (buildMesh->numTriangles >= buildMesh->triangleBufferSize) {
         RwUInt32 bytes = (buildMesh->numTriangles + 1) * sizeof(RpBuildMeshTriangle);
         RpBuildMeshTriangle *triangles;
@@ -175,7 +176,8 @@ RpBuildMesh *fn_8045C340(RpBuildMesh *buildMesh, RpMaterial *material, RwUInt16 
 }
 
 /* Calls back for each mesh of a header until the callback returns NULL */
-RpMeshHeader *fn_8045C4E4(RpMeshHeader *meshHeader, RpMeshCallBack callBack, void *data) {
+RpMeshHeader *_rpMeshHeaderForAllMeshes(RpMeshHeader *meshHeader, RpMeshCallBack callBack,
+                                        void *data) {
     RwInt32 numMeshes = meshHeader->numMeshes;
     RpMesh *mesh = (RpMesh *)((RwUInt8 *)(meshHeader + 1) + meshHeader->firstMeshOffset);
 
@@ -189,8 +191,8 @@ RpMeshHeader *fn_8045C4E4(RpMeshHeader *meshHeader, RpMeshCallBack callBack, voi
 }
 
 /* Writes a mesh header and its meshes; the indices only when they are not instanced */
-RwStream *fn_8045C56C(const RpMeshHeader *meshHeader, const void *object, RwStream *stream,
-                      const RpMaterialList *matList) {
+RwStream *_rpMeshWrite(const RpMeshHeader *meshHeader, const void *object, RwStream *stream,
+                       const RpMaterialList *matList) {
     BinMeshHeader binMeshHeader;
     BinMesh binMesh;
     RwUInt32 buffer[rpMESHINDEXBUFFERSIZE];
@@ -213,7 +215,7 @@ RwStream *fn_8045C56C(const RpMeshHeader *meshHeader, const void *object, RwStre
     type = ((const RwObject *)object)->type;
     while (numMeshes--) {
         binMesh.numIndices = mesh->numIndices;
-        binMesh.matIndex = fn_8045B8EC(matList, mesh->material);
+        binMesh.matIndex = _rpMaterialListFindMaterialIndex(matList, mesh->material);
         if (binMesh.matIndex < 0) {
             binMesh.matIndex = 0;
         }
@@ -244,7 +246,7 @@ RwStream *fn_8045C56C(const RpMeshHeader *meshHeader, const void *object, RwStre
 }
 
 /* Reads a mesh header and its meshes, which follow it, with their indices after them */
-RpMeshHeader *fn_8045C770(RwStream *stream, const void *object, const RpMaterialList *matList) {
+RpMeshHeader *_rpMeshRead(RwStream *stream, const void *object, const RpMaterialList *matList) {
     BinMeshHeader binMeshHeader;
     BinMesh binMesh;
     RwUInt32 buffer[rpMESHINDEXBUFFERSIZE];
@@ -285,7 +287,7 @@ RpMeshHeader *fn_8045C770(RwStream *stream, const void *object, const RpMaterial
                 return NULL;
             }
             mesh->numIndices = binMesh.numIndices;
-            mesh->material = fn_8045B79C(matList, binMesh.matIndex);
+            mesh->material = _rpMaterialListGetMaterial(matList, binMesh.matIndex);
             mesh->indices = indices;
 
             if (rpMESHINDEXED(type, object)) {
@@ -311,7 +313,7 @@ RpMeshHeader *fn_8045C770(RwStream *stream, const void *object, const RpMaterial
 }
 
 /* The stream size of a mesh header and its meshes */
-RwInt32 fn_8045C9C8(const RpMeshHeader *meshHeader, const void *object) {
+RwInt32 _rpMeshSize(const RpMeshHeader *meshHeader, const void *object) {
     if (rpMESHNATIVE(((const RwObject *)object)->type, object)) {
         return sizeof(BinMeshHeader) + meshHeader->numMeshes * sizeof(BinMesh);
     }
@@ -320,6 +322,6 @@ RwInt32 fn_8045C9C8(const RpMeshHeader *meshHeader, const void *object) {
 }
 
 /* The next mesh serial number */
-RwInt16 fn_8045CA20(void) {
+RwInt16 _rpMeshGetNextSerialNumber(void) {
     return RPMESHGLOBAL(nextSerialNum)++;
 }

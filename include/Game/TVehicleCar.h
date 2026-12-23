@@ -78,7 +78,7 @@ CHECK_SIZEOF(Vehicle::VehicleCarTypeData, 0x188);
 
 /* A loaded model of a car (placeholder name). */
 struct VehicleCarModel {
-    /* A copy of the resource's clump (fn_80457090), owned. */
+    /* A copy of the resource's clump (RpClumpClone), owned. */
     /* 0x0 */ RpClump *m_clump;
     /* 0x4 */ RpWorld *m_world;
     /* 0x8 */ _stMtnPlayWork *m_motion;
@@ -165,7 +165,7 @@ class TVehicleCar : public TVehicleBase {
      * motion, a motion control from bank m_models.m_motionBanks[index] set to the motion and an
      * Unk80015A7C for the two. Unchecked: the resource manager
      * (UnkResourceManager_800122D4::Instance) must exist; when the resource has a clump, its copy
-     * (fn_80457090), the world (GetWorld) and, for a model with a motion, the motion control
+     * (RpClumpClone), the world (GetWorld) and, for a model with a motion, the motion control
      * (fn_8041B908) are used without a null check. */
     void fn_801B8F04(int index);
     /* Calls fn_801B8F04 for each enabled model of the body. */

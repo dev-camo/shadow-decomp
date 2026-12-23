@@ -105,9 +105,10 @@ RwBool fn_80453A78(void) {
     if (RwEngineRegisterPlugin(0, rpID_UVANIMPLUGIN, fn_80453980, fn_80453A14) < 0) {
         return FALSE;
     }
-    lbl_805F149C = fn_8045B2CC(sizeof(RpUVAnimMaterialExtension), rpID_UVANIMPLUGIN, fn_80453B24,
-                               fn_80453B64, fn_80453C04);
-    streamOffset = fn_8045B30C(rpID_UVANIMPLUGIN, fn_80453FB0, fn_80453E24, fn_80454294);
+    lbl_805F149C = RpMaterialRegisterPlugin(sizeof(RpUVAnimMaterialExtension), rpID_UVANIMPLUGIN,
+                                            fn_80453B24, fn_80453B64, fn_80453C04);
+    streamOffset =
+        RpMaterialRegisterPluginStream(rpID_UVANIMPLUGIN, fn_80453FB0, fn_80453E24, fn_80454294);
     return streamOffset >= 0 && lbl_805F149C >= 0;
 }
 

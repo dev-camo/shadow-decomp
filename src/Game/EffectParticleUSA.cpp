@@ -65,7 +65,7 @@ EffectParticleUSA::EffectParticleUSA(::Effect::System::UnkEffectElementData2 *de
                 RwTexture *texture =
                     RwTexDictionaryFindNamedTexture(dictionary, definition->field_0x58->name);
                 if (texture != 0) {
-                    fn_8045B270(m_atomic->geometry->matList.materials[0], texture);
+                    RpMaterialSetTexture(m_atomic->geometry->matList.materials[0], texture);
                 }
             }
         }

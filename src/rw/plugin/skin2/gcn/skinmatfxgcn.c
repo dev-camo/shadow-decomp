@@ -10,15 +10,15 @@ RpAtomic *fn_80451A6C(RpAtomic *atomic, RpGameCubeRenderMesh *renderMesh) {
 
     if (fn_804A8478(renderMesh)) {
         if (GAMECUBEVERTEXFORMAT(atomic->geometry) == NULL) {
-            fn_80463104(atomic->geometry, lbl_805F16B8);
+            RpGameCubeGeometrySetVtxFmt(atomic->geometry, lbl_805F16B8);
         }
-        mode = fn_80462C28();
+        mode = RxGameCubePreInstanceGetOptimize();
         if (mode == 1) {
-            fn_80462C20(0);
+            RxGameCubePreInstanceSetOptimize(0);
         }
         atomic = fn_8044D924(atomic, renderMesh);
         if (mode == 1) {
-            fn_80462C20(1);
+            RxGameCubePreInstanceSetOptimize(1);
         }
         return atomic;
     }
@@ -59,7 +59,7 @@ RpAtomic *fn_80451BCC(RpAtomic *atomic, RpGameCubeRenderMesh *renderMesh) {
     instance->syncToken = _RwDlTokenCurrent;
     meshHeader = atomic->geometry->mesh;
     ltm = RwFrameGetLTM(atomic->object.parent);
-    fn_80462C30(GAMECUBEVERTEXFORMAT(atomic->geometry), renderMesh);
+    _rwDlVtxFmtSetup(GAMECUBEVERTEXFORMAT(atomic->geometry), renderMesh);
 
     skin = fn_8044CCAC(atomic->geometry);
     if (skin->maxNumWeightsForVertex > 1) {

@@ -79,11 +79,11 @@ UnkActor_80170A9C::~UnkActor_80170A9C() {
     }
     memset(&field_0xC, 0, sizeof(field_0xC));
     if (field_0x4 != 0) {
-        RpWorld *world = fn_8046256C(field_0x4);
+        RpWorld *world = RpClumpGetWorld(field_0x4);
         if (world != 0) {
-            fn_804623EC(world, field_0x4);
+            RpWorldRemoveClump(world, field_0x4);
         }
-        fn_80457468(field_0x4);
+        RpClumpDestroy(field_0x4);
         field_0x8 = 0;
     }
     memset(&field_0x4, 0, 8);
@@ -113,11 +113,11 @@ void UnkActor_80170A9C::fn_8017079C() {
             }
         }
         if (field_0xB4[i].field_0x8 != 0) {
-            RpWorld *world = fn_8046256C(field_0xB4[i].field_0x8);
+            RpWorld *world = RpClumpGetWorld(field_0xB4[i].field_0x8);
             if (world != 0) {
-                fn_804623EC(world, field_0xB4[i].field_0x8);
+                RpWorldRemoveClump(world, field_0xB4[i].field_0x8);
             }
-            fn_80457468(field_0xB4[i].field_0x8);
+            RpClumpDestroy(field_0xB4[i].field_0x8);
             field_0xB4[i].field_0xC = 0;
         }
     }
@@ -257,7 +257,7 @@ void UnkActor_80170A9C::fn_8017014C() {
  * revisit when the original name or another caller is found. */
 inline void StartMorph(RpClump *clump, RpDMorphAnimation *animation) {
     if (clump != 0 && animation != 0) {
-        fn_80456C54(clump, fn_8016F70C, animation);
+        RpClumpForAllAtomics(clump, fn_8016F70C, animation);
     }
 }
 
@@ -273,7 +273,7 @@ void UnkActor_80170A9C::fn_8017000C() {
     if (field_0x8 == 2) {
         for (int i = 1; i < 20; i++) {
             if (field_0xB4[i].field_0x3C != 0 && field_0xB4[i].field_0x40 == 0) {
-                field_0xB4[i].field_0x8 = fn_80457090(field_0x4);
+                field_0xB4[i].field_0x8 = RpClumpClone(field_0x4);
                 field_0xB4[i].field_0x40 =
                     new Unk80015A7C(field_0xB4[i].field_0x8, field_0xB4[i].field_0x3C);
             }
@@ -371,7 +371,7 @@ void UnkActor_80170A9C::fn_8016FAAC(float from, float to) {
         if (!field_0xE28) {
             float frames = (to - from) / 30.0f;
             if (field_0x4 != 0) {
-                fn_80456C54(field_0x4, fn_8016F6D8, &frames);
+                RpClumpForAllAtomics(field_0x4, fn_8016F6D8, &frames);
             }
         } else {
             StartMorph(field_0x4, field_0xC.field_0x0);
@@ -465,18 +465,18 @@ bool UnkActor_80170A9C::fn_8016F88C() {
 bool UnkActor_80170A9C::fn_8016F7F4() {
     field_0xE38 = false;
     if (field_0x20.field_0xC != 0) {
-        RpWorld *world = fn_8046256C(field_0x20.field_0xC);
+        RpWorld *world = RpClumpGetWorld(field_0x20.field_0xC);
         if (world != 0) {
-            fn_804623EC(world, field_0x20.field_0xC);
+            RpWorldRemoveClump(world, field_0x20.field_0xC);
         }
     }
     /* Set again after each part is removed, so the result is always true. */
     bool removed = true;
     for (int i = 1; i < 20; i++) {
         if (field_0xB4[i].field_0x8 != 0) {
-            RpWorld *world = fn_8046256C(field_0xB4[i].field_0x8);
+            RpWorld *world = RpClumpGetWorld(field_0xB4[i].field_0x8);
             if (world != 0) {
-                fn_804623EC(world, field_0xB4[i].field_0x8);
+                RpWorldRemoveClump(world, field_0xB4[i].field_0x8);
                 removed = true;
             }
         }
@@ -502,7 +502,7 @@ bool UnkActor_80170A9C::fn_8016F73C(RwMatrix *matrix) {
     return false;
 }
 
-/* fn_80456C54 callbacks over a clump's atomics: start the morph animation passed as data
+/* RpClumpForAllAtomics callbacks over a clump's atomics: start the morph animation passed as data
  * (fn_8016F70C) or advance it by the frame time that data points to (fn_8016F6D8). */
 RpAtomic *fn_8016F70C(RpAtomic *atomic, void *data) {
     fn_804443A0(atomic, static_cast<RpDMorphAnimation *>(data));

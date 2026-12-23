@@ -18,7 +18,7 @@ EffectObjectRW3::EffectObjectRW3(System::UnkEffectElementData4 *definition,
     EffectLaunchInfoRW3 *rwInfo = dynamic_cast<EffectLaunchInfoRW3 *>(info);
     if (rwInfo != 0) {
         if (rwInfo->field_0xC != 0) {
-            m_clump = fn_80457090(rwInfo->field_0xC);
+            m_clump = RpClumpClone(rwInfo->field_0xC);
         }
         if (m_clump == 0) {
             m_flags &= ~System::ELEMENT_ACTIVE;
@@ -29,11 +29,11 @@ EffectObjectRW3::EffectObjectRW3(System::UnkEffectElementData4 *definition,
 
 EffectObjectRW3::~EffectObjectRW3() {
     if (m_clump != 0) {
-        RpWorld *world = fn_8046256C(m_clump);
+        RpWorld *world = RpClumpGetWorld(m_clump);
         if (world != 0) {
-            fn_804623EC(world, m_clump);
+            RpWorldRemoveClump(world, m_clump);
         }
-        fn_80457468(m_clump);
+        RpClumpDestroy(m_clump);
         m_clump = 0;
     }
 }
@@ -72,19 +72,19 @@ void EffectObjectRW3::Update(float deltaTime) {
 void EffectObjectRW3::Render() {
     if ((m_flags & System::ELEMENT_ACTIVE) == 0 || (m_flags & System::ELEMENT_FLAG_8) != 0) {
         if (m_inWorld != 0) {
-            RpWorld *world = fn_8046256C(m_clump);
+            RpWorld *world = RpClumpGetWorld(m_clump);
             if (world != 0) {
-                fn_804623EC(world, m_clump);
+                RpWorldRemoveClump(world, m_clump);
             }
             m_inWorld = 0;
         }
     } else {
         if (m_world != 0 && m_inWorld == 0) {
-            fn_804622FC(m_world, m_clump);
+            RpWorldAddClump(m_world, m_clump);
             m_inWorld = 1;
         }
         if (m_inWorld == 0 && m_clump != 0) {
-            fn_80456BC4(m_clump);
+            RpClumpRender(m_clump);
         }
     }
 }

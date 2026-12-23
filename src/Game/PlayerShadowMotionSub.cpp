@@ -38,9 +38,9 @@ class UnkMotionSubImpl_8034FBFC {
     void RemoveFromWorlds() {
         for (int i = 0; i < 3; i++) {
             if (m_clumps[i] != 0) {
-                RpWorld *world = fn_8046256C(m_clumps[i]);
+                RpWorld *world = RpClumpGetWorld(m_clumps[i]);
                 if (world != 0) {
-                    fn_804623EC(world, m_clumps[i]);
+                    RpWorldRemoveClump(world, m_clumps[i]);
                 }
             }
         }
@@ -69,7 +69,7 @@ UnkMotionSubImpl_8034FBFC::UnkMotionSubImpl_8034FBFC(const boost::shared_ptr<Pla
             m_clumps[i] = 0;
         }
         if (m_clumps[i] != 0) {
-            m_clumps[i] = fn_80457090(m_clumps[i]);
+            m_clumps[i] = RpClumpClone(m_clumps[i]);
             fn_80038198(m_clumps[i], m_owner->field_0x230->fn_800AA584());
         }
     }
@@ -80,7 +80,7 @@ UnkMotionSubImpl_8034FBFC::~UnkMotionSubImpl_8034FBFC() {
     RemoveFromWorlds();
     for (int i = 0; i < 3; i++) {
         if (m_clumps[i] != 0) {
-            fn_80457468(m_clumps[i]);
+            RpClumpDestroy(m_clumps[i]);
             m_clumps[i] = 0;
         }
     }

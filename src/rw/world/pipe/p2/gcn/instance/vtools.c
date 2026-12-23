@@ -32,17 +32,19 @@ static RwInt32 FixedPointScale(RwUInt32 shift) {
         if (GAMECUBEATTRIBUTEINDEXED(type)) {                                                      \
             RwUInt8 componentType = (compType);                                                    \
                                                                                                    \
-            fn_8046A270(instance->vertexDescriptors[numDescriptors].data, source->data[attribute], \
-                        componentType, source->numElements[attribute],                             \
-                        instance->vertexDescriptors[numDescriptors].stride, (scale));              \
+            _rwGCNVtxFmtInstTex(instance->vertexDescriptors[numDescriptors].data,                  \
+                                source->data[attribute], componentType,                            \
+                                source->numElements[attribute],                                    \
+                                instance->vertexDescriptors[numDescriptors].stride, (scale));      \
             numDescriptors++;                                                                      \
         }                                                                                          \
     } while (0)
 
 /* Writes the arrays of the indexed attributes through their vertex descriptors; positions are
  * made relative to the origin */
-void fn_8046F6CC(RpGameCubeVertexDescBuilder *builder, RpGameCubeInstanceData *instance,
-                 RpGameCubeVertexSource *source, RwBool compressedNormals, const RwV3d *origin) {
+void _rwGCNVertexBufferFill(RpGameCubeVertexDescBuilder *builder, RpGameCubeInstanceData *instance,
+                            RpGameCubeVertexSource *source, RwBool compressedNormals,
+                            const RwV3d *origin) {
     RwInt32 numDescriptors = 0;
     RwUInt32 attribute;
 
@@ -55,11 +57,11 @@ void fn_8046F6CC(RpGameCubeVertexDescBuilder *builder, RpGameCubeInstanceData *i
                 RwUInt32 vat = builder->vat[0];
 
                 if ((vat & 1) == GX_POS_XYZ) {
-                    fn_80466B58(instance->vertexDescriptors[numDescriptors].data,
-                                source->data[attribute], (vat >> 1) & 7,
-                                source->numElements[attribute],
-                                instance->vertexDescriptors[numDescriptors].stride, origin,
-                                FixedPointScale((vat >> 4) & 0x1F));
+                    _rwGCNVtxFmtInstPos3D(instance->vertexDescriptors[numDescriptors].data,
+                                          source->data[attribute], (vat >> 1) & 7,
+                                          source->numElements[attribute],
+                                          instance->vertexDescriptors[numDescriptors].stride,
+                                          origin, FixedPointScale((vat >> 4) & 0x1F));
                     numDescriptors++;
                 }
             }
@@ -73,24 +75,26 @@ void fn_8046F6CC(RpGameCubeVertexDescBuilder *builder, RpGameCubeInstanceData *i
                 RwInt32 compType = (vat >> 10) & 7;
                 if (((vat >> 9) & 1) == GX_NRM_NBT) {
                     if (!compressedNormals) {
-                        fn_80468ADC(instance->vertexDescriptors[numDescriptors].data,
-                                    source->data[attribute], compType,
-                                    source->numElements[attribute],
-                                    instance->vertexDescriptors[numDescriptors].stride);
+                        _rwGCNVtxFmtInstNBT(instance->vertexDescriptors[numDescriptors].data,
+                                            source->data[attribute], compType,
+                                            source->numElements[attribute],
+                                            instance->vertexDescriptors[numDescriptors].stride);
                     } else {
-                        fn_804692C0(instance->vertexDescriptors[numDescriptors].data,
-                                    source->data[attribute], compType,
-                                    source->numElements[attribute],
-                                    instance->vertexDescriptors[numDescriptors].stride);
+                        _rwGCNVtxFmtInstNBTCmp(instance->vertexDescriptors[numDescriptors].data,
+                                               source->data[attribute], compType,
+                                               source->numElements[attribute],
+                                               instance->vertexDescriptors[numDescriptors].stride);
                     }
                 } else if (!compressedNormals) {
-                    fn_80467BC8(instance->vertexDescriptors[numDescriptors].data,
-                                source->data[attribute], compType, source->numElements[attribute],
-                                instance->vertexDescriptors[numDescriptors].stride);
+                    _rwGCNVtxFmtInstNrm(instance->vertexDescriptors[numDescriptors].data,
+                                        source->data[attribute], compType,
+                                        source->numElements[attribute],
+                                        instance->vertexDescriptors[numDescriptors].stride);
                 } else {
-                    fn_804683AC(instance->vertexDescriptors[numDescriptors].data,
-                                source->data[attribute], compType, source->numElements[attribute],
-                                instance->vertexDescriptors[numDescriptors].stride);
+                    _rwGCNVtxFmtInstNrmCmp(instance->vertexDescriptors[numDescriptors].data,
+                                           source->data[attribute], compType,
+                                           source->numElements[attribute],
+                                           instance->vertexDescriptors[numDescriptors].stride);
                 }
                 numDescriptors++;
             }
@@ -101,11 +105,11 @@ void fn_8046F6CC(RpGameCubeVertexDescBuilder *builder, RpGameCubeInstanceData *i
             RwUInt32 type = (builder->vcd[0] >> ((attribute - GX_VA_CLR0) * 2 + 13)) & 3;
 
             if (GAMECUBEATTRIBUTEINDEXED(type)) {
-                fn_804699F0(instance->vertexDescriptors[numDescriptors].data,
-                            source->data[attribute],
-                            (builder->vat[0] >> ((attribute - GX_VA_CLR0) * 4 + 14)) & 7,
-                            source->numElements[attribute],
-                            instance->vertexDescriptors[numDescriptors].stride);
+                _rwGCNVtxFmtInstClr(instance->vertexDescriptors[numDescriptors].data,
+                                    source->data[attribute],
+                                    (builder->vat[0] >> ((attribute - GX_VA_CLR0) * 4 + 14)) & 7,
+                                    source->numElements[attribute],
+                                    instance->vertexDescriptors[numDescriptors].stride);
                 numDescriptors++;
             }
             break;
@@ -135,11 +139,11 @@ void fn_8046F6CC(RpGameCubeVertexDescBuilder *builder, RpGameCubeInstanceData *i
             RwUInt32 type = (builder->vcd[1] >> 8) & 3;
 
             if (GAMECUBEATTRIBUTEINDEXED(type)) {
-                fn_8046A270(instance->vertexDescriptors[numDescriptors].data,
-                            source->data[attribute], (builder->vat[1] >> 28) & 7,
-                            source->numElements[attribute],
-                            instance->vertexDescriptors[numDescriptors].stride,
-                            FixedPointScale(builder->vat[2] & 0x1F));
+                _rwGCNVtxFmtInstTex(instance->vertexDescriptors[numDescriptors].data,
+                                    source->data[attribute], (builder->vat[1] >> 28) & 7,
+                                    source->numElements[attribute],
+                                    instance->vertexDescriptors[numDescriptors].stride,
+                                    FixedPointScale(builder->vat[2] & 0x1F));
                 numDescriptors++;
             }
             break;

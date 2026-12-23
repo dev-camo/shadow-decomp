@@ -158,14 +158,14 @@ typedef struct RpAtomic RpAtomic;
 
 typedef RpAtomic *(*RpAtomicCallBackRender)(RpAtomic *atomic);
 
-/* the atomic render callback installed when none is given (inferred) */
-RpAtomic *fn_80455EB4(RpAtomic *atomic);
+/* the atomic render callback installed when none is given */
+RpAtomic *AtomicDefaultRenderCallBack(RpAtomic *atomic);
 
 #define RpAtomicSetRenderCallBack(atomic, callback)                                                \
     do {                                                                                           \
         (atomic)->renderCallBack = (callback);                                                     \
         if ((atomic)->renderCallBack == NULL) {                                                    \
-            (atomic)->renderCallBack = fn_80455EB4;                                                \
+            (atomic)->renderCallBack = AtomicDefaultRenderCallBack;                                \
         }                                                                                          \
     } while (0)
 
@@ -322,26 +322,27 @@ typedef struct RpWorld {
     /* 0x3C */ RwLinkList directionalLightList;
     /* 0x44 */ RwV3d worldOrigin;
     /* 0x50 */ RwBBox boundingBox;
-    /* 0x68 */ RpWorldSectorCallBackRender renderCallBack; /* for each sector (fn_80460120) */
+    /* for each sector (RpWorldSetSectorRenderCallBack) */
+    /* 0x68 */ RpWorldSectorCallBackRender renderCallBack;
     /* 0x6C */ RxPipeline *pipeline;
 } RpWorld;
 CHECK_SIZEOF(RpWorld, 0x70);
 
-extern RwPluginRegistry lbl_8056D880; /* world sector plugins */
-extern RwPluginRegistry lbl_8056D898; /* world plugins */
+extern RwPluginRegistry sectorTKList; /* world sector plugins */
+extern RwPluginRegistry worldTKList;  /* world plugins */
 
-/* worlds (inferred) */
-RpWorld *fn_804556F4(RwStream *stream); /* stream read */
-RwBool fn_8045FFA0(RpWorld *world);     /* destroy */
+/* worlds */
+RpWorld *RpWorldStreamRead(RwStream *stream);
+RwBool RpWorldDestroy(RpWorld *world);
 /* finishes a world read from a stream; the world, or NULL on failure */
-RpWorld *fn_8045FDB0(RpWorld *world);
-RpWorld *fn_8045FBA4(RpWorld *world);
-RpWorld *fn_80460138(RwBBox *boundingBox); /* creates an empty world */
-RpWorld *fn_8045FF5C(RpWorld *world);      /* renders the world in the current camera */
+RpWorld *RpWorldUnlock(RpWorld *world);
+RpWorld *_rpWorldSetupSectorBoundingBoxes(RpWorld *world);
+RpWorld *RpWorldCreate(RwBBox *boundingBox); /* creates an empty world */
+RpWorld *RpWorldRender(RpWorld *world);      /* renders the world in the current camera */
 /* adds a world to the list of worlds, with the size of its allocation */
-void fn_8045FCFC(RpWorld *world, RwUInt32 memorySize);
+void _rpWorldRegisterWorld(RpWorld *world, RwUInt32 memorySize);
 /* sets the world sector render callback, or the default one for NULL */
-RpWorld *fn_80460120(RpWorld *world, RpWorldSectorCallBackRender fpCallBack);
+RpWorld *RpWorldSetSectorRenderCallBack(RpWorld *world, RpWorldSectorCallBackRender fpCallBack);
 
 /* A tie between an atomic and a world sector it is in (0x18 bytes) */
 typedef struct RpTie {
@@ -365,133 +366,145 @@ typedef struct RpLightTie {
 } RpLightTie;
 CHECK_SIZEOF(RpLightTie, 0x18);
 
-/* world sectors (inferred): destroying a sector tree in a world allocated as one block, or with
+/* world sectors: destroying a sector tree in a world allocated as one block, or with
  * separate allocations */
-void fn_8045F6E0(RpSector *sector);
-void fn_8045F7D0(RpSector *sector);
+void _rpWorldSectorDeinstanceAll(RpSector *sector);
+void _rpWorldSectorDestroyRecurse(RpSector *sector);
 
 /* renders a sector with the current world's sector render callback */
-RpWorldSector *fn_8045F2C8(RpWorldSector *sector);
+RpWorldSector *RpWorldSectorRender(RpWorldSector *sector);
 
 typedef RpWorldSector *(*RpWorldSectorCallBack)(RpWorldSector *sector, void *data);
 
 /* calls back for each world sector until the callback returns NULL */
-RpWorld *fn_804606F0(RpWorld *world, RpWorldSectorCallBack fpCallBack, void *pData);
-/* calls back for each world sector in a camera's view frustum (inferred) */
-RwCamera *fn_804624E8(RwCamera *camera, RpWorldSectorCallBack callBack, void *data);
+RpWorld *RpWorldForAllWorldSectors(RpWorld *world, RpWorldSectorCallBack fpCallBack, void *pData);
+/* calls back for each world sector in a camera's view frustum */
+RwCamera *RwCameraForAllSectorsInFrustum(RwCamera *camera, RpWorldSectorCallBack callBack,
+                                         void *data);
 
-/* engine plugin constructors and destructors of the world modules (inferred from their
- * registration in fn_8046080C) */
-void *fn_8045B048(void *instance, RwInt32 offset, RwInt32 size);
-void *fn_8045B0D8(void *instance, RwInt32 offset, RwInt32 size);
-void *fn_8045BFBC(void *instance, RwInt32 offset, RwInt32 size);
-void *fn_8045BF64(void *instance, RwInt32 offset, RwInt32 size);
-void *fn_80458CF8(void *instance, RwInt32 offset, RwInt32 size);
-void *fn_80458D10(void *instance, RwInt32 offset, RwInt32 size);
-void *fn_80456A50(void *instance, RwInt32 offset, RwInt32 size);
-void *fn_80456994(void *instance, RwInt32 offset, RwInt32 size);
-void *fn_8045AE98(void *instance, RwInt32 offset, RwInt32 size);
-void *fn_8045AE20(void *instance, RwInt32 offset, RwInt32 size);
-void *fn_8045F2A0(void *instance, RwInt32 offset, RwInt32 size);
-void *fn_8045F2B4(void *instance, RwInt32 offset, RwInt32 size);
-void *fn_80455CF8(void *instance, RwInt32 offset, RwInt32 size);
-void *fn_80455CE4(void *instance, RwInt32 offset, RwInt32 size);
+/* engine plugin constructors and destructors of the world modules */
+void *_rpMaterialOpen(void *instance, RwInt32 offset, RwInt32 size);
+void *_rpMaterialClose(void *instance, RwInt32 offset, RwInt32 size);
+void *_rpMeshOpen(void *instance, RwInt32 offset, RwInt32 size);
+void *_rpMeshClose(void *instance, RwInt32 offset, RwInt32 size);
+void *_rpGeometryOpen(void *instance, RwInt32 offset, RwInt32 size);
+void *_rpGeometryClose(void *instance, RwInt32 offset, RwInt32 size);
+void *_rpClumpOpen(void *instance, RwInt32 offset, RwInt32 size);
+void *_rpClumpClose(void *instance, RwInt32 offset, RwInt32 size);
+void *_rpLightOpen(void *instance, RwInt32 offset, RwInt32 size);
+void *_rpLightClose(void *instance, RwInt32 offset, RwInt32 size);
+void *_rpSectorOpen(void *instance, RwInt32 offset, RwInt32 size);
+void *_rpSectorClose(void *instance, RwInt32 offset, RwInt32 size);
+void *_rpBinaryWorldOpen(void *instance, RwInt32 offset, RwInt32 size);
+void *_rpBinaryWorldClose(void *instance, RwInt32 offset, RwInt32 size);
 
-/* plugin data stream callbacks: the clump's, the world's and the material's rights (inferred) */
-RwStream *fn_80455D4C(RwStream *stream, RwInt32 length, void *object, RwInt32 offset, RwInt32 size);
-RwStream *fn_80455DC8(RwStream *stream, RwInt32 length, const void *object, RwInt32 offset,
-                      RwInt32 size);
-RwInt32 fn_80455E44(const void *object, RwInt32 offset, RwInt32 size);
-RwStream *fn_80454AA4(RwStream *stream, RwInt32 length, void *object, RwInt32 offset, RwInt32 size);
-RwStream *fn_80454B20(RwStream *stream, RwInt32 length, const void *object, RwInt32 offset,
-                      RwInt32 size);
-RwInt32 fn_80454B9C(const void *object, RwInt32 offset, RwInt32 size);
-RwStream *fn_80454BC4(RwStream *stream, RwInt32 length, void *object, RwInt32 offset, RwInt32 size);
-RwStream *fn_80454C40(RwStream *stream, RwInt32 length, const void *object, RwInt32 offset,
-                      RwInt32 size);
-RwInt32 fn_80454CBC(const void *object, RwInt32 offset, RwInt32 size);
-RwStream *fn_8045AF28(RwStream *stream, RwInt32 length, void *object, RwInt32 offset, RwInt32 size);
-RwStream *fn_8045AFA4(RwStream *stream, RwInt32 length, const void *object, RwInt32 offset,
-                      RwInt32 size);
-RwInt32 fn_8045B020(const void *object, RwInt32 offset, RwInt32 size);
+/* plugin data stream callbacks: the clump's, the world's and the material's rights */
+RwStream *_rpReadAtomicRights(RwStream *stream, RwInt32 length, void *object, RwInt32 offset,
+                              RwInt32 size);
+RwStream *_rpWriteAtomicRights(RwStream *stream, RwInt32 length, const void *object, RwInt32 offset,
+                               RwInt32 size);
+RwInt32 _rpSizeAtomicRights(const void *object, RwInt32 offset, RwInt32 size);
+RwStream *_rpReadWorldRights(RwStream *stream, RwInt32 length, void *object, RwInt32 offset,
+                             RwInt32 size);
+RwStream *_rpWriteWorldRights(RwStream *stream, RwInt32 length, const void *object, RwInt32 offset,
+                              RwInt32 size);
+RwInt32 _rpSizeWorldRights(const void *object, RwInt32 offset, RwInt32 size);
+RwStream *_rpReadSectRights(RwStream *stream, RwInt32 length, void *object, RwInt32 offset,
+                            RwInt32 size);
+RwStream *_rpWriteSectRights(RwStream *stream, RwInt32 length, const void *object, RwInt32 offset,
+                             RwInt32 size);
+RwInt32 _rpSizeSectRights(const void *object, RwInt32 offset, RwInt32 size);
+RwStream *_rpReadMaterialRights(RwStream *stream, RwInt32 length, void *object, RwInt32 offset,
+                                RwInt32 size);
+RwStream *_rpWriteMaterialRights(RwStream *stream, RwInt32 length, const void *object,
+                                 RwInt32 offset, RwInt32 size);
+RwInt32 _rpSizeMaterialRights(const void *object, RwInt32 offset, RwInt32 size);
 
-/* native geometry and world sector data in a stream (inferred) */
-RwInt32 fn_8046510C(const RpGeometry *geometry);
-RwStream *fn_80465138(RwStream *stream, const RpGeometry *geometry);
-RpGeometry *fn_80465180(RwStream *stream, RpGeometry *geometry);
-RwInt32 fn_804651AC(const RpWorldSector *sector);
-RwStream *fn_80465200(RwStream *stream, const RpWorldSector *sector);
-RpWorldSector *fn_80465260(RwStream *stream, RpWorldSector *sector);
+/* native geometry and world sector data in a stream */
+RwInt32 _rpGeometryNativeSize(const RpGeometry *geometry);
+RwStream *_rpGeometryNativeWrite(RwStream *stream, const RpGeometry *geometry);
+RpGeometry *_rpGeometryNativeRead(RwStream *stream, RpGeometry *geometry);
+RwInt32 _rpWorldSectorNativeSize(const RpWorldSector *sector);
+RwStream *_rpWorldSectorNativeWrite(RwStream *stream, const RpWorldSector *sector);
+RpWorldSector *_rpWorldSectorNativeRead(RwStream *stream, RpWorldSector *sector);
 
-/* the other world plugin attachments, each TRUE on success (inferred) */
-RwBool fn_80456B48(void);
-RwBool fn_80461E20(void);
-RwBool fn_8046318C(void);
+/* the other world plugin attachments, each TRUE on success */
+RwBool _rpClumpRegisterExtensions(void);
+RwBool _rpWorldObjRegisterExtensions(void);
+RwBool _rxWorldDevicePluginAttach(void);
 
-/* the pipeline module's open and close (inferred) */
-RwBool fn_80462798(void);
-void fn_80462770(void);
+/* the pipeline module's open and close */
+RwBool _rpWorldPipelineOpen(void);
+void _rpWorldPipelineClose(void);
 
-/* the platform pipelines (inferred): the open steps, each TRUE on success, and the close steps */
-RwBool fn_804631CC(void);
-RwBool fn_80463298(void);
-RwBool fn_804631D8(void);
-void fn_80463244(void);
-void fn_80463308(void);
-void fn_804631D4(void);
+/* the platform pipelines: the open steps, each TRUE on success, and the close steps */
+RwBool _rpCreatePlatformMaterialPipelines(void);
+RwBool _rpCreatePlatformAtomicPipelines(void);
+RwBool _rpCreatePlatformWorldSectorPipelines(void);
+void _rpDestroyPlatformWorldSectorPipelines(void);
+void _rpDestroyPlatformAtomicPipelines(void);
+void _rpDestroyPlatformMaterialPipelines(void);
 
-/* ties (inferred): unlink a tie from both its lists and free it */
-RwBool fn_80460D80(RpLightTie *tie);
-RwBool fn_80460DF0(RpTie *tie);
+/* ties: unlink a tie from both its lists and free it */
+RwBool _rpLightTieDestroy(RpLightTie *tie);
+RwBool _rpTieDestroy(RpTie *tie);
 
-/* material lists (inferred) */
-RpMaterialList *fn_8045B924(RwStream *stream, RpMaterialList *matList); /* stream read */
+RpMaterialList *_rpMaterialListStreamRead(RwStream *stream, RpMaterialList *matList);
 
-/* plugin registration (inferred): fn_80458B6C registers with the registry used by the object code
- * around fn_804566D0, which the intersection tests call on an atomic (the registry's 0x70-byte
- * object size alone does not identify it); fn_8045994C and fn_8045998C register with geometries
- * (0x60 bytes); fn_8045F2F8 and fn_8045F338 with world sectors (0x88), whose plugin data the
+/* plugin registration: RpAtomicRegisterPlugin registers with the registry used by the object code
+ * around RpAtomicGetWorldBoundingSphere, which the intersection tests call on an atomic (the
+ * registry's 0x70-byte object size alone does not identify it); RpGeometryRegisterPlugin and
+ * RpGeometryRegisterPluginStream register with geometries (0x60 bytes); RpWorldSectorRegisterPlugin
+ * and RpWorldSectorRegisterPluginStream with world sectors (0x88), whose plugin data the
  * intersection tests read */
-RwInt32 fn_80458B6C(RwInt32 size, RwUInt32 pluginID, RwPluginObjectConstructor constructor,
-                    RwPluginObjectDestructor destructor, RwPluginObjectCopy copy);
-RwInt32 fn_80458BEC(RwUInt32 pluginID, RwPluginDataChunkReadCallBack read,
-                    RwPluginDataChunkWriteCallBack write, RwPluginDataChunkGetSizeCallBack getSize);
-RwInt32 fn_80458C90(RwUInt32 pluginID); /* the atomic plugin offset of a plugin */
-RwInt32 fn_8045994C(RwInt32 size, RwUInt32 pluginID, RwPluginObjectConstructor constructor,
-                    RwPluginObjectDestructor destructor, RwPluginObjectCopy copy);
-RwInt32 fn_8045998C(RwUInt32 pluginID, RwPluginDataChunkReadCallBack read,
-                    RwPluginDataChunkWriteCallBack write, RwPluginDataChunkGetSizeCallBack getSize);
-/* atomic stream callbacks that run on every load and for the plugin's rights (inferred) */
-RwInt32 fn_80458C28(RwUInt32 pluginID,
-                    RwBool (*callBack)(void *object, RwInt32 offset, RwInt32 size));
-RwInt32 fn_80458C5C(RwUInt32 pluginID, RwBool (*callBack)(void *object, RwInt32 offset,
-                                                          RwInt32 size, RwUInt32 extraData));
+RwInt32 RpAtomicRegisterPlugin(RwInt32 size, RwUInt32 pluginID,
+                               RwPluginObjectConstructor constructor,
+                               RwPluginObjectDestructor destructor, RwPluginObjectCopy copy);
+RwInt32 RpAtomicRegisterPluginStream(RwUInt32 pluginID, RwPluginDataChunkReadCallBack read,
+                                     RwPluginDataChunkWriteCallBack write,
+                                     RwPluginDataChunkGetSizeCallBack getSize);
+RwInt32 RpAtomicGetPluginOffset(RwUInt32 pluginID);
+RwInt32 RpGeometryRegisterPlugin(RwInt32 size, RwUInt32 pluginID,
+                                 RwPluginObjectConstructor constructor,
+                                 RwPluginObjectDestructor destructor, RwPluginObjectCopy copy);
+RwInt32 RpGeometryRegisterPluginStream(RwUInt32 pluginID, RwPluginDataChunkReadCallBack read,
+                                       RwPluginDataChunkWriteCallBack write,
+                                       RwPluginDataChunkGetSizeCallBack getSize);
+/* atomic stream callbacks that run on every load and for the plugin's rights */
+RwInt32 RpAtomicSetStreamAlwaysCallBack(RwUInt32 pluginID,
+                                        RwBool (*callBack)(void *object, RwInt32 offset,
+                                                           RwInt32 size));
+RwInt32 RpAtomicSetStreamRightsCallBack(RwUInt32 pluginID,
+                                        RwBool (*callBack)(void *object, RwInt32 offset,
+                                                           RwInt32 size, RwUInt32 extraData));
 
-/* atomics (inferred from their use) */
-RpAtomic *fn_80456DD8(void);                                                   /* create */
-RwBool fn_80456FD8(RpAtomic *atomic);                                          /* destroy */
-RpAtomic *fn_80456F0C(RpAtomic *atomic, RpGeometry *geometry, RwUInt32 flags); /* set geometry */
-RpAtomic *fn_80458CBC(RpAtomic *atomic, RwFrame *frame);                       /* set frame */
-RwSphere *fn_804566D0(RpAtomic *atomic); /* the world bounding sphere, updated */
-RpWorld *fn_804622F0(RpAtomic *atomic);  /* the world the atomic is in, or NULL */
+/* atomics */
+RpAtomic *RpAtomicCreate(void);
+RwBool RpAtomicDestroy(RpAtomic *atomic);
+RpAtomic *RpAtomicSetGeometry(RpAtomic *atomic, RpGeometry *geometry, RwUInt32 flags);
+RpAtomic *RpAtomicSetFrame(RpAtomic *atomic, RwFrame *frame);
+RwSphere *RpAtomicGetWorldBoundingSphere(RpAtomic *atomic); /* the world bounding sphere, updated */
+RpWorld *RpAtomicGetWorld(RpAtomic *atomic); /* the world the atomic is in, or NULL */
 /* brings an atomic's bounding sphere up to date with its morph targets */
-void fn_80456560(RpAtomic *atomic);
+void _rpAtomicResyncInterpolatedSphere(RpAtomic *atomic);
 
 /* An atomic's local bounding sphere, updated first if its interpolator marks it dirty */
 #define RpAtomicGetBoundingSphere(atomic)                                                          \
-    ((((atomic)->interpolator.flags & rpINTERPOLATORDIRTYSPHERE) ? fn_80456560(atomic) : (void)0), \
+    ((((atomic)->interpolator.flags & rpINTERPOLATORDIRTYSPHERE)                                   \
+          ? _rpAtomicResyncInterpolatedSphere(atomic)                                              \
+          : (void)0),                                                                              \
      &(atomic)->boundingSphere)
 
 /* RpAtomicSetGeometry flags */
 #define rpATOMICSAMEBOUNDINGSPHERE 0x1
 
-/* clumps (inferred) */
-RpClump *fn_80456BC4(RpClump *clump);                   /* render */
-RpClump *fn_804573A8(void);                             /* create */
-RwBool fn_80457468(RpClump *clump);                     /* destroy */
-RpClump *fn_80457090(RpClump *clump);                   /* clone */
-RpClump *fn_80457608(RpClump *clump, RpAtomic *atomic); /* add an atomic */
-RpClump *fn_80457698(RwStream *stream);                 /* stream read */
+/* clumps */
+RpClump *RpClumpRender(RpClump *clump);
+RpClump *RpClumpCreate(void);
+RwBool RpClumpDestroy(RpClump *clump);
+RpClump *RpClumpClone(RpClump *clump);
+RpClump *RpClumpAddAtomic(RpClump *clump, RpAtomic *atomic);
+RpClump *RpClumpStreamRead(RwStream *stream);
 
 /* lights (inferred) */
 /* A light (0x40 bytes): its object subtype is the light type and its private flag says whether its
@@ -516,30 +529,31 @@ typedef RpLight *(*RpLightCallBack)(RpLight *light, void *data);
 typedef RwCamera *(*RwCameraCallBack)(RwCamera *camera, void *data);
 
 /* calling back for a clump's atomics, cameras and lights until the callback returns NULL */
-RpClump *fn_80456C54(RpClump *clump, RpAtomicCallBack callBack, void *data);
-RpClump *fn_80456CD0(RpClump *clump, RwCameraCallBack callBack, void *data);
-RpClump *fn_80456D54(RpClump *clump, RpLightCallBack callBack, void *data);
-RwInt32 fn_80458BAC(RwInt32 size, RwUInt32 pluginID, RwPluginObjectConstructor constructor,
-                    RwPluginObjectDestructor destructor, RwPluginObjectCopy copy); /* clumps */
+RpClump *RpClumpForAllAtomics(RpClump *clump, RpAtomicCallBack callBack, void *data);
+RpClump *RpClumpForAllCameras(RpClump *clump, RwCameraCallBack callBack, void *data);
+RpClump *RpClumpForAllLights(RpClump *clump, RpLightCallBack callBack, void *data);
+RwInt32 RpClumpRegisterPlugin(RwInt32 size, RwUInt32 pluginID,
+                              RwPluginObjectConstructor constructor,
+                              RwPluginObjectDestructor destructor, RwPluginObjectCopy copy);
 
-/* world objects (inferred) */
-RpWorld *fn_8046066C(RpWorld *world, RpMaterialCallBack callBack, void *data);
-RpWorld *fn_80462130(RpWorld *world, RwCamera *camera); /* adds a camera */
-RpWorld *fn_80462184(RpWorld *world, RwCamera *camera); /* removes a camera */
-RpWorld *fn_804621B0(const RwCamera *camera);           /* the camera's world */
-RpWorld *fn_804621C0(RpWorld *world, RpAtomic *atomic); /* adds an atomic */
-RpWorld *fn_8046221C(RpWorld *world, RpAtomic *atomic); /* removes an atomic */
-RpWorld *fn_804622FC(RpWorld *world, RpClump *clump);   /* adds a clump */
-RpWorld *fn_804623EC(RpWorld *world, RpClump *clump);   /* removes a clump */
-RpWorld *fn_8046256C(const RpClump *clump);
-RpWorld *fn_80462578(RpWorld *world, RpLight *light); /* adds a light */
-RpWorld *fn_80462618(RpWorld *world, RpLight *light); /* removes a light */
+/* world objects */
+RpWorld *RpWorldForAllMaterials(RpWorld *world, RpMaterialCallBack callBack, void *data);
+RpWorld *RpWorldAddCamera(RpWorld *world, RwCamera *camera);
+RpWorld *RpWorldRemoveCamera(RpWorld *world, RwCamera *camera);
+RpWorld *RwCameraGetWorld(const RwCamera *camera);
+RpWorld *RpWorldAddAtomic(RpWorld *world, RpAtomic *atomic);
+RpWorld *RpWorldRemoveAtomic(RpWorld *world, RpAtomic *atomic);
+RpWorld *RpWorldAddClump(RpWorld *world, RpClump *clump);
+RpWorld *RpWorldRemoveClump(RpWorld *world, RpClump *clump);
+RpWorld *RpClumpGetWorld(const RpClump *clump);
+RpWorld *RpWorldAddLight(RpWorld *world, RpLight *light);
+RpWorld *RpWorldRemoveLight(RpWorld *world, RpLight *light);
 /* attaches the pipeline plugin: nothing to attach, returns TRUE */
-RwBool fn_80462884(void);
+RwBool _rpWorldPipeAttach(void);
 /* attaches the world plugins to the engine: TRUE on success (defined in rw/world/baworld.c) */
-RwBool fn_8046080C(void);
-RpWorld *fn_8045FEA0(const RpWorldSector *sector); /* the world a sector belongs to */
-#define rpLIGHT 3                                  /* RwObject type of a light */
+RwBool RpWorldPluginAttach(void);
+RpWorld *RpWorldSectorGetWorld(const RpWorldSector *sector); /* the world a sector belongs to */
+#define rpLIGHT 3                                            /* RwObject type of a light */
 
 /* RpLightType: a light's object subtype */
 typedef enum RpLightType {
@@ -560,19 +574,17 @@ typedef enum RpLightType {
 
 #define rpLIGHTPRIVATENOCHROMA 0x1 /* the colour is white or grey */
 
-RpLight *fn_8045AD34(RwInt32 type);       /* create */
-RwReal fn_8045A818(const RpLight *light); /* the cone angle of a spot light, in radians */
-RpLight *fn_8045AB1C(RwStream *stream);   /* stream read */
-RwBool fn_8045ACD4(RpLight *light);       /* destroy */
+RpLight *RpLightCreate(RwInt32 type);
+RwReal RpLightGetConeAngle(const RpLight *light); /* the cone angle of a spot light, in radians */
+RpLight *RpLightStreamRead(RwStream *stream);
+RwBool RpLightDestroy(RpLight *light);
 
-/* Sets the radius of a light. */
-RpLight *fn_8045A784(RpLight *light, RwReal radius);
+RpLight *RpLightSetRadius(RpLight *light, RwReal radius);
 /* Sets the colour of a light. */
-RpLight *fn_8045A7C4(RpLight *light, const RwRGBAReal *color);
+RpLight *RpLightSetColor(RpLight *light, const RwRGBAReal *color);
 /* Sets the cone angle of a spot light: 0 to pi/2 radians, otherwise returns NULL. */
-RpLight *fn_8045AA44(RpLight *light, RwReal angle);
-/* The world a light is in. */
-RpWorld *fn_804626EC(const RpLight *light);
+RpLight *RpLightSetConeAngle(RpLight *light, RwReal angle);
+RpWorld *RpLightGetWorld(const RpLight *light);
 
 /* The geometries of a clump stream (8 bytes) */
 typedef struct RpGeometryList {
@@ -581,8 +593,8 @@ typedef struct RpGeometryList {
 } RpGeometryList;
 CHECK_SIZEOF(RpGeometryList, 0x8);
 
-RpGeometry *fn_804599C8(RwStream *stream);     /* geometry stream read */
-RpGeometry *fn_8045984C(RpGeometry *geometry); /* add a reference */
+RpGeometry *RpGeometryStreamRead(RwStream *stream);
+RpGeometry *RpGeometryAddRef(RpGeometry *geometry); /* add a reference */
 
 /* RpGeometry lock flags */
 #define rpGEOMETRYLOCKPOLYGONS 0x1
@@ -598,12 +610,15 @@ RpGeometry *fn_8045984C(RpGeometry *geometry); /* add a reference */
 /* the texture coordinate sets of an RpGeometry format */
 #define rpGEOMETRYTEXCOORDSETS(flags) (((flags) & 0xFF0000) >> 16)
 
-/* material lists (inferred) */
-RpMaterialList *fn_8045B788(RpMaterialList *matList);                     /* initialise */
-RpMaterialList *fn_8045B6F0(RpMaterialList *matList);                     /* deinitialise */
-RpMaterial *fn_8045B79C(const RpMaterialList *matList, RwInt32 matIndex); /* at matIndex */
-RwInt32 fn_8045B7AC(RpMaterialList *matList, RpMaterial *material); /* append: its index or -1 */
-RwInt32 fn_8045B8EC(const RpMaterialList *matList, const RpMaterial *material); /* index or -1 */
+/* material lists */
+RpMaterialList *_rpMaterialListInitialize(RpMaterialList *matList);   /* initialise */
+RpMaterialList *_rpMaterialListDeinitialize(RpMaterialList *matList); /* deinitialise */
+/* at matIndex */
+RpMaterial *_rpMaterialListGetMaterial(const RpMaterialList *matList, RwInt32 matIndex);
+/* append: its index or -1 */
+RwInt32 _rpMaterialListAppendMaterial(RpMaterialList *matList, RpMaterial *material);
+/* index or -1 */
+RwInt32 _rpMaterialListFindMaterialIndex(const RpMaterialList *matList, const RpMaterial *material);
 
 /* A triangle of a mesh being built (0x14 bytes) */
 typedef struct RpBuildMeshTriangle {
@@ -624,43 +639,52 @@ typedef struct RpBuildMesh {
 } RpBuildMesh;
 CHECK_SIZEOF(RpBuildMesh, 0xC);
 
-/* meshes and mesh building (inferred) */
-RwBool fn_8045C2D4(RpMeshHeader *mesh);          /* destroy */
-RpBuildMesh *fn_8045C144(RwUInt32 numTriangles); /* create */
-RwBool fn_8045C26C(RpBuildMesh *buildMesh);      /* destroy */
+/* meshes and mesh building */
+RwBool _rpMeshDestroy(RpMeshHeader *mesh);
+RpBuildMesh *_rpBuildMeshCreate(RwUInt32 numTriangles);
+RwBool _rpBuildMeshDestroy(RpBuildMesh *buildMesh);
 /* adds a triangle with its material and the indices of its texture, raster and pipeline */
-RpBuildMesh *fn_8045C340(RpBuildMesh *buildMesh, RpMaterial *material, RwUInt16 vert0,
-                         RwUInt16 vert1, RwUInt16 vert2, RwUInt16 matIndex, RwUInt16 textureIndex,
-                         RwUInt16 rasterIndex, RwUInt16 pipelineIndex);
+RpBuildMesh *_rpBuildMeshAddTriangle(RpBuildMesh *buildMesh, RpMaterial *material, RwUInt16 vert0,
+                                     RwUInt16 vert1, RwUInt16 vert2, RwUInt16 matIndex,
+                                     RwUInt16 textureIndex, RwUInt16 rasterIndex,
+                                     RwUInt16 pipelineIndex);
 /* the mesh header of a built mesh, as triangle strips (flags rpGEOMETRYTRISTRIP) or a triangle
  * list; it destroys the build mesh */
-RpMeshHeader *fn_8045F1FC(RpBuildMesh *buildMesh, RwUInt32 flags);
+RpMeshHeader *_rpMeshOptimise(RpBuildMesh *buildMesh, RwUInt32 flags);
 
-/* geometries (inferred from their use) */
-RpGeometry *fn_80459464(RwInt32 numVertices, RwInt32 numTriangles, RwUInt32 format); /* create */
-RwInt32 fn_80458DB0(RpGeometry *geometry, RwInt32 numMorphTargets); /* the first new one, or -1 */
-RpGeometry *fn_804590E8(RpGeometry *geometry, RpMaterialCallBack callBack, void *data);
-RpGeometry *fn_80458D24(RwReal radius);   /* an empty geometry with a bounding sphere of radius */
-RwBool fn_8045985C(RpGeometry *geometry); /* destroy */
+/* geometries */
+RpGeometry *RpGeometryCreate(RwInt32 numVertices, RwInt32 numTriangles, RwUInt32 format);
+/* the first new one, or -1 */
+RwInt32 RpGeometryAddMorphTargets(RpGeometry *geometry, RwInt32 numMorphTargets);
+RpGeometry *RpGeometryForAllMaterials(RpGeometry *geometry, RpMaterialCallBack callBack,
+                                      void *data);
+/* an empty geometry with a bounding sphere of radius */
+RpGeometry *RpGeometryCreateSpace(RwReal radius);
+RwBool RpGeometryDestroy(RpGeometry *geometry);
 /* sets the material of a triangle, adding it to the geometry's material list */
-RpGeometry *fn_8045905C(RpGeometry *geometry, RpTriangle *triangle, RpMaterial *material);
+RpGeometry *RpGeometryTriangleSetMaterial(RpGeometry *geometry, RpTriangle *triangle,
+                                          RpMaterial *material);
 
-/* materials (inferred from their use) */
-RpMaterial *fn_8045B13C(void);                                     /* create */
-RwBool fn_8045B1F4(RpMaterial *material);                          /* destroy */
-RpMaterial *fn_8045B270(RpMaterial *material, RwTexture *texture); /* set texture */
-RpMaterial *fn_8045B348(RwStream *stream);                         /* stream read */
+/* materials */
+RpMaterial *RpMaterialCreate(void);
+RwBool RpMaterialDestroy(RpMaterial *material);
+RpMaterial *RpMaterialSetTexture(RpMaterial *material, RwTexture *texture);
+RpMaterial *RpMaterialStreamRead(RwStream *stream);
 
-/* plugin registration with lights (inferred from RenderWare's attach order) and materials (the
- * registry is the one the material constructor fn_8045B13C uses) */
-RwInt32 fn_8045AAA0(RwInt32 size, RwUInt32 pluginID, RwPluginObjectConstructor constructor,
-                    RwPluginObjectDestructor destructor, RwPluginObjectCopy copy);
-RwInt32 fn_8045AAE0(RwUInt32 pluginID, RwPluginDataChunkReadCallBack read,
-                    RwPluginDataChunkWriteCallBack write, RwPluginDataChunkGetSizeCallBack getSize);
-RwInt32 fn_8045B2CC(RwInt32 size, RwUInt32 pluginID, RwPluginObjectConstructor constructor,
-                    RwPluginObjectDestructor destructor, RwPluginObjectCopy copy);
-RwInt32 fn_8045B30C(RwUInt32 pluginID, RwPluginDataChunkReadCallBack read,
-                    RwPluginDataChunkWriteCallBack write, RwPluginDataChunkGetSizeCallBack getSize);
+/* plugin registration with lights and materials (the
+ * registry is the one the material constructor RpMaterialCreate uses) */
+RwInt32 RpLightRegisterPlugin(RwInt32 size, RwUInt32 pluginID,
+                              RwPluginObjectConstructor constructor,
+                              RwPluginObjectDestructor destructor, RwPluginObjectCopy copy);
+RwInt32 RpLightRegisterPluginStream(RwUInt32 pluginID, RwPluginDataChunkReadCallBack read,
+                                    RwPluginDataChunkWriteCallBack write,
+                                    RwPluginDataChunkGetSizeCallBack getSize);
+RwInt32 RpMaterialRegisterPlugin(RwInt32 size, RwUInt32 pluginID,
+                                 RwPluginObjectConstructor constructor,
+                                 RwPluginObjectDestructor destructor, RwPluginObjectCopy copy);
+RwInt32 RpMaterialRegisterPluginStream(RwUInt32 pluginID, RwPluginDataChunkReadCallBack read,
+                                       RwPluginDataChunkWriteCallBack write,
+                                       RwPluginDataChunkGetSizeCallBack getSize);
 
 /* The mesh module's globals in the engine (0x30 bytes) */
 typedef struct RpMeshGlobals {
@@ -672,43 +696,45 @@ typedef struct RpMeshGlobals {
 } RpMeshGlobals;
 CHECK_SIZEOF(RpMeshGlobals, 0x30);
 
-/* The mesh module (inferred) */
-extern RwModuleInfo lbl_805F14F0;
+extern RwModuleInfo meshModule;
 
 #define RPMESHGLOBAL(var)                                                                          \
-    (RWPLUGINOFFSET(RpMeshGlobals, RwEngineInstance, lbl_805F14F0.globalsOffset)->var)
+    (RWPLUGINOFFSET(RpMeshGlobals, RwEngineInstance, meshModule.globalsOffset)->var)
 
 typedef RpMesh *(*RpMeshCallBack)(RpMesh *mesh, RpMeshHeader *meshHeader, void *data);
 
-/* meshes (inferred from their use) */
-RpMeshHeader *fn_8045BF30(RwUInt32 size); /* allocates a mesh header */
-RwInt16 fn_8045CA20(void);                /* the next mesh serial number */
-RpMeshHeader *fn_8045C4E4(RpMeshHeader *meshHeader, RpMeshCallBack callBack, void *data);
-RwStream *fn_8045C56C(const RpMeshHeader *meshHeader, const void *object, RwStream *stream,
-                      const RpMaterialList *matList); /* stream write */
-RpMeshHeader *fn_8045C770(RwStream *stream, const void *object,
+/* meshes */
+RpMeshHeader *_rpMeshHeaderCreate(RwUInt32 size); /* allocates a mesh header */
+RwInt16 _rpMeshGetNextSerialNumber(void);
+RpMeshHeader *_rpMeshHeaderForAllMeshes(RpMeshHeader *meshHeader, RpMeshCallBack callBack,
+                                        void *data);
+RwStream *_rpMeshWrite(const RpMeshHeader *meshHeader, const void *object, RwStream *stream,
+                       const RpMaterialList *matList); /* stream write */
+RpMeshHeader *_rpMeshRead(RwStream *stream, const void *object,
                           const RpMaterialList *matList);                /* stream read */
-RwInt32 fn_8045C9C8(const RpMeshHeader *meshHeader, const void *object); /* stream size */
+RwInt32 _rpMeshSize(const RpMeshHeader *meshHeader, const void *object); /* stream size */
 
-/* geometry locking (inferred: bracket every edit of a geometry's vertex streams) */
-RpGeometry *fn_8045916C(RpGeometry *geometry, RwInt32 lockMode);
-RpGeometry *fn_804591C4(RpGeometry *geometry);
+/* geometry locking (bracket every edit of a geometry's vertex streams) */
+RpGeometry *RpGeometryLock(RpGeometry *geometry, RwInt32 lockMode);
+RpGeometry *RpGeometryUnlock(RpGeometry *geometry);
 
 /* plugin registration with world sectors, and with worlds */
-RwInt32 fn_8045F2F8(RwInt32 size, RwUInt32 pluginID, RwPluginObjectConstructor constructCB,
-                    RwPluginObjectDestructor destructCB, RwPluginObjectCopy copyCB);
-RwInt32 fn_8045F338(RwUInt32 pluginID, RwPluginDataChunkReadCallBack readCB,
-                    RwPluginDataChunkWriteCallBack writeCB,
-                    RwPluginDataChunkGetSizeCallBack getSizeCB);
-RwInt32 fn_80460790(RwInt32 size, RwUInt32 pluginID, RwPluginObjectConstructor constructCB,
-                    RwPluginObjectDestructor destructCB, RwPluginObjectCopy copyCB);
-RwInt32 fn_804607D0(RwUInt32 pluginID, RwPluginDataChunkReadCallBack readCB,
-                    RwPluginDataChunkWriteCallBack writeCB,
-                    RwPluginDataChunkGetSizeCallBack getSizeCB);
+RwInt32 RpWorldSectorRegisterPlugin(RwInt32 size, RwUInt32 pluginID,
+                                    RwPluginObjectConstructor constructCB,
+                                    RwPluginObjectDestructor destructCB, RwPluginObjectCopy copyCB);
+RwInt32 RpWorldSectorRegisterPluginStream(RwUInt32 pluginID, RwPluginDataChunkReadCallBack readCB,
+                                          RwPluginDataChunkWriteCallBack writeCB,
+                                          RwPluginDataChunkGetSizeCallBack getSizeCB);
+RwInt32 RpWorldRegisterPlugin(RwInt32 size, RwUInt32 pluginID,
+                              RwPluginObjectConstructor constructCB,
+                              RwPluginObjectDestructor destructCB, RwPluginObjectCopy copyCB);
+RwInt32 RpWorldRegisterPluginStream(RwUInt32 pluginID, RwPluginDataChunkReadCallBack readCB,
+                                    RwPluginDataChunkWriteCallBack writeCB,
+                                    RwPluginDataChunkGetSizeCallBack getSizeCB);
 
 /* GameCube: the vertex format of a geometry (0x18 bytes, reference counted), kept in the geometry
- * plugin data at lbl_805F1520. The types are GX component types and the position and texture
- * coordinate fractions are GX fractional bits (inferred). */
+ * plugin data at _rpDlGeomVtxFmtOffset. The types are GX component types and the position and
+ * texture coordinate fractions are GX fractional bits (inferred). */
 typedef struct RpGameCubeVertexFormat {
     /* 0x00 */ RwUInt8 posType;
     /* 0x01 */ RwUInt8 normalType;
@@ -722,16 +748,16 @@ typedef struct RpGameCubeVertexFormat {
 } RpGameCubeVertexFormat;
 CHECK_SIZEOF(RpGameCubeVertexFormat, 0x18);
 
-extern RwInt32 lbl_805F1520; /* geometry plugin offset of the vertex format */
+extern RwInt32 _rpDlGeomVtxFmtOffset; /* geometry plugin offset of the vertex format */
 
 #define GAMECUBEVERTEXFORMAT(geometry)                                                             \
-    (*RWPLUGINOFFSET(RpGameCubeVertexFormat *, geometry, lbl_805F1520))
+    (*RWPLUGINOFFSET(RpGameCubeVertexFormat *, geometry, _rpDlGeomVtxFmtOffset))
 
-extern RwInt32 lbl_805F1524; /* world plugin offset of the vertex format */
+extern RwInt32 _rpDlWorldVtxFmtOffset; /* world plugin offset of the vertex format */
 
 /* the world plugin offset of a world's vertex format */
 #define GAMECUBEWORLDVERTEXFORMAT(world)                                                           \
-    (*RWPLUGINOFFSET(RpGameCubeVertexFormat *, world, lbl_805F1524))
+    (*RWPLUGINOFFSET(RpGameCubeVertexFormat *, world, _rpDlWorldVtxFmtOffset))
 
 /* GameCube: the component types of a vertex format's positions, normals and texture coordinates */
 typedef enum RpGameCubeCompType {
@@ -755,19 +781,20 @@ typedef enum RpGameCubeColorCompType {
 } RpGameCubeColorCompType;
 
 /* vertex formats */
-RpGameCubeVertexFormat *fn_8046301C(void);     /* create */
-void fn_80462FAC(RpGameCubeVertexFormat *fmt); /* initializes */
-void fn_80462F7C(RpGameCubeVertexFormat *fmt, RpGameCubeCompType type,
-                 RwUInt8 frac);                                                     /* positions */
-void fn_80462F88(RpGameCubeVertexFormat *fmt, RpGameCubeCompType type, RwBool nbt); /* normals */
-void fn_80462FA4(RpGameCubeVertexFormat *fmt, RpGameCubeColorCompType type);        /* colors */
+RpGameCubeVertexFormat *RpGameCubeVtxFmtCreate(void);
+void RpGameCubeVtxFmtInit(RpGameCubeVertexFormat *fmt); /* initializes */
+void RpGameCubeVtxFmtSetPosition(RpGameCubeVertexFormat *fmt, RpGameCubeCompType type,
+                                 RwUInt8 frac);
+void RpGameCubeVtxFmtSetNormal(RpGameCubeVertexFormat *fmt, RpGameCubeCompType type, RwBool nbt);
+/* colors */
+void RpGameCubeVtxFmtSetPreLight(RpGameCubeVertexFormat *fmt, RpGameCubeColorCompType type);
 /* texture coordinates */
-void fn_80462F94(RpGameCubeVertexFormat *fmt, RwTextureCoordinateIndex index,
-                 RpGameCubeCompType type, RwUInt8 frac);
-void fn_80463104(RpGeometry *geometry, RpGameCubeVertexFormat *fmt); /* attach */
-void fn_804630C0(RpGameCubeVertexFormat *fmt);                       /* release */
+void RpGameCubeVtxFmtSetTexCoord(RpGameCubeVertexFormat *fmt, RwTextureCoordinateIndex index,
+                                 RpGameCubeCompType type, RwUInt8 frac);
+void RpGameCubeGeometrySetVtxFmt(RpGeometry *geometry, RpGameCubeVertexFormat *fmt); /* attach */
+void RpGameCubeVtxFmtDestroy(RpGameCubeVertexFormat *fmt);                           /* release */
 /* attaches the plugin that holds the formats of geometries and worlds: TRUE on success */
-RwBool fn_80462ED4(void);
+RwBool _rpDlVtxFmtPluginAttach(void);
 
 /* GameCube: a vertex descriptor of instanced data: the buffer of one GX vertex attribute, the
  * attribute, its stride, and how it is sent (the GXSetVtxDesc mode); the component format comes
@@ -823,11 +850,12 @@ typedef struct RpGameCubeStreamRemap {
 } RpGameCubeStreamRemap;
 CHECK_SIZEOF(RpGameCubeStreamRemap, 0x8);
 
-/* building instanced data from source streams (inferred) */
-RpGameCubeStreamRemap *fn_80466194(RpGameCubeStreamSource *streams, RwUInt32 numStreams,
-                                   RwUInt32 numVertices);
-RpGameCubeBuiltStream *fn_80465ED4(RpGameCubeStreamRemap *remaps, RpGameCubeStreamSource *streams,
-                                   RwUInt32 numStreams, RwUInt32 numVertices);
+/* building instanced data from source streams */
+RpGameCubeStreamRemap *VertexDataCreateMaps(RpGameCubeStreamSource *streams, RwUInt32 numStreams,
+                                            RwUInt32 numVertices);
+RpGameCubeBuiltStream *VertexDataCreateRemapped(RpGameCubeStreamRemap *remaps,
+                                                RpGameCubeStreamSource *streams,
+                                                RwUInt32 numStreams, RwUInt32 numVertices);
 /* a stream's indices of a mesh, before and after they are remapped. A debug build of another
  * GameCube game with this version of the library has both records */
 typedef struct rwGCNIndexData {
@@ -841,14 +869,15 @@ typedef struct rwGCNIndexDataRemapped {
 CHECK_SIZEOF(rwGCNIndexDataRemapped, 0x4);
 
 /* each stream's indices into its built values for a mesh */
-rwGCNIndexDataRemapped *fn_80465CDC(RpGameCubeStreamRemap *remaps, rwGCNIndexData *indices,
-                                    RwUInt32 numStreams, RwUInt32 numIndices);
+rwGCNIndexDataRemapped *IndexDataCreateRemapped(RpGameCubeStreamRemap *remaps,
+                                                rwGCNIndexData *indices, RwUInt32 numStreams,
+                                                RwUInt32 numIndices);
 /* counts the strips that a triangle strip is split into at its degenerate triangles, and the
  * indices in them; with preserveWindingOrder some degenerate triangles stay, so that every strip
  * keeps its winding */
-void fn_8046D8C8(RxVertexIndex *indices, RwUInt32 numIndices, RwUInt32 *numStripsOut,
-                 RwUInt32 *numIndicesOut, RwBool preserveWindingOrder);
-RpGameCubeVertexFormat *fn_80462E1C(void); /* the default vertex format */
+void _rwGCNTriStripGetStats(RxVertexIndex *indices, RwUInt32 numIndices, RwUInt32 *numStripsOut,
+                            RwUInt32 *numIndicesOut, RwBool preserveWindingOrder);
+RpGameCubeVertexFormat *_rpGameCubeVtxFmtGetDefault(void); /* the default vertex format */
 
 /* GameCube: a builder of GX vertex descriptors and formats (0x20 bytes, inferred); the vertex
  * attribute format and descriptor are kept in the layouts of the GX VAT A, B and C registers and
@@ -866,19 +895,22 @@ typedef struct RpGameCubeVertexDescBuilder {
 CHECK_SIZEOF(RpGameCubeVertexDescBuilder, 0x20);
 
 /* the byte sizes of a vertex's attributes in a builder's format */
-RwUInt32 fn_8046693C(const RpGameCubeVertexDescBuilder *builder);                  /* position */
-RwUInt32 fn_804669A0(const RpGameCubeVertexDescBuilder *builder);                  /* normal */
-RwUInt32 fn_804669EC(const RpGameCubeVertexDescBuilder *builder, RwUInt8 channel); /* colour */
-RwUInt32 fn_80466A54(const RpGameCubeVertexDescBuilder *builder,
-                     RwUInt8 set); /* texture coordinates */
+RwUInt32 rwGCNPosGetSize(const RpGameCubeVertexDescBuilder *builder); /* position */
+RwUInt32 rwGCNNrmGetSize(const RpGameCubeVertexDescBuilder *builder); /* normal */
+RwUInt32 rwGCNClrGetSize(const RpGameCubeVertexDescBuilder *builder, RwUInt8 channel); /* colour */
+RwUInt32 rwGCNTexGetSize(const RpGameCubeVertexDescBuilder *builder,
+                         RwUInt8 set); /* texture coordinates */
 
-void fn_8046FC1C(RpGameCubeVertexDescBuilder *builder);                       /* initializes */
-void fn_8046FC48(RpGameCubeVertexDescBuilder *builder, RwInt32 vertexFormat); /* starts */
-void fn_8046FC50(RpGameCubeVertexDescBuilder *builder, RwInt32 attribute, RwInt32 count,
-                 RwInt32 type, RwUInt8 frac); /* sets an attribute's format */
-void fn_8046FF34(RpGameCubeVertexDescBuilder *builder, RwInt32 attribute,
-                 RwInt32 mode); /* sets an attribute's descriptor mode */
-void fn_8047046C(RpGameCubeVertexDescBuilder *builder, RwUInt8 numAttributes); /* finishes */
+void _rwVertexDescriptorInit(RpGameCubeVertexDescBuilder *builder); /* initializes */
+/* starts */
+void _rwGCNVertexDescSetVAT(RpGameCubeVertexDescBuilder *builder, RwInt32 vertexFormat);
+void _rwGCNVertexDescSetElementAttr(RpGameCubeVertexDescBuilder *builder, RwInt32 attribute,
+                                    RwInt32 count, RwInt32 type,
+                                    RwUInt8 frac); /* sets an attribute's format */
+void _rwGCNVertexDescSetElementDesc(RpGameCubeVertexDescBuilder *builder, RwInt32 attribute,
+                                    RwInt32 mode); /* sets an attribute's descriptor mode */
+/* finishes */
+void _rwGCNVertexDescSetNumIndexedAttr(RpGameCubeVertexDescBuilder *builder, RwUInt8 numAttributes);
 
 /* GameCube: the source of a geometry's vertex attributes, indexed by GX attribute (inferred) */
 typedef struct RpGameCubeVertexSource {
@@ -903,27 +935,32 @@ CHECK_SIZEOF(RpGameCubeDisplayList, 0x8);
 /* Whether an attribute is sent as an index into an array */
 #define GAMECUBEATTRIBUTEINDEXED(type) ((type) == GX_INDEX8 || (type) == GX_INDEX16)
 
-/* building GameCube instanced data and display lists (inferred) */
-RwUInt32 fn_8046EE8C(RpGameCubeVertexDescBuilder *builder); /* the vertex data header size */
-RwUInt32 fn_8046B094(const RpGameCubeVertexDescBuilder *builder, RwUInt32 numStrips,
-                     RwUInt32 numIndices); /* a display list's size */
-RwUInt32 fn_8046EEA0(RpGameCubeVertexDescBuilder *builder, RpGameCubeVertexSource *source);
-void fn_8046B0E0(RpGameCubeDisplayList *displayList, RwInt32 meshIndex, RwUInt32 size, void *data);
+/* building GameCube instanced data and display lists */
+/* the vertex data header size */
+RwUInt32 _rwGCNVertexBufferHeaderGetSize(RpGameCubeVertexDescBuilder *builder);
+RwUInt32 _rwGCNDisplayListGetSize(const RpGameCubeVertexDescBuilder *builder, RwUInt32 numStrips,
+                                  RwUInt32 numIndices);
+RwUInt32 _rwGCNVertexBufferGetSize(RpGameCubeVertexDescBuilder *builder,
+                                   RpGameCubeVertexSource *source);
+void _rwGCNDisplayListInitialize(RpGameCubeDisplayList *displayList, RwInt32 meshIndex,
+                                 RwUInt32 size, void *data);
 /* the bytes of a vertex in a display list */
-RwUInt32 fn_8046ACBC(const RpGameCubeVertexDescBuilder *builder);
+RwUInt32 _rwGCNDisplayListGetStride(const RpGameCubeVertexDescBuilder *builder);
 /* writes a mesh's display list. removeDegen: whether the indices are a triangle strip that is to be
  * split at its degenerate triangles; preserveWindingOrder: whether the strips keep the winding of
  * the triangles in it; primTypeVAT: the byte that starts each strip, the GX primitive with the
  * vertex format in its low three bits (all callers pass format 0) */
-void fn_8046E594(RpGameCubeVertexDescBuilder *vtxDesc, RpGameCubeDisplayList *displayList,
-                 RpGameCubeIndexSource *displayListData, RwUInt32 numIndices, RwBool removeDegen,
-                 RwUInt32 stride, RwBool preserveWindingOrder, RwUInt8 primTypeVAT,
-                 const RwV3d *posOrigin);
-void fn_8046F208(RpGameCubeVertexDescBuilder *builder, RpGameCubeInstanceData *instance,
-                 RpGameCubeVertexSource *source, void *vertexData);
-/* compressedNormals: the normals are RpVertexNormal rather than RwV3d (inferred) */
-void fn_8046F6CC(RpGameCubeVertexDescBuilder *builder, RpGameCubeInstanceData *instance,
-                 RpGameCubeVertexSource *source, RwBool compressedNormals, const RwV3d *origin);
+void _rwGCNDisplayListFill(RpGameCubeVertexDescBuilder *vtxDesc, RpGameCubeDisplayList *displayList,
+                           RpGameCubeIndexSource *displayListData, RwUInt32 numIndices,
+                           RwBool removeDegen, RwUInt32 stride, RwBool preserveWindingOrder,
+                           RwUInt8 primTypeVAT, const RwV3d *posOrigin);
+void _rwGCNVertexBufferInitialize(RpGameCubeVertexDescBuilder *builder,
+                                  RpGameCubeInstanceData *instance, RpGameCubeVertexSource *source,
+                                  void *vertexData);
+/* compressedNormals: the normals are RpVertexNormal rather than RwV3d */
+void _rwGCNVertexBufferFill(RpGameCubeVertexDescBuilder *builder, RpGameCubeInstanceData *instance,
+                            RpGameCubeVertexSource *source, RwBool compressedNormals,
+                            const RwV3d *origin);
 /* the GX draw sync token last read back from GX, also stamped on instances and rasters. Volatile:
  * the token test (_rwDlTokenQueryDone) stores it and rereads it with no store in between, which
  * only a volatile object explains */
@@ -948,7 +985,7 @@ CHECK_SIZEOF(struct RpGameCubeInstanceData, 0x14);
  *
  * Matching workaround: written as the second descriptor's address plus the remaining descriptors.
  * The natural form &vertexDescriptors[numVertexDescriptors] changes the code of all five
- * consumers (fn_8044CDC4, fn_80451A6C, fn_80464A94, fn_804A2C90, fn_804A6CDC). It is right only
+ * consumers (fn_8044CDC4, fn_80451A6C, _rpNativeRead, fn_804A2C90, fn_804A6CDC). It is right only
  * while RpGameCubeVertexDescriptor and RpGameCubeDisplayList have the same size (both 8 bytes,
  * checked above). Revisit when the instance record is mapped beyond its first descriptor. */
 #define RPGAMECUBEINSTANCEDISPLAYLISTS(instance)                                                   \
@@ -977,8 +1014,8 @@ extern volatile RwUInt16 _RwDlTokenCurrent;
 /* the material color callback a render state needs (inferred) */
 typedef void (*RpGameCubeMaterialColorCallBack)(RwRGBAReal *ambient, RwRGBA *color,
                                                 RwReal ambientCoef);
-RpGameCubeMaterialColorCallBack fn_804655D4(RwInt32 geometryFlags, RwUInt32 lightMask,
-                                            RwBool hasAmbient, RwBool prelit);
+RpGameCubeMaterialColorCallBack _rwDlObjectRenderSetup(RwInt32 geometryFlags, RwUInt32 lightMask,
+                                                       RwBool hasAmbient, RwBool prelit);
 
 struct RxGameCubeAllInOneData;
 
@@ -1018,89 +1055,96 @@ CHECK_SIZEOF(RxGameCubeAllInOneData, 0x10);
     ((callBack) == NULL || (callBack)((object), (renderMesh)) == (object))
 
 /* setting an all-in-one node's callbacks */
-void fn_80462BF0(RxPipelineNode *node, RxGameCubeAllInOneCallBack callback); /* instance */
-void fn_80462BFC(RxPipelineNode *node, RxGameCubeAllInOneCallBack callback); /* reinstance */
-void fn_80462C08(RxPipelineNode *node, RxGameCubeAllInOneCallBack callback); /* lighting */
-void fn_80462C14(RxPipelineNode *node, RxGameCubeAllInOneCallBack callback); /* render */
+void _rxGameCubeAllInOneSetInstanceCallBack(RxPipelineNode *node,
+                                            RxGameCubeAllInOneCallBack callback);
+void _rxGameCubeAllInOneSetReinstanceCallBack(RxPipelineNode *node,
+                                              RxGameCubeAllInOneCallBack callback);
+void _rxGameCubeAllInOneSetLightingCallBack(RxPipelineNode *node,
+                                            RxGameCubeAllInOneCallBack callback);
+void RxGameCubeAllInOneSetRenderCallBack(RxPipelineNode *node, RxGameCubeAllInOneCallBack callback);
 
 /* the default render callback of atomics and world sectors */
-void *fn_80462914(void *object, RpGameCubeRenderMesh *pipeData);
+void *_rxGCDefaultRenderCallback(void *object, RpGameCubeRenderMesh *pipeData);
 /* the destroy callback of GameCube instanced data: waits until the GPU is done with the resource
  * entry's instanced data */
-void fn_8046288C(RwResEntry *resEntry);
+void _rxGCResEntryWaitDone(RwResEntry *resEntry);
 
 typedef RpWorldSector *(*RpGameCubeSectorCallBack)(RpWorldSector *sector,
                                                    RpGameCubeRenderMesh *renderMesh);
 
-/* creates a world sector all-in-one pipeline (inferred) */
-RxPipeline *fn_80463D28(RwUInt32 pluginID, RwUInt32 pluginData,
-                        RpGameCubeSectorCallBack instanceCallBack,
-                        RpGameCubeSectorCallBack reinstanceCallBack,
-                        RpGameCubeSectorCallBack lightingCallBack,
-                        RpGameCubeSectorCallBack renderCallBack);
-RpWorldSector *fn_80463DF4(RpWorldSector *sector, RpGameCubeRenderMesh *renderMesh); /* lighting */
-RpWorldSector *fn_80463F10(RpWorldSector *sector, RpGameCubeRenderMesh *renderMesh); /* instance */
-RxNodeDefinition *fn_804641C0(void); /* the world sector all-in-one node definition */
+/* creates a world sector all-in-one pipeline */
+RxPipeline *_rpDlSectorPipelineCreate(RwUInt32 pluginID, RwUInt32 pluginData,
+                                      RpGameCubeSectorCallBack instanceCallBack,
+                                      RpGameCubeSectorCallBack reinstanceCallBack,
+                                      RpGameCubeSectorCallBack lightingCallBack,
+                                      RpGameCubeSectorCallBack renderCallBack);
+RpWorldSector *_rxGCSectorDefaultLightingCallback(RpWorldSector *sector,
+                                                  RpGameCubeRenderMesh *renderMesh);
+RpWorldSector *_rxGCSectorDefaultInstanceCallback(RpWorldSector *sector,
+                                                  RpGameCubeRenderMesh *renderMesh);
+RxNodeDefinition *RxNodeDefinitionGetGameCubeWorldSectorAllInOne(void);
 /* build the instanced data of a world sector in a resource entry: with each stream's distinct
  * values (the two last parameters are not used), or with every stream indexed by vertex */
-RwResEntry *fn_8046CB94(RpWorld *world, RpWorldSector *sector, void *owner,
-                        RwResEntry **resEntryOwner);
-RwResEntry *fn_8046D4C8(RpWorld *world, RpWorldSector *sector, void *owner,
-                        RwResEntry **resEntryOwner);
-void *fn_804639AC(void *object, RpGameCubeRenderMesh *renderMesh); /* atomic instance */
-RwBool fn_804647C8(void); /* the light plugin attachment (inferred) */
+RwResEntry *_rwDlWorldSectorInstanceOptimized(RpWorld *world, RpWorldSector *sector, void *owner,
+                                              RwResEntry **resEntryOwner);
+RwResEntry *_rwDlWorldSectorInstanceFast(RpWorld *world, RpWorldSector *sector, void *owner,
+                                         RwResEntry **resEntryOwner);
+void *_rxGCAtomicDefaultInstanceCallback(void *object, RpGameCubeRenderMesh *renderMesh);
+RwBool _rpDlLightPluginAttach(void); /* the light plugin attachment */
 
 /* creates an atomic all-in-one pipeline with the plugin's callbacks, which receive the atomic
- * being rendered (inferred) */
-RxPipeline *fn_8046335C(RwUInt32 pluginID, RwUInt32 pluginData,
-                        RpGameCubeInstanceCallBack instanceCallBack,
-                        RpGameCubeInstanceCallBack reinstanceCallBack,
-                        RpGameCubeLightingCallBack lightingCallBack,
-                        RpGameCubeRenderCallBack renderCallBack);
-void *fn_80463428(void *object, RpGameCubeRenderMesh *renderMesh); /* the default lighting */
-/* instances an atomic's vertices into its instanced data (inferred) */
-RpAtomic *fn_80463840(RpAtomic *atomic, RpGameCubeRenderMesh *renderMesh);
-RxNodeDefinition *fn_80463D1C(void); /* the atomic all-in-one node definition */
+ * being rendered */
+RxPipeline *_rpDlAtomicPipelineCreate(RwUInt32 pluginID, RwUInt32 pluginData,
+                                      RpGameCubeInstanceCallBack instanceCallBack,
+                                      RpGameCubeInstanceCallBack reinstanceCallBack,
+                                      RpGameCubeLightingCallBack lightingCallBack,
+                                      RpGameCubeRenderCallBack renderCallBack);
+void *_rxGCAtomicDefaultLightingCallback(void *object, RpGameCubeRenderMesh *renderMesh);
+/* instances an atomic's vertices into its instanced data */
+RpAtomic *_rxGCAtomicDefaultReinstanceCallback(RpAtomic *atomic, RpGameCubeRenderMesh *renderMesh);
+RxNodeDefinition *RxNodeDefinitionGetGameCubeAtomicAllInOne(void);
 
-/* GameCube lights (inferred from their use) */
+/* GameCube lights */
 /* loads the world's directional lights with the light flags into the mesh's hardware lights and
  * adds its ambient lights to the mesh's ambient colour */
-void fn_804641CC(RwUInt32 lightFlags, RpGameCubeRenderMesh *renderMesh);
-void fn_804643E8(RpLight *light, RpGameCubeRenderMesh *renderMesh); /* adds a light */
+void _rwGCLightsGlobalEnable(RwUInt32 lightFlags, RpGameCubeRenderMesh *renderMesh);
+void _rwGCLightsLocalEnable(RpLight *light, RpGameCubeRenderMesh *renderMesh); /* adds a light */
 
-/* GameCube instanced data (inferred from their use) */
+/* GameCube instanced data */
 /* build the instanced data of a geometry in a resource entry of its owner, the atomic or the
  * geometry itself: with each stream's distinct values, or with every stream indexed by vertex */
-RwResEntry *fn_8046B79C(RpGeometry *geometry, void *owner, RwResEntry **resEntryOwner);
-RwResEntry *fn_8046C0D4(RpGeometry *geometry, void *owner, RwResEntry **resEntryOwner);
+RwResEntry *_rwDlGeometryInstanceOptimized(RpGeometry *geometry, void *owner,
+                                           RwResEntry **resEntryOwner);
+RwResEntry *_rwDlGeometryInstanceFast(RpGeometry *geometry, void *owner,
+                                      RwResEntry **resEntryOwner);
 /* writes an atomic's interpolated morph targets into its instanced data */
-void fn_80464814(RpGeometry *geometry, RpGameCubeInstanceData *instance,
-                 RpInterpolator *interpolator);
+void _rxGCInstanceMorphUpdate(RpGeometry *geometry, RpGameCubeInstanceData *instance,
+                              RpInterpolator *interpolator);
 /* write a stream into instanced data in a GX component type at a stride (0 for the component size)
  * and return the size written; positions are made relative to origin - fmod(origin, 1 / scale),
  * the origin truncated toward zero to a multiple of the fixed point step */
-RwUInt32 fn_80466B58(void *data, RwV3d *positions, RwInt32 type, RwInt32 numVertices,
-                     RwUInt32 stride, const RwV3d *origin, RwReal scale);
-RwUInt32 fn_80467BC8(void *data, RwV3d *normals, RwInt32 type, RwInt32 numVertices,
-                     RwUInt32 stride);
-RwUInt32 fn_804683AC(void *data, RpVertexNormal *normals, RwInt32 type, RwInt32 numVertices,
-                     RwUInt32 stride); /* from compressed normals */
+RwUInt32 _rwGCNVtxFmtInstPos3D(void *data, RwV3d *positions, RwInt32 type, RwInt32 numVertices,
+                               RwUInt32 stride, const RwV3d *origin, RwReal scale);
+RwUInt32 _rwGCNVtxFmtInstNrm(void *data, RwV3d *normals, RwInt32 type, RwInt32 numVertices,
+                             RwUInt32 stride);
+RwUInt32 _rwGCNVtxFmtInstNrmCmp(void *data, RpVertexNormal *normals, RwInt32 type,
+                                RwInt32 numVertices, RwUInt32 stride); /* from compressed normals */
 /* normals of a format with binormals and tangents */
-RwUInt32 fn_80468ADC(void *data, RwV3d *normals, RwInt32 type, RwInt32 numVertices,
-                     RwUInt32 stride);
-RwUInt32 fn_804692C0(void *data, RpVertexNormal *normals, RwInt32 type, RwInt32 numVertices,
-                     RwUInt32 stride);
-RwUInt32 fn_804699F0(void *data, RwRGBA *colors, RwInt32 type, RwInt32 numVertices,
-                     RwUInt32 stride);
-RwUInt32 fn_8046A270(void *data, RwTexCoords *texCoords, RwInt32 type, RwInt32 numVertices,
-                     RwUInt32 stride, RwReal scale);
+RwUInt32 _rwGCNVtxFmtInstNBT(void *data, RwV3d *normals, RwInt32 type, RwInt32 numVertices,
+                             RwUInt32 stride);
+RwUInt32 _rwGCNVtxFmtInstNBTCmp(void *data, RpVertexNormal *normals, RwInt32 type,
+                                RwInt32 numVertices, RwUInt32 stride);
+RwUInt32 _rwGCNVtxFmtInstClr(void *data, RwRGBA *colors, RwInt32 type, RwInt32 numVertices,
+                             RwUInt32 stride);
+RwUInt32 _rwGCNVtxFmtInstTex(void *data, RwTexCoords *texCoords, RwInt32 type, RwInt32 numVertices,
+                             RwUInt32 stride, RwReal scale);
 
-/* GameCube render helpers (inferred from their use) */
+/* GameCube render helpers */
 /* sets the vertex descriptors and formats for a vertex format and render mesh */
-void fn_80462C30(RpGameCubeVertexFormat *fmt, RpGameCubeRenderMesh *pipeData);
-extern RwInt32 lbl_805EDDD8;        /* the instancing optimisation mode (inferred) */
-RwInt32 fn_80462C28(void);          /* returns it */
-void fn_80462C20(RwInt32 optimize); /* sets it */
+void _rwDlVtxFmtSetup(RpGameCubeVertexFormat *fmt, RpGameCubeRenderMesh *pipeData);
+extern RwInt32 _RwDlPreInstanceOptimize;        /* the instancing optimisation mode */
+RwInt32 RxGameCubePreInstanceGetOptimize(void); /* returns it */
+void RxGameCubePreInstanceSetOptimize(RwInt32 optimize);
 
 /* loads the position (and normal) matrix */
 void _rwDlTransformSetup(RwMatrix *matrix, RwBool normals);
