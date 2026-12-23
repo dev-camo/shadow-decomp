@@ -39,6 +39,14 @@ class CFileSystem {
     u32 GetFileSizeInDirectory(const char *name);
 
   private:
+    /* Matching workaround: an inferred inline member (name inferred), of which no copy is known.
+     * JoinPath asks for the directory before it loads the format string (USA (GUPE8P) 0x8036192C),
+     * and the free GetDirectory calls the version above (0x80361754), which is small enough to be
+     * expanded there: the compiler leaves such a call only where the called function contains a
+     * call that could be expanded as well. Revisit when a release with a copy turns up. */
+    const char *GetDirectory() const {
+        return m_directory.c_str();
+    }
     /* name prefixed with the directory and a slash, when there is a directory. */
     void JoinPath(char *path, const char *name);
 
