@@ -8,6 +8,11 @@
 /* The longest path the device is opened with, its prefix included */
 #define rtGCNFSMAXPATH 0x100
 
+/* Rounds a length up to whole 32-byte blocks (macro and name inferred). The mask is unsigned: for
+ * the 64-bit file length in fn_8047AC10 its high half is 0 and not -1, which decides the registers
+ * from USA (GUPE8P) 0x8047AE08 on. */
+#define rtGCNFSBLOCKALIGN(length) (((length) + 31) & ~31u)
+
 /* The device state (RTGCNFS_ERROR_*).
  *
  * Matching workaround: the state is declared volatile. After each store fn_8047B154 loads it back
@@ -100,7 +105,7 @@ static inline RwBool GCNFSUpdateDriveState(RtFileSystem *fileSystem, RwInt32 dri
  * synchronous one waits, reporting device errors as it does */
 RwInt32 fn_8047A978(RtGCNFile *file, void *buffer, RwInt32 length, RwInt32 offset, RwBool async) {
     RtFileSystem *fileSystem = file->file.fileSystem;
-    RwInt32 alignedLength = (length + 31) & ~31;
+    RwInt32 alignedLength = rtGCNFSBLOCKALIGN(length);
     RwInt32 driveStatus;
 
     BOOL started = DVDReadAsyncPrio(&file->fileInfo, buffer, alignedLength, offset, fn_8047A970,
@@ -207,7 +212,7 @@ RwUInt32 fn_8047AC10(RtFile *file, void *buffer, RwUInt32 length) {
     if (file->position + length > file->length) {
         length = (RwUInt32)(file->length - file->position);
         if (file->field_0x18) {
-            length = (length + 31) & ~31;
+            length = rtGCNFSBLOCKALIGN(length);
         }
     }
     if (length == 0) {
@@ -258,19 +263,20 @@ RwUInt32 fn_8047AC10(RtFile *file, void *buffer, RwUInt32 length) {
     }
 
     while (remaining > 0 && numFailed < 1) {
-        RwInt32 numRead;
+        RwInt32 numBytes; /* to read from the device, then the bytes it read */
 
         OSYieldThread();
         if (file->position < 0 || file->position >= file->length) {
             return 0;
         }
         if (bufferMisalign == 0 && positionMisalign == 0 && remaining >= 32) {
-            numRead = fn_8047A978(GCNFILE(file), buffer, remaining & ~31, (RwInt32)file->position,
-                                  file->field_0x18);
-            if (numRead > 0) {
-                remaining -= numRead;
-                file->position += numRead;
-                buffer = (RwUInt8 *)buffer + numRead;
+            numBytes = remaining & ~31;
+            numBytes = fn_8047A978(GCNFILE(file), buffer, numBytes, (RwInt32)file->position,
+                                   file->field_0x18);
+            if (numBytes > 0) {
+                remaining -= numBytes;
+                file->position += numBytes;
+                buffer = (RwUInt8 *)buffer + numBytes;
                 numFailed = 0;
                 GCNFILE(file)->cacheValid = FALSE;
                 GCNFILE(file)->cacheOffset = 0;
@@ -301,16 +307,16 @@ RwUInt32 fn_8047AC10(RtFile *file, void *buffer, RwUInt32 length) {
             positionMisalign %= 32;
         } else {
             /* fill the cache from the aligned block the position is in */
+            RwInt32 alignedLength = (RwInt32)rtGCNFSBLOCKALIGN(file->length);
             RwInt32 blockStart = (RwInt32)(file->position - positionMisalign);
-            RwInt32 alignedLength = (RwInt32)((file->length + 31) & ~31);
-            RwInt32 cacheLength = GCNFILE(file)->cacheSize;
 
-            if (alignedLength < cacheLength + blockStart) {
-                cacheLength = alignedLength - blockStart;
+            numBytes = GCNFILE(file)->cacheSize;
+            if (alignedLength < numBytes + blockStart) {
+                numBytes = alignedLength - blockStart;
             }
-            numRead = fn_8047A978(GCNFILE(file), GCNFILE(file)->cache, cacheLength, blockStart,
-                                  file->field_0x18);
-            if (numRead > 0) {
+            numBytes = fn_8047A978(GCNFILE(file), GCNFILE(file)->cache, numBytes, blockStart,
+                                   file->field_0x18);
+            if (numBytes > 0) {
                 GCNFILE(file)->cacheOffset = positionMisalign;
                 numFailed = 0;
                 GCNFILE(file)->cacheValid = TRUE;
