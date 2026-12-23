@@ -34,6 +34,48 @@ CHECK_SIZEOF(RwRealShape, 0x4);
  * register with frsp before comparing it, which only the conversion gives. */
 #define RwRealAbs(a) ((RwReal)((a) >= 0.0f ? (a) : -(a)))
 
+/* The arithmetic of RenderWare's API on vectors, which are passed by address: out = a + b, a - b,
+ * a * scale, -a and a x b, and a . b. That they are macros, which evaluate their operands again for
+ * each component, is inferred: with functions, which evaluate them once, fn_800221A8 and
+ * fn_80024AC8 (USA (GUPE8P)) are 37 and 60 instructions shorter than the original. out may be an
+ * operand of all but the cross product. */
+#define RwV3dAdd(out, a, b)                                                                        \
+    do {                                                                                           \
+        (out)->x = (a)->x + (b)->x;                                                                \
+        (out)->y = (a)->y + (b)->y;                                                                \
+        (out)->z = (a)->z + (b)->z;                                                                \
+    } while (0)
+
+#define RwV3dSub(out, a, b)                                                                        \
+    do {                                                                                           \
+        (out)->x = (a)->x - (b)->x;                                                                \
+        (out)->y = (a)->y - (b)->y;                                                                \
+        (out)->z = (a)->z - (b)->z;                                                                \
+    } while (0)
+
+#define RwV3dScale(out, a, scale)                                                                  \
+    do {                                                                                           \
+        (out)->x = (a)->x * (scale);                                                               \
+        (out)->y = (a)->y * (scale);                                                               \
+        (out)->z = (a)->z * (scale);                                                               \
+    } while (0)
+
+#define RwV3dNegate(out, a)                                                                        \
+    do {                                                                                           \
+        (out)->x = -(a)->x;                                                                        \
+        (out)->y = -(a)->y;                                                                        \
+        (out)->z = -(a)->z;                                                                        \
+    } while (0)
+
+#define RwV3dCrossProduct(out, a, b)                                                               \
+    do {                                                                                           \
+        (out)->x = (a)->y * (b)->z - (a)->z * (b)->y;                                              \
+        (out)->y = (a)->z * (b)->x - (a)->x * (b)->z;                                              \
+        (out)->z = (a)->x * (b)->y - (a)->y * (b)->x;                                              \
+    } while (0)
+
+#define RwV3dDotProduct(a, b) ((a)->x * (b)->x + (a)->y * (b)->y + (a)->z * (b)->z)
+
 /* acos(x): the single precision acos of fdlibm, adapted from newlib's ef_acos.c, which carries
  * these notices:
  *

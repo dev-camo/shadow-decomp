@@ -565,12 +565,14 @@ extern "C" void fn_80020F48(const Vector3 *e1, const Vector3 *e2, const Vector3 
  * fn_8001EE0C calls fn_800221A8 while the sphere moves and fn_80024AC8, with the motion it
  * started with, once it rests. Both return whether the sphere meets the triangle with corners
  * corners[0..2] and fill contact, distance, kind (1 or 2 for the cases fn_8001EE0C builds a
- * direction for) and index (which fn_8001EE0C sets to -1 first). */
-bool fn_800221A8(RwSphere *sphere, RwV3d *motion, RwV3d **corners, RwV3d *contact, float *distance,
-                 int *kind, int *index, UnkProbeList_80023AF0 *list, float radius,
+ * direction for) and index (which fn_8001EE0C sets to -1 first). sphere points to const: both read
+ * the centre ahead of stores to their local vectors (0x80024B34-0x80024B48 before 0x80024B54),
+ * which the compiler does only for a parameter that points to const. */
+bool fn_800221A8(const RwSphere *sphere, RwV3d *motion, RwV3d **corners, RwV3d *contact,
+                 float *distance, int *kind, int *index, UnkProbeList_80023AF0 *list, float radius,
                  SonicteamUSA::System::Collision::CollisionResultList *arg9, bool arg10);
-bool fn_80024AC8(RwSphere *sphere, RwV3d **corners, RwV3d *contact, float *distance, int *kind,
-                 int *index, UnkProbeList_80023AF0 *list,
+bool fn_80024AC8(const RwSphere *sphere, RwV3d **corners, RwV3d *contact, float *distance,
+                 int *kind, int *index, UnkProbeList_80023AF0 *list,
                  SonicteamUSA::System::Collision::CollisionResultList *arg7, float radius,
                  RwV3d *motion, bool arg9, bool arg10);
 }
