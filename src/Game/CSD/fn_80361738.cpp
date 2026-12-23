@@ -27,16 +27,9 @@ int ReadFile(void *buffer, const char *name) {
     return s_pFileSystem->ReadFileInDirectory(buffer, name);
 }
 
-/* Whether the string differs from the text. Its owner and real name are unknown, so it keeps its
- * placeholder symbol. */
-extern "C" bool fn_80361970(const std::string *string, const char *text) {
-    return string->compare(text) != 0;
-}
-
 void CFileSystem::JoinPath(char *path, const char *name) {
-    if (fn_80361970(&m_directory, "")) {
-        const char *directory = m_directory.c_str();
-        sprintf(path, "%s/%s", directory, name);
+    if (m_directory != "") {
+        sprintf(path, "%s/%s", GetDirectory(), name);
     } else {
         strcpy(path, name);
     }
@@ -67,7 +60,7 @@ void CFileSystem::SetDirectory(const char *directory) {
 }
 
 char *CFileSystem::GetDirectory(char *buffer, size_t size) {
-    return strncpy(buffer, m_directory.c_str(), size);
+    return strncpy(buffer, GetDirectory(), size);
 }
 
 void SetDirectory(const char *directory) {
