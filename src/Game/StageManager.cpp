@@ -31,7 +31,6 @@
 #include "Game/SetManagerTask.h"
 #include "Game/TFogSet.h"
 #include "Game/TGameDefaultParam.h"
-#include "Game/TPjsEventFolder.h"
 #include "Game/TStageInitalizeTask.h"
 #include "Game/TStageKeyNoInput.h"
 #include "Game/TargetManageTask.h"
@@ -246,7 +245,7 @@ bool StageManager::fn_80178020() {
     UnkObject_801723E0::Instance();
     fn_801773E4();
     Vibration::Manager::Instance()->Start();
-    fn_801743BC(UnkObject_801723E0::Instance());
+    UnkObject_801723E0::Instance()->fn_801743BC();
     fn_800C03AC();
 
     const UnkRecord_80176C3C *record =
@@ -305,7 +304,7 @@ bool StageManager::fn_80177E04() {
     fn_801FAFFC(UnkManager_80109D64::Instance());
     fn_8004FF84(Singleton<UnkManager_80013BC4, CreateStatic<UnkManager_80013BC4> >::Instance());
     fn_800C0388();
-    fn_801743B8(UnkObject_801723E0::Instance());
+    UnkObject_801723E0::Instance()->fn_801743B8();
     fn_801D615C(
         Singleton<UnkSoundManager_80053164, CreateStatic<UnkSoundManager_80053164> >::Instance(),
         lbl_8057D6A0.field_0xCC.field_0x58);

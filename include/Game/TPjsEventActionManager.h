@@ -34,6 +34,17 @@ class TPjsEventActionManager : public TPjsEventActionData, public Task {
     virtual ~TPjsEventActionManager();
     virtual void Update(float dt);
 
+    /* Stores the player, 0 or 1, that the event presents. Matching workaround: an inferred inline
+     * function (name inferred, no copy known). In StageAction::ShowAction the original calls the
+     * copy of UnkObject_801723E0::GetManager in front of this store (USA (GUPE8P) 0x80348A4C and
+     * 0x80348C18), and so does the PS2 release (SLUS-21261, 0x65A20C and 0x65A2F0). This compiler
+     * leaves a call unexpanded in the object expression of an inline call that is a whole
+     * statement; in front of a plain store it expands GetManager. Revisit when a copy of the
+     * function is found. */
+    void SetPlayer(int player) {
+        m_player = player;
+    }
+
     /* Event state polled by StageAction::GoalAction (5 = ready/playing; meaning inferred). */
     /* 0x28 */ s32 field_0x28;
     /* The scene slot (0 or 1) in use; fn_80172F80 returns the other one. */
@@ -54,7 +65,7 @@ class TPjsEventActionManager : public TPjsEventActionData, public Task {
     /* Frames state 3 has waited for the song to start. */
     /* 0x48 */ s32 field_0x48;
     /* Player index (0 or 1) stored by StageAction::ShowAction (meaning inferred). */
-    /* 0x4C */ s32 field_0x4C;
+    /* 0x4C */ s32 m_player;
     /* Cleared by the constructor; when set, the destructor leaves the sound alone while
      * lbl_8057D6A0.field_0xCC.field_0x58 is set (meaning unknown). */
     /* 0x50 */ bool field_0x50;
@@ -312,6 +323,28 @@ extern bool lbl_805EF2BC;
  * followed by another file's .bss at 0x80580218. */
 class UnkObject_801723E0 : public Sonicteam::System::Singleton<UnkObject_801723E0> {
   public:
+    /* The manager of the running event, or null (name and const inferred). The only copy is in
+     * StageActionShowAction.cpp (USA (GUPE8P) 0x80348F40, Japan (GUPJ8P) 0x8034951C, PAL (GUPP8P)
+     * 0x80349D48); the other callers expand the function with its null test. */
+    TPjsEventActionManager *GetManager() const {
+        return field_0x0 != 0 ? field_0x0 : 0;
+    }
+
+    /* Formats a message into a local buffer and drops it (USA 0x80174250). The North American Xbox
+     * release passes the buffer to its debug output, an empty function there (0x226AA0,
+     * 0xE53B0). */
+    void fn_80174250(const char *format, ...);
+    /* Calls fn_801738C4 for the manager, if there is one (USA 0x801742E0). */
+    void fn_801742E0();
+    /* Creates the manager for event eventId under the folder task, if there is one, and records the
+     * event's movie as watched (USA 0x8017430C). */
+    void fn_8017430C(int eventId);
+    /* Does nothing; StageManager::fn_80177E04 calls it (USA 0x801743B8). */
+    void fn_801743B8();
+    /* Creates the folder task on task layer 3 and resets the other two members;
+     * StageManager::fn_80178020 calls it (USA 0x801743BC; see Game/TPjsEventFolder.h). */
+    void fn_801743BC();
+
     /* fn_8017430C stores the manager it creates here. */
     /* 0x00 */ TPjsEventActionManager *field_0x0;
     /* The parent task fn_8017430C creates the manager under; no manager is created while null. */
@@ -326,29 +359,7 @@ CHECK_SIZEOF(UnkObject_801723E0, 0xC);
  * 0x805EF2B4 in .sbss, defined in Game/fn_80172560.cpp). */
 extern u8 lbl_805EF2B4;
 
-/* Returns obj's manager (name inferred; same body as the out-of-line copy fn_80348F40 in
- * Game/StageActionShowAction.cpp, USA (GUPE8P) 0x80348F40, Japan (GUPJ8P) 0x8034951C, PAL (GUPP8P)
- * 0x80349D48). StageAction::GoalAction, StageTriggerEventTask::Update and fn_80328DDC in
- * Game/TPjsEventActionFade.cpp expand this null-checked read in line; a plain member read does not
- * produce that branch. */
-inline TPjsEventActionManager *GetEventActionManager(UnkObject_801723E0 *obj) {
-    return obj->field_0x0 != 0 ? obj->field_0x0 : 0;
-}
-
 extern "C" {
-/* Formats a debug message and discards it (Game/fn_80174234.cpp). */
-void fn_80174250(UnkObject_801723E0 *obj, const char *format, ...);
-/* Allocates and starts a TPjsEventActionManager for eventId on obj->field_0x4 when non-null,
- * storing the created manager in obj->field_0x0 (USA 0x8017430C; requires obj to be non-null). */
-void fn_8017430C(UnkObject_801723E0 *obj, int eventId);
-/* Does nothing (USA 0x801743B8; empty body; the parameter follows the StageManager teardown, which
- * passes UnkObject_801723E0's instance). */
-void fn_801743B8(UnkObject_801723E0 *obj);
-/* Creates a TPjsEventFolder under task layer 3 and keeps it at 0x4 of obj (USA 0x801743BC;
- * see Game/TPjsEventFolder.h). */
-void fn_801743BC(UnkObject_801723E0 *obj);
-/* Stops/clears the active TPjsEventActionManager on obj (USA 0x801742E0; requires obj non-null). */
-void fn_801742E0(UnkObject_801723E0 *obj);
 /* Sets pause/hold state on a TPjsEventActionManager (USA 0x80172F48; requires manager non-null). */
 void fn_80172F48(TPjsEventActionManager *manager, bool arg1);
 /* Clears the event's shared state (in the scene code; behaviour from its body). */

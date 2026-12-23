@@ -160,14 +160,14 @@ void GoalAction::fn_8017458C() {
             fn_8017786C();
             UnkManager_80109D64 *msgMgr = UnkManager_80109D64::Instance();
             msgMgr->field_0x2C = 0;
-            fn_8017430C(UnkObject_801723E0::Instance(), eventId);
+            UnkObject_801723E0::Instance()->fn_8017430C(eventId);
             fn_801D4E78(UnkSoundManagerSingleton_80053164::Instance());
             lbl_8057D6A0.field_0x148.field_0x0[0] = 0;
             fn_800C0358();
         }
         break;
     case 1: {
-        TPjsEventActionManager *ev = GetEventActionManager(UnkObject_801723E0::Instance());
+        TPjsEventActionManager *ev = UnkObject_801723E0::Instance()->GetManager();
         if (ev != 0) {
             if (ev->field_0x28 == 5) {
                 fn_80172F48(ev, true);
@@ -186,7 +186,7 @@ void GoalAction::fn_8017458C() {
             TBlockManage *obj = lbl_8051CE88[0];
             /* Evaluates both flags eagerly to match the original or. at USA 0x80205568. */
             if (!(obj->field_0x978 | (obj->field_0x40 != 0))) {
-                TPjsEventActionManager *ev = GetEventActionManager(UnkObject_801723E0::Instance());
+                TPjsEventActionManager *ev = UnkObject_801723E0::Instance()->GetManager();
                 if (ev != 0) {
                     fn_80172F48(ev, false);
                 }
@@ -303,7 +303,7 @@ void GoalAction::fn_8017458C() {
         if (fn_80044E10() == UnkManager_80044254::STATE_COVERED) {
             if (m_timer == 0) {
                 lbl_8057D6A0.field_0xCC.field_0x5 = 1;
-                fn_801742E0(UnkObject_801723E0::Instance());
+                UnkObject_801723E0::Instance()->fn_801742E0();
                 fn_80177FA4(Sonicteam::System::Singleton<
                             UnkManager_80117578,
                             Sonicteam::System::CreateStatic<UnkManager_80117578> >::Instance());
@@ -320,7 +320,7 @@ void GoalAction::fn_8017458C() {
         }
         break;
     case 8: {
-        TPjsEventActionManager *ev = GetEventActionManager(UnkObject_801723E0::Instance());
+        TPjsEventActionManager *ev = UnkObject_801723E0::Instance()->GetManager();
         if (ev != 0 && ev->field_0x28 == 5) {
             fn_80173834(0.0f, 1);
             m_state = 9;
@@ -358,7 +358,7 @@ void GoalAction::fn_8017458C() {
                 }
             }
             lbl_8057D6A0.field_0xCC.field_0x5 = 1;
-            fn_801742E0(UnkObject_801723E0::Instance());
+            UnkObject_801723E0::Instance()->fn_801742E0();
             fn_80204D00();
             switch (lbl_8057D6A0.field_0x38.rom) {
             case ROM_ALPHA:
