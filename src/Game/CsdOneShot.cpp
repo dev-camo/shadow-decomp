@@ -141,7 +141,7 @@ void CsdOneShot::StartLoad() {
 void CsdOneShot::OnLoadComplete(UnkFileRequest_80045044 *request) {
     CsdOneShot *self = static_cast<CsdOneShot *>(request->userData);
     if (self->m_csd.fn_8003E750(request->data, request->field_0x8)) {
-        strcpy(self->m_csd.m_sceneName, self->m_sceneName);
+        self->m_csd.SetSceneName(self->m_sceneName);
         self->m_csd.fn_8003E388(self->m_motionName, true);
         self->m_csd.fn_8003FB10();
         self->m_csd.fn_8003FE2C();

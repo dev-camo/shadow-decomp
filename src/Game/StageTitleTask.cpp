@@ -8,7 +8,6 @@
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/Render.h"
 #include <cstdio>
-#include <cstring>
 #include <dolphin/types.h>
 
 /* StageTitleTask (class name from RTTI, base Task, vtable at USA 0x8054417C): the task that keeps
@@ -44,7 +43,7 @@ bool UnkObject_80208D4C::Load(int stage) {
         return false;
     }
     if (m_csd.fn_8003F938("csdFiles/stageTitle/StageTitle", textures)) {
-        strcpy(m_csd.m_sceneName, "StageTitle");
+        m_csd.SetSceneName("StageTitle");
         m_csd.fn_8003E414(1, true);
         m_csd.fn_8003E414(2, false);
         m_csd.fn_8003FB10();
