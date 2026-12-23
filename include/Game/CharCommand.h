@@ -59,11 +59,11 @@ class CharCommand {
     /* 0x04 */ u16 m_type; /* the id (handlers switch on it) */
     /* 0x06 */ u8 field_0x6;
     /* 0x07 */ u8 m_flags; /* handlers set bit 1 (SetReceived) */
-    /* The constructor's second argument. The command manager's fn_801D9F3C uses it as the index
+    /* The constructor's second argument. The command manager's SendCommand uses it as the index
      * of the vector of commands that it appends the command to; fn_801DA204 goes through seven
      * such vectors. */
     /* 0x08 */ int field_0x8;
-    /* The command unit that receives the command (name inferred). fn_801D9F3C assigns it from the
+    /* The command unit that receives the command (name inferred). SendCommand assigns it from the
      * shared pointer that it is given with the command (Player::PlayerBase's fn_801DC980 passes
      * the unit at its 0x21C through fn_801D9C0C). For a command with bit 2 of m_flags set and
      * bit 0 clear, fn_801DA204 locks it and, if the unit still exists, passes the command to the

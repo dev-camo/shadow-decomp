@@ -5,7 +5,7 @@
 #include "layout_check.h"
 
 /* CharCommandManagerTask (class name from RTTI, with Task as its only base): its constructor sets
- * bit 0 of the command manager's (UnkCharCommandManager_8009978C) flags at 0xB4, which the manager
+ * bit 0 of the command manager's (CharCommandManager) flags at 0xB4, which the manager
  * needs to accept commands, its destructor clears it, and its Update passes the queued commands
  * on every frame. stageInitialize creates it (USA (GUPE8P) 0x80178138) right after calling the
  * manager's fn_801D9E4C. */

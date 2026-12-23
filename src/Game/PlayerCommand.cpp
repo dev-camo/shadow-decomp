@@ -37,7 +37,7 @@
 #include "Game/SoundBase.h"
 #include "Game/TVehicleBase.h"
 #include "Game/Target.h"
-#include "Game/UnkCharCommandManager_8009978C.h"
+#include "Game/CharCommandManager.h"
 #include "Game/UnkFollowerManager_80099954.h"
 #include "Game/UnkItemDisplay_8009B6A0.h"
 #include "Game/UnkManager_80079808.h"
@@ -524,8 +524,8 @@ void IgnoreInputCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver) {
                 break;
             }
             if (cleared) {
-                UnkCharCommandManagerSingleton::Instance()->fn_801D9F00(1);
-                UnkCharCommandManagerSingleton::Instance()->fn_801D9F00(2);
+                CharCommandManagerSingleton::Instance()->Cancel(1);
+                CharCommandManagerSingleton::Instance()->Cancel(2);
             }
             break;
         case 1:
@@ -547,7 +547,7 @@ void IgnoreInputCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver) {
                 break;
             }
             if (cleared) {
-                UnkCharCommandManagerSingleton::Instance()->fn_801D9F00(1);
+                CharCommandManagerSingleton::Instance()->Cancel(1);
             }
             break;
         }
@@ -735,12 +735,12 @@ void ResetCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver) {
         m_flags |= 2;
     }
     /* Clears command manager slots 1..6 even when receiver is not a PlayerBase. */
-    UnkCharCommandManagerSingleton::Instance()->fn_801D9F00(1);
-    UnkCharCommandManagerSingleton::Instance()->fn_801D9F00(2);
-    UnkCharCommandManagerSingleton::Instance()->fn_801D9F00(3);
-    UnkCharCommandManagerSingleton::Instance()->fn_801D9F00(4);
-    UnkCharCommandManagerSingleton::Instance()->fn_801D9F00(5);
-    UnkCharCommandManagerSingleton::Instance()->fn_801D9F00(6);
+    CharCommandManagerSingleton::Instance()->Cancel(1);
+    CharCommandManagerSingleton::Instance()->Cancel(2);
+    CharCommandManagerSingleton::Instance()->Cancel(3);
+    CharCommandManagerSingleton::Instance()->Cancel(4);
+    CharCommandManagerSingleton::Instance()->Cancel(5);
+    CharCommandManagerSingleton::Instance()->Cancel(6);
 }
 
 } // namespace Player

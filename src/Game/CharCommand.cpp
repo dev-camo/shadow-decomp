@@ -3,7 +3,7 @@
 #include "Game/CharCommand.h"
 #include "Game/CharCommandUnit.h"
 #include "Game/Singleton.h"
-#include "Game/UnkCharCommandManager_8009978C.h"
+#include "Game/CharCommandManager.h"
 #include "Game/UnkFileManager_800371D8.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
@@ -11,8 +11,7 @@
 using Sonicteam::System::CreateStatic;
 using Sonicteam::System::Singleton;
 
-typedef Singleton<UnkCharCommandManager_8009978C, CreateStatic<UnkCharCommandManager_8009978C> >
-    ManagerSingleton;
+typedef Singleton<CharCommandManager, CreateStatic<CharCommandManager> > ManagerSingleton;
 
 void CharCommand::fn_801D9CFC(boost::weak_ptr<CharInfo>) {}
 
@@ -33,5 +32,5 @@ void CharCommand::operator delete(void *command, size_t) {
 }
 
 extern "C" void fn_801D9C0C(boost::shared_ptr<CharCommandUnit> unit, CharCommand *command) {
-    ManagerSingleton::Instance()->fn_801D9F3C(command, unit, 4, 0xFE);
+    ManagerSingleton::Instance()->SendCommand(command, unit, 4, 0xFE);
 }
