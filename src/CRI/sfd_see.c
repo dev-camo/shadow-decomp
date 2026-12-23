@@ -2,11 +2,17 @@
  * the user supplies (SFD_SetFileSize / SFD_SetTotTime / SFD_SetByteRate).
  *
  * Source from the RE4 GameCube decompilation with this game's SFD_OBJ layout.
+ *
+ * sfsee_UpdateEByteRate, sfsee_GetInSjReadTot and sfsee_ExecFinAnaly exist only as inline
+ * expansions here. The PlayStation 2 release (SLUS-21261) has the same Sofdec version compiled
+ * without automatic inlining and keeps them as functions of their own; "PS2" at the end of a
+ * comment gives the address there. Their names are from an unstripped PS2 binary of Sonic Heroes.
+ * That game has an older version of this file with these functions in the same order.
  */
 #include "CRI/sfd.h"
 
-/* refresh the byte-rate estimate from whatever is known */
-static void sfsee_CalcByteRate(SFD sfd) {
+/* refresh the byte-rate estimate from whatever is known (PS2 0x1B6E48) */
+static void sfsee_UpdateEByteRate(SFD sfd) {
     SFSEE_WORK *wk;
     Sint32 fsize;
     Sint32 tottime;
@@ -69,7 +75,7 @@ Sint32 SFD_SetByteRate(SFD sfd, Sint32 rate) {
         return 0;
     }
     wk->byterate = rate;
-    sfsee_CalcByteRate(sfd);
+    sfsee_UpdateEByteRate(sfd);
     return 0;
 }
 
@@ -86,7 +92,7 @@ Sint32 SFD_SetTotTime(SFD sfd, Sint32 tottime, Sint32 tunit) {
     }
     wk->tottime = tottime;
     wk->tunit = tunit;
-    sfsee_CalcByteRate(sfd);
+    sfsee_UpdateEByteRate(sfd);
     return 0;
 }
 
@@ -102,13 +108,13 @@ Sint32 SFD_SetFileSize(SFD sfd, Sint32 fsize) {
         return 0;
     }
     wk->fsize = fsize;
-    sfsee_CalcByteRate(sfd);
+    sfsee_UpdateEByteRate(sfd);
     return 0;
 }
 
 /* Sets the rate from the header analysis (SFSEE_WORK.ncount) once every enabled decoder's header is
  * analysed: a byte rate with a system stream (driver 1), else copied from vid.ncount/aud.ncount
- * (meaning unverified); sfsee_CalcByteRate falls back to it. */
+ * (meaning unverified); sfsee_UpdateEByteRate falls back to it. */
 static void sfsee_ExecHeadAnaly(SFD sfd) {
     SFSEE_WORK *wk;
     Sint32 use_audio;
@@ -181,11 +187,11 @@ static void sfsee_ExecHeadAnaly(SFD sfd) {
     wk->ncount = ncount;
     wk->tscale = tscale;
     wk->analyzed = 1;
-    sfsee_CalcByteRate(sfd);
+    sfsee_UpdateEByteRate(sfd);
 }
 
-/* end position of the input stream (-1 while unknown) */
-static Sint32 sfsee_GetInputEndPos(SFD sfd) {
+/* end position of the input stream (-1 while unknown) (PS2 0x1B6E00) */
+static Sint32 sfsee_GetInSjReadTot(SFD sfd) {
     SFD_TR *tr;
     SFD_TR *out;
     Sint32 v;
@@ -199,8 +205,9 @@ static Sint32 sfsee_GetInputEndPos(SFD sfd) {
     return -1;
 }
 
-/* estimate the file size and the total time once the input driver knows them */
-static void sfsee_ExecEstimate(SFD sfd, SFSEE_HN *see) {
+/* Estimates the file size and the total time once the input driver knows them. (PS2 0x1B6D10, which
+ * gets only the handle) */
+static void sfsee_ExecFinAnaly(SFD sfd, SFSEE_HN *see) {
     Sint32 upd;
     Sint32 pos;
     Sint32 endpos;
@@ -220,7 +227,7 @@ static void sfsee_ExecEstimate(SFD sfd, SFSEE_HN *see) {
             pos = wk->seekpos;
         }
         if (pos >= 0) {
-            endpos = sfsee_GetInputEndPos(sfd);
+            endpos = sfsee_GetInSjReadTot(sfd);
             if (endpos != -1) {
                 wk->fsize_est = pos + endpos;
                 upd = 1;
@@ -235,7 +242,7 @@ static void sfsee_ExecEstimate(SFD sfd, SFSEE_HN *see) {
         }
     }
     if (upd != 0) {
-        sfsee_CalcByteRate(sfd);
+        sfsee_UpdateEByteRate(sfd);
     }
 }
 
@@ -247,7 +254,7 @@ void SFSEE_ExecServer(SFD sfd) {
         return;
     }
     sfsee_ExecHeadAnaly(sfd);
-    sfsee_ExecEstimate(sfd, see);
+    sfsee_ExecFinAnaly(sfd, see);
 }
 
 /* Records which of video/audio actually play (set once from sfply_StatPrep) for the seek

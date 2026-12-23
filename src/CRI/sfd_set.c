@@ -4,6 +4,12 @@
  * Also the raw player information copy and the handle state query.
  *
  * Source from the RE4 GameCube decompilation with this game's SFD_OBJ layout.
+ *
+ * The static functions exist only as inline expansions here. The PlayStation 2 release (SLUS-21261)
+ * has the same Sofdec version compiled without automatic inlining and keeps them as functions of
+ * their own; "PS2" at the end of a comment gives the address there. Their names are from an
+ * unstripped PS2 binary of Sonic Heroes. That game has an older version of this file with these
+ * functions in the same order.
  */
 #include "CRI/sfd.h"
 
@@ -43,8 +49,8 @@ Sint32 SFD_GetCond(SFD sfd, Sint32 id, Sint32 *val) {
 }
 
 /* Video (5) / audio (6) cannot be enabled on a handle whose video (tr 2) / audio (tr 3) driver is
- * absent. */
-static Sint32 sfset_IsSettable(SFD sfd, Sint32 id, Sint32 val) {
+ * absent. (PS2 0x1B7108) */
+static Sint32 sfset_IsCondValid(SFD sfd, Sint32 id, Sint32 val) {
     Sint32 ok;
 
     if (id == SFD_COND_AUDIO_ON && val == 1 && SFTRN_IsSetup(sfd, SFADXT_TR) == 0) {
@@ -59,21 +65,21 @@ static Sint32 sfset_IsSettable(SFD sfd, Sint32 id, Sint32 val) {
 
 /* Sets a condition of the handle if allowed. */
 void SFSET_SetCond(SFD sfd, Sint32 id, Sint32 val) {
-    if (sfset_IsSettable(sfd, id, val)) {
+    if (sfset_IsCondValid(sfd, id, val)) {
         sfd->cond[id] = val;
     }
 }
 
-/* Sets the handle's default value of a condition (restored by a reset). */
-static void sfset_SetCondDef(SFD sfd, Sint32 id, Sint32 val) {
-    if (sfset_IsSettable(sfd, id, val)) {
+/* Sets the handle's default value of a condition (restored by a reset). (PS2 0x1B70B8) */
+static void sfset_SetUsrCond(SFD sfd, Sint32 id, Sint32 val) {
+    if (sfset_IsCondValid(sfd, id, val)) {
         sfd->cond_def[id] = val;
     }
 }
 
 /* Apply the condition to each live player that accepts it, then always set the
- * library default. Each player's reset defaults stay unchanged. The helper name
- * and boundary are inferred for this build. */
+ * library default. Each player's reset defaults stay unchanged. The PlayStation 2
+ * release sets the library default in SFD_SetCond, after the call. (PS2 0x1B6FE0) */
 static void sfset_SetCondAll(Sint32 id, Sint32 val) {
     SFD *p;
     Sint32 i;
@@ -100,7 +106,7 @@ Sint32 SFD_SetCond(SFD sfd, Sint32 id, Sint32 val) {
             return SFLIB_SetErr(0, 0xFF000112);
         }
         SFSET_SetCond(sfd, id, val);
-        sfset_SetCondDef(sfd, id, val);
+        sfset_SetUsrCond(sfd, id, val);
     }
     return 0;
 }
