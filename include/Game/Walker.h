@@ -132,6 +132,11 @@ class Walker : public TVehicleBase {
      * frame 3) and passes the matrix of the model's frame 0 to the vehicle's effect task when
      * there is one (fn_8034F250). */
     void fn_801ACB94();
+    /* Destroys the model and the cannon. The North American Xbox release has a copy of this
+     * function (0x254DF0), which the destructor and fn_801ACB94 call; the name is inferred.
+     * fn_801ACB94 tests m_model twice in a row (USA (GUPE8P) 0x801ACBB0 and 0x801ACBB4), once
+     * itself and once here. */
+    void ReleaseModel();
     /* Turns m_rotation.y towards the direction of field_0xF8 and, when there is a rider, tells
      * it to look 300 units ahead in that direction. Nothing happens when field_0xF8 is
      * (nearly) zero. */
