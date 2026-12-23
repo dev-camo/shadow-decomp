@@ -8,9 +8,14 @@
 /* The RTTI data of TNumEdit.h comes before that of CharaColliBaseCharInfo.h at the start of the
  * unit's .data, .sdata and .rodata, so TNumEdit.h is included before CharaColliBaseCharInfo.h.
  * Matching workaround: the headers' stand-in inline functions (see TNumEdit.h) emit that RTTI
- * data; revisit when the original inline functions or their real callers are recovered. */
+ * data; revisit when the original inline functions or their real callers are recovered.
+ *
+ * boost/bind.hpp comes before LightColli.h because the original's copy of bind (USA (GUPE8P)
+ * 0x801F00A8) stands before those of the map functions (0x801F0188): this compiler writes such
+ * copies at the end of the file in the order of the templates' definitions. */
 #include "Game/TNumEdit.h"
 #include "Game/CharaColliBaseCharInfo.h"
+#include "boost/bind.hpp"
 #include "Game/LightColli.h"
 #include "Game/CharCommandUnit.h"
 #include "Game/DebugDisp.h"
@@ -22,7 +27,6 @@
 #include "Game/UnkTaskManager_8001C4F8.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
-#include "boost/bind.hpp"
 #include "boost/function.hpp"
 
 using Effect::System::EffectElement;
@@ -74,8 +78,8 @@ LightColli::~LightColli() {
  * - SWITCH_ON: takes the character out of every SWITCH_ON gadget, then does the same as AREA;
  * - SWITCH_OFF: takes the character out of every SWITCH_ON gadget. */
 void LightColli::UpdateBody(float) {
-    UnkProbeIterator_80027374 iterator;
     CollisionResultList *hits = m_handle->m_probe->GetHits();
+    UnkProbeIterator_80027374 iterator;
     boost::weak_ptr<CharaColliBase> target;
     boost::weak_ptr<CharInfo> ownerRef;
     UnkLightColliManager_801EEA70 *manager = LightColliManager::Instance();
@@ -91,7 +95,7 @@ void LightColli::UpdateBody(float) {
             ownerRef = WorldSingleton::Instance()->fn_800C4568(collider);
 
             if (boost::shared_ptr<CharInfo> charInfo = ownerRef.lock()) {
-                if (charInfo->field_0x5C == 1 && charInfo->field_0x50 == 1) {
+                if (charInfo->GetField0x5C() == 1 && charInfo->field_0x50 == 1) {
                     switch (m_params.type) {
                     case TYPE_AREA:
                     case TYPE_3:
@@ -491,4 +495,18 @@ int UnkLightColliManager_801EEA70::GetCurrentLight(boost::weak_ptr<CharInfo> cha
     }
 
     return m_currentLights[character];
+}
+
+/* Matching workaround: stands for a function that the linker removed. The original file starts with
+ * the copies of end(), the postfix increment, the iterator's assignment and begin() of a map from
+ * characters to light numbers (USA (GUPE8P) 0x801ED780-0x801ED890), in front of GetCurrentLight,
+ * which does not call them: a loop over such a map stood here, last in the file. The PS2 release
+ * (SLUS-21261) has the same copies there (0x4A6380-0x4A6468), with the iterator's operator* or ->
+ * among them (0x4A6410), so the loop used the entries. The function's name, the map it was for and
+ * the body of the loop are unknown. Revisit if another build has it. */
+void UnkDeadStripped_801ED780(std::map<boost::weak_ptr<CharInfo>, int> *lights) {
+    std::map<boost::weak_ptr<CharInfo>, int>::iterator entry;
+
+    for (entry = lights->begin(); entry != lights->end(); entry++) {
+    }
 }
