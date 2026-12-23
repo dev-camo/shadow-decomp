@@ -164,7 +164,7 @@ void CandleStick::Create(UnkGadgetOwner_800C9CD0 *owner) {
 void CandleStick::UpdateBody(float dt) {
     if (m_flags.Test(0)) {
         m_model->fn_80162804();
-        m_model->fn_80162A68(1, 0);
+        m_model->CreateModel(1, 0);
         UpdateModelMatrix();
 
         {
@@ -239,9 +239,9 @@ void CandleStick::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
 
 void CandleStick::ApplyState() {
     if (m_data->m_flags.Test(0)) {
-        m_model->fn_80162A68(1, 0);
+        m_model->CreateModel(1, 0);
     } else {
-        m_model->fn_80162A68(0, 0);
+        m_model->CreateModel(0, 0);
     }
 
     if (m_data->m_flags.Test(1)) {

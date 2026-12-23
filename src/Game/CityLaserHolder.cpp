@@ -300,7 +300,7 @@ void CityLaser::SetState(int state) {
         m_timer = m_holder->m_params.timer;
         break;
     case 2:
-        m_model->fn_80162A68(0, 0);
+        m_model->CreateModel(0, 0);
         m_model->fn_80160C28(0);
         m_model->fn_80160B18(0);
         UpdateModelMatrix();
@@ -318,7 +318,7 @@ void CityLaser::SetState(int state) {
                     0, 1);
         break;
     case 3: {
-        m_model->fn_80162A68(1, 0);
+        m_model->CreateModel(1, 0);
         m_model->fn_80160C28(1);
         m_model->fn_80160B18(1);
 

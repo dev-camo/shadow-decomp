@@ -53,8 +53,8 @@ CHECK_SIZEOF(FallBuildingParams, 0x4);
  * calls that use the values; -1 marks a part or sound that the type does not have). The part
  * numbers are passed to the model's methods and the sound numbers to the sound manager. */
 struct FallBuildingConfig {
-    /* 0x00 */ s32 field_0x0;  /* passed to fn_80162A68 when the building is set up */
-    /* 0x04 */ s32 field_0x4;  /* passed to fn_80162A68 after the fall, or -1 */
+    /* 0x00 */ s32 field_0x0;  /* passed to CreateModel when the building is set up */
+    /* 0x04 */ s32 field_0x4;  /* passed to CreateModel after the fall, or -1 */
     /* 0x08 */ s32 field_0x8;  /* passed to fn_80160C28, fn_80160B18 and fn_801602B4 */
     /* 0x0C */ s32 field_0xC;  /* a part that gets a character info and an attack object */
     /* 0x10 */ s32 field_0x10; /* a second such part, or -1 */
@@ -169,7 +169,7 @@ FallBuilding::FallBuilding(FallBuildingHolder *holder, UnkGadgetOwner_800C9CD0 *
     m_model = fn_8015F800(RESOURCE_STAGE_GADGET, "FALLBUILDING.BIN");
 
     if (m_data->m_fallen == 0) {
-        m_model->fn_80162A68(m_config->field_0x0, 0);
+        m_model->CreateModel(m_config->field_0x0, 0);
 
         m_model->fn_80161FC8(m_config->field_0xC, boost::weak_ptr<CharInfo>(m_charInfo));
         {
@@ -207,9 +207,9 @@ FallBuilding::FallBuilding(FallBuildingHolder *holder, UnkGadgetOwner_800C9CD0 *
         }
     } else {
         if (m_config->field_0x4 != -1) {
-            m_model->fn_80162A68(m_config->field_0x4, 0);
+            m_model->CreateModel(m_config->field_0x4, 0);
         } else {
-            m_model->fn_80162A68(m_config->field_0x0, 0);
+            m_model->CreateModel(m_config->field_0x0, 0);
         }
         m_model->fn_80160C28(m_config->field_0x8);
         m_model->fn_80160B18(m_config->field_0x8);
@@ -247,7 +247,7 @@ void FallBuilding::Update(float dt) {
 
             if (m_config->field_0x4 != -1) {
                 m_model->fn_80162804();
-                m_model->fn_80162A68(m_config->field_0x4, 0);
+                m_model->CreateModel(m_config->field_0x4, 0);
             }
             m_model->fn_80160C28(m_config->field_0x8);
 

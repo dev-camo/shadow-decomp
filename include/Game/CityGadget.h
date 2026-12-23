@@ -93,7 +93,7 @@ class CityGadget : public Gadget {
      * (fn_800C9E70) in m_ownerFlag, selects the type entry for the "Type" parameter (the index
      * is not checked) and restores the health from that entry. */
     void ReadOwner(UnkGadgetOwner_800C9CD0 *owner);
-    /* STATE_INTACT: shows the type's model (fn_80162A68 with 0), attaches the character info to
+    /* STATE_INTACT: shows the type's model (CreateModel with 0), attaches the character info to
      * it (fn_80161FC8) and, when the model's attack object for that id (fn_80161428) can be
      * locked, passes OnAttack to its fn_80096B64 with 1. STATE_BROKEN: shows the broken model and
      * attaches the character info. Other states: nothing. */

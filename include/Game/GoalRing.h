@@ -15,7 +15,7 @@ namespace GoalRing {
 
 /* GoalRing::GoalRing (class name from RTTI; the gadget's descriptor is "GOALRING"): a gadget, in
  * the namespace GoalRing, that shows the GOALRING.BIN model with a sound and two effects at the
- * owner's position. Its parameter "color" selects the model entry (fn_80162A68; inferred) and,
+ * owner's position. Its parameter "color" selects the model entry (CreateModel; inferred) and,
  * through a table of effect ids, a colour effect; colour 7 has no colour effect. When the model's
  * collision callback reports a character, it passes UnkManager_8006D6A8 to fn_8016DA34, calls the
  * model's fn_801612E0, stops the sound and, unless the colour is 7, sets the byte at 0xC1 of
@@ -45,7 +45,7 @@ class GoalRing : public Gadget {
 
     static const char *s_name;
 
-    /* The colour of the colour effect; the constructor also passes it to fn_80162A68 to select
+    /* The colour of the colour effect; the constructor also passes it to CreateModel to select
      * the model entry (inferred). */
     /* 0x30 */ s32 m_shownColor;
     /* 0x34 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;

@@ -24,7 +24,7 @@ FallRoad::FallRoad(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(parent
     fn_800C9DBC(owner, &m_height, sizeof(m_height));
     m_charInfo = fn_8015CB88(0x95, 4, "FallRoad");
     m_model = new GadgetModelInfo(RESOURCE_STAGE_GADGET, "FALLROAD.BIN");
-    m_model->fn_80162A68(0, 0);
+    m_model->CreateModel(0, 0);
     m_model->fn_80160C28(0);
     m_model->fn_8015FF60();
     ReadOwner(m_owner);

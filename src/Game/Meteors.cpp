@@ -105,8 +105,8 @@ Meteors::Meteors(Task *task, const Vector3 &position, const UnkRotation3 &rotati
     m_charInfo->m_rotation = rotation;
     m_object = fn_801E72DC(0xA800);
     m_model = fn_8015F800(RESOURCE_STAGE_GADGET, "METEORS.BIN");
-    m_model->fn_80162A68(0, 0);
-    m_model->fn_80162424(0);
+    m_model->CreateModel(0, 0);
+    m_model->EnableMaterialSetting(0);
     UnkModelAtomicState *atomicState = m_model->fn_80162298(0);
     atomicState->SetColor(s_startColor);
     UpdateModelMatrix();

@@ -31,7 +31,7 @@ TargetSwitch::TargetSwitch(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadge
     m_name = s_name;
     m_charInfo = fn_8015CD90(4, 4);
     m_model = fn_8015F800(RESOURCE_COMMON_GADGET, "TARGETSWITCH.BIN");
-    m_model->fn_80162A68(0, 0);
+    m_model->CreateModel(0, 0);
     m_model->fn_80161F08("col", boost::weak_ptr<CharInfo>(m_charInfo));
 
     boost::weak_ptr<CharaColliAttack> weakAttack = m_model->fn_80161428(0);
@@ -210,15 +210,15 @@ void TargetSwitch::SetColor(float hitpoints) {
         m_model->fn_8016232C();
 
         if (hitpoints >= 8.0f) {
-            m_model->fn_8016239C("purple");
+            m_model->EnableMaterialSetting("purple");
         } else if (hitpoints >= 6.0f) {
-            m_model->fn_8016239C("blue");
+            m_model->EnableMaterialSetting("blue");
         } else if (hitpoints >= 4.0f) {
-            m_model->fn_8016239C("green");
+            m_model->EnableMaterialSetting("green");
         } else if (hitpoints >= 2.0f) {
-            m_model->fn_8016239C("yellow");
+            m_model->EnableMaterialSetting("yellow");
         } else {
-            m_model->fn_8016239C("red");
+            m_model->EnableMaterialSetting("red");
         }
     }
 }

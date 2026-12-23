@@ -143,7 +143,7 @@ void Researcher::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
 }
 
 void Researcher::SetupModel() {
-    m_model->fn_80162A68(m_params.type, 1);
+    m_model->CreateModel(m_params.type, 1);
     m_model->fn_80160C28(m_params.type);
     m_model->fn_8015FF60();
     m_model->fn_80161BD8(0, boost::weak_ptr<CharInfo>(m_charInfo), m_params.type);

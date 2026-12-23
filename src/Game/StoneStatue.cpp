@@ -62,7 +62,7 @@ StoneStatue::StoneStatue(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
     ReadOwner(owner);
 
     m_model = fn_8015F800(RESOURCE_STAGE_GADGET, "STONESTATUE.BIN");
-    m_model->fn_80162A68(m_params.mirror, 0);
+    m_model->CreateModel(m_params.mirror, 0);
     m_model->fn_80161FC8(0, boost::weak_ptr<CharInfo>(m_charInfo));
 
     {

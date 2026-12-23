@@ -29,7 +29,7 @@ ElecBlock::ElecBlock(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(pare
     m_charInfo = fn_8015CB88(0x56, 4, "ElecBlock");
     m_model = new GadgetModelInfo(RESOURCE_STAGE_GADGET, "BIGBLOCK.BIN");
     m_loadedBlockType = m_params.blockType;
-    m_model->fn_80162A68(m_loadedBlockType, 0);
+    m_model->CreateModel(m_loadedBlockType, 0);
     CopyFromOwner(m_owner);
 
     if (m_params.collisionFlag != 0) {
@@ -113,7 +113,7 @@ void ElecBlock::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
             m_model->fn_801604FC();
             m_model->fn_80162804();
             m_loadedBlockType = m_params.blockType;
-            m_model->fn_80162A68(m_loadedBlockType, 0);
+            m_model->CreateModel(m_loadedBlockType, 0);
             m_model->fn_80161FC8(m_loadedBlockType, m_charInfo);
             m_model->fn_80160C28(m_loadedBlockType);
             m_params.blockType = m_loadedBlockType;

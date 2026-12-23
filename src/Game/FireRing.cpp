@@ -57,7 +57,7 @@ FireRing::FireRing(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(parent
     ReadOwner(m_owner);
 
     m_model = fn_8015F800(RESOURCE_STAGE_GADGET, "FIRERING.BIN");
-    m_model->fn_801629D8("ring", 0);
+    m_model->CreateModel("ring", 0);
     m_model->fn_80161F08("ring", boost::weak_ptr<CharInfo>(m_charInfo));
 
     boost::weak_ptr<CharaColliAttack> attackWeak = m_model->fn_80161334("ring");

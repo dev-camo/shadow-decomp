@@ -25,7 +25,7 @@ class AttackCallbackParam;
 
 /* The gadget parameters in the order of the descriptor's table ("MODEL 0:Out 1:In"). */
 struct PowerDeviceCageParams {
-    /* 0x0 */ u32 model; /* 0 Out or 1 In; passed to the model's fn_80162A68 */
+    /* 0x0 */ u32 model; /* 0 Out or 1 In; passed to the model's CreateModel */
 };
 CHECK_SIZEOF(PowerDeviceCageParams, 0x4);
 

@@ -55,7 +55,7 @@ ElecCube::ElecCube(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(parent
     fn_800C9DBC(owner, &m_scale, sizeof(m_scale));
     m_charInfo = fn_8015CB88(0x58, 4, "ElecCube");
     m_model = new GadgetModelInfo(RESOURCE_STAGE_GADGET, "ROLLBLOCK.BIN");
-    m_model->fn_80162A68(0, 0);
+    m_model->CreateModel(0, 0);
     CopyFromOwner(m_owner);
     m_model->fn_80161F08("col", m_charInfo);
     ApplyScale();

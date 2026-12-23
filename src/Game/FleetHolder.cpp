@@ -131,7 +131,7 @@ EggCannonBullet::EggCannonBullet(Task *parent, const Vector3 &start, const Vecto
     m_charInfo->m_rotation = fn_800576CC(fn_8040F760(m_direction));
 
     m_model = fn_8015F800(RESOURCE_STAGE_GADGET, "EGGFLEET.BIN");
-    m_model->fn_801629D8("CannonBullet", 0);
+    m_model->CreateModel("CannonBullet", 0);
     m_model->fn_80161F08("CannonBulletColli", boost::weak_ptr<CharInfo>(m_charInfo));
     m_model->m_collisionCallback =
         ColliDetectCallback(boost::bind(&EggCannonBullet::OnCollision, this, _1));
@@ -286,9 +286,9 @@ EggCannon::EggCannon(u32 index, EggFleet *fleet)
     m_barrelInfo->field_0x30 = 1;
 
     m_baseModel = fn_8015F800(RESOURCE_STAGE_GADGET, "EGGFLEET.BIN");
-    m_baseModel->fn_801629D8("CannonBase", 0);
+    m_baseModel->CreateModel("CannonBase", 0);
     m_barrelModel = fn_8015F800(RESOURCE_STAGE_GADGET, "EGGFLEET.BIN");
-    m_barrelModel->fn_801629D8("CannonBarrel", 0);
+    m_barrelModel->CreateModel("CannonBarrel", 0);
 
     m_baseModel->fn_80161F08("CannonBaseColli", boost::weak_ptr<CharInfo>(m_baseInfo));
     m_barrelModel->fn_80161F08("CannonBarrelColli", boost::weak_ptr<CharInfo>(m_barrelInfo));
@@ -499,7 +499,7 @@ EggFleet::EggFleet(FleetHolder *holder, UnkGadgetOwner_800C9CD0 *owner)
     }
 
     field_0x14 = fn_8015F800(RESOURCE_STAGE_GADGET, "EGGFLEET.BIN");
-    field_0x14->fn_80162A68(field_0x4->m_params.kind, 0);
+    field_0x14->CreateModel(field_0x4->m_params.kind, 0);
     field_0x14->fn_80161FC8(field_0x4->m_params.kind, boost::weak_ptr<CharInfo>(field_0xC));
     {
         boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> attack =
@@ -777,7 +777,7 @@ void EggFleet::fn_800CC4C4() {
     if (field_0x4->m_params.kind == 0) {
         field_0x1C.reset();
         field_0x14->fn_80162804();
-        field_0x14->fn_80162A68(5, 0);
+        field_0x14->CreateModel(5, 0);
         field_0x14->fn_80160C28(0);
         field_0x14->fn_80160B18(0);
         fn_800CCCF8();

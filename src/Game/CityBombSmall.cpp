@@ -67,7 +67,7 @@ CityBombSmall::CityBombSmall(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
     ReadOwner(owner);
 
     m_model = fn_8015F800(RESOURCE_STAGE_GADGET, "CITYBOMBSMALL.BIN");
-    m_model->fn_80162A68(0, 0);
+    m_model->CreateModel(0, 0);
     m_model->fn_80161FC8(0, m_charInfo);
 
     {

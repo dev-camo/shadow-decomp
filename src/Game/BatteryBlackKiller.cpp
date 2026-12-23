@@ -72,7 +72,7 @@ void BatteryBlackKiller::fn_801B634C() {
     fn_8040E970(&m_angles);
 
     m_model = fn_8015F9D8(RESOURCE_COMMON_GADGET, 0xC4);
-    m_model->fn_80162A68(0, 0);
+    m_model->CreateModel(0, 0);
     m_model->fn_80160C28(0);
     m_model->fn_8015FF60();
     m_model->fn_8016082C(0);

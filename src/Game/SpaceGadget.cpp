@@ -108,7 +108,7 @@ void SpaceGadget::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
 }
 
 void SpaceGadget::SetupModel() {
-    m_model->fn_80162A68(m_params.model, 0);
+    m_model->CreateModel(m_params.model, 0);
     m_model->fn_80161FC8(m_params.model, m_charInfo);
     if (m_model->fn_8015F7BC(m_params.model + 1000) != 0) {
         boost::shared_ptr<CharaColliAttack> attack(m_model->fn_80161428(m_params.model).lock());

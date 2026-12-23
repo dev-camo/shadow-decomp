@@ -112,7 +112,7 @@ Balloon::Balloon(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(parent, 
         CharCommandHandler(boost::bind(&Balloon::OnCommand, this, _1));
 
     m_model = fn_8015F9D8(RESOURCE_COMMON_GADGET, kBalloonModelId);
-    m_model->fn_80162A68(0, 0);
+    m_model->CreateModel(0, 0);
     m_model->fn_80161F08("col", boost::weak_ptr<CharInfo>(m_charInfo));
     m_model->m_collisionCallback =
         ColliDetectCallback(boost::bind(&Balloon::OnCollision, this, _1));

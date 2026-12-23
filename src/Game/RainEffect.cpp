@@ -81,7 +81,7 @@ RainEffect::RainEffect(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
     : Gadget(parent, owner), m_state(0) {
     m_name = s_name;
     m_model = fn_8015F800(RESOURCE_STAGE_GADGET, "RAINEFFECT.BIN");
-    m_model->fn_80162A68(0, 0);
+    m_model->CreateModel(0, 0);
     m_model->fn_80162790();
     ReadOwner(owner);
 

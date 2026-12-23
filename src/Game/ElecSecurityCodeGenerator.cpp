@@ -114,7 +114,7 @@ void ElecSecurityCodeGenerator::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
         if (m_params.type != m_loadedType) {
             m_model->fn_80162804();
             m_loadedType = m_params.type;
-            m_model->fn_80162A68(m_loadedType, 0);
+            m_model->CreateModel(m_loadedType, 0);
             m_params.type = m_loadedType;
             fn_800C9D68(owner, &m_params, sizeof(m_params));
         }
@@ -125,7 +125,7 @@ void ElecSecurityCodeGenerator::fn_800CBC1C(float) {
     if (m_model == 0) {
         m_model = new GadgetModelInfo(RESOURCE_STAGE_GADGET, "SECURITY.BIN");
         m_loadedType = m_params.type;
-        m_model->fn_80162A68(m_loadedType, 0);
+        m_model->CreateModel(m_loadedType, 0);
     }
 
     UpdateModelMatrix();

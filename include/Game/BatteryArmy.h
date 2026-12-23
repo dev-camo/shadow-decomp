@@ -39,7 +39,7 @@ class BatteryArmy : public TVehicleBase {
     virtual void GetPosition(Vector3 *position, UnkRotation3 *rotation);
     /* Passes 10 to fn_801B6570 and fn_801B6504, clears field_0xA4, the frames, their matrices,
      * the angles and the flags, builds m_model from model resource 0xC3 and selects its entry 0
-     * (fn_80162A68), calls UpdateModel, passes the resources 0xEB and 0xEA to fn_801B641C and
+     * (CreateModel), calls UpdateModel, passes the resources 0xEB and 0xEA to fn_801B641C and
      * fn_801B64B8 and calls SetUpAttack. */
     virtual void fn_801B634C();
     /* An AccelerateInputCommand (id 1) changes m_angles.x by 20 times the float at 0x20 of

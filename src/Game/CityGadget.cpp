@@ -89,7 +89,7 @@ void CityGadget::UpdateBody(float dt) {
         } else {
             m_model->fn_80162804();
             m_model->fn_80161880();
-            m_model->fn_80162A68(m_type->brokenModelId, 0);
+            m_model->CreateModel(m_type->brokenModelId, 0);
             m_model->fn_80161FC8(m_type->brokenModelId, m_charInfo);
             m_data->m_state = CityGadgetState::STATE_BROKEN;
             UpdateModelMatrix();
@@ -134,7 +134,7 @@ void CityGadget::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
 void CityGadget::SetupModel() {
     switch (m_data->m_state) {
     case CityGadgetState::STATE_INTACT: {
-        m_model->fn_80162A68(m_type->modelId, 0);
+        m_model->CreateModel(m_type->modelId, 0);
         m_model->fn_80161FC8(m_type->modelId, m_charInfo);
 
         boost::shared_ptr<CharaColliAttack> attack(m_model->fn_80161428(m_type->modelId).lock());
@@ -145,7 +145,7 @@ void CityGadget::SetupModel() {
         break;
     }
     case CityGadgetState::STATE_BROKEN:
-        m_model->fn_80162A68(m_type->brokenModelId, 0);
+        m_model->CreateModel(m_type->brokenModelId, 0);
         m_model->fn_80161FC8(m_type->brokenModelId, m_charInfo);
         break;
     }

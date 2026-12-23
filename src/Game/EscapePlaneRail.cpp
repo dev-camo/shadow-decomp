@@ -70,7 +70,7 @@ EscapePlaneRail::EscapePlaneRail(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
     m_charInfo = fn_8015CD90(0x81, 4);
     CopyFromOwner(owner);
     m_model = fn_8015F800(RESOURCE_STAGE_GADGET, s_modelFile);
-    m_model->fn_80162A68(0, 0);
+    m_model->CreateModel(0, 0);
     UpdateModelMatrix();
 }
 

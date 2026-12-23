@@ -79,11 +79,11 @@ ElecSearchLight::ElecSearchLight(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
         CharCommandHandler(boost::bind(&ElecSearchLight::OnCommand, this, _1));
 
     m_model = new GadgetModelInfo(RESOURCE_STAGE_GADGET, "LIGHT.BIN");
-    m_model->fn_80162A68(0, 0);
-    m_model->fn_8016239C("mat1");
-    m_model->fn_8016239C("mat2");
-    m_model->fn_8016239C("mat3");
-    m_model->fn_8016239C("mat4");
+    m_model->CreateModel(0, 0);
+    m_model->EnableMaterialSetting("mat1");
+    m_model->EnableMaterialSetting("mat2");
+    m_model->EnableMaterialSetting("mat3");
+    m_model->EnableMaterialSetting("mat4");
     m_model->fn_80161F08("col", boost::weak_ptr<CharInfo>(m_charInfo));
     m_model->m_collisionCallback =
         ColliDetectCallback(boost::bind(&ElecSearchLight::OnCollision, this, _1));

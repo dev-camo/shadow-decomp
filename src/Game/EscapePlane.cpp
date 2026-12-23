@@ -60,9 +60,9 @@ void SetEscapePlane::Initialize() {
     m_charInfo = fn_8015CD90(0x7F, 4);
 
     m_model = fn_8015F800(RESOURCE_STAGE_GADGET, s_fileName);
-    m_model->fn_80162A68(0, 0);
+    m_model->CreateModel(0, 0);
     field_0x14 = fn_8015F800(RESOURCE_STAGE_GADGET, s_fileName);
-    field_0x14->fn_80162A68(2, 0);
+    field_0x14->CreateModel(2, 0);
     m_model->fn_80161FC8(0, boost::weak_ptr<CharInfo>(m_charInfo));
 
     boost::weak_ptr<CharaColliAttack> attackRef = m_model->fn_80161428(0);
@@ -281,7 +281,7 @@ void SetEscapePlane::SetStage(int stage) {
         field_0x1C.reset();
         ReleaseFrames();
         m_model->fn_80162804();
-        m_model->fn_80162A68(1, 0);
+        m_model->CreateModel(1, 0);
         FindFrames();
         UpdateModelMatrix();
 

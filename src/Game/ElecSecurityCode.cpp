@@ -75,7 +75,7 @@ ElecSecurityCode::ElecSecurityCode(s32 type, const Vector3 &position,
     m_charInfo->m_rotation = UnkRotation3(0.0f, 0.0f, 0.0f);
 
     m_model = new GadgetModelInfo(RESOURCE_STAGE_GADGET, "SECURITY.BIN");
-    m_model->fn_80162A68(m_type, 0);
+    m_model->CreateModel(m_type, 0);
     m_model->fn_80161FC8(m_type, boost::weak_ptr<CharInfo>(m_charInfo));
     m_target = fn_801E7128(boost::weak_ptr<CharInfo>(m_charInfo), 0x10C00);
     m_attack = m_model->fn_80161428(m_type);

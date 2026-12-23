@@ -39,7 +39,7 @@ ElecPillar::ElecPillar(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(pa
     m_name = s_name;
     m_charInfo = fn_8015CB88(0x58, 4, "ElecPillar");
     m_model = new GadgetModelInfo(RESOURCE_STAGE_GADGET, "PILLAR.BIN");
-    m_model->fn_80162A68(0, 0);
+    m_model->CreateModel(0, 0);
     m_model->fn_80161F08("col", m_charInfo);
     CopyFromOwner(m_owner);
     UpdateModelMatrix();

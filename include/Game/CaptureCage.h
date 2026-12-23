@@ -53,7 +53,7 @@ namespace CaptureCage {
  * callback), then by state: STATE_START enters STATE_INTACT; STATE_INTACT does nothing (the attack
  * callback acts in it); STATE_BREAKING (entered by the attack callback, handled on the next update)
  * calls the model's fn_80161880 and fn_80162804, starts the crash effect, passes 1 and 0 to the
- * model's fn_80162A68, attempts to attach the character info to part 1 (fn_80161FC8, result
+ * model's CreateModel, attempts to attach the character info to part 1 (fn_80161FC8, result
  * ignored), places the model, sets m_timer to 10 and enters STATE_CRASHING; then, unless m_captured
  * has expired, sends the character info that m_captured still locks to (if any) a new
  * ReleaseCommand holding the cage's character info (a request, as for the BindCommand), resets

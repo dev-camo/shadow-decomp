@@ -70,7 +70,7 @@ BreakWall::BreakWall(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
         /* The original destroys weakAttack and attack before it calls ReadOwner: they live in
          * this block. */
         m_crashInfo = GadgetBuilder::fn_80208978(m_resource, m_modelIndex);
-        m_model->fn_801629D8(m_crashInfo->fn_802087D8(), 0);
+        m_model->CreateModel(m_crashInfo->fn_802087D8(), 0);
 
         const char *nodeName = m_crashInfo->fn_802087BC();
 
@@ -143,7 +143,7 @@ void BreakWall::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
 
         m_crashInfo = GadgetBuilder::fn_80208978(m_resource, m_modelIndex);
         m_loadedModelIndex = m_modelIndex;
-        m_model->fn_801629D8(m_crashInfo->fn_802087D8(), 0);
+        m_model->CreateModel(m_crashInfo->fn_802087D8(), 0);
 
         const char *nodeName = m_crashInfo->fn_802087BC();
 
@@ -267,7 +267,7 @@ bool BreakWall::ShowBrokenModel() {
         m_target.reset();
         m_model->fn_80161880();
         m_model->fn_80162804();
-        m_model->fn_801629D8(m_crashInfo->fn_802087A0(), 0);
+        m_model->CreateModel(m_crashInfo->fn_802087A0(), 0);
         UpdateModelMatrix();
         if (m_crashInfo->fn_80208784() != 0) {
             m_model->fn_80161F08(m_crashInfo->fn_80208784(), boost::weak_ptr<CharInfo>(m_charInfo));
@@ -293,7 +293,7 @@ bool BreakWall::ShowCrackedModel() {
     UnkResourceEntry_80208900 *entry = fn_80208900(m_resource, name);
     if (entry != 0) {
         m_model->fn_80162804();
-        m_model->fn_80162A68(entry->field_0x8, 0);
+        m_model->CreateModel(entry->field_0x8, 0);
         UpdateModelMatrix();
         m_model->fn_8015FA78(CrackedPartCallback, 0);
         cracked = true;

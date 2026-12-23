@@ -125,7 +125,7 @@ DashPanel::DashPanel(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(pare
     m_charInfo = fn_8015CD90(6, 4);
     ReadOwner(owner);
     m_model = fn_8015F9D8(RESOURCE_COMMON_GADGET, 0xD0);
-    m_model->fn_80162A68(0, 0);
+    m_model->CreateModel(0, 0);
     m_model->fn_80161F08("col", boost::weak_ptr<CharInfo>(m_charInfo));
     m_model->m_collisionCallback =
         ColliDetectCallback(boost::bind(&DashPanel::OnCollision, this, _1));

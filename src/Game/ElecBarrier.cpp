@@ -30,8 +30,8 @@ ElecBarrier::ElecBarrier(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(
     m_charInfo = fn_8015CB88(0x56, 4, "ElecBarrier");
     m_model = new GadgetModelInfo(RESOURCE_STAGE_GADGET, "BARRIER.BIN");
     m_modelType = m_barrierType;
-    m_model->fn_80162A68(m_modelType, 0);
-    m_model->fn_80162424(m_modelType);
+    m_model->CreateModel(m_modelType, 0);
+    m_model->EnableMaterialSetting(m_modelType);
     ReadOwner(m_owner);
     m_model->fn_80161FC8(m_modelType, m_charInfo);
 
@@ -116,8 +116,8 @@ void ElecBarrier::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
             m_model->fn_8016232C();
             m_model->fn_80162804();
             m_modelType = m_barrierType;
-            m_model->fn_80162A68(m_modelType, 0);
-            m_model->fn_80162424(m_modelType);
+            m_model->CreateModel(m_modelType, 0);
+            m_model->EnableMaterialSetting(m_modelType);
             m_model->fn_80161FC8(m_modelType, m_charInfo);
             m_barrierType = m_modelType;
             fn_800C9D68(owner, &m_barrierType, sizeof(m_barrierType));

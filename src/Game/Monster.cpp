@@ -73,7 +73,7 @@ Monster::Monster(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
     fn_801DCD8C(CharInfoTableSingleton::Instance(), m_charInfo);
 
     m_model = fn_8015F800(RESOURCE_STAGE_GADGET, "MONSTER.BIN");
-    m_model->fn_80162A68(0, 0);
+    m_model->CreateModel(0, 0);
 
     m_probe = WorldSingleton::Instance()->fn_800C7C34(m_charInfo, s_probeHalfExtents, 0x10120, 6, 0,
                                                       s_probeVector, lbl_805E07B8, 0);

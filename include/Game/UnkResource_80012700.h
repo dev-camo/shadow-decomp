@@ -24,7 +24,7 @@ struct UnkResourceRecord_80208848 {
 CHECK_SIZEOF(UnkResourceRecord_80208848, 0x1C);
 
 /* One part of a model entry (placeholder name; 8 bytes apart): the index at 0x4 selects the
- * entry of the resource's table at 0x0 that GadgetModelInfo::fn_80162AD0 builds the part from.
+ * entry of the resource's table at 0x0 that GadgetModelInfo::CreateModelSub builds the part from.
  * The word at 0x0 is not read there. */
 struct UnkResourcePartRef_80162AD0 {
     /* 0x0 */ u8 field_0x0[4];
@@ -34,7 +34,7 @@ CHECK_SIZEOF(UnkResourcePartRef_80162AD0, 0x8);
 
 /* One entry of the table that a resource keeps at 0x8, with its count at 0xC (placeholder name;
  * the entries are 0x10 bytes apart and fn_80208900 finds one by name). BreakWall passes the word
- * at 0x8 to GadgetModelInfo::fn_80162A68 as its first argument. */
+ * at 0x8 to GadgetModelInfo::CreateModel as its first argument. */
 struct UnkResourceEntry_80208900 {
     /* 0x0 */ const char *name;
     /* 0x4 */ const UnkResourcePartRef_80162AD0 *parts; /* the parts GadgetModelInfo builds */
@@ -105,7 +105,7 @@ struct UnkModelAtomicEntry;
 
 /* One 0x40-byte entry of the table at 0x0 of a resource, with its count at 0x4 (placeholder name).
  * CrashInfoCtrl::fn_802086C0 searches it by name, GadgetModelInfo::fn_8015F7BC by the id at 0x3C,
- * and GadgetModelInfo::fn_80162AD0 builds one model part from each entry it selects. */
+ * and GadgetModelInfo::CreateModelSub builds one model part from each entry it selects. */
 struct UnkCrashEntry_802086C0 {
     /* 0x00 */ const char *name;     /* compared with the record's 0x18 string (name inferred) */
     /* 0x04 */ const char *fileName; /* passed to GetData for the part's clump */

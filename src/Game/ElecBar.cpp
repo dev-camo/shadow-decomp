@@ -212,9 +212,9 @@ ElecBarSub::ElecBarSub(ElecBar *parent) : m_parent(parent) {
         CharCommandHandler(boost::bind(&ElecBarSub::OnCommand, this, _1));
 
     m_model = new GadgetModelInfo(RESOURCE_STAGE_GADGET, "BAR.BIN");
-    m_model->fn_80162A68(0, 0);
-    m_model->fn_8016239C("mat1");
-    m_model->fn_8016239C("mat2");
+    m_model->CreateModel(0, 0);
+    m_model->EnableMaterialSetting("mat1");
+    m_model->EnableMaterialSetting("mat2");
 
     UnkRotation3 rotation(0.0f, 0.5f * lbl_805FAD38, 0.0f);
     boost::shared_ptr<CharaColliBase> probe =

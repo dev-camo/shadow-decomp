@@ -73,9 +73,9 @@ PowerDeviceCage::PowerDeviceCage(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
     m_charInfo = fn_8015CD90(0x2B, 4);
     ReadOwner(owner);
     m_model = fn_8015F800(RESOURCE_STAGE_GADGET, "POWERDEVICECAGE.BIN");
-    m_model->fn_80162A68(m_params.model, 0);
-    m_model->fn_80162424(0);
-    m_model->fn_80162424(1);
+    m_model->CreateModel(m_params.model, 0);
+    m_model->EnableMaterialSetting(0);
+    m_model->EnableMaterialSetting(1);
     m_model->fn_80161F08("AllColli", boost::weak_ptr<CharInfo>(m_charInfo));
     m_model->m_collisionCallback =
         ColliDetectCallback(boost::bind(&PowerDeviceCage::OnCollision, this, _1));
@@ -160,7 +160,7 @@ void PowerDeviceCage::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
 
     if (m_params.model != previous.model) {
         m_model->fn_80162804();
-        m_model->fn_80162A68(m_params.model, 0);
+        m_model->CreateModel(m_params.model, 0);
         ExitState(m_state);
         EnterState(m_state);
     }

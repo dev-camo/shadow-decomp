@@ -110,7 +110,7 @@ class Elevator : public Gadget {
      * STATE_AT_START or STATE_TO_START. Other commands and states are ignored. */
     void OnCommand(CharCommand &command);
     /* Gets the model's crash info for the "model" parameter (GadgetBuilder::fn_80208978) and
-     * passes its fn_802087D8 name to the model's fn_801629D8, which returns false for a null name
+     * passes its fn_802087D8 name to the model's CreateModel, which returns false for a null name
      * or one that none of the model's entries has. When the crash info's fn_802087BC returns a
      * node name, it passes the name and a weak pointer to the character info to the model's
      * fn_80161F08 (false when the pointer has expired or no node has the name) and installs

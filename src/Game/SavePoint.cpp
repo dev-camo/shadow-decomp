@@ -156,7 +156,7 @@ SavePoint::SavePoint(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
     ReadOwner(owner);
 
     m_model = fn_8015F9D8(RESOURCE_COMMON_GADGET, 0xDC);
-    m_model->fn_80162A68(0, 0);
+    m_model->CreateModel(0, 0);
     m_model->fn_80161F08("col", boost::weak_ptr<CharInfo>(m_charInfo));
     m_model->m_collisionCallback =
         ColliDetectCallback(boost::bind(&SavePoint::OnCollision, this, _1));
@@ -185,7 +185,7 @@ void SavePoint::UpdateBody(float dt) {
         if (ownerFlags & 0x400000) {
             if (m_secondModel.get() == 0) {
                 m_secondModel = fn_8015F9D8(RESOURCE_COMMON_GADGET, 0xDC);
-                m_secondModel->fn_80162A68(1, 0);
+                m_secondModel->CreateModel(1, 0);
                 UpdateModelMatrix();
             }
 
@@ -281,7 +281,7 @@ void SavePoint::OnCollision(ColliDetectArgs &args) {
         if (context.m_saved) {
             if (m_secondModel.get() == 0) {
                 m_secondModel = fn_8015F9D8(RESOURCE_COMMON_GADGET, 0xDC);
-                m_secondModel->fn_80162A68(1, 0);
+                m_secondModel->CreateModel(1, 0);
                 UpdateModelMatrix();
             }
 

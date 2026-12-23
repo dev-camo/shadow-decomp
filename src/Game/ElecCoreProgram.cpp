@@ -75,7 +75,7 @@ ElecCoreProgram::ElecCoreProgram(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
         CharCommandHandler(boost::bind(&ElecCoreProgram::OnCommand, this, _1));
 
     m_model = new GadgetModelInfo(RESOURCE_STAGE_GADGET, "CORE.BIN");
-    m_model->fn_80162A68(0, 0);
+    m_model->CreateModel(0, 0);
     m_model->fn_80161F08("col", boost::weak_ptr<CharInfo>(m_charInfo));
     m_target = fn_801E72DC(0xC00);
 
@@ -84,15 +84,15 @@ ElecCoreProgram::ElecCoreProgram(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
         attack->fn_80096B64(0, AttackCallback(boost::bind(&ElecCoreProgram::OnAttack, this, _1)));
     }
 
-    m_model->fn_8016239C("mat1");
-    m_model->fn_8016239C("mat2");
-    m_model->fn_8016239C("mat3");
-    m_model->fn_8016239C("mat4_1");
-    m_model->fn_8016239C("mat4_2");
-    m_model->fn_8016239C("mat4_3");
-    m_model->fn_8016239C("mat4_4");
-    m_model->fn_8016239C("mat4_5");
-    m_model->fn_8016239C("mat5");
+    m_model->EnableMaterialSetting("mat1");
+    m_model->EnableMaterialSetting("mat2");
+    m_model->EnableMaterialSetting("mat3");
+    m_model->EnableMaterialSetting("mat4_1");
+    m_model->EnableMaterialSetting("mat4_2");
+    m_model->EnableMaterialSetting("mat4_3");
+    m_model->EnableMaterialSetting("mat4_4");
+    m_model->EnableMaterialSetting("mat4_5");
+    m_model->EnableMaterialSetting("mat5");
 
     CopyFromOwner(m_owner);
     m_state = 0;

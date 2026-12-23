@@ -77,12 +77,13 @@ class Helicopter : public Gadget {
 
     /* Builds the character info (id 0x53) with its command handler (OnCommand), reads the owner
      * (ReadOwner), creates three Targets for the character info (fn_801E7128 with 0xA800, 0x8400
-     * and 0x8400; UpdateModelMatrix places them), loads the model and calls its fn_80162A68,
+     * and 0x8400; UpdateModelMatrix places them), loads the model and calls its CreateModel,
      * fn_80160C28, fn_8016082C, fn_8015FF60, fn_80160B18 and fn_80161BD8, and, when the attack
      * object that the model's fn_80161428(0) returns still exists, installs OnAttack as that
      * object's callback (fn_80096B64 with 1). Then it creates the two bar probes, each with a
-     * handle target whose callback is OnCollisionBarA or OnCollisionBarB, places everything,
-     * hands an GadgetParticle::GadgetParticleCtrl to the model's parts and starts sound 0x713B at the position. */
+     * handle target whose callback is OnCollisionBarA or OnCollisionBarB, places everything, hands
+     * an GadgetParticle::GadgetParticleCtrl to the model's parts and starts sound 0x713B at the
+     * position. */
     Helicopter(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
     /* Stops the sound before the members are destroyed. */
     virtual ~Helicopter();

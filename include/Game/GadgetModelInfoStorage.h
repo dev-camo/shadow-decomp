@@ -74,9 +74,9 @@ struct UnkModelPartData {
 CHECK_SIZEOF(UnkModelPartData, 0x24);
 
 /* An entry of the resource's probe table (the array at 0x18 of the model resource, 0x18 bytes
- * apart). fn_80162084 attaches a probe from it: the name the probe is attached under, the
- * collision file passed to GetData, two small indices into its lookup tables and the id that the
- * probe lookups compare. */
+ * apart). EnableCollisionSettingSub attaches a probe from it: the name the probe is attached under,
+ * the collision file passed to GetData, two small indices into its lookup tables and the id that
+ * the probe lookups compare. */
 struct UnkModelProbeResource {
     /* 0x00 */ const char *name;
     /* 0x04 */ const char *fileName;

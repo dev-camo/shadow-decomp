@@ -35,7 +35,7 @@ SuctionPillar::SuctionPillar(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gad
         CharCommandHandler(boost::bind(&SuctionPillar::OnCommand, this, _1));
     ReadOwner(owner);
     m_model = fn_8015F800(RESOURCE_STAGE_GADGET, s_modelFile);
-    m_model->fn_80162A68(0, 0);
+    m_model->CreateModel(0, 0);
     m_model->fn_80161FC8(0, m_charInfo);
 
     for (int i = 0; i < 2; i++) {

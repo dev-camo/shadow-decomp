@@ -115,7 +115,7 @@ Fan::Fan(Task *parent, UnkGadgetOwner_800C9CD0 *owner, UnkResourceKey modelKey)
     CopyFromOwner(owner);
 
     m_model = fn_8015F800(modelKey, s_modelFileName);
-    m_model->fn_80162A68(0, 0);
+    m_model->CreateModel(0, 0);
     m_model->fn_80160C28(0);
     m_model->fn_8015FF60();
     m_model->fn_80160A84(0, 1);

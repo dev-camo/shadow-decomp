@@ -42,7 +42,7 @@ SetRailSwitch::SetRailSwitch(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gad
     ReadOwner(owner);
 
     m_model = fn_8015F800(RESOURCE_STAGE_GADGET, s_modelFile);
-    m_model->fn_80162A68(0, 0);
+    m_model->CreateModel(0, 0);
     m_model->fn_80160C28(0);
     m_model->fn_8015FF60();
     m_model->fn_80161BD8(0, boost::weak_ptr<CharInfo>(m_charInfo), 0);
@@ -55,7 +55,7 @@ SetRailSwitch::SetRailSwitch(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gad
     }
 
     UpdateModelMatrix();
-    m_model->fn_8016239C("mat");
+    m_model->EnableMaterialSetting("mat");
     m_material = m_model->fn_801621F0("mat");
 
     if (lbl_8054B8E0[m_params.route].field_0x8 == 1) {

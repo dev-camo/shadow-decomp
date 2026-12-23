@@ -32,7 +32,7 @@ class SpaceGadget : public Gadget {
     /* Reads position, rotation and parameters from the owner and resets the health and the state
      * (name inferred). */
     void ReadOwner(UnkGadgetOwner_800C9CD0 *owner);
-    /* Passes the part id m_params.model to fn_80162A68, attaches the character info to that part
+    /* Passes the part id m_params.model to CreateModel, attaches the character info to that part
      * and, when the model has the entry m_params.model + 1000, registers OnAttack with the part's
      * attack object (name inferred). */
     void SetupModel();

@@ -33,7 +33,7 @@ FootingRoll::FootingRoll(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
 
     ReadOwner(owner);
     m_model = fn_8015F800(RESOURCE_STAGE_GADGET, "FOOTINGROLL.BIN");
-    m_model->fn_80162A68(m_params.model, 1);
+    m_model->CreateModel(m_params.model, 1);
     m_model->fn_80161FC8(m_params.model * 2, m_charInfo);
     m_model->fn_80161FC8(m_params.model * 2 + 1, m_charInfo);
 }
@@ -131,7 +131,7 @@ void FootingRoll::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
     if (previous.model != m_params.model) {
         m_model->fn_80162804();
         m_model->fn_80161880();
-        m_model->fn_80162A68(m_params.model, 0);
+        m_model->CreateModel(m_params.model, 0);
         m_model->fn_80161FC8(m_params.model * 2, m_charInfo);
         m_model->fn_80161FC8(m_params.model * 2 + 1, m_charInfo);
     }

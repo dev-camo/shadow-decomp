@@ -27,7 +27,7 @@ BlastBreak::BlastBreak(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(pa
     m_name = s_name;
     m_charInfo = fn_8015CB88(4, 4, "BlastBreak");
     m_model = fn_8015F800(RESOURCE_COMMON_GADGET, "BLASTBREAK.BIN");
-    m_model->fn_80162A68(0, 0);
+    m_model->CreateModel(0, 0);
 
     if (m_model->fn_80161F08("col", boost::weak_ptr<CharInfo>(m_charInfo))) {
         boost::weak_ptr<CharaColliAttack> attackRef = m_model->fn_80161334("col");

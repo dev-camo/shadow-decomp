@@ -47,7 +47,7 @@ class GravityChangeZone : public Gadget {
     /* Enters state 2 when the stage's gravity direction is the one in GRAVITY and state 1
      * otherwise, unless the gadget is already in that state (name inferred). */
     void UpdateState();
-    /* For state 1 or 2, passes 0 or 1 to the switch model's fn_80162A68, places the models and
+    /* For state 1 or 2, passes 0 or 1 to the switch model's CreateModel, places the models and
      * clears or sets bit 1 of the zone model's flags; stores the state (name inferred). */
     void SetState(int state);
     /* Records an accepted hit in bit 0. Multiple hits can share one flag (name inferred). */

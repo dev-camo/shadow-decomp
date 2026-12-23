@@ -34,7 +34,7 @@ BreakRoad::BreakRoad(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(pare
     m_model = new GadgetModelInfo(RESOURCE_STAGE_GADGET, "BREAKROAD.BIN");
 
     m_modelType = m_roadType;
-    m_model->fn_80162A68(m_modelType + 2, 0);
+    m_model->CreateModel(m_modelType + 2, 0);
     m_model->fn_80161FC8(m_modelType, boost::weak_ptr<CharInfo>(m_charInfo));
     boost::weak_ptr<CharaColliAttack> attackWeak = m_model->fn_80161428(m_modelType);
     if (boost::shared_ptr<CharaColliAttack> attack = attackWeak.lock()) {
@@ -63,7 +63,7 @@ void BreakRoad::UpdateBody(float dt) {
     case 0:
         if (fn_8016904C(UnkManager_800CB69C::Instance(), m_tag) == 1) {
             m_model->fn_80162804();
-            m_model->fn_80162A68(m_modelType, 0);
+            m_model->CreateModel(m_modelType, 0);
             m_model->fn_80160C28(m_modelType);
             m_model->fn_80160B18(m_modelType);
             m_state = 1;
@@ -123,7 +123,7 @@ void BreakRoad::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
             m_model->fn_80162804();
 
             m_modelType = m_roadType;
-            m_model->fn_80162A68(m_modelType + 2, 0);
+            m_model->CreateModel(m_modelType + 2, 0);
             m_model->fn_80161FC8(m_modelType, boost::weak_ptr<CharInfo>(m_charInfo));
             boost::weak_ptr<CharaColliAttack> attackWeak = m_model->fn_80161428(m_modelType);
             if (boost::shared_ptr<CharaColliAttack> attack = attackWeak.lock()) {

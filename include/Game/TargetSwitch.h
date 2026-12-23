@@ -87,9 +87,9 @@ class TargetSwitch : public Gadget {
      * recolours the model (SetColor). */
     void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* When the model pointer is non-null, calls the model's fn_8016232C and passes it a name for
-     * the hit points to fn_8016239C (a colour, inferred from the words): "purple" from 8, "blue"
-     * from 6, "green" from 4, "yellow" from 2 and "red" below 2 (each threshold inclusive, tested
-     * from the highest; a NaN gives "red"). */
+     * the hit points to EnableMaterialSetting (a colour, inferred from the words): "purple" from 8,
+     * "blue" from 6, "green" from 4, "yellow" from 2 and "red" below 2 (each threshold inclusive,
+     * tested from the highest; a NaN gives "red"). */
     void SetColor(float hitpoints);
 
     static const char *s_name;

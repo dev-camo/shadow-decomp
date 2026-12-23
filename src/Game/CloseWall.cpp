@@ -46,9 +46,9 @@ SetCloseWall::SetCloseWall(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadge
     ReadOwner(owner);
 
     m_model[0] = fn_8015F800(RESOURCE_STAGE_GADGET, "CLOSEWALL.BIN");
-    m_model[0]->fn_80162A68(0, 0);
+    m_model[0]->CreateModel(0, 0);
     m_model[1] = fn_8015F800(RESOURCE_STAGE_GADGET, "CLOSEWALL.BIN");
-    m_model[1]->fn_80162A68(0, 0);
+    m_model[1]->CreateModel(0, 0);
 
     m_model[0]->fn_80161FC8(0, boost::weak_ptr<CharInfo>(m_charInfo[0]));
     m_model[1]->fn_80161FC8(0, boost::weak_ptr<CharInfo>(m_charInfo[1]));

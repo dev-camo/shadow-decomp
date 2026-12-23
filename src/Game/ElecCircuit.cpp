@@ -42,7 +42,7 @@ ElecCircuit::ElecCircuit(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(
     m_name = s_name;
     m_charInfo = fn_8015CB88(0x58, 4, "ElecCircuit");
     m_model = new GadgetModelInfo(RESOURCE_STAGE_GADGET, "CIRCUIT.BIN");
-    m_model->fn_80162A68(0, 0);
+    m_model->CreateModel(0, 0);
     m_model->fn_80161F08("col", m_charInfo);
     CopyFromOwner(m_owner);
     m_state = 0;
@@ -68,7 +68,7 @@ void ElecCircuit::UpdateBody(float dt) {
             m_model->fn_80161880();
             m_model->fn_801604FC();
             m_model->fn_80162804();
-            m_model->fn_80162A68(1, 0);
+            m_model->CreateModel(1, 0);
         } else {
             m_state = 1;
         }
@@ -78,7 +78,7 @@ void ElecCircuit::UpdateBody(float dt) {
             m_state = 3;
             m_model->fn_80161880();
             m_model->fn_80162804();
-            m_model->fn_80162A68(1, 0);
+            m_model->CreateModel(1, 0);
             m_model->fn_80160C28(0);
             m_model->fn_80160B18(0);
         }

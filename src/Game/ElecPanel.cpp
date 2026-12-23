@@ -62,8 +62,8 @@ ElecPanel::ElecPanel(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(pare
     }
 
     m_model = new GadgetModelInfo(RESOURCE_STAGE_GADGET, "PANEL.BIN");
-    m_model->fn_80162A68(m_colour, 0);
-    m_model->fn_8016239C("mat");
+    m_model->CreateModel(m_colour, 0);
+    m_model->EnableMaterialSetting("mat");
     field_0x8C = 0.0f;
     m_model->fn_80161F08("col", boost::weak_ptr<CharInfo>(m_charInfo));
 
@@ -198,8 +198,8 @@ void ElecPanel::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
             m_colour = m_params.colour;
             m_model->fn_8016232C();
             m_model->fn_80162804();
-            m_model->fn_80162A68(m_colour, 0);
-            m_model->fn_8016239C("mat");
+            m_model->CreateModel(m_colour, 0);
+            m_model->EnableMaterialSetting("mat");
         }
 
         /* Draws the move vector from the panel's position as a debug line. */
@@ -326,8 +326,8 @@ void ElecPanel::NextColour() {
     }
     m_model->fn_8016232C();
     m_model->fn_80162804();
-    m_model->fn_80162A68(m_colour, 0);
-    m_model->fn_8016239C("mat");
+    m_model->CreateModel(m_colour, 0);
+    m_model->EnableMaterialSetting("mat");
     UnkObjectSingleton_8025BEEC::Instance()->fn_8025BAA8(m_tag);
 
     switch (m_colour) {

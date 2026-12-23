@@ -380,13 +380,13 @@ void FootingBreak::SetupModels(int previousState, int state) {
     switch (state) {
     case 1:
     case 2:
-        m_model->fn_80162A68(0, 1);
+        m_model->CreateModel(0, 1);
         m_model->fn_80161FC8(0, m_charInfo);
         m_model->fn_80161FC8(1, m_charInfo);
         break;
 
     case 3:
-        m_model->fn_80162A68(0, 1);
+        m_model->CreateModel(0, 1);
         m_model->fn_80160C28(0);
         m_model->fn_8016082C(0);
         m_model->fn_80161BD8(0, m_charInfo, 0);
@@ -396,35 +396,35 @@ void FootingBreak::SetupModels(int previousState, int state) {
         break;
 
     case 5:
-        m_model->fn_80162A68(1, 1);
+        m_model->CreateModel(1, 1);
         m_model->fn_80160C28(1);
         m_model->fn_8016082C(1);
         m_model->fn_80161BD8(2, m_charInfo, 1);
         m_model->fn_80161BD8(3, m_charInfo, 1);
         m_model->fn_80160B18(1);
-        m_model2->fn_80162A68(2, 1);
+        m_model2->CreateModel(2, 1);
         m_model2->fn_80161FC8(4, m_charInfo2);
         break;
 
     case 4:
-        m_model->fn_80162A68(1, 1);
+        m_model->CreateModel(1, 1);
         m_model->fn_80161FC8(2, m_charInfo);
         m_model->fn_80161FC8(3, m_charInfo);
-        m_model2->fn_80162A68(2, 1);
+        m_model2->CreateModel(2, 1);
         m_model2->fn_80161FC8(4, m_charInfo2);
         m_target.reset();
         break;
 
     case 7:
-        m_model->fn_80162A68(1, 0);
+        m_model->CreateModel(1, 0);
         m_model->fn_80161FC8(2, m_charInfo);
         m_model->fn_80161FC8(3, m_charInfo);
-        m_model2->fn_80162A68(2, 0);
+        m_model2->CreateModel(2, 0);
         m_model2->fn_80161FC8(4, m_charInfo2);
         break;
 
     case 6: {
-        m_model2->fn_80162A68(2, 0);
+        m_model2->CreateModel(2, 0);
         m_model2->fn_80161FC8(4, m_charInfo2);
 
         UnkEffectParams_8015F0B8 effect(m_charInfo, 0);

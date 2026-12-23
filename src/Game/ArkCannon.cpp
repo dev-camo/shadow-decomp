@@ -191,7 +191,7 @@ void ArkCannon::InitFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
 }
 
 void ArkCannon::SetupModel() {
-    m_model->fn_80162A68(m_params.type, 0);
+    m_model->CreateModel(m_params.type, 0);
     m_model->fn_80161FC8(m_params.type, m_charInfo);
 
     boost::shared_ptr<CharaColliAttack> attack = m_model->fn_80161428(m_params.type).lock();
