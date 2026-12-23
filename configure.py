@@ -767,21 +767,11 @@ config.libs = [
             # 96 of 97 functions match in all regions. The constructor differs only in the line of
             # its allocation (51 in the original).
             Object(NonMatching, "Game/CSD/csdmNode.cpp", cflags=cflags_csd),
-            # 132 of 144 functions match in all regions. Eleven more differ only in the lines of
-            # their allocations (83, 134, 161, 662, 718, 1318, 1401 and 1427, 197 in csdmProject.h
-            # and, in three functions, 410 in the original).
-            #
-            # The scene map iterator's assignment operator (USA (GUPE8P) 0x8036D2F0) is missing,
-            # because here only csdmSceneList.cpp uses it, and 13 functions stand elsewhere in the
-            # object. Both point to functions that the linker removed from the game while it kept
-            # the weak functions that they used first.
+            # 133 of 144 functions match in all regions. The other eleven differ only in the lines
+            # of their allocations (83, 134, 161, 662, 718, 1318, 1401 and 1427, 197 in
+            # csdmProject.h and, in three functions, 410 in the original).
             Object(NonMatching, "Game/CSD/csdmProject.cpp", cflags=cflags_csd),
-            # All 17 functions match in all regions, but the original has the scene map's end() and
-            # the tree's (USA (GUPE8P) 0x8036F410) before fn_8036F470, the only function left in the
-            # game that calls the map's. GC/2.7 puts an inline function behind its first user. So a
-            # function after fn_8036F470 in the source called end() first, and the linker removed it
-            # from the game. Its purpose and signature are unknown.
-            Object(NonMatching, "Game/CSD/csdmSceneList.cpp", cflags=cflags_csd),
+            Object(Matching, "Game/CSD/csdmSceneList.cpp", cflags=cflags_csd),
             Object(Matching, "Game/CSD/csdmSceneMotionRepeat.cpp", cflags=cflags_csd),
             Object(Matching, "Game/CSD/csdmSceneObserver.cpp", cflags=cflags_csd),
             Object(Matching, "Game/fn_80293AC8.cpp", cflags=cflags_game_cpp),

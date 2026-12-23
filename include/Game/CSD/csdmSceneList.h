@@ -35,6 +35,9 @@ class CSceneList : public CBase {
   public:
     typedef std::map<SceneName, RCPtr<CScene> > SceneMap;
     CSceneList() {}
+    /* The scenes of the list (inferred; not in the game, see csdmSceneList.cpp). */
+    SceneMap::iterator begin();
+    SceneMap::iterator end();
     RCPtr<CScene> fn_8036F470(const char *name);
     void fn_8036F4F0(const RCPtr<CScene> &scene);
 

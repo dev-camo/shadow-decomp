@@ -1,6 +1,13 @@
 /* csdmProject.cpp (original name from the library's allocation calls): a project's file, textures
  * and scenes. Definitions are in reverse address order (deferred inlining emits the last definition
- * first). */
+ * first).
+ *
+ * The original file also held functions that the linker stripped from the game. GC/2.7 places its
+ * copy of an inline function behind the first function that uses it, so the copies that no
+ * remaining function explains show where the stripped ones stood and what they used. The functions
+ * named CProject_Stripped... stand in for them; the bodies, names and signatures are inferred, not
+ * the original's, and the linker strips them again. Addresses are those of the USA release
+ * (GUPE8P). */
 #include <cstring>
 #include "Game/CSD/csdmProject.h"
 #include "Game/CSD/CFileSystem.h"
@@ -14,6 +21,18 @@ namespace CSD {
  * system that handles [type] was found." (in Japanese in the original); the arguments are the
  * four characters of the type. */
 #define NO_TEXLIST_MESSAGE "[%c%c%c%c]を処理するテクスチャシステムが見つかりません。\n"
+
+/* Matching workaround: stand-in for a stripped function (see the file comment). The copy of the
+ * name map iterator's operator++ (0x8036E5C4) comes after everything ~CProject uses, so a function
+ * defined before ~CProject used it first, in a place where GC/2.7 does not expand it, such as the
+ * comparison below. Revisit if the real body is found. */
+static RCPtr<CScene> CProject_StrippedGetNextScene(CProject *project,
+                                                   CProject::NameMap::iterator scene) {
+    if (++scene != project->m_scenes.end()) {
+        return scene->second;
+    }
+    return RCPtr<CScene>(NULL);
+}
 
 CProject::~CProject() {
     NameMap::iterator scene;
@@ -219,6 +238,19 @@ void CProject::RemoveScene(CScene *scene) {
     fn_8036D700(scene);
 }
 
+/* Matching workaround: stand-in for a stripped function (see the file comment). The copy of the
+ * name map iterator's operator-> (0x8036D6D4) stands between GetScene and RemoveScene. Where a
+ * whole statement is the call of an expanded function, GC/2.7 leaves the calls in its object
+ * expression, as in ~CProject. Revisit if the real body is found. */
+static void CProject_StrippedReleaseScenes(CProject *project, const char *name) {
+    std::pair<CProject::NameMap::iterator, CProject::NameMap::iterator> range =
+        project->m_scenes.equal_range(name);
+
+    for (; range.first != range.second; ++range.first) {
+        range.first->second->ClearProject();
+    }
+}
+
 RCPtr<CScene> CProject::GetScene(const char *name) {
     std::pair<NameMap::iterator, NameMap::iterator> range = m_scenes.equal_range(name);
     if (range.first != range.second) {
@@ -252,6 +284,19 @@ RCPtr<CSceneList> CProject::fn_8036D2FC(const char *name, UnkSceneCreator_8036C0
     RCPtr<CSceneList> scenes(CSD_NEW CSceneList, RCPtr<CSceneList>::DeleteRelease());
     fn_8036D238(folder, scenes, creator);
     return scenes;
+}
+
+/* Matching workaround: stand-in for a stripped function (see the file comment). The assignment
+ * operator of the iterator of a scene list's map (0x8036D2F0) stands between fn_8036D238 and
+ * fn_8036D2FC, and no remaining function of this file uses it. The function did not call the map's
+ * end itself: the game has that copy from csdmSceneList.cpp (0x8036F410), and the linker would
+ * have kept one from this file, which comes first. Revisit if the real body is found. */
+static void CProject_StrippedRemoveScenes(CProject *project, const RCPtr<CSceneList> &scenes) {
+    CSceneList::SceneMap::iterator scene;
+
+    for (scene = scenes->begin(); scene != scenes->end(); ++scene) {
+        project->RemoveScene(&*scene->second);
+    }
 }
 
 void CProject::fn_8036D238(SceneFolder *folder, const RCPtr<CSceneList> &scenes,
@@ -325,6 +370,13 @@ CProject::iterator CProject::fn_8036CC50() {
     return iterator(m_drawOrder.end());
 }
 
+/* Matching workaround: stand-in for a stripped function (see the file comment). The copies of the
+ * size of the name map's tree (0x8036CC28, 0x8036CC4C) stand between fn_8036CB58 and fn_8036CC50.
+ * Revisit if the real body is found. */
+static int CProject_StrippedGetSceneCount(const CProject *project) {
+    return project->m_scenes.size();
+}
+
 void CProject::fn_8036CB58() {
     for (OrderChangeList::iterator change = m_orderChanges.begin(); change != m_orderChanges.end();
          ++change) {
@@ -346,6 +398,34 @@ void CProject::fn_8036C8E0(OrderChangeList::iterator &change) {
     }
     if (scene != NULL) {
         m_drawOrder.insert(std::pair<f32, RCPtr<CScene> >(scene->fn_80365424(), scene));
+    }
+}
+
+/* Matching workaround: stand-in for a stripped function (see the file comment). The copies between
+ * SetTexList and fn_8036C8E0 (0x8036C670-0x8036C8E0) are those of an insertion into each of the
+ * two maps, of the assignment to an iterator of the name map, and of the order map's begin and
+ * end, which were both called before the insertion. The Xbox release has CScene's constructor here,
+ * too (0x2B5B00), before the remaining functions that call it, so the function also created scenes:
+ * perhaps a copy of each scene of another project. Revisit if the real body is found. */
+static void CProject_StrippedCopyScenes(CProject *project, CProject *other) {
+    CProject::NameMap::iterator scene;
+
+    for (scene = other->m_scenes.begin(); scene != other->m_scenes.end(); ++scene) {
+        RCPtr<CScene> copy(CSD_NEW CScene, RCPtr<CScene>::DeleteRelease());
+
+        copy->Copy(*scene->second);
+        project->m_scenes.insert(
+            std::pair<const char *, RCPtr<CScene> >(copy->fn_803674F8(), copy));
+    }
+
+    CProject::OrderMap::iterator ordered = other->m_drawOrder.begin();
+    CProject::OrderMap::iterator end = other->m_drawOrder.end();
+
+    for (; ordered != end; ++ordered) {
+        RCPtr<CScene> copy;
+
+        copy = project->GetScene(ordered->second->fn_803674F8());
+        project->m_drawOrder.insert(std::pair<f32, RCPtr<CScene> >(copy->fn_80365424(), copy));
     }
 }
 
