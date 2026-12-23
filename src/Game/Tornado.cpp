@@ -40,9 +40,9 @@ TornadoTowing::TornadoTowing(Task *parent, Tornado *tornado, boost::shared_ptr<C
     : Task(parent), m_tornado(tornado), m_state(0), m_charInfo(charInfo) {
     m_name = s_name;
 
-    charInfo->fn_801DC980(new Player::IgnoreInputCommand(2, 0));
-    charInfo->fn_801DC980(new Player::StreamCommand(true, 4));
-    charInfo->fn_801DC980(new Player::InvincibleCommand(true, 4));
+    charInfo->ReceiveCommand(new Player::IgnoreInputCommand(2, 0));
+    charInfo->ReceiveCommand(new Player::StreamCommand(true, 4));
+    charInfo->ReceiveCommand(new Player::InvincibleCommand(true, 4));
 
     m_position = charInfo->m_position;
     Vector3 position = m_position;
@@ -107,8 +107,8 @@ TornadoTowing::~TornadoTowing() {
         boost::shared_ptr<CharInfo> charInfo = m_charInfo.lock();
 
         if (charInfo.get() != 0) {
-            charInfo->fn_801DC980(new Player::IgnoreInputCommand(3, 0));
-            charInfo->fn_801DC980(new Player::InvincibleCommand(false, 4));
+            charInfo->ReceiveCommand(new Player::IgnoreInputCommand(3, 0));
+            charInfo->ReceiveCommand(new Player::InvincibleCommand(false, 4));
         }
     }
 
@@ -157,7 +157,7 @@ bool TornadoTowing::MoveToCylinder(boost::shared_ptr<CharInfo> charInfo, float d
     }
 
     m_position += m_direction * step;
-    charInfo->fn_801DC980(new SetPositionCommand(m_position, 4));
+    charInfo->ReceiveCommand(new SetPositionCommand(m_position, 4));
     return reached;
 }
 
@@ -186,7 +186,7 @@ bool TornadoTowing::Rise(boost::shared_ptr<CharInfo> charInfo, float dt) {
     }
 
     m_position = offset;
-    charInfo->fn_801DC980(new SetPositionCommand(m_position, 4));
+    charInfo->ReceiveCommand(new SetPositionCommand(m_position, 4));
     return reached;
 }
 
@@ -214,25 +214,25 @@ bool TornadoTowing::Circle(boost::shared_ptr<CharInfo> charInfo, float dt) {
 
     offset *= radius;
     m_position = m_top + offset;
-    charInfo->fn_801DC980(new SetPositionCommand(m_position, 4));
+    charInfo->ReceiveCommand(new SetPositionCommand(m_position, 4));
     return false;
 }
 
 void TornadoTowing::Launch(boost::shared_ptr<CharInfo> charInfo) {
-    charInfo->fn_801DC980(new Player::IgnoreInputCommand(3, 0));
-    charInfo->fn_801DC980(new Player::InvincibleCommand(false, 4));
-    charInfo->fn_801DC980(new Player::IgnoreInputCommand(0, m_tornado->m_params.noControl));
-    charInfo->fn_801DC980(new ClrVelocityCommand(4));
-    charInfo->fn_801DC980(new SetPositionCommand(m_top, 4));
-    charInfo->fn_801DC980(new SetAngleCommand(
+    charInfo->ReceiveCommand(new Player::IgnoreInputCommand(3, 0));
+    charInfo->ReceiveCommand(new Player::InvincibleCommand(false, 4));
+    charInfo->ReceiveCommand(new Player::IgnoreInputCommand(0, m_tornado->m_params.noControl));
+    charInfo->ReceiveCommand(new ClrVelocityCommand(4));
+    charInfo->ReceiveCommand(new SetPositionCommand(m_top, 4));
+    charInfo->ReceiveCommand(new SetAngleCommand(
         UnkRotation3(0.0f, m_tornado->m_params.launchY - lbl_805FAD38, 0.0f), 2, 4));
 
     Vector3 velocity(0.0f, 0.0f, 1.0f);
     velocity = RotateX(velocity, m_tornado->m_params.launchX);
     velocity = RotateY(velocity, m_tornado->m_params.launchY);
     velocity *= m_tornado->m_params.launchSpeed;
-    charInfo->fn_801DC980(new SetVelocityCommand(&velocity, 4));
-    charInfo->fn_801DC980(new Player::StreamCommand(false, 4));
+    charInfo->ReceiveCommand(new SetVelocityCommand(&velocity, 4));
+    charInfo->ReceiveCommand(new Player::StreamCommand(false, 4));
 }
 
 extern "C" void fn_800DE434(void) {

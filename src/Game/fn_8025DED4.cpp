@@ -92,16 +92,17 @@ static void fn_8025E514(CommandCollision::Args &args) {
             if (boost::shared_ptr<CharInfo> charInfo = node->charInfo.lock()) {
                 switch (params->m_type) {
                 case 0:
-                    charInfo->fn_801DC980(
+                    charInfo->ReceiveCommand(
                         new GadgetCommand::MoveStartCommand(params->field_0x10, 4));
                     break;
 
                 case 1:
-                    charInfo->fn_801DC980(new GadgetCommand::MoveEndCommand(params->field_0x10, 4));
+                    charInfo->ReceiveCommand(
+                        new GadgetCommand::MoveEndCommand(params->field_0x10, 4));
                     break;
 
                 case 2:
-                    charInfo->fn_801DC980(
+                    charInfo->ReceiveCommand(
                         new AccelerateCommand(Vector3(params->field_0x14, 0.0f, 0.0f), 4));
                     break;
 
@@ -114,7 +115,7 @@ static void fn_8025E514(CommandCollision::Args &args) {
                     position.y = params->field_0x14;
                     position.z = 0.0f;
 
-                    charInfo->fn_801DC980(new SetPositionCommand(position, 4));
+                    charInfo->ReceiveCommand(new SetPositionCommand(position, 4));
                     break;
                 }
                 }

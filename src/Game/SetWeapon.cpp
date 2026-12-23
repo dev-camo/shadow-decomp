@@ -112,7 +112,7 @@ void Arms::OnCommand(CharCommand &command) {
         if (!IsTaken() && m_item.get() != 0) {
             if (boost::shared_ptr<CharInfo> user =
                     static_cast<UseCommand &>(command).m_user.lock()) {
-                user->fn_801DC980(
+                user->ReceiveCommand(
                     new Player::AddWeaponCommand(m_item->m_kind, m_item->field_0xC, 4));
                 if (m_model.get() != 0) {
                     m_model->fn_80161A24(0);

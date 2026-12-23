@@ -108,8 +108,8 @@ class BatteryArmy : public TVehicleBase {
     /* When resource 0xC is loaded (not null), starts the crash effect with it (fn_8015D93C),
      * raised by 12, and creates effect 0xA9 at the effect's position (name inferred). */
     void StartCrashEffect();
-    /* Passes a new Player::StartJumpCommand (null when the allocation fails) to the fn_801DC980 of
-     * the character info at 0x80 when that still exists (name inferred). */
+    /* Passes a new Player::StartJumpCommand (null when the allocation fails) to the ReceiveCommand
+     * of the character info at 0x80 when that still exists (name inferred). */
     void SendStartJump();
     /* When m_frames[2] is set, passes the translation and the transformed z axis of its world
      * matrix to fn_80051AF0 (kind 0x1C, 5.0). When the result's field_0x34 is set and m_effect

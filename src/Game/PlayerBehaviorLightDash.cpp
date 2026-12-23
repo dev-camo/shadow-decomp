@@ -118,7 +118,7 @@ void LightDash::Update(float dt) {
             if (target.get() != 0) {
                 boost::shared_ptr<CharInfo> owner = target->m_info.lock();
                 if (owner.get() != 0) {
-                    owner->fn_801DC980(new UseCommand(m_player, target));
+                    owner->ReceiveCommand(new UseCommand(m_player, target));
                 }
             }
             step -= Distance(m_targetPos, pos);

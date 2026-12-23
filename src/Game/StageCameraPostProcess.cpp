@@ -48,7 +48,7 @@ void StageCameraPostProcess::ResetTransparency() {
         boost::shared_ptr<CharInfo> player(
             fn_800A8C54(UnkManager_80074194::Instance(), index).lock());
         if (player.get() != 0) {
-            player->fn_801DC980(new SetTransparentCommand(false, 1.0f, m_manager->GetIndex()));
+            player->ReceiveCommand(new SetTransparentCommand(false, 1.0f, m_manager->GetIndex()));
         }
         m_playerFaded = false;
     }
@@ -57,7 +57,7 @@ void StageCameraPostProcess::ResetTransparency() {
          it != m_fadedChars.end(); ++it) {
         boost::shared_ptr<CharInfo> target(it->lock());
         if (target.get() != 0) {
-            target->fn_801DC980(new SetTransparentCommand(false, 1.0f, m_manager->GetIndex()));
+            target->ReceiveCommand(new SetTransparentCommand(false, 1.0f, m_manager->GetIndex()));
         }
     }
     m_fadedChars.clear();
@@ -84,10 +84,10 @@ void StageCameraPostProcess::Update(float) {
                 } else {
                     alpha = (dist - s_fadeEndDist) / (s_fadeStartDist - s_fadeEndDist);
                 }
-                player->fn_801DC980(new SetTransparentCommand(true, alpha, index));
+                player->ReceiveCommand(new SetTransparentCommand(true, alpha, index));
                 m_playerFaded = true;
             } else if (m_playerFaded) {
-                player->fn_801DC980(new SetTransparentCommand(false, 1.0f, index));
+                player->ReceiveCommand(new SetTransparentCommand(false, 1.0f, index));
                 m_playerFaded = false;
             }
 
@@ -122,7 +122,7 @@ void StageCameraPostProcess::Update(float) {
                     }
                 }
                 if (fadedIt == m_fadedChars.end()) {
-                    (*hitIt)->fn_801DC980(new SetTransparentCommand(true, 0.4f, index));
+                    (*hitIt)->ReceiveCommand(new SetTransparentCommand(true, 0.4f, index));
                     m_fadedChars.push_back(boost::weak_ptr<CharInfo>(*hitIt));
                 }
             }
@@ -137,7 +137,7 @@ bool StageCameraPostProcess::RemoveIfNotOccluding(boost::weak_ptr<CharInfo> entr
         std::vector<boost::shared_ptr<CharInfo> >::iterator it =
             std::find(m_currentHits.begin(), m_currentHits.end(), target);
         if (it == m_currentHits.end()) {
-            target->fn_801DC980(new SetTransparentCommand(false, 1.0f, m_manager->GetIndex()));
+            target->ReceiveCommand(new SetTransparentCommand(false, 1.0f, m_manager->GetIndex()));
             return true;
         }
         return false;

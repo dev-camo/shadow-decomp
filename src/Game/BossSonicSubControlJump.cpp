@@ -80,7 +80,7 @@ void SubControlJump::Update(float dt) {
             return;
         }
         if (!m_target.expired() && fn_800B7B58(npc)) {
-            npc->fn_801DC980(new HomingAttackCommand(m_target, 4));
+            npc->ReceiveCommand(new HomingAttackCommand(m_target, 4));
             Finish();
             return;
         }
@@ -100,7 +100,7 @@ void SubControlJump::Start() {
     m_work->field_0x4.SetField0x0(true);
     if (!npc->field_0xA0.Test(2)) {
         if (npc->field_0xA0.Test(1)) {
-            npc->fn_801DC980(new StartJumpCommand(4));
+            npc->ReceiveCommand(new StartJumpCommand(4));
         } else {
             Finish();
         }

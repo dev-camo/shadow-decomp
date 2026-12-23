@@ -241,7 +241,7 @@ class PlayerBase : public PlayerObject {
     virtual ~PlayerBase();
     /* 0x800798E8: also stores the argument at 0x54, then passes it on to the object at 0x254. */
     virtual void fn_8007A4CC(int arg0);
-    virtual void fn_801DC980(CharCommand *command);
+    virtual void ReceiveCommand(CharCommand *command);
     virtual void fn_801DC97C(CharCommand *command);
 
     /* Creates the objects at 0x250 and 0x254 (reads only this). */
@@ -346,7 +346,7 @@ class PlayerBase : public PlayerObject {
     void fn_80079334(bool add);
     void fn_8007939C(bool add);
     /* When bit 0x14 or 0x15 is set, passes fn_80079484's command, or null on allocation failure,
-     * to the player's fn_801DC980 virtual function (behaviour inferred). */
+     * to the player's ReceiveCommand virtual function (behaviour inferred). */
     void fn_80079404();
     /* Resets bits 0x23 and 0x22 of the bit set at 0xA8 (behaviour inferred). */
     void fn_800794C8();
@@ -720,7 +720,7 @@ extern "C" {
  * its body). */
 bool fn_800B7B58(const boost::shared_ptr<Player::PlayerBase> &player);
 /* When player->fn_80073604() locks a live PickupCharInfo, sends it a
- * ThrowCommand(player->field_0x260, player->field_0xE8) via fn_801DC980, clears the held pickup
+ * ThrowCommand(player->field_0x260, player->field_0xE8) via ReceiveCommand, clears the held pickup
  * via player->fn_800735FC(), and plays sound 0x17 on player->field_0x240 (defined in
  * Game/fn_800B75DC.cpp). player and (when holding a pickup) player->field_0x240 must be non-null
  * (unchecked). */

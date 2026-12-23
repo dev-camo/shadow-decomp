@@ -97,8 +97,8 @@ void Rocket::Update(float dt) {
 
     case STATE_IGNITION:
         if (boost::shared_ptr<CharInfo> rider = m_rider.lock()) {
-            rider->fn_801DC980(new Player::TouchHangCommand(boost::weak_ptr<CharInfo>(m_charInfo),
-                                                            &m_hangPosition, &m_hangAngles, 4, 4));
+            rider->ReceiveCommand(new Player::TouchHangCommand(
+                boost::weak_ptr<CharInfo>(m_charInfo), &m_hangPosition, &m_hangAngles, 4, 4));
         }
 
         m_timer -= dt;
@@ -131,11 +131,11 @@ void Rocket::Update(float dt) {
             fn_80292A64(m_rider, &m_hangPosition, &m_hangAngles);
 
             if (boost::shared_ptr<CharInfo> base = m_owner.lock()) {
-                base->fn_801DC980(new ReadyCommand(boost::weak_ptr<CharInfo>(m_charInfo)));
+                base->ReceiveCommand(new ReadyCommand(boost::weak_ptr<CharInfo>(m_charInfo)));
             }
         } else if (boost::shared_ptr<CharInfo> rider = m_rider.lock()) {
-            rider->fn_801DC980(new Player::TouchHangCommand(boost::weak_ptr<CharInfo>(m_charInfo),
-                                                            &m_hangPosition, &m_hangAngles, 4, 4));
+            rider->ReceiveCommand(new Player::TouchHangCommand(
+                boost::weak_ptr<CharInfo>(m_charInfo), &m_hangPosition, &m_hangAngles, 4, 4));
         }
         break;
 
@@ -193,7 +193,7 @@ void Rocket::OnCommand(CharCommand &command) {
             m_flags.Set(FLAG_BOARDED);
 
             if (boost::shared_ptr<CharInfo> base = m_owner.lock()) {
-                base->fn_801DC980(new UseCommand(boost::weak_ptr<CharInfo>(m_charInfo)));
+                base->ReceiveCommand(new UseCommand(boost::weak_ptr<CharInfo>(m_charInfo)));
             }
         }
         break;
@@ -225,7 +225,7 @@ void Rocket::OnCollision(ColliDetectArgs &args) {
 
         if (context.m_found) {
             if (boost::shared_ptr<CharInfo> hit = context.m_hit.lock()) {
-                hit->fn_801DC980(new Player::TouchHangCommand(
+                hit->ReceiveCommand(new Player::TouchHangCommand(
                     boost::weak_ptr<CharInfo>(m_charInfo), &m_hangPosition, &m_hangAngles, 4, 4));
                 m_rider = context.m_hit;
                 m_flags.Set(FLAG_TOUCHED);

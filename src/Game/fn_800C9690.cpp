@@ -222,7 +222,7 @@ void fn_800C97F8(SetAdapter *owner, boost::shared_ptr<CharInfo> charInfo) {
 void fn_800C973C(SetAdapter *owner, CharCommand *command) {
     if (command != 0) {
         if (boost::shared_ptr<CharInfo> charInfo = owner->m_charInfo.lock()) {
-            charInfo->fn_801DC980(command);
+            charInfo->ReceiveCommand(command);
             return;
         }
         delete command;

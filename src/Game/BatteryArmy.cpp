@@ -353,7 +353,7 @@ void BatteryArmy::SendStartJump() {
     boost::shared_ptr<CharInfo> character = fn_801B67C4().lock();
 
     if (character) {
-        character->fn_801DC980(new Player::StartJumpCommand(4));
+        character->ReceiveCommand(new Player::StartJumpCommand(4));
     }
 }
 

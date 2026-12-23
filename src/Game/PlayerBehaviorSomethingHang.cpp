@@ -48,7 +48,7 @@ void SomethingHang::fn_802EB4B8(int, const InitializeArgs &args) {
     m_player->field_0x18.Clear();
     if (!m_target.expired()) {
         boost::shared_ptr<CharInfo> target = m_target.lock();
-        target->fn_801DC980(new RideCommand(m_player, &m_player->m_position));
+        target->ReceiveCommand(new RideCommand(m_player, &m_player->m_position));
     }
 }
 
@@ -63,10 +63,10 @@ void SomethingHang::fn_802EB454(int nextId) {
         switch (nextId) {
         case 0x1E:
         case 0x1F:
-            target->fn_801DC980(new CancelCommand(m_player->field_0x260));
+            target->ReceiveCommand(new CancelCommand(m_player->field_0x260));
             break;
         }
-        target->fn_801DC980(new LeaveCommand(m_player, m_player->m_position));
+        target->ReceiveCommand(new LeaveCommand(m_player, m_player->m_position));
     }
     m_player->field_0x9C = 0.25f;
 }
@@ -79,7 +79,7 @@ void SomethingHang::fn_80072420(CharCommand *command) {
     case 1: {
         boost::shared_ptr<CharInfo> target = m_target.lock();
         if (target) {
-            target->fn_801DC980(new AccelerateInputCommand(
+            target->ReceiveCommand(new AccelerateInputCommand(
                 static_cast<AccelerateInputCommand *>(command)->m_vector, 4));
         }
         break;
@@ -120,7 +120,7 @@ void SomethingHang::Update(float dt) {
         if (m_blendTimer <= 0.0f) {
             m_blendTimer = 0.0f;
             boost::shared_ptr<CharInfo> target = m_target.lock();
-            target->fn_801DC980(new UseCommand(m_player->field_0x260));
+            target->ReceiveCommand(new UseCommand(m_player->field_0x260));
         }
     }
     fn_8008E16C(dt);

@@ -25,18 +25,18 @@ struct SetRailSwitchParams {
 CHECK_SIZEOF(SetRailSwitchParams, 0x4);
 
 /* RailSwitch::SetRailSwitch (class name from RTTI; the gadget's descriptor is "RAIL SWITCH"): a
- * switch with the model RAILSWITCH.BIN. At construction, when the word at 0x8 of its route's
- * record in lbl_8054B8E0 is 1, it shows itself on (0 and 2 passed to the model's fn_80160A84, the
- * second of the file's two colours on the material "mat"), sets bit 1 of m_flags and sets m_on to
- * 1; otherwise it gives the material the first colour without calling fn_80160A84, clears bit 1
- * and sets m_on to 0. An attack that OnAttack accepts toggles m_on. When m_on becomes 1, it passes
- * 0 and 2 to fn_80160A84, gives the material the second colour and sets bit 1; when m_on becomes
- * 0, it passes 0 and 1, gives the material the first colour and clears bit 1. Either way it then
+ * switch with the model RAILSWITCH.BIN. At construction, when the word at 0x8 of its route's record
+ * in lbl_8054B8E0 is 1, it shows itself on (0 and 2 passed to the model's fn_80160A84, the second
+ * of the file's two colours on the material "mat"), sets bit 1 of m_flags and sets m_on to 1;
+ * otherwise it gives the material the first colour without calling fn_80160A84, clears bit 1 and
+ * sets m_on to 0. An attack that OnAttack accepts toggles m_on. When m_on becomes 1, it passes 0
+ * and 2 to fn_80160A84, gives the material the second colour and sets bit 1; when m_on becomes 0,
+ * it passes 0 and 1, gives the material the first colour and clears bit 1. Either way it then
  * attempts to create a vibration request of kind 9 with fn_80169B80 at its character info's
- * position (result discarded) and to play sound 0x7835 there. Last, when fn_801DCB14 finds an
- * entry for 0x80 whose character info still exists, it allocates a SwitchCommand with the route
- * and passes it to that character info's fn_801DC980; when the allocation fails, the constructor
- * is skipped and fn_801DC980 receives a null pointer (behaviour inferred). Method and member names
+ * position (result discarded) and to play sound 0x7835 there. Last, when fn_801DCB14 finds an entry
+ * for 0x80 whose character info still exists, it allocates a SwitchCommand with the route and
+ * passes it to that character info's ReceiveCommand; when the allocation fails, the constructor is
+ * skipped and ReceiveCommand receives a null pointer (behaviour inferred). Method and member names
  * are inferred. */
 class SetRailSwitch : public Gadget {
   public:

@@ -129,7 +129,7 @@ void DiablonSet::CreateBossSonic() {
     if (character.expired()) {
         boost::shared_ptr<CharInfo> sonic = fn_80293C98(m_diablon.lock()).lock();
         m_diablon.lock()->field_0x78 = sonic;
-        sonic->fn_801DC980(new Player::Npc::ShowCommand(0, 4));
+        sonic->ReceiveCommand(new Player::Npc::ShowCommand(0, 4));
     }
 }
 

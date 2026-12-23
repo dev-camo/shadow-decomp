@@ -52,7 +52,7 @@ Bomb::~Bomb() {
         boost::shared_ptr<CharInfo> owner(m_owner.lock());
 
         if (owner.get() != 0) {
-            owner->fn_801DC980(new UseCommand(boost::weak_ptr<CharInfo>(m_charInfo)));
+            owner->ReceiveCommand(new UseCommand(boost::weak_ptr<CharInfo>(m_charInfo)));
         }
     }
 }
@@ -125,7 +125,7 @@ void Bomb::Update(float dt) {
         boost::shared_ptr<CharInfo> picker(m_picker.lock());
 
         if (picker.get() != 0) {
-            picker->fn_801DC980(new ReadyCommand(boost::weak_ptr<CharInfo>(m_charInfo)));
+            picker->ReceiveCommand(new ReadyCommand(boost::weak_ptr<CharInfo>(m_charInfo)));
         }
         m_state = STATE_HELD;
         break;

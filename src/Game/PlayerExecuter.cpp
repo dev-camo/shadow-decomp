@@ -346,7 +346,7 @@ void Executer::fn_800A72E4(float dt) {
             }
             break;
         }
-        receiver->fn_801DC980(new WaitTalkingCommand());
+        receiver->ReceiveCommand(new WaitTalkingCommand());
         field_0x4C++;
         field_0x48 = 20.0f;
     }

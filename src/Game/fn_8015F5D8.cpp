@@ -312,7 +312,7 @@ GadgetTypeInfo *lbl_8052B080[] = {
 };
 
 int fn_8015F6EC(boost::shared_ptr<CharInfo> target, int arg0, int arg1, int arg2) {
-    target->fn_801DC980(new Player::GetItemCommand(arg0, arg1, arg2, 4));
+    target->ReceiveCommand(new Player::GetItemCommand(arg0, arg1, arg2, 4));
     return 1;
 }
 

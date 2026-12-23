@@ -57,8 +57,8 @@ static void fn_800FFB70(boost::shared_ptr<CharInfo> hit, void *arg) {
         return;
     }
 
-    hit->fn_801DC980(new Player::CancelBehaviorCommand(4));
-    hit->fn_801DC980(new ClrVelocityCommand(4));
+    hit->ReceiveCommand(new Player::CancelBehaviorCommand(4));
+    hit->ReceiveCommand(new ClrVelocityCommand(4));
 
     Matrix34 matrix;
 
@@ -70,7 +70,7 @@ static void fn_800FFB70(boost::shared_ptr<CharInfo> hit, void *arg) {
     /* 5 units above the panel along its up direction. */
     Vector3 position = panelInfo->m_position;
     position += matrix.TransformPoint(Vector3(0.0f, 5.0f, 0.0f));
-    hit->fn_801DC980(new SetPositionCommand(position, 4));
+    hit->ReceiveCommand(new SetPositionCommand(position, 4));
 
     float level = context->m_params->level;
     int index = (int)level;
@@ -89,12 +89,12 @@ static void fn_800FFB70(boost::shared_ptr<CharInfo> hit, void *arg) {
     Vector3 front = matrix * Vector3(0.0f, 0.0f, -1.0f);
     Vector3 top = matrix * Vector3(0.0f, 1.0f, 0.0f);
     UnkRotation3 angles = fn_8040F5F4(&front, &top, 2);
-    hit->fn_801DC980(new SetAngleCommand(angles, 2, 4));
+    hit->ReceiveCommand(new SetAngleCommand(angles, 2, 4));
 
     /* The launch direction points 3 degrees down from the panel's forward direction. */
     Vector3 velocity = Vector3(0.0f, -0.052335955f, -0.9986295f) * speed;
     velocity = matrix * velocity;
-    hit->fn_801DC980(new SetVelocityCommand(&velocity, 4));
+    hit->ReceiveCommand(new SetVelocityCommand(&velocity, 4));
 
     float factor = s_pushFactors[index];
 
@@ -107,8 +107,9 @@ static void fn_800FFB70(boost::shared_ptr<CharInfo> hit, void *arg) {
     Vector3 push(0.0f, 0.0f, -1.0f);
     push = matrix * push;
     push *= factor;
-    hit->fn_801DC980(new Player::ActingAccelerateCommand(&push, context->m_params->noControlTime));
-    hit->fn_801DC980(new Player::PressGroundCommand(4));
+    hit->ReceiveCommand(
+        new Player::ActingAccelerateCommand(&push, context->m_params->noControlTime));
+    hit->ReceiveCommand(new Player::PressGroundCommand(4));
 
     fn_80169BB0(boost::weak_ptr<CharInfo>(hit), 1);
 

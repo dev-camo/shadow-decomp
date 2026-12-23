@@ -1087,38 +1087,38 @@ void TVehicleCarMove::fn_801BC484(float dt) {
         switch (field_0x29C) {
         case 1:
             if (rider) {
-                rider->fn_801DC980(new Player::SetExternalMotionCommand(
+                rider->ReceiveCommand(new Player::SetExternalMotionCommand(
                     *UnkCarResources::Instance()->fn_801B982C(m_index, 0), 0.0f, 4));
             }
             break;
         case 2:
             if (rider) {
-                rider->fn_801DC980(new Player::SetExternalMotionCommand(
+                rider->ReceiveCommand(new Player::SetExternalMotionCommand(
                     *UnkCarResources::Instance()->fn_801B982C(m_index, 1), 0.0f, 4));
             }
             break;
         case 3:
             if (rider) {
-                rider->fn_801DC980(new Player::SetExternalMotionCommand(
+                rider->ReceiveCommand(new Player::SetExternalMotionCommand(
                     *UnkCarResources::Instance()->fn_801B982C(m_index, 2), 0.0f, 4));
             }
             break;
         case 4:
             if (rider) {
-                rider->fn_801DC980(new Player::SetExternalMotionCommand(
+                rider->ReceiveCommand(new Player::SetExternalMotionCommand(
                     *UnkCarResources::Instance()->fn_801B982C(m_index, 3), 0.0f, 4));
             }
             break;
         case 5:
             if (rider) {
                 field_0x2A4 = 60;
-                rider->fn_801DC980(new Player::SetExternalMotionCommand(
+                rider->ReceiveCommand(new Player::SetExternalMotionCommand(
                     *UnkCarResources::Instance()->fn_801B982C(m_index, 4), 0.0f, 4));
             }
             break;
         case 6:
             if (rider) {
-                rider->fn_801DC980(new Player::SetExternalMotionCommand(
+                rider->ReceiveCommand(new Player::SetExternalMotionCommand(
                     *UnkCarResources::Instance()->fn_801B982C(m_index, 5), 0.0f, 4));
             }
             break;

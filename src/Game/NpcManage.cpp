@@ -64,7 +64,7 @@ void fn_80074B58(UnkManager_8006F754 *manager) {
          it != manager->field_0x0.end(); ++it) {
         boost::shared_ptr<Player::Npc::NpcManageUnit> unit(*it);
         if (unit->field_0x0->fn_80073A08() == selected) {
-            unit->field_0x0->fn_801DC980(new Player::Npc::ShowCommand(2, 0));
+            unit->field_0x0->ReceiveCommand(new Player::Npc::ShowCommand(2, 0));
         }
     }
 }
@@ -90,9 +90,9 @@ void fn_800749FC(UnkManager_8006F754 *manager, UnkMissionType type) {
         boost::shared_ptr<Player::Npc::NpcManageUnit> unit(*it);
         boost::shared_ptr<Player::Npc::Npc> npc(unit->field_0x0);
         if (npc->fn_80073A08() == type) {
-            npc->fn_801DC980(new Player::Npc::ShowCommand(1, 4));
+            npc->ReceiveCommand(new Player::Npc::ShowCommand(1, 4));
         } else {
-            npc->fn_801DC980(new Player::Npc::HideCommand());
+            npc->ReceiveCommand(new Player::Npc::HideCommand());
         }
     }
 }

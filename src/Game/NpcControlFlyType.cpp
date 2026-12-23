@@ -153,7 +153,7 @@ void NpcFlyType::fn_801F32B4() {
                 scale = pow(scale, 0.25);
                 UnkPlayerRecord_80078CEC *record = followed->field_0x250->fn_800A82C8(0);
                 Vector3 delta = record->field_0x24 - followed->field_0x100;
-                m_player->fn_801DC980(new AccelerateCommand(delta * scale, 4));
+                m_player->ReceiveCommand(new AccelerateCommand(delta * scale, 4));
             }
 
             Vector3 direction = m_point - m_npc->m_position;
@@ -165,7 +165,7 @@ void NpcFlyType::fn_801F32B4() {
             if (toFollowed.Length() < m_radius) {
                 direction *= 0.25f;
             }
-            m_player->fn_801DC980(new AccelerateInputCommand(direction, 4));
+            m_player->ReceiveCommand(new AccelerateInputCommand(direction, 4));
         }
     }
 }

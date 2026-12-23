@@ -117,7 +117,7 @@ void CaptureCage::UpdateBody(float dt) {
 
         if (!m_captured.expired()) {
             if (boost::shared_ptr<CharInfo> captured = m_captured.lock()) {
-                captured->fn_801DC980(new ReleaseCommand(boost::weak_ptr<CharInfo>(m_charInfo)));
+                captured->ReceiveCommand(new ReleaseCommand(boost::weak_ptr<CharInfo>(m_charInfo)));
             }
 
             m_captured.reset();
@@ -247,7 +247,7 @@ void CaptureCage::OnCollision(ColliDetectArgs &args) {
         m_captured = context.m_nearest;
 
         if (boost::shared_ptr<CharInfo> captured = m_captured.lock()) {
-            captured->fn_801DC980(new BindCommand(boost::weak_ptr<CharInfo>(m_charInfo)));
+            captured->ReceiveCommand(new BindCommand(boost::weak_ptr<CharInfo>(m_charInfo)));
         }
     }
 }

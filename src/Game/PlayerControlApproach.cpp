@@ -65,17 +65,17 @@ void Approach::Update(float dt) {
     direction.Normalize();
     float dot = Dot(direction, m_player->fn_800796DC());
     direction *= 0.5f;
-    m_player->fn_801DC980(new AccelerateInputCommand(direction, 1));
+    m_player->ReceiveCommand(new AccelerateInputCommand(direction, 1));
 
     if (dot >= 0.966f) {
         boost::shared_ptr<CharInfo> info = fn_80095A10(m_player->field_0x248).lock();
         if (info == targetInfo) {
             switch (m_action) {
             case 1:
-                m_player->fn_801DC980(new PickupObjectCommand(m_target, 2));
+                m_player->ReceiveCommand(new PickupObjectCommand(m_target, 2));
                 break;
             case 2:
-                m_player->fn_801DC980(new TurnOverCommand(m_target, 2));
+                m_player->ReceiveCommand(new TurnOverCommand(m_target, 2));
                 break;
             }
             m_player->field_0x224->fn_8009EBA4(InitializeArgs(0));

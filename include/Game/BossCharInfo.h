@@ -18,11 +18,11 @@ class BossCharInfo : public CharInfo {
         m_commandUnit = boost::shared_ptr<CharCommandUnit>(new CharCommandUnit());
     }
     virtual ~BossCharInfo() {}
-    /* Passes command to m_commandUnit (fn_801D9C0C) when there is one, else deletes it
+    /* Passes command to m_commandUnit (SendCommand) when there is one, else deletes it
      * (behaviour inferred from the body). */
-    virtual void fn_801DC980(CharCommand *command) {
+    virtual void ReceiveCommand(CharCommand *command) {
         if (m_commandUnit) {
-            fn_801D9C0C(m_commandUnit, command);
+            SendCommand(m_commandUnit, command);
         } else {
             delete command;
         }

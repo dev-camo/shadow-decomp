@@ -48,11 +48,11 @@ void fn_800B8000(const boost::weak_ptr<CharInfo> &target, const Vector3 &positio
         boost::dynamic_pointer_cast<Player::PlayerBase>(target.lock());
     if (player.get() != 0) {
         player->field_0x22C->fn_800A7F14(Player::Behavior::InitializeArgs(0));
-        player->fn_801DC980(new ClrVelocityCommand(0));
-        player->fn_801DC980(new SetPositionCommand(position, 0));
-        player->fn_801DC980(new SetAngleCommand(rotation, 2, 0));
-        player->fn_801DC980(new Player::ResetCameraCommand(0));
-        player->fn_801DC980(new Player::CancelActingCommand(0));
+        player->ReceiveCommand(new ClrVelocityCommand(0));
+        player->ReceiveCommand(new SetPositionCommand(position, 0));
+        player->ReceiveCommand(new SetAngleCommand(rotation, 2, 0));
+        player->ReceiveCommand(new Player::ResetCameraCommand(0));
+        player->ReceiveCommand(new Player::CancelActingCommand(0));
     }
 }
 
@@ -64,7 +64,7 @@ void fn_800B7F88(int playerIndex, const Vector3 &position, const UnkRotation3 &r
 void fn_800B7EF8(const boost::weak_ptr<CharInfo> &target) {
     if (!target.expired()) {
         boost::shared_ptr<CharInfo> charInfo = target.lock();
-        charInfo->fn_801DC980(new Player::ResetCommand());
+        charInfo->ReceiveCommand(new Player::ResetCommand());
     }
 }
 
@@ -72,7 +72,7 @@ void fn_800B7E44(int playerIndex) {
     boost::shared_ptr<CharInfo> charInfo =
         fn_800A8B74(UnkManager_80074194::Instance(), playerIndex).lock();
     if (charInfo.get() != 0) {
-        charInfo->fn_801DC980(new Player::ToSuperCommand(true));
+        charInfo->ReceiveCommand(new Player::ToSuperCommand(true));
     }
 }
 
@@ -110,7 +110,7 @@ void fn_800B7D48(const boost::shared_ptr<Player::PlayerBase> &player, s32 count)
 void fn_800B7BCC(const boost::shared_ptr<Player::PlayerBase> &player) {
     boost::shared_ptr<PickupCharInfo> pickup = player->fn_80073604().lock();
     if (pickup.get() != 0) {
-        pickup->fn_801DC980(new ThrowCommand(player->field_0x260, player->field_0xE8));
+        pickup->ReceiveCommand(new ThrowCommand(player->field_0x260, player->field_0xE8));
         player->fn_800735FC();
         player->field_0x240->fn_80305CA8(0x17);
     }

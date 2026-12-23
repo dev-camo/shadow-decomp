@@ -66,7 +66,7 @@ void PickupWeapon::Update(float) {
         case 0: {
             boost::shared_ptr<CharInfo> target = m_target.lock();
             if (target) {
-                target->fn_801DC980(new UseCommand(m_player->field_0x260));
+                target->ReceiveCommand(new UseCommand(m_player->field_0x260));
             }
         }
             m_state = 4;

@@ -60,11 +60,11 @@ static void fn_8010F028(boost::shared_ptr<CharInfo> hit, void *arg) {
         return;
     }
 
-    hit->fn_801DC980(new ClrVelocityCommand(4));
+    hit->ReceiveCommand(new ClrVelocityCommand(4));
 
     Vector3 position = boardInfo->m_position;
     position.y += 5.0f;
-    hit->fn_801DC980(new SetPositionCommand(position, 4));
+    hit->ReceiveCommand(new SetPositionCommand(position, 4));
 
     int index = (int)context->m_params->level;
     float speed = s_launchSpeeds[index];
@@ -93,8 +93,8 @@ static void fn_8010F028(boost::shared_ptr<CharInfo> hit, void *arg) {
     direction = matrix * direction;
     direction *= speed;
 
-    hit->fn_801DC980(new SetVelocityCommand(&direction, 4));
-    hit->fn_801DC980(new Player::LaunchCommand(0, 4));
+    hit->ReceiveCommand(new SetVelocityCommand(&direction, 4));
+    hit->ReceiveCommand(new Player::LaunchCommand(0, 4));
 
     float scale = s_accelerationScales[index];
 
@@ -108,7 +108,7 @@ static void fn_8010F028(boost::shared_ptr<CharInfo> hit, void *arg) {
     acceleration = matrix * acceleration;
     acceleration *= scale;
 
-    hit->fn_801DC980(
+    hit->ReceiveCommand(
         new Player::ActingAccelerateCommand(&acceleration, context->m_params->noControlTime));
 
     fn_80169BB0(boost::weak_ptr<CharInfo>(hit), 1);

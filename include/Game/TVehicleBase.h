@@ -53,7 +53,7 @@ CHECK_SIZEOF(UnkHitArgs_801B6348, 0x4);
  * class of the vehicles. The layout comes from its constructor (0x801B6C4C) and destructor
  * (0x801B6B50); only the members that the reconstructed vehicles use are named.
  *
- * Its vtable (0x8053B87C) overrides CharInfo's fn_801DC980 and the five bool slots from
+ * Its vtable (0x8053B87C) overrides CharInfo's ReceiveCommand and the five bool slots from
  * fn_80078B2C on, and adds twenty slots. The added slots are declared in vtable order and named
  * after TVehicleBase's implementations, except where the behaviour gives an inferred name; two of
  * them are pure. The return types of the slots that return a constant (0, 1 or a float) and of
@@ -65,7 +65,7 @@ class TVehicleBase : public CharInfo {
     explicit TVehicleBase(int kind);
     virtual ~TVehicleBase();
     /* Passes the command to the object at 0x98 (0x801B6B2C). */
-    virtual void fn_801DC980(CharCommand *command);
+    virtual void ReceiveCommand(CharCommand *command);
     /* 0x801B6AB8, 0x801B6A44, 0x801B6A3C, 0x801B6A34 and 0x801B69C0: the first two and the last
      * each call their own slot of the character info at 0x80 and return the result, or false when
      * it has expired; the other two return false. */

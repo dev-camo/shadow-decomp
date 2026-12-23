@@ -45,8 +45,8 @@ static void fn_80339DF0(const boost::shared_ptr<BossSonicWork> &work) {
         }
         npc->field_0x18 = direction;
         npc->field_0xA8.Set(0x3C);
-        npc->fn_801DC980(new AccelerateInputCommand(direction, 4));
-        npc->fn_801DC980(new StartJumpCommand(4));
+        npc->ReceiveCommand(new AccelerateInputCommand(direction, 4));
+        npc->ReceiveCommand(new StartJumpCommand(4));
     }
 }
 

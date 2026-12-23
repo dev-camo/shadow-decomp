@@ -231,7 +231,7 @@ void GunLift::SendStartJump() {
     boost::shared_ptr<CharInfo> character = fn_801B67C4().lock();
 
     if (character) {
-        character->fn_801DC980(new Player::StartJumpCommand(4));
+        character->ReceiveCommand(new Player::StartJumpCommand(4));
     }
 }
 
@@ -543,7 +543,7 @@ void GunLift::OnAttack(AttackCallbackParam &param) {
         boost::shared_ptr<CharInfo> character = fn_801B67C4().lock();
 
         if (character) {
-            character->fn_801DC980(new DamageCommand(1.0f, Vector3(0.0f, 1.0f, 0.0f), 4));
+            character->ReceiveCommand(new DamageCommand(1.0f, Vector3(0.0f, 1.0f, 0.0f), 4));
         }
         m_turretTarget->Play(0x1F5);
     }

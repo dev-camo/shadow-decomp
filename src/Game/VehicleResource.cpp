@@ -74,7 +74,7 @@ void fn_801C067C(Vehicle::TVehicleBase *vehicle, boost::shared_ptr<CharaColliBas
             switch (charInfo->GetField0x50()) {
             case 0x34:
                 if (fn_8005B81C(charInfo->field_0x34)) {
-                    charInfo->fn_801DC980(
+                    charInfo->ReceiveCommand(
                         new UseCommand(boost::weak_ptr<CharInfo>(vehicle->GetSelf())));
                 }
                 break;

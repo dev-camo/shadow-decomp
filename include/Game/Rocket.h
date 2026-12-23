@@ -34,7 +34,7 @@ namespace Rocket {
  *   start is > m_distanceSq (see Move), STATE_ARRIVED keeps moving it for 5 more seconds and
  *   STATE_FINISHED sets FLAG_FINISHED, which ends the RocketTask (see Update).
  * - Every command it sends is allocated with CharCommand's operator new and passed to
- *   fn_801DC980 even when the allocation returns null (USA (GUPE8P) 0x80115AC4, 0x80115D64,
+ *   ReceiveCommand even when the allocation returns null (USA (GUPE8P) 0x80115AC4, 0x80115D64,
  *   0x80116028, 0x80116200, 0x801162A8); the code after the send runs either way.
  * Method, member and constant names are inferred, and so are the parameters' pointer, reference
  * and const spellings unless a comment gives the evidence. */

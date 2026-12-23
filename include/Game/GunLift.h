@@ -104,7 +104,7 @@ class GunLift : public TVehicleBase {
 
     /* The attack callback of the turret's and the gun's attack objects (name inferred): sets the
      * result (param.field_0x54) to 5, or, while bit 0 of field_0x70 is set, to 1; in that case it
-     * also passes a new DamageCommand (null when the allocation fails) to the fn_801DC980 of the
+     * also passes a new DamageCommand (null when the allocation fails) to the ReceiveCommand of the
      * character info at 0x80 when that still exists, and 0x1F5 to m_turretTarget's Play. */
     void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* The update callback of m_camera (name inferred). */
@@ -113,8 +113,8 @@ class GunLift : public TVehicleBase {
     void UpdateMatrices(float dt);
     /* Sets up m_path at position (name inferred). */
     void SetUpPath(const Vector3 *position);
-    /* Passes a new Player::StartJumpCommand (null when the allocation fails) to the fn_801DC980 of
-     * the character info at 0x80 when that still exists (name inferred). */
+    /* Passes a new Player::StartJumpCommand (null when the allocation fails) to the ReceiveCommand
+     * of the character info at 0x80 when that still exists (name inferred). */
     void SendStartJump();
 
     /* 0x09C */ int m_kind;

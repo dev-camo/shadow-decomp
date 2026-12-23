@@ -121,12 +121,14 @@ void CharaColliMove::fn_80334E24(const UnkCharaColliMoveRecord_803334A4 &record)
     } else {
         if (!m_impl->m_record.field_0x4.expired()) {
             boost::shared_ptr<CharInfo> prev = m_impl->m_record.field_0x4.lock();
-            prev->fn_801DC980(new LeaveCommand(m_impl->m_vehicle, m_impl->m_vehicle->m_position));
+            prev->ReceiveCommand(
+                new LeaveCommand(m_impl->m_vehicle, m_impl->m_vehicle->m_position));
         }
         m_impl->m_record = record;
         if (!m_impl->m_record.field_0x4.expired()) {
             boost::shared_ptr<CharInfo> next = m_impl->m_record.field_0x4.lock();
-            next->fn_801DC980(new RideCommand(m_impl->m_vehicle, &m_impl->m_vehicle->m_position));
+            next->ReceiveCommand(
+                new RideCommand(m_impl->m_vehicle, &m_impl->m_vehicle->m_position));
             fn_80333098(&m_impl->m_prevPose, &m_impl->m_record);
         }
     }

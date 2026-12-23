@@ -12,9 +12,9 @@ GadgetCharInfo::GadgetCharInfo(int arg0) : CharInfo(arg0), m_commandUnit() {
 
 GadgetCharInfo::~GadgetCharInfo() {}
 
-void GadgetCharInfo::fn_801DC980(CharCommand *command) {
+void GadgetCharInfo::ReceiveCommand(CharCommand *command) {
     if (m_commandUnit) {
-        fn_801D9C0C(m_commandUnit, command);
+        SendCommand(m_commandUnit, command);
     } else {
         delete command;
     }

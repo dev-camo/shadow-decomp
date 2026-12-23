@@ -69,11 +69,11 @@ static void fn_801213E8(boost::shared_ptr<CharInfo> hit, void *arg) {
         return;
     }
 
-    hit->fn_801DC980(new SpringCommand());
-    hit->fn_801DC980(new Player::IgnoreInputCommand(1, context->m_params->noControlTime));
-    hit->fn_801DC980(new Player::CancelBehaviorCommand(4));
-    hit->fn_801DC980(new ClrVelocityCommand(4));
-    hit->fn_801DC980(new SetPositionCommand(*context->m_position, 4));
+    hit->ReceiveCommand(new SpringCommand());
+    hit->ReceiveCommand(new Player::IgnoreInputCommand(1, context->m_params->noControlTime));
+    hit->ReceiveCommand(new Player::CancelBehaviorCommand(4));
+    hit->ReceiveCommand(new ClrVelocityCommand(4));
+    hit->ReceiveCommand(new SetPositionCommand(*context->m_position, 4));
 
     /* The angles the character is turned to: those of the forward (0, 0, -1) and up (0, 1, 0)
      * directions in the spring's frame turned a further quarter turn about its x axis (behaviour
@@ -90,7 +90,7 @@ static void fn_801213E8(boost::shared_ptr<CharInfo> hit, void *arg) {
 
     Vector3 forwardTurned = matrix * Vector3(0.0f, 0.0f, -1.0f);
 
-    hit->fn_801DC980(new SetAngleCommand(fn_8040F364(forwardTurned, upTurned), 2, 4));
+    hit->ReceiveCommand(new SetAngleCommand(fn_8040F364(forwardTurned, upTurned), 2, 4));
 
     float level = context->m_params->level;
     int index = (int)level;
@@ -117,8 +117,8 @@ static void fn_801213E8(boost::shared_ptr<CharInfo> hit, void *arg) {
     direction = launchMatrix * direction;
     direction *= speed;
 
-    hit->fn_801DC980(new SetVelocityCommand(&direction, 4));
-    hit->fn_801DC980(new Player::LaunchCommand(0, 4));
+    hit->ReceiveCommand(new SetVelocityCommand(&direction, 4));
+    hit->ReceiveCommand(new Player::LaunchCommand(0, 4));
 
     fn_80169BB0(boost::weak_ptr<CharInfo>(hit), 5);
 

@@ -407,24 +407,24 @@ void ElecSearchLight::Catch(const Vector3 *position) {
     UnkRotation3 angles;
 
     GetBeamAngles(&angles);
-    m_target->fn_801DC980(new ClrVelocityCommand(4));
-    m_target->fn_801DC980(new Player::StartExternalControlCommand(0, 2));
-    m_target->fn_801DC980(new Player::SetMotionCommand(0x26, 0.0f, 2));
-    m_target->fn_801DC980(new SetPositionCommand(*position, 4));
-    m_target->fn_801DC980(new SetAngleCommand(angles, 2, 4));
+    m_target->ReceiveCommand(new ClrVelocityCommand(4));
+    m_target->ReceiveCommand(new Player::StartExternalControlCommand(0, 2));
+    m_target->ReceiveCommand(new Player::SetMotionCommand(0x26, 0.0f, 2));
+    m_target->ReceiveCommand(new SetPositionCommand(*position, 4));
+    m_target->ReceiveCommand(new SetAngleCommand(angles, 2, 4));
     m_state = 2;
 }
 
 void ElecSearchLight::PullTarget() {
     Vector3 toLight = m_charInfo->m_position - m_target->m_position;
     Vector3 position = m_target->m_position + toLight.Normalized() * 20.0f;
-    m_target->fn_801DC980(new SetPositionCommand(position, 4));
+    m_target->ReceiveCommand(new SetPositionCommand(position, 4));
     AudioManager::Instance()->Play(0x7230, 0, this, SE_OPTION_RENEW, 0, 5);
 
     if (toLight.LengthSquared() < 2500.0f) {
-        m_target->fn_801DC980(new Player::EndExternalControlCommand(4));
-        m_target->fn_801DC980(new ClrVelocityCommand(4));
-        m_target->fn_801DC980(new Player::HomingJumpCommand(Vector3(0.0f, 1.5f, 0.0f), 4));
+        m_target->ReceiveCommand(new Player::EndExternalControlCommand(4));
+        m_target->ReceiveCommand(new ClrVelocityCommand(4));
+        m_target->ReceiveCommand(new Player::HomingJumpCommand(Vector3(0.0f, 1.5f, 0.0f), 4));
         m_state = 3;
     }
 }

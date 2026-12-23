@@ -74,17 +74,17 @@ void ControllerImpl::Update(float dt) {
     if (fn_8009F29C()) {
         switch (fn_800ABB48(&m_handle)) {
         case 1:
-            m_player->fn_801DC980(new SetLoopPathCommand(m_handle, 2));
+            m_player->ReceiveCommand(new SetLoopPathCommand(m_handle, 2));
             break;
         case 2:
         case 3:
-            m_player->fn_801DC980(new GrindCommand(m_handle, 2));
+            m_player->ReceiveCommand(new GrindCommand(m_handle, 2));
             break;
         }
     }
 
     if (!m_player->field_0xA0.Test(7) && m_player->field_0xA8.Test(0x19) && fn_8009F234()) {
-        m_player->fn_801DC980(new CancelUseWeaponCommand(2));
+        m_player->ReceiveCommand(new CancelUseWeaponCommand(2));
     }
 
     if (m_control.get() != 0) {
@@ -261,7 +261,7 @@ void ControllerImpl::fn_8009EED0() {
     }
 
     if (damaged) {
-        m_player->fn_801DC980(new DamageCommand(10.0f, 4));
+        m_player->ReceiveCommand(new DamageCommand(10.0f, 4));
     }
 }
 
@@ -284,7 +284,7 @@ void ControllerImpl::fn_8009EDB0() {
     }
 
     if (changed) {
-        m_player->fn_801DC980(new DeadCommand(4));
+        m_player->ReceiveCommand(new DeadCommand(4));
     }
 }
 

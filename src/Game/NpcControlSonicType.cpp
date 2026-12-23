@@ -136,7 +136,7 @@ void WatchJump::Update(float dt) {
         if (m_delay <= 0.0f) {
             m_delay = 0.0f;
             if (m_npc->field_0xA0.Test(1)) {
-                m_npc->fn_801DC980(new StartJumpCommand(4));
+                m_npc->ReceiveCommand(new StartJumpCommand(4));
                 m_state++;
             } else {
                 Finish();
@@ -147,7 +147,7 @@ void WatchJump::Update(float dt) {
         m_holdTime -= dt;
         if (m_holdTime <= 0.0f) {
             m_holdTime = 0.0f;
-            m_npc->fn_801DC980(new EndJumpCommand(4));
+            m_npc->ReceiveCommand(new EndJumpCommand(4));
             Finish();
         }
         if (m_npc->field_0xA8.Test(2)) {
@@ -187,7 +187,7 @@ AttackJump::AttackJump(AttackJump **ownerSlot, const boost::shared_ptr<Npc> &npc
     m_state = 0;
     if (!m_npc->field_0xA0.Test(2) || !m_homing) {
         if (m_npc->field_0xA0.Test(1)) {
-            m_npc->fn_801DC980(new StartJumpCommand(4));
+            m_npc->ReceiveCommand(new StartJumpCommand(4));
         } else {
             Finish();
         }
@@ -208,14 +208,14 @@ void AttackJump::Update(float dt) {
     if (m_timer >= 0.0f) {
         m_timer -= dt;
         if (m_timer <= 0.0f) {
-            m_npc->fn_801DC980(new EndJumpCommand(4));
+            m_npc->ReceiveCommand(new EndJumpCommand(4));
             Finish();
             return;
         }
     }
     if (fn_800B7B58(m_npc)) {
         if (m_homing) {
-            m_npc->fn_801DC980(new HomingAttackCommand(m_target, 4));
+            m_npc->ReceiveCommand(new HomingAttackCommand(m_target, 4));
         }
         Finish();
     }
@@ -517,7 +517,7 @@ void NpcSonicType::fn_8006E984(float) {
                     if (vertDist >= 20.0f) {
                         m_flags.Reset(3);
                     } else if (horizDist < 30.0f) {
-                        m_npc->fn_801DC980(new StartAttackCommand(4));
+                        m_npc->ReceiveCommand(new StartAttackCommand(4));
                         m_state = 1;
                     }
                 }
@@ -653,7 +653,7 @@ void NpcSonicType::fn_8006E4B8(float) {
     if (dir.LengthSquared() < minLen * minLen) {
         dir = dir.Normalized() * minLen;
     }
-    m_npc->fn_801DC980(new AccelerateInputCommand(dir, 4));
+    m_npc->ReceiveCommand(new AccelerateInputCommand(dir, 4));
 }
 
 void NpcSonicType::fn_8006E014(float dt) {
@@ -671,15 +671,15 @@ void NpcSonicType::fn_8006E014(float dt) {
             if (m_npc->field_0xA8.Test(2) && rec->field_0x58.Test(2)) {
                 Vector3 accel(rec->field_0x24 - target->field_0x100);
                 accel *= t;
-                m_npc->fn_801DC980(new AccelerateCommand(accel, 4));
+                m_npc->ReceiveCommand(new AccelerateCommand(accel, 4));
                 fn_80093BA0(m_npc, accel.Normalized(), 10.0f * dt);
             } else {
-                m_npc->fn_801DC980(new AccelerateInputCommand(rec->field_0x0, 4));
+                m_npc->ReceiveCommand(new AccelerateInputCommand(rec->field_0x0, 4));
             }
             if (m_npc->field_0xA8.Test(2) && !m_npc->field_0xA4.Test(0)) {
                 Vector3 pull(m_goalPos - m_npc->m_position);
                 fn_8040F990(NULL, &pull, pull, m_npc->fn_80079698());
-                m_npc->fn_801DC980(new AccelerateCommand(pull * 25.0f, 4));
+                m_npc->ReceiveCommand(new AccelerateCommand(pull * 25.0f, 4));
             }
         }
     }
@@ -701,7 +701,7 @@ void NpcSonicType::fn_8006DE7C(const boost::shared_ptr<PlayerBase> &target) {
         }
         if (m_flags.Test(0)) {
             Vector3 input(dir * 0.1f);
-            m_npc->fn_801DC980(new AccelerateInputCommand(input, 4));
+            m_npc->ReceiveCommand(new AccelerateInputCommand(input, 4));
         }
     }
 }

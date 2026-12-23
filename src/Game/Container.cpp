@@ -98,7 +98,7 @@ void ContainerNormal::Update(float dt) {
         boost::shared_ptr<CharInfo> picker(m_picker.lock());
 
         if (picker.get() != 0) {
-            picker->fn_801DC980(new ReadyCommand(boost::weak_ptr<CharInfo>(m_charInfo)));
+            picker->ReceiveCommand(new ReadyCommand(boost::weak_ptr<CharInfo>(m_charInfo)));
         }
         m_state = STATE_HELD;
         break;

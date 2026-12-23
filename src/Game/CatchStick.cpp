@@ -36,7 +36,7 @@ CHECK_SIZEOF(UnkHitContext_800F4B60, 0x10);
 
 /* The hit callback that OnCollision passes to fn_8015AE44. When there is a character info and a
  * context and the character info is a Player::PlayerBase, it passes the character info's
- * fn_801DC980 a new Player::TouchLineCommand (a request; the pointer is null when the allocation
+ * ReceiveCommand a new Player::TouchLineCommand (a request; the pointer is null when the allocation
  * fails, and it is passed all the same) with the gadget's character info and line, unless the
  * player's segment is too far from the line: the segment runs between the vectors at 0xC of
  * fn_80078CEC's results for 0 and 1, or is the first point alone when the length of their
@@ -73,7 +73,7 @@ static void fn_800F5FAC(boost::shared_ptr<CharInfo> hit, void *arg) {
                 }
             }
 
-            hit->fn_801DC980(new Player::TouchLineCommand(
+            hit->ReceiveCommand(new Player::TouchLineCommand(
                 boost::weak_ptr<CharInfo>(context->m_charInfo), context->m_line, 4));
         }
     }

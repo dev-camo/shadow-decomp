@@ -42,7 +42,7 @@ AccelerateInput::AccelerateInput(Task *parent, const boost::weak_ptr<Player::Pla
     m_name = "AccelerateInput";
     boost::shared_ptr<Player::PlayerBase> p = m_player.lock();
     if (p) {
-        p->fn_801DC980(new Player::IgnoreInputCommand(2, 1));
+        p->ReceiveCommand(new Player::IgnoreInputCommand(2, 1));
         m_stateFlags.Set(1);
     } else {
         Finish();
@@ -62,7 +62,7 @@ void AccelerateInput::Update(float dt) {
     }
 
     boost::shared_ptr<Player::PlayerBase> player = m_player.lock();
-    player->fn_801DC980(new AccelerateInputCommand(m_direction, 4));
+    player->ReceiveCommand(new AccelerateInputCommand(m_direction, 4));
 
     switch (m_step) {
     case 0:
@@ -101,7 +101,7 @@ void AccelerateInput::ReleaseIgnoreInput() {
     if (m_stateFlags.Test(1)) {
         boost::shared_ptr<Player::PlayerBase> player = m_player.lock();
         if (player) {
-            player->fn_801DC980(new Player::IgnoreInputCommand(3, 1));
+            player->ReceiveCommand(new Player::IgnoreInputCommand(3, 1));
             m_stateFlags.Reset(1);
         }
     }

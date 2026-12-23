@@ -68,7 +68,7 @@ class SetCharacterTask : public Gadget {
      * their size is 8), passes the character info, the owner's position and its rotation to
      * fn_800B8000, passes "ContactRange(m)", converted from metres, to the character's fn_80073770
      * and, when the byte at 0xB1 of lbl_8057D6A0 is non-zero, also to its fn_80073838. Last it
-     * passes the new command ShowCommand(0, 4) to the character's fn_801DC980 (null when the
+     * passes the new command ShowCommand(0, 4) to the character's ReceiveCommand (null when the
      * allocation fails; the call still happens) (name and behaviour inferred). */
     void PlaceCharacter(const boost::weak_ptr<CharInfo> &charInfo, SetAdapter *owner);
 };
@@ -143,7 +143,7 @@ void SetCharacterTask::PlaceCharacter(const boost::weak_ptr<CharInfo> &charInfo,
             npc->fn_80073838(MetersToUnits(params.contactRange));
         }
 
-        npc->fn_801DC980(new ShowCommand(0, 4));
+        npc->ReceiveCommand(new ShowCommand(0, 4));
     }
 }
 

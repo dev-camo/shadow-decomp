@@ -75,7 +75,7 @@ void fn_80293928(int index) {
             fn_800A8B74(UnkManager_80074194::Instance(), lbl_805EE588).lock();
 
         if (player.get() != 0) {
-            player->fn_801DC980(new Player::SetGravityCommand(&direction, 4));
+            player->ReceiveCommand(new Player::SetGravityCommand(&direction, 4));
         }
 
         for (int id = 1; id < 14; id++) {
@@ -84,7 +84,7 @@ void fn_80293928(int index) {
             if (!partner.expired()) {
                 boost::shared_ptr<CharInfo> info = partner.lock();
 
-                info->fn_801DC980(new Player::SetGravityCommand(&direction, 4));
+                info->ReceiveCommand(new Player::SetGravityCommand(&direction, 4));
             }
         }
     }

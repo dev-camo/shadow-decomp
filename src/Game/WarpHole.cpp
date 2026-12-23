@@ -238,8 +238,8 @@ ManagerTask::ManagerTask(Task *parent, const Vector3 &position,
         m_warpFlags.Set(0);
     }
 
-    user->fn_801DC980(new ClrVelocityCommand(4));
-    user->fn_801DC980(new Player::StartExternalControlCommand(0, 4));
+    user->ReceiveCommand(new ClrVelocityCommand(4));
+    user->ReceiveCommand(new Player::StartExternalControlCommand(0, 4));
 
     fn_80203970(&lbl_8057D6A0.field_0xA8, true);
 
@@ -319,7 +319,7 @@ void ManagerTask::Update(float dt) {
          * recovered. */
         if (object != 0 && !(object->field_0x978 | (object->field_0x40 != 0))) {
             if (user.get() != 0) {
-                user->fn_801DC980(new Player::EndExternalControlCommand(4));
+                user->ReceiveCommand(new Player::EndExternalControlCommand(4));
             }
 
             UnkManagerSingleton_80044254::Instance()->FadeIn(0.0f, TRUE);

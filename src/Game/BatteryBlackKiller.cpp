@@ -362,7 +362,7 @@ void BatteryBlackKiller::SendStartJump() {
 
         Vector3 direction = matrix.TransformDirection(Vector3(0.0f, 1.0f, 1.0f)).Normalized();
 
-        character->fn_801DC980(new Player::StartJumpCommand(direction, 4));
+        character->ReceiveCommand(new Player::StartJumpCommand(direction, 4));
     }
 }
 

@@ -31,6 +31,6 @@ void CharCommand::operator delete(void *command, size_t) {
     fn_80049B34(command);
 }
 
-extern "C" void fn_801D9C0C(boost::shared_ptr<CharCommandUnit> unit, CharCommand *command) {
+void SendCommand(boost::shared_ptr<CharCommandUnit> unit, CharCommand *command) {
     ManagerSingleton::Instance()->SendCommand(command, unit, 4, 0xFE);
 }

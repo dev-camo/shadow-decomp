@@ -35,7 +35,7 @@ float EnemyCharInfo::fn_8019FFE0() {
     return *field_0x60;
 }
 
-void EnemyCharInfo::fn_801DC980(CharCommand *command) {
+void EnemyCharInfo::ReceiveCommand(CharCommand *command) {
     if (command == NULL) {
         return;
     }
@@ -46,7 +46,7 @@ void EnemyCharInfo::fn_801DC980(CharCommand *command) {
             delete command;
             break;
         default:
-            fn_801D9C0C(field_0x64, command);
+            SendCommand(field_0x64, command);
             break;
         }
     } else {

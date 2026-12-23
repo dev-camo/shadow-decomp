@@ -18,7 +18,7 @@ class InternalOption : public PlayerObject {
   public:
     InternalOption(const boost::shared_ptr<PlayerBase> &player, int arg1);
     virtual ~InternalOption();
-    virtual void fn_801DC980(CharCommand *command);
+    virtual void ReceiveCommand(CharCommand *command);
     virtual void fn_801DC97C(CharCommand *command);
     virtual bool fn_80078B2C() {
         return true;
@@ -48,7 +48,7 @@ class ExternalOption : public PlayerObject {
   public:
     ExternalOption(const boost::shared_ptr<PlayerBase> &player, int arg1);
     virtual ~ExternalOption();
-    virtual void fn_801DC980(CharCommand *command);
+    virtual void ReceiveCommand(CharCommand *command);
     virtual void fn_801DC97C(CharCommand *command);
     virtual bool fn_80078B2C() {
         return false;
@@ -79,8 +79,8 @@ InternalOption::InternalOption(const boost::shared_ptr<PlayerBase> &player, int 
 
 InternalOption::~InternalOption() {}
 
-void InternalOption::fn_801DC980(CharCommand *command) {
-    m_player->fn_801DC980(command);
+void InternalOption::ReceiveCommand(CharCommand *command) {
+    m_player->ReceiveCommand(command);
 }
 
 /* When the player has an object at 0x22C, a command of type 0x1C goes to fn_800A78FC first, and a
@@ -106,8 +106,8 @@ ExternalOption::ExternalOption(const boost::shared_ptr<PlayerBase> &player, int 
 
 ExternalOption::~ExternalOption() {}
 
-void ExternalOption::fn_801DC980(CharCommand *command) {
-    m_player->fn_801DC980(command);
+void ExternalOption::ReceiveCommand(CharCommand *command) {
+    m_player->ReceiveCommand(command);
 }
 
 /* As InternalOption's, up to the last call. */

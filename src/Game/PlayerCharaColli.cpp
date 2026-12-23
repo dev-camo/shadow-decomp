@@ -913,7 +913,7 @@ void PlayerCharaColliImpl::fn_80095C24(
         return;
     }
     if (param.m_damage > 0.0f) {
-        m_player->fn_801DC980(new DamageCommand(10.0f, param.field_0x34, 4));
+        m_player->ReceiveCommand(new DamageCommand(10.0f, param.field_0x34, 4));
     }
     param.field_0x54 = 1;
 }

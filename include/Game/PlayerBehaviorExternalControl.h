@@ -49,7 +49,7 @@ class ExternalControl : public Behavior {
      * and m_controlFlags, clears m_flags, sets player flag 0x29 and clears flag 2, sets
      * field_0xA0 bit 1 when (m_controlFlags & 0x1) != 0, and when (m_controlFlags & 0x2) != 0 and
      * !m_controller.expired() locks m_controller and sends a new RideCommand(m_player->field_0x260,
-     * &m_player->m_position) via fn_801DC980(). m_player must be non-null (unchecked); when the
+     * &m_player->m_position) via ReceiveCommand(). m_player must be non-null (unchecked); when the
      * RideCommand path observes !m_controller.expired(), the controller must remain live until the
      * subsequent lock() succeeds (unchecked; the resulting shared_ptr keeps it live across
      * dispatch). */
@@ -57,7 +57,7 @@ class ExternalControl : public Behavior {
     /* Requires fn_802EB4B8() to have initialized m_controlFlags before calling. Exits
      * ExternalControl: clears player flag 0x29, resets field_0xA0 bit 1, and when
      * (m_controlFlags & 0x2) != 0 and !m_controller.expired() locks m_controller and sends a new
-     * LeaveCommand(m_player->field_0x260, m_player->m_position) via fn_801DC980(). m_player must
+     * LeaveCommand(m_player->field_0x260, m_player->m_position) via ReceiveCommand(). m_player must
      * be non-null (unchecked); when the LeaveCommand path observes !m_controller.expired(), the
      * controller must remain live until the subsequent lock() succeeds (unchecked; the resulting
      * shared_ptr keeps it live across dispatch). */
