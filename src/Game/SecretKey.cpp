@@ -28,6 +28,20 @@ enum {
 /* The key list (name inferred; see fn_8011BDA4 to fn_8011BED0 in the header). */
 static s32 s_keys[KEY_COUNT];
 
+/* Whether id is in the key list. An inline function (name inferred) that UpdateBody expands: it
+ * sets 1 at the match and 0 when the loop ends and then tests that value (USA (GUPE8P) 0x8011C250,
+ * 0x8011C260 and 0x8011C264), where a flag in UpdateBody would be cleared before the loop. The
+ * North American Xbox release has it as a function at 0x1B2AF0. */
+static inline bool HasKey(s32 id) {
+    for (int i = 0; i < KEY_COUNT; i++) {
+        if (id == s_keys[i]) {
+            return true;
+        }
+    }
+
+    return false;
+}
+
 namespace SecretKey {
 
 const char *SecretKey::s_name = "SecretKey";
@@ -68,29 +82,19 @@ void SecretKey::UpdateBody(float dt) {
     }
 
     switch (m_state) {
-    case 0: {
-        bool found = false;
-
-        for (int i = 0; i < KEY_COUNT; i++) {
-            if (m_keyId == s_keys[i]) {
-                found = true;
-                break;
-            }
-        }
-
-        if (found) {
+    case STATE_RESET:
+        if (HasKey(m_keyId)) {
             Finish();
         } else {
-            m_state = 1;
+            m_state = STATE_WAITING;
         }
         break;
-    }
-    case 2:
+    case STATE_TAKEN:
         fn_8011BED0(m_keyId);
         fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0xE017, 0, 0);
         Finish();
         break;
-    case 3:
+    case STATE_VACUUMED:
         Finish();
         break;
     }
@@ -112,7 +116,7 @@ void SecretKey::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
     fn_800C9F14(owner, &m_charInfo->m_position);
     fn_800C9ED4(owner, &m_charInfo->m_rotation);
     fn_800C9E50(owner, &m_keyId);
-    m_state = 0;
+    m_state = STATE_RESET;
 }
 
 void SecretKey::UpdateModelMatrix() {
@@ -142,7 +146,7 @@ void SecretKey::UpdateModelMatrix() {
 
 void SecretKey::OnCollision(ColliDetectArgs &args) {
     if (fn_8015AC84(args)) {
-        m_state = 2;
+        m_state = STATE_TAKEN;
     }
 }
 
@@ -169,6 +173,43 @@ void SecretKey::SecretKey::Create(UnkGadgetOwner_800C9CD0 *owner) {
 
     new SecretKey(parent, owner);
 }
+
+namespace SecretKey {
+
+VacuumSecretKey::VacuumSecretKey(VacuumCommand *command, boost::shared_ptr<GadgetModelInfo> model,
+                                 s32 keyId)
+    : VacuumObject(fn_80237EDC(command), command), m_keyId(keyId) {
+    m_model = model;
+}
+
+void VacuumSecretKey::Update(float dt) {
+    VacuumObject::Update(dt);
+
+    if (m_model.get() != 0) {
+        Vector3 position = fn_802382B0();
+        UnkRotation3 rotation = fn_80238248();
+        Matrix34 matrix;
+
+        matrix = lbl_805E0720;
+        matrix.Translate(position);
+        matrix.RotateY(rotation.y);
+        matrix.RotateX(rotation.x);
+        matrix.RotateZ(rotation.z);
+        m_model->fn_801633DC(&matrix);
+        m_model->fn_80162FB0(dt);
+    }
+}
+
+void VacuumSecretKey::fn_80238180() {
+    fn_8011BED0(m_keyId);
+
+    /* Not used, but the prototype computes it (0x8011AF20). */
+    Vector3 position = fn_802382B0();
+
+    fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0xE017, 0, 0);
+}
+
+} // namespace SecretKey
 
 extern "C" bool fn_8011BED0(s32 id) {
     for (int i = 0; i < KEY_COUNT; i++) {
@@ -230,3 +271,9 @@ extern "C" bool fn_8011BDA4(void) {
 GadgetTypeInfo lbl_805271CC = {
     "SECRETKEY", fn_8011BF8C, fn_8011BF88, SecretKey::SecretKey::Create, 0, 0, 0x1D, 1, 0, 10, 0,
 };
+
+namespace SecretKey {
+
+VacuumSecretKey::~VacuumSecretKey() {}
+
+} // namespace SecretKey
