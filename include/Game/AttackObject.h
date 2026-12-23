@@ -146,7 +146,7 @@ CHECK_SIZEOF(AttackObject, 0x80);
 
 /* The 0x18-byte block that FlyingObject's constructor copies to 0x8C (name inferred). The
  * constructor (0x80190E50, in BkWingLarge's file) copies six words, and
- * BkWingLargeAirCutter's factory passes the constant block at 0x80532428. */
+ * BkWingLargeAirCutter's factory passes the block at 0x80532428. */
 struct FlyingObjectParams {
     /* 0x00 */ float field_0x0; /* returned by fn_80190F8C */
     /* 0x04 */ u8 field_0x4[0xC - 0x4];

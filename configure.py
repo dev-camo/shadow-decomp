@@ -1690,11 +1690,7 @@ config.libs = [
             # (member function pointers, "BkLarva") ahead of the generator's.
             Object(NonMatching, "Game/BkLarva.cpp", cflags=cflags_game_noauto),
             Object(NonMatching, "Game/BkSoldier.cpp", cflags=cflags_game_cpp),
-            # One function differs: the static initialiser (USA (GUPE8P) 0x80191030) addresses its
-            # statics 0x24 bytes further into .bss, because the original's .bss holds three more
-            # 12-byte records of function-local statics ahead of them (18 against this build's 15).
-            # 14 of the adjustment thunks are in another order.
-            Object(NonMatching, "Game/BkWingLarge.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/BkWingLarge.cpp", cflags=cflags_game_cpp),
             # Matches once the definitions that the linker discards are set aside: weak function
             # copies (among them the destructors of EnemyFlyerCommon, TEnemyCommonBase,
             # EnemyRefBase, FlyerCommonAI and BkWingSmallAI, UnkFlyerSetData_801907A8's constructor
