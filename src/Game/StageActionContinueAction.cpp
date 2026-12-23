@@ -107,8 +107,8 @@ void ContinueAction::fn_8017458C() {
             CLIGHT::Instance()->ClearNumPlayer();
             const UnkRecord_80176C3C *record =
                 UnkObject_800B74B4::Instance()->FindRecord(lbl_8057D6A0.field_0xA8.field_0x0);
-            if (record != 0 && record->field_0x10 != 0) {
-                record->field_0x10();
+            if (record != 0 && record->m_resume != 0) {
+                record->m_resume();
             }
             lbl_8057D6A0.field_0xC.field_0x24 = 1.0f;
             lbl_8057D6A0.field_0xC.field_0x18 = 1.0f;

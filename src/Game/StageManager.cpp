@@ -252,8 +252,8 @@ bool StageManager::stageInitialize() {
 
     const UnkRecord_80176C3C *record =
         UnkObject_800B74B4::Instance()->FindRecord(lbl_8057D6A0.field_0xA8.GetStageId());
-    if (record != 0 && record->field_0xC != 0) {
-        record->field_0xC();
+    if (record != 0 && record->m_initialize != 0) {
+        record->m_initialize();
     }
     fn_80344420();
     field_0x18 = boost::shared_ptr<TFogSet>(
@@ -293,8 +293,8 @@ bool StageManager::stageFinalize() {
     const UnkRecord_80176C3C *record =
         UnkObject_800B74B4::Instance()->FindRecord(lbl_8057D6A0.field_0xA8.GetStageId());
 
-    if (record != 0 && record->field_0x18 != 0) {
-        record->field_0x18();
+    if (record != 0 && record->m_finish != 0) {
+        record->m_finish();
     }
     fn_803443CC();
     fn_80177FA4(Singleton<UnkManager_80117578, CreateStatic<UnkManager_80117578> >::Instance());

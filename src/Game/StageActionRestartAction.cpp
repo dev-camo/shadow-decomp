@@ -100,8 +100,8 @@ void RestartAction::fn_8017458C() {
             fn_800A8DFC(UnkManager_80074194::Instance());
             const UnkRecord_80176C3C *record =
                 UnkObject_800B74B4::Instance()->FindRecord(lbl_8057D6A0.field_0xA8.field_0x0);
-            if (record != 0 && record->field_0x14 != 0) {
-                record->field_0x14();
+            if (record != 0 && record->m_startOver != 0) {
+                record->m_startOver();
             }
             lbl_8057D6A0.field_0xC.ResetTimeScales();
             fn_80336FE4(&lbl_8057D6A0.field_0x88);
