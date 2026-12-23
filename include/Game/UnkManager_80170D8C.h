@@ -77,9 +77,9 @@ class UnkManager_80170D8C {
      * through this stands above the register save (0x80173CE0), where this compiler puts it only
      * with a const this. */
     bool fn_80173CD4(int sceneNumber, float current, float previous) const;
-    /* Shows hint message id when the hint manager accepts messages; returns 0. const as in
-     * fn_80173CD4, which calls it. */
-    int fn_80173C70(int id) const;
+    /* Shows hint message id when the hint manager accepts messages; returns false. const as in
+     * fn_80173CD4, which calls it. The North American Xbox release returns a byte (0x229610). */
+    bool fn_80173C70(int id) const;
 
     /* 0x00 */ u8 field_0x0[0x4];
     /* 0x04 */ State m_state;
