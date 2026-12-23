@@ -22,52 +22,18 @@ static s32 s_moviePositions[5][2] = {
     {0x20, 0x80}, {0x20, 0x80}, {0x150, 0x80}, {0x150, 0x80}, {0x20, 0x80},
 };
 
-/* Route 4 plays movie 6 first, then movies 0 to 7 in order (7 repeating) each time the page
- * layout changes. The other routes share the pages between the movies the player has seen (see
- * fn_80342E90). Requires roll->data with at least one page. Starts the first movie without
- * checking the result. A failed first start is not retried: fn_80343568 starts a movie only once
- * the roll passes the current movie's last page, and then starts the next one. */
+/* Requires roll->data with at least one page. Starts the first movie without checking the result.
+ * A failed first start is not retried: fn_80343568 starts a movie only once the roll passes the
+ * current movie's last page, and then starts the next one. */
 UnkStaffRollMovies_803437D8::UnkStaffRollMovies_803437D8(const UnkStaffRollState_80342244 *roll) {
-    u32 i;
-    u32 next;
-    UnkStaffRollMovie_80342E90 *movie;
-    const UnkStaffRollPage_80341CD4 *page;
-    const UnkStaffRollData_80341CD4 *data;
-
     m_volume = -1.0f;
-    next = 0;
     m_head = NULL;
     m_current = NULL;
     m_alpha = 1.0f;
     if (roll->route != 4) {
         fn_80342E90(roll);
     } else {
-        data = roll->data;
-        page = data->pages;
-        movie = new UnkStaffRollMovie_80342E90;
-        movie->movie = 6;
-        movie->firstPage = 0;
-        movie->lastPage = 1000;
-        movie->next = NULL;
-        m_current = movie;
-        m_head = movie;
-        s32 layout = page->layout;
-        page++;
-        for (i = 1; i < data->pageCount; i++, page++) {
-            if (page->layout != layout) {
-                movie->lastPage = i - 1;
-                movie->next = new UnkStaffRollMovie_80342E90;
-                movie = movie->next;
-                movie->movie = next;
-                movie->firstPage = i;
-                movie->lastPage = 1000;
-                movie->next = NULL;
-                layout = page->layout;
-                if (next < 7) {
-                    next++;
-                }
-            }
-        }
+        BuildRoute4List(roll);
     }
     fn_80036E78(s_movieFiles[m_current->movie], 0, NULL, NULL);
     m_volume = fn_80036464(0.0f);
@@ -310,4 +276,43 @@ void UnkStaffRollMovies_803437D8::fn_80342E90(const UnkStaffRollState_80342244 *
         movie = movie->next;
         movie->firstPage = page + 1;
     } while (movie->next != NULL);
+}
+
+/* Route 4 plays movie 6 first, then movies 0 to 7 in order (7 repeating) each time the page
+ * layout changes. The function has no copy in the GameCube releases, whose constructor expands it;
+ * the PS2 release (SLUS-21261) has it at 0x64E470. */
+void UnkStaffRollMovies_803437D8::BuildRoute4List(const UnkStaffRollState_80342244 *roll) {
+    const UnkStaffRollData_80341CD4 *data = roll->data;
+    const UnkStaffRollPage_80341CD4 *page = data->pages;
+    /* Matching workaround: movie is declared before next and assigned after it. When it is declared
+     * with its value behind next, the two exchange r26 and r27 in the constructor (15 of 76 words
+     * differ, the first at USA (GUPE8P) 0x803437F0); with next declared behind it, 62 words differ.
+     * Revisit if a plain form gives these registers. */
+    UnkStaffRollMovie_80342E90 *movie;
+    u32 next = 0;
+
+    movie = new UnkStaffRollMovie_80342E90;
+    movie->movie = 6;
+    movie->firstPage = 0;
+    movie->lastPage = 1000;
+    movie->next = NULL;
+    m_current = movie;
+    m_head = movie;
+    s32 layout = page->layout;
+    page++;
+    for (u32 i = 1; i < data->pageCount; i++, page++) {
+        if (page->layout != layout) {
+            movie->lastPage = i - 1;
+            movie->next = new UnkStaffRollMovie_80342E90;
+            movie = movie->next;
+            movie->movie = next;
+            movie->firstPage = i;
+            movie->lastPage = 1000;
+            movie->next = NULL;
+            layout = page->layout;
+            if (next < 7) {
+                next++;
+            }
+        }
+    }
 }
