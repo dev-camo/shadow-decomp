@@ -758,11 +758,8 @@ int BkChaos::fn_80191A58() {
     return 0x61;
 }
 
-/* Passes the attacker on once per chibi (ChibiNum times).
- *
- * Not matching: the original copies this (mr r29,r3) before loading the attacker's pointer;
- * ours loads the pointer first. */
-void BkChaos::fn_801A85B4(const boost::shared_ptr<CharInfo> &attacker) {
+/* Passes the attacker on once per chibi (ChibiNum times). */
+void BkChaos::fn_801A85B4(boost::shared_ptr<CharInfo> &attacker) {
     if (attacker) {
         for (int i = 0; i < m_setData.chibiNum; i++) {
             EnemyStatusCommon::fn_801A85B4(attacker);

@@ -116,7 +116,7 @@ class EnemyStatFunc {
     virtual void fn_8017B7FC(bool) {}                                // 0x8C; boolean choice
     virtual void fn_801A7F64(bool) {}                                // 0x90; boolean choice
     virtual void fn_801A8608(int) {}                                 // 0x94
-    virtual void fn_801A85B4(const boost::shared_ptr<CharInfo> &) {} // 0x98
+    virtual void fn_801A85B4(boost::shared_ptr<CharInfo> &) {}       // 0x98
     virtual void fn_801A8504(const boost::shared_ptr<CharInfo> &) {} // 0x9C
     virtual void fn_801A84DC() {}                                    // 0xA0
     virtual void fn_801A84D8() {}                                    // 0xA4

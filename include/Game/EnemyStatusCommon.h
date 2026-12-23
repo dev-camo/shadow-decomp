@@ -138,7 +138,10 @@ class EnemyMotionSequenceModule : public MotionSequenceModule, public EnemyRefer
 
     /* Loads the motion data and the initial group index from the enemy's parameter interface
      * (slots 0x44 and 0x48) and selects that group through slot 0x10 (behaviour from its body).
-     * Defined in Game/EnemyStatusCommon.cpp after its only caller (0x801A9214, USA). */
+     * Inline: the PS2 release (SLUS-21261) has it expanded in its only caller,
+     * EnemyStatusCommon::fn_801A9138 (0x3C4930), with calls to the two setters. It is defined in
+     * Game/EnemyStatusCommon.cpp, where Enemy is complete; its copy (0x801A9214, USA) stands behind
+     * that caller. */
     void fn_801A9214();
 
     /* 0x40 */ bool field_0x40;
@@ -273,7 +276,10 @@ class EnemyStatusCommon : public virtual EnemyReferer, public EnemyStatFunc {
     }
     virtual void fn_801A7F64(bool);
     virtual void fn_801A8608(int);
-    virtual void fn_801A85B4(const boost::shared_ptr<CharInfo> &);
+    // The reference is not to const: here and in BkChaos's override the original reads the pointer
+    // behind the register saves (USA (GUPE8P) 0x801A85C8, 0x802AFAE8), and the compiler moves a
+    // read of a const object in front of them.
+    virtual void fn_801A85B4(boost::shared_ptr<CharInfo> &);
     virtual void fn_801A8504(const boost::shared_ptr<CharInfo> &);
     virtual void fn_801A84DC();
     virtual void fn_801A84D8();
@@ -303,8 +309,12 @@ class EnemyStatusCommon : public virtual EnemyReferer, public EnemyStatFunc {
     }
     virtual void fn_801A8258(EnemyColliDetectArgs &);
 
-    /* Passes both flags to field_0x8.fn_801A9844. */
-    void fn_801A89CC(bool arg0, bool arg1);
+    /* Passes both flags to field_0x8.fn_801A9844. Inline: its copy (0x801A89CC, USA) stands behind
+     * fn_801A86A8 among the copies of the inline functions that fn_801A86A8 uses, and the PS2
+     * release (SLUS-21261) has no function for it. */
+    void fn_801A89CC(bool arg0, bool arg1) {
+        field_0x8.fn_801A9844(arg0, arg1);
+    }
 
     /* 0x08 */ EnemyCharaColliModule field_0x8;
     /* 0x20 */ EnemyMotionSequenceModule m_motionSequence; /* name from its type */

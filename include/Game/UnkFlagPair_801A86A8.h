@@ -4,7 +4,7 @@
 #include "layout_check.h"
 
 /* A flag and its value before the last update (placeholder name after fn_801A86A8, USA
- * (GUPE8P), which updates EnemyStatusCommon's five pairs each frame). Set and Reset (name
+ * (GUPE8P), which updates four of EnemyStatusCommon's five pairs each frame). Set and Reset (name
  * inferred; stores the value in both flags) take the new value by reference: the original loads
  * constant arguments from .sdata bytes (0x805E81D0 in Game/fn_801A54E8.cpp and
  * 0x805E8278-0x805E827B in Game/EnemyStatusCommon.cpp, USA) instead of forming them in registers,

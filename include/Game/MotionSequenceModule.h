@@ -47,6 +47,15 @@ class MotionSequenceModule {
      * true; a zero count is not rejected. Otherwise returns false. Either way it restarts the
      * entry state (no current motion, entry index 0) (behaviour inferred). */
     bool fn_800C961C(const UnkEnemyParaGroup_800C961C *group);
+    /* Set m_data and field_0x24 (names inferred). The PS2 release (SLUS-21261) has them as
+     * functions of their own (0x3C4A40 and 0x3C4A30), which EnemyMotionSequenceModule::fn_801A9214
+     * calls. */
+    void SetData(const UnkEnemyParaData_8017B8E4 *data) {
+        m_data = data;
+    }
+    void SetField0x24(s32 value) {
+        field_0x24 = value;
+    }
     /* When the table is not null and index is below its group count (a signed compare; a negative
      * index is not rejected), records index in m_groupIndex, passes the table's group index to
      * fn_800C961C and returns its result; otherwise returns false and changes nothing (behaviour
