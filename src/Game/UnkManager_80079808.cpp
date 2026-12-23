@@ -5,8 +5,6 @@
 #include "Game/SharedConstants.h"
 #include "Game/UnkGlobal_8057D6A0.h"
 
-UnkCheckpoints_80178D9C::UnkCheckpoints_80178D9C() {}
-
 UnkManager_80079808::UnkManager_80079808() {
     fn_80178C54(this, true);
 }
@@ -18,7 +16,7 @@ void fn_80178C54(UnkManager_80079808 *manager, bool resetCounts) {
     fn_8016F1C8(&manager->field_0x70C, lbl_805F4BF0);
     fn_80335808(&manager->field_0x724);
     for (int i = 0; i < 2; i++) {
-        UnkEntry_80178B5C *entry = manager->GetEntry(i);
+        UnkEntry_80178B5C *entry = fn_80178B5C(manager, i);
 
         fn_8016EF10(entry);
         fn_8016EF74(&entry->field_0x1C, 0);
@@ -48,7 +46,7 @@ void fn_80178B80(UnkManager_80079808 *manager) {
         fn_8016EF8C(&manager->field_0x728[0].field_0x20, -1);
     }
     for (int i = 0; i < 2; i++) {
-        UnkEntry_80178B5C *entry = manager->GetEntry(i);
+        UnkEntry_80178B5C *entry = fn_80178B5C(manager, i);
 
         fn_8016EF10(entry);
         fn_8016EF74(&entry->field_0x1C, 0);
@@ -59,7 +57,10 @@ void fn_80178B80(UnkManager_80079808 *manager) {
 }
 
 UnkEntry_80178B5C *fn_80178B5C(UnkManager_80079808 *manager, int index) {
-    return manager->GetEntry(index);
+    if (index >= 0) {
+        return &manager->field_0x728[index];
+    }
+    return 0;
 }
 
 void fn_80178B20(UnkEntry_80178B5C *entry, s32 delta) {
