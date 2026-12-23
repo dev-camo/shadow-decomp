@@ -1,12 +1,10 @@
 #ifndef GAME_ELECPANEL_H
 #define GAME_ELECPANEL_H
 
-#include <map>
 #include <set>
 #include <dolphin/types.h>
 #include "Game/Gadget.h"
 #include "Game/SetAdapterState.h"
-#include "Game/Task.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
@@ -14,10 +12,10 @@
 
 class CharInfo;
 class ColliDetectArgs;
-class ElecPanelManagerTask;
 class GadgetCharCollision;
 class GadgetCharInfo;
 class GadgetModelInfo;
+class Task;
 class UnkGadgetOwner_800C9CD0;
 namespace SonicteamUSA {
 namespace System {
@@ -92,7 +90,7 @@ class ElecPanel : public Gadget {
     /* 0x60 */ s32 m_moveState;
     /* 0x64 */ Vector3 m_velocity;
     /* 0x70 */ Vector3 m_acceleration; /* the move vector's direction times m_params.accel */
-    /* 0x7C */ f32 m_moveDistance;     /* the move vector's length */
+    /* 0x7C */ f32 m_moveDistance;     /* the move vector's length, squared */
     /* 0x80 */ u8 m_tag;               /* copied from the owner */
     /* The panel's current colour; the manager compares it between the panels of a group. */
     /* 0x84 */ s32 m_colour;
@@ -102,51 +100,5 @@ class ElecPanel : public Gadget {
     /* 0x94 */ std::set<boost::weak_ptr<CharInfo> > field_0x94;
 };
 CHECK_SIZEOF(ElecPanel, 0xA0);
-
-/* The constructor (0x8025BEEC) constructs the three containers and clears the word at 0x2C. The
- * third container is 0xC bytes (the word at 0x2C follows it), so it is a set, not a map. */
-class UnkObject_8025BEEC {
-  public:
-    UnkObject_8025BEEC();
-
-    /* For each group in field_0x20: when every registered panel of the group has the same colour,
-     * sets the group's com id state to 1 and plays sound 0x7236. Then clears field_0x20
-     * (behaviour from the body). */
-    void fn_8025B4DC();
-    /* Registers every gadget owner of type 0x7D2 (ELEC_PANEL) of com ids 1 to 255 in field_0x0
-     * under its com id (behaviour from the body). */
-    void fn_8025BE54();
-    /* Registers panel in field_0x10 under its owner (behaviour from the body). */
-    void fn_8025BDE0(ElecPanel *panel);
-    /* Removes panel from field_0x10 (behaviour from the body). */
-    void fn_8025BD5C(ElecPanel *panel);
-    /* Removes owner from field_0x0 (behaviour from the body). */
-    void fn_8025BB94(UnkGadgetOwner_800C9CD0 *owner);
-    /* Adds group to field_0x20, the groups to check on the next update (behaviour from the body). */
-    void fn_8025BAA8(u8 group);
-
-    /* Empties the three containers (name inferred). */
-    void Clear() {
-        field_0x0.clear();
-        field_0x10.clear();
-        field_0x20.clear();
-    }
-
-    /* 0x00 */ std::multimap<u8, UnkGadgetOwner_800C9CD0 *> field_0x0;
-    /* 0x10 */ std::map<UnkGadgetOwner_800C9CD0 *, ElecPanel *> field_0x10;
-    /* 0x20 */ std::set<int> field_0x20;
-    /* 0x2C */ ElecPanelManagerTask *field_0x2C;
-};
-CHECK_SIZEOF(UnkObject_8025BEEC, 0x30);
-
-/* ElecPanelManagerTask (class name from its task name): checks the panel groups every update.
- * The data's field_0x2C points to it while it exists. */
-class ElecPanelManagerTask : public Task {
-  public:
-    ElecPanelManagerTask(Task *parent);
-    virtual ~ElecPanelManagerTask();
-    virtual void Update(float dt);
-};
-CHECK_SIZEOF(ElecPanelManagerTask, 0x28);
 
 #endif

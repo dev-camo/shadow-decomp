@@ -167,10 +167,10 @@ void Vine::UpdateBody(float dt) {
         UpdateDamage(dt);
         break;
     case STATE_8:
-        /* Matching workaround: an empty arm for state 8, whose body is unknown (nothing in this file
-         * enters state 8). The original tests the state against 8 and its jump table has an entry
-         * for 8; without this arm the bound becomes 7, one word of UpdateBody differs and the table
-         * loses that entry. Revisit when what state 8 does is found. */
+        /* Matching workaround: an empty arm for state 8, whose body is unknown (nothing in this
+         * file enters state 8). The original tests the state against 8 and its jump table has an
+         * entry for 8; without this arm the bound becomes 7, one word of UpdateBody differs and the
+         * table loses that entry. Revisit when what state 8 does is found. */
         break;
     }
 
@@ -351,7 +351,8 @@ void Vine::UpdateStart(float dt) {
     }
 }
 
-/* STATE_WAIT: plays the vine's group 0 and attacks once there has been a target for "attack sec". */
+/* STATE_WAIT: plays the vine's group 0 and attacks once a target has been there for
+ * "attack sec". */
 void Vine::UpdateWait(float dt) {
     switch (m_step) {
     case 0:

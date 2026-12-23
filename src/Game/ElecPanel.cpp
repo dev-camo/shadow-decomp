@@ -1,121 +1,44 @@
+/* The ELEC_PANEL gadget (class described in Game/ElecPanel.h). File name inferred from the class.
+ * Definitions are in reverse address order (deferred inlining emits functions last-defined first).
+ *
+ * The attack and collision callbacks are boost::function objects built with
+ * boost::bind(&ElecPanel::method, this, _1); their managers, invokers and copy functions come from
+ * the boost headers. */
+/* The RTTI data of TNumEdit.h comes before that of CharaColliBaseCharInfo.h at the start of the
+ * unit's .data, .sdata and .rodata, so TNumEdit.h is included before CharaColliBaseCharInfo.h.
+ * Matching workaround: the headers' stand-in inline functions (see TNumEdit.h) emit that RTTI
+ * data; revisit when the original inline functions or their real callers are recovered. */
+#include "Game/TNumEdit.h"
+#include "Game/CharaColliBaseCharInfo.h"
 #include "Game/ElecPanel.h"
-#include "Game/DebugDisp.h"
-#include "Game/CharaColliAttack.h"
 #include "Game/CharInfo.h"
+#include "Game/CharaColliAttack.h"
+#include "Game/DebugDisp.h"
+#include "Game/ElecPanelManagerTask.h"
 #include "Game/GadgetCharCollision.h"
 #include "Game/GadgetCharInfo.h"
 #include "Game/GadgetModelInfo.h"
+#include "Game/GadgetTypeInfo.h"
 #include "Game/PlayerBase.h"
-#include "Game/VehicleCharaColliMove.h"
+#include "Game/Singleton.h"
+#include "Game/UnkGadgetOwner_800C9CD0.h"
+#include "Game/UnkManager_80074194.h"
+#include "Game/UnkManager_800CB69C.h"
 #include "Game/UnkModelAtomicState.h"
+#include "Game/UnkParamCursor_800CBC20.h"
+#include "Game/UnkSoundManager_80053164.h"
+#include "Game/UnkTaskManager_8001C4F8.h"
 #include "Game/UnkWorld_80021B08.h"
+#include "Game/VehicleCharaColliMove.h"
+#include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
-#include "Game/Singleton.h"
-#include "Game/UnkGadgetOwner_800C9CD0.h"
-#include "Game/UnkParamCursor_800CBC20.h"
-#include "Game/fn_8006_resource_list.h"
-#include "Game/UnkManager_80074194.h"
-#include "Game/UnkManager_800CB69C.h"
-#include "Game/UnkOwnerManager_800C9B84.h"
-#include "Game/UnkSoundManager_80053164.h"
-#include "Game/UnkTaskManager_8001C4F8.h"
 
-using Sonicteam::System::CreateStatic;
-using Sonicteam::System::Singleton;
 using Sonicteam::System::Geometry::Line;
 using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
 using SonicteamUSA::System::CharaColli::CharaColliBase;
-
-typedef Singleton<UnkObject_8025BEEC, CreateStatic<UnkObject_8025BEEC> > ElecPanelDataSingleton;
-
-static const char *s_colourLabels[4] = {"Color : Red", "Color : Yellow", "Color : Green",
-                                        "Color : Blue"};
-static const char *s_typeLabels[2] = {"Type : switch", "Type : move"};
-
-/* The descriptor's label callback: names the values of the colour (entry 0) and type (entry 1)
- * parameters. */
-static const char *fn_802593B0(UnkParamCursor_800CBC20 *cursor) {
-    if (cursor->m_index == 0) {
-        return s_colourLabels[cursor->m_value];
-    } else if (cursor->m_index == 1) {
-        return s_typeLabels[cursor->m_value];
-    }
-    return 0;
-}
-
-/* The descriptor's create callback. */
-static void fn_802593F8(UnkGadgetOwner_800C9CD0 *owner) {
-    new ElecPanel(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), owner);
-}
-
-/* The descriptor's release callback: deletes the manager task and empties the panel data. */
-static void fn_8025944C(void) {
-    ElecPanelManagerTask *manager = ElecPanelDataSingleton::Instance()->field_0x2C;
-    delete manager;
-    ElecPanelDataSingleton::Instance()->Clear();
-}
-
-/* The descriptor's load callback: loads the model file and creates the manager task once. */
-static void fn_80259494(void) {
-    fn_8006B474("PANEL.BIN", 1);
-    ElecPanelDataSingleton::Instance()->fn_8025BE54();
-    if (ElecPanelDataSingleton::Instance()->field_0x2C == 0) {
-        ElecPanelDataSingleton::Instance()->field_0x2C =
-            new ElecPanelManagerTask(UnkTaskManager_8001C4F8::Instance()->GetLayer(15));
-    }
-}
-
-void ElecPanelManagerTask::Update(float dt) {
-    ElecPanelDataSingleton::Instance()->fn_8025B4DC();
-}
-
-ElecPanelManagerTask::~ElecPanelManagerTask() {
-    ElecPanelDataSingleton::Instance()->field_0x2C = 0;
-}
-
-ElecPanelManagerTask::ElecPanelManagerTask(Task *parent) : Task(parent) {}
-
-void UnkObject_8025BEEC::fn_8025B4DC() {
-    std::set<int>::iterator group;
-    for (group = field_0x20.begin(); group != field_0x20.end(); group++) {
-        s32 colour = -1;
-        u8 id = *group;
-        std::pair<std::multimap<u8, UnkGadgetOwner_800C9CD0 *>::iterator,
-                  std::multimap<u8, UnkGadgetOwner_800C9CD0 *>::iterator>
-            range = field_0x0.equal_range(id);
-        std::multimap<u8, UnkGadgetOwner_800C9CD0 *>::iterator owner;
-        for (owner = range.first; owner != range.second; owner++) {
-            std::map<UnkGadgetOwner_800C9CD0 *, ElecPanel *>::const_iterator panel =
-                field_0x10.find(owner->second);
-            if (panel != field_0x10.end()) {
-                if (colour == -1) {
-                    colour = panel->second->m_colour;
-                } else if (colour != panel->second->m_colour) {
-                    break;
-                }
-            }
-        }
-        if (owner == range.second) {
-            fn_801690D0(UnkManager_800CB69C::Instance(), *group, 1);
-            fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0x7236, 0, 0);
-        }
-    }
-    field_0x20.clear();
-}
-
-void UnkObject_8025BEEC::fn_8025BE54() {
-    for (int id = 1; id < 256; id++) {
-        for (UnkGadgetOwner_800C9CD0 *owner = fn_800CB560(UnkOwnerManager_800C9B84::Instance(), id);
-             owner != 0; owner = owner->m_next) {
-            if (fn_800C9D24(owner) == 0x7D2) {
-                field_0x0.insert(std::make_pair(static_cast<u8>(id), owner));
-            }
-        }
-    }
-}
 
 const char *ElecPanel::s_name = "ElecPanel";
 
@@ -150,9 +73,8 @@ ElecPanel::ElecPanel(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(pare
     }
 
     Vector3 size(7.5f, 1.0f, 7.5f);
-    Vector3 offset(0.0f, -1.0f, 0.0f);
     boost::shared_ptr<CharaColliBase> probe = WorldSingleton::Instance()->fn_800C7C34(
-        m_charInfo, size, 0x40000, 10, 0, offset, lbl_805E07B8, 0);
+        m_charInfo, size, 0x40000, 10, 0, Vector3(0.0f, -1.0f, 0.0f), lbl_805E07B8, 0);
     m_collision = fn_8015B8C4(probe);
     m_collision->field_0x0 =
         GadgetColliDetectCallback(boost::bind(&ElecPanel::OnCollision, this, _1));
@@ -161,7 +83,7 @@ ElecPanel::ElecPanel(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(pare
     m_collision->ClearFlags(2);
 
     UpdateModelMatrix();
-    ElecPanelDataSingleton::Instance()->fn_8025BDE0(this);
+    UnkObjectSingleton_8025BEEC::Instance()->fn_8025BDE0(this);
     field_0x88 = 0.0f;
     //! @bug field_0x90 is never initialised. OnAttack and OnCollision test it before anything
     //! clears it, and for a move panel (m_type 1) the first UpdateBody runs case 1, which does not
@@ -169,28 +91,6 @@ ElecPanel::ElecPanel(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(pare
 #ifndef SHADOW_MATCHING
     field_0x90 = 0;
 #endif
-}
-
-void ElecPanel::UpdateModelMatrix() {
-    if (m_model != 0) {
-        Matrix34 matrix;
-
-        matrix = lbl_805E0720;
-        matrix.Translate(m_charInfo->m_position);
-        matrix.RotateY(m_charInfo->m_rotation.y);
-        matrix.RotateX(m_charInfo->m_rotation.x);
-        matrix.RotateZ(m_charInfo->m_rotation.z);
-        m_model->fn_801633DC(&matrix);
-    }
-}
-
-void ElecPanel::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
-    fn_800C9F14(owner, &m_charInfo->m_position);
-    fn_800C9ED4(owner, &m_charInfo->m_rotation);
-    fn_800C9DBC(owner, &m_params, sizeof(m_params));
-    fn_800C9E60(owner, &m_tag);
-    m_type = m_params.type;
-    m_moveState = 1;
 }
 
 ElecPanel::~ElecPanel() {
@@ -201,70 +101,8 @@ ElecPanel::~ElecPanel() {
         delete m_model;
         m_model = 0;
     }
-    ElecPanelDataSingleton::Instance()->fn_8025BD5C(this);
+    UnkObjectSingleton_8025BEEC::Instance()->fn_8025BD5C(this);
     field_0x94.clear();
-}
-
-void ElecPanel::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
-    ReadOwner(owner);
-
-    if (m_model != 0) {
-        m_model->fn_80162EF4();
-        UpdateModelMatrix();
-
-        if (m_params.colour != m_colour) {
-            m_colour = m_params.colour;
-            m_model->fn_8016232C();
-            m_model->fn_80162804();
-            m_model->fn_80162A68(m_colour, 0);
-            m_model->fn_8016239C("mat");
-        }
-
-        /* Draws the move vector from the panel's position as a debug line. */
-        Vector3 start(m_charInfo->m_position);
-        Vector3 move(m_params.moveVectorX, m_params.moveVectorY, m_params.moveVectorZ);
-        move += start;
-        fn_802E0B58(Line(start, move), lbl_805F06D8);
-        m_model->fn_8016108C();
-    }
-
-    ElecPanelDataSingleton::Instance()->fn_8025BB94(owner);
-}
-
-void ElecPanel::OnCollisionEnd(ColliDetectArgs &args) {
-    if (fn_8016904C(UnkManager_800CB69C::Instance(), m_tag) != 1) {
-        field_0x88 = 0.3333f;
-    }
-}
-
-void ElecPanel::NextColour() {
-    if (++m_colour >= 4) {
-        m_colour = 0;
-    }
-    m_model->fn_8016232C();
-    m_model->fn_80162804();
-    m_model->fn_80162A68(m_colour, 0);
-    m_model->fn_8016239C("mat");
-    ElecPanelDataSingleton::Instance()->fn_8025BAA8(m_tag);
-
-    switch (m_colour) {
-    case 0:
-        fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7232, &m_charInfo->m_position,
-                    0, 1);
-        break;
-    case 1:
-        fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7233, &m_charInfo->m_position,
-                    0, 1);
-        break;
-    case 2:
-        fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7234, &m_charInfo->m_position,
-                    0, 1);
-        break;
-    case 3:
-        fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7235, &m_charInfo->m_position,
-                    0, 1);
-        break;
-    }
 }
 
 void ElecPanel::UpdateBody(float dt) {
@@ -295,8 +133,8 @@ void ElecPanel::UpdateBody(float dt) {
                     }
                 }
                 field_0x90 = 0;
-                break;
             }
+            break;
         case 2: {
             Vector3 start;
             fn_800C9F14(m_owner, &start);
@@ -304,8 +142,8 @@ void ElecPanel::UpdateBody(float dt) {
             fn_801D53C4(UnkSoundManagerSingleton_80053164::Instance(), 0x7237,
                         &m_charInfo->m_position, this, 3, 0, 5);
             if ((m_charInfo->m_position - start).LengthSquared() >= m_moveDistance) {
-                m_charInfo->m_position = start + Vector3(m_params.moveVectorX, m_params.moveVectorY,
-                                                         m_params.moveVectorZ);
+                Vector3 move(m_params.moveVectorX, m_params.moveVectorY, m_params.moveVectorZ);
+                m_charInfo->m_position = start + move;
                 m_moveState = 3;
             }
             break;
@@ -339,14 +177,102 @@ void ElecPanel::UpdateBody(float dt) {
                 field_0x8C = 1.0f;
             }
             UnkModelAtomicState *state = m_model->fn_801621F0("mat");
-            state->color.field_0x0 = static_cast<s32>(255.0f * field_0x8C);
-            state->color.field_0x1 = static_cast<s32>(255.0f * field_0x8C);
-            state->color.field_0x2 = static_cast<s32>(255.0f * field_0x8C);
-            state->color.field_0x3 = static_cast<s32>(255.0f * field_0x8C);
+            state->SetColor0(255.0f * field_0x8C);
+            state->SetColor1(255.0f * field_0x8C);
+            state->SetColor2(255.0f * field_0x8C);
+            state->SetColor3(255.0f * field_0x8C);
         }
     }
 
     fn_8015BE9C(m_collision.get(), dt);
+}
+
+void ElecPanel::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+    ReadOwner(owner);
+
+    if (m_model != 0) {
+        m_model->fn_80162EF4();
+        UpdateModelMatrix();
+
+        if (m_params.colour != m_colour) {
+            m_colour = m_params.colour;
+            m_model->fn_8016232C();
+            m_model->fn_80162804();
+            m_model->fn_80162A68(m_colour, 0);
+            m_model->fn_8016239C("mat");
+        }
+
+        /* Draws the move vector from the panel's position as a debug line. */
+        Vector3 start(m_charInfo->m_position);
+        Vector3 move(m_params.moveVectorX, m_params.moveVectorY, m_params.moveVectorZ);
+        move += start;
+        fn_802E0B58(Line(start, move), lbl_805F06D8);
+        m_model->fn_8016108C();
+    }
+
+    UnkObjectSingleton_8025BEEC::Instance()->fn_8025BB94(owner);
+}
+
+void ElecPanel::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
+    fn_800C9F14(owner, &m_charInfo->m_position);
+    fn_800C9ED4(owner, &m_charInfo->m_rotation);
+    fn_800C9DBC(owner, &m_params, sizeof(m_params));
+    fn_800C9E60(owner, &m_tag);
+    m_type = m_params.type;
+    m_moveState = 1;
+}
+
+void ElecPanel::UpdateModelMatrix() {
+    if (m_model != 0) {
+        Matrix34 matrix;
+
+        matrix = lbl_805E0720;
+        matrix.Translate(m_charInfo->m_position);
+        matrix.RotateY(m_charInfo->m_rotation.y);
+        matrix.RotateX(m_charInfo->m_rotation.x);
+        matrix.RotateZ(m_charInfo->m_rotation.z);
+        m_model->fn_801633DC(&matrix);
+    }
+}
+
+void ElecPanel::OnCollision(ColliDetectArgs &args) {
+    if (fn_8016904C(UnkManager_800CB69C::Instance(), m_tag) != 1) {
+        std::set<boost::weak_ptr<CharInfo> >::iterator found;
+        std::set<boost::weak_ptr<CharInfo> > touching;
+
+        /* A player still standing on the panel restarts the pause after a colour change. */
+        for (found = field_0x94.begin(); found != field_0x94.end(); found++) {
+            boost::shared_ptr<CharInfo> info(*found);
+            if (info && info->field_0x50 == 1 && info->field_0x5C == 1) {
+                field_0x88 = 0.3333f;
+            }
+        }
+
+        UnkProbeIterator_80027374 hit;
+        for (hit = args.m_hits->Begin(); hit != args.m_hits->End(); hit++) {
+            boost::shared_ptr<CharInfo> info(
+                WorldSingleton::Instance()->fn_800C4568(hit.node->GetTarget()));
+            if (info && info->field_0x50 == 1 && info->field_0x5C == 1) {
+                if (field_0x88 == 0.0f) {
+                    found = field_0x94.find(boost::weak_ptr<CharInfo>(info));
+                    if (found == field_0x94.end() && !field_0x90) {
+                        NextColour();
+                        field_0x90 = 1;
+                        field_0x88 = 0.3333f;
+                    }
+                }
+                touching.insert(boost::weak_ptr<CharInfo>(info));
+            }
+        }
+
+        field_0x94 = touching;
+    }
+}
+
+void ElecPanel::OnCollisionEnd(ColliDetectArgs &args) {
+    if (fn_8016904C(UnkManager_800CB69C::Instance(), m_tag) != 1) {
+        field_0x88 = 0.3333f;
+    }
 }
 
 void ElecPanel::OnAttack(AttackCallbackParam &param) {
@@ -394,61 +320,83 @@ void ElecPanel::OnAttack(AttackCallbackParam &param) {
     }
 }
 
-void ElecPanel::OnCollision(ColliDetectArgs &args) {
-    if (fn_8016904C(UnkManager_800CB69C::Instance(), m_tag) != 1) {
-        std::set<boost::weak_ptr<CharInfo> >::iterator found;
-        std::set<boost::weak_ptr<CharInfo> > touching;
+void ElecPanel::NextColour() {
+    if (++m_colour >= 4) {
+        m_colour = 0;
+    }
+    m_model->fn_8016232C();
+    m_model->fn_80162804();
+    m_model->fn_80162A68(m_colour, 0);
+    m_model->fn_8016239C("mat");
+    UnkObjectSingleton_8025BEEC::Instance()->fn_8025BAA8(m_tag);
 
-        /* A player still standing on the panel restarts the pause after a colour change. */
-        for (found = field_0x94.begin(); found != field_0x94.end(); found++) {
-            boost::shared_ptr<CharInfo> info(*found);
-            if (info && info->field_0x50 == 1 && info->field_0x5C == 1) {
-                field_0x88 = 0.3333f;
-            }
-        }
-
-        UnkProbeIterator_80027374 hit;
-        for (hit = args.m_hits->Begin(); hit != args.m_hits->End(); hit++) {
-            boost::shared_ptr<CharInfo> info(
-                WorldSingleton::Instance()->fn_800C4568(hit.node->GetTarget()));
-            if (info && info->field_0x50 == 1 && info->field_0x5C == 1) {
-                if (field_0x88 == 0.0f) {
-                    found = field_0x94.find(boost::weak_ptr<CharInfo>(info));
-                    if (found == field_0x94.end() && !field_0x90) {
-                        NextColour();
-                        field_0x90 = 1;
-                        field_0x88 = 0.3333f;
-                    }
-                }
-                touching.insert(boost::weak_ptr<CharInfo>(info));
-            }
-        }
-
-        field_0x94 = touching;
+    switch (m_colour) {
+    case 0:
+        fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7232, &m_charInfo->m_position,
+                    0, 1);
+        break;
+    case 1:
+        fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7233, &m_charInfo->m_position,
+                    0, 1);
+        break;
+    case 2:
+        fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7234, &m_charInfo->m_position,
+                    0, 1);
+        break;
+    case 3:
+        fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7235, &m_charInfo->m_position,
+                    0, 1);
+        break;
     }
 }
 
-void UnkObject_8025BEEC::fn_8025BB94(UnkGadgetOwner_800C9CD0 *owner) {
-    std::multimap<u8, UnkGadgetOwner_800C9CD0 *>::iterator entry;
-    for (entry = field_0x0.begin(); entry != field_0x0.end(); entry++) {
-        if (entry->second == owner) {
-            field_0x0.erase(entry);
-            return;
-        }
+/* The descriptor's load callback: loads the model file and creates the manager task once. */
+static void fn_80259494(void) {
+    fn_8006B474("PANEL.BIN", 1);
+    UnkObjectSingleton_8025BEEC::Instance()->fn_8025BE54();
+    if (UnkObjectSingleton_8025BEEC::Instance()->field_0x2C == 0) {
+        UnkObjectSingleton_8025BEEC::Instance()->field_0x2C =
+            new ElecPanelManagerTask(UnkTaskManager_8001C4F8::Instance()->GetLayer(15));
     }
 }
 
-void UnkObject_8025BEEC::fn_8025BAA8(u8 group) {
-    field_0x20.insert(group);
+/* The descriptor's release callback: deletes the manager task and empties the panel data. */
+static void fn_8025944C(void) {
+    ElecPanelManagerTask *manager = UnkObjectSingleton_8025BEEC::Instance()->field_0x2C;
+    delete manager;
+    UnkObjectSingleton_8025BEEC::Instance()->Clear();
 }
 
-void UnkObject_8025BEEC::fn_8025BD5C(ElecPanel *panel) {
-    std::map<UnkGadgetOwner_800C9CD0 *, ElecPanel *>::iterator entry;
-    if ((entry = field_0x10.find(panel->m_owner)) != field_0x10.end()) {
-        field_0x10.erase(entry);
+/* The descriptor's create callback. */
+static void fn_802593F8(UnkGadgetOwner_800C9CD0 *owner) {
+    new ElecPanel(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), owner);
+}
+
+static const char *s_colourLabels[4] = {"Color : Red", "Color : Yellow", "Color : Green",
+                                        "Color : Blue"};
+static const char *s_typeLabels[2] = {"Type : switch", "Type : move"};
+
+/* The descriptor's label callback: names the values of the colour (entry 0) and type (entry 1)
+ * parameters. */
+static const char *fn_802593B0(UnkParamCursor_800CBC20 *cursor) {
+    if (cursor->m_index == 0) {
+        return s_colourLabels[cursor->m_value];
+    } else if (cursor->m_index == 1) {
+        return s_typeLabels[cursor->m_value];
     }
+    return 0;
 }
 
-void UnkObject_8025BEEC::fn_8025BDE0(ElecPanel *panel) {
-    field_0x10.insert(std::make_pair(panel->m_owner, panel));
-}
+static GadgetParamInfo s_paramInfo[] = {
+    {1, "Color", 0, 0, 3, 0.0f, 0.0f, 0.0f, fn_802593B0, 0},
+    {1, "Type", 0, 0, 1, 0.0f, 0.0f, 0.0f, fn_802593B0, 0},
+    {4, "Accell", 0, 0, 0, 0.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
+    {4, "MoveVectorX", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, fn_800CBC20, 0},
+    {4, "MoveVectorY", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, fn_800CBC20, 0},
+    {4, "MoveVectorZ", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, fn_800CBC20, 0},
+    {0},
+};
+
+GadgetTypeInfo lbl_8054A130 = {
+    "ELEC_PANEL", fn_80259494, fn_8025944C, fn_802593F8, 0, 0, 0x7D2, 1, 0, 10, s_paramInfo,
+};
