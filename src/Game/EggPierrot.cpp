@@ -272,7 +272,7 @@ PierrotBall::PierrotBall(EggPierrot *owner) : m_owner(owner), field_0x2C(12.0f),
                                 AttackCallback(boost::bind(&PierrotBall::fn_8028AF14, this, _1)));
         }
     }
-    m_model.fn_801A3CA4(m_owner->m_resourceKey, 2, 0);
+    m_model.fn_801A3CA4(m_owner->GetResourceKey(), 2, 0);
     fn_8028AE94(*fn_8017C690(m_owner), *fn_8017C684(m_owner));
     field_0x10 = fn_801E7128(boost::weak_ptr<CharInfo>(fn_8017D014(m_owner)), 0x40800);
 }
