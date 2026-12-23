@@ -71,6 +71,7 @@
 #include "Game/TMessageDisp.h"
 #include "Game/TCsdSystem.h"
 #include "Game/TOneFileAsyncManager.h"
+#include "Game/UnkObject_8001C5C8.h"
 #include "Game/UnkObject_80051734.h"
 #include "Game/UnkObject_800B74B4.h"
 #include "Game/UnkObject_800BB74C.h"
@@ -118,10 +119,9 @@
 using Sonicteam::System::CreateStatic;
 using Sonicteam::System::Singleton;
 
-/* The objects below are reached only through Singleton accessors that this file is the first to
- * use. Their own functions are in files without source yet, so only what this file needs is
- * represented: the constructor (named after its address), the members that have destructors and
- * the size of the static object. The class names are placeholders. */
+/* The classes of two static objects that only fn_801E59C4 reaches, through their accessors (USA
+ * 0x801E5C8C and 0x801E6488). No other code uses the objects, so nothing but their size is
+ * known. */
 
 /* No constructor: the static object is zero-filled storage (placeholder name after its
  * accessor). */
@@ -138,18 +138,6 @@ class UnkObject_801E6488 {
     /* 0x0 */ u8 field_0x0[0x30];
 };
 CHECK_SIZEOF(UnkObject_801E6488, 0x30);
-
-/* The constructor (0x8001C5C8) clears the word at 0x4 and the byte at 0x8. */
-class UnkObject_8001C5C8 {
-  public:
-    UnkObject_8001C5C8();
-
-    /* 0x0 */ u8 field_0x0[0x4];
-    /* 0x4 */ u32 field_0x4;
-    /* 0x8 */ u8 field_0x8;
-    /* 0x9 */ u8 field_0x9[0xC - 0x9];
-};
-CHECK_SIZEOF(UnkObject_8001C5C8, 0xC);
 
 extern "C" void fn_801E59C4(void) {
     UnkManager_80074194::Instance();
@@ -180,7 +168,7 @@ extern "C" void fn_801E59C4(void) {
     UnkProbeHitPool::Instance();
     SonicteamUSA::System::Collision::UnkResultPool::Instance();
     UnkResultListPool::Instance();
-    Singleton<UnkObject_8001C5C8, CreateStatic<UnkObject_8001C5C8> >::Instance();
+    UnkObject_8001C5C8::Instance();
     UnkPathManager_8001B494::Instance();
     RangeTrianglePool::Instance();
     UnkLockSingleton::Instance();
