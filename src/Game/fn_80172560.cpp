@@ -1,7 +1,7 @@
-/* The scene's first actor table class (UnkSceneTableA_80170C58), the event model lists and the
- * event globals (USA (GUPE8P) 0x80172560..0x80172F48; original file name unknown). Definitions
- * are in reverse address order (deferred inlining emits functions last-defined first). Function
- * names are placeholders unless stated. */
+/* The scene's first actor table class (UnkSceneTableA_80170C58) and the event model lists (USA
+ * (GUPE8P) 0x80172560..0x80172EE8; original file name unknown). Definitions are in reverse
+ * address order (deferred inlining emits functions last-defined first). Function names are
+ * placeholders unless stated. */
 #include "Game/TPjsEventActionScene.h"
 #include "Game/SetClumpWorld.h"
 #include "Game/UnkPackList_801702E4.h"
@@ -17,21 +17,6 @@
 
 using Sonicteam::System::CreateStatic;
 using Sonicteam::System::Singleton;
-
-/* The event globals declared in TPjsEventActionManager.h and UnkManager_80170D8C.h, in their
- * USA (GUPE8P) address order. The actor, scene and camera track files use them too. */
-RwV3d lbl_80580218;
-RwV3d lbl_80580224;
-Vector3 lbl_80580230;
-int lbl_805EF2A0;
-int lbl_805EF2A4;
-float lbl_805EF2A8;
-TPjsEventActionScene *lbl_805EF2AC[2];
-/* Set while the event's frame value is being reset (meaning unknown; placeholder name). */
-u8 lbl_805EF2B4;
-bool lbl_805EF2B5;
-int lbl_805EF2B8;
-bool lbl_805EF2BC;
 
 /* Longer names come before their prefixes (SOLDIERS before SOLDIER) because the lookup takes
  * the first name a file name contains. */
@@ -62,16 +47,6 @@ const char *lbl_8052BA58[4] = {"", "CHEEK", "EYEL", "HEAD"};
 const char *lbl_805E6830[2] = {"CLONE", NULL};
 
 float lbl_805E6838[2] = {58.0f, 44.0f};
-
-/* The manager passed in is not read. */
-void fn_80172EE8(TPjsEventActionManager *manager) {
-    lbl_805EF2A0 = -1;
-    lbl_805EF2A4 = -1;
-    lbl_805EF2A8 = 0.0f;
-    memset(lbl_805EF2AC, 0, sizeof(lbl_805EF2AC));
-    memset(&lbl_80580218, 0, sizeof(lbl_80580218));
-    lbl_805EF2B4 = 0;
-}
 
 bool fn_80172EB8(const char *name) {
     if (fn_80172E24(name) != -1) {

@@ -3,7 +3,6 @@
 
 #include <dolphin/types.h>
 #include "rw/rwcore.h"
-#include "Game/fn_8040_vector_types.h"
 #include "Game/Singleton.h"
 #include "layout_check.h"
 
@@ -55,10 +54,10 @@ class UnkManager_80170D8C {
     /* Clears field_0x4 and the fog flag, restores the camera's far plane and frees the loaded
      * script; returns whether there was one (behaviour from the body). */
     bool fn_8017409C();
-    /* Queues the current event's script (event/event%04d.scr of lbl_805EF2A0) for loading with
-     * fn_80173FA8 as the callback, raising the camera's far plane to 30000 and setting the fog
-     * flag meanwhile; returns whether the request was queued, which it also stores in
-     * field_0x4 (behaviour from the body). */
+    /* Queues the current event's script (event/event%04d.scr) for loading with fn_80173FA8 as the
+     * callback, raising the camera's far plane to 30000 and setting the fog flag meanwhile;
+     * returns whether the request was queued, which it also stores in field_0x4 (behaviour from
+     * the body). */
     bool fn_8017411C();
     /* Runs the first script entry whose frame lies in (previous, current]: shows its hint,
      * plays its sound effect, voice and song, starts its scene effect and fade, and sets its far
@@ -87,27 +86,5 @@ CHECK_SIZEOF(UnkManager_80170D8C, 0x34);
 typedef Sonicteam::System::Singleton<UnkManager_80170D8C,
                                      Sonicteam::System::CreateStatic<UnkManager_80170D8C> >
     UnkManagerSingleton_80170D8C;
-
-/* Event objects defined in TPjsEventActionScene.cpp (placeholder names; the scene code also reads
- * and writes them). The RwV3d type of the three vectors is inferred: the .CEN reader
- * copies and adds them member by member, and the event code passes lbl_80580218 to RwFrameTranslate
- * as its translation (0x8016FDE4). */
-/* The position that UnkCenFile_80329514::Update adds the key position to. */
-extern RwV3d lbl_80580218;
-/* The position of the key that Update found, or zero when the file has no keys. */
-extern RwV3d lbl_80580224;
-/* The sum of the two. Its type is Vector3 because the event scene code passes it to
- * fn_804173A8 as a motion position (0x8016FBB8 in the USA release, GUPE8P). The next object starts 0x10 bytes after it in all three releases (at
- * 0x80580240 in the USA release, GUPE8P); Update writes its first 0xC bytes, and the use of the
- * last four is not known. Its empty default constructor also gives TPjsEventActionScene.cpp the
- * empty static initializer the original registers in .ctors. */
-extern Vector3 lbl_80580230;
-/* Update compares it with 950, 970, 972, 974, 976 and 978 (meaning unknown). */
-extern int lbl_805EF2A0;
-/* The index of the position that Update takes from the manager's record; Update uses the first
- * position when it is negative. */
-extern int lbl_805EF2A4;
-/* The index of the key that Update found. */
-extern int lbl_805EF2B8;
 
 #endif

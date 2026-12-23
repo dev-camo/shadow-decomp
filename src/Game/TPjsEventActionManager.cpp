@@ -31,30 +31,30 @@
 using Sonicteam::System::CreateStatic;
 using Sonicteam::System::Singleton;
 
-extern "C" void fn_80173908(TPjsEventActionManager *manager) {
-    manager->field_0x2C = 0;
-    manager->field_0x28 = 0;
-    manager->field_0x30 = 0.0f;
+void TPjsEventActionManager::fn_80173908() {
+    m_slot = 0;
+    field_0x28 = 0;
+    field_0x30 = 0.0f;
     Singleton<UnkPackList_801702E4, CreateStatic<UnkPackList_801702E4> >::Instance()->fn_802DFC78();
-    manager->field_0x84 = 0;
-    manager->field_0x88 = 0;
+    field_0x84 = 0;
+    field_0x88 = 0;
     for (int i = 0; i < 12; i++) {
         char path[0x40];
-        sprintf(path, "event\\event%04d_scene%c.one", lbl_805EF2A0, (char)('A' + i));
+        sprintf(path, "event\\event%04d_scene%c.one", s_eventId, (char)('A' + i));
         UnkFileManager_800371D8 *files = UnkFileManager_800371D8::Instance();
         if (files->m_exists(path)) {
-            manager->field_0x54[manager->field_0x84] = i;
-            manager->field_0x84++;
+            field_0x54[field_0x84] = i;
+            field_0x84++;
         }
     }
-    if (manager->field_0x84 <= 0) {
-        manager->field_0x28 = 8;
+    if (field_0x84 <= 0) {
+        field_0x28 = 8;
     }
 }
 
-extern "C" void fn_801738C4(TPjsEventActionManager *manager) {
+void TPjsEventActionManager::fn_801738C4() {
     if (lbl_8057D6A0.field_0xCC.field_0x5 != 0) {
-        manager->field_0x34 = true;
+        field_0x34 = true;
     }
 }
 
@@ -105,9 +105,6 @@ int UnkManager_80170D8C::fn_80173C70(int id) {
     return 0;
 }
 
-/* Not matching: the original tests the manager pointer, the manager pointer again and the scene
- * pointer each through a "pointer or null" conversion (a branch that reloads zero), which ours
- * does not have; the rest of the function is the same. */
 bool UnkManager_80170D8C::fn_80173CD4(int sceneNumber, float current, float previous) {
     if (field_0x4 != 2) {
         return false;
@@ -131,13 +128,12 @@ bool UnkManager_80170D8C::fn_80173CD4(int sceneNumber, float current, float prev
                 fn_801D5138(UnkSoundManagerSingleton_80053164::Instance(), entry->field_0x14);
             }
             if (entry->field_0x34 > 0) {
-                TPjsEventActionManager *manager = UnkObject_801723E0::Instance()->field_0x0;
-                if (manager != 0) {
+                if (UnkObject_801723E0::Instance()->GetManager() != 0) {
                     TPjsEventActionScene *scene =
-                        lbl_805EF2AC[UnkObject_801723E0::Instance()->field_0x0->field_0x2C];
+                        UnkObject_801723E0::Instance()->GetManager()->GetScene();
                     if (scene != 0) {
-                        fn_80170C58(scene, entry->field_0x34, entries[i].field_0x38 != 0,
-                                    entries[i].field_0x3C);
+                        scene->fn_80170C58(entry->field_0x34, entries[i].field_0x38 != 0,
+                                           entries[i].field_0x3C);
                     }
                 }
             }
@@ -159,7 +155,7 @@ UnkManager_80170D8C::~UnkManager_80170D8C() {
 }
 
 bool UnkManager_80170D8C::fn_8017411C() {
-    sprintf(field_0x10, "event/event%04d.scr", lbl_805EF2A0);
+    sprintf(field_0x10, "event/event%04d.scr", TPjsEventActionData::s_eventId);
     UnkFileRequest_80045044 request;
     request.path = field_0x10;
     request.data = 0;
@@ -202,19 +198,19 @@ TPjsEventActionManager::TPjsEventActionManager(Task *parent, int eventId) : Task
     field_0x50 = false;
     m_name = s_name;
     fn_800CB4D8(UnkOwnerManager_800C9B84::Instance());
-    fn_80172EE8(this);
-    lbl_805EF2A0 = eventId;
-    fn_80173908(this);
+    fn_80172EE8();
+    s_eventId = eventId;
+    fn_80173908();
     UnkManagerSingleton_80170D8C::Instance()->fn_8017411C();
     Singleton<UnkFrameEffectPool_803284B4, CreateStatic<UnkFrameEffectPool_803284B4> >::Instance()
         ->fn_80328494();
     fn_80328640();
     field_0x38 = lbl_8057D6A0.field_0xC.field_0x4;
-    lbl_805EF2B5 = true;
+    s_isHalfRate = true;
     lbl_8057D6A0.field_0xC.field_0x4 = 2;
     lbl_8057D6A0.field_0xC.field_0x28 = 60;
     fn_8025D1C4(UnkManagerSingleton_80014B90::Instance(), this, 1, "EventManager");
-    lbl_805EF2BC = lbl_805EF2A0 < 950;
+    s_holdsLastFrame = s_eventId < 950;
     fn_800A8D48(UnkManager_80074194::Instance());
     if (eventId == 8203) {
         lbl_8057D6A0.field_0xCC.field_0x58 = 0;
@@ -259,14 +255,13 @@ void TPjsEventActionManager::Update() {
         field_0x34 = true;
     }
     if (field_0x34 && field_0x28 == 5) {
-        if (fn_80174234(lbl_805EF2A0)) {
+        if (fn_80174234(s_eventId)) {
             Finish();
             return;
         }
         fn_80328618();
         fn_80173878(1.0f, 0, 1);
-        if (lbl_805EF2AC[(field_0x2C + 1) % 2] == 0 ||
-            lbl_805EF2AC[fn_80172F80(this)]->field_0x60 == 7) {
+        if (s_scenes[(m_slot + 1) % 2] == 0 || s_scenes[fn_80172F80()]->field_0x60 == 7) {
             if (fn_80044E10() == UnkManager_80044254::STATE_COVERED) {
                 Finish();
                 return;
@@ -275,18 +270,17 @@ void TPjsEventActionManager::Update() {
     }
 
     for (int i = 0; i < field_0x84; i++) {
-        if (lbl_805EF2AC[field_0x2C] == 0 ||
-            field_0x54[i] != lbl_805EF2AC[field_0x2C]->field_0x28) {
-            if (lbl_805EF2AC[(field_0x2C + 1) % 2] != 0 &&
-                field_0x54[i] == lbl_805EF2AC[(field_0x2C + 1) % 2]->field_0x28) {
-                fn_80172F80(this);
+        if (s_scenes[m_slot] == 0 || field_0x54[i] != s_scenes[m_slot]->field_0x28) {
+            if (s_scenes[(m_slot + 1) % 2] != 0 &&
+                field_0x54[i] == s_scenes[(m_slot + 1) % 2]->field_0x28) {
+                fn_80172F80();
             }
         }
     }
 
     switch (field_0x28) {
     case 0:
-        if (fn_80172F9C(this, field_0x54[field_0x88++], 0)) {
+        if (fn_80172F9C(field_0x54[field_0x88++], 0)) {
             field_0x28 = 1;
             field_0x40 = 2;
             field_0x48 = 0;
@@ -295,31 +289,31 @@ void TPjsEventActionManager::Update() {
         }
         break;
     case 1: {
-        TPjsEventActionScene *scene = lbl_805EF2AC[field_0x2C];
+        TPjsEventActionScene *scene = s_scenes[m_slot];
         if (scene->field_0x60 == 7) {
             scene->field_0x68 = false;
             field_0x40--;
             if (field_0x40 == 0) {
                 field_0x28 = 2;
-                lbl_805EF2A8 = 0.0f;
+                s_frame = 0.0f;
                 field_0x40 = 2;
             }
         } else if (scene->field_0x60 == 8) {
             scene->Finish();
-            lbl_805EF2AC[field_0x2C] = 0;
+            s_scenes[m_slot] = 0;
             field_0x28 = 8;
         }
         break;
     }
     case 2: {
         TBlockManage *blocks = lbl_8051CE88[0];
-        lbl_805EF2AC[field_0x2C]->field_0x68 = true;
+        s_scenes[m_slot]->field_0x68 = true;
         if (field_0x40 == 0) {
             if (!(blocks->field_0x978 | (blocks->field_0x40 != 0))) {
-                field_0x30 += lbl_805EF2AC[field_0x2C]->field_0x30;
-                lbl_805EF2A4 = lbl_805EF2AC[field_0x2C]->field_0x28;
+                field_0x30 += s_scenes[m_slot]->field_0x30;
+                s_sceneId = s_scenes[m_slot]->field_0x28;
                 field_0x28 = 3;
-                if (IsBattleEvent(lbl_805EF2A0)) {
+                if (IsBattleEvent(s_eventId)) {
                     if (m_player == 0) {
                         fn_801D524C(UnkSoundManagerSingleton_80053164::Instance(),
                                     "sng_Battle1.adx");
@@ -329,11 +323,11 @@ void TPjsEventActionManager::Update() {
                     }
                 } else {
                     if (lbl_8057D6A0.field_0x58.field_0x4 == 0) {
-                        sprintf(lbl_80580240, "sng_EV%04d_J.adx", lbl_805EF2A0);
+                        sprintf(lbl_80580240, "sng_EV%04d_J.adx", s_eventId);
                     } else {
-                        sprintf(lbl_80580240, "sng_EV%04d_E.adx", lbl_805EF2A0);
+                        sprintf(lbl_80580240, "sng_EV%04d_E.adx", s_eventId);
                     }
-                    if (lbl_805EF2A0 == 8203) {
+                    if (s_eventId == 8203) {
                         fn_801D50F4(UnkSoundManagerSingleton_80053164::Instance(), lbl_80580240);
                     } else {
                         fn_801D524C(UnkSoundManagerSingleton_80053164::Instance(), lbl_80580240);
@@ -352,40 +346,40 @@ void TPjsEventActionManager::Update() {
         }
         field_0x28 = 4;
         fn_80173834(0.0f, 1);
-        fn_801712F4(lbl_805EF2AC[field_0x2C], 1);
-        lbl_805EF2AC[field_0x2C]->field_0x68 = false;
+        s_scenes[m_slot]->fn_801712F4(true);
+        s_scenes[m_slot]->field_0x68 = false;
         break;
     }
     case 4:
         if (field_0x88 < field_0x84) {
-            fn_80172F9C(this, field_0x54[field_0x88++], -1);
+            fn_80172F9C(field_0x54[field_0x88++], -1);
         }
         field_0x28 = 5;
         break;
     case 5:
-        if (lbl_805EF2AC[field_0x2C] == 0) {
+        if (s_scenes[m_slot] == 0) {
             field_0x28 = 8;
             break;
         }
-        if (fn_80171124(lbl_805EF2AC[field_0x2C])) {
-            TPjsEventActionScene *next = lbl_805EF2AC[(field_0x2C + 1) % 2];
+        if (s_scenes[m_slot]->fn_80171124()) {
+            TPjsEventActionScene *next = s_scenes[(m_slot + 1) % 2];
             if (next != 0 && next->field_0x60 != 7) {
                 break;
             }
             Singleton<UnkFrameEffectPool_803284B4,
                       CreateStatic<UnkFrameEffectPool_803284B4> >::Instance()
                 ->StopEffects();
-            lbl_805EF2AC[field_0x2C]->Finish();
-            lbl_805EF2AC[field_0x2C] = 0;
+            s_scenes[m_slot]->Finish();
+            s_scenes[m_slot] = 0;
             field_0x44 = 0;
-            field_0x2C = (field_0x2C + 1) % 2;
-            if (lbl_805EF2AC[field_0x2C] != 0) {
-                lbl_805EF2AC[field_0x2C]->field_0x2C = field_0x30;
-                lbl_805EF2A4 = lbl_805EF2AC[field_0x2C]->field_0x28;
-                fn_801712F4(lbl_805EF2AC[field_0x2C], 1);
-                lbl_805EF2AC[field_0x2C]->field_0x68 = false;
-                field_0x30 = lbl_805EF2AC[field_0x2C]->field_0x30;
-                if (lbl_805EF2AC[field_0x2C]->field_0x60 == 7) {
+            m_slot = (m_slot + 1) % 2;
+            if (s_scenes[m_slot] != 0) {
+                s_scenes[m_slot]->field_0x2C = field_0x30;
+                s_sceneId = s_scenes[m_slot]->field_0x28;
+                s_scenes[m_slot]->fn_801712F4(true);
+                s_scenes[m_slot]->field_0x68 = false;
+                field_0x30 = s_scenes[m_slot]->field_0x30;
+                if (s_scenes[m_slot]->field_0x60 == 7) {
                     field_0x28 = 4;
                 } else {
                     field_0x28 = 7;
@@ -394,8 +388,8 @@ void TPjsEventActionManager::Update() {
                 field_0x28 = 8;
             }
         }
-        if (lbl_805EF2AC[(field_0x2C + 1) % 2] == 0) {
-            TPjsEventActionScene *scene = lbl_805EF2AC[field_0x2C];
+        if (s_scenes[(m_slot + 1) % 2] == 0) {
+            TPjsEventActionScene *scene = s_scenes[m_slot];
             if (scene != 0 && scene->field_0x30 - scene->field_0x34 - scene->field_0x2C < 50.0f) {
                 field_0x44++;
                 if (field_0x44 > 2) {
@@ -403,7 +397,7 @@ void TPjsEventActionManager::Update() {
                     if (lbl_8057D6A0.field_0xCC.field_0x5) {
                         field_0x34 = true;
                     }
-                    switch (lbl_805EF2A0) {
+                    switch (s_eventId) {
                     case 4301:
                     case 4311:
                     case 5001:
@@ -431,7 +425,7 @@ void TPjsEventActionManager::Update() {
         }
         break;
     case 7:
-        if (lbl_805EF2AC[field_0x2C]->field_0x60 == 7) {
+        if (s_scenes[m_slot]->field_0x60 == 7) {
             field_0x34 = true;
             field_0x28 = 4;
             fn_80173878(1.0f, 0, 1);
@@ -448,18 +442,18 @@ TPjsEventActionManager::~TPjsEventActionManager() {
     Singleton<UnkFrameEffectPool_803284B4, CreateStatic<UnkFrameEffectPool_803284B4> >::Instance()
         ->fn_80328474();
     UnkObject_801723E0::Instance()->field_0x0 = 0;
-    fn_801738E4(this);
+    fn_801738E4();
     if (!field_0x50 || !lbl_8057D6A0.field_0xCC.field_0x58) {
         fn_801D522C(UnkSoundManagerSingleton_80053164::Instance());
         fn_801D50D4(UnkSoundManagerSingleton_80053164::Instance());
     }
     fn_800CB4A8(UnkOwnerManager_800C9B84::Instance());
-    if (lbl_805EF2B5) {
-        lbl_805EF2B5 = false;
+    if (s_isHalfRate) {
+        s_isHalfRate = false;
         lbl_8057D6A0.field_0xC.field_0x4 = field_0x38;
     }
     lbl_8057D6A0.field_0xC.field_0x28 = 3;
-    lbl_805EF2B8 = -1;
+    s_keyIndex = -1;
     fn_8025D144(UnkManagerSingleton_80014B90::Instance(), this);
     fn_801D4C18(UnkSoundManagerSingleton_80053164::Instance());
     lbl_805EF948 = 0;
@@ -469,34 +463,32 @@ TPjsEventActionManager::~TPjsEventActionManager() {
     }
 }
 
-/* Releases every pack the event list registered (behaviour from the body). The destructor passes
- * the manager, which the body does not read. */
-extern "C" void fn_801738E4(TPjsEventActionManager *manager) {
+void TPjsEventActionManager::fn_801738E4() {
     Singleton<UnkPackList_801702E4, CreateStatic<UnkPackList_801702E4> >::Instance()->ReleaseAll();
 }
 
-extern "C" bool fn_80172F9C(TPjsEventActionManager *manager, int eventId, int slot) {
+bool TPjsEventActionManager::fn_80172F9C(int sceneId, int slot) {
     if (slot < 0) {
-        slot = (manager->field_0x2C + 1) % 2;
+        slot = (m_slot + 1) % 2;
     }
-    if (lbl_805EF2AC[slot] == 0) {
-        lbl_805EF2AC[slot] =
-            new TPjsEventActionScene(UnkObject_801723E0::Instance()->field_0x0, eventId);
+    if (s_scenes[slot] == 0) {
+        s_scenes[slot] =
+            new TPjsEventActionScene(UnkObject_801723E0::Instance()->field_0x0, sceneId);
         return true;
     }
     return false;
 }
 
-extern "C" int fn_80172F80(TPjsEventActionManager *manager) {
-    return (manager->field_0x2C + 1) % 2;
+int TPjsEventActionManager::fn_80172F80() {
+    return (m_slot + 1) % 2;
 }
 
-extern "C" void fn_80172F48(TPjsEventActionManager *manager, bool arg1) {
-    TPjsEventActionScene *scene = lbl_805EF2AC[manager->field_0x2C];
+void TPjsEventActionManager::fn_80172F48(bool arg0) {
+    TPjsEventActionScene *scene = s_scenes[m_slot];
     if (scene == 0) {
         return;
     }
-    if (arg1) {
+    if (arg0) {
         scene->field_0x68 = true;
     } else {
         scene->field_0x68 = false;

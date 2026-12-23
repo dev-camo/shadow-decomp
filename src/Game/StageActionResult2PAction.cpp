@@ -242,7 +242,7 @@ void Result2PAction::fn_8017458C() {
             if (ev->field_0x28 != 5) {
                 break;
             }
-            fn_80172F48(ev, true);
+            ev->fn_80172F48(true);
             m_waitFrames = 0;
             m_state = 7;
         } else {
@@ -258,7 +258,7 @@ void Result2PAction::fn_8017458C() {
             if ((obj->field_0x978 | (obj->field_0x40 != 0)) == 0) {
                 TPjsEventActionManager *ev = UnkObject_801723E0::Instance()->GetManager();
                 if (ev != 0) {
-                    fn_80172F48(ev, false);
+                    ev->fn_80172F48(false);
                 }
                 fn_80173834(0.0f, 1);
                 lbl_8057D6A0.field_0x60.field_0x0 = 0;

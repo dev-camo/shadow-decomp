@@ -2495,13 +2495,17 @@ Game/fn_80171FE0.cpp:
 	.sdata2     start:0x805F5D20 end:0x805F5D40
 
 Game/fn_80172560.cpp:
-	.text       start:0x80172944 end:0x8017332C
-	.ctors      start:0x804AADF0 end:0x804AADF4
+	.text       start:0x80172944 end:0x801732CC
 	.rodata     start:0x804C48F0 end:0x804C4D60
 	.data       start:0x8052CB78 end:0x8052CB88
 	.sdata      start:0x805E78F0 end:0x805E7900
+	.sdata2     start:0x805F5D40 end:0x805F5E40
+
+Game/TPjsEventActionData.cpp:
+	.text       start:0x801732CC end:0x8017332C
+	.ctors      start:0x804AADF0 end:0x804AADF4
 	.sbss       start:0x805F0348 end:0x805F0368
-	.sdata2     start:0x805F5D40 end:0x805F5E48
+	.sdata2     start:0x805F5E40 end:0x805F5E48
 	.bss        start:0x805812D8 end:0x80581300
 
 Game/TPjsEventActionManager.cpp:

@@ -11,6 +11,7 @@
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/UnkManager_80074470.h"
 #include "Game/TGameDefaultParam.h"
+#include "Game/TPjsEventActionData.h"
 #include "Game/UnkManager_80170D8C.h"
 
 const char lbl_805F9CA8[] = ".CEN";
@@ -34,72 +35,81 @@ bool UnkCenFile_80329514::Load(UnkFile_8004CFB0 *archive, int index) {
 
 bool UnkCenFile_80329514::Update(float time) {
     bool found = false;
-    int previous = lbl_805EF2B8;
+    int previous = TPjsEventActionData::s_keyIndex;
 
     if (m_keyCount == 0) {
-        memset(&lbl_80580224, 0, sizeof(lbl_80580224));
+        memset(&TPjsEventActionData::s_keyPosition, 0, sizeof(TPjsEventActionData::s_keyPosition));
         found = true;
-        lbl_805EF2B8 = 0;
+        TPjsEventActionData::s_keyIndex = 0;
     } else {
-        for (lbl_805EF2B8 = 0; lbl_805EF2B8 < m_keyCount - 1; lbl_805EF2B8++) {
-            if (time >= m_keys[lbl_805EF2B8].time && time < m_keys[lbl_805EF2B8 + 1].time) {
+        for (TPjsEventActionData::s_keyIndex = 0; TPjsEventActionData::s_keyIndex < m_keyCount - 1;
+             TPjsEventActionData::s_keyIndex++) {
+            if (time >= m_keys[TPjsEventActionData::s_keyIndex].time &&
+                time < m_keys[TPjsEventActionData::s_keyIndex + 1].time) {
                 found = true;
                 break;
             }
         }
         if (!found) {
-            lbl_805EF2B8 = previous;
+            TPjsEventActionData::s_keyIndex = previous;
             return false;
         }
-        lbl_80580224 = m_keys[lbl_805EF2B8].position;
+        TPjsEventActionData::s_keyPosition = m_keys[TPjsEventActionData::s_keyIndex].position;
     }
 
     UnkPoints_80170D8C *points = UnkManagerSingleton_80170D8C::Instance()->field_0x8;
-    switch (lbl_805EF2A0) {
+    switch (TPjsEventActionData::s_eventId) {
     case 950:
     case 970:
     case 972:
     case 974:
     case 976:
     case 978:
-        lbl_80580218 =
+        TPjsEventActionData::s_basePosition =
             TGameDefaultParam::Instance()->field_0x10[lbl_8057D6A0.field_0xA8.field_0x4].field_0xB4;
         break;
     default:
         if (UnkManager_80074470::Instance()->field_0x8 == 6 ||
             UnkManager_80074470::Instance()->field_0x8 == 14) {
             if (lbl_8057D6A0.field_0xCC.field_0x59) {
-                lbl_80580218 = TGameDefaultParam::Instance()
-                                   ->field_0x10[lbl_8057D6A0.field_0xA8.field_0x4]
-                                   .field_0xA8;
+                TPjsEventActionData::s_basePosition =
+                    TGameDefaultParam::Instance()
+                        ->field_0x10[lbl_8057D6A0.field_0xA8.field_0x4]
+                        .field_0xA8;
             } else if (lbl_8057D6A0.field_0xA8.field_0xA) {
-                lbl_80580218 = TGameDefaultParam::Instance()
-                                   ->field_0x10[lbl_8057D6A0.field_0xA8.field_0x4]
-                                   .field_0x50[MISSION_NORMAL]
-                                   .position;
+                TPjsEventActionData::s_basePosition =
+                    TGameDefaultParam::Instance()
+                        ->field_0x10[lbl_8057D6A0.field_0xA8.field_0x4]
+                        .field_0x50[MISSION_NORMAL]
+                        .position;
             } else {
                 UnkMissionType point = lbl_8057D6A0.field_0xA8.field_0x9
                                            ? MISSION_NORMAL
                                            : lbl_8057D6A0.field_0xA8.clearedMission;
-                lbl_80580218 = TGameDefaultParam::Instance()
-                                   ->field_0x10[lbl_8057D6A0.field_0xA8.field_0x4]
-                                   .field_0x50[point]
-                                   .position;
+                TPjsEventActionData::s_basePosition =
+                    TGameDefaultParam::Instance()
+                        ->field_0x10[lbl_8057D6A0.field_0xA8.field_0x4]
+                        .field_0x50[point]
+                        .position;
             }
         } else if (points != NULL) {
-            if (lbl_805EF2A4 < 0) {
-                lbl_80580218 = points->field_0x8[0];
+            if (TPjsEventActionData::s_sceneId < 0) {
+                TPjsEventActionData::s_basePosition = points->field_0x8[0];
             } else {
-                lbl_80580218 = points->field_0x8[lbl_805EF2A4];
+                TPjsEventActionData::s_basePosition =
+                    points->field_0x8[TPjsEventActionData::s_sceneId];
             }
         }
-        /* Otherwise lbl_80580218 keeps its value. */
+        /* Otherwise TPjsEventActionData::s_basePosition keeps its value. */
         break;
     }
 
-    lbl_80580230.x = lbl_80580218.x + lbl_80580224.x;
-    lbl_80580230.y = lbl_80580218.y + lbl_80580224.y;
-    lbl_80580230.z = lbl_80580218.z + lbl_80580224.z;
+    TPjsEventActionData::s_position.x =
+        TPjsEventActionData::s_basePosition.x + TPjsEventActionData::s_keyPosition.x;
+    TPjsEventActionData::s_position.y =
+        TPjsEventActionData::s_basePosition.y + TPjsEventActionData::s_keyPosition.y;
+    TPjsEventActionData::s_position.z =
+        TPjsEventActionData::s_basePosition.z + TPjsEventActionData::s_keyPosition.z;
     return found;
 }
 
