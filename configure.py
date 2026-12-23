@@ -1649,7 +1649,7 @@ config.libs = [
             Object(Matching, "Game/BkWingSmall.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BkWorm.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/FlyerCommonBase.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/GunBeetle.cpp", cflags=cflags_game_noauto),
+            Object(Matching, "Game/GunBeetle.cpp", cflags=cflags_game_cpp),
             # GunRobot: 82 of 84 functions match in USA (GUPE8P), in the original's order. The
             # weapon setup (fn_8019B3A0) differs in registers. GetLabel differs in five
             # of its 171 words, all offsets into .rodata: the original has 0x1C zero bytes after the
