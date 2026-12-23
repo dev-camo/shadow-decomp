@@ -14,6 +14,10 @@ namespace RW3 {
 struct UnkEffectManagerRW3Data4C {
     void fn_80437118(RpClump *clump, unsigned char flag, int count, const RwRGBA &color);
     void fn_804372A8(unsigned char flag, int count, const RwRGBA &color);
+    /* Expanded in fn_80437118, between its two calls that draw the clump. The RC1 prototype (disc
+     * ID GUPP8P) has the same code as a function at 0x80433C1C, which
+     * EffectManagerRW3::SwitchVolumeShadowPass calls too (name inferred). */
+    void BeginBackFacePass();
     void fn_804376EC();
 
     /* 0x00 */ unsigned char field_0x0[4];
