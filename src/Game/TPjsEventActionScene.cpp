@@ -8,8 +8,8 @@
  * bytes in front of the axes and 0xC behind them (USA 0x804C3668 and 0x804C36A8), which no code
  * reads and whose source is unknown. Without them the texts stand 0x28 bytes lower, which changes
  * the five instructions that address one. Revisit when the source of the zero bytes is known.
- * Besides, the copy of UnkManagerSingleton_80170D8C::Instance and the strings "ASOBI", ".TXD" and
- * ".ADB" of .sdata2 do not stand in the original's places yet. */
+ * Besides, the strings "ASOBI", ".TXD" and ".ADB" of .sdata2 do not stand in the original's places
+ * yet. */
 #include "Game/FrameRotationAxes.h"
 #include "Game/TPjsEventActionScene.h"
 #include "Game/FrameEffectPool.h"
@@ -350,6 +350,18 @@ bool TPjsEventActionScene::fn_80170DF8(const char *name) {
         return true;
     }
     return false;
+}
+
+/* Matching workaround: stands in for a function that the linker removed. The copy of
+ * UnkManagerSingleton_80170D8C::Instance (USA (GUPE8P) 0x80170D8C) stands behind fn_80170C58, which
+ * does not call it, and ahead of its first remaining caller, fn_80170FF8. The compiler puts an
+ * inline function's copy behind the first function that calls it, and it generates a file's last
+ * function first, so there was a function here that called it. The PS2 release (SLUS-21261), which
+ * expands Instance, has the copy of the function that creates the object (CreateStatic::Create) at
+ * the same place (0x2FEC70). What else the function did is not known. Revisit if a build that keeps
+ * it turns up. */
+UnkManager_80170D8C *UnkDeadStripped_80170D8C() {
+    return UnkManagerSingleton_80170D8C::Instance();
 }
 
 void TPjsEventActionScene::fn_80170C58(int frameId, bool start, u32 effectId) {
