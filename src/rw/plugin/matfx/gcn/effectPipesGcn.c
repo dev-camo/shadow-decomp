@@ -159,7 +159,7 @@ static inline void ProjectionMatrixInit(Mtx texMtx, RwMatrix *objectLTM, RwFrame
         RwMatrixOrthoNormalize(&invFrameLTM, &invFrameLTM);
         matrix = &invFrameLTM;
     } else {
-        matrix = &lbl_805E31CC;
+        matrix = &_RwDlInvCamLTM;
     }
     if (objectLTM != NULL) {
         RwMatrixMultiply(&tmpMatrix, objectLTM, matrix);
@@ -190,14 +190,14 @@ void _rpGCMatFxEnvMatrixSetup(RwMatrix *objectLTM, RwFrame *frame) {
 
 /* Sets texture map 0, with alpha testing unless its raster is opaque */
 static inline void SetSingleTextureWithAlphaComp(RwTexture *texture) {
-    fn_80499C38(texture, 0);
+    _rwDlTextureSet(texture, 0);
     if (texture != NULL && texture->raster != NULL) {
-        RwGameCubeRasterExt *rasExt =
-            RWPLUGINOFFSET(RwGameCubeRasterExt, texture->raster->parent, lbl_805F1658);
+        RwGameCubeRasterExt *rasExt = RWPLUGINOFFSET(RwGameCubeRasterExt, texture->raster->parent,
+                                                     _RwGameCubeRasterExtOffset);
 
-        fn_80497778((rasExt->flags & rwGAMECUBERASTERHASALPHA) ? FALSE : TRUE);
+        _rwDlRenderStateSetZCompLoc((rasExt->flags & rwGAMECUBERASTERHASALPHA) ? FALSE : TRUE);
     } else {
-        fn_80497778(TRUE);
+        _rwDlRenderStateSetZCompLoc(TRUE);
     }
 }
 
@@ -387,8 +387,8 @@ static void fn_804A388C(RpMesh *mesh, RpGameCubeDisplayList *dList, RwMatrix *ob
         _rxGCTevDefaultSetup(pipeData);
         lbl_805E32C8.tevDefault = TRUE;
     }
-    fn_80499C38(mesh->material->texture, 0);
-    fn_80497778(TRUE);
+    _rwDlTextureSet(mesh->material->texture, 0);
+    _rwDlRenderStateSetZCompLoc(TRUE);
     GXCallDisplayList(dList->data, dList->size);
 
     RwRenderStateGet(rwRENDERSTATESRCBLEND, &srcBlend);
@@ -425,7 +425,7 @@ static void fn_804A388C(RpMesh *mesh, RpGameCubeDisplayList *dList, RwMatrix *ob
     lbl_805E32C8.channelDefault = FALSE;
     lbl_805E32C8.tevDefault = FALSE;
 
-    fn_80499C38(envMapData->texture, 0);
+    _rwDlTextureSet(envMapData->texture, 0);
     _rpGCMatFxEnvMatrixSetup(objectLTM, envMapData->frame);
     GXCallDisplayList(dList->data, dList->size);
     RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)srcBlend);
@@ -452,8 +452,8 @@ static void fn_804A3DB0(RpMesh *mesh, RpGameCubeDisplayList *dList, RwMatrix *ob
         lbl_805E32C8.channelMaterial = mesh->material;
     }
     lbl_805E32C8.tevDefault = FALSE;
-    fn_80499C38(bumpData->bumpedTexture, 0);
-    fn_80497778(TRUE);
+    _rwDlTextureSet(bumpData->bumpedTexture, 0);
+    _rwDlRenderStateSetZCompLoc(TRUE);
 
     /* offsets of the bump lookup: the light direction scaled to the bumpiness in texels */
     ProjectionMatrixInit(bumpMtx, objectLTM, bumpData->frame,
@@ -464,7 +464,7 @@ static void fn_804A3DB0(RpMesh *mesh, RpGameCubeDisplayList *dList, RwMatrix *ob
         MatFXEnvMapData *envData = &(*MATFXMATERIALGETDATA(mesh->material))->data[1].data.envMap;
         Mtx envMtx;
 
-        fn_80499C38(envData->texture, 1);
+        _rwDlTextureSet(envData->texture, 1);
         ProjectionMatrixInit(envMtx, objectLTM, envData->frame, -0.5f, 0.5f);
         GXLoadTexMtxImm(envMtx, GX_TEXMTX1, GX_MTX2x4);
         GXSetNumTexGens(3);
@@ -683,7 +683,7 @@ void *fn_804A5280(void *object, RpGameCubeRenderMesh *pipeData) {
     RpGameCubeVertexFormat *vtxFmt;
     RwMatrix offsetMatrix;
 
-    vbHeader->syncToken = lbl_805EDF40;
+    vbHeader->syncToken = _RwDlTokenCurrent;
     if (((RwObject *)object)->type == rpATOMIC) {
         ltm = RwFrameGetLTM(((RpAtomic *)object)->object.parent);
         vtxFmt = GAMECUBEVERTEXFORMAT(((RpAtomic *)object)->geometry);
@@ -709,9 +709,9 @@ void *fn_804A5280(void *object, RpGameCubeRenderMesh *pipeData) {
 
     fn_80462C30(vtxFmt, pipeData);
     if (pipeData->geometryFlags & rpGEOMETRYNORMALS) {
-        fn_804950AC(ltm, TRUE);
+        _rwDlTransformSetup(ltm, TRUE);
     } else {
-        fn_804950AC(ltm, FALSE);
+        _rwDlTransformSetup(ltm, FALSE);
     }
     fn_804A2F08();
 

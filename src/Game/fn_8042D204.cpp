@@ -276,7 +276,7 @@ void UnkEffectManagerRW3Data40::fn_8042D7E8() {
         return;
     }
     RwRaster *raster = m_manager->GetRaster()->parent;
-    fn_804951B8(raster, FALSE);
+    RwGameCubeCameraTextureFlush(raster, FALSE);
     if (RwCameraBeginUpdate(camera)) {
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, raster);
         RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDONE);
@@ -284,7 +284,7 @@ void UnkEffectManagerRW3Data40::fn_8042D7E8() {
         RwIm2DRenderPrimitive(rwPRIMTYPETRISTRIP, m_halfQuad, 4);
         RwCameraEndUpdate(camera);
     }
-    fn_804951B8(m_raster, FALSE);
+    RwGameCubeCameraTextureFlush(m_raster, FALSE);
     if (RwCameraBeginUpdate(camera)) {
         RwIm2DRenderPrimitive(rwPRIMTYPETRISTRIP, m_fullQuad, 4);
         RwCameraEndUpdate(camera);

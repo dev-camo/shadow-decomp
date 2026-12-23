@@ -7,7 +7,7 @@
 #define NUMTEXTUREMAPS 8
 
 /* The GX minification and magnification filters of each RenderWare filter mode */
-static GXTexFilter lbl_8056EBD0[7][2] = {
+static GXTexFilter _RwDlFilterModeConvTable[7][2] = {
     {GX_NEAR, GX_NEAR},           /* none */
     {GX_NEAR, GX_NEAR},           /* rwFILTERNEAREST */
     {GX_LINEAR, GX_LINEAR},       /* rwFILTERLINEAR */
@@ -18,7 +18,7 @@ static GXTexFilter lbl_8056EBD0[7][2] = {
 };
 
 /* The GX wrap mode of each RenderWare texture addressing mode */
-static GXTexWrapMode lbl_8056EC08[5] = {
+static GXTexWrapMode _RwDlAddressConvTable[5] = {
     GX_CLAMP,  /* none */
     GX_REPEAT, /* rwTEXTUREADDRESSWRAP */
     GX_MIRROR, /* rwTEXTUREADDRESSMIRROR */
@@ -27,45 +27,47 @@ static GXTexWrapMode lbl_8056EC08[5] = {
 };
 
 /* The texture last set on each GX texture map */
-static RwTexture *lbl_8056EC1C[NUMTEXTUREMAPS] = {NULL};
+static RwTexture *_RwDlTextureCache[NUMTEXTUREMAPS] = {NULL};
 
 /* The texture plugin's offset */
-RwInt32 lbl_805F1670;
+RwInt32 _RwGameCubeTextureExtOffset;
 
 /* The texture plugin data of a texture */
-#define TEXTUREEXT(texture) RWPLUGINOFFSET(RwGameCubeTextureExt, (texture), lbl_805F1670)
+#define TEXTUREEXT(texture)                                                                        \
+    RWPLUGINOFFSET(RwGameCubeTextureExt, (texture), _RwGameCubeTextureExtOffset)
 
 /* The texture plugin constructor: the texture object is built when the texture is first set */
-static void *fn_80499B24(void *object, RwInt32 offset, RwInt32 size) {
+static void *_rwDlTextureConst(void *object, RwInt32 offset, RwInt32 size) {
     TEXTUREEXT((RwTexture *)object)->flags = rwGAMECUBETEXTURENOTBUILT;
     return object;
 }
 
 /* The texture plugin destructor: forgets the texture on the texture maps it was set on */
-static void *fn_80499B38(void *object, RwInt32 offset, RwInt32 size) {
+static void *_rwDlTextureDest(void *object, RwInt32 offset, RwInt32 size) {
     RwInt32 i;
 
     for (i = 0; i < NUMTEXTUREMAPS; i++) {
-        if (object == lbl_8056EC1C[i]) {
-            lbl_8056EC1C[i] = NULL;
+        if (object == _RwDlTextureCache[i]) {
+            _RwDlTextureCache[i] = NULL;
         }
     }
     return object;
 }
 
 /* Forgets the textures set on all texture maps */
-void fn_80499BC8(void) {
+void _rwDlTextureCacheInit(void) {
     RwUInt32 i = NUMTEXTUREMAPS;
 
     while (i--) {
-        lbl_8056EC1C[i] = NULL;
+        _RwDlTextureCache[i] = NULL;
     }
 }
 
 /* Registers the texture plugin; returns its offset */
-RwInt32 fn_80499BF8(void) {
-    return lbl_805F1670 = RwTextureRegisterPlugin(sizeof(RwGameCubeTextureExt), rwID_DEVICEMODULE,
-                                                  fn_80499B24, fn_80499B38, NULL);
+RwInt32 _rwDlTexturePluginAttach(void) {
+    return _RwGameCubeTextureExtOffset =
+               RwTextureRegisterPlugin(sizeof(RwGameCubeTextureExt), rwID_DEVICEMODULE,
+                                       _rwDlTextureConst, _rwDlTextureDest, NULL);
 }
 
 /* Builds a texture's GX texture object from its raster with the given LOD parameters, recording
@@ -76,38 +78,38 @@ static inline void BuildTexObj(RwTexture *texture, RwUInt32 tlut, RwReal lodBias
     RwRaster *raster = texture->raster;
     RwGameCubeTextureExt *textureExt = TEXTUREEXT(texture);
     RwGameCubeRasterExt *rasterExt =
-        RWPLUGINOFFSET(RwGameCubeRasterExt, raster->parent, lbl_805F1658);
+        RWPLUGINOFFSET(RwGameCubeRasterExt, raster->parent, _RwGameCubeRasterExtOffset);
     RwInt32 format = RwRasterGetFormat(raster);
     RwInt32 filter;
     GXTexFilter minFilter;
     GXTexFilter magFilter;
 
     if (format & rwRASTERFORMATPALMASK) {
-        GXInitTexObjCI(&textureExt->texObj, rasterExt->texels, raster->width, raster->height,
-                       rasterExt->texFormat, lbl_8056EC08[RwTextureGetAddressingU(texture)],
-                       lbl_8056EC08[RwTextureGetAddressingV(texture)],
-                       (format & rwRASTERFORMATMIPMAP) ? GX_TRUE : GX_FALSE,
-                       (textureExt->flags & rwGAMECUBETEXTUREPRELOADED)
-                           ? GXGetTexObjTlut(&textureExt->texObj)
-                           : tlut);
+        GXInitTexObjCI(
+            &textureExt->texObj, rasterExt->texels, raster->width, raster->height,
+            rasterExt->texFormat, _RwDlAddressConvTable[RwTextureGetAddressingU(texture)],
+            _RwDlAddressConvTable[RwTextureGetAddressingV(texture)],
+            (format & rwRASTERFORMATMIPMAP) ? GX_TRUE : GX_FALSE,
+            (textureExt->flags & rwGAMECUBETEXTUREPRELOADED) ? GXGetTexObjTlut(&textureExt->texObj)
+                                                             : tlut);
 
         /* palettized textures do not interpolate between mip levels: the filter modes that do use
          * the filters of rwFILTERMIPLINEAR */
         filter = RwTextureGetFilterMode(texture);
         if (filter == rwFILTERLINEARMIPLINEAR || filter == rwFILTERLINEARMIPNEAREST) {
-            minFilter = lbl_8056EBD0[rwFILTERMIPLINEAR][0];
-            magFilter = lbl_8056EBD0[rwFILTERMIPLINEAR][1];
+            minFilter = _RwDlFilterModeConvTable[rwFILTERMIPLINEAR][0];
+            magFilter = _RwDlFilterModeConvTable[rwFILTERMIPLINEAR][1];
         } else {
-            minFilter = lbl_8056EBD0[filter][0];
-            magFilter = lbl_8056EBD0[filter][1];
+            minFilter = _RwDlFilterModeConvTable[filter][0];
+            magFilter = _RwDlFilterModeConvTable[filter][1];
         }
     } else {
         GXInitTexObj(&textureExt->texObj, rasterExt->texels, raster->width, raster->height,
-                     rasterExt->texFormat, lbl_8056EC08[RwTextureGetAddressingU(texture)],
-                     lbl_8056EC08[RwTextureGetAddressingV(texture)],
+                     rasterExt->texFormat, _RwDlAddressConvTable[RwTextureGetAddressingU(texture)],
+                     _RwDlAddressConvTable[RwTextureGetAddressingV(texture)],
                      (format & rwRASTERFORMATMIPMAP) ? GX_TRUE : GX_FALSE);
-        minFilter = lbl_8056EBD0[RwTextureGetFilterMode(texture)][0];
-        magFilter = lbl_8056EBD0[RwTextureGetFilterMode(texture)][1];
+        minFilter = _RwDlFilterModeConvTable[RwTextureGetFilterMode(texture)][0];
+        magFilter = _RwDlFilterModeConvTable[RwTextureGetFilterMode(texture)][1];
     }
 
     GXInitTexObjLOD(&textureExt->texObj, minFilter, magFilter, 0.0f, rasterExt->maxLevel, lodBias,
@@ -117,23 +119,23 @@ static inline void BuildTexObj(RwTexture *texture, RwUInt32 tlut, RwReal lodBias
                         ~rwGAMECUBETEXTURENOTBUILT;
 }
 
-/* Sets a texture on a GX texture map (stage); a NULL texture sets lbl_805F1664 with the white
+/* Sets a texture on a GX texture map (stage); a NULL texture sets _RwDlTexture with the white
  * raster. The texture object is built the first time and rebuilt when the texture's filter mode or
  * addressing changed, or when a palettized texture is set on another texture map, whose TLUT it
  * then uses; a rebuild keeps the texture object's LOD parameters. */
-void fn_80499C38(RwTexture *texture, RwInt32 stage) {
+void _rwDlTextureSet(RwTexture *texture, RwInt32 stage) {
     RwGameCubeTextureExt *textureExt;
     RwGameCubeRasterExt *rasterExt;
     RwRaster *raster;
 
     if (texture == NULL) {
-        texture = lbl_805F1664;
-        fn_8049714C(lbl_805F1664, lbl_805F1660, 0);
+        texture = _RwDlTexture;
+        _rwDlTextureSetRaster(_RwDlTexture, _RwDlRasterWhite, 0);
     }
     raster = texture->raster;
     textureExt = TEXTUREEXT(texture);
-    rasterExt = RWPLUGINOFFSET(RwGameCubeRasterExt, raster->parent, lbl_805F1658);
-    rasterExt->syncToken = lbl_805EDF40;
+    rasterExt = RWPLUGINOFFSET(RwGameCubeRasterExt, raster->parent, _RwGameCubeRasterExtOffset);
+    rasterExt->syncToken = _RwDlTokenCurrent;
 
     if (RwRasterGetFormat(raster) & rwRASTERFORMATPALMASK) {
         if (textureExt->flags & rwGAMECUBETEXTURENOTBUILT) {
@@ -169,12 +171,12 @@ void fn_80499C38(RwTexture *texture, RwInt32 stage) {
     } else {
         GXLoadTexObjPreLoaded(&textureExt->texObj, rasterExt->texRegion, stage);
     }
-    lbl_8056EC1C[stage] = texture;
+    _RwDlTextureCache[stage] = texture;
 }
 
 /* Sets a texture's GX LOD parameters, building its texture object */
-void fn_8049A518(RwTexture *texture, RwReal lodBias, RwBool biasClamp, RwBool edgeLOD,
-                 RwInt32 maxAniso) {
+void RwGameCubeTextureSetLOD(RwTexture *texture, RwReal lodBias, RwBool biasClamp, RwBool edgeLOD,
+                             RwInt32 maxAniso) {
     BuildTexObj(texture, 0, lodBias, biasClamp, edgeLOD, maxAniso);
 }
 

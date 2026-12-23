@@ -89,7 +89,7 @@ RwBool fn_8044CF68(RpSkin *skin, RpAtomic *atomic, RpGameCubeInstanceData *vbHea
     if (vbHeader->vertexDescriptors[0].data != NULL) {
         RwUInt16 token = SKINVERTEXBUFFER(vbHeader->vertexDescriptors[0].data)->syncToken;
 
-        if (!fn_8049A78C(token)) {
+        if (!_rwDlTokenQueryDone(token)) {
             SKINVERTEXBUFFERENTRY(vbHeader->vertexDescriptors[0].data)->ownerRef = NULL;
             vbHeader->vertexDescriptors[0].data = NULL;
             if (geometry->flags & rpGEOMETRYNORMALS) {
@@ -149,7 +149,7 @@ RwBool fn_8044CF68(RpSkin *skin, RpAtomic *atomic, RpGameCubeInstanceData *vbHea
         RwResourcesUseResEntry(SKINVERTEXBUFFERENTRY(vbHeader->vertexDescriptors[0].data));
     }
 
-    SKINVERTEXBUFFER(vbHeader->vertexDescriptors[0].data)->syncToken = lbl_805EDF40;
+    SKINVERTEXBUFFER(vbHeader->vertexDescriptors[0].data)->syncToken = _RwDlTokenCurrent;
     return TRUE;
 }
 
@@ -172,7 +172,7 @@ void fn_8044D344(RwMatrix *matDst, const RpSkin *skin, const RwMatrix *ltm,
             RwMatrixInvert(&inverseLTM, ltm);
             lastMatrix = &inverseLTM;
         } else {
-            lastMatrix = &lbl_805E31CC;
+            lastMatrix = &_RwDlInvCamLTM;
         }
 
         for (i = 0; i < skin->numBoneIds; i++) {
@@ -197,7 +197,7 @@ void fn_8044D344(RwMatrix *matDst, const RpSkin *skin, const RwMatrix *ltm,
             RwMatrix transMatrix;
 
             transMatrix.flags = 0;
-            RwMatrixMultiply(&transMatrix, ltm, &lbl_805E31CC);
+            RwMatrixMultiply(&transMatrix, ltm, &_RwDlInvCamLTM);
             fn_80450D6C(matDst, skin->skinToBoneMatrices, hierarchy->pMatrixArray, &transMatrix,
                         skin->boneIds, skin->numBoneIds);
         }
@@ -210,7 +210,7 @@ void fn_8044D344(RwMatrix *matDst, const RpSkin *skin, const RwMatrix *ltm,
             RwMatrixInvert(&inverseLTM, ltm);
             lastMatrix = &inverseLTM;
         } else {
-            lastMatrix = &lbl_805E31CC;
+            lastMatrix = &_RwDlInvCamLTM;
         }
         fn_80450D6C(matDst, skin->skinToBoneMatrices, hierarchy->pMatrixArray, lastMatrix,
                     skin->boneIds, skin->numBoneIds);
@@ -546,13 +546,13 @@ void *fn_8044DE74(void *object, RpGameCubeRenderMesh *pipeData) {
     RwUInt32 i;
 
     dList = RPGAMECUBEINSTANCEDISPLAYLISTS(vbHeader);
-    vbHeader->syncToken = lbl_805EDF40;
+    vbHeader->syncToken = _RwDlTokenCurrent;
     ltm = RwFrameGetLTM(((RpAtomic *)object)->object.parent);
     fn_80462C30(GAMECUBEVERTEXFORMAT(((RpAtomic *)object)->geometry), pipeData);
 
     skin = fn_8044CCAC(((RpAtomic *)object)->geometry);
     if (skin->maxNumWeightsForVertex > 1 || skin->pipelineType == SKINPIPELINETOON) {
-        fn_804950AC(ltm, (pipeData->geometryFlags & rpGEOMETRYNORMALS) ? TRUE : FALSE);
+        _rwDlTransformSetup(ltm, (pipeData->geometryFlags & rpGEOMETRYNORMALS) ? TRUE : FALSE);
     } else {
         GXSetVtxDesc(GX_VA_PNMTXIDX, GX_DIRECT);
     }
@@ -579,14 +579,14 @@ void *fn_8044DE74(void *object, RpGameCubeRenderMesh *pipeData) {
         while (numMeshes-- != 0) {
             RwTexture *texture = mesh->material->texture;
 
-            fn_80499C38(texture, 0);
+            _rwDlTextureSet(texture, 0);
             if (texture != NULL && texture->raster != NULL) {
-                RwGameCubeRasterExt *rasExt =
-                    RWPLUGINOFFSET(RwGameCubeRasterExt, texture->raster->parent, lbl_805F1658);
+                RwGameCubeRasterExt *rasExt = RWPLUGINOFFSET(
+                    RwGameCubeRasterExt, texture->raster->parent, _RwGameCubeRasterExtOffset);
 
-                fn_80497778((rasExt->flags & 1) ^ 1);
+                _rwDlRenderStateSetZCompLoc((rasExt->flags & 1) ^ 1);
             } else {
-                fn_80497778(TRUE);
+                _rwDlRenderStateSetZCompLoc(TRUE);
             }
             if (matFunc != NULL) {
                 matFunc(&pipeData->ambientColor, &mesh->material->color,
@@ -601,7 +601,7 @@ void *fn_8044DE74(void *object, RpGameCubeRenderMesh *pipeData) {
             mesh++;
         }
     } else {
-        fn_80497778(TRUE);
+        _rwDlRenderStateSetZCompLoc(TRUE);
         while (numMeshes-- != 0) {
             if (matFunc != NULL) {
                 matFunc(&pipeData->ambientColor, &mesh->material->color,

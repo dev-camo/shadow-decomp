@@ -87,7 +87,7 @@ static void *fn_80464A94(RwStream *stream, void *owner, RwResEntry **resEntryPoi
     (*resEntryPointer)->size = size;
     (*resEntryPointer)->ownerRef = resEntryPointer;
     (*resEntryPointer)->destroyNotify = fn_8046288C;
-    vbHeader->syncToken = lbl_805EDF40;
+    vbHeader->syncToken = _RwDlTokenCurrent;
     DCFlushRange(*resEntryPointer + 1, (*resEntryPointer)->size);
     GXInvalidateVtxCache();
     return owner;

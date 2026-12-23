@@ -29,7 +29,8 @@ RwImage *RwImageFindRasterFormat(RwImage *image, RwInt32 rasterType, RwInt32 *wi
     if (!RwEngineInstance->stdFunc[rwSTANDARDIMAGEFINDRASTERFORMAT](&raster, image, rasterType)) {
         return NULL;
     }
-    /* cppcheck-suppress uninitvar ; fn_80493888 fills raster before it returns TRUE */
+    /* cppcheck-suppress uninitvar ; _rwDlImageFindRasterFormat fills raster before it returns
+     * TRUE */
     *format = (raster.cFormat << 8) | raster.cType;
     *width = raster.width;
     *height = raster.height;

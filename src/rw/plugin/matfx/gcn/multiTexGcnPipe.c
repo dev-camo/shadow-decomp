@@ -110,10 +110,10 @@ static RwMatrix *fn_804A6170(RwInt32 source, RwMatrix *ltm, RwMatrix *result) {
         RwMatrix *matrix;
 
         if (ltm != NULL) {
-            RwMatrixMultiply(result, ltm, &lbl_805E31CC);
+            RwMatrixMultiply(result, ltm, &_RwDlInvCamLTM);
             matrix = result;
         } else {
-            matrix = &lbl_805E31CC;
+            matrix = &_RwDlInvCamLTM;
         }
         return matrix;
     } else if (source == rpMTGCNSOURCELTM) {
@@ -153,9 +153,9 @@ RpMTEffect *fn_804A62E4(RpMTEffect *effect, RwUInt32 numTextures, const RwUInt8 
         Mtx texMatrix;
 
         if (ltm != NULL) {
-            matrix = RwMatrixMultiply(&objectMatrix, ltm, &lbl_805E31CC);
+            matrix = RwMatrixMultiply(&objectMatrix, ltm, &_RwDlInvCamLTM);
         } else {
-            matrix = &lbl_805E31CC;
+            matrix = &_RwDlInvCamLTM;
         }
         texMatrix[0][0] = -0.5f * matrix->right.x;
         texMatrix[0][1] = -0.5f * matrix->up.x;
@@ -288,9 +288,9 @@ RpMTEffect *fn_804A62E4(RpMTEffect *effect, RwUInt32 numTextures, const RwUInt8 
     }
 
     if (data->flags & rpMTGCNEFFECTALPHATEST) {
-        fn_80497778(FALSE);
+        _rwDlRenderStateSetZCompLoc(FALSE);
     } else {
-        fn_80497778(TRUE);
+        _rwDlRenderStateSetZCompLoc(TRUE);
     }
     if (data->flags & rpMTGCNEFFECTBLEND) {
         RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)data->srcBlend);
@@ -336,7 +336,7 @@ void fn_804A6A08(RpGameCubeDisplayList *displayList, RpMaterial *material, RpAto
     RwRenderStateGet(rwRENDERSTATESRCBLEND, &srcBlend);
     RwRenderStateGet(rwRENDERSTATEDESTBLEND, &dstBlend);
     for (i = 0; i < multiTexture->numTextures; i++) {
-        fn_80499C38(multiTexture->textures[i], i);
+        _rwDlTextureSet(multiTexture->textures[i], i);
     }
     if (materialData->preRender != NULL) {
         materialData->preRender(material, atomic, renderMesh, materialData->data);

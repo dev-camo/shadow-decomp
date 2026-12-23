@@ -387,7 +387,7 @@ void UnkEffectManagerRW3Data48::fn_8043597C() {
     RwRenderStateGet(rwRENDERSTATEZWRITEENABLE, &zWrite);
     RwRenderStateGet(rwRENDERSTATEFOGENABLE, &fog);
     RwRenderStateGet(rwRENDERSTATECULLMODE, &cullMode);
-    fn_804951B8(m_raster->parent, FALSE);
+    RwGameCubeCameraTextureFlush(m_raster->parent, FALSE);
     if (RwCameraBeginUpdate(camera)) {
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, m_raster->parent);
         RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDSRCALPHA);
@@ -820,7 +820,7 @@ void EffectShimmerRW3::Render() {
         break;
     }
     }
-    fn_804951B8(raster->parent, FALSE);
+    RwGameCubeCameraTextureFlush(raster->parent, FALSE);
     if (RwCameraBeginUpdate(camera) != 0) {
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, raster->parent);
         RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDSRCALPHA);

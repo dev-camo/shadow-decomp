@@ -107,25 +107,25 @@ static RwBool PalettizeImage(RwImage **image, RwInt32 depth) {
     RwInt32 numColors;
     RwImage *palettized;
 
-    if (!fn_8048FED8(&palQuant)) {
+    if (!RwPalQuantInit(&palQuant)) {
         return FALSE;
     }
-    fn_8048DEB0(&palQuant, *image, 1.0f);
+    RwPalQuantAddImage(&palQuant, *image, 1.0f);
     numColors = 1 << depth;
-    fn_8048F5D0(palette, numColors, &palQuant);
+    RwPalQuantResolvePalette(palette, numColors, &palQuant);
 
     palettized = RwImageCreate((*image)->width, (*image)->height, depth);
     if (palettized != NULL) {
         RwImageAllocatePixels(palettized);
-        fn_8048FAB0(palettized->cpPixels, palettized->stride, palettized->depth, FALSE, &palQuant,
-                    *image);
+        RwPalQuantMatchImage(palettized->cpPixels, palettized->stride, palettized->depth, FALSE,
+                             &palQuant, *image);
         memcpy(palettized->palette, palette, numColors * sizeof(RwRGBA));
         RwImageDestroy(*image);
         *image = palettized;
     } else {
         return FALSE;
     }
-    fn_804903F8(&palQuant);
+    RwPalQuantTerm(&palQuant);
     return TRUE;
 }
 
@@ -164,21 +164,21 @@ static RwBool PalettizeMipmaps(RwRGBA *palette, RwImage *keepImage, RwImage **im
         }
     }
 
-    if (!fn_8048FED8(&palQuant)) {
+    if (!RwPalQuantInit(&palQuant)) {
         return FALSE;
     }
     for (i = 0; i < numImages; i++) {
-        fn_8048DEB0(&palQuant, images[i], 1.0f);
+        RwPalQuantAddImage(&palQuant, images[i], 1.0f);
     }
-    fn_8048F5D0(palette, 1 << depth, &palQuant);
+    RwPalQuantResolvePalette(palette, 1 << depth, &palQuant);
     for (i = 0; i < numImages; i++) {
         RwImage *image = images[i];
         RwImage *palettized = RwImageCreate(image->width, image->height, depth);
 
         if (palettized != NULL) {
             RwImageAllocatePixels(palettized);
-            fn_8048FAB0(palettized->cpPixels, palettized->stride, palettized->depth, FALSE,
-                        &palQuant, image);
+            RwPalQuantMatchImage(palettized->cpPixels, palettized->stride, palettized->depth, FALSE,
+                                 &palQuant, image);
             palettized->palette = palette;
             images[i] = palettized;
             if (image != keepImage) {
@@ -188,7 +188,7 @@ static RwBool PalettizeMipmaps(RwRGBA *palette, RwImage *keepImage, RwImage **im
             return FALSE;
         }
     }
-    fn_804903F8(&palQuant);
+    RwPalQuantTerm(&palQuant);
     return TRUE;
 }
 

@@ -12,7 +12,7 @@ typedef RwUInt32 (*PixelPackFunc)(RwRGBA *color);
 typedef void (*PixelUnpackFunc)(RwRGBA *color, RwUInt32 pixel);
 
 /* The power of two at or below a value (as its exponent) */
-RwInt32 fn_80491AB4(RwInt32 value) {
+RwInt32 _rwDlFindMSB(RwInt32 value) {
     RwInt32 exponent = -1;
 
     while (value != 0) {
@@ -23,46 +23,46 @@ RwInt32 fn_80491AB4(RwInt32 value) {
 }
 
 /* Packs a color into an opaque RGB5A3 texel (1555 with the alpha bit set) */
-static RwUInt32 fn_80491AD4(RwRGBA *color) {
+static RwUInt32 _rwDlConv8888To555(RwRGBA *color) {
     return 0x8000 | ((color->red << 7) & 0x7C00) | ((color->green << 2) & 0x03E0) |
            ((color->blue >> 3) & 0x001F);
 }
 
 /* Packs a color into an RGB565 texel */
-static RwUInt32 fn_80491AF4(RwRGBA *color) {
+static RwUInt32 _rwDlConv8888To565(RwRGBA *color) {
     return ((color->red << 8) & 0xF800) | ((color->green << 3) & 0x07E0) |
            ((color->blue >> 3) & 0x001F);
 }
 
 /* Packs a color into an RGB5A3 texel: opaque colors as 1555, the rest as 3444 */
-static RwUInt32 fn_80491B14(RwRGBA *color) {
+static RwUInt32 _rwDlConv8888To555or3444(RwRGBA *color) {
     if (color->alpha != 0xFF) {
         return ((color->alpha << 7) & 0x7000) | ((color->red << 4) & 0x0F00) |
                (color->green & 0x00F0) | ((color->blue >> 4) & 0x000F);
     }
-    return fn_80491AD4(color);
+    return _rwDlConv8888To555(color);
 }
 
 /* Packs a color into an opaque RGBA8 texel */
-static RwUInt32 fn_80491B64(RwRGBA *color) {
+static RwUInt32 _rwDlConv8888ToDl888(RwRGBA *color) {
     return 0xFF000000 | (color->red << 16) | (color->green << 8) | color->blue;
 }
 
 /* Packs a color into an RGBA8 texel */
-static RwUInt32 fn_80491B88(RwRGBA *color) {
+static RwUInt32 _rwDlConv8888ToDl8888(RwRGBA *color) {
     return (color->alpha << 24) | (color->red << 16) | (color->green << 8) | color->blue;
 }
 
 /* Packs a color into a pixel of a raster format: out is the pixel, inOut the color and numIn the
  * format */
-RwBool fn_80491BAC(void *out, void *inOut, RwInt32 numIn) {
+RwBool _rwDlRGBToPixel(void *out, void *inOut, RwInt32 numIn) {
     RwRGBA *color = (RwRGBA *)inOut;
     RwUInt32 pixel;
 
     switch (numIn & rwRASTERFORMATPIXELFORMATMASK) {
     case rwRASTERFORMATDEFAULT:
         /* The default format is the 565 one */
-        if (!fn_80491BAC(&pixel, inOut, rwRASTERFORMAT565)) {
+        if (!_rwDlRGBToPixel(&pixel, inOut, rwRASTERFORMAT565)) {
             return FALSE;
         }
         break;
@@ -71,19 +71,19 @@ RwBool fn_80491BAC(void *out, void *inOut, RwInt32 numIn) {
         break;
     case rwRASTERFORMAT1555:
     case rwRASTERFORMAT4444:
-        pixel = fn_80491B14(color);
+        pixel = _rwDlConv8888To555or3444(color);
         break;
     case rwRASTERFORMAT555:
-        pixel = fn_80491AD4(color);
+        pixel = _rwDlConv8888To555(color);
         break;
     case rwRASTERFORMAT565:
-        pixel = fn_80491AF4(color);
+        pixel = _rwDlConv8888To565(color);
         break;
     case rwRASTERFORMAT8888:
-        pixel = fn_80491B88(color);
+        pixel = _rwDlConv8888ToDl8888(color);
         break;
     case rwRASTERFORMAT888:
-        pixel = fn_80491B64(color);
+        pixel = _rwDlConv8888ToDl888(color);
         break;
     default:
         RWERRORCORE((E_RW_INVRASTERFORMAT));
@@ -94,7 +94,7 @@ RwBool fn_80491BAC(void *out, void *inOut, RwInt32 numIn) {
 }
 
 /* Unpacks an RGB5A3 texel stored with the alpha bit set (555) */
-static void fn_80491D98(RwRGBA *color, RwUInt32 pixel) {
+static void _rwDlConv555To8888(RwRGBA *color, RwUInt32 pixel) {
     color->red = (pixel >> 7) & 0xF8;
     color->green = (pixel >> 2) & 0xF8;
     color->blue = (pixel << 3) & 0xF8;
@@ -102,7 +102,7 @@ static void fn_80491D98(RwRGBA *color, RwUInt32 pixel) {
 }
 
 /* Unpacks an RGB565 texel */
-static void fn_80491DBC(RwRGBA *color, RwUInt32 pixel) {
+static void _rwDlConv565To8888(RwRGBA *color, RwUInt32 pixel) {
     color->red = (pixel >> 8) & 0xF8;
     color->green = (pixel >> 3) & 0xFC;
     color->blue = (pixel << 3) & 0xF8;
@@ -110,7 +110,7 @@ static void fn_80491DBC(RwRGBA *color, RwUInt32 pixel) {
 }
 
 /* Unpacks an RGB5A3 texel of a 1555 raster: a translucent texel's alpha is dropped */
-static void fn_80491DE0(RwRGBA *color, RwUInt32 pixel) {
+static void _rwDlConv1555To8888(RwRGBA *color, RwUInt32 pixel) {
     if (pixel & 0x8000) {
         color->red = (pixel >> 7) & 0xF8;
         color->green = (pixel >> 2) & 0xF8;
@@ -125,7 +125,7 @@ static void fn_80491DE0(RwRGBA *color, RwUInt32 pixel) {
 }
 
 /* Unpacks an RGB5A3 texel of a 4444 raster */
-static void fn_80491E30(RwRGBA *color, RwUInt32 pixel) {
+static void _rwDlConv4444To8888(RwRGBA *color, RwUInt32 pixel) {
     if (pixel & 0x8000) {
         color->red = (pixel >> 7) & 0xF8;
         color->green = (pixel >> 2) & 0xF8;
@@ -140,7 +140,7 @@ static void fn_80491E30(RwRGBA *color, RwUInt32 pixel) {
 }
 
 /* Unpacks an opaque RGBA8 texel */
-static void fn_80491E80(RwRGBA *color, RwUInt32 pixel) {
+static void _rwDlConvDl888To8888(RwRGBA *color, RwUInt32 pixel) {
     color->alpha = 0xFF;
     color->red = (pixel >> 16) & 0xFF;
     color->green = (pixel >> 8) & 0xFF;
@@ -148,7 +148,7 @@ static void fn_80491E80(RwRGBA *color, RwUInt32 pixel) {
 }
 
 /* Unpacks an RGBA8 texel */
-static void fn_80491EA0(RwRGBA *color, RwUInt32 pixel) {
+static void _rwDlConvDl8888To8888(RwRGBA *color, RwUInt32 pixel) {
     color->alpha = pixel >> 24;
     color->red = (pixel >> 16) & 0xFF;
     color->green = (pixel >> 8) & 0xFF;
@@ -157,14 +157,14 @@ static void fn_80491EA0(RwRGBA *color, RwUInt32 pixel) {
 
 /* Unpacks a pixel of a raster format into a color: out is the color, inOut the pixel and numIn the
  * format */
-RwBool fn_80491EC0(void *out, void *inOut, RwInt32 numIn) {
+RwBool _rwDlPixelToRGB(void *out, void *inOut, RwInt32 numIn) {
     RwRGBA *color = (RwRGBA *)out;
     RwUInt32 pixel = *(RwUInt32 *)inOut;
 
     switch (numIn & rwRASTERFORMATPIXELFORMATMASK) {
     case rwRASTERFORMATDEFAULT:
         /* The default format is the 565 one */
-        if (!fn_80491EC0(out, inOut, rwRASTERFORMAT565)) {
+        if (!_rwDlPixelToRGB(out, inOut, rwRASTERFORMAT565)) {
             return FALSE;
         }
         break;
@@ -172,22 +172,22 @@ RwBool fn_80491EC0(void *out, void *inOut, RwInt32 numIn) {
         RWERRORCORE((E_RW_DEBUGMESSAGE, "rwRASTERFORMATLUM8 not yet supported"));
         break;
     case rwRASTERFORMAT555:
-        fn_80491D98(color, pixel);
+        _rwDlConv555To8888(color, pixel);
         break;
     case rwRASTERFORMAT1555:
-        fn_80491DE0(color, pixel);
+        _rwDlConv1555To8888(color, pixel);
         break;
     case rwRASTERFORMAT565:
-        fn_80491DBC(color, pixel);
+        _rwDlConv565To8888(color, pixel);
         break;
     case rwRASTERFORMAT4444:
-        fn_80491E30(color, pixel);
+        _rwDlConv4444To8888(color, pixel);
         break;
     case rwRASTERFORMAT888:
-        fn_80491E80(color, pixel);
+        _rwDlConvDl888To8888(color, pixel);
         break;
     case rwRASTERFORMAT8888:
-        fn_80491EA0(color, pixel);
+        _rwDlConvDl8888To8888(color, pixel);
         break;
     default:
         RWERRORCORE((E_RW_INVRASTERFORMAT));
@@ -205,22 +205,22 @@ static inline PixelUnpackFunc RasterUnpackFunc(RwRaster *raster) {
         RWERRORCORE((E_RW_DEBUGMESSAGE, "rwRASTERFORMATLUM8 not yet supported"));
         break;
     case rwRASTERFORMAT555:
-        unpack = fn_80491D98;
+        unpack = _rwDlConv555To8888;
         break;
     case rwRASTERFORMAT565:
-        unpack = fn_80491DBC;
+        unpack = _rwDlConv565To8888;
         break;
     case rwRASTERFORMAT1555:
-        unpack = fn_80491DE0;
+        unpack = _rwDlConv1555To8888;
         break;
     case rwRASTERFORMAT4444:
-        unpack = fn_80491E30;
+        unpack = _rwDlConv4444To8888;
         break;
     case rwRASTERFORMAT8888:
-        unpack = fn_80491EA0;
+        unpack = _rwDlConvDl8888To8888;
         break;
     case rwRASTERFORMAT888:
-        unpack = fn_80491E80;
+        unpack = _rwDlConvDl888To8888;
         break;
     default:
         RWERRORCORE((E_RW_INVRASTERFORMAT));
@@ -238,20 +238,20 @@ static inline PixelPackFunc RasterPackFunc(RwRaster *raster) {
         RWERRORCORE((E_RW_DEBUGMESSAGE, "rwRASTERFORMATLUM8 not yet supported"));
         break;
     case rwRASTERFORMAT555:
-        pack = fn_80491AD4;
+        pack = _rwDlConv8888To555;
         break;
     case rwRASTERFORMAT565:
-        pack = fn_80491AF4;
+        pack = _rwDlConv8888To565;
         break;
     case rwRASTERFORMAT1555:
     case rwRASTERFORMAT4444:
-        pack = fn_80491B14;
+        pack = _rwDlConv8888To555or3444;
         break;
     case rwRASTERFORMAT888:
-        pack = fn_80491B64;
+        pack = _rwDlConv8888ToDl888;
         break;
     case rwRASTERFORMAT8888:
-        pack = fn_80491B88;
+        pack = _rwDlConv8888ToDl8888;
         break;
     default:
         RWERRORCORE((E_RW_INVRASTERFORMAT));
@@ -261,7 +261,7 @@ static inline PixelPackFunc RasterPackFunc(RwRaster *raster) {
 }
 
 /* Copies a locked raster into a 4-bit image: only 4-bit rasters can be */
-static void fn_804920C8(RwImage *image, RwRaster *raster) {
+static void _rwDlImage4GetFromRaster(RwImage *image, RwRaster *raster) {
     PixelUnpackFunc unpack = RasterUnpackFunc(raster);
 
     switch (raster->depth) {
@@ -300,7 +300,7 @@ static void fn_804920C8(RwImage *image, RwRaster *raster) {
 }
 
 /* Copies a locked raster into an 8-bit image: only 4- and 8-bit rasters can be */
-static void fn_8049231C(RwImage *image, RwRaster *raster) {
+static void _rwDlImage8GetFromRaster(RwImage *image, RwRaster *raster) {
     PixelUnpackFunc unpack = RasterUnpackFunc(raster);
 
     switch (raster->depth) {
@@ -358,7 +358,7 @@ static void fn_8049231C(RwImage *image, RwRaster *raster) {
 }
 
 /* Copies a locked raster into a 32-bit image */
-static void fn_80492610(RwImage *image, RwRaster *raster) {
+static void _rwDlImage32GetFromRaster(RwImage *image, RwRaster *raster) {
     PixelUnpackFunc unpack = RasterUnpackFunc(raster);
     RwRGBA palette256[256];
     RwRGBA palette16[16];
@@ -448,7 +448,7 @@ static void fn_80492610(RwImage *image, RwRaster *raster) {
 
 /* Copies a raster into an image, locking the raster and its palette for reading when they are not
  * locked: out is the image and inOut the raster */
-RwBool fn_804929F0(void *out, void *inOut, RwInt32 numIn) {
+RwBool _rwDlImageGetFromRaster(void *out, void *inOut, RwInt32 numIn) {
     RwImage *image = (RwImage *)out;
     RwRaster *raster = (RwRaster *)inOut;
     RwBool unlockPixels = FALSE;
@@ -466,13 +466,13 @@ RwBool fn_804929F0(void *out, void *inOut, RwInt32 numIn) {
 
     switch (image->depth) {
     case 4:
-        fn_804920C8(image, raster);
+        _rwDlImage4GetFromRaster(image, raster);
         break;
     case 8:
-        fn_8049231C(image, raster);
+        _rwDlImage8GetFromRaster(image, raster);
         break;
     case 32:
-        fn_80492610(image, raster);
+        _rwDlImage32GetFromRaster(image, raster);
         break;
     default:
         RWERRORCORE((E_RW_INVIMAGEDEPTH));
@@ -488,8 +488,8 @@ RwBool fn_804929F0(void *out, void *inOut, RwInt32 numIn) {
     return TRUE;
 }
 
-/* A palettized copy of an image, with pixels of the given depth (inferred) */
-static RwImage *fn_80492B24(RwImage *image, RwInt32 depth) {
+/* A palettized copy of an image, with pixels of the given depth */
+static RwImage *_rwDolphinPalettizeImage(RwImage *image, RwInt32 depth) {
     RwPalQuant palQuant;
     RwImage *palettized = RwImageCreate(image->width, image->height, depth);
 
@@ -497,22 +497,22 @@ static RwImage *fn_80492B24(RwImage *image, RwInt32 depth) {
         return NULL;
     }
     RwImageAllocatePixels(palettized);
-    if (!fn_8048FED8(&palQuant)) {
+    if (!RwPalQuantInit(&palQuant)) {
         return NULL;
     }
-    fn_8048DEB0(&palQuant, image, 1.0f);
-    fn_8048F5D0(palettized->palette, 1 << depth, &palQuant);
-    fn_8048FAB0(palettized->cpPixels, palettized->stride, palettized->depth, FALSE, &palQuant,
-                image);
-    fn_804903F8(&palQuant);
+    RwPalQuantAddImage(&palQuant, image, 1.0f);
+    RwPalQuantResolvePalette(palettized->palette, 1 << depth, &palQuant);
+    RwPalQuantMatchImage(palettized->cpPixels, palettized->stride, palettized->depth, FALSE,
+                         &palQuant, image);
+    RwPalQuantTerm(&palQuant);
     return palettized;
 }
 
 /* Copies an image into a locked 4-bit raster, palettizing 8- and 32-bit images; the palette is
  * written when the locked mip level is the first */
-static void fn_80492BE8(RwRaster *raster, RwImage *image) {
+static void _rwDlRasterPalletized4SetFromImage(RwRaster *raster, RwImage *image) {
     RwGameCubeRasterExt *rasterExt =
-        RWPLUGINOFFSET(RwGameCubeRasterExt, raster->parent, lbl_805F1658);
+        RWPLUGINOFFSET(RwGameCubeRasterExt, raster->parent, _RwGameCubeRasterExtOffset);
     PixelPackFunc pack = RasterPackFunc(raster);
 
     switch (image->depth) {
@@ -542,10 +542,10 @@ static void fn_80492BE8(RwRaster *raster, RwImage *image) {
     }
     case 8:
     case 32: {
-        RwImage *palettized = fn_80492B24(image, raster->depth);
+        RwImage *palettized = _rwDolphinPalettizeImage(image, raster->depth);
 
         if (palettized != NULL) {
-            fn_80492BE8(raster, palettized);
+            _rwDlRasterPalletized4SetFromImage(raster, palettized);
             RwImageDestroy(palettized);
         }
         break;
@@ -557,7 +557,7 @@ static void fn_80492BE8(RwRaster *raster, RwImage *image) {
 }
 
 /* Copies an image into a locked 8-bit raster, palettizing 32-bit images */
-static void fn_80492E40(RwRaster *raster, RwImage *image) {
+static void _rwDlRasterPalletized8SetFromImage(RwRaster *raster, RwImage *image) {
     PixelPackFunc pack = RasterPackFunc(raster);
 
     switch (image->depth) {
@@ -565,7 +565,7 @@ static void fn_80492E40(RwRaster *raster, RwImage *image) {
     case 8: {
         RwInt32 y;
         RwGameCubeRasterExt *rasterExt =
-            RWPLUGINOFFSET(RwGameCubeRasterExt, raster->parent, lbl_805F1658);
+            RWPLUGINOFFSET(RwGameCubeRasterExt, raster->parent, _RwGameCubeRasterExtOffset);
 
         for (y = 0; y < raster->height; y++) {
             RwUInt8 *source = image->cpPixels + image->stride * y;
@@ -589,10 +589,10 @@ static void fn_80492E40(RwRaster *raster, RwImage *image) {
         break;
     }
     case 32: {
-        RwImage *palettized = fn_80492B24(image, raster->depth);
+        RwImage *palettized = _rwDolphinPalettizeImage(image, raster->depth);
 
         if (palettized != NULL) {
-            fn_80492E40(raster, palettized);
+            _rwDlRasterPalletized8SetFromImage(raster, palettized);
             RwImageDestroy(palettized);
         }
         break;
@@ -604,7 +604,7 @@ static void fn_80492E40(RwRaster *raster, RwImage *image) {
 }
 
 /* Copies an image into a locked 16-bit raster */
-static void fn_8049309C(RwRaster *raster, RwImage *image) {
+static void _rwDlRaster16SetFromImage(RwRaster *raster, RwImage *image) {
     PixelPackFunc pack = RasterPackFunc(raster);
     RwUInt16 palette[256];
 
@@ -653,7 +653,7 @@ static void fn_8049309C(RwRaster *raster, RwImage *image) {
 }
 
 /* Copies an image into a locked 32-bit raster */
-static void fn_80493330(RwRaster *raster, RwImage *image) {
+static void _rwDlRaster32SetFromImage(RwRaster *raster, RwImage *image) {
     PixelPackFunc pack = RasterPackFunc(raster);
     RwUInt32 palette[256];
 
@@ -703,7 +703,7 @@ static void fn_80493330(RwRaster *raster, RwImage *image) {
 
 /* Copies an image into a raster, locking the raster and its palette for writing when they are not
  * locked: inOut is the image; returns FALSE when a lock fails */
-RwBool fn_804935C4(void *out, void *inOut, RwInt32 numIn) {
+RwBool _rwDlRasterSetFromImage(void *out, void *inOut, RwInt32 numIn) {
     RwRaster *raster = (RwRaster *)out;
     RwInt32 format = RwRasterGetFormat(raster);
     RwImage *image = (RwImage *)inOut;
@@ -730,19 +730,19 @@ RwBool fn_804935C4(void *out, void *inOut, RwInt32 numIn) {
 
     switch (raster->depth) {
     case 4:
-        fn_80492BE8(raster, image);
+        _rwDlRasterPalletized4SetFromImage(raster, image);
         break;
     case 8:
-        fn_80492E40(raster, image);
+        _rwDlRasterPalletized8SetFromImage(raster, image);
         break;
     case 16:
-        fn_8049309C(raster, image);
+        _rwDlRaster16SetFromImage(raster, image);
         break;
     case 24:
         RWERRORCORE((E_RW_INVRASTERDEPTH));
         break;
     case 32:
-        fn_80493330(raster, image);
+        _rwDlRaster32SetFromImage(raster, image);
         break;
     default:
         RWERRORCORE((E_RW_INVRASTERDEPTH));
@@ -761,7 +761,7 @@ RwBool fn_804935C4(void *out, void *inOut, RwInt32 numIn) {
 /* The raster format that suits an image's colors: 4444 when any alpha is between 0x10 and 0xFE,
  * otherwise 1555 when any color is translucent and 565 when all are opaque, palettized for 4- and
  * 8-bit images */
-static RwInt32 fn_8049375C(RwImage *image) {
+static RwInt32 _rwDlImageFindFormat(RwImage *image) {
     RwInt32 depth = image->depth;
     RwBool translucent = FALSE;
     RwInt32 format;
@@ -832,7 +832,7 @@ static RwInt32 fn_8049375C(RwImage *image) {
 
 /* Sets a raster's type, size and format for an image: out is the raster, inOut the image and numIn
  * the raster type and format flags; returns FALSE for an unsupported type */
-RwBool fn_80493888(void *out, void *inOut, RwInt32 numIn) {
+RwBool _rwDlImageFindRasterFormat(void *out, void *inOut, RwInt32 numIn) {
     RwRaster *raster = (RwRaster *)out;
     RwImage *image = (RwImage *)inOut;
     RwInt32 type = numIn & rwRASTERTYPEMASK;
@@ -848,10 +848,10 @@ RwBool fn_80493888(void *out, void *inOut, RwInt32 numIn) {
         raster->width = (image->width > MAXRASTERSIZE) ? MAXRASTERSIZE : image->width;
         raster->height = (image->height > MAXRASTERSIZE) ? MAXRASTERSIZE : image->height;
         if (numIn & rwRASTERFORMATMIPMAP) {
-            raster->width = 1 << fn_80491AB4(raster->width);
-            raster->height = 1 << fn_80491AB4(raster->height);
+            raster->width = 1 << _rwDlFindMSB(raster->width);
+            raster->height = 1 << _rwDlFindMSB(raster->height);
         }
-        format = fn_8049375C(image);
+        format = _rwDlImageFindFormat(image);
         raster->cFormat =
             (format | (numIn & (rwRASTERFORMATMIPMAP | rwRASTERFORMATAUTOMIPMAP))) >> 8;
         return TRUE;

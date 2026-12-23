@@ -48,8 +48,8 @@ extern "C" void fn_80039618(UnkObject_80014534 *manager, RwTexDictionary *dictio
 
 /* Gives a texture whose raster has mip levels the filter mode s_filterMode and, for a palettized
  * raster or for a mipmapped one with rwFILTERLINEARMIPLINEAR, sets its LOD values again with edge
- * LOD on. In the second case the maximum anisotropy becomes GX_ANISO_4: fn_8049A518 passes its
- * last argument, 2, to GXInitTexObjLOD unchanged. A texture without mip levels gets
+ * LOD on. In the second case the maximum anisotropy becomes GX_ANISO_4: RwGameCubeTextureSetLOD
+ * passes its last argument, 2, to GXInitTexObjLOD unchanged. A texture without mip levels gets
  * rwFILTERLINEAR for rwFILTERLINEARMIPLINEAR and rwFILTERNEAREST otherwise. */
 static RwTexture *fn_80039528(RwTexture *texture, void *data) {
     RwReal lodBias;
@@ -62,10 +62,10 @@ static RwTexture *fn_80039528(RwTexture *texture, void *data) {
         RwTextureSetFilterMode(texture, s_filterMode);
         RwInt32 format = RwRasterGetFormat(raster);
         if (format & rwRASTERFORMATPALMASK) {
-            fn_8049A518(texture, lodBias, biasClamp, TRUE, 0);
+            RwGameCubeTextureSetLOD(texture, lodBias, biasClamp, TRUE, 0);
         } else if ((format & (rwRASTERFORMATMIPMAP | rwRASTERFORMATAUTOMIPMAP)) &&
                    s_filterMode == rwFILTERLINEARMIPLINEAR) {
-            fn_8049A518(texture, lodBias, biasClamp, TRUE, 2);
+            RwGameCubeTextureSetLOD(texture, lodBias, biasClamp, TRUE, 2);
         }
     } else if (s_filterMode == rwFILTERLINEARMIPLINEAR) {
         RwTextureSetFilterMode(texture, rwFILTERLINEAR);

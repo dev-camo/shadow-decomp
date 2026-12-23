@@ -56,14 +56,14 @@ RpAtomic *fn_80451BCC(RpAtomic *atomic, RpGameCubeRenderMesh *renderMesh) {
     RwUInt32 i;
 
     displayList = RPGAMECUBEINSTANCEDISPLAYLISTS(instance);
-    instance->syncToken = lbl_805EDF40;
+    instance->syncToken = _RwDlTokenCurrent;
     meshHeader = atomic->geometry->mesh;
     ltm = RwFrameGetLTM(atomic->object.parent);
     fn_80462C30(GAMECUBEVERTEXFORMAT(atomic->geometry), renderMesh);
 
     skin = fn_8044CCAC(atomic->geometry);
     if (skin->maxNumWeightsForVertex > 1) {
-        fn_804950AC(ltm, (renderMesh->geometryFlags & rpGEOMETRYNORMALS) != 0);
+        _rwDlTransformSetup(ltm, (renderMesh->geometryFlags & rpGEOMETRYNORMALS) != 0);
     } else {
         GXSetVtxDesc(GX_VA_PNMTXIDX, GX_DIRECT);
     }

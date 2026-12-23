@@ -380,9 +380,9 @@ static RwTexture *fn_80038B88(RwTexture *texture, void *data) {
         RwTextureSetFilterMode(texture, filterMode);
         RwInt32 format = RwRasterGetFormat(raster);
         if (format & rwRASTERFORMATPALMASK) {
-            fn_8049A518(texture, lodBias, biasClamp, TRUE, 0);
+            RwGameCubeTextureSetLOD(texture, lodBias, biasClamp, TRUE, 0);
         } else if (format & (rwRASTERFORMATMIPMAP | rwRASTERFORMATAUTOMIPMAP)) {
-            fn_8049A518(texture, lodBias, FALSE, FALSE, 0);
+            RwGameCubeTextureSetLOD(texture, lodBias, FALSE, FALSE, 0);
         }
     } else {
         if (filterMode == rwFILTERLINEARMIPLINEAR) {
@@ -390,7 +390,7 @@ static RwTexture *fn_80038B88(RwTexture *texture, void *data) {
         } else {
             RwTextureSetFilterMode(texture, rwFILTERNEAREST);
         }
-        fn_8049A518(texture, lodBias, biasClamp, TRUE, 0);
+        RwGameCubeTextureSetLOD(texture, lodBias, biasClamp, TRUE, 0);
     }
     return texture;
 }

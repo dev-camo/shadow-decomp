@@ -211,7 +211,8 @@ RwTexDictionary *RwTexDictionaryStreamRead(RwStream *stream) {
                 RwTexDictionaryDestroy(dict);
                 return NULL;
             }
-            /* cppcheck-suppress uninitvar ; fn_8049988C sets texture before it returns TRUE */
+            /* cppcheck-suppress uninitvar ; _rwDlNativeTextureRead sets texture before it returns
+             * TRUE */
             if (texture == NULL) {
                 RwTexDictionaryForAllTextures(dict, destroyTexture, NULL);
                 RwTexDictionaryDestroy(dict);

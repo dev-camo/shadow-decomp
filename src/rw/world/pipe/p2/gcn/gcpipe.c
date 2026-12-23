@@ -26,7 +26,7 @@ void *fn_80462914(void *object, RpGameCubeRenderMesh *pipeData) {
     RpGameCubeMaterialColorCallBack matFunc;
     RwMatrix offsetMatrix;
 
-    vbHeader->syncToken = lbl_805EDF40;
+    vbHeader->syncToken = _RwDlTokenCurrent;
     if (((RwObject *)object)->type == rpATOMIC) {
         RpAtomic *atomic = object;
 
@@ -54,9 +54,9 @@ void *fn_80462914(void *object, RpGameCubeRenderMesh *pipeData) {
 
     fn_80462C30(vtxFmt, pipeData);
     if (pipeData->geometryFlags & rpGEOMETRYNORMALS) {
-        fn_804950AC(ltm, TRUE);
+        _rwDlTransformSetup(ltm, TRUE);
     } else {
-        fn_804950AC(ltm, FALSE);
+        _rwDlTransformSetup(ltm, FALSE);
     }
     matFunc = fn_804655D4(pipeData->geometryFlags, pipeData->lightMask, pipeData->hasAmbient,
                           vbHeader->flags & rpGAMECUBEINSTANCEPRELITALPHA);
@@ -67,14 +67,15 @@ void *fn_80462914(void *object, RpGameCubeRenderMesh *pipeData) {
         while (numMeshes-- != 0) {
             RwTexture *texture = mesh->material->texture;
 
-            fn_80499C38(texture, 0);
+            _rwDlTextureSet(texture, 0);
             if (texture != NULL && texture->raster != NULL) {
-                RwGameCubeRasterExt *rasExt =
-                    RWPLUGINOFFSET(RwGameCubeRasterExt, texture->raster->parent, lbl_805F1658);
+                RwGameCubeRasterExt *rasExt = RWPLUGINOFFSET(
+                    RwGameCubeRasterExt, texture->raster->parent, _RwGameCubeRasterExtOffset);
 
-                fn_80497778((rasExt->flags & rwGAMECUBERASTERHASALPHA) ? FALSE : TRUE);
+                _rwDlRenderStateSetZCompLoc((rasExt->flags & rwGAMECUBERASTERHASALPHA) ? FALSE
+                                                                                       : TRUE);
             } else {
-                fn_80497778(TRUE);
+                _rwDlRenderStateSetZCompLoc(TRUE);
             }
             if (matFunc != NULL) {
                 matFunc(&pipeData->ambientColor, &mesh->material->color,
@@ -85,7 +86,7 @@ void *fn_80462914(void *object, RpGameCubeRenderMesh *pipeData) {
             mesh++;
         }
     } else {
-        fn_80497778(TRUE);
+        _rwDlRenderStateSetZCompLoc(TRUE);
         while (numMeshes-- != 0) {
             if (matFunc != NULL) {
                 matFunc(&pipeData->ambientColor, &mesh->material->color,

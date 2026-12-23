@@ -168,7 +168,7 @@ void UnkEffectManagerRW3Data44::fn_80437C40() {
                     if (m_parameters.field_0x3.red != 0xFF ||
                         m_parameters.field_0x3.green != 0xFF ||
                         m_parameters.field_0x3.blue != 0xFF) {
-                        fn_804951B8(m_raster, FALSE);
+                        RwGameCubeCameraTextureFlush(m_raster, FALSE);
                         m_vertices[0].emissiveColor.red = m_parameters.field_0x3.red;
                         m_vertices[0].emissiveColor.green = m_parameters.field_0x3.green;
                         m_vertices[0].emissiveColor.blue = m_parameters.field_0x3.blue;

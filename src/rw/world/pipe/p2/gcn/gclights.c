@@ -56,7 +56,7 @@ static inline void LightLoadDirectional(const RpLight *light, RwInt32 index) {
     GXLightObj *lightObj;
     RwV3d direction;
 
-    RwV3dTransformVector(&direction, &ltm->at, &lbl_805E31CC);
+    RwV3dTransformVector(&direction, &ltm->at, &_RwDlInvCamLTM);
     attenuation = LIGHTATTENUATION(light);
     if (!attenuation->enabled) {
         GXInitLightAttn(&lbl_805E16A0[index], 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f);
@@ -124,7 +124,7 @@ void fn_804643E8(RpLight *light, RpGameCubeRenderMesh *renderMesh) {
         GXInitLightColor(&lbl_805E16A0[renderMesh->numLights], color);
 
         ltm = RwFrameGetLTM(light->object.parent);
-        RwV3dTransformPoint(&position, &ltm->pos, &lbl_805E31CC);
+        RwV3dTransformPoint(&position, &ltm->pos, &_RwDlInvCamLTM);
         GXInitLightPos(&lbl_805E16A0[renderMesh->numLights], -position.x, position.y, -position.z);
 
         attenuation = LIGHTATTENUATION(light);
@@ -144,7 +144,7 @@ void fn_804643E8(RpLight *light, RpGameCubeRenderMesh *renderMesh) {
             }
             break;
         case rpLIGHTSPOT:
-            RwV3dTransformVector(&direction, &ltm->at, &lbl_805E31CC);
+            RwV3dTransformVector(&direction, &ltm->at, &_RwDlInvCamLTM);
             GXInitLightDir(&lbl_805E16A0[renderMesh->numLights], -direction.x, direction.y,
                            -direction.z);
             if (!attenuation->enabled) {
@@ -160,7 +160,7 @@ void fn_804643E8(RpLight *light, RpGameCubeRenderMesh *renderMesh) {
             }
             break;
         case rpLIGHTSPOTSOFT:
-            RwV3dTransformVector(&direction, &ltm->at, &lbl_805E31CC);
+            RwV3dTransformVector(&direction, &ltm->at, &_RwDlInvCamLTM);
             GXInitLightDir(&lbl_805E16A0[renderMesh->numLights], -direction.x, direction.y,
                            -direction.z);
             if (!attenuation->enabled) {

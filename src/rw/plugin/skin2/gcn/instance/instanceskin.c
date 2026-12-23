@@ -424,7 +424,7 @@ RwResEntry *fn_8044F9E4(RpGeometry *geometry, void *owner, RwResEntry **resEntry
     memory = resEntry + 1;
     memset(memory, 0, size);
     vbHeader = memory;
-    vbHeader->syncToken = lbl_805F1678;
+    vbHeader->syncToken = _RwDlTokenLastSeen;
     vbHeader->serialNum = geometry->mesh->serialNum;
     vbHeader->flags = 0;
     if (geometry->flags & rpGEOMETRYPRELIT) {
@@ -756,7 +756,7 @@ RwResEntry *fn_80450938(RpGeometry *geometry, void *owner, RwResEntry **resEntry
     memory = resEntry + 1;
     memset(memory, 0, size);
     vbHeader = memory;
-    vbHeader->syncToken = lbl_805F1678;
+    vbHeader->syncToken = _RwDlTokenLastSeen;
     vbHeader->serialNum = geometry->mesh->serialNum;
     vbHeader->flags = 0;
     if (geometry->flags & rpGEOMETRYPRELIT) {

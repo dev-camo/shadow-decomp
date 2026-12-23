@@ -925,9 +925,9 @@ void fn_8046F208(RpGameCubeVertexDescBuilder *builder, RpGameCubeInstanceData *i
 void fn_8046F6CC(RpGameCubeVertexDescBuilder *builder, RpGameCubeInstanceData *instance,
                  RpGameCubeVertexSource *source, RwBool compressedNormals, const RwV3d *origin);
 /* the GX draw sync token last read back from GX, also stamped on instances and rasters. Volatile:
- * the token test (fn_8049A78C) stores it and rereads it with no store in between, which only a
- * volatile object explains */
-extern volatile RwUInt16 lbl_805F1678;
+ * the token test (_rwDlTokenQueryDone) stores it and rereads it with no store in between, which
+ * only a volatile object explains */
+extern volatile RwUInt16 _RwDlTokenLastSeen;
 
 /* GameCube: the instanced data of a geometry that follows its resource entry: its vertex
  * descriptors, then a display list record per mesh after the variable descriptor table; only the
@@ -957,7 +957,7 @@ CHECK_SIZEOF(struct RpGameCubeInstanceData, 0x14);
 
 /* the next GX draw sync token. Volatile: every function that issues a token rereads it after
  * comparing it, which only a volatile object explains */
-extern volatile RwUInt16 lbl_805EDF40;
+extern volatile RwUInt16 _RwDlTokenCurrent;
 
 /* GX draw sync tokens wrap below this */
 #define rwGAMECUBEMAXSYNCTOKEN 0xE000
@@ -966,11 +966,11 @@ extern volatile RwUInt16 lbl_805EDF40;
  * is the current one */
 #define RPGAMECUBEWAITDRAWSYNC(syncToken)                                                          \
     do {                                                                                           \
-        if ((syncToken) == lbl_805EDF40) {                                                         \
-            GXSetDrawSync(lbl_805EDF40);                                                           \
-            lbl_805EDF40 = (lbl_805EDF40 + 1) % rwGAMECUBEMAXSYNCTOKEN;                            \
+        if ((syncToken) == _RwDlTokenCurrent) {                                                    \
+            GXSetDrawSync(_RwDlTokenCurrent);                                                      \
+            _RwDlTokenCurrent = (_RwDlTokenCurrent + 1) % rwGAMECUBEMAXSYNCTOKEN;                  \
         }                                                                                          \
-        while (!fn_8049A78C(syncToken)) {                                                          \
+        while (!_rwDlTokenQueryDone(syncToken)) {                                                  \
         }                                                                                          \
     } while (0)
 
@@ -1102,18 +1102,20 @@ extern RwInt32 lbl_805EDDD8;        /* the instancing optimisation mode (inferre
 RwInt32 fn_80462C28(void);          /* returns it */
 void fn_80462C20(RwInt32 optimize); /* sets it */
 
-void fn_804950AC(RwMatrix *matrix, RwBool normals);    /* loads the position (and normal) matrix */
-void fn_80499C38(RwTexture *texture, RwInt32 stage);   /* sets a texture */
-void fn_80497778(RwBool opaque);                       /* sets alpha compare for opaque textures */
-void fn_80499BC8(void);                                /* called when the device starts */
-RwBool fn_80497668(RwBool enable);                     /* enables or disables fog */
-void fn_804978C0(RwInt32 srcBlend, RwInt32 destBlend); /* sets the GX blend mode */
-void fn_80497F24(RwInt32 comp0, RwUInt8 ref0, RwInt32 op, RwInt32 comp1,
-                 RwUInt8 ref1); /* sets the alpha compare directly */
+/* loads the position (and normal) matrix */
+void _rwDlTransformSetup(RwMatrix *matrix, RwBool normals);
+void _rwDlTextureSet(RwTexture *texture, RwInt32 stage);
+void _rwDlRenderStateSetZCompLoc(RwBool opaque); /* sets alpha compare for opaque textures */
+void _rwDlTextureCacheInit(void);                /* called when the device starts */
+RwBool _rwDlRenderStateFogEnable(RwBool enable); /* enables or disables fog */
+/* sets the GX blend mode */
+void _rwDlSetRenderStateSrcDestBlend(RwInt32 srcBlend, RwInt32 destBlend);
+void RwGameCubeSetAlphaCompare(RwInt32 comp0, RwUInt8 ref0, RwInt32 op, RwInt32 comp1,
+                               RwUInt8 ref1); /* sets the alpha compare directly */
 
 /* sets and gets a texture's GX LOD parameters (inferred) */
-void fn_8049A518(RwTexture *texture, RwReal lodBias, RwBool biasClamp, RwBool edgeLOD,
-                 RwInt32 maxAniso);
+void RwGameCubeTextureSetLOD(RwTexture *texture, RwReal lodBias, RwBool biasClamp, RwBool edgeLOD,
+                             RwInt32 maxAniso);
 void fn_8049A6E4(RwTexture *texture, RwReal *lodBias, RwBool *biasClamp, RwBool *edgeLOD,
                  RwInt32 *maxAniso);
 
@@ -1142,9 +1144,10 @@ CHECK_SIZEOF(RwGameCubeRasterExt, 0x34);
 /* The raster plugin data flag of pixel formats with alpha */
 #define rwGAMECUBERASTERHASALPHA 0x1
 
-extern RwInt32 lbl_805F1658;                             /* raster plugin offset */
-RwInt32 fn_80495558(RwRaster *raster);                   /* the bytes of all its mip levels */
-RwBool fn_80496A20(RwRaster *raster, RwUInt8 numLevels); /* allocates its texels and palette */
+extern RwInt32 _RwGameCubeRasterExtOffset;    /* raster plugin offset */
+RwInt32 _rwDlRasterGetSize(RwRaster *raster); /* the bytes of all its mip levels */
+/* allocates its texels and palette */
+RwBool _rwDlTextureRasterCreate(RwRaster *raster, RwUInt8 numLevels);
 
 /* The GameCube texture plugin data (0x24 bytes; names inferred): the GX texture object built from
  * the texture's raster, and flags. The low 16 bits of the flags keep the filter mode and addressing
@@ -1195,7 +1198,7 @@ typedef struct RwGameCubeRenderState {
 } RwGameCubeRenderState;
 CHECK_SIZEOF(RwGameCubeRenderState, 0x50);
 
-extern RwGameCubeRenderState lbl_805E3210; /* the render state cache */
+extern RwGameCubeRenderState _RwDlStateCache; /* the render state cache */
 
 #ifdef __cplusplus
 }

@@ -12,26 +12,26 @@
 #define PALQUANTCOMPONENTBITS 8
 
 /* The number of bit levels of the tree */
-static RwUInt32 lbl_805EDF20 = 6;
+static RwUInt32 QuantDepth = 6;
 
 /* Each component value's bits, spread out to every fourth bit so that four components interleave
  * into a tree index */
-static RwUInt32 lbl_805E2D58[256];
+static RwUInt32 splice[256];
 
 /* The tree index of a color: its components' high bits interleaved, red highest (inferred
  * helper) */
 static inline RwUInt32 PalQuantIndex(RwRGBA *color, RwInt32 shift) {
-    return (lbl_805E2D58[color->red >> shift] << 3) | (lbl_805E2D58[color->green >> shift] << 2) |
-           (lbl_805E2D58[color->blue >> shift] << 1) | lbl_805E2D58[color->alpha >> shift];
+    return (splice[color->red >> shift] << 3) | (splice[color->green >> shift] << 2) |
+           (splice[color->blue >> shift] << 1) | splice[color->alpha >> shift];
 }
 
 /* Turns weighted red and blue back into plain components */
-static void fn_8048D85C(RwRGBAReal *color) {
+static void FromMatchSpace(RwRGBAReal *color) {
     color->red /= PALQUANTREDWEIGHT;
     color->blue /= PALQUANTBLUEWEIGHT;
 }
 
-static void fn_8048D880(rwPalQuantLeafNode *leaf) {
+static void InitLeaf(rwPalQuantLeafNode *leaf) {
     leaf->palIndex = 0;
     leaf->weight = 0.0f;
     leaf->sums.red = 0.0f;
@@ -43,7 +43,7 @@ static void fn_8048D880(rwPalQuantLeafNode *leaf) {
 
 /* Turns a leaf's sums of the colors' low bits into sums of whole colors: the error loses its mean
  * term, and the cell's corner color is added for every weighted color */
-static void fn_8048D8A8(rwPalQuantLeafNode *leaf, RwRGBA *corner) {
+static void LeafCalcStats(rwPalQuantLeafNode *leaf, RwRGBA *corner) {
     RwRGBAReal color;
 
     leaf->error -= (leaf->sums.red * leaf->sums.red + leaf->sums.green * leaf->sums.green +
@@ -66,8 +66,8 @@ static void fn_8048D8A8(rwPalQuantLeafNode *leaf, RwRGBA *corner) {
 }
 
 /* Merges two leaves' statistics; the error gains the cost of merging their means */
-static void fn_8048D9C8(rwPalQuantLeafNode *result, rwPalQuantLeafNode *leaf1,
-                        rwPalQuantLeafNode *leaf2) {
+static void StatsAdd(rwPalQuantLeafNode *result, rwPalQuantLeafNode *leaf1,
+                     rwPalQuantLeafNode *leaf2) {
     result->error = leaf1->error + leaf2->error;
     if (leaf1->weight > 0.0f && leaf2->weight > 0.0f) {
         RwReal recip1 = 1.0f / leaf1->weight;
@@ -90,12 +90,12 @@ static void fn_8048D9C8(rwPalQuantLeafNode *result, rwPalQuantLeafNode *leaf1,
 }
 
 /* A leaf's mean color, as bytes */
-static void fn_8048DAC8(RwRGBA *color, rwPalQuantLeafNode *leaf) {
+static void RepresentativeColor(RwRGBA *color, rwPalQuantLeafNode *leaf) {
     RwRGBAReal mean;
     RwInt32 rgba[4];
 
     RwRGBARealScale(&mean, &leaf->sums, 1.0f / leaf->weight);
-    fn_8048D85C(&mean);
+    FromMatchSpace(&mean);
 
     rgba[0] = (RwInt32)(255.99f * mean.red);
     rgba[1] = (RwInt32)(255.99f * mean.green);
@@ -119,7 +119,7 @@ static void fn_8048DAC8(RwRGBA *color, rwPalQuantLeafNode *leaf) {
     }
 }
 
-static void fn_8048DBA4(rwPalQuantOctNode **children) {
+static void InitBranch(rwPalQuantOctNode **children) {
     RwInt32 i;
 
     for (i = 0; i < 16; i++) {
@@ -128,8 +128,8 @@ static void fn_8048DBA4(rwPalQuantOctNode **children) {
 }
 
 /* The leaf of a tree index, creating the nodes on the way */
-static rwPalQuantOctNode *fn_8048DBEC(RwPalQuant *palQuant, rwPalQuantOctNode *node, RwUInt32 index,
-                                      RwInt32 level) {
+static rwPalQuantOctNode *AllocateToLeaf(RwPalQuant *palQuant, rwPalQuantOctNode *node,
+                                         RwUInt32 index, RwInt32 level) {
     if (level == 0) {
         return node;
     }
@@ -138,12 +138,12 @@ static rwPalQuantOctNode *fn_8048DBEC(RwPalQuant *palQuant, rwPalQuantOctNode *n
             palQuant->nodeFreeList, rwMEMHINTDUR_EVENT | rwID_DRIVERMODULE);
 
         node->children[index & 0xF] = child;
-        fn_8048DBA4(child->children);
+        InitBranch(child->children);
         if (level == 1) {
-            fn_8048D880(&child->leaf);
+            InitLeaf(&child->leaf);
         }
     }
-    return fn_8048DBEC(palQuant, node->children[index & 0xF], index >> 4, level - 1);
+    return AllocateToLeaf(palQuant, node->children[index & 0xF], index >> 4, level - 1);
 }
 
 /* Adds a weighted color's low bits to its leaf (inferred helper) */
@@ -151,7 +151,7 @@ static inline void PalQuantAddColor(rwPalQuantLeafNode *leaf, RwRGBA *color, RwR
     RwUInt8 mask;
     RwRGBAReal low;
 
-    mask = (RwUInt8)((1 << (PALQUANTCOMPONENTBITS - lbl_805EDF20)) - 1);
+    mask = (RwUInt8)((1 << (PALQUANTCOMPONENTBITS - QuantDepth)) - 1);
     low.red = (1.0f / 255.0f) * (RwReal)(RwUInt8)(color->red & mask);
     low.green = (1.0f / 255.0f) * (RwReal)(RwUInt8)(color->green & mask);
     low.blue = (1.0f / 255.0f) * (RwReal)(RwUInt8)(color->blue & mask);
@@ -166,7 +166,7 @@ static inline void PalQuantAddColor(rwPalQuantLeafNode *leaf, RwRGBA *color, RwR
 }
 
 /* Adds an image's colors to the quantizer, each with the weight */
-void fn_8048DEB0(RwPalQuant *palQuant, RwImage *image, RwReal weight) {
+void RwPalQuantAddImage(RwPalQuant *palQuant, RwImage *image, RwReal weight) {
     RwInt32 columns;
     RwInt32 rows;
     RwInt32 stride;
@@ -190,9 +190,9 @@ void fn_8048DEB0(RwPalQuant *palQuant, RwImage *image, RwReal weight) {
             pixel = row;
             while (columns-- != 0) {
                 color = &palette[*pixel];
-                level = lbl_805EDF20;
-                leaf = fn_8048DBEC(palQuant, palQuant->root,
-                                   PalQuantIndex(color, PALQUANTCOMPONENTBITS - level), level);
+                level = QuantDepth;
+                leaf = AllocateToLeaf(palQuant, palQuant->root,
+                                      PalQuantIndex(color, PALQUANTCOMPONENTBITS - level), level);
                 PalQuantAddColor(&leaf->leaf, color, weight);
                 pixel++;
             }
@@ -204,9 +204,9 @@ void fn_8048DEB0(RwPalQuant *palQuant, RwImage *image, RwReal weight) {
             columns = image->width;
             rgba = (RwRGBA *)row;
             while (columns-- != 0) {
-                level = lbl_805EDF20;
-                leaf = fn_8048DBEC(palQuant, palQuant->root,
-                                   PalQuantIndex(rgba, PALQUANTCOMPONENTBITS - level), level);
+                level = QuantDepth;
+                leaf = AllocateToLeaf(palQuant, palQuant->root,
+                                      PalQuantIndex(rgba, PALQUANTCOMPONENTBITS - level), level);
                 PalQuantAddColor(&leaf->leaf, rgba, weight);
                 rgba++;
             }
@@ -217,7 +217,7 @@ void fn_8048DEB0(RwPalQuant *palQuant, RwImage *image, RwReal weight) {
 }
 
 /* Gives the leaves of a cell (corner, 1 << level wide) that are in a box a palette index */
-static void fn_8048E300(rwPalQuantOctNode *node, RwInt32 *corner, RwInt32 level, rwPalQuantBox *box,
+static void assignindex(rwPalQuantOctNode *node, RwInt32 *corner, RwInt32 level, rwPalQuantBox *box,
                         RwInt32 index) {
     rwPalQuantBox cell;
     RwInt32 i;
@@ -265,14 +265,14 @@ static void fn_8048E300(rwPalQuantOctNode *node, RwInt32 *corner, RwInt32 level,
             subCorner[1] = corner[1] + (((i >> 2) & 1) << level);
             subCorner[2] = corner[2] + (((i >> 1) & 1) << level);
             subCorner[3] = corner[3] + ((i & 1) << level);
-            fn_8048E300(node->children[i], subCorner, level, box, index);
+            assignindex(node->children[i], subCorner, level, box, index);
         }
     }
 }
 
 /* Adds the statistics of the leaves of a cell (corner, 1 << level wide) that are in a box */
-static void fn_8048E47C(rwPalQuantOctNode *node, RwInt32 *corner, RwInt32 level, rwPalQuantBox *box,
-                        rwPalQuantLeafNode *result) {
+static void addvolume(rwPalQuantOctNode *node, RwInt32 *corner, RwInt32 level, rwPalQuantBox *box,
+                      rwPalQuantLeafNode *result) {
     rwPalQuantBox cell;
     RwInt32 i;
     RwInt32 d0;
@@ -319,7 +319,7 @@ static void fn_8048E47C(rwPalQuantOctNode *node, RwInt32 *corner, RwInt32 level,
         d3 = box->upper[3] - cell.upper[3];
         if (d0 >= 0 && d1 >= 0 && d2 >= 0 && d3 >= 0) {
             /* The cell is inside the box */
-            fn_8048D9C8(result, result, &node->leaf);
+            StatsAdd(result, result, &node->leaf);
             return;
         }
     }
@@ -333,7 +333,7 @@ static void fn_8048E47C(rwPalQuantOctNode *node, RwInt32 *corner, RwInt32 level,
             subCorner[1] = corner[1] + (((i >> 2) & 1) << level);
             subCorner[2] = corner[2] + (((i >> 1) & 1) << level);
             subCorner[3] = corner[3] + ((i & 1) << level);
-            fn_8048E47C(node->children[i], subCorner, level, box, result);
+            addvolume(node->children[i], subCorner, level, box, result);
         }
     }
 }
@@ -367,7 +367,7 @@ static inline void PalQuantSubtract(rwPalQuantLeafNode *result, rwPalQuantLeafNo
 
 /* Searches one axis of a box for the cut that leaves the least error in its two halves; returns
  * that error, and the cut through cut[axis], when it is less than the box's own */
-static RwReal fn_8048E748(rwPalQuantOctNode *root, rwPalQuantBox *box, RwInt32 axis, RwInt32 *cut,
+static RwReal FindBestCut(rwPalQuantOctNode *root, rwPalQuantBox *box, RwInt32 axis, RwInt32 *cut,
                           rwPalQuantLeafNode *whole) {
     rwPalQuantBox half;
     rwPalQuantLeafNode inner;
@@ -391,8 +391,8 @@ static RwReal fn_8048E748(rwPalQuantOctNode *root, rwPalQuantBox *box, RwInt32 a
         corner[1] = 0;
         corner[2] = 0;
         corner[3] = 0;
-        fn_8048D880(&inner);
-        fn_8048E47C(root, corner, lbl_805EDF20, &half, &inner);
+        InitLeaf(&inner);
+        addvolume(root, corner, QuantDepth, &half, &inner);
 
         /* ...and of the upper half, the rest of the box */
         PalQuantSubtract(&outer, whole, &inner);
@@ -420,17 +420,17 @@ static RwReal fn_8048E748(rwPalQuantOctNode *root, rwPalQuantBox *box, RwInt32 a
 
 /* Cuts a box along the axis that leaves the least error, into it and a new box, when that error is
  * less than the box's own */
-static RwBool fn_8048E988(rwPalQuantOctNode *root, rwPalQuantLeafNode *whole, rwPalQuantBox *box,
-                          rwPalQuantBox *newBox) {
+static RwBool nCut(rwPalQuantOctNode *root, rwPalQuantLeafNode *whole, rwPalQuantBox *box,
+                   rwPalQuantBox *newBox) {
     RwReal errors[4];
     RwInt32 cut[4];
     RwInt32 axis;
     RwInt32 i;
 
-    errors[0] = fn_8048E748(root, box, 0, cut, whole);
-    errors[1] = fn_8048E748(root, box, 1, cut, whole);
-    errors[2] = fn_8048E748(root, box, 2, cut, whole);
-    errors[3] = fn_8048E748(root, box, 3, cut, whole);
+    errors[0] = FindBestCut(root, box, 0, cut, whole);
+    errors[1] = FindBestCut(root, box, 1, cut, whole);
+    errors[2] = FindBestCut(root, box, 2, cut, whole);
+    errors[3] = FindBestCut(root, box, 3, cut, whole);
 
     axis = 0;
     for (i = 0; i < 4; i++) {
@@ -453,7 +453,7 @@ static RwBool fn_8048E988(rwPalQuantOctNode *root, rwPalQuantLeafNode *whole, rw
 
 /* Turns the statistics of a cell (corner color, level) and its descendants into sums of whole
  * colors, merging them into each node; returns the node's statistics, NULL without a node */
-static rwPalQuantLeafNode *fn_8048EB24(rwPalQuantOctNode *node, RwRGBA *corner, RwInt32 level) {
+static rwPalQuantLeafNode *CalcNodeWeights(rwPalQuantOctNode *node, RwRGBA *corner, RwInt32 level) {
     rwPalQuantLeafNode *leaf;
     RwInt32 i;
 
@@ -461,36 +461,36 @@ static rwPalQuantLeafNode *fn_8048EB24(rwPalQuantOctNode *node, RwRGBA *corner, 
     if (node != NULL) {
         leaf = &node->leaf;
         if (level > 0) {
-            fn_8048D880(leaf);
+            InitLeaf(leaf);
             for (i = 0; i < 16; i++) {
                 RwRGBA subCorner;
                 rwPalQuantLeafNode *child;
-                RwUInt32 shift = level - 1 + (PALQUANTCOMPONENTBITS - lbl_805EDF20);
+                RwUInt32 shift = level - 1 + (PALQUANTCOMPONENTBITS - QuantDepth);
 
                 subCorner.red = corner->red + (((i >> 3) & 1) << shift);
                 subCorner.green = corner->green + (((i >> 2) & 1) << shift);
                 subCorner.blue = corner->blue + (((i >> 1) & 1) << shift);
                 subCorner.alpha = corner->alpha + ((i & 1) << shift);
-                child = fn_8048EB24(node->children[i], &subCorner, level - 1);
+                child = CalcNodeWeights(node->children[i], &subCorner, level - 1);
                 if (child != NULL) {
-                    fn_8048D9C8(leaf, leaf, child);
+                    StatsAdd(leaf, leaf, child);
                 }
             }
         } else {
-            fn_8048D8A8(leaf, corner);
+            LeafCalcStats(leaf, corner);
         }
     }
     return leaf;
 }
 
-static RwInt32 fn_8048EEFC(rwPalQuantOctNode *node, RwInt32 level) {
+static RwInt32 CountLeafs(rwPalQuantOctNode *node, RwInt32 level) {
     RwInt32 i;
     RwInt32 count = 0;
 
     if (node != NULL) {
         if (level > 0) {
             for (i = 0; i < 16; i++) {
-                count += fn_8048EEFC(node->children[i], level - 1);
+                count += CountLeafs(node->children[i], level - 1);
             }
         } else {
             count = 1;
@@ -500,16 +500,17 @@ static RwInt32 fn_8048EEFC(rwPalQuantOctNode *node, RwInt32 level) {
 }
 
 /* Gives each leaf the next palette index and its mean color; returns the next index */
-static RwInt32 fn_8048F1E4(rwPalQuantOctNode *node, RwRGBA *palette, RwInt32 index, RwInt32 level) {
+static RwInt32 ExtractNodes(rwPalQuantOctNode *node, RwRGBA *palette, RwInt32 index,
+                            RwInt32 level) {
     RwInt32 i;
 
     if (node != NULL) {
         if (level > 0) {
             for (i = 0; i < 16; i++) {
-                index = fn_8048F1E4(node->children[i], palette, index, level - 1);
+                index = ExtractNodes(node->children[i], palette, index, level - 1);
             }
         } else {
-            fn_8048DAC8(&palette[index], &node->leaf);
+            RepresentativeColor(&palette[index], &node->leaf);
             node->leaf.palIndex = index;
             index++;
         }
@@ -517,11 +518,11 @@ static RwInt32 fn_8048F1E4(rwPalQuantOctNode *node, RwRGBA *palette, RwInt32 ind
     return index;
 }
 
-static RwUInt8 fn_8048F4B4(rwPalQuantOctNode *node, RwUInt32 index, RwInt32 level) {
+static RwUInt8 GetIndex(rwPalQuantOctNode *node, RwUInt32 index, RwInt32 level) {
     if (level == 0) {
         return node->leaf.palIndex;
     }
-    return fn_8048F4B4(node->children[index & 0xF], index >> 4, level - 1);
+    return GetIndex(node->children[index & 0xF], index >> 4, level - 1);
 }
 
 /* The statistics of the colors in a box (inferred helper) */
@@ -533,8 +534,8 @@ static inline void PalQuantBoxStats(rwPalQuantOctNode *root, rwPalQuantBox *box,
     origin[1] = 0;
     origin[2] = 0;
     origin[3] = 0;
-    fn_8048D880(stats);
-    fn_8048E47C(root, origin, lbl_805EDF20, box, stats);
+    InitLeaf(stats);
+    addvolume(root, origin, QuantDepth, box, stats);
 }
 
 /* Gives the leaves in a box a palette index (inferred helper) */
@@ -545,17 +546,17 @@ static inline void PalQuantSetBoxIndex(rwPalQuantOctNode *root, rwPalQuantBox *b
     origin[1] = 0;
     origin[2] = 0;
     origin[3] = 0;
-    fn_8048E300(root, origin, lbl_805EDF20, box, index);
+    assignindex(root, origin, QuantDepth, box, index);
 }
 
 /* Makes a palette of at most maxColors colors from the colors added; returns how many it has */
-RwInt32 fn_8048F5D0(RwRGBA *palette, RwInt32 maxColors, RwPalQuant *palQuant) {
+RwInt32 RwPalQuantResolvePalette(RwRGBA *palette, RwInt32 maxColors, RwPalQuant *palQuant) {
     RwRGBA corner = {0, 0, 0, 0};
     RwInt32 numColors;
     RwInt32 numLeaves;
     RwInt32 i;
 
-    fn_8048EB24(palQuant->root, &corner, lbl_805EDF20);
+    CalcNodeWeights(palQuant->root, &corner, QuantDepth);
     for (i = 0; i < maxColors; i++) {
         palette[i].red = 0;
         palette[i].green = 0;
@@ -564,21 +565,21 @@ RwInt32 fn_8048F5D0(RwRGBA *palette, RwInt32 maxColors, RwPalQuant *palQuant) {
     }
 
     numColors = maxColors;
-    numLeaves = fn_8048EEFC(palQuant->root, lbl_805EDF20);
+    numLeaves = CountLeafs(palQuant->root, QuantDepth);
     if (numLeaves <= numColors) {
         /* Every leaf has its own color */
         numColors = numLeaves;
-        fn_8048F1E4(palQuant->root, palette, 0, lbl_805EDF20);
+        ExtractNodes(palQuant->root, palette, 0, QuantDepth);
     } else {
         /* One box holds every color... */
         palQuant->boxes[0].lower[0] = 0;
         palQuant->boxes[0].lower[1] = 0;
         palQuant->boxes[0].lower[2] = 0;
         palQuant->boxes[0].lower[3] = 0;
-        palQuant->boxes[0].upper[0] = 1 << lbl_805EDF20;
-        palQuant->boxes[0].upper[1] = 1 << lbl_805EDF20;
-        palQuant->boxes[0].upper[2] = 1 << lbl_805EDF20;
-        palQuant->boxes[0].upper[3] = 1 << lbl_805EDF20;
+        palQuant->boxes[0].upper[0] = 1 << QuantDepth;
+        palQuant->boxes[0].upper[1] = 1 << QuantDepth;
+        palQuant->boxes[0].upper[2] = 1 << QuantDepth;
+        palQuant->boxes[0].upper[3] = 1 << QuantDepth;
         PalQuantBoxStats(palQuant->root, &palQuant->boxes[0], &palQuant->boxStats[0]);
         palQuant->boxErrors[0] = palQuant->boxStats[0].error;
 
@@ -599,8 +600,8 @@ RwInt32 fn_8048F5D0(RwRGBA *palette, RwInt32 maxColors, RwPalQuant *palQuant) {
                 break;
             }
 
-            if (fn_8048E988(palQuant->root, &palQuant->boxStats[next], &palQuant->boxes[next],
-                            &palQuant->boxes[i])) {
+            if (nCut(palQuant->root, &palQuant->boxStats[next], &palQuant->boxes[next],
+                     &palQuant->boxes[i])) {
                 PalQuantBoxStats(palQuant->root, &palQuant->boxes[next], &palQuant->boxStats[next]);
                 PalQuantBoxStats(palQuant->root, &palQuant->boxes[i], &palQuant->boxStats[i]);
                 palQuant->boxErrors[next] = palQuant->boxStats[next].error;
@@ -615,7 +616,7 @@ RwInt32 fn_8048F5D0(RwRGBA *palette, RwInt32 maxColors, RwPalQuant *palQuant) {
         /* Each box's leaves take its index, and the palette its mean color */
         for (i = 0; i < numColors; i++) {
             PalQuantSetBoxIndex(palQuant->root, &palQuant->boxes[i], i);
-            fn_8048DAC8(&palette[i], &palQuant->boxStats[i]);
+            RepresentativeColor(&palette[i], &palQuant->boxStats[i]);
         }
     }
     return numColors;
@@ -623,8 +624,8 @@ RwInt32 fn_8048F5D0(RwRGBA *palette, RwInt32 maxColors, RwPalQuant *palQuant) {
 
 /* Writes an image's pixels as the palette indices of their colors: two to a byte (the first in the
  * low nibble) for packed 4-bit pixels */
-void fn_8048FAB0(RwUInt8 *pixels, RwInt32 stride, RwInt32 depth, RwBool packed,
-                 RwPalQuant *palQuant, RwImage *image) {
+void RwPalQuantMatchImage(RwUInt8 *pixels, RwInt32 stride, RwInt32 depth, RwBool packed,
+                          RwPalQuant *palQuant, RwImage *image) {
     RwUInt32 width;
     RwUInt32 x;
     RwUInt32 rows;
@@ -650,9 +651,9 @@ void fn_8048FAB0(RwUInt8 *pixels, RwInt32 stride, RwInt32 depth, RwBool packed,
                 for (x = 0; x < width; x++) {
                     RwRGBA *color = &palette[*source++];
 
-                    index = fn_8048F4B4(palQuant->root,
-                                        PalQuantIndex(color, PALQUANTCOMPONENTBITS - lbl_805EDF20),
-                                        lbl_805EDF20);
+                    index = GetIndex(palQuant->root,
+                                     PalQuantIndex(color, PALQUANTCOMPONENTBITS - QuantDepth),
+                                     QuantDepth);
                     if (x & 1) {
                         *destination &= 0x0F;
                         *destination |= (index & 0x0F) << 4;
@@ -677,9 +678,9 @@ void fn_8048FAB0(RwUInt8 *pixels, RwInt32 stride, RwInt32 depth, RwBool packed,
                 for (x = 0; x < width; x++) {
                     RwRGBA *color = source++;
 
-                    index = fn_8048F4B4(palQuant->root,
-                                        PalQuantIndex(color, PALQUANTCOMPONENTBITS - lbl_805EDF20),
-                                        lbl_805EDF20);
+                    index = GetIndex(palQuant->root,
+                                     PalQuantIndex(color, PALQUANTCOMPONENTBITS - QuantDepth),
+                                     QuantDepth);
                     if (x & 1) {
                         *destination &= 0x0F;
                         *destination |= (index & 0x0F) << 4;
@@ -710,9 +711,9 @@ void fn_8048FAB0(RwUInt8 *pixels, RwInt32 stride, RwInt32 depth, RwBool packed,
                 while (width-- != 0) {
                     RwRGBA *color = &palette[*source++];
 
-                    index = fn_8048F4B4(palQuant->root,
-                                        PalQuantIndex(color, PALQUANTCOMPONENTBITS - lbl_805EDF20),
-                                        lbl_805EDF20);
+                    index = GetIndex(palQuant->root,
+                                     PalQuantIndex(color, PALQUANTCOMPONENTBITS - QuantDepth),
+                                     QuantDepth);
                     *destination++ = index;
                 }
                 sourceRow += sourceStride;
@@ -730,9 +731,9 @@ void fn_8048FAB0(RwUInt8 *pixels, RwInt32 stride, RwInt32 depth, RwBool packed,
                 while (width-- != 0) {
                     RwRGBA *color = source++;
 
-                    index = fn_8048F4B4(palQuant->root,
-                                        PalQuantIndex(color, PALQUANTCOMPONENTBITS - lbl_805EDF20),
-                                        lbl_805EDF20);
+                    index = GetIndex(palQuant->root,
+                                     PalQuantIndex(color, PALQUANTCOMPONENTBITS - QuantDepth),
+                                     QuantDepth);
                     *destination++ = index;
                 }
                 sourceRow += sourceStride;
@@ -745,45 +746,45 @@ void fn_8048FAB0(RwUInt8 *pixels, RwInt32 stride, RwInt32 depth, RwBool packed,
 }
 
 /* Initializes a quantizer: the bit spreading table, the free list of tree nodes and the root */
-RwBool fn_8048FED8(RwPalQuant *palQuant) {
+RwBool RwPalQuantInit(RwPalQuant *palQuant) {
     RwUInt32 value;
     RwUInt32 bit;
     RwUInt32 numValues;
 
-    numValues = 1 << lbl_805EDF20;
+    numValues = 1 << QuantDepth;
     for (value = 0; value < numValues; value++) {
         RwUInt32 bits = 0;
 
-        for (bit = 0; bit < lbl_805EDF20; bit++) {
-            bits |= (value & (1 << bit)) ? (1 << ((lbl_805EDF20 - 1 - bit) * 4)) : 0;
+        for (bit = 0; bit < QuantDepth; bit++) {
+            bits |= (value & (1 << bit)) ? (1 << ((QuantDepth - 1 - bit) * 4)) : 0;
         }
-        lbl_805E2D58[value] = bits;
+        splice[value] = bits;
     }
 
     palQuant->nodeFreeList = RwFreeListCreate(sizeof(rwPalQuantOctNode), 1024, 4,
                                               rwMEMHINTDUR_EVENT | rwID_DRIVERMODULE);
     palQuant->root = (rwPalQuantOctNode *)RwFreeListAlloc(palQuant->nodeFreeList,
                                                           rwMEMHINTDUR_EVENT | rwID_DRIVERMODULE);
-    fn_8048DBA4(palQuant->root->children);
+    InitBranch(palQuant->root->children);
     return TRUE;
 }
 
 /* Frees a node and its descendants */
-static void fn_804900D4(RwPalQuant *palQuant, rwPalQuantOctNode *node, RwInt32 level) {
+static void DeleteOctTree(RwPalQuant *palQuant, rwPalQuantOctNode *node, RwInt32 level) {
     if (node != NULL) {
         if (level > 0) {
             RwInt32 i;
 
             for (i = 0; i < 16; i++) {
-                fn_804900D4(palQuant, node->children[i], level - 1);
+                DeleteOctTree(palQuant, node->children[i], level - 1);
             }
         }
         RwFreeListFree(palQuant->nodeFreeList, node);
     }
 }
 
-void fn_804903F8(RwPalQuant *palQuant) {
-    fn_804900D4(palQuant, palQuant->root, lbl_805EDF20);
+void RwPalQuantTerm(RwPalQuant *palQuant) {
+    DeleteOctTree(palQuant, palQuant->root, QuantDepth);
     palQuant->root = NULL;
     RwFreeListDestroy(palQuant->nodeFreeList);
 }

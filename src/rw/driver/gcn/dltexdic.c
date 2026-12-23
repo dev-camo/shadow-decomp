@@ -39,7 +39,7 @@ CHECK_SIZEOF(RwGameCubeNativeRaster, 0x10);
 
 /* Gets the stream size of a native texture: out is the size and inOut the texture. A texture
  * without a raster is counted with the texture part only. */
-RwBool fn_8049952C(void *out, void *inOut, RwInt32 numIn) {
+RwBool _rwDlNativeTextureGetSize(void *out, void *inOut, RwInt32 numIn) {
     RwInt32 *size = (RwInt32 *)out;
     RwRaster *raster = ((RwTexture *)inOut)->raster;
     RwInt32 total;
@@ -54,13 +54,13 @@ RwBool fn_8049952C(void *out, void *inOut, RwInt32 numIn) {
         total += PALETTESIZE(raster);
     }
     total += sizeof(RwUInt32);
-    total += fn_80495558(raster);
+    total += _rwDlRasterGetSize(raster);
     *size = total;
     return TRUE;
 }
 
 /* Writes a native texture to a stream: inOut is the texture */
-RwBool fn_804995B4(void *stream, void *inOut, RwInt32 numIn) {
+RwBool _rwDlNativeTextureWrite(void *stream, void *inOut, RwInt32 numIn) {
     RwTexture *texture = (RwTexture *)inOut;
     RwUInt32 texelsSize;
     RwInt32 size;
@@ -73,7 +73,7 @@ RwBool fn_804995B4(void *stream, void *inOut, RwInt32 numIn) {
 
     /* size counts down the bytes of the struct chunk left to write; it is updated after every
      * write but never checked */
-    fn_8049952C(&size, texture, 0);
+    _rwDlNativeTextureGetSize(&size, texture, 0);
     size -= rwCHUNKHEADERSIZE;
     if (_rwStreamWriteVersionedChunkHeader(stream, rwID_STRUCT, size, RW_STREAM_VERSION,
                                            RW_STREAM_BUILD) == NULL) {
@@ -81,7 +81,7 @@ RwBool fn_804995B4(void *stream, void *inOut, RwInt32 numIn) {
     }
 
     nativeTexture.platformID = rwID_GAMECUBE;
-    textureExt = RWPLUGINOFFSET(RwGameCubeTextureExt, texture, lbl_805F1670);
+    textureExt = RWPLUGINOFFSET(RwGameCubeTextureExt, texture, _RwGameCubeTextureExtOffset);
     nativeTexture.filterAddressing =
         (RwTextureGetFilterMode(texture) & rwTEXTUREFILTERMODEMASK) |
         ((RwTextureGetAddressingU(texture) << 8) & rwTEXTUREADDRESSINGUMASK) |
@@ -105,7 +105,7 @@ RwBool fn_804995B4(void *stream, void *inOut, RwInt32 numIn) {
     size -= sizeof(nativeTexture);
 
     raster = texture->raster;
-    rasterExt = RWPLUGINOFFSET(RwGameCubeRasterExt, raster->parent, lbl_805F1658);
+    rasterExt = RWPLUGINOFFSET(RwGameCubeRasterExt, raster->parent, _RwGameCubeRasterExtOffset);
     nativeRaster.format = (raster->cFormat << 8) | raster->cType;
     nativeRaster.width = raster->width;
     nativeRaster.height = raster->height;
@@ -127,7 +127,7 @@ RwBool fn_804995B4(void *stream, void *inOut, RwInt32 numIn) {
         size -= paletteSize;
     }
 
-    texelsSize = fn_80495558(raster);
+    texelsSize = _rwDlRasterGetSize(raster);
     if (RwStreamWrite(stream, &texelsSize, sizeof(texelsSize)) == NULL) {
         return FALSE;
     }
@@ -140,7 +140,7 @@ RwBool fn_804995B4(void *stream, void *inOut, RwInt32 numIn) {
 }
 
 /* Reads a native texture from a stream; the texture is returned through inOut */
-RwBool fn_8049988C(void *stream, void *inOut, RwInt32 numIn) {
+RwBool _rwDlNativeTextureRead(void *stream, void *inOut, RwInt32 numIn) {
     RwUInt32 length;
     RwUInt32 version;
     RwGameCubeNativeTexture nativeTexture;
@@ -174,11 +174,11 @@ RwBool fn_8049988C(void *stream, void *inOut, RwInt32 numIn) {
     if (raster == NULL) {
         return FALSE;
     }
-    rasterExt = RWPLUGINOFFSET(RwGameCubeRasterExt, raster, lbl_805F1658);
+    rasterExt = RWPLUGINOFFSET(RwGameCubeRasterExt, raster, _RwGameCubeRasterExtOffset);
     rasterExt->texFormat = nativeRaster.texFormat;
     rasterExt->tlutFormat = nativeRaster.tlutFormat;
     rasterExt->flags = nativeRaster.flags != 0;
-    if (!fn_80496A20(raster, nativeRaster.numMipLevels)) {
+    if (!_rwDlTextureRasterCreate(raster, nativeRaster.numMipLevels)) {
         RwRasterDestroy(raster);
         return FALSE;
     }
@@ -218,8 +218,8 @@ RwBool fn_8049988C(void *stream, void *inOut, RwInt32 numIn) {
                             (nativeTexture.filterAddressing & rwTEXTUREADDRESSINGVMASK) >> 12);
     RwTextureSetName(texture, nativeTexture.name);
     RwTextureSetMaskName(texture, nativeTexture.mask);
-    fn_8049A518(texture, nativeTexture.lodBias, nativeTexture.biasClamp, nativeTexture.edgeLOD,
-                nativeTexture.maxAniso);
+    RwGameCubeTextureSetLOD(texture, nativeTexture.lodBias, nativeTexture.biasClamp,
+                            nativeTexture.edgeLOD, nativeTexture.maxAniso);
     *(RwTexture **)inOut = texture;
     return TRUE;
 }

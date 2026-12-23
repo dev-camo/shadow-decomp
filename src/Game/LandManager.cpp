@@ -262,41 +262,42 @@ void UnkManager_8003A840::SetRenderState(u32 flags, RpWorld *world) {
         RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDINVSRCALPHA);
         RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)TRUE);
         RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)FALSE);
-        fn_80497F24(GX_ALWAYS, 0, GX_AOP_AND, GX_ALWAYS, 0);
-        fn_80497778(TRUE);
+        RwGameCubeSetAlphaCompare(GX_ALWAYS, 0, GX_AOP_AND, GX_ALWAYS, 0);
+        _rwDlRenderStateSetZCompLoc(TRUE);
     } else if (flags & 0x80) {
         RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDSRCALPHA);
         RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDONE);
         RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)TRUE);
         RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)FALSE);
-        fn_80497F24(GX_ALWAYS, 0, GX_AOP_AND, GX_ALWAYS, 0);
-        fn_80497778(TRUE);
+        RwGameCubeSetAlphaCompare(GX_ALWAYS, 0, GX_AOP_AND, GX_ALWAYS, 0);
+        _rwDlRenderStateSetZCompLoc(TRUE);
     } else if (flags & 0x100) {
         RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDINVDESTCOLOR);
         RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDZERO);
-        fn_80497F24(GX_ALWAYS, 0, GX_AOP_AND, GX_ALWAYS, 0);
-        fn_80497778(TRUE);
+        RwGameCubeSetAlphaCompare(GX_ALWAYS, 0, GX_AOP_AND, GX_ALWAYS, 0);
+        _rwDlRenderStateSetZCompLoc(TRUE);
     } else if (flags & 0x800) {
         RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDSRCALPHA);
         RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDINVSRCALPHA);
         RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)TRUE);
         RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)TRUE);
-        fn_80497F24(GX_GREATER, 200, GX_AOP_AND, GX_ALWAYS, lbl_805E3210.alphaRef1);
-        fn_80497778(FALSE);
+        RwGameCubeSetAlphaCompare(GX_GREATER, 200, GX_AOP_AND, GX_ALWAYS,
+                                  _RwDlStateCache.alphaRef1);
+        _rwDlRenderStateSetZCompLoc(FALSE);
     } else if (flags & 0x400) {
         RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDSRCALPHA);
         RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDINVSRCALPHA);
         RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)FALSE);
         RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)FALSE);
-        fn_80497F24(GX_ALWAYS, 0, GX_AOP_AND, GX_ALWAYS, 0);
-        fn_80497778(TRUE);
+        RwGameCubeSetAlphaCompare(GX_ALWAYS, 0, GX_AOP_AND, GX_ALWAYS, 0);
+        _rwDlRenderStateSetZCompLoc(TRUE);
     } else {
         RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDSRCALPHA);
         RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDINVSRCALPHA);
         RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)TRUE);
         RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)TRUE);
-        fn_80497F24(GX_GREATER, 1, GX_AOP_AND, GX_ALWAYS, lbl_805E3210.alphaRef1);
-        fn_80497778(FALSE);
+        RwGameCubeSetAlphaCompare(GX_GREATER, 1, GX_AOP_AND, GX_ALWAYS, _RwDlStateCache.alphaRef1);
+        _rwDlRenderStateSetZCompLoc(FALSE);
     }
     if (flags & 0x8) {
         RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void *)rwFILTERLINEAR);

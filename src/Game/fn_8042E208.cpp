@@ -230,7 +230,7 @@ void UnkEffectManagerRW3Data3C::fn_8042FD14() {
     m_u[2][0] = 0.0f;
     m_v[2][1] = 1.0f;
     m_u[2][1] = 1.0f;
-    fn_804951B8(m_rasters[0][1], FALSE);
+    RwGameCubeCameraTextureFlush(m_rasters[0][1], FALSE);
     if (xOffset != 0 || yOffset != 0) {
         rectangle.x = xOffset;
         rectangle.y = yOffset;
@@ -346,7 +346,7 @@ void UnkEffectManagerRW3Data3C::fn_8042F8B4() {
         RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void *)rwFILTERLINEAR);
         RwCameraEndUpdate(m_camera);
     }
-    fn_804951B8(m_rasters[0][0], FALSE);
+    RwGameCubeCameraTextureFlush(m_rasters[0][0], FALSE);
     fn_8042E208();
     if (RwCameraBeginUpdate(m_camera) != 0) {
         fn_8042F800(0.0f, 0.0f, m_frameBuffer->width, m_frameBuffer->height, m_u[0][0], m_v[0][0],
@@ -421,7 +421,7 @@ void UnkEffectManagerRW3Data3C::Downsample(RwRaster *destination, RwRaster *sour
         RwIm2DRenderPrimitive(rwPRIMTYPETRISTRIP, m_quad, 4);
         RwCameraEndUpdate(m_camera);
     }
-    fn_804951B8(destination, FALSE);
+    RwGameCubeCameraTextureFlush(destination, FALSE);
     for (int i = 0; i < 4; ++i) {
         m_quad[i].emissiveColor.red = 255;
         m_quad[i].emissiveColor.green = 255;
@@ -453,7 +453,7 @@ void UnkEffectManagerRW3Data3C::fn_8042F29C(RwRaster **rasters, int *index, int 
             }
             RwCameraEndUpdate(m_camera);
         }
-        fn_804951B8(rasters[*index], FALSE);
+        RwGameCubeCameraTextureFlush(rasters[*index], FALSE);
     }
     if (yCount != 0) {
         RwCameraClear(m_camera, &clear, rwCAMERACLEARIMAGE);
@@ -475,7 +475,7 @@ void UnkEffectManagerRW3Data3C::fn_8042F29C(RwRaster **rasters, int *index, int 
             }
             RwCameraEndUpdate(m_camera);
         }
-        fn_804951B8(rasters[*index], FALSE);
+        RwGameCubeCameraTextureFlush(rasters[*index], FALSE);
     }
 }
 
@@ -537,7 +537,7 @@ void UnkEffectManagerRW3Data3C::fn_8042E208() {
                 AddRaster(m_rasters[1][m_indices[1]], m_rasters[1][m_indices[1]]);
                 m_indices[0] = 2;
                 AddRaster(m_rasters[1][m_indices[1]], m_rasters[2][m_indices[2]]);
-                fn_804951B8(m_rasters[1][m_indices[1]], FALSE);
+                RwGameCubeCameraTextureFlush(m_rasters[1][m_indices[1]], FALSE);
                 RwCameraClear(m_camera, &clear, rwCAMERACLEARIMAGE);
             } else {
                 m_indices[0] = 2;
