@@ -52,7 +52,7 @@ Stick::Stick(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(parent, owne
         UnkResourceManager_800122D4::Instance()->GetData(RESOURCE_STAGE_GADGET, "STICK.BIN"));
     if (!GadgetBuilder::fn_80208BB8(m_resource, m_params.model)) {
         fn_8015A794(this);
-        m_flags |= 1;
+        Finish();
         return;
     }
 
@@ -192,7 +192,7 @@ void Stick::UpdateBody(float dt) {
     case STATE_NO_MODEL:
         m_timer -= dt;
         if (m_timer <= 0.0f) {
-            m_flags |= 1;
+            Finish();
 
             const s32 weaponType = m_params.weapon;
             Vector3 position = m_charInfo->m_position;

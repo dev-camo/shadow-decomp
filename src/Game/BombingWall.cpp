@@ -74,7 +74,7 @@ void BombingWall::UpdateBody(float dt) {
         }
 
         fn_800C9B04(m_owner);
-        m_flags |= 1;
+        Finish();
         break;
     }
 

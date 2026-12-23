@@ -85,7 +85,7 @@ void TGiHPGaugeBossImpl::OnDraw(RednerDrawArgs &args) const {
 
 TGiHPGaugeBoss::TGiHPGaugeBoss(Task *parent) : Task(parent), m_impl(new TGiHPGaugeBossImpl) {
     m_name = "TGiHPGaugeBoss";
-    m_flags |= 0x100;
+    SetUpdateWhilePaused();
 }
 
 TGiHPGaugeBoss::~TGiHPGaugeBoss() {}

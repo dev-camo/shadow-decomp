@@ -267,7 +267,7 @@ void Meteors::Update(float dt) {
         fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x772F, &m_charInfo->m_position,
                     0, 1);
 
-        m_task->m_flags |= 1;
+        m_task->Finish();
         m_state = 2;
         m_flags.Reset(1);
     }

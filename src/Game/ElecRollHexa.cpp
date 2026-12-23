@@ -57,7 +57,7 @@ void ElecRollHexa::UpdateBody(float dt) {
     case 1:
         fn_80267164();
         fn_8015A794(this);
-        m_flags |= 1;
+        Finish();
         return;
     }
     fn_80267334();

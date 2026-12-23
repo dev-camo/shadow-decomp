@@ -31,7 +31,7 @@ SatelliteLaser::SatelliteLaser(const UnkParams_80051D10 &params, int kind)
     boost::shared_ptr<CharInfo> owner = m_owner.lock();
 
     if (owner.get() == 0 || target.get() == 0) {
-        m_flags |= 1;
+        Finish();
         return;
     }
 
@@ -53,7 +53,7 @@ void SatelliteLaser::Update(float dt) {
     m_timer -= dt;
     if (m_timer <= 0.0f) {
         Explode();
-        m_flags |= 1;
+        Finish();
     }
 }
 

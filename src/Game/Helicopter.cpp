@@ -163,7 +163,7 @@ void Helicopter::UpdateBody(float dt) {
         fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x713C, &m_charInfo->m_position,
                     0, 1);
         fn_800C9AD4(m_owner);
-        m_flags |= 1;
+        Finish();
     } else {
         Vector3 movement = m_charInfo->m_position;
 

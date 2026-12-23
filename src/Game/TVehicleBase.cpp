@@ -212,7 +212,7 @@ void TVehicleBase::fn_801B6958(const boost::weak_ptr<TVehicleBase> &self) {
 /* Requires the Vehicle::VehicleTask at 0x78: its constructor stores it and its destructor clears
  * it. */
 void TVehicleBase::fn_801B6944() {
-    field_0x78->m_flags |= 1;
+    field_0x78->Finish();
 }
 
 int TVehicleBase::fn_801B6938() {
@@ -542,13 +542,13 @@ void VehicleTask::Update(float dt) {
 
     if (m_vehicle->field_0x70.Test(3) && m_vehicle->field_0x80.expired() && field_0x30 > 0.0f &&
         m_vehicle->fn_801B5EE4(field_0x30)) {
-        m_flags |= 1;
+        Finish();
     } else if (m_vehicle->field_0x70.Test(2)) {
         if (m_vehicle->field_0x80.expired()) {
             if (m_vehicle->fn_801B6234()) {
                 m_vehicle->field_0x98->m_idleTime += dt;
                 if (m_vehicle->field_0x98->m_idleTime >= lbl_805E84DC) {
-                    m_flags |= 1;
+                    Finish();
                 } else if (m_vehicle->field_0x98->m_idleTime >= lbl_805E84D8) {
                     if (!m_vehicle->fn_801B6214()) {
                         m_vehicle->fn_801B6220();

@@ -48,7 +48,7 @@ void EggLastMechTask::Finish() {
     if (m_mech) {
         m_mech.reset();
     }
-    m_flags |= 1;
+    Task::Finish();
 }
 
 } // namespace EggLastMech

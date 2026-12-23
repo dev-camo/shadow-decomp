@@ -46,7 +46,7 @@ int Advertise::UnkSlot2() {
  * behavior is preserved. */
 bool Advertise::UnkSlot3() {
     if (m_task != 0) {
-        m_task->m_flags |= 1;
+        m_task->Finish();
     }
     fn_801D615C(UnkSoundManagerSingleton_80053164::Instance(), 0);
     UnkTaskManager_8001C4F8::Instance()->ResetScene();

@@ -135,12 +135,12 @@ void TornadoTowing::Update(float dt) {
             if (Circle(charInfo, dt)) {
                 Launch(charInfo);
                 m_state = 4;
-                m_flags |= 1;
+                Finish();
             }
             break;
         }
     } else {
-        m_flags |= 1;
+        Finish();
     }
 }
 

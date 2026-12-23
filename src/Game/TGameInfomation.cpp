@@ -41,7 +41,7 @@ static char lbl_8057A810[0x40];
 
 TGameInfomation::TGameInfomation(Task *parent) : Task(parent) {
     m_name = "TGameInfomation";
-    m_flags |= 0x100;
+    SetUpdateWhilePaused();
     g_giPause = 0;
 
     if (lbl_8057D6A0.field_0xA8.field_0xC == 0) {
@@ -93,14 +93,14 @@ extern "C" void fn_800C03AC(void) {
 
 extern "C" void fn_800C0388(void) {
     if (g_gameInfomation != 0) {
-        g_gameInfomation->m_flags |= 1;
+        g_gameInfomation->Finish();
         g_gameInfomation = 0;
     }
 }
 
 extern "C" bool fn_800C0358(void) {
     if (g_giPause != 0) {
-        g_giPause->m_flags |= 1;
+        g_giPause->Finish();
         g_giPause = 0;
         return true;
     }

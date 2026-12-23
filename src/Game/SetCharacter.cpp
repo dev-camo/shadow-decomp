@@ -82,7 +82,7 @@ SetCharacterTask::~SetCharacterTask() {
 void SetCharacterTask::UpdateBody(float dt) {
     if (UnkManager_80074470::Instance()->field_0x8 == 3) {
         SetCharacter(m_owner);
-        m_flags |= 1;
+        Finish();
     }
 }
 

@@ -27,7 +27,7 @@
 
 TGiPause::TGiPause(Task *parent) : Task(parent) {
     m_name = "TGiPause";
-    m_flags |= 0x100;
+    SetUpdateWhilePaused();
     m_texDict = 0;
 
     if (LoadProjects()) {
@@ -66,7 +66,7 @@ void TGiPause::Update(float dt) {
             }
         }
     } else {
-        m_flags |= 1;
+        Finish();
     }
 }
 

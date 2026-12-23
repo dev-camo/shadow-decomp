@@ -136,7 +136,7 @@ const char *CharCommandManagerTask::s_name = "CharCommandManagerTask";
 
 CharCommandManagerTask::CharCommandManagerTask(Task *parent) : Task(parent) {
     m_name = s_name;
-    m_flags |= 0x100;
+    SetUpdateWhilePaused();
     ManagerSingleton::Instance()->field_0xB4.Set(0);
 }
 

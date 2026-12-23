@@ -109,7 +109,7 @@ void TargetSwitch::UpdateBody(float dt) {
             fn_800C9B34(m_owner);
         }
         fn_8015D794(&m_charInfo->m_position, 0xA9);
-        m_flags |= 1;
+        Finish();
         break;
     }
 

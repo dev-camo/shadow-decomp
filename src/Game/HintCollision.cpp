@@ -88,7 +88,7 @@ void SetHintCollision::UpdateBody(float dt) {
         break;
     case 3:
         fn_8015A794(this);
-        m_flags |= 1;
+        Finish();
         break;
     }
 }

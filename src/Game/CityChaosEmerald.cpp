@@ -87,7 +87,7 @@ void CityChaosEmerald::OnCollision(ColliDetectArgs &args) {
         lbl_8057D6A0.field_0xA8.field_0x19 = 1;
         fn_8016907C(UnkManager_800CB69C::Instance(), m_comId, 1);
         fn_800C9B04(m_owner);
-        m_flags |= 1;
+        Finish();
     }
 }
 

@@ -117,7 +117,7 @@ void DebugMissionClearCollision::UpdateBody(float dt) {
             if (type == 3) {
                 UnkManager_80074470::Instance()->fn_80175EEC(6, false);
                 fn_800C9B34(m_owner);
-                m_flags |= 1;
+                Finish();
                 return;
             }
 
@@ -128,7 +128,7 @@ void DebugMissionClearCollision::UpdateBody(float dt) {
                 mission->SetField0x14(1);
                 mission->fn_8016B2A4();
                 fn_800C9B34(m_owner);
-                m_flags |= 1;
+                Finish();
                 return;
             }
         }

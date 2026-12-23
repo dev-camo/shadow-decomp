@@ -220,7 +220,7 @@ ElecFanDraw::~ElecFanDraw() {}
 void ElecFanDraw::Update(float dt) {
     m_timer += dt;
     if (m_timer >= 0.333333f) {
-        m_flags |= 1;
+        Finish();
     }
 }
 

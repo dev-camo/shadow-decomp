@@ -391,7 +391,7 @@ void EggCannonBullet::Update(float dt) {
         m_model->fn_8016198C("CannonBulletColli");
         fn_801DD0BC(&m_charInfo->m_position, 1, 7, 3.0f);
         m_modelTarget->fn_80166F88();
-        m_flags |= 1;
+        Finish();
         return;
     }
 
@@ -850,7 +850,7 @@ void EggFleet::fn_800CCF30(float dt) {
         if (field_0x4->m_params.kind == 0) {
             boost::shared_ptr<_stMtnPlayWork> work = field_0x14->fn_801602B4(0).lock();
             if (work && stMtnControlWorkFlag(work.get(), 0, 3, 1)) {
-                field_0x4->m_flags |= 1;
+                field_0x4->Finish();
             }
         }
         break;

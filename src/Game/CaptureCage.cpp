@@ -142,7 +142,7 @@ void CaptureCage::UpdateBody(float dt) {
 
     case STATE_DONE:
         fn_8015A794(this);
-        m_flags |= 1;
+        Finish();
         break;
     }
 }

@@ -251,7 +251,7 @@ RocketTask::~RocketTask() {}
 void RocketTask::Update(float dt) {
     m_rocket->Update(dt);
     if (m_rocket->IsFinished()) {
-        m_flags |= 1;
+        Finish();
     }
 }
 

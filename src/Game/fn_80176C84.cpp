@@ -44,7 +44,7 @@ TStageInitalizeTask::TStageInitalizeTask(Task *parent, u32 pendingMask) : Task(p
     m_waitFrames = 0;
     m_countdown = 0x1E;
     fn_80203970(&lbl_8057D6A0.field_0xA8, true);
-    m_flags |= 0x100;
+    SetUpdateWhilePaused();
 }
 
 void TStageInitalizeTask::Update(float dt) {
@@ -84,7 +84,7 @@ void TStageInitalizeTask::Update(float dt) {
                 fn_800A8DFC(UnkManager_80074194::Instance());
             }
             lbl_805EFC20 = 1;
-            m_flags |= 1;
+            Finish();
         }
     }
 }
@@ -159,7 +159,7 @@ TStageKeyNoInput::TStageKeyNoInput(Task *parent, float timeout) : Task(parent) {
     m_timeout = timeout;
     m_elapsed = 0.0f;
     m_delayFrames = 0x3C;
-    m_flags |= 0x100;
+    SetUpdateWhilePaused();
 }
 
 void TStageKeyNoInput::Update(float dt) {
@@ -178,7 +178,7 @@ void TStageKeyNoInput::Update(float dt) {
                 UnkManager_80074470 *manager = UnkManager_80074470::Instance();
                 manager->field_0x10 = 2;
                 UnkManager_80074470::Instance()->fn_80175EEC(0x10, false);
-                m_flags |= 1;
+                Finish();
             }
         } else {
             m_elapsed = 0.0f;

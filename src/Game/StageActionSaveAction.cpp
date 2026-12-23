@@ -42,7 +42,7 @@ void SaveAction::fn_8017458C() {
         }
     } else if (fn_802B8DF0(m_saveTask)) {
         m_state++;
-        m_saveTask->m_flags |= 1;
+        m_saveTask->Finish();
     }
 }
 

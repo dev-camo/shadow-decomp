@@ -86,7 +86,7 @@ void FruitTask::UpdateBody(float dt) {
             if (m_owner != 0) {
                 fn_800C9B34(m_owner);
             }
-            m_flags |= 1;
+            Finish();
         }
         break;
     case STATE_PART_2000:

@@ -278,12 +278,12 @@ void BAGunShip::UpdateBody(float dt) {
 
         fn_80169B80(3, &m_charInfo->m_position);
         fn_8015A794(this);
-        m_flags |= 1;
+        Finish();
         break;
     }
     case 7:
         fn_8015A794(this);
-        m_flags |= 1;
+        Finish();
         break;
     }
 

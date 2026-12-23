@@ -291,14 +291,14 @@ EffBelt::EffBelt(const boost::weak_ptr<Player::PlayerBase> &player, int pointCou
     : Task(UnkLayerManager_80046178::Instance()->GetLevel(8)),
       m_impl(new UnkEffBeltObject_802DE6E8(player, pointCount, color, width)) {
     m_name = "Eff::Belt";
-    m_flags |= 0x100;
+    SetUpdateWhilePaused();
 }
 
 EffBelt::EffBelt(int pointCount, const UnkDebugColor_802E0E84 &color, float width)
     : Task(UnkLayerManager_80046178::Instance()->GetLevel(8)),
       m_impl(new UnkEffBeltObject_802DE6E8(pointCount, color, width)) {
     m_name = "Eff::Belt";
-    m_flags |= 0x100;
+    SetUpdateWhilePaused();
 }
 
 EffBelt::~EffBelt() {}
@@ -306,7 +306,7 @@ EffBelt::~EffBelt() {}
 void EffBelt::Update(float) {
     if (!lbl_805EE1DC) {
         if (!m_impl->UpdateFade()) {
-            m_flags |= 1;
+            Finish();
         }
     }
     m_impl->Draw();

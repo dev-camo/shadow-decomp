@@ -88,7 +88,7 @@ void Fire::UpdateBody(float dt) {
     case 2:
         fn_8015D794(&m_charInfo->m_position, 0x29C);
         fn_8015A794(this);
-        m_flags |= 1;
+        Finish();
         break;
     }
 }

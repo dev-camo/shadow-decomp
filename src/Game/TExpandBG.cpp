@@ -93,7 +93,7 @@ TExpandNotice::TExpandNotice(TExpandBG *thread, Task *parent, ExpandCallback cal
                              void *arg)
     : Task(parent) {
     m_name = s_noticeName;
-    m_flags |= 0x100;
+    SetUpdateWhilePaused();
     m_callback = callback;
     m_arg = arg;
     m_size = size;

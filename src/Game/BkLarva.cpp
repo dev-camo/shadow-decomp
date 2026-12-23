@@ -268,7 +268,7 @@ void BkLarvaGenerator::UpdateBody(float dt) {
         int count = 0;
         fn_8004EAEC(this, &count);
         if (count == 0) {
-            m_flags |= 1;
+            Finish();
         }
         break;
     }
@@ -435,7 +435,7 @@ void BkLarva::fn_8018A6D0(CharCommand &command) {
                                      Sonicteam::System::CreateStatic<Unk801A2AF4> >::Instance()
             ->fn_801A2150(m_generator->m_owner, 2, flags);
         m_generator->field_0x148--;
-        m_flags |= 1;
+        Finish();
         break;
     }
     }
@@ -656,7 +656,7 @@ void BkLarva::Update(float dt) {
                             &m_charInfo->m_position, 0, 1);
                 fn_801A1ED8(&matrix, 0x78);
             }
-            m_flags |= 1;
+            Finish();
             return;
         }
         m_charInfo->m_rotation.x += m_spinX * dt;

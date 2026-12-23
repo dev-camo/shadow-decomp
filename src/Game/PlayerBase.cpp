@@ -417,11 +417,11 @@ int fn_80078C4C(Player::PlayerBase *player) {
 
 void fn_80078B54(Player::PlayerBase *player) {
     if (player->field_0x26C != NULL) {
-        player->field_0x26C->m_flags |= 1;
+        player->field_0x26C->Finish();
         player->field_0x26C = NULL;
     }
     if (player->field_0x268 != NULL) {
-        player->field_0x268->m_flags |= 1;
+        player->field_0x268->Finish();
         player->field_0x268 = NULL;
     }
     if (player->field_0x248 != NULL) {

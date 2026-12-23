@@ -96,7 +96,7 @@ void GravityChangeCollision::UpdateBody(float dt) {
         }
         m_hitFlags.Reset(0);
         fn_800C9AD4(m_owner);
-        m_flags |= 1;
+        Finish();
     }
 }
 

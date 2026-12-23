@@ -76,7 +76,7 @@ class CameraStart : public Task {
 CHECK_SIZEOF(CameraStart, 0x28);
 
 CameraStart::CameraStart(Task *parent) : Task(parent) {
-    m_flags |= 0x100;
+    SetUpdateWhilePaused();
 }
 
 void CameraStart::Update(float dt) {
@@ -84,13 +84,13 @@ void CameraStart::Update(float dt) {
 }
 
 CameraEnd::CameraEnd(Task *parent) : Task(parent) {
-    m_flags |= 0x100;
+    SetUpdateWhilePaused();
 }
 
 void CameraEnd::Update(float dt) {}
 
 RenderDiv::RenderDiv(Task *parent) : Task(parent) {
-    m_flags |= 0x100;
+    SetUpdateWhilePaused();
 }
 
 /* Updates the active viewport and camera mode for single-screen (mode 0) or two-pass split-screen
@@ -130,7 +130,7 @@ void RenderDiv::Update(float dt) {
 }
 
 RenderStatic::RenderStatic(Task *parent) : Task(parent) {
-    m_flags |= 0x100;
+    SetUpdateWhilePaused();
 }
 
 void RenderStatic::Update(float dt) {
@@ -159,12 +159,12 @@ UnkLayerManager_80046178::UnkLayerManager_80046178() {
 
     Task *staticAttach = m_attach[2];
     m_levels[22] = new Task(staticAttach);
-    m_levels[22]->m_flags |= 0x100;
+    m_levels[22]->SetUpdateWhilePaused();
     m_levels[22]->m_name = s_renderLevels[22].name;
 
     for (int i = 0; i <= 18; i++) {
         m_levels[i] = new Task(m_attach[s_renderLevels[i].attachIndex]);
-        m_levels[i]->m_flags |= 0x100;
+        m_levels[i]->SetUpdateWhilePaused();
         m_levels[i]->m_name = s_renderLevels[i].name;
     }
 
@@ -192,7 +192,7 @@ UnkLayerManager_80046178::UnkLayerManager_80046178() {
     for (int i = 19; i <= 21; i++) {
         Task *spriteLevel = m_levels[14];
         m_levels[i] = new Task(spriteLevel);
-        m_levels[i]->m_flags |= 0x100;
+        m_levels[i]->SetUpdateWhilePaused();
         m_levels[i]->m_name = s_renderLevels[i].name;
     }
 }

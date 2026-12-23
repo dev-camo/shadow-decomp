@@ -158,7 +158,7 @@ void CityBombBig::UpdateBody(float dt) {
             fn_8000D664(UnkManager_80009548::Instance(), 0, 2.2f, 3.0f, 15.0f);
             m_object2.reset();
             fn_800C9B04(m_owner);
-            m_flags |= 1;
+            Finish();
         }
         break;
     }

@@ -25,7 +25,7 @@ TFileControlAsycManager::TFileControlAsycManager(TBGRead *thread, Task *parent,
                                                  UnkFileRequest_80045044 *request, RtFile *file)
     : Task(parent), m_thread(NULL) {
     m_name = s_asyncName;
-    m_flags |= 0x100;
+    SetUpdateWhilePaused();
     m_request = *request;
     m_file = file;
     m_thread = thread;
@@ -102,7 +102,7 @@ static inline void Dequeue(int queue) {
 TBGReadManager::TBGReadManager()
     : Task(UnkFileManager_800371D8::Instance()->m_parent), m_loading(false) {
     m_name = s_managerName;
-    m_flags |= 0x100;
+    SetUpdateWhilePaused();
     memset(s_queues, 0, sizeof(s_queues));
     s_paused = false;
 }

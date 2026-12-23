@@ -81,7 +81,7 @@ void EggLastMechFeverRing::Update(float dt) {
             if (IsTouched(args)) {
                 fn_801D5300(UnkSoundManagerSingleton_80053164::Instance());
                 fn_8015D794(&m_param.position, 0x8A);
-                Task::m_flags |= 1;
+                Finish();
                 return;
             }
         }
@@ -100,7 +100,7 @@ void EggLastMechFeverRing::Update(float dt) {
     m_param.time -= dt;
 
     if (m_param.time < 0.0f) {
-        Task::m_flags |= 1;
+        Finish();
         return;
     }
 
@@ -272,7 +272,7 @@ void EggLastMechFeverRingGenerator::Update(float dt) {
             m_ringsLeft = m_params.field_0xC;
             m_interval = 0.03f;
         } else {
-            Task::m_flags |= 1;
+            Finish();
         }
     }
 }

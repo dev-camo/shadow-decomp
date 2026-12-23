@@ -97,7 +97,7 @@ const char *AudioLoopManagerTask::s_name = "AudioLoopManagerTask";
 
 AudioLoopManagerTask::AudioLoopManagerTask(Task *parent) : Task(parent) {
     m_name = s_name;
-    m_flags |= 0x100;
+    SetUpdateWhilePaused();
 }
 
 AudioLoopManagerTask::~AudioLoopManagerTask() {}

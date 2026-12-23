@@ -31,11 +31,11 @@ void Gadget::Update(float dt) {
  * -inline auto flag in configure.py. */
 bool Gadget::IsFinished() {
     if (fn_8015A858(this)) {
-        m_flags |= 1;
+        Finish();
         return true;
     }
     if (fn_8015A818(this)) {
-        m_flags |= 1;
+        Finish();
         return true;
     }
     return false;

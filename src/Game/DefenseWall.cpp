@@ -114,7 +114,7 @@ void SetDefenseWall::UpdateBody(float dt) {
         break;
 
     case 5:
-        m_flags |= 1;
+        Finish();
         break;
     }
 

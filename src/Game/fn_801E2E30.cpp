@@ -87,7 +87,7 @@ TPauseManager::TPauseManager(Task *parent) : Task(parent) {
     field_0x4D = 1;
     field_0x54 = -1;
     m_name = lbl_805E8D18;
-    m_flags |= 0x100;
+    SetUpdateWhilePaused();
     fn_801E4094(this);
 }
 

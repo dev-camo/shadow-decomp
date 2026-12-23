@@ -193,7 +193,7 @@ void SetEnergyCoreTask::UpdateBody(float dt) {
         }
 
         fn_8015A794(this);
-        m_flags |= 1;
+        Finish();
     }
 }
 
@@ -234,9 +234,9 @@ void EnergyCoreTask::Update(float dt) {
     m_core->Update(dt);
 
     if (m_core->IsTouched()) {
-        m_flags |= 1;
+        Finish();
     } else if (fn_80169BE4(&m_position, m_rangeSquared)) {
-        m_flags |= 1;
+        Finish();
     }
 }
 

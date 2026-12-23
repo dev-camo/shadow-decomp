@@ -98,7 +98,7 @@ void BreakRoad::UpdateBody(float dt) {
 
             if (stMtnControlWorkFlag(work, 0, 3, 1)) {
                 fn_8015A794(this);
-                m_flags |= 1;
+                Finish();
                 return;
             }
         }

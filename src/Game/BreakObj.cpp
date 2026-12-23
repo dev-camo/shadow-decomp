@@ -70,7 +70,7 @@ void BreakObj::UpdateBody(float dt) {
     case STATE_HIT:
         StartBreakEffect();
         fn_800C9B34(m_owner);
-        m_flags |= 1;
+        Finish();
         break;
     }
 }

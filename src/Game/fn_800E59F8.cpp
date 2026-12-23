@@ -26,7 +26,7 @@ ArtWork::Ornament::Ornament(Task *parent, UnkGadgetOwner_800C9CD0 *owner, const 
     if (!GadgetBuilder::fn_80208BB8(m_resource, m_params.model)) {
         fn_8015A7EC(this);
         fn_8015A794(this);
-        m_flags |= 1;
+        Finish();
         return;
     }
 

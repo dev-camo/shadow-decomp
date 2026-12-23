@@ -41,7 +41,7 @@ Watch::~Watch() {
 
 void Watch::Update(float) {
     if (m_npc.expired()) {
-        m_flags |= 1;
+        Finish();
     }
 }
 

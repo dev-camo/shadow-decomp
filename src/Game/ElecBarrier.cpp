@@ -53,7 +53,7 @@ ElecBarrier::ElecBarrier(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(
     }
 
     if (fn_8016904C(UnkManager_800CB69C::Instance(), m_comId) == 1) {
-        m_flags |= 1;
+        Finish();
         return;
     }
 
@@ -85,7 +85,7 @@ void ElecBarrier::UpdateBody(float dt) {
         m_timer += dt;
         if (m_timer > 1.0f) {
             fn_8015A794(this);
-            m_flags |= 1;
+            Finish();
             return;
         }
 

@@ -161,19 +161,19 @@ TEnemySetTask::~TEnemySetTask() {
 void TEnemySetTask::Update(float dt) {
     float step = fn_8017C3B0(m_enemy);
     if (m_enemy->m_set->fn_8018EBA0()) {
-        m_flags |= 1;
+        Finish();
         return;
     }
     float alpha = m_enemy->field_0xEC;
     if (field_0x2C != 0) {
         if (fn_800C9A64(field_0x2C)) {
-            m_flags |= 1;
+            Finish();
             return;
         }
         if (fn_800C996C(field_0x2C)) {
             alpha -= 2.0f * step;
             if (alpha < 0.0f) {
-                m_flags |= 1;
+                Finish();
                 return;
             }
         } else if (m_enemy->m_status->fn_8017B728()) {

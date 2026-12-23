@@ -149,7 +149,7 @@ void SecretKey::OnCollision(ColliDetectArgs &args) {
 void SecretKey::Finish() {
     fn_801690D0(UnkManager_800CB69C::Instance(), m_keyId, 1);
     fn_8015A794(this);
-    m_flags |= 1;
+    Task::Finish();
 }
 
 } // namespace SecretKey

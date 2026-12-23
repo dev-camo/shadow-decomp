@@ -188,7 +188,7 @@ void CityBombSmall::UpdateBody(float dt) {
             fn_8016907C(UnkManager_800CB69C::Instance(), m_comId, 1);
             m_object2.reset();
             fn_800C9B04(m_owner);
-            m_flags |= 1;
+            Finish();
         }
         break;
     }
@@ -274,7 +274,7 @@ void CityBombSmall::OnCommand(CharCommand &command) {
             }
 
             fn_800C9B04(m_owner);
-            m_flags |= 1;
+            Finish();
         }
         break;
     }

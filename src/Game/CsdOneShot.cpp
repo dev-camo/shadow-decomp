@@ -108,7 +108,7 @@ void CsdOneShot::Update(f32) {
     switch (m_state) {
     case 3:
         if (m_stop || !m_csd.field_0x50) {
-            m_flags |= 1;
+            Finish();
         } else {
             m_csd.fn_8003FE2C();
         }

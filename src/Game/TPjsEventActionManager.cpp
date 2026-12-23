@@ -266,7 +266,7 @@ void TPjsEventActionManager::Update() {
     }
     if (field_0x34 && field_0x28 == 5) {
         if (fn_80174234(lbl_805EF2A0)) {
-            m_flags |= 1;
+            Finish();
             return;
         }
         fn_80328618();
@@ -274,7 +274,7 @@ void TPjsEventActionManager::Update() {
         if (lbl_805EF2AC[(field_0x2C + 1) % 2] == 0 ||
             lbl_805EF2AC[fn_80172F80(this)]->field_0x60 == 7) {
             if (fn_80044E10() == 1) {
-                m_flags |= 1;
+                Finish();
                 return;
             }
         }
@@ -311,7 +311,7 @@ void TPjsEventActionManager::Update() {
                 field_0x40 = 2;
             }
         } else if (scene->field_0x60 == 8) {
-            scene->m_flags |= 1;
+            scene->Finish();
             lbl_805EF2AC[field_0x2C] = 0;
             field_0x28 = 8;
         }
@@ -381,7 +381,7 @@ void TPjsEventActionManager::Update() {
             Singleton<UnkFrameEffectPool_803284B4,
                       CreateStatic<UnkFrameEffectPool_803284B4> >::Instance()
                 ->StopEffects();
-            lbl_805EF2AC[field_0x2C]->m_flags |= 1;
+            lbl_805EF2AC[field_0x2C]->Finish();
             lbl_805EF2AC[field_0x2C] = 0;
             field_0x44 = 0;
             field_0x2C = (field_0x2C + 1) % 2;
@@ -444,7 +444,7 @@ void TPjsEventActionManager::Update() {
         }
         break;
     case 8:
-        m_flags |= 1;
+        Finish();
         break;
     }
 }

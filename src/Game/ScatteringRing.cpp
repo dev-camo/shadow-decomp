@@ -153,7 +153,7 @@ void ScatteringRing::Update(float dt) {
             if (IsTouched(args)) {
                 fn_801D5300(UnkSoundManagerSingleton_80053164::Instance());
                 fn_8015D794(&m_param.position, 0x8A);
-                Task::m_flags |= 1;
+                Finish();
                 return;
             }
         }
@@ -173,7 +173,7 @@ void ScatteringRing::Update(float dt) {
         m_param.time -= dt;
 
         if (m_param.time <= 0.0f) {
-            Task::m_flags |= 1;
+            Finish();
             return;
         }
     }
@@ -181,7 +181,7 @@ void ScatteringRing::Update(float dt) {
     m_time -= dt;
 
     if (m_time <= 0.0f) {
-        Task::m_flags |= 1;
+        Finish();
         return;
     }
 
@@ -285,7 +285,7 @@ void ScatteringRing::OnCommand(CharCommand &command) {
         UnkRotation3 rotation(m_param.rotation.x, m_param.rotation.y, m_param.rotation.z);
 
         fn_80238A78(&command, &m_param.position, &rotation, m_param.field_0x34);
-        Task::m_flags |= 1;
+        Finish();
         command.m_flags |= 2;
         break;
     }

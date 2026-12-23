@@ -359,7 +359,7 @@ void GongCSD::Update(float dt) {
         RCPtr<CScene> scene = m_project->GetScene("Scene_0000");
 
         if (scene->GetLastFrame() > scene->GetMotionEnd() - 0.01f) {
-            m_flags |= 1;
+            Finish();
             fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0x743A, 0, 0);
         } else if (m_soundFlags.Test(0)) {
             m_soundTimer -= dt;

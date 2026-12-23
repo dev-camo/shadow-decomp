@@ -720,7 +720,7 @@ void PoleHolder::UpdateBody(float dt) {
         m_pole->Update(dt);
 
         if (m_pole->m_stones.empty()) {
-            m_flags |= 1;
+            Finish();
         }
     }
 }

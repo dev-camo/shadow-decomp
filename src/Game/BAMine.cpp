@@ -84,7 +84,7 @@ void BAMine::UpdateBody(float dt) {
 
     case STATE_FINISH:
         fn_8015A794(this);
-        m_flags |= 1;
+        Finish();
         break;
 
     case STATE_EXPLODE:
@@ -92,7 +92,7 @@ void BAMine::UpdateBody(float dt) {
         fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7934, &m_charInfo->m_position,
                     0, 1);
         fn_8015A794(this);
-        m_flags |= 1;
+        Finish();
         break;
     }
 }

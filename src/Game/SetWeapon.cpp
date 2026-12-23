@@ -174,7 +174,7 @@ void WeaponTask::Update(float dt) {
     }
 
     if (m_state.Test(2)) {
-        m_flags |= 1;
+        Finish();
     } else {
         m_arms->Update(dt);
     }
@@ -193,7 +193,7 @@ SetWeaponTask::SetWeaponTask(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
         UpdateArms();
     } else {
         fn_8015A794(this);
-        m_flags |= 1;
+        Finish();
     }
 }
 
@@ -205,7 +205,7 @@ void SetWeaponTask::UpdateBody(float dt) {
             if (m_owner != 0) {
                 fn_800C9B34(m_owner);
             }
-            m_flags |= 1;
+            Finish();
         } else {
             m_arms->Update(dt);
         }

@@ -779,7 +779,7 @@ void fn_801D4C18(UnkSoundManager_80053164 *) {
 
 AudioManagerTask::AudioManagerTask(Task *parent) : Task(parent) {
     m_name = s_name;
-    m_flags |= 0x100;
+    SetUpdateWhilePaused();
 }
 
 AudioManagerTask::~AudioManagerTask() {}

@@ -170,7 +170,7 @@ void Loader::Update(float dt) {
     if (manager->GetLoadState(m_launcher->m_resourceKey) == 3) {
         m_launcher->field_0x4 = static_cast<Effect::System::UnkEffectFileData *>(
             manager->GetData(m_launcher->m_resourceKey, 2));
-        m_flags |= 1;
+        Finish();
     }
 }
 

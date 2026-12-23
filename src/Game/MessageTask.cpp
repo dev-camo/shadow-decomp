@@ -27,7 +27,7 @@ MessageTask::MessageTask(Task *parent)
     fn_801FABE4(UnkManager_80109D64::Instance());
     UnkManager_80109D64 *manager = UnkManager_80109D64::Instance();
     manager->field_0x2C = 1;
-    m_flags |= 0x100;
+    SetUpdateWhilePaused();
 }
 
 MessageTask::~MessageTask() {
@@ -188,7 +188,7 @@ void fn_801FB0BC(UnkManager_80109D64 *manager, const boost::weak_ptr<TMessageDis
 
 void fn_801FAFFC(UnkManager_80109D64 *manager) {
     if (manager->field_0x30 != 0) {
-        manager->field_0x30->m_flags |= 1;
+        manager->field_0x30->Finish();
         manager->field_0x30 = 0;
     }
 

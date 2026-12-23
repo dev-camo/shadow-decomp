@@ -80,7 +80,7 @@ Task::~Task() {
 
 void fn_8004EE88(Task *task) {
     for (Task *child = task->m_child; child != 0; child = child->m_next) {
-        child->m_flags |= 1;
+        child->Finish();
         fn_8004EE88(child);
     }
 }

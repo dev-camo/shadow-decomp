@@ -107,7 +107,7 @@ void Researcher::UpdateBody(float dt) {
         m_timer -= dt;
         if (m_timer < 0.0f) {
             m_target->fn_80166F88();
-            m_flags |= 1;
+            Finish();
             return;
         }
         break;

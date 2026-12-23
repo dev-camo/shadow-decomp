@@ -45,7 +45,7 @@ AccelerateInput::AccelerateInput(Task *parent, const boost::weak_ptr<Player::Pla
         p->fn_801DC980(new Player::IgnoreInputCommand(2, 1));
         m_stateFlags.Set(1);
     } else {
-        m_flags |= 1;
+        Finish();
     }
     m_step = 0;
 }
@@ -57,7 +57,7 @@ AccelerateInput::~AccelerateInput() {
 void AccelerateInput::Update(float dt) {
     bool finished = false;
     if (m_player.expired()) {
-        m_flags |= 1;
+        Finish();
         return;
     }
 
@@ -93,7 +93,7 @@ void AccelerateInput::Update(float dt) {
     }
     if (finished) {
         ReleaseIgnoreInput();
-        m_flags |= 1;
+        Finish();
     }
 }
 

@@ -157,7 +157,7 @@ void ElecCristalWall::UpdateBody(float dt) {
         if (m_health <= 0) {
             ShowBreakEffect();
             fn_8015A794(this);
-            m_flags |= 1;
+            Finish();
             return;
         }
         break;

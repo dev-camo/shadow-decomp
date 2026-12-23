@@ -94,7 +94,7 @@ void UnkObject_80208D4C::Reset() {
     m_csd.fn_8003E490();
     m_state = 0;
     if (m_task != 0) {
-        m_task->m_flags |= 1;
+        m_task->Finish();
         m_task = 0;
     }
 }

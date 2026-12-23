@@ -207,7 +207,7 @@ void Meteor::UpdateBody(float dt) {
         fn_8015D93C(&parameters);
 
         fn_800C9AD4(m_owner);
-        m_flags |= 1;
+        Finish();
         return;
     }
     }
