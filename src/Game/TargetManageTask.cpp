@@ -3,12 +3,7 @@
  * file name is inferred from the task class. Definitions are in reverse address order (deferred
  * inlining emits functions last-defined first). The predicates below are the functions that the
  * TargetSearchList filters bind; std::remove_if removes the entries for which they return true.
- * Their names are inferred from what they do.
- *
- * All 197 retained functions match individually in USA (GUPE8P), Japan (GUPJ8P) and PAL
- * (GUPP8P). The three const vector begin() functions follow TargetSearchList::Begin in this
- * build. In the originals they follow FindNearest, before their only known caller (USA
- * 0x801E8878). The unit stays NonMatching until their placement is understood. */
+ * Their names are inferred from what they do. */
 #include "Game/TargetManageTask.h"
 #include "Game/DebugDisp.h"
 #include "Game/UnkWorld_80021B08.h"
@@ -101,6 +96,18 @@ TargetSearchList::TargetSearchList(const TargetSearchList &other) {
 }
 
 TargetSearchList::~TargetSearchList() {}
+
+/* Matching workaround: stands in for a function that the linker removed. The vector's const begin()
+ * and the two functions behind it (USA (GUPE8P) 0x801E861C-0x801E8664) stand behind FindNearest,
+ * which does not call them, and ahead of their only remaining caller, the copy of Begin()
+ * (0x801E8878) behind the copy constructor. The compiler puts an inline function's copy behind the
+ * first function that calls it, and it generates a file's last function first, so there was a
+ * function here that called the const begin(). The PS2 release (SLUS-21261) has the same copies at
+ * the same place (0x2D3CB0-0x2D3CE0). What else the function did is not known. Revisit if a build
+ * that keeps it turns up. */
+TargetSearchList::Entries::const_iterator UnkDeadStripped_801E861C(const TargetSearchList &list) {
+    return list.m_entries.begin();
+}
 
 boost::weak_ptr<Target> TargetSearchList::FindNearest(const Vector3 &position) {
     boost::shared_ptr<Target> target;
