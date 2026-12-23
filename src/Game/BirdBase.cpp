@@ -398,15 +398,18 @@ void BirdBase::fn_802CAB54(AttackCallbackParam &param) {
     param.field_0x50 = std::floor(param.field_0x50);
 }
 
+/* Case 3, which fn_802CA990 stores when fn_801B64F8 returns 0 or less, changes nothing. The
+ * compiler tests the value between the two cases first (USA (GUPE8P) 0x802CAB0C) and leaves a jump
+ * for the values from 3 upwards that nothing reaches (0x802CAB24). The PS2 release (SLUS-21261)
+ * compares with 3 and with 1 (0x5B1884, 0x5B1890). */
 void BirdBase::fn_802CAAF8(AttackCallbackParam &param) {
     float damage = 1.0f;
 
     switch (param.field_0x54) {
-    case 2:
-        damage = 1.0f;
-        break;
     case 1:
         damage = m_params->field_0x50;
+        break;
+    case 3:
         break;
     }
     /* The payload is the hit normal that fn_801B6348 passes. */
