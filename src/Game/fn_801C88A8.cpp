@@ -137,19 +137,7 @@ u32 UnkCameraSources_801C9200::GetFlags() const {
         return m_externalFlags;
     }
     if (m_state == 1) {
-        const UnkBitFlags_80014E04 &dataFlags = m_data->field_0x10;
-        u32 flags = 0;
-
-        if (dataFlags.Test(5)) {
-            flags |= 0x1;
-        }
-        if (dataFlags.Test(7)) {
-            flags |= 0x4;
-        }
-        if (dataFlags.Test(8)) {
-            flags |= 0x8;
-        }
-        return flags;
+        return m_data->GetEntryFlags();
     }
     return m_defaultFlags;
 }

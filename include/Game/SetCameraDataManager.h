@@ -44,10 +44,44 @@ struct UnkCameraShape_801C886C {
 };
 CHECK_SIZEOF(UnkCameraShape_801C886C, 0x28);
 
+/* Bits of UnkSetCameraData_801C7D58::field_0x10 that tell for which layout of the stage's objects
+ * an entry is meant (names inferred). The stage camera manager tests bit 1 when
+ * lbl_8057D6A0.field_0xCC.field_0x59 is set, for which the objects of stgXXXX_hrd.dat are loaded,
+ * and bit 0 otherwise, for stgXXXX_nrm.dat. An enumeration: the PS2 release (SLUS-21261) narrows
+ * the chosen value to one byte (0x42F344), the size of a small enumeration there. */
+enum UnkSetCameraBit_801C7D58 { SET_CAMERA_BIT_NORMAL = 0, SET_CAMERA_BIT_HARD = 1 };
+
 /* Single camera set-data entry loaded from stgXXXX/stgXXXX_cam.dat (placeholder name; USA copy
  * constructor 0x801C80A4, destructor 0x801C7D58). */
 struct UnkSetCameraData_801C7D58 {
     ~UnkSetCameraData_801C7D58();
+
+    /* The flags that a camera entry gets from this set-data entry: 0x1, 0x4 and 0x8 for bits 5, 7
+     * and 8 of field_0x10.
+     * Matching workaround: the function and its name are inferred. The GameCube, PS2 and Xbox
+     * releases have only expanded copies: in the camera sources' GetFlags (USA (GUPE8P) 0x801C8CC4,
+     * PS2 (SLUS-21261) 0x447648, North American Xbox 0x160840) and in the stage camera manager's
+     * SetState (USA 0x801CA394, PS2 0x42FBBC, Xbox 0x16198F). With the tests written out in
+     * SetState, the compiler assigns other registers there (r27 instead of r26 at USA 0x801CA1FC
+     * and 0x801CA5C4). The original keeps the address of the flag word in a register (USA
+     * 0x801C8CFC, PS2 0x44764C), so the function takes a reference to it: with field_0x10 itself in
+     * the three tests, GetFlags differs in 30 of its 40 words. Revisit if a copy is found or
+     * written-out tests give these registers. */
+    u32 GetEntryFlags() const {
+        u32 flags = 0;
+        const UnkBitFlags_80014E04 &bits = field_0x10;
+
+        if (bits.Test(5)) {
+            flags |= 0x1;
+        }
+        if (bits.Test(7)) {
+            flags |= 0x4;
+        }
+        if (bits.Test(8)) {
+            flags |= 0x8;
+        }
+        return flags;
+    }
 
     /* 0x00 */ u32 field_0x0;
     /* Compared as signed: with 0 at 0x801C9BA8 and with a camera mode's UnkSlot0 result at
