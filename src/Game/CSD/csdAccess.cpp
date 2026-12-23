@@ -166,7 +166,7 @@ const UnkNodeEntry_80366640 *FindNode(const char *name, const Scene *scene) {
     key.element = -1;
     const UnkNodeEntry_80366640 *entry = static_cast<const UnkNodeEntry_80366640 *>(bsearch(
         &key, scene->nodes, scene->nodeCount, sizeof(UnkNodeEntry_80366640), CompareNodeNames));
-    /* Matching workaround: the test gives the original's 0x5C bytes; revisit on a natural form. */
+    /* The test changes nothing, but the original has it: a bare return is 0x10 bytes shorter. */
     if (entry != NULL) {
         return entry;
     }
