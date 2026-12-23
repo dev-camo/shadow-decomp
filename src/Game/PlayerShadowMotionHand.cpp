@@ -88,12 +88,7 @@ struct HandPart {
 CHECK_SIZEOF(HandPart, 0xC);
 
 void HandPart::Destroy() {
-    if (m_clump != 0) {
-        RpWorld *world = RpClumpGetWorld(m_clump);
-        if (world != 0) {
-            RpWorldRemoveClump(world, m_clump);
-        }
-    }
+    DetachFromWorld();
     m_clump = 0;
     m_playWork = 0;
     if (m_anim != 0) {
@@ -246,14 +241,9 @@ UnkMotionHandImpl_800B0C3C::UnkMotionHandImpl_800B0C3C(const boost::shared_ptr<P
     SetMotion(0, 0.0f);
 }
 
-/* Matching workaround: boost::checked_delete<UnkMotionHandImpl_800B0C3C> is kept out of line by
- * -inline noauto only when ~UnkMotionHandImpl_800B0C3C is compiled with auto_inline on. Revisit
- * when this file leaves cflags_game_noauto. */
-#pragma auto_inline on
 UnkMotionHandImpl_800B0C3C::~UnkMotionHandImpl_800B0C3C() {
     ReleaseResources();
 }
-#pragma auto_inline reset
 
 void UnkMotionHandImpl_800B0C3C::Step() {
     if (m_activePair == 0) {
