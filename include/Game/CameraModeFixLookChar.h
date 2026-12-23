@@ -43,14 +43,15 @@ class CameraModeFixLookChar : public PJSCameraMode {
     /* 0x801FA990. */
     virtual ~CameraModeFixLookChar();
 
-    /* The distance beyond the target point (see field_0xB0) at which UnkSlot1 places the start
-     * point. The constructor sets it to 60 and then to m_float[0] of the mode's copy of
-     * the parameter block. */
-    /* 0xAC */ float field_0xAC;
+    /* The distance beyond the target point (see m_headOffset) at which UnkSlot1 places the start
+     * point. The constructor sets it to 60 and then to m_float[0] of the mode's copy of the
+     * parameter block. The E3 2005 prototype (G9SJ8P) displays this float as "BehindOfst" and the
+     * next one as "HeadOfst" (0x80264B54; names inferred from these labels). */
+    /* 0xAC */ float m_behindOffset;
     /* The height that UnkSlot1 adds to the y of the second character info's position for the
      * target point. The constructor sets it to 0 and then to m_float[1] of the mode's copy
      * of the parameter block. */
-    /* 0xB0 */ float field_0xB0;
+    /* 0xB0 */ float m_headOffset;
     /* The character info that the end point follows. Empty after construction; this file never
      * assigns it. BossCtrlUnit_FixLookCharCamera::Update assigns it (through 0x802914B0, USA
      * (GUPE8P)) after a dynamic cast of the camera mode that fn_8026F6A4 returns. While it is
@@ -79,7 +80,7 @@ class CameraModeFixLookChar : public PJSCameraMode {
     CameraModeFixLookChar(const CameraModeFixLookChar &);
     CameraModeFixLookChar &operator=(const CameraModeFixLookChar &);
 };
-CHECK_OFFSETOF(CameraModeFixLookChar, field_0xAC, 0xAC);
+CHECK_OFFSETOF(CameraModeFixLookChar, m_behindOffset, 0xAC);
 CHECK_OFFSETOF(CameraModeFixLookChar, field_0xB4, 0xB4);
 CHECK_OFFSETOF(CameraModeFixLookChar, field_0xBC, 0xBC);
 CHECK_OFFSETOF(CameraModeFixLookChar, m_process, 0xC8);

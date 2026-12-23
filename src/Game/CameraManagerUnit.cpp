@@ -39,7 +39,7 @@ bool CameraManagerUnit::HasRequest() {
 }
 
 /* Updates the unit by dt (behaviour from its body). While tasks are paused (lbl_805EE1DC), a
- * current request whose field_0x8 is from 0 to 0x400 stops the update. Otherwise the current
+ * current request whose priority is from 0 to 0x400 stops the update. Otherwise the current
  * request's mode is updated, then every other live request flagged 2; the unit's view becomes the
  * adjuster's result (or the mode's view without an adjuster), shaken while a shake is active, and
  * the two matrices are rebuilt from it. When the current request has expired only the record at
@@ -52,7 +52,7 @@ void CameraManagerUnit::Update(float dt) {
     std::list<boost::weak_ptr<CameraRequest> >::iterator it = m_requests.begin();
     boost::shared_ptr<CameraRequest> current = it->lock();
     if (current) {
-        if (lbl_805EE1DC && current->field_0x8 >= 0 && current->field_0x8 <= 0x400) {
+        if (lbl_805EE1DC && current->m_priority >= 0 && current->m_priority <= 0x400) {
             return;
         }
 
@@ -219,10 +219,11 @@ void fn_8026F684(boost::shared_ptr<CameraMode> &mode) {
     mode.reset();
 }
 
-boost::shared_ptr<CameraRequest> fn_8026F464(boost::shared_ptr<CameraMode> mode, int arg1, int arg2,
-                                             const UnkCameraParams_8000B31C *arg3, int arg4) {
-    boost::shared_ptr<CameraRequest> request(new CameraRequest(mode, arg1, arg2, arg3, arg4),
-                                             fn_8026F878);
+boost::shared_ptr<CameraRequest> fn_8026F464(boost::shared_ptr<CameraMode> mode, int priority,
+                                             int adjustId, const UnkCameraParams_8000B31C *params,
+                                             int arg4) {
+    boost::shared_ptr<CameraRequest> request(
+        new CameraRequest(mode, priority, adjustId, params, arg4), fn_8026F878);
     UnkManager_80009548::Instance()->GetUnit(mode->field_0xA0)->AddRequest(request);
     return request;
 }

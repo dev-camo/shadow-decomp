@@ -16,9 +16,9 @@ namespace PJSCamera {
  * are declared in the order of its vtable (0x8053BFF8). */
 class CameraModeFixLook : public PJSCameraMode {
   public:
-    /* 0x801C12A0: sets field_0xAC and field_0xB0 to 60 and 0, replaces the record at 0x0 with one
-     * built from the mode's copy of the parameter block and then takes field_0xAC and field_0xB0
-     * from the first two of that copy's m_float. */
+    /* 0x801C12A0: sets m_behindOffset and m_headOffset to 60 and 0, replaces the record at 0x0 with
+     * one built from the mode's copy of the parameter block and then takes m_behindOffset and
+     * m_headOffset from the first two of that copy's m_float. */
     CameraModeFixLook(const UnkCameraModeParams_8000EBB0 *params, int arg1);
     /* Creates a mode with new (0x801C0FE8; name inferred). PJSCameraFactory's constructor
      * registers it with the id 8 and the name "FixLook" (0x801D05A8). */
@@ -36,12 +36,14 @@ class CameraModeFixLook : public PJSCameraMode {
     /* 0x801C1238. */
     virtual ~CameraModeFixLook();
 
-    /* UnkSlot1 sets the start point to its target point plus this times the unit direction from
-     * the end point to the target point (see UnkSlot1 for the zero-vector case). The constructor
-     * copies it from the parameter block without a sign check. */
-    /* 0xAC */ float field_0xAC;
+    /* UnkSlot1 sets the start point to its target point plus this times the unit direction from the
+     * end point to the target point (see UnkSlot1 for the zero-vector case). The constructor copies
+     * it from the parameter block without a sign check. The E3 2005 prototype (G9SJ8P) displays
+     * this float as "BehindOfst" and the next one as "HeadOfst" (0x802192A4; names inferred from
+     * these labels). */
+    /* 0xAC */ float m_behindOffset;
     /* UnkSlot1 adds the target's vector at 0x30 times this to the target's vector at 0x0. */
-    /* 0xB0 */ float field_0xB0;
+    /* 0xB0 */ float m_headOffset;
     /* The shared pointer to the collision process: UnkSlot2 empties it or assigns it the result
      * of a process factory (null when the factory's allocation failed), and UnkSlot1 runs the
      * process when it is not null (name inferred). */
@@ -52,8 +54,8 @@ class CameraModeFixLook : public PJSCameraMode {
     CameraModeFixLook(const CameraModeFixLook &);
     CameraModeFixLook &operator=(const CameraModeFixLook &);
 };
-CHECK_OFFSETOF(CameraModeFixLook, field_0xAC, 0xAC);
-CHECK_OFFSETOF(CameraModeFixLook, field_0xB0, 0xB0);
+CHECK_OFFSETOF(CameraModeFixLook, m_behindOffset, 0xAC);
+CHECK_OFFSETOF(CameraModeFixLook, m_headOffset, 0xB0);
 CHECK_OFFSETOF(CameraModeFixLook, m_process, 0xB4);
 CHECK_SIZEOF(CameraModeFixLook, 0xBC);
 

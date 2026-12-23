@@ -15,14 +15,15 @@
 using PJSCamera::CameraModeFixLookChar;
 using SonicteamUSA::System::Camera::CameraMode;
 
-/* Initialises field_0xAC to 60 and field_0xB0 to 0, replaces the record at 0x0 with one built from
- * the mode's copy of the parameter block, then sets field_0xAC and field_0xB0 to the first two of
- * that copy's m_float. */
+/* Initialises m_behindOffset to 60 and m_headOffset to 0, replaces the record at 0x0 with one built
+ * from the mode's copy of the parameter block, then sets m_behindOffset and m_headOffset to the
+ * first two of that copy's m_float. */
 CameraModeFixLookChar::CameraModeFixLookChar(const UnkCameraModeParams_8000EBB0 *params, int arg1)
-    : PJSCameraMode(params, arg1), field_0xAC(60.0f), field_0xB0(0.0f), field_0xBC(lbl_805E07A0) {
+    : PJSCameraMode(params, arg1), m_behindOffset(60.0f), m_headOffset(0.0f),
+      field_0xBC(lbl_805E07A0) {
     m_points = fn_8000B3B4(m_params);
-    field_0xAC = m_params.m_float[0];
-    field_0xB0 = m_params.m_float[1];
+    m_behindOffset = m_params.m_float[0];
+    m_headOffset = m_params.m_float[1];
 }
 
 CameraModeFixLookChar::~CameraModeFixLookChar() {}
@@ -31,11 +32,11 @@ CameraModeFixLookChar::~CameraModeFixLookChar() {}
  * character info's position plus field_0xBC rotated by its rotation (fn_80410098, in the order at
  * 0x30), and is set with the current start point. Then, only when the character info that
  * fn_800A8C54 returns for the word at 0xA0 locks to a non-null pointer: the target point is that
- * character info's position with field_0xB0 added to its y; the start point is the target point
- * moved field_0xAC further along the direction from the end point to the target point (the scale
- * divides by the distance between them with no check for 0), and is set with the end point; and
- * the collision process, when the shared pointer to it is not null, is run with the target point
- * and the second character info's position. */
+ * character info's position with m_headOffset added to its y; the start point is the target point
+ * moved m_behindOffset further along the direction from the end point to the target point (the
+ * scale divides by the distance between them with no check for 0), and is set with the end point;
+ * and the collision process, when the shared pointer to it is not null, is run with the target
+ * point and the second character info's position. */
 void CameraModeFixLookChar::UnkSlot1(SonicteamUSA::System::Camera::CameraRequest *, float) {
     boost::shared_ptr<CharInfo> owner(field_0xB4.lock());
 
@@ -52,12 +53,12 @@ void CameraModeFixLookChar::UnkSlot1(SonicteamUSA::System::Camera::CameraRequest
             Vector3 offset;
             Vector3 target(character->m_position);
 
-            target.y += field_0xB0;
+            target.y += m_headOffset;
             offset = target - end;
 
             float distance = offset.Length();
 
-            offset *= (distance + field_0xAC) / distance;
+            offset *= (distance + m_behindOffset) / distance;
 
             SetPoints(offset + end, m_points.m_end);
 

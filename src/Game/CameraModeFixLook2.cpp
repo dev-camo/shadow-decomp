@@ -22,9 +22,9 @@ static const float s_defaultDistance = MetersToUnits(6.0f);
 static const float s_defaultHeight = MetersToUnits(1.0f);
 
 UnkFixLook2State_801C1804::UnkFixLook2State_801C1804()
-    : field_0x0(s_defaultDistance), field_0x4(s_defaultHeight), field_0x8(s_defaultDistance),
-      field_0xC(s_defaultHeight), field_0x10(lbl_8056EE28), field_0x1C(lbl_8056EE34),
-      field_0x28(0.0f) {}
+    : behindOffset1(s_defaultDistance), headOffset1(s_defaultHeight),
+      behindOffset2(s_defaultDistance), headOffset2(s_defaultHeight), field_0x10(lbl_8056EE28),
+      field_0x1C(lbl_8056EE34), currentRate(0.0f) {}
 
 /* Allocates the state (see field_0xB4), replaces the record at 0x0 with one built from the mode's
  * copy of the parameter block, and then sets the state's four floats to the first four of that
@@ -32,10 +32,10 @@ UnkFixLook2State_801C1804::UnkFixLook2State_801C1804()
 CameraModeFixLook2::CameraModeFixLook2(const UnkCameraModeParams_8000EBB0 *params, int arg1)
     : PJSCameraMode(params, arg1), field_0xB4(new UnkFixLook2State_801C1804) {
     m_points = fn_8000B3B4(m_params);
-    field_0xB4->field_0x0 = m_params.m_float[0];
-    field_0xB4->field_0x4 = m_params.m_float[1];
-    field_0xB4->field_0x8 = m_params.m_float[2];
-    field_0xB4->field_0xC = m_params.m_float[3];
+    field_0xB4->behindOffset1 = m_params.m_float[0];
+    field_0xB4->headOffset1 = m_params.m_float[1];
+    field_0xB4->behindOffset2 = m_params.m_float[2];
+    field_0xB4->headOffset2 = m_params.m_float[3];
     field_0xB4->field_0x10 = m_params.fn_801C0F44();
     field_0xB4->field_0x1C = m_params.fn_801C17D4();
 }
@@ -47,14 +47,15 @@ CameraModeFixLook2::~CameraModeFixLook2() {}
  * information of the unit with the index at 0xA0 (1 when the segment's squared length is below
  * 0.0001). A fraction below 0 becomes 0, otherwise one above 1 becomes 1 (a NaN fraction passes
  * both comparisons and stays NaN). With the fraction, the end point is interpolated from the copy's
- * look point to the state's field_0x1C, the height from field_0x4 to field_0xC and the distance
- * from field_0x0 to field_0x8. The target point is the information's vector at 0x0 plus its vector
- * at 0x30 times the height; the start point is the target point plus the distance times the unit
- * direction from the end point to the target point. When the target point is less than 1e-6 from
- * the end point, Vector3::Normalize sets the direction to the zero vector and the start point is
- * the target point (for a finite distance). Then sets the up direction to the information's vector
- * at 0x30, runs the collision process, when the shared pointer to it is not null, with the target
- * point and the information's vector at 0x0, and stores the fraction in the state's field_0x28. */
+ * look point to the state's field_0x1C, the height from headOffset1 to headOffset2 and the distance
+ * from behindOffset1 to behindOffset2. The target point is the information's vector at 0x0 plus its
+ * vector at 0x30 times the height; the start point is the target point plus the distance times the
+ * unit direction from the end point to the target point. When the target point is less than 1e-6
+ * from the end point, Vector3::Normalize sets the direction to the zero vector and the start point
+ * is the target point (for a finite distance). Then sets the up direction to the information's
+ * vector at 0x30, runs the collision process, when the shared pointer to it is not null, with the
+ * target point and the information's vector at 0x0, and stores the fraction in the state's
+ * currentRate. */
 void CameraModeFixLook2::UnkSlot1(SonicteamUSA::System::Camera::CameraRequest *, float) {
     const SonicteamUSA::System::Camera::CameraTargetInfo *target =
         UnkManager_80009548::Instance()->GetTargetInfo(field_0xA0);
@@ -77,9 +78,9 @@ void CameraModeFixLook2::UnkSlot1(SonicteamUSA::System::Camera::CameraRequest *,
     m_points.SetEnd(end);
 
     float height =
-        field_0xB4->field_0x4 + (field_0xB4->field_0xC - field_0xB4->field_0x4) * fraction;
-    float distance =
-        field_0xB4->field_0x0 + (field_0xB4->field_0x8 - field_0xB4->field_0x0) * fraction;
+        field_0xB4->headOffset1 + (field_0xB4->headOffset2 - field_0xB4->headOffset1) * fraction;
+    float distance = field_0xB4->behindOffset1 +
+                     (field_0xB4->behindOffset2 - field_0xB4->behindOffset1) * fraction;
     Vector3 point(target->m_cameraTargetPos + target->field_0x30 * height);
     Vector3 offset(point - end);
 
@@ -92,7 +93,7 @@ void CameraModeFixLook2::UnkSlot1(SonicteamUSA::System::Camera::CameraRequest *,
         m_process->UnkSlot1(this, &point, &target->m_cameraTargetPos);
     }
 
-    field_0xB4->field_0x28 = fraction;
+    field_0xB4->currentRate = fraction;
 }
 
 /* With bit 0x4 of the entry's flags set, empties the shared pointer to the collision process;

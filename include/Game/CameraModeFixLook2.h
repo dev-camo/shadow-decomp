@@ -18,9 +18,8 @@ namespace PJSCamera {
  * of the last update. CameraModeFixLook2's constructor overwrites the four floats and the two
  * vectors from its copy of the parameter block. */
 struct UnkFixLook2State_801C1804 {
-    /* 0x801C1804: field_0x0 and field_0x8 from the file's static float of 60, field_0x4 and
-     * field_0xC from the one of 10, field_0x10 from lbl_8056EE28, field_0x1C from lbl_8056EE34 and
-     * field_0x28 0. */
+    /* 0x801C1804: the behind offsets from the file's static float of 60, the head offsets from the
+     * one of 10, field_0x10 from lbl_8056EE28, field_0x1C from lbl_8056EE34 and currentRate 0. */
     UnkFixLook2State_801C1804();
     /* Empty. Declared in the class (inferred): boost::checked_delete for this class is called out
      * of line (0x801C16C0, called at 0x801C1694 in the scoped pointer's destructor). This compiler
@@ -28,15 +27,18 @@ struct UnkFixLook2State_801C1804 {
      * declared destructor it is expanded into the scoped pointer's destructor (measured). */
     ~UnkFixLook2State_801C1804() {}
 
+    /* The E3 2005 prototype (G9SJ8P) displays the four floats as "Boffset1", "Hoffset1", "Boffset2"
+     * and "Hoffset2" and the last member as "CurrentRate" (0x8021961C). The names are inferred from
+     * these labels and from "BehindOfst" and "HeadOfst" of CameraModeFixLook. */
     /* The factor along the unit direction from the end point to the target point that UnkSlot1
-     * adds to the target point for the start point, at the fraction 0 (field_0x0) and 1
-     * (field_0x8). */
-    /* 0x00 */ float field_0x0;
+     * adds to the target point for the start point, at the fraction 0 (behindOffset1) and 1
+     * (behindOffset2). */
+    /* 0x00 */ float behindOffset1;
     /* The factor of the target's vector at 0x30 that UnkSlot1 adds to the target's vector at 0x0
-     * for the target point, at the fraction 0 (field_0x4) and 1 (field_0xC). */
-    /* 0x04 */ float field_0x4;
-    /* 0x08 */ float field_0x8;
-    /* 0x0C */ float field_0xC;
+     * for the target point, at the fraction 0 (headOffset1) and 1 (headOffset2). */
+    /* 0x04 */ float headOffset1;
+    /* 0x08 */ float behindOffset2;
+    /* 0x0C */ float headOffset2;
     /* The second end of the segment; the first is the eye point of the mode's copy of the
      * parameter block. */
     /* 0x10 */ Vector3 field_0x10;
@@ -44,7 +46,7 @@ struct UnkFixLook2State_801C1804 {
      * of the parameter block. */
     /* 0x1C */ Vector3 field_0x1C;
     /* The fraction that UnkSlot1 used last. */
-    /* 0x28 */ float field_0x28;
+    /* 0x28 */ float currentRate;
 
   private:
     /* Reconstruction safeguards: the native copy and assignment are not recovered. */
@@ -53,7 +55,7 @@ struct UnkFixLook2State_801C1804 {
 };
 CHECK_OFFSETOF(UnkFixLook2State_801C1804, field_0x10, 0x10);
 CHECK_OFFSETOF(UnkFixLook2State_801C1804, field_0x1C, 0x1C);
-CHECK_OFFSETOF(UnkFixLook2State_801C1804, field_0x28, 0x28);
+CHECK_OFFSETOF(UnkFixLook2State_801C1804, currentRate, 0x28);
 CHECK_SIZEOF(UnkFixLook2State_801C1804, 0x2C);
 
 /* PJSCamera::CameraModeFixLook2 (class name from RTTI): a camera mode that measures where the
