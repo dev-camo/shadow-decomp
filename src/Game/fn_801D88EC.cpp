@@ -63,14 +63,6 @@ void UnkSound_801D9888::fn_801D9888(s8 voice) {
     m_entry = 0;
 }
 
-/* Matching workaround: auto_inline is switched on for this definition only. The original keeps
- * fn_801D984C's own copy but expands its body in fn_801D88EC, fn_801D898C and fn_801D8FAC. Without
- * the pragma the three call it (31, 384 and 38 words, the original has 40, 392 and 47); with
- * -inline auto for the whole file, fn_801D898C also expands its other callees (546 words).
- * Declaring fn_801D984C inline (the keyword, or a definition in the class) gives the same three
- * callers but no out-of-line copy at all, while the original keeps the copy at its address for the
- * audio manager's three calls. Revisit when this file leaves cflags_game_noauto. */
-#pragma auto_inline on
 void UnkSound_801D9888::fn_801D984C(s8 *high, s8 *low) {
     if (field_0x0 > 0x26) {
         *high = field_0x0 - 0x23;
@@ -80,7 +72,6 @@ void UnkSound_801D9888::fn_801D984C(s8 *high, s8 *low) {
         *low = field_0x0 & 0xF;
     }
 }
-#pragma auto_inline reset
 
 void UnkSound_801D9888::fn_801D978C(u16 id, UnkSoundEntry_801D852C *entry, u8 arg3) {
     m_entry = entry;
@@ -200,7 +191,7 @@ s8 UnkSound_801D9888::fn_801D93FC() {
     }
 
     s16 volume;
-    int mode = lbl_8057D6A0.field_0x78.mode;
+    int mode = lbl_8057D6A0.field_0x78.GetMode();
     s16 floor;
     if (mode == 2) {
         floor = 30;
@@ -237,8 +228,23 @@ s8 UnkSound_801D9888::fn_801D93FC() {
     return volume;
 }
 
+s8 UnkSound_801D9888::AdjustVolume(s8 volume) {
+    s16 percent = m_entry->field_0xA;
+    if (percent == 0) {
+        return volume;
+    }
+
+    float value = 127.0f * (0.01f * percent) + volume;
+    if (value < -127.0f) {
+        value = -127.0f;
+    } else if (value >= 127.0f) {
+        value = 127.0f;
+    }
+    return value;
+}
+
 s8 UnkSound_801D9888::fn_801D9214(s8 *rear) {
-    if (lbl_8057D6A0.field_0x78.mode == 1) {
+    if (lbl_8057D6A0.field_0x78.GetMode() == 1) {
         return 0;
     }
     if (lbl_8057D6A0.field_0xA8.field_0xA != 0) {
@@ -253,7 +259,7 @@ s8 UnkSound_801D9888::fn_801D9214(s8 *rear) {
     offset.y = 0.0f;
     float distance = offset.Length();
 
-    if (lbl_8057D6A0.field_0x78.mode == 2) {
+    if (lbl_8057D6A0.field_0x78.GetMode() == 2) {
         if (rear != 0) {
             /* Original behaviour: the angle is computed and not used, and the rear value is 0. */
             float angle = std::atan2(-offset.z, -offset.x);
@@ -279,7 +285,7 @@ s8 UnkSound_801D9888::fn_801D9214(s8 *rear) {
     }
 
     /* Original behaviour: this test is never true, because sound mode 2 returned above. */
-    if (lbl_8057D6A0.field_0x78.mode == 2 && rear != 0) {
+    if (lbl_8057D6A0.field_0x78.GetMode() == 2 && rear != 0) {
         *rear = fn_8000A980(127.0f * std::cos(angle));
     }
     return pan;
@@ -322,7 +328,7 @@ void UnkSound_801D9888::fn_801D8FAC() {
     s8 low;
     fn_801D984C(&high, &low);
 
-    if (lbl_8057D6A0.field_0x78.mode == 2) {
+    if (lbl_8057D6A0.field_0x78.GetMode() == 2) {
         rear = field_0x5;
         if (rear != 0) {
             fn_801D5DF0(UnkSoundManagerSingleton_80053164::Instance(), rear, high, low);
@@ -334,28 +340,9 @@ void UnkSound_801D9888::fn_801D8FAC() {
     }
 }
 
-/* Apply the record's percentage of full volume at all three update sites (name inferred).
- * Matching workaround: the first adjustment loads field_0x6 directly into r28. With the
- * calculation written out and a volume local, it loads r5 and copies it to r28. Revisit
- * when the original volume calculation is known. */
-static inline s8 AdjustVolume(s16 percent, s8 volume) {
-    if (percent == 0) {
-        return volume;
-    }
-
-    float value = 127.0f * (0.01f * percent) + volume;
-    if (value < -127.0f) {
-        value = -127.0f;
-    } else if (value >= 127.0f) {
-        value = 127.0f;
-    }
-    return value;
-}
-
 void UnkSound_801D9888::fn_801D898C() {
     s8 high;
     s8 low;
-    s8 adjusted;
     fn_801D984C(&high, &low);
 
     if (field_0x14 & 0x1) {
@@ -378,8 +365,8 @@ void UnkSound_801D9888::fn_801D898C() {
             field_0x6 = field_0x7;
         }
 
-        adjusted = AdjustVolume(m_entry->field_0xA, field_0x6);
-        fn_801D5DB8(UnkSoundManagerSingleton_80053164::Instance(), adjusted, high, low);
+        fn_801D5DB8(UnkSoundManagerSingleton_80053164::Instance(), AdjustVolume(field_0x6), high,
+                    low);
 
         if (field_0x14 & 0x40) {
             field_0x4 = fn_801D9214(&field_0x5);
@@ -409,8 +396,8 @@ void UnkSound_801D9888::fn_801D898C() {
         if (field_0x14 & 0x10) {
             s8 volume = fn_801D93FC();
             if (field_0x6 != volume) {
-                adjusted = AdjustVolume(m_entry->field_0xA, volume);
-                fn_801D5DB8(UnkSoundManagerSingleton_80053164::Instance(), adjusted, high, low);
+                fn_801D5DB8(UnkSoundManagerSingleton_80053164::Instance(), AdjustVolume(volume),
+                            high, low);
                 field_0x6 = volume;
             }
 
@@ -422,8 +409,8 @@ void UnkSound_801D9888::fn_801D898C() {
         if (field_0x14 & 0x20) {
             s8 volume = field_0x7;
             if (field_0x6 != volume) {
-                adjusted = AdjustVolume(m_entry->field_0xA, volume);
-                fn_801D5DB8(UnkSoundManagerSingleton_80053164::Instance(), adjusted, high, low);
+                fn_801D5DB8(UnkSoundManagerSingleton_80053164::Instance(), AdjustVolume(volume),
+                            high, low);
                 field_0x6 = volume;
             }
             field_0x14 &= ~0x20;
