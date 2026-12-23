@@ -85,13 +85,28 @@ class UnkCheckpointEntry_8016F344 {
 };
 CHECK_SIZEOF(UnkCheckpointEntry_8016F344, 0x1C);
 
-/* The checkpoint base has its own constructor at USA (GUPE8P) 0x80178D9C. Its six
- * methods (names and signatures inferred) access only the first 0x70C bytes of the
- * manager. All six use the thiscall convention in the Xbox version. */
-class UnkCheckpoints_80178D9C {
-  public:
-    UnkCheckpoints_80178D9C();
+/* The data of the checkpoints (placeholder name).
+ * Matching workaround: this class level is inferred, and no copy of its constructor is known. The
+ * manager's constructor calls the checkpoints' one (USA (GUPE8P) 0x80178D9C), which only constructs
+ * the entries, and the PS2 release (SLUS-21261) keeps the same call (at 0x2FC7DC to 0x2FC810). The
+ * compiler does that only to a function that contains a call that could be expanded as well, here
+ * this level's constructor. With the members in UnkCheckpoints_80178D9C itself the manager's
+ * constructor differs, whether the checkpoints' one is implicit, empty in the class or defined in
+ * the source file. Whether the level is a base of that class, as here, or stands between it and the
+ * manager cannot be told. Revisit when a release names the class or has a copy. */
+struct UnkCheckpointData_80178D9C {
+    /* 0x000 */ int m_currentIndex;
+    /* fn_80178B80 restores this clock on continue. */
+    /* 0x004 */ u32 m_savedFrame;
+    /* 0x008 */ float m_savedTime;
+    /* 0x00C */ UnkCheckpointEntry_8016F344 m_checkpoints[2][32];
+};
+CHECK_SIZEOF(UnkCheckpointData_80178D9C, 0x70C);
 
+/* The six methods (names and signatures inferred) access only the first 0x70C bytes of the
+ * manager. All six use the thiscall convention in the Xbox version. */
+class UnkCheckpoints_80178D9C : public UnkCheckpointData_80178D9C {
+  public:
     /* The current stage must be in the stage table. Slot 0 receives the start positions
      * and rotations, with all saved flags clear. */
     void ResetCheckpoints();
@@ -109,12 +124,6 @@ class UnkCheckpoints_80178D9C {
     const Vector3 &GetCurrentPosition(s32 player) const;
     const UnkRotation3 &GetCurrentRotation(s32 player) const;
     const Vector3 &GetCheckpointPosition(int index, int player) const;
-
-    /* 0x000 */ int m_currentIndex;
-    /* fn_80178B80 restores this clock on continue. */
-    /* 0x004 */ u32 m_savedFrame;
-    /* 0x008 */ float m_savedTime;
-    /* 0x00C */ UnkCheckpointEntry_8016F344 m_checkpoints[2][32];
 };
 CHECK_SIZEOF(UnkCheckpoints_80178D9C, 0x70C);
 
@@ -124,17 +133,6 @@ class UnkManager_80079808 : public Sonicteam::System::Singleton<UnkManager_80079
                             public UnkCheckpoints_80178D9C {
   public:
     UnkManager_80079808();
-
-    /* Returns null for a negative index. Callers must keep the index below 2.
-     * Matching workaround: the inline helper is inferred. Both reset loops contain the
-     * negative index test from fn_80178B5C. Direct indexing shortens both loops and a call
-     * to fn_80178B5C stays out of line. Revisit if the original declaration is found. */
-    UnkEntry_80178B5C *GetEntry(int index) {
-        if (index >= 0) {
-            return &field_0x728[index];
-        }
-        return 0;
-    }
 
     /* 0x70C */ UnkState_8016F0CC field_0x70C;
     /* The SECRETKEY gadget's file passes its address to fn_803357F4 when it adds a key. It follows
@@ -171,7 +169,7 @@ int fn_8016F1C0(const UnkState_8016F0CC *state);
 void fn_8016F094(UnkState_8016F0CC *state, int index);
 void fn_8016F0B4(UnkState_8016F0CC *state, int index);
 /* Returns the entry of the table at 0x728 with the given index, or null for a negative index
- * (behaviour inferred). */
+ * (behaviour inferred). Callers must keep the index below 2. */
 UnkEntry_80178B5C *fn_80178B5C(UnkManager_80079808 *manager, int index);
 /* Adds delta to the entry's word at 0x28 through fn_8016F288 and adds what that returns to the
  * entry's count (behaviour from its body). */
