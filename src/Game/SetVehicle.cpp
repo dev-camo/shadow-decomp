@@ -16,7 +16,7 @@ using Vehicle::VehicleTask;
 
 namespace SetVehicle {
 
-SetVehicleTask::SetVehicleTask(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
+SetVehicleTask::SetVehicleTask(Task *parent, SetAdapter *owner)
     : Gadget(parent, owner), m_vehicle(0), m_vehicleCreated(0) {
     m_name = "SetVehicle";
     ReadOwner(owner);
@@ -47,7 +47,7 @@ void SetVehicleTask::UpdateBody(float dt) {
     }
 }
 
-void SetVehicleTask::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void SetVehicleTask::ResetFromOwner(SetAdapter *owner) {
     ReadOwner(owner);
     CreateVehicle();
     if (m_vehicle != 0) {
@@ -106,7 +106,7 @@ extern "C" void fn_8011E178(void) {}
 
 extern "C" void fn_8011E174(void) {}
 
-void SetVehicle::SetVehicleTask::Create(UnkGadgetOwner_800C9CD0 *owner) {
+void SetVehicle::SetVehicleTask::Create(SetAdapter *owner) {
     new SetVehicleTask(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 

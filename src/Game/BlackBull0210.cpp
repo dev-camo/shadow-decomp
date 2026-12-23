@@ -31,7 +31,7 @@ extern "C" void fn_802333AC(void) {
     lbl_805F0240.reset();
 }
 
-void BlackBull0210::Create(UnkGadgetOwner_800C9CD0 *owner) {
+void BlackBull0210::Create(SetAdapter *owner) {
     new BlackBull0210(TaskManager::Instance()->GetTaskRoot(14), owner, false);
 }
 

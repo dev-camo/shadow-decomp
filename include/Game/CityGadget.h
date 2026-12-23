@@ -66,7 +66,7 @@ class CityGadget : public Gadget {
      * owner's state object in m_data without a type check, then builds the character info
      * (fn_8015CD90 with 0x52 and 4), reads the owner, loads CITYGADGET.BIN and sets up, places
      * and scales the model. */
-    CityGadget(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    CityGadget(Task *parent, SetAdapter *owner);
     virtual ~CityGadget();
     /* STATE_BREAKING: passes an effect parameter block for the character info (with the resource
      * that UnkResourceManager_800122D4::GetData looks up for key 1 under the name of the model's
@@ -83,16 +83,16 @@ class CityGadget : public Gadget {
      * fn_80162804 and fn_80161880, enters STATE_INTACT and sets the model up again
      * (SetupModel). Then places the model (UpdateModelMatrix) and calls the model's fn_80162EF4
      * and fn_8016108C; it does not apply the scale again. */
-    virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Creates the gadget under task root 11. */
-    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+    static void Create(SetAdapter *owner);
 
     /* Copies the owner's position and rotation and, when the owner's parameter size is 0x10
      * (fn_800C9DBC), its parameters; stores whether 0x400000 is set in the owner's flag word
      * (fn_800C9E70) in m_ownerFlag, selects the type entry for the "Type" parameter (the index
      * is not checked) and restores the health from that entry. */
-    void ReadOwner(UnkGadgetOwner_800C9CD0 *owner);
+    void ReadOwner(SetAdapter *owner);
     /* STATE_INTACT: shows the type's model (CreateModel with 0), attaches the character info to
      * it (fn_80161FC8) and, when the model's attack object for that id (fn_80161428) can be
      * locked, passes OnAttack to its fn_80096B64 with 1. STATE_BROKEN: shows the broken model and

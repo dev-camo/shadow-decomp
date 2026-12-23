@@ -58,8 +58,7 @@ static void MakeBeamMatrix(Matrix34 *matrix, const Vector3 *position, const UnkR
 
 const char *ArkLaser::s_name = "ArkLaser";
 
-ArkLaser::ArkLaser(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
-    : Gadget(parent, owner), m_state(0) {
+ArkLaser::ArkLaser(Task *parent, SetAdapter *owner) : Gadget(parent, owner), m_state(0) {
     m_name = s_name;
     m_effect.reset();
 
@@ -106,7 +105,7 @@ extern "C" void fn_8026E404(void) {
 
 extern "C" void fn_8026E400(void) {}
 
-void ArkLaser::Create(UnkGadgetOwner_800C9CD0 *owner) {
+void ArkLaser::Create(SetAdapter *owner) {
     new ArkLaser(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 
@@ -148,7 +147,7 @@ void ArkLaser::UpdateBody(float dt) {
     m_model->fn_80162FB0(dt);
 }
 
-void ArkLaser::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void ArkLaser::ResetFromOwner(SetAdapter *owner) {
     CopyFromOwner(owner);
     SetState(6);
     UpdateModelMatrix();
@@ -157,7 +156,7 @@ void ArkLaser::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
     m_probe->UnkSlot26();
 }
 
-void ArkLaser::CopyFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void ArkLaser::CopyFromOwner(SetAdapter *owner) {
     fn_800C9F14(owner, &m_charInfo->m_position);
     fn_800C9ED4(owner, &m_charInfo->m_rotation);
     fn_800C9DBC(owner, &m_params, sizeof(m_params));

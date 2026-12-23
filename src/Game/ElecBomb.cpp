@@ -10,7 +10,7 @@
 #include "Game/DebugDisp.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/UnkActor_800740E4.h"
-#include "Game/UnkGadgetOwner_800C9CD0.h"
+#include "Game/SetAdapter.h"
 #include "Game/UnkManager_80009548.h"
 #include "Game/UnkSoundManager_80053164.h"
 #include "Game/fn_80038E84.h"
@@ -30,7 +30,7 @@ const char *ElecBomb::s_name = "ElecBomb";
  * and fn_80038FC0 otherwise (behaviour inferred). */
 static UnkModelPart_8015FA78 *fn_80263F38(UnkModelPart_8015FA78 *part, void *userData);
 
-ElecBomb::ElecBomb(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(parent, owner) {
+ElecBomb::ElecBomb(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
     m_charInfo = fn_8015CB88(0x56, 4, "ElecBomb");
     ReadOwner(owner);
@@ -119,7 +119,7 @@ void ElecBomb::UpdateBody(float dt) {
     UpdateModelMatrix();
 }
 
-void ElecBomb::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void ElecBomb::ResetFromOwner(SetAdapter *owner) {
     ReadOwner(owner);
     m_state = 0;
     UpdateModelMatrix();
@@ -149,7 +149,7 @@ bool ElecBomb::IsCharacterNear() {
     return false;
 }
 
-void ElecBomb::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void ElecBomb::ReadOwner(SetAdapter *owner) {
     fn_800C9F14(owner, &m_charInfo->m_position);
     fn_800C9ED4(owner, &m_charInfo->m_rotation);
 }
@@ -201,7 +201,7 @@ extern "C" void fn_80263F0C(void) {
 
 extern "C" void fn_80263F08(void) {}
 
-void ElecBomb::Create(UnkGadgetOwner_800C9CD0 *owner) {
+void ElecBomb::Create(SetAdapter *owner) {
     new ElecBomb(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 

@@ -6,7 +6,7 @@
 #include "boost/shared_ptr.hpp"
 #include "layout_check.h"
 
-class UnkGadgetOwner_800C9CD0;
+class SetAdapter;
 
 namespace EggLastMech {
 
@@ -14,19 +14,19 @@ namespace EggLastMech {
  * owns the boss. */
 class EggLastMechTask : public Task {
   public:
-    EggLastMechTask(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    EggLastMechTask(Task *parent, SetAdapter *owner);
     virtual ~EggLastMechTask();
     virtual void Update(float dt);
 
     /* Ends the boss and marks the task finished (name inferred). */
     void Finish();
 
-    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+    static void Create(SetAdapter *owner);
 
     static const char *s_name;
 
     /* 0x28 */ boost::shared_ptr<EggLastMech> m_mech;
-    /* 0x30 */ UnkGadgetOwner_800C9CD0 *m_owner;
+    /* 0x30 */ SetAdapter *m_owner;
 };
 CHECK_SIZEOF(EggLastMechTask, 0x38);
 

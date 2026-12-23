@@ -33,17 +33,17 @@ namespace EscapePlaneRail {
 
 class EscapePlaneRail : public Gadget {
   public:
-    EscapePlaneRail(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    EscapePlaneRail(Task *parent, SetAdapter *owner);
     virtual ~EscapePlaneRail();
     virtual void UpdateBody(float dt);
-    virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Creates the gadget under task root 11 (name inferred). */
-    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+    static void Create(SetAdapter *owner);
 
     /* Copies the owner's position, rotation, parameters and switch id into the gadget (name
      * inferred). */
-    void CopyFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    void CopyFromOwner(SetAdapter *owner);
     /* Places the model at the character info's matrix (name inferred). */
     void UpdateModelMatrix();
     /* Lowers the character info by speed * dt, stopping at dist below the start; returns true
@@ -64,8 +64,7 @@ CHECK_SIZEOF(EscapePlaneRail, 0x60);
 
 const char *EscapePlaneRail::s_name = "EscapePlaneRail";
 
-EscapePlaneRail::EscapePlaneRail(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
-    : Gadget(parent, owner) {
+EscapePlaneRail::EscapePlaneRail(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
     m_charInfo = fn_8015CD90(0x81, 4);
     CopyFromOwner(owner);
@@ -98,7 +97,7 @@ void EscapePlaneRail::UpdateBody(float dt) {
     }
 }
 
-void EscapePlaneRail::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void EscapePlaneRail::ResetFromOwner(SetAdapter *owner) {
     CopyFromOwner(owner);
     UpdateModelMatrix();
 
@@ -113,7 +112,7 @@ void EscapePlaneRail::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
     fn_802E0B58(path, lbl_805F06D8);
 }
 
-void EscapePlaneRail::CopyFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void EscapePlaneRail::CopyFromOwner(SetAdapter *owner) {
     fn_800C9F14(owner, &m_charInfo->m_position);
     fn_800C9ED4(owner, &m_charInfo->m_rotation);
     fn_800C9DBC(owner, &m_params, sizeof(m_params));
@@ -151,7 +150,7 @@ extern "C" void fn_802ABAF0(void) {
 
 extern "C" void fn_802ABAEC(void) {}
 
-void EscapePlaneRail::EscapePlaneRail::Create(UnkGadgetOwner_800C9CD0 *owner) {
+void EscapePlaneRail::EscapePlaneRail::Create(SetAdapter *owner) {
     Task *parent = TaskManager::Instance()->GetTaskRoot(11);
 
     new EscapePlaneRail(parent, owner);

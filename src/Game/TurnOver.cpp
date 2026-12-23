@@ -35,7 +35,7 @@ static const float s_lineTargetField20 = MetersToUnits(2.0f);
 
 namespace TurnOver {
 
-TurnOverTask::TurnOverTask(Task *parent, UnkGadgetOwner_800C9CD0 *owner, UnkResourceKey modelKey,
+TurnOverTask::TurnOverTask(Task *parent, SetAdapter *owner, UnkResourceKey modelKey,
                            const char *fileName)
     : Gadget(parent, owner) {
     m_charInfo = fn_8015CB88(0x25, 4, "TurnOver");
@@ -194,7 +194,7 @@ void TurnOverTask::UpdateBody(float dt) {
     UpdatePositions();
 }
 
-void TurnOverTask::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void TurnOverTask::ResetFromOwner(SetAdapter *owner) {
     s32 previousModel = m_params.model;
 
     ReadOwner(owner);
@@ -253,7 +253,7 @@ void TurnOverTask::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
     }
 }
 
-void TurnOverTask::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void TurnOverTask::ReadOwner(SetAdapter *owner) {
     fn_800C9F14(owner, &m_charInfo->m_position);
     fn_800C9ED4(owner, &m_charInfo->m_rotation);
     fn_800C9DBC(owner, &m_params, sizeof(m_params));
@@ -436,7 +436,7 @@ extern "C" void fn_80125620(void) {
 
 extern "C" void fn_8012561C(void) {}
 
-void TurnOver::TurnOverTask::CreateTurnOver(UnkGadgetOwner_800C9CD0 *owner) {
+void TurnOver::TurnOverTask::CreateTurnOver(SetAdapter *owner) {
     Task *parent = TaskManager::Instance()->GetTaskRoot(11);
 
     new TurnOverTask(parent, owner, RESOURCE_STAGE_GADGET, "TURNOVER.BIN");
@@ -448,7 +448,7 @@ extern "C" void fn_8012558C(void) {
 
 extern "C" void fn_80125588(void) {}
 
-void TurnOver::TurnOverTask::CreateTank(UnkGadgetOwner_800C9CD0 *owner) {
+void TurnOver::TurnOverTask::CreateTank(SetAdapter *owner) {
     Task *parent = TaskManager::Instance()->GetTaskRoot(11);
 
     new TurnOverTask(parent, owner, RESOURCE_COMMON_GADGET, "TANK.BIN");

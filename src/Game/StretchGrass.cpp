@@ -169,7 +169,7 @@ static void fn_8014D324(boost::shared_ptr<CharInfo> hit, void *arg) {
 
 namespace StretchGrass {
 
-SetStretchGrass::SetStretchGrass(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
+SetStretchGrass::SetStretchGrass(Task *parent, SetAdapter *owner)
     : Gadget(parent, owner), m_clump(0), m_clumpOne(0), m_morphData(0), m_drawStretch(0.0f),
       m_drawState(0) {
     m_name = s_name;
@@ -309,7 +309,7 @@ void SetStretchGrass::UpdateBody(float dt) {
     }
 }
 
-void SetStretchGrass::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void SetStretchGrass::ResetFromOwner(SetAdapter *owner) {
     ReadOwner(owner);
     UpdateTarget();
 
@@ -335,7 +335,7 @@ void SetStretchGrass::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
     }
 }
 
-void SetStretchGrass::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void SetStretchGrass::ReadOwner(SetAdapter *owner) {
     fn_800C9F14(owner, &m_state.m_position);
     fn_800C9ED4(owner, &m_state.m_rotation);
     fn_800C9DBC(owner, &m_params, sizeof(m_params));
@@ -406,7 +406,7 @@ extern "C" void fn_8014BD6C(void) {
 
 extern "C" void fn_8014BD68(void) {}
 
-void StretchGrass::SetStretchGrass::Create(UnkGadgetOwner_800C9CD0 *owner) {
+void StretchGrass::SetStretchGrass::Create(SetAdapter *owner) {
     new SetStretchGrass(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 

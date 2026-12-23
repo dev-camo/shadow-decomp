@@ -33,20 +33,20 @@ namespace SavePoint {
  * member names marked "(name inferred)" are not original. */
 class SavePoint : public Gadget {
   public:
-    SavePoint(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    SavePoint(Task *parent, SetAdapter *owner);
     virtual ~SavePoint();
     virtual void UpdateBody(float dt);
-    virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Creates the gadget under task root 11; nothing is constructed when the allocation fails
      * (name inferred). */
-    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+    static void Create(SetAdapter *owner);
 
     /* Copies the owner's position and rotation into the character info, copies its parameter
      * block into m_priority only when the owner's parameter size is 4 (fn_800C9DBC compares it at
      * 0x800C9DD4), returns to state 0 and sets bit 0x200 of the owner's flag word (name
      * inferred). */
-    void ReadOwner(UnkGadgetOwner_800C9CD0 *owner);
+    void ReadOwner(SetAdapter *owner);
     /* Starts from the matrix at lbl_805E0720. When the first model pointer is not null, applies
      * the character info's position and its y, x and z rotations (in that order) and gives the
      * matrix to the first model. The second model, when it exists, then gets the same matrix (the

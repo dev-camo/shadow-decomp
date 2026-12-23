@@ -19,22 +19,22 @@ class CharCommand;
  * Method and member names are inferred. */
 class CatchStick : public Gadget {
   public:
-    CatchStick(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    CatchStick(Task *parent, SetAdapter *owner);
     virtual ~CatchStick();
     /* Runs the handle target's update (fn_8015BE9C) with dt; there is no null test. */
     virtual void UpdateBody(float dt);
     /* Re-reads the owner and places the line; when there is a handle target, also passes the
      * probe's SetSize 2, -2, 0 and half of m_length, passes the target to fn_8015BE64 and draws
      * the line with fn_802E0B58 and the colour lbl_805F06D8. */
-    virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Creates the gadget under task root 11 (name inferred). */
-    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+    static void Create(SetAdapter *owner);
 
     /* Copies the owner's position and its rotation, converted from degrees to radians
      * (fn_800C9ED4), into the character info, and the owner's parameters into m_length when the
      * owner's parameter size is 4 (fn_800C9DBC; otherwise m_length keeps its value). */
-    void ReadOwner(UnkGadgetOwner_800C9CD0 *owner);
+    void ReadOwner(SetAdapter *owner);
     /* Sets the line's ends to the points (0, 0, 1) and (0, 0, -1) transformed by the matrix of
      * the character info's position, its y, x and z rotations and the scales 0, 0 and half of
      * m_length, so the line runs half of m_length to either side of the position. */

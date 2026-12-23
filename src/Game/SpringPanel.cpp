@@ -121,7 +121,7 @@ static void fn_8015A260(boost::shared_ptr<CharInfo> hit, void *arg) {
 
 const char *SpringPanel::s_name = "SpringPanel";
 
-SpringPanel::SpringPanel(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(parent, owner) {
+SpringPanel::SpringPanel(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
     fn_800C9DBC(owner, &m_params, sizeof(m_params));
 
@@ -162,7 +162,7 @@ void SpringPanel::UpdateBody(float dt) {
     UpdateColor();
 }
 
-void SpringPanel::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void SpringPanel::ResetFromOwner(SetAdapter *owner) {
     ReadOwner(owner);
     UpdateModelMatrix();
 
@@ -204,7 +204,7 @@ void SpringPanel::UpdateColor() {
     }
 }
 
-void SpringPanel::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void SpringPanel::ReadOwner(SetAdapter *owner) {
     fn_800C9F14(owner, &m_charInfo->m_position);
     fn_800C9ED4(owner, &m_charInfo->m_rotation);
     fn_800C9DBC(owner, &m_params, sizeof(m_params));
@@ -265,7 +265,7 @@ extern "C" void fn_80159018(void) {
 
 extern "C" void fn_80159014(void) {}
 
-void SpringPanel::Create(UnkGadgetOwner_800C9CD0 *owner) {
+void SpringPanel::Create(SetAdapter *owner) {
     new SpringPanel(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 

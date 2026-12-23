@@ -120,16 +120,16 @@ namespace CircusBall {
 
 class CircusBall : public Gadget {
   public:
-    CircusBall(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    CircusBall(Task *parent, SetAdapter *owner);
     virtual ~CircusBall();
     virtual void UpdateBody(float dt);
-    virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Creates the gadget under task root 11 (name inferred). */
-    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+    static void Create(SetAdapter *owner);
 
     /* Reads position, rotation, parameters and key id from the owner (name inferred). */
-    void ReadOwner(UnkGadgetOwner_800C9CD0 *owner);
+    void ReadOwner(SetAdapter *owner);
     /* Places the model at the character info and the object at 0x48 at the model's origin (name
      * inferred). */
     void UpdateModelMatrix();
@@ -155,7 +155,7 @@ CHECK_SIZEOF(CircusBall, 0x78);
 
 const char *CircusBall::s_name = "CircusBall";
 
-CircusBall::CircusBall(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(parent, owner) {
+CircusBall::CircusBall(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
     m_charInfo = fn_8015CB88(0x41, 4, "CircusBall");
     ReadOwner(m_owner);
@@ -227,7 +227,7 @@ void CircusBall::UpdateBody(float dt) {
     UpdateModelMatrix();
 }
 
-void CircusBall::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void CircusBall::ResetFromOwner(SetAdapter *owner) {
     ReadOwner(owner);
     UpdateModelMatrix();
 
@@ -250,7 +250,7 @@ void CircusBall::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
     }
 }
 
-void CircusBall::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void CircusBall::ReadOwner(SetAdapter *owner) {
     fn_800C9F14(owner, &m_charInfo->m_position);
     fn_800C9ED4(owner, &m_charInfo->m_rotation);
     fn_800C9DBC(owner, &m_params, sizeof(m_params));
@@ -299,7 +299,7 @@ extern "C" void fn_8012F6F8(void) {
 
 extern "C" void fn_8012F6F4(void) {}
 
-void CircusBall::CircusBall::Create(UnkGadgetOwner_800C9CD0 *owner) {
+void CircusBall::CircusBall::Create(SetAdapter *owner) {
     Task *parent = TaskManager::Instance()->GetTaskRoot(11);
 
     new CircusBall(parent, owner);

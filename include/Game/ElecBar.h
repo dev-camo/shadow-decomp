@@ -82,18 +82,18 @@ CHECK_SIZEOF(ElecBarSub, 0x38);
  * second", in turn (behaviour inferred). Method and member names are inferred. */
 class ElecBar : public Gadget {
   public:
-    ElecBar(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    ElecBar(Task *parent, SetAdapter *owner);
     virtual ~ElecBar();
     virtual void UpdateBody(float dt);
     virtual void fn_800CBC1C(float dt);
-    virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Creates the gadget under task root 11 (name inferred). */
-    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+    static void Create(SetAdapter *owner);
 
     /* Copies the owner's position, rotation and parameters and derives the bar timing from the
      * parameters (name inferred). */
-    void ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
+    void ReadOwner(SetAdapter *owner) {
         fn_800C9F14(owner, &m_position);
         fn_800C9ED4(owner, &m_rotation);
         fn_800C9DBC(owner, &m_params, sizeof(m_params));

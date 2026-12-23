@@ -8,16 +8,16 @@
 #include "layout_check.h"
 
 class BossVarParam;
-class UnkGadgetOwner_800C9CD0;
+class SetAdapter;
 
 /* BossRootTask (class name from RTTI, with Task as its only base): the task of a boss. Like a
- * Gadget it registers with an owner object; it also keeps a pointer to the boss's variables, which
- * the derived class owns. The layout comes from its constructor (0x8027E028). */
+ * Gadget it registers with a SetAdapter; it also keeps a pointer to the boss's variables, which the
+ * derived class owns. The layout comes from its constructor (0x8027E028). */
 class BossRootTask : public Task {
   public:
     /* Stores owner in m_owner and registers the task with it (fn_800C9CD0) only when owner is not
      * null; when it is null, the constructor does not write m_owner. */
-    BossRootTask(Task *parent, UnkGadgetOwner_800C9CD0 *owner, bool flag, BossVarParam *varParam);
+    BossRootTask(Task *parent, SetAdapter *owner, bool flag, BossVarParam *varParam);
     /* When m_owner is not null, releases the task from it (fn_800C9BE8) and clears m_owner. */
     virtual ~BossRootTask();
     /* Until m_initialized is set, it waits for UnkResourceManager_800122D4::GetLoadState to give 3
@@ -41,7 +41,7 @@ class BossRootTask : public Task {
     /* The class name the constructor stores in m_name (name inferred). */
     static const char *s_name;
 
-    /* 0x28 */ UnkGadgetOwner_800C9CD0 *m_owner;
+    /* 0x28 */ SetAdapter *m_owner;
     /* 0x2C */ BossVarParam *m_param;
     /* 0x30 */ bool m_initialized; /* name inferred */
     /* 0x31 */ bool field_0x31;    /* the constructor's flag */

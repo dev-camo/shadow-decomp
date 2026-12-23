@@ -51,7 +51,7 @@ static const float lbl_805EFD5C = MetersToUnits(10.0f);
 
 const char *Meteor::s_name = "Meteor";
 
-Meteor::Meteor(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(parent, owner), m_state(0) {
+Meteor::Meteor(Task *parent, SetAdapter *owner) : Gadget(parent, owner), m_state(0) {
     m_name = s_name;
     m_charInfo = fn_8015CD90(0x61, 4);
     ReadOwner(owner);
@@ -90,7 +90,7 @@ extern "C" void fn_8021D330(void) {
 
 extern "C" void fn_8021D32C(void) {}
 
-void Meteor::Create(UnkGadgetOwner_800C9CD0 *owner) {
+void Meteor::Create(SetAdapter *owner) {
     new Meteor(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 
@@ -208,7 +208,7 @@ void Meteor::UpdateBody(float dt) {
     }
 }
 
-void Meteor::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void Meteor::ResetFromOwner(SetAdapter *owner) {
     ReadOwner(owner);
     UpdateModelMatrix();
     m_model->fn_80162EF4();
@@ -228,7 +228,7 @@ void Meteor::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
     fn_802E0AA0(segment, UnkDebugColor_802E0E84(0xFF, 0xFF, 0xFF, 0), 10.0f);
 }
 
-void Meteor::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void Meteor::ReadOwner(SetAdapter *owner) {
     fn_800C9F14(owner, &m_charInfo->m_position);
     fn_800C9ED4(owner, &m_charInfo->m_rotation);
     fn_800C9DBC(owner, &m_params, sizeof(m_params));

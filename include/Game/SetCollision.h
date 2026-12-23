@@ -53,7 +53,7 @@ CHECK_SIZEOF(SetCollisionParams, 0x1C);
  * inferred)" are not original. */
 class SetCollision : public Gadget {
   public:
-    SetCollision(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    SetCollision(Task *parent, SetAdapter *owner);
     virtual ~SetCollision();
     virtual void UpdateBody(float dt);
     /* Calls fn_8015BE64 on the handle target when there is one (purpose unknown). */
@@ -61,15 +61,15 @@ class SetCollision : public Gadget {
     /* Copies the owner's settings (CopyFromOwner) and, when "form" or "kind" changed, releases
      * the handle target and creates the probe again; then passes "X", -2, "Y" and "Z" to the
      * probe's SetSize when there is a handle target. */
-    virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Creates the gadget under task root 11 (name inferred). */
-    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+    static void Create(SetAdapter *owner);
 
     /* Copies the owner's position and rotation into the character info, when there is one, and
      * the parameters when the owner's parameter block has their size (fn_800C9DBC) (name
      * inferred). */
-    void CopyFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    void CopyFromOwner(SetAdapter *owner);
     /* Creates the probe of the parameter "form" with the flags of "kind", stores a value selected
      * by "kind" (0x6F-0x74 for kinds 5-10, 0 otherwise) at 0x50 of the character info when there
      * is one, wraps the probe in a new handle target, binds the callback of "kind" for kinds 1, 2,

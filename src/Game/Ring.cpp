@@ -20,7 +20,7 @@
 #include "Game/FrameRotationAxes.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/PlayerCommands.h"
-#include "Game/UnkGadgetOwner_800C9CD0.h"
+#include "Game/SetAdapter.h"
 #include "Game/GadgetCharCollision.h"
 #include "Game/UnkManager_800CB69C.h"
 #include "Game/UnkParamCursor_800CBC20.h"
@@ -111,7 +111,7 @@ static void fn_8011445C(boost::shared_ptr<CharInfo> hit, void *arg) {
 
 const char *Ring::s_name = "Ring";
 
-Ring::Ring(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(parent, owner) {
+Ring::Ring(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
     m_rings = 0;
     m_count = 0;
@@ -189,7 +189,7 @@ void Ring::UpdateBody(float dt) {
     }
 }
 
-void Ring::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void Ring::ResetFromOwner(SetAdapter *owner) {
     ReadOwner(owner);
 
     if (m_params.num != m_count) {
@@ -207,7 +207,7 @@ void Ring::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
     fn_80112A04();
 }
 
-void Ring::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void Ring::ReadOwner(SetAdapter *owner) {
     fn_800C9F14(owner, &m_charInfo->m_position);
     fn_800C9ED4(owner, &m_charInfo->m_rotation);
     fn_800C9DBC(owner, &m_params, sizeof(m_params));
@@ -579,7 +579,7 @@ extern "C" void fn_801123A8(void) {
 
 extern "C" void fn_801123A4(void) {}
 
-void RegularRing::Ring::Create(UnkGadgetOwner_800C9CD0 *owner) {
+void RegularRing::Ring::Create(SetAdapter *owner) {
     new Ring(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 

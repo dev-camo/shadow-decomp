@@ -15,7 +15,7 @@
 #include "Game/MetersToUnits.h"
 #include "Game/SetAdapterState.h"
 #include "Game/UnkActor_800740E4.h"
-#include "Game/UnkGadgetOwner_800C9CD0.h"
+#include "Game/SetAdapter.h"
 #include "Game/UnkManager_800CB69C.h"
 #include "Game/UnkSoundManager_80053164.h"
 #include "Game/UnkWorld_80021B08.h"
@@ -55,8 +55,7 @@ CHECK_SIZEOF(GiantLanternSetState, 0x8);
 
 const char *GiantLantern::s_name = "GiantLantern";
 
-GiantLantern::GiantLantern(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
-    : Gadget(parent, owner), m_flags(0) {
+GiantLantern::GiantLantern(Task *parent, SetAdapter *owner) : Gadget(parent, owner), m_flags(0) {
     m_name = s_name;
     m_effect.reset();
 
@@ -129,7 +128,7 @@ extern "C" void fn_80236D10(void) {}
 
 extern "C" void fn_80236D0C(void) {}
 
-void GiantLantern::Create(UnkGadgetOwner_800C9CD0 *owner) {
+void GiantLantern::Create(SetAdapter *owner) {
     new GiantLantern(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 
@@ -171,7 +170,7 @@ void GiantLantern::UpdateBody(float dt) {
     }
 }
 
-void GiantLantern::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void GiantLantern::ResetFromOwner(SetAdapter *owner) {
     CopyFromOwner(owner);
     UpdatePositions();
 
@@ -180,7 +179,7 @@ void GiantLantern::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
     }
 }
 
-void GiantLantern::CopyFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void GiantLantern::CopyFromOwner(SetAdapter *owner) {
     fn_800C9F14(owner, &m_charInfo->m_position);
     fn_800C9ED4(owner, &m_charInfo->m_rotation);
     fn_800C9E60(owner, &m_comId);

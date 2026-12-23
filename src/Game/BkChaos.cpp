@@ -485,7 +485,7 @@ BkChaos::~BkChaos() {
     UnkRegistry_8010A458::Instance()->fn_801EB550(std::string("CHAOSBODY_UVA"));
 }
 
-void BkChaos::fn_8019B35C(UnkGadgetOwner_800C9CD0 *owner) {
+void BkChaos::fn_8019B35C(SetAdapter *owner) {
     fn_8019B360(owner);
     fn_8019B404(*fn_8017C690(this), *fn_8017C684(this));
     m_control->fn_8017C680();
@@ -494,7 +494,7 @@ void BkChaos::fn_8019B35C(UnkGadgetOwner_800C9CD0 *owner) {
 /* Reads the set data, keeps the movement band (MoveHeight either side of the set height, raised
  * by MoveHeightOffset) and picks the starting shape: 2 when not a chibi, otherwise 0 with a
  * countdown of CombineStartTime, or 1 when that is not positive. */
-void BkChaos::fn_8019B360(UnkGadgetOwner_800C9CD0 *owner) {
+void BkChaos::fn_8019B360(SetAdapter *owner) {
     TEnemySetBase::fn_8019B360(owner);
     fn_800C9DBC(owner, &m_setData, sizeof(m_setData));
 
@@ -802,7 +802,7 @@ void BkChaos::fn_802AF7D4() {
 
 const char *BkChaosTask::s_name = "BkChaos";
 
-BkChaosTask::BkChaosTask(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
+BkChaosTask::BkChaosTask(Task *parent, SetAdapter *owner)
     : EnemyTemplate<BkChaos, BkChaosAI>(parent, owner) {
     m_enemy = this;
     m_name = s_name;
@@ -843,7 +843,7 @@ extern "C" void fn_802AF358() {
     UnkResourceManager_800122D4::Instance()->Remove(RESOURCE_BK_CHAOS);
 }
 
-void BkChaosTask::Create(UnkGadgetOwner_800C9CD0 *owner) {
+void BkChaosTask::Create(SetAdapter *owner) {
     new BkChaosTask(TaskManager::Instance()->GetTaskRoot(14), owner);
 }
 

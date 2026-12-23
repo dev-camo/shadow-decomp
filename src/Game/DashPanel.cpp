@@ -120,7 +120,7 @@ namespace DashPanel {
 
 const char *DashPanel::s_name = "DashPanel";
 
-DashPanel::DashPanel(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(parent, owner) {
+DashPanel::DashPanel(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
     m_charInfo = fn_8015CD90(6, 4);
     ReadOwner(owner);
@@ -147,7 +147,7 @@ void DashPanel::UpdateBody(float dt) {
     }
 }
 
-void DashPanel::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void DashPanel::ResetFromOwner(SetAdapter *owner) {
     ReadOwner(owner);
     UpdateModelMatrix();
 
@@ -173,7 +173,7 @@ void DashPanel::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
     }
 }
 
-void DashPanel::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void DashPanel::ReadOwner(SetAdapter *owner) {
     fn_800C9F14(owner, &m_charInfo->m_position);
     fn_800C9ED4(owner, &m_charInfo->m_rotation);
     fn_800C9DBC(owner, &m_params, sizeof(m_params));
@@ -209,7 +209,7 @@ extern "C" void fn_800FF04C(void) {
 
 extern "C" void fn_800FF048(void) {}
 
-void DashPanel::DashPanel::Create(UnkGadgetOwner_800C9CD0 *owner) {
+void DashPanel::DashPanel::Create(SetAdapter *owner) {
     Task *parent = TaskManager::Instance()->GetTaskRoot(11);
 
     new DashPanel(parent, owner);

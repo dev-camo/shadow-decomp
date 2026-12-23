@@ -36,17 +36,17 @@ CHECK_SIZEOF(MonsterParams, 0x10);
  * not original; all member names are inferred. */
 class Monster : public Gadget {
   public:
-    Monster(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    Monster(Task *parent, SetAdapter *owner);
     virtual ~Monster();
     virtual void UpdateBody(float dt);
-    virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void ResetFromOwner(SetAdapter *owner);
     virtual bool IsFinished();
 
     /* Creates the gadget under task root 11 (name inferred). */
-    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+    static void Create(SetAdapter *owner);
 
     /* Reads the parameters from the owner and scales them (name inferred). */
-    void ReadOwner(UnkGadgetOwner_800C9CD0 *owner);
+    void ReadOwner(SetAdapter *owner);
     /* Places the model at the character info's position and rotation (name inferred). */
     void UpdateModelMatrix();
     /* Acts on the kind of a MonsterControl gadget (name inferred): 0 (START) starts a waiting

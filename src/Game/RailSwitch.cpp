@@ -36,7 +36,7 @@ namespace RailSwitch {
 
 const char *SetRailSwitch::s_name = "SetRailSwitch";
 
-SetRailSwitch::SetRailSwitch(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(parent, owner) {
+SetRailSwitch::SetRailSwitch(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
     m_charInfo = fn_8015CD90(0x82, 4);
     ReadOwner(owner);
@@ -99,7 +99,7 @@ void SetRailSwitch::UpdateBody(float dt) {
     UpdateModelMatrix();
 }
 
-void SetRailSwitch::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void SetRailSwitch::ResetFromOwner(SetAdapter *owner) {
     ReadOwner(owner);
     UpdateModelMatrix();
 
@@ -108,7 +108,7 @@ void SetRailSwitch::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
     }
 }
 
-void SetRailSwitch::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void SetRailSwitch::ReadOwner(SetAdapter *owner) {
     fn_800C9F14(owner, &m_charInfo->m_position);
     fn_800C9ED4(owner, &m_charInfo->m_rotation);
     fn_800C9DBC(owner, &m_params, sizeof(m_params));
@@ -180,7 +180,7 @@ extern "C" void fn_80257A0C(void) {
 
 extern "C" void fn_80257A08(void) {}
 
-void RailSwitch::SetRailSwitch::Create(UnkGadgetOwner_800C9CD0 *owner) {
+void RailSwitch::SetRailSwitch::Create(SetAdapter *owner) {
     Task *parent = TaskManager::Instance()->GetTaskRoot(11);
 
     new SetRailSwitch(parent, owner);

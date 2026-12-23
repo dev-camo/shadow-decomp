@@ -48,7 +48,7 @@ namespace BAGunShip {
 
 const char *BAGunShip::s_name = "BAGunShip";
 
-BAGunShip::BAGunShip(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(parent, owner) {
+BAGunShip::BAGunShip(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
     m_charInfo = fn_8015CD90(0x8D, 4);
     ReadOwner(owner);
@@ -289,7 +289,7 @@ void BAGunShip::UpdateBody(float dt) {
     UpdateModelMatrix();
 }
 
-void BAGunShip::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void BAGunShip::ResetFromOwner(SetAdapter *owner) {
     ReadOwner(owner);
     UpdateModelMatrix();
 
@@ -303,7 +303,7 @@ void BAGunShip::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
     }
 }
 
-void BAGunShip::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void BAGunShip::ReadOwner(SetAdapter *owner) {
     fn_800C9F14(owner, &m_charInfo->m_position);
     fn_800C9ED4(owner, &m_charInfo->m_rotation);
     fn_800C9DBC(owner, &m_params, sizeof(m_params));
@@ -448,7 +448,7 @@ extern "C" void fn_802FE2A8(void) {
 
 extern "C" void fn_802FE2A4(void) {}
 
-void BAGunShip::BAGunShip::Create(UnkGadgetOwner_800C9CD0 *owner) {
+void BAGunShip::BAGunShip::Create(SetAdapter *owner) {
     Task *parent = TaskManager::Instance()->GetTaskRoot(11);
 
     new BAGunShip(parent, owner);

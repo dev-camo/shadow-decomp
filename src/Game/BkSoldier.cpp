@@ -277,13 +277,13 @@ int BkSoldierBase::fn_80191A58() {
     return value;
 }
 
-void BkSoldierBase::fn_8019B35C(UnkGadgetOwner_800C9CD0 *owner) {
+void BkSoldierBase::fn_8019B35C(SetAdapter *owner) {
     fn_8019B360(owner);
     fn_8019B404(*fn_8017C690(this), *fn_8017C684(this));
     m_control->fn_8017C680();
 }
 
-void BkSoldierBase::fn_8019B360(UnkGadgetOwner_800C9CD0 *owner) {
+void BkSoldierBase::fn_8019B360(SetAdapter *owner) {
     TEnemySetBase::fn_8019B360(owner);
     fn_800C9DBC(owner, &m_setData, sizeof(m_setData));
     // Keep each parameter inside its table range.
@@ -848,7 +848,7 @@ extern "C" const char *fn_8018CAF4(UnkParamCursor_800CBC20 *cursor) {
     return "";
 }
 
-BkSoldier::BkSoldier(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
+BkSoldier::BkSoldier(Task *parent, SetAdapter *owner)
     : EnemyTemplate<BkSoldierBase, BkSoldierAI>(parent, owner) {
     m_enemy = this;
     m_name = s_name;
@@ -865,7 +865,7 @@ extern "C" void fn_8018C774() {
     UnkResourceManager_800122D4::Instance()->Remove(RESOURCE_BK_SOLDIER);
 }
 
-void BkSoldier::Create(UnkGadgetOwner_800C9CD0 *owner) {
+void BkSoldier::Create(SetAdapter *owner) {
     new BkSoldier(TaskManager::Instance()->GetTaskRoot(14), owner);
 }
 

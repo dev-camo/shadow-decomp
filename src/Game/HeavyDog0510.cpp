@@ -37,7 +37,7 @@ extern "C" void fn_80254218(void) {
     lbl_805F0240.reset();
 }
 
-void HeavyDog0510::Create(UnkGadgetOwner_800C9CD0 *owner) {
+void HeavyDog0510::Create(SetAdapter *owner) {
     new HeavyDog0510(TaskManager::Instance()->GetTaskRoot(14), owner, false);
 }
 

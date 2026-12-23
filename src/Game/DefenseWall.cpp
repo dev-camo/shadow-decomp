@@ -33,8 +33,7 @@ namespace DefenseWall {
 
 const char *SetDefenseWall::s_name = "SetDefenseWall";
 
-SetDefenseWall::SetDefenseWall(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
-    : Gadget(parent, owner) {
+SetDefenseWall::SetDefenseWall(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
     m_charInfo = fn_8015CD90(0x7E, 4);
     ReadOwner(owner);
@@ -115,7 +114,7 @@ void SetDefenseWall::UpdateBody(float dt) {
     UpdateModelMatrix();
 }
 
-void SetDefenseWall::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void SetDefenseWall::ResetFromOwner(SetAdapter *owner) {
     ReadOwner(owner);
     UpdateModelMatrix();
 
@@ -127,7 +126,7 @@ void SetDefenseWall::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
     }
 }
 
-void SetDefenseWall::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void SetDefenseWall::ReadOwner(SetAdapter *owner) {
     fn_800C9F14(owner, &m_position);
     fn_800C9ED4(owner, &m_charInfo->m_rotation);
     fn_800C9DBC(owner, &m_params, sizeof(m_params));
@@ -238,7 +237,7 @@ extern "C" void fn_80229764(void) {
 
 extern "C" void fn_80229760(void) {}
 
-void DefenseWall::SetDefenseWall::Create(UnkGadgetOwner_800C9CD0 *owner) {
+void DefenseWall::SetDefenseWall::Create(SetAdapter *owner) {
     Task *parent = TaskManager::Instance()->GetTaskRoot(11);
 
     new SetDefenseWall(parent, owner);

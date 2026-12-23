@@ -51,7 +51,7 @@ class BAMine : public Gadget {
         MOVE_SOUND_HALF   /* the sound was played when the timer passed half of "second" plus 0.5 */
     };
 
-    BAMine(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    BAMine(Task *parent, SetAdapter *owner);
     virtual ~BAMine();
     /* Advances the model when the model pointer is non-null, then runs the state: 0 enters 1; 1
      * moves the gadget and places the model (UpdateMove, UpdateModelMatrix); 2 finishes the
@@ -59,10 +59,10 @@ class BAMine : public Gadget {
     virtual void UpdateBody(float dt);
     /* Rereads the owner (ReadOwner), places the model (UpdateModelMatrix) and draws a debug line
      * from the character info's position to that position plus the offset. */
-    virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Creates the gadget under task root 11. */
-    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+    static void Create(SetAdapter *owner);
 
     /* Copies the owner's position and its rotation (converted to radians). Copies the owner's
      * parameters only when the owner's parameter size equals sizeof(BAMineParams), 0x10
@@ -70,7 +70,7 @@ class BAMine : public Gadget {
      * position as the start of the movement, sets the angle speed to 360 / "second" (0 when
      * "second" is 0), restarts the timer, and sets MOVE_STILL in m_moveFlags when "second" is not
      * positive and clears it otherwise. */
-    void ReadOwner(UnkGadgetOwner_800C9CD0 *owner);
+    void ReadOwner(SetAdapter *owner);
     /* When the model pointer is non-null (OnCommand releases the model), places the model at the
      * character info's position, turned about the y axis by the character info's rotation. When
      * the target pointer is non-null, copies that position to the target object. */

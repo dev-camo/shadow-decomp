@@ -33,18 +33,18 @@ CHECK_SIZEOF(SetParticleParams, 0x10);
  * original. */
 class SetParticle : public Gadget {
   public:
-    SetParticle(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    SetParticle(Task *parent, SetAdapter *owner);
     virtual ~SetParticle();
     virtual void UpdateBody(float dt);
-    virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Creates the gadget under task root 11 (name inferred). */
-    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+    static void Create(SetAdapter *owner);
 
     /* Copies the owner's position and rotation into the character info and the parameters when
      * the owner's parameter block has their size (fn_800C9DBC), then builds m_matrix from the
      * position, the rotations about y, x and z and the scale (name inferred). */
-    void CopyFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    void CopyFromOwner(SetAdapter *owner);
 
     static const char *s_name;
 

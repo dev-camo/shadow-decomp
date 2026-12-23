@@ -18,7 +18,7 @@
 #include "Game/SetAdapterState.h"
 #include "Game/AngleConversion.h"
 #include "Game/UnkEffectParams_8015F0B8.h"
-#include "Game/UnkGadgetOwner_800C9CD0.h"
+#include "Game/SetAdapter.h"
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/UnkResource_80012700.h"
 #include "Game/UnkSoundManager_80053164.h"
@@ -64,7 +64,7 @@ RollCircleSetState::~RollCircleSetState() {
     m_healths = 0;
 }
 
-RollCircleObj::RollCircleObj(UnkGadgetOwner_800C9CD0 *owner, RollCircle *holder, u32 index)
+RollCircleObj::RollCircleObj(SetAdapter *owner, RollCircle *holder, u32 index)
     : m_index(index), m_holder(holder), m_owner(owner) {
     m_angle = index * (DegreesToRadians(360.0f) / m_holder->m_params.objNum);
     m_charInfo = fn_8015CD90(0x2C, 4);
@@ -195,11 +195,11 @@ extern "C" void fn_800D6050(void) {
 
 extern "C" void fn_800D604C(void) {}
 
-void RollCircle::Create(UnkGadgetOwner_800C9CD0 *owner) {
+void RollCircle::Create(SetAdapter *owner) {
     new RollCircle(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 
-RollCircle::RollCircle(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(parent, owner) {
+RollCircle::RollCircle(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
     m_objs.clear();
     m_queued.clear();
@@ -226,7 +226,7 @@ void RollCircle::UpdateBody(float dt) {
     }
 }
 
-void RollCircle::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void RollCircle::ResetFromOwner(SetAdapter *owner) {
     ObjList::iterator it;
     u32 model = m_params.model;
     u32 objNum = m_params.objNum;
@@ -243,7 +243,7 @@ void RollCircle::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
     }
 }
 
-void RollCircle::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void RollCircle::ReadOwner(SetAdapter *owner) {
     fn_800C9F14(owner, &m_position);
     fn_800C9ED4(owner, &m_rotation);
     fn_800C9DBC(owner, &m_params, sizeof(m_params));

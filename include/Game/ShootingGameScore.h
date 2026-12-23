@@ -27,18 +27,18 @@ namespace ShootingGame {
  * are inferred. */
 class Score : public Gadget {
   public:
-    Score(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    Score(Task *parent, SetAdapter *owner);
     virtual ~Score();
     virtual void UpdateBody(float dt);
-    virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void ResetFromOwner(SetAdapter *owner);
     virtual bool IsFinished();
 
     /* Creates the gadget under task root 11 (name inferred). */
-    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+    static void Create(SetAdapter *owner);
 
     /* Copies the owner's position, rotation and "Id" parameter and resets the state, the timer,
      * the shown count and the score parts (name inferred). */
-    void CopyFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    void CopyFromOwner(SetAdapter *owner);
     /* Places the model at the character info's position and rotation (name inferred). */
     void UpdateModelMatrix();
     /* Calls fn_8016232C, fn_80161880, fn_801604FC and fn_80162804 on the model before another

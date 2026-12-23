@@ -54,7 +54,7 @@ const char *PoisonGas::s_name = "PoisonGas";
 /* The value that the constructor stores in the Target's float at 0x20 (name inferred). */
 static const float s_targetField20 = MetersToUnits(4.0f);
 
-PoisonGas::PoisonGas(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
+PoisonGas::PoisonGas(Task *parent, SetAdapter *owner)
     : Gadget(parent, owner), m_scale(1.0f, 1.0f, 1.0f) {
     m_name = s_name;
     m_charInfo = fn_8015CB88(0x19, 4, "PoisonGas");
@@ -107,12 +107,12 @@ void PoisonGas::UpdateBody(float dt) {
     }
 }
 
-void PoisonGas::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void PoisonGas::ResetFromOwner(SetAdapter *owner) {
     ReadOwner(owner);
     UpdatePositions();
 }
 
-void PoisonGas::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void PoisonGas::ReadOwner(SetAdapter *owner) {
     fn_800C9F14(owner, &m_charInfo->m_position);
     fn_800C9ED4(owner, &m_charInfo->m_rotation);
     fn_800C9E60(owner, &m_comId);
@@ -183,7 +183,7 @@ extern "C" void fn_80110818(void) {}
 
 extern "C" void fn_80110814(void) {}
 
-void PoisonGas::PoisonGas::Create(UnkGadgetOwner_800C9CD0 *owner) {
+void PoisonGas::PoisonGas::Create(SetAdapter *owner) {
     Task *parent = TaskManager::Instance()->GetTaskRoot(11);
 
     new PoisonGas(parent, owner);

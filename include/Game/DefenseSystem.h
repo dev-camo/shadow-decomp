@@ -57,17 +57,17 @@ CHECK_SIZEOF(DefenseSystemSetState, 0xC);
  * all member names are inferred. */
 class DefenseSystem : public Gadget {
   public:
-    DefenseSystem(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    DefenseSystem(Task *parent, SetAdapter *owner);
     virtual ~DefenseSystem();
     virtual void UpdateBody(float dt);
-    virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Creates the gadget under task root 11 (name inferred). */
-    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+    static void Create(SetAdapter *owner);
 
     /* Copies the owner's position, its rotation converted from degrees to radians (fn_800C9ED4)
      * and its com id (name inferred). */
-    void ReadOwner(UnkGadgetOwner_800C9CD0 *owner);
+    void ReadOwner(SetAdapter *owner);
     /* Places the model at the character info's position and rotation, turned by m_angle about the
      * z axis, the Target at the position and the four Targets around it (name inferred). */
     void UpdateModelMatrix();

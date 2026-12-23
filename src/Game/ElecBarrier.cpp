@@ -24,7 +24,7 @@ static UnkDebugColor_802E0E84 s_fadeColorEnd(0xFF, 0x00, 0x00, 0x00);
 
 const char *ElecBarrier::s_name = "ElecBarrier";
 
-ElecBarrier::ElecBarrier(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(parent, owner) {
+ElecBarrier::ElecBarrier(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
     fn_800C9DBC(owner, &m_barrierType, sizeof(m_barrierType));
     m_charInfo = fn_8015CB88(0x56, 4, "ElecBarrier");
@@ -105,7 +105,7 @@ void ElecBarrier::UpdateBody(float dt) {
     UpdateModelMatrix();
 }
 
-void ElecBarrier::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void ElecBarrier::ResetFromOwner(SetAdapter *owner) {
     ReadOwner(owner);
     m_state = 0;
     UpdateModelMatrix();
@@ -126,7 +126,7 @@ void ElecBarrier::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
     }
 }
 
-void ElecBarrier::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void ElecBarrier::ReadOwner(SetAdapter *owner) {
     fn_800C9F14(owner, &m_charInfo->m_position);
     fn_800C9ED4(owner, &m_charInfo->m_rotation);
     fn_800C9E60(owner, &m_comId);
@@ -152,7 +152,7 @@ extern "C" void fn_80263824(void) {
 
 extern "C" void fn_80263820(void) {}
 
-void ElecBarrier::Create(UnkGadgetOwner_800C9CD0 *owner) {
+void ElecBarrier::Create(SetAdapter *owner) {
     new ElecBarrier(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 

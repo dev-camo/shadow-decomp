@@ -85,16 +85,16 @@ CHECK_SIZEOF(SetWeapon::WeaponTask, 0x38);
  * names of the non-virtual methods are inferred from the code. */
 class SetWeaponTask : public Gadget {
   public:
-    SetWeaponTask(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    SetWeaponTask(Task *parent, SetAdapter *owner);
     virtual ~SetWeaponTask();
     virtual void UpdateBody(float dt);
-    virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Creates the gadget under task root 11 (name inferred). */
-    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+    static void Create(SetAdapter *owner);
 
     /* Reads the position, rotation and weapon type from the owner (name inferred). */
-    void ReadOwner(UnkGadgetOwner_800C9CD0 *owner);
+    void ReadOwner(SetAdapter *owner);
     /* Moves the weapon to the character info's position and rotation (name inferred). */
     void UpdateArms();
 

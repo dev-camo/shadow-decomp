@@ -35,7 +35,7 @@ namespace Door {
 
 const char *SetDoor::s_name = "SetDoor";
 
-SetDoor::SetDoor(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(parent, owner) {
+SetDoor::SetDoor(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
     m_charInfo = fn_8015CD90(0x22, 4);
 }
@@ -151,7 +151,7 @@ void SetDoor::UpdateBody(float dt) {
     UpdateModelMatrix();
 }
 
-void SetDoor::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void SetDoor::ResetFromOwner(SetAdapter *owner) {
     ReadOwner(owner);
     UpdateModelMatrix();
 
@@ -183,7 +183,7 @@ void SetDoor::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
     }
 }
 
-void SetDoor::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void SetDoor::ReadOwner(SetAdapter *owner) {
     fn_800C9F14(owner, &m_charInfo->m_position);
     fn_800C9ED4(owner, &m_charInfo->m_rotation);
     fn_800C9DBC(owner, &m_params, sizeof(m_params));
@@ -365,7 +365,7 @@ extern "C" void fn_80143FE0(void) {
 
 extern "C" void fn_80143FDC(void) {}
 
-void Door::SetDoor::Create(UnkGadgetOwner_800C9CD0 *owner) {
+void Door::SetDoor::Create(SetAdapter *owner) {
     SetDoor *door = new SetDoor(TaskManager::Instance()->GetTaskRoot(11), owner);
 
     door->Init();
@@ -401,7 +401,7 @@ GadgetTypeInfo lbl_805299D4 = {
 
 namespace Door {
 
-SetMorphDoor::SetMorphDoor(Task *parent, UnkGadgetOwner_800C9CD0 *owner, const char *clumpFile,
+SetMorphDoor::SetMorphDoor(Task *parent, SetAdapter *owner, const char *clumpFile,
                            const char *dmaFile, float morphTime, float drawRadius)
     : SetDoor(parent, owner), m_clumpFile(clumpFile), m_dmaFile(dmaFile), m_morphTime(morphTime),
       m_drawRadius(drawRadius), m_clump(0), m_motion(2), m_motionFinished(1), m_morphTimer(0.0f) {}
@@ -516,7 +516,7 @@ extern "C" void fn_80143504(void) {
 
 extern "C" void fn_80143500(void) {}
 
-void Door::SetMorphDoor::Create(UnkGadgetOwner_800C9CD0 *owner) {
+void Door::SetMorphDoor::Create(SetAdapter *owner) {
     SetMorphDoor *door = new SetMorphDoor(TaskManager::Instance()->GetTaskRoot(11), owner,
                                           s_clumpFile, s_dmaFile, 0.25f, 80.0f);
 

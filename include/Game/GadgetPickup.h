@@ -9,7 +9,7 @@
 #include "boost/shared_ptr.hpp"
 #include "layout_check.h"
 
-class UnkGadgetOwner_800C9CD0;
+class SetAdapter;
 
 namespace GadgetPickup {
 
@@ -34,11 +34,11 @@ class PickupBase : public GadgetCharInfo {
     virtual void SetTransform(const Vector3 *position, const UnkRotation3 *rotation);
     /* The HEALING_UNIT gadget's Create passes its owner and the unit factories pass null. This
      * implementation (0x800EDB38) does nothing. */
-    virtual void Initialize(UnkGadgetOwner_800C9CD0 *owner) {}
+    virtual void Initialize(SetAdapter *owner) {}
     /* Called by PickupBaseTask's update with the update's dt. */
     virtual void Update(float dt) = 0;
     /* The HEALING_UNIT gadget's Create calls it with its owner after Initialize. */
-    virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) = 0;
+    virtual void ResetFromOwner(SetAdapter *owner) = 0;
     /* The unit factories call it with a position and a rotation after Initialize. This
      * implementation (0x800EDB34) does nothing. */
     virtual void ResetTransform(const Vector3 *position, const UnkRotation3 *rotation) {}
@@ -70,7 +70,7 @@ class PickupBaseTask : public Task {
     bool fn_801687A4();
     /* Calls the object's ResetFromOwner with owner (0x80168804, behaviour from its body; name
      * inferred). */
-    void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    void ResetFromOwner(SetAdapter *owner);
 
     /* 0x28 */ boost::shared_ptr<PickupBase> m_unit;
     /* 0x30 */ float m_radiusSq;
@@ -91,8 +91,7 @@ CHECK_SIZEOF(PickupBaseTask, 0x38);
  * fails) and stores it in m_task, then calls ResetFromOwner with owner (behaviour inferred). */
 class SetPickupBaseTask : public Gadget {
   public:
-    SetPickupBaseTask(Task *parent, UnkGadgetOwner_800C9CD0 *owner,
-                      const boost::shared_ptr<PickupBase> &unit);
+    SetPickupBaseTask(Task *parent, SetAdapter *owner, const boost::shared_ptr<PickupBase> &unit);
     /* When m_task is set, moves it (fn_8004EB80) under task root 15 and sets its Task flag 0x01
      * (0x8016867C). */
     virtual ~SetPickupBaseTask();
@@ -103,7 +102,7 @@ class SetPickupBaseTask : public Gadget {
     /* Does nothing when m_task is null. Otherwise passes owner to m_task's ResetFromOwner, then
      * stores in its m_radiusSq the square of the sum of fn_800C9E18's value for owner and 50
      * (0x80168584). */
-    virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void ResetFromOwner(SetAdapter *owner);
 
     /* The class name the constructor stores in m_name (name inferred). */
     static const char *s_name;

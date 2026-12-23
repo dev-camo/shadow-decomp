@@ -5,7 +5,7 @@
 #include <dolphin/types.h>
 #include "layout_check.h"
 
-class UnkGadgetOwner_800C9CD0;
+class SetAdapter;
 class UnkOwnerManager_800C9B84;
 
 /* SetAdapterEventArgs (class name from RTTI): 8-byte base event-argument record passed through
@@ -38,8 +38,7 @@ CHECK_SIZEOF(WakeupByRangeEventArgs, 0x18);
 
 } // namespace SetControl
 
-typedef UnkGadgetOwner_800C9CD0 *(*UnkSetAdapterCallback_800CB47C)(UnkGadgetOwner_800C9CD0 *owner,
-                                                                   SetAdapterEventArgs *args);
+typedef SetAdapter *(*UnkSetAdapterCallback_800CB47C)(SetAdapter *owner, SetAdapterEventArgs *args);
 
 extern "C" {
 /* Passes callback and args to SetDataControl::fn_800C9F68 of manager->field_0x0 when that is not

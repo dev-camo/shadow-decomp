@@ -28,7 +28,7 @@ using SonicteamUSA::System::CharaColli::CharaColliAttack;
 
 const char *BreakObj::s_name = "BreakObj";
 
-BreakObj::BreakObj(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(parent, owner) {
+BreakObj::BreakObj(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
     fn_800C9DBC(owner, &m_kind, sizeof(m_kind));
     m_charInfo = fn_8015CD90(0x11, 4);
@@ -75,7 +75,7 @@ void BreakObj::UpdateBody(float dt) {
     }
 }
 
-void BreakObj::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void BreakObj::ResetFromOwner(SetAdapter *owner) {
     ReadOwner(owner);
     UpdateModelMatrix();
 
@@ -105,7 +105,7 @@ void BreakObj::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
     }
 }
 
-void BreakObj::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void BreakObj::ReadOwner(SetAdapter *owner) {
     fn_800C9F14(owner, &m_charInfo->m_position);
     fn_800C9ED4(owner, &m_charInfo->m_rotation);
     fn_800C9DBC(owner, &m_kind, sizeof(m_kind));
@@ -185,7 +185,7 @@ extern "C" void fn_800F13A4(void) {
 
 extern "C" void fn_800F13A0(void) {}
 
-void BreakObj::Create(UnkGadgetOwner_800C9CD0 *owner) {
+void BreakObj::Create(SetAdapter *owner) {
     new BreakObj(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 

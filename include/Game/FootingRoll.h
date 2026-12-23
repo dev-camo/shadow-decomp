@@ -31,17 +31,17 @@ CHECK_SIZEOF(FootingRollParams, 0x28);
  * or to and fro within "RotMax" (RotType 1) (behaviour inferred). */
 class FootingRoll : public Gadget {
   public:
-    FootingRoll(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    FootingRoll(Task *parent, SetAdapter *owner);
     virtual ~FootingRoll();
     virtual void UpdateBody(float dt);
-    virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Creates the gadget under task root 11 (name inferred). */
-    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+    static void Create(SetAdapter *owner);
 
     /* Reads the position, rotation, parameters and com id from the owner and restarts the
      * movement and the turn (name inferred). */
-    void ReadOwner(UnkGadgetOwner_800C9CD0 *owner);
+    void ReadOwner(SetAdapter *owner);
     /* Sets the character info's rotation to the owner's rotation turned by m_angle about the axis
      * "RotAxis", then places the model at the character info's position with that rotation (name
      * inferred). */

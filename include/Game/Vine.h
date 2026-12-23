@@ -59,7 +59,7 @@ class Vine : public Gadget {
         STATE_8
     };
 
-    Vine(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    Vine(Task *parent, SetAdapter *owner);
     virtual ~Vine();
     /* Advances both models and both motion sequences by dt, runs the state function of m_state
      * and places the models. */
@@ -67,10 +67,10 @@ class Vine : public Gadget {
     /* Rereads the owner (ReadOwner) and places the models; when the vine model exists, also calls
      * its fn_80162EF4 and fn_8016108C and draws the radius as a debug cylinder (half length 5,
      * rotated 90 degrees about x) at the character info's position. */
-    virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Creates the gadget under task root 11. */
-    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+    static void Create(SetAdapter *owner);
 
     /* Enters state and restarts its steps. */
     void SetState(int state) {
@@ -80,7 +80,7 @@ class Vine : public Gadget {
 
     /* Reads the position, the rotation and the parameters from the owner, restores the full
      * health and enters STATE_WAIT. */
-    void ReadOwner(UnkGadgetOwner_800C9CD0 *owner);
+    void ReadOwner(SetAdapter *owner);
     /* Places the models at the character info. While waiting or attacking it first turns the
      * vine about the y axis towards m_targetPosition, by at most two degrees, from the other side
      * when the vine is upside down. Then, when there are both a launch frame (m_launchFrame) and

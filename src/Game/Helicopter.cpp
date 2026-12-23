@@ -62,8 +62,7 @@ static Line s_barB(s_barCenterB + Vector3(0.0f, 0.0f, s_barHalfLength),
 
 const char *Helicopter::s_name = "Helicopter";
 
-Helicopter::Helicopter(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
-    : Gadget(parent, owner), m_states(0) {
+Helicopter::Helicopter(Task *parent, SetAdapter *owner) : Gadget(parent, owner), m_states(0) {
     m_name = s_name;
     m_charInfo = fn_8015CD90(0x53, 4);
     fn_8015CF7C(m_charInfo.get());
@@ -132,7 +131,7 @@ extern "C" void fn_802F8594(void) {
 
 extern "C" void fn_802F8590(void) {}
 
-void Helicopter::Create(UnkGadgetOwner_800C9CD0 *owner) {
+void Helicopter::Create(SetAdapter *owner) {
     new Helicopter(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 
@@ -202,7 +201,7 @@ void Helicopter::UpdateBody(float dt) {
     }
 }
 
-void Helicopter::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void Helicopter::ResetFromOwner(SetAdapter *owner) {
     ReadOwner(owner);
     UpdateModelMatrix();
     m_model->fn_80162EF4();
@@ -229,7 +228,7 @@ void Helicopter::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
     }
 }
 
-void Helicopter::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void Helicopter::ReadOwner(SetAdapter *owner) {
     fn_800C9F14(owner, &m_charInfo->m_position);
     fn_800C9ED4(owner, &m_charInfo->m_rotation);
     m_charInfo->m_rotation.x = 0.0f;

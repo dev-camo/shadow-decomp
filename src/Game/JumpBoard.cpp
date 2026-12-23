@@ -121,7 +121,7 @@ namespace JumpBoard {
 
 const char *JumpBoard::s_name = "JumpBoard";
 
-JumpBoard::JumpBoard(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(parent, owner) {
+JumpBoard::JumpBoard(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
     fn_800C9DBC(owner, &m_params, sizeof(m_params));
     m_charInfo = fn_8015CD90(0xA, 4);
@@ -149,7 +149,7 @@ void JumpBoard::UpdateBody(float dt) {
     }
 }
 
-void JumpBoard::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void JumpBoard::ResetFromOwner(SetAdapter *owner) {
     ReadOwner(owner);
     UpdateModelMatrix();
 
@@ -177,7 +177,7 @@ void JumpBoard::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
     }
 }
 
-void JumpBoard::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void JumpBoard::ReadOwner(SetAdapter *owner) {
     fn_800C9F14(owner, &m_charInfo->m_position);
     fn_800C9ED4(owner, &m_charInfo->m_rotation);
     fn_800C9DBC(owner, &m_params, sizeof(m_params));
@@ -214,7 +214,7 @@ extern "C" void fn_8010E570(void) {
 
 extern "C" void fn_8010E56C(void) {}
 
-void JumpBoard::JumpBoard::Create(UnkGadgetOwner_800C9CD0 *owner) {
+void JumpBoard::JumpBoard::Create(SetAdapter *owner) {
     Task *parent = TaskManager::Instance()->GetTaskRoot(11);
 
     new JumpBoard(parent, owner);

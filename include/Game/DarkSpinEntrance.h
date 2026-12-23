@@ -12,18 +12,18 @@
  * and to the probe's SetSize. Method names marked "(name inferred)" are not original. */
 class DarkSpinEntrance : public Gadget {
   public:
-    DarkSpinEntrance(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    DarkSpinEntrance(Task *parent, SetAdapter *owner);
     virtual ~DarkSpinEntrance();
     virtual void UpdateBody(float dt);
     virtual void fn_800CBC1C(float);
-    virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Creates the gadget under task root 11 (name inferred). */
-    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+    static void Create(SetAdapter *owner);
 
     /* Copies the owner's position and rotation into the character info and reads the radius
      * parameter (name inferred). */
-    void ReadOwner(UnkGadgetOwner_800C9CD0 *owner);
+    void ReadOwner(SetAdapter *owner);
     /* Passes the radius, -2, 0 and 2.5 to the probe's SetSize (name inferred). */
     void UpdateProbe();
     /* Calls fn_8015BE64 on the handle target, then passes fn_802E0D6C the character info's

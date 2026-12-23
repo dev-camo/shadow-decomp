@@ -21,17 +21,17 @@ CHECK_SIZEOF(SpaceGadgetParams, 0x10);
 /* Class name from RTTI; member names and method names marked "(name inferred)" are not original. */
 class SpaceGadget : public Gadget {
   public:
-    SpaceGadget(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    SpaceGadget(Task *parent, SetAdapter *owner);
     virtual ~SpaceGadget();
     virtual void UpdateBody(float dt);
-    virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Creates the gadget under task root 11 (name inferred). */
-    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+    static void Create(SetAdapter *owner);
 
     /* Reads position, rotation and parameters from the owner and resets the health and the state
      * (name inferred). */
-    void ReadOwner(UnkGadgetOwner_800C9CD0 *owner);
+    void ReadOwner(SetAdapter *owner);
     /* Passes the part id m_params.model to CreateModel, attaches the character info to that part
      * and, when the model has the entry m_params.model + 1000, registers OnAttack with the part's
      * attack object (name inferred). */

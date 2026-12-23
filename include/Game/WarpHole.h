@@ -15,7 +15,7 @@
 #include "layout_check.h"
 
 class CharInfo;
-class UnkGadgetOwner_800C9CD0;
+class SetAdapter;
 
 namespace WarpHole {
 
@@ -88,7 +88,7 @@ struct UnkPartnerSearch_8012A028 {
     UnkPartnerSearch_8012A028() : m_owner(0), m_found(false) {}
 
     /* 0x00 */ boost::weak_ptr<GadgetCharInfo> m_self; /* the warp hole's character info */
-    /* 0x08 */ UnkGadgetOwner_800C9CD0 *m_owner;       /* the warp hole's owner */
+    /* 0x08 */ SetAdapter *m_owner;                    /* the warp hole's owner */
     /* 0x0C */ Vector3 m_position;                     /* the partner's position */
     /* 0x18 */ boost::weak_ptr<CharInfo> m_user;       /* the character that used the hole */
     /* 0x20 */ bool m_found;
@@ -104,17 +104,17 @@ CHECK_SIZEOF(WarpHole::UnkPartnerSearch_8012A028, 0x24);
  * methods are inferred. */
 class SetWarpHole : public Gadget {
   public:
-    SetWarpHole(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    SetWarpHole(Task *parent, SetAdapter *owner);
     virtual ~SetWarpHole();
     virtual void UpdateBody(float dt);
-    virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Creates the gadget under task root 11 (name inferred). */
-    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+    static void Create(SetAdapter *owner);
 
     /* Copies the owner's position, rotation and com id, returns to state 0 and passes field_0x4C
      * to Vector3::Clear (name inferred). */
-    void ReadOwner(UnkGadgetOwner_800C9CD0 *owner);
+    void ReadOwner(SetAdapter *owner);
     /* Passes the character info's position to the effect while the effect exists (name
      * inferred). */
     void UpdateEffect();

@@ -33,8 +33,7 @@ namespace HintCollision {
 
 const char *SetHintCollision::s_name = "SetHintCollision";
 
-SetHintCollision::SetHintCollision(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
-    : Gadget(parent, owner) {
+SetHintCollision::SetHintCollision(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
     fn_800C9DBC(owner, &m_params, sizeof(m_params));
     m_charInfo = fn_8015CB88(0, 4, "SetHintColli");
@@ -99,7 +98,7 @@ void SetHintCollision::fn_800CBC1C(float) {
     }
 }
 
-void SetHintCollision::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void SetHintCollision::ResetFromOwner(SetAdapter *owner) {
     s32 form = m_params.form;
     s32 flag = m_params.flag;
 
@@ -151,7 +150,7 @@ void SetHintCollision::CreateCollision() {
     m_handle->m_probe->SetSize(m_params.x, -2, m_params.y, m_params.z);
 }
 
-void SetHintCollision::CopyFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void SetHintCollision::CopyFromOwner(SetAdapter *owner) {
     if (m_charInfo.get() != 0) {
         fn_800C9F14(owner, &m_charInfo->m_position);
         fn_800C9ED4(owner, &m_charInfo->m_rotation);
@@ -241,7 +240,7 @@ void SetHintCollision::OnCollision(ColliDetectArgs &args) {
 
 } // namespace HintCollision
 
-void HintCollision::SetHintCollision::Create(UnkGadgetOwner_800C9CD0 *owner) {
+void HintCollision::SetHintCollision::Create(SetAdapter *owner) {
     Task *parent = TaskManager::Instance()->GetTaskRoot(11);
 
     new SetHintCollision(parent, owner);

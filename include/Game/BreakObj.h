@@ -31,7 +31,7 @@ class AttackCallbackParam;
  * inferred. */
 class BreakObj : public Gadget {
   public:
-    BreakObj(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    BreakObj(Task *parent, SetAdapter *owner);
     virtual ~BreakObj();
     /* Advances the model when there is one (fn_80162FB0), then reads the state: state 0 switches
      * to state 1; state 2 calls StartBreakEffect, passes the owner to fn_800C9B34 (the owner
@@ -45,15 +45,15 @@ class BreakObj : public Gadget {
      * new kind's entry as the constructor does (registering OnAttack under the same conditions).
      * With an unchanged kind, or after that setup, it calls the model's fn_8016108C. The state is
      * left unchanged (name inferred). */
-    virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Creates the gadget under task root 11 when its allocation succeeds (name inferred). */
-    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+    static void Create(SetAdapter *owner);
 
     /* Copies the owner's position and rotation into the character info (whose pointer is not
      * checked), then copies the kind parameter into m_kind only when the owner's parameter size
      * is 4 (fn_800C9DBC; otherwise m_kind keeps its value) (name inferred). */
-    void ReadOwner(UnkGadgetOwner_800C9CD0 *owner);
+    void ReadOwner(SetAdapter *owner);
     /* When there is a model, places it at the character info's position, turned by the y angle
      * of its rotation (name inferred). */
     void UpdateModelMatrix();

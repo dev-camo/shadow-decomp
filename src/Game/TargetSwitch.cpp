@@ -27,7 +27,7 @@ using SonicteamUSA::System::CharaColli::CharaColliAttack;
 
 const char *TargetSwitch::s_name = "TargetSwitch";
 
-TargetSwitch::TargetSwitch(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(parent, owner) {
+TargetSwitch::TargetSwitch(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
     m_charInfo = fn_8015CD90(4, 4);
     m_model = fn_8015F800(RESOURCE_COMMON_GADGET, "TARGETSWITCH.BIN");
@@ -116,7 +116,7 @@ void TargetSwitch::UpdateBody(float dt) {
     UpdateModelMatrix();
 }
 
-void TargetSwitch::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void TargetSwitch::ResetFromOwner(SetAdapter *owner) {
     CopyFromOwner(owner);
     UpdateModelMatrix();
 
@@ -132,7 +132,7 @@ void TargetSwitch::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
     }
 }
 
-void TargetSwitch::CopyFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void TargetSwitch::CopyFromOwner(SetAdapter *owner) {
     fn_800C9F14(owner, &m_charInfo->m_position);
     fn_800C9ED4(owner, &m_charInfo->m_rotation);
     fn_800C9DBC(owner, &m_params, sizeof(m_params));
@@ -229,7 +229,7 @@ extern "C" void fn_801245F4(void) {
 
 extern "C" void fn_801245F0(void) {}
 
-void TargetSwitch::Create(UnkGadgetOwner_800C9CD0 *owner) {
+void TargetSwitch::Create(SetAdapter *owner) {
     new TargetSwitch(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 

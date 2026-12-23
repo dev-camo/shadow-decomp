@@ -28,15 +28,15 @@ class TEnemySetBase : public virtual EnemyReferer, public EnemySetFunc {
     }
     virtual void fn_8019B358();
     virtual void fn_80187CB8();
-    virtual void fn_8019B35C(UnkGadgetOwner_800C9CD0 *owner);
-    virtual void fn_8019B360(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void fn_8019B35C(SetAdapter *owner);
+    virtual void fn_8019B360(SetAdapter *owner);
     virtual void fn_8019B364(float);
     virtual bool fn_8019B368() {
         return field_0x8 >= 3;
     }
     virtual ~TEnemySetBase();
 
-    void fn_801A724C(UnkGadgetOwner_800C9CD0 *owner);
+    void fn_801A724C(SetAdapter *owner);
 
     /* 0x08 */ int field_0x8;
     /* 0x0C */ boost::shared_ptr<TBlockManage::forBlockCheck> field_0xC;

@@ -28,17 +28,17 @@ namespace SuperComputer {
  * fn_801E7108 (behaviour inferred). Method and member names are inferred. */
 class SetSuperComputer : public Gadget {
   public:
-    SetSuperComputer(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    SetSuperComputer(Task *parent, SetAdapter *owner);
     virtual ~SetSuperComputer();
     virtual void UpdateBody(float dt);
-    virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Creates the gadget under task root 11 (name inferred). */
-    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+    static void Create(SetAdapter *owner);
 
     /* Copies the owner's position and rotation into the gadget and restores the full health
      * (name inferred). */
-    void CopyFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    void CopyFromOwner(SetAdapter *owner);
     /* Places the model at the character info, turned about the y axis by the character info's
      * rotation, and the second object and the Target above it (name inferred). */
     void UpdateModelMatrix();

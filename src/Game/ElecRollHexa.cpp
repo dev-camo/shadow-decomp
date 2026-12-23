@@ -15,7 +15,7 @@ using SonicteamUSA::System::CharaColli::CharaColliAttack;
 
 const char *ElecRollHexa::s_name = "ElecRollHexa";
 
-ElecRollHexa::ElecRollHexa(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(parent, owner) {
+ElecRollHexa::ElecRollHexa(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
     fn_800C9DBC(owner, &m_rotateSpeed, 4);
     m_charInfo = fn_8015CB88(0x58, 4, "ElecRollHexa");
@@ -63,7 +63,7 @@ void ElecRollHexa::UpdateBody(float dt) {
     fn_80267334();
 }
 
-void ElecRollHexa::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void ElecRollHexa::ResetFromOwner(SetAdapter *owner) {
     fn_802673E8(owner);
     fn_80267278();
     fn_80267334();
@@ -73,7 +73,7 @@ void ElecRollHexa::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
     }
 }
 
-void ElecRollHexa::fn_802673E8(UnkGadgetOwner_800C9CD0 *owner) {
+void ElecRollHexa::fn_802673E8(SetAdapter *owner) {
     fn_800C9F14(owner, &m_charInfo->m_position);
     fn_800C9ED4(owner, &m_charInfo->m_rotation);
     fn_800C9DBC(owner, &m_rotateSpeed, 4);
@@ -124,7 +124,7 @@ extern "C" void fn_80267138() {
 
 extern "C" void fn_80267134() {}
 
-void ElecRollHexa::Create(UnkGadgetOwner_800C9CD0 *owner) {
+void ElecRollHexa::Create(SetAdapter *owner) {
     new ElecRollHexa(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 

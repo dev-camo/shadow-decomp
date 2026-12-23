@@ -34,17 +34,17 @@ class SecretKey : public Gadget {
      * command handler when a character starts to pull the key in (see VacuumSecretKey). */
     enum State { STATE_RESET = 0, STATE_WAITING = 1, STATE_TAKEN = 2, STATE_VACUUMED = 3 };
 
-    SecretKey(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    SecretKey(Task *parent, SetAdapter *owner);
     virtual ~SecretKey();
     virtual void UpdateBody(float dt);
-    virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Creates the gadget under task root 11 (name inferred). */
-    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+    static void Create(SetAdapter *owner);
 
     /* Copies the owner's position, rotation and key id into the gadget and clears m_state (name
      * inferred). */
-    void ReadOwner(UnkGadgetOwner_800C9CD0 *owner);
+    void ReadOwner(SetAdapter *owner);
     /* Places the model, while there is one, at the character info's position and rotation, then
      * passes that position to the effect, when its lock is not null, and to the Target, when
      * there is one (name inferred). */

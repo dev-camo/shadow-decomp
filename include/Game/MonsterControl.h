@@ -24,16 +24,16 @@ CHECK_SIZEOF(MonsterControlParams, 0x10);
  * Method names marked "(name inferred)" are not original. */
 class MonsterControl : public Gadget {
   public:
-    MonsterControl(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    MonsterControl(Task *parent, SetAdapter *owner);
     virtual ~MonsterControl();
     virtual void UpdateBody(float dt);
-    virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Creates the gadget under task root 11 (name inferred). */
-    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+    static void Create(SetAdapter *owner);
 
     /* Reads parameters, position and rotation from the owner (name inferred). */
-    void ReadOwner(UnkGadgetOwner_800C9CD0 *owner);
+    void ReadOwner(SetAdapter *owner);
     /* Gives the probe the gadget's position, rotation and lengths (name inferred). */
     void UpdateProbe();
     /* The probe's collision callback (name inferred). */

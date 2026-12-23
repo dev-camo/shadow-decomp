@@ -23,7 +23,7 @@ class AttackCallbackParam;
 } // namespace SonicteamUSA
 class EggCannon;
 class GadgetModelInfo;
-class UnkGadgetOwner_800C9CD0;
+class SetAdapter;
 namespace GadgetParticle {
 class GadgetParticleCtrl;
 }
@@ -101,7 +101,7 @@ CHECK_SIZEOF(EggFleetData, 0x28);
 /* Class name from the original smart-pointer RTTI; member names are unknown. */
 class EggFleet {
   public:
-    EggFleet(FleetHolder *holder, UnkGadgetOwner_800C9CD0 *owner);
+    EggFleet(FleetHolder *holder, SetAdapter *owner);
     ~EggFleet();
     /* Rereads the owner's placement, moves the model and targets there, updates the model and
      * every cannon, and draws the debug view (behaviour inferred). */
@@ -131,7 +131,7 @@ class EggFleet {
     /* Attack callback of the fleet's collision: applies the hit's damage. */
     void fn_800CCB48(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* Reads the owner's position and rotation into the character info and resets the state. */
-    void fn_800CCE5C(UnkGadgetOwner_800C9CD0 *owner);
+    void fn_800CCE5C(SetAdapter *owner);
     /* The fleet's update for state field_0x34 (behaviour inferred): 0 waits for the player to come
      * in range and then starts the sound; 1 moves the fleet forward by the holder's MOVE_SPEED up
      * to MOVE_LENGTH and makes a random cannon fire every FIRE_TIMING seconds; 2 waits for the
@@ -149,7 +149,7 @@ class EggFleet {
 
     /* 0x00 */ UnkFleetConfig_80522CC8 *field_0x0;
     /* 0x04 */ FleetHolder *field_0x4;
-    /* 0x08 */ UnkGadgetOwner_800C9CD0 *field_0x8;
+    /* 0x08 */ SetAdapter *field_0x8;
     /* 0x0C */ boost::shared_ptr<GadgetCharInfo> field_0xC;
     /* 0x14 */ boost::shared_ptr<GadgetModelInfo> field_0x14;
     /* 0x1C */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> field_0x1C;

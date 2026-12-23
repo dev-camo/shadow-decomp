@@ -32,20 +32,20 @@ CHECK_SIZEOF(SpringPanelParams, 0x8);
  * pointer and reference spellings are inferred. */
 class SpringPanel : public Gadget {
   public:
-    SpringPanel(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    SpringPanel(Task *parent, SetAdapter *owner);
     virtual ~SpringPanel();
     virtual void UpdateBody(float dt);
     /* Updates the colour of the "mat" part; the argument is not used (behaviour inferred). */
     virtual void fn_800CBC1C(float);
-    virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Creates the gadget under task root 11 (name inferred). */
-    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+    static void Create(SetAdapter *owner);
 
     /* Copies the owner's position and its rotation (converted to radians) into the character
      * info, and the owner's parameters into m_params only when the owner's parameter size is 8
      * (fn_800C9DBC); otherwise m_params keeps its values (name inferred). */
-    void ReadOwner(UnkGadgetOwner_800C9CD0 *owner);
+    void ReadOwner(SetAdapter *owner);
     /* When the model pointer is non-null: places the model at the character info's position,
      * turned by its x and z rotations, sets m_position to (0, 20, 0) in that frame and, when the
      * Target pointer is non-null, places the Target there. Without a model nothing is updated

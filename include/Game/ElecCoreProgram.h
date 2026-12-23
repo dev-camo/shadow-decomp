@@ -27,16 +27,16 @@
  * finishes (behaviour inferred). Method and member names are inferred. */
 class ElecCoreProgram : public Gadget {
   public:
-    ElecCoreProgram(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    ElecCoreProgram(Task *parent, SetAdapter *owner);
     virtual ~ElecCoreProgram();
     virtual void UpdateBody(float dt);
-    virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Creates the gadget under task root 11. */
-    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+    static void Create(SetAdapter *owner);
 
     /* Copies the owner's position and rotation into the character info. */
-    void CopyFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    void CopyFromOwner(SetAdapter *owner);
     /* Places the model at the character info's position, turned about the y axis by its rotation,
      * the Target at that position and the second object 34 units above it. */
     void UpdateModelMatrix();

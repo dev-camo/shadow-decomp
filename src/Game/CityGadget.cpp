@@ -10,7 +10,7 @@
 #include "Game/CharaColliBase.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/UnkEffectParams_8015F0B8.h"
-#include "Game/UnkGadgetOwner_800C9CD0.h"
+#include "Game/SetAdapter.h"
 #include "Game/UnkResource_80012700.h"
 #include "Game/UnkSoundManager_80053164.h"
 #include "Game/fn_8000A950_near_zero.h"
@@ -35,7 +35,7 @@ static const CityGadgetType s_types[] = {
 
 const char *CityGadget::s_name = "CityGadget";
 
-CityGadget::CityGadget(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
+CityGadget::CityGadget(Task *parent, SetAdapter *owner)
     : Gadget(parent, owner), m_type(0), m_data(0), m_health(0.0f) {
     m_name = s_name;
 
@@ -60,7 +60,7 @@ extern "C" void fn_802F6F88(void) {
 
 extern "C" void fn_802F6F84(void) {}
 
-void CityGadget::Create(UnkGadgetOwner_800C9CD0 *owner) {
+void CityGadget::Create(SetAdapter *owner) {
     new CityGadget(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 
@@ -102,7 +102,7 @@ void CityGadget::UpdateBody(float dt) {
     m_model->fn_80162FB0(dt);
 }
 
-void CityGadget::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void CityGadget::ResetFromOwner(SetAdapter *owner) {
     CityGadgetParams previous = m_params;
 
     ReadOwner(owner);
@@ -118,7 +118,7 @@ void CityGadget::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
     m_model->fn_8016108C();
 }
 
-void CityGadget::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void CityGadget::ReadOwner(SetAdapter *owner) {
     fn_800C9F14(owner, &m_charInfo->m_position);
     fn_800C9ED4(owner, &m_charInfo->m_rotation);
     fn_800C9DBC(owner, &m_params, sizeof(m_params));

@@ -22,8 +22,7 @@ using Sonicteam::System::Geometry::Line;
 
 const char *FootingRoll::s_name = "FootingRoll";
 
-FootingRoll::FootingRoll(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
-    : Gadget(parent, owner), m_state(0) {
+FootingRoll::FootingRoll(Task *parent, SetAdapter *owner) : Gadget(parent, owner), m_state(0) {
     m_name = s_name;
 
     m_charInfo = fn_8015CD90(0x6D, 4);
@@ -46,7 +45,7 @@ extern "C" void fn_80261658(void) {
 
 extern "C" void fn_80261654(void) {}
 
-void FootingRoll::Create(UnkGadgetOwner_800C9CD0 *owner) {
+void FootingRoll::Create(SetAdapter *owner) {
     new FootingRoll(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 
@@ -124,7 +123,7 @@ void FootingRoll::UpdateBody(float dt) {
     m_model->fn_80162FB0(dt);
 }
 
-void FootingRoll::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void FootingRoll::ResetFromOwner(SetAdapter *owner) {
     FootingRollParams previous = m_params;
 
     ReadOwner(owner);
@@ -180,7 +179,7 @@ void FootingRoll::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
     fn_802E0AA0(axisLine, color, 2.0f);
 }
 
-void FootingRoll::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void FootingRoll::ReadOwner(SetAdapter *owner) {
     fn_800C9F14(owner, &m_charInfo->m_position);
     fn_800C9ED4(owner, &m_charInfo->m_rotation);
     fn_800C9DBC(owner, &m_params, sizeof(m_params));

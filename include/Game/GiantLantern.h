@@ -24,16 +24,16 @@ class GiantLanternSetState;
  * (behaviour inferred). Method and member names are inferred unless they are placeholders. */
 class GiantLantern : public Gadget {
   public:
-    GiantLantern(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    GiantLantern(Task *parent, SetAdapter *owner);
     virtual ~GiantLantern();
     virtual void UpdateBody(float dt);
-    virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Creates the gadget under task root 11 (name inferred). */
-    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+    static void Create(SetAdapter *owner);
 
     /* Copies the owner's position, rotation and com id into the gadget (name inferred). */
-    void CopyFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    void CopyFromOwner(SetAdapter *owner);
     /* Passes the character info's position to the effect's base transform (fn_80425E4C) when the
      * weak effect reference has not expired and locks to a non-null effect, and, while there is
      * an object, places it s_objectHeight above that position (name inferred). */

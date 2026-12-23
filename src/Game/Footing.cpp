@@ -11,7 +11,7 @@
 
 const char *Footing::s_name = "Footing";
 
-Footing::Footing(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(parent, owner) {
+Footing::Footing(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
     fn_800C9DBC(owner, &m_modelParam, sizeof(m_modelParam));
     m_charInfo = fn_8015CD90(4, 4);
@@ -38,7 +38,7 @@ void Footing::UpdateBody(float dt) {
     }
 }
 
-void Footing::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void Footing::ResetFromOwner(SetAdapter *owner) {
     ReadOwner(owner);
     UpdateModelMatrix();
 
@@ -67,7 +67,7 @@ void Footing::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
     }
 }
 
-void Footing::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void Footing::ReadOwner(SetAdapter *owner) {
     fn_800C9F14(owner, &m_charInfo->m_position);
     fn_800C9ED4(owner, &m_charInfo->m_rotation);
     fn_800C9DBC(owner, &m_modelParam, sizeof(m_modelParam));
@@ -90,7 +90,7 @@ extern "C" void fn_80149360(void) {
 
 extern "C" void fn_8014935C(void) {}
 
-void Footing::Create(UnkGadgetOwner_800C9CD0 *owner) {
+void Footing::Create(SetAdapter *owner) {
     new Footing(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 

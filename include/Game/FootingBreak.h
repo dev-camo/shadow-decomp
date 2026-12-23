@@ -29,16 +29,16 @@ CHECK_SIZEOF(FootingBreakParams, 0x20);
  * and the second pair hovers where the gadget starts (behaviour inferred). */
 class FootingBreak : public Gadget {
   public:
-    FootingBreak(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    FootingBreak(Task *parent, SetAdapter *owner);
     virtual ~FootingBreak();
     virtual void UpdateBody(float dt);
-    virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Creates the gadget under task root 11 (name inferred). */
-    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+    static void Create(SetAdapter *owner);
 
     /* Reads the position, rotation, com id and parameters from the owner (name inferred). */
-    void ReadOwner(UnkGadgetOwner_800C9CD0 *owner);
+    void ReadOwner(SetAdapter *owner);
     /* Place each model at its character info's position and rotation (names inferred). */
     void UpdateModelMatrix();
     void UpdateModel2Matrix();

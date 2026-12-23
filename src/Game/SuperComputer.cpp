@@ -35,8 +35,7 @@ namespace SuperComputer {
 
 const char *SetSuperComputer::s_name = "SetSuperComputer";
 
-SetSuperComputer::SetSuperComputer(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
-    : Gadget(parent, owner) {
+SetSuperComputer::SetSuperComputer(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
     m_charInfo = fn_8015CD90(0x79, 4);
     CopyFromOwner(owner);
@@ -140,12 +139,12 @@ void SetSuperComputer::UpdateBody(float dt) {
     UpdateModelMatrix();
 }
 
-void SetSuperComputer::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void SetSuperComputer::ResetFromOwner(SetAdapter *owner) {
     CopyFromOwner(owner);
     UpdateModelMatrix();
 }
 
-void SetSuperComputer::CopyFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void SetSuperComputer::CopyFromOwner(SetAdapter *owner) {
     fn_800C9F14(owner, &m_charInfo->m_position);
     fn_800C9ED4(owner, &m_charInfo->m_rotation);
     m_state = 0;
@@ -305,7 +304,7 @@ extern "C" void fn_8022D9F4(void) {
 
 extern "C" void fn_8022D9F0(void) {}
 
-void SuperComputer::SetSuperComputer::Create(UnkGadgetOwner_800C9CD0 *owner) {
+void SuperComputer::SetSuperComputer::Create(SetAdapter *owner) {
     Task *parent = TaskManager::Instance()->GetTaskRoot(11);
 
     new SetSuperComputer(parent, owner);

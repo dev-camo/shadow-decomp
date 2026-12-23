@@ -30,20 +30,20 @@ CHECK_SIZEOF(GravityChangeSwitchParams, 0x4);
  * inferred. */
 class GravityChangeSwitch : public Gadget {
   public:
-    GravityChangeSwitch(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    GravityChangeSwitch(Task *parent, SetAdapter *owner);
     virtual ~GravityChangeSwitch();
     virtual void UpdateBody(float dt);
-    virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Allocates the gadget and, when the allocation succeeds, constructs it under task root 11
      * (name inferred). */
-    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+    static void Create(SetAdapter *owner);
 
     /* Copies the owner's position, rotation and com id into the gadget and clears m_state. The
      * parameters are copied only when the owner's parameter size equals
      * sizeof(GravityChangeSwitchParams), 4 (fn_800C9DBC); otherwise they keep their values (name
      * inferred). */
-    void CopyFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    void CopyFromOwner(SetAdapter *owner);
     /* Places the model at the character info's position with its rotation and moves the target
      * object to that position (name inferred). */
     void UpdateModelMatrix();

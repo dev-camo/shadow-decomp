@@ -50,22 +50,22 @@ CHECK_SIZEOF(SetSeOneShotParams, 0x18);
  * inferred; method names marked "(name inferred)" are not original. */
 class SetSeOneShot : public Gadget {
   public:
-    SetSeOneShot(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    SetSeOneShot(Task *parent, SetAdapter *owner);
     virtual ~SetSeOneShot();
     virtual void UpdateBody(float dt);
     /* Reads the owner again (ReadOwner); creates the probe again when "RangeType" changed,
      * otherwise passes "ColliParam0", -2, "ColliParam1" and "ColliParam2" to the probe's SetSize;
      * then calls the probe's UnkSlot26. */
-    virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Creates the gadget under task root 11 (name inferred). */
-    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+    static void Create(SetAdapter *owner);
 
     /* Copies the owner's position and rotation into the character info, its com id into m_comId
      * (fn_800C9E50) and its parameter block into m_params (only when the sizes match, see
      * SetSeOneShotParams), and clears m_played (name inferred). Requires a character info and an
      * owner with a record; on the copy path the record's 0x18 parameter bytes must be readable. */
-    void ReadOwner(UnkGadgetOwner_800C9CD0 *owner);
+    void ReadOwner(SetAdapter *owner);
     /* Releases the probe and creates the one of "RangeType" (flags 0x50100), or none for another
      * value (name inferred). Requires a character info. UpdateBody and ResetFromOwner use the
      * probe without checking for one. */

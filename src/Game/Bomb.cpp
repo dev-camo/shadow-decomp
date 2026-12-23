@@ -57,7 +57,7 @@ Bomb::~Bomb() {
     }
 }
 
-void Bomb::Initialize(UnkGadgetOwner_800C9CD0 *owner) {
+void Bomb::Initialize(SetAdapter *owner) {
     m_flags.Clear();
     m_sweepFlags.Set(1);
 
@@ -168,7 +168,7 @@ bool Bomb::TestFlags(const UnkBitFlags_80014E04 &flags) {
     return false;
 }
 
-void Bomb::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void Bomb::ResetFromOwner(SetAdapter *owner) {
     if (m_charInfo.get() != 0) {
         fn_800C9F14(owner, &m_charInfo->m_position);
         fn_800C9ED4(owner, &m_charInfo->m_rotation);
@@ -418,7 +418,7 @@ extern "C" void fn_800EDE08(void) {
 /* The descriptor's second hook: does nothing. */
 extern "C" void fn_800EDE04(void) {}
 
-void Bomb::Bomb::Create(UnkGadgetOwner_800C9CD0 *owner) {
+void Bomb::Bomb::Create(SetAdapter *owner) {
     Task *parent = TaskManager::Instance()->GetTaskRoot(11);
     boost::shared_ptr<GadgetPickup::PickupBase> unit =
         boost::shared_ptr<GadgetPickup::PickupBase>(new Bomb());

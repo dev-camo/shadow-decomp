@@ -17,17 +17,17 @@
 
 class ElecCristalWallSwitch : public Gadget {
   public:
-    ElecCristalWallSwitch(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    ElecCristalWallSwitch(Task *parent, SetAdapter *owner);
     virtual ~ElecCristalWallSwitch();
     virtual void UpdateBody(float dt);
     virtual void fn_800CBC1C(float);
-    virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Creates the switch under task root 11 (name inferred). */
-    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+    static void Create(SetAdapter *owner);
 
     /* Copies the owner's position, circuit id and range into the switch (name inferred). */
-    void CopyFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    void CopyFromOwner(SetAdapter *owner);
     /* Queues a debug sphere showing the range (name inferred). */
     void DrawDebugRange();
     /* True when the nearest character info is within the range (name inferred). */
@@ -43,7 +43,7 @@ CHECK_SIZEOF(ElecCristalWallSwitch, 0x40);
 
 const char *ElecCristalWallSwitch::s_name = "ElecCristalWallSwitch";
 
-ElecCristalWallSwitch::ElecCristalWallSwitch(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
+ElecCristalWallSwitch::ElecCristalWallSwitch(Task *parent, SetAdapter *owner)
     : Gadget(parent, owner) {
     m_name = s_name;
     m_charInfo = fn_8015CB88(0x59, 4, "ElecCristalWallSwitch");
@@ -60,7 +60,7 @@ void ElecCristalWallSwitch::UpdateBody(float dt) {
     }
 }
 
-void ElecCristalWallSwitch::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void ElecCristalWallSwitch::ResetFromOwner(SetAdapter *owner) {
     CopyFromOwner(owner);
 }
 
@@ -72,7 +72,7 @@ void ElecCristalWallSwitch::DrawDebugRange() {
     fn_802E0E84(&m_charInfo->m_position, lbl_805F06D8, m_range);
 }
 
-void ElecCristalWallSwitch::CopyFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void ElecCristalWallSwitch::CopyFromOwner(SetAdapter *owner) {
     fn_800C9F14(owner, &m_charInfo->m_position);
     fn_800C9E60(owner, &field_0x3C);
     fn_800C9DBC(owner, &m_range, sizeof(m_range));
@@ -96,7 +96,7 @@ extern "C" void fn_801F9FF4(void) {}
 
 extern "C" void fn_801F9FF0(void) {}
 
-void ElecCristalWallSwitch::Create(UnkGadgetOwner_800C9CD0 *owner) {
+void ElecCristalWallSwitch::Create(SetAdapter *owner) {
     new ElecCristalWallSwitch(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 

@@ -47,17 +47,17 @@ CHECK_SIZEOF(StoneStatueParams, 0x10);
  * inferred)" are not original. */
 class StoneStatue : public Gadget {
   public:
-    StoneStatue(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    StoneStatue(Task *parent, SetAdapter *owner);
     virtual ~StoneStatue();
     virtual void UpdateBody(float dt);
-    virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Creates the gadget under task root 11 (name inferred). */
-    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+    static void Create(SetAdapter *owner);
 
     /* Reads the position, the rotation and the parameters from the owner, clears m_tracking and
      * restores the remembered health to 2 (name inferred). */
-    void ReadOwner(UnkGadgetOwner_800C9CD0 *owner);
+    void ReadOwner(SetAdapter *owner);
     /* Puts the model and the object at 0x80 where the character info is (name inferred). */
     void UpdateModelMatrix();
     /* Whether the character nearest to the statue is inside the range cylinder: within

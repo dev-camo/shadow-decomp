@@ -92,7 +92,7 @@ namespace Vine {
 
 const char *Vine::s_name = "Vine";
 
-Vine::Vine(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(parent, owner) {
+Vine::Vine(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
     m_charInfo = fn_8015CB88(0x29, 4, "Vine");
     ReadOwner(owner);
@@ -177,7 +177,7 @@ void Vine::UpdateBody(float dt) {
     UpdateModelMatrix();
 }
 
-void Vine::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void Vine::ResetFromOwner(SetAdapter *owner) {
     ReadOwner(owner);
     UpdateModelMatrix();
     if (m_models[0].get() != 0) {
@@ -191,7 +191,7 @@ void Vine::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
     }
 }
 
-void Vine::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void Vine::ReadOwner(SetAdapter *owner) {
     fn_800C9F14(owner, &m_charInfo->m_position);
     fn_800C9ED4(owner, &m_charInfo->m_rotation);
     fn_800C9DBC(owner, &m_params, sizeof(m_params));
@@ -548,7 +548,7 @@ extern "C" void fn_8014EE20(void) {
 
 extern "C" void fn_8014EE1C(void) {}
 
-void Vine::Vine::Create(UnkGadgetOwner_800C9CD0 *owner) {
+void Vine::Vine::Create(SetAdapter *owner) {
     new Vine(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 

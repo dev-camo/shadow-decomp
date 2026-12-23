@@ -16,7 +16,7 @@
 #include "Game/DebugDisp.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/UnkActor_800740E4.h"
-#include "Game/UnkGadgetOwner_800C9CD0.h"
+#include "Game/SetAdapter.h"
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/UnkManager_800CB69C.h"
 #include "Game/UnkModelAtomicState.h"
@@ -54,8 +54,7 @@ static void fn_802496C0(boost::shared_ptr<CharInfo> hit, void *arg) {
     }
 }
 
-ElecAccessPanel::ElecAccessPanel(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
-    : Gadget(parent, owner) {
+ElecAccessPanel::ElecAccessPanel(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
     m_charInfo = fn_8015CB88(0x59, 4, "ElecAccessPanel");
     ReadOwner(owner);
@@ -154,7 +153,7 @@ void ElecAccessPanel::UpdateBody(float dt) {
     UpdateModelMatrix();
 }
 
-void ElecAccessPanel::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void ElecAccessPanel::ResetFromOwner(SetAdapter *owner) {
     ReadOwner(owner);
 }
 
@@ -181,7 +180,7 @@ void ElecAccessPanel::UpdateModelMatrix() {
     }
 }
 
-void ElecAccessPanel::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void ElecAccessPanel::ReadOwner(SetAdapter *owner) {
     fn_800C9F14(owner, &m_charInfo->m_position);
     fn_800C9ED4(owner, &m_charInfo->m_rotation);
     fn_800C9E60(owner, &m_comId);
@@ -223,7 +222,7 @@ extern "C" void fn_802489E4(void) {
 
 extern "C" void fn_802489E0(void) {}
 
-void ElecAccessPanel::Create(UnkGadgetOwner_800C9CD0 *owner) {
+void ElecAccessPanel::Create(SetAdapter *owner) {
     new ElecAccessPanel(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 

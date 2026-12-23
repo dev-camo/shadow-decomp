@@ -112,7 +112,7 @@ class FootingMovable : public Gadget {
      * the part with that id (fn_80161FC8). Clears FLAG_SOUND and FLAG_SOUND_START; when the
      * model's object at 0x30 is not null and has a record for that id (fn_80208848), keeps the
      * low 16 bits of the record's word at 0x8 as m_moveSound and sets both flags. */
-    FootingMovable(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    FootingMovable(Task *parent, SetAdapter *owner);
     /* Stops m_sound. */
     virtual ~FootingMovable();
     /* Advances the model and the target object by dt when they exist, runs the state, then the
@@ -127,10 +127,10 @@ class FootingMovable : public Gadget {
      * writes the clamped value back to the owner (fn_800C9D68). Then it places the model, queues a
      * debug line from the character info's position to that position plus (param0, param1,
      * param2) and calls the model's fn_8016108C. */
-    virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Creates the gadget under task root 11 when its allocation succeeds. */
-    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+    static void Create(SetAdapter *owner);
 
     /* Copies the owner's position and rotation (converted to radians) into the character info,
      * its parameters into m_params only when their size is sizeof(FootingMovableParams), 0x28
@@ -139,7 +139,7 @@ class FootingMovable : public Gadget {
      * "type" (STATE_WAIT_SWITCH for type 3 and values outside 0 to 6, and for types 0 and 6 when
      * the com id is > 0). Keeps the position in m_start, sets m_angleOffset to 180 - 180 * "pos"
      * and m_syncTime to 0. */
-    void ReadOwner(UnkGadgetOwner_800C9CD0 *owner);
+    void ReadOwner(SetAdapter *owner);
     /* When there is a model, places it at the character info's position, turned by its
      * rotation. */
     void UpdateModelMatrix();

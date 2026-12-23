@@ -11,7 +11,7 @@
 #include "Game/GadgetTypeInfo.h"
 #include "Game/PathCtrl.h"
 #include "Game/UnkBitFlags_80014E04.h"
-#include "Game/UnkGadgetOwner_800C9CD0.h"
+#include "Game/SetAdapter.h"
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/UnkResource_80012700.h"
 #include "Game/fn_8006_resource_list.h"
@@ -23,16 +23,16 @@
 
 class GrindGadget : public Gadget {
   public:
-    GrindGadget(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    GrindGadget(Task *parent, SetAdapter *owner);
     virtual ~GrindGadget();
     virtual void UpdateBody(float dt);
-    virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Creates the gadget under task root 11 (name inferred). */
-    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+    static void Create(SetAdapter *owner);
 
     /* Copies the owner's position and rotation into the gadget (name inferred). */
-    void CopyFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    void CopyFromOwner(SetAdapter *owner);
     /* Places the model at the character info's translation and rotation (name inferred). */
     void UpdateModelMatrix();
 
@@ -54,7 +54,7 @@ static const char *const *s_file = &s_fileA;
 
 const char *GrindGadget::s_name = "GrindGadget";
 
-GrindGadget::GrindGadget(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
+GrindGadget::GrindGadget(Task *parent, SetAdapter *owner)
     : Gadget(parent, owner), field_0x40(1), m_pathFlags(0) {
     m_name = s_name;
     m_charInfo = fn_8015CD90(0x63, 4);
@@ -82,7 +82,7 @@ extern "C" void fn_80228348(void) {
 
 extern "C" void fn_80228344(void) {}
 
-void GrindGadget::Create(UnkGadgetOwner_800C9CD0 *owner) {
+void GrindGadget::Create(SetAdapter *owner) {
     new GrindGadget(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 
@@ -103,7 +103,7 @@ void GrindGadget::UpdateBody(float dt) {
     m_model->fn_80162FB0(dt);
 }
 
-void GrindGadget::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void GrindGadget::ResetFromOwner(SetAdapter *owner) {
     CopyFromOwner(owner);
     UpdateModelMatrix();
     m_model->fn_80162EF4();
@@ -111,7 +111,7 @@ void GrindGadget::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
     m_pathFlags.Set(0);
 }
 
-void GrindGadget::CopyFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void GrindGadget::CopyFromOwner(SetAdapter *owner) {
     fn_800C9F14(owner, &m_charInfo->m_position);
     fn_800C9ED4(owner, &m_charInfo->m_rotation);
 }

@@ -31,7 +31,7 @@ namespace Door {
 
 const char *SetBaseDoor::s_name = "SetBaseDoor";
 
-SetBaseDoor::SetBaseDoor(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(parent, owner) {
+SetBaseDoor::SetBaseDoor(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
     fn_800C9DBC(owner, &m_params, sizeof(m_params));
     m_charInfo = fn_8015CD90(0x22, 4);
@@ -184,7 +184,7 @@ void SetBaseDoor::UpdateBody(float dt) {
     UpdateModelMatrix();
 }
 
-void SetBaseDoor::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void SetBaseDoor::ResetFromOwner(SetAdapter *owner) {
     ReadOwner(owner);
     UpdateModelMatrix();
 
@@ -211,7 +211,7 @@ void SetBaseDoor::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
     }
 }
 
-void SetBaseDoor::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void SetBaseDoor::ReadOwner(SetAdapter *owner) {
     fn_800C9F14(owner, &m_charInfo->m_position);
     fn_800C9ED4(owner, &m_charInfo->m_rotation);
     fn_800C9DBC(owner, &m_params, sizeof(m_params));
@@ -316,7 +316,7 @@ extern "C" void fn_802566CC(void) {
  * body cannot show the parameters or the result. */
 extern "C" void fn_802566C8(void) {}
 
-void Door::SetBaseDoor::Create(UnkGadgetOwner_800C9CD0 *owner) {
+void Door::SetBaseDoor::Create(SetAdapter *owner) {
     Task *parent = TaskManager::Instance()->GetTaskRoot(11);
 
     new SetBaseDoor(parent, owner);

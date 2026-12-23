@@ -17,8 +17,7 @@ using SonicteamUSA::System::CharaColli::CharaColliBase;
 
 const char *MonsterControl::s_name = "MonsterControl";
 
-MonsterControl::MonsterControl(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
-    : Gadget(parent, owner) {
+MonsterControl::MonsterControl(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
     ReadOwner(owner);
 
@@ -42,7 +41,7 @@ extern "C" void fn_8013A594(void) {}
 
 extern "C" void fn_8013A590(void) {}
 
-void MonsterControl::Create(UnkGadgetOwner_800C9CD0 *owner) {
+void MonsterControl::Create(SetAdapter *owner) {
     new MonsterControl(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 
@@ -52,7 +51,7 @@ void MonsterControl::UpdateBody(float dt) {
     }
 }
 
-void MonsterControl::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void MonsterControl::ResetFromOwner(SetAdapter *owner) {
     ReadOwner(owner);
     UpdateProbe();
 
@@ -61,7 +60,7 @@ void MonsterControl::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
     }
 }
 
-void MonsterControl::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void MonsterControl::ReadOwner(SetAdapter *owner) {
     fn_800C9DBC(owner, &m_params, sizeof(m_params));
     m_params.xLength = MetersToUnits(m_params.xLength);
     m_params.yLength = MetersToUnits(m_params.yLength);

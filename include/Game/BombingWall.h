@@ -24,16 +24,16 @@ CHECK_SIZEOF(BombingWallParams, 0x8);
  * "(name inferred)" are not original; all member names are inferred. */
 class BombingWall : public Gadget {
   public:
-    BombingWall(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    BombingWall(Task *parent, SetAdapter *owner);
     virtual ~BombingWall();
     virtual void UpdateBody(float dt);
-    virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Creates the gadget under task root 11 (name inferred). */
-    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+    static void Create(SetAdapter *owner);
 
     /* Copies the owner's position, rotation, switch id and parameters (name inferred). */
-    void ReadOwner(UnkGadgetOwner_800C9CD0 *owner);
+    void ReadOwner(SetAdapter *owner);
     /* Calls CreateModel(0, 0) (the entry with id 0 of the model's second table), attaches the
      * character info to part 0 and registers OnAttack with that part's attack object (name
      * inferred). */

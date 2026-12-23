@@ -44,17 +44,17 @@ CHECK_SIZEOF(SetCharacterParams, 0x8);
  * or not it placed it (behaviour inferred). It has no members of its own. */
 class SetCharacterTask : public Gadget {
   public:
-    SetCharacterTask(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(parent, owner) {}
+    SetCharacterTask(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {}
     /* Passes the owner to fn_800C9AD4 when there is one. */
     virtual ~SetCharacterTask();
     /* When the word at 0x8 of UnkManager_80074470 is 3, runs SetCharacter with the owner and sets
      * Task flag 0x01; otherwise it does nothing. */
     virtual void UpdateBody(float dt);
     /* Does nothing. */
-    virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Creates the gadget under task root 11 (name inferred). */
-    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+    static void Create(SetAdapter *owner);
 
     /* Reads the character from the owner's parameters (fn_800C9DBC copies them only when the
      * owner's parameter size is 8). It returns at once when the weak pointer that fn_800740E4
@@ -62,7 +62,7 @@ class SetCharacterTask : public Gadget {
      * word at 0xC is 2. Otherwise it takes the weak pointer that fn_8007488C returns for the
      * character, replaces it with fn_80076218's result when it has expired, and passes it to
      * PlaceCharacter unless that one has expired too (name and behaviour inferred). */
-    void SetCharacter(UnkGadgetOwner_800C9CD0 *owner);
+    void SetCharacter(SetAdapter *owner);
     /* Does nothing unless the character info still exists, is a Player::Npc::Npc (dynamic cast) and
      * its fn_80073708 returns false. Then it reads the owner's parameters again (copied only when
      * their size is 8), passes the character info, the owner's position and its rotation to
@@ -70,7 +70,7 @@ class SetCharacterTask : public Gadget {
      * and, when the byte at 0xB1 of lbl_8057D6A0 is non-zero, also to its fn_80073838. Last it
      * passes the new command ShowCommand(0, 4) to the character's fn_801DC980 (null when the
      * allocation fails; the call still happens) (name and behaviour inferred). */
-    void PlaceCharacter(const boost::weak_ptr<CharInfo> &charInfo, UnkGadgetOwner_800C9CD0 *owner);
+    void PlaceCharacter(const boost::weak_ptr<CharInfo> &charInfo, SetAdapter *owner);
 };
 CHECK_SIZEOF(SetCharacterTask, 0x30);
 
@@ -87,9 +87,9 @@ void SetCharacterTask::UpdateBody(float dt) {
     }
 }
 
-void SetCharacterTask::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {}
+void SetCharacterTask::ResetFromOwner(SetAdapter *owner) {}
 
-void SetCharacterTask::SetCharacter(UnkGadgetOwner_800C9CD0 *owner) {
+void SetCharacterTask::SetCharacter(SetAdapter *owner) {
     SetCharacterParams params;
 
     fn_800C9DBC(owner, &params, sizeof(params));
@@ -119,7 +119,7 @@ void SetCharacterTask::SetCharacter(UnkGadgetOwner_800C9CD0 *owner) {
 }
 
 void SetCharacterTask::PlaceCharacter(const boost::weak_ptr<CharInfo> &charInfo,
-                                      UnkGadgetOwner_800C9CD0 *owner) {
+                                      SetAdapter *owner) {
     boost::shared_ptr<Npc> npc = boost::dynamic_pointer_cast<Npc>(charInfo.lock());
 
     if (npc.get() == 0) {
@@ -153,7 +153,7 @@ extern "C" void fn_80119A88(void) {}
 
 extern "C" void fn_80119A84(void) {}
 
-void SetCharacterTask::Create(UnkGadgetOwner_800C9CD0 *owner) {
+void SetCharacterTask::Create(SetAdapter *owner) {
     new SetCharacterTask(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 

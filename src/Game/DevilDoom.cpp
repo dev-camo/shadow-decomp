@@ -36,10 +36,10 @@ extern "C" void fn_8030CA9C(void) {
     lbl_805F0240.reset();
 }
 
-DevilDoom::DevilDoom(Task *parent, UnkGadgetOwner_800C9CD0 *owner, bool flag)
+DevilDoom::DevilDoom(Task *parent, SetAdapter *owner, bool flag)
     : BossRootTask(parent, owner, flag, &m_varParam) {}
 
-void DevilDoom::Create(UnkGadgetOwner_800C9CD0 *owner) {
+void DevilDoom::Create(SetAdapter *owner) {
     new DevilDoom(TaskManager::Instance()->GetTaskRoot(14), owner, false);
 }
 

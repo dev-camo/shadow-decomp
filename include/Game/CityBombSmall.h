@@ -32,7 +32,7 @@ class CityBombSmall : public Gadget {
     /* m_stateFlags bits (name inferred). */
     enum Flag { FLAG_TRIGGERED = 0 };
 
-    CityBombSmall(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    CityBombSmall(Task *parent, SetAdapter *owner);
     virtual ~CityBombSmall();
     /* STATE_WAITING: when lbl_8057D6A0's word at 0xAC is 8 and fn_801DCB14 returns an entry for
      * 0x91, and that entry's character info locks to a non-null pointer, sets FLAG_TRIGGERED when
@@ -55,15 +55,15 @@ class CityBombSmall : public Gadget {
     virtual void UpdateBody(float dt);
     /* Rereads the owner (ReadOwner) and places the model (UpdateModelMatrix); when the model is
      * not null, it calls the model's fn_80162EF4 and fn_8016108C. */
-    virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Creates the gadget under task root 11. */
-    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+    static void Create(SetAdapter *owner);
 
     /* Copies the owner's position, rotation, com id and parameter block (m_range, when the
      * block's size is 4), restores the health (5) and the countdown (1), enters STATE_WAITING and
      * clears m_stateFlags. */
-    void ReadOwner(UnkGadgetOwner_800C9CD0 *owner);
+    void ReadOwner(SetAdapter *owner);
     /* Places the model, when it is not null, at the character info's position, turned about the
      * y axis by the character info's rotation; passes that position to m_object (fn_800CCE38)
      * when m_object is not null; and when m_object2 is not null, passes it the position

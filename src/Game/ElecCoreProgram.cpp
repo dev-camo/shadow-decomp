@@ -61,8 +61,7 @@ static inline float Interpolate(float t, float from, float to, float t0, float t
     return from + ratio * (to - from);
 }
 
-ElecCoreProgram::ElecCoreProgram(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
-    : Gadget(parent, owner) {
+ElecCoreProgram::ElecCoreProgram(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
     m_charInfo = fn_8015CB88(5, 4, "ElecCoreProgram");
 
@@ -245,7 +244,7 @@ static float TimeInCycle(float time, float period) {
     return time - static_cast<int>(time / period) * period;
 }
 
-void ElecCoreProgram::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void ElecCoreProgram::ResetFromOwner(SetAdapter *owner) {
     CopyFromOwner(owner);
     UpdateModelMatrix();
     if (m_model != 0) {
@@ -254,7 +253,7 @@ void ElecCoreProgram::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
     }
 }
 
-void ElecCoreProgram::CopyFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void ElecCoreProgram::CopyFromOwner(SetAdapter *owner) {
     fn_800C9F14(owner, &m_charInfo->m_position);
     fn_800C9ED4(owner, &m_charInfo->m_rotation);
 }
@@ -405,7 +404,7 @@ extern "C" void fn_801F44F0(void) {
 
 extern "C" void fn_801F44EC(void) {}
 
-void ElecCoreProgram::Create(UnkGadgetOwner_800C9CD0 *owner) {
+void ElecCoreProgram::Create(SetAdapter *owner) {
     new ElecCoreProgram(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 

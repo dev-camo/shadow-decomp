@@ -17,7 +17,7 @@
 #include "Game/UnkActor_800740E4.h"
 #include "Game/CharaColliAttack.h"
 #include "Game/UnkBitFlags_80014E04.h"
-#include "Game/UnkGadgetOwner_800C9CD0.h"
+#include "Game/SetAdapter.h"
 #include "Game/UnkManager_800CB69C.h"
 #include "Game/GiMissionTarget.h"
 #include "Game/UnkWorld_80021B08.h"
@@ -63,17 +63,17 @@ CHECK_SIZEOF(CreamSetState, 0x8);
 
 class Cream : public Gadget {
   public:
-    Cream(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    Cream(Task *parent, SetAdapter *owner);
     virtual ~Cream();
     virtual void UpdateBody(float dt);
-    virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Creates the gadget under task root 11 (name inferred). */
-    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+    static void Create(SetAdapter *owner);
 
     /* Reads the position, the rotation and the tag from the owner and places the character info
      * the height s_charInfoHeight above the position (name inferred). */
-    void ReadOwner(UnkGadgetOwner_800C9CD0 *owner);
+    void ReadOwner(SetAdapter *owner);
     /* Places the model at the Cream's position, the probe and the object at 0x44 at the character
      * info, and the second object s_object2Height above the character info (name inferred). */
     void UpdateModelMatrix();
@@ -102,8 +102,7 @@ CHECK_SIZEOF(Cream, 0x70);
 
 const char *Cream::s_name = "Cream";
 
-Cream::Cream(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
-    : Gadget(parent, owner), m_touched(false) {
+Cream::Cream(Task *parent, SetAdapter *owner) : Gadget(parent, owner), m_touched(false) {
     m_name = s_name;
 
     if (owner->m_adapterState == 0) {
@@ -150,7 +149,7 @@ extern "C" void fn_80134840(void) {
 
 extern "C" void fn_8013483C(void) {}
 
-void Cream::Create(UnkGadgetOwner_800C9CD0 *owner) {
+void Cream::Create(SetAdapter *owner) {
     new Cream(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 
@@ -213,13 +212,13 @@ void Cream::UpdateBody(float dt) {
     m_model->fn_80162FB0(dt);
 }
 
-void Cream::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void Cream::ResetFromOwner(SetAdapter *owner) {
     ReadOwner(owner);
     UpdateModelMatrix();
     m_model->fn_80162EF4();
 }
 
-void Cream::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void Cream::ReadOwner(SetAdapter *owner) {
     fn_800C9F14(owner, &m_position);
     fn_800C9ED4(owner, &m_charInfo->m_rotation);
     fn_800C9E60(owner, &m_tag);

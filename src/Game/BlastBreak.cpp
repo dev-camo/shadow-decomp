@@ -23,7 +23,7 @@ using SonicteamUSA::System::CharaColli::CharaColliAttack;
 
 const char *BlastBreak::s_name = "BlastBreak";
 
-BlastBreak::BlastBreak(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(parent, owner) {
+BlastBreak::BlastBreak(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
     m_charInfo = fn_8015CB88(4, 4, "BlastBreak");
     m_model = fn_8015F800(RESOURCE_COMMON_GADGET, "BLASTBREAK.BIN");
@@ -61,13 +61,13 @@ void BlastBreak::UpdateBody(float dt) {
     }
 }
 
-void BlastBreak::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void BlastBreak::ResetFromOwner(SetAdapter *owner) {
     ReadOwner(owner);
     UpdateModelMatrix();
     m_model->fn_8016108C();
 }
 
-void BlastBreak::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void BlastBreak::ReadOwner(SetAdapter *owner) {
     fn_800C9F14(owner, &m_charInfo->m_position);
     fn_800C9ED4(owner, &m_charInfo->m_rotation);
     m_state = STATE_RESET;
@@ -109,7 +109,7 @@ extern "C" void fn_800EC99C(void) {
 
 extern "C" void fn_800EC998(void) {}
 
-void BlastBreak::Create(UnkGadgetOwner_800C9CD0 *owner) {
+void BlastBreak::Create(SetAdapter *owner) {
     new BlastBreak(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 

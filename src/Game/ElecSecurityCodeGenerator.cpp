@@ -21,7 +21,7 @@ const char *ElecSecurityCodeGenerator::s_name = "ElecSecurityCodeGenerator";
  * gadgets of this type), created when the gadget type is loaded. */
 static UnkOwnerSet_80260E48 *s_ownerSet;
 
-ElecSecurityCodeGenerator::ElecSecurityCodeGenerator(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
+ElecSecurityCodeGenerator::ElecSecurityCodeGenerator(Task *parent, SetAdapter *owner)
     : Gadget(parent, owner) {
     m_name = s_name;
     fn_800C9DBC(owner, &m_params, sizeof(m_params));
@@ -107,7 +107,7 @@ void ElecSecurityCodeGenerator::UpdateBody(float dt) {
     }
 }
 
-void ElecSecurityCodeGenerator::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void ElecSecurityCodeGenerator::ResetFromOwner(SetAdapter *owner) {
     CopyFromOwner(owner);
 
     if (m_model != 0) {
@@ -133,7 +133,7 @@ void ElecSecurityCodeGenerator::fn_800CBC1C(float) {
     fn_802E0E84(&m_charInfo->m_position, lbl_805F06D8, m_params.range);
 }
 
-void ElecSecurityCodeGenerator::CopyFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void ElecSecurityCodeGenerator::CopyFromOwner(SetAdapter *owner) {
     fn_800C9F14(owner, &m_charInfo->m_position);
     fn_800C9ED4(owner, &m_charInfo->m_rotation);
     fn_800C9DBC(owner, &m_params, sizeof(m_params));
@@ -176,7 +176,7 @@ extern "C" void fn_80157C04(void) {
     delete s_ownerSet;
 }
 
-void ElecSecurityCodeGenerator::Create(UnkGadgetOwner_800C9CD0 *owner) {
+void ElecSecurityCodeGenerator::Create(SetAdapter *owner) {
     new ElecSecurityCodeGenerator(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 

@@ -20,11 +20,11 @@ extern "C" void fn_800ED9E4(void) {}
 
 extern "C" void fn_800ED9E0(void) {}
 
-void BlockChange::Create(UnkGadgetOwner_800C9CD0 *owner) {
+void BlockChange::Create(SetAdapter *owner) {
     new BlockChange(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 
-BlockChange::BlockChange(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Task(parent) {
+BlockChange::BlockChange(Task *parent, SetAdapter *owner) : Task(parent) {
     m_name = s_name;
     if (owner != 0) {
         m_owner = owner;

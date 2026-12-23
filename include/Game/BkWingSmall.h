@@ -7,7 +7,7 @@
 #include "layout_check.h"
 
 class Task;
-class UnkGadgetOwner_800C9CD0;
+class SetAdapter;
 
 /* BkWingSmallBase's placement parameters (placeholder type name): the shared flyer layout with no
  * additions; its own constructor only runs the shared one. */
@@ -33,8 +33,8 @@ class BkWingSmallBase : public FlyerCommonBase {
     virtual void fn_80183AD4();
     virtual void fn_80183A58();
     virtual bool fn_8019B40C(UnkEnemyDispEvent_8019B40C *event);
-    virtual void fn_8019B35C(UnkGadgetOwner_800C9CD0 *owner);
-    virtual void fn_8019B360(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void fn_8019B35C(SetAdapter *owner);
+    virtual void fn_8019B360(SetAdapter *owner);
     virtual int fn_80191A58();
     virtual void fn_801919C0();
     virtual void fn_8019B3A8(float dt);
@@ -59,10 +59,10 @@ CHECK_SIZEOF(BkWingSmallBase, 0x350);
 /* Original RTTI name: the BK_WINGSMALL gadget. */
 class BkWingSmall : public EnemyTemplate<BkWingSmallBase, BkWingSmallAI> {
   public:
-    BkWingSmall(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    BkWingSmall(Task *parent, SetAdapter *owner);
     virtual ~BkWingSmall();
     /* Allocates the enemy under task root 14 (name inferred). */
-    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+    static void Create(SetAdapter *owner);
     static const char *s_name;
 };
 CHECK_SIZEOF(BkWingSmall, 0x420);

@@ -33,7 +33,7 @@
 #include "Game/UnkSoundManager_80053164.h"
 #include "Game/Target.h"
 #include "Game/Task.h"
-#include "Game/UnkGadgetOwner_800C9CD0.h"
+#include "Game/SetAdapter.h"
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/UnkParamCursor_800CBC20.h"
 #include "Game/UnkResource_80012700.h"
@@ -63,7 +63,7 @@ const char *BkLarva::s_name = "BkLarva";
 
 const char *SetEnemyBase::s_name = "SetEnemyBase";
 
-SetEnemyBase::SetEnemyBase(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Task(parent) {
+SetEnemyBase::SetEnemyBase(Task *parent, SetAdapter *owner) : Task(parent) {
     m_name = s_name;
     m_owner = 0;
     m_buffer = 0;
@@ -481,7 +481,7 @@ void BkLarva::fn_8018A41C(SonicteamUSA::System::CharaColli::AttackCallbackParam 
 
 const char *BkLarvaGenerator::s_name = "BkLarvaGenerator";
 
-BkLarvaGenerator::BkLarvaGenerator(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
+BkLarvaGenerator::BkLarvaGenerator(Task *parent, SetAdapter *owner)
     : SetEnemyBase(parent, owner), field_0x13C(20.0f), field_0x140(0), m_soundCount(0) {
     m_name = s_name;
     m_charInfo = fn_801A0030(0xA2);
@@ -610,14 +610,14 @@ void BkLarvaGenerator::UpdateBody(float dt) {
     }
 }
 
-void BkLarvaGenerator::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void BkLarvaGenerator::ResetFromOwner(SetAdapter *owner) {
     fn_8004EE88(this);
     ReadOwner(owner);
     field_0x140 = 0;
     field_0x84 = 0;
 }
 
-void BkLarvaGenerator::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void BkLarvaGenerator::ReadOwner(SetAdapter *owner) {
     fn_800C9F14(owner, &m_position);
     fn_800C9ED4(owner, &m_rotation);
     fn_800C9DBC(owner, &m_setData, sizeof(m_setData));
@@ -695,7 +695,7 @@ extern "C" void fn_80189504() {
     UnkResourceManager_800122D4::Instance()->Remove(RESOURCE_BK_LARVA);
 }
 
-void BkLarvaGenerator::Create(UnkGadgetOwner_800C9CD0 *owner) {
+void BkLarvaGenerator::Create(SetAdapter *owner) {
     new BkLarvaGenerator(TaskManager::Instance()->GetTaskRoot(14), owner);
 }
 

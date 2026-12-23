@@ -50,8 +50,8 @@ class GunSoldierBase : public SoldierCommonBase {
     virtual int fn_8019B4D0() const;
     virtual int fn_80180C58() const;
     virtual int fn_8019B4D8();
-    virtual void fn_8019B35C(UnkGadgetOwner_800C9CD0 *owner);
-    virtual void fn_8019B360(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void fn_8019B35C(SetAdapter *owner);
+    virtual void fn_8019B360(SetAdapter *owner);
     /* New pure virtuals (0x29C and 0x2A0, zero in this class's vtable); GunSoldier::GunSoldier
      * implements them with its owner (0x80197228 and 0x801971FC, USA). */
     virtual void fn_80197228() = 0;
@@ -92,14 +92,14 @@ CHECK_SIZEOF(GunSoldierBase, 0x364);
 /* The GUN_SOLDIER task (RTTI name GunSoldier::GunSoldier). */
 class GunSoldier : public EnemyTemplate<GunSoldierBase, GunSoldierAI> {
   public:
-    GunSoldier(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    GunSoldier(Task *parent, SetAdapter *owner);
     virtual ~GunSoldier();
     /* Saves the AI state with the owner: 1 when defeated, 2 when thanked, otherwise 0. */
     virtual void fn_80197228();
     /* Passes the owner to fn_800C985C (behaviour from the body). */
     virtual void fn_801971FC();
     /* Allocates the enemy under task root 14 (name inferred). */
-    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+    static void Create(SetAdapter *owner);
     static const char *s_name;
 };
 CHECK_SIZEOF(GunSoldier, 0x418);

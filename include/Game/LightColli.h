@@ -107,7 +107,7 @@ class LightColli : public Gadget {
 
     /* The character info (fn_8015CB88) and its command unit are used at once without a null test,
      * so both allocations must succeed. */
-    LightColli(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    LightColli(Task *parent, SetAdapter *owner);
     virtual ~LightColli();
     /* Collects the characters that the probe touches (see the comment at the definition). The hit
      * list is read through m_handle and its probe without a null test, so CreateCollision must have
@@ -116,7 +116,7 @@ class LightColli : public Gadget {
     /* When the handle exists, calls the probe's slot 18 and then passes the handle target to
      * fn_8015BE64 (see the comment at the definition). */
     virtual void fn_800CBC1C(float dt);
-    virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void ResetFromOwner(SetAdapter *owner);
     /* As Gadget::IsFinished, except that a SWITCH_ON gadget with characters in its set does not
      * ask the owner's second query. */
     virtual bool IsFinished();
@@ -125,12 +125,12 @@ class LightColli : public Gadget {
     void OnCommand(CharCommand &command);
     /* Reads the owner's position, rotation and parameters and rebuilds m_matrix from the
      * position and rotation (name inferred). */
-    void CopyFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    void CopyFromOwner(SetAdapter *owner);
     /* Creates the probe of the "Shape" parameter and its handle target (name inferred); any other
      * shape leaves m_handle as it is. */
     void CreateCollision();
 
-    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+    static void Create(SetAdapter *owner);
 
     static const char *s_name;
 

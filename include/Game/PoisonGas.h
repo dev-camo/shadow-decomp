@@ -27,18 +27,18 @@ namespace PoisonGas {
  * "(name inferred)" are not original. */
 class PoisonGas : public Gadget {
   public:
-    PoisonGas(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    PoisonGas(Task *parent, SetAdapter *owner);
     virtual ~PoisonGas();
     virtual void UpdateBody(float dt);
-    virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Creates the gadget under task root 11 (name inferred). */
-    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+    static void Create(SetAdapter *owner);
 
     /* Copies the owner's position, rotation and com id into the gadget, and its scale parameters
      * when the owner's parameter block has their size (fn_800C9DBC), and returns to state 0 (name
      * inferred). */
-    void ReadOwner(UnkGadgetOwner_800C9CD0 *owner);
+    void ReadOwner(SetAdapter *owner);
     /* Passes the character info's position to the effect, while it exists, and to the Target, when
      * there is one (name inferred). */
     void UpdatePositions();

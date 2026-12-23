@@ -15,16 +15,16 @@
 
 class ElecCube : public Gadget {
   public:
-    ElecCube(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    ElecCube(Task *parent, SetAdapter *owner);
     virtual ~ElecCube();
     virtual void UpdateBody(float dt);
-    virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Creates the cube under task root 11 (name inferred). */
-    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+    static void Create(SetAdapter *owner);
 
     /* Copies the owner's position, rotation and scale into the gadget (name inferred). */
-    void CopyFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    void CopyFromOwner(SetAdapter *owner);
     /* Places the model at the character info's translation and rotation, scaled (name inferred). */
     void UpdateModelMatrix();
     /* Moves the character info's rotation from m_rotationFrom towards m_rotationTo and picks a
@@ -50,7 +50,7 @@ CHECK_SIZEOF(ElecCube, 0x60);
 
 const char *ElecCube::s_name = "ElecCube";
 
-ElecCube::ElecCube(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(parent, owner) {
+ElecCube::ElecCube(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
     fn_800C9DBC(owner, &m_scale, sizeof(m_scale));
     m_charInfo = fn_8015CB88(0x58, 4, "ElecCube");
@@ -96,7 +96,7 @@ void ElecCube::UpdateBody(float dt) {
     UpdateModelMatrix();
 }
 
-void ElecCube::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void ElecCube::ResetFromOwner(SetAdapter *owner) {
     CopyFromOwner(owner);
     UpdateModelMatrix();
     if (m_model != 0) {
@@ -106,7 +106,7 @@ void ElecCube::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
     }
 }
 
-void ElecCube::CopyFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void ElecCube::CopyFromOwner(SetAdapter *owner) {
     fn_800C9F14(owner, &m_charInfo->m_position);
     fn_800C9ED4(owner, &m_charInfo->m_rotation);
     fn_800C9DBC(owner, &m_scale, sizeof(m_scale));
@@ -157,7 +157,7 @@ extern "C" void fn_8021BD48(void) {
 
 extern "C" void fn_8021BD44(void) {}
 
-void ElecCube::Create(UnkGadgetOwner_800C9CD0 *owner) {
+void ElecCube::Create(SetAdapter *owner) {
     new ElecCube(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 

@@ -23,18 +23,18 @@ CHECK_SIZEOF(ElecFanParams, 0xC);
 /* Class name from RTTI; member names and method names marked "(name inferred)" are inferred. */
 class ElecFan : public Gadget {
   public:
-    ElecFan(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    ElecFan(Task *parent, SetAdapter *owner);
     virtual ~ElecFan();
     virtual void UpdateBody(float dt);
     /* Draws the range of the fan as a debug cylinder (behaviour inferred). */
     virtual void fn_800CBC1C(float);
-    virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Allocates the gadget under task root 11 (name inferred). */
-    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+    static void Create(SetAdapter *owner);
 
     /* Copies the owner's position, com id and parameters (name inferred). */
-    void CopyFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    void CopyFromOwner(SetAdapter *owner);
     /* Pushes the nearest character info upwards while it is inside the range (name inferred). */
     void BlowCharacter();
 

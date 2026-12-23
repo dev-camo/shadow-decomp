@@ -40,8 +40,7 @@ static bool IsSightBlocker(const UnkProbeFilterRecord *record) {
 
 const char *SetWatchCamera::s_name = "SetWatchCamera";
 
-SetWatchCamera::SetWatchCamera(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
-    : Gadget(parent, owner) {
+SetWatchCamera::SetWatchCamera(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
     m_charInfo = fn_8015CD90(0x87, 4);
     ReadOwner(owner);
@@ -204,7 +203,7 @@ void SetWatchCamera::fn_800CBC1C(float dt) {
     fn_8015F5D8(&lookPosition, 20.0f);
 }
 
-void SetWatchCamera::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void SetWatchCamera::ResetFromOwner(SetAdapter *owner) {
     ReadOwner(owner);
     UpdateModelMatrix();
     if (m_model.get() != 0) {
@@ -213,7 +212,7 @@ void SetWatchCamera::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
     UpdateProbe();
 }
 
-void SetWatchCamera::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void SetWatchCamera::ReadOwner(SetAdapter *owner) {
     fn_800C9F14(owner, &m_charInfo->m_position);
     fn_800C9ED4(owner, &m_charInfo->m_rotation);
     fn_800C9DBC(owner, &m_params, sizeof(m_params));
@@ -517,7 +516,7 @@ extern "C" void fn_80267D90(void) {
 
 extern "C" void fn_80267D8C(void) {}
 
-void WatchCamera::SetWatchCamera::Create(UnkGadgetOwner_800C9CD0 *owner) {
+void WatchCamera::SetWatchCamera::Create(SetAdapter *owner) {
     Task *parent = TaskManager::Instance()->GetTaskRoot(14);
 
     new SetWatchCamera(parent, owner);

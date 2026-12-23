@@ -174,7 +174,7 @@ void BkWingLargeAI::fn_801811C4() {
     if (task != 0) {
         task->fn_801B5D24(fn_8017C690(m_enemy), fn_8017C684(m_enemy));
         task->fn_801B5CE8();
-        UnkGadgetOwner_800C9CD0 *owner = m_enemy->m_set->fn_8017D788();
+        SetAdapter *owner = m_enemy->m_set->fn_8017D788();
         if (owner != 0) {
             task->fn_801B5D1C(fn_800C9938(owner));
         } else {

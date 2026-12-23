@@ -50,17 +50,17 @@ CHECK_SIZEOF(UnkHitContext_801F7E28, 0xC);
 
 class ElecCircuitEntrance : public Gadget {
   public:
-    ElecCircuitEntrance(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    ElecCircuitEntrance(Task *parent, SetAdapter *owner);
     virtual ~ElecCircuitEntrance();
     virtual void UpdateBody(float dt);
     virtual void fn_800CBC1C(float);
-    virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Creates the entrance gadget under task root 11 (name inferred). */
-    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+    static void Create(SetAdapter *owner);
 
     /* Copies the owner's position, rotation and byte setting into the gadget (name inferred). */
-    void CopyFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    void CopyFromOwner(SetAdapter *owner);
 
     /* The two collision callbacks, bound in the constructor. */
     void fn_801F7E28(ColliDetectArgs &args);
@@ -126,8 +126,7 @@ static void fn_801F888C(boost::shared_ptr<CharInfo> hit, void *arg) {
     }
 }
 
-ElecCircuitEntrance::ElecCircuitEntrance(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
-    : Gadget(parent, owner) {
+ElecCircuitEntrance::ElecCircuitEntrance(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
     m_charInfo = fn_8015CB88(0x59, 4, "ElecCircuitEntrance");
 
@@ -150,7 +149,7 @@ void ElecCircuitEntrance::UpdateBody(float dt) {
     fn_8015BE9C(field_0x3C.get(), dt);
 }
 
-void ElecCircuitEntrance::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void ElecCircuitEntrance::ResetFromOwner(SetAdapter *owner) {
     CopyFromOwner(owner);
 }
 
@@ -176,7 +175,7 @@ void ElecCircuitEntrance::fn_801F7F9C() {
     }
 }
 
-void ElecCircuitEntrance::CopyFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void ElecCircuitEntrance::CopyFromOwner(SetAdapter *owner) {
     fn_800C9F14(owner, &m_charInfo->m_position);
     fn_800C9ED4(owner, &m_charInfo->m_rotation);
     fn_800C9E60(owner, &field_0x38);
@@ -204,7 +203,7 @@ extern "C" void fn_801F7D7C(void) {}
 
 extern "C" void fn_801F7D78(void) {}
 
-void ElecCircuitEntrance::Create(UnkGadgetOwner_800C9CD0 *owner) {
+void ElecCircuitEntrance::Create(SetAdapter *owner) {
     new ElecCircuitEntrance(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 

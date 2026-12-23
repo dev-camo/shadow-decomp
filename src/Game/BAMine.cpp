@@ -37,7 +37,7 @@ namespace BAMine {
 
 const char *BAMine::s_name = "BAMine";
 
-BAMine::BAMine(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(parent, owner) {
+BAMine::BAMine(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
     m_charInfo = fn_8015CD90(0x8E, 4);
     fn_8015CF7C(m_charInfo.get());
@@ -97,7 +97,7 @@ void BAMine::UpdateBody(float dt) {
     }
 }
 
-void BAMine::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void BAMine::ResetFromOwner(SetAdapter *owner) {
     ReadOwner(owner);
     UpdateModelMatrix();
 
@@ -108,7 +108,7 @@ void BAMine::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
     fn_802E0B58(Line(start, end), lbl_805F06D8);
 }
 
-void BAMine::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void BAMine::ReadOwner(SetAdapter *owner) {
     fn_800C9F14(owner, &m_charInfo->m_position);
     fn_800C9ED4(owner, &m_charInfo->m_rotation);
     fn_800C9DBC(owner, &m_params, sizeof(m_params));
@@ -218,7 +218,7 @@ extern "C" void fn_80300038(void) {
 
 extern "C" void fn_80300034(void) {}
 
-void BAMine::BAMine::Create(UnkGadgetOwner_800C9CD0 *owner) {
+void BAMine::BAMine::Create(SetAdapter *owner) {
     Task *parent = TaskManager::Instance()->GetTaskRoot(11);
 
     new BAMine(parent, owner);

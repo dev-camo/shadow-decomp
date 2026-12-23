@@ -8,14 +8,14 @@
 /* Class name from RTTI; member names and virtual entry-point names are inferred. */
 class ElecSmallCube : public Gadget {
   public:
-    ElecSmallCube(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    ElecSmallCube(Task *parent, SetAdapter *owner);
     virtual ~ElecSmallCube();
     virtual void UpdateBody(float dt);
-    virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void ResetFromOwner(SetAdapter *owner);
     /* Allocates the gadget under task root 11 (name inferred). */
-    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+    static void Create(SetAdapter *owner);
     /* Copies the owner position and rotation (name inferred). */
-    void CopyFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    void CopyFromOwner(SetAdapter *owner);
     /* Applies the character transform to the model (name inferred). */
     void UpdateModelMatrix();
     /* Advances the rotation interpolation (name inferred). */

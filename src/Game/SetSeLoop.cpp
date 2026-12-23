@@ -25,7 +25,7 @@ using SonicteamUSA::System::Collision::CollisionResultList;
 
 const char *SetSeLoop::s_name = "SetSeLoop";
 
-SetSeLoop::SetSeLoop(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(parent, owner) {
+SetSeLoop::SetSeLoop(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
     m_charInfo = fn_8015CD90(0x96, 4);
     ReadOwner(owner);
@@ -34,7 +34,7 @@ SetSeLoop::SetSeLoop(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(pare
 
 SetSeLoop::~SetSeLoop() {}
 
-void SetSeLoop::Create(UnkGadgetOwner_800C9CD0 *owner) {
+void SetSeLoop::Create(SetAdapter *owner) {
     new SetSeLoop(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 
@@ -99,7 +99,7 @@ void SetSeLoop::UpdateBody(float dt) {
     }
 }
 
-void SetSeLoop::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void SetSeLoop::ResetFromOwner(SetAdapter *owner) {
     SetSeLoopParams previous = m_params;
 
     ReadOwner(owner);
@@ -111,7 +111,7 @@ void SetSeLoop::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
     DrawRange();
 }
 
-void SetSeLoop::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void SetSeLoop::ReadOwner(SetAdapter *owner) {
     fn_800C9F14(owner, &m_charInfo->m_position);
     fn_800C9ED4(owner, &m_charInfo->m_rotation);
     fn_800C9DBC(owner, &m_params, sizeof(m_params));

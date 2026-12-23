@@ -41,8 +41,7 @@
 
 const char *HintRing::SetHintRing::s_name = "SetHintRing";
 
-HintRing::SetHintRing::SetHintRing(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
-    : Gadget(parent, owner) {
+HintRing::SetHintRing::SetHintRing(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
     fn_800C9DBC(owner, &m_params, sizeof(m_params));
 
@@ -130,7 +129,7 @@ void HintRing::SetHintRing::UpdateBody(float dt) {
     }
 }
 
-void HintRing::SetHintRing::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void HintRing::SetHintRing::ResetFromOwner(SetAdapter *owner) {
     s32 navi = m_params.navi;
 
     ReadOwner(owner);
@@ -145,7 +144,7 @@ void HintRing::SetHintRing::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
     }
 }
 
-void HintRing::SetHintRing::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void HintRing::SetHintRing::ReadOwner(SetAdapter *owner) {
     fn_800C9F14(owner, &m_charInfo->m_position);
     fn_800C9ED4(owner, &m_charInfo->m_rotation);
     fn_800C9DBC(owner, &m_params, sizeof(m_params));
@@ -286,7 +285,7 @@ extern "C" void fn_801099C8(void) {
 
 extern "C" void fn_801099C4(void) {}
 
-void HintRing::SetHintRing::Create(UnkGadgetOwner_800C9CD0 *owner) {
+void HintRing::SetHintRing::Create(SetAdapter *owner) {
     new SetHintRing(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 

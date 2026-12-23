@@ -2,7 +2,7 @@
 #define GAME_SETDATACONTROL_H
 
 #include "Game/UnkBitFlags_80014E04.h"
-#include "Game/UnkGadgetOwner_800C9CD0.h"
+#include "Game/SetAdapter.h"
 #include "Game/WakeupByRangeEventArgs.h"
 #include "Game/fn_800CB304.h"
 #include "Game/fn_8040_vector_types.h"
@@ -47,7 +47,7 @@ class SetDataControl {
     /* Copies field_0x1C to flags in every record, detaches every owner and rebuilds the lists. */
     void fn_800CA1E0();
     /* Returns the first owner of id's list, or null when id is outside [0, LIST_COUNT). */
-    UnkGadgetOwner_800C9CD0 *fn_800CA2A4(int id);
+    SetAdapter *fn_800CA2A4(int id);
     /* Stores in each owner with a record the index in m_types of the type whose id is the record's
      * kind, or -1. Unchecked: m_types must be set (the North American Xbox release has a check
      * here). */
@@ -64,10 +64,10 @@ class SetDataControl {
     /* Creates the owner's gadget with its type's create function when its record has neither flag
      * 0x2 nor 0x20000 and fn_800CA588 accepts position; clears flags 0x40 and 0x80000 then. Returns
      * whether it created it. owner->field_0x10 must index m_types. */
-    bool fn_800CA4F0(UnkGadgetOwner_800C9CD0 *owner, const Vector3 *position);
+    bool fn_800CA4F0(SetAdapter *owner, const Vector3 *position);
     /* Returns true when the record has flag 0x800 or 0x80000, or when position is within
      * 100 * field_0x23 of the record's position (squared lengths compared). */
-    bool fn_800CA588(UnkGadgetOwner_800C9CD0 *owner, const Vector3 *position);
+    bool fn_800CA588(SetAdapter *owner, const Vector3 *position);
     /* The per-frame update for one or two players' positions: creates the gadgets of the active
      * records (flag 0x1) that are in range and have none yet (fn_800CA4F0), and makes inactive
      * records active again according to their flags (see the bodies). Does nothing while m_types is
@@ -76,9 +76,9 @@ class SetDataControl {
     void fn_800CA820(const Vector3 *position);
     /* Unlinks owner from id's list; does nothing when owner is null or in no list. Unchecked: id
      * must be the list the owner is in, in [0, LIST_COUNT). */
-    void fn_800CA9C8(int id, UnkGadgetOwner_800C9CD0 *owner);
+    void fn_800CA9C8(int id, SetAdapter *owner);
     /* Rebuilds id's list from the owners whose record has flag 0x1 and field_0x22 equal to id
-     * (UnkGadgetOwner_800C9CD0::m_prev describes the links); fn_800CAAC4 rebuilds every list. */
+     * (SetAdapter::m_prev describes the links); fn_800CAAC4 rebuilds every list. */
     void fn_800CAA3C(int id);
     void fn_800CAAC4();
     /* Frees the entries of setid.bin. */
@@ -114,9 +114,9 @@ class SetDataControl {
      * stage does not clear it. */
     /* 0x014 */ GadgetTypeInfo **m_types;
     /* OWNER_COUNT owners; owner i uses record i. */
-    /* 0x018 */ UnkGadgetOwner_800C9CD0 *m_owners;
-    /* The first owner of each id's list (see UnkGadgetOwner_800C9CD0::m_prev). */
-    /* 0x01C */ UnkGadgetOwner_800C9CD0 *m_lists[LIST_COUNT];
+    /* 0x018 */ SetAdapter *m_owners;
+    /* The first owner of each id's list (see SetAdapter::m_prev). */
+    /* 0x01C */ SetAdapter *m_lists[LIST_COUNT];
     /* OWNER_COUNT records. */
     /* 0x41C */ UnkOwnerRecord_800C9D24 *m_records;
     /* PARAMETER_BUFFER_SIZE bytes for the records' parameter words. */

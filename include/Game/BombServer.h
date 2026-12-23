@@ -25,17 +25,17 @@ CHECK_SIZEOF(BombServerParams, 0x4);
  * inferred from the code. */
 class BombServer : public Gadget {
   public:
-    BombServer(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    BombServer(Task *parent, SetAdapter *owner);
     virtual ~BombServer();
     virtual void UpdateBody(float dt);
-    virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Creates the gadget under task root 11 (name inferred). */
-    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+    static void Create(SetAdapter *owner);
 
     /* Copies the owner's position, rotation and parameter, and clears the timer (name
      * inferred). */
-    void ReadOwner(UnkGadgetOwner_800C9CD0 *owner);
+    void ReadOwner(SetAdapter *owner);
     /* Calls CreateModel with the type (the entry of the model's second table whose id is the
      * type), places the model, creates the target object that it hands to the model's parts and
      * the probe sphere, and calls the probe's UnkSlot2 unless the state is 1 (the method name and

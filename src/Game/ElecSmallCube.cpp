@@ -13,7 +13,7 @@ using SonicteamUSA::System::CharaColli::CharaColliAttack;
 
 const char *ElecSmallCube::s_name = "ElecSmallCube";
 
-ElecSmallCube::ElecSmallCube(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(parent, owner) {
+ElecSmallCube::ElecSmallCube(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
     m_charInfo = fn_8015CB88(0x58, 4, "ElecSmallCube");
     m_model = new GadgetModelInfo(RESOURCE_STAGE_GADGET, "SMALLROLLCUBE.BIN");
@@ -70,7 +70,7 @@ void ElecSmallCube::UpdateBody(float dt) {
     UpdateModelMatrix();
 }
 
-void ElecSmallCube::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void ElecSmallCube::ResetFromOwner(SetAdapter *owner) {
     CopyFromOwner(owner);
     UpdateModelMatrix();
     if (m_model != 0) {
@@ -79,7 +79,7 @@ void ElecSmallCube::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
     }
 }
 
-void ElecSmallCube::CopyFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void ElecSmallCube::CopyFromOwner(SetAdapter *owner) {
     fn_800C9F14(owner, &m_charInfo->m_position);
     fn_800C9ED4(owner, &m_charInfo->m_rotation);
 }
@@ -171,7 +171,7 @@ extern "C" void fn_8021AD94() {
 
 extern "C" void fn_8021AD90() {}
 
-void ElecSmallCube::Create(UnkGadgetOwner_800C9CD0 *owner) {
+void ElecSmallCube::Create(SetAdapter *owner) {
     new ElecSmallCube(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 

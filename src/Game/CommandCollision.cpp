@@ -38,7 +38,7 @@ inline void UnkCallbackSlot_8025E1BC::Invoke(Args &args) {
 
 const char *CommandCollision::s_name = "CommandCollision";
 
-CommandCollision::CommandCollision(Task *parent, UnkGadgetOwner_800C9CD0 *owner, int arg2)
+CommandCollision::CommandCollision(Task *parent, SetAdapter *owner, int arg2)
     : Gadget(parent, owner) {
     m_name = s_name;
     fn_800C9DBC(owner, &m_params, sizeof(m_params));
@@ -91,7 +91,7 @@ void CommandCollision::fn_800CBC1C(float dt) {
     }
 }
 
-void CommandCollision::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void CommandCollision::ResetFromOwner(SetAdapter *owner) {
     ReadOwner(owner);
     if (m_handle.get() != 0) {
         m_handle->m_probe->SetSize(m_params.m_x, -2, m_params.m_y, m_params.m_z);
@@ -99,7 +99,7 @@ void CommandCollision::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
     }
 }
 
-void CommandCollision::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void CommandCollision::ReadOwner(SetAdapter *owner) {
     fn_800C9F14(owner, &m_charInfo->m_position);
     fn_800C9ED4(owner, &m_charInfo->m_rotation);
     fn_800C9DBC(owner, &m_params, sizeof(m_params));

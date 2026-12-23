@@ -45,7 +45,7 @@ CHECK_SIZEOF(PoleHolderParams, 0x2C);
  * pure slots. Method names marked "(name inferred)" are not original. */
 class FallingStone {
   public:
-    FallingStone(UnkGadgetOwner_800C9CD0 *owner, StonePole *pole, u32 index);
+    FallingStone(SetAdapter *owner, StonePole *pole, u32 index);
     virtual ~FallingStone();
     /* Called for each stone when the pole starts to fall (name inferred). */
     virtual void OnFallStart() {}
@@ -59,8 +59,8 @@ class FallingStone {
     virtual void UpdateAttachments() = 0;
 
     /* Creates a hard stone when kind is 1 and a soft one otherwise (name inferred). */
-    static boost::shared_ptr<FallingStone> Create(UnkGadgetOwner_800C9CD0 *owner, StonePole *pole,
-                                                  u32 index, int kind);
+    static boost::shared_ptr<FallingStone> Create(SetAdapter *owner, StonePole *pole, u32 index,
+                                                  int kind);
 
     /* Places the model at the character info's position, rotated about z, x and y in that order
      * (name inferred). */
@@ -76,7 +76,7 @@ class FallingStone {
 
     /* 0x04 */ u32 m_index; /* 0 to 4, the index of the stone's STEP parameter */
     /* 0x08 */ StonePole *m_pole;
-    /* 0x0C */ UnkGadgetOwner_800C9CD0 *m_owner;
+    /* 0x0C */ SetAdapter *m_owner;
     /* 0x10 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x18 */ boost::shared_ptr<GadgetModelInfo> m_model;
     /* 0x20 */ boost::weak_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> m_attack;
@@ -90,7 +90,7 @@ CHECK_SIZEOF(FallingStone, 0x2C);
  * inferred). */
 class FallingStoneSoft : public FallingStone {
   public:
-    FallingStoneSoft(UnkGadgetOwner_800C9CD0 *owner, StonePole *pole, u32 index);
+    FallingStoneSoft(SetAdapter *owner, StonePole *pole, u32 index);
     virtual ~FallingStoneSoft();
     virtual void Break();
     virtual void UpdateAttachments();
@@ -107,7 +107,7 @@ CHECK_SIZEOF(FallingStoneSoft, 0x2C);
  * inferred). */
 class FallingStoneHard : public FallingStone {
   public:
-    FallingStoneHard(UnkGadgetOwner_800C9CD0 *owner, StonePole *pole, u32 index);
+    FallingStoneHard(SetAdapter *owner, StonePole *pole, u32 index);
     virtual ~FallingStoneHard();
     /* Turns the attack object and bit 0 of the object's flags on (name inferred). */
     virtual void OnFallStart();
@@ -144,7 +144,7 @@ CHECK_SIZEOF(FallingStoneHard, 0x54);
  * empty in every class here. Method names marked "(name inferred)" are not original. */
 class StonePole {
   public:
-    StonePole(PoleHolder *holder, UnkGadgetOwner_800C9CD0 *owner);
+    StonePole(PoleHolder *holder, SetAdapter *owner);
     virtual ~StonePole();
     /* The motion node that stone index follows (name inferred). */
     virtual u32 GetStoneNode(u32 index) = 0;
@@ -185,8 +185,8 @@ class StonePole {
     void UpdateModelMatrix();
     /* Puts the motion and the collision object back to the start (name inferred). */
     void Reset();
-    void ReadOwner(UnkGadgetOwner_800C9CD0 *owner);
-    void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    void ReadOwner(SetAdapter *owner);
+    void ResetFromOwner(SetAdapter *owner);
     void Update(float dt);
     /* The stone with the given index, or null (name inferred). */
     FallingStone *FindStone(u32 index);
@@ -202,7 +202,7 @@ class StonePole {
     /* 0x28 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_target;
     /* 0x30 */ std::list<boost::shared_ptr<FallingStone> > m_stones;
     /* 0x3C */ PoleHolder *m_holder;
-    /* 0x40 */ UnkGadgetOwner_800C9CD0 *m_owner;
+    /* 0x40 */ SetAdapter *m_owner;
     /* The indices of the stones that RemoveQueuedStones removes next (name inferred). */
     /* 0x44 */ std::vector<u32> m_removalQueue;
     /* 0 standing, 1 falling, 3 fallen (values from Fall and Update). */
@@ -220,7 +220,7 @@ CHECK_SIZEOF(StonePole, 0x58);
  * velocity is zero; behaviour inferred). */
 class StonePoleFlat : public StonePole {
   public:
-    StonePoleFlat(PoleHolder *holder, UnkGadgetOwner_800C9CD0 *owner) : StonePole(holder, owner) {}
+    StonePoleFlat(PoleHolder *holder, SetAdapter *owner) : StonePole(holder, owner) {}
     virtual ~StonePoleFlat();
     virtual u32 GetStoneNode(u32 index) {
         return s_stoneNodes[index];
@@ -246,7 +246,7 @@ CHECK_SIZEOF(StonePoleFlat, 0x58);
  * roll down after the fall (behaviour inferred). */
 class StonePoleSlope : public StonePole {
   public:
-    StonePoleSlope(PoleHolder *holder, UnkGadgetOwner_800C9CD0 *owner) : StonePole(holder, owner) {
+    StonePoleSlope(PoleHolder *holder, SetAdapter *owner) : StonePole(holder, owner) {
         UnkSlot5();
     }
     virtual ~StonePoleSlope();
@@ -271,7 +271,7 @@ CHECK_SIZEOF(StonePoleSlope, 0x58);
  * after the fall (behaviour inferred). */
 class StonePoleAir : public StonePole {
   public:
-    StonePoleAir(PoleHolder *holder, UnkGadgetOwner_800C9CD0 *owner) : StonePole(holder, owner) {
+    StonePoleAir(PoleHolder *holder, SetAdapter *owner) : StonePole(holder, owner) {
         UnkSlot5();
     }
     virtual ~StonePoleAir();
@@ -294,18 +294,18 @@ CHECK_SIZEOF(StonePoleAir, 0x58);
  * "(name inferred)" are not original. */
 class PoleHolder : public Gadget {
   public:
-    PoleHolder(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    PoleHolder(Task *parent, SetAdapter *owner);
     virtual ~PoleHolder();
     virtual void UpdateBody(float dt);
-    virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Creates the gadget under task root 11 and its pole (name inferred). */
-    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+    static void Create(SetAdapter *owner);
 
     /* Builds the pole of the class the type parameter selects (name inferred). */
-    void CreatePole(UnkGadgetOwner_800C9CD0 *owner);
+    void CreatePole(SetAdapter *owner);
     /* Reads the parameters from the owner (name inferred). */
-    void ReadParams(UnkGadgetOwner_800C9CD0 *owner);
+    void ReadParams(SetAdapter *owner);
     /* The parameters (name inferred; so are the pointer return and the definition in the class).
      * Matching workaround: an inferred inline accessor of the same form as ChaoHolder's (see
      * ChaoHolder.cpp), used wherever the pole and its stones read the parameters. Through it,

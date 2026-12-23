@@ -20,8 +20,7 @@ static const UnkHintEntry_802F2F5C *s_entries;
 
 namespace HintController {
 
-HintController::HintController(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
-    : Gadget(parent, owner) {
+HintController::HintController(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
     m_charInfo = fn_8015CB88(0, 4, s_name);
     ReadOwner(owner);
@@ -77,9 +76,9 @@ void HintController::UpdateBody(float dt) {
 
 void HintController::fn_800CBC1C(float dt) {}
 
-void HintController::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {}
+void HintController::ResetFromOwner(SetAdapter *owner) {}
 
-void HintController::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void HintController::ReadOwner(SetAdapter *owner) {
     fn_800C9F14(owner, &m_charInfo->m_position);
     fn_800C9ED4(owner, &m_charInfo->m_rotation);
     m_state = 0;
@@ -129,7 +128,7 @@ extern "C" void fn_802F2DEC(void) {
     s_entries = 0;
 }
 
-void HintController::HintController::Create(UnkGadgetOwner_800C9CD0 *owner) {
+void HintController::HintController::Create(SetAdapter *owner) {
     Task *parent = TaskManager::Instance()->GetTaskRoot(11);
 
     new HintController(parent, owner);

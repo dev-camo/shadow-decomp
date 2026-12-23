@@ -12,7 +12,7 @@
 
 class CharInfo;
 class Task;
-class UnkGadgetOwner_800C9CD0;
+class SetAdapter;
 
 /* GunBeetleBase's placement parameters (placeholder type name): the shared flyer layout followed by
  * the BodyType, WeaponType, SparkDischarge and SparkWait entries of its parameter table. */
@@ -109,8 +109,8 @@ class GunBeetleBase : public FlyerCommonBase {
     virtual int fn_8017FA78();
     virtual int fn_8019B4D0() const;
     virtual int fn_80180C58() const;
-    virtual void fn_8019B35C(UnkGadgetOwner_800C9CD0 *owner);
-    virtual void fn_8019B360(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void fn_8019B35C(SetAdapter *owner);
+    virtual void fn_8019B360(SetAdapter *owner);
     virtual void fn_801919C0();
     virtual void fn_8019B3A0();
     virtual void fn_8019B3A8(float dt);
@@ -136,10 +136,10 @@ CHECK_SIZEOF(GunBeetleBase, 0x3A8);
 /* Original RTTI name: the GUN_BEETLE gadget. */
 class GunBeetle : public EnemyTemplate<GunBeetleBase, GunBeetleAI> {
   public:
-    GunBeetle(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    GunBeetle(Task *parent, SetAdapter *owner);
     virtual ~GunBeetle();
     /* Allocates the enemy under task root 14 (name inferred). */
-    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+    static void Create(SetAdapter *owner);
     static const char *s_name;
 };
 CHECK_SIZEOF(GunBeetle, 0x470);

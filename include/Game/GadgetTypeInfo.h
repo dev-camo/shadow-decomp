@@ -4,7 +4,7 @@
 #include <dolphin/types.h>
 #include "layout_check.h"
 
-class UnkGadgetOwner_800C9CD0;
+class SetAdapter;
 class UnkParamCursor_800CBC20;
 
 /* One entry of a gadget type's parameter table (name inferred), ended by an entry whose type is 0.
@@ -36,7 +36,7 @@ struct GadgetTypeInfo {
     /* 0x00 */ const char *name; /* registered type name, e.g. "ELEC_EXIT" */
     /* 0x04 */ void (*hookA)(void);
     /* 0x08 */ void (*hookB)(void);
-    /* 0x0C */ void (*create)(UnkGadgetOwner_800C9CD0 *owner);
+    /* 0x0C */ void (*create)(SetAdapter *owner);
     /* Null, or an empty function in the descriptors of the BLACK_BULL, HEAVY_DOG, BLACK_DOOM,
      * EGG_MECA and DEVIL_DOOM bosses. The signature is inferred: the targets are empty and no
      * caller has been identified, so the parameters and the result are unknown. */

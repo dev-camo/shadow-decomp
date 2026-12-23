@@ -33,7 +33,7 @@ using SonicteamUSA::System::CharaColli::CharaColliBase;
 
 const char *ElecBar::s_name = "ElecBar";
 
-ElecBar::ElecBar(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(parent, owner) {
+ElecBar::ElecBar(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
     ReadOwner(owner);
     m_barCount = m_params.numberOfBars;
@@ -52,7 +52,7 @@ void ElecBar::UpdateBody(float dt) {
     }
 }
 
-void ElecBar::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void ElecBar::ResetFromOwner(SetAdapter *owner) {
     ReadOwner(owner);
 
     std::set<ElecBarSub *>::iterator it;
@@ -120,7 +120,7 @@ extern "C" void fn_80152434(void) {
 
 extern "C" void fn_80152430(void) {}
 
-void ElecBar::Create(UnkGadgetOwner_800C9CD0 *owner) {
+void ElecBar::Create(SetAdapter *owner) {
     new ElecBar(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 

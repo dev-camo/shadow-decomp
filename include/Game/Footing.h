@@ -14,7 +14,7 @@
  * of the non-virtual methods are inferred. */
 class Footing : public Gadget {
   public:
-    Footing(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    Footing(Task *parent, SetAdapter *owner);
     virtual ~Footing();
     /* Advances the model by dt when there is one. */
     virtual void UpdateBody(float dt);
@@ -25,15 +25,15 @@ class Footing : public Gadget {
      * info to it (the results are ignored), and writes the clamped value back to the owner
      * (fn_800C9D68: only when the owner's parameter block is 4 bytes); with a model it then
      * calls the model's fn_8016108C. */
-    virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Creates the gadget under task root 11 (name inferred). */
-    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+    static void Create(SetAdapter *owner);
 
     /* Copies the owner's position and its rotation (converted to radians) into the character
      * info, and the parameter "model" into m_modelParam only when the owner's parameter block is
      * 4 bytes (fn_800C9DBC; otherwise m_modelParam keeps its value) (name inferred). */
-    void ReadOwner(UnkGadgetOwner_800C9CD0 *owner);
+    void ReadOwner(SetAdapter *owner);
     /* Places the model at the character info, turned about the y axis by the character info's
      * rotation (name inferred). */
     void UpdateModelMatrix();

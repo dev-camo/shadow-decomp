@@ -18,7 +18,7 @@
 #include "Game/UnkActor_800740E4.h"
 #include "Game/UnkBitFlags_80014E04.h"
 #include "Game/UnkEffectParams_8015F0B8.h"
-#include "Game/UnkGadgetOwner_800C9CD0.h"
+#include "Game/SetAdapter.h"
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/UnkManager_80009548.h"
 #include "Game/UnkManager_800CB69C.h"
@@ -49,17 +49,17 @@ CHECK_SIZEOF(PowerDeviceNakedParams, 0x4);
 
 class PowerDeviceNaked : public Gadget {
   public:
-    PowerDeviceNaked(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    PowerDeviceNaked(Task *parent, SetAdapter *owner);
     virtual ~PowerDeviceNaked();
     virtual void UpdateBody(float dt);
-    virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Creates the gadget under task root 11 (name inferred). */
-    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+    static void Create(SetAdapter *owner);
 
     /* Reads the position, the rotation, the parameters and the tag from the owner (name
      * inferred). */
-    void ReadOwner(UnkGadgetOwner_800C9CD0 *owner);
+    void ReadOwner(SetAdapter *owner);
     /* When both models exist, places them at the character info, m_object above it and, while
      * there is one, m_object2 above it (name inferred). */
     void UpdateModelMatrix();
@@ -155,11 +155,11 @@ extern "C" void fn_800D49B8(void) {
 
 extern "C" void fn_800D49B4(void) {}
 
-void PowerDeviceNaked::Create(UnkGadgetOwner_800C9CD0 *owner) {
+void PowerDeviceNaked::Create(SetAdapter *owner) {
     new PowerDeviceNaked(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 
-PowerDeviceNaked::PowerDeviceNaked(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
+PowerDeviceNaked::PowerDeviceNaked(Task *parent, SetAdapter *owner)
     : Gadget(parent, owner), m_flashTimer(0.0f), m_state(0), m_flags(0) {
     m_name = s_name;
     m_charInfo = fn_8015CD90(0x32, 4);
@@ -265,7 +265,7 @@ void PowerDeviceNaked::UpdateBody(float dt) {
     }
 }
 
-void PowerDeviceNaked::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void PowerDeviceNaked::ResetFromOwner(SetAdapter *owner) {
     PowerDeviceNakedParams previous = m_params;
 
     ReadOwner(owner);
@@ -339,7 +339,7 @@ void PowerDeviceNaked::EnterState(int state) {
     }
 }
 
-void PowerDeviceNaked::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void PowerDeviceNaked::ReadOwner(SetAdapter *owner) {
     fn_800C9F14(owner, &m_charInfo->m_position);
     fn_800C9ED4(owner, &m_charInfo->m_rotation);
     fn_800C9DBC(owner, &m_params, sizeof(m_params));

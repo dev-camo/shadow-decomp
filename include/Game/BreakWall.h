@@ -27,17 +27,17 @@ namespace BreakWall {
  * and member names are inferred. */
 class BreakWall : public Gadget {
   public:
-    BreakWall(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    BreakWall(Task *parent, SetAdapter *owner);
     virtual ~BreakWall();
     virtual void UpdateBody(float dt);
-    virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Creates the gadget under task root 11 (name inferred). */
-    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+    static void Create(SetAdapter *owner);
 
     /* Copies the owner's position, rotation and model parameter into the gadget, returns to
      * state 0 and restores the full health (name inferred). */
-    void ReadOwner(UnkGadgetOwner_800C9CD0 *owner);
+    void ReadOwner(SetAdapter *owner);
     /* Places the model at the character info, turned about the y axis by the character info's
      * rotation (name inferred). */
     void UpdateModelMatrix();

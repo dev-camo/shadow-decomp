@@ -16,7 +16,7 @@
 #include "Game/GadgetTypeInfo.h"
 #include "Game/PadStatusChecker.h"
 #include "Game/PlayerCommands.h"
-#include "Game/UnkGadgetOwner_800C9CD0.h"
+#include "Game/SetAdapter.h"
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/UnkManager_80044254.h"
 #include "Game/UnkManager_80074470.h"
@@ -91,8 +91,7 @@ static void FindPartner(boost::shared_ptr<CharInfo> user, UnkPartnerSearch_8012A
 
         fn_800C9E50(search->m_owner, &comId);
 
-        for (UnkGadgetOwner_800C9CD0 *owner =
-                 fn_800CB560(UnkOwnerManager_800C9B84::Instance(), comId);
+        for (SetAdapter *owner = fn_800CB560(UnkOwnerManager_800C9B84::Instance(), comId);
              owner != 0; owner = owner->m_next) {
             if (owner != search->m_owner && fn_800C9D24(owner) == 0x1F) {
                 fn_800C9F14(owner, &search->m_position);
@@ -106,7 +105,7 @@ static void FindPartner(boost::shared_ptr<CharInfo> user, UnkPartnerSearch_8012A
 
 const char *SetWarpHole::s_name = "SetWarpHole";
 
-SetWarpHole::SetWarpHole(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(parent, owner) {
+SetWarpHole::SetWarpHole(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
     m_charInfo = fn_8015CB88(0x1B, 4, "SetWarpHole");
     fn_8015CF7C(m_charInfo.get());
@@ -160,12 +159,12 @@ void SetWarpHole::UpdateBody(float dt) {
     }
 }
 
-void SetWarpHole::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void SetWarpHole::ResetFromOwner(SetAdapter *owner) {
     ReadOwner(owner);
     UpdateEffect();
 }
 
-void SetWarpHole::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void SetWarpHole::ReadOwner(SetAdapter *owner) {
     fn_800C9F14(owner, &m_charInfo->m_position);
     fn_800C9ED4(owner, &m_charInfo->m_rotation);
     fn_800C9E50(owner, &m_comId);
@@ -365,7 +364,7 @@ extern "C" void fn_801294AC(void) {
     WarpHole::UnkWarpTable_80129504::Instance()->fn_80129E10();
 }
 
-void WarpHole::SetWarpHole::Create(UnkGadgetOwner_800C9CD0 *owner) {
+void WarpHole::SetWarpHole::Create(SetAdapter *owner) {
     new SetWarpHole(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 

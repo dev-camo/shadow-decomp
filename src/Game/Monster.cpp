@@ -50,7 +50,7 @@ void MonsterCharInfo::fn_80139F98(int kind, MonsterControl *control) {
     control->DisableCollision();
 }
 
-Monster::Monster(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
+Monster::Monster(Task *parent, SetAdapter *owner)
     : Gadget(parent, owner), m_state(0), m_leadDistance(s_leadDistance), m_started(0) {
     m_name = s_name;
 
@@ -109,7 +109,7 @@ extern "C" void fn_801392A0(void) {
 
 extern "C" void fn_8013929C(void) {}
 
-void Monster::Create(UnkGadgetOwner_800C9CD0 *owner) {
+void Monster::Create(SetAdapter *owner) {
     new Monster(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 
@@ -252,7 +252,7 @@ void Monster::UpdateBody(float dt) {
     m_target->fn_8016761C(dt);
 }
 
-void Monster::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void Monster::ResetFromOwner(SetAdapter *owner) {
     m_model->fn_80162EF4();
     m_probe->UnkSlot26();
     ReadOwner(owner);
@@ -287,7 +287,7 @@ bool Monster::IsFinished() {
     return false;
 }
 
-void Monster::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void Monster::ReadOwner(SetAdapter *owner) {
     fn_800C9DBC(owner, &m_params, sizeof(m_params));
     m_params.minSpeed = MetersToUnits(m_params.minSpeed);
     m_params.maxSpeed = MetersToUnits(m_params.maxSpeed);

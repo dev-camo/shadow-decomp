@@ -30,18 +30,18 @@ namespace SecurityLaser {
  * non-virtual methods are inferred from the code. */
 class SetSecurityLaser : public Gadget {
   public:
-    SetSecurityLaser(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    SetSecurityLaser(Task *parent, SetAdapter *owner);
     virtual ~SetSecurityLaser();
     virtual void UpdateBody(float dt);
-    virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Creates the gadget under task root 11 (name inferred). */
-    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+    static void Create(SetAdapter *owner);
 
     /* Reads the position, rotation and parameters from the owner, restarts the movement and the
      * swing from the read position, forgets the beam's frame and sets the flags for the type (name
      * inferred). */
-    void ReadOwner(UnkGadgetOwner_800C9CD0 *owner);
+    void ReadOwner(SetAdapter *owner);
     /* Places the base at the character info and updates the beam; once the beam's frame is known,
      * places the beam model, scaled to the beam's length, and the end model, and plays the loop
      * sound at the beam's end while flag bit 1 is set. Until then it looks the frame up (name

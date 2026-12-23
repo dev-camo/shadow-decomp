@@ -16,7 +16,7 @@
 class Target;
 class Task;
 class ThrowBomb;
-class UnkGadgetOwner_800C9CD0;
+class SetAdapter;
 
 namespace SonicteamUSA {
 namespace System {
@@ -198,8 +198,8 @@ class EggPierrot : public EnemyWalkerCommon {
     virtual int fn_8017FA78();                                                              // 0x278
     virtual int fn_8019B4D0() const;                                                        // 0x27C
     virtual int fn_80180C58() const;                                                        // 0x280
-    virtual void fn_8019B35C(UnkGadgetOwner_800C9CD0 *owner);                               // 0x284
-    virtual void fn_8019B360(UnkGadgetOwner_800C9CD0 *owner);                               // 0x288
+    virtual void fn_8019B35C(SetAdapter *owner);                                            // 0x284
+    virtual void fn_8019B360(SetAdapter *owner);                                            // 0x288
 
     // True while the ball exists and its field_0x28 is at most 2 (behaviour from its body).
     bool fn_80289CA4() const;
@@ -223,10 +223,10 @@ CHECK_SIZEOF(EggPierrot, 0x2E4);
 /* EggPierrot::EggPierrotTask (class name from RTTI): the EGG_PIERROT gadget. */
 class EggPierrotTask : public EnemyTemplate<EggPierrot, EggPierrotAI> {
   public:
-    EggPierrotTask(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    EggPierrotTask(Task *parent, SetAdapter *owner);
     virtual ~EggPierrotTask();
     /* Allocates the enemy under task root 14 (name inferred). */
-    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+    static void Create(SetAdapter *owner);
     static const char *s_name;
 };
 CHECK_SIZEOF(EggPierrotTask, 0x390);

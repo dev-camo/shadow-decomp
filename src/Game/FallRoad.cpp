@@ -19,7 +19,7 @@
 
 const char *FallRoad::s_name = "FallRoad";
 
-FallRoad::FallRoad(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(parent, owner) {
+FallRoad::FallRoad(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
     fn_800C9DBC(owner, &m_height, sizeof(m_height));
     m_charInfo = fn_8015CB88(0x95, 4, "FallRoad");
@@ -122,7 +122,7 @@ void FallRoad::UpdateBody(float dt) {
     UpdateModelMatrix();
 }
 
-void FallRoad::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void FallRoad::ResetFromOwner(SetAdapter *owner) {
     ReadOwner(owner);
     m_probe->SetPosition(m_charInfo->m_position);
     m_probe->SetRotation(UnkRotation3(0.0f, m_charInfo->m_rotation.y, 0.0f));
@@ -139,7 +139,7 @@ void FallRoad::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
     }
 }
 
-void FallRoad::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void FallRoad::ReadOwner(SetAdapter *owner) {
     fn_800C9F14(owner, &m_charInfo->m_position);
     fn_800C9ED4(owner, &m_charInfo->m_rotation);
     m_charInfo->m_rotation.x = m_charInfo->m_rotation.z = 0.0f;
@@ -164,7 +164,7 @@ extern "C" void fn_80329730(void) {
 
 extern "C" void fn_8032972C(void) {}
 
-void FallRoad::Create(UnkGadgetOwner_800C9CD0 *owner) {
+void FallRoad::Create(SetAdapter *owner) {
     new FallRoad(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 

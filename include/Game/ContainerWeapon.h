@@ -15,7 +15,7 @@
 #include "layout_check.h"
 
 class Target;
-class UnkGadgetOwner_800C9CD0;
+class SetAdapter;
 
 namespace Container {
 
@@ -109,7 +109,7 @@ class ContainerWeapon : public GadgetPickup::PickupBase {
     /* As ContainerNormal::Initialize, with "ContainerWeapon" as m_charInfo's name, except that it
      * does not call fn_800C9DBC, so it loads the model of m_params.kind as it stands (0 when
      * Create calls it, right after the constructor). It does not use owner. */
-    virtual void Initialize(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void Initialize(SetAdapter *owner);
     /* As ContainerNormal::Update, except STATE_BROKEN: it calls SpawnDebris, passes
      * SELECT_WEAPON, m_params.weapon and m_charInfo's position and rotation to fn_8033E828 and the
      * breaker, when its weak pointer locks, to fn_8020642C with EVENT_ID, then sets FLAG_DONE. It
@@ -118,14 +118,14 @@ class ContainerWeapon : public GadgetPickup::PickupBase {
     /* As ContainerNormal::ResetFromOwner, with m_params (copied by fn_800C9DBC only when the
      * owner's parameter block is 8 bytes) in place of ContainerNormal's parameters: the model is
      * reloaded when m_params.kind changes. */
-    virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void ResetFromOwner(SetAdapter *owner);
     /* True when bit 0 of flags and FLAG_PICKED are set, or bit 1 of flags and FLAG_DONE. */
     virtual bool TestFlags(const UnkBitFlags_80014E04 &flags);
 
     /* The descriptor's factory: builds a ContainerWeapon in a shared pointer, calls its Initialize
      * and ResetFromOwner with owner and creates a GadgetPickup::SetPickupBaseTask for it under
      * task root 11 (only when the allocation succeeds; the result is not kept). */
-    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+    static void Create(SetAdapter *owner);
 
     /* Releases m_behavior and calls the model's fn_80161880 and fn_80162804, without testing the
      * model pointer. */

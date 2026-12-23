@@ -130,7 +130,7 @@ namespace Spring {
 
 const char *Spring::s_name = "Spring";
 
-Spring::Spring(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(parent, owner) {
+Spring::Spring(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
     fn_800C9DBC(owner, &m_params, sizeof(m_params));
 
@@ -171,7 +171,7 @@ void Spring::UpdateBody(float dt) {
     UpdateModelMatrix();
 }
 
-void Spring::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void Spring::ResetFromOwner(SetAdapter *owner) {
     ReadOwner(owner);
     UpdateModelMatrix();
 
@@ -195,7 +195,7 @@ void Spring::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
     }
 }
 
-void Spring::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void Spring::ReadOwner(SetAdapter *owner) {
     fn_800C9F14(owner, &m_charInfo->m_position);
     fn_800C9ED4(owner, &m_charInfo->m_rotation);
     fn_800C9DBC(owner, &m_params, sizeof(m_params));
@@ -265,7 +265,7 @@ extern "C" void fn_801201C4(void) {
 
 extern "C" void fn_801201C0(void) {}
 
-void Spring::Spring::Create(UnkGadgetOwner_800C9CD0 *owner) {
+void Spring::Spring::Create(SetAdapter *owner) {
     new Spring(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 

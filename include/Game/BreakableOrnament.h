@@ -40,10 +40,10 @@ namespace ArtWork {
  * Method and member names and the parameters' pointer and reference spellings are inferred. */
 class BreakableOrnament : public Gadget {
   public:
-    BreakableOrnament(Task *parent, UnkGadgetOwner_800C9CD0 *owner, const char *fileName);
+    BreakableOrnament(Task *parent, SetAdapter *owner, const char *fileName);
     virtual ~BreakableOrnament();
     virtual void UpdateBody(float dt);
-    virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void ResetFromOwner(SetAdapter *owner);
     /* Finished (Task flag 0x01 set, true returned) when fn_8015A858 reports it. Otherwise, while
      * m_stateFlags bit 3 is clear, it asks fn_8015A818; when that reports, it sets bit 3, calls
      * the model's fn_8015FC94 with -1 when the model pointer is non-null and returns false. Once
@@ -55,7 +55,7 @@ class BreakableOrnament : public Gadget {
      * parameter only when the owner's parameter size is 4 (fn_800C9DBC; otherwise m_modelIndex
      * keeps its value); returns to state 0, sets m_stateFlags bits 1 and 2 from the owner (see
      * m_stateFlags) and clears bit 3 (name inferred). */
-    void ReadOwner(UnkGadgetOwner_800C9CD0 *owner);
+    void ReadOwner(SetAdapter *owner);
     /* When the model pointer is non-null, places the model at the character info, turned by the
      * character info's rotation about the y, x and z axes in that order (name inferred). */
     void UpdateModelMatrix();

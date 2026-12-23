@@ -36,16 +36,16 @@ CHECK_SIZEOF(DefenseShieldSetState, 0x8);
  * and member names marked "(name inferred)" are not original. */
 class DefenseShield : public Gadget {
   public:
-    DefenseShield(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    DefenseShield(Task *parent, SetAdapter *owner);
     virtual ~DefenseShield();
     virtual void UpdateBody(float dt);
-    virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Creates the gadget under task root 11 (name inferred). */
-    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+    static void Create(SetAdapter *owner);
 
     /* Reads the position, the rotation and the com id from the owner (name inferred). */
-    void ReadOwner(UnkGadgetOwner_800C9CD0 *owner);
+    void ReadOwner(SetAdapter *owner);
     /* Places the model and the object at 0x40 at the character info (name inferred). */
     void UpdateModelMatrix();
     /* For previousState 1 to 3, releases the target and calls the model's fn_80162804 and

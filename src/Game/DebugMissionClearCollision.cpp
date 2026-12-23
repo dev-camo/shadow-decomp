@@ -60,7 +60,7 @@ static UnkDebugColor_802E0E84 *s_lineColors[] = {&s_lineColorDK, &s_lineColorNM,
 /* Radians per unit of dt. */
 static float s_turnSpeed = DegreesToRadians(90.0f);
 
-DebugMissionClearCollision::DebugMissionClearCollision(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
+DebugMissionClearCollision::DebugMissionClearCollision(Task *parent, SetAdapter *owner)
     : Gadget(parent, owner) {
     m_name = s_name;
     m_charInfo = fn_8015CD90(0x84, 4);
@@ -73,7 +73,7 @@ extern "C" void fn_802C8820(void) {}
 
 extern "C" void fn_802C881C(void) {}
 
-void DebugMissionClearCollision::Create(UnkGadgetOwner_800C9CD0 *owner) {
+void DebugMissionClearCollision::Create(SetAdapter *owner) {
     new DebugMissionClearCollision(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 
@@ -129,12 +129,12 @@ void DebugMissionClearCollision::UpdateBody(float dt) {
     DrawDebugMarker();
 }
 
-void DebugMissionClearCollision::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void DebugMissionClearCollision::ResetFromOwner(SetAdapter *owner) {
     CopyFromOwner(owner);
     DrawDebugMarker();
 }
 
-void DebugMissionClearCollision::CopyFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void DebugMissionClearCollision::CopyFromOwner(SetAdapter *owner) {
     fn_800C9F14(owner, &m_charInfo->m_position);
     fn_800C9ED4(owner, &m_charInfo->m_rotation);
     fn_800C9DBC(owner, &m_params, sizeof(m_params));

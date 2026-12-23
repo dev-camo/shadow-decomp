@@ -62,7 +62,7 @@ static void fn_80265CBC(boost::shared_ptr<CharInfo> hit, void *arg) {
     }
 }
 
-ElecCoreWall::ElecCoreWall(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(parent, owner) {
+ElecCoreWall::ElecCoreWall(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
     m_charInfo = fn_8015CB88(0x58, 4, "ElecCoreWall");
 
@@ -126,7 +126,7 @@ void ElecCoreWall::UpdateBody(float dt) {
     fn_8015BE9C(m_handle.get(), dt);
 }
 
-void ElecCoreWall::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void ElecCoreWall::ResetFromOwner(SetAdapter *owner) {
     CopyFromOwner(owner);
     if (m_handle.get() != 0) {
         m_handle->m_probe->SetPosition(m_charInfo->m_position);
@@ -135,7 +135,7 @@ void ElecCoreWall::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
     }
 }
 
-void ElecCoreWall::CopyFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void ElecCoreWall::CopyFromOwner(SetAdapter *owner) {
     fn_800C9F14(owner, &m_charInfo->m_position);
     fn_800C9ED4(owner, &m_charInfo->m_rotation);
 }
@@ -272,7 +272,7 @@ extern "C" void fn_802647B8(void) {
 
 extern "C" void fn_802647B4(void) {}
 
-void ElecCoreWall::Create(UnkGadgetOwner_800C9CD0 *owner) {
+void ElecCoreWall::Create(SetAdapter *owner) {
     new ElecCoreWall(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 

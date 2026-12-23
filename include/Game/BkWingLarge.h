@@ -8,7 +8,7 @@
 #include "layout_check.h"
 
 class Task;
-class UnkGadgetOwner_800C9CD0;
+class SetAdapter;
 
 /* BkWingLargeBase's placement parameters (placeholder type name): the shared flyer layout and one
  * more word. BkWingLargeBase copies 0x3C bytes of placement data into it and passes it to
@@ -57,8 +57,8 @@ class BkWingLargeBase : public FlyerCommonBase {
     virtual int fn_8017FA78();
     virtual int fn_8019B4D0() const;
     virtual int fn_80180C58() const;
-    virtual void fn_8019B35C(UnkGadgetOwner_800C9CD0 *owner);
-    virtual void fn_8019B360(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void fn_8019B35C(SetAdapter *owner);
+    virtual void fn_8019B360(SetAdapter *owner);
     virtual bool fn_8019B40C(UnkEnemyDispEvent_8019B40C *event);
     virtual float fn_8019B4E0() const;
 
@@ -70,10 +70,10 @@ CHECK_SIZEOF(BkWingLargeBase, 0x36C);
 
 class BkWingLarge : public EnemyTemplate<BkWingLargeBase, BkWingLargeAI> {
   public:
-    BkWingLarge(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    BkWingLarge(Task *parent, SetAdapter *owner);
     virtual ~BkWingLarge();
     /* Allocates the enemy under task root 14 (name inferred). */
-    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+    static void Create(SetAdapter *owner);
     static const char *s_name;
 };
 CHECK_SIZEOF(BkWingLarge, 0x430);

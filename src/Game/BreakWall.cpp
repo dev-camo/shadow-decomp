@@ -48,8 +48,7 @@ static UnkModelPart_8015FA78 *CrackedPartCallback(UnkModelPart_8015FA78 *part, v
     return part;
 }
 
-BreakWall::BreakWall(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
-    : Gadget(parent, owner), m_modelIndex(0) {
+BreakWall::BreakWall(Task *parent, SetAdapter *owner) : Gadget(parent, owner), m_modelIndex(0) {
     m_name = s_name;
     fn_800C9DBC(owner, &m_modelIndex, sizeof(m_modelIndex));
 
@@ -126,7 +125,7 @@ void BreakWall::UpdateBody(float dt) {
     }
 }
 
-void BreakWall::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void BreakWall::ResetFromOwner(SetAdapter *owner) {
     ReadOwner(owner);
     if (m_model.get() == 0) {
         return;
@@ -161,7 +160,7 @@ void BreakWall::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
     m_model->fn_8016108C();
 }
 
-void BreakWall::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void BreakWall::ReadOwner(SetAdapter *owner) {
     fn_800C9F14(owner, &m_charInfo->m_position);
     fn_800C9ED4(owner, &m_charInfo->m_rotation);
     fn_800C9DBC(owner, &m_modelIndex, sizeof(m_modelIndex));
@@ -323,7 +322,7 @@ extern "C" void fn_801402D4(void) {
 
 extern "C" void fn_801402D0(void) {}
 
-void BreakWall::BreakWall::Create(UnkGadgetOwner_800C9CD0 *owner) {
+void BreakWall::BreakWall::Create(SetAdapter *owner) {
     Task *parent = TaskManager::Instance()->GetTaskRoot(11);
 
     new BreakWall(parent, owner);

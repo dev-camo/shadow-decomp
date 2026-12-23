@@ -69,15 +69,15 @@ CHECK_SIZEOF(ThreatObjParams, 0x8);
  * the holder's radius, and is finished once an attack has broken it. */
 class ThreatObj {
   public:
-    ThreatObj(ThreatObjHolder *holder, UnkGadgetOwner_800C9CD0 *owner);
+    ThreatObj(ThreatObjHolder *holder, SetAdapter *owner);
     ~ThreatObj();
 
     /* Advances the object by dt (name inferred). */
     void Update(float dt);
     /* Re-reads the owner's position and rotation and shows the range (name inferred). */
-    void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    void ResetFromOwner(SetAdapter *owner);
     /* Copies the owner's position and rotation into the character info (name inferred). */
-    void CopyFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    void CopyFromOwner(SetAdapter *owner);
     /* Places the model at the character info's position and rotation (name inferred). */
     void UpdateModelMatrix();
     /* True when the character is closer than the holder's radius (name inferred). */
@@ -99,18 +99,18 @@ CHECK_SIZEOF(ThreatObj, 0x28);
 
 class ThreatObjHolder : public Gadget {
   public:
-    ThreatObjHolder(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    ThreatObjHolder(Task *parent, SetAdapter *owner);
     virtual ~ThreatObjHolder();
     virtual void UpdateBody(float dt);
-    virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Creates the holder under task root 11 and its first ThreatObj (name inferred). */
-    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+    static void Create(SetAdapter *owner);
 
     /* Reads the parameters from the owner (name inferred). */
-    void ReadParams(UnkGadgetOwner_800C9CD0 *owner);
+    void ReadParams(SetAdapter *owner);
     /* Replaces the ThreatObj with a new one (name inferred). */
-    void CreateThreatObj(UnkGadgetOwner_800C9CD0 *owner);
+    void CreateThreatObj(SetAdapter *owner);
     /* The parameters (name inferred; so are the pointer return and the definition in the class).
      * Matching workaround: an inferred inline accessor of the same form as ChaoHolder's (see
      * ChaoHolder.cpp), used wherever the ThreatObj reads the parameters. Through it, the holder
@@ -152,7 +152,7 @@ static const ThreatObjModelTable s_modelTables[] = {
 /* The highest model count of the two settings; the "MODEL_TYPE" parameter's limit is one less. */
 static unsigned s_maxModelCount = Max(kModelCountA, kModelCountB);
 
-ThreatObj::ThreatObj(ThreatObjHolder *holder, UnkGadgetOwner_800C9CD0 *owner) : m_holder(holder) {
+ThreatObj::ThreatObj(ThreatObjHolder *holder, SetAdapter *owner) : m_holder(holder) {
     m_state = 0;
     m_health = 2.0f;
     m_recordValue = -1;
@@ -246,14 +246,14 @@ void ThreatObj::Update(float dt) {
     m_model->fn_80162FB0(dt);
 }
 
-void ThreatObj::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void ThreatObj::ResetFromOwner(SetAdapter *owner) {
     CopyFromOwner(owner);
     UpdateModelMatrix();
     m_model->fn_80162EF4();
     fn_802E0E84(&m_charInfo->m_position, lbl_805F06D8, m_holder->GetParams()->radius);
 }
 
-void ThreatObj::CopyFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void ThreatObj::CopyFromOwner(SetAdapter *owner) {
     fn_800C9F14(owner, &m_charInfo->m_position);
     fn_800C9ED4(owner, &m_charInfo->m_rotation);
 }
@@ -333,8 +333,7 @@ void ThreatObj::fn_8013F390(SonicteamUSA::System::CharaColli::AttackCallbackPara
 const char *ThreatObjHolder::s_name = "ThreatObjHolder";
 const ThreatObjModelTable *ThreatObjHolder::s_modelTable;
 
-ThreatObjHolder::ThreatObjHolder(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
-    : Gadget(parent, owner) {
+ThreatObjHolder::ThreatObjHolder(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
     ReadParams(owner);
 }
@@ -350,7 +349,7 @@ extern "C" void fn_8013F268(void) {
     ThreatObjHolder::s_modelTable = 0;
 }
 
-void ThreatObjHolder::Create(UnkGadgetOwner_800C9CD0 *owner) {
+void ThreatObjHolder::Create(SetAdapter *owner) {
     ThreatObjHolder *holder = new ThreatObjHolder(TaskManager::Instance()->GetTaskRoot(11), owner);
 
     holder->CreateThreatObj(owner);
@@ -368,7 +367,7 @@ void ThreatObjHolder::UpdateBody(float dt) {
     }
 }
 
-void ThreatObjHolder::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void ThreatObjHolder::ResetFromOwner(SetAdapter *owner) {
     ThreatObjParams previous = m_params;
 
     ReadParams(owner);
@@ -380,7 +379,7 @@ void ThreatObjHolder::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
     m_threatObj->ResetFromOwner(owner);
 }
 
-void ThreatObjHolder::ReadParams(UnkGadgetOwner_800C9CD0 *owner) {
+void ThreatObjHolder::ReadParams(SetAdapter *owner) {
     fn_800C9DBC(owner, &m_params, sizeof(m_params));
 
     if (s_modelTable != 0 && m_params.modelType >= s_modelTable->count) {
@@ -391,7 +390,7 @@ void ThreatObjHolder::ReadParams(UnkGadgetOwner_800C9CD0 *owner) {
     m_params.radius = MetersToUnits(m_params.radius);
 }
 
-void ThreatObjHolder::CreateThreatObj(UnkGadgetOwner_800C9CD0 *owner) {
+void ThreatObjHolder::CreateThreatObj(SetAdapter *owner) {
     m_threatObj = boost::shared_ptr<ThreatObj>(new ThreatObj(this, owner));
 }
 

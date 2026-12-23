@@ -62,10 +62,10 @@ extern "C" void fn_802838A4(void) {
     lbl_805F0240.reset();
 }
 
-BlackDoom::BlackDoom(Task *parent, UnkGadgetOwner_800C9CD0 *owner, bool flag)
+BlackDoom::BlackDoom(Task *parent, SetAdapter *owner, bool flag)
     : BossRootTask(parent, owner, flag, &m_varParam) {}
 
-void BlackDoom::Create(UnkGadgetOwner_800C9CD0 *owner) {
+void BlackDoom::Create(SetAdapter *owner) {
     new BlackDoom(TaskManager::Instance()->GetTaskRoot(14), owner, false);
 }
 

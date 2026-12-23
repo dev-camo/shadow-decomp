@@ -163,7 +163,7 @@ void EnergyCore::OnCollision(ColliDetectArgs &args) {
     }
 }
 
-SetEnergyCoreTask::SetEnergyCoreTask(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
+SetEnergyCoreTask::SetEnergyCoreTask(Task *parent, SetAdapter *owner)
     : Gadget(parent, owner), m_core(new EnergyCore), m_type(0) {
     m_name = s_name;
     CopyFromOwner(owner);
@@ -190,7 +190,7 @@ void SetEnergyCoreTask::UpdateBody(float dt) {
     }
 }
 
-void SetEnergyCoreTask::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void SetEnergyCoreTask::ResetFromOwner(SetAdapter *owner) {
     s32 type = m_type;
 
     CopyFromOwner(owner);
@@ -245,7 +245,7 @@ extern "C" void fn_801011AC(void) {}
 
 extern "C" void fn_801011A8(void) {}
 
-void EnergyCore::SetEnergyCoreTask::Create(UnkGadgetOwner_800C9CD0 *owner) {
+void EnergyCore::SetEnergyCoreTask::Create(SetAdapter *owner) {
     Task *parent = TaskManager::Instance()->GetTaskRoot(11);
 
     new SetEnergyCoreTask(parent, owner);

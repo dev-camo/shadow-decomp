@@ -35,7 +35,7 @@ CHECK_SIZEOF(RollCircleParams, 0x1C);
  * (behaviour inferred). Method and member names are inferred unless they are placeholders. */
 class RollCircleObj {
   public:
-    RollCircleObj(UnkGadgetOwner_800C9CD0 *owner, RollCircle *holder, u32 index);
+    RollCircleObj(SetAdapter *owner, RollCircle *holder, u32 index);
     ~RollCircleObj();
 
     /* Moves the object to its place on the holder's circle and gives its character info the
@@ -66,7 +66,7 @@ class RollCircleObj {
     /* 0x00 */ u32 m_index; /* the object's place in the circle and in the health array */
     /* 0x04 */ RollCircle *m_holder;
     /* 0x08 */ float m_angle; /* m_index times a full turn divided by the number of objects */
-    /* 0x0C */ UnkGadgetOwner_800C9CD0 *m_owner;
+    /* 0x0C */ SetAdapter *m_owner;
     /* 0x10 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x18 */ boost::shared_ptr<GadgetModelInfo> m_model;
     /* 0x20 */ boost::shared_ptr<Target> m_target;
@@ -88,18 +88,18 @@ class RollCircle : public Gadget {
   public:
     typedef std::list<boost::shared_ptr<RollCircleObj> > ObjList;
 
-    RollCircle(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    RollCircle(Task *parent, SetAdapter *owner);
     virtual ~RollCircle();
     virtual void UpdateBody(float dt);
-    virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Creates the gadget under task root 11 (name inferred). */
-    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+    static void Create(SetAdapter *owner);
 
     /* Reads the position, the rotation and the parameters from the owner, converts the parameters,
      * reserves room for OBJ_NUM queued indices, sets the offset of the first object from the centre
      * and zeroes the object rotation (name inferred). */
-    void ReadOwner(UnkGadgetOwner_800C9CD0 *owner);
+    void ReadOwner(SetAdapter *owner);
     /* Gives the owner a new RollCircleSetState with every object's health set to the model's
      * starting value (name inferred). */
     void CreateState();

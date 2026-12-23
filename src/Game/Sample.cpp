@@ -13,7 +13,7 @@ class Sample : public Task {
     /* Registers the task with owner only when owner is not null. With a null owner m_owner is
      * left uninitialized, and Update and the destructor still read it: callers must pass an owner
      * (Create passes the one it is given, unchecked). */
-    Sample(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    Sample(Task *parent, SetAdapter *owner);
     /* Releases the task from m_owner (fn_800C9BE8) and clears it when it is not null. */
     virtual ~Sample();
     /* With an owner: copies the owner's position to m_position when fn_800C9D0C and fn_800C9D14
@@ -22,12 +22,12 @@ class Sample : public Task {
     virtual void Update(float dt);
 
     /* Creates the task under task root 11 (name inferred). */
-    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+    static void Create(SetAdapter *owner);
 
     static const char *s_name;
 
     /* 0x28 */ Vector3 m_position;
-    /* 0x34 */ UnkGadgetOwner_800C9CD0 *m_owner;
+    /* 0x34 */ SetAdapter *m_owner;
 };
 CHECK_SIZEOF(Sample, 0x38);
 
@@ -37,11 +37,11 @@ extern "C" void fn_802DF6AC(void) {}
 
 extern "C" void fn_802DF6A8(void) {}
 
-void Sample::Create(UnkGadgetOwner_800C9CD0 *owner) {
+void Sample::Create(SetAdapter *owner) {
     new Sample(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 
-Sample::Sample(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Task(parent) {
+Sample::Sample(Task *parent, SetAdapter *owner) : Task(parent) {
     m_name = s_name;
     if (owner != 0) {
         m_owner = owner;

@@ -21,8 +21,7 @@ using SonicteamUSA::System::CharaColli::CharaColliAttack;
 
 const char *SpaceGadget::s_name = "SpaceGadget";
 
-SpaceGadget::SpaceGadget(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
-    : Gadget(parent, owner), m_state(0) {
+SpaceGadget::SpaceGadget(Task *parent, SetAdapter *owner) : Gadget(parent, owner), m_state(0) {
     m_name = s_name;
     m_charInfo = fn_8015CD90(0x65, 4);
     ReadOwner(owner);
@@ -38,7 +37,7 @@ extern "C" void fn_8026B164(void) {
 
 extern "C" void fn_8026B160(void) {}
 
-void SpaceGadget::Create(UnkGadgetOwner_800C9CD0 *owner) {
+void SpaceGadget::Create(SetAdapter *owner) {
     new SpaceGadget(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 
@@ -75,7 +74,7 @@ void SpaceGadget::UpdateBody(float dt) {
     m_model->fn_80162FB0(dt);
 }
 
-void SpaceGadget::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void SpaceGadget::ResetFromOwner(SetAdapter *owner) {
     SpaceGadgetParams previous = m_params;
 
     ReadOwner(owner);
@@ -96,7 +95,7 @@ void SpaceGadget::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
     m_model->fn_8016108C();
 }
 
-void SpaceGadget::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void SpaceGadget::ReadOwner(SetAdapter *owner) {
     fn_800C9F14(owner, &m_charInfo->m_position);
     fn_800C9ED4(owner, &m_charInfo->m_rotation);
     fn_800C9DBC(owner, &m_params, sizeof(m_params));

@@ -27,7 +27,7 @@ using SonicteamUSA::System::CharaColli::CharaColliAttack;
 
 const char *GunBuilding::s_name = "GunBuilding";
 
-GunBuilding::GunBuilding(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(parent, owner) {
+GunBuilding::GunBuilding(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
     m_charInfo = fn_8015CB88(0x93, 4, "GunBuilding");
     m_model = new GadgetModelInfo(RESOURCE_STAGE_GADGET, "GUNBUILDING.BIN");
@@ -95,7 +95,7 @@ void GunBuilding::UpdateBody(float dt) {
     UpdateModelMatrix();
 }
 
-void GunBuilding::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void GunBuilding::ResetFromOwner(SetAdapter *owner) {
     ReadOwner(owner);
     UpdateModelMatrix();
 
@@ -105,7 +105,7 @@ void GunBuilding::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
     }
 }
 
-void GunBuilding::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void GunBuilding::ReadOwner(SetAdapter *owner) {
     fn_800C9F14(owner, &m_charInfo->m_position);
     fn_800C9ED4(owner, &m_charInfo->m_rotation);
     m_charInfo->m_rotation.x = m_charInfo->m_rotation.z = 0.0f;
@@ -161,7 +161,7 @@ extern "C" void fn_8032ADBC(void) {
 
 extern "C" void fn_8032ADB8(void) {}
 
-void GunBuilding::Create(UnkGadgetOwner_800C9CD0 *owner) {
+void GunBuilding::Create(SetAdapter *owner) {
     new GunBuilding(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 

@@ -111,14 +111,14 @@ void fn_800CB594(UnkOwnerManager_800C9B84 *manager, float dt) {
     }
 }
 
-UnkGadgetOwner_800C9CD0 *fn_800CB560(UnkOwnerManager_800C9B84 *manager, int id) {
+SetAdapter *fn_800CB560(UnkOwnerManager_800C9B84 *manager, int id) {
     if (manager->field_0x0 != 0) {
         return manager->field_0x0->fn_800CA2A4(id);
     }
     return 0;
 }
 
-void fn_800CB534(UnkOwnerManager_800C9B84 *manager, int id, UnkGadgetOwner_800C9CD0 *owner) {
+void fn_800CB534(UnkOwnerManager_800C9B84 *manager, int id, SetAdapter *owner) {
     if (manager->field_0x0 != 0) {
         manager->field_0x0->fn_800CA9C8(id, owner);
     }

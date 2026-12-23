@@ -93,7 +93,7 @@ static void fn_8012C544(boost::shared_ptr<CharInfo> hit, void *arg) {
 
 namespace Weight {
 
-Weight::Weight(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(parent, owner) {
+Weight::Weight(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
 
     m_charInfo = fn_8015CD90(0x27, 4);
@@ -252,7 +252,7 @@ void Weight::UpdateBody(float dt) {
     }
 }
 
-void Weight::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void Weight::ResetFromOwner(SetAdapter *owner) {
     ReadOwner(owner);
     UpdateModelMatrix();
 
@@ -269,7 +269,7 @@ void Weight::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
     }
 }
 
-void Weight::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void Weight::ReadOwner(SetAdapter *owner) {
     fn_800C9F14(owner, &m_charInfo->m_position);
     fn_800C9ED4(owner, &m_charInfo->m_rotation);
     fn_800C9DBC(owner, &m_params, sizeof(m_params));
@@ -404,7 +404,7 @@ extern "C" void fn_8012AC28(void) {
 
 extern "C" void fn_8012AC24(void) {}
 
-void Weight::Weight::Create(UnkGadgetOwner_800C9CD0 *owner) {
+void Weight::Weight::Create(SetAdapter *owner) {
     Task *parent = TaskManager::Instance()->GetTaskRoot(11);
 
     new Weight(parent, owner);

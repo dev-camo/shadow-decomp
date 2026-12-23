@@ -53,18 +53,18 @@ CHECK_SIZEOF(SetHintRingParams, 0x14);
  * inferred. */
 class SetHintRing : public Gadget {
   public:
-    SetHintRing(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    SetHintRing(Task *parent, SetAdapter *owner);
     virtual ~SetHintRing();
     virtual void UpdateBody(float dt);
-    virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Creates the gadget under task root 11 (name inferred). */
-    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+    static void Create(SetAdapter *owner);
 
     /* Copies the owner's position, rotation and com id into the gadget, and its parameters into
      * m_params only when the owner's parameter size is 0x14 (fn_800C9DBC); then sets the state and
      * the message id to 0 and the flags to bit 0 alone (name inferred). */
-    void ReadOwner(UnkGadgetOwner_800C9CD0 *owner);
+    void ReadOwner(SetAdapter *owner);
     /* When the model pointer is non-null, places the model at the character info's position,
      * turned by its y, x and z rotations; then, when the Target pointer is non-null, moves the
      * Target to that position (name inferred). */

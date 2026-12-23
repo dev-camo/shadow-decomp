@@ -57,7 +57,7 @@ static void fn_802F46E4(VacuumCommand *command, const Vector3 *position,
                         const boost::shared_ptr<GiMissionTarget> &object2,
                         const boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> &target);
 
-CityBombSmall::CityBombSmall(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
+CityBombSmall::CityBombSmall(Task *parent, SetAdapter *owner)
     : Gadget(parent, owner), m_range(0.0f), m_state(STATE_WAITING) {
     m_name = s_name;
     m_charInfo = fn_8015CD90(0x55, 4);
@@ -104,7 +104,7 @@ extern "C" void fn_802F5340(void) {
 
 extern "C" void fn_802F533C(void) {}
 
-void CityBombSmall::Create(UnkGadgetOwner_800C9CD0 *owner) {
+void CityBombSmall::Create(SetAdapter *owner) {
     new CityBombSmall(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 
@@ -196,7 +196,7 @@ void CityBombSmall::UpdateBody(float dt) {
     }
 }
 
-void CityBombSmall::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void CityBombSmall::ResetFromOwner(SetAdapter *owner) {
     ReadOwner(owner);
     UpdateModelMatrix();
     if (m_model.get() != 0) {
@@ -205,7 +205,7 @@ void CityBombSmall::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
     }
 }
 
-void CityBombSmall::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void CityBombSmall::ReadOwner(SetAdapter *owner) {
     fn_800C9F14(owner, &m_charInfo->m_position);
     fn_800C9ED4(owner, &m_charInfo->m_rotation);
     fn_800C9E50(owner, &m_comId);

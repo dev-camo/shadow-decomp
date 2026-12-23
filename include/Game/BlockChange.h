@@ -34,7 +34,7 @@ CHECK_SIZEOF(BlockChangeParams, 0x1C);
  * inferred). Method names marked "(name inferred)" and the member names are not original. */
 class BlockChange : public Task {
   public:
-    BlockChange(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    BlockChange(Task *parent, SetAdapter *owner);
     /* When there is a probe, passes it to fn_800C78B0 with the world object of WorldSingleton; then
      * releases the owner as m_owner describes. */
     virtual ~BlockChange();
@@ -47,11 +47,11 @@ class BlockChange : public Task {
     virtual void Update(float dt);
 
     /* Creates the task under task root 11 when its allocation succeeds (name inferred). */
-    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+    static void Create(SetAdapter *owner);
 
     /* Copies the owner's position into m_position and its parameter block into m_params (see
      * BlockChangeParams) (name inferred). */
-    void ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
+    void ReadOwner(SetAdapter *owner) {
         fn_800C9F14(owner, &m_position);
         fn_800C9DBC(owner, &m_params, sizeof(m_params));
     }
@@ -66,7 +66,7 @@ class BlockChange : public Task {
     /* Set by the constructor only when its owner argument is not null; the constructor passes it
      * to ReadOwner either way. The destructor releases it (fn_800C9BE8) and clears it when it is
      * set. */
-    /* 0x34 */ UnkGadgetOwner_800C9CD0 *m_owner;
+    /* 0x34 */ SetAdapter *m_owner;
     /* 0x38 */ BlockChangeParams m_params;
     /* 0x54 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_probe;
 };

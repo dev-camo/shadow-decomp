@@ -8,9 +8,10 @@
 
 class SetDataControl;
 
-/* The manager of the gadgets' owners (placeholder name after its accessor, USA (GUPE8P)
- * 0x800C9B84; the class has no RTTI). fn_800CB508, fn_800CB534 and fn_800CB560 pass their calls on
- * to field_0x0 when it is set. The constructor and destructor are at 0x800CBA08 and 0x800CB9A0. */
+/* The manager of the set data and its adapters, the gadgets' owners (placeholder name after its
+ * accessor, USA (GUPE8P) 0x800C9B84; the class has no RTTI). fn_800CB508, fn_800CB534 and
+ * fn_800CB560 pass their calls on to field_0x0 when it is set. The constructor and destructor are
+ * at 0x800CBA08 and 0x800CB9A0. */
 class UnkOwnerManager_800C9B84 : public Sonicteam::System::Singleton<UnkOwnerManager_800C9B84> {
   public:
     /* 0x0 */ SetDataControl *field_0x0;

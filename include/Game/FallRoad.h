@@ -14,17 +14,17 @@
  * inferred (the virtual methods use Gadget's inferred names). */
 class FallRoad : public Gadget {
   public:
-    FallRoad(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    FallRoad(Task *parent, SetAdapter *owner);
     virtual ~FallRoad();
     virtual void UpdateBody(float dt);
-    virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Allocates the gadget under task root 11 (name inferred). */
-    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+    static void Create(SetAdapter *owner);
 
     /* Copies the owner's position and rotation (keeping only the rotation about the y axis), the
      * height parameter and the owner's byte (name inferred). */
-    void ReadOwner(UnkGadgetOwner_800C9CD0 *owner);
+    void ReadOwner(SetAdapter *owner);
     /* Places the model at the falling position, turned about the y axis and raised by the bounce
      * offset (name inferred). */
     void UpdateModelMatrix();

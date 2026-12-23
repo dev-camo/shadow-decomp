@@ -13,7 +13,7 @@
 #include "boost/weak_ptr.hpp"
 #include "layout_check.h"
 
-class UnkGadgetOwner_800C9CD0;
+class SetAdapter;
 
 namespace Effect {
 namespace System {
@@ -108,8 +108,8 @@ class EggShadowAndroid : public EnemyWalkerCommon {
     virtual int fn_80180C58() const;
     /* 0 while field_0x324 is set, EnemyParamCommon's value otherwise. */
     virtual float fn_8019B4E0() const;
-    virtual void fn_8019B35C(UnkGadgetOwner_800C9CD0 *owner);
-    virtual void fn_8019B360(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void fn_8019B35C(SetAdapter *owner);
+    virtual void fn_8019B360(SetAdapter *owner);
 
     /* Sets flags 2 and 0x1D from bits 0 and 1 of field_0x2AC, adds (0, -320, 0) to the character
      * info's field_0x24 and passes the position, field_0x18, field_0x24, the up vector (0, 1, 0)
@@ -184,10 +184,10 @@ CHECK_SIZEOF(Belt, 0x30);
 /* EggShadowAndroid::EggShadowAndroidTask (class name from RTTI): the EGG_SHADOWANDROID gadget. */
 class EggShadowAndroidTask : public EnemyTemplate<EggShadowAndroid, EggShadowAndroidAI> {
   public:
-    EggShadowAndroidTask(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    EggShadowAndroidTask(Task *parent, SetAdapter *owner);
     virtual ~EggShadowAndroidTask();
     /* Allocates the enemy under task root 14 (name inferred). */
-    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+    static void Create(SetAdapter *owner);
     static const char *s_name;
 };
 CHECK_SIZEOF(EggShadowAndroidTask, 0x3E8);

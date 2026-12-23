@@ -57,14 +57,14 @@ CHECK_SIZEOF(BAGunShipParams, 0x24);
  * parameters' pointer and reference spellings are not original. */
 class BAGunShip : public Gadget {
   public:
-    BAGunShip(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    BAGunShip(Task *parent, SetAdapter *owner);
     virtual ~BAGunShip();
     virtual void UpdateBody(float dt);
-    virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Allocates the gadget under task root 11 and constructs it when the allocation succeeds (name
      * inferred). */
-    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+    static void Create(SetAdapter *owner);
 
     /* Copies the owner's position and its rotation (converted to radians) into the character
      * info, the owner's parameters into m_params only when the owner's parameter size is 0x24
@@ -72,7 +72,7 @@ class BAGunShip : public Gadget {
      * state and the timers, sets the health to 40 and the shot timer to "interval", sets bit 0 of
      * m_gunFlags when "attack" is nonzero (clears it otherwise) and bit 2 when "second" <= 0
      * (clears it otherwise, also for a NaN); bits 1 and 3 keep their values (name inferred). */
-    void ReadOwner(UnkGadgetOwner_800C9CD0 *owner);
+    void ReadOwner(SetAdapter *owner);
     /* When the model pointer is non-null, places the model at the character info's position,
      * turned about the y axis by its rotation; when the m_object pointer is non-null, moves
      * m_object to that position (name inferred). */

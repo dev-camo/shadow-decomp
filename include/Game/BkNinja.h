@@ -12,7 +12,7 @@
 class EnemyWeapon;
 struct _stMtnCallbackParam;
 class Task;
-class UnkGadgetOwner_800C9CD0;
+class SetAdapter;
 
 namespace Vehicle {
 class TVehicleBase;
@@ -107,8 +107,8 @@ class BkNinja : public EnemyWalkerCommon {
     virtual int fn_8019B4D0() const;
     virtual int fn_80180C58() const;
     virtual float fn_8019B4E0() const;
-    virtual void fn_8019B35C(UnkGadgetOwner_800C9CD0 *owner);
-    virtual void fn_8019B360(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void fn_8019B35C(SetAdapter *owner);
+    virtual void fn_8019B360(SetAdapter *owner);
     virtual void fn_801A84D4();
     virtual void fn_801A84DC();
     virtual void fn_8019B43C(float deltaTime);
@@ -159,10 +159,10 @@ CHECK_SIZEOF(BkNinja, 0x328);
 /* BkNinja::BkNinjaTask (class name from RTTI): the BK_NINJA gadget. */
 class BkNinjaTask : public EnemyTemplate<BkNinja, BkNinjaAI> {
   public:
-    BkNinjaTask(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    BkNinjaTask(Task *parent, SetAdapter *owner);
     virtual ~BkNinjaTask();
     /* Allocates the enemy under task root 14 (name inferred). */
-    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+    static void Create(SetAdapter *owner);
     static const char *s_name;
 };
 CHECK_SIZEOF(BkNinjaTask, 0x3D8);

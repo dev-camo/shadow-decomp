@@ -24,17 +24,17 @@ namespace SuctionPillar {
  * member names are inferred. */
 class SuctionPillar : public Gadget {
   public:
-    SuctionPillar(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    SuctionPillar(Task *parent, SetAdapter *owner);
     virtual ~SuctionPillar();
     virtual void UpdateBody(float dt);
-    virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Creates the gadget under task root 11 (name inferred). */
-    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+    static void Create(SetAdapter *owner);
 
     /* Copies the owner's position, rotation and switch id, keeps the position as the base of the
      * rise and resets the state, the flags and the rise (name inferred). */
-    void ReadOwner(UnkGadgetOwner_800C9CD0 *owner);
+    void ReadOwner(SetAdapter *owner);
     /* Places the model at the character info's position and rotation, and the two objects at
      * fixed offsets in the model's frame (name inferred). */
     void UpdateModelMatrix();

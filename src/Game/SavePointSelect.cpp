@@ -461,8 +461,7 @@ void SavePointSelectTask::Update(float dt) {
 
 /* Counts the owners of kind 5 (checkpoints, inferred from the CHECKPOINT5 to CHECKPOINT8 files
  * that fn_80330CC4 picks by the count). */
-static UnkGadgetOwner_800C9CD0 *fn_80330E54(UnkGadgetOwner_800C9CD0 *owner,
-                                            SetAdapterEventArgs *baseArgs) {
+static SetAdapter *fn_80330E54(SetAdapter *owner, SetAdapterEventArgs *baseArgs) {
     SavePointSelect::EventArgs *args = static_cast<SavePointSelect::EventArgs *>(baseArgs);
     if (owner != 0 && fn_800C9D24(owner) == 5 && args != 0) {
         args->m_count++;

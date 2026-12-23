@@ -170,7 +170,7 @@ int EggPawnBase::fn_80191A58() {
     return value;
 }
 
-void EggPawnBase::fn_8019B360(UnkGadgetOwner_800C9CD0 *owner) {
+void EggPawnBase::fn_8019B360(SetAdapter *owner) {
     TEnemySetBase::fn_8019B360(owner);
     fn_800C9DBC(owner, &m_setData, sizeof(m_setData));
     if (m_setData.appearType != 0) {
@@ -365,7 +365,7 @@ UnkRotation3 *fn_8017C684(Enemy *enemy) {
     return &enemy->m_charInfo->m_rotation;
 }
 
-void EggPawnBase::fn_8019B35C(UnkGadgetOwner_800C9CD0 *owner) {
+void EggPawnBase::fn_8019B35C(SetAdapter *owner) {
     fn_8019B360(owner);
     fn_8019B404(*fn_8017C690(this), *fn_8017C684(this));
     m_control->fn_8017C680();
@@ -484,7 +484,7 @@ void EggPawnBase::fn_801A8020(AttackCallbackParam *param) {
     EnemyStatusCommon::fn_801A8020(param);
 }
 
-EggPawn::EggPawn(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
+EggPawn::EggPawn(Task *parent, SetAdapter *owner)
     : EnemyTemplate<EggPawnBase, EggPawnAI>(parent, owner) {
     m_enemy = this;
     m_name = s_name;
@@ -501,7 +501,7 @@ extern "C" void fn_8017BA34() {
     UnkResourceManager_800122D4::Instance()->Remove(RESOURCE_EGG_PAWN);
 }
 
-void EggPawn::Create(UnkGadgetOwner_800C9CD0 *owner) {
+void EggPawn::Create(SetAdapter *owner) {
     new EggPawn(TaskManager::Instance()->GetTaskRoot(14), owner);
 }
 

@@ -38,7 +38,7 @@ ContainerHard::ContainerHard() : PickupBase(4) {
 
 ContainerHard::~ContainerHard() {}
 
-void ContainerHard::Initialize(UnkGadgetOwner_800C9CD0 *owner) {
+void ContainerHard::Initialize(SetAdapter *owner) {
     m_flags.Clear();
     m_sweepFlags.Set(1);
 
@@ -138,7 +138,7 @@ bool ContainerHard::TestFlags(const UnkBitFlags_80014E04 &flags) {
     return false;
 }
 
-void ContainerHard::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void ContainerHard::ResetFromOwner(SetAdapter *owner) {
     s32 previousModel = m_params.model;
 
     if (m_charInfo.get() != 0) {
@@ -367,7 +367,7 @@ extern "C" void fn_800F997C(void) {
 /* The descriptor's second hook: does nothing. */
 extern "C" void fn_800F9978(void) {}
 
-void Container::ContainerHard::Create(UnkGadgetOwner_800C9CD0 *owner) {
+void Container::ContainerHard::Create(SetAdapter *owner) {
     Task *parent = TaskManager::Instance()->GetTaskRoot(11);
     boost::shared_ptr<GadgetPickup::PickupBase> unit =
         boost::shared_ptr<GadgetPickup::PickupBase>(new ContainerHard());

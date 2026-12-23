@@ -14,7 +14,7 @@
 #include <dolphin/types.h>
 #include "layout_check.h"
 
-class UnkGadgetOwner_800C9CD0;
+class SetAdapter;
 
 namespace Container {
 
@@ -109,7 +109,7 @@ class ContainerNormal : public GadgetPickup::PickupBase {
      * its word at 0x5C and installs OnSetGrabPosition as its grab position handler; then loads the
      * model of m_params.model (LoadModel), enters STATE_START and calls SetTransform with
      * m_charInfo's position and rotation. None of the pointers is tested for null. */
-    virtual void Initialize(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void Initialize(SetAdapter *owner);
     /* Runs UpdateMotion first while FLAG_MOVING is set (its sweep test can enter STATE_BROKEN,
      * which the state switch below then handles in the same update), then advances the model when
      * the model pointer is not null, then the state:
@@ -136,14 +136,14 @@ class ContainerNormal : public GadgetPickup::PickupBase {
      * when m_params.model then differs from its value before the copy, calls ReleaseModel and
      * loads the model of the new m_params.model. Then calls SetTransform with m_charInfo's position
      * and rotation and enters STATE_START. */
-    virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void ResetFromOwner(SetAdapter *owner);
     /* True when bit 0 of flags and FLAG_PICKED are set, or bit 1 of flags and FLAG_DONE. */
     virtual bool TestFlags(const UnkBitFlags_80014E04 &flags);
 
     /* The descriptor's factory: builds a ContainerNormal in a shared pointer, calls its Initialize
      * and ResetFromOwner with owner and creates a GadgetPickup::SetPickupBaseTask for it under
      * task root 11 (only when the allocation succeeds; the result is not kept). */
-    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+    static void Create(SetAdapter *owner);
 
     /* The id that the container passes to fn_8020642C when it breaks and to fn_8027B338 and
      * fn_80254384: 9, 0xB or 0xD for the models 0, 1 and 2, and 0x27 for any other model (for

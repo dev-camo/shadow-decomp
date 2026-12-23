@@ -13,17 +13,17 @@
  * inferred (the virtual methods use Gadget's inferred names). */
 class BreakRoad : public Gadget {
   public:
-    BreakRoad(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    BreakRoad(Task *parent, SetAdapter *owner);
     virtual ~BreakRoad();
     virtual void UpdateBody(float dt);
-    virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Allocates the gadget under task root 11 (name inferred). */
-    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+    static void Create(SetAdapter *owner);
 
     /* Copies the owner's position and rotation (keeping only the rotation about the y axis), the
      * road type parameter and the owner's byte (name inferred). */
-    void ReadOwner(UnkGadgetOwner_800C9CD0 *owner);
+    void ReadOwner(SetAdapter *owner);
     /* Places the model at the character info's position, turned about the y axis (name
      * inferred). */
     void UpdateModelMatrix();

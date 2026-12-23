@@ -45,18 +45,18 @@ CHECK_SIZEOF(StickParams, 0x8);
  * parameters' pointer, reference and const spellings. */
 class Stick : public Gadget {
   public:
-    Stick(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    Stick(Task *parent, SetAdapter *owner);
     virtual ~Stick();
     virtual void UpdateBody(float dt);
-    virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Creates the gadget under task root 11 (name inferred). */
-    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+    static void Create(SetAdapter *owner);
 
     /* Copies the owner's position and rotation into the character info and the owner's
      * parameters into m_params (only when the owner's parameter size is 8, fn_800C9DBC), then
      * returns to STATE_RESET and clears m_timer (name inferred). */
-    void ReadOwner(UnkGadgetOwner_800C9CD0 *owner);
+    void ReadOwner(SetAdapter *owner);
     /* Places the model, when there is one, at the character info's position, turned by its y, x
      * and z rotations (name inferred). */
     void UpdateModelMatrix();

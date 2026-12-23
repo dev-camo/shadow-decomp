@@ -38,17 +38,17 @@ CHECK_SIZEOF(EnergyCoreTask, 0x48);
  * (behaviour inferred). Member and method names are inferred. */
 class SetEnergyCoreTask : public Gadget {
   public:
-    SetEnergyCoreTask(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    SetEnergyCoreTask(Task *parent, SetAdapter *owner);
     virtual ~SetEnergyCoreTask();
     virtual void UpdateBody(float dt);
-    virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Creates the gadget under task root 11 (name inferred). */
-    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+    static void Create(SetAdapter *owner);
 
     /* Copies the owner's position, rotation and parameter, when there is an owner (name
      * inferred). */
-    void CopyFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+    void CopyFromOwner(SetAdapter *owner) {
         if (owner != 0) {
             fn_800C9F14(owner, &m_position);
             fn_800C9ED4(owner, &m_rotation);

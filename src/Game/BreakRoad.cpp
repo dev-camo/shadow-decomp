@@ -25,7 +25,7 @@ using SonicteamUSA::System::CharaColli::CharaColliAttack;
 
 const char *BreakRoad::s_name = "BreakRoad";
 
-BreakRoad::BreakRoad(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(parent, owner) {
+BreakRoad::BreakRoad(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
     /* Assumes the owner holds a valid 4-byte parameter block; otherwise fn_800C9DBC flags the
      * owner, skips the copy and m_roadType stays unset. */
@@ -109,7 +109,7 @@ void BreakRoad::UpdateBody(float dt) {
     UpdateModelMatrix();
 }
 
-void BreakRoad::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void BreakRoad::ResetFromOwner(SetAdapter *owner) {
     ReadOwner(owner);
     UpdateModelMatrix();
 
@@ -138,7 +138,7 @@ void BreakRoad::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
     }
 }
 
-void BreakRoad::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void BreakRoad::ReadOwner(SetAdapter *owner) {
     fn_800C9F14(owner, &m_charInfo->m_position);
     fn_800C9ED4(owner, &m_charInfo->m_rotation);
     m_charInfo->m_rotation.x = m_charInfo->m_rotation.z = 0.0f;
@@ -175,7 +175,7 @@ extern "C" void fn_80329F2C(void) {
 
 extern "C" void fn_80329F28(void) {}
 
-void BreakRoad::Create(UnkGadgetOwner_800C9CD0 *owner) {
+void BreakRoad::Create(SetAdapter *owner) {
     new BreakRoad(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 

@@ -18,7 +18,7 @@
 #include "Game/UnkActor_800740E4.h"
 #include "Game/CharaColliAttack.h"
 #include "Game/UnkBitFlags_80014E04.h"
-#include "Game/UnkGadgetOwner_800C9CD0.h"
+#include "Game/SetAdapter.h"
 #include "Game/UnkManager_800CB69C.h"
 #include "Game/GiMissionTarget.h"
 #include "Game/UnkWorld_80021B08.h"
@@ -96,7 +96,7 @@ CHECK_SIZEOF(ChaoData, 0x14);
 
 class Chao {
   public:
-    Chao(ChaoHolder *holder, UnkGadgetOwner_800C9CD0 *owner);
+    Chao(ChaoHolder *holder, SetAdapter *owner);
     ~Chao();
 
     /* Advances the Chao by dt (name inferred). */
@@ -107,7 +107,7 @@ class Chao {
     /* Puts the Chao on the circle of the holder's radius around the point (name inferred). */
     void ResetPosition();
     /* Re-reads the owner's position, rotation and byte and places the model (name inferred). */
-    void ReadOwner(UnkGadgetOwner_800C9CD0 *owner);
+    void ReadOwner(SetAdapter *owner);
     /* Places the model at the Chao's position, the character info s_charInfoHeight above it, the
      * probe and the object at 0x2C at the character info, and the second object s_object2Height
      * above the character info (name inferred). */
@@ -143,18 +143,18 @@ CHECK_SIZEOF(Chao, 0x5C);
 
 class ChaoHolder : public Gadget {
   public:
-    ChaoHolder(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    ChaoHolder(Task *parent, SetAdapter *owner);
     virtual ~ChaoHolder();
     virtual void UpdateBody(float dt);
-    virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Creates the gadget under task root 11 and its Chao (name inferred). */
-    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+    static void Create(SetAdapter *owner);
 
     /* Reads the parameters from the owner (name inferred). */
-    void ReadParams(UnkGadgetOwner_800C9CD0 *owner);
+    void ReadParams(SetAdapter *owner);
     /* Replaces the Chao with a new one (name inferred). */
-    void CreateChao(UnkGadgetOwner_800C9CD0 *owner);
+    void CreateChao(SetAdapter *owner);
     /* The parameters (name inferred, as are the pointer return and the definition in the class;
      * a reference return gives the same code).
      * Matching workaround: an inferred inline accessor. The original has an 8-byte function that
@@ -181,7 +181,7 @@ CHECK_SIZEOF(ChaoHolder, 0x48);
  * fn_801D54F4). */
 static const u16 s_idleSounds[2] = {0x7447, 0x745D};
 
-Chao::Chao(ChaoHolder *holder, UnkGadgetOwner_800C9CD0 *owner)
+Chao::Chao(ChaoHolder *holder, SetAdapter *owner)
     : m_holder(holder), m_entry(&s_modelEntries[m_holder->GetParams()->type]), m_touched(false),
       m_motion(0) {
     m_charInfo = fn_8015CD90(0x3C, 4);
@@ -319,7 +319,7 @@ void Chao::Update(float dt) {
     m_model->fn_80162FB0(dt);
 }
 
-void Chao::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void Chao::ReadOwner(SetAdapter *owner) {
     fn_800C9F14(owner, &m_center);
     fn_800C9ED4(owner, &m_rotation);
     fn_800C9E60(owner, &m_tag);
@@ -480,7 +480,7 @@ void Chao::OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param
     }
 }
 
-ChaoHolder::ChaoHolder(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(parent, owner) {
+ChaoHolder::ChaoHolder(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
     ReadParams(owner);
 }
@@ -494,7 +494,7 @@ extern "C" void fn_8012DE94(void) {
 
 extern "C" void fn_8012DE90(void) {}
 
-void ChaoHolder::Create(UnkGadgetOwner_800C9CD0 *owner) {
+void ChaoHolder::Create(SetAdapter *owner) {
     ChaoHolder *holder = new ChaoHolder(TaskManager::Instance()->GetTaskRoot(11), owner);
 
     holder->CreateChao(owner);
@@ -506,7 +506,7 @@ void ChaoHolder::UpdateBody(float dt) {
     }
 }
 
-void ChaoHolder::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void ChaoHolder::ResetFromOwner(SetAdapter *owner) {
     ChaoParams previous = m_params;
 
     ReadParams(owner);
@@ -518,13 +518,13 @@ void ChaoHolder::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
     m_chao->ReadOwner(owner);
 }
 
-void ChaoHolder::ReadParams(UnkGadgetOwner_800C9CD0 *owner) {
+void ChaoHolder::ReadParams(SetAdapter *owner) {
     fn_800C9DBC(owner, &m_params, sizeof(m_params));
     m_params.moveRadius = MetersToUnits(m_params.moveRadius);
     m_params.moveSpeed = MetersToUnits(m_params.moveSpeed);
 }
 
-void ChaoHolder::CreateChao(UnkGadgetOwner_800C9CD0 *owner) {
+void ChaoHolder::CreateChao(SetAdapter *owner) {
     m_chao = boost::shared_ptr<Chao>(new Chao(this, owner));
 }
 

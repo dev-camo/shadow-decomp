@@ -40,7 +40,7 @@ class TargetSwitch : public Gadget {
     /* m_state values (names inferred from what each state does). */
     enum State { STATE_START, STATE_GO, STATE_RETURN, STATE_WAIT, STATE_DESTROYED };
 
-    TargetSwitch(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    TargetSwitch(Task *parent, SetAdapter *owner);
     virtual ~TargetSwitch();
     /* Advances the model when the model pointer is non-null, runs the state and places the model
      * (UpdateModelMatrix). 0 enters 1. 1 advances the timer and enters 3 with the wait timer set to
@@ -57,17 +57,17 @@ class TargetSwitch : public Gadget {
     /* Rereads the owner (CopyFromOwner) and places the model (UpdateModelMatrix). When the model
      * pointer is non-null it also calls the model's fn_80162EF4 and fn_8016108C and queues a debug
      * line from the character info's position to that position plus the offset (fn_802E0B58). */
-    virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Creates the gadget under task root 11. */
-    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+    static void Create(SetAdapter *owner);
 
     /* Copies the owner's position and its rotation (converted to radians). Copies the owner's
      * parameters only when the owner's parameter size equals sizeof(TargetSwitchParams), 0x18
      * (fn_800C9DBC); otherwise m_params keeps its previous values. Then restarts the timer, sets
      * the angle speed to 360 / "sec" when "sec" > 0 and to 0 otherwise (a NaN included), and sets
      * the hit points to "hitpoint". It does not change the state. */
-    void CopyFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    void CopyFromOwner(SetAdapter *owner);
     /* When the model pointer is non-null, places the model at the character info's position,
      * turned about the y, x and z axes by the character info's rotation. When the target pointer
      * is non-null, copies that position to the target object. */

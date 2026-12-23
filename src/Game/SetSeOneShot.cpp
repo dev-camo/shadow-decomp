@@ -23,7 +23,7 @@ using SonicteamUSA::System::Collision::CollisionResultList;
 
 const char *SetSeOneShot::s_name = "SetSeOneShot";
 
-SetSeOneShot::SetSeOneShot(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(parent, owner) {
+SetSeOneShot::SetSeOneShot(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
     m_charInfo = fn_8015CD90(0x97, 4);
     ReadOwner(owner);
@@ -32,7 +32,7 @@ SetSeOneShot::SetSeOneShot(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadge
 
 SetSeOneShot::~SetSeOneShot() {}
 
-void SetSeOneShot::Create(UnkGadgetOwner_800C9CD0 *owner) {
+void SetSeOneShot::Create(SetAdapter *owner) {
     new SetSeOneShot(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 
@@ -75,7 +75,7 @@ void SetSeOneShot::UpdateBody(float dt) {
     m_played = false;
 }
 
-void SetSeOneShot::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void SetSeOneShot::ResetFromOwner(SetAdapter *owner) {
     SetSeOneShotParams previous = m_params;
 
     ReadOwner(owner);
@@ -87,7 +87,7 @@ void SetSeOneShot::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
     m_probe->UnkSlot26();
 }
 
-void SetSeOneShot::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void SetSeOneShot::ReadOwner(SetAdapter *owner) {
     fn_800C9F14(owner, &m_charInfo->m_position);
     fn_800C9ED4(owner, &m_charInfo->m_rotation);
     fn_800C9E50(owner, &m_comId);

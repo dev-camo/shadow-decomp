@@ -25,18 +25,18 @@ CHECK_SIZEOF(SetCloseWallParams, 0x8);
  * names and the names of the non-virtual methods are inferred from the code. */
 class SetCloseWall : public Gadget {
   public:
-    SetCloseWall(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    SetCloseWall(Task *parent, SetAdapter *owner);
     virtual ~SetCloseWall();
     virtual void UpdateBody(float dt);
-    virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Creates the gadget under task root 11 (name inferred). */
-    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+    static void Create(SetAdapter *owner);
 
     /* Reads the position, rotation and parameters from the owner, returns to state 0 with the
      * walls half the width away from the position, and places both character infos there with the
      * gadget's rotation (name inferred). */
-    void ReadOwner(UnkGadgetOwner_800C9CD0 *owner);
+    void ReadOwner(SetAdapter *owner);
     /* Places each model at its character info's position, turned by its y rotation (name
      * inferred). */
     void UpdateModelMatrices();

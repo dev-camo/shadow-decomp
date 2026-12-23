@@ -10,7 +10,7 @@
 #include "layout_check.h"
 
 class Task;
-class UnkGadgetOwner_800C9CD0;
+class SetAdapter;
 
 namespace Effect {
 namespace System {
@@ -126,13 +126,13 @@ CHECK_SIZEOF(BkWormBase, 0x2E8);
 /* Original RTTI name: the BK_WORM gadget. */
 class BkWorm : public EnemyTemplate<BkWormBase, BkWormAI> {
   public:
-    BkWorm(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    BkWorm(Task *parent, SetAdapter *owner);
     virtual ~BkWorm();
-    virtual void fn_8019B35C(UnkGadgetOwner_800C9CD0 *owner);
-    virtual void fn_8019B360(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void fn_8019B35C(SetAdapter *owner);
+    virtual void fn_8019B360(SetAdapter *owner);
     virtual bool fn_80187CBC();
     /* Allocates the enemy under task root 14 (name inferred). */
-    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+    static void Create(SetAdapter *owner);
     static const char *s_name;
 };
 CHECK_SIZEOF(BkWorm, 0x3A0);

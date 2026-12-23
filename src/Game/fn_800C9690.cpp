@@ -1,6 +1,6 @@
-/* The functions that read and change a gadget owner (UnkGadgetOwner_800C9CD0) and its record,
- * and the flags that fn_800C9A64 tests. Original filename unknown. Definitions are in reverse
- * address order (deferred inlining emits functions last-defined first). */
+/* The functions that read and change a SetAdapter and its record, and the flags that fn_800C9A64
+ * tests. Original filename unknown. Definitions are in reverse address order (deferred inlining
+ * emits functions last-defined first). */
 #include "Game/AngleConversion.h"
 #include "Game/CharCommand.h"
 #include "Game/CharInfo.h"
@@ -10,7 +10,7 @@
 #include "Game/SetAdapterState.h"
 #include "Game/UnkBitFlags_80014E04.h"
 #include "Game/UnkFileManager_800371D8.h"
-#include "Game/UnkGadgetOwner_800C9CD0.h"
+#include "Game/SetAdapter.h"
 #include "Game/UnkOwnerManager_800C9B84.h"
 #include "Game/fn_80169BE4.h"
 #include "Game/fn_8040_vector_types.h"
@@ -26,51 +26,51 @@ static UnkBitFlags_80014E04 s_flags;
 
 extern "C" {
 
-void fn_800C9F14(UnkGadgetOwner_800C9CD0 *owner, Vector3 *position) {
+void fn_800C9F14(SetAdapter *owner, Vector3 *position) {
     position->x = owner->m_record->position.x;
     position->y = owner->m_record->position.y;
     position->z = owner->m_record->position.z;
 }
 
-void fn_800C9ED4(UnkGadgetOwner_800C9CD0 *owner, UnkRotation3 *rotation) {
+void fn_800C9ED4(SetAdapter *owner, UnkRotation3 *rotation) {
     rotation->x = DegreesToRadians(owner->m_record->rotation.x);
     rotation->y = DegreesToRadians(owner->m_record->rotation.y);
     rotation->z = DegreesToRadians(owner->m_record->rotation.z);
 }
 
-void fn_800C9EC4(UnkGadgetOwner_800C9CD0 *owner, u32 *flags) {
+void fn_800C9EC4(SetAdapter *owner, u32 *flags) {
     *flags = owner->m_record->flags;
 }
 
-void fn_800C9EB0(UnkGadgetOwner_800C9CD0 *owner, u32 bits) {
+void fn_800C9EB0(SetAdapter *owner, u32 bits) {
     owner->m_record->flags |= bits;
 }
 
-void fn_800C9E9C(UnkGadgetOwner_800C9CD0 *owner, u32 bits) {
+void fn_800C9E9C(SetAdapter *owner, u32 bits) {
     owner->m_record->flags &= ~bits;
 }
 
-bool fn_800C9E80(UnkGadgetOwner_800C9CD0 *owner, u32 bits) {
+bool fn_800C9E80(SetAdapter *owner, u32 bits) {
     return (owner->m_record->flags & bits) == bits;
 }
 
-void fn_800C9E70(UnkGadgetOwner_800C9CD0 *owner, u32 *flags) {
+void fn_800C9E70(SetAdapter *owner, u32 *flags) {
     *flags = owner->m_record->field_0x1C;
 }
 
-void fn_800C9E60(UnkGadgetOwner_800C9CD0 *owner, u8 *value) {
+void fn_800C9E60(SetAdapter *owner, u8 *value) {
     *value = owner->m_record->field_0x22;
 }
 
-void fn_800C9E50(UnkGadgetOwner_800C9CD0 *owner, s32 *value) {
+void fn_800C9E50(SetAdapter *owner, s32 *value) {
     *value = owner->m_record->field_0x22;
 }
 
-void fn_800C9E18(UnkGadgetOwner_800C9CD0 *owner, float *value) {
+void fn_800C9E18(SetAdapter *owner, float *value) {
     *value = 100.0f * owner->m_record->field_0x23;
 }
 
-void fn_800C9DBC(UnkGadgetOwner_800C9CD0 *owner, void *params, int size) {
+void fn_800C9DBC(SetAdapter *owner, void *params, int size) {
     if (size == owner->m_record->parameterSize) {
         owner->m_record->flags &= ~0x20000000;
         memcpy(params, owner->m_record->parameters, size);
@@ -79,7 +79,7 @@ void fn_800C9DBC(UnkGadgetOwner_800C9CD0 *owner, void *params, int size) {
     }
 }
 
-void fn_800C9D68(UnkGadgetOwner_800C9CD0 *owner, const void *params, int size) {
+void fn_800C9D68(SetAdapter *owner, const void *params, int size) {
     if (size == owner->m_record->parameterSize) {
         owner->m_record->flags &= ~0x20000000;
         memcpy(owner->m_record->parameters, params, size);
@@ -88,36 +88,36 @@ void fn_800C9D68(UnkGadgetOwner_800C9CD0 *owner, const void *params, int size) {
     }
 }
 
-void *fn_800C9D30(UnkGadgetOwner_800C9CD0 *owner) {
+void *fn_800C9D30(SetAdapter *owner) {
     if (lbl_8052B080[owner->field_0x10]->params != 0 && owner->m_record->parameters != 0) {
         return owner->m_record->parameters;
     }
     return 0;
 }
 
-u16 fn_800C9D24(UnkGadgetOwner_800C9CD0 *owner) {
+u16 fn_800C9D24(SetAdapter *owner) {
     return owner->m_record->kind;
 }
 
-bool fn_800C9D14(UnkGadgetOwner_800C9CD0 *owner) {
+bool fn_800C9D14(SetAdapter *owner) {
     return (owner->m_record->flags & 0x100) != 0;
 }
 
-bool fn_800C9D0C(UnkGadgetOwner_800C9CD0 *owner) {
+bool fn_800C9D0C(SetAdapter *owner) {
     return false;
 }
 
-void fn_800C9CF8(UnkGadgetOwner_800C9CD0 *owner) {
+void fn_800C9CF8(SetAdapter *owner) {
     owner->m_record->flags &= ~0x100;
 }
 
-void fn_800C9CD0(UnkGadgetOwner_800C9CD0 *owner, Task *task) {
+void fn_800C9CD0(SetAdapter *owner, Task *task) {
     owner->m_record->flags |= 2;
     owner->m_record->flags &= ~4;
     owner->m_task = task;
 }
 
-void fn_800C9BE8(UnkGadgetOwner_800C9CD0 *owner) {
+void fn_800C9BE8(SetAdapter *owner) {
     owner->m_record->flags &= ~2;
     owner->m_record->flags &= ~4;
     if (owner->m_record->flags & 0x40000000) {
@@ -139,23 +139,23 @@ void fn_800C9BE8(UnkGadgetOwner_800C9CD0 *owner) {
     owner->m_charInfo.reset();
 }
 
-void fn_800C9B34(UnkGadgetOwner_800C9CD0 *owner) {
+void fn_800C9B34(SetAdapter *owner) {
     owner->m_record->flags &= ~1;
     fn_800C9BE8(owner);
     fn_800CB534(UnkOwnerManager_800C9B84::Instance(), owner->m_record->field_0x22, owner);
 }
 
-void fn_800C9B04(UnkGadgetOwner_800C9CD0 *owner) {
+void fn_800C9B04(SetAdapter *owner) {
     owner->m_record->flags |= 8;
     fn_800C9B34(owner);
 }
 
-void fn_800C9AD4(UnkGadgetOwner_800C9CD0 *owner) {
+void fn_800C9AD4(SetAdapter *owner) {
     owner->m_record->flags |= 0x10000;
     fn_800C9B34(owner);
 }
 
-bool fn_800C9A64(UnkGadgetOwner_800C9CD0 *owner) {
+bool fn_800C9A64(SetAdapter *owner) {
     if (s_flags.Test(0) && !(owner->m_record->flags & 0x8000)) {
         return true;
     }
@@ -165,7 +165,7 @@ bool fn_800C9A64(UnkGadgetOwner_800C9CD0 *owner) {
     return false;
 }
 
-void fn_800C99EC(UnkGadgetOwner_800C9CD0 *owner) {
+void fn_800C99EC(SetAdapter *owner) {
     owner->m_record = 0;
     owner->m_prev = 0;
     owner->m_next = 0;
@@ -178,7 +178,7 @@ void fn_800C99EC(UnkGadgetOwner_800C9CD0 *owner) {
     }
 }
 
-bool fn_800C996C(UnkGadgetOwner_800C9CD0 *owner) {
+bool fn_800C996C(SetAdapter *owner) {
     if (owner->m_record->flags & 0x800) {
         return false;
     }
@@ -189,37 +189,37 @@ bool fn_800C996C(UnkGadgetOwner_800C9CD0 *owner) {
     return fn_80169BE4(&position, range);
 }
 
-float fn_800C9938(UnkGadgetOwner_800C9CD0 *owner) {
+float fn_800C9938(SetAdapter *owner) {
     return 100.0f * owner->m_record->field_0x23 + 100.0f;
 }
 
-void fn_800C9930(UnkGadgetOwner_800C9CD0 *owner, SetAdapterState *state) {
+void fn_800C9930(SetAdapter *owner, SetAdapterState *state) {
     owner->m_adapterState = state;
 }
 
-void fn_800C9894(UnkGadgetOwner_800C9CD0 *owner) {
+void fn_800C9894(SetAdapter *owner) {
     if (owner->m_adapterState != 0) {
         delete owner->m_adapterState;
         owner->m_adapterState = 0;
     }
 }
 
-bool fn_800C9870(UnkGadgetOwner_800C9CD0 *owner) {
+bool fn_800C9870(SetAdapter *owner) {
     if (owner->m_record->flags & 0x10000) {
         return false;
     }
     return (owner->m_record->flags & 1) == 0;
 }
 
-void fn_800C985C(UnkGadgetOwner_800C9CD0 *owner) {
+void fn_800C985C(SetAdapter *owner) {
     owner->m_record->flags |= 8;
 }
 
-void fn_800C97F8(UnkGadgetOwner_800C9CD0 *owner, boost::shared_ptr<CharInfo> charInfo) {
+void fn_800C97F8(SetAdapter *owner, boost::shared_ptr<CharInfo> charInfo) {
     owner->m_charInfo = charInfo;
 }
 
-void fn_800C973C(UnkGadgetOwner_800C9CD0 *owner, CharCommand *command) {
+void fn_800C973C(SetAdapter *owner, CharCommand *command) {
     if (command != 0) {
         if (boost::shared_ptr<CharInfo> charInfo = owner->m_charInfo.lock()) {
             charInfo->fn_801DC980(command);
@@ -245,7 +245,7 @@ void fn_800C96A4() {
     s_flags.Reset(0);
 }
 
-void fn_800C9690(UnkGadgetOwner_800C9CD0 *owner) {
+void fn_800C9690(SetAdapter *owner) {
     owner->m_record->flags |= 0x20000000;
 }
 }

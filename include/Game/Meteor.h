@@ -28,17 +28,17 @@ CHECK_SIZEOF(MeteorParams, 0x20);
  * "(name inferred)" are not original. */
 class Meteor : public Gadget {
   public:
-    Meteor(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    Meteor(Task *parent, SetAdapter *owner);
     virtual ~Meteor();
     virtual void UpdateBody(float dt);
-    virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Creates the gadget under task root 11 (name inferred). */
-    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+    static void Create(SetAdapter *owner);
 
     /* Reads the position, rotation and parameters from the owner and starts over (name
      * inferred). */
-    void ReadOwner(UnkGadgetOwner_800C9CD0 *owner);
+    void ReadOwner(SetAdapter *owner);
     /* Places the model at the character info's position and rotation, and moves the object to
      * the character info's position only (name inferred). */
     void UpdateModelMatrix();

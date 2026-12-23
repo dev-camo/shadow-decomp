@@ -60,7 +60,7 @@ HealingUnit::~HealingUnit() {
     }
 }
 
-void HealingUnit::Initialize(UnkGadgetOwner_800C9CD0 *owner) {
+void HealingUnit::Initialize(SetAdapter *owner) {
     m_flags.Clear();
     m_sweepFlags.Set(1);
 
@@ -141,7 +141,7 @@ bool HealingUnit::TestFlags(const UnkBitFlags_80014E04 &flags) {
     return false;
 }
 
-void HealingUnit::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void HealingUnit::ResetFromOwner(SetAdapter *owner) {
     if (m_charInfo.get() != 0) {
         fn_800C9F14(owner, &m_charInfo->m_position);
         fn_800C9ED4(owner, &m_charInfo->m_rotation);
@@ -367,7 +367,7 @@ extern "C" void fn_801074E0(void) {
 /* The descriptor's second hook: does nothing. */
 extern "C" void fn_801074DC(void) {}
 
-void HealingUnit::HealingUnit::Create(UnkGadgetOwner_800C9CD0 *owner) {
+void HealingUnit::HealingUnit::Create(SetAdapter *owner) {
     Task *parent = TaskManager::Instance()->GetTaskRoot(11);
     boost::shared_ptr<GadgetPickup::PickupBase> unit =
         boost::shared_ptr<GadgetPickup::PickupBase>(new HealingUnit());

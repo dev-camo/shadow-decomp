@@ -35,16 +35,16 @@
 
 class CircusPole : public Gadget {
   public:
-    CircusPole(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    CircusPole(Task *parent, SetAdapter *owner);
     virtual ~CircusPole();
     virtual void UpdateBody(float dt);
-    virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Creates the gadget under task root 11 (name inferred). */
-    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+    static void Create(SetAdapter *owner);
 
     /* Reads position, rotation and the y scale from the owner (name inferred). */
-    void ReadOwner(UnkGadgetOwner_800C9CD0 *owner);
+    void ReadOwner(SetAdapter *owner);
     /* Places the model at the character info, stretched by the y scale (name inferred). */
     void UpdateModelMatrix();
     /* The draw layer's callback: draws the top clump at both ends of the pole when it is in view
@@ -63,7 +63,7 @@ CHECK_SIZEOF(CircusPole, 0x50);
 
 const char *CircusPole::s_name = "CircusPole";
 
-CircusPole::CircusPole(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(parent, owner) {
+CircusPole::CircusPole(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
     m_charInfo = fn_8015CB88(0x42, 4, "CircusPole");
     ReadOwner(owner);
@@ -94,12 +94,12 @@ void CircusPole::UpdateBody(float dt) {
     }
 }
 
-void CircusPole::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void CircusPole::ResetFromOwner(SetAdapter *owner) {
     ReadOwner(owner);
     UpdateModelMatrix();
 }
 
-void CircusPole::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void CircusPole::ReadOwner(SetAdapter *owner) {
     fn_800C9F14(owner, &m_charInfo->m_position);
     fn_800C9ED4(owner, &m_charInfo->m_rotation);
     fn_800C9DBC(owner, &m_scaleY, sizeof(m_scaleY));
@@ -154,7 +154,7 @@ extern "C" void fn_801307D8(void) {
 
 extern "C" void fn_801307D4(void) {}
 
-void CircusPole::Create(UnkGadgetOwner_800C9CD0 *owner) {
+void CircusPole::Create(SetAdapter *owner) {
     new CircusPole(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 

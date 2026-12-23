@@ -37,17 +37,17 @@ CHECK_SIZEOF(CatapultParams, 0x18);
  * methods are inferred. */
 class Catapult : public Gadget {
   public:
-    Catapult(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    Catapult(Task *parent, SetAdapter *owner);
     virtual ~Catapult();
     virtual void UpdateBody(float dt);
-    virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Creates the gadget under task root 11 (name inferred). */
-    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+    static void Create(SetAdapter *owner);
 
     /* Reads the position, rotation and parameters from the owner and returns to state 0 (name
      * inferred). */
-    void ReadOwner(UnkGadgetOwner_800C9CD0 *owner);
+    void ReadOwner(SetAdapter *owner);
     /* Places the model at the character info, turned about the y axis by the character info's
      * rotation (name inferred). */
     void UpdateModelMatrix();

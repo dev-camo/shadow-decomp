@@ -33,18 +33,18 @@ CHECK_SIZEOF(SetDefenseWallParams, 0x10);
  * Member names and the names of the non-virtual methods are inferred from the code. */
 class SetDefenseWall : public Gadget {
   public:
-    SetDefenseWall(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    SetDefenseWall(Task *parent, SetAdapter *owner);
     virtual ~SetDefenseWall();
     virtual void UpdateBody(float dt);
-    virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Creates the gadget under task root 11 (name inferred). */
-    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+    static void Create(SetAdapter *owner);
 
     /* Reads the position, rotation and parameters from the owner, resets the state, health,
      * recovery time and offset, places the character info s_startOffset above the position and
      * copies the position and rotation for the probe (name inferred). */
-    void ReadOwner(UnkGadgetOwner_800C9CD0 *owner);
+    void ReadOwner(SetAdapter *owner);
     /* Places the model at the character info's matrix (name inferred). */
     void UpdateModelMatrix();
     /* The attack object's callback (name inferred). */

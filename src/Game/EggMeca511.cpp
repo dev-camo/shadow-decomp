@@ -62,10 +62,10 @@ extern "C" void fn_802EA254(void) {
     lbl_805F0240.reset();
 }
 
-EggMeca511::EggMeca511(Task *parent, UnkGadgetOwner_800C9CD0 *owner, bool flag)
+EggMeca511::EggMeca511(Task *parent, SetAdapter *owner, bool flag)
     : BossRootTask(parent, owner, flag, &m_varParam) {}
 
-void EggMeca511::Create(UnkGadgetOwner_800C9CD0 *owner) {
+void EggMeca511::Create(SetAdapter *owner) {
     new EggMeca511(TaskManager::Instance()->GetTaskRoot(14), owner, false);
 }
 

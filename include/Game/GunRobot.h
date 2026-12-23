@@ -15,7 +15,7 @@
 #include "layout_check.h"
 
 class Task;
-class UnkGadgetOwner_800C9CD0;
+class SetAdapter;
 
 /* GunRobot's placement parameters (placeholder type name), in the order of the GUN_ROBOT table.
  * Pos0 is the placement point itself, so it has no coordinates. GunRobot's constructor
@@ -102,8 +102,8 @@ class GunRobot : public EnemyWalker {
     virtual int fn_8017FA78();
     virtual int fn_8019B4D0() const;
     virtual int fn_80180C58() const;
-    virtual void fn_8019B360(UnkGadgetOwner_800C9CD0 *owner);
-    virtual void fn_8019B35C(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void fn_8019B360(SetAdapter *owner);
+    virtual void fn_8019B35C(SetAdapter *owner);
     virtual void fn_801A7FA0();
 
     int fn_801954DC(); // returns the word at 0x28C
@@ -134,10 +134,10 @@ CHECK_SIZEOF(GunRobot, 0x2FC);
 /* Original RTTI name: the GUN_ROBOT gadget. */
 class GunRobotTask : public EnemyTemplate<GunRobot, GunRobotAI> {
   public:
-    GunRobotTask(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    GunRobotTask(Task *parent, SetAdapter *owner);
     virtual ~GunRobotTask();
     /* Allocates the enemy under task root 14 (name inferred). */
-    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+    static void Create(SetAdapter *owner);
     static const char *s_name;
 };
 CHECK_SIZEOF(GunRobotTask, 0x3B0);

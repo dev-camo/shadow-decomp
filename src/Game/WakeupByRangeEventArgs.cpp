@@ -9,7 +9,7 @@ extern "C" {
 
 /* If bit 0 of the owner's flags is clear, sets bit 0x800000; clears bit 0x20000 and returns owner
  * (unchecked non-null owner). */
-UnkGadgetOwner_800C9CD0 *fn_801ED720(UnkGadgetOwner_800C9CD0 *owner, SetAdapterEventArgs *) {
+SetAdapter *fn_801ED720(SetAdapter *owner, SetAdapterEventArgs *) {
     u32 flags = 0;
     fn_800C9EC4(owner, &flags);
     if ((flags & 1) == 0) {
@@ -25,8 +25,7 @@ UnkGadgetOwner_800C9CD0 *fn_801ED720(UnkGadgetOwner_800C9CD0 *owner, SetAdapterE
  * true. Otherwise, if flag bit 1 is clear, sets bit 0x800000 (when bit 0 is clear) and clears
  * bit 0x20000 (unchecked non-null owner and baseArgs, where baseArgs must point to a
  * SetControl::WakeupByRangeEventArgs). */
-UnkGadgetOwner_800C9CD0 *fn_801ED660(UnkGadgetOwner_800C9CD0 *owner,
-                                     SetAdapterEventArgs *baseArgs) {
+SetAdapter *fn_801ED660(SetAdapter *owner, SetAdapterEventArgs *baseArgs) {
     SetControl::WakeupByRangeEventArgs *args =
         static_cast<SetControl::WakeupByRangeEventArgs *>(baseArgs);
     u32 flags = 0;
@@ -50,7 +49,7 @@ UnkGadgetOwner_800C9CD0 *fn_801ED660(UnkGadgetOwner_800C9CD0 *owner,
 
 /* If bit 1 of the owner's flags is set, sets bit 4; sets bit 0x20000 and returns owner (unchecked
  * non-null owner). */
-UnkGadgetOwner_800C9CD0 *fn_801ED600(UnkGadgetOwner_800C9CD0 *owner, SetAdapterEventArgs *) {
+SetAdapter *fn_801ED600(SetAdapter *owner, SetAdapterEventArgs *) {
     u32 flags = 0;
     fn_800C9EC4(owner, &flags);
     if ((flags & 2) != 0) {
