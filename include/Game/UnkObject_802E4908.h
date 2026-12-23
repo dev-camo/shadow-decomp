@@ -1,18 +1,19 @@
 #ifndef GAME_UNKOBJECT_802E4908_H
 #define GAME_UNKOBJECT_802E4908_H
 
+#include "Game/Singleton.h"
 #include "Game/Task.h"
 #include "layout_check.h"
 #include <dolphin/types.h>
 
 /* A counted owner of one task that every SaveCycle::CycleBase shares (placeholder name after its
- * constructor, USA (GUPE8P) 0x802E4908; reached through
- * Sonicteam::System::Singleton<UnkObject_802E4908, CreateStatic<...>>, whose static object is its
- * only instance). Each CycleBase constructor takes a reference and each destructor drops one: the
- * first reference creates the task, the last one marks it finished. Member and method names are
- * inferred. m_task holds the TMemoryCardCtrl that fn_80299F14 creates, as a Task: this file only
- * finishes it. */
-class UnkObject_802E4908 {
+ * constructor, USA (GUPE8P) 0x802E4908). Each CycleBase constructor takes a reference and each
+ * destructor drops one: the first reference creates the task, the last one marks it finished.
+ * Member and method names are inferred. m_task holds the TMemoryCardCtrl that fn_80299F14 creates,
+ * as a Task: this file only finishes it. The Singleton base, whose static object is the only
+ * instance, is inferred from the copy of its instance pointer in Game/Npc.cpp (0x805EE340), which
+ * does not call the accessor. */
+class UnkObject_802E4908 : public Sonicteam::System::Singleton<UnkObject_802E4908> {
   public:
     /* Clears both words. */
     UnkObject_802E4908();

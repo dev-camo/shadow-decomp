@@ -239,14 +239,17 @@ class PlayerBase : public PlayerObject {
     /* Empty here; Player::Behavior::Throw::fn_802EB4B8 passes a PickupCharInfo weak_ptr to
      * fn_800735F8 (USA (GUPE8P) 0x8008FF08), and the call at 0x80076E40-50 to fn_800735FC passes
      * only this. */
-    virtual void fn_800735F8(const boost::weak_ptr<PickupCharInfo> &target);
-    virtual void fn_800735FC();
-    virtual void fn_80073600();
+    virtual void fn_800735F8(const boost::weak_ptr<PickupCharInfo> &target) {}
+    virtual void fn_800735FC() {}
+    virtual void fn_80073600() {}
     /* The override at 0x80076D24 (Player::Player, vtable 0x805200AC) returns a copy of its weak
-     * pointer at 0x290 (fn_80076D48, which calls the weak count's copy constructor at 0x80076D6C). Player::Shadow::ShadowMotion
-     * locks the result into a boost::shared_ptr<PickupCharInfo> (0x80076F60 constructs that type
-     * when the pointer has expired), which gives the pointee type. */
-    virtual boost::weak_ptr<PickupCharInfo> fn_80073604();
+     * pointer at 0x290 (fn_80076D48, which calls the weak count's copy constructor at 0x80076D6C).
+     * Player::Shadow::ShadowMotion locks the result into a boost::shared_ptr<PickupCharInfo>
+     * (0x80076F60 constructs that type when the pointer has expired), which gives the pointee
+     * type. */
+    virtual boost::weak_ptr<PickupCharInfo> fn_80073604() {
+        return boost::weak_ptr<PickupCharInfo>();
+    }
     /* Returns false when bit 0x24 or 0x20 of the bit set at 0xA8 is set, when the word at 0x54 is
      * negative or when fn_80178B5C finds no object for it; otherwise whether fn_8016F280 returns
      * 0 for that object. */

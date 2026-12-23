@@ -1,20 +1,11 @@
 /* Game/Npc.cpp (file name inferred from Player::Npc::Npc RTTI; USA (GUPE8P)
  * 0x800735D0..0x800746E0). Definitions are in reverse address order (deferred inlining emits
- * functions last-defined first).
- *
- * NonMatching: 58/64 functions (4,300/4,368 code bytes) match across all three regions. Two
- * residuals remain:
- * 1. Six inherited inline virtuals (PlayerBase::fn_800735F8/FC/3600/3604 +
- *    weak_ptr<PickupCharInfo>() + CharInfo::fn_80073634(), 68 bytes total) are declared without
- *    inline bodies in PlayerBase.h and CharInfo.h, so this file does not emit them; giving them
- *    their bodies there would make every other unit that emits a vtable using them emit its own
- *    weak copies too.
- * 2. .sbss (USA 0x805EE338..0x805EE348): the original also holds the instance pointer of
- *    UnkObject_802E4908 (0x805EE340), so it includes that class's header (see Singleton.h), which
- *    this file does not. The guards of UnkManager_80074470 and UnkManager_80074194 (0x805EE338,
- *    0x805EE339), UnkManager_80074470's pointer (0x805EE33C) and the dynamic_cast_tag byte
- *    (0x805EE344) are the same in this build. Its other singleton statics are copies of those of
- *    earlier files, which the link discards. */
+ * functions last-defined first). */
+/* Matching workaround: nothing in this file uses the first header. The file's .sbss has the first
+ * copy of its class's instance pointer (USA 0x805EE340), directly behind that of
+ * UnkManager_80074470 (0x805EE33C); the compiler lays them out in the reverse of the order in which
+ * the headers bring them. Revisit if a header that brings it is found. */
+#include "Game/UnkObject_802E4908.h"
 #include "Game/Npc.h"
 #include "Game/Mission.h"
 #include "Game/PlayerBehavior.h"
@@ -282,26 +273,6 @@ void Npc::fn_80073664(const boost::weak_ptr<PlayerBase> &target) {
 
 boost::weak_ptr<PlayerBase> Npc::fn_8007363C() {
     return field_0x290->field_0x1C;
-}
-
-bool Npc::fn_80078B4C() {
-    return false;
-}
-
-bool Npc::fn_80078B44() {
-    return false;
-}
-
-bool Npc::fn_80078B3C() {
-    return true;
-}
-
-bool Npc::fn_80078B34() {
-    return true;
-}
-
-bool Npc::fn_80078B2C() {
-    return true;
 }
 
 } // namespace Npc

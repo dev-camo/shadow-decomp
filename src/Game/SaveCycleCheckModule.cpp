@@ -2,18 +2,13 @@
  * Game/SaveCycle.h). File name inferred from the class. Definitions are in reverse address order
  * (deferred inlining emits functions last-defined first). */
 #include "Game/SaveCycle.h"
-#include "Game/Singleton.h"
 #include "Game/TMemoryCardCtrl.h"
 #include "Game/UnkObject_8035973C.h"
 #include "Game/UnkObject_802E4908.h"
 #include <dolphin/card.h>
 
-using Sonicteam::System::CreateStatic;
-using Sonicteam::System::Singleton;
-
 bool UnkObject_8035973C::Update() {
-    TMemoryCardCtrl *card = static_cast<TMemoryCardCtrl *>(
-        Singleton<UnkObject_802E4908, CreateStatic<UnkObject_802E4908> >::Instance()->m_task);
+    TMemoryCardCtrl *card = static_cast<TMemoryCardCtrl *>(UnkObject_802E4908::Instance()->m_task);
     if (card == 0) {
         return false;
     }

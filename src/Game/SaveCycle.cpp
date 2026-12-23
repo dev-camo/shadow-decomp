@@ -3,13 +3,9 @@
  * from the namespace. Definitions are in reverse address order (deferred inlining emits functions
  * last-defined first). */
 #include "Game/SaveCycle.h"
-#include "Game/Singleton.h"
 #include "Game/UnkObject_802E4908.h"
 #include "Game/UnkTaskManager_8001C4F8.h"
 #include "boost/shared_ptr.hpp"
-
-using Sonicteam::System::CreateStatic;
-using Sonicteam::System::Singleton;
 
 /* A byte and a word that the phases read and write through the accessors below (placeholder
  * names; meanings unknown). */
@@ -48,11 +44,11 @@ bool UnkObject_802E4908::fn_802E483C() {
 namespace SaveCycle {
 
 CycleBase::CycleBase(int mode) : m_mode(mode) {
-    Singleton<UnkObject_802E4908, CreateStatic<UnkObject_802E4908> >::Instance()->fn_802E48A8();
+    UnkObject_802E4908::Instance()->fn_802E48A8();
 }
 
 CycleBase::~CycleBase() {
-    Singleton<UnkObject_802E4908, CreateStatic<UnkObject_802E4908> >::Instance()->fn_802E483C();
+    UnkObject_802E4908::Instance()->fn_802E483C();
 }
 
 bool CycleBase::fn_802E4798() {

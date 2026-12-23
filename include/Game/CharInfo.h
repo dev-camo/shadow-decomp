@@ -58,7 +58,9 @@ class CharInfo {
     virtual bool fn_80078B4C() {
         return false;
     }
-    virtual bool fn_80073634();
+    virtual bool fn_80073634() {
+        return false;
+    }
 
     /* Stores value in the word at 0x5C (name inferred).
      * Matching workaround: this inline member stands for an unknown original accessor. Called
