@@ -348,7 +348,7 @@ void Phase::phaseImpl::fn_802C7300() {
         fn_802C6FB0(true);
         break;
     case 2:
-        m_tours.fn_8003CEAC(s_tourNames[2])->fn_8003CBEC()->fn_803666B4("cursor")->fn_8036AEE0(0);
+        m_tours.fn_8003CEAC(s_tourNames[2])->fn_8003CBEC()->GetNode("cursor")->SetEnabled(0);
         m_tours.fn_8003CEAC(s_tourNames[0])->fn_8003DA58("HiLiteClose", 1);
         m_tours.fn_8003CEAC(s_tourNames[1])->fn_8003DA58("HiLiteClose", 1);
         m_tours.fn_8003CEAC(s_tourNames[2])->fn_8003DA58("HiLiteClose", 1);
@@ -374,7 +374,7 @@ void Phase::phaseImpl::fn_802C6FB0(bool panelOpen) {
                 char name[0x20];
                 sprintf(name, "%04d", UnkObject_800B74B4::Instance()->GetRecord(index)->field_0x0);
                 RCPtr<CNode> node =
-                    m_tours.fn_8003CEAC(s_tourNames[2])->fn_8003CBEC()->fn_803666B4(name);
+                    m_tours.fn_8003CEAC(s_tourNames[2])->fn_8003CBEC()->GetNode(name);
                 if (node == lbl_805EE11C) {
                     continue;
                 }
@@ -435,14 +435,14 @@ void Phase::phaseImpl::fn_802C6784(int stage, int picture, int slot, bool select
                                    bool panelOpen) {
     char iconName[0x20];
     sprintf(iconName, "%d", slot + 1);
-    RCPtr<CNode> icon = m_tours.fn_8003CEAC(s_tourNames[1])->fn_8003CBEC()->fn_803666B4(iconName);
+    RCPtr<CNode> icon = m_tours.fn_8003CEAC(s_tourNames[1])->fn_8003CBEC()->GetNode(iconName);
     if (icon == lbl_805EE11C) {
         return;
     }
-    RCPtr<CNode> cursor = m_tours.fn_8003CEAC(s_tourNames[2])->fn_8003CBEC()->fn_803666B4("cursor");
+    RCPtr<CNode> cursor = m_tours.fn_8003CEAC(s_tourNames[2])->fn_8003CBEC()->GetNode("cursor");
     if (selected) {
         RCPtr<CNode> mission =
-            m_tours.fn_8003CEAC(s_tourNames[0])->fn_8003CBEC()->fn_803666B4("mission_picture");
+            m_tours.fn_8003CEAC(s_tourNames[0])->fn_8003CBEC()->GetNode("mission_picture");
         mission->SetPattern(s_stagePatterns[stage]);
         cursor->SetHidden(0);
         icon->GetTranslation();
@@ -451,58 +451,55 @@ void Phase::phaseImpl::fn_802C6784(int stage, int picture, int slot, bool select
         cursor->SetScaleX(0.5f);
         cursor->SetScaleY(0.5f);
 
-        RCPtr<CNode> text = m_tours.fn_8003CEAC(s_tourNames[0])->fn_8003CBEC()->fn_803666B4("text");
+        RCPtr<CNode> text = m_tours.fn_8003CEAC(s_tourNames[0])->fn_8003CBEC()->GetNode("text");
         text->SetPattern(1);
-        m_tours.fn_8003CEAC(s_tourNames[0])->fn_8003CBEC()->fn_803666B4("key_no")->SetHidden(1);
+        m_tours.fn_8003CEAC(s_tourNames[0])->fn_8003CBEC()->GetNode("key_no")->SetHidden(1);
         for (int i = 0; i < 3; i++) {
             m_tours.fn_8003CEAC(s_tourNames[0])
                 ->fn_8003CBEC()
-                ->fn_803666B4(s_rankNodes[i])
+                ->GetNode(s_rankNodes[i])
                 ->SetHidden(1);
         }
         const UnkRecord_801E5684 &saved =
             UnkObject_800BB74C::Instance()->field_0x0.field_0x30.field_0x78[stage];
-        m_tours.fn_8003CEAC(s_tourNames[0])
-            ->fn_8003CBEC()
-            ->fn_803666B4(s_rankNodes[2])
-            ->SetHidden(0);
+        m_tours.fn_8003CEAC(s_tourNames[0])->fn_8003CBEC()->GetNode(s_rankNodes[2])->SetHidden(0);
         if (saved.field_0x4[MISSION_NORMAL].field_0x0) {
             switch (saved.field_0x4[MISSION_NORMAL].rank) {
             case RANK_A:
                 m_tours.fn_8003CEAC(s_tourNames[0])
                     ->fn_8003CBEC()
-                    ->fn_803666B4(s_rankNodes[2])
+                    ->GetNode(s_rankNodes[2])
                     ->SetPattern(0);
                 break;
             case RANK_B:
                 m_tours.fn_8003CEAC(s_tourNames[0])
                     ->fn_8003CBEC()
-                    ->fn_803666B4(s_rankNodes[2])
+                    ->GetNode(s_rankNodes[2])
                     ->SetPattern(1);
                 break;
             case RANK_C:
                 m_tours.fn_8003CEAC(s_tourNames[0])
                     ->fn_8003CBEC()
-                    ->fn_803666B4(s_rankNodes[2])
+                    ->GetNode(s_rankNodes[2])
                     ->SetPattern(2);
                 break;
             case RANK_D:
                 m_tours.fn_8003CEAC(s_tourNames[0])
                     ->fn_8003CBEC()
-                    ->fn_803666B4(s_rankNodes[2])
+                    ->GetNode(s_rankNodes[2])
                     ->SetPattern(3);
                 break;
             case RANK_E:
                 m_tours.fn_8003CEAC(s_tourNames[0])
                     ->fn_8003CBEC()
-                    ->fn_803666B4(s_rankNodes[2])
+                    ->GetNode(s_rankNodes[2])
                     ->SetPattern(4);
                 break;
             }
         } else {
             m_tours.fn_8003CEAC(s_tourNames[0])
                 ->fn_8003CBEC()
-                ->fn_803666B4(s_rankNodes[2])
+                ->GetNode(s_rankNodes[2])
                 ->SetPattern(5);
         }
         if (panelOpen) {
@@ -521,14 +518,14 @@ void Phase::phaseImpl::fn_802C6784(int stage, int picture, int slot, bool select
 void Phase::phaseImpl::fn_802C5F60(int stage, int picture, bool selected, bool panelOpen) {
     char iconName[0x20];
     sprintf(iconName, "%04d", picture);
-    RCPtr<CNode> icon = m_tours.fn_8003CEAC(s_tourNames[2])->fn_8003CBEC()->fn_803666B4(iconName);
+    RCPtr<CNode> icon = m_tours.fn_8003CEAC(s_tourNames[2])->fn_8003CBEC()->GetNode(iconName);
     if (icon == lbl_805EE11C) {
         return;
     }
-    RCPtr<CNode> cursor = m_tours.fn_8003CEAC(s_tourNames[2])->fn_8003CBEC()->fn_803666B4("cursor");
+    RCPtr<CNode> cursor = m_tours.fn_8003CEAC(s_tourNames[2])->fn_8003CBEC()->GetNode("cursor");
     if (selected) {
         RCPtr<CNode> mission =
-            m_tours.fn_8003CEAC(s_tourNames[0])->fn_8003CBEC()->fn_803666B4("mission_picture");
+            m_tours.fn_8003CEAC(s_tourNames[0])->fn_8003CBEC()->GetNode("mission_picture");
         mission->SetPattern(s_stagePatterns[stage]);
         cursor->SetHidden(0);
         icon->GetTranslation();
@@ -537,58 +534,55 @@ void Phase::phaseImpl::fn_802C5F60(int stage, int picture, bool selected, bool p
         cursor->SetScaleX(0.5f);
         cursor->SetScaleY(0.5f);
 
-        RCPtr<CNode> text = m_tours.fn_8003CEAC(s_tourNames[0])->fn_8003CBEC()->fn_803666B4("text");
+        RCPtr<CNode> text = m_tours.fn_8003CEAC(s_tourNames[0])->fn_8003CBEC()->GetNode("text");
         text->SetPattern(1);
-        m_tours.fn_8003CEAC(s_tourNames[0])->fn_8003CBEC()->fn_803666B4("key_no")->SetHidden(1);
+        m_tours.fn_8003CEAC(s_tourNames[0])->fn_8003CBEC()->GetNode("key_no")->SetHidden(1);
         for (int i = 0; i < 3; i++) {
             m_tours.fn_8003CEAC(s_tourNames[0])
                 ->fn_8003CBEC()
-                ->fn_803666B4(s_rankNodes[i])
+                ->GetNode(s_rankNodes[i])
                 ->SetHidden(1);
         }
         const UnkRecord_801E5684 &saved =
             UnkObject_800BB74C::Instance()->field_0x0.field_0x30.field_0x78[stage];
-        m_tours.fn_8003CEAC(s_tourNames[0])
-            ->fn_8003CBEC()
-            ->fn_803666B4(s_rankNodes[2])
-            ->SetHidden(0);
+        m_tours.fn_8003CEAC(s_tourNames[0])->fn_8003CBEC()->GetNode(s_rankNodes[2])->SetHidden(0);
         if (saved.field_0x4[MISSION_NORMAL].field_0x0) {
             switch (saved.field_0x4[MISSION_NORMAL].rank) {
             case RANK_A:
                 m_tours.fn_8003CEAC(s_tourNames[0])
                     ->fn_8003CBEC()
-                    ->fn_803666B4(s_rankNodes[2])
+                    ->GetNode(s_rankNodes[2])
                     ->SetPattern(0);
                 break;
             case RANK_B:
                 m_tours.fn_8003CEAC(s_tourNames[0])
                     ->fn_8003CBEC()
-                    ->fn_803666B4(s_rankNodes[2])
+                    ->GetNode(s_rankNodes[2])
                     ->SetPattern(1);
                 break;
             case RANK_C:
                 m_tours.fn_8003CEAC(s_tourNames[0])
                     ->fn_8003CBEC()
-                    ->fn_803666B4(s_rankNodes[2])
+                    ->GetNode(s_rankNodes[2])
                     ->SetPattern(2);
                 break;
             case RANK_D:
                 m_tours.fn_8003CEAC(s_tourNames[0])
                     ->fn_8003CBEC()
-                    ->fn_803666B4(s_rankNodes[2])
+                    ->GetNode(s_rankNodes[2])
                     ->SetPattern(3);
                 break;
             case RANK_E:
                 m_tours.fn_8003CEAC(s_tourNames[0])
                     ->fn_8003CBEC()
-                    ->fn_803666B4(s_rankNodes[2])
+                    ->GetNode(s_rankNodes[2])
                     ->SetPattern(4);
                 break;
             }
         } else {
             m_tours.fn_8003CEAC(s_tourNames[0])
                 ->fn_8003CBEC()
-                ->fn_803666B4(s_rankNodes[2])
+                ->GetNode(s_rankNodes[2])
                 ->SetPattern(5);
         }
         if (panelOpen) {
@@ -612,12 +606,12 @@ void Phase::phaseImpl::fn_802C54A0(int stage, int picture, bool selected, bool p
     sprintf(starName, "star%04d", picture);
     sprintf(pictureName, "pic%04d", picture);
 
-    RCPtr<CNode> star = m_tours.fn_8003CEAC(s_tourNames[2])->fn_8003CBEC()->fn_803666B4(starName);
+    RCPtr<CNode> star = m_tours.fn_8003CEAC(s_tourNames[2])->fn_8003CBEC()->GetNode(starName);
     if (star == lbl_805EE11C) {
         return;
     }
     RCPtr<CNode> pictureNode =
-        m_tours.fn_8003CEAC(s_tourNames[2])->fn_8003CBEC()->fn_803666B4(pictureName);
+        m_tours.fn_8003CEAC(s_tourNames[2])->fn_8003CBEC()->GetNode(pictureName);
     if (pictureNode == lbl_805EE11C) {
         return;
     }
@@ -642,10 +636,10 @@ void Phase::phaseImpl::fn_802C54A0(int stage, int picture, bool selected, bool p
         star->SetHidden(1);
     }
 
-    RCPtr<CNode> cursor = m_tours.fn_8003CEAC(s_tourNames[2])->fn_8003CBEC()->fn_803666B4("cursor");
+    RCPtr<CNode> cursor = m_tours.fn_8003CEAC(s_tourNames[2])->fn_8003CBEC()->GetNode("cursor");
     if (selected) {
         RCPtr<CNode> mission =
-            m_tours.fn_8003CEAC(s_tourNames[0])->fn_8003CBEC()->fn_803666B4("mission_picture");
+            m_tours.fn_8003CEAC(s_tourNames[0])->fn_8003CBEC()->GetNode("mission_picture");
         mission->SetPattern(s_stagePatterns[stage]);
         cursor->SetHidden(0);
         star->GetTranslation();
@@ -658,20 +652,20 @@ void Phase::phaseImpl::fn_802C54A0(int stage, int picture, bool selected, bool p
             UnkObject_800BB74C::Instance()->field_0x0.field_0x30.field_0x78[stage];
         m_tours.fn_8003CEAC(s_tourNames[0])
             ->fn_8003CBEC()
-            ->fn_803666B4("key_no")
+            ->GetNode("key_no")
             ->SetPattern(saved.fn_801E5700());
-        m_tours.fn_8003CEAC(s_tourNames[0])->fn_8003CBEC()->fn_803666B4("key_no")->SetHidden(0);
-        RCPtr<CNode> text = m_tours.fn_8003CEAC(s_tourNames[0])->fn_8003CBEC()->fn_803666B4("text");
+        m_tours.fn_8003CEAC(s_tourNames[0])->fn_8003CBEC()->GetNode("key_no")->SetHidden(0);
+        RCPtr<CNode> text = m_tours.fn_8003CEAC(s_tourNames[0])->fn_8003CBEC()->GetNode("text");
         text->SetPattern(0);
         for (int i = 0; i < 3; i++) {
             m_tours.fn_8003CEAC(s_tourNames[0])
                 ->fn_8003CBEC()
-                ->fn_803666B4(s_rankNodes[i])
+                ->GetNode(s_rankNodes[i])
                 ->SetHidden(0);
             if (!saved.field_0x4[i].field_0x0) {
                 m_tours.fn_8003CEAC(s_tourNames[0])
                     ->fn_8003CBEC()
-                    ->fn_803666B4(s_rankNodes[i])
+                    ->GetNode(s_rankNodes[i])
                     ->SetPattern(5);
                 continue;
             }
@@ -679,31 +673,31 @@ void Phase::phaseImpl::fn_802C54A0(int stage, int picture, bool selected, bool p
             case RANK_A:
                 m_tours.fn_8003CEAC(s_tourNames[0])
                     ->fn_8003CBEC()
-                    ->fn_803666B4(s_rankNodes[i])
+                    ->GetNode(s_rankNodes[i])
                     ->SetPattern(0);
                 break;
             case RANK_B:
                 m_tours.fn_8003CEAC(s_tourNames[0])
                     ->fn_8003CBEC()
-                    ->fn_803666B4(s_rankNodes[i])
+                    ->GetNode(s_rankNodes[i])
                     ->SetPattern(1);
                 break;
             case RANK_C:
                 m_tours.fn_8003CEAC(s_tourNames[0])
                     ->fn_8003CBEC()
-                    ->fn_803666B4(s_rankNodes[i])
+                    ->GetNode(s_rankNodes[i])
                     ->SetPattern(2);
                 break;
             case RANK_D:
                 m_tours.fn_8003CEAC(s_tourNames[0])
                     ->fn_8003CBEC()
-                    ->fn_803666B4(s_rankNodes[i])
+                    ->GetNode(s_rankNodes[i])
                     ->SetPattern(3);
                 break;
             case RANK_E:
                 m_tours.fn_8003CEAC(s_tourNames[0])
                     ->fn_8003CBEC()
-                    ->fn_803666B4(s_rankNodes[i])
+                    ->GetNode(s_rankNodes[i])
                     ->SetPattern(4);
                 break;
             }
@@ -734,15 +728,15 @@ void Phase::phaseImpl::fn_802C5304(int stage) {
         for (int i = 0; i < 5; i++) {
             m_tours.fn_8003CEAC(s_tourNames[0])
                 ->fn_8003CBEC()
-                ->fn_803666B4(s_keyNodes[i])
-                ->fn_8036AEE0(i < record.fn_801E5700());
+                ->GetNode(s_keyNodes[i])
+                ->SetEnabled(i < record.fn_801E5700());
         }
     } else {
         for (int i = 0; i < 5; i++) {
             m_tours.fn_8003CEAC(s_tourNames[0])
                 ->fn_8003CBEC()
-                ->fn_803666B4(s_keyNodes[i])
-                ->fn_8036AEE0(0);
+                ->GetNode(s_keyNodes[i])
+                ->SetEnabled(0);
         }
     }
 }
@@ -772,11 +766,11 @@ void Phase::phaseImpl::fn_802C4F28(bool clearIcons, bool clearLines) {
             }
             sprintf(name, "%04d", stage->field_0x0);
             if (clearIcons) {
-                m_tours.fn_8003CEAC(s_tourNames[1])->fn_8003CBEC()->fn_803666B4(name)->ClearTint();
+                m_tours.fn_8003CEAC(s_tourNames[1])->fn_8003CBEC()->GetNode(name)->ClearTint();
             } else {
                 m_tours.fn_8003CEAC(s_tourNames[1])
                     ->fn_8003CBEC()
-                    ->fn_803666B4(name)
+                    ->GetNode(name)
                     ->SetTint(s_storyIconTint);
             }
         }
@@ -792,20 +786,20 @@ void Phase::phaseImpl::fn_802C4F28(bool clearIcons, bool clearLines) {
         }
         sprintf(name, "%d", i + 1);
         if (clearIcons) {
-            m_tours.fn_8003CEAC(s_tourNames[1])->fn_8003CBEC()->fn_803666B4(name)->ClearTint();
+            m_tours.fn_8003CEAC(s_tourNames[1])->fn_8003CBEC()->GetNode(name)->ClearTint();
         } else {
             m_tours.fn_8003CEAC(s_tourNames[1])
                 ->fn_8003CBEC()
-                ->fn_803666B4(name)
+                ->GetNode(name)
                 ->SetTint(s_expertIconTint);
         }
     }
     if (clearLines) {
-        m_tours.fn_8003CEAC(s_tourNames[0])->fn_8003CBEC()->fn_803666B4("Null_lines")->ClearTint();
+        m_tours.fn_8003CEAC(s_tourNames[0])->fn_8003CBEC()->GetNode("Null_lines")->ClearTint();
     } else {
         m_tours.fn_8003CEAC(s_tourNames[0])
             ->fn_8003CBEC()
-            ->fn_803666B4("Null_lines")
+            ->GetNode("Null_lines")
             ->SetTint(s_lineTint);
     }
 }
@@ -1035,7 +1029,7 @@ bool Phase::phaseImpl::fn_802C4628() {
         Singleton<UnkObject_802B585C, CreateStatic<UnkObject_802B585C> >::Instance()->fn_802B5504(
             s_projectName);
     if (m_project != NULL) {
-        RCPtr<CSceneList> scenes = m_project->fn_8036D598(0);
+        RCPtr<CSceneList> scenes = m_project->CreateScenes(0);
         m_tours.fn_8003CEF8(scenes, s_tourNames, 3);
         return true;
     }
@@ -1047,14 +1041,14 @@ bool Phase::phaseImpl::fn_802C4628() {
 void Phase::phaseImpl::fn_802C4448() {
     m_tours.fn_8003CE5C();
     fn_802C7E9C();
-    m_tours.fn_8003CEAC(s_tourNames[2])->fn_8003CBEC()->fn_803666B4("cursor")->SetHidden(1);
+    m_tours.fn_8003CEAC(s_tourNames[2])->fn_8003CBEC()->GetNode("cursor")->SetHidden(1);
     field_0x28 = 0;
     field_0x30 = 0;
     if (fn_802B7CC0()) {
         RCPtr<CNode> node;
-        node = m_tours.fn_8003CEAC(s_tourNames[0])->fn_8003CBEC()->fn_803666B4("select_button");
+        node = m_tours.fn_8003CEAC(s_tourNames[0])->fn_8003CBEC()->GetNode("select_button");
         node->SetPattern(3);
-        node = m_tours.fn_8003CEAC(s_tourNames[0])->fn_8003CBEC()->fn_803666B4("exit_button");
+        node = m_tours.fn_8003CEAC(s_tourNames[0])->fn_8003CBEC()->GetNode("exit_button");
         node->SetPattern(3);
     }
 }

@@ -45,7 +45,7 @@ struct NodeObjects;
 class CNode : public CResourceBase<Node>, public SubjectBase<CNodeObserver, CNode>, public CBase {
   public:
     typedef std::list<RCPtr<CNodeCallback> > CallbackList;
-    /* The key type is inferred from the switch over the channels in fn_8036A44C. */
+    /* The key type is inferred from the switch over the channels in CopyLinkedChannel. */
     typedef std::map<EntryChannel, RCPtr<CNode> > ChannelMap;
 
     /* Argument types are inferred from the scene's native node construction. */
@@ -56,12 +56,16 @@ class CNode : public CResourceBase<Node>, public SubjectBase<CNodeObserver, CNod
         return this;
     }
 
-    /* Passes called before the palette update and, when the node has observers, after the frame
-     * has advanced. */
-    void fn_8036A728();
-    void fn_8036A954();
-    /* Transfers the selected channel from the referenced node (signature inferred). */
-    void fn_8036A44C(ChannelMap::iterator &node);
+    /* Gives each channel that m_channels links to another node the value it has there; the second
+     * function does it for one of them (names and signatures inferred). The scene calls the first
+     * before it updates the palette. */
+    void CopyLinkedChannels();
+    void CopyLinkedChannel(ChannelMap::iterator &node);
+
+    /* Tells the observers and the callbacks that the scene has been updated, and drops the
+     * callbacks that return false (name inferred). The scene calls it at the end of its update when
+     * the node has observers, also while it is paused and its frame stays. */
+    void NotifyUpdate();
 
     /* The accessors forward to the entry's CMotionPattern (names inferred). The translation is
      * in screen units. */
@@ -98,9 +102,9 @@ class CNode : public CResourceBase<Node>, public SubjectBase<CNodeObserver, CNod
      * computed value exists (name inferred). */
     ChannelValue GetInitialValue(int channel) const;
 
-    /* Sets the element's field_0x8 (placeholder name: DrawElement draws only elements where it is
-     * nonzero). */
-    void fn_8036AEE0(u32 value);
+    /* Sets the element's enabled value: an element where it is zero is neither updated nor drawn
+     * (name inferred). */
+    void SetEnabled(u32 enabled);
 
     /* Replaces the node's copy of a project's fonts, or removes it for null (name inferred). */
     void SetFonts(const CFontCollection *fonts);
@@ -137,7 +141,7 @@ class CNode : public CResourceBase<Node>, public SubjectBase<CNodeObserver, CNod
     /* 0x1C */ CallbackList m_callbacks;
     /* 0x28 */ CMotionPattern *m_pattern;
     /* 0x2C */ CFontCollection *m_fonts;
-    /* 0x30 */ const char *field_0x30;
+    /* 0x30 */ const char *m_name; /* that of its entry in the scene's node table */
     /* 0x34 */ CScene *m_scene;
     /* These handles share their native constructor and destructor with CScene+0xC4.
      * The payload is unrecovered; native deletion calls the global operator delete. */

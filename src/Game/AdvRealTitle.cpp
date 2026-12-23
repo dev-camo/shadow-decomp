@@ -562,7 +562,7 @@ bool Phase::phaseImpl::fn_802BD0B4() {
         Singleton<UnkObject_802B585C, CreateStatic<UnkObject_802B585C> >::Instance()->fn_802B5504(
             s_projectName);
     if (m_project != NULL) {
-        RCPtr<CSceneList> scenes = m_project->fn_8036D598(0);
+        RCPtr<CSceneList> scenes = m_project->CreateScenes(0);
         m_tours.fn_8003CEF8(scenes, s_sceneNames, 2);
         m_effect = boost::shared_ptr<AdvCsdEffect>(new AdvCsdEffect(scenes));
         return true;
@@ -583,9 +583,9 @@ void Phase::phaseImpl::fn_802BCF14() {
     fn_802BCD00();
     if (fn_802B7CC0()) {
         RCPtr<CNode> node;
-        node = m_tours.fn_8003CEAC(s_sceneNames[1])->fn_8003CBEC()->fn_803666B4("select_button");
+        node = m_tours.fn_8003CEAC(s_sceneNames[1])->fn_8003CBEC()->GetNode("select_button");
         node->SetPattern(3);
-        node = m_tours.fn_8003CEAC(s_sceneNames[1])->fn_8003CBEC()->fn_803666B4("back_button");
+        node = m_tours.fn_8003CEAC(s_sceneNames[1])->fn_8003CBEC()->GetNode("back_button");
         node->SetPattern(3);
     }
 }
@@ -599,7 +599,7 @@ void Phase::phaseImpl::fn_802BCD00() {
     m_stageStarted = false;
     UnkObject_800BB74C *save = UnkObject_800BB74C::Instance();
     RCPtr<CNode> hardMode =
-        m_tours.fn_8003CEAC(s_sceneNames[1])->fn_8003CBEC()->fn_803666B4("hardmode");
+        m_tours.fn_8003CEAC(s_sceneNames[1])->fn_8003CBEC()->GetNode("hardmode");
     if (save->field_0x0.field_0x30.field_0x1699) {
         m_hardMode = true;
         hardMode->SetHidden(0);
@@ -610,8 +610,7 @@ void Phase::phaseImpl::fn_802BCD00() {
             s_settings.Get().subMenu[kOnePlayer] = 0;
         }
     }
-    RCPtr<CNode> resume =
-        m_tours.fn_8003CEAC(s_sceneNames[1])->fn_8003CBEC()->fn_803666B4("resume");
+    RCPtr<CNode> resume = m_tours.fn_8003CEAC(s_sceneNames[1])->fn_8003CBEC()->GetNode("resume");
     if (save->field_0x0.field_0x30.progress.field_0x6C == 0) {
         resume->SetHidden(1);
         s_settings.Get().subMenu[kHard] = 0;

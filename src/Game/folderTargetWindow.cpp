@@ -112,17 +112,17 @@ folderTargetWindow::folderTargetWindow(CProject *project) {
 folderTargetWindow::~folderTargetWindow() {}
 
 /* Creates the "Root/TargetWindow" scenes and, when that gives a non-null scene list, gives each
- * window the scene that fn_8036F470 returns for the window's scene name (that result is not
+ * window the scene that GetScene returns for the window's scene name (that result is not
  * tested). Then passes lbl_805EE68C and "ad_hpasc1" to the font's fn_800BCEA8, sets the font up
  * for a 64 by 64 texture with 16 by 18 texel glyphs in rows of four, and applies the windows'
  * text settings. The results of fn_800BCEA8 and fn_800BCC54 are not tested: without a matching
  * texture the font has no raster and draws nothing. */
 void folderTargetWindow::fn_800BC4D0(CProject *project) {
-    m_scenes = project->fn_8036D2FC("Root/TargetWindow", NULL);
+    m_scenes = project->CreateScenes("Root/TargetWindow", NULL);
 
     if (m_scenes != RCPtr<CSceneList>(NULL)) {
         for (int i = 0; i < 2; i++) {
-            m_windows[i].scene.fn_800BAC10(m_scenes->fn_8036F470(s_windowData[i].scene));
+            m_windows[i].scene.fn_800BAC10(m_scenes->GetScene(s_windowData[i].scene));
         }
     }
 

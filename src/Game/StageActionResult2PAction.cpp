@@ -121,14 +121,14 @@ Result2PAction::~Result2PAction() {
 void Result2PAction::fn_8017458C() {
     RCPtr<CScene> scene;
     if (m_project != 0) {
-        m_project->fn_8036DAD4();
+        m_project->Update();
     } else if (m_texListData != 0 && m_projectData != 0) {
         m_project = new CProject();
         RCPtr<CTexList> texList(Chao::CSD::CreateTexList(0x2E525754));
         texList->LoadInDirectory(m_texListData, m_texListSize, 0);
         m_project->SetTexList(texList);
         m_project->Load(m_projectData, m_projectSize, 0);
-        m_project->fn_8036D598(0);
+        m_project->CreateScenes(0);
         scene = m_project->GetScene("Result");
         scene->SetEndRepeatType(Chao::CSD::MOTION_REPEAT_ONCE);
         scene->SetSpeed(0.0f);

@@ -46,18 +46,18 @@ folderPause::~folderPause() {}
  * "dark", "normal" or "hero" node of that entry's icon scene is looked up and its pattern set to 0
  * when the scene has the node. */
 void folderPause::fn_800BA734(CProject *project) {
-    m_scenes = project->fn_8036D2FC("Root/Pause", 0);
+    m_scenes = project->CreateScenes("Root/Pause", 0);
 
     if (m_scenes != RCPtr<CSceneList>(0)) {
-        m_mission.fn_800BAC10(m_scenes->fn_8036F470("Mission"));
-        m_iconHero.fn_800BAC10(m_scenes->fn_8036F470("MIconHero"));
-        m_iconNormal.fn_800BAC10(m_scenes->fn_8036F470("MIconNormal"));
-        m_iconDark.fn_800BAC10(m_scenes->fn_8036F470("MIconDark"));
-        m_missionBoard.fn_800BAC10(m_scenes->fn_8036F470("Mission_Board"));
-        m_changeMission.fn_800BAC10(m_scenes->fn_8036F470("ChangeMission"));
-        m_pause.fn_800BAC10(m_scenes->fn_8036F470("Pause"));
-        m_pauseText.fn_800BAC10(m_scenes->fn_8036F470("PauseText"));
-        m_srText.fn_800BAC10(m_scenes->fn_8036F470("SRText"));
+        m_mission.fn_800BAC10(m_scenes->GetScene("Mission"));
+        m_iconHero.fn_800BAC10(m_scenes->GetScene("MIconHero"));
+        m_iconNormal.fn_800BAC10(m_scenes->GetScene("MIconNormal"));
+        m_iconDark.fn_800BAC10(m_scenes->GetScene("MIconDark"));
+        m_missionBoard.fn_800BAC10(m_scenes->GetScene("Mission_Board"));
+        m_changeMission.fn_800BAC10(m_scenes->GetScene("ChangeMission"));
+        m_pause.fn_800BAC10(m_scenes->GetScene("Pause"));
+        m_pauseText.fn_800BAC10(m_scenes->GetScene("PauseText"));
+        m_srText.fn_800BAC10(m_scenes->GetScene("SRText"));
     }
 
     if (lbl_8057D6A0.field_0xCC.field_0x0 != 1 ||
@@ -76,13 +76,13 @@ void folderPause::fn_800BA734(CProject *project) {
 
                 switch (i) {
                 case 0:
-                    node = m_iconDark.fn_8003CBEC()->fn_803666B4("dark");
+                    node = m_iconDark.fn_8003CBEC()->GetNode("dark");
                     break;
                 case 1:
-                    node = m_iconNormal.fn_8003CBEC()->fn_803666B4("normal");
+                    node = m_iconNormal.fn_8003CBEC()->GetNode("normal");
                     break;
                 case 2:
-                    node = m_iconHero.fn_8003CBEC()->fn_803666B4("hero");
+                    node = m_iconHero.fn_8003CBEC()->GetNode("hero");
                     break;
                 }
 
@@ -110,22 +110,22 @@ void folderPause::fn_800BA1A8() {
     m_pauseText.fn_8003DA58("TextOpen", 1);
 
     {
-        RCPtr<CNode> resume = m_pauseText.fn_8003CBEC()->fn_803666B4("resume");
-        RCPtr<CNode> restart = m_pauseText.fn_8003CBEC()->fn_803666B4("restart");
-        RCPtr<CNode> quit = m_pauseText.fn_8003CBEC()->fn_803666B4("quit");
+        RCPtr<CNode> resume = m_pauseText.fn_8003CBEC()->GetNode("resume");
+        RCPtr<CNode> restart = m_pauseText.fn_8003CBEC()->GetNode("restart");
+        RCPtr<CNode> quit = m_pauseText.fn_8003CBEC()->GetNode("quit");
 
         if (TPauseManager::Instance()->field_0x3D) {
-            RCPtr<CNode> resumePlace = m_pauseText.fn_8003CBEC()->fn_803666B4("nresume");
-            RCPtr<CNode> restartPlace = m_pauseText.fn_8003CBEC()->fn_803666B4("nrestart");
-            RCPtr<CNode> quitPlace = m_pauseText.fn_8003CBEC()->fn_803666B4("nquit");
+            RCPtr<CNode> resumePlace = m_pauseText.fn_8003CBEC()->GetNode("nresume");
+            RCPtr<CNode> restartPlace = m_pauseText.fn_8003CBEC()->GetNode("nrestart");
+            RCPtr<CNode> quitPlace = m_pauseText.fn_8003CBEC()->GetNode("nquit");
 
             resume->SetTranslation(resumePlace->GetTranslation());
             restart->SetTranslation(restartPlace->GetTranslation());
             quit->SetTranslation(quitPlace->GetTranslation());
             restart->SetHidden(0);
         } else {
-            RCPtr<CNode> resumePlace = m_pauseText.fn_8003CBEC()->fn_803666B4("nresume2");
-            RCPtr<CNode> quitPlace = m_pauseText.fn_8003CBEC()->fn_803666B4("nquit2");
+            RCPtr<CNode> resumePlace = m_pauseText.fn_8003CBEC()->GetNode("nresume2");
+            RCPtr<CNode> quitPlace = m_pauseText.fn_8003CBEC()->GetNode("nquit2");
 
             resume->SetTranslation(resumePlace->GetTranslation());
             quit->SetTranslation(quitPlace->GetTranslation());

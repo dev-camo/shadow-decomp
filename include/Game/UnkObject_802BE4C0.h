@@ -20,7 +20,7 @@ class UnkObject_802BE4C0 {
      * project is loaded; returns m_loaded (behaviour from its body). */
     bool fn_802BE374();
     /* Loads the project for the current language and sets m_loaded to whether the file loaded;
-     * when it did, the project's scene list is built and released at once (fn_8036D598 without a
+     * when it did, the project's scene list is built and released at once (CreateScenes without a
      * creator). Returns m_loaded. Japan and PAL first unload a loaded project as fn_802BE810
      * does, and return false without loading when the allocation fails (behaviour from its
      * body). The path is formatted into a 32-byte buffer without a bound: the language in

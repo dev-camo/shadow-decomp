@@ -49,7 +49,7 @@ class EggLastMechSlotDisp2D::Impl {
      * fn_8004E24C for the draw callback. Without the shared project it leaves m_project null; with
      * a copy, it uses the scenes "DisplayLg", "DisplaySml", "1", "2" and "3" without checking that
      * the project has them. A missing node "Null_display_sml" is passed on as a null anchor, which
-     * CScene::fn_803663C0 accepts. */
+     * CScene::SetParent accepts. */
     Impl();
     ~Impl();
 
@@ -107,7 +107,7 @@ EggLastMechSlotDisp2D::Impl::Impl()
         m_project = new CProject(*s_project);
 
         if (m_project != 0) {
-            m_project->fn_8036D598(0);
+            m_project->CreateScenes(0);
 
             m_displayLg = m_project->GetScene("DisplayLg");
             m_displayLg->SetEndRepeatType(Chao::CSD::MOTION_REPEAT_ONCE);
@@ -118,11 +118,11 @@ EggLastMechSlotDisp2D::Impl::Impl()
             m_displaySml->SetStartRepeatType(Chao::CSD::MOTION_REPEAT_ONCE);
             m_displaySml->Pause();
 
-            RCPtr<CNode> node = m_displaySml->fn_803666B4("Null_display_sml");
+            RCPtr<CNode> node = m_displaySml->GetNode("Null_display_sml");
 
             for (int i = 0; i < 3; i++) {
                 m_iconScenes[i] = m_project->GetScene(s_iconSceneNames[i]);
-                m_iconScenes[i]->fn_803663C0(node);
+                m_iconScenes[i]->SetParent(node);
                 m_iconScenes[i]->SetEndRepeatType(Chao::CSD::MOTION_REPEAT_LOOP);
                 m_iconScenes[i]->Pause();
             }
@@ -144,7 +144,7 @@ void EggLastMechSlotDisp2D::Impl::fn_8032DE1C(int choice, int kind) {
         m_displayLg->Resume();
 
         for (u32 i = 0; i < 3; i++) {
-            RCPtr<CNode> node = m_displayLg->fn_803666B4(s_iconNodeNames[i]);
+            RCPtr<CNode> node = m_displayLg->GetNode(s_iconNodeNames[i]);
 
             node->SetPattern(s_iconPatterns[choice]);
         }
@@ -162,7 +162,7 @@ void EggLastMechSlotDisp2D::Impl::fn_8032DD74(int part, float value) {
         }
 
         m_iconScenes[part]->SetFrame(frame);
-        m_iconScenes[part]->fn_803669B8(0.001f);
+        m_iconScenes[part]->Update(0.001f);
     }
 }
 

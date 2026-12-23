@@ -267,7 +267,7 @@ static void UpdateEntry(MotionPattern *entry, const Node *element,
     if (entry->vertices == NULL) {
         return;
     }
-    if (element->field_0x8 == 0) {
+    if (element->enabled == 0) {
         return;
     }
 

@@ -75,7 +75,7 @@ TGiRingChallengeImpl::TGiRingChallengeImpl() {
     if (lbl_8057D6A0.field_0xA8.field_0xA) {
         m_project = new CProject;
         m_project->LoadFile(TCsdSystem::Instance()->fn_800423B8("CsdFiles/2P_Ring", 0));
-        m_project->fn_8036D598(0);
+        m_project->CreateScenes(0);
 
         scene = m_project->GetScene("Ring1P");
         if (scene != NULL) {
@@ -90,7 +90,7 @@ TGiRingChallengeImpl::TGiRingChallengeImpl() {
     } else {
         m_project = new CProject;
         m_project->LoadFile(TCsdSystem::Instance()->fn_800423B8("CsdFiles/InfoWindow", 0));
-        m_project->fn_8036D598(0);
+        m_project->CreateScenes(0);
 
         scene = m_project->GetScene("Ring");
         if (scene != NULL) {
@@ -145,7 +145,7 @@ void TGiRingChallengeImpl::OnDraw(RednerDrawArgs &args) {
         if (m_project == 0) {
             return;
         }
-        m_project->fn_8036DAD4();
+        m_project->Update();
         m_project->Draw();
 
         scene = m_project->GetScene("Ring1P");
@@ -165,7 +165,7 @@ void TGiRingChallengeImpl::OnDraw(RednerDrawArgs &args) {
         if (entry == 0) {
             return;
         }
-        m_project->fn_8036DAD4();
+        m_project->Update();
         m_project->Draw();
 
         scene = m_project->GetScene("Ring");

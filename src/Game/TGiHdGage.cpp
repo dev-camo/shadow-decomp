@@ -65,8 +65,8 @@ TGiHdGage::~TGiHdGage() {
  * mean of the two (rounded towards zero) while the first word is above the value, and is then
  * capped at the entry's second word. The scene's frame is set to the motion's end frame
  * (truncated to an integer) times the value, divided by the second word as integers, and the
- * project's fn_8036DAD4 is called. The second word must be nonzero. The conversion,
- * sum, product and quotient must fit in a signed 32-bit integer. */
+ * project is updated by the default step. The second word must be nonzero. The conversion, sum,
+ * product and quotient must fit in a signed 32-bit integer. */
 void TGiHdGage::Update(float dt) {
     int i;
     UnkState_8016F0CC *state = &UnkManager_80079808::Instance()->field_0x70C;
@@ -88,7 +88,7 @@ void TGiHdGage::Update(float dt) {
             }
 
             scene->SetFrame(end * m_gauges[i].value / state->field_0x0[i][1]);
-            m_gauges[i].project->fn_8036DAD4();
+            m_gauges[i].project->Update();
         }
     }
 }

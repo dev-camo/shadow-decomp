@@ -80,11 +80,12 @@ CHECK_SIZEOF(Chao::CSD::PlainVertex, 0xC);
  * patternCount glyph indices (-1 for none) into the scene's glyphs. The element's stored channel
  * values (names inferred from EvaluateChannels in fn_8035C5CC.cpp, which reads them through
  * GetChannelValue) have one word for each set bit of channelMask, in channel order; when the mask
- * is full, EvaluateChannels indexes the 15 words by channel directly. */
+ * is full, EvaluateChannels indexes the 15 words by channel directly. An element whose enabled is
+ * zero is neither updated nor drawn. */
 struct Node {
     /* 0x00 */ s32 field_0x0;
     /* 0x04 */ s32 type;
-    /* 0x08 */ u32 field_0x8;
+    /* 0x08 */ u32 enabled;
     /* 0x0C */ Vector2 corners[4];
     /* 0x2C */ u32 channelMask;
     /* 0x30 */ const ChannelValue *channelValues;
@@ -182,13 +183,16 @@ CHECK_SIZEOF(Chao::CSD::FrameRange, 0x8);
 /* File data of a scene (only the members used by the CSD code so far). The aspect (name inferred:
  * the entry transform divides the screen's aspect ratio by it, ApplyScreenAspect divides it by
  * the screen's) is present only when the version (name inferred from that test) is at least 1;
- * otherwise they use 1.3333. The frame ranges are present only when the version is at least 2. */
+ * otherwise they use 1.3333. The frame ranges are present only when the version is at least 2.
+ * CScene's use gives the names of four more: the project draws its scenes in the order of
+ * drawOrder, a motion advances by frameRate frames per unit of the update's step at speed 1, and
+ * it runs from startFrame to endFrame unless it has a frame range of its own. */
 struct Scene {
     /* 0x00 */ s32 version;
-    /* 0x04 */ f32 field_0x4;
-    /* 0x08 */ f32 field_0x8;
-    /* 0x0C */ f32 field_0xC;
-    /* 0x10 */ f32 field_0x10;
+    /* 0x04 */ f32 drawOrder;
+    /* 0x08 */ f32 frameRate;
+    /* 0x0C */ f32 startFrame;
+    /* 0x10 */ f32 endFrame;
     /* 0x14 */ u8 field_0x14[0x4];
     /* 0x18 */ TextureSize *textureSizes;
     /* 0x1C */ u32 field_0x1C;
@@ -205,9 +209,9 @@ struct Scene {
 };
 /* Only the members up to 0x48 are known. */
 CHECK_SIZEOF(Chao::CSD::Scene, 0x48);
-CHECK_OFFSETOF(Chao::CSD::Scene, field_0x8, 0x8);
-CHECK_OFFSETOF(Chao::CSD::Scene, field_0xC, 0xC);
-CHECK_OFFSETOF(Chao::CSD::Scene, field_0x10, 0x10);
+CHECK_OFFSETOF(Chao::CSD::Scene, frameRate, 0x8);
+CHECK_OFFSETOF(Chao::CSD::Scene, startFrame, 0xC);
+CHECK_OFFSETOF(Chao::CSD::Scene, endFrame, 0x10);
 
 /* A character code and its glyph index, sorted by code. */
 struct FontCharacter {

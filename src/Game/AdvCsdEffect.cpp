@@ -20,7 +20,7 @@ AdvCsdEffect::~AdvCsdEffect() {
 void AdvCsdEffect::fn_80355F54() {
     for (int i = 0; i < 2; i++) {
         if (m_scenes[i] != lbl_805EE118) {
-            m_scenes[i]->fn_80366F9C();
+            m_scenes[i]->Update();
         }
     }
 }
@@ -28,7 +28,7 @@ void AdvCsdEffect::fn_80355F54() {
 void AdvCsdEffect::fn_80355EB0(const Chao::CSD::RCPtr<Chao::CSD::CTexList> &texList) {
     for (int i = 0; i < 2; i++) {
         if (m_scenes[i] != lbl_805EE118) {
-            m_scenes[i]->fn_803667A4(texList);
+            m_scenes[i]->Draw(texList);
         }
     }
 }
@@ -36,7 +36,7 @@ void AdvCsdEffect::fn_80355EB0(const Chao::CSD::RCPtr<Chao::CSD::CTexList> &texL
 bool AdvCsdEffect::fn_80355DAC(Chao::CSD::RCPtr<Chao::CSD::CSceneList> sceneList) {
     bool found = false;
     for (int i = 0; i < 2; i++) {
-        m_scenes[i] = sceneList->fn_8036F470(s_sceneNames[i]);
+        m_scenes[i] = sceneList->GetScene(s_sceneNames[i]);
         if (m_scenes[i] != lbl_805EE118) {
             m_scenes[i]->SetMotion(s_motionName);
             m_scenes[i]->Resume();

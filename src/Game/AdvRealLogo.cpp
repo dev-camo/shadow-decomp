@@ -149,7 +149,7 @@ bool Phase::phaseImpl::fn_80343FC4() {
     }
     if (m_project.LoadFile(
             Singleton<TCsdSystem, CreateStatic<TCsdSystem> >::Instance()->fn_800423B8(name, 0))) {
-        RCPtr<CSceneList> scenes = m_project.fn_8036D598(0);
+        RCPtr<CSceneList> scenes = m_project.CreateScenes(0);
         m_tours.fn_8003CEF8(scenes, s_sceneNames, 1);
         return true;
     }

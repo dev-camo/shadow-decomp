@@ -598,7 +598,7 @@ bool Phase::phaseImpl::UnkSlot2() {
     case 1: {
         RowId row = s_grid[s_settings.Get().gridRow][s_settings.Get().gridCol];
         RCPtr<CNode> box =
-            m_tours.fn_8003CEAC(s_sceneNames[1])->fn_8003CBEC()->fn_803666B4(s_rows[row].box);
+            m_tours.fn_8003CEAC(s_sceneNames[1])->fn_8003CBEC()->GetNode(s_rows[row].box);
         Singleton<UnkObject_802BF214, CreateStatic<UnkObject_802BF214> >::Instance()->fn_802BEC5C(
             1.0f, 0);
         Singleton<UnkObject_802BF214, CreateStatic<UnkObject_802BF214> >::Instance()->fn_802BED7C(
@@ -610,7 +610,7 @@ bool Phase::phaseImpl::UnkSlot2() {
     case 3: {
         RowId row = s_grid[s_settings.Get().gridRow][s_settings.Get().gridCol];
         RCPtr<CNode> box =
-            m_tours.fn_8003CEAC(s_sceneNames[1])->fn_8003CBEC()->fn_803666B4(s_rows[row].box);
+            m_tours.fn_8003CEAC(s_sceneNames[1])->fn_8003CBEC()->GetNode(s_rows[row].box);
         Singleton<UnkObject_802BF214, CreateStatic<UnkObject_802BF214> >::Instance()->fn_802BEC5C(
             1.0f, 0);
         Singleton<UnkObject_802BF214, CreateStatic<UnkObject_802BF214> >::Instance()->fn_802BED7C(
@@ -642,7 +642,7 @@ void Phase::phaseImpl::fn_802B87A8(RowId row, bool editing) {
             }
             RCPtr<CNode> node = m_tours.fn_8003CEAC(s_sceneNames[2])
                                     ->fn_8003CBEC()
-                                    ->fn_803666B4(s_textNodes[i - s_settings.Get().first[row]]);
+                                    ->GetNode(s_textNodes[i - s_settings.Get().first[row]]);
             if (i == s_settings.Get().value[row]) {
                 Singleton<UnkObject_802BF214, CreateStatic<UnkObject_802BF214> >::Instance()
                     ->fn_802BEC5C(alpha, 2);
@@ -667,7 +667,7 @@ bool Phase::phaseImpl::fn_802B8478() {
         Singleton<UnkObject_802B585C, CreateStatic<UnkObject_802B585C> >::Instance()->fn_802B5504(
             s_projectName);
     if (m_project != NULL) {
-        RCPtr<CSceneList> scenes = m_project->fn_8036D598(0);
+        RCPtr<CSceneList> scenes = m_project->CreateScenes(0);
         m_tours.fn_8003CEF8(scenes, s_sceneNames, 3);
         m_tours.fn_8003C8D8(s_sceneNames[0], true);
         m_tours.fn_8003C8D8(s_sceneNames[1], true);
@@ -769,19 +769,19 @@ void Phase::phaseImpl::fn_802B7F30() {
     m_tours.fn_8003CE5C();
     if (m_noAudio) {
         RCPtr<CNode> node =
-            m_tours.fn_8003CEAC(s_sceneNames[1])->fn_8003CBEC()->fn_803666B4("icn_audio");
+            m_tours.fn_8003CEAC(s_sceneNames[1])->fn_8003CBEC()->GetNode("icn_audio");
         node->SetHidden(1);
     }
     if (m_noSubtitle) {
         RCPtr<CNode> node =
-            m_tours.fn_8003CEAC(s_sceneNames[1])->fn_8003CBEC()->fn_803666B4("icn_subtitle");
+            m_tours.fn_8003CEAC(s_sceneNames[1])->fn_8003CBEC()->GetNode("icn_subtitle");
         node->SetHidden(1);
     }
     if (fn_802B7CC0()) {
         RCPtr<CNode> node;
-        node = m_tours.fn_8003CEAC(s_sceneNames[1])->fn_8003CBEC()->fn_803666B4("select_btn");
+        node = m_tours.fn_8003CEAC(s_sceneNames[1])->fn_8003CBEC()->GetNode("select_btn");
         node->SetPattern(3);
-        node = m_tours.fn_8003CEAC(s_sceneNames[1])->fn_8003CBEC()->fn_803666B4("exit_btn");
+        node = m_tours.fn_8003CEAC(s_sceneNames[1])->fn_8003CBEC()->GetNode("exit_btn");
         node->SetPattern(3);
     }
     m_repeatDelay = 0;

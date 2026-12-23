@@ -100,7 +100,7 @@ Phase::phaseImpl::~phaseImpl() {
     if (Singleton<UnkObject_802B585C, CreateStatic<UnkObject_802B585C> >::Instance()->fn_802B5434(
             m_project)) {
         m_project->RemoveAllScenes();
-        m_project->fn_8036DAD4();
+        m_project->Update();
     }
 }
 
@@ -123,7 +123,7 @@ bool Phase::phaseImpl::UnkSlot1() {
     }
     if (Singleton<UnkObject_802B585C, CreateStatic<UnkObject_802B585C> >::Instance()->fn_802B5434(
             m_project)) {
-        m_project->fn_8036DAD4();
+        m_project->Update();
     }
     return result;
 }
@@ -154,7 +154,7 @@ bool Phase::phaseImpl::fn_802C3EBC() {
         Singleton<UnkObject_802B585C, CreateStatic<UnkObject_802B585C> >::Instance()->fn_802B5504(
             s_projectName);
     if (m_project != NULL) {
-        RCPtr<CSceneList> scenes = m_project->fn_8036D598(0);
+        RCPtr<CSceneList> scenes = m_project->CreateScenes(0);
         return true;
     }
     return false;
@@ -182,9 +182,9 @@ void Phase::phaseImpl::fn_802C3754() {
     scene = m_project->GetScene("Buttons");
     if (fn_802B7CC0()) {
         RCPtr<CNode> node;
-        node = scene->fn_803666B4("select_button");
+        node = scene->GetNode("select_button");
         node->SetPattern(3);
-        node = scene->fn_803666B4("back_button");
+        node = scene->GetNode("back_button");
         node->SetPattern(3);
     }
     scene->SetMotion("ButtonsOpen");
@@ -271,7 +271,7 @@ bool Phase::phaseImpl::fn_802C2238() {
     switch (m_step) {
     case 0:
         scene = m_project->GetScene("Kazari");
-        node = scene->fn_803666B4("tx_2p");
+        node = scene->GetNode("tx_2p");
         node->SetTint(s_waitTx2pTint);
         scene = m_project->GetScene("1PCharaSelect");
         scene->SetMotion("1POpen");
@@ -285,7 +285,7 @@ bool Phase::phaseImpl::fn_802C2238() {
         scene->SetMotion("2POpen");
         scene->SetFrame(scene->GetMotionStart("2POpen"));
         scene->Resume();
-        node = scene->fn_803666B4("shadow_2p");
+        node = scene->GetNode("shadow_2p");
         node->SetTint(s_waitShadow2pTint);
         field_0x38 = 0;
         m_selectShown = false;
@@ -352,15 +352,15 @@ bool Phase::phaseImpl::fn_802C2238() {
         scene->SetEndRepeatType(Chao::CSD::MOTION_REPEAT_ONCE);
         scene->Resume();
         scene = m_project->GetScene("Kazari");
-        node = scene->fn_803666B4("tx_1p");
+        node = scene->GetNode("tx_1p");
         node->SetTint(s_p2Tx1pTint);
-        node = scene->fn_803666B4("tx_2p");
+        node = scene->GetNode("tx_2p");
         node->SetTint(s_p2Tx2pTint);
         scene = m_project->GetScene("1PCharaSelect");
-        node = scene->fn_803666B4("shadow_1p");
+        node = scene->GetNode("shadow_1p");
         node->SetTint(s_p2Shadow1pTint);
         scene = m_project->GetScene("2PCharaSelect");
-        node = scene->fn_803666B4("shadow_2p");
+        node = scene->GetNode("shadow_2p");
         node->SetTint(s_p2Shadow2pTint);
         field_0x38 = 1;
         m_step = 3;
@@ -413,15 +413,15 @@ bool Phase::phaseImpl::fn_802C2238() {
             scene->SetEndRepeatType(Chao::CSD::MOTION_REPEAT_ONCE);
             scene->Resume();
             scene = m_project->GetScene("Kazari");
-            node = scene->fn_803666B4("tx_1p");
+            node = scene->GetNode("tx_1p");
             node->SetTint(s_p1Tx1pTint);
-            node = scene->fn_803666B4("tx_2p");
+            node = scene->GetNode("tx_2p");
             node->SetTint(s_p1Tx2pTint);
             scene = m_project->GetScene("1PCharaSelect");
-            node = scene->fn_803666B4("shadow_1p");
+            node = scene->GetNode("shadow_1p");
             node->SetTint(s_p1Shadow1pTint);
             scene = m_project->GetScene("2PCharaSelect");
-            node = scene->fn_803666B4("shadow_2p");
+            node = scene->GetNode("shadow_2p");
             node->SetTint(s_p1Shadow2pTint);
             m_step = 1;
         } else if (fn_802C1A14(&m_settings.Get().cursor[1], 5)) {
@@ -436,15 +436,15 @@ bool Phase::phaseImpl::fn_802C2238() {
             break;
         }
         scene = m_project->GetScene("Kazari");
-        node = scene->fn_803666B4("tx_1p");
+        node = scene->GetNode("tx_1p");
         node->SetTint(s_doneTx1pTint);
-        node = scene->fn_803666B4("tx_2p");
+        node = scene->GetNode("tx_2p");
         node->SetTint(s_doneTx2pTint);
         scene = m_project->GetScene("1PCharaSelect");
-        node = scene->fn_803666B4("shadow_1p");
+        node = scene->GetNode("shadow_1p");
         node->SetTint(s_doneShadow1pTint);
         scene = m_project->GetScene("2PCharaSelect");
-        node = scene->fn_803666B4("shadow_2p");
+        node = scene->GetNode("shadow_2p");
         node->SetTint(s_doneShadow2pTint);
         field_0x38 = 0;
         m_selectShown = false;
@@ -518,11 +518,11 @@ bool Phase::phaseImpl::fn_802C1BA0() {
         } else {
             scene = m_project->GetScene("Arena");
             if (m_settings.Get().field_0x8 == 0) {
-                scene->fn_803666B4("tx_3match")->ClearTint();
-                scene->fn_803666B4("tx_1match")->SetTint(s_oneMatchTint);
+                scene->GetNode("tx_3match")->ClearTint();
+                scene->GetNode("tx_1match")->SetTint(s_oneMatchTint);
             } else {
-                scene->fn_803666B4("tx_3match")->SetTint(s_threeMatchTint);
-                scene->fn_803666B4("tx_1match")->ClearTint();
+                scene->GetNode("tx_3match")->SetTint(s_threeMatchTint);
+                scene->GetNode("tx_1match")->ClearTint();
             }
         }
         if (fn_802B7D5C(1, 4) || fn_802B7D5C(1, 5)) {
@@ -654,15 +654,15 @@ void Phase::phaseImpl::fn_802C1028() {
     Chao::CSD::Vector2 position;
 
     kazari = m_project->GetScene("Kazari");
-    node = kazari->fn_803666B4("Null_box");
+    node = kazari->GetNode("Null_box");
     origin = node->GetTranslation();
-    node = kazari->fn_803666B4("box_chara");
+    node = kazari->GetNode("box_chara");
     position = node->GetTranslation();
     origin.x += position.x;
     origin.y += position.y;
 
     for (int i = 0; i < 6; i++) {
-        kazari->fn_803666B4(s_boxNames[i])->SetHidden(0);
+        kazari->GetNode(s_boxNames[i])->SetHidden(0);
     }
 
     int box;
@@ -676,7 +676,7 @@ void Phase::phaseImpl::fn_802C1028() {
         }
         box = m_settings.Get().cursor[player];
         if (player <= field_0x38) {
-            node = kazari->fn_803666B4(s_boxNames[box]);
+            node = kazari->GetNode(s_boxNames[box]);
             node->SetHidden(1);
         }
         //! @bug field_0x38 is only ever set to 0 or 1, so player 0 always looks up its box. When it
@@ -685,35 +685,35 @@ void Phase::phaseImpl::fn_802C1028() {
         position = node->GetTranslation();
         position.x += origin.x;
         position.y += origin.y;
-        node = cursorScene->fn_803666B4(s_cursorNodes[player]);
+        node = cursorScene->GetNode(s_cursorNodes[player]);
         node->SetTranslation(position);
-        node = charaScene->fn_803666B4(s_charaNodes[player]);
+        node = charaScene->GetNode(s_charaNodes[player]);
         node->SetPattern(box);
     }
 
     RCPtr<CScene> arena = m_project->GetScene("Arena");
     if (m_settings.Get().field_0x8 == 0) {
         for (int corner = 0; corner < 4; corner++) {
-            arena->fn_803666B4("tx_3match")->SetColor(corner, s_threeMatchOnColor);
-            arena->fn_803666B4("tx_1match")->SetColor(corner, s_oneMatchOffColor);
+            arena->GetNode("tx_3match")->SetColor(corner, s_threeMatchOnColor);
+            arena->GetNode("tx_1match")->SetColor(corner, s_oneMatchOffColor);
         }
-        arena->fn_803666B4("pic1")->SetPattern(1);
-        arena->fn_803666B4("pic2")->SetPattern(1);
-        arena->fn_803666B4("pic3")->SetPattern(1);
-        arena->fn_803666B4("pic1_on")->SetHidden(1);
-        arena->fn_803666B4("pic2_on")->SetHidden(1);
-        arena->fn_803666B4("pic3_on")->SetHidden(1);
+        arena->GetNode("pic1")->SetPattern(1);
+        arena->GetNode("pic2")->SetPattern(1);
+        arena->GetNode("pic3")->SetPattern(1);
+        arena->GetNode("pic1_on")->SetHidden(1);
+        arena->GetNode("pic2_on")->SetHidden(1);
+        arena->GetNode("pic3_on")->SetHidden(1);
     } else {
         for (int corner = 0; corner < 4; corner++) {
-            arena->fn_803666B4("tx_3match")->SetColor(corner, s_threeMatchOffColor);
-            arena->fn_803666B4("tx_1match")->SetColor(corner, s_oneMatchOnColor);
+            arena->GetNode("tx_3match")->SetColor(corner, s_threeMatchOffColor);
+            arena->GetNode("tx_1match")->SetColor(corner, s_oneMatchOnColor);
         }
-        arena->fn_803666B4("pic1")->SetPattern(0);
-        arena->fn_803666B4("pic2")->SetPattern(0);
-        arena->fn_803666B4("pic3")->SetPattern(0);
-        arena->fn_803666B4("pic1_on")->SetHidden(m_settings.Get().field_0x8 != 1);
-        arena->fn_803666B4("pic2_on")->SetHidden(m_settings.Get().field_0x8 != 2);
-        arena->fn_803666B4("pic3_on")->SetHidden(m_settings.Get().field_0x8 != 3);
+        arena->GetNode("pic1")->SetPattern(0);
+        arena->GetNode("pic2")->SetPattern(0);
+        arena->GetNode("pic3")->SetPattern(0);
+        arena->GetNode("pic1_on")->SetHidden(m_settings.Get().field_0x8 != 1);
+        arena->GetNode("pic2_on")->SetHidden(m_settings.Get().field_0x8 != 2);
+        arena->GetNode("pic3_on")->SetHidden(m_settings.Get().field_0x8 != 3);
     }
 }
 

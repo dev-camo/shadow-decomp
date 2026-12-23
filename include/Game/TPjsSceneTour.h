@@ -50,8 +50,8 @@ class TPjsSceneTour {
     /* Whether the queue is empty and the current motion is over (the test of fn_8003D914). */
     bool fn_8003DBB0();
     /* The current motion is over when field_0x10 is set or the scene's last frame has reached the
-     * motion's end minus a constant. While it is not over, updates the scene (fn_80366F9C) and
-     * returns true. When it is over and a motion is queued, starts that motion (SetMotion,
+     * motion's end minus a constant. While it is not over, updates the scene by the default step
+     * and returns true. When it is over and a motion is queued, starts that motion (SetMotion,
      * SetFrame, Resume), removes it from the queue, updates the scene and returns true. When it is
      * over and nothing is queued, updates the scene only when updateWhenIdle is set and returns
      * false. */
@@ -86,7 +86,7 @@ CHECK_SIZEOF(TPjsSceneTour, 0x14);
 struct UnkSceneTourEntry_8003D080 {
     /* 0x00 */ boost::shared_ptr<TPjsSceneTour> tour;
     /* 0x08 */ std::string name;
-    /* Set by fn_8003C8D8; fn_8003C92C passes the texture list only to the enabled tours. */
+    /* Set by fn_8003C8D8; fn_8003C92C draws only the enabled tours. */
     /* 0x14 */ bool enabled;
 };
 CHECK_SIZEOF(UnkSceneTourEntry_8003D080, 0x18);
@@ -103,8 +103,7 @@ class UnkSceneTourList_8003CEF8 {
     std::vector<UnkSceneTourEntry_8003D080>::iterator fn_8003C79C(const char *name);
     /* Sets the enabled flag of the entry with that name; returns false when there is none. */
     bool fn_8003C8D8(const char *name, bool enabled);
-    /* Passes textures to the scene of every enabled tour (the scene's virtual function at 0x24);
-     * always returns true. */
+    /* Draws the scene of every enabled tour with textures; always returns true. */
     bool fn_8003C92C(const Chao::CSD::RCPtr<Chao::CSD::CTexList> &textures);
     /* Calls fn_8003D914(true) on every tour; returns whether any of them returned true. */
     bool fn_8003CDF4();

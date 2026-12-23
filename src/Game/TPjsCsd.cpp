@@ -48,7 +48,7 @@ TPjsCsd::~TPjsCsd() {
 
 bool TPjsCsd::fn_8003FE2C() {
     if (m_project != NULL) {
-        m_project->fn_8036DAD4();
+        m_project->Update();
         RCPtr<CScene> scene(fn_8003FAC4());
         if (scene == lbl_805EE118) {
             field_0x50 = false;
@@ -91,7 +91,7 @@ bool TPjsCsd::fn_8003FB10() {
         if (scene != lbl_805EE118) {
             scene->SetMotion(request->name);
         } else {
-            scene = m_project->fn_8036D7D4(m_sceneName, request->name, NULL);
+            scene = m_project->CreateScene(m_sceneName, request->name, NULL);
         }
     }
     if (scene != lbl_805EE118) {
@@ -249,7 +249,7 @@ void TPjsCsd::ClearMotions() {
  * what they call (0x8003DFB0-0x8003E388). The E3 2005 prototype (G9SJ8P) has the two destructors
  * among them here, too (0x80054F70 and 0x80054FCC). Revisit if the real body is found. */
 static RCPtr<CNode> TPjsCsd_StrippedGetNode(const TPjsCsd *csd, const char *name) {
-    RCPtr<CNode> node(csd->fn_8003FAC4()->fn_803666B4(name));
+    RCPtr<CNode> node(csd->fn_8003FAC4()->GetNode(name));
 
     return node;
 }
@@ -287,13 +287,13 @@ bool TPjsSceneTour::fn_8003D914(bool updateWhenIdle) {
     if (fn_8003D7D8()) {
         if (m_queue.empty()) {
             if (updateWhenIdle) {
-                field_0xC->fn_80366F9C();
+                field_0xC->Update();
             }
             return false;
         }
         fn_8003D870();
     }
-    field_0xC->fn_80366F9C();
+    field_0xC->Update();
     return true;
 }
 
@@ -381,7 +381,7 @@ bool UnkSceneTourList_8003CEF8::fn_8003CEF8(RCPtr<CSceneList> scenes, const char
     int i;
     bool result = true;
     for (i = 0; i < count; ++i) {
-        TPjsSceneTour *tour = new TPjsSceneTour(scenes->fn_8036F470(names[i]));
+        TPjsSceneTour *tour = new TPjsSceneTour(scenes->GetScene(names[i]));
         if (tour->fn_8003CBEC() != lbl_805EE118) {
             result &= fn_8003D080(tour, names[i]);
         } else {
@@ -423,7 +423,7 @@ bool UnkSceneTourList_8003CEF8::fn_8003C92C(const RCPtr<CTexList> &textures) {
     for (std::vector<UnkSceneTourEntry_8003D080>::iterator entry = m_entries.begin();
          entry != m_entries.end(); ++entry) {
         if (entry->enabled) {
-            entry->tour->fn_8003CBEC()->fn_803667A4(textures);
+            entry->tour->fn_8003CBEC()->Draw(textures);
         }
     }
     return true;

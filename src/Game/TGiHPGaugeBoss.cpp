@@ -28,7 +28,7 @@ class TGiHPGaugeBossImpl {
     ~TGiHPGaugeBossImpl();
 
     /* While the gauge is enabled and the project has the scene "Scene_0000": sets the scene's
-     * frame from the value and calls the project's fn_8036DAD4. */
+     * frame from the value and updates the project by the default step. */
     void Update();
     /* The draw layer's callback: draws the project while lbl_8057D6A0's byte at 0x148 is set and
      * the gauge is enabled. */
@@ -47,7 +47,7 @@ TGiHPGaugeBossImpl::TGiHPGaugeBossImpl() {
         RenderDrawCallback(boost::bind(&TGiHPGaugeBossImpl::OnDraw, this, _1));
     m_project = new CProject;
     m_project->LoadFile(TCsdSystem::Instance()->fn_800423B8("CsdFiles/BossGauge", 0));
-    m_project->fn_8036D598(0);
+    m_project->CreateScenes(0);
 }
 
 TGiHPGaugeBossImpl::~TGiHPGaugeBossImpl() {
@@ -65,7 +65,7 @@ void TGiHPGaugeBossImpl::Update() {
 
             frame *= 1.0f - s_value;
             scene->SetFrame(frame);
-            m_project->fn_8036DAD4();
+            m_project->Update();
         }
     }
 }

@@ -64,10 +64,10 @@ class CSceneObserver : public CObserverBase<CScene>, public CBase {
     virtual ~CSceneObserver();
     virtual void OnReachEnd(CScene *scene) {}
     virtual void OnReachStart(CScene *scene) {}
-    virtual void fn_8036F96C(CScene *scene) {}
-    virtual void fn_8036F970(CScene *scene) {}
-    virtual void fn_8036F974(CScene *scene) {}
-    virtual void fn_8036F978(CScene *scene) {}
+    virtual void OnBeforeUpdate(CScene *scene) {}
+    virtual void OnAfterUpdate(CScene *scene) {}
+    virtual void OnBeforeDraw(CScene *scene) {}
+    virtual void OnAfterDraw(CScene *scene) {}
 };
 CHECK_SIZEOF(Chao::CSD::CSceneObserver, 0x10);
 
@@ -149,7 +149,8 @@ CHECK_SIZEOF(Chao::CSD::SceneNodeKey, 0x8);
 
 /* A scene: its file data (the CResourceBase base), a palette of runtime entries built from it and
  * the playback of one of its motions. SubjectBase is its second base at 0xC; the six
- * callback lists and node cache are constructed separately by the native scene constructor. */
+ * callback lists and node cache are constructed separately by the native scene constructor. The
+ * names of its functions and members are inferred. */
 class CScene : public CResourceBase<Scene>,
                public SubjectBase<CSceneObserver, CScene>,
                public CBase {
@@ -158,10 +159,10 @@ class CScene : public CResourceBase<Scene>,
     typedef std::map<SceneNodeKey, RCPtr<CNode> > NodeMap;
 
     CScene() : m_objects(NULL) {
-        fn_80367500();
+        Initialize();
     }
     /* Not in the game (see csdmScene.cpp). */
-    CScene(Scene *scene, const RCPtr<unsigned char> &ref, const char *key, CProject *project,
+    CScene(Scene *scene, const RCPtr<unsigned char> &ref, const char *name, CProject *project,
            const CFontCollection *fonts);
     virtual ~CScene();
     /* other must be a CScene (inferred from the derived playback and handle fields read). */
@@ -170,27 +171,35 @@ class CScene : public CResourceBase<Scene>,
     /* Frame update, drawing and the subject its observers are told about, in the order of the
      * vtable. The update reacts to a reached end before it updates the palette and advances the
      * frame. */
-    virtual void fn_803669B8(f32 step);
-    virtual void fn_803667A4(const RCPtr<CTexList> &textures);
+    virtual void Update(f32 step);
+    virtual void Draw(const RCPtr<CTexList> &textures);
     virtual CScene *GetSubject() {
         return this;
     }
 
+    /* The update with the library's default step (SetDefaultStep). */
+    void Update();
+
     /* Initializes playback state and allocates the placement-object block when absent. */
-    void fn_80367500();
-    /* Attaches scene data, its project key and optional fonts (signature inferred). */
-    void fn_803648DC(Scene *scene, const RCPtr<unsigned char> &ref, const char *key,
-                     CProject *project, const CFontCollection *fonts);
+    void Initialize();
+    /* Attaches the scene's data, its name in the project and optional fonts (signature
+     * inferred). */
+    void Attach(Scene *scene, const RCPtr<unsigned char> &ref, const char *name, CProject *project,
+                const CFontCollection *fonts);
     /* Replaces fonts in this scene and its cached nodes, then rebuilds with non-null fonts. */
-    void fn_80364538(const CFontCollection *fonts);
-    const char *fn_803674F8() const;
-    f32 fn_80365424() const;
-    /* Invokes the virtual update with the library's mutable default step. */
-    void fn_80366F9C();
-    /* Finds or creates the cached node for an element; null gives an empty reference. */
-    RCPtr<CNode> fn_80366468(const UnkNodeEntry_80366640 *elementRef);
-    UnkNodeEntry_80366640 fn_80366640(const char *name); /* Signature inferred. */
-    RCPtr<CNode> fn_803666B4(const char *name);
+    void SetFonts(const CFontCollection *fonts);
+
+    /* The keys of the project's two maps of scenes. */
+    const char *GetName() const;
+    f32 GetDrawOrder() const;
+
+    /* The node of an element, by the element's name or by its entry in the scene's node table. The
+     * scene creates a node when it is first asked for and keeps it. A name the scene does not have
+     * and a null entry give a pointer that holds none. */
+    RCPtr<CNode> GetNode(const char *name);
+    RCPtr<CNode> GetNode(const UnkNodeEntry_80366640 *elementRef);
+    /* A copy of the entry of that name, or an entry with a null name (signature inferred). */
+    UnkNodeEntry_80366640 FindNodeEntry(const char *name);
 
     /* The first and last frame of a motion (by name or by its index in the scene's data); a name
      * the scene does not have, or data older than version 2, gives the frame range of the motion
@@ -206,12 +215,12 @@ class CScene : public CResourceBase<Scene>,
     /* The pattern of the scene's own element, created when first needed (name inferred). */
     CMotionPattern *GetRootPattern();
 
-    /* Drops the old root pattern and the reference at 0x84, then copies pattern unless it is null
-     * (name inferred). */
+    /* Drops the old root pattern and the parent node, then copies pattern unless it is null (name
+     * inferred). */
     void SetRootPattern(const CMotionPattern *pattern);
 
     /* Returns 1 if any layer's root palette entry has a non-null matrix.sub0, otherwise 0. */
-    int fn_8036635C() const;
+    int HasRootMatrix() const;
 
     /* The same for one layer (name inferred; a function of its own in the Xbox version). */
     int HasRootMatrix(const MotionPaletteLayer &layer, const LayerData &data) const {
@@ -221,13 +230,17 @@ class CScene : public CResourceBase<Scene>,
         return 0;
     }
 
-    /* Assigns the node reference, conditionally rebuilds its owning scene's palette, then drops
-     * the standalone root pattern. */
-    void fn_803663C0(const RCPtr<CNode> &node);
+    /* Attaches the scene to a node of another scene (its only caller attaches the icon scenes of
+     * EggLastMechSlotDisp2D to a node of the scene "DisplaySml"): the node's pattern takes the
+     * place of the root pattern, which is deleted, as the parent of the scene's entries. When the
+     * scene has a root matrix, the palette of the node's scene is rebuilt (CNode::fn_8036A20C),
+     * which needs that scene's fonts (see RebuildPalette). A pointer that holds none detaches the
+     * scene. */
+    void SetParent(const RCPtr<CNode> &node);
 
-    /* The node reference that fn_803663C0 assigns (inferred; not in the game, see
-     * csdmScene.cpp). */
-    RCPtr<CNode> GetField0x84() const;
+    /* The node the scene is attached to, or a pointer that holds none (inferred; not in the game,
+     * see csdmScene.cpp). */
+    RCPtr<CNode> GetParent() const;
 
     /* Set the root pattern's hidden flag, translation (in screen units) and scale (names
      * inferred). */
@@ -264,7 +277,7 @@ class CScene : public CResourceBase<Scene>,
     void SetFrame(f32 frame);
 
     /* Initialises the frame range and both frame positions from the attached data. */
-    void fn_8036674C();
+    void ResetFrames();
 
     /* The speed the frame advances at (name inferred). */
     f32 GetSpeed() const;
@@ -313,15 +326,15 @@ class CScene : public CResourceBase<Scene>,
     /* 0x78 */ f32 m_speed;
     /* 0x7C */ f32 m_startFrame;
     /* 0x80 */ f32 m_endFrame;
-    /* 0x84 */ RCPtr<CNode> field_0x84;
+    /* 0x84 */ RCPtr<CNode> m_parent;
     /* 0x88 */ CMotionPattern *m_rootPattern;
     /* 0x8C */ s32 m_paused;
     /* 0x90 */ CSceneMotionRepeat m_motionRepeat;
     /* 0xA8 */ s32 m_motionIndex;
-    /* 0xAC */ f32 field_0xAC;
+    /* 0xAC */ f32 m_drawOrder;
     /* 0xB0 */ NodeMap m_nodes;
     /* The project compares this key with strcmp (type inferred). */
-    /* 0xC0 */ const char *field_0xC0;
+    /* 0xC0 */ const char *m_name;
     /* 0xC4 */ RCPtr<UnkNodePayload_80364C40> field_0xC4;
     /* The project the scene was created by, set while it belongs to one (name inferred: the
      * project's destructor clears it in each of its scenes). */
@@ -332,20 +345,20 @@ CHECK_OFFSETOF(Chao::CSD::CScene, m_motion, 0x64);
 CHECK_OFFSETOF(Chao::CSD::CScene, m_endCallbacks, 0x1C);
 CHECK_OFFSETOF(Chao::CSD::CScene, m_nodes, 0xB0);
 CHECK_OFFSETOF(Chao::CSD::CScene, m_endFrame, 0x80);
-CHECK_OFFSETOF(Chao::CSD::CScene, field_0x84, 0x84);
+CHECK_OFFSETOF(Chao::CSD::CScene, m_parent, 0x84);
 CHECK_OFFSETOF(Chao::CSD::CScene, m_rootPattern, 0x88);
 CHECK_OFFSETOF(Chao::CSD::CScene, m_paused, 0x8C);
 CHECK_OFFSETOF(Chao::CSD::CScene, m_motionRepeat, 0x90);
 CHECK_OFFSETOF(Chao::CSD::CScene, m_motionIndex, 0xA8);
-CHECK_OFFSETOF(Chao::CSD::CScene, field_0xC0, 0xC0);
+CHECK_OFFSETOF(Chao::CSD::CScene, m_name, 0xC0);
 CHECK_OFFSETOF(Chao::CSD::CScene, field_0xC4, 0xC4);
 CHECK_OFFSETOF(Chao::CSD::CScene, m_project, 0xC8);
 CHECK_SIZEOF(Chao::CSD::CScene, 0xD0);
 CHECK_SIZEOF(Chao::CSD::CScene::CallbackList, 0xC);
 CHECK_SIZEOF(Chao::CSD::CScene::NodeMap, 0x10);
 
-/* Stores the default step used by the scene's no-argument update (name unknown). */
-void fn_803649F8(f32 step);
+/* Sets the step of the scenes' update without an argument (name inferred). */
+void SetDefaultStep(f32 step);
 
 } // namespace CSD
 } // namespace Chao

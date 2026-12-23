@@ -229,7 +229,7 @@ SavePointSelectImpl::SavePointSelectImpl(int count, int currentCheckpoint) {
             RCPtr<CScene> scene = m_icons[i]->GetScene(sceneName);
             char nodeName[32];
             sprintf(nodeName, "%d", i + 1);
-            RCPtr<CNode> node = scene->fn_803666B4(nodeName);
+            RCPtr<CNode> node = scene->GetNode(nodeName);
             scene->SetTranslation(node->GetTranslation());
             if (m_selection == i) {
                 scene->SetEndRepeatType(Chao::CSD::MOTION_REPEAT_ONCE);
@@ -239,7 +239,7 @@ SavePointSelectImpl::SavePointSelectImpl(int count, int currentCheckpoint) {
             RCPtr<CScene> scene = m_icons[i]->GetScene(s_iconScene);
             char nodeName[32];
             sprintf(nodeName, "%d", i + 1);
-            RCPtr<CNode> node = scene->fn_803666B4(nodeName);
+            RCPtr<CNode> node = scene->GetNode(nodeName);
             scene->SetTranslation(node->GetTranslation());
         }
     }
@@ -251,7 +251,7 @@ SavePointSelectImpl::SavePointSelectImpl(int count, int currentCheckpoint) {
             RCPtr<CScene> scene = m_shadow->GetScene(s_shadowScene);
             char nodeName[32];
             sprintf(nodeName, "%d", i + 1);
-            RCPtr<CNode> node = scene->fn_803666B4(nodeName);
+            RCPtr<CNode> node = scene->GetNode(nodeName);
             scene->SetTranslation(node->GetTranslation());
         }
     }
@@ -340,7 +340,7 @@ void SavePointSelectImpl::UpdateInput(float dt) {
             RCPtr<CScene> scene = m_icons[m_selection]->CreateScene(s_iconScene, 3, 0);
             char nodeName[32];
             sprintf(nodeName, "%d", m_selection + 1);
-            RCPtr<CNode> node = scene->fn_803666B4(nodeName);
+            RCPtr<CNode> node = scene->GetNode(nodeName);
             scene->SetTranslation(node->GetTranslation());
             scene->SetEndRepeatType(Chao::CSD::MOTION_REPEAT_ONCE);
         }
@@ -350,7 +350,7 @@ void SavePointSelectImpl::UpdateInput(float dt) {
             RCPtr<CScene> scene = m_icons[previous]->CreateScene(s_iconScene, 1, 0);
             char nodeName[32];
             sprintf(nodeName, "%d", previous + 1);
-            RCPtr<CNode> node = scene->fn_803666B4(nodeName);
+            RCPtr<CNode> node = scene->GetNode(nodeName);
             scene->SetTranslation(node->GetTranslation());
         }
         fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0xE002, 0, 0);
@@ -371,7 +371,7 @@ void SavePointSelectImpl::UpdateInput(float dt) {
             RCPtr<CScene> scene = m_icons[i]->CreateScene(s_iconScene, 4, 0);
             char nodeName[32];
             sprintf(nodeName, "%d", i + 1);
-            RCPtr<CNode> node = scene->fn_803666B4(nodeName);
+            RCPtr<CNode> node = scene->GetNode(nodeName);
             scene->SetTranslation(node->GetTranslation());
             scene->SetEndRepeatType(Chao::CSD::MOTION_REPEAT_ONCE);
         }

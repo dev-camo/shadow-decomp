@@ -50,7 +50,7 @@ class GiHPGaugeEnemyImpl {
      * gauge is enabled and there is a project. When the project has the scene "HPBar", it places
      * the scene for the current screen and returns without drawing when PlaceScene returns false;
      * otherwise it updates the outline, sets the scene's frame to 20 times 1 less the value and
-     * calls the project's fn_8036DAD4. Then it draws the project. */
+     * updates the project by the default step. Then it draws the project. */
     void OnDraw(RednerDrawArgs &args);
 
     /* Matching workaround: the members below, except SetPosition, are inline functions that
@@ -127,22 +127,22 @@ GiHPGaugeEnemyImpl::GiHPGaugeEnemyImpl() {
         m_project = new CProject(*s_project);
 
         if (m_project != 0) {
-            m_project->fn_8036D598(0);
+            m_project->CreateScenes(0);
 
             RCPtr<CScene> scene = m_project->GetScene("HPBar");
             RCPtr<CNode> node;
 
-            node = scene->fn_803666B4("outline");
+            node = scene->GetNode("outline");
             if (node != NULL) {
                 m_outlineX = node->GetTranslateX();
             }
 
-            node = scene->fn_803666B4("outlinel");
+            node = scene->GetNode("outlinel");
             if (node != NULL) {
                 m_outlineLeftX = node->GetTranslateX();
             }
 
-            node = scene->fn_803666B4("outliner");
+            node = scene->GetNode("outliner");
             if (node != NULL) {
                 m_outlineRightX = node->GetTranslateX();
             }
@@ -199,9 +199,9 @@ void GiHPGaugeEnemyImpl::UpdateOutline(RCPtr<CScene> scene) {
         width = 4.0f;
     }
 
-    RCPtr<CNode> outline = scene->fn_803666B4("outline");
-    RCPtr<CNode> left = scene->fn_803666B4("outlinel");
-    RCPtr<CNode> right = scene->fn_803666B4("outliner");
+    RCPtr<CNode> outline = scene->GetNode("outline");
+    RCPtr<CNode> left = scene->GetNode("outlinel");
+    RCPtr<CNode> right = scene->GetNode("outliner");
 
     if (!outline || !left || !right) {
         return;
@@ -230,7 +230,7 @@ void GiHPGaugeEnemyImpl::OnDraw(RednerDrawArgs &args) {
             float frame = 20.0f * (1.0f - m_value);
 
             scene->SetFrame(frame);
-            m_project->fn_8036DAD4();
+            m_project->Update();
         }
 
         m_project->Draw();

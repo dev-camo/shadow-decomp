@@ -13,7 +13,7 @@
 /* The project object of the library (csdmProject.h/.cpp, the original names from the library's
  * allocation calls): the file data of a CSD project, the scenes created from it and the texture
  * list they draw with. The names CProject and Project are in the game's RTTI; Project is the
- * project's file data. Function names are inferred. */
+ * project's file data. The names of the functions and of the members are inferred. */
 namespace Chao {
 namespace CSD {
 
@@ -70,7 +70,7 @@ class CProject : public CResourceBase<Project>, public CBase {
      * scene (name inferred). */
     void SetFonts(const CFontCollection *fonts);
 
-    /* The copy constructor: constructs the members, calls fn_8036E39C and then Copy through the
+    /* The copy constructor: constructs the members, calls Initialize and then Copy through the
      * virtual table. Three of its seven calls copy a project that the caller's file created and
      * loaded (USA 0x800BFD38 in GiHPGaugeEnemyImpl's constructor, 0x8032E480 and 0x8033B700),
      * where a converting constructor from the resource base would lose to the implicit copy
@@ -82,15 +82,15 @@ class CProject : public CResourceBase<Project>, public CBase {
      * the deleting destructor frees them through FreeObject, while CResourceBase<Project>'s type
      * record names no base, so CBase is a base of CProject itself. */
     CProject(const CProject &other) {
-        fn_8036E39C();
+        Initialize();
         Copy(other);
     }
 
-    /* Builds an empty project: constructs the members and calls fn_8036E39C. Inline: the game's
+    /* Builds an empty project: constructs the members and calls Initialize. Inline: the game's
      * copy at 0x8003E808 in the USA release, which every caller in the game uses, is an out-of-line
      * copy of it. */
     CProject() {
-        fn_8036E39C();
+        Initialize();
     }
 
     /* Takes every scene out of the project with RemoveScene (name inferred). */
@@ -99,16 +99,27 @@ class CProject : public CResourceBase<Project>, public CBase {
     /* The project's scene of that name, or a pointer that holds none (name inferred). */
     RCPtr<CScene> GetScene(const char *name);
 
-    /* Creates the named scene (a path when name contains '/') and requests motion with SetMotion.
-     * SetMotion ignores the current index and indices at or above the scene's motion count.
-     * Returns an empty handle when project data or the named scene is absent (names inferred).
-     * creator, when given, supplies the new scene through its first virtual function; otherwise
-     * the project constructs it. */
+    /* Creates the named scene (a path when name contains '/') and sets its motion, by index or by
+     * name, with SetMotion, which ignores the current index, indices at or above the scene's motion
+     * count and unknown names. The third form sets none. Returns a pointer that holds none when
+     * project data or the named scene is absent. creator, when given, supplies the new scene
+     * through its first virtual function; otherwise the project constructs it. */
     RCPtr<CScene> CreateScene(const char *name, int motion, UnkSceneCreator_8036C0C4 *creator);
+    RCPtr<CScene> CreateScene(const char *name, const char *motion,
+                              UnkSceneCreator_8036C0C4 *creator);
+    RCPtr<CScene> CreateScene(const char *name, UnkSceneCreator_8036C0C4 *creator);
 
-    /* With project data, forwards dt to each scene's virtual update in draw order.
-     * The normal scene update applies its data scaling, pause, speed and frame bounds. */
+    /* Creates all scenes of the project, or those of the named folder and its subfolders (a path
+     * when name contains '/'), sets motion 0 for each and returns them in a list. Returns a pointer
+     * that holds none without project data or when there is no such folder. */
+    RCPtr<CSceneList> CreateScenes(UnkSceneCreator_8036C0C4 *creator);
+    RCPtr<CSceneList> CreateScenes(const char *name, UnkSceneCreator_8036C0C4 *creator);
+
+    /* With project data, applies the queued removals and draw-order changes, then updates each
+     * scene in draw order, by dt or by the library's default step. The normal scene update applies
+     * its data scaling, pause, speed and frame bounds. */
     void Update(f32 dt);
+    void Update();
 
     /* Draws the scenes in draw order with the project's texture list, between RenderState's
      * Enter and Leave, when project data and a texture list are present (name inferred). */
@@ -125,7 +136,7 @@ class CProject : public CResourceBase<Project>, public CBase {
     typedef std::list<OrderChange> OrderChangeList;
 
     /* 0x0C */ NameMap m_scenes;
-    /* 0x1C */ OrderMap m_drawOrder;
+    /* 0x1C */ OrderMap m_scenesByOrder;
     /* 0x2C */ RCPtr<CTexList> m_texList;
     /* 0x30 */ CFontCollection *m_fonts;
     /* 0x34 */ RemovalList m_removals;
@@ -152,30 +163,39 @@ class CProject : public CResourceBase<Project>, public CBase {
         OrderMap::iterator m_position;
     };
 
-    iterator fn_8036CC50();
-    iterator fn_8036CCA4();
-    RCPtr<CScene> fn_8036CCEC(CScene *scene);
-    void fn_8036CDB0(const RCPtr<CScene> &scene);
-    void fn_8036CE94(const RCPtr<CScene> &scene);
-    void fn_8036D054(const RCPtr<CScene> &scene);
-    void fn_8036D0BC(const RCPtr<CScene> &scene);
-    void fn_8036D700(CScene *scene);
-    void fn_8036C3AC();
-    void fn_8036C8E0(OrderChangeList::iterator &change);
-    void fn_8036CB58();
-    void fn_8036E39C();
-    void fn_8036DAD4();
-    RCPtr<CScene> fn_8036C0C4(const char *name, UnkSceneCreator_8036C0C4 *creator);
-    RCPtr<CScene> fn_8036BCAC(Scene *data, const char *name, const RCPtr<CSceneList> &scenes,
+    /* The scenes in draw order. */
+    iterator begin();
+    iterator end();
+
+    /* What the constructors do once the members are constructed: clears m_fonts. */
+    void Initialize();
+
+    /* Puts a scene into the two maps. */
+    void AddScene(const RCPtr<CScene> &scene);
+    /* Takes a scene out of the maps and clears its project, if it has one. */
+    void DetachScene(const RCPtr<CScene> &scene);
+    void RemoveFromNameMap(const RCPtr<CScene> &scene);
+    void RemoveFromOrderMap(const RCPtr<CScene> &scene);
+    /* The project's reference to a scene, or a pointer that holds none when the order map does not
+     * have the scene under its draw order. */
+    RCPtr<CScene> FindScene(CScene *scene);
+
+    /* Queues a scene that the project has for the next update, which detaches it. */
+    void QueueRemoval(CScene *scene);
+    void ApplyRemovals();
+    /* Moves the scenes of m_orderChanges, each with the draw order it had, to their present place
+     * in the order map. */
+    void ApplyOrderChanges();
+    void ApplyOrderChange(OrderChangeList::iterator &change);
+
+    /* The steps of CreateScenes: every scene of a folder and its subfolders, one of them, which
+     * gets motion 0, and its creation, which adds it to the project and to scenes. */
+    void CreateFolderScenes(SceneFolder *folder, const RCPtr<CSceneList> &scenes,
+                            UnkSceneCreator_8036C0C4 *creator);
+    void CreateFolderScene(Scene *data, const char *name, const RCPtr<CSceneList> &scenes,
+                           UnkSceneCreator_8036C0C4 *creator);
+    RCPtr<CScene> CreateScene(Scene *data, const char *name, const RCPtr<CSceneList> &scenes,
                               UnkSceneCreator_8036C0C4 *creator);
-    RCPtr<CScene> fn_8036D7D4(const char *name, const char *motion,
-                              UnkSceneCreator_8036C0C4 *creator);
-    void fn_8036D1B0(Scene *data, const char *name, const RCPtr<CSceneList> &scenes,
-                     UnkSceneCreator_8036C0C4 *creator);
-    void fn_8036D238(SceneFolder *folder, const RCPtr<CSceneList> &scenes,
-                     UnkSceneCreator_8036C0C4 *creator);
-    RCPtr<CSceneList> fn_8036D2FC(const char *name, UnkSceneCreator_8036C0C4 *creator);
-    RCPtr<CSceneList> fn_8036D598(UnkSceneCreator_8036C0C4 *creator);
 };
 CHECK_OFFSETOF(Chao::CSD::CProject, m_texList, 0x2C);
 CHECK_OFFSETOF(Chao::CSD::CProject, m_fonts, 0x30);
