@@ -70,12 +70,12 @@ FootingBreak::FootingBreak(Task *parent, SetAdapter *owner)
     m_name = s_name;
 
     m_charInfo = fn_8015CD90(0x6B, 4);
-    fn_8015CF7C(m_charInfo.get());
+    m_charInfo->PrepareReceiveCommand();
     m_charInfo->m_commandUnit->m_handler =
         CharCommandHandler(boost::bind(&FootingBreak::OnCommand, this, _1));
 
     m_charInfo2 = fn_8015CD90(0x6C, 4);
-    fn_8015CF7C(m_charInfo2.get());
+    m_charInfo2->PrepareReceiveCommand();
     m_charInfo2->m_commandUnit->m_handler =
         CharCommandHandler(boost::bind(&FootingBreak::OnCommand2, this, _1));
 

@@ -20,10 +20,9 @@ void GadgetCharInfo::fn_801DC980(CharCommand *command) {
     }
 }
 
-/* Allocates info->m_commandUnit when empty (requires non-null info). */
-void fn_8015CF7C(GadgetCharInfo *info) {
-    if (!info->m_commandUnit) {
-        info->m_commandUnit = boost::shared_ptr<CharCommandUnit>(new CharCommandUnit());
+void GadgetCharInfo::PrepareReceiveCommand() {
+    if (!m_commandUnit) {
+        m_commandUnit = boost::shared_ptr<CharCommandUnit>(new CharCommandUnit());
     }
 }
 

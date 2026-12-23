@@ -47,7 +47,7 @@ const char *CityBombBig::s_name = "CityBombBig";
 CityBombBig::CityBombBig(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
     m_charInfo = fn_8015CD90(0x54, 4);
-    fn_8015CF7C(m_charInfo.get());
+    m_charInfo->PrepareReceiveCommand();
     m_charInfo->m_commandUnit->m_handler =
         CharCommandHandler(boost::bind(&CityBombBig::OnCommand, this, _1));
     ReadOwner(owner);

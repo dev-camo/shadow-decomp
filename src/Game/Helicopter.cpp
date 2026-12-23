@@ -65,7 +65,7 @@ const char *Helicopter::s_name = "Helicopter";
 Helicopter::Helicopter(Task *parent, SetAdapter *owner) : Gadget(parent, owner), m_states(0) {
     m_name = s_name;
     m_charInfo = fn_8015CD90(0x53, 4);
-    fn_8015CF7C(m_charInfo.get());
+    m_charInfo->PrepareReceiveCommand();
     m_charInfo->m_commandUnit->m_handler =
         CharCommandHandler(boost::bind(&Helicopter::OnCommand, this, _1));
     ReadOwner(owner);

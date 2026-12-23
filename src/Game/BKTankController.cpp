@@ -160,7 +160,7 @@ Controller::Controller(Task *parent, boost::shared_ptr<PathObject> object) : Tas
     m_name = s_name;
     m_charInfo = fn_8015CD90(0x92, 4);
     fn_801DCD8C(CharInfoTableSingleton::Instance(), m_charInfo);
-    fn_8015CF7C(m_charInfo.get());
+    m_charInfo->PrepareReceiveCommand();
     m_charInfo->m_commandUnit->m_handler =
         CharCommandHandler(boost::bind(&Controller::OnCommand, this, _1));
     m_object = object;

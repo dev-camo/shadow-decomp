@@ -36,10 +36,10 @@ SetCloseWall::SetCloseWall(Task *parent, SetAdapter *owner) : Gadget(parent, own
     m_charInfo[0] = fn_8015CD90(0x7B, 4);
     m_charInfo[1] = fn_8015CD90(0x7B, 4);
 
-    fn_8015CF7C(m_charInfo[0].get());
+    m_charInfo[0]->PrepareReceiveCommand();
     m_charInfo[0]->m_commandUnit->m_handler =
         CharCommandHandler(boost::bind(&SetCloseWall::OnCommand, this, _1));
-    fn_8015CF7C(m_charInfo[1].get());
+    m_charInfo[1]->PrepareReceiveCommand();
     m_charInfo[1]->m_commandUnit->m_handler =
         CharCommandHandler(boost::bind(&SetCloseWall::OnCommand, this, _1));
 

@@ -26,7 +26,7 @@ ContainerUnbreak::ContainerUnbreak(Task *parent, SetAdapter *owner)
     m_name = s_name;
     fn_800C9DBC(owner, &m_kind, sizeof(m_kind));
     m_charInfo = fn_8015CD90(4, 4);
-    fn_8015CF7C(m_charInfo.get());
+    m_charInfo->PrepareReceiveCommand();
     m_charInfo->m_commandUnit->m_handler =
         CharCommandHandler(boost::bind(&ContainerUnbreak::OnCommand, this, _1));
     m_model = fn_8015F9D8(RESOURCE_COMMON_GADGET, 0xCD);

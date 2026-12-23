@@ -56,7 +56,7 @@ FootingMovable::FootingMovable(Task *parent, SetAdapter *owner) : Gadget(parent,
     m_name = s_name;
 
     m_charInfo = fn_8015CD90(0x20, 4);
-    fn_8015CF7C(m_charInfo.get());
+    m_charInfo->PrepareReceiveCommand();
     m_charInfo->m_commandUnit->m_handler =
         CharCommandHandler(boost::bind(&FootingMovable::OnCommand, this, _1));
 

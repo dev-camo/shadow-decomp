@@ -39,7 +39,7 @@ TurnOverTask::TurnOverTask(Task *parent, SetAdapter *owner, UnkResourceKey model
                            const char *fileName)
     : Gadget(parent, owner) {
     m_charInfo = fn_8015CB88(0x25, 4, "TurnOver");
-    fn_8015CF7C(m_charInfo.get());
+    m_charInfo->PrepareReceiveCommand();
     m_charInfo->m_commandUnit->m_handler =
         CharCommandHandler(boost::bind(&TurnOverTask::OnCommand, this, _1));
     ReadOwner(owner);

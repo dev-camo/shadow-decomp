@@ -30,7 +30,7 @@ const char *SuctionPillar::s_name = "SuctionPillar";
 SuctionPillar::SuctionPillar(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
     m_charInfo = fn_8015CD90(0x90, 4);
-    fn_8015CF7C(m_charInfo.get());
+    m_charInfo->PrepareReceiveCommand();
     m_charInfo->m_commandUnit->m_handler =
         CharCommandHandler(boost::bind(&SuctionPillar::OnCommand, this, _1));
     ReadOwner(owner);
