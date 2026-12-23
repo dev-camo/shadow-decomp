@@ -7,14 +7,15 @@
  * sfmpv_ChkBufSiz, SFMPV_GetRead and SFMPV_AddRead differ in size there but sit at the same
  * positions. The static inline helpers exist only as inline expansions here. The PlayStation 2
  * release (SLUS-21261) has the same Sofdec version compiled without automatic inlining and keeps
- * them as functions of their own; "PS2" at the end of a comment gives the address there. A few of
- * them have steps there that the GameCube build lacks (0x1ADA58, 0x1B0208, 0x1B02B0).
+ * them, except sfmpv_StopMpv, as functions of their own; "PS2" at the end of a comment gives the
+ * address there. A few of them have steps there that the GameCube build lacks (0x1ADA58, 0x1B0208,
+ * 0x1B02B0).
  *
  * The helpers' names are those of the PlayStation 2 build of Sonic Heroes, taken from the Sonic
  * Heroes decompilation (see docs/PROVENANCE.md). That game has an older version of this file with
- * most of the helpers in the same order. Seven have no counterpart there and inferred names:
+ * most of the helpers in the same order. Eight have no counterpart there and inferred names:
  * sfmpv_SetPicUsrBuf, sfmpv_DecodeHdrDat, sfmpv_IsOutputDone, sfmpv_UpdateFlowCnt,
- * sfmpv_UpdateFrmTtu, sfmpv_SetFrmTtu and sfmpv_GetRefCnt. The names of two more,
+ * sfmpv_UpdateFrmTtu, sfmpv_SetFrmTtu, sfmpv_GetRefCnt and sfmpv_StopMpv. The names of two more,
  * sfmpv_CopyPicUsrInf and sfmpv_GetVfrmDataFromFrmInf, are those of that PlayStation 2 build as
  * well, but the project's table does not show their place, so they are assigned by what the
  * functions do.
@@ -2485,8 +2486,25 @@ Sint32 SFMPV_Start(SFD sfd) {
     return 0;
 }
 
+/* The result of SFMPV_Stop: 0, whether the driver handle is set or not (an inferred function).
+ *
+ * Matching workaround: a test without effect in an inlined function. The original loads the handle,
+ * compares it with zero and returns 0 without a branch (0x803F3B80). The compiler drops the second
+ * of two equal constants, and with it the branch, only for variables of inlined functions; with the
+ * same code in SFMPV_Stop itself both stay (6 instructions, the original has 4). The PlayStation 2
+ * and Xbox releases return 0 without a test. Revisit if another build shows what depended on the
+ * handle. */
+static inline Sint32 sfmpv_StopMpv(SFD sfd) {
+    Sint32 ret = 0;
+
+    if (SFMPV_WK(sfd) == 0) {
+        ret = 0;
+    }
+    return ret;
+}
+
 Sint32 SFMPV_Stop(SFD sfd) {
-    return 0;
+    return sfmpv_StopMpv(sfd);
 }
 
 Sint32 SFMPV_Pause(SFD sfd) {
