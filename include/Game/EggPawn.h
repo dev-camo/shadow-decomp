@@ -22,11 +22,8 @@ class UnkGadgetOwner_800C9CD0;
  * ratio; positions 1 and 2 also have x and z offsets, which slot 0x244 (fn_8017C494) adds to the
  * enemy's field_0x48. */
 struct UnkEggPawnSetData_8017D620 : public UnkEnemySetDataCommon {
-    /* Matching workaround: this record repeats UnkEnemySetData's seven defaults instead of
-     * deriving from UnkEnemySetData (the same inlining limit as the workaround there). Derived
-     * from it, MWCC no longer expands this constructor into EggPawnBase's (0x8017D620, USA): a
-     * weak __ct__26UnkEggPawnSetData_8017D620Fv (0x88 bytes) appears and EggPawnBase's
-     * constructor shrinks from 0x168 to 0xF0 bytes. Revisit with UnkEnemySetData's workaround. */
+    /* Repeats UnkEnemySetData's seven defaults instead of deriving from that record: the original
+     * expands this constructor in EggPawnBase's (see UnkEnemySetData). */
     UnkEggPawnSetData_8017D620() {
         moveRange = 200.0f;
         searchRange = 0.0f;

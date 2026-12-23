@@ -18,10 +18,8 @@ namespace GunBigfoot {
 /* GunBigfoot's placement parameters (placeholder type name), in the order of the GUN_BIGFOOT
  * parameter table. */
 struct UnkGunBigfootSetData_802880E4 : public UnkEnemySetDataCommon {
-    /* Matching workaround: like EggShadowAndroid's set data, this record assigns the common
-     * defaults instead of deriving from UnkEnemySetData. Derived from it, the constructor is
-     * emitted out of line (a weak 0x40-byte copy) instead of being expanded in GunBigfoot's
-     * constructor. Revisit with UnkEnemySetData's workaround. */
+    /* Repeats UnkEnemySetData's seven defaults instead of deriving from that record: the original
+     * expands this constructor in GunBigfoot's (see UnkEnemySetData). */
     UnkGunBigfootSetData_802880E4() {
         moveRange = 200.0f;
         searchRange = 0.0f;

@@ -57,9 +57,8 @@ class EggPierrotAI : public EnemyBaseAI {
 /* EggPierrot's placement parameters (placeholder type name), in the order of the EGG_PIERROT
  * parameter table. */
 struct UnkEggPierrotSetData_8028AC50 : public UnkEnemySetDataCommon {
-    /* Matching workaround: as in BkGiant's and GunBigfoot's set data, this record assigns the
-     * common defaults instead of deriving from UnkEnemySetData, whose constructor would then be
-     * emitted out of line. Revisit with UnkEnemySetData's workaround. */
+    /* Repeats UnkEnemySetData's seven defaults instead of deriving from that record: the original
+     * expands this constructor in EggPierrot's (see UnkEnemySetData). */
     UnkEggPierrotSetData_8028AC50() {
         moveRange = 200.0f;
         searchRange = 0.0f;

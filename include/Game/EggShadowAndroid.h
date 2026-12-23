@@ -37,9 +37,8 @@ class Belt;
  * the EGG_SHADOWANDROID table's MoveSpeedRatio, AppearType and OffsetPos entries. The enemy's
  * constructor (USA (GUPE8P) 0x8029D6BC) stores all the defaults itself. */
 struct UnkEggShadowAndroidSetData_8029D6BC : public UnkEnemySetDataCommon {
-    /* Matching workaround: like BkWorm's set data, this record assigns the six common defaults
-     * instead of deriving from UnkEnemySetData, whose constructor MWCC would then stop inlining.
-     * Revisit with UnkEnemySetData's workaround. */
+    /* Repeats UnkEnemySetData's seven defaults instead of deriving from that record: the original
+     * expands this constructor in EggShadowAndroid's (see UnkEnemySetData). */
     UnkEggShadowAndroidSetData_8029D6BC() {
         moveRange = 200.0f;
         searchRange = 0.0f;

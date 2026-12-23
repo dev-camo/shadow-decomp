@@ -19,7 +19,7 @@ class UnkGadgetOwner_800C9CD0;
 
 /* GunRobot's placement parameters (placeholder type name), in the order of the GUN_ROBOT table.
  * Pos0 is the placement point itself, so it has no coordinates. GunRobot's constructor
- * (0x8019625C) stores every default itself, as BkWorm's does (see the workaround there). */
+ * (0x8019625C) stores every default itself (see UnkEnemySetData). */
 struct UnkGunRobotSetData_8019625C : public UnkEnemySetDataCommon {
     UnkGunRobotSetData_8019625C() {
         moveRange = 200.0f;
