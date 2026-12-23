@@ -80,6 +80,19 @@ void UnkSwitchCounter_801660A0::fn_801658AC(u8 id, int delta) {
     }
 }
 
+/* Matching workaround: stands in for a function that the linker removed. The copy of
+ * ~shared_ptr<TrigerCounter> (USA (GUPE8P) 0x8016585C) stands between fn_80165770, which does not
+ * call it, and fn_801658AC. The compiler puts an inline function's copy behind the first function
+ * that calls it, and it generates a file's last function first, so there was a function here that
+ * called the destructor. The PS2 release (SLUS-21261) has the copy at the same place (0x43D100),
+ * and its fn_801658AC (0x43D170) has the destructor expanded. The E3 2005 prototype (G9SJ8P) has
+ * the copy, too (0x801AEA6C), and lacks the function. What else it did is not known. Revisit if a
+ * build that keeps the function turns up. */
+int UnkDeadStripped_8016585C(const boost::shared_ptr<TrigerCounter> &source) {
+    boost::shared_ptr<TrigerCounter> counter(source);
+    return counter->m_count;
+}
+
 boost::shared_ptr<TrigerCounter> UnkSwitchCounter_801660A0::fn_80165770(u8 id) const {
     return m_counters.find(id)->second;
 }
