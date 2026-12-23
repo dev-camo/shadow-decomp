@@ -294,7 +294,7 @@ int ResourceOneFileReq::UnkSlot3() {
 void *ResourceOneFileReq::UnkSlot4(int index) {
     if (field_0x14 != NULL) {
         if (field_0x14[index - 2].type == UnkResourceOneFileReqRecord::TYPE_BIN) {
-            return fn_8040E4BC(field_0x14[index - 2].table, "SCENE");
+            return field_0x14[index - 2].table->fn_8040E4BC("SCENE");
         }
         if (field_0x14[index - 2].type == UnkResourceOneFileReqRecord::TYPE_PTB_CCL) {
             return field_0x14[index - 2].table->field_0x14;

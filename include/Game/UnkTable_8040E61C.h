@@ -20,6 +20,10 @@ class UnkTable_8040E61C {
     UnkTable_8040E61C(void *data);
     ~UnkTable_8040E61C();
 
+    /* Looks name up in the name list and returns a pointer into the data, or null when it is not
+     * found (behaviour from its body). */
+    void *fn_8040E4BC(const char *name) const;
+
     /* 0x00 */ u8 field_0x0; // Set when the table owns the arrays (inferred); the constructor
                              // from a file clears it.
     /* 0x01 */ bool nativeOrder;
@@ -46,11 +50,5 @@ CHECK_OFFSETOF(UnkTable_8040E61C, relocations, 0x18);
 CHECK_OFFSETOF(UnkTable_8040E61C, names, 0x1C);
 CHECK_OFFSETOF(UnkTable_8040E61C, field_0x20, 0x20);
 CHECK_OFFSETOF(UnkTable_8040E61C, strings, 0x24);
-
-extern "C" {
-/* Looks name up in table's name list and returns a pointer into table's data, or null when not
- * found (behaviour from its body). */
-void *fn_8040E4BC(UnkTable_8040E61C *table, const char *name);
-}
 
 #endif
