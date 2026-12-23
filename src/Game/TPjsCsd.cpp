@@ -1,11 +1,11 @@
 /* TPjsCsd and TPjsSceneTour (class names from RTTI; file name inferred from the primary class),
- * with a list of named scene tours (UnkSceneTourList_8003CEF8, placeholder name). Definitions are
- * in reverse address order for MWCC's -inline deferred emission.
+ * with a list of named scene tours (TPjsSceneTourList). Definitions are in reverse address order
+ * for MWCC's -inline deferred emission.
  *
  * The original file also held functions that the linker stripped from the game. GC/2.7 places its
  * copy of an inline function behind the first function that uses it, so the copies that no
  * remaining function explains show where the stripped ones stood and what they used. The functions
- * named TPjsCsd_Stripped... and UnkSceneTourList_8003CEF8::Remove stand in for them; the bodies,
+ * named TPjsCsd_Stripped... and TPjsSceneTourList::Remove stand in for them; the bodies,
  * names and signatures are inferred, not the original's, and the linker strips them again.
  * ClearMotions is a stripped function, too, but the E3 2005 prototype has it (see TPjsCsd.h).
  * Addresses are those of the USA release (GUPE8P). */
@@ -325,25 +325,25 @@ void TPjsSceneTour::fn_8003D6E8(const char *motion, int mode) {
     }
 }
 
-/* --- UnkSceneTourList_8003CEF8 --- */
+/* --- TPjsSceneTourList --- */
 
-UnkSceneTourList_8003CEF8::UnkSceneTourList_8003CEF8() {
+TPjsSceneTourList::TPjsSceneTourList() {
     fn_8003D514();
 }
 
-UnkSceneTourList_8003CEF8::~UnkSceneTourList_8003CEF8() {
+TPjsSceneTourList::~TPjsSceneTourList() {
     fn_8003D4D4();
 }
 
-void UnkSceneTourList_8003CEF8::fn_8003D514() {
+void TPjsSceneTourList::fn_8003D514() {
     m_entries.clear();
 }
 
-void UnkSceneTourList_8003CEF8::fn_8003D4D4() {
+void TPjsSceneTourList::fn_8003D4D4() {
     m_entries.clear();
 }
 
-bool UnkSceneTourList_8003CEF8::fn_8003D080(TPjsSceneTour *tour, const char *name) {
+bool TPjsSceneTourList::Add(TPjsSceneTour *tour, const char *name) {
     if (tour == 0) {
         return false;
     }
@@ -358,7 +358,7 @@ bool UnkSceneTourList_8003CEF8::fn_8003D080(TPjsSceneTour *tour, const char *nam
 /* Matching workaround: stand-in for a stripped function (see the file comment). The copies that an
  * erase from m_entries uses first (0x800409C0-0x80040A34) stand before the vector's insert, and no
  * remaining function erases a tour. Revisit if the real body is found. */
-bool UnkSceneTourList_8003CEF8::Remove(const char *name) {
+bool TPjsSceneTourList::Remove(const char *name) {
     std::vector<UnkSceneTourEntry_8003D080>::iterator entry = fn_8003C79C(name);
 
     if (entry == m_entries.end()) {
@@ -368,8 +368,7 @@ bool UnkSceneTourList_8003CEF8::Remove(const char *name) {
     return true;
 }
 
-bool UnkSceneTourList_8003CEF8::fn_8003CEF8(RCPtr<CSceneList> scenes, const char *const *names,
-                                            int count) {
+bool TPjsSceneTourList::fn_8003CEF8(RCPtr<CSceneList> scenes, const char *const *names, int count) {
     if (scenes == lbl_805EE114) {
         return false;
     }
@@ -378,7 +377,7 @@ bool UnkSceneTourList_8003CEF8::fn_8003CEF8(RCPtr<CSceneList> scenes, const char
     for (i = 0; i < count; ++i) {
         TPjsSceneTour *tour = new TPjsSceneTour(scenes->GetScene(names[i]));
         if (tour->fn_8003CBEC() != lbl_805EE118) {
-            result &= fn_8003D080(tour, names[i]);
+            result &= Add(tour, names[i]);
         } else {
             result = false;
         }
@@ -386,7 +385,7 @@ bool UnkSceneTourList_8003CEF8::fn_8003CEF8(RCPtr<CSceneList> scenes, const char
     return result;
 }
 
-TPjsSceneTour *UnkSceneTourList_8003CEF8::fn_8003CEAC(const char *name) {
+TPjsSceneTour *TPjsSceneTourList::GetTour(const char *name) {
     std::vector<UnkSceneTourEntry_8003D080>::iterator entry = fn_8003C79C(name);
     if (entry != m_entries.end()) {
         return entry->tour.get();
@@ -394,14 +393,14 @@ TPjsSceneTour *UnkSceneTourList_8003CEF8::fn_8003CEAC(const char *name) {
     return 0;
 }
 
-void UnkSceneTourList_8003CEF8::fn_8003CE5C() {
+void TPjsSceneTourList::fn_8003CE5C() {
     for (std::vector<UnkSceneTourEntry_8003D080>::iterator entry = m_entries.begin();
          entry != m_entries.end(); ++entry) {
         entry->tour->fn_8003D9B0();
     }
 }
 
-bool UnkSceneTourList_8003CEF8::fn_8003CDF4() {
+bool TPjsSceneTourList::fn_8003CDF4() {
     int running = 0;
     for (std::vector<UnkSceneTourEntry_8003D080>::iterator entry = m_entries.begin();
          entry != m_entries.end(); ++entry) {
@@ -414,7 +413,7 @@ RCPtr<CScene> TPjsSceneTour::fn_8003CBEC() {
     return field_0xC;
 }
 
-bool UnkSceneTourList_8003CEF8::fn_8003C92C(const RCPtr<CTexList> &textures) {
+bool TPjsSceneTourList::fn_8003C92C(const RCPtr<CTexList> &textures) {
     for (std::vector<UnkSceneTourEntry_8003D080>::iterator entry = m_entries.begin();
          entry != m_entries.end(); ++entry) {
         if (entry->enabled) {
@@ -424,7 +423,7 @@ bool UnkSceneTourList_8003CEF8::fn_8003C92C(const RCPtr<CTexList> &textures) {
     return true;
 }
 
-bool UnkSceneTourList_8003CEF8::fn_8003C8D8(const char *name, bool enabled) {
+bool TPjsSceneTourList::fn_8003C8D8(const char *name, bool enabled) {
     std::vector<UnkSceneTourEntry_8003D080>::iterator entry = fn_8003C79C(name);
     if (entry != m_entries.end()) {
         entry->enabled = enabled;
@@ -433,8 +432,7 @@ bool UnkSceneTourList_8003CEF8::fn_8003C8D8(const char *name, bool enabled) {
     return false;
 }
 
-std::vector<UnkSceneTourEntry_8003D080>::iterator
-UnkSceneTourList_8003CEF8::fn_8003C79C(const char *name) {
+std::vector<UnkSceneTourEntry_8003D080>::iterator TPjsSceneTourList::fn_8003C79C(const char *name) {
     std::vector<UnkSceneTourEntry_8003D080>::iterator entry;
     for (entry = m_entries.begin(); entry != m_entries.end(); ++entry) {
         if (entry->name == name) {
