@@ -807,13 +807,13 @@ typedef struct RpGameCubeStreamRemap {
 CHECK_SIZEOF(RpGameCubeStreamRemap, 0x8);
 
 /* building instanced data from source streams (inferred) */
-RpGameCubeStreamRemap *fn_80466194(RpGameCubeStreamSource *streams, RwInt32 numStreams,
-                                   RwInt32 numVertices);
+RpGameCubeStreamRemap *fn_80466194(RpGameCubeStreamSource *streams, RwUInt32 numStreams,
+                                   RwUInt32 numVertices);
 RpGameCubeBuiltStream *fn_80465ED4(RpGameCubeStreamRemap *remaps, RpGameCubeStreamSource *streams,
-                                   RwInt32 numStreams, RwInt32 numVertices);
+                                   RwUInt32 numStreams, RwUInt32 numVertices);
 /* each stream's indices into its built values for a mesh */
 RxVertexIndex **fn_80465CDC(RpGameCubeStreamRemap *remaps, RxVertexIndex **indices,
-                            RwInt32 numStreams, RwUInt32 numIndices);
+                            RwUInt32 numStreams, RwUInt32 numIndices);
 /* the triangle strips of a mesh's indices */
 void fn_8046D8C8(RxVertexIndex *indices, RwUInt32 numIndices, RwInt32 *numStrips,
                  RwUInt32 *numStripIndices, RwInt32 flags);

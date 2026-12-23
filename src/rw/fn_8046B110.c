@@ -25,7 +25,6 @@ RwBool fn_8046B110(RpGeometry *geometry, RpGameCubeBuiltStream **builtStreams,
     RpGameCubeStreamRemap *remaps;
     RxVertexIndex **meshIndices;
     RwInt32 numStreams;
-    RwUInt32 numSources;
     RwInt32 numMeshes;
     RwInt32 i;
 
@@ -63,14 +62,11 @@ RwBool fn_8046B110(RpGeometry *geometry, RpGameCubeBuiltStream **builtStreams,
         }
     }
 
-    /* The three builders get an unsigned copy of the count: the original keeps it in its own
-     * register beside numStreams, which the allocations and the index loops use. */
-    numSources = numStreams;
-    remaps = fn_80466194(streams, numSources, geometry->numVertices);
+    remaps = fn_80466194(streams, numStreams, geometry->numVertices);
     if (remaps == NULL) {
         return FALSE;
     }
-    *builtStreams = fn_80465ED4(remaps, streams, numSources, geometry->numVertices);
+    *builtStreams = fn_80465ED4(remaps, streams, numStreams, geometry->numVertices);
     if (*builtStreams == NULL) {
         RwFree(remaps);
         return FALSE;
@@ -106,7 +102,7 @@ RwBool fn_8046B110(RpGeometry *geometry, RpGameCubeBuiltStream **builtStreams,
         RpMesh *mesh = (RpMesh *)(geometry->mesh + 1) + i;
 
         (*meshIndexLists)[i] =
-            fn_80465CDC(remaps, &meshIndices[i * numStreams], numSources, mesh->numIndices);
+            fn_80465CDC(remaps, &meshIndices[i * numStreams], numStreams, mesh->numIndices);
         if ((*meshIndexLists)[i] == NULL) {
             /* (sic) frees the earlier index lists but the first */
             while (--i > 0) {
@@ -524,7 +520,6 @@ RwBool fn_8046C4D0(RpWorld *world, RpWorldSector *sector, RpGameCubeBuiltStream 
     RpGameCubeStreamRemap *remaps;
     RxVertexIndex **meshIndices;
     RwInt32 numStreams;
-    RwUInt32 numSources;
     RwInt32 numMeshes;
     RwInt32 i;
 
@@ -561,13 +556,11 @@ RwBool fn_8046C4D0(RpWorld *world, RpWorldSector *sector, RpGameCubeBuiltStream 
         }
     }
 
-    /* the unsigned copy of the count for the builders, as in fn_8046B110 */
-    numSources = numStreams;
-    remaps = fn_80466194(streams, numSources, sector->numVertices);
+    remaps = fn_80466194(streams, numStreams, sector->numVertices);
     if (remaps == NULL) {
         return FALSE;
     }
-    *builtStreams = fn_80465ED4(remaps, streams, numSources, sector->numVertices);
+    *builtStreams = fn_80465ED4(remaps, streams, numStreams, sector->numVertices);
     if (*builtStreams == NULL) {
         RwFree(remaps);
         return FALSE;
@@ -602,7 +595,7 @@ RwBool fn_8046C4D0(RpWorld *world, RpWorldSector *sector, RpGameCubeBuiltStream 
         RpMesh *mesh = (RpMesh *)(sector->mesh + 1) + i;
 
         (*meshIndexLists)[i] =
-            fn_80465CDC(remaps, &meshIndices[i * numStreams], numSources, mesh->numIndices);
+            fn_80465CDC(remaps, &meshIndices[i * numStreams], numStreams, mesh->numIndices);
         if ((*meshIndexLists)[i] == NULL) {
             /* (sic) frees the earlier index lists but the first */
             while (--i > 0) {
