@@ -44,7 +44,7 @@
 #include "Game/Target.h"
 #include "Game/Task.h"
 #include "Game/UnkActor_800740E4.h"
-#include "Game/UnkCharCommandManager_8009978C.h"
+#include "Game/CharCommandManager.h"
 #include "Game/UnkCharInfoTable_800DDF20.h"
 #include "Game/UnkFileIndex_801E2878.h"
 #include "Game/UnkFileManager_800371D8.h"
@@ -177,11 +177,9 @@ extern "C" void fn_801E59C4(void) {
     TCsdSystem::Instance();
     Singleton<UnkPackList_801702E4, CreateStatic<UnkPackList_801702E4> >::Instance();
     Singleton<UnkObject_8025BEEC, CreateStatic<UnkObject_8025BEEC> >::Instance();
-    Singleton<UnkCharCommandManager_8009978C,
-              CreateStatic<UnkCharCommandManager_8009978C> >::Instance();
+    Singleton<CharCommandManager, CreateStatic<CharCommandManager> >::Instance();
     SwitchCounterSingleton::Instance();
-    Singleton<UnkCharCommandManager_8009978C,
-              CreateStatic<UnkCharCommandManager_8009978C> >::Instance();
+    Singleton<CharCommandManager, CreateStatic<CharCommandManager> >::Instance();
     CharInfoTableSingleton::Instance();
     UnkObject_801E68A4::Instance();
     UnkObject_801DDE9C::Instance();

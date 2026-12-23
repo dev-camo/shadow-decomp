@@ -45,7 +45,7 @@
 #include "Game/EffectLauncher.h"
 #include "Game/TGameInfomation.h"
 #include "Game/TPjsEventActionManager.h"
-#include "Game/UnkCharCommandManager_8009978C.h"
+#include "Game/CharCommandManager.h"
 #include "Game/UnkCharInfoTable_800DDF20.h"
 #include "Game/UnkObject_800B74B4.h"
 #include "Game/UnkSoundManager_80053164.h"
@@ -185,9 +185,7 @@ bool StageManager::stageInitialize() {
     }
 
     Task *commandParent = UnkTaskManager_8001C4F8::Instance()->GetLayer(8);
-    Singleton<UnkCharCommandManager_8009978C,
-              CreateStatic<UnkCharCommandManager_8009978C> >::Instance()
-        ->fn_801D9E4C();
+    Singleton<CharCommandManager, CreateStatic<CharCommandManager> >::Instance()->fn_801D9E4C();
     new CharCommandManagerTask(commandParent);
 
     Task *collisionParent = UnkTaskManager_8001C4F8::Instance()->GetLayer(9);
@@ -303,9 +301,7 @@ bool StageManager::stageFinalize() {
         Singleton<UnkSoundManager_80053164, CreateStatic<UnkSoundManager_80053164> >::Instance(),
         lbl_8057D6A0.field_0xCC.field_0x58);
     fn_80206494();
-    Singleton<UnkCharCommandManager_8009978C,
-              CreateStatic<UnkCharCommandManager_8009978C> >::Instance()
-        ->fn_801D9E00();
+    Singleton<CharCommandManager, CreateStatic<CharCommandManager> >::Instance()->fn_801D9E00();
     LandDispManager::FinishAll();
     UnkTaskManager_8001C4F8::Instance()->ResetScene();
     fn_801DCCA8(

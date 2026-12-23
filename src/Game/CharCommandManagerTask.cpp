@@ -5,7 +5,7 @@
 #include "Game/CharCommandUnit.h"
 #include "Game/Gadget.h"
 #include "Game/Singleton.h"
-#include "Game/UnkCharCommandManager_8009978C.h"
+#include "Game/CharCommandManager.h"
 #include "Game/UnkGadgetOwner_800C9CD0.h"
 #include "Game/UnkOwnerManager_800C9B84.h"
 #include "boost/shared_ptr.hpp"
@@ -13,10 +13,9 @@
 using Sonicteam::System::CreateStatic;
 using Sonicteam::System::Singleton;
 
-typedef Singleton<UnkCharCommandManager_8009978C, CreateStatic<UnkCharCommandManager_8009978C> >
-    ManagerSingleton;
+typedef Singleton<CharCommandManager, CreateStatic<CharCommandManager> > ManagerSingleton;
 
-UnkCharCommandManager_8009978C::UnkCharCommandManager_8009978C() {
+CharCommandManager::CharCommandManager() {
     for (int set = 0; set < 2; set++) {
         for (int index = 0; index < 7; index++) {
             field_0xC[set][index].reserve(0x40);
@@ -24,7 +23,7 @@ UnkCharCommandManager_8009978C::UnkCharCommandManager_8009978C() {
     }
 }
 
-UnkCharCommandManager_8009978C::~UnkCharCommandManager_8009978C() {}
+CharCommandManager::~CharCommandManager() {}
 
 /* Goes through the seven queues of the current set in order, with field_0x8 set to the index. A
  * null entry is skipped. A command with bit 0 of its m_flags set is only deleted. Otherwise, with
@@ -32,7 +31,7 @@ UnkCharCommandManager_8009978C::~UnkCharCommandManager_8009978C() {}
  * bit 2 clear, the owners with the command's field_0x6 as their id are walked and nothing is done
  * with them. Each command is then deleted, and the queue is emptied. Finally field_0x8 is set to
  * 7, the other set becomes the current one and field_0x0 is cleared. */
-void UnkCharCommandManager_8009978C::fn_801DA204(float) {
+void CharCommandManager::fn_801DA204(float) {
     field_0x0 = 1;
     for (int index = 0; index < 7; index++) {
         field_0x8 = index;
@@ -66,7 +65,7 @@ void UnkCharCommandManager_8009978C::fn_801DA204(float) {
     field_0x0 = 0;
 }
 
-void UnkCharCommandManager_8009978C::fn_801DA0DC(int index) {
+void CharCommandManager::fn_801DA0DC(int index) {
     for (std::vector<CharCommand *>::iterator it = field_0xC[field_0x4][index].begin();
          it != field_0xC[field_0x4][index].end(); ++it) {
         delete *it;
@@ -82,9 +81,8 @@ void UnkCharCommandManager_8009978C::fn_801DA0DC(int index) {
  * field_0x8, the manager owns it from then on, and true is returned. That index is not checked:
  * valid indices are 0 to 6. While fn_801DA204 runs (field_0x0 set) the command goes to the other
  * set. */
-bool UnkCharCommandManager_8009978C::fn_801D9F3C(CharCommand *command,
-                                                 boost::shared_ptr<CharCommandUnit> unit,
-                                                 u8 setBits, u8 keepBits) {
+bool CharCommandManager::SendCommand(CharCommand *command, boost::shared_ptr<CharCommandUnit> unit,
+                                     u8 setBits, u8 keepBits) {
     if (!field_0xB4.Test(0)) {
         delete command;
         return false;
@@ -105,7 +103,7 @@ bool UnkCharCommandManager_8009978C::fn_801D9F3C(CharCommand *command,
     return true;
 }
 
-void UnkCharCommandManager_8009978C::fn_801D9F00(int index) {
+void CharCommandManager::Cancel(int index) {
     if (field_0x8 == 7) {
         fn_801DA0DC(index);
     } else if (index > field_0x8) {
@@ -113,7 +111,7 @@ void UnkCharCommandManager_8009978C::fn_801D9F00(int index) {
     }
 }
 
-void UnkCharCommandManager_8009978C::fn_801D9E4C() {
+void CharCommandManager::fn_801D9E4C() {
     field_0x8 = 7;
     for (int set = 0; set < 2; set++) {
         for (int index = 0; index < 7; index++) {
@@ -125,7 +123,7 @@ void UnkCharCommandManager_8009978C::fn_801D9E4C() {
     field_0xB4.Reset(0);
 }
 
-void UnkCharCommandManager_8009978C::fn_801D9E00() {
+void CharCommandManager::fn_801D9E00() {
     for (int index = 0; index < 7; index++) {
         fn_801DA0DC(index);
     }
