@@ -15,8 +15,6 @@ CHECK_SIZEOF(rwFrameGlobals, 0x4);
 /* The frame plugin registry */
 RwPluginRegistry frameTKList = {sizeof(RwFrame), sizeof(RwFrame), 0, 0, NULL, NULL};
 
-static RwFreeList frameFreeList;
-
 static RwInt32 _rwFrameFreeListBlockSize = 50;     /* frames per free list block */
 static RwInt32 _rwFrameFreeListPreallocBlocks = 1; /* free list blocks to preallocate */
 
@@ -25,6 +23,8 @@ static RwModuleInfo frameModule;
 /* Opens the frame module: its free list of frames with their plugins' data, and the dirty frame
  * list */
 void *_rwFrameOpen(void *instance, RwInt32 offset, RwInt32 size) {
+    static RwFreeList frameFreeList;
+
     frameModule.globalsOffset = offset;
     RWFRAMEGLOBAL(frameFreeList) = RwFreeListCreateAndPreallocateSpace(
         frameTKList.sizeOfStruct, _rwFrameFreeListBlockSize, 4, _rwFrameFreeListPreallocBlocks,

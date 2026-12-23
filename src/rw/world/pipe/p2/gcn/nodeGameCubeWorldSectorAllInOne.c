@@ -165,16 +165,16 @@ static RwBool _rxGCWorldSectorAllInOnePipelineInit(RxPipelineNode *self) {
 /* the node name, misspelt as in the original */
 RwChar lbl_8056D910[] = "GamerCubeWorldSectorAllInOne.csl";
 
-static RxNodeDefinition nodeGameCubeWorldSectorAllInOneCSL = {
-    lbl_8056D910,
-    {_rxGCWorldSectorAllInOneNode, NULL, NULL, _rxGCWorldSectorAllInOnePipelineInit, NULL, NULL,
-     NULL},
-    {0, NULL, NULL, 0, NULL},
-    sizeof(RxGameCubeAllInOneData),
-    rxNODEDEFCONST,
-    0,
-};
-
 RxNodeDefinition *RxNodeDefinitionGetGameCubeWorldSectorAllInOne(void) {
+    static RxNodeDefinition nodeGameCubeWorldSectorAllInOneCSL = {
+        lbl_8056D910,
+        {_rxGCWorldSectorAllInOneNode, NULL, NULL, _rxGCWorldSectorAllInOnePipelineInit, NULL, NULL,
+         NULL},
+        {0, NULL, NULL, 0, NULL},
+        sizeof(RxGameCubeAllInOneData),
+        rxNODEDEFCONST,
+        0,
+    };
+
     return &nodeGameCubeWorldSectorAllInOneCSL;
 }

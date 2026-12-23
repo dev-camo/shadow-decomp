@@ -12,10 +12,6 @@
 #define rpMATFXATOMICPIPELINE 1
 #define rpMATFXWORLDSECTORPIPELINE 2
 
-/* white and opaque black */
-static const GXColor opaqueWhite = {255, 255, 255, 255};
-static const GXColor opaqueBlack = {0, 0, 0, 255};
-
 /* The GX state that the material effects renderers share between the meshes of an object */
 static struct {
     /* 0x0 */ RwBool channelDefault;       /* the colour channel is set up */
@@ -35,6 +31,8 @@ RpGameCubeVertexFormat *_rpGCMatFXVtxFmtNBT;
 
 /* Sets up the GX colour channel for a mesh's lighting */
 static inline void _rxGCChannelLightingSetup(RpGameCubeRenderMesh *pipeData) {
+    static const GXColor opaqueWhite = {255, 255, 255, 255};
+    static const GXColor opaqueBlack = {0, 0, 0, 255};
     RwInt32 flags = pipeData->geometryFlags;
 
     if (pipeData->numLights > 0) {

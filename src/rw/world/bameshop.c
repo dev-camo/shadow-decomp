@@ -75,9 +75,6 @@ CHECK_SIZEOF(RpMeshopStatic, 0x18);
 
 static RpMeshopStatic MeshopStatic = {{0, 0, 0, 0, 0}, RpBuildMeshGenerateDefaultTriStrip, NULL};
 
-/* The sort order bit of transparent triangles: they sort after the opaque ones */
-static const RwUInt32 transBIT = 16;
-
 /* Whether a raster's pixel format has alpha */
 #define RASTERHASALPHA(raster)                                                                     \
     ((RwRasterGetFormat(raster) & rwRASTERFORMATPIXELFORMATMASK) == rwRASTERFORMAT1555 ||          \
@@ -86,6 +83,8 @@ static const RwUInt32 transBIT = 16;
 
 /* qsort comparison of two build mesh triangle pointers: by material, transparency last */
 static int SortPolygons(const void *pA, const void *pB) {
+    /* The sort order bit of transparent triangles: they sort after the opaque ones */
+    static const RwUInt32 transBIT = 16;
     const RpBuildMeshTriangle *const *mtpA = pA;
     const RpBuildMeshTriangle *const *mtpB = pB;
     RpMaterial *materialA = (*mtpA)->material;

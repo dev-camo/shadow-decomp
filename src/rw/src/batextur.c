@@ -76,12 +76,10 @@ static RwFreeList _rwTexDictionaryFreeList; /* the texture dictionary free list 
 static RwModuleInfo textureModule;
 static RwTexDictionary *dummyTexDict; /* the dictionary created when the module opens */
 
-/* The hex digits mip level names end in */
-static const RwChar character[] = "0123456789abcdef";
-
 /* The default mip level names: the image file names with "m" and the level in hex added */
 static RwBool TextureDefaultMipmapName(RwChar *name, RwChar *maskName, RwUInt8 mipLevel,
                                        RwInt32 format) {
+    static const RwChar character[] = "0123456789abcdef";
     RwChar suffix[3];
     RwBool hasDigit = FALSE;
 

@@ -18,15 +18,15 @@ static RwBool _rwDlImmInstanceNode(RxPipelineNode *self, const RxPipelineNodePar
     return TRUE;
 }
 
-static RwChar _ImmInstance_csl[] = "ImmInstance.csl";
-
-static RxNodeDefinition nodeImmInstanceCSL = {
-    _ImmInstance_csl,         {_rwDlImmInstanceNode, NULL, NULL, NULL, NULL, NULL, NULL},
-    {0, NULL, NULL, 0, NULL}, 0,
-    rxNODEDEFCONST,           0,
-};
-
 RxNodeDefinition *RxNodeDefinitionGetGameCubeImmInstance(void) {
+    static RwChar _ImmInstance_csl[] = "ImmInstance.csl";
+
+    static RxNodeDefinition nodeImmInstanceCSL = {
+        _ImmInstance_csl,         {_rwDlImmInstanceNode, NULL, NULL, NULL, NULL, NULL, NULL},
+        {0, NULL, NULL, 0, NULL}, 0,
+        rxNODEDEFCONST,           0,
+    };
+
     return &nodeImmInstanceCSL;
 }
 
@@ -204,14 +204,14 @@ static RwBool DlSubmitNode(RxPipelineNode *self, const RxPipelineNodeParam *para
     return TRUE;
 }
 
-static RwChar _SubmitNoLight_csl[] = "SubmitNoLight.csl";
-
-static RxNodeDefinition nodeDlSubmitNoLightCSL = {
-    _SubmitNoLight_csl,       {DlSubmitNode, NULL, NULL, NULL, NULL, NULL, NULL},
-    {0, NULL, NULL, 0, NULL}, 0,
-    rxNODEDEFCONST,           0,
-};
-
 RxNodeDefinition *RxNodeDefinitionGetGameCubeSubmitNoLight(void) {
+    static RwChar _SubmitNoLight_csl[] = "SubmitNoLight.csl";
+
+    static RxNodeDefinition nodeDlSubmitNoLightCSL = {
+        _SubmitNoLight_csl,       {DlSubmitNode, NULL, NULL, NULL, NULL, NULL, NULL},
+        {0, NULL, NULL, 0, NULL}, 0,
+        rxNODEDEFCONST,           0,
+    };
+
     return &nodeDlSubmitNoLightCSL;
 }
