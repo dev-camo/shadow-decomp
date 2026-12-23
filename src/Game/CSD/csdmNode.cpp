@@ -59,6 +59,14 @@ void CNode::SetTranslation(f32 x, f32 y) {
     SetEntryTranslation(x, y);
 }
 
+Vector2 CNode::GetEntryTranslation() const {
+    return m_pattern->GetTranslation();
+}
+
+void CNode::SetEntryTranslation(f32 x, f32 y) {
+    m_pattern->SetTranslation(x, y);
+}
+
 ChannelValue CNode::GetInitialValue(int channel) const {
     const Node *element = GetData();
 
@@ -246,6 +254,10 @@ void CNode::SetTranslateX(f32 value) {
     SetEntryTranslateX(x);
 }
 
+void CNode::SetEntryTranslateX(f32 x) {
+    m_pattern->SetTranslateX(x);
+}
+
 f32 CNode::GetTranslateY() const {
     Vector2 translation = GetEntryTranslation();
 
@@ -259,6 +271,10 @@ void CNode::SetTranslateY(f32 value) {
 
     FromScreenA(&x, &y);
     SetEntryTranslateY(y);
+}
+
+void CNode::SetEntryTranslateY(f32 y) {
+    m_pattern->SetTranslateY(y);
 }
 
 f32 CNode::GetScaleX() const {

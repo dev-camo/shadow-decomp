@@ -227,15 +227,12 @@ RCPtr<CScene> CProject::CreateScene(const char *name, const char *motion,
     return scene;
 }
 
-void CProject::QueueRemoval(CScene *scene) {
-    RCPtr<CScene> reference = FindScene(scene);
-    if (reference != NULL) {
-        m_removals.push_back(reference);
-    }
-}
-
 void CProject::RemoveScene(CScene *scene) {
     QueueRemoval(scene);
+}
+
+void CScene::ClearProject() {
+    m_project = NULL;
 }
 
 /* Matching workaround: stand-in for a stripped function (see the file comment). The copy of the

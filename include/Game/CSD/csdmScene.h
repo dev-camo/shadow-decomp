@@ -284,25 +284,28 @@ class CScene : public CResourceBase<Scene>,
     void SetSpeed(f32 speed);
 
     /* The motion plays while the scene is not paused (names inferred from the update, which
-     * advances the frame only then). IsPaused is inferred as an inline member: where a condition is
-     * just its call on a pointer variable or member, the RCPtr's operator-> stays a call (the copy
-     * at USA 0x801FE710), as GC/2.7 leaves the calls in the object expression of an inline call. It
-     * returns the flag as it is: two callers (0x802C2238 and 0x803508EC) keep it in a register
-     * while they destroy the temporary pointer from GetScene, and a bool result would add a
-     * conversion there. */
+     * advances the frame only then).
+     * Matching workaround: IsPaused is an inferred inline member (name inferred), of which no copy
+     * is known. Where a condition is just its call on a pointer variable or member, the RCPtr's
+     * operator-> stays a call (the copy at USA (GUPE8P) 0x801FE710, called at 0x801FE120, for
+     * example), as GC/2.7 leaves the calls in the object expression of an inline call. It returns
+     * the flag as it is: two callers (0x802C2238 and 0x803508EC) keep it in a register while they
+     * destroy the temporary pointer from GetScene, and a bool result would add a conversion there.
+     * Revisit when a release with a copy turns up. */
     void Resume();
     void Pause();
     s32 IsPaused() const {
         return m_paused;
     }
 
-    /* The project the scene belongs to, or null (names inferred). */
+    /* The project the scene belongs to, or null (names inferred). ClearProject is not inline: the
+     * North American Xbox release has it between RemoveScene and GetScene (0x2B50F0), where
+     * csdmProject.cpp defines it, and not behind ~CProject, its first caller, where the copy of an
+     * inline function would be. The game has no copy, because the compiler expanded it. */
     CProject *GetProject() const {
         return m_project;
     }
-    void ClearProject() {
-        m_project = NULL;
-    }
+    void ClearProject();
 
     /* What happens at the two ends of the motion (names and signatures inferred). */
     void SetStartRepeatType(MotionRepeatType type);

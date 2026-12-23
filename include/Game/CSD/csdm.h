@@ -114,9 +114,8 @@ class CNode : public CResourceBase<Node>, public SubjectBase<CNodeObserver, CNod
      * the entry dirty (placeholder name: the purpose is not known). */
     void fn_8036A20C();
 
-    /* Forgets the scene the node belongs to (name inferred): CScene's destructor calls it for
-     * every node. The Xbox version has this one, the two below and the four after them out of
-     * line. */
+    /* Forgets the scene the node belongs to (name inferred): CScene's destructor calls it for every
+     * node. The North American Xbox release has this one and the two below out of line. */
     void ClearScene() {
         m_scene = NULL;
     }
@@ -132,11 +131,14 @@ class CNode : public CResourceBase<Node>, public SubjectBase<CNodeObserver, CNod
     }
 
     /* The entry's translation as it is stored, without the conversion to screen units (names
-     * inferred). */
-    inline Vector2 GetEntryTranslation() const;
-    inline void SetEntryTranslation(f32 x, f32 y);
-    inline void SetEntryTranslateX(f32 x);
-    inline void SetEntryTranslateY(f32 y);
+     * inferred). They are not inline: the game has no copy, because the compiler expanded them, but
+     * the North American Xbox release has all four, GetEntryTranslation (0x2BD8D0) behind
+     * SetTranslation and not behind GetTranslation, its first caller, where the copy of an inline
+     * function would be. */
+    Vector2 GetEntryTranslation() const;
+    void SetEntryTranslation(f32 x, f32 y);
+    void SetEntryTranslateX(f32 x);
+    void SetEntryTranslateY(f32 y);
 
     /* 0x1C */ CallbackList m_callbacks;
     /* 0x28 */ CMotionPattern *m_pattern;
@@ -267,22 +269,6 @@ class CMotionPattern : public CResourceBase<MotionPattern>, public CBase {
     /* 0x14 */ RCPtr<MatrixValue> m_pool;
 };
 CHECK_SIZEOF(Chao::CSD::CMotionPattern, 0x18);
-
-inline Vector2 CNode::GetEntryTranslation() const {
-    return m_pattern->GetTranslation();
-}
-
-inline void CNode::SetEntryTranslation(f32 x, f32 y) {
-    m_pattern->SetTranslation(x, y);
-}
-
-inline void CNode::SetEntryTranslateX(f32 x) {
-    m_pattern->SetTranslateX(x);
-}
-
-inline void CNode::SetEntryTranslateY(f32 y) {
-    m_pattern->SetTranslateY(y);
-}
 
 } // namespace CSD
 } // namespace Chao
