@@ -73,14 +73,9 @@ LockonMarkImpl::LockonMarkImpl(const boost::weak_ptr<Target> &target)
     m_layer->m_drawCallback = RenderDrawCallback(boost::bind(&LockonMarkImpl::OnDraw, this, _1));
 }
 
-/* Matching workaround: auto_inline around this destructor. The original keeps checked_delete<T> out
- * of line and emits this destructor at its definition. Revisit when this file leaves
- * cflags_game_noauto. */
-#pragma auto_inline on
 LockonMarkImpl::~LockonMarkImpl() {
     AnnounceEnd();
 }
-#pragma auto_inline reset
 
 bool LockonMarkImpl::Update(float dt) {
     bool active = true;
@@ -140,10 +135,6 @@ bool LockonMarkImpl::UpdateHold() {
     return true;
 }
 
-/* Matching workaround: auto_inline around UpdateFadeOut. The original emits its 2.0f literal in
- * .sdata2 between BuildQuad (1.0f) and UpdateFadeIn (10.0f) while inlining the body into Update
- * (and discarding the out-of-line copy). */
-#pragma auto_inline on
 bool LockonMarkImpl::UpdateFadeOut(float dt) {
     m_alpha -= 2.0f * dt;
     if (m_alpha <= 0.0f) {
@@ -152,7 +143,6 @@ bool LockonMarkImpl::UpdateFadeOut(float dt) {
     }
     return true;
 }
-#pragma auto_inline reset
 
 void LockonMarkImpl::BuildQuad(RwIm2DVertex *vertices, const Vector3 &pos, float halfSize,
                                float alpha) {
