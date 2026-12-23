@@ -360,33 +360,19 @@ void CityLaser::UpdateModelMatrix() {
 }
 
 void CityLaser::DrawRange() {
-    Vector3 up;
-    UnkRotation3 rotation;
-    Vector3 hitUp;
-    UnkRotation3 hitRotation;
-    float halfLength;
-
     fn_802E0E84(&m_charInfo->m_position, lbl_805F06D8, m_holder->m_params.rangeLength);
     fn_802E0E84(&m_charInfo->m_position, UnkDebugColor_802E0E84(0xC0, 0xFF, 0xFF, 0), 50.0f);
 
-    halfLength = 0.5f * s_beamLength;
-    up.x = 0.0f;
-    up.y = halfLength;
-    up.z = 0.0f;
-    rotation.x = fn_8000AB90(90.0f);
-    rotation.y = 0.0f;
-    rotation.z = 0.0f;
+    float halfLength = 0.5f * s_beamLength;
+    Vector3 up(0.0f, halfLength, 0.0f);
+    UnkRotation3 rotation(fn_8000AB90(90.0f), 0.0f, 0.0f);
     const Vector3 &center = m_charInfo->m_position + up;
     fn_802E0B7C(&center, &rotation, UnkDebugColor_802E0E84(0xC0, 0xFF, 0xFF, 0), 0, halfLength,
                 s_beamRadius);
 
     halfLength = 0.5f * s_hitHeight;
-    hitUp.x = 0.0f;
-    hitUp.y = halfLength;
-    hitUp.z = 0.0f;
-    hitRotation.x = fn_8000AB90(90.0f);
-    hitRotation.y = 0.0f;
-    hitRotation.z = 0.0f;
+    Vector3 hitUp(0.0f, halfLength, 0.0f);
+    UnkRotation3 hitRotation(fn_8000AB90(90.0f), 0.0f, 0.0f);
     const Vector3 &hitCenter = m_charInfo->m_position + hitUp;
     fn_802E0B7C(&hitCenter, &hitRotation, UnkDebugColor_802E0E84(0x80, 0, 0, 0xFF), 0, halfLength,
                 s_hitRadius);
