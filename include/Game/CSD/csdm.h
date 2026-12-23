@@ -22,7 +22,7 @@
  * CSceneList and CTexList as what an RCPtr counts. The names SubjectBase, CObserverBase,
  * CSceneObserver, CNodeObserver, CSceneMotionRepeat, CMotionPattern, CMotionPalette and
  * CFontCollection, and those of the data types Scene, Node and MotionPattern, are the ones the
- * library has in later games (see Attribution in README.md), where a scene, a node and a project
+ * library has in later games (see docs/PROVENANCE.md), where a scene, a node and a project
  * have the same bases. The members and their layout come from this game's code, and their names
  * are inferred. Members without a supported meaning keep their offset. */
 namespace Chao {
