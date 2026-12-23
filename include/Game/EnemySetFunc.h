@@ -3,7 +3,7 @@
 
 #include "layout_check.h"
 
-class UnkGadgetOwner_800C9CD0;
+class SetAdapter;
 
 /* Original RTTI name. Ten virtual slots (all defined inline with trivial defaults matching the
  * base vtable at 0x8053A450, USA) and no virtual destructor. Method placeholders name the base
@@ -25,19 +25,19 @@ class EnemySetFunc {
      * (0x80187CB8, USA), which follows its first caller there; this class's vtable (0x8053A450,
      * USA) lists it. */
     /* 0x18 */ virtual void fn_80187CB8() {}
-    /* 0x1C */ virtual void fn_8019B35C(UnkGadgetOwner_800C9CD0 *) {}
-    /* 0x20 */ virtual void fn_8019B360(UnkGadgetOwner_800C9CD0 *) {}
+    /* 0x1C */ virtual void fn_8019B35C(SetAdapter *) {}
+    /* 0x20 */ virtual void fn_8019B360(SetAdapter *) {}
     /* 0x24 */ virtual void fn_8019B364(float) {}
     /* bool inferred: TEnemySetBase's override (0x8017B554, USA) returns a comparison without the
      * clrlwi this compiler adds when it converts a bool result to int. */
     /* 0x28 */ virtual bool fn_8019B368() {
         return false;
     }
-    /* Returns null in the base; EnemyTemplate's override returns TEnemySetTask's field_0x2C, the
-     * gadget owner (the pointer return is inferred from that member's type). Defined in the class:
+    /* Returns null in the base; EnemyTemplate's override returns TEnemySetTask's field_0x2C, its
+     * SetAdapter (the pointer return is inferred from that member's type). Defined in the class:
      * the DOL keeps the EggPawn file's copy (0x8017D788, USA), after EggPawnBase's constructor,
      * and the vtables of the bases that do not replace it list it. */
-    /* 0x2C */ virtual UnkGadgetOwner_800C9CD0 *fn_8017D788() {
+    /* 0x2C */ virtual SetAdapter *fn_8017D788() {
         return 0;
     }
 };

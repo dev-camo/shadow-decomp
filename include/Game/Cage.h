@@ -47,17 +47,17 @@ namespace Cage {
  * ResetFromOwner. */
 class Cage : public Gadget {
   public:
-    Cage(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    Cage(Task *parent, SetAdapter *owner);
     virtual ~Cage();
     virtual void UpdateBody(float dt);
-    virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Creates the gadget under task root 11 (name inferred). */
-    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+    static void Create(SetAdapter *owner);
 
     /* Copies the owner's position, rotation, parameters (fn_800C9DBC, only when the owner's
      * parameter block has their size) and com id, and sets the state to 0 (name inferred). */
-    void CopyFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    void CopyFromOwner(SetAdapter *owner);
     /* Places the model, when there is one, at the character info's position, turned by its y, x
      * and z rotations in that order and scaled by the scale parameters (name inferred). */
     void UpdateModelMatrix();

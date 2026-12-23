@@ -39,16 +39,16 @@ CHECK_SIZEOF(ElecSearchLightParams, 0x10);
  * member names are inferred. */
 class ElecSearchLight : public Gadget {
   public:
-    ElecSearchLight(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    ElecSearchLight(Task *parent, SetAdapter *owner);
     virtual ~ElecSearchLight();
     virtual void UpdateBody(float dt);
-    virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Creates the gadget under task root 11. */
-    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+    static void Create(SetAdapter *owner);
 
     /* Copies the owner's position, rotation, parameters and com id into the gadget. */
-    void CopyFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    void CopyFromOwner(SetAdapter *owner);
     /* Places the model at the character info, turned by its rotation and then by the beam's yaw
      * and pitch, moves the beam's end point and rebuilds the cone. */
     void UpdateModelMatrix();

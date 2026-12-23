@@ -46,8 +46,7 @@ class TurnOverTask : public Gadget {
      * the common gadget file for "TANK", the stage's for "TURNOVER". After building the probe
      * (CreateProbe), the constructor passes -1 to the probe's UnkSlot2 when there is a handle
      * target; the UseCommand later passes -1 to its UnkSlot1. */
-    TurnOverTask(Task *parent, UnkGadgetOwner_800C9CD0 *owner, UnkResourceKey modelKey,
-                 const char *fileName);
+    TurnOverTask(Task *parent, SetAdapter *owner, UnkResourceKey modelKey, const char *fileName);
     virtual ~TurnOverTask();
     /* Advances the model (unchecked), and the target and the handle target when they exist, by
      * dt, runs the state, then calls UpdatePositions. The timer tests are m_timer <= 0.0f (false
@@ -85,17 +84,17 @@ class TurnOverTask : public Gadget {
      * target's segment and a debug line between them, calls UpdatePositions and
      * UpdateLineTarget, the model's fn_80162EF4 and fn_8016108C, and fn_8015BE64 when there is a
      * handle target. */
-    virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Create the gadget under task root 11 for the "TANK" and "TURNOVER" descriptors (names
      * inferred). */
-    static void CreateTank(UnkGadgetOwner_800C9CD0 *owner);
-    static void CreateTurnOver(UnkGadgetOwner_800C9CD0 *owner);
+    static void CreateTank(SetAdapter *owner);
+    static void CreateTurnOver(SetAdapter *owner);
 
     /* Reads the position and rotation from the owner, copies the owner's parameter block into
      * m_params only when its size is 8 (fn_800C9DBC flags the owner otherwise) and returns
      * to STATE_RESET (name inferred). */
-    void ReadOwner(UnkGadgetOwner_800C9CD0 *owner);
+    void ReadOwner(SetAdapter *owner);
     /* Places the model at the character info, turned about the y axis by the character info's
      * rotation, then gives the line target the segment from frame 1000 to frame 1001 of the
      * model, both raised by 1 (name inferred). Neither the model nor the line target is checked. */

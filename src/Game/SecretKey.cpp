@@ -47,7 +47,7 @@ namespace SecretKey {
 
 const char *SecretKey::s_name = "SecretKey";
 
-SecretKey::SecretKey(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(parent, owner) {
+SecretKey::SecretKey(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
     m_charInfo = fn_8015CD90(0x13, 4);
     m_model = fn_8015F9D8(RESOURCE_COMMON_GADGET, 0xDE);
@@ -103,7 +103,7 @@ void SecretKey::UpdateBody(float dt) {
     UpdateModelMatrix();
 }
 
-void SecretKey::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void SecretKey::ResetFromOwner(SetAdapter *owner) {
     ReadOwner(owner);
     UpdateModelMatrix();
 
@@ -113,7 +113,7 @@ void SecretKey::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
     }
 }
 
-void SecretKey::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void SecretKey::ReadOwner(SetAdapter *owner) {
     fn_800C9F14(owner, &m_charInfo->m_position);
     fn_800C9ED4(owner, &m_charInfo->m_rotation);
     fn_800C9E50(owner, &m_keyId);
@@ -169,7 +169,7 @@ extern "C" void fn_8011BF8C(void) {
 
 extern "C" void fn_8011BF88(void) {}
 
-void SecretKey::SecretKey::Create(UnkGadgetOwner_800C9CD0 *owner) {
+void SecretKey::SecretKey::Create(SetAdapter *owner) {
     Task *parent = TaskManager::Instance()->GetTaskRoot(11);
 
     new SecretKey(parent, owner);

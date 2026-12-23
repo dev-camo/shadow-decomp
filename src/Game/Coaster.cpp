@@ -98,17 +98,17 @@ CHECK_SIZEOF(CoasterParams, 0x14);
 
 class Coaster : public Gadget {
   public:
-    Coaster(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    Coaster(Task *parent, SetAdapter *owner);
     virtual ~Coaster();
     virtual void UpdateBody(float dt);
-    virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void ResetFromOwner(SetAdapter *owner);
     virtual bool IsFinished();
 
     /* Creates the gadget under task root 11 (name inferred). */
-    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+    static void Create(SetAdapter *owner);
 
     /* Reads the parameters and flags from the owner (name inferred). */
-    void ReadOwner(UnkGadgetOwner_800C9CD0 *owner);
+    void ReadOwner(SetAdapter *owner);
     /* Places the model at the matrix and the object at the character info (name inferred). */
     void UpdateModelMatrix();
     /* Builds the two matrices from the rotation and the roll, and the position of the ride
@@ -176,7 +176,7 @@ const char *Coaster::s_name = "Coaster";
 
 /* Construction assumes a live owner and successful creation of the follower, character info,
  * command unit, model, handle and probe. The three callbacks must not outlive this object. */
-Coaster::Coaster(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
+Coaster::Coaster(Task *parent, SetAdapter *owner)
     : Gadget(parent, owner), m_state(0), m_reversed(0) {
     m_name = s_name;
     m_follower = fn_80009704(0, 0);
@@ -236,7 +236,7 @@ extern "C" void fn_80132BBC(void) {
     s_stage = 0;
 }
 
-void Coaster::Create(UnkGadgetOwner_800C9CD0 *owner) {
+void Coaster::Create(SetAdapter *owner) {
     new Coaster(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 
@@ -435,7 +435,7 @@ void Coaster::UpdateBody(float dt) {
     }
 }
 
-void Coaster::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void Coaster::ResetFromOwner(SetAdapter *owner) {
     CoasterParams previous = m_params;
 
     ReadOwner(owner);
@@ -494,7 +494,7 @@ bool Coaster::IsFinished() {
     return false;
 }
 
-void Coaster::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void Coaster::ReadOwner(SetAdapter *owner) {
     fn_800C9DBC(owner, &m_params, sizeof(m_params));
 
     u32 ownerFlags;

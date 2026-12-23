@@ -45,21 +45,21 @@ class Fan : public Gadget {
   public:
     /* modelKey is passed to fn_8015F800 with the model's file name: the stage's gadget file for
      * "FAN STAGE", the common one for "FAN". */
-    Fan(Task *parent, UnkGadgetOwner_800C9CD0 *owner, UnkResourceKey modelKey);
+    Fan(Task *parent, SetAdapter *owner, UnkResourceKey modelKey);
     virtual ~Fan();
     virtual void UpdateBody(float dt);
     /* Calls fn_8015BE64 on the handle target when there is one (purpose unknown). */
     virtual void fn_800CBC1C(float);
-    virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Create the gadget under task root 11 for the "FAN" and "FAN STAGE" descriptors (names
      * inferred). */
-    static void Create(UnkGadgetOwner_800C9CD0 *owner);
-    static void CreateStage(UnkGadgetOwner_800C9CD0 *owner);
+    static void Create(SetAdapter *owner);
+    static void CreateStage(SetAdapter *owner);
 
     /* Copies the owner's position, rotation and parameters, restarts the timer and the motion
      * speed, and sets the state bits from the parameters (name inferred). */
-    void CopyFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    void CopyFromOwner(SetAdapter *owner);
     /* Places the model, and the effect when there is one, at the character info (name inferred). */
     void UpdateModelMatrix();
     /* Creates the probe of the parameter "form" and the handle target, and binds OnCollision

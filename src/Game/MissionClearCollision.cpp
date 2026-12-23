@@ -27,7 +27,7 @@ static UnkDebugColor_802E0E84 *s_sphereColors[] = {&s_colorDK, &s_colorNM, &s_co
 /* How far above the gadget the object is placed. */
 static const float s_objectHeight = MetersToUnits(4.0f);
 
-MissionClearCollision::MissionClearCollision(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
+MissionClearCollision::MissionClearCollision(Task *parent, SetAdapter *owner)
     : Gadget(parent, owner) {
     m_name = s_name;
     m_charInfo = fn_8015CD90(0x85, 4);
@@ -50,7 +50,7 @@ extern "C" void fn_8023192C(void) {}
 
 extern "C" void fn_80231928(void) {}
 
-void MissionClearCollision::Create(UnkGadgetOwner_800C9CD0 *owner) {
+void MissionClearCollision::Create(SetAdapter *owner) {
     new MissionClearCollision(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 
@@ -96,12 +96,12 @@ void MissionClearCollision::UpdateBody(float dt) {
     }
 }
 
-void MissionClearCollision::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void MissionClearCollision::ResetFromOwner(SetAdapter *owner) {
     CopyFromOwner(owner);
     DrawDebugRange();
 }
 
-void MissionClearCollision::CopyFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void MissionClearCollision::CopyFromOwner(SetAdapter *owner) {
     fn_800C9F14(owner, &m_charInfo->m_position);
     fn_800C9ED4(owner, &m_charInfo->m_rotation);
     fn_800C9DBC(owner, &m_params, sizeof(m_params));

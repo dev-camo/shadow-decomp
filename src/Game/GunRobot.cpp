@@ -144,7 +144,7 @@ int GunRobot::fn_80191A58() {
 }
 
 /* Reads the placement; AppearType other than 0 moves the enemy by OffsetPos. */
-void GunRobot::fn_8019B360(UnkGadgetOwner_800C9CD0 *owner) {
+void GunRobot::fn_8019B360(SetAdapter *owner) {
     TEnemySetBase::fn_8019B360(owner);
     fn_800C9DBC(owner, &m_setData, sizeof(m_setData));
     if (m_setData.appearType != 0) {
@@ -159,7 +159,7 @@ void GunRobot::fn_8019B360(UnkGadgetOwner_800C9CD0 *owner) {
 
 /* Rereads the placement, then rebuilds the display parts when the BodyType changed and the weapon
  * when the WeaponType changed. */
-void GunRobot::fn_8019B35C(UnkGadgetOwner_800C9CD0 *owner) {
+void GunRobot::fn_8019B35C(SetAdapter *owner) {
     int previousBodyType = m_setData.bodyType;
     int previousWeaponType = m_setData.weaponType;
     fn_8019B360(owner);
@@ -457,7 +457,7 @@ bool GunRobot::fn_8019531C() {
     return false;
 }
 
-GunRobotTask::GunRobotTask(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
+GunRobotTask::GunRobotTask(Task *parent, SetAdapter *owner)
     : EnemyTemplate<GunRobot, GunRobotAI>(parent, owner) {
     m_enemy = this;
     m_name = s_name;
@@ -474,7 +474,7 @@ extern "C" void fn_80194F9C() {
     UnkResourceManager_800122D4::Instance()->Remove(RESOURCE_GUN_ROBOT);
 }
 
-void GunRobotTask::Create(UnkGadgetOwner_800C9CD0 *owner) {
+void GunRobotTask::Create(SetAdapter *owner) {
     new GunRobotTask(TaskManager::Instance()->GetTaskRoot(14), owner);
 }
 

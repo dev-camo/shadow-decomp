@@ -200,7 +200,7 @@ class RocketBase : public Gadget {
      * local-to-world matrix; when frame 0x7D0 is found, it becomes m_baseFrame and its modelling
      * matrix is copied to m_baseMatrix. The constructor does not initialise either pointer when
      * its frame is not found. Then it places the model (UpdateModelMatrix). */
-    RocketBase(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    RocketBase(Task *parent, SetAdapter *owner);
     virtual ~RocketBase();
     /* Advances the model and updates the held rocket when their pointers are non-null, places
      * everything (UpdateModelMatrix), and in STATE_EMPTY builds a new Rocket with this gadget's
@@ -212,16 +212,16 @@ class RocketBase : public Gadget {
      * m_mountMatrix to the point "distance" away along the launch direction (fn_802E0B58), and a
      * debug cylinder at that point with half length "distance" and radius 200, turned by 90
      * degrees about x (fn_802E0C60). It reads m_mountMatrix without testing it. */
-    virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Creates the gadget under task root 11. */
-    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+    static void Create(SetAdapter *owner);
 
     /* Copies the owner's position and its rotation (converted to radians) into the character
      * info. Copies the owner's parameters only when the owner's parameter size equals
      * sizeof(RocketParams), 0x8 (fn_800C9DBC); otherwise m_params keeps its previous values.
      * Then enters STATE_EMPTY (without releasing a held rocket) and zeroes field_0x9C. */
-    void ReadOwner(UnkGadgetOwner_800C9CD0 *owner);
+    void ReadOwner(SetAdapter *owner);
     /* When the model pointer is non-null, places the model at the character info's position,
      * turned about y by its rotation. When m_baseFrame is non-null, replaces its modelling matrix
      * with a rotation by -angle (in radians) about x and then applies m_baseMatrix after it

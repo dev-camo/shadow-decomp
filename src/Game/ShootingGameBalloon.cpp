@@ -167,8 +167,7 @@ void Balloon::Create(const UnkBalloonParam_8013B2C0 &param) {
     new Balloon(TaskManager::Instance()->GetTaskRoot(11), param);
 }
 
-BalloonGenerator::BalloonGenerator(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
-    : Gadget(parent, owner) {
+BalloonGenerator::BalloonGenerator(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
     m_charInfo = fn_8015CB88(0x48, 4, "ParkBalloonGen");
     fn_8015CF7C(m_charInfo.get());
@@ -219,7 +218,7 @@ void BalloonGenerator::UpdateBody(float dt) {
     }
 }
 
-void BalloonGenerator::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void BalloonGenerator::ResetFromOwner(SetAdapter *owner) {
     ReadOwner(owner);
 
     UnkRotation3 rotation;
@@ -232,7 +231,7 @@ void BalloonGenerator::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
     fn_802E0C60(center, rotation, 0, halfHeight, m_params.radius);
 }
 
-void BalloonGenerator::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void BalloonGenerator::ReadOwner(SetAdapter *owner) {
     fn_800C9F14(owner, &m_charInfo->m_position);
     fn_800C9ED4(owner, &m_charInfo->m_rotation);
     fn_800C9DBC(owner, &m_params, sizeof(m_params));
@@ -318,7 +317,7 @@ extern "C" void fn_8013AEC4(void) {
     ManagerTask::Release();
 }
 
-void BalloonGenerator::Create(UnkGadgetOwner_800C9CD0 *owner) {
+void BalloonGenerator::Create(SetAdapter *owner) {
     Task *parent = TaskManager::Instance()->GetTaskRoot(11);
 
     new BalloonGenerator(parent, owner);

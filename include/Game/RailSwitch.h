@@ -40,20 +40,20 @@ CHECK_SIZEOF(SetRailSwitchParams, 0x4);
  * are inferred. */
 class SetRailSwitch : public Gadget {
   public:
-    SetRailSwitch(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    SetRailSwitch(Task *parent, SetAdapter *owner);
     virtual ~SetRailSwitch();
     virtual void UpdateBody(float dt);
     /* Calls ReadOwner (which clears m_on and keeps m_flags), updates the model matrix, and calls
      * the model's fn_80162EF4 when there is a model. */
-    virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Creates the gadget under task root 11 (name inferred). */
-    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+    static void Create(SetAdapter *owner);
 
     /* Copies the owner's position and rotation into the character info, copies the parameters
      * when the owner's parameter block is 4 bytes (fn_800C9DBC), reads the com id, and clears
      * m_on and the hit delay; it leaves m_flags alone (name inferred). */
-    void ReadOwner(UnkGadgetOwner_800C9CD0 *owner);
+    void ReadOwner(SetAdapter *owner);
     /* When there is a model, passes it the character info's matrix from fn_8015CEA0 (name
      * inferred). */
     void UpdateModelMatrix();

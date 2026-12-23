@@ -111,7 +111,7 @@ namespace LongSpring {
 
 const char *LongSpring::s_name = "LongSpring";
 
-LongSpring::LongSpring(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(parent, owner) {
+LongSpring::LongSpring(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
     fn_800C9DBC(owner, &m_params, sizeof(m_params));
     m_charInfo = fn_8015CB88(5, 4, "LongSpring");
@@ -153,7 +153,7 @@ void LongSpring::UpdateBody(float dt) {
     UpdateModelMatrix();
 }
 
-void LongSpring::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void LongSpring::ResetFromOwner(SetAdapter *owner) {
     ReadOwner(owner);
     UpdateModelMatrix();
 
@@ -186,7 +186,7 @@ void LongSpring::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
     }
 }
 
-void LongSpring::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void LongSpring::ReadOwner(SetAdapter *owner) {
     fn_800C9F14(owner, &m_charInfo->m_position);
     fn_800C9ED4(owner, &m_charInfo->m_rotation);
     fn_800C9DBC(owner, &m_params, sizeof(m_params));
@@ -241,7 +241,7 @@ extern "C" void fn_8010F560(void) {
 
 extern "C" void fn_8010F55C(void) {}
 
-void LongSpring::LongSpring::Create(UnkGadgetOwner_800C9CD0 *owner) {
+void LongSpring::LongSpring::Create(SetAdapter *owner) {
     new LongSpring(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 

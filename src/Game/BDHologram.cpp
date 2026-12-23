@@ -39,16 +39,16 @@ namespace BDHologram {
 
 class BDHologram : public Gadget {
   public:
-    BDHologram(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    BDHologram(Task *parent, SetAdapter *owner);
     virtual ~BDHologram();
     virtual void UpdateBody(float dt);
-    virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Creates the gadget under task root 11 (name inferred). */
-    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+    static void Create(SetAdapter *owner);
 
     /* Copies the owner's position, rotation and parameters into the gadget (name inferred). */
-    void CopyFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    void CopyFromOwner(SetAdapter *owner);
     /* Places the model at the character info's position, turned about the y axis by the character
      * info's rotation (name inferred). */
     void UpdateModelMatrix();
@@ -66,7 +66,7 @@ CHECK_SIZEOF(BDHologram, 0x58);
 
 const char *BDHologram::s_name = "BDHologram";
 
-BDHologram::BDHologram(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
+BDHologram::BDHologram(Task *parent, SetAdapter *owner)
     : Gadget(parent, owner), m_params(s_defaultDistance, 0) {
     m_name = s_name;
     m_charInfo = fn_8015CD90(0x8B, 4);
@@ -135,12 +135,12 @@ void BDHologram::UpdateBody(float dt) {
     }
 }
 
-void BDHologram::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void BDHologram::ResetFromOwner(SetAdapter *owner) {
     CopyFromOwner(owner);
     UpdateModelMatrix();
 }
 
-void BDHologram::CopyFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void BDHologram::CopyFromOwner(SetAdapter *owner) {
     fn_800C9F14(owner, &m_charInfo->m_position);
     fn_800C9ED4(owner, &m_charInfo->m_rotation);
     fn_800C9DBC(owner, &m_params, sizeof(m_params));
@@ -166,7 +166,7 @@ extern "C" void fn_803037AC(void) {
 
 extern "C" void fn_803037A8(void) {}
 
-void BDHologram::BDHologram::Create(UnkGadgetOwner_800C9CD0 *owner) {
+void BDHologram::BDHologram::Create(SetAdapter *owner) {
     Task *parent = TaskManager::Instance()->GetTaskRoot(11);
 
     new BDHologram(parent, owner);

@@ -9,13 +9,13 @@
 /* Class name from RTTI; member names and virtual entry-point names are inferred. */
 class ElecRollHexa : public Gadget {
   public:
-    ElecRollHexa(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    ElecRollHexa(Task *parent, SetAdapter *owner);
     virtual ~ElecRollHexa();
     virtual void UpdateBody(float dt);
-    virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void ResetFromOwner(SetAdapter *owner);
     /* Allocates the gadget under task root 11 (name inferred). */
-    static void Create(UnkGadgetOwner_800C9CD0 *owner);
-    void fn_802673E8(UnkGadgetOwner_800C9CD0 *owner);
+    static void Create(SetAdapter *owner);
+    void fn_802673E8(SetAdapter *owner);
     void fn_80267334();
     void fn_80267278();
     void fn_80267264(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);

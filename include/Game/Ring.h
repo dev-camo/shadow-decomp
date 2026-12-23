@@ -115,7 +115,7 @@ CHECK_SIZEOF(RingState, 0x14);
  * left (behaviour inferred). Method and member names marked "(name inferred)" are not original. */
 class Ring : public Gadget {
   public:
-    Ring(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    Ring(Task *parent, SetAdapter *owner);
     /* Unless fn_800C9870 returns true for the owner, replaces the owner's state with a new
      * RingState of the rings (the old one is deleted by fn_800C9894); then destroys the rings. */
     virtual ~Ring();
@@ -132,16 +132,16 @@ class Ring : public Gadget {
      * anew and places them; when it equals the count, places the existing rings again (if there
      * are any); a num <= 0 that differs keeps the old rings. Then runs CollectTouchedRings,
      * UpdatePositions and fn_80112A04. */
-    virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Creates the gadget under task root 11 (name inferred). */
-    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+    static void Create(SetAdapter *owner);
 
     /* Copies the owner's position and rotation into the character info, its parameter block into
      * m_params only when the owner's parameter size is 0x14 (fn_800C9DBC compares it at
      * 0x800C9DD4) and its com id into m_comId, and clears the state and the flags (name
      * inferred). */
-    void ReadOwner(UnkGadgetOwner_800C9CD0 *owner);
+    void ReadOwner(SetAdapter *owner);
     /* When params.num > 0: makes params.num rings, applies the owner's RingState when the owner
      * holds one (with ghost true when m_params.ghost is not 0), gives each ring that is there a
      * target (fn_801E7128 with 8 when the ring's bit 2 is set after that, 0x188 otherwise) and a

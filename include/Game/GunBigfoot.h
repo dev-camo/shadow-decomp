@@ -11,7 +11,7 @@
 
 class EnemyWeapon;
 class Task;
-class UnkGadgetOwner_800C9CD0;
+class SetAdapter;
 
 namespace GunBigfoot {
 
@@ -84,12 +84,12 @@ class GunBigfoot : public EnemyWalkerCommon {
     /* EnemyParaFunc slot 0x58; GunBigfoot's implementation (0x8028742C) returns 7. The
      * GunBigfootAI GunAttack and WaitActAttack states pass the result to EnemyStatFunc slot
      * 0x20. */
-    virtual int fn_8017FA78();                                // 0x278
-    virtual int fn_8019B4D0() const;                          // 0x27C
-    virtual int fn_80180C58() const;                          // 0x280
-    virtual float fn_8019B4E0() const;                        // 0x284
-    virtual void fn_8019B35C(UnkGadgetOwner_800C9CD0 *owner); // 0x288
-    virtual void fn_8019B360(UnkGadgetOwner_800C9CD0 *owner); // 0x28C
+    virtual int fn_8017FA78();                   // 0x278
+    virtual int fn_8019B4D0() const;             // 0x27C
+    virtual int fn_80180C58() const;             // 0x280
+    virtual float fn_8019B4E0() const;           // 0x284
+    virtual void fn_8019B35C(SetAdapter *owner); // 0x288
+    virtual void fn_8019B360(SetAdapter *owner); // 0x28C
 
     /* Keeps only bit 2 of field_0x29C (behaviour from its body; membership inferred from its body
      * and callers). */
@@ -148,10 +148,10 @@ CHECK_SIZEOF(GunBigfoot, 0x2DC);
 /* GunBigfoot::GunBigfootTask (class name from RTTI): the GUN_BIGFOOT gadget. */
 class GunBigfootTask : public EnemyTemplate<GunBigfoot, GunBigfootAI> {
   public:
-    GunBigfootTask(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    GunBigfootTask(Task *parent, SetAdapter *owner);
     virtual ~GunBigfootTask();
     /* Allocates the enemy under task root 14 (name inferred). */
-    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+    static void Create(SetAdapter *owner);
     static const char *s_name;
 };
 CHECK_SIZEOF(GunBigfootTask, 0x390);

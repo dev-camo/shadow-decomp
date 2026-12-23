@@ -45,17 +45,17 @@ CHECK_SIZEOF(TornadoParams, 0x28);
  * (behaviour inferred). Method and member names are inferred. */
 class Tornado : public Gadget {
   public:
-    Tornado(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    Tornado(Task *parent, SetAdapter *owner);
     virtual ~Tornado();
     virtual void UpdateBody(float dt);
-    virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Creates the gadget under task root 11. */
-    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+    static void Create(SetAdapter *owner);
 
     /* Copies the owner's position, com id and parameters, converts the parameters and raises the
      * character info by the cylinder's offset. */
-    void ReadOwner(UnkGadgetOwner_800C9CD0 *owner);
+    void ReadOwner(SetAdapter *owner);
     /* Places the model at the character info's position, lowered by the cylinder's offset, and
      * turns it about y to face the camera (the start point of unit 0's view). */
     void UpdateModelMatrix();

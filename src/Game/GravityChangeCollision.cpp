@@ -11,7 +11,7 @@
 #include "Game/GadgetTypeInfo.h"
 #include "Game/MetersToUnits.h"
 #include "Game/UnkBitFlags_80014E04.h"
-#include "Game/UnkGadgetOwner_800C9CD0.h"
+#include "Game/SetAdapter.h"
 #include "Game/UnkGravity_80293928.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/fn_8040_vector_types.h"
@@ -38,16 +38,16 @@ CHECK_SIZEOF(GravityChangeCollisionParams, 0x10);
 
 class GravityChangeCollision : public Gadget {
   public:
-    GravityChangeCollision(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    GravityChangeCollision(Task *parent, SetAdapter *owner);
     virtual ~GravityChangeCollision();
     virtual void UpdateBody(float dt);
-    virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Creates the gadget under task root 11 (name inferred). */
-    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+    static void Create(SetAdapter *owner);
 
     /* Copies the owner's position, rotation and parameters into the gadget (name inferred). */
-    void CopyFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    void CopyFromOwner(SetAdapter *owner);
 
     static const char *s_name;
 
@@ -61,7 +61,7 @@ CHECK_SIZEOF(GravityChangeCollision, 0x58);
 
 const char *GravityChangeCollision::s_name = "GravityChangeCollision";
 
-GravityChangeCollision::GravityChangeCollision(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
+GravityChangeCollision::GravityChangeCollision(Task *parent, SetAdapter *owner)
     : Gadget(parent, owner), m_hitFlags(0) {
     m_name = s_name;
     m_charInfo = fn_8015CD90(0x68, 4);
@@ -83,7 +83,7 @@ extern "C" void fn_802478F4(void) {
     fn_80293AE4();
 }
 
-void GravityChangeCollision::Create(UnkGadgetOwner_800C9CD0 *owner) {
+void GravityChangeCollision::Create(SetAdapter *owner) {
     new GravityChangeCollision(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 
@@ -101,7 +101,7 @@ void GravityChangeCollision::UpdateBody(float dt) {
     }
 }
 
-void GravityChangeCollision::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void GravityChangeCollision::ResetFromOwner(SetAdapter *owner) {
     CopyFromOwner(owner);
     if (m_probe.get() != 0) {
         m_probe->SetSize(m_params.sizeX, -2, m_params.sizeY, m_params.sizeZ);
@@ -118,7 +118,7 @@ void GravityChangeCollision::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
     fn_802E0AA0(segment, UnkDebugColor_802E0E84(0xC0, 0xFF, 0xFF, 0), 1.0f);
 }
 
-void GravityChangeCollision::CopyFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void GravityChangeCollision::CopyFromOwner(SetAdapter *owner) {
     fn_800C9F14(owner, &m_charInfo->m_position);
     fn_800C9ED4(owner, &m_charInfo->m_rotation);
     fn_800C9DBC(owner, &m_params, sizeof(m_params));

@@ -16,7 +16,7 @@
 #include "layout_check.h"
 
 class Target;
-class UnkGadgetOwner_800C9CD0;
+class SetAdapter;
 
 namespace Container {
 
@@ -85,18 +85,18 @@ class ContainerHard : public GadgetPickup::PickupBase {
     /* As ContainerNormal::Initialize, with "ContainerHard" as m_charInfo's name, except that it
      * does not call fn_800C9DBC, so it loads the model of m_params.model as it stands (0 when
      * Create calls it, right after the constructor). It does not use owner. */
-    virtual void Initialize(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void Initialize(SetAdapter *owner);
     /* As ContainerNormal::Update. */
     virtual void Update(float dt);
     /* As ContainerNormal::ResetFromOwner. */
-    virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void ResetFromOwner(SetAdapter *owner);
     /* True when bit 0 of flags and FLAG_PICKED are set, or bit 1 of flags and FLAG_DONE. */
     virtual bool TestFlags(const UnkBitFlags_80014E04 &flags);
 
     /* The descriptor's factory: builds a ContainerHard in a shared pointer, calls its Initialize
      * and ResetFromOwner with owner and creates a GadgetPickup::SetPickupBaseTask for it under
      * task root 11 (only when the allocation succeeds; the result is not kept). */
-    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+    static void Create(SetAdapter *owner);
 
     /* The id that the container passes to fn_8020642C when it breaks and to fn_8027B338 and
      * fn_80254384: 0xA, 0xC or 0xE for the models 0, 1 and 2, and 0x27 for any other model (for

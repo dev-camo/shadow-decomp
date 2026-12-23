@@ -17,17 +17,17 @@ namespace BAShield {
  * marked "(name inferred)" are not original. */
 class BAShield : public Gadget {
   public:
-    BAShield(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    BAShield(Task *parent, SetAdapter *owner);
     virtual ~BAShield();
     virtual void UpdateBody(float dt);
-    virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Creates the gadget under task root 11 (name inferred). */
-    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+    static void Create(SetAdapter *owner);
 
     /* Copies the owner's position, rotation, parameter and com id into the gadget and clears its
      * state and flags (name inferred). */
-    void CopyFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    void CopyFromOwner(SetAdapter *owner);
     /* Places the model at the character info's position, turned about the y axis by the character
      * info's rotation (name inferred). */
     void UpdateModelMatrix();

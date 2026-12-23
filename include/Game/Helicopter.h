@@ -82,9 +82,9 @@ class Helicopter : public Gadget {
      * object that the model's fn_80161428(0) returns still exists, installs OnAttack as that
      * object's callback (fn_80096B64 with 1). Then it creates the two bar probes, each with a
      * handle target whose callback is OnCollisionBarA or OnCollisionBarB, places everything, hands
-     * an GadgetParticle::GadgetParticleCtrl to the model's parts and starts sound 0x713B at the
+     * a GadgetParticle::GadgetParticleCtrl to the model's parts and starts sound 0x713B at the
      * position. */
-    Helicopter(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    Helicopter(Task *parent, SetAdapter *owner);
     /* Stops the sound before the members are destroyed. */
     virtual ~Helicopter();
     /* When STATE_DESTROYED is set: releases the GadgetParticle::GadgetParticleCtrl (when there is one), calls the
@@ -105,10 +105,10 @@ class Helicopter : public Gadget {
      * queues a debug shape: for "Straight" a line from the position along the "MoveLength"
      * vector, for "Circle" a cylinder at the owner's position, turned by 90 degrees about x, with
      * half length 2.5 and radius "CircleRadius". */
-    virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Creates the gadget under task root 11. */
-    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+    static void Create(SetAdapter *owner);
 
     /* Copies the owner's position and its rotation (converted to radians) into the character
      * info, with the x and z angles set to 0, resets field_0x18 (Vector3::Clear) and copies the
@@ -118,7 +118,7 @@ class Helicopter : public Gadget {
      * fn_8000A950 reports the radius or the speed as 0, turns the yaw along the circle (the other
      * way for a negative speed). Last it clears the states, starts moving forward from the
      * beginning, and sets the health to 10 and the turn speed to 0. */
-    void ReadOwner(UnkGadgetOwner_800C9CD0 *owner);
+    void ReadOwner(SetAdapter *owner);
     /* Places the model at the position, turned about y and x by the rotation, the first Target at
      * the position and the bar Targets at the bar centres. With STATE_RIDDEN set it also moves
      * the hang position with the model (m_hangOffset) and points the hang angles from the

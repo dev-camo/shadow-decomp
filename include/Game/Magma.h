@@ -34,7 +34,7 @@ class SetMagma : public Gadget {
     /* m_state values (names inferred from what each state does). */
     enum State { STATE_START, STATE_WAIT, STATE_MOVE, STATE_END };
 
-    SetMagma(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    SetMagma(Task *parent, SetAdapter *owner);
     virtual ~SetMagma();
     /* Advances the model when the model pointer is non-null, then runs the state: STATE_START
      * enters STATE_WAIT and, when the model pointer is non-null, creates the part target and calls
@@ -49,16 +49,16 @@ class SetMagma : public Gadget {
      * model and the parameter "model" has changed, it releases the part target, calls the model's
      * fn_80161880 and fn_80162804 and requests the new entry as the constructor does. Then draws a
      * debug line from the character info's position to the end of the movement. */
-    virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Creates the gadget under task root 11. */
-    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+    static void Create(SetAdapter *owner);
 
     /* Copies the owner's position and rotation into the character info, the owner's parameters
      * into m_params only when the owner's parameter size equals sizeof(SetMagmaParams), 0xC
      * (fn_800C9DBC; otherwise m_params keeps its previous values), and the owner's com id into
      * m_comId; keeps the position as the start of the movement and enters STATE_START. */
-    void ReadOwner(UnkGadgetOwner_800C9CD0 *owner);
+    void ReadOwner(SetAdapter *owner);
     /* Places the model at the character info's matrix when the model pointer is non-null. */
     void UpdateModelMatrix();
     /* Moves the character info's height by "speed" times dt, down when "Y" is negative and up

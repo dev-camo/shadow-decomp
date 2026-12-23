@@ -37,8 +37,7 @@ namespace GoalRing {
 
 const char *GoalRing::s_name = "GoalRing";
 
-GoalRing::GoalRing(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
-    : Gadget(parent, owner), m_color(0) {
+GoalRing::GoalRing(Task *parent, SetAdapter *owner) : Gadget(parent, owner), m_color(0) {
     m_name = s_name;
     m_charInfo = fn_8015CD90(7, 4);
     CopyFromOwner(m_owner);
@@ -96,7 +95,7 @@ void GoalRing::UpdateBody(float dt) {
     UpdatePositions();
 }
 
-void GoalRing::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void GoalRing::ResetFromOwner(SetAdapter *owner) {
     CopyFromOwner(owner);
     UpdatePositions();
 
@@ -111,7 +110,7 @@ void GoalRing::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
     }
 }
 
-void GoalRing::CopyFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void GoalRing::CopyFromOwner(SetAdapter *owner) {
     fn_800C9F14(owner, &m_charInfo->m_position);
     fn_800C9ED4(owner, &m_charInfo->m_rotation);
     fn_800C9DBC(owner, &m_color, sizeof(m_color));
@@ -190,7 +189,7 @@ extern "C" void fn_80106324(void) {
 
 extern "C" void fn_80106320(void) {}
 
-void GoalRing::GoalRing::Create(UnkGadgetOwner_800C9CD0 *owner) {
+void GoalRing::GoalRing::Create(SetAdapter *owner) {
     new GoalRing(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 

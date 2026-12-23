@@ -16,16 +16,16 @@
  * itself finished (behaviour inferred). Method and member names are inferred. */
 class CityChaosEmerald : public Gadget {
   public:
-    CityChaosEmerald(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    CityChaosEmerald(Task *parent, SetAdapter *owner);
     virtual ~CityChaosEmerald();
     virtual void UpdateBody(float dt);
-    virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Creates the gadget under task root 11 (name inferred). */
-    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+    static void Create(SetAdapter *owner);
 
     /* Copies the owner's position, rotation and com id into the gadget (name inferred). */
-    void CopyFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    void CopyFromOwner(SetAdapter *owner);
     /* Places the model at the character info's position, turned by its y rotation (name
      * inferred). */
     void UpdateModelMatrix();

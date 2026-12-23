@@ -49,7 +49,7 @@ const char *ElecFireWall::s_name = "ElecFireWall";
  * model (placeholder name; their meaning is unknown). */
 static Vector3 lbl_80583B68(86.5f, 195.0f, 86.5f);
 
-ElecFireWall::ElecFireWall(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(parent, owner) {
+ElecFireWall::ElecFireWall(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
     fn_800C9DBC(owner, &m_params, sizeof(m_params));
     m_charInfo = fn_8015CB88(0x56, 4, "ElecFireWall");
@@ -166,7 +166,7 @@ void ElecFireWall::UpdatePartFrame() {
     }
 }
 
-void ElecFireWall::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void ElecFireWall::ResetFromOwner(SetAdapter *owner) {
     CopyFromOwner(owner);
     m_state = 0;
     m_height = m_params.initialY;
@@ -225,7 +225,7 @@ void ElecFireWall::Integrate(float *position, float *velocity, float acceleratio
     }
 }
 
-void ElecFireWall::CopyFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void ElecFireWall::CopyFromOwner(SetAdapter *owner) {
     fn_800C9F14(owner, &m_charInfo->m_position);
     fn_800C9ED4(owner, &m_charInfo->m_rotation);
     fn_800C9DBC(owner, &m_params, sizeof(m_params));
@@ -290,7 +290,7 @@ extern "C" void fn_801F6634(void) {
 
 extern "C" void fn_801F6630(void) {}
 
-void ElecFireWall::Create(UnkGadgetOwner_800C9CD0 *owner) {
+void ElecFireWall::Create(SetAdapter *owner) {
     new ElecFireWall(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 

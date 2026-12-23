@@ -21,9 +21,9 @@ TEnemySetBase::TEnemySetBase() : field_0x8(1) {
 
 TEnemySetBase::~TEnemySetBase() {}
 
-void TEnemySetBase::fn_8019B35C(UnkGadgetOwner_800C9CD0 *) {}
+void TEnemySetBase::fn_8019B35C(SetAdapter *) {}
 
-void TEnemySetBase::fn_8019B360(UnkGadgetOwner_800C9CD0 *owner) {
+void TEnemySetBase::fn_8019B360(SetAdapter *owner) {
     fn_801A724C(owner);
 }
 
@@ -41,7 +41,7 @@ void fn_801A7340(Enemy *enemy, const UnkRotation3 &rot) {
 
 /* Initializes enemy position, rotation, and boundary from owner (requires non-null owner,
  * m_enemy, and fn_800C9D30(owner)). */
-void TEnemySetBase::fn_801A724C(UnkGadgetOwner_800C9CD0 *owner) {
+void TEnemySetBase::fn_801A724C(SetAdapter *owner) {
     Vector3 pos;
     UnkRotation3 rot;
     fn_800C9F14(owner, &pos);
@@ -114,7 +114,7 @@ void TEnemySetBase::fn_8019B364(float dt) {
 
 void TEnemySetBase::fn_8019B358() {
     field_0x15 = 1;
-    UnkGadgetOwner_800C9CD0 *owner = fn_8017D788();
+    SetAdapter *owner = fn_8017D788();
     if (owner != 0) {
         fn_800C9B04(owner);
     }
@@ -122,7 +122,7 @@ void TEnemySetBase::fn_8019B358() {
 
 void TEnemySetBase::fn_80187CB8() {
     field_0x15 = 1;
-    UnkGadgetOwner_800C9CD0 *owner = fn_8017D788();
+    SetAdapter *owner = fn_8017D788();
     if (owner != 0) {
         fn_800C9AD4(owner);
     }
@@ -130,8 +130,7 @@ void TEnemySetBase::fn_80187CB8() {
 
 /* Binds owner to this task and passes m_enemy's CharInfo (requires non-null m_enemy when owner is
  * non-null). */
-TEnemySetTask::TEnemySetTask(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
-    : Task(parent), field_0x2C(0) {
+TEnemySetTask::TEnemySetTask(Task *parent, SetAdapter *owner) : Task(parent), field_0x2C(0) {
     if (owner != 0) {
         field_0x2C = owner;
         fn_800C9CD0(field_0x2C, this);

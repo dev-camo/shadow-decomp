@@ -33,7 +33,7 @@ using Sonicteam::System::Geometry::Line;
 
 const char *ElecFan::s_name = "ElecFan";
 
-ElecFan::ElecFan(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(parent, owner) {
+ElecFan::ElecFan(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
     fn_800C9DBC(owner, &m_params, sizeof(m_params));
     m_charInfo = fn_8015CD90(0x10, 4);
@@ -103,7 +103,7 @@ void ElecFan::UpdateBody(float dt) {
     }
 }
 
-void ElecFan::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void ElecFan::ResetFromOwner(SetAdapter *owner) {
     CopyFromOwner(owner);
 }
 
@@ -113,7 +113,7 @@ void ElecFan::fn_800CBC1C(float) {
                 m_params.radius);
 }
 
-void ElecFan::CopyFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void ElecFan::CopyFromOwner(SetAdapter *owner) {
     fn_800C9F14(owner, &m_charInfo->m_position);
     fn_800C9E60(owner, &m_comId);
     fn_800C9DBC(owner, &m_params, sizeof(m_params));
@@ -183,7 +183,7 @@ extern "C" void fn_80266708(void) {
 
 extern "C" void fn_80266704(void) {}
 
-void ElecFan::Create(UnkGadgetOwner_800C9CD0 *owner) {
+void ElecFan::Create(SetAdapter *owner) {
     new ElecFan(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 

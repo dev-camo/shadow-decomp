@@ -46,10 +46,10 @@ CHECK_SIZEOF(SetDoorParams, 0x20);
  * and the names of the methods are inferred from the code. */
 class SetDoor : public Gadget {
   public:
-    SetDoor(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    SetDoor(Task *parent, SetAdapter *owner);
     virtual ~SetDoor();
     virtual void UpdateBody(float dt);
-    virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void ResetFromOwner(SetAdapter *owner);
     /* Enters state (name inferred). */
     virtual void SetState(int state);
     /* Plays the model's motion number motion on the selected model entry: 1 opens, 2 closes (name
@@ -66,14 +66,14 @@ class SetDoor : public Gadget {
     virtual void PlayStateSound(int sound);
 
     /* Creates the gadget under task root 11 and initialises it (name inferred). */
-    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+    static void Create(SetAdapter *owner);
 
     /* Binds OnCommand to the character info's command unit, loads the model and creates the box
      * probe (name inferred). */
     void Init();
     /* Copies the owner's position, rotation, parameters and com id into the gadget and returns to
      * state 0 (name inferred). */
-    void ReadOwner(UnkGadgetOwner_800C9CD0 *owner);
+    void ReadOwner(SetAdapter *owner);
     /* Places the model at the character info, turned about the y axis by the character info's
      * rotation (name inferred). */
     void UpdateModelMatrix();
@@ -110,8 +110,8 @@ CHECK_SIZEOF(SetDoor, 0x80);
  * inferred from the code. */
 class SetMorphDoor : public SetDoor {
   public:
-    SetMorphDoor(Task *parent, UnkGadgetOwner_800C9CD0 *owner, const char *clumpFile,
-                 const char *dmaFile, float morphTime, float drawRadius);
+    SetMorphDoor(Task *parent, SetAdapter *owner, const char *clumpFile, const char *dmaFile,
+                 float morphTime, float drawRadius);
     virtual ~SetMorphDoor();
     virtual void UpdateBody(float dt);
     virtual void SetState(int state);
@@ -122,7 +122,7 @@ class SetMorphDoor : public SetDoor {
 
     /* Creates the gadget under task root 11 with the drape clump and initialises it (name
      * inferred). */
-    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+    static void Create(SetAdapter *owner);
 
     /* Loads the clump, the draw layer, the model and the box probe (name inferred). */
     void Init();

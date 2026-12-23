@@ -13,8 +13,7 @@ namespace BAShield {
 
 const char *BAShield::s_name = "BAShield";
 
-BAShield::BAShield(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
-    : Gadget(parent, owner), m_type(0) {
+BAShield::BAShield(Task *parent, SetAdapter *owner) : Gadget(parent, owner), m_type(0) {
     m_name = s_name;
     m_charInfo = fn_8015CD90(0x8A, 4);
     CopyFromOwner(owner);
@@ -82,7 +81,7 @@ void BAShield::UpdateBody(float dt) {
     }
 }
 
-void BAShield::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void BAShield::ResetFromOwner(SetAdapter *owner) {
     s32 previousType = m_type;
 
     CopyFromOwner(owner);
@@ -107,7 +106,7 @@ void BAShield::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
     }
 }
 
-void BAShield::CopyFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void BAShield::CopyFromOwner(SetAdapter *owner) {
     fn_800C9F14(owner, &m_charInfo->m_position);
     fn_800C9ED4(owner, &m_charInfo->m_rotation);
     fn_800C9DBC(owner, &m_type, sizeof(m_type));
@@ -171,7 +170,7 @@ extern "C" void fn_80301504(void) {
 
 extern "C" void fn_80301500(void) {}
 
-void BAShield::BAShield::Create(UnkGadgetOwner_800C9CD0 *owner) {
+void BAShield::BAShield::Create(SetAdapter *owner) {
     Task *parent = TaskManager::Instance()->GetTaskRoot(11);
 
     new BAShield(parent, owner);

@@ -14,7 +14,7 @@
 
 const char *ArtWork::Ornament::s_name = "Ornament";
 
-ArtWork::Ornament::Ornament(Task *parent, UnkGadgetOwner_800C9CD0 *owner, const char *fileName)
+ArtWork::Ornament::Ornament(Task *parent, SetAdapter *owner, const char *fileName)
     : Gadget(parent, owner) {
     m_name = s_name;
     fn_800C9DBC(owner, &m_params, sizeof(m_params));
@@ -111,7 +111,7 @@ void ArtWork::Ornament::UpdateBody(float dt) {
     fn_800E5B18();
 }
 
-void ArtWork::Ornament::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void ArtWork::Ornament::ResetFromOwner(SetAdapter *owner) {
     int previousModel = m_params.model;
     fn_800E5BB8(owner);
     fn_800E5B18();
@@ -147,7 +147,7 @@ void ArtWork::Ornament::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
     }
 }
 
-void ArtWork::Ornament::fn_800E5BB8(UnkGadgetOwner_800C9CD0 *owner) {
+void ArtWork::Ornament::fn_800E5BB8(SetAdapter *owner) {
     fn_800C9F14(owner, &m_charInfo->m_position);
     fn_800C9ED4(owner, &m_charInfo->m_rotation);
     fn_800C9DBC(owner, &m_params, sizeof(m_params));
@@ -171,7 +171,7 @@ extern "C" void fn_800E5AEC() {
     fn_8006B474("ARTISTWORK.BIN", 1);
 }
 extern "C" void fn_800E5AE8() {}
-extern "C" void fn_800E5A88(UnkGadgetOwner_800C9CD0 *owner) {
+extern "C" void fn_800E5A88(SetAdapter *owner) {
     Task *parent = TaskManager::Instance()->GetTaskRoot(11);
     new ArtWork::Ornament(parent, owner, "ARTISTWORK.BIN");
 }
@@ -179,7 +179,7 @@ extern "C" void fn_800E5A5C() {
     fn_8006B474("ARTWORKZONE.BIN", 1);
 }
 extern "C" void fn_800E5A58() {}
-extern "C" void fn_800E59F8(UnkGadgetOwner_800C9CD0 *owner) {
+extern "C" void fn_800E59F8(SetAdapter *owner) {
     Task *parent = TaskManager::Instance()->GetTaskRoot(11);
     new ArtWork::Ornament(parent, owner, "ARTWORKZONE.BIN");
 }

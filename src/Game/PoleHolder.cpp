@@ -18,7 +18,7 @@
 #include "Game/MetersToUnits.h"
 #include "Game/SharedConstants.h"
 #include "Game/UnkEffectParams_8015F0B8.h"
-#include "Game/UnkGadgetOwner_800C9CD0.h"
+#include "Game/SetAdapter.h"
 #include "Game/UnkResource_80012700.h"
 #include "Game/UnkSoundManager_80053164.h"
 #include "Game/UnkWorld_80021B08.h"
@@ -40,7 +40,7 @@ using SonicteamUSA::System::CharaColli::CharaColliAttack;
 static const float s_rollRadius = MetersToUnits(3.0f);
 static const float s_collisionHeight = MetersToUnits(3.0f);
 
-FallingStone::FallingStone(UnkGadgetOwner_800C9CD0 *owner, StonePole *pole, u32 index)
+FallingStone::FallingStone(SetAdapter *owner, StonePole *pole, u32 index)
     : m_index(index), m_pole(pole), m_owner(owner), m_rolledDistance(0.0f) {
     m_charInfo = fn_8015CD90(0x2E, 4);
     m_charInfo->field_0x30 = 1;
@@ -117,7 +117,7 @@ void FallingStone::UpdateModelMatrix() {
     }
 }
 
-FallingStoneHard::FallingStoneHard(UnkGadgetOwner_800C9CD0 *owner, StonePole *pole, u32 index)
+FallingStoneHard::FallingStoneHard(SetAdapter *owner, StonePole *pole, u32 index)
     : FallingStone(owner, pole, index), m_health(2.0f) {
     m_model->CreateModel("StoneHard", 0);
     m_model->fn_80161F08("StoneColli", boost::weak_ptr<CharInfo>(m_charInfo));
@@ -249,7 +249,7 @@ void FallingStoneHard::OnAttack(AttackCallbackParam &param) {
     }
 }
 
-FallingStoneSoft::FallingStoneSoft(UnkGadgetOwner_800C9CD0 *owner, StonePole *pole, u32 index)
+FallingStoneSoft::FallingStoneSoft(SetAdapter *owner, StonePole *pole, u32 index)
     : FallingStone(owner, pole, index) {
     m_model->CreateModel("StoneSoft", 0);
     m_model->fn_80161F08("StoneColli", boost::weak_ptr<CharInfo>(m_charInfo));
@@ -288,15 +288,15 @@ void FallingStoneSoft::OnAttack(AttackCallbackParam &param) {
     }
 }
 
-boost::shared_ptr<FallingStone> FallingStone::Create(UnkGadgetOwner_800C9CD0 *owner,
-                                                     StonePole *pole, u32 index, int kind) {
+boost::shared_ptr<FallingStone> FallingStone::Create(SetAdapter *owner, StonePole *pole, u32 index,
+                                                     int kind) {
     if (kind == 1) {
         return boost::shared_ptr<FallingStone>(new FallingStoneHard(owner, pole, index));
     }
     return boost::shared_ptr<FallingStone>(new FallingStoneSoft(owner, pole, index));
 }
 
-StonePole::StonePole(PoleHolder *holder, UnkGadgetOwner_800C9CD0 *owner)
+StonePole::StonePole(PoleHolder *holder, SetAdapter *owner)
     : m_soundPlayed(false), m_holder(holder), m_owner(owner), m_state(0), m_softStonesBroken(false),
       m_motionFlagSet(false) {
     m_stones.clear();
@@ -427,7 +427,7 @@ void StonePole::Update(float dt) {
     UpdateSound(dt);
 }
 
-void StonePole::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void StonePole::ResetFromOwner(SetAdapter *owner) {
     if (m_motionFlagSet) {
         m_model->fn_80160384(m_holder->GetParams()->type);
         m_motionFlagSet = false;
@@ -458,7 +458,7 @@ void StonePole::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
     UnkSlot4();
 }
 
-void StonePole::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void StonePole::ReadOwner(SetAdapter *owner) {
     fn_800C9F14(owner, &m_charInfo->m_position);
     fn_800C9ED4(owner, &m_charInfo->m_rotation);
 }
@@ -689,7 +689,7 @@ const u32 StonePoleSlope::s_stoneNodes[5] = {1020113, 1020114, 1020115, 1020116,
 const u32 StonePoleAir::s_stoneNodes[5] = {1040201, 1040202, 1040203, 1040204, 1040205};
 const char *PoleHolder::s_name = "PoleHolder";
 
-PoleHolder::PoleHolder(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(parent, owner) {
+PoleHolder::PoleHolder(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
     ReadParams(owner);
 }
@@ -702,7 +702,7 @@ extern "C" void fn_800D7E88(void) {
 
 extern "C" void fn_800D7E84(void) {}
 
-void PoleHolder::Create(UnkGadgetOwner_800C9CD0 *owner) {
+void PoleHolder::Create(SetAdapter *owner) {
     PoleHolder *holder = new PoleHolder(TaskManager::Instance()->GetTaskRoot(11), owner);
 
     holder->CreatePole(owner);
@@ -718,7 +718,7 @@ void PoleHolder::UpdateBody(float dt) {
     }
 }
 
-void PoleHolder::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void PoleHolder::ResetFromOwner(SetAdapter *owner) {
     PoleHolderParams previous = m_params;
 
     ReadParams(owner);
@@ -737,7 +737,7 @@ void PoleHolder::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
     m_pole->ResetFromOwner(owner);
 }
 
-void PoleHolder::ReadParams(UnkGadgetOwner_800C9CD0 *owner) {
+void PoleHolder::ReadParams(SetAdapter *owner) {
     fn_800C9DBC(owner, &m_params, sizeof(m_params));
 
     m_params.rangeRadius = MetersToUnits(m_params.rangeRadius);
@@ -746,7 +746,7 @@ void PoleHolder::ReadParams(UnkGadgetOwner_800C9CD0 *owner) {
     m_params.rollingDistance = MetersToUnits(m_params.rollingDistance);
 }
 
-void PoleHolder::CreatePole(UnkGadgetOwner_800C9CD0 *owner) {
+void PoleHolder::CreatePole(SetAdapter *owner) {
     if (m_params.type == 0) {
         m_pole = boost::shared_ptr<StonePole>(new StonePoleFlat(this, owner));
     } else if (m_params.type == 1) {

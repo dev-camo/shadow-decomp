@@ -54,20 +54,20 @@ CHECK_SIZEOF(UpDownReelParams, 0x10);
  * parameters' pointer, reference and const spellings are inferred. */
 class UpDownReel : public Gadget {
   public:
-    UpDownReel(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    UpDownReel(Task *parent, SetAdapter *owner);
     virtual ~UpDownReel();
     virtual void UpdateBody(float dt);
-    virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Creates the gadget under task root 11 (name inferred). */
-    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+    static void Create(SetAdapter *owner);
 
     /* Copies the owner's position and rotation into the character info. Copies the owner's
      * parameters only when the owner's parameter size equals sizeof(UpDownReelParams), 0x10
      * (fn_800C9DBC); otherwise m_params keeps its previous values. Then sets the rope length to
      * "length", the state to STATE_WAITING, clears the ride flags and zeroes the handle's rotation
      * (name inferred). */
-    void ReadOwner(UnkGadgetOwner_800C9CD0 *owner);
+    void ReadOwner(SetAdapter *owner);
     /* Places each model that exists; when part 1 exists, also the probe (when there is a handle),
      * the line and the hang position (name inferred). */
     void UpdateModelMatrix();

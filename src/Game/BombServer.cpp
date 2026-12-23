@@ -26,8 +26,7 @@ static const float s_probeRadius = MetersToUnits(2.0f);
 
 const char *BombServer::s_name = "BombServer";
 
-BombServer::BombServer(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
-    : Gadget(parent, owner), m_state(1) {
+BombServer::BombServer(Task *parent, SetAdapter *owner) : Gadget(parent, owner), m_state(1) {
     m_name = s_name;
     m_charInfo = fn_8015CD90(0x5D, 4);
     fn_8015CF7C(m_charInfo.get());
@@ -46,7 +45,7 @@ extern "C" void fn_803158AC(void) {
 
 extern "C" void fn_803158A8(void) {}
 
-void BombServer::Create(UnkGadgetOwner_800C9CD0 *owner) {
+void BombServer::Create(SetAdapter *owner) {
     new BombServer(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 
@@ -129,7 +128,7 @@ void BombServer::UpdateBody(float dt) {
     }
 }
 
-void BombServer::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void BombServer::ResetFromOwner(SetAdapter *owner) {
     BombServerParams previous = m_params;
 
     ReadOwner(owner);
@@ -146,7 +145,7 @@ void BombServer::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
     m_model->fn_8016108C();
 }
 
-void BombServer::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void BombServer::ReadOwner(SetAdapter *owner) {
     fn_800C9F14(owner, &m_charInfo->m_position);
     fn_800C9ED4(owner, &m_charInfo->m_rotation);
     fn_800C9DBC(owner, &m_params, sizeof(m_params));

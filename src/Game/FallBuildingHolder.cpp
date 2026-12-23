@@ -21,7 +21,7 @@
 #include "Game/CharaColliAttack.h"
 #include "Game/UnkBitFlags_80014E04.h"
 #include "Game/UnkEffectParams_8015F0B8.h"
-#include "Game/UnkGadgetOwner_800C9CD0.h"
+#include "Game/SetAdapter.h"
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/UnkManager_80009548.h"
 #include "Game/UnkManager_800CB69C.h"
@@ -94,11 +94,11 @@ CHECK_SIZEOF(FallBuildingData, 0x8);
 
 class FallBuilding {
   public:
-    FallBuilding(FallBuildingHolder *holder, UnkGadgetOwner_800C9CD0 *owner);
+    FallBuilding(FallBuildingHolder *holder, SetAdapter *owner);
     ~FallBuilding();
 
     /* Re-reads the owner's position, rotation and byte and places the model (name inferred). */
-    void ReadOwner(UnkGadgetOwner_800C9CD0 *owner);
+    void ReadOwner(SetAdapter *owner);
     /* Places the model at the character info's position, turned about the y axis by its rotation
      * (name inferred). */
     void UpdateModelMatrix();
@@ -121,16 +121,16 @@ CHECK_SIZEOF(FallBuilding, 0x30);
 
 class FallBuildingHolder : public Gadget {
   public:
-    FallBuildingHolder(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    FallBuildingHolder(Task *parent, SetAdapter *owner);
     virtual ~FallBuildingHolder();
     virtual void UpdateBody(float dt);
-    virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Creates the gadget under task root 11 and its building (name inferred). */
-    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+    static void Create(SetAdapter *owner);
 
     /* Builds the building (name inferred). */
-    void CreateBuilding(UnkGadgetOwner_800C9CD0 *owner);
+    void CreateBuilding(SetAdapter *owner);
 
     static const char *s_name;
 
@@ -143,7 +143,7 @@ CHECK_SIZEOF(FallBuildingHolder, 0x40);
 /* The highest type that the load hook allows (name inferred). */
 static s32 s_maxType;
 
-FallBuilding::FallBuilding(FallBuildingHolder *holder, UnkGadgetOwner_800C9CD0 *owner)
+FallBuilding::FallBuilding(FallBuildingHolder *holder, SetAdapter *owner)
     : m_holder(holder), m_config(&s_configs[m_holder->m_params.type]) {
     m_flags.Clear();
 
@@ -356,7 +356,7 @@ void FallBuilding::Update(float dt) {
     }
 }
 
-void FallBuilding::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void FallBuilding::ReadOwner(SetAdapter *owner) {
     fn_800C9F14(owner, &m_charInfo->m_position);
     fn_800C9ED4(owner, &m_charInfo->m_rotation);
     fn_800C9E60(owner, &m_tag);
@@ -402,8 +402,7 @@ void FallBuilding::OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackPara
 
 const char *FallBuildingHolder::s_name = "FallBuildingHolder";
 
-FallBuildingHolder::FallBuildingHolder(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
-    : Gadget(parent, owner) {
+FallBuildingHolder::FallBuildingHolder(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
     fn_800C9DBC(owner, &m_params, sizeof(m_params));
 }
@@ -425,7 +424,7 @@ extern "C" void fn_800E292C(void) {
 
 extern "C" void fn_800E2928(void) {}
 
-void FallBuildingHolder::Create(UnkGadgetOwner_800C9CD0 *owner) {
+void FallBuildingHolder::Create(SetAdapter *owner) {
     FallBuildingHolder *holder =
         new FallBuildingHolder(TaskManager::Instance()->GetTaskRoot(11), owner);
 
@@ -438,7 +437,7 @@ void FallBuildingHolder::UpdateBody(float dt) {
     }
 }
 
-void FallBuildingHolder::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void FallBuildingHolder::ResetFromOwner(SetAdapter *owner) {
     FallBuildingParams previous = m_params;
 
     fn_800C9DBC(owner, &m_params, sizeof(m_params));
@@ -454,7 +453,7 @@ void FallBuildingHolder::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
     }
 }
 
-void FallBuildingHolder::CreateBuilding(UnkGadgetOwner_800C9CD0 *owner) {
+void FallBuildingHolder::CreateBuilding(SetAdapter *owner) {
     m_building = boost::shared_ptr<FallBuilding>(new FallBuilding(this, owner));
 }
 

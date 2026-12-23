@@ -24,17 +24,17 @@ namespace MagmaGuard {
  * starts destroyed (behaviour inferred). Method and member names are inferred. */
 class SetMagmaGuard : public Gadget {
   public:
-    SetMagmaGuard(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    SetMagmaGuard(Task *parent, SetAdapter *owner);
     virtual ~SetMagmaGuard();
     virtual void UpdateBody(float dt);
-    virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Creates the gadget under task root 11 (name inferred). */
-    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+    static void Create(SetAdapter *owner);
 
     /* Copies the owner's position, rotation and com id into the gadget, restores the full health
      * and clears the flags (name inferred). */
-    void CopyFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    void CopyFromOwner(SetAdapter *owner);
     /* Places the model at the character info's matrix and the second object above the character
      * info's position (name inferred). */
     void UpdateModelMatrix();

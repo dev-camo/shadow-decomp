@@ -15,8 +15,7 @@ const char *BossRootTask::s_name = "BossRootTask";
 /* The effect launcher that the boss files share (described in Game/BossRootTask.h). */
 boost::shared_ptr<SonicteamUSA::System::Effect::EffectLaunchInfoUSA> lbl_805F0240;
 
-BossRootTask::BossRootTask(Task *parent, UnkGadgetOwner_800C9CD0 *owner, bool flag,
-                           BossVarParam *varParam)
+BossRootTask::BossRootTask(Task *parent, SetAdapter *owner, bool flag, BossVarParam *varParam)
     : Task(parent), m_param(varParam) {
     m_name = s_name;
     if (owner != 0) {

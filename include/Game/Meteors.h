@@ -52,7 +52,7 @@ class Meteors {
     void Update(float dt);
     /* Re-reads the position and rotation from the owner, places the model and draws the range and
      * the path (name inferred). */
-    void ReadOwner(UnkGadgetOwner_800C9CD0 *owner);
+    void ReadOwner(SetAdapter *owner);
     /* Builds the model's matrix from the character info's position and rotation, and copies only
      * the position to the object with fn_800CCE38 (name inferred). */
     void UpdateModelMatrix();
@@ -103,17 +103,17 @@ CHECK_SIZEOF(MeteorsTask, 0x30);
  * which owns a Meteors built from its parameters. */
 class MeteorsHolder : public Gadget {
   public:
-    MeteorsHolder(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    MeteorsHolder(Task *parent, SetAdapter *owner);
     virtual ~MeteorsHolder();
     virtual void UpdateBody(float dt);
-    virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Creates the gadget under task root 11 and its meteor (name inferred). */
-    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+    static void Create(SetAdapter *owner);
 
     /* Builds the meteor from the owner's position and rotation and the parameters (name
      * inferred). */
-    void CreateMeteors(UnkGadgetOwner_800C9CD0 *owner);
+    void CreateMeteors(SetAdapter *owner);
 
     static const char *s_name;
 

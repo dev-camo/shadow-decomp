@@ -19,18 +19,18 @@
 
 class ElecCircuitExit : public Gadget {
   public:
-    ElecCircuitExit(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    ElecCircuitExit(Task *parent, SetAdapter *owner);
     virtual ~ElecCircuitExit();
     virtual void UpdateBody(float dt);
     virtual void fn_800CBC1C(float);
     /* Re-reads the owner's settings (name inferred). */
-    virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Creates the exit gadget under task root 11 (name inferred). */
-    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+    static void Create(SetAdapter *owner);
 
     /* Copies the owner's position, rotation and byte setting into the gadget (name inferred). */
-    void CopyFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    void CopyFromOwner(SetAdapter *owner);
     void fn_802C8158();
 
     static const char *s_name;
@@ -48,8 +48,7 @@ const char *ElecCircuitExit::s_name = "ElecCircuitExit";
 /* Three angles (in radians) built at startup; nothing in this unit reads them (purpose unknown). */
 static Vector3 lbl_80584590(0.5f * lbl_805FAD38, 0.0f, 0.0f);
 
-ElecCircuitExit::ElecCircuitExit(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
-    : Gadget(parent, owner) {
+ElecCircuitExit::ElecCircuitExit(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
     m_charInfo = fn_8015CB88(0x59, 4, "ElecCircuitExit");
     CopyFromOwner(m_owner);
@@ -59,7 +58,7 @@ ElecCircuitExit::~ElecCircuitExit() {}
 
 void ElecCircuitExit::UpdateBody(float dt) {}
 
-void ElecCircuitExit::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void ElecCircuitExit::ResetFromOwner(SetAdapter *owner) {
     CopyFromOwner(owner);
 }
 
@@ -73,7 +72,7 @@ void ElecCircuitExit::fn_802C8158() {
     }
 }
 
-void ElecCircuitExit::CopyFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void ElecCircuitExit::CopyFromOwner(SetAdapter *owner) {
     fn_800C9F14(owner, &m_charInfo->m_position);
     fn_800C9ED4(owner, &m_charInfo->m_rotation);
     fn_800C9E60(owner, &field_0x38);
@@ -83,7 +82,7 @@ extern "C" void fn_802C8100(void) {}
 
 extern "C" void fn_802C80FC(void) {}
 
-void ElecCircuitExit::Create(UnkGadgetOwner_800C9CD0 *owner) {
+void ElecCircuitExit::Create(SetAdapter *owner) {
     new ElecCircuitExit(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 

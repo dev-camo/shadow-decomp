@@ -13,16 +13,16 @@
 
 class ElecWakka : public Gadget {
   public:
-    ElecWakka(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    ElecWakka(Task *parent, SetAdapter *owner);
     virtual ~ElecWakka();
     virtual void UpdateBody(float dt);
-    virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Creates the gadget under task root 11 (name inferred). */
-    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+    static void Create(SetAdapter *owner);
 
     /* Copies the owner's position and rotation into the gadget (name inferred). */
-    void CopyFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    void CopyFromOwner(SetAdapter *owner);
     /* Places the model at the character info's translation and y rotation (name inferred). */
     void UpdateModelMatrix();
     /* Turns the character info about its y axis by half a turn per unit of dt (name inferred). */
@@ -38,7 +38,7 @@ CHECK_SIZEOF(ElecWakka, 0x40);
 
 const char *ElecWakka::s_name = "ElecWakka";
 
-ElecWakka::ElecWakka(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(parent, owner) {
+ElecWakka::ElecWakka(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
     m_charInfo = fn_8015CB88(0x58, 4, "ElecWakka");
     m_model = new GadgetModelInfo(RESOURCE_STAGE_GADGET, "WAKKA.BIN");
@@ -62,7 +62,7 @@ void ElecWakka::UpdateBody(float dt) {
     UpdateModelMatrix();
 }
 
-void ElecWakka::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void ElecWakka::ResetFromOwner(SetAdapter *owner) {
     CopyFromOwner(owner);
     UpdateModelMatrix();
     if (m_model != 0) {
@@ -70,7 +70,7 @@ void ElecWakka::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
     }
 }
 
-void ElecWakka::CopyFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void ElecWakka::CopyFromOwner(SetAdapter *owner) {
     fn_800C9F14(owner, &m_charInfo->m_position);
     fn_800C9ED4(owner, &m_charInfo->m_rotation);
 }
@@ -95,7 +95,7 @@ extern "C" void fn_80231398(void) {
 
 extern "C" void fn_80231394(void) {}
 
-void ElecWakka::Create(UnkGadgetOwner_800C9CD0 *owner) {
+void ElecWakka::Create(SetAdapter *owner) {
     new ElecWakka(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 

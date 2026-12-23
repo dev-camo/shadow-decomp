@@ -70,7 +70,7 @@ static void fn_800F48A8(boost::shared_ptr<CharInfo> hit, void *arg) {
 
 namespace CaptureCage {
 
-CaptureCage::CaptureCage(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(parent, owner) {
+CaptureCage::CaptureCage(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
     m_charInfo = fn_8015CB88(0x16, 4, "CaptureCage");
     CopyFromOwner(owner);
@@ -147,7 +147,7 @@ void CaptureCage::UpdateBody(float dt) {
     }
 }
 
-void CaptureCage::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void CaptureCage::ResetFromOwner(SetAdapter *owner) {
     CopyFromOwner(owner);
     UpdateModelMatrix();
 
@@ -156,7 +156,7 @@ void CaptureCage::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
     }
 }
 
-void CaptureCage::CopyFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void CaptureCage::CopyFromOwner(SetAdapter *owner) {
     fn_800C9F14(owner, &m_charInfo->m_position);
     fn_800C9ED4(owner, &m_charInfo->m_rotation);
     fn_800C9DBC(owner, &m_params, sizeof(m_params));
@@ -262,7 +262,7 @@ extern "C" void fn_800F34E0(void) {
 /* The descriptor's hookB; empty. */
 extern "C" void fn_800F34DC(void) {}
 
-void CaptureCage::CaptureCage::Create(UnkGadgetOwner_800C9CD0 *owner) {
+void CaptureCage::CaptureCage::Create(SetAdapter *owner) {
     Task *parent = TaskManager::Instance()->GetTaskRoot(11);
 
     new CaptureCage(parent, owner);

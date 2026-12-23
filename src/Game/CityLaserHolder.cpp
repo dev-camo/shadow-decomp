@@ -70,7 +70,7 @@ static const CityLaserConfig s_configs[2] = {{7, 1}, {6, 0}};
 
 class CityLaser {
   public:
-    CityLaser(CityLaserHolder *holder, UnkGadgetOwner_800C9CD0 *owner);
+    CityLaser(CityLaserHolder *holder, SetAdapter *owner);
     ~CityLaser();
 
     /* Runs the state machine for one frame (name inferred). */
@@ -78,7 +78,7 @@ class CityLaser {
     /* Changes the state and sets up what the new one shows (name inferred). */
     void SetState(int state);
     /* Re-reads the owner's position and byte and redraws the shapes (name inferred). */
-    void ReadOwner(UnkGadgetOwner_800C9CD0 *owner);
+    void ReadOwner(SetAdapter *owner);
     /* Places the model at the character info's position (name inferred). */
     void UpdateModelMatrix();
     /* Draws two debug spheres (the range and a fixed radius of 50) and two debug cylinders (the
@@ -109,18 +109,18 @@ CHECK_SIZEOF(CityLaser, 0x40);
 
 class CityLaserHolder : public Gadget {
   public:
-    CityLaserHolder(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    CityLaserHolder(Task *parent, SetAdapter *owner);
     virtual ~CityLaserHolder();
     virtual void UpdateBody(float dt);
-    virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Creates the gadget under task root 11 and its laser (name inferred). */
-    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+    static void Create(SetAdapter *owner);
 
     /* Reads the parameters from the owner (name inferred). */
-    void CopyFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    void CopyFromOwner(SetAdapter *owner);
     /* Builds the laser (name inferred). */
-    void CreateLaser(UnkGadgetOwner_800C9CD0 *owner);
+    void CreateLaser(SetAdapter *owner);
 
     static const char *s_name;
 
@@ -137,7 +137,7 @@ static bool IsExpired(boost::weak_ptr<CharaColliBase> target) {
     return target.expired();
 }
 
-CityLaser::CityLaser(CityLaserHolder *holder, UnkGadgetOwner_800C9CD0 *owner)
+CityLaser::CityLaser(CityLaserHolder *holder, SetAdapter *owner)
     : m_holder(holder), m_config(&s_configs[m_holder->m_params.mode]), m_state(0) {
     m_timer = 0.0f;
     m_probe.reset();
@@ -265,7 +265,7 @@ void CityLaser::Update(float dt) {
     }
 }
 
-void CityLaser::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void CityLaser::ReadOwner(SetAdapter *owner) {
     fn_800C9F14(owner, &m_charInfo->m_position);
     fn_800C9E60(owner, &m_tag);
     UpdateModelMatrix();
@@ -378,8 +378,7 @@ void CityLaser::DrawRange() {
                 s_hitRadius);
 }
 
-CityLaserHolder::CityLaserHolder(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
-    : Gadget(parent, owner) {
+CityLaserHolder::CityLaserHolder(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
     CopyFromOwner(owner);
 }
@@ -392,7 +391,7 @@ extern "C" void fn_800E0984(void) {
 
 extern "C" void fn_800E0980(void) {}
 
-void CityLaserHolder::Create(UnkGadgetOwner_800C9CD0 *owner) {
+void CityLaserHolder::Create(SetAdapter *owner) {
     CityLaserHolder *holder = new CityLaserHolder(TaskManager::Instance()->GetTaskRoot(11), owner);
 
     holder->CreateLaser(owner);
@@ -408,7 +407,7 @@ void CityLaserHolder::UpdateBody(float dt) {
     }
 }
 
-void CityLaserHolder::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void CityLaserHolder::ResetFromOwner(SetAdapter *owner) {
     CityLaserParams previous = m_params;
 
     CopyFromOwner(owner);
@@ -420,11 +419,11 @@ void CityLaserHolder::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
     }
 }
 
-void CityLaserHolder::CreateLaser(UnkGadgetOwner_800C9CD0 *owner) {
+void CityLaserHolder::CreateLaser(SetAdapter *owner) {
     m_laser = boost::shared_ptr<CityLaser>(new CityLaser(this, owner));
 }
 
-void CityLaserHolder::CopyFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void CityLaserHolder::CopyFromOwner(SetAdapter *owner) {
     fn_800C9DBC(owner, &m_params, sizeof(m_params));
     m_params.rangeLength = MetersToUnits(m_params.rangeLength);
 }

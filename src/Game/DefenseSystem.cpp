@@ -19,7 +19,7 @@
 #include "Game/MetersToUnits.h"
 #include "Game/UnkActor_800740E4.h"
 #include "Game/UnkEffectParams_8015F0B8.h"
-#include "Game/UnkGadgetOwner_800C9CD0.h"
+#include "Game/SetAdapter.h"
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/UnkManager_800CB69C.h"
 #include "Game/UnkResource_80012700.h"
@@ -70,7 +70,7 @@ DefenseSystemSetState::DefenseSystemSetState() {
     Reset();
 }
 
-DefenseSystem::DefenseSystem(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
+DefenseSystem::DefenseSystem(Task *parent, SetAdapter *owner)
     : Gadget(parent, owner), m_setState(0), m_attackFlags(0), m_comId(0), m_angle(0.0f) {
     m_name = s_name;
     m_charInfo = fn_8015CD90(0x5F, 4);
@@ -117,7 +117,7 @@ extern "C" void fn_8022440C(void) {
 
 extern "C" void fn_80224408(void) {}
 
-void DefenseSystem::Create(UnkGadgetOwner_800C9CD0 *owner) {
+void DefenseSystem::Create(SetAdapter *owner) {
     new DefenseSystem(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 
@@ -179,7 +179,7 @@ void DefenseSystem::UpdateBody(float dt) {
     }
 }
 
-void DefenseSystem::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void DefenseSystem::ResetFromOwner(SetAdapter *owner) {
     ReadOwner(owner);
 
     if (m_setState->m_state == DefenseSystemSetState::STATE_DESTROYED) {
@@ -192,7 +192,7 @@ void DefenseSystem::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
     m_model->fn_8016108C();
 }
 
-void DefenseSystem::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void DefenseSystem::ReadOwner(SetAdapter *owner) {
     fn_800C9F14(owner, &m_charInfo->m_position);
     fn_800C9ED4(owner, &m_charInfo->m_rotation);
     fn_800C9E60(owner, &m_comId);

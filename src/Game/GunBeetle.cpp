@@ -296,7 +296,7 @@ void GunBeetleBase::fn_8019B3A8(float dt) {
 
 /* Rereads the placement, then recreates the weapon for the WeaponType and the display parts when
  * the BodyType changed. */
-void GunBeetleBase::fn_8019B35C(UnkGadgetOwner_800C9CD0 *owner) {
+void GunBeetleBase::fn_8019B35C(SetAdapter *owner) {
     int previousBodyType = m_setData.bodyType;
     fn_8019B360(owner);
     fn_8019B404(*fn_8017C690(this), *fn_8017C684(this));
@@ -317,7 +317,7 @@ void GunBeetleBase::fn_8019B35C(UnkGadgetOwner_800C9CD0 *owner) {
     }
 }
 
-void GunBeetleBase::fn_8019B360(UnkGadgetOwner_800C9CD0 *owner) {
+void GunBeetleBase::fn_8019B360(SetAdapter *owner) {
     TEnemySetBase::fn_8019B360(owner);
     fn_800C9DBC(owner, &m_setData, sizeof(m_setData));
     fn_80193790(&m_setData);
@@ -389,7 +389,7 @@ extern "C" const char *fn_80193DF8(UnkParamCursor_800CBC20 *cursor) {
     return "";
 }
 
-GunBeetle::GunBeetle(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
+GunBeetle::GunBeetle(Task *parent, SetAdapter *owner)
     : EnemyTemplate<GunBeetleBase, GunBeetleAI>(parent, owner) {
     m_enemy = this;
     m_name = s_name;
@@ -406,7 +406,7 @@ extern "C" void fn_80193A78() {
     UnkResourceManager_800122D4::Instance()->Remove(RESOURCE_GUN_BEETLE);
 }
 
-void GunBeetle::Create(UnkGadgetOwner_800C9CD0 *owner) {
+void GunBeetle::Create(SetAdapter *owner) {
     new GunBeetle(TaskManager::Instance()->GetTaskRoot(14), owner);
 }
 

@@ -96,8 +96,8 @@ class BkChaos : public EnemyFlyerCommon {
     virtual int fn_8018019C() const;
     virtual int fn_8017FA78();
     virtual int fn_8019B4D0() const;
-    virtual void fn_8019B35C(UnkGadgetOwner_800C9CD0 *owner);
-    virtual void fn_8019B360(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void fn_8019B35C(SetAdapter *owner);
+    virtual void fn_8019B360(SetAdapter *owner);
 
     /* Eases field_0x2A4 towards a fifth of field_0x2CC: up by 3, down by 4 per unit of frame
      * time. */
@@ -209,10 +209,10 @@ CHECK_SIZEOF(BkChibiChaos, 0x3C);
 /* BkChaos::BkChaosTask (class name from RTTI): the BK_CHAOS gadget. */
 class BkChaosTask : public EnemyTemplate<BkChaos, BkChaosAI> {
   public:
-    BkChaosTask(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    BkChaosTask(Task *parent, SetAdapter *owner);
     virtual ~BkChaosTask();
     /* Allocates the enemy under task root 14 (name inferred). */
-    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+    static void Create(SetAdapter *owner);
     static const char *s_name;
 };
 CHECK_SIZEOF(BkChaosTask, 0x3F8);

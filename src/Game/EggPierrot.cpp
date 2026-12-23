@@ -438,13 +438,13 @@ EggPierrot::~EggPierrot() {
     }
 }
 
-void EggPierrot::fn_8019B35C(UnkGadgetOwner_800C9CD0 *owner) {
+void EggPierrot::fn_8019B35C(SetAdapter *owner) {
     fn_8019B360(owner);
     fn_8019B404(*fn_8017C690(this), *fn_8017C684(this));
     m_control->fn_8017C680();
 }
 
-void EggPierrot::fn_8019B360(UnkGadgetOwner_800C9CD0 *owner) {
+void EggPierrot::fn_8019B360(SetAdapter *owner) {
     TEnemySetBase::fn_8019B360(owner);
     fn_800C9DBC(owner, &m_setData, sizeof(m_setData));
     if (m_setData.appearType == 1) {
@@ -643,7 +643,7 @@ bool EggPierrot::fn_80289CA4() const {
 
 const char *EggPierrotTask::s_name = "EggPierrot";
 
-EggPierrotTask::EggPierrotTask(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
+EggPierrotTask::EggPierrotTask(Task *parent, SetAdapter *owner)
     : EnemyTemplate<EggPierrot, EggPierrotAI>(parent, owner) {
     m_enemy = this;
     m_name = s_name;
@@ -711,7 +711,7 @@ extern "C" void fn_802897E8() {
     UnkResourceManager_800122D4::Instance()->Remove(RESOURCE_EGG_PIERROT);
 }
 
-void EggPierrot::EggPierrotTask::Create(UnkGadgetOwner_800C9CD0 *owner) {
+void EggPierrot::EggPierrotTask::Create(SetAdapter *owner) {
     new EggPierrotTask(TaskManager::Instance()->GetTaskRoot(14), owner);
 }
 

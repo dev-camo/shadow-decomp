@@ -22,7 +22,7 @@ using SonicteamUSA::System::CharaColli::CharaColliBase;
 
 const char *ElecKyuu::s_name = "ElecKyuu";
 
-ElecKyuu::ElecKyuu(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(parent, owner) {
+ElecKyuu::ElecKyuu(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
     m_charInfo = fn_8015CB88(0x58, 4, "ElecKyuu");
     m_clump = static_cast<RpClump *>(
@@ -61,11 +61,11 @@ void ElecKyuu::UpdateBody(float dt) {
     Rotate(dt);
 }
 
-void ElecKyuu::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void ElecKyuu::ResetFromOwner(SetAdapter *owner) {
     CopyFromOwner(owner);
 }
 
-void ElecKyuu::CopyFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void ElecKyuu::CopyFromOwner(SetAdapter *owner) {
     fn_800C9F14(owner, &m_charInfo->m_position);
     fn_800C9ED4(owner, &m_charInfo->m_rotation);
 }
@@ -80,7 +80,7 @@ extern "C" void fn_80230594(void) {
 
 extern "C" void fn_80230590(void) {}
 
-void ElecKyuu::Create(UnkGadgetOwner_800C9CD0 *owner) {
+void ElecKyuu::Create(SetAdapter *owner) {
     new ElecKyuu(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 

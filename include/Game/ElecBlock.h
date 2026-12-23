@@ -27,16 +27,16 @@ CHECK_SIZEOF(ElecBlockParams, 0x1C);
  * (behaviour inferred). Method names marked "(name inferred)" are not original. */
 class ElecBlock : public Gadget {
   public:
-    ElecBlock(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    ElecBlock(Task *parent, SetAdapter *owner);
     virtual ~ElecBlock();
     virtual void UpdateBody(float dt);
-    virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Creates the block under task root 11 (name inferred). */
-    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+    static void Create(SetAdapter *owner);
 
     /* Copies the owner's position, rotation and parameters into the block (name inferred). */
-    void CopyFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    void CopyFromOwner(SetAdapter *owner);
     /* Places the model at the character info's position raised by m_height, turned by its yaw
      * and scaled by the parameters (name inferred). */
     void UpdateModelMatrix();

@@ -71,17 +71,17 @@ CHECK_SIZEOF(StretchGrassState, 0x2C);
  * "(name inferred)" and the member names are inferred. */
 class SetStretchGrass : public Gadget {
   public:
-    SetStretchGrass(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    SetStretchGrass(Task *parent, SetAdapter *owner);
     virtual ~SetStretchGrass();
     virtual void UpdateBody(float dt);
-    virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Creates the gadget under task root 11 (name inferred). */
-    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+    static void Create(SetAdapter *owner);
 
     /* Reads the position, the rotation and the parameters from the owner and copies the position
      * and the rotation to the character info (name inferred). */
-    void ReadOwner(UnkGadgetOwner_800C9CD0 *owner);
+    void ReadOwner(SetAdapter *owner);
     /* Moves the target object to the character info's position (name inferred). */
     void UpdateTarget();
     /* The draw layer's callback: draws the grass when its bounding sphere is in view (name

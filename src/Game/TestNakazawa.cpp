@@ -17,16 +17,16 @@ using SonicteamUSA::System::Collision::CollisionResultList;
 
 class TestNakazawa : public Task {
   public:
-    TestNakazawa(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    TestNakazawa(Task *parent, SetAdapter *owner);
     virtual ~TestNakazawa();
     virtual void Update(float dt);
 
     /* Creates the task under task root 11 (name inferred). */
-    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+    static void Create(SetAdapter *owner);
 
     static const char *s_name;
 
-    /* 0x28 */ UnkGadgetOwner_800C9CD0 *m_owner;
+    /* 0x28 */ SetAdapter *m_owner;
     /* 0x2C */ CharInfo *m_charInfo;
     /* 0x30 */ u32 field_0x30;
     /* 0x34 */ u32 field_0x34;
@@ -37,7 +37,7 @@ CHECK_SIZEOF(TestNakazawa, 0x40);
 
 const char *TestNakazawa::s_name = "TestNakazawa";
 
-TestNakazawa::TestNakazawa(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Task(parent) {
+TestNakazawa::TestNakazawa(Task *parent, SetAdapter *owner) : Task(parent) {
     m_name = s_name;
     m_owner = owner;
     fn_800C9CD0(m_owner, this);
@@ -107,7 +107,7 @@ extern "C" void fn_802DF708(void) {}
 
 extern "C" void fn_802DF704(void) {}
 
-void TestNakazawa::Create(UnkGadgetOwner_800C9CD0 *owner) {
+void TestNakazawa::Create(SetAdapter *owner) {
     new TestNakazawa(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 

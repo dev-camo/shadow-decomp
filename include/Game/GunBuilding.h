@@ -14,17 +14,17 @@
  * inferred (the virtual methods use Gadget's inferred names). */
 class GunBuilding : public Gadget {
   public:
-    GunBuilding(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    GunBuilding(Task *parent, SetAdapter *owner);
     virtual ~GunBuilding();
     virtual void UpdateBody(float dt);
-    virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Allocates the gadget under task root 11 (name inferred). */
-    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+    static void Create(SetAdapter *owner);
 
     /* Copies the owner's position and rotation (keeping only the rotation about the y axis) and
      * the owner's byte (name inferred). */
-    void ReadOwner(UnkGadgetOwner_800C9CD0 *owner);
+    void ReadOwner(SetAdapter *owner);
     /* Places the model at the character info's position, turned about the y axis (name
      * inferred). */
     void UpdateModelMatrix();

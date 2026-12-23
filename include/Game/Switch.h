@@ -26,18 +26,18 @@ enum { TYPE_ON_OFF = 0, TYPE_ON_TOUCH = 1, TYPE_ON_ALWAYS = 2 };
  * original. */
 class Switch : public Gadget {
   public:
-    Switch(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    Switch(Task *parent, SetAdapter *owner);
     virtual ~Switch();
     virtual void UpdateBody(float dt);
-    virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Creates the gadget under task root 11 (name inferred). */
-    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+    static void Create(SetAdapter *owner);
 
     /* Copies the owner's position and rotation into the character info and its com id into
      * m_comId, copies its parameter block into m_type only when the owner's parameter size is 4
      * (fn_800C9DBC compares it at 0x800C9DD4), and clears all the flags (name inferred). */
-    void ReadOwner(UnkGadgetOwner_800C9CD0 *owner);
+    void ReadOwner(SetAdapter *owner);
     /* Builds a matrix from the character info's position and its y, x and z rotations (applied
      * in that order) and passes it to each of the three models that exists; when the target object
      * exists, gives it the character info's position with 5 added to y (name inferred). */

@@ -121,7 +121,7 @@ EggLastMech::~EggLastMech() {
     fn_800BE2EC(false);
 }
 
-void EggLastMech::Init(UnkGadgetOwner_800C9CD0 *owner) {
+void EggLastMech::Init(SetAdapter *owner) {
     fn_800C9F14(owner, &m_position);
     fn_800C9ED4(owner, &m_rotation);
     fn_802FCB10();

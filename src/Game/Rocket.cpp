@@ -248,7 +248,7 @@ void RocketTask::Update(float dt) {
     }
 }
 
-RocketBase::RocketBase(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(parent, owner) {
+RocketBase::RocketBase(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
     m_charInfo = fn_8015CB88(0x1E, 4, "RocketBase");
     fn_8015CF7C(m_charInfo.get());
@@ -307,7 +307,7 @@ void RocketBase::UpdateBody(float dt) {
     }
 }
 
-void RocketBase::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void RocketBase::ResetFromOwner(SetAdapter *owner) {
     ReadOwner(owner);
     UpdateModelMatrix();
 
@@ -332,7 +332,7 @@ void RocketBase::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
     }
 }
 
-void RocketBase::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void RocketBase::ReadOwner(SetAdapter *owner) {
     fn_800C9F14(owner, &m_charInfo->m_position);
     fn_800C9ED4(owner, &m_charInfo->m_rotation);
     fn_800C9DBC(owner, &m_params, sizeof(m_params));
@@ -407,7 +407,7 @@ extern "C" void fn_80114938(void) {
 
 extern "C" void fn_80114934(void) {}
 
-void Rocket::RocketBase::Create(UnkGadgetOwner_800C9CD0 *owner) {
+void Rocket::RocketBase::Create(SetAdapter *owner) {
     Task *parent = TaskManager::Instance()->GetTaskRoot(11);
 
     new RocketBase(parent, owner);

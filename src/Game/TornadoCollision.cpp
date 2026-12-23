@@ -19,12 +19,12 @@ using SonicteamUSA::System::Collision::CollisionResultList;
 
 class TornadoCollision : public Task {
   public:
-    TornadoCollision(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    TornadoCollision(Task *parent, SetAdapter *owner);
     virtual ~TornadoCollision();
     virtual void Update(float dt);
 
     /* Creates the task under task root 11 (name inferred). */
-    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+    static void Create(SetAdapter *owner);
 
     /* Offers charInfo to each tornado character info (word at 0x50, the constructor argument,
      * equal to 0x2A) until one accepts it for this task's tag byte (name inferred). */
@@ -35,7 +35,7 @@ class TornadoCollision : public Task {
 
     static const char *s_name;
 
-    /* 0x28 */ UnkGadgetOwner_800C9CD0 *m_owner;
+    /* 0x28 */ SetAdapter *m_owner;
     /* 0x2C */ boost::shared_ptr<CharaColliBase> m_target;
     /* 0x34 */ float m_radius; /* the gadget parameter "Radius" */
     /* 0x38 */ Vector3 m_position;
@@ -45,7 +45,7 @@ CHECK_SIZEOF(TornadoCollision, 0x48);
 
 const char *TornadoCollision::s_name = "TornadoCollision";
 
-TornadoCollision::TornadoCollision(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Task(parent) {
+TornadoCollision::TornadoCollision(Task *parent, SetAdapter *owner) : Task(parent) {
     m_name = s_name;
     if (owner != 0) {
         m_owner = owner;
@@ -69,7 +69,7 @@ extern "C" void fn_800DF91C(void) {}
 
 extern "C" void fn_800DF918(void) {}
 
-void TornadoCollision::Create(UnkGadgetOwner_800C9CD0 *owner) {
+void TornadoCollision::Create(SetAdapter *owner) {
     new TornadoCollision(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 

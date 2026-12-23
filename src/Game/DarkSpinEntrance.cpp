@@ -18,8 +18,7 @@ const char *DarkSpinEntrance::s_name = "DarkSpinEntrance";
 /* Three angles (in radians) built at startup; the constructor passes them to fn_800C7A84. */
 static UnkRotation3 lbl_80584068(0.5f * lbl_805FAD38, 0.0f, 0.0f);
 
-DarkSpinEntrance::DarkSpinEntrance(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
-    : Gadget(parent, owner) {
+DarkSpinEntrance::DarkSpinEntrance(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
     fn_800C9DBC(owner, &m_radius, sizeof(m_radius));
 
@@ -42,7 +41,7 @@ void DarkSpinEntrance::UpdateBody(float dt) {
     fn_8015BE9C(m_handle.get(), dt);
 }
 
-void DarkSpinEntrance::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void DarkSpinEntrance::ResetFromOwner(SetAdapter *owner) {
     ReadOwner(owner);
     UpdateProbe();
 }
@@ -69,7 +68,7 @@ void DarkSpinEntrance::fn_80258910() {
     }
 }
 
-void DarkSpinEntrance::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void DarkSpinEntrance::ReadOwner(SetAdapter *owner) {
     fn_800C9F14(owner, &m_charInfo->m_position);
     fn_800C9ED4(owner, &m_charInfo->m_rotation);
     fn_800C9DBC(owner, &m_radius, sizeof(m_radius));
@@ -79,7 +78,7 @@ extern "C" void fn_802588B4(void) {}
 
 extern "C" void fn_802588B0(void) {}
 
-void DarkSpinEntrance::Create(UnkGadgetOwner_800C9CD0 *owner) {
+void DarkSpinEntrance::Create(SetAdapter *owner) {
     new DarkSpinEntrance(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 

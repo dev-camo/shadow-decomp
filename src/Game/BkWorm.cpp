@@ -313,7 +313,7 @@ extern "C" const char *fn_801921E8(UnkParamCursor_800CBC20 *cursor) {
     return "";
 }
 
-BkWorm::BkWorm(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
+BkWorm::BkWorm(Task *parent, SetAdapter *owner)
     : EnemyTemplate<BkWormBase, BkWormAI>(parent, owner) {
     m_enemy = this;
     m_name = s_name;
@@ -322,7 +322,7 @@ BkWorm::BkWorm(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
 
 BkWorm::~BkWorm() {}
 
-void BkWorm::fn_8019B35C(UnkGadgetOwner_800C9CD0 *owner) {
+void BkWorm::fn_8019B35C(SetAdapter *owner) {
     int weaponType = m_setData.weaponType;
     fn_8019B360(owner);
     fn_8019B404(*fn_8017C690(m_enemy), *fn_8017C684(m_enemy));
@@ -332,7 +332,7 @@ void BkWorm::fn_8019B35C(UnkGadgetOwner_800C9CD0 *owner) {
     }
 }
 
-void BkWorm::fn_8019B360(UnkGadgetOwner_800C9CD0 *owner) {
+void BkWorm::fn_8019B360(SetAdapter *owner) {
     TEnemySetBase::fn_8019B360(owner);
     fn_800C9DBC(owner, &m_setData, sizeof(m_setData));
 }
@@ -346,7 +346,7 @@ extern "C" void fn_80191D50() {
     UnkResourceManager_800122D4::Instance()->Remove(RESOURCE_BK_WORM);
 }
 
-void BkWorm::Create(UnkGadgetOwner_800C9CD0 *owner) {
+void BkWorm::Create(SetAdapter *owner) {
     new BkWorm(TaskManager::Instance()->GetTaskRoot(14), owner);
 }
 

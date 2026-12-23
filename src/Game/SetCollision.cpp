@@ -30,7 +30,7 @@ namespace SetCollision {
 
 const char *SetCollision::s_name = "SetCollision";
 
-SetCollision::SetCollision(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(parent, owner) {
+SetCollision::SetCollision(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
     fn_800C9DBC(owner, &m_params, sizeof(m_params));
     m_state = 0;
@@ -85,7 +85,7 @@ void SetCollision::fn_800CBC1C(float) {
     }
 }
 
-void SetCollision::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void SetCollision::ResetFromOwner(SetAdapter *owner) {
     s32 form = m_params.form;
     s32 kind = m_params.kind;
 
@@ -205,7 +205,7 @@ void SetCollision::CreateCollision() {
     m_handle->m_probe->SetSize(m_params.x, -2, m_params.y, m_params.z);
 }
 
-void SetCollision::CopyFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void SetCollision::CopyFromOwner(SetAdapter *owner) {
     if (m_charInfo.get() != 0) {
         fn_800C9F14(owner, &m_charInfo->m_position);
         fn_800C9ED4(owner, &m_charInfo->m_rotation);
@@ -239,7 +239,7 @@ void SetCollision::OnCollisionOff(ColliDetectArgs &args) {
 
 } // namespace SetCollision
 
-void SetCollision::SetCollision::Create(UnkGadgetOwner_800C9CD0 *owner) {
+void SetCollision::SetCollision::Create(SetAdapter *owner) {
     Task *parent = TaskManager::Instance()->GetTaskRoot(11);
 
     new SetCollision(parent, owner);

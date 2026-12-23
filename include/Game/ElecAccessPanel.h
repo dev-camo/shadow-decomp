@@ -24,18 +24,18 @@ CHECK_SIZEOF(ElecAccessPanelData, 0x8);
  * and the names of the non-virtual methods are inferred from the code. */
 class ElecAccessPanel : public Gadget {
   public:
-    ElecAccessPanel(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    ElecAccessPanel(Task *parent, SetAdapter *owner);
     virtual ~ElecAccessPanel();
     virtual void UpdateBody(float dt);
     /* Calls UpdateModelMatrix, then the model's fn_80162EF4 and fn_8016108C (purpose unknown). */
     virtual void fn_800CBC1C(float);
-    virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Creates the gadget under task root 11 (name inferred). */
-    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+    static void Create(SetAdapter *owner);
 
     /* Reads the position, rotation and com id from the owner (name inferred). */
-    void ReadOwner(UnkGadgetOwner_800C9CD0 *owner);
+    void ReadOwner(SetAdapter *owner);
     /* Places the model at the character info's position and y rotation, and the object 34 units
      * above that position (name inferred). */
     void UpdateModelMatrix();

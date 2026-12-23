@@ -103,7 +103,7 @@ static void fn_800E8438(boost::shared_ptr<CharInfo> hit, void *context) {
 
 namespace Balloon {
 
-Balloon::Balloon(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(parent, owner) {
+Balloon::Balloon(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
 
     m_charInfo = fn_8015CD90(8, 4);
@@ -243,7 +243,7 @@ void Balloon::UpdateBody(float dt) {
     UpdateModels();
 }
 
-void Balloon::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void Balloon::ResetFromOwner(SetAdapter *owner) {
     ReadOwner(owner);
     UpdateModels();
 
@@ -312,7 +312,7 @@ void Balloon::OnAttack(AttackCallbackParam &param) {
     }
 }
 
-void Balloon::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void Balloon::ReadOwner(SetAdapter *owner) {
     fn_800C9F14(owner, &m_charInfo->m_position);
     fn_800C9ED4(owner, &m_charInfo->m_rotation);
     fn_800C9DBC(owner, &m_params, sizeof(m_params));
@@ -370,7 +370,7 @@ extern "C" void fn_800E6AC8(void) {
 
 extern "C" void fn_800E6AC4(void) {}
 
-void Balloon::Balloon::Create(UnkGadgetOwner_800C9CD0 *owner) {
+void Balloon::Balloon::Create(SetAdapter *owner) {
     Task *parent = TaskManager::Instance()->GetTaskRoot(11);
 
     new Balloon(parent, owner);

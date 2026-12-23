@@ -27,16 +27,16 @@ CHECK_SIZEOF(DashPanelParams, 0x8);
  * (behaviour inferred). Member and method names are inferred. */
 class DashPanel : public Gadget {
   public:
-    DashPanel(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    DashPanel(Task *parent, SetAdapter *owner);
     virtual ~DashPanel();
     virtual void UpdateBody(float dt);
-    virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Creates the gadget under task root 11 (name inferred). */
-    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+    static void Create(SetAdapter *owner);
 
     /* Reads the position, rotation and parameters from the owner (name inferred). */
-    void ReadOwner(UnkGadgetOwner_800C9CD0 *owner);
+    void ReadOwner(SetAdapter *owner);
     /* Places the model at the character info with its rotation about the y, x and z axes (name
      * inferred). */
     void UpdateModelMatrix();

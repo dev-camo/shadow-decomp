@@ -52,8 +52,7 @@ static void fn_8033C470(boost::shared_ptr<CharInfo> hit, void *arg) {
     }
 }
 
-ElecCircuitColli::ElecCircuitColli(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
-    : Gadget(parent, owner) {
+ElecCircuitColli::ElecCircuitColli(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
     m_charInfo = fn_8015CB88(0x5A, 4, "ElecCircuitColli");
 
@@ -76,7 +75,7 @@ void ElecCircuitColli::UpdateBody(float dt) {
     fn_8015BE9C(m_handle.get(), dt);
 }
 
-void ElecCircuitColli::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void ElecCircuitColli::ResetFromOwner(SetAdapter *owner) {
     CopyFromOwner(owner);
 }
 
@@ -90,7 +89,7 @@ void ElecCircuitColli::fn_8033BC78() {
     }
 }
 
-void ElecCircuitColli::CopyFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void ElecCircuitColli::CopyFromOwner(SetAdapter *owner) {
     fn_800C9F14(owner, &m_charInfo->m_position);
     fn_800C9ED4(owner, &m_charInfo->m_rotation);
 }
@@ -111,7 +110,7 @@ extern "C" void fn_8033BAD0(void) {}
 
 extern "C" void fn_8033BACC(void) {}
 
-void ElecCircuitColli::Create(UnkGadgetOwner_800C9CD0 *owner) {
+void ElecCircuitColli::Create(SetAdapter *owner) {
     new ElecCircuitColli(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 

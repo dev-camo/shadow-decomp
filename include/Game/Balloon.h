@@ -56,7 +56,7 @@ class Balloon : public Gadget {
     /* m_state values (names inferred from what each state does). */
     enum State { STATE_START, STATE_STRAIGHT, STATE_ROUNDTRIP, STATE_CIRCLE, STATE_DONE };
 
-    Balloon(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    Balloon(Task *parent, SetAdapter *owner);
     virtual ~Balloon();
     /* Advances the model by dt when there is one, acts on m_state (see the class comment) and then
      * calls UpdateModels. The model update comes first and runs the model's collision callbacks,
@@ -66,15 +66,15 @@ class Balloon : public Gadget {
      * queues a debug shape: for TYPE_CIRCLE a cylinder at the character info's position, turned 90
      * degrees about x, with half length 5 and the "radius" parameter, and for any other "type" a
      * line from the character info's position to that position plus X, Y, Z. */
-    virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Creates the gadget under task root 11; nothing is constructed when the allocation fails. */
-    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+    static void Create(SetAdapter *owner);
 
     /* Copies the owner's position and rotation into the character info, copies the owner's
      * parameter block into m_params when its size is 0x1C (see BalloonParams) and sets m_state to
      * STATE_START. */
-    void ReadOwner(UnkGadgetOwner_800C9CD0 *owner);
+    void ReadOwner(SetAdapter *owner);
     /* When there is a model, gives it the identity matrix moved to the character info's position
      * and turned about y by the character info's y rotation; then, when there is a Target, moves it
      * to the character info's position. */

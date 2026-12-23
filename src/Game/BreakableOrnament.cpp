@@ -33,8 +33,7 @@ namespace ArtWork {
 
 const char *BreakableOrnament::s_name = "BreakableOrnament";
 
-BreakableOrnament::BreakableOrnament(Task *parent, UnkGadgetOwner_800C9CD0 *owner,
-                                     const char *fileName)
+BreakableOrnament::BreakableOrnament(Task *parent, SetAdapter *owner, const char *fileName)
     : Gadget(parent, owner), m_modelIndex(0) {
     m_name = s_name;
     fn_800C9DBC(owner, &m_modelIndex, sizeof(m_modelIndex));
@@ -216,7 +215,7 @@ void BreakableOrnament::UpdateBody(float dt) {
     UpdateModelMatrix();
 }
 
-void BreakableOrnament::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void BreakableOrnament::ResetFromOwner(SetAdapter *owner) {
     /* The model parameter before ReadOwner rereads it. With a model, a change drops the crash
      * information and loads it again only when the model file has crash information for the new
      * parameter. The original compares with this earlier value, not with m_loadedModelIndex. */
@@ -275,7 +274,7 @@ void BreakableOrnament::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
     m_model->fn_8016108C();
 }
 
-void BreakableOrnament::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void BreakableOrnament::ReadOwner(SetAdapter *owner) {
     fn_800C9F14(owner, &m_charInfo->m_position);
     fn_800C9ED4(owner, &m_charInfo->m_rotation);
     fn_800C9DBC(owner, &m_modelIndex, sizeof(m_modelIndex));
@@ -467,7 +466,7 @@ extern "C" void fn_800E3FDC(void) {
 
 extern "C" void fn_800E3FD8(void) {}
 
-extern "C" void fn_800E3F78(UnkGadgetOwner_800C9CD0 *owner) {
+extern "C" void fn_800E3F78(SetAdapter *owner) {
     Task *parent = TaskManager::Instance()->GetTaskRoot(11);
 
     new ArtWork::BreakableOrnament(parent, owner, "ARTISTGADGET.BIN");
@@ -479,7 +478,7 @@ extern "C" void fn_800E3F4C(void) {
 
 extern "C" void fn_800E3F48(void) {}
 
-extern "C" void fn_800E3EE8(UnkGadgetOwner_800C9CD0 *owner) {
+extern "C" void fn_800E3EE8(SetAdapter *owner) {
     Task *parent = TaskManager::Instance()->GetTaskRoot(11);
 
     new ArtWork::BreakableOrnament(parent, owner, "ARTGADGETZONE.BIN");

@@ -90,7 +90,7 @@ namespace Catapult {
 
 const char *Catapult::s_name = "Catapult";
 
-Catapult::Catapult(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(parent, owner) {
+Catapult::Catapult(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
     m_charInfo = fn_8015CD90(0x36, 4);
     ReadOwner(owner);
@@ -152,7 +152,7 @@ void Catapult::UpdateBody(float dt) {
     UpdateModelMatrix();
 }
 
-void Catapult::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void Catapult::ResetFromOwner(SetAdapter *owner) {
     ReadOwner(owner);
     UpdateModelMatrix();
 
@@ -206,7 +206,7 @@ void Catapult::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
     }
 }
 
-void Catapult::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void Catapult::ReadOwner(SetAdapter *owner) {
     fn_800C9F14(owner, &m_charInfo->m_position);
     fn_800C9ED4(owner, &m_charInfo->m_rotation);
     fn_800C9DBC(owner, &m_params, sizeof(m_params));
@@ -269,7 +269,7 @@ extern "C" void fn_80141D94(void) {
 
 extern "C" void fn_80141D90(void) {}
 
-void Catapult::Catapult::Create(UnkGadgetOwner_800C9CD0 *owner) {
+void Catapult::Catapult::Create(SetAdapter *owner) {
     Task *parent = TaskManager::Instance()->GetTaskRoot(11);
 
     new Catapult(parent, owner);

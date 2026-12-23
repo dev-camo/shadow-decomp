@@ -32,20 +32,20 @@ namespace HintController {
  * 0x01). Member names and the names of the non-virtual methods are inferred. */
 class HintController : public Gadget {
   public:
-    HintController(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    HintController(Task *parent, SetAdapter *owner);
     virtual ~HintController();
     virtual void UpdateBody(float dt);
     /* Empty. */
     virtual void fn_800CBC1C(float dt);
     /* Empty. */
-    virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Creates the gadget under task root 11. */
-    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+    static void Create(SetAdapter *owner);
 
     /* Copies the owner's position and rotation into the character info, then sets the state,
      * the timer, the entry and the entry index to 0 (name inferred). */
-    void ReadOwner(UnkGadgetOwner_800C9CD0 *owner);
+    void ReadOwner(SetAdapter *owner);
 
     static const char *s_name;
 

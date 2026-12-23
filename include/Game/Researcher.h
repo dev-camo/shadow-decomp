@@ -41,16 +41,16 @@ CHECK_SIZEOF(ResearcherParams, 0x4);
  */
 class Researcher : public Gadget {
   public:
-    Researcher(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    Researcher(Task *parent, SetAdapter *owner);
     virtual ~Researcher();
     virtual void UpdateBody(float dt);
-    virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Creates the gadget under task root 11 (name inferred). */
-    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+    static void Create(SetAdapter *owner);
 
     /* Copies the owner's position, rotation and parameters and clears m_timer (name inferred). */
-    void ReadOwner(UnkGadgetOwner_800C9CD0 *owner);
+    void ReadOwner(SetAdapter *owner);
     /* Sets up the model's entries for the type, passes the character info to the model together
      * with the type, places the model, creates m_target and passes it to the model's part callback
      * fn_80169D00 (name inferred). */

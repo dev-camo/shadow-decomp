@@ -33,18 +33,18 @@ static const int KEY_COUNT = 5;
  * it opens (see UpdateBody). Behaviour inferred; method, member and constant names are inferred. */
 class SecretDoor : public Gadget {
   public:
-    SecretDoor(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    SecretDoor(Task *parent, SetAdapter *owner);
     virtual ~SecretDoor();
     virtual void UpdateBody(float dt);
-    virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Creates the gadget under task root 11 (name inferred). */
-    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+    static void Create(SetAdapter *owner);
 
     /* Copies the owner's position and rotation into the character info and its com id into
      * m_comId, and clears m_state, m_timer and m_keyCount; m_pendingLocks and m_flags keep their
      * values (name inferred). */
-    void ReadOwner(UnkGadgetOwner_800C9CD0 *owner);
+    void ReadOwner(SetAdapter *owner);
     /* When the model exists, passes it the character info's world matrix (fn_8015CEA0) (name
      * inferred). */
     void UpdateModelMatrix();

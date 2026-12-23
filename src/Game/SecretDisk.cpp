@@ -28,7 +28,7 @@ namespace SecretDisk {
 
 const char *SecretDisk::s_name = "SecretDisk";
 
-SecretDisk::SecretDisk(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(parent, owner) {
+SecretDisk::SecretDisk(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
     m_charInfo = fn_8015CD90(0x40, 4);
     CopyFromOwner(owner);
@@ -87,7 +87,7 @@ void SecretDisk::UpdateBody(float dt) {
     UpdateModelMatrix();
 }
 
-void SecretDisk::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void SecretDisk::ResetFromOwner(SetAdapter *owner) {
     CopyFromOwner(owner);
     UpdateModelMatrix();
     if (m_model.get() != 0) {
@@ -95,7 +95,7 @@ void SecretDisk::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
     }
 }
 
-void SecretDisk::CopyFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void SecretDisk::CopyFromOwner(SetAdapter *owner) {
     fn_800C9F14(owner, &m_charInfo->m_position);
     fn_800C9ED4(owner, &m_charInfo->m_rotation);
     m_state = 0;
@@ -129,7 +129,7 @@ extern "C" void fn_802F9E44(void) {
 
 extern "C" void fn_802F9E40(void) {}
 
-void SecretDisk::SecretDisk::Create(UnkGadgetOwner_800C9CD0 *owner) {
+void SecretDisk::SecretDisk::Create(SetAdapter *owner) {
     Task *parent = TaskManager::Instance()->GetTaskRoot(11);
 
     new SecretDisk(parent, owner);

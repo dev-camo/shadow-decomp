@@ -10,16 +10,16 @@
  * the names of the non-virtual methods are inferred from the code. */
 class ElecBarrier : public Gadget {
   public:
-    ElecBarrier(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    ElecBarrier(Task *parent, SetAdapter *owner);
     virtual ~ElecBarrier();
     virtual void UpdateBody(float dt);
-    virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Creates the gadget under task root 11 (name inferred). */
-    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+    static void Create(SetAdapter *owner);
 
     /* Reads the position, rotation, com id and barrier type from the owner (name inferred). */
-    void ReadOwner(UnkGadgetOwner_800C9CD0 *owner);
+    void ReadOwner(SetAdapter *owner);
     /* Places the model at the character info's position and rotation (name inferred). */
     void UpdateModelMatrix();
 

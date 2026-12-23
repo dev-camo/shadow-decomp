@@ -31,16 +31,16 @@ CHECK_SIZEOF(ElecFireWallParams, 0x14);
  * not original. */
 class ElecFireWall : public Gadget {
   public:
-    ElecFireWall(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    ElecFireWall(Task *parent, SetAdapter *owner);
     virtual ~ElecFireWall();
     virtual void UpdateBody(float dt);
-    virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Creates the wall under task root 11 (name inferred). */
-    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+    static void Create(SetAdapter *owner);
 
     /* Copies the owner's position, rotation and parameters into the wall (name inferred). */
-    void CopyFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    void CopyFromOwner(SetAdapter *owner);
     /* Places the model at the character info's position raised by m_height, turned by its yaw
      * and scaled by the parameters (name inferred). */
     void UpdateModelMatrix();

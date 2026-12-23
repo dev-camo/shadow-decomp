@@ -203,7 +203,7 @@ GunBigfoot::~GunBigfoot() {
     }
 }
 
-void GunBigfoot::fn_8019B35C(UnkGadgetOwner_800C9CD0 *owner) {
+void GunBigfoot::fn_8019B35C(SetAdapter *owner) {
     fn_8019B360(owner);
     fn_8019B404(*fn_8017C690(this), *fn_8017C684(this));
     m_control->fn_8017C680();
@@ -230,7 +230,7 @@ float GunBigfoot::fn_8019B4E0() const {
     return EnemyParamCommon::fn_8019B4E0();
 }
 
-void GunBigfoot::fn_8019B360(UnkGadgetOwner_800C9CD0 *owner) {
+void GunBigfoot::fn_8019B360(SetAdapter *owner) {
     TEnemySetBase::fn_8019B360(owner);
     fn_800C9DBC(owner, &m_setData, sizeof(m_setData));
     switch (m_setData.appearType) {
@@ -435,7 +435,7 @@ int GunBigfoot::fn_80191A58() {
     return id;
 }
 
-GunBigfootTask::GunBigfootTask(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
+GunBigfootTask::GunBigfootTask(Task *parent, SetAdapter *owner)
     : EnemyTemplate<GunBigfoot, GunBigfootAI>(parent, owner) {
     m_enemy = this;
     m_name = s_name;
@@ -479,7 +479,7 @@ extern "C" void fn_80286F8C() {
     UnkResourceManager_800122D4::Instance()->Remove(RESOURCE_GUN_BIGFOOT);
 }
 
-void GunBigfoot::GunBigfootTask::Create(UnkGadgetOwner_800C9CD0 *owner) {
+void GunBigfoot::GunBigfootTask::Create(SetAdapter *owner) {
     new GunBigfootTask(TaskManager::Instance()->GetTaskRoot(14), owner);
 }
 

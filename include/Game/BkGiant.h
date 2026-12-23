@@ -9,7 +9,7 @@
 
 class EnemyWeapon;
 class Task;
-class UnkGadgetOwner_800C9CD0;
+class SetAdapter;
 
 namespace BkGiant {
 
@@ -72,8 +72,8 @@ class BkGiant : public EnemyWalkerCommon {
     virtual int fn_8019B4D0() const;                                                        // 0x278
     virtual int fn_80180C58() const;                                                        // 0x27C
     virtual int fn_8019B4D8();                                                              // 0x280
-    virtual void fn_8019B35C(UnkGadgetOwner_800C9CD0 *owner);                               // 0x284
-    virtual void fn_8019B360(UnkGadgetOwner_800C9CD0 *owner);                               // 0x288
+    virtual void fn_8019B35C(SetAdapter *owner);                                            // 0x284
+    virtual void fn_8019B360(SetAdapter *owner);                                            // 0x288
     virtual void fn_801A84DC();                                                             // 0x28C
 
     /* Returns the weapon type of the placement parameters. Matching workaround: an inferred inline
@@ -103,10 +103,10 @@ CHECK_SIZEOF(BkGiant, 0x2B0);
 /* BkGiant::BkGiantTask (class name from RTTI): the BK_GIANT gadget. */
 class BkGiantTask : public EnemyTemplate<BkGiant, BkGiantAI> {
   public:
-    BkGiantTask(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    BkGiantTask(Task *parent, SetAdapter *owner);
     virtual ~BkGiantTask();
     /* Allocates the enemy under task root 14 (name inferred). */
-    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+    static void Create(SetAdapter *owner);
     static const char *s_name;
 };
 CHECK_SIZEOF(BkGiantTask, 0x360);

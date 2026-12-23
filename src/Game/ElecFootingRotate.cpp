@@ -31,7 +31,7 @@ CHECK_SIZEOF(ElecFootingRotateParams, 0xC);
 /* One footing on the circle (0x20 bytes, the size that CreateObjs allocates). */
 class ElecFootingRotateObj {
   public:
-    ElecFootingRotateObj(UnkGadgetOwner_800C9CD0 *owner, ElecFootingRotate *holder, u32 index);
+    ElecFootingRotateObj(SetAdapter *owner, ElecFootingRotate *holder, u32 index);
     ~ElecFootingRotateObj();
 
     /* Moves the footing to its place on the holder's circle, gives it the circle angle as its y
@@ -51,7 +51,7 @@ class ElecFootingRotateObj {
     /* 0x08 */ float m_angle; /* m_index times a full turn divided by the number of footings */
     /* The holder's Gadget::m_owner, stored by the constructor; no function in this file reads
      * it. */
-    /* 0x0C */ UnkGadgetOwner_800C9CD0 *m_owner;
+    /* 0x0C */ SetAdapter *m_owner;
     /* 0x10 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x18 */ boost::shared_ptr<GadgetModelInfo> m_model;
 };
@@ -63,13 +63,13 @@ class ElecFootingRotate : public Gadget {
   public:
     typedef std::list<boost::shared_ptr<ElecFootingRotateObj> > ObjList;
 
-    ElecFootingRotate(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    ElecFootingRotate(Task *parent, SetAdapter *owner);
     virtual ~ElecFootingRotate();
     virtual void UpdateBody(float dt);
-    virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Creates the gadget under task root 11 (name inferred). */
-    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+    static void Create(SetAdapter *owner);
 
     /* Reads the position, the rotation and the parameters from the owner. Only the rotation's y
      * is kept, as the circle's starting angle; the radius is converted to game units and the speed
@@ -77,7 +77,7 @@ class ElecFootingRotate : public Gadget {
      * 0xC-byte parameter block: on a size mismatch fn_800C9DBC only sets flag 0x20000000 and
      * copies nothing, and the conversions then run on uninitialised parameters (construction) or
      * on the already converted ones again (reset), as in the original. */
-    void ReadOwner(UnkGadgetOwner_800C9CD0 *owner);
+    void ReadOwner(SetAdapter *owner);
     /* Replaces the footings with OBJ_NUM new ones (name inferred). */
     void CreateObjs();
 
@@ -94,8 +94,7 @@ CHECK_SIZEOF(ElecFootingRotate, 0x58);
 /* m_holder's m_params.objNum is not zero here: CreateObjs creates footings only for indices
  * below it. The character info and the model that fn_8015CD90 and fn_8015F800 return are used
  * without a null test, here and in Update and Reset; only UpdateModelMatrix tests the model. */
-ElecFootingRotateObj::ElecFootingRotateObj(UnkGadgetOwner_800C9CD0 *owner,
-                                           ElecFootingRotate *holder, u32 index)
+ElecFootingRotateObj::ElecFootingRotateObj(SetAdapter *owner, ElecFootingRotate *holder, u32 index)
     : m_index(index), m_holder(holder), m_owner(owner) {
     m_angle = index * (DegreesToRadians(360.0f) / m_holder->m_params.objNum);
     m_charInfo = fn_8015CD90(0x20, 4);
@@ -149,12 +148,11 @@ extern "C" void fn_802DD28C(void) {
 
 extern "C" void fn_802DD288(void) {}
 
-void ElecFootingRotate::Create(UnkGadgetOwner_800C9CD0 *owner) {
+void ElecFootingRotate::Create(SetAdapter *owner) {
     new ElecFootingRotate(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 
-ElecFootingRotate::ElecFootingRotate(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
-    : Gadget(parent, owner) {
+ElecFootingRotate::ElecFootingRotate(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
     m_objs.clear();
     ReadOwner(owner);
@@ -173,7 +171,7 @@ void ElecFootingRotate::UpdateBody(float dt) {
 
 /* ReadOwner restarts the circle angle from the owner's y rotation, also when the footings are
  * kept. */
-void ElecFootingRotate::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void ElecFootingRotate::ResetFromOwner(SetAdapter *owner) {
     ObjList::iterator it;
     u32 objNum = m_params.objNum;
 
@@ -188,7 +186,7 @@ void ElecFootingRotate::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
     }
 }
 
-void ElecFootingRotate::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void ElecFootingRotate::ReadOwner(SetAdapter *owner) {
     fn_800C9F14(owner, &m_position);
     UnkRotation3 rotation;
     fn_800C9ED4(owner, &rotation);

@@ -5,7 +5,7 @@
 #include "layout_check.h"
 
 class Enemy;
-class UnkGadgetOwner_800C9CD0;
+class SetAdapter;
 
 /* Name unknown; fields inferred. This maps a 0x64-byte prefix; complete extent is unknown. */
 class Unk801A2AF4 {
@@ -15,7 +15,7 @@ class Unk801A2AF4 {
 
     Unk801A2AF4();
     int fn_801A2140(int category);
-    void fn_801A2150(UnkGadgetOwner_800C9CD0 *owner, int category, unsigned int flags);
+    void fn_801A2150(SetAdapter *owner, int category, unsigned int flags);
     void fn_801A22FC();
     void fn_801A23F4();
     void fn_801A24EC();

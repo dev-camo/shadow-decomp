@@ -4,7 +4,7 @@
 
 const char *Gadget::s_name = "Gadget";
 
-Gadget::Gadget(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Task(parent) {
+Gadget::Gadget(Task *parent, SetAdapter *owner) : Task(parent) {
     m_name = s_name;
     m_owner = 0;
     if (owner != 0) {

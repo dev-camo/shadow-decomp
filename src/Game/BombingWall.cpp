@@ -27,8 +27,7 @@ static const int s_breakEntries[2] = {1000, 1001};
 
 const char *BombingWall::s_name = "BombingWall";
 
-BombingWall::BombingWall(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
-    : Gadget(parent, owner), m_state(0) {
+BombingWall::BombingWall(Task *parent, SetAdapter *owner) : Gadget(parent, owner), m_state(0) {
     m_name = s_name;
     m_charInfo = fn_8015CD90(0x5B, 4);
     ReadOwner(owner);
@@ -46,7 +45,7 @@ extern "C" void fn_80314EEC(void) {
 
 extern "C" void fn_80314EE8(void) {}
 
-void BombingWall::Create(UnkGadgetOwner_800C9CD0 *owner) {
+void BombingWall::Create(SetAdapter *owner) {
     new BombingWall(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 
@@ -103,7 +102,7 @@ void BombingWall::UpdateBody(float dt) {
     m_model->fn_80162FB0(dt);
 }
 
-void BombingWall::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void BombingWall::ResetFromOwner(SetAdapter *owner) {
     BombingWallParams previous = m_params;
 
     ReadOwner(owner);
@@ -121,7 +120,7 @@ void BombingWall::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
     fn_802E0E84(&m_charInfo->m_position, lbl_805F06D8, m_params.range);
 }
 
-void BombingWall::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void BombingWall::ReadOwner(SetAdapter *owner) {
     fn_800C9F14(owner, &m_charInfo->m_position);
     fn_800C9ED4(owner, &m_charInfo->m_rotation);
     fn_800C9E50(owner, &m_switchId);

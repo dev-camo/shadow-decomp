@@ -14,7 +14,7 @@
 #include "Game/MetersToUnits.h"
 #include "Game/SetWeapon.h"
 #include "Game/UnkEffectParams_8015F0B8.h"
-#include "Game/UnkGadgetOwner_800C9CD0.h"
+#include "Game/SetAdapter.h"
 #include "Game/UnkResource_80012700.h"
 #include "Game/UnkSoundManager_80053164.h"
 #include "Game/UnkWorld_80021B08.h"
@@ -44,11 +44,11 @@ extern "C" void fn_800DD604(void) {
 
 extern "C" void fn_800DD600(void) {}
 
-void StoneStatue::Create(UnkGadgetOwner_800C9CD0 *owner) {
+void StoneStatue::Create(SetAdapter *owner) {
     new StoneStatue(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 
-StoneStatue::StoneStatue(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
+StoneStatue::StoneStatue(Task *parent, SetAdapter *owner)
     : Gadget(parent, owner), m_tracking(false) {
     m_name = s_name;
 
@@ -129,7 +129,7 @@ void StoneStatue::UpdateBody(float dt) {
     }
 }
 
-void StoneStatue::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void StoneStatue::ResetFromOwner(SetAdapter *owner) {
     StoneStatueParams previous = m_params;
 
     ReadOwner(owner);
@@ -144,7 +144,7 @@ void StoneStatue::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
     DrawRange();
 }
 
-void StoneStatue::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void StoneStatue::ReadOwner(SetAdapter *owner) {
     fn_800C9F14(owner, &m_charInfo->m_position);
     fn_800C9ED4(owner, &m_charInfo->m_rotation);
     fn_800C9DBC(owner, &m_params, sizeof(m_params));

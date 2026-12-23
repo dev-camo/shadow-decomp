@@ -53,16 +53,16 @@ CHECK_SIZEOF(SetSeLoopParams, 0x1C);
  * "(name inferred)" are not original. */
 class SetSeLoop : public Gadget {
   public:
-    SetSeLoop(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    SetSeLoop(Task *parent, SetAdapter *owner);
     virtual ~SetSeLoop();
     virtual void UpdateBody(float dt);
     /* Reads the owner again (ReadOwner); creates the probe again when "RangeType" changed,
      * otherwise passes "ColliParam0", -2, "ColliParam1" and "ColliParam2" to the probe's SetSize;
      * then calls DrawRange. */
-    virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Creates the gadget under task root 11 (name inferred). */
-    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+    static void Create(SetAdapter *owner);
 
     /* Copies the owner's position and rotation into the character info and its parameter block
      * into m_params (only when the sizes match, see SetSeLoopParams), replaces "RangeType" 2 with 3
@@ -70,7 +70,7 @@ class SetSeLoop : public Gadget {
      * -"ColliParam2" to "ColliParam2" in the gadget's placement; otherwise clears both ends of
      * m_segment (name inferred). Requires a character info and an owner with a record; on the copy
      * path the record's 0x1C parameter bytes must be readable. */
-    void ReadOwner(UnkGadgetOwner_800C9CD0 *owner);
+    void ReadOwner(SetAdapter *owner);
     /* Releases the probe and creates the one of "RangeType" (flags 0x50100), or none for another
      * value (name inferred). Requires a character info. UpdateBody and ResetFromOwner use the
      * probe without checking for one either. */

@@ -32,7 +32,7 @@ static Vector3 s_effectDirection = Vector3(0.0f, 0.0f, -1.0f);
 /* The owner must be live and its GRAVITY index must be in 0..5. Construction assumes the
  * character info, both models and the target are created successfully. The zone model's
  * callback borrows this object, so it must not run after destruction. */
-GravityChangeZone::GravityChangeZone(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
+GravityChangeZone::GravityChangeZone(Task *parent, SetAdapter *owner)
     : Gadget(parent, owner), m_hitFlags(0) {
     m_name = s_name;
     m_effect.reset();
@@ -87,7 +87,7 @@ extern "C" void fn_80247F88(void) {
     fn_80293AE4();
 }
 
-void GravityChangeZone::Create(UnkGadgetOwner_800C9CD0 *owner) {
+void GravityChangeZone::Create(SetAdapter *owner) {
     new GravityChangeZone(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 
@@ -118,7 +118,7 @@ void GravityChangeZone::UpdateBody(float dt) {
     }
 }
 
-void GravityChangeZone::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void GravityChangeZone::ResetFromOwner(SetAdapter *owner) {
     CopyFromOwner(owner);
     UpdateModelMatrix();
     m_switchModel->fn_80162EF4();
@@ -134,7 +134,7 @@ void GravityChangeZone::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
     fn_802E0AA0(segment, UnkDebugColor_802E0E84(0xC0, 0xFF, 0xFF, 0), 1.0f);
 }
 
-void GravityChangeZone::CopyFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void GravityChangeZone::CopyFromOwner(SetAdapter *owner) {
     fn_800C9F14(owner, &m_charInfo->m_position);
     fn_800C9ED4(owner, &m_charInfo->m_rotation);
     fn_800C9DBC(owner, &m_params, sizeof(m_params));

@@ -40,7 +40,7 @@ extern "C" void fn_802FDF04(void) {
 namespace EggLastMech {
 
 /* Allocates the task under task root 14 and constructs it when the allocation succeeds. */
-void EggLastMechTask::Create(UnkGadgetOwner_800C9CD0 *owner) {
+void EggLastMechTask::Create(SetAdapter *owner) {
     new EggLastMechTask(TaskManager::Instance()->GetTaskRoot(14), owner);
 }
 

@@ -44,7 +44,7 @@ void PickupBaseTask::Update(float dt) {
     }
 }
 
-void PickupBaseTask::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void PickupBaseTask::ResetFromOwner(SetAdapter *owner) {
     m_unit->ResetFromOwner(owner);
 }
 
@@ -59,7 +59,7 @@ void PickupBaseTask::SetRadius(float radius) {
     m_radiusSq = radius * radius;
 }
 
-SetPickupBaseTask::SetPickupBaseTask(Task *parent, UnkGadgetOwner_800C9CD0 *owner,
+SetPickupBaseTask::SetPickupBaseTask(Task *parent, SetAdapter *owner,
                                      const boost::shared_ptr<PickupBase> &unit)
     : Gadget(parent, owner) {
     m_name = s_name;
@@ -88,7 +88,7 @@ void SetPickupBaseTask::UpdateBody(float dt) {
     }
 }
 
-void SetPickupBaseTask::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void SetPickupBaseTask::ResetFromOwner(SetAdapter *owner) {
     if (m_task != 0) {
         m_task->ResetFromOwner(owner);
 

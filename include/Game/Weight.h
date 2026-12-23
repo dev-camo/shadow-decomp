@@ -84,20 +84,20 @@ class Weight : public Gadget {
         STATE_INACTIVE
     };
 
-    Weight(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    Weight(Task *parent, SetAdapter *owner);
     virtual ~Weight();
     virtual void UpdateBody(float dt);
-    virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Creates the gadget under task root 11. */
-    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+    static void Create(SetAdapter *owner);
 
     /* Reads the position, rotation and com id from the owner, and the parameters when the owner's
      * block is 0x24 bytes (fn_800C9DBC); raises the character info by "height" above the position,
      * which it keeps as m_baseY; sets the timer to 0, the health to 10 and clears the flags; then
      * sets m_state and m_resumeState to STATE_INACTIVE when "height" <= 0, and to STATE_START
      * otherwise (also for a NaN). */
-    void ReadOwner(UnkGadgetOwner_800C9CD0 *owner);
+    void ReadOwner(SetAdapter *owner);
     /* Places the model, when there is one, at the character info, turned about y by its rotation
      * and scaled by the scale parameters. When there is a trigger probe, moves it to the owner's
      * position and rotation; without an owner it passes a zero rotation and a position left

@@ -68,8 +68,7 @@ const char *ElecSearchLight::s_name = "ElecSearchLight";
  * the clump's atomics, so the comments at the calls say "shows" and "hides". */
 static UnkModelPart_8015FA78 *fn_80154DA0(UnkModelPart_8015FA78 *part, void *userData);
 
-ElecSearchLight::ElecSearchLight(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
-    : Gadget(parent, owner) {
+ElecSearchLight::ElecSearchLight(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
     fn_800C9DBC(owner, &m_params, sizeof(m_params));
 
@@ -289,7 +288,7 @@ void ElecSearchLight::UpdateBody(float dt) {
     UpdateModelMatrix();
 }
 
-void ElecSearchLight::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void ElecSearchLight::ResetFromOwner(SetAdapter *owner) {
     CopyFromOwner(owner);
     Sweep();
     UpdateModelMatrix();
@@ -300,7 +299,7 @@ void ElecSearchLight::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
     }
 }
 
-void ElecSearchLight::CopyFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void ElecSearchLight::CopyFromOwner(SetAdapter *owner) {
     fn_800C9F14(owner, &m_charInfo->m_position);
     fn_800C9ED4(owner, &m_charInfo->m_rotation);
     fn_800C9DBC(owner, &m_params, sizeof(m_params));
@@ -578,7 +577,7 @@ extern "C" void fn_801534FC(void) {
 
 extern "C" void fn_801534F8(void) {}
 
-void ElecSearchLight::Create(UnkGadgetOwner_800C9CD0 *owner) {
+void ElecSearchLight::Create(SetAdapter *owner) {
     new ElecSearchLight(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 

@@ -31,17 +31,17 @@ namespace PopFooting {
 
 class SetPopFooting : public Gadget {
   public:
-    SetPopFooting(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    SetPopFooting(Task *parent, SetAdapter *owner);
     virtual ~SetPopFooting();
     virtual void UpdateBody(float dt);
-    virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Creates the gadget under task root 11 (name inferred). */
-    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+    static void Create(SetAdapter *owner);
 
     /* Copies the owner's position, rotation and parameters into the gadget, puts both character
      * infos at the position with the same rotation and restarts the cycle (name inferred). */
-    void ReadOwner(UnkGadgetOwner_800C9CD0 *owner);
+    void ReadOwner(SetAdapter *owner);
     /* Places the first model at the first character info and the second at the second (name
      * inferred). */
     void UpdateModelMatrices();
@@ -75,7 +75,7 @@ CHECK_SIZEOF(SetPopFooting, 0x80);
 
 const char *SetPopFooting::s_name = "SetPopFooting";
 
-SetPopFooting::SetPopFooting(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
+SetPopFooting::SetPopFooting(Task *parent, SetAdapter *owner)
     : Gadget(parent, owner), m_modelIndex(0), m_secBegin(0.0f), m_secWait(0.0f) {
     m_name = s_name;
 
@@ -161,7 +161,7 @@ void SetPopFooting::UpdateBody(float dt) {
     UpdateModelMatrices();
 }
 
-void SetPopFooting::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void SetPopFooting::ResetFromOwner(SetAdapter *owner) {
     ReadOwner(owner);
     UpdateModelMatrices();
 
@@ -181,7 +181,7 @@ void SetPopFooting::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
     }
 }
 
-void SetPopFooting::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void SetPopFooting::ReadOwner(SetAdapter *owner) {
     fn_800C9F14(owner, &m_position);
     fn_800C9ED4(owner, &m_charInfo->m_rotation);
     fn_800C9DBC(owner, &m_modelIndex, 0xC);
@@ -231,7 +231,7 @@ extern "C" void fn_8022BC84(void) {
 
 extern "C" void fn_8022BC80(void) {}
 
-void PopFooting::SetPopFooting::Create(UnkGadgetOwner_800C9CD0 *owner) {
+void PopFooting::SetPopFooting::Create(SetAdapter *owner) {
     Task *parent = TaskManager::Instance()->GetTaskRoot(11);
 
     new SetPopFooting(parent, owner);

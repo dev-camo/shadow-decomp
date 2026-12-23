@@ -12,16 +12,16 @@
 
 class ElecPillar : public Gadget {
   public:
-    ElecPillar(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    ElecPillar(Task *parent, SetAdapter *owner);
     virtual ~ElecPillar();
     virtual void UpdateBody(float dt);
-    virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Creates the pillar under task root 11 (name inferred). */
-    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+    static void Create(SetAdapter *owner);
 
     /* Copies the owner's position and rotation into the gadget (name inferred). */
-    void CopyFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    void CopyFromOwner(SetAdapter *owner);
     /* Places the model at the character info's translation and rotation (name inferred). */
     void UpdateModelMatrix();
 
@@ -35,7 +35,7 @@ CHECK_SIZEOF(ElecPillar, 0x40);
 
 const char *ElecPillar::s_name = "ElecPillar";
 
-ElecPillar::ElecPillar(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(parent, owner) {
+ElecPillar::ElecPillar(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
     m_charInfo = fn_8015CB88(0x58, 4, "ElecPillar");
     m_model = new GadgetModelInfo(RESOURCE_STAGE_GADGET, "PILLAR.BIN");
@@ -59,7 +59,7 @@ void ElecPillar::UpdateBody(float dt) {
     UpdateModelMatrix();
 }
 
-void ElecPillar::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void ElecPillar::ResetFromOwner(SetAdapter *owner) {
     CopyFromOwner(owner);
     UpdateModelMatrix();
     if (m_model != 0) {
@@ -68,7 +68,7 @@ void ElecPillar::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
     }
 }
 
-void ElecPillar::CopyFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void ElecPillar::CopyFromOwner(SetAdapter *owner) {
     fn_800C9F14(owner, &m_charInfo->m_position);
     fn_800C9ED4(owner, &m_charInfo->m_rotation);
 }
@@ -89,7 +89,7 @@ extern "C" void fn_8021C604(void) {
 
 extern "C" void fn_8021C600(void) {}
 
-void ElecPillar::Create(UnkGadgetOwner_800C9CD0 *owner) {
+void ElecPillar::Create(SetAdapter *owner) {
     new ElecPillar(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 

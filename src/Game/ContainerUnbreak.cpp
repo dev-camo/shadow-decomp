@@ -21,7 +21,7 @@ namespace Container {
 
 const char *ContainerUnbreak::s_name = "ContainerUnbreak";
 
-ContainerUnbreak::ContainerUnbreak(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
+ContainerUnbreak::ContainerUnbreak(Task *parent, SetAdapter *owner)
     : Gadget(parent, owner), m_kind(0) {
     m_name = s_name;
     fn_800C9DBC(owner, &m_kind, sizeof(m_kind));
@@ -75,7 +75,7 @@ void ContainerUnbreak::UpdateBody(float dt) {
     UpdateModelMatrix();
 }
 
-void ContainerUnbreak::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void ContainerUnbreak::ResetFromOwner(SetAdapter *owner) {
     ReadOwner(owner);
 
     if (m_model.get() != 0) {
@@ -89,7 +89,7 @@ void ContainerUnbreak::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
     }
 }
 
-void ContainerUnbreak::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void ContainerUnbreak::ReadOwner(SetAdapter *owner) {
     fn_800C9F14(owner, &m_charInfo->m_position);
     fn_800C9ED4(owner, &m_charInfo->m_rotation);
     fn_800C9DBC(owner, &m_kind, sizeof(m_kind));
@@ -137,7 +137,7 @@ extern "C" void fn_800FBDEC(void) {
 /* The descriptor's second hook: does nothing. */
 extern "C" void fn_800FBDE8(void) {}
 
-void Container::ContainerUnbreak::Create(UnkGadgetOwner_800C9CD0 *owner) {
+void Container::ContainerUnbreak::Create(SetAdapter *owner) {
     new ContainerUnbreak(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 

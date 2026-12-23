@@ -92,7 +92,7 @@ static UnkModelPart_8015FA78 *RemoveLockPart(UnkModelPart_8015FA78 *part, void *
     return 0;
 }
 
-SecretDoor::SecretDoor(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(parent, owner) {
+SecretDoor::SecretDoor(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
     m_charInfo = fn_8015CD90(0x14, 4);
     ReadOwner(owner);
@@ -165,7 +165,7 @@ void SecretDoor::UpdateBody(float dt) {
                 /* The original reads m_owner once (0x8011B99C) and passes that value to both calls;
                  * a member read after the first call would be loaded again, because the call may
                  * change it. */
-                UnkGadgetOwner_800C9CD0 *owner = m_owner;
+                SetAdapter *owner = m_owner;
 
                 if (owner != 0) {
                     fn_800C9EB0(owner, 0x400000);
@@ -223,7 +223,7 @@ void SecretDoor::RemoveLocks(int count, bool showEffect) {
     m_model->fn_8015FA78(RemoveLockPart, &context);
 }
 
-void SecretDoor::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void SecretDoor::ResetFromOwner(SetAdapter *owner) {
     ReadOwner(owner);
     UpdateModelMatrix();
 
@@ -233,7 +233,7 @@ void SecretDoor::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
     }
 }
 
-void SecretDoor::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void SecretDoor::ReadOwner(SetAdapter *owner) {
     fn_800C9F14(owner, &m_charInfo->m_position);
     fn_800C9ED4(owner, &m_charInfo->m_rotation);
     fn_800C9E60(owner, &m_comId);
@@ -259,7 +259,7 @@ extern "C" void fn_8011B62C(void) {
 
 extern "C" void fn_8011B628(void) {}
 
-void SecretDoor::SecretDoor::Create(UnkGadgetOwner_800C9CD0 *owner) {
+void SecretDoor::SecretDoor::Create(SetAdapter *owner) {
     Task *parent = TaskManager::Instance()->GetTaskRoot(11);
 
     new SecretDoor(parent, owner);

@@ -175,18 +175,18 @@ CHECK_SIZEOF(SetItem::ItemBoxTask, 0x30);
  * the non-virtual methods are inferred from the code. */
 class SetItemBoxTask : public Gadget {
   public:
-    SetItemBoxTask(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    SetItemBoxTask(Task *parent, SetAdapter *owner);
     virtual ~SetItemBoxTask();
     virtual void UpdateBody(float dt);
-    virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Creates the gadget under task root 11 (name inferred). */
-    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+    static void Create(SetAdapter *owner);
 
     /* Reads the position and rotation from the owner into the character info, copies the
      * owner's parameter block into m_itemParam when its size is 4 (fn_800C9DBC; otherwise
      * m_itemParam keeps its value) and copies m_itemParam to m_item (name inferred). */
-    void ReadOwner(UnkGadgetOwner_800C9CD0 *owner);
+    void ReadOwner(SetAdapter *owner);
     /* Moves the box to the character info's position and rotation (name inferred). */
     void UpdateBox();
 

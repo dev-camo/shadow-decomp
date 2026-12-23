@@ -145,8 +145,7 @@ namespace SavePoint {
 
 const char *SavePoint::s_name = "SavePoint";
 
-SavePoint::SavePoint(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
-    : Gadget(parent, owner), m_priority(0) {
+SavePoint::SavePoint(Task *parent, SetAdapter *owner) : Gadget(parent, owner), m_priority(0) {
     m_name = s_name;
     m_charInfo = fn_8015CD90(12, 4);
     fn_8015CF7C(m_charInfo.get());
@@ -235,7 +234,7 @@ void SavePoint::UpdateBody(float dt) {
     }
 }
 
-void SavePoint::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void SavePoint::ResetFromOwner(SetAdapter *owner) {
     ReadOwner(owner);
     UpdateModelMatrix();
 
@@ -244,7 +243,7 @@ void SavePoint::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
     }
 }
 
-void SavePoint::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void SavePoint::ReadOwner(SetAdapter *owner) {
     fn_800C9F14(owner, &m_charInfo->m_position);
     fn_800C9ED4(owner, &m_charInfo->m_rotation);
     fn_800C9DBC(owner, &m_priority, sizeof(m_priority));
@@ -363,7 +362,7 @@ extern "C" void fn_80117448(void) {
     fn_80330CB8();
 }
 
-void SavePoint::SavePoint::Create(UnkGadgetOwner_800C9CD0 *owner) {
+void SavePoint::SavePoint::Create(SetAdapter *owner) {
     Task *parent = TaskManager::Instance()->GetTaskRoot(11);
 
     new SavePoint(parent, owner);

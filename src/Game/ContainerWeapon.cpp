@@ -37,7 +37,7 @@ ContainerWeapon::ContainerWeapon() : PickupBase(4) {
 
 ContainerWeapon::~ContainerWeapon() {}
 
-void ContainerWeapon::Initialize(UnkGadgetOwner_800C9CD0 *owner) {
+void ContainerWeapon::Initialize(SetAdapter *owner) {
     m_flags.Clear();
     m_sweepFlags.Set(1);
 
@@ -138,7 +138,7 @@ bool ContainerWeapon::TestFlags(const UnkBitFlags_80014E04 &flags) {
     return false;
 }
 
-void ContainerWeapon::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void ContainerWeapon::ResetFromOwner(SetAdapter *owner) {
     s32 previousKind = m_params.kind;
 
     if (m_charInfo.get() != 0) {
@@ -361,7 +361,7 @@ extern "C" void fn_800FCCC4(void) {
 /* The descriptor's second hook: does nothing. */
 extern "C" void fn_800FCCC0(void) {}
 
-void Container::ContainerWeapon::Create(UnkGadgetOwner_800C9CD0 *owner) {
+void Container::ContainerWeapon::Create(SetAdapter *owner) {
     Task *parent = TaskManager::Instance()->GetTaskRoot(11);
     boost::shared_ptr<GadgetPickup::PickupBase> unit =
         boost::shared_ptr<GadgetPickup::PickupBase>(new ContainerWeapon());

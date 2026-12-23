@@ -15,7 +15,7 @@
 #include "boost/weak_ptr.hpp"
 #include "layout_check.h"
 
-class UnkGadgetOwner_800C9CD0;
+class SetAdapter;
 
 namespace HealingUnit {
 
@@ -139,7 +139,7 @@ class HealingUnit : public GadgetPickup::PickupBase {
      * OnSetGrabPosition as its grab position handler; loads the model from HEALINGUNIT.BIN and
      * calls its CreateModel(0, 0) and fn_80161FC8(0, m_charInfo). None of the pointers is tested
      * for null. */
-    virtual void Initialize(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void Initialize(SetAdapter *owner);
     /* Runs UpdateMotion first while FLAG_MOVING is set, then advances the model when the model
      * pointer is not null, then the state:
      * - STATE_START: enters STATE_WAITING.
@@ -155,7 +155,7 @@ class HealingUnit : public GadgetPickup::PickupBase {
     virtual void Update(float dt);
     /* When m_charInfo is not null, copies the owner's position and rotation to it; then enters
      * STATE_START and calls SetTransform with m_charInfo's position and rotation. */
-    virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void ResetFromOwner(SetAdapter *owner);
     /* When m_charInfo is not null, copies *position and *rotation to it; then enters STATE_START
      * and calls SetTransform with m_charInfo's position and rotation. */
     virtual void ResetTransform(const Vector3 *position, const UnkRotation3 *rotation);
@@ -165,7 +165,7 @@ class HealingUnit : public GadgetPickup::PickupBase {
     /* The descriptor's factory: builds a HealingUnit in a shared pointer, calls its Initialize and
      * ResetFromOwner with owner and creates a GadgetPickup::SetPickupBaseTask for it under task
      * root 11 (only when the allocation succeeds; the result is not kept). */
-    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+    static void Create(SetAdapter *owner);
 
     /* While FLAG_ACCELERATE is set, adds field_0x90 * field_0x8C to m_charInfo's acceleration
      * (field_0x24). Advances m_charInfo's position and velocity (field_0x18) by fn_804103E8 with

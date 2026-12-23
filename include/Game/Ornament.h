@@ -32,13 +32,13 @@ class Ornament : public Gadget {
   public:
     static const char *s_name;
 
-    Ornament(Task *parent, UnkGadgetOwner_800C9CD0 *owner, const char *fileName);
+    Ornament(Task *parent, SetAdapter *owner, const char *fileName);
     virtual ~Ornament();
     virtual void UpdateBody(float dt);
-    virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void ResetFromOwner(SetAdapter *owner);
 
     void fn_800E5B18();
-    void fn_800E5BB8(UnkGadgetOwner_800C9CD0 *owner);
+    void fn_800E5BB8(SetAdapter *owner);
 
     /* 0x30 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x38 */ boost::shared_ptr<GadgetModelInfo> m_model;

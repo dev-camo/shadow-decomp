@@ -33,7 +33,7 @@ class SetBaseDoor : public Gadget {
      * bytes), creates the character info, loads the models and shows m_model, creates the box
      * probe and its handle target, whose collision callback is OnCollision, and then reads the
      * owner and places the models. */
-    SetBaseDoor(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    SetBaseDoor(Task *parent, SetAdapter *owner);
     virtual ~SetBaseDoor();
     /* Clears bit 0 of m_flags and passes dt to the handle target (fn_8015BE9C, which runs
      * OnCollision for the probe's hits and so may set the bit again), the two models and m_target,
@@ -66,10 +66,10 @@ class SetBaseDoor : public Gadget {
      * models, shows m_model and places the models again. Then, when m_model is not null, calls its
      * fn_80162EF4 and fn_8016108C, and when there is a handle target, moves its probe to the box
      * given by the parameters (as the constructor does) and calls fn_8015BE64. */
-    virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Creates the gadget under task root 11. */
-    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+    static void Create(SetAdapter *owner);
 
     /* With 0 shows m_model and hides m_motionModel, with 1 the other way round (fn_8016271C shows
      * a model and fn_80162790 hides it, inferred); each model is also passed its entry and -1, to
@@ -98,7 +98,7 @@ class SetBaseDoor : public Gadget {
     void UpdateModelMatrix();
     /* Copies the owner's position, rotation, parameters (only when the owner's block is 0x20
      * bytes) and com id into the gadget, returns to state 0 and clears m_flags. */
-    void ReadOwner(UnkGadgetOwner_800C9CD0 *owner);
+    void ReadOwner(SetAdapter *owner);
 
     static const char *s_name;
 

@@ -43,17 +43,17 @@ CHECK_SIZEOF(RainEffectParams, 0xC);
 
 class RainEffect : public Gadget {
   public:
-    RainEffect(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    RainEffect(Task *parent, SetAdapter *owner);
     virtual ~RainEffect();
     virtual void UpdateBody(float dt);
-    virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Creates the gadget under the second task of the task group (name inferred). */
-    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+    static void Create(SetAdapter *owner);
 
     /* Reads position, rotation and parameters from the owner; the box size is turned into half
      * extents (name inferred). */
-    void ReadOwner(UnkGadgetOwner_800C9CD0 *owner);
+    void ReadOwner(SetAdapter *owner);
     /* Gives the probe the gadget's position, rotation and half extents (name inferred). */
     void UpdateProbe();
     /* Places the model in front of the camera (name inferred). */
@@ -77,8 +77,7 @@ const char *RainEffect::s_name = "RainEffect";
 
 /* The owner must provide the pose and parameters. The model is used immediately and the
  * probe must be live when ResetFromOwner updates it. */
-RainEffect::RainEffect(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
-    : Gadget(parent, owner), m_state(0) {
+RainEffect::RainEffect(Task *parent, SetAdapter *owner) : Gadget(parent, owner), m_state(0) {
     m_name = s_name;
     m_model = fn_8015F800(RESOURCE_STAGE_GADGET, "RAINEFFECT.BIN");
     m_model->CreateModel(0, 0);
@@ -102,7 +101,7 @@ extern "C" void fn_800D525C(void) {
 
 extern "C" void fn_800D5258(void) {}
 
-void RainEffect::Create(UnkGadgetOwner_800C9CD0 *owner) {
+void RainEffect::Create(SetAdapter *owner) {
     new RainEffect(UnkTaskGroup_801D0A78::Instance()->field_0x4, owner);
 }
 
@@ -139,7 +138,7 @@ void RainEffect::UpdateBody(float dt) {
     m_model->fn_80162FB0(dt);
 }
 
-void RainEffect::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void RainEffect::ResetFromOwner(SetAdapter *owner) {
     ReadOwner(owner);
     UpdateProbe();
     UpdateModelMatrix();
@@ -147,7 +146,7 @@ void RainEffect::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
     m_model->fn_80162EF4();
 }
 
-void RainEffect::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void RainEffect::ReadOwner(SetAdapter *owner) {
     fn_800C9F14(owner, &m_position);
     fn_800C9ED4(owner, &m_rotation);
     fn_800C9DBC(owner, &m_params, sizeof(m_params));

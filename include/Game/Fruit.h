@@ -23,17 +23,17 @@ namespace Fruit {
  * const spellings are inferred. */
 class FruitTask : public Gadget {
   public:
-    FruitTask(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    FruitTask(Task *parent, SetAdapter *owner);
     virtual ~FruitTask();
     virtual void UpdateBody(float dt);
-    virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Creates the gadget under task root 11 (name inferred). */
-    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+    static void Create(SetAdapter *owner);
 
     /* When there is a character info, copies the owner's position and its rotation (converted to
      * radians) into it; then sets the state to STATE_RESET (name inferred). */
-    void ReadOwner(UnkGadgetOwner_800C9CD0 *owner);
+    void ReadOwner(SetAdapter *owner);
     /* Places the model, when there is one, at position, turned by the y, x and z angles of
      * rotation (name inferred). */
     void UpdateModelMatrix(const Vector3 *position, const UnkRotation3 *rotation);

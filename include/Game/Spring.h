@@ -28,17 +28,17 @@ CHECK_SIZEOF(SpringParams, 0x8);
  * the names of the non-virtual methods are inferred from the code. */
 class Spring : public Gadget {
   public:
-    Spring(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    Spring(Task *parent, SetAdapter *owner);
     virtual ~Spring();
     virtual void UpdateBody(float dt);
-    virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Creates the gadget under task root 11 (name inferred). */
-    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+    static void Create(SetAdapter *owner);
 
     /* Reads the position, rotation and parameters from the owner, clears m_flags and sets its
      * bit 0 (name inferred). */
-    void ReadOwner(UnkGadgetOwner_800C9CD0 *owner);
+    void ReadOwner(SetAdapter *owner);
     /* Places the model at the character info's position, turned by its x and z rotations, and
      * m_position and the target object at (0, 10, 0) in that frame (name inferred). */
     void UpdateModelMatrix();

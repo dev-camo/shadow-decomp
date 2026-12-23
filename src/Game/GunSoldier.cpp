@@ -16,7 +16,7 @@
 #include "Game/UnkEnemyParaData_8017B8E4.h"
 #include "Game/UnkParamCursor_800CBC20.h"
 #include <cstdio>
-#include "Game/UnkGadgetOwner_800C9CD0.h"
+#include "Game/SetAdapter.h"
 #include "Game/CharaColliAttack.h"
 #include "Game/SharedConstants.h"
 #include "Game/fn_801A1FA0.h"
@@ -234,7 +234,7 @@ GunSoldierBase::~GunSoldierBase() {
 
 /* Rereads the placement, then puts the display at the position and rotation and resets the
  * control. */
-void GunSoldierBase::fn_8019B35C(UnkGadgetOwner_800C9CD0 *owner) {
+void GunSoldierBase::fn_8019B35C(SetAdapter *owner) {
     fn_8019B360(owner);
     fn_8019B404(*fn_8017C690(this), *fn_8017C684(this));
     m_control->fn_8017C680();
@@ -255,7 +255,7 @@ template <class T> inline void Clamp(T &value, T minimum, T maximum) {
  * restores the state saved with the owner: 0 leaves a defeated soldier waiting, 1 keeps it
  * defeated and 2 marks it thanked; without saved state it creates one (defeated soldiers save 1).
  * A defeated soldier loses its shield and weapon; appear type 4 adds the offset to the position. */
-void GunSoldierBase::fn_8019B360(UnkGadgetOwner_800C9CD0 *owner) {
+void GunSoldierBase::fn_8019B360(SetAdapter *owner) {
     TEnemySetBase::fn_8019B360(owner);
     fn_800C9DBC(owner, &m_parameters, sizeof(m_parameters));
     Clamp(m_parameters.haveShield, 0, 1);
@@ -740,7 +740,7 @@ void GunSoldierBase::fn_80197280() {
 
 /* Saves the AI state with the owner for the next placement read (see fn_8019B360). */
 void GunSoldier::fn_80197228() {
-    UnkGadgetOwner_800C9CD0 *owner = TEnemySetTask::field_0x2C;
+    SetAdapter *owner = TEnemySetTask::field_0x2C;
     if (owner == 0) {
         return;
     }
@@ -882,7 +882,7 @@ extern "C" const char *fn_80196EA8(UnkParamCursor_800CBC20 *cursor) {
     return "";
 }
 
-GunSoldier::GunSoldier(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
+GunSoldier::GunSoldier(Task *parent, SetAdapter *owner)
     : EnemyTemplate<GunSoldierBase, GunSoldierAI>(parent, owner) {
     m_enemy = this;
     m_name = s_name;
@@ -905,7 +905,7 @@ extern "C" void fn_80196ADC() {
     UnkResourceManager_800122D4::Instance()->Remove(RESOURCE_GUN_SOLDIER);
 }
 
-void GunSoldier::Create(UnkGadgetOwner_800C9CD0 *owner) {
+void GunSoldier::Create(SetAdapter *owner) {
     new GunSoldier(TaskManager::Instance()->GetTaskRoot(14), owner);
 }
 

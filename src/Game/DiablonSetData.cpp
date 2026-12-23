@@ -22,7 +22,7 @@
 #include "Game/PlayerCommands.h"
 #include "Game/ResourceOneFile.h"
 #include "Game/Task.h"
-#include "Game/UnkGadgetOwner_800C9CD0.h"
+#include "Game/SetAdapter.h"
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/UnkManager_80014B90.h"
 #include "Game/UnkManager_8006F754.h"
@@ -43,15 +43,15 @@ namespace {
 
 class DiablonSet : public Gadget {
   public:
-    DiablonSet(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    DiablonSet(Task *parent, SetAdapter *owner);
     virtual ~DiablonSet();
     /* In state 0, once IsResourceReady is true, creates the boss, then the BossSonic NPC when
      * it is needed, and moves to state 1, which does nothing. */
     virtual void UpdateBody(float dt);
-    virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Creates the gadget under task root 14 (name inferred). */
-    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+    static void Create(SetAdapter *owner);
     /* True when UnkResourceManager_800122D4::GetLoadState reports state 3 for key 0x16, which it
      * asks twice, and PJS launcher 1 has its file data (name inferred). */
     static bool IsResourceReady();
@@ -80,7 +80,7 @@ CHECK_SIZEOF(DiablonSet, 0x40);
 } // namespace
 
 /* The registration request is freed again at once, so the task holds no record afterwards. */
-DiablonSet::DiablonSet(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(parent, owner) {
+DiablonSet::DiablonSet(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = "DiablonSet";
     m_state = 0;
     fn_8025D1C4(UnkManagerSingleton_80014B90::Instance(), this, 0, "Diablon");
@@ -107,7 +107,7 @@ void DiablonSet::UpdateBody(float) {
     }
 }
 
-void DiablonSet::ResetFromOwner(UnkGadgetOwner_800C9CD0 *) {}
+void DiablonSet::ResetFromOwner(SetAdapter *) {}
 
 bool DiablonSet::IsResourceReady() {
     if (UnkResourceManager_800122D4::Instance()->GetLoadState(RESOURCE_BOSS) != 3) {
@@ -194,7 +194,7 @@ extern "C" void fn_802D8C04(void) {
     UnkManager_80078C88Singleton::Instance()->Release(0);
 }
 
-void DiablonSet::Create(UnkGadgetOwner_800C9CD0 *owner) {
+void DiablonSet::Create(SetAdapter *owner) {
     new DiablonSet(TaskManager::Instance()->GetTaskRoot(14), owner);
 }
 

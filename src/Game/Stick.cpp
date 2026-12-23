@@ -34,7 +34,7 @@ namespace Stick {
 
 const char *Stick::s_name = "Stick";
 
-Stick::Stick(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(parent, owner) {
+Stick::Stick(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
     m_charInfo = fn_8015CB88(0x45, 4, "Stick");
     ReadOwner(m_owner);
@@ -198,7 +198,7 @@ void Stick::UpdateBody(float dt) {
     UpdateModelMatrix();
 }
 
-void Stick::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void Stick::ResetFromOwner(SetAdapter *owner) {
     s32 previousModel = m_params.model;
 
     ReadOwner(owner);
@@ -236,7 +236,7 @@ void Stick::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
     m_model->fn_8016108C();
 }
 
-void Stick::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void Stick::ReadOwner(SetAdapter *owner) {
     fn_800C9F14(owner, &m_charInfo->m_position);
     fn_800C9ED4(owner, &m_charInfo->m_rotation);
     fn_800C9DBC(owner, &m_params, sizeof(m_params));
@@ -363,7 +363,7 @@ extern "C" void fn_80121B04(void) {
 
 extern "C" void fn_80121B00(void) {}
 
-void Stick::Stick::Create(UnkGadgetOwner_800C9CD0 *owner) {
+void Stick::Stick::Create(SetAdapter *owner) {
     new Stick(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 

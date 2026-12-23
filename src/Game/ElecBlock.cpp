@@ -23,7 +23,7 @@ const char *ElecBlock::s_name = "ElecBlock";
  * model (placeholder name; their meaning is unknown). */
 static Vector3 lbl_80580150(86.5f, 195.0f, 86.5f);
 
-ElecBlock::ElecBlock(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(parent, owner) {
+ElecBlock::ElecBlock(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
     fn_800C9DBC(owner, &m_params, sizeof(m_params));
     m_charInfo = fn_8015CB88(0x56, 4, "ElecBlock");
@@ -99,7 +99,7 @@ void ElecBlock::UpdateBody(float dt) {
     UpdateModelMatrix();
 }
 
-void ElecBlock::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void ElecBlock::ResetFromOwner(SetAdapter *owner) {
     CopyFromOwner(owner);
     m_state = 0;
     m_height = m_params.initialY;
@@ -174,7 +174,7 @@ void ElecBlock::Integrate(float *position, float *velocity, float acceleration, 
     }
 }
 
-void ElecBlock::CopyFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void ElecBlock::CopyFromOwner(SetAdapter *owner) {
     fn_800C9F14(owner, &m_charInfo->m_position);
     fn_800C9ED4(owner, &m_charInfo->m_rotation);
     fn_800C9DBC(owner, &m_params, sizeof(m_params));
@@ -202,7 +202,7 @@ extern "C" void fn_80158684(void) {
 
 extern "C" void fn_80158680(void) {}
 
-void ElecBlock::Create(UnkGadgetOwner_800C9CD0 *owner) {
+void ElecBlock::Create(SetAdapter *owner) {
     new ElecBlock(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 

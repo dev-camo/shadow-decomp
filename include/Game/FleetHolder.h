@@ -21,13 +21,13 @@ CHECK_SIZEOF(FleetHolderParams, 0x18);
 /* Class name from RTTI; member and operation names are inferred. */
 class FleetHolder : public Gadget {
   public:
-    FleetHolder(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    FleetHolder(Task *parent, SetAdapter *owner);
     virtual ~FleetHolder();
     virtual void UpdateBody(float dt);
-    virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
-    void fn_800CBD58(UnkGadgetOwner_800C9CD0 *owner);
-    void fn_800CBC38(UnkGadgetOwner_800C9CD0 *owner);
-    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void ResetFromOwner(SetAdapter *owner);
+    void fn_800CBD58(SetAdapter *owner);
+    void fn_800CBC38(SetAdapter *owner);
+    static void Create(SetAdapter *owner);
     static const char *s_name;
 
     /* 0x30 */ boost::shared_ptr<EggFleet> field_0x30;

@@ -38,8 +38,7 @@ static UnkDebugColor_802E0E84 s_damageColorEnd(0xFF, 0x33, 0x00, 0x00);
 
 const char *ElecCristalWall::s_name = "ElecCristalWall";
 
-ElecCristalWall::ElecCristalWall(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
-    : Gadget(parent, owner) {
+ElecCristalWall::ElecCristalWall(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
     fn_800C9DBC(owner, &m_params, sizeof(m_params));
     m_charInfo = fn_8015CB88(0x58, 4, "ElecCristalWall");
@@ -189,7 +188,7 @@ void ElecCristalWall::UpdateBody(float dt) {
     }
 }
 
-void ElecCristalWall::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void ElecCristalWall::ResetFromOwner(SetAdapter *owner) {
     CopyFromOwner(owner);
     m_state = STATE_RESET;
     UpdateModelMatrix();
@@ -214,7 +213,7 @@ void ElecCristalWall::fn_800CBC1C(float) {
     }
 }
 
-void ElecCristalWall::CopyFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void ElecCristalWall::CopyFromOwner(SetAdapter *owner) {
     fn_800C9F14(owner, &m_charInfo->m_position);
     fn_800C9ED4(owner, &m_charInfo->m_rotation);
     if (m_params.type == 1) {
@@ -290,7 +289,7 @@ extern "C" void fn_801F8CDC(void) {
 
 extern "C" void fn_801F8CD8(void) {}
 
-void ElecCristalWall::Create(UnkGadgetOwner_800C9CD0 *owner) {
+void ElecCristalWall::Create(SetAdapter *owner) {
     new ElecCristalWall(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 

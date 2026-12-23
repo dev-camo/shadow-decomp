@@ -51,7 +51,7 @@ static void fn_80136884(boost::shared_ptr<CharInfo> hit, void *arg) {
     }
 }
 
-FireRing::FireRing(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(parent, owner) {
+FireRing::FireRing(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
     m_charInfo = fn_8015CB88(0x1A, 4, "FireRing");
     ReadOwner(m_owner);
@@ -161,7 +161,7 @@ void FireRing::UpdateBody(float dt) {
     }
 }
 
-void FireRing::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void FireRing::ResetFromOwner(SetAdapter *owner) {
     ReadOwner(owner);
     UpdateModelMatrix();
 
@@ -172,7 +172,7 @@ void FireRing::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
     }
 }
 
-void FireRing::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void FireRing::ReadOwner(SetAdapter *owner) {
     fn_800C9F14(owner, &m_charInfo->m_position);
     fn_800C9ED4(owner, &m_charInfo->m_rotation);
     m_state = 0;
@@ -255,7 +255,7 @@ extern "C" void fn_801352FC(void) {
 
 extern "C" void fn_801352F8(void) {}
 
-void FireRing::FireRing::Create(UnkGadgetOwner_800C9CD0 *owner) {
+void FireRing::FireRing::Create(SetAdapter *owner) {
     new FireRing(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 

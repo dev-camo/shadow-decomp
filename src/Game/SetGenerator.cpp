@@ -10,7 +10,7 @@
 #include "Game/PlayerCommands.h"
 #include "Game/SetAdapterState.h"
 #include "Game/UnkBitFlags_80014E04.h"
-#include "Game/UnkGadgetOwner_800C9CD0.h"
+#include "Game/SetAdapter.h"
 #include "Game/UnkManager_800CB69C.h"
 #include "Game/UnkObject_8027C3C4.h"
 #include "Game/UnkOwnerManager_800C9B84.h"
@@ -28,7 +28,7 @@ struct FindArgs : public SetAdapterEventArgs {
     FindArgs() : m_found(0) {}
     virtual ~FindArgs() {}
 
-    /* 0x8 */ UnkGadgetOwner_800C9CD0 *m_found;
+    /* 0x8 */ SetAdapter *m_found;
 };
 CHECK_SIZEOF(FindArgs, 0xC);
 
@@ -41,8 +41,7 @@ class SetGeneratorState : public SetAdapterState {
 };
 CHECK_SIZEOF(SetGeneratorState, 0x8);
 
-static UnkGadgetOwner_800C9CD0 *fn_8027CBC4(UnkGadgetOwner_800C9CD0 *owner,
-                                            SetAdapterEventArgs *args) {
+static SetAdapter *fn_8027CBC4(SetAdapter *owner, SetAdapterEventArgs *args) {
     if (fn_800C9E80(owner, 0x40000) && args != 0) {
         static_cast<FindArgs *>(args)->m_found = owner;
         return 0;
@@ -61,7 +60,7 @@ class UnkObjectInner_8027CB14 {
     /* 0x00 */ s32 m_state;
     /* 0x04 */ float m_timer;
     /* 0x08 */ UnkObjectParams_8027C3C4 m_params;
-    /* 0x14 */ UnkGadgetOwner_800C9CD0 *m_targetOwner;
+    /* 0x14 */ SetAdapter *m_targetOwner;
     /* 0x18 */ UnkBitFlags_80014E04 m_flags;
 };
 CHECK_SIZEOF(UnkObjectInner_8027CB14, 0x1C);
@@ -222,14 +221,14 @@ CHECK_SIZEOF(Params, 0x14);
 
 class SetGenerator : public Gadget {
   public:
-    SetGenerator(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    SetGenerator(Task *parent, SetAdapter *owner);
     virtual ~SetGenerator();
     virtual void UpdateBody(float dt);
     virtual void fn_800CBC1C(float dt);
-    virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void ResetFromOwner(SetAdapter *owner);
 
-    void ReadOwner(UnkGadgetOwner_800C9CD0 *owner);
-    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+    void ReadOwner(SetAdapter *owner);
+    static void Create(SetAdapter *owner);
 
     static const char *s_name;
 
@@ -244,7 +243,7 @@ CHECK_SIZEOF(SetGenerator, 0x60);
 
 const char *SetGenerator::s_name = "SetGenerator";
 
-SetGenerator::SetGenerator(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(parent, owner) {
+SetGenerator::SetGenerator(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
     m_charInfo = fn_8015CD90(0x88, 4);
     ReadOwner(owner);
@@ -275,7 +274,7 @@ void SetGenerator::UpdateBody(float dt) {
         params.num = m_params.num;
         params.delay = m_params.delay;
 
-        UnkGadgetOwner_800C9CD0 *owner = m_owner;
+        SetAdapter *owner = m_owner;
         if (owner->m_adapterState != 0) {
             params.num = static_cast<SetGeneratorState *>(owner->m_adapterState)->m_num;
         } else {
@@ -318,12 +317,12 @@ void SetGenerator::fn_800CBC1C(float dt) {
     fn_802E0E84(&m_charInfo->m_position, lbl_805F1370, s_debugRadius);
 }
 
-void SetGenerator::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void SetGenerator::ResetFromOwner(SetAdapter *owner) {
     ReadOwner(owner);
 }
 
 /* Preconditions: owner and m_charInfo must be non-null. */
-void SetGenerator::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void SetGenerator::ReadOwner(SetAdapter *owner) {
     fn_800C9F14(owner, &m_charInfo->m_position);
     fn_800C9ED4(owner, &m_charInfo->m_rotation);
     fn_800C9DBC(owner, &m_params, sizeof(m_params));
@@ -337,7 +336,7 @@ void SetGenerator::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
 extern "C" void fn_8027BF70(void) {}
 extern "C" void fn_8027BF6C(void) {}
 
-void SetGenerator::SetGenerator::Create(UnkGadgetOwner_800C9CD0 *owner) {
+void SetGenerator::SetGenerator::Create(SetAdapter *owner) {
     Task *parent = TaskManager::Instance()->GetTaskRoot(11);
     new SetGenerator(parent, owner);
 }

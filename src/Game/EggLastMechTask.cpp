@@ -11,8 +11,7 @@ const char *EggLastMechTask::s_name = "EggLastMech";
 
 /* Without an owner the task has no boss. Otherwise it registers itself with the owner and creates
  * the boss, whose Init runs when the allocation succeeded. */
-EggLastMechTask::EggLastMechTask(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
-    : Task(parent), m_owner(0) {
+EggLastMechTask::EggLastMechTask(Task *parent, SetAdapter *owner) : Task(parent), m_owner(0) {
     m_name = s_name;
     if (owner != 0) {
         m_owner = owner;

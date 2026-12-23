@@ -41,7 +41,7 @@ CHECK_SIZEOF(PowerDeviceCageParams, 0x4);
  * inferred. */
 class PowerDeviceCage : public Gadget {
   public:
-    PowerDeviceCage(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    PowerDeviceCage(Task *parent, SetAdapter *owner);
     virtual ~PowerDeviceCage();
     /* In state 0, when the hit callback has set bit 0 of m_flags: switches to state 1, sets
      * m_triggered in the owner's PowerDeviceCageSetState and clears the bit. Then, in every
@@ -51,15 +51,15 @@ class PowerDeviceCage : public Gadget {
     /* Reads the owner again. When the model parameter has changed, passes the new value to the
      * model and leaves and enters the current state again. Then places the model and calls its
      * fn_8016108C and fn_80162EF4. */
-    virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Creates the gadget under task root 11 when its allocation succeeds (name inferred). */
-    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+    static void Create(SetAdapter *owner);
 
     /* Reads the position, the rotation, the parameters and the tag from the owner (name
      * inferred). The parameters are copied into m_params only when the owner's parameter block is
      * 4 bytes (fn_800C9DBC compares the sizes and skips the copy otherwise). */
-    void ReadOwner(UnkGadgetOwner_800C9CD0 *owner);
+    void ReadOwner(SetAdapter *owner);
     /* When there is a model, places it at the character info's position and y rotation (name
      * inferred). */
     void UpdateModelMatrix();

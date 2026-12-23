@@ -1,13 +1,13 @@
 /* The set objects of a stage: SetDataControl loads setid.bin and the stage's set files
  * (stg%04d/stg%04d_*.dat) and owns their records (UnkOwnerRecord_800C9D24) and the gadget owners
- * (UnkGadgetOwner_800C9CD0), one for each record. The file name is inferred from the class.
+ * (SetAdapter), one for each record. The file name is inferred from the class.
  * Definitions are in reverse address order (deferred inlining emits functions last-defined
  * first). */
 #include "Game/SetDataControl.h"
 #include "Game/Gadget.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/UnkFileManager_800371D8.h"
-#include "Game/UnkGadgetOwner_800C9CD0.h"
+#include "Game/SetAdapter.h"
 #include "Game/WakeupByRangeEventArgs.h"
 #include "Game/fn_80043C58.h"
 #include "Game/fn_8040_vector_types.h"
@@ -22,7 +22,7 @@ inline void SetDataControl::ResetOwners() {
     memset(m_records, 0, OWNER_COUNT * sizeof(UnkOwnerRecord_800C9D24));
 }
 
-UnkGadgetOwner_800C9CD0::UnkGadgetOwner_800C9CD0()
+SetAdapter::SetAdapter()
     : m_record(0), m_prev(0), m_next(0), m_task(0), field_0x10(-1), m_adapterState(0) {}
 
 UnkOwnerRecord_800C9D24::UnkOwnerRecord_800C9D24() : position(0.0f, 0.0f, 0.0f) {
@@ -40,7 +40,7 @@ SetDataControl::SetDataControl() {
     m_recordCount = 0;
     m_parameterSize = 0;
     m_skippedCount = 0;
-    m_owners = new UnkGadgetOwner_800C9CD0[OWNER_COUNT];
+    m_owners = new SetAdapter[OWNER_COUNT];
     m_records = new UnkOwnerRecord_800C9D24[OWNER_COUNT];
     m_parameters = static_cast<u32 *>(fn_80049B90(PARAMETER_BUFFER_SIZE, 2));
     m_flags.Clear();
@@ -50,7 +50,7 @@ SetDataControl::SetDataControl() {
     ResetOwners();
 }
 
-UnkGadgetOwner_800C9CD0::~UnkGadgetOwner_800C9CD0() {}
+SetAdapter::~SetAdapter() {}
 
 SetDataControl::~SetDataControl() {
     if (m_parameters != 0) {
@@ -179,14 +179,14 @@ void SetDataControl::fn_800CAAC4() {
 void SetDataControl::fn_800CAA3C(int id) {
     m_lists[id] = 0;
     for (int i = 0; i < OWNER_COUNT; i++) {
-        UnkGadgetOwner_800C9CD0 *owner = &m_owners[i];
+        SetAdapter *owner = &m_owners[i];
         if (owner->m_record->IsActive() && id == owner->m_record->field_0x22) {
             if (m_lists[id] == 0) {
                 m_lists[id] = owner;
                 owner->m_prev = owner;
                 owner->m_next = 0;
             } else {
-                UnkGadgetOwner_800C9CD0 *last = m_lists[id]->m_prev;
+                SetAdapter *last = m_lists[id]->m_prev;
                 last->m_next = owner;
                 owner->m_prev = last;
                 owner->m_next = 0;
@@ -196,7 +196,7 @@ void SetDataControl::fn_800CAA3C(int id) {
     }
 }
 
-void SetDataControl::fn_800CA9C8(int id, UnkGadgetOwner_800C9CD0 *owner) {
+void SetDataControl::fn_800CA9C8(int id, SetAdapter *owner) {
     if (owner == 0) {
         return;
     }
@@ -204,7 +204,7 @@ void SetDataControl::fn_800CA9C8(int id, UnkGadgetOwner_800C9CD0 *owner) {
         return;
     }
     if (m_lists[id] == owner) {
-        UnkGadgetOwner_800C9CD0 *last = m_lists[id]->m_prev;
+        SetAdapter *last = m_lists[id]->m_prev;
         m_lists[id] = owner->m_next;
         if (m_lists[id] != 0) {
             m_lists[id]->m_prev = last;
@@ -223,7 +223,7 @@ void SetDataControl::fn_800CA820(const Vector3 *position) {
     if (m_types == 0) {
         return;
     }
-    UnkGadgetOwner_800C9CD0 *owner = m_owners;
+    SetAdapter *owner = m_owners;
     UnkOwnerRecord_800C9D24 *record;
     m_skippedCount = 0;
     for (int i = 0; i < OWNER_COUNT; i++, owner++) {
@@ -271,7 +271,7 @@ void SetDataControl::fn_800CA644(const Vector3 *position0, const Vector3 *positi
     if (m_types == 0) {
         return;
     }
-    UnkGadgetOwner_800C9CD0 *owner = m_owners;
+    SetAdapter *owner = m_owners;
     UnkOwnerRecord_800C9D24 *record;
     m_skippedCount = 0;
     for (int i = 0; i < OWNER_COUNT; i++, owner++) {
@@ -317,7 +317,7 @@ void SetDataControl::fn_800CA644(const Vector3 *position0, const Vector3 *positi
     }
 }
 
-bool SetDataControl::fn_800CA588(UnkGadgetOwner_800C9CD0 *owner, const Vector3 *position) {
+bool SetDataControl::fn_800CA588(SetAdapter *owner, const Vector3 *position) {
     UnkOwnerRecord_800C9D24 *record = owner->m_record;
     if (record->flags & 0x80800) {
         return true;
@@ -328,7 +328,7 @@ bool SetDataControl::fn_800CA588(UnkGadgetOwner_800C9CD0 *owner, const Vector3 *
     return offset.LengthSquared() <= range;
 }
 
-bool SetDataControl::fn_800CA4F0(UnkGadgetOwner_800C9CD0 *owner, const Vector3 *position) {
+bool SetDataControl::fn_800CA4F0(SetAdapter *owner, const Vector3 *position) {
     UnkOwnerRecord_800C9D24 *record = owner->m_record;
     if ((record->flags & 2) || (record->flags & 0x20000)) {
         return false;
@@ -417,14 +417,14 @@ void SetDataControl::fn_800CA338(GadgetTypeInfo **types) {
 
 void SetDataControl::SetUpSetAdapter() {
     for (int i = 0; i < OWNER_COUNT; i++) {
-        UnkGadgetOwner_800C9CD0 *owner = &m_owners[i];
+        SetAdapter *owner = &m_owners[i];
         if (owner->m_record != 0) {
             owner->field_0x10 = FindTypeIndex(m_types, owner->m_record->kind);
         }
     }
 }
 
-UnkGadgetOwner_800C9CD0 *SetDataControl::fn_800CA2A4(int id) {
+SetAdapter *SetDataControl::fn_800CA2A4(int id) {
     if (id >= 0 && id < LIST_COUNT) {
         return m_lists[id];
     }
@@ -494,7 +494,7 @@ void SetDataControl::fn_800C9F68(UnkSetAdapterCallback_800CB47C callback,
     if (args->field_0x0 >= 0) {
         u8 id = args->field_0x0;
         for (int i = 0; i < OWNER_COUNT; i++) {
-            UnkGadgetOwner_800C9CD0 *owner = &m_owners[i];
+            SetAdapter *owner = &m_owners[i];
             if ((owner->m_record->field_0x1C & 1) && id == owner->m_record->field_0x22) {
                 if (callback(owner, args) == 0) {
                     return;
@@ -503,7 +503,7 @@ void SetDataControl::fn_800C9F68(UnkSetAdapterCallback_800CB47C callback,
         }
     } else {
         for (int i = 0; i < OWNER_COUNT; i++) {
-            UnkGadgetOwner_800C9CD0 *owner = &m_owners[i];
+            SetAdapter *owner = &m_owners[i];
             if (owner->m_record->field_0x1C & 1) {
                 if (callback(owner, args) == 0) {
                     return;

@@ -66,8 +66,8 @@ class BkSoldierBase : public SoldierCommonBase {
     virtual int fn_80180C58() const; // body at 0x8018D7A4 (USA)
     virtual int fn_8019B4D8();       // body at 0x8018D79C (USA)
     virtual void fn_8019B43C(float dt);
-    virtual void fn_8019B35C(UnkGadgetOwner_800C9CD0 *owner);
-    virtual void fn_8019B360(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void fn_8019B35C(SetAdapter *owner);
+    virtual void fn_8019B360(SetAdapter *owner);
     virtual void fn_801812C8();
     /* Both pass the object whose pointer is at 0x354, when there is one, to fn_801AAB68
      * (fn_8018D34C) or fn_801AABD4 (fn_8018D3B0) when fn_801AAC68 returns true for it, otherwise to
@@ -119,10 +119,10 @@ CHECK_SIZEOF(BkSoldierBase, 0x380);
 /* Original RTTI name. The composite enemy that Create allocates (0x438 bytes, USA 0x8018C71C). */
 class BkSoldier : public EnemyTemplate<BkSoldierBase, BkSoldierAI> {
   public:
-    BkSoldier(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    BkSoldier(Task *parent, SetAdapter *owner);
     virtual ~BkSoldier();
     /* Allocates the enemy under task root 14 (name inferred). */
-    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+    static void Create(SetAdapter *owner);
 
     static const char *s_name;
 };

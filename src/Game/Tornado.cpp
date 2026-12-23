@@ -241,11 +241,11 @@ extern "C" void fn_800DE434(void) {
 
 extern "C" void fn_800DE430(void) {}
 
-void Tornado::Create(UnkGadgetOwner_800C9CD0 *owner) {
+void Tornado::Create(SetAdapter *owner) {
     new Tornado(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 
-Tornado::Tornado(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(parent, owner) {
+Tornado::Tornado(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
 
     m_towings.clear();
@@ -281,7 +281,7 @@ void Tornado::UpdateBody(float dt) {
     }
 }
 
-void Tornado::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void Tornado::ResetFromOwner(SetAdapter *owner) {
     ReadOwner(owner);
     UpdateModelMatrix();
     DrawRange();
@@ -305,7 +305,7 @@ bool Tornado::AddTowing(boost::shared_ptr<CharInfo> charInfo) {
     return true;
 }
 
-void Tornado::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void Tornado::ReadOwner(SetAdapter *owner) {
     fn_800C9F14(owner, &m_charInfo->m_position);
     fn_800C9E60(owner, &m_tag);
     fn_800C9DBC(owner, &m_params, sizeof(m_params));

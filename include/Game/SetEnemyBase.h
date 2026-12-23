@@ -17,16 +17,16 @@ class SetEnemyBase : public Task {
   public:
     static const char *s_name;
 
-    SetEnemyBase(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    SetEnemyBase(Task *parent, SetAdapter *owner);
     virtual ~SetEnemyBase();
 
     /* Marks the task finished (flag 0x01) when either owner query is true; otherwise runs
      * UpdateBody (as Gadget::Update does). */
     virtual void Update(float dt);
     virtual void UpdateBody(float dt) = 0;
-    virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) = 0;
+    virtual void ResetFromOwner(SetAdapter *owner) = 0;
 
-    /* 0x28 */ UnkGadgetOwner_800C9CD0 *m_owner;
+    /* 0x28 */ SetAdapter *m_owner;
     /* Not set by the constructor (unclassified). */
     /* 0x2C */ u32 field_0x2C;
     /* Freed with fn_80049B34 by the destructor when set (contents unknown). */

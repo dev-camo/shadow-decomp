@@ -14,16 +14,16 @@
 
 class BackDrop : public Gadget {
   public:
-    BackDrop(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    BackDrop(Task *parent, SetAdapter *owner);
     virtual ~BackDrop();
     virtual void UpdateBody(float dt);
-    virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Creates the gadget under task root 11 (name inferred). */
-    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+    static void Create(SetAdapter *owner);
 
     /* Copies the owner's position and rotation into the gadget (name inferred). */
-    void CopyFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    void CopyFromOwner(SetAdapter *owner);
     /* Places the model at the character info's translation and rotation (name inferred). */
     void UpdateModelMatrix();
 
@@ -41,7 +41,7 @@ const char *BackDrop::s_name = "BackDrop";
 static const float s_riseSpeed = MetersToUnits(10.0f);
 static const float s_riseLimit = MetersToUnits(40.0f);
 
-BackDrop::BackDrop(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(parent, owner) {
+BackDrop::BackDrop(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
     m_charInfo = fn_8015CD90(0x6A, 4);
     CopyFromOwner(owner);
@@ -57,7 +57,7 @@ extern "C" void fn_8026B59C(void) {
 
 extern "C" void fn_8026B598(void) {}
 
-void BackDrop::Create(UnkGadgetOwner_800C9CD0 *owner) {
+void BackDrop::Create(SetAdapter *owner) {
     new BackDrop(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 
@@ -77,13 +77,13 @@ void BackDrop::UpdateBody(float dt) {
     m_model->fn_80162FB0(dt);
 }
 
-void BackDrop::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void BackDrop::ResetFromOwner(SetAdapter *owner) {
     CopyFromOwner(owner);
     UpdateModelMatrix();
     m_model->fn_80162EF4();
 }
 
-void BackDrop::CopyFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void BackDrop::CopyFromOwner(SetAdapter *owner) {
     fn_800C9F14(owner, &m_charInfo->m_position);
     fn_800C9ED4(owner, &m_charInfo->m_rotation);
 }

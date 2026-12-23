@@ -79,13 +79,13 @@ void BkWingSmallBase::fn_8019B414(const Vector3 &position, const Vector3 &direct
     fn_8019AA40(this, 0x6040, true);
 }
 
-void BkWingSmallBase::fn_8019B35C(UnkGadgetOwner_800C9CD0 *owner) {
+void BkWingSmallBase::fn_8019B35C(SetAdapter *owner) {
     fn_8019B360(owner);
     fn_8019B404(*fn_8017C690(this), *fn_8017C684(this));
     m_control->fn_8017C680();
 }
 
-void BkWingSmallBase::fn_8019B360(UnkGadgetOwner_800C9CD0 *owner) {
+void BkWingSmallBase::fn_8019B360(SetAdapter *owner) {
     TEnemySetBase::fn_8019B360(owner);
     fn_800C9DBC(owner, &m_setData, sizeof(m_setData));
     fn_80193790(&m_setData);
@@ -144,7 +144,7 @@ extern "C" const char *fn_80191664(UnkParamCursor_800CBC20 *cursor) {
     return "";
 }
 
-BkWingSmall::BkWingSmall(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
+BkWingSmall::BkWingSmall(Task *parent, SetAdapter *owner)
     : EnemyTemplate<BkWingSmallBase, BkWingSmallAI>(parent, owner) {
     m_enemy = this;
     m_name = s_name;
@@ -162,7 +162,7 @@ extern "C" void fn_801912E4() {
     UnkResourceManager_800122D4::Instance()->Remove(RESOURCE_BK_WING_SMALL);
 }
 
-void BkWingSmall::Create(UnkGadgetOwner_800C9CD0 *owner) {
+void BkWingSmall::Create(SetAdapter *owner) {
     new BkWingSmall(TaskManager::Instance()->GetTaskRoot(14), owner);
 }
 

@@ -8,7 +8,7 @@
 
 #include "Game/CharInfo.h"
 #include "Game/GadgetTypeInfo.h"
-#include "Game/UnkGadgetOwner_800C9CD0.h"
+#include "Game/SetAdapter.h"
 #include "Game/UnkManager_800CB69C.h"
 #include "Game/UnkSoundManager_80053164.h"
 #include "Game/fn_8006_resource_list.h"
@@ -24,7 +24,7 @@ using SonicteamUSA::System::CharaColli::CharaColliAttack;
 
 const char *DefenseShield::s_name = "DefenseShield";
 
-DefenseShield::DefenseShield(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
+DefenseShield::DefenseShield(Task *parent, SetAdapter *owner)
     : Gadget(parent, owner), m_setState(0), m_state(0), m_flags(0), m_comId(0) {
     m_name = s_name;
     m_charInfo = fn_8015CD90(0x60, 4);
@@ -57,7 +57,7 @@ extern "C" void fn_80223000(void) {
 
 extern "C" void fn_80222FFC(void) {}
 
-void DefenseShield::Create(UnkGadgetOwner_800C9CD0 *owner) {
+void DefenseShield::Create(SetAdapter *owner) {
     new DefenseShield(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 
@@ -85,14 +85,14 @@ void DefenseShield::UpdateBody(float dt) {
     }
 }
 
-void DefenseShield::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void DefenseShield::ResetFromOwner(SetAdapter *owner) {
     ReadOwner(owner);
     UpdateModelMatrix();
     m_model->fn_80162EF4();
     m_model->fn_8016108C();
 }
 
-void DefenseShield::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void DefenseShield::ReadOwner(SetAdapter *owner) {
     fn_800C9F14(owner, &m_charInfo->m_position);
     fn_800C9ED4(owner, &m_charInfo->m_rotation);
     fn_800C9E60(owner, &m_comId);

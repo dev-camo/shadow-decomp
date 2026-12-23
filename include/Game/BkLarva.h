@@ -24,17 +24,17 @@ class BkLarvaGenerator : public SetEnemyBase {
   public:
     static const char *s_name;
 
-    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+    static void Create(SetAdapter *owner);
 
-    BkLarvaGenerator(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    BkLarvaGenerator(Task *parent, SetAdapter *owner);
     virtual ~BkLarvaGenerator();
     virtual void UpdateBody(float dt);
-    virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void ResetFromOwner(SetAdapter *owner);
     /* Saves the number of larvae still to spawn in the owner's state (0x80189A4C, USA). */
     void fn_80189A4C();
     /* Reads the placement: position, rotation and parameters, then the boundary and the character
      * info's position (0x8018962C, USA; name inferred, as Balloon's). */
-    void ReadOwner(UnkGadgetOwner_800C9CD0 *owner);
+    void ReadOwner(SetAdapter *owner);
     /* Command handler bound in the constructor: sets bit 1 of command 0x19's flags. */
     void fn_80189610(CharCommand &command);
     /* The larvae's base speed: 12.5 times the MoveSpeedRatio parameter (0x80189600, USA; inferred). */

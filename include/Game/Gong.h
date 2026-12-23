@@ -34,17 +34,17 @@ CHECK_SIZEOF(GongParams, 0x4);
  * Member and method names are inferred. */
 class Gong : public Gadget {
   public:
-    Gong(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    Gong(Task *parent, SetAdapter *owner);
     virtual ~Gong();
     virtual void UpdateBody(float dt);
-    virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Creates the gadget under task root 11. */
-    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+    static void Create(SetAdapter *owner);
 
     /* Reads the position, the rotation and the parameters from the owner and clears the state,
      * the hit count and the flags. */
-    void ReadOwner(UnkGadgetOwner_800C9CD0 *owner);
+    void ReadOwner(SetAdapter *owner);
     /* Places the three models at the character info's world matrix when all three exist. */
     void UpdateModelMatrix();
     /* The collision callbacks of models 1 and 2: they pass the hits to the hit callbacks with a

@@ -334,7 +334,7 @@ void EnemyStatusCommon::fn_801A8608(int kind) {
     if (flags == 1 && field_0x80.Test(0xC)) {
         flags |= 4;
     }
-    UnkGadgetOwner_800C9CD0 *owner = m_enemy->m_set->fn_8017D788();
+    SetAdapter *owner = m_enemy->m_set->fn_8017D788();
     int category = m_enemy->m_parameter->fn_8019B464();
     Singleton<Unk801A2AF4, CreateStatic<Unk801A2AF4> >::Instance()->fn_801A2150(owner, category,
                                                                                 flags);

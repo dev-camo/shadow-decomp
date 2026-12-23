@@ -59,7 +59,7 @@ namespace SecurityLaser {
 
 const char *SetSecurityLaser::s_name = "SetSecurityLaser";
 
-SetSecurityLaser::SetSecurityLaser(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
+SetSecurityLaser::SetSecurityLaser(Task *parent, SetAdapter *owner)
     : Gadget(parent, owner), m_modelIndex(0), m_length(s_defaultLength), m_rotTime(0.0f),
       m_rotY(0.0f), m_moveTime(0.0f), m_moveX(0.0f), m_moveY(0.0f), m_moveZ(0.0f), m_type(0) {
     m_name = s_name;
@@ -127,7 +127,7 @@ void SetSecurityLaser::UpdateBody(float dt) {
     UpdateModelMatrices();
 }
 
-void SetSecurityLaser::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void SetSecurityLaser::ResetFromOwner(SetAdapter *owner) {
     ReadOwner(owner);
     UpdateModelMatrices();
 
@@ -159,7 +159,7 @@ void SetSecurityLaser::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
     }
 }
 
-void SetSecurityLaser::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void SetSecurityLaser::ReadOwner(SetAdapter *owner) {
     fn_800C9F14(owner, &m_charInfo->m_position);
     fn_800C9ED4(owner, &m_charInfo->m_rotation);
     /* The nine parameters, m_modelIndex to m_type. */
@@ -381,7 +381,7 @@ extern "C" void fn_8022C498(void) {
 
 extern "C" void fn_8022C494(void) {}
 
-void SecurityLaser::SetSecurityLaser::Create(UnkGadgetOwner_800C9CD0 *owner) {
+void SecurityLaser::SetSecurityLaser::Create(SetAdapter *owner) {
     Task *parent = TaskManager::Instance()->GetTaskRoot(11);
 
     new SetSecurityLaser(parent, owner);

@@ -40,7 +40,7 @@
 #include "Game/fn_804157E8_motion_control.h"
 #include "Game/fn_8040_random.h"
 #include "Game/UnkGlobal_8057D6A0.h"
-#include "Game/UnkGadgetOwner_800C9CD0.h"
+#include "Game/SetAdapter.h"
 #include "Game/CharaColliAttack.h"
 #include "Game/PlayerManage.h"
 #include "Game/GiMissionTarget.h"
@@ -484,7 +484,7 @@ void EggCannon::DamageCallback(SonicteamUSA::System::CharaColli::AttackCallbackP
     }
 }
 
-EggFleet::EggFleet(FleetHolder *holder, UnkGadgetOwner_800C9CD0 *owner)
+EggFleet::EggFleet(FleetHolder *holder, SetAdapter *owner)
     : field_0x4(holder), field_0x8(owner), field_0x34(0), field_0x3C(0.0f), field_0x44(0.0f) {
     field_0x0 = &lbl_80522CC8[field_0x4->m_params.kind];
     field_0xC = fn_8015CD90(48, 4);
@@ -659,7 +659,7 @@ void EggFleet::fn_800CCEB4() {
     }
 }
 
-void EggFleet::fn_800CCE5C(UnkGadgetOwner_800C9CD0 *owner) {
+void EggFleet::fn_800CCE5C(SetAdapter *owner) {
     fn_800C9F14(owner, &field_0xC->m_position);
     fn_800C9ED4(owner, &field_0xC->m_rotation);
     field_0x34 = 0;
@@ -845,7 +845,7 @@ void EggFleet::fn_800CC130() {
 
 const char *FleetHolder::s_name = "FleetHolder";
 
-FleetHolder::FleetHolder(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(parent, owner) {
+FleetHolder::FleetHolder(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
     fn_800CBC38(owner);
 }
@@ -858,12 +858,12 @@ extern "C" void fn_800CC030(void) {
 
 extern "C" void fn_800CC02C(void) {}
 
-void FleetHolder::Create(UnkGadgetOwner_800C9CD0 *owner) {
+void FleetHolder::Create(SetAdapter *owner) {
     FleetHolder *holder = new FleetHolder(TaskManager::Instance()->GetTaskRoot(11), owner);
     holder->fn_800CBD58(owner);
 }
 
-void FleetHolder::fn_800CBD58(UnkGadgetOwner_800C9CD0 *owner) {
+void FleetHolder::fn_800CBD58(SetAdapter *owner) {
     field_0x30 = boost::shared_ptr<EggFleet>(new EggFleet(this, owner));
 }
 
@@ -873,7 +873,7 @@ void FleetHolder::UpdateBody(float dt) {
     }
 }
 
-void FleetHolder::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void FleetHolder::ResetFromOwner(SetAdapter *owner) {
     FleetHolderParams previous = m_params;
     fn_800CBC38(owner);
     if (previous.kind != m_params.kind) {
@@ -882,7 +882,7 @@ void FleetHolder::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
     field_0x30->fn_800CCEB4();
 }
 
-void FleetHolder::fn_800CBC38(UnkGadgetOwner_800C9CD0 *owner) {
+void FleetHolder::fn_800CBC38(SetAdapter *owner) {
     fn_800C9DBC(owner, &m_params, sizeof(m_params));
     m_params.rangeR = MetersToUnits(m_params.rangeR);
     m_params.rangeHeight = 0.5f * MetersToUnits(m_params.rangeHeight);

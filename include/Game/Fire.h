@@ -24,17 +24,17 @@ namespace Fire {
  * to waiting. Behaviour inferred; method names marked "(name inferred)" are not original. */
 class Fire : public Gadget {
   public:
-    Fire(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    Fire(Task *parent, SetAdapter *owner);
     virtual ~Fire();
     virtual void UpdateBody(float dt);
-    virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Creates the gadget under task root 11 (name inferred). */
-    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+    static void Create(SetAdapter *owner);
 
     /* Copies the owner's position, rotation and scale parameters into the gadget and returns to
      * state 0 (name inferred). */
-    void ReadOwner(UnkGadgetOwner_800C9CD0 *owner);
+    void ReadOwner(SetAdapter *owner);
     /* Passes the character info's position to the effect, while it exists, and to the Target, when
      * there is one (name inferred). */
     void UpdatePositions();

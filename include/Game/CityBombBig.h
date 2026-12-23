@@ -29,7 +29,7 @@ class CityBombBig : public Gadget {
     /* m_state values (names inferred: attacks only count in STATE_ARMED). */
     enum State { STATE_IDLE, STATE_ARMED, STATE_COUNTDOWN };
 
-    CityBombBig(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    CityBombBig(Task *parent, SetAdapter *owner);
     virtual ~CityBombBig();
     /* State 1, when bit 0 of m_stateFlags is set: passes 1 to the part target's fn_80166E84,
      * stops the sound, passes 2 to the part target's PlayExternal, plays sounds 0x7131 and 0x7132
@@ -50,14 +50,14 @@ class CityBombBig : public Gadget {
     virtual void UpdateBody(float dt);
     /* Rereads the owner (ReadOwner), places the model (UpdateModelMatrix) and calls the model's
      * fn_80162EF4 and fn_8016108C. */
-    virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Creates the gadget under task root 11. */
-    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+    static void Create(SetAdapter *owner);
 
     /* Copies the owner's position, rotation and com id, restores the health (10) and the
      * countdown (1), enters state 1 and clears m_stateFlags. */
-    void ReadOwner(UnkGadgetOwner_800C9CD0 *owner);
+    void ReadOwner(SetAdapter *owner);
     /* Places the model at the character info's position, turned about the y axis by the
      * character info's rotation, and passes that position to m_object (fn_800CCE38). When
      * m_object2 is not null, passes it the position s_objectHeight above the character info's

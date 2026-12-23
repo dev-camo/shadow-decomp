@@ -67,7 +67,7 @@ class Elevator : public Gadget {
      * (ReadOwner), loads the model and the model file's resource; when GadgetBuilder::fn_80208BB8
      * rejects the model id it passes the gadget to fn_8015A794 and sets Task flag 0x01, otherwise
      * it sets up the model (SetupModel) and calls UpdateModelMatrix. */
-    Elevator(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    Elevator(Task *parent, SetAdapter *owner);
     virtual ~Elevator();
     /* Clears FLAG_TOUCHED, advances the model and the target object by dt (each when there is one)
      * and runs the state (see the class comment). When there is a model and no target object yet,
@@ -89,16 +89,16 @@ class Elevator : public Gadget {
      * at the position with flag 0, half length 10, radius "range" and the character info's
      * rotation with 90 degrees added to its x component (each queues its new shape, or a null
      * pointer when the shape's allocation fails), and calls the model's fn_8016108C. */
-    virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Creates the gadget under task root 11 when its allocation succeeds. */
-    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+    static void Create(SetAdapter *owner);
 
     /* Copies the owner's position and rotation (converted to radians) into the character info,
      * the owner's parameters into m_params only when their size is sizeof(ElevatorParams), 0x10
      * (fn_800C9DBC), and its com id into m_comId (fn_800C9E50); enters STATE_START and keeps the
      * position in m_start. */
-    void ReadOwner(UnkGadgetOwner_800C9CD0 *owner);
+    void ReadOwner(SetAdapter *owner);
     /* When there is a model, places it at the character info's position, turned about y by its
      * rotation. */
     void UpdateModelMatrix();

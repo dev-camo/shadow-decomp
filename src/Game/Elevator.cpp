@@ -32,7 +32,7 @@ namespace Elevator {
 
 const char *Elevator::s_name = "Elevator";
 
-Elevator::Elevator(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(parent, owner) {
+Elevator::Elevator(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
 
     m_charInfo = fn_8015CD90(0x24, 4);
@@ -171,7 +171,7 @@ void Elevator::UpdateBody(float dt) {
     }
 }
 
-void Elevator::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void Elevator::ResetFromOwner(SetAdapter *owner) {
     s32 loadedModel = m_params.model;
 
     ReadOwner(owner);
@@ -203,7 +203,7 @@ void Elevator::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
     m_model->fn_8016108C();
 }
 
-void Elevator::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void Elevator::ReadOwner(SetAdapter *owner) {
     fn_800C9F14(owner, &m_charInfo->m_position);
     fn_800C9ED4(owner, &m_charInfo->m_rotation);
     fn_800C9DBC(owner, &m_params, sizeof(m_params));
@@ -306,7 +306,7 @@ extern "C" void fn_80147B34(void) {
 
 extern "C" void fn_80147B30(void) {}
 
-void Elevator::Elevator::Create(UnkGadgetOwner_800C9CD0 *owner) {
+void Elevator::Elevator::Create(SetAdapter *owner) {
     Task *parent = TaskManager::Instance()->GetTaskRoot(11);
 
     new Elevator(parent, owner);

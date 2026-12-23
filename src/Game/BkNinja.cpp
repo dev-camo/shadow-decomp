@@ -224,7 +224,7 @@ unsigned char BkNinja::fn_8017B770() {
     return EnemyStatusCommon::fn_8017B770();
 }
 
-void BkNinja::fn_8019B35C(UnkGadgetOwner_800C9CD0 *owner) {
+void BkNinja::fn_8019B35C(SetAdapter *owner) {
     fn_8019B360(owner);
     fn_8019B404(*fn_8017C690(this), *fn_8017C684(this));
     m_control->fn_8017C680();
@@ -270,7 +270,7 @@ Vector3 BkNinja::fn_802AD404(const Vector3 &center, float radius) {
     return field_0x48;
 }
 
-void BkNinja::fn_8019B360(UnkGadgetOwner_800C9CD0 *owner) {
+void BkNinja::fn_8019B360(SetAdapter *owner) {
     TEnemySetBase::fn_8019B360(owner);
     fn_800C9DBC(owner, &m_setData, sizeof(m_setData));
     if (m_setData.appearType != 0) {
@@ -591,7 +591,7 @@ bool BkNinja::fn_802AC26C() {
     return false;
 }
 
-BkNinjaTask::BkNinjaTask(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
+BkNinjaTask::BkNinjaTask(Task *parent, SetAdapter *owner)
     : EnemyTemplate<BkNinja, BkNinjaAI>(parent, owner) {
     m_enemy = this;
     m_name = s_name;
@@ -613,7 +613,7 @@ extern "C" void fn_802ABEE4() {
     UnkResourceManager_800122D4::Instance()->Remove(RESOURCE_BK_NINJA);
 }
 
-void BkNinjaTask::Create(UnkGadgetOwner_800C9CD0 *owner) {
+void BkNinjaTask::Create(SetAdapter *owner) {
     new BkNinjaTask(TaskManager::Instance()->GetTaskRoot(14), owner);
 }
 

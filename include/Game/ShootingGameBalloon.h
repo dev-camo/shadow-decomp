@@ -176,19 +176,19 @@ CHECK_SIZEOF(ShootingGame::BalloonGeneratorParams, 0x24);
  * MaxNum of its balloons have burst. Method names marked "(name inferred)" are not original. */
 class BalloonGenerator : public Gadget {
   public:
-    BalloonGenerator(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    BalloonGenerator(Task *parent, SetAdapter *owner);
     virtual ~BalloonGenerator();
     virtual void UpdateBody(float dt);
     /* Reads the owner again and queues a debug cylinder (fn_802E0C60) of the gadget's height and
      * radius, centred half the height above the gadget and turned 90 degrees about x. */
-    virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Creates the gadget under task root 11 (name inferred). */
-    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+    static void Create(SetAdapter *owner);
 
     /* Copies the owner's position, rotation and parameters and resets the state and the counters
      * (name inferred). */
-    void ReadOwner(UnkGadgetOwner_800C9CD0 *owner);
+    void ReadOwner(SetAdapter *owner);
     /* Creates count balloons: their kinds are a random sample of the Rate counts and their angles
      * a random sample of count + 6 angles spaced evenly around the circle, turned by 13 degrees
      * more in each round (name inferred). */

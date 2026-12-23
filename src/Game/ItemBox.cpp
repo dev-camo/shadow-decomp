@@ -356,7 +356,7 @@ void ItemBoxTask::Update(float dt) {
     }
 }
 
-SetItemBoxTask::SetItemBoxTask(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
+SetItemBoxTask::SetItemBoxTask(Task *parent, SetAdapter *owner)
     : Gadget(parent, owner), m_itemParam(0) {
     m_name = s_name;
     m_charInfo = fn_8015CB88(0x17, 4, "ItemBox");
@@ -380,7 +380,7 @@ void SetItemBoxTask::UpdateBody(float dt) {
     }
 }
 
-void SetItemBoxTask::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void SetItemBoxTask::ResetFromOwner(SetAdapter *owner) {
     s32 previousItem = m_item;
 
     ReadOwner(owner);
@@ -392,7 +392,7 @@ void SetItemBoxTask::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
     }
 }
 
-void SetItemBoxTask::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void SetItemBoxTask::ReadOwner(SetAdapter *owner) {
     fn_800C9F14(owner, &m_charInfo->m_position);
     fn_800C9ED4(owner, &m_charInfo->m_rotation);
     fn_800C9DBC(owner, &m_itemParam, sizeof(m_itemParam));
@@ -413,7 +413,7 @@ extern "C" void fn_8010BBC0(void) {
 
 extern "C" void fn_8010BBBC(void) {}
 
-void SetItem::SetItemBoxTask::Create(UnkGadgetOwner_800C9CD0 *owner) {
+void SetItem::SetItemBoxTask::Create(SetAdapter *owner) {
     new SetItemBoxTask(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 

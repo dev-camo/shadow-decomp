@@ -65,7 +65,7 @@ static const char *s_breakClumpName = "A10603FOOTINGBREAKFLOAT_BRK.DFF";
 
 const char *FootingBreak::s_name = "FootingBreak";
 
-FootingBreak::FootingBreak(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
+FootingBreak::FootingBreak(Task *parent, SetAdapter *owner)
     : Gadget(parent, owner), m_alpha(1.0f), m_alpha2(1.0f), m_state(0) {
     m_name = s_name;
 
@@ -95,7 +95,7 @@ extern "C" void fn_80262DF0(void) {
 
 extern "C" void fn_80262DEC(void) {}
 
-void FootingBreak::Create(UnkGadgetOwner_800C9CD0 *owner) {
+void FootingBreak::Create(SetAdapter *owner) {
     new FootingBreak(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 
@@ -209,7 +209,7 @@ void FootingBreak::UpdateBody(float dt) {
     }
 }
 
-void FootingBreak::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void FootingBreak::ResetFromOwner(SetAdapter *owner) {
     FootingBreakParams previous = m_params;
     u8 previousComId = m_comId;
 
@@ -243,7 +243,7 @@ void FootingBreak::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
     fn_802E0AA0(hoverLine, UnkDebugColor_802E0E84(0xC0, 0xFF, 0xFF, 0x00), 5.0f);
 }
 
-void FootingBreak::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void FootingBreak::ReadOwner(SetAdapter *owner) {
     fn_800C9F14(owner, &m_charInfo->m_position);
     fn_800C9ED4(owner, &m_charInfo->m_rotation);
     fn_800C9E60(owner, &m_comId);

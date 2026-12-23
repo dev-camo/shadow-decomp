@@ -32,8 +32,7 @@ const char *Fire::s_name = "Fire";
 /* The value that the constructor stores in the Target's float at 0x20 (name inferred). */
 static const float s_targetField20 = MetersToUnits(4.0f);
 
-Fire::Fire(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
-    : Gadget(parent, owner), m_scale(1.0f, 1.0f, 1.0f) {
+Fire::Fire(Task *parent, SetAdapter *owner) : Gadget(parent, owner), m_scale(1.0f, 1.0f, 1.0f) {
     m_name = s_name;
     m_charInfo = fn_8015CB88(0x1A, 4, "Fire");
     fn_8015CF7C(m_charInfo.get());
@@ -86,12 +85,12 @@ void Fire::UpdateBody(float dt) {
     }
 }
 
-void Fire::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void Fire::ResetFromOwner(SetAdapter *owner) {
     ReadOwner(owner);
     UpdatePositions();
 }
 
-void Fire::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void Fire::ReadOwner(SetAdapter *owner) {
     fn_800C9F14(owner, &m_charInfo->m_position);
     fn_800C9ED4(owner, &m_charInfo->m_rotation);
     fn_800C9DBC(owner, &m_scale, sizeof(m_scale));
@@ -157,7 +156,7 @@ extern "C" void fn_8010403C(void) {}
 
 extern "C" void fn_80104038(void) {}
 
-void Fire::Fire::Create(UnkGadgetOwner_800C9CD0 *owner) {
+void Fire::Fire::Create(SetAdapter *owner) {
     Task *parent = TaskManager::Instance()->GetTaskRoot(11);
 
     new Fire(parent, owner);

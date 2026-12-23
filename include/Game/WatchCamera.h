@@ -129,7 +129,7 @@ CHECK_SIZEOF(SetWatchCameraParams, 0x3C);
  * inferred. */
 class SetWatchCamera : public Gadget {
   public:
-    SetWatchCamera(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    SetWatchCamera(Task *parent, SetAdapter *owner);
     virtual ~SetWatchCamera();
     virtual void UpdateBody(float dt);
     /* Passes the handle target to fn_8015BE64 when there is one (purpose unknown) and draws a
@@ -138,16 +138,16 @@ class SetWatchCamera : public Gadget {
     /* Calls ReadOwner (which clears all flags but leaves a running camera mode and its request
      * in place), then places the model, calls the model's fn_80162EF4 when there is a model, and
      * places the probe. */
-    virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Creates the gadget under task root 14. */
-    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+    static void Create(SetAdapter *owner);
 
     /* Copies the owner's position and rotation, and its parameters only when the owner's
      * parameter size equals sizeof(SetWatchCameraParams), 0x3C (fn_800C9DBC; otherwise they keep
      * their values). Then sets the state, the timers, the sight's speed and the sight's state to 0,
      * clears all flags (also bit 2 and bit 4, see m_flags) and zeroes the sight's velocity. */
-    void ReadOwner(UnkGadgetOwner_800C9CD0 *owner);
+    void ReadOwner(SetAdapter *owner);
     /* When there is a model, places it at the matrix that fn_8015CEA0 builds from the character
      * info. */
     void UpdateModelMatrix();

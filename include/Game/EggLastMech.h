@@ -20,7 +20,7 @@ class CharCommand;
 class Target;
 class Unk801A4430;
 class EnemyRender;
-class UnkGadgetOwner_800C9CD0;
+class SetAdapter;
 struct RpClump;
 struct Unk801A35ACParameters;
 
@@ -536,7 +536,7 @@ class EggLastMech : public EnemyCharInfo, public boost::enable_shared_from_this<
     /* Reads the position and rotation from the owner, installs the command handler, builds the
      * model wrapper, the probe, the Target, the state machine and the parts, and enters
      * the Start state (name inferred). */
-    void Init(UnkGadgetOwner_800C9CD0 *owner);
+    void Init(SetAdapter *owner);
     void Update(float dt);
 
     bool fn_802FAC7C();

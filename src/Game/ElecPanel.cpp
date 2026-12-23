@@ -21,7 +21,7 @@
 #include "Game/GadgetTypeInfo.h"
 #include "Game/PlayerBase.h"
 #include "Game/Singleton.h"
-#include "Game/UnkGadgetOwner_800C9CD0.h"
+#include "Game/SetAdapter.h"
 #include "Game/UnkManager_80074194.h"
 #include "Game/UnkManager_800CB69C.h"
 #include "Game/UnkModelAtomicState.h"
@@ -42,7 +42,7 @@ using SonicteamUSA::System::CharaColli::CharaColliBase;
 
 const char *ElecPanel::s_name = "ElecPanel";
 
-ElecPanel::ElecPanel(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(parent, owner) {
+ElecPanel::ElecPanel(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
 
     m_charInfo = fn_8015CD90(0x20, 4);
@@ -187,7 +187,7 @@ void ElecPanel::UpdateBody(float dt) {
     fn_8015BE9C(m_collision.get(), dt);
 }
 
-void ElecPanel::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void ElecPanel::ResetFromOwner(SetAdapter *owner) {
     ReadOwner(owner);
 
     if (m_model != 0) {
@@ -213,7 +213,7 @@ void ElecPanel::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
     UnkObjectSingleton_8025BEEC::Instance()->fn_8025BB94(owner);
 }
 
-void ElecPanel::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void ElecPanel::ReadOwner(SetAdapter *owner) {
     fn_800C9F14(owner, &m_charInfo->m_position);
     fn_800C9ED4(owner, &m_charInfo->m_rotation);
     fn_800C9DBC(owner, &m_params, sizeof(m_params));
@@ -368,7 +368,7 @@ static void fn_8025944C(void) {
 }
 
 /* The descriptor's create callback. */
-static void fn_802593F8(UnkGadgetOwner_800C9CD0 *owner) {
+static void fn_802593F8(SetAdapter *owner) {
     new ElecPanel(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 

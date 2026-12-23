@@ -21,17 +21,17 @@ namespace SecretDisk {
  * member names are inferred. */
 class SecretDisk : public Gadget {
   public:
-    SecretDisk(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    SecretDisk(Task *parent, SetAdapter *owner);
     virtual ~SecretDisk();
     virtual void UpdateBody(float dt);
-    virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Creates the gadget under task root 11 (name inferred). */
-    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+    static void Create(SetAdapter *owner);
 
     /* Copies the owner's position and rotation into the gadget and clears m_state (name
      * inferred). */
-    void CopyFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    void CopyFromOwner(SetAdapter *owner);
     /* Places the model at the character info and, while there is one, the second object
      * s_objectHeight above the character info's position (name inferred). */
     void UpdateModelMatrix();

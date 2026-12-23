@@ -25,19 +25,19 @@ CHECK_SIZEOF(ElecBombData, 0x8);
  * names of the non-virtual methods are inferred from the code. */
 class ElecBomb : public Gadget {
   public:
-    ElecBomb(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    ElecBomb(Task *parent, SetAdapter *owner);
     virtual ~ElecBomb();
     virtual void UpdateBody(float dt);
     /* Draws a debug sphere of radius 150 at the character info when there is a model (behaviour
      * inferred). */
     virtual void fn_800CBC1C(float);
-    virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Creates the gadget under task root 11 (name inferred). */
-    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+    static void Create(SetAdapter *owner);
 
     /* Reads the position and rotation from the owner (name inferred). */
-    void ReadOwner(UnkGadgetOwner_800C9CD0 *owner);
+    void ReadOwner(SetAdapter *owner);
     /* Places the model at the character info's position and y rotation, and the object 170 units
      * above it (name inferred). */
     void UpdateModelMatrix();

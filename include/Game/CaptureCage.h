@@ -75,17 +75,17 @@ class CaptureCage : public Gadget {
      * FLAG_BIT0, and what FLAG_BIT2 marks depends on fn_8016268C. */
     enum Flag { FLAG_BIT0 = 0, FLAG_BIT1 = 1, FLAG_BIT2 = 2 };
 
-    CaptureCage(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    CaptureCage(Task *parent, SetAdapter *owner);
     virtual ~CaptureCage();
     virtual void UpdateBody(float dt);
-    virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Creates the gadget under task root 11 (name inferred). */
-    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+    static void Create(SetAdapter *owner);
 
     /* Copies the owner's position and rotation and the parameters (see CaptureCageParams), then
      * enters STATE_START and sets m_health to 5 and m_timer to 0 (name inferred). */
-    void CopyFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    void CopyFromOwner(SetAdapter *owner);
     /* Places the model, when there is one, at the character info's position, turned by its y
      * rotation (name inferred). */
     void UpdateModelMatrix();

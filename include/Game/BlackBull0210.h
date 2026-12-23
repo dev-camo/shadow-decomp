@@ -6,19 +6,19 @@
 #include "Game/BossRootTask.h"
 #include "layout_check.h"
 
-class UnkGadgetOwner_800C9CD0;
+class SetAdapter;
 
 /* BlackBull0210 (class name from RTTI; bases BossRootTask and Task): the boss task of the gadget
  * type "BLACK_BULL_0210". It owns its variables, a BlackBull0210VarParam. */
 class BlackBull0210 : public BossRootTask {
   public:
-    BlackBull0210(Task *parent, UnkGadgetOwner_800C9CD0 *owner, bool flag)
+    BlackBull0210(Task *parent, SetAdapter *owner, bool flag)
         : BossRootTask(parent, owner, flag, &m_varParam) {}
     virtual ~BlackBull0210();
     virtual void Init();
 
     /* Creates the boss under task root 14 (name inferred). */
-    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+    static void Create(SetAdapter *owner);
 
     /* 0x38 */ BlackBull0210VarParam m_varParam;
 };

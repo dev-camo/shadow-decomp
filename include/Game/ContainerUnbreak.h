@@ -40,7 +40,7 @@ class ContainerUnbreak : public Gadget {
      * node (fn_80161F08; its result, false for example when the weak pointer has expired or no node
      * has that name, is ignored), enters STATE_START and calls ReadOwner with m_owner and
      * UpdateModelMatrix. */
-    ContainerUnbreak(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    ContainerUnbreak(Task *parent, SetAdapter *owner);
     virtual ~ContainerUnbreak();
     /* Advances the model when there is one, then by state: STATE_START, when m_behavior is null,
      * allocates a ContainerBehavior and constructs it at m_charInfo's position (with a copy of the
@@ -56,16 +56,16 @@ class ContainerUnbreak : public Gadget {
      * with 4 bytes, which writes it to the owner's parameter block only when the block has that
      * size (and otherwise flags the owner); the two fields are updated either way. Then it calls
      * UpdateModelMatrix and the model's fn_8016108C. */
-    virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void ResetFromOwner(SetAdapter *owner);
 
     /* The descriptor's factory: creates the gadget under task root 11 (only when the allocation
      * succeeds; the result is not kept). */
-    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+    static void Create(SetAdapter *owner);
 
     /* Copies the owner's position and rotation (fn_800C9F14, fn_800C9ED4) to m_charInfo and its
      * parameter block into m_kind (fn_800C9DBC with 4 bytes, as in the constructor), raises the
      * position y by 10 and enters STATE_START. It does not test m_charInfo for null. */
-    void ReadOwner(UnkGadgetOwner_800C9CD0 *owner);
+    void ReadOwner(SetAdapter *owner);
     /* When there is a model, places it at m_charInfo's position, turned about the y axis by the
      * rotation's y (x and z are not used). */
     void UpdateModelMatrix();

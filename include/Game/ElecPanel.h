@@ -16,7 +16,7 @@ class GadgetCharCollision;
 class GadgetCharInfo;
 class GadgetModelInfo;
 class Task;
-class UnkGadgetOwner_800C9CD0;
+class SetAdapter;
 namespace SonicteamUSA {
 namespace System {
 namespace CharaColli {
@@ -57,14 +57,14 @@ CHECK_SIZEOF(ElecPanelData, 0x8);
  * whose use is not yet known keep placeholder names. */
 class ElecPanel : public Gadget {
   public:
-    ElecPanel(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    ElecPanel(Task *parent, SetAdapter *owner);
     virtual ~ElecPanel();
     virtual void UpdateBody(float dt);
-    virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Reads the position, the rotation, the parameters and the tag from the owner, copies the
      * type and sets m_moveState to 1 (name inferred). */
-    void ReadOwner(UnkGadgetOwner_800C9CD0 *owner);
+    void ReadOwner(SetAdapter *owner);
     /* When there is a model, places it at the character info's position and rotation (name
      * inferred). */
     void UpdateModelMatrix();

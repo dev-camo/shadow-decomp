@@ -76,7 +76,7 @@ namespace Cage {
 
 const char *Cage::s_name = "Cage";
 
-Cage::Cage(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(parent, owner) {
+Cage::Cage(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
     m_charInfo = fn_8015CB88(0x3A, 4, "Cage");
     CopyFromOwner(m_owner);
@@ -158,7 +158,7 @@ void Cage::UpdateBody(float dt) {
     UpdateModelMatrix();
 }
 
-void Cage::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void Cage::ResetFromOwner(SetAdapter *owner) {
     CopyFromOwner(owner);
     UpdateModelMatrix();
 
@@ -192,7 +192,7 @@ void Cage::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
     }
 }
 
-void Cage::CopyFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void Cage::CopyFromOwner(SetAdapter *owner) {
     fn_800C9F14(owner, &m_charInfo->m_position);
     fn_800C9ED4(owner, &m_charInfo->m_rotation);
     fn_800C9DBC(owner, &m_params, sizeof(m_params));
@@ -256,7 +256,7 @@ extern "C" void fn_800F2228(void) {
 /* The descriptor's hookB; empty. */
 extern "C" void fn_800F2224(void) {}
 
-void Cage::Cage::Create(UnkGadgetOwner_800C9CD0 *owner) {
+void Cage::Cage::Create(SetAdapter *owner) {
     Task *parent = TaskManager::Instance()->GetTaskRoot(11);
 
     new Cage(parent, owner);

@@ -11,17 +11,17 @@
  * and method names are inferred. */
 class ElecCircuitColli : public Gadget {
   public:
-    ElecCircuitColli(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    ElecCircuitColli(Task *parent, SetAdapter *owner);
     virtual ~ElecCircuitColli();
     virtual void UpdateBody(float dt);
     virtual void fn_800CBC1C(float);
-    virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Creates the gadget under task root 11 (name inferred). */
-    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+    static void Create(SetAdapter *owner);
 
     /* Copies the owner's position and rotation into the gadget (name inferred). */
-    void CopyFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    void CopyFromOwner(SetAdapter *owner);
     /* Calls fn_8015BE64 on the handle target when there is one (purpose unknown). */
     void fn_8033BC78();
     /* The handle target's callback while its probe has hits: passes each character in the hits

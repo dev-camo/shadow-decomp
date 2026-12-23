@@ -32,22 +32,22 @@ CHECK_SIZEOF(ElecCristalWallParams, 0xC);
  * inferred. */
 class ElecCristalWall : public Gadget {
   public:
-    ElecCristalWall(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    ElecCristalWall(Task *parent, SetAdapter *owner);
     virtual ~ElecCristalWall();
     virtual void UpdateBody(float dt);
     /* Puts m_position back at the owner's position and clears m_rotation, draws the appear
      * direction (30 units long) from the character info's position as a debug line and calls the
      * model's fn_8016108C (behaviour inferred). */
     virtual void fn_800CBC1C(float);
-    virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Creates the wall under task root 11. */
-    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+    static void Create(SetAdapter *owner);
 
     /* Copies the owner's position, rotation, parameters and com id into the wall; the rotation
      * of a vertical wall is turned a quarter turn about the x axis. The test reads the type
      * before the parameters are copied. */
-    void CopyFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    void CopyFromOwner(SetAdapter *owner);
     /* Places the model at m_position, turned by m_rotation in the axis order m_rotationOrder
      * and then by the character info's rotation in the axis order 2. */
     void UpdateModelMatrix();

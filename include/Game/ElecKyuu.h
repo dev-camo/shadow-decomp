@@ -14,16 +14,16 @@ struct RpClump;
  * are inferred. */
 class ElecKyuu : public Gadget {
   public:
-    ElecKyuu(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    ElecKyuu(Task *parent, SetAdapter *owner);
     virtual ~ElecKyuu();
     virtual void UpdateBody(float dt);
-    virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Creates the gadget under task root 11 (name inferred). */
-    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+    static void Create(SetAdapter *owner);
 
     /* Copies the owner's position and rotation into the gadget (name inferred). */
-    void CopyFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    void CopyFromOwner(SetAdapter *owner);
     /* Turns the character info about its y axis by a third of a turn per unit of dt (name
      * inferred). */
     void Rotate(float dt);

@@ -28,7 +28,7 @@ using SonicteamUSA::System::CharaColli::CharaColliAttack;
 
 namespace Fruit {
 
-FruitTask::FruitTask(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(parent, owner) {
+FruitTask::FruitTask(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_charInfo = fn_8015CB88(0x75, 4, "Fruit");
     m_model = fn_8015F9D8(RESOURCE_COMMON_GADGET, 0xD3);
     m_model->CreateModel(0, 0);
@@ -102,7 +102,7 @@ void FruitTask::UpdateBody(float dt) {
     }
 }
 
-void FruitTask::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void FruitTask::ResetFromOwner(SetAdapter *owner) {
     ReadOwner(owner);
     UpdateModelMatrix(&m_charInfo->m_position, &m_charInfo->m_rotation);
 
@@ -111,7 +111,7 @@ void FruitTask::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
     }
 }
 
-void FruitTask::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void FruitTask::ReadOwner(SetAdapter *owner) {
     if (m_charInfo.get() != 0) {
         fn_800C9F14(owner, &m_charInfo->m_position);
         fn_800C9ED4(owner, &m_charInfo->m_rotation);
@@ -211,7 +211,7 @@ extern "C" void fn_80105368(void) {
 
 extern "C" void fn_80105364(void) {}
 
-void Fruit::FruitTask::Create(UnkGadgetOwner_800C9CD0 *owner) {
+void Fruit::FruitTask::Create(SetAdapter *owner) {
     Task *parent = TaskManager::Instance()->GetTaskRoot(11);
 
     new FruitTask(parent, owner);

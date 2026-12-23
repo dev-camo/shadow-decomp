@@ -49,7 +49,7 @@ class ArkLaser : public Gadget {
      * (fn_80054DD0(4, 1.0f, 0x100, fn_8026DBB8, fn_8026DBB4)), clears its byte at 0x54, calls the
      * probe's UnkSlot2(-1) and sets state 1. The locked attack pointer is used without a null
      * test. */
-    ArkLaser(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    ArkLaser(Task *parent, SetAdapter *owner);
     /* When m_effect has not expired: clears ELEMENT_ACTIVE of the effect if it locks, and resets
      * m_effect. Then stops m_sound. */
     virtual ~ArkLaser();
@@ -57,12 +57,12 @@ class ArkLaser : public Gadget {
     /* Reads the owner again (CopyFromOwner), sets state 6, places the model (UpdateModelMatrix),
      * calls the probe's SetSize(s_radius, -2, 0.0f, half the length), the model's fn_80162EF4 and
      * the probe's UnkSlot26. */
-    virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void ResetFromOwner(SetAdapter *owner);
 
     /* The descriptor's create function (name inferred): allocates an ArkLaser and, when the
      * allocation succeeds, constructs it with the task that TaskManager::GetTaskRoot
      * returns for index 11 as its parent. */
-    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+    static void Create(SetAdapter *owner);
 
     /* The first callback of the probe's attack object (placeholder name). It builds the beam's
      * axis: the segment from the character info's position plus h to that position minus h, where h
@@ -101,7 +101,7 @@ class ArkLaser : public Gadget {
     /* Copies the owner's position and rotation to the character info (fn_800C9F14, fn_800C9ED4)
      * and its parameter block to m_params (fn_800C9DBC with size 0xC, which copies only when the
      * owner's block has that size) (name inferred). */
-    void CopyFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    void CopyFromOwner(SetAdapter *owner);
 
     /* The class name the constructor stores in m_name (name inferred). */
     static const char *s_name;

@@ -19,16 +19,16 @@ namespace BDTrue {
 
 class BDTrue : public Gadget {
   public:
-    BDTrue(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    BDTrue(Task *parent, SetAdapter *owner);
     virtual ~BDTrue();
     virtual void UpdateBody(float dt);
-    virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Creates the gadget under task root 11 (name inferred). */
-    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+    static void Create(SetAdapter *owner);
 
     /* Copies the owner's position and rotation into the gadget (name inferred). */
-    void CopyFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    void CopyFromOwner(SetAdapter *owner);
     /* Places the model at the character info's translation, turned by the y angle of the camera's
      * view (name inferred). */
     void UpdateModelMatrix();
@@ -45,7 +45,7 @@ CHECK_SIZEOF(BDTrue, 0x50);
 
 const char *BDTrue::s_name = "BDTrue";
 
-BDTrue::BDTrue(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(parent, owner) {
+BDTrue::BDTrue(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
     m_charInfo = fn_8015CD90(0x8C, 4);
     CopyFromOwner(owner);
@@ -91,7 +91,7 @@ void BDTrue::UpdateBody(float dt) {
     UpdateModelMatrix();
 }
 
-void BDTrue::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void BDTrue::ResetFromOwner(SetAdapter *owner) {
     CopyFromOwner(owner);
     UpdateModelMatrix();
     if (m_model.get() != 0) {
@@ -99,7 +99,7 @@ void BDTrue::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
     }
 }
 
-void BDTrue::CopyFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void BDTrue::CopyFromOwner(SetAdapter *owner) {
     fn_800C9F14(owner, &m_charInfo->m_position);
     fn_800C9ED4(owner, &m_charInfo->m_rotation);
     m_state = 0;
@@ -125,7 +125,7 @@ extern "C" void fn_80303CD0(void) {
 
 extern "C" void fn_80303CCC(void) {}
 
-void BDTrue::BDTrue::Create(UnkGadgetOwner_800C9CD0 *owner) {
+void BDTrue::BDTrue::Create(SetAdapter *owner) {
     Task *parent = TaskManager::Instance()->GetTaskRoot(11);
 
     new BDTrue(parent, owner);

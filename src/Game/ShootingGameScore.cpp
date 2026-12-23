@@ -27,7 +27,7 @@ static const char *s_modelFile = "SHOOTINGGAMESCORE.BIN";
 
 namespace ShootingGame {
 
-Score::Score(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(parent, owner), m_id(-1) {
+Score::Score(Task *parent, SetAdapter *owner) : Gadget(parent, owner), m_id(-1) {
     m_name = s_name;
     m_charInfo = fn_8015CB88(0x49, 4, "Score");
     CopyFromOwner(owner);
@@ -194,14 +194,14 @@ void Score::UpdateBody(float dt) {
     UpdateModelMatrix();
 }
 
-void Score::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void Score::ResetFromOwner(SetAdapter *owner) {
     CopyFromOwner(owner);
     UpdateModelMatrix();
     m_model->fn_80162EF4();
     m_model->fn_8016108C();
 }
 
-void Score::CopyFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void Score::CopyFromOwner(SetAdapter *owner) {
     fn_800C9F14(owner, &m_charInfo->m_position);
     fn_800C9ED4(owner, &m_charInfo->m_rotation);
     fn_800C9DBC(owner, &m_id, sizeof(m_id));
@@ -324,7 +324,7 @@ extern "C" void fn_8013D91C(void) {
 
 extern "C" void fn_8013D918(void) {}
 
-void ShootingGame::Score::Create(UnkGadgetOwner_800C9CD0 *owner) {
+void ShootingGame::Score::Create(SetAdapter *owner) {
     Task *parent = TaskManager::Instance()->GetTaskRoot(11);
 
     new Score(parent, owner);

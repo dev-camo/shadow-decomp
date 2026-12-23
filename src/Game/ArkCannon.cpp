@@ -42,7 +42,7 @@ const char *ArkCannon::s_name = "ArkCannon";
 /* The distance of the objects from the cannon (name inferred). */
 static const float s_objectDistance = MetersToUnits(0.75f);
 
-ArkCannon::ArkCannon(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
+ArkCannon::ArkCannon(Task *parent, SetAdapter *owner)
     : Gadget(parent, owner), m_state(0), m_attackFlags(0) {
     m_name = s_name;
     m_charInfo = fn_8015CD90(0x64, 4);
@@ -65,7 +65,7 @@ extern "C" void fn_80227DB8(void) {
 
 extern "C" void fn_80227DB4(void) {}
 
-void ArkCannon::Create(UnkGadgetOwner_800C9CD0 *owner) {
+void ArkCannon::Create(SetAdapter *owner) {
     new ArkCannon(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 
@@ -162,7 +162,7 @@ void ArkCannon::UpdateBody(float dt) {
     m_model->fn_80162FB0(dt);
 }
 
-void ArkCannon::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void ArkCannon::ResetFromOwner(SetAdapter *owner) {
     ArkCannonParams previous = m_params;
 
     InitFromOwner(owner);
@@ -179,7 +179,7 @@ void ArkCannon::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
     fn_802E0E84(&m_charInfo->m_position, lbl_805F06D8, m_params.range);
 }
 
-void ArkCannon::InitFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void ArkCannon::InitFromOwner(SetAdapter *owner) {
     fn_800C9F14(owner, &m_charInfo->m_position);
     fn_800C9ED4(owner, &m_charInfo->m_rotation);
     fn_800C9DBC(owner, &m_params, sizeof(m_params));

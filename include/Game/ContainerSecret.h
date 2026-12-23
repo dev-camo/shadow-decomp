@@ -15,7 +15,7 @@
 #include "layout_check.h"
 
 class Target;
-class UnkGadgetOwner_800C9CD0;
+class SetAdapter;
 
 namespace Container {
 
@@ -101,7 +101,7 @@ class ContainerSecret : public GadgetPickup::PickupBase {
      * OnAttack as its second callback. Last it enters STATE_START and calls SetTransform with
      * m_charInfo's position and rotation. It does not use owner, and it does not test the model or
      * m_charInfo for null. */
-    virtual void Initialize(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void Initialize(SetAdapter *owner);
     /* As ContainerNormal::Update, except STATE_BROKEN: it calls the model's fn_80161880 (without
      * testing the model pointer) and SpawnDebris, passes SELECT_SECRET, m_weapon and m_charInfo's
      * position and rotation to fn_8033E828 and the breaker, when its weak pointer locks, to
@@ -112,14 +112,14 @@ class ContainerSecret : public GadgetPickup::PickupBase {
      * (fn_800C9DBC: only when the owner's parameter block is 4 bytes) and raises the position by
      * 10. Then calls SetTransform with m_charInfo's position and rotation, without testing
      * m_charInfo, and enters STATE_START. */
-    virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void ResetFromOwner(SetAdapter *owner);
     /* True when bit 0 of flags and FLAG_PICKED are set, or bit 1 of flags and FLAG_DONE. */
     virtual bool TestFlags(const UnkBitFlags_80014E04 &flags);
 
     /* The descriptor's factory: builds a ContainerSecret in a shared pointer, calls its Initialize
      * and ResetFromOwner with owner and creates a GadgetPickup::SetPickupBaseTask for it under
      * task root 11 (only when the allocation succeeds; the result is not kept). */
-    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+    static void Create(SetAdapter *owner);
 
     /* As ContainerNormal::UpdateMotion. */
     void UpdateMotion(float dt);

@@ -53,7 +53,7 @@ CHECK_SIZEOF(SetHintCollisionParams, 0x28);
  * Target. */
 class SetHintCollision : public Gadget {
   public:
-    SetHintCollision(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    SetHintCollision(Task *parent, SetAdapter *owner);
     /* Releases the Target from the target manager (fn_801E7108) before the members go. */
     virtual ~SetHintCollision();
     virtual void UpdateBody(float dt);
@@ -63,10 +63,10 @@ class SetHintCollision : public Gadget {
      * info's position; then creates the probe again when "form" changed and the Target when
      * "flag" changed (a Target created here is not moved again on this path); then passes "X",
      * -2, "Y" and "Z" to the probe's SetSize when there is a handle target. */
-    virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Creates the gadget under task root 11. */
-    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+    static void Create(SetAdapter *owner);
 
     /* The handle target's callback, a one-shot message request: unless bit 1 of m_hintFlags is
      * set, when fn_8015B1C4 (bit 0 of m_hintFlags set) or fn_8015AC84 (bit 0 clear) reports true
@@ -88,7 +88,7 @@ class SetHintCollision : public Gadget {
     /* Copies the owner's position and rotation into the character info, when there is one, its
      * byte 0x22 into m_comId and the parameters when the owner's parameter block has their size
      * (fn_800C9DBC); then sets the state 0 and clears m_hintFlags, which re-arms OnCollision. */
-    void CopyFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    void CopyFromOwner(SetAdapter *owner);
     /* Creates the probe of the parameter "form" (flags 0x40100, 10 after them), stores 0 at 0x50
      * of the character info when there is one, wraps the probe in a new handle target, binds
      * OnCollision to it and passes "X", -2, "Y" and "Z" to the probe's SetSize. Requires "form"

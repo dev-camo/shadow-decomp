@@ -13,16 +13,16 @@
  * inferred. */
 class DamageBlock : public Gadget {
   public:
-    DamageBlock(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    DamageBlock(Task *parent, SetAdapter *owner);
     virtual ~DamageBlock();
     virtual void UpdateBody(float dt);
-    virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Creates the gadget under task root 11 (name inferred). */
-    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+    static void Create(SetAdapter *owner);
 
     /* Reads the position, rotation and the parameter "kind" from the owner (name inferred). */
-    void ReadOwner(UnkGadgetOwner_800C9CD0 *owner);
+    void ReadOwner(SetAdapter *owner);
     /* Places the model at the character info, turned about the y axis by the character info's
      * rotation (name inferred). */
     void UpdateModelMatrix();

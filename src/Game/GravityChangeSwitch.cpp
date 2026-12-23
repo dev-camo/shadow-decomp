@@ -29,7 +29,7 @@ const char *GravityChangeSwitch::s_name = "GravityChangeSwitch";
  * temporary as the original's start-up function does. */
 static Vector3 s_effectDirection = Vector3(0.0f, 0.0f, -1.0f);
 
-GravityChangeSwitch::GravityChangeSwitch(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
+GravityChangeSwitch::GravityChangeSwitch(Task *parent, SetAdapter *owner)
     : Gadget(parent, owner), m_hitFlags(0) {
     m_name = s_name;
     m_effect.reset();
@@ -68,7 +68,7 @@ extern "C" void fn_80246DD4(void) {
     fn_80293AE4();
 }
 
-void GravityChangeSwitch::Create(UnkGadgetOwner_800C9CD0 *owner) {
+void GravityChangeSwitch::Create(SetAdapter *owner) {
     new GravityChangeSwitch(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 
@@ -95,7 +95,7 @@ void GravityChangeSwitch::UpdateBody(float dt) {
     }
 }
 
-void GravityChangeSwitch::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void GravityChangeSwitch::ResetFromOwner(SetAdapter *owner) {
     CopyFromOwner(owner);
     UpdateModelMatrix();
     m_model->fn_80162EF4();
@@ -113,7 +113,7 @@ void GravityChangeSwitch::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
     fn_802E0AA0(segment, UnkDebugColor_802E0E84(0xC0, 0xFF, 0xFF, 0), 1.0f);
 }
 
-void GravityChangeSwitch::CopyFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void GravityChangeSwitch::CopyFromOwner(SetAdapter *owner) {
     fn_800C9F14(owner, &m_charInfo->m_position);
     fn_800C9ED4(owner, &m_charInfo->m_rotation);
     fn_800C9DBC(owner, &m_params, sizeof(m_params));

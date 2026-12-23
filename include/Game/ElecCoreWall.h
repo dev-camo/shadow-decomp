@@ -15,16 +15,16 @@ struct RpClump;
  * the names of the non-virtual methods are inferred from the code. */
 class ElecCoreWall : public Gadget {
   public:
-    ElecCoreWall(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    ElecCoreWall(Task *parent, SetAdapter *owner);
     virtual ~ElecCoreWall();
     virtual void UpdateBody(float dt);
-    virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Creates the gadget under task root 11 (name inferred). */
-    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+    static void Create(SetAdapter *owner);
 
     /* Copies the owner's position and rotation into the gadget (name inferred). */
-    void CopyFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    void CopyFromOwner(SetAdapter *owner);
     /* The draw layer's callback: when the sphere of radius 1000 around the gadget is in view, draws
      * copies of the clumps turned about the y axis in steps of a 32nd of a turn: the 11 and 21
      * clumps with every delta morph target weight set to the timer while it is below 0.76666665,

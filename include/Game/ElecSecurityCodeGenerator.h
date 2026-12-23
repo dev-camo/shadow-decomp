@@ -28,20 +28,20 @@ CHECK_SIZEOF(ElecSecurityCodeGeneratorParams, 0x8);
  * inferred)" are not original. */
 class ElecSecurityCodeGenerator : public Gadget {
   public:
-    ElecSecurityCodeGenerator(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    ElecSecurityCodeGenerator(Task *parent, SetAdapter *owner);
     virtual ~ElecSecurityCodeGenerator();
     virtual void UpdateBody(float dt);
     /* Creates the model if there is none yet, places it and draws a debug sphere of the search
      * range (behaviour inferred). */
     virtual void fn_800CBC1C(float);
-    virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Creates the generator under task root 11 (name inferred). */
-    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+    static void Create(SetAdapter *owner);
 
     /* Copies the owner's position, rotation, parameters and com id into the generator (name
      * inferred). */
-    void CopyFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    void CopyFromOwner(SetAdapter *owner);
     /* Places the model at the character info's position (name inferred). */
     void UpdateModelMatrix();
     /* True when the nearest character info is within the range (name inferred). */

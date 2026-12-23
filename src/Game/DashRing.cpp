@@ -99,7 +99,7 @@ namespace DashRing {
 
 const char *DashRing::s_name = "DashRing";
 
-DashRing::DashRing(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(parent, owner) {
+DashRing::DashRing(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
     /* The parameters are read here, before the character info and the model exist, and again by
      * ReadOwner below together with the position and rotation (the reason is not known). */
@@ -131,7 +131,7 @@ void DashRing::UpdateBody(float dt) {
     }
 }
 
-void DashRing::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void DashRing::ResetFromOwner(SetAdapter *owner) {
     ReadOwner(owner);
     UpdateModelMatrix();
 
@@ -157,7 +157,7 @@ void DashRing::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
     }
 }
 
-void DashRing::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void DashRing::ReadOwner(SetAdapter *owner) {
     fn_800C9F14(owner, &m_charInfo->m_position);
     fn_800C9ED4(owner, &m_charInfo->m_rotation);
     fn_800C9DBC(owner, &m_params, sizeof(m_params));
@@ -193,7 +193,7 @@ extern "C" void fn_801001F4(void) {
 
 extern "C" void fn_801001F0(void) {}
 
-void DashRing::DashRing::Create(UnkGadgetOwner_800C9CD0 *owner) {
+void DashRing::DashRing::Create(SetAdapter *owner) {
     Task *parent = TaskManager::Instance()->GetTaskRoot(11);
 
     new DashRing(parent, owner);

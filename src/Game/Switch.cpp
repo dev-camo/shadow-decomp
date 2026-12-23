@@ -29,7 +29,7 @@ namespace Switch {
 
 const char *Switch::s_name = "Switch";
 
-Switch::Switch(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(parent, owner), m_type(0) {
+Switch::Switch(Task *parent, SetAdapter *owner) : Gadget(parent, owner), m_type(0) {
     m_name = s_name;
     m_charInfo = fn_8015CD90(9, 4);
 
@@ -71,7 +71,7 @@ void Switch::UpdateBody(float dt) {
     m_flags.Reset(0);
 }
 
-void Switch::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void Switch::ResetFromOwner(SetAdapter *owner) {
     ReadOwner(owner);
     UpdateModelMatrix();
 
@@ -80,7 +80,7 @@ void Switch::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
     }
 }
 
-void Switch::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void Switch::ReadOwner(SetAdapter *owner) {
     fn_800C9F14(owner, &m_charInfo->m_position);
     fn_800C9ED4(owner, &m_charInfo->m_rotation);
     fn_800C9E60(owner, &m_comId);
@@ -235,7 +235,7 @@ extern "C" void fn_8012315C(void) {
 
 extern "C" void fn_80123158(void) {}
 
-void Switch::Switch::Create(UnkGadgetOwner_800C9CD0 *owner) {
+void Switch::Switch::Create(SetAdapter *owner) {
     Task *parent = TaskManager::Instance()->GetTaskRoot(11);
 
     new Switch(parent, owner);

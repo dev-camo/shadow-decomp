@@ -20,7 +20,7 @@
 #include "Game/GadgetTypeInfo.h"
 #include "Game/MetersToUnits.h"
 #include "Game/UnkActor_800740E4.h"
-#include "Game/UnkGadgetOwner_800C9CD0.h"
+#include "Game/SetAdapter.h"
 #include "Game/GadgetCharCollision.h"
 #include "Game/UnkManager_80009548.h"
 #include "Game/UnkManager_800CB69C.h"
@@ -63,11 +63,11 @@ extern "C" void fn_800D345C(void) {
 
 extern "C" void fn_800D3458(void) {}
 
-void PowerDeviceCage::Create(UnkGadgetOwner_800C9CD0 *owner) {
+void PowerDeviceCage::Create(SetAdapter *owner) {
     new PowerDeviceCage(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 
-PowerDeviceCage::PowerDeviceCage(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
+PowerDeviceCage::PowerDeviceCage(Task *parent, SetAdapter *owner)
     : Gadget(parent, owner), m_state(0), m_flags(0) {
     m_name = s_name;
     m_charInfo = fn_8015CD90(0x2B, 4);
@@ -153,7 +153,7 @@ void PowerDeviceCage::UpdateBody(float dt) {
     }
 }
 
-void PowerDeviceCage::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void PowerDeviceCage::ResetFromOwner(SetAdapter *owner) {
     PowerDeviceCageParams previous = m_params;
 
     ReadOwner(owner);
@@ -224,7 +224,7 @@ void PowerDeviceCage::EnterState(int state) {
     }
 }
 
-void PowerDeviceCage::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void PowerDeviceCage::ReadOwner(SetAdapter *owner) {
     fn_800C9F14(owner, &m_charInfo->m_position);
     fn_800C9ED4(owner, &m_charInfo->m_rotation);
     fn_800C9DBC(owner, &m_params, sizeof(m_params));

@@ -10,7 +10,7 @@
 
 class ElecPanel;
 class ElecPanelManagerTask;
-class UnkGadgetOwner_800C9CD0;
+class SetAdapter;
 
 /* The data that the ELEC_PANEL gadgets share (placeholder name; the class has no RTTI record): the
  * gadget owners by com id, the existing panels by owner, and the com ids that the next update
@@ -33,9 +33,9 @@ class UnkObject_8025BEEC {
     /* Removes panel from field_0x10 (behaviour from the body). */
     void fn_8025BD5C(ElecPanel *panel);
     /* Registers owner in field_0x0 under its com id (stand-in, see the definition). */
-    void UnkDeadStripped_8025BD3C(UnkGadgetOwner_800C9CD0 *owner);
+    void UnkDeadStripped_8025BD3C(SetAdapter *owner);
     /* Removes owner from field_0x0 (behaviour from the body). */
-    void fn_8025BB94(UnkGadgetOwner_800C9CD0 *owner);
+    void fn_8025BB94(SetAdapter *owner);
     /* Adds group to field_0x20, the groups that the next update checks (behaviour from the
      * body). */
     void fn_8025BAA8(u8 group);
@@ -43,8 +43,8 @@ class UnkObject_8025BEEC {
     /* Empties the three containers (name inferred). */
     void Clear();
 
-    /* 0x00 */ std::multimap<u8, UnkGadgetOwner_800C9CD0 *> field_0x0;
-    /* 0x10 */ std::map<UnkGadgetOwner_800C9CD0 *, ElecPanel *> field_0x10;
+    /* 0x00 */ std::multimap<u8, SetAdapter *> field_0x0;
+    /* 0x10 */ std::map<SetAdapter *, ElecPanel *> field_0x10;
     /* 0x20 */ std::set<int> field_0x20;
     /* 0x2C */ ElecPanelManagerTask *field_0x2C;
 };

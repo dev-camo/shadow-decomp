@@ -14,7 +14,7 @@
 class EnemyShield;
 class EnemyWeapon;
 class Task;
-class UnkGadgetOwner_800C9CD0;
+class SetAdapter;
 
 /* EggPawnBase's placement parameters (placeholder type name): the common enemy entries, then the
  * EGG_PAWN table's MoveSpeedRatio to Pos2_MoveSpeedRatio entries, named after the table. The
@@ -88,8 +88,8 @@ class EggPawnBase : public EnemyWalker {
     virtual int fn_8017C70C() const;
     virtual int fn_80191A58();
     virtual void fn_801A84DC();
-    virtual void fn_8019B360(UnkGadgetOwner_800C9CD0 *owner);
-    virtual void fn_8019B35C(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void fn_8019B360(SetAdapter *owner);
+    virtual void fn_8019B35C(SetAdapter *owner);
     virtual void fn_801A7FA0();
     virtual void fn_801A8020(SonicteamUSA::System::CharaColli::AttackCallbackParam *param);
     virtual int fn_8017E14C() const;
@@ -131,10 +131,10 @@ CHECK_SIZEOF(EggPawnBase, 0x2F8);
 /* Original RTTI name: the EGG_PAWN gadget. */
 class EggPawn : public EnemyTemplate<EggPawnBase, EggPawnAI> {
   public:
-    EggPawn(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    EggPawn(Task *parent, SetAdapter *owner);
     virtual ~EggPawn();
     /* Allocates the enemy under task root 14 (name inferred). */
-    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+    static void Create(SetAdapter *owner);
     static const char *s_name;
 };
 CHECK_SIZEOF(EggPawn, 0x3B0);

@@ -16,16 +16,16 @@ CHECK_SIZEOF(DebugMissionClearCollisionParams, 0x4);
  * "DebugDebugMissionClearCollision"). Method names marked "(name inferred)" are not original. */
 class DebugMissionClearCollision : public Gadget {
   public:
-    DebugMissionClearCollision(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    DebugMissionClearCollision(Task *parent, SetAdapter *owner);
     virtual ~DebugMissionClearCollision();
     virtual void UpdateBody(float dt);
-    virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Creates the gadget under task root 11 (name inferred). */
-    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+    static void Create(SetAdapter *owner);
 
     /* Copies the owner's position, rotation and parameter into the gadget (name inferred). */
-    void CopyFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    void CopyFromOwner(SetAdapter *owner);
     /* Queues a debug sphere of the trigger radius and the four debug lines of an M, placed at the
      * gadget and turned about its y axis, in the colours of the type (name inferred). */
     void DrawDebugMarker();

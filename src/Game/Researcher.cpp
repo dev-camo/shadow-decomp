@@ -41,8 +41,7 @@ static boost::shared_ptr<GadgetCharInfo> CreateCharInfo(int arg0, int arg1) {
     return info;
 }
 
-Researcher::Researcher(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
-    : Gadget(parent, owner), m_state(0) {
+Researcher::Researcher(Task *parent, SetAdapter *owner) : Gadget(parent, owner), m_state(0) {
     m_name = s_name;
     m_charInfo = CreateCharInfo(0x5C, 4);
     fn_8015CF7C(m_charInfo.get());
@@ -72,7 +71,7 @@ extern "C" void fn_80318DB4(void) {
 
 extern "C" void fn_80318DB0(void) {}
 
-void Researcher::Create(UnkGadgetOwner_800C9CD0 *owner) {
+void Researcher::Create(SetAdapter *owner) {
     new Researcher(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 
@@ -116,7 +115,7 @@ void Researcher::UpdateBody(float dt) {
     }
 }
 
-void Researcher::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void Researcher::ResetFromOwner(SetAdapter *owner) {
     ResearcherParams previous = m_params;
 
     ReadOwner(owner);
@@ -135,7 +134,7 @@ void Researcher::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
     m_model->fn_8016108C();
 }
 
-void Researcher::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void Researcher::ReadOwner(SetAdapter *owner) {
     fn_800C9F14(owner, &m_charInfo->m_position);
     fn_800C9ED4(owner, &m_charInfo->m_rotation);
     fn_800C9DBC(owner, &m_params, sizeof(m_params));

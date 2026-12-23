@@ -12,16 +12,16 @@
 
 class ElecSmallPillar : public Gadget {
   public:
-    ElecSmallPillar(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    ElecSmallPillar(Task *parent, SetAdapter *owner);
     virtual ~ElecSmallPillar();
     virtual void UpdateBody(float dt);
-    virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Creates the pillar under task root 11 (name inferred). */
-    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+    static void Create(SetAdapter *owner);
 
     /* Copies the owner's position and rotation into the gadget (name inferred). */
-    void CopyFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    void CopyFromOwner(SetAdapter *owner);
     /* Places the model at the character info's translation and rotation (name inferred). */
     void UpdateModelMatrix();
 
@@ -35,8 +35,7 @@ CHECK_SIZEOF(ElecSmallPillar, 0x40);
 
 const char *ElecSmallPillar::s_name = "ElecSmallPillar";
 
-ElecSmallPillar::ElecSmallPillar(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
-    : Gadget(parent, owner) {
+ElecSmallPillar::ElecSmallPillar(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
     m_charInfo = fn_8015CB88(0x58, 4, "ElecSmallPillar");
     m_model = new GadgetModelInfo(RESOURCE_STAGE_GADGET, "SMALLPILLAR.BIN");
@@ -60,7 +59,7 @@ void ElecSmallPillar::UpdateBody(float dt) {
     UpdateModelMatrix();
 }
 
-void ElecSmallPillar::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void ElecSmallPillar::ResetFromOwner(SetAdapter *owner) {
     CopyFromOwner(owner);
     UpdateModelMatrix();
     if (m_model != 0) {
@@ -69,7 +68,7 @@ void ElecSmallPillar::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
     }
 }
 
-void ElecSmallPillar::CopyFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void ElecSmallPillar::CopyFromOwner(SetAdapter *owner) {
     fn_800C9F14(owner, &m_charInfo->m_position);
     fn_800C9ED4(owner, &m_charInfo->m_rotation);
 }
@@ -93,7 +92,7 @@ extern "C" void fn_80230FF0(void) {
 
 extern "C" void fn_80230FEC(void) {}
 
-void ElecSmallPillar::Create(UnkGadgetOwner_800C9CD0 *owner) {
+void ElecSmallPillar::Create(SetAdapter *owner) {
     new ElecSmallPillar(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 

@@ -21,16 +21,16 @@ CHECK_SIZEOF(MissionClearCollisionParams, 0x8);
  * names marked "(name inferred)" are not original. */
 class MissionClearCollision : public Gadget {
   public:
-    MissionClearCollision(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    MissionClearCollision(Task *parent, SetAdapter *owner);
     virtual ~MissionClearCollision();
     virtual void UpdateBody(float dt);
-    virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Creates the gadget under task root 11 (name inferred). */
-    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+    static void Create(SetAdapter *owner);
 
     /* Copies the owner's position, rotation and parameters into the gadget (name inferred). */
-    void CopyFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    void CopyFromOwner(SetAdapter *owner);
     /* Queues a debug sphere of the radius in the colour of the type (name inferred). */
     void DrawDebugRange();
 

@@ -22,17 +22,17 @@ namespace GoalRing {
  * lbl_8057D6A0 to 1 (behaviour inferred). Method and member names are inferred. */
 class GoalRing : public Gadget {
   public:
-    GoalRing(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    GoalRing(Task *parent, SetAdapter *owner);
     virtual ~GoalRing();
     virtual void UpdateBody(float dt);
-    virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Creates the gadget under task root 11 (name inferred). */
-    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+    static void Create(SetAdapter *owner);
 
     /* Copies the owner's position, rotation and parameter "color" into the gadget (name
      * inferred). */
-    void CopyFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    void CopyFromOwner(SetAdapter *owner);
     /* Places the model at the character info's position and passes that position to both
      * effects and, while the sound handle is set, to the sound (name inferred). */
     void UpdatePositions();

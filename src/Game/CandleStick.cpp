@@ -17,7 +17,7 @@
 #include "Game/UnkBitFlags_80014E04.h"
 #include "Game/EffectElement.h"
 #include "Game/UnkEffectParams_8015F0B8.h"
-#include "Game/UnkGadgetOwner_800C9CD0.h"
+#include "Game/SetAdapter.h"
 #include "Game/UnkResource_80012700.h"
 #include "Game/UnkSoundHandle_801D3DC8.h"
 #include "Game/UnkSoundManager_80053164.h"
@@ -75,17 +75,17 @@ CHECK_SIZEOF(CandleStickParams, 0x4);
 
 class CandleStick : public Gadget {
   public:
-    CandleStick(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    CandleStick(Task *parent, SetAdapter *owner);
     virtual ~CandleStick();
     virtual void UpdateBody(float dt);
-    virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Creates the gadget under task root 11 (name inferred). */
-    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+    static void Create(SetAdapter *owner);
 
     /* Reads the parameter, the com id, the position and the rotation from the owner (name
      * inferred). */
-    void ReadOwner(UnkGadgetOwner_800C9CD0 *owner);
+    void ReadOwner(SetAdapter *owner);
     /* Puts the model and the effect where the character info is (name inferred). */
     void UpdateModelMatrix();
     /* Shows the model and the effect that the remembered state calls for, hooks the character
@@ -115,7 +115,7 @@ CHECK_SIZEOF(CandleStick, 0x78);
 
 const char *CandleStick::s_name = "CandleStick";
 
-CandleStick::CandleStick(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(parent, owner) {
+CandleStick::CandleStick(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
     m_flags.Clear();
 
@@ -157,7 +157,7 @@ extern "C" void fn_8012D654(void) {
     GadgetMultiTrigerManagerSingleton::Instance()->fn_80165EFC();
 }
 
-void CandleStick::Create(UnkGadgetOwner_800C9CD0 *owner) {
+void CandleStick::Create(SetAdapter *owner) {
     new CandleStick(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 
@@ -200,7 +200,7 @@ void CandleStick::UpdateBody(float dt) {
     m_model->fn_80162FB0(dt);
 }
 
-void CandleStick::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void CandleStick::ResetFromOwner(SetAdapter *owner) {
     CandleStickParams previous = m_params;
     u8 previousComId = m_comId;
 
@@ -230,7 +230,7 @@ void CandleStick::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
     m_model->fn_8016108C();
 }
 
-void CandleStick::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void CandleStick::ReadOwner(SetAdapter *owner) {
     fn_800C9DBC(owner, &m_params, sizeof(m_params));
     fn_800C9E60(owner, &m_comId);
     fn_800C9F14(owner, &m_charInfo->m_position);

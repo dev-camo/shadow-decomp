@@ -28,17 +28,17 @@ CHECK_SIZEOF(ArkCannonParams, 0x8);
  * inferred. */
 class ArkCannon : public Gadget {
   public:
-    ArkCannon(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    ArkCannon(Task *parent, SetAdapter *owner);
     virtual ~ArkCannon();
     virtual void UpdateBody(float dt);
-    virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Creates the gadget under task root 11 (name inferred). */
-    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+    static void Create(SetAdapter *owner);
 
     /* Copies the owner's position, rotation and parameters, turns the range into game units and
      * resets the health, the timers and the shot count (name inferred). */
-    void InitFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    void InitFromOwner(SetAdapter *owner);
     /* Selects the model of the type and registers OnAttack with its attack object (name
      * inferred). */
     void SetupModel();

@@ -24,18 +24,18 @@ using Sonicteam::System::Geometry::Line;
 
 class GravitySignBoard : public Gadget {
   public:
-    GravitySignBoard(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    GravitySignBoard(Task *parent, SetAdapter *owner);
     virtual ~GravitySignBoard();
     virtual void UpdateBody(float dt);
-    virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
+    virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Creates the gadget under task root 11 (name inferred). */
-    static void Create(UnkGadgetOwner_800C9CD0 *owner);
+    static void Create(SetAdapter *owner);
 
     /* Copies the owner's position and rotation into the character info, stops any turn in
      * progress (m_state = 0), notes the current gravity direction and sets the turn to it (name
      * inferred). */
-    void ReadOwner(UnkGadgetOwner_800C9CD0 *owner);
+    void ReadOwner(SetAdapter *owner);
     /* Takes the owner's rotation, applies the turn after it, stores the angles of the product in
      * the character info and places the model at the character info's position with that
      * rotation (name inferred). */
@@ -74,7 +74,7 @@ static void BuildTurnMatrix(Matrix34 *matrix, const Vector3 *direction) {
     }
 }
 
-GravitySignBoard::GravitySignBoard(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
+GravitySignBoard::GravitySignBoard(Task *parent, SetAdapter *owner)
     : Gadget(parent, owner), m_flags(0), m_timer(0.0f) {
     m_name = s_name;
     m_charInfo = fn_8015CD90(0x69, 4);
@@ -101,7 +101,7 @@ extern "C" void fn_802590D0(void) {
     fn_80293AE4();
 }
 
-void GravitySignBoard::Create(UnkGadgetOwner_800C9CD0 *owner) {
+void GravitySignBoard::Create(SetAdapter *owner) {
     new GravitySignBoard(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 
@@ -136,7 +136,7 @@ void GravitySignBoard::UpdateBody(float dt) {
     m_model->fn_80162FB0(dt);
 }
 
-void GravitySignBoard::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void GravitySignBoard::ResetFromOwner(SetAdapter *owner) {
     ReadOwner(owner);
     UpdateModelMatrix();
     m_model->fn_80162EF4();
@@ -152,7 +152,7 @@ void GravitySignBoard::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
     fn_802E0AA0(segment, UnkDebugColor_802E0E84(0xC0, 0xFF, 0xFF, 0), 1.0f);
 }
 
-void GravitySignBoard::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
+void GravitySignBoard::ReadOwner(SetAdapter *owner) {
     fn_800C9F14(owner, &m_charInfo->m_position);
     fn_800C9ED4(owner, &m_charInfo->m_rotation);
     m_state = 0;

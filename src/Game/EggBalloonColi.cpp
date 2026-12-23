@@ -151,7 +151,7 @@ static void fn_80273628(CommandCollision::Args &args) {
 
 /* The descriptor's create function: creates a CommandCollision under task root 11 and installs
  * the callback above. */
-extern "C" void fn_80273454(UnkGadgetOwner_800C9CD0 *owner) {
+extern "C" void fn_80273454(SetAdapter *owner) {
     Task *parent = TaskManager::Instance()->GetTaskRoot(11);
     CommandCollision::CommandCollision *collision =
         new CommandCollision::CommandCollision(parent, owner, 7);
