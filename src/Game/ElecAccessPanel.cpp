@@ -94,10 +94,7 @@ ElecAccessPanel::ElecAccessPanel(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
 
         UnkModelAtomicState *state = m_model->fn_801621F0("mat");
 
-        state->color.field_0x0 = 0xFF;
-        state->color.field_0x1 = 0xFF;
-        state->color.field_0x2 = 0xFF;
-        state->color.field_0x3 = 0xFF;
+        state->SetColor(0xFF, 0xFF, 0xFF, 0xFF);
         m_model->fn_8015FA78(fn_80248AE0, reinterpret_cast<void *>(1));
     }
 }
@@ -206,10 +203,7 @@ void ElecAccessPanel::Activate() {
 
     UnkModelAtomicState *state = m_model->fn_801621F0("mat");
 
-    state->color.field_0x0 = 0;
-    state->color.field_0x1 = 0;
-    state->color.field_0x2 = 0;
-    state->color.field_0x3 = 0;
+    state->SetColor(0, 0, 0, 0);
 
     ElecAccessPanelData *data = dynamic_cast<ElecAccessPanelData *>(m_owner->m_adapterState);
 

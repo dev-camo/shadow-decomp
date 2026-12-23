@@ -226,20 +226,11 @@ void ElecCoreProgram::UpdateIdle(float dt) {
         UnkModelAtomicState *mat2 = m_model->fn_801621F0("mat2");
         if (mat2 != 0) {
             if (m_hitsLeft <= 1) {
-                mat2->color.field_0x0 = 0x40;
-                mat2->color.field_0x1 = 0x00;
-                mat2->color.field_0x2 = 0x00;
-                mat2->color.field_0x3 = 0x4C;
+                mat2->SetColor(0x40, 0x00, 0x00, 0x4C);
             } else if (m_hitsLeft <= 8) {
-                mat2->color.field_0x0 = 0x40;
-                mat2->color.field_0x1 = 0x7F;
-                mat2->color.field_0x2 = 0x00;
-                mat2->color.field_0x3 = 0x00;
+                mat2->SetColor(0x40, 0x7F, 0x00, 0x00);
             } else {
-                mat2->color.field_0x0 = 0x40;
-                mat2->color.field_0x1 = 0x00;
-                mat2->color.field_0x2 = 0x4D;
-                mat2->color.field_0x3 = 0x00;
+                mat2->SetColor(0x40, 0x00, 0x4D, 0x00);
             }
         }
     }
@@ -387,10 +378,7 @@ void ElecCoreProgram::OnAttack(AttackCallbackParam &param) {
     if (m_hitTime == 0.0f && m_state == 0) {
         UnkModelAtomicState *mat2 = m_model->fn_801621F0("mat2");
         if (mat2 != 0) {
-            mat2->color.field_0x0 = 0x60;
-            mat2->color.field_0x1 = 0xC0;
-            mat2->color.field_0x2 = 0x40;
-            mat2->color.field_0x3 = 0x40;
+            mat2->SetColor(0x60, 0xC0, 0x40, 0x40);
         }
 
         m_hitTime = 0.05f;

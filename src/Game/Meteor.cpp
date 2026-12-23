@@ -147,14 +147,7 @@ void Meteor::UpdateBody(float dt) {
             blue = Clamp(blue, 0.0f, 255.0f);
 
             UnkModelAtomicState *state = m_model->fn_80162298(0);
-            u8 blueByte = blue;
-            u8 greenByte = green;
-            u8 redByte = red;
-
-            state->color.field_0x0 = 0xFF;
-            state->color.field_0x1 = redByte;
-            state->color.field_0x2 = greenByte;
-            state->color.field_0x3 = blueByte;
+            state->SetColor(0xFF, red, green, blue);
         }
         break;
     }

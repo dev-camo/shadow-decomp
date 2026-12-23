@@ -179,14 +179,7 @@ void Meteors::Update(float dt) {
             blue = Clamp(blue, 0.0f, 255.0f);
 
             UnkModelAtomicState *atomicState = m_model->fn_80162298(0);
-            u8 blueByte = blue;
-            u8 greenByte = green;
-            u8 redByte = red;
-
-            atomicState->color.field_0x0 = 0xFF;
-            atomicState->color.field_0x1 = redByte;
-            atomicState->color.field_0x2 = greenByte;
-            atomicState->color.field_0x3 = blueByte;
+            atomicState->SetColor(0xFF, red, green, blue);
         }
         break;
     }

@@ -59,6 +59,20 @@ struct UnkModelAtomicState {
     void SetColor3(u8 value) {
         color.field_0x3 = value;
     }
+    /* Sets the whole colour.
+     *
+     * Matching workaround: the function and its name are inferred, and no release has a copy. For a
+     * meteor the PS2 release (SLUS-21261) converts blue, green and red in this order (0x4E3A7C,
+     * 0x4E3AC4, 0x4E3B0C) and then stores all four bytes (0x4E3B58-0x4E3B68): the arguments of one
+     * call, which the compiler reads from the last to the first. Where the four bytes are constants
+     * or one and the same value, the code does not tell this from the four functions above. Revisit
+     * if a copy turns up. */
+    void SetColor(u8 alpha, u8 red, u8 green, u8 blue) {
+        color.field_0x0 = alpha;
+        color.field_0x1 = red;
+        color.field_0x2 = green;
+        color.field_0x3 = blue;
+    }
 
     /* The fade of a whole model (GadgetModelInfo.cpp's fn_8015FDD8 and fn_8015FD10) sets the alpha
      * and turns its use on, then off again (bit 1 of the flags; fn_801641EC reads both).

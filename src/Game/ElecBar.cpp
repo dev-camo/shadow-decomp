@@ -239,19 +239,6 @@ ElecBarSub::~ElecBarSub() {
     }
 }
 
-/* Sets the four colour bytes of both material states to value. */
-static inline void SetMaterialColors(UnkModelAtomicState *first, UnkModelAtomicState *second,
-                                     u8 value) {
-    first->color.field_0x0 = value;
-    first->color.field_0x1 = value;
-    first->color.field_0x2 = value;
-    first->color.field_0x3 = value;
-    second->color.field_0x0 = value;
-    second->color.field_0x1 = value;
-    second->color.field_0x2 = value;
-    second->color.field_0x3 = value;
-}
-
 /* Requires a nonzero period and a quotient that fits in an int after truncation. */
 static float TimeInCycle(float time, float period);
 
@@ -281,7 +268,8 @@ void ElecBarSub::Update(float dt) {
         u8 value =
             255.0f * (m_offset / (m_parent->m_params.offset * m_parent->m_params.appearingRatio));
 
-        SetMaterialColors(first, second, value);
+        first->SetColor(value, value, value, value);
+        second->SetColor(value, value, value, value);
     } else if (m_time < m_parent->m_params.movingSecond) {
         if (m_state != 1) {
             m_handle->ClearFlags(2);
@@ -291,7 +279,8 @@ void ElecBarSub::Update(float dt) {
             UnkModelAtomicState *first = m_model->fn_801621F0("mat1");
             UnkModelAtomicState *second = m_model->fn_801621F0("mat2");
 
-            SetMaterialColors(first, second, 0xFF);
+            first->SetColor(0xFF, 0xFF, 0xFF, 0xFF);
+            second->SetColor(0xFF, 0xFF, 0xFF, 0xFF);
         }
         m_state = 1;
 
@@ -306,7 +295,8 @@ void ElecBarSub::Update(float dt) {
 
             u8 value = 255.0f * (remaining / fadeLength);
 
-            SetMaterialColors(first, second, value);
+            first->SetColor(value, value, value, value);
+            second->SetColor(value, value, value, value);
         }
     } else {
         if (m_state != 2) {
@@ -321,7 +311,8 @@ void ElecBarSub::Update(float dt) {
             UnkModelAtomicState *first = m_model->fn_801621F0("mat1");
             UnkModelAtomicState *second = m_model->fn_801621F0("mat2");
 
-            SetMaterialColors(first, second, 0);
+            first->SetColor(0, 0, 0, 0);
+            second->SetColor(0, 0, 0, 0);
         }
         m_state = 2;
     }
