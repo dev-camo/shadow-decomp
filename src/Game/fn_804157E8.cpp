@@ -1,28 +1,59 @@
+/* The control of motions: the motions of a control, their playback and their blending (the original
+ * name of the file is unknown; see Game/fn_804157E8_motion_control.h).
+ *
+ * The functions stand in the order that the PS2 release (SLUS-21261) has them in, from 0x17C390
+ * on. Deferred inlining makes the GameCube compiler emit the last one first. The PS2 release has
+ * eight more functions, which the GameCube compiler expanded where they are called: the static
+ * ones. */
 #include <cstdio>
 #include <cstring>
 
-#include "Game/fn_804110EC_allocator_hooks.h"
 #include "Game/fn_80411714_resource_groups.h"
+#include "Game/fn_804110EC_allocator_hooks.h"
 #include "Game/fn_804157E8_motion_control.h"
+#include "Game/fn_8000A950_near_zero.h"
 
-Matrix34 lbl_805E12E0[5];
-Matrix34 lbl_805E13D0[4];
-Vector3 lbl_805E1490[4];
-int lbl_805E14C0[4];
-int lbl_805E14D0[4];
-int lbl_805E14E0[4];
-float lbl_805E14F0[4];
+/* The names of the variables of this file are inferred. */
+
 /* The factor that is applied to the speed of a range (see fn_804157E8). */
-float lbl_805EDD60 = 1.0f;
-/* The curve evaluators that fn_804188A0 selects for the direction of the playback: two that
- * return one float for a cursor and one that returns two. */
-MotionCurveEvaluator motionControlCurveEvaluator0;
-MotionCurveEvaluator motionControlCurveEvaluator1;
-MotionCurveBothEvaluator motionControlCurveBothEvaluator;
-/* The player that fn_80415A18 (motionControlLastPlayer0) and fn_80415854 (motionControlLastPlayer1) acted on last. A null
- * control makes them act on this player again. */
-MotionPlayer *motionControlLastPlayer0;
-MotionPlayer *motionControlLastPlayer1;
+static float s_speedFactor = 1.0f;
+
+/* The curve evaluators for the direction of the playback, selected by fn_804188A0 and
+ * fn_80419BA8. Only the first is called. */
+static MotionCurveEvaluator s_evaluateValue;
+static MotionCurveEvaluator s_evaluateSlope;
+static MotionCurveBothEvaluator s_evaluateValueAndSlope;
+
+/* The matrices of the listed players while their tree is walked, by their places in the list. The
+ * last entry is the matrix that the first of them is blended with. */
+static Matrix34 s_matrices[5];
+
+/* The work of the blending callbacks (see fn_8041F290), of fn_8041A440 and of fn_804175C8, by the
+ * index of the player: the blended values so far, whether the player waits, is done and has a
+ * blended value, and its ratio. fn_8041B980 creates at most four players. */
+static Matrix34 s_blendedMatrices[4];
+static Vector3 s_blendedVectors[4];
+static int s_isWaiting[4];
+static int s_isDone[4];
+static int s_hasBlended[4];
+static float s_ratios[4];
+
+/* Interpolates two vectors: t = 0 gives b and t = 1 gives a (name inferred; 0x17C390 in the PS2
+ * release). */
+static void InterpolateVector(Vector3 *result, const Vector3 *a, const Vector3 *b, float t) {
+    result->x = t * a->x + (1.0f - t) * b->x;
+    result->y = t * a->y + (1.0f - t) * b->y;
+    result->z = t * a->z + (1.0f - t) * b->z;
+}
+
+/* Interpolates the translations of two matrices in the same way (name inferred; 0x17C3E0 in the PS2
+ * release). */
+static void InterpolateTranslation(Matrix34 *result, const Matrix34 *a, const Matrix34 *b,
+                                   float t) {
+    result->values[0][3] = t * a->values[0][3] + (1.0f - t) * b->values[0][3];
+    result->values[1][3] = t * a->values[1][3] + (1.0f - t) * b->values[1][3];
+    result->values[2][3] = t * a->values[2][3] + (1.0f - t) * b->values[2][3];
+}
 
 /* Blends two matrices: their rotations as quaternions, interpolated, then normalised to unit
  * columns. */
@@ -45,25 +76,25 @@ void fn_80420590(Matrix34 *result, Matrix34 *a, Matrix34 *b, float t) {
     Matrix34 blended;
 
     fn_8042062C(&blended, a, b, t);
-    blended.values[0][3] = t * a->values[0][3] + (1.0f - t) * b->values[0][3];
-    blended.values[1][3] = t * a->values[1][3] + (1.0f - t) * b->values[1][3];
-    blended.values[2][3] = t * a->values[2][3] + (1.0f - t) * b->values[2][3];
+    InterpolateTranslation(&blended, a, b, t);
     *result = blended;
 }
 
+/* fn_804204C8, fn_8042043C, fn_804203AC and fn_80420308 evaluate the three curves of a track into
+ * its vector. They read the curves through a pointer of their own: the original computes the
+ * address of the first curve once, on the PS2 as well. */
 void fn_804204C8(void *data) {
     MotionScaledVectorTrack *track = (MotionScaledVectorTrack *)data;
-
     MotionKeyCursor *curves = track->curves;
 
     if (curves[0].position != 0) {
-        track->value.x = motionControlCurveEvaluator0(&curves[0]);
+        track->value.x = s_evaluateValue(&curves[0]);
     }
     if (curves[1].position != 0) {
-        track->value.y = motionControlCurveEvaluator0(&curves[1]);
+        track->value.y = s_evaluateValue(&curves[1]);
     }
     if (curves[2].position != 0) {
-        track->value.z = motionControlCurveEvaluator0(&curves[2]);
+        track->value.z = s_evaluateValue(&curves[2]);
     }
     if (track->scale > 0.0f) {
         track->value.x *= track->scale;
@@ -72,22 +103,18 @@ void fn_804204C8(void *data) {
     }
 }
 
-/* fn_8042043C and fn_804204C8 read the curves through a local pointer.
- * Matching workaround: the same form as fn_80420308 and fn_804203AC, for the reason given in
- * Game/fn_80420308.cpp. */
 void fn_8042043C(void *data) {
     MotionReflectedVectorTrack *track = (MotionReflectedVectorTrack *)data;
-
     MotionKeyCursor *curves = track->curves;
 
     if (curves[0].position != 0) {
-        track->value.x = motionControlCurveEvaluator0(&curves[0]);
+        track->value.x = s_evaluateValue(&curves[0]);
     }
     if (curves[1].position != 0) {
-        track->value.y = motionControlCurveEvaluator0(&curves[1]);
+        track->value.y = s_evaluateValue(&curves[1]);
     }
     if (curves[2].position != 0) {
-        track->value.z = motionControlCurveEvaluator0(&curves[2]);
+        track->value.z = s_evaluateValue(&curves[2]);
     }
 }
 
@@ -95,40 +122,32 @@ void fn_80420438(void *data) {}
 
 void fn_804203AC(void *data) {
     MotionVectorTrack *track = (MotionVectorTrack *)data;
-
     MotionKeyCursor *curves = track->curves;
 
     if (curves[0].position != 0) {
-        track->value.x = motionControlCurveEvaluator0(&curves[0]);
+        track->value.x = s_evaluateValue(&curves[0]);
     }
     if (curves[1].position != 0) {
-        track->value.y = motionControlCurveEvaluator0(&curves[1]);
+        track->value.y = s_evaluateValue(&curves[1]);
     }
     if (curves[2].position != 0) {
-        track->value.z = motionControlCurveEvaluator0(&curves[2]);
+        track->value.z = s_evaluateValue(&curves[2]);
     }
 }
 
-/* The four functions that evaluate three curves (fn_80420308 to fn_804204C8) read the curves
- * through a local pointer.
- * Matching workaround: with track->curves[i] at each use the compiler addresses the curves from
- * track and the function is one instruction shorter than the target, which computes the address
- * of the first curve once and keeps it in a saved register (an inline helper taking the curves
- * gives the shorter code as well). Revisit if the track types turn out to be classes with the
- * curves as one member. */
+/* Stores the reciprocals of the values. */
 void fn_80420308(void *data) {
     MotionVectorTrack *track = (MotionVectorTrack *)data;
-
     MotionKeyCursor *curves = track->curves;
 
     if (curves[0].position != 0) {
-        track->value.x = 1.0f / motionControlCurveEvaluator0(&curves[0]);
+        track->value.x = 1.0f / s_evaluateValue(&curves[0]);
     }
     if (curves[1].position != 0) {
-        track->value.y = 1.0f / motionControlCurveEvaluator0(&curves[1]);
+        track->value.y = 1.0f / s_evaluateValue(&curves[1]);
     }
     if (curves[2].position != 0) {
-        track->value.z = 1.0f / motionControlCurveEvaluator0(&curves[2]);
+        track->value.z = 1.0f / s_evaluateValue(&curves[2]);
     }
 }
 
@@ -359,9 +378,9 @@ void fn_8041FA20(void *data) {
     const Vector3 *offset = step->value;
     lbl_805F13A8->Push();
     for (int i = 0; i < 5; i++) {
-        *lbl_805F13A8->GetTop() = lbl_805E12E0[i];
+        *lbl_805F13A8->GetTop() = s_matrices[i];
         lbl_805F13A8->GetTop()->Translate(*offset);
-        lbl_805E12E0[i] = *lbl_805F13A8->GetTop();
+        s_matrices[i] = *lbl_805F13A8->GetTop();
     }
     lbl_805F13A8->Pop();
     lbl_805F13A8->GetTop()->Translate(*offset);
@@ -377,7 +396,7 @@ void fn_8041F7D0(void *data) {
 
     lbl_805F13A8->Push();
     for (int i = 0; i < 5; i++) {
-        *lbl_805F13A8->GetTop() = lbl_805E12E0[i];
+        *lbl_805F13A8->GetTop() = s_matrices[i];
         if (units.z != 0) {
             lbl_805F13A8->GetTop()->RotateZ(MOTION_UNITS_TO_RADIANS(units.z));
         }
@@ -387,7 +406,7 @@ void fn_8041F7D0(void *data) {
         if (units.x != 0) {
             lbl_805F13A8->GetTop()->RotateX(MOTION_UNITS_TO_RADIANS(units.x));
         }
-        lbl_805E12E0[i] = *lbl_805F13A8->GetTop();
+        s_matrices[i] = *lbl_805F13A8->GetTop();
     }
     lbl_805F13A8->Pop();
     if (units.z != 0) {
@@ -407,22 +426,23 @@ void fn_8041F6F0(void *data) {
     if (scale->x != 1.0f || scale->y != 1.0f || scale->z != 1.0f) {
         lbl_805F13A8->Push();
         for (int i = 0; i < 5; i++) {
-            *lbl_805F13A8->GetTop() = lbl_805E12E0[i];
+            *lbl_805F13A8->GetTop() = s_matrices[i];
             lbl_805F13A8->GetTop()->Scale(*scale);
-            lbl_805E12E0[i] = *lbl_805F13A8->GetTop();
+            s_matrices[i] = *lbl_805F13A8->GetTop();
         }
         lbl_805F13A8->Pop();
         lbl_805F13A8->GetTop()->Scale(*scale);
     }
 }
 
-/* Interpolates two vectors: t = 0 gives b and t = 1 gives a (name inferred; the Xbox release keeps
- * the function at 0x371C00). */
-static inline void InterpolateVector(Vector3 *result, const Vector3 *a, const Vector3 *b, float t) {
-    result->x = t * a->x + (1.0f - t) * b->x;
-    result->y = t * a->y + (1.0f - t) * b->y;
-    result->z = t * a->z + (1.0f - t) * b->z;
-}
+/* Reads the pointer with the given number from an array whose pointers have different types.
+ * Matching workaround: the byte offset is written out. The original counts the pointers (index * 2
+ * for the track of a player and index * 2 + 1 for its blend, as in the PS2 and Xbox releases) and
+ * scales the number afterwards (0x8041D7B0 in the USA release: addi, slwi, lwzx). With an index
+ * into an array the compiler adds the 1 to the offset of the load instead. Revisit if a form
+ * without the byte offset gives these instructions. */
+#define MOTION_POINTER(type, pointers, number)                                                     \
+    (*(type **)((char *)(pointers) + (number) * sizeof(void *)))
 
 /* The callbacks from here to fn_8041D580, which fn_804194B8 installs for steps with tracks, combine
  * the values that the listed players have for the step and apply the result to the matrix on the
@@ -464,8 +484,8 @@ void fn_8041F290(void *data) {
         if (index == -1) {
             break;
         }
-        lbl_805E14D0[index] = 0;
-        lbl_805E14E0[index] = 0;
+        s_isDone[index] = 0;
+        s_hasBlended[index] = 0;
     }
     lbl_805F13A8->Push();
     for (i = 0; i < players->count; i++) {
@@ -473,20 +493,20 @@ void fn_8041F290(void *data) {
         if (index == -1) {
             break;
         }
-        Vector3 *offset = MOTION_STEP_TRACK(Vector3, data, index);
-        MotionBlend *blend = MOTION_STEP_BLEND(data, index);
+        Vector3 *offset = MOTION_POINTER(Vector3, data, index * 2);
+        MotionBlend *blend = MOTION_POINTER(MotionBlend, data, index * 2 + 1);
         if ((blend->flags & MOTION_BLEND_FLAG_1) && i == 0) {
             Vector3 translation;
             translation.x = state->matrix.values[0][3];
             translation.y = state->matrix.values[1][3];
             translation.z = state->matrix.values[2][3];
-            *lbl_805F13A8->GetTop() = lbl_805E12E0[4];
+            *lbl_805F13A8->GetTop() = s_matrices[4];
             lbl_805F13A8->GetTop()->Translate(translation);
-            lbl_805E12E0[4] = *lbl_805F13A8->GetTop();
+            s_matrices[4] = *lbl_805F13A8->GetTop();
         }
-        *lbl_805F13A8->GetTop() = lbl_805E12E0[i];
+        *lbl_805F13A8->GetTop() = s_matrices[i];
         lbl_805F13A8->GetTop()->Translate(*offset);
-        lbl_805E12E0[i] = *lbl_805F13A8->GetTop();
+        s_matrices[i] = *lbl_805F13A8->GetTop();
     }
     do {
         for (i = 0, pending = 0; i < players->count; i++) {
@@ -495,17 +515,17 @@ void fn_8041F290(void *data) {
                 break;
             }
             if (pending && players->unknown0C[index] == -1) {
-                lbl_805E14C0[index] = 1;
+                s_isWaiting[index] = 1;
                 continue;
             }
-            lbl_805E14C0[index] = 0;
+            s_isWaiting[index] = 0;
             for (int j = i + 1; j < players->count; j++) {
                 int otherIndex = players->listedIndices[j];
                 if (otherIndex == -1) {
                     break;
                 }
-                if (lbl_805E14D0[otherIndex] == 0 && players->unknown0C[otherIndex] == index) {
-                    lbl_805E14C0[index] = 1;
+                if (s_isDone[otherIndex] == 0 && players->unknown0C[otherIndex] == index) {
+                    s_isWaiting[index] = 1;
                     pending = 1;
                     break;
                 }
@@ -516,21 +536,21 @@ void fn_8041F290(void *data) {
             if (index == -1) {
                 break;
             }
-            if (lbl_805E14D0[index] != 0) {
+            if (s_isDone[index] != 0) {
                 continue;
             }
-            current.x = lbl_805E12E0[i].values[0][3];
-            current.y = lbl_805E12E0[i].values[1][3];
-            current.z = lbl_805E12E0[i].values[2][3];
+            current.x = s_matrices[i].values[0][3];
+            current.y = s_matrices[i].values[1][3];
+            current.z = s_matrices[i].values[2][3];
             Vector3 *source = &current;
-            if (lbl_805E14C0[index] != 0) {
-                if (lbl_805E14E0[index] == 0) {
-                    lbl_805E1490[index] = *source;
-                    lbl_805E14E0[index] = 1;
+            if (s_isWaiting[index] != 0) {
+                if (s_hasBlended[index] == 0) {
+                    s_blendedVectors[index] = *source;
+                    s_hasBlended[index] = 1;
                 }
                 continue;
             }
-            lbl_805E14D0[index] = 1;
+            s_isDone[index] = 1;
             Vector3 *value;
             Vector3 *destination;
             Vector3 *previous;
@@ -538,23 +558,23 @@ void fn_8041F290(void *data) {
             if (otherIndex == -1) {
                 destination = previous = &result;
             } else {
-                destination = previous = &lbl_805E1490[otherIndex];
-                lbl_805E14E0[otherIndex] = 1;
+                destination = previous = &s_blendedVectors[otherIndex];
+                s_hasBlended[otherIndex] = 1;
             }
-            if (lbl_805E14E0[index] != 0) {
-                value = &lbl_805E1490[index];
+            if (s_hasBlended[index] != 0) {
+                value = &s_blendedVectors[index];
             } else {
                 value = source;
             }
-            MotionBlend *blend = MOTION_STEP_BLEND(data, index);
+            MotionBlend *blend = MOTION_POINTER(MotionBlend, data, index * 2 + 1);
             if (blend->flags & MOTION_BLEND_FLAG_1) {
                 if (i == 0) {
-                    parent.x = lbl_805E12E0[4].values[0][3];
-                    parent.y = lbl_805E12E0[4].values[1][3];
-                    parent.z = lbl_805E12E0[4].values[2][3];
+                    parent.x = s_matrices[4].values[0][3];
+                    parent.y = s_matrices[4].values[1][3];
+                    parent.z = s_matrices[4].values[2][3];
                     previous = &parent;
                 }
-                InterpolateVector(destination, value, previous, lbl_805E14F0[index]);
+                InterpolateVector(destination, value, previous, s_ratios[index]);
             } else {
                 *destination = *value;
             }
@@ -589,8 +609,8 @@ void fn_8041ED8C(void *data) {
         if (index == -1) {
             break;
         }
-        lbl_805E14D0[index] = 0;
-        lbl_805E14E0[index] = 0;
+        s_isDone[index] = 0;
+        s_hasBlended[index] = 0;
     }
     lbl_805F13A8->Push();
     for (i = 0; i < players->count; i++) {
@@ -598,16 +618,16 @@ void fn_8041ED8C(void *data) {
         if (index == -1) {
             break;
         }
-        Vector3 *rotation = MOTION_STEP_TRACK(Vector3, data, index);
-        MotionBlend *blend = MOTION_STEP_BLEND(data, index);
+        Vector3 *rotation = MOTION_POINTER(Vector3, data, index * 2);
+        MotionBlend *blend = MOTION_POINTER(MotionBlend, data, index * 2 + 1);
         if ((blend->flags & MOTION_BLEND_FLAG_1) && i == 0) {
             matrix = state->matrix;
             matrix.values[0][3] = matrix.values[1][3] = matrix.values[2][3] = 0.0f;
-            *lbl_805F13A8->GetTop() = lbl_805E12E0[4];
+            *lbl_805F13A8->GetTop() = s_matrices[4];
             lbl_805F13A8->GetTop()->Multiply(matrix);
-            lbl_805E12E0[4] = *lbl_805F13A8->GetTop();
+            s_matrices[4] = *lbl_805F13A8->GetTop();
         }
-        *lbl_805F13A8->GetTop() = lbl_805E12E0[i];
+        *lbl_805F13A8->GetTop() = s_matrices[i];
         MotionAngles units;
         units.x = MOTION_RADIANS_TO_UNITS(rotation->x);
         units.y = MOTION_RADIANS_TO_UNITS(rotation->y);
@@ -621,7 +641,7 @@ void fn_8041ED8C(void *data) {
         if (units.x != 0) {
             lbl_805F13A8->GetTop()->RotateX(MOTION_UNITS_TO_RADIANS(units.x));
         }
-        lbl_805E12E0[i] = *lbl_805F13A8->GetTop();
+        s_matrices[i] = *lbl_805F13A8->GetTop();
     }
     do {
         for (i = 0, pending = 0; i < players->count; i++) {
@@ -630,17 +650,17 @@ void fn_8041ED8C(void *data) {
                 break;
             }
             if (pending && players->unknown0C[index] == -1) {
-                lbl_805E14C0[index] = 1;
+                s_isWaiting[index] = 1;
                 continue;
             }
-            lbl_805E14C0[index] = 0;
+            s_isWaiting[index] = 0;
             for (int j = i + 1; j < players->count; j++) {
                 int otherIndex = players->listedIndices[j];
                 if (otherIndex == -1) {
                     break;
                 }
-                if (lbl_805E14D0[otherIndex] == 0 && players->unknown0C[otherIndex] == index) {
-                    lbl_805E14C0[index] = 1;
+                if (s_isDone[otherIndex] == 0 && players->unknown0C[otherIndex] == index) {
+                    s_isWaiting[index] = 1;
                     pending = 1;
                     break;
                 }
@@ -651,17 +671,17 @@ void fn_8041ED8C(void *data) {
             if (index == -1) {
                 break;
             }
-            if (lbl_805E14D0[index] != 0) {
+            if (s_isDone[index] != 0) {
                 continue;
             }
-            if (lbl_805E14C0[index] != 0) {
-                if (lbl_805E14E0[index] == 0) {
-                    lbl_805E13D0[index] = lbl_805E12E0[i];
-                    lbl_805E14E0[index] = 1;
+            if (s_isWaiting[index] != 0) {
+                if (s_hasBlended[index] == 0) {
+                    s_blendedMatrices[index] = s_matrices[i];
+                    s_hasBlended[index] = 1;
                 }
                 continue;
             }
-            lbl_805E14D0[index] = 1;
+            s_isDone[index] = 1;
             Matrix34 *value;
             Matrix34 *destination;
             Matrix34 *previous;
@@ -669,20 +689,20 @@ void fn_8041ED8C(void *data) {
             if (otherIndex == -1) {
                 destination = previous = &result;
             } else {
-                destination = previous = &lbl_805E13D0[otherIndex];
-                lbl_805E14E0[otherIndex] = 1;
+                destination = previous = &s_blendedMatrices[otherIndex];
+                s_hasBlended[otherIndex] = 1;
             }
-            if (lbl_805E14E0[index] != 0) {
-                value = &lbl_805E13D0[index];
+            if (s_hasBlended[index] != 0) {
+                value = &s_blendedMatrices[index];
             } else {
-                value = &lbl_805E12E0[i];
+                value = &s_matrices[i];
             }
-            MotionBlend *blend = MOTION_STEP_BLEND(data, index);
+            MotionBlend *blend = MOTION_POINTER(MotionBlend, data, index * 2 + 1);
             if (blend->flags & MOTION_BLEND_FLAG_1) {
                 if (i == 0) {
-                    previous = &lbl_805E12E0[4];
+                    previous = &s_matrices[4];
                 }
-                fn_8042062C(destination, value, previous, lbl_805E14F0[index]);
+                fn_8042062C(destination, value, previous, s_ratios[index]);
             } else {
                 *destination = *value;
             }
@@ -708,8 +728,8 @@ void fn_8041E9C4(void *data) {
         if (index == -1) {
             break;
         }
-        lbl_805E14D0[index] = 0;
-        lbl_805E14E0[index] = 0;
+        s_isDone[index] = 0;
+        s_hasBlended[index] = 0;
     }
     do {
         for (i = 0, pending = 0; i < players->count; i++) {
@@ -718,17 +738,17 @@ void fn_8041E9C4(void *data) {
                 break;
             }
             if (pending && players->unknown0C[index] == -1) {
-                lbl_805E14C0[index] = 1;
+                s_isWaiting[index] = 1;
                 continue;
             }
-            lbl_805E14C0[index] = 0;
+            s_isWaiting[index] = 0;
             for (int j = i + 1; j < players->count; j++) {
                 int otherIndex = players->listedIndices[j];
                 if (otherIndex == -1) {
                     break;
                 }
-                if (lbl_805E14D0[otherIndex] == 0 && players->unknown0C[otherIndex] == index) {
-                    lbl_805E14C0[index] = 1;
+                if (s_isDone[otherIndex] == 0 && players->unknown0C[otherIndex] == index) {
+                    s_isWaiting[index] = 1;
                     pending = 1;
                     break;
                 }
@@ -739,18 +759,18 @@ void fn_8041E9C4(void *data) {
             if (index == -1) {
                 break;
             }
-            if (lbl_805E14D0[index] != 0) {
+            if (s_isDone[index] != 0) {
                 continue;
             }
-            Vector3 *source = MOTION_STEP_TRACK(Vector3, data, index);
-            if (lbl_805E14C0[index] != 0) {
-                if (lbl_805E14E0[index] == 0) {
-                    lbl_805E1490[index] = *source;
-                    lbl_805E14E0[index] = 1;
+            Vector3 *source = MOTION_POINTER(Vector3, data, index * 2);
+            if (s_isWaiting[index] != 0) {
+                if (s_hasBlended[index] == 0) {
+                    s_blendedVectors[index] = *source;
+                    s_hasBlended[index] = 1;
                 }
                 continue;
             }
-            lbl_805E14D0[index] = 1;
+            s_isDone[index] = 1;
             Vector3 *value;
             Vector3 *destination;
             Vector3 *previous;
@@ -758,21 +778,21 @@ void fn_8041E9C4(void *data) {
             if (otherIndex == -1) {
                 destination = previous = &result;
             } else {
-                destination = previous = &lbl_805E1490[otherIndex];
-                lbl_805E14E0[otherIndex] = 1;
+                destination = previous = &s_blendedVectors[otherIndex];
+                s_hasBlended[otherIndex] = 1;
             }
-            if (lbl_805E14E0[index] != 0) {
-                value = &lbl_805E1490[index];
+            if (s_hasBlended[index] != 0) {
+                value = &s_blendedVectors[index];
             } else {
                 value = source;
             }
-            MotionBlend *blend = MOTION_STEP_BLEND(data, index);
+            MotionBlend *blend = MOTION_POINTER(MotionBlend, data, index * 2 + 1);
             if (blend->flags & MOTION_BLEND_FLAG_1) {
                 if (i == 0) {
                     fn_80411328(&result, &state->matrix);
                     previous = &result;
                 }
-                InterpolateVector(destination, value, previous, lbl_805E14F0[index]);
+                InterpolateVector(destination, value, previous, s_ratios[index]);
             } else {
                 *destination = *value;
             }
@@ -785,9 +805,9 @@ void fn_8041E9C4(void *data) {
             if (index == -1) {
                 break;
             }
-            *lbl_805F13A8->GetTop() = lbl_805E12E0[i];
+            *lbl_805F13A8->GetTop() = s_matrices[i];
             lbl_805F13A8->GetTop()->Scale(result);
-            lbl_805E12E0[i] = *lbl_805F13A8->GetTop();
+            s_matrices[i] = *lbl_805F13A8->GetTop();
         }
         lbl_805F13A8->Pop();
         lbl_805F13A8->GetTop()->Scale(result);
@@ -810,8 +830,8 @@ void fn_8041E618(void *data) {
         if (index == -1) {
             break;
         }
-        lbl_805E14D0[index] = 0;
-        lbl_805E14E0[index] = 0;
+        s_isDone[index] = 0;
+        s_hasBlended[index] = 0;
     }
     do {
         for (i = 0, pending = 0; i < players->count; i++) {
@@ -820,17 +840,17 @@ void fn_8041E618(void *data) {
                 break;
             }
             if (pending && players->unknown0C[index] == -1) {
-                lbl_805E14C0[index] = 1;
+                s_isWaiting[index] = 1;
                 continue;
             }
-            lbl_805E14C0[index] = 0;
+            s_isWaiting[index] = 0;
             for (int j = i + 1; j < players->count; j++) {
                 int otherIndex = players->listedIndices[j];
                 if (otherIndex == -1) {
                     break;
                 }
-                if (lbl_805E14D0[otherIndex] == 0 && players->unknown0C[otherIndex] == index) {
-                    lbl_805E14C0[index] = 1;
+                if (s_isDone[otherIndex] == 0 && players->unknown0C[otherIndex] == index) {
+                    s_isWaiting[index] = 1;
                     pending = 1;
                     break;
                 }
@@ -841,18 +861,18 @@ void fn_8041E618(void *data) {
             if (index == -1) {
                 break;
             }
-            if (lbl_805E14D0[index] != 0) {
+            if (s_isDone[index] != 0) {
                 continue;
             }
-            Vector3 *source = MOTION_STEP_TRACK(Vector3, data, index);
-            if (lbl_805E14C0[index] != 0) {
-                if (lbl_805E14E0[index] == 0) {
-                    lbl_805E1490[index] = *source;
-                    lbl_805E14E0[index] = 1;
+            Vector3 *source = MOTION_POINTER(Vector3, data, index * 2);
+            if (s_isWaiting[index] != 0) {
+                if (s_hasBlended[index] == 0) {
+                    s_blendedVectors[index] = *source;
+                    s_hasBlended[index] = 1;
                 }
                 continue;
             }
-            lbl_805E14D0[index] = 1;
+            s_isDone[index] = 1;
             Vector3 *value;
             Vector3 *destination;
             Vector3 *previous;
@@ -860,20 +880,20 @@ void fn_8041E618(void *data) {
             if (otherIndex == -1) {
                 destination = previous = &result;
             } else {
-                destination = previous = &lbl_805E1490[otherIndex];
-                lbl_805E14E0[otherIndex] = 1;
+                destination = previous = &s_blendedVectors[otherIndex];
+                s_hasBlended[otherIndex] = 1;
             }
-            if (lbl_805E14E0[index] != 0) {
-                value = &lbl_805E1490[index];
+            if (s_hasBlended[index] != 0) {
+                value = &s_blendedVectors[index];
             } else {
                 value = source;
             }
-            MotionBlend *blend = MOTION_STEP_BLEND(data, index);
+            MotionBlend *blend = MOTION_POINTER(MotionBlend, data, index * 2 + 1);
             if (blend->flags & MOTION_BLEND_FLAG_1) {
                 if (i == 0) {
                     previous = &state->unknown30.value;
                 }
-                InterpolateVector(destination, value, previous, lbl_805E14F0[index]);
+                InterpolateVector(destination, value, previous, s_ratios[index]);
             } else {
                 *destination = *value;
             }
@@ -886,9 +906,9 @@ void fn_8041E618(void *data) {
             if (index == -1) {
                 break;
             }
-            *lbl_805F13A8->GetTop() = lbl_805E12E0[i];
+            *lbl_805F13A8->GetTop() = s_matrices[i];
             lbl_805F13A8->GetTop()->Scale(result);
-            lbl_805E12E0[i] = *lbl_805F13A8->GetTop();
+            s_matrices[i] = *lbl_805F13A8->GetTop();
         }
         lbl_805F13A8->Pop();
         lbl_805F13A8->GetTop()->Scale(result);
@@ -951,8 +971,8 @@ void fn_8041E124(void *data) {
         if (index == -1) {
             break;
         }
-        lbl_805E14D0[index] = 0;
-        lbl_805E14E0[index] = 0;
+        s_isDone[index] = 0;
+        s_hasBlended[index] = 0;
     }
     do {
         for (i = 0, pending = 0; i < players->count; i++) {
@@ -961,17 +981,17 @@ void fn_8041E124(void *data) {
                 break;
             }
             if (pending && players->unknown0C[index] == -1) {
-                lbl_805E14C0[index] = 1;
+                s_isWaiting[index] = 1;
                 continue;
             }
-            lbl_805E14C0[index] = 0;
+            s_isWaiting[index] = 0;
             for (int j = i + 1; j < players->count; j++) {
                 int otherIndex = players->listedIndices[j];
                 if (otherIndex == -1) {
                     break;
                 }
-                if (lbl_805E14D0[otherIndex] == 0 && players->unknown0C[otherIndex] == index) {
-                    lbl_805E14C0[index] = 1;
+                if (s_isDone[otherIndex] == 0 && players->unknown0C[otherIndex] == index) {
+                    s_isWaiting[index] = 1;
                     pending = 1;
                     break;
                 }
@@ -982,18 +1002,18 @@ void fn_8041E124(void *data) {
             if (index == -1) {
                 break;
             }
-            if (lbl_805E14D0[index] != 0) {
+            if (s_isDone[index] != 0) {
                 continue;
             }
-            Vector3 *source = MOTION_STEP_TRACK(Vector3, data, index);
-            if (lbl_805E14C0[index] != 0) {
-                if (lbl_805E14E0[index] == 0) {
-                    lbl_805E1490[index] = *source;
-                    lbl_805E14E0[index] = 1;
+            Vector3 *source = MOTION_POINTER(Vector3, data, index * 2);
+            if (s_isWaiting[index] != 0) {
+                if (s_hasBlended[index] == 0) {
+                    s_blendedVectors[index] = *source;
+                    s_hasBlended[index] = 1;
                 }
                 continue;
             }
-            lbl_805E14D0[index] = 1;
+            s_isDone[index] = 1;
             Vector3 *value;
             Vector3 *destination;
             Vector3 *previous;
@@ -1001,15 +1021,15 @@ void fn_8041E124(void *data) {
             if (otherIndex == -1) {
                 destination = previous = &result;
             } else {
-                destination = previous = &lbl_805E1490[otherIndex];
-                lbl_805E14E0[otherIndex] = 1;
+                destination = previous = &s_blendedVectors[otherIndex];
+                s_hasBlended[otherIndex] = 1;
             }
-            if (lbl_805E14E0[index] != 0) {
-                value = &lbl_805E1490[index];
+            if (s_hasBlended[index] != 0) {
+                value = &s_blendedVectors[index];
             } else {
                 value = source;
             }
-            MotionBlend *blend = MOTION_STEP_BLEND(data, index);
+            MotionBlend *blend = MOTION_POINTER(MotionBlend, data, index * 2 + 1);
             if (blend->flags & MOTION_BLEND_FLAG_1) {
                 if (i == 0) {
                     translation.x = state->matrix.values[0][3];
@@ -1017,7 +1037,7 @@ void fn_8041E124(void *data) {
                     translation.z = state->matrix.values[2][3];
                     previous = &translation;
                 }
-                InterpolateVector(destination, value, previous, lbl_805E14F0[index]);
+                InterpolateVector(destination, value, previous, s_ratios[index]);
             } else {
                 *destination = *value;
             }
@@ -1050,8 +1070,8 @@ void fn_8041DBD4(void *data) {
         if (index == -1) {
             break;
         }
-        lbl_805E14D0[index] = 0;
-        lbl_805E14E0[index] = 0;
+        s_isDone[index] = 0;
+        s_hasBlended[index] = 0;
     }
     lbl_805F13A8->Push();
     do {
@@ -1061,17 +1081,17 @@ void fn_8041DBD4(void *data) {
                 break;
             }
             if (pending && players->unknown0C[index] == -1) {
-                lbl_805E14C0[index] = 1;
+                s_isWaiting[index] = 1;
                 continue;
             }
-            lbl_805E14C0[index] = 0;
+            s_isWaiting[index] = 0;
             for (int j = i + 1; j < players->count; j++) {
                 int otherIndex = players->listedIndices[j];
                 if (otherIndex == -1) {
                     break;
                 }
-                if (lbl_805E14D0[otherIndex] == 0 && players->unknown0C[otherIndex] == index) {
-                    lbl_805E14C0[index] = 1;
+                if (s_isDone[otherIndex] == 0 && players->unknown0C[otherIndex] == index) {
+                    s_isWaiting[index] = 1;
                     pending = 1;
                     break;
                 }
@@ -1082,16 +1102,16 @@ void fn_8041DBD4(void *data) {
             if (index == -1) {
                 break;
             }
-            if (lbl_805E14D0[index] != 0) {
+            if (s_isDone[index] != 0) {
                 continue;
             }
-            Vector3 *rotation = MOTION_STEP_TRACK(Vector3, data, index);
+            Vector3 *rotation = MOTION_POINTER(Vector3, data, index * 2);
             MotionAngles units;
             units.x = MOTION_RADIANS_TO_UNITS(rotation->x);
             units.y = MOTION_RADIANS_TO_UNITS(rotation->y);
             units.z = MOTION_RADIANS_TO_UNITS(rotation->z);
-            if (lbl_805E14C0[index] != 0) {
-                if (lbl_805E14E0[index] == 0) {
+            if (s_isWaiting[index] != 0) {
+                if (s_hasBlended[index] == 0) {
                     lbl_805F13A8->GetTop()->SetIdentity();
                     if (units.z != 0) {
                         lbl_805F13A8->GetTop()->RotateZ(MOTION_UNITS_TO_RADIANS(units.z));
@@ -1102,12 +1122,12 @@ void fn_8041DBD4(void *data) {
                     if (units.x != 0) {
                         lbl_805F13A8->GetTop()->RotateX(MOTION_UNITS_TO_RADIANS(units.x));
                     }
-                    lbl_805E13D0[index] = *lbl_805F13A8->GetTop();
-                    lbl_805E14E0[index] = 1;
+                    s_blendedMatrices[index] = *lbl_805F13A8->GetTop();
+                    s_hasBlended[index] = 1;
                 }
                 continue;
             }
-            lbl_805E14D0[index] = 1;
+            s_isDone[index] = 1;
             Matrix34 *value;
             Matrix34 *destination;
             Matrix34 *previous;
@@ -1115,11 +1135,11 @@ void fn_8041DBD4(void *data) {
             if (otherIndex == -1) {
                 destination = previous = &result;
             } else {
-                destination = previous = &lbl_805E13D0[otherIndex];
-                lbl_805E14E0[otherIndex] = 1;
+                destination = previous = &s_blendedMatrices[otherIndex];
+                s_hasBlended[otherIndex] = 1;
             }
-            if (lbl_805E14E0[index] != 0) {
-                value = &lbl_805E13D0[index];
+            if (s_hasBlended[index] != 0) {
+                value = &s_blendedMatrices[index];
             } else {
                 lbl_805F13A8->GetTop()->SetIdentity();
                 if (units.z != 0) {
@@ -1134,12 +1154,12 @@ void fn_8041DBD4(void *data) {
                 current = *lbl_805F13A8->GetTop();
                 value = &current;
             }
-            MotionBlend *blend = MOTION_STEP_BLEND(data, index);
+            MotionBlend *blend = MOTION_POINTER(MotionBlend, data, index * 2 + 1);
             if (blend->flags & MOTION_BLEND_FLAG_1) {
                 if (i == 0) {
                     fn_8041116C(previous, &state->matrix);
                 }
-                fn_8042062C(destination, value, previous, lbl_805E14F0[index]);
+                fn_8042062C(destination, value, previous, s_ratios[index]);
             } else {
                 *destination = *value;
             }
@@ -1165,8 +1185,8 @@ void fn_8041D89C(void *data) {
         if (index == -1) {
             break;
         }
-        lbl_805E14D0[index] = 0;
-        lbl_805E14E0[index] = 0;
+        s_isDone[index] = 0;
+        s_hasBlended[index] = 0;
     }
     do {
         for (i = 0, pending = 0; i < players->count; i++) {
@@ -1175,17 +1195,17 @@ void fn_8041D89C(void *data) {
                 break;
             }
             if (pending && players->unknown0C[index] == -1) {
-                lbl_805E14C0[index] = 1;
+                s_isWaiting[index] = 1;
                 continue;
             }
-            lbl_805E14C0[index] = 0;
+            s_isWaiting[index] = 0;
             for (int j = i + 1; j < players->count; j++) {
                 int otherIndex = players->listedIndices[j];
                 if (otherIndex == -1) {
                     break;
                 }
-                if (lbl_805E14D0[otherIndex] == 0 && players->unknown0C[otherIndex] == index) {
-                    lbl_805E14C0[index] = 1;
+                if (s_isDone[otherIndex] == 0 && players->unknown0C[otherIndex] == index) {
+                    s_isWaiting[index] = 1;
                     pending = 1;
                     break;
                 }
@@ -1196,18 +1216,18 @@ void fn_8041D89C(void *data) {
             if (index == -1) {
                 break;
             }
-            if (lbl_805E14D0[index] != 0) {
+            if (s_isDone[index] != 0) {
                 continue;
             }
-            Vector3 *source = MOTION_STEP_TRACK(Vector3, data, index);
-            if (lbl_805E14C0[index] != 0) {
-                if (lbl_805E14E0[index] == 0) {
-                    lbl_805E1490[index] = *source;
-                    lbl_805E14E0[index] = 1;
+            Vector3 *source = MOTION_POINTER(Vector3, data, index * 2);
+            if (s_isWaiting[index] != 0) {
+                if (s_hasBlended[index] == 0) {
+                    s_blendedVectors[index] = *source;
+                    s_hasBlended[index] = 1;
                 }
                 continue;
             }
-            lbl_805E14D0[index] = 1;
+            s_isDone[index] = 1;
             Vector3 *value;
             Vector3 *destination;
             Vector3 *previous;
@@ -1215,21 +1235,21 @@ void fn_8041D89C(void *data) {
             if (otherIndex == -1) {
                 destination = previous = &result;
             } else {
-                destination = previous = &lbl_805E1490[otherIndex];
-                lbl_805E14E0[otherIndex] = 1;
+                destination = previous = &s_blendedVectors[otherIndex];
+                s_hasBlended[otherIndex] = 1;
             }
-            if (lbl_805E14E0[index] != 0) {
-                value = &lbl_805E1490[index];
+            if (s_hasBlended[index] != 0) {
+                value = &s_blendedVectors[index];
             } else {
                 value = source;
             }
-            MotionBlend *blend = MOTION_STEP_BLEND(data, index);
+            MotionBlend *blend = MOTION_POINTER(MotionBlend, data, index * 2 + 1);
             if (blend->flags & MOTION_BLEND_FLAG_1) {
                 if (i == 0) {
                     fn_80411328(&result, &state->matrix);
                     previous = &result;
                 }
-                InterpolateVector(destination, value, previous, lbl_805E14F0[index]);
+                InterpolateVector(destination, value, previous, s_ratios[index]);
             } else {
                 *destination = *value;
             }
@@ -1240,17 +1260,6 @@ void fn_8041D89C(void *data) {
     }
 }
 
-/* fn_8041D580 and the other callbacks that fn_804194B8 installs for steps with tracks combine the
- * values that the listed players have for the step and apply the result to the matrix on the stack
- * (behaviour inferred): fn_8041D580 and fn_8041D89C a scale, fn_8041DBD4 a rotation, fn_8041E124 a
- * translation. fn_8041E618, fn_8041E9C4, fn_8041ED8C and fn_8041F290 do the same for a node whose
- * values[0] is 1 and also change the matrices of the players in lbl_805E12E0.
- *
- * A player whose unknown0C names another player is blended into the value of that player, with its
- * ratio in lbl_805E14F0. A player waits (lbl_805E14C0) while a later one in the list still has to
- * be blended into it; behind a waiting player those with -1 in unknown0C wait as well. The passes
- * repeat until none has to wait. lbl_805E14D0 marks the players that are done, lbl_805E14E0 those
- * with a value in the work array (lbl_805E1490 or lbl_805E13D0). */
 void fn_8041D580(void *data) {
     int i;
     int index;
@@ -1267,8 +1276,8 @@ void fn_8041D580(void *data) {
         if (index == -1) {
             break;
         }
-        lbl_805E14D0[index] = 0;
-        lbl_805E14E0[index] = 0;
+        s_isDone[index] = 0;
+        s_hasBlended[index] = 0;
     }
     do {
         for (i = 0, pending = 0; i < players->count; i++) {
@@ -1277,17 +1286,17 @@ void fn_8041D580(void *data) {
                 break;
             }
             if (pending && players->unknown0C[index] == -1) {
-                lbl_805E14C0[index] = 1;
+                s_isWaiting[index] = 1;
                 continue;
             }
-            lbl_805E14C0[index] = 0;
+            s_isWaiting[index] = 0;
             for (int j = i + 1; j < players->count; j++) {
                 int otherIndex = players->listedIndices[j];
                 if (otherIndex == -1) {
                     break;
                 }
-                if (lbl_805E14D0[otherIndex] == 0 && players->unknown0C[otherIndex] == index) {
-                    lbl_805E14C0[index] = 1;
+                if (s_isDone[otherIndex] == 0 && players->unknown0C[otherIndex] == index) {
+                    s_isWaiting[index] = 1;
                     pending = 1;
                     break;
                 }
@@ -1298,18 +1307,18 @@ void fn_8041D580(void *data) {
             if (index == -1) {
                 break;
             }
-            if (lbl_805E14D0[index] != 0) {
+            if (s_isDone[index] != 0) {
                 continue;
             }
-            Vector3 *source = MOTION_STEP_TRACK(Vector3, data, index);
-            if (lbl_805E14C0[index] != 0) {
-                if (lbl_805E14E0[index] == 0) {
-                    lbl_805E1490[index] = *source;
-                    lbl_805E14E0[index] = 1;
+            Vector3 *source = MOTION_POINTER(Vector3, data, index * 2);
+            if (s_isWaiting[index] != 0) {
+                if (s_hasBlended[index] == 0) {
+                    s_blendedVectors[index] = *source;
+                    s_hasBlended[index] = 1;
                 }
                 continue;
             }
-            lbl_805E14D0[index] = 1;
+            s_isDone[index] = 1;
             Vector3 *value;
             Vector3 *destination;
             Vector3 *previous;
@@ -1317,20 +1326,20 @@ void fn_8041D580(void *data) {
             if (otherIndex == -1) {
                 destination = previous = &result;
             } else {
-                destination = previous = &lbl_805E1490[otherIndex];
-                lbl_805E14E0[otherIndex] = 1;
+                destination = previous = &s_blendedVectors[otherIndex];
+                s_hasBlended[otherIndex] = 1;
             }
-            if (lbl_805E14E0[index] != 0) {
-                value = &lbl_805E1490[index];
+            if (s_hasBlended[index] != 0) {
+                value = &s_blendedVectors[index];
             } else {
                 value = source;
             }
-            MotionBlend *blend = MOTION_STEP_BLEND(data, index);
+            MotionBlend *blend = MOTION_POINTER(MotionBlend, data, index * 2 + 1);
             if (blend->flags & MOTION_BLEND_FLAG_1) {
                 if (i == 0) {
                     previous = &state->unknown30.value;
                 }
-                InterpolateVector(destination, value, previous, lbl_805E14F0[index]);
+                InterpolateVector(destination, value, previous, s_ratios[index]);
             } else {
                 *destination = *value;
             }
@@ -1360,6 +1369,33 @@ MotionNode *fn_8041D448(MotionNode *node, unsigned int nodeId) {
         }
     }
     return 0;
+}
+
+/* The player of an id, or null when the id names no player or the player is not active (name
+ * inferred; 0x1800C0 in the PS2 release, which has the lookup of FindPlayer written out too). */
+static MotionPlayer *FindActivePlayer(_stMtnPlayWork *control, int id) {
+    int index = control->playerList.playerIndexOfId[id];
+    MotionPlayer *player;
+
+    if (index == -1) {
+        return 0;
+    }
+    player = &control->players[index];
+    if (player->flags & MOTION_PLAYER_ACTIVE) {
+        return player;
+    }
+    return 0;
+}
+
+/* The player of an id, or null when the id names no player (name inferred; 0x180120 in the PS2
+ * release). */
+static MotionPlayer *FindPlayer(_stMtnPlayWork *control, int id) {
+    int index = control->playerList.playerIndexOfId[id];
+
+    if (index == -1) {
+        return 0;
+    }
+    return &control->players[index];
 }
 
 MotionTransform *fn_8041D31C(const MotionNode *node, unsigned int nodeId) {
@@ -1718,6 +1754,19 @@ void fn_8041C2E0(PackNode *node, PackNode *root, MotionTrackNode **track,
     }
 }
 
+/* Creates the tracks of a player for the tree below a node (name inferred; 0x180E30 in the PS2
+ * release). */
+static void CreateTracks(MotionTrackNode *tracks, PackNode *root) {
+    MotionTrackNode *last = 0;
+    MotionTrackNode *first = tracks;
+
+    if (tracks != 0) {
+        fn_8041C854(&tracks, &last, root);
+        tracks = first;
+        fn_8041C2E0(root, root, &tracks, first);
+    }
+}
+
 void fn_8041BE30(_stMtnPlayWork *control, MotionNode **nextNode, MotionBlend *blends,
                  MotionNodeEntry **nextEntries, MotionTransform **nextTransform,
                  MotionTrackNode **tracks, PackNode *definition) {
@@ -1890,23 +1939,10 @@ void fn_8041BE30(_stMtnPlayWork *control, MotionNode **nextNode, MotionBlend *bl
     }
 }
 
-/* Creates the tracks of a player for the tree below a node (name inferred; the Xbox release keeps
- * the function at 0x36A440). */
-static inline void CreateTracks(MotionTrackNode *tracks, PackNode *root) {
-    MotionTrackNode *last = 0;
-    MotionTrackNode *first = tracks;
-
-    if (tracks != 0) {
-        fn_8041C854(&tracks, &last, root);
-        tracks = first;
-        fn_8041C2E0(root, root, &tracks, first);
-    }
-}
-
-/* Creates the nodes of a control for the tree below a node (name inferred; the Xbox release keeps
- * the function at 0x36B370). */
-static inline void CreateNodes(_stMtnPlayWork *control, MotionBlend *blends,
-                               MotionNodeEntry *entries, PackNode *root) {
+/* Creates the nodes of a control for the tree below a node (name inferred; 0x181420 in the PS2
+ * release). */
+static void CreateNodes(_stMtnPlayWork *control, MotionBlend *blends, MotionNodeEntry *entries,
+                        PackNode *root) {
     MotionTransform *nextTransform = control->transforms;
     MotionNode *nextNode = control->rootNode;
     MotionTrackNode *tracks[4];
@@ -2024,9 +2060,6 @@ _stMtnPlayWork *fn_8041B908(unsigned int id, int playerCount) {
         printf("Cannot find bone data.\n");
         return 0;
     }
-    /* Matching workaround: the field is copied into an int before the comparison. Comparing the
-     * unsigned short with 0xFF directly compiles to an unsigned compare (cmplwi) where the target
-     * compares signed (cmpwi). Revisit if the field turns out to be wider or signed. */
     boneType = info->value04;
     if (boneType != 0xFF) {
         printf("Illegal bonetype.\n");
@@ -2561,7 +2594,7 @@ void fn_8041A83C(_stMtnPlayWork *control, MotionNode *node) {
     //! @bug A single changed ratio triggers restoration of every listed slot, even those
     //! skipped by the conditional save. Preserve the incoming ratios in portable builds.
 #ifndef SHADOW_MATCHING
-    memcpy(ratios, lbl_805E14F0, sizeof(ratios));
+    memcpy(ratios, s_ratios, sizeof(ratios));
 #endif
 
     if (node->definition->values[0] == 1 &&
@@ -2578,9 +2611,9 @@ void fn_8041A83C(_stMtnPlayWork *control, MotionNode *node) {
             break;
         }
         if (node->entries[index].unknown00 != 0) {
-            ratios[index] = lbl_805E14F0[index];
-            lbl_805E14F0[index] = node->blends[index].ratioSecond * node->entries[index].unknown08 +
-                                  node->entries[index].unknown0C;
+            ratios[index] = s_ratios[index];
+            s_ratios[index] = node->blends[index].ratioSecond * node->entries[index].unknown08 +
+                              node->entries[index].unknown0C;
             changedRatios = 1;
         }
     }
@@ -2630,7 +2663,7 @@ void fn_8041A83C(_stMtnPlayWork *control, MotionNode *node) {
             if (index == -1) {
                 break;
             }
-            lbl_805E14F0[index] = ratios[index];
+            s_ratios[index] = ratios[index];
         }
     }
     if (node->second != 0) {
@@ -2662,17 +2695,17 @@ void fn_8041A440(_stMtnPlayWork *control) {
         }
         MotionPlayer *player = &control->players[index];
         if (i == 0 && (player->blend->flags & MOTION_BLEND_FLAG_1)) {
-            lbl_805E12E0[4] = control->unknown30;
+            s_matrices[4] = control->unknown30;
         }
-        lbl_805E12E0[i] = player->unknown00;
+        s_matrices[i] = player->unknown00;
     }
     for (i = 0; i < control->playerList.count; i++) {
         index = control->playerList.listedIndices[i];
         if (index == -1) {
             break;
         }
-        lbl_805E14D0[index] = 0;
-        lbl_805E14E0[index] = 0;
+        s_isDone[index] = 0;
+        s_hasBlended[index] = 0;
     }
     do {
         for (i = 0, pending = 0; i < control->playerList.count; i++) {
@@ -2681,18 +2714,18 @@ void fn_8041A440(_stMtnPlayWork *control) {
                 break;
             }
             if (pending && control->playerList.unknown0C[index] == -1) {
-                lbl_805E14C0[index] = 1;
+                s_isWaiting[index] = 1;
                 continue;
             }
-            lbl_805E14C0[index] = 0;
+            s_isWaiting[index] = 0;
             for (int j = i + 1; j < control->playerList.count; j++) {
                 int otherIndex = control->playerList.listedIndices[j];
                 if (otherIndex == -1) {
                     break;
                 }
-                if (lbl_805E14D0[otherIndex] == 0 &&
+                if (s_isDone[otherIndex] == 0 &&
                     control->playerList.unknown0C[otherIndex] == index) {
-                    lbl_805E14C0[index] = 1;
+                    s_isWaiting[index] = 1;
                     pending = 1;
                     break;
                 }
@@ -2703,18 +2736,18 @@ void fn_8041A440(_stMtnPlayWork *control) {
             if (index == -1) {
                 break;
             }
-            if (lbl_805E14D0[index] != 0) {
+            if (s_isDone[index] != 0) {
                 continue;
             }
             MotionPlayer *player = &control->players[index];
-            if (lbl_805E14C0[index] != 0) {
-                if (lbl_805E14E0[index] == 0) {
-                    lbl_805E13D0[index] = player->unknown00;
-                    lbl_805E14E0[index] = 1;
+            if (s_isWaiting[index] != 0) {
+                if (s_hasBlended[index] == 0) {
+                    s_blendedMatrices[index] = player->unknown00;
+                    s_hasBlended[index] = 1;
                 }
                 continue;
             }
-            lbl_805E14D0[index] = 1;
+            s_isDone[index] = 1;
             Matrix34 *value;
             Matrix34 *destination;
             Matrix34 *previous;
@@ -2722,11 +2755,11 @@ void fn_8041A440(_stMtnPlayWork *control) {
             if (otherIndex == -1) {
                 destination = previous = &control->unknown30;
             } else {
-                destination = previous = &lbl_805E13D0[otherIndex];
-                lbl_805E14E0[otherIndex] = 1;
+                destination = previous = &s_blendedMatrices[otherIndex];
+                s_hasBlended[otherIndex] = 1;
             }
-            if (lbl_805E14E0[index] != 0) {
-                value = &lbl_805E13D0[index];
+            if (s_hasBlended[index] != 0) {
+                value = &s_blendedMatrices[index];
             } else {
                 value = &player->unknown00;
             }
@@ -2734,7 +2767,7 @@ void fn_8041A440(_stMtnPlayWork *control) {
                 if (i == 0) {
                     previous = &control->unknown30;
                 }
-                fn_80420590(destination, value, previous, lbl_805E14F0[index]);
+                fn_80420590(destination, value, previous, s_ratios[index]);
             } else {
                 *destination = *value;
             }
@@ -2747,7 +2780,7 @@ void fn_8041A440(_stMtnPlayWork *control) {
         if (index == -1) {
             break;
         }
-        lbl_805E14F0[index] = control->players[index].blend->ratioSecond;
+        s_ratios[index] = control->players[index].blend->ratioSecond;
     }
     lbl_805F13A8->Push();
     *lbl_805F13A8->GetTop() = control->unknown30;
@@ -2909,6 +2942,27 @@ void fn_80419F5C(_stMtnPlayWork *control) {
     }
 }
 
+/* Clears bits 16 to 23 of the flags of a control, steps each listed player (the list ends at -1)
+ * and runs fn_80419F5C (name inferred; 0x183D30 in the PS2 release and 0x36E2F0 in the Xbox
+ * release). */
+static void UpdatePlayers(_stMtnPlayWork *control) {
+    control->flags &= ~0x00FF0000;
+    for (int i = 0; i < control->playerList.count; i++) {
+        int index = control->playerList.listedIndices[i];
+
+        if (index == -1) {
+            break;
+        }
+        MotionPlayer *player = &control->players[index];
+        player->flags &= 0xFFFF;
+        fn_8041AB3C(control, index);
+        if (player->flags & MOTION_PLAYER_ACTIVE) {
+            player->unknown12C = player->range.currentFrame;
+        }
+    }
+    fn_80419F5C(control);
+}
+
 void fn_80419D5C(_stMtnPlayWork *control, int playerIndex) {
     MotionPlayer *player = &control->players[playerIndex];
 
@@ -2962,18 +3016,46 @@ void fn_80419D5C(_stMtnPlayWork *control, int playerIndex) {
     }
 }
 
+/* Applies the frames and the speed that were requested for a player to its range (name inferred;
+ * 0x184030 in the PS2 release): a speed that was not requested is the current one, and a frame that
+ * was not requested is -1. */
+static void ApplyRequestedRange(MotionPlayer *player) {
+    MotionRange *range = &player->range;
+    MotionRange *requested = &player->requestedRange;
+
+    if (!(player->stateFlags & MOTION_PLAYER_REQUEST_SPEED)) {
+        requested->speed = range->speed;
+    }
+    if (!(player->stateFlags & MOTION_PLAYER_REQUEST_START_FRAME)) {
+        requested->startFrame = -1.0f;
+    }
+    if (!(player->stateFlags & MOTION_PLAYER_REQUEST_END_FRAME)) {
+        requested->endFrame = -1.0f;
+    }
+    if (!(player->stateFlags & MOTION_PLAYER_REQUEST_CURRENT_FRAME)) {
+        requested->currentFrame = -1.0f;
+    }
+    int result = fn_8041AD94(range, requested, player->firstFrame, player->lastFrame);
+    if (result & 0x1) {
+        player->flags |= MOTION_PLAYER_FLAG_40000;
+    }
+    if (result & 0x10) {
+        player->flags |= MOTION_PLAYER_ZERO_SPEED;
+    }
+}
+
 void fn_80419BA8(Vector3 *result, MotionPlayer *player, MotionRange *range, int reset) {
     MotionScaledVectorTrack *track = (MotionScaledVectorTrack *)(player->tracks + 1);
     MotionKeyCursor *curves = track->curves;
 
     if (range->speed >= 0.0f) {
-        motionControlCurveEvaluator0 = fn_8041525C;
-        motionControlCurveEvaluator1 = fn_80414FD0;
-        motionControlCurveBothEvaluator = fn_80414CBC;
+        s_evaluateValue = fn_8041525C;
+        s_evaluateSlope = fn_80414FD0;
+        s_evaluateValueAndSlope = fn_80414CBC;
     } else if (range->speed < 0.0f) {
-        motionControlCurveEvaluator0 = fn_804149E0;
-        motionControlCurveEvaluator1 = fn_8041474C;
-        motionControlCurveBothEvaluator = fn_80414438;
+        s_evaluateValue = fn_804149E0;
+        s_evaluateSlope = fn_8041474C;
+        s_evaluateValueAndSlope = fn_80414438;
     }
     fn_8041575C(range);
     *result = track->value;
@@ -2981,7 +3063,7 @@ void fn_80419BA8(Vector3 *result, MotionPlayer *player, MotionRange *range, int 
         if (reset) {
             fn_80413B30(&curves[0]);
         }
-        result->x = motionControlCurveEvaluator0(&curves[0]);
+        result->x = s_evaluateValue(&curves[0]);
         if (track->scale > 0.0f) {
             result->x *= track->scale;
         }
@@ -2993,7 +3075,7 @@ void fn_80419BA8(Vector3 *result, MotionPlayer *player, MotionRange *range, int 
         if (reset) {
             fn_80413B30(&curves[1]);
         }
-        result->y = motionControlCurveEvaluator0(&curves[1]);
+        result->y = s_evaluateValue(&curves[1]);
         if (track->scale > 0.0f) {
             result->y *= track->scale;
         }
@@ -3002,7 +3084,7 @@ void fn_80419BA8(Vector3 *result, MotionPlayer *player, MotionRange *range, int 
         if (reset) {
             fn_80413B30(&curves[2]);
         }
-        result->z = motionControlCurveEvaluator0(&curves[2]);
+        result->z = s_evaluateValue(&curves[2]);
         if (track->scale > 0.0f) {
             result->z *= track->scale;
         }
@@ -3186,28 +3268,7 @@ void fn_804192EC(_stMtnPlayWork *control) {
                 if (player->stateFlags &
                     (MOTION_PLAYER_REQUEST_SPEED | MOTION_PLAYER_REQUEST_START_FRAME |
                      MOTION_PLAYER_REQUEST_END_FRAME | MOTION_PLAYER_REQUEST_CURRENT_FRAME)) {
-                    MotionRange *range = &player->range;
-                    MotionRange *requested = &player->requestedRange;
-                    if (!(player->stateFlags & MOTION_PLAYER_REQUEST_SPEED)) {
-                        requested->speed = range->speed;
-                    }
-                    if (!(player->stateFlags & MOTION_PLAYER_REQUEST_START_FRAME)) {
-                        requested->startFrame = -1.0f;
-                    }
-                    if (!(player->stateFlags & MOTION_PLAYER_REQUEST_END_FRAME)) {
-                        requested->endFrame = -1.0f;
-                    }
-                    if (!(player->stateFlags & MOTION_PLAYER_REQUEST_CURRENT_FRAME)) {
-                        requested->currentFrame = -1.0f;
-                    }
-                    int result =
-                        fn_8041AD94(range, requested, player->firstFrame, player->lastFrame);
-                    if (result & 0x1) {
-                        player->flags |= MOTION_PLAYER_FLAG_40000;
-                    }
-                    if (result & 0x10) {
-                        player->flags |= MOTION_PLAYER_ZERO_SPEED;
-                    }
+                    ApplyRequestedRange(player);
                 }
                 if (player->stateFlags & MOTION_PLAYER_STATE_2000) {
                     fn_8041CE74(control->rootNode, index);
@@ -3263,7 +3324,7 @@ void fn_80418A4C(_stMtnPlayWork *control) {
                 }
                 break;
             case 0:
-                player->blend->unknown20 += player->blend->speed * lbl_805EDD60;
+                player->blend->unknown20 += player->blend->speed * s_speedFactor;
                 player->blend->ratioSecond = player->blend->unknown20 / player->blend->frames;
                 if (player->blend->ratioSecond > 0.9999f) {
                     player->flags |= MOTION_PLAYER_FLAG_800000;
@@ -3367,8 +3428,8 @@ void fn_80418A4C(_stMtnPlayWork *control) {
                         range->speed = frame - range->currentFrame;
                     }
                 }
-                if (lbl_805EDD60 > MOTION_LIMIT_EPSILON) {
-                    range->speed /= lbl_805EDD60;
+                if (s_speedFactor > MOTION_LIMIT_EPSILON) {
+                    range->speed /= s_speedFactor;
                 }
                 player->flags &= ~MOTION_PLAYER_ZERO_SPEED;
                 break;
@@ -3379,7 +3440,7 @@ void fn_80418A4C(_stMtnPlayWork *control) {
             resetCurves = 1;
         }
         if (!(player->flags & MOTION_PLAYER_ZERO_SPEED)) {
-            range->currentFrame += range->speed * lbl_805EDD60;
+            range->currentFrame += range->speed * s_speedFactor;
             if (player->flags & MOTION_PLAYER_NUDGE_AT_LIMIT) {
                 if (fn_8000A980(range->endFrame - range->startFrame) < MOTION_LIMIT_EPSILON) {
                     range->currentFrame = range->endFrame;
@@ -3479,13 +3540,13 @@ void fn_804188A0(_stMtnPlayWork *control) {
         player = &control->players[playerIndex];
         if (player->flags & MOTION_PLAYER_ACTIVE) {
             if (player->range.speed >= 0.0f) {
-                motionControlCurveEvaluator0 = fn_8041525C;
-                motionControlCurveEvaluator1 = fn_80414FD0;
-                motionControlCurveBothEvaluator = fn_80414CBC;
+                s_evaluateValue = fn_8041525C;
+                s_evaluateSlope = fn_80414FD0;
+                s_evaluateValueAndSlope = fn_80414CBC;
             } else if (player->range.speed < 0.0f) {
-                motionControlCurveEvaluator0 = fn_804149E0;
-                motionControlCurveEvaluator1 = fn_8041474C;
-                motionControlCurveBothEvaluator = fn_80414438;
+                s_evaluateValue = fn_804149E0;
+                s_evaluateSlope = fn_8041474C;
+                s_evaluateValueAndSlope = fn_80414438;
             }
 
             if (control->flags & MOTION_CONTROL_WHOLE_FRAMES) {
@@ -3521,7 +3582,7 @@ void fn_804186A0(_stMtnPlayWork *control, MotionNode *node) {
     //! @bug A single changed ratio triggers restoration of every listed slot, even those
     //! skipped by the conditional save. Preserve the incoming ratios in portable builds.
 #ifndef SHADOW_MATCHING
-    memcpy(ratios, lbl_805E14F0, sizeof(ratios));
+    memcpy(ratios, s_ratios, sizeof(ratios));
 #endif
 
     if (node->second != 0) {
@@ -3533,9 +3594,9 @@ void fn_804186A0(_stMtnPlayWork *control, MotionNode *node) {
             break;
         }
         if (node->entries[index].unknown00 != 0) {
-            ratios[index] = lbl_805E14F0[index];
-            lbl_805E14F0[index] = node->blends[index].ratioSecond * node->entries[index].unknown08 +
-                                  node->entries[index].unknown0C;
+            ratios[index] = s_ratios[index];
+            s_ratios[index] = node->blends[index].ratioSecond * node->entries[index].unknown08 +
+                              node->entries[index].unknown0C;
             changedRatios = 1;
         }
     }
@@ -3568,7 +3629,7 @@ void fn_804186A0(_stMtnPlayWork *control, MotionNode *node) {
                 if (index == -1) {
                     break;
                 }
-                lbl_805E14F0[index] = ratios[index];
+                s_ratios[index] = ratios[index];
             }
         }
         if (node->second != 0) {
@@ -3674,7 +3735,7 @@ void fn_80418044(_stMtnPlayWork *control) {
                 }
                 player->unknown00 = *lbl_805F13A8->GetTop();
                 result = player->unknown00;
-                lbl_805E12E0[i] = result;
+                s_matrices[i] = result;
                 lbl_805F13A8->Pop();
                 if (i == 0) {
                     if (player->blend->flags & MOTION_BLEND_FLAG_1) {
@@ -3701,7 +3762,7 @@ void fn_80418044(_stMtnPlayWork *control) {
                         }
                         lbl_805F13A8->GetTop()->Multiply(control->unknown30);
                         control->unknown30 = *lbl_805F13A8->GetTop();
-                        lbl_805E12E0[4] = control->unknown30;
+                        s_matrices[4] = control->unknown30;
                         lbl_805F13A8->Pop();
                         fn_80420590(&result, &result, &control->unknown30,
                                     player->blend->ratioSecond);
@@ -3719,7 +3780,7 @@ void fn_80418044(_stMtnPlayWork *control) {
         if (index == -1) {
             break;
         }
-        lbl_805E14F0[index] = control->players[index].blend->ratioSecond;
+        s_ratios[index] = control->players[index].blend->ratioSecond;
     }
     fn_804186A0(control, control->rootNode);
 }
@@ -3799,10 +3860,9 @@ void fn_804175C8(_stMtnPlayWork *control) {
                     fn_804113E8(&control->unknown30, &control->unknown60);
                 }
             }
-            /* Matching workaround: the empty case for kind 2. The original has an unreachable
-             * branch past the switch in front of the code of kind 0 (0x80417924), which the
-             * compiler leaves only for a case of its own. Revisit if another form gives that
-             * branch. */
+            /* The case without statements is in the original too: the PS2 release compares the kind
+             * with 2 (0x1868E8), and the GameCube releases have a branch of its own for it
+             * (0x80417924 in the USA release). */
             switch (player->blend->kindSecond) {
             case 2:
             default:
@@ -3878,8 +3938,8 @@ void fn_804175C8(_stMtnPlayWork *control) {
             if (index == -1) {
                 break;
             }
-            lbl_805E14D0[index] = 0;
-            lbl_805E14E0[index] = 0;
+            s_isDone[index] = 0;
+            s_hasBlended[index] = 0;
         }
         do {
             for (i = 0, pending = 0; i < players->count; i++) {
@@ -3888,17 +3948,17 @@ void fn_804175C8(_stMtnPlayWork *control) {
                     break;
                 }
                 if (pending && players->unknown0C[index] == -1) {
-                    lbl_805E14C0[index] = 1;
+                    s_isWaiting[index] = 1;
                     continue;
                 }
-                lbl_805E14C0[index] = 0;
+                s_isWaiting[index] = 0;
                 for (int j = i + 1; j < players->count; j++) {
                     otherIndex = players->listedIndices[j];
                     if (otherIndex == -1) {
                         break;
                     }
-                    if (lbl_805E14D0[otherIndex] == 0 && players->unknown0C[otherIndex] == index) {
-                        lbl_805E14C0[index] = 1;
+                    if (s_isDone[otherIndex] == 0 && players->unknown0C[otherIndex] == index) {
+                        s_isWaiting[index] = 1;
                         pending = 1;
                         break;
                     }
@@ -3909,33 +3969,33 @@ void fn_804175C8(_stMtnPlayWork *control) {
                 if (index == -1) {
                     break;
                 }
-                if (lbl_805E14D0[index] != 0) {
+                if (s_isDone[index] != 0) {
                     continue;
                 }
                 player = &control->players[index];
                 offset = player->unknownF0.value;
                 *lbl_805F13A8->GetTop() = player->unknown00;
                 fn_8041157C(&offset, 0, &offset);
-                if (lbl_805E14C0[index] != 0) {
-                    if (lbl_805E14E0[index] == 0) {
-                        lbl_805E1490[index] = offset;
-                        lbl_805E14E0[index] = 1;
+                if (s_isWaiting[index] != 0) {
+                    if (s_hasBlended[index] == 0) {
+                        s_blendedVectors[index] = offset;
+                        s_hasBlended[index] = 1;
                     }
                     continue;
                 }
-                lbl_805E14D0[index] = 1;
+                s_isDone[index] = 1;
                 Vector3 *value;
                 Vector3 *destination;
                 Vector3 *previous;
                 otherIndex = players->unknown0C[index];
                 if (otherIndex == -1) {
-                    destination = previous = &lbl_805E1490[index];
+                    destination = previous = &s_blendedVectors[index];
                 } else {
-                    destination = previous = &lbl_805E1490[otherIndex];
-                    lbl_805E14E0[otherIndex] = 1;
+                    destination = previous = &s_blendedVectors[otherIndex];
+                    s_hasBlended[otherIndex] = 1;
                 }
-                if (lbl_805E14E0[index] != 0) {
-                    value = &lbl_805E1490[index];
+                if (s_hasBlended[index] != 0) {
+                    value = &s_blendedVectors[index];
                 } else {
                     value = &offset;
                 }
@@ -3967,7 +4027,7 @@ void fn_804175C8(_stMtnPlayWork *control) {
                 control->unknown30 = *lbl_805F13A8->GetTop();
             }
             if (control->playerList.unknown0C[listedIndex] == -1) {
-                reference = lbl_805E1490[listedIndex];
+                reference = s_blendedVectors[listedIndex];
             }
             offset.x = movement.x - reference.x;
             offset.y = movement.y - reference.y;
@@ -4836,28 +4896,6 @@ void fn_80415F98(_stMtnPlayWork *control, int id, unsigned int nodeId, float fac
     }
 }
 
-/* Clears bits 16 to 23 of the flags of a control, steps each listed player (the list ends at -1)
- * and runs fn_80419F5C (name inferred). The Xbox release keeps the function at 0x36E2F0 and the PS2
- * release at 0x183D30, there between fn_80419F5C and fn_80419D5C; the GameCube release has it
- * expanded in fn_80415EA4 only. */
-static inline void UpdatePlayers(_stMtnPlayWork *control) {
-    control->flags &= ~0x00FF0000;
-    for (int i = 0; i < control->playerList.count; i++) {
-        int index = control->playerList.listedIndices[i];
-
-        if (index == -1) {
-            break;
-        }
-        MotionPlayer *player = &control->players[index];
-        player->flags &= 0xFFFF;
-        fn_8041AB3C(control, index);
-        if (player->flags & MOTION_PLAYER_ACTIVE) {
-            player->unknown12C = player->range.currentFrame;
-        }
-    }
-    fn_80419F5C(control);
-}
-
 /* Updates a control (behaviour inferred): its players and then the control as a whole. All of it
  * happens on a matrix pushed onto the matrix stack and set to the identity by
  * Matrix34::SetIdentity, which is popped at the end. */
@@ -4906,25 +4944,6 @@ void fn_80415DBC(_stMtnPlayWork *control, Vector3 *vector) {
         return;
     }
     *vector = control->vectors[5].value;
-}
-
-/* The player of an id, or null when the id names no player or the player is not active.
- * Matching workaround: the lookup is repeated here instead of calling FindPlayer. At the inline
- * depth of 1 an inline function that calls another inline function stays an out-of-line call,
- * and the target has the lookup expanded in every caller. Revisit if another inline setting is
- * found for this code. */
-static inline MotionPlayer *FindActivePlayer(_stMtnPlayWork *control, int id) {
-    int index = control->playerList.playerIndexOfId[id];
-    MotionPlayer *player;
-
-    if (index == -1) {
-        return 0;
-    }
-    player = &control->players[index];
-    if (player->flags & MOTION_PLAYER_ACTIVE) {
-        return player;
-    }
-    return 0;
 }
 
 /* Copies the range of an active player. */
@@ -4992,7 +5011,7 @@ void fn_80415BDC(_stMtnPlayWork *control, const Vector3 *offset) {
 /* The same as fn_80415854 with fn_80411DEC and its own last player. */
 int fn_80415A18(_stMtnPlayWork *control, int id, unsigned short eventId, void *destination,
                 int repeats) {
-    MotionPlayer *player;
+    static MotionPlayer *player;
     unsigned short motionId = 0;
     int stopped = 0;
     MotionRange range;
@@ -5000,13 +5019,11 @@ int fn_80415A18(_stMtnPlayWork *control, int id, unsigned short eventId, void *d
 
     if (control != 0) {
         player = FindActivePlayer(control, id);
-        motionControlLastPlayer0 = player;
         if (player == 0) {
             return 0;
         }
         motionId = player->motionId;
     }
-    player = motionControlLastPlayer0;
     if (player == 0) {
         return 0;
     }
@@ -5015,7 +5032,7 @@ int fn_80415A18(_stMtnPlayWork *control, int id, unsigned short eventId, void *d
     range.endFrame = player->range.endFrame;
     range.speed = player->range.speed;
     range.currentFrame = player->range.currentFrame;
-    range.speed *= lbl_805EDD60;
+    range.speed *= s_speedFactor;
     if (player->flags & MOTION_PLAYER_ZERO_SPEED) {
         if (fn_8000A980(range.speed) > 0.0f) {
             stopped = 1;
@@ -5051,7 +5068,7 @@ int fn_80415A18(_stMtnPlayWork *control, int id, unsigned short eventId, void *d
  * control the last player is used again and no call carries an id. Returns the last result. */
 int fn_80415854(_stMtnPlayWork *control, int id, unsigned short *eventId, void **payload,
                 int repeats) {
-    MotionPlayer *player;
+    static MotionPlayer *player;
     unsigned short motionId = 0;
     int stopped = 0;
     MotionRange range;
@@ -5059,13 +5076,11 @@ int fn_80415854(_stMtnPlayWork *control, int id, unsigned short *eventId, void *
 
     if (control != 0) {
         player = FindActivePlayer(control, id);
-        motionControlLastPlayer1 = player;
         if (player == 0) {
             return 0;
         }
         motionId = player->motionId;
     }
-    player = motionControlLastPlayer1;
     if (player == 0) {
         return 0;
     }
@@ -5074,7 +5089,7 @@ int fn_80415854(_stMtnPlayWork *control, int id, unsigned short *eventId, void *
     range.endFrame = player->range.endFrame;
     range.speed = player->range.speed;
     range.currentFrame = player->range.currentFrame;
-    range.speed *= lbl_805EDD60;
+    range.speed *= s_speedFactor;
     if (player->flags & MOTION_PLAYER_ZERO_SPEED) {
         if (fn_8000A980(range.speed) > 0.0f) {
             stopped = 1;
@@ -5123,11 +5138,11 @@ int fn_80415808(_stMtnPlayWork *control, unsigned int nodeId, MotionNodeCallback
 /* Sets the factor that is applied to the speed of a range (a negative factor becomes 0) and
  * returns the previous one. */
 float fn_804157E8(float scale) {
-    float previous = lbl_805EDD60;
+    float previous = s_speedFactor;
 
     if (scale < 0.0f) {
         scale = 0.0f;
     }
-    lbl_805EDD60 = scale;
+    s_speedFactor = scale;
     return previous;
 }
