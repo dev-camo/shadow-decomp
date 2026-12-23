@@ -25,6 +25,14 @@ class Unk80015A7C {
     void fn_80015954(const Matrix34 *transform);
     void fn_80015980(const Vector3 *offset);
     void fn_800159AC();
+    /* Append nodes to the binding list: one for each frame in the hierarchy at frame that the
+     * motion control has a transform for, and one for frame itself when it has none yet, with
+     * field_0x10 as its parent matrix. The frame callbacks of the constructor call them. Their
+     * names are inferred. The PS2 release (SLUS-21261) has both as functions (0x3F5F70 and
+     * 0x3F5E90), and so has the North American Xbox release (0x493B0 and 0x49480); on the GameCube
+     * they are expanded into the callbacks (USA (GUPE8P) 0x80015588 and 0x80015488). */
+    void AddHierarchyNodes(RwFrame *frame);
+    void AddFrameNode(RwFrame *frame);
     /* Returns the clump (inline; an out-of-line copy is at USA (GUPE8P) 0x8027E4D8, name
      * inferred). */
     RpClump *fn_8027E4D8() {
@@ -41,6 +49,9 @@ class Unk80015A7C {
 
   private:
     void fn_800158C4();
+    /* Updates the world matrix of the frame that field_0xC, the current node, is bound to
+     * (behaviour from its body). */
+    void fn_80015740();
 };
 CHECK_SIZEOF(Unk80015A7C, 0x1C);
 
