@@ -1046,10 +1046,7 @@ config.libs = [
             Object(Matching, "Game/EnemyDispCommon.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_801A1E48.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_801A1FA0.cpp", cflags=cflags_game_cpp),
-            # Relocatable-object comparison, the same in USA (GUPE8P), Japan (GUPJ8P) and PAL
-            # (GUPP8P): 30 of the 32 functions have identical words. fn_801A3CE4 is 87 words
-            # against the original's 89 and fn_801A3F0C is 32 against 33.
-            Object(NonMatching, "Game/fn_801A35AC.cpp", cflags=cflags_game_noauto),
+            Object(Matching, "Game/fn_801A35AC.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_801A4430.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_801A54E8.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_801A61E4.cpp", cflags=cflags_game_cpp),
