@@ -326,15 +326,15 @@ static RwBool _rxGCAtomicAllInOnePipelineInit(RxPipelineNode *self) {
 
 RwChar lbl_8056D8B0[] = "GameCubeAtomicAllInOne.csl";
 
-static RxNodeDefinition nodeGameCubeAtomicAllInOneCSL = {
-    lbl_8056D8B0,
-    {_rxGCAtomicAllInOneNode, NULL, NULL, _rxGCAtomicAllInOnePipelineInit, NULL, NULL, NULL},
-    {0, NULL, NULL, 0, NULL},
-    sizeof(RxGameCubeAllInOneData),
-    rxNODEDEFCONST,
-    0,
-};
-
 RxNodeDefinition *RxNodeDefinitionGetGameCubeAtomicAllInOne(void) {
+    static RxNodeDefinition nodeGameCubeAtomicAllInOneCSL = {
+        lbl_8056D8B0,
+        {_rxGCAtomicAllInOneNode, NULL, NULL, _rxGCAtomicAllInOnePipelineInit, NULL, NULL, NULL},
+        {0, NULL, NULL, 0, NULL},
+        sizeof(RxGameCubeAllInOneData),
+        rxNODEDEFCONST,
+        0,
+    };
+
     return &nodeGameCubeAtomicAllInOneCSL;
 }

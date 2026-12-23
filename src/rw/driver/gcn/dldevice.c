@@ -117,12 +117,6 @@ static RwInt32 _RwDlFrameWait = 0;
 /* Whether a frame was shown on this retrace */
 static RwInt32 _RwDlFrameGo = 0;
 
-/* Counts the halves of a frame drawn in two halves */
-static RwInt32 swap = 0;
-
-/* Whether GX has been initialized */
-static RwInt32 gxInit = 0;
-
 /* The number of entries of the frame queue */
 static RwInt32 _RwDlLatency = 3;
 
@@ -162,6 +156,7 @@ RwMatrix _RwDlInvCamLTM;
  * it (or disables it when the queue is empty), wakes threads waiting for the queue, and marks a
  * frame as drawn (after both halves of a double height frame) (inferred helper) */
 static inline void FrameQueueAdvance(void) {
+    static RwInt32 swap = 0; /* counts the halves of a frame drawn in two halves */
     RwInt32 next = (_RwDlFrameCurrent + 1) % _RwDlLatency;
 
     if (next == _RwDlFrameNew) {
@@ -330,6 +325,7 @@ static inline RwBool DeviceOpen(RwEngineOpenParams *openParams) {
 
 /* Initializes GX and VI for the render mode and installs the display callbacks (inferred helper) */
 static inline RwBool DeviceStart(void) {
+    static RwInt32 gxInit = 0; /* whether GX has been initialized */
     GXRenderModeObj *renderMode;
     RwInt32 pixelFormat;
 
@@ -516,24 +512,6 @@ static RwBool _rwDlSystem(RwInt32 request, void *out, void *inOut, RwInt32 numIn
 
 /* The projection of the camera being updated */
 static f32 projVector[7] = {GX_PERSPECTIVE, 1.0f, 0.0f, 1.0f, 0.0f, 1.0f, 0.0f};
-
-/* The device */
-static RwDevice rwDlDriverDevice = {
-    1.0f,
-    _rwDlSystem,
-    0.0f,
-    0.99999994f,
-    _rwDlSetRenderState,
-    _rwDlGetRenderState,
-    _rwDlIm2DRenderLine,
-    _rwDlIm2DRenderTriangle,
-    _rwDlIm2DRenderPrimitive,
-    _rwDlIm2DRenderIndexedPrimitive,
-    NULL,
-    NULL,
-    NULL,
-    NULL,
-};
 
 /* Clears a camera's raster: by drawing a rectangle, or with the next frame buffer copy when
  * clearing with copies */
@@ -789,6 +767,23 @@ RwBool _rwDlRasterShowRaster(void *out, void *inOut, RwInt32 numIn) {
 
 /* The device */
 RwDevice *_rwDeviceGetHandle(void) {
+    static RwDevice rwDlDriverDevice = {
+        1.0f,
+        _rwDlSystem,
+        0.0f,
+        0.99999994f,
+        _rwDlSetRenderState,
+        _rwDlGetRenderState,
+        _rwDlIm2DRenderLine,
+        _rwDlIm2DRenderTriangle,
+        _rwDlIm2DRenderPrimitive,
+        _rwDlIm2DRenderIndexedPrimitive,
+        NULL,
+        NULL,
+        NULL,
+        NULL,
+    };
+
     return &rwDlDriverDevice;
 }
 

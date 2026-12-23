@@ -5,9 +5,6 @@
 
 RtCharsetBuffer _rtgBuffer = {0};
 
-/* the character that is not drawn: a space, until a string is printed without hiding spaces */
-static RwChar space = ' ';
-
 /* Fills a quad of four vertices and six indices for each drawn character of a string, its
  * characters side by side from a screen position and clipped to the camera's raster; returns
  * the number of quads */
@@ -15,6 +12,8 @@ static RwInt32 CharsetProcessString(const RwChar *string, RwUInt32 count, RtChar
                                     RwInt32 x, RwInt32 y, RwIm2DVertex *vertices,
                                     RwImVertexIndex *indices, RwImVertexIndex baseIndex,
                                     RwBool hideSpaces) {
+    /* the character that is not drawn: a space, until a string is printed without hiding spaces */
+    static RwChar space = ' ';
     RtCharsetDesc desc;
     /* One variable with two uses, as in the original, which stores the camera raster height back
      * into the stack slot that _rtCharsetAtariFontGet wrote the font raster size to: first that
