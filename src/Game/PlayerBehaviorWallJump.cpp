@@ -29,7 +29,7 @@ bool WallJump::fn_802EB530(int, const InitializeArgs &) {
     return true;
 }
 
-void WallJump::fn_802EB4B8(int, const InitializeArgs &args) {
+void WallJump::Initialize(int, const InitializeArgs &args) {
     const InitializeArgsWallJump *wjArgs = dynamic_cast<const InitializeArgsWallJump *>(&args);
     fn_80086228(&m_player->field_0x68, boost::bind(&WallJump::fn_80092500, this, _1));
     m_player->field_0x230->fn_8006CB7C(0x10, 10.0f);

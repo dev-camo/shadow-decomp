@@ -49,7 +49,7 @@ UserInput::UserInput(const boost::shared_ptr<PlayerBase> &player)
 
 UserInput::~UserInput() {}
 
-void UserInput::fn_8009E1A4(int previousId, const InitializeArgs &args) {
+void UserInput::Initialize(int previousId, const InitializeArgs &args) {
     (void)previousId;
     (void)args;
     m_indicator = fn_8033A9B8();

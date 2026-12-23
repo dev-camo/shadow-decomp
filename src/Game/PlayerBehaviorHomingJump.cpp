@@ -22,7 +22,7 @@ bool HomingJump::fn_802EB530(int previousId, const InitializeArgs &) {
     return previousId != 0x9;
 }
 
-void HomingJump::fn_802EB4B8(int, const InitializeArgs &args) {
+void HomingJump::Initialize(int, const InitializeArgs &args) {
     const InitializeArgsHomingJump &homingArgs =
         dynamic_cast<const InitializeArgsHomingJump &>(args);
     Vector3 direction(homingArgs.field_0x8);

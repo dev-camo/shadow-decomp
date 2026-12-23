@@ -47,7 +47,7 @@ class Event : public BehaviorBase {
   public:
     explicit Event(const boost::shared_ptr<Diablon> &diablon);
     virtual ~Event();
-    virtual void Enter(s32 previousId, const InitializeArgs &args);
+    virtual void Initialize(s32 previousId, const InitializeArgs &args);
     virtual void Exit(s32 nextId);
     virtual void Update(float dt);
 
@@ -79,7 +79,7 @@ class Event : public BehaviorBase {
     /* Bit 0 is set while the demo runs (Exit then calls fn_80175EEC with StageAction::Play); bit 1
      * once event 2 has sent its end signal (fn_80175EEC with StageAction::Goal). */
     /* 0x30 */ UnkBitFlags_80014E04 m_flags;
-    /* The index into s_events, from Enter's InitializeArgsEvent. */
+    /* The index into s_events, from Initialize's InitializeArgsEvent. */
     /* 0x34 */ s32 m_eventId;
     /* The delay before the event starts. */
     /* 0x38 */ float m_timer;
@@ -146,7 +146,7 @@ Event::~Event() {}
 
 /* Preconditions: m_diablon must be non-null; args must be an InitializeArgsEvent whose event id
  * is 0, 1 or 2. */
-void Event::Enter(s32, const InitializeArgs &args) {
+void Event::Initialize(s32, const InitializeArgs &args) {
     m_diablon->field_0x88.Set(7);
     m_diablon->field_0x88.Set(8);
     m_eventId = static_cast<const InitializeArgsEvent &>(args).m_eventId;
@@ -156,7 +156,7 @@ void Event::Enter(s32, const InitializeArgs &args) {
     m_state = 0;
 }
 
-/* Preconditions: m_diablon must be non-null; Enter() must have initialised m_flags. */
+/* Preconditions: m_diablon must be non-null; Initialize() must have initialised m_flags. */
 void Event::Exit(s32) {
     m_diablon->field_0x88.Reset(7);
     m_diablon->field_0x88.Reset(8);
@@ -166,7 +166,7 @@ void Event::Exit(s32) {
     }
 }
 
-/* Preconditions: m_diablon and m_diablon->field_0x68 must be non-null; Enter() must have
+/* Preconditions: m_diablon and m_diablon->field_0x68 must be non-null; Initialize() must have
  * initialised m_eventId, m_timer and m_state. */
 void Event::Update(float dt) {
     switch (m_state) {

@@ -15,7 +15,7 @@ class Idle : public BehaviorBase {
   public:
     explicit Idle(const boost::shared_ptr<Diablon> &diablon) : BehaviorBase(diablon, "Idle", 1) {}
     virtual ~Idle();
-    virtual void Enter(s32 previousId, const InitializeArgs &args);
+    virtual void Initialize(s32 previousId, const InitializeArgs &args);
     virtual void Exit(s32 nextId);
     virtual void Update(float dt);
 
@@ -30,7 +30,7 @@ CHECK_SIZEOF(Boss::Diablon::Behavior::Idle, 0x20);
 Idle::~Idle() {}
 
 /* Preconditions: m_diablon, m_diablon->field_0x68, and m_diablon->m_params must be non-null. */
-void Idle::Enter(s32, const InitializeArgs &) {
+void Idle::Initialize(s32, const InitializeArgs &) {
     fn_802D9E4C(m_diablon->field_0x68, Parts::Action(0));
     m_diablon->field_0x88.Set(1);
     m_diablon->field_0x88.Set(3);
@@ -48,7 +48,7 @@ void Idle::Exit(s32) {
 }
 
 /* Preconditions: m_diablon, m_diablon->field_0x68, and m_diablon->m_params must be non-null;
- * Enter() must have initialized m_timer, m_turnDir, and m_yawVel. */
+ * Initialize() must have initialized m_timer, m_turnDir, and m_yawVel. */
 void Idle::Update(float dt) {
     if (m_timer > 0.0f) {
         m_timer -= dt;

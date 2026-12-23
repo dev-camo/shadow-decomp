@@ -18,7 +18,7 @@ bool Ottotto::fn_802EB530(int, const InitializeArgs &) {
     return true;
 }
 
-void Ottotto::fn_802EB4B8(int, const InitializeArgs &) {
+void Ottotto::Initialize(int, const InitializeArgs &) {
     m_player->field_0xA8.Set(0);
     m_player->field_0xA8.Set(2);
     m_player->field_0x230->fn_8006CB7C(0xB, 0.0f);

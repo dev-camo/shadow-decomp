@@ -21,7 +21,7 @@ bool Stream::fn_802EB530(int, const InitializeArgs &) {
     return true;
 }
 
-void Stream::fn_802EB4B8(int, const InitializeArgs &) {
+void Stream::Initialize(int, const InitializeArgs &) {
     m_player->field_0x230->fn_8006CB7C(0x27, 0.0f);
     m_player->field_0xA8.Set(0xF);
     m_player->fn_80073600();

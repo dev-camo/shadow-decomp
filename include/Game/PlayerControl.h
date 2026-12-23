@@ -34,23 +34,23 @@ CHECK_SIZEOF(InitializeArgs, 0x8);
  * NpcNoControl class (in an unnamed namespace; its functions start at 0x8006D150), the first
  * class in the link to use ControlBase. The member names are inferred.
  *
- * The vtable leaves slots 1 to 3 pure. Slots 1 and 2 are named after
- * Player::Control::Approach's implementations and their purpose is unknown. The controller's
- * fn_8009F398 calls slot 2 of the control it replaces with the id of the new arguments, and then
- * slot 1 of the new control with the m_id of the replaced control (0 when there was none) and
- * the arguments; the parameter types are inferred from those two calls, and of the nine
- * implementations of each only Approach's slot 1 reads a parameter (the arguments). Update's name
- * is inferred: ControllerImpl::Update (0x8009F5D8) in the controller's file calls it for the
- * current control with the float that the player's pointer at 0x60 refers to, and Approach adds
- * that float to a time. No override of fn_8006D14C and no call to it were found, so its
- * parameters and result are unknown (declared with none). */
+ * The vtable leaves slots 1 to 3 pure. Initialize's name is inferred from the class of its argument
+ * (see Player::Behavior::Behavior); slot 2 is named after Player::Control::Approach's
+ * implementation. The controller's fn_8009F398 calls slot 2 of the control it replaces with the id
+ * of the new arguments, and then Initialize of the new control with the m_id of the replaced
+ * control (0 when there was none) and the arguments; the parameter types are inferred from those
+ * two calls, and of the nine implementations of each only Approach's Initialize reads a parameter
+ * (the arguments). Update's name is inferred: ControllerImpl::Update (0x8009F5D8) in the
+ * controller's file calls it for the current control with the float that the player's pointer at
+ * 0x60 refers to, and Approach adds that float to a time. No override of fn_8006D14C and no call to
+ * it were found, so its parameters and result are unknown (declared with none). */
 class ControlBase {
   public:
     /* Copies the shared pointer to 0x4 and stores the name and the id at 0xC and 0x10. Approach
      * passes its name, "Approach", and 1. */
     ControlBase(const boost::shared_ptr<PlayerBase> &player, const char *name, int id);
     virtual ~ControlBase() {}
-    virtual void fn_8009E1A4(int previousId, const InitializeArgs &args) = 0;
+    virtual void Initialize(int previousId, const InitializeArgs &args) = 0;
     virtual void fn_8009E17C(int nextId) = 0;
     virtual void Update(float dt) = 0;
     virtual void fn_8006D14C() {}

@@ -19,7 +19,7 @@ namespace Behavior {
 class LightDash : public Behavior {
   public:
     /* Leaves m_dir, m_targetPos, m_dist and (in Japan/PAL) m_stuckTimer uninitialized;
-     * fn_802EB4B8() must run before Update() or fn_802EB454(). */
+     * Initialize() must run before Update() or fn_802EB454(). */
     LightDash(const boost::shared_ptr<PlayerBase> &player);
     virtual ~LightDash();
     /* Returns true when m_player->field_0xA0 bit 3 is set and m_player->field_0x24C->UnkSlot8()
@@ -34,7 +34,7 @@ class LightDash : public Behavior {
      * unchecked) and m_dir toward it, resets m_dist (and Japan/PAL m_stuckTimer) to 0.0f, and
      * starts looped sound 0xE on m_player->field_0x240 into m_sound. m_player and its field_0x230,
      * field_0x234, field_0x23C, field_0x240 and field_0x24C must be non-null (unchecked). */
-    virtual void fn_802EB4B8(int previousId, const InitializeArgs &args);
+    virtual void Initialize(int previousId, const InitializeArgs &args);
     /* Exits LightDash: clears player flags 0x38, 0x36 and 0x35, stops trail effect via
      * fn_800A2D30 and attack via fn_8007792C, scales m_player->field_0x18 by
      * 0.5f * (m_dist / s_searchRange) + 0.5f, and stops m_sound. m_player, m_player->field_0x234

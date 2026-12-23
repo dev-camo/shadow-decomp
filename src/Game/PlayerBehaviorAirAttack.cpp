@@ -24,7 +24,7 @@ bool AirAttack::fn_802EB530(int previousId, const InitializeArgs &) {
     return previousId != 0x1A;
 }
 
-void AirAttack::fn_802EB4B8(int, const InitializeArgs &) {
+void AirAttack::Initialize(int, const InitializeArgs &) {
     m_state = 0;
     m_player->field_0xA8.Set(0x1D);
     m_player->field_0xA0.Set(6);

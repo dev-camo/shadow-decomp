@@ -17,7 +17,7 @@ bool Hide::fn_802EB530(int previousId, const InitializeArgs &) {
     return previousId != 0x23;
 }
 
-void Hide::fn_802EB4B8(int, const InitializeArgs &) {
+void Hide::Initialize(int, const InitializeArgs &) {
     m_player->field_0xA8.Set(0x27);
     m_player->field_0xA8.Set(0x43);
 }

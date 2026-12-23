@@ -80,7 +80,7 @@ class NpcRestartFollow : public ControlBase {
   public:
     NpcRestartFollow(const boost::shared_ptr<PlayerBase> &player);
     virtual ~NpcRestartFollow();
-    virtual void fn_8009E1A4(int previousId, const InitializeArgs &args);
+    virtual void Initialize(int previousId, const InitializeArgs &args);
     virtual void fn_8009E17C(int nextId);
     virtual void Update(float dt);
 
@@ -104,7 +104,7 @@ NpcRestartFollow::NpcRestartFollow(const boost::shared_ptr<PlayerBase> &player)
 
 NpcRestartFollow::~NpcRestartFollow() {}
 
-void NpcRestartFollow::fn_8009E1A4(int, const InitializeArgs &) {
+void NpcRestartFollow::Initialize(int, const InitializeArgs &) {
     m_npc->fn_80073964();
 }
 

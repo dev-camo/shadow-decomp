@@ -82,7 +82,7 @@ bool ChaosControl::fn_802EB530(int previousId, const InitializeArgs &) {
     return false;
 }
 
-void ChaosControl::fn_802EB4B8(int, const InitializeArgs &) {
+void ChaosControl::Initialize(int, const InitializeArgs &) {
     m_player->field_0xA8.Set(0x38);
     m_player->field_0xA8.Reset(2);
     m_player->field_0xA8.Set(0x14);

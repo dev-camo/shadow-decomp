@@ -17,9 +17,9 @@ namespace Behavior {
 class AirAttack : public Behavior {
   public:
     /* Constructs AirAttack with name "AirAttack" and behaviour id 0x1A; leaves m_state, m_timer
-     * and m_hasWeapon uninitialized, as the original does. fn_802EB4B8 sets m_state and
+     * and m_hasWeapon uninitialized, as the original does. Initialize sets m_state and
      * m_hasWeapon on every path before Update runs, and m_timer is set before every state that
-     * reads it (state 2 in fn_802EB4B8; state 5 in states 4 and 7). */
+     * reads it (state 2 in Initialize; state 5 in states 4 and 7). */
     explicit AirAttack(const boost::shared_ptr<PlayerBase> &player);
     virtual ~AirAttack();
     /* Returns true when previousId != 0x1A. */
@@ -31,7 +31,7 @@ class AirAttack : public Behavior {
      * otherwise plays motion 0x21 and clears m_hasWeapon), and calls fn_800A2D08 with field_0x23C.
      * m_player, field_0x230, field_0x23C and (when flag 0x1F is set) field_0x238 must be non-null
      * (unchecked). */
-    virtual void fn_802EB4B8(int previousId, const InitializeArgs &args);
+    virtual void Initialize(int previousId, const InitializeArgs &args);
     /* Clears player flag 0x1D and field_0xA0 bits 6 and 7, and calls fn_800A2CE4 with field_0x23C.
      * m_player and field_0x23C must be non-null (unchecked). */
     virtual void fn_802EB454(int nextId);

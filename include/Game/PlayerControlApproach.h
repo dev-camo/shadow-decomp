@@ -41,7 +41,7 @@ class Approach : public ControlBase {
      * reference cast). When the target still exists, copies the target's weak pointer to its
      * character info to m_targetInfo and passes it to fn_80095A64 of the player's object at
      * 0x248. Clears m_time. */
-    virtual void fn_8009E1A4(int previousId, const InitializeArgs &args);
+    virtual void Initialize(int previousId, const InitializeArgs &args);
     /* Calls fn_80095A40 for the player's object at 0x248. */
     virtual void fn_8009E17C(int nextId);
     virtual void Update(float dt);
@@ -61,7 +61,7 @@ class Approach : public ControlBase {
     /* 0x14 */ int m_action;
     /* 0x18 */ boost::weak_ptr<Target> m_target;
     /* 0x20 */ boost::weak_ptr<CharInfo> m_targetInfo;
-    /* The sum of Update's arguments since fn_8009E1A4, counting only the updates that get past the
+    /* The sum of Update's arguments since Initialize, counting only the updates that get past the
      * target, character info and bit 2 checks (the others end the control before the addition). */
     /* 0x28 */ float m_time;
 };

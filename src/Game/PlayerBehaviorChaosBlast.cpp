@@ -59,7 +59,7 @@ fn_8007B470(UnkMotionEventCallback_8007A390 *callback, const MotionEventCallback
     return callback;
 }
 
-void ChaosBlast::fn_802EB4B8(int, const InitializeArgs &) {
+void ChaosBlast::Initialize(int, const InitializeArgs &) {
     m_player->field_0xA8.Reset(2);
     m_player->field_0xA8.Set(0x16);
     m_player->fn_8007939C(true);

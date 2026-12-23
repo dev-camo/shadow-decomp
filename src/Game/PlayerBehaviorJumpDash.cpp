@@ -29,7 +29,7 @@ bool JumpDash::fn_802EB530(int, const InitializeArgs &) {
     return false;
 }
 
-void JumpDash::fn_802EB4B8(int, const InitializeArgs &) {
+void JumpDash::Initialize(int, const InitializeArgs &) {
     m_player->field_0xA8.Set(5);
     m_player->field_0xA8.Reset(0x32);
     if (m_player->field_0xA8.Test(0x25)) {

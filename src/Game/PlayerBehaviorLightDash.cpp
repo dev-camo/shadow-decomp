@@ -57,7 +57,7 @@ bool LightDash::fn_802EB530(int, const InitializeArgs &) {
     return false;
 }
 
-void LightDash::fn_802EB4B8(int, const InitializeArgs &) {
+void LightDash::Initialize(int, const InitializeArgs &) {
     m_player->field_0xA8.Reset(2);
     m_player->field_0xA8.Set(0x38);
     m_player->field_0xA8.Reset(0x32);

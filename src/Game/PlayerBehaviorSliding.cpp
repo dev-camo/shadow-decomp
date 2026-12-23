@@ -31,7 +31,7 @@ bool Sliding::fn_802EB530(int previousId, const InitializeArgs &) {
     return previousId != 0x7;
 }
 
-void Sliding::fn_802EB4B8(int, const InitializeArgs &) {
+void Sliding::Initialize(int, const InitializeArgs &) {
     m_player->field_0xA8.Set(0);
     m_player->field_0xA8.Set(7);
     m_player->field_0xA0.Set(1);

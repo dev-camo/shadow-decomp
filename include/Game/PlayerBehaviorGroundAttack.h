@@ -16,7 +16,7 @@ namespace Behavior {
  * private member names are inferred. */
 class GroundAttack : public Behavior {
   public:
-    /* Leaves m_comboStep uninitialized; fn_802EB4B8() must run before Update(). */
+    /* Leaves m_comboStep uninitialized; Initialize() must run before Update(). */
     GroundAttack(const boost::shared_ptr<PlayerBase> &player);
     virtual ~GroundAttack();
     /* Returns false when player flag 0x1F is set and m_player->field_0x238->UnkSlot6() != 5; true
@@ -30,7 +30,7 @@ class GroundAttack : public Behavior {
      * (fn_802EB454() must clear it before GroundAttack is destroyed). m_player,
      * m_player->field_0x230, and (when flag 0x1F is set) m_player->field_0x238 must be non-null
      * (unchecked). */
-    virtual void fn_802EB4B8(int previousId, const InitializeArgs &args);
+    virtual void Initialize(int previousId, const InitializeArgs &args);
     /* Exits GroundAttack: clears player flags 0 and 0x3E, resets field_0xA0 bit 6, clears
      * m_player->field_0x74, and adds m_player->field_0xC4 * 60.0f to m_player->field_0x18. m_player
      * must be non-null (unchecked). */

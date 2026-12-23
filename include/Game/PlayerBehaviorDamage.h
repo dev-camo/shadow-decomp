@@ -13,7 +13,7 @@ namespace Behavior {
  * member names are inferred. */
 class Damage : public Behavior {
   public:
-    /* Leaves m_state, m_subState, and m_timer uninitialized; fn_802EB4B8() must run before
+    /* Leaves m_state, m_subState, and m_timer uninitialized; Initialize() must run before
      * Update(). */
     Damage(const boost::shared_ptr<PlayerBase> &player);
     virtual ~Damage();
@@ -31,13 +31,13 @@ class Damage : public Behavior {
      * m_state = 0, m_subState = 0 and m_timer = 0.0f (required before Update() reads them).
      * m_player, m_player->field_0x230, m_player->field_0x240 and m_player->field_0x248 must be
      * non-null (unchecked); fn_800B7D48's preconditions apply on the path without flag 0x25. */
-    virtual void fn_802EB4B8(int previousId, const InitializeArgs &args);
+    virtual void Initialize(int previousId, const InitializeArgs &args);
     /* Exits Damage: clears player flags 0, 0x11, and 0x44, and calls m_player->fn_80079028(2.0f).
      * m_player must be non-null (unchecked). */
     virtual void fn_802EB454(int nextId);
     /* Empty override. */
     virtual void fn_80072420(CharCommand *command);
-    /* Requires fn_802EB4B8() to have initialized m_state, m_subState, and m_timer before the first
+    /* Requires Initialize() to have initialized m_state, m_subState, and m_timer before the first
      * call. Adds dt to m_timer and dispatches m_state:
      * - 0: advances to m_state = 1, m_subState = 0.
      * - 1: if neither player flag 0x25 nor flag 2 is set and m_timer >= 1.5f, requests behaviour 2

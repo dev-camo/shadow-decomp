@@ -47,9 +47,9 @@ struct UnkDiablonParams_80558710 {
     /* 0x14 */ float field_0x14;
     /* 0x18 */ float field_0x18;
     /* 0x1C */ float field_0x1C;
-    /* Move desire fill time (0x20; must be nonzero on the in-cone, out-of-range path),
-     * acceleration (0x24), damping (0x28), approach stop threshold (0x2C), direction threshold
-     * used by Behavior::Move::Enter (0x30), retreat stop threshold used by Behavior::Move::Update
+    /* Move desire fill time (0x20; must be nonzero on the in-cone, out-of-range path), acceleration
+     * (0x24), damping (0x28), approach stop threshold (0x2C), direction threshold used by
+     * Behavior::Move::Initialize (0x30), retreat stop threshold used by Behavior::Move::Update
      * (0x34), forward-cone half-angle in degrees (0x38), and min/max target distances (0x3C, 0x40)
      * (roles inferred). */
     /* 0x20 */ float field_0x20;

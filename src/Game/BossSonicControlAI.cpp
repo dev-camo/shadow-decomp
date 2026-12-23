@@ -51,7 +51,7 @@ class ControlAI : public ControlBase {
     ControlAI(const boost::shared_ptr<Npc> &npc, const boost::shared_ptr<BossSonicWork> &work);
     virtual ~ControlAI();
     /* No-op. */
-    virtual void fn_8009E1A4(int previousId, const InitializeArgs &args);
+    virtual void Initialize(int previousId, const InitializeArgs &args);
     /* No-op. */
     virtual void fn_8009E17C(int nextId);
     virtual void Update(float dt);
@@ -104,7 +104,7 @@ ControlAI::ControlAI(const boost::shared_ptr<Npc> &npc,
 
 ControlAI::~ControlAI() {}
 
-void ControlAI::fn_8009E1A4(int, const InitializeArgs &) {}
+void ControlAI::Initialize(int, const InitializeArgs &) {}
 
 void ControlAI::fn_8009E17C(int) {}
 

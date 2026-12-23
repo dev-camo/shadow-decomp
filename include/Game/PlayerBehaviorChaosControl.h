@@ -32,7 +32,7 @@ namespace Behavior {
  * member names are inferred. */
 class ChaosControl : public Behavior {
   public:
-    /* Leaves m_state, m_speed and m_timer uninitialized; fn_802EB4B8() must run before Update(). */
+    /* Leaves m_state, m_speed and m_timer uninitialized; Initialize() must run before Update(). */
     ChaosControl(const boost::shared_ptr<PlayerBase> &player);
     virtual ~ChaosControl();
     /* Returns false if previousId == 0x1D or player flag 0x15 is set. Otherwise, if player flag
@@ -51,7 +51,7 @@ class ChaosControl : public Behavior {
      * fn_801D3888(1)) otherwise. Also calls fn_800A2D7C(field_0x23C, 1) and
      * m_player->SetIgnoreCameraTranparent(field_0x54, true). m_player and referenced sub-tasks must
      * be non-null (unchecked). */
-    virtual void fn_802EB4B8(int previousId, const InitializeArgs &args);
+    virtual void Initialize(int previousId, const InitializeArgs &args);
     /* Exits ChaosControl: resets player flags 0x38, 0x14 and 0x35, calls
      * m_player->fn_8007939C(false), fn_802039E0(&lbl_8057D6A0.field_0xA8, false),
      * fn_8007AFE8(&m_player->field_0x74), fn_8007792C(field_0x234), fn_8034DB60(m_effect),

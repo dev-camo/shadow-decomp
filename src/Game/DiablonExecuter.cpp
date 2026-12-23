@@ -102,10 +102,10 @@ UnkExecuterState_802DA530::~UnkExecuterState_802DA530() {
 }
 
 /* Replaces the current behaviour with the one for args.m_behaviorId (see CreateBehavior for the
- * id's range): the old behaviour's Exit gets the new id and the new behaviour's Enter the old one,
- * with 7 for no behaviour. Always returns true. For id 6 (Event), args must be an
- * InitializeArgsEvent whose m_eventId is 0, 1 or 2: Event::Enter downcasts the reference without a
- * check and indexes its three-entry event table with that field. */
+ * id's range): the old behaviour's Exit gets the new id and the new behaviour's Initialize the old
+ * one, with 7 for no behaviour. Always returns true. For id 6 (Event), args must be an
+ * InitializeArgsEvent whose m_eventId is 0, 1 or 2: Event::Initialize downcasts the reference
+ * without a check and indexes its three-entry event table with that field. */
 bool UnkExecuterState_802DA530::ChangeBehavior(const Behavior::InitializeArgs &args) {
     boost::shared_ptr<Behavior::BehaviorBase> next = CreateBehavior(args.m_behaviorId);
     s32 previousId = m_behavior ? m_behavior->GetId() : 7;
@@ -115,7 +115,7 @@ bool UnkExecuterState_802DA530::ChangeBehavior(const Behavior::InitializeArgs &a
     }
     m_behavior = next;
     if (m_behavior) {
-        m_behavior->Enter(previousId, args);
+        m_behavior->Initialize(previousId, args);
     }
     return true;
 }

@@ -249,13 +249,13 @@ float UnkFloatList_8006FC34::UnkDeadStripped_8006FA70(int index) {
 }
 
 /* Sonic-style NPC control (class name from RTTI; member names inferred). Constructor leaves
- * m_state, m_goalPos, and m_anchorPos to fn_8009E1A4 (matching the original binary). Update and
+ * m_state, m_goalPos, and m_anchorPos to Initialize (matching the original binary). Update and
  * its helpers require a valid m_npc (and fn_8006F494 requires non-null m_npc->field_0x24C). */
 class NpcSonicType : public ControlBase {
   public:
     NpcSonicType(const boost::shared_ptr<PlayerBase> &player);
     virtual ~NpcSonicType();
-    virtual void fn_8009E1A4(int previousId, const InitializeArgs &args);
+    virtual void Initialize(int previousId, const InitializeArgs &args);
     virtual void fn_8009E17C(int nextId);
     virtual void Update(float dt);
 
@@ -304,7 +304,7 @@ NpcSonicType::~NpcSonicType() {
     }
 }
 
-void NpcSonicType::fn_8009E1A4(int, const InitializeArgs &) {
+void NpcSonicType::Initialize(int, const InitializeArgs &) {
     m_goalPos = m_player->m_position;
     m_anchorPos = m_player->m_position;
     m_flags.Clear();

@@ -40,7 +40,7 @@ CHECK_SIZEOF(InitializeArgsEdgeHang, 0x28);
 class EdgeHang : public Behavior {
   public:
     /* Leaves m_state, m_subState, m_action, m_lockTimer, m_climbTimer, m_edgePos and m_edgeNormal
-     * uninitialized; fn_802EB4B8() must run before Update(). */
+     * uninitialized; Initialize() must run before Update(). */
     EdgeHang(const boost::shared_ptr<PlayerBase> &player);
     virtual ~EdgeHang();
     /* Returns false when player flag 0x1E is set or when m_player->field_0x278 is active (byte
@@ -51,7 +51,7 @@ class EdgeHang : public Behavior {
      * zeroes velocity, starts motion 0xD, copies edge position/normal/info, binds fn_8007F228 as
      * the CharaColliMove callback, registers the move record, and triggers effect/sound. m_player
      * and referenced sub-tasks must be non-null (unchecked). */
-    virtual void fn_802EB4B8(int previousId, const InitializeArgs &args);
+    virtual void Initialize(int previousId, const InitializeArgs &args);
     /* Exits EdgeHang: clears hang/collision flags and unregisters the CharaColliMove callback and
      * record. m_player must be non-null (unchecked). */
     virtual void fn_802EB454(int nextId);

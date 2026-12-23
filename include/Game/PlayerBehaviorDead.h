@@ -22,7 +22,7 @@ namespace Behavior {
  * inferred. */
 class Dead : public Behavior {
   public:
-    /* Leaves m_requested uninitialized; fn_802EB4B8() must run before Update(). */
+    /* Leaves m_requested uninitialized; Initialize() must run before Update(). */
     Dead(const boost::shared_ptr<PlayerBase> &player);
     /* Stops m_effect (via RequestStop) if not expired. */
     virtual ~Dead();
@@ -34,14 +34,14 @@ class Dead : public Behavior {
      * and clears m_requested (required before Update() reads it). m_player, m_player->field_0x230,
      * m_player->field_0x23C (when bit 0x24 or bit 0x13 with matching stage is set), and
      * m_player->field_0x240 must be non-null (unchecked). */
-    virtual void fn_802EB4B8(int previousId, const InitializeArgs &args);
+    virtual void Initialize(int previousId, const InitializeArgs &args);
     /* Exits Dead: clears flags 0, 0x12, 0x13 and calls fn_800791BC. m_player must be non-null
      * (unchecked). */
     virtual void fn_802EB454(int nextId);
     /* Marks the command as received for m_type >= 0x100 except 0x101, 0x117, 0x127, 0x137
      * (and 0x15 in the switch). command must be non-null (unchecked). */
     virtual void fn_80072420(CharCommand *command);
-    /* Requires fn_802EB4B8() to have initialized m_requested to false before the first call. While
+    /* Requires Initialize() to have initialized m_requested to false before the first call. While
      * m_requested is false, dereferences UnkManager_80074470::Instance() without a null check; when
      * its running action is StageAction::Play and none is requested, sets m_requested = true before
      * calling fn_80175EEC(StageAction::Dead, false), making at most a single attempt per entry

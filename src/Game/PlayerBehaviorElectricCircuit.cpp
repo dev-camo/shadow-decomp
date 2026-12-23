@@ -56,7 +56,7 @@ extern "C" UnkHandle_800ABCE8 &fn_80076A58(UnkHandle_800ABCE8 *dst, const UnkHan
 namespace Player {
 namespace Behavior {
 
-void ElectricCircuit::fn_802EB4B8(int, const InitializeArgs &args) {
+void ElectricCircuit::Initialize(int, const InitializeArgs &args) {
     const InitializeArgsElectricCircuit &ecArgs =
         static_cast<const InitializeArgsElectricCircuit &>(args);
     m_player->fn_80073600();

@@ -30,7 +30,7 @@ bool Dead::fn_802EB530(int previousId, const InitializeArgs &) {
     return !lbl_8057D6A0.field_0xA8.field_0xD;
 }
 
-void Dead::fn_802EB4B8(int, const InitializeArgs &) {
+void Dead::Initialize(int, const InitializeArgs &) {
     m_player->fn_80073600();
     if (m_player->field_0x238 != 0) {
         m_player->field_0x238->UnkSlot11();

@@ -38,7 +38,7 @@ bool FirstMeet::fn_802EB530(int, const InitializeArgs &) {
     return true;
 }
 
-void FirstMeet::fn_802EB4B8(int, const InitializeArgs &) {
+void FirstMeet::Initialize(int, const InitializeArgs &) {
     field_0x30 = false;
 }
 

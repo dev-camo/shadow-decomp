@@ -19,7 +19,7 @@ namespace Behavior {
 class WallJump : public Behavior {
   public:
     /* Constructs WallJump with name "WallJump" and behaviour id 0x10. Leaves m_jumpDir, m_prevVel,
-     * field_0x34, and m_timer uninitialized; fn_802EB4B8() initializes m_jumpDir, field_0x34, and
+     * field_0x34, and m_timer uninitialized; Initialize() initializes m_jumpDir, field_0x34, and
      * m_timer before Update() runs, and Update() writes m_prevVel before fn_8009728C() triggers
      * collision callbacks. */
     WallJump(const boost::shared_ptr<PlayerBase> &player);
@@ -32,7 +32,7 @@ class WallJump : public Behavior {
      * 4.0f, speed 200.0f, effect fn_800A2D54(5.0f)) or a normal jump (flag 0, timer 0.75f, speed
      * 60.0f), and plays sound 3. m_player and its field_0x230, field_0x23C, and field_0x240 must
      * be non-null (unchecked). */
-    virtual void fn_802EB4B8(int previousId, const InitializeArgs &args);
+    virtual void Initialize(int previousId, const InitializeArgs &args);
     /* Exits WallJump: clears player flags 0 and 5, clears m_player->field_0x68, and calls
      * fn_800A2D30(m_player->field_0x23C). m_player and its field_0x23C must be non-null
      * (unchecked). */

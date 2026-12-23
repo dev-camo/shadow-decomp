@@ -44,7 +44,7 @@ bool Idle::fn_802EB530(int, const InitializeArgs &) {
     return true;
 }
 
-void Idle::fn_802EB4B8(int, const InitializeArgs &) {
+void Idle::Initialize(int, const InitializeArgs &) {
     m_player->field_0xA8.Set(0x3E);
     m_player->field_0xA8.Set(0);
     m_player->field_0xA0.Reset(0);

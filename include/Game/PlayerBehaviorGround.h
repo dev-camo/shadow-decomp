@@ -18,7 +18,7 @@ namespace Behavior {
 class Ground : public Behavior {
   public:
     /* Initializes m_accelMin/m_accelMax via fn_80082CC8(), sets m_accel = m_accelMin and
-     * m_turnRate = 2.0f. Leaves m_state, m_subState and field_0x34 uninitialized; fn_802EB4B8()
+     * m_turnRate = 2.0f. Leaves m_state, m_subState and field_0x34 uninitialized; Initialize()
      * must run before Update(). */
     Ground(const boost::shared_ptr<PlayerBase> &player);
     virtual ~Ground();
@@ -29,7 +29,7 @@ class Ground : public Behavior {
      * fn_80082C48() otherwise, resets m_state/m_subState, updates flags, enables PlayerMotion via
      * fn_800AA700(true), plays motion 1 (blend 15.0f), and clears m_loopPath. m_player and
      * m_player->field_0x230 must be non-null (unchecked). */
-    virtual void fn_802EB4B8(int previousId, const InitializeArgs &args);
+    virtual void Initialize(int previousId, const InitializeArgs &args);
     /* Exits Ground: clears flags, disables PlayerMotion via fn_800AA700(false) when non-null,
      * releases m_loopPath via fn_80082D4C(), and calls fn_800A2C98(field_0x23C). m_player and
      * m_player->field_0x23C must be non-null (unchecked). */

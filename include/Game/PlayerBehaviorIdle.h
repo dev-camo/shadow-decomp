@@ -13,7 +13,7 @@ namespace Behavior {
  * inferred. */
 class Idle : public Behavior {
   public:
-    /* Leaves m_idleCount uninitialized; fn_802EB4B8() must run before fn_80072420() handles
+    /* Leaves m_idleCount uninitialized; Initialize() must run before fn_80072420() handles
      * command 0x132. */
     Idle(const boost::shared_ptr<PlayerBase> &player);
     virtual ~Idle();
@@ -23,12 +23,12 @@ class Idle : public Behavior {
      * 6, 7, and 9), enables motion mode via m_player->field_0x230->fn_800AA700(true), plays
      * motion 0 with blend 5.0f, and resets m_idleCount = 0 (required before fn_80072420() reads
      * it). m_player and m_player->field_0x230 must be non-null (unchecked). */
-    virtual void fn_802EB4B8(int previousId, const InitializeArgs &args);
+    virtual void Initialize(int previousId, const InitializeArgs &args);
     /* Exits Idle: clears player flags 0, 0x3E, and 1, resets field_0xA0 bits 1, 3, 5, 6, 7, and 9,
      * and calls m_player->field_0x230->fn_800AA700(false). m_player and m_player->field_0x230 must
      * be non-null (unchecked). */
     virtual void fn_802EB454(int nextId);
-    /* Requires fn_802EB4B8() to have initialized m_idleCount before handling command 0x132. For
+    /* Requires Initialize() to have initialized m_idleCount before handling command 0x132. For
      * command id 0x132, increments m_idleCount; when m_idleCount >= 5 and player flag 0x1E is
      * clear, resets m_idleCount = 0, calls m_player->field_0x230->fn_800AA7B8(-2.0f), and marks the
      * command as received; otherwise calls fn_800AA7B8(-1.0f). command, m_player, and

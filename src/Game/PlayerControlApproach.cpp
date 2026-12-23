@@ -19,7 +19,7 @@ Approach::Approach(const boost::shared_ptr<PlayerBase> &player) : ControlBase(pl
 
 Approach::~Approach() {}
 
-void Approach::fn_8009E1A4(int, const InitializeArgs &args) {
+void Approach::Initialize(int, const InitializeArgs &args) {
     const InitializeArgsApproach &approachArgs = dynamic_cast<const InitializeArgsApproach &>(args);
     m_action = approachArgs.m_action;
     m_target = approachArgs.m_target;

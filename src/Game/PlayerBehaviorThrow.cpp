@@ -24,7 +24,7 @@ bool Throw::fn_802EB530(int, const InitializeArgs &args) {
     return true;
 }
 
-void Throw::fn_802EB4B8(int, const InitializeArgs &args) {
+void Throw::Initialize(int, const InitializeArgs &args) {
     const InitializeArgsThrow &throwArgs = dynamic_cast<const InitializeArgsThrow &>(args);
     if (!throwArgs.m_target.expired()) {
         m_player->fn_800735F8(throwArgs.m_target);

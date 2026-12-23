@@ -22,7 +22,7 @@ namespace Behavior {
  * inferred. */
 class Fall : public Behavior {
   public:
-    /* Leaves m_timer and m_effectMatrix uninitialized; fn_802EB4B8() must run before Update(). */
+    /* Leaves m_timer and m_effectMatrix uninitialized; Initialize() must run before Update(). */
     Fall(const boost::shared_ptr<PlayerBase> &player);
     virtual ~Fall();
     /* Always returns true. */
@@ -37,14 +37,14 @@ class Fall : public Behavior {
      * Unless previousId is 9, plays motion 3 (blend 10.0f) on m_player->field_0x230. m_player and
      * m_player->field_0x230 must be non-null (unchecked); starting the trail effect also needs
      * m_player->field_0x234 and m_player->field_0x23C. */
-    virtual void fn_802EB4B8(int previousId, const InitializeArgs &args);
+    virtual void Initialize(int previousId, const InitializeArgs &args);
     /* Exits Fall: stops the trail effect (fn_80080628), clears player flag 0 and resets bits 3, 7,
      * 6 and 2 of field_0xA0. m_player must be non-null (unchecked), and m_player->field_0x234 when
      * the character's trail flag is set. */
     virtual void fn_802EB454(int nextId);
     /* Empty override. */
     virtual void fn_80072420(CharCommand *command);
-    /* Requires fn_802EB4B8() to have initialized m_timer before the first call. Adds
+    /* Requires Initialize() to have initialized m_timer before the first call. Adds
      * field_0xB8 * 220.0f to m_player->field_0x24. Unless m_idList is set and fn_80039EDC accepts
      * it, releases m_idList, runs fn_80079720 and, when player flag 0x1B is set and flag 0x3C is
      * not, fn_80093AF8(m_player, 15.0f * dt). Then runs fn_8009728C(m_player, 0), refreshes

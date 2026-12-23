@@ -28,7 +28,7 @@ bool Damage::fn_802EB530(int, const InitializeArgs &) {
     return true;
 }
 
-void Damage::fn_802EB4B8(int, const InitializeArgs &args) {
+void Damage::Initialize(int, const InitializeArgs &args) {
     const InitializeArgsDamage &damageArgs = dynamic_cast<const InitializeArgsDamage &>(args);
     m_player->fn_80073600();
     m_player->field_0xA8.Set(0x11);

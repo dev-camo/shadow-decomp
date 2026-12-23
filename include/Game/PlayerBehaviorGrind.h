@@ -50,7 +50,7 @@ class Grind : public Behavior {
      * 1.0f, registers fn_800816F0 as the motion-event callback, sets m_state = 0, enables motion
      * loop flag (fn_800AA700(true)), and notifies Player::Effect via fn_800A2C70. m_player and
      * referenced sub-tasks must be non-null (unchecked). */
-    virtual void fn_802EB4B8(int previousId, const InitializeArgs &args);
+    virtual void Initialize(int previousId, const InitializeArgs &args);
     /* Leaves Grind: resets player flags (0x8, 0x31, 0x38, 0x40, 0x42 on field_0xA8; 1, 6, 7 on
      * field_0xA0), sets field_0xA8 bit 0x32, releases m_rail via fn_8007684C, zeroes player pitch
      * and roll, clears the motion-event callback, calls fn_800AA700(false), and notifies

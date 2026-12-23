@@ -18,7 +18,7 @@ class Stream : public Behavior {
     virtual bool fn_802EB530(int previousId, const InitializeArgs &args);
     /* Enters Stream: plays motion 0x27 with blend 0.0f, sets player flag 0xF, and calls
      * m_player->fn_80073600(). m_player and m_player->field_0x230 must be non-null (unchecked). */
-    virtual void fn_802EB4B8(int previousId, const InitializeArgs &args);
+    virtual void Initialize(int previousId, const InitializeArgs &args);
     /* Exits Stream: clears player flag 0xF. m_player must be non-null (unchecked). */
     virtual void fn_802EB454(int nextId);
     /* For command type 0x122 (Player::StreamCommand, static_cast unchecked): when

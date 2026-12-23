@@ -36,7 +36,7 @@ CHECK_OFFSETOF(InitializeArgsTurnOver, m_target, 0x08);
  * names are inferred. */
 class TurnOver : public Behavior {
   public:
-    /* Leaves m_state uninitialized; fn_802EB4B8() must run before Update(). */
+    /* Leaves m_state uninitialized; Initialize() must run before Update(). */
     TurnOver(const boost::shared_ptr<PlayerBase> &player);
     virtual ~TurnOver();
     /* dynamic_casts args to const InitializeArgsTurnOver & (throws std::bad_cast on mismatch).
@@ -51,7 +51,7 @@ class TurnOver : public Behavior {
      * turnArgs.m_target.lock() and m_player->field_0x230 must be non-null, unchecked), calls
      * fn_800905D0() to send ReadyCommand, clears m_flags and resets m_state to 0. m_player must
      * be non-null (unchecked). */
-    virtual void fn_802EB4B8(int previousId, const InitializeArgs &args);
+    virtual void Initialize(int previousId, const InitializeArgs &args);
     /* Exits TurnOver: resets m_player->field_0xA0 bit 1, clears m_player->field_0x74, calls
      * fn_800903D8() to send CancelCommand if m_flags bit 1 is not set, and resets m_targetInfo.
      * m_player must be non-null (unchecked). */

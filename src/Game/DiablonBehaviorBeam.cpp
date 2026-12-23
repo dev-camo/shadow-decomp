@@ -13,7 +13,7 @@ class Beam : public BehaviorBase {
   public:
     explicit Beam(const boost::shared_ptr<Diablon> &diablon) : BehaviorBase(diablon, "Beam", 4) {}
     virtual ~Beam();
-    virtual void Enter(s32 previousId, const InitializeArgs &args);
+    virtual void Initialize(s32 previousId, const InitializeArgs &args);
     virtual void Exit(s32 nextId);
     virtual void Update(float dt);
 
@@ -26,13 +26,13 @@ CHECK_SIZEOF(Boss::Diablon::Behavior::Beam, 0x20);
 Beam::~Beam() {}
 
 /* Precondition: m_diablon must be non-null. */
-void Beam::Enter(s32, const InitializeArgs &) {
+void Beam::Initialize(s32, const InitializeArgs &) {
     m_diablon->field_0x88.Set(7);
     m_active = false;
     m_state = 0;
 }
 
-/* Preconditions: m_diablon must be non-null; Enter() must have initialized m_active. */
+/* Preconditions: m_diablon must be non-null; Initialize() must have initialized m_active. */
 void Beam::Exit(s32) {
     m_diablon->field_0x88.Reset(7);
     if (m_active && m_diablon->field_0x68 != 0) {
@@ -42,8 +42,8 @@ void Beam::Exit(s32) {
 }
 
 /* Preconditions: m_diablon, m_diablon->m_params, and m_diablon->field_0x68 must be non-null;
- * Enter() must have initialized m_active and m_state (state 2 also requires m_timer initialized
- * by state 1). */
+ * Initialize() must have initialized m_active and m_state (state 2 also requires m_timer
+ * initialized by state 1). */
 void Beam::Update(float dt) {
     switch (m_state) {
     case 0:

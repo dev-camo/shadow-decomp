@@ -25,7 +25,7 @@ bool Launch::fn_802EB530(int, const InitializeArgs &) {
     return true;
 }
 
-void Launch::fn_802EB4B8(int, const InitializeArgs &args) {
+void Launch::Initialize(int, const InitializeArgs &args) {
     const InitializeArgsLaunch &launchArgs = static_cast<const InitializeArgsLaunch &>(args);
     m_flags.Clear();
     m_launchDir = m_player->field_0x18.Normalized();

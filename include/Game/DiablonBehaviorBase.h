@@ -42,10 +42,10 @@ class BehaviorBase {
     BehaviorBase(const boost::shared_ptr<Diablon> &diablon, const char *name, s32 id);
     virtual ~BehaviorBase();
     /* The behaviour transition (USA (GUPE8P) 0x802DA29C) calls Exit on the current behaviour with
-     * the next behaviour's id, then Enter on the next one with the previous behaviour's id and the
-     * transition's arguments; either id is 7 when there is no behaviour (parameter names
+     * the next behaviour's id, then Initialize on the next one with the previous behaviour's id and
+     * the transition's arguments; either id is 7 when there is no behaviour (parameter names
      * inferred). */
-    virtual void Enter(s32 previousId, const InitializeArgs &args) = 0;
+    virtual void Initialize(s32 previousId, const InitializeArgs &args) = 0;
     virtual void Exit(s32 nextId) = 0;
     virtual void Update(float dt) = 0;
 
@@ -106,10 +106,10 @@ void fn_802D9E4C(Boss::Diablon::Executer *ctrl, const Boss::Diablon::Parts::Acti
  * returns 7 (an original bug, see the definition in DiablonExecuter.cpp; requires non-null
  * ctrl). */
 s32 fn_802D9E78(Boss::Diablon::Executer *ctrl);
-/* Requests a Diablon behavior transition through ctrl (behaviour from 0x802D9ED8). args.m_behaviorId
- * must be 0 to 6 (it indexes the executer's descriptor table unchecked); for 6 (Event), args must be
- * an InitializeArgsEvent with m_eventId 0, 1 or 2, which Event::Enter reads through an unchecked
- * downcast to index its three-entry table. */
+/* Requests a Diablon behavior transition through ctrl (behaviour from 0x802D9ED8).
+ * args.m_behaviorId must be 0 to 6 (it indexes the executer's descriptor table unchecked); for 6
+ * (Event), args must be an InitializeArgsEvent with m_eventId 0, 1 or 2, which Event::Initialize
+ * reads through an unchecked downcast to index its three-entry table. */
 void fn_802D9ED8(Boss::Diablon::Executer *ctrl,
                  const Boss::Diablon::Behavior::InitializeArgs &args);
 }

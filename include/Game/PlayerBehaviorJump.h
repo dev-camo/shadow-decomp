@@ -19,7 +19,7 @@ namespace Behavior {
 class Jump : public Behavior {
   public:
     /* Leaves m_state, m_jumpDir, m_holdTimer, m_facing and m_noLandFrames uninitialized;
-     * fn_802EB4B8() must run before Update(). */
+     * Initialize() must run before Update(). */
     Jump(const boost::shared_ptr<PlayerBase> &player);
     virtual ~Jump();
     /* Always returns true. */
@@ -27,7 +27,7 @@ class Jump : public Behavior {
     /* Enters Jump from args (dynamically cast to InitializeArgsJump, unchecked non-null). Sets
      * jump direction, velocity, motion and attack state according to previousId and player flags.
      * m_player and referenced sub-tasks must be non-null (unchecked). */
-    virtual void fn_802EB4B8(int previousId, const InitializeArgs &args);
+    virtual void Initialize(int previousId, const InitializeArgs &args);
     /* Exits Jump: clears jump/air/attack flags, stops attack via fn_8007792C, and marks the
      * jump-ball effect (field_0x230->field_0x28[0]) for removal when still alive. m_player and
      * referenced sub-tasks must be non-null (unchecked). */

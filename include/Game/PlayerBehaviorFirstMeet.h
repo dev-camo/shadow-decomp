@@ -39,21 +39,21 @@ namespace Behavior {
  * live while the behaviour updates, and UnkManager_80074470::Instance and
  * UnkResourceManager_800122D4::Instance must return live objects. The camera code dereferences
  * m_npc without a check, so the player must be a Player::Npc::Npc whenever the demo starts or the
- * camera calls back, and its character must be 0 to 19, the size of the motion
- * table that fn_801FC614 indexes. The demo then passes the same id to fn_80204240 whether or not
- * the table gives a camera motion; when that call creates the name display (no display exists yet),
- * the id must also be 1 to 12, the entries of the display's project table that hold a path.
- * fn_801FBF00 calls fn_80073814, which reads the NPC's pointer at 0x290 without a check. The motion
- * that UnkResourceManager_800122D4::GetChunk returns is not owned: it must stay live while Update
- * and the callbacks read it. fn_801FC614 requests the camera even when fn_80009704 returns an empty
+ * camera calls back, and its character must be 0 to 19, the size of the motion table that
+ * fn_801FC614 indexes. The demo then passes the same id to fn_80204240 whether or not the table
+ * gives a camera motion; when that call creates the name display (no display exists yet), the id
+ * must also be 1 to 12, the entries of the display's project table that hold a path. fn_801FBF00
+ * calls fn_80073814, which reads the NPC's pointer at 0x290 without a check. The motion that
+ * UnkResourceManager_800122D4::GetChunk returns is not owned: it must stay live while Update and
+ * the callbacks read it. fn_801FC614 requests the camera even when fn_80009704 returns an empty
  * mode (it only skips installing the callbacks), and fn_801CED24 reads the mode's word at 0xA0
  * without a check, so the mode must be non-null; the request is registered only when fn_801CED24
  * finds the stage camera manager for that word, and fn_801CEAD4 removes it only when it is still
  * live and that manager is found. The constructor leaves field_0x30, m_time and m_speed
- * uninitialised, so fn_802EB4B8 must run before Update (Player::Executer calls it when it changes
- * to the behaviour). The callbacks bind the raw this pointer: the camera mode in m_cameraMode must
- * not call them after the behaviour is destroyed (the destructor only releases the shared pointer
- * and does not withdraw the camera request). */
+ * uninitialised, so Initialize must run before Update (Player::Executer calls it when it changes to
+ * the behaviour). The callbacks bind the raw this pointer: the camera mode in m_cameraMode must not
+ * call them after the behaviour is destroyed (the destructor only releases the shared pointer and
+ * does not withdraw the camera request). */
 class FirstMeet : public Behavior {
   public:
     FirstMeet(const boost::shared_ptr<PlayerBase> &player);
@@ -61,7 +61,7 @@ class FirstMeet : public Behavior {
     /* Returns true. */
     virtual bool fn_802EB530(int previousId, const InitializeArgs &args);
     /* Clears field_0x30 (the demo has not started). */
-    virtual void fn_802EB4B8(int previousId, const InitializeArgs &args);
+    virtual void Initialize(int previousId, const InitializeArgs &args);
     /* Ends the demo (fn_801FCAFC). */
     virtual void fn_802EB454(int nextId);
     /* Empty override. */
@@ -108,7 +108,7 @@ class FirstMeet : public Behavior {
     /* 0x24 */ UnkCameraMotion_80012510 *m_motion;
     /* 0x28 */ float m_time;
     /* 0x2C */ float m_speed;
-    /* Set while the demo runs (fn_801FCB4C sets it; fn_801FCAFC and fn_802EB4B8 clear it). */
+    /* Set while the demo runs (fn_801FCB4C sets it; fn_801FCAFC and Initialize clear it). */
     /* 0x30 */ bool field_0x30;
     /* 0x34 */ boost::weak_ptr<PJSCamera::ExternalCameraRequest> m_request;
     /* 0x3C */ boost::shared_ptr<SonicteamUSA::System::Camera::CameraModeUser> m_cameraMode;

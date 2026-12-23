@@ -73,7 +73,7 @@ bool Executer::fn_800A7F14(const Behavior::InitializeArgs &args) {
         }
         m_behavior = behavior;
         if (m_behavior.get() != 0) {
-            m_behavior->fn_802EB4B8(previousId, args);
+            m_behavior->Initialize(previousId, args);
         }
         return true;
     }
