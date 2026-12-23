@@ -1,10 +1,10 @@
 /* Game/NpcCommand.cpp (file name inferred from Player::Npc::NpcCommand, HideCommand, ShowCommand,
  * and EnemyDeadByPlayerCommand from RTTI; USA (GUPE8P) 0x80072E68..0x800735D0). */
-#include "Game/HintController.h"
 #include "Game/Npc.h"
 #include "Game/PlayerCommands.h"
 #include "Game/PlayerControl.h"
 #include "Game/PlayerController.h"
+#include "Game/fn_802F28A8.h"
 #include <cstdio>
 
 namespace Player {

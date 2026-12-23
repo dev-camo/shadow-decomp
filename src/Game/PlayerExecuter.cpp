@@ -5,7 +5,6 @@
 #include "Game/PlayerExecuter.h"
 #include "Game/CharCommand.h"
 #include "Game/CharInfo.h"
-#include "Game/HintController.h"
 #include "Game/Player.h"
 #include "Game/PlayerCommands.h"
 #include "Game/PlayerMotion.h"
@@ -15,6 +14,7 @@
 #include "Game/UnkManager_8006F754.h"
 #include "Game/UnkManager_80079808.h"
 #include "Game/fn_8000A950_near_zero.h"
+#include "Game/fn_802F28A8.h"
 #include "Game/fn_8040_random.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/NpcManage.h"
@@ -27,7 +27,7 @@ namespace Player {
  * (0x800A826C in USA (GUPE8P)) is at the end of this file's code. The constructor is defined in
  * the class: its only copy (0x800A7488) follows fn_800A72E4, its only caller. Player::Executer's
  * command handler answers the command with a call of fn_802F2A9C or fn_802F299C
- * (Game/HintController.h). */
+ * (Game/fn_802F28A8.h). */
 class WaitTalkingCommand : public PlayerCommand {
   public:
     WaitTalkingCommand() : PlayerCommand(0x132, 4) {}

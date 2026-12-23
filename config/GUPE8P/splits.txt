@@ -5840,11 +5840,16 @@ Game/BulletChaosSpear.cpp:
 	.sbss       start:0x805F07B8 end:0x805F07D0
 	.sdata2     start:0x805F93F8 end:0x805F9410
 
+Game/fn_802F28A8.cpp:
+	.text       start:0x802F28A8 end:0x802F2D94
+	.rodata     start:0x805095A8 end:0x80509D58
+	.sdata      start:0x805ECA68 end:0x805ECA70
+
 Game/HintController.cpp:
-	.text       start:0x802F28A8 end:0x802F31DC
-	.rodata     start:0x805095A8 end:0x80509DB8
+	.text       start:0x802F2D94 end:0x802F31DC
+	.rodata     start:0x80509D58 end:0x80509DB8
 	.data       start:0x80559FC0 end:0x8055A028
-	.sdata      start:0x805ECA68 end:0x805ECA90
+	.sdata      start:0x805ECA70 end:0x805ECA90
 	.sbss       start:0x805F07D0 end:0x805F07E8
 	.sdata2     start:0x805F9410 end:0x805F9428
 
