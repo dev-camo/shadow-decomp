@@ -21,14 +21,15 @@ struct UnkHandle_80039ED4 {
         : m_serial(other.m_serial), m_index(other.m_index) {}
     ~UnkHandle_80039ED4() {}
 
-    /* The slot index (USA (GUPE8P) 0x80045D7C; name inferred). Out of line in
-     * Game/UnkHandleTable_80045E58.cpp. */
-    s16 GetIndex() const;
+    /* The slot index (name inferred). Its one copy (USA (GUPE8P) 0x80045D7C) is called from the
+     * handle table's Unregister, where the slot's Release is expanded. */
+    s16 GetIndex() const {
+        return m_index;
+    }
     /* Makes the handle the default, invalid one. Matching workaround: an inferred inline function.
-     * The handle table's Unregister and the node pool's constructor store the two values
-     * directly, and the pool's constructor is called out of line, which under the inline depth of
-     * 1 means that its body contains a call that could be expanded. Revisit when the handle type's
-     * original members are known. */
+     * The node pool's constructor stores the two values directly and is called out of line, which
+     * under the inline depth of 1 means that its body contains a call that could be expanded.
+     * Revisit when the handle type's original members are known. */
     void Reset() {
         m_serial = 0;
         m_index = -1;
@@ -68,8 +69,8 @@ CHECK_SIZEOF(HandleUser, 0x8);
 
 extern "C" {
 /* Registers user in the handle table (UnkHandleTable_80045E58::Register) and returns its result:
- * 1, or 0 when no slot was free. The return type is inferred: the callers ignore it. */
-int fn_80045A64(HandleUser &user);
+ * false when no slot was free. The return type is inferred: the callers ignore it. */
+bool fn_80045A64(HandleUser &user);
 /* Frees the slot of user's handle in the handle table and resets the handle
  * (UnkHandleTable_80045E58::Unregister). The void return is inferred. */
 void fn_800459CC(HandleUser &user);

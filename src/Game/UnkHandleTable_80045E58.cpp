@@ -50,7 +50,7 @@ UnkHandleTable_80045E58::~UnkHandleTable_80045E58() {
     }
 }
 
-int UnkHandleTable_80045E58::Register(HandleUser *user) {
+bool UnkHandleTable_80045E58::Register(HandleUser *user) {
     int tries = 0;
     do {
         tries++;
@@ -60,37 +60,24 @@ int UnkHandleTable_80045E58::Register(HandleUser *user) {
         UnkHandleSlot_80045ED8 *slot = &m_slots[m_cursor];
         if (slot->m_user == 0) {
             slot->Assign(user);
-            return 1;
+            return true;
         }
         m_cursor++;
     } while (tries <= SLOT_COUNT);
-    return 0;
+    return false;
 }
 
-s16 UnkHandle_80039ED4::GetIndex() const {
-    return m_index;
-}
-
-int UnkHandleTable_80045E58::Unregister(UnkHandle_80039ED4 *handle) {
-    if (handle->m_index != -1) {
-        UnkHandleSlot_80045ED8 *slot = &m_slots[handle->GetIndex()];
-        handle->Reset();
-        slot->m_user = 0;
-        return 1;
+bool UnkHandleTable_80045E58::Unregister(UnkHandle_80039ED4 *handle) {
+    if (handle->GetIndex() != -1) {
+        m_slots[handle->GetIndex()].Release(handle);
+        return true;
     }
-    return 0;
+    return false;
 }
 
-HandleUser *UnkHandleSlot_80045ED8::Get(UnkHandle_80039ED4 handle) {
-    if (handle == m_handle) {
-        return m_user;
-    }
-    return 0;
-}
-
-HandleUser *UnkHandleTable_80045E58::Find(const UnkHandle_80039ED4 handle) {
-    if (handle.m_index != -1) {
-        return m_slots[handle.m_index].Get(handle);
+HandleUser *UnkHandleTable_80045E58::Find(UnkHandle_80039ED4 handle) {
+    if (handle.GetIndex() != -1) {
+        return m_slots[handle.GetIndex()].Get(handle);
     }
     return 0;
 }
