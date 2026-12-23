@@ -202,7 +202,7 @@ void ShadowWeapon::DropWeapon() {
         UnkRotation3 rotation;
         m_weapon->fn_8005CF90(&position, &rotation);
 
-        if (m_owner->field_0xA8.Test(0x10)) {
+        if (m_owner->field_0xA8.Test(PlayerStatus::Drive)) {
             velocity = Vector3(-8.0f, 20.0f, 15.0f);
         } else {
             velocity = Vector3(0.0f, 20.0f, 10.0f);
@@ -256,13 +256,13 @@ void ShadowWeapon::SetAmmo(int ammo) {
 
 void ShadowWeapon::AddAmmo(int amount) {
     UnkEntry_80178B5C *entry = fn_80178B5C(UnkManager_80079808::Instance(), m_owner->field_0x54);
-    if (entry && (amount > 0 || !m_owner->field_0xA8.Test(0x3F))) {
+    if (entry && (amount > 0 || !m_owner->field_0xA8.Test(PlayerStatus::UnlimitedBullet))) {
         fn_8016EF38(&entry->m_bulletCount, amount);
     }
 }
 
 bool ShadowWeapon::fn_8023AAB4() {
-    if (m_owner->field_0xA8.Test(0x3F)) {
+    if (m_owner->field_0xA8.Test(PlayerStatus::UnlimitedBullet)) {
         return true;
     }
     UnkEntry_80178B5C *entry = fn_80178B5C(UnkManager_80079808::Instance(), m_owner->field_0x54);

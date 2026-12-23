@@ -142,7 +142,7 @@ void ControlCannon::UpdateAimEffect() {
     boost::shared_ptr<Effect::System::EffectElement> effect = m_aimEffect.lock();
     effect->SetFlags(Effect::System::ELEMENT_FLAG_8);
 
-    if (m_owner->m_owner->field_0xA8.Test(0x10)) {
+    if (m_owner->m_owner->field_0xA8.Test(Player::PlayerStatus::Drive)) {
         boost::shared_ptr<Vehicle::TVehicleBase> vehicle = m_owner->m_owner->field_0x258.lock();
         if (vehicle && vehicle->fn_801B624C()) {
             return;

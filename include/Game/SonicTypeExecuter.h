@@ -25,7 +25,7 @@ namespace SonicType {
  * handler's id 0x11B use m_npc (loaded at 0x80072524, 0x800720C4 and 0x800720F0), and fn_8007363C
  * reads the object at 0x290 of the NPC; fn_80078D10, which the handler calls for most ids
  * (0x800720B0), uses the player's history at 0x250; and id 7 reads m_behavior->m_id without a null
- * check (0x80072220) when flags 0x17 and 0x18 of m_player->field_0xA8 are clear.
+ * check (0x80072220) when PlayerStatus::Invincible and bit 0x18 of m_player->field_0xA8 are clear.
  *
  * The handler is registered with a raw this: the constructor assigns a boost::function bound to
  * this and fn_80072080 to the function object at 0x4 of the NPC's command unit (call at

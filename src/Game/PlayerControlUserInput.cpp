@@ -75,11 +75,12 @@ void UserInput::Update(float dt) {
         m_indicator->SetVisible(false);
     }
 
-    if (lbl_8057D6A0.field_0xA8.IsStopped() || m_player->field_0xA8.Test(0x2A)) {
+    if (lbl_8057D6A0.field_0xA8.IsStopped() ||
+        m_player->field_0xA8.Test(PlayerStatus::IgnoreInput)) {
         if (m_player->field_0xA8.Test(0x19)) {
             m_player->fn_801DC980(new EndUseWeaponCommand(2));
         }
-        if (m_player->field_0xA8.Test(0x10) && m_player->field_0xA0.Test(8)) {
+        if (m_player->field_0xA8.Test(PlayerStatus::Drive) && m_player->field_0xA0.Test(8)) {
             m_player->fn_801DC980(new ControlVehicleCommand(7, 2));
         }
         fn_8009FA44();
@@ -127,7 +128,7 @@ void UserInput::Update(float dt) {
     }
 
     Vector3 moveDir = fn_800A13C4(input);
-    if (!m_player->field_0xA8.Test(0x2E) &&
+    if (!m_player->field_0xA8.Test(PlayerStatus::IgnoreAccel) &&
         !(moveDir.x * moveDir.x + moveDir.y * moveDir.y + moveDir.z * moveDir.z < 0.0001f)) {
         m_player->fn_801DC980(new AccelerateInputCommand(moveDir, 1));
     }
@@ -225,7 +226,7 @@ bool UserInput::fn_800A18B0(const UnkObject_80079F8C *input) {
     if (m_player->field_0x5C == 2) {
         return false;
     }
-    if (!m_player->field_0xA8.Test(0x2E) && (input->field_0x18 & 0x100) != 0) {
+    if (!m_player->field_0xA8.Test(PlayerStatus::IgnoreAccel) && (input->field_0x18 & 0x100) != 0) {
         return true;
     }
     return false;
@@ -309,7 +310,7 @@ void UserInput::fn_8009FD64(const UnkObject_80079F8C *input, const Vector3 &move
         return;
     }
 
-    if (m_player->field_0xA8.Test(0x10)) {
+    if (m_player->field_0xA8.Test(PlayerStatus::Drive)) {
         if (m_player->field_0xA0.Test(8)) {
             cmdX->press = new ControlVehicleCommand(6, 2);
             cmdX->release = new ControlVehicleCommand(7, 2);
@@ -461,7 +462,7 @@ void UserInput::fn_8009FD64(const UnkObject_80079F8C *input, const Vector3 &move
             break;
         case 0x33:
             if (!m_player->field_0xA8.Test(0xB) && !m_player->field_0xA8.Test(0x1E) &&
-                !m_player->field_0xA8.Test(0x10)) {
+                !m_player->field_0xA8.Test(PlayerStatus::Drive)) {
                 boost::shared_ptr<Vehicle::TVehicleBase> vehicle =
                     boost::dynamic_pointer_cast<Vehicle::TVehicleBase>(nearChar);
                 if (vehicle && vehicle->fn_801B67C4().expired()) {

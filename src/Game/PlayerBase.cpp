@@ -46,8 +46,8 @@ PlayerBase::PlayerBase(int arg0, UnkCharacterId character, const char *name)
     fn_801DC984(name);
     m_character = character;
     field_0x30 = 2;
-    field_0x80 = 0;
-    field_0x84 = 0;
+    m_invincibleCount = 0;
+    m_unlimitedBulletCount = 0;
     m_ignoreInputCount = 0;
     field_0x8C = 0.0f;
     m_ignoreAccelCount = 0;
@@ -203,27 +203,27 @@ void PlayerBase::fn_80079404() {
 
 void PlayerBase::fn_8007939C(bool add) {
     if (add) {
-        field_0x80++;
+        m_invincibleCount++;
     } else {
-        field_0x80--;
+        m_invincibleCount--;
     }
-    if (field_0x80 > 0) {
-        field_0xA8.Set(0x17);
+    if (m_invincibleCount > 0) {
+        field_0xA8.Set(PlayerStatus::Invincible);
     } else {
-        field_0xA8.Reset(0x17);
+        field_0xA8.Reset(PlayerStatus::Invincible);
     }
 }
 
 void PlayerBase::fn_80079334(bool add) {
     if (add) {
-        field_0x84++;
+        m_unlimitedBulletCount++;
     } else {
-        field_0x84--;
+        m_unlimitedBulletCount--;
     }
-    if (field_0x84 > 0) {
-        field_0xA8.Set(0x3F);
+    if (m_unlimitedBulletCount > 0) {
+        field_0xA8.Set(PlayerStatus::UnlimitedBullet);
     } else {
-        field_0xA8.Reset(0x3F);
+        field_0xA8.Reset(PlayerStatus::UnlimitedBullet);
     }
 }
 
@@ -246,14 +246,14 @@ void PlayerBase::fn_80079284() {
 
 void PlayerBase::fn_8007922C() {
     m_ignoreInputCount++;
-    field_0xA8.Set(0x2A);
+    field_0xA8.Set(PlayerStatus::IgnoreInput);
     fn_800790B4();
 }
 
 void PlayerBase::fn_800791BC() {
     m_ignoreInputCount--;
     if (m_ignoreInputCount == 0) {
-        field_0xA8.Reset(0x2A);
+        field_0xA8.Reset(PlayerStatus::IgnoreInput);
     }
     fn_80079074();
 }
@@ -277,13 +277,13 @@ void PlayerBase::fn_800790EC() {
 
 void PlayerBase::fn_800790B4() {
     m_ignoreAccelCount++;
-    field_0xA8.Set(0x2E);
+    field_0xA8.Set(PlayerStatus::IgnoreAccel);
 }
 
 void PlayerBase::fn_80079074() {
     m_ignoreAccelCount--;
     if (m_ignoreAccelCount == 0) {
-        field_0xA8.Reset(0x2E);
+        field_0xA8.Reset(PlayerStatus::IgnoreAccel);
     }
 }
 
