@@ -2720,28 +2720,17 @@ config.libs = [
             Object(Matching, "Game/BulletCannon.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_80422070.cpp", cflags=cflags_effect),
             Object(Matching, "Game/fn_804220CC.cpp", cflags=cflags_effect),
-            # These slices cover USA (GUPE8P) 0x80425170-0x8042631C.
-            # Original Remove and Create calls reach the tail's operator== and shared/weak pointer
-            # constructors, which the current compiler emits locally in EffectManager.cpp. This
-            # suggests a common original file; the original pre-link bindings and filename are
-            # unknown. Keep the eight-byte Matching factory separate until the whole object matches.
-            Object(Matching, "Game/fn_80425858.cpp", cflags=cflags_effect),
-            # The six method bodies have identical instruction words and named call targets.
-            # Their local template copies correspond to bodies in the original tail range, so
-            # retaining the original tail does not replace these local definitions. The fifteen tail
-            # exception records occur across both source objects; only the shared_count action
-            # padding differs (original 0x0255). Original RTTI, vtables and the one-byte deleter
-            # tag at USA 0x805E1500 remain in separate automatic data units.
-            Object(NonMatching, "Game/EffectManager.cpp", cflags=cflags_effect),
-            # Of the nine named bodies, eight have identical instruction words. The 748-byte
-            # loader differs in four words that set up strncmp's arguments. The unit's EFFD string,
-            # float literals and jump-table targets agree by contents. The other nine original
-            # bodies are Boost helpers emitted by EffectManager.cpp; their instruction words
-            # agree, but the separate objects do not reproduce the original code/data ownership.
-            # The compiled object orders fn_80425C34 through fn_80425E68 before the loader;
-            # the EffectManager destructor and constructor come last, after the EffectElement
-            # constructor.
-            Object(NonMatching, "Game/fn_80425860.cpp", cflags=cflags_effect),
+            # Matching workaround: extab_padding writes the original's two padding bytes of the
+            # exception action record of shared_count's constructor (extab+0x16E, 02 55 in all three
+            # regions). MWCC fills that padding with leftover stack contents, so no compiler host
+            # reproduces it; the code and the meaningful exception data match. No code reads these
+            # bytes, so nothing is left to revisit.
+            Object(
+                Matching,
+                "Game/EffectManager.cpp",
+                cflags=cflags_effect,
+                extab_padding=b"\x02\x55",
+            ),
             Object(Matching, "Game/fn_8042A2D8.cpp", cflags=cflags_effect),
             Object(Matching, "Game/EffectGlobalParam.cpp", cflags=cflags_effect),
             Object(Matching, "Game/EffectLensFlare.cpp", cflags=cflags_effect),
