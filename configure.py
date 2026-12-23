@@ -678,7 +678,9 @@ config.libs = [
             Object(Matching, "Game/ResourceOneFile.cpp", cflags=cflags_game_cpp),
 
             Object(Matching, "Game/fn_8000A2D4.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/CollisionResultList.cpp", cflags=cflags_guarded_noauto),
+            Object(Matching, "Game/CollisionResult.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/UnkProbeHit_8001E9BC.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/CollisionResultList.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/EffectArrangerUSA.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/EffectManagerUSACreate.cpp", cflags=cflags_game_cpp),
             Object(NonMatching, "Game/EffectManagerUSA.cpp", cflags=cflags_game_cpp),

@@ -1947,7 +1947,7 @@ fn_80026EA0__Q412SonicteamUSA6System9Collision19CollisionResultListFPQ412Sonicte
 __dt__Q412SonicteamUSA6System9Collision19CollisionResultListFv = .text:0x80026FB4; // type:function size:0xA0
 __dl__Q412SonicteamUSA6System9Collision19CollisionResultListFPv = .text:0x80027054; // type:function size:0x78
 __ct__Q412SonicteamUSA6System9Collision19CollisionResultListFv = .text:0x800270CC; // type:function size:0x68
-__ct__Q412SonicteamUSA6System9Collision15CollisionResultFv = .text:0x80027134; // type:function size:0x3C
+__ct__Q412SonicteamUSA6System9Collision15CollisionResultFv = .text:0x80027134; // type:function size:0x3C scope:weak
 Free__Q412SonicteamUSA6System9Collision22UnkResultPool_80027284FPQ412SonicteamUSA6System9Collision15CollisionResult = .text:0x80027170; // type:function size:0x38
 Take__Q412SonicteamUSA6System9Collision22UnkResultPool_80027284Fv = .text:0x800271A8; // type:function size:0x78
 __dt__Q412SonicteamUSA6System9Collision22UnkResultPool_80027284Fv = .text:0x80027220; // type:function size:0x64

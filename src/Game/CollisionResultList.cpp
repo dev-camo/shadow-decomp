@@ -1,6 +1,5 @@
-/* Collision lists, their nodes and the hits they own (USA (GUPE8P) 0x80026430 to
- * 0x800273E4, end excluded). The filename and helper names are inferred. MWCC emits
- * the definitions in reverse order with deferred inlining. */
+/* The list of collision results with the pool of its nodes and the pool of the lists (USA (GUPE8P)
+ * 0x800268B0 to 0x800273E4, end excluded). The file's name is inferred from the class. */
 #include "Game/CollisionResultPool.h"
 
 #include "Game/UnkFileManager_800371D8.h"
@@ -12,8 +11,13 @@ using SonicteamUSA::System::Collision::CollisionResult;
 using SonicteamUSA::System::Collision::CollisionResultList;
 using SonicteamUSA::System::Collision::UnkResultPool;
 using SonicteamUSA::System::Collision::UnkResultPool_80027284;
-using SonicteamUSA::System::Range::RangeBase;
 
+/* Matching workaround: automatic inlining is off for this function. The original calls it in the
+ * list's operator delete (USA (GUPE8P) 0x800270A8), where the compiler would expand it, and has it
+ * at the very end of the file (0x800273B8). Both are what this compiler does with a function that a
+ * class template defines outside the class without inline, but the pools of the hits and of the
+ * triangles have the same function expanded. Revisit if the pool's class is identified. */
+#pragma auto_inline off
 void UnkResultListPool_80026964::Free(CollisionResultList *block) {
     m_free->m_poolPrev = block;
     block->m_poolNext = m_free;
@@ -21,6 +25,7 @@ void UnkResultListPool_80026964::Free(CollisionResultList *block) {
     m_free = block;
     m_used--;
 }
+#pragma auto_inline reset
 
 UnkProbeIterator_80027374 &UnkProbeIterator_80027374::operator++() {
     node = node != 0 ? node->next : 0;
@@ -110,13 +115,6 @@ void UnkResultPool_80027284::Free(CollisionResult *node) {
     m_used--;
 }
 
-CollisionResult::CollisionResult() : field_0x10(0), hit(0) {
-#ifndef SHADOW_MATCHING
-    /* See the pool constructor. Leave the allocator's heap bit intact for end markers. */
-    field_0xC = 0;
-#endif
-}
-
 CollisionResultList::CollisionResultList() {
     m_pool = UnkResultPool::Instance();
     CollisionResult *node = new CollisionResult;
@@ -142,54 +140,22 @@ void CollisionResultList::operator delete(void *pointer) {
     }
 }
 
-/* Clear empties the list and leaves its end marker in place. The destructor
- * at 0x80026FB4 repeats this loop inline before deleting the marker. */
-static inline void ClearNodes(CollisionResultList *list) {
-    CollisionResult *node = list->first;
-    while (node != list->end) {
-        CollisionResult *next = node->next;
-        delete node;
-        node = next;
-    }
-    if (list->end != 0) {
-        list->end->prev = 0;
-    }
-    list->first = list->end;
-    list->m_count = 0;
-}
-
 CollisionResultList::~CollisionResultList() {
-    ClearNodes(this);
+    Clear();
+    /* Only the end marker is left. */
     delete first;
     first = end = 0;
-}
-
-/* Shared by the three ordered insertions and the iterator insertion at 0x80026B20.
- * The end marker is a node, so the same operation also appends to the list. */
-static inline void InsertBefore(CollisionResultList *list, CollisionResult *at,
-                                CollisionResult *node) {
-    if (at != 0) {
-        node->prev = at->prev;
-        node->next = at;
-        if (at->prev != 0) {
-            at->prev->next = node;
-        } else {
-            list->first = node;
-        }
-        at->prev = node;
-        list->m_count++;
-    }
 }
 
 void CollisionResultList::fn_80026EA0(CollisionResult *node) {
     UnkProbeIterator_80027374 it;
     for (it = Begin(); it != End(); it++) {
         if (it.node->GetHit() == 0 || node->GetHit()->field_0x44 <= it.node->GetHit()->field_0x44) {
-            InsertBefore(this, it.node, node);
+            Insert(it, node);
             return;
         }
     }
-    InsertBefore(this, it.node, node);
+    Insert(it, node);
 }
 
 void CollisionResultList::InsertByDistance(CollisionResult *node) {
@@ -197,23 +163,23 @@ void CollisionResultList::InsertByDistance(CollisionResult *node) {
     for (it = Begin(); it != End(); it++) {
         if (it.node->GetHit() == 0 ||
             node->GetHit()->m_info.m_distance <= it.node->GetHit()->m_info.m_distance) {
-            InsertBefore(this, it.node, node);
+            Insert(it, node);
             return;
         }
     }
-    InsertBefore(this, it.node, node);
+    Insert(it, node);
 }
 
 void CollisionResultList::fn_80026BF4(CollisionResult *node) {
     UnkProbeIterator_80027374 it;
     for (it = Begin(); it != End(); it++) {
         if (node->GetHit()->field_0x44 <= it.node->GetHit()->field_0x44) {
-            InsertBefore(this, it.node, node);
+            Insert(it, node);
             break;
         }
     }
     if (it == End()) {
-        InsertBefore(this, it.node, node);
+        Insert(it, node);
     } else {
         /* Start at the displaced node. Advance before deleting so the next link
          * still belongs to the result list when we read it. */
@@ -255,9 +221,20 @@ void CollisionResultList::PushBack(CollisionResult *node) {
     m_count++;
 }
 
+/* The end marker is a node too, so inserting before it appends to the list. */
 void CollisionResultList::Insert(const UnkProbeIterator_80027374 &it, CollisionResult *node) {
     CollisionResult *at = it.node;
-    InsertBefore(this, at, node);
+    if (at != 0) {
+        node->prev = at->prev;
+        node->next = at;
+        if (at->prev != 0) {
+            at->prev->next = node;
+        } else {
+            first = node;
+        }
+        at->prev = node;
+        m_count++;
+    }
 }
 
 void CollisionResultList::Erase(const UnkProbeIterator_80027374 &iterator) {
@@ -275,7 +252,17 @@ void CollisionResultList::Erase(const UnkProbeIterator_80027374 &iterator) {
 }
 
 void CollisionResultList::Clear() {
-    ClearNodes(this);
+    CollisionResult *node = first;
+    while (node != end) {
+        CollisionResult *next = node->next;
+        delete node;
+        node = next;
+    }
+    if (end != 0) {
+        end->prev = 0;
+    }
+    first = end;
+    m_count = 0;
 }
 
 /* The accessor passes 0x20. The array length is fixed even though count controls the
@@ -322,92 +309,5 @@ void UnkResultListPool_80026964::fn_800268B0(CollisionResultList **out) {
         m_free = block->m_poolNext;
         block->m_poolNext = 0;
         *out = block;
-    }
-}
-
-UnkProbeHit_8001E9BC::UnkProbeHit_8001E9BC(RangeBase *range, const UnkProbeHitPart_8001E9E8 &info)
-    : m_info(info), field_0x44(info.m_distance) {}
-
-UnkProbeHit_8001E9BC::UnkProbeHit_8001E9BC(RangeBase *range, const UnkProbeHitPart_8001E9E8 &info,
-                                           float value)
-    : m_info(info), field_0x44(value) {}
-
-void UnkProbeHit_8001E9BC::operator delete(void *pointer) {
-    UnkProbeHit_8001E9BC *block = static_cast<UnkProbeHit_8001E9BC *>(pointer);
-    if (block != 0) {
-        if (block->m_poolPrev != 0) {
-            block->m_poolPrev->m_poolNext = block->m_poolNext;
-        }
-        if (block->m_poolNext != 0) {
-            block->m_poolNext->m_poolPrev = block->m_poolPrev;
-        }
-        if (!block->m_poolHeap) {
-            UnkPool_8001FD6C<UnkProbeHit_8001E9BC> *pool = UnkProbeHitPool::Instance();
-            pool->m_free->m_poolPrev = block;
-            block->m_poolNext = pool->m_free;
-            block->m_poolPrev = 0;
-            pool->m_free = block;
-            pool->m_used--;
-        } else {
-            fn_80049B34(block);
-        }
-    }
-}
-
-UnkProbeHit_8001E9BC::~UnkProbeHit_8001E9BC() {}
-
-const Vector3 &UnkProbeHit_8001E9BC::GetNormal() const {
-    return m_info.m_normal;
-}
-
-CollisionResult::~CollisionResult() {
-    /* Recheck ownership after deleting the range. An end marker owns neither object. */
-    RangeBase *range = field_0xC;
-    if (!(m_flags & NON_OWNING) && field_0x10 == 0 && range != 0 && range->field_0x14 == -1) {
-        delete range;
-    }
-    if (!(m_flags & NON_OWNING) && hit != 0) {
-        delete hit;
-    }
-    target.reset();
-}
-
-u32 CollisionResult::GetRangeFlags() const {
-    if (field_0xC != 0) {
-        return field_0xC->flags;
-    }
-    return 0;
-}
-
-void *CollisionResult::operator new(unsigned long size) {
-    CollisionResult *node = UnkResultPool::Instance()->Take();
-    if (node != 0) {
-        node->m_flags = 0;
-    } else {
-        node = static_cast<CollisionResult *>(fn_80049B90(size, 2));
-        if (node != 0) {
-            node->m_flags = FROM_HEAP;
-        }
-    }
-    node->next = 0;
-    node->prev = 0;
-    node->hit = 0;
-    return node;
-}
-
-void CollisionResult::operator delete(void *pointer) {
-    CollisionResult *node = static_cast<CollisionResult *>(pointer);
-    if (node != 0) {
-        if (node->prev != 0) {
-            node->prev->next = node->next;
-        }
-        if (node->next != 0) {
-            node->next->prev = node->prev;
-        }
-        if (!(node->m_flags & FROM_HEAP)) {
-            UnkResultPool::Instance()->Free(node);
-        } else {
-            fn_80049B34(node);
-        }
     }
 }

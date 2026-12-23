@@ -153,7 +153,7 @@ struct UnkProbeHit_8001E9BC {
      * getters. Their copies follow the first function in link order that uses them (USA (GUPE8P)
      * 0x8001E9BC, 0x8001E9C4, 0x8001E9F0 and 0x8001EDF4 in Game/fn_8001E858.cpp; 0x80097D0C and
      * 0x80099080 in Game/PlayerCharaColli.cpp). GetNormal is defined in
-     * Game/CollisionResultList.cpp (0x800266D4). */
+     * Game/UnkProbeHit_8001E9BC.cpp (0x800266D4). */
     const Vector3 &GetPoint() const {
         return m_info.GetPoint();
     }
@@ -219,10 +219,18 @@ struct CollisionResult {
     static void *operator new(unsigned long size);
     static void operator delete(void *block);
 
-    /* Pool storage and end markers (0x80027134). Only the object pointer at 0x10, hit and
-     * the weak pointer are cleared in the original. The node allocator supplies the links and
-     * flags for individual allocations. */
-    CollisionResult();
+    /* Pool storage and end markers. An inline function: its copy (USA (GUPE8P) 0x80027134) stands
+     * behind its first caller in the file, the list's constructor, and in the PS2 release
+     * (SLUS-21261 0x2C1090) behind the pool's constructor, while the list's has it expanded there.
+     * Only the object pointer at 0x10, hit and the weak pointer are cleared in the original. The
+     * node allocator supplies the links and flags for individual allocations. */
+    CollisionResult() : field_0x10(0), hit(0) {
+#ifndef SHADOW_MATCHING
+        /* See UnkResultPool_80027284's constructor in Game/CollisionResultList.cpp. Leave the
+         * allocator's heap bit intact for end markers. */
+        field_0xC = 0;
+#endif
+    }
     /* The node for a query result (0x8001FBD8). */
     CollisionResult(SonicteamUSA::System::Range::RangeBase *range, UnkProbeHit_8001E9BC *hit,
                     SonicteamUSA::System::Range::RangeBase *arg2);
