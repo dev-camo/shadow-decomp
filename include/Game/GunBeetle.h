@@ -35,26 +35,30 @@ struct UnkGunBeetleWeaponType_804C9C70 {
 };
 CHECK_SIZEOF(UnkGunBeetleWeaponType_804C9C70, 0xC);
 
-/* The weapon a GunBeetle carries (placeholder type name; layout from its constructor at
- * 0x80194C84, USA). Every WeaponType except 4 gets this record; its weapon object exists only
- * for the types whose kind is nonzero (0, 1 and 3). */
+/* The weapon a GunBeetle carries (placeholder type name, after the address of Create, USA). Every
+ * WeaponType except 4 gets this record; its weapon object exists only for the types whose kind is
+ * nonzero (0, 1 and 3). */
 struct UnkGunBeetleWeapon_80194C84 {
-    /* Allocates the record for weaponType (index of the WeaponType parameter; name inferred). */
+    /* weaponType is the index of the WeaponType parameter. Defined in GunBeetle.cpp.
+     * Matching workaround: an inferred inline constructor, of which no copy is known. Create stays
+     * a call at its two callers (USA (GUPE8P) 0x801940BC and 0x801944DC), which the compiler does
+     * only to a function that contains a call that could be expanded as well. The PS2 release
+     * (SLUS-21261) has the constructor expanded in Create too (0x423FA0). Revisit when a release
+     * with a copy turns up. */
+    UnkGunBeetleWeapon_80194C84(const boost::weak_ptr<CharInfo> &owner, int weaponType);
+    /* Allocates and constructs the record (name inferred). */
     static UnkGunBeetleWeapon_80194C84 *Create(const boost::weak_ptr<CharInfo> &owner,
                                                int weaponType);
     /* Places the weapon at its offset in the followed frame and runs the firing cycle: idle (0)
      * until firing is enabled, a 0.5 s delay (1), then one shot per interval (2). Types without a
      * weapon object fire a spark instead (names inferred). */
     void Update(float dt);
-    /* Passes alpha to m_weapon's fn_801AA8E4 when m_weapon is non-null (name inferred).
-     * Matching workaround: this inline member has no out-of-line copy of its own; it stands for
-     * the original wrapper that evaluates its argument before the m_weapon null check and keeps
-     * inline GunBeetleBase::fn_80194484() out of line at level=1 so its weak copy is emitted
-     * ahead of the weak EnemyDispFunc::fn_8019448C copy after GunBeetleBase::fn_8019B3A8.
-     * Without it, inline fn_80194484() expands into fn_8019B3A8 (191 vs 192 words, 3 differing
-     * words, out-of-line copy absent), while a non-inline fn_80194484() emits after fn_8019448C
-     * with strong binding (67 of 69 functions in order). Revisit when the original weapon
-     * wrapper method is identified. */
+    /* Passes alpha to m_weapon's fn_801AA8E4 when m_weapon is non-null. Matching workaround: an
+     * inferred inline member (name inferred); no release has a copy. The enemy's update calls
+     * fn_80194484 for the alpha, which only returns a member (USA (GUPE8P) 0x801941E4, PS2 release
+     * (SLUS-21261) 0x4234B0), and tests m_weapon afterwards. The compiler keeps such a call when it
+     * is an argument of an inline function's call that is a whole statement, so the test belongs to
+     * a member of the record. Revisit when a release with a copy turns up. */
     void SetAlpha(float alpha) {
         if (m_weapon != 0) {
             m_weapon->fn_801AA8E4(alpha);

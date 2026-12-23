@@ -79,23 +79,24 @@ GadgetTypeInfo lbl_80536050 = {
 
 const char *GunBeetle::s_name = "GunBeetle";
 
+inline UnkGunBeetleWeapon_80194C84::UnkGunBeetleWeapon_80194C84(
+    const boost::weak_ptr<CharInfo> &owner, int weaponType) {
+    m_type = &s_weaponTypes[weaponType];
+    m_state = 0;
+    if (s_weaponKinds[weaponType] != 0) {
+        m_weapon = new EnemyWeapon(owner, s_weaponKinds[weaponType]);
+    } else {
+        m_weapon = 0;
+    }
+    m_frame = 0;
+    m_firing = false;
+    m_timer = 0.0f;
+    m_sparkTime = 0.0f;
+}
+
 UnkGunBeetleWeapon_80194C84 *
 UnkGunBeetleWeapon_80194C84::Create(const boost::weak_ptr<CharInfo> &owner, int weaponType) {
-    UnkGunBeetleWeapon_80194C84 *record = new UnkGunBeetleWeapon_80194C84;
-    if (record != 0) {
-        record->m_type = &s_weaponTypes[weaponType];
-        record->m_state = 0;
-        if (s_weaponKinds[weaponType] != 0) {
-            record->m_weapon = new EnemyWeapon(owner, s_weaponKinds[weaponType]);
-        } else {
-            record->m_weapon = 0;
-        }
-        record->m_frame = 0;
-        record->m_firing = false;
-        record->m_timer = 0.0f;
-        record->m_sparkTime = 0.0f;
-    }
-    return record;
+    return new UnkGunBeetleWeapon_80194C84(owner, weaponType);
 }
 
 UnkParams_80145B58::UnkParams_80145B58(const Vector3 &vector0, const Vector3 &vector1, float arg2,
