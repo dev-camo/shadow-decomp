@@ -3,6 +3,7 @@
 
 #include "Game/HandleUser.h"
 #include "Game/Task.h"
+#include "Game/fn_80051A94.h"
 #include <dolphin/types.h>
 #include "layout_check.h"
 
@@ -70,10 +71,18 @@ CHECK_SIZEOF(CameraRender, 0x98);
  * .bss object at 0x80573B78 in the USA release is defined outside this file and no other code
  * refers to it). */
 struct UnkTiming_80573B78 {
-    /* RenderStop stores the microseconds elapsed since field_0x8. */
-    /* 0x00 */ s64 field_0x0;
-    /* RenderStart stores the time in microseconds. */
-    /* 0x08 */ s64 field_0x8;
+    /* Start stores the time and Stop the time elapsed since then (names inferred). The PS2 release
+     * (SLUS-21261) has a copy of each, at 0x301250 and 0x301280. */
+    void Start() {
+        m_startTime = fn_80051A94();
+    }
+    void Stop() {
+        m_elapsedTime = fn_80051A94() - m_startTime;
+    }
+
+    /* Both in microseconds (names inferred). */
+    /* 0x00 */ s64 m_elapsedTime;
+    /* 0x08 */ s64 m_startTime;
     /* 0x10 */ u8 field_0x10[0x20 - 0x10];
 };
 CHECK_SIZEOF(UnkTiming_80573B78, 0x20);
@@ -86,11 +95,16 @@ extern UnkTiming_80573B78 lbl_80573B78[2];
 extern u8 lbl_805EF948;
 
 extern "C" {
-/* Store the microseconds elapsed since record index's field_0x8 in its field_0x0, and the time in
- * microseconds in its field_0x8. Neither checks index; the table has two records (0 and 1), and
- * the callers here pass 0. */
-void fn_801CFEEC(int index);
-void fn_801CFFDC(int index);
+/* Start and stop the timing record index (USA (GUPE8P) 0x801CFFDC and 0x801CFEEC). Neither checks
+ * index; the table has two records (0 and 1), and the callers here pass 0. Both are inline
+ * (inferred): the only copy of each stands right behind the one function that calls it, and the PS2
+ * release expands both in RenderStart's Update (0x301170). */
+inline void fn_801CFFDC(int index) {
+    lbl_80573B78[index].Start();
+}
+inline void fn_801CFEEC(int index) {
+    lbl_80573B78[index].Stop();
+}
 }
 
 #endif
