@@ -4,9 +4,9 @@
  * under key 0x16 and fetches the launcher, the second releases both (behaviour inferred). The
  * linker keeps this file's copies of the inline constructors and destructors of the variables and
  * of HeavyDog0410CtrlUnit (the base of the boss's own control units), of the inline constructors
- * of four of the units Init creates, and of HeavyDog0410CtrlUnit's vtable. File name inferred from
- * the class. Method names marked "(name inferred)" are not original. Definitions are in reverse
- * address order (deferred inlining emits functions last-defined first). */
+ * of the task and of four of the units Init creates, and of HeavyDog0410CtrlUnit's vtable. File
+ * name inferred from the class. Method names marked "(name inferred)" are not original. Definitions
+ * are in reverse address order (deferred inlining emits functions last-defined first). */
 #include "Game/BossCtrl.h"
 #include "Game/BossCtrlUnit.h"
 #include "Game/GadgetTypeInfo.h"
@@ -34,9 +34,6 @@ extern "C" void fn_8024F1E8(void) {
     UnkResourceManager_800122D4::Instance()->Remove(RESOURCE_BOSS);
     lbl_805F0240.reset();
 }
-
-HeavyDog0410::HeavyDog0410(Task *parent, UnkGadgetOwner_800C9CD0 *owner, bool flag)
-    : BossRootTask(parent, owner, flag, &m_varParam) {}
 
 void HeavyDog0410::Create(UnkGadgetOwner_800C9CD0 *owner) {
     new HeavyDog0410(UnkTaskManager_8001C4F8::Instance()->GetLayer(14), owner, false);

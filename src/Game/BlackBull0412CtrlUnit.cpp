@@ -24,12 +24,12 @@ bool BlackBull0412CtrlUnit_MoveMotion::Update(float arg) {
     u32 current = fn_80415CDC(m_blackBull0412Param->field_0x3C, 0);
 
     float absAngle = fn_8000A980(m_blackBull0412Param->field_0x118);
-    if (absAngle * (180.0f / lbl_805FAD38) > m_blackBull0412Param->field_0x88) {
+    if (absAngle * (180.0f / lbl_805FAD38) > m_blackBull0412Param->m_params.field_0x14) {
         if (m_blackBull0412Param->field_0x118 <
-            -m_blackBull0412Param->field_0xE0 * (lbl_805FAD38 / 180.0f)) {
+            -m_blackBull0412Param->m_params.field_0x6C * (lbl_805FAD38 / 180.0f)) {
             targetOffset = 15;
         } else if (m_blackBull0412Param->field_0x118 >
-                   m_blackBull0412Param->field_0xE0 * (lbl_805FAD38 / 180.0f)) {
+                   m_blackBull0412Param->m_params.field_0x6C * (lbl_805FAD38 / 180.0f)) {
             targetOffset = 11;
         } else if (current != static_cast<u16>(m_blackBull0412Param->field_0x44 + 7) &&
                    current != static_cast<u16>(m_blackBull0412Param->field_0x44 + 8) &&
@@ -77,7 +77,7 @@ BlackBull0412CtrlUnit_FixLookCharCamera::BlackBull0412CtrlUnit_FixLookCharCamera
       field_0x40(0) {}
 
 bool BlackBull0412CtrlUnit_FixLookCharCamera::fn_80291514() {
-    if (m_blackBull0412Param->field_0x15C < m_blackBull0412Param->field_0xB0 &&
+    if (m_blackBull0412Param->field_0x15C < m_blackBull0412Param->m_params.field_0x3C &&
         m_blackBull0412Param->field_0x150.y < -30.0f) {
         field_0x40 = 0;
         return false;

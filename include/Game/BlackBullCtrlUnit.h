@@ -12,8 +12,8 @@
 #include "layout_check.h"
 
 /* BlackBullCtrlUnit_Dizzy (class name from RTTI): counts m_time down from the variables'
- * field_0xEC while lowering the boss by m_rate per unit of time, so that it has dropped by
- * field_0xF0 when the time runs out (behaviour inferred). */
+ * m_params.field_0x78 while lowering the boss by m_rate per unit of time, so that it has dropped by
+ * m_params.field_0x7C when the time runs out (behaviour inferred). */
 class BlackBullCtrlUnit_Dizzy : public BlackBullCtrlUnit {
   public:
     BlackBullCtrlUnit_Dizzy(BlackBullVarParam *param);
@@ -34,8 +34,9 @@ class EffectElement;
 /* BlackBullCtrlUnit_WallFire (class name from RTTI): a wall of fire that moves from position along
  * m_velocity with an effect turned to face the way it moves. Each update it replaces its attacking
  * probe with one at the variables' field_0x150 while that point is inside the wall (within 100
- * across, within field_0xBC along it and 60 inside the height field_0xC0); it ends more than
- * sqrt(1280000) from the origin (behaviour from the bodies; member names inferred). */
+ * across, within m_params.field_0x48 along it and 60 inside the height m_params.field_0x4C); it
+ * ends more than sqrt(1280000) from the origin (behaviour from the bodies; member names inferred).
+ */
 class BlackBullCtrlUnit_WallFire : public BlackBullCtrlUnit, public AttackCallbackContainer {
   public:
     BlackBullCtrlUnit_WallFire(BlackBullVarParam *param, const Vector3 *position,
@@ -53,12 +54,12 @@ class BlackBullCtrlUnit_WallFire : public BlackBullCtrlUnit, public AttackCallba
 };
 CHECK_SIZEOF(BlackBullCtrlUnit_WallFire, 0x58);
 
-/* BlackBullCtrlUnit_WaveRingFire (class name from RTTI): a ring of fire that grows from m_center
- * by m_growth per unit of time, with an effect drawn through m_matrix. While the variables'
- * field_0x150 is at the ring's edge (within field_0xC0 inside 120 times the scale, and within
- * field_0xBC of its height) it has an attacking probe there. It ends when the ring's radius passes
- * field_0xB8, then sends two walls of fire across the arena if m_spawnWalls is set (behaviour from
- * the bodies; member names inferred). */
+/* BlackBullCtrlUnit_WaveRingFire (class name from RTTI): a ring of fire that grows from m_center by
+ * m_growth per unit of time, with an effect drawn through m_matrix. While the variables'
+ * field_0x150 is at the ring's edge (within m_params.field_0x4C inside 120 times the scale, and
+ * within m_params.field_0x48 of its height) it has an attacking probe there. It ends when the
+ * ring's radius passes m_params.field_0x44, then sends two walls of fire across the arena if
+ * m_spawnWalls is set (behaviour from the bodies; member names inferred). */
 class BlackBullCtrlUnit_WaveRingFire : public BlackBullCtrlUnit, public AttackCallbackContainer {
   public:
     BlackBullCtrlUnit_WaveRingFire(BlackBullVarParam *param, const Vector3 *center, int spawnWalls);
@@ -98,10 +99,10 @@ class BlackBullCtrlUnit_FireExplosion : public BlackBullCtrlUnit, public AttackC
 CHECK_SIZEOF(BlackBullCtrlUnit_FireExplosion, 0x48);
 
 /* BlackBullCtrlUnit_FireBall (class name from RTTI): a fireball of radius m_radius that flies from
- * m_start along m_velocity with an attacking probe at m_position. When it hits the ground it
- * leaves a fire explosion (m_kind 0) or a wave ring of fire without (1) or with (2) walls; it also
- * ends m_blackBullParam->field_0xD4 from where it started (behaviour from the bodies; member names
- * inferred). */
+ * m_start along m_velocity with an attacking probe at m_position. When it hits the ground it leaves
+ * a fire explosion (m_kind 0) or a wave ring of fire without (1) or with (2) walls; it also ends
+ * m_blackBullParam->m_params.field_0x60 from where it started (behaviour from the bodies; member
+ * names inferred). */
 class BlackBullCtrlUnit_FireBall : public BlackBullCtrlUnit, public AttackCallbackContainer {
   public:
     BlackBullCtrlUnit_FireBall(BlackBullVarParam *param, const Vector3 *position,
@@ -171,8 +172,8 @@ CHECK_SIZEOF(BlackBullCtrlUnit_AttackCallbackOther, 0x20);
 
 /* BlackBullCtrlUnit_GetStatus (class name from RTTI): copies the player's position to the
  * variables' field_0x150 and, unless field_0x122 is set, to the target field_0x138, which follows
- * the player at most field_0xDC per unit of time (field_0x144 keeps the previous target). It
- * stores two player flags (fn_800B79C0, fn_800B7AD0) in field_0x168 and field_0x169, the flat
+ * the player at most m_params.field_0x68 per unit of time (field_0x144 keeps the previous target).
+ * It stores two player flags (fn_800B79C0, fn_800B7AD0) in field_0x168 and field_0x169, the flat
  * distance to the target in field_0x15C and the yaws of the target from the origin, of the target
  * from the boss and of the boss from the origin in field_0x160, field_0x164 and field_0x11C
  * (behaviour from the body). */
@@ -184,13 +185,13 @@ class BlackBullCtrlUnit_GetStatus : public BlackBullCtrlUnit {
 };
 CHECK_SIZEOF(BlackBullCtrlUnit_GetStatus, 0x1C);
 
-/* BlackBullCtrlUnit_Move (class name from RTTI): unless field_0x120 is set, pulls the boss
- * towards the variables' field_0xFC like a damped spring (stiffness field_0x74, damping
- * field_0x78, velocity field_0x128) and, unless field_0x121 is set, turns it the same way towards
- * the yaw field_0x164 (stiffness field_0x80, damping field_0x84, turn rate field_0x134). Moving
- * with field_0x123 set and further than field_0x7C away, it faces where it moves instead. It
- * stores the distance in field_0x114 and the yaw still to turn, in -pi..pi, in field_0x118
- * (behaviour from the body). */
+/* BlackBullCtrlUnit_Move (class name from RTTI): unless field_0x120 is set, pulls the boss towards
+ * the variables' field_0xFC like a damped spring (stiffness m_params.field_0x0, damping
+ * m_params.field_0x4, velocity field_0x128) and, unless field_0x121 is set, turns it the same way
+ * towards the yaw field_0x164 (stiffness m_params.field_0xC, damping m_params.field_0x10, turn rate
+ * field_0x134). Moving with field_0x123 set and further than m_params.field_0x8 away, it faces
+ * where it moves instead. It stores the distance in field_0x114 and the yaw still to turn, in
+ * -pi..pi, in field_0x118 (behaviour from the body). */
 class BlackBullCtrlUnit_Move : public BlackBullCtrlUnit {
   public:
     BlackBullCtrlUnit_Move(BlackBullVarParam *param);
@@ -203,9 +204,9 @@ CHECK_SIZEOF(BlackBullCtrlUnit_Move, 0x1C);
  * units; behaviour from its body). */
 void fn_80242F0C(Matrix34 *matrix, const Vector3 &target, float maxAngle);
 
-/* BlackBullCtrlUnit_AdjustNeck (class name from RTTI): turns motion node 0x1392 (the neck,
- * inferred from the class name) towards the variables' field_0x138, at most pi / 6 and less when
- * the target is far, blended in by m_weight, which moves towards 1 at field_0xA0 per unit of time
+/* BlackBullCtrlUnit_AdjustNeck (class name from RTTI): turns motion node 0x1392 (the neck, inferred
+ * from the class name) towards the variables' field_0x138, at most pi / 6 and less when the target
+ * is far, blended in by m_weight, which moves towards 1 at m_params.field_0x2C per unit of time
  * while field_0x171 is set and back towards 0 otherwise (behaviour from the bodies; member names
  * inferred). */
 class BlackBullCtrlUnit_AdjustNeck : public BlackBullCtrlUnit, public MotionCallbackContainer {
@@ -222,8 +223,8 @@ CHECK_SIZEOF(BlackBullCtrlUnit_AdjustNeck, 0x30);
 
 /* BlackBullCtrlUnit_AdjustEye (class name from RTTI): turns motion node 0x1394 (the eye, inferred
  * from the class name) towards the variables' field_0x138 by at most pi / 3, blended in by
- * m_weight, which moves towards 1 at field_0x9C per unit of time while field_0x170 is set and back
- * towards 0 otherwise (behaviour from the bodies; member names inferred). */
+ * m_weight, which moves towards 1 at m_params.field_0x28 per unit of time while field_0x170 is set
+ * and back towards 0 otherwise (behaviour from the bodies; member names inferred). */
 class BlackBullCtrlUnit_AdjustEye : public BlackBullCtrlUnit, public MotionCallbackContainer {
   public:
     BlackBullCtrlUnit_AdjustEye(BlackBullVarParam *param);
@@ -237,9 +238,9 @@ class BlackBullCtrlUnit_AdjustEye : public BlackBullCtrlUnit, public MotionCallb
 CHECK_SIZEOF(BlackBullCtrlUnit_AdjustEye, 0x30);
 
 /* BlackBullCtrlUnit_KnockOff (class name from RTTI): pushes the boss along m_velocity, slowing it
- * by the variables' field_0xA8 each update until it stops. When field_0xAC is positive the
- * constructor turns the push by up to that many degrees about the y axis, towards the side of the
- * arena the boss is nearest to (behaviour from the bodies; member names inferred). */
+ * by the variables' m_params.field_0x34 each update until it stops. When m_params.field_0x38 is
+ * positive the constructor turns the push by up to that many degrees about the y axis, towards the
+ * side of the arena the boss is nearest to (behaviour from the bodies; member names inferred). */
 class BlackBullCtrlUnit_KnockOff : public BlackBullCtrlUnit {
   public:
     BlackBullCtrlUnit_KnockOff(BlackBullVarParam *param, const Vector3 *velocity);

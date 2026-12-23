@@ -28,23 +28,11 @@ extern "C" void fn_80243C18(void) {
     lbl_805F0240.reset();
 }
 
-UnkBlackBull0412Params_80243BC4::UnkBlackBull0412Params_80243BC4()
-    : field_0x0(40.0f), field_0x4(95.0f), field_0x8(1000.0f), field_0xC(20.0f),
-      field_0x10(-6.0f, 2.0f, 0.0f), field_0x1C(6.0f, 2.0f, 0.0f), field_0x28(15.0f) {}
-
-BlackBull0412VarParam::BlackBull0412VarParam() {}
-
-BlackBull0412::BlackBull0412(Task *parent, UnkGadgetOwner_800C9CD0 *owner, bool flag)
-    : BossRootTask(parent, owner, flag, &m_varParam) {}
-
 void BlackBull0412::Create(UnkGadgetOwner_800C9CD0 *owner) {
     new BlackBull0412(UnkTaskManager_8001C4F8::Instance()->GetLayer(14), owner, false);
 }
 
 extern "C" void fn_80243ADC(void) {}
-
-BlackBull0412CtrlUnit::BlackBull0412CtrlUnit(BlackBull0412VarParam *param)
-    : BossCtrlUnit(param), BlackBullCtrlUnit(param), m_blackBull0412Param(param) {}
 
 /* In the original's .bss, the records for the destructors of the resource manager's and the task
  * manager's static objects come before the spheres. A file gets a record where it first calls the
@@ -99,8 +87,8 @@ void BlackBull0412::Init() {
     new BossCtrl(this, &m_varParam);
 
     m_varParam.field_0x8 = 80.0f;
-    m_varParam.field_0xAC = 0.0f;
-    m_varParam.field_0xD4 = m_varParam.field_0xB8 = 500.0f;
+    m_varParam.m_params.field_0x38 = 0.0f;
+    m_varParam.m_params.field_0x60 = m_varParam.m_params.field_0x44 = 500.0f;
     m_varParam.field_0x24 = m_varParam.field_0x8;
     m_varParam.field_0x6C = lbl_805F0240;
     m_varParam.field_0xFC = m_varParam.field_0x108 = m_varParam.m_charInfo->m_position;
@@ -120,7 +108,7 @@ void BlackBull0412::Init() {
     m_varParam.AddCtrlUnit(new BossCtrlUnit_CheckFirstDamage(&m_varParam, 177, 2));
     m_varParam.AddCtrlUnit(new BossCtrlUnit_DispGauge(&m_varParam));
     m_varParam.AddCtrlUnit(new BossCtrlUnit_CheckEvent(&m_varParam));
-    m_varParam.AddCtrlUnit(new BossCtrlUnit_Shadow(&m_varParam, m_varParam.field_0xE4));
+    m_varParam.AddCtrlUnit(new BossCtrlUnit_Shadow(&m_varParam, m_varParam.m_params.field_0x70));
 
     if (field_0x31) {
         m_varParam.field_0x14 = 2;

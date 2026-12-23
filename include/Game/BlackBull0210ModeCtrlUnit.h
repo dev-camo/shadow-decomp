@@ -45,7 +45,7 @@ class BlackBull0210ModeCtrlUnit_WAIT : public BlackBull0210CtrlUnit {
         m_blackBull0210Param->field_0x18 = 0;
         m_blackBull0210Param->field_0x17C = 0;
         if (!m_blackBull0210Param->field_0x172) {
-            field_0x10 = m_blackBull0210Param->field_0x8C;
+            field_0x10 = m_blackBull0210Param->m_params.field_0x18;
         }
         m_blackBull0210Param->field_0x172 = 0;
 
@@ -71,9 +71,10 @@ class BlackBull0210ModeCtrlUnit_WAIT : public BlackBull0210CtrlUnit {
     virtual ~BlackBull0210ModeCtrlUnit_WAIT();
     virtual bool Update(float arg);
 
-    /* Set from the variables' field_0x8C unless field_0x172 is set (CHASE, ESCAPE and START set
-     * it when they request WAIT); Update subtracts the frame time, and only once it reaches 0
-     * does it request ATK_WAVERING or ATK_BREATH (ATK_CLOSERANGE does not wait for it). */
+    /* Set from the variables' m_params.field_0x18 unless field_0x172 is set (CHASE, ESCAPE and
+     * START set it when they request WAIT); Update subtracts the frame time, and only once it
+     * reaches 0 does it request ATK_WAVERING or ATK_BREATH (ATK_CLOSERANGE does not wait for it).
+     */
     /* 0x10 */ float field_0x10;
 };
 CHECK_SIZEOF(BlackBull0210ModeCtrlUnit_WAIT, 0x24);
@@ -379,7 +380,7 @@ class BlackBull0210ModeCtrlUnit_ATK_WAVERING : public BlackBull0210CtrlUnit {
     virtual bool Update(float arg);
 
     /* The fireballs fired so far; Update restarts the motion until it reaches the variables'
-     * field_0xC4. */
+     * m_params.field_0x50. */
     /* 0x10 */ s32 field_0x10;
 };
 CHECK_SIZEOF(BlackBull0210ModeCtrlUnit_ATK_WAVERING, 0x24);
