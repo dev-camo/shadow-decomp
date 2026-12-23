@@ -2,12 +2,13 @@
  * motion's data in a camera resource file. USA (GUPE8P), Japan (GUPJ8P) and PAL (GUPP8P)
  * 0x800115DC-0x800122A0. The file name is a placeholder after its first function. Definitions are
  * in reverse address order (deferred inlining emits functions last-defined first). The template
- * instances follow them: the two readers' instances at 0x80011E38-0x80012190, then the key
- * search's at 0x80012190-0x800122A0. Each group comes out in the reverse of the order in which the
- * calls creating them were compiled, as template instances do. */
+ * instances follow them: first those that the functions use, the key search's for the angle keys
+ * (0x80011D68-0x80011E38) and the two readers' (0x80011E38-0x80012190), then those that the
+ * readers use, the key search's for the other keys (0x80012190-0x800122A0). The compiler puts the
+ * instances of the template that is defined last first in each group. */
 #include "Game/CameraModeUser.h"
 #include "Game/UnkCameraResource_80011CE8.h"
-#include <cstdlib>
+#include <cmath>
 
 /* A key of a linear track: the value at a time (placeholder name). */
 template <class T> struct UnkLinearKey {
@@ -37,10 +38,6 @@ struct UnkAngleHermiteKey {
     /* 0x8 */ float m_outTangent;
 };
 CHECK_SIZEOF(UnkAngleHermiteKey, 0xC);
-
-/* Returns the index of the last of the count keys whose time is at most time, or 0 (name
- * inferred). Defined at the end of the file. */
-template <class Key> u32 FindKey(const Key *keys, u32 count, float time);
 
 /* The linear and Hermite readers of float and integer keys (names inferred). Each stores the
  * last key's value when time is at or after it (behaviour from their bodies). Unchecked: count
@@ -79,35 +76,24 @@ void InterpolateHermite(T *value, float time, const UnkHermiteKey<T> *keys, u32 
     }
 }
 
+/* Returns the index of the last of the count keys whose time is at most time, or 0 (name
+ * inferred). The keys must be sorted by time. The readers above find it by the types of their
+ * arguments when they are instantiated; if it were declared in front of them, its six instances
+ * would stand together at the end of the object. */
+template <class Key> u32 FindKey(const Key *keys, u32 count, float time) {
+    u32 low = 0;
+    while (count - low > 1) {
+        u32 middle = (low + count) / 2;
+        if (time >= keys[middle].m_time) {
+            low = middle;
+        } else {
+            count = middle;
+        }
+    }
+    return low;
+}
+
 extern "C" {
-
-/* Return the index of the last of the count angle keys whose time is at most time, or 0. The keys
- * must be sorted by time (behaviour from their bodies). */
-u32 fn_80011DD0(const UnkAngleKey *keys, u32 count, float time) {
-    u32 low = 0;
-    while (count - low > 1) {
-        u32 middle = (low + count) / 2;
-        if (time >= keys[middle].m_time) {
-            low = middle;
-        } else {
-            count = middle;
-        }
-    }
-    return low;
-}
-
-u32 fn_80011D68(const UnkAngleHermiteKey *keys, u32 count, float time) {
-    u32 low = 0;
-    while (count - low > 1) {
-        u32 middle = (low + count) / 2;
-        if (time >= keys[middle].m_time) {
-            low = middle;
-        } else {
-            count = middle;
-        }
-    }
-    return low;
-}
 
 void *fn_80011CE8(UnkCameraResource_80011CE8 *resource, int kind) {
     UnkCameraResourceChunk_800105C8 *chunk = NULL;
@@ -187,50 +173,13 @@ int fn_80011B7C(const UnkCameraMotion_80012510 *motion, float *time, float *spee
     *time = newTime;
     return reachedEnd;
 }
-}
 
 /* Applies the track's range mode to a time before its start or after its end: a clamped track
  * moves it to that end, a looping track moves it by whole lengths into the range (name
- * inferred). A looping track must have an end after its start.
- * Matching workaround: inferred inline helper. The same code is expanded at the start of both
- * fn_80011A34 and fn_8001188C, and writing it out in each changes both functions. Revisit if
- * another build names the helper or keeps an out-of-line copy. */
-static inline float ApplyTrackRange(const UnkCameraTrack_8000F9E8 *track, float time) {
-    if (time < track->field_0x14) {
-        switch (track->field_0x4 & 0xFF0000) {
-        case 0x10000:
-            break;
-        case 0x20000:
-            time = track->field_0x14;
-            break;
-        case 0x40000: {
-            float length = track->field_0x18 - track->field_0x14;
-            do {
-                time += length;
-            } while (time < track->field_0x14);
-            break;
-        }
-        }
-    } else if (time > track->field_0x18) {
-        switch (track->field_0x4 & 0xFF0000) {
-        case 0x10000:
-            break;
-        case 0x20000:
-            time = track->field_0x18;
-            break;
-        case 0x40000: {
-            float length = track->field_0x18 - track->field_0x14;
-            do {
-                time -= length;
-            } while (time > track->field_0x18);
-            break;
-        }
-        }
-    }
-    return time;
-}
-
-extern "C" {
+ * inferred). A looping track must have an end after its start. The PS2 release (SLUS-21261) has
+ * it as an ordinary function in front of its two callers (0x3CB690); here the compiler expands it
+ * in both. */
+static float ApplyTrackRange(const UnkCameraTrack_8000F9E8 *track, float time);
 
 int fn_80011A34(float *value, const UnkCameraTrack_8000F9E8 *track, float time) {
     time = ApplyTrackRange(track, time);
@@ -252,9 +201,11 @@ int fn_80011A34(float *value, const UnkCameraTrack_8000F9E8 *track, float time) 
 }
 
 /* The linear and Hermite readers of angle keys: the later angle is moved by a whole turn (0x10000)
- * when the two differ by more than half a turn, 0x8000 (behaviour from their bodies). They have
- * the same unchecked requirements as the readers above: count at least 1, sorted keys, and
- * different times for the two keys a time falls between; the result is truncated to s32. */
+ * when the two differ by more than half a turn, 0x8000 (behaviour from their bodies). Both stay
+ * calls in fn_8001188C (USA (GUPE8P) 0x800119B8 and 0x800119C8), because each contains a call that
+ * could be expanded as well, std::abs. They have the same unchecked requirements as the readers
+ * above: count at least 1, sorted keys, and different times for the two keys a time falls between;
+ * the result is truncated to s32. */
 void fn_80011758(s32 *value, float time, const UnkAngleKey *keys, u32 count);
 void fn_800115DC(s32 *value, float time, const UnkAngleHermiteKey *keys, u32 count);
 
@@ -291,14 +242,49 @@ int fn_8001188C(s32 *value, const UnkCameraTrack_8000F9E8 *track, float time) {
     return 1;
 }
 
+static float ApplyTrackRange(const UnkCameraTrack_8000F9E8 *track, float time) {
+    if (time < track->field_0x14) {
+        switch (track->field_0x4 & 0xFF0000) {
+        case 0x10000:
+            break;
+        case 0x20000:
+            time = track->field_0x14;
+            break;
+        case 0x40000: {
+            float length = track->field_0x18 - track->field_0x14;
+            do {
+                time += length;
+            } while (time < track->field_0x14);
+            break;
+        }
+        }
+    } else if (time > track->field_0x18) {
+        switch (track->field_0x4 & 0xFF0000) {
+        case 0x10000:
+            break;
+        case 0x20000:
+            time = track->field_0x18;
+            break;
+        case 0x40000: {
+            float length = track->field_0x18 - track->field_0x14;
+            do {
+                time -= length;
+            } while (time > track->field_0x18);
+            break;
+        }
+        }
+    }
+    return time;
+}
+
 void fn_80011758(s32 *value, float time, const UnkAngleKey *keys, u32 count) {
-    u32 index = fn_80011DD0(keys, count, time);
+    u32 index = FindKey(keys, count, time);
     const UnkAngleKey *key = &keys[index];
     if (index < count - 1) {
         float weight = (key[1].m_time - time) / (key[1].m_time - key[0].m_time);
         s32 from = key[0].m_value;
         s32 to = key[1].m_value;
-        if (labs(to - from) > 0x8000) {
+        if (std::abs(to - from) > 0x8000) {
             to += (to >= 0) ? -0x10000 : 0x10000;
         }
         *value = from * weight + to * (1.0f - weight);
@@ -308,14 +294,14 @@ void fn_80011758(s32 *value, float time, const UnkAngleKey *keys, u32 count) {
 }
 
 void fn_800115DC(s32 *value, float time, const UnkAngleHermiteKey *keys, u32 count) {
-    u32 index = fn_80011D68(keys, count, time);
+    u32 index = FindKey(keys, count, time);
     const UnkAngleHermiteKey *key = &keys[index];
     if (index < count - 1) {
         const UnkAngleHermiteKey *next = key + 1;
         float duration = next->m_time - key->m_time;
         s32 from = key->m_value;
         s32 to = next->m_value;
-        if (labs(to - from) > 0x8000) {
+        if (std::abs(to - from) > 0x8000) {
             to += (to >= 0) ? -0x10000 : 0x10000;
         }
         float outTangent = key->m_outTangent;
@@ -329,19 +315,4 @@ void fn_800115DC(s32 *value, float time, const UnkAngleHermiteKey *keys, u32 cou
         *value = key->m_value;
     }
 }
-}
-
-/* The keys must be sorted by time. Its four instances follow this file's functions
- * (USA (GUPE8P) 0x80012190-0x800122A0), one for each key type. */
-template <class Key> u32 FindKey(const Key *keys, u32 count, float time) {
-    u32 low = 0;
-    while (count - low > 1) {
-        u32 middle = (low + count) / 2;
-        if (time >= keys[middle].m_time) {
-            low = middle;
-        } else {
-            count = middle;
-        }
-    }
-    return low;
 }
