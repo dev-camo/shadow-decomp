@@ -28,7 +28,7 @@ static Params lbl_8055F218[13] = {
     {0.3f, 0.005f, 0.0f, 0.0f, FramesToSeconds(60.0f)},
 };
 
-const Params &fn_8034DAF0(int kind) {
+const Params &GetPreset(int kind) {
     return lbl_8055F218[kind];
 }
 
