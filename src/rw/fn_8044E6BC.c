@@ -43,34 +43,29 @@ RpGeometry *fn_8044E758(RpGeometry *geometry) {
     return geometry;
 }
 
-/* Gives a geometry's bind-pose buffers back to its instanced data, which the generic instancing
- * then owns */
-static inline void SkinReleaseBindPose(RpGeometry *geometry, RpSkin *skin) {
-    RpGameCubeInstanceData *instance = (RpGameCubeInstanceData *)(geometry->repEntry + 1);
-    RwUInt32 flags = geometry->flags;
-
-    SKINVERTEXBUFFERENTRY(instance->vertexDescriptors[0].data)->ownerRef = NULL;
-    instance->vertexDescriptors[0].data = skin->positions;
-    if (flags & rpGEOMETRYNORMALS) {
-        instance->vertexDescriptors[1].data = skin->normals;
-    }
-    geometry->repEntry->destroyNotify = fn_8046288C;
-    skin->positions = NULL;
-    skin->normals = NULL;
-}
-
-/* The size of a native skin in the stream; the bind-pose buffers are given back first */
-RwInt32 fn_8044E7D0(RpGeometry *geometry) {
+/* The size of a native skin in the stream. The bind-pose buffers go back to the geometry's
+ * instanced data first, which the generic instancing then owns. */
+RwInt32 fn_8044E7D0(const RpGeometry *geometry) {
+    RwInt32 size;
     RpSkin *skin = RPSKINGEOMETRYGETDATA(geometry);
-    /* the struct chunk header, the platform and the counts, then the used bones */
-    RwInt32 size = skin->numBoneIds + 20;
 
+    /* the struct chunk header, the platform and the counts, then the used bones */
+    size = skin->numBoneIds + 20;
     if (skin->maxNumWeightsForVertex > 1) {
         size += geometry->numVertices * (skin->maxNumWeightsForVertex * 2);
     }
     size += skin->numBones * sizeof(RwMatrix);
     if (skin->positions != NULL) {
-        SkinReleaseBindPose(geometry, skin);
+        RpGameCubeInstanceData *vbHeader = (RpGameCubeInstanceData *)(geometry->repEntry + 1);
+
+        SKINVERTEXBUFFERENTRY(vbHeader->vertexDescriptors[0].data)->ownerRef = NULL;
+        vbHeader->vertexDescriptors[0].data = skin->positions;
+        if (geometry->flags & rpGEOMETRYNORMALS) {
+            vbHeader->vertexDescriptors[1].data = skin->normals;
+        }
+        geometry->repEntry->destroyNotify = fn_8046288C;
+        skin->positions = NULL;
+        skin->normals = NULL;
     }
     size += fn_8044BDBC(skin);
     return size;
@@ -78,36 +73,36 @@ RwInt32 fn_8044E7D0(RpGeometry *geometry) {
 
 /* Writes a native skin: a struct chunk with the platform, the counts, the used bones, the byte
  * indices and weights, the matrices and the split data */
-RwStream *fn_8044E89C(RwStream *stream, RpGeometry *geometry) {
-    RwUInt32 maxNumWeights;
-    RwInt32 platform = rwID_GAMECUBE;
+RwStream *fn_8044E89C(RwStream *stream, const RpGeometry *geometry) {
+    RwPlatformID id = rwID_GAMECUBE;
+    RwUInt32 skinInfo;
     RwInt32 numVertices;
-    RwUInt32 size;
-    RwUInt32 counts;
-    RpSkin *skin;
+    RwInt32 size;
+    RwInt32 maxWeights;
+    const RpSkin *skin;
 
     if (fn_8047CEF0(stream, rwID_STRUCT, fn_8044E7D0(geometry) - 12, RW_STREAM_VERSION,
                     RW_STREAM_BUILD) == NULL) {
         return NULL;
     }
-    if (fn_8047D458(stream, &platform, sizeof(RwInt32)) == NULL) {
+    if (fn_8047D458(stream, &id, sizeof(RwInt32)) == NULL) {
         return NULL;
     }
 
     numVertices = geometry->numVertices;
     skin = RPSKINGEOMETRYGETDATA(geometry);
     /* the byte lengths below use this count, read with the packed counts */
-    maxNumWeights = skin->maxNumWeightsForVertex;
-    counts =
-        ((maxNumWeights & 0xFF) << 16) | ((skin->numBoneIds & 0xFF) << 8) | (skin->numBones & 0xFF);
-    if (fn_8047D458(stream, (RwInt32 *)&counts, sizeof(RwUInt32)) == NULL) {
+    maxWeights = skin->maxNumWeightsForVertex;
+    skinInfo =
+        ((maxWeights & 0xFF) << 16) | ((skin->numBoneIds & 0xFF) << 8) | (skin->numBones & 0xFF);
+    if (fn_8047D458(stream, (RwInt32 *)&skinInfo, sizeof(RwUInt32)) == NULL) {
         return NULL;
     }
     if (fn_80480ED0(stream, skin->boneIds, skin->numBoneIds) == NULL) {
         return NULL;
     }
     if (skin->maxNumWeightsForVertex > 1) {
-        size = maxNumWeights * numVertices;
+        size = maxWeights * numVertices;
         if (fn_80480ED0(stream, skin->indices, size) == NULL) {
             return NULL;
         }
