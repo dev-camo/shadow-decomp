@@ -1221,20 +1221,7 @@ config.libs = [
             Object(Matching, "Game/FlyTypeExecuter.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/DoomsEyeMotion.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/WakeupByRangeEventArgs.cpp", cflags=cflags_game_cpp),
-            # LightColli and LightColliMasterTask. 199 of 204 instruction bodies match in USA, Japan
-            # and PAL. Four of those still call helpers under different names (five calls). The
-            # differences are in UpdateBody (1 paired-differing, 2 original-only and 2
-            # candidate-only words of 187; one load scheduled earlier in the original), the three
-            # __find_or_insert copies (5, 5 and 2 paired words, 2 original-only and 1 candidate-only
-            # each) and the std::less<weak_ptr<CharInfo> > copy (4 original-only words to convert a
-            # byte result to bool). The set's erase calls the prefix increment at USA 0x801F0F5C as
-            # in the original. The compiler emits 157 extra weak functions and four local functions.
-            # Of the 204 functions paired by name, 194 keep their relative order. Data sizes agree
-            # for .data and .ctors. The source's .rodata (0x443 against 0x320), .sdata (0xA8 against
-            # 0x68) and .sbss (0x6C against 0x38) include the extra copies' data and unused bind
-            # placeholders. The candidate also emits 0x53C bytes of .bss, absent from the split, and
-            # its .sdata2 is writable and 0x7B bytes against a read-only 0x80.
-            Object(NonMatching, "Game/LightColli.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/LightColli.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_801DCAF4.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerBehaviorFly.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerBehaviorHide.cpp", cflags=cflags_game_cpp),
