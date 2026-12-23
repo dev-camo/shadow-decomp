@@ -1,18 +1,16 @@
 #include <dolphin/types.h>
 
-#define WRITE(dst, add, n_dst, n_src)                                                              \
-    ((u##n_dst *)(dst)) = ((u##n_dst *)(((u##n_src *)(dst)) + (add))) - 1
-#define WRITE_BYTE(dst, add) WRITE(dst, add, 8, 32)
-#define WRITE_WORD(dst, add) WRITE(dst, add, 32, 8)
-
 __declspec(section ".init") void *TRK_memcpy(void *dst, const void *src, size_t n);
 __declspec(section ".init") void *TRK_memset(void *dst, int val, size_t n);
 
+/* Sets n bytes to the low byte of val, like the runtime library's __fill_mem: from 32 bytes on
+ * single bytes up to a word boundary, then eight words at a time, then single words; the last bytes
+ * are set one by one. dst stays one byte or one word in front of the next store. */
 void TRK_fill_mem(void *dst, int val, size_t n) {
     u32 v = (u8)val;
     u32 i;
 
-    WRITE_BYTE(dst, 0);
+    dst = (u8 *)dst - 1;
 
     if (n >= 32) {
         i = (~(u32)dst) & 3;
@@ -21,15 +19,16 @@ void TRK_fill_mem(void *dst, int val, size_t n) {
             n -= i;
 
             do {
-                *++(((u8 *)dst)) = v;
+                *++((u8 *)dst) = v;
             } while (--i);
         }
 
         if (v)
             v |= v << 24 | v << 16 | v << 8;
 
-        WRITE_WORD(dst, 4);
-        WRITE_WORD(dst, 1);
+        /* On to words. In one expression, the compiler would swap the registers of dst and i. */
+        dst = (u8 *)dst + 1;
+        dst = (u32 *)dst - 1;
 
         i = n / 32;
 
@@ -54,7 +53,8 @@ void TRK_fill_mem(void *dst, int val, size_t n) {
             } while (--i);
         }
 
-        WRITE_BYTE(dst, 1);
+        dst = (u32 *)dst + 1;
+        dst = (u8 *)dst - 1;
 
         n %= 4;
     }
