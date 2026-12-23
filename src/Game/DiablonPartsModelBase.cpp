@@ -286,13 +286,13 @@ void UnkDiablonModel_802DB4D0::UpdateFrames() {
     }
 }
 
-/* Looks up the description's frame ids in the clump, which must exist when there are any. Its
+/* Looks up the description's node ids in the clump, which must exist when there are any. Its
  * counterpart in the North American Xbox release (0x10D0F0) names itself in a message. */
 void UnkDiablonModel_802DB4D0::initialize_frame(const UnkDiablonModelDesc_80501B38 *desc) {
-    m_frameCount = desc->frameCount;
+    m_frameCount = desc->nodeCount;
     m_frames.reset(new Frame[m_frameCount]);
     for (int i = 0; i < m_frameCount; i++) {
-        m_frames[i].frame = fn_80038D24(m_clump, desc->frameIds[i]);
+        m_frames[i].frame = fn_80038D24(m_clump, desc->nodeIds[i]);
     }
 }
 

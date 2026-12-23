@@ -37,13 +37,14 @@ struct UnkWeaponModelPart_8006465C {
 };
 CHECK_SIZEOF(UnkWeaponModelPart_8006465C, 0x18);
 
-/* The description a weapon model is built from (placeholder): a table of parts and a list of
- * numbers, each with its count. */
+/* The description a weapon model is built from (placeholder): a table of parts and the ids of the
+ * frames of the first part that the model looks up, each with its count. The North American Xbox
+ * release prints an id that is not there as NodeID (0x26A540). */
 struct UnkWeaponModelDesc_8006465C {
     /* 0x00 */ const UnkWeaponModelPart_8006465C *parts; /* name inferred */
     /* 0x04 */ int partCount;                            /* name inferred */
-    /* 0x08 */ const int *field_0x8;
-    /* 0x0C */ int field_0xC;
+    /* 0x08 */ const int *nodeIds;
+    /* 0x0C */ int nodeCount; /* name inferred */
 };
 CHECK_SIZEOF(UnkWeaponModelDesc_8006465C, 0x10);
 

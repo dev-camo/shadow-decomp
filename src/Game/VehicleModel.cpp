@@ -503,14 +503,14 @@ void VehicleModel::Impl::CreateMotions(int resourceKey, Part *part,
     }
 }
 
-/* Looks up the descriptor's frame ids in the first clump, which must exist when there are
+/* Looks up the descriptor's node ids in the first clump, which must exist when there are
  * any. */
 void VehicleModel::Impl::CreateFrames(const UnkModelDesc_804CD5E4 *desc) {
-    m_frameCount = desc->field_0x0C;
+    m_frameCount = desc->nodeCount;
     m_frames.reset(new Frame[m_frameCount]);
     if (m_frameCount > 0) {
         for (int i = 0; i < m_frameCount; i++) {
-            m_frames[i].frame = fn_80038D24(m_parts[0].clump, desc->field_0x08[i]);
+            m_frames[i].frame = fn_80038D24(m_parts[0].clump, desc->nodeIds[i]);
         }
     }
 }
