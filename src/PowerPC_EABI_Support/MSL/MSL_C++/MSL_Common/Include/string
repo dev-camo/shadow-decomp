@@ -16,8 +16,9 @@
  * Placement follows the game's copies (ResourceOneFile emits the first ones, USA 0x80014CF4 to
  * 0x800150FC, after its own functions): the members defined in the class are emitted right after
  * their first caller, the members defined after the class at the end of the file, in the order
- * they are declared. The names of the private members (__capacity, __data, __init, __resize and
- * __copy) are placeholders: the library's names for them are not recoverable from the game. */
+ * they are declared, but later when they are the first to call some inline function. The names of
+ * the private members (__capacity, __data, __init, __resize and __copy) are placeholders: the
+ * library's names for them are not recoverable from the game. */
 namespace std {
 
 template <class charT> struct char_traits;
@@ -90,8 +91,11 @@ class basic_string {
 
     /* The characters, or an empty string while there are none. */
     const charT *c_str() const;
-    /* The characters (null while there are none). */
-    const charT *data() const;
+    /* The characters (null while there are none). Through __data: the game's compare calls this out
+     * of line (copy at USA 0x80040224), which shows that it calls another inline function. */
+    const charT *data() const {
+        return __data();
+    }
     /* Resizes, then copies n characters with memcpy. s must not point into this string (the
      * resize may free it) and must not overlap the destination. With no buffer and n == 0 the
      * copy is a zero-length memcpy to a null destination. */
@@ -113,6 +117,11 @@ class basic_string {
     basic_string &replace(size_type pos, size_type n1, size_type n2, charT c);
     size_type size() const {
         return size_;
+    }
+    /* replace uses this: its copy in the game (USA 0x80041F48) stands behind __init's (0x80041EB8),
+     * where GC/2.7 puts a member that calls an inline function no earlier member calls. */
+    size_type capacity() const {
+        return capacity_.n_;
     }
     size_type max_size() const {
         return get_allocator().max_size() - 1;
@@ -203,12 +212,12 @@ void basic_string<charT, traits, Allocator>::__resize(size_type n, bool keep) {
     }
     if (n > capacity_.n_) {
         size_type minimum = 3;
-        size_type capacity = max(capacity_.n_, minimum);
-        while (capacity < n) {
-            size_type doubled = 2 * capacity;
-            capacity = doubled + 3 - (doubled & 2);
+        size_type newCapacity = max(capacity_.n_, minimum);
+        while (newCapacity < n) {
+            size_type doubled = 2 * newCapacity;
+            newCapacity = doubled + 3 - (doubled & 2);
         }
-        charT *data = capacity_.allocate(capacity + 1);
+        charT *data = capacity_.allocate(newCapacity + 1);
         if (data_ != 0) {
             if (keep) {
                 __copy(data_, data_ + size_, data);
@@ -216,7 +225,7 @@ void basic_string<charT, traits, Allocator>::__resize(size_type n, bool keep) {
             capacity_.deallocate(data_, capacity_.n_ + 1);
         }
         data_ = data;
-        capacity_.n_ = capacity;
+        capacity_.n_ = newCapacity;
     }
     if (data_ != 0) {
         traits::assign(data_[n], charT());
@@ -243,20 +252,14 @@ int basic_string<charT, traits, Allocator>::compare(size_type pos1, size_type n1
     return result;
 }
 
-/* Defined after compare, which calls it out of line as the game's copy does (USA 0x80040224). */
-template <class charT, class traits, class Allocator>
-const charT *basic_string<charT, traits, Allocator>::data() const {
-    return data_;
-}
-
 template <class charT, class traits, class Allocator>
 basic_string<charT, traits, Allocator> &
 basic_string<charT, traits, Allocator>::assign(const basic_string &str, size_type pos, size_type n) {
-    if (pos > str.size_) {
+    if (pos > str.size()) {
         fprintf(stderr, "basic_string::assign pos out of range");
         abort();
     }
-    size_type rlen = min(n, str.size_ - pos);
+    size_type rlen = min(n, str.size() - pos);
     if (this == &str) {
         replace(0, pos, 0, charT());
         __resize(rlen, true);
@@ -316,9 +319,9 @@ basic_string<charT, traits, Allocator>::replace(size_type pos, size_type n1, siz
         abort();
     }
     size_type nlen = n2 + (size_ - xlen);
-    if (nlen > capacity_.n_) {
-        size_type capacity = nlen + 3 - (nlen & 3);
-        charT *data = capacity_.allocate(capacity + 1);
+    if (nlen > capacity()) {
+        size_type newCapacity = nlen + 3 - (nlen & 3);
+        charT *data = capacity_.allocate(newCapacity + 1);
         if (data_ != 0) {
             traits::copy(data, data_, pos);
         }
@@ -333,7 +336,7 @@ basic_string<charT, traits, Allocator>::replace(size_type pos, size_type n1, siz
             capacity_.deallocate(data_, capacity_.n_ + 1);
         }
         data_ = data;
-        capacity_.n_ = capacity;
+        capacity_.n_ = newCapacity;
         size_ = nlen;
     } else if (data_ != 0) {
         traits::move(data_ + pos + n2, data_ + pos + xlen, size() - (pos + xlen));
