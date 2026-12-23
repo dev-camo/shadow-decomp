@@ -128,6 +128,14 @@ class Slow : public Task {
 
     void fn_800A43C8();
 
+    /* Lets the effect fade out. Matching workaround: an inferred inline member (name inferred).
+     * EffectImpl's fn_800A30C8, which uses it, stays a call in this file (USA (GUPE8P) 0x800A29F4),
+     * as the compiler leaves a function of this size only if it contains a call that could be
+     * expanded as well. Revisit when a release with a copy turns up. */
+    void End() {
+        m_ending = true;
+    }
+
     /* 0x28 */ boost::shared_ptr<PlayerBase> m_player;
     /* 0x30 */ Slow **m_slot;
     /* 0x34 */ bool m_ending;
@@ -159,6 +167,7 @@ class Awake : public Task {
     void fn_800A481C();
     void fn_800A47D0();
 
+    /* Begins the end of the effect and gives up the owner's pointer (name inferred). */
     void End() {
         if (m_state < 500) {
             m_state = 500;
@@ -205,6 +214,22 @@ class Jet : public Task {
 
     void fn_800A53D0();
     void fn_800A530C();
+
+    /* Begin the effect again while it is ending, and begin its end. Matching workaround: two
+     * inferred inline members (names inferred), like Slow::End: fn_800A35A8 and fn_800A3640 (USA
+     * (GUPE8P) 0x800A2CD0 and 0x800A2D1C), fn_800A3584 and fn_800A361C (0x800A2CA8 and 0x800A2CF4)
+     * stay calls, too. Revisit when a release with copies turns up. */
+    void Restart() {
+        if (m_state > 100) {
+            m_state = 0;
+        }
+    }
+
+    void End() {
+        if (m_state < 500) {
+            m_state = 500;
+        }
+    }
 
     /* Matching workaround: infer separate inline Hide and Show methods, like the two
      * out-of-line visibility methods on Awake. In fn_800A530C the hide loop copies its
@@ -865,8 +890,8 @@ void Awake::Update(float) {
         color.red = -1.0f;
         color.green = -1.0f;
         color.blue = -1.0f;
-        fn_80039114(m_30->field_0x0, &color);
-        fn_80039B94(m_30->field_0x0, speed, -1.0f);
+        fn_80039114(m_30->fn_8027E4D8(), &color);
+        fn_80039B94(m_30->fn_8027E4D8(), speed, -1.0f);
         m_30->fn_800159AC();
     }
     if (m_player->fn_80073A20()) {
@@ -879,8 +904,8 @@ void Awake::Update(float) {
 void Awake::fn_800A48F8() {
     if (!m_48) {
         m_48 = true;
-        if (m_30 != 0 && m_30->field_0x0 != 0) {
-            fn_80038FC0(m_30->field_0x0);
+        if (m_30 != 0 && m_30->fn_8027E4D8() != 0) {
+            fn_80038FC0(m_30->fn_8027E4D8());
         }
     }
 }
@@ -888,15 +913,15 @@ void Awake::fn_800A48F8() {
 void Awake::fn_800A48AC() {
     if (m_48) {
         m_48 = false;
-        if (m_30 != 0 && m_30->field_0x0 != 0) {
-            fn_80038F94(m_30->field_0x0);
+        if (m_30 != 0 && m_30->fn_8027E4D8() != 0) {
+            fn_80038F94(m_30->fn_8027E4D8());
         }
     }
 }
 
 void Awake::fn_800A481C() {
     if (m_30 != 0) {
-        RpClump *clump = m_30->field_0x0;
+        RpClump *clump = m_30->fn_8027E4D8();
         RpWorld *world = UnkManager_8003A840::Instance()->GetWorld(fn_80169350(fn_80169364(clump)));
         if (world != 0) {
             SetClumpWorld(world, clump);
@@ -906,7 +931,7 @@ void Awake::fn_800A481C() {
 
 void Awake::fn_800A47D0() {
     if (m_30 != 0) {
-        RpClump *clump = m_30->field_0x0;
+        RpClump *clump = m_30->fn_8027E4D8();
         RpWorld *world = RpClumpGetWorld(clump);
         if (world != 0) {
             RpWorldRemoveClump(world, clump);
@@ -1126,7 +1151,7 @@ EffectImpl::~EffectImpl() {
         m_awake->End();
     }
     if (m_slow != 0) {
-        m_slow->m_ending = true;
+        m_slow->End();
     }
 }
 #pragma auto_inline reset
@@ -1157,28 +1182,28 @@ void EffectImpl::fn_800A36B4() {
 void EffectImpl::fn_800A3640(Effect *effect) {
     if (m_jet1 == 0) {
         new Jet(effect, m_player, &m_jet1, true);
-    } else if (m_jet1->m_state > 100) {
-        m_jet1->m_state = 0;
+    } else {
+        m_jet1->Restart();
     }
 }
 
 void EffectImpl::fn_800A361C() {
-    if (m_jet1 != 0 && m_jet1->m_state < 500) {
-        m_jet1->m_state = 500;
+    if (m_jet1 != 0) {
+        m_jet1->End();
     }
 }
 
 void EffectImpl::fn_800A35A8(Effect *effect) {
     if (m_jet0 == 0) {
         new Jet(effect, m_player, &m_jet0, false);
-    } else if (m_jet0->m_state > 100) {
-        m_jet0->m_state = 0;
+    } else {
+        m_jet0->Restart();
     }
 }
 
 void EffectImpl::fn_800A3584() {
-    if (m_jet0 != 0 && m_jet0->m_state < 500) {
-        m_jet0->m_state = 500;
+    if (m_jet0 != 0) {
+        m_jet0->End();
     }
 }
 
@@ -1239,14 +1264,14 @@ void EffectImpl::fn_800A3140() {
 
 void EffectImpl::fn_800A30E0(Effect *effect) {
     if (m_slow != 0) {
-        m_slow->m_ending = true;
+        m_slow->End();
     }
     new Slow(effect, m_player, &m_slow);
 }
 
 void EffectImpl::fn_800A30C8() {
     if (m_slow != 0) {
-        m_slow->m_ending = true;
+        m_slow->End();
     }
 }
 
