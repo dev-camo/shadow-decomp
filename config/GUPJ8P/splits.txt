@@ -6755,10 +6755,13 @@ Game/AdjustCosRot.cpp:
 	.sdata2     start:0x805FAC08 end:0x805FAC18
 
 Game/Thread.cpp:
-	.text       start:0x803597F0 end:0x80359C14
+	.text       start:0x803597F0 end:0x803599FC
 	.rodata     start:0x805133A0 end:0x805133C0
 	.data       start:0x8055FE48 end:0x8055FE60
 	.sdata      start:0x805EE0E8 end:0x805EE0F0
+
+Game/UnkObject_80359424.cpp:
+	.text       start:0x803599FC end:0x80359C14
 
 Game/StageSequenceMovieTest.cpp:
 	.text       start:0x803302B0 end:0x80331260
