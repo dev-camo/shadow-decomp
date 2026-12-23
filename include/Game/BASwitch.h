@@ -23,6 +23,36 @@ struct UnkSwitchRecord_80301F10 {
     /* Makes the record free and clears both flags. */
     UnkSwitchRecord_80301F10();
 
+    /* Matching workaround: the four members below are inferred inline members (names inferred). The
+     * table's functions, which work on one record at a time, stay calls in their own file, as the
+     * compiler leaves functions of their size only if they contain a call that could be expanded as
+     * well: fn_80301ED4, which uses Clear (USA (GUPE8P) 0x80301CB8, 0x80301EA0 and 0x80301EC0),
+     * fn_80301CD0 with Save (0x80301F38) and fn_80301E60 with Restore (0x80301C94). Revisit when a
+     * release with copies turns up. */
+    void Clear() {
+        id = savedId = SWITCH_RECORD_FREE;
+        on = savedOn = false;
+    }
+
+    void Save() {
+        savedId = id;
+        savedOn = on;
+    }
+
+    void Restore() {
+        id = savedId;
+        on = savedOn;
+    }
+
+    /* Whether the record belongs to the com id otherId (or is free, for SWITCH_RECORD_FREE). The
+     * table's three searches stay calls (USA (GUPE8P) 0x80301F58, 0x80302970, 0x80302A28 and
+     * 0x80303368), but the compiler expands them there if they compare the ids themselves. A direct
+     * comparison also puts the parameter on the left, where the original has the record's id (cmpw
+     * r0, r3 at 0x80301E34). A getter of the id would explain both as well. */
+    bool HasId(s32 otherId) const {
+        return id == otherId;
+    }
+
     /* 0x0 */ s32 id; /* the com id, or SWITCH_RECORD_FREE */
     /* 0x4 */ s32 savedId;
     /* 0x8 */ bool on;

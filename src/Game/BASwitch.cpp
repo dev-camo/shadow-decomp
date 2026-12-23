@@ -300,14 +300,12 @@ void fn_80301F2C(void) {
 }
 
 UnkSwitchRecord_80301F10::UnkSwitchRecord_80301F10() {
-    id = savedId = SWITCH_RECORD_FREE;
-    on = savedOn = false;
+    Clear();
 }
 
 void fn_80301ED4(void) {
     for (int i = 0; i < 4; i++) {
-        s_switchRecords[i].id = s_switchRecords[i].savedId = SWITCH_RECORD_FREE;
-        s_switchRecords[i].on = s_switchRecords[i].savedOn = false;
+        s_switchRecords[i].Clear();
     }
 }
 
@@ -321,18 +319,13 @@ void fn_80301E94(void) {
 
 void fn_80301E60(void) {
     for (int i = 0; i < 4; i++) {
-        s_switchRecords[i].id = s_switchRecords[i].savedId;
-        s_switchRecords[i].on = s_switchRecords[i].savedOn;
+        s_switchRecords[i].Restore();
     }
 }
 
-/* This lookup and the first loops of the next two read the record's id into a variable before they
- * compare it. The original has the id on the left (cmpw r0, r3 at USA (GUPE8P) 0x80301E34), where
- * the compiler puts the parameter if the condition reads the table itself. */
 bool fn_80301E1C(s32 id) {
     for (int i = 0; i < 4; i++) {
-        s32 recordId = s_switchRecords[i].id;
-        if (recordId == id) {
+        if (s_switchRecords[i].HasId(id)) {
             return s_switchRecords[i].on;
         }
     }
@@ -341,15 +334,14 @@ bool fn_80301E1C(s32 id) {
 
 void fn_80301D90(s32 id) {
     for (int i = 0; i < 4; i++) {
-        s32 recordId = s_switchRecords[i].id;
-        if (recordId == id) {
+        if (s_switchRecords[i].HasId(id)) {
             s_switchRecords[i].id = id;
             s_switchRecords[i].on = true;
             return;
         }
     }
     for (int i = 0; i < 4; i++) {
-        if (s_switchRecords[i].id == SWITCH_RECORD_FREE) {
+        if (s_switchRecords[i].HasId(SWITCH_RECORD_FREE)) {
             s_switchRecords[i].id = id;
             s_switchRecords[i].on = true;
             return;
@@ -359,15 +351,14 @@ void fn_80301D90(s32 id) {
 
 void fn_80301D04(s32 id) {
     for (int i = 0; i < 4; i++) {
-        s32 recordId = s_switchRecords[i].id;
-        if (recordId == id) {
+        if (s_switchRecords[i].HasId(id)) {
             s_switchRecords[i].id = id;
             s_switchRecords[i].on = false;
             return;
         }
     }
     for (int i = 0; i < 4; i++) {
-        if (s_switchRecords[i].id == SWITCH_RECORD_FREE) {
+        if (s_switchRecords[i].HasId(SWITCH_RECORD_FREE)) {
             s_switchRecords[i].id = id;
             s_switchRecords[i].on = false;
             return;
@@ -377,8 +368,7 @@ void fn_80301D04(s32 id) {
 
 void fn_80301CD0(void) {
     for (int i = 0; i < 4; i++) {
-        s_switchRecords[i].savedId = s_switchRecords[i].id;
-        s_switchRecords[i].savedOn = s_switchRecords[i].on;
+        s_switchRecords[i].Save();
     }
 }
 
