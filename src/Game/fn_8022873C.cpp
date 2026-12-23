@@ -10,6 +10,11 @@
 #include <dolphin/types.h>
 #include "layout_check.h"
 
+/* Matching workaround: #pragma dont_inline on for the whole file, as in Game/fn_80171B38.cpp (see
+ * there). fn_8022887C calls HasExtension, the destructor calls fn_8022890C, and fn_8022873C and
+ * fn_80228844 call fn_802287C4, all of them in the PS2 release (SLUS-21261) as well. */
+#pragma dont_inline on
+
 extern "C" {
 /* Global .sdata2 string literal also referenced by fn_80170EC4 (placeholder name). */
 const char UnkSnnExtension_805F6F80[] = ".SNN";

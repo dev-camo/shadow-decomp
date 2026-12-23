@@ -51,40 +51,11 @@ u32 fn_8004C748(const UnkFile_8004CFB0 *archive, int index, void *buffer, Expand
                 void *user);
 }
 
-/* Matching workaround: an inferred inline function. Its name, the const qualifiers of its
- * parameters and the header that declares it are not known; it is here because the three Load
- * functions named below pass it the name of an archive entry. It returns whether name contains a '.'
- * and the four characters from its first '.' equal the first four of extension.
- *
- * Evidence (addresses of the USA release, GUPE8P):
- * - The function at 0x80171E74 (0x8017221C in Japan, GUPJ8P, and 0x80172258 in PAL, GUPP8P) has
- *   the 22 instruction words that this definition gives when the game's compiler settings emit
- *   it as a function, apart from the two call displacements. No other function in the game has
- *   those words. Two Load functions in two files call it with the name of an entry and their
- *   extension: 0x80171DEC with ".SNB" and 0x8022887C with ".SNN".
- * - 46 places contain the same test in line, build its result as a byte and then test the byte:
- *   UnkCenFile_80329514::Load (0x80329448-0x80329478), 14 in ResourceOneFile::LoadFiles
- *   (0x80013C30) and 31 in unrecovered code, of which 12 are in the event code (fn_80170DF8
- *   ".ADB", fn_80170E5C ".CEN", fn_80170EC4 ".SNN", fn_80170F2C ".SNB", fn_80170F94 ".TXD",
- *   three in fn_80172248 and four in fn_801729F0 with ".DFF", ".MTN", ".BON" and ".DMA") and 19
- *   are between 0x80014CF4 and 0x80160D3C.
- * - Why the two Load functions call the function is not established. A Load of their shape
- *   expands it with the game's settings (as UnkCenFile_80329514::Load does); compiled with
- *   inline expansion off it has the 34 words of the function at 0x80171DEC, call displacements
- *   and addresses apart, and the compiler puts the function right after it, where the original
- *   has it. In the file of 0x80171DEC, fn_80171BA0 calls a constructor that only stores two
- *   floats (0x80171D6C) and a smart pointer's operator-> (0x80171D64) for the arguments of a
- *   call; both follow fn_80171BA0, and a test with the game's settings expands both there.
- * - Written in place as one condition, `if (dot != NULL && strncmp(dot, extension, 4) == 0)`,
- *   the test makes UnkCenFile_80329514::Load branch on the two conditions without building the
- *   byte, and Load is 0xA4 bytes instead of 0xB8. A bool local assigned true and false in the two
- *   arms of an if and then tested gives the original words: that is this function's body
- *   written out at the call site.
- * - ResourceOneFile::LoadFiles matches with all 14 of its tests written as calls to this
- *   function. The bool local of the previous point gives the same bytes, so which form the
- *   original source used stays open.
- * Revisit when it is known why the files of the two Load functions (Game/fn_80171B38.cpp and
- * Game/fn_8022873C.cpp) call the function. */
+/* Whether name contains a '.' and the four characters from its first '.' equal the first four of
+ * extension (the name, the const qualifiers and this header are inferred). The two files that are
+ * compiled without inlining, Game/fn_80171B38.cpp and Game/fn_8022873C.cpp, call it (USA (GUPE8P)
+ * 0x80171E74, Japan (GUPJ8P) 0x8017221C, PAL (GUPP8P) 0x80172258); all other users expand it. The
+ * PS2 release (SLUS-21261) has its copy at 0x3DDF60, called from the same two files. */
 inline bool HasExtension(const char *name, const char *extension) {
     const char *dot = strchr(name, '.');
     if (dot != NULL && strncmp(dot, extension, 4) == 0) {

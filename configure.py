@@ -939,9 +939,9 @@ config.libs = [
             # 19 of 20 functions match: fn_801717BC differs only in five offsets of its texts (see
             # the source).
             Object(NonMatching, "Game/TPjsEventActionScene.cpp", cflags=cflags_guarded),
-            # 10 of 13 functions match: fn_80171BA0 differs in four stack offsets, and the original
-            # calls an out-of-line HasExtension from fn_80171DEC (see the source).
-            Object(NonMatching, "Game/fn_80171B38.cpp", cflags=cflags_game_noauto),
+            # Every function matches. The object also holds a copy of CameraMode's SetViewAngles,
+            # which the original has in the camera manager's file (USA (GUPE8P) 0x8000D968).
+            Object(NonMatching, "Game/fn_80171B38.cpp", cflags=cflags_game_cpp),
             # 8 of 9 functions match: fn_801720D8 differs in registers.
             Object(NonMatching, "Game/fn_80171FE0.cpp", cflags=cflags_game_noauto),
             # 11 of 13 functions match: fn_80172930 differs in code, fn_801726A0 in registers.
@@ -1606,11 +1606,7 @@ config.libs = [
             Object(Matching, "Game/GrindGadget.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_802285A0.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/EffectLocusUSA.cpp", cflags=cflags_game_cpp),
-            # Matching workaround: -inline off. The original calls HasExtension here (USA (GUPE8P)
-            # 0x802288A8), where automatic inlining expands it (see
-            # include/Game/UnkArchive_8004CA28.h). Revisit when it is known why this file and
-            # Game/fn_80171B38.cpp call it.
-            Object(Matching, "Game/fn_8022873C.cpp", cflags=[*cflags_game_cpp, "-inline off"]),
+            Object(Matching, "Game/fn_8022873C.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/CloseWall.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/DefenseWall.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/ElecCircuitColli.cpp", cflags=cflags_game_cpp),
