@@ -103,9 +103,7 @@ void RestartAction::fn_8017458C() {
             if (record != 0 && record->field_0x14 != 0) {
                 record->field_0x14();
             }
-            lbl_8057D6A0.field_0xC.field_0x24 = 1.0f;
-            lbl_8057D6A0.field_0xC.field_0x10 = 1.0f;
-            lbl_8057D6A0.field_0xC.field_0x18 = 1.0f;
+            lbl_8057D6A0.field_0xC.ResetTimeScales();
             fn_80336FE4(&lbl_8057D6A0.field_0x88);
         }
         break;

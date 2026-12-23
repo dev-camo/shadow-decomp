@@ -56,7 +56,7 @@ TPjsEventActionManager::TPjsEventActionManager(Task *parent, int eventId) : Task
     field_0x38 = lbl_8057D6A0.field_0xC.field_0x4;
     s_isHalfRate = true;
     lbl_8057D6A0.field_0xC.field_0x4 = 2;
-    lbl_8057D6A0.field_0xC.field_0x28 = 60;
+    lbl_8057D6A0.field_0xC.SetMaxFrameCount(60);
     fn_8025D1C4(UnkManagerSingleton_80014B90::Instance(), this, 1, "EventManager");
     s_holdsLastFrame = s_eventId < 950;
     fn_800A8D48(UnkManager_80074194::Instance());
@@ -91,7 +91,7 @@ TPjsEventActionManager::~TPjsEventActionManager() {
         s_isHalfRate = false;
         lbl_8057D6A0.field_0xC.field_0x4 = field_0x38;
     }
-    lbl_8057D6A0.field_0xC.field_0x28 = 3;
+    lbl_8057D6A0.field_0xC.SetMaxFrameCount(3);
     s_keyIndex = -1;
     fn_8025D144(UnkManagerSingleton_80014B90::Instance(), this);
     fn_801D4C18(UnkSoundManagerSingleton_80053164::Instance());

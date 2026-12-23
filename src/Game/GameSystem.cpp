@@ -67,8 +67,8 @@ GameSystem *g_unk805EF9A8;
 /* Whether the current GameSystem's UnkSlot1 has returned true (name inferred). */
 static u8 l_started;
 /* The time of the last frame in seconds: a whole number of frame periods, or l_fixedFrameTime
- * when that is above 0, limited to the range from one period to field_0x34 of lbl_8057D6A0
- * periods (name inferred). */
+ * when that is above 0, limited to the range from one period to maxFrameCount periods (name
+ * inferred). */
 static float l_frameTime;
 /* The time between the last two frames in seconds, as measured (name inferred). */
 static float l_measuredFrameTime;
@@ -298,8 +298,8 @@ bool fn_801E1EB8(void) {
 
     int frames = lbl_8057D6A0.field_0xC.field_0x0;
 
-    if (frames > lbl_8057D6A0.field_0xC.field_0x28) {
-        frames = lbl_8057D6A0.field_0xC.field_0x28;
+    if (frames > lbl_8057D6A0.field_0xC.maxFrameCount) {
+        frames = lbl_8057D6A0.field_0xC.maxFrameCount;
     }
 
     fn_804157E8(60.0f / static_cast<float>(lbl_8057D6A0.field_0x50) * static_cast<float>(frames));
@@ -341,11 +341,11 @@ static inline u64 RoundUpToPeriod(u64 time, int period) {
  * period, from the previous frame's time rounded up the same way. It stores that difference in
  * l_frameTime and the time since the previous call in l_measuredFrameTime, both in seconds, and
  * replaces both with l_fixedFrameTime when that is above 0. l_frameTime is then limited to the
- * range from one period to field_0x34 periods and passed to fn_80203A10 with the number of periods
- * of the difference. The first call takes the current time as the previous frame's time. field_0x50
- * must hold a valid refresh rate before the first call (above 0 and small enough to give a period
- * of at least 1): the period is computed from 1 / field_0x50 and then used as an integer divisor,
- * and UpdateVideoMode leaves field_0x50 as it is when there is no current video mode. */
+ * range from one period to maxFrameCount periods and passed to fn_80203A10 with the number of
+ * periods of the difference. The first call takes the current time as the previous frame's time.
+ * field_0x50 must hold a valid refresh rate before the first call (above 0 and small enough to give
+ * a period of at least 1): the period is computed from 1 / field_0x50 and then used as an integer
+ * divisor, and UpdateVideoMode leaves field_0x50 as it is when there is no current video mode. */
 void fn_801E1BD4(void) {
     /* Set until the first call has taken the current time as the previous frame's. */
     static bool first = true;
@@ -355,7 +355,7 @@ void fn_801E1BD4(void) {
     int period =
         static_cast<int>(1000000.0f * (1.0f / static_cast<float>(lbl_8057D6A0.field_0x50)));
     float min_time = 0.000001f * static_cast<float>(period);
-    float max_time = min_time * static_cast<float>(lbl_8057D6A0.field_0xC.field_0x28);
+    float max_time = min_time * static_cast<float>(lbl_8057D6A0.field_0xC.maxFrameCount);
 
     if (first) {
         last_time = fn_80051A94();
