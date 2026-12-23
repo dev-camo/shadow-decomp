@@ -20,11 +20,13 @@ CHECK_SIZEOF(UnkEnemySetDataCommon, 0x18);
  * (placeholder type name); BK_CHAOS's table has MaxLife there instead. The constructor stores the
  * defaults those tables list. */
 struct UnkEnemySetData : public UnkEnemySetDataCommon {
-    /* Matching workaround: the six common defaults are assigned here instead of in a constructor
-     * of UnkEnemySetDataCommon. With that constructor (and this one initialising only
-     * moveSpeedRatio), MWCC stops inlining this constructor in BkWingSmall: a weak
-     * __ct__15UnkEnemySetDataFv appears and the code after it shifts by 0x34. Revisit when the
-     * original constructor structure is known or the inline depth limit is understood. */
+    /* Assigns the six common defaults itself, as UnkEnemySetDataCommon has no constructor. The nine
+     * records that derive from UnkEnemySetDataCommon directly repeat all seven defaults in the same
+     * way. That follows from the original: it expands these ten constructors, and the compiler
+     * expands a function only if it contains no call that could be expanded as well, such as that
+     * of a base class's constructor. The constructors of the three records that derive from
+     * UnkEnemySetData contain such a call and stay calls themselves (USA (GUPE8P) 0x80189F84,
+     * 0x8018ECDC and 0x80190784). */
     UnkEnemySetData() {
         moveRange = 200.0f;
         searchRange = 0.0f;

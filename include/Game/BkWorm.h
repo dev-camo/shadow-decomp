@@ -26,12 +26,8 @@ class LockonTarget;
  * BK_WORM table's MoveSpeedRatio, WeaponType, AttackTimes and IntervalSec entries, whose defaults
  * the constructor stores. BkWormBase's constructor (0x801931A8) stores all ten defaults itself. */
 struct UnkBkWormSetData_801931A8 : public UnkEnemySetDataCommon {
-    /* Matching workaround: this record repeats UnkEnemySetData's seven defaults instead of
-     * deriving from UnkEnemySetData (the same inlining limit as the workaround there). Derived
-     * from it, MWCC no longer inlines this constructor into BkWormBase's: a weak
-     * __ct__25UnkBkWormSetData_801931A8Fv (0x48 bytes) appears and BkWormBase's constructor
-     * shrinks from 89 to 74 words. Revisit with UnkEnemySetData's workaround, when the original
-     * constructor structure is known or the inline depth limit is understood. */
+    /* Repeats UnkEnemySetData's seven defaults instead of deriving from that record: the original
+     * expands this constructor in BkWormBase's (see UnkEnemySetData). */
     UnkBkWormSetData_801931A8() {
         moveRange = 200.0f;
         searchRange = 0.0f;

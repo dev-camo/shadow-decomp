@@ -16,10 +16,8 @@ namespace BkGiant {
 /* BkGiant's placement parameters (placeholder type name), in the order of the BK_GIANT
  * parameter table. */
 struct UnkBkGiantSetData_80289538 : public UnkEnemySetDataCommon {
-    /* Matching workaround: as in GunBigfoot's set data, this record assigns the common defaults
-     * instead of deriving from UnkEnemySetData. Derived from it, the constructor is emitted out
-     * of line (a weak 0x48-byte copy) instead of being expanded in BkGiant's constructor.
-     * Revisit with UnkEnemySetData's workaround. */
+    /* Repeats UnkEnemySetData's seven defaults instead of deriving from that record: the original
+     * expands this constructor in BkGiant's (see UnkEnemySetData). */
     UnkBkGiantSetData_80289538() {
         moveRange = 200.0f;
         searchRange = 0.0f;

@@ -42,11 +42,8 @@ class BkChibiChaos;
  * (USA (GUPE8P) 0x80555D78). The seventh common entry is MaxLife in that table, but the
  * constructor stores UnkEnemySetData's 1.0f default there (see UnkEnemySetData). */
 struct UnkBkChaosSetData_802B0B70 : public UnkEnemySetDataCommon {
-    /* Matching workaround: this record repeats UnkEnemySetData's seven defaults instead of
-     * deriving from UnkEnemySetData, as BkNinja's record does (the same inlining limit as the
-     * workaround there). Derived from it, MWCC no longer inlines this constructor into BkChaos's:
-     * a weak __ct__Q27BkChaos26UnkBkChaosSetData_802B0B70Fv appears and BkChaos's constructor
-     * shrinks. Revisit with UnkEnemySetData's workaround. */
+    /* Repeats UnkEnemySetData's seven defaults instead of deriving from that record: the original
+     * expands this constructor in BkChaos's (see UnkEnemySetData). */
     UnkBkChaosSetData_802B0B70() {
         moveRange = 200.0f;
         searchRange = 0.0f;

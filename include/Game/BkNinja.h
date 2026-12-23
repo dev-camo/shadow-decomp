@@ -24,12 +24,8 @@ namespace BkNinja {
  * BK_NINJA table's MoveSpeedRatio to Pos1_DisappearTime entries, named after the table. The
  * constructor stores the table's defaults. */
 struct UnkBkNinjaSetData_802AD968 : public UnkEnemySetDataCommon {
-    /* Matching workaround: this record repeats UnkEnemySetData's seven defaults instead of
-     * deriving from UnkEnemySetData (the same inlining limit as the workaround there). Derived
-     * from it, MWCC no longer inlines this constructor into BkNinja's: a weak
-     * __ct__Q27BkNinja26UnkBkNinjaSetData_802AD968Fv (0x78 bytes) appears and BkNinja's
-     * constructor shrinks from 98 to 72 words. Revisit with UnkEnemySetData's workaround, when
-     * the original constructor structure is known or the inline depth limit is understood. */
+    /* Repeats UnkEnemySetData's seven defaults instead of deriving from that record: the original
+     * expands this constructor in BkNinja's (see UnkEnemySetData). */
     UnkBkNinjaSetData_802AD968() {
         moveRange = 200.0f;
         searchRange = 0.0f;
