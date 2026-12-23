@@ -16,14 +16,15 @@
  * Placement follows the game's copies (ResourceOneFile emits the first ones, USA 0x80014CF4 to
  * 0x800150FC, after its own functions): the members defined in the class are emitted right after
  * their first caller, the members defined after the class at the end of the file, in the order
- * they are declared. The names of the private members (__capacity, __data, __init, __resize,
- * __copy and __nul) are placeholders: the library's names for them are not recoverable from the game. */
+ * they are declared. The names of the private members (__capacity, __data, __init, __resize and
+ * __copy) are placeholders: the library's names for them are not recoverable from the game. */
 namespace std {
 
 template <class charT> struct char_traits;
 
 template <> struct char_traits<char> {
     typedef char char_type;
+    typedef int int_type;
 
     static size_t length(const char_type *s) {
         return strlen(s);
@@ -40,9 +41,13 @@ template <> struct char_traits<char> {
     static void assign(char_type &c1, const char_type &c2) {
         c1 = c2;
     }
-    /* The game's copy (USA 0x80042138) passes the character to memset as an unsigned char. */
+    /* The game's copy (USA (GUPE8P) 0x80042138) passes the character to memset as an unsigned char.
+     * That replace calls it instead of expanding it shows that it calls another inline function. */
     static char_type *assign(char_type *s, size_t n, char_type a) {
-        return static_cast<char_type *>(memset(s, static_cast<unsigned char>(a), n));
+        return static_cast<char_type *>(memset(s, to_int_type(a), n));
+    }
+    static int_type to_int_type(const char_type &c) {
+        return static_cast<unsigned char>(c);
     }
 };
 
@@ -106,7 +111,9 @@ class basic_string {
      * moves to a new buffer whose capacity is its length rounded up to 3 more than a multiple of
      * 4. A string without a buffer is left unchanged when no new buffer is needed. */
     basic_string &replace(size_type pos, size_type n1, size_type n2, charT c);
-    size_type size() const;
+    size_type size() const {
+        return size_;
+    }
     size_type max_size() const {
         return get_allocator().max_size() - 1;
     }
@@ -159,16 +166,10 @@ class basic_string {
         return result + n;
     }
 
-    /* The terminator that __resize stores. */
-    static charT __nul;
-
     size_type size_;
     __capacity capacity_;
     charT *data_;
 };
-
-template <class charT, class traits, class Allocator>
-charT basic_string<charT, traits, Allocator>::__nul = charT();
 
 template <class charT, class traits, class Allocator>
 basic_string<charT, traits, Allocator>::~basic_string() {
@@ -218,7 +219,7 @@ void basic_string<charT, traits, Allocator>::__resize(size_type n, bool keep) {
         capacity_.n_ = capacity;
     }
     if (data_ != 0) {
-        data_[n] = __nul;
+        traits::assign(data_[n], charT());
     }
     size_ = n;
 }
@@ -286,12 +287,6 @@ basic_string<charT, traits, Allocator>::basic_string(const basic_string &str)
 }
 
 template <class charT, class traits, class Allocator>
-typename basic_string<charT, traits, Allocator>::size_type
-basic_string<charT, traits, Allocator>::size() const {
-    return size_;
-}
-
-template <class charT, class traits, class Allocator>
 template <class InputIterator>
 void basic_string<charT, traits, Allocator>::__init(InputIterator first, InputIterator last,
                                                    const Allocator &, random_access_iterator_tag) {
@@ -316,7 +311,7 @@ basic_string<charT, traits, Allocator>::replace(size_type pos, size_type n1, siz
         abort();
     }
     size_type xlen = min(n1, size_ - pos);
-    if (n2 > max_size() || size_ - xlen > max_size() - n2) {
+    if (n2 > max_size() || size() - xlen > max_size() - n2) {
         fprintf(stderr, "basic_string::length error\n");
         abort();
     }
@@ -331,7 +326,7 @@ basic_string<charT, traits, Allocator>::replace(size_type pos, size_type n1, siz
             traits::assign(data + pos, n2, c);
         }
         if (data_ != 0) {
-            traits::copy(data + (pos + n2), data_ + (pos + xlen), size() - (pos + xlen));
+            traits::copy(data + pos + n2, data_ + pos + xlen, size() - (pos + xlen));
         }
         traits::assign(data[nlen], charT());
         if (data_ != 0) {
