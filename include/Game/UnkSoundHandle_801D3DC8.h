@@ -7,11 +7,14 @@
 
 /* The sound handle that fn_801D3C38, fn_801D3DC8, fn_801D3E58 and fn_801D3EF0 return (placeholder
  * name; the layout comes from the constructor at 0x8007D770, the assignment at 0x8007D624 and the
- * functions that fill it). The assignment copies the fields one by one, the position with the
- * vector's out-of-line assignment. */
+ * functions that fill it). The assignment is the implicit one: it copies the fields one by one, the
+ * position with the vector's out-of-line assignment. It and the constructor stand in Dark Spin's
+ * file, each right behind the function that uses it first in the game: they are weak copies. */
 class UnkSoundHandle_801D3DC8 {
   public:
-    UnkSoundHandle_801D3DC8();
+    UnkSoundHandle_801D3DC8()
+        : field_0x0(0), field_0x4(0), field_0x6(0), field_0x8(0), field_0xA(0), field_0xB(0),
+          field_0x18(0) {}
     /* Matching workaround: an empty inline destructor, inferred from Game/AudioLoopManagerTask.cpp.
      * The list of handles there calls its allocator's destroy out of line, and that copy is empty
      * (USA (GUPE8P) 0x801D4694, one blr): the shape of a destroy that calls an inline destructor
@@ -20,7 +23,6 @@ class UnkSoundHandle_801D3DC8 {
      * unreferenced weak copy of the destructor, which the linker drops. Revisit when another unit
      * shows the handle's destructor. */
     ~UnkSoundHandle_801D3DC8() {}
-    UnkSoundHandle_801D3DC8 &operator=(const UnkSoundHandle_801D3DC8 &other);
     /* True when owner, id and serial (field_0x0, field_0x4, field_0x6) are equal (name and form
      * inferred). Matching workaround: an inline comparison, inferred from the remove function
      * UnkSoundList_801D3CC8::fn_801D4110 (USA (GUPE8P) 0x801D4110). That function computes this
@@ -43,7 +45,7 @@ class UnkSoundHandle_801D3DC8 {
     /* 0x04 */ u16 field_0x4; /* the sound id */
     /* 0x06 */ u16 field_0x6; /* the serial number that fn_801D41F8 gives the stored copy */
     /* 0x08 */ u16 field_0x8; /* passed to fn_801D53C4 as arg4 */
-    /* 0x0A */ u8 field_0xA;  /* passed to fn_801D53C4 as arg5 */
+    /* 0x0A */ s8 field_0xA;  /* passed to fn_801D53C4 as arg5 */
     /* Bit 0x1: the sound has a position; bit 0x4: the position is field_0x18's pointee, otherwise
      * the copy in field_0xC (from fn_801D42B0's use of them). */
     /* 0x0B */ u8 field_0xB;

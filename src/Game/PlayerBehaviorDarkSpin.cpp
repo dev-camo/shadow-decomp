@@ -24,17 +24,6 @@ namespace Behavior {
 
 const char *DarkSpin::s_name = "DarkSpin";
 
-} // namespace Behavior
-} // namespace Player
-
-/* Sound-handle default construction (emitted at USA 0x8007D770, right after DarkSpin::DarkSpin). */
-UnkSoundHandle_801D3DC8::UnkSoundHandle_801D3DC8()
-    : field_0x0(0), field_0x4(0), field_0x6(0), field_0x8(0), field_0xA(0), field_0xB(0),
-      field_0x18(0) {}
-
-namespace Player {
-namespace Behavior {
-
 DarkSpin::DarkSpin(const boost::shared_ptr<PlayerBase> &player) : Behavior(player, s_name, 0x13) {}
 
 DarkSpin::~DarkSpin() {}
@@ -42,26 +31,6 @@ DarkSpin::~DarkSpin() {}
 bool DarkSpin::fn_802EB530(int, const InitializeArgs &) {
     return true;
 }
-
-} // namespace Behavior
-} // namespace Player
-
-/* Sound-handle copy assignment (emitted at USA 0x8007D624, between DarkSpin::fn_802EB4B8 and
- * DarkSpin::fn_802EB530). */
-UnkSoundHandle_801D3DC8 &UnkSoundHandle_801D3DC8::operator=(const UnkSoundHandle_801D3DC8 &other) {
-    field_0x0 = other.field_0x0;
-    field_0x4 = other.field_0x4;
-    field_0x6 = other.field_0x6;
-    field_0x8 = other.field_0x8;
-    field_0xA = other.field_0xA;
-    field_0xB = other.field_0xB;
-    field_0xC = other.field_0xC;
-    field_0x18 = other.field_0x18;
-    return *this;
-}
-
-namespace Player {
-namespace Behavior {
 
 void DarkSpin::fn_802EB4B8(int, const InitializeArgs &args) {
     const InitializeArgsDarkSpin &darkSpinArgs = static_cast<const InitializeArgsDarkSpin &>(args);
