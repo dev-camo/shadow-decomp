@@ -162,7 +162,6 @@ class UnkCameraModeParams_8000EBB0 {
     UnkCameraModeParams_8000EBB0();
     UnkCameraModeParams_8000EBB0(const Vector3 &arg0, const Vector3 &arg1, float arg2,
                                  const Vector2 &arg3, int arg4);
-    UnkCameraModeParams_8000EBB0(const UnkCameraModeParams_8000EBB0 &other);
     ~UnkCameraModeParams_8000EBB0();
 
     /* Inline accessors with placeholder names after their copies (USA (GUPE8P) addresses). Each

@@ -1,17 +1,13 @@
 /* SetCameraDataManager (class and RequestFileLoad method name from the warning string at USA
- * 0x804CF0C0; file name inferred from the class): loads stgXXXX/stgXXXX_cam.dat, parses its
- * versioned array of 0xDC-byte camera entries, and provides the trigger-probe builder fn_801C8470.
- * Other method, member and helper struct names are inferred. Definitions are in reverse address
- * order (deferred inlining emits functions last-defined first). */
+ * 0x804CF0C0; file name inferred from the class), USA (GUPE8P) 0x801C7E8C-0x801C8470: loads
+ * stgXXXX/stgXXXX_cam.dat and parses its versioned array of 0xDC-byte camera entries. Other method,
+ * member and helper struct names are inferred. Definitions are in reverse address order (deferred
+ * inlining emits functions last-defined first). */
 #include "Game/SetCameraDataManager.h"
-#include "Game/CharInfo.h"
 #include "Game/UnkFileManager_800371D8.h"
-#include "Game/UnkWorld_80021B08.h"
 #include "Game/fn_80043C58.h"
 #include <cstdio>
 #include <cstring>
-
-using SonicteamUSA::System::CharaColli::CharaColliBase;
 
 namespace {
 
@@ -27,41 +23,6 @@ struct SetCameraFileHeader {
 CHECK_SIZEOF(SetCameraFileHeader, 0x18);
 
 } // namespace
-
-UnkCameraShape_801C886C::~UnkCameraShape_801C886C() {}
-
-/* Builds a CharaColliBase probe for shape->m_type (0..4). */
-boost::shared_ptr<CharaColliBase> fn_801C8470(const UnkCameraShape_801C886C *shape) {
-    int type = shape->m_type;
-    boost::shared_ptr<CharaColliBase> probe;
-    switch (type) {
-    case 0:
-        probe = WorldSingleton::Instance()->fn_800C7EA8(shape->GetPos(), shape->m_size.v[0], 0, 0xE,
-                                                        0, lbl_805EE698, lbl_805E07A0);
-        break;
-    case 1:
-        probe = WorldSingleton::Instance()->fn_800C7D04(
-            shape->GetPos(), Vector3(shape->m_size.v[0], shape->m_size.v[1], shape->m_size.v[2]),
-            shape->GetRot(), 1, 0, 0xE, 0, lbl_805EE698, lbl_805E07A0, lbl_805E07B8, 0);
-        break;
-    case 3:
-        probe = WorldSingleton::Instance()->fn_800C7B4C(shape->GetPos(), shape->GetRot(), 1, 0, 0xE,
-                                                        0, lbl_805EE698, lbl_805E07A0, lbl_805E07B8,
-                                                        0, shape->m_size.v[1], shape->m_size.v[0]);
-        break;
-    case 2:
-        probe = WorldSingleton::Instance()->fn_800C799C(shape->GetPos(), shape->GetRot(), 1, 0, 0xE,
-                                                        0, lbl_805EE698, lbl_805E07A0, lbl_805E07B8,
-                                                        0, shape->m_size.v[1], shape->m_size.v[0]);
-        break;
-    case 4:
-        probe = WorldSingleton::Instance()->fn_800C7D04(
-            shape->GetPos(), Vector3(shape->m_size.v[0], shape->m_size.v[1], 0.0f), shape->GetRot(),
-            1, 0, 0xE, 0, lbl_805EE698, lbl_805E07A0, lbl_805E07B8, 0);
-        break;
-    }
-    return probe;
-}
 
 SetCameraDataManager::SetCameraDataManager(int stageId) : m_stageId(stageId), m_state(0) {
     m_data.clear();
@@ -90,6 +51,15 @@ void SetCameraDataManager::RequestFileLoad() {
         fn_80049B34(data);
     }
     m_state = 2;
+}
+
+/* Matching workaround: stand-in for a function that the linker stripped from the game (inferred;
+ * its body is not the original's). The link keeps this file's copies of the list's size (0x801C81E4
+ * and 0x801C8204), in front of RequestFileLoad, and nothing left in the file calls it. The compiler
+ * emits such a copy only behind a function that uses it. Revisit when the stripped function is
+ * known. */
+static size_t SetCameraDataManager_StrippedCount(const SetCameraDataManager *manager) {
+    return manager->m_data.size();
 }
 
 /* Original preconditions: when data is non-null, it must hold a full 0x18-byte SetCameraFileHeader
@@ -127,5 +97,3 @@ void SetCameraDataManager::Clear() {
     m_data.clear();
     m_state = 0;
 }
-
-UnkSetCameraData_801C7D58::~UnkSetCameraData_801C7D58() {}

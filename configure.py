@@ -1133,18 +1133,9 @@ config.libs = [
             Object(Matching, "Game/EffectTask.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PJSCameraCollision.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_801C72B8.cpp", cflags=cflags_game_cpp),
-            # NonMatching: after accounting for relocations, 26 instruction bodies match across all
-            # three regions; the original has 2 extra weak std::vector::size wrappers (0x20 and 0x8
-            # bytes, USA 0x801C81E4/0x801C8204), emits UnkCameraModeParams_8000EBB0's 0xC0-byte copy
-            # constructor (declared out of line in CameraModeUser.h, so the candidate references it
-            # externally and the original fallback supplies it), and places GetPos before Clear
-            # (provenance inferred as unrecovered dead-stripped callers), while the candidate emits
-            # 35 extra function bodies (61 total; 33 weak copies and two local copy helpers of
-            # <vector>), strings of these copies after the matching 0xD0-byte .rodata payload (0x14A
-            # total), the statics of two singletons in .bss and .sbss, a writable 4-byte .sdata2
-            # (original has 4 trailing zero bytes to 0x8), and .data (0x18) / .sdata (0x8) support
-            # sections. Normal links use the original object.
-            Object(NonMatching, "Game/SetCameraDataManager.cpp", cflags=cflags_game_noauto),
+            Object(Matching, "Game/UnkSetCameraData_801C7D58.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/SetCameraDataManager.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/UnkCameraShape_801C886C.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_801C88A8.cpp", cflags=cflags_game_cpp),
             # NonMatching: with the 101 functions linked at their original addresses, and the extra
             # copies described below set aside with the data only they use, 37 of the 3070 .text
