@@ -6923,7 +6923,7 @@ dolphin/db.c:
 dolphin/OS.c:
 	.text       start:0x80370CDC end:0x803717A8
 	.data       start:0x805610F8 end:0x805612F0
-	.bss        start:0x80586C40 end:0x80586CB0
+	.bss        start:0x80586C40 end:0x80586CB0 align:32
 	.sdata      start:0x805EEBD0 end:0x805EEBE0
 	.sbss       start:0x805F1F20 end:0x805F1F58
 
