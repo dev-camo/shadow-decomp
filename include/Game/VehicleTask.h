@@ -45,13 +45,18 @@ class VehicleTask : public Task {
 };
 CHECK_SIZEOF(Vehicle::VehicleTask, 0x38);
 
-/* The record that an entry of the vehicle type table points to (placeholder name): fn_801B4B34
- * returns its name and fn_801B48D4 creates a vehicle of the type with create, passing the type. */
+/* The record that an entry of the vehicle type table points to (placeholder name): GetName returns
+ * its name and fn_801B48D4 creates a vehicle of the type with create, passing the type. */
 struct VehicleTypeInfo {
     /* 0x0 */ const char *name;
     /* 0x4 */ TVehicleBase *(*create)(int type);
 };
 CHECK_SIZEOF(Vehicle::VehicleTypeInfo, 0x8);
+
+/* Returns the name in the record of a vehicle type (0 to 13), or an empty string when the type has
+ * no record. The North American Xbox release names the function and its parameter in its check
+ * (0x23DEF0). */
+const char *GetName(int kind);
 
 } // namespace Vehicle
 
@@ -70,9 +75,10 @@ extern Vehicle::VehicleTypeInfo lbl_805ED118;
 extern Vehicle::VehicleTypeInfo lbl_805ED120;
 
 /* The vehicle types are looked up in an eight-byte table (the first word points to the type's
- * record, the byte at 0x4 is a flag); the original function names are unknown (placeholder names,
- * behaviour inferred from their bodies). The table has fourteen entries; the functions that take a
- * type index it directly without a range check, so valid types are 0 through 13. */
+ * record, the byte at 0x4 is a flag). Vehicle::GetName above reads it as well; the names of the
+ * functions below are unknown (placeholder names, behaviour inferred from their bodies). The table
+ * has fourteen entries; the functions that take a type index it directly without a range check, so
+ * valid types are 0 through 13. */
 extern "C" {
 /* Sets the type's flag byte to 1 (behaviour from its body). */
 void fn_801B4850(int type);
@@ -81,8 +87,6 @@ void fn_801B4850(int type);
 void fn_801B486C(void);
 /* Calls fn_801C0AD4. The first hook of the set-object type VehicleDataStart calls it. */
 void fn_801B48B4(void);
-/* Returns the name at the start of the type's record, or an empty string when the type has none. */
-const char *fn_801B4B34(int type);
 /* Returns the type's flag byte; fn_801B48D4 creates nothing when it is 0. */
 bool fn_801B4B5C(int type);
 /* When the type's flag byte is set and it has a record with a factory, creates a vehicle of the

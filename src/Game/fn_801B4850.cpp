@@ -42,14 +42,18 @@ bool fn_801B4B5C(int type) {
     return s_vehicleTypes[type].enabled;
 }
 
-const char *fn_801B4B34(int type) {
-    Vehicle::VehicleTypeInfo *info = s_vehicleTypes[type].info;
+namespace Vehicle {
+
+const char *GetName(int kind) {
+    VehicleTypeInfo *info = s_vehicleTypes[kind].info;
 
     if (info != 0) {
         return info->name;
     }
     return "";
 }
+
+} // namespace Vehicle
 
 Vehicle::VehicleTask *fn_801B48D4(int type) {
     Vehicle::VehicleTypeInfo *info = s_vehicleTypes[type].info;

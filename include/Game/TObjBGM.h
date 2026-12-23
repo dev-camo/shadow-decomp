@@ -18,11 +18,19 @@ void fn_801D83AC(void);
 void fn_801D830C(void);
 /* Calls ADXM_ExecMain. */
 void fn_801D82EC(void);
+}
+
+namespace IsndADX {
 /* Loads the voice archive (PRS_VOICE_J.afs in the JP area, PRS_VOICE_E.afs otherwise) when
  * lbl_8057D6A0.field_0x58.field_0x4 differs from the value of the last load, then deletes and
  * recreates the BGM and the voice tasks under TaskManager::Instance()->GetTaskRoot(1). It waits for
- * the load in a busy loop. */
-void fn_801D80AC(void);
+ * the load in a busy loop. The North American Xbox release prints the function's name at its end
+ * (0x25CEA0); whether IsndADX is a class or a namespace, and which of the functions around it
+ * belong to it, is not known. */
+void CreateTask();
+
+} // namespace IsndADX
+extern "C" {
 /* Deletes the BGM and the voice tasks. */
 void fn_801D7FF0(void);
 /* Resets the BGM and the voice tasks: stops them and restores their initial state. */
@@ -80,7 +88,7 @@ void fn_801D77AC(void);
  * task (fn_801D7088's state 1 path) in states 1, 2, 3 and 5. */
 void fn_801D76A0(void);
 /* Stops both BGM tasks and the voice tasks, sets the ADX output to mono when mono is 1 (stereo
- * otherwise) and calls fn_801D80AC when BGM task 0 existed at entry. */
+ * otherwise) and calls CreateTask when BGM task 0 existed at entry. */
 void fn_801D763C(int mono);
 /* Copies name into BGM task 1 and starts it; when lbl_805EF978 is 1 it stops both tasks first.
  * Otherwise, unlike fn_801D7E10, it leaves task 0 as it is.

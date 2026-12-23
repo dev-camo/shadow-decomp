@@ -203,7 +203,7 @@ static TObjBGM *s_bgm[2] = {0, 0};
 static void *s_bgmWork[2] = {0, 0};
 static TObjSERIF *s_serif[2] = {0, 0};
 static void *s_serifWork[2] = {0, 0};
-/* The value of lbl_8057D6A0.field_0x58.field_0x4 at fn_801D80AC's last successful load of the
+/* The value of lbl_8057D6A0.field_0x58.field_0x4 at CreateTask's last successful load of the
  * voice archive; 6 initially and after a failed load, fn_801D83AC or fn_801D830C (name
  * inferred). */
 static s32 s_loadedVoiceArchive = 6;
@@ -215,7 +215,7 @@ const char *TObjSERIF::s_name = "TObjSERIF";
 
 /* The partition information of the voice archive (name inferred). */
 static u8 s_voicePartition[0x2420];
-/* Only fn_801D80AC writes them, storing 0 (placeholder names). */
+/* Only CreateTask writes them, storing 0 (placeholder names). */
 static s8 lbl_805EF978;
 static s8 lbl_805EF979;
 
@@ -254,8 +254,11 @@ void fn_801D830C(void) {
 void fn_801D82EC(void) {
     ADXM_ExecMain();
 }
+}
 
-void fn_801D80AC(void) {
+namespace IsndADX {
+
+void CreateTask() {
     /* Both flags are always 0 after this, so the paths that test lbl_805EF978 for 1 (fn_801D7E10,
      * fn_801D7DA0, fn_801D7B28, fn_801D76A0, fn_801D75B0, fn_801D756C) never run. */
     lbl_805EF978 = 0;
@@ -318,6 +321,10 @@ void fn_801D80AC(void) {
         }
     }
 }
+
+} // namespace IsndADX
+
+extern "C" {
 
 void fn_801D7FF0(void) {
     for (u8 i = 0; i < 2; i++) {
@@ -618,7 +625,7 @@ void fn_801D763C(int mono) {
         break;
     }
     if (bgm) {
-        fn_801D80AC();
+        IsndADX::CreateTask();
     }
 }
 

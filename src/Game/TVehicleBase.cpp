@@ -496,7 +496,7 @@ bool TVehicleBase::fn_801B5EE4(float radius) {
  * when its allocation fails, no effect task is made. field_0x34 is left unset. */
 VehicleTask::VehicleTask(Task *parent, const boost::shared_ptr<TVehicleBase> &vehicle)
     : Task(parent), m_vehicle(vehicle), field_0x30(-1.0f) {
-    m_name = fn_801B4B34(m_vehicle->fn_801B6938());
+    m_name = GetName(m_vehicle->fn_801B6938());
     m_vehicle->field_0x78 = this;
     new Effect(this, m_vehicle);
     m_vehicle->fn_801B6958(boost::weak_ptr<TVehicleBase>(m_vehicle));
