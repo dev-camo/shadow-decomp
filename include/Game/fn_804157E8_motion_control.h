@@ -261,10 +261,23 @@ typedef struct MotionStaticStepData {
 } MotionStaticStepData;
 CHECK_SIZEOF(MotionStaticStepData, 0x4);
 
-/* A full turn in the 16-bit angle units that the rotation steps fn_8041E480 and fn_8041FD70
- * truncate their angles to, and in radians. */
+/* A full turn in the 16-bit angle units that the rotation steps truncate their angles to, and in
+ * radians. */
 #define MOTION_ANGLE_UNITS_PER_TURN 65536.0f
 #define MOTION_RADIANS_PER_TURN 6.2831855f
+#define MOTION_RADIANS_TO_UNITS(radians)                                                           \
+    ((int)(MOTION_ANGLE_UNITS_PER_TURN * (radians) / MOTION_RADIANS_PER_TURN))
+/* Only the low 16 bits of the units count. */
+#define MOTION_UNITS_TO_RADIANS(units)                                                             \
+    (MOTION_RADIANS_PER_TURN * ((units) & 0xFFFF) / MOTION_ANGLE_UNITS_PER_TURN)
+
+/* The angles of a rotation step in whole units (names inferred). */
+typedef struct MotionAngles {
+    /* 0x0 */ int x;
+    /* 0x4 */ int y;
+    /* 0x8 */ int z;
+} MotionAngles;
+CHECK_SIZEOF(MotionAngles, 0xC);
 
 /* Selected by fn_804188A0 from the direction of the playback: the evaluators of a curve cursor
  * (two that return a float and one that returns two). */
@@ -362,7 +375,12 @@ typedef struct MotionStepTrack {
 CHECK_SIZEOF(MotionStepTrack, 0x8);
 
 /* The data of a step of a node, after its header: for a step with tracks, two words and the tracks
- * (see MotionNodeStep); for a step without, a MotionStaticStepData. Its layout depends on the step; the callback of the step knows it. */
+ * (see MotionNodeStep); for a step without, a MotionStaticStepData. Its layout depends on the step;
+ * the callback of the step knows it.
+ *
+ * The callbacks of steps with tracks do not use these members: they move their data pointer past
+ * the two words one at a time. The Xbox release stores the moved pointer back into the parameter
+ * each time (0x36BC74 and 0x36BC85 in its version of fn_8041FCC0). */
 typedef struct MotionDynamicStepData {
     /* 0x00 */ MotionPlayerList *playerList;
     /* 0x04 */ MotionTransformState *state;

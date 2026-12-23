@@ -239,22 +239,20 @@ void fn_8041FED0(void *data) {
  * to zero is skipped. */
 void fn_8041FD70(void *data) {
     MotionStaticStepData *step = (MotionStaticStepData *)data;
+    const Vector3 *rotation = step->value;
+    MotionAngles units;
+    units.x = MOTION_RADIANS_TO_UNITS(rotation->x);
+    units.y = MOTION_RADIANS_TO_UNITS(rotation->y);
+    units.z = MOTION_RADIANS_TO_UNITS(rotation->z);
 
-    int unitsX = (int)(MOTION_ANGLE_UNITS_PER_TURN * step->value->x / MOTION_RADIANS_PER_TURN);
-    int unitsY = (int)(MOTION_ANGLE_UNITS_PER_TURN * step->value->y / MOTION_RADIANS_PER_TURN);
-    int unitsZ = (int)(MOTION_ANGLE_UNITS_PER_TURN * step->value->z / MOTION_RADIANS_PER_TURN);
-
-    if (unitsZ != 0) {
-        lbl_805F13A8->GetTop()->RotateZ(MOTION_RADIANS_PER_TURN * (unitsZ & 0xFFFF) /
-                                        MOTION_ANGLE_UNITS_PER_TURN);
+    if (units.z != 0) {
+        lbl_805F13A8->GetTop()->RotateZ(MOTION_UNITS_TO_RADIANS(units.z));
     }
-    if (unitsY != 0) {
-        lbl_805F13A8->GetTop()->RotateY(MOTION_RADIANS_PER_TURN * (unitsY & 0xFFFF) /
-                                        MOTION_ANGLE_UNITS_PER_TURN);
+    if (units.y != 0) {
+        lbl_805F13A8->GetTop()->RotateY(MOTION_UNITS_TO_RADIANS(units.y));
     }
-    if (unitsX != 0) {
-        lbl_805F13A8->GetTop()->RotateX(MOTION_RADIANS_PER_TURN * (unitsX & 0xFFFF) /
-                                        MOTION_ANGLE_UNITS_PER_TURN);
+    if (units.x != 0) {
+        lbl_805F13A8->GetTop()->RotateX(MOTION_UNITS_TO_RADIANS(units.x));
     }
 }
 
@@ -270,35 +268,44 @@ void fn_8041FD0C(void *data) {
 }
 
 void fn_8041FCC0(void *data) {
-    MotionDynamicStepData *step = (MotionDynamicStepData *)data;
-    lbl_805F13A8->GetTop()->Translate(
-        step->tracks[step->playerList->listedIndices[0]].data.scaled->value);
+    MotionPlayerList *players = *(MotionPlayerList **)data;
+    data = (MotionPlayerList **)data + 1;
+    data = (MotionTransformState **)data + 1;
+    MotionStepTrack *tracks = (MotionStepTrack *)data;
+    Vector3 *offset = &tracks[players->listedIndices[0]].data.scaled->value;
+
+    lbl_805F13A8->GetTop()->Translate(*offset);
 }
 
 void fn_8041FB4C(void *data) {
-    MotionDynamicStepData *step = (MotionDynamicStepData *)data;
-    Vector3 *rotation = &step->tracks[step->playerList->listedIndices[0]].data.reflected->value;
-    int unitsX = (int)(MOTION_ANGLE_UNITS_PER_TURN * rotation->x / MOTION_RADIANS_PER_TURN);
-    int unitsY = (int)(MOTION_ANGLE_UNITS_PER_TURN * rotation->y / MOTION_RADIANS_PER_TURN);
-    int unitsZ = (int)(MOTION_ANGLE_UNITS_PER_TURN * rotation->z / MOTION_RADIANS_PER_TURN);
+    MotionPlayerList *players = *(MotionPlayerList **)data;
+    data = (MotionPlayerList **)data + 1;
+    data = (MotionTransformState **)data + 1;
+    MotionStepTrack *tracks = (MotionStepTrack *)data;
+    Vector3 *rotation = &tracks[players->listedIndices[0]].data.reflected->value;
+    MotionAngles units;
+    units.x = MOTION_RADIANS_TO_UNITS(rotation->x);
+    units.y = MOTION_RADIANS_TO_UNITS(rotation->y);
+    units.z = MOTION_RADIANS_TO_UNITS(rotation->z);
 
-    if (unitsZ != 0) {
-        lbl_805F13A8->GetTop()->RotateZ(MOTION_RADIANS_PER_TURN * (unitsZ & 0xFFFF) /
-                                        MOTION_ANGLE_UNITS_PER_TURN);
+    if (units.z != 0) {
+        lbl_805F13A8->GetTop()->RotateZ(MOTION_UNITS_TO_RADIANS(units.z));
     }
-    if (unitsY != 0) {
-        lbl_805F13A8->GetTop()->RotateY(MOTION_RADIANS_PER_TURN * (unitsY & 0xFFFF) /
-                                        MOTION_ANGLE_UNITS_PER_TURN);
+    if (units.y != 0) {
+        lbl_805F13A8->GetTop()->RotateY(MOTION_UNITS_TO_RADIANS(units.y));
     }
-    if (unitsX != 0) {
-        lbl_805F13A8->GetTop()->RotateX(MOTION_RADIANS_PER_TURN * (unitsX & 0xFFFF) /
-                                        MOTION_ANGLE_UNITS_PER_TURN);
+    if (units.x != 0) {
+        lbl_805F13A8->GetTop()->RotateX(MOTION_UNITS_TO_RADIANS(units.x));
     }
 }
 
 void fn_8041FAD8(void *data) {
-    MotionDynamicStepData *step = (MotionDynamicStepData *)data;
-    Vector3 *scale = &step->tracks[step->playerList->listedIndices[0]].data.vector->value;
+    MotionPlayerList *players = *(MotionPlayerList **)data;
+    data = (MotionPlayerList **)data + 1;
+    data = (MotionTransformState **)data + 1;
+    MotionStepTrack *tracks = (MotionStepTrack *)data;
+    Vector3 *scale = &tracks[players->listedIndices[0]].data.vector->value;
+
     if (scale->x != 1.0f || scale->y != 1.0f || scale->z != 1.0f) {
         lbl_805F13A8->GetTop()->Scale(*scale);
     }
@@ -319,39 +326,35 @@ void fn_8041FA20(void *data) {
 
 void fn_8041F7D0(void *data) {
     MotionStaticStepData *step = (MotionStaticStepData *)data;
-    int unitsX = (int)(MOTION_ANGLE_UNITS_PER_TURN * step->value->x / MOTION_RADIANS_PER_TURN);
-    int unitsY = (int)(MOTION_ANGLE_UNITS_PER_TURN * step->value->y / MOTION_RADIANS_PER_TURN);
-    int unitsZ = (int)(MOTION_ANGLE_UNITS_PER_TURN * step->value->z / MOTION_RADIANS_PER_TURN);
+    const Vector3 *rotation = step->value;
+    MotionAngles units;
+    units.x = MOTION_RADIANS_TO_UNITS(rotation->x);
+    units.y = MOTION_RADIANS_TO_UNITS(rotation->y);
+    units.z = MOTION_RADIANS_TO_UNITS(rotation->z);
 
     lbl_805F13A8->Push();
     for (int i = 0; i < 5; i++) {
         *lbl_805F13A8->GetTop() = lbl_805E12E0[i];
-        if (unitsZ != 0) {
-            lbl_805F13A8->GetTop()->RotateZ(MOTION_RADIANS_PER_TURN * (unitsZ & 0xFFFF) /
-                                            MOTION_ANGLE_UNITS_PER_TURN);
+        if (units.z != 0) {
+            lbl_805F13A8->GetTop()->RotateZ(MOTION_UNITS_TO_RADIANS(units.z));
         }
-        if (unitsY != 0) {
-            lbl_805F13A8->GetTop()->RotateY(MOTION_RADIANS_PER_TURN * (unitsY & 0xFFFF) /
-                                            MOTION_ANGLE_UNITS_PER_TURN);
+        if (units.y != 0) {
+            lbl_805F13A8->GetTop()->RotateY(MOTION_UNITS_TO_RADIANS(units.y));
         }
-        if (unitsX != 0) {
-            lbl_805F13A8->GetTop()->RotateX(MOTION_RADIANS_PER_TURN * (unitsX & 0xFFFF) /
-                                            MOTION_ANGLE_UNITS_PER_TURN);
+        if (units.x != 0) {
+            lbl_805F13A8->GetTop()->RotateX(MOTION_UNITS_TO_RADIANS(units.x));
         }
         lbl_805E12E0[i] = *lbl_805F13A8->GetTop();
     }
     lbl_805F13A8->Pop();
-    if (unitsZ != 0) {
-        lbl_805F13A8->GetTop()->RotateZ(MOTION_RADIANS_PER_TURN * (unitsZ & 0xFFFF) /
-                                        MOTION_ANGLE_UNITS_PER_TURN);
+    if (units.z != 0) {
+        lbl_805F13A8->GetTop()->RotateZ(MOTION_UNITS_TO_RADIANS(units.z));
     }
-    if (unitsY != 0) {
-        lbl_805F13A8->GetTop()->RotateY(MOTION_RADIANS_PER_TURN * (unitsY & 0xFFFF) /
-                                        MOTION_ANGLE_UNITS_PER_TURN);
+    if (units.y != 0) {
+        lbl_805F13A8->GetTop()->RotateY(MOTION_UNITS_TO_RADIANS(units.y));
     }
-    if (unitsX != 0) {
-        lbl_805F13A8->GetTop()->RotateX(MOTION_RADIANS_PER_TURN * (unitsX & 0xFFFF) /
-                                        MOTION_ANGLE_UNITS_PER_TURN);
+    if (units.x != 0) {
+        lbl_805F13A8->GetTop()->RotateX(MOTION_UNITS_TO_RADIANS(units.x));
     }
 }
 
@@ -801,22 +804,20 @@ void fn_8041E5E0(void *data) {
  * a vector, each truncated to whole angle units. */
 void fn_8041E480(void *data) {
     MotionStaticStepData *step = (MotionStaticStepData *)data;
+    const Vector3 *rotation = step->value;
+    MotionAngles units;
+    units.x = MOTION_RADIANS_TO_UNITS(rotation->x);
+    units.y = MOTION_RADIANS_TO_UNITS(rotation->y);
+    units.z = MOTION_RADIANS_TO_UNITS(rotation->z);
 
-    int unitsX = (int)(MOTION_ANGLE_UNITS_PER_TURN * step->value->x / MOTION_RADIANS_PER_TURN);
-    int unitsY = (int)(MOTION_ANGLE_UNITS_PER_TURN * step->value->y / MOTION_RADIANS_PER_TURN);
-    int unitsZ = (int)(MOTION_ANGLE_UNITS_PER_TURN * step->value->z / MOTION_RADIANS_PER_TURN);
-
-    if (unitsZ != 0) {
-        lbl_805F13A8->GetTop()->RotateZ(MOTION_RADIANS_PER_TURN * (unitsZ & 0xFFFF) /
-                                        MOTION_ANGLE_UNITS_PER_TURN);
+    if (units.z != 0) {
+        lbl_805F13A8->GetTop()->RotateZ(MOTION_UNITS_TO_RADIANS(units.z));
     }
-    if (unitsY != 0) {
-        lbl_805F13A8->GetTop()->RotateY(MOTION_RADIANS_PER_TURN * (unitsY & 0xFFFF) /
-                                        MOTION_ANGLE_UNITS_PER_TURN);
+    if (units.y != 0) {
+        lbl_805F13A8->GetTop()->RotateY(MOTION_UNITS_TO_RADIANS(units.y));
     }
-    if (unitsX != 0) {
-        lbl_805F13A8->GetTop()->RotateX(MOTION_RADIANS_PER_TURN * (unitsX & 0xFFFF) /
-                                        MOTION_ANGLE_UNITS_PER_TURN);
+    if (units.x != 0) {
+        lbl_805F13A8->GetTop()->RotateX(MOTION_UNITS_TO_RADIANS(units.x));
     }
 }
 
