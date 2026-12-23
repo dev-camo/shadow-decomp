@@ -58,6 +58,17 @@ struct UnkRingElement_8011464C {
      * probe's UnkSlot1 with -1 when there is a probe and clears bit 3 (name inferred). */
     void UpdateSuspension(float dt);
 
+    /* Clears bit 1 of m_flags. Matching workaround: an inferred inline member (name inferred), of
+     * which no copy is known. RingState::Apply, which is short enough to be expanded, stays a call
+     * in CreateRings (USA (GUPE8P) 0x801136B0 and 0x801136C4), which the compiler does only to a
+     * function that contains a call that could be expanded as well. The E3 2005 prototype (G9SJ8P),
+     * where a ring was taken by clearing its clump, expands it. The call is therefore in one of the
+     * three statements that change the flags; which one is not known. Revisit when a release with a
+     * copy turns up. */
+    void Take() {
+        m_flags.Reset(1);
+    }
+
     /* 0x00 */ Vector3 m_position;
     /* 0x0C */ Vector3 field_0xC;       /* set to the clear value by CreateRings; not read here */
     /* 0x18 */ UnkRotation3 m_rotation; /* only y is used: the angle the ring is drawn at */

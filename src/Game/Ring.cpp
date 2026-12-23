@@ -247,10 +247,9 @@ void Ring::CreateRings(const RingParams &params) {
             /* ghost is read from m_params and num from params, as the bytes show (lwz r0,0x50(r31)
              * with this in r31, at 0x80113698); reading params.ghost here keeps params in one more
              * saved register through the whole function, which is one word longer. */
-            /* Matching workaround: two calls that differ only in the last argument, as in the
-             * original (0x801136A0-0x801136C4); passing m_params.ghost != 0 (or the same as a
-             * conditional expression) to one call computes the bool without a branch and is 6
-             * words shorter. Revisit if Apply's parameter turns out not to be a bool. */
+            /* The original has two calls that differ only in the last argument
+             * (0x801136A0-0x801136C4). The E3 2005 prototype (G9SJ8P) expands both, each with its
+             * own loop (0x80152CF8 and 0x80152D60). */
             if (m_params.ghost == 0) {
                 state->Apply(m_rings, m_count, false);
             } else {
@@ -419,7 +418,7 @@ void Ring::CollectTouchedRings() {
                     } else {
                         WorldSingleton::Instance()->fn_800C78B0(&m_rings[i].m_probe);
                         fn_801E7108(m_rings[i].m_target);
-                        m_rings[i].m_flags.Reset(1);
+                        m_rings[i].Take();
                         fn_8015D794(&m_rings[i].m_position, 0x8A);
                     }
                 }
@@ -509,7 +508,7 @@ void Ring::OnCommand(CharCommand &command) {
                 } else {
                     WorldSingleton::Instance()->fn_800C78B0(&m_rings[i].m_probe);
                     fn_801E7108(m_rings[i].m_target);
-                    m_rings[i].m_flags.Reset(1);
+                    m_rings[i].Take();
                 }
 
                 fn_80238A78(&command, &m_rings[i].m_position, &m_rings[i].m_rotation, 1);
@@ -539,7 +538,7 @@ void Ring::OnCommand(CharCommand &command) {
                 } else {
                     WorldSingleton::Instance()->fn_800C78B0(&m_rings[i].m_probe);
                     fn_801E7108(m_rings[i].m_target);
-                    m_rings[i].m_flags.Reset(1);
+                    m_rings[i].Take();
 
                     if (boost::shared_ptr<CharInfo> user = use.m_user.lock()) {
                         fn_8015F6EC(user, 0, 1, 0);
@@ -632,7 +631,7 @@ void RingState::Apply(UnkRingElement_8011464C *rings, int count, bool ghost) {
         } else if (ghost) {
             rings[i].m_flags.Set(2);
         } else {
-            rings[i].m_flags.Reset(1);
+            rings[i].Take();
         }
     }
 }
