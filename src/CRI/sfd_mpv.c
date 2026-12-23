@@ -11,14 +11,10 @@
  * address there. A few of them have steps there that the GameCube build lacks (0x1ADA58, 0x1B0208,
  * 0x1B02B0).
  *
- * The helpers' names are those of the PlayStation 2 build of Sonic Heroes, taken from the Sonic
- * Heroes decompilation (see docs/PROVENANCE.md). That game has an older version of this file with
- * most of the helpers in the same order. Eight have no counterpart there and inferred names:
- * sfmpv_SetPicUsrBuf, sfmpv_DecodeHdrDat, sfmpv_IsOutputDone, sfmpv_UpdateFlowCnt,
- * sfmpv_UpdateFrmTtu, sfmpv_SetFrmTtu, sfmpv_GetRefCnt and sfmpv_StopMpv. The names of two more,
- * sfmpv_CopyPicUsrInf and sfmpv_GetVfrmDataFromFrmInf, are those of that PlayStation 2 build as
- * well, but the project's table does not show their place, so they are assigned by what the
- * functions do.
+ * The helpers' names are from an unstripped PS2 binary of Sonic Heroes. That game has an older
+ * version of this file with most of the helpers in the same order. Eight have no counterpart there
+ * and inferred names: sfmpv_SetPicUsrBuf, sfmpv_DecodeHdrDat, sfmpv_IsOutputDone,
+ * sfmpv_UpdateFlowCnt, sfmpv_UpdateFrmTtu, sfmpv_SetFrmTtu, sfmpv_GetRefCnt and sfmpv_StopMpv.
  *
  * The unit is compiled with deferred inlining, so the functions are defined in the reverse of their
  * order in .text and the variables in the reverse of their order in .bss. */

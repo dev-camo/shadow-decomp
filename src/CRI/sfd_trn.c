@@ -233,7 +233,9 @@ static Sint32 sftrn_CallInit(const SFD_TR_IF **p, Sint32 ret) {
     return ret;
 }
 
-/* Calls Finish of every driver in a table until one fails (name inferred from sftrn_CallInit). */
+/* Calls Finish of every driver in a table until one fails. The name and that of sftrn_CallInit are
+ * inferred: the PlayStation 2 release (SLUS-21261) has one function for both, sftrn_CallTrEntry
+ * (0x1B93C8), which gets the number of the driver function. */
 static Sint32 sftrn_CallFinish(const SFD_TR_IF **p, Sint32 ret) {
     const SFD_TR_IF *trif;
     Sint32 i;
@@ -251,7 +253,7 @@ static Sint32 sftrn_CallFinish(const SFD_TR_IF **p, Sint32 ret) {
     return ret;
 }
 
-/* Library shutdown of the transfer drivers (name inferred from SFTRN_Init). */
+/* Library shutdown of the transfer drivers. */
 Sint32 SFTRN_Finish(SFTRN_TRIF_TBL *tbl) {
     Sint32 ret;
 

@@ -1,5 +1,14 @@
 /* CRI Sofdec: stream buffers between the transfer drivers (sfd_buf.c). Buffers 0..2 are ring
- * buffers (stream joints), 3/5 video frame tables, 4/6 audio output, 7 the user output channels. */
+ * buffers (stream joints), 3/5 video frame tables, 4/6 audio output, 7 the user output channels.
+ *
+ * The static functions exist only as inline expansions here. The PlayStation 2 release (SLUS-21261)
+ * has the same Sofdec version compiled without automatic inlining and keeps them as functions of
+ * their own; "PS2" at the end of a comment gives the address there. Their names and that of
+ * SFBUF_Finish are from an unstripped PS2 binary of Sonic Heroes. That game has an older version of
+ * this file with these functions in the same order.
+ *
+ * Six have no such counterpart; their names are inferred: sfbuf_IsSjmem, sfbuf_IsSjrbf,
+ * sfbuf_AddTot, sfbuf_RingGetDataSizHn, sfbuf_RingAddReadSub and sfbuf_RingAddWriteSub. */
 #include "CRI/sj.h"
 #include "CRI/sfd.h"
 
@@ -9,7 +18,7 @@
 static const SJUUID *sfbuf_sjmem_uuid;
 static const SJUUID *sfbuf_sjrbf_uuid;
 
-/* The stream joint is a memory joint (UUID compare). */
+/* The stream joint is a memory joint (UUID compare). (PS2 0x1A7D28) */
 static Bool sfbuf_IsSjmem(SJ sj) {
     if (SJ_GetUuid(sj) == sfbuf_sjmem_uuid) {
         return 1;
@@ -17,7 +26,7 @@ static Bool sfbuf_IsSjmem(SJ sj) {
     return 0;
 }
 
-/* The stream joint is a ring-buffer joint. */
+/* The stream joint is a ring-buffer joint. (PS2 0x1A7CF0) */
 static Bool sfbuf_IsSjrbf(SJ sj) {
     if (SJ_GetUuid(sj) == sfbuf_sjrbf_uuid) {
         return 1;
@@ -65,8 +74,8 @@ static void sfbuf_AddTot(Sint32 *tot, Sint32 nbyte) {
     }
 }
 
-/* the two chunks (before / after the wrap) that make up the data of `id` */
-static void sfbuf_RingGetCk(SJ sj, Sint32 id, SJCK *ck1, SJCK *ck2) {
+/* the two chunks (before / after the wrap) that make up the data of `id` (PS2 0x1A7110) */
+static void sfbuf_PeekChunk(SJ sj, Sint32 id, SJCK *ck1, SJCK *ck2) {
     Sint32 num;
 
     num = SJ_GetNumData(sj, id);
@@ -92,7 +101,7 @@ static Sint32 sfbuf_RingGetDataSizHn(SFBUF_HN *hn) {
     len2 = 0;
     sj = hn->w.u.ring.sup.sj;
     if (hn->w.used != 0 && sj != 0) {
-        sfbuf_RingGetCk(sj, SJ_CK_DATA, &ck1, &ck2);
+        sfbuf_PeekChunk(sj, SJ_CK_DATA, &ck1, &ck2);
         len1 = ck1.len;
         len2 = ck2.len;
     }
@@ -227,8 +236,9 @@ void SFBUF_RingGetDlm(SFD sfd, Sint32 n, Uint8 **pos, Uint8 **end) {
  * in this order, `ring` is reached through `wk`, and the delimiter check reads `ring->dlm_pos`
  * inline. With the bodies written in the public functions, SFBUF_RingAddRead differs by 134 words
  * (572 bytes instead of 568) and SFBUF_RingAddWrite by 67 (300 instead of 296); with `ring` taken
- * as `&hn->w.u.ring` they differ by 126 and 55 words. Revisit when the original helpers are
- * known. */
+ * as `&hn->w.u.ring` they differ by 126 and 55 words. The PlayStation 2 release has one function
+ * for both, sfbuf_RingAddSub (0x1A6F30), over sfbuf_MoveChunk (0x1A7208) and sfbuf_ResetConti
+ * (0x1A7080, the delimiter check). Revisit with these. */
 static inline Sint32 sfbuf_RingAddReadSub(SFD sfd, Sint32 n, Sint32 nbyte) {
     SJCK ck1;
     SJCK ckw;
@@ -263,7 +273,7 @@ static inline Sint32 sfbuf_RingAddReadSub(SFD sfd, Sint32 n, Sint32 nbyte) {
         }
         if (n == 1) {
             sj2 = ring->sup.sj;
-            sfbuf_RingGetCk(sj2, SJ_CK_DATA, &ck1, &ckw);
+            sfbuf_PeekChunk(sj2, SJ_CK_DATA, &ck1, &ckw);
             if ((ring->dlm_pos < ck1.data || ring->dlm_pos >= ck1.data + ck1.len) &&
                 (ring->dlm_pos < ckw.data || ring->dlm_pos >= ckw.data + ckw.len)) {
                 ring->dlm_pos = 0;
@@ -343,7 +353,7 @@ Sint32 SFBUF_RingGetRead(SFD sfd, Sint32 n, SFBUF_RINF *inf) {
     if (hn->w.used == 0 || sj == 0) {
         return 0;
     }
-    sfbuf_RingGetCk(sj, SJ_CK_DATA, &ck1, &ck2);
+    sfbuf_PeekChunk(sj, SJ_CK_DATA, &ck1, &ck2);
     inf->ck1.data = ck1.data;
     inf->ck1.len = ck1.len;
     inf->ck2.data = ck2.data;
@@ -370,7 +380,7 @@ Sint32 SFBUF_RingGetWrite(SFD sfd, Sint32 n, SFBUF_RINF *inf) {
     if (hn->w.used == 0 || sj == 0) {
         return 0;
     }
-    sfbuf_RingGetCk(sj, SJ_CK_FREE, &ck1, &ck2);
+    sfbuf_PeekChunk(sj, SJ_CK_FREE, &ck1, &ck2);
     inf->ck1.data = ck1.data;
     inf->ck1.len = ck1.len;
     inf->ck2.data = ck2.data;
@@ -389,8 +399,8 @@ void SFBUF_SetUoch(SFD sfd, Sint32 n, Sint32 chno, SFUO_CH *ch) {
 }
 
 /* Validates a supply: a joint is required; a memory-range supply (kind 0) needs a base, a positive
- * size and no extra field. */
-static Sint32 sfbuf_CheckSup(SFBUF_SUP *sup) {
+ * size and no extra field. (PS2 0x1A6C08) */
+static Sint32 sfbuf_ChkSupSj(SFBUF_SUP *sup) {
     if (sup->sj == 0) {
         return -1;
     }
@@ -408,8 +418,9 @@ static Sint32 sfbuf_CheckSup(SFBUF_SUP *sup) {
     return 0;
 }
 
-/* Installs a supply on a ring: copies it, clears the delimiter, totals and PTS queue. */
-static void sfbuf_SetSup(SFBUF_WORK *wk, SFBUF_RING *ring, SFBUF_SUP *sup, Sint32 used) {
+/* Installs a supply on a ring: copies it, clears the delimiter, totals and PTS queue.
+ * (PS2 0x1A6CC0) */
+static void sfbuf_SetSupSj(SFBUF_WORK *wk, SFBUF_RING *ring, SFBUF_SUP *sup, Sint32 used) {
     Sint32 cs;
 
     SFLIB_LockCs(&cs);
@@ -429,7 +440,7 @@ Sint32 SFBUF_SetSupplySj(SFD sfd, SFBUF_SUP *sup) {
     SFBUF_WORK *wk;
     SFBUF_HN *hn;
 
-    if (sfbuf_CheckSup(sup) != 0) {
+    if (sfbuf_ChkSupSj(sup) != 0) {
         return SFLIB_SetErr(sfd, 0xFF000408);
     }
     if (SFTRN_IsSetup(sfd, 1)) {
@@ -447,12 +458,14 @@ Sint32 SFBUF_SetSupplySj(SFD sfd, SFBUF_SUP *sup) {
     if (hn->w.mode != SFBUF_MODE_NONE) {
         return SFLIB_SetErr(sfd, 0xFF000409);
     }
-    sfbuf_SetSup(wk, ring, sup, sup->sj != 0);
+    sfbuf_SetSupSj(wk, ring, sup, sup->sj != 0);
     return 0;
 }
 
-/* Destroys the supply's stream joint (library-created rings only). */
-static void sfbuf_DestroySup(SFBUF_SUP *sup) {
+/* Destroys the supply's stream joint (library-created rings only). In the PlayStation 2 release
+ * this function gets the handle and the buffer's number and tests the buffer's mode itself.
+ * (PS2 0x1A6878) */
+static void sfbuf_DestroySjSub(SFBUF_SUP *sup) {
     if (sup->sj != 0) {
         SJ_Destroy(sup->sj);
         sup->sj = 0;
@@ -466,21 +479,22 @@ void SFBUF_DestroySj(SFD sfd) {
     wk = &sfd->buf[0];
     sup = &wk->u.ring.sup;
     if (wk->mode == SFBUF_MODE_RING) {
-        sfbuf_DestroySup(sup);
+        sfbuf_DestroySjSub(sup);
     }
     wk = &sfd->buf[1];
     sup = &wk->u.ring.sup;
     if (wk->mode == SFBUF_MODE_RING) {
-        sfbuf_DestroySup(sup);
+        sfbuf_DestroySjSub(sup);
     }
     wk = &sfd->buf[2];
     sup = &wk->u.ring.sup;
     if (wk->mode == SFBUF_MODE_RING) {
-        sfbuf_DestroySup(sup);
+        sfbuf_DestroySjSub(sup);
     }
 }
 
-/* the stream joint of a ring buffer of bsize bytes at adr (xsize of them the wrap area) */
+/* the stream joint of a ring buffer of bsize bytes at adr (xsize of them the wrap area)
+ * (PS2 0x1A67A0) */
 static Sint32 sfbuf_CreateSj(SFBUF_SUP *sup, void *adr, Sint32 bsize, Sint32 xsize) {
     if (bsize <= 0) {
         return SFLIB_SetErr(0, 0xFF00040C);
@@ -494,8 +508,8 @@ static Sint32 sfbuf_CreateSj(SFBUF_SUP *sup, void *adr, Sint32 bsize, Sint32 xsi
     return 0;
 }
 
-/* ring buffer of `size` bytes at adr; size 0 leaves the buffer unsupplied */
-static Sint32 sfbuf_InitRing(SFBUF_WORK *wk, Uint8 **adr, Sint32 size, Sint32 xsize) {
+/* ring buffer of `size` bytes at adr; size 0 leaves the buffer unsupplied (PS2 0x1A66E0) */
+static Sint32 sfbuf_InitRingSj(SFBUF_WORK *wk, Uint8 **adr, Sint32 size, Sint32 xsize) {
     Sint32 used;
     Sint32 mode;
     SFBUF_SUP sup;
@@ -514,7 +528,7 @@ static Sint32 sfbuf_InitRing(SFBUF_WORK *wk, Uint8 **adr, Sint32 size, Sint32 xs
         if (err != 0) {
             return err;
         }
-        sfbuf_SetSup(wk, &wk->u.ring, &sup, 1);
+        sfbuf_SetSupSj(wk, &wk->u.ring, &sup, 1);
     }
     wk->mode = mode;
     wk->used = used;
@@ -526,8 +540,8 @@ static Sint32 sfbuf_InitRing(SFBUF_WORK *wk, Uint8 **adr, Sint32 size, Sint32 xs
 }
 
 /* Vfrm/Aout take the size by pointer and read it twice: `used` before the mode store, the size
- * field after the adr store */
-static void sfbuf_InitVfrm(SFD sfd, SFBUF_WORK *wk, Uint8 **adr, Sint32 *size) {
+ * field after the adr store (PS2 0x1A68E0) */
+static void sfbuf_InitVfrmBuf(SFD sfd, SFBUF_WORK *wk, Uint8 **adr, Sint32 *size) {
     Sint32 i;
     Sint32 used;
 
@@ -549,8 +563,8 @@ static void sfbuf_InitVfrm(SFD sfd, SFBUF_WORK *wk, Uint8 **adr, Sint32 *size) {
 }
 
 /* Audio output buffer (4/6): records the region and clears the reserve words; used only when a size
- * was given. */
-static void sfbuf_InitAout(SFBUF_WORK *wk, Uint8 **adr, Sint32 *size) {
+ * was given. (PS2 0x1A6998) */
+static void sfbuf_InitAringBuf(SFBUF_WORK *wk, Uint8 **adr, Sint32 *size) {
     Sint32 i;
     Sint32 used;
 
@@ -588,22 +602,22 @@ Sint32 SFBUF_InitHn(SFD sfd, SFBUF_WORK *wk, SFBUF_PRM *prm) {
     }
     *p = a;
     xsize = prm->size[0] % prm->unit;
-    err = sfbuf_InitRing(&wk[0], &adr[0], prm->size[0], xsize);
+    err = sfbuf_InitRingSj(&wk[0], &adr[0], prm->size[0], xsize);
     if (err != 0) {
         return err;
     }
-    err = sfbuf_InitRing(&wk[1], &adr[1], prm->size[1], SFBUF_PRV_XSIZE);
+    err = sfbuf_InitRingSj(&wk[1], &adr[1], prm->size[1], SFBUF_PRV_XSIZE);
     if (err != 0) {
         return err;
     }
-    err = sfbuf_InitRing(&wk[2], &adr[2], prm->size[2], 0);
+    err = sfbuf_InitRingSj(&wk[2], &adr[2], prm->size[2], 0);
     if (err != 0) {
         return err;
     }
-    sfbuf_InitVfrm(sfd, &wk[3], &adr[3], &prm->size[3]);
-    sfbuf_InitAout(&wk[4], &adr[4], &prm->size[4]);
-    sfbuf_InitVfrm(sfd, &wk[5], &adr[5], &prm->size[5]);
-    sfbuf_InitAout(&wk[6], &adr[6], &prm->size[6]);
+    sfbuf_InitVfrmBuf(sfd, &wk[3], &adr[3], &prm->size[3]);
+    sfbuf_InitAringBuf(&wk[4], &adr[4], &prm->size[4]);
+    sfbuf_InitVfrmBuf(sfd, &wk[5], &adr[5], &prm->size[5]);
+    sfbuf_InitAringBuf(&wk[6], &adr[6], &prm->size[6]);
     wk[7].mode = SFBUF_MODE_UO;
     wk[7].used = 1;
     wk[7].prepflg = 0;
@@ -619,9 +633,8 @@ Sint32 SFBUF_InitHn(SFD sfd, SFBUF_WORK *wk, SFBUF_PRM *prm) {
     return 0;
 }
 
-/* This game only: empty, called by the library finish (inferred buffer-module finish; arguments,
- * if any, are unused) */
-void fn_803F052C(void *work) {}
+/* Library finish: empty (its arguments, if any, are unused). */
+void SFBUF_Finish(void *work) {}
 
 /* Library init: learns the UUIDs of the ring-buffer and memory joint classes from throwaway objects
  * so sfbuf_IsSjrbf/IsSjmem can classify supplies. */

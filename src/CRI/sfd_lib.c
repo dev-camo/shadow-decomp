@@ -108,8 +108,8 @@ static Sint32 sflib_ChkRet(Sint32 r) {
 }
 
 /* Library finish: destroys the remaining handles and finishes every module; returns the transfer
- * drivers' error, else the last destroy error. The name is inferred: the counterpart of SFD_Init,
- * called by the MW player's library finish. */
+ * drivers' error, else the last destroy error. Called by the MW player's library finish. The name
+ * is from an unstripped PS2 binary of Sonic Heroes. */
 Sint32 SFD_Finish(void) {
     SFD *hn;
     Sint32 ret;
@@ -124,9 +124,9 @@ Sint32 SFD_Finish(void) {
         }
     }
     fn_803FDCD0(SFTIM_LIBWK);
-    fn_803F052C(&SFLIB_libwork.buf);
+    SFBUF_Finish(&SFLIB_libwork.buf);
     trnret = SFTRN_Finish(&SFLIB_libwork.trif);
-    fn_803F12EC();
+    SFHDS_Finish();
     SJRBF_Finish();
     if (trnret != 0) {
         return trnret;

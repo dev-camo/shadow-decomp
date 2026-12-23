@@ -449,7 +449,7 @@ typedef struct {
     Sint32 x50;           /* 0x50 ttu.val + concatenation time */
     SFMPV_PICUSR *picusr; /* 0x54 */
     Sint32 x58;           /* 0x58 id from SFMPV_GetRead (frame ids), -1 when released for drawing */
-    MPV_PICATR picatr;    /* 0x5C picture attributes (x68: ordering key of sfmpvf_IsPrior) */
+    MPV_PICATR picatr;    /* 0x5C picture attributes (x68: ordering key of sfmpvf_IsChkFirst) */
     Sint64 pts;           /* 0xE0 */
 } SFMPV_FRM;
 CHECK_SIZEOF(SFMPV_FRM, 0xE8);
@@ -712,7 +712,7 @@ CHECK_SIZEOF(SFSEE_SHDR, 0x198);
 /* audio stream header analysis kept in the seek work (SFSEE_WORK.aud) */
 typedef struct {
     Sint32 analyzed; /* 0x00 header analysed (driver 3) */
-    Sint32 ncount;   /* 0x04 byte rate with tscale 1 (sfadxt_AnalyAhdr: sfreq * nch * 9 / 16) */
+    Sint32 ncount;   /* 0x04 byte rate with tscale 1 (sfadxt_SetAdxtHd: sfreq * nch * 9 / 16) */
     Sint32 tscale;   /* 0x08 */
     Sint32 nch;      /* 0x0C channels */
     Sint32 sfreq;    /* 0x10 sampling rate */
@@ -1091,7 +1091,7 @@ void SFBUF_SetUoch(SFD sfd, Sint32 n, Sint32 chno, SFUO_CH *ch);
 Sint32 SFBUF_SetSupplySj(SFD sfd, SFBUF_SUP *sup);
 void SFBUF_DestroySj(SFD sfd);
 Sint32 SFBUF_InitHn(SFD sfd, SFBUF_WORK *wk, SFBUF_PRM *prm);
-void fn_803F052C(void *work);
+void SFBUF_Finish(void *work);
 void SFBUF_Init(void *work);
 
 /* sfd_hds.c */
@@ -1103,7 +1103,7 @@ Bool SFHDS_IsSfdHeader(void *data, Sint32 size);
 Bool SFHDS_SetHdr(SFD sfd, Sint32 type, Uint8 *data, Sint32 size, Sint32 *result);
 void SFHDS_FinishFhd(SFHDS_FHD *fhd);
 void SFHDS_InitFhd(SFHDS_FHD *fhd);
-void fn_803F12EC(void);
+void SFHDS_Finish(void);
 void SFHDS_Init(void);
 
 /* sfd_mps.c */
