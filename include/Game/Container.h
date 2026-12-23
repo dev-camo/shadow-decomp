@@ -164,7 +164,7 @@ class ContainerNormal : public GadgetPickup::PickupBase {
     /* Releases m_behavior and, when the model pointer is not null, calls the model's fn_80161880
      * and fn_80162804. */
     void ReleaseModel();
-    /* Loads the model from the resource 0xCA (fn_8015F9D8) and calls its fn_80162A68 with index
+    /* Loads the model from the resource 0xCA (fn_8015F9D8) and calls its CreateModel with index
      * and 1 and its fn_80161F08 with "col" and m_charInfo; when the attack object of the model's
      * entry 0 locks, clears its byte at 0x54, sets its byte at 0x55 and installs OnAttack as its
      * second callback. */

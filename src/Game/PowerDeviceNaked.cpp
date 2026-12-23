@@ -43,7 +43,7 @@ using SonicteamUSA::System::CharaColli::CharaColliAttack;
 
 /* The gadget parameters in the order of the descriptor's table ("MODEL 0:Out 1:In"). */
 struct PowerDeviceNakedParams {
-    /* 0x0 */ u32 model; /* 0 Out or 1 In; passed to the base model's fn_80162A68 */
+    /* 0x0 */ u32 model; /* 0 Out or 1 In; passed to the base model's CreateModel */
 };
 CHECK_SIZEOF(PowerDeviceNakedParams, 0x4);
 
@@ -172,8 +172,8 @@ PowerDeviceNaked::PowerDeviceNaked(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
     ReadOwner(owner);
     m_model = fn_8015F800(RESOURCE_STAGE_GADGET, "POWERDEVICENAKED.BIN");
     m_coreModel = fn_8015F800(RESOURCE_STAGE_GADGET, "POWERDEVICENAKED.BIN");
-    m_model->fn_80162A68(m_params.model, 0);
-    m_coreModel->fn_801629D8("Core", 0);
+    m_model->CreateModel(m_params.model, 0);
+    m_coreModel->CreateModel("Core", 0);
     m_model->fn_80161F08("BaseColli", boost::weak_ptr<CharInfo>(m_charInfo));
     m_object = fn_801E72DC(0x2800);
 
@@ -272,7 +272,7 @@ void PowerDeviceNaked::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
 
     if (m_params.model != previous.model) {
         m_model->fn_80162804();
-        m_model->fn_80162A68(m_params.model, 0);
+        m_model->CreateModel(m_params.model, 0);
     }
 
     UpdateModelMatrix();
@@ -285,8 +285,8 @@ void PowerDeviceNaked::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
 void PowerDeviceNaked::EnterState(int state) {
     switch (state) {
     case 0: {
-        m_coreModel->fn_80162424(0);
-        m_coreModel->fn_80162424(1);
+        m_coreModel->EnableMaterialSetting(0);
+        m_coreModel->EnableMaterialSetting(1);
         m_coreModel->fn_80160C28(0);
         m_coreModel->fn_8016082C(0);
         m_coreModel->fn_8015FF60();

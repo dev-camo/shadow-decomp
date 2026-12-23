@@ -36,7 +36,7 @@ class BombServer : public Gadget {
     /* Copies the owner's position, rotation and parameter, and clears the timer (name
      * inferred). */
     void ReadOwner(UnkGadgetOwner_800C9CD0 *owner);
-    /* Calls fn_80162A68 with the type (the entry of the model's second table whose id is the
+    /* Calls CreateModel with the type (the entry of the model's second table whose id is the
      * type), places the model, creates the target object that it hands to the model's parts and
      * the probe sphere, and calls the probe's UnkSlot2 unless the state is 1 (the method name and
      * the reading of UnkSlot2 as switching the probe off are inferred). */

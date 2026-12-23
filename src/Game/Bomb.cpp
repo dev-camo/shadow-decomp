@@ -71,7 +71,7 @@ void Bomb::Initialize(UnkGadgetOwner_800C9CD0 *owner) {
         PickupCharInfo::SetGrabPositionHandler(boost::bind(&Bomb::OnSetGrabPosition, this, _1));
 
     m_model = fn_8015F800(RESOURCE_COMMON_GADGET, "BOMB.BIN");
-    m_model->fn_80162A68(0, 0);
+    m_model->CreateModel(0, 0);
     m_model->fn_80161F08("col", boost::weak_ptr<CharInfo>(m_charInfo));
 
     boost::weak_ptr<CharaColliAttack> weakAttack = m_model->fn_80161428(0);

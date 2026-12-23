@@ -57,8 +57,8 @@ Meteor::Meteor(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(parent, ow
     ReadOwner(owner);
     m_object = fn_801E72DC(0xA800);
     m_model = fn_8015F800(RESOURCE_STAGE_GADGET, "METEOR.BIN");
-    m_model->fn_80162A68(0, 0);
-    m_model->fn_80162424(0);
+    m_model->CreateModel(0, 0);
+    m_model->EnableMaterialSetting(0);
     UnkModelAtomicState *state = m_model->fn_80162298(0);
     state->SetColor(s_startColor);
     UpdateModelMatrix();

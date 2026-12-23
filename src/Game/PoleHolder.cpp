@@ -119,7 +119,7 @@ void FallingStone::UpdateModelMatrix() {
 
 FallingStoneHard::FallingStoneHard(UnkGadgetOwner_800C9CD0 *owner, StonePole *pole, u32 index)
     : FallingStone(owner, pole, index), m_health(2.0f) {
-    m_model->fn_801629D8("StoneHard", 0);
+    m_model->CreateModel("StoneHard", 0);
     m_model->fn_80161F08("StoneColli", boost::weak_ptr<CharInfo>(m_charInfo));
 
     m_object = fn_801E7128(boost::weak_ptr<CharInfo>(m_charInfo), 0x2800);
@@ -251,7 +251,7 @@ void FallingStoneHard::OnAttack(AttackCallbackParam &param) {
 
 FallingStoneSoft::FallingStoneSoft(UnkGadgetOwner_800C9CD0 *owner, StonePole *pole, u32 index)
     : FallingStone(owner, pole, index) {
-    m_model->fn_801629D8("StoneSoft", 0);
+    m_model->CreateModel("StoneSoft", 0);
     m_model->fn_80161F08("StoneColli", boost::weak_ptr<CharInfo>(m_charInfo));
     m_attack = m_model->fn_80161334("StoneColli");
 
@@ -307,7 +307,7 @@ StonePole::StonePole(PoleHolder *holder, UnkGadgetOwner_800C9CD0 *owner)
     m_charInfo->field_0x30 = 1;
 
     m_model = fn_8015F800(RESOURCE_STAGE_GADGET, "STONEPOLE.BIN");
-    m_model->fn_80162A68(m_holder->GetParams()->type, 0);
+    m_model->CreateModel(m_holder->GetParams()->type, 0);
     CreateCollision();
     m_model->fn_80160C28(m_holder->GetParams()->type);
     m_model->fn_80160B18(m_holder->GetParams()->type);

@@ -11,7 +11,7 @@
 /* The gadget parameters in the order of the ELEC_BIGBLOCK descriptor's table, whose entry names
  * give the member names. fn_800C9DBC reads them from the owner. */
 struct ElecBlockParams {
-    /* 0x00 */ s32 blockType; /* 0 to 9; the model entry id passed to fn_80162A68 */
+    /* 0x00 */ s32 blockType; /* 0 to 9; the model entry id passed to CreateModel */
     /* 0x04 */ float scaleX;
     /* 0x08 */ float scaleY;
     /* 0x0C */ float scaleZ;

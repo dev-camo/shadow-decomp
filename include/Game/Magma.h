@@ -24,7 +24,7 @@ CHECK_SIZEOF(SetMagmaParams, 0xC);
 
 /* Magma::SetMagma (class name from RTTI; the gadget's descriptor is "MAGMA"): places the
  * MAGMA.BIN model at the owner's position and asks it for the entry with the id "model"
- * (fn_80162A68, whose result is ignored: it returns 0 when no entry has that id). Once the state
+ * (CreateModel, whose result is ignored: it returns 0 when no entry has that id). Once the state
  * of the gadget's com id is 1 (fn_8016904C), each update changes its height by "speed" times the
  * time step, downwards when "Y" is negative and upwards otherwise, and it stops only once it has
  * passed the start height plus "Y"; with a speed of 0, or a negative one, it never stops
@@ -72,7 +72,7 @@ class SetMagma : public Gadget {
     /* 0x40 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_target;
     /* 0x48 */ SetMagmaParams m_params;
     /* 0x54 */ s32 m_comId;             /* the owner's com id (fn_800C9E50) */
-    /* 0x58 */ s32 m_modelEntry;        /* the value of "model" last passed to fn_80162A68 */
+    /* 0x58 */ s32 m_modelEntry;        /* the value of "model" last passed to CreateModel */
     /* 0x5C */ s32 m_state;             /* a State */
     /* 0x60 */ Vector3 m_startPosition; /* the owner's position */
 };

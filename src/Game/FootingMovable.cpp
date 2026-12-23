@@ -64,7 +64,7 @@ FootingMovable::FootingMovable(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
     ReadOwner(owner);
     m_model = fn_8015F800(RESOURCE_STAGE_GADGET, "FOOTINGMOVABLE.BIN");
     m_modelIndex = m_params.model;
-    m_model->fn_80162A68(m_modelIndex, 1);
+    m_model->CreateModel(m_modelIndex, 1);
     m_model->fn_80161FC8(m_modelIndex, boost::weak_ptr<CharInfo>(m_charInfo));
 
     m_flags.Reset(FLAG_SOUND);
@@ -354,7 +354,7 @@ void FootingMovable::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
         m_target.reset();
         m_model->fn_80161880();
         m_model->fn_80162804();
-        m_model->fn_80162A68(m_modelIndex, 1);
+        m_model->CreateModel(m_modelIndex, 1);
         m_model->fn_80161FC8(m_modelIndex, boost::weak_ptr<CharInfo>(m_charInfo));
 
         boost::weak_ptr<CharaColliAttack> attackWeak = m_model->fn_80161428(m_modelIndex);

@@ -269,7 +269,7 @@ void Score::OnAttack(AttackCallbackParam &param) {
 }
 
 void Score::SetupModel(int index) {
-    m_model->fn_80162A68(index, 0);
+    m_model->CreateModel(index, 0);
     m_model->fn_80161FC8(0, boost::weak_ptr<CharInfo>(m_charInfo));
 
     boost::weak_ptr<CharaColliAttack> weakAttack = m_model->fn_80161428(0);
@@ -281,7 +281,7 @@ void Score::SetupModel(int index) {
 
     if (index == 2) {
         for (int i = 0; i < kScorePartCount; i++) {
-            m_model->fn_80162424(i);
+            m_model->EnableMaterialSetting(i);
             m_scoreParts[i] = m_model->fn_80162298(i);
         }
     }

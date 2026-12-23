@@ -65,7 +65,7 @@ CHECK_SIZEOF(Sight, 0x18);
  * inferred. */
 class Monitor {
   public:
-    /* Loads the model and passes 1 to its fn_80162A68 (the gadget passes 0 for its own). */
+    /* Loads the model and passes 1 to its CreateModel (the gadget passes 0 for its own). */
     Monitor();
     ~Monitor();
 

@@ -147,7 +147,7 @@ class Bomb : public GadgetPickup::PickupBase {
      * (PickupCharInfo(0xE)), installs OnCommand as its command unit's handler, creates its target
      * (fn_801E4160 with 0x880 and 30), calls its fn_801DC984 with "Bomb", stores 4 in its word at
      * 0x5C and installs OnSetGrabPosition as its grab position handler; loads the model from
-     * BOMB.BIN and calls its fn_80162A68(0, 0) and its fn_80161F08 with "col" and m_charInfo; when
+     * BOMB.BIN and calls its CreateModel(0, 0) and its fn_80161F08 with "col" and m_charInfo; when
      * the attack object of the model's entry 0 locks, clears its byte at 0x54, sets its byte at
      * 0x55 and installs OnAttack as its second callback. Then enters STATE_START, clears m_comId
      * and calls SetTransform with m_charInfo's position and rotation. The attack object is used

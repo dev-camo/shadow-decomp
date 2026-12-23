@@ -56,7 +56,7 @@ void SetDoor::Init() {
         UnkResourceManager_800122D4::Instance()->GetData(RESOURCE_STAGE_GADGET, "DOOR.BIN"));
     m_modelIndex = m_params.model;
     m_model = fn_8015F800(RESOURCE_STAGE_GADGET, "DOOR.BIN");
-    m_model->fn_80162A68(m_modelIndex, 1);
+    m_model->CreateModel(m_modelIndex, 1);
     m_model->fn_80160C28(m_modelIndex);
     m_model->fn_8015FF60();
     m_model->fn_80161BD8(m_modelIndex, boost::weak_ptr<CharInfo>(m_charInfo), m_modelIndex);
@@ -351,7 +351,7 @@ void SetDoor::ChangeModel(int index) {
     m_model->fn_80161880();
     m_model->fn_801604FC();
     m_model->fn_80162804();
-    m_model->fn_80162A68(index, 1);
+    m_model->CreateModel(index, 1);
     m_model->fn_80160C28(index);
     m_model->fn_8015FF60();
     m_model->fn_80161BD8(index, boost::weak_ptr<CharInfo>(m_charInfo), index);

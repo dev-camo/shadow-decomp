@@ -90,7 +90,7 @@ class ArkLaser : public Gadget {
      * the previous state 4, it calls the model's fn_801604FC and fn_80162804. Then, for the next
      * state 1, only when m_effect has expired, it creates effect 0x27 at the character info's
      * position with the direction (0, 0, -1) (fn_80168C48) and, if the new effect locks, passes
-     * it the beam's matrix (fn_80425E68); for 2, it calls the model's fn_80162A68(0, 0),
+     * it the beam's matrix (fn_80425E68); for 2, it calls the model's CreateModel(0, 0),
      * fn_80160C28(0) and fn_80160A84(0, 1) and places the model (UpdateModelMatrix); for 4, it
      * calls the model's fn_80160A84(0, 2); for 6, it calls the model's fn_801604FC and
      * fn_80162804. */

@@ -37,8 +37,11 @@ struct UnkModelPart_8015FA78 {
 CHECK_SIZEOF(UnkModelPart_8015FA78, 0xC);
 
 /* GadgetModelInfo (class name from RTTI): the 0x74-byte model of a gadget, loaded from a named
- * model file. Only the flag and the two accessed list members are mapped here. The other intervals remain
- * unrecovered storage with subobject lifetimes managed by the native constructor and destructor. */
+ * model file. Only the flag and the two accessed list members are mapped here. The other intervals
+ * remain unrecovered storage with subobject lifetimes managed by the native constructor and
+ * destructor. The North American Xbox release names the CreateModel, Attach, EnableMaterialSetting,
+ * EnableCollisionSettingSub, SetupMotionSub and GetMotionID functions in messages (0x17A890 to
+ * 0x17DF50). */
 /* Unchecked contracts, as in the original code:
  * - Methods taking an index into the model resource's tables (motions, atomic entries, model
  *   entries, probes, worlds) do not range-check it; callers pass an index they found by name or
@@ -56,10 +59,10 @@ class GadgetModelInfo {
     GadgetModelInfo(UnkResourceKey key, int id);
     virtual ~GadgetModelInfo();
 
-    /* Finds a model entry by name and forwards its index and arg1 to fn_80162AD0
+    /* Finds a model entry by name and forwards its index and arg1 to CreateModelSub
      * (behaviour inferred; the original integral spelling of arg1 is unknown). */
-    bool fn_801629D8(const char *name, bool arg1);
-    /* Finds a motion resource by name and forwards its index to fn_80160C90 (inferred). */
+    bool CreateModel(const char *name, bool arg1);
+    /* Finds a motion resource by name and forwards its index to SetupMotionSub (inferred). */
     bool fn_80160BA0(const char *name);
     /* Requests the motion identified by arg1 plus the matching payload's word at +0x14 minus
      * one, truncated to 16 bits (behaviour inferred). */
@@ -81,7 +84,7 @@ class GadgetModelInfo {
      * pass 1.0). */
     void fn_80161308(float arg0);
     /* Finds the first entry whose id word equals arg0 in a table of the object at 0x30 and
-     * returns fn_80160C90's result for its index, or false when there is none (behaviour
+     * returns SetupMotionSub's result for its index, or false when there is none (behaviour
      * inferred). */
     bool fn_80160C28(int arg0);
     void fn_80161880();
@@ -89,8 +92,8 @@ class GadgetModelInfo {
      * inferred; meanings of the arguments unknown). */
     void fn_801617D0(int arg0, int arg1, float arg2, float arg3, float arg4);
     /* Attaches a probe from the probe table entry named nodeName for the character info that info
-     * refers to (fn_80162084); false when the name is null, the info has expired or no entry has
-     * that name. */
+     * refers to (EnableCollisionSettingSub); false when the name is null, the info has expired or
+     * no entry has that name. */
     bool fn_80161F08(const char *nodeName, const boost::weak_ptr<CharInfo> &info);
     void fn_80162804();
     void fn_80163534();
@@ -99,22 +102,22 @@ class GadgetModelInfo {
     void fn_80163D8C();
     /* Starts the motion resource with this index on the part it names, unless that part already
      * has a motion (behaviour from its body). */
-    bool fn_80160C90(int index);
+    bool SetupMotionSub(int index);
     /* Applies the atomic entry with this index to its part (see UnkModelAtomicEntry). */
-    bool fn_8016248C(int index);
-    void fn_80163830();
-    void fn_80163660();
+    bool EnableMaterialSettingSub(int index);
+    void Attach();
+    void AttachChild();
     /* Takes the index of an entry of the resource's table at 0x8 and arg1; the lookups above
      * return its result (behaviour not recovered yet). */
-    bool fn_80162AD0(int index, bool arg1);
+    bool CreateModelSub(int index, bool arg1);
     void fn_801635D8();
     /* Moves every part's clump into the world with index worldIndex (behaviour from its body). */
     void fn_80163770(int worldIndex);
     void fn_80160670(int arg0);
     /* Finds the first entry whose id word equals arg0 in another table of the object at 0x30 and
-     * returns fn_80162AD0's result for its index and arg1, or false when there is none (behaviour
-     * inferred). */
-    bool fn_80162A68(int arg0, bool arg1);
+     * returns CreateModelSub's result for its index and arg1, or false when there is none
+     * (behaviour inferred). */
+    bool CreateModel(int arg0, bool arg1);
     void fn_80162EF4();
     /* Advances the model by dt (decrements its timers; behaviour inferred). */
     void fn_80162FB0(float dt);
@@ -143,14 +146,14 @@ class GadgetModelInfo {
     void fn_80160384(int arg0);
     /* Attaches a character info to the part with id arg0 and returns whether that succeeded:
      * false when the info has expired or no entry has that id, otherwise the result of
-     * fn_80162084 (behaviour and result type inferred). */
+     * EnableCollisionSettingSub (behaviour and result type inferred). */
     bool fn_80161FC8(int arg0, const boost::weak_ptr<CharInfo> &info);
     /* Attaches a probe built from entry index of the resource's probe table for the character info
      * that info refers to, and sets that info's word at 0x30 from the entry; returns false when
      * the index is out of range or the collision file is not loaded (behaviour from its body). */
-    bool fn_80162084(int index, boost::weak_ptr<CharInfo> info);
-    /* As fn_80162084 without the range check, for a probe that follows motion (fn_800C7F7C;
-     * behaviour from its body). */
+    bool EnableCollisionSettingSub(int index, boost::weak_ptr<CharInfo> info);
+    /* As EnableCollisionSettingSub without the range check, for a probe that follows motion
+     * (fn_800C7F7C; behaviour from its body). */
     bool fn_80161CDC(int index, boost::weak_ptr<CharInfo> info, _stMtnPlayWork *motion);
     /* Returns the attack object of the part with id arg0 (behaviour inferred). */
     boost::weak_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> fn_80161428(int arg0);
@@ -172,7 +175,7 @@ class GadgetModelInfo {
     /* Returns the motion control of the part with id arg0 (behaviour
      * inferred). */
     boost::weak_ptr<_stMtnPlayWork> fn_801602B4(int arg0);
-    /* Returns whether the table that fn_80162A68 searches has an entry whose id word equals arg0,
+    /* Returns whether the table that CreateModel searches has an entry whose id word equals arg0,
      * or false when there is no object at 0x30 (behaviour inferred from its body). */
     bool fn_80162EA8(int arg0);
     /* Returns the atomic state (the member at 0x1C of a part) of the first part of the list at
@@ -183,9 +186,9 @@ class GadgetModelInfo {
      * list at 0x4C (purpose unknown). */
     void fn_8016232C();
     /* Finds the entry with the id arg0 in the table at 0x20 of the object at 0x30 and passes its
-     * index to fn_8016248C, returning that result, or false when there is none (behaviour
-     * inferred from its body). */
-    bool fn_80162424(int arg0);
+     * index to EnableMaterialSettingSub, returning that result, or false when there is none
+     * (behaviour inferred from its body). */
+    bool EnableMaterialSetting(int arg0);
     /* Returns the probe of the first node of the list at 0x64 for which the word at 0x14 of the
      * object that the node's word at 0x14 points to equals arg0, or an empty pointer (behaviour
      * inferred from its body). */
@@ -226,7 +229,7 @@ class GadgetModelInfo {
      * its body). */
     void fn_80161230(int arg0, int arg1);
     /* Clamps arg0 to the model indices (a negative index to the last, an index above the last
-     * to 0), calls fn_80162804 and passes the index and arg1 to fn_80162AD0, then returns the
+     * to 0), calls fn_80162804 and passes the index and arg1 to CreateModelSub, then returns the
      * index (behaviour inferred from its body). */
     int fn_801625D8(int arg0, bool arg1);
     /* Returns the atomic state of the first part of the list at 0x4C whose state's entry has a
@@ -234,9 +237,9 @@ class GadgetModelInfo {
      * inferred from its body). */
     UnkModelAtomicState *fn_801621F0(const char *name);
     /* Finds the entry of the table at 0x20 of the object at 0x30 whose word at 0x0 is a string
-     * equal to name and passes its index to fn_8016248C, returning that result, or false when
-     * there is none or name is null (behaviour inferred from its body). */
-    bool fn_8016239C(const char *name);
+     * equal to name and passes its index to EnableMaterialSettingSub, returning that result, or
+     * false when there is none or name is null (behaviour inferred from its body). */
+    bool EnableMaterialSetting(const char *name);
     /* Stores arg0 at 0x40 and sets bit 4 of the flags at 0x3C; a negative arg0 stores 0 and sets
      * bit 5 instead (behaviour inferred from its body). */
     void fn_8016268C(float arg0);
@@ -246,7 +249,7 @@ class GadgetModelInfo {
     bool fn_80160040(int arg0);
     /* Returns the word at 0x1C of the first entry of the list at 0x58 whose name equals name, or 0
      * (behaviour inferred from its body). */
-    s32 fn_80160124(const char *name);
+    s32 GetMotionID(const char *name);
     /* For each entry of the list at 0x64 whose name (the string at 0x8 of the entry) equals name,
      * pass arg1 to the second (fn_80161090) or the third (fn_801611A4) virtual method of the
      * entry's object at 0xC, as fn_8016111C and fn_80161230 do for a part id (behaviour inferred
@@ -288,7 +291,7 @@ class GadgetModelInfo {
     /* The object at 0x30 that the functions above search: FootingMovable passes it to
      * fn_80208848 when it is not null (type inferred from that call). */
     /* 0x30 */ UnkResource_80012700 *field_0x30;
-    /* The model entry fn_80162AD0 selected (null after fn_80163D8C); fn_801626D8 returns its
+    /* The model entry CreateModelSub selected (null after fn_80163D8C); fn_801626D8 returns its
      * name. */
     /* 0x34 */ const UnkResourceEntry_80208900 *field_0x34;
     /* The value fn_80161308 stores (0 after fn_80163D8C). */
@@ -324,8 +327,8 @@ extern "C" boost::shared_ptr<GadgetModelInfo> fn_8015F9D8(UnkResourceKey key, in
  * (behaviour inferred from the ball, which looks it up with fn_80208888). */
 extern "C" const char *fn_801626D8(GadgetModelInfo *model);
 
-/* Called on each new part's clump by GadgetModelInfo::fn_80162AD0 (behaviour not recovered; defined
- * outside this file). */
+/* Called on each new part's clump by GadgetModelInfo::CreateModelSub (behaviour not recovered;
+ * defined outside this file). */
 extern "C" void fn_80169448(RpClump *clump);
 
 /* Finds the first entry of the table at 0x18 of the object at 0x30 (count at 0x1C, entries 0x18
@@ -351,10 +354,10 @@ void fn_8015FA48(void);
 }
 
 /* Returns the word at 0xC of the object at 0x30 of the model, or 0 when there is none: the entry
- * count of the table that fn_80162A68 searches, which walks at most that many entries (behaviour
+ * count of the table that CreateModel searches, which walks at most that many entries (behaviour
  * inferred from the bodies). The Catapult and DamageBlock gadgets use it on a reset whose entry
  * identifier differs from the current one: they clamp the new value to it minus one, show that
- * entry and write the value back (their constructors pass the parameter on unclamped). fn_80162A68
+ * entry and write the value back (their constructors pass the parameter on unclamped). CreateModel
  * compares the entries' identifier words and may not find the value. The DOOR gadget does the same
  * on a reset with a changed model parameter. */
 extern "C" int fn_8015FF44(GadgetModelInfo *model);

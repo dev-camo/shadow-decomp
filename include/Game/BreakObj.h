@@ -22,7 +22,7 @@ class AttackCallbackParam;
  * kind and, when attaching the character info to that entry's part (fn_80161FC8) returns true
  * and the part's attack object still exists, registers OnAttack with that attack object. The
  * constructor does not check the model pointer before its own calls: a failed GadgetModelInfo
- * allocation stores null and the constructor still calls the model's fn_80162A68. The first
+ * allocation stores null and the constructor still calls the model's CreateModel. The first
  * update after construction switches the state from 0 to 1; OnAttack switches an accepted attack's
  * state 1 to 2, and the first update whose state switch then reads state 2 starts the break
  * effect, passes the owner to fn_800C9B34 and sets Task flag 0x01 (behaviour inferred). Each
@@ -39,7 +39,7 @@ class BreakObj : public Gadget {
      * update runs before the state switch (name inferred). */
     virtual void UpdateBody(float dt);
     /* ReadOwner and UpdateModelMatrix, then nothing more without a model. When the kind read
-     * differs from m_loadedKind and the table that fn_80162A68 searches has no entry of that kind
+     * differs from m_loadedKind and the table that CreateModel searches has no entry of that kind
      * (fn_80162EA8), it returns without calling the model's fn_8016108C. When there is such an
      * entry, it stores the kind in m_loadedKind, calls fn_80161880 and fn_80162804 and sets up the
      * new kind's entry as the constructor does (registering OnAttack under the same conditions).

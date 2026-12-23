@@ -127,7 +127,7 @@ void DefenseShield::ChangeState(int previousState, int state) {
 
     switch (state) {
     case 1: {
-        m_model->fn_80162A68(0, 0);
+        m_model->CreateModel(0, 0);
         UpdateModelMatrix();
         m_target = fn_80166AF4();
 
@@ -152,7 +152,7 @@ void DefenseShield::ChangeState(int previousState, int state) {
     /* The original repeats state 1's setup here, with its own copy of each call and of the member
      * pointer constant that the binding uses. */
     case 2: {
-        m_model->fn_80162A68(1, 0);
+        m_model->CreateModel(1, 0);
         UpdateModelMatrix();
         m_target = fn_80166AF4();
 
@@ -175,7 +175,7 @@ void DefenseShield::ChangeState(int previousState, int state) {
     }
 
     case 3:
-        m_model->fn_80162A68(2, 0);
+        m_model->CreateModel(2, 0);
         UpdateModelMatrix();
         m_model->fn_80161FC8(1, m_charInfo);
         m_object->ClearFlags(1);

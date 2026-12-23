@@ -31,7 +31,7 @@ namespace Fruit {
 FruitTask::FruitTask(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(parent, owner) {
     m_charInfo = fn_8015CB88(0x75, 4, "Fruit");
     m_model = fn_8015F9D8(RESOURCE_COMMON_GADGET, 0xD3);
-    m_model->fn_80162A68(0, 0);
+    m_model->CreateModel(0, 0);
 
     if (m_model->fn_80161FC8(0, m_charInfo)) {
         boost::weak_ptr<CharaColliAttack> attackWeak = m_model->fn_80161428(0);
@@ -184,7 +184,7 @@ bool FruitTask::SetupPart2000() {
     if (m_model->fn_80162EA8(2000)) {
         m_model->fn_80161880();
         m_model->fn_80162804();
-        m_model->fn_80162A68(2000, 0);
+        m_model->CreateModel(2000, 0);
 
         if (m_model->fn_80161FC8(2000, m_charInfo)) {
             boost::weak_ptr<CharaColliAttack> attackWeak = m_model->fn_80161428(2000);

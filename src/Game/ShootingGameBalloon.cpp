@@ -45,7 +45,7 @@ Balloon::Balloon(Task *parent, const UnkBalloonParam_8013B2C0 &param) : Task(par
     m_charInfo = fn_8015CB88(0x47, 4, "ParkBalloon");
     m_charInfo->m_position = m_param.m_position;
     m_model = fn_8015F800(RESOURCE_STAGE_GADGET, "SHOOTINGGAMEBALLOON.BIN");
-    m_model->fn_80162A68(m_param.m_kind, 0);
+    m_model->CreateModel(m_param.m_kind, 0);
     m_model->fn_80161FC8(m_param.m_kind, boost::weak_ptr<CharInfo>(m_charInfo));
 
     boost::weak_ptr<CharaColliAttack> weakAttack = m_model->fn_80161428(m_param.m_kind);

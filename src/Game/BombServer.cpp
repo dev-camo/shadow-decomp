@@ -154,7 +154,7 @@ void BombServer::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
 }
 
 void BombServer::SetupModel() {
-    m_model->fn_80162A68(m_params.type, 0);
+    m_model->CreateModel(m_params.type, 0);
     UpdateModelMatrix();
 
     m_target = fn_80166AF4();

@@ -82,7 +82,7 @@ Cage::Cage(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(parent, owner)
     CopyFromOwner(m_owner);
     m_model = fn_8015F800(RESOURCE_COMMON_GADGET, "CASE.BIN");
     m_loadedModel = m_params.model;
-    m_model->fn_80162A68(m_loadedModel, 0);
+    m_model->CreateModel(m_loadedModel, 0);
     m_model->fn_80161FC8(m_loadedModel, m_charInfo);
     m_model->m_collisionCallback = ColliDetectCallback(boost::bind(&Cage::OnCollision, this, _1));
     m_model->fn_80160C28(m_loadedModel);
@@ -170,7 +170,7 @@ void Cage::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
             m_model->fn_801604FC();
             m_model->fn_80162804();
             m_loadedModel = m_params.model;
-            m_model->fn_80162A68(m_loadedModel, 0);
+            m_model->CreateModel(m_loadedModel, 0);
             m_model->fn_80161FC8(m_loadedModel, m_charInfo);
             m_model->fn_80160C28(m_loadedModel);
             m_model->fn_8015FF60();

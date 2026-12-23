@@ -246,7 +246,7 @@ GadgetModelInfo::~GadgetModelInfo() {
 /* Puts the clump of each part in its world: the world the clump's own data selects when bit 1 of
  * the word at 0x38 of its entry is set, otherwise the world of the entry's group (behaviour from
  * its body). */
-void GadgetModelInfo::fn_80163830() {
+void GadgetModelInfo::Attach() {
     for (std::list<UnkModelPartData>::iterator it = field_0x4C.begin(); it != field_0x4C.end();
          it++) {
         if (it->field_0x10->field_0x38 & 2) {
@@ -272,7 +272,7 @@ void GadgetModelInfo::fn_80163770(int worldIndex) {
 /* Attaches each part whose entry has bit 0 of the word at 0x38 set to its parent: the frame with
  * the entry's parent frame id under a part whose entry's name equals the entry's parent name. The
  * first such part that has the frame is taken (behaviour from its body). */
-void GadgetModelInfo::fn_80163660() {
+void GadgetModelInfo::AttachChild() {
     for (std::list<UnkModelPartData>::iterator child = field_0x4C.begin();
          child != field_0x4C.end(); child++) {
         if (child->field_0x10->field_0x38 & 1) {
@@ -470,7 +470,7 @@ UnkModelPartData::UnkModelPartData()
     : field_0x0(0), field_0x4(0), field_0x8(0), field_0x10(0), field_0x14(0), field_0x18(0),
       field_0x1C(0), field_0x20(0) {}
 
-bool GadgetModelInfo::fn_80162AD0(int index, bool arg1) {
+bool GadgetModelInfo::CreateModelSub(int index, bool arg1) {
     if (index > field_0x30->m_entryCount - 1) {
         return false;
     }
@@ -524,27 +524,27 @@ bool GadgetModelInfo::fn_80162AD0(int index, bool arg1) {
         RwMatrixTranslate(part.field_0x14, &entry->field_0x18, rwCOMBINEPOSTCONCAT);
         field_0x4C.push_back(part);
     }
-    fn_80163830();
-    fn_80163660();
+    Attach();
+    AttachChild();
     return true;
 }
 
-bool GadgetModelInfo::fn_80162A68(int arg0, bool arg1) {
+bool GadgetModelInfo::CreateModel(int arg0, bool arg1) {
     for (int i = 0; i < field_0x30->m_entryCount; i++) {
         if (arg0 == field_0x30->m_entries[i].field_0x8) {
-            return fn_80162AD0(i, arg1);
+            return CreateModelSub(i, arg1);
         }
     }
     return false;
 }
 
-bool GadgetModelInfo::fn_801629D8(const char *name, bool arg1) {
+bool GadgetModelInfo::CreateModel(const char *name, bool arg1) {
     if (name == 0) {
         return false;
     }
     for (int i = 0; i < field_0x30->m_entryCount; i++) {
         if (strcmp(field_0x30->m_entries[i].name, name) == 0) {
-            return fn_80162AD0(i, arg1);
+            return CreateModelSub(i, arg1);
         }
     }
     return false;
@@ -650,11 +650,11 @@ int GadgetModelInfo::fn_801625D8(int arg0, bool arg1) {
         arg0 = 0;
     }
     fn_80162804();
-    fn_80162AD0(arg0, arg1);
+    CreateModelSub(arg0, arg1);
     return arg0;
 }
 
-bool GadgetModelInfo::fn_8016248C(int index) {
+bool GadgetModelInfo::EnableMaterialSettingSub(int index) {
     const UnkModelAtomicEntry *entry = &field_0x30->m_atomicEntries[index];
     for (std::list<UnkModelPartData>::iterator it = field_0x4C.begin(); it != field_0x4C.end();
          ++it) {
@@ -680,22 +680,22 @@ bool GadgetModelInfo::fn_8016248C(int index) {
     return false;
 }
 
-bool GadgetModelInfo::fn_80162424(int arg0) {
+bool GadgetModelInfo::EnableMaterialSetting(int arg0) {
     for (int i = 0; i < field_0x30->m_atomicEntryCount; i++) {
         if (arg0 == field_0x30->m_atomicEntries[i].id) {
-            return fn_8016248C(i);
+            return EnableMaterialSettingSub(i);
         }
     }
     return false;
 }
 
-bool GadgetModelInfo::fn_8016239C(const char *name) {
+bool GadgetModelInfo::EnableMaterialSetting(const char *name) {
     if (name == 0) {
         return false;
     }
     for (int i = 0; i < field_0x30->m_atomicEntryCount; i++) {
         if (strcmp(field_0x30->m_atomicEntries[i].field_0x0, name) == 0) {
-            return fn_8016248C(i);
+            return EnableMaterialSettingSub(i);
         }
     }
     return false;
@@ -735,7 +735,7 @@ UnkModelAtomicState *GadgetModelInfo::fn_801621F0(const char *name) {
     return 0;
 }
 
-bool GadgetModelInfo::fn_80162084(int index, boost::weak_ptr<CharInfo> info) {
+bool GadgetModelInfo::EnableCollisionSettingSub(int index, boost::weak_ptr<CharInfo> info) {
     if (field_0x30->m_probeCount <= 0) {
         return false;
     }
@@ -768,7 +768,7 @@ bool GadgetModelInfo::fn_80161FC8(int arg0, const boost::weak_ptr<CharInfo> &inf
     }
     for (int i = 0; i < field_0x30->m_probeCount; i++) {
         if (arg0 == field_0x30->m_probes[i].id) {
-            return fn_80162084(i, info);
+            return EnableCollisionSettingSub(i, info);
         }
     }
     return false;
@@ -780,7 +780,7 @@ bool GadgetModelInfo::fn_80161F08(const char *nodeName, const boost::weak_ptr<Ch
     }
     for (int i = 0; i < field_0x30->m_probeCount; i++) {
         if (strcmp(field_0x30->m_probes[i].name, nodeName) == 0) {
-            return fn_80162084(i, info);
+            return EnableCollisionSettingSub(i, info);
         }
     }
     return false;
@@ -1026,7 +1026,7 @@ void GadgetModelInfo::fn_8016108C() {}
 UnkModelMotionData::UnkModelMotionData()
     : field_0x0(0), field_0xC(0), field_0x10(0), field_0x14(0), field_0x18(0), field_0x1C(0) {}
 
-bool GadgetModelInfo::fn_80160C90(int index) {
+bool GadgetModelInfo::SetupMotionSub(int index) {
     const UnkModelMotionResource *resource = &field_0x30->m_motions[index];
     for (std::list<UnkModelPartData>::iterator it = field_0x4C.begin(); it != field_0x4C.end();
          ++it) {
@@ -1073,7 +1073,7 @@ bool GadgetModelInfo::fn_80160C90(int index) {
 bool GadgetModelInfo::fn_80160C28(int arg0) {
     for (int i = 0; i < field_0x30->m_motionCount; i++) {
         if (arg0 == field_0x30->m_motions[i].field_0x18) {
-            return fn_80160C90(i);
+            return SetupMotionSub(i);
         }
     }
     return false;
@@ -1085,7 +1085,7 @@ bool GadgetModelInfo::fn_80160BA0(const char *name) {
     }
     for (int i = 0; i < field_0x30->m_motionCount; i++) {
         if (strcmp(field_0x30->m_motions[i].name, name) == 0) {
-            return fn_80160C90(i);
+            return SetupMotionSub(i);
         }
     }
     return false;
@@ -1282,7 +1282,7 @@ boost::weak_ptr<_stMtnPlayWork> GadgetModelInfo::fn_801601A0(const char *name) {
     return control;
 }
 
-s32 GadgetModelInfo::fn_80160124(const char *name) {
+s32 GadgetModelInfo::GetMotionID(const char *name) {
     for (std::list<UnkModelMotionData>::iterator it = field_0x58.begin(); it != field_0x58.end();
          ++it) {
         if (strcmp(it->field_0x0, name) == 0) {
@@ -1355,7 +1355,7 @@ void fn_8015FD10(GadgetModelInfo *model) {
             }
         }
         model->fn_801635D8();
-        model->fn_80163830();
+        model->Attach();
         model->field_0x3C.Reset(6);
     }
 }

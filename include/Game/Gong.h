@@ -29,7 +29,7 @@ CHECK_SIZEOF(GongParams, 0x4);
 
 /* Gong::Gong (class name from RTTI; the gadget's descriptor is "GONG"): three models loaded from
  * GONG.BIN, placed at the gadget's character info. Model N (m_model0 to m_model2) selects the
- * entry with id N (fn_80162A68) and attaches the character info to its part N
+ * entry with id N (CreateModel) and attaches the character info to its part N
  * (fn_80161FC8); models 1 and 2 have collision callbacks that launch the characters they hit.
  * Member and method names are inferred. */
 class Gong : public Gadget {

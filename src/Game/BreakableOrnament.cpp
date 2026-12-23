@@ -51,7 +51,7 @@ BreakableOrnament::BreakableOrnament(Task *parent, UnkGadgetOwner_800C9CD0 *owne
     }
 
     m_crashInfo = GadgetBuilder::fn_80208978(m_resource, m_modelIndex);
-    m_model->fn_801629D8(m_crashInfo->fn_802087D8(), 1);
+    m_model->CreateModel(m_crashInfo->fn_802087D8(), 1);
 
     const char *recordName = m_crashInfo->fn_802087D8();
     const char *nodeName = m_crashInfo->fn_802087BC();
@@ -241,7 +241,7 @@ void BreakableOrnament::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
 
         m_crashInfo = GadgetBuilder::fn_80208978(m_resource, m_modelIndex);
         m_loadedModelIndex = m_modelIndex;
-        m_model->fn_801629D8(m_crashInfo->fn_802087D8(), 1);
+        m_model->CreateModel(m_crashInfo->fn_802087D8(), 1);
 
         const char *recordName = m_crashInfo->fn_802087D8();
         const char *nodeName = m_crashInfo->fn_802087BC();
@@ -396,7 +396,7 @@ bool BreakableOrnament::ShowBrokenModel() {
         m_model->fn_80161880();
         m_model->fn_801604FC();
         m_model->fn_80162804();
-        m_model->fn_801629D8(m_crashInfo->fn_802087A0(), 1);
+        m_model->CreateModel(m_crashInfo->fn_802087A0(), 1);
         UpdateModelMatrix();
         if (m_model->fn_80160BA0(m_crashInfo->fn_802087A0())) {
             m_model->fn_8015FF60();

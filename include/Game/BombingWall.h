@@ -34,7 +34,7 @@ class BombingWall : public Gadget {
 
     /* Copies the owner's position, rotation, switch id and parameters (name inferred). */
     void ReadOwner(UnkGadgetOwner_800C9CD0 *owner);
-    /* Calls fn_80162A68(0, 0) (the entry with id 0 of the model's second table), attaches the
+    /* Calls CreateModel(0, 0) (the entry with id 0 of the model's second table), attaches the
      * character info to part 0 and registers OnAttack with that part's attack object (name
      * inferred). */
     void SetupModel();

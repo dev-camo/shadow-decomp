@@ -46,7 +46,7 @@ ElecBomb::ElecBomb(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(parent
     }
 
     m_model = new GadgetModelInfo(RESOURCE_STAGE_GADGET, "ELECBOMB.BIN");
-    m_model->fn_80162A68(0, 0);
+    m_model->CreateModel(0, 0);
 
     if (m_state == 0) {
         if (m_model != 0) {

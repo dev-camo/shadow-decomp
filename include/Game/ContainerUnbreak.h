@@ -36,7 +36,7 @@ class ContainerUnbreak : public Gadget {
      * copies only when the block has that size); builds m_charInfo (fn_8015CD90 with 4 and 4) and
      * its command unit, installs OnCommand as the command unit's handler, loads the model from the
      * resource 0xCD (fn_8015F9D8 with RESOURCE_COMMON_GADGET), copies m_kind to m_modelKind and
-     * passes it with 1 to the model's fn_80162A68, tries to attach m_charInfo to the model's "col"
+     * passes it with 1 to the model's CreateModel, tries to attach m_charInfo to the model's "col"
      * node (fn_80161F08; its result, false for example when the weak pointer has expired or no node
      * has that name, is ignored), enters STATE_START and calls ReadOwner with m_owner and
      * UpdateModelMatrix. */
@@ -80,7 +80,7 @@ class ContainerUnbreak : public Gadget {
     /* 0x30 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x38 */ boost::shared_ptr<GadgetModelInfo> m_model;
     /* The gadget's one parameter, "kind" (name from its parameter table). The constructor passes
-     * it to the model's fn_80162A68 (a lookup by id; the result is not used) and ResetFromOwner
+     * it to the model's CreateModel (a lookup by id; the result is not used) and ResetFromOwner
      * to fn_801625D8 (an index, wrapped to the model's range). */
     /* 0x40 */ s32 m_kind;
     /* The kind last passed to the model (in ResetFromOwner, the index fn_801625D8 returned). */

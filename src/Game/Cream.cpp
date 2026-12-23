@@ -113,7 +113,7 @@ Cream::Cream(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
     m_data = dynamic_cast<CreamSetState *>(owner->m_adapterState);
     m_charInfo = fn_8015CD90(0x3B, 4);
     m_model = fn_8015F800(RESOURCE_STAGE_GADGET, "CREAM.BIN");
-    m_model->fn_80162A68(0, 0);
+    m_model->CreateModel(0, 0);
 
     m_probe =
         WorldSingleton::Instance()->fn_800C7DEC(m_charInfo, s_probeRadius, 2, 7, 0, lbl_805E07A0);

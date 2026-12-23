@@ -75,7 +75,7 @@ void BatteryArmy::fn_801B634C() {
     m_flags.Clear();
 
     m_model = fn_8015F9D8(RESOURCE_COMMON_GADGET, 0xC3);
-    m_model->fn_80162A68(0, 0);
+    m_model->CreateModel(0, 0);
     UpdateModel();
 
     UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();

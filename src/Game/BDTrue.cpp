@@ -50,7 +50,7 @@ BDTrue::BDTrue(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(parent, ow
     m_charInfo = fn_8015CD90(0x8C, 4);
     CopyFromOwner(owner);
     m_model = fn_8015F800(RESOURCE_STAGE_GADGET, s_modelFile);
-    m_model->fn_80162A68(0, 0);
+    m_model->CreateModel(0, 0);
     m_model->fn_80160C28(0);
     m_model->fn_8015FF60();
     m_model->fn_80160A84(0, 1);

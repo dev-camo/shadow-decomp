@@ -254,7 +254,7 @@ void Elevator::OnCommand(CharCommand &command) {
 
 void Elevator::SetupModel() {
     m_crashInfo = GadgetBuilder::fn_80208978(m_resource, m_params.model);
-    m_model->fn_801629D8(m_crashInfo->fn_802087D8(), 0);
+    m_model->CreateModel(m_crashInfo->fn_802087D8(), 0);
 
     const char *nodeName = m_crashInfo->fn_802087BC();
     if (nodeName != 0) {

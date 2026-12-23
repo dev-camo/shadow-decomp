@@ -48,7 +48,7 @@ TurnOverTask::TurnOverTask(Task *parent, UnkGadgetOwner_800C9CD0 *owner, UnkReso
         UnkResourceManager_800122D4::Instance()->GetData(modelKey, fileName));
     m_modelIndex = m_params.model;
     m_model = fn_8015F800(modelKey, fileName);
-    m_model->fn_80162A68(m_modelIndex, 0);
+    m_model->CreateModel(m_modelIndex, 0);
     m_model->fn_80160C28(m_modelIndex);
     m_model->fn_8015FF60();
     m_model->fn_80161BD8(m_modelIndex, boost::weak_ptr<CharInfo>(m_charInfo), m_modelIndex);
@@ -211,7 +211,7 @@ void TurnOverTask::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
         }
 
         m_modelIndex = m_params.model;
-        m_model->fn_80162A68(m_modelIndex, 0);
+        m_model->CreateModel(m_modelIndex, 0);
         m_model->fn_80160C28(m_modelIndex);
         m_model->fn_8015FF60();
         m_model->fn_80161BD8(m_modelIndex, boost::weak_ptr<CharInfo>(m_charInfo), m_modelIndex);

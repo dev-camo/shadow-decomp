@@ -44,7 +44,7 @@ SetSuperComputer::SetSuperComputer(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
     m_resource = static_cast<UnkResource_80012700 *>(
         UnkResourceManager_800122D4::Instance()->GetData(RESOURCE_STAGE_GADGET, s_modelFile));
     m_crashInfo = GadgetBuilder::fn_80208978(m_resource, 0);
-    m_model->fn_801629D8(m_crashInfo->fn_802087D8(), 0);
+    m_model->CreateModel(m_crashInfo->fn_802087D8(), 0);
     m_model->fn_80161F08(m_crashInfo->fn_802087BC(), boost::weak_ptr<CharInfo>(m_charInfo));
 
     boost::weak_ptr<CharaColliAttack> weakAttack = m_model->fn_80161334(m_crashInfo->fn_802087BC());
@@ -251,7 +251,7 @@ void SetSuperComputer::EnterDamageStage(int stage) {
         m_target.reset();
         m_model->fn_80161880();
         m_model->fn_80162804();
-        m_model->fn_801629D8(m_crashInfo->fn_802087A0(), 0);
+        m_model->CreateModel(m_crashInfo->fn_802087A0(), 0);
         if (m_model.get() != 0) {
             m_target = fn_80166AF4();
 

@@ -247,7 +247,7 @@ void DefenseSystem::ChangeState(int previous, int next) {
 
     switch (next) {
     case DefenseSystemSetState::STATE_INTACT: {
-        m_model->fn_80162A68(0, 0);
+        m_model->CreateModel(0, 0);
         m_model->fn_80160C28(0);
         m_model->fn_8016082C(0);
         m_model->fn_8015FF60();
@@ -274,7 +274,7 @@ void DefenseSystem::ChangeState(int previous, int next) {
     }
 
     case DefenseSystemSetState::STATE_DAMAGED: {
-        m_model->fn_80162A68(1, 0);
+        m_model->CreateModel(1, 0);
         UpdateModelMatrix();
 
         m_target = fn_80166AF4();

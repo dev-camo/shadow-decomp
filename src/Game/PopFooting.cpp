@@ -85,9 +85,9 @@ SetPopFooting::SetPopFooting(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
 
     m_loadedModelIndex = m_modelIndex;
     m_model = fn_8015F800(RESOURCE_STAGE_GADGET, s_modelFile);
-    m_model->fn_80162A68(m_loadedModelIndex, 0);
+    m_model->CreateModel(m_loadedModelIndex, 0);
     m_model2 = fn_8015F800(RESOURCE_STAGE_GADGET, s_modelFile);
-    m_model2->fn_80162A68(m_loadedModelIndex + 1000, 0);
+    m_model2->CreateModel(m_loadedModelIndex + 1000, 0);
 
     m_model->fn_80161FC8(m_loadedModelIndex, boost::weak_ptr<CharInfo>(m_charInfo));
     m_model2->fn_80161FC8(m_loadedModelIndex + 1000, boost::weak_ptr<CharInfo>(m_charInfo2));
@@ -172,9 +172,9 @@ void SetPopFooting::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
 
         m_loadedModelIndex = m_modelIndex;
         m_model = fn_8015F800(RESOURCE_STAGE_GADGET, s_modelFile);
-        m_model->fn_80162A68(m_loadedModelIndex, 0);
+        m_model->CreateModel(m_loadedModelIndex, 0);
         m_model2 = fn_8015F800(RESOURCE_STAGE_GADGET, s_modelFile);
-        m_model2->fn_80162A68(m_loadedModelIndex + 1000, 0);
+        m_model2->CreateModel(m_loadedModelIndex + 1000, 0);
 
         m_model->fn_80161FC8(m_loadedModelIndex, boost::weak_ptr<CharInfo>(m_charInfo));
         m_model2->fn_80161FC8(m_loadedModelIndex + 1000, boost::weak_ptr<CharInfo>(m_charInfo2));

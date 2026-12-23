@@ -34,11 +34,11 @@ Switch::Switch(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(parent, ow
     m_charInfo = fn_8015CD90(9, 4);
 
     m_model = fn_8015F9D8(RESOURCE_COMMON_GADGET, 0xE1);
-    m_model->fn_80162A68(0, 0);
+    m_model->CreateModel(0, 0);
     m_onModel = fn_8015F9D8(RESOURCE_COMMON_GADGET, 0xE1);
-    m_onModel->fn_80162A68(1, 0);
+    m_onModel->CreateModel(1, 0);
     m_offModel = fn_8015F9D8(RESOURCE_COMMON_GADGET, 0xE1);
-    m_offModel->fn_80162A68(2, 0);
+    m_offModel->CreateModel(2, 0);
 
     m_model->fn_80161F08("col", boost::weak_ptr<CharInfo>(m_charInfo));
     m_model->field_0x10 = ColliDetectCallback(boost::bind(&Switch::OnTouch, this, _1));

@@ -50,7 +50,7 @@ Stick::Stick(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(parent, owne
     }
 
     m_crashInfo = GadgetBuilder::fn_80208978(m_resource, m_params.model);
-    m_model->fn_801629D8(m_crashInfo->fn_802087D8(), 0);
+    m_model->CreateModel(m_crashInfo->fn_802087D8(), 0);
 
     const char *entryName = m_crashInfo->fn_802087D8();
     const char *nodeName = m_crashInfo->fn_802087BC();
@@ -219,7 +219,7 @@ void Stick::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
 
         m_crashInfo = GadgetBuilder::fn_80208978(m_resource, m_params.model);
         m_loadedModel = m_params.model;
-        m_model->fn_801629D8(m_crashInfo->fn_802087D8(), 0);
+        m_model->CreateModel(m_crashInfo->fn_802087D8(), 0);
 
         if (m_model->fn_80161F08(m_crashInfo->fn_802087BC(),
                                  boost::weak_ptr<CharInfo>(m_charInfo))) {
@@ -320,7 +320,7 @@ bool Stick::ShowBrokenModel() {
     if (m_crashInfo.get() != 0 && m_crashInfo->fn_802087A0() != 0) {
         m_model->fn_80161880();
         m_model->fn_80162804();
-        m_model->fn_801629D8(m_crashInfo->fn_802087A0(), 0);
+        m_model->CreateModel(m_crashInfo->fn_802087A0(), 0);
         UpdateModelMatrix();
 
         if (m_model->fn_80160BA0(m_crashInfo->fn_802087A0())) {

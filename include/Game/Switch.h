@@ -68,7 +68,7 @@ class Switch : public Gadget {
     static const char *s_name;
 
     /* 0x30 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
-    /* The three models, given the ids 0, 1 and 2 through fn_80162A68; the character info is
+    /* The three models, given the ids 0, 1 and 2 through CreateModel; the character info is
      * attached to the first one's node "col" (names inferred). */
     /* 0x38 */ boost::shared_ptr<GadgetModelInfo> m_model;
     /* 0x40 */ boost::shared_ptr<GadgetModelInfo> m_onModel;

@@ -20,7 +20,7 @@ BAShield::BAShield(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
     CopyFromOwner(owner);
     m_modelType = m_type;
     m_model = fn_8015F800(RESOURCE_STAGE_GADGET, s_modelFile);
-    m_model->fn_80162A68(m_modelType, 0);
+    m_model->CreateModel(m_modelType, 0);
     m_model->fn_80161FC8(m_modelType, m_charInfo);
     CreateTarget();
     if (m_target.get() != 0) {
@@ -93,7 +93,7 @@ void BAShield::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
             m_model->fn_80161880();
             m_model->fn_80162804();
             m_modelType = m_type;
-            m_model->fn_80162A68(m_modelType, 0);
+            m_model->CreateModel(m_modelType, 0);
             m_model->fn_80161FC8(m_modelType, m_charInfo);
             CreateTarget();
             if (m_target.get() != 0) {

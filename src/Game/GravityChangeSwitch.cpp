@@ -150,13 +150,13 @@ void GravityChangeSwitch::SetState(int state) {
 
     switch (state) {
     case 1:
-        m_model->fn_80162A68(0, 0);
+        m_model->CreateModel(0, 0);
         UpdateModelMatrix();
         m_model->fn_801612B8();
         m_target->SetFlags(1);
         break;
     case 2:
-        m_model->fn_80162A68(1, 0);
+        m_model->CreateModel(1, 0);
         UpdateModelMatrix();
         m_model->fn_801612E0();
         m_target->ClearFlags(1);

@@ -41,7 +41,7 @@ GravityChangeZone::GravityChangeZone(Task *parent, UnkGadgetOwner_800C9CD0 *owne
 
     m_switchModel = fn_8015F800(RESOURCE_STAGE_GADGET, "GRAVITYCHANGESWITCH.BIN");
     m_zoneModel = fn_8015F800(RESOURCE_STAGE_GADGET, "GRAVITYCHANGEZONE.BIN");
-    m_zoneModel->fn_80162A68(0, 0);
+    m_zoneModel->CreateModel(0, 0);
     m_zoneModel->fn_80161FC8(0, boost::weak_ptr<CharInfo>(m_charInfo));
 
     m_zoneModel->m_collisionCallback =
@@ -171,12 +171,12 @@ void GravityChangeZone::SetState(int state) {
 
     switch (state) {
     case 1:
-        m_switchModel->fn_80162A68(0, 0);
+        m_switchModel->CreateModel(0, 0);
         UpdateModelMatrix();
         m_zoneModel->fn_801612B8();
         break;
     case 2:
-        m_switchModel->fn_80162A68(1, 0);
+        m_switchModel->CreateModel(1, 0);
         UpdateModelMatrix();
         m_zoneModel->fn_801612E0();
         break;

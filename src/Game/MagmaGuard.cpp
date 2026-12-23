@@ -38,7 +38,7 @@ SetMagmaGuard::SetMagmaGuard(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gad
     m_charInfo = fn_8015CD90(0x7D, 4);
     CopyFromOwner(owner);
     m_model = fn_8015F800(RESOURCE_STAGE_GADGET, "MAGMAGUARD.BIN");
-    m_model->fn_80162A68(0, 0);
+    m_model->CreateModel(0, 0);
     m_model->fn_80160C28(0);
     m_model->fn_8015FF60();
     m_model->fn_80161BD8(0, boost::weak_ptr<CharInfo>(m_charInfo), 0);

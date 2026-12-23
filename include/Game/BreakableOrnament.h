@@ -22,7 +22,7 @@ namespace ArtWork {
 
 /* ArtWork::BreakableOrnament (class name from RTTI; the "ART GADGET" and "ART GADGET ZONE" gadgets,
  * with the model files ARTISTGADGET.BIN and ARTGADGETZONE.BIN): an ornament that asks its model to
- * show the entry that the crash information of its "model" parameter names (fn_801629D8, which
+ * show the entry that the crash information of its "model" parameter names (CreateModel, which
  * returns false when the model has no entry of that name; the result is ignored) and starts with
  * the health that the crash information gives. When the model file has no crash information for
  * that parameter, the constructor passes the gadget to fn_8015A7EC and fn_8015A794, sets Task flag
@@ -74,11 +74,11 @@ class BreakableOrnament : public Gadget {
      * the record's offset to fn_801D54F4 (name inferred). */
     void StartCrashEffect();
     /* Returns false, without a change, when there is no crash information or it names no entry for
-     * the broken ornament. Otherwise asks the model to switch to that entry (fn_801629D8); when the
+     * the broken ornament. Otherwise asks the model to switch to that entry (CreateModel); when the
      * model has a motion of that name, attempts to attach the character info through fn_80161AB8 at
      * the node the crash information names, passes the entry name to fn_801609F8 and enters state
      * 3; otherwise enters state 4, attempting the attachment through fn_80161F08 only when the
-     * crash information names a node. The results of fn_801629D8, fn_80161AB8, fn_801609F8 and
+     * crash information names a node. The results of CreateModel, fn_80161AB8, fn_801609F8 and
      * fn_80161F08 are ignored: a failed selection or attachment still enters state 3 or 4. Then,
      * when the model pointer is non-null, attempts to create a part target (fn_80166AF4, which
      * gives a null target when its allocation fails) and passes the target's weak pointer to

@@ -73,7 +73,7 @@ void HealingUnit::Initialize(UnkGadgetOwner_800C9CD0 *owner) {
         boost::bind(&HealingUnit::OnSetGrabPosition, this, _1));
 
     m_model = fn_8015F800(RESOURCE_COMMON_GADGET, "HEALINGUNIT.BIN");
-    m_model->fn_80162A68(0, 0);
+    m_model->CreateModel(0, 0);
     m_model->fn_80161FC8(0, boost::weak_ptr<CharInfo>(m_charInfo));
 }
 

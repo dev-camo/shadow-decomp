@@ -83,7 +83,7 @@ class SetBKTank : public PathObject {
     virtual void Update(float dt);
     /* Builds the character info (fn_8015CB88(0x91, 4, "SetBKTank")), adds it to the shared table
      * (fn_801DCD8C, result unused), sets its word at 0x30 to 1, builds the model and
-     * passes 0 to the model's fn_80162A68 (with 0), fn_80160C28, fn_8016082C and fn_80160B18; it
+     * passes 0 to the model's CreateModel (with 0), fn_80160C28, fn_8016082C and fn_80160B18; it
      * requests the attachment of the character info to the model's part 0 (fn_80161FC8) without
      * testing the result. When the model's collision object of part 0 (fn_80161614) still exists,
      * it calls its UnkSlot20 with 0x100000 and -1; when the model's attack object of part 0

@@ -73,11 +73,11 @@ ElecAccessPanel::ElecAccessPanel(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
     }
 
     m_model = new GadgetModelInfo(RESOURCE_STAGE_GADGET, "ACCESS.BIN");
-    m_model->fn_80162A68(0, 0);
+    m_model->CreateModel(0, 0);
     m_object = fn_802B4254(MISSION_HERO, 0);
     fn_802B4498(m_object.get(), 1200.0f);
     fn_802B4510(m_object.get(), 1);
-    m_model->fn_8016239C("mat"); /* applies the "mat" entry; the result is unused */
+    m_model->EnableMaterialSetting("mat"); /* applies the "mat" entry; the result is unused */
 
     ElecAccessPanelData *data = dynamic_cast<ElecAccessPanelData *>(m_owner->m_adapterState);
 

@@ -34,7 +34,7 @@ BreakObj::BreakObj(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(parent
     m_charInfo = fn_8015CD90(0x11, 4);
     m_model = new GadgetModelInfo(RESOURCE_COMMON_GADGET, "BREAKOBJ.BIN");
     m_loadedKind = m_kind;
-    m_model->fn_80162A68(m_loadedKind, 0);
+    m_model->CreateModel(m_loadedKind, 0);
 
     if (m_model->fn_80161FC8(m_loadedKind, m_charInfo)) {
         boost::weak_ptr<CharaColliAttack> attackWeak = m_model->fn_80161428(m_loadedKind);
@@ -88,7 +88,7 @@ void BreakObj::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
             m_loadedKind = m_kind;
             m_model->fn_80161880();
             m_model->fn_80162804();
-            m_model->fn_80162A68(m_loadedKind, 0);
+            m_model->CreateModel(m_loadedKind, 0);
 
             if (m_model->fn_80161FC8(m_loadedKind, m_charInfo)) {
                 boost::weak_ptr<CharaColliAttack> attackWeak = m_model->fn_80161428(m_loadedKind);

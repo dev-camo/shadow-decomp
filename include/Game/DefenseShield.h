@@ -32,7 +32,7 @@ CHECK_SIZEOF(DefenseShieldSetState, 0x8);
  * attack that leaves the health above that requests state 2 only when the shield is in state 1, no
  * request for state 3 is pending and the health is below 5 or within 0.0001 of it. UpdateBody
  * carries out the requests, state 3 first. The constructor makes the same tests to choose the first
- * state. States 1, 2 and 3 pass 0, 1 and 2 to the model's fn_80162A68 (behaviour inferred). Method
+ * state. States 1, 2 and 3 pass 0, 1 and 2 to the model's CreateModel (behaviour inferred). Method
  * and member names marked "(name inferred)" are not original. */
 class DefenseShield : public Gadget {
   public:

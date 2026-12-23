@@ -98,9 +98,9 @@ Vine::Vine(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(parent, owner)
     ReadOwner(owner);
 
     m_models[0] = fn_8015F800(RESOURCE_STAGE_GADGET, s_modelFile);
-    m_models[0]->fn_801629D8(s_vine, 0);
+    m_models[0]->CreateModel(s_vine, 0);
     m_models[1] = fn_8015F800(RESOURCE_STAGE_GADGET, s_modelFile);
-    m_models[1]->fn_801629D8(s_seed, 0);
+    m_models[1]->CreateModel(s_seed, 0);
     m_models[1]->fn_80162790();
     m_models[0]->fn_80160BA0(s_vine);
     m_models[0]->fn_8015FF60();
@@ -485,13 +485,13 @@ void Vine::UpdateDamage(float dt) {
 
 void Vine::SetupSequences() {
     m_motions[0] = m_models[0]->fn_801601A0(s_vine);
-    m_motionBases[0] = m_models[0]->fn_80160124(s_vine);
+    m_motionBases[0] = m_models[0]->GetMotionID(s_vine);
     m_sequences[0] = new MotionSequenceModule;
     m_sequences[0]->SetData(&s_vineSequences);
     m_sequences[0]->fn_800C9484(0);
 
     m_motions[1] = m_models[1]->fn_801601A0(s_seed);
-    m_motionBases[1] = m_models[1]->fn_80160124(s_seed);
+    m_motionBases[1] = m_models[1]->GetMotionID(s_seed);
     m_sequences[1] = new MotionSequenceModule;
     m_sequences[1]->SetData(&s_seedSequences);
     m_sequences[1]->fn_800C9484(0);

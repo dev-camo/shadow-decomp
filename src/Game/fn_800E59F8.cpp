@@ -31,7 +31,7 @@ ArtWork::Ornament::Ornament(Task *parent, UnkGadgetOwner_800C9CD0 *owner, const 
     }
 
     m_crashInfo = GadgetBuilder::fn_80208978(m_resource, m_params.model);
-    m_model->fn_801629D8(m_crashInfo->fn_802087D8(), 0);
+    m_model->CreateModel(m_crashInfo->fn_802087D8(), 0);
     const char *recordName = m_crashInfo->fn_802087D8();
     const char *secondaryName = m_crashInfo->fn_802087BC();
     if (m_model->fn_80160BA0(recordName)) {
@@ -128,7 +128,7 @@ void ArtWork::Ornament::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
             }
             m_crashInfo = GadgetBuilder::fn_80208978(m_resource, m_params.model);
             field_0x50 = m_params.model;
-            m_model->fn_801629D8(m_crashInfo->fn_802087D8(), 0);
+            m_model->CreateModel(m_crashInfo->fn_802087D8(), 0);
             const char *recordName = m_crashInfo->fn_802087D8();
             const char *secondaryName = m_crashInfo->fn_802087BC();
             if (m_model->fn_80160BA0(recordName)) {

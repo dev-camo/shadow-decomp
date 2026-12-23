@@ -88,7 +88,7 @@ void SetEggBalloon::Initialize() {
     m_charInfo = fn_8015CB88(0x3D, 4, "SetEggBalloon");
 
     m_model = fn_8015F800(RESOURCE_STAGE_GADGET, s_fileName);
-    m_model->fn_80162A68(0, 0);
+    m_model->CreateModel(0, 0);
     m_model->fn_80160C28(0);
     m_model->fn_8015FF60();
     m_model->fn_80160A84(0, 1);
@@ -345,7 +345,7 @@ void SetEggBalloon::SetStage(int stage) {
 
         m_model->fn_801604FC();
         m_model->fn_80162804();
-        m_model->fn_80162A68(1, 0);
+        m_model->CreateModel(1, 0);
         m_model->fn_80160C28(1);
         m_model->fn_8015FF60();
         m_model->fn_80160A84(1, 1);

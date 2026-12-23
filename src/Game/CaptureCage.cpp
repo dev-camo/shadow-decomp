@@ -75,7 +75,7 @@ CaptureCage::CaptureCage(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(
     m_charInfo = fn_8015CB88(0x16, 4, "CaptureCage");
     CopyFromOwner(owner);
     m_model = fn_8015F800(RESOURCE_COMMON_GADGET, s_modelFile);
-    m_model->fn_80162A68(0, 0);
+    m_model->CreateModel(0, 0);
 
     if (m_model->fn_80161FC8(0, boost::weak_ptr<CharInfo>(m_charInfo))) {
         boost::weak_ptr<CharaColliAttack> attackRef = m_model->fn_80161428(0);
@@ -109,7 +109,7 @@ void CaptureCage::UpdateBody(float dt) {
         m_model->fn_80161880();
         m_model->fn_80162804();
         StartCrashEffect();
-        m_model->fn_80162A68(1, 0);
+        m_model->CreateModel(1, 0);
         m_model->fn_80161FC8(1, boost::weak_ptr<CharInfo>(m_charInfo));
         UpdateModelMatrix();
         m_timer = 10.0f;

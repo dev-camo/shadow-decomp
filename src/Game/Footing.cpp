@@ -18,7 +18,7 @@ Footing::Footing(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(parent, 
     m_modelIndex = m_modelParam;
 
     m_model = new GadgetModelInfo(RESOURCE_STAGE_GADGET, "FOOTING.BIN");
-    m_model->fn_80162A68(m_modelIndex, 0);
+    m_model->CreateModel(m_modelIndex, 0);
     m_model->fn_80161FC8(m_modelIndex, boost::weak_ptr<CharInfo>(m_charInfo));
 
     ReadOwner(m_owner);
@@ -56,7 +56,7 @@ void Footing::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
 
             m_model->fn_80161880();
             m_model->fn_80162804();
-            m_model->fn_80162A68(m_modelIndex, 0);
+            m_model->CreateModel(m_modelIndex, 0);
             m_model->fn_80161FC8(m_modelIndex, boost::weak_ptr<CharInfo>(m_charInfo));
 
             m_modelParam = m_modelIndex;
