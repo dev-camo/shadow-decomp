@@ -84,11 +84,11 @@ static const UnkMessageChoice_802FAAB8 *fn_802FAAB8(int index) {
     return 0;
 }
 
-/* Passes an id of slot index's choice and 1 to fn_801FAC44, ignoring its result; nothing happens
- * for a stage without messages. With more than one id the index is fn_8040EA90(count), which is
- * count itself when the random float it scales rounds to 1.0f (the frsp at 0x8040EC74, USA). The
- * id is read without a bounds check, as in the original, so that index reads the word after the
- * array: for s_ids0 the 0x74F at the start of s_ids1. */
+/* Passes an id of slot index's choice and 1 to UnkManager_80109D64::EntryMessageRandom, ignoring
+ * its result; nothing happens for a stage without messages. With more than one id the index is
+ * fn_8040EA90(count), which is count itself when the random float it scales rounds to 1.0f (the
+ * frsp at 0x8040EC74, USA). The id is read without a bounds check, as in the original, so that
+ * index reads the word after the array: for s_ids0 the 0x74F at the start of s_ids1. */
 static void fn_802FAA58(int index) {
     const UnkMessageChoice_802FAAB8 *choice = fn_802FAAB8(index);
     if (choice != 0) {
@@ -96,7 +96,7 @@ static void fn_802FAA58(int index) {
         if (choice->count > 1) {
             i = fn_8040EA90(choice->count);
         }
-        fn_801FAC44(UnkManager_80109D64::Instance(), choice->ids[i], 1);
+        UnkManager_80109D64::Instance()->EntryMessageRandom(choice->ids[i], 1);
     }
 }
 

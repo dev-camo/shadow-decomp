@@ -107,7 +107,7 @@ void EggMeca511::Init() {
         m_varParam.field_0x14 = 14;
     }
 
-    fn_801FAF00(UnkManager_80109D64::Instance(), 211, 0, 0, 0);
+    UnkManager_80109D64::Instance()->EntryMessage(211, 0, 0, 0);
     m_varParam.m_params.field_0x110 = 22;
     m_varParam.m_params.field_0x114 = 20;
 }

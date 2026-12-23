@@ -12,12 +12,12 @@ class Npc;
 } // namespace Player
 
 /* Hint requests made by player code (names unknown; signatures, parameter names and the reference
- * spellings inferred). Each one makes at most one request: it passes a message id and a branch to
- * a file-local function that calls fn_801FAF00 with them and 1 only when the id is not negative.
- * Most ids come from a table with one row for each value of the word at 0xAC of lbl_8057D6A0. The
- * npc is what boost::dynamic_pointer_cast to Player::Npc::Npc gives for the locked player, and the
- * branch is fn_801FAAC4 of its fn_80073A08 unless stated otherwise. None of them checks the result
- * of the cast. */
+ * spellings inferred). Each one makes at most one request: it passes a message id and a branch to a
+ * file-local function that calls UnkManager_80109D64::EntryMessage with them and 1 only when the id
+ * is not negative. Most ids come from a table with one row for each value of the word at 0xAC of
+ * lbl_8057D6A0. The npc is what boost::dynamic_pointer_cast to Player::Npc::Npc gives for the
+ * locked player, and the branch is fn_801FAAC4 of its fn_80073A08 unless stated otherwise. None of
+ * them checks the result of the cast. */
 extern "C" {
 /* Only when (count - 1) % 3 is 0: requests the first id of the npc's character plus
  * ((count - 1) / 3) % 3, or nothing when that character has none (a negative id). For Maria the

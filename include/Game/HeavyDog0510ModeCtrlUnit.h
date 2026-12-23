@@ -174,7 +174,7 @@ class HeavyDog0510ModeCtrlUnit_ESCAPE : public HeavyDog0510CtrlUnit {
 
         if (m_heavyDog0510Param->field_0x1C0 >= m_heavyDog0510Param->field_0x1C4) {
             m_heavyDog0510Param->field_0x14 = 2;
-            fn_801FAF00(UnkManager_80109D64::Instance(), 0xF1, 0, 0, 0);
+            UnkManager_80109D64::Instance()->EntryMessage(0xF1, 0, 0, 0);
         }
 
         if (m_heavyDog0510Param->field_0x17C.y < -52.0f) {
@@ -259,7 +259,7 @@ class HeavyDog0510ModeCtrlUnit_START : public HeavyDog0510CtrlUnit {
         m_heavyDog0510Param->AddCtrlUnit(new BossCtrlUnit_PlayCameraMotion(
             m_heavyDog0510Param, 10, &lbl_805E07A0, &lbl_805E07B8, 0.0f, 0.0f));
         m_heavyDog0510Param->field_0x1A = 0;
-        fn_801FAF00(UnkManager_80109D64::Instance(), 0xEC, 0, 0, 0);
+        UnkManager_80109D64::Instance()->EntryMessage(0xEC, 0, 0, 0);
         fn_8035367C("CsdFiles/BChara_BFalcon", "bchara", "open");
     }
 
@@ -291,7 +291,7 @@ class HeavyDog0510ModeCtrlUnit_BELOW_HALF : public HeavyDog0510CtrlUnit {
         m_heavyDog0510Param->AddCtrlUnit(
             new BossCtrlUnit_PlayCameraMotion(m_heavyDog0510Param, 8, 0.0f, 0.0f));
         m_heavyDog0510Param->field_0x1A = 0;
-        fn_801FAF00(UnkManager_80109D64::Instance(), 0xEE, 0, 0, 0);
+        UnkManager_80109D64::Instance()->EntryMessage(0xEE, 0, 0, 0);
         fn_8034DF48(12, -2);
     }
 
@@ -326,7 +326,7 @@ class HeavyDog0510ModeCtrlUnit_DESTROY : public HeavyDog0510CtrlUnit {
         m_heavyDog0510Param->AddCtrlUnit(new BossCtrlUnit_PlayCameraMotion(
             m_heavyDog0510Param, 9, &lbl_805E07A0, &lbl_805E07B8, 0.0f, 0.0f));
         m_heavyDog0510Param->field_0x1A = 0;
-        fn_801FAF00(UnkManager_80109D64::Instance(), 0xEF, 0, 0, 0);
+        UnkManager_80109D64::Instance()->EntryMessage(0xEF, 0, 0, 0);
         m_heavyDog0510Param->AddCtrlUnit(new HeavyDogCtrlUnit_DestroyEffect(m_heavyDog0510Param));
         fn_8034DF48(7, -2);
     }
@@ -373,7 +373,7 @@ class HeavyDog0510ModeCtrlUnit_ATK_BARRIER : public HeavyDog0510CtrlUnit {
         m_heavyDog0510Param->field_0x114 = 0;
         m_heavyDog0510Param->field_0x115 = 1;
         field_0x10 = 0.0f;
-        fn_801FAF00(UnkManager_80109D64::Instance(), 0xF2, 0, 0, 0);
+        UnkManager_80109D64::Instance()->EntryMessage(0xF2, 0, 0, 0);
         m_heavyDog0510Param->field_0x1C0 = m_heavyDog0510Param->field_0x1C4 + 1.0f;
         field_0x14 = 0;
     }
@@ -402,7 +402,7 @@ class HeavyDog0510ModeCtrlUnit_ATK_BARRIER : public HeavyDog0510CtrlUnit {
             break;
         case 1:
             if (field_0x10 > m_heavyDog0510Param->m_params.field_0x64) {
-                fn_801FAF00(UnkManager_80109D64::Instance(), 0xF0, 0, 0, 0);
+                UnkManager_80109D64::Instance()->EntryMessage(0xF0, 0, 0, 0);
                 m_heavyDog0510Param->field_0x14 = 2;
             }
             break;

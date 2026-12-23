@@ -12,7 +12,7 @@ Message::Message(const UnkMessageRecord_802EEBF8 *record) : field_0x4(record) {}
 Message::~Message() {}
 
 void Message::fn_802EEAF0(int arg) {
-    fn_801FAF00(UnkManager_80109D64::Instance(), field_0x4->field_0x0, fn_801FAAC4(arg), 0, 0);
+    UnkManager_80109D64::Instance()->EntryMessage(field_0x4->field_0x0, fn_801FAAC4(arg), 0, 0);
 }
 
 MessageManage::MessageManage(int id, int index) : field_0xC(index) {

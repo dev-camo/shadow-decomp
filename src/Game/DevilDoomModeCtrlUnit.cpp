@@ -169,7 +169,7 @@ bool DevilDoomModeCtrlUnit_ATK_PSYCHO_PREPARE::Update(float arg) {
             m_devilDoomParam->AddCtrlUnit(
                 new DevilDoomCtrlUnit_PsychoObjectControl(m_devilDoomParam));
             m_devilDoomParam->field_0x634 = 0;
-            fn_801FAF00(UnkManager_80109D64::Instance(), 426, 0, 0, 0);
+            UnkManager_80109D64::Instance()->EntryMessage(426, 0, 0, 0);
             fn_8034DE74(8, -2, 3.0f);
         }
         if (stMtnControlWorkFlag(m_devilDoomParam->field_0x3C, 0, 3, 1) != 0) {
@@ -272,7 +272,7 @@ DevilDoomModeCtrlUnit_CHAOS_CONTROL::~DevilDoomModeCtrlUnit_CHAOS_CONTROL() {
     m_devilDoomParam->field_0x18 = 0;
     m_devilDoomParam->field_0x1B = 0;
     m_devilDoomParam->field_0x19A = 1;
-    fn_801FAF00(UnkManager_80109D64::Instance(), 430, 0, 0, 0);
+    UnkManager_80109D64::Instance()->EntryMessage(430, 0, 0, 0);
 }
 
 bool DevilDoomModeCtrlUnit_CHAOS_CONTROL::Update(float arg) {

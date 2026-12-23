@@ -59,8 +59,9 @@ struct UnkMessageEntry_80049BC0 {
     /* The key fn_80049E1C searches for: 1000 times the first number plus 100 times the second
      * plus the third. */
     /* 0x04 */ s32 field_0x4;
-    /* MessageTask compares it between entries and stores the shown entry's value in the
-     * manager's field_0x28, which fn_801FAC44 and fn_801FAF00 compare it with (meaning unknown). */
+    /* MessageTask compares it between entries and stores the shown entry's value in the manager's
+     * field_0x28, which its EntryMessageRandom and EntryMessage compare it with (meaning
+     * unknown). */
     /* 0x08 */ s32 field_0x8;
     /* MessageTask ends the shown message once its elapsed time reaches this value divided by 60,
      * or 180 divided by 60 when it is 0. */

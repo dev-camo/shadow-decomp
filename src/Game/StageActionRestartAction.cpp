@@ -50,7 +50,7 @@ void RestartAction::fn_8017458C() {
     switch (m_state) {
     case 0:
         if (fn_80044E10() == UnkManager_80044254::STATE_COVERED) {
-            fn_801FABE4(UnkManager_80109D64::Instance());
+            UnkManager_80109D64::Instance()->fn_801FABE4();
             fn_800CB7E0(UnkOwnerManager_800C9B84::Instance());
             fn_80074CA8(UnkManager_8006F754::Instance());
             Sonicteam::System::Singleton<

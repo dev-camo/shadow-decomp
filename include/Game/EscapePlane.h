@@ -68,7 +68,8 @@ class SetEscapePlane : public PathObject {
      * - STATE_START enters STATE_STAGE0.
      * - STATE_STAGE0 to STATE_STAGE3 call SetStage with 0 to 3 once m_health is below 600, 400 or
      *   200, or is 0 or less, and enter the next state; the first three also pass 0x4F2, 0x4F3 or
-     *   0x4F4 and fn_801FAAC4's result to fn_801FAF00 unless that result is -1.
+     *   0x4F4 and fn_801FAAC4's result to UnkManager_80109D64::EntryMessage unless that result is
+     *   -1.
      * - STATE_DEFEATED sets m_timer to 4; once STATE_COUNTDOWN has counted it down to 0 or less,
      *   it sets FLAG_FINISHED and enters STATE_FINISHED.
      * Last, while FLAG_STAGE_SOUND is set, it passes sound 0x7834 to fn_801D53C4 at the character

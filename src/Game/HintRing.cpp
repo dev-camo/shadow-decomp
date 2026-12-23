@@ -116,7 +116,7 @@ void HintRing::SetHintRing::UpdateBody(float dt) {
         break;
 
     case 2:
-        if (fn_801FAAC8(UnkManager_80109D64::Instance(), m_messageId)) {
+        if (UnkManager_80109D64::Instance()->fn_801FAAC8(m_messageId)) {
             m_flags.Set(0);
             m_flags.Reset(5);
             m_state = 1;
@@ -226,23 +226,23 @@ void HintRing::SetHintRing::OnCollision(ColliDetectArgs &args) {
                 m_messageId = 0;
 
                 if (m_params.branchId >= 0) {
-                    m_messageId = fn_801FAF00(UnkManager_80109D64::Instance(), m_params.messageId,
-                                              m_params.branchId, 1, 0);
+                    m_messageId = UnkManager_80109D64::Instance()->EntryMessage(
+                        m_params.messageId, m_params.branchId, 1, 0);
                 } else {
                     switch (MissionManager::Instance()->m_selected) {
                     case MISSION_NORMAL:
-                        m_messageId = fn_801FAF00(UnkManager_80109D64::Instance(),
-                                                  m_params.messageId, 1, 1, 0);
+                        m_messageId = UnkManager_80109D64::Instance()->EntryMessage(
+                            m_params.messageId, 1, 1, 0);
                         break;
 
                     case MISSION_HERO:
-                        m_messageId = fn_801FAF00(UnkManager_80109D64::Instance(),
-                                                  m_params.messageId, 2, 1, 0);
+                        m_messageId = UnkManager_80109D64::Instance()->EntryMessage(
+                            m_params.messageId, 2, 1, 0);
                         break;
 
                     case MISSION_DARK:
-                        m_messageId = fn_801FAF00(UnkManager_80109D64::Instance(),
-                                                  m_params.messageId, 0, 1, 0);
+                        m_messageId = UnkManager_80109D64::Instance()->EntryMessage(
+                            m_params.messageId, 0, 1, 0);
                         break;
                     }
                 }

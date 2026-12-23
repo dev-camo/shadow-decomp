@@ -91,13 +91,20 @@ static const UnkHintRow_805095A8 s_rows[59] = {
 static const int s_npcMessages[20] = {-1,   1681, 1694, 1707, 1720, 1733, 1746, 1759, 1785, 1798,
                                       1772, 1824, 1811, -1,   -1,   0,    0,    0,    0,    0};
 
-/* Requests message messageId with branch as fn_801FAF00's third argument when messageId is not
- * negative (name and file-local linkage inferred). */
-static void fn_802F2D34(int messageId, int branch) {
+namespace Player {
+namespace Npc {
+
+/* Requests the given branch of message messageId when messageId is not negative. The North American
+ * Xbox release prints the function's name with the two numbers (0xAEBA0); the file-local linkage is
+ * inferred. */
+static void EntryMessage(int messageId, int branch) {
     if (messageId >= 0) {
-        fn_801FAF00(UnkManager_80109D64::Instance(), messageId, branch, 1, 0);
+        UnkManager_80109D64::Instance()->EntryMessage(messageId, branch, 1, 0);
     }
 }
+
+} // namespace Npc
+} // namespace Player
 
 extern "C" void fn_802F2C1C(const boost::weak_ptr<Player::PlayerBase> &player) {
     if (!player.expired()) {
@@ -112,7 +119,7 @@ extern "C" void fn_802F2C1C(const boost::weak_ptr<Player::PlayerBase> &player) {
 
         int messageId = row->field_0x0[index];
         int branch = fn_801FAAC4(npc->fn_80073A08());
-        fn_802F2D34(messageId, branch);
+        Player::Npc::EntryMessage(messageId, branch);
     }
 }
 
@@ -125,7 +132,7 @@ extern "C" void fn_802F2B40(const boost::weak_ptr<Player::PlayerBase> &player) {
                 boost::dynamic_pointer_cast<Player::Npc::Npc>(base);
             int messageId = row->field_0x1C;
             int branch = fn_801FAAC4(npc->fn_80073A08());
-            fn_802F2D34(messageId, branch);
+            Player::Npc::EntryMessage(messageId, branch);
         }
     }
 }
@@ -141,7 +148,7 @@ extern "C" void fn_802F2A9C(float chance) {
         messageId = row->field_0xC[index];
     }
 
-    fn_802F2D34(messageId, branch);
+    Player::Npc::EntryMessage(messageId, branch);
 }
 
 extern "C" void fn_802F299C(const boost::weak_ptr<Player::PlayerBase> &player, float chance) {
@@ -159,7 +166,7 @@ extern "C" void fn_802F299C(const boost::weak_ptr<Player::PlayerBase> &player, f
             messageId = row->field_0xC[index];
         }
 
-        fn_802F2D34(messageId, branch);
+        Player::Npc::EntryMessage(messageId, branch);
     }
 }
 
@@ -193,7 +200,8 @@ extern "C" void fn_802F28A8(const boost::shared_ptr<Player::Npc::Npc> &npc, int 
         }
 
         if (s_npcMessages[character] >= 0) {
-            fn_802F2D34(index + s_npcMessages[character], fn_801FAAC4(npc->fn_80073A08()));
+            Player::Npc::EntryMessage(index + s_npcMessages[character],
+                                      fn_801FAAC4(npc->fn_80073A08()));
         }
     }
 }
