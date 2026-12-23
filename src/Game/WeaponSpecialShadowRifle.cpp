@@ -6,7 +6,7 @@
 #include "Game/MetersToUnits.h"
 #include "Game/UnkParams_80051D10.h"
 #include "Game/UnkSoundManager_80053164.h"
-#include "Game/UnkWeaponModel_800631FC.h"
+#include "Game/WeaponModel.h"
 #include "Game/WeaponGunBase.h"
 #include "Game/WeaponItem.h"
 #include "Game/fn_8005E418.h"
@@ -51,8 +51,7 @@ CHECK_SIZEOF(ShadowRifle, 0x3C);
 
 const char *ShadowRifle::s_name = "ShadowRifle";
 
-/* The model descriptions of the weapon and of its item (placeholder names, see
- * UnkWeaponModel_800631FC.h). */
+/* The model descriptions of the weapon and of its item (placeholder names, see WeaponModel.h). */
 const UnkWeaponModelSubPart_80063828 s_partNumbers[1] = {{0x76, 0, 0}};
 
 const UnkWeaponModelPart_8006465C s_weaponParts[4] = {
@@ -80,7 +79,7 @@ const UnkWeaponModelDesc_8006465C s_itemModel = {s_itemParts, 4, s_itemNumbers, 
 /* inline: the original has no out-of-line constructor; Create expands it. */
 inline ShadowRifle::ShadowRifle(const boost::weak_ptr<CharInfo> &owner)
     : Weapon::WeaponGunBase(owner, kShadowRifleType) {
-    field_0x1C = new UnkWeaponModel_800631FC(owner, &s_weaponModel);
+    field_0x1C = new WeaponModel(owner, &s_weaponModel);
 }
 
 ShadowRifle::~ShadowRifle() {

@@ -16,7 +16,7 @@
 #include "Game/MetersToUnits.h"
 #include "Game/UnkParams_80051D10.h"
 #include "Game/UnkSoundManager_80053164.h"
-#include "Game/UnkWeaponModel_800631FC.h"
+#include "Game/WeaponModel.h"
 #include "Game/WeaponItem.h"
 #include "Game/WeaponLockonBase.h"
 #include "Game/fn_8006_resource_list.h"
@@ -104,7 +104,7 @@ class WormShooterBase : public Weapon::WeaponLockonBase {
     static int s_ammoBig;
 
     /* One worm model per lock-on target (fn_8005F9EC() of them). */
-    /* 0x3C */ boost::scoped_array<UnkWeaponModel_800631FC *> m_worms;
+    /* 0x3C */ boost::scoped_array<WeaponModel *> m_worms;
     /* The number of worms fired from the current lock-on (frameIndex + 1 of the last shot). */
     /* 0x40 */ int field_0x40;
 };
@@ -204,10 +204,10 @@ WormShooterBase::WormShooterBase(const boost::weak_ptr<CharInfo> &owner, int wea
                                  int lockonCount, const UnkWeaponModelDesc_8006465C *weaponModel,
                                  const UnkWeaponModelDesc_8006465C *wormModel)
     : Weapon::WeaponLockonBase(owner, lockonCount, weaponType) {
-    field_0x1C = new UnkWeaponModel_800631FC(owner, weaponModel);
-    m_worms.reset(new UnkWeaponModel_800631FC *[lockonCount]);
+    field_0x1C = new WeaponModel(owner, weaponModel);
+    m_worms.reset(new WeaponModel *[lockonCount]);
     for (int i = 0; i < lockonCount; i++) {
-        UnkWeaponModel_800631FC *worm = new UnkWeaponModel_800631FC(owner, wormModel);
+        WeaponModel *worm = new WeaponModel(owner, wormModel);
         fn_80063154(worm);
         m_worms[i] = worm;
     }

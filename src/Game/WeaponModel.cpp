@@ -1,4 +1,4 @@
-#include "Game/UnkWeaponModel_800631FC.h"
+#include "Game/WeaponModel.h"
 
 #include "Game/CharInfo.h"
 #include "Game/SetClumpWorld.h"
@@ -28,11 +28,11 @@ Unk801A35ACParameters s_defaultMaterialParams;
 
 } // namespace
 
-/* Owned implementation of UnkWeaponModel_800631FC (placeholder name; USA 0x80063508-0x800646E4).
- * Holds the cloned part clumps, optional per-part motion controls and bindings, and tracked
- * child frame matrices. Callers must pass non-null pointers (model, desc, args, matrix, position,
- * rotation), in-range partIndex/motionIndex values, and when m_owner is unexpired a CharInfo
- * with non-null field_0x60 (none of these are checked by the original). */
+/* The implementation that a WeaponModel owns (the class name is a placeholder; USA (GUPE8P)
+ * 0x80063508-0x800646E4). Holds the cloned part clumps, optional per-part motion controls and
+ * bindings, and tracked child frame matrices. Callers must pass non-null pointers (model, desc,
+ * args, matrix, position, rotation), in-range partIndex/motionIndex values, and when m_owner is
+ * unexpired a CharInfo with non-null field_0x60 (none of these are checked by the original). */
 class UnkModel_8006465C {
   public:
     struct MotionEntry {
@@ -79,8 +79,9 @@ class UnkModel_8006465C {
 
     /* Refreshes each tracked frame's cached matrix from its RwFrame (USA 0x80063628; inferred). */
     void UpdateFrames();
-    /* Allocates and binds the tracked frame table from desc (USA 0x800636AC; inferred). */
-    void SetupFrames(const UnkWeaponModelDesc_8006465C *desc);
+    /* Allocates and binds the tracked frame table from desc (USA 0x800636AC). Its counterpart in
+     * the North American Xbox release (0x26A540) names itself in a message. */
+    void initialize_frame(const UnkWeaponModelDesc_8006465C *desc);
     /* Loads a part's motion table and optional play work (USA 0x80063828; inferred). */
     void SetupPartMotion(int resourceKey, Part *part, const UnkWeaponModelPart_8006465C *partDesc);
     /* Applies s_defaultMaterialParams to every part clump (USA 0x80063A18; inferred). */
@@ -153,7 +154,7 @@ UnkModel_8006465C::UnkModel_8006465C(int resourceKey, const boost::weak_ptr<Char
     m_motionIndex = 0;
     m_rootFrame = RwFrameCreate();
     SetupParts(resourceKey, desc);
-    SetupFrames(desc);
+    initialize_frame(desc);
 }
 
 UnkModel_8006465C::~UnkModel_8006465C() {
@@ -400,7 +401,7 @@ void UnkModel_8006465C::SetupPartMotion(int resourceKey, Part *part,
     }
 }
 
-void UnkModel_8006465C::SetupFrames(const UnkWeaponModelDesc_8006465C *desc) {
+void UnkModel_8006465C::initialize_frame(const UnkWeaponModelDesc_8006465C *desc) {
     m_frameCount = desc->field_0xC;
     m_frames.reset(new Frame[m_frameCount]);
     for (int i = 0; i < m_frameCount; ++i) {
@@ -431,71 +432,68 @@ void UnkModel_8006465C::UpdateMotionNodeCallback(_stMtnCallbackParam *args) {
     fn_800163F4(args->matrix, &matrix);
 }
 
-UnkWeaponModel_800631FC::UnkWeaponModel_800631FC(int resourceKey,
-                                                 const UnkWeaponModelDesc_8006465C *desc)
+WeaponModel::WeaponModel(int resourceKey, const UnkWeaponModelDesc_8006465C *desc)
     : field_0x0(new UnkModel_8006465C(resourceKey, boost::weak_ptr<CharInfo>(), desc)) {}
 
-UnkWeaponModel_800631FC::UnkWeaponModel_800631FC(const boost::weak_ptr<CharInfo> &owner,
-                                                 const UnkWeaponModelDesc_8006465C *desc)
+WeaponModel::WeaponModel(const boost::weak_ptr<CharInfo> &owner,
+                         const UnkWeaponModelDesc_8006465C *desc)
     : field_0x0(new UnkModel_8006465C(RESOURCE_WEAPON, owner, desc)) {}
 
-UnkWeaponModel_800631FC::UnkWeaponModel_800631FC(const boost::weak_ptr<CharInfo> &owner,
-                                                 int resourceKey,
-                                                 const UnkWeaponModelDesc_8006465C *desc)
+WeaponModel::WeaponModel(const boost::weak_ptr<CharInfo> &owner, int resourceKey,
+                         const UnkWeaponModelDesc_8006465C *desc)
     : field_0x0(new UnkModel_8006465C(resourceKey, owner, desc)) {}
 
-UnkWeaponModel_800631FC::~UnkWeaponModel_800631FC() {}
+WeaponModel::~WeaponModel() {}
 
-extern "C" void fn_800632E8(UnkWeaponModel_800631FC *model, const Vector3 *position,
+extern "C" void fn_800632E8(WeaponModel *model, const Vector3 *position,
                             const UnkRotation3 *rotation) {
     model->field_0x0->SetTransform(position, rotation);
 }
 
-extern "C" void fn_800632C4(UnkWeaponModel_800631FC *model, const Matrix34 *matrix) {
+extern "C" void fn_800632C4(WeaponModel *model, const Matrix34 *matrix) {
     model->field_0x0->SetMatrix(matrix);
 }
 
-extern "C" void fn_800632A0(UnkWeaponModel_800631FC *model, float dt) {
+extern "C" void fn_800632A0(WeaponModel *model, float dt) {
     model->field_0x0->Update(dt);
 }
 
-extern "C" void fn_8006327C(UnkWeaponModel_800631FC *model) {
+extern "C" void fn_8006327C(WeaponModel *model) {
     model->field_0x0->StopMotion();
 }
 
-extern "C" void fn_80063258(UnkWeaponModel_800631FC *model, int arg1) {
+extern "C" void fn_80063258(WeaponModel *model, int arg1) {
     model->field_0x0->RequestMotion(arg1);
 }
 
-extern "C" Matrix34 *fn_80063234(UnkWeaponModel_800631FC *model, int index) {
+extern "C" Matrix34 *fn_80063234(WeaponModel *model, int index) {
     return model->field_0x0->GetFrameMatrix(index);
 }
 
-extern "C" void fn_800631FC(UnkWeaponModel_800631FC *model, int partIndex, const Vector3 *scale) {
+extern "C" void fn_800631FC(WeaponModel *model, int partIndex, const Vector3 *scale) {
     model->field_0x0->m_parts[partIndex].m_scale = *scale;
 }
 
-extern "C" void fn_800631D0(UnkWeaponModel_800631FC *model) {
+extern "C" void fn_800631D0(WeaponModel *model) {
     model->field_0x0->StartBlink();
 }
 
-extern "C" void fn_800631AC(UnkWeaponModel_800631FC *model) {
+extern "C" void fn_800631AC(WeaponModel *model) {
     model->field_0x0->StopBlink();
 }
 
-extern "C" bool fn_80063178(UnkWeaponModel_800631FC *model) {
+extern "C" bool fn_80063178(WeaponModel *model) {
     return model->field_0x0->IsBlinking();
 }
 
-extern "C" void fn_80063154(UnkWeaponModel_800631FC *model) {
+extern "C" void fn_80063154(WeaponModel *model) {
     model->field_0x0->Hide();
 }
 
-extern "C" void fn_80063130(UnkWeaponModel_800631FC *model) {
+extern "C" void fn_80063130(WeaponModel *model) {
     model->field_0x0->Show();
 }
 
-extern "C" void fn_8006310C(UnkWeaponModel_800631FC *model,
-                            const Unk801A35ACParameters *parameters) {
+extern "C" void fn_8006310C(WeaponModel *model, const Unk801A35ACParameters *parameters) {
     model->field_0x0->SetMaterialParams(parameters);
 }

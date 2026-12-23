@@ -3984,7 +3984,7 @@ Game/WeaponLockonMark.cpp:
 	.sbss       start:0x805EE8C0 end:0x805EE8D0
 	.sdata2     start:0x805F2628 end:0x805F2668
 
-Game/UnkWeaponModel_800631FC.cpp:
+Game/WeaponModel.cpp:
 	.text       start:0x800631F8 end:0x800647FC
 	.ctors      start:0x804AA2AC end:0x804AA2B0
 	.bss        start:0x80576528 end:0x80576558
@@ -4358,7 +4358,7 @@ Game/SuperComputer.cpp:
 	.sbss       start:0x805F0498 end:0x805F04B0
 	.sdata2     start:0x805F7718 end:0x805F7748
 
-Game/UnkModel_8022F058.cpp:
+Game/VehicleModel.cpp:
 	.text       start:0x8022EFB4 end:0x802308CC
 	.rodata     start:0x804F2AF0 end:0x804F2B20
 	.sdata2     start:0x805F7748 end:0x805F7758

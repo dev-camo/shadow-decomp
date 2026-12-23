@@ -10,7 +10,7 @@ namespace Diablon {
 namespace Parts {
 
 /* The shoulder's model: motion 0 is entry 0x10 and motion 1 entry 0x11 of the model's motions,
- * and node 0 is frame 0x100E. */
+ * and frame 0 has the id 0x100E. */
 static const UnkDiablonModelMotion_80501A2C s_motions[2] = {
     {0x10, 0},
     {0x11, 0},
@@ -22,12 +22,12 @@ static const UnkDiablonModelDesc_80501B38 s_modelDesc = {
 
 /* diablon and its m_effect must be live. The effect request goes through Effect::fn_802DC998,
  * which uses the float after the one that the diablon's field_0x60 points to as the time-scale
- * source, so that float must exist; the effect keeps the matrix of node 0 and that time-scale
+ * source, so that float must exist; the effect keeps the matrix of frame 0 and that time-scale
  * storage as its sources, so both must stay valid while the effect uses them. */
 Shoulder::Shoulder(PartsBase *parent, const boost::shared_ptr<Diablon> &diablon, Matrix34 *matrix)
     : ModelBase(parent, "Shoulder", diablon, &s_modelDesc, matrix) {
-    Matrix34 *nodeMatrix = fn_802DA7B8(0);
-    m_effect = diablon->m_effect->fn_802DC998(nodeMatrix, 5);
+    Matrix34 *frameMatrix = GetFrameMatrix(0);
+    m_effect = diablon->m_effect->fn_802DC998(frameMatrix, 5);
     m_state = STATE_BARRIER_OFF_START;
 }
 
@@ -73,16 +73,16 @@ void Shoulder::Update(float dt) {
     ModelBase::Update(dt);
 }
 
-/* Plays motion 1 unless it is the current one, starts effects 7 and 0xE at node 0 and plays sound
+/* Plays motion 1 unless it is the current one, starts effects 7 and 0xE at frame 0 and plays sound
  * 0x7E3E at the diablon's position. m_diablon and its m_effect must be live, with the same
  * time-scale and matrix requirements as the constructor's request. */
 void Shoulder::EnterBarrierOn() {
     if (fn_802DA800() != 1) {
         fn_802DA880(1, 0.0f);
     }
-    Matrix34 *nodeMatrix = fn_802DA7B8(0);
-    m_barrierEffect1 = m_diablon->m_effect->fn_802DC998(nodeMatrix, 7);
-    m_barrierEffect2 = m_diablon->m_effect->fn_802DC998(nodeMatrix, 0xE);
+    Matrix34 *frameMatrix = GetFrameMatrix(0);
+    m_barrierEffect1 = m_diablon->m_effect->fn_802DC998(frameMatrix, 7);
+    m_barrierEffect2 = m_diablon->m_effect->fn_802DC998(frameMatrix, 0xE);
     fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7E3E, &m_diablon->m_position, 0,
                 1);
 }

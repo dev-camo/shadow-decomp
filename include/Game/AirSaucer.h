@@ -8,7 +8,7 @@
 #include "Game/UnkBitFlags_80014E04.h"
 #include "Game/UnkObject_8033377C.h"
 #include "Game/UnkSoundHandle_801D3DC8.h"
-#include "Game/UnkWeaponModel_800631FC.h"
+#include "Game/WeaponModel.h"
 #include "Game/VehicleAttack.h"
 #include "Game/fn_800979E8.h"
 #include "Game/fn_8040_vector_types.h"
@@ -165,7 +165,7 @@ class AirSaucer : public TVehicleBase {
     /* 0x0A0 */ UnkObject_803345C4 field_0xA0;
     /* The ground probe (fn_800935B4) that Update makes each frame. */
     /* 0x0A4 */ UnkPlayerRecord_800A2FC8 field_0xA4;
-    /* 0x0CC */ UnkWeaponModel_800631FC *m_model;
+    /* 0x0CC */ WeaponModel *m_model;
     /* 0x0D0 */ UnkVehicleAttack_801B4EBC field_0xD0;
     /* 0x0D4 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> m_attack;
     /* 0x0DC */ Vector3 field_0xDC;

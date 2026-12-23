@@ -452,7 +452,7 @@ CHECK_SIZEOF(SetMotionCommand, 0x1C);
  * destructor, the overrides (0x8009A65C and 0x8009A5E4) and the vtable are elsewhere. The
  * constructor (defined in the class; its copy is at 0x801BC8A0 in USA (GUPE8P), after the
  * function at 0x801BC484 that constructs it six times) passes 0x12A and arg2 to the base
- * constructor and copies the motion entry to 0x14 and the float to 0x20. UnkModel_8022F058 sends
+ * constructor and copies the motion entry to 0x14 and the float to 0x20. VehicleModel sends
  * it with 4 to its owner's character when its motion changes, with the motion's command entry
  * and its blend value. The entry is taken by reference (inferred): the model passes the address
  * of its local copy (USA 0x8022FAD0). */

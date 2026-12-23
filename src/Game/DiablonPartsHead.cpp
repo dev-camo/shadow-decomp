@@ -14,7 +14,7 @@ static const UnkDiablonModelDesc_80501B38 s_modelDesc = {3, -1, 0, 0, 0, 0};
 
 /* diablon and its m_effect must be live. Both effect requests go through Effect::fn_802DC998,
  * which uses the float after the one that the diablon's field_0x60 points to as the time-scale
- * source, so that float must exist; the effects keep the matrix the model follows (Body's node 0)
+ * source, so that float must exist; the effects keep the matrix the model follows (Body's frame 0)
  * and that time-scale storage as their sources, so both must stay valid while the effects use
  * them. */
 Head::Head(PartsBase *parent, const boost::shared_ptr<Diablon> &diablon, Matrix34 *matrix,

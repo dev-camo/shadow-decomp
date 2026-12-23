@@ -37,7 +37,7 @@ class Charge : public PartsBase {
 
     void StopLevelEffect();
 
-    /* The matrix that the effects follow (Body's node 7). */
+    /* The matrix that the effects follow (Body's frame 7). */
     /* 0x24 */ Matrix34 *m_matrix;
     /* The time charged towards the next level, in seconds. */
     /* 0x28 */ float m_timer;

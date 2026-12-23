@@ -39,7 +39,7 @@ Charge::~Charge() {
  * 5 (fn_802D9664 keeps it there) because it indexes s_levelEffectIds. Both effect requests go
  * through Effect::fn_802DC998, which uses the float after the one that the diablon's field_0x60
  * points to as the time-scale source, so that float must exist. An effect it starts keeps
- * m_matrix (Body's node 7) and that time-scale storage as its sources, so both must stay valid
+ * m_matrix (Body's frame 7) and that time-scale storage as its sources, so both must stay valid
  * while the effect uses them; StopLevelEffect only marks the level effect as asked to stop and
  * does not detach those sources. */
 void Charge::Update(float dt) {

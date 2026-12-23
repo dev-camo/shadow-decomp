@@ -4,7 +4,7 @@
 #include "Game/WeaponCannonBase.h"
 #include "Game/UnkParams_80051D10.h"
 #include "Game/UnkResult_80051B58.h"
-#include "Game/UnkWeaponModel_800631FC.h"
+#include "Game/WeaponModel.h"
 
 namespace Weapon {
 
@@ -12,7 +12,7 @@ WeaponCannonBase::WeaponCannonBase(const boost::weak_ptr<CharInfo> &owner, int t
                                    const UnkWeaponModelDesc_8006465C *desc)
     : WeaponBase(owner, type, 2) {
     if (desc != 0) {
-        field_0x1C = new UnkWeaponModel_800631FC(owner, desc);
+        field_0x1C = new WeaponModel(owner, desc);
     } else {
         field_0x1C = 0;
     }

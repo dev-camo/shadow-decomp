@@ -17,7 +17,7 @@ namespace Vehicle {
  * boost::_bi::bind_t<void, boost::_mfi::mf1<void, Vehicle::WalkerModelImpl,
  * Vehicle::MotionEventArgs &>, ...> (USA 0x804EE4C0), whose bound object is the one that holds the
  * model at 0x14 and the flags at 0x18. Its layout is not recovered here: the members below only
- * show that it keeps an int at 0x0, a model (UnkModel_8022F058) at 0x14 and flags at 0x18
+ * show that it keeps an int at 0x0, a model (VehicleModel) at 0x14 and flags at 0x18
  * (UnkBitFlags_80014E04). */
 class WalkerModelImpl;
 
@@ -63,7 +63,7 @@ class WalkerModel {
      * 0x805F6AB8 when there is no model. const is inferred: the original loads m_impl before it
      * saves the link register, which the const form gives and the non-const forms tried do not. */
     float fn_8020E1BC() const;
-    /* 0x8020E1F4: the model's fn_8022EEE8(index), the matrix of a frame; the model is not
+    /* 0x8020E1F4: the model's GetFrameMatrix(index), the matrix of a frame; the model is not
      * checked for null here. */
     Matrix34 *fn_8020E1F4(int index);
     /* 0x8020E22C: passes position and rotation to the model's fn_8022EF78 when there is a

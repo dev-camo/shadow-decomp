@@ -1,5 +1,5 @@
-#ifndef GAME_UNKMODEL_8022F058_H
-#define GAME_UNKMODEL_8022F058_H
+#ifndef GAME_VEHICLEMODEL_H
+#define GAME_VEHICLEMODEL_H
 
 #include "Game/UnkModelCommand_804CD558.h"
 #include "Game/fn_8040_vector_types.h"
@@ -13,7 +13,7 @@ struct Unk801A35ACParameters;
 namespace Vehicle {
 class TVehicleBase;
 
-/* The argument of the callback that UnkModel_8022F058 calls for each event of its motions (type
+/* The argument of the callback that VehicleModel calls for each event of its motions (type
  * name from the RTTI of the walker model's callback binder, which binds a member of
  * Vehicle::WalkerModelImpl taking it by reference). The model builds it from the event's id and
  * payload pointer (USA (GUPE8P) 0x8022F91C-0x8022F930); member names are inferred. */
@@ -31,7 +31,7 @@ CHECK_SIZEOF(MotionEventCallback, 0xC);
 
 } // namespace Vehicle
 
-/* The descriptor records that UnkModel_8022F058's constructor reads (placeholder names, after the
+/* The descriptor records that VehicleModel's constructor reads (placeholder names, after the
  * first static instances, the Air Wing model's at USA (GUPE8P) 0x804CD558-0x804CD5E4; the field
  * roles are inferred from the constructor's code at 0x8023037C, 0x8022F54C, 0x8022F2DC and
  * 0x8022F154). */
@@ -81,11 +81,13 @@ struct UnkModelDesc_804CD5E4 {
 };
 CHECK_SIZEOF(UnkModelDesc_804CD5E4, 0x1C);
 
-/* A vehicle model (placeholder name; the original class is unknown): the clumps, motions and
- * frames that a descriptor lists, owned through a 0x6C-byte implementation object (defined in
- * UnkModel_8022F058.cpp, with the code). Its methods forward to that object without checking it:
- * nothing handles a failed allocation, so they rely on the constructor having succeeded. */
-class UnkModel_8022F058 {
+/* A vehicle model: the clumps, motions and frames that a descriptor lists, owned through a
+ * 0x6C-byte implementation object (defined in VehicleModel.cpp, with the code). The North American
+ * Xbox release names the class in a message of the function that looks up its frames (0x24A040) and
+ * GetFrameMatrix in one of the function at 0x249E80. The methods forward to the owned object
+ * without checking it: nothing handles a failed allocation, so they rely on the constructor having
+ * succeeded. */
+class VehicleModel {
   public:
     class Impl;
 
@@ -94,9 +96,8 @@ class UnkModel_8022F058 {
      * exist, the world index of each cloned clump must name an existing world, and the first
      * group's clump must exist whenever a group or the frame list gives a frame id (those
      * lookups search it). A group with a motion set needs its clump and motion resources. */
-    UnkModel_8022F058(Vehicle::TVehicleBase *owner, int resourceKey,
-                      const UnkModelDesc_804CD5E4 *desc);
-    ~UnkModel_8022F058();
+    VehicleModel(Vehicle::TVehicleBase *owner, int resourceKey, const UnkModelDesc_804CD5E4 *desc);
+    ~VehicleModel();
 
     /* Keeps parameters (not a copy); every update copies them into the model's own parameters,
      * which its clumps use, so they must stay alive until a later call replaces them. Null stops
@@ -121,7 +122,7 @@ class UnkModel_8022F058 {
      * group directly, so desc needs one. */
     float fn_8022EEC4() const;
     /* The matrix of the frame at index in the descriptor's frame list; index is not checked. */
-    Matrix34 *fn_8022EEE8(int index);
+    Matrix34 *GetFrameMatrix(int index);
     /* The index of the current motion. */
     int fn_8022EF0C();
     /* Starts motion (see Impl::SetMotion): motion must be nonnegative and below the motion count
@@ -134,6 +135,6 @@ class UnkModel_8022F058 {
 
     /* 0x0 */ boost::scoped_ptr<Impl> m_impl;
 };
-CHECK_SIZEOF(UnkModel_8022F058, 0x4);
+CHECK_SIZEOF(VehicleModel, 0x4);
 
 #endif

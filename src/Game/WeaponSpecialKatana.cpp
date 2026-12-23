@@ -15,7 +15,7 @@
 #include "Game/Task.h"
 #include "Game/UnkParams_80051D10.h"
 #include "Game/UnkSoundManager_80053164.h"
-#include "Game/UnkWeaponModel_800631FC.h"
+#include "Game/WeaponModel.h"
 #include "Game/WeaponItem.h"
 #include "Game/WeaponStickBase.h"
 #include "Game/fn_8006_resource_list.h"
@@ -35,7 +35,7 @@ const int kKatana01Type = 0x39;
 const int kKatana02Type = 0x3A;
 
 /* The model descriptions of the weapon and of its item, shared by both weapon types (placeholder
- * names, see UnkWeaponModel_800631FC.h). */
+ * names, see WeaponModel.h). */
 const UnkWeaponModelPart_8006465C s_weaponParts[2] = {
     {-1, 0x2328, 0x4B, -1, 0, 0},
     {0x233C, -1, 0x4C, -1, 0, 0},
@@ -68,7 +68,7 @@ class Katana : public Weapon::WeaponStickBase {
     Katana(const boost::weak_ptr<CharInfo> &owner, int type, float arg2)
         : Weapon::WeaponStickBase(owner, type, arg2) {
         field_0x3C = false;
-        field_0x1C = new UnkWeaponModel_800631FC(owner, &s_weaponModel);
+        field_0x1C = new WeaponModel(owner, &s_weaponModel);
         m_trail = 0;
     }
     virtual ~Katana();

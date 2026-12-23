@@ -15,7 +15,7 @@
 #include "Game/Target.h"
 #include "Game/UnkSoundHandle_801D3DC8.h"
 #include "Game/UnkSoundManager_80053164.h"
-#include "Game/UnkWeaponModel_800631FC.h"
+#include "Game/WeaponModel.h"
 #include "Game/WeaponItem.h"
 #include "Game/WeaponVacuumBase.h"
 #include "Game/fn_8005E418.h"
@@ -135,7 +135,7 @@ const UnkWeaponModelDesc_8006465C s_itemModel = {s_itemParts, 2, s_itemNumbers, 
 VacuumEgg::VacuumEgg(const boost::weak_ptr<CharInfo> &owner, int weaponType,
                      const UnkWeaponModelDesc_8006465C *desc)
     : Weapon::WeaponVacuumBase(owner, weaponType) {
-    field_0x1C = new UnkWeaponModel_800631FC(m_owner, desc);
+    field_0x1C = new WeaponModel(m_owner, desc);
     m_scale = 1.0f;
     m_count = 0;
     m_cooldown = 0.0f;

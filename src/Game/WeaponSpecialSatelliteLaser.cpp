@@ -5,7 +5,7 @@
 #include "Game/MetersToUnits.h"
 #include "Game/UnkParams_80051D10.h"
 #include "Game/UnkSoundManager_80053164.h"
-#include "Game/UnkWeaponModel_800631FC.h"
+#include "Game/WeaponModel.h"
 #include "Game/WeaponItem.h"
 #include "Game/WeaponLockonBase.h"
 #include "Game/fn_8006_resource_list.h"
@@ -68,7 +68,7 @@ const char *SatelliteLaser::s_name02 = "SatelliteLaser02";
 inline SatelliteLaser::SatelliteLaser(const boost::weak_ptr<CharInfo> &owner, int lockonType,
                                       int weaponType)
     : Weapon::WeaponLockonBase(owner, lockonType, weaponType) {
-    field_0x1C = new UnkWeaponModel_800631FC(owner, &s_weaponModel);
+    field_0x1C = new WeaponModel(owner, &s_weaponModel);
     fn_8005F830(s_lockonColor);
 }
 

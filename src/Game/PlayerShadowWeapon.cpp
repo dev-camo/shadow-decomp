@@ -19,7 +19,7 @@
 #include "Game/UnkSoundManager_80053164.h"
 #include "Game/UnkManager_80079808.h"
 #include "Game/WeaponBase.h"
-#include "Game/UnkWeaponModel_800631FC.h"
+#include "Game/WeaponModel.h"
 #include "Game/WeaponItem.h"
 #include "Game/fn_80221BA8.h"
 #include "Game/fn_80169BB0.h"
@@ -315,7 +315,7 @@ void ShadowWeapon::SetWeapon(const boost::shared_ptr<Weapon::WeaponBase> &weapon
         if (m_weapon->fn_8005C0DC()) {
             m_owner->field_0x230->fn_800AA6C0(true);
         }
-        UnkWeaponModel_800631FC *model = m_weapon->field_0x1C;
+        WeaponModel *model = m_weapon->field_0x1C;
         if (model && m_owner->field_0x230) {
             fn_8006310C(model, m_owner->field_0x230->fn_800AA584());
         }

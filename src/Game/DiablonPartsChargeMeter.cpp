@@ -48,7 +48,7 @@ ChargeMeter::~ChargeMeter() {
  * (fn_802D9664 keeps it there) because it indexes m_effectIds. The request goes through
  * Effect::fn_802DC998, which uses the float after the one that the diablon's field_0x60 points to
  * as the time-scale source, so that float must exist. The effect keeps the matrix the model
- * follows (Body's node 1 or 2) and that time-scale storage as its sources, so both must stay valid
+ * follows (Body's frame 1 or 2) and that time-scale storage as its sources, so both must stay valid
  * while the effect uses them; a level change only marks the old effect as asked to stop and does
  * not detach them. */
 void ChargeMeter::Update(float dt) {

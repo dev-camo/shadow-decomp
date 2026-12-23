@@ -51,7 +51,7 @@ namespace Boss {
 namespace Diablon {
 namespace Parts {
 
-/* The colliders, in the order of nodes 13 to 20 of the model description below. */
+/* The colliders, in the order of frames 13 to 20 of the model description below. */
 static const Body::ColliderDesc s_colliders[8] = {
     {15.0f, 0, 1, -99}, {18.0f, 0, 0, -99}, {18.0f, 0, 0, -99}, {15.0f, 1, 0, -99},
     {14.0f, 1, 0, 1},   {17.0f, 1, 0, 1},   {14.0f, 1, 0, 0},   {17.0f, 1, 0, 0},
@@ -64,7 +64,7 @@ static const UnkDiablonModelMotion_80501A2C s_motions[23] = {
     {5, 0},  {8, 0},  {6, 0},  {12, 0}, {3, 0},  {4, 0},  {11, 0},
 };
 
-/* The frames of the model's nodes: 0 to 8 are the matrices of the head (0 and 6), the charge
+/* The ids of the model's frames: 0 to 8 give the matrices of the head (0 and 6), the charge
  * meters (1, 2), the shoulders (3, 4), the beam (5), the charge part and the barrier (7) and the
  * bomb (8); 9 to 12 those of m_effects; 13 to 20 those of the colliders. */
 static const s32 s_frameIds[21] = {
@@ -76,18 +76,18 @@ static const UnkDiablonModelDesc_80501B38 s_modelDesc = {
     2, 10, s_motions, 23, s_frameIds, 21,
 };
 
-/* Creates the other parts at the matrices of the model's nodes (indices into s_frameIds), then
+/* Creates the other parts at the matrices of the model's frames (indices into s_frameIds), then
  * the effects and the colliders. diablon must be live. */
 Body::Body(PartsBase *parent, const boost::shared_ptr<Diablon> &diablon, Matrix34 *rootMatrix)
     : ModelBase(parent, "Body", diablon, &s_modelDesc, rootMatrix) {
     field_0x1C = 1;
-    fn_802D82F0(this, diablon, fn_802DA7B8(0), fn_802DA7B8(6));
-    fn_802D80A0(this, diablon, fn_802DA7B8(1));
-    fn_802D8044(this, diablon, fn_802DA7B8(2));
-    fn_802D86B4(this, diablon, fn_802DA7B8(3));
-    fn_802D86B4(this, diablon, fn_802DA7B8(4));
-    fn_802D7B64(this, diablon, fn_802DA7B8(7));
-    fn_802E8938(this, diablon, fn_802DA7B8(7));
+    fn_802D82F0(this, diablon, GetFrameMatrix(0), GetFrameMatrix(6));
+    fn_802D80A0(this, diablon, GetFrameMatrix(1));
+    fn_802D8044(this, diablon, GetFrameMatrix(2));
+    fn_802D86B4(this, diablon, GetFrameMatrix(3));
+    fn_802D86B4(this, diablon, GetFrameMatrix(4));
+    fn_802D7B64(this, diablon, GetFrameMatrix(7));
+    fn_802E8938(this, diablon, GetFrameMatrix(7));
     StartEffects();
     CreateColliders();
 }
@@ -186,7 +186,7 @@ void Body::OnAction(const Action &action) {
         break;
     case 5:
         fn_802DA880(variant + 11, 10.0f);
-        fn_8031C5C4(this, m_diablon, fn_802DA7B8(5));
+        fn_8031C5C4(this, m_diablon, GetFrameMatrix(5));
         break;
     case 6:
         fn_802DA880(variant + 13, 0.0f);
@@ -196,7 +196,7 @@ void Body::OnAction(const Action &action) {
         break;
     case 8:
         fn_802DA880(variant + 15, 10.0f);
-        fn_8031DB34(this, m_diablon, fn_802DA7B8(8));
+        fn_8031DB34(this, m_diablon, GetFrameMatrix(8));
         break;
     case 9:
         fn_802DA880(variant + 17, 0.0f);
@@ -216,7 +216,7 @@ void Body::OnAction(const Action &action) {
         fn_80336888(m_diablon->m_controller, &m_diablon->field_0x98, 1.0f, 0.0f, 0.0f, 1.0f);
         break;
     case 12:
-        field_0x48 = fn_801D2C28(0, fn_802DA7B8(8), 0x228, m_diablon->GetField0x60() + 1);
+        field_0x48 = fn_801D2C28(0, GetFrameMatrix(8), 0x228, m_diablon->GetField0x60() + 1);
         fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7E42, &m_diablon->m_position,
                     0, 1);
         break;
@@ -278,7 +278,7 @@ void Body::HandleMotionEvents() {
 /* m_diablon and its m_effect must be live. */
 void Body::StartEffects() {
     for (int i = 0; i < 4; i++) {
-        Matrix34 *matrix = fn_802DA7B8(i + 9);
+        Matrix34 *matrix = GetFrameMatrix(i + 9);
         m_effects[i] = m_diablon->m_effect->fn_802DC998(matrix, 0x10);
     }
     m_sound = fn_801D3DC8(0x7E38, &m_diablon->m_position, this);
@@ -295,13 +295,13 @@ void Body::StopEffects() {
     m_sound.fn_801D455C();
 }
 
-/* Moves each existing collider to the matrix of its node. */
+/* Moves each existing collider to the matrix of its frame. */
 void Body::UpdateColliders() {
     /* The original fetches the world here without using it. */
     UnkWorld_80021B08 *world = WorldSingleton::Instance();
     for (int i = 0; i < 8; i++) {
         if (m_colliders[i].get() != 0) {
-            Matrix34 *matrix = fn_802DA7B8(i + 13);
+            Matrix34 *matrix = GetFrameMatrix(i + 13);
             Vector3 position = fn_8040FB08(matrix);
             m_colliders[i]->SetPosition(position);
         }

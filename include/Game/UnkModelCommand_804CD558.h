@@ -4,7 +4,7 @@
 #include <dolphin/types.h>
 #include "layout_check.h"
 
-/* Three values for one motion of UnkModel_8022F058 (0xC bytes; placeholder name, after the first
+/* Three values for one motion of VehicleModel (0xC bytes; placeholder name, after the first
  * static table, the Air Wing model's at USA (GUPE8P) 0x804CD558): when the motion changes, the
  * model passes the entry for the new motion to the owner's character in a
  * Player::SetExternalMotionCommand, adding the descriptor's resource offset to each value that is

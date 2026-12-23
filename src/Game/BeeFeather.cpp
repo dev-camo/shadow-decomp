@@ -6,7 +6,7 @@
 #include "Game/Npc.h"
 #include "Game/PlayerBase.h"
 #include "Game/PlayerMotion.h"
-#include "Game/UnkWeaponModel_800631FC.h"
+#include "Game/WeaponModel.h"
 #include "Game/fn_8040_vector_types.h"
 
 namespace Player {
@@ -14,7 +14,7 @@ namespace Npc {
 namespace Bee {
 
 /* The feather model's description: one part with one sub-part record (meanings of the words as
- * described in UnkWeaponModel_800631FC.h). */
+ * described in WeaponModel.h). */
 static const UnkWeaponModelSubPart_80063828 s_featherSubParts[1] = {
     {11, 14, 0},
 };
@@ -43,7 +43,7 @@ class UnkFeatherImpl_8032D4C0 {
 
     /* 0x0 */ boost::shared_ptr<Npc> m_owner;
     /* 0x8: null until LoadModel, and null when the model's allocation failed. */
-    /* 0x8 */ UnkWeaponModel_800631FC *m_model;
+    /* 0x8 */ WeaponModel *m_model;
     /* 0xC: the matrix of the owner's motion record 12. */
     /* 0xC */ Matrix34 *m_nodeMatrix;
 
@@ -72,7 +72,7 @@ void UnkFeatherImpl_8032D4C0::Update(float dt) {
 }
 
 void UnkFeatherImpl_8032D4C0::LoadModel() {
-    m_model = new UnkWeaponModel_800631FC(fn_80078C4C(m_owner.get()), &s_featherModel);
+    m_model = new WeaponModel(fn_80078C4C(m_owner.get()), &s_featherModel);
 }
 
 /* Places the model at the node matrix, carried through the owner's matrix from fn_80073844 while

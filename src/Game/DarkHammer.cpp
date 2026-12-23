@@ -13,7 +13,7 @@
 #include "Game/GadgetTypeInfo.h"
 #include "Game/MetersToUnits.h"
 #include "Game/Task.h"
-#include "Game/UnkWeaponModel_800631FC.h"
+#include "Game/WeaponModel.h"
 #include "Game/WeaponItem.h"
 #include "Game/WeaponStickBase.h"
 #include "Game/fn_8006_resource_list.h"
@@ -77,8 +77,7 @@ const char *DarkHammer::s_name = "DarkHammer";
 /* The weapon type of the dark hammer (passed to WeaponStickBase as its type). */
 static const int kDarkHammerType = 0x20;
 
-/* The model descriptions of the weapon and of its item (placeholder names, see
- * UnkWeaponModel_800631FC.h). */
+/* The model descriptions of the weapon and of its item (placeholder names, see WeaponModel.h). */
 static const UnkWeaponModelSubPart_80063828 s_partNumbers[1] = {{0x6D, 0, 0}};
 
 static const UnkWeaponModelPart_8006465C s_weaponParts[2] = {
@@ -102,7 +101,7 @@ static const UnkWeaponModelDesc_8006465C s_itemModel = {s_itemParts, 2, s_itemNu
 DarkHammer::DarkHammer(const boost::weak_ptr<CharInfo> &owner)
     : WeaponStickBase(owner, kDarkHammerType, 6.0f) {
     field_0x54 = false;
-    field_0x1C = new UnkWeaponModel_800631FC(owner, &s_weaponModel);
+    field_0x1C = new WeaponModel(owner, &s_weaponModel);
     m_trail = 0;
 }
 

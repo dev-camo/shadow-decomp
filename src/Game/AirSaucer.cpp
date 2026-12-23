@@ -47,7 +47,7 @@ static const float lbl_805EF7A8 = MetersToUnits(0.7f);
 static const float lbl_805EF7AC = MetersToUnits(0.8f);
 
 /* The weapon model description that fn_801AFF80 builds m_model from (layout in
- * Game/UnkWeaponModel_800631FC.h; placeholder names). Initialize adds the numbers 0x16, 3, 0x5C
+ * Game/WeaponModel.h; placeholder names). Initialize adds the numbers 0x16, 3, 0x5C
  * and 0x3E that it names to the resource list. */
 static const UnkWeaponModelSubPart_80063828 lbl_804CD08C[1] = {
     {0x5C, 0, 0},
@@ -727,7 +727,7 @@ void AirSaucer::fn_801AFF80() {
     if (m_model != 0) {
         ReleaseModel();
     }
-    m_model = new UnkWeaponModel_800631FC(RESOURCE_VEHICLE, &lbl_804CD0C8);
+    m_model = new WeaponModel(RESOURCE_VEHICLE, &lbl_804CD0C8);
     if (field_0x74 != 0) {
         fn_8034F250(field_0x74, fn_80063234(m_model, 0));
     }

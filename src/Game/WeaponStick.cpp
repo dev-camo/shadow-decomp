@@ -13,7 +13,7 @@
 #include "Game/MetersToUnits.h"
 #include "Game/Task.h"
 #include "Game/UnkResourceKey.h"
-#include "Game/UnkWeaponModel_800631FC.h"
+#include "Game/WeaponModel.h"
 #include "Game/WeaponItem.h"
 #include "Game/WeaponStickBase.h"
 #include "Game/fn_8006_resource_list.h"
@@ -31,7 +31,7 @@ class Stick : public WeaponStickBase {
   public:
     Stick(const boost::weak_ptr<CharInfo> &owner, int type, const UnkWeaponModelDesc_8006465C *desc)
         : WeaponStickBase(owner, type, 2.0f) {
-        field_0x1C = new UnkWeaponModel_800631FC(owner, desc);
+        field_0x1C = new WeaponModel(owner, desc);
         field_0x3C = false;
         m_trail = 0;
     }
@@ -39,7 +39,7 @@ class Stick : public WeaponStickBase {
     Stick(const boost::weak_ptr<CharInfo> &owner, int type, int resourceKey,
           const UnkWeaponModelDesc_8006465C *desc)
         : WeaponStickBase(owner, type, 2.0f) {
-        field_0x1C = new UnkWeaponModel_800631FC(owner, resourceKey, desc);
+        field_0x1C = new WeaponModel(owner, resourceKey, desc);
         field_0x3C = false;
         m_trail = 0;
     }

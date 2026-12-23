@@ -16,7 +16,7 @@ namespace Diablon {
 namespace Parts {
 
 /* Boss::Diablon::Parts::Head (class name from RTTI, with ModelBase as its only base): the boss's
- * head, which Body creates at its node 0 with its node 6 as the target matrix. The constructor
+ * head, which Body creates at its frame 0 with its frame 6 as the target matrix. The constructor
  * starts effect 0xC and effect 0x1E at the matrix its model follows and creates a Target (with
  * fn_801E7128 and 0x12C00) for the diablon. Update selects effect 0x30 while the charge level
  * (the diablon's field_0xD0) is 5 and effect 0x1E below that; when the selection differs from
@@ -44,7 +44,7 @@ class Head : public ModelBase {
      * Update caches it before the request, so when the request returns an empty handle or the
      * effect later expires, later updates with the same selection request nothing. */
     /* 0x38 */ s32 m_chargeEffectId;
-    /* The matrix whose translation Update gives m_target (Body's node 6). */
+    /* The matrix whose translation Update gives m_target (Body's frame 6). */
     /* 0x3C */ Matrix34 *m_targetMatrix;
     /* 0x40 */ boost::shared_ptr<Target> m_target;
 };

@@ -7,7 +7,7 @@
 #include "Game/MetersToUnits.h"
 #include "Game/UnkParams_80051D10.h"
 #include "Game/UnkSoundManager_80053164.h"
-#include "Game/UnkWeaponModel_800631FC.h"
+#include "Game/WeaponModel.h"
 #include "Game/WeaponItem.h"
 #include "Game/WeaponLockonBase.h"
 #include "Game/fn_8005E418.h"
@@ -87,7 +87,7 @@ static const UnkWeaponModelDesc_8006465C s_itemModel = {s_itemParts, 2, s_itemNu
 /* inline: the original has no out-of-line constructor; Create expands it. */
 inline AntiTankMissile::AntiTankMissile(const boost::weak_ptr<CharInfo> &owner)
     : WeaponLockonBase(owner, kAntiTankMissileLockonType, kAntiTankMissileType) {
-    field_0x1C = new UnkWeaponModel_800631FC(owner, &s_weaponModel);
+    field_0x1C = new WeaponModel(owner, &s_weaponModel);
 }
 
 void AntiTankMissile::Initialize() {

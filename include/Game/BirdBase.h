@@ -5,7 +5,7 @@
 #include "Game/UnkPathFollower_801B42E0.h"
 #include "Game/VehicleAttack.h"
 #include "Game/UnkBitFlags_80014E04.h"
-#include "Game/UnkModel_8022F058.h"
+#include "Game/VehicleModel.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/scoped_ptr.hpp"
 #include "boost/shared_ptr.hpp"
@@ -83,7 +83,7 @@ class BirdModelBase {
     BirdModelBase(BirdBase *owner, const UnkModelDesc_804CD5E4 *desc);
     virtual ~BirdModelBase();
 
-    /* Forwards parameters to Impl's inner model wrapper (UnkModel_8022F058::fn_8022EC24, which
+    /* Forwards parameters to Impl's inner model wrapper (VehicleModel::fn_8022EC24, which
      * keeps the pointer; requires m_impl, the wrapper, and its underlying 0x6C-byte state to be
      * non-null). */
     void fn_802C8F14(const Unk801A35ACParameters *parameters);

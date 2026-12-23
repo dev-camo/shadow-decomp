@@ -24,7 +24,7 @@ class WeaponCannonBase : public WeaponBase {
   public:
     /* Passes owner, type and 2 to WeaponBase's constructor and stores a new model built from owner
      * and desc at field_0x1C, or null when desc is null (0x8005E1EC; the const on desc and its
-     * pointer spelling are inferred as for UnkWeaponModel_800631FC's constructor). */
+     * pointer spelling are inferred as for WeaponModel's constructor). */
     WeaponCannonBase(const boost::weak_ptr<CharInfo> &owner, int type,
                      const UnkWeaponModelDesc_8006465C *desc);
     /* Deletes the model at field_0x1C (0x8005E17C). */
