@@ -45,7 +45,6 @@
 #include "Game/UnkSoundManager_80053164.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
-#include "Game/WrapAngle.h"
 #include "boost/bind.hpp"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"

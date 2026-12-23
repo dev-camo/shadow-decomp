@@ -25,7 +25,7 @@
 #include "Game/TVehicleCarMove.h"
 #include "Game/CharaColliBase.h"
 #include "Game/MetersToUnits.h"
-#include "Game/WrapAngle.h"
+#include "Game/fn_8012773C.h"
 #include "Game/CollisionEffect.h"
 #include "Game/PlayerCommands.h"
 #include "Game/SharedConstants.h"
@@ -1294,7 +1294,7 @@ void TVehicleCarMove::fn_801BB834(float dt) {
     body->field_0x8C.field_0x1C.z =
         fn_8004924C(body->field_0x8C.field_0x1C.z, body->m_rotation.z, 2.0f, 1.0f);
 
-    float turn = WrapAngle(body->m_rotation.y - previous->m_rotation.y);
+    float turn = AngleDifference(body->m_rotation.y, previous->m_rotation.y);
     float lean = param->field_0x98 * turn;
     if (previous->field_0x6C.field_0x0 > 0.0f) {
         float extra = body->field_0x6C.field_0x14.x * param->field_0x9C;

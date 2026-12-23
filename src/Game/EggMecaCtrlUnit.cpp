@@ -41,7 +41,7 @@
 #include "Game/UnkSoundManager_80053164.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
-#include "Game/WrapAngle.h"
+#include "Game/fn_8012773C.h"
 #include "boost/bind.hpp"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
@@ -1295,11 +1295,18 @@ void EggMecaCtrlUnit_RollUpper::fn_802A08A0(float *angle, float *velocity,
 /* Returns target when current is within step of it (the difference wrapped to [-pi, pi]), and
  * otherwise current + step wrapped to [-pi, pi]. The step is added whichever side target is on. */
 float EggMecaCtrlUnit_RollUpper::fn_802A0828(float target, float current, float step) {
-    float difference = WrapAngle(target - current);
+    float difference = AngleDifference(target, current);
     if (difference <= step && difference >= -step) {
         return target;
     }
-    return WrapAngle(current + step);
+
+    float result = current + step;
+    if (result < -lbl_805FAD38) {
+        result += 2.0f * lbl_805FAD38;
+    } else if (result > lbl_805FAD38) {
+        result -= 2.0f * lbl_805FAD38;
+    }
+    return result;
 }
 
 EggMecaCtrlUnit_ShockWave::EggMecaCtrlUnit_ShockWave(EggMecaVarParam *param, int effectIndex)
