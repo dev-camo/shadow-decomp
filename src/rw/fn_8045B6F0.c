@@ -1,5 +1,6 @@
-/* RenderWare material lists: initialising, emptying, growing and searching a list of materials,
- * and reading one from a stream. The original file name is unknown. */
+/* RenderWare material lists: initialising, emptying, growing and searching a list of materials, and
+ * reading one from a stream. A debug build of another GameCube game with this version of the
+ * library has these functions in bamatlst.c. */
 #include "rw/rpworld.h"
 
 /* how many slots a full list grows by */
@@ -7,17 +8,17 @@
 
 /* Empties a list, releasing its materials */
 RpMaterialList *fn_8045B6F0(RpMaterialList *matList) {
-    RpMaterial **materials = matList->materials;
+    RpMaterial **materialArray = matList->materials;
 
-    if (materials != NULL) {
-        RwInt32 count = matList->numMaterials;
-        RwInt32 i;
+    if (materialArray != NULL) {
+        RwInt32 materialCount = matList->numMaterials;
+        RwInt32 nI;
 
-        for (i = 0; i < count; i++) {
-            fn_8045B1F4(materials[i]);
-            materials[i] = NULL;
+        for (nI = 0; nI < materialCount; nI++) {
+            fn_8045B1F4(materialArray[nI]);
+            materialArray[nI] = NULL;
         }
-        RwFree(materials);
+        RwFree(materialArray);
         matList->materials = NULL;
     }
     matList->numMaterials = 0;
@@ -32,25 +33,40 @@ RpMaterialList *fn_8045B788(RpMaterialList *matList) {
     return matList;
 }
 
-RpMaterial *fn_8045B79C(const RpMaterialList *matList, RwInt32 index) {
-    return matList->materials[index];
+/* Allocates a list's slots. The compiler expanded this function in fn_8045B7AC, and with it in
+ * fn_8045B924. A debug build of another GameCube game with this version of the library has it as a
+ * function of its own, with this name and this parameter; it is not static there. This game has no
+ * copy of it. */
+static inline RpMaterial **_rpMaterialListAlloc(RwUInt32 count) {
+    RpMaterial **result;
+    RwUInt32 memSize;
+
+    memSize = count * sizeof(RpMaterial *);
+    result = RwMalloc(memSize, rwMEMHINTFLAG_RESIZABLE | rwMEMHINTDUR_EVENT | rwID_MATLIST);
+    return result;
 }
 
-/* Makes room for at least size materials (inferred) */
-static inline RpMaterialList *MaterialListSetSize(RpMaterialList *matList, RwInt32 size) {
+RpMaterial *fn_8045B79C(const RpMaterialList *matList, RwInt32 matIndex) {
+    return matList->materials[matIndex];
+}
+
+/* Makes room for at least size materials. The compiler expanded this function in fn_8045B924. A
+ * debug build of another GameCube game with this version of the library has it as a function of its
+ * own, with this name and these parameters; it is not static there. This game has no copy of it. */
+static inline RpMaterialList *_rpMaterialListSetSize(RpMaterialList *matList, RwInt32 size) {
     if (matList->space < size) {
-        RwUInt32 bytes = size * sizeof(RpMaterial *);
         RpMaterial **materials;
+        size_t memSize = size * sizeof(RpMaterial *);
 
         if (matList->materials != NULL) {
-            materials = RwRealloc(matList->materials, bytes,
+            materials = RwRealloc(matList->materials, memSize,
                                   rwMEMHINTFLAG_RESIZABLE | rwMEMHINTDUR_EVENT | rwID_MATLIST);
         } else {
             materials =
-                RwMalloc(bytes, rwMEMHINTFLAG_RESIZABLE | rwMEMHINTDUR_EVENT | rwID_MATLIST);
+                RwMalloc(memSize, rwMEMHINTFLAG_RESIZABLE | rwMEMHINTDUR_EVENT | rwID_MATLIST);
         }
         if (materials == NULL) {
-            RPWORLDERROR((E_RW_NOMEM, bytes));
+            RPWORLDERROR((E_RW_NOMEM, memSize));
             return NULL;
         }
         matList->materials = materials;
@@ -67,25 +83,18 @@ RwInt32 fn_8045B7AC(RpMaterialList *matList, RpMaterial *material) {
         matList->numMaterials++;
         return matList->numMaterials - 1;
     } else {
-        /* Matching workaround: the allocation calls below repeat the size expression instead of
-         * passing bytes (which only the error report uses). Passing bytes changes the register
-         * assignment and the placement of a register move in this function. Revisit when the
-         * original's allocation form is found. */
-        RwUInt32 bytes = (matList->space + rpMATERIALLISTGRANULARITY) * sizeof(RpMaterial *);
         RpMaterial **materials;
+        RwUInt32 count = matList->space + rpMATERIALLISTGRANULARITY;
+        size_t memSize = count * sizeof(RpMaterial *);
 
         if (matList->materials != NULL) {
-            materials =
-                RwRealloc(matList->materials,
-                          (matList->space + rpMATERIALLISTGRANULARITY) * sizeof(RpMaterial *),
-                          rwMEMHINTFLAG_RESIZABLE | rwMEMHINTDUR_EVENT | rwID_MATLIST);
+            materials = RwRealloc(matList->materials, memSize,
+                                  rwMEMHINTFLAG_RESIZABLE | rwMEMHINTDUR_EVENT | rwID_MATLIST);
         } else {
-            materials =
-                RwMalloc((matList->space + rpMATERIALLISTGRANULARITY) * sizeof(RpMaterial *),
-                         rwMEMHINTFLAG_RESIZABLE | rwMEMHINTDUR_EVENT | rwID_MATLIST);
+            materials = _rpMaterialListAlloc(count);
         }
         if (materials == NULL) {
-            RPWORLDERROR((E_RW_NOMEM, bytes));
+            RPWORLDERROR((E_RW_NOMEM, memSize));
             return -1;
         }
         matList->materials = materials;
@@ -99,14 +108,14 @@ RwInt32 fn_8045B7AC(RpMaterialList *matList, RpMaterial *material) {
 
 /* The index of a material in a list, or -1 */
 RwInt32 fn_8045B8EC(const RpMaterialList *matList, const RpMaterial *material) {
-    RwInt32 i = matList->numMaterials;
+    RwInt32 numMats = matList->numMaterials;
 
-    while (i-- > 0) {
-        if (matList->materials[i] == material) {
+    while (numMats-- > 0) {
+        if (matList->materials[numMats] == material) {
             break;
         }
     }
-    return i;
+    return numMats;
 }
 
 #ifndef SHADOW_MATCHING
@@ -128,97 +137,96 @@ static RwBool ReadMaterialWords(RwStream *stream, RwInt32 *words, RwUInt32 bytes
 
 /* Reads a list: each entry is a new material in the stream, or the index of an earlier one */
 RpMaterialList *fn_8045B924(RwStream *stream, RpMaterialList *matList) {
-    RwInt32 numMaterials;
-    RwUInt32 length;
+    RwInt32 i;
+    RwInt32 len;
+    RwInt32 *matindex;
+    RwUInt32 size;
     RwUInt32 version;
     RwBool status;
-    RwInt32 *indices;
-    RwInt32 i;
     RpMaterial *material;
 
-    if (!fn_8047CF50(stream, rwID_STRUCT, &length, &version)) {
+    if (!fn_8047CF50(stream, rwID_STRUCT, &size, &version)) {
         return NULL;
     }
     if (version >= rwLIBRARYBASEVERSION && version <= RW_STREAM_VERSION) {
 #ifdef SHADOW_MATCHING
-        status = fn_8047D868(stream, &numMaterials, sizeof(RwInt32)) != NULL;
+        status = fn_8047D868(stream, &len, sizeof(RwInt32)) != NULL;
 #else
-        status = ReadMaterialWords(stream, &numMaterials, sizeof(numMaterials));
+        status = ReadMaterialWords(stream, &len, sizeof(len));
 #endif
         if (!status) {
             return NULL;
         }
         fn_8045B788(matList);
-        if (numMaterials == 0) {
+        if (len == 0) {
             return matList;
         }
 #ifndef SHADOW_MATCHING
         //! @bug The original trusts the signed count. Both allocations take 32-bit byte counts.
-        if (numMaterials < 0 || (RwUInt32)numMaterials > 0xFFFFFFFFu / sizeof(RpMaterial *)) {
+        if (len < 0 || (RwUInt32)len > 0xFFFFFFFFu / sizeof(RpMaterial *)) {
             return NULL;
         }
 #endif
-        if (MaterialListSetSize(matList, numMaterials) == NULL) {
+        if (_rpMaterialListSetSize(matList, len) == NULL) {
             fn_8045B6F0(matList);
             return NULL;
         }
 
-        indices =
-            RwMalloc(numMaterials * sizeof(RwInt32), rwMEMHINTDUR_FUNCTION | rwID_MATERIALMODULE);
+        matindex = RwMalloc(len * sizeof(RwInt32), rwMEMHINTDUR_FUNCTION | rwID_MATERIALMODULE);
 #ifdef SHADOW_MATCHING
-        status = fn_8047D868(stream, indices, numMaterials * sizeof(RwInt32)) != NULL;
+        status = fn_8047D868(stream, matindex, len * sizeof(RwInt32)) != NULL;
 #else
         //! @bug The original passes a failed allocation to the stream reader.
-        if (indices == NULL) {
+        if (matindex == NULL) {
             fn_8045B6F0(matList);
             return NULL;
         }
-        status = ReadMaterialWords(stream, indices, numMaterials * sizeof(RwInt32));
+        status = ReadMaterialWords(stream, matindex, len * sizeof(RwInt32));
 #endif
         if (!status) {
-            RwFree(indices);
+            RwFree(matindex);
             fn_8045B6F0(matList);
             return NULL;
         }
 
-        for (i = 0; i < numMaterials; i++) {
-            if (indices[i] < 0) {
+        for (i = 0; i < len; i++) {
+            if (matindex[i] < 0) {
                 /* a new material */
                 if (!fn_8047CF50(stream, rwID_MATERIAL, NULL, &version)) {
-                    RwFree(indices);
+                    RwFree(matindex);
                     fn_8045B6F0(matList);
                     return NULL;
                 }
                 if (version >= rwLIBRARYBASEVERSION && version <= RW_STREAM_VERSION) {
                     material = fn_8045B348(stream);
                     if (material == NULL) {
-                        RwFree(indices);
+                        RwFree(matindex);
                         fn_8045B6F0(matList);
                         return NULL;
                     }
                 } else {
                     RPWORLDERROR((E_RW_BADVERSION));
-                    RwFree(indices);
+                    RwFree(matindex);
                     fn_8045B6F0(matList);
                     return NULL;
                 }
             } else {
 #ifndef SHADOW_MATCHING
                 //! @bug The original can read an unfilled slot or go past the allocated list.
-                if (indices[i] >= i) {
-                    RwFree(indices);
+                if (matindex[i] >= i) {
+                    RwFree(matindex);
                     fn_8045B6F0(matList);
                     return NULL;
                 }
 #endif
                 /* an earlier material */
-                material = fn_8045B79C(matList, indices[i]);
+                material = fn_8045B79C(matList, matindex[i]);
                 material->refCount++;
             }
             fn_8045B7AC(matList, material);
             fn_8045B1F4(material);
         }
-        RwFree(indices);
+        RwFree(matindex);
         return matList;
     }
     RPWORLDERROR((E_RW_BADVERSION));
