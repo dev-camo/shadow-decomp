@@ -139,7 +139,7 @@ extern "C" void fn_80178778(StageManager *manager) {
 int StageManager::UnkSlot1() {
     switch (field_0x08) {
     case 0:
-        if (fn_80178020()) {
+        if (stageInitialize()) {
             field_0x08 = 2;
             TPauseManager::Instance()->Enable();
             UnkManager_80074470::Instance()->fn_80175EEC(2, false);
@@ -158,7 +158,7 @@ int StageManager::UnkSlot1() {
         fn_80177D88();
         break;
     case 3:
-        fn_80177E04();
+        stageFinalize();
         return UnkManager_80074470::Instance()->field_0x10;
     }
     return 1;
@@ -167,7 +167,7 @@ int StageManager::UnkSlot1() {
 /* The second start step of UnkSlot1: creates the stage's tasks, sets up its systems, the stage
  * message data and the fog, then starts loading the stage data like fn_80177FC8 (behaviour from
  * its body). Returns whether loading started. */
-bool StageManager::fn_80178020() {
+bool StageManager::stageInitialize() {
     fn_80178C54(UnkManager_80079808::Instance(), true);
 
     Task *setParent = UnkTaskManager_8001C4F8::Instance()->GetLayer(6);
@@ -286,7 +286,7 @@ extern "C" void fn_80177FA4(UnkManager_80117578 *manager) {
 /* The ending step of UnkSlot1: runs the current stage record's end callback, shuts down the stage's
  * systems, releases the stage data and the stage archive and resets the action manager (behaviour
  * from its body). Always returns true. */
-bool StageManager::fn_80177E04() {
+bool StageManager::stageFinalize() {
     const UnkRecord_80176C3C *record =
         UnkObject_800B74B4::Instance()->FindRecord(lbl_8057D6A0.field_0xA8.GetStageId());
 

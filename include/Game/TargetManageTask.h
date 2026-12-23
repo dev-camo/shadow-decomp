@@ -11,9 +11,9 @@
 #include <vector>
 #include "layout_check.h"
 
-/* TargetManageTask (class name from RTTI, with Task as its only base): the task that fn_80178020
- * creates (call at USA 0x80178238) to draw the registered targets. Its constructor stores
- * "TargetManager" in m_name. */
+/* TargetManageTask (class name from RTTI, with Task as its only base): the task that
+ * stageInitialize creates (call at USA 0x80178238) to draw the registered targets. Its constructor
+ * stores "TargetManager" in m_name. */
 class TargetManageTask : public Task {
   public:
     TargetManageTask(Task *parent) : Task(parent) {

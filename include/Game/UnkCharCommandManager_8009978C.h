@@ -56,9 +56,9 @@ class UnkCharCommandManager_8009978C {
 
   private:
     /* Only CreateStatic::Create constructs the manager, as its function-local static. The
-     * constructor reserves 0x40 entries in each queue and leaves field_0x0, field_0x4 and
-     * field_0x8 unset: it relies on the zeroed static storage, and fn_80178020 calls fn_801D9E4C
-     * before it creates the task. */
+     * constructor reserves 0x40 entries in each queue and leaves field_0x0, field_0x4 and field_0x8
+     * unset: it relies on the zeroed static storage, and stageInitialize calls fn_801D9E4C before
+     * it creates the task. */
     UnkCharCommandManager_8009978C();
     friend class Sonicteam::System::CreateStatic<UnkCharCommandManager_8009978C>;
     ~UnkCharCommandManager_8009978C();
