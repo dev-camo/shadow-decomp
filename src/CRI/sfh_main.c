@@ -1,5 +1,16 @@
 /* CRI Sofdec file header analyser (sfh_main.c): validates the 0x800-byte SofdecStream header and
  * reads the pack/element/feature fields out of it.
+ *
+ * The static functions exist only as inline expansions here. The PlayStation 2 release (SLUS-21261)
+ * has the same Sofdec version compiled without automatic inlining and keeps them as functions of
+ * their own; "PS2" at the end of a comment gives the address there. Their names and that of
+ * SFH_Finish are from an unstripped PS2 binary of Sonic Heroes. That game has an older version of
+ * this file with these functions in the same order.
+ *
+ * Five have no such counterpart; their names are inferred. sfh_IsVerOk and sfh_IsDigit are tests
+ * that isEffectiveVer and convAsciiToDigit contain there. sfh_IsEffFtr does the work of two
+ * functions, isEnableAudFtr and isEnableVidFtr (PS2 0x1BC508 and 0x1BC548). sfh_SwapU16 and
+ * sfh_SwapU32 are not needed there: the PlayStation 2 is little-endian like the header.
  */
 #include <string.h>
 
@@ -143,9 +154,7 @@ static Uint32 sfh_SwapU32(Uint32 val) {
     return (b0 << 24) | (b1 << 16) | (b2 << 8) | b3;
 }
 
-/* Picture rate code (1..8) -> frame rate x1000 (23976 .. 60000); 0 for unknown. Not an
- * exported symbol of the original (its bytes exist only inlined into SFH_AnlyElemPicRate), so
- * the name is inferred. */
+/* Picture rate code (1..8) -> frame rate x1000 (23976 .. 60000); 0 for unknown. (PS2 0x1BC498) */
 static inline Sint32 getPicRate(Uint32 code) {
     switch (code) {
     case 1:
@@ -169,11 +178,8 @@ static inline Sint32 getPicRate(Uint32 code) {
     }
 }
 
-/* The sfh_* static helpers below are named from what they do; their original names are not
- * known. */
-
-/* The handle has a validated header (SFH_IsSfdHeader succeeded). */
-static Bool sfh_IsValid(SFH sfh) {
+/* The handle has a validated header (SFH_IsSfdHeader succeeded). (PS2 0x1BB0B0) */
+static Bool isEffectiveObj(SFH sfh) {
     Bool ret;
 
     switch (sfh->stat) {
@@ -189,8 +195,8 @@ static Bool sfh_IsValid(SFH sfh) {
     return ret;
 }
 
-/* The handle slot is unused. */
-static Bool sfh_IsFree(SFH sfh) {
+/* The handle slot is unused. (PS2 0x1BB058) */
+static Bool isFreeObj(SFH sfh) {
     return (sfh->stat == SFH_STAT_FREE);
 }
 
@@ -199,9 +205,9 @@ static Bool sfh_IsVerOk(SFH sfh) {
     return (sfh->ver == SFH_VER_107 || sfh->ver >= SFH_VER_110);
 }
 
-/* Valid handle with an analysable version. */
-static Bool sfh_IsAnlyOk(SFH sfh) {
-    if (!sfh_IsValid(sfh)) {
+/* Valid handle with an analysable version. (PS2 0x1BB068) */
+static Bool isEffectiveVer(SFH sfh) {
+    if (!isEffectiveObj(sfh)) {
         return FALSE;
     }
     if (!sfh_IsVerOk(sfh)) {
@@ -210,8 +216,9 @@ static Bool sfh_IsAnlyOk(SFH sfh) {
     return TRUE;
 }
 
-/* The 0x40-byte element record of stream `id` among the 26 at offset 0x180, 0 if absent. */
-static SFH_ELEM *sfh_SearchElem(Uint8 *hdr, Uint32 id) {
+/* The 0x40-byte element record of stream `id` among the 26 at offset 0x180, 0 if absent.
+ * (PS2 0x1BB308) */
+static SFH_ELEM *searchStmId(Uint8 *hdr, Uint32 id) {
     Sint32 i;
     SFH_ELEM *p;
     SFH_ELEM *elem = 0;
@@ -226,18 +233,18 @@ static SFH_ELEM *sfh_SearchElem(Uint8 *hdr, Uint32 id) {
     return elem;
 }
 
-/* Element record of stream `id` after the handle checks. */
-static SFH_ELEM *sfh_GetElem(SFH sfh, Uint32 id) {
+/* Element record of stream `id` after the handle checks. (PS2 0x1BBC90) */
+static SFH_ELEM *getElemInfPtr(SFH sfh, Uint32 id) {
     Uint8 *hdr = sfh->hdr;
 
-    if (!sfh_IsAnlyOk(sfh)) {
+    if (!isEffectiveVer(sfh)) {
         return 0;
     }
-    return sfh_SearchElem(hdr, id);
+    return searchStmId(hdr, id);
 }
 
-/* Stream id class: 0xC0..0xDF audio, 0xE0..0xEF video, 0xBD/0xBF private, else 0. */
-static Uint32 sfh_GetStmType(Uint8 id) {
+/* Stream id class: 0xC0..0xDF audio, 0xE0..0xEF video, 0xBD/0xBF private, else 0. (PS2 0x1BC588) */
+static Uint32 chkStmId(Uint8 id) {
     Uint32 type = id;
 
     if (type >= 0xC0 && type <= 0xDF) {
@@ -256,7 +263,7 @@ static Uint32 sfh_GetStmType(Uint8 id) {
 static Bool sfh_IsEffFtr(SFH_ELEM *elem, Uint8 id, Uint32 type) {
     Uint32 flg;
 
-    if (sfh_GetStmType(id) != type) {
+    if (chkStmId(id) != type) {
         return FALSE;
     }
     flg = elem->ftr_flag;
@@ -273,9 +280,10 @@ static Bool sfh_IsDigit(Sint32 c) {
     return (c >= '0' && c <= '9');
 }
 
-/* Copies the 32-character muxer tool string (offset 0x60) into a NUL-terminated buffer. */
-static Bool sfh_GetToolStr(SFH sfh, Uint8 *str, Char8 *buf) {
-    if (!sfh_IsValid(sfh)) {
+/* Copies the 32-character muxer tool string (offset 0x60) into a NUL-terminated buffer. str is the
+ * string's address, which the PlayStation 2 release derives from sfh itself. (PS2 0x1BB430) */
+static Bool SFH_AnlyHdrToolInf(SFH sfh, Uint8 *str, Char8 *buf) {
+    if (!isEffectiveObj(sfh)) {
         return FALSE;
     }
     memset(buf, 0, SFH_HDR_TOOLSTR_LEN + 1);
@@ -283,8 +291,9 @@ static Bool sfh_GetToolStr(SFH sfh, Uint8 *str, Char8 *buf) {
     return TRUE;
 }
 
-/* Parses a decimal number up to '.', ' ' or NUL, advancing the pointer. */
-static Sint32 sfh_Atoi(const Char8 **pp) {
+/* Parses a decimal number up to '.', ' ' or NUL, advancing the pointer. The PlayStation 2 release
+ * returns the advanced pointer and stores the number. (PS2 0x1BB810) */
+static Sint32 convAsciiToDigit(const Char8 **pp) {
     const Char8 *p = *pp;
     Sint32 c;
     Sint32 num = 0;
@@ -304,8 +313,8 @@ static Sint32 sfh_Atoi(const Char8 **pp) {
     return num;
 }
 
-/* "Ver.M.m" out of the tool string. */
-static Bool sfh_GetStrVer(const Char8 *buf, Sint32 *major, Sint32 *minor) {
+/* "Ver.M.m" out of the tool string. (PS2 0x1BB7B0) */
+static Bool getToolVer(const Char8 *buf, Sint32 *major, Sint32 *minor) {
     const Char8 *p;
 
     p = strstr(buf, "Ver.");
@@ -313,9 +322,9 @@ static Bool sfh_GetStrVer(const Char8 *buf, Sint32 *major, Sint32 *minor) {
         return FALSE;
     }
     p += 4;
-    *major = sfh_Atoi(&p);
+    *major = convAsciiToDigit(&p);
     p++;
-    *minor = sfh_Atoi(&p);
+    *minor = convAsciiToDigit(&p);
     return TRUE;
 }
 
@@ -325,7 +334,7 @@ Bool SFH_AnlyFtrFxType(SFH sfh, Uint8 id, Sint32 *val) {
     SFH_ELEM *elem;
 
     *val = -1;
-    elem = sfh_GetElem(sfh, id);
+    elem = getElemInfPtr(sfh, id);
     if (elem == 0) {
         return FALSE;
     }
@@ -344,7 +353,7 @@ Bool SFH_AnlyFtrGopM(SFH sfh, Uint8 id, Sint32 *val) {
     SFH_ELEM *elem;
 
     *val = -1;
-    elem = sfh_GetElem(sfh, id);
+    elem = getElemInfPtr(sfh, id);
     if (elem == 0) {
         return FALSE;
     }
@@ -363,7 +372,7 @@ Bool SFH_AnlyFtrGopN(SFH sfh, Uint8 id, Sint32 *val) {
     SFH_ELEM *elem;
 
     *val = -1;
-    elem = sfh_GetElem(sfh, id);
+    elem = getElemInfPtr(sfh, id);
     if (elem == 0) {
         return FALSE;
     }
@@ -382,7 +391,7 @@ Bool SFH_AnlyFtrExpand(SFH sfh, Uint8 id, Sint32 *val) {
     SFH_ELEM *elem;
 
     *val = 0;
-    elem = sfh_GetElem(sfh, id);
+    elem = getElemInfPtr(sfh, id);
     if (elem == 0) {
         return FALSE;
     }
@@ -398,7 +407,7 @@ Bool SFH_AnlyFtrShcFixFlg(SFH sfh, Uint8 id, Sint32 *val) {
     SFH_ELEM *elem;
 
     *val = 0;
-    elem = sfh_GetElem(sfh, id);
+    elem = getElemInfPtr(sfh, id);
     if (elem == 0) {
         return FALSE;
     }
@@ -414,7 +423,7 @@ Bool SFH_AnlyFtrFixFlg(SFH sfh, Uint8 id, Sint32 *val) {
     SFH_ELEM *elem;
 
     *val = 0;
-    elem = sfh_GetElem(sfh, id);
+    elem = getElemInfPtr(sfh, id);
     if (elem == 0) {
         return FALSE;
     }
@@ -430,7 +439,7 @@ Bool SFH_AnlyFtrPicType(SFH sfh, Uint8 id, Sint32 *val) {
     SFH_ELEM *elem;
 
     *val = -1;
-    elem = sfh_GetElem(sfh, id);
+    elem = getElemInfPtr(sfh, id);
     if (elem == 0) {
         return FALSE;
     }
@@ -447,7 +456,7 @@ Bool SFH_AnlyFtrColType(SFH sfh, Uint8 id, Sint32 *val) {
     SFH_ELEM *elem;
 
     *val = -1;
-    elem = sfh_GetElem(sfh, id);
+    elem = getElemInfPtr(sfh, id);
     if (elem == 0) {
         return FALSE;
     }
@@ -464,11 +473,11 @@ Bool SFH_AnlyElemPicRate(SFH sfh, Uint8 id, Sint32 *val) {
     SFH_ELEM *elem;
 
     *val = 0;
-    elem = sfh_GetElem(sfh, id);
+    elem = getElemInfPtr(sfh, id);
     if (elem == 0) {
         return FALSE;
     }
-    if (sfh_GetStmType(id) != SFH_STM_VID) {
+    if (chkStmId(id) != SFH_STM_VID) {
         return FALSE;
     }
     *val = getPicRate(elem->fld1C.vid.picrate);
@@ -481,11 +490,11 @@ Bool SFH_AnlyElemPicSz(SFH sfh, Uint8 id, Sint32 *width, Sint32 *height) {
 
     *width = 0;
     *height = 0;
-    elem = sfh_GetElem(sfh, id);
+    elem = getElemInfPtr(sfh, id);
     if (elem == 0) {
         return FALSE;
     }
-    if (sfh_GetStmType(id) != SFH_STM_VID) {
+    if (chkStmId(id) != SFH_STM_VID) {
         return FALSE;
     }
     *width = elem->fld1C.vid.picsz[0];
@@ -503,11 +512,11 @@ Bool SFH_AnlyElemBitRate(SFH sfh, Uint8 id, Sint32 *val) {
     Sint32 rate;
 
     *val = 0;
-    elem = sfh_GetElem(sfh, id);
+    elem = getElemInfPtr(sfh, id);
     if (elem == 0) {
         return FALSE;
     }
-    if (sfh_GetStmType(id) != SFH_STM_VID) {
+    if (chkStmId(id) != SFH_STM_VID) {
         return FALSE;
     }
     /* The swapped value is converted to Sint16 before widening, so it is sign-extended and the
@@ -526,11 +535,11 @@ Bool SFH_AnlyElemCodecVid(SFH sfh, Uint8 id, Sint32 *val) {
     SFH_ELEM *elem;
 
     *val = -1;
-    elem = sfh_GetElem(sfh, id);
+    elem = getElemInfPtr(sfh, id);
     if (elem == 0) {
         return FALSE;
     }
-    if (sfh_GetStmType(id) != SFH_STM_VID) {
+    if (chkStmId(id) != SFH_STM_VID) {
         return FALSE;
     }
     *val = elem->codec;
@@ -542,11 +551,11 @@ Bool SFH_AnlyElemSmpHz(SFH sfh, Uint8 id, Sint32 *val) {
     SFH_ELEM *elem;
 
     *val = 0;
-    elem = sfh_GetElem(sfh, id);
+    elem = getElemInfPtr(sfh, id);
     if (elem == 0) {
         return FALSE;
     }
-    if (sfh_GetStmType(id) != SFH_STM_AUD) {
+    if (chkStmId(id) != SFH_STM_AUD) {
         return FALSE;
     }
     *val = sfh_SwapU32(elem->fld1C.aud.smphz);
@@ -558,11 +567,11 @@ Bool SFH_AnlyElemChNum(SFH sfh, Uint8 id, Sint32 *val) {
     SFH_ELEM *elem;
 
     *val = 0;
-    elem = sfh_GetElem(sfh, id);
+    elem = getElemInfPtr(sfh, id);
     if (elem == 0) {
         return FALSE;
     }
-    if (sfh_GetStmType(id) != SFH_STM_AUD) {
+    if (chkStmId(id) != SFH_STM_AUD) {
         return FALSE;
     }
     *val = elem->fld1A.aud.chnum;
@@ -574,11 +583,11 @@ Bool SFH_AnlyElemLayer(SFH sfh, Uint8 id, Sint32 *val) {
     SFH_ELEM *elem;
 
     *val = 0;
-    elem = sfh_GetElem(sfh, id);
+    elem = getElemInfPtr(sfh, id);
     if (elem == 0) {
         return FALSE;
     }
-    if (sfh_GetStmType(id) != SFH_STM_AUD) {
+    if (chkStmId(id) != SFH_STM_AUD) {
         return FALSE;
     }
     if (elem->codec != 1) {
@@ -593,11 +602,11 @@ Bool SFH_AnlyElemCodecAud(SFH sfh, Uint8 id, Sint32 *val) {
     SFH_ELEM *elem;
 
     *val = -1;
-    elem = sfh_GetElem(sfh, id);
+    elem = getElemInfPtr(sfh, id);
     if (elem == 0) {
         return FALSE;
     }
-    if (sfh_GetStmType(id) != SFH_STM_AUD) {
+    if (chkStmId(id) != SFH_STM_AUD) {
         return FALSE;
     }
     *val = elem->codec;
@@ -610,7 +619,7 @@ Bool SFH_AnlyMaxFrmNum(SFH sfh, Sint32 *val) {
 
     *val = 0;
     stm = (SFH_STMINF *)(sfh->hdr + SFH_HDR_STMINF_OFS);
-    if (!sfh_IsAnlyOk(sfh)) {
+    if (!isEffectiveVer(sfh)) {
         return FALSE;
     }
     *val = sfh_SwapU32(stm->maxfrmnum);
@@ -623,7 +632,7 @@ Bool SFH_AnlyMaxPlyLenVid(SFH sfh, Sint32 *val) {
 
     *val = 0;
     stm = (SFH_STMINF *)(sfh->hdr + SFH_HDR_STMINF_OFS);
-    if (!sfh_IsAnlyOk(sfh)) {
+    if (!isEffectiveVer(sfh)) {
         return FALSE;
     }
     *val = sfh_SwapU32(stm->maxplylen_vid);
@@ -636,7 +645,7 @@ Bool SFH_AnlyMaxPlyLenAud(SFH sfh, Sint32 *val) {
 
     *val = 0;
     stm = (SFH_STMINF *)(sfh->hdr + SFH_HDR_STMINF_OFS);
-    if (!sfh_IsAnlyOk(sfh)) {
+    if (!isEffectiveVer(sfh)) {
         return FALSE;
     }
     *val = sfh_SwapU32(stm->maxplylen_aud);
@@ -649,7 +658,7 @@ Bool SFH_AnlyByteRate(SFH sfh, Sint32 *val) {
 
     *val = 0;
     stm = (SFH_STMINF *)(sfh->hdr + SFH_HDR_STMINF_OFS);
-    if (!sfh_IsAnlyOk(sfh)) {
+    if (!isEffectiveVer(sfh)) {
         return FALSE;
     }
     if (sfh->ver < SFH_VER_110) {
@@ -665,7 +674,7 @@ Bool SFH_AnlyNumElemPrv(SFH sfh, Sint32 *val) {
 
     *val = 0;
     stm = (SFH_STMINF *)(sfh->hdr + SFH_HDR_STMINF_OFS);
-    if (!sfh_IsAnlyOk(sfh)) {
+    if (!isEffectiveVer(sfh)) {
         return FALSE;
     }
     *val = stm->numelem_prv;
@@ -678,7 +687,7 @@ Bool SFH_AnlyNumElemVid(SFH sfh, Sint32 *val) {
 
     *val = 0;
     stm = (SFH_STMINF *)(sfh->hdr + SFH_HDR_STMINF_OFS);
-    if (!sfh_IsAnlyOk(sfh)) {
+    if (!isEffectiveVer(sfh)) {
         return FALSE;
     }
     *val = stm->numelem_vid;
@@ -691,7 +700,7 @@ Bool SFH_AnlyNumElemAud(SFH sfh, Sint32 *val) {
 
     *val = 0;
     stm = (SFH_STMINF *)(sfh->hdr + SFH_HDR_STMINF_OFS);
-    if (!sfh_IsAnlyOk(sfh)) {
+    if (!isEffectiveVer(sfh)) {
         return FALSE;
     }
     *val = stm->numelem_aud;
@@ -704,7 +713,7 @@ Bool SFH_AnlyNumElemTot(SFH sfh, Sint32 *val) {
 
     *val = 0;
     stm = (SFH_STMINF *)(sfh->hdr + SFH_HDR_STMINF_OFS);
-    if (!sfh_IsAnlyOk(sfh)) {
+    if (!isEffectiveVer(sfh)) {
         return FALSE;
     }
     *val = stm->numelem_tot;
@@ -717,7 +726,7 @@ Bool SFH_AnlyPackSiz(SFH sfh, Sint32 *val) {
 
     *val = 0;
     pack = (SFH_PACKINF *)(sfh->hdr + SFH_HDR_PACKINF_OFS);
-    if (!sfh_IsAnlyOk(sfh)) {
+    if (!isEffectiveVer(sfh)) {
         return FALSE;
     }
     *val = sfh_SwapU32(pack->packsiz);
@@ -730,7 +739,7 @@ Bool SFH_AnlyPketSizLen(SFH sfh, Sint32 *val) {
 
     *val = 0;
     pack = (SFH_PACKINF *)(sfh->hdr + SFH_HDR_PACKINF_OFS);
-    if (!sfh_IsAnlyOk(sfh)) {
+    if (!isEffectiveVer(sfh)) {
         return FALSE;
     }
     *val = (Sint16)sfh_SwapU16(pack->pketsizlen);
@@ -743,7 +752,7 @@ Bool SFH_AnlyPackType(SFH sfh, Sint32 *val) {
 
     *val = -1;
     pack = (SFH_PACKINF *)(sfh->hdr + SFH_HDR_PACKINF_OFS);
-    if (!sfh_IsAnlyOk(sfh)) {
+    if (!isEffectiveVer(sfh)) {
         return FALSE;
     }
     *val = pack->packtype;
@@ -756,7 +765,7 @@ Bool SFH_AnlyHdrSiz(SFH sfh, Sint32 *val) {
 
     *val = 0;
     pack = (SFH_PACKINF *)(sfh->hdr + SFH_HDR_PACKINF_OFS);
-    if (!sfh_IsAnlyOk(sfh)) {
+    if (!isEffectiveVer(sfh)) {
         return FALSE;
     }
     *val = sfh_SwapU32(pack->hdrsiz);
@@ -777,12 +786,12 @@ Bool SFH_AnlyHdrToolVer(SFH sfh, Sint32 *major, Sint32 *minor) {
     hdr = sfh->hdr;
     str = hdr + SFH_HDR_TOOLSTR_OFS;
     buf[0] = '\0';
-    if (!sfh_GetToolStr(sfh, str, buf)) {
+    if (!SFH_AnlyHdrToolInf(sfh, str, buf)) {
         return FALSE;
     }
     hmajor = hdr[SFH_HDR_VER_MAJOR_OFS];
     hminor = hdr[SFH_HDR_VER_MINOR_OFS];
-    if (!sfh_GetStrVer(buf, &smajor, &sminor)) {
+    if (!getToolVer(buf, &smajor, &sminor)) {
         return FALSE;
     }
     if (hmajor * 100 + hminor >= smajor * 100 + sminor) {
@@ -805,16 +814,16 @@ Bool SFH_IsEffFtrInf(SFH sfh, Uint8 id, Sint32 *flag) {
         return FALSE;
     }
     sid = id; /* one zero-extended copy for the switch, the search and the type check */
-    switch (sfh_GetStmType(sid)) {
+    switch (chkStmId(sid)) {
     case SFH_STM_AUD:
-        elem = sfh_GetElem(sfh, sid);
+        elem = getElemInfPtr(sfh, sid);
         if (elem == 0) {
             return FALSE;
         }
         *flag = sfh_IsEffFtr(elem, sid, SFH_STM_AUD);
         break;
     case SFH_STM_VID:
-        elem = sfh_GetElem(sfh, sid);
+        elem = getElemInfPtr(sfh, sid);
         if (elem == 0) {
             return FALSE;
         }
@@ -832,10 +841,10 @@ Bool SFH_IsExistStmId(SFH sfh, Uint8 id, Sint32 *flag) {
 
     *flag = 0;
     hdr = sfh->hdr;
-    if (!sfh_IsAnlyOk(sfh)) {
+    if (!isEffectiveVer(sfh)) {
         return FALSE;
     }
-    if (sfh_SearchElem(hdr, id) != 0) {
+    if (searchStmId(hdr, id) != 0) {
         *flag = 1;
     } else {
         *flag = 0;
@@ -851,7 +860,7 @@ Bool SFH_IsSfdHeader(SFH sfh, Sint32 *flag) {
 
     *flag = 0;
     idstr = sfh->hdr + SFH_HDR_ID_OFS;
-    if (sfh_IsFree(sfh) == TRUE) {
+    if (isFreeObj(sfh) == TRUE) {
         return FALSE;
     }
     if ((Uint32)sfh->size < SFH_HDR_MIN_SIZE) {
@@ -903,8 +912,8 @@ SFH SFH_Create(void *hdr, Sint32 size) {
     return sfh;
 }
 
-/* Clears the handle table. */
-static void sfh_ClearHn(SFH_OBJ *hn, Sint32 num) {
+/* Clears the handle table. (PS2 0x1BB008) */
+static void initLibWork(SFH_OBJ *hn, Sint32 num) {
     Sint32 i;
 
     for (i = 0; i < num; i++) {
@@ -915,9 +924,8 @@ static void sfh_ClearHn(SFH_OBJ *hn, Sint32 num) {
     }
 }
 
-/* This game only: drops an init reference and clears the handle table at the last one
- * (inferred SFH library finish) */
-void fn_80402058(void) {
+/* Library finish: drops an init reference and clears the handle table at the last one. */
+void SFH_Finish(void) {
     if (--sfh_init_cont > 0) {
         return;
     }
@@ -933,7 +941,7 @@ void SFH_Init(Sint32 num, void *work) {
     }
     sfh_init_cont++;
     sfhlib_version_dummy = SFH_sbver_str;
-    sfh_ClearHn(work, num);
+    initLibWork(work, num);
     sfh_objinf.num = num;
     sfh_objinf.used = 0;
     sfh_objinf.hn = work;

@@ -397,7 +397,7 @@ void SFHDS_InitFhd(SFHDS_FHD *fhd) {
 
 /* This game only: the header analyser part of the library finish (inferred) */
 void fn_803F12EC(void) {
-    fn_80402058();
+    SFH_Finish();
 }
 
 /* Library init: gives the SFH analyser its 32 objects' work. */
