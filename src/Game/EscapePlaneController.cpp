@@ -46,10 +46,10 @@ UnkRailRoute_8054B8E0 lbl_8054B8E0[ROUTE_COUNT] = {
     {12, 12, 0, {1, 0, 0, 0}}, {13, 13, 0, {1, 0, 0, 0}},
 };
 
-/* Added to the character's position after each placement (meaning unknown). */
-static Vector3 s_offset(0.186f, -59.141f, 6.969f);
 /* Added to the yaw that the path gives: the plane faces backwards along it. */
 static float s_yawOffset = DegreesToRadians(180.0f);
+/* Added to the character's position after each placement (meaning unknown). */
+static Vector3 s_offset(0.186f, -59.141f, 6.969f);
 /* The smallest yaw change that starts a turn (see UnkPathCtrl_8025FE00::Update). */
 static float s_turnThreshold = DegreesToRadians(5.0f);
 
