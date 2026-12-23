@@ -73,7 +73,7 @@ void UnkStaffRollFont_80342E00::fn_80342D7C(const RwRGBA *color) {
 }
 
 void UnkStaffRollFont_80342E00::fn_80342CDC() {
-    RwTexture *texture = fn_8048CFFC(m_dict, "font");
+    RwTexture *texture = RwTexDictionaryFindNamedTexture(m_dict, "font");
     if (texture != NULL) {
         RwRaster *raster = texture->raster;
         m_texelU = 1.0f / raster->width;
@@ -157,7 +157,7 @@ void UnkStaffRollFont_80342E00::fn_80342794(int x, int y, const char *text) {
         name = "segalogo_e";
         break;
     }
-    RwTexture *texture = fn_8048CFFC(m_dict, name);
+    RwTexture *texture = RwTexDictionaryFindNamedTexture(m_dict, name);
     if (texture != NULL) {
         RwRaster *raster = texture->raster;
         float left = x;

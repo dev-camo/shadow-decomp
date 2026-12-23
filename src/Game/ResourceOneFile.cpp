@@ -246,7 +246,7 @@ bool ResourceOneFile::LoadFiles(UnkFile_8004CFB0 *file) {
         if (entry != NULL && HasExtension(entry->name, ".TXD")) {
             RwTexDictionary *textures = fn_8004BF40(file, index, NULL, NULL);
             if (textures != NULL) {
-                fn_8048D0C4(textures);
+                RwTexDictionarySetCurrent(textures);
                 fn_80039618(UnkObjectSingleton_80014534::Instance(), textures, 6);
                 field_0x14[i].data = textures;
                 field_0x14[i].type = UnkResourceOneFileRecord::TYPE_TXD;

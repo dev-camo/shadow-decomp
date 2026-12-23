@@ -114,8 +114,8 @@ inline void UnkProgressiveSel_80332E7C::SwitchVideoMode() {
     if (m_screenReady) {
         fn_8032C0F4();
     }
-    fn_80485EF4();
-    fn_80486138();
+    RwEngineStop();
+    RwEngineClose();
     GameCubeDisplay *display = static_cast<GameCubeDisplay *>(m_openParams->displayID);
     if (m_selection == 0) {
         display->renderMode = &GXNtsc480Prog;
@@ -123,8 +123,8 @@ inline void UnkProgressiveSel_80332E7C::SwitchVideoMode() {
         display->renderMode = &GXNtsc480IntDf;
     }
     fn_80051850(9, NULL);
-    fn_80486204(m_openParams);
-    fn_80485FE0();
+    RwEngineOpen(m_openParams);
+    RwEngineStart();
     if (m_screenReady) {
         fn_8032C190();
     }

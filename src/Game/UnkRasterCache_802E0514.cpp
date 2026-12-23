@@ -32,22 +32,20 @@ class UnkRasterCache_802E0514 {
 
     /* Adds texture to the cache (name inferred). When an entry of the texture's name exists, its
      * count goes up and, if the entry has a raster, the texture's own raster is destroyed (passed
-     * to fn_80489BDC without a null check) and the texture gets the entry's raster; otherwise the
-     * entry takes the texture's raster. On a name hit with a cached raster the texture's raster
+     * to RwRasterDestroy without a null check) and the texture gets the entry's raster; otherwise
+     * the entry takes the texture's raster. On a name hit with a cached raster the texture's raster
      * must therefore be valid and distinct from the cached one: a texture whose raster already is
      * the entry's (the same texture added twice, or one that shares the raster) has that shared
-     * raster destroyed and then gets the destroyed raster back. A new name
-     * gets a new entry (count 1, the texture's raster) at the end of the list; the allocation is
-     * not checked for null. The name is copied with strcpy; RwTexture names hold at most 31
-     * characters. */
+     * raster destroyed and then gets the destroyed raster back. A new name gets a new entry (count
+     * 1, the texture's raster) at the end of the list; the allocation is not checked for null. The
+     * name is copied with strcpy; RwTexture names hold at most 31 characters. */
     void Add(RwTexture *texture);
-    /* Detaches texture from its entry (sets its raster to null), then passes the texture to
-     * fn_8048CD8C, the texture destroy that releases one reference (name inferred). The entry
-     * loses one count; at 0 or below it is unlinked, its raster destroyed if it has one and the
-     * entry freed. A texture whose name has no entry is only passed to fn_8048CD8C. The texture is
-     * not checked against the entry: one that was never added but has a cached name loses its own
-     * raster pointer (the raster is not destroyed) and takes a count from the entry. texture must
-     * not be null. */
+    /* Detaches texture from its entry (name inferred): sets its raster to null, then passes the
+     * texture to RwTextureDestroy, which releases one reference. The entry loses one count; at 0 or
+     * below it is unlinked, its raster destroyed if it has one and the entry freed. A texture whose
+     * name has no entry is only passed to RwTextureDestroy. The texture is not checked against the
+     * entry: one that was never added but has a cached name loses its own raster pointer (the
+     * raster is not destroyed) and takes a count from the entry. texture must not be null. */
     void Remove(RwTexture *texture);
     /* Returns the entry of name, or null; when found and prev is not null, stores the entry
      * before it (null for the first) in *prev (name inferred). */
@@ -111,7 +109,7 @@ void UnkRasterCache_802E0514::Remove(RwTexture *texture) {
     UnkRasterCacheEntry_802E0514 *entry = Find(texture->name, &prev);
 
     if (entry != 0) {
-        fn_8048CA00(texture, 0);
+        RwTextureSetRaster(texture, 0);
         if (--entry->refs <= 0) {
             if (prev != 0) {
                 prev->next = entry->next;
@@ -119,13 +117,13 @@ void UnkRasterCache_802E0514::Remove(RwTexture *texture) {
                 m_head = entry->next;
             }
             if (entry->raster != 0) {
-                fn_80489BDC(entry->raster);
+                RwRasterDestroy(entry->raster);
             }
             delete entry;
             m_count--;
         }
     }
-    fn_8048CD8C(texture);
+    RwTextureDestroy(texture);
 }
 
 UnkRasterCache_802E0514::~UnkRasterCache_802E0514() {
@@ -137,7 +135,7 @@ UnkRasterCache_802E0514::~UnkRasterCache_802E0514() {
 
             next = entry->next;
             if (entry->raster != 0) {
-                fn_80489BDC(entry->raster);
+                RwRasterDestroy(entry->raster);
             }
             delete entry;
             m_count--;
@@ -158,8 +156,8 @@ void UnkRasterCache_802E0514::Add(RwTexture *texture) {
             RwRaster *raster = texture->raster;
 
             if (entry->raster != 0) {
-                fn_80489BDC(raster);
-                fn_8048CA00(texture, entry->raster);
+                RwRasterDestroy(raster);
+                RwTextureSetRaster(texture, entry->raster);
             } else {
                 entry->raster = raster;
             }
@@ -182,10 +180,9 @@ void UnkRasterCache_802E0514::Add(RwTexture *texture) {
     m_count++;
 }
 
-/* The callbacks that fn_802E0658 and fn_802E0600 pass to fn_8048CBE0 (calls a function for each
- * texture of a dictionary) with the cache as data (names inferred). Each returns the texture, a
- * non-null result that continues the iteration; RemoveTexture returns it after Remove has
- * released it. */
+/* The callbacks that fn_802E0658 and fn_802E0600 pass to RwTexDictionaryForAllTextures with the
+ * cache as data (names inferred). Each returns the texture, a non-null result that continues the
+ * iteration; RemoveTexture returns it after Remove has released it. */
 static RwTexture *AddTexture(RwTexture *texture, void *data) {
     static_cast<UnkRasterCache_802E0514 *>(data)->Add(texture);
     return texture;
@@ -199,15 +196,15 @@ static RwTexture *RemoveTexture(RwTexture *texture, void *data) {
 void fn_802E0658(RwTexDictionary *txd) {
     UnkRasterCache_802E0514 *cache = UnkRasterCacheSingleton::Instance();
 
-    fn_8048CBE0(txd, AddTexture, cache);
+    RwTexDictionaryForAllTextures(txd, AddTexture, cache);
     cache->m_dictCount++;
 }
 
 void fn_802E0600(RwTexDictionary *txd) {
     UnkRasterCache_802E0514 *cache = UnkRasterCacheSingleton::Instance();
 
-    fn_8048CBE0(txd, RemoveTexture, cache);
-    fn_8048CB38(txd);
+    RwTexDictionaryForAllTextures(txd, RemoveTexture, cache);
+    RwTexDictionaryDestroy(txd);
     cache->m_dictCount--;
 }
 

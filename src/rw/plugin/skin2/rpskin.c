@@ -16,12 +16,12 @@ static RwInt32 lbl_805EDD84 = 1;  /* free list blocks allocated up front */
 
 /* Whether the material effects plugin is attached to the engine */
 static inline RwBool MatfxPluginIsAttached(void) {
-    return fn_80485DB8(rpID_MATFXPLUGIN) != -1;
+    return RwEngineGetPluginOffset(rpID_MATFXPLUGIN) != -1;
 }
 
 /* Whether the toon plugin is attached to the engine */
 static inline RwBool ToonPluginIsAttached(void) {
-    return fn_80485DB8(rpID_TOONPLUGIN) != -1;
+    return RwEngineGetPluginOffset(rpID_TOONPLUGIN) != -1;
 }
 
 /* Puts a skinned atomic in the skin pipeline of a type, or in the generic one when the plugin that
@@ -187,8 +187,9 @@ static void *fn_8044C174(void *instance, RwInt32 offsetInObject, RwInt32 sizeInO
         }
         fn_80451D60(pipes);
 
-        lbl_8056D708.freeList = fn_8047FC04(sizeof(RpSkin), lbl_805EDD80, 4, lbl_805EDD84,
-                                            &lbl_805E1538, rwMEMHINTDUR_GLOBAL | rpID_SKINPLUGIN);
+        lbl_8056D708.freeList = RwFreeListCreateAndPreallocateSpace(
+            sizeof(RpSkin), lbl_805EDD80, 4, lbl_805EDD84, &lbl_805E1538,
+            rwMEMHINTDUR_GLOBAL | rpID_SKINPLUGIN);
         size = 256 * sizeof(RwMatrix) + 15;
         lbl_8056D708.matrixCacheUnaligned = RwMalloc(size, rwMEMHINTDUR_GLOBAL | rpID_SKINPLUGIN);
         memset(lbl_8056D708.matrixCacheUnaligned, 0, size);
@@ -204,7 +205,7 @@ static void *fn_8044C174(void *instance, RwInt32 offsetInObject, RwInt32 sizeInO
 static void *fn_8044C280(void *instance, RwInt32 offset, RwInt32 size) {
     if (--lbl_8056D708.numInstances == 0) {
         fn_80451E0C();
-        fn_8047FCDC(lbl_8056D708.freeList);
+        RwFreeListDestroy(lbl_8056D708.freeList);
         lbl_8056D708.freeList = NULL;
         RwFree(lbl_8056D708.matrixCacheUnaligned);
         lbl_8056D708.matrixCacheUnaligned = NULL;
@@ -325,22 +326,22 @@ static RwStream *fn_8044C5FC(RwStream *stream, RwInt32 length, const void *objec
             skinInfo = ((skin->maxNumWeightsForVertex & 0xFF) << 16) |
                        ((skin->numBoneIds & 0xFF) << 8) | (skin->numBones & 0xFF);
             numVertices = geometry->numVertices;
-            if (fn_8047D458(stream, (RwInt32 *)&skinInfo, sizeof(RwUInt32)) == NULL) {
+            if (RwStreamWriteInt32(stream, (RwInt32 *)&skinInfo, sizeof(RwUInt32)) == NULL) {
                 return NULL;
             }
-            if (fn_80480ED0(stream, skin->boneIds, skin->numBoneIds) == NULL) {
+            if (RwStreamWrite(stream, skin->boneIds, skin->numBoneIds) == NULL) {
                 return NULL;
             }
-            if (fn_8047D458(stream, (RwInt32 *)skin->vertexBoneIndices,
-                            numVertices * sizeof(RwUInt32)) == NULL) {
+            if (RwStreamWriteInt32(stream, (RwInt32 *)skin->vertexBoneIndices,
+                                   numVertices * sizeof(RwUInt32)) == NULL) {
                 return NULL;
             }
-            if (fn_8047D350(stream, &skin->vertexBoneWeights->w0,
-                            numVertices * sizeof(RwMatrixWeights)) == NULL) {
+            if (RwStreamWriteReal(stream, &skin->vertexBoneWeights->w0,
+                                  numVertices * sizeof(RwMatrixWeights)) == NULL) {
                 return NULL;
             }
-            if (fn_8047D350(stream, &skin->skinToBoneMatrices->right.x,
-                            skin->numBones * sizeof(RwMatrix)) == NULL) {
+            if (RwStreamWriteReal(stream, &skin->skinToBoneMatrices->right.x,
+                                  skin->numBones * sizeof(RwMatrix)) == NULL) {
                 return NULL;
             }
             if (fn_8044BB18(stream, skin) == NULL) {
@@ -365,7 +366,7 @@ static RwStream *fn_8044C754(RwStream *stream, RwInt32 length, void *object, RwI
     RpSkin *skin;
 
     if (!(geometry->flags & rpGEOMETRYNATIVE)) {
-        if (fn_8047D868(stream, (RwInt32 *)&skinInfo, sizeof(RwUInt32)) == NULL) {
+        if (RwStreamReadInt32(stream, (RwInt32 *)&skinInfo, sizeof(RwUInt32)) == NULL) {
             return NULL;
         }
         numVertices = geometry->numVertices;
@@ -376,20 +377,20 @@ static RwStream *fn_8044C754(RwStream *stream, RwInt32 length, void *object, RwI
         if (skin == NULL) {
             return NULL;
         }
-        if (numUsedBones != fn_80480D4C(stream, skin->boneIds, numUsedBones)) {
+        if (numUsedBones != RwStreamRead(stream, skin->boneIds, numUsedBones)) {
             return NULL;
         }
-        if (fn_8047D868(stream, (RwInt32 *)skin->vertexBoneIndices,
-                        numVertices * sizeof(RwUInt32)) == NULL) {
+        if (RwStreamReadInt32(stream, (RwInt32 *)skin->vertexBoneIndices,
+                              numVertices * sizeof(RwUInt32)) == NULL) {
             return NULL;
         }
-        if (fn_8047D784(stream, &skin->vertexBoneWeights->w0,
-                        numVertices * sizeof(RwMatrixWeights)) == NULL) {
+        if (RwStreamReadReal(stream, &skin->vertexBoneWeights->w0,
+                             numVertices * sizeof(RwMatrixWeights)) == NULL) {
             return NULL;
         }
         skin->maxNumWeightsForVertex = maxWeights;
-        if (fn_8047D784(stream, &skin->skinToBoneMatrices->right.x,
-                        skin->numBones * sizeof(RwMatrix)) == NULL) {
+        if (RwStreamReadReal(stream, &skin->skinToBoneMatrices->right.x,
+                             skin->numBones * sizeof(RwMatrix)) == NULL) {
             return NULL;
         }
         if (fn_8044BBFC(stream, skin) == NULL) {
@@ -415,29 +416,29 @@ static RwStream *fn_8044C8C0(RwStream *stream, RwInt32 length, void *object, RwI
 
     skin = fn_8044CCAC(geometry);
     if (skin == NULL) {
-        if (fn_8047D868(stream, (RwInt32 *)&numBones, sizeof(RwUInt32)) == NULL) {
+        if (RwStreamReadInt32(stream, (RwInt32 *)&numBones, sizeof(RwUInt32)) == NULL) {
             return NULL;
         }
         numVertices = geometry->numVertices;
         skin = fn_8044BDF0(numVertices, numBones, numBones, 4, NULL, NULL, NULL);
-        if (fn_804810FC(stream, sizeof(RwUInt32)) == NULL) {
+        if (RwStreamSkip(stream, sizeof(RwUInt32)) == NULL) {
             return NULL;
         }
-        if (fn_8047D868(stream, (RwInt32 *)skin->vertexBoneIndices,
-                        numVertices * sizeof(RwUInt32)) == NULL) {
+        if (RwStreamReadInt32(stream, (RwInt32 *)skin->vertexBoneIndices,
+                              numVertices * sizeof(RwUInt32)) == NULL) {
             return NULL;
         }
-        if (fn_8047D784(stream, &skin->vertexBoneWeights->w0,
-                        numVertices * sizeof(RwMatrixWeights)) == NULL) {
+        if (RwStreamReadReal(stream, &skin->vertexBoneWeights->w0,
+                             numVertices * sizeof(RwMatrixWeights)) == NULL) {
             return NULL;
         }
         for (iBone = 0; iBone < skin->numBones; iBone++) {
             /* each matrix follows a bone's flags, index and parent */
-            if (fn_804810FC(stream, 12) == NULL) {
+            if (RwStreamSkip(stream, 12) == NULL) {
                 return NULL;
             }
-            if (fn_8047D784(stream, &skin->skinToBoneMatrices[iBone].right.x, sizeof(RwMatrix)) ==
-                NULL) {
+            if (RwStreamReadReal(stream, &skin->skinToBoneMatrices[iBone].right.x,
+                                 sizeof(RwMatrix)) == NULL) {
                 return NULL;
             }
         }
@@ -446,7 +447,7 @@ static RwStream *fn_8044C8C0(RwStream *stream, RwInt32 length, void *object, RwI
         SkinFindNumUsedBones(skin, skin->vertexBoneIndices, skin->vertexBoneWeights, skin->boneIds,
                              &skin->numBoneIds, numVertices);
         fn_8044CCC0(geometry, skin);
-    } else if (fn_804810FC(stream, sizeInObject) == NULL) {
+    } else if (RwStreamSkip(stream, sizeInObject) == NULL) {
         return NULL;
     }
     return stream;
@@ -465,7 +466,8 @@ static RwInt32 fn_8044CB70(const void *object, RwInt32 offset, RwInt32 size) {
 
 /* Attaches the plugin to the engine, atomics and geometries */
 RwBool fn_8044CB90(void) {
-    lbl_8056D708.engineOffset = fn_80485D78(0, rpID_SKINPLUGIN, fn_8044C174, fn_8044C280);
+    lbl_8056D708.engineOffset =
+        RwEngineRegisterPlugin(0, rpID_SKINPLUGIN, fn_8044C174, fn_8044C280);
     lbl_8056D708.atomicOffset =
         fn_80458B6C(sizeof(SkinAtomicData), rpID_SKINPLUGIN, fn_8044C390, fn_8044C3D8, fn_8044C3FC);
     fn_80458BEC(rpID_SKINPLUGIN, fn_8044C8C0, fn_8044CB6C, fn_8044CB70);

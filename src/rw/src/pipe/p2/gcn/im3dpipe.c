@@ -2,47 +2,48 @@
  * and render pipelines. */
 #include "rw/rwcore.h"
 
-RwBool fn_8049F8AC(RxPipeline **transformPipeline) {
-    RxPipeline *pipeline = fn_8049B76C();
+RwBool _rwIm3DCreatePlatformTransformPipeline(RxPipeline **transformPipeline) {
+    RxPipeline *pipeline = RxPipelineCreate();
 
     if (pipeline != NULL) {
         RxPipeline *lockedPipeline;
 
         pipeline->pluginId = rwID_COREPLUGIN;
-        lockedPipeline = fn_8049CCB8(pipeline);
+        lockedPipeline = RxPipelineLock(pipeline);
         if (lockedPipeline != NULL) {
-            pipeline = fn_8049C1E0(fn_8049D0D0(lockedPipeline, NULL, fn_8049FB0C(), NULL));
+            pipeline = RxLockedPipeUnlock(RxLockedPipeAddFragment(
+                lockedPipeline, NULL, RxNodeDefinitionGetGameCubeImmInstance(), NULL));
             if (pipeline != NULL) {
                 *transformPipeline = pipeline;
-                fn_8049AC90(pipeline);
+                RwIm3DSetTransformPipeline(pipeline);
                 return TRUE;
             }
         }
         /* When the unlock fails, pipeline is NULL here, so the new pipeline is not destroyed, as
          * in the original; when the lock fails, it is destroyed */
-        fn_8049B800(pipeline);
+        _rxPipelineDestroy(pipeline);
     }
     return FALSE;
 }
 
-void fn_8049F948(RxPipeline **transformPipeline) {
-    fn_8049AC90(NULL);
+void _rwIm3DDestroyPlatformTransformPipeline(RxPipeline **transformPipeline) {
+    RwIm3DSetTransformPipeline(NULL);
     if (*transformPipeline != NULL) {
-        fn_8049B800(*transformPipeline);
+        _rxPipelineDestroy(*transformPipeline);
         *transformPipeline = NULL;
     }
 }
 
-void fn_8049F990(rwIm3DRenderPipelines *renderPipelines) {
-    fn_8049ACE0(NULL, rwPRIMTYPETRILIST);
-    fn_8049ACE0(NULL, rwPRIMTYPETRIFAN);
-    fn_8049ACE0(NULL, rwPRIMTYPETRISTRIP);
-    fn_8049ACE0(NULL, rwPRIMTYPELINELIST);
-    fn_8049ACE0(NULL, rwPRIMTYPEPOLYLINE);
+void _rwIm3DDestroyPlatformRenderPipelines(rwIm3DRenderPipelines *renderPipelines) {
+    RwIm3DSetRenderPipeline(NULL, rwPRIMTYPETRILIST);
+    RwIm3DSetRenderPipeline(NULL, rwPRIMTYPETRIFAN);
+    RwIm3DSetRenderPipeline(NULL, rwPRIMTYPETRISTRIP);
+    RwIm3DSetRenderPipeline(NULL, rwPRIMTYPELINELIST);
+    RwIm3DSetRenderPipeline(NULL, rwPRIMTYPEPOLYLINE);
 
     /* one pipeline serves the five render primitive types */
     if (renderPipelines->triList != NULL) {
-        fn_8049B800(renderPipelines->triList);
+        _rxPipelineDestroy(renderPipelines->triList);
     }
     renderPipelines->triList = NULL;
     renderPipelines->triFan = NULL;
@@ -51,33 +52,34 @@ void fn_8049F990(rwIm3DRenderPipelines *renderPipelines) {
     renderPipelines->polyLine = NULL;
 }
 
-RwBool fn_8049FA1C(rwIm3DRenderPipelines *renderPipelines) {
-    RxPipeline *pipeline = fn_8049B76C();
+RwBool _rwIm3DCreatePlatformRenderPipelines(rwIm3DRenderPipelines *renderPipelines) {
+    RxPipeline *pipeline = RxPipelineCreate();
 
     if (pipeline != NULL) {
         RxPipeline *lockedPipeline;
 
         pipeline->pluginId = rwID_COREPLUGIN;
-        lockedPipeline = fn_8049CCB8(pipeline);
+        lockedPipeline = RxPipelineLock(pipeline);
         if (lockedPipeline != NULL) {
-            pipeline = fn_8049C1E0(fn_8049D0D0(lockedPipeline, NULL, fn_804A0760(), NULL));
+            pipeline = RxLockedPipeUnlock(RxLockedPipeAddFragment(
+                lockedPipeline, NULL, RxNodeDefinitionGetGameCubeSubmitNoLight(), NULL));
             if (pipeline != NULL) {
                 renderPipelines->triList = pipeline;
                 renderPipelines->triFan = pipeline;
                 renderPipelines->triStrip = pipeline;
                 renderPipelines->lineList = pipeline;
                 renderPipelines->polyLine = pipeline;
-                fn_8049ACE0(pipeline, rwPRIMTYPETRILIST);
-                fn_8049ACE0(pipeline, rwPRIMTYPETRIFAN);
-                fn_8049ACE0(pipeline, rwPRIMTYPETRISTRIP);
-                fn_8049ACE0(pipeline, rwPRIMTYPELINELIST);
-                fn_8049ACE0(pipeline, rwPRIMTYPEPOLYLINE);
+                RwIm3DSetRenderPipeline(pipeline, rwPRIMTYPETRILIST);
+                RwIm3DSetRenderPipeline(pipeline, rwPRIMTYPETRIFAN);
+                RwIm3DSetRenderPipeline(pipeline, rwPRIMTYPETRISTRIP);
+                RwIm3DSetRenderPipeline(pipeline, rwPRIMTYPELINELIST);
+                RwIm3DSetRenderPipeline(pipeline, rwPRIMTYPEPOLYLINE);
                 return TRUE;
             }
         }
         /* When the unlock fails, pipeline is NULL here, so the new pipeline is not destroyed, as
          * in the original; when the lock fails, it is destroyed */
-        fn_8049B800(pipeline);
+        _rxPipelineDestroy(pipeline);
     }
     return FALSE;
 }

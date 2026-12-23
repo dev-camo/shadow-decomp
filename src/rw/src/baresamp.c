@@ -5,8 +5,8 @@
 
 /* The average color of row y (16.16) from x0 to x1 (16.16), weighing the edge pixels by how much
  * of them the span covers */
-static void fn_8048A178(const RwImage *image, RwFixed x0, RwFixed x1, RwFixed y,
-                        RwRGBAReal *result) {
+static void ImageResampleGetSpan(const RwImage *image, RwFixed x0, RwFixed x1, RwFixed y,
+                                 RwRGBAReal *result) {
     RwReal width = (RwReal)(x1 - x0) * (1.0f / 65536.0f);
     const RwRGBA *row = (const RwRGBA *)(image->cpPixels + (y >> 16) * image->stride);
     const RwRGBA *pixel = row + (x0 >> 16);
@@ -51,14 +51,14 @@ static void fn_8048A178(const RwImage *image, RwFixed x0, RwFixed x1, RwFixed y,
 
 /* The average color of the rectangle from x0 to x1 and y0 to y1 (16.16), weighing the edge rows by
  * how much of them it covers */
-static void fn_8048A50C(const RwImage *image, RwFixed x0, RwFixed x1, RwFixed y0, RwFixed y1,
-                        RwRGBAReal *result) {
+static void ImageResampleGetAvgPixel(const RwImage *image, RwFixed x0, RwFixed x1, RwFixed y0,
+                                     RwFixed y1, RwRGBAReal *result) {
     RwReal height = (RwReal)(y1 - y0) * (1.0f / 65536.0f);
     RwInt32 row = y0 >> 16; /* the first row, then each row covered completely */
     RwInt32 endY = y1 >> 16;
 
     if (row == endY) {
-        fn_8048A178(image, x0, x1, y0, result);
+        ImageResampleGetSpan(image, x0, x1, y0, result);
         RwRGBARealScale(result, result, height);
     } else {
         RwRGBAReal rowColor;
@@ -66,19 +66,19 @@ static void fn_8048A50C(const RwImage *image, RwFixed x0, RwFixed x1, RwFixed y0
         RwFixed nextY = (row + 1) << 16;
 
         /* The first row, covered from y0 */
-        fn_8048A178(image, x0, x1, y0, result);
+        ImageResampleGetSpan(image, x0, x1, y0, result);
         weight = (RwReal)(nextY - y0) * (1.0f / 65536.0f);
         RwRGBARealScale(result, result, weight);
 
         /* The rows covered completely */
         for (row = nextY >> 16; row != endY; row++) {
-            fn_8048A178(image, x0, x1, nextY, &rowColor);
+            ImageResampleGetSpan(image, x0, x1, nextY, &rowColor);
             nextY += 1 << 16;
             RwRGBARealAdd(result, &rowColor, result);
         }
 
         /* The last row, covered up to y1 */
-        fn_8048A178(image, x0, x1, nextY, &rowColor);
+        ImageResampleGetSpan(image, x0, x1, nextY, &rowColor);
         weight = (RwReal)(y1 - nextY) * (1.0f / 65536.0f);
         RwRGBARealScale(&rowColor, &rowColor, weight);
         RwRGBARealAdd(result, result, &rowColor);
@@ -93,7 +93,7 @@ static void fn_8048A50C(const RwImage *image, RwFixed x0, RwFixed x1, RwFixed y0
 
 /* Resamples a 32-bit image into destImage, each pixel the average of the source rectangle it
  * covers */
-RwImage *fn_8048A790(RwImage *destImage, const RwImage *sourceImage) {
+RwImage *RwImageResample(RwImage *destImage, const RwImage *sourceImage) {
     RwInt32 column;
     RwInt32 row;
     RwFixed x;
@@ -122,7 +122,7 @@ RwImage *fn_8048A790(RwImage *destImage, const RwImage *sourceImage) {
         for (column = 0; column < destWidth; column++) {
             RwRGBAReal color;
 
-            fn_8048A50C(sourceImage, x, x + xStep - 1, y, y + yStep - 1, &color);
+            ImageResampleGetAvgPixel(sourceImage, x, x + xStep - 1, y, y + yStep - 1, &color);
             RwRGBAFromRwRGBAReal(&destRow[column], &color);
             x += xStep;
         }
@@ -132,45 +132,45 @@ RwImage *fn_8048A790(RwImage *destImage, const RwImage *sourceImage) {
 }
 
 /* Creates a 32-bit resampled copy of an image (a 4 or 8-bit image goes through a 32-bit copy) */
-RwImage *fn_8048A96C(const RwImage *sourceImage, RwInt32 width, RwInt32 height) {
-    RwImage *resampled = fn_80487D08(width, height, 32);
+RwImage *RwImageCreateResample(const RwImage *sourceImage, RwInt32 width, RwInt32 height) {
+    RwImage *resampled = RwImageCreate(width, height, 32);
 
     if (resampled == NULL) {
         return NULL;
     }
-    if (fn_80487E18(resampled) == NULL) {
-        fn_80487DB0(resampled);
+    if (RwImageAllocatePixels(resampled) == NULL) {
+        RwImageDestroy(resampled);
         return NULL;
     }
 
     if (sourceImage->depth != 32) {
         /* A 4 or 8-bit image is resampled from a 32-bit copy */
-        RwImage *source32 = fn_80487D08(sourceImage->width, sourceImage->height, 32);
+        RwImage *source32 = RwImageCreate(sourceImage->width, sourceImage->height, 32);
 
         if (source32 == NULL) {
-            fn_80487F50(resampled);
-            fn_80487DB0(resampled);
+            RwImageFreePixels(resampled);
+            RwImageDestroy(resampled);
             return NULL;
         }
-        if (fn_80487E18(source32) == NULL) {
-            fn_80487DB0(source32);
-            fn_80487F50(resampled);
-            fn_80487DB0(resampled);
+        if (RwImageAllocatePixels(source32) == NULL) {
+            RwImageDestroy(source32);
+            RwImageFreePixels(resampled);
+            RwImageDestroy(resampled);
             return NULL;
         }
-        fn_804893B8(source32, sourceImage);
-        if (fn_8048A790(resampled, source32) == NULL) {
-            fn_80487F50(source32);
-            fn_80487DB0(source32);
-            fn_80487F50(resampled);
-            fn_80487DB0(resampled);
+        RwImageCopy(source32, sourceImage);
+        if (RwImageResample(resampled, source32) == NULL) {
+            RwImageFreePixels(source32);
+            RwImageDestroy(source32);
+            RwImageFreePixels(resampled);
+            RwImageDestroy(resampled);
             return NULL;
         }
-        fn_80487F50(source32);
-        fn_80487DB0(source32);
-    } else if (fn_8048A790(resampled, sourceImage) == NULL) {
-        fn_80487F50(resampled);
-        fn_80487DB0(resampled);
+        RwImageFreePixels(source32);
+        RwImageDestroy(source32);
+    } else if (RwImageResample(resampled, sourceImage) == NULL) {
+        RwImageFreePixels(resampled);
+        RwImageDestroy(resampled);
         return NULL;
     }
     return resampled;

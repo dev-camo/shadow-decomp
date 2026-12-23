@@ -17,8 +17,8 @@ RwInt32 lbl_805F1658;
 
 /* Registers the raster plugin data */
 RwInt32 fn_804953F0(void) {
-    return lbl_805F1658 =
-               fn_80489C54(sizeof(RwGameCubeRasterExt), rwID_DEVICEMODULE, NULL, NULL, NULL);
+    return lbl_805F1658 = RwRasterRegisterPlugin(sizeof(RwGameCubeRasterExt), rwID_DEVICEMODULE,
+                                                 NULL, NULL, NULL);
 }
 
 /* The size of a raster's mip level in GX tiles, 32-byte aligned; the whole raster's size while it
@@ -458,7 +458,7 @@ RwBool fn_804960B4(void *out, void *inOut, RwInt32 numIn) {
             rasterExt->lockedLevel = 0xFF;
             raster->privateFlags &= ~(rwRASTERPIXELLOCKED | rwRASTERPIXELLOCKEDRAW);
             parent->privateFlags &= ~(rwRASTERPIXELLOCKED | rwRASTERPIXELLOCKEDRAW);
-            fn_8048D2C0(raster, NULL);
+            RwTextureRasterGenerateMipmaps(raster, NULL);
         } else {
             rasterExt->lockedLevel = 0xFF;
             raster->privateFlags &= ~(rwRASTERPIXELLOCKED | rwRASTERPIXELLOCKEDRAW);

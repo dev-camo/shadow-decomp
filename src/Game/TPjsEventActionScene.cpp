@@ -163,7 +163,7 @@ bool TPjsEventActionScene::fn_80171378() {
     }
     int entryCount = field_0x64->m_header->m_entryCount;
     if (field_0x74 != 0) {
-        fn_8048D0C4(field_0x74);
+        RwTexDictionarySetCurrent(field_0x74);
     }
     for (int i = 2; i < entryCount + 2; i++) {
         if (fn_80170F94(fn_8004CA28(field_0x64, i)->name)) {

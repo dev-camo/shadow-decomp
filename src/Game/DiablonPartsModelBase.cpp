@@ -246,7 +246,7 @@ void UnkDiablonModel_802DB4D0::PlayBlend(int motion, int blendMotion, float fram
  * at two readable floats while there is a motion player. */
 void UnkDiablonModel_802DB4D0::UpdateTransform() {
     if (m_clump != 0 && m_rootMatrix != 0) {
-        RwFrame *root = fn_804872D8(static_cast<RwFrame *>(m_clump->object.parent));
+        RwFrame *root = RwFrameGetRoot(static_cast<RwFrame *>(m_clump->object.parent));
         if (m_player != 0) {
             Matrix34 matrix;
             fn_800163F4(&matrix, m_rootMatrix);
@@ -258,7 +258,7 @@ void UnkDiablonModel_802DB4D0::UpdateTransform() {
             }
         } else {
             root->modelling = fn_800591F0(*m_rootMatrix);
-            fn_8048722C(root);
+            RwFrameUpdateObjects(root);
         }
     }
 }

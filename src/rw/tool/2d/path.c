@@ -20,7 +20,7 @@ static Rt2dPath *fn_80474BEC(Rt2dPath *path) {
 
     if (path->points != NULL) {
         if (path->numPoints == rt2dPATHLOCKED) {
-            fn_8047DFC8(path->points);
+            _rwSListDestroy(path->points);
         } else {
             RwFree(path->points);
         }
@@ -34,8 +34,9 @@ static Rt2dPath *fn_80474BEC(Rt2dPath *path) {
  * the line's unscaled normal (x = dy, y = -dx) */
 #define PATHADDLINE(subpath, px, py)                                                               \
     do {                                                                                           \
-        RwInt32 numPoints_ = fn_8047E03C((subpath)->points);                                       \
-        rt2dPathNode *node_ = fn_8047DDBC((subpath)->points, rwMEMHINTDUR_EVENT | rwID_2DPLUGIN);  \
+        RwInt32 numPoints_ = _rwSListGetNumEntries((subpath)->points);                             \
+        rt2dPathNode *node_ =                                                                      \
+            _rwSListGetNewEntry((subpath)->points, rwMEMHINTDUR_EVENT | rwID_2DPLUGIN);            \
         RwV2d normal_;                                                                             \
         RwReal lengthSq_;                                                                          \
         RwReal length_;                                                                            \
@@ -47,8 +48,8 @@ static Rt2dPath *fn_80474BEC(Rt2dPath *path) {
         normal_.x = (py) - node_[-1].pos.y;                                                        \
         normal_.y = node_[-1].pos.x - (px);                                                        \
         lengthSq_ = normal_.x * normal_.x + normal_.y * normal_.y;                                 \
-        length_ = fn_80482340(lengthSq_);                                                          \
-        recip_ = fn_80482394(lengthSq_);                                                           \
+        length_ = _rwSqrt(lengthSq_);                                                              \
+        recip_ = _rwInvSqrt(lengthSq_);                                                            \
         node_->normal.x = normal_.x * recip_;                                                      \
         node_->normal.y = normal_.y * recip_;                                                      \
         node_->dist = node_[-1].dist + length_;                                                    \
@@ -69,8 +70,9 @@ static Rt2dPath *fn_80474BEC(Rt2dPath *path) {
 
 /* Starts a subpath at a point; a subpath that has points continues in a new one */
 Rt2dPath *fn_80474C7C(Rt2dPath *path, RwReal x, RwReal y) {
-    if (fn_8047E03C(path->curr->points) == 0) {
-        rt2dPathNode *node = fn_8047DDBC(path->curr->points, rwMEMHINTDUR_EVENT | rwID_2DPLUGIN);
+    if (_rwSListGetNumEntries(path->curr->points) == 0) {
+        rt2dPathNode *node =
+            _rwSListGetNewEntry(path->curr->points, rwMEMHINTDUR_EVENT | rwID_2DPLUGIN);
 
         node->type = rt2dMOVETO;
         node->pos.x = x;
@@ -107,8 +109,8 @@ Rt2dPath *fn_80474EA0(Rt2dPath *path, RwReal x, RwReal y) {
         normal_.x = (py) - (prev)->pos.y;                                                          \
         normal_.y = (prev)->pos.x - (px);                                                          \
         lengthSq_ = normal_.x * normal_.x + normal_.y * normal_.y;                                 \
-        length_ = fn_80482340(lengthSq_);                                                          \
-        recip_ = fn_80482394(lengthSq_);                                                           \
+        length_ = _rwSqrt(lengthSq_);                                                              \
+        recip_ = _rwInvSqrt(lengthSq_);                                                            \
         (node)->normal.x = normal_.x * recip_;                                                     \
         (node)->normal.y = normal_.y * recip_;                                                     \
         (node)->dist = (prev)->dist + length_;                                                     \
@@ -117,8 +119,9 @@ Rt2dPath *fn_80474EA0(Rt2dPath *path, RwReal x, RwReal y) {
 /* Adds a cubic curve through two control points */
 Rt2dPath *fn_80474FF8(Rt2dPath *path, RwReal x1, RwReal y1, RwReal x2, RwReal y2, RwReal x3,
                       RwReal y3) {
-    RwInt32 numPoints = fn_8047E03C(path->curr->points);
-    rt2dPathNode *node = fn_8047DEA0(path->curr->points, 3, rwMEMHINTDUR_EVENT | rwID_2DPLUGIN);
+    RwInt32 numPoints = _rwSListGetNumEntries(path->curr->points);
+    rt2dPathNode *node =
+        _rwSListGetNewEntries(path->curr->points, 3, rwMEMHINTDUR_EVENT | rwID_2DPLUGIN);
 
     CURVEPOINT(&node[0], &node[-1], x1, y1);
     if (numPoints > 1) {
@@ -143,9 +146,9 @@ Rt2dPath *fn_80474FF8(Rt2dPath *path, RwReal x1, RwReal y1, RwReal x2, RwReal y2
 /* Closes the current subpath back to its first point */
 Rt2dPath *fn_80475260(Rt2dPath *path) {
     Rt2dPath *curr = path->curr;
-    RwInt32 numPoints = fn_8047E03C(curr->points);
-    rt2dPathNode *first = fn_8047DFAC(curr->points);
-    rt2dPathNode *last = fn_8047E0CC(curr->points, numPoints - 1);
+    RwInt32 numPoints = _rwSListGetNumEntries(curr->points);
+    rt2dPathNode *first = _rwSListGetArray(curr->points);
+    rt2dPathNode *last = _rwSListGetEntry(curr->points, numPoints - 1);
     RwV2d pos;
     RwV2d normal; /* the closing line's unscaled normal, then the sum of the end points' normals */
     RwReal scale;
@@ -155,8 +158,8 @@ Rt2dPath *fn_80475260(Rt2dPath *path) {
     normal.y = last->pos.x - pos.x;
     if (normal.x != 0.0f || normal.y != 0.0f) {
         PATHADDLINE(path->curr, pos.x, pos.y);
-        first = fn_8047DFAC(curr->points);
-        last = fn_8047E0CC(curr->points, numPoints);
+        first = _rwSListGetArray(curr->points);
+        last = _rwSListGetEntry(curr->points, numPoints);
     }
     normal.x = first->normal.x + last->normal.x;
     normal.y = first->normal.y + last->normal.y;
@@ -173,7 +176,7 @@ Rt2dPath *fn_8047548C(void) {
 
     fn_80475E2C(path->next);
     path->next = NULL;
-    fn_8047DDB0(path->points);
+    _rwSListEmpty(path->points);
     path->closed = FALSE;
     path->flat = TRUE;
     path->curr = path;
@@ -269,11 +272,12 @@ Rt2dPath *fn_804758C8(Rt2dPath *flat, const Rt2dPath *path) {
 
     lbl_805E1950.pixelSizeSq = fn_80474168();
     if (path->numPoints == rt2dPATHLOCKED) {
-        node = fn_8047DFAC(path->points);
+        node = _rwSListGetArray(path->points);
     } else {
         node = path->points;
     }
-    numPoints = path->numPoints == rt2dPATHLOCKED ? fn_8047E03C(path->points) : path->numPoints;
+    numPoints =
+        path->numPoints == rt2dPATHLOCKED ? _rwSListGetNumEntries(path->points) : path->numPoints;
     for (i = 0; i < numPoints; i++, node++) {
         if (node->type == rt2dCURVETO) {
             RwV2d bezier[4];
@@ -288,7 +292,8 @@ Rt2dPath *fn_804758C8(Rt2dPath *flat, const Rt2dPath *path) {
         } else if (node->type == rt2dLINETO) {
             PATHADDLINE(flat, node->pos.x, node->pos.y);
         } else {
-            *(rt2dPathNode *)fn_8047DDBC(flat->points, rwMEMHINTDUR_EVENT | rwID_2DPATH) = *node;
+            *(rt2dPathNode *)_rwSListGetNewEntry(flat->points, rwMEMHINTDUR_EVENT | rwID_2DPATH) =
+                *node;
         }
     }
     if (path->closed) {
@@ -303,7 +308,7 @@ Rt2dPath *fn_80475B4C(Rt2dPath *path) {
         RwInt32 numPoints;
 
         path->next = fn_80475B4C(path->next);
-        numPoints = fn_8047E03C(path->points);
+        numPoints = _rwSListGetNumEntries(path->points);
         if (numPoints == 1) {
             path = fn_80474BEC(path);
         }
@@ -324,7 +329,7 @@ RwBool fn_80475E2C(Rt2dPath *path) {
 /* Frees a path's points and destroys the subpaths after it, leaving the path empty */
 static void fn_804760C8(Rt2dPath *path) {
     if (path->numPoints == rt2dPATHLOCKED) {
-        fn_8047DFC8(path->points);
+        _rwSListDestroy(path->points);
     } else if (path->points != NULL) {
         RwFree(path->points);
     }
@@ -358,14 +363,14 @@ Rt2dPath *fn_80476510(Rt2dPath *path) {
     Rt2dPath *result = path;
 
     if (path != NULL && path->numPoints != rt2dPATHLOCKED) {
-        RwSList *list = fn_8047DC90(sizeof(rt2dPathNode), rwMEMHINTDUR_EVENT | rwID_2DPATH);
+        RwSList *list = _rwSListCreate(sizeof(rt2dPathNode), rwMEMHINTDUR_EVENT | rwID_2DPATH);
 
         if (list != NULL) {
             void *points;
             RwInt32 numPoints;
 
             if (path->numPoints == rt2dPATHLOCKED) {
-                points = fn_8047DFAC(path->points);
+                points = _rwSListGetArray(path->points);
             } else {
                 points = path->points;
             }
@@ -373,10 +378,11 @@ Rt2dPath *fn_80476510(Rt2dPath *path) {
              * differ from the original in 30 words; points as a conditional expression too, in 16.
              * fn_804758C8 selects the same two values and compiles to the same code with either
              * form of either, so it is written like this function. */
-            numPoints =
-                path->numPoints == rt2dPATHLOCKED ? fn_8047E03C(path->points) : path->numPoints;
+            numPoints = path->numPoints == rt2dPATHLOCKED ? _rwSListGetNumEntries(path->points)
+                                                          : path->numPoints;
             if (numPoints != 0) {
-                void *entries = fn_8047DEA0(list, numPoints, rwMEMHINTDUR_EVENT | rwID_2DPATH);
+                void *entries =
+                    _rwSListGetNewEntries(list, numPoints, rwMEMHINTDUR_EVENT | rwID_2DPATH);
 
                 if (entries != NULL) {
                     memcpy(entries, points, numPoints * sizeof(rt2dPathNode));
@@ -396,9 +402,9 @@ Rt2dPath *fn_80476510(Rt2dPath *path) {
 /* Turns the points of each subpath back into arrays */
 Rt2dPath *fn_80476830(Rt2dPath *path) {
     if (path != NULL && path->numPoints == rt2dPATHLOCKED) {
-        RwInt32 numPoints = fn_8047E03C(path->points);
+        RwInt32 numPoints = _rwSListGetNumEntries(path->points);
 
-        path->points = fn_8047E044(path->points);
+        path->points = _rwSListToArray(path->points);
         path->numPoints = numPoints;
         fn_80476830(path->next);
     }
@@ -407,12 +413,13 @@ Rt2dPath *fn_80476830(Rt2dPath *path) {
 
 void fn_80476A0C(void) {
     fn_80475E2C(lbl_805E1950.scratchPath);
-    fn_8047FCDC(lbl_805E1950.pathFreeList);
+    RwFreeListDestroy(lbl_805E1950.pathFreeList);
     lbl_805E1950.pathFreeList = NULL;
 }
 
 RwBool fn_80476A58(void) {
-    lbl_805E1950.pathFreeList = fn_8047FC04(sizeof(Rt2dPath), lbl_805EDE50, 4, lbl_805EDE54,
+    lbl_805E1950.pathFreeList =
+        RwFreeListCreateAndPreallocateSpace(sizeof(Rt2dPath), lbl_805EDE50, 4, lbl_805EDE54,
                                             &lbl_805E26A8, rwMEMHINTDUR_GLOBAL | rwID_2DPATH);
     lbl_805E1950.scratchPath = fn_80476490();
     fn_80476510(lbl_805E1950.scratchPath);
@@ -437,10 +444,10 @@ static Rt2dPath *fn_80476ABC(Rt2dPath *path, rt2dStreamPath *header, RwStream *s
     }
     if (path->numPoints != 0) {
         if (path->numPoints * sizeof(rt2dPathNode) !=
-            fn_80480D4C(stream, points, path->numPoints * sizeof(rt2dPathNode))) {
+            RwStreamRead(stream, points, path->numPoints * sizeof(rt2dPathNode))) {
             return NULL;
         }
-        fn_8047D158(points, path->numPoints * sizeof(rt2dPathNode));
+        RwMemLittleEndian32(points, path->numPoints * sizeof(rt2dPathNode));
     }
     for (i = 0; i < header->numPoints; i++) {
         rt2dPathNode *node = &points[i];
@@ -451,7 +458,7 @@ static Rt2dPath *fn_80476ABC(Rt2dPath *path, rt2dStreamPath *header, RwStream *s
     }
     path->points = points;
     if (header->flags & rt2dSTREAMPATHNEXT) {
-        if (fn_8047CF50(stream, rwID_2DPATH, NULL, NULL)) {
+        if (RwStreamFindChunk(stream, rwID_2DPATH, NULL, NULL)) {
             path->next = fn_80476C4C(stream);
         } else {
             return NULL;
@@ -472,10 +479,10 @@ Rt2dPath *fn_80476C4C(RwStream *stream) {
 
     path = fn_80476490();
     result = path;
-    if (fn_80480D4C(stream, &header, sizeof(header)) != sizeof(header)) {
+    if (RwStreamRead(stream, &header, sizeof(header)) != sizeof(header)) {
         result = NULL;
     } else {
-        fn_8047D254(&header, sizeof(header));
+        RwMemNative32(&header, sizeof(header));
         switch (header.type) {
         case 1:
             result = fn_80476ABC(path, &header, stream);

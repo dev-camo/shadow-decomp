@@ -530,7 +530,7 @@ RwResEntry *fn_8046D4C8(RpWorld *world, RpWorldSector *sector, void *owner,
         resEntry->destroyNotify = fn_8046288C;
         sector->repEntry = resEntry;
     } else {
-        resEntry = fn_80480878(owner, resEntryOwner, size, fn_8046288C);
+        resEntry = RwResourcesAllocateResEntry(owner, resEntryOwner, size, fn_8046288C);
     }
 
     memory = resEntry + 1;

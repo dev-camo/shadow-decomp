@@ -1,11 +1,11 @@
 /* RenderWare pipeline library: the execution context and destroying packets. */
 #include "rw/rwcore.h"
 
-RxExecutionContext lbl_805E3260;
+RxExecutionContext _rxExecCtxGlobal;
 
 /* Destroys a packet: frees the heap data of each of its clusters that has any and empties them,
  * and marks its pipeline's embedded packet unused */
-void fn_8049B14C(RxPacket *packet) {
+void _rxPacketDestroy(RxPacket *packet) {
     RwUInt32 count;
     RxCluster *cluster = packet->clusters;
 
@@ -14,7 +14,7 @@ void fn_8049B14C(RxPacket *packet) {
     do {
         if (cluster->clusterRef != NULL) {
             if (cluster->data != NULL && !(cluster->flags & rxCLFLAGS_EXTERNAL)) {
-                fn_8049EA2C(lbl_805F169C, cluster->data);
+                RxHeapFree(_rxHeapGlobal, cluster->data);
             }
             /* Matching workaround: the original clears flags and stride with one 32-bit store
              * (USA (GUPE8P) 0x8049B1B0); assigning the two 16-bit members separately (in either

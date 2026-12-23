@@ -61,9 +61,10 @@ bool TTextureChange::Setup(UnkTextureAnimDesc_8004F22C *descs, int count) {
         UnkTextureAnimDesc_8004F22C *desc = &descs[i];
         entry = &m_entries[m_entryCount];
         entry->material = desc->material;
-        dict = fn_8048D0D8();
+        dict = RwTexDictionaryGetCurrent();
         if (dict != NULL) {
-            RwTexture *baseTex = fn_8048CFFC(dict, desc->holder->data->baseName);
+            RwTexture *baseTex =
+                RwTexDictionaryFindNamedTexture(dict, desc->holder->data->baseName);
             if (baseTex != NULL) {
                 entry->data = desc->holder->data;
                 entry->baseTexture = baseTex;
@@ -74,7 +75,7 @@ bool TTextureChange::Setup(UnkTextureAnimDesc_8004F22C *descs, int count) {
                     const UnkTextureAnimFrame_8004F0A4 *frames =
                         reinterpret_cast<UnkTextureAnimFrame_8004F0A4 *>(entry->data + 1);
                     sprintf(texName, "%s.%d", entry->data->prefix, frames[j].textureIndex);
-                    entry->textures[j] = fn_8048CFFC(dict, texName);
+                    entry->textures[j] = RwTexDictionaryFindNamedTexture(dict, texName);
                 }
                 m_entryCount++;
             }

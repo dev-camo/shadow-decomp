@@ -39,7 +39,7 @@ static RwInt32 fn_8047832C(const RwChar *string, RwUInt32 count, RtCharset *char
      * The original keeps it in f8 (0x804783D8), a register given out after those of the loop's
      * intermediate values; with recipWidth / 2.0f it is f1. Revisit if another form gives f8. */
     halfTexelU = 1.0f / (RwReal)charSet->width / 2.0f;
-    camera = lbl_805F15B4->curCamera;
+    camera = RwEngineInstance->curCamera;
     cameraRaster = camera->frameBuffer;
     screenHeight = cameraRaster->height;
     screenWidth = cameraRaster->width;

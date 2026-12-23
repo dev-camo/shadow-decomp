@@ -75,10 +75,11 @@ static inline RwUInt8 *WorldMemoryTake(RwUInt8 **memory, RwUInt32 size) {
 /* world rights stream read */
 RwStream *fn_80454AA4(RwStream *stream, RwInt32 length, void *object, RwInt32 offset,
                       RwInt32 size) {
-    if (fn_8047D868(stream, (RwInt32 *)&lbl_805F14AC, sizeof(RwInt32)) == NULL) {
+    if (RwStreamReadInt32(stream, (RwInt32 *)&lbl_805F14AC, sizeof(RwInt32)) == NULL) {
         return NULL;
     }
-    if (length == 8 && fn_8047D868(stream, (RwInt32 *)&lbl_805F14A8, sizeof(RwInt32)) == NULL) {
+    if (length == 8 &&
+        RwStreamReadInt32(stream, (RwInt32 *)&lbl_805F14A8, sizeof(RwInt32)) == NULL) {
         return NULL;
     }
     return stream;
@@ -89,10 +90,12 @@ RwStream *fn_80454B20(RwStream *stream, RwInt32 length, const void *object, RwIn
                       RwInt32 size) {
     const RpWorld *world = object;
 
-    if (fn_8047D458(stream, (RwInt32 *)&world->pipeline->pluginId, sizeof(RwInt32)) == NULL) {
+    if (RwStreamWriteInt32(stream, (RwInt32 *)&world->pipeline->pluginId, sizeof(RwInt32)) ==
+        NULL) {
         return NULL;
     }
-    if (fn_8047D458(stream, (RwInt32 *)&world->pipeline->pluginData, sizeof(RwInt32)) != NULL) {
+    if (RwStreamWriteInt32(stream, (RwInt32 *)&world->pipeline->pluginData, sizeof(RwInt32)) !=
+        NULL) {
         return stream;
     }
     return NULL;
@@ -111,10 +114,11 @@ RwInt32 fn_80454B9C(const void *object, RwInt32 offset, RwInt32 size) {
 /* world sector rights stream read */
 RwStream *fn_80454BC4(RwStream *stream, RwInt32 length, void *object, RwInt32 offset,
                       RwInt32 size) {
-    if (fn_8047D868(stream, (RwInt32 *)&lbl_805F14A4, sizeof(RwInt32)) == NULL) {
+    if (RwStreamReadInt32(stream, (RwInt32 *)&lbl_805F14A4, sizeof(RwInt32)) == NULL) {
         return NULL;
     }
-    if (length == 8 && fn_8047D868(stream, (RwInt32 *)&lbl_805F14A0, sizeof(RwInt32)) == NULL) {
+    if (length == 8 &&
+        RwStreamReadInt32(stream, (RwInt32 *)&lbl_805F14A0, sizeof(RwInt32)) == NULL) {
         return NULL;
     }
     return stream;
@@ -125,10 +129,12 @@ RwStream *fn_80454C40(RwStream *stream, RwInt32 length, const void *object, RwIn
                       RwInt32 size) {
     const RpWorldSector *sector = object;
 
-    if (fn_8047D458(stream, (RwInt32 *)&sector->pipeline->pluginId, sizeof(RwInt32)) == NULL) {
+    if (RwStreamWriteInt32(stream, (RwInt32 *)&sector->pipeline->pluginId, sizeof(RwInt32)) ==
+        NULL) {
         return NULL;
     }
-    if (fn_8047D458(stream, (RwInt32 *)&sector->pipeline->pluginData, sizeof(RwInt32)) != NULL) {
+    if (RwStreamWriteInt32(stream, (RwInt32 *)&sector->pipeline->pluginData, sizeof(RwInt32)) !=
+        NULL) {
         return stream;
     }
     return NULL;
@@ -155,17 +161,17 @@ static RpWorldSector *fn_80454CE4(RwStream *stream, RwUInt8 **memory, RpWorld *w
     RwBool status = TRUE;
     RwInt32 i;
 
-    if (!fn_8047CF50(stream, rwID_STRUCT, NULL, &version)) {
+    if (!RwStreamFindChunk(stream, rwID_STRUCT, NULL, &version)) {
         return NULL;
     }
     if (version < rwLIBRARYBASEVERSION || version > RW_STREAM_VERSION) {
         RPWORLDERROR((E_RW_BADVERSION));
         return NULL;
     }
-    if (fn_80480D4C(stream, &header, sizeof(header)) != sizeof(header)) {
+    if (RwStreamRead(stream, &header, sizeof(header)) != sizeof(header)) {
         return NULL;
     }
-    fn_8047D254(&header, sizeof(header));
+    RwMemNative32(&header, sizeof(header));
 
     sector = (RpWorldSector *)WorldMemoryTake(memory, lbl_8056D880.sizeOfStruct);
     if (sector == NULL) {
@@ -199,7 +205,8 @@ static RpWorldSector *fn_80454CE4(RwStream *stream, RwUInt8 **memory, RpWorld *w
                 RPWORLDERROR((E_RW_NOMEM, vertexSize));
                 status = FALSE;
             }
-            if (status && fn_8047D784(stream, (RwReal *)sector->vertices, vertexSize) == NULL) {
+            if (status &&
+                RwStreamReadReal(stream, (RwReal *)sector->vertices, vertexSize) == NULL) {
                 status = FALSE;
             }
 
@@ -211,7 +218,7 @@ static RpWorldSector *fn_80454CE4(RwStream *stream, RwUInt8 **memory, RpWorld *w
                     RPWORLDERROR((E_RW_NOMEM, normalSize));
                     status = FALSE;
                 }
-                if (status && normalSize != fn_80480D4C(stream, sector->normals, normalSize)) {
+                if (status && normalSize != RwStreamRead(stream, sector->normals, normalSize)) {
                     status = FALSE;
                 }
             }
@@ -224,7 +231,7 @@ static RpWorldSector *fn_80454CE4(RwStream *stream, RwUInt8 **memory, RpWorld *w
                     RPWORLDERROR((E_RW_NOMEM, preLitSize));
                     status = FALSE;
                 }
-                if (status && fn_80480D4C(stream, sector->preLitLum, preLitSize) == 0) {
+                if (status && RwStreamRead(stream, sector->preLitLum, preLitSize) == 0) {
                     status = FALSE;
                 }
             }
@@ -239,8 +246,8 @@ static RpWorldSector *fn_80454CE4(RwStream *stream, RwUInt8 **memory, RpWorld *w
                         status = FALSE;
                         break;
                     }
-                    if (status &&
-                        fn_8047D784(stream, (RwReal *)sector->texCoords[i], texCoordSize) == NULL) {
+                    if (status && RwStreamReadReal(stream, (RwReal *)sector->texCoords[i],
+                                                   texCoordSize) == NULL) {
                         status = FALSE;
                         break;
                     }
@@ -256,7 +263,8 @@ static RpWorldSector *fn_80454CE4(RwStream *stream, RwUInt8 **memory, RpWorld *w
                 RPWORLDERROR((E_RW_NOMEM, triangleSize));
                 status = FALSE;
             }
-            if (status && fn_8047D684(stream, (RwInt16 *)sector->triangles, triangleSize) == NULL) {
+            if (status &&
+                RwStreamReadInt16(stream, (RwInt16 *)sector->triangles, triangleSize) == NULL) {
                 status = FALSE;
             }
 
@@ -276,14 +284,14 @@ static RpWorldSector *fn_80454CE4(RwStream *stream, RwUInt8 **memory, RpWorld *w
     }
 
     if (status) {
-        fn_8048209C(&lbl_8056D880, sector);
+        _rwPluginRegistryInitObject(&lbl_8056D880, sector);
         lbl_805F14A4 = 0;
         lbl_805F14A0 = 0;
-        if (status && fn_804816AC(&lbl_8056D880, stream, sector) == NULL) {
+        if (status && _rwPluginRegistryReadDataChunks(&lbl_8056D880, stream, sector) == NULL) {
             status = FALSE;
         }
         if (status && lbl_805F14A4 != 0) {
-            fn_80481870(&lbl_8056D880, lbl_805F14A4, sector, lbl_805F14A0);
+            _rwPluginRegistryInvokeRights(&lbl_8056D880, lbl_805F14A4, sector, lbl_805F14A0);
         }
     }
 
@@ -308,7 +316,7 @@ static RpPlaneSector *fn_804552AC(RwStream *stream, RwUInt8 **memory, RpWorld *w
     RpPlaneSector *plane;
     RwBool status = TRUE;
 
-    if (!fn_8047CF50(stream, rwID_STRUCT, &length, &version)) {
+    if (!RwStreamFindChunk(stream, rwID_STRUCT, &length, &version)) {
         return NULL;
     }
     if (version < rwLIBRARYBASEVERSION || version > RW_STREAM_VERSION) {
@@ -316,10 +324,10 @@ static RpPlaneSector *fn_804552AC(RwStream *stream, RwUInt8 **memory, RpWorld *w
         return NULL;
     }
     memset(&header, 0, sizeof(header));
-    if (length != fn_80480D4C(stream, &header, length)) {
+    if (length != RwStreamRead(stream, &header, length)) {
         return NULL;
     }
-    fn_8047D254(&header, sizeof(header));
+    RwMemNative32(&header, sizeof(header));
 
     plane = (RpPlaneSector *)WorldMemoryTake(memory, sizeof(RpPlaneSector));
     if (plane == NULL) {
@@ -338,7 +346,7 @@ static RpPlaneSector *fn_804552AC(RwStream *stream, RwUInt8 **memory, RpWorld *w
     }
 
     if (header.leftIsWorldSector) {
-        if (!fn_8047CF50(stream, rwID_ATOMICSECT, NULL, &version)) {
+        if (!RwStreamFindChunk(stream, rwID_ATOMICSECT, NULL, &version)) {
             status = FALSE;
         }
         if (status && (version < rwLIBRARYBASEVERSION || version > RW_STREAM_VERSION)) {
@@ -353,7 +361,7 @@ static RpPlaneSector *fn_804552AC(RwStream *stream, RwUInt8 **memory, RpWorld *w
             }
         }
     } else {
-        if (!fn_8047CF50(stream, rwID_PLANESECT, NULL, &version)) {
+        if (!RwStreamFindChunk(stream, rwID_PLANESECT, NULL, &version)) {
             status = FALSE;
         }
         if (status && (version < rwLIBRARYBASEVERSION || version > RW_STREAM_VERSION)) {
@@ -371,7 +379,7 @@ static RpPlaneSector *fn_804552AC(RwStream *stream, RwUInt8 **memory, RpWorld *w
 
     if (status) {
         if (header.rightIsWorldSector) {
-            if (!fn_8047CF50(stream, rwID_ATOMICSECT, NULL, &version)) {
+            if (!RwStreamFindChunk(stream, rwID_ATOMICSECT, NULL, &version)) {
                 status = FALSE;
             }
             if (status && (version < rwLIBRARYBASEVERSION || version > RW_STREAM_VERSION)) {
@@ -386,7 +394,7 @@ static RpPlaneSector *fn_804552AC(RwStream *stream, RwUInt8 **memory, RpWorld *w
                 }
             }
         } else {
-            if (!fn_8047CF50(stream, rwID_PLANESECT, NULL, &version)) {
+            if (!RwStreamFindChunk(stream, rwID_PLANESECT, NULL, &version)) {
                 status = FALSE;
             }
             if (status && (version < rwLIBRARYBASEVERSION || version > RW_STREAM_VERSION)) {
@@ -433,7 +441,7 @@ RpWorld *fn_804556F4(RwStream *stream) {
     RpMaterial *material;
     RwInt32 i;
 
-    if (!fn_8047CF50(stream, rwID_STRUCT, &length, &version)) {
+    if (!RwStreamFindChunk(stream, rwID_STRUCT, &length, &version)) {
         return NULL;
     }
     if (version < rwLIBRARYBASEVERSION || version > RW_STREAM_VERSION) {
@@ -441,7 +449,7 @@ RpWorld *fn_804556F4(RwStream *stream) {
         return NULL;
     }
     memset(&header, 0, sizeof(header));
-    if (length != fn_80480D4C(stream, &header, length)) {
+    if (length != RwStreamRead(stream, &header, length)) {
         return NULL;
     }
     /* old streams with collision sectors are not read */
@@ -449,7 +457,7 @@ RpWorld *fn_804556F4(RwStream *stream) {
         RPWORLDERROR((E_RW_BADVERSION));
         return NULL;
     }
-    fn_8047D254(&header, sizeof(header));
+    RwMemNative32(&header, sizeof(header));
 
     size = lbl_8056D898.sizeOfStruct;
     size += header.numPlaneSectors * sizeof(RpPlaneSector);
@@ -501,7 +509,7 @@ RpWorld *fn_804556F4(RwStream *stream) {
     rwLinkListInitialize(&world->lightList);
     rwLinkListInitialize(&world->directionalLightList);
 
-    if (!fn_8047CF50(stream, rwID_MATLIST, NULL, &chunkVersion)) {
+    if (!RwStreamFindChunk(stream, rwID_MATLIST, NULL, &chunkVersion)) {
         fn_8045FFA0(world);
         return NULL;
     }
@@ -516,7 +524,7 @@ RpWorld *fn_804556F4(RwStream *stream) {
     }
 
     if (header.rootIsWorldSector) {
-        if (!fn_8047CF50(stream, rwID_ATOMICSECT, NULL, &chunkVersion)) {
+        if (!RwStreamFindChunk(stream, rwID_ATOMICSECT, NULL, &chunkVersion)) {
             fn_8045FFA0(world);
             return NULL;
         }
@@ -532,7 +540,7 @@ RpWorld *fn_804556F4(RwStream *stream) {
             return NULL;
         }
     } else {
-        if (!fn_8047CF50(stream, rwID_PLANESECT, NULL, &chunkVersion)) {
+        if (!RwStreamFindChunk(stream, rwID_PLANESECT, NULL, &chunkVersion)) {
             fn_8045FFA0(world);
             return NULL;
         }
@@ -563,15 +571,15 @@ RpWorld *fn_804556F4(RwStream *stream) {
         }
     }
 
-    fn_8048209C(&lbl_8056D898, world);
+    _rwPluginRegistryInitObject(&lbl_8056D898, world);
     lbl_805F14AC = 0;
     lbl_805F14A8 = 0;
-    if (fn_804816AC(&lbl_8056D898, stream, world) == NULL) {
+    if (_rwPluginRegistryReadDataChunks(&lbl_8056D898, stream, world) == NULL) {
         fn_8045FFA0(world);
         return NULL;
     }
     if (lbl_805F14AC != 0) {
-        fn_80481870(&lbl_8056D898, lbl_805F14AC, world, lbl_805F14A8);
+        _rwPluginRegistryInvokeRights(&lbl_8056D898, lbl_805F14AC, world, lbl_805F14A8);
     }
     if (fn_8045FDB0(world) == NULL) {
         fn_8045FFA0(world);

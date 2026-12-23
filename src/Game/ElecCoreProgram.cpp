@@ -323,7 +323,8 @@ void ElecCoreProgram::RotateParts(float dt) {
             fn_80109AF8(m_partFrames[search.id], rwCOMBINEREPLACE, s_partMotions[i].angleZ);
             fn_800E9C64(m_partFrames[search.id], rwCOMBINEPRECONCAT, s_partMotions[i].angleX);
             fn_800E9CEC(m_partFrames[search.id], rwCOMBINEPRECONCAT, m_partAngles[search.id]);
-            fn_804876E8(m_partFrames[search.id], &m_partMatrices[search.id], rwCOMBINEPOSTCONCAT);
+            RwFrameTransform(m_partFrames[search.id], &m_partMatrices[search.id],
+                             rwCOMBINEPOSTCONCAT);
         }
     }
 }
@@ -359,8 +360,8 @@ void ElecCoreProgram::UpdateBreakScale() {
 
             RwV3d scale = {factor, factor, factor};
 
-            fn_8048764C(m_partFrames[0], &scale, rwCOMBINEREPLACE);
-            fn_804876E8(m_partFrames[0], &m_partMatrices[0], rwCOMBINEPOSTCONCAT);
+            RwFrameScale(m_partFrames[0], &scale, rwCOMBINEREPLACE);
+            RwFrameTransform(m_partFrames[0], &m_partMatrices[0], rwCOMBINEPOSTCONCAT);
         }
 
         if (m_partFrames[8] != 0) {
@@ -376,8 +377,8 @@ void ElecCoreProgram::UpdateBreakScale() {
 
             RwV3d scale = {factor, factor, factor};
 
-            fn_8048764C(m_partFrames[8], &scale, rwCOMBINEREPLACE);
-            fn_804876E8(m_partFrames[8], &m_partMatrices[8], rwCOMBINEPOSTCONCAT);
+            RwFrameScale(m_partFrames[8], &scale, rwCOMBINEREPLACE);
+            RwFrameTransform(m_partFrames[8], &m_partMatrices[8], rwCOMBINEPOSTCONCAT);
         }
     }
 }

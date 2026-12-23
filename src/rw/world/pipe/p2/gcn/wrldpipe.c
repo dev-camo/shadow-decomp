@@ -35,7 +35,7 @@ RwBool fn_804631D8(void) {
 void fn_80463244(void) {
     fn_804626F8(NULL);
     if (RXPIPELINEGLOBAL(platformWorldSectorPipeline) != NULL) {
-        fn_8049B800(RXPIPELINEGLOBAL(platformWorldSectorPipeline));
+        _rxPipelineDestroy(RXPIPELINEGLOBAL(platformWorldSectorPipeline));
         RXPIPELINEGLOBAL(platformWorldSectorPipeline) = NULL;
     }
 }
@@ -55,7 +55,7 @@ RwBool fn_80463298(void) {
 void fn_80463308(void) {
     fn_80462734(NULL);
     if (RXPIPELINEGLOBAL(platformAtomicPipeline) != NULL) {
-        fn_8049B800(RXPIPELINEGLOBAL(platformAtomicPipeline));
+        _rxPipelineDestroy(RXPIPELINEGLOBAL(platformAtomicPipeline));
         RXPIPELINEGLOBAL(platformAtomicPipeline) = NULL;
     }
 }

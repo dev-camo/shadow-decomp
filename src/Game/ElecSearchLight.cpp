@@ -572,9 +572,9 @@ void ElecSearchLight::OnDraw(RednerDrawArgs &args) {
     RwMatrix matrix;
 
     RwMatrixSetIdentity(&matrix);
-    if (fn_8049A82C(m_cone, 26, &matrix, rwIM3D_VERTEXXYZ | rwIM3D_VERTEXRGBA)) {
-        fn_8049AAF8(rwPRIMTYPETRISTRIP);
-        fn_8049A90C();
+    if (RwIm3DTransform(m_cone, 26, &matrix, rwIM3D_VERTEXXYZ | rwIM3D_VERTEXRGBA)) {
+        RwIm3DRenderPrimitive(rwPRIMTYPETRISTRIP);
+        RwIm3DEnd();
     }
 
     RwRenderStateSet(rwRENDERSTATECULLMODE, (void *)cullMode);

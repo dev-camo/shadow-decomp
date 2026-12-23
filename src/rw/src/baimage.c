@@ -35,7 +35,7 @@ typedef struct rwImageGlobals {
 CHECK_SIZEOF(rwImageGlobals, 0x220);
 
 #define RWIMAGEGLOBAL(var)                                                                         \
-    (RWPLUGINOFFSET(rwImageGlobals, lbl_805F15B4, lbl_805F15C0.globalsOffset)->var)
+    (RWPLUGINOFFSET(rwImageGlobals, RwEngineInstance, imageModule.globalsOffset)->var)
 
 /* A function called with each file path tried for a file name; it returns NULL to stop */
 typedef RwChar *(*ImagePathCallBack)(RwChar *path, void *data);
@@ -48,33 +48,34 @@ typedef struct ImageReadData {
 CHECK_SIZEOF(ImageReadData, 0x8);
 
 /* The image plugin registry */
-static RwPluginRegistry lbl_8056E000 = {sizeof(RwImage), sizeof(RwImage), 0, 0, NULL, NULL};
+static RwPluginRegistry imageTKList = {sizeof(RwImage), sizeof(RwImage), 0, 0, NULL, NULL};
 
-static RwFreeList lbl_805E2CA0; /* the image free list */
-static RwFreeList lbl_805E2CC4; /* the image format free list */
+static RwFreeList _rwImageFreeList;
+static RwFreeList _rwImageFormatFreeList;
 
-static RwInt32 lbl_805EDEE8 = 128; /* images, and image formats, per free list block */
-static RwInt32 lbl_805EDEEC = 1;   /* image free list blocks to preallocate */
-static RwInt32 lbl_805EDEF0 = 1;   /* image format free list blocks to preallocate */
+static RwInt32 _rwImageFreeListBlockSize = 128; /* images, and image formats, per free list block */
+static RwInt32 _rwImageFreeListPreallocBlocks = 1; /* image free list blocks to preallocate */
+/* image format free list blocks to preallocate */
+static RwInt32 _rwImageFormatFreeListPreallocBlocks = 1;
 
-static RwModuleInfo lbl_805F15C0; /* the image module */
+static RwModuleInfo imageModule;
 
 /* Opens the image module: its free lists, the empty image path, a gamma of 1 and the scratch
  * memory paths are built in */
-void *fn_80487914(void *instance, RwInt32 offset, RwInt32 size) {
-    lbl_805F15C0.globalsOffset = offset;
-    RWIMAGEGLOBAL(imageFreeList) =
-        fn_8047FC04(lbl_8056E000.sizeOfStruct, lbl_805EDEE8, 4, lbl_805EDEEC, &lbl_805E2CA0,
-                    rwMEMHINTDUR_GLOBAL | rwID_IMAGE);
+void *_rwImageOpen(void *instance, RwInt32 offset, RwInt32 size) {
+    imageModule.globalsOffset = offset;
+    RWIMAGEGLOBAL(imageFreeList) = RwFreeListCreateAndPreallocateSpace(
+        imageTKList.sizeOfStruct, _rwImageFreeListBlockSize, 4, _rwImageFreeListPreallocBlocks,
+        &_rwImageFreeList, rwMEMHINTDUR_GLOBAL | rwID_IMAGE);
     if (RWIMAGEGLOBAL(imageFreeList) == NULL) {
         return NULL;
     }
 
-    RWIMAGEGLOBAL(imageFormatFreeList) =
-        fn_8047FC04(sizeof(rwImageFormat), lbl_805EDEE8, 4, lbl_805EDEF0, &lbl_805E2CC4,
-                    rwMEMHINTDUR_GLOBAL | rwID_IMAGEMODULE);
+    RWIMAGEGLOBAL(imageFormatFreeList) = RwFreeListCreateAndPreallocateSpace(
+        sizeof(rwImageFormat), _rwImageFreeListBlockSize, 4, _rwImageFormatFreeListPreallocBlocks,
+        &_rwImageFormatFreeList, rwMEMHINTDUR_GLOBAL | rwID_IMAGEMODULE);
     if (RWIMAGEGLOBAL(imageFormatFreeList) == NULL) {
-        fn_8047FCDC(RWIMAGEGLOBAL(imageFreeList));
+        RwFreeListDestroy(RWIMAGEGLOBAL(imageFreeList));
         RWIMAGEGLOBAL(imageFreeList) = NULL;
         return NULL;
     }
@@ -84,16 +85,16 @@ void *fn_80487914(void *instance, RwInt32 offset, RwInt32 size) {
         (RwChar *)RwMalloc(RWIMAGEGLOBAL(imagePathSize),
                            rwMEMHINTFLAG_RESIZABLE | rwMEMHINTDUR_GLOBAL | rwID_IMAGEMODULE);
     if (RWIMAGEGLOBAL(imagePath) == NULL) {
-        fn_8047FCDC(RWIMAGEGLOBAL(imageFormatFreeList));
+        RwFreeListDestroy(RWIMAGEGLOBAL(imageFormatFreeList));
         RWIMAGEGLOBAL(imageFormatFreeList) = NULL;
-        fn_8047FCDC(RWIMAGEGLOBAL(imageFreeList));
+        RwFreeListDestroy(RWIMAGEGLOBAL(imageFreeList));
         RWIMAGEGLOBAL(imageFreeList) = NULL;
         return NULL;
     }
     RWIMAGEGLOBAL(imagePath)[0] = '\0';
 
-    lbl_805F15C0.numInstances++;
-    fn_80489830(1.0f);
+    imageModule.numInstances++;
+    RwImageSetGamma(1.0f);
     RWIMAGEGLOBAL(imageFormats) = NULL;
 
     RWIMAGEGLOBAL(scratchMemSize) = 256;
@@ -103,9 +104,9 @@ void *fn_80487914(void *instance, RwInt32 offset, RwInt32 size) {
         RwFree(RWIMAGEGLOBAL(imagePath));
         RWIMAGEGLOBAL(imagePath) = NULL;
         RWIMAGEGLOBAL(imagePathSize) = 0;
-        fn_8047FCDC(RWIMAGEGLOBAL(imageFormatFreeList));
+        RwFreeListDestroy(RWIMAGEGLOBAL(imageFormatFreeList));
         RWIMAGEGLOBAL(imageFormatFreeList) = NULL;
-        fn_8047FCDC(RWIMAGEGLOBAL(imageFreeList));
+        RwFreeListDestroy(RWIMAGEGLOBAL(imageFreeList));
         RWIMAGEGLOBAL(imageFreeList) = NULL;
         return NULL;
     }
@@ -114,7 +115,7 @@ void *fn_80487914(void *instance, RwInt32 offset, RwInt32 size) {
 
 /* Closes the image module: the scratch memory, the image path, the registered formats and the
  * free lists */
-void *fn_80487BB0(void *instance, RwInt32 offset, RwInt32 size) {
+void *_rwImageClose(void *instance, RwInt32 offset, RwInt32 size) {
     if (RWIMAGEGLOBAL(scratchMem) != NULL) {
         RwFree(RWIMAGEGLOBAL(scratchMem));
         RWIMAGEGLOBAL(scratchMem) = NULL;
@@ -134,19 +135,19 @@ void *fn_80487BB0(void *instance, RwInt32 offset, RwInt32 size) {
     }
 
     if (RWIMAGEGLOBAL(imageFormatFreeList) != NULL) {
-        fn_8047FCDC(RWIMAGEGLOBAL(imageFormatFreeList));
+        RwFreeListDestroy(RWIMAGEGLOBAL(imageFormatFreeList));
         RWIMAGEGLOBAL(imageFormatFreeList) = NULL;
     }
     if (RWIMAGEGLOBAL(imageFreeList) != NULL) {
-        fn_8047FCDC(RWIMAGEGLOBAL(imageFreeList));
+        RwFreeListDestroy(RWIMAGEGLOBAL(imageFreeList));
         RWIMAGEGLOBAL(imageFreeList) = NULL;
     }
-    lbl_805F15C0.numInstances--;
+    imageModule.numInstances--;
     return instance;
 }
 
 /* Creates an image without pixels */
-RwImage *fn_80487D08(RwInt32 width, RwInt32 height, RwInt32 depth) {
+RwImage *RwImageCreate(RwInt32 width, RwInt32 height, RwInt32 depth) {
     RwImage *image;
 
     image =
@@ -160,22 +161,22 @@ RwImage *fn_80487D08(RwInt32 width, RwInt32 height, RwInt32 depth) {
     image->cpPixels = NULL;
     image->palette = NULL;
     image->flags = 0;
-    fn_8048209C(&lbl_8056E000, image);
+    _rwPluginRegistryInitObject(&imageTKList, image);
     return image;
 }
 
-RwBool fn_80487DB0(RwImage *image) {
+RwBool RwImageDestroy(RwImage *image) {
     if (image->flags & rwIMAGEALLOCATED) {
-        fn_80487F50(image);
+        RwImageFreePixels(image);
     }
-    fn_80482144(&lbl_8056E000, image);
+    _rwPluginRegistryDeInitObject(&imageTKList, image);
     RwFreeListFree(RWIMAGEGLOBAL(imageFreeList), image);
     return TRUE;
 }
 
 /* Allocates an image's pixels, with rows padded to 4 bytes, and a palette after them for a 4 or
  * 8-bit image */
-RwImage *fn_80487E18(RwImage *image) {
+RwImage *RwImageAllocatePixels(RwImage *image) {
     /* The original compares the depth unsigned */
     RwUInt32 depth = image->depth;
     RwBool palettized = FALSE;
@@ -204,7 +205,7 @@ RwImage *fn_80487E18(RwImage *image) {
     return image;
 }
 
-RwImage *fn_80487F50(RwImage *image) {
+RwImage *RwImageFreePixels(RwImage *image) {
     RwFree(image->cpPixels);
     image->cpPixels = NULL;
     image->palette = NULL;
@@ -212,7 +213,7 @@ RwImage *fn_80487F50(RwImage *image) {
     return image;
 }
 
-RwImage *fn_80487FA8(RwImage *image) {
+RwImage *RwImageMakeMask(RwImage *image) {
     switch (image->depth) {
     case 4:
     case 8: {
@@ -263,7 +264,7 @@ RwImage *fn_80487FA8(RwImage *image) {
 }
 
 /* Sets an image's alpha from a mask of the same size. A 4 or 8-bit image becomes 32-bit first. */
-RwImage *fn_80488088(RwImage *image, const RwImage *mask) {
+RwImage *RwImageApplyMask(RwImage *image, const RwImage *mask) {
     if (image->width != mask->width || image->height != mask->height) {
         RWERRORCORE((E_RW_INVIMAGESIZE));
         return NULL;
@@ -275,24 +276,24 @@ RwImage *fn_80488088(RwImage *image, const RwImage *mask) {
         /* Matching workaround: copy owns the same temporary image through destruction. With
          * a mutable pointer the compiler swaps it with the width in r30/r31 (60 words).
          * Revisit if the image allocation or pixel helpers change. */
-        RwImage *const copy = fn_80487D08(image->width, image->height, image->depth);
+        RwImage *const copy = RwImageCreate(image->width, image->height, image->depth);
 
         if (copy == NULL) {
             return NULL;
         }
-        if (fn_80487E18(copy) == NULL) {
-            fn_80487DB0(copy);
+        if (RwImageAllocatePixels(copy) == NULL) {
+            RwImageDestroy(copy);
             return NULL;
         }
-        fn_804893B8(copy, image);
+        RwImageCopy(copy, image);
         if (image->flags & rwIMAGEALLOCATED) {
-            fn_80487F50(image);
+            RwImageFreePixels(image);
         }
         image->depth = 32;
-        fn_80487E18(image);
-        fn_804893B8(image, copy);
-        fn_80487F50(copy);
-        fn_80487DB0(copy);
+        RwImageAllocatePixels(image);
+        RwImageCopy(image, copy);
+        RwImageFreePixels(copy);
+        RwImageDestroy(copy);
     }
         /* fall through: the image is now 32-bit */
     case 32: {
@@ -341,7 +342,7 @@ RwImage *fn_80488088(RwImage *image, const RwImage *mask) {
 }
 
 /* Sets the image path: directories separated by ';' */
-const RwChar *fn_804885DC(const RwChar *path) {
+const RwChar *RwImageSetPath(const RwChar *path) {
     RwInt32 size = rwstrlen(path) + 1;
 
     if (size > RWIMAGEGLOBAL(imagePathSize)) {
@@ -364,8 +365,9 @@ const RwChar *fn_804885DC(const RwChar *path) {
  * (inferred helper).
  *
  * Matching workaround: a macro, not a static inline function. As an inline function returning the
- * memory, the helper makes fn_804886CC 208 words against the original 206, 33 of them differing,
- * and moves the functions after it. Revisit when the original's form of the helper is found. */
+ * memory, the helper makes ImagePathForAllFullNames 208 words against the original 206, 33 of them
+ * differing, and moves the functions after it. Revisit when the original's form of the helper is
+ * found. */
 #define IMAGESCRATCH(result, sizeVar, size)                                                        \
     do {                                                                                           \
         (sizeVar) = (size);                                                                        \
@@ -395,12 +397,12 @@ const RwChar *fn_804885DC(const RwChar *path) {
 /* Calls a function with the paths of a file name: the name itself when it is absolute or there is
  * no image path, else the name in each directory of the image path until the function returns
  * NULL. extraLength is room left after the name. Returns NULL when out of memory, else the name. */
-static const RwChar *fn_804886CC(const RwChar *name, RwInt32 extraLength,
-                                 ImagePathCallBack callBack, void *data) {
+static const RwChar *ImagePathForAllFullNames(const RwChar *name, RwInt32 extraLength,
+                                              ImagePathCallBack callBack, void *data) {
     RwInt32 scratchSize;
     const RwChar *directory = RWIMAGEGLOBAL(imagePath);
 
-    if (fn_80483444(name) || directory == NULL || directory[0] == '\0') {
+    if (_rwpathisabsolute(name) || directory == NULL || directory[0] == '\0') {
         RwChar *path;
 
         IMAGESCRATCH(path, scratchSize, rwstrlen(name) + extraLength);
@@ -442,7 +444,7 @@ static const RwChar *fn_804886CC(const RwChar *name, RwInt32 extraLength,
 }
 
 /* Reads the image at a path that exists; stops when it is read */
-static RwChar *fn_80488A04(RwChar *path, void *data) {
+static RwChar *ImageAttempRead(RwChar *path, void *data) {
     ImageReadData *readData = (ImageReadData *)data;
 
     if (fn_8047A67C(path)) {
@@ -456,7 +458,7 @@ static RwChar *fn_80488A04(RwChar *path, void *data) {
 
 /* Looks for a file at a path with each registered extension; stops at the first that exists and
  * returns that extension through data */
-static RwChar *fn_80488A70(RwChar *path, void *data) {
+static RwChar *ImageDetermineExtender(RwChar *path, void *data) {
     rwImageFormat *format;
     const RwChar **extension = (const RwChar **)data;
     RwChar *pathEnd = path + rwstrlen(path);
@@ -476,10 +478,10 @@ static RwChar *fn_80488A70(RwChar *path, void *data) {
     return path;
 }
 
-const RwChar *fn_80488B58(const RwChar *name) {
+const RwChar *RwImageFindFileType(const RwChar *name) {
     const RwChar *extension = NULL;
 
-    fn_804886CC(name, rwIMAGEEXTENSIONLENGTH, fn_80488A70, &extension);
+    ImagePathForAllFullNames(name, rwIMAGEEXTENSIONLENGTH, ImageDetermineExtender, &extension);
     return extension;
 }
 
@@ -567,7 +569,7 @@ static RwImage *ImageRead(const RwChar *imageName) {
 
                     readData.imageRead = format->imageRead;
                     readData.image = NULL;
-                    fn_804886CC(imageName, 5, fn_80488A04, &readData);
+                    ImagePathForAllFullNames(imageName, 5, ImageAttempRead, &readData);
                     return readData.image;
                 }
                 return NULL;
@@ -581,7 +583,7 @@ static RwImage *ImageRead(const RwChar *imageName) {
 }
 
 /* Reads an image and, when a mask is named, sets its alpha from the mask's brightest components */
-RwImage *fn_80488B94(const RwChar *imageName, const RwChar *maskName) {
+RwImage *RwImageReadMaskedImage(const RwChar *imageName, const RwChar *maskName) {
     RwImage *image = ImageRead(imageName);
 
     if (image != NULL) {
@@ -589,34 +591,34 @@ RwImage *fn_80488B94(const RwChar *imageName, const RwChar *maskName) {
             RwImage *mask = ImageRead(maskName);
 
             if (mask == NULL) {
-                fn_80487DB0(image);
+                RwImageDestroy(image);
                 return NULL;
             }
-            if (fn_80487FA8(mask) == NULL) {
-                fn_80487DB0(image);
-                fn_80487DB0(mask);
+            if (RwImageMakeMask(mask) == NULL) {
+                RwImageDestroy(image);
+                RwImageDestroy(mask);
                 return NULL;
             }
-            if (fn_80488088(image, mask) == NULL) {
-                fn_80487DB0(image);
-                fn_80487DB0(mask);
+            if (RwImageApplyMask(image, mask) == NULL) {
+                RwImageDestroy(image);
+                RwImageDestroy(mask);
                 return NULL;
             }
-            fn_80487DB0(mask);
+            RwImageDestroy(mask);
         }
         return image;
     }
     return NULL;
 }
 
-RwRGBA *fn_80489118(RwRGBA *rgbOut, RwUInt32 pixelValue, RwInt32 rasterFormat) {
-    lbl_805F15B4->stdFunc[rwSTANDARDPIXELTORGB](rgbOut, &pixelValue, rasterFormat);
+RwRGBA *RwRGBASetFromPixel(RwRGBA *rgbOut, RwUInt32 pixelValue, RwInt32 rasterFormat) {
+    RwEngineInstance->stdFunc[rwSTANDARDPIXELTORGB](rgbOut, &pixelValue, rasterFormat);
     return rgbOut;
 }
 
 /* Copies an image's pixels to an image of another depth: 4-bit indices to 8-bit, or a 4 or 8-bit
  * image's colors to 32-bit */
-static RwBool fn_8048915C(RwImage *destImage, const RwImage *sourceImage) {
+static RwBool ImageConvertDepth(RwImage *destImage, const RwImage *sourceImage) {
     RwBool result;
     RwInt32 y;
     RwInt32 x;
@@ -697,19 +699,19 @@ static inline RwBool ImageCopySameDepth(RwImage *destImage, const RwImage *sourc
 }
 
 /* Copies an image's pixels, palette and gamma correction to an image of the same size */
-RwImage *fn_804893B8(RwImage *destImage, const RwImage *sourceImage) {
+RwImage *RwImageCopy(RwImage *destImage, const RwImage *sourceImage) {
     if (destImage->depth == sourceImage->depth) {
         if (!ImageCopySameDepth(destImage, sourceImage)) {
             destImage = NULL;
         }
-    } else if (!fn_8048915C(destImage, sourceImage)) {
+    } else if (!ImageConvertDepth(destImage, sourceImage)) {
         destImage = NULL;
     }
 
-    /* (sic) when fn_8048915C cannot convert between the two depths (32 to 8 bits, for example),
-     * destImage is NULL here and the flags are written through it.
-     * Matching workaround: the original has no test here, so only portable builds return NULL
-     * first. See cflags_game_guarded. */
+    /* (sic) when ImageConvertDepth cannot convert between the two depths (32 to 8 bits, for
+     * example), destImage is NULL here and the flags are written through it. Matching workaround:
+     * the original has no test here, so only portable builds return NULL first. See
+     * cflags_game_guarded. */
 #ifndef SHADOW_MATCHING
     if (destImage == NULL) {
         return NULL;
@@ -736,7 +738,7 @@ static inline void ImageGammaCorrectColors(RwRGBA *dest, const RwRGBA *source, R
     }
 }
 
-RwImage *fn_804894B8(RwImage *image) {
+RwImage *RwImageGammaCorrect(RwImage *image) {
     switch (image->depth) {
     case 4:
     case 8: {
@@ -775,7 +777,7 @@ RwImage *fn_804894B8(RwImage *image) {
 }
 
 /* Sets the gamma, and the tables that apply it and its inverse to 8-bit components */
-RwBool fn_80489830(RwReal gamma) {
+RwBool RwImageSetGamma(RwReal gamma) {
     RwReal invGamma = 1.0f / gamma;
     RwInt32 i;
 

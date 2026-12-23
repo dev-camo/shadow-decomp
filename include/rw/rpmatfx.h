@@ -208,7 +208,7 @@ CHECK_SIZEOF(rpMultiTextureGlobals, 0x18);
 extern RwModuleInfo lbl_805EDF68; /* the multi-texturing module */
 
 #define MULTITEXTUREGLOBALS()                                                                      \
-    RWPLUGINOFFSET(rpMultiTextureGlobals, lbl_805F15B4, lbl_805EDF68.globalsOffset)
+    RWPLUGINOFFSET(rpMultiTextureGlobals, RwEngineInstance, lbl_805EDF68.globalsOffset)
 #define MULTITEXTUREGLOBAL(var) (MULTITEXTUREGLOBALS()->var)
 
 /* multi-texture effects (inferred) */

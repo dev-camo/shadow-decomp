@@ -591,7 +591,7 @@ Jet::Jet(Task *parent, const boost::shared_ptr<PlayerBase> &player, Jet **slot, 
         if (m_clumps[i] != 0) {
             int index = fn_80169350(fn_80169364(m_clumps[i]));
             SetClumpWorld(worlds->GetWorld(index), m_clumps[i]);
-            m_frames[i] = fn_804872D8(static_cast<RwFrame *>(m_clumps[i]->object.parent));
+            m_frames[i] = RwFrameGetRoot(static_cast<RwFrame *>(m_clumps[i]->object.parent));
         }
         m_angles[i] = 0.0f;
     }
@@ -666,7 +666,7 @@ void Jet::fn_800A53D0() {
             UnkMotionRecord_800AAB74 *record = m_player->field_0x230->fn_800AA760(s_jetRecords[i]);
             RwMatrix &matrix = m_frames[i]->modelling;
             matrix = fn_800591F0(*record->field_0x0 * Matrix34::RotationY(m_angles[i]));
-            fn_8048722C(m_frames[i]);
+            RwFrameUpdateObjects(m_frames[i]);
         }
     }
 }

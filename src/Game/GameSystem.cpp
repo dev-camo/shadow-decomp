@@ -139,12 +139,12 @@ extern "C" inline bool fn_801E2718(const char *path) {
  * the same bytes. */
 static inline void UpdateVideoMode() {
     UnkGlobal_8057D6A0 *global = &lbl_8057D6A0;
-    int mode = fn_80485E70();
+    int mode = RwEngineGetCurrentVideoMode();
 
     if (mode >= 0) {
         RwVideoMode info;
 
-        fn_80485DE4(&info, mode);
+        RwEngineGetVideoModeInfo(&info, mode);
         global->field_0x44 = info.width;
         global->field_0x48 = info.height;
         global->field_0x4C = info.depth;
@@ -245,7 +245,8 @@ bool fn_801E2234(void) {
 #if !defined(VERSION_GUPE8P)
     /* Japan (GUPJ8P) and PAL (GUPP8P) only: adds 0x100 new entries to the list of UV animation
      * dictionaries. */
-    fn_8047DEA0(lbl_8056D748.dictionaries, 0x100, rwMEMHINTDUR_EVENT | lbl_8056D748.dictChunkType);
+    _rwSListGetNewEntries(lbl_8056D748.dictionaries, 0x100,
+                          rwMEMHINTDUR_EVENT | lbl_8056D748.dictChunkType);
 #endif
     return true;
 }

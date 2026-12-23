@@ -218,7 +218,7 @@ void GadgetModelInfo::fn_80163660() {
                     RwFrame *frame =
                         fn_80038E84(parent->field_0x4, child->field_0x10->parentFrameId);
                     if (frame != 0) {
-                        fn_80487348(frame, child->field_0x4);
+                        RwFrameAddChild(frame, child->field_0x4);
                         break;
                     }
                 }
@@ -299,7 +299,7 @@ void GadgetModelInfo::fn_80163534() {
     for (std::list<UnkModelPartData>::iterator it = field_0x4C.begin(); it != field_0x4C.end();
          it++) {
         if ((it->field_0x10->field_0x38 & 1) && it->field_0x4->object.parent != 0) {
-            fn_80487448(it->field_0x4);
+            RwFrameRemoveChild(it->field_0x4);
         }
     }
 }
@@ -323,15 +323,15 @@ void GadgetModelInfo::fn_801633DC(const Matrix34 *matrix) {
     transform.pad2 = 0;
     transform.pad1 = 0;
     transform.flags = 0;
-    fn_8047EBA0(&transform);
+    RwMatrixUpdate(&transform);
 
     /* Places each part that is not attached to a parent and not held (bit 0 of its flags): its
      * base matrix, then the model matrix after it. */
     for (std::list<UnkModelPartData>::iterator it = field_0x4C.begin(); it != field_0x4C.end();
          ++it) {
         if (!(it->field_0x10->field_0x38 & 1) && !(it->field_0x18 & 1)) {
-            fn_804876E8(it->field_0x4, it->field_0x14, rwCOMBINEREPLACE);
-            fn_804876E8(it->field_0x4, &transform, rwCOMBINEPOSTCONCAT);
+            RwFrameTransform(it->field_0x4, it->field_0x14, rwCOMBINEREPLACE);
+            RwFrameTransform(it->field_0x4, &transform, rwCOMBINEPOSTCONCAT);
         }
     }
 
@@ -389,7 +389,7 @@ void GadgetModelInfo::fn_80162FB0(float dt) {
     for (std::list<UnkModelPartData>::iterator it = field_0x4C.begin(); it != field_0x4C.end();
          ++it) {
         if (it->field_0x10->field_0x38 & 1) {
-            fn_8048722C(it->field_0x4);
+            RwFrameUpdateObjects(it->field_0x4);
         }
     }
 
@@ -457,7 +457,7 @@ void GadgetModelInfo::fn_80162EF4() {
     for (std::list<UnkModelPartData>::iterator it = field_0x4C.begin(); it != field_0x4C.end();
          ++it) {
         if (it->field_0x10->field_0x38 & 1) {
-            fn_8048722C(it->field_0x4);
+            RwFrameUpdateObjects(it->field_0x4);
         }
     }
 }
@@ -507,7 +507,7 @@ bool GadgetModelInfo::fn_80162AD0(int index, bool arg1) {
         if (part.field_0x10->motionName != 0 &&
             (textures = static_cast<RwTexDictionary *>(
                  resources->GetData(field_0x70, s_textureDictionary))) != 0) {
-            fn_8048D0C4(textures);
+            RwTexDictionarySetCurrent(textures);
             UnkManagerNode_80013BC4 *node = static_cast<UnkManagerNode_80013BC4 *>(
                 resources->GetData(field_0x70, part.field_0x10->motionName));
             part.field_0xC = fn_8004F9E8(UnkManagerSingleton_80013BC4::Instance(), part.field_0x0,
@@ -530,10 +530,10 @@ bool GadgetModelInfo::fn_80162AD0(int index, bool arg1) {
         fn_80456C54(part.field_0x0, fn_80164128, part.field_0x1C);
 
         const UnkCrashEntry_802086C0 *entry = part.field_0x10;
-        fn_8047EFC8(part.field_0x14, &s_zAxis, entry->angleZ, rwCOMBINEREPLACE);
-        fn_8047EFC8(part.field_0x14, &s_xAxis, entry->angleX, rwCOMBINEPOSTCONCAT);
-        fn_8047EFC8(part.field_0x14, &s_yAxis, entry->angleY, rwCOMBINEPOSTCONCAT);
-        fn_8047F59C(part.field_0x14, &entry->field_0x18, rwCOMBINEPOSTCONCAT);
+        RwMatrixRotate(part.field_0x14, &s_zAxis, entry->angleZ, rwCOMBINEREPLACE);
+        RwMatrixRotate(part.field_0x14, &s_xAxis, entry->angleX, rwCOMBINEPOSTCONCAT);
+        RwMatrixRotate(part.field_0x14, &s_yAxis, entry->angleY, rwCOMBINEPOSTCONCAT);
+        RwMatrixTranslate(part.field_0x14, &entry->field_0x18, rwCOMBINEPOSTCONCAT);
         field_0x4C.push_back(part);
     }
     fn_80163830();

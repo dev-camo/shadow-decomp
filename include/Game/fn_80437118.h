@@ -47,9 +47,9 @@ struct UnkEffectManagerRW3Data44 {
     ~UnkEffectManagerRW3Data44() {
         if (m_ownedRaster != 0) {
             if (m_ownedRaster->parent != m_ownedRaster) {
-                fn_80489BDC(m_ownedRaster->parent);
+                RwRasterDestroy(m_ownedRaster->parent);
             }
-            fn_80489BDC(m_ownedRaster);
+            RwRasterDestroy(m_ownedRaster);
             m_ownedRaster = 0;
         }
         m_raster = 0;

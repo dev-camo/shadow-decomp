@@ -54,7 +54,7 @@ static inline rxHeapFreeBlock *HeapFreeBlockAlloc(RxHeap *heap) {
 }
 
 /* Makes a superblock one free block between an empty header at its start and one at its end,
- * and chains it after the previous superblock's end header (name inferred) */
+ * and chains it after the previous superblock's end header */
 static inline RwBool HeapSuperBlockReset(RxHeap *heap, rxHeapSuperBlockDescriptor *superBlock,
                                          rxHeapSuperBlockDescriptor *prevSuperBlock) {
     rxHeapFreeBlock *freeEntry = HeapFreeBlockAlloc(heap);
@@ -94,7 +94,7 @@ static inline RwBool HeapSuperBlockReset(RxHeap *heap, rxHeapSuperBlockDescripto
 }
 
 /* Frees a block, merging it with free neighbours */
-void fn_8049EA2C(RxHeap *heap, void *ptr) {
+void RxHeapFree(RxHeap *heap, void *ptr) {
     rxHeapBlockHeader *block = (rxHeapBlockHeader *)ptr - 1;
     RwBool prevFree = block->prev != NULL && block->prev->freeEntry != NULL;
     RwBool nextFree = block->next != NULL && block->next->freeEntry != NULL;
@@ -148,7 +148,7 @@ void fn_8049EA2C(RxHeap *heap, void *ptr) {
 
 /* Frees every block of a heap: each superblock becomes one free block again, the ones after the
  * first in their list order and the first last */
-RwBool fn_8049ECFC(RxHeap *heap) {
+RwBool _rxHeapReset(RxHeap *heap) {
     rxHeapSuperBlockDescriptor *prevSuperBlock = NULL;
     rxHeapSuperBlockDescriptor *superBlock;
 
@@ -174,7 +174,7 @@ RwBool fn_8049ECFC(RxHeap *heap) {
     return TRUE;
 }
 
-/* Frees a superblock, whose descriptor is at the start of its memory (name inferred) */
+/* Frees a superblock, whose descriptor is at the start of its memory */
 static inline void HeapSuperBlockDestroy(rxHeapSuperBlockDescriptor *superBlock) {
     if (superBlock != NULL) {
         RwFree(superBlock);
@@ -182,7 +182,7 @@ static inline void HeapSuperBlockDestroy(rxHeapSuperBlockDescriptor *superBlock)
 }
 
 /* Destroys a heap and frees its memory */
-void fn_8049F0CC(RxHeap *heap) {
+void RxHeapDestroy(RxHeap *heap) {
     if (heap != NULL) {
         rxHeapSuperBlockDescriptor *superBlock;
 
@@ -201,8 +201,7 @@ void fn_8049F0CC(RxHeap *heap) {
     }
 }
 
-/* Allocates a superblock of size bytes; its descriptor sits before its aligned start (name
- * inferred) */
+/* Allocates a superblock of size bytes; its descriptor sits before its aligned start */
 static inline rxHeapSuperBlockDescriptor *HeapSuperBlockCreate(RwUInt32 size) {
     rxHeapSuperBlockDescriptor *superBlock =
         RwMalloc(size + sizeof(rxHeapSuperBlockDescriptor) + rxHEAPSUPERBLOCKALIGNMENT - 1,
@@ -219,7 +218,7 @@ static inline rxHeapSuperBlockDescriptor *HeapSuperBlockCreate(RwUInt32 size) {
 }
 
 /* Creates a heap of at least size bytes; NULL on failure */
-RxHeap *fn_8049F168(RwUInt32 size) {
+RxHeap *RxHeapCreate(RwUInt32 size) {
     RxHeap *heap;
 
     if (size < rxHEAPMINSIZE) {

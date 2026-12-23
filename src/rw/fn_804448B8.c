@@ -30,7 +30,7 @@ void fn_804448B8(RwResEntry *repEntry) {
     RpDMorphGeometry *dmorphGeometry;
 
     if (instance->vertexDescriptors[0].data != NULL) {
-        fn_8048071C(DMORPHVERTEXBUFFERENTRY(instance->vertexDescriptors[0].data));
+        RwResourcesFreeResEntry(DMORPHVERTEXBUFFERENTRY(instance->vertexDescriptors[0].data));
     } else {
         RPGAMECUBEWAITDRAWSYNC(instance->syncToken);
     }
@@ -136,8 +136,8 @@ RwBool fn_80444A2C(RpAtomic *atomic, RpGameCubeInstanceData *instance,
             size += sizes[index];
         }
 
-        buffer = fn_80480878(atomic, (RwResEntry **)&instance->vertexDescriptors[0].data, size,
-                             fn_804449A4);
+        buffer = RwResourcesAllocateResEntry(
+            atomic, (RwResEntry **)&instance->vertexDescriptors[0].data, size, fn_804449A4);
         if (geometry->numMorphTargets == 1) {
             ownerEntry = geometry->repEntry;
         } else {
@@ -145,7 +145,7 @@ RwBool fn_80444A2C(RpAtomic *atomic, RpGameCubeInstanceData *instance,
         }
         if (buffer == NULL || ownerEntry == NULL) {
             if (buffer != NULL) {
-                fn_8048071C(buffer);
+                RwResourcesFreeResEntry(buffer);
             }
             return FALSE;
         }
@@ -778,7 +778,7 @@ RwBool fn_80445C38(RwInt32 pluginData) {
 /* Destroys it */
 RwBool fn_80445C9C(void) {
     if (lbl_805F1438[1] != NULL) {
-        fn_8049B800(lbl_805F1438[1]);
+        _rxPipelineDestroy(lbl_805F1438[1]);
         lbl_805F1438[1] = NULL;
     }
     return TRUE;

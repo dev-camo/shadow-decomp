@@ -41,21 +41,21 @@ RwBool fn_80473FD0(RwV2d *xStep, RwV2d *yStep, RwV2d *origin) {
     v.x = -depth * (viewWindow.x / rasterSize.x);
     v.y = 0.0f;
     v.z = 0.0f;
-    fn_80482504(&v, &v, inverse);
+    RwV3dTransformVector(&v, &v, inverse);
     xStep->x = v.x;
     xStep->y = v.y;
 
     v.x = 0.0f;
     v.y = depth * (viewWindow.y / rasterSize.y);
     v.z = 0.0f;
-    fn_80482504(&v, &v, inverse);
+    RwV3dTransformVector(&v, &v, inverse);
     yStep->x = v.x;
     yStep->y = v.y;
 
     v.x = 0.5f * viewWindow.x * depth;
     v.y = 0.5f * -viewWindow.y * depth;
     v.z = 0.0f;
-    fn_80482458(&v, &v, inverse);
+    RwV3dTransformPoint(&v, &v, inverse);
     origin->x = v.x;
     origin->y = v.y;
     return TRUE;
@@ -70,7 +70,7 @@ RwReal fn_80474168(void) {
               (lbl_805E1950.layerDepth * (lbl_805E1950.viewWindow.x / lbl_805E1950.rasterSize.x));
         v.y = 0.0f;
         v.z = 0.0f;
-        fn_80482504(&v, &v, &lbl_805E1950.inverseDeviceMatrix);
+        RwV3dTransformVector(&v, &v, &lbl_805E1950.inverseDeviceMatrix);
         lbl_805E1950.pixelSizeValid = TRUE;
         lbl_805E1950.pixelSizeSq = v.x * v.x + v.y * v.y + v.z * v.z;
     }
@@ -143,7 +143,7 @@ void fn_804743F0(void) {
 
     for (i = 0; i < rt2dCTMSTACKSIZE; i++) {
         if (lbl_805E1950.ctmStack[i] != NULL) {
-            fn_8047F958(lbl_805E1950.ctmStack[i]);
+            RwMatrixDestroy(lbl_805E1950.ctmStack[i]);
             lbl_805E1950.ctmStack[i] = NULL;
         }
     }
@@ -159,7 +159,7 @@ RwBool fn_80474498(void) {
     RwInt32 i;
 
     lbl_805E1950.ctmIndex = 0;
-    lbl_805E1950.ctmStack[0] = fn_8047F994();
+    lbl_805E1950.ctmStack[0] = RwMatrixCreate();
     fn_80473ECC();
     lbl_805E1950.field_0x324 = 0.5f;
     lbl_805E1950.pixelSizeValid = FALSE;
@@ -188,7 +188,7 @@ RwBool fn_804747A0(void) {
     if (result) {
         lbl_805E1950.ctmIndex++;
         if (lbl_805E1950.ctmStack[lbl_805E1950.ctmIndex] == NULL) {
-            lbl_805E1950.ctmStack[lbl_805E1950.ctmIndex] = fn_8047F994();
+            lbl_805E1950.ctmStack[lbl_805E1950.ctmIndex] = RwMatrixCreate();
         }
         *lbl_805E1950.ctmStack[lbl_805E1950.ctmIndex] =
             *lbl_805E1950.ctmStack[lbl_805E1950.ctmIndex - 1];
@@ -213,7 +213,7 @@ RwBool fn_804748FC(RwReal x, RwReal y) {
     scale.x = x;
     scale.y = y;
     scale.z = 1.0f;
-    fn_8047F398(CTM(), &scale, rwCOMBINEPRECONCAT);
+    RwMatrixScale(CTM(), &scale, rwCOMBINEPRECONCAT);
     lbl_805E1950.deviceMatrixValid = FALSE;
     lbl_805E1950.pixelSizeValid = FALSE;
     return TRUE;
@@ -225,7 +225,7 @@ RwBool fn_80474964(RwReal x, RwReal y) {
     translation.x = x;
     translation.y = y;
     translation.z = 0.0f;
-    fn_8047F59C(CTM(), &translation, rwCOMBINEPRECONCAT);
+    RwMatrixTranslate(CTM(), &translation, rwCOMBINEPRECONCAT);
     lbl_805E1950.deviceMatrixValid = FALSE;
     lbl_805E1950.pixelSizeValid = FALSE;
     return TRUE;
@@ -247,29 +247,29 @@ RwMatrix *fn_804749CC(void) {
         } else {
             depth = lbl_805E1950.layerDepth;
         }
-        fn_8047EBB8(&matrix, CTM(), &lbl_805E1950.baseMatrix);
+        RwMatrixMultiply(&matrix, CTM(), &lbl_805E1950.baseMatrix);
         scale.x = depth;
         viewWindow = lbl_805E1950.viewWindow;
         scale.y = depth;
         scale.z = 1.0f;
-        fn_8047F398(&matrix, &scale, rwCOMBINEPOSTCONCAT);
+        RwMatrixScale(&matrix, &scale, rwCOMBINEPOSTCONCAT);
 
         size = viewWindow.x < viewWindow.y ? viewWindow.x : viewWindow.y;
         scale.x = -size;
         scale.y = size;
         scale.z = 1.0f;
-        fn_8047F398(&matrix, &scale, rwCOMBINEPOSTCONCAT);
+        RwMatrixScale(&matrix, &scale, rwCOMBINEPOSTCONCAT);
 
         translation.x = 0.5f * viewWindow.x * depth;
         translation.y = -(0.5f * viewWindow.y * depth);
         translation.z = 0.0f;
-        fn_8047F59C(&matrix, &translation, rwCOMBINEPOSTCONCAT);
+        RwMatrixTranslate(&matrix, &translation, rwCOMBINEPOSTCONCAT);
 
         lbl_805E1950.deviceMatrix = matrix;
-        fn_8047F0B0(&lbl_805E1950.inverseDeviceMatrix, &matrix);
+        RwMatrixInvert(&lbl_805E1950.inverseDeviceMatrix, &matrix);
         lbl_805E1950.deviceMatrixValid = TRUE;
     }
-    fn_8047EBB8(&lbl_805E1950.ltm, &lbl_805E1950.deviceMatrix,
-                RwFrameGetLTM(lbl_805E1950.camera->object.parent));
+    RwMatrixMultiply(&lbl_805E1950.ltm, &lbl_805E1950.deviceMatrix,
+                     RwFrameGetLTM(lbl_805E1950.camera->object.parent));
     return &lbl_805E1950.ltm;
 }

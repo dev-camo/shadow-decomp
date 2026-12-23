@@ -21,8 +21,8 @@
         RwError error_;                                                                            \
                                                                                                    \
         error_.pluginID = rwID_RTANIM;                                                             \
-        error_.errorCode = fn_8047DC28 args;                                                       \
-        fn_8047DB84(&error_);                                                                      \
+        error_.errorCode = _rwerror args;                                                          \
+        RwErrorSet(&error_);                                                                       \
     } while (0)
 
 RtAnimInterpolatorInfo lbl_805E2740[rtANIMMAXINTERPOLATORS];
@@ -97,26 +97,26 @@ RtAnimAnimation *fn_804775CC(RwStream *stream) {
     RtAnimInterpolatorInfo *interpInfo;
     RtAnimAnimation *animation;
 
-    if (fn_8047D868(stream, &version, sizeof(RwInt32)) == NULL) {
+    if (RwStreamReadInt32(stream, &version, sizeof(RwInt32)) == NULL) {
         return NULL;
     }
     if (version != rtANIMSTREAMCURRENTVERSION) {
         return NULL;
     }
-    if (fn_8047D868(stream, &typeID, sizeof(RwInt32)) == NULL) {
+    if (RwStreamReadInt32(stream, &typeID, sizeof(RwInt32)) == NULL) {
         return NULL;
     }
     interpInfo = AnimGetInterpolatorInfo(typeID);
     if (interpInfo == NULL) {
         return NULL;
     }
-    if (fn_8047D868(stream, &numFrames, sizeof(RwInt32)) == NULL) {
+    if (RwStreamReadInt32(stream, &numFrames, sizeof(RwInt32)) == NULL) {
         return NULL;
     }
-    if (fn_8047D868(stream, &flags, sizeof(RwInt32)) == NULL) {
+    if (RwStreamReadInt32(stream, &flags, sizeof(RwInt32)) == NULL) {
         return NULL;
     }
-    if (fn_8047D784(stream, &duration, sizeof(RwReal)) == NULL) {
+    if (RwStreamReadReal(stream, &duration, sizeof(RwReal)) == NULL) {
         return NULL;
     }
     animation = fn_80477468(typeID, numFrames, flags, duration);
@@ -130,21 +130,21 @@ RtAnimAnimation *fn_804775CC(RwStream *stream) {
 RwBool fn_80477860(const RtAnimAnimation *animation, RwStream *stream) {
     RwInt32 version = rtANIMSTREAMCURRENTVERSION;
 
-    fn_8047CEF0(stream, rwID_ANIMANIMATION, fn_80477978(animation), RW_STREAM_VERSION,
-                RW_STREAM_BUILD);
-    if (fn_8047D458(stream, &version, sizeof(RwInt32)) == NULL) {
+    _rwStreamWriteVersionedChunkHeader(stream, rwID_ANIMANIMATION, fn_80477978(animation),
+                                       RW_STREAM_VERSION, RW_STREAM_BUILD);
+    if (RwStreamWriteInt32(stream, &version, sizeof(RwInt32)) == NULL) {
         return FALSE;
     }
-    if (fn_8047D458(stream, &animation->interpInfo->typeID, sizeof(RwInt32)) == NULL) {
+    if (RwStreamWriteInt32(stream, &animation->interpInfo->typeID, sizeof(RwInt32)) == NULL) {
         return FALSE;
     }
-    if (fn_8047D458(stream, &animation->numFrames, sizeof(RwInt32)) == NULL) {
+    if (RwStreamWriteInt32(stream, &animation->numFrames, sizeof(RwInt32)) == NULL) {
         return FALSE;
     }
-    if (fn_8047D458(stream, &animation->flags, sizeof(RwInt32)) == NULL) {
+    if (RwStreamWriteInt32(stream, &animation->flags, sizeof(RwInt32)) == NULL) {
         return FALSE;
     }
-    if (fn_8047D350(stream, &animation->duration, sizeof(RwReal)) == NULL) {
+    if (RwStreamWriteReal(stream, &animation->duration, sizeof(RwReal)) == NULL) {
         return FALSE;
     }
     animation->interpInfo->keyFrameStreamWriteCB(animation, stream);

@@ -90,7 +90,7 @@ void CPlatformRW::OnBegin() {
     RwRenderStateGet(rwRENDERSTATEZWRITEENABLE, &m_savedZWrite);
     RwRenderStateGet(rwRENDERSTATEZTESTENABLE, &m_savedZTest);
     RwRenderStateGet(rwRENDERSTATECULLMODE, &m_savedCullMode);
-    m_savedDictionary = fn_8048D0D8();
+    m_savedDictionary = RwTexDictionaryGetCurrent();
     RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)0);
     RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)0);
     RwRenderStateSet(rwRENDERSTATECULLMODE, (void *)rwCULLMODECULLNONE);
@@ -106,7 +106,7 @@ void CPlatformRW::OnEnd() {
     RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)m_savedZWrite);
     RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)m_savedZTest);
     RwRenderStateSet(rwRENDERSTATECULLMODE, (void *)m_savedCullMode);
-    fn_8048D0C4(m_savedDictionary);
+    RwTexDictionarySetCurrent(m_savedDictionary);
 }
 
 } // namespace CSD

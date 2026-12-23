@@ -375,7 +375,7 @@ static RwBool fn_804990D4(RwRaster *raster, RwRect *rect, RwInt32 color) {
     case rwRASTERTYPECAMERA: {
         RwRGBA rgba;
 
-        fn_80489118(&rgba, color, RwRasterGetFormat(lbl_805F1668));
+        RwRGBASetFromPixel(&rgba, color, RwRasterGetFormat(lbl_805F1668));
         rect->x += lbl_805F1668->nOffsetX;
         rect->y += lbl_805F1668->nOffsetY;
         fn_80498E08(raster, rect, &rgba, rwCAMERACLEARIMAGE);
@@ -396,19 +396,19 @@ static RwBool fn_804990D4(RwRaster *raster, RwRect *rect, RwInt32 color) {
             /* The whole raster */
             if (!(lbl_805F1668->privateFlags & rwRASTERPIXELLOCKEDWRITE)) {
                 locked = TRUE;
-                fn_80489F70(lbl_805F1668, 0, rwRASTERLOCKWRITE | rwRASTERLOCKRAW);
+                RwRasterLock(lbl_805F1668, 0, rwRASTERLOCKWRITE | rwRASTERLOCKRAW);
             }
             if (color == 0 || color == -1) {
                 /* Every byte of the pixels is the same */
                 memset(lbl_805F1668->cpPixels, color, lbl_805F1668->stride * lbl_805F1668->height);
                 if (locked) {
-                    fn_80489B40(lbl_805F1668);
+                    RwRasterUnlock(lbl_805F1668);
                 }
                 return TRUE;
             }
         } else if (!(lbl_805F1668->privateFlags & rwRASTERPIXELLOCKEDWRITE)) {
             locked = TRUE;
-            fn_80489F70(lbl_805F1668, 0, rwRASTERLOCKWRITE | rwRASTERLOCKREAD);
+            RwRasterLock(lbl_805F1668, 0, rwRASTERLOCKWRITE | rwRASTERLOCKREAD);
         }
 
         switch (lbl_805F1668->depth) {
@@ -464,7 +464,7 @@ static RwBool fn_804990D4(RwRaster *raster, RwRect *rect, RwInt32 color) {
         }
 
         if (locked) {
-            fn_80489B40(lbl_805F1668);
+            RwRasterUnlock(lbl_805F1668);
         }
         break;
     default:

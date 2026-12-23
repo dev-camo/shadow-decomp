@@ -198,14 +198,14 @@ void UnkLocus_802DF0E0::Draw() {
                                     m_color.field_0x3, m_color.field_0x0 * alpha);
             }
             if (point > 0) {
-                if (fn_8049A82C(vertices, count * 2, NULL, rwIM3D_VERTEXXYZ | rwIM3D_VERTEXRGBA) !=
-                    NULL) {
-                    fn_8049AAF8(rwPRIMTYPETRISTRIP);
+                if (RwIm3DTransform(vertices, count * 2, NULL,
+                                    rwIM3D_VERTEXXYZ | rwIM3D_VERTEXRGBA) != NULL) {
+                    RwIm3DRenderPrimitive(rwPRIMTYPETRISTRIP);
                 }
             }
             side = side ? 0 : 1;
         }
-        fn_8049A90C();
+        RwIm3DEnd();
 
         RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void *)fogEnable);
         RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)vertexAlphaEnable);

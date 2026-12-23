@@ -34,7 +34,7 @@ RwInt32 g_mtGameCubePluginOffset; /* engine plugin offset (name inferred) */
 
 /* the engine plugin's globals (name inferred) */
 #define MTGAMECUBEGLOBALS()                                                                        \
-    RWPLUGINOFFSET(MTGameCubeGlobals, lbl_805F15B4, g_mtGameCubePluginOffset)
+    RWPLUGINOFFSET(MTGameCubeGlobals, RwEngineInstance, g_mtGameCubePluginOffset)
 
 static void *fn_804A6128(void *instance, RwInt32 offset, RwInt32 size) {
     memset(MTGAMECUBEGLOBALS(), 0, sizeof(MTGameCubeGlobals));
@@ -94,10 +94,10 @@ static RwMatrix *fn_804A6170(RwInt32 source, RwMatrix *ltm, RwMatrix *result) {
             if (ltm != NULL) {
                 RwMatrix inverse;
 
-                fn_8047F0B0(&inverse, RwFrameGetLTM(frames[index]));
-                fn_8047EBB8(result, ltm, &inverse);
+                RwMatrixInvert(&inverse, RwFrameGetLTM(frames[index]));
+                RwMatrixMultiply(result, ltm, &inverse);
             } else {
-                fn_8047F0B0(result, RwFrameGetLTM(frames[index]));
+                RwMatrixInvert(result, RwFrameGetLTM(frames[index]));
             }
             return result;
         }
@@ -110,7 +110,7 @@ static RwMatrix *fn_804A6170(RwInt32 source, RwMatrix *ltm, RwMatrix *result) {
         RwMatrix *matrix;
 
         if (ltm != NULL) {
-            fn_8047EBB8(result, ltm, &lbl_805E31CC);
+            RwMatrixMultiply(result, ltm, &lbl_805E31CC);
             matrix = result;
         } else {
             matrix = &lbl_805E31CC;
@@ -153,7 +153,7 @@ RpMTEffect *fn_804A62E4(RpMTEffect *effect, RwUInt32 numTextures, const RwUInt8 
         Mtx texMatrix;
 
         if (ltm != NULL) {
-            matrix = fn_8047EBB8(&objectMatrix, ltm, &lbl_805E31CC);
+            matrix = RwMatrixMultiply(&objectMatrix, ltm, &lbl_805E31CC);
         } else {
             matrix = &lbl_805E31CC;
         }
@@ -358,7 +358,7 @@ void fn_804A6A08(RpGameCubeDisplayList *displayList, RpMaterial *material, RpAto
 }
 
 RwBool fn_804A6C30(void) {
-    g_mtGameCubePluginOffset =
-        fn_80485D78(sizeof(MTGameCubeGlobals), rpID_GCNMATPLUGIN, fn_804A6128, fn_804A616C);
+    g_mtGameCubePluginOffset = RwEngineRegisterPlugin(sizeof(MTGameCubeGlobals), rpID_GCNMATPLUGIN,
+                                                      fn_804A6128, fn_804A616C);
     return g_mtGameCubePluginOffset >= 0;
 }

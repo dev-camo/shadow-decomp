@@ -2,25 +2,25 @@
  * other core modules. */
 #include "rw/rwcore.h"
 
-RwInt32 lbl_805F1690;
+RwInt32 _rxPipelineGlobalsOffset;
 
 /* Opens the pipeline module with its globals at offset in the engine instance */
-void *fn_8049B0CC(void *instance, RwInt32 offset, RwInt32 size) {
-    lbl_805F1690 = offset;
-    if (fn_8049B258()) {
+void *_rwRenderPipelineOpen(void *instance, RwInt32 offset, RwInt32 size) {
+    _rxPipelineGlobalsOffset = offset;
+    if (_rxPipelineOpen()) {
         return instance;
     }
     return NULL;
 }
 
 /* Closes the pipeline module */
-void *fn_8049B110(void *instance, RwInt32 offset, RwInt32 size) {
-    fn_8049B1F8();
+void *_rwRenderPipelineClose(void *instance, RwInt32 offset, RwInt32 size) {
+    _rxPipelineClose();
     return instance;
 }
 
-RwBool fn_8049B140(void) {
+RwBool _rwPipeAttach(void) {
     return TRUE;
 }
 
-void fn_8049B148(RwCamera *camera) {}
+void _rwPipeInitForCamera(RwCamera *camera) {}

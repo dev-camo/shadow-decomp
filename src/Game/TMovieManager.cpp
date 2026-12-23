@@ -185,7 +185,7 @@ TMovieManager::~TMovieManager() {
     fn_80049B34(s_work.work);
     for (int i = 0; i < s_sizeModes[s_sizeMode].rasterCount; i++) {
         if (m_rasters[i] != NULL) {
-            fn_80489BDC(m_rasters[i]);
+            RwRasterDestroy(m_rasters[i]);
         }
     }
     s_currentRaster = NULL;
@@ -229,7 +229,7 @@ static inline int RoundUpToPowerOfTwo(int value) {
     return 1 << shift;
 }
 
-/* The first frame creates the texture ring. When fn_80489E74 fails for the first texture,
+/* The first frame creates the texture ring. When RwRasterCreate fails for the first texture,
  * s_currentRaster is null and the stride read below dereferences it (unchecked, as in the
  * original). The frame's width and height must be positive: otherwise the texture size is 0 and the
  * texture coordinates divide by zero. The rasterCount of each size mode is 1, so the modulo below
@@ -239,12 +239,13 @@ void TMovieManager::UploadFrame(MWS_FRM *frame) {
         int textureWidth = RoundUpToPowerOfTwo(frame->width);
         int textureHeight = RoundUpToPowerOfTwo(frame->height);
         for (int i = 0; i != s_sizeModes[s_sizeMode].rasterCount; i++) {
-            m_rasters[i] = fn_80489E74(textureWidth, textureHeight, 32, rwRASTERTYPETEXTURE);
+            m_rasters[i] = RwRasterCreate(textureWidth, textureHeight, 32, rwRASTERTYPETEXTURE);
             if (m_rasters[i] != NULL) {
-                RwUInt8 *pixels = fn_80489F70(m_rasters[i], 0, rwRASTERLOCKWRITE | rwRASTERLOCKRAW);
+                RwUInt8 *pixels =
+                    RwRasterLock(m_rasters[i], 0, rwRASTERLOCKWRITE | rwRASTERLOCKRAW);
                 if (pixels != NULL) {
                     memset(pixels, 0, m_rasters[i]->stride * m_rasters[i]->height);
-                    fn_80489B40(m_rasters[i]);
+                    RwRasterUnlock(m_rasters[i]);
                 }
             }
         }
@@ -278,10 +279,10 @@ void TMovieManager::UploadFrame(MWS_FRM *frame) {
     if (s_currentRaster != NULL) {
         m_rasterIndex = (m_rasterIndex + 1) % s_sizeModes[s_sizeMode].rasterCount;
         s_currentRaster = m_rasters[m_rasterIndex];
-        RwUInt8 *pixels = fn_80489F70(s_currentRaster, 0, rwRASTERLOCKWRITE | rwRASTERLOCKRAW);
+        RwUInt8 *pixels = RwRasterLock(s_currentRaster, 0, rwRASTERLOCKWRITE | rwRASTERLOCKRAW);
         if (pixels != NULL) {
             fn_80408680(s_work.ply, frame, pixels);
-            fn_80489B40(s_currentRaster);
+            RwRasterUnlock(s_currentRaster);
         }
     }
 }
@@ -290,7 +291,7 @@ bool fn_80036570(int x, int y, float scaleX, float scaleY) {
     if (lbl_805EE0B0 != NULL) {
         RwRaster *const raster = s_currentRaster;
         /* The current camera must be set (unchecked). */
-        RwRaster *frameBuffer = lbl_805F15B4->curCamera->frameBuffer;
+        RwRaster *frameBuffer = RwEngineInstance->curCamera->frameBuffer;
         if (raster != NULL) {
             float width = frameBuffer->width;
             float height = frameBuffer->height;

@@ -252,20 +252,20 @@ static inline RpMTEffect *RpMTEffectStreamRead(RwStream *stream) {
     RwUInt32 version;
     RwUInt32 length;
 
-    if (!fn_8047CF50(stream, rwID_STRUCT, NULL, NULL) ||
-        fn_80480D4C(stream, &binEffect, sizeof(binEffect)) == 0) {
+    if (!RwStreamFindChunk(stream, rwID_STRUCT, NULL, NULL) ||
+        RwStreamRead(stream, &binEffect, sizeof(binEffect)) == 0) {
         return NULL;
     }
-    fn_8047D254(&binEffect, sizeof(binEffect));
+    RwMemNative32(&binEffect, sizeof(binEffect));
 
     regEntry = &lbl_805E3378[binEffect.platformID];
     if (regEntry->streamRead == NULL) {
         return NULL;
     }
-    if (fn_80483060(name, stream) == NULL) {
+    if (_rwStringStreamFindAndRead(name, stream) == NULL) {
         return NULL;
     }
-    if (!fn_8047CF50(stream, rwID_EXTENSION, &length, &version)) {
+    if (!RwStreamFindChunk(stream, rwID_EXTENSION, &length, &version)) {
         return NULL;
     }
     effect = regEntry->streamRead(stream, binEffect.platformID, version, length);
@@ -307,16 +307,16 @@ RpMTEffect *fn_804A9914(RwChar *name) {
     scratch = MULTITEXTUREGLOBAL(fileName);
     rwstrcpy(scratch, MULTITEXTUREGLOBAL(path));
     rwstrncat(scratch, name, rpMTEFFECTNAMELENGTH - 1);
-    stream = fn_80481368(rwSTREAMFILENAME, rwSTREAMREAD, scratch);
+    stream = RwStreamOpen(rwSTREAMFILENAME, rwSTREAMREAD, scratch);
     if (stream == NULL) {
         return NULL;
     }
-    if (!fn_8047CF50(stream, rwID_MTEFFECT, NULL, NULL)) {
-        fn_8048124C(stream, NULL);
+    if (!RwStreamFindChunk(stream, rwID_MTEFFECT, NULL, NULL)) {
+        RwStreamClose(stream, NULL);
         return NULL;
     }
     effect = RpMTEffectStreamRead(stream);
-    fn_8048124C(stream, NULL);
+    RwStreamClose(stream, NULL);
     return effect;
 }
 

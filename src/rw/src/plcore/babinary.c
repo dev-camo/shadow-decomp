@@ -19,7 +19,7 @@ CHECK_SIZEOF(rwChunkHeader, 0xC);
 /* Whether a chunk of this type holds other chunks. The result is set in each case and returned
  * once: with a return in each case the compiler inlines this function into its callers, which
  * call it out of line in the original. */
-static RwBool fn_8047CCF8(const RwChunkHeaderInfo *chunkHeaderInfo) {
+static RwBool ChunkIsComplex(const RwChunkHeaderInfo *chunkHeaderInfo) {
     RwBool result = FALSE;
 
     switch (chunkHeaderInfo->type) {
@@ -98,24 +98,25 @@ static RwBool fn_8047CCF8(const RwChunkHeaderInfo *chunkHeaderInfo) {
                              (((header).libraryID >> 16) & 0x3F);                                  \
             (info).buildNum = (header).libraryID & 0xFFFF;                                         \
         }                                                                                          \
-        (info).isComplex = fn_8047CCF8(&(info));                                                   \
+        (info).isComplex = ChunkIsComplex(&(info));                                                \
     } while (0)
 
-RwBool fn_8047CDB4(RwStream *stream, RwUInt32 *type, RwUInt32 *length, RwUInt32 *version,
-                   RwUInt32 *buildNum) {
+RwBool _rwStreamReadChunkHeader(RwStream *stream, RwUInt32 *type, RwUInt32 *length,
+                                RwUInt32 *version, RwUInt32 *buildNum) {
     rwChunkHeader header;
     RwChunkHeaderInfo info;
     RwBool readOk;
 
     /* Matching workaround: the read check is computed as a value before it is tested. Testing
-     * `fn_80480D4C(...) != sizeof(header)` directly makes fn_8047CDB4 8 bytes smaller than the
-     * original (0x134 against 0x13C). Revisit when the original form of the check is found. */
-    readOk = fn_80480D4C(stream, &header, sizeof(header)) == sizeof(header);
+     * `RwStreamRead(...) != sizeof(header)` directly makes _rwStreamReadChunkHeader 8 bytes smaller
+     * than the original (0x134 against 0x13C). Revisit when the original form of the check is
+     * found. */
+    readOk = RwStreamRead(stream, &header, sizeof(header)) == sizeof(header);
     if (!readOk) {
         RWERRORCORE((E_RW_READ));
         return FALSE;
     }
-    fn_8047D254(&header, sizeof(header));
+    RwMemNative32(&header, sizeof(header));
     CHUNKHEADERDECODE(header, info);
     if (type != NULL) {
         *type = info.type;
@@ -132,8 +133,8 @@ RwBool fn_8047CDB4(RwStream *stream, RwUInt32 *type, RwUInt32 *length, RwUInt32 
     return TRUE;
 }
 
-RwStream *fn_8047CEF0(RwStream *stream, RwInt32 type, RwInt32 size, RwUInt32 version,
-                      RwUInt32 build) {
+RwStream *_rwStreamWriteVersionedChunkHeader(RwStream *stream, RwInt32 type, RwInt32 size,
+                                             RwUInt32 version, RwUInt32 build) {
     rwChunkHeader header;
 
     header.type = type;
@@ -142,17 +143,18 @@ RwStream *fn_8047CEF0(RwStream *stream, RwInt32 type, RwInt32 size, RwUInt32 ver
      * build number fills the low half */
     header.libraryID =
         (((version - 0x30000) << 14) & 0xFFC00000) | ((version & 0x3F) << 16) | (build & 0xFFFF);
-    fn_8047D158(&header, sizeof(header));
-    return fn_80480ED0(stream, &header, sizeof(header));
+    RwMemLittleEndian32(&header, sizeof(header));
+    return RwStreamWrite(stream, &header, sizeof(header));
 }
 
 /* Finds the next chunk of a type, skipping others; refuses chunks of unsupported versions */
-RwInt32 fn_8047CF50(RwStream *stream, RwUInt32 type, RwUInt32 *lengthOut, RwUInt32 *versionOut) {
+RwInt32 RwStreamFindChunk(RwStream *stream, RwUInt32 type, RwUInt32 *lengthOut,
+                          RwUInt32 *versionOut) {
     RwUInt32 readType;
     RwUInt32 length;
     RwUInt32 version;
 
-    while (fn_8047CDB4(stream, &readType, &length, &version, NULL)) {
+    while (_rwStreamReadChunkHeader(stream, &readType, &length, &version, NULL)) {
         if (readType == type) {
             if (version < rwLIBRARYBASEVERSION) {
                 RWERRORCORE((E_RW_BADVERSION));
@@ -170,7 +172,7 @@ RwInt32 fn_8047CF50(RwStream *stream, RwUInt32 type, RwUInt32 *lengthOut, RwUInt
             }
             return TRUE;
         }
-        if (fn_804810FC(stream, length) == NULL) {
+        if (RwStreamSkip(stream, length) == NULL) {
             return FALSE;
         }
     }
@@ -179,7 +181,7 @@ RwInt32 fn_8047CF50(RwStream *stream, RwUInt32 type, RwUInt32 *lengthOut, RwUInt
 
 /* Converts 32-bit words from the native byte order to the stream's little-endian order (the
  * compiler turns the byte swap and the store into stwbrx) */
-void *fn_8047D158(void *mem, RwUInt32 size) {
+void *RwMemLittleEndian32(void *mem, RwUInt32 size) {
     RwUInt32 *word = mem;
 
     for (size >>= 2; size > 0; size--) {
@@ -190,7 +192,7 @@ void *fn_8047D158(void *mem, RwUInt32 size) {
 }
 
 /* Converts 16-bit words from the native byte order to the stream's little-endian order */
-void *fn_8047D1C8(void *mem, RwUInt32 size) {
+void *RwMemLittleEndian16(void *mem, RwUInt32 size) {
     RwUInt16 *word = mem;
 
     for (size >>= 1; size > 0; size--) {
@@ -201,8 +203,8 @@ void *fn_8047D1C8(void *mem, RwUInt32 size) {
 }
 
 /* Converts 32-bit words from the stream's little-endian order to the native byte order; the
- * same swap as fn_8047D158 */
-void *fn_8047D254(void *mem, RwUInt32 size) {
+ * same swap as RwMemLittleEndian32 */
+void *RwMemNative32(void *mem, RwUInt32 size) {
     RwUInt32 *word = mem;
 
     for (size >>= 2; size > 0; size--) {
@@ -213,8 +215,8 @@ void *fn_8047D254(void *mem, RwUInt32 size) {
 }
 
 /* Converts 16-bit words from the stream's little-endian order to the native byte order; the
- * same swap as fn_8047D1C8 */
-void *fn_8047D2C4(void *mem, RwUInt32 size) {
+ * same swap as RwMemLittleEndian16 */
+void *RwMemNative16(void *mem, RwUInt32 size) {
     RwUInt16 *word = mem;
 
     for (size >>= 1; size > 0; size--) {
@@ -224,15 +226,15 @@ void *fn_8047D2C4(void *mem, RwUInt32 size) {
     return mem;
 }
 
-RwStream *fn_8047D350(RwStream *stream, const RwReal *reals, RwUInt32 size) {
+RwStream *RwStreamWriteReal(RwStream *stream, const RwReal *reals, RwUInt32 size) {
     RwUInt8 buffer[rwSTREAMCONVERTBUFFER];
 
     while (size != 0) {
         RwUInt32 bytes = (size < rwSTREAMCONVERTBUFFER) ? size : rwSTREAMCONVERTBUFFER;
 
         memcpy(buffer, reals, bytes);
-        fn_8047D158(buffer, bytes);
-        if (fn_80480ED0(stream, buffer, bytes) == NULL) {
+        RwMemLittleEndian32(buffer, bytes);
+        if (RwStreamWrite(stream, buffer, bytes) == NULL) {
             return NULL;
         }
         size -= bytes;
@@ -242,15 +244,15 @@ RwStream *fn_8047D350(RwStream *stream, const RwReal *reals, RwUInt32 size) {
     return stream;
 }
 
-RwStream *fn_8047D458(RwStream *stream, const RwInt32 *ints, RwUInt32 size) {
+RwStream *RwStreamWriteInt32(RwStream *stream, const RwInt32 *ints, RwUInt32 size) {
     RwUInt8 buffer[rwSTREAMCONVERTBUFFER];
 
     while (size != 0) {
         RwUInt32 bytes = (size < rwSTREAMCONVERTBUFFER) ? size : rwSTREAMCONVERTBUFFER;
 
         memcpy(buffer, ints, bytes);
-        fn_8047D158(buffer, bytes);
-        if (fn_80480ED0(stream, buffer, bytes) == NULL) {
+        RwMemLittleEndian32(buffer, bytes);
+        if (RwStreamWrite(stream, buffer, bytes) == NULL) {
             return NULL;
         }
         size -= bytes;
@@ -260,15 +262,15 @@ RwStream *fn_8047D458(RwStream *stream, const RwInt32 *ints, RwUInt32 size) {
     return stream;
 }
 
-RwStream *fn_8047D560(RwStream *stream, const RwInt16 *ints, RwUInt32 size) {
+RwStream *RwStreamWriteInt16(RwStream *stream, const RwInt16 *ints, RwUInt32 size) {
     RwUInt8 buffer[rwSTREAMCONVERTBUFFER];
 
     while (size != 0) {
         RwUInt32 bytes = (size < rwSTREAMCONVERTBUFFER) ? size : rwSTREAMCONVERTBUFFER;
 
         memcpy(buffer, ints, bytes);
-        fn_8047D1C8(buffer, bytes);
-        if (fn_80480ED0(stream, buffer, bytes) == NULL) {
+        RwMemLittleEndian16(buffer, bytes);
+        if (RwStreamWrite(stream, buffer, bytes) == NULL) {
             return NULL;
         }
         size -= bytes;
@@ -278,46 +280,46 @@ RwStream *fn_8047D560(RwStream *stream, const RwInt16 *ints, RwUInt32 size) {
     return stream;
 }
 
-RwStream *fn_8047D684(RwStream *stream, RwInt16 *ints, RwUInt32 size) {
-    if (fn_80480D4C(stream, ints, size) == 0) {
+RwStream *RwStreamReadInt16(RwStream *stream, RwInt16 *ints, RwUInt32 size) {
+    if (RwStreamRead(stream, ints, size) == 0) {
         RWERRORCORE((E_RW_READ));
         return NULL;
     }
-    fn_8047D2C4(ints, size);
+    RwMemNative16(ints, size);
     return stream;
 }
 
-RwStream *fn_8047D784(RwStream *stream, RwReal *reals, RwUInt32 size) {
-    if (fn_80480D4C(stream, reals, size) == 0) {
+RwStream *RwStreamReadReal(RwStream *stream, RwReal *reals, RwUInt32 size) {
+    if (RwStreamRead(stream, reals, size) == 0) {
         RWERRORCORE((E_RW_READ));
         return NULL;
     }
-    fn_8047D254(reals, size);
+    RwMemNative32(reals, size);
     return stream;
 }
 
-RwStream *fn_8047D868(RwStream *stream, RwInt32 *ints, RwUInt32 size) {
-    if (fn_80480D4C(stream, ints, size) == 0) {
+RwStream *RwStreamReadInt32(RwStream *stream, RwInt32 *ints, RwUInt32 size) {
+    if (RwStreamRead(stream, ints, size) == 0) {
         RWERRORCORE((E_RW_READ));
         return NULL;
     }
-    fn_8047D254(ints, size);
+    RwMemNative32(ints, size);
     return stream;
 }
 
-RwStream *fn_8047D94C(RwStream *stream, RwChunkHeaderInfo *chunkHeaderInfo) {
+RwStream *RwStreamReadChunkHeaderInfo(RwStream *stream, RwChunkHeaderInfo *chunkHeaderInfo) {
     RwUInt32 type;
     RwUInt32 length;
     RwUInt32 version;
     RwUInt32 buildNum;
 
-    if (!fn_8047CDB4(stream, &type, &length, &version, &buildNum)) {
+    if (!_rwStreamReadChunkHeader(stream, &type, &length, &version, &buildNum)) {
         return NULL;
     }
     chunkHeaderInfo->type = type;
     chunkHeaderInfo->length = length;
     chunkHeaderInfo->version = version;
     chunkHeaderInfo->buildNum = buildNum;
-    chunkHeaderInfo->isComplex = fn_8047CCF8(chunkHeaderInfo);
+    chunkHeaderInfo->isComplex = ChunkIsComplex(chunkHeaderInfo);
     return stream;
 }

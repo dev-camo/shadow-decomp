@@ -31,10 +31,10 @@ class TGiPause : public Task {
     /* Returns the project file name of the pause screen (through fn_800423B8). */
     const char *GetPauseProjectPath();
     /* When the file manager's check accepts the copy of path that fn_80051810 makes, reads the
-     * file at path, opens a memory stream on it and, when fn_8047CF50 finds the texture dictionary
-     * chunk, stores what fn_80483FBC reads from the stream in m_texDict. Returns true once it has
-     * found the chunk and called that reader, even when the reader returned null; otherwise
-     * false. */
+     * file at path, opens a memory stream on it and, when RwStreamFindChunk finds the texture
+     * dictionary chunk, stores what RwTexDictionaryStreamRead reads from the stream in m_texDict.
+     * Returns true once it has found the chunk and called that reader, even when the reader
+     * returned null; otherwise false. */
     bool LoadTextures(const char *path);
     /* The draw layer's callback: when lbl_8057D6A0's byte at 0x148 is set, draws the target
      * window project and calls the folderTargetWindow's fn_800BBF9C, then draws the pause project

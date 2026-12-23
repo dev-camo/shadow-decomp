@@ -19,7 +19,7 @@ static void fn_8044CDC4(RwResEntry *resEntry) {
 
     RPGAMECUBEWAITDRAWSYNC(vbHeader->syncToken);
     if (vbHeader->vertexDescriptors[0].data != NULL) {
-        fn_8048071C(SKINVERTEXBUFFERENTRY(vbHeader->vertexDescriptors[0].data));
+        RwResourcesFreeResEntry(SKINVERTEXBUFFERENTRY(vbHeader->vertexDescriptors[0].data));
     }
 
     geom = resEntry->owner;
@@ -122,8 +122,8 @@ RwBool fn_8044CF68(RpSkin *skin, RpAtomic *atomic, RpGameCubeInstanceData *vbHea
             }
         }
 
-        childResEntry = fn_80480878(atomic, (RwResEntry **)&vbHeader->vertexDescriptors[0].data,
-                                    size, fn_8044CEE0);
+        childResEntry = RwResourcesAllocateResEntry(
+            atomic, (RwResEntry **)&vbHeader->vertexDescriptors[0].data, size, fn_8044CEE0);
         if (geometry->numMorphTargets == 1) {
             parentResEntry = geometry->repEntry;
         } else {
@@ -131,7 +131,7 @@ RwBool fn_8044CF68(RpSkin *skin, RpAtomic *atomic, RpGameCubeInstanceData *vbHea
         }
         if (childResEntry == NULL || parentResEntry == NULL) {
             if (childResEntry != NULL) {
-                fn_8048071C(childResEntry);
+                RwResourcesFreeResEntry(childResEntry);
             }
             return FALSE;
         }
@@ -169,7 +169,7 @@ void fn_8044D344(RwMatrix *matDst, const RpSkin *skin, const RwMatrix *ltm,
 
         if (skin->maxNumWeightsForVertex > 1 || skin->pipelineType == SKINPIPELINETOON) {
             inverseLTM.flags = 0;
-            fn_8047F0B0(&inverseLTM, ltm);
+            RwMatrixInvert(&inverseLTM, ltm);
             lastMatrix = &inverseLTM;
         } else {
             lastMatrix = &lbl_805E31CC;
@@ -181,22 +181,23 @@ void fn_8044D344(RwMatrix *matDst, const RpSkin *skin, const RwMatrix *ltm,
 
             tmpMatrix.flags = 0;
             hierLTM = RwFrameGetLTM(hierarchy->pNodeInfo[skin->boneIds[i]].pFrame);
-            fn_8047EBB8(&tmpMatrix, &skin->skinToBoneMatrices[skin->boneIds[i]], hierLTM);
-            fn_8047EBB8(&matDst[skin->boneIds[i]], &tmpMatrix, lastMatrix);
+            RwMatrixMultiply(&tmpMatrix, &skin->skinToBoneMatrices[skin->boneIds[i]], hierLTM);
+            RwMatrixMultiply(&matDst[skin->boneIds[i]], &tmpMatrix, lastMatrix);
         }
     } else if (hierarchy->flags & rpHANIMHIERARCHYLOCALSPACEMATRICES) {
         if (skin->maxNumWeightsForVertex > 1 || skin->pipelineType == SKINPIPELINETOON) {
             RwUInt32 i;
 
             for (i = 0; i < skin->numBoneIds; i++) {
-                fn_8047EBB8(&matDst[skin->boneIds[i]], &skin->skinToBoneMatrices[skin->boneIds[i]],
-                            &hierarchy->pMatrixArray[skin->boneIds[i]]);
+                RwMatrixMultiply(&matDst[skin->boneIds[i]],
+                                 &skin->skinToBoneMatrices[skin->boneIds[i]],
+                                 &hierarchy->pMatrixArray[skin->boneIds[i]]);
             }
         } else {
             RwMatrix transMatrix;
 
             transMatrix.flags = 0;
-            fn_8047EBB8(&transMatrix, ltm, &lbl_805E31CC);
+            RwMatrixMultiply(&transMatrix, ltm, &lbl_805E31CC);
             fn_80450D6C(matDst, skin->skinToBoneMatrices, hierarchy->pMatrixArray, &transMatrix,
                         skin->boneIds, skin->numBoneIds);
         }
@@ -206,7 +207,7 @@ void fn_8044D344(RwMatrix *matDst, const RpSkin *skin, const RwMatrix *ltm,
 
         if (skin->maxNumWeightsForVertex > 1 || skin->pipelineType == SKINPIPELINETOON) {
             inverseLTM.flags = 0;
-            fn_8047F0B0(&inverseLTM, ltm);
+            RwMatrixInvert(&inverseLTM, ltm);
             lastMatrix = &inverseLTM;
         } else {
             lastMatrix = &lbl_805E31CC;
@@ -260,8 +261,8 @@ void fn_8044D554(RpSkin *skin, RwMatrix *matrixCache, void *srcVertices, void *d
 
             /* (sic) transforms the skin's bind-pose positions rather than srcVertices, as the
              * original does */
-            fn_80482458((RwV3d *)dstVertices + i, (RwV3d *)skin->positions + i,
-                        &matrixCache[index]);
+            RwV3dTransformPoint((RwV3d *)dstVertices + i, (RwV3d *)skin->positions + i,
+                                &matrixCache[index]);
         }
         break;
     }
@@ -343,8 +344,10 @@ void fn_8044D6E8(RpSkin *skin, RwMatrix *matrixCache, void *srcVertices, void *s
         for (i = 0; i < numVertices; i++) {
             RwInt32 index = skin->vertexBoneIndices[i] & 0xFF;
 
-            fn_80482458((RwV3d *)dstVertices + i, (RwV3d *)srcVertices + i, &matrixCache[index]);
-            fn_80482504((RwV3d *)dstNormals + i, (RwV3d *)srcNormals + i, &matrixCache[index]);
+            RwV3dTransformPoint((RwV3d *)dstVertices + i, (RwV3d *)srcVertices + i,
+                                &matrixCache[index]);
+            RwV3dTransformVector((RwV3d *)dstNormals + i, (RwV3d *)srcNormals + i,
+                                 &matrixCache[index]);
         }
         break;
     }

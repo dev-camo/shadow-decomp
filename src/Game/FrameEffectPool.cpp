@@ -34,8 +34,8 @@ struct UnkFrameEffectKind_8050D888 {
 CHECK_SIZEOF(UnkFrameEffectKind_8050D888, 0xC);
 
 extern "C" {
-/* The callback that AttachEffects passes to fn_8048752C for each child frame; returns the frame,
- * so every child is visited (the data argument is not used). */
+/* The callback that AttachEffects passes to RwFrameForAllChildren for each child frame; returns the
+ * frame, so every child is visited (the data argument is not used). */
 RwFrame *fn_803281B0(RwFrame *frame, void *data);
 /* Stores the effect and the two matrices in the first array entry whose effect does not lock.
  * Returns true when it stored them and false when every entry is in use (return type
@@ -94,7 +94,7 @@ void UnkFrameEffectPool_803284B4::StopEffects() {
 
 int UnkFrameEffectPool_803284B4::AttachEffects(RpClump *clump) {
     s_attachedCount = 0;
-    fn_8048752C(static_cast<RwFrame *>(clump->object.parent), fn_803281B0, 0);
+    RwFrameForAllChildren(static_cast<RwFrame *>(clump->object.parent), fn_803281B0, 0);
     return s_attachedCount;
 }
 

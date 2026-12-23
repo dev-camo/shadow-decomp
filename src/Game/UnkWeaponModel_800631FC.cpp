@@ -150,14 +150,14 @@ UnkModel_8006465C::UnkModel_8006465C(int resourceKey, const boost::weak_ptr<Char
     : m_parts(0), m_frames(0), m_flags(), m_owner(owner) {
     m_flags.Clear();
     m_motionIndex = 0;
-    m_rootFrame = fn_80486D00();
+    m_rootFrame = RwFrameCreate();
     SetupParts(resourceKey, desc);
     SetupFrames(desc);
 }
 
 UnkModel_8006465C::~UnkModel_8006465C() {
     DestroyParts();
-    fn_80486E2C(m_rootFrame);
+    RwFrameDestroy(m_rootFrame);
 }
 
 void UnkModel_8006465C::SetTransform(const Vector3 *position, const UnkRotation3 *rotation) {
@@ -167,14 +167,14 @@ void UnkModel_8006465C::SetTransform(const Vector3 *position, const UnkRotation3
     matrix.RotateX(rotation->x);
     matrix.RotateZ(rotation->z);
     frame->modelling = fn_800591F0(matrix);
-    fn_8048722C(m_rootFrame);
+    RwFrameUpdateObjects(m_rootFrame);
     UpdateParts(0.0f, 0.0f);
 }
 
 void UnkModel_8006465C::SetMatrix(const Matrix34 *matrix) {
     RwFrame *frame = m_rootFrame;
     frame->modelling = fn_800591F0(*matrix);
-    fn_8048722C(m_rootFrame);
+    RwFrameUpdateObjects(m_rootFrame);
     UpdateParts(0.0f, 0.0f);
 }
 
@@ -300,9 +300,9 @@ void UnkModel_8006465C::UpdateParts(float dt, float motionSpeed) {
                     scale.x = part->m_scale.x;
                     scale.y = part->m_scale.y;
                     scale.z = part->m_scale.z;
-                    fn_8047F398(modelling, &scale, 1);
+                    RwMatrixScale(modelling, &scale, 1);
                 }
-                fn_8048722C(part->m_clumpFrame);
+                RwFrameUpdateObjects(part->m_clumpFrame);
             }
             if (dt != 0.0f) {
                 fn_80039B94(part->m_clump, dt, -1.0f);
@@ -337,7 +337,7 @@ void UnkModel_8006465C::SetupParts(int resourceKey, const UnkWeaponModelDesc_800
             }
             if (part->m_clumpFrame == 0) {
                 part->m_clumpFrame =
-                    fn_804872D8(static_cast<RwFrame *>(part->m_clump->object.parent));
+                    RwFrameGetRoot(static_cast<RwFrame *>(part->m_clump->object.parent));
             }
         }
         SetupPartMotion(resourceKey, part, partDesc);

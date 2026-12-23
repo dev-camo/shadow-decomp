@@ -25,7 +25,7 @@ typedef struct RwResHeap {
 CHECK_SIZEOF(RwResHeap, 0x8);
 
 /* Initializes a heap of size bytes at heap: one free block fills the aligned buffer */
-RwBool fn_80482984(void *heap, RwUInt32 size) {
+RwBool _rwResHeapInit(void *heap, RwUInt32 size) {
     RwResHeap *resHeap = (RwResHeap *)heap;
     RwResHeapBlock *block =
         (RwResHeapBlock *)(((RwUInt32)heap + sizeof(RwResHeap) + rwRESHEAPALIGNMENT - 1) &
@@ -46,12 +46,12 @@ RwBool fn_80482984(void *heap, RwUInt32 size) {
     return TRUE;
 }
 
-RwBool fn_804829D4(void *heap) {
+RwBool _rwResHeapClose(void *heap) {
     return TRUE;
 }
 
 /* Frees a block, merging it with free neighbours */
-void fn_804829DC(void *mem) {
+void _rwResHeapFree(void *mem) {
     RwResHeapBlock *block = (RwResHeapBlock *)mem - 1;
     RwResHeap *heap;
     RwResHeapBlock *prev;
@@ -84,7 +84,7 @@ void fn_804829DC(void *mem) {
 
 /* Allocates the first free block of at least size bytes, rounded up to the alignment, splitting
  * off what is left */
-void *fn_80482A94(void *heap, RwUInt32 size) {
+void *_rwResHeapAlloc(void *heap, RwUInt32 size) {
     RwResHeap *resHeap = (RwResHeap *)heap;
     RwResHeapBlock *cur = resHeap->freeBlocks;
     RwResHeapBlock *block = NULL;

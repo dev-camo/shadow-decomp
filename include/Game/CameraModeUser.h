@@ -599,7 +599,7 @@ void fn_8026F684(boost::shared_ptr<SonicteamUSA::System::Camera::CameraMode> &mo
  * unknown). */
 Vector2 fn_8000F2E8(float angle);
 /* Stores the tangents of half of each of the two angles (behaviour from its body; its caller at
- * USA (GUPE8P) 0x80271CF4 passes the result on to fn_80485950). */
+ * USA (GUPE8P) 0x80271CF4 passes the result on to RwCameraSetViewWindow). */
 void fn_8000F860(Vector2 *tangents, const Vector2 *angles);
 /* Advances time by speed and, when it reaches or passes an end (field_0x8 moving forward,
  * field_0x4 moving back), applies the range mode in bits 16 to 23 of the flags and returns 1;

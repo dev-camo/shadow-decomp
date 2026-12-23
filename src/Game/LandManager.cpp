@@ -221,10 +221,10 @@ void UnkManager_8003A840::Render(RwCamera *camera, int index) {
         }
         if (part->m_state == 5 && world != NULL && blocks->fn_8003AA30(part->m_block, 1)) {
             fn_80462130(world, camera);
-            fn_804854DC(camera);
+            RwCameraBeginUpdate(camera);
             SetRenderState(s_worldTable[index].renderFlags, world);
             fn_8045FF5C(world);
-            fn_804854B4(camera);
+            RwCameraEndUpdate(camera);
             fn_80462184(world, camera);
         }
     }
@@ -232,10 +232,10 @@ void UnkManager_8003A840::Render(RwCamera *camera, int index) {
         RpWorld *world = GetWorld(index);
         if (world != NULL && world->numClumpsInWorld > 0) {
             fn_80462130(world, camera);
-            fn_804854DC(camera);
+            RwCameraBeginUpdate(camera);
             SetRenderState(s_worldTable[index].renderFlags, world);
             fn_8045FF5C(world);
-            fn_804854B4(camera);
+            RwCameraEndUpdate(camera);
             fn_80462184(world, camera);
         }
     }
@@ -485,9 +485,9 @@ bool LandALoadMananger::LoadModels(UnkBlockPart_8003A540 *part, UnkFile_8004CFB0
                 UnkManager_8003A840::Instance()->GetTexIndex(fn_8004CA28(file, index)->name);
             int texIndex = model->texIndex;
             if (texIndex != 0) {
-                fn_8048D0C4(UnkManager_8003A840::Instance()->GetTexDict(texIndex));
+                RwTexDictionarySetCurrent(UnkManager_8003A840::Instance()->GetTexDict(texIndex));
             } else {
-                fn_8048D0C4(UnkManager_8003A840::Instance()->m_blockDict);
+                RwTexDictionarySetCurrent(UnkManager_8003A840::Instance()->m_blockDict);
             }
             UnkModelRequest_80046504 *request = new UnkModelRequest_80046504;
             request->task = this;

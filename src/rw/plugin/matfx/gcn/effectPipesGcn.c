@@ -155,15 +155,15 @@ static inline void ProjectionMatrixInit(Mtx texMtx, RwMatrix *objectLTM, RwFrame
     RwMatrix *matrix;
 
     if (frame != NULL) {
-        fn_8047F0B0(&invFrameLTM, RwFrameGetLTM(frame));
-        fn_8047ECB4(&invFrameLTM, &invFrameLTM);
+        RwMatrixInvert(&invFrameLTM, RwFrameGetLTM(frame));
+        RwMatrixOrthoNormalize(&invFrameLTM, &invFrameLTM);
         matrix = &invFrameLTM;
     } else {
         matrix = &lbl_805E31CC;
     }
     if (objectLTM != NULL) {
-        fn_8047EBB8(&tmpMatrix, objectLTM, matrix);
-        fn_8047ECB4(&tmpMatrix, &tmpMatrix);
+        RwMatrixMultiply(&tmpMatrix, objectLTM, matrix);
+        RwMatrixOrthoNormalize(&tmpMatrix, &tmpMatrix);
         matrix = &tmpMatrix;
     }
 
@@ -662,7 +662,7 @@ RpWorldSector *fn_804A5204(RpWorldSector *sector, RpGameCubeRenderMesh *pipeData
     if (fn_80463F10(sector, pipeData) == NULL) {
         return NULL;
     }
-    vtxFmt = GAMECUBEWORLDVERTEXFORMAT(lbl_805F15B4->curWorld);
+    vtxFmt = GAMECUBEWORLDVERTEXFORMAT(RwEngineInstance->curWorld);
     if (vtxFmt != NULL && vtxFmt->normalNbt != 0) {
         RwUInt32 numVerts = sector->numVertices;
 
@@ -688,7 +688,7 @@ void *fn_804A5280(void *object, RpGameCubeRenderMesh *pipeData) {
         ltm = RwFrameGetLTM(((RpAtomic *)object)->object.parent);
         vtxFmt = GAMECUBEVERTEXFORMAT(((RpAtomic *)object)->geometry);
     } else {
-        vtxFmt = GAMECUBEWORLDVERTEXFORMAT(lbl_805F15B4->curWorld);
+        vtxFmt = GAMECUBEWORLDVERTEXFORMAT(RwEngineInstance->curWorld);
         if (vtxFmt != NULL && vtxFmt->posType != GX_F32) {
             RwReal scale;
             RwReal recipScale;
@@ -741,11 +741,11 @@ RwBool fn_804A5524(void) {
         lbl_805F16B8 = NULL;
     }
     if (lbl_805F16BC != NULL) {
-        fn_8049B800(lbl_805F16BC);
+        _rxPipelineDestroy(lbl_805F16BC);
         lbl_805F16BC = NULL;
     }
     if (lbl_805F16C0 != NULL) {
-        fn_8049B800(lbl_805F16C0);
+        _rxPipelineDestroy(lbl_805F16C0);
         lbl_805F16C0 = NULL;
     }
     return TRUE;

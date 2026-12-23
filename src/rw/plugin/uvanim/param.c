@@ -62,9 +62,9 @@ RpUVAnimParamKeyFrameData *fn_80453820(RpUVAnimParamKeyFrameData *data, const Rw
     RwV3d axis = {0.0f, 0.0f, 1.0f};
 
     data->theta = atan2(-unrotated.up.x, unrotated.right.x);
-    fn_8047F59C(&unrotated, &lbl_8051BD40, rwCOMBINEPOSTCONCAT);
-    fn_8047EFC8(&unrotated, &axis, 180.0f * (-data->theta / rwPI), rwCOMBINEPOSTCONCAT);
-    fn_8047F59C(&unrotated, &lbl_8051BD4C, rwCOMBINEPOSTCONCAT);
+    RwMatrixTranslate(&unrotated, &lbl_8051BD40, rwCOMBINEPOSTCONCAT);
+    RwMatrixRotate(&unrotated, &axis, 180.0f * (-data->theta / rwPI), rwCOMBINEPOSTCONCAT);
+    RwMatrixTranslate(&unrotated, &lbl_8051BD4C, rwCOMBINEPOSTCONCAT);
     data->s0 = unrotated.right.x;
     data->skew = unrotated.right.y;
     data->s1 = unrotated.up.y;

@@ -692,8 +692,8 @@ bool DevilDoomCtrlUnit_PsychoObject::Update(float arg) {
             transform->pad2 = 0;
             transform->pad1 = 0;
             transform->flags = 0;
-            fn_8047EBA0(transform);
-            fn_8048722C(m_frames[i]);
+            RwMatrixUpdate(transform);
+            RwFrameUpdateObjects(m_frames[i]);
         }
     }
 

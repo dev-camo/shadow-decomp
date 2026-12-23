@@ -98,7 +98,7 @@ extern "C" {
  * value to fn_80051AC0). */
 void fn_80049AF4(void);
 void fn_80049B14(s32 value);
-/* Calls the function pointer at 0x10C of the object that lbl_805F15B4 points to with data (the
+/* Calls the function pointer at 0x10C of the object that RwEngineInstance points to with data (the
  * void return is inferred). */
 void fn_80049B34(void *data);
 /* Calls the function pointer at 0x108 of the same object with size and kind + 0x32 and returns

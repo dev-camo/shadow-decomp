@@ -104,7 +104,7 @@ class SetEggBalloon : public PathObject {
     virtual void UnkSlot3();
     /* When there is a model, passes it the character info's matrix (fn_8015CEA0). Turns each
      * frame of m_aimFrames by its angles (y with fn_800E9CEC, x with fn_800E9C64) and applies its
-     * kept matrix after them (fn_804876E8 with 2); the frame pointers are not tested. Moves
+     * kept matrix after them (RwFrameTransform with 2); the frame pointers are not tested. Moves
      * field_0x24, when the pointer is not null, to 105 below the character info's position, and
      * each target whose pointer is not null to the position of the matching m_aimFrames frame. */
     virtual void UpdateModelMatrix();
@@ -137,10 +137,10 @@ class SetEggBalloon : public PathObject {
     void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* For the shot frames 3-5 (FLAG_FIRE_3TO5) or else 0-2 (FLAG_FIRE_0TO2), passes the position
      * of each frame whose pointer is not null and (0, 0, 1) transformed by the frame's matrix
-     * (fn_80482504) to fn_80051C34 (0x11) in an UnkParams_80051D10 with the character info as
-     * owner. It then returns 1 when m_shotInterval is 0 or less (<= 0) and m_shotInterval
-     * otherwise, so a NaN interval is returned unchanged. Without either flag it passes nothing
-     * and returns 1. */
+     * (RwV3dTransformVector) to fn_80051C34 (0x11) in an UnkParams_80051D10 with the character info
+     * as owner. It then returns 1 when m_shotInterval is 0 or less (<= 0) and m_shotInterval
+     * otherwise, so a NaN interval is returned unchanged. Without either flag it passes nothing and
+     * returns 1. */
     float FireShots();
     /* When m_dropFrames[0] is not null, passes its position, the direction (0, -1, 0), the float
      * 5 and a clear flag to fn_80209B58 (kind 0, task layer 11). Returns 2 when m_shotInterval is 0

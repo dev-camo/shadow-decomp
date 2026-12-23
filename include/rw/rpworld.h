@@ -676,7 +676,7 @@ CHECK_SIZEOF(RpMeshGlobals, 0x30);
 extern RwModuleInfo lbl_805F14F0;
 
 #define RPMESHGLOBAL(var)                                                                          \
-    (RWPLUGINOFFSET(RpMeshGlobals, lbl_805F15B4, lbl_805F14F0.globalsOffset)->var)
+    (RWPLUGINOFFSET(RpMeshGlobals, RwEngineInstance, lbl_805F14F0.globalsOffset)->var)
 
 typedef RpMesh *(*RpMeshCallBack)(RpMesh *mesh, RpMeshHeader *meshHeader, void *data);
 

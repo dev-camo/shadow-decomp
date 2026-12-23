@@ -17,14 +17,16 @@ class CameraScreen {
     /* For screen == 0, borrows UnkSingleton_8000DCC0::Instance()->field_0x4 and field_0xC (not
          * destroyed in the destructor). For non-zero screen (requires 0 < screen < 5 and
          * UnkSingleton_8000DCC0::Instance() non-null with valid parent rasters at field_0x8 and
-         * field_0xC), allocates camera and z-buffer rasters via fn_80489E74 and binds them as
-         * sub-rasters clipped to *fn_80272E94(screen) via fn_80489DC4. Both fn_80489E74 allocations
-         * must succeed (their results are passed directly to fn_80489DC4, which dereferences the
-         * destination raster), and both fn_80489DC4 bindings must succeed for a usable camera pair
-         * (their return values are ignored). Both the borrowed screen-0 rasters and the parent
-         * rasters backing split-screen sub-rasters must outlive camera use. */
+         * field_0xC), allocates camera and z-buffer rasters via RwRasterCreate and binds them as
+         * sub-rasters clipped to *fn_80272E94(screen) via RwRasterSubRaster. Both RwRasterCreate
+         * allocations must succeed (their results are passed directly to RwRasterSubRaster, which
+         * dereferences the destination raster), and both RwRasterSubRaster bindings must succeed
+         * for a usable camera pair (their return values are ignored). Both the borrowed screen-0
+         * rasters and the parent rasters backing split-screen sub-rasters must outlive camera
+         * use. */
     CameraScreen(int screen);
-    /* For screen != 0, destroys m_frameBuffer and m_zBuffer via fn_80489BDC when m_frameBuffer is
+    /* For screen != 0, destroys m_frameBuffer and m_zBuffer via RwRasterDestroy when m_frameBuffer
+     * is
          * non-null (instances with screen != 0 own their sub-raster handles and must not be copied),
          * then clears both pointers. Callers must not leave the camera pointing at destroyed
          * sub-rasters after destruction. */

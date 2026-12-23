@@ -579,8 +579,8 @@ RwBool fn_804946A4(void *out, void *inOut, RwInt32 numIn) {
     viewOffset.pos.y = -camera->viewOffset.y;
     viewOffset.pos.z = 0.0f;
     lbl_805E31CC.flags = rwMATRIXTYPEORTHONORMAL | rwMATRIXINTERNALIDENTITY;
-    fn_8047F0B0(&lbl_805E31CC, RwFrameGetLTM((RwFrame *)camera->object.parent));
-    fn_8047F72C(&lbl_805E31CC, &viewOffset, rwCOMBINEPOSTCONCAT);
+    RwMatrixInvert(&lbl_805E31CC, RwFrameGetLTM((RwFrame *)camera->object.parent));
+    RwMatrixTransform(&lbl_805E31CC, &viewOffset, rwCOMBINEPOSTCONCAT);
 
     lbl_8056E430[1] = camera->recipViewWindow.x;
     lbl_8056E430[3] = camera->recipViewWindow.y;
@@ -787,7 +787,7 @@ void fn_804950AC(RwMatrix *matrix, RwBool normals) {
 
     if (matrix != NULL) {
         viewMatrix.flags = rwMATRIXTYPEORTHONORMAL | rwMATRIXINTERNALIDENTITY;
-        fn_8047EBB8(&viewMatrix, matrix, &lbl_805E31CC);
+        RwMatrixMultiply(&viewMatrix, matrix, &lbl_805E31CC);
         transform = &viewMatrix;
     } else {
         transform = &lbl_805E31CC;

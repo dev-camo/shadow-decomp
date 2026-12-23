@@ -468,43 +468,43 @@ typedef struct RwGlobals {
 } RwGlobals;
 CHECK_SIZEOF(RwGlobals, 0x12C);
 
-extern RwGlobals *lbl_805F15B4; /* the engine instance */
+extern RwGlobals *RwEngineInstance;
 
-#define RwMalloc(size, hint) (lbl_805F15B4->memoryFuncs.rwmalloc((size), (hint)))
-#define RwFree(mem) (lbl_805F15B4->memoryFuncs.rwfree(mem))
+#define RwMalloc(size, hint) (RwEngineInstance->memoryFuncs.rwmalloc((size), (hint)))
+#define RwFree(mem) (RwEngineInstance->memoryFuncs.rwfree(mem))
 #define RwRealloc(mem, newSize, hint)                                                              \
-    (lbl_805F15B4->memoryFuncs.rwrealloc((mem), (newSize), (hint)))
+    (RwEngineInstance->memoryFuncs.rwrealloc((mem), (newSize), (hint)))
 #define RwCalloc(numObj, sizeObj, hint)                                                            \
-    (lbl_805F15B4->memoryFuncs.rwcalloc((numObj), (sizeObj), (hint)))
-#define RwFreeListAlloc(freeList, hint) (lbl_805F15B4->rwfreelistalloc((freeList), (hint)))
-#define RwFreeListFree(freeList, mem) (lbl_805F15B4->rwfreelistfree((freeList), (mem)))
-#define rwstrlen(string) (lbl_805F15B4->stringFuncs.vecStrlen(string))
-#define rwstrcpy(dst, src) (lbl_805F15B4->stringFuncs.vecStrcpy((dst), (src)))
-#define rwstrncpy(dst, src, n) (lbl_805F15B4->stringFuncs.vecStrncpy((dst), (src), (n)))
-#define rwstrcat(dst, src) (lbl_805F15B4->stringFuncs.vecStrcat((dst), (src)))
-#define rwstrncat(dst, src, n) (lbl_805F15B4->stringFuncs.vecStrncat((dst), (src), (n)))
-#define rwstrrchr(string, findThis) (lbl_805F15B4->stringFuncs.vecStrrchr((string), (findThis)))
-#define rwstrchr(string, findThis) (lbl_805F15B4->stringFuncs.vecStrchr((string), (findThis)))
-#define rwstrcmp(string1, string2) (lbl_805F15B4->stringFuncs.vecStrcmp((string1), (string2)))
-#define rwstricmp(string1, string2) (lbl_805F15B4->stringFuncs.vecStricmp((string1), (string2)))
-#define rwstrupr(string) (lbl_805F15B4->stringFuncs.vecStrupr(string))
-#define rwstrlwr(string) (lbl_805F15B4->stringFuncs.vecStrlwr(string))
-#define rwsprintf lbl_805F15B4->stringFuncs.vecSprintf
-#define rwsscanf lbl_805F15B4->stringFuncs.vecSscanf
+    (RwEngineInstance->memoryFuncs.rwcalloc((numObj), (sizeObj), (hint)))
+#define RwFreeListAlloc(freeList, hint) (RwEngineInstance->rwfreelistalloc((freeList), (hint)))
+#define RwFreeListFree(freeList, mem) (RwEngineInstance->rwfreelistfree((freeList), (mem)))
+#define rwstrlen(string) (RwEngineInstance->stringFuncs.vecStrlen(string))
+#define rwstrcpy(dst, src) (RwEngineInstance->stringFuncs.vecStrcpy((dst), (src)))
+#define rwstrncpy(dst, src, n) (RwEngineInstance->stringFuncs.vecStrncpy((dst), (src), (n)))
+#define rwstrcat(dst, src) (RwEngineInstance->stringFuncs.vecStrcat((dst), (src)))
+#define rwstrncat(dst, src, n) (RwEngineInstance->stringFuncs.vecStrncat((dst), (src), (n)))
+#define rwstrrchr(string, findThis) (RwEngineInstance->stringFuncs.vecStrrchr((string), (findThis)))
+#define rwstrchr(string, findThis) (RwEngineInstance->stringFuncs.vecStrchr((string), (findThis)))
+#define rwstrcmp(string1, string2) (RwEngineInstance->stringFuncs.vecStrcmp((string1), (string2)))
+#define rwstricmp(string1, string2) (RwEngineInstance->stringFuncs.vecStricmp((string1), (string2)))
+#define rwstrupr(string) (RwEngineInstance->stringFuncs.vecStrupr(string))
+#define rwstrlwr(string) (RwEngineInstance->stringFuncs.vecStrlwr(string))
+#define rwsprintf RwEngineInstance->stringFuncs.vecSprintf
+#define rwsscanf RwEngineInstance->stringFuncs.vecSscanf
 #define RwRenderStateSet(state, value)                                                             \
-    (lbl_805F15B4->dOpenDevice.fpRenderStateSet((state), (value)))
+    (RwEngineInstance->dOpenDevice.fpRenderStateSet((state), (value)))
 #define RwRenderStateGet(state, value)                                                             \
-    (lbl_805F15B4->dOpenDevice.fpRenderStateGet((state), (value)))
-#define RwIm2DGetNearScreenZ() (lbl_805F15B4->dOpenDevice.zBufferNear)
+    (RwEngineInstance->dOpenDevice.fpRenderStateGet((state), (value)))
+#define RwIm2DGetNearScreenZ() (RwEngineInstance->dOpenDevice.zBufferNear)
 /* This platform's 2D vertex has no member for the reciprocal of the camera space depth, so the
  * value is dropped. Inferred from fn_8047832C, whose PlayStation 2 version computes it
  * (0x0021D30C) and stores it in each vertex (0x0021D53C). */
 #define RwIm2DVertexSetRecipCameraZ(vert, recipz)
 #define RwIm2DRenderPrimitive(primType, vertices, numVertices)                                     \
-    (lbl_805F15B4->dOpenDevice.fpIm2DRenderPrimitive((primType), (vertices), (numVertices)))
+    (RwEngineInstance->dOpenDevice.fpIm2DRenderPrimitive((primType), (vertices), (numVertices)))
 #define RwIm2DRenderIndexedPrimitive(primType, vertices, numVertices, indices, numIndices)         \
-    (lbl_805F15B4->dOpenDevice.fpIm2DRenderIndexedPrimitive((primType), (vertices), (numVertices), \
-                                                            (indices), (numIndices)))
+    (RwEngineInstance->dOpenDevice.fpIm2DRenderIndexedPrimitive(                                   \
+        (primType), (vertices), (numVertices), (indices), (numIndices)))
 
 /* A module's registration with the engine: where its globals are and how many engines have
  * opened it */
@@ -535,7 +535,7 @@ typedef struct RwFrame RwFrame;
 
 typedef RwFrame *(*RwFrameCallBack)(RwFrame *frame, void *data);
 
-/* An error reported with fn_8047DB84: the reporting plugin and its error code. */
+/* An error reported with RwErrorSet: the reporting plugin and its error code. */
 typedef struct RwError {
     /* 0x0 */ RwInt32 pluginID;
     /* 0x4 */ RwInt32 errorCode;
@@ -555,7 +555,7 @@ typedef struct RwBBox {
 } RwBBox;
 CHECK_SIZEOF(RwBBox, 0x18);
 
-RwBBox *fn_8048349C(RwBBox *boundBox, const RwV3d *verts, RwInt32 numVerts); /* calculates */
+RwBBox *RwBBoxCalculate(RwBBox *boundBox, const RwV3d *verts, RwInt32 numVerts);
 
 typedef struct RwRGBA {
     /* 0x0 */ RwUInt8 red;
@@ -833,40 +833,44 @@ typedef struct RwPluginRegEntry {
 } RwPluginRegEntry;
 CHECK_SIZEOF(RwPluginRegEntry, 0x3C);
 
-/* plugin registries (inferred) */
+/* plugin registries */
 /* each returns the registry, or NULL on failure */
 /* constructs the plugins' data */
-RwPluginRegistry *fn_8048209C(const RwPluginRegistry *registry, void *object);
+RwPluginRegistry *_rwPluginRegistryInitObject(const RwPluginRegistry *registry, void *object);
 /* reads an object's plugin data chunks */
-RwPluginRegistry *fn_804816AC(RwPluginRegistry *registry, RwStream *stream, void *object);
+RwPluginRegistry *_rwPluginRegistryReadDataChunks(RwPluginRegistry *registry, RwStream *stream,
+                                                  void *object);
 /* calls the rights callback of the plugin with the ID */
-RwPluginRegistry *fn_80481870(const RwPluginRegistry *registry, RwUInt32 pluginID, void *object,
-                              RwUInt32 extraData);
+RwPluginRegistry *_rwPluginRegistryInvokeRights(const RwPluginRegistry *registry, RwUInt32 pluginID,
+                                                void *object, RwUInt32 extraData);
 /* destructs and copies the plugins' data */
-RwPluginRegistry *fn_80482144(const RwPluginRegistry *registry, void *object);
-RwPluginRegistry *fn_804821B0(const RwPluginRegistry *registry, void *dst, const void *src);
+RwPluginRegistry *_rwPluginRegistryDeInitObject(const RwPluginRegistry *registry, void *object);
+RwPluginRegistry *_rwPluginRegistryCopyObject(const RwPluginRegistry *registry, void *dst,
+                                              const void *src);
 /* registering plugins: the plugin's offset in the object (or stream), or -1 */
-RwInt32 fn_80481DC8(RwPluginRegistry *registry, RwInt32 size, RwUInt32 pluginID,
-                    RwPluginObjectConstructor constructor, RwPluginObjectDestructor destructor,
-                    RwPluginObjectCopy copy);
-RwInt32 fn_804815F0(RwPluginRegistry *registry, RwUInt32 pluginID,
-                    RwPluginDataChunkReadCallBack read, RwPluginDataChunkWriteCallBack write,
-                    RwPluginDataChunkGetSizeCallBack getSize);
-RwInt32 fn_80481634(RwPluginRegistry *registry, RwUInt32 pluginID,
-                    RwPluginDataChunkAlwaysCallBack callBack);
-RwInt32 fn_80481670(RwPluginRegistry *registry, RwUInt32 pluginID,
-                    RwPluginDataChunkRightsCallBack callBack);
-RwInt32 fn_80481D98(RwPluginRegistry *registry, RwUInt32 pluginID); /* the plugin's offset */
+RwInt32 _rwPluginRegistryAddPlugin(RwPluginRegistry *registry, RwInt32 size, RwUInt32 pluginID,
+                                   RwPluginObjectConstructor constructor,
+                                   RwPluginObjectDestructor destructor, RwPluginObjectCopy copy);
+RwInt32 _rwPluginRegistryAddPluginStream(RwPluginRegistry *registry, RwUInt32 pluginID,
+                                         RwPluginDataChunkReadCallBack read,
+                                         RwPluginDataChunkWriteCallBack write,
+                                         RwPluginDataChunkGetSizeCallBack getSize);
+RwInt32 _rwPluginRegistryAddPlgnStrmlwysCB(RwPluginRegistry *registry, RwUInt32 pluginID,
+                                           RwPluginDataChunkAlwaysCallBack callBack);
+RwInt32 _rwPluginRegistryAddPlgnStrmRightsCB(RwPluginRegistry *registry, RwUInt32 pluginID,
+                                             RwPluginDataChunkRightsCallBack callBack);
+RwInt32 _rwPluginRegistryGetPluginOffset(RwPluginRegistry *registry, RwUInt32 pluginID);
 /* the size of an object's plugin data chunks */
-RwInt32 fn_804818FC(const RwPluginRegistry *registry, const void *object);
+RwInt32 _rwPluginRegistryGetSize(const RwPluginRegistry *registry, const void *object);
 /* writes and skips an object's plugin data chunks */
-const RwPluginRegistry *fn_80481980(const RwPluginRegistry *registry, RwStream *stream,
-                                    const void *object);
-const RwPluginRegistry *fn_80481AD4(const RwPluginRegistry *registry, RwStream *stream);
-RwBool fn_80481B98(void); /* opens plugin registration */
-RwBool fn_80481C58(void); /* closes plugin registration */
+const RwPluginRegistry *_rwPluginRegistryWriteDataChunks(const RwPluginRegistry *registry,
+                                                         RwStream *stream, const void *object);
+const RwPluginRegistry *_rwPluginRegistrySkipDataChunks(const RwPluginRegistry *registry,
+                                                        RwStream *stream);
+RwBool _rwPluginRegistryOpen(void);  /* opens plugin registration */
+RwBool _rwPluginRegistryClose(void); /* closes plugin registration */
 
-RwUInt32 fn_80485D64(void); /* the number of engine instances (inferred) */
+RwUInt32 _rwGetNumEngineInstances(void);
 
 /* The pipeline heap: a scratch heap that pipeline nodes allocate packet data from during one
  * execution. It is carved out of superblocks; every block, used or free, starts with a header. */
@@ -985,7 +989,7 @@ typedef struct RxCluster {
     /* 0x18 */ RwUInt32 attributes;
 } RxCluster;
 CHECK_SIZEOF(RxCluster, 0x1C);
-/* fn_8049B14C clears flags and stride together with one 32-bit store. */
+/* _rxPacketDestroy clears flags and stride together with one 32-bit store. */
 CHECK_OFFSETOF(RxCluster, flags, 0x0);
 CHECK_OFFSETOF(RxCluster, stride, 0x2);
 
@@ -1165,71 +1169,71 @@ typedef struct rwPipeGlobals {
 } rwPipeGlobals;
 CHECK_SIZEOF(rwPipeGlobals, 0x60);
 
-extern RwInt32 lbl_805F1690; /* engine plugin offset of the pipeline module's globals */
+extern RwInt32 _rxPipelineGlobalsOffset; /* engine plugin offset of the pipeline module's globals */
 
-#define RXPIPELINEGLOBAL(var) (RWPLUGINOFFSET(rwPipeGlobals, lbl_805F15B4, lbl_805F1690)->var)
+#define RXPIPELINEGLOBAL(var)                                                                      \
+    (RWPLUGINOFFSET(rwPipeGlobals, RwEngineInstance, _rxPipelineGlobalsOffset)->var)
 
-/* the heap pipelines execute with (inferred) */
-extern RxHeap *lbl_805F169C;
+/* the heap pipelines execute with */
+extern RxHeap *_rxHeapGlobal;
 
 /* the context of the pipeline being executed */
-extern RxExecutionContext lbl_805E3260;
+extern RxExecutionContext _rxExecCtxGlobal;
 
-/* the pipeline heap (inferred from their use) */
-RxHeap *fn_8049F168(RwUInt32 size);        /* creates a heap of at least size bytes */
-void fn_8049F0CC(RxHeap *heap);            /* destroys it */
-RwBool fn_8049ECFC(RxHeap *heap);          /* frees every block; FALSE on failure */
-void fn_8049EA2C(RxHeap *heap, void *ptr); /* frees a block */
+/* the pipeline heap */
+RxHeap *RxHeapCreate(RwUInt32 size); /* creates a heap of at least size bytes */
+void RxHeapDestroy(RxHeap *heap);
+RwBool _rxHeapReset(RxHeap *heap);        /* frees every block; FALSE on failure */
+void RxHeapFree(RxHeap *heap, void *ptr); /* frees a block */
 
 /* Resets a heap if anything was allocated from it since its last reset; FALSE on failure */
-#define RxHeapReset(heap) ((heap)->dirty == FALSE ? TRUE : fn_8049ECFC(heap))
+#define RxHeapReset(heap) ((heap)->dirty == FALSE ? TRUE : _rxHeapReset(heap))
 
-/* destroys a packet (inferred) */
-void fn_8049B14C(RxPacket *packet);
+void _rxPacketDestroy(RxPacket *packet);
 
-/* opening and closing the pipeline library (inferred); each returns TRUE on success */
-RwBool fn_8049B258(void);
-RwBool fn_8049B1F8(void);
+/* opening and closing the pipeline library; each returns TRUE on success */
+RwBool _rxPipelineOpen(void);
+RwBool _rxPipelineClose(void);
 
-/* creating, executing and destroying pipelines (inferred from their use) */
-RxPipeline *fn_8049B76C(void);          /* creates a pipeline */
-void fn_8049B800(RxPipeline *pipeline); /* destroys a pipeline */
+/* creating, executing and destroying pipelines */
+RxPipeline *RxPipelineCreate(void);
+void _rxPipelineDestroy(RxPipeline *pipeline);
 /* destroys a node of a pipeline; in a locked pipeline the node is also removed from the node
  * array */
-RxPipelineNode *fn_8049B350(RxPipelineNode *node, RxPipeline *pipeline);
-RxHeap *fn_8049B66C(void); /* the heap pipelines execute with */
+RxPipelineNode *PipelineNodeDestroy(RxPipelineNode *node, RxPipeline *pipeline);
+RxHeap *RxHeapGetGlobalHeap(void); /* the heap pipelines execute with */
 /* executes a pipeline on an object, first resetting the heap if heapReset is set; NULL on
  * failure */
-RxPipeline *fn_8049B674(RxPipeline *pipeline, void *data, RwBool heapReset);
+RxPipeline *RxPipelineExecute(RxPipeline *pipeline, void *data, RwBool heapReset);
 
-/* editing pipelines (inferred from their use) */
-RxPipeline *fn_8049CCB8(RxPipeline *pipeline); /* locks a pipeline for editing */
-RxPipeline *fn_8049C1E0(RxPipeline *pipeline); /* unlocks it */
+/* editing pipelines */
+RxPipeline *RxPipelineLock(RxPipeline *pipeline); /* locks a pipeline for editing */
+RxPipeline *RxLockedPipeUnlock(RxPipeline *pipeline);
 /* adds a fragment of the NULL-terminated node definitions to a locked pipeline */
-RxPipeline *fn_8049D0D0(RxPipeline *pipeline, RwUInt32 *firstIndex, RxNodeDefinition *nodeDef, ...);
-/* finds a pipeline node by name */
-RxPipelineNode *fn_8049CFCC(RxPipeline *pipeline, const RwChar *name, RxPipelineNode *start,
-                            RwInt32 *nodeIndex);
+RxPipeline *RxLockedPipeAddFragment(RxPipeline *pipeline, RwUInt32 *firstIndex,
+                                    RxNodeDefinition *nodeDef, ...);
+RxPipelineNode *RxPipelineFindNodeByName(RxPipeline *pipeline, const RwChar *name,
+                                         RxPipelineNode *start, RwInt32 *nodeIndex);
 /* connects an unconnected output of a node of a locked pipeline to another of its nodes; NULL on
  * failure */
-RxPipeline *fn_8049D368(RxPipeline *pipeline, RwUInt32 *output, RxPipelineNode *input);
+RxPipeline *RxLockedPipeAddPath(RxPipeline *pipeline, RwUInt32 *output, RxPipelineNode *input);
 
-/* the dependency pass of unlocking a pipeline (inferred): scratch space taken from the top and
+/* the dependency pass of unlocking a pipeline: scratch space taken from the top and
  * the bottom of the free part of the superblock (NULL when it runs out), the number of distinct
  * cluster definitions of the nodes, and the pass itself, which returns 0 or the error code of
  * the problem it found */
-void *fn_8049B8BC(RwUInt32 size);
-void *fn_8049B92C(RwUInt32 size);
-RwUInt32 fn_8049B9A4(RxPipeline *pipeline);
-RwUInt32 fn_8049E9AC(RxPipeline *pipeline);
+void *StalacTiteAlloc(RwUInt32 size);
+void *StalacMiteAlloc(RwUInt32 size);
+RwUInt32 PipelineCalcNumUniqueClusters(RxPipeline *pipeline);
+RwUInt32 _rxChaseDependencies(RxPipeline *pipeline);
 
 /* sorts numElements records of elementSize bytes into ascending order of the unsigned key word at
- * keyOffset in each, whose values lie between minKey and maxKey (inferred) */
-void fn_8049F5B4(void *base, RwUInt32 numElements, RwUInt32 elementSize, RwUInt32 keyOffset,
-                 RwUInt32 minKey, RwUInt32 maxKey);
+ * keyOffset in each, whose values lie between minKey and maxKey */
+void _rx_rxRadixExchangeSort(void *base, RwUInt32 numElements, RwUInt32 elementSize,
+                             RwUInt32 keyOffset, RwUInt32 minKey, RwUInt32 maxKey);
 
-/* sets a render state vector to the default render states; NULL on failure (inferred) */
-RxRenderStateVector *fn_8049F2A4(RxRenderStateVector *rsvp);
+/* sets a render state vector to the default render states; NULL on failure */
+RxRenderStateVector *RxRenderStateVectorSetDefaultRenderStateVector(RxRenderStateVector *rsvp);
 
 typedef struct RwResEntry RwResEntry;
 typedef void (*RwResEntryDestroyNotify)(RwResEntry *resEntry);
@@ -1258,10 +1262,10 @@ typedef struct RwResourcesGlobals {
 } RwResourcesGlobals;
 CHECK_SIZEOF(RwResourcesGlobals, 0x28);
 
-extern RwModuleInfo lbl_805F1578; /* the resources module */
+extern RwModuleInfo resourcesModule;
 
 #define RWRESOURCESGLOBAL(var)                                                                     \
-    (RWPLUGINOFFSET(RwResourcesGlobals, lbl_805F15B4, lbl_805F1578.globalsOffset)->var)
+    (RWPLUGINOFFSET(RwResourcesGlobals, RwEngineInstance, resourcesModule.globalsOffset)->var)
 
 /* Moves a resource entry to the front of the use order */
 #define RwResourcesUseResEntry(entry)                                                              \
@@ -1276,18 +1280,18 @@ extern RwModuleInfo lbl_805F1578; /* the resources module */
         }                                                                                          \
     } while (0)
 
-/* resources (inferred) */
-RwResEntry *fn_80480878(void *owner, RwResEntry **ownerRef, RwInt32 size,
-                        RwResEntryDestroyNotify destroyNotify); /* allocates an entry */
-RwBool fn_8048071C(RwResEntry *entry);                          /* frees an entry */
-void fn_804807CC(void);                                         /* starts a frame */
-RwBool fn_80480B08(void);                                       /* frees all entries */
+/* resources */
+RwResEntry *RwResourcesAllocateResEntry(void *owner, RwResEntry **ownerRef, RwInt32 size,
+                                        RwResEntryDestroyNotify destroyNotify);
+RwBool RwResourcesFreeResEntry(RwResEntry *entry);
+void _rwResourcesPurge(void);       /* starts a frame */
+RwBool RwResourcesEmptyArena(void); /* frees all entries */
 
-/* the resources heap (inferred) */
-RwBool fn_80482984(void *heap, RwUInt32 size); /* initializes a heap in size bytes at heap */
-RwBool fn_804829D4(void *heap);                /* destroys a heap */
-void fn_804829DC(void *mem);                   /* frees a heap block */
-void *fn_80482A94(void *heap, RwUInt32 size);  /* allocates a heap block */
+/* the resources heap */
+RwBool _rwResHeapInit(void *heap, RwUInt32 size); /* initializes a heap in size bytes at heap */
+RwBool _rwResHeapClose(void *heap);               /* destroys a heap */
+void _rwResHeapFree(void *mem);                   /* frees a heap block */
+void *_rwResHeapAlloc(void *heap, RwUInt32 size); /* allocates a heap block */
 
 /* The characters of a texture name, with its terminator */
 #define rwTEXTUREBASENAMELENGTH 32
@@ -1342,8 +1346,8 @@ typedef struct RwMatrixTolerance {
 } RwMatrixTolerance;
 CHECK_SIZEOF(RwMatrixTolerance, 0xC);
 
-/* optimises a matrix's flags, with a tolerance or the default one for NULL (inferred) */
-RwMatrix *fn_8047E990(RwMatrix *matrix, const RwMatrixTolerance *tolerance);
+/* optimises a matrix's flags, with a tolerance or the default one for NULL */
+RwMatrix *RwMatrixOptimize(RwMatrix *matrix, const RwMatrixTolerance *tolerance);
 
 /* Stores a camera's fog distance and yields the camera; the camera expression is evaluated a second
  * time for the result (TFogSet's update calls UnkSingleton_8000DCC0::Instance again after the store
@@ -1373,26 +1377,26 @@ RwMatrix *fn_8047E990(RwMatrix *matrix, const RwMatrixTolerance *tolerance);
 #define rwPERSPECTIVE 1
 #define rwPARALLEL 2
 
-/* matrices (inferred) */
-RwMatrix *fn_8047F994(void);             /* create */
-RwBool fn_8047F958(RwMatrix *matrix);    /* destroy */
-RwMatrix *fn_8047EBA0(RwMatrix *matrix); /* clears the identity and orthonormal flags */
-RwMatrix *fn_8047F59C(RwMatrix *matrix, const RwV3d *translation, RwInt32 combine);
-RwMatrix *fn_8047F398(RwMatrix *matrix, const RwV3d *scale, RwInt32 combine);
-RwMatrix *fn_8047EBB8(RwMatrix *dst, const RwMatrix *matrixA,
-                      const RwMatrix *matrixB);               /* multiply */
-RwMatrix *fn_8047F0B0(RwMatrix *dst, const RwMatrix *matrix); /* invert */
-RwMatrix *fn_8047EFC8(RwMatrix *matrix, const RwV3d *axis, RwReal angle, RwInt32 combine);
-RwMatrix *fn_8047F72C(RwMatrix *matrix, const RwMatrix *transform, RwInt32 combine);
-RwReal fn_8047E704(const RwMatrix *matrix);                      /* the determinant */
-RwReal fn_8047E750(const RwMatrix *matrix);                      /* the orthogonal error */
-RwReal fn_8047E7A8(const RwMatrix *matrix);                      /* the normal error */
-void *fn_8047E828(void *instance, RwInt32 offset, RwInt32 size); /* closes the module */
-void *fn_8047E88C(void *instance, RwInt32 offset, RwInt32 size); /* opens the module */
-RwBool fn_8047E960(const RwMatrixTolerance *tolerance);          /* sets the default tolerance */
-RwMatrix *fn_8047ECB4(RwMatrix *dst, const RwMatrix *matrix);    /* orthonormalizes */
-RwMatrix *fn_8047ECD4(RwMatrix *matrix, const RwV3d *unitAxis, RwInt32 combine,
-                      RwReal oneMinusCosine, RwReal sine); /* rotates */
+/* matrices */
+RwMatrix *RwMatrixCreate(void);
+RwBool RwMatrixDestroy(RwMatrix *matrix);
+RwMatrix *RwMatrixUpdate(RwMatrix *matrix); /* clears the identity and orthonormal flags */
+RwMatrix *RwMatrixTranslate(RwMatrix *matrix, const RwV3d *translation, RwInt32 combine);
+RwMatrix *RwMatrixScale(RwMatrix *matrix, const RwV3d *scale, RwInt32 combine);
+RwMatrix *RwMatrixMultiply(RwMatrix *dst, const RwMatrix *matrixA, const RwMatrix *matrixB);
+RwMatrix *RwMatrixInvert(RwMatrix *dst, const RwMatrix *matrix);
+RwMatrix *RwMatrixRotate(RwMatrix *matrix, const RwV3d *axis, RwReal angle, RwInt32 combine);
+RwMatrix *RwMatrixTransform(RwMatrix *matrix, const RwMatrix *transform, RwInt32 combine);
+RwReal _rwMatrixDeterminant(const RwMatrix *matrix);
+RwReal _rwMatrixOrthogonalError(const RwMatrix *matrix);
+RwReal _rwMatrixNormalError(const RwMatrix *matrix);
+void *_rwMatrixClose(void *instance, RwInt32 offset, RwInt32 size); /* closes the module */
+void *_rwMatrixOpen(void *instance, RwInt32 offset, RwInt32 size);  /* opens the module */
+/* sets the default tolerance */
+RwBool RwEngineSetMatrixTolerances(const RwMatrixTolerance *tolerance);
+RwMatrix *RwMatrixOrthoNormalize(RwMatrix *dst, const RwMatrix *matrix);
+RwMatrix *RwMatrixRotateOneMinusCosineSine(RwMatrix *matrix, const RwV3d *unitAxis, RwInt32 combine,
+                                           RwReal oneMinusCosine, RwReal sine);
 
 typedef struct RwSphere {
     /* 0x0 */ RwV3d center;
@@ -1411,24 +1415,25 @@ typedef struct RwChunkHeaderInfo {
 CHECK_SIZEOF(RwChunkHeaderInfo, 0x14);
 
 /* streams */
-RwBool fn_8047CDB4(RwStream *stream, RwUInt32 *type, RwUInt32 *length, RwUInt32 *version,
-                   RwUInt32 *buildNum); /* reads a chunk header */
-RwStream *fn_8047CEF0(RwStream *stream, RwInt32 type, RwInt32 size, RwUInt32 version,
-                      RwUInt32 build);
-RwInt32 fn_8047CF50(RwStream *stream, RwUInt32 type, RwUInt32 *lengthOut, RwUInt32 *versionOut);
-void *fn_8047D158(void *mem, RwUInt32 size);
-void *fn_8047D1C8(void *mem, RwUInt32 size);
-void *fn_8047D254(void *mem, RwUInt32 size);
-void *fn_8047D2C4(void *mem, RwUInt32 size);
+RwBool _rwStreamReadChunkHeader(RwStream *stream, RwUInt32 *type, RwUInt32 *length,
+                                RwUInt32 *version, RwUInt32 *buildNum);
+RwStream *_rwStreamWriteVersionedChunkHeader(RwStream *stream, RwInt32 type, RwInt32 size,
+                                             RwUInt32 version, RwUInt32 build);
+RwInt32 RwStreamFindChunk(RwStream *stream, RwUInt32 type, RwUInt32 *lengthOut,
+                          RwUInt32 *versionOut);
+void *RwMemLittleEndian32(void *mem, RwUInt32 size);
+void *RwMemLittleEndian16(void *mem, RwUInt32 size);
+void *RwMemNative32(void *mem, RwUInt32 size);
+void *RwMemNative16(void *mem, RwUInt32 size);
 /* Converts reals read from a stream to the engine real type, which already is a 32-bit float */
 #define RwMemFloat32ToReal(mem, size) (mem)
-RwStream *fn_8047D350(RwStream *stream, const RwReal *reals, RwUInt32 size);
-RwStream *fn_8047D458(RwStream *stream, const RwInt32 *ints, RwUInt32 size);
-RwStream *fn_8047D560(RwStream *stream, const RwInt16 *ints, RwUInt32 size);
-RwStream *fn_8047D684(RwStream *stream, RwInt16 *ints, RwUInt32 size);
-RwStream *fn_8047D784(RwStream *stream, RwReal *reals, RwUInt32 size);
-RwStream *fn_8047D868(RwStream *stream, RwInt32 *ints, RwUInt32 size);
-RwStream *fn_8047D94C(RwStream *stream, RwChunkHeaderInfo *chunkHeaderInfo);
+RwStream *RwStreamWriteReal(RwStream *stream, const RwReal *reals, RwUInt32 size);
+RwStream *RwStreamWriteInt32(RwStream *stream, const RwInt32 *ints, RwUInt32 size);
+RwStream *RwStreamWriteInt16(RwStream *stream, const RwInt16 *ints, RwUInt32 size);
+RwStream *RwStreamReadInt16(RwStream *stream, RwInt16 *ints, RwUInt32 size);
+RwStream *RwStreamReadReal(RwStream *stream, RwReal *reals, RwUInt32 size);
+RwStream *RwStreamReadInt32(RwStream *stream, RwInt32 *ints, RwUInt32 size);
+RwStream *RwStreamReadChunkHeaderInfo(RwStream *stream, RwChunkHeaderInfo *chunkHeaderInfo);
 
 /* RwStreamType */
 #define rwSTREAMFILE 1     /* an open file */
@@ -1480,20 +1485,21 @@ struct RwStream {
 };
 CHECK_SIZEOF(struct RwStream, 0x24);
 
-RwUInt32 fn_80480D4C(RwStream *stream, void *buffer, RwUInt32 length);
-RwStream *fn_80480ED0(RwStream *stream, const void *buffer, RwUInt32 length);
-RwStream *fn_804810FC(RwStream *stream, RwUInt32 offset);
-RwBool fn_8048124C(RwStream *stream, void *data); /* close; data receives a written memory block */
-RwStream *fn_80481368(RwInt32 type, RwInt32 accessType, const void *data); /* open */
+RwUInt32 RwStreamRead(RwStream *stream, void *buffer, RwUInt32 length);
+RwStream *RwStreamWrite(RwStream *stream, const void *buffer, RwUInt32 length);
+RwStream *RwStreamSkip(RwStream *stream, RwUInt32 offset);
+/* close; data receives a written memory block */
+RwBool RwStreamClose(RwStream *stream, void *data);
+RwStream *RwStreamOpen(RwInt32 type, RwInt32 accessType, const void *data);
 
 /* frames */
-RwMatrix *RwFrameGetLTM(RwFrame *frame); /* the local-to-world matrix (name inferred) */
+RwMatrix *RwFrameGetLTM(RwFrame *frame); /* the local-to-world matrix */
 
-/* maths and intersection tests (inferred from their use) */
-RwReal fn_80482340(RwReal x);                    /* sqrt(x) */
-RwReal fn_80482394(RwReal x);                    /* 1 / sqrt(x) */
-RwReal fn_8048222C(RwV3d *out, const RwV3d *in); /* normalizes, returning the length */
-RwReal fn_80482300(const RwV3d *in);             /* the length of a vector */
+/* maths and intersection tests */
+RwReal _rwSqrt(RwReal x);                           /* sqrt(x) */
+RwReal _rwInvSqrt(RwReal x);                        /* 1 / sqrt(x) */
+RwReal RwV3dNormalize(RwV3d *out, const RwV3d *in); /* normalizes, returning the length */
+RwReal RwV3dLength(const RwV3d *in);                /* the length of a vector */
 
 /* whether a triangle meets a box */
 RwBool fn_8047BDD0(const RwBBox *box, const RwV3d *v0, const RwV3d *v1, const RwV3d *v2);
@@ -1504,17 +1510,18 @@ RwBool fn_8047B720(const RwSphere *sphere, const RwV3d *v0, const RwV3d *v1, con
                    RwV3d *normal, RwReal *distance);
 
 /* Classifies a sphere against a camera's frustum: outside (0), crossing (1), inside (2). */
-RwInt32 fn_804856C8(const RwCamera *camera, const RwSphere *sphere);
+RwInt32 RwCameraFrustumTestSphere(const RwCamera *camera, const RwSphere *sphere);
 
-/* free lists (inferred) */
-void fn_8047FA28(RwBool preallocate); /* whether free lists may preallocate blocks */
-RwFreeList *fn_8047FBD8(RwInt32 entrySize, RwInt32 entriesPerBlock, RwInt32 alignment,
-                        RwUInt32 hint); /* create */
-RwFreeList *fn_8047FC04(RwInt32 entrySize, RwInt32 entriesPerBlock, RwInt32 alignment,
-                        RwInt32 numBlocksToPreallocate, RwFreeList *freeList, RwUInt32 hint);
-RwBool fn_8047FCDC(RwFreeList *freeList);
-void *fn_8047FDB0(RwFreeList *freeList, RwUInt32 hint);   /* allocates an entry */
-RwFreeList *fn_8047FF50(RwFreeList *freeList, void *mem); /* frees an entry */
+/* free lists */
+void _rwFreeListEnable(RwBool preallocate); /* whether free lists may preallocate blocks */
+RwFreeList *RwFreeListCreate(RwInt32 entrySize, RwInt32 entriesPerBlock, RwInt32 alignment,
+                             RwUInt32 hint);
+RwFreeList *RwFreeListCreateAndPreallocateSpace(RwInt32 entrySize, RwInt32 entriesPerBlock,
+                                                RwInt32 alignment, RwInt32 numBlocksToPreallocate,
+                                                RwFreeList *freeList, RwUInt32 hint);
+RwBool RwFreeListDestroy(RwFreeList *freeList);
+void *_rwFreeListAllocReal(RwFreeList *freeList, RwUInt32 hint);  /* allocates an entry */
+RwFreeList *_rwFreeListFreeReal(RwFreeList *freeList, void *mem); /* frees an entry */
 
 /* The engine's status (RwEngineStatus) */
 #define rwENGINESTATUSIDLE 0    /* not initialized */
@@ -1543,72 +1550,79 @@ CHECK_SIZEOF(RwVideoMode, 0x18);
 RwDevice *fn_804950A0(void);
 /* registers the device's plugins (inferred) */
 RwBool fn_80493E64(void);
-/* sets the gamma correction (inferred) */
-RwBool fn_80489830(RwReal gamma);
-/* the pipeline library's plugin attach step (inferred): it has nothing to attach and returns TRUE,
+/* sets the gamma correction */
+RwBool RwImageSetGamma(RwReal gamma);
+/* the pipeline library's plugin attach step: it has nothing to attach and returns TRUE,
  * which the engine ORs into its plugin offsets */
-RwBool fn_8049B140(void);
+RwBool _rwPipeAttach(void);
 
-/* the opening and closing callbacks of the core modules the engine registers (inferred from their
- * module IDs) */
-void *fn_80482548(void *instance, RwInt32 offset, RwInt32 size); /* closes the vector module */
-void *fn_804825EC(void *instance, RwInt32 offset, RwInt32 size); /* opens the vector module */
-void *fn_80486888(void *instance, RwInt32 offset, RwInt32 size); /* opens the frame module */
-void *fn_8048692C(void *instance, RwInt32 offset, RwInt32 size); /* closes the frame module */
-void *fn_80480C6C(void *instance, RwInt32 offset, RwInt32 size); /* opens the stream module */
-void *fn_80480CF8(void *instance, RwInt32 offset, RwInt32 size); /* closes the stream module */
-void *fn_80485424(void *instance, RwInt32 offset, RwInt32 size); /* opens the camera module */
-void *fn_804853C0(void *instance, RwInt32 offset, RwInt32 size); /* closes the camera module */
-void *fn_80487914(void *instance, RwInt32 offset, RwInt32 size); /* opens the image module */
-void *fn_80487BB0(void *instance, RwInt32 offset, RwInt32 size); /* closes the image module */
-void *fn_8048A02C(void *instance, RwInt32 offset, RwInt32 size); /* opens the raster module */
-void *fn_80489FC0(void *instance, RwInt32 offset, RwInt32 size); /* closes the raster module */
-void *fn_8048D4DC(void *instance, RwInt32 offset, RwInt32 size); /* opens the texture module */
-void *fn_8048D300(void *instance, RwInt32 offset, RwInt32 size); /* closes the texture module */
-void *fn_8049B0CC(void *instance, RwInt32 offset, RwInt32 size); /* opens the pipeline module */
-void *fn_8049B110(void *instance, RwInt32 offset, RwInt32 size); /* closes the pipeline module */
-void *fn_80482BC4(void *instance, RwInt32 offset, RwInt32 size); /* opens the chunk group module */
-void *fn_80482C50(void *instance, RwInt32 offset, RwInt32 size); /* closes the chunk group module */
-void *fn_8049AFF8(void *instance, RwInt32 offset, RwInt32 size); /* opens the immediate module */
-void *fn_8049AF94(void *instance, RwInt32 offset, RwInt32 size); /* closes the immediate module */
-void *fn_8048053C(void *instance, RwInt32 offset, RwInt32 size); /* opens the resources module */
-void *fn_80480690(void *instance, RwInt32 offset, RwInt32 size); /* closes the resources module */
-RwBool fn_80482E20(void); /* sets the engine's string functions */
-void fn_80482F60(void);   /* does nothing */
+/* the opening and closing callbacks of the core modules the engine registers */
+void *_rwVectorClose(void *instance, RwInt32 offset, RwInt32 size); /* closes the vector module */
+void *_rwVectorOpen(void *instance, RwInt32 offset, RwInt32 size);  /* opens the vector module */
+void *_rwFrameOpen(void *instance, RwInt32 offset, RwInt32 size);   /* opens the frame module */
+void *_rwFrameClose(void *instance, RwInt32 offset, RwInt32 size);  /* closes the frame module */
+void *_rwStreamModuleOpen(void *instance, RwInt32 offset, RwInt32 size);
+void *_rwStreamModuleClose(void *instance, RwInt32 offset, RwInt32 size);
+void *_rwCameraOpen(void *instance, RwInt32 offset, RwInt32 size);   /* opens the camera module */
+void *_rwCameraClose(void *instance, RwInt32 offset, RwInt32 size);  /* closes the camera module */
+void *_rwImageOpen(void *instance, RwInt32 offset, RwInt32 size);    /* opens the image module */
+void *_rwImageClose(void *instance, RwInt32 offset, RwInt32 size);   /* closes the image module */
+void *_rwRasterOpen(void *instance, RwInt32 offset, RwInt32 size);   /* opens the raster module */
+void *_rwRasterClose(void *instance, RwInt32 offset, RwInt32 size);  /* closes the raster module */
+void *_rwTextureOpen(void *instance, RwInt32 offset, RwInt32 size);  /* opens the texture module */
+void *_rwTextureClose(void *instance, RwInt32 offset, RwInt32 size); /* closes the texture module */
+/* opens the pipeline module */
+void *_rwRenderPipelineOpen(void *instance, RwInt32 offset, RwInt32 size);
+/* closes the pipeline module */
+void *_rwRenderPipelineClose(void *instance, RwInt32 offset, RwInt32 size);
+/* opens the chunk group module */
+void *_rwChunkGroupOpen(void *instance, RwInt32 offset, RwInt32 size);
+/* closes the chunk group module */
+void *_rwChunkGroupClose(void *instance, RwInt32 offset, RwInt32 size);
+void *_rwIm3DOpen(void *instance, RwInt32 offset, RwInt32 size);  /* opens the immediate module */
+void *_rwIm3DClose(void *instance, RwInt32 offset, RwInt32 size); /* closes the immediate module */
+/* opens the resources module */
+void *_rwResourcesOpen(void *instance, RwInt32 offset, RwInt32 size);
+/* closes the resources module */
+void *_rwResourcesClose(void *instance, RwInt32 offset, RwInt32 size);
+RwBool _rwStringOpen(void); /* sets the engine's string functions */
+void _rwStringClose(void);  /* does nothing */
 
-/* memory (inferred) */
-RwBool fn_80480274(const RwMemoryFunctions *memFuncs); /* open; NULL uses the C library */
-void fn_8048038C(void);                                /* close */
-RwMemoryFunctions *fn_80480530(void);                  /* the engine's memory functions */
+/* memory */
+RwBool _rwMemoryOpen(const RwMemoryFunctions *memFuncs); /* open; NULL uses the C library */
+void _rwMemoryClose(void);
+RwMemoryFunctions *RwOsGetMemoryInterface(void); /* the engine's memory functions */
 
-RwBool fn_80483444(const RwChar *path); /* whether a file path is absolute (inferred) */
+RwBool _rwpathisabsolute(const RwChar *path); /* whether a file path is absolute */
 
-/* frames (inferred) */
-extern RwPluginRegistry lbl_8056DFE8; /* the frame plugin registry */
-RwInt32 fn_804836EC(RwUInt32 pluginID, RwPluginDataChunkReadCallBack readCB,
-                    RwPluginDataChunkWriteCallBack writeCB,
-                    RwPluginDataChunkGetSizeCallBack getSizeCB);
-RwInt32 fn_804878D4(RwInt32 size, RwUInt32 pluginID, RwPluginObjectConstructor constructCB,
-                    RwPluginObjectDestructor destructCB, RwPluginObjectCopy copyCB);
-RwFrame *fn_8048722C(RwFrame *frame);
-RwFrame *fn_80486C5C(RwFrame *root);                   /* clones a hierarchy */
-RwFrame *fn_80486CA4(RwFrame *root);                   /* forgets the clones made of a hierarchy */
-RwBool fn_80486CF0(RwFrame *frame);                    /* whether the frame's hierarchy is dirty */
-RwBool fn_80487208(RwFrame *frame);                    /* destroys a hierarchy */
-RwFrame *fn_80486D00(void);                            /* create */
-RwFrame *fn_804872D8(RwFrame *frame);                  /* the root */
-RwFrame *fn_804872E0(RwFrame *parent, RwFrame *child); /* adds a child */
-RwFrame *fn_80487348(RwFrame *parent, RwFrame *child); /* adds a child and marks it dirty */
-RwBool fn_80486E2C(RwFrame *frame);                    /* destroy */
-RwFrame *fn_80487448(RwFrame *oldChild);               /* removes a child from its parent */
-RwFrame *fn_8048752C(RwFrame *frame, RwFrameCallBack callBack,
-                     void *data); /* calls a function for each child, until it returns NULL */
-RwFrame *fn_804875B0(RwFrame *frame, const RwV3d *translation, RwInt32 combine);  /* translate */
-RwFrame *fn_8048764C(RwFrame *frame, const RwV3d *scale, RwInt32 combine);        /* scale */
-RwFrame *fn_804876E8(RwFrame *frame, const RwMatrix *transform, RwInt32 combine); /* transform */
-RwFrame *fn_80487784(RwFrame *frame, const RwV3d *axis, RwReal angle, RwInt32 combine); /* rotate */
-RwFrame *fn_80487820(RwFrame *frame); /* sets the modelling matrix to the identity */
-void fn_8048B5D8(RwFrame *root);      /* synchronizes a dirty hierarchy's LTMs */
+/* frames */
+extern RwPluginRegistry frameTKList; /* the frame plugin registry */
+RwInt32 RwFrameRegisterPluginStream(RwUInt32 pluginID, RwPluginDataChunkReadCallBack readCB,
+                                    RwPluginDataChunkWriteCallBack writeCB,
+                                    RwPluginDataChunkGetSizeCallBack getSizeCB);
+RwInt32 RwFrameRegisterPlugin(RwInt32 size, RwUInt32 pluginID,
+                              RwPluginObjectConstructor constructCB,
+                              RwPluginObjectDestructor destructCB, RwPluginObjectCopy copyCB);
+RwFrame *RwFrameUpdateObjects(RwFrame *frame);
+RwFrame *_rwFrameCloneAndLinkClones(RwFrame *root); /* clones a hierarchy */
+RwFrame *_rwFramePurgeClone(RwFrame *root);         /* forgets the clones made of a hierarchy */
+RwBool RwFrameDirty(RwFrame *frame);                /* whether the frame's hierarchy is dirty */
+RwBool RwFrameDestroyHierarchy(RwFrame *frame);
+RwFrame *RwFrameCreate(void);
+RwFrame *RwFrameGetRoot(RwFrame *frame);
+RwFrame *RwFrameAddChildNoUpdate(RwFrame *parent, RwFrame *child);
+RwFrame *RwFrameAddChild(RwFrame *parent, RwFrame *child); /* adds a child and marks it dirty */
+RwBool RwFrameDestroy(RwFrame *frame);
+RwFrame *RwFrameRemoveChild(RwFrame *oldChild); /* removes a child from its parent */
+RwFrame *
+RwFrameForAllChildren(RwFrame *frame, RwFrameCallBack callBack,
+                      void *data); /* calls a function for each child, until it returns NULL */
+RwFrame *RwFrameTranslate(RwFrame *frame, const RwV3d *translation, RwInt32 combine);
+RwFrame *RwFrameScale(RwFrame *frame, const RwV3d *scale, RwInt32 combine);
+RwFrame *RwFrameTransform(RwFrame *frame, const RwMatrix *transform, RwInt32 combine);
+RwFrame *RwFrameRotate(RwFrame *frame, const RwV3d *axis, RwReal angle, RwInt32 combine);
+RwFrame *RwFrameSetIdentity(RwFrame *frame);  /* sets the modelling matrix to the identity */
+void _rwFrameSyncHierarchyLTM(RwFrame *root); /* synchronizes a dirty hierarchy's LTMs */
 
 /* A frame's private flags: what of its hierarchy (on the root) or its subtree needs
  * synchronizing */
@@ -1624,60 +1638,62 @@ typedef struct RwFrameList {
 } RwFrameList;
 CHECK_SIZEOF(RwFrameList, 0x8);
 
-RwFrameList *fn_80483774(RwStream *stream, RwFrameList *frameList); /* stream read */
-RwFrameList *fn_80483728(RwFrameList *frameList);                   /* deinitialise */
+RwFrameList *_rwFrameListStreamRead(RwStream *stream, RwFrameList *frameList);
+RwFrameList *_rwFrameListDeinitialize(RwFrameList *frameList); /* deinitialise */
 
-/* objects attached to frames (inferred) */
-void fn_8048D7C0(void *object, RwFrame *frame); /* sets the frame */
-void fn_8048D834(void *object);                 /* releases the frame */
+/* objects attached to frames */
+void _rwObjectHasFrameSetFrame(void *object, RwFrame *frame);
+void _rwObjectHasFrameReleaseFrame(void *object);
 
-/* textures (inferred) */
-RwTexture *fn_80483D28(RwStream *stream); /* stream read */
-RwBool fn_8048CD8C(RwTexture *texture);   /* destroy (releases a reference) */
-RwTexture *fn_8048D130(const RwChar *name, const RwChar *maskName); /* read */
-RwTexture *fn_8048CCDC(RwRaster *raster);                           /* create */
-RwTexture *fn_8048CE54(RwTexture *texture, const RwChar *name);     /* sets the name */
-RwTexture *fn_8048CF00(RwTexture *texture, const RwChar *maskName); /* sets the mask name */
-RwTexture *fn_8048CA00(RwTexture *texture, RwRaster *raster);       /* sets the raster */
-RwTexture *fn_8048CFFC(RwTexDictionary *dict, const RwChar *name);  /* finds a texture by name */
-RwBool fn_8048CC54(RwTexDictionary *(*callBack)(RwTexDictionary *dict, void *data),
-                   void *data); /* calls a function for each dictionary */
-RwBool fn_8048D0EC(RwChar *name, RwChar *maskName, RwUInt8 mipLevel,
-                   RwInt32 format); /* a mip level's names */
+/* textures */
+RwTexture *RwTextureStreamRead(RwStream *stream);
+RwBool RwTextureDestroy(RwTexture *texture); /* destroy (releases a reference) */
+RwTexture *RwTextureRead(const RwChar *name, const RwChar *maskName);
+RwTexture *RwTextureCreate(RwRaster *raster);
+RwTexture *RwTextureSetName(RwTexture *texture, const RwChar *name);
+RwTexture *RwTextureSetMaskName(RwTexture *texture, const RwChar *maskName);
+RwTexture *RwTextureSetRaster(RwTexture *texture, RwRaster *raster);
+RwTexture *RwTexDictionaryFindNamedTexture(RwTexDictionary *dict, const RwChar *name);
+RwBool RwTexDictionaryForAllTexDictionaries(RwTexDictionary *(*callBack)(RwTexDictionary *dict,
+                                                                         void *data),
+                                            void *data); /* calls a function for each dictionary */
+RwBool RwTextureGenerateMipmapName(RwChar *name, RwChar *maskName, RwUInt8 mipLevel,
+                                   RwInt32 format); /* a mip level's names */
 
-/* texture dictionaries (inferred) */
-RwTexDictionary *fn_8048CA64(void);                  /* create */
-RwBool fn_8048CB38(RwTexDictionary *dict);           /* destroy */
-RwTexDictionary *fn_8048D0C4(RwTexDictionary *dict); /* sets the current one */
-RwTexDictionary *fn_8048D0D8(void);                  /* the current one */
-const RwTexDictionary *fn_8048CBE0(const RwTexDictionary *dict,
-                                   RwTexture *(*callBack)(RwTexture *texture, void *data),
-                                   void *data); /* calls a function for each texture */
-RwTexture *fn_8048CFAC(RwTexDictionary *dict, RwTexture *texture); /* adds a texture */
-extern RwPluginRegistry lbl_8056E030;                              /* the texture plugin registry */
-extern RwPluginRegistry lbl_8056E048; /* the texture dictionary plugin registry */
+/* texture dictionaries */
+RwTexDictionary *RwTexDictionaryCreate(void);
+RwBool RwTexDictionaryDestroy(RwTexDictionary *dict);
+RwTexDictionary *RwTexDictionarySetCurrent(RwTexDictionary *dict);
+RwTexDictionary *RwTexDictionaryGetCurrent(void);
+const RwTexDictionary *
+RwTexDictionaryForAllTextures(const RwTexDictionary *dict,
+                              RwTexture *(*callBack)(RwTexture *texture, void *data),
+                              void *data); /* calls a function for each texture */
+RwTexture *RwTexDictionaryAddTexture(RwTexDictionary *dict, RwTexture *texture);
+extern RwPluginRegistry textureTKList; /* the texture plugin registry */
+extern RwPluginRegistry texDictTKList; /* the texture dictionary plugin registry */
 
-/* texture mipmapping settings (inferred) */
-RwBool fn_8048C9A8(RwBool enable); /* sets whether new textures are mipmapped */
-RwBool fn_8048C9C0(void);          /* whether new textures are mipmapped */
-RwBool fn_8048C9D4(RwBool enable); /* sets whether their mipmaps are generated */
-RwBool fn_8048C9EC(void);          /* whether their mipmaps are generated */
+/* texture mipmapping settings */
+RwBool RwTextureSetMipmapping(RwBool enable);     /* sets whether new textures are mipmapped */
+RwBool RwTextureGetMipmapping(void);              /* whether new textures are mipmapped */
+RwBool RwTextureSetAutoMipmapping(RwBool enable); /* sets whether their mipmaps are generated */
+RwBool RwTextureGetAutoMipmapping(void);          /* whether their mipmaps are generated */
 
-/* strings in streams (inferred) */
-RwUInt32 fn_80482F64(const RwChar *string);                        /* the chunk size */
-const RwChar *fn_80482FA4(const RwChar *string, RwStream *stream); /* writes a chunk */
-RwChar *fn_80483060(RwChar *string, RwStream *stream);             /* reads a chunk */
+/* strings in streams */
+RwUInt32 _rwStringStreamGetSize(const RwChar *string);                      /* the chunk size */
+const RwChar *_rwStringStreamWrite(const RwChar *string, RwStream *stream); /* writes a chunk */
+RwChar *_rwStringStreamFindAndRead(RwChar *string, RwStream *stream);       /* reads a chunk */
 
-/* texture streams (inferred) */
-RwInt32 fn_80483AFC(RwUInt32 pluginID, RwPluginDataChunkReadCallBack readCB,
-                    RwPluginDataChunkWriteCallBack writeCB,
-                    RwPluginDataChunkGetSizeCallBack getSizeCB); /* registers a stream plugin */
-RwUInt32 fn_80483B38(const RwTexture *texture);                  /* the stream size */
-const RwTexture *fn_80483BA0(const RwTexture *texture, RwStream *stream); /* stream write */
-RwTexDictionary *fn_80483FBC(RwStream *stream); /* texture dictionary stream read */
+/* texture streams */
+RwInt32 RwTextureRegisterPluginStream(RwUInt32 pluginID, RwPluginDataChunkReadCallBack readCB,
+                                      RwPluginDataChunkWriteCallBack writeCB,
+                                      RwPluginDataChunkGetSizeCallBack getSizeCB);
+RwUInt32 RwTextureStreamGetSize(const RwTexture *texture);
+const RwTexture *RwTextureStreamWrite(const RwTexture *texture, RwStream *stream);
+RwTexDictionary *RwTexDictionaryStreamRead(RwStream *stream); /* texture dictionary stream read */
 
-RwBool fn_80485C3C(RwDevice *device, RwInt32 request, void *out, void *inOut,
-                   RwInt32 numIn); /* a device system request (inferred) */
+RwBool _rwDeviceSystemRequest(RwDevice *device, RwInt32 request, void *out, void *inOut,
+                              RwInt32 numIn);
 
 /* RwImage flags */
 #define rwIMAGEALLOCATED 0x1      /* the image owns its pixels */
@@ -1695,29 +1711,30 @@ typedef struct RwImage {
 } RwImage;
 CHECK_SIZEOF(RwImage, 0x1C);
 
-/* images (inferred) */
-RwImage *fn_80487D08(RwInt32 width, RwInt32 height, RwInt32 depth); /* create */
-RwBool fn_80487DB0(RwImage *image);                                 /* destroy */
-RwImage *fn_80487E18(RwImage *image);                               /* allocates the pixels */
-RwImage *fn_804899A8(RwImage *image, RwRaster *raster);             /* reads a raster */
-RwImage *fn_80487F50(RwImage *image);                               /* frees the pixels */
-RwImage *fn_80487FA8(RwImage *image); /* sets each pixel's alpha to its brightest component */
-RwImage *fn_80488088(RwImage *image, const RwImage *mask); /* applies a mask's alpha */
+/* images */
+RwImage *RwImageCreate(RwInt32 width, RwInt32 height, RwInt32 depth);
+RwBool RwImageDestroy(RwImage *image);
+RwImage *RwImageAllocatePixels(RwImage *image);
+RwImage *RwImageSetFromRaster(RwImage *image, RwRaster *raster); /* reads a raster */
+RwImage *RwImageFreePixels(RwImage *image);
+RwImage *RwImageMakeMask(RwImage *image); /* sets each pixel's alpha to its brightest component */
+RwImage *RwImageApplyMask(RwImage *image, const RwImage *mask); /* applies a mask's alpha */
 /* the extension of the image file found for a name */
-const RwChar *fn_80488B58(const RwChar *name);
+const RwChar *RwImageFindFileType(const RwChar *name);
 /* registers an extension's read and write functions (name inferred; stripped from retail) */
 RwBool ImageRegisterFormat(const RwChar *extension, RwImage *(*imageRead)(const RwChar *imageName),
                            RwImage *(*imageWrite)(RwImage *image, const RwChar *imageName));
-RwImage *fn_80488B94(const RwChar *imageName, const RwChar *maskName); /* reads a masked image */
-RwRGBA *fn_80489118(RwRGBA *rgbOut, RwUInt32 pixelValue, RwInt32 rasterFormat); /* a pixel's RGBA */
-RwImage *fn_804893B8(RwImage *destImage, const RwImage *sourceImage);           /* copy */
-RwImage *fn_804894B8(RwImage *image); /* gamma corrects the palette or pixels */
-RwImage *fn_8048A790(RwImage *destImage,
-                     const RwImage *sourceImage); /* resamples a 32-bit image into another */
-RwImage *fn_8048A96C(const RwImage *sourceImage, RwInt32 width,
-                     RwInt32 height); /* a 32-bit copy resampled to a new size */
-RwImage *fn_80489A90(RwImage *image, RwInt32 rasterType, RwInt32 *width, RwInt32 *height,
-                     RwInt32 *depth, RwInt32 *format); /* the raster format that suits an image */
+RwImage *RwImageReadMaskedImage(const RwChar *imageName, const RwChar *maskName);
+RwRGBA *RwRGBASetFromPixel(RwRGBA *rgbOut, RwUInt32 pixelValue, RwInt32 rasterFormat);
+RwImage *RwImageCopy(RwImage *destImage, const RwImage *sourceImage);
+RwImage *RwImageGammaCorrect(RwImage *image); /* gamma corrects the palette or pixels */
+RwImage *RwImageResample(RwImage *destImage,
+                         const RwImage *sourceImage); /* resamples a 32-bit image into another */
+RwImage *RwImageCreateResample(const RwImage *sourceImage, RwInt32 width,
+                               RwInt32 height); /* a 32-bit copy resampled to a new size */
+RwImage *RwImageFindRasterFormat(RwImage *image, RwInt32 rasterType, RwInt32 *width,
+                                 RwInt32 *height, RwInt32 *depth,
+                                 RwInt32 *format); /* the raster format that suits an image */
 
 /* The color statistics of a palette quantizer leaf or box (0x1C bytes): the weight, the weighted
  * sums of red, green, blue and alpha (red and blue scaled for perceptual distance), the weighted
@@ -1765,25 +1782,27 @@ void fn_8048FAB0(RwUInt8 *pixels, RwInt32 stride, RwInt32 depth, RwBool packed,
                  RwPalQuant *palQuant, RwImage *image); /* matches an image to the palette */
 void fn_804903F8(RwPalQuant *palQuant);                 /* terminate */
 
-/* generates a raster's mip levels from an image, or from its first level (inferred) */
-RwBool fn_8048D2C0(RwRaster *raster, RwImage *image); /* generates the mip levels */
+/* generates a raster's mip levels from an image, or from its first level */
+/* generates the mip levels */
+RwBool RwTextureRasterGenerateMipmaps(RwRaster *raster, RwImage *image);
 
 /* rasters (inferred) */
 void fn_804951B8(RwRaster *raster, RwBool halve); /* copy the frame buffer into a camera texture */
-RwRaster *fn_80489E74(RwInt32 width, RwInt32 height, RwInt32 depth, RwInt32 flags); /* create */
-RwBool fn_80489BDC(RwRaster *raster);                                               /* destroy */
-RwRaster *fn_80489B2C(RwRaster *raster, RwInt16 *xOffset, RwInt16 *yOffset);        /* its offset */
-RwRaster *fn_80489B40(RwRaster *raster);                                            /* unlock */
-RwRaster *fn_80489B88(RwRaster *raster); /* unlocks the palette */
-RwInt32 fn_80489C54(RwInt32 size, RwUInt32 pluginID, RwPluginObjectConstructor constructCB,
-                    RwPluginObjectDestructor destructCB,
-                    RwPluginObjectCopy copyCB);           /* registers a plugin */
-RwUInt8 *fn_80489C94(RwRaster *raster, RwInt32 lockMode); /* locks the palette */
-RwInt32 fn_80489CE4(RwRaster *raster);                    /* the number of mip levels */
-RwRaster *fn_80489DC4(RwRaster *subRaster, RwRaster *raster, RwRect *rect); /* a sub raster */
-RwUInt8 *fn_80489F70(RwRaster *raster, RwUInt8 level, RwInt32 lockMode);    /* lock */
-RwRaster *fn_80489A1C(RwRaster *raster, RwImage *image); /* sets the pixels from an image */
-const RwChar *fn_804885DC(const RwChar *path);           /* sets the path */
+RwRaster *RwRasterCreate(RwInt32 width, RwInt32 height, RwInt32 depth, RwInt32 flags);
+RwBool RwRasterDestroy(RwRaster *raster);
+RwRaster *RwRasterGetOffset(RwRaster *raster, RwInt16 *xOffset, RwInt16 *yOffset);
+RwRaster *RwRasterUnlock(RwRaster *raster);
+RwRaster *RwRasterUnlockPalette(RwRaster *raster);
+RwInt32 RwRasterRegisterPlugin(RwInt32 size, RwUInt32 pluginID,
+                               RwPluginObjectConstructor constructCB,
+                               RwPluginObjectDestructor destructCB, RwPluginObjectCopy copyCB);
+RwUInt8 *RwRasterLockPalette(RwRaster *raster, RwInt32 lockMode);
+RwInt32 RwRasterGetNumLevels(RwRaster *raster); /* the number of mip levels */
+RwRaster *RwRasterSubRaster(RwRaster *subRaster, RwRaster *raster, RwRect *rect);
+RwUInt8 *RwRasterLock(RwRaster *raster, RwUInt8 level, RwInt32 lockMode);
+/* sets the pixels from an image */
+RwRaster *RwRasterSetFromImage(RwRaster *raster, RwImage *image);
+const RwChar *RwImageSetPath(const RwChar *path);
 
 /* files (inferred) */
 void *fn_8047A178(const RwChar *name, const RwChar *access);                         /* open */
@@ -1796,7 +1815,6 @@ RwBool fn_8047A67C(const RwChar *name);                          /* whether it e
 RwBool fn_8047A650(void *fptr);                                  /* whether at the end */
 RwInt32 fn_8047A7C0(void *fptr);                                 /* the position */
 
-/* lists of fixed-size entries (inferred) */
 /* A list of fixed-size entries in one growable array (0x10 bytes) */
 typedef struct RwSList {
     /* 0x0 */ RwUInt8 *listElements;
@@ -1805,18 +1823,18 @@ typedef struct RwSList {
     /* 0xC */ RwInt32 entrySize;
 } RwSList;
 CHECK_SIZEOF(RwSList, 0x10);
-RwSList *fn_8047DC90(RwInt32 size, RwUInt32 hint);              /* create */
-void *fn_8047DEA0(RwSList *sList, RwInt32 size, RwUInt32 hint); /* new entries */
-void *fn_8047DFAC(RwSList *sList);                              /* the entries */
-RwBool fn_8047DFC8(RwSList *sList);                             /* destroy */
-void *fn_8047DDBC(RwSList *sList, RwUInt32 hint);               /* a new entry */
-RwInt32 fn_8047E03C(RwSList *sList);                            /* the number of entries */
-void *fn_8047E0CC(RwSList *sList, RwInt32 index);               /* an entry */
-RwSList *fn_8047DDB0(RwSList *sList);                           /* empties */
-void *fn_8047E044(RwSList *sList);                   /* destroys the list, keeping its entries */
-void *fn_8047E0E0(RwSList *sList);                   /* the first entry */
-void *fn_8047E0E8(RwSList *sList);                   /* the end of the entries */
-RwSList *fn_8047DF9C(RwSList *sList, RwInt32 count); /* drops entries from the end */
+RwSList *_rwSListCreate(RwInt32 size, RwUInt32 hint);
+void *_rwSListGetNewEntries(RwSList *sList, RwInt32 size, RwUInt32 hint);
+void *_rwSListGetArray(RwSList *sList);
+RwBool _rwSListDestroy(RwSList *sList);
+void *_rwSListGetNewEntry(RwSList *sList, RwUInt32 hint);
+RwInt32 _rwSListGetNumEntries(RwSList *sList);
+void *_rwSListGetEntry(RwSList *sList, RwInt32 index);
+RwSList *_rwSListEmpty(RwSList *sList); /* empties */
+void *_rwSListToArray(RwSList *sList);  /* destroys the list, keeping its entries */
+void *_rwSListGetBegin(RwSList *sList); /* the first entry */
+void *_rwSListGetEnd(RwSList *sList);
+RwSList *_rwSListDestroyEndEntries(RwSList *sList, RwInt32 count); /* drops entries from the end */
 
 /* An immediate mode 3D vertex (0x24 bytes). The scalar members are flat rather than nested
  * RwV3d/RwRGBA structs: struct assignment in EffectLocusRW3::fn_80439B18 (USA (GUPE8P)
@@ -1922,7 +1940,7 @@ RwBool fn_80490E30(RwInt32 primType, RwIm2DVertex *vertices,
 RwBool fn_8049140C(RwInt32 primType, RwIm2DVertex *vertices, RwInt32 numVertices,
                    RwImVertexIndex *indices, RwInt32 numIndices); /* draws an indexed primitive */
 
-/* GameCube device standard functions (inferred roles from the standards table) */
+/* GameCube device standard functions */
 RwBool fn_804946A4(void *out, void *inOut, RwInt32 numIn); /* camera begin update */
 RwBool fn_80494C5C(void *out, void *inOut, RwInt32 numIn); /* camera end update */
 RwBool fn_804945E8(void *out, void *inOut, RwInt32 numIn); /* camera clear */
@@ -2020,85 +2038,88 @@ typedef struct rwImmediGlobals {
 } rwImmediGlobals;
 CHECK_SIZEOF(rwImmediGlobals, 0x74);
 
-extern RwModuleInfo lbl_805F1684; /* the immediate module */
+extern RwModuleInfo _rwIm3DModule; /* the immediate module */
 
 #define RWIMMEDIGLOBAL(var)                                                                        \
-    (RWPLUGINOFFSET(rwImmediGlobals, lbl_805F15B4, lbl_805F1684.globalsOffset)->var)
+    (RWPLUGINOFFSET(rwImmediGlobals, RwEngineInstance, _rwIm3DModule.globalsOffset)->var)
 
-/* immediate mode 3D (inferred) */
+/* immediate mode 3D */
 /* transforms vertices for the render functions below; NULL on failure */
-void *fn_8049A82C(RwIm3DVertex *vertices, RwUInt32 numVertices, RwMatrix *ltm, RwUInt32 flags);
-RwBool fn_8049A90C(void); /* ends the transform */
-RwBool fn_8049A95C(RwInt32 primType, RwImVertexIndex *indices, RwInt32 numIndices);
-RwBool fn_8049AAF8(RwInt32 primType); /* renders the transformed vertices in order */
+void *RwIm3DTransform(RwIm3DVertex *vertices, RwUInt32 numVertices, RwMatrix *ltm, RwUInt32 flags);
+RwBool RwIm3DEnd(void); /* ends the transform */
+RwBool RwIm3DRenderIndexedPrimitive(RwInt32 primType, RwImVertexIndex *indices, RwInt32 numIndices);
+RwBool RwIm3DRenderPrimitive(RwInt32 primType); /* renders the transformed vertices in order */
 /* set the transform pipeline and a primitive type's render pipeline; NULL restores the
  * platform's. They return the pipeline set, or NULL */
-RxPipeline *fn_8049AC90(RxPipeline *pipeline);
-RxPipeline *fn_8049ACE0(RxPipeline *pipeline, RwInt32 primType);
+RxPipeline *RwIm3DSetTransformPipeline(RxPipeline *pipeline);
+RxPipeline *RwIm3DSetRenderPipeline(RxPipeline *pipeline, RwInt32 primType);
 
-/* the GameCube Im3D pipelines (inferred): create and destroy the transform pipeline and the
+/* the GameCube Im3D pipelines: create and destroy the transform pipeline and the
  * render pipelines; the creators return FALSE on failure */
-RwBool fn_8049F8AC(RxPipeline **transformPipeline);
-void fn_8049F948(RxPipeline **transformPipeline);
-void fn_8049F990(rwIm3DRenderPipelines *renderPipelines);
-RwBool fn_8049FA1C(rwIm3DRenderPipelines *renderPipelines);
+RwBool _rwIm3DCreatePlatformTransformPipeline(RxPipeline **transformPipeline);
+void _rwIm3DDestroyPlatformTransformPipeline(RxPipeline **transformPipeline);
+void _rwIm3DDestroyPlatformRenderPipelines(rwIm3DRenderPipelines *renderPipelines);
+RwBool _rwIm3DCreatePlatformRenderPipelines(rwIm3DRenderPipelines *renderPipelines);
 
-/* the node definitions of the GameCube Im3D pipelines (inferred) */
-RxNodeDefinition *fn_8049FB0C(void); /* the transform node */
-RxNodeDefinition *fn_804A0760(void); /* the render node */
+/* the node definitions of the GameCube Im3D pipelines */
+RxNodeDefinition *RxNodeDefinitionGetGameCubeImmInstance(void);   /* the transform node */
+RxNodeDefinition *RxNodeDefinitionGetGameCubeSubmitNoLight(void); /* the render node */
 
-RwReal fn_804823F0(const RwV2d *v); /* the length of a vector */
+RwReal RwV2dLength(const RwV2d *v); /* the length of a vector */
 
-/* cameras (inferred) */
-RwCamera *fn_804854B4(RwCamera *camera);                                   /* end update */
-RwCamera *fn_804854DC(RwCamera *camera);                                   /* begin update */
-RwCamera *fn_804857BC(RwCamera *camera, RwRGBA *color, RwInt32 clearMode); /* clear */
-RwCamera *fn_80485808(RwCamera *camera, void *device, RwUInt32 flags);     /* show raster */
-RwBool fn_8048B354(void);           /* synchronizes dirty frames; returns TRUE (inferred) */
-void fn_8049B148(RwCamera *camera); /* the pipeline library's camera hook; does nothing */
-RwRaster *fn_80489D44(RwRaster *raster, void *device, RwUInt32 flags); /* shows a raster */
-extern RwPluginRegistry lbl_8056DF70;                             /* the camera plugin registry */
-RwCamera *fn_80485A58(void);                                      /* create */
-RwCamera *fn_80485950(RwCamera *camera, const RwV2d *viewWindow); /* set the view window */
-RwCamera *fn_80485504(RwCamera *camera, const RwV2d *offset);     /* set the view offset */
-RwCamera *fn_80485550(RwCamera *camera, RwReal nearPlane);        /* set the near plane */
-RwCamera *fn_8048560C(RwCamera *camera, RwReal farPlane);         /* set the far plane */
-RwCamera *fn_8048584C(RwCamera *camera, RwInt32 projection);      /* set the projection */
-RwInt32 fn_80483554(RwUInt32 pluginID, RwPluginDataChunkReadCallBack readCB,
-                    RwPluginDataChunkWriteCallBack writeCB,
-                    RwPluginDataChunkGetSizeCallBack getSizeCB); /* registers a stream plugin */
-RwCamera *fn_80483590(RwStream *stream);                         /* stream read */
-RwBool fn_804859F8(RwCamera *camera);                            /* destroy */
+/* cameras */
+RwCamera *RwCameraEndUpdate(RwCamera *camera);
+RwCamera *RwCameraBeginUpdate(RwCamera *camera);
+RwCamera *RwCameraClear(RwCamera *camera, RwRGBA *color, RwInt32 clearMode);
+RwCamera *RwCameraShowRaster(RwCamera *camera, void *device, RwUInt32 flags);
+RwBool _rwFrameSyncDirty(void);              /* synchronizes dirty frames; returns TRUE */
+void _rwPipeInitForCamera(RwCamera *camera); /* the pipeline library's camera hook; does nothing */
+RwRaster *RwRasterShowRaster(RwRaster *raster, void *device, RwUInt32 flags);
+extern RwPluginRegistry cameraTKList; /* the camera plugin registry */
+RwCamera *RwCameraCreate(void);
+RwCamera *RwCameraSetViewWindow(RwCamera *camera, const RwV2d *viewWindow);
+RwCamera *RwCameraSetViewOffset(RwCamera *camera, const RwV2d *offset);
+RwCamera *RwCameraSetNearClipPlane(RwCamera *camera, RwReal nearPlane);
+RwCamera *RwCameraSetFarClipPlane(RwCamera *camera, RwReal farPlane);
+RwCamera *RwCameraSetProjection(RwCamera *camera, RwInt32 projection);
+RwInt32 RwCameraRegisterPluginStream(RwUInt32 pluginID, RwPluginDataChunkReadCallBack readCB,
+                                     RwPluginDataChunkWriteCallBack writeCB,
+                                     RwPluginDataChunkGetSizeCallBack getSizeCB);
+RwCamera *RwCameraStreamRead(RwStream *stream);
+RwBool RwCameraDestroy(RwCamera *camera);
 
-/* transforms a point by a matrix and returns out (inferred) */
-RwV3d *fn_80482458(RwV3d *out, const RwV3d *point, const RwMatrix *matrix);
-RwV3d *fn_804824A4(RwV3d *pointsOut, const RwV3d *pointsIn, RwInt32 numPoints,
-                   const RwMatrix *matrix);
-RwV3d *fn_80482504(RwV3d *out, const RwV3d *vector, const RwMatrix *matrix);
+/* transforms a point by a matrix and returns out */
+RwV3d *RwV3dTransformPoint(RwV3d *out, const RwV3d *point, const RwMatrix *matrix);
+RwV3d *RwV3dTransformPoints(RwV3d *pointsOut, const RwV3d *pointsIn, RwInt32 numPoints,
+                            const RwMatrix *matrix);
+RwV3d *RwV3dTransformVector(RwV3d *out, const RwV3d *vector, const RwMatrix *matrix);
 
 /* The current camera's view transform (inferred): the inverse of the camera frame's LTM combined
  * with a transform from the camera's view offset, set when a camera begins its update
  * (fn_804946A4) */
 extern RwMatrix lbl_805E31CC;
 
-/* calls a function for each entry in use in a free list (inferred) */
-RwFreeList *fn_804800DC(RwFreeList *freeList, void (*callBack)(void *mem, void *data), void *data);
+/* calls a function for each entry in use in a free list */
+RwFreeList *RwFreeListForAllUsed(RwFreeList *freeList, void (*callBack)(void *mem, void *data),
+                                 void *data);
 
-/* plugin registration with cameras and textures (inferred: the user data plugin registers with
+/* plugin registration with cameras and textures (the user data plugin registers with
  * them in RenderWare's attach order, between frames and lights and after materials) */
-RwInt32 fn_804859B8(RwInt32 size, RwUInt32 pluginID, RwPluginObjectConstructor constructCB,
-                    RwPluginObjectDestructor destructCB, RwPluginObjectCopy copyCB);
-RwInt32 fn_8048D280(RwInt32 size, RwUInt32 pluginID, RwPluginObjectConstructor constructCB,
-                    RwPluginObjectDestructor destructCB, RwPluginObjectCopy copyCB);
+RwInt32 RwCameraRegisterPlugin(RwInt32 size, RwUInt32 pluginID,
+                               RwPluginObjectConstructor constructCB,
+                               RwPluginObjectDestructor destructCB, RwPluginObjectCopy copyCB);
+RwInt32 RwTextureRegisterPlugin(RwInt32 size, RwUInt32 pluginID,
+                                RwPluginObjectConstructor constructCB,
+                                RwPluginObjectDestructor destructCB, RwPluginObjectCopy copyCB);
 
 /* errors */
-void *fn_8047DB10(void *instance, RwInt32 offset, RwInt32 size); /* opens a counted module */
-void *fn_8047DB24(void *instance, RwInt32 offset, RwInt32 size); /* closes it */
-void *fn_8047DB38(void *instance, RwInt32 offset, RwInt32 size); /* opens the error module */
-void *fn_8047DB70(void *instance, RwInt32 offset, RwInt32 size); /* closes it */
-RwError *fn_8047DB84(const RwError *error);
-RwError *fn_8047DBE4(RwError *error); /* takes the pending error */
-RwInt32 fn_8047DC28(RwInt32 code, ...);
+void *_rwColorOpen(void *instance, RwInt32 offset, RwInt32 size); /* opens a counted module */
+void *_rwColorClose(void *instance, RwInt32 offset, RwInt32 size);
+void *_rwErrorOpen(void *instance, RwInt32 offset, RwInt32 size); /* opens the error module */
+void *_rwErrorClose(void *instance, RwInt32 offset, RwInt32 size);
+RwError *RwErrorSet(const RwError *error);
+RwError *RwErrorGet(RwError *error); /* takes the pending error */
+RwInt32 _rwerror(RwInt32 code, ...);
 
 /* Reports an error of a plugin; args is the parenthesized error code and its arguments */
 #define RWERRORPLUGIN(errorPluginID, args)                                                         \
@@ -2106,32 +2127,34 @@ RwInt32 fn_8047DC28(RwInt32 code, ...);
         RwError error_;                                                                            \
                                                                                                    \
         error_.pluginID = (errorPluginID);                                                         \
-        error_.errorCode = fn_8047DC28 args;                                                       \
-        fn_8047DB84(&error_);                                                                      \
+        error_.errorCode = _rwerror args;                                                          \
+        RwErrorSet(&error_);                                                                       \
     } while (0)
 
 /* Reports an error of the core */
 #define RWERRORCORE(args) RWERRORPLUGIN(rwID_COREPLUGIN, args)
 
 /* the engine and its plugins */
-RwInt32 fn_80485D6C(void);
-RwInt32 fn_80485D78(RwInt32 size, RwUInt32 pluginID, RwPluginObjectConstructor constructor,
-                    RwPluginObjectDestructor destructor);
-RwInt32 fn_80485DB8(RwUInt32 pluginID); /* the engine plugin offset of a plugin, or -1 */
-RwVideoMode *fn_80485DE4(RwVideoMode *modeinfo, RwInt32 modeIndex); /* a video mode's info */
-RwInt32 fn_80485E70(void);                                          /* the current video mode */
-RwBool fn_80485EF4(void);                                           /* stop */
-RwBool fn_80485FE0(void);                                           /* start */
-RwBool fn_80486138(void);                                           /* close */
-RwBool fn_80486204(RwEngineOpenParams *initParams);                 /* open */
-RwBool fn_804864AC(void);                                           /* terminate */
-RwBool fn_804864F8(const RwMemoryFunctions *memFuncs, RwUInt32 initFlags,
-                   RwUInt32 resArenaSize); /* initialize */
+RwInt32 RwEngineGetVersion(void);
+RwInt32 RwEngineRegisterPlugin(RwInt32 size, RwUInt32 pluginID,
+                               RwPluginObjectConstructor constructor,
+                               RwPluginObjectDestructor destructor);
+/* the engine plugin offset of a plugin, or -1 */
+RwInt32 RwEngineGetPluginOffset(RwUInt32 pluginID);
+RwVideoMode *RwEngineGetVideoModeInfo(RwVideoMode *modeinfo, RwInt32 modeIndex);
+RwInt32 RwEngineGetCurrentVideoMode(void);
+RwBool RwEngineStop(void);
+RwBool RwEngineStart(void);
+RwBool RwEngineClose(void);
+RwBool RwEngineOpen(RwEngineOpenParams *initParams);
+RwBool RwEngineTerm(void); /* terminate */
+RwBool RwEngineInit(const RwMemoryFunctions *memFuncs, RwUInt32 initFlags,
+                    RwUInt32 resArenaSize); /* initialize */
 /* Waits for the queued frames, then gives the shown external frame buffer and the one the next
  * frame is copied to (src/rw/driver/gcn/dldevice.c). */
 void fn_804953C0(void **shownFrameBuffer, void **nextFrameBuffer);
 
-/* The records of the dependency pass of unlocking a pipeline (the unit p2dep.c); fn_8049C1E0
+/* The records of the dependency pass of unlocking a pipeline (the unit p2dep.c); RxLockedPipeUnlock
  * reserves their scratch in the pipeline's superblock */
 typedef struct rxReqEntry rxReqEntry;
 typedef struct rxScopeTrace rxScopeTrace;

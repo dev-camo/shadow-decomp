@@ -127,7 +127,7 @@ int fn_80048E90(int command, void *payload) {
     case 0x0E:
         if (fn_801E21E4()) {
             if (lbl_805EE170 != NULL) {
-                fn_80489BDC(lbl_805EE170);
+                RwRasterDestroy(lbl_805EE170);
             }
             fn_800517A0();
         }

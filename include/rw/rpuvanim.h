@@ -136,7 +136,7 @@ static inline void UVAnimLinearKeyFrameApply(RwMatrix *matrix, const RpUVAnimInt
     matrix->pos.x = frame->data.linear.uv[4];
     matrix->pos.y = frame->data.linear.uv[5];
     matrix->pos.z = 0.0f;
-    fn_8047EBA0(matrix);
+    RwMatrixUpdate(matrix);
 }
 
 /* Sets a matrix to a parametric keyframe's transform: the scales, skew and translation, then the
@@ -164,11 +164,11 @@ static inline void UVAnimLinearKeyFrameApply(RwMatrix *matrix, const RpUVAnimInt
         (matrix)->pos.x = (frame)->data.param.x;                                                   \
         (matrix)->pos.y = (frame)->data.param.y;                                                   \
         (matrix)->pos.z = 0.0f;                                                                    \
-        fn_8047EBA0((matrix));                                                                     \
-        fn_8047F59C((matrix), &lbl_8051BD40, rwCOMBINEPOSTCONCAT);                                 \
-        fn_8047EFC8((matrix), &axis_, 180.0f * ((frame)->data.param.theta / rwPI),                 \
-                    rwCOMBINEPOSTCONCAT);                                                          \
-        fn_8047F59C((matrix), &lbl_8051BD4C, rwCOMBINEPOSTCONCAT);                                 \
+        RwMatrixUpdate((matrix));                                                                  \
+        RwMatrixTranslate((matrix), &lbl_8051BD40, rwCOMBINEPOSTCONCAT);                           \
+        RwMatrixRotate((matrix), &axis_, 180.0f * ((frame)->data.param.theta / rwPI),              \
+                       rwCOMBINEPOSTCONCAT);                                                       \
+        RwMatrixTranslate((matrix), &lbl_8051BD4C, rwCOMBINEPOSTCONCAT);                           \
     } while (0)
 
 /* animations (inferred) */

@@ -4,9 +4,9 @@
 /* Sets rsvp to the default render states. Once the engine is started they are copied from the
  * pipeline module's defaults; before that only those defaults themselves can be set, to the
  * built-in values. */
-RxRenderStateVector *fn_8049F2A4(RxRenderStateVector *rsvp) {
+RxRenderStateVector *RxRenderStateVectorSetDefaultRenderStateVector(RxRenderStateVector *rsvp) {
     if (rsvp != NULL) {
-        if (lbl_805F15B4->engineStatus == rwENGINESTATUSSTARTED) {
+        if (RwEngineInstance->engineStatus == rwENGINESTATUSSTARTED) {
             *rsvp = RXPIPELINEGLOBAL(defaultRenderState);
         } else if (rsvp != &RXPIPELINEGLOBAL(defaultRenderState)) {
             RWERRORCORE((E_RW_PLUGINNOTINIT));

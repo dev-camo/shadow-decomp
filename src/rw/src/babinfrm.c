@@ -13,19 +13,19 @@ typedef struct rwStreamFrame {
 } rwStreamFrame;
 CHECK_SIZEOF(rwStreamFrame, 0x38);
 
-/* Whether frames read are added to their parents with fn_80487348, then updated from each root
- * (inferred); otherwise fn_804872E0 adds them */
-static RwInt32 lbl_805EDED0 = 1;
+/* Whether frames read are added to their parents with RwFrameAddChild, then updated from each root;
+ * otherwise RwFrameAddChildNoUpdate adds them */
+static RwInt32 _rwFrameListDirtyListUpdate = 1;
 
 /* Registers a frame plugin's stream chunk callbacks */
-RwInt32 fn_804836EC(RwUInt32 pluginID, RwPluginDataChunkReadCallBack readCB,
-                    RwPluginDataChunkWriteCallBack writeCB,
-                    RwPluginDataChunkGetSizeCallBack getSizeCB) {
-    return fn_804815F0(&lbl_8056DFE8, pluginID, readCB, writeCB, getSizeCB);
+RwInt32 RwFrameRegisterPluginStream(RwUInt32 pluginID, RwPluginDataChunkReadCallBack readCB,
+                                    RwPluginDataChunkWriteCallBack writeCB,
+                                    RwPluginDataChunkGetSizeCallBack getSizeCB) {
+    return _rwPluginRegistryAddPluginStream(&frameTKList, pluginID, readCB, writeCB, getSizeCB);
 }
 
 /* Frees a frame list's array of frames */
-RwFrameList *fn_80483728(RwFrameList *frameList) {
+RwFrameList *_rwFrameListDeinitialize(RwFrameList *frameList) {
     if (frameList->numFrames != 0) {
         RwFree(frameList->frames);
     }
@@ -34,20 +34,20 @@ RwFrameList *fn_80483728(RwFrameList *frameList) {
 
 /* Reads a frame list: its structure chunk with each frame's matrix and parent, then each frame's
  * plugins' data */
-RwFrameList *fn_80483774(RwStream *stream, RwFrameList *frameList) {
+RwFrameList *_rwFrameListStreamRead(RwStream *stream, RwFrameList *frameList) {
     RwInt32 numFrames;
     RwUInt32 size;
     RwUInt32 version;
     RwInt32 i;
 
-    if (!fn_8047CF50(stream, rwID_STRUCT, &size, &version)) {
+    if (!RwStreamFindChunk(stream, rwID_STRUCT, &size, &version)) {
         return NULL;
     }
     if (version >= rwLIBRARYBASEVERSION && version <= RW_STREAM_VERSION) {
-        if (fn_80480D4C(stream, &numFrames, sizeof(numFrames)) != sizeof(numFrames)) {
+        if (RwStreamRead(stream, &numFrames, sizeof(numFrames)) != sizeof(numFrames)) {
             return NULL;
         }
-        fn_8047D254(&numFrames, sizeof(numFrames));
+        RwMemNative32(&numFrames, sizeof(numFrames));
         frameList->numFrames = numFrames;
         frameList->frames =
             RwMalloc(numFrames * sizeof(RwFrame *), rwMEMHINTDUR_EVENT | rwID_FRAMELIST);
@@ -61,13 +61,13 @@ RwFrameList *fn_80483774(RwStream *stream, RwFrameList *frameList) {
             RwFrame *frame;
             RwMatrix *matrix;
 
-            if (fn_80480D4C(stream, &frameData, sizeof(frameData)) != sizeof(frameData)) {
+            if (RwStreamRead(stream, &frameData, sizeof(frameData)) != sizeof(frameData)) {
                 RwFree(frameList->frames);
                 return NULL;
             }
-            fn_8047D254(&frameData, sizeof(frameData));
+            RwMemNative32(&frameData, sizeof(frameData));
 
-            frame = fn_80486D00();
+            frame = RwFrameCreate();
             if (frame == NULL) {
                 RwFree(frameList->frames);
                 return NULL;
@@ -79,8 +79,9 @@ RwFrameList *fn_80483774(RwStream *stream, RwFrameList *frameList) {
             matrix->pos = frameData.pos;
 
             /* An orthonormal matrix keeps its orthonormal flags */
-            if (0.01f >= fn_8047E7A8(matrix) && 0.01f >= fn_8047E750(matrix) &&
-                0.99f <= fn_8047E704(matrix)) {
+            if (0.01f >= _rwMatrixNormalError(matrix) &&
+                0.01f >= _rwMatrixOrthogonalError(matrix) &&
+                0.99f <= _rwMatrixDeterminant(matrix)) {
                 matrix->flags &= ~rwMATRIXINTERNALIDENTITY;
             } else {
                 matrix->flags &= ~(rwMATRIXINTERNALIDENTITY | rwMATRIXTYPEORTHONORMAL);
@@ -88,10 +89,10 @@ RwFrameList *fn_80483774(RwStream *stream, RwFrameList *frameList) {
 
             frameList->frames[i] = frame;
             if (frameData.parentIndex >= 0) {
-                if (lbl_805EDED0) {
-                    fn_80487348(frameList->frames[frameData.parentIndex], frame);
+                if (_rwFrameListDirtyListUpdate) {
+                    RwFrameAddChild(frameList->frames[frameData.parentIndex], frame);
                 } else {
-                    fn_804872E0(frameList->frames[frameData.parentIndex], frame);
+                    RwFrameAddChildNoUpdate(frameList->frames[frameData.parentIndex], frame);
                 }
             }
         }
@@ -103,13 +104,13 @@ RwFrameList *fn_80483774(RwStream *stream, RwFrameList *frameList) {
     for (i = 0; i < numFrames; i++) {
         RwFrame *frame = frameList->frames[i];
 
-        if (fn_804816AC(&lbl_8056DFE8, stream, frame) == NULL) {
-            fn_80487208(frameList->frames[0]);
+        if (_rwPluginRegistryReadDataChunks(&frameTKList, stream, frame) == NULL) {
+            RwFrameDestroyHierarchy(frameList->frames[0]);
             RwFree(frameList->frames);
             return NULL;
         }
-        if (frame == fn_804872D8(frame) && lbl_805EDED0 == 1) {
-            fn_8048722C(frame);
+        if (frame == RwFrameGetRoot(frame) && _rwFrameListDirtyListUpdate == 1) {
+            RwFrameUpdateObjects(frame);
         }
     }
     return frameList;

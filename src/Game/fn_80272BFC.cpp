@@ -110,11 +110,11 @@ void fn_80272DB0(Vector2 *out, int screen) {
 
 CameraScreen::CameraScreen(int screen) : m_screen(screen), m_frameBuffer(0), m_zBuffer(0) {
     if (m_screen != 0) {
-        m_frameBuffer = fn_80489E74(0, 0, 0, rwRASTERTYPECAMERA);
-        m_zBuffer = fn_80489E74(0, 0, 0, rwRASTERTYPEZBUFFER);
+        m_frameBuffer = RwRasterCreate(0, 0, 0, rwRASTERTYPECAMERA);
+        m_zBuffer = RwRasterCreate(0, 0, 0, rwRASTERTYPEZBUFFER);
         RwRect rwRect = ToRwRect(*fn_80272E94(m_screen));
-        fn_80489DC4(m_frameBuffer, UnkSingleton_8000DCC0::Instance()->field_0x8, &rwRect);
-        fn_80489DC4(m_zBuffer, UnkSingleton_8000DCC0::Instance()->field_0xC, &rwRect);
+        RwRasterSubRaster(m_frameBuffer, UnkSingleton_8000DCC0::Instance()->field_0x8, &rwRect);
+        RwRasterSubRaster(m_zBuffer, UnkSingleton_8000DCC0::Instance()->field_0xC, &rwRect);
     } else {
         m_frameBuffer = UnkSingleton_8000DCC0::Instance()->field_0x4;
         m_zBuffer = UnkSingleton_8000DCC0::Instance()->field_0xC;
@@ -124,8 +124,8 @@ CameraScreen::CameraScreen(int screen) : m_screen(screen), m_frameBuffer(0), m_z
 CameraScreen::~CameraScreen() {
     if (m_frameBuffer != 0) {
         if (m_screen != 0) {
-            fn_80489BDC(m_frameBuffer);
-            fn_80489BDC(m_zBuffer);
+            RwRasterDestroy(m_frameBuffer);
+            RwRasterDestroy(m_zBuffer);
         }
         m_frameBuffer = 0;
         m_zBuffer = 0;

@@ -673,7 +673,7 @@ void FireBall::UpdateClumpPosition() {
     position.y = m_charInfo->m_position.y;
     position.z = m_charInfo->m_position.z;
 
-    fn_804875B0(static_cast<RwFrame *>(m_clump->object.parent), &position, rwCOMBINEREPLACE);
+    RwFrameTranslate(static_cast<RwFrame *>(m_clump->object.parent), &position, rwCOMBINEREPLACE);
 }
 
 void FireBall::OnCollision(ColliDetectArgs &args) {

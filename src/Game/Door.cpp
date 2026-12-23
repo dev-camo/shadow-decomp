@@ -472,13 +472,13 @@ void SetMorphDoor::OnDraw(RednerDrawArgs &args) {
     sphere.center.y = m_charInfo->m_position.y;
     sphere.center.z = m_charInfo->m_position.z;
 
-    if (fn_804856C8(lbl_805F15B4->curCamera, &sphere)) {
+    if (RwCameraFrustumTestSphere(RwEngineInstance->curCamera, &sphere)) {
         RwFrame *frame = static_cast<RwFrame *>(m_clump->object.parent);
 
         fn_80109AF8(frame, rwCOMBINEREPLACE, m_charInfo->m_rotation.z);
         fn_800E9C64(frame, rwCOMBINEPOSTCONCAT, m_charInfo->m_rotation.x);
         fn_800E9CEC(frame, rwCOMBINEPOSTCONCAT, m_charInfo->m_rotation.y);
-        fn_804875B0(frame, &sphere.center, rwCOMBINEPOSTCONCAT);
+        RwFrameTranslate(frame, &sphere.center, rwCOMBINEPOSTCONCAT);
         fn_80456BC4(m_clump);
     }
 }

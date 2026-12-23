@@ -232,7 +232,7 @@ void ElecFanDraw::OnDraw(RednerDrawArgs &args) {
     sphere.center.y = m_position.y + m_halfHeight;
     sphere.center.z = m_position.z;
 
-    if (fn_804856C8(lbl_805F15B4->curCamera, &sphere)) {
+    if (RwCameraFrustumTestSphere(RwEngineInstance->curCamera, &sphere)) {
         RwRGBA color = {255, 255, 255, 255};
 
         /* The clump fades out from 0.25 until the end of the task's time (0.333333) and rises 600
@@ -254,7 +254,7 @@ void ElecFanDraw::OnDraw(RednerDrawArgs &args) {
         RwFrame *frame = static_cast<RwFrame *>(m_clump->object.parent);
 
         fn_800E9CEC(frame, rwCOMBINEREPLACE, m_angle);
-        fn_804875B0(frame, &position, rwCOMBINEPOSTCONCAT);
+        RwFrameTranslate(frame, &position, rwCOMBINEPOSTCONCAT);
         RwRenderStateSet(rwRENDERSTATECULLMODE, (void *)rwCULLMODECULLNONE);
         fn_80456BC4(m_clump);
         RwRenderStateSet(rwRENDERSTATECULLMODE, (void *)rwCULLMODECULLBACK);

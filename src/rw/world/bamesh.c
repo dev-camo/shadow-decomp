@@ -51,7 +51,7 @@ RpMeshHeader *fn_8045BF30(RwUInt32 size) {
 /* Destroys the build mesh free list (inferred) */
 static inline void MeshDestroyFreeList(void) {
     if (lbl_805EDDC0 != NULL) {
-        fn_8047FCDC(lbl_805EDDC0);
+        RwFreeListDestroy(lbl_805EDDC0);
         lbl_805EDDC0 = NULL;
     }
 }
@@ -70,7 +70,7 @@ void *fn_8045BFBC(void *instance, RwInt32 offset, RwInt32 size) {
     lbl_805F14F0.globalsOffset = offset;
     if (lbl_805F14F0.numInstances == 0) {
         lbl_805EDDC0 =
-            fn_8047FBD8(sizeof(RpBuildMesh), 50, 4, rwMEMHINTDUR_GLOBAL | rwID_MESHMODULE);
+            RwFreeListCreate(sizeof(RpBuildMesh), 50, 4, rwMEMHINTDUR_GLOBAL | rwID_MESHMODULE);
         if (lbl_805EDDC0 == NULL) {
             MeshDestroyFreeList();
             return NULL;
@@ -204,7 +204,7 @@ RwStream *fn_8045C56C(const RpMeshHeader *meshHeader, const void *object, RwStre
     binMeshHeader.flags = meshHeader->flags;
     binMeshHeader.numMeshes = meshHeader->numMeshes;
     binMeshHeader.totalIndicesInMesh = meshHeader->totalIndicesInMesh;
-    if (fn_8047D458(stream, (RwInt32 *)&binMeshHeader, sizeof(binMeshHeader)) == NULL) {
+    if (RwStreamWriteInt32(stream, (RwInt32 *)&binMeshHeader, sizeof(binMeshHeader)) == NULL) {
         return NULL;
     }
 
@@ -217,7 +217,7 @@ RwStream *fn_8045C56C(const RpMeshHeader *meshHeader, const void *object, RwStre
         if (binMesh.matIndex < 0) {
             binMesh.matIndex = 0;
         }
-        if (fn_8047D458(stream, (RwInt32 *)&binMesh, sizeof(binMesh)) == NULL) {
+        if (RwStreamWriteInt32(stream, (RwInt32 *)&binMesh, sizeof(binMesh)) == NULL) {
             return NULL;
         }
 
@@ -231,7 +231,8 @@ RwStream *fn_8045C56C(const RpMeshHeader *meshHeader, const void *object, RwStre
                 for (i = 0; i < count; i++) {
                     buffer[i] = *indices++;
                 }
-                if (fn_8047D458(stream, (RwInt32 *)buffer, count * sizeof(RwUInt32)) == NULL) {
+                if (RwStreamWriteInt32(stream, (RwInt32 *)buffer, count * sizeof(RwUInt32)) ==
+                    NULL) {
                     return NULL;
                 }
                 remaining -= count;
@@ -256,7 +257,7 @@ RpMeshHeader *fn_8045C770(RwStream *stream, const void *object, const RpMaterial
     RwUInt32 remaining;
     RxVertexIndex *indices;
 
-    if (fn_8047D868(stream, (RwInt32 *)&binMeshHeader, sizeof(binMeshHeader)) == NULL) {
+    if (RwStreamReadInt32(stream, (RwInt32 *)&binMeshHeader, sizeof(binMeshHeader)) == NULL) {
         return NULL;
     }
 
@@ -280,7 +281,7 @@ RpMeshHeader *fn_8045C770(RwStream *stream, const void *object, const RpMaterial
 
         numMeshes = meshHeader->numMeshes;
         while (numMeshes--) {
-            if (fn_8047D868(stream, (RwInt32 *)&binMesh, sizeof(binMesh)) == NULL) {
+            if (RwStreamReadInt32(stream, (RwInt32 *)&binMesh, sizeof(binMesh)) == NULL) {
                 return NULL;
             }
             mesh->numIndices = binMesh.numIndices;
@@ -293,7 +294,8 @@ RpMeshHeader *fn_8045C770(RwStream *stream, const void *object, const RpMaterial
                     RwUInt32 *source = buffer;
 
                     count = (remaining < rpMESHINDEXBUFFERSIZE) ? remaining : rpMESHINDEXBUFFERSIZE;
-                    if (fn_8047D868(stream, (RwInt32 *)source, count * sizeof(RwUInt32)) == NULL) {
+                    if (RwStreamReadInt32(stream, (RwInt32 *)source, count * sizeof(RwUInt32)) ==
+                        NULL) {
                         return NULL;
                     }
                     remaining -= count;

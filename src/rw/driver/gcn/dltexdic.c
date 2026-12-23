@@ -75,7 +75,8 @@ RwBool fn_804995B4(void *stream, void *inOut, RwInt32 numIn) {
      * write but never checked */
     fn_8049952C(&size, texture, 0);
     size -= rwCHUNKHEADERSIZE;
-    if (fn_8047CEF0(stream, rwID_STRUCT, size, RW_STREAM_VERSION, RW_STREAM_BUILD) == NULL) {
+    if (_rwStreamWriteVersionedChunkHeader(stream, rwID_STRUCT, size, RW_STREAM_VERSION,
+                                           RW_STREAM_BUILD) == NULL) {
         return FALSE;
     }
 
@@ -98,7 +99,7 @@ RwBool fn_804995B4(void *stream, void *inOut, RwInt32 numIn) {
     }
     memcpy(nativeTexture.name, texture->name, rwTEXTUREBASENAMELENGTH);
     memcpy(nativeTexture.mask, texture->mask, rwTEXTUREBASENAMELENGTH);
-    if (fn_80480ED0(stream, &nativeTexture, sizeof(nativeTexture)) == NULL) {
+    if (RwStreamWrite(stream, &nativeTexture, sizeof(nativeTexture)) == NULL) {
         return FALSE;
     }
     size -= sizeof(nativeTexture);
@@ -109,29 +110,29 @@ RwBool fn_804995B4(void *stream, void *inOut, RwInt32 numIn) {
     nativeRaster.width = raster->width;
     nativeRaster.height = raster->height;
     nativeRaster.depth = raster->depth;
-    nativeRaster.numMipLevels = fn_80489CE4(raster);
+    nativeRaster.numMipLevels = RwRasterGetNumLevels(raster);
     nativeRaster.texFormat = rasterExt->texFormat;
     nativeRaster.tlutFormat = rasterExt->tlutFormat;
     nativeRaster.flags = rasterExt->flags & rwGAMECUBERASTERHASALPHA;
-    if (fn_80480ED0(stream, &nativeRaster, sizeof(nativeRaster)) == NULL) {
+    if (RwStreamWrite(stream, &nativeRaster, sizeof(nativeRaster)) == NULL) {
         return FALSE;
     }
     size -= sizeof(nativeRaster);
 
     if (RwRasterGetFormat(raster) & rwRASTERFORMATPALMASK) {
         paletteSize = PALETTESIZE(raster);
-        if (fn_80480ED0(stream, rasterExt->palette, paletteSize) == NULL) {
+        if (RwStreamWrite(stream, rasterExt->palette, paletteSize) == NULL) {
             return FALSE;
         }
         size -= paletteSize;
     }
 
     texelsSize = fn_80495558(raster);
-    if (fn_80480ED0(stream, &texelsSize, sizeof(texelsSize)) == NULL) {
+    if (RwStreamWrite(stream, &texelsSize, sizeof(texelsSize)) == NULL) {
         return FALSE;
     }
     size -= sizeof(texelsSize);
-    if (fn_80480ED0(stream, rasterExt->texels, texelsSize) == NULL) {
+    if (RwStreamWrite(stream, rasterExt->texels, texelsSize) == NULL) {
         return FALSE;
     }
     size -= texelsSize;
@@ -151,25 +152,25 @@ RwBool fn_8049988C(void *stream, void *inOut, RwInt32 numIn) {
     RwUInt32 texelsSize;
     RwTexture *texture;
 
-    if (!fn_8047CF50(stream, rwID_STRUCT, &length, &version)) {
+    if (!RwStreamFindChunk(stream, rwID_STRUCT, &length, &version)) {
         return FALSE;
     }
     if (version < rwLIBRARYBASEVERSION || version > RW_STREAM_VERSION) {
         return FALSE;
     }
-    if (fn_80480D4C(stream, &nativeTexture, sizeof(nativeTexture)) != sizeof(nativeTexture)) {
+    if (RwStreamRead(stream, &nativeTexture, sizeof(nativeTexture)) != sizeof(nativeTexture)) {
         return FALSE;
     }
     if (nativeTexture.platformID != rwID_GAMECUBE) {
         return FALSE;
     }
-    if (fn_80480D4C(stream, &nativeRaster, sizeof(nativeRaster)) != sizeof(nativeRaster)) {
+    if (RwStreamRead(stream, &nativeRaster, sizeof(nativeRaster)) != sizeof(nativeRaster)) {
         return FALSE;
     }
 
     /* The raster is created without pixels, which are allocated with its mip levels below */
-    raster = fn_80489E74(nativeRaster.width, nativeRaster.height, nativeRaster.depth,
-                         nativeRaster.format | rwRASTERDONTALLOCATE);
+    raster = RwRasterCreate(nativeRaster.width, nativeRaster.height, nativeRaster.depth,
+                            nativeRaster.format | rwRASTERDONTALLOCATE);
     if (raster == NULL) {
         return FALSE;
     }
@@ -178,14 +179,14 @@ RwBool fn_8049988C(void *stream, void *inOut, RwInt32 numIn) {
     rasterExt->tlutFormat = nativeRaster.tlutFormat;
     rasterExt->flags = nativeRaster.flags != 0;
     if (!fn_80496A20(raster, nativeRaster.numMipLevels)) {
-        fn_80489BDC(raster);
+        RwRasterDestroy(raster);
         return FALSE;
     }
     raster->cFlags &= ~rwRASTERDONTALLOCATE;
 
     if (RwRasterGetFormat(raster) & rwRASTERFORMATPALMASK) {
         paletteSize = PALETTESIZE(raster);
-        if (fn_80480D4C(stream, rasterExt->palette, paletteSize) != paletteSize) {
+        if (RwStreamRead(stream, rasterExt->palette, paletteSize) != paletteSize) {
             return FALSE;
         }
         DCFlushRange(rasterExt->palette, PALETTESIZE(raster));
@@ -194,19 +195,19 @@ RwBool fn_8049988C(void *stream, void *inOut, RwInt32 numIn) {
     /* The texels are read as they are, so the raster must not regenerate its mip levels meanwhile */
     autoMipmap = raster->cFormat & (rwRASTERFORMATAUTOMIPMAP >> 8);
     raster->cFormat &= ~autoMipmap;
-    if (fn_80480D4C(stream, &texelsSize, sizeof(texelsSize)) != sizeof(texelsSize)) {
+    if (RwStreamRead(stream, &texelsSize, sizeof(texelsSize)) != sizeof(texelsSize)) {
         return FALSE;
     }
-    if (fn_80480D4C(stream, rasterExt->texels, texelsSize) != texelsSize) {
+    if (RwStreamRead(stream, rasterExt->texels, texelsSize) != texelsSize) {
         return FALSE;
     }
     DCFlushRange(rasterExt->texels, texelsSize);
     GXInvalidateTexAll();
     raster->cFormat |= autoMipmap;
 
-    texture = fn_8048CCDC(raster);
+    texture = RwTextureCreate(raster);
     if (texture == NULL) {
-        fn_80489BDC(raster);
+        RwRasterDestroy(raster);
         return FALSE;
     }
     /* the filter mode is the low byte */
@@ -215,8 +216,8 @@ RwBool fn_8049988C(void *stream, void *inOut, RwInt32 numIn) {
                             (nativeTexture.filterAddressing & rwTEXTUREADDRESSINGUMASK) >> 8);
     RwTextureSetAddressingV(texture,
                             (nativeTexture.filterAddressing & rwTEXTUREADDRESSINGVMASK) >> 12);
-    fn_8048CE54(texture, nativeTexture.name);
-    fn_8048CF00(texture, nativeTexture.mask);
+    RwTextureSetName(texture, nativeTexture.name);
+    RwTextureSetMaskName(texture, nativeTexture.mask);
     fn_8049A518(texture, nativeTexture.lodBias, nativeTexture.biasClamp, nativeTexture.edgeLOD,
                 nativeTexture.maxAniso);
     *(RwTexture **)inOut = texture;

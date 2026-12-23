@@ -10,55 +10,56 @@ typedef struct rwFrameGlobals {
 CHECK_SIZEOF(rwFrameGlobals, 0x4);
 
 #define RWFRAMEGLOBAL(var)                                                                         \
-    (RWPLUGINOFFSET(rwFrameGlobals, lbl_805F15B4, lbl_805F15B8.globalsOffset)->var)
+    (RWPLUGINOFFSET(rwFrameGlobals, RwEngineInstance, frameModule.globalsOffset)->var)
 
 /* The frame plugin registry */
-RwPluginRegistry lbl_8056DFE8 = {sizeof(RwFrame), sizeof(RwFrame), 0, 0, NULL, NULL};
+RwPluginRegistry frameTKList = {sizeof(RwFrame), sizeof(RwFrame), 0, 0, NULL, NULL};
 
-static RwFreeList lbl_805E2C78; /* the frame free list */
+static RwFreeList frameFreeList;
 
-static RwInt32 lbl_805EDEE0 = 50; /* frames per free list block */
-static RwInt32 lbl_805EDEE4 = 1;  /* free list blocks to preallocate */
+static RwInt32 _rwFrameFreeListBlockSize = 50;     /* frames per free list block */
+static RwInt32 _rwFrameFreeListPreallocBlocks = 1; /* free list blocks to preallocate */
 
-static RwModuleInfo lbl_805F15B8; /* the frame module */
+static RwModuleInfo frameModule;
 
 /* Opens the frame module: its free list of frames with their plugins' data, and the dirty frame
  * list */
-void *fn_80486888(void *instance, RwInt32 offset, RwInt32 size) {
-    lbl_805F15B8.globalsOffset = offset;
-    RWFRAMEGLOBAL(frameFreeList) =
-        fn_8047FC04(lbl_8056DFE8.sizeOfStruct, lbl_805EDEE0, 4, lbl_805EDEE4, &lbl_805E2C78,
-                    rwMEMHINTDUR_GLOBAL | rwID_FRAMELIST);
+void *_rwFrameOpen(void *instance, RwInt32 offset, RwInt32 size) {
+    frameModule.globalsOffset = offset;
+    RWFRAMEGLOBAL(frameFreeList) = RwFreeListCreateAndPreallocateSpace(
+        frameTKList.sizeOfStruct, _rwFrameFreeListBlockSize, 4, _rwFrameFreeListPreallocBlocks,
+        &frameFreeList, rwMEMHINTDUR_GLOBAL | rwID_FRAMELIST);
     if (RWFRAMEGLOBAL(frameFreeList) == NULL) {
         return NULL;
     }
-    rwLinkListInitialize(&lbl_805F15B4->dirtyFrameList);
-    lbl_805F15B8.numInstances++;
+    rwLinkListInitialize(&RwEngineInstance->dirtyFrameList);
+    frameModule.numInstances++;
     return instance;
 }
 
-void *fn_8048692C(void *instance, RwInt32 offset, RwInt32 size) {
+void *_rwFrameClose(void *instance, RwInt32 offset, RwInt32 size) {
     if (RWFRAMEGLOBAL(frameFreeList) != NULL) {
-        fn_8047FCDC(RWFRAMEGLOBAL(frameFreeList));
+        RwFreeListDestroy(RWFRAMEGLOBAL(frameFreeList));
         RWFRAMEGLOBAL(frameFreeList) = NULL;
     }
-    lbl_805F15B8.numInstances--;
+    frameModule.numInstances--;
     return instance;
 }
 
 /* Sets the root of a frame and its descendants */
-static void fn_80486990(RwFrame *frame, RwFrame *root) {
+static void rwSetHierarchyRoot(RwFrame *frame, RwFrame *root) {
     frame->root = root;
     frame = frame->child;
     while (frame != NULL) {
-        fn_80486990(frame, root);
+        rwSetHierarchyRoot(frame, root);
         frame = frame->next;
     }
 }
 
 /* Clones a frame and its descendants into the hierarchy under root (or a new hierarchy when root
- * is NULL). Each original frame's root is left pointing at its clone, which fn_80486CA4 undoes. */
-static RwFrame *fn_80486AA4(RwFrame *oldFrame, RwFrame *root) {
+ * is NULL). Each original frame's root is left pointing at its clone, which _rwFramePurgeClone
+ * undoes. */
+static RwFrame *rwFrameCloneRecurse(RwFrame *oldFrame, RwFrame *root) {
     RwFrame *newFrame;
     RwFrame *child;
 
@@ -82,10 +83,10 @@ static RwFrame *fn_80486AA4(RwFrame *oldFrame, RwFrame *root) {
 
     child = oldFrame->child;
     while (child != NULL) {
-        RwFrame *newChild = fn_80486AA4(child, root);
+        RwFrame *newChild = rwFrameCloneRecurse(child, root);
 
         if (newChild == NULL) {
-            fn_80487208(newFrame);
+            RwFrameDestroyHierarchy(newFrame);
             return NULL;
         }
         newChild->next = newFrame->child;
@@ -94,43 +95,43 @@ static RwFrame *fn_80486AA4(RwFrame *oldFrame, RwFrame *root) {
         child = child->next;
     }
 
-    fn_8048209C(&lbl_8056DFE8, newFrame);
-    fn_804821B0(&lbl_8056DFE8, newFrame, oldFrame);
+    _rwPluginRegistryInitObject(&frameTKList, newFrame);
+    _rwPluginRegistryCopyObject(&frameTKList, newFrame, oldFrame);
     return newFrame;
 }
 
 /* Clones a hierarchy; the clone needs synchronizing */
-RwFrame *fn_80486C5C(RwFrame *root) {
+RwFrame *_rwFrameCloneAndLinkClones(RwFrame *root) {
     RwFrame *clone;
 
-    clone = fn_80486AA4(root, NULL);
+    clone = rwFrameCloneRecurse(root, NULL);
     if (clone != NULL) {
         clone->object.privateFlags &=
             ~(rwFRAMEPRIVATEHIERARCHYSYNCLTM | rwFRAMEPRIVATEHIERARCHYSYNCOBJ);
-        fn_8048722C(clone);
+        RwFrameUpdateObjects(clone);
     }
     return clone;
 }
 
 /* Points the frames of a cloned hierarchy at their real root again */
-RwFrame *fn_80486CA4(RwFrame *root) {
+RwFrame *_rwFramePurgeClone(RwFrame *root) {
     RwFrame *parent = (RwFrame *)root->object.parent;
 
     if (parent != NULL) {
-        fn_80486990(root, parent->root);
+        rwSetHierarchyRoot(root, parent->root);
     } else {
-        fn_80486990(root, root);
+        rwSetHierarchyRoot(root, root);
     }
     return root;
 }
 
-RwBool fn_80486CF0(RwFrame *frame) {
+RwBool RwFrameDirty(RwFrame *frame) {
     return frame->root->object.privateFlags &
            (rwFRAMEPRIVATEHIERARCHYSYNCLTM | rwFRAMEPRIVATEHIERARCHYSYNCOBJ);
 }
 
 /* Creates a frame: an identity modelling matrix and LTM, the root of its own hierarchy */
-RwFrame *fn_80486D00(void) {
+RwFrame *RwFrameCreate(void) {
     RwFrame *frame;
 
     frame = (RwFrame *)RwFreeListAlloc(RWFRAMEGLOBAL(frameFreeList),
@@ -151,18 +152,18 @@ RwFrame *fn_80486D00(void) {
     frame->next = NULL;
     frame->root = frame;
 
-    fn_8048209C(&lbl_8056DFE8, frame);
+    _rwPluginRegistryInitObject(&frameTKList, frame);
     return frame;
 }
 
 /* Destroys a frame: it leaves its parent and the dirty list, and its children's parent pointers
  * are cleared. The children's cached root pointers, and their descendants', are left unchanged. */
-RwBool fn_80486E2C(RwFrame *frame) {
+RwBool RwFrameDestroy(RwFrame *frame) {
     RwFrame *child;
 
-    fn_80482144(&lbl_8056DFE8, frame);
+    _rwPluginRegistryDeInitObject(&frameTKList, frame);
     if (frame->object.parent != NULL) {
-        fn_80487448(frame);
+        RwFrameRemoveChild(frame);
     }
     if (frame->object.privateFlags &
         (rwFRAMEPRIVATEHIERARCHYSYNCLTM | rwFRAMEPRIVATEHIERARCHYSYNCOBJ)) {
@@ -176,8 +177,8 @@ RwBool fn_80486E2C(RwFrame *frame) {
 }
 
 /* Deinitializes a frame of a hierarchy being destroyed */
-static void fn_80486ED8(RwFrame *frame) {
-    fn_80482144(&lbl_8056DFE8, frame);
+static void FrameDestroyRecurseDeInitLeaf(RwFrame *frame) {
+    _rwPluginRegistryDeInitObject(&frameTKList, frame);
     if (frame->object.privateFlags &
         (rwFRAMEPRIVATEHIERARCHYSYNCLTM | rwFRAMEPRIVATEHIERARCHYSYNCOBJ)) {
         rwLinkListRemoveLLLink(&frame->inDirtyListLink);
@@ -185,38 +186,38 @@ static void fn_80486ED8(RwFrame *frame) {
 }
 
 /* Deinitializes and frees a frame of a hierarchy being destroyed */
-static void fn_80486F34(RwFrame *frame) {
-    fn_80486ED8(frame);
+static void rwFrameDestroyRecurseDestroyLeaf(RwFrame *frame) {
+    FrameDestroyRecurseDeInitLeaf(frame);
     RwFreeListFree(RWFRAMEGLOBAL(frameFreeList), frame);
 }
 
 /* Destroys a frame and its descendants */
-static void fn_80486FAC(RwFrame *frame) {
+static void rwFrameDestroyRecurse(RwFrame *frame) {
     if (frame != NULL) {
         RwFrame *child = frame->child;
 
         while (child != NULL) {
             RwFrame *next = child->next;
 
-            fn_80486FAC(child);
+            rwFrameDestroyRecurse(child);
             child = next;
         }
-        fn_80486F34(frame);
+        rwFrameDestroyRecurseDestroyLeaf(frame);
     }
 }
 
-RwBool fn_80487208(RwFrame *frame) {
-    fn_80486FAC(frame);
+RwBool RwFrameDestroyHierarchy(RwFrame *frame) {
+    rwFrameDestroyRecurse(frame);
     return TRUE;
 }
 
 /* Marks a frame's hierarchy for synchronizing: its root joins the dirty list, and the frame's
  * subtree is marked */
-RwFrame *fn_8048722C(RwFrame *frame) {
+RwFrame *RwFrameUpdateObjects(RwFrame *frame) {
     RwUInt8 oldFlags = frame->root->object.privateFlags;
 
     if (!(oldFlags & (rwFRAMEPRIVATEHIERARCHYSYNCLTM | rwFRAMEPRIVATEHIERARCHYSYNCOBJ))) {
-        rwLinkListAddLLLink(&lbl_805F15B4->dirtyFrameList, &frame->root->inDirtyListLink);
+        rwLinkListAddLLLink(&RwEngineInstance->dirtyFrameList, &frame->root->inDirtyListLink);
     }
     frame->root->object.privateFlags =
         oldFlags | rwFRAMEPRIVATEHIERARCHYSYNCLTM | rwFRAMEPRIVATEHIERARCHYSYNCOBJ;
@@ -227,37 +228,37 @@ RwFrame *fn_8048722C(RwFrame *frame) {
 /* The frame's LTM, after synchronizing its hierarchy's LTMs if they are dirty */
 RwMatrix *RwFrameGetLTM(RwFrame *frame) {
     if (frame->root->object.privateFlags & rwFRAMEPRIVATEHIERARCHYSYNCLTM) {
-        fn_8048B5D8(frame->root);
+        _rwFrameSyncHierarchyLTM(frame->root);
     }
     return &frame->ltm;
 }
 
-RwFrame *fn_804872D8(RwFrame *frame) {
+RwFrame *RwFrameGetRoot(RwFrame *frame) {
     return frame->root;
 }
 
 /* Adds a child without marking it dirty; the child leaves its old parent first */
-RwFrame *fn_804872E0(RwFrame *parent, RwFrame *child) {
+RwFrame *RwFrameAddChildNoUpdate(RwFrame *parent, RwFrame *child) {
     if (child->object.parent != NULL) {
-        fn_80487448(child);
+        RwFrameRemoveChild(child);
     }
     child->next = parent->child;
     parent->child = child;
     child->object.parent = parent;
-    fn_80486990(child, parent->root);
+    rwSetHierarchyRoot(child, parent->root);
     return parent;
 }
 
 /* Adds a child; the child leaves its old parent and the dirty list, and is marked dirty in its new
  * hierarchy */
-RwFrame *fn_80487348(RwFrame *parent, RwFrame *child) {
+RwFrame *RwFrameAddChild(RwFrame *parent, RwFrame *child) {
     if (child->object.parent != NULL) {
-        fn_80487448(child);
+        RwFrameRemoveChild(child);
     }
     child->next = parent->child;
     parent->child = child;
     child->object.parent = parent;
-    fn_80486990(child, parent->root);
+    rwSetHierarchyRoot(child, parent->root);
 
     if (child->object.privateFlags &
         (rwFRAMEPRIVATEHIERARCHYSYNCLTM | rwFRAMEPRIVATEHIERARCHYSYNCOBJ)) {
@@ -265,12 +266,12 @@ RwFrame *fn_80487348(RwFrame *parent, RwFrame *child) {
         child->object.privateFlags &=
             ~(rwFRAMEPRIVATEHIERARCHYSYNCLTM | rwFRAMEPRIVATEHIERARCHYSYNCOBJ);
     }
-    fn_8048722C(child);
+    RwFrameUpdateObjects(child);
     return parent;
 }
 
 /* Removes a frame from its parent's children; it becomes the dirty root of its own hierarchy */
-RwFrame *fn_80487448(RwFrame *oldChild) {
+RwFrame *RwFrameRemoveChild(RwFrame *oldChild) {
     RwFrame *parent = (RwFrame *)oldChild->object.parent;
     RwFrame *current = parent->child;
 
@@ -285,12 +286,12 @@ RwFrame *fn_80487448(RwFrame *oldChild) {
 
     oldChild->object.parent = NULL;
     oldChild->next = NULL;
-    fn_80486990(oldChild, oldChild);
-    fn_8048722C(oldChild);
+    rwSetHierarchyRoot(oldChild, oldChild);
+    RwFrameUpdateObjects(oldChild);
     return oldChild;
 }
 
-RwFrame *fn_8048752C(RwFrame *frame, RwFrameCallBack callBack, void *data) {
+RwFrame *RwFrameForAllChildren(RwFrame *frame, RwFrameCallBack callBack, void *data) {
     RwFrame *child = frame->child;
 
     while (child != NULL) {
@@ -304,37 +305,39 @@ RwFrame *fn_8048752C(RwFrame *frame, RwFrameCallBack callBack, void *data) {
     return frame;
 }
 
-RwFrame *fn_804875B0(RwFrame *frame, const RwV3d *translation, RwInt32 combine) {
-    fn_8047F59C(&frame->modelling, translation, combine);
-    fn_8048722C(frame);
+RwFrame *RwFrameTranslate(RwFrame *frame, const RwV3d *translation, RwInt32 combine) {
+    RwMatrixTranslate(&frame->modelling, translation, combine);
+    RwFrameUpdateObjects(frame);
     return frame;
 }
 
-RwFrame *fn_8048764C(RwFrame *frame, const RwV3d *scale, RwInt32 combine) {
-    fn_8047F398(&frame->modelling, scale, combine);
-    fn_8048722C(frame);
+RwFrame *RwFrameScale(RwFrame *frame, const RwV3d *scale, RwInt32 combine) {
+    RwMatrixScale(&frame->modelling, scale, combine);
+    RwFrameUpdateObjects(frame);
     return frame;
 }
 
-RwFrame *fn_804876E8(RwFrame *frame, const RwMatrix *transform, RwInt32 combine) {
-    fn_8047F72C(&frame->modelling, transform, combine);
-    fn_8048722C(frame);
+RwFrame *RwFrameTransform(RwFrame *frame, const RwMatrix *transform, RwInt32 combine) {
+    RwMatrixTransform(&frame->modelling, transform, combine);
+    RwFrameUpdateObjects(frame);
     return frame;
 }
 
-RwFrame *fn_80487784(RwFrame *frame, const RwV3d *axis, RwReal angle, RwInt32 combine) {
-    fn_8047EFC8(&frame->modelling, axis, angle, combine);
-    fn_8048722C(frame);
+RwFrame *RwFrameRotate(RwFrame *frame, const RwV3d *axis, RwReal angle, RwInt32 combine) {
+    RwMatrixRotate(&frame->modelling, axis, angle, combine);
+    RwFrameUpdateObjects(frame);
     return frame;
 }
 
-RwFrame *fn_80487820(RwFrame *frame) {
+RwFrame *RwFrameSetIdentity(RwFrame *frame) {
     RwMatrixSetIdentity(&frame->modelling);
-    fn_8048722C(frame);
+    RwFrameUpdateObjects(frame);
     return frame;
 }
 
-RwInt32 fn_804878D4(RwInt32 size, RwUInt32 pluginID, RwPluginObjectConstructor constructCB,
-                    RwPluginObjectDestructor destructCB, RwPluginObjectCopy copyCB) {
-    return fn_80481DC8(&lbl_8056DFE8, size, pluginID, constructCB, destructCB, copyCB);
+RwInt32 RwFrameRegisterPlugin(RwInt32 size, RwUInt32 pluginID,
+                              RwPluginObjectConstructor constructCB,
+                              RwPluginObjectDestructor destructCB, RwPluginObjectCopy copyCB) {
+    return _rwPluginRegistryAddPlugin(&frameTKList, size, pluginID, constructCB, destructCB,
+                                      copyCB);
 }

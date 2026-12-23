@@ -86,9 +86,9 @@ void EffectManagerUSA::DrawGlare() {
     EffectSystemUSA *system = dynamic_cast<EffectSystemUSA *>(fn_8042A5D0());
     if (system != 0) {
         RwCamera *camera = system->GetCamera();
-        if (fn_804854DC(camera) != 0) {
+        if (RwCameraBeginUpdate(camera) != 0) {
             Render(5);
-            fn_804854B4(camera);
+            RwCameraEndUpdate(camera);
         }
     }
 }

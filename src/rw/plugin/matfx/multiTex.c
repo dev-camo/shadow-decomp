@@ -46,7 +46,7 @@ static inline void MultiTextureDestroy(RpMultiTexture *multiTexture) {
 
     for (i = 0; i < multiTexture->numTextures; i++) {
         if (multiTexture->textures[i] != NULL) {
-            fn_8048CD8C(multiTexture->textures[i]);
+            RwTextureDestroy(multiTexture->textures[i]);
             multiTexture->textures[i] = NULL;
         }
     }
@@ -118,7 +118,7 @@ static RwInt32 fn_804A8924(const void *object, RwInt32 offset, RwInt32 size) {
             streamSize += fn_804A0DB8(multiTexture->textures[i]);
         }
         if (multiTexture->effect != NULL) {
-            streamSize += fn_80482F64(multiTexture->effect->name) + rwCHUNKHEADERSIZE;
+            streamSize += _rwStringStreamGetSize(multiTexture->effect->name) + rwCHUNKHEADERSIZE;
         }
     }
     return streamSize;
@@ -132,8 +132,8 @@ static RwStream *fn_804A89C4(RwStream *stream, RwInt32 length, const void *objec
     RwUInt32 i;
 
     if (multiTexture != NULL) {
-        version = fn_80485D6C();
-        if (fn_8047D458(stream, &version, sizeof(version)) == NULL) {
+        version = RwEngineGetVersion();
+        if (RwStreamWriteInt32(stream, &version, sizeof(version)) == NULL) {
             return NULL;
         }
 
@@ -141,12 +141,12 @@ static RwStream *fn_804A89C4(RwStream *stream, RwInt32 length, const void *objec
         header.numTextures = multiTexture->numTextures;
         header.hasEffect = multiTexture->effect != NULL;
         header.pad = 0;
-        if (fn_80480ED0(stream, &header, sizeof(header)) == NULL) {
+        if (RwStreamWrite(stream, &header, sizeof(header)) == NULL) {
             return NULL;
         }
 
         if (multiTexture->numTextures != 0) {
-            if (fn_80480ED0(stream, multiTexture->coords, multiTexture->numTextures) == NULL) {
+            if (RwStreamWrite(stream, multiTexture->coords, multiTexture->numTextures) == NULL) {
                 return NULL;
             }
             for (i = 0; i < multiTexture->numTextures; i++) {
@@ -155,7 +155,7 @@ static RwStream *fn_804A89C4(RwStream *stream, RwInt32 length, const void *objec
         }
 
         if (multiTexture->effect != NULL) {
-            if (fn_80482FA4(multiTexture->effect->name, stream) == NULL) {
+            if (_rwStringStreamWrite(multiTexture->effect->name, stream) == NULL) {
                 return NULL;
             }
         }
@@ -173,10 +173,10 @@ static RwStream *fn_804A8B08(RwStream *stream, RwInt32 length, void *object, RwI
     RpMTEffect *effect;
     RwUInt32 i;
 
-    if (fn_8047D868(stream, &version, sizeof(version)) == NULL) {
+    if (RwStreamReadInt32(stream, &version, sizeof(version)) == NULL) {
         return NULL;
     }
-    if (fn_80480D4C(stream, &header, sizeof(header)) == 0) {
+    if (RwStreamRead(stream, &header, sizeof(header)) == 0) {
         return NULL;
     }
 
@@ -187,7 +187,7 @@ static RwStream *fn_804A8B08(RwStream *stream, RwInt32 length, void *object, RwI
     }
 
     if (header.numTextures != 0) {
-        if (fn_80480D4C(stream, multiTexture->coords, multiTexture->numTextures) == 0) {
+        if (RwStreamRead(stream, multiTexture->coords, multiTexture->numTextures) == 0) {
             MultiTextureDestroy(multiTexture);
             return NULL;
         }
@@ -200,7 +200,7 @@ static RwStream *fn_804A8B08(RwStream *stream, RwInt32 length, void *object, RwI
     }
 
     if (header.hasEffect & 1) {
-        if (fn_80483060(effectName, stream) == NULL) {
+        if (_rwStringStreamFindAndRead(effectName, stream) == NULL) {
             MultiTextureDestroy(multiTexture);
             return NULL;
         }
@@ -230,8 +230,8 @@ RwBool fn_804A8E90(void) {
         return FALSE;
     }
     memset(lbl_805E32D8, 0, sizeof(lbl_805E32D8));
-    offset =
-        fn_80485D78(sizeof(rpMultiTextureGlobals), rpID_MULTITEXPLUGIN, fn_804A869C, fn_804A86DC);
+    offset = RwEngineRegisterPlugin(sizeof(rpMultiTextureGlobals), rpID_MULTITEXPLUGIN, fn_804A869C,
+                                    fn_804A86DC);
     lbl_805EDF68.globalsOffset = offset;
     if (offset < 0) {
         return FALSE;
@@ -279,7 +279,7 @@ RpMTEffect *fn_804A9028(const RpMultiTexture *multiTexture) {
 /* Sets a texture, which the texture set holds a reference to */
 RpMultiTexture *fn_804A9030(RpMultiTexture *multiTexture, RwUInt32 index, RwTexture *texture) {
     if (multiTexture->textures[index] != NULL) {
-        fn_8048CD8C(multiTexture->textures[index]);
+        RwTextureDestroy(multiTexture->textures[index]);
     }
     multiTexture->textures[index] = texture;
     if (texture != NULL) {

@@ -66,10 +66,11 @@ UnkEffectManagerRW3Data48::UnkEffectManagerRW3Data48(EffectManagerRW3 *manager,
         m_ownedRaster = 0;
     } else {
         m_raster = m_ownedRaster =
-            fn_80489E74(0, 0, 0, rwRASTERTYPECAMERATEXTURE | rwRASTERFORMAT8888);
-        fn_80489DC4(m_raster,
-                    fn_80489E74(rect.w, rect.h, 0, rwRASTERTYPECAMERATEXTURE | rwRASTERFORMAT8888),
-                    &rect);
+            RwRasterCreate(0, 0, 0, rwRASTERTYPECAMERATEXTURE | rwRASTERFORMAT8888);
+        RwRasterSubRaster(
+            m_raster,
+            RwRasterCreate(rect.w, rect.h, 0, rwRASTERTYPECAMERATEXTURE | rwRASTERFORMAT8888),
+            &rect);
     }
     float nearZ = RwIm2DGetNearScreenZ();
     for (int i = 0; i < 4; ++i) {
@@ -96,9 +97,9 @@ UnkEffectManagerRW3Data48::~UnkEffectManagerRW3Data48() {
     ReleaseGrid();
     if (m_ownedRaster != 0) {
         if (m_ownedRaster->parent != m_ownedRaster) {
-            fn_80489BDC(m_ownedRaster->parent);
+            RwRasterDestroy(m_ownedRaster->parent);
         }
-        fn_80489BDC(m_ownedRaster);
+        RwRasterDestroy(m_ownedRaster);
         m_ownedRaster = 0;
     }
     m_raster = 0;
@@ -315,13 +316,13 @@ void UnkEffectManagerRW3Data48::fn_8043597C() {
     RwRaster *cameraRaster = camera->frameBuffer;
     RwInt16 xOffset;
     RwInt16 yOffset;
-    fn_80489B2C(cameraRaster, &xOffset, &yOffset);
+    RwRasterGetOffset(cameraRaster, &xOffset, &yOffset);
     RwRect rect;
     rect.x = xOffset;
     rect.y = yOffset;
     rect.w = cameraRaster->width;
     rect.h = cameraRaster->height;
-    fn_80489DC4(m_raster, m_raster->parent, &rect);
+    RwRasterSubRaster(m_raster, m_raster->parent, &rect);
     RwRaster *parent = cameraRaster->parent;
     RwUInt32 parentWidth = parent->width;
     RwUInt32 parentHeight = parent->height;
@@ -387,7 +388,7 @@ void UnkEffectManagerRW3Data48::fn_8043597C() {
     RwRenderStateGet(rwRENDERSTATEFOGENABLE, &fog);
     RwRenderStateGet(rwRENDERSTATECULLMODE, &cullMode);
     fn_804951B8(m_raster->parent, FALSE);
-    if (fn_804854DC(camera)) {
+    if (RwCameraBeginUpdate(camera)) {
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, m_raster->parent);
         RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDSRCALPHA);
         RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDINVSRCALPHA);
@@ -398,9 +399,9 @@ void UnkEffectManagerRW3Data48::fn_8043597C() {
         RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void *)rwFILTERNEAREST);
         RwRenderStateSet(rwRENDERSTATECULLMODE, (void *)rwCULLMODECULLNONE);
         RwIm2DRenderPrimitive(rwPRIMTYPETRISTRIP, m_dynamicVertices, m_vertexCount);
-        fn_804854B4(camera);
+        RwCameraEndUpdate(camera);
     }
-    if (fn_804854DC(camera)) {
+    if (RwCameraBeginUpdate(camera)) {
         RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)srcBlend);
         RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)dstBlend);
         RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)vertexAlpha);
@@ -409,7 +410,7 @@ void UnkEffectManagerRW3Data48::fn_8043597C() {
         RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void *)fog);
         RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void *)filter);
         RwRenderStateSet(rwRENDERSTATECULLMODE, (void *)cullMode);
-        fn_804854B4(camera);
+        RwCameraEndUpdate(camera);
     }
 }
 
@@ -602,7 +603,7 @@ void EffectShimmerRW3::Render() {
     position.x = m_previousTranslation.x;
     position.y = m_previousTranslation.y;
     position.z = m_previousTranslation.z;
-    fn_80482458(&position, &position, &camera->viewMatrix);
+    RwV3dTransformPoint(&position, &position, &camera->viewMatrix);
     float farPlane = camera->farPlane;
     float nearPlane = camera->nearPlane;
     if (position.z < nearPlane) {
@@ -613,13 +614,13 @@ void EffectShimmerRW3::Render() {
     }
     RwInt16 xOffset;
     RwInt16 yOffset;
-    fn_80489B2C(cameraRaster, &xOffset, &yOffset);
+    RwRasterGetOffset(cameraRaster, &xOffset, &yOffset);
     RwRect rect;
     rect.x = xOffset;
     rect.y = yOffset;
     rect.w = cameraRaster->width;
     rect.h = cameraRaster->height;
-    fn_80489DC4(raster, raster->parent, &rect);
+    RwRasterSubRaster(raster, raster->parent, &rect);
     float width = static_cast<float>(rect.w);
     float height = static_cast<float>(rect.h);
     RwUInt32 parentWidth = parent->width;
@@ -631,7 +632,7 @@ void EffectShimmerRW3::Render() {
     v[0] = (yOffset + 0.5f) / parentHeight;
     v[1] = (yOffset + rect.h + 0.5f) / parentHeight;
     float scale = 1.0f / position.z;
-    float farZ = lbl_805F15B4->dOpenDevice.zBufferFar;
+    float farZ = RwEngineInstance->dOpenDevice.zBufferFar;
     float nearZ = RwIm2DGetNearScreenZ();
     float depth = (farZ - nearZ) / (farPlane - nearPlane) * (position.z - nearPlane) *
                       (farPlane / position.z) +
@@ -820,7 +821,7 @@ void EffectShimmerRW3::Render() {
     }
     }
     fn_804951B8(raster->parent, FALSE);
-    if (fn_804854DC(camera) != 0) {
+    if (RwCameraBeginUpdate(camera) != 0) {
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, raster->parent);
         RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDSRCALPHA);
         RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDINVSRCALPHA);
@@ -830,7 +831,7 @@ void EffectShimmerRW3::Render() {
         RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void *)FALSE);
         RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void *)rwFILTERNEAREST);
         RwIm2DRenderPrimitive(rwPRIMTYPETRISTRIP, m_vertices, m_vertexCount);
-        fn_804854B4(camera);
+        RwCameraEndUpdate(camera);
     }
 }
 

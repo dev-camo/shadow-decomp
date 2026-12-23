@@ -49,9 +49,9 @@ extern "C" void fn_80039920(const Line &segment, const UnkDebugColor_802E0E84 &c
     RwIm3DVertexSetRGBA(&s_lineVertices[1], rgba.red, rgba.green, rgba.blue, rgba.alpha);
 
     RwUInt32 flags = rgba.alpha == 0xFF ? rwIM3D_ALLOPAQUE : 0;
-    if (fn_8049A82C(s_lineVertices, 2, NULL, flags) != NULL) {
-        fn_8049AAF8(rwPRIMTYPELINELIST);
-        fn_8049A90C();
+    if (RwIm3DTransform(s_lineVertices, 2, NULL, flags) != NULL) {
+        RwIm3DRenderPrimitive(rwPRIMTYPELINELIST);
+        RwIm3DEnd();
     }
 
     RwRenderStateSet(rwRENDERSTATECULLMODE, reinterpret_cast<void *>(std::uintptr_t(cullMode)));

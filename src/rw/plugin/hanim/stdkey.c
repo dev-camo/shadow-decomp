@@ -135,10 +135,10 @@ RtAnimAnimation *fn_80446620(RwStream *stream, RtAnimAnimation *animation) {
     for (i = 0; i < animation->numFrames; i++, frame++) {
         RwUInt32 prevOffset;
 
-        if (fn_8047D784(stream, &frame->time, 8 * sizeof(RwReal)) == NULL) {
+        if (RwStreamReadReal(stream, &frame->time, 8 * sizeof(RwReal)) == NULL) {
             return NULL;
         }
-        if (fn_8047D868(stream, (RwInt32 *)&prevOffset, sizeof(prevOffset)) == NULL) {
+        if (RwStreamReadInt32(stream, (RwInt32 *)&prevOffset, sizeof(prevOffset)) == NULL) {
             return NULL;
         }
         frame->prevFrame = &frames[prevOffset / sizeof(RpHAnimKeyFrame)];
@@ -159,11 +159,11 @@ RwBool fn_804466DC(const RtAnimAnimation *animation, RwStream *stream) {
     for (i = 0; i < numFrames; frame++, i++) {
         RwInt32 prevOffset;
 
-        if (fn_8047D350(stream, &frame->time, 8 * sizeof(RwReal)) == NULL) {
+        if (RwStreamWriteReal(stream, &frame->time, 8 * sizeof(RwReal)) == NULL) {
             return FALSE;
         }
         prevOffset = (RwUInt8 *)frame->prevFrame - (RwUInt8 *)frames;
-        if (fn_8047D458(stream, &prevOffset, sizeof(prevOffset)) == NULL) {
+        if (RwStreamWriteInt32(stream, &prevOffset, sizeof(prevOffset)) == NULL) {
             return FALSE;
         }
     }

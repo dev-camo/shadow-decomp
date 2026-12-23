@@ -75,17 +75,17 @@ void EffectLocusRW3::Render() {
         if (m_capacity <= m_pointCount) {
             int index = 0;
             for (System::EffectLocusExecUnit *unit = m_head; unit; unit = unit->m_next, ++index) {
-                if (fn_8049A82C(m_vertices + index * m_pointCount * 2, m_pointCount * 2, NULL,
-                                rwIM3D_VERTEXXYZ | rwIM3D_VERTEXRGBA)) {
-                    fn_8049AAF8(rwPRIMTYPETRISTRIP);
+                if (RwIm3DTransform(m_vertices + index * m_pointCount * 2, m_pointCount * 2, NULL,
+                                    rwIM3D_VERTEXXYZ | rwIM3D_VERTEXRGBA)) {
+                    RwIm3DRenderPrimitive(rwPRIMTYPETRISTRIP);
                 }
             }
-            fn_8049A90C();
+            RwIm3DEnd();
         } else {
             for (int index = 0; index < m_pointCount - 1; ++index) {
-                if (fn_8049A82C(m_vertices + index * m_capacity * 2, (m_unitCount + 1) * 2, NULL,
-                                rwIM3D_VERTEXXYZ | rwIM3D_VERTEXRGBA)) {
-                    fn_8049AAF8(rwPRIMTYPETRISTRIP);
+                if (RwIm3DTransform(m_vertices + index * m_capacity * 2, (m_unitCount + 1) * 2,
+                                    NULL, rwIM3D_VERTEXXYZ | rwIM3D_VERTEXRGBA)) {
+                    RwIm3DRenderPrimitive(rwPRIMTYPETRISTRIP);
                 }
             }
             // The original does not end the Im3D transform in this branch.

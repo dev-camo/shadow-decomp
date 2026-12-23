@@ -5,32 +5,29 @@
 #include <dolphin/gx.h>
 
 /* the GX primitive of each RenderWare primitive type */
-static GXPrimitive lbl_8056EC40[] = {
+static GXPrimitive _rwDlPrimConvTbl[] = {
     (GXPrimitive)0,   GX_LINES,       GX_LINESTRIP, GX_TRIANGLES,
     GX_TRIANGLESTRIP, GX_TRIANGLEFAN, GX_POINTS,
 };
 
-static rwIm3DPool *lbl_805F16A0; /* the pool of the transform being rendered */
+static rwIm3DPool *_rwDlImmPool; /* the pool of the transform being rendered */
 
 /* Keeps the transform's pool for the render node */
-static RwBool fn_8049FAFC(RxPipelineNode *self, const RxPipelineNodeParam *params) {
-    lbl_805F16A0 = params->dataParam;
+static RwBool _rwDlImmInstanceNode(RxPipelineNode *self, const RxPipelineNodeParam *params) {
+    _rwDlImmPool = params->dataParam;
     return TRUE;
 }
 
-static RwChar lbl_8056EC5C[] = "ImmInstance.csl";
+static RwChar _ImmInstance_csl[] = "ImmInstance.csl";
 
-static RxNodeDefinition lbl_8056EC6C = {
-    lbl_8056EC5C,
-    {fn_8049FAFC, NULL, NULL, NULL, NULL, NULL, NULL},
-    {0, NULL, NULL, 0, NULL},
-    0,
-    rxNODEDEFCONST,
-    0,
+static RxNodeDefinition nodeImmInstanceCSL = {
+    _ImmInstance_csl,         {_rwDlImmInstanceNode, NULL, NULL, NULL, NULL, NULL, NULL},
+    {0, NULL, NULL, 0, NULL}, 0,
+    rxNODEDEFCONST,           0,
 };
 
-RxNodeDefinition *fn_8049FB0C(void) {
-    return &lbl_8056EC6C;
+RxNodeDefinition *RxNodeDefinitionGetGameCubeImmInstance(void) {
+    return &nodeImmInstanceCSL;
 }
 
 /* Sets the vertex format (positions, colours and, with rwIM3D_VERTEXUV, texture coordinates),
@@ -76,8 +73,8 @@ static inline void Im3DSendVertexUV(RwIm3DVertex *vertex) {
 }
 
 /* Renders the pool's vertices as its primitive */
-static RwBool fn_8049FB18(RxPipelineNode *self, const RxPipelineNodeParam *params) {
-    rwIm3DPool *pool = lbl_805F16A0;
+static RwBool DlSubmitNode(RxPipelineNode *self, const RxPipelineNodeParam *params) {
+    rwIm3DPool *pool = _rwDlImmPool;
     RwIm3DVertex *vertices = pool->elements;
     RwUInt16 count;
 
@@ -85,7 +82,7 @@ static RwBool fn_8049FB18(RxPipelineNode *self, const RxPipelineNodeParam *param
         RwImVertexIndex *indices = pool->stash.indices;
 
         Im3DSetVertexFormat(pool);
-        GXBegin(lbl_8056EC40[pool->stash.primType], GX_VTXFMT0, pool->stash.numIndices);
+        GXBegin(_rwDlPrimConvTbl[pool->stash.primType], GX_VTXFMT0, pool->stash.numIndices);
         switch (pool->stash.primType) {
         case rwPRIMTYPETRISTRIP:
         case rwPRIMTYPETRIFAN:
@@ -147,12 +144,12 @@ static RwBool fn_8049FB18(RxPipelineNode *self, const RxPipelineNodeParam *param
         Im3DSetVertexFormat(pool);
         /* this branch reads the vertex count through the pool pointer each time, as the original
          * does */
-        GXBegin(lbl_8056EC40[pool->stash.primType], GX_VTXFMT0, lbl_805F16A0->numElements);
+        GXBegin(_rwDlPrimConvTbl[pool->stash.primType], GX_VTXFMT0, _rwDlImmPool->numElements);
         switch (pool->stash.primType) {
         case rwPRIMTYPETRISTRIP:
         case rwPRIMTYPETRIFAN:
         case rwPRIMTYPEPOLYLINE:
-            count = lbl_805F16A0->numElements;
+            count = _rwDlImmPool->numElements;
             if (pool->stash.flags & rwIM3D_VERTEXUV) {
                 while (count--) {
                     Im3DSendVertexUV(vertices);
@@ -166,7 +163,7 @@ static RwBool fn_8049FB18(RxPipelineNode *self, const RxPipelineNodeParam *param
             }
             break;
         case rwPRIMTYPETRILIST:
-            count = lbl_805F16A0->numElements / 3;
+            count = _rwDlImmPool->numElements / 3;
             if (pool->stash.flags & rwIM3D_VERTEXUV) {
                 while (count--) {
                     Im3DSendVertexUV(&vertices[0]);
@@ -184,7 +181,7 @@ static RwBool fn_8049FB18(RxPipelineNode *self, const RxPipelineNodeParam *param
             }
             break;
         case rwPRIMTYPELINELIST:
-            count = lbl_805F16A0->numElements >> 1;
+            count = _rwDlImmPool->numElements >> 1;
             if (pool->stash.flags & rwIM3D_VERTEXUV) {
                 while (count--) {
                     Im3DSendVertexUV(&vertices[0]);
@@ -207,17 +204,14 @@ static RwBool fn_8049FB18(RxPipelineNode *self, const RxPipelineNodeParam *param
     return TRUE;
 }
 
-static RwChar lbl_8056ECAC[] = "SubmitNoLight.csl";
+static RwChar _SubmitNoLight_csl[] = "SubmitNoLight.csl";
 
-static RxNodeDefinition lbl_8056ECC0 = {
-    lbl_8056ECAC,
-    {fn_8049FB18, NULL, NULL, NULL, NULL, NULL, NULL},
-    {0, NULL, NULL, 0, NULL},
-    0,
-    rxNODEDEFCONST,
-    0,
+static RxNodeDefinition nodeDlSubmitNoLightCSL = {
+    _SubmitNoLight_csl,       {DlSubmitNode, NULL, NULL, NULL, NULL, NULL, NULL},
+    {0, NULL, NULL, 0, NULL}, 0,
+    rxNODEDEFCONST,           0,
 };
 
-RxNodeDefinition *fn_804A0760(void) {
-    return &lbl_8056ECC0;
+RxNodeDefinition *RxNodeDefinitionGetGameCubeSubmitNoLight(void) {
+    return &nodeDlSubmitNoLightCSL;
 }

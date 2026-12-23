@@ -62,7 +62,8 @@ EffectParticleUSA::EffectParticleUSA(::Effect::System::UnkEffectElementData2 *de
             RwTexDictionary *dictionary =
                 static_cast<RwTexDictionary *>(infoUSA->field_0x8->UnkSlot5(fileName));
             if (dictionary != 0) {
-                RwTexture *texture = fn_8048CFFC(dictionary, definition->field_0x58->name);
+                RwTexture *texture =
+                    RwTexDictionaryFindNamedTexture(dictionary, definition->field_0x58->name);
                 if (texture != 0) {
                     fn_8045B270(m_atomic->geometry->matList.materials[0], texture);
                 }
@@ -140,7 +141,8 @@ EffectParticle3DUSA::EffectParticle3DUSA(::Effect::System::UnkEffectElementData5
             RwTexDictionary *dictionary =
                 static_cast<RwTexDictionary *>(infoUSA->field_0x8->UnkSlot5(fileName));
             if (dictionary != 0) {
-                m_texture = fn_8048CFFC(dictionary, definition->field_0x58->name);
+                m_texture =
+                    RwTexDictionaryFindNamedTexture(dictionary, definition->field_0x58->name);
             }
         }
     }

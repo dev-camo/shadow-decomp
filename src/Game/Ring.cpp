@@ -465,18 +465,18 @@ void Ring::OnDraw(RednerDrawArgs &args) {
             sphere.center.y = m_rings[i].m_position.y;
             sphere.center.z = m_rings[i].m_position.z;
 
-            if (fn_804856C8(lbl_805F15B4->curCamera, &sphere)) {
+            if (RwCameraFrustumTestSphere(RwEngineInstance->curCamera, &sphere)) {
                 if (m_rings[i].m_flags.Test(2)) {
                     RwFrame *frame = static_cast<RwFrame *>(m_rings[i].m_ghostClump->object.parent);
 
                     fn_800E9CEC(frame, rwCOMBINEREPLACE, m_rings[i].m_rotation.y);
-                    fn_804875B0(frame, &sphere.center, rwCOMBINEPOSTCONCAT);
+                    RwFrameTranslate(frame, &sphere.center, rwCOMBINEPOSTCONCAT);
                     fn_80456BC4(m_rings[i].m_ghostClump);
                 } else {
                     RwFrame *frame = static_cast<RwFrame *>(m_rings[i].m_clump->object.parent);
 
                     fn_800E9CEC(frame, rwCOMBINEREPLACE, m_rings[i].m_rotation.y);
-                    fn_804875B0(frame, &sphere.center, rwCOMBINEPOSTCONCAT);
+                    RwFrameTranslate(frame, &sphere.center, rwCOMBINEPOSTCONCAT);
                     fn_80456BC4(m_rings[i].m_clump);
                 }
             }

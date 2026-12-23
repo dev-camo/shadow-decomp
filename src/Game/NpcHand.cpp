@@ -169,7 +169,7 @@ void UnkNpcHandImpl_80071508::UpdateTransform() {
         mat.RotateZ(s_angles[i]);
         mat = baseMatrix * mat;
         frame->modelling = fn_800591F0(mat);
-        fn_8048722C(frame);
+        RwFrameUpdateObjects(frame);
     }
 }
 

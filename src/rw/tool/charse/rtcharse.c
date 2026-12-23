@@ -205,19 +205,19 @@ RtCharset *fn_80478C14(RtCharset *charSet, const RwRGBA *foreGround, const RwRGB
         RwInt32 rasSize;
 
         fn_80478AE8(&desc, &rasSize);
-        image = fn_80487D08(rasSize, rasSize, 8);
+        image = RwImageCreate(rasSize, rasSize, 8);
         if (image != NULL) {
-            if (fn_80487E18(image) != NULL) {
+            if (RwImageAllocatePixels(image) != NULL) {
                 RwRGBA *palette = image->palette;
                 RwImage *new_image;
 
                 palette[0] = *backGround;
                 palette[1] = *foreGround;
                 new_image = CharsetImageSet(image);
-                fn_80489A1C(charSet, new_image);
+                RwRasterSetFromImage(charSet, new_image);
                 result = charSet;
             }
-            fn_80487DB0(image);
+            RwImageDestroy(image);
         }
     } else {
         RWERRORPLUGIN(rwID_CHARSET, (E_RW_NULLP));
@@ -229,7 +229,7 @@ RtCharset *fn_80478C14(RtCharset *charSet, const RwRGBA *foreGround, const RwRGB
  * own copy. */
 RwBool RtCharsetDestroy(RtCharset *charSet) {
     if (charSet != NULL) {
-        fn_80489BDC(charSet);
+        RwRasterDestroy(charSet);
         return TRUE;
     }
     RWERRORPLUGIN(rwID_CHARSET, (E_RW_NULLP));
@@ -245,7 +245,7 @@ RtCharset *fn_80478DE0(const RwRGBA *foreGround, const RwRGBA *backGround) {
         RtCharset *charSet;
 
         fn_80478AE8(&desc, &rasSize);
-        charSet = fn_80489E74(rasSize, rasSize, 0, rwRASTERTYPETEXTURE);
+        charSet = RwRasterCreate(rasSize, rasSize, 0, rwRASTERTYPETEXTURE);
         if (charSet != NULL) {
             if (fn_80478C14(charSet, foreGround, backGround) != NULL) {
                 result = charSet;

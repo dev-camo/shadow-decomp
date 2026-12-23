@@ -42,7 +42,7 @@ void CameraRender::Update(float dt) {
     if (world != 0) {
         fn_80462130(world, UnkSingleton_8000DCC0::Instance()->field_0x0);
     }
-    fn_804854DC(UnkSingleton_8000DCC0::Instance()->field_0x0);
+    RwCameraBeginUpdate(UnkSingleton_8000DCC0::Instance()->field_0x0);
     fn_801D01B4();
 
     if (world != 0) {
@@ -61,7 +61,7 @@ CameraRenderClose::CameraRenderClose(Task *parent) : Task(parent) {
  * camera's update before the world is checked, then removes the camera from the render manager's
  * world only when there is one. */
 void CameraRenderClose::Update(float dt) {
-    fn_804854B4(UnkSingleton_8000DCC0::Instance()->field_0x0);
+    RwCameraEndUpdate(UnkSingleton_8000DCC0::Instance()->field_0x0);
 
     RpWorld *world = UnkRenderManagerSingleton_800289B0::Instance()->m_world;
     if (world != 0) {
@@ -89,8 +89,8 @@ void RenderStart::Update(float dt) {
     }
     /* The colour record's byte names come from TFogSet's stores; the clear reads the same four
      * bytes as an RwRGBA. */
-    fn_804857BC(UnkSingleton_8000DCC0::Instance()->field_0x0, (RwRGBA *)&lbl_8057D6A0.field_0x0,
-                rwCAMERACLEARIMAGE | rwCAMERACLEARZ);
+    RwCameraClear(UnkSingleton_8000DCC0::Instance()->field_0x0, (RwRGBA *)&lbl_8057D6A0.field_0x0,
+                  rwCAMERACLEARIMAGE | rwCAMERACLEARZ);
     fn_801CFFDC(0);
 }
 

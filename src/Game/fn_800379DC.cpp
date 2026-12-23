@@ -77,10 +77,10 @@ static inline void SetField0x8(RpAtomic *atomic, RwInt32 value) {
 static RwStream *fn_80037F4C(RwStream *stream, RwInt32 length, void *object, RwInt32 offset,
                              RwInt32 size) {
     UnkAtomicStreamData_80037E0C data;
-    if (fn_80480D4C(stream, &data, sizeof(data)) != sizeof(data)) {
+    if (RwStreamRead(stream, &data, sizeof(data)) != sizeof(data)) {
         return NULL;
     }
-    fn_8047D254(&data, sizeof(data));
+    RwMemNative32(&data, sizeof(data));
     RpAtomic *atomic = static_cast<RpAtomic *>(object);
     fn_80037DCC(atomic, &data.color);
     SetField0x4(atomic, data.field_0x4);
@@ -112,8 +112,8 @@ static RwStream *fn_80037E98(RwStream *stream, RwInt32 length, const void *objec
     data.reserved[0] = 0;
     data.reserved[1] = 0;
 #endif
-    fn_8047D158(&data, sizeof(data));
-    if (fn_80480ED0(stream, &data, sizeof(data)) != NULL) {
+    RwMemLittleEndian32(&data, sizeof(data));
+    if (RwStreamWrite(stream, &data, sizeof(data)) != NULL) {
         return stream;
     }
     return NULL;

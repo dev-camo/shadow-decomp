@@ -75,8 +75,9 @@ static RwInt32 fn_80454294(const void *object, RwInt32 offset, RwInt32 size);
 
 /* engine plugin constructor */
 static void *fn_80453980(void *instance, RwInt32 offset, RwInt32 size) {
-    lbl_805F1498 = fn_8047FC04(sizeof(RpUVAnimCustomData), lbl_805EDD90, 4, lbl_805EDD94,
-                               lbl_805F1498, rwMEMHINTDUR_GLOBAL | rpID_UVANIMPLUGIN);
+    lbl_805F1498 = RwFreeListCreateAndPreallocateSpace(sizeof(RpUVAnimCustomData), lbl_805EDD90, 4,
+                                                       lbl_805EDD94, lbl_805F1498,
+                                                       rwMEMHINTDUR_GLOBAL | rpID_UVANIMPLUGIN);
     if (lbl_805F1498 == NULL) {
         instance = NULL;
     }
@@ -92,7 +93,7 @@ static void *fn_80453A14(void *instance, RwInt32 offset, RwInt32 size) {
     lbl_805EDD88.numInstances--;
     fn_8047909C(&lbl_8056D748);
     if (lbl_805F1498 != NULL) {
-        fn_8047FCDC(lbl_805F1498);
+        RwFreeListDestroy(lbl_805F1498);
         lbl_805F1498 = NULL;
     }
     return instance;
@@ -101,7 +102,7 @@ static void *fn_80453A14(void *instance, RwInt32 offset, RwInt32 size) {
 RwBool fn_80453A78(void) {
     RwInt32 streamOffset;
 
-    if (fn_80485D78(0, rpID_UVANIMPLUGIN, fn_80453980, fn_80453A14) < 0) {
+    if (RwEngineRegisterPlugin(0, rpID_UVANIMPLUGIN, fn_80453980, fn_80453A14) < 0) {
         return FALSE;
     }
     lbl_805F149C = fn_8045B2CC(sizeof(RpUVAnimMaterialExtension), rpID_UVANIMPLUGIN, fn_80453B24,
@@ -124,7 +125,7 @@ static void *fn_80453B64(void *object, RwInt32 offset, RwInt32 size) {
 
     for (i = 0; i < rpUVANIMNUMCHANNELS; i++) {
         if (extension->uv[i] != NULL) {
-            fn_8047F958(extension->uv[i]);
+            RwMatrixDestroy(extension->uv[i]);
         }
         extension->uv[i] = NULL;
     }
@@ -215,12 +216,12 @@ RpUVAnimMaterialExtension *fn_80453D08(RpUVAnimMaterialExtension *extension) {
         }
 
         if (used && extension->uv[channel] == NULL) {
-            extension->uv[channel] = fn_8047F994();
+            extension->uv[channel] = RwMatrixCreate();
             if (extension->uv[channel] == NULL) {
                 return NULL;
             }
         } else if (!used && extension->uv[channel] != NULL) {
-            fn_8047F958(extension->uv[channel]);
+            RwMatrixDestroy(extension->uv[channel]);
             extension->uv[channel] = NULL;
         }
     }
@@ -243,16 +244,17 @@ static RwStream *fn_80453E24(RwStream *stream, RwInt32 length, const void *objec
             chunkSize += rpUVANIMNAMELENGTH;
         }
     }
-    if (fn_8047CEF0(stream, rwID_STRUCT, chunkSize, RW_STREAM_VERSION, RW_STREAM_BUILD) == NULL) {
+    if (_rwStreamWriteVersionedChunkHeader(stream, rwID_STRUCT, chunkSize, RW_STREAM_VERSION,
+                                           RW_STREAM_BUILD) == NULL) {
         return NULL;
     }
-    if (fn_8047D458(stream, &slots, sizeof(RwInt32)) == NULL) {
+    if (RwStreamWriteInt32(stream, &slots, sizeof(RwInt32)) == NULL) {
         return NULL;
     }
     for (i = 0; i < rpUVANIMMAXSLOTS; i++) {
         if (extension->interp[i] != NULL) {
             name = fn_804548E4(extension->interp[i]->pCurrentAnim);
-            fn_80480ED0(stream, name, rpUVANIMNAMELENGTH);
+            RwStreamWrite(stream, name, rpUVANIMNAMELENGTH);
         }
     }
     return stream;
@@ -292,8 +294,8 @@ static RwStream *fn_80453FB0(RwStream *stream, RwInt32 length, void *object, RwI
     RwInt32 slots;
     RwUInt32 i;
 
-    if (!fn_8047CF50(stream, rwID_STRUCT, NULL, NULL) ||
-        fn_8047D868(stream, &slots, sizeof(RwInt32)) == NULL) {
+    if (!RwStreamFindChunk(stream, rwID_STRUCT, NULL, NULL) ||
+        RwStreamReadInt32(stream, &slots, sizeof(RwInt32)) == NULL) {
         return NULL;
     }
 
@@ -302,7 +304,7 @@ static RwStream *fn_80453FB0(RwStream *stream, RwInt32 length, void *object, RwI
             continue;
         }
 
-        if (fn_80480D4C(stream, name, rpUVANIMNAMELENGTH) == 0) {
+        if (RwStreamRead(stream, name, rpUVANIMNAMELENGTH) == 0) {
             result = NULL;
         } else {
             dict = fn_804790C4(&lbl_8056D748);
@@ -365,11 +367,11 @@ RpUVAnimCustomData *fn_80454374(RwStream *stream) {
     if (customData == NULL) {
         return NULL;
     }
-    if (fn_80480D4C(stream, customData->name, rpUVANIMNAMELENGTH) == 0) {
+    if (RwStreamRead(stream, customData->name, rpUVANIMNAMELENGTH) == 0) {
         return NULL;
     }
-    if (fn_8047D868(stream, (RwInt32 *)customData->nodeToUVChannelMap,
-                    sizeof(customData->nodeToUVChannelMap)) == NULL) {
+    if (RwStreamReadInt32(stream, (RwInt32 *)customData->nodeToUVChannelMap,
+                          sizeof(customData->nodeToUVChannelMap)) == NULL) {
         return NULL;
     }
     customData->refCount = 1;
@@ -378,11 +380,11 @@ RpUVAnimCustomData *fn_80454374(RwStream *stream) {
 
 /* Writes an animation's custom data */
 RpUVAnimCustomData *fn_8045441C(RpUVAnimCustomData *customData, RwStream *stream) {
-    if (fn_80480ED0(stream, customData->name, rpUVANIMNAMELENGTH) == NULL) {
+    if (RwStreamWrite(stream, customData->name, rpUVANIMNAMELENGTH) == NULL) {
         return NULL;
     }
-    if (fn_8047D458(stream, (RwInt32 *)customData->nodeToUVChannelMap,
-                    sizeof(customData->nodeToUVChannelMap)) != NULL) {
+    if (RwStreamWriteInt32(stream, (RwInt32 *)customData->nodeToUVChannelMap,
+                           sizeof(customData->nodeToUVChannelMap)) != NULL) {
         return customData;
     }
     return NULL;
@@ -497,7 +499,7 @@ RpMaterial *fn_8045462C(RpMaterial *material) {
             } else {
                 apply(&transform, frame);
             }
-            fn_8047F72C(uv, &transform, rwCOMBINEPRECONCAT);
+            RwMatrixTransform(uv, &transform, rwCOMBINEPRECONCAT);
             frame += frameSize;
         }
     }

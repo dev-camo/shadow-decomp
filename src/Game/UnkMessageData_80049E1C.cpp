@@ -123,7 +123,7 @@ extern "C" bool fn_8004A86C(TMessageDisp *self, const char *name) {
         return false;
     }
 
-    fn_8048CBE0(self->m_txd, fn_8004AC3C, NULL);
+    RwTexDictionaryForAllTextures(self->m_txd, fn_8004AC3C, NULL);
     fn_80473E8C(self->m_txd);
 
     if (self->field_0x61) {
@@ -132,14 +132,14 @@ extern "C" bool fn_8004A86C(TMessageDisp *self, const char *name) {
         u32 size;
         mem.start = static_cast<RwUInt8 *>(UnkFileManager_800371D8::Instance()->Load(path, &size));
         mem.length = size;
-        RwStream *stream = fn_80481368(rwSTREAMMEMORY, rwSTREAMREAD, &mem);
+        RwStream *stream = RwStreamOpen(rwSTREAMMEMORY, rwSTREAMREAD, &mem);
         if (stream == NULL) {
             return false;
         }
-        while (fn_8047CF50(stream, 0x199, NULL, NULL) != 0) {
+        while (RwStreamFindChunk(stream, 0x199, NULL, NULL) != 0) {
             fn_8004A584(self, stream);
         }
-        fn_8048124C(stream, NULL);
+        RwStreamClose(stream, NULL);
         fn_80049B34(mem.start);
     } else {
         int idx = 0;

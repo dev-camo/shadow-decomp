@@ -118,17 +118,17 @@ RwInt32 fn_8045B8EC(const RpMaterialList *matList, const RpMaterial *material) {
 }
 
 #ifndef SHADOW_MATCHING
-//! @bug fn_8047D868 treats a short nonzero read as success and swaps the entire buffer,
+//! @bug RwStreamReadInt32 treats a short nonzero read as success and swaps the entire buffer,
 //! including unread bytes. Portable builds require complete little-endian words.
 static RwBool ReadMaterialWords(RwStream *stream, RwInt32 *words, RwUInt32 bytes) {
     const RwUInt32 one = 1;
 
-    if (fn_80480D4C(stream, words, bytes) != bytes) {
+    if (RwStreamRead(stream, words, bytes) != bytes) {
         RWERRORCORE((E_RW_READ));
         return FALSE;
     }
     if (*(const unsigned char *)&one == 0) {
-        fn_8047D254(words, bytes);
+        RwMemNative32(words, bytes);
     }
     return TRUE;
 }
@@ -144,12 +144,12 @@ RpMaterialList *fn_8045B924(RwStream *stream, RpMaterialList *matList) {
     RwBool status;
     RpMaterial *material;
 
-    if (!fn_8047CF50(stream, rwID_STRUCT, &size, &version)) {
+    if (!RwStreamFindChunk(stream, rwID_STRUCT, &size, &version)) {
         return NULL;
     }
     if (version >= rwLIBRARYBASEVERSION && version <= RW_STREAM_VERSION) {
 #ifdef SHADOW_MATCHING
-        status = fn_8047D868(stream, &len, sizeof(RwInt32)) != NULL;
+        status = RwStreamReadInt32(stream, &len, sizeof(RwInt32)) != NULL;
 #else
         status = ReadMaterialWords(stream, &len, sizeof(len));
 #endif
@@ -173,7 +173,7 @@ RpMaterialList *fn_8045B924(RwStream *stream, RpMaterialList *matList) {
 
         matindex = RwMalloc(len * sizeof(RwInt32), rwMEMHINTDUR_FUNCTION | rwID_MATERIALMODULE);
 #ifdef SHADOW_MATCHING
-        status = fn_8047D868(stream, matindex, len * sizeof(RwInt32)) != NULL;
+        status = RwStreamReadInt32(stream, matindex, len * sizeof(RwInt32)) != NULL;
 #else
         //! @bug The original passes a failed allocation to the stream reader.
         if (matindex == NULL) {
@@ -191,7 +191,7 @@ RpMaterialList *fn_8045B924(RwStream *stream, RpMaterialList *matList) {
         for (i = 0; i < len; i++) {
             if (matindex[i] < 0) {
                 /* a new material */
-                if (!fn_8047CF50(stream, rwID_MATERIAL, NULL, &version)) {
+                if (!RwStreamFindChunk(stream, rwID_MATERIAL, NULL, &version)) {
                     RwFree(matindex);
                     fn_8045B6F0(matList);
                     return NULL;

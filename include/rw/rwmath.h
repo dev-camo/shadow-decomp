@@ -96,7 +96,7 @@ CHECK_SIZEOF(RwRealShape, 0x4);
         } else if (hx_ < 0) {                                                                      \
             /* x < -0.5 */                                                                         \
             z_ = (1.0f + x_) * 0.5f;                                                               \
-            s_ = fn_80482340(z_);                                                                  \
+            s_ = _rwSqrt(z_);                                                                      \
             p_ = z_ *                                                                              \
                  (0.16666667f +                                                                    \
                   z_ * (-0.32556581f +                                                             \
@@ -114,7 +114,7 @@ CHECK_SIZEOF(RwRealShape, 0x4);
             RwInt32 idf_;                                                                          \
                                                                                                    \
             z_ = (1.0f - x_) * 0.5f;                                                               \
-            s_ = fn_80482340(z_);                                                                  \
+            s_ = _rwSqrt(z_);                                                                      \
             df_ = s_;                                                                              \
             GET_FLOAT_WORD(idf_, df_);                                                             \
             SET_FLOAT_WORD(df_, idf_ & 0xFFFFF000);                                                \

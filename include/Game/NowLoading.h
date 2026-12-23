@@ -15,7 +15,7 @@ struct RwRaster;
 class CNowLoadingThread : public Task {
   public:
     /* A stage of 0 or more also has UnkObject_80208D4C load that stage's title. The camera that
-     * fn_80485A58 creates and its new frame are used without a null check, and every other
+     * RwCameraCreate creates and its new frame are used without a null check, and every other
      * member function relies on m_camera being set. */
     CNowLoadingThread(RwRaster *raster, int stage);
     virtual ~CNowLoadingThread();

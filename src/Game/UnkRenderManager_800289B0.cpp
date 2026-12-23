@@ -88,8 +88,8 @@ inline void UnkLight_80047D10::Destroy() {
             fn_80462618(world, m_light);
         }
         if (frame != NULL) {
-            fn_8048D7C0(m_light, NULL);
-            fn_80486E2C(frame);
+            _rwObjectHasFrameSetFrame(m_light, NULL);
+            RwFrameDestroy(frame);
         }
         fn_8045ACD4(m_light);
     }
@@ -112,11 +112,11 @@ inline bool UnkLight_80047D10::SetPosition(RwV3d *position) {
     pos->z = position->z;
     RwFrame *frame = RpLightGetFrame(m_light);
     if (m_type == UNK_LIGHT_POINT) {
-        fn_804875B0(frame, pos, rwCOMBINEREPLACE);
+        RwFrameTranslate(frame, pos, rwCOMBINEREPLACE);
     } else {
-        fn_80487784(frame, &s_xAxis, m_angleX, rwCOMBINEREPLACE);
-        fn_80487784(frame, &s_yAxis, m_angleY, rwCOMBINEPOSTCONCAT);
-        fn_804875B0(frame, pos, rwCOMBINEPOSTCONCAT);
+        RwFrameRotate(frame, &s_xAxis, m_angleX, rwCOMBINEREPLACE);
+        RwFrameRotate(frame, &s_yAxis, m_angleY, rwCOMBINEPOSTCONCAT);
+        RwFrameTranslate(frame, pos, rwCOMBINEPOSTCONCAT);
     }
     return true;
 }
@@ -131,10 +131,10 @@ inline bool UnkLight_80047D10::SetAngles(f32 angleX, f32 angleY) {
     m_angleX = angleX;
     m_angleY = angleY;
     RwFrame *frame = RpLightGetFrame(m_light);
-    fn_80487784(frame, &s_xAxis, angleX, rwCOMBINEREPLACE);
-    fn_80487784(frame, &s_yAxis, angleY, rwCOMBINEPOSTCONCAT);
+    RwFrameRotate(frame, &s_xAxis, angleX, rwCOMBINEREPLACE);
+    RwFrameRotate(frame, &s_yAxis, angleY, rwCOMBINEPOSTCONCAT);
     if (m_type != UNK_LIGHT_DIRECTIONAL) {
-        fn_804875B0(frame, &m_position, rwCOMBINEPOSTCONCAT);
+        RwFrameTranslate(frame, &m_position, rwCOMBINEPOSTCONCAT);
     }
     return true;
 }
@@ -421,14 +421,14 @@ RpLight *UnkLight_80047D10::Create(s8 type) {
     m_light = fn_8045AD34(s_rwLightTypes[type]);
     if (m_light != NULL) {
         if (type != UNK_LIGHT_AMBIENT) {
-            RwFrame *frame = fn_80486D00();
+            RwFrame *frame = RwFrameCreate();
             if (frame == NULL) {
                 //! @bug Destroy leaves m_light pointing to the destroyed light, and the caller keeps
                 //! the object: the members that test m_light, except SetConeAngle, use it again.
                 Destroy();
                 return NULL;
             }
-            fn_8048D7C0(m_light, frame);
+            _rwObjectHasFrameSetFrame(m_light, frame);
         }
         m_type = type;
         return m_light;
@@ -443,14 +443,14 @@ RpLight *UnkLight_80047D10::Create(UnkLightParams_80047848 *params) {
     m_light = fn_8045AD34(s_rwLightTypes[params->type]);
     if (m_light != NULL) {
         if (params->type != UNK_LIGHT_AMBIENT) {
-            RwFrame *frame = fn_80486D00();
+            RwFrame *frame = RwFrameCreate();
             if (frame == NULL) {
                 //! @bug Destroy leaves m_light pointing to the destroyed light, and the caller keeps
                 //! the object: the members that test m_light, except SetConeAngle, use it again.
                 Destroy();
                 return NULL;
             }
-            fn_8048D7C0(m_light, frame);
+            _rwObjectHasFrameSetFrame(m_light, frame);
         }
         m_type = params->type;
         SetColor(&params->color);

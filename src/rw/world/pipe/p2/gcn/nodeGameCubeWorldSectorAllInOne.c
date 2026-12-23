@@ -8,19 +8,19 @@ RxPipeline *fn_80463D28(RwUInt32 pluginID, RwUInt32 pluginData,
                         RpGameCubeSectorCallBack reinstanceCallBack,
                         RpGameCubeSectorCallBack lightingCallBack,
                         RpGameCubeSectorCallBack renderCallBack) {
-    RxPipeline *pipeline = fn_8049B76C();
+    RxPipeline *pipeline = RxPipelineCreate();
     RxPipeline *lockedPipeline;
     RxNodeDefinition *nodeDef;
     RxPipelineNode *node;
 
     pipeline->pluginId = pluginID;
     pipeline->pluginData = pluginData;
-    lockedPipeline = fn_8049CCB8(pipeline);
+    lockedPipeline = RxPipelineLock(pipeline);
     nodeDef = fn_804641C0();
-    lockedPipeline = fn_8049D0D0(lockedPipeline, NULL, nodeDef, NULL);
-    fn_8049C1E0(lockedPipeline);
+    lockedPipeline = RxLockedPipeAddFragment(lockedPipeline, NULL, nodeDef, NULL);
+    RxLockedPipeUnlock(lockedPipeline);
 
-    node = fn_8049CFCC(pipeline, nodeDef->name, NULL, NULL);
+    node = RxPipelineFindNodeByName(pipeline, nodeDef->name, NULL, NULL);
     fn_80462BF0(node, (RxGameCubeAllInOneCallBack)instanceCallBack);
     fn_80462BFC(node, (RxGameCubeAllInOneCallBack)reinstanceCallBack);
     fn_80462C08(node, (RxGameCubeAllInOneCallBack)lightingCallBack);
@@ -40,12 +40,12 @@ RpWorldSector *fn_80463DF4(RpWorldSector *sector, RpGameCubeRenderMesh *renderMe
     renderMesh->hasAmbient = FALSE;
     renderMesh->numLights = 0;
 
-    if (((RpWorld *)lbl_805F15B4->curWorld)->flags & rpWORLDLIGHT) {
+    if (((RpWorld *)RwEngineInstance->curWorld)->flags & rpWORLDLIGHT) {
         RwLLLink *link;
         RwLLLink *end;
 
         fn_804641CC(rpLIGHTLIGHTWORLD, renderMesh);
-        lbl_805F15B4->lightFrame++;
+        RwEngineInstance->lightFrame++;
 
         end = &sector->lightsInWorldSector.link;
         link = sector->lightsInWorldSector.link.next;
@@ -77,7 +77,7 @@ RpWorldSector *fn_80463DF4(RpWorldSector *sector, RpGameCubeRenderMesh *renderMe
  * the generic object the all-in-one callbacks receive. */
 RpWorldSector *fn_80463F10(RpWorldSector *sector, RpGameCubeRenderMesh *renderMesh) {
     void *object = sector;
-    RpWorld *world = lbl_805F15B4->curWorld;
+    RpWorld *world = RwEngineInstance->curWorld;
 
     if (world->flags & rpWORLDNATIVEINSTANCE) {
         if (lbl_805EDDD8 == 1) {
@@ -103,7 +103,7 @@ static RwBool fn_80463FA4(RxPipelineNode *self, const RxPipelineNodeParam *param
     RpGameCubeRenderMesh renderMesh;
 
     renderMesh.nodeData = nodeData;
-    world = lbl_805F15B4->curWorld;
+    world = RwEngineInstance->curWorld;
     if (!(world->flags & rpWORLDNATIVE)) {
         RpMeshHeader *meshHeader;
 
@@ -123,7 +123,7 @@ static RwBool fn_80463FA4(RxPipelineNode *self, const RxPipelineNodeParam *param
         if (renderMesh.repEntry != NULL &&
             ((RpGameCubeInstanceData *)(renderMesh.repEntry + 1))->serialNum !=
                 meshHeader->serialNum) {
-            fn_8048071C(renderMesh.repEntry);
+            RwResourcesFreeResEntry(renderMesh.repEntry);
             renderMesh.repEntry = NULL;
         }
 

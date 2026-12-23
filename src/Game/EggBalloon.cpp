@@ -257,7 +257,7 @@ void SetEggBalloon::UpdateModelMatrix() {
     for (int i = 0; i < 6; i++) {
         fn_800E9CEC(m_aimFrames[i], 0, m_angles[i].y);
         fn_800E9C64(m_aimFrames[i], 2, m_angles[i].x);
-        fn_804876E8(m_aimFrames[i], &m_aimMatrices[i], 2);
+        RwFrameTransform(m_aimFrames[i], &m_aimMatrices[i], 2);
     }
 
     if (field_0x24.get() != 0) {
@@ -683,7 +683,7 @@ float SetEggBalloon::FireShots() {
             RwV3d origin = ltm->pos;
             RwV3d forward = s_shotDirection;
 
-            fn_80482504(&forward, &forward, ltm);
+            RwV3dTransformVector(&forward, &forward, ltm);
 
             Vector3 position(origin.x, origin.y, origin.z);
             Vector3 direction(forward.x, forward.y, forward.z);

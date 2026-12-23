@@ -301,20 +301,20 @@ void BkLarva::fn_8018B12C(float dt) {
     lower.x = 0.0f;
     lower.y = -2.0f;
     lower.z = 0.0f;
-    fn_8047F59C(modelling, &lower, rwCOMBINEPOSTCONCAT);
-    fn_8047EFC8(modelling, &s_zAxis, RadiansToDegrees(m_charInfo->m_rotation.z),
-                rwCOMBINEPOSTCONCAT);
-    fn_8047EFC8(modelling, &s_xAxis, RadiansToDegrees(m_charInfo->m_rotation.x),
-                rwCOMBINEPOSTCONCAT);
-    fn_8047EFC8(modelling, &s_yAxis, RadiansToDegrees(m_charInfo->m_rotation.y),
-                rwCOMBINEPOSTCONCAT);
-    fn_8047F59C(modelling, &position, rwCOMBINEPOSTCONCAT);
-    fn_8048722C(field_0x44.fn_801A3750());
+    RwMatrixTranslate(modelling, &lower, rwCOMBINEPOSTCONCAT);
+    RwMatrixRotate(modelling, &s_zAxis, RadiansToDegrees(m_charInfo->m_rotation.z),
+                   rwCOMBINEPOSTCONCAT);
+    RwMatrixRotate(modelling, &s_xAxis, RadiansToDegrees(m_charInfo->m_rotation.x),
+                   rwCOMBINEPOSTCONCAT);
+    RwMatrixRotate(modelling, &s_yAxis, RadiansToDegrees(m_charInfo->m_rotation.y),
+                   rwCOMBINEPOSTCONCAT);
+    RwMatrixTranslate(modelling, &position, rwCOMBINEPOSTCONCAT);
+    RwFrameUpdateObjects(field_0x44.fn_801A3750());
     RwV3d top;
     top.x = 0.0f;
     top.y = 5.0f;
     top.z = 0.0f;
-    fn_80482458(&top, &top, modelling);
+    RwV3dTransformPoint(&top, &top, modelling);
     Vector3 targetPosition(top.x, top.y, top.z);
     fn_800CCE38(m_target.get(), targetPosition);
 }

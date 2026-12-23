@@ -337,7 +337,7 @@ void TObjEffCrash3DChildObj::fn_8015E734() {
         translation.y = m_position.y;
         translation.z = m_position.z;
         RwFrame *frame = static_cast<RwFrame *>(m_clump->object.parent);
-        fn_804875B0(frame, &translation, rwCOMBINEREPLACE);
+        RwFrameTranslate(frame, &translation, rwCOMBINEREPLACE);
         switch (m_rotationOrder) {
         case 0:
             fn_800E9C64(frame, rwCOMBINEPRECONCAT, m_rotation.x);
@@ -434,7 +434,8 @@ TObjEffCrash3DR::TObjEffCrash3DR(UnkEffectParams_8015F0B8 *params) : Task(params
     RpHAnimHierarchy *hierarchy = 0;
     hierarchy = fn_8044757C(static_cast<RwFrame *>(clump->object.parent));
     if (hierarchy == 0) {
-        fn_8048752C(static_cast<RwFrame *>(clump->object.parent), fn_8015D9BC, &hierarchy);
+        RwFrameForAllChildren(static_cast<RwFrame *>(clump->object.parent), fn_8015D9BC,
+                              &hierarchy);
     }
     m_hierarchy = hierarchy;
     if (m_hierarchy != 0) {
@@ -594,7 +595,7 @@ void TObjEffCrash3DRChildObj::fn_8015DC68() {
         vector.x = m_position.x;
         vector.y = m_position.y;
         vector.z = m_position.z;
-        fn_804875B0(m_frame, &vector, rwCOMBINEREPLACE);
+        RwFrameTranslate(m_frame, &vector, rwCOMBINEREPLACE);
         switch (m_rotationOrder) {
         case 0:
             fn_800E9C64(m_frame, rwCOMBINEPRECONCAT, m_rotation.x);
@@ -615,7 +616,7 @@ void TObjEffCrash3DRChildObj::fn_8015DC68() {
         vector.x = m_scale.x;
         vector.y = m_scale.y;
         vector.z = m_scale.z;
-        fn_8048764C(m_frame, &vector, rwCOMBINEPRECONCAT);
+        RwFrameScale(m_frame, &vector, rwCOMBINEPRECONCAT);
     }
 }
 
@@ -687,7 +688,7 @@ void TObjEffCrash3DRChildObj::Update(float) {
 static RwFrame *fn_8015D9BC(RwFrame *frame, void *data) {
     RpHAnimHierarchy *hierarchy = fn_8044757C(frame);
     if (hierarchy == 0) {
-        fn_8048752C(frame, fn_8015D9BC, data);
+        RwFrameForAllChildren(frame, fn_8015D9BC, data);
         return frame;
     }
     *static_cast<RpHAnimHierarchy **>(data) = hierarchy;

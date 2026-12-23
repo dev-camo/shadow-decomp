@@ -36,13 +36,13 @@ void DebugDispLine::Render(const Line &segment, const UnkDebugColor_802E0E84 &co
     Vector3 midpoint = (segment.start + segment.end) * 0.5f;
 
     RwV3d position = ToRwV3d(midpoint);
-    fn_804875B0(frame, &position, rwCOMBINEREPLACE);
+    RwFrameTranslate(frame, &position, rwCOMBINEREPLACE);
     float pitch;
     float yaw;
     fn_8003B9E8(direction, &pitch, &yaw);
     fn_800E9CEC(frame, rwCOMBINEPRECONCAT, yaw);
     fn_800E9C64(frame, rwCOMBINEPRECONCAT, pitch);
-    fn_8048764C(frame, &scale, rwCOMBINEPRECONCAT);
+    RwFrameScale(frame, &scale, rwCOMBINEPRECONCAT);
 
     RwRGBA rgba = ToRwRGBA(color);
     fn_80037B84(clump, &rgba);

@@ -73,13 +73,13 @@ RpDMorphAnimation *fn_80442C24(RwStream *stream) {
     RpDMorphAnimation *animation;
     RwUInt32 i;
 
-    if (!fn_8047CF50(stream, rwID_STRUCT, &length, &version)) {
+    if (!RwStreamFindChunk(stream, rwID_STRUCT, &length, &version)) {
         return NULL;
     }
-    if (fn_8047D868(stream, (RwInt32 *)&formatVersion, sizeof(formatVersion)) == NULL ||
-        fn_8047D868(stream, &field_0x4, sizeof(field_0x4)) == NULL ||
-        fn_8047D868(stream, (RwInt32 *)&numDMorphTargets, sizeof(numDMorphTargets)) == NULL ||
-        fn_8047D868(stream, &field_0xC, sizeof(field_0xC)) == NULL) {
+    if (RwStreamReadInt32(stream, (RwInt32 *)&formatVersion, sizeof(formatVersion)) == NULL ||
+        RwStreamReadInt32(stream, &field_0x4, sizeof(field_0x4)) == NULL ||
+        RwStreamReadInt32(stream, (RwInt32 *)&numDMorphTargets, sizeof(numDMorphTargets)) == NULL ||
+        RwStreamReadInt32(stream, &field_0xC, sizeof(field_0xC)) == NULL) {
         return NULL;
     }
     if (formatVersion > 0x100) {
@@ -96,7 +96,7 @@ RpDMorphAnimation *fn_80442C24(RwStream *stream) {
         RpDMorphFrame *frame;
         RwUInt32 j;
 
-        if (fn_8047D868(stream, (RwInt32 *)&numFrames, sizeof(numFrames)) == NULL) {
+        if (RwStreamReadInt32(stream, (RwInt32 *)&numFrames, sizeof(numFrames)) == NULL) {
             return NULL;
         }
         if (numFrames == 0) {
@@ -107,8 +107,8 @@ RpDMorphAnimation *fn_80442C24(RwStream *stream) {
         }
         frame = animation->frameLists[i].frames;
         for (j = 0; j < numFrames; frame++, j++) {
-            if (fn_8047D784(stream, &frame->startValue, 4 * sizeof(RwReal)) == NULL ||
-                fn_8047D868(stream, (RwInt32 *)&frame->nextFrame, sizeof(frame->nextFrame)) ==
+            if (RwStreamReadReal(stream, &frame->startValue, 4 * sizeof(RwReal)) == NULL ||
+                RwStreamReadInt32(stream, (RwInt32 *)&frame->nextFrame, sizeof(frame->nextFrame)) ==
                     NULL) {
                 return NULL;
             }

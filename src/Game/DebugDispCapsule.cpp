@@ -54,7 +54,7 @@ void DebugDispCapsule::Render(const Vector3 &center, float halfLength, float rad
     RpClump *const clump = lbl_805F06E8;
     RwFrame *frame = static_cast<RwFrame *>(clump->object.parent);
     frame->modelling = fn_800591F0(matrix);
-    fn_8048722C(frame);
+    RwFrameUpdateObjects(frame);
 
     RwRGBA rgba = ToRwRGBA(color);
     fn_80037B84(clump, &rgba);
@@ -66,12 +66,12 @@ void DebugDispCapsule::Render(const Vector3 &center, float halfLength, float rad
     RwV3d negativeCapOffset = {0.0f, 0.0f, -halfLength};
     RwV3d positiveCapOffset = {0.0f, 0.0f, halfLength};
 
-    fn_804875B0(part, &negativeCapOffset, rwCOMBINEREPLACE);
-    fn_8048764C(part, &capScale, rwCOMBINEPRECONCAT);
+    RwFrameTranslate(part, &negativeCapOffset, rwCOMBINEREPLACE);
+    RwFrameScale(part, &capScale, rwCOMBINEPRECONCAT);
     part = part->next;
-    fn_804875B0(part, &positiveCapOffset, rwCOMBINEREPLACE);
-    fn_8048764C(part, &capScale, rwCOMBINEPRECONCAT);
-    fn_8048764C(part->next, &bodyScale, rwCOMBINEREPLACE);
+    RwFrameTranslate(part, &positiveCapOffset, rwCOMBINEREPLACE);
+    RwFrameScale(part, &capScale, rwCOMBINEPRECONCAT);
+    RwFrameScale(part->next, &bodyScale, rwCOMBINEREPLACE);
 
     fn_80456BC4(clump);
 }

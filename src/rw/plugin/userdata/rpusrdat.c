@@ -125,7 +125,7 @@ static RwStream *fn_80451F70(RpUserDataArray *userData, RwStream *stream) {
     RwInt32 length;
     RwChar **charData;
 
-    if (fn_8047D868(stream, &length, sizeof(RwInt32)) == NULL) {
+    if (RwStreamReadInt32(stream, &length, sizeof(RwInt32)) == NULL) {
         return NULL;
     }
 #ifndef SHADOW_MATCHING
@@ -137,14 +137,14 @@ static RwStream *fn_80451F70(RpUserDataArray *userData, RwStream *stream) {
         if (userData->name == NULL) {
             return NULL;
         }
-        if (fn_80480D4C(stream, userData->name, length) == 0) {
+        if (RwStreamRead(stream, userData->name, length) == 0) {
             return NULL;
         }
     }
-    if (fn_8047D868(stream, &userData->format, sizeof(RwInt32)) == NULL) {
+    if (RwStreamReadInt32(stream, &userData->format, sizeof(RwInt32)) == NULL) {
         return NULL;
     }
-    if (fn_8047D868(stream, &userData->numElements, sizeof(RwInt32)) == NULL) {
+    if (RwStreamReadInt32(stream, &userData->numElements, sizeof(RwInt32)) == NULL) {
         return NULL;
     }
 
@@ -154,7 +154,8 @@ static RwStream *fn_80451F70(RpUserDataArray *userData, RwStream *stream) {
         if (userData->data == NULL) {
             return NULL;
         }
-        if (fn_8047D868(stream, userData->data, userData->numElements * sizeof(RwInt32)) == NULL) {
+        if (RwStreamReadInt32(stream, userData->data, userData->numElements * sizeof(RwInt32)) ==
+            NULL) {
             return NULL;
         }
         break;
@@ -163,7 +164,8 @@ static RwStream *fn_80451F70(RpUserDataArray *userData, RwStream *stream) {
         if (userData->data == NULL) {
             return NULL;
         }
-        if (fn_8047D784(stream, userData->data, userData->numElements * sizeof(RwReal)) == NULL) {
+        if (RwStreamReadReal(stream, userData->data, userData->numElements * sizeof(RwReal)) ==
+            NULL) {
             return NULL;
         }
         break;
@@ -174,7 +176,7 @@ static RwStream *fn_80451F70(RpUserDataArray *userData, RwStream *stream) {
         }
         charData = userData->data;
         for (i = 0; i < userData->numElements; i++) {
-            if (fn_8047D868(stream, &length, sizeof(RwInt32)) == NULL) {
+            if (RwStreamReadInt32(stream, &length, sizeof(RwInt32)) == NULL) {
                 return NULL;
             }
             if (length > 0) {
@@ -182,7 +184,7 @@ static RwStream *fn_80451F70(RpUserDataArray *userData, RwStream *stream) {
                 if (charData[i] == NULL) {
                     return NULL;
                 }
-                if (fn_80480D4C(stream, charData[i], length) == 0) {
+                if (RwStreamRead(stream, charData[i], length) == 0) {
                     return NULL;
                 }
             } else {
@@ -203,27 +205,29 @@ static RwStream *fn_80452228(RpUserDataArray *userData, RwStream *stream) {
     RwChar **charData;
 
     length = userData->name != NULL ? rwstrlen(userData->name) + 1 : 0;
-    if (fn_8047D458(stream, &length, sizeof(RwInt32)) == NULL) {
+    if (RwStreamWriteInt32(stream, &length, sizeof(RwInt32)) == NULL) {
         return NULL;
     }
-    if (length > 0 && fn_80480ED0(stream, userData->name, length) == NULL) {
+    if (length > 0 && RwStreamWrite(stream, userData->name, length) == NULL) {
         return NULL;
     }
-    if (fn_8047D458(stream, &userData->format, sizeof(RwInt32)) == NULL) {
+    if (RwStreamWriteInt32(stream, &userData->format, sizeof(RwInt32)) == NULL) {
         return NULL;
     }
-    if (fn_8047D458(stream, &userData->numElements, sizeof(RwInt32)) == NULL) {
+    if (RwStreamWriteInt32(stream, &userData->numElements, sizeof(RwInt32)) == NULL) {
         return NULL;
     }
 
     switch (userData->format) {
     case rpINTUSERDATA:
-        if (fn_8047D458(stream, userData->data, userData->numElements * sizeof(RwInt32)) == NULL) {
+        if (RwStreamWriteInt32(stream, userData->data, userData->numElements * sizeof(RwInt32)) ==
+            NULL) {
             return NULL;
         }
         break;
     case rpREALUSERDATA:
-        if (fn_8047D350(stream, userData->data, userData->numElements * sizeof(RwReal)) == NULL) {
+        if (RwStreamWriteReal(stream, userData->data, userData->numElements * sizeof(RwReal)) ==
+            NULL) {
             return NULL;
         }
         break;
@@ -231,10 +235,10 @@ static RwStream *fn_80452228(RpUserDataArray *userData, RwStream *stream) {
         charData = userData->data;
         for (i = 0; i < userData->numElements; i++) {
             length = charData[i] != NULL ? rwstrlen(charData[i]) + 1 : 0;
-            if (fn_8047D458(stream, &length, sizeof(RwInt32)) == NULL) {
+            if (RwStreamWriteInt32(stream, &length, sizeof(RwInt32)) == NULL) {
                 return NULL;
             }
-            if (length > 0 && fn_80480ED0(stream, charData[i], length) == NULL) {
+            if (length > 0 && RwStreamWrite(stream, charData[i], length) == NULL) {
                 return NULL;
             }
         }
@@ -324,7 +328,7 @@ static inline RwStream *UserDataListStreamRead(RpUserDataList *list, RwStream *s
     RwInt32 i;
     RwInt32 numElements;
 
-    if (list != NULL && fn_8047D868(stream, &numElements, sizeof(RwInt32)) != NULL) {
+    if (list != NULL && RwStreamReadInt32(stream, &numElements, sizeof(RwInt32)) != NULL) {
         list->numElements = numElements;
         list->userData = RwMalloc(list->numElements * sizeof(RpUserDataArray), rwMEMHINT_USERDATA);
         for (i = 0; i < list->numElements; i++) {
@@ -347,7 +351,7 @@ static inline RwStream *UserDataListStreamWrite(const RpUserDataList *list, RwSt
             }
         }
         if (numElementsToStream != 0 &&
-            fn_8047D458(stream, (RwInt32 *)&numElementsToStream, sizeof(RwInt32)) != NULL) {
+            RwStreamWriteInt32(stream, (RwInt32 *)&numElementsToStream, sizeof(RwInt32)) != NULL) {
             for (i = 0; i < list->numElements; i++) {
                 if (list->userData[i].format != rpNAUSERDATAFORMAT) {
                     stream = fn_80452228(&list->userData[i], stream);
@@ -496,7 +500,7 @@ RwInt32 fn_80452C98(RwInt32 format) {
 }
 
 RwBool fn_80452CDC(void) {
-    if (fn_80485D78(0, rpID_USERDATAPLUGIN, fn_80451F48, fn_80451F5C) < 0) {
+    if (RwEngineRegisterPlugin(0, rpID_USERDATAPLUGIN, fn_80451F48, fn_80451F5C) < 0) {
         return FALSE;
     }
 
@@ -521,22 +525,24 @@ RwBool fn_80452CDC(void) {
         return FALSE;
     }
 
-    lbl_805F1468 = fn_804878D4(sizeof(RpUserDataList), rpID_USERDATAPLUGIN, fn_80452730,
-                               fn_80452744, fn_80452860);
+    lbl_805F1468 = RwFrameRegisterPlugin(sizeof(RpUserDataList), rpID_USERDATAPLUGIN, fn_80452730,
+                                         fn_80452744, fn_80452860);
     if (lbl_805F1468 < 0) {
         return FALSE;
     }
-    lbl_805F146C = fn_804836EC(rpID_USERDATAPLUGIN, fn_80452898, fn_8045294C, fn_80452A40);
+    lbl_805F146C =
+        RwFrameRegisterPluginStream(rpID_USERDATAPLUGIN, fn_80452898, fn_8045294C, fn_80452A40);
     if (lbl_805F146C < 0) {
         return FALSE;
     }
 
-    lbl_805F1470 = fn_804859B8(sizeof(RpUserDataList), rpID_USERDATAPLUGIN, fn_80452730,
-                               fn_80452744, fn_80452860);
+    lbl_805F1470 = RwCameraRegisterPlugin(sizeof(RpUserDataList), rpID_USERDATAPLUGIN, fn_80452730,
+                                          fn_80452744, fn_80452860);
     if (lbl_805F1470 < 0) {
         return FALSE;
     }
-    lbl_805F1474 = fn_80483554(rpID_USERDATAPLUGIN, fn_80452898, fn_8045294C, fn_80452A40);
+    lbl_805F1474 =
+        RwCameraRegisterPluginStream(rpID_USERDATAPLUGIN, fn_80452898, fn_8045294C, fn_80452A40);
     if (lbl_805F1474 < 0) {
         return FALSE;
     }
@@ -561,12 +567,13 @@ RwBool fn_80452CDC(void) {
         return FALSE;
     }
 
-    lbl_805F1488 = fn_8048D280(sizeof(RpUserDataList), rpID_USERDATAPLUGIN, fn_80452730,
-                               fn_80452744, fn_80452860);
+    lbl_805F1488 = RwTextureRegisterPlugin(sizeof(RpUserDataList), rpID_USERDATAPLUGIN, fn_80452730,
+                                           fn_80452744, fn_80452860);
     if (lbl_805F1488 < 0) {
         return FALSE;
     }
-    lbl_805F148C = fn_80483AFC(rpID_USERDATAPLUGIN, fn_80452898, fn_8045294C, fn_80452A40);
+    lbl_805F148C =
+        RwTextureRegisterPluginStream(rpID_USERDATAPLUGIN, fn_80452898, fn_8045294C, fn_80452A40);
     if (lbl_805F148C < 0) {
         return FALSE;
     }

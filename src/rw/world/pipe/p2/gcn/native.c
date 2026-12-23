@@ -47,34 +47,34 @@ static void *fn_80464A94(RwStream *stream, void *owner, RwResEntry **resEntryPoi
     RpGameCubeDisplayList *dList;
     RwUInt8 *displayLists;
 
-    if (!fn_8047CF50(stream, rwID_STRUCT, &size, &version)) {
+    if (!RwStreamFindChunk(stream, rwID_STRUCT, &size, &version)) {
         return NULL;
     }
     if (version < rwLIBRARYBASEVERSION || version > RW_STREAM_VERSION) {
         RPWORLDERROR((E_RW_BADVERSION));
         return NULL;
     }
-    if (fn_8047D868(stream, &id, sizeof(id)) == NULL) {
+    if (RwStreamReadInt32(stream, &id, sizeof(id)) == NULL) {
         return NULL;
     }
     if (id != rwID_GAMECUBE) {
         return NULL;
     }
-    if (fn_8047D868(stream, (RwInt32 *)&headerSize, sizeof(headerSize)) == NULL) {
+    if (RwStreamReadInt32(stream, (RwInt32 *)&headerSize, sizeof(headerSize)) == NULL) {
         return NULL;
     }
-    if (fn_8047D868(stream, (RwInt32 *)&dlistSize, sizeof(dlistSize)) == NULL) {
+    if (RwStreamReadInt32(stream, (RwInt32 *)&dlistSize, sizeof(dlistSize)) == NULL) {
         return NULL;
     }
 
     resSize = sizeof(RwResEntry) + headerSize + dlistSize + 31;
     *resEntryPointer = RwMalloc(resSize, rwMEMHINTDUR_EVENT | rwID_WORLDPIPEMODULE);
     vbHeader = (RpGameCubeInstanceData *)(*resEntryPointer + 1);
-    if (fn_80480D4C(stream, vbHeader, headerSize) != headerSize) {
+    if (RwStreamRead(stream, vbHeader, headerSize) != headerSize) {
         return NULL;
     }
     displayLists = (RwUInt8 *)(((size_t)vbHeader + headerSize + 31) & ~31);
-    if (fn_80480D4C(stream, displayLists, dlistSize) != dlistSize) {
+    if (RwStreamRead(stream, displayLists, dlistSize) != dlistSize) {
         return NULL;
     }
 
@@ -106,20 +106,21 @@ static RwStream *fn_80464DAC(RwStream *stream, RwResEntry *resEntry, RwUInt32 nu
     RwUInt32 i;
 
     chunkSize = _rpNativeSize(resEntry) - rwCHUNKHEADERSIZE;
-    if (fn_8047CEF0(stream, rwID_STRUCT, chunkSize, RW_STREAM_VERSION, RW_STREAM_BUILD) == NULL) {
+    if (_rwStreamWriteVersionedChunkHeader(stream, rwID_STRUCT, chunkSize, RW_STREAM_VERSION,
+                                           RW_STREAM_BUILD) == NULL) {
         return NULL;
     }
-    if (fn_8047D458(stream, &id, sizeof(id)) == NULL) {
+    if (RwStreamWriteInt32(stream, &id, sizeof(id)) == NULL) {
         return NULL;
     }
     headerSize = sizeof(RpGameCubeInstanceData) +
                  (vbHeader->numVertexDescriptors - 1) * sizeof(RpGameCubeVertexDescriptor) +
                  numMeshes * sizeof(RpGameCubeDisplayList);
-    if (fn_8047D458(stream, (RwInt32 *)&headerSize, sizeof(headerSize)) == NULL) {
+    if (RwStreamWriteInt32(stream, (RwInt32 *)&headerSize, sizeof(headerSize)) == NULL) {
         return NULL;
     }
     dListSize = resEntry->size - headerSize - 31;
-    if (fn_8047D458(stream, (RwInt32 *)&dListSize, sizeof(dListSize)) == NULL) {
+    if (RwStreamWriteInt32(stream, (RwInt32 *)&dListSize, sizeof(dListSize)) == NULL) {
         return NULL;
     }
 
@@ -135,11 +136,11 @@ static RwStream *fn_80464DAC(RwStream *stream, RwResEntry *resEntry, RwUInt32 nu
     for (i = 0; i < numMeshes; i++) {
         dList[i].data = (void *)((size_t)dList[i].data - (size_t)baseAddress);
     }
-    if (fn_80480ED0(stream, vbHeader, headerSize) == NULL) {
+    if (RwStreamWrite(stream, vbHeader, headerSize) == NULL) {
         return NULL;
     }
     _rpNativeOffset2Pointer(vbHeader, dList, numMeshes);
-    if (fn_80480ED0(stream, dList->data, dListSize) == NULL) {
+    if (RwStreamWrite(stream, dList->data, dListSize) == NULL) {
         return NULL;
     }
     DCFlushRange(resEntry + 1, resEntry->size);

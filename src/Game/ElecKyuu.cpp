@@ -45,13 +45,13 @@ void ElecKyuu::OnDraw(RednerDrawArgs &args) {
     sphere.radius = 302.5f;
     sphere.center = position;
 
-    if (fn_804856C8(lbl_805F15B4->curCamera, &sphere)) {
+    if (RwCameraFrustumTestSphere(RwEngineInstance->curCamera, &sphere)) {
         RwFrame *frame = static_cast<RwFrame *>(m_clump->object.parent);
         float angleStep = 2.0f * lbl_805FAD38 / 16.0f;
 
         for (int i = 0; i < 16; i++) {
             fn_800E9CEC(frame, rwCOMBINEREPLACE, i * angleStep + m_charInfo->m_rotation.y);
-            fn_804875B0(frame, &position, rwCOMBINEPOSTCONCAT);
+            RwFrameTranslate(frame, &position, rwCOMBINEPOSTCONCAT);
             fn_80456BC4(m_clump);
         }
     }

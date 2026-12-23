@@ -332,9 +332,9 @@ static inline float Smooth(float current, float target, float rate) {
 void TVehicleCarMove::fn_801BDFA8() {
     UnkCarMoveBody_801BF70C *body = &m_bodies[0];
 
-    RwMatrix *bodyMatrix = fn_8047F994();
+    RwMatrix *bodyMatrix = RwMatrixCreate();
     RwV3d position = ToRwV3d(body->m_position);
-    fn_8047F59C(bodyMatrix, &position, rwCOMBINEREPLACE);
+    RwMatrixTranslate(bodyMatrix, &position, rwCOMBINEREPLACE);
     fn_801BE830(bodyMatrix, rwCOMBINEPRECONCAT, body->m_rotation.z);
     fn_801BE7B0(bodyMatrix, rwCOMBINEPRECONCAT, body->m_rotation.x);
     fn_801BE730(bodyMatrix, rwCOMBINEPRECONCAT, body->m_rotation.y);
@@ -342,17 +342,17 @@ void TVehicleCarMove::fn_801BDFA8() {
         fn_801BE830(bodyMatrix, rwCOMBINEPRECONCAT, body->field_0x48);
     }
 
-    RwMatrix *partMatrix = fn_8047F994();
+    RwMatrix *partMatrix = RwMatrixCreate();
     RwV3d pivot = ToRwV3d(body->field_0x8C.field_0x10);
     RwV3d lift = {0.0f, body->field_0x4C, 0.0f};
     fn_801BE7B0(partMatrix, rwCOMBINEREPLACE, -body->field_0x6C.field_0xC);
     fn_801BE830(partMatrix, rwCOMBINEPOSTCONCAT, body->field_0x48);
     fn_801BE7B0(partMatrix, rwCOMBINEPOSTCONCAT, body->field_0x44);
-    fn_8047F59C(partMatrix, &lift, rwCOMBINEPOSTCONCAT);
+    RwMatrixTranslate(partMatrix, &lift, rwCOMBINEPOSTCONCAT);
     fn_801BE730(partMatrix, rwCOMBINEPOSTCONCAT, body->field_0x8C.field_0x1C.y);
     fn_801BE7B0(partMatrix, rwCOMBINEPOSTCONCAT, body->field_0x8C.field_0x1C.x);
     fn_801BE830(partMatrix, rwCOMBINEPOSTCONCAT, body->field_0x8C.field_0x1C.z);
-    fn_8047F59C(partMatrix, &pivot, rwCOMBINEPOSTCONCAT);
+    RwMatrixTranslate(partMatrix, &pivot, rwCOMBINEPOSTCONCAT);
 
     for (int i = 0; i < 3; i++) {
         if (m_car->m_models.m_body[i].m_clump != 0) {
@@ -360,11 +360,11 @@ void TVehicleCarMove::fn_801BDFA8() {
             RwFrame *frame =
                 static_cast<RwFrame *>(m_car->m_models.m_body[i].m_clump->object.parent);
             if (i == 1) {
-                fn_804876E8(frame, bodyMatrix, rwCOMBINEREPLACE);
+                RwFrameTransform(frame, bodyMatrix, rwCOMBINEREPLACE);
             } else if (i == 2 && m_index == 3) {
-                fn_804876E8(frame, RwFrameGetLTM(fn_801BA6D4(11)), rwCOMBINEREPLACE);
+                RwFrameTransform(frame, RwFrameGetLTM(fn_801BA6D4(11)), rwCOMBINEREPLACE);
             } else {
-                fn_804876E8(frame, partMatrix, rwCOMBINEREPLACE);
+                RwFrameTransform(frame, partMatrix, rwCOMBINEREPLACE);
             }
         }
     }
@@ -409,7 +409,7 @@ void TVehicleCarMove::fn_801BDFA8() {
                 fn_80415EA4(m_car->m_models.m_parts[row][i].m_motion);
                 m_car->m_models.m_parts[row][i].m_animator->fn_800159AC();
             } else {
-                fn_804876E8(
+                RwFrameTransform(
                     static_cast<RwFrame *>(
                         m_car->m_models.m_parts[body->field_0x38][i].m_clump->object.parent),
                     partMatrix, rwCOMBINEREPLACE);
@@ -427,12 +427,12 @@ void TVehicleCarMove::fn_801BDFA8() {
             RwFrame *frame = fn_801BA6D4(1);
             if (frame != 0) {
                 RwV3d position = frame->modelling.pos;
-                fn_80487784(frame, &s_xAxis,
-                            body->field_0x8C.field_0x0[i] * (180.0f / lbl_805FAD38),
-                            rwCOMBINEREPLACE);
-                fn_80487784(frame, &s_yAxis, field_0x23C.field_0x4 * (180.0f / lbl_805FAD38),
-                            rwCOMBINEPOSTCONCAT);
-                fn_804875B0(frame, &position, rwCOMBINEPOSTCONCAT);
+                RwFrameRotate(frame, &s_xAxis,
+                              body->field_0x8C.field_0x0[i] * (180.0f / lbl_805FAD38),
+                              rwCOMBINEREPLACE);
+                RwFrameRotate(frame, &s_yAxis, field_0x23C.field_0x4 * (180.0f / lbl_805FAD38),
+                              rwCOMBINEPOSTCONCAT);
+                RwFrameTranslate(frame, &position, rwCOMBINEPOSTCONCAT);
             }
             break;
         }
@@ -440,12 +440,12 @@ void TVehicleCarMove::fn_801BDFA8() {
             RwFrame *frame = fn_801BA6D4(0);
             if (frame != 0) {
                 RwV3d position = frame->modelling.pos;
-                fn_80487784(frame, &s_xAxis,
-                            body->field_0x8C.field_0x0[i] * (180.0f / lbl_805FAD38),
-                            rwCOMBINEREPLACE);
-                fn_80487784(frame, &s_yAxis, field_0x23C.field_0x4 * (180.0f / lbl_805FAD38),
-                            rwCOMBINEPOSTCONCAT);
-                fn_804875B0(frame, &position, rwCOMBINEPOSTCONCAT);
+                RwFrameRotate(frame, &s_xAxis,
+                              body->field_0x8C.field_0x0[i] * (180.0f / lbl_805FAD38),
+                              rwCOMBINEREPLACE);
+                RwFrameRotate(frame, &s_yAxis, field_0x23C.field_0x4 * (180.0f / lbl_805FAD38),
+                              rwCOMBINEPOSTCONCAT);
+                RwFrameTranslate(frame, &position, rwCOMBINEPOSTCONCAT);
             }
             break;
         }
@@ -453,10 +453,10 @@ void TVehicleCarMove::fn_801BDFA8() {
             RwFrame *frame = fn_801BA6D4(3);
             if (frame != 0) {
                 RwV3d position = frame->modelling.pos;
-                fn_80487784(frame, &s_xAxis,
-                            body->field_0x8C.field_0x0[i] * (180.0f / lbl_805FAD38),
-                            rwCOMBINEREPLACE);
-                fn_804875B0(frame, &position, rwCOMBINEPOSTCONCAT);
+                RwFrameRotate(frame, &s_xAxis,
+                              body->field_0x8C.field_0x0[i] * (180.0f / lbl_805FAD38),
+                              rwCOMBINEREPLACE);
+                RwFrameTranslate(frame, &position, rwCOMBINEPOSTCONCAT);
             }
             break;
         }
@@ -464,18 +464,18 @@ void TVehicleCarMove::fn_801BDFA8() {
             RwFrame *frame = fn_801BA6D4(2);
             if (frame != 0) {
                 RwV3d position = frame->modelling.pos;
-                fn_80487784(frame, &s_xAxis,
-                            body->field_0x8C.field_0x0[i] * (180.0f / lbl_805FAD38),
-                            rwCOMBINEREPLACE);
-                fn_804875B0(frame, &position, rwCOMBINEPOSTCONCAT);
+                RwFrameRotate(frame, &s_xAxis,
+                              body->field_0x8C.field_0x0[i] * (180.0f / lbl_805FAD38),
+                              rwCOMBINEREPLACE);
+                RwFrameTranslate(frame, &position, rwCOMBINEPOSTCONCAT);
             }
             break;
         }
         }
     }
 
-    fn_8047F958(bodyMatrix);
-    fn_8047F958(partMatrix);
+    RwMatrixDestroy(bodyMatrix);
+    RwMatrixDestroy(partMatrix);
 
     RwFrame *cameraFrame = fn_801BA6D4(8);
     if (cameraFrame != 0) {

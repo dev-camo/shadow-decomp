@@ -101,7 +101,8 @@ static void *fn_80462EC0(void *object, RwInt32 offset, RwInt32 size) {
 
 /* Attaches the vertex format plugin: TRUE on success */
 RwBool fn_80462ED4(void) {
-    RwInt32 rpDlEngineVtxFmtOffset = fn_80485D78(0, rwID_VERTEXFMTPLUGIN, fn_80462E70, fn_80462EC0);
+    RwInt32 rpDlEngineVtxFmtOffset =
+        RwEngineRegisterPlugin(0, rwID_VERTEXFMTPLUGIN, fn_80462E70, fn_80462EC0);
 
     if (rpDlEngineVtxFmtOffset < 0) {
         return FALSE;

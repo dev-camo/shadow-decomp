@@ -79,20 +79,20 @@ void fn_80497198(void) {
     GXSetCurrentMtx(GX_PNMTX0);
     fn_80499BC8();
 
-    lbl_805F1664 = fn_8048CCDC(NULL);
+    lbl_805F1664 = RwTextureCreate(NULL);
     RwTextureSetFilterMode(lbl_805F1664, rwFILTERLINEAR);
     RwTextureSetAddressing(lbl_805F1664, rwTEXTUREADDRESSWRAP);
-    lbl_805F1660 = fn_80489E74(4, 4, 16, rwRASTERTYPETEXTURE | rwRASTERFORMAT565);
-    memset(fn_80489F70(lbl_805F1660, 0, rwRASTERLOCKWRITE | rwRASTERLOCKRAW), 0xFF, 32);
-    fn_80489B40(lbl_805F1660);
+    lbl_805F1660 = RwRasterCreate(4, 4, 16, rwRASTERTYPETEXTURE | rwRASTERFORMAT565);
+    memset(RwRasterLock(lbl_805F1660, 0, rwRASTERLOCKWRITE | rwRASTERLOCKRAW), 0xFF, 32);
+    RwRasterUnlock(lbl_805F1660);
 }
 
 /* Starts stopping the device: destroys the white raster and the 2D immediate mode texture */
 void fn_8049742C(void) {
-    fn_80489BDC(lbl_805F1660);
+    RwRasterDestroy(lbl_805F1660);
     lbl_805F1660 = NULL;
-    fn_8048CA00(lbl_805F1664, NULL);
-    fn_8048CD8C(lbl_805F1664);
+    RwTextureSetRaster(lbl_805F1664, NULL);
+    RwTextureDestroy(lbl_805F1664);
     lbl_805F1664 = NULL;
 }
 
@@ -170,7 +170,7 @@ RwBool fn_80497474(RwInt32 state, void *value) {
 RwBool fn_80497668(RwBool enable) {
     if (enable) {
         if (!lbl_805E3210.fogEnable) {
-            RwCamera *camera = lbl_805F15B4->curCamera;
+            RwCamera *camera = RwEngineInstance->curCamera;
 
             if (camera != NULL) {
                 if (!lbl_805E3210.fogEndSet) {
@@ -225,7 +225,7 @@ void fn_804978C0(RwInt32 srcBlend, RwInt32 destBlend) {
 /* Sets the fog color from a packed ARGB color (inferred) */
 static inline RwBool SetFogColor(RwUInt32 color) {
     if (color != lbl_805E3210.fogColor) {
-        RwCamera *camera = lbl_805F15B4->curCamera;
+        RwCamera *camera = RwEngineInstance->curCamera;
 
         lbl_805E3210.fogColorGX.a = color >> 24;
         lbl_805E3210.fogColorGX.r = (color >> 16) & 0xFF;
@@ -244,7 +244,7 @@ static inline RwBool SetFogType(RwInt32 type) {
         if (type != rwFOGTYPELINEAR) {
             return FALSE;
         } else {
-            RwCamera *camera = lbl_805F15B4->curCamera;
+            RwCamera *camera = RwEngineInstance->curCamera;
 
             GXSetFog(lbl_8056E958[type], camera->fogPlane, camera->farPlane, camera->nearPlane,
                      camera->farPlane, lbl_805E3210.fogColorGX);
