@@ -483,8 +483,7 @@ void BkSoldierBase::fn_8019B360(UnkGadgetOwner_800C9CD0 *owner) {
 
 void BkSoldierBase::fn_801A7FA0() {
     if (field_0x274 == 4 || field_0x274 == 5) {
-        const Vector3 *position = m_control->fn_8017C3C8();
-        if (!m_enemy->m_boundary.fn_801A68C0(*position)) {
+        if (!m_enemy->IsInBoundary(*m_control->fn_8017C3C8())) {
             m_enemy->m_status->fn_8017B710(0);
             m_enemy->m_status->fn_8017B718(1);
             if (field_0x354 != 0) {
@@ -577,8 +576,7 @@ void BkSoldierBase::fn_8019B3A8(float dt) {
         field_0x354->fn_801AA8E4(field_0xEC);
         field_0x354->fn_801AB4F4(dt);
     }
-    const Vector3 &target = *m_enemy->m_control->fn_8017C3C8();
-    if (m_enemy->m_boundary.fn_801A68C0(target)) {
+    if (m_enemy->IsInBoundary(*m_enemy->m_control->fn_8017C3C8())) {
         float timer = field_0x35C - dt;
         field_0x35C = timer;
         if (timer < 0.0f) {
@@ -806,7 +804,10 @@ void BkSoldierBase::fn_8018D178() {
 }
 
 bool BkSoldierBase::fn_8018D120() {
-    return m_boundary.fn_801A68C0(*m_control->fn_8017C3C8());
+    if (IsInBoundary(*m_control->fn_8017C3C8())) {
+        return true;
+    }
+    return false;
 }
 
 void BkSoldierBase::fn_801A84DC() {

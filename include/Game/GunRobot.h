@@ -107,8 +107,8 @@ class GunRobot : public EnemyWalker {
     virtual void fn_801A7FA0();
 
     int fn_801954DC(); // returns the word at 0x28C
-    // True while the status reports the attack kind of fn_8017FA78 and the enemy is inside its
-    // boundary (name a placeholder).
+    // True while the status reports the attack kind of fn_8017FA78 and the control's target
+    // position (fn_8017C3C8) is inside the enemy's boundary (name a placeholder).
     bool fn_8019531C();
 
     /* 0x270 */ UnkGunRobotSetData_8019625C m_setData;

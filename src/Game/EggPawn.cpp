@@ -440,8 +440,7 @@ int EggPawnBase::fn_8017C3CC() {
 
 void EggPawnBase::fn_801A7FA0() {
     if (m_setData.appearType != 0 || m_setData.appearType == 2) {
-        const Vector3 *position = m_control->fn_8017C3C8();
-        if (!m_enemy->m_boundary.fn_801A68C0(*position)) {
+        if (!m_enemy->IsInBoundary(*m_control->fn_8017C3C8())) {
             if (field_0x2E0 != 0) {
                 field_0x2E0->fn_801AA830();
             }

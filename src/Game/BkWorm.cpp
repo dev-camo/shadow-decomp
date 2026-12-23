@@ -102,8 +102,7 @@ int BkWormBase::fn_80191A58() {
 }
 
 void BkWormBase::fn_801A7FA0() {
-    const Vector3 *position = fn_8017C690(m_enemy);
-    if (m_enemy->m_boundary.fn_801A68C0(*position)) {
+    if (m_enemy->IsInBoundary(*fn_8017C690(m_enemy))) {
         fn_8017B710(1);
     }
 }
@@ -152,8 +151,7 @@ void BkWormBase::fn_8019B3A8(float dt) {
         fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x602A, fn_8017C690(m_enemy), 0,
                     1);
     } else {
-        const Vector3 *position = m_enemy->m_control->fn_8017C3C8();
-        if (m_enemy->m_boundary.fn_801A68C0(*position)) {
+        if (m_enemy->IsInBoundary(*m_enemy->m_control->fn_8017C3C8())) {
             if ((field_0x2B0 -= dt) < 0.0f) {
                 field_0x2B0 = fn_8040EC80(8.0f, 12.0f);
                 fn_8019A954(this, 0x6029, true);

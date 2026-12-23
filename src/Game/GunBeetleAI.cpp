@@ -96,8 +96,7 @@ void EnemyAIState_GunBeetleAI_Attack::Enter() {
 }
 
 void EnemyAIState_GunBeetleAI_Attack::Update() {
-    const Vector3 *position = m_ai->fn_8017C3C8();
-    if (!m_ai->m_enemy->m_boundary.fn_801A68C0(*position)) {
+    if (!m_ai->m_enemy->IsInBoundary(*m_ai->fn_8017C3C8())) {
         m_ai->field_0x28.fn_8019F944(EnemyAIState_FlyerCommonAI_WaitFloating::Instance());
     } else {
         Vector3 direction(*m_ai->field_0x38.fn_8019F65C());

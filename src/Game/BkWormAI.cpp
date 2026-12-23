@@ -239,15 +239,13 @@ void EnemyAIState_BkWormAI_WaitAppear::Enter() {
 
 void EnemyAIState_BkWormAI_WaitAppear::Update() {
     switch (m_ai->field_0x24) {
-    case 0: {
-        const Vector3 *position = m_ai->fn_8017C3C8();
-        if (m_ai->m_enemy->m_boundary.fn_801A68C0(*position) && m_ai->IsTimeUp()) {
+    case 0:
+        if (m_ai->m_enemy->IsInBoundary(*m_ai->fn_8017C3C8()) && m_ai->IsTimeUp()) {
             m_ai->field_0x74->fn_801927CC(fn_8017C690(m_ai->m_enemy), 1);
             m_ai->SetTimer(1.0f);
             m_ai->field_0x24++;
         }
         break;
-    }
     case 1:
         if (m_ai->IsTimeUp()) {
             m_ai->field_0x28.fn_8019F944(EnemyAIState_BkWormAI_Appear::Instance());

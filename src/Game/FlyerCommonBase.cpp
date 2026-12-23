@@ -9,8 +9,7 @@
 
 void FlyerCommonBase::fn_801A7FA0() {
     if (fn_80183ACC()) {
-        const Vector3 *position = m_enemy->m_control->fn_8017C3C8();
-        if (!m_enemy->m_boundary.fn_801A68C0(*position)) {
+        if (!m_enemy->IsInBoundary(*m_enemy->m_control->fn_8017C3C8())) {
             m_enemy->m_status->fn_8017B710(0);
             m_enemy->m_status->fn_8017B718(1);
             return;

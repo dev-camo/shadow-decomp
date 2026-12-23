@@ -241,7 +241,7 @@ void GunBigfoot::fn_8019B360(UnkGadgetOwner_800C9CD0 *owner) {
 }
 
 void GunBigfoot::fn_801A7FA0() {
-    if (m_setData.appearType == 2 && !m_boundary.fn_801A68C0(*m_control->fn_8017C3C8())) {
+    if (m_setData.appearType == 2 && !IsInBoundary(*m_control->fn_8017C3C8())) {
         m_status->fn_8017B718(1);
         m_status->fn_8017B710(0);
     } else {

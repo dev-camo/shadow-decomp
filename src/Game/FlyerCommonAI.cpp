@@ -49,8 +49,7 @@ void EnemyAIState_FlyerCommonAI_WaitFloating::Enter() {
 }
 
 void EnemyAIState_FlyerCommonAI_WaitFloating::Update() {
-    const Vector3 *position = m_ai->fn_8017C3C8();
-    if (m_ai->m_enemy->m_boundary.fn_801A68C0(*position)) {
+    if (m_ai->m_enemy->IsInBoundary(*m_ai->fn_8017C3C8())) {
         m_ai->field_0x60.fn_8019F53C(m_ai->field_0x38.fn_8019F65C());
         if (m_ai->field_0x74->fn_80183AC4()) {
             m_ai->fn_8019D278();

@@ -44,8 +44,7 @@ void EnemyStatusCommon::fn_801A7FA0() {
     /* USA (GUPE8P) only does this while the enemy is inside its boundary; Japan (GUPJ8P) and PAL
      * (GUPP8P) always do. */
 #if defined(VERSION_GUPE8P)
-    const Vector3 *position = fn_8017C690(m_enemy);
-    if (m_enemy->m_boundary.fn_801A68C0(*position)) {
+    if (m_enemy->IsInBoundary(*fn_8017C690(m_enemy))) {
         fn_8017B710(1);
         fn_8017B718(0);
     }

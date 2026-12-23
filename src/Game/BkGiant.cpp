@@ -148,7 +148,7 @@ void BkGiant::fn_8019B360(UnkGadgetOwner_800C9CD0 *owner) {
 }
 
 void BkGiant::fn_801A7FA0() {
-    if (m_setData.appearType == 1 && !m_boundary.fn_801A68C0(*m_control->fn_8017C3C8())) {
+    if (m_setData.appearType == 1 && !IsInBoundary(*m_control->fn_8017C3C8())) {
         m_status->fn_8017B718(1);
         m_status->fn_8017B710(0);
         if (m_weapon != NULL) {
@@ -215,7 +215,7 @@ void BkGiant::fn_8019B3A8(float dt) {
     field_0x2A8 = timer;
     if (timer < 0.0f) {
         field_0x2A8 = fn_8040EC80(8.0f, 12.0f);
-        if (m_boundary.fn_801A68C0(*m_control->fn_8017C3C8())) {
+        if (IsInBoundary(*m_control->fn_8017C3C8())) {
             fn_8019AA40(this, 0x6033, true);
         } else {
             fn_8019AA40(this, 0x6032, true);

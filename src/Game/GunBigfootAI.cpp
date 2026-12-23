@@ -191,14 +191,12 @@ void EnemyAIState_GunBigfootAI_WaitCrouching::Enter() {
 
 void EnemyAIState_GunBigfootAI_WaitCrouching::Update() {
     switch (m_ai->field_0x24) {
-    case 0: {
-        const Vector3 *position = m_ai->fn_8017C3C8();
-        if (m_ai->m_enemy->m_boundary.fn_801A68C0(*position)) {
+    case 0:
+        if (m_ai->m_enemy->IsInBoundary(*m_ai->fn_8017C3C8())) {
             m_ai->m_enemy->m_status->fn_8017B61C(6, true);
             m_ai->field_0x24++;
         }
         break;
-    }
     case 1:
         if (m_ai->m_enemy->m_status->fn_8017B700()) {
             m_ai->fn_8019D1C8();
@@ -244,8 +242,7 @@ void EnemyAIState_GunBigfootAI_WaitHovering::Update() {
             }
             *fn_80181F0C(m_ai->m_enemy) += offset;
         }
-        const Vector3 *position = m_ai->fn_8017C3C8();
-        if (m_ai->m_enemy->m_boundary.fn_801A68C0(*position)) {
+        if (m_ai->m_enemy->IsInBoundary(*m_ai->fn_8017C3C8())) {
             if (m_ai->field_0x74->m_setData.appearType == 1) {
                 m_ai->m_enemy->m_status->fn_8017B61C(5, true);
                 m_ai->field_0x74->field_0x2A0 = false;
@@ -272,8 +269,7 @@ void EnemyAIState_GunBigfootAI_WaitActAttack::Enter() {
 }
 
 void EnemyAIState_GunBigfootAI_WaitActAttack::Update() {
-    const Vector3 *position = m_ai->fn_8017C3C8();
-    if (m_ai->m_enemy->m_boundary.fn_801A68C0(*position)) {
+    if (m_ai->m_enemy->IsInBoundary(*m_ai->fn_8017C3C8())) {
         m_ai->fn_8019D1C8();
         return;
     }
@@ -326,16 +322,14 @@ void EnemyAIState_GunBigfootAI_GunAttack::Update() {
             m_ai->field_0x24++;
         }
         break;
-    case 1: {
-        const Vector3 *position = m_ai->fn_8017C3C8();
-        if (!m_ai->m_enemy->m_boundary.fn_801A68C0(*position)) {
+    case 1:
+        if (!m_ai->m_enemy->IsInBoundary(*m_ai->fn_8017C3C8())) {
             m_ai->fn_8019D428();
         } else if (m_ai->IsTimeUp()) {
             fn_8019B0B0(m_ai->m_enemy, m_ai->field_0x38.fn_8019F65C());
             m_ai->field_0x24++;
         }
         break;
-    }
     case 2:
         if (m_ai->m_enemy->fn_8019ABF4()) {
             m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017FA78(), true);
@@ -356,8 +350,7 @@ void EnemyAIState_GunBigfootAI_HoverAttack::Enter() {
 }
 
 void EnemyAIState_GunBigfootAI_HoverAttack::Update() {
-    const Vector3 *position = m_ai->fn_8017C3C8();
-    if (!m_ai->m_enemy->m_boundary.fn_801A68C0(*position)) {
+    if (!m_ai->m_enemy->IsInBoundary(*m_ai->fn_8017C3C8())) {
         m_ai->fn_8019D428();
         return;
     }

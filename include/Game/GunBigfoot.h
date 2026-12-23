@@ -129,7 +129,7 @@ class GunBigfoot : public EnemyWalkerCommon {
     /* 0x29C */ unsigned int field_0x29C;
     /* Set by fn_8019B360 for the HOVERING and ZUTTO_HOVERING appear types (1 and 4).
      * GunBigfootAI's fn_8019D428 and fn_8019D1C8 choose their state by it; the WaitHovering state
-     * clears it when the enemy's boundary test (fn_801A68C0) passes and the appear type is 1. */
+     * clears it when the enemy's IsInBoundary accepts the target and the appear type is 1. */
     /* 0x2A0 */ bool field_0x2A0;
     /* Set by display event 0x1A; fn_8019B3A8 keeps the hover sound 0x6022 playing while it is set
      * and clears it every frame. */

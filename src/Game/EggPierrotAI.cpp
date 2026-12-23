@@ -290,9 +290,8 @@ void EnemyAIState_EggPierrotAI_DashAttack::Update() {
             m_ai->field_0x24++;
         }
         break;
-    case 1: {
-        const Vector3 *position = m_ai->fn_8017C3C8();
-        if (!m_ai->m_enemy->m_boundary.fn_801A68C0(*position)) {
+    case 1:
+        if (!m_ai->m_enemy->IsInBoundary(*m_ai->fn_8017C3C8())) {
             m_ai->fn_8019D428();
         } else if (!m_ai->field_0x74->field_0x2A4) {
             m_ai->fn_8019D1C8();
@@ -303,7 +302,6 @@ void EnemyAIState_EggPierrotAI_DashAttack::Update() {
             m_ai->field_0x24--;
         }
         break;
-    }
     }
 }
 
@@ -319,8 +317,7 @@ void EnemyAIState_EggPierrotAI_BakudanAttack::Enter() {
 void EnemyAIState_EggPierrotAI_BakudanAttack::Update() {
     fn_8019B0B0(m_ai->m_enemy, m_ai->field_0x38.fn_8019F65C());
     m_ai->m_enemy->fn_8019ABF4();
-    const Vector3 *position = m_ai->fn_8017C3C8();
-    if (!m_ai->m_enemy->m_boundary.fn_801A68C0(*position)) {
+    if (!m_ai->m_enemy->IsInBoundary(*m_ai->fn_8017C3C8())) {
         m_ai->fn_8019D428();
     } else if (m_ai->field_0x74->field_0x2A4) {
         m_ai->fn_8019D1C8();
