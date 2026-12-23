@@ -36,16 +36,15 @@ class WeaponVacuumBase : public WeaponBase {
     /* Non-virtual helpers defined in the WeaponVacuumBase translation unit. */
     bool fn_80239E5C();
     boost::weak_ptr<Target> fn_80239604(float radius);
-    /* Adds delta to field_0x3C (behaviour from its body). VacuumObjectTask passes 1 when it
-     * starts keeping an object of kind 1 and -1 when it is destroyed, so the word counts those
-     * objects (inferred). */
+    /* Adds delta to m_vacuumingObjectCount (behaviour from its body). VacuumObjectTask passes 1
+     * when it starts keeping an object of kind 1 and -1 when it is destroyed. */
     void fn_80239E94(int delta);
     /* Stores object in field_0x40 (behaviour from its body). VacuumObjectTask passes its object
      * for kind 2 and an empty pointer when it is destroyed. */
     void fn_80239C28(const boost::weak_ptr<VacuumObject> &object);
     /* Sets bit 2 of field_0x38 when set is true and clears it otherwise. */
     void fn_80239D8C(bool set);
-    /* Return field_0x48 and field_0x3C. */
+    /* Return field_0x48 and m_vacuumingObjectCount. */
     int fn_80239DCC();
     int fn_80239E8C();
     /* Returns false when the object at field_0x40 has expired, otherwise whether bit 0 of its
@@ -53,7 +52,9 @@ class WeaponVacuumBase : public WeaponBase {
     bool fn_80239DD4();
 
     /* 0x38 */ UnkBitFlags_80014E04 field_0x38;
-    /* 0x3C */ int field_0x3C;
+    /* The North American Xbox release prints "VacuumingObjectCount is odd", in Japanese, when it
+     * gets negative (0x2727B0). */
+    /* 0x3C */ int m_vacuumingObjectCount;
     /* 0x40 */ boost::weak_ptr<VacuumObject> field_0x40;
     /* 0x48 */ int field_0x48;
     /* 0x4C */ int field_0x4C;
