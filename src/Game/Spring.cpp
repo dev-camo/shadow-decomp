@@ -141,9 +141,9 @@ Spring::Spring(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
 
     m_model = fn_8015F800(RESOURCE_COMMON_GADGET, "SPRING.BIN");
     m_model->CreateModel(0, 0);
-    m_model->fn_80161F08("col0", boost::weak_ptr<CharInfo>(m_charInfo));
+    m_model->EnableCollisionSetting("col0", boost::weak_ptr<CharInfo>(m_charInfo));
     m_model->m_collisionCallback = ColliDetectCallback(boost::bind(&Spring::OnCollision, this, _1));
-    m_model->fn_80160BA0("motion0");
+    m_model->SetupMotion("motion0");
     m_model->fn_8015FF60();
 
     m_position.Clear();

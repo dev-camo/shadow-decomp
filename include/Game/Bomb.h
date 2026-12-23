@@ -147,11 +147,12 @@ class Bomb : public GadgetPickup::PickupBase {
      * (PickupCharInfo(0xE)), installs OnCommand as its command unit's handler, creates its target
      * (fn_801E4160 with 0x880 and 30), calls its fn_801DC984 with "Bomb", stores 4 in its word at
      * 0x5C and installs OnSetGrabPosition as its grab position handler; loads the model from
-     * BOMB.BIN and calls its CreateModel(0, 0) and its fn_80161F08 with "col" and m_charInfo; when
-     * the attack object of the model's entry 0 locks, clears its byte at 0x54, sets its byte at
-     * 0x55 and installs OnAttack as its second callback. Then enters STATE_START, clears m_comId
-     * and calls SetTransform with m_charInfo's position and rotation. The attack object is used
-     * only when its weak pointer locks; none of the other pointers is tested for null. */
+     * BOMB.BIN and calls its CreateModel(0, 0) and its EnableCollisionSetting with "col" and
+     * m_charInfo; when the attack object of the model's entry 0 locks, clears its byte at 0x54,
+     * sets its byte at 0x55 and installs OnAttack as its second callback. Then enters STATE_START,
+     * clears m_comId and calls SetTransform with m_charInfo's position and rotation. The attack
+     * object is used only when its weak pointer locks; none of the other pointers is tested for
+     * null. */
     virtual void Initialize(SetAdapter *owner);
     /* Runs UpdateMotion first while FLAG_MOVING is set (its sweep test can enter STATE_BURST,
      * which the state switch below then handles in the same update), then advances the model when

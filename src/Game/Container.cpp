@@ -352,7 +352,7 @@ void ContainerNormal::SpawnContents() {
 void ContainerNormal::LoadModel(int index) {
     m_model = fn_8015F9D8(RESOURCE_COMMON_GADGET, 0xCA);
     m_model->CreateModel(index, 1);
-    m_model->fn_80161F08("col", boost::weak_ptr<CharInfo>(m_charInfo));
+    m_model->EnableCollisionSetting("col", boost::weak_ptr<CharInfo>(m_charInfo));
 
     boost::weak_ptr<CharaColliAttack> weakAttack = m_model->fn_80161428(0);
     if (boost::shared_ptr<CharaColliAttack> attack = weakAttack.lock()) {

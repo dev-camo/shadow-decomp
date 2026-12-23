@@ -27,7 +27,7 @@ namespace ArtWork {
  * the health that the crash information gives. When the model file has no crash information for
  * that parameter, the constructor passes the gadget to fn_8015A7EC and fn_8015A794, sets Task flag
  * 0x01 and returns before it selects a model entry or installs the callback. The constructor
- * installs the attack callback only when attaching the character info (fn_80161AB8 or fn_80161F08)
+ * installs the attack callback only when attaching the character info (EnableCollisionSetting)
  * returns true and the attack object still exists. While it is intact (state 1), an attack whose
  * attack object has expired or has bit 1 of its word at 0x40 set is rejected; any other attack
  * subtracts its damage from the health. When the health is then <= 0 (a NaN health is not), the
@@ -74,17 +74,17 @@ class BreakableOrnament : public Gadget {
     void StartCrashEffect();
     /* Returns false, without a change, when there is no crash information or it names no entry for
      * the broken ornament. Otherwise asks the model to switch to that entry (CreateModel); when the
-     * model has a motion of that name, attempts to attach the character info through fn_80161AB8 at
-     * the node the crash information names, passes the entry name to fn_801609F8 and enters state
-     * 3; otherwise enters state 4, attempting the attachment through fn_80161F08 only when the
-     * crash information names a node. The results of CreateModel, fn_80161AB8, fn_801609F8 and
-     * fn_80161F08 are ignored: a failed selection or attachment still enters state 3 or 4. Then,
-     * when the model pointer is non-null, attempts to create a part target (fn_80166AF4, which
-     * gives a null target when its allocation fails) and passes the target's weak pointer to
-     * fn_8015FA78 with the part callback fn_80169D00, which uses the target only when locking the
-     * weak pointer succeeds (the target's PlayRefExternal gets -1 only when the target is
-     * non-null); when the entry has a resource record, tries to start its sound (PlayLoopAt); and
-     * returns true (name inferred). */
+     * model has a motion of that name, attempts to attach the character info through
+     * EnableCollisionSetting at the node the crash information names, passes the entry name to
+     * fn_801609F8 and enters state 3; otherwise enters state 4, attempting the attachment through
+     * EnableCollisionSetting only when the crash information names a node. The results of
+     * CreateModel, EnableCollisionSetting and fn_801609F8 are ignored: a failed selection or
+     * attachment still enters state 3 or 4. Then, when the model pointer is non-null, attempts to
+     * create a part target (fn_80166AF4, which gives a null target when its allocation fails) and
+     * passes the target's weak pointer to fn_8015FA78 with the part callback fn_80169D00, which
+     * uses the target only when locking the weak pointer succeeds (the target's PlayRefExternal
+     * gets -1 only when the target is non-null); when the entry has a resource record, tries to
+     * start its sound (PlayLoopAt); and returns true (name inferred). */
     bool ShowBrokenModel();
 
     static const char *s_name;
@@ -105,7 +105,7 @@ class BreakableOrnament : public Gadget {
     /* 0x60 */ float m_health;
     /* 0x64 */ AudioLoopHandle m_sound;
     /* Bit 0 is set or cleared only by the constructor, from whether the model has a motion of the
-     * entry's name (fn_80160BA0); ResetFromOwner's reload and ShowBrokenModel leave it unchanged,
+     * entry's name (SetupMotion); ResetFromOwner's reload and ShowBrokenModel leave it unchanged,
      * and state 1 reads it. Every ReadOwner (constructor and reset) sets or clears bit 1 from bit
      * 0x400000 of the owner's flag word (fn_800C9E70) and bit 2 from whether the owner's com id is
      * above 0. While bit 2 is set, UpdateBody reads the entry of that id in UnkManager_800CB69C:

@@ -49,9 +49,10 @@ TurnOverTask::TurnOverTask(Task *parent, SetAdapter *owner, UnkResourceKey model
     m_modelIndex = m_params.model;
     m_model = fn_8015F800(modelKey, fileName);
     m_model->CreateModel(m_modelIndex, 0);
-    m_model->fn_80160C28(m_modelIndex);
+    m_model->SetupMotion(m_modelIndex);
     m_model->fn_8015FF60();
-    m_model->fn_80161BD8(m_modelIndex, boost::weak_ptr<CharInfo>(m_charInfo), m_modelIndex);
+    m_model->EnableCollisionSetting(m_modelIndex, boost::weak_ptr<CharInfo>(m_charInfo),
+                                    m_modelIndex);
     CreateProbe();
 
     if (m_handle.get() != 0) {
@@ -212,9 +213,10 @@ void TurnOverTask::ResetFromOwner(SetAdapter *owner) {
 
         m_modelIndex = m_params.model;
         m_model->CreateModel(m_modelIndex, 0);
-        m_model->fn_80160C28(m_modelIndex);
+        m_model->SetupMotion(m_modelIndex);
         m_model->fn_8015FF60();
-        m_model->fn_80161BD8(m_modelIndex, boost::weak_ptr<CharInfo>(m_charInfo), m_modelIndex);
+        m_model->EnableCollisionSetting(m_modelIndex, boost::weak_ptr<CharInfo>(m_charInfo),
+                                        m_modelIndex);
 
         UnkFrameSearch_80169E8C search;
 

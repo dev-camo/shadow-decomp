@@ -83,7 +83,7 @@ ElecSearchLight::ElecSearchLight(Task *parent, SetAdapter *owner) : Gadget(paren
     m_model->EnableMaterialSetting("mat2");
     m_model->EnableMaterialSetting("mat3");
     m_model->EnableMaterialSetting("mat4");
-    m_model->fn_80161F08("col", boost::weak_ptr<CharInfo>(m_charInfo));
+    m_model->EnableCollisionSetting("col", boost::weak_ptr<CharInfo>(m_charInfo));
     m_model->m_collisionCallback =
         ColliDetectCallback(boost::bind(&ElecSearchLight::OnCollision, this, _1));
 

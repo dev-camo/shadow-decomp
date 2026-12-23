@@ -50,8 +50,8 @@ SetCloseWall::SetCloseWall(Task *parent, SetAdapter *owner) : Gadget(parent, own
     m_model[1] = fn_8015F800(RESOURCE_STAGE_GADGET, "CLOSEWALL.BIN");
     m_model[1]->CreateModel(0, 0);
 
-    m_model[0]->fn_80161FC8(0, boost::weak_ptr<CharInfo>(m_charInfo[0]));
-    m_model[1]->fn_80161FC8(0, boost::weak_ptr<CharInfo>(m_charInfo[1]));
+    m_model[0]->EnableCollisionSetting(0, boost::weak_ptr<CharInfo>(m_charInfo[0]));
+    m_model[1]->EnableCollisionSetting(0, boost::weak_ptr<CharInfo>(m_charInfo[1]));
 
     UpdateModelMatrices();
 }

@@ -73,11 +73,11 @@ void BatteryBlackKiller::fn_801B634C() {
 
     m_model = fn_8015F9D8(RESOURCE_COMMON_GADGET, 0xC4);
     m_model->CreateModel(0, 0);
-    m_model->fn_80160C28(0);
+    m_model->SetupMotion(0);
     m_model->fn_8015FF60();
     m_model->fn_8016082C(0);
     m_model->fn_80160B18(0);
-    m_model->fn_80160C28(1);
+    m_model->SetupMotion(1);
     m_model->fn_8016082C(1);
     m_model->fn_80160B18(1);
     m_model->fn_8015FF60();

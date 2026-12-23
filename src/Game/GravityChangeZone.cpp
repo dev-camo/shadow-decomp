@@ -42,7 +42,7 @@ GravityChangeZone::GravityChangeZone(Task *parent, SetAdapter *owner)
     m_switchModel = fn_8015F800(RESOURCE_STAGE_GADGET, "GRAVITYCHANGESWITCH.BIN");
     m_zoneModel = fn_8015F800(RESOURCE_STAGE_GADGET, "GRAVITYCHANGEZONE.BIN");
     m_zoneModel->CreateModel(0, 0);
-    m_zoneModel->fn_80161FC8(0, boost::weak_ptr<CharInfo>(m_charInfo));
+    m_zoneModel->EnableCollisionSetting(0, boost::weak_ptr<CharInfo>(m_charInfo));
 
     m_zoneModel->m_collisionCallback =
         ColliDetectCallback(boost::bind(&GravityChangeZone::OnCollision, this, _1));

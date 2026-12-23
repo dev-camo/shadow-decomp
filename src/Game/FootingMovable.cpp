@@ -64,7 +64,7 @@ FootingMovable::FootingMovable(Task *parent, SetAdapter *owner) : Gadget(parent,
     m_model = fn_8015F800(RESOURCE_STAGE_GADGET, "FOOTINGMOVABLE.BIN");
     m_modelIndex = m_params.model;
     m_model->CreateModel(m_modelIndex, 1);
-    m_model->fn_80161FC8(m_modelIndex, boost::weak_ptr<CharInfo>(m_charInfo));
+    m_model->EnableCollisionSetting(m_modelIndex, boost::weak_ptr<CharInfo>(m_charInfo));
 
     m_flags.Reset(FLAG_SOUND);
     m_flags.Reset(FLAG_SOUND_START);
@@ -354,7 +354,7 @@ void FootingMovable::ResetFromOwner(SetAdapter *owner) {
         m_model->fn_80161880();
         m_model->fn_80162804();
         m_model->CreateModel(m_modelIndex, 1);
-        m_model->fn_80161FC8(m_modelIndex, boost::weak_ptr<CharInfo>(m_charInfo));
+        m_model->EnableCollisionSetting(m_modelIndex, boost::weak_ptr<CharInfo>(m_charInfo));
 
         boost::weak_ptr<CharaColliAttack> attackWeak = m_model->fn_80161428(m_modelIndex);
 

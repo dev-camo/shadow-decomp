@@ -25,7 +25,7 @@ class CharaColliBase;
 } // namespace System
 } // namespace SonicteamUSA
 
-/* Partial motion-resource layout: the name that GadgetModelInfo::fn_80160BA0 compares and the
+/* Partial motion-resource layout: the name that GadgetModelInfo::SetupMotion compares and the
  * identifier at +0x18. */
 struct UnkModelMotionResource {
     /* 0x00 */ const char *name;

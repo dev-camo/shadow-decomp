@@ -76,11 +76,11 @@ Helicopter::Helicopter(Task *parent, SetAdapter *owner) : Gadget(parent, owner),
 
     m_model = fn_8015F800(RESOURCE_STAGE_GADGET, "HELICOPTER.BIN");
     m_model->CreateModel(0, 0);
-    m_model->fn_80160C28(0);
+    m_model->SetupMotion(0);
     m_model->fn_8016082C(0);
     m_model->fn_8015FF60();
     m_model->fn_80160B18(0);
-    m_model->fn_80161BD8(0, boost::weak_ptr<CharInfo>(m_charInfo), 0);
+    m_model->EnableCollisionSetting(0, boost::weak_ptr<CharInfo>(m_charInfo), 0);
 
     {
         boost::shared_ptr<CharaColliAttack> attack = m_model->fn_80161428(0).lock();

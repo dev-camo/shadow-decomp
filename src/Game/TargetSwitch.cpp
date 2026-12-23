@@ -32,7 +32,7 @@ TargetSwitch::TargetSwitch(Task *parent, SetAdapter *owner) : Gadget(parent, own
     m_charInfo = fn_8015CD90(4, 4);
     m_model = fn_8015F800(RESOURCE_COMMON_GADGET, "TARGETSWITCH.BIN");
     m_model->CreateModel(0, 0);
-    m_model->fn_80161F08("col", boost::weak_ptr<CharInfo>(m_charInfo));
+    m_model->EnableCollisionSetting("col", boost::weak_ptr<CharInfo>(m_charInfo));
 
     boost::weak_ptr<CharaColliAttack> weakAttack = m_model->fn_80161428(0);
     if (boost::shared_ptr<CharaColliAttack> attack = weakAttack.lock()) {
@@ -41,7 +41,7 @@ TargetSwitch::TargetSwitch(Task *parent, SetAdapter *owner) : Gadget(parent, own
         attack->field_0x1C = AttackCallback(boost::bind(&TargetSwitch::OnAttack, this, _1));
     }
 
-    m_model->fn_80160BA0("mtn");
+    m_model->SetupMotion("mtn");
     m_model->fn_8015FF60();
     m_target = fn_801E72DC(0x800);
     m_state = STATE_START;

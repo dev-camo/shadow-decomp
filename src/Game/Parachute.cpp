@@ -70,7 +70,7 @@ Parachute::Parachute(Task *parent, const boost::weak_ptr<CharInfo> &rider, const
 
     m_model = fn_8015F800(RESOURCE_COMMON_GADGET, s_modelFile);
     m_model->CreateModel(2, 0);
-    m_model->fn_80160C28(2);
+    m_model->SetupMotion(2);
     m_model->fn_80160B18(2);
 
     if (boost::shared_ptr<CharInfo> info = m_rider.lock()) {

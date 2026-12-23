@@ -82,15 +82,15 @@ class SetBKTank : public PathObject {
      * its ELEMENT_ACTIVE, and only effects that still exist are changed. */
     virtual void Update(float dt);
     /* Builds the character info (fn_8015CB88(0x91, 4, "SetBKTank")), adds it to the shared table
-     * (fn_801DCD8C, result unused), sets its word at 0x30 to 1, builds the model and
-     * passes 0 to the model's CreateModel (with 0), fn_80160C28, fn_8016082C and fn_80160B18; it
-     * requests the attachment of the character info to the model's part 0 (fn_80161FC8) without
+     * (fn_801DCD8C, result unused), sets its word at 0x30 to 1, builds the model and passes 0 to
+     * the model's CreateModel (with 0), SetupMotion, fn_8016082C and fn_80160B18; it requests the
+     * attachment of the character info to the model's part 0 (EnableCollisionSetting) without
      * testing the result. When the model's collision object of part 0 (fn_80161614) still exists,
      * it calls its UnkSlot20 with 0x100000 and -1; when the model's attack object of part 0
-     * (fn_80161428) still exists, it calls its fn_80054DD0 with 1, 1.0f, 1 and callbacks bound
-     * to fn_8031F908 and fn_8031F904. Then it creates a sphere probe of radius 56 around the
-     * character info (fn_800C7DEC with 0x100000, 5, 0 and the zero vector lbl_805E07A0), keeps its
-     * handle target in m_handle with bit 1 of its flags cleared and, when the probe's attack object
+     * (fn_80161428) still exists, it calls its fn_80054DD0 with 1, 1.0f, 1 and callbacks bound to
+     * fn_8031F908 and fn_8031F904. Then it creates a sphere probe of radius 56 around the character
+     * info (fn_800C7DEC with 0x100000, 5, 0 and the zero vector lbl_805E07A0), keeps its handle
+     * target in m_handle with bit 1 of its flags cleared and, when the probe's attack object
      * (fn_800C4374) still exists, calls its fn_80054DD0 with 0, 1.0f, 1 and the same two callbacks,
      * and installs OnAttack (fn_80096B64(1)). Last, it places the model, keeps the character info's
      * position in m_previousPosition, creates m_target, sets the three timers to 0, field_0xA8,

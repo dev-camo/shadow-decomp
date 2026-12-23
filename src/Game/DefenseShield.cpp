@@ -138,7 +138,7 @@ void DefenseShield::ChangeState(int previousState, int state) {
             m_target->PlayRefExternal(-1);
         }
 
-        m_model->fn_80161FC8(0, m_charInfo);
+        m_model->EnableCollisionSetting(0, m_charInfo);
 
         boost::shared_ptr<CharaColliAttack> attack = m_model->fn_80161428(0).lock();
 
@@ -163,7 +163,7 @@ void DefenseShield::ChangeState(int previousState, int state) {
             m_target->PlayRefExternal(-1);
         }
 
-        m_model->fn_80161FC8(0, m_charInfo);
+        m_model->EnableCollisionSetting(0, m_charInfo);
 
         boost::shared_ptr<CharaColliAttack> attack = m_model->fn_80161428(0).lock();
 
@@ -176,7 +176,7 @@ void DefenseShield::ChangeState(int previousState, int state) {
     case 3:
         m_model->CreateModel(2, 0);
         UpdateModelMatrix();
-        m_model->fn_80161FC8(1, m_charInfo);
+        m_model->EnableCollisionSetting(1, m_charInfo);
         m_object->ClearFlags(1);
         break;
     }

@@ -36,7 +36,7 @@ Score::Score(Task *parent, SetAdapter *owner) : Gadget(parent, owner), m_id(-1) 
     if (ManagerTask::s_table != 0 && ManagerTask::s_table->IsState(m_id, kShootingGameStarted)) {
         if (!ManagerTask::s_table->TestFlag(m_id)) {
             SetupModel(1);
-            m_model->fn_80160BA0("hit");
+            m_model->SetupMotion("hit");
             m_model->fn_8015FF60();
             m_model->fn_801609F8("hit");
 
@@ -49,7 +49,7 @@ Score::Score(Task *parent, SetAdapter *owner) : Gadget(parent, owner), m_id(-1) 
             m_state = 2;
         } else {
             SetupModel(2);
-            m_model->fn_80160BA0("act");
+            m_model->SetupMotion("act");
             m_model->fn_8015FF60();
             m_model->fn_801609F8("act");
 
@@ -83,7 +83,7 @@ void Score::UpdateBody(float dt) {
             if (ManagerTask::s_table->IsState(m_id, kShootingGameStarted)) {
                 ClearModel();
                 SetupModel(1);
-                m_model->fn_80160BA0("hit");
+                m_model->SetupMotion("hit");
                 m_model->fn_8015FF60();
                 m_model->fn_801609F8("hit");
                 UpdateModelMatrix();
@@ -110,7 +110,7 @@ void Score::UpdateBody(float dt) {
                 m_state = 3;
                 ClearModel();
                 SetupModel(2);
-                m_model->fn_80160BA0("act");
+                m_model->SetupMotion("act");
                 m_model->fn_8015FF60();
                 m_model->fn_801609F8("act");
                 ManagerTask::s_table->SetFlag(m_id);
@@ -270,7 +270,7 @@ void Score::OnAttack(AttackCallbackParam &param) {
 
 void Score::SetupModel(int index) {
     m_model->CreateModel(index, 0);
-    m_model->fn_80161FC8(0, boost::weak_ptr<CharInfo>(m_charInfo));
+    m_model->EnableCollisionSetting(0, boost::weak_ptr<CharInfo>(m_charInfo));
 
     boost::weak_ptr<CharaColliAttack> weakAttack = m_model->fn_80161428(0);
     if (boost::shared_ptr<CharaColliAttack> attack = weakAttack.lock()) {

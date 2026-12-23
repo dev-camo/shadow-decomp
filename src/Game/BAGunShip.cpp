@@ -55,10 +55,10 @@ BAGunShip::BAGunShip(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
 
     m_model = fn_8015F800(RESOURCE_STAGE_GADGET, s_modelFile);
     m_model->CreateModel(0, 0);
-    m_model->fn_80160C28(0);
+    m_model->SetupMotion(0);
     m_model->fn_8015FF60();
     m_motion = m_model->fn_801602B4(0);
-    m_model->fn_80161BD8(0, boost::weak_ptr<CharInfo>(m_charInfo), 0);
+    m_model->EnableCollisionSetting(0, boost::weak_ptr<CharInfo>(m_charInfo), 0);
     m_model->fn_80161230(0, -1);
 
     boost::weak_ptr<CharaColliAttack> attackWeak = m_model->fn_80161428(0);

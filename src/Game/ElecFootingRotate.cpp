@@ -102,7 +102,7 @@ ElecFootingRotateObj::ElecFootingRotateObj(SetAdapter *owner, ElecFootingRotate 
     m_charInfo->m_rotation.x = m_charInfo->m_rotation.z = 0.0f;
     m_model = fn_8015F800(RESOURCE_STAGE_GADGET, "FOOTINGROTATE.BIN");
     m_model->CreateModel(0, 0);
-    m_model->fn_80161F08("col", boost::weak_ptr<CharInfo>(m_charInfo));
+    m_model->EnableCollisionSetting("col", boost::weak_ptr<CharInfo>(m_charInfo));
     UpdatePosition();
     UpdateModelMatrix();
 }

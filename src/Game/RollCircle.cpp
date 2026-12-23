@@ -71,7 +71,8 @@ RollCircleObj::RollCircleObj(SetAdapter *owner, RollCircle *holder, u32 index)
     m_charInfo->m_rotateOrder = 1;
     m_model = fn_8015F800(RESOURCE_STAGE_GADGET, "ROLLCIRCLE.BIN");
     m_model->CreateModel(m_holder->m_params.model, 0);
-    m_model->fn_80161FC8(m_holder->m_params.model, boost::weak_ptr<CharInfo>(m_charInfo));
+    m_model->EnableCollisionSetting(m_holder->m_params.model,
+                                    boost::weak_ptr<CharInfo>(m_charInfo));
 
     {
         boost::shared_ptr<CharaColliAttack> attack =

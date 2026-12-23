@@ -194,7 +194,7 @@ Coaster::Coaster(Task *parent, SetAdapter *owner)
 
     m_model = fn_8015F800(RESOURCE_STAGE_GADGET, "COASTER.BIN");
     m_model->CreateModel(0, m_fading);
-    m_model->fn_80161FC8(0, boost::weak_ptr<CharInfo>(m_charInfo));
+    m_model->EnableCollisionSetting(0, boost::weak_ptr<CharInfo>(m_charInfo));
     SetupPath();
     BuildMatrices();
 
@@ -642,7 +642,7 @@ void Coaster::OnCommand(CharCommand &command) {
         if (m_state == 0 || m_state == 3) {
             m_handle->SetFlags(2);
             if (s_stage->field_0x12) {
-                m_model->fn_80160C28(0);
+                m_model->SetupMotion(0);
                 m_model->fn_8016082C(0);
                 m_model->fn_80160B18(0);
             }

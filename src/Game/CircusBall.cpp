@@ -163,7 +163,7 @@ CircusBall::CircusBall(Task *parent, SetAdapter *owner) : Gadget(parent, owner) 
         UnkResourceManager_800122D4::Instance()->GetData(RESOURCE_STAGE_GADGET, "CIRCUSBALL.BIN"));
     m_model = fn_8015F800(RESOURCE_STAGE_GADGET, "CIRCUSBALL.BIN");
     m_model->CreateModel(0, 0);
-    m_model->fn_80160C28(0);
+    m_model->SetupMotion(0);
     m_model->fn_8015FF60();
     m_position.Clear();
     UpdateModelMatrix();
@@ -176,7 +176,7 @@ CircusBall::~CircusBall() {
 }
 
 void CircusBall::StartCollision() {
-    m_model->fn_80161F08("ball", boost::weak_ptr<CharInfo>(m_charInfo));
+    m_model->EnableCollisionSetting("ball", boost::weak_ptr<CharInfo>(m_charInfo));
     m_model->m_collisionCallback =
         ColliDetectCallback(boost::bind(&CircusBall::OnCollision, this, _1));
     m_object = fn_801E72DC(0x400);

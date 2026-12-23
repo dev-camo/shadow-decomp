@@ -56,16 +56,17 @@ Stick::Stick(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     const char *nodeName = m_crashInfo->fn_802087BC();
     bool attached = false;
 
-    if (m_model->fn_80160BA0(entryName)) {
+    if (m_model->SetupMotion(entryName)) {
         m_model->fn_8015FF60();
         m_model->fn_80160960(entryName, 1);
         m_motionFlags.Set(0);
-        if (m_model->fn_80161AB8(nodeName, boost::weak_ptr<CharInfo>(m_charInfo), entryName)) {
+        if (m_model->EnableCollisionSetting(nodeName, boost::weak_ptr<CharInfo>(m_charInfo),
+                                            entryName)) {
             attached = true;
         }
     } else {
         m_motionFlags.Reset(0);
-        if (m_model->fn_80161F08(nodeName, boost::weak_ptr<CharInfo>(m_charInfo))) {
+        if (m_model->EnableCollisionSetting(nodeName, boost::weak_ptr<CharInfo>(m_charInfo))) {
             attached = true;
         }
     }
@@ -223,8 +224,8 @@ void Stick::ResetFromOwner(SetAdapter *owner) {
         m_loadedModel = m_params.model;
         m_model->CreateModel(m_crashInfo->fn_802087D8(), 0);
 
-        if (m_model->fn_80161F08(m_crashInfo->fn_802087BC(),
-                                 boost::weak_ptr<CharInfo>(m_charInfo))) {
+        if (m_model->EnableCollisionSetting(m_crashInfo->fn_802087BC(),
+                                            boost::weak_ptr<CharInfo>(m_charInfo))) {
             boost::weak_ptr<CharaColliAttack> weakAttack = m_model->fn_80161428(m_loadedModel);
 
             if (boost::shared_ptr<CharaColliAttack> attack = weakAttack.lock()) {
@@ -324,15 +325,17 @@ bool Stick::ShowBrokenModel() {
         m_model->CreateModel(m_crashInfo->fn_802087A0(), 0);
         UpdateModelMatrix();
 
-        if (m_model->fn_80160BA0(m_crashInfo->fn_802087A0())) {
+        if (m_model->SetupMotion(m_crashInfo->fn_802087A0())) {
             m_model->fn_8015FF60();
-            m_model->fn_80161AB8(m_crashInfo->fn_80208784(), boost::weak_ptr<CharInfo>(m_charInfo),
-                                 m_crashInfo->fn_802087A0());
+            m_model->EnableCollisionSetting(m_crashInfo->fn_80208784(),
+                                            boost::weak_ptr<CharInfo>(m_charInfo),
+                                            m_crashInfo->fn_802087A0());
             m_model->fn_801609F8(m_crashInfo->fn_802087A0());
             UpdateModelMatrix();
             m_state = STATE_BREAK_MOTION;
         } else if (m_crashInfo->fn_80208784() != 0) {
-            m_model->fn_80161F08(m_crashInfo->fn_80208784(), boost::weak_ptr<CharInfo>(m_charInfo));
+            m_model->EnableCollisionSetting(m_crashInfo->fn_80208784(),
+                                            boost::weak_ptr<CharInfo>(m_charInfo));
             m_state = STATE_DROP_WAIT;
         } else {
             /* Matching workaround: the store is written in both branches because the original

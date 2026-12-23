@@ -40,7 +40,7 @@ Switch::Switch(Task *parent, SetAdapter *owner) : Gadget(parent, owner), m_type(
     m_offModel = fn_8015F9D8(RESOURCE_COMMON_GADGET, 0xE1);
     m_offModel->CreateModel(2, 0);
 
-    m_model->fn_80161F08("col", boost::weak_ptr<CharInfo>(m_charInfo));
+    m_model->EnableCollisionSetting("col", boost::weak_ptr<CharInfo>(m_charInfo));
     m_model->field_0x10 = ColliDetectCallback(boost::bind(&Switch::OnTouch, this, _1));
     m_model->field_0x1C = ColliDetectCallback(boost::bind(&Switch::OnRelease, this, _1));
 

@@ -42,8 +42,8 @@ class BatteryBlackKiller : public TVehicleBase {
     virtual void GetPosition(Vector3 *position, UnkRotation3 *rotation);
     /* Clears the flags, passes 10 to fn_801B6570 and fn_801B6504, clears the frames, their
      * matrices and the angles, builds m_model from model resource 0xC4, selects its entry 0
-     * (CreateModel) and calls its fn_80160C28(0), fn_8015FF60, fn_8016082C(0), fn_80160B18(0),
-     * fn_80160C28(1), fn_8016082C(1), fn_80160B18(1) and fn_8015FF60 in this order, calls
+     * (CreateModel) and calls its SetupMotion(0), fn_8015FF60, fn_8016082C(0), fn_80160B18(0),
+     * SetupMotion(1), fn_8016082C(1), fn_80160B18(1) and fn_8015FF60 in this order, calls
      * UpdateModel, passes the resources 0xE9 and 0xE8 to fn_801B641C and fn_801B64B8 and calls
      * SetUpAttack. */
     virtual void fn_801B634C();

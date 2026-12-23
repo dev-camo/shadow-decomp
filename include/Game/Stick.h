@@ -74,9 +74,9 @@ class Stick : public Gadget {
     void StartCrashEffect();
     /* Returns false, changing nothing, when there is no crash information or its fn_802087A0
      * name (the broken entry, inferred) is null. Otherwise calls the model's fn_80161880 and
-     * fn_80162804, switches the model to that entry and places it. When fn_80160BA0 finds a
+     * fn_80162804, switches the model to that entry and places it. When SetupMotion finds a
      * motion of that name, it calls the model's fn_8015FF60, passes the fn_80208784 name, the
-     * character info and the entry's name to fn_80161AB8, passes the entry's name to
+     * character info and the entry's name to EnableCollisionSetting, passes the entry's name to
      * fn_801609F8, places the model again and enters STATE_BREAK_MOTION; otherwise it attaches
      * the character info to the node of the fn_80208784 name when that name is not null, and
      * enters STATE_DROP_WAIT. Then, when the resource has a record of the entry's name, it starts
@@ -114,7 +114,7 @@ class Stick : public Gadget {
     /* 0x5C */ boost::shared_ptr<GadgetBuilder::CrashInfoCtrl> m_crashInfo;
     /* 0x64 */ float m_timer; /* time until fn_8011E938 is called (in seconds, inferred) */
     /* 0x68 */ AudioLoopHandle m_sound;
-    /* Bit 0 is set when the constructor finds a motion for the intact entry (fn_80160BA0) and
+    /* Bit 0 is set when the constructor finds a motion for the intact entry (SetupMotion) and
      * cleared otherwise; STATE_INTACT plays that motion's sound events while it is set. A reset
      * does not touch it. */
     /* 0x84 */ UnkBitFlags_80014E04 m_motionFlags;

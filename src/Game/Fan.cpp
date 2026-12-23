@@ -115,7 +115,7 @@ Fan::Fan(Task *parent, SetAdapter *owner, UnkResourceKey modelKey) : Gadget(pare
 
     m_model = fn_8015F800(modelKey, s_modelFileName);
     m_model->CreateModel(0, 0);
-    m_model->fn_80160C28(0);
+    m_model->SetupMotion(0);
     m_model->fn_8015FF60();
     m_model->fn_80160A84(0, 1);
     m_motion = m_model->fn_801602B4(0);

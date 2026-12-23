@@ -762,7 +762,7 @@ bool GadgetModelInfo::EnableCollisionSettingSub(int index, boost::weak_ptr<CharI
     return false;
 }
 
-bool GadgetModelInfo::fn_80161FC8(int arg0, const boost::weak_ptr<CharInfo> &info) {
+bool GadgetModelInfo::EnableCollisionSetting(int arg0, const boost::weak_ptr<CharInfo> &info) {
     if (info.expired()) {
         return false;
     }
@@ -774,7 +774,8 @@ bool GadgetModelInfo::fn_80161FC8(int arg0, const boost::weak_ptr<CharInfo> &inf
     return false;
 }
 
-bool GadgetModelInfo::fn_80161F08(const char *nodeName, const boost::weak_ptr<CharInfo> &info) {
+bool GadgetModelInfo::EnableCollisionSetting(const char *nodeName,
+                                             const boost::weak_ptr<CharInfo> &info) {
     if (nodeName == 0 || info.expired()) {
         return false;
     }
@@ -786,8 +787,8 @@ bool GadgetModelInfo::fn_80161F08(const char *nodeName, const boost::weak_ptr<Ch
     return false;
 }
 
-bool GadgetModelInfo::fn_80161CDC(int index, boost::weak_ptr<CharInfo> info,
-                                  _stMtnPlayWork *motion) {
+bool GadgetModelInfo::EnableCollisionSetting(int index, boost::weak_ptr<CharInfo> info,
+                                             _stMtnPlayWork *motion) {
     const UnkModelProbeResource *entry = &field_0x30->m_probes[index];
     void *collision = UnkResourceManager_800122D4::Instance()->GetData(field_0x70, entry->fileName);
     if (collision != 0) {
@@ -807,7 +808,8 @@ bool GadgetModelInfo::fn_80161CDC(int index, boost::weak_ptr<CharInfo> info,
     return false;
 }
 
-bool GadgetModelInfo::fn_80161BD8(int arg0, const boost::weak_ptr<CharInfo> &info, int arg2) {
+bool GadgetModelInfo::EnableCollisionSetting(int arg0, const boost::weak_ptr<CharInfo> &info,
+                                             int arg2) {
     _stMtnPlayWork *motion = 0;
     for (std::list<UnkModelMotionData>::iterator it = field_0x58.begin(); it != field_0x58.end();
          ++it) {
@@ -820,14 +822,15 @@ bool GadgetModelInfo::fn_80161BD8(int arg0, const boost::weak_ptr<CharInfo> &inf
     }
     for (int i = 0; i < field_0x30->m_probeCount; i++) {
         if (arg0 == field_0x30->m_probes[i].id) {
-            return fn_80161CDC(i, info, motion);
+            return EnableCollisionSetting(i, info, motion);
         }
     }
     return false;
 }
 
-bool GadgetModelInfo::fn_80161AB8(const char *name, const boost::weak_ptr<CharInfo> &info,
-                                  const char *motionName) {
+bool GadgetModelInfo::EnableCollisionSetting(const char *name,
+                                             const boost::weak_ptr<CharInfo> &info,
+                                             const char *motionName) {
     if (name == 0 || motionName == 0) {
         return false;
     }
@@ -843,7 +846,7 @@ bool GadgetModelInfo::fn_80161AB8(const char *name, const boost::weak_ptr<CharIn
     }
     for (int i = 0; i < field_0x30->m_probeCount; i++) {
         if (strcmp(field_0x30->m_probes[i].name, name) == 0) {
-            return fn_80161CDC(i, info, motion);
+            return EnableCollisionSetting(i, info, motion);
         }
     }
     return false;
@@ -1070,7 +1073,7 @@ bool GadgetModelInfo::SetupMotionSub(int index) {
     return false;
 }
 
-bool GadgetModelInfo::fn_80160C28(int arg0) {
+bool GadgetModelInfo::SetupMotion(int arg0) {
     for (int i = 0; i < field_0x30->m_motionCount; i++) {
         if (arg0 == field_0x30->m_motions[i].field_0x18) {
             return SetupMotionSub(i);
@@ -1079,7 +1082,7 @@ bool GadgetModelInfo::fn_80160C28(int arg0) {
     return false;
 }
 
-bool GadgetModelInfo::fn_80160BA0(const char *name) {
+bool GadgetModelInfo::SetupMotion(const char *name) {
     if (name == 0) {
         return false;
     }

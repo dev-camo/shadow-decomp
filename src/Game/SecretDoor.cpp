@@ -99,9 +99,9 @@ SecretDoor::SecretDoor(Task *parent, SetAdapter *owner) : Gadget(parent, owner) 
 
     m_model = fn_8015F800(RESOURCE_COMMON_GADGET, s_modelFile);
     m_model->CreateModel(0, 0);
-    m_model->fn_80161F08("col0", boost::weak_ptr<CharInfo>(m_charInfo));
-    m_model->fn_80161F08("col1", boost::weak_ptr<CharInfo>(m_charInfo));
-    m_model->fn_80160BA0("mtn");
+    m_model->EnableCollisionSetting("col0", boost::weak_ptr<CharInfo>(m_charInfo));
+    m_model->EnableCollisionSetting("col1", boost::weak_ptr<CharInfo>(m_charInfo));
+    m_model->SetupMotion("mtn");
     m_model->fn_8015FF60();
     UpdateModelMatrix();
 }

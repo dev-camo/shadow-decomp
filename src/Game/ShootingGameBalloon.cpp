@@ -46,7 +46,7 @@ Balloon::Balloon(Task *parent, const UnkBalloonParam_8013B2C0 &param) : Task(par
     m_charInfo->m_position = m_param.m_position;
     m_model = fn_8015F800(RESOURCE_STAGE_GADGET, "SHOOTINGGAMEBALLOON.BIN");
     m_model->CreateModel(m_param.m_kind, 0);
-    m_model->fn_80161FC8(m_param.m_kind, boost::weak_ptr<CharInfo>(m_charInfo));
+    m_model->EnableCollisionSetting(m_param.m_kind, boost::weak_ptr<CharInfo>(m_charInfo));
 
     boost::weak_ptr<CharaColliAttack> weakAttack = m_model->fn_80161428(m_param.m_kind);
 

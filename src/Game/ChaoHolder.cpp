@@ -429,13 +429,13 @@ void Chao::UpdateModelMatrix() {
 void Chao::SetMotion(const ChaoMotion *motion, bool blend) {
     if (m_motion == 0) {
         m_model->CreateModel(motion->id, 0);
-        m_model->fn_80160C28(motion->id);
+        m_model->SetupMotion(motion->id);
         m_model->fn_8015FF60();
     } else if (m_motion->id != motion->id) {
         m_model->fn_80160670(m_motion->id);
         m_model->fn_80162804();
         m_model->CreateModel(motion->id, 0);
-        m_model->fn_80160C28(motion->id);
+        m_model->SetupMotion(motion->id);
         m_model->fn_8015FF60();
     }
 

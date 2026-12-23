@@ -32,7 +32,7 @@ ContainerUnbreak::ContainerUnbreak(Task *parent, SetAdapter *owner)
     m_model = fn_8015F9D8(RESOURCE_COMMON_GADGET, 0xCD);
     m_modelKind = m_kind;
     m_model->CreateModel(m_modelKind, 1);
-    m_model->fn_80161F08("col", boost::weak_ptr<CharInfo>(m_charInfo));
+    m_model->EnableCollisionSetting("col", boost::weak_ptr<CharInfo>(m_charInfo));
     m_state = STATE_START;
     ReadOwner(m_owner);
     UpdateModelMatrix();

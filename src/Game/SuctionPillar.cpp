@@ -36,7 +36,7 @@ SuctionPillar::SuctionPillar(Task *parent, SetAdapter *owner) : Gadget(parent, o
     ReadOwner(owner);
     m_model = fn_8015F800(RESOURCE_STAGE_GADGET, s_modelFile);
     m_model->CreateModel(0, 0);
-    m_model->fn_80161FC8(0, m_charInfo);
+    m_model->EnableCollisionSetting(0, m_charInfo);
 
     for (int i = 0; i < 2; i++) {
         m_objects[i] = fn_801E7128(boost::weak_ptr<CharInfo>(m_charInfo), 0x80);

@@ -57,7 +57,7 @@ ElecCube::ElecCube(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_model = new GadgetModelInfo(RESOURCE_STAGE_GADGET, "ROLLBLOCK.BIN");
     m_model->CreateModel(0, 0);
     CopyFromOwner(m_owner);
-    m_model->fn_80161F08("col", m_charInfo);
+    m_model->EnableCollisionSetting("col", m_charInfo);
     ApplyScale();
 
     switch (fn_8040EA90(3)) {

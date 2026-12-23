@@ -39,9 +39,9 @@ SetMagmaGuard::SetMagmaGuard(Task *parent, SetAdapter *owner) : Gadget(parent, o
     CopyFromOwner(owner);
     m_model = fn_8015F800(RESOURCE_STAGE_GADGET, "MAGMAGUARD.BIN");
     m_model->CreateModel(0, 0);
-    m_model->fn_80160C28(0);
+    m_model->SetupMotion(0);
     m_model->fn_8015FF60();
-    m_model->fn_80161BD8(0, boost::weak_ptr<CharInfo>(m_charInfo), 0);
+    m_model->EnableCollisionSetting(0, boost::weak_ptr<CharInfo>(m_charInfo), 0);
 
     boost::weak_ptr<CharaColliAttack> weakAttack = m_model->fn_80161428(0);
     if (boost::shared_ptr<CharaColliAttack> attack = weakAttack.lock()) {

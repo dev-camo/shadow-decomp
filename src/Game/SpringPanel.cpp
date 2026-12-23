@@ -133,7 +133,7 @@ SpringPanel::SpringPanel(Task *parent, SetAdapter *owner) : Gadget(parent, owner
     m_model = new GadgetModelInfo(RESOURCE_STAGE_GADGET, "SPRINGPANEL.BIN");
     m_model->CreateModel(0, 0);
     m_model->EnableMaterialSetting("mat");
-    m_model->fn_80161F08("col", boost::weak_ptr<CharInfo>(m_charInfo));
+    m_model->EnableCollisionSetting("col", boost::weak_ptr<CharInfo>(m_charInfo));
     m_model->m_collisionCallback =
         ColliDetectCallback(boost::bind(&SpringPanel::OnCollision, this, _1));
 

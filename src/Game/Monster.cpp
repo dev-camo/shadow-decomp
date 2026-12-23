@@ -311,7 +311,7 @@ void Monster::OnControl(int kind) {
     switch (kind) {
     case 0: /* START */
         if (m_state == 0) {
-            m_model->fn_80160C28(0);
+            m_model->SetupMotion(0);
             m_model->fn_80160A84(0, 1);
             m_model->fn_8016271C();
             m_target->PlayRefExternal(1);

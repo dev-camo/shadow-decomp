@@ -28,7 +28,7 @@ CityChaosEmerald::CityChaosEmerald(Task *parent, SetAdapter *owner) : Gadget(par
 
     m_model = fn_8015F800(RESOURCE_STAGE_GADGET, "CITYCHAOSEMERALD.BIN");
     m_model->CreateModel(0, 0);
-    m_model->fn_80161FC8(0, boost::weak_ptr<CharInfo>(m_charInfo));
+    m_model->EnableCollisionSetting(0, boost::weak_ptr<CharInfo>(m_charInfo));
 
     m_model->m_collisionCallback =
         ColliDetectCallback(boost::bind(&CityChaosEmerald::OnCollision, this, _1));

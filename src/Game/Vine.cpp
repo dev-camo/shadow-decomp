@@ -102,13 +102,13 @@ Vine::Vine(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_models[1] = fn_8015F800(RESOURCE_STAGE_GADGET, s_modelFile);
     m_models[1]->CreateModel(s_seed, 0);
     m_models[1]->fn_80162790();
-    m_models[0]->fn_80160BA0(s_vine);
+    m_models[0]->SetupMotion(s_vine);
     m_models[0]->fn_8015FF60();
-    m_models[1]->fn_80160BA0(s_seed);
+    m_models[1]->SetupMotion(s_seed);
     m_models[1]->fn_8015FF60();
     SetupSequences();
 
-    m_models[0]->fn_80161AB8(s_vine, boost::weak_ptr<CharInfo>(m_charInfo), s_vine);
+    m_models[0]->EnableCollisionSetting(s_vine, boost::weak_ptr<CharInfo>(m_charInfo), s_vine);
     {
         /* The original destroys weakAttack after the seed's two calls below and before the frame
          * search: they live in this block. */
@@ -118,7 +118,7 @@ Vine::Vine(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
             attack->field_0x55 = 1;
             attack->field_0x1C = AttackCallback(boost::bind(&Vine::OnAttack, this, _1));
         }
-        m_models[1]->fn_80161F08(s_seed, boost::weak_ptr<CharInfo>(m_charInfo));
+        m_models[1]->EnableCollisionSetting(s_seed, boost::weak_ptr<CharInfo>(m_charInfo));
         m_models[1]->fn_801611A4(s_seed, -1);
     }
 

@@ -25,7 +25,7 @@ SetMagma::SetMagma(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_modelEntry = m_params.model;
     m_model = fn_8015F800(RESOURCE_STAGE_GADGET, "MAGMA.BIN");
     m_model->CreateModel(m_modelEntry, 0);
-    m_model->fn_80161FC8(m_modelEntry, m_charInfo);
+    m_model->EnableCollisionSetting(m_modelEntry, m_charInfo);
     UpdateModelMatrix();
 }
 
@@ -82,7 +82,7 @@ void SetMagma::ResetFromOwner(SetAdapter *owner) {
 
         m_modelEntry = m_params.model;
         m_model->CreateModel(m_modelEntry, 0);
-        m_model->fn_80161FC8(m_modelEntry, m_charInfo);
+        m_model->EnableCollisionSetting(m_modelEntry, m_charInfo);
     }
 
     Vector3 start = m_charInfo->m_position;

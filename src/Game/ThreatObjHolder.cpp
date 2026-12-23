@@ -183,10 +183,10 @@ void ThreatObj::Update(float dt) {
     case 0:
         if (IsCharacterInRange()) {
             m_model->fn_8016271C();
-            m_model->fn_80160C28(m_holder->GetParams()->modelType);
+            m_model->SetupMotion(m_holder->GetParams()->modelType);
             m_model->fn_8015FF60();
             m_model->fn_80160A84(m_holder->GetParams()->modelType, m_modelEntry->field_0x0);
-            m_model->fn_80161FC8(m_holder->GetParams()->modelType, m_charInfo);
+            m_model->EnableCollisionSetting(m_holder->GetParams()->modelType, m_charInfo);
 
             {
                 boost::shared_ptr<CharaColliAttack> attack =

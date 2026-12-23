@@ -44,7 +44,8 @@ SetSuperComputer::SetSuperComputer(Task *parent, SetAdapter *owner) : Gadget(par
         UnkResourceManager_800122D4::Instance()->GetData(RESOURCE_STAGE_GADGET, s_modelFile));
     m_crashInfo = GadgetBuilder::fn_80208978(m_resource, 0);
     m_model->CreateModel(m_crashInfo->fn_802087D8(), 0);
-    m_model->fn_80161F08(m_crashInfo->fn_802087BC(), boost::weak_ptr<CharInfo>(m_charInfo));
+    m_model->EnableCollisionSetting(m_crashInfo->fn_802087BC(),
+                                    boost::weak_ptr<CharInfo>(m_charInfo));
 
     boost::weak_ptr<CharaColliAttack> weakAttack = m_model->fn_80161334(m_crashInfo->fn_802087BC());
     if (boost::shared_ptr<CharaColliAttack> attack = weakAttack.lock()) {

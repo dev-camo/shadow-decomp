@@ -43,7 +43,7 @@ ElecCircuit::ElecCircuit(Task *parent, SetAdapter *owner) : Gadget(parent, owner
     m_charInfo = fn_8015CB88(0x58, 4, "ElecCircuit");
     m_model = new GadgetModelInfo(RESOURCE_STAGE_GADGET, "CIRCUIT.BIN");
     m_model->CreateModel(0, 0);
-    m_model->fn_80161F08("col", m_charInfo);
+    m_model->EnableCollisionSetting("col", m_charInfo);
     CopyFromOwner(m_owner);
     m_state = 0;
     UpdateModelMatrix();
@@ -79,7 +79,7 @@ void ElecCircuit::UpdateBody(float dt) {
             m_model->fn_80161880();
             m_model->fn_80162804();
             m_model->CreateModel(1, 0);
-            m_model->fn_80160C28(0);
+            m_model->SetupMotion(0);
             m_model->fn_80160B18(0);
         }
         break;

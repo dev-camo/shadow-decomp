@@ -57,9 +57,10 @@ void SetDoor::Init() {
     m_modelIndex = m_params.model;
     m_model = fn_8015F800(RESOURCE_STAGE_GADGET, "DOOR.BIN");
     m_model->CreateModel(m_modelIndex, 1);
-    m_model->fn_80160C28(m_modelIndex);
+    m_model->SetupMotion(m_modelIndex);
     m_model->fn_8015FF60();
-    m_model->fn_80161BD8(m_modelIndex, boost::weak_ptr<CharInfo>(m_charInfo), m_modelIndex);
+    m_model->EnableCollisionSetting(m_modelIndex, boost::weak_ptr<CharInfo>(m_charInfo),
+                                    m_modelIndex);
 
     Vector3 center(m_params.x, m_params.y + m_params.height, m_params.z);
     Vector3 size(m_params.width, m_params.height, m_params.depth);
@@ -348,9 +349,9 @@ void SetDoor::ChangeModel(int index) {
     m_model->fn_801604FC();
     m_model->fn_80162804();
     m_model->CreateModel(index, 1);
-    m_model->fn_80160C28(index);
+    m_model->SetupMotion(index);
     m_model->fn_8015FF60();
-    m_model->fn_80161BD8(index, boost::weak_ptr<CharInfo>(m_charInfo), index);
+    m_model->EnableCollisionSetting(index, boost::weak_ptr<CharInfo>(m_charInfo), index);
 }
 
 } // namespace Door
@@ -424,7 +425,7 @@ void SetMorphDoor::Init() {
     m_layer->m_drawCallback = RenderDrawCallback(boost::bind(&SetMorphDoor::OnDraw, this, _1));
 
     m_model = fn_8015F800(RESOURCE_STAGE_GADGET, "MORPHDOOR.BIN");
-    m_model->fn_80161FC8(m_modelIndex, boost::weak_ptr<CharInfo>(m_charInfo));
+    m_model->EnableCollisionSetting(m_modelIndex, boost::weak_ptr<CharInfo>(m_charInfo));
 
     Vector3 center(m_params.x, m_params.y + m_params.height, m_params.z);
     Vector3 size(m_params.width, m_params.height, m_params.depth);

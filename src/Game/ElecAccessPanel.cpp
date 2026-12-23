@@ -84,7 +84,7 @@ ElecAccessPanel::ElecAccessPanel(Task *parent, SetAdapter *owner) : Gadget(paren
         m_state = 0;
         data->m_state = 0;
         m_model->fn_8015FA78(fn_80248AE0, 0);
-        m_model->fn_80161F08("col", boost::weak_ptr<CharInfo>(m_charInfo));
+        m_model->EnableCollisionSetting("col", boost::weak_ptr<CharInfo>(m_charInfo));
         m_model->m_collisionCallback =
             ColliDetectCallback(boost::bind(&ElecAccessPanel::OnCollision, this, _1));
     } else {

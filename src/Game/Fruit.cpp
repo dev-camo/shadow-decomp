@@ -33,7 +33,7 @@ FruitTask::FruitTask(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_model = fn_8015F9D8(RESOURCE_COMMON_GADGET, 0xD3);
     m_model->CreateModel(0, 0);
 
-    if (m_model->fn_80161FC8(0, m_charInfo)) {
+    if (m_model->EnableCollisionSetting(0, m_charInfo)) {
         boost::weak_ptr<CharaColliAttack> attackWeak = m_model->fn_80161428(0);
 
         if (boost::shared_ptr<CharaColliAttack> attack = attackWeak.lock()) {
@@ -185,7 +185,7 @@ bool FruitTask::SetupPart2000() {
         m_model->fn_80162804();
         m_model->CreateModel(2000, 0);
 
-        if (m_model->fn_80161FC8(2000, m_charInfo)) {
+        if (m_model->EnableCollisionSetting(2000, m_charInfo)) {
             boost::weak_ptr<CharaColliAttack> attackWeak = m_model->fn_80161428(2000);
 
             if (boost::shared_ptr<CharaColliAttack> attack = attackWeak.lock()) {

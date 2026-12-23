@@ -40,7 +40,7 @@ ElecSmallPillar::ElecSmallPillar(Task *parent, SetAdapter *owner) : Gadget(paren
     m_charInfo = fn_8015CB88(0x58, 4, "ElecSmallPillar");
     m_model = new GadgetModelInfo(RESOURCE_STAGE_GADGET, "SMALLPILLAR.BIN");
     m_model->CreateModel(0, 0);
-    m_model->fn_80161F08("col", m_charInfo);
+    m_model->EnableCollisionSetting("col", m_charInfo);
     CopyFromOwner(m_owner);
     UpdateModelMatrix();
 }

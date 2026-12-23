@@ -127,7 +127,7 @@ JumpBoard::JumpBoard(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_charInfo = fn_8015CD90(0xA, 4);
     m_model = fn_8015F9D8(RESOURCE_COMMON_GADGET, 0xD8);
     m_model->CreateModel(0, 0);
-    m_model->fn_80161F08("col", boost::weak_ptr<CharInfo>(m_charInfo));
+    m_model->EnableCollisionSetting("col", boost::weak_ptr<CharInfo>(m_charInfo));
     m_model->m_collisionCallback =
         ColliDetectCallback(boost::bind(&JumpBoard::OnCollision, this, _1));
     ReadOwner(m_owner);

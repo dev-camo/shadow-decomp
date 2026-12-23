@@ -55,7 +55,7 @@ CHECK_SIZEOF(FallBuildingParams, 0x4);
 struct FallBuildingConfig {
     /* 0x00 */ s32 field_0x0;  /* passed to CreateModel when the building is set up */
     /* 0x04 */ s32 field_0x4;  /* passed to CreateModel after the fall, or -1 */
-    /* 0x08 */ s32 field_0x8;  /* passed to fn_80160C28, fn_80160B18 and fn_801602B4 */
+    /* 0x08 */ s32 field_0x8;  /* passed to SetupMotion, fn_80160B18 and fn_801602B4 */
     /* 0x0C */ s32 field_0xC;  /* a part that gets a character info and an attack object */
     /* 0x10 */ s32 field_0x10; /* a second such part, or -1 */
     /* 0x14 */ s32 field_0x14; /* a third such part, or -1 */
@@ -171,7 +171,7 @@ FallBuilding::FallBuilding(FallBuildingHolder *holder, SetAdapter *owner)
     if (m_data->m_fallen == 0) {
         m_model->CreateModel(m_config->field_0x0, 0);
 
-        m_model->fn_80161FC8(m_config->field_0xC, boost::weak_ptr<CharInfo>(m_charInfo));
+        m_model->EnableCollisionSetting(m_config->field_0xC, boost::weak_ptr<CharInfo>(m_charInfo));
         {
             boost::shared_ptr<CharaColliAttack> attack =
                 m_model->fn_80161428(m_config->field_0xC).lock();
@@ -183,7 +183,8 @@ FallBuilding::FallBuilding(FallBuildingHolder *holder, SetAdapter *owner)
         }
 
         if (m_config->field_0x10 != -1) {
-            m_model->fn_80161FC8(m_config->field_0x10, boost::weak_ptr<CharInfo>(m_charInfo));
+            m_model->EnableCollisionSetting(m_config->field_0x10,
+                                            boost::weak_ptr<CharInfo>(m_charInfo));
 
             boost::shared_ptr<CharaColliAttack> attack =
                 m_model->fn_80161428(m_config->field_0x10).lock();
@@ -195,7 +196,8 @@ FallBuilding::FallBuilding(FallBuildingHolder *holder, SetAdapter *owner)
         }
 
         if (m_config->field_0x14 != -1) {
-            m_model->fn_80161FC8(m_config->field_0x14, boost::weak_ptr<CharInfo>(m_charInfo));
+            m_model->EnableCollisionSetting(m_config->field_0x14,
+                                            boost::weak_ptr<CharInfo>(m_charInfo));
 
             boost::shared_ptr<CharaColliAttack> attack =
                 m_model->fn_80161428(m_config->field_0x14).lock();
@@ -211,7 +213,7 @@ FallBuilding::FallBuilding(FallBuildingHolder *holder, SetAdapter *owner)
         } else {
             m_model->CreateModel(m_config->field_0x0, 0);
         }
-        m_model->fn_80160C28(m_config->field_0x8);
+        m_model->SetupMotion(m_config->field_0x8);
         m_model->fn_80160B18(m_config->field_0x8);
         m_model->fn_80162790();
     }
@@ -249,13 +251,14 @@ void FallBuilding::Update(float dt) {
                 m_model->fn_80162804();
                 m_model->CreateModel(m_config->field_0x4, 0);
             }
-            m_model->fn_80160C28(m_config->field_0x8);
+            m_model->SetupMotion(m_config->field_0x8);
 
-            m_model->fn_80161BD8(m_config->field_0xC, boost::weak_ptr<CharInfo>(m_charInfo),
-                                 m_config->field_0x8);
+            m_model->EnableCollisionSetting(
+                m_config->field_0xC, boost::weak_ptr<CharInfo>(m_charInfo), m_config->field_0x8);
             if (m_config->field_0x10 != -1) {
-                m_model->fn_80161BD8(m_config->field_0x10, boost::weak_ptr<CharInfo>(m_charInfo),
-                                     m_config->field_0x8);
+                m_model->EnableCollisionSetting(m_config->field_0x10,
+                                                boost::weak_ptr<CharInfo>(m_charInfo),
+                                                m_config->field_0x8);
             }
             m_model->fn_80160B18(m_config->field_0x8);
             UpdateModelMatrix();
@@ -307,16 +310,17 @@ void FallBuilding::Update(float dt) {
                 stMtnRequestCurrentFrame(motion.get(), 0, range.endFrame);
                 m_model->fn_8016271C();
 
-                m_model->fn_80161BD8(m_config->field_0xC, boost::weak_ptr<CharInfo>(m_charInfo),
-                                     m_config->field_0x8);
+                m_model->EnableCollisionSetting(m_config->field_0xC,
+                                                boost::weak_ptr<CharInfo>(m_charInfo),
+                                                m_config->field_0x8);
                 if (m_config->field_0x10 != -1) {
-                    m_model->fn_80161BD8(m_config->field_0x10,
-                                         boost::weak_ptr<CharInfo>(m_charInfo),
-                                         m_config->field_0x8);
+                    m_model->EnableCollisionSetting(m_config->field_0x10,
+                                                    boost::weak_ptr<CharInfo>(m_charInfo),
+                                                    m_config->field_0x8);
                 }
                 if (m_config->field_0x14 != -1) {
-                    m_model->fn_80161FC8(m_config->field_0x14,
-                                         boost::weak_ptr<CharInfo>(m_charInfo));
+                    m_model->EnableCollisionSetting(m_config->field_0x14,
+                                                    boost::weak_ptr<CharInfo>(m_charInfo));
                 }
                 m_state = 2;
             } else {

@@ -76,7 +76,7 @@ SetSecurityLaser::SetSecurityLaser(Task *parent, SetAdapter *owner)
     m_endModel = fn_8015F800(RESOURCE_STAGE_GADGET, s_modelFile);
     m_endModel->CreateModel(3, 0);
 
-    m_model->fn_80161FC8(m_loadedModelIndex, boost::weak_ptr<CharInfo>(m_charInfo));
+    m_model->EnableCollisionSetting(m_loadedModelIndex, boost::weak_ptr<CharInfo>(m_charInfo));
     m_colli = m_model->fn_80161614(m_loadedModelIndex);
 
     m_attack = fn_8005A300(
@@ -137,7 +137,8 @@ void SetSecurityLaser::ResetFromOwner(SetAdapter *owner) {
             m_model->fn_80162804();
             m_loadedModelIndex = m_modelIndex;
             m_model->CreateModel(m_loadedModelIndex, 0);
-            m_model->fn_80161FC8(m_loadedModelIndex, boost::weak_ptr<CharInfo>(m_charInfo));
+            m_model->EnableCollisionSetting(m_loadedModelIndex,
+                                            boost::weak_ptr<CharInfo>(m_charInfo));
             m_colli = m_model->fn_80161614(m_loadedModelIndex);
         }
 

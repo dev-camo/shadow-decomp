@@ -63,7 +63,7 @@ StoneStatue::StoneStatue(Task *parent, SetAdapter *owner)
 
     m_model = fn_8015F800(RESOURCE_STAGE_GADGET, "STONESTATUE.BIN");
     m_model->CreateModel(m_params.mirror, 0);
-    m_model->fn_80161FC8(0, boost::weak_ptr<CharInfo>(m_charInfo));
+    m_model->EnableCollisionSetting(0, boost::weak_ptr<CharInfo>(m_charInfo));
 
     {
         boost::weak_ptr<CharaColliBase> probe(m_model->fn_80161614(0));

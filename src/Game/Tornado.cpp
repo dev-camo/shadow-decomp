@@ -259,7 +259,7 @@ Tornado::Tornado(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
 
     m_model = fn_8015F800(RESOURCE_STAGE_GADGET, "TORNADO.BIN");
     m_model->CreateModel(0, 0);
-    m_model->fn_80160BA0("TornadoMtn");
+    m_model->SetupMotion("TornadoMtn");
     m_model->fn_801607A8("TornadoMtn");
     m_model->fn_8015FF60();
     m_model->fn_801609F8("TornadoMtn");

@@ -238,19 +238,20 @@ void SetBaseDoor::OnCollision(ColliDetectArgs &args) {
 void SetBaseDoor::LoadModels(int index) {
     m_model = fn_8015F800(RESOURCE_STAGE_GADGET, s_modelFile);
     m_model->CreateModel(index, 0);
-    if (m_model->fn_80160C28(index)) {
+    if (m_model->SetupMotion(index)) {
         m_model->fn_8015FF60();
         m_model->fn_80160A84(index, 1);
     }
-    m_model->fn_80161FC8(index, boost::weak_ptr<CharInfo>(m_charInfo));
+    m_model->EnableCollisionSetting(index, boost::weak_ptr<CharInfo>(m_charInfo));
 
     int motionIndex = index + MOTION_MODEL_OFFSET;
 
     m_motionModel = fn_8015F800(RESOURCE_STAGE_GADGET, s_modelFile);
     m_motionModel->CreateModel(motionIndex, 0);
-    m_motionModel->fn_80160C28(motionIndex);
+    m_motionModel->SetupMotion(motionIndex);
     m_model->fn_8015FF60();
-    m_motionModel->fn_80161BD8(motionIndex, boost::weak_ptr<CharInfo>(m_charInfo), motionIndex);
+    m_motionModel->EnableCollisionSetting(motionIndex, boost::weak_ptr<CharInfo>(m_charInfo),
+                                          motionIndex);
     m_motion = m_motionModel->fn_801602B4(motionIndex);
 }
 

@@ -29,7 +29,7 @@ BlastBreak::BlastBreak(Task *parent, SetAdapter *owner) : Gadget(parent, owner) 
     m_model = fn_8015F800(RESOURCE_COMMON_GADGET, "BLASTBREAK.BIN");
     m_model->CreateModel(0, 0);
 
-    if (m_model->fn_80161F08("col", boost::weak_ptr<CharInfo>(m_charInfo))) {
+    if (m_model->EnableCollisionSetting("col", boost::weak_ptr<CharInfo>(m_charInfo))) {
         boost::weak_ptr<CharaColliAttack> attackRef = m_model->fn_80161334("col");
 
         if (boost::shared_ptr<CharaColliAttack> attack = attackRef.lock()) {

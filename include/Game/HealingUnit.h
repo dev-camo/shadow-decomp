@@ -137,8 +137,8 @@ class HealingUnit : public GadgetPickup::PickupBase {
      * (PickupCharInfo(0x4E)), installs OnCommand as its command unit's handler, creates its target
      * (fn_801E4160 with 0x80 and 30), calls its fn_801DC984 with "HealingUnit" and installs
      * OnSetGrabPosition as its grab position handler; loads the model from HEALINGUNIT.BIN and
-     * calls its CreateModel(0, 0) and fn_80161FC8(0, m_charInfo). None of the pointers is tested
-     * for null. */
+     * calls its CreateModel(0, 0) and EnableCollisionSetting(0, m_charInfo). None of the pointers
+     * is tested for null. */
     virtual void Initialize(SetAdapter *owner);
     /* Runs UpdateMotion first while FLAG_MOVING is set, then advances the model when the model
      * pointer is not null, then the state:

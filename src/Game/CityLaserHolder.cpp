@@ -301,7 +301,7 @@ void CityLaser::SetState(int state) {
         break;
     case 2:
         m_model->CreateModel(0, 0);
-        m_model->fn_80160C28(0);
+        m_model->SetupMotion(0);
         m_model->fn_80160B18(0);
         UpdateModelMatrix();
         {
@@ -317,7 +317,7 @@ void CityLaser::SetState(int state) {
         break;
     case 3: {
         m_model->CreateModel(1, 0);
-        m_model->fn_80160C28(1);
+        m_model->SetupMotion(1);
         m_model->fn_80160B18(1);
 
         float halfLength = 0.5f * s_beamLength;

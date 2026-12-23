@@ -109,8 +109,8 @@ class FootingMovable : public Gadget {
 
     /* Builds the character info with its command unit and handler (OnCommand), reads the owner,
      * loads the model, selects the "model" entry (CreateModel) and attaches the character info to
-     * the part with that id (fn_80161FC8). Clears FLAG_SOUND and FLAG_SOUND_START; when the
-     * model's object at 0x30 is not null and has a record for that id (fn_80208848), keeps the
+     * the part with that id (EnableCollisionSetting). Clears FLAG_SOUND and FLAG_SOUND_START; when
+     * the model's object at 0x30 is not null and has a record for that id (fn_80208848), keeps the
      * low 16 bits of the record's word at 0x8 as m_moveSound and sets both flags. */
     FootingMovable(Task *parent, SetAdapter *owner);
     /* Stops m_sound. */

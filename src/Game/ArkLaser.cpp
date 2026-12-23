@@ -242,7 +242,7 @@ void ArkLaser::OnStateChange(int previous, int next) {
         break;
     case 2:
         m_model->CreateModel(0, 0);
-        m_model->fn_80160C28(0);
+        m_model->SetupMotion(0);
         m_model->fn_80160A84(0, 1);
         UpdateModelMatrix();
         break;

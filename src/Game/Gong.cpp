@@ -186,22 +186,22 @@ Gong::Gong(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
 
     m_model0 = fn_8015F800(RESOURCE_STAGE_GADGET, s_modelFileName);
     m_model0->CreateModel(0, 0);
-    m_model0->fn_80161FC8(0, boost::weak_ptr<CharInfo>(m_charInfo));
+    m_model0->EnableCollisionSetting(0, boost::weak_ptr<CharInfo>(m_charInfo));
 
     m_model2 = fn_8015F800(RESOURCE_STAGE_GADGET, s_modelFileName);
     m_model2->CreateModel(2, 0);
-    m_model2->fn_80161FC8(2, boost::weak_ptr<CharInfo>(m_charInfo));
+    m_model2->EnableCollisionSetting(2, boost::weak_ptr<CharInfo>(m_charInfo));
     m_model2->m_collisionCallback =
         ColliDetectCallback(boost::bind(&Gong::OnModel2Collision, this, _1));
-    m_model2->fn_80160C28(1);
+    m_model2->SetupMotion(1);
     m_model2->fn_8015FF60();
 
     m_model1 = fn_8015F800(RESOURCE_STAGE_GADGET, s_modelFileName);
     m_model1->CreateModel(1, 0);
-    m_model1->fn_80161FC8(1, boost::weak_ptr<CharInfo>(m_charInfo));
+    m_model1->EnableCollisionSetting(1, boost::weak_ptr<CharInfo>(m_charInfo));
     m_model1->m_collisionCallback =
         ColliDetectCallback(boost::bind(&Gong::OnModel1Collision, this, _1));
-    m_model1->fn_80160C28(0);
+    m_model1->SetupMotion(0);
     m_model1->fn_8015FF60();
 
     UpdateModelMatrix();

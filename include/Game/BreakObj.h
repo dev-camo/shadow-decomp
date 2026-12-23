@@ -18,17 +18,16 @@ class AttackCallbackParam;
 /* BreakObj (class name from RTTI; the gadget's descriptor is "BRK_OBJ"): a breakable object of
  * the BREAKOBJ.BIN model whose "kind" parameter selects the model entry; OnAttack names kinds 0 and
  * 1. The constructor reads the kind (m_kind has no other initial value, so when the owner's
- * parameter size is not 4 it keeps what the allocation held), sets up the model entry of that
- * kind and, when attaching the character info to that entry's part (fn_80161FC8) returns true
+ * parameter size is not 4 it keeps what the allocation held), sets up the model entry of that kind
+ * and, when attaching the character info to that entry's part (EnableCollisionSetting) returns true
  * and the part's attack object still exists, registers OnAttack with that attack object. The
  * constructor does not check the model pointer before its own calls: a failed GadgetModelInfo
- * allocation stores null and the constructor still calls the model's CreateModel. The first
- * update after construction switches the state from 0 to 1; OnAttack switches an accepted attack's
- * state 1 to 2, and the first update whose state switch then reads state 2 starts the break
- * effect, passes the owner to fn_800C9B34 and sets Task flag 0x01 (behaviour inferred). Each
- * update runs the model update before that switch. All member names, and the method names marked
- * "(name inferred)", are not original; the parameters' pointer, reference and const spellings are
- * inferred. */
+ * allocation stores null and the constructor still calls the model's CreateModel. The first update
+ * after construction switches the state from 0 to 1; OnAttack switches an accepted attack's state 1
+ * to 2, and the first update whose state switch then reads state 2 starts the break effect, passes
+ * the owner to fn_800C9B34 and sets Task flag 0x01 (behaviour inferred). Each update runs the model
+ * update before that switch. All member names, and the method names marked "(name inferred)", are
+ * not original; the parameters' pointer, reference and const spellings are inferred. */
 class BreakObj : public Gadget {
   public:
     BreakObj(Task *parent, SetAdapter *owner);

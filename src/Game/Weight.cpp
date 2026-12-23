@@ -101,7 +101,7 @@ Weight::Weight(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
 
     m_model = fn_8015F800(RESOURCE_COMMON_GADGET, "WEIGHT.BIN");
     m_model->CreateModel(0, 0);
-    m_model->fn_80161F08("col", boost::weak_ptr<CharInfo>(m_charInfo));
+    m_model->EnableCollisionSetting("col", boost::weak_ptr<CharInfo>(m_charInfo));
 
     boost::weak_ptr<CharaColliAttack> weakAttack = m_model->fn_80161334("col");
     if (boost::shared_ptr<CharaColliAttack> attack = weakAttack.lock()) {

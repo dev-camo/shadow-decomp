@@ -56,16 +56,17 @@ BreakableOrnament::BreakableOrnament(Task *parent, SetAdapter *owner, const char
     const char *nodeName = m_crashInfo->fn_802087BC();
     bool attached = false;
 
-    if (m_model->fn_80160BA0(recordName)) {
+    if (m_model->SetupMotion(recordName)) {
         m_model->fn_8015FF60();
         m_model->fn_80160960(recordName, 1);
         m_stateFlags.Set(0);
-        if (m_model->fn_80161AB8(nodeName, boost::weak_ptr<CharInfo>(m_charInfo), recordName)) {
+        if (m_model->EnableCollisionSetting(nodeName, boost::weak_ptr<CharInfo>(m_charInfo),
+                                            recordName)) {
             attached = true;
         }
     } else {
         m_stateFlags.Reset(0);
-        if (m_model->fn_80161F08(nodeName, boost::weak_ptr<CharInfo>(m_charInfo))) {
+        if (m_model->EnableCollisionSetting(nodeName, boost::weak_ptr<CharInfo>(m_charInfo))) {
             attached = true;
         }
     }
@@ -247,13 +248,15 @@ void BreakableOrnament::ResetFromOwner(SetAdapter *owner) {
         const char *nodeName = m_crashInfo->fn_802087BC();
         bool attached = false;
 
-        if (m_model->fn_80160BA0(recordName)) {
+        if (m_model->SetupMotion(recordName)) {
             m_model->fn_8015FF60();
             m_model->fn_80160960(recordName, 1);
-            if (m_model->fn_80161AB8(nodeName, boost::weak_ptr<CharInfo>(m_charInfo), recordName)) {
+            if (m_model->EnableCollisionSetting(nodeName, boost::weak_ptr<CharInfo>(m_charInfo),
+                                                recordName)) {
                 attached = true;
             }
-        } else if (m_model->fn_80161F08(nodeName, boost::weak_ptr<CharInfo>(m_charInfo))) {
+        } else if (m_model->EnableCollisionSetting(nodeName,
+                                                   boost::weak_ptr<CharInfo>(m_charInfo))) {
             attached = true;
         }
 
@@ -398,15 +401,17 @@ bool BreakableOrnament::ShowBrokenModel() {
         m_model->fn_80162804();
         m_model->CreateModel(m_crashInfo->fn_802087A0(), 1);
         UpdateModelMatrix();
-        if (m_model->fn_80160BA0(m_crashInfo->fn_802087A0())) {
+        if (m_model->SetupMotion(m_crashInfo->fn_802087A0())) {
             m_model->fn_8015FF60();
-            m_model->fn_80161AB8(m_crashInfo->fn_80208784(), boost::weak_ptr<CharInfo>(m_charInfo),
-                                 m_crashInfo->fn_802087A0());
+            m_model->EnableCollisionSetting(m_crashInfo->fn_80208784(),
+                                            boost::weak_ptr<CharInfo>(m_charInfo),
+                                            m_crashInfo->fn_802087A0());
             m_model->fn_801609F8(m_crashInfo->fn_802087A0());
             UpdateModelMatrix();
             m_state = 3;
         } else if (m_crashInfo->fn_80208784() != 0) {
-            m_model->fn_80161F08(m_crashInfo->fn_80208784(), boost::weak_ptr<CharInfo>(m_charInfo));
+            m_model->EnableCollisionSetting(m_crashInfo->fn_80208784(),
+                                            boost::weak_ptr<CharInfo>(m_charInfo));
             m_state = 4;
         } else {
             /* Matching workaround: state 4 is written out in this branch and in the one above,

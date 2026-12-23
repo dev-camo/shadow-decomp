@@ -128,7 +128,7 @@ void BombingWall::ReadOwner(SetAdapter *owner) {
 
 void BombingWall::SetupModel() {
     m_model->CreateModel(0, 0);
-    m_model->fn_80161FC8(0, boost::weak_ptr<CharInfo>(m_charInfo));
+    m_model->EnableCollisionSetting(0, boost::weak_ptr<CharInfo>(m_charInfo));
 
     boost::shared_ptr<CharaColliAttack> attack = m_model->fn_80161428(0).lock();
 
