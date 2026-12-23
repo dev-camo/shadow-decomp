@@ -467,8 +467,7 @@ void AudioGCN::fn_801F1E9C(int mode) {
 }
 
 void UnkReverb_801F1E24::fn_801F1E88() {
-    field_0x2 = field_0x1;
-    field_0x1 = 0;
+    SetField0x1(0);
 }
 
 /* Unless the reverb is already on: puts the library's high-quality reverb on aux bus A and
