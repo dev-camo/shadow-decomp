@@ -154,11 +154,11 @@ void EffectRayRW3::Render() {
             if (ray == 0) {
                 break;
             }
-            if (fn_8049A82C(m_vertices[i], 4, 0, rwIM3D_VERTEXXYZ | rwIM3D_VERTEXRGBA) != 0) {
-                fn_8049AAF8(rwPRIMTYPETRISTRIP);
+            if (RwIm3DTransform(m_vertices[i], 4, 0, rwIM3D_VERTEXXYZ | rwIM3D_VERTEXRGBA) != 0) {
+                RwIm3DRenderPrimitive(rwPRIMTYPETRISTRIP);
             }
         }
-        fn_8049A90C();
+        RwIm3DEnd();
         RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void *)fog);
         RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)vertexAlpha);
         RwRenderStateSet(rwRENDERSTATECULLMODE, (void *)cullMode);

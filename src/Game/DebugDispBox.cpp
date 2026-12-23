@@ -30,7 +30,7 @@ void DebugDispBox::Render(const Vector3 &center, const Vector3 &halfSize,
     RpClump *const clump = lbl_805F06E0;
     RwFrame *frame = static_cast<RwFrame *>(clump->object.parent);
     frame->modelling = fn_800591F0(matrix);
-    fn_8048722C(frame);
+    RwFrameUpdateObjects(frame);
 
     RwRGBA rgba = ToRwRGBA(color);
     fn_80037B84(clump, &rgba);

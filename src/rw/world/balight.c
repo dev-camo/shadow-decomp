@@ -26,7 +26,7 @@ typedef struct LightGlobals {
 } LightGlobals;
 CHECK_SIZEOF(LightGlobals, 0x4);
 
-#define LIGHTGLOBALS() RWPLUGINOFFSET(LightGlobals, lbl_805F15B4, lbl_805F14D8.globalsOffset)
+#define LIGHTGLOBALS() RWPLUGINOFFSET(LightGlobals, RwEngineInstance, lbl_805F14D8.globalsOffset)
 #define LIGHTGLOBAL(var) (LIGHTGLOBALS()->var)
 
 static RwPluginRegistry lbl_8056D828 = {sizeof(RpLight), sizeof(RpLight), 0, 0, NULL, NULL};
@@ -54,7 +54,7 @@ RpLight *fn_8045A784(RpLight *light, RwReal radius) {
 
     light->radius = radius;
     if (frame != NULL) {
-        fn_8048722C(frame);
+        RwFrameUpdateObjects(frame);
     }
     return light;
 }
@@ -90,13 +90,13 @@ RpLight *fn_8045AA44(RpLight *light, RwReal angle) {
 /* plugin registration with lights */
 RwInt32 fn_8045AAA0(RwInt32 size, RwUInt32 pluginID, RwPluginObjectConstructor constructor,
                     RwPluginObjectDestructor destructor, RwPluginObjectCopy copy) {
-    return fn_80481DC8(&lbl_8056D828, size, pluginID, constructor, destructor, copy);
+    return _rwPluginRegistryAddPlugin(&lbl_8056D828, size, pluginID, constructor, destructor, copy);
 }
 
 RwInt32 fn_8045AAE0(RwUInt32 pluginID, RwPluginDataChunkReadCallBack read,
                     RwPluginDataChunkWriteCallBack write,
                     RwPluginDataChunkGetSizeCallBack getSize) {
-    return fn_804815F0(&lbl_8056D828, pluginID, read, write, getSize);
+    return _rwPluginRegistryAddPluginStream(&lbl_8056D828, pluginID, read, write, getSize);
 }
 
 /* Reads a light: its header, then its plugin data */
@@ -106,15 +106,15 @@ RpLight *fn_8045AB1C(RwStream *stream) {
     LightChunk header;
     RpLight *light;
 
-    if (!fn_8047CF50(stream, rwID_STRUCT, &length, &version)) {
+    if (!RwStreamFindChunk(stream, rwID_STRUCT, &length, &version)) {
         return NULL;
     }
     if (version >= rwLIBRARYBASEVERSION && version <= RW_STREAM_VERSION) {
         memset(&header, 0, sizeof(header));
-        if (length != fn_80480D4C(stream, &header, length)) {
+        if (length != RwStreamRead(stream, &header, length)) {
             return NULL;
         }
-        fn_8047D254(&header, sizeof(header));
+        RwMemNative32(&header, sizeof(header));
 
         light = fn_8045AD34((header.typeAndFlags >> 16) & 0xFF);
         if (light == NULL) {
@@ -127,7 +127,7 @@ RpLight *fn_8045AB1C(RwStream *stream) {
         if (version < rwSTREAMLIGHTCONEVERSION) {
             /* older streams store the tangent of the cone angle */
             light->minusCosAngle =
-                -fn_80482340(1.0f / (1.0f + header.minusCosAngle * header.minusCosAngle));
+                -_rwSqrt(1.0f / (1.0f + header.minusCosAngle * header.minusCosAngle));
         } else {
             light->minusCosAngle = header.minusCosAngle;
         }
@@ -138,7 +138,7 @@ RpLight *fn_8045AB1C(RwStream *stream) {
         }
         light->object.flags = header.typeAndFlags;
 
-        if (fn_804816AC(&lbl_8056D828, stream, light) == NULL) {
+        if (_rwPluginRegistryReadDataChunks(&lbl_8056D828, stream, light) == NULL) {
             return NULL;
         }
         return light;
@@ -148,8 +148,8 @@ RpLight *fn_8045AB1C(RwStream *stream) {
 }
 
 RwBool fn_8045ACD4(RpLight *light) {
-    fn_80482144(&lbl_8056D828, light);
-    fn_8048D834(light);
+    _rwPluginRegistryDeInitObject(&lbl_8056D828, light);
+    _rwObjectHasFrameReleaseFrame(light);
     RwFreeListFree(LIGHTGLOBAL(lightFreeList), light);
     return TRUE;
 }
@@ -172,16 +172,16 @@ RpLight *fn_8045AD34(RwInt32 type) {
     rwLinkListInitialize(&light->WorldSectorsInLight);
     light->inWorld.prev = NULL;
     light->inWorld.next = NULL;
-    light->lightFrame = lbl_805F15B4->lightFrame - 1;
+    light->lightFrame = RwEngineInstance->lightFrame - 1;
     light->object.flags = rpLIGHTLIGHTATOMICS | rpLIGHTLIGHTWORLD;
-    fn_8048209C(&lbl_8056D828, light);
+    _rwPluginRegistryInitObject(&lbl_8056D828, light);
     return light;
 }
 
 /* engine plugin destructor: destroys the lights still in use, then the free list */
 void *fn_8045AE20(void *instance, RwInt32 offset, RwInt32 size) {
-    fn_804800DC(LIGHTGLOBAL(lightFreeList), fn_8045A760, NULL);
-    fn_8047FCDC(LIGHTGLOBAL(lightFreeList));
+    RwFreeListForAllUsed(LIGHTGLOBAL(lightFreeList), fn_8045A760, NULL);
+    RwFreeListDestroy(LIGHTGLOBAL(lightFreeList));
     LIGHTGLOBAL(lightFreeList) = NULL;
     lbl_805F14D8.numInstances--;
     return instance;
@@ -190,9 +190,9 @@ void *fn_8045AE20(void *instance, RwInt32 offset, RwInt32 size) {
 /* engine plugin constructor: the light free list */
 void *fn_8045AE98(void *instance, RwInt32 offset, RwInt32 size) {
     lbl_805F14D8.globalsOffset = offset;
-    LIGHTGLOBAL(lightFreeList) =
-        fn_8047FC04(lbl_8056D828.sizeOfStruct, lbl_805EDDB0, 4, lbl_805EDDB4, &lbl_805E15C8,
-                    rwMEMHINTDUR_GLOBAL | rwID_LIGHT);
+    LIGHTGLOBAL(lightFreeList) = RwFreeListCreateAndPreallocateSpace(
+        lbl_8056D828.sizeOfStruct, lbl_805EDDB0, 4, lbl_805EDDB4, &lbl_805E15C8,
+        rwMEMHINTDUR_GLOBAL | rwID_LIGHT);
     if (LIGHTGLOBAL(lightFreeList) != NULL) {
         lbl_805F14D8.numInstances++;
         return instance;

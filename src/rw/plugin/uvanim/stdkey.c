@@ -29,7 +29,7 @@ RtAnimAnimation *fn_804530CC(RwStream *stream, RtAnimAnimation *animation) {
     RwInt32 i;
     RpUVAnimKeyFrame *frames;
 
-    if (fn_8047D868(stream, &flags, sizeof(RwInt32)) == NULL) {
+    if (RwStreamReadInt32(stream, &flags, sizeof(RwInt32)) == NULL) {
         return NULL;
     }
     customData = fn_80454374(stream);
@@ -42,10 +42,10 @@ RtAnimAnimation *fn_804530CC(RwStream *stream, RtAnimAnimation *animation) {
     frame = frames;
     for (i = 0; i < animation->numFrames; i++) {
         /* the time and the six reals of the data */
-        if (fn_8047D784(stream, &frame->time, sizeof(RwReal) * 7) == NULL) {
+        if (RwStreamReadReal(stream, &frame->time, sizeof(RwReal) * 7) == NULL) {
             return NULL;
         }
-        if (fn_8047D868(stream, &prevIndex, sizeof(RwInt32)) == NULL) {
+        if (RwStreamReadInt32(stream, &prevIndex, sizeof(RwInt32)) == NULL) {
             return NULL;
         }
         frame->prevFrame = &frames[prevIndex];
@@ -63,7 +63,7 @@ RwBool fn_804531B0(const RtAnimAnimation *animation, RwStream *stream) {
     RwInt32 i;
     RpUVAnimKeyFrame *frames;
 
-    if (fn_8047D458(stream, &flags, sizeof(RwInt32)) == NULL) {
+    if (RwStreamWriteInt32(stream, &flags, sizeof(RwInt32)) == NULL) {
         return FALSE;
     }
     if (fn_8045441C(animation->customData, stream) == NULL) {
@@ -74,11 +74,11 @@ RwBool fn_804531B0(const RtAnimAnimation *animation, RwStream *stream) {
     numFrames = animation->numFrames;
     frame = frames;
     for (i = 0; i < numFrames; i++) {
-        if (fn_8047D350(stream, &frame->time, sizeof(RwReal) * 7) == NULL) {
+        if (RwStreamWriteReal(stream, &frame->time, sizeof(RwReal) * 7) == NULL) {
             return FALSE;
         }
         prevIndex = frame->prevFrame - frames;
-        if (fn_8047D458(stream, &prevIndex, sizeof(RwInt32)) == NULL) {
+        if (RwStreamWriteInt32(stream, &prevIndex, sizeof(RwInt32)) == NULL) {
             return FALSE;
         }
         frame++;

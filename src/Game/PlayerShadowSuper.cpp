@@ -286,14 +286,14 @@ void UnkSuperObject_8027EFC4::UpdateModels(float dt) {
             if (m_models[i] != 0) {
                 RwFrame *frame = static_cast<RwFrame *>(m_models[i]->object.parent);
                 frame->modelling = modelling;
-                fn_8048722C(frame);
+                RwFrameUpdateObjects(frame);
             }
         }
         for (int i = 0; i < 5; i++) {
             if (m_switchModels[i] != 0) {
                 RwFrame *frame = static_cast<RwFrame *>(m_switchModels[i]->object.parent);
                 frame->modelling = modelling;
-                fn_8048722C(frame);
+                RwFrameUpdateObjects(frame);
             }
         }
         if (!m_hidden) {

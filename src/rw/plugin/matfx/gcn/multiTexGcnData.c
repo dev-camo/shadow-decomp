@@ -115,8 +115,8 @@ static const RpMTEffect *fn_804A560C(const RpMTEffect *effect, RwStream *stream)
     MTEffectGameCubeStreamIndMtx indMtxRecord;
     RwUInt32 i;
 
-    if (fn_8047CEF0(stream, rwID_EXTENSION, fn_804A55CC(effect), RW_STREAM_VERSION,
-                    RW_STREAM_BUILD) == NULL) {
+    if (_rwStreamWriteVersionedChunkHeader(stream, rwID_EXTENSION, fn_804A55CC(effect),
+                                           RW_STREAM_VERSION, RW_STREAM_BUILD) == NULL) {
         return NULL;
     }
 
@@ -129,8 +129,8 @@ static const RpMTEffect *fn_804A560C(const RpMTEffect *effect, RwStream *stream)
     header.blendModes = ((data->srcBlend & 0xF) << 4) | (data->dstBlend & 0xF);
     memcpy(header.kColors, data->kColors, sizeof(header.kColors));
     memcpy(header.tevColors, data->tevColors, sizeof(header.tevColors));
-    fn_8047D1C8(header.tevColors, sizeof(header.tevColors));
-    if (fn_80480ED0(stream, &header, sizeof(header)) == NULL) {
+    RwMemLittleEndian16(header.tevColors, sizeof(header.tevColors));
+    if (RwStreamWrite(stream, &header, sizeof(header)) == NULL) {
         return NULL;
     }
 
@@ -147,8 +147,8 @@ static const RpMTEffect *fn_804A560C(const RpMTEffect *effect, RwStream *stream)
         texGenRecord.pad[2] = 0;
         texGenRecord.scale[0] = texGen->scaleS;
         texGenRecord.scale[1] = texGen->scaleT;
-        fn_8047D1C8(texGenRecord.scale, sizeof(texGenRecord.scale));
-        if (fn_80480ED0(stream, &texGenRecord, sizeof(texGenRecord)) == NULL) {
+        RwMemLittleEndian16(texGenRecord.scale, sizeof(texGenRecord.scale));
+        if (RwStreamWrite(stream, &texGenRecord, sizeof(texGenRecord)) == NULL) {
             return NULL;
         }
     }
@@ -181,11 +181,11 @@ static const RpMTEffect *fn_804A560C(const RpMTEffect *effect, RwStream *stream)
         tevRecord.color = tev->color;
         tevRecord.flags = tev->flags;
         tevRecord.indirect = tev->indirect;
-        fn_8047D158(&tevRecord.indirect, sizeof(tevRecord.indirect));
+        RwMemLittleEndian32(&tevRecord.indirect, sizeof(tevRecord.indirect));
         if (tev->texMap & rpMTGCNTEXMAPDISABLE) {
             tevRecord.flags |= rpMTGCNSTREAMTEXMAPDISABLE;
         }
-        if (fn_80480ED0(stream, &tevRecord, sizeof(tevRecord)) == NULL) {
+        if (RwStreamWrite(stream, &tevRecord, sizeof(tevRecord)) == NULL) {
             return NULL;
         }
     }
@@ -197,8 +197,8 @@ static const RpMTEffect *fn_804A560C(const RpMTEffect *effect, RwStream *stream)
         texMtxRecord.source = texMtx->source;
         texMtxRecord.flags = texMtx->flags;
         texMtxRecord.pad = 0;
-        if (fn_80480ED0(stream, &texMtxRecord, sizeof(texMtxRecord)) == NULL ||
-            fn_8047D350(stream, &texMtx->matrix[0][0], sizeof(Mtx)) == NULL) {
+        if (RwStreamWrite(stream, &texMtxRecord, sizeof(texMtxRecord)) == NULL ||
+            RwStreamWriteReal(stream, &texMtx->matrix[0][0], sizeof(Mtx)) == NULL) {
             return NULL;
         }
     }
@@ -210,8 +210,8 @@ static const RpMTEffect *fn_804A560C(const RpMTEffect *effect, RwStream *stream)
         indMtxRecord.source = indMtx->source;
         indMtxRecord.flags = indMtx->flags;
         indMtxRecord.scaleExp = indMtx->scaleExp;
-        if (fn_80480ED0(stream, &indMtxRecord, sizeof(indMtxRecord)) == NULL ||
-            fn_8047D350(stream, &indMtx->offset[0][0], sizeof(indMtx->offset)) == NULL) {
+        if (RwStreamWrite(stream, &indMtxRecord, sizeof(indMtxRecord)) == NULL ||
+            RwStreamWriteReal(stream, &indMtx->offset[0][0], sizeof(indMtx->offset)) == NULL) {
             return NULL;
         }
     }
@@ -227,7 +227,7 @@ static const RpMTEffect *fn_804A560C(const RpMTEffect *effect, RwStream *stream)
         indStageRecord.pad[0] = 0;
         indStageRecord.pad[1] = 0;
         indStageRecord.pad[2] = 0;
-        if (fn_80480ED0(stream, &indStageRecord, sizeof(indStageRecord)) == NULL) {
+        if (RwStreamWrite(stream, &indStageRecord, sizeof(indStageRecord)) == NULL) {
             return NULL;
         }
     }
@@ -246,7 +246,7 @@ static RpMTEffect *fn_804A5A94(RwStream *stream, RwPlatformID platformID, RwUInt
     MTEffectGameCube *data;
     RwUInt32 i;
 
-    if (fn_80480D4C(stream, &header, sizeof(header)) != sizeof(header)) {
+    if (RwStreamRead(stream, &header, sizeof(header)) != sizeof(header)) {
         return NULL;
     }
     effect = fn_804A5F48(header.numTevStages, header.numTexGens, header.numTexMtx,
@@ -260,13 +260,13 @@ static RpMTEffect *fn_804A5A94(RwStream *stream, RwPlatformID platformID, RwUInt
     data->srcBlend = (header.blendModes >> 4) & 0xF;
     data->dstBlend = header.blendModes & 0xF;
     memcpy(data->kColors, header.kColors, sizeof(data->kColors));
-    fn_8047D254(header.tevColors, sizeof(header.tevColors));
+    RwMemNative32(header.tevColors, sizeof(header.tevColors));
     memcpy(data->tevColors, header.tevColors, sizeof(data->tevColors));
 
     for (i = 0; i < data->numTexGens; i++) {
         MTEffectGameCubeTexGen *texGen = &data->texGens[i];
 
-        if (fn_80480D4C(stream, &texGenRecord, sizeof(texGenRecord)) != sizeof(texGenRecord)) {
+        if (RwStreamRead(stream, &texGenRecord, sizeof(texGenRecord)) != sizeof(texGenRecord)) {
             RwFree(effect);
             return NULL;
         }
@@ -275,7 +275,7 @@ static RpMTEffect *fn_804A5A94(RwStream *stream, RwPlatformID platformID, RwUInt
         texGen->src = texGenRecord.src;
         texGen->mtx = texGenRecord.mtx;
         texGen->postMtx = texGenRecord.postMtx;
-        fn_8047D254(texGenRecord.scale, sizeof(texGenRecord.scale));
+        RwMemNative32(texGenRecord.scale, sizeof(texGenRecord.scale));
         texGen->scaleS = texGenRecord.scale[0];
         texGen->scaleT = texGenRecord.scale[1];
     }
@@ -283,7 +283,7 @@ static RpMTEffect *fn_804A5A94(RwStream *stream, RwPlatformID platformID, RwUInt
     for (i = 0; i < data->numTevStages; i++) {
         MTEffectGameCubeTevStage *tev = &data->tevStages[i];
 
-        if (fn_80480D4C(stream, &tevRecord, sizeof(tevRecord)) != sizeof(tevRecord)) {
+        if (RwStreamRead(stream, &tevRecord, sizeof(tevRecord)) != sizeof(tevRecord)) {
             RwFree(effect);
             return NULL;
         }
@@ -311,7 +311,7 @@ static RpMTEffect *fn_804A5A94(RwStream *stream, RwPlatformID platformID, RwUInt
         tev->texMap = tevRecord.texMap;
         tev->color = tevRecord.color;
         tev->flags = tevRecord.flags;
-        fn_8047D254(&tevRecord.indirect, sizeof(tevRecord.indirect));
+        RwMemNative32(&tevRecord.indirect, sizeof(tevRecord.indirect));
         tev->indirect = tevRecord.indirect;
         if (tev->flags & rpMTGCNSTREAMTEXMAPDISABLE) {
             tev->texMap |= rpMTGCNTEXMAPDISABLE;
@@ -322,8 +322,8 @@ static RpMTEffect *fn_804A5A94(RwStream *stream, RwPlatformID platformID, RwUInt
     for (i = 0; i < data->numTexMtx; i++) {
         MTEffectGameCubeTexMtx *texMtx = &data->texMtx[i];
 
-        if (fn_80480D4C(stream, &texMtxRecord, sizeof(texMtxRecord)) != sizeof(texMtxRecord) ||
-            fn_8047D784(stream, &texMtx->matrix[0][0], sizeof(Mtx)) == NULL) {
+        if (RwStreamRead(stream, &texMtxRecord, sizeof(texMtxRecord)) != sizeof(texMtxRecord) ||
+            RwStreamReadReal(stream, &texMtx->matrix[0][0], sizeof(Mtx)) == NULL) {
             RwFree(effect);
             return NULL;
         }
@@ -335,8 +335,8 @@ static RpMTEffect *fn_804A5A94(RwStream *stream, RwPlatformID platformID, RwUInt
     for (i = 0; i < data->numIndMtx; i++) {
         MTEffectGameCubeIndMtx *indMtx = &data->indMtx[i];
 
-        if (fn_80480D4C(stream, &indMtxRecord, sizeof(indMtxRecord)) != sizeof(indMtxRecord) ||
-            fn_8047D784(stream, &indMtx->offset[0][0], sizeof(indMtx->offset)) == NULL) {
+        if (RwStreamRead(stream, &indMtxRecord, sizeof(indMtxRecord)) != sizeof(indMtxRecord) ||
+            RwStreamReadReal(stream, &indMtx->offset[0][0], sizeof(indMtx->offset)) == NULL) {
             RwFree(effect);
             return NULL;
         }
@@ -349,7 +349,7 @@ static RpMTEffect *fn_804A5A94(RwStream *stream, RwPlatformID platformID, RwUInt
     for (i = 0; i < data->numIndStages; i++) {
         MTEffectGameCubeIndStage *indStage = &data->indStages[i];
 
-        if (fn_80480D4C(stream, &indStageRecord, sizeof(indStageRecord)) !=
+        if (RwStreamRead(stream, &indStageRecord, sizeof(indStageRecord)) !=
             sizeof(indStageRecord)) {
             RwFree(effect);
             return NULL;

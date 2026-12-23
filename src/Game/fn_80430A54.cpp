@@ -126,7 +126,8 @@ void UnkEffectManagerRW3Data50::fn_80431D18(RwTexDictionary *dictionary,
             m_textures = new RwTexture *[count];
             for (int i = 0; i < m_count; ++i) {
                 if (m_items[i].m_name != 0) {
-                    m_textures[i] = fn_8048CFFC(m_dictionary, m_items[i].m_name);
+                    m_textures[i] =
+                        RwTexDictionaryFindNamedTexture(m_dictionary, m_items[i].m_name);
                     m_vertices[i * 4].u = m_items[i].m_u[0];
                     m_vertices[i * 4].v = m_items[i].m_v[0];
                     m_vertices[i * 4].z = RwIm2DGetNearScreenZ();
@@ -167,7 +168,7 @@ void UnkEffectManagerRW3Data50::fn_80431310() {
         return;
     }
     RwV3d position;
-    fn_80482458(&position, &m_parameters.m_position, &camera->viewMatrix);
+    RwV3dTransformPoint(&position, &m_parameters.m_position, &camera->viewMatrix);
     float farPlane = camera->farPlane;
     float nearPlane = camera->nearPlane;
     if (position.z < nearPlane) {
@@ -185,7 +186,7 @@ void UnkEffectManagerRW3Data50::fn_80431310() {
     float extent = (width > height ? width : height) * 0.5f;
     if (!(offset.x > extent || offset.x < -extent || offset.y > extent || offset.y < -extent)) {
         field_0x8D = 0;
-        float brightness = (extent - fn_804823F0(&offset)) / extent;
+        float brightness = (extent - RwV2dLength(&offset)) / extent;
         if (brightness < 0.0f) {
             brightness = 0.0f;
         }
@@ -239,7 +240,7 @@ void UnkEffectManagerRW3Data50::fn_80431310() {
     if (!(offset.x > width * 1.5f || offset.x < -width * 0.5f || offset.y > height * 1.5f ||
           offset.y < -height * 0.5f)) {
         field_0x8C = 0;
-        float farZ = lbl_805F15B4->dOpenDevice.zBufferFar;
+        float farZ = RwEngineInstance->dOpenDevice.zBufferFar;
         float nearZ = RwIm2DGetNearScreenZ();
         float screenRange = farZ - nearZ;
         float viewRange = farPlane - nearPlane;
@@ -315,7 +316,7 @@ void UnkEffectManagerRW3Data50::fn_80430DE8(unsigned char flag) {
     RwRenderStateGet(rwRENDERSTATEZWRITEENABLE, &zWrite);
     RwRenderStateGet(rwRENDERSTATEFOGENABLE, &fog);
     RwRenderStateGet(rwRENDERSTATETEXTUREFILTER, &filter);
-    if (fn_804854DC(camera)) {
+    if (RwCameraBeginUpdate(camera)) {
         RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDSRCALPHA);
         RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDONE);
         RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)TRUE);
@@ -336,9 +337,9 @@ void UnkEffectManagerRW3Data50::fn_80430DE8(unsigned char flag) {
                 }
             }
         }
-        fn_804854B4(camera);
+        RwCameraEndUpdate(camera);
     }
-    if (fn_804854DC(camera)) {
+    if (RwCameraBeginUpdate(camera)) {
         if (field_0x8D == 0 && flag == 0) {
             RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDONE);
             RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDONE);
@@ -352,7 +353,7 @@ void UnkEffectManagerRW3Data50::fn_80430DE8(unsigned char flag) {
         RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)zWrite);
         RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void *)fog);
         RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void *)filter);
-        fn_804854B4(camera);
+        RwCameraEndUpdate(camera);
     }
 }
 

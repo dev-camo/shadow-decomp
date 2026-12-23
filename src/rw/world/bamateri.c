@@ -20,7 +20,8 @@ typedef struct MaterialGlobals {
 } MaterialGlobals;
 CHECK_SIZEOF(MaterialGlobals, 0x4);
 
-#define MATERIALGLOBALS() RWPLUGINOFFSET(MaterialGlobals, lbl_805F15B4, lbl_805F14E8.globalsOffset)
+#define MATERIALGLOBALS()                                                                          \
+    RWPLUGINOFFSET(MaterialGlobals, RwEngineInstance, lbl_805F14E8.globalsOffset)
 #define MATERIALGLOBAL(var) (MATERIALGLOBALS()->var)
 
 static RwPluginRegistry lbl_8056D840 = {sizeof(RpMaterial), sizeof(RpMaterial), 0, 0, NULL, NULL};
@@ -41,10 +42,11 @@ static RwUInt32 lbl_805F14E0; /* material pipeline plugin data */
 /* material rights stream read */
 RwStream *fn_8045AF28(RwStream *stream, RwInt32 length, void *object, RwInt32 offset,
                       RwInt32 size) {
-    if (fn_8047D868(stream, (RwInt32 *)&lbl_805F14E4, sizeof(RwInt32)) == NULL) {
+    if (RwStreamReadInt32(stream, (RwInt32 *)&lbl_805F14E4, sizeof(RwInt32)) == NULL) {
         return NULL;
     }
-    if (length == 8 && fn_8047D868(stream, (RwInt32 *)&lbl_805F14E0, sizeof(RwInt32)) == NULL) {
+    if (length == 8 &&
+        RwStreamReadInt32(stream, (RwInt32 *)&lbl_805F14E0, sizeof(RwInt32)) == NULL) {
         return NULL;
     }
     return stream;
@@ -55,10 +57,12 @@ RwStream *fn_8045AFA4(RwStream *stream, RwInt32 length, const void *object, RwIn
                       RwInt32 size) {
     const RpMaterial *material = object;
 
-    if (fn_8047D458(stream, (RwInt32 *)&material->pipeline->pluginId, sizeof(RwInt32)) == NULL) {
+    if (RwStreamWriteInt32(stream, (RwInt32 *)&material->pipeline->pluginId, sizeof(RwInt32)) ==
+        NULL) {
         return NULL;
     }
-    if (fn_8047D458(stream, (RwInt32 *)&material->pipeline->pluginData, sizeof(RwInt32)) != NULL) {
+    if (RwStreamWriteInt32(stream, (RwInt32 *)&material->pipeline->pluginData, sizeof(RwInt32)) !=
+        NULL) {
         return stream;
     }
     return NULL;
@@ -78,9 +82,9 @@ RwInt32 fn_8045B020(const void *object, RwInt32 offset, RwInt32 size) {
 /* engine plugin constructor: the material free list */
 void *fn_8045B048(void *instance, RwInt32 offset, RwInt32 size) {
     lbl_805F14E8.globalsOffset = offset;
-    MATERIALGLOBAL(materialFreeList) =
-        fn_8047FC04(lbl_8056D840.sizeOfStruct, lbl_805EDDB8, 4, lbl_805EDDBC, &lbl_805E15F0,
-                    rwMEMHINTDUR_GLOBAL | rwID_MATERIAL);
+    MATERIALGLOBAL(materialFreeList) = RwFreeListCreateAndPreallocateSpace(
+        lbl_8056D840.sizeOfStruct, lbl_805EDDB8, 4, lbl_805EDDBC, &lbl_805E15F0,
+        rwMEMHINTDUR_GLOBAL | rwID_MATERIAL);
     if (MATERIALGLOBAL(materialFreeList) == NULL) {
         return NULL;
     }
@@ -91,7 +95,7 @@ void *fn_8045B048(void *instance, RwInt32 offset, RwInt32 size) {
 /* engine plugin destructor */
 void *fn_8045B0D8(void *instance, RwInt32 offset, RwInt32 size) {
     if (MATERIALGLOBAL(materialFreeList) != NULL) {
-        fn_8047FCDC(MATERIALGLOBAL(materialFreeList));
+        RwFreeListDestroy(MATERIALGLOBAL(materialFreeList));
         MATERIALGLOBAL(materialFreeList) = NULL;
     }
     lbl_805F14E8.numInstances--;
@@ -115,14 +119,14 @@ RpMaterial *fn_8045B13C(void) {
     material->texture = NULL;
     material->pipeline = NULL;
     material->surfaceProps = lbl_8056D858;
-    fn_8048209C(&lbl_8056D840, material);
+    _rwPluginRegistryInitObject(&lbl_8056D840, material);
     return material;
 }
 
 /* Releases a material; the last reference drops its texture and frees it */
 RwBool fn_8045B1F4(RpMaterial *material) {
     if (material->refCount == 1) {
-        fn_80482144(&lbl_8056D840, material);
+        _rwPluginRegistryDeInitObject(&lbl_8056D840, material);
         fn_8045B270(material, NULL);
         RwFreeListFree(MATERIALGLOBAL(materialFreeList), material);
     } else {
@@ -137,7 +141,7 @@ RpMaterial *fn_8045B270(RpMaterial *material, RwTexture *texture) {
         texture->refCount++;
     }
     if (material->texture != NULL) {
-        fn_8048CD8C(material->texture);
+        RwTextureDestroy(material->texture);
     }
     material->texture = texture;
     return material;
@@ -146,13 +150,13 @@ RpMaterial *fn_8045B270(RpMaterial *material, RwTexture *texture) {
 /* plugin registration with materials */
 RwInt32 fn_8045B2CC(RwInt32 size, RwUInt32 pluginID, RwPluginObjectConstructor constructor,
                     RwPluginObjectDestructor destructor, RwPluginObjectCopy copy) {
-    return fn_80481DC8(&lbl_8056D840, size, pluginID, constructor, destructor, copy);
+    return _rwPluginRegistryAddPlugin(&lbl_8056D840, size, pluginID, constructor, destructor, copy);
 }
 
 RwInt32 fn_8045B30C(RwUInt32 pluginID, RwPluginDataChunkReadCallBack read,
                     RwPluginDataChunkWriteCallBack write,
                     RwPluginDataChunkGetSizeCallBack getSize) {
-    return fn_804815F0(&lbl_8056D840, pluginID, read, write, getSize);
+    return _rwPluginRegistryAddPluginStream(&lbl_8056D840, pluginID, read, write, getSize);
 }
 
 /* Reads a material: its header, its texture, then its plugin data and rights */
@@ -163,17 +167,17 @@ RpMaterial *fn_8045B348(RwStream *stream) {
     RwRGBA color;
     RpMaterial *material;
 
-    if (!fn_8047CF50(stream, rwID_STRUCT, &length, &version)) {
+    if (!RwStreamFindChunk(stream, rwID_STRUCT, &length, &version)) {
         return NULL;
     }
     if (version >= rwLIBRARYBASEVERSION && version <= RW_STREAM_VERSION) {
         memset(&header, 0, sizeof(header));
-        if (length != fn_80480D4C(stream, &header, length)) {
+        if (length != RwStreamRead(stream, &header, length)) {
             return NULL;
         }
         /* the colour is bytes, which the conversion must not touch */
         color = header.color;
-        fn_8047D254(&header, sizeof(header));
+        RwMemNative32(&header, sizeof(header));
         header.color = color;
 
         material = fn_8045B13C();
@@ -185,12 +189,12 @@ RpMaterial *fn_8045B348(RwStream *stream) {
         material->texture = NULL;
 
         if (header.textured) {
-            if (!fn_8047CF50(stream, rwID_TEXTURE, NULL, &version)) {
+            if (!RwStreamFindChunk(stream, rwID_TEXTURE, NULL, &version)) {
                 fn_8045B1F4(material);
                 return NULL;
             }
             if (version >= rwLIBRARYBASEVERSION && version <= RW_STREAM_VERSION) {
-                material->texture = fn_80483D28(stream);
+                material->texture = RwTextureStreamRead(stream);
             } else {
                 fn_8045B1F4(material);
                 RPWORLDERROR((E_RW_BADVERSION));
@@ -200,12 +204,12 @@ RpMaterial *fn_8045B348(RwStream *stream) {
 
         lbl_805F14E4 = 0;
         lbl_805F14E0 = 0;
-        if (fn_804816AC(&lbl_8056D840, stream, material) == NULL) {
+        if (_rwPluginRegistryReadDataChunks(&lbl_8056D840, stream, material) == NULL) {
             fn_8045B1F4(material);
             return NULL;
         }
         if (lbl_805F14E4 != 0) {
-            fn_80481870(&lbl_8056D840, lbl_805F14E4, material, lbl_805F14E0);
+            _rwPluginRegistryInvokeRights(&lbl_8056D840, lbl_805F14E4, material, lbl_805F14E0);
         }
         return material;
     }

@@ -63,7 +63,7 @@ void EffectObjectRW3::Update(float deltaTime) {
                 matrix->pos.y = m_transform.values[1][3];
                 matrix->pos.z = m_transform.values[2][3];
                 matrix->flags &= ~(rwMATRIXTYPEORTHONORMAL | rwMATRIXINTERNALIDENTITY);
-                fn_8048722C(frame);
+                RwFrameUpdateObjects(frame);
             }
         }
     }

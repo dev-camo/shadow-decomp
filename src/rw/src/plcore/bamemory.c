@@ -26,29 +26,29 @@
 /* The free list a link in the list of all free lists belongs to */
 #define FREELISTFROMLINK(link) ((RwFreeList *)((RwUInt8 *)(link) - offsetof(RwFreeList, link)))
 
-static RwFreeList lbl_805E2A80; /* the free list of free lists */
+static RwFreeList _masterFreeList;
 
-static RwBool lbl_805EDEA0 = TRUE; /* whether free lists preallocate blocks (inferred) */
+static RwBool FreeListsEnabled = TRUE; /* whether free lists preallocate blocks */
 
-static RwLinkList lbl_805F1570;  /* all free lists */
-static RwFreeList *lbl_805F156C; /* the free list of free lists, while it is open */
-static RwBool lbl_805F1568;      /* whether free lists are open (inferred) */
+static RwLinkList _freeListList;       /* all free lists */
+static RwFreeList *_masterFreeListPtr; /* the free list of free lists, while it is open */
+static RwBool _freeListModuleOpen;     /* whether free lists are open */
 
-void fn_8047FA28(RwBool preallocate) {
-    lbl_805EDEA0 = preallocate;
+void _rwFreeListEnable(RwBool preallocate) {
+    FreeListsEnabled = preallocate;
 }
 
-static void fn_8047FC24(RwFreeList *freeList);
+static void _RwFreeListFree(RwFreeList *freeList);
 
 /* Creates a free list, or initializes freeList when it is not NULL, with numBlocksToPreallocate
  * blocks */
-static RwFreeList *fn_8047FA30(RwUInt32 entrySize, RwUInt32 entriesPerBlock, RwUInt32 alignment,
-                               RwUInt32 numBlocksToPreallocate, RwFreeList *freeList,
-                               RwUInt32 hint) {
+static RwFreeList *FreeListCreate(RwUInt32 entrySize, RwUInt32 entriesPerBlock, RwUInt32 alignment,
+                                  RwUInt32 numBlocksToPreallocate, RwFreeList *freeList,
+                                  RwUInt32 hint) {
     RwUInt32 heapSize;
     RwUInt32 alignedSize;
 
-    if (!lbl_805EDEA0) {
+    if (!FreeListsEnabled) {
         numBlocksToPreallocate = 0;
     }
     if (alignment == 0) {
@@ -56,8 +56,8 @@ static RwFreeList *fn_8047FA30(RwUInt32 entrySize, RwUInt32 entriesPerBlock, RwU
     }
 
     if (freeList == NULL) {
-        if (lbl_805F156C != NULL) {
-            freeList = RwFreeListAlloc(lbl_805F156C, hint & rwMEMHINTDUR_MASK);
+        if (_masterFreeListPtr != NULL) {
+            freeList = RwFreeListAlloc(_masterFreeListPtr, hint & rwMEMHINTDUR_MASK);
         } else {
             freeList = RwMalloc(sizeof(RwFreeList), hint & rwMEMHINTDUR_MASK);
         }
@@ -84,7 +84,7 @@ static RwFreeList *fn_8047FA30(RwUInt32 entrySize, RwUInt32 entriesPerBlock, RwU
             sizeof(RwLLLink) + heapSize + entriesPerBlock * alignedSize + alignment - 1, hint);
 
         if (block == NULL) {
-            fn_8047FC24(freeList);
+            _RwFreeListFree(freeList);
             return NULL;
         }
         block->prev = NULL;
@@ -94,23 +94,24 @@ static RwFreeList *fn_8047FA30(RwUInt32 entrySize, RwUInt32 entriesPerBlock, RwU
         numBlocksToPreallocate--;
     }
 
-    rwLinkListAddLLLink(&lbl_805F1570, &freeList->link);
+    rwLinkListAddLLLink(&_freeListList, &freeList->link);
     return freeList;
 }
 
-RwFreeList *fn_8047FBD8(RwInt32 entrySize, RwInt32 entriesPerBlock, RwInt32 alignment,
-                        RwUInt32 hint) {
-    return fn_8047FA30(entrySize, entriesPerBlock, alignment, 1, NULL, hint);
+RwFreeList *RwFreeListCreate(RwInt32 entrySize, RwInt32 entriesPerBlock, RwInt32 alignment,
+                             RwUInt32 hint) {
+    return FreeListCreate(entrySize, entriesPerBlock, alignment, 1, NULL, hint);
 }
 
-RwFreeList *fn_8047FC04(RwInt32 entrySize, RwInt32 entriesPerBlock, RwInt32 alignment,
-                        RwInt32 numBlocksToPreallocate, RwFreeList *freeList, RwUInt32 hint) {
-    return fn_8047FA30(entrySize, entriesPerBlock, alignment, numBlocksToPreallocate, freeList,
-                       hint);
+RwFreeList *RwFreeListCreateAndPreallocateSpace(RwInt32 entrySize, RwInt32 entriesPerBlock,
+                                                RwInt32 alignment, RwInt32 numBlocksToPreallocate,
+                                                RwFreeList *freeList, RwUInt32 hint) {
+    return FreeListCreate(entrySize, entriesPerBlock, alignment, numBlocksToPreallocate, freeList,
+                          hint);
 }
 
 /* Frees a free list's blocks, and the free list unless it is static */
-static void fn_8047FC24(RwFreeList *freeList) {
+static void _RwFreeListFree(RwFreeList *freeList) {
     RwLLLink *block = freeList->blockList.link.next;
     RwLLLink *end = &freeList->blockList.link;
 
@@ -122,21 +123,21 @@ static void fn_8047FC24(RwFreeList *freeList) {
     }
 
     if (!(freeList->flags & rwFREELISTFLAG_STATIC)) {
-        if (lbl_805F156C == freeList || lbl_805F156C == NULL) {
+        if (_masterFreeListPtr == freeList || _masterFreeListPtr == NULL) {
             RwFree(freeList);
         } else {
-            RwFreeListFree(lbl_805F156C, freeList);
+            RwFreeListFree(_masterFreeListPtr, freeList);
         }
     }
 }
 
-RwBool fn_8047FCDC(RwFreeList *freeList) {
+RwBool RwFreeListDestroy(RwFreeList *freeList) {
     rwLinkListRemoveLLLink(&freeList->link);
-    fn_8047FC24(freeList);
+    _RwFreeListFree(freeList);
     return TRUE;
 }
 
-void *fn_8047FDB0(RwFreeList *freeList, RwUInt32 hint) {
+void *_rwFreeListAllocReal(RwFreeList *freeList, RwUInt32 hint) {
     RwUInt8 bits;
     RwUInt8 mask;
     void *entry = NULL;
@@ -207,7 +208,7 @@ void *fn_8047FDB0(RwFreeList *freeList, RwUInt32 hint) {
     return entry;
 }
 
-/* Whether no entry of a block is in use (inferred helper; fn_8047FF50 contains its loop).
+/* Whether no entry of a block is in use (inferred helper; _rwFreeListFreeReal contains its loop).
  * Matching workaround: declared inline. As a plain static function it links to the same DOL bytes,
  * because its unused out-of-line copy is dropped at link; inline only keeps that copy out of the
  * per-object comparison. Revisit when that comparison ignores unreferenced local functions. */
@@ -221,7 +222,7 @@ static inline RwBool FreeListBlockUnused(RwUInt8 *bitmap, RwUInt32 heapSize) {
     return used == 0;
 }
 
-RwFreeList *fn_8047FF50(RwFreeList *freeList, void *mem) {
+RwFreeList *_rwFreeListFreeReal(RwFreeList *freeList, void *mem) {
     RwUInt32 heapSize;
     RwUInt8 *blockData;
     RwLLLink *block;
@@ -262,7 +263,8 @@ RwFreeList *fn_8047FF50(RwFreeList *freeList, void *mem) {
 }
 
 /* Calls callBack on each entry in use */
-RwFreeList *fn_804800DC(RwFreeList *freeList, void (*callBack)(void *mem, void *data), void *data) {
+RwFreeList *RwFreeListForAllUsed(RwFreeList *freeList, void (*callBack)(void *mem, void *data),
+                                 void *data) {
     RwInt32 heapSize;
     RwLLLink *block;
     RwLLLink *end;
@@ -314,67 +316,68 @@ RwFreeList *fn_804800DC(RwFreeList *freeList, void (*callBack)(void *mem, void *
     return freeList;
 }
 
-static void *fn_80480214(size_t size, RwUInt32 hint) {
+static void *HMalloc(size_t size, RwUInt32 hint) {
     return malloc(size);
 }
 
-static void *fn_80480234(void *mem, size_t newSize, RwUInt32 hint) {
+static void *HRealloc(void *mem, size_t newSize, RwUInt32 hint) {
     return realloc(mem, newSize);
 }
 
-static void *fn_80480254(size_t numObj, size_t sizeObj, RwUInt32 hint) {
+static void *HCalloc(size_t numObj, size_t sizeObj, RwUInt32 hint) {
     return calloc(numObj, sizeObj);
 }
 
 /* Opens free lists (inferred): the list of them and the free list of free lists, which is not in
  * that list */
 static inline RwBool FreeListsOpen(void) {
-    rwLinkListInitialize(&lbl_805F1570);
-    lbl_805F1568 = TRUE;
-    lbl_805F156C = fn_8047FA30(sizeof(RwFreeList), rwFREELISTFREELISTENTRIES,
-                               rwFREELISTFREELISTALIGNMENT, 0, &lbl_805E2A80, rwMEMHINTDUR_GLOBAL);
-    if (lbl_805F156C == NULL) {
-        lbl_805F1568 = FALSE;
+    rwLinkListInitialize(&_freeListList);
+    _freeListModuleOpen = TRUE;
+    _masterFreeListPtr =
+        FreeListCreate(sizeof(RwFreeList), rwFREELISTFREELISTENTRIES, rwFREELISTFREELISTALIGNMENT,
+                       0, &_masterFreeList, rwMEMHINTDUR_GLOBAL);
+    if (_masterFreeListPtr == NULL) {
+        _freeListModuleOpen = FALSE;
         return FALSE;
     }
-    rwLinkListRemoveLLLink(&lbl_805F156C->link);
+    rwLinkListRemoveLLLink(&_masterFreeListPtr->link);
     return TRUE;
 }
 
 /* Opens free lists and sets the engine's memory functions */
-RwBool fn_80480274(const RwMemoryFunctions *memFuncs) {
+RwBool _rwMemoryOpen(const RwMemoryFunctions *memFuncs) {
     if (!FreeListsOpen()) {
         return FALSE;
     }
 
     if (memFuncs != NULL) {
-        lbl_805F15B4->memoryFuncs = *memFuncs;
+        RwEngineInstance->memoryFuncs = *memFuncs;
     } else {
-        lbl_805F15B4->memoryFuncs.rwmalloc = fn_80480214;
-        lbl_805F15B4->memoryFuncs.rwfree = free;
-        lbl_805F15B4->memoryFuncs.rwrealloc = fn_80480234;
-        lbl_805F15B4->memoryFuncs.rwcalloc = fn_80480254;
+        RwEngineInstance->memoryFuncs.rwmalloc = HMalloc;
+        RwEngineInstance->memoryFuncs.rwfree = free;
+        RwEngineInstance->memoryFuncs.rwrealloc = HRealloc;
+        RwEngineInstance->memoryFuncs.rwcalloc = HCalloc;
     }
     return TRUE;
 }
 
 /* Destroys all free lists, then the free list of free lists */
-void fn_8048038C(void) {
-    RwLLLink *link = lbl_805F1570.link.next;
-    RwLLLink *end = &lbl_805F1570.link;
+void _rwMemoryClose(void) {
+    RwLLLink *link = _freeListList.link.next;
+    RwLLLink *end = &_freeListList.link;
 
     while (link != end) {
         RwFreeList *freeList = FREELISTFROMLINK(link);
 
-        fn_8047FCDC(freeList);
-        link = lbl_805F1570.link.next;
-        end = &lbl_805F1570.link;
+        RwFreeListDestroy(freeList);
+        link = _freeListList.link.next;
+        end = &_freeListList.link;
     }
-    fn_8047FCDC(lbl_805F156C);
-    lbl_805F156C = NULL;
-    lbl_805F1568 = FALSE;
+    RwFreeListDestroy(_masterFreeListPtr);
+    _masterFreeListPtr = NULL;
+    _freeListModuleOpen = FALSE;
 }
 
-RwMemoryFunctions *fn_80480530(void) {
-    return &lbl_805F15B4->memoryFuncs;
+RwMemoryFunctions *RwOsGetMemoryInterface(void) {
+    return &RwEngineInstance->memoryFuncs;
 }

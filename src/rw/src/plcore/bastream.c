@@ -7,7 +7,7 @@
 #define rwSTREAMSTREAMBLOCKSIZE 512
 
 #define RWSTREAMGLOBAL(var)                                                                        \
-    (RWPLUGINOFFSET(rwStreamGlobals, lbl_805F15B4, lbl_805F1580.globalsOffset)->var)
+    (RWPLUGINOFFSET(rwStreamGlobals, RwEngineInstance, streamModule.globalsOffset)->var)
 
 /* The engine globals of the stream module */
 typedef struct rwStreamGlobals {
@@ -15,35 +15,35 @@ typedef struct rwStreamGlobals {
 } rwStreamGlobals;
 CHECK_SIZEOF(rwStreamGlobals, 0x4);
 
-static RwFreeList lbl_805E2AA8; /* the stream free list */
+static RwFreeList _rwStreamFreeList;
 
-static RwInt32 lbl_805EDEA8 = 16; /* streams per free list block */
-static RwInt32 lbl_805EDEAC = 1;  /* free list blocks to preallocate */
+static RwInt32 _rwStreamFreeListBlockSize = 16;     /* streams per free list block */
+static RwInt32 _rwStreamFreeListPreallocBlocks = 1; /* free list blocks to preallocate */
 
-static RwModuleInfo lbl_805F1580; /* the stream module */
+static RwModuleInfo streamModule;
 
-void *fn_80480C6C(void *instance, RwInt32 offset, RwInt32 size) {
-    lbl_805F1580.globalsOffset = offset;
-    RWSTREAMGLOBAL(streamFreeList) =
-        fn_8047FC04(sizeof(RwStream), lbl_805EDEA8, 4, lbl_805EDEAC, &lbl_805E2AA8,
-                    rwMEMHINTDUR_GLOBAL | rwID_STREAMMODULE);
+void *_rwStreamModuleOpen(void *instance, RwInt32 offset, RwInt32 size) {
+    streamModule.globalsOffset = offset;
+    RWSTREAMGLOBAL(streamFreeList) = RwFreeListCreateAndPreallocateSpace(
+        sizeof(RwStream), _rwStreamFreeListBlockSize, 4, _rwStreamFreeListPreallocBlocks,
+        &_rwStreamFreeList, rwMEMHINTDUR_GLOBAL | rwID_STREAMMODULE);
     if (RWSTREAMGLOBAL(streamFreeList) == NULL) {
         return NULL;
     }
-    lbl_805F1580.numInstances++;
+    streamModule.numInstances++;
     return instance;
 }
 
-void *fn_80480CF8(void *instance, RwInt32 offset, RwInt32 size) {
+void *_rwStreamModuleClose(void *instance, RwInt32 offset, RwInt32 size) {
     if (RWSTREAMGLOBAL(streamFreeList) != NULL) {
-        fn_8047FCDC(RWSTREAMGLOBAL(streamFreeList));
+        RwFreeListDestroy(RWSTREAMGLOBAL(streamFreeList));
     }
-    lbl_805F1580.numInstances--;
+    streamModule.numInstances--;
     return instance;
 }
 
 /* Reads up to length bytes into buffer, returning the number read */
-RwUInt32 fn_80480D4C(RwStream *stream, void *buffer, RwUInt32 length) {
+RwUInt32 RwStreamRead(RwStream *stream, void *buffer, RwUInt32 length) {
     switch (stream->type) {
     case rwSTREAMFILE:
     case rwSTREAMFILENAME: {
@@ -79,7 +79,7 @@ RwUInt32 fn_80480D4C(RwStream *stream, void *buffer, RwUInt32 length) {
 }
 
 /* Writes length bytes from buffer; a memory stream's block grows to fit */
-RwStream *fn_80480ED0(RwStream *stream, const void *buffer, RwUInt32 length) {
+RwStream *RwStreamWrite(RwStream *stream, const void *buffer, RwUInt32 length) {
     switch (stream->type) {
     case rwSTREAMFILE:
     case rwSTREAMFILENAME: {
@@ -132,7 +132,7 @@ RwStream *fn_80480ED0(RwStream *stream, const void *buffer, RwUInt32 length) {
 }
 
 /* Skips offset bytes */
-RwStream *fn_804810FC(RwStream *stream, RwUInt32 offset) {
+RwStream *RwStreamSkip(RwStream *stream, RwUInt32 offset) {
     if (offset == 0) {
         return stream;
     }
@@ -171,7 +171,7 @@ RwStream *fn_804810FC(RwStream *stream, RwUInt32 offset) {
 
 /* Closes a stream: a file name stream's file is closed, and a written memory stream's block is
  * given to data */
-RwBool fn_8048124C(RwStream *stream, void *data) {
+RwBool RwStreamClose(RwStream *stream, void *data) {
     RwBool result;
 
     switch (stream->type) {
@@ -301,7 +301,7 @@ static inline RwStream *StreamInitialize(RwStream *stream, RwInt32 type, RwInt32
 
 /* Opens a stream: data is a file, a file name, the RwMemory to read or NULL, or the
  * RwStreamCustom */
-RwStream *fn_80481368(RwInt32 type, RwInt32 accessType, const void *data) {
+RwStream *RwStreamOpen(RwInt32 type, RwInt32 accessType, const void *data) {
     RwStream *stream =
         RwFreeListAlloc(RWSTREAMGLOBAL(streamFreeList), rwMEMHINTDUR_EVENT | rwID_STREAMMODULE);
     if (StreamInitialize(stream, type, accessType, data) == NULL) {

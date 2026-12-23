@@ -13,7 +13,7 @@ void *fn_804485BC(void *object, RwInt32 offset, RwInt32 size) {
 /* Engine plugin destructor: destroys the tank pipeline */
 void *fn_80448610(void *object, RwInt32 offset, RwInt32 size) {
     if (lbl_805F1450 != NULL) {
-        fn_8049B800(lbl_805F1450);
+        _rxPipelineDestroy(lbl_805F1450);
         lbl_805F1450 = NULL;
     }
     return object;

@@ -261,13 +261,13 @@ void UnkEffBeltObject_802DE6E8::Draw() {
                                    next->position.y + offset.y, next->position.z + offset.z);
                 offset = turn * offset;
             }
-            if (fn_8049A82C(vertices, 22, NULL, rwIM3D_VERTEXXYZ | rwIM3D_VERTEXRGBA) != NULL) {
-                fn_8049AAF8(rwPRIMTYPETRISTRIP);
+            if (RwIm3DTransform(vertices, 22, NULL, rwIM3D_VERTEXXYZ | rwIM3D_VERTEXRGBA) != NULL) {
+                RwIm3DRenderPrimitive(rwPRIMTYPETRISTRIP);
             }
             age++;
             next = m_points.Get(age);
         }
-        fn_8049A90C();
+        RwIm3DEnd();
 
         RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void *)fogEnable);
         RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)vertexAlphaEnable);

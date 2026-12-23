@@ -38,7 +38,8 @@ static void *fn_804475A8(void *object, RwInt32 offset, RwInt32 size) {
 
 /* Attaches the plugin */
 RwBool fn_80447640(void) {
-    lbl_805F144C = fn_80485D78(sizeof(void *), rpID_PTANKPLUGIN, fn_804485BC, fn_80448610);
+    lbl_805F144C =
+        RwEngineRegisterPlugin(sizeof(void *), rpID_PTANKPLUGIN, fn_804485BC, fn_80448610);
     if (lbl_805F144C >= 0) {
         lbl_805F1448 = fn_80458B6C(sizeof(RpPTankAtomicExtPrv *), rpID_PTANKPLUGIN, fn_80447598,
                                    fn_804475A8, NULL);

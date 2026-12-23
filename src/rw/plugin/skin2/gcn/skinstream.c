@@ -41,11 +41,11 @@ RwStream *fn_8044E89C(RwStream *stream, const RpGeometry *geometry) {
     RwInt32 maxWeights;
     const RpSkin *skin;
 
-    if (fn_8047CEF0(stream, rwID_STRUCT, fn_8044E7D0(geometry) - 12, RW_STREAM_VERSION,
-                    RW_STREAM_BUILD) == NULL) {
+    if (_rwStreamWriteVersionedChunkHeader(stream, rwID_STRUCT, fn_8044E7D0(geometry) - 12,
+                                           RW_STREAM_VERSION, RW_STREAM_BUILD) == NULL) {
         return NULL;
     }
-    if (fn_8047D458(stream, &id, sizeof(RwInt32)) == NULL) {
+    if (RwStreamWriteInt32(stream, &id, sizeof(RwInt32)) == NULL) {
         return NULL;
     }
 
@@ -55,22 +55,23 @@ RwStream *fn_8044E89C(RwStream *stream, const RpGeometry *geometry) {
     maxWeights = skin->maxNumWeightsForVertex;
     skinInfo =
         ((maxWeights & 0xFF) << 16) | ((skin->numBoneIds & 0xFF) << 8) | (skin->numBones & 0xFF);
-    if (fn_8047D458(stream, (RwInt32 *)&skinInfo, sizeof(RwUInt32)) == NULL) {
+    if (RwStreamWriteInt32(stream, (RwInt32 *)&skinInfo, sizeof(RwUInt32)) == NULL) {
         return NULL;
     }
-    if (fn_80480ED0(stream, skin->boneIds, skin->numBoneIds) == NULL) {
+    if (RwStreamWrite(stream, skin->boneIds, skin->numBoneIds) == NULL) {
         return NULL;
     }
     if (skin->maxNumWeightsForVertex > 1) {
         size = maxWeights * numVertices;
-        if (fn_80480ED0(stream, skin->indices, size) == NULL) {
+        if (RwStreamWrite(stream, skin->indices, size) == NULL) {
             return NULL;
         }
-        if (fn_80480ED0(stream, skin->weights, size) == NULL) {
+        if (RwStreamWrite(stream, skin->weights, size) == NULL) {
             return NULL;
         }
     }
-    if (fn_80480ED0(stream, skin->skinToBoneMatrices, skin->numBones * sizeof(RwMatrix)) == NULL) {
+    if (RwStreamWrite(stream, skin->skinToBoneMatrices, skin->numBones * sizeof(RwMatrix)) ==
+        NULL) {
         return NULL;
     }
     if (fn_8044BB18(stream, skin) != NULL) {
@@ -88,14 +89,14 @@ RwStream *fn_8044EAD0(RwStream *stream, RpGeometry *geometry) {
     RwPlatformID id;
     RpSkin *skin;
 
-    if (!fn_8047CF50(stream, rwID_STRUCT, &size, &version)) {
+    if (!RwStreamFindChunk(stream, rwID_STRUCT, &size, &version)) {
         return NULL;
     }
     if (version < rwLIBRARYBASEVERSION || version > RW_STREAM_VERSION) {
         RWERRORPLUGIN(rpID_SKINPLUGIN, (E_RW_BADVERSION));
         return NULL;
     }
-    if (fn_8047D868(stream, &id, sizeof(RwInt32)) == NULL) {
+    if (RwStreamReadInt32(stream, &id, sizeof(RwInt32)) == NULL) {
         return NULL;
     }
     if (id != rwID_GAMECUBE) {
@@ -104,7 +105,7 @@ RwStream *fn_8044EAD0(RwStream *stream, RpGeometry *geometry) {
 
     skin = RwFreeListAlloc(lbl_8056D708.freeList, rwMEMHINT_SKIN);
     memset(skin, 0, sizeof(RpSkin));
-    if (fn_8047D868(stream, (RwInt32 *)&skinInfo, sizeof(RwUInt32)) == NULL) {
+    if (RwStreamReadInt32(stream, (RwInt32 *)&skinInfo, sizeof(RwUInt32)) == NULL) {
         return NULL;
     }
     skin->numBones = skinInfo & 0xFF;
@@ -124,19 +125,19 @@ RwStream *fn_8044EAD0(RwStream *stream, RpGeometry *geometry) {
         skin->boneIds = (RwUInt8 *)(skin->skinToBoneMatrices + skin->numBones);
 
         size = skin->numBoneIds;
-        if (fn_80480D4C(stream, skin->boneIds, size) != size) {
+        if (RwStreamRead(stream, skin->boneIds, size) != size) {
             return NULL;
         }
         size = skin->maxNumWeightsForVertex * numVertices;
-        if (fn_80480D4C(stream, skin->indices, size) != size) {
+        if (RwStreamRead(stream, skin->indices, size) != size) {
             return NULL;
         }
         size = skin->maxNumWeightsForVertex * numVertices;
-        if (fn_80480D4C(stream, skin->weights, size) != size) {
+        if (RwStreamRead(stream, skin->weights, size) != size) {
             return NULL;
         }
         size = skin->numBones * sizeof(RwMatrix);
-        if (fn_80480D4C(stream, skin->skinToBoneMatrices, size) != size) {
+        if (RwStreamRead(stream, skin->skinToBoneMatrices, size) != size) {
             return NULL;
         }
     } else {
@@ -146,11 +147,11 @@ RwStream *fn_8044EAD0(RwStream *stream, RpGeometry *geometry) {
         skin->boneIds = (RwUInt8 *)(skin->skinToBoneMatrices + skin->numBones);
 
         size = skin->numBoneIds;
-        if (fn_80480D4C(stream, skin->boneIds, size) != size) {
+        if (RwStreamRead(stream, skin->boneIds, size) != size) {
             return NULL;
         }
         size = skin->numBones * sizeof(RwMatrix);
-        if (fn_80480D4C(stream, skin->skinToBoneMatrices, size) != size) {
+        if (RwStreamRead(stream, skin->skinToBoneMatrices, size) != size) {
             return NULL;
         }
     }

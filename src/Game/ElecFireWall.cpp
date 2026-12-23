@@ -160,8 +160,8 @@ void ElecFireWall::UpdatePartFrame() {
         if (m_partFrame != 0) {
             RwV3d scale = {1.0f, m_partScaleY, 1.0f};
 
-            fn_8048764C(m_partFrame, &scale, rwCOMBINEREPLACE);
-            fn_804876E8(m_partFrame, &m_partMatrix, rwCOMBINEPOSTCONCAT);
+            RwFrameScale(m_partFrame, &scale, rwCOMBINEREPLACE);
+            RwFrameTransform(m_partFrame, &m_partMatrix, rwCOMBINEPOSTCONCAT);
         }
     }
 }

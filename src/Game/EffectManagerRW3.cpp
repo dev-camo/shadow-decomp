@@ -20,7 +20,7 @@ EffectManagerRW3::EffectManagerRW3() : field_0x2C(0), field_0x30(0), field_0x34(
 
 EffectManagerRW3::~EffectManagerRW3() {
     if (field_0x34 != 0) {
-        fn_80489BDC(field_0x34);
+        RwRasterDestroy(field_0x34);
         field_0x34 = 0;
     }
 }
@@ -67,15 +67,15 @@ void EffectManagerRW3::fn_804325E8() {
             int width = camera->frameBuffer->width;
             int height = camera->frameBuffer->height;
             RwRect rect = {0, 0, width, height};
-            field_0x34 = fn_80489E74(0, 0, 0, rwRASTERTYPECAMERATEXTURE);
-            fn_80489DC4(
+            field_0x34 = RwRasterCreate(0, 0, 0, rwRASTERTYPECAMERATEXTURE);
+            RwRasterSubRaster(
                 field_0x34,
-                fn_80489E74(width, height, 0, rwRASTERTYPECAMERATEXTURE | rwRASTERFORMAT8888),
+                RwRasterCreate(width, height, 0, rwRASTERTYPECAMERATEXTURE | rwRASTERFORMAT8888),
                 &rect);
-            field_0x38 = fn_80489E74(0, 0, 0, rwRASTERTYPECAMERATEXTURE);
-            fn_80489DC4(
+            field_0x38 = RwRasterCreate(0, 0, 0, rwRASTERTYPECAMERATEXTURE);
+            RwRasterSubRaster(
                 field_0x38,
-                fn_80489E74(width, height, 0, rwRASTERTYPECAMERATEXTURE | rwRASTERFORMAT8888),
+                RwRasterCreate(width, height, 0, rwRASTERTYPECAMERATEXTURE | rwRASTERFORMAT8888),
                 &rect);
         }
     }
@@ -83,13 +83,13 @@ void EffectManagerRW3::fn_804325E8() {
 
 void EffectManagerRW3::fn_80432578() {
     if (field_0x34 != 0) {
-        fn_80489BDC(field_0x34->parent);
-        fn_80489BDC(field_0x34);
+        RwRasterDestroy(field_0x34->parent);
+        RwRasterDestroy(field_0x34);
         field_0x34 = 0;
     }
     if (field_0x38 != 0) {
-        fn_80489BDC(field_0x38->parent);
-        fn_80489BDC(field_0x38);
+        RwRasterDestroy(field_0x38->parent);
+        RwRasterDestroy(field_0x38);
         field_0x38 = 0;
     }
 }

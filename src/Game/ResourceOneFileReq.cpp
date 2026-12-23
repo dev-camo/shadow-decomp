@@ -243,7 +243,7 @@ static inline UnkTexNode_8006B7C8 *CreateTexList(RwTexDictionary *textures) {
     head->texture = NULL;
     head->prev = head;
     head->next = NULL;
-    fn_8048CBE0(textures, fn_8006B7C8, head);
+    RwTexDictionaryForAllTextures(textures, fn_8006B7C8, head);
     return head;
 }
 
@@ -393,7 +393,7 @@ bool ResourceOneFileReq::LoadFiles(UnkFile_8004CFB0 *file) {
         if (entry != NULL && HasExtension(entry->name, ".TXD")) {
             RwTexDictionary *textures = fn_8004BF40(file, index, NULL, NULL);
             if (textures != NULL) {
-                fn_8048D0C4(textures);
+                RwTexDictionarySetCurrent(textures);
                 fn_80038B58(textures, 6);
                 strncpy(field_0x14[i].name, entry->name, sizeof(field_0x14[i].name) - 1);
                 field_0x14[i].data = textures;

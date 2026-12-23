@@ -27,13 +27,13 @@ TexArray::TexArray(RwTexDictionary *dict) : m_rasters(NULL), m_count(0) {
     if (dict == NULL) {
         return;
     }
-    fn_8048CBE0(dict, CountTexture, &m_count);
+    RwTexDictionaryForAllTextures(dict, CountTexture, &m_count);
     m_rasters = static_cast<RwRaster **>(Alloc(m_count * sizeof(RwRaster *), __FILE__, __LINE__));
     if (m_rasters == NULL) {
         return;
     }
     RwRaster **first = m_rasters;
-    fn_8048CBE0(dict, StoreTexture, &m_rasters);
+    RwTexDictionaryForAllTextures(dict, StoreTexture, &m_rasters);
     m_rasters = first;
 }
 
@@ -49,7 +49,7 @@ CTexListRW::~CTexListRW() {
         delete m_textures;
     }
     if (m_dict != NULL) {
-        fn_8048CB38(m_dict);
+        RwTexDictionaryDestroy(m_dict);
     }
 }
 
@@ -58,12 +58,12 @@ int CTexListRW::Load(const void *data, u32 size) {
         RwMemory memory;
         memory.length = size;
         memory.start = const_cast<RwUInt8 *>(static_cast<const RwUInt8 *>(data));
-        RwStream *stream = fn_80481368(rwSTREAMMEMORY, rwSTREAMREAD, &memory);
+        RwStream *stream = RwStreamOpen(rwSTREAMMEMORY, rwSTREAMREAD, &memory);
         if (stream != NULL) {
-            if (fn_8047CF50(stream, rwID_TEXDICTIONARY, NULL, NULL)) {
-                m_dict = fn_80483FBC(stream);
+            if (RwStreamFindChunk(stream, rwID_TEXDICTIONARY, NULL, NULL)) {
+                m_dict = RwTexDictionaryStreamRead(stream);
             }
-            fn_8048124C(stream, &memory);
+            RwStreamClose(stream, &memory);
         }
         if (stream == NULL || m_dict == NULL) {
             return 0;
@@ -82,7 +82,7 @@ void CTexListRW::fn_803637CC(int texture, const std::int32_t *values, int valueC
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, NULL);
         return;
     }
-    fn_8048D0C4(m_dict);
+    RwTexDictionarySetCurrent(m_dict);
     if (m_textures != NULL) {
         RwRaster *raster = m_textures->Get(texture);
         if (raster != NULL) {

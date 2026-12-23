@@ -2,13 +2,13 @@
  * freed least recently used first when the heap is full. */
 #include "rw/rwcore.h"
 
-RwModuleInfo lbl_805F1578;
+RwModuleInfo resourcesModule;
 
-/* Initializes the module's globals at offset in the engine (inferred): creates the heap, unless
- * its size is 0, and empties the lists */
+/* Initializes the module's globals at offset in the engine: creates the heap, unless its size is 0,
+ * and empties the lists */
 static inline RwResourcesGlobals *ResourcesInit(RwInt32 offset) {
-    RwUInt32 heapSize = lbl_805F15B4->resArenaInitSize;
-    RwResourcesGlobals *globals = RWPLUGINOFFSET(RwResourcesGlobals, lbl_805F15B4, offset);
+    RwUInt32 heapSize = RwEngineInstance->resArenaInitSize;
+    RwResourcesGlobals *globals = RWPLUGINOFFSET(RwResourcesGlobals, RwEngineInstance, offset);
 
     if (heapSize != 0) {
         globals->memHeap = RwMalloc(heapSize, rwMEMHINTDUR_GLOBAL | rwID_RESOURCESMODULE);
@@ -16,7 +16,7 @@ static inline RwResourcesGlobals *ResourcesInit(RwInt32 offset) {
             RWERRORCORE((E_RW_NOMEM, heapSize));
             return NULL;
         }
-        if (!fn_80482984(globals->memHeap, heapSize)) {
+        if (!_rwResHeapInit(globals->memHeap, heapSize)) {
             RwFree(globals->memHeap);
             RWERRORCORE((E_RW_RESOURCEENTRYALLOC, 0));
             return NULL;
@@ -36,29 +36,29 @@ static inline RwResourcesGlobals *ResourcesInit(RwInt32 offset) {
 }
 
 /* Opens the resources module: its heap, of the engine's resources size, and its lists */
-void *fn_8048053C(void *instance, RwInt32 offset, RwInt32 size) {
-    lbl_805F1578.globalsOffset = offset;
+void *_rwResourcesOpen(void *instance, RwInt32 offset, RwInt32 size) {
+    resourcesModule.globalsOffset = offset;
     if (ResourcesInit(offset) == NULL) {
         return NULL;
     }
-    lbl_805F1578.numInstances++;
+    resourcesModule.numInstances++;
     return instance;
 }
 
 /* Closes the resources module: frees all entries and the heap */
-void *fn_80480690(void *instance, RwInt32 offset, RwInt32 size) {
-    fn_80480B08();
+void *_rwResourcesClose(void *instance, RwInt32 offset, RwInt32 size) {
+    RwResourcesEmptyArena();
     if (RWRESOURCESGLOBAL(memHeap) != NULL) {
-        fn_804829D4(RWRESOURCESGLOBAL(memHeap));
+        _rwResHeapClose(RWRESOURCESGLOBAL(memHeap));
         RwFree(RWRESOURCESGLOBAL(memHeap));
         RWRESOURCESGLOBAL(memHeap) = NULL;
     }
-    lbl_805F1578.numInstances--;
+    resourcesModule.numInstances--;
     return instance;
 }
 
 /* Frees an entry, after telling its owner; entries outside the lists are not in the heap */
-RwBool fn_8048071C(RwResEntry *entry) {
+RwBool RwResourcesFreeResEntry(RwResEntry *entry) {
     if (entry->destroyNotify != NULL) {
         entry->destroyNotify(entry);
     }
@@ -68,7 +68,7 @@ RwBool fn_8048071C(RwResEntry *entry) {
     if (entry->link.next != NULL) {
         rwLinkListRemoveLLLink(&entry->link);
         RWRESOURCESGLOBAL(currentSize) -= entry->size;
-        fn_804829DC(entry);
+        _rwResHeapFree(entry);
     } else {
         RwFree(entry);
     }
@@ -77,9 +77,9 @@ RwBool fn_8048071C(RwResEntry *entry) {
 
 /* Starts a frame: the entries used last frame join those used before it, and the emptied list
  * collects the entries used this frame */
-void fn_804807CC(void) {
+void _rwResourcesPurge(void) {
     RwResourcesGlobals *globals =
-        RWPLUGINOFFSET(RwResourcesGlobals, lbl_805F15B4, lbl_805F1578.globalsOffset);
+        RWPLUGINOFFSET(RwResourcesGlobals, RwEngineInstance, resourcesModule.globalsOffset);
     RwLLLink *usedEntries;
     RwLLLink *freeEntries;
     RwLLLink *first;
@@ -118,13 +118,13 @@ void fn_804807CC(void) {
 
 /* Allocates an entry of size bytes for an owner, freeing the least recently used entries until
  * it fits; ownerRef, when not NULL, is set to the entry and cleared when it is freed */
-RwResEntry *fn_80480878(void *owner, RwResEntry **ownerRef, RwInt32 size,
-                        RwResEntryDestroyNotify destroyNotify) {
+RwResEntry *RwResourcesAllocateResEntry(void *owner, RwResEntry **ownerRef, RwInt32 size,
+                                        RwResEntryDestroyNotify destroyNotify) {
     RwLLLink *oldestUsed;
     RwBool full = FALSE;
 
     while (!full) {
-        RwResEntry *entry = fn_80482A94(RWRESOURCESGLOBAL(memHeap), size + sizeof(RwResEntry));
+        RwResEntry *entry = _rwResHeapAlloc(RWRESOURCESGLOBAL(memHeap), size + sizeof(RwResEntry));
 
         if (entry != NULL) {
             entry->link.next = RWRESOURCESGLOBAL(usedEntries)->next;
@@ -142,19 +142,19 @@ RwResEntry *fn_80480878(void *owner, RwResEntry **ownerRef, RwInt32 size,
             return entry;
         } else {
             RwResourcesGlobals *globals =
-                RWPLUGINOFFSET(RwResourcesGlobals, lbl_805F15B4, lbl_805F1578.globalsOffset);
+                RWPLUGINOFFSET(RwResourcesGlobals, RwEngineInstance, resourcesModule.globalsOffset);
 
             if (globals->freeEntries->prev != globals->freeEntries) {
                 /* The least recently used entry from before this frame */
                 RwResEntry *oldest = (RwResEntry *)globals->freeEntries->prev;
 
-                fn_8048071C(oldest);
+                RwResourcesFreeResEntry(oldest);
             } else {
                 /* The least recently used entry from this frame */
                 oldestUsed = globals->usedEntries->prev;
                 if (oldestUsed != globals->usedEntries) {
                     globals->reusageSize += ((RwResEntry *)oldestUsed)->size;
-                    fn_8048071C((RwResEntry *)oldestUsed);
+                    RwResourcesFreeResEntry((RwResEntry *)oldestUsed);
                 } else {
                     full = TRUE;
                 }
@@ -170,7 +170,7 @@ RwResEntry *fn_80480878(void *owner, RwResEntry **ownerRef, RwInt32 size,
 }
 
 /* Frees all entries */
-RwBool fn_80480B08(void) {
+RwBool RwResourcesEmptyArena(void) {
     RwLLLink *cur;
     RwLLLink *end;
 
@@ -182,7 +182,7 @@ RwBool fn_80480B08(void) {
         RwResEntry *entry = (RwResEntry *)cur;
 
         cur = cur->next;
-        fn_8048071C(entry);
+        RwResourcesFreeResEntry(entry);
     }
 
     rwLinkListInitialize(&RWRESOURCESGLOBAL(entriesA));

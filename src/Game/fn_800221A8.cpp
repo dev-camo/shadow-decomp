@@ -854,7 +854,7 @@ extern "C" bool fn_80023B28(const RwV3d *center, RwV3d *motion, const RwV3d *edg
                     contact->z = center->z - offset.z;
                 }
                 if (distance != 0) {
-                    *distance = fn_80482300(&offset);
+                    *distance = RwV3dLength(&offset);
                 }
                 if (kind != 0) {
                     *kind = 1;
@@ -954,7 +954,7 @@ extern "C" bool fn_80023B28(const RwV3d *center, RwV3d *motion, const RwV3d *edg
             if (contact != 0) {
                 contact->x = contact->y = contact->z = 0.0f;
             }
-            float startDistance = fn_80482300(center);
+            float startDistance = RwV3dLength(center);
             if (distance != 0) {
                 *distance = startDistance;
             }
@@ -1299,7 +1299,7 @@ checked:;
     rel.z = sphere->center.z - corners[0]->z;
     float along = rel.x * normal.x + rel.y * normal.y + rel.z * normal.z;
     float inverseLength =
-        fn_80482394(normal.x * normal.x + normal.y * normal.y + normal.z * normal.z);
+        _rwInvSqrt(normal.x * normal.x + normal.y * normal.y + normal.z * normal.z);
     float planeDistance = along * inverseLength;
     if (planeDistance <= -radius) {
         return false;
@@ -1328,7 +1328,7 @@ checked:;
                 contact->z = corners[0]->z + onPlane.z;
             }
             if (distance != 0) {
-                *distance = fn_80482300(&toPlane);
+                *distance = RwV3dLength(&toPlane);
             }
             if (kind != 0) {
                 *kind = 0;

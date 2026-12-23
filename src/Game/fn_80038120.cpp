@@ -120,7 +120,7 @@ static RpAtomic *fn_80039380(RpAtomic *atomic, void *data) {
 static inline RwFrame *GetNextChild(RwFrame *frame, RwFrame *child) {
     RwFrame *next = NULL;
     s_currentFrame = child;
-    fn_8048752C(frame, fn_80039140, &next);
+    RwFrameForAllChildren(frame, fn_80039140, &next);
     return next;
 }
 
@@ -288,7 +288,7 @@ static RwFrame *fn_80038EC4(RwFrame *frame, void *data) {
         if (search->id == fn_8044758C(frame)) {
             search->frame = frame;
         } else {
-            fn_8048752C(frame, fn_80038EC4, data);
+            RwFrameForAllChildren(frame, fn_80038EC4, data);
         }
     }
     return frame;
@@ -298,7 +298,7 @@ extern "C" RwFrame *fn_80038E84(RwFrame *frame, int id) {
     UnkFrameSearch_80038E84 search;
     search.frame = NULL;
     search.id = id;
-    fn_8048752C(frame, fn_80038EC4, &search);
+    RwFrameForAllChildren(frame, fn_80038EC4, &search);
     return search.frame;
 }
 
@@ -325,13 +325,13 @@ static RwFrame *fn_80038DD8(RwFrame *frame, void *data) {
             }
         }
     }
-    fn_8048752C(frame, fn_80038DD8, data);
+    RwFrameForAllChildren(frame, fn_80038DD8, data);
     return frame;
 }
 
 extern "C" RwFrame *fn_80038D24(RpClump *clump, int id) {
     UnkNodeSearch_80038D24 search;
-    RwFrame *root = fn_804872D8(static_cast<RwFrame *>(clump->object.parent));
+    RwFrame *root = RwFrameGetRoot(static_cast<RwFrame *>(clump->object.parent));
     search.id = id;
     search.frame = NULL;
     fn_80038DD8(root, &search);
@@ -343,7 +343,7 @@ extern "C" RwFrame *fn_80038D24(RpClump *clump, int id) {
 static RwFrame *fn_80038CC8(RwFrame *frame, void *data) {
     RpHAnimHierarchy *hierarchy = fn_8044757C(frame);
     if (hierarchy == NULL) {
-        fn_8048752C(frame, fn_80038CC8, data);
+        RwFrameForAllChildren(frame, fn_80038CC8, data);
         return frame;
     }
     *static_cast<RpHAnimHierarchy **>(data) = hierarchy;
@@ -352,7 +352,8 @@ static RwFrame *fn_80038CC8(RwFrame *frame, void *data) {
 
 extern "C" void fn_80038C84(RpClump *clump) {
     RpHAnimHierarchy *hierarchy = NULL;
-    fn_8048752C(fn_804872D8(static_cast<RwFrame *>(clump->object.parent)), fn_80038CC8, &hierarchy);
+    RwFrameForAllChildren(RwFrameGetRoot(static_cast<RwFrame *>(clump->object.parent)), fn_80038CC8,
+                          &hierarchy);
     //! @bug fn_804474D8 reads the hierarchy's parent frame at once, so a clump without a
     //! hierarchy below its root fails. Builds without SHADOW_MATCHING skip the call then.
 #ifndef SHADOW_MATCHING
@@ -375,7 +376,7 @@ static RwTexture *fn_80038B88(RwTexture *texture, void *data) {
     RwInt32 maxAniso;
     fn_8049A6E4(texture, &lodBias, &biasClamp, &edgeLOD, &maxAniso);
     RwRaster *raster = texture->raster;
-    if (fn_80489CE4(raster) > 1) {
+    if (RwRasterGetNumLevels(raster) > 1) {
         RwTextureSetFilterMode(texture, filterMode);
         RwInt32 format = RwRasterGetFormat(raster);
         if (format & rwRASTERFORMATPALMASK) {
@@ -395,7 +396,8 @@ static RwTexture *fn_80038B88(RwTexture *texture, void *data) {
 }
 
 extern "C" int fn_80038B58(RwTexDictionary *dictionary, int filterMode) {
-    fn_8048CBE0(dictionary, fn_80038B88, reinterpret_cast<void *>(std::intptr_t(filterMode)));
+    RwTexDictionaryForAllTextures(dictionary, fn_80038B88,
+                                  reinterpret_cast<void *>(std::intptr_t(filterMode)));
     return TRUE;
 }
 

@@ -119,25 +119,25 @@ void UnkVolumeShadowManager_80028AE8::Render() {
     }
 
     m_manager->BeginVolumeShadows();
-    if (fn_804854DC(camera) != 0) {
+    if (RwCameraBeginUpdate(camera) != 0) {
         for (it = m_shadows.Begin(); it != m_shadows.End(); it++) {
             GeneralVolumeShadowBase *shadow = dynamic_cast<GeneralVolumeShadowBase *>((*it).get());
             if (shadow != 0) {
                 shadow->Render();
             }
         }
-        fn_804854B4(camera);
+        RwCameraEndUpdate(camera);
     }
 
     m_manager->SwitchVolumeShadowPass();
-    if (fn_804854DC(camera) != 0) {
+    if (RwCameraBeginUpdate(camera) != 0) {
         for (it = m_shadows.Begin(); it != m_shadows.End(); it++) {
             GeneralVolumeShadowBase *shadow = dynamic_cast<GeneralVolumeShadowBase *>((*it).get());
             if (shadow != 0) {
                 shadow->Render();
             }
         }
-        fn_804854B4(camera);
+        RwCameraEndUpdate(camera);
     }
 
     if (world != 0) {

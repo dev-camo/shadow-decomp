@@ -102,7 +102,7 @@ void KageTask::Draw(RednerDrawArgs &) {
     RwFrame *frame = static_cast<RwFrame *>(m_clump->object.parent);
     for (std::list<KageEntry>::iterator it = m_shadows.begin(); it != m_shadows.end(); it++) {
         frame->modelling = fn_800591F0(it->matrix);
-        fn_8048722C(frame);
+        RwFrameUpdateObjects(frame);
         fn_80456BC4(m_clump);
     }
 }

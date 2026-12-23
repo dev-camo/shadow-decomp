@@ -76,7 +76,7 @@ void fn_8049043C(void) {
         GXSetViewport(0.0f, 0.0f, lbl_805F164C->fbWidth, lbl_805F164C->xfbHeight, 0.0f, 1.0f);
     }
 
-    raster = lbl_805F15B4->curCamera->frameBuffer;
+    raster = RwEngineInstance->curCamera->frameBuffer;
     lbl_8056E07C[1] = 2.0f / lbl_805F164C->fbWidth;
     lbl_8056E07C[3] = -2.0f / lbl_805F164C->xfbHeight;
     GXGetProjectionv(lbl_805E3158);
@@ -91,7 +91,7 @@ void fn_8049043C(void) {
 /* Restores GX after 2D vertices: the viewport and scissor of the camera's raster when it is a
  * subraster, and the projection */
 static void fn_80490724(void) {
-    RwRaster *raster = lbl_805F15B4->curCamera->frameBuffer;
+    RwRaster *raster = RwEngineInstance->curCamera->frameBuffer;
 
     if (raster != raster->parent) {
         if (lbl_805F15F0 == 0) {

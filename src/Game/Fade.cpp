@@ -251,18 +251,18 @@ inline void UnkManager_80044254::LoadLogo() {
         fn_8047A3E0(buffer, size, 1, file);
         fn_8047A388(file);
 
-        stream = fn_80481368(rwSTREAMMEMORY, rwSTREAMREAD, &memory);
-        if (fn_8047CF50(stream, rwID_TEXDICTIONARY, NULL, NULL)) {
-            dictionary = fn_80483FBC(stream);
+        stream = RwStreamOpen(rwSTREAMMEMORY, rwSTREAMREAD, &memory);
+        if (RwStreamFindChunk(stream, rwID_TEXDICTIONARY, NULL, NULL)) {
+            dictionary = RwTexDictionaryStreamRead(stream);
             if (dictionary != NULL) {
-                texture = fn_8048CFFC(dictionary, s_logoName);
+                texture = RwTexDictionaryFindNamedTexture(dictionary, s_logoName);
                 if (texture != NULL) {
                     m_logoRaster = texture->raster;
-                    fn_8048CA00(texture, NULL);
+                    RwTextureSetRaster(texture, NULL);
                 }
-                fn_8048CB38(dictionary);
+                RwTexDictionaryDestroy(dictionary);
             }
-            fn_8048124C(stream, &memory);
+            RwStreamClose(stream, &memory);
         }
         RwFree(buffer);
     }
@@ -326,7 +326,7 @@ UnkManager_80044254::UnkManager_80044254()
 
 UnkManager_80044254::~UnkManager_80044254() {
     if (m_logoRaster != NULL) {
-        fn_80489BDC(m_logoRaster);
+        RwRasterDestroy(m_logoRaster);
         m_logoRaster = NULL;
     }
 }

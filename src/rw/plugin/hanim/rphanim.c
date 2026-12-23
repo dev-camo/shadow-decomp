@@ -33,8 +33,8 @@ static RwFrame *fn_80446A04(RwFrame *frame, void *data) {
             hierarchy->pNodeInfo[i].pFrame = frame;
         }
     }
-    fn_8048722C(frame);
-    fn_8048752C(frame, fn_80446A04, data);
+    RwFrameUpdateObjects(frame);
+    RwFrameForAllChildren(frame, fn_80446A04, data);
     return frame;
 }
 
@@ -44,8 +44,8 @@ static void *fn_80446AA8(void *instance, RwInt32 offset, RwInt32 size) {
     RtAnimInterpolatorInfo interpInfo;
 
     g_hAnimGlobals.HAnimFreeList =
-        fn_8047FC04(sizeof(RpHAnimHierarchy), lbl_805EDD70, 4, lbl_805EDD74, &lbl_805E1510,
-                    rwMEMHINTDUR_GLOBAL | rpID_HANIMPLUGIN);
+        RwFreeListCreateAndPreallocateSpace(sizeof(RpHAnimHierarchy), lbl_805EDD70, 4, lbl_805EDD74,
+                                            &lbl_805E1510, rwMEMHINTDUR_GLOBAL | rpID_HANIMPLUGIN);
     if (g_hAnimGlobals.HAnimFreeList == NULL) {
         instance = NULL;
     }
@@ -70,7 +70,7 @@ static void *fn_80446AA8(void *instance, RwInt32 offset, RwInt32 size) {
 /* engine plugin destructor: destroys the hierarchy free list */
 static void *fn_80446B90(void *instance, RwInt32 offset, RwInt32 size) {
     if (g_hAnimGlobals.HAnimFreeList != NULL) {
-        fn_8047FCDC(g_hAnimGlobals.HAnimFreeList);
+        RwFreeListDestroy(g_hAnimGlobals.HAnimFreeList);
         g_hAnimGlobals.HAnimFreeList = NULL;
     }
     return instance;
@@ -141,40 +141,40 @@ static RwStream *fn_80446D84(RwStream *stream, RwInt32 length, const void *objec
     RwInt32 streamVersion = 0x100;
     RwInt32 numNodes;
 
-    if (fn_8047D458(stream, &streamVersion, sizeof(streamVersion)) == NULL) {
+    if (RwStreamWriteInt32(stream, &streamVersion, sizeof(streamVersion)) == NULL) {
         return NULL;
     }
     frameExt = HANIMFRAME(object);
-    if (fn_8047D458(stream, &frameExt->id, sizeof(RwInt32)) == NULL) {
+    if (RwStreamWriteInt32(stream, &frameExt->id, sizeof(RwInt32)) == NULL) {
         return NULL;
     }
     animHierarchy = frameExt->hierarchy;
     if (animHierarchy != NULL && !(animHierarchy->flags & rpHANIMHIERARCHYSUBHIERARCHY)) {
-        if (fn_8047D458(stream, &animHierarchy->numNodes, sizeof(RwInt32)) == NULL) {
+        if (RwStreamWriteInt32(stream, &animHierarchy->numNodes, sizeof(RwInt32)) == NULL) {
             return NULL;
         }
-        if (fn_8047D458(stream, &animHierarchy->flags, sizeof(RwInt32)) == NULL) {
+        if (RwStreamWriteInt32(stream, &animHierarchy->flags, sizeof(RwInt32)) == NULL) {
             return NULL;
         }
-        if (fn_8047D458(stream, &animHierarchy->currentAnim->maxInterpKeyFrameSize,
-                        sizeof(RwInt32)) == NULL) {
+        if (RwStreamWriteInt32(stream, &animHierarchy->currentAnim->maxInterpKeyFrameSize,
+                               sizeof(RwInt32)) == NULL) {
             return NULL;
         }
         pNodeInfo = animHierarchy->pNodeInfo;
         for (i = 0; i < animHierarchy->numNodes; pNodeInfo++, i++) {
-            if (fn_8047D458(stream, &pNodeInfo->nodeID, sizeof(RwInt32)) == NULL) {
+            if (RwStreamWriteInt32(stream, &pNodeInfo->nodeID, sizeof(RwInt32)) == NULL) {
                 return NULL;
             }
-            if (fn_8047D458(stream, &pNodeInfo->nodeIndex, sizeof(RwInt32)) == NULL) {
+            if (RwStreamWriteInt32(stream, &pNodeInfo->nodeIndex, sizeof(RwInt32)) == NULL) {
                 return NULL;
             }
-            if (fn_8047D458(stream, &pNodeInfo->flags, sizeof(RwInt32)) == NULL) {
+            if (RwStreamWriteInt32(stream, &pNodeInfo->flags, sizeof(RwInt32)) == NULL) {
                 return NULL;
             }
         }
     } else {
         numNodes = 0;
-        if (fn_8047D458(stream, &numNodes, sizeof(numNodes)) == NULL) {
+        if (RwStreamWriteInt32(stream, &numNodes, sizeof(numNodes)) == NULL) {
             return NULL;
         }
     }
@@ -194,23 +194,24 @@ static RwStream *fn_80446F40(RwStream *stream, RwInt32 length, void *object, RwI
     RwInt32 maxInterpKeyFrameSize;
     void *ptr;
 
-    if (fn_8047D868(stream, &streamVersion, sizeof(streamVersion)) == NULL) {
+    if (RwStreamReadInt32(stream, &streamVersion, sizeof(streamVersion)) == NULL) {
         return NULL;
     }
     if (streamVersion != 0x100) {
         return NULL;
     }
-    if (fn_8047D868(stream, &frameExt->id, sizeof(RwInt32)) == NULL) {
+    if (RwStreamReadInt32(stream, &frameExt->id, sizeof(RwInt32)) == NULL) {
         return NULL;
     }
-    if (fn_8047D868(stream, &numNodes, sizeof(numNodes)) == NULL) {
+    if (RwStreamReadInt32(stream, &numNodes, sizeof(numNodes)) == NULL) {
         return NULL;
     }
     if (numNodes > 0) {
-        if (fn_8047D868(stream, &flags, sizeof(flags)) == NULL) {
+        if (RwStreamReadInt32(stream, &flags, sizeof(flags)) == NULL) {
             return NULL;
         }
-        if (fn_8047D868(stream, &maxInterpKeyFrameSize, sizeof(maxInterpKeyFrameSize)) == NULL) {
+        if (RwStreamReadInt32(stream, &maxInterpKeyFrameSize, sizeof(maxInterpKeyFrameSize)) ==
+            NULL) {
             return NULL;
         }
         pHierarchy = RwFreeListAlloc(g_hAnimGlobals.HAnimFreeList, rwMEMHINT_HANIM);
@@ -235,13 +236,13 @@ static RwStream *fn_80446F40(RwStream *stream, RwInt32 length, void *object, RwI
 
             pNodeInfo = pHierarchy->pNodeInfo;
             for (i = 0; i < pHierarchy->numNodes; pNodeInfo++, i++) {
-                if (fn_8047D868(stream, &pNodeInfo->nodeID, sizeof(RwInt32)) == NULL) {
+                if (RwStreamReadInt32(stream, &pNodeInfo->nodeID, sizeof(RwInt32)) == NULL) {
                     return NULL;
                 }
-                if (fn_8047D868(stream, &pNodeInfo->nodeIndex, sizeof(RwInt32)) == NULL) {
+                if (RwStreamReadInt32(stream, &pNodeInfo->nodeIndex, sizeof(RwInt32)) == NULL) {
                     return NULL;
                 }
-                if (fn_8047D868(stream, &pNodeInfo->flags, sizeof(RwInt32)) == NULL) {
+                if (RwStreamReadInt32(stream, &pNodeInfo->flags, sizeof(RwInt32)) == NULL) {
                     return NULL;
                 }
                 pNodeInfo->pFrame = NULL;
@@ -274,12 +275,12 @@ static RwInt32 fn_8044719C(const void *object, RwInt32 offset, RwInt32 sizeInObj
 RwBool fn_80447200(void) {
     RwInt32 success;
 
-    if (fn_80485D78(0, rpID_HANIMPLUGIN, fn_80446AA8, fn_80446B90) < 0) {
+    if (RwEngineRegisterPlugin(0, rpID_HANIMPLUGIN, fn_80446AA8, fn_80446B90) < 0) {
         return FALSE;
     }
-    g_hAnimGlobals.frameOffset = fn_804878D4(sizeof(RpHAnimFrameExtension), rpID_HANIMPLUGIN,
-                                             fn_80446BE0, fn_80446BFC, fn_80446C94);
-    success = fn_804836EC(rpID_HANIMPLUGIN, fn_80446F40, fn_80446D84, fn_8044719C);
+    g_hAnimGlobals.frameOffset = RwFrameRegisterPlugin(
+        sizeof(RpHAnimFrameExtension), rpID_HANIMPLUGIN, fn_80446BE0, fn_80446BFC, fn_80446C94);
+    success = RwFrameRegisterPluginStream(rpID_HANIMPLUGIN, fn_80446F40, fn_80446D84, fn_8044719C);
     return success >= 0 && g_hAnimGlobals.frameOffset >= 0;
 }
 

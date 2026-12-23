@@ -122,11 +122,11 @@ void CircusPole::OnDraw(RednerDrawArgs &args) {
     sphere.center.y = m_charInfo->m_position.y + 25.0f * m_scaleY;
     sphere.center.z = m_charInfo->m_position.z;
 
-    if (fn_804856C8(lbl_805F15B4->curCamera, &sphere)) {
+    if (RwCameraFrustumTestSphere(RwEngineInstance->curCamera, &sphere)) {
         RwFrame *frame = static_cast<RwFrame *>(m_clump->object.parent);
 
         fn_800E9CEC(frame, rwCOMBINEREPLACE, m_charInfo->m_rotation.y);
-        fn_804875B0(frame, &sphere.center, rwCOMBINEPOSTCONCAT);
+        RwFrameTranslate(frame, &sphere.center, rwCOMBINEPOSTCONCAT);
         fn_80456BC4(m_clump);
     }
 
@@ -134,11 +134,11 @@ void CircusPole::OnDraw(RednerDrawArgs &args) {
     sphere.center.y = m_charInfo->m_position.y - 25.0f * m_scaleY - 10.0f;
     sphere.center.z = m_charInfo->m_position.z;
 
-    if (fn_804856C8(lbl_805F15B4->curCamera, &sphere)) {
+    if (RwCameraFrustumTestSphere(RwEngineInstance->curCamera, &sphere)) {
         RwFrame *frame = static_cast<RwFrame *>(m_clump->object.parent);
 
         fn_800E9CEC(frame, rwCOMBINEREPLACE, m_charInfo->m_rotation.y);
-        fn_804875B0(frame, &sphere.center, rwCOMBINEPOSTCONCAT);
+        RwFrameTranslate(frame, &sphere.center, rwCOMBINEPOSTCONCAT);
         fn_80456BC4(m_clump);
     }
 }

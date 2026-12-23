@@ -352,7 +352,7 @@ void RocketBase::UpdateModelMatrix() {
 
     if (m_baseFrame != 0) {
         fn_800E9C64(m_baseFrame, rwCOMBINEREPLACE, DegreesToRadians(-m_params.angle));
-        fn_804876E8(m_baseFrame, &m_baseMatrix, rwCOMBINEPOSTCONCAT);
+        RwFrameTransform(m_baseFrame, &m_baseMatrix, rwCOMBINEPOSTCONCAT);
     }
 
     if (m_mountMatrix != 0 && m_rocket.get() != 0) {

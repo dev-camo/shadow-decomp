@@ -37,7 +37,7 @@ CHECK_SIZEOF(WorldGlobals, 0xC);
 #define LISTEDWORLD(link) ((RpListedWorld *)((RwUInt8 *)(link) - offsetof(RpListedWorld, nextEl)))
 
 #define WORLDGLOBAL(var)                                                                           \
-    (RWPLUGINOFFSET(WorldGlobals, lbl_805F15B4, lbl_805F1500.globalsOffset)->var)
+    (RWPLUGINOFFSET(WorldGlobals, RwEngineInstance, lbl_805F1500.globalsOffset)->var)
 
 RwPluginRegistry lbl_8056D898 = {sizeof(RpWorld), sizeof(RpWorld), 0, 0, NULL, NULL};
 
@@ -69,13 +69,13 @@ static inline void WorldSectorRenderAtomics(RpWorldSector *worldSector) {
         RpAtomic *atomic = tie->apAtom;
 
         if ((atomic->object.flags & rpATOMICRENDER) &&
-            atomic->renderFrame != lbl_805F15B4->renderFrame) {
+            atomic->renderFrame != RwEngineInstance->renderFrame) {
             const RwSphere *atomicBoundingSphere = fn_804566D0(atomic);
 
-            if (fn_804856C8(lbl_805F15B4->curCamera, atomicBoundingSphere)) {
+            if (RwCameraFrustumTestSphere(RwEngineInstance->curCamera, atomicBoundingSphere)) {
                 atomic->renderCallBack(atomic);
             }
-            atomic->renderFrame = lbl_805F15B4->renderFrame;
+            atomic->renderFrame = RwEngineInstance->renderFrame;
         }
         cur = cur->next;
     }
@@ -191,7 +191,7 @@ void fn_8045F6E0(RpSector *sector) {
 
         /* releases the sector's instance data, ties and plugin data */
         if (worldSector->repEntry != NULL) {
-            fn_8048071C(worldSector->repEntry);
+            RwResourcesFreeResEntry(worldSector->repEntry);
         }
         cur = worldSector->collAtomicsInWorldSector.link.next;
         end = &worldSector->collAtomicsInWorldSector.link;
@@ -207,7 +207,7 @@ void fn_8045F6E0(RpSector *sector) {
             cur = cur->next;
             fn_80460D80(lightTie);
         }
-        fn_80482144(&lbl_8056D880, worldSector);
+        _rwPluginRegistryDeInitObject(&lbl_8056D880, worldSector);
         if (worldSector->mesh != NULL) {
             fn_8045C2D4(worldSector->mesh);
             worldSector->mesh = NULL;
@@ -244,7 +244,7 @@ void fn_8045F7D0(RpSector *sector) {
 
         /* releases the sector's instance data, ties and plugin data */
         if (worldSector->repEntry != NULL) {
-            fn_8048071C(worldSector->repEntry);
+            RwResourcesFreeResEntry(worldSector->repEntry);
         }
         cur = worldSector->collAtomicsInWorldSector.link.next;
         end = &worldSector->collAtomicsInWorldSector.link;
@@ -260,7 +260,7 @@ void fn_8045F7D0(RpSector *sector) {
             cur = cur->next;
             fn_80460D80(lightTie);
         }
-        fn_80482144(&lbl_8056D880, worldSector);
+        _rwPluginRegistryDeInitObject(&lbl_8056D880, worldSector);
         if (worldSector->vertices != NULL) {
             RwFree(worldSector->vertices);
             worldSector->vertices = NULL;
@@ -311,7 +311,7 @@ void fn_8045F7D0(RpSector *sector) {
 /* engine plugin destructor */
 static void *fn_8045F9E8(void *instance, RwInt32 offset, RwInt32 size) {
     if (WORLDGLOBAL(worldListFreeList) != NULL) {
-        fn_8047FCDC(WORLDGLOBAL(worldListFreeList));
+        RwFreeListDestroy(WORLDGLOBAL(worldListFreeList));
         WORLDGLOBAL(worldListFreeList) = NULL;
     }
     fn_80462770();
@@ -325,8 +325,8 @@ static void *fn_8045FA50(void *instance, RwInt32 offset, RwInt32 size) {
     if (!fn_80462798()) {
         return NULL;
     }
-    WORLDGLOBAL(worldListFreeList) = fn_8047FC04(sizeof(RpListedWorld), 8, 4, 1, &lbl_805E1618,
-                                                 rwMEMHINTDUR_GLOBAL | rwID_WORLD);
+    WORLDGLOBAL(worldListFreeList) = RwFreeListCreateAndPreallocateSpace(
+        sizeof(RpListedWorld), 8, 4, 1, &lbl_805E1618, rwMEMHINTDUR_GLOBAL | rwID_WORLD);
     if (WORLDGLOBAL(worldListFreeList) == NULL) {
         return NULL;
     }
@@ -345,12 +345,12 @@ RpWorldSector *fn_8045FB10(RpWorldSector *sector) {
     }
     if (sector->pipeline != NULL) {
         pipeline = sector->pipeline;
-    } else if (((RpWorld *)lbl_805F15B4->curWorld)->pipeline != NULL) {
-        pipeline = ((RpWorld *)lbl_805F15B4->curWorld)->pipeline;
+    } else if (((RpWorld *)RwEngineInstance->curWorld)->pipeline != NULL) {
+        pipeline = ((RpWorld *)RwEngineInstance->curWorld)->pipeline;
     } else {
         pipeline = RXPIPELINEGLOBAL(currentWorldSectorPipeline);
     }
-    if (fn_8049B674(pipeline, sector, TRUE) != NULL) {
+    if (RxPipelineExecute(pipeline, sector, TRUE) != NULL) {
         return sector;
     }
     return NULL;
@@ -519,7 +519,7 @@ RpWorld *fn_8045FEA0(const RpWorldSector *sector) {
 
 /* Renders the world sectors in the current camera's view frustum */
 RpWorld *fn_8045FF5C(RpWorld *world) {
-    RwCamera *camera = lbl_805F15B4->curCamera;
+    RwCamera *camera = RwEngineInstance->curCamera;
 
     /* the sector render function ignores the callback data */
     fn_804624E8(camera, (RpWorldSectorCallBack)fn_8045F390, world);
@@ -535,13 +535,13 @@ RwBool fn_8045FFA0(RpWorld *world) {
         if (world->rootSector != NULL) {
             fn_8045F6E0(world->rootSector);
         }
-        fn_80482144(&lbl_8056D898, world);
+        _rwPluginRegistryDeInitObject(&lbl_8056D898, world);
         RwFree(world);
     } else {
         if (world->rootSector != NULL) {
             fn_8045F7D0(world->rootSector);
         }
-        fn_80482144(&lbl_8056D898, world);
+        _rwPluginRegistryDeInitObject(&lbl_8056D898, world);
         RwFree(world);
     }
     return TRUE;
@@ -609,8 +609,8 @@ RpWorld *fn_80460138(RwBBox *boundingBox) {
     world->pipeline = NULL;
 
     fn_8045FCFC(world, lbl_8056D898.sizeOfStruct);
-    fn_8048209C(&lbl_8056D898, world);
-    fn_8048209C(&lbl_8056D880, worldSector);
+    _rwPluginRegistryInitObject(&lbl_8056D898, world);
+    _rwPluginRegistryInitObject(&lbl_8056D880, worldSector);
     if (fn_8045FDB0(world) == NULL) {
         fn_8045FFA0(world);
         return NULL;
@@ -657,7 +657,8 @@ RpWorld *fn_804606F0(RpWorld *world, RpWorldSectorCallBack fpCallBack, void *pDa
 /* plugin registration with worlds */
 RwInt32 fn_80460790(RwInt32 size, RwUInt32 pluginID, RwPluginObjectConstructor constructCB,
                     RwPluginObjectDestructor destructCB, RwPluginObjectCopy copyCB) {
-    RwInt32 plug = fn_80481DC8(&lbl_8056D898, size, pluginID, constructCB, destructCB, copyCB);
+    RwInt32 plug =
+        _rwPluginRegistryAddPlugin(&lbl_8056D898, size, pluginID, constructCB, destructCB, copyCB);
 
     return plug;
 }
@@ -665,7 +666,8 @@ RwInt32 fn_80460790(RwInt32 size, RwUInt32 pluginID, RwPluginObjectConstructor c
 RwInt32 fn_804607D0(RwUInt32 pluginID, RwPluginDataChunkReadCallBack readCB,
                     RwPluginDataChunkWriteCallBack writeCB,
                     RwPluginDataChunkGetSizeCallBack getSizeCB) {
-    RwInt32 plug = fn_804815F0(&lbl_8056D898, pluginID, readCB, writeCB, getSizeCB);
+    RwInt32 plug =
+        _rwPluginRegistryAddPluginStream(&lbl_8056D898, pluginID, readCB, writeCB, getSizeCB);
 
     return plug;
 }
@@ -673,15 +675,17 @@ RwInt32 fn_804607D0(RwUInt32 pluginID, RwPluginDataChunkReadCallBack readCB,
 /* Attaches the world plugins to the engine: TRUE on success */
 RwBool fn_8046080C(void) {
     RwInt32 state =
-        fn_80485D78(sizeof(RwFreeList *), rwID_MATERIALMODULE, fn_8045B048, fn_8045B0D8);
+        RwEngineRegisterPlugin(sizeof(RwFreeList *), rwID_MATERIALMODULE, fn_8045B048, fn_8045B0D8);
 
-    state |= fn_80485D78(sizeof(RpMeshGlobals), rwID_MESHMODULE, fn_8045BFBC, fn_8045BF64);
-    state |= fn_80485D78(sizeof(void *), rwID_GEOMETRYMODULE, fn_80458CF8, fn_80458D10);
-    state |= fn_80485D78(8, rwID_CLUMPMODULE, fn_80456A50, fn_80456994);
-    state |= fn_80485D78(sizeof(void *), rwID_LIGHTMODULE, fn_8045AE98, fn_8045AE20);
-    state |= fn_80485D78(0, rwID_SECTORMODULE, fn_8045F2A0, fn_8045F2B4);
-    state |= fn_80485D78(sizeof(WorldGlobals), rwID_WORLDMODULE, fn_8045FA50, fn_8045F9E8);
-    state |= fn_80485D78(0, rwID_BINWORLDMODULE, fn_80455CF8, fn_80455CE4);
+    state |=
+        RwEngineRegisterPlugin(sizeof(RpMeshGlobals), rwID_MESHMODULE, fn_8045BFBC, fn_8045BF64);
+    state |= RwEngineRegisterPlugin(sizeof(void *), rwID_GEOMETRYMODULE, fn_80458CF8, fn_80458D10);
+    state |= RwEngineRegisterPlugin(8, rwID_CLUMPMODULE, fn_80456A50, fn_80456994);
+    state |= RwEngineRegisterPlugin(sizeof(void *), rwID_LIGHTMODULE, fn_8045AE98, fn_8045AE20);
+    state |= RwEngineRegisterPlugin(0, rwID_SECTORMODULE, fn_8045F2A0, fn_8045F2B4);
+    state |=
+        RwEngineRegisterPlugin(sizeof(WorldGlobals), rwID_WORLDMODULE, fn_8045FA50, fn_8045F9E8);
+    state |= RwEngineRegisterPlugin(0, rwID_BINWORLDMODULE, fn_80455CF8, fn_80455CE4);
     if (state < 0) {
         return FALSE;
     }

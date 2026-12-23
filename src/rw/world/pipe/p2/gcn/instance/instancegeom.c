@@ -524,7 +524,7 @@ RwResEntry *fn_8046C0D4(RpGeometry *geometry, void *owner, RwResEntry **resEntry
         resEntry->destroyNotify = fn_8046288C;
         *resEntryOwner = resEntry;
     } else {
-        resEntry = fn_80480878(owner, resEntryOwner, size, fn_8046288C);
+        resEntry = RwResourcesAllocateResEntry(owner, resEntryOwner, size, fn_8046288C);
     }
 
     memory = resEntry + 1;

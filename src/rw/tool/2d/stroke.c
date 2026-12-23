@@ -37,10 +37,10 @@
 /* Draws the triangle strip so far */
 #define FLUSHSTROKE()                                                                              \
     do {                                                                                           \
-        if (fn_8049A82C(lbl_805E1950.vertexBuffer, numVertices, ltm,                               \
-                        lbl_805E1950.field_0x31C | (brush->texture != NULL)) != NULL) {            \
-            fn_8049A95C(rwPRIMTYPETRISTRIP, lbl_805E1950.indices, numVertices);                    \
-            fn_8049A90C();                                                                         \
+        if (RwIm3DTransform(lbl_805E1950.vertexBuffer, numVertices, ltm,                           \
+                            lbl_805E1950.field_0x31C | (brush->texture != NULL)) != NULL) {        \
+            RwIm3DRenderIndexedPrimitive(rwPRIMTYPETRISTRIP, lbl_805E1950.indices, numVertices);   \
+            RwIm3DEnd();                                                                           \
         }                                                                                          \
     } while (0)
 
@@ -76,13 +76,13 @@ static Rt2dPath *fn_80476CF8(Rt2dPath *path, Rt2dBrush *brush) {
             fn_804758C8(flat, path);
         }
         if (flat->numPoints == rt2dPATHLOCKED) {
-            node = fn_8047DFAC(flat->points);
+            node = _rwSListGetArray(flat->points);
         } else {
             node = flat->points;
         }
         numPoints = flat->numPoints;
         if (numPoints == rt2dPATHLOCKED) {
-            numPoints = fn_8047E03C(flat->points);
+            numPoints = _rwSListGetNumEntries(flat->points);
         }
 
         if (brush->texture != NULL) {

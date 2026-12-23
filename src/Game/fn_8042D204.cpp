@@ -17,9 +17,9 @@ struct UnkEffectManagerRW3Data40 {
     ~UnkEffectManagerRW3Data40() {
         if (m_raster != 0) {
             if (m_raster->parent != m_raster) {
-                fn_80489BDC(m_raster->parent);
+                RwRasterDestroy(m_raster->parent);
             }
-            fn_80489BDC(m_raster);
+            RwRasterDestroy(m_raster);
             m_raster = 0;
         }
     }
@@ -232,10 +232,10 @@ UnkEffectManagerRW3Data40::UnkEffectManagerRW3Data40(EffectManagerRW3 *manager,
     m_halfQuad[3].x = rect.w;
     m_halfQuad[3].y = rect.h;
 
-    m_raster = fn_80489E74(0, 0, 0, rwRASTERTYPECAMERATEXTURE | rwRASTERFORMAT8888);
-    fn_80489DC4(m_raster,
-                fn_80489E74(rect.w, rect.h, 0, rwRASTERTYPECAMERATEXTURE | rwRASTERFORMAT8888),
-                &rect);
+    m_raster = RwRasterCreate(0, 0, 0, rwRASTERTYPECAMERATEXTURE | rwRASTERFORMAT8888);
+    RwRasterSubRaster(
+        m_raster, RwRasterCreate(rect.w, rect.h, 0, rwRASTERTYPECAMERATEXTURE | rwRASTERFORMAT8888),
+        &rect);
     if (parameters != 0) {
         fn_8042D9CC(parameters);
     } else {
@@ -277,17 +277,17 @@ void UnkEffectManagerRW3Data40::fn_8042D7E8() {
     }
     RwRaster *raster = m_manager->GetRaster()->parent;
     fn_804951B8(raster, FALSE);
-    if (fn_804854DC(camera)) {
+    if (RwCameraBeginUpdate(camera)) {
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, raster);
         RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDONE);
         RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDZERO);
         RwIm2DRenderPrimitive(rwPRIMTYPETRISTRIP, m_halfQuad, 4);
-        fn_804854B4(camera);
+        RwCameraEndUpdate(camera);
     }
     fn_804951B8(m_raster, FALSE);
-    if (fn_804854DC(camera)) {
+    if (RwCameraBeginUpdate(camera)) {
         RwIm2DRenderPrimitive(rwPRIMTYPETRISTRIP, m_fullQuad, 4);
-        fn_804854B4(camera);
+        RwCameraEndUpdate(camera);
     }
     // The original flag is set even when either camera update fails.
     field_0x78 = 1;
@@ -329,7 +329,7 @@ void UnkEffectManagerRW3Data40::fn_8042D204() {
     RwRaster *raster = camera->frameBuffer;
     RwInt16 xOffset;
     RwInt16 yOffset;
-    fn_80489B2C(raster, &xOffset, &yOffset);
+    RwRasterGetOffset(raster, &xOffset, &yOffset);
     int width = raster->width;
     int height = raster->height;
     RwRaster *parentRaster = raster->parent;
@@ -373,7 +373,7 @@ void UnkEffectManagerRW3Data40::fn_8042D204() {
     m_quad[3].y = height + yExpansion;
 
     RwRaster *parent = m_raster->parent;
-    if (fn_804854DC(camera)) {
+    if (RwCameraBeginUpdate(camera)) {
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, parent);
         RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDSRCALPHA);
         RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDINVSRCALPHA);
@@ -390,7 +390,7 @@ void UnkEffectManagerRW3Data40::fn_8042D204() {
         RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)zWrite);
         RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void *)fog);
         RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void *)filter);
-        fn_804854B4(camera);
+        RwCameraEndUpdate(camera);
     }
 }
 

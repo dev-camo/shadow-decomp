@@ -4,7 +4,7 @@
 /* The entries a new list has room for */
 #define rwSLISTINITIALENTRIES 20
 
-RwSList *fn_8047DC90(RwInt32 size, RwUInt32 hint) {
+RwSList *_rwSListCreate(RwInt32 size, RwUInt32 hint) {
     RwSList *sList = RwMalloc(sizeof(RwSList), rwMEMHINTDUR_EVENT);
 
     if (sList == NULL) {
@@ -24,13 +24,13 @@ RwSList *fn_8047DC90(RwInt32 size, RwUInt32 hint) {
     return sList;
 }
 
-RwSList *fn_8047DDB0(RwSList *sList) {
+RwSList *_rwSListEmpty(RwSList *sList) {
     sList->numElementsFilled = 0;
     return sList;
 }
 
 /* Adds an entry, growing the array by a quarter when it is full */
-void *fn_8047DDBC(RwSList *sList, RwUInt32 hint) {
+void *_rwSListGetNewEntry(RwSList *sList, RwUInt32 hint) {
     void *entry;
 
     if (sList->numElementsFilled >= sList->numElementsAlloced) {
@@ -52,7 +52,7 @@ void *fn_8047DDBC(RwSList *sList, RwUInt32 hint) {
 }
 
 /* Adds entries, growing the array by a quarter more than needed when they do not fit */
-void *fn_8047DEA0(RwSList *sList, RwInt32 size, RwUInt32 hint) {
+void *_rwSListGetNewEntries(RwSList *sList, RwInt32 size, RwUInt32 hint) {
     void *entries;
 
     if (sList->numElementsFilled + size >= sList->numElementsAlloced) {
@@ -75,19 +75,19 @@ void *fn_8047DEA0(RwSList *sList, RwInt32 size, RwUInt32 hint) {
     return entries;
 }
 
-RwSList *fn_8047DF9C(RwSList *sList, RwInt32 count) {
+RwSList *_rwSListDestroyEndEntries(RwSList *sList, RwInt32 count) {
     sList->numElementsFilled -= count;
     return sList;
 }
 
-void *fn_8047DFAC(RwSList *sList) {
+void *_rwSListGetArray(RwSList *sList) {
     if (sList->numElementsFilled != 0) {
         return sList->listElements;
     }
     return NULL;
 }
 
-RwBool fn_8047DFC8(RwSList *sList) {
+RwBool _rwSListDestroy(RwSList *sList) {
     if (sList->listElements != NULL && sList->numElementsAlloced != 0) {
         RwFree(sList->listElements);
         sList->listElements = NULL;
@@ -97,12 +97,12 @@ RwBool fn_8047DFC8(RwSList *sList) {
     return TRUE;
 }
 
-RwInt32 fn_8047E03C(RwSList *sList) {
+RwInt32 _rwSListGetNumEntries(RwSList *sList) {
     return sList->numElementsFilled;
 }
 
 /* Destroys the list, returning its array if it holds entries (freeing it otherwise) */
-void *fn_8047E044(RwSList *sList) {
+void *_rwSListToArray(RwSList *sList) {
     void *array = NULL;
 
     if (sList->numElementsFilled != 0) {
@@ -116,14 +116,14 @@ void *fn_8047E044(RwSList *sList) {
     return array;
 }
 
-void *fn_8047E0CC(RwSList *sList, RwInt32 index) {
+void *_rwSListGetEntry(RwSList *sList, RwInt32 index) {
     return &sList->listElements[sList->entrySize * index];
 }
 
-void *fn_8047E0E0(RwSList *sList) {
+void *_rwSListGetBegin(RwSList *sList) {
     return sList->listElements;
 }
 
-void *fn_8047E0E8(RwSList *sList) {
+void *_rwSListGetEnd(RwSList *sList) {
     return &sList->listElements[sList->entrySize * sList->numElementsFilled];
 }

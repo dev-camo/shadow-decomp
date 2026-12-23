@@ -15,8 +15,8 @@ TFogSet::TFogSet(Task *parent, int index) : Task(parent), field_0x2C(true) {
     m_name = s_name;
     UnkFogData_8016A4C8::Instance()->Load();
     field_0x28 = index;
-    fn_80485550(UnkSingleton_8000DCC0::Instance()->field_0x0, 1.0f);
-    fn_8048560C(UnkSingleton_8000DCC0::Instance()->field_0x0, 30000.0f);
+    RwCameraSetNearClipPlane(UnkSingleton_8000DCC0::Instance()->field_0x0, 1.0f);
+    RwCameraSetFarClipPlane(UnkSingleton_8000DCC0::Instance()->field_0x0, 30000.0f);
     UnkManager_8003A840 *manager = UnkManager_8003A840::Instance();
     manager->field_0x1809 = 0;
 }
@@ -104,8 +104,8 @@ void TFogSet::Update(float) {
         if (nearPlane < 1.0f) {
             nearPlane = 1.0f;
         }
-        fn_80485550(UnkSingleton_8000DCC0::Instance()->field_0x0, nearPlane);
-        fn_8048560C(UnkSingleton_8000DCC0::Instance()->field_0x0, farPlane);
+        RwCameraSetNearClipPlane(UnkSingleton_8000DCC0::Instance()->field_0x0, nearPlane);
+        RwCameraSetFarClipPlane(UnkSingleton_8000DCC0::Instance()->field_0x0, farPlane);
     }
 
     if (fogCount != 0) {

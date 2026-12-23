@@ -123,8 +123,8 @@ CNowLoadingThread::CNowLoadingThread(RwRaster *raster, int stage)
     : Task(UnkTaskManager_8001C4F8::Instance()->GetLayer(0)), m_stage(stage), field_0x34(0) {
     m_name = "NowLoadingThread";
     SetUpdateWhilePaused();
-    m_camera = fn_80485A58();
-    fn_8048D7C0(m_camera, fn_80486D00());
+    m_camera = RwCameraCreate();
+    _rwObjectHasFrameSetFrame(m_camera, RwFrameCreate());
     m_camera->frameBuffer = raster;
     m_lastDrawTime = fn_80051328();
     if (stage >= 0) {
@@ -147,11 +147,11 @@ CNowLoadingThread::~CNowLoadingThread() {
     if (m_camera != NULL) {
         RwFrame *frame = static_cast<RwFrame *>(m_camera->object.parent);
         if (frame != NULL) {
-            fn_8048D7C0(m_camera, NULL);
-            fn_80486E2C(frame);
+            _rwObjectHasFrameSetFrame(m_camera, NULL);
+            RwFrameDestroy(frame);
         }
         m_camera->frameBuffer = NULL;
-        fn_804859F8(m_camera);
+        RwCameraDestroy(m_camera);
         m_camera = NULL;
     }
 }
@@ -160,8 +160,8 @@ bool CNowLoadingThread::fn_802BE528() {
     u64 now = fn_80051328();
     /* 16683 microseconds: one frame at 59.94 Hz. */
     if (now - m_lastDrawTime >= 16683) {
-        fn_804857BC(m_camera, &s_clearColour, rwCAMERACLEARIMAGE);
-        if (fn_804854DC(m_camera) != NULL) {
+        RwCameraClear(m_camera, &s_clearColour, rwCAMERACLEARIMAGE);
+        if (RwCameraBeginUpdate(m_camera) != NULL) {
             void *vertexAlpha;
             void *zTest;
             void *zWrite;
@@ -185,8 +185,8 @@ bool CNowLoadingThread::fn_802BE528() {
             RwRenderStateSet(rwRENDERSTATEZTESTENABLE, zTest);
             RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, zWrite);
             RwRenderStateSet(rwRENDERSTATECULLMODE, cullMode);
-            fn_804854B4(m_camera);
-            fn_80485808(m_camera, NULL, 0);
+            RwCameraEndUpdate(m_camera);
+            RwCameraShowRaster(m_camera, NULL, 0);
             m_lastDrawTime = now;
         }
     }

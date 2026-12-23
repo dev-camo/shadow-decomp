@@ -6,10 +6,10 @@
 /* The most vertices one transform can take */
 #define rwIM3DMAXVERTICES 0x10000
 
-RwModuleInfo lbl_805F1684;
-rwImmediGlobals *lbl_805F1680; /* the immediate module's globals, set when it opens */
+RwModuleInfo _rwIm3DModule;
+rwImmediGlobals *_rwIm3DGlobals; /* the immediate module's globals, set when it opens */
 
-void *fn_8049A82C(RwIm3DVertex *vertices, RwUInt32 numVertices, RwMatrix *ltm, RwUInt32 flags) {
+void *RwIm3DTransform(RwIm3DVertex *vertices, RwUInt32 numVertices, RwMatrix *ltm, RwUInt32 flags) {
     if (numVertices > rwIM3DMAXVERTICES) {
         RWERRORCORE((E_RX_TOOMANYVERTS));
     } else {
@@ -18,17 +18,17 @@ void *fn_8049A82C(RwIm3DVertex *vertices, RwUInt32 numVertices, RwMatrix *ltm, R
         RWIMMEDIGLOBAL(curPool.stride) = sizeof(RwIm3DVertex);
         RWIMMEDIGLOBAL(curPool.stash.ltm) = ltm;
         RWIMMEDIGLOBAL(curPool.stash.flags) = flags | rwIM3D_VERTEXXYZ | rwIM3D_VERTEXRGBA;
-        if (fn_8049B674(RWIMMEDIGLOBAL(im3DTransformPipeline), &RWIMMEDIGLOBAL(curPool), TRUE) !=
-            NULL) {
+        if (RxPipelineExecute(RWIMMEDIGLOBAL(im3DTransformPipeline), &RWIMMEDIGLOBAL(curPool),
+                              TRUE) != NULL) {
             return vertices;
         }
     }
     return NULL;
 }
 
-RwBool fn_8049A90C(void) {
+RwBool RwIm3DEnd(void) {
     rwImmediGlobals *globals =
-        RWPLUGINOFFSET(rwImmediGlobals, lbl_805F15B4, lbl_805F1684.globalsOffset);
+        RWPLUGINOFFSET(rwImmediGlobals, RwEngineInstance, _rwIm3DModule.globalsOffset);
 
     if (globals->curPool.elements == NULL) {
         return FALSE;
@@ -37,9 +37,10 @@ RwBool fn_8049A90C(void) {
     return TRUE;
 }
 
-RwBool fn_8049A95C(RwInt32 primType, RwImVertexIndex *indices, RwInt32 numIndices) {
+RwBool RwIm3DRenderIndexedPrimitive(RwInt32 primType, RwImVertexIndex *indices,
+                                    RwInt32 numIndices) {
     rwImmediGlobals *globals =
-        RWPLUGINOFFSET(rwImmediGlobals, lbl_805F15B4, lbl_805F1684.globalsOffset);
+        RWPLUGINOFFSET(rwImmediGlobals, RwEngineInstance, _rwIm3DModule.globalsOffset);
 
     if (globals->curPool.elements != NULL) {
         rwIm3DPoolStash *stash = &globals->curPool.stash;
@@ -73,7 +74,7 @@ RwBool fn_8049A95C(RwInt32 primType, RwImVertexIndex *indices, RwInt32 numIndice
             break;
         }
 
-        if (fn_8049B674(stash->pipeline, stash, FALSE) != NULL) {
+        if (RxPipelineExecute(stash->pipeline, stash, FALSE) != NULL) {
             return TRUE;
         }
     } else {
@@ -82,10 +83,10 @@ RwBool fn_8049A95C(RwInt32 primType, RwImVertexIndex *indices, RwInt32 numIndice
     return FALSE;
 }
 
-RwBool fn_8049AAF8(RwInt32 primType) {
+RwBool RwIm3DRenderPrimitive(RwInt32 primType) {
     RwBool active = RWIMMEDIGLOBAL(curPool.elements) != NULL;
 
-    fn_8049B66C(); /* the original fetches the pipeline heap here and ignores it */
+    RxHeapGetGlobalHeap(); /* the original fetches the pipeline heap here and ignores it */
     if (active) {
         rwIm3DPoolStash *stash = &RWIMMEDIGLOBAL(curPool.stash);
 
@@ -115,7 +116,7 @@ RwBool fn_8049AAF8(RwInt32 primType) {
             break;
         }
 
-        if (fn_8049B674(stash->pipeline, stash, FALSE) != NULL) {
+        if (RxPipelineExecute(stash->pipeline, stash, FALSE) != NULL) {
             return TRUE;
         }
     } else {
@@ -124,7 +125,7 @@ RwBool fn_8049AAF8(RwInt32 primType) {
     return FALSE;
 }
 
-RxPipeline *fn_8049AC90(RxPipeline *pipeline) {
+RxPipeline *RwIm3DSetTransformPipeline(RxPipeline *pipeline) {
     if (pipeline != NULL) {
         RWIMMEDIGLOBAL(im3DTransformPipeline) = pipeline;
     } else if (RWIMMEDIGLOBAL(platformIm3DTransformPipeline) != NULL) {
@@ -138,7 +139,7 @@ RxPipeline *fn_8049AC90(RxPipeline *pipeline) {
 /* NULL restores the platform's pipeline. For the triangle strip, line list, polyline and point
  * list types the original reads the returned pipeline back from the platform's slot; the value is
  * the same. */
-RxPipeline *fn_8049ACE0(RxPipeline *pipeline, RwInt32 primType) {
+RxPipeline *RwIm3DSetRenderPipeline(RxPipeline *pipeline, RwInt32 primType) {
     if (pipeline != NULL) {
         switch (primType) {
         case rwPRIMTYPETRILIST:
@@ -222,33 +223,35 @@ RxPipeline *fn_8049ACE0(RxPipeline *pipeline, RwInt32 primType) {
 }
 
 /* Closes the immediate module */
-void *fn_8049AF94(void *instance, RwInt32 offset, RwInt32 size) {
-    fn_8049F990(&RWIMMEDIGLOBAL(platformIm3DRenderPipelines));
-    fn_8049F948(&RWIMMEDIGLOBAL(platformIm3DTransformPipeline));
-    lbl_805F1684.numInstances--;
+void *_rwIm3DClose(void *instance, RwInt32 offset, RwInt32 size) {
+    _rwIm3DDestroyPlatformRenderPipelines(&RWIMMEDIGLOBAL(platformIm3DRenderPipelines));
+    _rwIm3DDestroyPlatformTransformPipeline(&RWIMMEDIGLOBAL(platformIm3DTransformPipeline));
+    _rwIm3DModule.numInstances--;
     return instance;
 }
 
 /* Opens the immediate module with its globals at offset in the engine instance and creates the
  * platform's pipelines */
-void *fn_8049AFF8(void *instance, RwInt32 offset, RwInt32 size) {
+void *_rwIm3DOpen(void *instance, RwInt32 offset, RwInt32 size) {
     RwBool created;
 
-    lbl_805F1684.globalsOffset = offset;
-    lbl_805F1680 = RWPLUGINOFFSET(rwImmediGlobals, lbl_805F15B4, offset);
-    lbl_805F1684.numInstances++;
-    memset(lbl_805F1680, 0, sizeof(rwImmediGlobals));
+    _rwIm3DModule.globalsOffset = offset;
+    _rwIm3DGlobals = RWPLUGINOFFSET(rwImmediGlobals, RwEngineInstance, offset);
+    _rwIm3DModule.numInstances++;
+    memset(_rwIm3DGlobals, 0, sizeof(rwImmediGlobals));
 
-    created = fn_8049F8AC(&RWIMMEDIGLOBAL(platformIm3DTransformPipeline));
+    created =
+        _rwIm3DCreatePlatformTransformPipeline(&RWIMMEDIGLOBAL(platformIm3DTransformPipeline));
     if (created) {
-        created = fn_8049FA1C(&RWIMMEDIGLOBAL(platformIm3DRenderPipelines));
+        created =
+            _rwIm3DCreatePlatformRenderPipelines(&RWIMMEDIGLOBAL(platformIm3DRenderPipelines));
     }
     if (created) {
         return instance;
     }
 
-    fn_8049F990(&RWIMMEDIGLOBAL(platformIm3DRenderPipelines));
-    fn_8049F948(&RWIMMEDIGLOBAL(platformIm3DTransformPipeline));
-    lbl_805F1684.numInstances--;
+    _rwIm3DDestroyPlatformRenderPipelines(&RWIMMEDIGLOBAL(platformIm3DRenderPipelines));
+    _rwIm3DDestroyPlatformTransformPipeline(&RWIMMEDIGLOBAL(platformIm3DTransformPipeline));
+    _rwIm3DModule.numInstances--;
     return NULL;
 }

@@ -32,8 +32,8 @@ extern "C" RwFrame *fn_80038E84(RwFrame *frame, int id);
 extern "C" void fn_80038C84(RpClump *clump);
 /* Returns the frame of the hierarchy node with the given id: it searches the node table of the
  * hierarchy of the clump's root frame and, when that finds none, the frames below the root
- * (fn_8048752C with 0x80038DD8). Returns null when no node has the id. The clump must have a
- * frame (not checked; behaviour from its body). */
+ * (RwFrameForAllChildren with 0x80038DD8). Returns null when no node has the id. The clump must
+ * have a frame (not checked; behaviour from its body). */
 extern "C" RwFrame *fn_80038D24(RpClump *clump, int id);
 /* Passes color with a callback (0x800393E4) to fn_80456C54 for the clump (behaviour from its
  * body; the meaning of the colour is not known). */

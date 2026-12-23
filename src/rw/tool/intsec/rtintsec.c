@@ -87,7 +87,7 @@ RwBool fn_8047B720(const RwSphere *sphere, const RwV3d *v0, const RwV3d *v1, con
         /* a degenerate triangle */
         return FALSE;
     }
-    factor = fn_80482394(length2);
+    factor = _rwInvSqrt(length2);
     normal->x *= factor;
     normal->y *= factor;
     normal->z *= factor;

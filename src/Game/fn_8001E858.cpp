@@ -716,9 +716,9 @@ UnkWorld_80020D40::fn_8001EE0C(RpWorld *rpWorld, RwSphere *sphere, RwV3d *motion
                 collTri.normal.x = a.y * b.z - a.z * b.y;
                 collTri.normal.y = a.z * b.x - a.x * b.z;
                 collTri.normal.z = a.x * b.y - a.y * b.x;
-                recipLength = fn_80482394(collTri.normal.x * collTri.normal.x +
-                                          collTri.normal.y * collTri.normal.y +
-                                          collTri.normal.z * collTri.normal.z);
+                recipLength = _rwInvSqrt(collTri.normal.x * collTri.normal.x +
+                                         collTri.normal.y * collTri.normal.y +
+                                         collTri.normal.z * collTri.normal.z);
                 collTri.normal.x *= recipLength;
                 collTri.normal.y *= recipLength;
                 collTri.normal.z *= recipLength;

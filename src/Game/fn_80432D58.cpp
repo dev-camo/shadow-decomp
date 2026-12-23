@@ -33,7 +33,7 @@ EffectParticleRW3::EffectParticleRW3(System::UnkEffectElementData2 *definition,
         m_flags &= ~System::ELEMENT_ACTIVE;
         return;
     }
-    m_frame = fn_80486D00();
+    m_frame = RwFrameCreate();
     if (m_frame == 0) {
         m_flags &= ~System::ELEMENT_ACTIVE;
         return;
@@ -77,7 +77,8 @@ EffectParticleRW3::EffectParticleRW3(System::UnkEffectElementData2 *definition,
     if ((m_definitionFlags & 0x10) != 0 && definition->field_0x58 != 0) {
         EffectLaunchInfoRW3 *rwInfo = dynamic_cast<EffectLaunchInfoRW3 *>(info);
         if (rwInfo != 0 && rwInfo->field_0x8 != 0) {
-            RwTexture *texture = fn_8048CFFC(rwInfo->field_0x8, definition->field_0x58->name);
+            RwTexture *texture =
+                RwTexDictionaryFindNamedTexture(rwInfo->field_0x8, definition->field_0x58->name);
             if (texture != 0) {
                 fn_8045B270(m_atomic->geometry->matList.materials[0], texture);
             }
@@ -113,7 +114,7 @@ EffectParticleRW3::~EffectParticleRW3() {
         static_cast<EffectManagerRW3 *>(m_manager)->fn_804324A0(m_atomic, m_maxCount);
     }
     if (m_frame != 0) {
-        fn_80486E2C(m_frame);
+        RwFrameDestroy(m_frame);
     }
 }
 
@@ -135,7 +136,7 @@ void EffectParticleRW3::Update(float deltaTime) {
             matrix->pos.x = m_baseTransform.values[0][3];
             matrix->pos.y = m_baseTransform.values[1][3];
             matrix->pos.z = m_baseTransform.values[2][3];
-            fn_8048722C(m_frame);
+            RwFrameUpdateObjects(m_frame);
         }
     }
 }
@@ -302,7 +303,7 @@ void EffectParticle3DRW3::Update(float deltaTime) {
                 matrix->pos.y = transform.values[1][3];
                 matrix->pos.z = transform.values[2][3];
                 matrix->flags &= ~(rwMATRIXTYPEORTHONORMAL | rwMATRIXINTERNALIDENTITY);
-                fn_8048722C(frame);
+                RwFrameUpdateObjects(frame);
                 particle = particle->m_next;
             }
         } else {
@@ -405,13 +406,13 @@ void EffectParticle3DRW3::Render() {
             if (particle == 0) {
                 break;
             }
-            if (fn_8049A82C(m_particles[i].vertices, 4, 0,
-                            rwIM3D_VERTEXUV | rwIM3D_VERTEXXYZ | rwIM3D_VERTEXRGBA) != 0) {
-                fn_8049AAF8(rwPRIMTYPETRISTRIP);
+            if (RwIm3DTransform(m_particles[i].vertices, 4, 0,
+                                rwIM3D_VERTEXUV | rwIM3D_VERTEXXYZ | rwIM3D_VERTEXRGBA) != 0) {
+                RwIm3DRenderPrimitive(rwPRIMTYPETRISTRIP);
             }
             particle = particle->m_next;
         }
-        fn_8049A90C();
+        RwIm3DEnd();
         RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void *)fog);
         RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)vertexAlpha);
         RwRenderStateSet(rwRENDERSTATECULLMODE, (void *)cullMode);

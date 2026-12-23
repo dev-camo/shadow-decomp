@@ -177,7 +177,7 @@ UnkModel_8022F058::Impl::Impl(Vehicle::TVehicleBase *owner, int resourceKey,
     m_flags.Clear();
     m_motion = -1;
     m_commandMotion = -1;
-    m_frame = fn_80486D00();
+    m_frame = RwFrameCreate();
     CreateParts(resourceKey, desc);
     CreateJoints(desc);
     m_sourceParameters = 0;
@@ -196,7 +196,7 @@ UnkModel_8022F058::Impl::Impl(Vehicle::TVehicleBase *owner, int resourceKey,
 
 UnkModel_8022F058::Impl::~Impl() {
     DestroyParts();
-    fn_80486E2C(m_frame);
+    RwFrameDestroy(m_frame);
 }
 
 /* Places the root frame at position with rotation (order 2), then moves each clump to its
@@ -205,7 +205,7 @@ void UnkModel_8022F058::Impl::SetTransform(const Vector3 *position, const UnkRot
     RwFrame *frame = m_frame;
     Matrix34 matrix(fn_8040FFBC(Matrix34::Translation(*position), rotation, 2));
     frame->modelling = fn_800591F0(matrix);
-    fn_8048722C(m_frame);
+    RwFrameUpdateObjects(m_frame);
     for (int i = 0; i < m_partCount; i++) {
         Part &part = m_parts[i];
         if (part.clump != 0) {
@@ -215,9 +215,9 @@ void UnkModel_8022F058::Impl::SetTransform(const Vector3 *position, const UnkRot
                 fn_80016414(&frameMatrix, ltm);
                 fn_804172D8(part.control, &frameMatrix);
             } else {
-                RwFrame *root = fn_804872D8(static_cast<RwFrame *>(part.clump->object.parent));
+                RwFrame *root = RwFrameGetRoot(static_cast<RwFrame *>(part.clump->object.parent));
                 root->modelling = *RwFrameGetLTM(part.frame);
-                fn_8048722C(root);
+                RwFrameUpdateObjects(root);
             }
         }
     }
@@ -248,9 +248,9 @@ void UnkModel_8022F058::Impl::Update(float dt) {
             }
             HandleEvents(part.control);
         } else if (part.clump != 0) {
-            RwFrame *root = fn_804872D8(static_cast<RwFrame *>(part.clump->object.parent));
+            RwFrame *root = RwFrameGetRoot(static_cast<RwFrame *>(part.clump->object.parent));
             root->modelling = *RwFrameGetLTM(part.frame);
-            fn_8048722C(root);
+            RwFrameUpdateObjects(root);
         }
         if (part.clump != 0) {
             fn_80039B94(part.clump, dt, -1.0f);

@@ -14,7 +14,7 @@ UnkBulletModel_8005930C::UnkBulletModel_8005930C(int resourceKey, int resourceIn
         UnkResourceManager_800122D4::Instance()->GetData(resourceKey, resourceIndex));
     if (m_clump != 0) {
         m_clump = fn_80457090(m_clump);
-        m_frame = fn_804872D8(static_cast<RwFrame *>(m_clump->object.parent));
+        m_frame = RwFrameGetRoot(static_cast<RwFrame *>(m_clump->object.parent));
         int worldIndex = fn_80169350(fn_80169364(m_clump));
         SetClumpWorld(UnkManager_8003A840::Instance()->GetWorld(worldIndex), m_clump);
     }
@@ -62,5 +62,5 @@ void UnkBulletModel_8005930C::UpdateTransform(const Weapon::Bullet::BulletPositi
     frame->modelling = fn_800591F0(matrix);
     /* Matching workaround: re-reading m_frame emits the original's lwz r3, 0x4(r30) (passing
      * frame emits mr r3, r31). */
-    fn_8048722C(m_frame);
+    RwFrameUpdateObjects(m_frame);
 }

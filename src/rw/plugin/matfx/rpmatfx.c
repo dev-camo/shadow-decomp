@@ -78,20 +78,20 @@ static inline void MatFXMaterialDataClean(rpMatFXMaterialData *data) {
         switch (effect->flag) {
         case rpMATFXEFFECTBUMPMAP:
             if (effect->data.bumpMap.bumpedTexture != NULL) {
-                fn_8048CD8C(effect->data.bumpMap.bumpedTexture);
+                RwTextureDestroy(effect->data.bumpMap.bumpedTexture);
             }
             if (effect->data.bumpMap.texture != NULL) {
-                fn_8048CD8C(effect->data.bumpMap.texture);
+                RwTextureDestroy(effect->data.bumpMap.texture);
             }
             break;
         case rpMATFXEFFECTENVMAP:
             if (effect->data.envMap.texture != NULL) {
-                fn_8048CD8C(effect->data.envMap.texture);
+                RwTextureDestroy(effect->data.envMap.texture);
             }
             break;
         case rpMATFXEFFECTDUAL:
             if (effect->data.dual.texture != NULL) {
-                fn_8048CD8C(effect->data.dual.texture);
+                RwTextureDestroy(effect->data.dual.texture);
             }
             break;
         case rpMATFXEFFECTUVTRANSFORM:
@@ -134,7 +134,7 @@ static void *fn_804A076C(void *instance, RwInt32 offset, RwInt32 size) {
         fn_804A5524();
     }
     if (lbl_8056ED00.freeList != NULL) {
-        fn_8047FCDC(lbl_8056ED00.freeList);
+        RwFreeListDestroy(lbl_8056ED00.freeList);
         lbl_8056ED00.freeList = NULL;
     }
     return instance;
@@ -142,9 +142,9 @@ static void *fn_804A076C(void *instance, RwInt32 offset, RwInt32 size) {
 
 static void *fn_804A07DC(void *instance, RwInt32 offset, RwInt32 size) {
     if (lbl_8056ED00.module.numInstances == 0) {
-        lbl_8056ED00.freeList =
-            fn_8047FC04(sizeof(rpMatFXMaterialData), lbl_805EDF60, 4, lbl_805EDF64, &lbl_805E32A0,
-                        rwMEMHINTDUR_GLOBAL | rpID_MATFXPLUGIN);
+        lbl_8056ED00.freeList = RwFreeListCreateAndPreallocateSpace(
+            sizeof(rpMatFXMaterialData), lbl_805EDF60, 4, lbl_805EDF64, &lbl_805E32A0,
+            rwMEMHINTDUR_GLOBAL | rpID_MATFXPLUGIN);
         if (lbl_8056ED00.freeList == NULL) {
             return NULL;
         }
@@ -265,11 +265,11 @@ static void *fn_804A09D0(void *dstObject, const void *srcObject, RwInt32 offset,
 RwStream *fn_804A0C50(RwStream *stream, const RwTexture *texture) {
     RwBool hasTexture = texture != NULL;
 
-    if (fn_8047D458(stream, &hasTexture, sizeof(hasTexture)) == NULL) {
+    if (RwStreamWriteInt32(stream, &hasTexture, sizeof(hasTexture)) == NULL) {
         return NULL;
     }
     if (hasTexture) {
-        if (fn_80483BA0(texture, stream) == NULL) {
+        if (RwTextureStreamWrite(texture, stream) == NULL) {
             return NULL;
         }
     }
@@ -280,22 +280,22 @@ RwStream *fn_804A0CDC(RwStream *stream, RwTexture **texture) {
     RwBool hasTexture;
     RwError error;
 
-    if (fn_8047D868(stream, &hasTexture, sizeof(hasTexture)) == NULL) {
+    if (RwStreamReadInt32(stream, &hasTexture, sizeof(hasTexture)) == NULL) {
         return NULL;
     }
     if (hasTexture) {
-        if (!fn_8047CF50(stream, rwID_TEXTURE, NULL, NULL)) {
+        if (!RwStreamFindChunk(stream, rwID_TEXTURE, NULL, NULL)) {
             return NULL;
         }
 
         /* a texture that cannot be read is no error, unless reading it reported one other than
          * E_RW_READTEXMASK (the texture read callback returned NULL) */
-        fn_8047DBE4(&error);
-        *texture = fn_80483D28(stream);
+        RwErrorGet(&error);
+        *texture = RwTextureStreamRead(stream);
         if (*texture == NULL) {
-            fn_8047DBE4(&error);
+            RwErrorGet(&error);
             if (error.errorCode != E_RW_NOERROR && error.errorCode != E_RW_READTEXMASK) {
-                fn_8047DB84(&error);
+                RwErrorSet(&error);
                 return NULL;
             }
         }
@@ -309,7 +309,7 @@ RwUInt32 fn_804A0DB8(const RwTexture *texture) {
     RwUInt32 size = sizeof(RwBool);
 
     if (texture != NULL) {
-        size = fn_80483B38(texture) + rwCHUNKHEADERSIZE + sizeof(RwBool);
+        size = RwTextureStreamGetSize(texture) + rwCHUNKHEADERSIZE + sizeof(RwBool);
     }
     return size;
 }
@@ -323,7 +323,7 @@ static RwStream *fn_804A0DEC(RwStream *stream, RwInt32 length, const void *objec
     RwUInt8 i;
 
     value = data->flags;
-    if (fn_8047D458(stream, &value, sizeof(value)) == NULL) {
+    if (RwStreamWriteInt32(stream, &value, sizeof(value)) == NULL) {
         return NULL;
     }
 
@@ -331,14 +331,14 @@ static RwStream *fn_804A0DEC(RwStream *stream, RwInt32 length, const void *objec
         const MatFXEffectData *effect = &data->data[i];
 
         flag = effect->flag;
-        if (fn_8047D458(stream, &flag, sizeof(flag)) == NULL) {
+        if (RwStreamWriteInt32(stream, &flag, sizeof(flag)) == NULL) {
             return NULL;
         }
 
         switch (flag) {
         case rpMATFXEFFECTBUMPMAP:
             coef = -effect->data.bumpMap.coef;
-            if (fn_8047D350(stream, &coef, sizeof(coef)) == NULL) {
+            if (RwStreamWriteReal(stream, &coef, sizeof(coef)) == NULL) {
                 return NULL;
             }
             if (fn_804A0C50(stream, effect->data.bumpMap.bumpedTexture) == NULL) {
@@ -349,11 +349,11 @@ static RwStream *fn_804A0DEC(RwStream *stream, RwInt32 length, const void *objec
             }
             break;
         case rpMATFXEFFECTENVMAP:
-            if (fn_8047D350(stream, &effect->data.envMap.coef, sizeof(RwReal)) == NULL) {
+            if (RwStreamWriteReal(stream, &effect->data.envMap.coef, sizeof(RwReal)) == NULL) {
                 return NULL;
             }
             value = effect->data.envMap.useFrameBufferAlpha;
-            if (fn_8047D458(stream, &value, sizeof(value)) == NULL) {
+            if (RwStreamWriteInt32(stream, &value, sizeof(value)) == NULL) {
                 return NULL;
             }
             if (fn_804A0C50(stream, effect->data.envMap.texture) == NULL) {
@@ -362,11 +362,11 @@ static RwStream *fn_804A0DEC(RwStream *stream, RwInt32 length, const void *objec
             break;
         case rpMATFXEFFECTDUAL:
             value = effect->data.dual.srcBlendMode;
-            if (fn_8047D458(stream, &value, sizeof(value)) == NULL) {
+            if (RwStreamWriteInt32(stream, &value, sizeof(value)) == NULL) {
                 return NULL;
             }
             value = effect->data.dual.dstBlendMode;
-            if (fn_8047D458(stream, &value, sizeof(value)) == NULL) {
+            if (RwStreamWriteInt32(stream, &value, sizeof(value)) == NULL) {
                 return NULL;
             }
             if (fn_804A0C50(stream, effect->data.dual.texture) == NULL) {
@@ -394,13 +394,13 @@ static RwStream *fn_804A114C(RwStream *stream, RwInt32 length, void *object, RwI
     if (data == NULL) {
         return NULL;
     }
-    if (fn_8047D868(stream, &flags, sizeof(flags)) == NULL) {
+    if (RwStreamReadInt32(stream, &flags, sizeof(flags)) == NULL) {
         return NULL;
     }
     fn_804A20D0(material, flags);
 
     for (i = 0; i < rpMATFXNUMSLOTS; i++) {
-        if (fn_8047D868(stream, &flag, sizeof(flag)) == NULL) {
+        if (RwStreamReadInt32(stream, &flag, sizeof(flag)) == NULL) {
             return NULL;
         }
 
@@ -411,7 +411,7 @@ static RwStream *fn_804A114C(RwStream *stream, RwInt32 length, void *object, RwI
             MatFXEffectData *effect = &data->data[i];
             RwReal coef;
 
-            if (fn_8047D784(stream, &coef, sizeof(coef)) == NULL) {
+            if (RwStreamReadReal(stream, &coef, sizeof(coef)) == NULL) {
                 return NULL;
             }
             if (fn_804A0CDC(stream, &bumpedTexture) == NULL) {
@@ -419,7 +419,7 @@ static RwStream *fn_804A114C(RwStream *stream, RwInt32 length, void *object, RwI
             }
             if (fn_804A0CDC(stream, &texture) == NULL) {
                 if (bumpedTexture != NULL) {
-                    fn_8048CD8C(bumpedTexture);
+                    RwTextureDestroy(bumpedTexture);
                 }
                 return NULL;
             }
@@ -432,7 +432,7 @@ static RwStream *fn_804A114C(RwStream *stream, RwInt32 length, void *object, RwI
                     1.0f / effect->data.bumpMap.bumpedTexture->raster->width;
             } else if (texture != NULL) {
                 fn_804A2304(material, texture);
-                fn_8048CD8C(texture);
+                RwTextureDestroy(texture);
             } else {
                 effect->data.bumpMap.bumpedTexture = NULL;
                 effect->data.bumpMap.texture = NULL;
@@ -445,10 +445,11 @@ static RwStream *fn_804A114C(RwStream *stream, RwInt32 length, void *object, RwI
             RwReal coef;
             RwBool useFrameBufferAlpha;
 
-            if (fn_8047D784(stream, &coef, sizeof(coef)) == NULL) {
+            if (RwStreamReadReal(stream, &coef, sizeof(coef)) == NULL) {
                 return NULL;
             }
-            if (fn_8047D868(stream, &useFrameBufferAlpha, sizeof(useFrameBufferAlpha)) == NULL) {
+            if (RwStreamReadInt32(stream, &useFrameBufferAlpha, sizeof(useFrameBufferAlpha)) ==
+                NULL) {
                 return NULL;
             }
             if (fn_804A0CDC(stream, &texture) == NULL) {
@@ -456,7 +457,7 @@ static RwStream *fn_804A114C(RwStream *stream, RwInt32 length, void *object, RwI
             }
             if (texture != NULL) {
                 fn_804A2750(material, texture);
-                fn_8048CD8C(texture);
+                RwTextureDestroy(texture);
             }
             fn_804A2888(material, coef);
             fn_804A2840(material, useFrameBufferAlpha);
@@ -466,7 +467,7 @@ static RwStream *fn_804A114C(RwStream *stream, RwInt32 length, void *object, RwI
             RwTexture *texture = NULL;
             RwInt32 blendModes[2]; /* source, destination */
 
-            if (fn_8047D868(stream, blendModes, sizeof(blendModes)) == NULL) {
+            if (RwStreamReadInt32(stream, blendModes, sizeof(blendModes)) == NULL) {
                 return NULL;
             }
             if (fn_804A0CDC(stream, &texture) == NULL) {
@@ -474,7 +475,7 @@ static RwStream *fn_804A114C(RwStream *stream, RwInt32 length, void *object, RwI
             }
             if (texture != NULL) {
                 fn_804A29F0(material, texture);
-                fn_8048CD8C(texture);
+                RwTextureDestroy(texture);
             }
             fn_804A2AB0(material, blendModes[0], blendModes[1]);
             break;
@@ -543,14 +544,14 @@ static RwStream *fn_804A1854(RwStream *stream, RwInt32 length, const void *objec
                              RwInt32 size) {
     RwBool enabled = *MATFXATOMICGETDATA(object);
 
-    return fn_8047D458(stream, &enabled, sizeof(enabled));
+    return RwStreamWriteInt32(stream, &enabled, sizeof(enabled));
 }
 
 static RwStream *fn_804A1888(RwStream *stream, RwInt32 length, void *object, RwInt32 offset,
                              RwInt32 size) {
     RwBool enabled;
 
-    if (fn_8047D868(stream, &enabled, sizeof(enabled)) == NULL) {
+    if (RwStreamReadInt32(stream, &enabled, sizeof(enabled)) == NULL) {
         return NULL;
     }
     if (enabled) {
@@ -584,14 +585,14 @@ static RwStream *fn_804A194C(RwStream *stream, RwInt32 length, const void *objec
                              RwInt32 size) {
     RwBool enabled = *MATFXWORLDSECTORGETDATA(object);
 
-    return fn_8047D458(stream, &enabled, sizeof(enabled));
+    return RwStreamWriteInt32(stream, &enabled, sizeof(enabled));
 }
 
 static RwStream *fn_804A1980(RwStream *stream, RwInt32 length, void *object, RwInt32 offset,
                              RwInt32 size) {
     RwBool enabled;
 
-    if (fn_8047D868(stream, &enabled, sizeof(enabled)) == NULL) {
+    if (RwStreamReadInt32(stream, &enabled, sizeof(enabled)) == NULL) {
         return NULL;
     }
     if (enabled) {
@@ -630,25 +631,25 @@ RwTexture *fn_804A1A08(RwTexture *baseTexture, RwTexture *bumpTexture) {
     baseRaster = NULL;
     bumpWidth = bumpRaster->width;
     bumpHeight = bumpRaster->height;
-    bumpImage = fn_80487D08(bumpWidth, bumpHeight, 32);
-    fn_80487E18(bumpImage);
-    fn_804899A8(bumpImage, bumpRaster);
+    bumpImage = RwImageCreate(bumpWidth, bumpHeight, 32);
+    RwImageAllocatePixels(bumpImage);
+    RwImageSetFromRaster(bumpImage, bumpRaster);
 
     if (baseTexture != NULL) {
         baseRaster = baseTexture->raster;
         width = baseRaster->width;
         height = baseRaster->height;
-        image = fn_80487D08(width, height, 32);
-        fn_80487E18(image);
-        fn_804899A8(image, baseRaster);
+        image = RwImageCreate(width, height, 32);
+        RwImageAllocatePixels(image);
+        RwImageSetFromRaster(image, baseRaster);
     } else {
         RwInt32 x;
         RwInt32 y;
 
         width = bumpRaster->width;
         height = bumpRaster->height;
-        image = fn_80487D08(width, height, 32);
-        fn_80487E18(image);
+        image = RwImageCreate(width, height, 32);
+        RwImageAllocatePixels(image);
         for (y = 0; y < height; y++) {
             for (x = 0; x < width; x++) {
                 *(RwUInt32 *)(image->cpPixels + image->stride * y + (x << 2)) = 0xFFFFFFFF;
@@ -657,24 +658,24 @@ RwTexture *fn_804A1A08(RwTexture *baseTexture, RwTexture *bumpTexture) {
     }
 
     if (width != bumpWidth || height != bumpHeight) {
-        resampled = fn_80487D08(width, height, 32);
-        fn_80487E18(resampled);
-        fn_8048A790(resampled, bumpImage);
-        fn_80487DB0(bumpImage);
+        resampled = RwImageCreate(width, height, 32);
+        RwImageAllocatePixels(resampled);
+        RwImageResample(resampled, bumpImage);
+        RwImageDestroy(bumpImage);
         bumpImage = resampled;
     }
-    fn_80487FA8(bumpImage);
-    fn_80488088(image, bumpImage);
+    RwImageMakeMask(bumpImage);
+    RwImageApplyMask(image, bumpImage);
 
-    fn_80489A90(image, rwRASTERTYPETEXTURE, &rasterWidth, &rasterHeight, &rasterDepth,
-                &rasterFormat);
+    RwImageFindRasterFormat(image, rwRASTERTYPETEXTURE, &rasterWidth, &rasterHeight, &rasterDepth,
+                            &rasterFormat);
     if ((baseTexture != NULL ? RwRasterGetFormat(baseRaster) : RwRasterGetFormat(bumpRaster)) &
         rwRASTERFORMATMIPMAP) {
         rasterFormat |= rwRASTERFORMATMIPMAP | rwRASTERFORMATAUTOMIPMAP;
     }
-    raster = fn_80489E74(rasterWidth, rasterHeight, rasterDepth, rasterFormat);
-    fn_80489A1C(raster, image);
-    texture = fn_8048CCDC(raster);
+    raster = RwRasterCreate(rasterWidth, rasterHeight, rasterDepth, rasterFormat);
+    RwRasterSetFromImage(raster, image);
+    texture = RwTextureCreate(raster);
 
     if (baseTexture != NULL) {
         filtering = RwTextureGetFilterMode(baseTexture);
@@ -686,8 +687,8 @@ RwTexture *fn_804A1A08(RwTexture *baseTexture, RwTexture *bumpTexture) {
     RwTextureSetAddressing(texture, addressing);
     RwTextureSetFilterMode(texture, filtering);
 
-    fn_80487DB0(image);
-    fn_80487DB0(bumpImage);
+    RwImageDestroy(image);
+    RwImageDestroy(bumpImage);
 
     /* the name buffer's initializer runs after the images are destroyed, so it is declared in this
      * block */
@@ -695,13 +696,13 @@ RwTexture *fn_804A1A08(RwTexture *baseTexture, RwTexture *bumpTexture) {
         RwChar name[rwTEXTUREBASENAMELENGTH] = {0};
 
         MatFXBumpedTextureName(name, baseTexture, bumpTexture);
-        fn_8048CE54(texture, name);
+        RwTextureSetName(texture, name);
     }
     return texture;
 }
 
 RwBool fn_804A1E74(void) {
-    if (fn_80485D78(0, rpID_MATFXPLUGIN, fn_804A07DC, fn_804A076C) < 0) {
+    if (RwEngineRegisterPlugin(0, rpID_MATFXPLUGIN, fn_804A07DC, fn_804A076C) < 0) {
         return FALSE;
     }
 
@@ -822,11 +823,11 @@ RpMaterial *fn_804A2304(RpMaterial *material, RwTexture *texture) {
     RwTexture *baseTexture;
 
     if (bumpMap->texture != NULL) {
-        fn_8048CD8C(bumpMap->texture);
+        RwTextureDestroy(bumpMap->texture);
         bumpMap->texture = NULL;
     }
     if (bumpMap->bumpedTexture != NULL) {
-        fn_8048CD8C(bumpMap->bumpedTexture);
+        RwTextureDestroy(bumpMap->bumpedTexture);
         bumpMap->bumpedTexture = NULL;
         bumpMap->invBumpWidth = 0.0f;
     }
@@ -848,10 +849,10 @@ RpMaterial *fn_804A2304(RpMaterial *material, RwTexture *texture) {
 
             MatFXBumpedTextureName(name, baseTexture, texture);
 
-            dict = fn_8048D0D8();
+            dict = RwTexDictionaryGetCurrent();
             bumpMap->bumpedTexture = NULL;
             if (dict != NULL) {
-                bumpMap->bumpedTexture = fn_8048CFFC(dict, name);
+                bumpMap->bumpedTexture = RwTexDictionaryFindNamedTexture(dict, name);
             }
             if (bumpMap->bumpedTexture == NULL) {
                 bumpMap->bumpedTexture = fn_804A55AC(baseTexture, texture);
@@ -859,7 +860,7 @@ RpMaterial *fn_804A2304(RpMaterial *material, RwTexture *texture) {
                     return NULL;
                 }
                 if (dict != NULL) {
-                    fn_8048CFAC(dict, bumpMap->bumpedTexture);
+                    RwTexDictionaryAddTexture(dict, bumpMap->bumpedTexture);
                 }
             } else {
                 bumpMap->bumpedTexture->refCount++;
@@ -904,7 +905,7 @@ RpMaterial *fn_804A2750(RpMaterial *material, RwTexture *texture) {
 
     texture->refCount++;
     if (envMap->texture != NULL) {
-        fn_8048CD8C(envMap->texture);
+        RwTextureDestroy(envMap->texture);
         envMap->texture = NULL;
     }
     envMap->texture = texture;
@@ -947,7 +948,7 @@ RpMaterial *fn_804A29F0(RpMaterial *material, RwTexture *texture) {
 
     texture->refCount++;
     if (dual->texture != NULL) {
-        fn_8048CD8C(dual->texture);
+        RwTextureDestroy(dual->texture);
         dual->texture = NULL;
     }
     dual->texture = texture;

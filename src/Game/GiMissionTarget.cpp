@@ -154,13 +154,13 @@ void GiMissionTargetImpl::OnDraw(RednerDrawArgs &args) {
         matrix->at.x = camera.x - matrix->pos.x;
         matrix->at.y = camera.y - matrix->pos.y;
         matrix->at.z = camera.z - matrix->pos.z;
-        fn_8048222C(&matrix->at, &matrix->at);
+        RwV3dNormalize(&matrix->at, &matrix->at);
 
         RwV3d up = {0.0f, m_upsideDown == 0 ? 1.0f : -1.0f, 0.0f};
         matrix->right.x = up.y * matrix->at.z - up.z * matrix->at.y;
         matrix->right.y = up.z * matrix->at.x - up.x * matrix->at.z;
         matrix->right.z = up.x * matrix->at.y - up.y * matrix->at.x;
-        fn_8048222C(&matrix->right, &matrix->right);
+        RwV3dNormalize(&matrix->right, &matrix->right);
         matrix->up.x = matrix->at.y * matrix->right.z - matrix->at.z * matrix->right.y;
         matrix->up.y = matrix->at.z * matrix->right.x - matrix->at.x * matrix->right.z;
         matrix->up.z = matrix->at.x * matrix->right.y - matrix->at.y * matrix->right.x;
@@ -172,8 +172,8 @@ void GiMissionTargetImpl::OnDraw(RednerDrawArgs &args) {
             scale.y *= factor;
             scale.z *= factor;
         }
-        fn_8047F398(matrix, &scale, rwCOMBINEPRECONCAT);
-        fn_8048722C(m_frame);
+        RwMatrixScale(matrix, &scale, rwCOMBINEPRECONCAT);
+        RwFrameUpdateObjects(m_frame);
         fn_80456BC4(m_model);
     }
 }
@@ -230,14 +230,14 @@ extern "C" void fn_802B4194(int mission) {
     }
 
     char *path = fn_80051810(s_modelFiles[index]);
-    RwStream *stream = fn_80481368(rwSTREAMFILENAME, rwSTREAMREAD, path);
+    RwStream *stream = RwStreamOpen(rwSTREAMFILENAME, rwSTREAMREAD, path);
     fn_80051830(path);
 
     if (stream != 0) {
-        if (fn_8047CF50(stream, rwID_CLUMP, 0, 0)) {
+        if (RwStreamFindChunk(stream, rwID_CLUMP, 0, 0)) {
             s_models[index] = fn_80457698(stream);
         }
-        fn_8048124C(stream, 0);
+        RwStreamClose(stream, 0);
     }
 }
 

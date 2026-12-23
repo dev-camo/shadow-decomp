@@ -357,19 +357,19 @@ void ElecSecurityCode::RotateParts(float dt) {
         if (m_partFrames[0] != 0) {
             m_partAngles[0] += lbl_805FAD38 * dt;
             fn_800E9CEC(m_partFrames[0], rwCOMBINEREPLACE, m_partAngles[0]);
-            fn_804876E8(m_partFrames[0], &m_partMatrices[0], rwCOMBINEPOSTCONCAT);
+            RwFrameTransform(m_partFrames[0], &m_partMatrices[0], rwCOMBINEPOSTCONCAT);
         }
 
         if (m_partFrames[1] != 0) {
             m_partAngles[1] += 2.0f * lbl_805FAD38 * dt;
             fn_800E9CEC(m_partFrames[1], rwCOMBINEREPLACE, m_partAngles[1]);
-            fn_804876E8(m_partFrames[1], &m_partMatrices[1], rwCOMBINEPOSTCONCAT);
+            RwFrameTransform(m_partFrames[1], &m_partMatrices[1], rwCOMBINEPOSTCONCAT);
         }
 
         if (m_partFrames[2] != 0) {
             m_partAngles[2] += -2.0f * lbl_805FAD38 * dt;
             fn_800E9CEC(m_partFrames[2], rwCOMBINEREPLACE, m_partAngles[2]);
-            fn_804876E8(m_partFrames[2], &m_partMatrices[2], rwCOMBINEPOSTCONCAT);
+            RwFrameTransform(m_partFrames[2], &m_partMatrices[2], rwCOMBINEPOSTCONCAT);
         }
     }
 }

@@ -467,7 +467,7 @@ void EnemyBaseAI::fn_8019DC9C(CharCommand &command) {
                 model->fn_802CD5F0();
                 RwFrame *frame = model->fn_802CD5AC()->fn_801A3750();
                 if (frame != 0) {
-                    fn_8048722C(frame);
+                    RwFrameUpdateObjects(frame);
                 }
             }
             fn_8028CFC4(&vacuum, model, fn_8017C690(m_enemy), fn_8017C684(m_enemy), false);

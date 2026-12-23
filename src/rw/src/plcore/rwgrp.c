@@ -13,31 +13,31 @@ typedef struct rwChunkGroupGlobals {
 CHECK_SIZEOF(rwChunkGroupGlobals, 0x4);
 
 #define RWCHUNKGROUPGLOBAL(var)                                                                    \
-    (RWPLUGINOFFSET(rwChunkGroupGlobals, lbl_805F15B4, lbl_805F15A0.globalsOffset)->var)
+    (RWPLUGINOFFSET(rwChunkGroupGlobals, RwEngineInstance, chunkGroupModule.globalsOffset)->var)
 
-static RwFreeList lbl_805E2AF8; /* the chunk group free list */
+static RwFreeList _rwChunkGroupFList; /* the chunk group free list */
 
-static RwInt32 lbl_805EDEC8 = 16; /* entries per free list block */
-static RwInt32 lbl_805EDECC = 1;  /* free list blocks to preallocate */
+static RwInt32 _rwChunkGroupFListBlockSize = 16;     /* entries per free list block */
+static RwInt32 _rwChunkGroupFListPreallocBlocks = 1; /* free list blocks to preallocate */
 
-static RwModuleInfo lbl_805F15A0; /* the chunk group module */
+static RwModuleInfo chunkGroupModule;
 
-void *fn_80482BC4(void *instance, RwInt32 offset, RwInt32 size) {
-    lbl_805F15A0.globalsOffset = offset;
-    RWCHUNKGROUPGLOBAL(freeList) =
-        fn_8047FC04(rwCHUNKGROUPENTRYSIZE, lbl_805EDEC8, 4, lbl_805EDECC, &lbl_805E2AF8,
-                    rwMEMHINTDUR_GLOBAL | rwID_CHUNKGROUPMODULE);
+void *_rwChunkGroupOpen(void *instance, RwInt32 offset, RwInt32 size) {
+    chunkGroupModule.globalsOffset = offset;
+    RWCHUNKGROUPGLOBAL(freeList) = RwFreeListCreateAndPreallocateSpace(
+        rwCHUNKGROUPENTRYSIZE, _rwChunkGroupFListBlockSize, 4, _rwChunkGroupFListPreallocBlocks,
+        &_rwChunkGroupFList, rwMEMHINTDUR_GLOBAL | rwID_CHUNKGROUPMODULE);
     if (RWCHUNKGROUPGLOBAL(freeList) == NULL) {
         return NULL;
     }
-    lbl_805F15A0.numInstances++;
+    chunkGroupModule.numInstances++;
     return instance;
 }
 
-void *fn_80482C50(void *instance, RwInt32 offset, RwInt32 size) {
+void *_rwChunkGroupClose(void *instance, RwInt32 offset, RwInt32 size) {
     if (RWCHUNKGROUPGLOBAL(freeList) != NULL) {
-        fn_8047FCDC(RWCHUNKGROUPGLOBAL(freeList));
+        RwFreeListDestroy(RWCHUNKGROUPGLOBAL(freeList));
     }
-    lbl_805F15A0.numInstances--;
+    chunkGroupModule.numInstances--;
     return instance;
 }

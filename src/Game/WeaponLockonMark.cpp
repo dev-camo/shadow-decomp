@@ -77,8 +77,8 @@ LockonMarkImpl::LockonMarkImpl(const boost::weak_ptr<Target> &target)
     RwTexDictionary *dict = static_cast<RwTexDictionary *>(
         UnkResourceManager_800122D4::Instance()->GetData(RESOURCE_WEAPON, 0x56));
     if (dict != NULL) {
-        m_texture0 = fn_8048CFFC(dict, "am_tgt0");
-        m_texture1 = fn_8048CFFC(dict, "am_tgt1");
+        m_texture0 = RwTexDictionaryFindNamedTexture(dict, "am_tgt0");
+        m_texture1 = RwTexDictionaryFindNamedTexture(dict, "am_tgt1");
     }
     AnnounceStart();
     m_layer = fn_8004E24C(UnkLayerManager_80046178::Instance()->GetLevel(12));

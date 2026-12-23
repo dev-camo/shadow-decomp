@@ -64,8 +64,8 @@ void fn_80499BC8(void) {
 
 /* Registers the texture plugin; returns its offset */
 RwInt32 fn_80499BF8(void) {
-    return lbl_805F1670 = fn_8048D280(sizeof(RwGameCubeTextureExt), rwID_DEVICEMODULE, fn_80499B24,
-                                      fn_80499B38, NULL);
+    return lbl_805F1670 = RwTextureRegisterPlugin(sizeof(RwGameCubeTextureExt), rwID_DEVICEMODULE,
+                                                  fn_80499B24, fn_80499B38, NULL);
 }
 
 /* Builds a texture's GX texture object from its raster with the given LOD parameters, recording

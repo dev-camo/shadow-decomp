@@ -276,14 +276,14 @@ void HintRing::SetHintRing::OnDraw(RednerDrawArgs &args) {
         sphere.center.y = m_charInfo->m_position.y;
         sphere.center.z = m_charInfo->m_position.z;
 
-        if (fn_804856C8(lbl_805F15B4->curCamera, &sphere)) {
+        if (RwCameraFrustumTestSphere(RwEngineInstance->curCamera, &sphere)) {
             RwFrame *frame = static_cast<RwFrame *>(m_clump->object.parent);
             UnkRotation3 angles = fn_80109B80(UnkManager_80009548::Instance(), 0);
 
             fn_80109AF8(frame, rwCOMBINEREPLACE, angles.z);
             fn_800E9C64(frame, rwCOMBINEPOSTCONCAT, angles.x);
             fn_800E9CEC(frame, rwCOMBINEPOSTCONCAT, angles.y);
-            fn_804875B0(frame, &sphere.center, rwCOMBINEPOSTCONCAT);
+            RwFrameTranslate(frame, &sphere.center, rwCOMBINEPOSTCONCAT);
             fn_80456BC4(m_clump);
         }
     }

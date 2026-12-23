@@ -10,19 +10,19 @@ RxPipeline *fn_8046335C(RwUInt32 pluginID, RwUInt32 pluginData,
                         RpGameCubeInstanceCallBack reinstanceCallBack,
                         RpGameCubeLightingCallBack lightingCallBack,
                         RpGameCubeRenderCallBack renderCallBack) {
-    RxPipeline *pipeline = fn_8049B76C();
+    RxPipeline *pipeline = RxPipelineCreate();
     RxPipeline *lockedPipeline;
     RxNodeDefinition *nodeDef;
     RxPipelineNode *node;
 
     pipeline->pluginId = pluginID;
     pipeline->pluginData = pluginData;
-    lockedPipeline = fn_8049CCB8(pipeline);
+    lockedPipeline = RxPipelineLock(pipeline);
     nodeDef = fn_80463D1C();
-    lockedPipeline = fn_8049D0D0(lockedPipeline, NULL, nodeDef, NULL);
-    fn_8049C1E0(lockedPipeline);
+    lockedPipeline = RxLockedPipeAddFragment(lockedPipeline, NULL, nodeDef, NULL);
+    RxLockedPipeUnlock(lockedPipeline);
 
-    node = fn_8049CFCC(pipeline, nodeDef->name, NULL, NULL);
+    node = RxPipelineFindNodeByName(pipeline, nodeDef->name, NULL, NULL);
     fn_80462BF0(node, (RxGameCubeAllInOneCallBack)instanceCallBack);
     fn_80462BFC(node, (RxGameCubeAllInOneCallBack)reinstanceCallBack);
     fn_80462C08(node, lightingCallBack);
@@ -46,14 +46,14 @@ void *fn_80463428(void *object, RpGameCubeRenderMesh *renderMesh) {
     renderMesh->hasAmbient = FALSE;
     renderMesh->numLights = 0;
 
-    if ((geometryFlags & rpGEOMETRYLIGHT) && lbl_805F15B4->curWorld != NULL) {
+    if ((geometryFlags & rpGEOMETRYLIGHT) && RwEngineInstance->curWorld != NULL) {
         RwLLLink *lightEnd;
         RwLLLink *tieLink;
         RwLLLink *tieEnd;
         RwLLLink *lightLink;
 
         fn_804641CC(rpLIGHTLIGHTATOMICS, renderMesh);
-        lbl_805F15B4->lightFrame++;
+        RwEngineInstance->lightFrame++;
 
         tieEnd = &atomic->llWorldSectorsInAtomic.link;
         tieLink = tieEnd->next;
@@ -66,14 +66,14 @@ void *fn_80463428(void *object, RpGameCubeRenderMesh *renderMesh) {
             while (lightLink != lightEnd) {
                 RpLight *light = ((RpLightTie *)lightLink)->light;
 
-                if (light != NULL && light->lightFrame != lbl_805F15B4->lightFrame &&
+                if (light != NULL && light->lightFrame != RwEngineInstance->lightFrame &&
                     (light->object.flags & rpLIGHTLIGHTATOMICS)) {
                     RwMatrix *ltm;
                     RwSphere *sphere;
                     RwV3d delta;
                     RwReal reach;
 
-                    light->lightFrame = lbl_805F15B4->lightFrame;
+                    light->lightFrame = RwEngineInstance->lightFrame;
                     ltm = RwFrameGetLTM(light->object.parent);
                     sphere = fn_804566D0(atomic);
                     delta.x = sphere->center.x - ltm->pos.x;
@@ -275,7 +275,7 @@ static RwBool fn_80463A5C(RxPipelineNode *self, const RxPipelineNodeParam *param
         if (renderMesh.repEntry != NULL &&
             ((RpGameCubeInstanceData *)(renderMesh.repEntry + 1))->serialNum !=
                 meshHeader->serialNum) {
-            fn_8048071C(renderMesh.repEntry);
+            RwResourcesFreeResEntry(renderMesh.repEntry);
             renderMesh.repEntry = NULL;
         }
 

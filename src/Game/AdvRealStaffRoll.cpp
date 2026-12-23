@@ -238,28 +238,28 @@ int StaffRollTask::fn_80341E00(float dt) {
 void StaffRollTask::fn_80341CD4(UnkFileRequest_80045044 *request) {
     UnkStaffRollData_80341CD4 *data = (UnkStaffRollData_80341CD4 *)request->data;
     strncmp(data->magic, "SSRD", 4);
-    fn_8047D254(&data->spacing, sizeof(*data) - sizeof(data->magic));
+    RwMemNative32(&data->spacing, sizeof(*data) - sizeof(data->magic));
     data->pages = (UnkStaffRollPage_80341CD4 *)((std::uintptr_t)data + (std::uintptr_t)data->pages);
     data->glyphs =
         (UnkStaffRollGlyph_80341CD4 *)((std::uintptr_t)data + (std::uintptr_t)data->glyphs);
 
     UnkStaffRollPage_80341CD4 *page = data->pages;
     for (u32 i = 0; i < data->pageCount; i++, page++) {
-        fn_8047D254(page, sizeof(*page));
+        RwMemNative32(page, sizeof(*page));
         page->lines =
             (UnkStaffRollLine_80341CD4 *)((std::uintptr_t)data + (std::uintptr_t)page->lines);
         UnkStaffRollLine_80341CD4 *line = page->lines;
         for (u32 j = 0; j < page->lineCount; j++, line++) {
-            fn_8047D254(&line->kind, sizeof(line->kind));
-            fn_8047D2C4(&line->x, sizeof(line->x) + sizeof(line->y));
-            fn_8047D254(&line->text, sizeof(line->text));
+            RwMemNative32(&line->kind, sizeof(line->kind));
+            RwMemNative16(&line->x, sizeof(line->x) + sizeof(line->y));
+            RwMemNative32(&line->text, sizeof(line->text));
             line->text = (const char *)((std::uintptr_t)data + (std::uintptr_t)line->text);
         }
     }
 
     UnkStaffRollGlyph_80341CD4 *glyph = data->glyphs;
     for (u32 i = 0; i < data->glyphCount; i++, glyph++) {
-        fn_8047D2C4(glyph, sizeof(*glyph));
+        RwMemNative16(glyph, sizeof(*glyph));
     }
 
     StaffRollTask *task = (StaffRollTask *)request->userData;

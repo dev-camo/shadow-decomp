@@ -493,7 +493,7 @@ s32 fn_8032C190(void) {
 
     fn_804953C0(&g_unk805F0BA0, &g_unk805F0BA4);
     g_unk805F0BA8 = g_unk805F0BA4;
-    fn_80485DE4(&g_unk80585760, fn_80485E70());
+    RwEngineGetVideoModeInfo(&g_unk80585760, RwEngineGetCurrentVideoMode());
 
     GXColor black = {0, 0, 0, 255};
     static const GXColor white = {255, 255, 255, 255};

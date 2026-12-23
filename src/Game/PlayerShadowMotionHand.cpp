@@ -108,7 +108,7 @@ bool HandPart::Update(int side, const UnkMotionRecord_800AAB74 *record, const fl
             Matrix34 matrix(*record->field_0x0);
             matrix.RotateZ(DegreesToRadians(180.0f));
             frame->modelling = fn_800591F0(matrix);
-            fn_8048722C(frame);
+            RwFrameUpdateObjects(frame);
         }
     } else if (record->field_0x0 != 0) {
         Matrix34 matrix(*record->field_0x0);

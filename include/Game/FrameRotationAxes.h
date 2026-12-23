@@ -27,20 +27,23 @@ static const RwV3d s_zAxis = {0.0f, 0.0f, 1.0f};
 /* Rotates the frame about the x axis by angle radians, with the combine operation combine
  * (behaviour inferred from the sine and cosine it computes and the matrix rotation it calls). */
 extern "C" inline void fn_800E9C64(RwFrame *frame, int combine, float angle) {
-    fn_8047ECD4(&frame->modelling, &s_xAxis, combine, 1.0f - std::cos(angle), std::sin(angle));
-    fn_8048722C(frame);
+    RwMatrixRotateOneMinusCosineSine(&frame->modelling, &s_xAxis, combine, 1.0f - std::cos(angle),
+                                     std::sin(angle));
+    RwFrameUpdateObjects(frame);
 }
 
 /* As fn_800E9C64, about the y axis. */
 extern "C" inline void fn_800E9CEC(RwFrame *frame, int combine, float angle) {
-    fn_8047ECD4(&frame->modelling, &s_yAxis, combine, 1.0f - std::cos(angle), std::sin(angle));
-    fn_8048722C(frame);
+    RwMatrixRotateOneMinusCosineSine(&frame->modelling, &s_yAxis, combine, 1.0f - std::cos(angle),
+                                     std::sin(angle));
+    RwFrameUpdateObjects(frame);
 }
 
 /* As fn_800E9C64, about the z axis. */
 extern "C" inline void fn_80109AF8(RwFrame *frame, int combine, float angle) {
-    fn_8047ECD4(&frame->modelling, &s_zAxis, combine, 1.0f - std::cos(angle), std::sin(angle));
-    fn_8048722C(frame);
+    RwMatrixRotateOneMinusCosineSine(&frame->modelling, &s_zAxis, combine, 1.0f - std::cos(angle),
+                                     std::sin(angle));
+    RwFrameUpdateObjects(frame);
 }
 
 /* Matrix counterparts of the three above (inline, inferred as for them): rotate the matrix about
@@ -48,15 +51,18 @@ extern "C" inline void fn_80109AF8(RwFrame *frame, int combine, float angle) {
  * update. Vehicle::TVehicleCarMove's file has the only copies, right after fn_801BDFA8 (USA
  * (GUPE8P) 0x801BE7B0, 0x801BE730 and 0x801BE830). */
 extern "C" inline void fn_801BE7B0(RwMatrix *matrix, int combine, float angle) {
-    fn_8047ECD4(matrix, &s_xAxis, combine, 1.0f - std::cos(angle), std::sin(angle));
+    RwMatrixRotateOneMinusCosineSine(matrix, &s_xAxis, combine, 1.0f - std::cos(angle),
+                                     std::sin(angle));
 }
 
 extern "C" inline void fn_801BE730(RwMatrix *matrix, int combine, float angle) {
-    fn_8047ECD4(matrix, &s_yAxis, combine, 1.0f - std::cos(angle), std::sin(angle));
+    RwMatrixRotateOneMinusCosineSine(matrix, &s_yAxis, combine, 1.0f - std::cos(angle),
+                                     std::sin(angle));
 }
 
 extern "C" inline void fn_801BE830(RwMatrix *matrix, int combine, float angle) {
-    fn_8047ECD4(matrix, &s_zAxis, combine, 1.0f - std::cos(angle), std::sin(angle));
+    RwMatrixRotateOneMinusCosineSine(matrix, &s_zAxis, combine, 1.0f - std::cos(angle),
+                                     std::sin(angle));
 }
 
 #endif

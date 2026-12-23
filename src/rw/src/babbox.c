@@ -2,7 +2,7 @@
 #include "rw/rwcore.h"
 
 /* The bounding box of numVerts points */
-RwBBox *fn_8048349C(RwBBox *boundBox, const RwV3d *verts, RwInt32 numVerts) {
+RwBBox *RwBBoxCalculate(RwBBox *boundBox, const RwV3d *verts, RwInt32 numVerts) {
     boundBox->inf = *verts;
     boundBox->sup = *verts;
     numVerts--;

@@ -17,9 +17,10 @@ static inline RwPluginRegEntry *PluginRegistryFindEntry(const RwPluginRegistry *
 
 /* Sets a plugin's stream chunk callbacks; returns the plugin's offset, or -1 when it is not
  * registered */
-RwInt32 fn_804815F0(RwPluginRegistry *registry, RwUInt32 pluginID,
-                    RwPluginDataChunkReadCallBack read, RwPluginDataChunkWriteCallBack write,
-                    RwPluginDataChunkGetSizeCallBack getSize) {
+RwInt32 _rwPluginRegistryAddPluginStream(RwPluginRegistry *registry, RwUInt32 pluginID,
+                                         RwPluginDataChunkReadCallBack read,
+                                         RwPluginDataChunkWriteCallBack write,
+                                         RwPluginDataChunkGetSizeCallBack getSize) {
     RwPluginRegEntry *entry = PluginRegistryFindEntry(registry, pluginID);
 
     if (entry != NULL) {
@@ -32,8 +33,8 @@ RwInt32 fn_804815F0(RwPluginRegistry *registry, RwUInt32 pluginID,
 }
 
 /* Sets the callback a plugin gets after an object's plugin chunks are read */
-RwInt32 fn_80481634(RwPluginRegistry *registry, RwUInt32 pluginID,
-                    RwPluginDataChunkAlwaysCallBack callBack) {
+RwInt32 _rwPluginRegistryAddPlgnStrmlwysCB(RwPluginRegistry *registry, RwUInt32 pluginID,
+                                           RwPluginDataChunkAlwaysCallBack callBack) {
     RwPluginRegEntry *entry = PluginRegistryFindEntry(registry, pluginID);
 
     if (entry != NULL) {
@@ -44,8 +45,8 @@ RwInt32 fn_80481634(RwPluginRegistry *registry, RwUInt32 pluginID,
 }
 
 /* Sets a plugin's rights callback */
-RwInt32 fn_80481670(RwPluginRegistry *registry, RwUInt32 pluginID,
-                    RwPluginDataChunkRightsCallBack callBack) {
+RwInt32 _rwPluginRegistryAddPlgnStrmRightsCB(RwPluginRegistry *registry, RwUInt32 pluginID,
+                                             RwPluginDataChunkRightsCallBack callBack) {
     RwPluginRegEntry *entry = PluginRegistryFindEntry(registry, pluginID);
 
     if (entry != NULL) {
@@ -57,11 +58,12 @@ RwInt32 fn_80481670(RwPluginRegistry *registry, RwUInt32 pluginID,
 
 /* Reads an object's extension chunk: each plugin's chunk goes to its read callback, or is
  * skipped; then each plugin's always callback is called */
-RwPluginRegistry *fn_804816AC(RwPluginRegistry *registry, RwStream *stream, void *object) {
+RwPluginRegistry *_rwPluginRegistryReadDataChunks(RwPluginRegistry *registry, RwStream *stream,
+                                                  void *object) {
     RwUInt32 length;
     RwUInt32 version;
 
-    if (!fn_8047CF50(stream, rwID_EXTENSION, &length, &version)) {
+    if (!RwStreamFindChunk(stream, rwID_EXTENSION, &length, &version)) {
         return NULL;
     }
     if (version >= rwLIBRARYBASEVERSION && version <= RW_STREAM_VERSION) {
@@ -71,12 +73,13 @@ RwPluginRegistry *fn_804816AC(RwPluginRegistry *registry, RwStream *stream, void
             RwUInt32 type;
             RwUInt32 size;
 
-            if (!fn_8047CDB4(stream, &type, &size, NULL, NULL)) {
+            if (!_rwStreamReadChunkHeader(stream, &type, &size, NULL, NULL)) {
                 return NULL;
             }
             /* Matching workaround: the search is written out instead of calling
-             * PluginRegistryFindEntry, with which two loads in fn_804816AC (lwz r7,16(r31) and
-             * lwz r3,12(r1)) swap order. Revisit when the original's form of the search is found. */
+             * PluginRegistryFindEntry, with which two loads in _rwPluginRegistryReadDataChunks (lwz
+             * r7,16(r31) and lwz r3,12(r1)) swap order. Revisit when the original's form of the
+             * search is found. */
             entry = registry->firstRegEntry;
             while (entry != NULL) {
                 if (entry->pluginID == type) {
@@ -88,7 +91,7 @@ RwPluginRegistry *fn_804816AC(RwPluginRegistry *registry, RwStream *stream, void
                 if (!entry->readCB(stream, size, object, entry->offset, entry->size)) {
                     return NULL;
                 }
-            } else if (!fn_804810FC(stream, size)) {
+            } else if (!RwStreamSkip(stream, size)) {
                 return NULL;
             }
             length -= size + rwCHUNKHEADERSIZE;
@@ -105,8 +108,8 @@ RwPluginRegistry *fn_804816AC(RwPluginRegistry *registry, RwStream *stream, void
     return NULL;
 }
 
-RwPluginRegistry *fn_80481870(const RwPluginRegistry *registry, RwUInt32 pluginID, void *object,
-                              RwUInt32 extraData) {
+RwPluginRegistry *_rwPluginRegistryInvokeRights(const RwPluginRegistry *registry, RwUInt32 pluginID,
+                                                void *object, RwUInt32 extraData) {
     RwPluginRegEntry *entry = PluginRegistryFindEntry(registry, pluginID);
 
     if (entry != NULL && entry->rightsCB != NULL) {
@@ -119,7 +122,7 @@ RwPluginRegistry *fn_80481870(const RwPluginRegistry *registry, RwUInt32 pluginI
 }
 
 /* The size of an object's plugin chunks, with their headers */
-RwInt32 fn_804818FC(const RwPluginRegistry *registry, const void *object) {
+RwInt32 _rwPluginRegistryGetSize(const RwPluginRegistry *registry, const void *object) {
     RwInt32 size = 0;
     RwPluginRegEntry *entry;
 
@@ -136,12 +139,13 @@ RwInt32 fn_804818FC(const RwPluginRegistry *registry, const void *object) {
 }
 
 /* Writes an object's extension chunk with each plugin's chunk */
-const RwPluginRegistry *fn_80481980(const RwPluginRegistry *registry, RwStream *stream,
-                                    const void *object) {
+const RwPluginRegistry *_rwPluginRegistryWriteDataChunks(const RwPluginRegistry *registry,
+                                                         RwStream *stream, const void *object) {
     RwPluginRegEntry *entry;
 
-    if (!fn_8047CEF0(stream, rwID_EXTENSION, fn_804818FC(registry, object), RW_STREAM_VERSION,
-                     RW_STREAM_BUILD)) {
+    if (!_rwStreamWriteVersionedChunkHeader(stream, rwID_EXTENSION,
+                                            _rwPluginRegistryGetSize(registry, object),
+                                            RW_STREAM_VERSION, RW_STREAM_BUILD)) {
         return NULL;
     }
     for (entry = registry->firstRegEntry; entry != NULL; entry = entry->nextRegEntry) {
@@ -149,8 +153,8 @@ const RwPluginRegistry *fn_80481980(const RwPluginRegistry *registry, RwStream *
             RwInt32 size = entry->getSizeCB(object, entry->offset, entry->size);
 
             if (size > 0) {
-                if (!fn_8047CEF0(stream, entry->pluginID, size, RW_STREAM_VERSION,
-                                 RW_STREAM_BUILD)) {
+                if (!_rwStreamWriteVersionedChunkHeader(stream, entry->pluginID, size,
+                                                        RW_STREAM_VERSION, RW_STREAM_BUILD)) {
                     return NULL;
                 }
                 if (!entry->writeCB(stream, size, object, entry->offset, entry->size)) {
@@ -163,19 +167,20 @@ const RwPluginRegistry *fn_80481980(const RwPluginRegistry *registry, RwStream *
 }
 
 /* Skips an object's extension chunk */
-const RwPluginRegistry *fn_80481AD4(const RwPluginRegistry *registry, RwStream *stream) {
+const RwPluginRegistry *_rwPluginRegistrySkipDataChunks(const RwPluginRegistry *registry,
+                                                        RwStream *stream) {
     RwUInt32 length;
 
-    if (!fn_8047CF50(stream, rwID_EXTENSION, &length, NULL)) {
+    if (!RwStreamFindChunk(stream, rwID_EXTENSION, &length, NULL)) {
         return NULL;
     }
     while (length > 0) {
         RwUInt32 size;
 
-        if (!fn_8047CDB4(stream, NULL, &size, NULL, NULL)) {
+        if (!_rwStreamReadChunkHeader(stream, NULL, &size, NULL, NULL)) {
             return NULL;
         }
-        if (!fn_804810FC(stream, size)) {
+        if (!RwStreamSkip(stream, size)) {
             return NULL;
         }
         length -= size + rwCHUNKHEADERSIZE;

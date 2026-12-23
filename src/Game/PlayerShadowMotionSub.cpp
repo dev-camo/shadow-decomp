@@ -92,7 +92,7 @@ void UnkMotionSubImpl_8034FBFC::PlaceModels() {
             UnkMotionRecord_800AAB74 *node = m_nodes[i];
             RwFrame *frame = static_cast<RwFrame *>(m_clumps[i]->object.parent);
             frame->modelling = fn_800591F0(*node->field_0x0);
-            fn_8048722C(frame);
+            RwFrameUpdateObjects(frame);
         }
     }
 }

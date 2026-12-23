@@ -58,7 +58,7 @@ typedef struct WorldObjGlobals {
 CHECK_SIZEOF(WorldObjGlobals, 0xC);
 
 #define WORLDOBJGLOBAL(var)                                                                        \
-    (RWPLUGINOFFSET(WorldObjGlobals, lbl_805F15B4, lbl_805F1518.globalsOffset)->var)
+    (RWPLUGINOFFSET(WorldObjGlobals, RwEngineInstance, lbl_805F1518.globalsOffset)->var)
 
 #define CAMERAEXT(camera) RWPLUGINOFFSET(CameraExt, camera, lbl_805F1508)
 #define ATOMICEXT(atomic) RWPLUGINOFFSET(AtomicExt, atomic, lbl_805F150C)
@@ -104,20 +104,20 @@ static RwInt32 lbl_805F1508; /* camera plugin offset */
 static void *fn_80460974(void *instance, RwInt32 offset, RwInt32 size) {
     lbl_805F1518.globalsOffset = offset;
     WORLDOBJGLOBAL(tieFreeList) =
-        fn_8047FC04(sizeof(RpTie), lbl_805EDDC8, 4, lbl_805EDDCC, &lbl_805E1640,
-                    rwMEMHINTDUR_GLOBAL | rwID_WORLDMODULE);
+        RwFreeListCreateAndPreallocateSpace(sizeof(RpTie), lbl_805EDDC8, 4, lbl_805EDDCC,
+                                            &lbl_805E1640, rwMEMHINTDUR_GLOBAL | rwID_WORLDMODULE);
     if (WORLDOBJGLOBAL(tieFreeList) == NULL) {
         return NULL;
     }
     WORLDOBJGLOBAL(lightTieFreeList) =
-        fn_8047FC04(sizeof(RpLightTie), lbl_805EDDD0, 4, lbl_805EDDD4, &lbl_805E1664,
-                    rwMEMHINTDUR_GLOBAL | rwID_WORLDMODULE);
+        RwFreeListCreateAndPreallocateSpace(sizeof(RpLightTie), lbl_805EDDD0, 4, lbl_805EDDD4,
+                                            &lbl_805E1664, rwMEMHINTDUR_GLOBAL | rwID_WORLDMODULE);
     if (WORLDOBJGLOBAL(lightTieFreeList) == NULL) {
-        fn_8047FCDC(WORLDOBJGLOBAL(tieFreeList));
+        RwFreeListDestroy(WORLDOBJGLOBAL(tieFreeList));
         WORLDOBJGLOBAL(tieFreeList) = NULL;
         return NULL;
     }
-    lbl_805F15B4->renderFrame = 1;
+    RwEngineInstance->renderFrame = 1;
     WORLDOBJGLOBAL(field_0x8) = 0;
     lbl_805F1518.numInstances++;
     return instance;
@@ -126,11 +126,11 @@ static void *fn_80460974(void *instance, RwInt32 offset, RwInt32 size) {
 /* engine plugin destructor */
 static void *fn_80460A88(void *instance, RwInt32 offset, RwInt32 size) {
     if (WORLDOBJGLOBAL(lightTieFreeList) != NULL) {
-        fn_8047FCDC(WORLDOBJGLOBAL(lightTieFreeList));
+        RwFreeListDestroy(WORLDOBJGLOBAL(lightTieFreeList));
         WORLDOBJGLOBAL(lightTieFreeList) = NULL;
     }
     if (WORLDOBJGLOBAL(tieFreeList) != NULL) {
-        fn_8047FCDC(WORLDOBJGLOBAL(tieFreeList));
+        RwFreeListDestroy(WORLDOBJGLOBAL(tieFreeList));
         WORLDOBJGLOBAL(tieFreeList) = NULL;
     }
     lbl_805F1518.numInstances--;
@@ -141,8 +141,8 @@ static void *fn_80460A88(void *instance, RwInt32 offset, RwInt32 size) {
 static RwCamera *fn_80460B1C(RwCamera *camera) {
     CameraExt *ext = CAMERAEXT(camera);
 
-    lbl_805F15B4->curWorld = ext->world;
-    lbl_805F15B4->renderFrame++;
+    RwEngineInstance->curWorld = ext->world;
+    RwEngineInstance->renderFrame++;
     return ext->oldBeginUpdate(camera);
 }
 
@@ -150,7 +150,7 @@ static RwCamera *fn_80460B1C(RwCamera *camera) {
 static RwCamera *fn_80460B68(RwCamera *camera) {
     CameraExt *ext = CAMERAEXT(camera);
 
-    lbl_805F15B4->curWorld = NULL;
+    RwEngineInstance->curWorld = NULL;
     return ext->oldEndUpdate(camera);
 }
 
@@ -165,7 +165,7 @@ static RwCamera *fn_80460BA4(RwCamera *camera) {
 
         if (world != NULL) {
             RwBool (*sortSectors)(void *out, void *inOut, RwInt32 numIn) =
-                lbl_805F15B4->stdFunc[rwSTANDARDHINTRENDERF2B];
+                RwEngineInstance->stdFunc[rwSTANDARDHINTRENDERF2B];
 
             fn_80461658(world, camera);
             sortSectors(NULL, NULL, world->renderOrder == rpWORLDRENDERFRONT2BACK);
@@ -322,7 +322,7 @@ static void *fn_8046112C(void *object, RwInt32 offset, RwInt32 size) {
     AtomicExt *ext = ATOMICEXT(atomic);
 
     ext->world = NULL;
-    atomic->renderFrame = lbl_805F15B4->renderFrame - 1;
+    atomic->renderFrame = RwEngineInstance->renderFrame - 1;
     ext->oldSync = atomic->sync;
     atomic->sync = (RwObjectHasFrameSyncFunction)fn_80461030;
     return object;
@@ -715,11 +715,11 @@ static RwInt32 fn_80461DE8(const void *object, RwInt32 offset, RwInt32 size) {
 
 /* Attaches the world object plugins to the engine and objects: TRUE on success */
 RwBool fn_80461E20(void) {
-    RwInt32 result =
-        fn_80485D78(sizeof(WorldObjGlobals), rwID_WORLDOBJMODULE, fn_80460974, fn_80460A88);
+    RwInt32 result = RwEngineRegisterPlugin(sizeof(WorldObjGlobals), rwID_WORLDOBJMODULE,
+                                            fn_80460974, fn_80460A88);
 
-    lbl_805F1508 =
-        fn_804859B8(sizeof(CameraExt), rwID_WORLDOBJMODULE, fn_80460C48, fn_80460D00, fn_80460CA4);
+    lbl_805F1508 = RwCameraRegisterPlugin(sizeof(CameraExt), rwID_WORLDOBJMODULE, fn_80460C48,
+                                          fn_80460D00, fn_80460CA4);
     result |= lbl_805F1508;
     lbl_805F150C =
         fn_80458B6C(sizeof(AtomicExt), rwID_WORLDOBJMODULE, fn_8046112C, fn_80461168, fn_80461164);
@@ -758,7 +758,7 @@ RpWorld *fn_80462130(RpWorld *world, RwCamera *camera) {
     CameraExt *ext = CAMERAEXT(camera);
 
     if (frame != NULL) {
-        fn_8048722C(frame);
+        RwFrameUpdateObjects(frame);
     }
     ext->world = world;
     return world;
@@ -787,7 +787,7 @@ RpWorld *fn_804621C0(RpWorld *world, RpAtomic *atomic) {
     AtomicExt *ext = ATOMICEXT(atomic);
 
     if (frame != NULL) {
-        fn_8048722C(frame);
+        RwFrameUpdateObjects(frame);
     }
     ext->world = world;
     return world;
@@ -798,7 +798,7 @@ RpWorld *fn_8046221C(RpWorld *world, RpAtomic *atomic) {
     AtomicExt *ext = ATOMICEXT(atomic);
 
     if (atomic->repEntry != NULL) {
-        fn_8048071C(atomic->repEntry);
+        RwResourcesFreeResEntry(atomic->repEntry);
     }
     AtomicUntie(atomic);
     ext->world = NULL;
@@ -822,8 +822,8 @@ RpWorld *fn_804622FC(RpWorld *world, RpClump *clump) {
     fn_80456D54(clump, fn_80461A50, world);
     fn_80456CD0(clump, fn_80461AD8, world);
     if (frame != NULL) {
-        fn_8047E990(&frame->modelling, NULL);
-        fn_8048722C(frame);
+        RwMatrixOptimize(&frame->modelling, NULL);
+        RwFrameUpdateObjects(frame);
     }
     ext->field_0x4 = WORLDOBJGLOBAL(field_0x8);
     return world;
@@ -877,7 +877,7 @@ RpWorld *fn_80462578(RpWorld *world, RpLight *light) {
         rwLinkListAddLLLink(&world->directionalLightList, &light->inWorld);
     } else {
         if (light->object.parent != NULL) {
-            fn_8048722C(light->object.parent);
+            RwFrameUpdateObjects(light->object.parent);
         }
         rwLinkListAddLLLink(&world->lightList, &light->inWorld);
     }

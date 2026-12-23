@@ -240,13 +240,13 @@ static inline TriBinEntry **TriStripBinEntryArrayDestroy(RwUInt32 numTris,
         RwFreeListFree(meshOpFreeLists->edgeFreeList, edge);
         edge = next;
     }
-    fn_8047FCDC(meshOpFreeLists->edgeFreeList);
+    RwFreeListDestroy(meshOpFreeLists->edgeFreeList);
     meshOpFreeLists->edgeFreeList = NULL;
     for (i = 0; i < numTris; i++) {
         RwFreeListFree(meshOpFreeLists->binEntryFreeList, binEntryArray[i]);
         binEntryArray[i] = NULL;
     }
-    fn_8047FCDC(meshOpFreeLists->binEntryFreeList);
+    RwFreeListDestroy(meshOpFreeLists->binEntryFreeList);
     meshOpFreeLists->binEntryFreeList = NULL;
     RwFree(binEntryArray);
     return NULL;
@@ -260,9 +260,9 @@ static TriBinEntry **fn_8045CED8(RwUInt32 numTris, MeshOpFreeLists *meshOpFreeLi
 
     binEntryArray = RwMalloc(numTris * sizeof(TriBinEntry *), rwMEMHINTDUR_EVENT | rwID_MESHMODULE);
     meshOpFreeLists->binEntryFreeList =
-        fn_8047FBD8(sizeof(TriBinEntry), numTris, 4, rwMEMHINTDUR_EVENT | rwID_MESHMODULE);
+        RwFreeListCreate(sizeof(TriBinEntry), numTris, 4, rwMEMHINTDUR_EVENT | rwID_MESHMODULE);
     meshOpFreeLists->edgeFreeList =
-        fn_8047FBD8(sizeof(Edge), (numTris >> 1) + 1, 4, rwMEMHINTDUR_EVENT | rwID_MESHMODULE);
+        RwFreeListCreate(sizeof(Edge), (numTris >> 1) + 1, 4, rwMEMHINTDUR_EVENT | rwID_MESHMODULE);
 
     for (i = 0; i < numTris; i++) {
         binEntryArray[i] = RwFreeListAlloc(meshOpFreeLists->binEntryFreeList,
@@ -883,8 +883,8 @@ static RpMeshHeader *fn_8045E904(RpBuildMesh *mesh, RwBool preprocess, RwBool ma
     outMeshInfo[numMats - 1].numIndices = mesh->numTriangles - outMeshInfo[numMats - 1].numIndices;
 
     RPMESHGLOBAL(triStripListEntryFreeList) =
-        fn_8047FBD8(sizeof(TriStripListEntry), (mesh->numTriangles / 10) + 5, sizeof(RwUInt32),
-                    rwMEMHINTDUR_FUNCTION | rwID_MESHMODULE);
+        RwFreeListCreate(sizeof(TriStripListEntry), (mesh->numTriangles / 10) + 5, sizeof(RwUInt32),
+                         rwMEMHINTDUR_FUNCTION | rwID_MESHMODULE);
     tempTriPtr = triPointers;
     stripList.head = NULL;
     for (i = 0; i < numMats; i++) {
@@ -920,7 +920,7 @@ static RpMeshHeader *fn_8045E904(RpBuildMesh *mesh, RwBool preprocess, RwBool ma
         }
         RwFree(triList);
     }
-    fn_8047FCDC(RPMESHGLOBAL(triStripListEntryFreeList));
+    RwFreeListDestroy(RPMESHGLOBAL(triStripListEntryFreeList));
     RPMESHGLOBAL(triStripListEntryFreeList) = NULL;
 
     meshSize = sizeof(RpMeshHeader);

@@ -7,11 +7,11 @@
 #define rwSTRINGREADCHUNK 64
 #define rwUNICODESTRINGREADCHUNK 128
 
-/* The string a NULL string is written as (name inferred) */
-static const RwChar s_emptyString[] = "";
+/* The string a NULL string is written as */
+static const RwChar nullString[] = "";
 
 /* Compares strings ignoring the case of letters */
-static RwInt32 fn_80482CA4(const RwChar *string1, const RwChar *string2) {
+static RwInt32 StrICmp(const RwChar *string1, const RwChar *string2) {
     if (string1 != NULL && string2 != NULL) {
         RwChar c1;
         RwChar c2;
@@ -40,7 +40,7 @@ static RwInt32 fn_80482CA4(const RwChar *string1, const RwChar *string2) {
 }
 
 /* Converts a string's letters to upper case */
-static RwChar *fn_80482D3C(RwChar *string) {
+static RwChar *StrUpr(RwChar *string) {
     if (string != NULL) {
         RwChar ch;
         RwChar *c = string;
@@ -56,7 +56,7 @@ static RwChar *fn_80482D3C(RwChar *string) {
 }
 
 /* Converts a string's letters to lower case */
-static RwChar *fn_80482D7C(RwChar *string) {
+static RwChar *StrLwr(RwChar *string) {
     if (string != NULL) {
         RwChar ch;
         RwChar *c = string;
@@ -72,7 +72,7 @@ static RwChar *fn_80482D7C(RwChar *string) {
 }
 
 /* The first occurrence of a character in a string, or NULL */
-static RwChar *fn_80482DBC(const RwChar *string, RwInt32 findThis) {
+static RwChar *StrChr(const RwChar *string, RwInt32 findThis) {
     const RwChar *found = NULL;
     RwChar c = (RwChar)findThis;
     RwChar ch;
@@ -89,7 +89,7 @@ static RwChar *fn_80482DBC(const RwChar *string, RwInt32 findThis) {
 }
 
 /* The last occurrence of a character in a string, or NULL */
-static RwChar *fn_80482DF0(const RwChar *string, RwInt32 findThis) {
+static RwChar *StrRChr(const RwChar *string, RwInt32 findThis) {
     const RwChar *found = NULL;
     RwChar c = (RwChar)findThis;
     RwChar ch;
@@ -106,49 +106,50 @@ static RwChar *fn_80482DF0(const RwChar *string, RwInt32 findThis) {
 
 /* Sets the engine's string functions: the C library's, with the engine's own case-insensitive
  * comparison, case conversion and character searches */
-RwBool fn_80482E20(void) {
-    lbl_805F15B4->stringFuncs.vecSprintf = sprintf;
-    lbl_805F15B4->stringFuncs.vecVsprintf = vsprintf;
-    lbl_805F15B4->stringFuncs.vecStrcpy = strcpy;
-    lbl_805F15B4->stringFuncs.vecStrncpy = strncpy;
-    lbl_805F15B4->stringFuncs.vecStrcat = strcat;
-    lbl_805F15B4->stringFuncs.vecStrncat = strncat;
-    lbl_805F15B4->stringFuncs.vecStrrchr = fn_80482DF0;
-    lbl_805F15B4->stringFuncs.vecStrchr = fn_80482DBC;
-    lbl_805F15B4->stringFuncs.vecStrstr = strstr;
-    lbl_805F15B4->stringFuncs.vecStrcmp = strcmp;
-    lbl_805F15B4->stringFuncs.vecStrncmp = strncmp;
-    lbl_805F15B4->stringFuncs.vecStricmp = fn_80482CA4;
-    lbl_805F15B4->stringFuncs.vecStrlen = strlen;
-    lbl_805F15B4->stringFuncs.vecStrupr = fn_80482D3C;
-    lbl_805F15B4->stringFuncs.vecStrlwr = fn_80482D7C;
-    lbl_805F15B4->stringFuncs.vecStrtok = strtok;
-    lbl_805F15B4->stringFuncs.vecSscanf = sscanf;
+RwBool _rwStringOpen(void) {
+    RwEngineInstance->stringFuncs.vecSprintf = sprintf;
+    RwEngineInstance->stringFuncs.vecVsprintf = vsprintf;
+    RwEngineInstance->stringFuncs.vecStrcpy = strcpy;
+    RwEngineInstance->stringFuncs.vecStrncpy = strncpy;
+    RwEngineInstance->stringFuncs.vecStrcat = strcat;
+    RwEngineInstance->stringFuncs.vecStrncat = strncat;
+    RwEngineInstance->stringFuncs.vecStrrchr = StrRChr;
+    RwEngineInstance->stringFuncs.vecStrchr = StrChr;
+    RwEngineInstance->stringFuncs.vecStrstr = strstr;
+    RwEngineInstance->stringFuncs.vecStrcmp = strcmp;
+    RwEngineInstance->stringFuncs.vecStrncmp = strncmp;
+    RwEngineInstance->stringFuncs.vecStricmp = StrICmp;
+    RwEngineInstance->stringFuncs.vecStrlen = strlen;
+    RwEngineInstance->stringFuncs.vecStrupr = StrUpr;
+    RwEngineInstance->stringFuncs.vecStrlwr = StrLwr;
+    RwEngineInstance->stringFuncs.vecStrtok = strtok;
+    RwEngineInstance->stringFuncs.vecSscanf = sscanf;
     return TRUE;
 }
 
-void fn_80482F60(void) {}
+void _rwStringClose(void) {}
 
 /* The size of a string's chunk data: the string and its terminator, padded to 4 bytes */
-RwUInt32 fn_80482F64(const RwChar *string) {
+RwUInt32 _rwStringStreamGetSize(const RwChar *string) {
     if (string == NULL) {
-        string = s_emptyString;
+        string = nullString;
     }
     return (rwstrlen(string) + 4) & ~3;
 }
 
 /* Writes a string chunk */
-const RwChar *fn_80482FA4(const RwChar *string, RwStream *stream) {
+const RwChar *_rwStringStreamWrite(const RwChar *string, RwStream *stream) {
     RwUInt32 size;
 
     if (string == NULL) {
-        string = s_emptyString;
+        string = nullString;
     }
-    size = fn_80482F64(string);
-    if (!fn_8047CEF0(stream, rwID_STRING, size, RW_STREAM_VERSION, RW_STREAM_BUILD)) {
+    size = _rwStringStreamGetSize(string);
+    if (!_rwStreamWriteVersionedChunkHeader(stream, rwID_STRING, size, RW_STREAM_VERSION,
+                                            RW_STREAM_BUILD)) {
         return NULL;
     }
-    if (fn_80480ED0(stream, string, size)) {
+    if (RwStreamWrite(stream, string, size)) {
         return string;
     }
     return NULL;
@@ -171,7 +172,7 @@ static inline RwChar *StringReadNarrow(RwChar *string, RwStream *stream, RwUInt3
         RwUInt32 chunk = (length > rwSTRINGREADCHUNK) ? rwSTRINGREADCHUNK : length;
         RwUInt32 i;
 
-        if (chunk != fn_80480D4C(stream, buffer, chunk)) {
+        if (chunk != RwStreamRead(stream, buffer, chunk)) {
             return NULL;
         }
         length -= chunk;
@@ -204,7 +205,7 @@ static inline RwChar *StringReadUnicode(RwChar *string, RwStream *stream, RwUInt
         RwUInt32 i;
         RwUInt32 numChars;
 
-        if (chunk != fn_80480D4C(stream, buffer, chunk)) {
+        if (chunk != RwStreamRead(stream, buffer, chunk)) {
             if (allocated) {
                 RwFree(string);
             }
@@ -222,12 +223,12 @@ static inline RwChar *StringReadUnicode(RwChar *string, RwStream *stream, RwUInt
 
 /* Finds the next string chunk and reads it into string, or into a new string when it is NULL;
  * other chunks before it are skipped */
-RwChar *fn_80483060(RwChar *string, RwStream *stream) {
+RwChar *_rwStringStreamFindAndRead(RwChar *string, RwStream *stream) {
     RwUInt32 type;
     RwUInt32 length;
     RwUInt32 version;
 
-    while (fn_8047CDB4(stream, &type, &length, &version, NULL)) {
+    while (_rwStreamReadChunkHeader(stream, &type, &length, &version, NULL)) {
         const RwBool versionOK = version >= rwLIBRARYBASEVERSION && version <= RW_STREAM_VERSION;
 
         if (!versionOK) {
@@ -240,7 +241,7 @@ RwChar *fn_80483060(RwChar *string, RwStream *stream) {
         if (type == rwID_UNICODESTRING) {
             return StringReadUnicode(string, stream, length);
         }
-        if (!fn_804810FC(stream, length)) {
+        if (!RwStreamSkip(stream, length)) {
             return NULL;
         }
     }

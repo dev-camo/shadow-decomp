@@ -134,7 +134,7 @@ void Icon::Draw(RednerDrawArgs &) {
     RwRenderStateSet(rwRENDERSTATEDESTBLEND, reinterpret_cast<void *>(rwBLENDINVSRCALPHA));
     RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, reinterpret_cast<void *>(TRUE));
     if (s_dictionary != NULL) {
-        fn_8048D0C4(s_dictionary);
+        RwTexDictionarySetCurrent(s_dictionary);
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, s_rasters[m_type]);
         RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, reinterpret_cast<void *>(rwFILTERLINEAR));
     }
@@ -285,7 +285,8 @@ void UnkItemDisplay_8009B6A0::fn_80344DA0(int player, int type) {
                     RESOURCE_COMMON_GADGET, s_dictionaryName));
             if (s_dictionary != NULL) {
                 for (int i = 0; i < 10; i++) {
-                    RwTexture *texture = fn_8048CFFC(s_dictionary, s_textureNames[i]);
+                    RwTexture *texture =
+                        RwTexDictionaryFindNamedTexture(s_dictionary, s_textureNames[i]);
                     if (texture != NULL) {
                         s_rasters[i] = texture->raster;
                     }

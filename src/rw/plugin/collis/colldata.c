@@ -14,7 +14,7 @@ RwInt32 lbl_805F1410;
 /* engine plugin constructor */
 static void *fn_80440D28(void *instance, RwInt32 offset, RwInt32 size) {
     lbl_805F1410++;
-    *RWPLUGINOFFSET(void *, lbl_805F15B4, lbl_805F1414) = NULL;
+    *RWPLUGINOFFSET(void *, RwEngineInstance, lbl_805F1414) = NULL;
     return instance;
 }
 
@@ -62,9 +62,9 @@ static RwStream *fn_80440DEC(RwStream *stream, RwInt32 length, const void *objec
     const RpCollisionData *collData = RWPLUGINOFFSET(RpCollisionData, object, offset);
 
     if (collData->tree != NULL) {
-        RwUInt32 version = fn_80485D6C();
+        RwUInt32 version = RwEngineGetVersion();
 
-        if (fn_8047D458(stream, (RwInt32 *)&version, sizeof(version)) == NULL) {
+        if (RwStreamWriteInt32(stream, (RwInt32 *)&version, sizeof(version)) == NULL) {
             return NULL;
         }
         if (fn_80440468(collData->tree, stream) == NULL) {
@@ -81,7 +81,7 @@ static RwStream *fn_80440E80(RwStream *stream, RwInt32 length, void *object, RwI
     RwUInt32 version;
     RpCollisionData *collData = RWPLUGINOFFSET(RpCollisionData, object, offset);
 
-    if (fn_8047D868(stream, (RwInt32 *)&version, sizeof(version)) == NULL) {
+    if (RwStreamReadInt32(stream, (RwInt32 *)&version, sizeof(version)) == NULL) {
         return NULL;
     }
     if (version < 0x36001) {
@@ -90,7 +90,7 @@ static RwStream *fn_80440E80(RwStream *stream, RwInt32 length, void *object, RwI
         RwBool failConv;
         RwBBox bbox;
 
-        if (fn_8047D868(stream, (RwInt32 *)&numTriangles, sizeof(numTriangles)) == NULL) {
+        if (RwStreamReadInt32(stream, (RwInt32 *)&numTriangles, sizeof(numTriangles)) == NULL) {
             return NULL;
         }
         if (((RpGeometry *)object)->object.type == rpGEOMETRY) {
@@ -113,7 +113,7 @@ static RwStream *fn_80440E80(RwStream *stream, RwInt32 length, void *object, RwI
             return stream;
         }
     } else {
-        if (!fn_8047CF50(stream, rwID_COLLTREE, NULL, NULL)) {
+        if (!RwStreamFindChunk(stream, rwID_COLLTREE, NULL, NULL)) {
             return NULL;
         }
         collData->tree = fn_80440670(stream);
@@ -168,7 +168,8 @@ static void *fn_80441018(void *object, RwInt32 offset, RwInt32 size) {
 RwBool fn_80441028(void) {
     RwBool result;
 
-    lbl_805F1414 = fn_80485D78(sizeof(void *), rpID_COLLISPLUGIN, fn_80440D28, fn_80440D48);
+    lbl_805F1414 =
+        RwEngineRegisterPlugin(sizeof(void *), rpID_COLLISPLUGIN, fn_80440D28, fn_80440D48);
     result = lbl_805F1414 > 0;
     if (result) {
         lbl_805F1418 = fn_80458B6C(sizeof(void *), rpID_COLLISPLUGIN, fn_80441018, NULL, NULL);

@@ -19,15 +19,15 @@ struct UnkEffectManagerRW3Data3C {
             for (int j = 0; j < 2; ++j) {
                 if (m_ownedRasters[i][j] != 0) {
                     if (m_ownedRasters[i][j]->parent != m_ownedRasters[i][j]) {
-                        fn_80489BDC(m_ownedRasters[i][j]->parent);
+                        RwRasterDestroy(m_ownedRasters[i][j]->parent);
                     }
-                    fn_80489BDC(m_ownedRasters[i][j]);
+                    RwRasterDestroy(m_ownedRasters[i][j]);
                     m_ownedRasters[i][j] = 0;
                 }
             }
         }
         if (field_0x44 != 0) {
-            fn_80489BDC(field_0x44);
+            RwRasterDestroy(field_0x44);
             field_0x44 = 0;
         }
     }
@@ -126,23 +126,23 @@ UnkEffectManagerRW3Data3C::UnkEffectManagerRW3Data3C(EffectManagerRW3 *manager,
     if (raster != 0) {
         m_rasters[0][0] = raster;
     } else {
-        m_rasters[0][0] = m_ownedRasters[0][0] = fn_80489E74(0, 0, 0, rwRASTERTYPECAMERATEXTURE);
-        fn_80489DC4(m_ownedRasters[0][0],
-                    fn_80489E74(rectangle.w, rectangle.h, 0, rwRASTERTYPECAMERATEXTURE),
-                    &rectangle);
+        m_rasters[0][0] = m_ownedRasters[0][0] = RwRasterCreate(0, 0, 0, rwRASTERTYPECAMERATEXTURE);
+        RwRasterSubRaster(m_ownedRasters[0][0],
+                          RwRasterCreate(rectangle.w, rectangle.h, 0, rwRASTERTYPECAMERATEXTURE),
+                          &rectangle);
     }
     m_rasters[1][0] = m_ownedRasters[1][0] =
-        fn_80489E74(128, 128, 0, rwRASTERFORMAT8888 | rwRASTERTYPECAMERATEXTURE);
+        RwRasterCreate(128, 128, 0, rwRASTERFORMAT8888 | rwRASTERTYPECAMERATEXTURE);
     m_rasters[2][0] = m_ownedRasters[2][0] =
-        fn_80489E74(64, 64, 0, rwRASTERFORMAT8888 | rwRASTERTYPECAMERATEXTURE);
+        RwRasterCreate(64, 64, 0, rwRASTERFORMAT8888 | rwRASTERTYPECAMERATEXTURE);
     RwRaster *secondRaster = manager->GetField0x38();
     if (secondRaster != 0) {
         m_rasters[0][1] = secondRaster;
     } else {
-        m_rasters[0][1] = m_ownedRasters[0][1] = fn_80489E74(0, 0, 0, rwRASTERTYPECAMERATEXTURE);
-        fn_80489DC4(m_ownedRasters[0][1],
-                    fn_80489E74(rectangle.w, rectangle.h, 0, rwRASTERTYPECAMERATEXTURE),
-                    &rectangle);
+        m_rasters[0][1] = m_ownedRasters[0][1] = RwRasterCreate(0, 0, 0, rwRASTERTYPECAMERATEXTURE);
+        RwRasterSubRaster(m_ownedRasters[0][1],
+                          RwRasterCreate(rectangle.w, rectangle.h, 0, rwRASTERTYPECAMERATEXTURE),
+                          &rectangle);
     }
     if (m_rasters[0][0] == 0) {
         return;
@@ -208,14 +208,14 @@ void UnkEffectManagerRW3Data3C::fn_8042FD14() {
     m_frameBuffer = m_camera->frameBuffer;
     m_zBuffer = m_camera->zBuffer;
     RwInt16 xOffset, yOffset;
-    fn_80489B2C(m_frameBuffer, &xOffset, &yOffset);
+    RwRasterGetOffset(m_frameBuffer, &xOffset, &yOffset);
     RwRect rectangle;
     rectangle.x = xOffset;
     rectangle.y = yOffset;
     rectangle.w = m_frameBuffer->width;
     rectangle.h = m_frameBuffer->height;
-    fn_80489DC4(m_rasters[0][0], m_rasters[0][0]->parent, &rectangle);
-    fn_80489DC4(m_rasters[0][1], m_rasters[0][1]->parent, &rectangle);
+    RwRasterSubRaster(m_rasters[0][0], m_rasters[0][0]->parent, &rectangle);
+    RwRasterSubRaster(m_rasters[0][1], m_rasters[0][1]->parent, &rectangle);
     unsigned int width = m_frameBuffer->parent->width;
     unsigned int height = m_frameBuffer->parent->height;
     m_u[0][0] = (xOffset + 0.5f) / width;
@@ -240,23 +240,23 @@ void UnkEffectManagerRW3Data3C::fn_8042FD14() {
             RwRaster *parent = m_ownedRasters[1][1]->parent;
             if (parent->width != xOffset + 128 || parent->height != yOffset + 128) {
                 if (parent != m_ownedRasters[1][1]) {
-                    fn_80489BDC(parent);
+                    RwRasterDestroy(parent);
                 }
-                fn_80489BDC(m_ownedRasters[1][1]);
+                RwRasterDestroy(m_ownedRasters[1][1]);
                 m_ownedRasters[1][1] =
-                    fn_80489E74(0, 0, 0, rwRASTERFORMAT8888 | rwRASTERTYPECAMERATEXTURE);
-                fn_80489DC4(m_ownedRasters[1][1],
-                            fn_80489E74(xOffset + 128, yOffset + 128, 0,
-                                        rwRASTERFORMAT8888 | rwRASTERTYPECAMERATEXTURE),
-                            &rectangle);
+                    RwRasterCreate(0, 0, 0, rwRASTERFORMAT8888 | rwRASTERTYPECAMERATEXTURE);
+                RwRasterSubRaster(m_ownedRasters[1][1],
+                                  RwRasterCreate(xOffset + 128, yOffset + 128, 0,
+                                                 rwRASTERFORMAT8888 | rwRASTERTYPECAMERATEXTURE),
+                                  &rectangle);
             }
         } else {
             m_ownedRasters[1][1] =
-                fn_80489E74(0, 0, 0, rwRASTERFORMAT8888 | rwRASTERTYPECAMERATEXTURE);
-            fn_80489DC4(m_ownedRasters[1][1],
-                        fn_80489E74(xOffset + 128, yOffset + 128, 0,
-                                    rwRASTERFORMAT8888 | rwRASTERTYPECAMERATEXTURE),
-                        &rectangle);
+                RwRasterCreate(0, 0, 0, rwRASTERFORMAT8888 | rwRASTERTYPECAMERATEXTURE);
+            RwRasterSubRaster(m_ownedRasters[1][1],
+                              RwRasterCreate(xOffset + 128, yOffset + 128, 0,
+                                             rwRASTERFORMAT8888 | rwRASTERTYPECAMERATEXTURE),
+                              &rectangle);
         }
         m_rasters[1][1] = m_ownedRasters[1][1];
         m_u[1][0] = (xOffset != 0 ? xOffset + 0.5f : xOffset) / (xOffset + 128);
@@ -269,23 +269,23 @@ void UnkEffectManagerRW3Data3C::fn_8042FD14() {
             RwRaster *parent = m_ownedRasters[2][1]->parent;
             if (parent->width != xOffset + 64 || parent->height != yOffset + 64) {
                 if (parent != m_ownedRasters[2][1]) {
-                    fn_80489BDC(parent);
+                    RwRasterDestroy(parent);
                 }
-                fn_80489BDC(m_ownedRasters[2][1]);
+                RwRasterDestroy(m_ownedRasters[2][1]);
                 m_ownedRasters[2][1] =
-                    fn_80489E74(0, 0, 0, rwRASTERFORMAT8888 | rwRASTERTYPECAMERATEXTURE);
-                fn_80489DC4(m_ownedRasters[2][1],
-                            fn_80489E74(xOffset + 64, yOffset + 64, 0,
-                                        rwRASTERFORMAT8888 | rwRASTERTYPECAMERATEXTURE),
-                            &rectangle);
+                    RwRasterCreate(0, 0, 0, rwRASTERFORMAT8888 | rwRASTERTYPECAMERATEXTURE);
+                RwRasterSubRaster(m_ownedRasters[2][1],
+                                  RwRasterCreate(xOffset + 64, yOffset + 64, 0,
+                                                 rwRASTERFORMAT8888 | rwRASTERTYPECAMERATEXTURE),
+                                  &rectangle);
             }
         } else {
             m_ownedRasters[2][1] =
-                fn_80489E74(0, 0, 0, rwRASTERFORMAT8888 | rwRASTERTYPECAMERATEXTURE);
-            fn_80489DC4(m_ownedRasters[2][1],
-                        fn_80489E74(xOffset + 64, yOffset + 64, 0,
-                                    rwRASTERFORMAT8888 | rwRASTERTYPECAMERATEXTURE),
-                        &rectangle);
+                RwRasterCreate(0, 0, 0, rwRASTERFORMAT8888 | rwRASTERTYPECAMERATEXTURE);
+            RwRasterSubRaster(m_ownedRasters[2][1],
+                              RwRasterCreate(xOffset + 64, yOffset + 64, 0,
+                                             rwRASTERFORMAT8888 | rwRASTERTYPECAMERATEXTURE),
+                              &rectangle);
         }
         m_rasters[2][1] = m_ownedRasters[2][1];
         m_u[2][0] = (xOffset != 0 ? xOffset + 0.5f : xOffset) / (xOffset + 64);
@@ -299,7 +299,7 @@ void UnkEffectManagerRW3Data3C::fn_8042FD14() {
         m_indices[2] = 0;
     }
     RwRGBA clear = {0, 0, 0, 0};
-    fn_804857BC(m_camera, &clear, rwCAMERACLEARIMAGE);
+    RwCameraClear(m_camera, &clear, rwCAMERACLEARIMAGE);
     RpWorld *world = fn_804621B0(m_camera);
     if (world != 0) {
         fn_80462184(world, m_camera);
@@ -338,17 +338,17 @@ void UnkEffectManagerRW3Data3C::fn_8042F8B4() {
     RwRenderStateGet(rwRENDERSTATETEXTUREFILTER, &filter);
     // The original detaches the depth raster (stores null), restoring neither it nor ZWRITEENABLE.
     m_camera->zBuffer = 0;
-    if (fn_804854DC(m_camera) != 0) {
+    if (RwCameraBeginUpdate(m_camera) != 0) {
         RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)FALSE);
         RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)FALSE);
         RwRenderStateSet(rwRENDERSTATETEXTUREADDRESS, (void *)rwTEXTUREADDRESSCLAMP);
         RwRenderStateSet(rwRENDERSTATESHADEMODE, (void *)rwSHADEMODEGOURAUD);
         RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void *)rwFILTERLINEAR);
-        fn_804854B4(m_camera);
+        RwCameraEndUpdate(m_camera);
     }
     fn_804951B8(m_rasters[0][0], FALSE);
     fn_8042E208();
-    if (fn_804854DC(m_camera) != 0) {
+    if (RwCameraBeginUpdate(m_camera) != 0) {
         fn_8042F800(0.0f, 0.0f, m_frameBuffer->width, m_frameBuffer->height, m_u[0][0], m_v[0][0],
                     m_u[0][1], m_v[0][1]);
         RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDONE);
@@ -362,7 +362,7 @@ void UnkEffectManagerRW3Data3C::fn_8042F8B4() {
         RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)alpha);
         RwRenderStateSet(rwRENDERSTATESHADEMODE, (void *)shade);
         RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void *)filter);
-        fn_804854B4(m_camera);
+        RwCameraEndUpdate(m_camera);
     }
 }
 
@@ -412,14 +412,14 @@ void UnkEffectManagerRW3Data3C::Downsample(RwRaster *destination, RwRaster *sour
         m_quad[i].emissiveColor.blue = color;
         m_quad[i].emissiveColor.alpha = 255;
     }
-    if (source != 0 && fn_804854DC(m_camera) != 0) {
+    if (source != 0 && RwCameraBeginUpdate(m_camera) != 0) {
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, source->parent);
         RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDONE);
         RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDZERO);
         fn_8042F800(-0.5f, -0.5f, destination->width, destination->height, m_u[m_indices[0]][0],
                     m_v[m_indices[0]][0], m_u[m_indices[0]][1], m_v[m_indices[0]][1]);
         RwIm2DRenderPrimitive(rwPRIMTYPETRISTRIP, m_quad, 4);
-        fn_804854B4(m_camera);
+        RwCameraEndUpdate(m_camera);
     }
     fn_804951B8(destination, FALSE);
     for (int i = 0; i < 4; ++i) {
@@ -434,8 +434,8 @@ void UnkEffectManagerRW3Data3C::fn_8042F29C(RwRaster **rasters, int *index, int 
                                             float distance) {
     RwRGBA clear = {0, 0, 0, 255};
     if (xCount != 0) {
-        fn_804857BC(m_camera, &clear, rwCAMERACLEARIMAGE);
-        if (fn_804854DC(m_camera) != 0) {
+        RwCameraClear(m_camera, &clear, rwCAMERACLEARIMAGE);
+        if (RwCameraBeginUpdate(m_camera) != 0) {
             RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDONE);
             RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDONE);
             RwRenderStateSet(rwRENDERSTATETEXTURERASTER, rasters[*index]->parent);
@@ -451,13 +451,13 @@ void UnkEffectManagerRW3Data3C::fn_8042F29C(RwRaster **rasters, int *index, int 
                 RwIm2DRenderPrimitive(rwPRIMTYPETRISTRIP, m_quad, 4);
                 sign = sign > 0.0f ? -1.0f : 1.0f;
             }
-            fn_804854B4(m_camera);
+            RwCameraEndUpdate(m_camera);
         }
         fn_804951B8(rasters[*index], FALSE);
     }
     if (yCount != 0) {
-        fn_804857BC(m_camera, &clear, rwCAMERACLEARIMAGE);
-        if (fn_804854DC(m_camera) != 0) {
+        RwCameraClear(m_camera, &clear, rwCAMERACLEARIMAGE);
+        if (RwCameraBeginUpdate(m_camera) != 0) {
             RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDONE);
             RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDONE);
             RwRenderStateSet(rwRENDERSTATETEXTURERASTER, rasters[*index]->parent);
@@ -473,7 +473,7 @@ void UnkEffectManagerRW3Data3C::fn_8042F29C(RwRaster **rasters, int *index, int 
                 RwIm2DRenderPrimitive(rwPRIMTYPETRISTRIP, m_quad, 4);
                 sign = sign > 0.0f ? -1.0f : 1.0f;
             }
-            fn_804854B4(m_camera);
+            RwCameraEndUpdate(m_camera);
         }
         fn_804951B8(rasters[*index], FALSE);
     }
@@ -481,14 +481,14 @@ void UnkEffectManagerRW3Data3C::fn_8042F29C(RwRaster **rasters, int *index, int 
 
 /* Adds source to the camera's image, in the size of area. */
 void UnkEffectManagerRW3Data3C::AddRaster(RwRaster *area, RwRaster *source) {
-    if (fn_804854DC(m_camera) != 0) {
+    if (RwCameraBeginUpdate(m_camera) != 0) {
         fn_8042F800(0.0f, 0.0f, area->width, area->height, m_u[m_indices[0]][0],
                     m_v[m_indices[0]][0], m_u[m_indices[0]][1], m_v[m_indices[0]][1]);
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, source->parent);
         RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDONE);
         RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDONE);
         RwIm2DRenderPrimitive(rwPRIMTYPETRISTRIP, m_quad, 4);
-        fn_804854B4(m_camera);
+        RwCameraEndUpdate(m_camera);
     }
 }
 
@@ -520,7 +520,7 @@ void UnkEffectManagerRW3Data3C::fn_8042E208() {
                     m_parameters.field_0xC);
     }
     RwRGBA clear = {0, 0, 0, 0};
-    fn_804857BC(m_camera, &clear, rwCAMERACLEARIMAGE);
+    RwCameraClear(m_camera, &clear, rwCAMERACLEARIMAGE);
     if (m_parameters.field_0x3 != 0) {
         if (m_parameters.field_0x1 != 0) {
             m_indices[0] = 1;
@@ -538,7 +538,7 @@ void UnkEffectManagerRW3Data3C::fn_8042E208() {
                 m_indices[0] = 2;
                 AddRaster(m_rasters[1][m_indices[1]], m_rasters[2][m_indices[2]]);
                 fn_804951B8(m_rasters[1][m_indices[1]], FALSE);
-                fn_804857BC(m_camera, &clear, rwCAMERACLEARIMAGE);
+                RwCameraClear(m_camera, &clear, rwCAMERACLEARIMAGE);
             } else {
                 m_indices[0] = 2;
                 AddRaster(m_rasters[0][0], m_rasters[2][m_indices[2]]);

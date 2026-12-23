@@ -158,11 +158,11 @@ void EggLastMechFeverRing::OnDraw(RednerDrawArgs &args) {
         sphere.center.y = m_param.position.y;
         sphere.center.z = m_param.position.z;
 
-        if (fn_804856C8(lbl_805F15B4->curCamera, &sphere)) {
+        if (RwCameraFrustumTestSphere(RwEngineInstance->curCamera, &sphere)) {
             RwFrame *frame = static_cast<RwFrame *>(m_param.clump->object.parent);
 
             fn_800E9CEC(frame, rwCOMBINEREPLACE, m_param.rotation.y);
-            fn_804875B0(frame, &sphere.center, rwCOMBINEPOSTCONCAT);
+            RwFrameTranslate(frame, &sphere.center, rwCOMBINEPOSTCONCAT);
             fn_80456BC4(m_param.clump);
         }
     }

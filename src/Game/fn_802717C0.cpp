@@ -35,23 +35,23 @@ inline void UnkSingleton_8000DCC0::ReleaseCamera() {
     if (field_0x0 != NULL) {
         RwFrame *frame = (RwFrame *)field_0x0->object.parent;
         if (frame != NULL) {
-            fn_8048D7C0(field_0x0, NULL);
-            fn_80486E2C(frame);
+            _rwObjectHasFrameSetFrame(field_0x0, NULL);
+            RwFrameDestroy(frame);
         }
         field_0x0->frameBuffer = NULL;
         field_0x0->zBuffer = NULL;
         if (field_0x10 != NULL) {
-            fn_80489BDC(field_0x10);
+            RwRasterDestroy(field_0x10);
             field_0x10 = NULL;
         }
         if (field_0xC != NULL) {
-            fn_80489BDC(field_0xC);
+            RwRasterDestroy(field_0xC);
             field_0xC = NULL;
         }
         if (field_0x4 != NULL) {
             field_0x4 = field_0x8 = NULL;
         }
-        fn_804859F8(field_0x0);
+        RwCameraDestroy(field_0x0);
         field_0x0 = NULL;
     }
 }
@@ -113,11 +113,11 @@ void fn_80271BA8(UnkSingleton_8000DCC0 *singleton, s32 mode) {
     transform.pad2 = 0;
     transform.pad1 = 0;
     transform.flags = 0;
-    fn_8047EBA0(&transform);
+    RwMatrixUpdate(&transform);
 
     RwFrame *frame = (RwFrame *)singleton->field_0x0->object.parent;
-    fn_80487820(frame);
-    fn_804876E8(frame, &transform, rwCOMBINEPOSTCONCAT);
+    RwFrameSetIdentity(frame);
+    RwFrameTransform(frame, &transform, rwCOMBINEPOSTCONCAT);
 
     UnkCameraModePoints_8000AA70 *points = fn_80009370(manager, mode);
     Vector2 scale;
@@ -130,7 +130,7 @@ void fn_80271BA8(UnkSingleton_8000DCC0 *singleton, s32 mode) {
         Vector2 tangents;
         fn_8000F860(&tangents, &angles);
         /* Vector2 and RwV2d are both two floats. */
-        fn_80485950(singleton->field_0x0, (const RwV2d *)&tangents);
+        RwCameraSetViewWindow(singleton->field_0x0, (const RwV2d *)&tangents);
         singleton->field_0x24.x = angles.x;
         singleton->field_0x24.y = angles.y;
     }
@@ -159,7 +159,7 @@ void UnkSingleton_8000DCC0::fn_80271A68() {
     field_0x38.values[2][1] = ltm->up.z;
     field_0x38.values[2][2] = ltm->at.z;
     field_0x38.values[2][3] = ltm->pos.z;
-    fn_80487820(frame);
+    RwFrameSetIdentity(frame);
 
     RwCamera *camera = field_0x0;
     field_0x30.x = camera->viewWindow.x;
@@ -168,7 +168,7 @@ void UnkSingleton_8000DCC0::fn_80271A68() {
         RwV2d viewWindow;
         viewWindow.x = lbl_805F0158.x;
         viewWindow.y = lbl_805F0158.y;
-        fn_80485950(field_0x0, &viewWindow);
+        RwCameraSetViewWindow(field_0x0, &viewWindow);
     }
 }
 
@@ -190,11 +190,11 @@ void UnkSingleton_8000DCC0::fn_8027195C() {
     transform.pad2 = 0;
     transform.pad1 = 0;
     transform.flags = 0;
-    fn_8047EBA0(&transform);
+    RwMatrixUpdate(&transform);
 
     RwFrame *frame = (RwFrame *)field_0x0->object.parent;
-    fn_80487820(frame);
-    fn_804876E8(frame, &transform, rwCOMBINEPOSTCONCAT);
+    RwFrameSetIdentity(frame);
+    RwFrameTransform(frame, &transform, rwCOMBINEPOSTCONCAT);
 
     RwCamera *camera = field_0x0;
     if (!fn_801C455C(field_0x30.x, camera->viewWindow.x) ||
@@ -202,7 +202,7 @@ void UnkSingleton_8000DCC0::fn_8027195C() {
         RwV2d viewWindow;
         viewWindow.x = field_0x30.x;
         viewWindow.y = field_0x30.y;
-        fn_80485950(field_0x0, &viewWindow);
+        RwCameraSetViewWindow(field_0x0, &viewWindow);
     }
 }
 
@@ -210,16 +210,16 @@ void UnkSingleton_8000DCC0::fn_802717C0() {
     if (field_0x0 != NULL) {
         return;
     }
-    field_0x0 = fn_80485A58();
+    field_0x0 = RwCameraCreate();
     if (field_0x0 == NULL) {
         return;
     }
 
-    fn_8048D7C0(field_0x0, fn_80486D00());
+    _rwObjectHasFrameSetFrame(field_0x0, RwFrameCreate());
     field_0x10 =
-        fn_80489E74(g_screenSize_805F0160.w, g_screenSize_805F0160.h, 0, rwRASTERTYPECAMERA);
+        RwRasterCreate(g_screenSize_805F0160.w, g_screenSize_805F0160.h, 0, rwRASTERTYPECAMERA);
     field_0xC =
-        fn_80489E74(g_screenSize_805F0160.w, g_screenSize_805F0160.h, 0, rwRASTERTYPEZBUFFER);
+        RwRasterCreate(g_screenSize_805F0160.w, g_screenSize_805F0160.h, 0, rwRASTERTYPEZBUFFER);
     field_0x4 = field_0x8 = field_0x10;
     field_0x0->frameBuffer = field_0x4;
     field_0x0->zBuffer = field_0xC;
@@ -229,9 +229,9 @@ void UnkSingleton_8000DCC0::fn_802717C0() {
         RwV2d viewWindow;
         viewWindow.x = lbl_805F0158.x;
         viewWindow.y = lbl_805F0158.y;
-        fn_80485950(field_0x0, &viewWindow);
-        fn_8048560C(field_0x0, 30000.0f);
-        fn_80485550(field_0x0, 1.0f);
+        RwCameraSetViewWindow(field_0x0, &viewWindow);
+        RwCameraSetFarClipPlane(field_0x0, 30000.0f);
+        RwCameraSetNearClipPlane(field_0x0, 1.0f);
         return;
     }
 

@@ -41,8 +41,8 @@ CHECK_SIZEOF(SortRange, 0xC);
 /* Radix exchange sort of the records from first to last (inclusive) on the key bits from bit
  * down: records with the bit clear move before those with it set, then both halves are sorted
  * on the next bit. Ranges smaller than SORTMINRANGE records are left unsorted. */
-static void fn_8049F3F8(RwUInt8 *first, RwUInt8 *last, RwUInt32 size, RwUInt32 keyOffset,
-                        RwUInt32 bit) {
+static void _repartition(RwUInt8 *first, RwUInt8 *last, RwUInt32 size, RwUInt32 keyOffset,
+                         RwUInt32 bit) {
     RwUInt32 minRange = size * SORTMINRANGE;
     SortRange stack[SORTMAXRANGES];
     SortRange *top;
@@ -108,11 +108,11 @@ static void fn_8049F3F8(RwUInt8 *first, RwUInt8 *last, RwUInt32 size, RwUInt32 k
 static inline void SortInsertion(RwUInt8 *record, RwUInt32 count, RwUInt32 size,
                                  RwUInt32 keyOffset) {
     /* Matching workaround: from the second record on, the loop advances and counts down in its
-     * condition. Measured in fn_8049F5B4 (190 words in every form): the closest alternative,
-     * for (record += size; --count != 0; record += size), differs in 4 words (a register copy
-     * becomes an add, one branch target moves and the count decrement is scheduled one slot
-     * later); a for (;;) loop that advances, counts down and breaks at its top differs in 64
-     * words, and while (--count != 0) with the advance in the body in 63. Revisit with the for
+     * condition. Measured in _rx_rxRadixExchangeSort (190 words in every form): the closest
+     * alternative, for (record += size; --count != 0; record += size), differs in 4 words (a
+     * register copy becomes an add, one branch target moves and the count decrement is scheduled
+     * one slot later); a for (;;) loop that advances, counts down and breaks at its top differs in
+     * 64 words, and while (--count != 0) with the advance in the body in 63. Revisit with the for
      * form when the original loop form is found. */
     while (record += size, --count != 0) {
         RwUInt32 key;
@@ -130,8 +130,8 @@ static inline void SortInsertion(RwUInt8 *record, RwUInt32 count, RwUInt32 size,
 /* Sorts numElements records of elementSize bytes into ascending order of the key word at
  * keyOffset, whose values lie between minKey and maxKey: a radix sort brings the records close
  * to their places, then an insertion sort finishes */
-void fn_8049F5B4(void *base, RwUInt32 numElements, RwUInt32 elementSize, RwUInt32 keyOffset,
-                 RwUInt32 minKey, RwUInt32 maxKey) {
+void _rx_rxRadixExchangeSort(void *base, RwUInt32 numElements, RwUInt32 elementSize,
+                             RwUInt32 keyOffset, RwUInt32 minKey, RwUInt32 maxKey) {
     if (base != NULL && keyOffset + sizeof(RwUInt32) <= elementSize && minKey < maxKey) {
         if (numElements > SORTMINRANGE) {
             RwInt32 topBit; /* of maxKey; the radix sort starts at this bit */
@@ -144,8 +144,8 @@ void fn_8049F5B4(void *base, RwUInt32 numElements, RwUInt32 elementSize, RwUInt3
             } else {
                 topBit = -1;
             }
-            fn_8049F3F8(base, (RwUInt8 *)base + (numElements - 1) * elementSize, elementSize,
-                        keyOffset, 1 << topBit);
+            _repartition(base, (RwUInt8 *)base + (numElements - 1) * elementSize, elementSize,
+                         keyOffset, 1 << topBit);
         }
 
         if (numElements > 1) {

@@ -181,7 +181,7 @@ void UnkMotionEyeBlink_800B6550::Update(float dt) {
     if (m_clumps[m_frame] != 0) {
         RwFrame *frame = static_cast<RwFrame *>(m_clumps[m_frame]->object.parent);
         frame->modelling = fn_800591F0(*m_headRecord->field_0x0);
-        fn_8048722C(frame);
+        RwFrameUpdateObjects(frame);
     }
 }
 
@@ -215,7 +215,7 @@ void UnkMotionEyeImpl_800B623C::Update() {
         if (m_eyeClumps[i] != 0) {
             RwFrame *frame = static_cast<RwFrame *>(m_eyeClumps[i]->object.parent);
             frame->modelling = fn_800591F0(*m_headRecord->field_0x0);
-            fn_8048722C(frame);
+            RwFrameUpdateObjects(frame);
         }
     }
     m_blink->Update(*m_owner->field_0x60);

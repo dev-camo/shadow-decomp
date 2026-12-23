@@ -124,7 +124,7 @@ template <class T> class TOneFileAsync : public Task {
             return false;
         case 2:
             m_mem.start = static_cast<RwUInt8 *>(m_buf);
-            m_stream = fn_80481368(3, 1, &m_mem);
+            m_stream = RwStreamOpen(3, 1, &m_mem);
             ReadStream(m_texDict);
             m_state = 4;
             break;
@@ -141,7 +141,7 @@ template <class T> class TOneFileAsync : public Task {
                 }
             }
             if (m_stream != NULL) {
-                fn_8048124C(m_stream, NULL);
+                RwStreamClose(m_stream, NULL);
             }
             if (outResult != NULL) {
                 *outResult = m_result;
@@ -186,34 +186,34 @@ template <> inline void TOneFileAsync<void>::ReadStream(RwTexDictionary *) {
 }
 
 template <> inline void TOneFileAsync<RwTexDictionary>::ReadStream(RwTexDictionary *) {
-    if (fn_8047CF50(m_stream, 0x16, NULL, NULL)) {
-        m_result = fn_80483FBC(m_stream);
+    if (RwStreamFindChunk(m_stream, 0x16, NULL, NULL)) {
+        m_result = RwTexDictionaryStreamRead(m_stream);
         fn_802E0658(m_result);
     }
 }
 
 template <> inline void TOneFileAsync<RpClump>::ReadStream(RwTexDictionary *texDict) {
-    if (fn_8047CF50(m_stream, 0x10, NULL, NULL)) {
-        fn_8048D0C4(texDict);
+    if (RwStreamFindChunk(m_stream, 0x10, NULL, NULL)) {
+        RwTexDictionarySetCurrent(texDict);
         m_result = fn_80457698(m_stream);
     }
 }
 
 template <> inline void TOneFileAsync<RtDict>::ReadStream(RwTexDictionary *) {
-    if (fn_8047CF50(m_stream, 0x2B, NULL, NULL)) {
+    if (RwStreamFindChunk(m_stream, 0x2B, NULL, NULL)) {
         m_result = fn_80479284(&lbl_8056D748, m_stream);
     }
 }
 
 template <> inline void TOneFileAsync<RpWorld>::ReadStream(RwTexDictionary *texDict) {
-    if (fn_8047CF50(m_stream, 0xB, NULL, NULL)) {
-        fn_8048D0C4(texDict);
+    if (RwStreamFindChunk(m_stream, 0xB, NULL, NULL)) {
+        RwTexDictionarySetCurrent(texDict);
         m_result = fn_804556F4(m_stream);
     }
 }
 
 template <> inline void TOneFileAsync<RpDMorphAnimation>::ReadStream(RwTexDictionary *) {
-    if (fn_8047CF50(m_stream, 0x1E, NULL, NULL)) {
+    if (RwStreamFindChunk(m_stream, 0x1E, NULL, NULL)) {
         m_result = fn_80442C24(m_stream);
     }
 }
@@ -235,7 +235,7 @@ inline TOneFileAsync<T>::TOneFileAsync(Task *parent, UnkFile_8004CFB0 *archive, 
 #ifndef SHADOW_MATCHING
     m_stream = NULL;
 #endif
-    m_texDict = fn_8048D0D8();
+    m_texDict = RwTexDictionaryGetCurrent();
     SetUpdateWhilePaused();
     if (m_callback != NULL) {
         m_archive->field_0x54++;
@@ -298,10 +298,10 @@ extern "C" bool fn_8004CDF4(UnkFile_8004CFB0 *file, const char *name) {
     if (stream == NULL) {
         return false;
     }
-    /* Unchecked: fn_8047D94C's return value is ignored; on allocation failure the stream is not
-     * closed; strcpy into the 0x2C-byte field_0x0 does not check length. */
+    /* Unchecked: RwStreamReadChunkHeaderInfo's return value is ignored; on allocation failure the
+     * stream is not closed; strcpy into the 0x2C-byte field_0x0 does not check length. */
     RwChunkHeaderInfo chunk;
-    fn_8047D94C(stream, &chunk);
+    RwStreamReadChunkHeaderInfo(stream, &chunk);
     u32 length = chunk.length;
     fn_80049B14(0x40);
     if (file->m_heap != NULL) {
@@ -314,8 +314,8 @@ extern "C" bool fn_8004CDF4(UnkFile_8004CFB0 *file, const char *name) {
     if (buffer == NULL) {
         return false;
     }
-    chunk.length = fn_80480D4C(stream, buffer, chunk.length);
-    fn_8048124C(stream, NULL);
+    chunk.length = RwStreamRead(stream, buffer, chunk.length);
+    RwStreamClose(stream, NULL);
     strcpy(file->field_0x0, name);
     file->m_data.ptr = buffer;
     file->m_data.size = chunk.length;

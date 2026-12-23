@@ -15,20 +15,18 @@ typedef struct rwMatrixGlobals {
 CHECK_SIZEOF(rwMatrixGlobals, 0x18);
 
 #define RWMATRIXGLOBAL(var)                                                                        \
-    (RWPLUGINOFFSET(rwMatrixGlobals, lbl_805F15B4, g_rwMatrixModule.globalsOffset)->var)
+    (RWPLUGINOFFSET(rwMatrixGlobals, RwEngineInstance, matrixModule.globalsOffset)->var)
 
-static RwFreeList lbl_805E2A58; /* the matrix free list */
-/* Inferred names. fn_8047FC04 takes the entry count per block and the initial block count.
- * The module records the globals offset and the number of open instances. */
-static RwInt32 g_rwMatrixEntriesPerBlock = 256;
-static RwInt32 g_rwMatrixBlocksToPreallocate = 1;
-static RwModuleInfo g_rwMatrixModule;
+static RwFreeList _rwMatrixFreeList;
+static RwInt32 _rwMatrixFreeListBlockSize = 256;    /* matrices per free list block */
+static RwInt32 _rwMatrixFreeListPreallocBlocks = 1; /* free list blocks to preallocate */
+static RwModuleInfo matrixModule;
 
 /* The default tolerance */
 const RwMatrixTolerance lbl_8051C2C0 = {0.01f, 0.01f, 0.01f};
 
 /* The product of two matrices, matrixA applied first */
-static void fn_8047E100(RwMatrix *dst, const RwMatrix *matrixA, const RwMatrix *matrixB) {
+static void MatrixMultiply(RwMatrix *dst, const RwMatrix *matrixA, const RwMatrix *matrixB) {
     dst->right.x = matrixA->right.x * matrixB->right.x + matrixA->right.y * matrixB->up.x +
                    matrixA->right.z * matrixB->at.x;
     dst->right.y = matrixA->right.x * matrixB->right.y + matrixA->right.y * matrixB->up.y +
@@ -58,7 +56,7 @@ static void fn_8047E100(RwMatrix *dst, const RwMatrix *matrixA, const RwMatrix *
 /* Normalizes a vector with the reciprocal of its length; returns the reciprocal */
 #define NORMALIZEV3D(v, recip)                                                                     \
     do {                                                                                           \
-        (recip) = fn_80482394((v).x * (v).x + (v).y * (v).y + (v).z * (v).z);                      \
+        (recip) = _rwInvSqrt((v).x * (v).x + (v).y * (v).y + (v).z * (v).z);                       \
         (v).x *= (recip);                                                                          \
         (v).y *= (recip);                                                                          \
         (v).z *= (recip);                                                                          \
@@ -66,7 +64,7 @@ static void fn_8047E100(RwMatrix *dst, const RwMatrix *matrixA, const RwMatrix *
 
 /* Orthonormalizes a matrix: normalizes its axes, keeps the two closest to perpendicular (or the
  * ones that are not degenerate) and rebuilds the third from them */
-static RwMatrix *fn_8047E298(RwMatrix *dst, const RwMatrix *matrix) {
+static RwMatrix *MatrixOrthoNormalize(RwMatrix *dst, const RwMatrix *matrix) {
     RwV3d right = matrix->right;
     RwV3d up = matrix->up;
     RwV3d at = matrix->at;
@@ -147,7 +145,7 @@ static RwMatrix *fn_8047E298(RwMatrix *dst, const RwMatrix *matrix) {
 }
 
 /* The determinant: the right axis dotted with the cross product of the up and at axes */
-RwReal fn_8047E704(const RwMatrix *matrix) {
+RwReal _rwMatrixDeterminant(const RwMatrix *matrix) {
     RwV3d cross;
 
     cross.x = matrix->up.y * matrix->at.z - matrix->up.z * matrix->at.y;
@@ -158,7 +156,7 @@ RwReal fn_8047E704(const RwMatrix *matrix) {
 }
 
 /* The sum of the squared dot products of the matrix's axes */
-RwReal fn_8047E750(const RwMatrix *matrix) {
+RwReal _rwMatrixOrthogonalError(const RwMatrix *matrix) {
     const RwV3d *right = &matrix->right;
     const RwV3d *up = &matrix->up;
     const RwV3d *at = &matrix->at;
@@ -172,7 +170,7 @@ RwReal fn_8047E750(const RwMatrix *matrix) {
 }
 
 /* The sum of the squared errors of the matrix's axis lengths squared from one */
-RwReal fn_8047E7A8(const RwMatrix *matrix) {
+RwReal _rwMatrixNormalError(const RwMatrix *matrix) {
     const RwV3d *right = &matrix->right;
     const RwV3d *up = &matrix->up;
     const RwV3d *at = &matrix->at;
@@ -185,34 +183,34 @@ RwReal fn_8047E7A8(const RwMatrix *matrix) {
     return error.x * error.x + error.y * error.y + error.z * error.z;
 }
 
-void *fn_8047E828(void *instance, RwInt32 offset, RwInt32 size) {
+void *_rwMatrixClose(void *instance, RwInt32 offset, RwInt32 size) {
     if (RWMATRIXGLOBAL(matrixFreeList) != NULL) {
-        fn_8047FCDC(RWMATRIXGLOBAL(matrixFreeList));
+        RwFreeListDestroy(RWMATRIXGLOBAL(matrixFreeList));
         RWMATRIXGLOBAL(matrixFreeList) = NULL;
     }
-    g_rwMatrixModule.numInstances--;
+    matrixModule.numInstances--;
     return instance;
 }
 
-void *fn_8047E88C(void *instance, RwInt32 offset, RwInt32 size) {
-    g_rwMatrixModule.globalsOffset = offset;
-    RWMATRIXGLOBAL(matrixFreeList) =
-        fn_8047FC04(sizeof(RwMatrix), g_rwMatrixEntriesPerBlock, 4, g_rwMatrixBlocksToPreallocate,
-                    &lbl_805E2A58, rwMEMHINTDUR_GLOBAL | rwID_MATRIX);
+void *_rwMatrixOpen(void *instance, RwInt32 offset, RwInt32 size) {
+    matrixModule.globalsOffset = offset;
+    RWMATRIXGLOBAL(matrixFreeList) = RwFreeListCreateAndPreallocateSpace(
+        sizeof(RwMatrix), _rwMatrixFreeListBlockSize, 4, _rwMatrixFreeListPreallocBlocks,
+        &_rwMatrixFreeList, rwMEMHINTDUR_GLOBAL | rwID_MATRIX);
     if (RWMATRIXGLOBAL(matrixFreeList) == NULL) {
         instance = NULL;
     } else {
         RwMatrixTolerance tolerance = lbl_8051C2C0;
 
         RWMATRIXGLOBAL(matrixOptimizations) = rwMATRIXINTERNALIDENTITY;
-        RWMATRIXGLOBAL(multiply) = fn_8047E100;
-        fn_8047E960(&tolerance);
-        g_rwMatrixModule.numInstances++;
+        RWMATRIXGLOBAL(multiply) = MatrixMultiply;
+        RwEngineSetMatrixTolerances(&tolerance);
+        matrixModule.numInstances++;
     }
     return instance;
 }
 
-RwBool fn_8047E960(const RwMatrixTolerance *tolerance) {
+RwBool RwEngineSetMatrixTolerances(const RwMatrixTolerance *tolerance) {
     RWMATRIXGLOBAL(tolerance) = *tolerance;
     return TRUE;
 }
@@ -244,7 +242,7 @@ static inline RwReal MatrixIdentityError(const RwMatrix *matrix) {
 }
 
 /* Sets a matrix's normal, orthogonal and identity flags from its errors */
-RwMatrix *fn_8047E990(RwMatrix *matrix, const RwMatrixTolerance *tolerance) {
+RwMatrix *RwMatrixOptimize(RwMatrix *matrix, const RwMatrixTolerance *tolerance) {
     RwUInt32 flags;
     RwBool isNormal;
     RwBool isOrthogonal;
@@ -254,8 +252,8 @@ RwMatrix *fn_8047E990(RwMatrix *matrix, const RwMatrixTolerance *tolerance) {
         tolerance = &RWMATRIXGLOBAL(tolerance);
     }
 
-    isNormal = tolerance->Normal >= fn_8047E7A8(matrix);
-    isOrthogonal = tolerance->Orthogonal >= fn_8047E750(matrix);
+    isNormal = tolerance->Normal >= _rwMatrixNormalError(matrix);
+    isOrthogonal = tolerance->Orthogonal >= _rwMatrixOrthogonalError(matrix);
     isIdentity = isNormal && isOrthogonal && tolerance->Identity >= MatrixIdentityError(matrix);
 
     flags = matrix->flags;
@@ -278,7 +276,7 @@ RwMatrix *fn_8047E990(RwMatrix *matrix, const RwMatrixTolerance *tolerance) {
     return matrix;
 }
 
-RwMatrix *fn_8047EBA0(RwMatrix *matrix) {
+RwMatrix *RwMatrixUpdate(RwMatrix *matrix) {
     matrix->flags &= ~(rwMATRIXINTERNALIDENTITY | rwMATRIXTYPEORTHONORMAL);
     return matrix;
 }
@@ -286,7 +284,7 @@ RwMatrix *fn_8047EBA0(RwMatrix *matrix) {
 /* The product of two matrices with paired-single arithmetic, matrixA applied first; the original
  * is hand-written assembly */
 /* clang-format off */
-asm RwMatrix *fn_8047EBB8(register RwMatrix *dst, register const RwMatrix *matrixA,
+asm RwMatrix *RwMatrixMultiply(register RwMatrix *dst, register const RwMatrix *matrixA,
                           register const RwMatrix *matrixB) {
     nofralloc
     stwu r1, -0x30(r1)
@@ -354,13 +352,13 @@ asm RwMatrix *fn_8047EBB8(register RwMatrix *dst, register const RwMatrix *matri
     blr
 } /* clang-format on */
 
-RwMatrix *fn_8047ECB4(RwMatrix *dst, const RwMatrix *matrix) {
-    return fn_8047E298(dst, matrix);
+RwMatrix *RwMatrixOrthoNormalize(RwMatrix *dst, const RwMatrix *matrix) {
+    return MatrixOrthoNormalize(dst, matrix);
 }
 
 /* Rotates a matrix about a unit axis, given one minus the cosine and the sine of the angle */
-RwMatrix *fn_8047ECD4(RwMatrix *matrix, const RwV3d *unitAxis, RwInt32 combine,
-                      RwReal oneMinusCosine, RwReal sine) {
+RwMatrix *RwMatrixRotateOneMinusCosineSine(RwMatrix *matrix, const RwV3d *unitAxis, RwInt32 combine,
+                                           RwReal oneMinusCosine, RwReal sine) {
     RwMatrix rotation;
     RwMatrix result;
     RwV3d diagonal;
@@ -404,11 +402,11 @@ RwMatrix *fn_8047ECD4(RwMatrix *matrix, const RwV3d *unitAxis, RwInt32 combine,
         *matrix = rotation;
         break;
     case rwCOMBINEPRECONCAT:
-        fn_8047EBB8(&result, &rotation, matrix);
+        RwMatrixMultiply(&result, &rotation, matrix);
         *matrix = result;
         break;
     case rwCOMBINEPOSTCONCAT:
-        fn_8047EBB8(&result, matrix, &rotation);
+        RwMatrixMultiply(&result, matrix, &rotation);
         *matrix = result;
         break;
     default:
@@ -420,20 +418,21 @@ RwMatrix *fn_8047ECD4(RwMatrix *matrix, const RwV3d *unitAxis, RwInt32 combine,
 }
 
 /* Rotates a matrix about an axis by an angle in degrees */
-RwMatrix *fn_8047EFC8(RwMatrix *matrix, const RwV3d *axis, RwReal angle, RwInt32 combine) {
+RwMatrix *RwMatrixRotate(RwMatrix *matrix, const RwV3d *axis, RwReal angle, RwInt32 combine) {
     RwReal radians = 0.017453292f * angle;
-    RwReal recipLength = fn_80482394(axis->x * axis->x + axis->y * axis->y + axis->z * axis->z);
+    RwReal recipLength = _rwInvSqrt(axis->x * axis->x + axis->y * axis->y + axis->z * axis->z);
     RwV3d unitAxis;
 
     unitAxis.x = axis->x * recipLength;
     unitAxis.y = axis->y * recipLength;
     unitAxis.z = axis->z * recipLength;
-    fn_8047ECD4(matrix, &unitAxis, combine, 1.0f - (RwReal)cos(radians), (RwReal)sin(radians));
+    RwMatrixRotateOneMinusCosineSine(matrix, &unitAxis, combine, 1.0f - (RwReal)cos(radians),
+                                     (RwReal)sin(radians));
     return matrix;
 }
 
-/* Inverts an orthonormal matrix (name inferred): the transpose of its rotation, and the position
- * rotated back and negated */
+/* Inverts an orthonormal matrix: the transpose of its rotation, and the position rotated back and
+ * negated */
 static inline RwMatrix *MatrixInvertOrthoNormalized(RwMatrix *dst, const RwMatrix *matrix) {
     dst->right.x = matrix->right.x;
     dst->right.y = matrix->up.x;
@@ -454,8 +453,8 @@ static inline RwMatrix *MatrixInvertOrthoNormalized(RwMatrix *dst, const RwMatri
     return dst;
 }
 
-/* Inverts any matrix (name inferred): the adjugate over the determinant (the adjugate itself when
- * the determinant is +0.0, tested on its bits), and the position transformed by it and negated */
+/* Inverts any matrix: the adjugate over the determinant (the adjugate itself when the determinant
+ * is +0.0, tested on its bits), and the position transformed by it and negated */
 static inline RwMatrix *MatrixInvertGeneric(RwMatrix *dst, const RwMatrix *matrix) {
     RwSplitBits determinant;
     RwReal recipDeterminant;
@@ -495,7 +494,7 @@ static inline RwMatrix *MatrixInvertGeneric(RwMatrix *dst, const RwMatrix *matri
 
 /* Inverts a matrix: a copy of the identity, the transpose of an orthonormal matrix, or the
  * adjugate over the determinant otherwise */
-RwMatrix *fn_8047F0B0(RwMatrix *dst, const RwMatrix *matrix) {
+RwMatrix *RwMatrixInvert(RwMatrix *dst, const RwMatrix *matrix) {
     if (matrix->flags & (RWMATRIXGLOBAL(matrixOptimizations) & rwMATRIXINTERNALIDENTITY)) {
         *dst = *matrix;
     } else if ((matrix->flags & rwMATRIXTYPEORTHONORMAL) == rwMATRIXTYPEORTHONORMAL) {
@@ -506,7 +505,7 @@ RwMatrix *fn_8047F0B0(RwMatrix *dst, const RwMatrix *matrix) {
     return dst;
 }
 
-RwMatrix *fn_8047F398(RwMatrix *matrix, const RwV3d *scale, RwInt32 combine) {
+RwMatrix *RwMatrixScale(RwMatrix *matrix, const RwV3d *scale, RwInt32 combine) {
     switch (combine) {
     case rwCOMBINEREPLACE:
         RwMatrixSetIdentity(matrix);
@@ -549,7 +548,7 @@ RwMatrix *fn_8047F398(RwMatrix *matrix, const RwV3d *scale, RwInt32 combine) {
     return matrix;
 }
 
-RwMatrix *fn_8047F59C(RwMatrix *matrix, const RwV3d *translation, RwInt32 combine) {
+RwMatrix *RwMatrixTranslate(RwMatrix *matrix, const RwV3d *translation, RwInt32 combine) {
     switch (combine) {
     case rwCOMBINEREPLACE:
         RwMatrixSetIdentity(matrix);
@@ -580,7 +579,7 @@ RwMatrix *fn_8047F59C(RwMatrix *matrix, const RwV3d *translation, RwInt32 combin
     return matrix;
 }
 
-RwMatrix *fn_8047F72C(RwMatrix *matrix, const RwMatrix *transform, RwInt32 combine) {
+RwMatrix *RwMatrixTransform(RwMatrix *matrix, const RwMatrix *transform, RwInt32 combine) {
     switch (combine) {
     case rwCOMBINEREPLACE:
         *matrix = *transform;
@@ -588,14 +587,14 @@ RwMatrix *fn_8047F72C(RwMatrix *matrix, const RwMatrix *transform, RwInt32 combi
     case rwCOMBINEPRECONCAT: {
         RwMatrix result;
 
-        fn_8047EBB8(&result, transform, matrix);
+        RwMatrixMultiply(&result, transform, matrix);
         *matrix = result;
         break;
     }
     case rwCOMBINEPOSTCONCAT: {
         RwMatrix result;
 
-        fn_8047EBB8(&result, matrix, transform);
+        RwMatrixMultiply(&result, matrix, transform);
         *matrix = result;
         break;
     }
@@ -607,12 +606,12 @@ RwMatrix *fn_8047F72C(RwMatrix *matrix, const RwMatrix *transform, RwInt32 combi
     return matrix;
 }
 
-RwBool fn_8047F958(RwMatrix *matrix) {
+RwBool RwMatrixDestroy(RwMatrix *matrix) {
     RwFreeListFree(RWMATRIXGLOBAL(matrixFreeList), matrix);
     return TRUE;
 }
 
-RwMatrix *fn_8047F994(void) {
+RwMatrix *RwMatrixCreate(void) {
     RwMatrix *matrix =
         RwFreeListAlloc(RWMATRIXGLOBAL(matrixFreeList), rwMEMHINTDUR_EVENT | rwID_MATRIX);
 

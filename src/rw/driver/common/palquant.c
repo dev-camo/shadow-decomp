@@ -760,8 +760,8 @@ RwBool fn_8048FED8(RwPalQuant *palQuant) {
         lbl_805E2D58[value] = bits;
     }
 
-    palQuant->nodeFreeList =
-        fn_8047FBD8(sizeof(rwPalQuantOctNode), 1024, 4, rwMEMHINTDUR_EVENT | rwID_DRIVERMODULE);
+    palQuant->nodeFreeList = RwFreeListCreate(sizeof(rwPalQuantOctNode), 1024, 4,
+                                              rwMEMHINTDUR_EVENT | rwID_DRIVERMODULE);
     palQuant->root = (rwPalQuantOctNode *)RwFreeListAlloc(palQuant->nodeFreeList,
                                                           rwMEMHINTDUR_EVENT | rwID_DRIVERMODULE);
     fn_8048DBA4(palQuant->root->children);
@@ -785,5 +785,5 @@ static void fn_804900D4(RwPalQuant *palQuant, rwPalQuantOctNode *node, RwInt32 l
 void fn_804903F8(RwPalQuant *palQuant) {
     fn_804900D4(palQuant, palQuant->root, lbl_805EDF20);
     palQuant->root = NULL;
-    fn_8047FCDC(palQuant->nodeFreeList);
+    RwFreeListDestroy(palQuant->nodeFreeList);
 }

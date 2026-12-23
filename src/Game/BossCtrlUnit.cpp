@@ -367,12 +367,12 @@ BossCtrlUnit_StageObject::BossCtrlUnit_StageObject(BossVarParam *param, const Ve
         modelling->pos.x = matrix.values[0][3];
         modelling->pos.y = matrix.values[1][3];
         modelling->pos.z = matrix.values[2][3];
-        fn_8048722C(frame);
+        RwFrameUpdateObjects(frame);
         if (animation != 0) {
             RwTexDictionary *textures = static_cast<RwTexDictionary *>(
                 UnkResourceManager_800122D4::Instance()->GetData(RESOURCE_BOSS, 2));
             if (textures != 0) {
-                fn_8048D0C4(textures);
+                RwTexDictionarySetCurrent(textures);
                 UnkManagerNode_80013BC4 *node = static_cast<UnkManagerNode_80013BC4 *>(
                     UnkResourceManager_800122D4::Instance()->GetData(RESOURCE_BOSS, animation));
                 fn_8004F9E8(UnkManagerSingleton_80013BC4::Instance(), m_clumps[0], node, animation,
@@ -408,7 +408,7 @@ BossCtrlUnit_StageObject::BossCtrlUnit_StageObject(BossVarParam *param, const Ve
             modelling->pos.x = matrix.values[0][3];
             modelling->pos.y = matrix.values[1][3];
             modelling->pos.z = matrix.values[2][3];
-            fn_8048722C(frame);
+            RwFrameUpdateObjects(frame);
         }
     }
 }

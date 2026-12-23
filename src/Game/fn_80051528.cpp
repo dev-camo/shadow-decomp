@@ -77,7 +77,7 @@ int fn_80051598(void *displayID) {
     if (!fn_80051850(0x1E, &lbl_80575CE0)) {
         return 0;
     }
-    if (!fn_804864F8(&lbl_80575CE0, 1, 0x40000)) {
+    if (!RwEngineInit(&lbl_80575CE0, 1, 0x40000)) {
         return 0;
     }
     fn_80051850(3, 0);
@@ -88,31 +88,31 @@ int fn_80051598(void *displayID) {
         return 0;
     }
     openParams.displayID = displayID;
-    if (!fn_80486204(&openParams)) {
-        fn_804864AC();
+    if (!RwEngineOpen(&openParams)) {
+        RwEngineTerm();
         return 0;
     }
     if (!fn_80051850(0xF, displayID)) {
-        fn_80486138();
-        fn_804864AC();
+        RwEngineClose();
+        RwEngineTerm();
         return 0;
     }
-    if (!fn_80485FE0()) {
-        fn_80486138();
-        fn_804864AC();
+    if (!RwEngineStart()) {
+        RwEngineClose();
+        RwEngineTerm();
         return 0;
     }
     if (fn_80479A50(-1)) {
         if (!fn_8005114C()) {
-            fn_80485EF4();
-            fn_80486138();
-            fn_804864AC();
+            RwEngineStop();
+            RwEngineClose();
+            RwEngineTerm();
             return 0;
         }
     } else {
-        fn_80485EF4();
-        fn_80486138();
-        fn_804864AC();
+        RwEngineStop();
+        RwEngineClose();
+        RwEngineTerm();
         return 0;
     }
     PADInit();
@@ -132,9 +132,9 @@ int fn_80051598(void *displayID) {
     fn_80051850(0xA, 0);
     fn_80051144();
     if (!fn_80478F74()) {
-        fn_80485EF4();
-        fn_80486138();
-        fn_804864AC();
+        RwEngineStop();
+        RwEngineClose();
+        RwEngineTerm();
         return 0;
     }
     return 1;
@@ -142,15 +142,15 @@ int fn_80051598(void *displayID) {
 
 void fn_800517A0(void) {
     fn_80478F00();
-    fn_8048CC54(fn_800517E0, 0);
+    RwTexDictionaryForAllTexDictionaries(fn_800517E0, 0);
     fn_80479A80();
-    fn_80485EF4();
-    fn_80486138();
-    fn_804864AC();
+    RwEngineStop();
+    RwEngineClose();
+    RwEngineTerm();
 }
 
 RwTexDictionary *fn_800517E0(RwTexDictionary *dict, void *) {
-    fn_8048CB38(dict);
+    RwTexDictionaryDestroy(dict);
     return dict;
 }
 

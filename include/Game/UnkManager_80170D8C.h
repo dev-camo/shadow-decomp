@@ -90,7 +90,7 @@ typedef Sonicteam::System::Singleton<UnkManager_80170D8C,
 
 /* Event objects defined in TPjsEventActionScene.cpp (placeholder names; the scene code also reads
  * and writes them). The RwV3d type of the three vectors is inferred: the .CEN reader
- * copies and adds them member by member, and the event code passes lbl_80580218 to fn_804875B0
+ * copies and adds them member by member, and the event code passes lbl_80580218 to RwFrameTranslate
  * as its translation (0x8016FDE4). */
 /* The position that UnkCenFile_80329514::Update adds the key position to. */
 extern RwV3d lbl_80580218;

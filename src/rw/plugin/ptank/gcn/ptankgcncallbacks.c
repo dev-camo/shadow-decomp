@@ -188,7 +188,7 @@ RwBool fn_80448A24(RpAtomic *atomic, RpPTankData *ptankGlobal, RwInt32 actPCount
         axes[0] = ptank->cMatrix.right;
         axes[1] = ptank->cMatrix.up;
     } else {
-        ltm = RwFrameGetLTM(lbl_805F15B4->curCamera->object.parent);
+        ltm = RwFrameGetLTM(RwEngineInstance->curCamera->object.parent);
         if ((dataFlags & rpPTANKDFLAGCNS2DROTATE) == rpPTANKDFLAGCNS2DROTATE) {
             sinRotate = sin(ptank->cRotate);
             cosRotate = cos(ptank->cRotate);

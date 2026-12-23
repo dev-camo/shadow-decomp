@@ -22,15 +22,15 @@ typedef struct rwVectorGlobals {
 CHECK_SIZEOF(rwVectorGlobals, 0x8);
 
 #define RWVECTORGLOBAL(var)                                                                        \
-    (RWPLUGINOFFSET(rwVectorGlobals, lbl_805F15B4, lbl_805F1598.globalsOffset)->var)
+    (RWPLUGINOFFSET(rwVectorGlobals, RwEngineInstance, vectorModule.globalsOffset)->var)
 
-static RwModuleInfo lbl_805F1598; /* the vector module */
+static RwModuleInfo vectorModule;
 
 /* Normalizes a vector, returning its length; a zero length reports an error */
-RwReal fn_8048222C(RwV3d *out, const RwV3d *in) {
+RwReal RwV3dNormalize(RwV3d *out, const RwV3d *in) {
     RwReal lengthSq = in->x * in->x + in->y * in->y + in->z * in->z;
-    RwReal length = fn_80482340(lengthSq);
-    RwReal recip = fn_80482394(lengthSq);
+    RwReal length = _rwSqrt(lengthSq);
+    RwReal recip = _rwInvSqrt(lengthSq);
 
     out->x = in->x * recip;
     out->y = in->y * recip;
@@ -41,12 +41,12 @@ RwReal fn_8048222C(RwV3d *out, const RwV3d *in) {
     return length;
 }
 
-RwReal fn_80482300(const RwV3d *in) {
-    return fn_80482340(in->x * in->x + in->y * in->y + in->z * in->z);
+RwReal RwV3dLength(const RwV3d *in) {
+    return _rwSqrt(in->x * in->x + in->y * in->y + in->z * in->z);
 }
 
 /* The square root, looked up from the exponent and the top mantissa bits */
-RwReal fn_80482340(RwReal x) {
+RwReal _rwSqrt(RwReal x) {
     RwSplitBits value;
 
     value.nReal = x;
@@ -59,7 +59,7 @@ RwReal fn_80482340(RwReal x) {
 }
 
 /* The reciprocal square root, looked up likewise */
-RwReal fn_80482394(RwReal x) {
+RwReal _rwInvSqrt(RwReal x) {
     RwSplitBits value;
 
     value.nReal = x;
@@ -71,15 +71,15 @@ RwReal fn_80482394(RwReal x) {
     return value.nReal;
 }
 
-RwReal fn_804823F0(const RwV2d *v) {
-    return fn_80482340(v->x * v->x + v->y * v->y);
+RwReal RwV2dLength(const RwV2d *v) {
+    return _rwSqrt(v->x * v->x + v->y * v->y);
 }
 
 #ifdef __MWERKS__
 /* Transforms a point by a matrix with paired-single arithmetic; the original is hand-written
  * assembly */
 /* clang-format off */
-asm RwV3d *fn_80482458(register RwV3d *out, register const RwV3d *point,
+asm RwV3d *RwV3dTransformPoint(register RwV3d *out, register const RwV3d *point,
                        register const RwMatrix *matrix) {
     nofralloc
     psq_l f8, 0x0(r4), 0, 0
@@ -107,7 +107,7 @@ asm RwV3d *fn_80482458(register RwV3d *out, register const RwV3d *point,
 /* The original paired-single loop requires a positive count and preloads one point beyond
  * the last. The portable loop reads only the requested points. */
 /* clang-format off */
-asm RwV3d *fn_804824A4(register RwV3d *pointsOut, register const RwV3d *pointsIn,
+asm RwV3d *RwV3dTransformPoints(register RwV3d *pointsOut, register const RwV3d *pointsIn,
                        register RwInt32 numPoints, register const RwMatrix *matrix) {
     nofralloc
     mtctr r5
@@ -141,7 +141,7 @@ loop:
 /* Transforms a vector by a matrix, without its translation, with paired-single arithmetic; the
  * original is hand-written assembly */
 /* clang-format off */
-asm RwV3d *fn_80482504(register RwV3d *out, register const RwV3d *vector,
+asm RwV3d *RwV3dTransformVector(register RwV3d *out, register const RwV3d *vector,
                        register const RwMatrix *matrix) {
     nofralloc
     psq_l f6, 0x0(r4), 0, 0
@@ -167,7 +167,7 @@ asm RwV3d *fn_80482504(register RwV3d *out, register const RwV3d *vector,
 #else
 /* Follow the paired-single multiply-add order. Finish all three components before writing
  * the result because the camera transforms its corners in place. */
-RwV3d *fn_80482458(RwV3d *out, const RwV3d *point, const RwMatrix *matrix) {
+RwV3d *RwV3dTransformPoint(RwV3d *out, const RwV3d *point, const RwMatrix *matrix) {
     RwV3d result;
 
     result.x = fmaf(matrix->right.x, point->x, matrix->pos.x);
@@ -183,17 +183,17 @@ RwV3d *fn_80482458(RwV3d *out, const RwV3d *point, const RwMatrix *matrix) {
     return out;
 }
 
-RwV3d *fn_804824A4(RwV3d *pointsOut, const RwV3d *pointsIn, RwInt32 numPoints,
-                   const RwMatrix *matrix) {
+RwV3d *RwV3dTransformPoints(RwV3d *pointsOut, const RwV3d *pointsIn, RwInt32 numPoints,
+                            const RwMatrix *matrix) {
     RwInt32 i;
 
     for (i = 0; i < numPoints; i++) {
-        fn_80482458(&pointsOut[i], &pointsIn[i], matrix);
+        RwV3dTransformPoint(&pointsOut[i], &pointsIn[i], matrix);
     }
     return pointsOut;
 }
 
-RwV3d *fn_80482504(RwV3d *out, const RwV3d *vector, const RwMatrix *matrix) {
+RwV3d *RwV3dTransformVector(RwV3d *out, const RwV3d *vector, const RwMatrix *matrix) {
     RwV3d result;
 
     result.x = matrix->right.x * vector->x;
@@ -210,7 +210,7 @@ RwV3d *fn_80482504(RwV3d *out, const RwV3d *vector, const RwMatrix *matrix) {
 }
 #endif
 
-void *fn_80482548(void *instance, RwInt32 offset, RwInt32 size) {
+void *_rwVectorClose(void *instance, RwInt32 offset, RwInt32 size) {
     if (RWVECTORGLOBAL(InvSqrtTab) != NULL) {
         RwFree(RWVECTORGLOBAL(InvSqrtTab));
         RWVECTORGLOBAL(InvSqrtTab) = NULL;
@@ -219,7 +219,7 @@ void *fn_80482548(void *instance, RwInt32 offset, RwInt32 size) {
         RwFree(RWVECTORGLOBAL(SqrtTab));
         RWVECTORGLOBAL(SqrtTab) = NULL;
     }
-    lbl_805F1598.numInstances--;
+    vectorModule.numInstances--;
     return instance;
 }
 
@@ -331,14 +331,14 @@ static inline RwBool VectorInvSqrtTableCreate(void) {
     return TRUE;
 }
 
-void *fn_804825EC(void *instance, RwInt32 offset, RwInt32 size) {
-    lbl_805F1598.globalsOffset = offset;
+void *_rwVectorOpen(void *instance, RwInt32 offset, RwInt32 size) {
+    vectorModule.globalsOffset = offset;
     if (!VectorSqrtTableCreate()) {
         return NULL;
     }
     if (!VectorInvSqrtTableCreate()) {
         return NULL;
     }
-    lbl_805F1598.numInstances++;
+    vectorModule.numInstances++;
     return instance;
 }

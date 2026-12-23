@@ -15,18 +15,18 @@ typedef struct rwStreamCamera {
 CHECK_SIZEOF(rwStreamCamera, 0x20);
 
 /* Registers a camera plugin's stream chunk callbacks */
-RwInt32 fn_80483554(RwUInt32 pluginID, RwPluginDataChunkReadCallBack readCB,
-                    RwPluginDataChunkWriteCallBack writeCB,
-                    RwPluginDataChunkGetSizeCallBack getSizeCB) {
-    return fn_804815F0(&lbl_8056DF70, pluginID, readCB, writeCB, getSizeCB);
+RwInt32 RwCameraRegisterPluginStream(RwUInt32 pluginID, RwPluginDataChunkReadCallBack readCB,
+                                     RwPluginDataChunkWriteCallBack writeCB,
+                                     RwPluginDataChunkGetSizeCallBack getSizeCB) {
+    return _rwPluginRegistryAddPluginStream(&cameraTKList, pluginID, readCB, writeCB, getSizeCB);
 }
 
 /* Reads a camera: its structure chunk, then its plugins' data */
-RwCamera *fn_80483590(RwStream *stream) {
+RwCamera *RwCameraStreamRead(RwStream *stream) {
     RwUInt32 size;
     RwUInt32 version;
 
-    if (!fn_8047CF50(stream, rwID_STRUCT, &size, &version)) {
+    if (!RwStreamFindChunk(stream, rwID_STRUCT, &size, &version)) {
         return NULL;
     }
     if (version >= rwLIBRARYBASEVERSION && version <= RW_STREAM_VERSION) {
@@ -34,24 +34,24 @@ RwCamera *fn_80483590(RwStream *stream) {
         RwCamera *camera;
 
         memset(&cam, 0, sizeof(cam));
-        if (fn_80480D4C(stream, &cam, size) != size) {
+        if (RwStreamRead(stream, &cam, size) != size) {
             return NULL;
         }
-        fn_8047D254(&cam, sizeof(cam));
+        RwMemNative32(&cam, sizeof(cam));
 
-        camera = fn_80485A58();
+        camera = RwCameraCreate();
         if (camera == NULL) {
             return NULL;
         }
-        if (fn_804816AC(&lbl_8056DF70, stream, camera) == NULL) {
+        if (_rwPluginRegistryReadDataChunks(&cameraTKList, stream, camera) == NULL) {
             return NULL;
         }
-        fn_80485950(camera, &cam.viewWindow);
-        fn_80485504(camera, &cam.viewOffset);
-        fn_80485550(camera, cam.nearPlane);
-        fn_8048560C(camera, cam.farPlane);
+        RwCameraSetViewWindow(camera, &cam.viewWindow);
+        RwCameraSetViewOffset(camera, &cam.viewOffset);
+        RwCameraSetNearClipPlane(camera, cam.nearPlane);
+        RwCameraSetFarClipPlane(camera, cam.farPlane);
         camera->fogPlane = cam.fogPlane;
-        fn_8048584C(camera, cam.projection);
+        RwCameraSetProjection(camera, cam.projection);
         return camera;
     }
     RWERRORCORE((E_RW_BADVERSION));

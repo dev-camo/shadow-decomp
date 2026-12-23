@@ -80,11 +80,12 @@ const RpCollTree *fn_80440468(const RpCollTree *tree, RwStream *stream) {
     RwUInt32 i;
 
     size = fn_8044043C(tree);
-    if (fn_8047CEF0(stream, rwID_COLLTREE, size, RW_STREAM_VERSION, RW_STREAM_BUILD) == NULL) {
+    if (_rwStreamWriteVersionedChunkHeader(stream, rwID_COLLTREE, size, RW_STREAM_VERSION,
+                                           RW_STREAM_BUILD) == NULL) {
         return NULL;
     }
-    if (fn_8047CEF0(stream, rwID_STRUCT, size - rwCHUNKHEADERSIZE, RW_STREAM_VERSION,
-                    RW_STREAM_BUILD) == NULL) {
+    if (_rwStreamWriteVersionedChunkHeader(stream, rwID_STRUCT, size - rwCHUNKHEADERSIZE,
+                                           RW_STREAM_VERSION, RW_STREAM_BUILD) == NULL) {
         return NULL;
     }
     streamCollTree.inf = tree->bbox.inf;
@@ -92,25 +93,25 @@ const RpCollTree *fn_80440468(const RpCollTree *tree, RwStream *stream) {
     streamCollTree.flags = tree->flags;
     streamCollTree.numEntries = tree->numEntries;
     streamCollTree.numSplits = tree->numSplits;
-    fn_8047D158(&streamCollTree, sizeof(streamCollTree));
-    if (fn_80480ED0(stream, &streamCollTree, sizeof(streamCollTree)) == NULL) {
+    RwMemLittleEndian32(&streamCollTree, sizeof(streamCollTree));
+    if (RwStreamWrite(stream, &streamCollTree, sizeof(streamCollTree)) == NULL) {
         return NULL;
     }
     if (tree->numSplits != 0) {
         for (i = 0; i < tree->numSplits; i++) {
             RpCollSplit temp = tree->splits[i];
 
-            fn_8047D1C8(&temp.leftSector.index, sizeof(RwUInt16));
-            fn_8047D1C8(&temp.rightSector.index, sizeof(RwUInt16));
-            fn_8047D158(&temp.leftSector.value, sizeof(RwReal));
-            fn_8047D158(&temp.rightSector.value, sizeof(RwReal));
-            if (fn_80480ED0(stream, &temp, sizeof(temp)) == NULL) {
+            RwMemLittleEndian16(&temp.leftSector.index, sizeof(RwUInt16));
+            RwMemLittleEndian16(&temp.rightSector.index, sizeof(RwUInt16));
+            RwMemLittleEndian32(&temp.leftSector.value, sizeof(RwReal));
+            RwMemLittleEndian32(&temp.rightSector.value, sizeof(RwReal));
+            if (RwStreamWrite(stream, &temp, sizeof(temp)) == NULL) {
                 return NULL;
             }
         }
     }
     if (tree->flags & rpCOLLTREE_TRIANGLEMAP) {
-        if (fn_8047D560(stream, (RwInt16 *)tree->map, tree->numEntries * sizeof(RwUInt16)) ==
+        if (RwStreamWriteInt16(stream, (RwInt16 *)tree->map, tree->numEntries * sizeof(RwUInt16)) ==
             NULL) {
             return NULL;
         }
@@ -124,13 +125,13 @@ RpCollTree *fn_80440670(RwStream *stream) {
     RpCollTreeStreamHeader streamCollTree;
     RwBBox bbox;
 
-    if (!fn_8047CF50(stream, rwID_STRUCT, NULL, &version)) {
+    if (!RwStreamFindChunk(stream, rwID_STRUCT, NULL, &version)) {
         return NULL;
     }
-    if (fn_80480D4C(stream, &streamCollTree, sizeof(streamCollTree)) != sizeof(streamCollTree)) {
+    if (RwStreamRead(stream, &streamCollTree, sizeof(streamCollTree)) != sizeof(streamCollTree)) {
         return NULL;
     }
-    fn_8047D254(&streamCollTree, sizeof(streamCollTree));
+    RwMemNative32(&streamCollTree, sizeof(streamCollTree));
     bbox.inf = streamCollTree.inf;
     bbox.sup = streamCollTree.sup;
     tree = _rpCollTreeCreate(streamCollTree.numEntries, streamCollTree.numSplits, &bbox,
@@ -144,20 +145,20 @@ RpCollTree *fn_80440670(RwStream *stream) {
         RpCollSplit *split;
 
         size = tree->numSplits * sizeof(RpCollSplit);
-        if (fn_80480D4C(stream, tree->splits, size) != size) {
+        if (RwStreamRead(stream, tree->splits, size) != size) {
             fn_80440410(tree);
             return NULL;
         }
         split = tree->splits;
         for (i = 0; i < tree->numSplits; i++, split++) {
-            fn_8047D2C4(&split->leftSector.index, sizeof(RwUInt16));
-            fn_8047D2C4(&split->rightSector.index, sizeof(RwUInt16));
-            fn_8047D254(&split->leftSector.value, sizeof(RwReal));
-            fn_8047D254(&split->rightSector.value, sizeof(RwReal));
+            RwMemNative16(&split->leftSector.index, sizeof(RwUInt16));
+            RwMemNative16(&split->rightSector.index, sizeof(RwUInt16));
+            RwMemNative32(&split->leftSector.value, sizeof(RwReal));
+            RwMemNative32(&split->rightSector.value, sizeof(RwReal));
         }
     }
     if (tree->flags & rpCOLLTREE_TRIANGLEMAP) {
-        if (fn_8047D684(stream, (RwInt16 *)tree->map, tree->numEntries * sizeof(RwUInt16)) ==
+        if (RwStreamReadInt16(stream, (RwInt16 *)tree->map, tree->numEntries * sizeof(RwUInt16)) ==
             NULL) {
             fn_80440410(tree);
             return NULL;
@@ -192,10 +193,10 @@ RpCollTree *fn_80440920(RwStream *stream, RwUInt32 numEntries, RwUInt32 numSplit
             RwUInt32 leftType;
             RwUInt32 rightType;
 
-            if (fn_8047D868(stream, (RwInt32 *)&types, sizeof(types)) == NULL ||
-                fn_8047D868(stream, (RwInt32 *)&indices, sizeof(indices)) == NULL ||
-                fn_8047D784(stream, &split->leftSector.value, sizeof(RwReal)) == NULL ||
-                fn_8047D784(stream, &split->rightSector.value, sizeof(RwReal)) == NULL) {
+            if (RwStreamReadInt32(stream, (RwInt32 *)&types, sizeof(types)) == NULL ||
+                RwStreamReadInt32(stream, (RwInt32 *)&indices, sizeof(indices)) == NULL ||
+                RwStreamReadReal(stream, &split->leftSector.value, sizeof(RwReal)) == NULL ||
+                RwStreamReadReal(stream, &split->rightSector.value, sizeof(RwReal)) == NULL) {
                 fn_80440410(tree);
                 return NULL;
             }
@@ -228,7 +229,7 @@ RpCollTree *fn_80440920(RwStream *stream, RwUInt32 numEntries, RwUInt32 numSplit
                 RwUInt32 data;
                 RwUInt16 count;
 
-                if (fn_8047D868(stream, (RwInt32 *)&data, sizeof(data)) == NULL) {
+                if (RwStreamReadInt32(stream, (RwInt32 *)&data, sizeof(data)) == NULL) {
                     fn_80440410(tree);
                     return NULL;
                 }
@@ -250,7 +251,7 @@ RpCollTree *fn_80440920(RwStream *stream, RwUInt32 numEntries, RwUInt32 numSplit
             }
         }
     } else {
-        if (fn_804810FC(stream, sizeof(RwInt32)) == NULL) {
+        if (RwStreamSkip(stream, sizeof(RwInt32)) == NULL) {
             fn_80440410(tree);
             return NULL;
         }
@@ -261,7 +262,7 @@ RpCollTree *fn_80440920(RwStream *stream, RwUInt32 numEntries, RwUInt32 numSplit
         for (i = 0; i < tree->numEntries; i++) {
             RwInt32 index;
 
-            if (fn_8047D868(stream, &index, sizeof(index)) == NULL) {
+            if (RwStreamReadInt32(stream, &index, sizeof(index)) == NULL) {
                 fn_80440410(tree);
                 return NULL;
             }

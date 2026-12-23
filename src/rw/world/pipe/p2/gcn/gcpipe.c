@@ -33,7 +33,7 @@ void *fn_80462914(void *object, RpGameCubeRenderMesh *pipeData) {
         ltm = RwFrameGetLTM(atomic->object.parent);
         vtxFmt = GAMECUBEVERTEXFORMAT(atomic->geometry);
     } else {
-        vtxFmt = GAMECUBEWORLDVERTEXFORMAT(lbl_805F15B4->curWorld);
+        vtxFmt = GAMECUBEWORLDVERTEXFORMAT(RwEngineInstance->curWorld);
         if (vtxFmt != NULL && vtxFmt->posType != GX_F32) {
             RwReal scale;
             RwReal recipScale;

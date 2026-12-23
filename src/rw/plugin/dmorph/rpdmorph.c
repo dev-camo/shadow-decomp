@@ -31,7 +31,7 @@ static void *fn_80444808(void *instance, RwInt32 offset, RwInt32 size) {
 
 /* Attaches the delta morph plugin to the engine, geometries and atomics */
 RwBool fn_8044484C(void) {
-    if (fn_80485D78(0, rpID_DMORPHPLUGIN, fn_804447B0, fn_80444808) < 0) {
+    if (RwEngineRegisterPlugin(0, rpID_DMORPHPLUGIN, fn_804447B0, fn_80444808) < 0) {
         return FALSE;
     }
     if (fn_804437B0() == FALSE) {

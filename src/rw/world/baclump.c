@@ -32,7 +32,7 @@ typedef struct ClumpGlobals {
 } ClumpGlobals;
 CHECK_SIZEOF(ClumpGlobals, 0x8);
 
-#define CLUMPGLOBALS() RWPLUGINOFFSET(ClumpGlobals, lbl_805F15B4, lbl_805F14C8.globalsOffset)
+#define CLUMPGLOBALS() RWPLUGINOFFSET(ClumpGlobals, RwEngineInstance, lbl_805F14C8.globalsOffset)
 #define CLUMPGLOBAL(var) (CLUMPGLOBALS()->var)
 
 static RwPluginRegistry lbl_8056D7E0 = {sizeof(RpAtomic), sizeof(RpAtomic), 0, 0, NULL, NULL};
@@ -81,10 +81,11 @@ static void fn_80455D2C(void *atomic, void *data) {
 /* atomic rights stream read */
 RwStream *fn_80455D4C(RwStream *stream, RwInt32 length, void *object, RwInt32 offset,
                       RwInt32 size) {
-    if (fn_8047D868(stream, (RwInt32 *)&lbl_805F14C4, sizeof(RwInt32)) == NULL) {
+    if (RwStreamReadInt32(stream, (RwInt32 *)&lbl_805F14C4, sizeof(RwInt32)) == NULL) {
         return NULL;
     }
-    if (length == 8 && fn_8047D868(stream, (RwInt32 *)&lbl_805F14C0, sizeof(RwInt32)) == NULL) {
+    if (length == 8 &&
+        RwStreamReadInt32(stream, (RwInt32 *)&lbl_805F14C0, sizeof(RwInt32)) == NULL) {
         return NULL;
     }
     return stream;
@@ -95,10 +96,12 @@ RwStream *fn_80455DC8(RwStream *stream, RwInt32 length, const void *object, RwIn
                       RwInt32 size) {
     const RpAtomic *atomic = object;
 
-    if (fn_8047D458(stream, (RwInt32 *)&atomic->pipeline->pluginId, sizeof(RwInt32)) == NULL) {
+    if (RwStreamWriteInt32(stream, (RwInt32 *)&atomic->pipeline->pluginId, sizeof(RwInt32)) ==
+        NULL) {
         return NULL;
     }
-    if (fn_8047D458(stream, (RwInt32 *)&atomic->pipeline->pluginData, sizeof(RwInt32)) != NULL) {
+    if (RwStreamWriteInt32(stream, (RwInt32 *)&atomic->pipeline->pluginData, sizeof(RwInt32)) !=
+        NULL) {
         return stream;
     }
     return NULL;
@@ -133,7 +136,7 @@ RpAtomic *fn_80455EB4(RpAtomic *atomic) {
     if (pipeline == NULL) {
         pipeline = RXPIPELINEGLOBAL(currentAtomicPipeline);
     }
-    if (fn_8049B674(pipeline, atomic, TRUE) != NULL) {
+    if (RxPipelineExecute(pipeline, atomic, TRUE) != NULL) {
         return atomic;
     }
     return NULL;
@@ -160,14 +163,14 @@ static RpGeometryList *fn_80455F18(RwStream *stream, RpGeometryList *geomList) {
     RpGeometry *geometry;
     RwInt32 i;
 
-    if (!fn_8047CF50(stream, rwID_STRUCT, &length, &version)) {
+    if (!RwStreamFindChunk(stream, rwID_STRUCT, &length, &version)) {
         return NULL;
     }
     if (version >= rwLIBRARYBASEVERSION && version <= RW_STREAM_VERSION) {
-        if (fn_80480D4C(stream, &numGeoms, sizeof(RwInt32)) != sizeof(RwInt32)) {
+        if (RwStreamRead(stream, &numGeoms, sizeof(RwInt32)) != sizeof(RwInt32)) {
             return NULL;
         }
-        fn_8047D254(&numGeoms, sizeof(RwInt32));
+        RwMemNative32(&numGeoms, sizeof(RwInt32));
 
         geomList->numGeoms = 0;
         if (numGeoms > 0) {
@@ -182,7 +185,7 @@ static RpGeometryList *fn_80455F18(RwStream *stream, RpGeometryList *geomList) {
         }
 
         for (i = 0; i < numGeoms; i++) {
-            if (!fn_8047CF50(stream, rwID_GEOMETRY, NULL, &version)) {
+            if (!RwStreamFindChunk(stream, rwID_GEOMETRY, NULL, &version)) {
                 GeometryListDeinitialize(geomList);
                 return NULL;
             }
@@ -251,18 +254,18 @@ static RpAtomic *fn_80456234(RwStream *stream, RwFrameList *frameList, RpGeometr
     RpAtomic *atomic;
     RpGeometry *geometry;
 
-    if (!fn_8047CF50(stream, rwID_STRUCT, &length, &version)) {
+    if (!RwStreamFindChunk(stream, rwID_STRUCT, &length, &version)) {
         RPWORLDERROR((E_RW_READ));
         return NULL;
     }
     if (version >= rwLIBRARYBASEVERSION && version <= RW_STREAM_VERSION) {
         memset(&header, 0, sizeof(header));
-        status = fn_80480D4C(stream, &header, length) == length;
+        status = RwStreamRead(stream, &header, length) == length;
         if (!status) {
             RPWORLDERROR((E_RW_READ));
             return NULL;
         }
-        fn_8047D254(&header, sizeof(header));
+        RwMemNative32(&header, sizeof(header));
 
         atomic = fn_80456DD8();
         if (atomic == NULL) {
@@ -276,7 +279,7 @@ static RpAtomic *fn_80456234(RwStream *stream, RwFrameList *frameList, RpGeometr
         if (geomList->numGeoms != 0) {
             fn_80456F0C(atomic, geomList->geometries[header.geomIndex], 0);
         } else {
-            if (!fn_8047CF50(stream, rwID_GEOMETRY, NULL, &version)) {
+            if (!RwStreamFindChunk(stream, rwID_GEOMETRY, NULL, &version)) {
                 fn_80456FD8(atomic);
                 RPWORLDERROR((E_RW_READ));
                 return NULL;
@@ -300,13 +303,13 @@ static RpAtomic *fn_80456234(RwStream *stream, RwFrameList *frameList, RpGeometr
 
         lbl_805F14C4 = 0;
         lbl_805F14C0 = 0;
-        status = fn_804816AC(&lbl_8056D7E0, stream, atomic) != NULL;
+        status = _rwPluginRegistryReadDataChunks(&lbl_8056D7E0, stream, atomic) != NULL;
         if (!status) {
             RPWORLDERROR((E_RW_READ));
             return NULL;
         }
         if (lbl_805F14C4 != 0) {
-            fn_80481870(&lbl_8056D7E0, lbl_805F14C4, atomic, lbl_805F14C0);
+            _rwPluginRegistryInvokeRights(&lbl_8056D7E0, lbl_805F14C4, atomic, lbl_805F14C0);
         }
         return atomic;
     }
@@ -379,9 +382,10 @@ RwSphere *fn_804566D0(RpAtomic *atomic) {
     if (atomic->interpolator.flags & rpINTERPOLATORDIRTYSPHERE) {
         fn_80456560(atomic);
     }
-    if (fn_80486CF0(frame) || (atomic->object.privateFlags & rpATOMICSPHEREDIRTY)) {
+    if (RwFrameDirty(frame) || (atomic->object.privateFlags & rpATOMICSPHEREDIRTY)) {
         ltm = RwFrameGetLTM(frame);
-        fn_80482458(&atomic->worldBoundingSphere.center, &atomic->boundingSphere.center, ltm);
+        RwV3dTransformPoint(&atomic->worldBoundingSphere.center, &atomic->boundingSphere.center,
+                            ltm);
         if ((ltm->flags & rwMATRIXTYPEORTHONORMAL) != rwMATRIXTYPEORTHONORMAL) {
             /* a scaled frame scales the radius by its longest axis */
             rightLength2 = ltm->right.x * ltm->right.x + ltm->right.y * ltm->right.y +
@@ -390,7 +394,7 @@ RwSphere *fn_804566D0(RpAtomic *atomic) {
             atLength2 = ltm->at.x * ltm->at.x + ltm->at.y * ltm->at.y + ltm->at.z * ltm->at.z;
             atomic->worldBoundingSphere.radius =
                 atomic->boundingSphere.radius *
-                fn_80482340(RwRealMax3(rightLength2, upLength2, atLength2));
+                _rwSqrt(RwRealMax3(rightLength2, upLength2, atLength2));
         } else {
             atomic->worldBoundingSphere.radius = atomic->boundingSphere.radius;
         }
@@ -401,10 +405,10 @@ RwSphere *fn_804566D0(RpAtomic *atomic) {
 
 /* engine plugin destructor: destroys the clumps and atomics still in use, then the free lists */
 void *fn_80456994(void *instance, RwInt32 offset, RwInt32 size) {
-    fn_804800DC(CLUMPGLOBAL(clumpFreeList), fn_80455D0C, NULL);
-    fn_804800DC(CLUMPGLOBAL(atomicFreeList), fn_80455D2C, NULL);
-    fn_8047FCDC(CLUMPGLOBAL(atomicFreeList));
-    fn_8047FCDC(CLUMPGLOBAL(clumpFreeList));
+    RwFreeListForAllUsed(CLUMPGLOBAL(clumpFreeList), fn_80455D0C, NULL);
+    RwFreeListForAllUsed(CLUMPGLOBAL(atomicFreeList), fn_80455D2C, NULL);
+    RwFreeListDestroy(CLUMPGLOBAL(atomicFreeList));
+    RwFreeListDestroy(CLUMPGLOBAL(clumpFreeList));
     CLUMPGLOBAL(atomicFreeList) = NULL;
     CLUMPGLOBAL(clumpFreeList) = NULL;
     lbl_805F14C8.numInstances--;
@@ -418,19 +422,19 @@ void *fn_80456A50(void *instance, RwInt32 offset, RwInt32 size) {
     lbl_805F14C8.globalsOffset = offset;
     /* the memory hints are swapped in the original: the atomic free list carries the clump ID and
      * the clump free list the atomic ID */
-    CLUMPGLOBAL(atomicFreeList) =
-        fn_8047FC04(lbl_8056D7E0.sizeOfStruct, lbl_805EDDA0, 4, lbl_805EDDA4, &lbl_805E1580,
-                    rwMEMHINTDUR_GLOBAL | rwID_CLUMP);
+    CLUMPGLOBAL(atomicFreeList) = RwFreeListCreateAndPreallocateSpace(
+        lbl_8056D7E0.sizeOfStruct, lbl_805EDDA0, 4, lbl_805EDDA4, &lbl_805E1580,
+        rwMEMHINTDUR_GLOBAL | rwID_CLUMP);
     if (CLUMPGLOBAL(atomicFreeList) != NULL) {
-        CLUMPGLOBAL(clumpFreeList) =
-            fn_8047FC04(lbl_8056D7F8.sizeOfStruct, lbl_805EDDA8, 4, lbl_805EDDAC, &lbl_805E15A4,
-                        rwMEMHINTDUR_GLOBAL | rwID_ATOMIC);
+        CLUMPGLOBAL(clumpFreeList) = RwFreeListCreateAndPreallocateSpace(
+            lbl_8056D7F8.sizeOfStruct, lbl_805EDDA8, 4, lbl_805EDDAC, &lbl_805E15A4,
+            rwMEMHINTDUR_GLOBAL | rwID_ATOMIC);
         globals = CLUMPGLOBALS();
         if (globals->clumpFreeList != NULL) {
             lbl_805F14C8.numInstances++;
             return instance;
         }
-        fn_8047FCDC(globals->atomicFreeList);
+        RwFreeListDestroy(globals->atomicFreeList);
         CLUMPGLOBAL(atomicFreeList) = NULL;
     }
     return NULL;
@@ -438,8 +442,8 @@ void *fn_80456A50(void *instance, RwInt32 offset, RwInt32 size) {
 
 /* Registers the clump plugin data of cameras and lights */
 RwBool fn_80456B48(void) {
-    lbl_805F14B8 =
-        fn_804859B8(sizeof(RpClumpObjectExtension), rwID_CLUMP, fn_804561F0, fn_8045620C, NULL);
+    lbl_805F14B8 = RwCameraRegisterPlugin(sizeof(RpClumpObjectExtension), rwID_CLUMP, fn_804561F0,
+                                          fn_8045620C, NULL);
     if (lbl_805F14B8 < 0) {
         return FALSE;
     }
@@ -572,7 +576,7 @@ RpAtomic *fn_80456DD8(void) {
     atomic->pipeline = NULL;
     rwLinkListInitialize(&atomic->llWorldSectorsInAtomic);
 
-    fn_8048209C(&lbl_8056D7E0, atomic);
+    _rwPluginRegistryInitObject(&lbl_8056D7E0, atomic);
     return atomic;
 }
 
@@ -593,7 +597,7 @@ RpAtomic *fn_80456F0C(RpAtomic *atomic, RpGeometry *geometry, RwUInt32 flags) {
             }
             frame = atomic->object.parent;
             if (frame != NULL && fn_804622F0(atomic)) {
-                fn_8048722C(frame);
+                RwFrameUpdateObjects(frame);
             }
         }
     }
@@ -601,12 +605,12 @@ RpAtomic *fn_80456F0C(RpAtomic *atomic, RpGeometry *geometry, RwUInt32 flags) {
 }
 
 RwBool fn_80456FD8(RpAtomic *atomic) {
-    fn_80482144(&lbl_8056D7E0, atomic);
+    _rwPluginRegistryDeInitObject(&lbl_8056D7E0, atomic);
     if (atomic->repEntry != NULL) {
-        fn_8048071C(atomic->repEntry);
+        RwResourcesFreeResEntry(atomic->repEntry);
     }
     fn_80456F0C(atomic, NULL, 0);
-    fn_8048D834(atomic);
+    _rwObjectHasFrameReleaseFrame(atomic);
     RwFreeListFree(CLUMPGLOBAL(atomicFreeList), atomic);
     return TRUE;
 }
@@ -627,7 +631,7 @@ static inline RpAtomic *AtomicClone(RpAtomic *atomic) {
     newAtomic->renderCallBack = atomic->renderCallBack;
     newAtomic->pipeline = atomic->pipeline;
     newAtomic->interpolator = atomic->interpolator;
-    fn_804821B0(&lbl_8056D7E0, newAtomic, atomic);
+    _rwPluginRegistryCopyObject(&lbl_8056D7E0, newAtomic, atomic);
     return newAtomic;
 }
 
@@ -676,7 +680,7 @@ RpClump *fn_80457090(RpClump *clump) {
     if (cloneData.newClump == NULL) {
         return NULL;
     }
-    cloneData.newClump->object.parent = fn_80486C5C(cloneData.clump->object.parent);
+    cloneData.newClump->object.parent = _rwFrameCloneAndLinkClones(cloneData.clump->object.parent);
     if (cloneData.newClump->object.parent == NULL) {
         fn_80457468(cloneData.newClump);
         return NULL;
@@ -685,13 +689,13 @@ RpClump *fn_80457090(RpClump *clump) {
     cloneData.cloned = TRUE;
     fn_80456C54(cloneData.clump, ClumpCloneAtomic, &cloneData);
 
-    fn_80486CA4(cloneData.clump->object.parent);
+    _rwFramePurgeClone(cloneData.clump->object.parent);
     if (!cloneData.cloned) {
         fn_80457468(cloneData.newClump);
         return NULL;
     }
     cloneData.newClump->callback = cloneData.clump->callback;
-    fn_804821B0(&lbl_8056D7F8, cloneData.newClump, cloneData.clump);
+    _rwPluginRegistryCopyObject(&lbl_8056D7F8, cloneData.newClump, cloneData.clump);
     return cloneData.newClump;
 }
 
@@ -709,7 +713,7 @@ RpClump *fn_804573A8(void) {
     clump->inWorldLink.prev = NULL;
     clump->inWorldLink.next = NULL;
     clump->callback = fn_80456230;
-    fn_8048209C(&lbl_8056D7F8, clump);
+    _rwPluginRegistryInitObject(&lbl_8056D7F8, clump);
     return clump;
 }
 
@@ -729,19 +733,19 @@ static inline RpLight *ClumpDestroyLight(RpLight *light, void *data) {
 
 static inline RwCamera *ClumpDestroyCamera(RwCamera *camera, void *data) {
     fn_80457664(CLUMPCAMERAEXT(camera)->clump, camera);
-    fn_804859F8(camera);
+    RwCameraDestroy(camera);
     return camera;
 }
 
 /* Destroys a clump with its atomics, lights, cameras and frame hierarchy */
 RwBool fn_80457468(RpClump *clump) {
-    fn_80482144(&lbl_8056D7F8, clump);
+    _rwPluginRegistryDeInitObject(&lbl_8056D7F8, clump);
     fn_80456C54(clump, ClumpDestroyAtomic, NULL);
     fn_80456D54(clump, ClumpDestroyLight, NULL);
     fn_80456CD0(clump, ClumpDestroyCamera, NULL);
 
     if (clump->object.parent != NULL) {
-        fn_80487208(clump->object.parent);
+        RwFrameDestroyHierarchy(clump->object.parent);
     }
     RwFreeListFree(CLUMPGLOBAL(clumpFreeList), clump);
     return TRUE;
@@ -792,7 +796,7 @@ RpClump *fn_80457698(RwStream *stream) {
     RwBool status;
     RwInt32 i;
 
-    if (!fn_8047CF50(stream, rwID_STRUCT, &length, &version)) {
+    if (!RwStreamFindChunk(stream, rwID_STRUCT, &length, &version)) {
         RPWORLDERROR((E_RW_READ));
         return NULL;
     }
@@ -800,24 +804,24 @@ RpClump *fn_80457698(RwStream *stream) {
         RwFrameList frameList;
         RpGeometryList geomList;
 
-        status = fn_80480D4C(stream, &header, sizeof(header)) == sizeof(header);
+        status = RwStreamRead(stream, &header, sizeof(header)) == sizeof(header);
         if (!status) {
             RPWORLDERROR((E_RW_READ));
             return NULL;
         }
-        fn_8047D254(&header, sizeof(header));
+        RwMemNative32(&header, sizeof(header));
 
         clump = fn_804573A8();
         if (clump == NULL) {
             return NULL;
         }
 
-        if (!fn_8047CF50(stream, rwID_FRAMELIST, NULL, &chunkVersion)) {
+        if (!RwStreamFindChunk(stream, rwID_FRAMELIST, NULL, &chunkVersion)) {
             fn_80457468(clump);
             RPWORLDERROR((E_RW_READ));
             return NULL;
         }
-        status = fn_80483774(stream, &frameList) != NULL;
+        status = _rwFrameListStreamRead(stream, &frameList) != NULL;
         if (!status) {
             fn_80457468(clump);
             RPWORLDERROR((E_RW_READ));
@@ -825,29 +829,29 @@ RpClump *fn_80457698(RwStream *stream) {
         }
         clump->object.parent = frameList.frames[0];
 
-        if (!fn_8047CF50(stream, rwID_GEOMETRYLIST, NULL, &chunkVersion)) {
-            fn_80483728(&frameList);
+        if (!RwStreamFindChunk(stream, rwID_GEOMETRYLIST, NULL, &chunkVersion)) {
+            _rwFrameListDeinitialize(&frameList);
             fn_80457468(clump);
             RPWORLDERROR((E_RW_READ));
             return NULL;
         }
         status = fn_80455F18(stream, &geomList) != NULL;
         if (!status) {
-            fn_80483728(&frameList);
+            _rwFrameListDeinitialize(&frameList);
             fn_80457468(clump);
             RPWORLDERROR((E_RW_READ));
             return NULL;
         }
 
         for (i = 0; i < header.numAtomics; i++) {
-            status = fn_8047CF50(stream, rwID_ATOMIC, NULL, &version);
+            status = RwStreamFindChunk(stream, rwID_ATOMIC, NULL, &version);
             if (status) {
                 atomic = fn_80456234(stream, &frameList, &geomList);
                 status = atomic != NULL;
             }
             if (!status) {
                 GeometryListDeinitialize(&geomList);
-                fn_80483728(&frameList);
+                _rwFrameListDeinitialize(&frameList);
                 fn_80457468(clump);
                 RPWORLDERROR((E_RW_READ));
                 return NULL;
@@ -858,12 +862,12 @@ RpClump *fn_80457698(RwStream *stream) {
 
         for (i = 0; i < header.numLights; i++) {
             status = FALSE;
-            if (fn_8047CF50(stream, rwID_STRUCT, NULL, NULL) &&
-                fn_8047D868(stream, &lightFrameIndex, sizeof(RwInt32)) != NULL) {
+            if (RwStreamFindChunk(stream, rwID_STRUCT, NULL, NULL) &&
+                RwStreamReadInt32(stream, &lightFrameIndex, sizeof(RwInt32)) != NULL) {
                 status = TRUE;
             }
             if (status) {
-                status = fn_8047CF50(stream, rwID_LIGHT, NULL, NULL);
+                status = RwStreamFindChunk(stream, rwID_LIGHT, NULL, NULL);
             }
             if (status) {
                 light = fn_8045AB1C(stream);
@@ -871,12 +875,12 @@ RpClump *fn_80457698(RwStream *stream) {
             }
             if (!status) {
                 GeometryListDeinitialize(&geomList);
-                fn_80483728(&frameList);
+                _rwFrameListDeinitialize(&frameList);
                 fn_80457468(clump);
                 RPWORLDERROR((E_RW_READ));
                 return NULL;
             }
-            fn_8048D7C0(light, frameList.frames[lightFrameIndex]);
+            _rwObjectHasFrameSetFrame(light, frameList.frames[lightFrameIndex]);
             extension = CLUMPLIGHTEXT(light);
             rwLinkListAddLLLink(&clump->lightList, &extension->inClumpLink);
             extension->clump = clump;
@@ -884,33 +888,33 @@ RpClump *fn_80457698(RwStream *stream) {
 
         for (i = 0; i < header.numCameras; i++) {
             status = FALSE;
-            if (fn_8047CF50(stream, rwID_STRUCT, NULL, NULL) &&
-                fn_8047D868(stream, &cameraFrameIndex, sizeof(RwInt32)) != NULL) {
+            if (RwStreamFindChunk(stream, rwID_STRUCT, NULL, NULL) &&
+                RwStreamReadInt32(stream, &cameraFrameIndex, sizeof(RwInt32)) != NULL) {
                 status = TRUE;
             }
             if (status) {
-                status = fn_8047CF50(stream, rwID_CAMERA, NULL, NULL);
+                status = RwStreamFindChunk(stream, rwID_CAMERA, NULL, NULL);
             }
             if (status) {
-                camera = fn_80483590(stream);
+                camera = RwCameraStreamRead(stream);
                 status = camera != NULL;
             }
             if (!status) {
                 GeometryListDeinitialize(&geomList);
-                fn_80483728(&frameList);
+                _rwFrameListDeinitialize(&frameList);
                 fn_80457468(clump);
                 RPWORLDERROR((E_RW_READ));
                 return NULL;
             }
-            fn_8048D7C0(camera, frameList.frames[cameraFrameIndex]);
+            _rwObjectHasFrameSetFrame(camera, frameList.frames[cameraFrameIndex]);
             extension = CLUMPCAMERAEXT(camera);
             rwLinkListAddLLLink(&clump->cameraList, &extension->inClumpLink);
             extension->clump = clump;
         }
 
         GeometryListDeinitialize(&geomList);
-        fn_80483728(&frameList);
-        status = fn_804816AC(&lbl_8056D7F8, stream, clump) != NULL;
+        _rwFrameListDeinitialize(&frameList);
+        status = _rwPluginRegistryReadDataChunks(&lbl_8056D7F8, stream, clump) != NULL;
         if (!status) {
             fn_80457468(clump);
             RPWORLDERROR((E_RW_READ));
@@ -925,36 +929,36 @@ RpClump *fn_80457698(RwStream *stream) {
 /* plugin registration with atomics and clumps */
 RwInt32 fn_80458B6C(RwInt32 size, RwUInt32 pluginID, RwPluginObjectConstructor constructor,
                     RwPluginObjectDestructor destructor, RwPluginObjectCopy copy) {
-    return fn_80481DC8(&lbl_8056D7E0, size, pluginID, constructor, destructor, copy);
+    return _rwPluginRegistryAddPlugin(&lbl_8056D7E0, size, pluginID, constructor, destructor, copy);
 }
 
 RwInt32 fn_80458BAC(RwInt32 size, RwUInt32 pluginID, RwPluginObjectConstructor constructor,
                     RwPluginObjectDestructor destructor, RwPluginObjectCopy copy) {
-    return fn_80481DC8(&lbl_8056D7F8, size, pluginID, constructor, destructor, copy);
+    return _rwPluginRegistryAddPlugin(&lbl_8056D7F8, size, pluginID, constructor, destructor, copy);
 }
 
 RwInt32 fn_80458BEC(RwUInt32 pluginID, RwPluginDataChunkReadCallBack read,
                     RwPluginDataChunkWriteCallBack write,
                     RwPluginDataChunkGetSizeCallBack getSize) {
-    return fn_804815F0(&lbl_8056D7E0, pluginID, read, write, getSize);
+    return _rwPluginRegistryAddPluginStream(&lbl_8056D7E0, pluginID, read, write, getSize);
 }
 
 RwInt32 fn_80458C28(RwUInt32 pluginID,
                     RwBool (*callBack)(void *object, RwInt32 offset, RwInt32 size)) {
-    return fn_80481634(&lbl_8056D7E0, pluginID, callBack);
+    return _rwPluginRegistryAddPlgnStrmlwysCB(&lbl_8056D7E0, pluginID, callBack);
 }
 
 RwInt32 fn_80458C5C(RwUInt32 pluginID, RwBool (*callBack)(void *object, RwInt32 offset,
                                                           RwInt32 size, RwUInt32 extraData)) {
-    return fn_80481670(&lbl_8056D7E0, pluginID, callBack);
+    return _rwPluginRegistryAddPlgnStrmRightsCB(&lbl_8056D7E0, pluginID, callBack);
 }
 
 RwInt32 fn_80458C90(RwUInt32 pluginID) {
-    return fn_80481D98(&lbl_8056D7E0, pluginID);
+    return _rwPluginRegistryGetPluginOffset(&lbl_8056D7E0, pluginID);
 }
 
 RpAtomic *fn_80458CBC(RpAtomic *atomic, RwFrame *frame) {
-    fn_8048D7C0(atomic, frame);
+    _rwObjectHasFrameSetFrame(atomic, frame);
     atomic->object.privateFlags |= rpATOMICSPHEREDIRTY;
     return atomic;
 }

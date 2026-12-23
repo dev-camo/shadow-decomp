@@ -104,7 +104,7 @@ HeavyDog0410CtrlUnit_Mine::HeavyDog0410CtrlUnit_Mine(HeavyDog0410VarParam *param
                 translation->x = m_position.x;
                 translation->y = m_position.y;
                 translation->z = m_position.z;
-                fn_8048722C(m_frames[i]);
+                RwFrameUpdateObjects(m_frames[i]);
             }
         }
     }
@@ -242,7 +242,7 @@ bool HeavyDog0410CtrlUnit_Mine::Update(float arg) {
             translation->x = m_position.x;
             translation->y = m_position.y;
             translation->z = m_position.z;
-            fn_8048722C(m_frames[i]);
+            RwFrameUpdateObjects(m_frames[i]);
         }
     }
 

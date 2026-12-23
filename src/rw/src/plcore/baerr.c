@@ -11,27 +11,27 @@ typedef struct rwErrorGlobals {
 CHECK_SIZEOF(rwErrorGlobals, 0x8);
 
 #define RWERRORGLOBAL(var)                                                                         \
-    (RWPLUGINOFFSET(rwErrorGlobals, lbl_805F15B4, lbl_805F1558.globalsOffset)->var)
+    (RWPLUGINOFFSET(rwErrorGlobals, RwEngineInstance, errorModule.globalsOffset)->var)
 
-static RwModuleInfo lbl_805F1558; /* the error module */
+static RwModuleInfo errorModule;
 
 /* Opens the error module with its globals at offset, with no error pending */
-void *fn_8047DB38(void *instance, RwInt32 offset, RwInt32 size) {
-    lbl_805F1558.globalsOffset = offset;
-    lbl_805F1558.numInstances++;
+void *_rwErrorOpen(void *instance, RwInt32 offset, RwInt32 size) {
+    errorModule.globalsOffset = offset;
+    errorModule.numInstances++;
     RWERRORGLOBAL(errEr.pluginID) = 0;
     RWERRORGLOBAL(errEr.errorCode) = E_RW_NOERROR;
     return instance;
 }
 
-void *fn_8047DB70(void *instance, RwInt32 offset, RwInt32 size) {
-    lbl_805F1558.numInstances--;
+void *_rwErrorClose(void *instance, RwInt32 offset, RwInt32 size) {
+    errorModule.numInstances--;
     return instance;
 }
 
 /* Sets the pending error, unless one is pending already; core errors (with the top bit of their
  * code set) are kept without a plugin */
-RwError *fn_8047DB84(const RwError *error) {
+RwError *RwErrorSet(const RwError *error) {
     if (RWERRORGLOBAL(errEr.pluginID) == 0 && RWERRORGLOBAL(errEr.errorCode) == E_RW_NOERROR) {
         if (error->errorCode & 0x80000000) {
             RWERRORGLOBAL(errEr.pluginID) = 0;
@@ -44,7 +44,7 @@ RwError *fn_8047DB84(const RwError *error) {
 }
 
 /* Takes the pending error, leaving none pending */
-RwError *fn_8047DBE4(RwError *error) {
+RwError *RwErrorGet(RwError *error) {
     *error = RWERRORGLOBAL(errEr);
     RWERRORGLOBAL(errEr.pluginID) = 0;
     RWERRORGLOBAL(errEr.errorCode) = E_RW_NOERROR;
@@ -52,7 +52,7 @@ RwError *fn_8047DBE4(RwError *error) {
 }
 
 /* Forms an error code; the arguments after it describe the error and are not kept */
-RwInt32 fn_8047DC28(RwInt32 code, ...) {
+RwInt32 _rwerror(RwInt32 code, ...) {
     va_list args;
 
     va_start(args, code);

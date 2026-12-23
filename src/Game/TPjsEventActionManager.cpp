@@ -151,7 +151,7 @@ bool UnkManager_80170D8C::fn_80173CD4(int sceneNumber, float current, float prev
             }
             int farPlane = entries[i].field_0x44;
             if (farPlane > 1) {
-                fn_8048560C(UnkSingleton_8000DCC0::Instance()->field_0x0, farPlane);
+                RwCameraSetFarClipPlane(UnkSingleton_8000DCC0::Instance()->field_0x0, farPlane);
             }
             return true;
         }
@@ -173,7 +173,7 @@ bool UnkManager_80170D8C::fn_8017411C() {
     request.callback = fn_80173FA8;
     UnkFogData_8016A4C8::Instance()->field_0x8 = true;
     field_0xC = UnkSingleton_8000DCC0::Instance()->field_0x0->farPlane;
-    fn_8048560C(UnkSingleton_8000DCC0::Instance()->field_0x0, 30000.0f);
+    RwCameraSetFarClipPlane(UnkSingleton_8000DCC0::Instance()->field_0x0, 30000.0f);
     if (UnkFileManager_800371D8::Instance()->LoadAsync(&request, 1)) {
         field_0x4 = 1;
         return true;
@@ -187,7 +187,7 @@ bool UnkManager_80170D8C::fn_8017411C() {
 bool UnkManager_80170D8C::fn_8017409C() {
     field_0x4 = 0;
     UnkFogData_8016A4C8::Instance()->field_0x8 = false;
-    fn_8048560C(UnkSingleton_8000DCC0::Instance()->field_0x0, field_0xC);
+    RwCameraSetFarClipPlane(UnkSingleton_8000DCC0::Instance()->field_0x0, field_0xC);
     if (field_0x8 != 0) {
         fn_80049B34(field_0x8);
         field_0x8 = 0;

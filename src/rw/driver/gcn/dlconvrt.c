@@ -455,12 +455,12 @@ RwBool fn_804929F0(void *out, void *inOut, RwInt32 numIn) {
     RwBool unlockPalette = FALSE;
 
     if (!(raster->privateFlags & rwRASTERPIXELLOCKEDREAD)) {
-        fn_80489F70(raster, 0, rwRASTERLOCKREAD);
+        RwRasterLock(raster, 0, rwRASTERLOCKREAD);
         unlockPixels = TRUE;
     }
     if ((RwRasterGetFormat(raster) & rwRASTERFORMATPALMASK) &&
         !(raster->privateFlags & rwRASTERPALETTELOCKEDREAD)) {
-        fn_80489C94(raster, rwRASTERLOCKREAD);
+        RwRasterLockPalette(raster, rwRASTERLOCKREAD);
         unlockPalette = TRUE;
     }
 
@@ -480,10 +480,10 @@ RwBool fn_804929F0(void *out, void *inOut, RwInt32 numIn) {
     }
 
     if (unlockPalette == TRUE) {
-        fn_80489B88(raster);
+        RwRasterUnlockPalette(raster);
     }
     if (unlockPixels == TRUE) {
-        fn_80489B40(raster);
+        RwRasterUnlock(raster);
     }
     return TRUE;
 }
@@ -491,12 +491,12 @@ RwBool fn_804929F0(void *out, void *inOut, RwInt32 numIn) {
 /* A palettized copy of an image, with pixels of the given depth (inferred) */
 static RwImage *fn_80492B24(RwImage *image, RwInt32 depth) {
     RwPalQuant palQuant;
-    RwImage *palettized = fn_80487D08(image->width, image->height, depth);
+    RwImage *palettized = RwImageCreate(image->width, image->height, depth);
 
     if (palettized == NULL) {
         return NULL;
     }
-    fn_80487E18(palettized);
+    RwImageAllocatePixels(palettized);
     if (!fn_8048FED8(&palQuant)) {
         return NULL;
     }
@@ -546,7 +546,7 @@ static void fn_80492BE8(RwRaster *raster, RwImage *image) {
 
         if (palettized != NULL) {
             fn_80492BE8(raster, palettized);
-            fn_80487DB0(palettized);
+            RwImageDestroy(palettized);
         }
         break;
     }
@@ -593,7 +593,7 @@ static void fn_80492E40(RwRaster *raster, RwImage *image) {
 
         if (palettized != NULL) {
             fn_80492E40(raster, palettized);
-            fn_80487DB0(palettized);
+            RwImageDestroy(palettized);
         }
         break;
     }
@@ -713,7 +713,7 @@ RwBool fn_804935C4(void *out, void *inOut, RwInt32 numIn) {
     if (raster->privateFlags & rwRASTERPIXELLOCKEDWRITE) {
         pixelsLocked = TRUE;
     }
-    if (!pixelsLocked && fn_80489F70(raster, 0, rwRASTERLOCKWRITE | rwRASTERLOCKNOFETCH) == NULL) {
+    if (!pixelsLocked && RwRasterLock(raster, 0, rwRASTERLOCKWRITE | rwRASTERLOCKNOFETCH) == NULL) {
         return FALSE;
     }
 
@@ -723,7 +723,7 @@ RwBool fn_804935C4(void *out, void *inOut, RwInt32 numIn) {
             paletteLocked = TRUE;
         }
         if (!paletteLocked &&
-            fn_80489C94(raster, rwRASTERLOCKWRITE | rwRASTERLOCKNOFETCH) == NULL) {
+            RwRasterLockPalette(raster, rwRASTERLOCKWRITE | rwRASTERLOCKNOFETCH) == NULL) {
             return FALSE;
         }
     }
@@ -750,10 +750,10 @@ RwBool fn_804935C4(void *out, void *inOut, RwInt32 numIn) {
     }
 
     if (format != 0 && !paletteLocked) {
-        fn_80489B88(raster);
+        RwRasterUnlockPalette(raster);
     }
     if (!pixelsLocked) {
-        fn_80489B40(raster);
+        RwRasterUnlock(raster);
     }
     return TRUE;
 }

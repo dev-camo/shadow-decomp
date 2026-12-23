@@ -25,7 +25,7 @@ bool TGiNumberDisplay::fn_800BCEA8(RwTexDictionary *dict, const char *name) {
         m_raster = NULL;
         s_foundRaster = &m_raster;
         s_foundTexture = &m_texture;
-        fn_8048CBE0(dict, FindTextureCallback, (void *)name);
+        RwTexDictionaryForAllTextures(dict, FindTextureCallback, (void *)name);
         return m_raster != NULL;
     }
 

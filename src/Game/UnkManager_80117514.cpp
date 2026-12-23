@@ -518,7 +518,7 @@ extern "C" void fn_802E4C58(const UnkObject_802E5B74 *state) {
     s32 top = 0x46;
     s32 height = 0x14A;
 
-    RwRaster *fb = lbl_805F15B4->curCamera->frameBuffer;
+    RwRaster *fb = RwEngineInstance->curCamera->frameBuffer;
     RwRect backdropRect = {
         0,
         0,

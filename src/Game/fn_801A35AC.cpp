@@ -61,8 +61,8 @@ void Unk801A35ACItem::fn_801A41D8(const Matrix34 &matrix) {
         transform.pad2 = 0;
         transform.pad1 = 0;
         transform.flags = 0;
-        fn_8047EBA0(&transform);
-        fn_804876E8(m_frame, &transform, rwCOMBINEREPLACE);
+        RwMatrixUpdate(&transform);
+        RwFrameTransform(m_frame, &transform, rwCOMBINEREPLACE);
     }
 }
 
@@ -88,14 +88,14 @@ static inline void ClearItemMotion(Unk801A35ACItem *item) {
  * `Unk801A35ACItem`'s original inline member layout is recovered. */
 static inline void AttachItemToParent(Unk801A35ACItem *item, RwFrame *parent) {
     if (parent != 0 && item->m_frame != 0) {
-        fn_804872E0(parent, item->m_frame);
+        RwFrameAddChildNoUpdate(parent, item->m_frame);
     }
 }
 
 void Unk801A35ACItem::fn_801A4144() {
     ClearItemMotion(this);
     if (m_frame != 0 && m_frame->object.parent != 0) {
-        fn_80487448(m_frame);
+        RwFrameRemoveChild(m_frame);
     }
     if (m_clump != 0) {
         RpWorld *world = fn_8046256C(m_clump);
@@ -125,7 +125,7 @@ void Unk801A35ACItem::fn_801A3FB0(float value) {
                     if (field_0x8 != 0) {
                         field_0x8->fn_800159AC();
                     } else {
-                        fn_8048722C(m_frame);
+                        RwFrameUpdateObjects(m_frame);
                     }
                 }
             }
@@ -141,7 +141,7 @@ void Unk801A35ACItem::fn_801A3FB0(float value) {
                 if (field_0x8 != 0) {
                     field_0x8->fn_800159AC();
                 } else {
-                    fn_8048722C(m_frame);
+                    RwFrameUpdateObjects(m_frame);
                 }
             }
         }
@@ -222,7 +222,7 @@ void Unk801A35AC::fn_801A3B58() {
     for (int index = m_count - 1; index >= 0; --index) {
         Unk801A35ACItem *item = fn_801A366C(index);
         if (item->m_frame != 0 && item->m_frame->object.parent != 0) {
-            fn_80487448(item->m_frame);
+            RwFrameRemoveChild(item->m_frame);
         }
     }
     m_count = 0;
@@ -275,7 +275,7 @@ void Unk801A35AC::fn_801A38E8() {
             if (item->field_0x8 != 0) {
                 item->field_0x8->fn_800159AC();
             } else {
-                fn_8048722C(item->m_frame);
+                RwFrameUpdateObjects(item->m_frame);
             }
         }
     }
@@ -288,7 +288,7 @@ void Unk801A35AC::fn_801A386C(const Matrix34 *transform) {
             if (item->field_0x8 != 0) {
                 item->field_0x8->fn_80015954(transform);
             } else {
-                fn_8048722C(item->m_frame);
+                RwFrameUpdateObjects(item->m_frame);
             }
         }
     }
@@ -304,7 +304,7 @@ void Unk801A35AC::fn_801A37C8() {
     if (m_count > 0) {
         Unk801A35ACItem *item = fn_801A366C(0);
         if (item->m_frame != 0 && item->m_frame->object.parent != 0) {
-            fn_80487448(item->m_frame);
+            RwFrameRemoveChild(item->m_frame);
         }
     }
 }

@@ -50,7 +50,8 @@ class UnkSingleton_8000DCC0 : public Sonicteam::System::Singleton<UnkSingleton_8
     void fn_80271A68();
 
     /* A RenderWare camera: TFogSet passes it to the camera's near and far plane setters
-     * (fn_80485550 and fn_8048560C) and stores its fog distance at 0x88. */
+     * (RwCameraSetNearClipPlane and RwCameraSetFarClipPlane) and stores its fog distance at
+     * 0x88. */
     /* 0x00 */ RwCamera *field_0x0;
     /* Main/parent frame and Z rasters used by CameraScreen (offsets 0x04..0x0C). */
     /* 0x04 */ RwRaster *field_0x4;

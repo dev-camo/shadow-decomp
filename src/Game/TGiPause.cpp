@@ -42,7 +42,7 @@ TGiPause::TGiPause(Task *parent) : Task(parent) {
 
 TGiPause::~TGiPause() {
     if (m_texDict != 0) {
-        fn_8048CB38(m_texDict);
+        RwTexDictionaryDestroy(m_texDict);
         m_texDict = 0;
     }
 }
@@ -141,14 +141,14 @@ bool TGiPause::LoadTextures(const char *path) {
 
             memory.start = static_cast<RwUInt8 *>(data);
             memory.length = size;
-            stream = fn_80481368(rwSTREAMMEMORY, rwSTREAMREAD, &memory);
+            stream = RwStreamOpen(rwSTREAMMEMORY, rwSTREAMREAD, &memory);
 
             if (stream != 0) {
-                if (fn_8047CF50(stream, rwID_TEXDICTIONARY, 0, 0)) {
-                    m_texDict = fn_80483FBC(stream);
+                if (RwStreamFindChunk(stream, rwID_TEXDICTIONARY, 0, 0)) {
+                    m_texDict = RwTexDictionaryStreamRead(stream);
                     loaded = true;
                 }
-                fn_8048124C(stream, &memory);
+                RwStreamClose(stream, &memory);
             }
 
             fn_80049B34(data);

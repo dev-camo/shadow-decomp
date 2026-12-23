@@ -11,13 +11,13 @@
         RwError error_;                                                                            \
                                                                                                    \
         error_.pluginID = rwID_DICTTOOLKIT;                                                        \
-        error_.errorCode = fn_8047DC28 args;                                                       \
-        fn_8047DB84(&error_);                                                                      \
+        error_.errorCode = _rwerror args;                                                          \
+        RwErrorSet(&error_);                                                                       \
     } while (0)
 
 RtDictSchema *fn_80479040(RtDictSchema *schema) {
     schema->dictionaries =
-        fn_8047DC90(sizeof(RtDict *), rwMEMHINTDUR_GLOBAL | schema->dictChunkType);
+        _rwSListCreate(sizeof(RtDict *), rwMEMHINTDUR_GLOBAL | schema->dictChunkType);
     if (schema->dictionaries == NULL) {
         return NULL;
     }
@@ -26,7 +26,7 @@ RtDictSchema *fn_80479040(RtDictSchema *schema) {
 }
 
 RwBool fn_8047909C(RtDictSchema *schema) {
-    fn_8047DFC8(schema->dictionaries);
+    _rwSListDestroy(schema->dictionaries);
     return TRUE;
 }
 
@@ -43,9 +43,9 @@ void *fn_804790D4(RtDict *dict, const RwChar *name) {
     void **slot;
     void *entry;
     RtDictEntryGetNameCallBack getName = dict->schema->getNameCB;
-    void **end = fn_8047E0E8(dict->entries);
+    void **end = _rwSListGetEnd(dict->entries);
 
-    for (slot = fn_8047E0E0(dict->entries); slot != end; slot++) {
+    for (slot = _rwSListGetBegin(dict->entries); slot != end; slot++) {
         entry = *slot;
         if (rwstrcmp(getName(entry), name) == 0) {
             return entry;
@@ -56,7 +56,8 @@ void *fn_804790D4(RtDict *dict, const RwChar *name) {
 
 /* Adds a dictionary to its schema's list */
 static inline RtDictSchema *DictSchemaAddDict(RtDictSchema *schema, RtDict *dict) {
-    RtDict **slot = fn_8047DDBC(schema->dictionaries, rwMEMHINTDUR_EVENT | schema->dictChunkType);
+    RtDict **slot =
+        _rwSListGetNewEntry(schema->dictionaries, rwMEMHINTDUR_EVENT | schema->dictChunkType);
 
     if (slot == NULL) {
         return NULL;
@@ -67,14 +68,14 @@ static inline RtDictSchema *DictSchemaAddDict(RtDictSchema *schema, RtDict *dict
 
 /* Removes a dictionary from its schema's list, moving the last one into its place */
 static inline RtDictSchema *DictSchemaRemoveDict(RtDictSchema *schema, RtDict *dict) {
-    RtDict **slot = fn_8047E0E0(schema->dictionaries);
-    RtDict **end = fn_8047E0E8(schema->dictionaries);
+    RtDict **slot = _rwSListGetBegin(schema->dictionaries);
+    RtDict **end = _rwSListGetEnd(schema->dictionaries);
 
     for (; slot != end; slot++) {
         if (dict == *slot) {
-            *slot = *(RtDict **)fn_8047E0CC(schema->dictionaries,
-                                            fn_8047E03C(schema->dictionaries) - 1);
-            fn_8047DF9C(schema->dictionaries, 1);
+            *slot = *(RtDict **)_rwSListGetEntry(schema->dictionaries,
+                                                 _rwSListGetNumEntries(schema->dictionaries) - 1);
+            _rwSListDestroyEndEntries(schema->dictionaries, 1);
             break;
         }
     }
@@ -83,13 +84,13 @@ static inline RtDictSchema *DictSchemaRemoveDict(RtDictSchema *schema, RtDict *d
 
 /* Sets up a new dictionary of a schema and adds it to the schema's list */
 static inline RtDict *DictInit(RtDict *dict, RtDictSchema *schema) {
-    dict->entries = fn_8047DC90(sizeof(void *), rwMEMHINTDUR_EVENT | schema->dictChunkType);
+    dict->entries = _rwSListCreate(sizeof(void *), rwMEMHINTDUR_EVENT | schema->dictChunkType);
     if (dict->entries == NULL) {
         return NULL;
     }
     dict->schema = schema;
     if (DictSchemaAddDict(schema, dict) == NULL) {
-        fn_8047DFC8(dict->entries);
+        _rwSListDestroy(dict->entries);
         return NULL;
     }
     return dict;
@@ -111,7 +112,8 @@ static inline RtDict *DictSchemaCreateDict(RtDictSchema *schema) {
 
 /* Adds an entry to a dictionary, which takes a reference to it */
 static inline RtDict *DictAddEntry(RtDict *dict, void *entry) {
-    *(void **)fn_8047DDBC(dict->entries, rwMEMHINTDUR_EVENT | dict->schema->dictChunkType) = entry;
+    *(void **)_rwSListGetNewEntry(dict->entries, rwMEMHINTDUR_EVENT | dict->schema->dictChunkType) =
+        entry;
     dict->schema->addRefCB(entry);
     return dict;
 }
@@ -125,12 +127,12 @@ RwBool fn_80479174(RtDict *dict) {
         dict->schema->current = NULL;
     }
     DictSchemaRemoveDict(dict->schema, dict);
-    end = fn_8047E0E8(dict->entries);
-    entry = fn_8047E0E0(dict->entries);
+    end = _rwSListGetEnd(dict->entries);
+    entry = _rwSListGetBegin(dict->entries);
     while (entry != end) {
         dict->schema->destroyCB(*entry++);
     }
-    fn_8047DFC8(dict->entries);
+    _rwSListDestroy(dict->entries);
     RwFree(dict);
     return TRUE;
 }
@@ -142,16 +144,16 @@ RtDict *fn_80479284(RtDictSchema *schema, RwStream *stream) {
     RwUInt32 numEntries;
     RtDict *dict;
 
-    if (!fn_8047CF50(stream, rwID_STRUCT, &length, &version)) {
+    if (!RwStreamFindChunk(stream, rwID_STRUCT, &length, &version)) {
         return NULL;
     }
     if (version < schema->compatibilityVersion) {
         return schema->streamReadCompatibilityCB(stream);
     }
-    if (fn_80480D4C(stream, &numEntries, length) == 0) {
+    if (RwStreamRead(stream, &numEntries, length) == 0) {
         return NULL;
     }
-    fn_8047D254(&numEntries, sizeof(RwUInt32));
+    RwMemNative32(&numEntries, sizeof(RwUInt32));
 
     dict = DictSchemaCreateDict(schema);
     if (dict == NULL) {
@@ -160,7 +162,7 @@ RtDict *fn_80479284(RtDictSchema *schema, RwStream *stream) {
     while (numEntries-- != 0) {
         void *entry;
 
-        if (!fn_8047CF50(stream, schema->entryChunkType, &length, &version) ||
+        if (!RwStreamFindChunk(stream, schema->entryChunkType, &length, &version) ||
             (entry = schema->streamReadCB(stream)) == NULL) {
             fn_80479174(dict);
             return NULL;

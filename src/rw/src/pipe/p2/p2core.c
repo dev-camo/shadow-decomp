@@ -3,57 +3,58 @@
 #include "rw/rwcore.h"
 #include <string.h>
 
-static RwFreeList lbl_805E3278; /* the storage of the pipeline free list */
+static RwFreeList _rxPipesFreeList; /* the storage of the pipeline free list */
 
-RwUInt32 lbl_805EDF48 = 0x1000;   /* the size the execution heap is created with */
-RwUInt32 lbl_805EDF4C = 64;       /* the most nodes a pipeline can have */
-static RwInt32 lbl_805EDF50 = 64; /* pipelines per free list block */
-static RwInt32 lbl_805EDF54 = 1;  /* free list blocks allocated up front */
+RwUInt32 _rxHeapInitialSize = 0x1000;              /* the size the execution heap is created with */
+RwUInt32 _rxPipelineMaxNodes = 64;                 /* the most nodes a pipeline can have */
+static RwInt32 _rxPipesFreeListBlockSize = 64;     /* pipelines per free list block */
+static RwInt32 _rxPipesFreeListPreallocBlocks = 1; /* free list blocks allocated up front */
 
-RxHeap *lbl_805F169C;
-RwBool lbl_805F1698; /* whether the library is open */
+RxHeap *_rxHeapGlobal;
+RwBool RxPipelineInstanced; /* whether the library is open */
 
 /* Closes the pipeline library */
-RwBool fn_8049B1F8(void) {
-    if (lbl_805F1698) {
-        fn_8047FCDC(RXPIPELINEGLOBAL(pipesFreeList));
+RwBool _rxPipelineClose(void) {
+    if (RxPipelineInstanced) {
+        RwFreeListDestroy(RXPIPELINEGLOBAL(pipesFreeList));
         RXPIPELINEGLOBAL(pipesFreeList) = NULL;
-        fn_8049F0CC(lbl_805F169C);
-        lbl_805F169C = NULL;
-        lbl_805F1698 = FALSE;
+        RxHeapDestroy(_rxHeapGlobal);
+        _rxHeapGlobal = NULL;
+        RxPipelineInstanced = FALSE;
     }
     return TRUE;
 }
 
 /* Opens the pipeline library: creates the execution heap and the pipeline free list and sets the
  * default render states */
-RwBool fn_8049B258(void) {
-    if (!lbl_805F1698) {
-        lbl_805F169C = fn_8049F168(lbl_805EDF48);
-        if (lbl_805F169C == NULL) {
+RwBool _rxPipelineOpen(void) {
+    if (!RxPipelineInstanced) {
+        _rxHeapGlobal = RxHeapCreate(_rxHeapInitialSize);
+        if (_rxHeapGlobal == NULL) {
             return FALSE;
         }
 
-        RXPIPELINEGLOBAL(pipesFreeList) =
-            fn_8047FC04(sizeof(RxPipeline), lbl_805EDF50, sizeof(RwUInt32), lbl_805EDF54,
-                        &lbl_805E3278, rwMEMHINTDUR_GLOBAL | rwID_PIPEMODULE);
+        RXPIPELINEGLOBAL(pipesFreeList) = RwFreeListCreateAndPreallocateSpace(
+            sizeof(RxPipeline), _rxPipesFreeListBlockSize, sizeof(RwUInt32),
+            _rxPipesFreeListPreallocBlocks, &_rxPipesFreeList,
+            rwMEMHINTDUR_GLOBAL | rwID_PIPEMODULE);
         if (RXPIPELINEGLOBAL(pipesFreeList) == NULL) {
-            fn_8049F0CC(lbl_805F169C);
-            lbl_805F169C = NULL;
+            RxHeapDestroy(_rxHeapGlobal);
+            _rxHeapGlobal = NULL;
             return FALSE;
         }
 
-        RXPIPELINEGLOBAL(maxNodesPerPipe) = lbl_805EDF4C;
-        fn_8049F2A4(&RXPIPELINEGLOBAL(defaultRenderState));
+        RXPIPELINEGLOBAL(maxNodesPerPipe) = _rxPipelineMaxNodes;
+        RxRenderStateVectorSetDefaultRenderStateVector(&RXPIPELINEGLOBAL(defaultRenderState));
         RXPIPELINEGLOBAL(allPipelines).link.prev = NULL;
         RXPIPELINEGLOBAL(allPipelines).link.next = NULL;
-        lbl_805F1698 = TRUE;
+        RxPipelineInstanced = TRUE;
         return TRUE;
     }
     return FALSE;
 }
 
-RxPipelineNode *fn_8049B350(RxPipelineNode *node, RxPipeline *pipeline) {
+RxPipelineNode *PipelineNodeDestroy(RxPipelineNode *node, RxPipeline *pipeline) {
     if (!pipeline->locked) {
         /* terminate the pipeline node, and the node definition after its last pipeline */
         if (node->nodeDef->nodeMethods.pipelineNodeTerm != NULL) {
@@ -143,44 +144,44 @@ RxPipelineNode *fn_8049B350(RxPipelineNode *node, RxPipeline *pipeline) {
     return node;
 }
 
-RxHeap *fn_8049B66C(void) {
-    return lbl_805F169C;
+RxHeap *RxHeapGetGlobalHeap(void) {
+    return _rxHeapGlobal;
 }
 
-RxPipeline *fn_8049B674(RxPipeline *pipeline, void *data, RwBool heapReset) {
+RxPipeline *RxPipelineExecute(RxPipeline *pipeline, void *data, RwBool heapReset) {
     RwUInt32 exitCode;
 
     if (heapReset) {
-        RxHeapReset(lbl_805F169C);
+        RxHeapReset(_rxHeapGlobal);
     }
 
-    lbl_805E3260.exitCode = TRUE;
-    lbl_805E3260.pipeline = pipeline;
-    lbl_805E3260.params.dataParam = data;
-    lbl_805E3260.params.heap = lbl_805F169C;
+    _rxExecCtxGlobal.exitCode = TRUE;
+    _rxExecCtxGlobal.pipeline = pipeline;
+    _rxExecCtxGlobal.params.dataParam = data;
+    _rxExecCtxGlobal.params.heap = _rxHeapGlobal;
     pipeline->embeddedPacketState = rxPKST_PACKETLESS;
-    exitCode =
-        pipeline->nodes[0].nodeDef->nodeMethods.nodeBody(&pipeline->nodes[0], &lbl_805E3260.params);
+    exitCode = pipeline->nodes[0].nodeDef->nodeMethods.nodeBody(&pipeline->nodes[0],
+                                                                &_rxExecCtxGlobal.params);
     if (exitCode == FALSE) {
-        lbl_805E3260.exitCode = exitCode;
+        _rxExecCtxGlobal.exitCode = exitCode;
     }
 
     /* destroy a packet the nodes left behind */
     if (pipeline->embeddedPacketState > rxPKST_UNUSED) {
         pipeline->embeddedPacketState = rxPKST_INUSE;
-        fn_8049B14C(pipeline->embeddedPacket);
+        _rxPacketDestroy(pipeline->embeddedPacket);
     }
 
-    lbl_805E3260.params.dataParam = NULL;
-    lbl_805E3260.pipeline = NULL;
-    lbl_805E3260.params.heap = NULL;
-    if (lbl_805E3260.exitCode) {
+    _rxExecCtxGlobal.params.dataParam = NULL;
+    _rxExecCtxGlobal.pipeline = NULL;
+    _rxExecCtxGlobal.params.heap = NULL;
+    if (_rxExecCtxGlobal.exitCode) {
         return pipeline;
     }
     return NULL;
 }
 
-RxPipeline *fn_8049B76C(void) {
+RxPipeline *RxPipelineCreate(void) {
     RxPipeline *pipeline =
         RwFreeListAlloc(RXPIPELINEGLOBAL(pipesFreeList), rwMEMHINTDUR_EVENT | rwID_PIPEMODULE);
 
@@ -193,7 +194,7 @@ RxPipeline *fn_8049B76C(void) {
     return NULL;
 }
 
-void fn_8049B800(RxPipeline *pipeline) {
+void _rxPipelineDestroy(RxPipeline *pipeline) {
     if (pipeline != NULL) {
         RwUInt32 numNodes;
         RwUInt32 i;
@@ -202,7 +203,7 @@ void fn_8049B800(RxPipeline *pipeline) {
         node = pipeline->nodes;
         numNodes = pipeline->numNodes;
         for (i = 0; i < numNodes; i++) {
-            fn_8049B350(node, pipeline);
+            PipelineNodeDestroy(node, pipeline);
             node++;
         }
         pipeline->nodes = NULL;

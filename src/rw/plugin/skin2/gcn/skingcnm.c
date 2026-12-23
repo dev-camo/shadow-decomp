@@ -25,11 +25,11 @@ RwBool fn_80451E0C(void) {
     SkinGlobals *globals = &lbl_8056D708;
 
     if (globals->pipelines[SKINPIPELINEGENERIC] != NULL) {
-        fn_8049B800(globals->pipelines[SKINPIPELINEGENERIC]);
+        _rxPipelineDestroy(globals->pipelines[SKINPIPELINEGENERIC]);
         globals->pipelines[SKINPIPELINEGENERIC] = NULL;
     }
     if (globals->pipelines[SKINPIPELINEMATFX] != NULL) {
-        fn_8049B800(globals->pipelines[SKINPIPELINEMATFX]);
+        _rxPipelineDestroy(globals->pipelines[SKINPIPELINEMATFX]);
         globals->pipelines[SKINPIPELINEMATFX] = NULL;
     }
     return TRUE;

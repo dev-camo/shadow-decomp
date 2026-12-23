@@ -54,7 +54,7 @@ UnkPalSel_803070B4::UnkPalSel_803070B4(const UnkPalSelParams_803070B4 *params) {
     m_texture = NULL;
     m_camera = NULL;
     m_raster = NULL;
-    fn_80485DE4(&m_videoMode, fn_80485E70());
+    RwEngineGetVideoModeInfo(&m_videoMode, RwEngineGetCurrentVideoMode());
     m_txd.start = NULL;
     m_txd.length = 0;
     m_white.red = 255;
@@ -91,8 +91,8 @@ BOOL UnkPalSel_803070B4::Run() {
         while (Update()) {
             fn_8032BB78(false);
             RwRGBA clearColor = {0, 0, 0, 0};
-            fn_804857BC(m_camera, &clearColor, rwCAMERACLEARIMAGE);
-            if (fn_804854DC(m_camera)) {
+            RwCameraClear(m_camera, &clearColor, rwCAMERACLEARIMAGE);
+            if (RwCameraBeginUpdate(m_camera)) {
                 RwInt32 vertexAlpha;
                 RwInt32 zTest;
                 RwInt32 zWrite;
@@ -131,9 +131,9 @@ BOOL UnkPalSel_803070B4::Run() {
                                  reinterpret_cast<void *>(std::uintptr_t(zWrite)));
                 RwRenderStateSet(rwRENDERSTATECULLMODE,
                                  reinterpret_cast<void *>(std::uintptr_t(cullMode)));
-                fn_804854B4(m_camera);
+                RwCameraEndUpdate(m_camera);
             }
-            fn_80485808(m_camera, NULL, 1);
+            RwCameraShowRaster(m_camera, NULL, 1);
         }
     }
     Release();
@@ -144,14 +144,14 @@ BOOL UnkPalSel_803070B4::Run() {
 }
 
 /* Reads the screen's texture dictionary and its textures, and creates the camera and its raster.
- * Returns FALSE when the textures could not be read. The camera returned by fn_80485A58 is not
+ * Returns FALSE when the textures could not be read. The camera returned by RwCameraCreate is not
  * checked for NULL. */
 BOOL UnkPalSel_803070B4::Load() {
     ReadTextureFile();
 
     if (ReadTextures()) {
-        m_camera = fn_80485A58();
-        fn_8048D7C0(m_camera, fn_80486D00());
+        m_camera = RwCameraCreate();
+        _rwObjectHasFrameSetFrame(m_camera, RwFrameCreate());
         m_camera->frameBuffer = NULL;
         CreateRaster();
         return TRUE;
@@ -210,25 +210,25 @@ BOOL UnkPalSel_803070B4::ReadTextures() {
     RwStream *stream;
     BOOL loaded = FALSE;
     if (m_txd.start != NULL) {
-        stream = fn_80481368(rwSTREAMMEMORY, rwSTREAMREAD, &m_txd);
-        if (fn_8047CF50(stream, rwID_TEXDICTIONARY, NULL, NULL)) {
-            RwTexDictionary *dictionary = fn_80483FBC(stream);
+        stream = RwStreamOpen(rwSTREAMMEMORY, rwSTREAMREAD, &m_txd);
+        if (RwStreamFindChunk(stream, rwID_TEXDICTIONARY, NULL, NULL)) {
+            RwTexDictionary *dictionary = RwTexDictionaryStreamRead(stream);
             if (dictionary != NULL) {
                 if (m_state == 1) {
-                    m_texture = fn_8048CFFC(dictionary, "Test");
+                    m_texture = RwTexDictionaryFindNamedTexture(dictionary, "Test");
                     if (m_texture != NULL) {
                         m_texture->refCount++;
                     }
                 } else {
-                    m_texture = fn_8048CFFC(dictionary, "ScreenTest");
+                    m_texture = RwTexDictionaryFindNamedTexture(dictionary, "ScreenTest");
                     if (m_texture != NULL) {
                         m_texture->refCount++;
                     }
                 }
-                fn_8048CB38(dictionary);
+                RwTexDictionaryDestroy(dictionary);
                 loaded = TRUE;
             }
-            fn_8048124C(stream, &m_txd);
+            RwStreamClose(stream, &m_txd);
         }
     }
     return loaded;
@@ -241,22 +241,22 @@ void UnkPalSel_803070B4::CreateRaster() {
     RwInt32 height = m_videoMode.height;
 
     if (m_raster != NULL) {
-        fn_80489BDC(m_raster);
+        RwRasterDestroy(m_raster);
     }
-    m_raster = fn_80489E74(width, height, 0, 2);
+    m_raster = RwRasterCreate(width, height, 0, 2);
     m_camera->frameBuffer = m_raster;
 }
 
 void UnkPalSel_803070B4::Release() {
     if (m_raster != NULL) {
-        fn_80489BDC(m_raster);
+        RwRasterDestroy(m_raster);
         m_raster = NULL;
     }
     if (m_camera != NULL) {
         RwFrame *frame = static_cast<RwFrame *>(m_camera->object.parent);
-        fn_8048D7C0(m_camera, NULL);
-        fn_80486E2C(frame);
-        fn_804859F8(m_camera);
+        _rwObjectHasFrameSetFrame(m_camera, NULL);
+        RwFrameDestroy(frame);
+        RwCameraDestroy(m_camera);
         m_camera = NULL;
     }
     DestroyTexture();
@@ -272,7 +272,7 @@ void UnkPalSel_803070B4::Release() {
  * body calls this one. Revisit if a build with a copy turns up. */
 void UnkPalSel_803070B4::DestroyTexture() {
     if (m_texture != NULL) {
-        fn_8048CD8C(m_texture);
+        RwTextureDestroy(m_texture);
         m_texture = NULL;
     }
 }
@@ -309,8 +309,8 @@ void UnkPalSel_803070B4::SwitchVideoMode(int mode, BOOL standard) {
     };
 
     DestroyTexture();
-    fn_80485EF4();
-    fn_80486138();
+    RwEngineStop();
+    RwEngineClose();
     GameCubeDisplay *display = static_cast<GameCubeDisplay *>(m_params.openParams->displayID);
     if (mode == m_params.mode50Hz) {
         if (standard) {
@@ -322,9 +322,9 @@ void UnkPalSel_803070B4::SwitchVideoMode(int mode, BOOL standard) {
         display->renderMode = &GXEurgb60Hz480IntDf;
     }
     fn_80051850(9, NULL);
-    fn_80486204(m_params.openParams);
-    fn_80485FE0();
-    fn_80485DE4(&m_videoMode, fn_80485E70());
+    RwEngineOpen(m_params.openParams);
+    RwEngineStart();
+    RwEngineGetVideoModeInfo(&m_videoMode, RwEngineGetCurrentVideoMode());
     ReadTextures();
     CreateRaster();
     if (mode == m_params.mode50Hz && !standard) {

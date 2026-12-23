@@ -48,18 +48,21 @@ RwStream *fn_8044BB18(RwStream *stream, const RpSkin *skin) {
     RwInt32 streamSize;
     const SkinSplitData *skinSplitData = &skin->skinSplitData;
 
-    if (fn_8047D458(stream, (const RwInt32 *)&skinSplitData->boneLimit, sizeof(RwInt32)) == NULL) {
+    if (RwStreamWriteInt32(stream, (const RwInt32 *)&skinSplitData->boneLimit, sizeof(RwInt32)) ==
+        NULL) {
         return NULL;
     }
-    if (fn_8047D458(stream, (const RwInt32 *)&skinSplitData->numMeshes, sizeof(RwInt32)) == NULL) {
+    if (RwStreamWriteInt32(stream, (const RwInt32 *)&skinSplitData->numMeshes, sizeof(RwInt32)) ==
+        NULL) {
         return NULL;
     }
-    if (fn_8047D458(stream, (const RwInt32 *)&skinSplitData->numRLE, sizeof(RwInt32)) == NULL) {
+    if (RwStreamWriteInt32(stream, (const RwInt32 *)&skinSplitData->numRLE, sizeof(RwInt32)) ==
+        NULL) {
         return NULL;
     }
     if (skin->skinSplitData.numMeshes != 0) {
         streamSize = skin->numBones + skinSplitData->numMeshes * 2 + skinSplitData->numRLE * 2;
-        if (fn_80480ED0(stream, skinSplitData->matrixRemapIndices, streamSize) == NULL) {
+        if (RwStreamWrite(stream, skinSplitData->matrixRemapIndices, streamSize) == NULL) {
             return NULL;
         }
     }
@@ -74,13 +77,13 @@ RwStream *fn_8044BBFC(RwStream *stream, RpSkin *skin) {
     RwInt32 streamSize;
     SkinSplitData *skinSplitData = &skin->skinSplitData;
 
-    if (fn_8047D868(stream, &boneLimit, sizeof(RwInt32)) == NULL) {
+    if (RwStreamReadInt32(stream, &boneLimit, sizeof(RwInt32)) == NULL) {
         return NULL;
     }
-    if (fn_8047D868(stream, &numMeshes, sizeof(RwInt32)) == NULL) {
+    if (RwStreamReadInt32(stream, &numMeshes, sizeof(RwInt32)) == NULL) {
         return NULL;
     }
-    if (fn_8047D868(stream, &numRLE, sizeof(RwInt32)) == NULL) {
+    if (RwStreamReadInt32(stream, &numRLE, sizeof(RwInt32)) == NULL) {
         return NULL;
     }
 
@@ -89,7 +92,7 @@ RwStream *fn_8044BBFC(RwStream *stream, RpSkin *skin) {
             return NULL;
         }
         streamSize = skin->numBones + skinSplitData->numMeshes * 2 + skinSplitData->numRLE * 2;
-        if (fn_80480D4C(stream, skinSplitData->matrixRemapIndices, streamSize) == 0) {
+        if (RwStreamRead(stream, skinSplitData->matrixRemapIndices, streamSize) == 0) {
             /* (sic) frees the split data itself rather than its block */
             RwFree(skinSplitData);
             return NULL;

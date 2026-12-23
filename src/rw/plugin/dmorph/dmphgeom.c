@@ -41,7 +41,7 @@ static RwStream *fn_804430B0(RwStream *stream, RwInt32 length, void *object, RwI
     RpGeometry *geometry = object;
     RwUInt32 i;
 
-    if (fn_8047D868(stream, (RwInt32 *)&numDMorphTargets, sizeof(numDMorphTargets)) == NULL) {
+    if (RwStreamReadInt32(stream, (RwInt32 *)&numDMorphTargets, sizeof(numDMorphTargets)) == NULL) {
         return NULL;
     }
     fn_8044382C(geometry, numDMorphTargets);
@@ -52,7 +52,7 @@ static RwStream *fn_804430B0(RwStream *stream, RwInt32 length, void *object, RwI
         RwUInt32 header[4];
         RwUInt32 byteSize;
 
-        if (fn_8047D868(stream, (RwInt32 *)&nameLength, sizeof(nameLength)) == NULL) {
+        if (RwStreamReadInt32(stream, (RwInt32 *)&nameLength, sizeof(nameLength)) == NULL) {
             return NULL;
         }
         if (nameLength != 0) {
@@ -61,14 +61,14 @@ static RwStream *fn_804430B0(RwStream *stream, RwInt32 length, void *object, RwI
                 RWERRORPLUGIN(rpID_DMORPHPLUGIN, (E_RW_NOMEM, nameLength));
                 return NULL;
             }
-            if (fn_80480D4C(stream, target->name, nameLength) == 0) {
+            if (RwStreamRead(stream, target->name, nameLength) == 0) {
                 return NULL;
             }
         } else {
             target->name = NULL;
         }
 
-        if (fn_8047D868(stream, (RwInt32 *)header, sizeof(header)) == NULL) {
+        if (RwStreamReadInt32(stream, (RwInt32 *)header, sizeof(header)) == NULL) {
             return NULL;
         }
         target->flags = header[0];
@@ -82,7 +82,7 @@ static RwStream *fn_804430B0(RwStream *stream, RwInt32 length, void *object, RwI
             RWERRORPLUGIN(rpID_DMORPHPLUGIN, (E_RW_NOMEM, byteSize));
             return NULL;
         }
-        if (fn_80480D4C(stream, target->rle.code, byteSize) == 0) {
+        if (RwStreamRead(stream, target->rle.code, byteSize) == 0) {
             return NULL;
         }
 
@@ -101,7 +101,7 @@ static RwStream *fn_804430B0(RwStream *stream, RwInt32 length, void *object, RwI
             data = target->rle.data;
             if (target->flags & rpDMORPHTARGETPOSITIONS) {
                 byteSize = target->rle.numDataElements * sizeof(RwV3d);
-                if (fn_8047D784(stream, (RwReal *)data, byteSize) == NULL) {
+                if (RwStreamReadReal(stream, (RwReal *)data, byteSize) == NULL) {
                     return NULL;
                 }
                 target->positions = (RwV3d *)data;
@@ -109,7 +109,7 @@ static RwStream *fn_804430B0(RwStream *stream, RwInt32 length, void *object, RwI
             }
             if (target->flags & rpDMORPHTARGETNORMALS) {
                 byteSize = target->rle.numDataElements * sizeof(RwV3d);
-                if (fn_8047D784(stream, (RwReal *)data, byteSize) == NULL) {
+                if (RwStreamReadReal(stream, (RwReal *)data, byteSize) == NULL) {
                     return NULL;
                 }
                 target->normals = (RwV3d *)data;
@@ -117,22 +117,22 @@ static RwStream *fn_804430B0(RwStream *stream, RwInt32 length, void *object, RwI
             }
             if (target->flags & rpDMORPHTARGETPRELIT) {
                 byteSize = target->rle.numDataElements * sizeof(RwRGBA);
-                if (fn_80480D4C(stream, data, byteSize) == 0) {
+                if (RwStreamRead(stream, data, byteSize) == 0) {
                     return NULL;
                 }
                 target->preLitLum = (RwRGBA *)data;
                 data += byteSize;
             }
             if (target->flags & rpDMORPHTARGETTEXCOORDS) {
-                if (fn_8047D784(stream, (RwReal *)data,
-                                target->rle.numDataElements * sizeof(RwTexCoords)) == NULL) {
+                if (RwStreamReadReal(stream, (RwReal *)data,
+                                     target->rle.numDataElements * sizeof(RwTexCoords)) == NULL) {
                     return NULL;
                 }
                 target->texCoords = (RwTexCoords *)data;
             }
         }
 
-        if (fn_8047D784(stream, (RwReal *)&target->boundingSphere, sizeof(RwSphere)) == NULL) {
+        if (RwStreamReadReal(stream, (RwReal *)&target->boundingSphere, sizeof(RwSphere)) == NULL) {
             return NULL;
         }
         target->geometry = geometry;
@@ -146,8 +146,8 @@ static RwStream *fn_80443474(RwStream *stream, RwInt32 length, const void *objec
     RpDMorphGeometry *dmorphGeometry = DMORPHGEOMETRY(object);
     RwUInt32 i;
 
-    if (fn_8047D458(stream, (RwInt32 *)&dmorphGeometry->numDMorphTargets, sizeof(RwUInt32)) ==
-        NULL) {
+    if (RwStreamWriteInt32(stream, (RwInt32 *)&dmorphGeometry->numDMorphTargets,
+                           sizeof(RwUInt32)) == NULL) {
         return NULL;
     }
     for (i = 0; i < dmorphGeometry->numDMorphTargets; i++) {
@@ -160,11 +160,11 @@ static RwStream *fn_80443474(RwStream *stream, RwInt32 length, const void *objec
         } else {
             nameLength = 0;
         }
-        if (fn_8047D458(stream, (RwInt32 *)&nameLength, sizeof(nameLength)) == NULL) {
+        if (RwStreamWriteInt32(stream, (RwInt32 *)&nameLength, sizeof(nameLength)) == NULL) {
             return NULL;
         }
         if (target->name != NULL) {
-            if (fn_80480ED0(stream, target->name, nameLength) == NULL) {
+            if (RwStreamWrite(stream, target->name, nameLength) == NULL) {
                 return NULL;
             }
         }
@@ -173,41 +173,42 @@ static RwStream *fn_80443474(RwStream *stream, RwInt32 length, const void *objec
         header[1] = target->field_0xC;
         header[2] = target->rle.numCodeElements;
         header[3] = target->rle.numDataElements;
-        if (fn_8047D458(stream, (RwInt32 *)header, sizeof(header)) == NULL) {
+        if (RwStreamWriteInt32(stream, (RwInt32 *)header, sizeof(header)) == NULL) {
             return NULL;
         }
-        if (fn_80480ED0(stream, target->rle.code, target->rle.numCodeElements) == NULL) {
+        if (RwStreamWrite(stream, target->rle.code, target->rle.numCodeElements) == NULL) {
             return NULL;
         }
 
         if (target->rle.numDataElements != 0) {
             if (target->flags & rpDMORPHTARGETPOSITIONS) {
-                if (fn_8047D350(stream, (RwReal *)target->positions,
-                                target->rle.numDataElements * sizeof(RwV3d)) == NULL) {
+                if (RwStreamWriteReal(stream, (RwReal *)target->positions,
+                                      target->rle.numDataElements * sizeof(RwV3d)) == NULL) {
                     return NULL;
                 }
             }
             if (target->flags & rpDMORPHTARGETNORMALS) {
-                if (fn_8047D350(stream, (RwReal *)target->normals,
-                                target->rle.numDataElements * sizeof(RwV3d)) == NULL) {
+                if (RwStreamWriteReal(stream, (RwReal *)target->normals,
+                                      target->rle.numDataElements * sizeof(RwV3d)) == NULL) {
                     return NULL;
                 }
             }
             if (target->flags & rpDMORPHTARGETPRELIT) {
-                if (fn_80480ED0(stream, target->preLitLum,
-                                target->rle.numDataElements * sizeof(RwRGBA)) == NULL) {
+                if (RwStreamWrite(stream, target->preLitLum,
+                                  target->rle.numDataElements * sizeof(RwRGBA)) == NULL) {
                     return NULL;
                 }
             }
             if (target->flags & rpDMORPHTARGETTEXCOORDS) {
-                if (fn_8047D350(stream, (RwReal *)target->texCoords,
-                                target->rle.numDataElements * sizeof(RwTexCoords)) == NULL) {
+                if (RwStreamWriteReal(stream, (RwReal *)target->texCoords,
+                                      target->rle.numDataElements * sizeof(RwTexCoords)) == NULL) {
                     return NULL;
                 }
             }
         }
 
-        if (fn_8047D350(stream, (RwReal *)&target->boundingSphere, sizeof(RwSphere)) == NULL) {
+        if (RwStreamWriteReal(stream, (RwReal *)&target->boundingSphere, sizeof(RwSphere)) ==
+            NULL) {
             return NULL;
         }
     }

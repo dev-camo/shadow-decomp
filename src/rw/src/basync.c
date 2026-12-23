@@ -25,35 +25,35 @@
 
 /* Synchronizes a list of sibling frames and their descendants: the LTMs where they or an ancestor
  * are marked, and every attached object */
-static void fn_8048ADE0(RwFrame *frame, RwInt32 flags) {
+static void FrameSyncHierarchyRecurse(RwFrame *frame, RwInt32 flags) {
     while (frame != NULL) {
         RwInt32 accumFlags = flags | frame->object.privateFlags;
 
         if (accumFlags & rwFRAMEPRIVATESUBTREESYNCLTM) {
             RwFrame *parent = (RwFrame *)frame->object.parent;
 
-            fn_8047EBB8(&frame->ltm, &frame->modelling, &parent->ltm);
+            RwMatrixMultiply(&frame->ltm, &frame->modelling, &parent->ltm);
         }
         FRAMESYNCOBJECTS(frame);
         frame->object.privateFlags &=
             ~(rwFRAMEPRIVATESUBTREESYNCLTM | rwFRAMEPRIVATESUBTREESYNCOBJ);
-        fn_8048ADE0(frame->child, accumFlags);
+        FrameSyncHierarchyRecurse(frame->child, accumFlags);
         frame = frame->next;
     }
 }
 
 /* Synchronizes the objects attached to a list of sibling frames and their descendants */
-static void fn_8048AFF0(RwFrame *frame) {
+static void FrameSyncHierarchyRecurseNoLTM(RwFrame *frame) {
     while (frame != NULL) {
         FRAMESYNCOBJECTS(frame);
         frame->object.privateFlags &= ~rwFRAMEPRIVATESUBTREESYNCOBJ;
-        fn_8048AFF0(frame->child);
+        FrameSyncHierarchyRecurseNoLTM(frame->child);
         frame = frame->next;
     }
 }
 
 /* Synchronizes a dirty hierarchy from its root */
-static void fn_8048B208(RwFrame *root) {
+static void FrameSyncHierarchy(RwFrame *root) {
     RwUInt8 flags = root->object.privateFlags;
 
     if (flags & rwFRAMEPRIVATEHIERARCHYSYNCLTM) {
@@ -64,10 +64,10 @@ static void fn_8048B208(RwFrame *root) {
             root->ltm = root->modelling;
         }
         FRAMESYNCOBJECTS(root);
-        fn_8048ADE0(root->child, rootFlags);
+        FrameSyncHierarchyRecurse(root->child, rootFlags);
     } else {
         FRAMESYNCOBJECTS(root);
-        fn_8048AFF0(root->child);
+        FrameSyncHierarchyRecurseNoLTM(root->child);
     }
     root->object.privateFlags =
         flags & ~(rwFRAMEPRIVATEHIERARCHYSYNCLTM | rwFRAMEPRIVATEHIERARCHYSYNCOBJ |
@@ -75,41 +75,41 @@ static void fn_8048B208(RwFrame *root) {
 }
 
 /* Synchronizes every dirty hierarchy and empties the dirty list */
-RwBool fn_8048B354(void) {
-    RwLLLink *end = &lbl_805F15B4->dirtyFrameList.link;
+RwBool _rwFrameSyncDirty(void) {
+    RwLLLink *end = &RwEngineInstance->dirtyFrameList.link;
     RwLLLink *link;
 
     for (link = end->next; link != end; link = link->next) {
-        fn_8048B208((RwFrame *)((RwUInt8 *)link - offsetof(RwFrame, inDirtyListLink)));
+        FrameSyncHierarchy((RwFrame *)((RwUInt8 *)link - offsetof(RwFrame, inDirtyListLink)));
     }
-    rwLinkListInitialize(&lbl_805F15B4->dirtyFrameList);
+    rwLinkListInitialize(&RwEngineInstance->dirtyFrameList);
     return TRUE;
 }
 
 /* Rebuilds the LTMs of a list of sibling frames and their descendants where they or an ancestor
  * are marked */
-static void fn_8048B3C0(RwFrame *frame, RwInt32 flags) {
+static void FrameSyncHierarchyLTMRecurse(RwFrame *frame, RwInt32 flags) {
     while (frame != NULL) {
         RwInt32 accumFlags = flags | frame->object.privateFlags;
 
         if (accumFlags & rwFRAMEPRIVATESUBTREESYNCLTM) {
             RwFrame *parent = (RwFrame *)frame->object.parent;
 
-            fn_8047EBB8(&frame->ltm, &frame->modelling, &parent->ltm);
+            RwMatrixMultiply(&frame->ltm, &frame->modelling, &parent->ltm);
             frame->object.privateFlags &= ~rwFRAMEPRIVATESUBTREESYNCLTM;
         }
-        fn_8048B3C0(frame->child, accumFlags);
+        FrameSyncHierarchyLTMRecurse(frame->child, accumFlags);
         frame = frame->next;
     }
 }
 
-void fn_8048B5D8(RwFrame *root) {
+void _rwFrameSyncHierarchyLTM(RwFrame *root) {
     RwUInt8 flags = root->object.privateFlags;
 
     if (flags & rwFRAMEPRIVATESUBTREESYNCLTM) {
         root->ltm = root->modelling;
     }
-    fn_8048B3C0(root->child, flags);
+    FrameSyncHierarchyLTMRecurse(root->child, flags);
     root->object.privateFlags =
         flags & ~(rwFRAMEPRIVATEHIERARCHYSYNCLTM | rwFRAMEPRIVATESUBTREESYNCLTM);
 }

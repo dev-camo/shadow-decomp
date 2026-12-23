@@ -56,10 +56,11 @@ UnkEffectManagerRW3Data44::UnkEffectManagerRW3Data44(EffectManagerRW3 *manager,
         m_raster = raster;
         m_ownedRaster = 0;
     } else {
-        m_raster = m_ownedRaster = fn_80489E74(0, 0, 0, rwRASTERTYPECAMERATEXTURE);
-        fn_80489DC4(m_ownedRaster,
-                    fn_80489E74(rect.w, rect.h, 0, rwRASTERTYPECAMERATEXTURE | rwRASTERFORMAT8888),
-                    &rect);
+        m_raster = m_ownedRaster = RwRasterCreate(0, 0, 0, rwRASTERTYPECAMERATEXTURE);
+        RwRasterSubRaster(
+            m_ownedRaster,
+            RwRasterCreate(rect.w, rect.h, 0, rwRASTERTYPECAMERATEXTURE | rwRASTERFORMAT8888),
+            &rect);
     }
     m_vertices[0].z = RwIm2DGetNearScreenZ();
     m_vertices[1].z = RwIm2DGetNearScreenZ();
@@ -123,13 +124,13 @@ void UnkEffectManagerRW3Data44::fn_80437C40() {
                 RwRenderStateGet(rwRENDERSTATETEXTUREFILTER, &filter);
                 RwInt16 xOffset;
                 RwInt16 yOffset;
-                fn_80489B2C(cameraRaster, &xOffset, &yOffset);
+                RwRasterGetOffset(cameraRaster, &xOffset, &yOffset);
                 RwRect rect;
                 rect.x = xOffset;
                 rect.y = yOffset;
                 rect.w = cameraRaster->width;
                 rect.h = cameraRaster->height;
-                fn_80489DC4(m_raster, m_raster->parent, &rect);
+                RwRasterSubRaster(m_raster, m_raster->parent, &rect);
                 RwRaster *parent = cameraRaster->parent;
                 float u[2] = {0.0f, 0.0f};
                 u[0] = (0.5f + xOffset) / static_cast<unsigned int>(parent->width);
@@ -156,13 +157,13 @@ void UnkEffectManagerRW3Data44::fn_80437C40() {
                 if (m_parameters.field_0x0 != 0 &&
                     (m_parameters.field_0x3.red != 0xFF || m_parameters.field_0x3.green != 0xFF ||
                      m_parameters.field_0x3.blue != 0xFF || m_parameters.field_0x7.alpha != 0)) {
-                    if (fn_804854DC(camera)) {
+                    if (RwCameraBeginUpdate(camera)) {
                         RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)TRUE);
                         RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)FALSE);
                         RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)FALSE);
                         RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void *)FALSE);
                         RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void *)rwFILTERNEAREST);
-                        fn_804854B4(camera);
+                        RwCameraEndUpdate(camera);
                     }
                     if (m_parameters.field_0x3.red != 0xFF ||
                         m_parameters.field_0x3.green != 0xFF ||
@@ -184,7 +185,7 @@ void UnkEffectManagerRW3Data44::fn_80437C40() {
                         m_vertices[3].emissiveColor.green = m_parameters.field_0x3.green;
                         m_vertices[3].emissiveColor.blue = m_parameters.field_0x3.blue;
                         m_vertices[3].emissiveColor.alpha = m_parameters.field_0x3.alpha;
-                        if (fn_804854DC(camera)) {
+                        if (RwCameraBeginUpdate(camera)) {
                             RwRenderStateSet(rwRENDERSTATETEXTURERASTER, m_raster->parent);
                             RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDONE);
                             RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDZERO);
@@ -194,7 +195,7 @@ void UnkEffectManagerRW3Data44::fn_80437C40() {
                             RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void *)FALSE);
                             RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void *)rwFILTERNEAREST);
                             RwIm2DRenderPrimitive(rwPRIMTYPETRISTRIP, m_vertices, 4);
-                            fn_804854B4(camera);
+                            RwCameraEndUpdate(camera);
                         }
                     }
                     if (m_parameters.field_0x7.alpha != 0) {
@@ -214,12 +215,12 @@ void UnkEffectManagerRW3Data44::fn_80437C40() {
                         m_vertices[3].emissiveColor.green = m_parameters.field_0x7.green;
                         m_vertices[3].emissiveColor.blue = m_parameters.field_0x7.blue;
                         m_vertices[3].emissiveColor.alpha = m_parameters.field_0x7.alpha;
-                        if (fn_804854DC(camera)) {
+                        if (RwCameraBeginUpdate(camera)) {
                             RwRenderStateSet(rwRENDERSTATETEXTURERASTER, NULL);
                             RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDSRCALPHA);
                             RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDINVSRCALPHA);
                             RwIm2DRenderPrimitive(rwPRIMTYPETRISTRIP, m_vertices, 4);
-                            fn_804854B4(camera);
+                            RwCameraEndUpdate(camera);
                         }
                     }
                 }
@@ -240,7 +241,7 @@ void UnkEffectManagerRW3Data44::fn_80437C40() {
                     m_vertices[3].emissiveColor.green = 0xFF;
                     m_vertices[3].emissiveColor.blue = 0xFF;
                     m_vertices[3].emissiveColor.alpha = 0xFF;
-                    if (fn_804854DC(camera)) {
+                    if (RwCameraBeginUpdate(camera)) {
                         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, NULL);
                         RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDINVDESTCOLOR);
                         RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDZERO);
@@ -250,10 +251,10 @@ void UnkEffectManagerRW3Data44::fn_80437C40() {
                         RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void *)FALSE);
                         RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void *)rwFILTERNEAREST);
                         RwIm2DRenderPrimitive(rwPRIMTYPETRISTRIP, m_vertices, 4);
-                        fn_804854B4(camera);
+                        RwCameraEndUpdate(camera);
                     }
                 }
-                if (fn_804854DC(camera)) {
+                if (RwCameraBeginUpdate(camera)) {
                     RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)srcBlend);
                     RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)dstBlend);
                     RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)vertexAlpha);
@@ -261,7 +262,7 @@ void UnkEffectManagerRW3Data44::fn_80437C40() {
                     RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)zWrite);
                     RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void *)fog);
                     RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void *)filter);
-                    fn_804854B4(camera);
+                    RwCameraEndUpdate(camera);
                 }
             }
         }

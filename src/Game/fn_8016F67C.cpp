@@ -386,12 +386,12 @@ void UnkActor_80170A9C::fn_8016FAAC(float from, float to) {
                 RwMatrix matrix;
                 if (fn_8016F73C(&matrix)) {
                     RwFrame *frame = static_cast<RwFrame *>(field_0x4->object.parent);
-                    fn_8047F72C(&frame->modelling, &matrix, 0);
-                    fn_8048722C(static_cast<RwFrame *>(field_0x4->object.parent));
+                    RwMatrixTransform(&frame->modelling, &matrix, 0);
+                    RwFrameUpdateObjects(static_cast<RwFrame *>(field_0x4->object.parent));
                 }
             }
         } else {
-            fn_804875B0(static_cast<RwFrame *>(field_0x4->object.parent), &lbl_80580218, 0);
+            RwFrameTranslate(static_cast<RwFrame *>(field_0x4->object.parent), &lbl_80580218, 0);
         }
     }
 
@@ -403,7 +403,7 @@ void UnkActor_80170A9C::fn_8016FAAC(float from, float to) {
         }
     }
     if (field_0x20.field_0x0 == 0 && field_0xC.field_0x0 == 0) {
-        fn_804875B0(static_cast<RwFrame *>(field_0x4->object.parent), &lbl_80580218, 0);
+        RwFrameTranslate(static_cast<RwFrame *>(field_0x4->object.parent), &lbl_80580218, 0);
     }
     for (int i = 1; i < 20; i++) {
         if (field_0xB4[i].field_0x8 != 0 && field_0xB4[i].field_0x3C != 0) {

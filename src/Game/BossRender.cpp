@@ -118,8 +118,8 @@ void UnkBossRenderImpl_8017AB18::Update(float arg) {
         modelling->pad2 = 0;
         modelling->pad1 = 0;
         modelling->flags = 0;
-        fn_8047EBA0(modelling);
-        fn_8048722C(m_frame);
+        RwMatrixUpdate(modelling);
+        RwFrameUpdateObjects(m_frame);
     }
     if (m_parameters != 0) {
         if (m_param->field_0x1B != 0) {

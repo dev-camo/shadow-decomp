@@ -340,9 +340,9 @@ static void fn_80441188(RpWorld *world, RpIntersection *intersection,
                     collTri.normal.x = a.y * b.z - a.z * b.y;
                     collTri.normal.y = a.z * b.x - a.x * b.z;
                     collTri.normal.z = a.x * b.y - a.y * b.x;
-                    recipLength = fn_80482394(collTri.normal.x * collTri.normal.x +
-                                              collTri.normal.y * collTri.normal.y +
-                                              collTri.normal.z * collTri.normal.z);
+                    recipLength = _rwInvSqrt(collTri.normal.x * collTri.normal.x +
+                                             collTri.normal.y * collTri.normal.y +
+                                             collTri.normal.z * collTri.normal.z);
                     collTri.normal.x *= recipLength;
                     collTri.normal.y *= recipLength;
                     collTri.normal.z *= recipLength;
@@ -422,9 +422,9 @@ static void fn_80441BF8(RpWorld *world, RpIntersection *intersection,
                 collTri.normal.x = a.y * b.z - a.z * b.y;
                 collTri.normal.y = a.z * b.x - a.x * b.z;
                 collTri.normal.z = a.x * b.y - a.y * b.x;
-                recipLength = fn_80482394(collTri.normal.x * collTri.normal.x +
-                                          collTri.normal.y * collTri.normal.y +
-                                          collTri.normal.z * collTri.normal.z);
+                recipLength = _rwInvSqrt(collTri.normal.x * collTri.normal.x +
+                                         collTri.normal.y * collTri.normal.y +
+                                         collTri.normal.z * collTri.normal.z);
                 collTri.normal.x *= recipLength;
                 collTri.normal.y *= recipLength;
                 collTri.normal.z *= recipLength;
@@ -542,9 +542,9 @@ static void fn_80442210(RpWorld *world, const RwSphere *sphere, RpIntersection *
                     collTri.normal.x = a.y * b.z - a.z * b.y;
                     collTri.normal.y = a.z * b.x - a.x * b.z;
                     collTri.normal.z = a.x * b.y - a.y * b.x;
-                    recipLength = fn_80482394(collTri.normal.x * collTri.normal.x +
-                                              collTri.normal.y * collTri.normal.y +
-                                              collTri.normal.z * collTri.normal.z);
+                    recipLength = _rwInvSqrt(collTri.normal.x * collTri.normal.x +
+                                             collTri.normal.y * collTri.normal.y +
+                                             collTri.normal.z * collTri.normal.z);
                     collTri.normal.x *= recipLength;
                     collTri.normal.y *= recipLength;
                     collTri.normal.z *= recipLength;

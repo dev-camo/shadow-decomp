@@ -179,12 +179,12 @@ void BatteryArmy::UpdateModel() {
 
     if (m_frames[0] != 0) {
         fn_800E9CEC(m_frames[0], 0, m_angles.y);
-        fn_804876E8(m_frames[0], &m_frameMatrices[0], 2);
+        RwFrameTransform(m_frames[0], &m_frameMatrices[0], 2);
     }
 
     if (m_frames[1] != 0) {
         fn_800E9C64(m_frames[1], 0, m_angles.x);
-        fn_804876E8(m_frames[1], &m_frameMatrices[1], 2);
+        RwFrameTransform(m_frames[1], &m_frameMatrices[1], 2);
     }
 }
 
@@ -307,7 +307,7 @@ float BatteryArmy::Shoot() {
         RwMatrix *ltm = RwFrameGetLTM(m_frames[2]);
         RwV3d forward = {0.0f, 0.0f, 1.0f};
 
-        fn_80482504(&forward, &forward, ltm);
+        RwV3dTransformVector(&forward, &forward, ltm);
 
         UnkParams_80051D10 params(fn_801B66EC(), 0, Vector3(ltm->pos.x, ltm->pos.y, ltm->pos.z),
                                   Vector3(forward.x, forward.y, forward.z),
@@ -326,7 +326,7 @@ void BatteryArmy::UpdateAimEffect() {
         RwMatrix *ltm = RwFrameGetLTM(m_frames[2]);
         RwV3d forward = {0.0f, 0.0f, 1.0f};
 
-        fn_80482504(&forward, &forward, ltm);
+        RwV3dTransformVector(&forward, &forward, ltm);
 
         UnkParams_80051D10 params(fn_801B66EC(), 0, Vector3(ltm->pos.x, ltm->pos.y, ltm->pos.z),
                                   Vector3(forward.x, forward.y, forward.z),
@@ -410,7 +410,7 @@ void BatteryArmy::OnCameraUpdate(CameraUpdateEventArgs &args) {
         RwMatrix *aim = RwFrameGetLTM(m_frames[2]);
         RwV3d forward = {0.0f, 0.0f, 1.0f};
 
-        fn_80482504(&forward, &forward, aim);
+        RwV3dTransformVector(&forward, &forward, aim);
         forward.x = 200.0f * forward.x;
         forward.y = 200.0f * forward.y;
         forward.z = 200.0f * forward.z;

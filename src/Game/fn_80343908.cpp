@@ -24,7 +24,7 @@ UnkStaffRollText_80343DA4::~UnkStaffRollText_80343DA4() {
         m_font = NULL;
     }
     if (m_dict != NULL) {
-        fn_8048CB38(m_dict);
+        RwTexDictionaryDestroy(m_dict);
         m_dict = NULL;
     }
     if (m_request.data != NULL) {
@@ -109,10 +109,10 @@ void UnkStaffRollText_80343DA4::fn_80343908(UnkFileRequest_80045044 *request) {
         } else {
             memory.length = 0x25000;
         }
-        RwStream *stream = fn_80481368(rwSTREAMMEMORY, rwSTREAMREAD, &memory);
-        if (fn_8047CF50(stream, rwID_TEXDICTIONARY, NULL, NULL)) {
-            text->m_dict = fn_80483FBC(stream);
-            fn_8048124C(stream, &memory);
+        RwStream *stream = RwStreamOpen(rwSTREAMMEMORY, rwSTREAMREAD, &memory);
+        if (RwStreamFindChunk(stream, rwID_TEXDICTIONARY, NULL, NULL)) {
+            text->m_dict = RwTexDictionaryStreamRead(stream);
+            RwStreamClose(stream, &memory);
         }
     }
     text->m_loaded = 1;

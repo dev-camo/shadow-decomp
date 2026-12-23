@@ -423,9 +423,9 @@ void ThrowBombImpl::fn_8020C194(const Matrix34 *matrix) {
             transform.pad2 = 0;
             transform.pad1 = 0;
             transform.flags = 0;
-            fn_8047EBA0(&transform);
-            fn_804876E8(frame, &transform, rwCOMBINEREPLACE);
-            fn_8048722C(frame);
+            RwMatrixUpdate(&transform);
+            RwFrameTransform(frame, &transform, rwCOMBINEREPLACE);
+            RwFrameUpdateObjects(frame);
         }
     }
 

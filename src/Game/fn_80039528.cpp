@@ -21,10 +21,10 @@ static RwTexture *fn_80039528(RwTexture *texture, void *data);
  * expanded function that checks its argument does. Revisit if an out-of-line copy is found. */
 static inline RwTexDictionary *ReadTexDictionary(RwStream *stream) {
     RwTexDictionary *dictionary = NULL;
-    if (stream != NULL && fn_8047CF50(stream, rwID_TEXDICTIONARY, NULL, NULL)) {
-        dictionary = fn_80483FBC(stream);
+    if (stream != NULL && RwStreamFindChunk(stream, rwID_TEXDICTIONARY, NULL, NULL)) {
+        dictionary = RwTexDictionaryStreamRead(stream);
         //! @bug A chunk whose read fails gives fn_802E0658 a null dictionary, which it passes to
-        //! fn_8048CBE0 without a check.
+        //! RwTexDictionaryForAllTextures without a check.
         fn_802E0658(dictionary);
     }
     return dictionary;
@@ -35,7 +35,7 @@ extern "C" RwTexDictionary *fn_80039650(UnkObject_80014534 *manager, const char 
     RwStream *stream = UnkFileManager_800371D8::Instance()->OpenStream(name);
     if (stream != NULL) {
         dictionary = ReadTexDictionary(stream);
-        fn_8048124C(stream, NULL);
+        RwStreamClose(stream, NULL);
     }
     return dictionary;
 }
@@ -43,7 +43,7 @@ extern "C" RwTexDictionary *fn_80039650(UnkObject_80014534 *manager, const char 
 extern "C" void fn_80039618(UnkObject_80014534 *manager, RwTexDictionary *dictionary,
                             int filterMode) {
     s_filterMode = filterMode;
-    fn_8048CBE0(dictionary, fn_80039528, NULL);
+    RwTexDictionaryForAllTextures(dictionary, fn_80039528, NULL);
 }
 
 /* Gives a texture whose raster has mip levels the filter mode s_filterMode and, for a palettized
@@ -58,7 +58,7 @@ static RwTexture *fn_80039528(RwTexture *texture, void *data) {
     RwInt32 maxAniso;
     fn_8049A6E4(texture, &lodBias, &biasClamp, &edgeLOD, &maxAniso);
     RwRaster *raster = texture->raster;
-    if (fn_80489CE4(raster) > 1) {
+    if (RwRasterGetNumLevels(raster) > 1) {
         RwTextureSetFilterMode(texture, s_filterMode);
         RwInt32 format = RwRasterGetFormat(raster);
         if (format & rwRASTERFORMATPALMASK) {

@@ -77,7 +77,7 @@ bool UnkFileManager_800371D8::LoadAsync(UnkFileRequest_80045044 *request, int qu
 
 RwStream *UnkFileManager_800371D8::OpenStream(const char *path) {
     char *fullPath = fn_80051810(path);
-    RwStream *stream = fn_80481368(rwSTREAMFILENAME, rwSTREAMREAD, fullPath);
+    RwStream *stream = RwStreamOpen(rwSTREAMFILENAME, rwSTREAMREAD, fullPath);
     fn_80051830(fullPath);
     return stream;
 }

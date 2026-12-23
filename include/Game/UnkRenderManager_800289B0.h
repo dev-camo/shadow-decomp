@@ -23,7 +23,7 @@ enum UnkLightType_80047D10 {
 
 /* The description of a light that UnkRenderManager_800289B0::AddLight creates (placeholder name;
  * member names inferred from the light members they set). The angles are in degrees, for
- * RwFrameRotate (fn_80487784). */
+ * RwFrameRotate. */
 struct UnkLightParams_80047848 {
     /* 0x00 */ s8 type; /* UnkLightType_80047D10 */
     /* 0x04 */ RwRGBAReal color;

@@ -827,7 +827,7 @@ bool BlackDoomCtrlUnit_DispEye::Update(float arg) {
     matrix->pos.x += m_blackDoomParam->field_0x48.x;
     matrix->pos.y += m_blackDoomParam->field_0x48.y;
     matrix->pos.z += m_blackDoomParam->field_0x48.z;
-    fn_8048722C(m_frame);
+    RwFrameUpdateObjects(m_frame);
     if (m_parameters != 0) {
         m_parameters->SetAlpha(m_blackDoomParam->field_0x38);
     }

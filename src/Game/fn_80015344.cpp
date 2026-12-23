@@ -29,7 +29,7 @@ static bool s_unk_805EE000;
 
 static inline RpHAnimHierarchy *GetClumpHierarchy(RpClump *clump) {
     RpHAnimHierarchy *hierarchy = 0;
-    fn_8048752C(static_cast<RwFrame *>(clump->object.parent), fn_800156E4, &hierarchy);
+    RwFrameForAllChildren(static_cast<RwFrame *>(clump->object.parent), fn_800156E4, &hierarchy);
     return hierarchy;
 }
 
@@ -48,7 +48,7 @@ Unk80015A7C::Unk80015A7C(RpClump *clump, _stMtnPlayWork *control) {
         hierarchy->flags |= rpHANIMHIERARCHYNOMATRICES;
         fn_804474D8(hierarchy);
     }
-    RwFrame *root = fn_804872D8(static_cast<RwFrame *>(field_0x0->object.parent));
+    RwFrame *root = RwFrameGetRoot(static_cast<RwFrame *>(field_0x0->object.parent));
     fn_80015570(root, this);
     field_0x10 = 0;
     fn_80015470(root, this);
@@ -122,12 +122,12 @@ static void fn_80015740(Unk80015A7C *self) {
     if (self->field_0xC->transform != 0) {
         fn_80016390(ltm, &self->field_0xC->transform->matrix);
     } else if (self->field_0xC->parentMatrix != 0) {
-        fn_8047EBB8(ltm, &self->field_0xC->frame->modelling, self->field_0xC->parentMatrix);
+        RwMatrixMultiply(ltm, &self->field_0xC->frame->modelling, self->field_0xC->parentMatrix);
     }
     if (self->field_0x18 != 0) {
         RwMatrix rhs = ToRwMatrix(*self->field_0x18);
         RwMatrix lhs = *ltm;
-        fn_8047EBB8(ltm, &lhs, &rhs);
+        RwMatrixMultiply(ltm, &lhs, &rhs);
     }
     if (self->field_0x14 != 0) {
         ltm->pos.x += self->field_0x14->x;
@@ -139,7 +139,7 @@ static void fn_80015740(Unk80015A7C *self) {
 static RwFrame *fn_800156E4(RwFrame *frame, void *data) {
     RpHAnimHierarchy *hierarchy = fn_8044757C(frame);
     if (hierarchy == 0) {
-        fn_8048752C(frame, fn_800156E4, data);
+        RwFrameForAllChildren(frame, fn_800156E4, data);
         return frame;
     }
     *static_cast<RpHAnimHierarchy **>(data) = hierarchy;
@@ -188,7 +188,7 @@ static RwFrame *fn_80015570(RwFrame *frame, void *data) {
             BindHierarchyNodes(static_cast<Unk80015A7C *>(data), hierarchy);
         }
     }
-    fn_8048752C(frame, fn_80015570, data);
+    RwFrameForAllChildren(frame, fn_80015570, data);
     return frame;
 }
 
@@ -225,7 +225,7 @@ static RwFrame *fn_80015470(RwFrame *frame, void *data) {
 recurse:
     RwMatrix *prevParent = static_cast<Unk80015A7C *>(data)->field_0x10;
     static_cast<Unk80015A7C *>(data)->field_0x10 = &frame->ltm;
-    fn_8048752C(frame, fn_80015470, data);
+    RwFrameForAllChildren(frame, fn_80015470, data);
     static_cast<Unk80015A7C *>(data)->field_0x10 = prevParent;
     return frame;
 }
@@ -235,7 +235,7 @@ recurse:
 static RpAtomic *fn_80015354(RpAtomic *atomic, void *data) {
     (void)data;
     RwMatrix *ltm = RwFrameGetLTM(static_cast<RwFrame *>(atomic->object.parent));
-    fn_80482458(&atomic->worldBoundingSphere.center, &atomic->boundingSphere.center, ltm);
+    RwV3dTransformPoint(&atomic->worldBoundingSphere.center, &atomic->boundingSphere.center, ltm);
 
     RwReal rightLenSq =
         ltm->right.z * ltm->right.z + (ltm->right.x * ltm->right.x + ltm->right.y * ltm->right.y);
@@ -243,7 +243,7 @@ static RpAtomic *fn_80015354(RpAtomic *atomic, void *data) {
     RwReal atLenSq = ltm->at.z * ltm->at.z + (ltm->at.x * ltm->at.x + ltm->at.y * ltm->at.y);
     RwReal maxLenSq = MAX_SCALE_SQ(rightLenSq, MAX_SCALE_SQ(upLenSq, atLenSq));
 
-    RwReal scale = fn_80482340(maxLenSq);
+    RwReal scale = _rwSqrt(maxLenSq);
     if (s_unk_805EE000) {
         scale *= 100.0f;
     } else {

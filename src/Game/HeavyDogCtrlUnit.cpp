@@ -907,7 +907,7 @@ bool HeavyDogCtrlUnit_DispCanopy::Update(float arg) {
     modelling->pos.x += m_heavyDogParam->field_0x48.x;
     modelling->pos.y += m_heavyDogParam->field_0x48.y;
     modelling->pos.z += m_heavyDogParam->field_0x48.z;
-    fn_8048722C(m_frame);
+    RwFrameUpdateObjects(m_frame);
     return false;
 }
 
@@ -1000,7 +1000,7 @@ bool HeavyDogCtrlUnit_DispEnergy::Update(float arg) {
     modelling->pos.x += m_heavyDogParam->field_0x48.x;
     modelling->pos.y += m_heavyDogParam->field_0x48.y;
     modelling->pos.z += m_heavyDogParam->field_0x48.z;
-    fn_8048722C(m_frame);
+    RwFrameUpdateObjects(m_frame);
 
     boost::shared_ptr<EffectElement> effect = m_effect.lock();
     if (m_level != level) {

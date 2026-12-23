@@ -104,7 +104,7 @@ int main(int argc, char **argv) {
         fn_80051850(0x01, argv[i]);
     }
 
-    fn_80485DE4(&videoMode, fn_80485E70());
+    RwEngineGetVideoModeInfo(&videoMode, RwEngineGetCurrentVideoMode());
 
     lbl_80575CF0.field_0x04 = videoMode.width;
     lbl_80575CF0.field_0x08 = videoMode.height;
@@ -153,7 +153,7 @@ int fn_8005114C(void) {
 
 void fn_800511D8(char *path) {
     if (path != 0) {
-        fn_80480530()->rwfree(path);
+        RwOsGetMemoryInterface()->rwfree(path);
     }
 }
 
@@ -162,7 +162,7 @@ char *fn_80051218(const char *path) {
     size_t len;
 
     len = rwstrlen(path) + 1;
-    dst = (char *)fn_80480530()->rwmalloc(len, 0);
+    dst = (char *)RwOsGetMemoryInterface()->rwmalloc(len, 0);
     if (dst != 0) {
         char *p;
         if (path[0] == '.') {
@@ -197,7 +197,7 @@ u32 fn_80051374(void) {
 }
 
 void fn_800513B4(RwCamera *camera) {
-    fn_80485808(camera, 0, 0);
+    RwCameraShowRaster(camera, 0, 0);
 }
 
 void fn_800513DC(void) {}
@@ -211,8 +211,8 @@ void *fn_800513E0(const RwChar *name, const RwChar *access) {
  * axis with no flag (flags 0, 1, 2 vertically; 0, 4, 8 horizontally) is centred. */
 void fn_80051400(RtCharset *charset, const RwChar *str, int col, int row, int flags) {
     RtCharsetDesc desc;
-    u32 width = ((RwCamera *)lbl_805F15B4->curCamera)->frameBuffer->width;
-    u32 height = ((RwCamera *)lbl_805F15B4->curCamera)->frameBuffer->height;
+    u32 width = ((RwCamera *)RwEngineInstance->curCamera)->frameBuffer->width;
+    u32 height = ((RwCamera *)RwEngineInstance->curCamera)->frameBuffer->height;
     int len;
 
     fn_80478B5C(charset, &desc);

@@ -394,7 +394,7 @@ bool EggMecaCtrlUnit_DispCanopy::Update(float arg) {
         return false;
     }
     fn_80016390(&m_frame->modelling, &fn_80415E70(m_eggMecaParam->field_0x3C, 30)->matrix);
-    fn_8048722C(m_frame);
+    RwFrameUpdateObjects(m_frame);
     return false;
 }
 
@@ -439,7 +439,7 @@ bool EggMecaCtrlUnit_DispEggman::Update(float arg) {
         return false;
     }
     fn_80016390(&m_frame->modelling, &fn_80415E70(m_eggMecaParam->field_0x3C, 30)->matrix);
-    fn_8048722C(m_frame);
+    RwFrameUpdateObjects(m_frame);
     return false;
 }
 
@@ -682,11 +682,11 @@ bool EggMecaCtrlUnit_IronBall::Update(float arg) {
         MotionTransform *transform = fn_80415E70(m_eggMecaParam->field_0x3C, 24);
         RwMatrix *matrix = &m_frame->modelling;
         fn_80016390(matrix, &transform->matrix);
-        fn_8048722C(m_frame);
+        RwFrameUpdateObjects(m_frame);
         if (m_stageFrame != 0) {
             matrix = &m_stageFrame->modelling;
             fn_80016390(matrix, &transform->matrix);
-            fn_8048722C(m_stageFrame);
+            RwFrameUpdateObjects(m_stageFrame);
         }
         m_eggMecaParam->field_0x228 = fn_800169F8(&matrix->pos);
 
@@ -740,13 +740,13 @@ bool EggMecaCtrlUnit_IronBall::Update(float arg) {
             translation->x = m_eggMecaParam->field_0x228.x;
             translation->y = m_eggMecaParam->field_0x228.y;
             translation->z = m_eggMecaParam->field_0x228.z;
-            fn_8048722C(m_frame);
+            RwFrameUpdateObjects(m_frame);
             if (m_stageFrame != 0) {
                 translation = &m_stageFrame->modelling.pos;
                 translation->x = m_eggMecaParam->field_0x228.x;
                 translation->y = m_eggMecaParam->field_0x228.y;
                 translation->z = m_eggMecaParam->field_0x228.z;
-                fn_8048722C(m_stageFrame);
+                RwFrameUpdateObjects(m_stageFrame);
             }
         }
         break;

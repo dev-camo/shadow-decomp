@@ -63,24 +63,25 @@ typedef struct rwTextureGlobals {
 CHECK_SIZEOF(rwTextureGlobals, 0x34);
 
 #define RWTEXTUREGLOBAL(var)                                                                       \
-    (RWPLUGINOFFSET(rwTextureGlobals, lbl_805F15B4, lbl_805F15D4.globalsOffset)->var)
+    (RWPLUGINOFFSET(rwTextureGlobals, RwEngineInstance, textureModule.globalsOffset)->var)
 
 /* The texture and texture dictionary plugin registries */
-RwPluginRegistry lbl_8056E030 = {sizeof(RwTexture), sizeof(RwTexture), 0, 0, NULL, NULL};
-RwPluginRegistry lbl_8056E048 = {
+RwPluginRegistry textureTKList = {sizeof(RwTexture), sizeof(RwTexture), 0, 0, NULL, NULL};
+RwPluginRegistry texDictTKList = {
     sizeof(RwTexDictionary), sizeof(RwTexDictionary), 0, 0, NULL, NULL};
 
-static RwFreeList lbl_805E2D10; /* the texture free list */
-static RwFreeList lbl_805E2D34; /* the texture dictionary free list */
+static RwFreeList _rwTextureFreeList;
+static RwFreeList _rwTexDictionaryFreeList; /* the texture dictionary free list */
 
-static RwModuleInfo lbl_805F15D4;     /* the texture module */
-static RwTexDictionary *lbl_805F15D0; /* the dictionary created when the module opens */
+static RwModuleInfo textureModule;
+static RwTexDictionary *dummyTexDict; /* the dictionary created when the module opens */
 
 /* The hex digits mip level names end in */
-static const RwChar lbl_8051C2D0[] = "0123456789abcdef";
+static const RwChar character[] = "0123456789abcdef";
 
 /* The default mip level names: the image file names with "m" and the level in hex added */
-static RwBool fn_8048B6AC(RwChar *name, RwChar *maskName, RwUInt8 mipLevel, RwInt32 format) {
+static RwBool TextureDefaultMipmapName(RwChar *name, RwChar *maskName, RwUInt8 mipLevel,
+                                       RwInt32 format) {
     RwChar suffix[3];
     RwBool hasDigit = FALSE;
 
@@ -88,7 +89,7 @@ static RwBool fn_8048B6AC(RwChar *name, RwChar *maskName, RwUInt8 mipLevel, RwIn
     if (mipLevel != 0 && mipLevel < 16) {
         hasDigit = TRUE;
     }
-    suffix[1] = hasDigit ? lbl_8051C2D0[mipLevel] : '\0';
+    suffix[1] = hasDigit ? character[mipLevel] : '\0';
     suffix[2] = '\0';
     if (suffix[1] != '\0') {
         rwstrcat(name, suffix);
@@ -100,7 +101,7 @@ static RwBool fn_8048B6AC(RwChar *name, RwChar *maskName, RwUInt8 mipLevel, RwIn
 }
 
 /* Replaces an image with one of depth 4 or 8 bits, palettized from its colors */
-static RwBool fn_8048B774(RwImage **image, RwInt32 depth) {
+static RwBool PalettizeImage(RwImage **image, RwInt32 depth) {
     RwRGBA palette[256];
     RwPalQuant palQuant;
     RwInt32 numColors;
@@ -113,13 +114,13 @@ static RwBool fn_8048B774(RwImage **image, RwInt32 depth) {
     numColors = 1 << depth;
     fn_8048F5D0(palette, numColors, &palQuant);
 
-    palettized = fn_80487D08((*image)->width, (*image)->height, depth);
+    palettized = RwImageCreate((*image)->width, (*image)->height, depth);
     if (palettized != NULL) {
-        fn_80487E18(palettized);
+        RwImageAllocatePixels(palettized);
         fn_8048FAB0(palettized->cpPixels, palettized->stride, palettized->depth, FALSE, &palQuant,
                     *image);
         memcpy(palettized->palette, palette, numColors * sizeof(RwRGBA));
-        fn_80487DB0(*image);
+        RwImageDestroy(*image);
         *image = palettized;
     } else {
         return FALSE;
@@ -131,8 +132,8 @@ static RwBool fn_8048B774(RwImage **image, RwInt32 depth) {
 /* Gives a raster's mip level images one palette: the first image's when every level already has
  * the same one, else one quantized from all their colors, into which they are palettized. The
  * images replaced are destroyed, except keepImage. */
-static RwBool fn_8048B860(RwRGBA *palette, RwImage *keepImage, RwImage **images, RwInt32 numImages,
-                          RwInt32 depth) {
+static RwBool PalettizeMipmaps(RwRGBA *palette, RwImage *keepImage, RwImage **images,
+                               RwInt32 numImages, RwInt32 depth) {
     RwPalQuant palQuant;
     RwInt32 numColors;
     RwInt32 i;
@@ -172,16 +173,16 @@ static RwBool fn_8048B860(RwRGBA *palette, RwImage *keepImage, RwImage **images,
     fn_8048F5D0(palette, 1 << depth, &palQuant);
     for (i = 0; i < numImages; i++) {
         RwImage *image = images[i];
-        RwImage *palettized = fn_80487D08(image->width, image->height, depth);
+        RwImage *palettized = RwImageCreate(image->width, image->height, depth);
 
         if (palettized != NULL) {
-            fn_80487E18(palettized);
+            RwImageAllocatePixels(palettized);
             fn_8048FAB0(palettized->cpPixels, palettized->stride, palettized->depth, FALSE,
                         &palQuant, image);
             palettized->palette = palette;
             images[i] = palettized;
             if (image != keepImage) {
-                fn_80487DB0(image);
+                RwImageDestroy(image);
             }
         } else {
             return FALSE;
@@ -194,8 +195,9 @@ static RwBool fn_8048B860(RwRGBA *palette, RwImage *keepImage, RwImage **images,
 /* Reads a texture's image file: the name and mask name, with the extension of the image file
  * found added. A size of 0 takes the size, depth and format of the raster that suits the image;
  * an image of another size is resampled, and palettized again if it was. */
-static RwImage *fn_8048BA30(const RwChar *name, const RwChar *maskName, RwInt32 rasterType,
-                            RwInt32 *width, RwInt32 *height, RwInt32 *depth, RwInt32 *format) {
+static RwImage *TextureImageReadAndSize(const RwChar *name, const RwChar *maskName,
+                                        RwInt32 rasterType, RwInt32 *width, RwInt32 *height,
+                                        RwInt32 *depth, RwInt32 *format) {
     RwChar nameBuffer[rwTEXTUREFILENAMELENGTH];
     RwChar maskBuffer[rwTEXTUREFILENAMELENGTH];
     const RwChar *extension;
@@ -203,26 +205,26 @@ static RwImage *fn_8048BA30(const RwChar *name, const RwChar *maskName, RwInt32 
     RwImage *other; /* the image being replaced, then its replacement */
 
     TEXTURECOPYSTRING(nameBuffer, name, rwTEXTUREFILENAMELENGTH);
-    extension = fn_80488B58(name);
+    extension = RwImageFindFileType(name);
     if (extension != NULL) {
         rwstrcat(nameBuffer, extension);
     }
     maskBuffer[0] = '\0';
     if (maskName != NULL && maskName[0] != '\0') {
         TEXTURECOPYSTRING(maskBuffer, maskName, rwTEXTUREFILENAMELENGTH);
-        extension = fn_80488B58(maskName);
+        extension = RwImageFindFileType(maskName);
         if (extension != NULL) {
             rwstrcat(maskBuffer, extension);
         }
     }
 
-    image = fn_80488B94(nameBuffer, maskBuffer);
+    image = RwImageReadMaskedImage(nameBuffer, maskBuffer);
     if (image == NULL) {
         return NULL;
     }
     if (*width == 0 || *height == 0) {
-        if (fn_80489A90(image, rasterType, width, height, depth, format) == NULL) {
-            fn_80487DB0(image);
+        if (RwImageFindRasterFormat(image, rasterType, width, height, depth, format) == NULL) {
+            RwImageDestroy(image);
             RWERRORCORE((E_RW_INVIMAGEFORMAT));
             return NULL;
         }
@@ -236,46 +238,46 @@ static RwImage *fn_8048BA30(const RwChar *name, const RwChar *maskName, RwInt32 
 
         if (imageDepth != 32) {
             /* A 32-bit copy is resampled */
-            image = fn_80487D08(image->width, image->height, 32);
+            image = RwImageCreate(image->width, image->height, 32);
             if (image == NULL) {
-                fn_80487DB0(other);
+                RwImageDestroy(other);
                 return NULL;
             }
-            if (fn_80487E18(image) == NULL) {
-                fn_80487DB0(image);
-                fn_80487DB0(other);
+            if (RwImageAllocatePixels(image) == NULL) {
+                RwImageDestroy(image);
+                RwImageDestroy(other);
                 return NULL;
             }
-            fn_804893B8(image, other);
-            fn_80487DB0(other);
+            RwImageCopy(image, other);
+            RwImageDestroy(other);
         }
 
-        other = fn_80487D08(*width, *height, 32);
+        other = RwImageCreate(*width, *height, 32);
         if (other == NULL) {
-            fn_80487DB0(image);
+            RwImageDestroy(image);
             return NULL;
         }
-        if (fn_80487E18(other) == NULL) {
-            fn_80487DB0(other);
-            fn_80487DB0(image);
+        if (RwImageAllocatePixels(other) == NULL) {
+            RwImageDestroy(other);
+            RwImageDestroy(image);
             return NULL;
         }
-        fn_8048A790(other, image);
-        fn_80487DB0(image);
+        RwImageResample(other, image);
+        RwImageDestroy(image);
         image = other;
 
         /* The original has a call for each depth */
         if (imageDepth == 4) {
-            fn_8048B774(&image, imageDepth);
+            PalettizeImage(&image, imageDepth);
         } else if (imageDepth == 8) {
-            fn_8048B774(&image, imageDepth);
+            PalettizeImage(&image, imageDepth);
         }
     }
     return image;
 }
 
 /* Reads a texture without mip levels */
-static RwTexture *fn_8048BD84(const RwChar *name, const RwChar *maskName) {
+static RwTexture *TextureDefaultNormalRead(const RwChar *name, const RwChar *maskName) {
     RwChar nameBuffer[rwTEXTUREFILENAMELENGTH];
     RwChar maskBuffer[rwTEXTUREFILENAMELENGTH];
     RwRGBA palette[256];
@@ -289,54 +291,54 @@ static RwTexture *fn_8048BD84(const RwChar *name, const RwChar *maskName) {
 
     TEXTURECOPYSTRING(nameBuffer, name, rwTEXTUREFILENAMELENGTH);
     TEXTURECOPYMASKNAME(maskBuffer, maskName);
-    fn_8048D0EC(nameBuffer, maskBuffer, 0, rwRASTERTYPETEXTURE);
+    RwTextureGenerateMipmapName(nameBuffer, maskBuffer, 0, rwRASTERTYPETEXTURE);
 
     width = 0;
     height = 0;
-    image =
-        fn_8048BA30(nameBuffer, maskBuffer, rwRASTERTYPETEXTURE, &width, &height, &depth, &format);
+    image = TextureImageReadAndSize(nameBuffer, maskBuffer, rwRASTERTYPETEXTURE, &width, &height,
+                                    &depth, &format);
     if (image == NULL) {
         return NULL;
     }
-    raster = fn_80489E74(width, height, depth, format);
+    raster = RwRasterCreate(width, height, depth, format);
     if (raster == NULL) {
-        fn_80487DB0(image);
+        RwImageDestroy(image);
         return NULL;
     }
 
     if (RwRasterGetFormat(raster) & (rwRASTERFORMATPAL4 | rwRASTERFORMATPAL8)) {
         if (RwRasterGetFormat(raster) & rwRASTERFORMATPAL4) {
-            fn_8048B860(palette, NULL, &image, 1, 4);
+            PalettizeMipmaps(palette, NULL, &image, 1, 4);
         } else {
-            fn_8048B860(palette, NULL, &image, 1, 8);
+            PalettizeMipmaps(palette, NULL, &image, 1, 8);
         }
         image->palette = palette;
     }
-    fn_804894B8(image);
-    if (fn_80489A1C(raster, image) == NULL) {
-        fn_80489BDC(raster);
-        fn_80487DB0(image);
+    RwImageGammaCorrect(image);
+    if (RwRasterSetFromImage(raster, image) == NULL) {
+        RwRasterDestroy(raster);
+        RwImageDestroy(image);
         return NULL;
     }
-    fn_80487DB0(image);
+    RwImageDestroy(image);
 
-    texture = fn_8048CCDC(raster);
+    texture = RwTextureCreate(raster);
     if (texture == NULL) {
-        fn_80489BDC(raster);
+        RwRasterDestroy(raster);
         return NULL;
     }
-    fn_8048CE54(texture, name);
+    RwTextureSetName(texture, name);
     if (maskName != NULL) {
-        fn_8048CF00(texture, maskName);
+        RwTextureSetMaskName(texture, maskName);
     } else {
-        fn_8048CF00(texture, "");
+        RwTextureSetMaskName(texture, "");
     }
     return texture;
 }
 
 /* Reads a texture with its mip levels: each level from its own image file, unless the raster
  * generates them */
-static RwTexture *fn_8048C038(const RwChar *name, const RwChar *maskName) {
+static RwTexture *TextureDefaultMipmapRead(const RwChar *name, const RwChar *maskName) {
     RwChar nameBuffer[rwTEXTUREFILENAMELENGTH];
     RwChar maskBuffer[rwTEXTUREFILENAMELENGTH];
     RwImage *images[rwMAXTEXTUREMIPLEVELS];
@@ -358,121 +360,122 @@ static RwTexture *fn_8048C038(const RwChar *name, const RwChar *maskName) {
             rasterFormat |= rwRASTERFORMATAUTOMIPMAP;
         }
     }
-    fn_8048D0EC(nameBuffer, maskBuffer, 0, rasterFormat);
+    RwTextureGenerateMipmapName(nameBuffer, maskBuffer, 0, rasterFormat);
 
     width = 0;
     height = 0;
-    images[0] = fn_8048BA30(nameBuffer, maskBuffer, rasterFormat, &width, &height, &depth, &format);
+    images[0] = TextureImageReadAndSize(nameBuffer, maskBuffer, rasterFormat, &width, &height,
+                                        &depth, &format);
     if (images[0] == NULL) {
         return NULL;
     }
-    raster = fn_80489E74(width, height, depth, format);
+    raster = RwRasterCreate(width, height, depth, format);
     if (raster == NULL) {
-        fn_80487DB0(images[0]);
+        RwImageDestroy(images[0]);
         return NULL;
     }
 
     if (format & rwRASTERFORMATMIPMAP) {
         if (format & rwRASTERFORMATAUTOMIPMAP) {
             /* The raster generates its mip levels from the first */
-            if (fn_80489A1C(raster, images[0]) == NULL) {
-                fn_80489BDC(raster);
-                fn_80487DB0(images[0]);
+            if (RwRasterSetFromImage(raster, images[0]) == NULL) {
+                RwRasterDestroy(raster);
+                RwImageDestroy(images[0]);
                 return NULL;
             }
-            fn_80487DB0(images[0]);
+            RwImageDestroy(images[0]);
         } else {
             RwInt32 level;
-            RwInt32 numLevels = fn_80489CE4(raster);
+            RwInt32 numLevels = RwRasterGetNumLevels(raster);
 
             for (level = 1; level < numLevels; level++) {
                 TEXTURECOPYSTRING(nameBuffer, name, rwTEXTUREFILENAMELENGTH);
                 TEXTURECOPYMASKNAME(maskBuffer, maskName);
-                fn_8048D0EC(nameBuffer, maskBuffer, level, rasterFormat);
+                RwTextureGenerateMipmapName(nameBuffer, maskBuffer, level, rasterFormat);
 
                 /* Each level's image is read at the level's size */
-                fn_80489F70(raster, level, rwRASTERLOCKWRITE | rwRASTERLOCKNOFETCH);
+                RwRasterLock(raster, level, rwRASTERLOCKWRITE | rwRASTERLOCKNOFETCH);
                 width = raster->width;
                 height = raster->height;
                 depth = raster->depth;
                 format = (raster->cFormat << 8) | raster->cType;
-                fn_80489B40(raster);
+                RwRasterUnlock(raster);
 
-                images[level] = fn_8048BA30(nameBuffer, maskBuffer, rasterFormat, &width, &height,
-                                            &depth, &format);
+                images[level] = TextureImageReadAndSize(nameBuffer, maskBuffer, rasterFormat,
+                                                        &width, &height, &depth, &format);
                 if (images[level] == NULL) {
                     while (--level >= 0) {
-                        fn_80487DB0(images[level]);
+                        RwImageDestroy(images[level]);
                     }
-                    fn_80489BDC(raster);
+                    RwRasterDestroy(raster);
                     return NULL;
                 }
             }
 
             if (RwRasterGetFormat(raster) & (rwRASTERFORMATPAL4 | rwRASTERFORMATPAL8)) {
                 if (RwRasterGetFormat(raster) & rwRASTERFORMATPAL4) {
-                    fn_8048B860(palette, NULL, images, numLevels, 4);
+                    PalettizeMipmaps(palette, NULL, images, numLevels, 4);
                 } else {
-                    fn_8048B860(palette, NULL, images, numLevels, 8);
+                    PalettizeMipmaps(palette, NULL, images, numLevels, 8);
                 }
                 /* The levels share the first image's palette */
-                fn_804894B8(images[0]);
+                RwImageGammaCorrect(images[0]);
             } else {
                 for (level = 0; level < numLevels; level++) {
-                    fn_804894B8(images[level]);
+                    RwImageGammaCorrect(images[level]);
                 }
             }
 
             for (level = 0; level < numLevels; level++) {
-                if (fn_80489F70(raster, level, rwRASTERLOCKWRITE | rwRASTERLOCKNOFETCH) != NULL) {
-                    if (fn_80489A1C(raster, images[level]) == NULL) {
+                if (RwRasterLock(raster, level, rwRASTERLOCKWRITE | rwRASTERLOCKNOFETCH) != NULL) {
+                    if (RwRasterSetFromImage(raster, images[level]) == NULL) {
                         for (; level < numLevels; level++) {
-                            fn_80487DB0(images[level]);
+                            RwImageDestroy(images[level]);
                         }
-                        fn_80489BDC(raster);
+                        RwRasterDestroy(raster);
                         return NULL;
                     }
-                    fn_80489B40(raster);
+                    RwRasterUnlock(raster);
                 }
-                fn_80487DB0(images[level]);
+                RwImageDestroy(images[level]);
             }
         }
     } else {
-        fn_804894B8(images[0]);
-        if (fn_80489A1C(raster, images[0]) == NULL) {
-            fn_80489BDC(raster);
-            fn_80487DB0(images[0]);
+        RwImageGammaCorrect(images[0]);
+        if (RwRasterSetFromImage(raster, images[0]) == NULL) {
+            RwRasterDestroy(raster);
+            RwImageDestroy(images[0]);
             return NULL;
         }
-        fn_80487DB0(images[0]);
+        RwImageDestroy(images[0]);
     }
 
-    texture = fn_8048CCDC(raster);
+    texture = RwTextureCreate(raster);
     if (texture == NULL) {
-        fn_80489BDC(raster);
+        RwRasterDestroy(raster);
         return NULL;
     }
-    fn_8048CE54(texture, name);
+    RwTextureSetName(texture, name);
     if (maskName != NULL) {
-        fn_8048CF00(texture, maskName);
+        RwTextureSetMaskName(texture, maskName);
     } else {
-        fn_8048CF00(texture, "");
+        RwTextureSetMaskName(texture, "");
     }
     return texture;
 }
 
 /* The default texture read: with mip levels when new textures are mipmapped */
-static RwTexture *fn_8048C5F4(const RwChar *name, const RwChar *maskName) {
+static RwTexture *TextureDefaultRead(const RwChar *name, const RwChar *maskName) {
     if (RWTEXTUREGLOBAL(haveTexMipmaps)) {
-        return fn_8048C038(name, maskName);
+        return TextureDefaultMipmapRead(name, maskName);
     }
-    return fn_8048BD84(name, maskName);
+    return TextureDefaultNormalRead(name, maskName);
 }
 
 /* The default mip level generation: each level is resampled from the one before, starting from
  * the image (or the raster's first level), then palettized and gamma corrected as the raster
  * needs */
-static RwRaster *fn_8048C634(RwRaster *raster, RwImage *image) {
+static RwRaster *TextureRasterDefaultBuildMipmaps(RwRaster *raster, RwImage *image) {
     RwImage *images[rwMAXTEXTUREMIPLEVELS];
     RwRGBA palette[256];
     RwInt32 autoMipmap;
@@ -483,20 +486,20 @@ static RwRaster *fn_8048C634(RwRaster *raster, RwImage *image) {
     RwInt32 height = raster->height;
 
     if (image == NULL) {
-        images[0] = fn_80487D08(width, height, 32);
+        images[0] = RwImageCreate(width, height, 32);
         if (images[0] != NULL) {
-            if (fn_80487E18(images[0]) == NULL) {
+            if (RwImageAllocatePixels(images[0]) == NULL) {
                 return NULL;
             }
-            fn_804899A8(images[0], raster);
+            RwImageSetFromRaster(images[0], raster);
         }
     } else if (image->depth != 32) {
-        images[0] = fn_80487D08(width, height, 32);
+        images[0] = RwImageCreate(width, height, 32);
         if (images[0] != NULL) {
-            if (fn_80487E18(images[0]) == NULL) {
+            if (RwImageAllocatePixels(images[0]) == NULL) {
                 return NULL;
             }
-            fn_804893B8(images[0], image);
+            RwImageCopy(images[0], image);
         }
     } else {
         images[0] = image;
@@ -509,17 +512,17 @@ static RwRaster *fn_8048C634(RwRaster *raster, RwImage *image) {
     autoMipmap = raster->cFormat & (rwRASTERFORMATAUTOMIPMAP >> 8);
     raster->cFormat &= ~autoMipmap;
 
-    numLevels = fn_80489CE4(raster);
+    numLevels = RwRasterGetNumLevels(raster);
     for (level = 1; level < numLevels; level++) {
         images[level] = NULL;
-        if (fn_80489F70(raster, level, rwRASTERLOCKREAD) != NULL) {
-            images[level] = fn_8048A96C(images[level - 1], raster->width, raster->height);
-            fn_80489B40(raster);
+        if (RwRasterLock(raster, level, rwRASTERLOCKREAD) != NULL) {
+            images[level] = RwImageCreateResample(images[level - 1], raster->width, raster->height);
+            RwRasterUnlock(raster);
         }
         if (images[level] == NULL) {
             while (--level >= 0) {
                 if (images[level] != image) {
-                    fn_80487DB0(images[level]);
+                    RwImageDestroy(images[level]);
                 }
             }
             raster->cFormat |= autoMipmap;
@@ -529,40 +532,40 @@ static RwRaster *fn_8048C634(RwRaster *raster, RwImage *image) {
 
     if (RwRasterGetFormat(raster) & (rwRASTERFORMATPAL4 | rwRASTERFORMATPAL8)) {
         if (RwRasterGetFormat(raster) & rwRASTERFORMATPAL4) {
-            if (!fn_8048B860(palette, image, images, numLevels, 4)) {
+            if (!PalettizeMipmaps(palette, image, images, numLevels, 4)) {
                 for (level = 0; level < numLevels; level++) {
                     if (images[0] != image) {
-                        fn_80487DB0(images[0]);
+                        RwImageDestroy(images[0]);
                     }
                     raster->cFormat |= autoMipmap;
                     return NULL;
                 }
             }
         } else {
-            if (!fn_8048B860(palette, image, images, numLevels, 8)) {
+            if (!PalettizeMipmaps(palette, image, images, numLevels, 8)) {
                 for (level = 0; level < numLevels; level++) {
                     if (images[0] != image) {
-                        fn_80487DB0(images[0]);
+                        RwImageDestroy(images[0]);
                     }
                     raster->cFormat |= autoMipmap;
                     return NULL;
                 }
             }
         }
-        fn_804894B8(images[0]);
+        RwImageGammaCorrect(images[0]);
     } else {
         for (level = 0; level < numLevels; level++) {
-            fn_804894B8(images[level]);
+            RwImageGammaCorrect(images[level]);
         }
     }
 
     for (level = 0; level < numLevels; level++) {
-        if (fn_80489F70(raster, level, rwRASTERLOCKWRITE | rwRASTERLOCKNOFETCH) != NULL) {
-            fn_80489A1C(raster, images[level]);
-            fn_80489B40(raster);
+        if (RwRasterLock(raster, level, rwRASTERLOCKWRITE | rwRASTERLOCKNOFETCH) != NULL) {
+            RwRasterSetFromImage(raster, images[level]);
+            RwRasterUnlock(raster);
         }
         if (images[level] != image) {
-            fn_80487DB0(images[level]);
+            RwImageDestroy(images[level]);
         }
     }
     raster->cFormat |= autoMipmap;
@@ -570,17 +573,17 @@ static RwRaster *fn_8048C634(RwRaster *raster, RwImage *image) {
 }
 
 /* The default texture find: in the current dictionary, else in every dictionary */
-static RwTexture *fn_8048C91C(const RwChar *name) {
+static RwTexture *TextureDefaultFind(const RwChar *name) {
     rwTextureGlobals *globals =
-        RWPLUGINOFFSET(rwTextureGlobals, lbl_805F15B4, lbl_805F15D4.globalsOffset);
+        RWPLUGINOFFSET(rwTextureGlobals, RwEngineInstance, textureModule.globalsOffset);
     RwLLLink *link;
 
     if (globals->currentTexDict != NULL) {
-        return fn_8048CFFC(globals->currentTexDict, name);
+        return RwTexDictionaryFindNamedTexture(globals->currentTexDict, name);
     }
     for (link = globals->texDictList.link.next; link != &globals->texDictList.link;
          link = link->next) {
-        RwTexture *texture = fn_8048CFFC(DICTFROMLINK(link), name);
+        RwTexture *texture = RwTexDictionaryFindNamedTexture(DICTFROMLINK(link), name);
 
         if (texture != NULL) {
             return texture;
@@ -589,27 +592,27 @@ static RwTexture *fn_8048C91C(const RwChar *name) {
     return NULL;
 }
 
-RwBool fn_8048C9A8(RwBool enable) {
+RwBool RwTextureSetMipmapping(RwBool enable) {
     RWTEXTUREGLOBAL(haveTexMipmaps) = enable;
     return TRUE;
 }
 
-RwBool fn_8048C9C0(void) {
+RwBool RwTextureGetMipmapping(void) {
     return RWTEXTUREGLOBAL(haveTexMipmaps);
 }
 
-RwBool fn_8048C9D4(RwBool enable) {
+RwBool RwTextureSetAutoMipmapping(RwBool enable) {
     RWTEXTUREGLOBAL(generateTexMipmaps) = enable;
     return TRUE;
 }
 
-RwBool fn_8048C9EC(void) {
+RwBool RwTextureGetAutoMipmapping(void) {
     return RWTEXTUREGLOBAL(generateTexMipmaps);
 }
 
-RwTexture *fn_8048CA00(RwTexture *texture, RwRaster *raster) {
+RwTexture *RwTextureSetRaster(RwTexture *texture, RwRaster *raster) {
     if (raster != NULL) {
-        if (lbl_805F15B4->stdFunc[rwSTANDARDTEXTURESETRASTER](texture, raster, 0)) {
+        if (RwEngineInstance->stdFunc[rwSTANDARDTEXTURESETRASTER](texture, raster, 0)) {
             return texture;
         }
         return NULL;
@@ -618,7 +621,7 @@ RwTexture *fn_8048CA00(RwTexture *texture, RwRaster *raster) {
     return texture;
 }
 
-RwTexDictionary *fn_8048CA64(void) {
+RwTexDictionary *RwTexDictionaryCreate(void) {
     RwTexDictionary *dict;
 
     dict = (RwTexDictionary *)RwFreeListAlloc(RWTEXTUREGLOBAL(texDictFreeList),
@@ -629,25 +632,25 @@ RwTexDictionary *fn_8048CA64(void) {
     RWOBJECTINITIALIZE(&dict->object, rwTEXDICTIONARY, 0);
     rwLinkListAddLLLink(&RWTEXTUREGLOBAL(texDictList), &dict->lInInstance);
     rwLinkListInitialize(&dict->texturesInDict);
-    fn_8048209C(&lbl_8056E048, dict);
+    _rwPluginRegistryInitObject(&texDictTKList, dict);
     return dict;
 }
 
-RwBool fn_8048CB38(RwTexDictionary *dict) {
+RwBool RwTexDictionaryDestroy(RwTexDictionary *dict) {
     if (RWTEXTUREGLOBAL(currentTexDict) == dict) {
         RWTEXTUREGLOBAL(currentTexDict) = NULL;
     }
-    /* fn_8048CD8C returns a RwBool, which the walk reads as its texture result: the walk continues
-     * while it is not FALSE */
-    fn_8048CBE0(dict, (RwTextureCallBack)fn_8048CD8C, NULL);
-    fn_80482144(&lbl_8056E048, dict);
+    /* RwTextureDestroy returns a RwBool, which the walk reads as its texture result: the walk
+     * continues while it is not FALSE */
+    RwTexDictionaryForAllTextures(dict, (RwTextureCallBack)RwTextureDestroy, NULL);
+    _rwPluginRegistryDeInitObject(&texDictTKList, dict);
     rwLinkListRemoveLLLink(&dict->lInInstance);
     RwFreeListFree(RWTEXTUREGLOBAL(texDictFreeList), dict);
     return TRUE;
 }
 
-const RwTexDictionary *fn_8048CBE0(const RwTexDictionary *dict, RwTextureCallBack callBack,
-                                   void *data) {
+const RwTexDictionary *RwTexDictionaryForAllTextures(const RwTexDictionary *dict,
+                                                     RwTextureCallBack callBack, void *data) {
     RwLLLink *next;
     RwLLLink *link;
     const RwLLLink *end = &dict->texturesInDict.link;
@@ -661,7 +664,9 @@ const RwTexDictionary *fn_8048CBE0(const RwTexDictionary *dict, RwTextureCallBac
     return dict;
 }
 
-RwBool fn_8048CC54(RwTexDictionary *(*callBack)(RwTexDictionary *dict, void *data), void *data) {
+RwBool RwTexDictionaryForAllTexDictionaries(RwTexDictionary *(*callBack)(RwTexDictionary *dict,
+                                                                         void *data),
+                                            void *data) {
     RwLinkList *list = &RWTEXTUREGLOBAL(texDictList);
     RwLLLink *link = list->link.next;
 
@@ -678,7 +683,7 @@ RwBool fn_8048CC54(RwTexDictionary *(*callBack)(RwTexDictionary *dict, void *dat
 
 /* Creates a texture of a raster: unnamed, in no dictionary, wrapping and filtered to the nearest
  * texel */
-RwTexture *fn_8048CCDC(RwRaster *raster) {
+RwTexture *RwTextureCreate(RwRaster *raster) {
     RwTexture *texture;
 
     texture = (RwTexture *)RwFreeListAlloc(RWTEXTUREGLOBAL(textureFreeList),
@@ -694,7 +699,7 @@ RwTexture *fn_8048CCDC(RwRaster *raster) {
                                     (rwTEXTUREADDRESSWRAP << 8) | (rwTEXTUREADDRESSWRAP << 12);
         texture->filterAddressing =
             (texture->filterAddressing & ~rwTEXTUREFILTERMODEMASK) | rwFILTERNEAREST;
-        fn_8048209C(&lbl_8056E030, texture);
+        _rwPluginRegistryInitObject(&textureTKList, texture);
     }
     return texture;
 }
@@ -703,12 +708,12 @@ RwTexture *fn_8048CCDC(RwRaster *raster) {
 static inline RwBool TextureFree(RwTexture *texture) {
     /* The plugins see the texture referenced while they are deinitialized */
     texture->refCount++;
-    fn_80482144(&lbl_8056E030, texture);
+    _rwPluginRegistryDeInitObject(&textureTKList, texture);
     if (texture->dict != NULL) {
         rwLinkListRemoveLLLink(&texture->lInDictionary);
     }
     if (texture->raster != NULL) {
-        fn_80489BDC(texture->raster);
+        RwRasterDestroy(texture->raster);
         texture->raster = NULL;
     }
     texture->refCount--;
@@ -717,7 +722,7 @@ static inline RwBool TextureFree(RwTexture *texture) {
 }
 
 /* Releases a reference to a texture; the last one destroys it and its raster */
-RwBool fn_8048CD8C(RwTexture *texture) {
+RwBool RwTextureDestroy(RwTexture *texture) {
     RwBool result = TRUE;
 
     texture->refCount--;
@@ -727,18 +732,18 @@ RwBool fn_8048CD8C(RwTexture *texture) {
     return result;
 }
 
-RwTexture *fn_8048CE54(RwTexture *texture, const RwChar *name) {
+RwTexture *RwTextureSetName(RwTexture *texture, const RwChar *name) {
     TEXTURECOPYSTRING(texture->name, name, rwTEXTUREBASENAMELENGTH);
     return texture;
 }
 
-RwTexture *fn_8048CF00(RwTexture *texture, const RwChar *maskName) {
+RwTexture *RwTextureSetMaskName(RwTexture *texture, const RwChar *maskName) {
     TEXTURECOPYSTRING(texture->mask, maskName, rwTEXTUREBASENAMELENGTH);
     return texture;
 }
 
 /* Moves a texture into a dictionary */
-RwTexture *fn_8048CFAC(RwTexDictionary *dict, RwTexture *texture) {
+RwTexture *RwTexDictionaryAddTexture(RwTexDictionary *dict, RwTexture *texture) {
     if (texture->dict != NULL) {
         rwLinkListRemoveLLLink(&texture->lInDictionary);
     }
@@ -771,7 +776,7 @@ static inline RwBool TextureNamesMatch(const RwChar *name1, const RwChar *name2)
     return FALSE;
 }
 
-RwTexture *fn_8048CFFC(RwTexDictionary *dict, const RwChar *name) {
+RwTexture *RwTexDictionaryFindNamedTexture(RwTexDictionary *dict, const RwChar *name) {
     RwLLLink *link = dict->texturesInDict.link.next;
     RwLLLink *end = &dict->texturesInDict.link;
 
@@ -786,16 +791,17 @@ RwTexture *fn_8048CFFC(RwTexDictionary *dict, const RwChar *name) {
     return NULL;
 }
 
-RwTexDictionary *fn_8048D0C4(RwTexDictionary *dict) {
+RwTexDictionary *RwTexDictionarySetCurrent(RwTexDictionary *dict) {
     RWTEXTUREGLOBAL(currentTexDict) = dict;
     return dict;
 }
 
-RwTexDictionary *fn_8048D0D8(void) {
+RwTexDictionary *RwTexDictionaryGetCurrent(void) {
     return RWTEXTUREGLOBAL(currentTexDict);
 }
 
-RwBool fn_8048D0EC(RwChar *name, RwChar *maskName, RwUInt8 mipLevel, RwInt32 format) {
+RwBool RwTextureGenerateMipmapName(RwChar *name, RwChar *maskName, RwUInt8 mipLevel,
+                                   RwInt32 format) {
     RwTextureCallBackMipmapName callBack = RWTEXTUREGLOBAL(mipmapNameCallBack);
 
     if (callBack != NULL) {
@@ -806,7 +812,7 @@ RwBool fn_8048D0EC(RwChar *name, RwChar *maskName, RwUInt8 mipLevel, RwInt32 for
 
 /* Reads a texture: one already found gains a reference, else it is read and joins the current
  * dictionary */
-RwTexture *fn_8048D130(const RwChar *name, const RwChar *maskName) {
+RwTexture *RwTextureRead(const RwChar *name, const RwChar *maskName) {
     RwTexture *texture = RWTEXTUREGLOBAL(textureFindCallBack)(name);
 
     if (texture != NULL) {
@@ -823,29 +829,32 @@ RwTexture *fn_8048D130(const RwChar *name, const RwChar *maskName) {
         return NULL;
     }
     if (RWTEXTUREGLOBAL(currentTexDict) != NULL) {
-        fn_8048CFAC(RWTEXTUREGLOBAL(currentTexDict), texture);
+        RwTexDictionaryAddTexture(RWTEXTUREGLOBAL(currentTexDict), texture);
     }
     return texture;
 }
 
-RwInt32 fn_8048D280(RwInt32 size, RwUInt32 pluginID, RwPluginObjectConstructor constructCB,
-                    RwPluginObjectDestructor destructCB, RwPluginObjectCopy copyCB) {
-    return fn_80481DC8(&lbl_8056E030, size, pluginID, constructCB, destructCB, copyCB);
+RwInt32 RwTextureRegisterPlugin(RwInt32 size, RwUInt32 pluginID,
+                                RwPluginObjectConstructor constructCB,
+                                RwPluginObjectDestructor destructCB, RwPluginObjectCopy copyCB) {
+    return _rwPluginRegistryAddPlugin(&textureTKList, size, pluginID, constructCB, destructCB,
+                                      copyCB);
 }
 
-RwBool fn_8048D2C0(RwRaster *raster, RwImage *image) {
+RwBool RwTextureRasterGenerateMipmaps(RwRaster *raster, RwImage *image) {
     return RWTEXTUREGLOBAL(mipmapGenerationCallBack)(raster, image) != NULL;
 }
 
 /* (The free list block counts follow the unit's string literals in .sdata) */
-static RwInt32 lbl_805EDF0C = 128; /* textures per free list block */
-static RwInt32 lbl_805EDF10 = 1;   /* texture free list blocks to preallocate */
-static RwInt32 lbl_805EDF14 = 5;   /* texture dictionaries per free list block */
-static RwInt32 lbl_805EDF18 = 1;   /* texture dictionary free list blocks to preallocate */
+static RwInt32 _rwTextureFreeListBlockSize = 128;     /* textures per free list block */
+static RwInt32 _rwTextureFreeListPreallocBlocks = 1;  /* texture free list blocks to preallocate */
+static RwInt32 _rwTexDictionaryFreeListBlockSize = 5; /* texture dictionaries per free list block */
+/* texture dictionary free list blocks to preallocate */
+static RwInt32 _rwTexDictionaryFreeListPreallocBlocks = 1;
 
 /* Closes the texture module: the buffer at 0x24, the dictionary created on opening, and the free
  * lists */
-void *fn_8048D300(void *instance, RwInt32 offset, RwInt32 size) {
+void *_rwTextureClose(void *instance, RwInt32 offset, RwInt32 size) {
     if (RWTEXTUREGLOBAL(field_0x24) != NULL) {
         RwFree(RWTEXTUREGLOBAL(field_0x24));
         RWTEXTUREGLOBAL(field_0x24) = NULL;
@@ -860,64 +869,65 @@ void *fn_8048D300(void *instance, RwInt32 offset, RwInt32 size) {
             RwTexDictionary *dict = DICTFROMLINK(link);
             RwLLLink *next = link->next;
 
-            if (dict == lbl_805F15D0) {
-                fn_8048CB38(lbl_805F15D0);
-                lbl_805F15D0 = NULL;
+            if (dict == dummyTexDict) {
+                RwTexDictionaryDestroy(dummyTexDict);
+                dummyTexDict = NULL;
                 break;
             }
             link = next;
         }
     }
     if (RWTEXTUREGLOBAL(textureFreeList) != NULL) {
-        fn_8047FCDC(RWTEXTUREGLOBAL(textureFreeList));
+        RwFreeListDestroy(RWTEXTUREGLOBAL(textureFreeList));
         RWTEXTUREGLOBAL(textureFreeList) = NULL;
     }
     if (RWTEXTUREGLOBAL(texDictFreeList) != NULL) {
-        fn_8047FCDC(RWTEXTUREGLOBAL(texDictFreeList));
+        RwFreeListDestroy(RWTEXTUREGLOBAL(texDictFreeList));
         RWTEXTUREGLOBAL(texDictFreeList) = NULL;
     }
-    lbl_805F15D4.numInstances--;
+    textureModule.numInstances--;
     return instance;
 }
 
 /* Opens the texture module: its free lists, a dictionary that becomes the current one, and the
  * default read, find, mip level generation and mip level name callbacks */
-void *fn_8048D4DC(void *instance, RwInt32 offset, RwInt32 size) {
-    lbl_805F15D4.globalsOffset = offset;
-    RWTEXTUREGLOBAL(textureFreeList) =
-        fn_8047FC04(lbl_8056E030.sizeOfStruct, lbl_805EDF0C, 4, lbl_805EDF10, &lbl_805E2D10,
-                    rwMEMHINTDUR_GLOBAL | rwID_TEXTURE);
+void *_rwTextureOpen(void *instance, RwInt32 offset, RwInt32 size) {
+    textureModule.globalsOffset = offset;
+    RWTEXTUREGLOBAL(textureFreeList) = RwFreeListCreateAndPreallocateSpace(
+        textureTKList.sizeOfStruct, _rwTextureFreeListBlockSize, 4,
+        _rwTextureFreeListPreallocBlocks, &_rwTextureFreeList, rwMEMHINTDUR_GLOBAL | rwID_TEXTURE);
     if (RWTEXTUREGLOBAL(textureFreeList) == NULL) {
         return NULL;
     }
-    RWTEXTUREGLOBAL(texDictFreeList) =
-        fn_8047FC04(lbl_8056E048.sizeOfStruct, lbl_805EDF14, 4, lbl_805EDF18, &lbl_805E2D34,
-                    rwMEMHINTDUR_GLOBAL | rwID_TEXTUREMODULE);
+    RWTEXTUREGLOBAL(texDictFreeList) = RwFreeListCreateAndPreallocateSpace(
+        texDictTKList.sizeOfStruct, _rwTexDictionaryFreeListBlockSize, 4,
+        _rwTexDictionaryFreeListPreallocBlocks, &_rwTexDictionaryFreeList,
+        rwMEMHINTDUR_GLOBAL | rwID_TEXTUREMODULE);
     if (RWTEXTUREGLOBAL(texDictFreeList) == NULL) {
-        fn_8047FCDC(RWTEXTUREGLOBAL(textureFreeList));
+        RwFreeListDestroy(RWTEXTUREGLOBAL(textureFreeList));
         RWTEXTUREGLOBAL(textureFreeList) = NULL;
         return NULL;
     }
 
     rwLinkListInitialize(&RWTEXTUREGLOBAL(texDictList));
-    lbl_805F15D4.numInstances++;
+    textureModule.numInstances++;
 
-    lbl_805F15D0 = fn_8048CA64();
-    RWTEXTUREGLOBAL(currentTexDict) = lbl_805F15D0;
+    dummyTexDict = RwTexDictionaryCreate();
+    RWTEXTUREGLOBAL(currentTexDict) = dummyTexDict;
     if (RWTEXTUREGLOBAL(currentTexDict) == NULL) {
-        fn_8047FCDC(RWTEXTUREGLOBAL(texDictFreeList));
+        RwFreeListDestroy(RWTEXTUREGLOBAL(texDictFreeList));
         RWTEXTUREGLOBAL(texDictFreeList) = NULL;
-        fn_8047FCDC(RWTEXTUREGLOBAL(textureFreeList));
+        RwFreeListDestroy(RWTEXTUREGLOBAL(textureFreeList));
         RWTEXTUREGLOBAL(textureFreeList) = NULL;
         return NULL;
     }
 
     RWTEXTUREGLOBAL(haveTexMipmaps) = FALSE;
     RWTEXTUREGLOBAL(generateTexMipmaps) = FALSE;
-    RWTEXTUREGLOBAL(textureFindCallBack) = fn_8048C91C;
-    RWTEXTUREGLOBAL(textureReadCallBack) = fn_8048C5F4;
-    RWTEXTUREGLOBAL(mipmapGenerationCallBack) = fn_8048C634;
-    RWTEXTUREGLOBAL(mipmapNameCallBack) = fn_8048B6AC;
+    RWTEXTUREGLOBAL(textureFindCallBack) = TextureDefaultFind;
+    RWTEXTUREGLOBAL(textureReadCallBack) = TextureDefaultRead;
+    RWTEXTUREGLOBAL(mipmapGenerationCallBack) = TextureRasterDefaultBuildMipmaps;
+    RWTEXTUREGLOBAL(mipmapNameCallBack) = TextureDefaultMipmapName;
     RWTEXTUREGLOBAL(field_0x24) = NULL;
     RWTEXTUREGLOBAL(field_0x28) = 0;
     return instance;

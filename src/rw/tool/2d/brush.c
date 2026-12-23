@@ -9,7 +9,7 @@ static RwInt32 lbl_805EDDF0 = 8; /* brush free list entries per block */
 static RwInt32 lbl_805EDDF4 = 1; /* brush free list blocks to preallocate */
 
 void fn_80470474(void) {
-    fn_8047FCDC(lbl_805E1950.brushFreeList);
+    RwFreeListDestroy(lbl_805E1950.brushFreeList);
     lbl_805E1950.brushFreeList = NULL;
     RwFree(lbl_805E1950.vertexBuffer);
     lbl_805E1950.vertexBuffer = NULL;
@@ -18,8 +18,9 @@ void fn_80470474(void) {
 RwBool fn_804704D4(void) {
     lbl_805E1950.vertexBuffer =
         RwMalloc(rt2dVERTEXBUFFERSIZE * sizeof(RwIm3DVertex), rwMEMHINTDUR_GLOBAL | rwID_2DPLUGIN);
-    lbl_805E1950.brushFreeList = fn_8047FC04(sizeof(Rt2dBrush), lbl_805EDDF0, 16, lbl_805EDDF4,
-                                             &lbl_805E18E0, rwMEMHINTDUR_GLOBAL | rwID_2DBRUSH);
+    lbl_805E1950.brushFreeList =
+        RwFreeListCreateAndPreallocateSpace(sizeof(Rt2dBrush), lbl_805EDDF0, 16, lbl_805EDDF4,
+                                            &lbl_805E18E0, rwMEMHINTDUR_GLOBAL | rwID_2DBRUSH);
     return TRUE;
 }
 
@@ -56,7 +57,7 @@ Rt2dBrush *fn_8047054C(void) {
 RwBool fn_80470620(Rt2dBrush *brush) {
     if (--brush->refCount <= 0) {
         if (brush->texture != NULL) {
-            fn_8048CD8C(brush->texture);
+            RwTextureDestroy(brush->texture);
         }
         RwFreeListFree(lbl_805E1950.brushFreeList, brush);
         return TRUE;
@@ -135,7 +136,7 @@ Rt2dBrush *fn_80470A4C(Rt2dBrush *brush, RwTexture *texture) {
         brush->flag &= ~FIELDUV;
     }
     if (brush->texture != NULL) {
-        fn_8048CD8C(brush->texture);
+        RwTextureDestroy(brush->texture);
     }
     brush->texture = texture;
     return brush;

@@ -10,7 +10,7 @@ typedef struct rwCameraGlobals {
 CHECK_SIZEOF(rwCameraGlobals, 0x4);
 
 #define RWCAMERAGLOBAL(var)                                                                        \
-    (RWPLUGINOFFSET(rwCameraGlobals, lbl_805F15B4, lbl_805F15A8.globalsOffset)->var)
+    (RWPLUGINOFFSET(rwCameraGlobals, RwEngineInstance, cameraModule.globalsOffset)->var)
 
 /* The frame a camera is attached to */
 #define CAMERAFRAME(camera) ((RwFrame *)(camera)->object.parent)
@@ -36,9 +36,9 @@ CHECK_SIZEOF(rwCameraGlobals, 0x4);
         (frustumPlane)->plane.normal.x = (edgeA).y * (edgeB).z - (edgeA).z * (edgeB).y;            \
         (frustumPlane)->plane.normal.y = (edgeA).z * (edgeB).x - (edgeA).x * (edgeB).z;            \
         (frustumPlane)->plane.normal.z = (edgeA).x * (edgeB).y - (edgeA).y * (edgeB).x;            \
-        recip_ = fn_80482394((frustumPlane)->plane.normal.x * (frustumPlane)->plane.normal.x +     \
-                             (frustumPlane)->plane.normal.y * (frustumPlane)->plane.normal.y +     \
-                             (frustumPlane)->plane.normal.z * (frustumPlane)->plane.normal.z);     \
+        recip_ = _rwInvSqrt((frustumPlane)->plane.normal.x * (frustumPlane)->plane.normal.x +      \
+                            (frustumPlane)->plane.normal.y * (frustumPlane)->plane.normal.y +      \
+                            (frustumPlane)->plane.normal.z * (frustumPlane)->plane.normal.z);      \
         (frustumPlane)->plane.normal.x *= recip_;                                                  \
         (frustumPlane)->plane.normal.y *= recip_;                                                  \
         (frustumPlane)->plane.normal.z *= recip_;                                                  \
@@ -61,20 +61,20 @@ CHECK_SIZEOF(rwCameraGlobals, 0x4);
     } while (0)
 
 /* The camera plugin registry */
-RwPluginRegistry lbl_8056DF70 = {sizeof(RwCamera), sizeof(RwCamera), 0, 0, NULL, NULL};
+RwPluginRegistry cameraTKList = {sizeof(RwCamera), sizeof(RwCamera), 0, 0, NULL, NULL};
 
-static RwFreeList lbl_805E2B20; /* the camera free list */
+static RwFreeList _rwCameraFreeList;
 
-static RwInt32 lbl_805EDED8 = 4; /* cameras per free list block */
-static RwInt32 lbl_805EDEDC = 1; /* free list blocks to preallocate */
+static RwInt32 _rwCameraFreeListBlockSize = 4;      /* cameras per free list block */
+static RwInt32 _rwCameraFreeListPreallocBlocks = 1; /* free list blocks to preallocate */
 
-static RwModuleInfo lbl_805F15A8; /* the camera module */
+static RwModuleInfo cameraModule;
 
 /* Sets the depth scale and shift that map a camera's reciprocal depth (or depth, for a parallel
  * camera) into the device's depth range, just inside it */
 static void CameraUpdateZShiftScale(RwCamera *camera) {
-    RwReal zBufferNear = lbl_805F15B4->dOpenDevice.zBufferNear;
-    RwReal zBufferFar = lbl_805F15B4->dOpenDevice.zBufferFar;
+    RwReal zBufferNear = RwEngineInstance->dOpenDevice.zBufferNear;
+    RwReal zBufferFar = RwEngineInstance->dOpenDevice.zBufferFar;
     RwReal nearDepth;
     RwReal farDepth;
     RwReal inset;
@@ -102,7 +102,7 @@ static void CameraUpdateZShiftScale(RwCamera *camera) {
 
 /* The perspective frustum's corners in the world, near then far, and its planes: far, near, then
  * the four sides */
-static void fn_804842C8(RwCamera *camera) {
+static void CameraBuildPerspClipPlanes(RwCamera *camera) {
     RwV3d temp;
     RwV3d edge;
     RwV3d right;
@@ -219,7 +219,7 @@ static void fn_804842C8(RwCamera *camera) {
 
 /* The perspective view matrix: from the world into the camera's view, with the view window and
  * offset mapped into [0, 1] */
-static RwCamera *fn_80484AAC(RwCamera *camera) {
+static RwCamera *CameraBuildPerspViewMatrix(RwCamera *camera) {
     RwReal scale;
     RwV3d row;
     RwMatrix *ltm = &CAMERAFRAME(camera)->ltm;
@@ -259,13 +259,13 @@ static RwCamera *fn_80484AAC(RwCamera *camera) {
     viewMatrix->at.z = ltm->at.z;
     viewMatrix->pos.z = -(ltm->pos.x * ltm->at.x + ltm->pos.y * ltm->at.y + ltm->pos.z * ltm->at.z);
 
-    fn_8047E990(viewMatrix, NULL);
+    RwMatrixOptimize(viewMatrix, NULL);
     return camera;
 }
 
 /* The parallel frustum's corners in the world, near then far, and its planes: far, near, then
  * the four sides */
-static void fn_80484C10(RwCamera *camera) {
+static void CameraBuildParallelClipPlanes(RwCamera *camera) {
     RwReal width;
     RwReal height;
     RwReal nearPlane;
@@ -305,7 +305,7 @@ static void fn_80484C10(RwCamera *camera) {
     offset = (1.0f - farPlane) * offsetY;
     corners[4].y = corners[5].y = height + offset;
     corners[6].y = corners[7].y = -height + offset;
-    fn_804824A4(corners, corners, 8, ltm);
+    RwV3dTransformPoints(corners, corners, 8, ltm);
 
     /* The far plane faces along the view, through the far corners */
     camera->frustumPlanes[0].plane.normal = ltm->at;
@@ -336,7 +336,7 @@ static void fn_80484C10(RwCamera *camera) {
 
 /* The parallel view matrix: from the world into the camera's view, with the view window and
  * offset mapped into [0, 1] */
-static RwCamera *fn_80485124(RwCamera *camera) {
+static RwCamera *CameraBuildParallelViewMatrix(RwCamera *camera) {
     RwReal scale;
     RwV3d row;
     RwMatrix *ltm = &CAMERAFRAME(camera)->ltm;
@@ -376,29 +376,29 @@ static RwCamera *fn_80485124(RwCamera *camera) {
     viewMatrix->at.z = ltm->at.z;
     viewMatrix->pos.z = -(ltm->pos.x * ltm->at.x + ltm->pos.y * ltm->at.y + ltm->pos.z * ltm->at.z);
 
-    fn_8047E990(viewMatrix, NULL);
+    RwMatrixOptimize(viewMatrix, NULL);
     return camera;
 }
 
 /* Updates a camera when its frame moves: its view matrix, frustum and the frustum's bounding box */
-static void *fn_8048528C(void *object) {
+static void *CameraSync(void *object) {
     RwCamera *camera = (RwCamera *)object;
 
     if (camera->projectionType == rwPERSPECTIVE) {
-        fn_80484AAC(camera);
-        fn_804842C8(camera);
+        CameraBuildPerspViewMatrix(camera);
+        CameraBuildPerspClipPlanes(camera);
     } else {
-        fn_80485124(camera);
-        fn_80484C10(camera);
+        CameraBuildParallelViewMatrix(camera);
+        CameraBuildParallelClipPlanes(camera);
     }
-    fn_8048349C(&camera->frustumBoundBox, camera->frustumCorners, 8);
+    RwBBoxCalculate(&camera->frustumBoundBox, camera->frustumCorners, 8);
     return object;
 }
 
 /* The default end of a camera update: the device's, after which no camera is current */
-static RwCamera *fn_804852F0(RwCamera *camera) {
-    if (lbl_805F15B4->stdFunc[rwSTANDARDCAMERAENDUPDATE](NULL, camera, 0)) {
-        lbl_805F15B4->curCamera = NULL;
+static RwCamera *CameraEndUpdate(RwCamera *camera) {
+    if (RwEngineInstance->stdFunc[rwSTANDARDCAMERAENDUPDATE](NULL, camera, 0)) {
+        RwEngineInstance->curCamera = NULL;
         return camera;
     }
     return NULL;
@@ -406,74 +406,74 @@ static RwCamera *fn_804852F0(RwCamera *camera) {
 
 /* The default start of a camera update: the camera is current, dirty frames are synchronized,
  * then the device's */
-static RwCamera *fn_80485354(RwCamera *camera) {
-    lbl_805F15B4->curCamera = camera;
-    fn_8048B354();
-    if (lbl_805F15B4->stdFunc[rwSTANDARDCAMERABEGINUPDATE](NULL, camera, 0)) {
-        fn_8049B148(camera);
+static RwCamera *CameraBeginUpdate(RwCamera *camera) {
+    RwEngineInstance->curCamera = camera;
+    _rwFrameSyncDirty();
+    if (RwEngineInstance->stdFunc[rwSTANDARDCAMERABEGINUPDATE](NULL, camera, 0)) {
+        _rwPipeInitForCamera(camera);
         return camera;
     }
     return NULL;
 }
 
-void *fn_804853C0(void *instance, RwInt32 offset, RwInt32 size) {
+void *_rwCameraClose(void *instance, RwInt32 offset, RwInt32 size) {
     if (RWCAMERAGLOBAL(cameraFreeList) != NULL) {
-        fn_8047FCDC(RWCAMERAGLOBAL(cameraFreeList));
+        RwFreeListDestroy(RWCAMERAGLOBAL(cameraFreeList));
         RWCAMERAGLOBAL(cameraFreeList) = NULL;
     }
-    lbl_805F15A8.numInstances--;
+    cameraModule.numInstances--;
     return instance;
 }
 
 /* Opens the camera module: its free list of cameras with their plugins' data */
-void *fn_80485424(void *instance, RwInt32 offset, RwInt32 size) {
-    lbl_805F15A8.globalsOffset = offset;
-    RWCAMERAGLOBAL(cameraFreeList) =
-        fn_8047FC04(lbl_8056DF70.sizeOfStruct, lbl_805EDED8, 4, lbl_805EDEDC, &lbl_805E2B20,
-                    rwMEMHINTDUR_GLOBAL | rwID_CAMERA);
+void *_rwCameraOpen(void *instance, RwInt32 offset, RwInt32 size) {
+    cameraModule.globalsOffset = offset;
+    RWCAMERAGLOBAL(cameraFreeList) = RwFreeListCreateAndPreallocateSpace(
+        cameraTKList.sizeOfStruct, _rwCameraFreeListBlockSize, 4, _rwCameraFreeListPreallocBlocks,
+        &_rwCameraFreeList, rwMEMHINTDUR_GLOBAL | rwID_CAMERA);
     if (RWCAMERAGLOBAL(cameraFreeList) == NULL) {
         return NULL;
     }
-    lbl_805F15A8.numInstances++;
+    cameraModule.numInstances++;
     return instance;
 }
 
-RwCamera *fn_804854B4(RwCamera *camera) {
+RwCamera *RwCameraEndUpdate(RwCamera *camera) {
     return camera->endUpdate(camera);
 }
 
-RwCamera *fn_804854DC(RwCamera *camera) {
+RwCamera *RwCameraBeginUpdate(RwCamera *camera) {
     return camera->beginUpdate(camera);
 }
 
-RwCamera *fn_80485504(RwCamera *camera, const RwV2d *offset) {
+RwCamera *RwCameraSetViewOffset(RwCamera *camera, const RwV2d *offset) {
     camera->viewOffset = *offset;
     if (CAMERAFRAME(camera) != NULL) {
-        fn_8048722C(CAMERAFRAME(camera));
+        RwFrameUpdateObjects(CAMERAFRAME(camera));
     }
     return camera;
 }
 
-RwCamera *fn_80485550(RwCamera *camera, RwReal nearPlane) {
+RwCamera *RwCameraSetNearClipPlane(RwCamera *camera, RwReal nearPlane) {
     camera->nearPlane = nearPlane;
     CameraUpdateZShiftScale(camera);
     if (CAMERAFRAME(camera) != NULL) {
-        fn_8048722C(CAMERAFRAME(camera));
+        RwFrameUpdateObjects(CAMERAFRAME(camera));
     }
     return camera;
 }
 
-RwCamera *fn_8048560C(RwCamera *camera, RwReal farPlane) {
+RwCamera *RwCameraSetFarClipPlane(RwCamera *camera, RwReal farPlane) {
     camera->farPlane = farPlane;
     CameraUpdateZShiftScale(camera);
     if (CAMERAFRAME(camera) != NULL) {
-        fn_8048722C(CAMERAFRAME(camera));
+        RwFrameUpdateObjects(CAMERAFRAME(camera));
     }
     return camera;
 }
 
 /* Whether a sphere is outside (0), crossing (1) or inside (2) a camera's frustum */
-RwInt32 fn_804856C8(const RwCamera *camera, const RwSphere *sphere) {
+RwInt32 RwCameraFrustumTestSphere(const RwCamera *camera, const RwSphere *sphere) {
     const RwFrustumPlane *frustumPlane = camera->frustumPlanes;
     RwInt32 result = 2;
     RwInt32 numPlanes = 6;
@@ -498,28 +498,28 @@ RwInt32 fn_804856C8(const RwCamera *camera, const RwSphere *sphere) {
 }
 
 /* Clears a camera's rasters with the device */
-RwCamera *fn_804857BC(RwCamera *camera, RwRGBA *color, RwInt32 clearMode) {
-    if (lbl_805F15B4->stdFunc[rwSTANDARDCAMERACLEAR](camera, color, clearMode)) {
+RwCamera *RwCameraClear(RwCamera *camera, RwRGBA *color, RwInt32 clearMode) {
+    if (RwEngineInstance->stdFunc[rwSTANDARDCAMERACLEAR](camera, color, clearMode)) {
         return camera;
     }
     return NULL;
 }
 
 /* Shows a camera's frame buffer */
-RwCamera *fn_80485808(RwCamera *camera, void *device, RwUInt32 flags) {
-    if (fn_80489D44(camera->frameBuffer, device, flags)) {
+RwCamera *RwCameraShowRaster(RwCamera *camera, void *device, RwUInt32 flags) {
+    if (RwRasterShowRaster(camera->frameBuffer, device, flags)) {
         return camera;
     }
     return NULL;
 }
 
-RwCamera *fn_8048584C(RwCamera *camera, RwInt32 projection) {
+RwCamera *RwCameraSetProjection(RwCamera *camera, RwInt32 projection) {
     switch (projection) {
     case rwPERSPECTIVE:
     case rwPARALLEL:
         camera->projectionType = projection;
         if (CAMERAFRAME(camera) != NULL) {
-            fn_8048722C(CAMERAFRAME(camera));
+            RwFrameUpdateObjects(CAMERAFRAME(camera));
         }
         CameraUpdateZShiftScale(camera);
         return camera;
@@ -529,30 +529,32 @@ RwCamera *fn_8048584C(RwCamera *camera, RwInt32 projection) {
     }
 }
 
-RwCamera *fn_80485950(RwCamera *camera, const RwV2d *viewWindow) {
+RwCamera *RwCameraSetViewWindow(RwCamera *camera, const RwV2d *viewWindow) {
     camera->viewWindow = *viewWindow;
     camera->recipViewWindow.x = 1.0f / camera->viewWindow.x;
     camera->recipViewWindow.y = 1.0f / camera->viewWindow.y;
     if (CAMERAFRAME(camera) != NULL) {
-        fn_8048722C(CAMERAFRAME(camera));
+        RwFrameUpdateObjects(CAMERAFRAME(camera));
     }
     return camera;
 }
 
-RwInt32 fn_804859B8(RwInt32 size, RwUInt32 pluginID, RwPluginObjectConstructor constructCB,
-                    RwPluginObjectDestructor destructCB, RwPluginObjectCopy copyCB) {
-    return fn_80481DC8(&lbl_8056DF70, size, pluginID, constructCB, destructCB, copyCB);
+RwInt32 RwCameraRegisterPlugin(RwInt32 size, RwUInt32 pluginID,
+                               RwPluginObjectConstructor constructCB,
+                               RwPluginObjectDestructor destructCB, RwPluginObjectCopy copyCB) {
+    return _rwPluginRegistryAddPlugin(&cameraTKList, size, pluginID, constructCB, destructCB,
+                                      copyCB);
 }
 
-RwBool fn_804859F8(RwCamera *camera) {
-    fn_80482144(&lbl_8056DF70, camera);
-    fn_8048D834(camera);
+RwBool RwCameraDestroy(RwCamera *camera) {
+    _rwPluginRegistryDeInitObject(&cameraTKList, camera);
+    _rwObjectHasFrameReleaseFrame(camera);
     RwFreeListFree(RWCAMERAGLOBAL(cameraFreeList), camera);
     return TRUE;
 }
 
 /* Creates a perspective camera with a unit view window, no offset or rasters, and default planes */
-RwCamera *fn_80485A58(void) {
+RwCamera *RwCameraCreate(void) {
     RwCamera *camera =
         RwFreeListAlloc(RWCAMERAGLOBAL(cameraFreeList), rwMEMHINTDUR_EVENT | rwID_CAMERA);
 
@@ -560,9 +562,9 @@ RwCamera *fn_80485A58(void) {
         return NULL;
     }
     RWOBJECTINITIALIZE(&camera->object, rwCAMERA, 0);
-    camera->sync = fn_8048528C;
-    camera->beginUpdate = fn_80485354;
-    camera->endUpdate = fn_804852F0;
+    camera->sync = CameraSync;
+    camera->beginUpdate = CameraBeginUpdate;
+    camera->endUpdate = CameraEndUpdate;
     camera->viewWindow.y = 1.0f;
     camera->viewWindow.x = 1.0f;
     camera->recipViewWindow.y = 1.0f;
@@ -577,6 +579,6 @@ RwCamera *fn_80485A58(void) {
     camera->projectionType = rwPERSPECTIVE;
     CameraUpdateZShiftScale(camera);
     camera->viewMatrix.flags = 0;
-    fn_8048209C(&lbl_8056DF70, camera);
+    _rwPluginRegistryInitObject(&cameraTKList, camera);
     return camera;
 }
