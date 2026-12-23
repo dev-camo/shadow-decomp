@@ -760,15 +760,9 @@ config.libs = [
             # the Xbox version, too. As one file they could not: Visual C++ emits functions in
             # source order, and this compiler's deferred inlining emits them in reverse.
             Object(Matching, "Game/CSD/fn_803616E4.cpp", cflags=cflags_csd),
-            # 158 of 195 functions match in all regions. Six more differ only in the line of their
-            # allocation (173, 410, 428, 974, 1102 and 1124 in the original).
-            #
-            # The other 31 are weak functions that nothing here uses, and 41 functions stand
-            # elsewhere in the object. Both point to functions that the linker removed from the game
-            # while it kept the weak functions that they used first. With a second constructor after
-            # fn_803649F8 (USA (GUPE8P) 0x803649F8) that takes the scene's data, 26 of the 31
-            # appear. The other five stand between 0x8036542C and 0x803659CC and belong to a
-            # function that ends the scene's connections to its observers.
+            # 188 of 195 functions match in all regions. The other seven differ only in the line of
+            # their allocation (173, 410, 974, 1102, 1124 and, in two functions, 428 in the
+            # original).
             Object(NonMatching, "Game/CSD/csdmScene.cpp", cflags=cflags_csd),
             # 96 of 97 functions match in all regions. The constructor differs only in the line of
             # its allocation (51 in the original). The destructor of the channel map's pair (USA

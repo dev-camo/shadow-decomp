@@ -1,6 +1,14 @@
 /* csdmScene.cpp (original name from the library's allocation calls): the scene. With deferred
  * inlining the compiler generates the last definition first, so the definitions are in reverse
- * address order. A scene does not own its observers; its destructor only ends the connections. */
+ * address order. A scene does not own its observers; its destructor only ends the connections.
+ *
+ * The original file also held functions that the linker stripped from the game. GC/2.7 places its
+ * copy of an inline function behind the first function that uses it, so the copies that no
+ * remaining function explains show where the stripped ones stood and what they used. The E3 2005
+ * prototype (G9SJ8P), which was compiled with more inlining, has copies at six of these places,
+ * too. One constructor, AddObserver, GetField0x84 and the functions named CScene_Stripped... stand
+ * in for the stripped ones; the bodies, names and signatures are inferred, not the original's, and
+ * the linker strips them again. Addresses are those of the USA release (GUPE8P). */
 /* Matching workaround: <cmath> is included as in csdAccess.cpp. CScene::fn_80367500 addresses each
  * of its .rodata constants separately. */
 #include <cmath>
@@ -8,6 +16,7 @@
 #include "Game/CSD/Animation.h"
 #include "Game/CSD/CPlatform.h"
 #include "Game/CSD/Draw.h"
+#include "Game/CSD/csdmNode.h"
 #include "Game/CSD/csdmScene.h"
 #include "Game/CSD/Screen.h"
 #include "Game/CSD/csdAccess.h"
@@ -101,6 +110,13 @@ const char *CScene::fn_803674F8() const {
     return field_0xC0;
 }
 
+/* Matching workaround: stand-in for a stripped function (see the file comment). The copies of
+ * CMotion's copy constructor and of CResourceBase<Motion>::Copy (0x80367460, 0x803674B8) stand
+ * between fn_803674F8 and SetMotion. Revisit if the real body is found. */
+static void CScene_StrippedSetMotion(CScene *scene, const CMotion &motion) {
+    scene->m_motion = ::new (&scene->m_objects->motion) CMotion(motion);
+}
+
 void CScene::SetMotion(int index) {
     if (index == m_motionIndex) {
         return;
@@ -132,6 +148,16 @@ void CScene::SetMotion(const char *name) {
 
     if (index >= 0) {
         SetMotion(index);
+    }
+}
+
+/* Matching workaround: stand-in for a stripped function (see the file comment). The copies of
+ * the destructors of CMotion and CResourceBase<Motion> (0x8036716C, 0x803671D4) stand between
+ * SetMotion and FindMotion. Revisit if the real body is found. */
+static void CScene_StrippedClearMotion(CScene *scene) {
+    if (scene->m_motion != NULL) {
+        scene->m_motion->~CMotion();
+        scene->m_motion = NULL;
     }
 }
 
@@ -465,8 +491,82 @@ void CScene::SetStartRepeatType(MotionRepeatType type) {
     m_motionRepeat.SetStartRepeatType(type);
 }
 
+/* Matching workaround: stand-in for a stripped function (see the file comment). No remaining
+ * function of this file inserts into a list. An insertion puts the message "Memory allocation
+ * failure" (.rodata 0x805130CC) before "tree::insert length error" (0x805130E8), as in the
+ * original; without one the two are exchanged. The PS2 release (SLUS-21261) has the insertion into
+ * a list of pointers from this file (0x178470), although only other files use it, and the lists of
+ * pointers here are those of observers and subjects. As the counterpart of RemoveObserver the
+ * function would tell the observer, too, but nothing shows how. Revisit if the real body is
+ * found. */
+void CScene::AddObserver(CSceneObserver *observer) {
+    m_observers.push_back(observer);
+}
+
+/* Matching workaround: stand-in for a stripped function (see the file comment). No remaining
+ * function of this file uses the copies of RemoveObserver and of the observer list's remove
+ * (0x80365958, 0x803659AC). Revisit if the real body is found. */
+static void CScene_StrippedRemoveObserver(CScene *scene, CSceneObserver *observer) {
+    scene->RemoveObserver(observer);
+}
+
+/* Matching workaround: stand-in for a stripped function (see the file comment). The copies that
+ * an insertion into the node map uses (0x80365824-0x80365958: the constructors and destructors of
+ * the pairs and the key's copy constructor) stand here and not behind fn_80366468. The PS2 release
+ * has two of them here, too (0x175470 and 0x175610). Revisit if the real body is found. */
+static void CScene_StrippedAddNode(CScene *scene, const SceneNodeKey &key,
+                                   const RCPtr<CNode> &node) {
+    scene->m_nodes.insert(std::pair<SceneNodeKey, RCPtr<CNode> >(key, node));
+}
+
+/* Matching workaround: stand-in for a stripped function (see the file comment). The copies used
+ * by a lookup in the node map that may return an empty reference (0x803655F8-0x80365824) stand
+ * here, in the PS2 release that of RCPtr<CNode>'s Assign (0x175290), too, and that of the map's
+ * __size (0x803682A8) stands where an erase from the map puts it. Revisit if the real body is
+ * found. */
+static RCPtr<CNode> CScene_StrippedRemoveNode(CScene *scene, s32 layer, s32 element) {
+    CScene::NodeMap::iterator entry;
+
+    entry = scene->m_nodes.find(SceneNodeKey(layer, element));
+    if (entry != scene->m_nodes.end()) {
+        RCPtr<CNode> node = entry->second;
+
+        scene->m_nodes.erase(entry);
+        return node;
+    }
+    return RCPtr<CNode>(NULL);
+}
+
+/* Matching workaround: stand-in for a stripped function (see the file comment). No remaining
+ * function of this file uses the copies of the node's GetSubject in SubjectBase and of the remove
+ * of a list of nodes (0x803655F0, 0x803655D0). Revisit if the real body is found. */
+static void CScene_StrippedRemoveNodeObserver(CNode *node, CNodeObserver *observer) {
+    node->RemoveObserver(observer);
+}
+
+/* Matching workaround: stand-in for a stripped function (see the file comment and
+ * SubjectBase::RemoveObservers). The copy of Notify and those around it (0x8036542C-0x803655D0)
+ * stand here and not behind fn_803667A4, the first remaining function that calls Notify. In the E3
+ * 2005 prototype the order of the copies (0x802978EC-0x80297954) fits two functions that called
+ * RemoveObservers. Revisit if the real body is found. */
+static void CScene_StrippedRemoveObservers(CScene *scene) {
+    scene->RemoveObservers();
+}
+
 f32 CScene::fn_80365424() const {
     return field_0xAC;
+}
+
+/* Matching workaround: stand-in for a stripped function (see the file comment). The constructors
+ * of CScene's bases and members (among 0x80364A04-0x80365424) are used by no remaining function of
+ * this file. The default constructor did not use them either: the game has its copy from
+ * csdmProject.cpp (0x8036C018), and the linker would have kept one from this file, which comes
+ * first. The parameters are those of fn_803648DC, which starts with the initialization that a
+ * scene from the default constructor has already had. Revisit if the real body is found. */
+CScene::CScene(Scene *scene, const RCPtr<unsigned char> &ref, const char *key, CProject *project,
+               const CFontCollection *fonts)
+    : m_objects(NULL) {
+    fn_803648DC(scene, ref, key, project, fonts);
 }
 
 void fn_803649F8(f32 step) {
@@ -537,6 +637,16 @@ f32 CScene::GetMotionEnd(const char *name) {
         return GetMotionEnd(index);
     }
     return GetMotionEnd();
+}
+
+/* Matching workaround: a getter that nothing in the game calls (see the file comment). GC/2.7 puts
+ * the vtables of the classes a file uses in the reverse order of their first use. CFontCollection's
+ * (0x8055FE68) is first used by fn_80364538, and behind it are 0x1C bytes for the two of
+ * RCPtr<CNode>'s holder (zero in the game, because the linker keeps another file's), so a function
+ * defined after fn_80364538 used RCPtr<CNode>. That it returned the scene's only member of that
+ * type is inferred. Revisit if the real body is found. */
+RCPtr<CNode> CScene::GetField0x84() const {
+    return field_0x84;
 }
 
 } // namespace CSD
