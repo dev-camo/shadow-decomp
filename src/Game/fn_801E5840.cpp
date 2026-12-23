@@ -226,7 +226,7 @@ extern "C" void fn_801E59C4(void) {
     Singleton<Unk801A2AF4, CreateStatic<Unk801A2AF4> >::Instance();
     Singleton<UnkManager_80117578, CreateStatic<UnkManager_80117578> >::Instance();
     UnkObject_80208D4C::Instance();
-    Singleton<UnkObject_800A26E0, CreateStatic<UnkObject_800A26E0> >::Instance();
+    UnkObject_800A26E0::Instance();
     UnkObject_802E4908::Instance();
     Singleton<UnkManager_80117514, CreateStatic<UnkManager_80117514> >::Instance();
     UnkOwnerManager_800C9B84::Instance();

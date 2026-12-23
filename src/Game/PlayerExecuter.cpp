@@ -314,18 +314,18 @@ void Executer::fn_800A750C(float dt) {
 }
 
 /* While the player's word at 0x54 is not -1: unless bit 9 of the player's flags at 0xA0 is set and
- * the float at 0x84 of the object that fn_8006F8D0 returns for the player is not 0, sets field_0x48
- * to 20. Otherwise it subtracts dt from field_0x48, and once that is no longer positive it sends a
- * new Player::WaitTalkingCommand, increments field_0x4C and sets field_0x48 to 20. The command goes
- * to the player, or, when the selected mission of UnkManager_8006D6A8 is Dark or Hero and bit 8 of
- * fn_8040EA90(0x7FFF) is clear, to the character that fn_8007488C returns for the id from
- * fn_800747E0 when that character still exists. */
+ * the idle time of the player's input is not 0, sets field_0x48 to 20. Otherwise it subtracts dt
+ * from field_0x48, and once that is no longer positive it sends a new Player::WaitTalkingCommand,
+ * increments field_0x4C and sets field_0x48 to 20. The command goes to the player, or, when the
+ * selected mission of UnkManager_8006D6A8 is Dark or Hero and bit 8 of fn_8040EA90(0x7FFF) is
+ * clear, to the character that fn_8007488C returns for the id from fn_800747E0 when that character
+ * still exists. */
 void Executer::fn_800A72E4(float dt) {
     if (m_player->field_0x54 == -1) {
         return;
     }
 
-    if (!m_player->field_0xA0.Test(9) || fn_8006F8D0(m_player.get())->GetIdleTime() == 0.0f) {
+    if (!m_player->field_0xA0.Test(9) || m_player->GetInput()->GetIdleTime() == 0.0f) {
         field_0x48 = 20.0f;
         return;
     }

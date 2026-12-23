@@ -70,7 +70,7 @@ void UserInput::Update(float dt) {
         }
     }
 
-    UnkObject_80079F8C *input = fn_8006F8D0(m_player.get());
+    UnkObject_80079F8C *input = m_player->GetInput();
     if (m_indicator) {
         m_indicator->SetVisible(false);
     }
@@ -214,7 +214,7 @@ void UserInput::Update(float dt) {
 }
 
 bool UserInput::fn_800A191C() {
-    if (fn_8006F8D0(m_player.get())->GetIdleTime() >= 10.0f) {
+    if (m_player->GetInput()->GetIdleTime() >= 10.0f) {
         m_player->field_0x224->fn_8009EBA4(InitializeArgs(2));
         return false;
     }

@@ -188,7 +188,7 @@ extern "C" void fn_800AD298(UnkCharacterId charId, s32 playerIdx, s32 unk) {
     (void)unk;
     boost::shared_ptr<Player::Player> player = Player::PlayerShadow::Create(charId);
     player->fn_8007A4CC(playerIdx);
-    fn_8006F8D0(player.get())->fn_800A871C(playerIdx);
+    player->GetInput()->fn_800A871C(playerIdx);
     fn_800A8F08(UnkManager_80074194::Instance(), player);
     switch (playerIdx) {
     case 0:

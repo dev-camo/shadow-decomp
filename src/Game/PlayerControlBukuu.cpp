@@ -50,11 +50,11 @@ void Bukuu::fn_8009E17C(int) {
 /* Does nothing while bit 0x2A of the player's bit set at 0xA8 is set. Otherwise sets bit 0 of
  * m_flags when the player's executer (at 0x22C) has a current behaviour whose id is 0x20
  * (fn_800A7EEC); when it has not and bit 0 is set, it asks the player's controller for the
- * control with id 0 and carries on. It then builds a movement from the object that fn_8006F8D0
- * returns for the player: 10 times its float at 0x0 as x, 10 times its float at 0x4 as z and, as
- * y, 10 when bit 0x80 of its word at 0x18 is set minus 10 when bit 0x10 is set. It passes that to
- * fn_80093DD0, scales the result by 60 * dt and sends the player a SetPositionCommand with the
- * player's position plus the result (the command is null when its allocation fails). */
+ * control with id 0 and carries on. It then builds a movement from the player's input: 10 times its
+ * float at 0x0 as x, 10 times its float at 0x4 as z and, as y, 10 when bit 0x80 of its word at 0x18
+ * is set minus 10 when bit 0x10 is set. It passes that to fn_80093DD0, scales the result by 60 * dt
+ * and sends the player a SetPositionCommand with the player's position plus the result (the command
+ * is null when its allocation fails). */
 void Bukuu::Update(float dt) {
     if (m_player->field_0xA8.Test(0x2A)) {
         return;
@@ -68,7 +68,7 @@ void Bukuu::Update(float dt) {
         m_flags.Set(0);
     }
 
-    UnkObject_80079F8C *object = fn_8006F8D0(m_player.get());
+    UnkObject_80079F8C *object = m_player->GetInput();
     Vector3 move;
     move.x = MetersToUnits(object->field_0x0.x);
     move.z = MetersToUnits(object->field_0x0.y);

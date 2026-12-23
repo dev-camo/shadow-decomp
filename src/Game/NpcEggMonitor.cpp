@@ -108,7 +108,7 @@ void NpcEggMonitor::fn_80079AB0() {
 } // namespace Player
 
 /* Only when Create returns a non-null pointer, the NPC is passed to fn_80074D94 with the character
- * manager, its controller is asked for control 2 and fn_8006F8D0's object is given index 1. The
+ * manager, its controller is asked for control 2 and its input is given index 1. The
  * controller's fn_8009F398 asks its factory for the control with that id and installs it only when
  * the factory returns one, so the request does not guarantee a change of control. */
 boost::weak_ptr<CharInfo> fn_802102C4() {
@@ -116,7 +116,7 @@ boost::weak_ptr<CharInfo> fn_802102C4() {
     if (npc) {
         fn_80074D94(UnkManager_8006F754::Instance(), npc);
         npc->field_0x224->fn_8009EBA4(Player::Control::InitializeArgs(2));
-        fn_8006F8D0(npc.get())->fn_800A871C(1);
+        npc->GetInput()->fn_800A871C(1);
     }
     return npc;
 }

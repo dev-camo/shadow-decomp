@@ -44,8 +44,8 @@ void PostManageTask::Update(float dt) {
 
 /* For players 0 and 1 that are live, fills a camera target info from the player, or from the
  * vehicle the player drives (position and the vector at 0x18), and passes it to the camera unit
- * with the index in the player's word at 0x54. The two-component vector at 0x4C comes from
- * fn_8006F8D0's object unless play is stopped or bit 0x2A of the player's bit set is set.
+ * with the index in the player's word at 0x54. The two-component vector at 0x4C comes from the
+ * player's input unless play is stopped or bit 0x2A of the player's bit set is set.
  * Unchecked contract: a live character info is a PlayerBase, and a driven vehicle is live. */
 void fn_80297798() {
     UnkManager_80074194 *players = UnkManager_80074194::Instance();
@@ -71,11 +71,7 @@ void fn_80297798() {
             info.field_0x30 = player->field_0xE8;
             info.field_0x40 = player->field_0xA8;
             if (!lbl_8057D6A0.field_0xA8.IsStopped() && !player->field_0xA8.Test(0x2A)) {
-                /* Matching workaround: operator->() is called explicitly because the original
-                 * calls shared_ptr<PlayerBase>::operator-> out of line here (USA (GUPE8P)
-                 * 0x80297954); player.get() calls the weak get() instead. Revisit if the
-                 * original form of this call is found. */
-                info.field_0x4C = fn_8006F8D0(player.operator->())->field_0x8;
+                info.field_0x4C = player->GetInput()->field_0x8;
             }
             /* Matching workaround: the manager is named before the call because the original
              * loads the player's word at 0x54 after Instance returns; with the call written
