@@ -122,11 +122,12 @@ class EggFleet {
     /* Whether the nearest player is within the holder's RANGE_R on the ground plane and at most
      * RANGE_HEIGHT above the fleet. */
     bool fn_800CCBBC();
-    /* Takes damage from the attacker's hit (behaviour inferred): unless the fleet is already
-     * destroyed (flag 1) or in state 2, lowers the owner's stored health; below 0.0001 it sets
-     * flag 1, clears flag 3 and passes the configuration's m_score to fn_8020642C for the attacker,
-     * otherwise it sets flag 3 and field_0x44 to 0.5. */
-    void fn_800CCA64(float damage, const boost::shared_ptr<CharInfo> &attacker);
+    /* Takes damage from the attacker's hit: unless the fleet is already destroyed (flag 1) or in
+     * state 2, lowers the owner's stored health; below 0.0001 it sets flag 1, clears flag 3 and
+     * passes the configuration's m_score to fn_8020642C for the attacker, otherwise it sets flag 3
+     * and field_0x44 to 0.5. The North American Xbox release prints the function's name with both
+     * numbers (0x1C26F0). */
+    void DamageCallback(float damage, const boost::shared_ptr<CharInfo> &attacker);
     /* Attack callback of the fleet's collision: applies the hit's damage. */
     void fn_800CCB48(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* Reads the owner's position and rotation into the character info and resets the state. */
@@ -187,10 +188,11 @@ class EggCannon {
     /* Destruction (behaviour inferred): clears the fleet's target entry for this cannon unless
      * flag 1 of the fleet is set, vibrates the controller and plays an effect at each part. */
     void fn_800CE6BC();
-    /* Attack callback of the base's and the barrel's collision (behaviour inferred): lowers the
-     * cannon's stored health; at below 0.0001 a cannon not yet in the fleet's destroyed list
-     * deals 12.0 damage to the fleet from the attacker and is added to the list. */
-    void fn_800CE5E4(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    /* Attack callback of the base's and the barrel's collision: lowers the cannon's stored health;
+     * at below 0.0001 a cannon not yet in the fleet's destroyed list deals 12.0 damage to the fleet
+     * from the attacker and is added to the list. The North American Xbox release prints the
+     * function's name with the damage and the health (0x1C4AA0). */
+    void DamageCallback(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* Turns the base towards the player (behaviour inferred): m_yaw becomes the signed angle
      * between the base's forward axis and the player's direction on the base's ground plane. The
      * time step is not used. */

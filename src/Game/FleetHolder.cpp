@@ -301,13 +301,14 @@ EggCannon::EggCannon(u32 index, EggFleet *fleet)
         if (baseAttack) {
             baseAttack->field_0x54 = 0;
             baseAttack->field_0x55 = 1;
-            baseAttack->field_0x1C = AttackCallback(boost::bind(&EggCannon::fn_800CE5E4, this, _1));
+            baseAttack->field_0x1C =
+                AttackCallback(boost::bind(&EggCannon::DamageCallback, this, _1));
         }
         if (barrelAttack) {
             barrelAttack->field_0x54 = 0;
             barrelAttack->field_0x55 = 1;
             barrelAttack->field_0x1C =
-                AttackCallback(boost::bind(&EggCannon::fn_800CE5E4, this, _1));
+                AttackCallback(boost::bind(&EggCannon::DamageCallback, this, _1));
         }
     }
 
@@ -470,13 +471,13 @@ void EggCannon::fn_800CE6BC() {
     fn_8015D93C(&barrelEffect);
 }
 
-void EggCannon::fn_800CE5E4(SonicteamUSA::System::CharaColli::AttackCallbackParam &param) {
+void EggCannon::DamageCallback(SonicteamUSA::System::CharaColli::AttackCallbackParam &param) {
     EggFleetData *data = dynamic_cast<EggFleetData *>(m_fleet->field_0x8->m_adapterState);
     data->m_cannonHealth[m_index] -= param.field_0x50;
     param.field_0x54 = 1;
     if (data->m_cannonHealth[m_index] < 0.0001f) {
         if (!m_fleet->fn_800CC39C(m_index)) {
-            m_fleet->fn_800CCA64(12.0f, fn_8015D570(&param));
+            m_fleet->DamageCallback(12.0f, fn_8015D570(&param));
             m_fleet->fn_800CC330(m_index);
         }
         param.field_0x54 = 3;
@@ -721,13 +722,13 @@ bool EggFleet::fn_800CCBBC() {
 
 void EggFleet::fn_800CCB48(SonicteamUSA::System::CharaColli::AttackCallbackParam &param) {
     param.field_0x54 = 1;
-    fn_800CCA64(param.field_0x50, fn_8015D570(&param));
+    DamageCallback(param.field_0x50, fn_8015D570(&param));
     if (field_0x38.Test(1)) {
         param.field_0x54 = 3;
     }
 }
 
-void EggFleet::fn_800CCA64(float damage, const boost::shared_ptr<CharInfo> &attacker) {
+void EggFleet::DamageCallback(float damage, const boost::shared_ptr<CharInfo> &attacker) {
     if (!field_0x38.Test(1) && field_0x34 != 2) {
         EggFleetData *data = dynamic_cast<EggFleetData *>(field_0x8->m_adapterState);
         data->m_health -= damage;
