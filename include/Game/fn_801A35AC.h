@@ -2,20 +2,102 @@
 #define GAME_FN_801A35AC_H
 
 #include "Game/fn_8040_vector_types.h"
+#include "Game/fn_80015A7C.h"
 #include "Game/fn_80027D5C.h"
+#include "Game/fn_80038E84.h"
+#include "Game/fn_80169350.h"
 #include "boost/scoped_array.hpp"
 #include "rw/rwcore.h"
 #include "layout_check.h"
 
 struct RpClump;
-class Unk80015A7C;
 struct _stMtnPlayWork;
 
-/* Original type name unknown; the array constructor uses a 0x44 stride. */
+/* Original type name unknown; the array constructor uses a 0x44 stride.
+ * Matching workaround: the ten members defined in the class are inferred inline members (names
+ * inferred), of which no copies are known: the PS2 release (SLUS-21261) and the North American Xbox
+ * release have them expanded. Unk801A35AC takes the item that it uses each of them on from a call
+ * of the array's operator[] (the copy at USA (GUPE8P) 0x801A366C, thirteen calls from 0x801A364C to
+ * 0x801A3DE4), while it expands that operator for the member functions that have an address of
+ * their own. The compiler leaves such a call in place only in the object expression or an argument
+ * of an inline function's call that is a whole statement or a returned value. Revisit when a
+ * release with copies turns up. */
 class Unk801A35ACItem {
   public:
     Unk801A35ACItem();
     ~Unk801A35ACItem();
+
+    RpClump *GetClump() const {
+        return m_clump;
+    }
+
+    RwFrame *GetFrame() const {
+        return m_frame;
+    }
+
+    Unk801A35ACParameters *GetParameters() {
+        return &m_parameters;
+    }
+
+    /* Makes the item's frame a child of parent (either may be null). */
+    void AttachTo(RwFrame *parent) {
+        if (parent != 0 && m_frame != 0) {
+            RwFrameAddChildNoUpdate(parent, m_frame);
+        }
+    }
+
+    /* Takes the item's frame from its parent, if it has one. */
+    void Detach() {
+        if (m_frame != 0 && m_frame->object.parent != 0) {
+            RwFrameRemoveChild(m_frame);
+        }
+    }
+
+    /* Set (Show) or clear (Hide) the render flag of the clump's atomics. */
+    void Show() {
+        if (m_clump != 0) {
+            fn_80038F94(m_clump);
+        }
+    }
+
+    void Hide() {
+        if (m_clump != 0) {
+            fn_80038FC0(m_clump);
+        }
+    }
+
+    /* Updates the frames, through field_0x8 when it is set. */
+    void UpdateFrames() {
+        if (m_frame != 0) {
+            if (field_0x8 != 0) {
+                field_0x8->fn_800159AC();
+            } else {
+                RwFrameUpdateObjects(m_frame);
+            }
+        }
+    }
+
+    /* The same with a transform that field_0x8 applies to the matrices of its frames; without
+     * field_0x8 the transform is not used. */
+    void UpdateFrames(const Matrix34 *transform) {
+        if (m_frame != 0) {
+            if (field_0x8 != 0) {
+                field_0x8->fn_80015954(transform);
+            } else {
+                RwFrameUpdateObjects(m_frame);
+            }
+        }
+    }
+
+    /* Deletes field_0x8. fn_801A3F0C calls it although it has just tested field_0x8, so the
+     * original tests it twice there (0x801A3F40 and 0x801A3F44). */
+    void ReleaseMotion() {
+        if (field_0x8 != 0) {
+            delete field_0x8;
+            field_0x8 = 0;
+        }
+    }
+
     void fn_801A3F0C(_stMtnPlayWork *control);
     void fn_801A3F90(float red, float green, float blue, float alpha);
     void fn_801A3FB0(float value);
@@ -28,8 +110,8 @@ class Unk801A35ACItem {
     /* 0x04 */ RwFrame *m_frame;
     /* 0x08 */ Unk80015A7C *field_0x8;
     /* 0x0C */ float field_0xC;
-    /* 0x10 */ int field_0x10;
-    /* 0x14 */ int field_0x14;
+    /* 0x10 */ WorldIndex field_0x10;
+    /* 0x14 */ WorldIndex field_0x14;
     /* 0x18 */ Unk801A35ACParameters m_parameters;
 };
 CHECK_SIZEOF(Unk801A35ACItem, 0x44);
@@ -77,7 +159,6 @@ class Unk801A35AC {
                      _stMtnPlayWork *control);
     void fn_801A35AC(const Unk801A35ACParameters &parameters, int index);
     Unk801A35ACParameters *fn_801A3634(int index);
-    Unk801A35ACItem *fn_801A366C(int index);
     void fn_801A367C(const Vector3 &position, const UnkRotation3 &rotation);
     RwFrame *fn_801A3704(int id);
     RwFrame *fn_801A3750();

@@ -27,8 +27,9 @@ static const char s_entryFmt[] = "%i : ";
 static const char *const s_attrObjParm = "ATTR_OBJPARM.ATTR_OBJPARM";
 static const char *const s_attrWorldParm = "ATTR_WORLDPARM.ATTR_WORLDPARM";
 
-static u32 s_worldTable[14] = {
-    4, 4, 5, 6, 2, 1, 8, 9, 11, 13, 14, 12, 0, 0,
+static WorldIndex s_worldTable[14] = {
+    WORLD_O, WORLD_O, WORLD_OW, WORLD_OL, WORLD_OS, WORLD_D, WORLD_AF,
+    WORLD_A, WORLD_K, WORLD_G,  WORLD_GL, WORLD_M,  WORLD_N, WORLD_N,
 };
 
 static RpAtomic *fn_80169474(RpAtomic *atomic, void *userData) {
@@ -76,7 +77,7 @@ extern "C" int fn_80169364(RpClump *clump) {
     return result;
 }
 
-extern "C" int fn_80169350(int index) {
+extern "C" WorldIndex fn_80169350(int index) {
     return s_worldTable[index];
 }
 
