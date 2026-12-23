@@ -3,30 +3,42 @@
 #include "Game/TExpandBG.h"
 #include "Game/UnkManager_80014B90.h"
 #include "Game/UnkTaskManager_8001C4F8.h"
+#include <cstdint>
 #include <dolphin/os/OSThread.h>
 
 TExpandNotice::~TExpandNotice() {}
 
-/* Flag bits: 1 copies one literal byte. 01 reads a little-endian word: 0 ends the data, its top 13
- * bits are a negative offset into the output, and its low 3 bits a length (0: the length is the
- * next byte plus 1, otherwise the bits plus 2). 00 reads a two-bit length (plus 2) from the flags
- * and a one-byte negative offset.
+/* Expands data in the format that is known as PRS from other games of SEGA. Flag bits: 1 copies one
+ * literal byte. 01 reads a little-endian word: 0 ends the data, its top 13 bits are a negative
+ * offset into the output, and its low 3 bits a length (0: the length is the next byte plus 1,
+ * otherwise the bits plus 2). 00 reads a two-bit length (plus 2) from the flags and a one-byte
+ * negative offset.
  *
- * Not matching: the instructions are identical but the registers differ. The original keeps the
- * copy source in the register that held the offset and adds the offset first (`add r5,r5,r4`),
- * the operand order of an integer addition; adding an integer to a pointer put the pointer first
- * in every form tried (`out + offset`, `offset + out`, `&out[offset]`). Forming the address as an
- * integer with casts still leaves count, start, in, flags and bitsLeft in different registers, so
- * the pointer form is kept. */
+ * match first holds that word, then the negative offset and finally the address of the bytes to
+ * copy. It is an integer because the original adds the offset first (`add r5,r5,r4`, USA (GUPE8P)
+ * 0x80044070), which the compiler does for integers but not for a pointer. Neither buffer's size is
+ * checked.
+ *
+ * Matching workaround: count holds the word's low byte before it holds the length, and the
+ * variables are declared together in front of the code, because the original's registers need both.
+ * Revisit if a form with one meaning for each variable gives them. */
 int fn_80043FB8(const void *source, void *destination) {
-    const u8 *in = static_cast<const u8 *>(source);
-    u8 *out = static_cast<u8 *>(destination);
-    u32 flags = *in++;
-    int bitsLeft = 9;
-    u8 *start = out;
+    u32 count;
+    std::uintptr_t match;
+    u8 *start;
+    const u8 *in;
+    u32 flags;
+    int bitsLeft;
+    u32 bit;
+    u8 *out;
+
+    in = static_cast<const u8 *>(source);
+    out = static_cast<u8 *>(destination);
+    flags = *in++;
+    bitsLeft = 9;
+    start = out;
 
     for (;;) {
-        u32 bit;
         do {
             if (--bitsLeft == 0) {
                 flags = *in++;
@@ -46,25 +58,23 @@ int fn_80043FB8(const void *source, void *destination) {
         bit = flags & 1;
         flags >>= 1;
 
-        u8 *match;
-        u32 count;
         if (bit == 1) {
-            u32 low = *in++;
-            u32 word = low | (*in++ << 8);
-            if (word == 0) {
+            count = *in++;
+            match = count | (*in++ << 8);
+            if (match == 0) {
                 return out - start;
             }
-            int offset = (word >> 3) | 0xFFFFE000;
-            count = low & 7;
+            match = (match >> 3) | ~0x1FFF;
+            count &= 7;
             if (count == 0) {
                 count = *in++ + 1;
             } else {
                 count += 2;
             }
-            match = out + offset;
+            match += reinterpret_cast<std::uintptr_t>(out);
         } else {
             count = 0;
-            for (int i = 0; i < 2; i++) {
+            for (u32 i = 0; i < 2; i++) {
                 if (--bitsLeft == 0) {
                     flags = *in++;
                     bitsLeft = 8;
@@ -74,12 +84,11 @@ int fn_80043FB8(const void *source, void *destination) {
                 count = (count << 1) | bit;
             }
             count += 2;
-            int offset = *in++ | 0xFFFFFF00;
-            match = out + offset;
+            match = (*in++ | ~0xFF) + reinterpret_cast<std::uintptr_t>(out);
         }
 
         for (; count != 0; count--) {
-            *out = *match;
+            *out = *reinterpret_cast<const u8 *>(match);
             match++;
             out++;
         }
