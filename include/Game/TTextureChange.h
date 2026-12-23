@@ -3,6 +3,7 @@
 
 #include "Game/HandleUser.h"
 #include "Game/Task.h"
+#include "Game/UnkFileManager_800371D8.h"
 #include "layout_check.h"
 #include <dolphin/types.h>
 #include <string>
@@ -42,6 +43,16 @@ CHECK_SIZEOF(UnkTextureAnimDesc_8004F22C, 0x8);
 /* Per-material texture animation slot inside TTextureChange (placeholder name; member names
  * inferred). */
 struct UnkTextureAnimEntry_8004F0A4 {
+    /* Frees the list of textures. Matching workaround: an inferred inline member (name inferred).
+     * ReleaseEntries, the loop over the entries, stays a call in the destructor (USA (GUPE8P)
+     * 0x8004F3F8), which the compiler does only to a function that contains a call that could be
+     * expanded as well. Revisit when a release with a copy turns up. */
+    void Release() {
+        if (textures != NULL) {
+            fn_80049B34(textures);
+        }
+    }
+
     /* 0x00 */ UnkTextureAnimData_8004F0A4 *data;
     /* 0x04 */ RpMaterial *material;
     /* 0x08 */ RwTexture *baseTexture;
@@ -63,8 +74,13 @@ class TTextureChange : public Task, public HandleUser {
     static UnkHandle_80039ED4 Create(UnkTextureAnimDesc_8004F22C *descs, int count,
                                      const char *name, Task *parent);
 
-    /* Does not check count against 32 or fn_80049B90's result. */
+    /* Clears the table and adds an entry for each of the count descriptors. Does not check count
+     * against 32. */
     bool Setup(UnkTextureAnimDesc_8004F22C *descs, int count);
+    /* Adds an entry for desc and returns true when its base texture is in the current dictionary.
+     * Does not check fn_80049B90's result. The GameCube releases expand it in Setup and drop the
+     * function itself; the PS2 release (SLUS-21261) keeps it at 0x474260. */
+    bool AddEntry(UnkTextureAnimDesc_8004F22C *desc);
     void ReleaseEntries();
     void ApplyEntry(int index);
     /* Divides by data->totalTime and converts the quotient to int (requires totalTime != 0 and
@@ -81,6 +97,14 @@ CHECK_SIZEOF(TTextureChange, 0x2C8);
 /* When >= 0.0f, overrides m_time in CalcFrameIndex (placeholder name; defined in the following
  * unit's .sdata at USA 0x805E39A0). */
 extern float lbl_805E39A0;
+
+/* Returns lbl_805E39A0, as the counterpart of SetTextureChangeTime. Matching workaround: an
+ * inferred inline function (name inferred). CalcFrameIndex, which reads the value, stays a call in
+ * ApplyEntry (USA (GUPE8P) 0x8004F18C), which the compiler does only to a function that contains a
+ * call that could be expanded as well. Revisit when a release with a copy turns up. */
+inline float GetTextureChangeTime() {
+    return lbl_805E39A0;
+}
 
 /* Sets lbl_805E39A0.
  * Matching workaround: an inline function inferred from fn_8005001C's place (name inferred). The
