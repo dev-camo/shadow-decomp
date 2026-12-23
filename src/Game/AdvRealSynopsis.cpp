@@ -618,7 +618,7 @@ void Phase::phaseImpl::fn_803416C4() {
     StageSequence::Manager::SetNextMode(1);
     lbl_80584720.field_0x04 = 1;
     fn_802062FC(&lbl_8057D6A0.field_0xCC);
-    fn_800CBBFC(lbl_8057D6A0.field_0x148.field_0x0, 1, 3);
+    Fill<u8>(lbl_8057D6A0.field_0x148.field_0x0, 1, 3);
 }
 
 /* When the line in view has another pattern, shows it on the other text scene: the scene in front

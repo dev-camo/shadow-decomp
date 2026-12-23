@@ -1214,7 +1214,7 @@ void Phase::phaseImpl::fn_802C4334() {
     }
     lbl_80584720.field_0x00 = stage->field_0x0;
     fn_802062FC(&lbl_8057D6A0.field_0xCC);
-    fn_800CBBFC(lbl_8057D6A0.field_0x148.field_0x0, 1, 3);
+    Fill<u8>(lbl_8057D6A0.field_0x148.field_0x0, 1, 3);
 }
 
 Phase::Phase() : m_impl(new phaseImpl()) {}

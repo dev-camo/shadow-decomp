@@ -2113,7 +2113,7 @@ config.libs = [
             Object(Matching, "Game/fn_800CB304.cpp", cflags=cflags_game_cpp),
             Object(NonMatching, "Game/SetManagerTask.cpp", cflags=cflags_game_cpp),
             Object(NonMatching, "Game/fn_800CBA58.cpp", cflags=cflags_game_cpp),
-            Object(NonMatching, "Game/fn_800CBB10.cpp", cflags=cflags_game_noauto),
+            Object(NonMatching, "Game/fn_800CBB10.cpp", cflags=cflags_game_cpp),
             # The split covers the whole original file: USA (GUPE8P) .text 0x800A25E0-0x800A72E4
             # (174 functions) with its .rodata, .data, .bss, .sdata, .sbss, .sdata2 and .sbss2.
             Object(Matching, "Game/PlayerEffect.cpp", cflags=cflags_game_noauto),

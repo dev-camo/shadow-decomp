@@ -61,7 +61,7 @@ bool Phase::Impl::UnkSlot1() {
                 m_stage = boost::shared_ptr<StageBase::Base>(new StageMovie(filename));
                 lbl_80584720.m_flashbackQueue.Pop();
             } else {
-                fn_800CBBFC(lbl_8057D6A0.field_0x148.field_0x0, 0, 3);
+                Fill<u8>(lbl_8057D6A0.field_0x148.field_0x0, 0, 3);
                 m_stage =
                     boost::shared_ptr<StageBase::Base>(new StageManager(entry->stageId, false));
             }

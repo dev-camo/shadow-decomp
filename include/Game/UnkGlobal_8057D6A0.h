@@ -110,10 +110,32 @@ CHECK_SIZEOF(UnkRecord_802039C8, 0x24);
 
 /* The frame-time record that starts at 0xC of lbl_8057D6A0 (placeholder name): fn_801E1BD4
  * passes its address to fn_80203A10 once a frame, which writes the word at 0x0 and the floats
- * from 0xC to 0x20. fn_800CBBD0 sets it up when fn_800CBB10 sets up lbl_8057D6A0: it stores the
- * words at 0x4 and 0x28 and the floats at 0x10, 0x18 and 0x24, the last member it writes, so the
- * size is 0x2C. Offsets below are relative to the record; add 0xC for the global's. */
+ * from 0xC to 0x20. Init sets it up when fn_800CBB10 sets up lbl_8057D6A0; field_0x28 is the last
+ * member that it writes, so the size is 0x2C. Offsets below are relative to the record; add 0xC
+ * for the global's. */
 struct UnkRecord_80203A10 {
+    /* The names of the three inline members are inferred. fn_800CBB10 calls Init (USA (GUPE8P)
+     * 0x800CBBD0), as GC/2.7 does when a function contains a call that could be expanded as well.
+     * The PS2 release (SLUS-21261) has copies of the other two, ResetTimeScales at 0x400490 and
+     * SetMaxFrameCount at 0x400480. */
+
+    /* Sets the wait to one frame period with field_0x8 clear, the scales to 1.0f and the limit to
+     * 3 frame periods. */
+    void Init() {
+        field_0x4 = 1;
+        field_0x8 = 0;
+        ResetTimeScales();
+        SetMaxFrameCount(3);
+    }
+    void ResetTimeScales() {
+        field_0x24 = 1.0f;
+        field_0x10 = 1.0f;
+        field_0x18 = 1.0f;
+    }
+    void SetMaxFrameCount(s32 count) {
+        field_0x28 = count;
+    }
+
     /* The number of frame periods the last frame took, at least 1 (fn_80203A10). EffectTask::Update
      * clamps it to at most the global's field_0x34 and multiplies it by
      * 60.0f / static_cast<float>(field_0x50) (meaning otherwise unknown). */
@@ -167,15 +189,38 @@ struct UnkBuildSettings_800CBA58 {
 };
 CHECK_SIZEOF(UnkBuildSettings_800CBA58, 0xC);
 
-/* Three display flags at 0x148 of lbl_8057D6A0 (placeholder name). fn_800CBBA8 clears them and
- * the stage sequences set all three through fn_800CBBFC, which writes count bytes from a u8
- * pointer, so they are one byte array (meanings unknown):
+/* Stores value in count elements (name inferred). Its copy for bytes (USA (GUPE8P) 0x800CBBFC)
+ * stands in fn_800CBB10.cpp here, but in another file in the PS2 release (SLUS-21261, 0x31FFC0), so
+ * it is a template or an inline function. None of its 16 callers expands it. GC/2.7 treats a
+ * function template that is not inline like that: it creates the function only after the code that
+ * calls it. */
+template <class T> void Fill(T *values, T value, u32 count) {
+    while (count != 0) {
+        *values = value;
+        values++;
+        count--;
+    }
+}
+
+/* Three display flags at 0x148 of lbl_8057D6A0 (placeholder name). Init clears them and the stage
+ * sequences set all three through Fill, which writes count bytes from a u8 pointer, so they are one
+ * byte array (meanings unknown):
  * - [0]: the draw callbacks of the in-game display's gauge tasks (the functions at 0x800BCFA4,
  *   0x800BD950 and 0x800BE468 in the USA release) draw only while it is non-zero.
  * - [1]: ResultTask::Update draws its project only while it is set.
  * - [2]: set by UnkManager_8006D6A8 when the active mission slot (or every mission slot) is a
  *   timer mission, and cleared otherwise. */
 struct UnkDisplayFlags_800CBBA8 {
+    /* Both clear all three (names inferred). fn_800CBB10 calls Init (USA (GUPE8P) 0x800CBBA8), so
+     * Init contains a call that could be expanded as well. The PS2 release (SLUS-21261) has a copy
+     * of that one, Clear, at 0x400470. */
+    void Init() {
+        Clear();
+    }
+    void Clear() {
+        Fill<u8>(field_0x0, 0, sizeof(field_0x0));
+    }
+
     /* 0x0 */ u8 field_0x0[3];
 };
 CHECK_SIZEOF(UnkDisplayFlags_800CBBA8, 0x3);
@@ -206,11 +251,6 @@ struct UnkColor_8057D6A0 {
 };
 CHECK_SIZEOF(UnkColor_8057D6A0, 0x4);
 
-/* The 0x150-byte object at 0x8057D6A0 in .bss (placeholder name; the original name and type are
- * unknown). More than 400 functions across the game read it. Only the colour at 0x0, the words at
- * 0xC, 0x10, 0x18, 0x20, 0x24, 0x28, 0x30, 0x34, 0x38, 0x40, 0x44, 0x48, 0x4C, 0x50, 0x58, 0x5C,
- * 0x78, 0x88, 0x90, 0x94, 0x98, 0xCC, 0x13C and 0x140, the bytes at 0x14, 0x54, 0x56, 0x57, 0x82,
- * 0x84, 0x125, 0x126 and 0x148 and the records at 0x60 and 0xA8 are mapped. */
 /* The 0x78-byte stage/score state record at 0xCC of lbl_8057D6A0 (placeholder name): Advertise
  * passes &lbl_8057D6A0.field_0xCC to fn_802062FC (which resets offsets 0x05..0x5F), and
  * fn_80206354 performs the same reset and gives the two players their first characters. */
@@ -289,7 +329,15 @@ struct UnkRecord_80336FF8 {
 };
 CHECK_SIZEOF(UnkRecord_80336FF8, 0x20);
 
+/* The 0x150-byte object at 0x8057D6A0 in .bss (placeholder name; the original name and type are
+ * unknown). More than 400 functions across the game read it. */
 struct UnkGlobal_8057D6A0 {
+    /* Initialises nothing. Matching workaround: the constructor is inferred. The file of
+     * lbl_8057D6A0 has a static initialiser that only returns (USA (GUPE8P) 0x800CBC18), which the
+     * compiler writes for an object with a constructor. It may also be that of a member. Revisit
+     * when a member's own constructor is found. */
+    UnkGlobal_8057D6A0() {}
+
     /* 0x00 */ UnkColor_8057D6A0 field_0x0;
     /* 0x04 */ u8 field_0x4[0x8 - 0x4];
     /* fn_800CBB10 sets field_0x8, field_0x9 and field_0xA to 1 (meaning unknown). */
@@ -392,21 +440,13 @@ bool fn_802038B4(UnkRecord_802039C8 *record, int number);
  * (behaviour from its body; fn_801E1BD4 passes the global's field_0xC, the number of frame
  * periods and the frame time in seconds). */
 void fn_80203A10(UnkRecord_80203A10 *record, int count, float time);
-/* Writes static_cast<u8>(value) to count consecutive bytes starting at dst (USA 0x800CBBFC;
- * returns immediately when count == 0). */
-void fn_800CBBFC(u8 *dst, int value, u32 count);
 /* Sets up lbl_8057D6A0 (GameSystem passes its address): sets the bytes at 0x8, 0x9, 0xA, 0x7F
- * and 0x80 to 1 and those at 0x81 and 0x82 to 0, and sets up its records with the functions
- * below and the records' own functions (behaviour from its body). */
+ * and 0x80 to 1 and those at 0x81 and 0x82 to 0, and sets up its records with fn_800CBA58 and
+ * the records' own functions (behaviour from its body). */
 void fn_800CBB10(UnkGlobal_8057D6A0 *global);
 /* Copies the ROM, REGION and AREA values of the default parameters (TGameDefaultParam) into
  * settings (behaviour from its body). */
 void fn_800CBA58(UnkBuildSettings_800CBA58 *settings);
-/* Clears the three flags (behaviour from its body). */
-void fn_800CBBA8(UnkDisplayFlags_800CBBA8 *flags);
-/* Sets the wait to 1 frame period with field_0x8 clear, the scales field_0x10, field_0x18 and
- * field_0x24 to 1.0f and field_0x28 to 3 (behaviour from its body). */
-void fn_800CBBD0(UnkRecord_80203A10 *record);
 /* The clock record's operations (Game/fn_80336F98.cpp; behaviour from their bodies, names are
  * placeholders). Every caller passes &lbl_8057D6A0.field_0x88. */
 /* Sets the limit to the current time plus field_0x1C and the remaining time to field_0x1C. */
