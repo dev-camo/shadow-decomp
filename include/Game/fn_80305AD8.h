@@ -7,6 +7,15 @@
 /* The rumble option at 0x7C of lbl_8057D6A0 (placeholder name after its initializer; the original
  * type is unknown). */
 struct UnkRumbleOption_80305AD8 {
+    /* Returns enabled. Matching workaround: an inferred inline member (name inferred), of which no
+     * copy is known. Vibration::Manager::IsValidPad (USA (GUPE8P) 0x8034B214) tests it and stays a
+     * call in its own file (0x8034AF6C and 0x8034B0EC), which the compiler does only to a function
+     * that contains a call that could be expanded as well. Revisit when a release with a
+     * copy turns up. */
+    bool IsEnabled() const {
+        return enabled;
+    }
+
     /* bool inferred: UnkObject_800BB74C::fn_801E51E4 and the options screen copy it to the bool
      * UnkRecord_801E51E4::field_0xC without normalising it. */
     /* 0x0 */ bool enabled;

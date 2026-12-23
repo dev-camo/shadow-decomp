@@ -1729,12 +1729,7 @@ config.libs = [
             # Vibration::Manager and ManagerTask, then ManagerUnit and its request list: two units,
             # since each ends with its own run of template copies and every data section divides
             # at the same point. The file names are inferred from the classes.
-            # 105 of the 106 function bodies match; Manager::Stop sets up r30 one instruction
-            # later (two words). 17 functions are emitted in a different order: the
-            # RequestHandle templates come after fn_8034AF24, their first user here, where the
-            # original places them before it, and vector::at comes before the
-            # sp_counted_base_impl dispose functions instead of after them.
-            Object(NonMatching, "Game/VibrationManager.cpp", cflags=cflags_game_noauto),
+            Object(Matching, "Game/VibrationManager.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/VibrationManagerUnit.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/VibrationParams.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/VibrationRequest.cpp", cflags=cflags_game_cpp),

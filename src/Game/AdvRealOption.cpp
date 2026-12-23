@@ -131,7 +131,7 @@ CHECK_SIZEOF(UnkOptionValues_802B9084, 0x38);
 
 inline void UnkOptionValues_802B9084::fn_802B9084(bool languageOffset) {
     value[kRowAudio] = lbl_8057D6A0.field_0x58.field_0x4;
-    value[kRowVibe] = lbl_8057D6A0.field_0x7C.enabled == 0;
+    value[kRowVibe] = !lbl_8057D6A0.field_0x7C.IsEnabled();
     value[kRowSound] = 0;
     if (languageOffset) {
         value[kRowSubtitle] = lbl_8057D6A0.field_0x58.language - 1;
@@ -753,7 +753,7 @@ void Phase::phaseImpl::fn_802B81CC() {
         save->field_0x0.field_0x18.language = lbl_8057D6A0.field_0x58.language;
         save->field_0x0.field_0x18.field_0x4 = lbl_8057D6A0.field_0x58.field_0x4;
         save->field_0x0.field_0x18.field_0x8 = lbl_8057D6A0.field_0x78.mode;
-        save->field_0x0.field_0x18.field_0xC = lbl_8057D6A0.field_0x7C.enabled;
+        save->field_0x0.field_0x18.field_0xC = lbl_8057D6A0.field_0x7C.IsEnabled();
     }
     committed = current;
     m_applied = true;

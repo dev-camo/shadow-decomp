@@ -243,7 +243,7 @@ void UnkObject_800BB74C::fn_801E51E4(const UnkObject_801E55E0 *source) {
         field_0x0.field_0x18.language = lbl_8057D6A0.field_0x58.language;
         field_0x0.field_0x18.field_0x4 = lbl_8057D6A0.field_0x58.field_0x4;
         field_0x0.field_0x18.field_0x8 = lbl_8057D6A0.field_0x78.mode;
-        field_0x0.field_0x18.field_0xC = lbl_8057D6A0.field_0x7C.enabled;
+        field_0x0.field_0x18.field_0xC = lbl_8057D6A0.field_0x7C.IsEnabled();
     }
 
     for (int record = 0; record < 0x3B; record++) {

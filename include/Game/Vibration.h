@@ -1,6 +1,11 @@
 #ifndef GAME_VIBRATION_H
 #define GAME_VIBRATION_H
 
+/* Matching workaround: <list> and <vector> come before boost's headers. The compiler then writes
+ * the manager's copy of vector::at behind the members of sp_counted_base_impl, as in the game (USA
+ * (GUPE8P) 0x8034BE0C). Revisit if the original include order is found. */
+#include <list>
+#include <vector>
 #include "Game/Singleton.h"
 #include "Game/UnkBitFlags_80014E04.h"
 #include "Game/Task.h"
@@ -9,8 +14,6 @@
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 #include <dolphin/types.h>
-#include <list>
-#include <vector>
 #include "layout_check.h"
 
 /* The pad vibration (rumble) system. The class names Vibration::ManagerTask, ManagerUnit,
@@ -218,8 +221,10 @@ class Manager : public Sonicteam::System::Singleton<Manager> {
     /* Requests pattern params on pad (-2 for every active pad). */
     boost::weak_ptr<RequestHandle> fn_8034B0A8(int arg0, const Params &params, int arg2, int arg3,
                                                int pad, float arg5);
-    /* Removes the live requests of handle from their units (name inferred). */
-    void Stop(const boost::shared_ptr<RequestHandle> &handle);
+    /* Removes the live requests of handle from their units (name inferred). The reference is not
+     * const: with a const one the compiler loads the pointer (USA (GUPE8P) 0x8034A430) before it
+     * saves the parameter. */
+    void Stop(boost::shared_ptr<RequestHandle> &handle);
 
     void Update(float dt);
     void StopAll();
