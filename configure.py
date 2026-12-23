@@ -1620,25 +1620,7 @@ config.libs = [
             Object(Matching, "Game/BkWingLargeAI.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BkWingSmallAI.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BkWormAI.cpp", cflags=cflags_game_cpp),
-            # Normal builds link the original object. Compared with it, setting aside the
-            # definitions only this build has (10 weak function copies: EnemyBaseAI's fn_8017C680,
-            # two Vector3 members, Enemy's fn_8017DE10, EnemyStatFunc's slots 0x20 and 0x2C,
-            # fn_8000A980, fabsf, and TEnemyAIState's destructor and slot 0x1C function;
-            # TEnemyAIState's weak vtable; sqrtf's two constants; the guard and flags of
-            # EnemyStatFunc's fn_8017B83C; the guard and instance statics of the twelve EnemyBaseAI
-            # states and the destructor records of eleven of them in .bss (all but GoHome's); and
-            # the .sdata2 literal that only the excluded copy of TEnemyAIState's slot 0x1C function
-            # refers to): all 63 functions both objects define have identical instructions and
-            # relocation targets, with relocation targets compared by object; the retained contents
-            # of .rodata, .data, .sdata and .sdata2 have the original's bytes and relocations and
-            # .bss and .sbss the original's layout. The original's .rodata ends with seven zero
-            # bytes of padding (0x2E0 bytes, 0x2D9 here) and its .sdata2 and .sbss with 4 bytes of
-            # padding, and this build's .sdata2 is writable where the original's is read-only. The
-            # copy of EnemyParaFunc's slot 0x4C (0x8017EE98) follows AppearHome's Enter instead of
-            # preceding its Exit, and the copy of EnemyStatFunc's slot 0x34 (0x801801A4, 8 bytes) is
-            # missing; none of the file's functions in the DOL calls slot 0x34. The same holds in
-            # Japan (GUPJ8P) and PAL (GUPP8P).
-            Object(NonMatching, "Game/BkSoldierAI.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/BkSoldierAI.cpp", cflags=cflags_game_cpp),
             # Normal builds link the original object. Compared with it, setting aside the
             # definitions only this build has (weak copies of the destructors of FlyerCommonAI,
             # EnemyBaseAI, TEnemyAIState and the two states, TEnemyAIState's vtable and slot 0x1C
