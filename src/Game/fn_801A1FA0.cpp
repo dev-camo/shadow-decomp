@@ -16,13 +16,6 @@
 #include "Game/UnkResource_80012700.h"
 #include <cstring>
 
-GadgetTypeInfo lbl_8053A9A8 = {
-    "EnemyEntryStart", fn_801A1FD0, fn_801A1FA8, 0, 0, 0x80, 0x258E, 2, 0, 0, 0,
-};
-GadgetTypeInfo lbl_8053A9CC = {
-    "EnemyEntryEnd", fn_801A1FA4, fn_801A1FA0, 0, 0, 0x80, 0x258E, 2, 0, 0, 0,
-};
-
 Unk801A2AF4::Unk801A2AF4() {
     fn_801A2A68();
 }
@@ -316,6 +309,13 @@ bool fn_801A2030() {
     }
     return false;
 }
+
+GadgetTypeInfo lbl_8053A9A8 = {
+    "EnemyEntryStart", fn_801A1FD0, fn_801A1FA8, 0, 0, 0x80, 0x258E, 2, 0, 0, 0,
+};
+GadgetTypeInfo lbl_8053A9CC = {
+    "EnemyEntryEnd", fn_801A1FA4, fn_801A1FA0, 0, 0, 0x80, 0x258E, 2, 0, 0, 0,
+};
 
 void fn_801A1FD0() {
     UnkResourceManager_800122D4 *manager = UnkResourceManager_800122D4::Instance();

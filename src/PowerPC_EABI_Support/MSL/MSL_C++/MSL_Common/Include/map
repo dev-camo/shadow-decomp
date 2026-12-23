@@ -538,7 +538,7 @@ __tree<Key, Value, Compare, Allocator>::insert(const Value &v) {
 template <class Key, class Value, class Compare, class Allocator>
 template <class K>
 Value &__tree<Key, Value, Compare, Allocator>::__find_or_insert(const K &k) {
-    __tree_node_base *y = 0;
+    node *y = 0;
     __tree_node_base *parent = end_node();
     __tree_node_base *x = root();
     bool left = true;
@@ -549,16 +549,17 @@ Value &__tree<Key, Value, Compare, Allocator>::__find_or_insert(const K &k) {
             x = x->left_;
             left = true;
         } else {
-            y = x;
+            y = static_cast<node *>(x);
             x = x->right_;
             left = false;
             leftmost = false;
         }
     }
-    if (y == 0 || comp()(static_cast<node *>(y)->value_, k)) {
-        y = __insert_node(parent, left, leftmost, Value(k, typename Value::second_type()));
+    if (y == 0 || comp()(y->value_, k)) {
+        return __insert_node(parent, left, leftmost, Value(k, typename Value::second_type()))
+            ->value_;
     }
-    return static_cast<node *>(y)->value_;
+    return y->value_;
 }
 
 template <class Key, class Value, class Compare, class Allocator>
