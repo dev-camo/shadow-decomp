@@ -2738,10 +2738,7 @@ config.libs = [
             Object(Matching, "Game/EffectRayRW3.cpp", cflags=cflags_effect),
             Object(Matching, "Game/fn_8042E208.cpp", cflags=cflags_effect),
             Object(Matching, "Game/fn_8042D204.cpp", cflags=[*cflags_effect, "-inline noauto"]),
-            # The vertex builder retains address-materialization, stack and instruction-layout
-            # differences (2564 source bytes versus 2568 original bytes). Its exception
-            # record and the parameter constructor's exception-record order also differ.
-            Object(NonMatching, "Game/fn_80430A54.cpp", cflags=cflags_effect),
+            Object(Matching, "Game/fn_80430A54.cpp", cflags=cflags_effect),
             Object(Matching, "Game/EffectManagerRW3.cpp", cflags=cflags_effect),
             Object(Matching, "Game/EffectObjectRW3.cpp", cflags=cflags_effect),
             Object(Matching, "Game/fn_80432D58.cpp", cflags=cflags_effect),

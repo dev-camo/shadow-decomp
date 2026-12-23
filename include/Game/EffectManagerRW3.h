@@ -79,8 +79,7 @@ class EffectManagerRW3 : public System::EffectManager {
     void fn_80437044();
     void fn_80437088(const UnkEffectRW3Param3 *parameters);
 
-    void fn_80432148(RwTexDictionary *dictionary, const UnkEffectManagerRW3Data50Item *items,
-                     int count);
+    void fn_80432148(RwTexDictionary *dictionary, UnkEffectManagerRW3Data50Item *items, int count);
     UnkEffectRW3Param4 fn_80432174();
     void fn_804321F4(const UnkEffectRW3Param4 &parameters);
     void fn_80432220(unsigned char flag);
