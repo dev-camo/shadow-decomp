@@ -46,11 +46,11 @@ class UserInput : public ControlBase {
     static const char *s_name;
 
   private:
-    /* Clears the Y-button HUD prompt slot via fn_8016EEF0 when the player's HUD entry exists. */
+    /* Clears m_commandY of the player's entry via fn_8016EEF0 when the entry exists. */
     void fn_8009FA44();
-    /* Maps cmdX, cmdB, and cmdY to HUD prompt icon indices and updates the player's HUD entry
-     * (and vehicle type when cmdB holds a GetOnVehicleCommand). cmdA is unused and the A slot is
-     * always set to 0 via fn_8016EF00. */
+    /* Stores what cmdX, cmdB, and cmdY do as the commands of the player's entry (and the vehicle's
+     * type when cmdB holds a GetOnVehicleCommand). cmdA is unused and m_commandA is always set to 0
+     * via fn_8016EF00. */
     void fn_8009FA8C(const CommandPair *cmdX, const CommandPair *cmdA, const CommandPair *cmdB,
                      const CommandPair *cmdY);
     /* Populates cmdX/cmdA/cmdB/cmdY and targetA/targetB based on player state, nearby targets,

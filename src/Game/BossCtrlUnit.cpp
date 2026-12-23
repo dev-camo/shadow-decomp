@@ -213,7 +213,7 @@ bool BossCtrlUnit_FixLookCharCamera::Update(float arg) {
     if (fn_80291514()) {
         if (field_0x28.expired()) {
             UnkEntry_80178B5C *entry = fn_80178B5C(UnkManager_80079808::Instance(), 0);
-            if (entry == 0 || fn_8016EEC8(entry) != 12) {
+            if (entry == 0 || fn_8016EEC8(entry) != UnkEntry_80178B5C::COMMAND_B_CONTROL_VEHICLE) {
                 UnkCameraModeParams_8000EBB0 params;
                 params.field_0x4C[0] = field_0x8;
                 params.field_0x4C[1] = field_0xC;

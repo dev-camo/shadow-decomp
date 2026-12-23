@@ -8,18 +8,20 @@
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 
-/* The project, the scene and the three motions of each display, and the value of the word at 0xC
- * of UnkEntry_80178B5C that opens it (name inferred). */
+/* The project, the scene and the three motions of each display, and the command of the Y button
+ * that opens it (name inferred). */
 static const struct {
     const char *project;
     const char *scene;
     const char *openMotion;
     const char *shownMotion;
     const char *closeMotion;
-    s32 value;
+    s32 command;
 } s_displays[2] = {
-    {"CsdFiles/Hissatu_Hero", "HissatuHero", "OpenHero", "Chaos_Control", "CloseHero", 2},
-    {"CsdFiles/Hissatu_Dark", "HissatuDark", "OpenDark", "Chaos_Blast", "CloseDark", 1},
+    {"CsdFiles/Hissatu_Hero", "HissatuHero", "OpenHero", "Chaos_Control", "CloseHero",
+     UnkEntry_80178B5C::COMMAND_Y_CHAOS_CONTROL},
+    {"CsdFiles/Hissatu_Dark", "HissatuDark", "OpenDark", "Chaos_Blast", "CloseDark",
+     UnkEntry_80178B5C::COMMAND_Y_CHAOS_BLAST},
 };
 
 TGiHissatu::TGiHissatu(Task *parent) : Task(parent) {
@@ -58,10 +60,10 @@ TGiHissatu::~TGiHissatu() {
     ReleaseProjects();
 }
 
-/* Does nothing when the manager has no entry 0. Otherwise, for each display: when the entry's
- * word equals the display's value and the display is not open, it becomes open and its opening
+/* Does nothing when the manager has no entry 0. Otherwise, for each display: when the Y button's
+ * command is the display's and the display is not open, it becomes open and its opening
  * motion and then its shown motion are queued (the first with the flag set, the second with it
- * clear). When the word differs and the display is open, the next queued motion is started, the
+ * clear). When the command differs and the display is open, the next queued motion is started, the
  * display stops being open and its shown motion and then its closing motion are queued, both with
  * the flag set. Each display is then updated (fn_8003FE2C). */
 void TGiHissatu::Update(float dt) {
@@ -70,11 +72,11 @@ void TGiHissatu::Update(float dt) {
 
     if (entry != 0) {
         for (i = 0; i < 2; i++) {
-            if (s_displays[i].value == fn_8016EEC0(entry) && !m_displays[i].open) {
+            if (s_displays[i].command == fn_8016EEC0(entry) && !m_displays[i].open) {
                 m_displays[i].open = true;
                 m_displays[i].csd.fn_8003E388(s_displays[i].openMotion, true);
                 m_displays[i].csd.fn_8003E388(s_displays[i].shownMotion, false);
-            } else if (s_displays[i].value != fn_8016EEC0(entry) && m_displays[i].open) {
+            } else if (s_displays[i].command != fn_8016EEC0(entry) && m_displays[i].open) {
                 m_displays[i].csd.fn_8003FB10();
                 m_displays[i].open = false;
                 m_displays[i].csd.fn_8003E388(s_displays[i].shownMotion, true);

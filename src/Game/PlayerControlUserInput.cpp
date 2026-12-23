@@ -536,25 +536,25 @@ void UserInput::fn_8009FA8C(const CommandPair *cmdX, const CommandPair *cmdA,
                             const CommandPair *cmdB, const CommandPair *cmdY) {
     (void)cmdA;
     UnkEntry_80178B5C *entry = fn_80178B5C(UnkManager_80079808::Instance(), m_player->field_0x54);
-    int iconX = 0;
-    int iconB = 0;
-    int iconY = 0;
+    int commandX = 0;
+    int commandB = 0;
+    int commandY = 0;
 
     if (cmdX->press != 0) {
         switch (cmdX->press->m_type) {
         case 0x123:
-            iconX = 2;
+            commandX = UnkEntry_80178B5C::COMMAND_X_VEHICLE;
             break;
         case 0x102:
             if (m_player->field_0xA8.Test(0x1F)) {
-                iconX = 1;
+                commandX = UnkEntry_80178B5C::COMMAND_X_WEAPON;
             }
             break;
         case 0x115:
-            iconX = 1;
+            commandX = UnkEntry_80178B5C::COMMAND_X_WEAPON;
             break;
         case 0x109:
-            iconX = 3;
+            commandX = UnkEntry_80178B5C::COMMAND_X_SLIDING;
             break;
         case 0x15:
             break;
@@ -564,37 +564,37 @@ void UserInput::fn_8009FA8C(const CommandPair *cmdX, const CommandPair *cmdA,
     if (cmdB->press != 0) {
         switch (cmdB->press->m_type) {
         case 0x110:
-            iconB = 1;
+            commandB = UnkEntry_80178B5C::COMMAND_B_LIGHT_DASH;
             break;
         case 0x119:
-            iconB = 3;
+            commandB = UnkEntry_80178B5C::COMMAND_B_CAST;
             break;
         case 0x118:
             if (m_player->field_0xA8.Test(0x1F)) {
-                iconB = 4;
+                commandB = UnkEntry_80178B5C::COMMAND_B_WEAPON_CHANGE;
             } else {
-                iconB = 2;
+                commandB = UnkEntry_80178B5C::COMMAND_B_PICKUP;
             }
             break;
         case 0x10F:
-            iconB = 7;
+            commandB = UnkEntry_80178B5C::COMMAND_B_DARK_SPIN_DASH;
             break;
         case 0x11E:
-            iconB = 5;
+            commandB = UnkEntry_80178B5C::COMMAND_B_THROW;
             break;
         case 0x109:
-            iconB = 8;
+            commandB = UnkEntry_80178B5C::COMMAND_B_SLIDING;
             break;
         case 0x10E:
-            iconB = 9;
+            commandB = UnkEntry_80178B5C::COMMAND_B_SPIN_DASH;
             break;
         case 0x11C:
             switch (static_cast<ApproachControlCommand *>(cmdB->press)->m_mode) {
             case 1:
-                iconB = 2;
+                commandB = UnkEntry_80178B5C::COMMAND_B_PICKUP;
                 break;
             case 2:
-                iconB = 6;
+                commandB = UnkEntry_80178B5C::COMMAND_B_TURN_OVER;
                 break;
             }
             break;
@@ -602,7 +602,7 @@ void UserInput::fn_8009FA8C(const CommandPair *cmdX, const CommandPair *cmdA,
             boost::shared_ptr<Vehicle::TVehicleBase> vehicle =
                 static_cast<GetOnVehicleCommand *>(cmdB->press)->m_vehicle.lock();
             if (vehicle) {
-                iconB = 11;
+                commandB = UnkEntry_80178B5C::COMMAND_B_GET_ON_VEHICLE;
                 if (entry != 0) {
                     fn_8016EED8(entry, vehicle->fn_801B6938());
                 }
@@ -610,10 +610,10 @@ void UserInput::fn_8009FA8C(const CommandPair *cmdX, const CommandPair *cmdA,
             break;
         }
         case 0x15:
-            iconB = 12;
+            commandB = UnkEntry_80178B5C::COMMAND_B_CONTROL_VEHICLE;
             break;
         case 0xF:
-            iconB = 10;
+            commandB = UnkEntry_80178B5C::COMMAND_B_CANCEL;
             break;
         }
     }
@@ -621,22 +621,22 @@ void UserInput::fn_8009FA8C(const CommandPair *cmdX, const CommandPair *cmdA,
     if (cmdY->press != 0) {
         switch (cmdY->press->m_type) {
         case 0x119:
-            iconY = 3;
+            commandY = UnkEntry_80178B5C::COMMAND_Y_CAST;
             break;
         case 0x113:
-            iconY = 1;
+            commandY = UnkEntry_80178B5C::COMMAND_Y_CHAOS_BLAST;
             break;
         case 0x114:
-            iconY = 2;
+            commandY = UnkEntry_80178B5C::COMMAND_Y_CHAOS_CONTROL;
             break;
         }
     }
 
     if (entry != 0) {
-        fn_8016EF08(entry, iconX);
+        fn_8016EF08(entry, commandX);
         fn_8016EF00(entry, 0);
-        fn_8016EEF8(entry, iconB);
-        fn_8016EEF0(entry, iconY);
+        fn_8016EEF8(entry, commandB);
+        fn_8016EEF0(entry, commandY);
     }
 }
 

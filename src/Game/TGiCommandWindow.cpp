@@ -44,7 +44,7 @@ using Chao::CSD::RCPtr;
  *   project 0 are used. Update reads the window scenes "Weapon" and "Car_BCom" only after checking
  *   them, but the scenes "CarMeter" and the second "Window" lookup, and the nodes "icon_gun",
  *   "button1", "icon_car" and "button2", are used without a null check.
- * - The draw callback formats the entries' word at 0x1C with "%03d" into an 8-byte buffer, so the
+ * - The draw callback formats the entries' m_bulletCount with "%03d" into an 8-byte buffer, so the
  *   value must lie between -999999 and 9999999.
  * - The CarMeter frame divides the entry's field_0x44 by field_0x48 without a zero check. */
 class TGiCommandWindowImpl {
@@ -225,18 +225,21 @@ void TGiCommandWindowImpl::OnDraw(RednerDrawArgs &args) {
         if (lbl_8057D6A0.field_0xA8.field_0xA) {
             scene = m_projects[1]->GetScene("Weapon");
             if (scene != NULL && scene->IsPaused() && scene->GetSpeed() > 0.0f) {
-                sprintf(text, "%03d", fn_80178B5C(UnkManager_80079808::Instance(), 0)->field_0x1C);
+                sprintf(text, "%03d",
+                        fn_80178B5C(UnkManager_80079808::Instance(), 0)->m_bulletCount);
                 m_numbers[0]->fn_800BC7BC(text, 1, 120.0f, 397.0f);
             }
             scene = m_projects[0]->GetScene("Weapon");
             if (scene != NULL && scene->IsPaused() && scene->GetSpeed() > 0.0f) {
-                sprintf(text, "%03d", fn_80178B5C(UnkManager_80079808::Instance(), 1)->field_0x1C);
+                sprintf(text, "%03d",
+                        fn_80178B5C(UnkManager_80079808::Instance(), 1)->m_bulletCount);
                 m_numbers[1]->fn_800BC7BC(text, 1, 520.0f, 397.0f);
             }
         } else {
             scene = m_projects[0]->GetScene("Weapon");
             if (scene != NULL && scene->IsPaused() && scene->GetSpeed() > 0.0f) {
-                sprintf(text, "%03d", fn_80178B5C(UnkManager_80079808::Instance(), 0)->field_0x1C);
+                sprintf(text, "%03d",
+                        fn_80178B5C(UnkManager_80079808::Instance(), 0)->m_bulletCount);
                 m_numbers[0]->fn_800BC7BC(text, 1, 520.0f, 397.0f);
             }
         }
@@ -251,7 +254,7 @@ TGiCommandWindowImpl::Patterns TGiCommandWindowImpl::GetWeaponPatterns(UnkEntry_
     }
 
     switch (fn_8016EED0(entry)) {
-    case 1:
+    case UnkEntry_80178B5C::COMMAND_X_WEAPON:
         switch (entry->field_0x10) {
         case 1:
             patterns.icon = ICON_GUN;
@@ -273,8 +276,8 @@ TGiCommandWindowImpl::Patterns TGiCommandWindowImpl::GetWeaponPatterns(UnkEntry_
             break;
         }
         break;
-    case 2:
-        /* Kind 2 keeps the default patterns; the original tests it as a case of its own. */
+    case UnkEntry_80178B5C::COMMAND_X_VEHICLE:
+        /* A vehicle keeps the default patterns; the original tests it as a case of its own. */
         break;
     }
     return patterns;
@@ -288,26 +291,26 @@ TGiCommandWindowImpl::Patterns TGiCommandWindowImpl::GetVehiclePatterns(UnkEntry
     }
 
     switch (fn_8016EEC8(entry)) {
-    case 1:
+    case UnkEntry_80178B5C::COMMAND_B_LIGHT_DASH:
         patterns.icon = ICON_LIGHT_DASH;
         break;
-    case 2:
-    case 5:
-    case 6:
+    case UnkEntry_80178B5C::COMMAND_B_PICKUP:
+    case UnkEntry_80178B5C::COMMAND_B_THROW:
+    case UnkEntry_80178B5C::COMMAND_B_TURN_OVER:
         patterns.icon = ICON_HAND;
         break;
-    case 4:
+    case UnkEntry_80178B5C::COMMAND_B_WEAPON_CHANGE:
         patterns.icon = ICON_SWAP_WEAPON;
         break;
-    case 10:
+    case UnkEntry_80178B5C::COMMAND_B_CANCEL:
         patterns.icon = ICON_CANCEL;
         break;
-    case 7:
+    case UnkEntry_80178B5C::COMMAND_B_DARK_SPIN_DASH:
         patterns.icon = ICON_DARK_SPIN;
         break;
-    case 12:
+    case UnkEntry_80178B5C::COMMAND_B_CONTROL_VEHICLE:
         patterns.button = BUTTON_A;
-    case 11:
+    case UnkEntry_80178B5C::COMMAND_B_GET_ON_VEHICLE:
         switch (entry->field_0x18) {
         case 1:
         case 2:
@@ -334,10 +337,10 @@ TGiCommandWindowImpl::Patterns TGiCommandWindowImpl::GetVehiclePatterns(UnkEntry
     return patterns;
 }
 
-/* Plays the window's scenes towards what the player holds: once the "Window" scene has stopped,
- * a changed weapon or vehicle icon plays its scene backwards to hide the old icon, or, when
- * nothing is shown, forwards with the new patterns; the meter shows while a kind 12 vehicle stays
- * shown; and the window opens while any icon is shown and closes when none is. */
+/* Plays the window's scenes towards what the player holds: once the "Window" scene has stopped, a
+ * changed weapon or vehicle icon plays its scene backwards to hide the old icon, or, when nothing
+ * is shown, forwards with the new patterns; the meter shows while a vehicle that the player
+ * controls stays shown; and the window opens while any icon is shown and closes when none is. */
 void TGiCommandWindowImpl::UpdateWindow(CProject *project, UnkEntry_80178B5C *entry,
                                         PlayerWindow *window) {
     RCPtr<CScene> scene;
@@ -396,7 +399,7 @@ void TGiCommandWindowImpl::UpdateWindow(CProject *project, UnkEntry_80178B5C *en
     }
 
     scene = project->GetScene("CarMeter");
-    if (showMeter && fn_8016EEC8(entry) == 12) {
+    if (showMeter && fn_8016EEC8(entry) == UnkEntry_80178B5C::COMMAND_B_CONTROL_VEHICLE) {
         scene->SetHidden(0);
         scene->SetFrame(20.0f * (1.0f - entry->field_0x44 / entry->field_0x48));
     } else {

@@ -66,7 +66,7 @@ void ControlLockon::Update(float dt) {
         }
         break;
     case 2:
-        if (entry == NULL || fn_8016EF30(&entry->field_0x1C) <= m_weapon->fn_8005F9C8()) {
+        if (entry == NULL || fn_8016EF30(&entry->m_bulletCount) <= m_weapon->fn_8005F9C8()) {
             m_weapon->fn_8005FA38();
             m_state++;
         }
