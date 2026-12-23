@@ -233,12 +233,12 @@ RwInt32 fn_8044EE3C(const void *object, RwInt32 offset, RwInt32 size) {
  * weights (bytes for skins with several weights per vertex). Positions and normals depend on the
  * indices and weights, and those on the positions and normals. Returns TRUE on success. */
 RwBool fn_8044EEAC(RpGeometry *geometry, RpGameCubeBuiltStream **builtStreams,
-                   RxVertexIndex ****meshIndexLists) {
+                   rwGCNIndexDataRemapped ***meshIndexLists) {
     RpGameCubeStreamSource streams[16];
     RpMorphTarget *morphTarget;
     RpSkin *skin;
     RpGameCubeStreamRemap *remaps;
-    RxVertexIndex **meshIndices;
+    rwGCNIndexData *meshIndices;
     RwUInt32 numStreams;
     RwInt32 numMeshes;
     RwInt32 i;
@@ -352,22 +352,22 @@ RwBool fn_8044EEAC(RpGeometry *geometry, RpGameCubeBuiltStream **builtStreams,
     /* each mesh's indices, once per stream other than the bone indices and weights */
     numMeshes = geometry->mesh->numMeshes;
     meshIndices =
-        RwMalloc((numStreams - 2) * (numMeshes * sizeof(RxVertexIndex *)), rwMEMHINT_SKINTEMP);
+        RwMalloc((numStreams - 2) * (numMeshes * sizeof(rwGCNIndexData)), rwMEMHINT_SKINTEMP);
     if (meshIndices == NULL) {
         RwFree(*builtStreams);
         RwFree(remaps);
         return FALSE;
     }
-    memset(meshIndices, 0, (numStreams - 2) * (numMeshes * sizeof(RxVertexIndex *)));
+    memset(meshIndices, 0, (numStreams - 2) * (numMeshes * sizeof(rwGCNIndexData)));
     for (i = 0; i < numMeshes; i++) {
         RpMesh *mesh = GEOMETRYMESH(geometry, i);
 
         for (j = 0; j < numStreams - 2; j++) {
-            meshIndices[i * (numStreams - 2) + j] = mesh->indices;
+            meshIndices[i * (numStreams - 2) + j].indices = mesh->indices;
         }
     }
 
-    *meshIndexLists = RwMalloc(numMeshes * sizeof(RxVertexIndex **), rwMEMHINT_SKIN);
+    *meshIndexLists = RwMalloc(numMeshes * sizeof(rwGCNIndexDataRemapped *), rwMEMHINT_SKIN);
     if (*meshIndexLists == NULL) {
         RwFree(meshIndices);
         RwFree(*builtStreams);
@@ -525,7 +525,7 @@ static inline RwInt32 SkinNumVertexStreams(RpGeometry *geometry) {
 /* Sets a mesh's attribute indices from its per-stream index lists, with the GX matrix slots of a
  * rigid skin */
 static inline void SkinSetMeshIndices(RpGameCubeIndexSource *indexSource, RpGeometry *geometry,
-                                      RxVertexIndex **lists, RwUInt16 *slots) {
+                                      rwGCNIndexDataRemapped *lists, RwUInt16 *slots) {
     RwUInt8 numTexCoordSets = geometry->numTexCoordSets;
     RwUInt32 flags = geometry->flags;
     RwInt32 list;
@@ -537,19 +537,19 @@ static inline void SkinSetMeshIndices(RpGameCubeIndexSource *indexSource, RpGeom
     if (slots != NULL) {
         indexSource->indices[GX_VA_PNMTXIDX] = slots;
     }
-    indexSource->indices[GX_VA_POS] = lists[0];
+    indexSource->indices[GX_VA_POS] = lists[0].indices;
     list = 1;
     if (flags & rpGEOMETRYNORMALS) {
-        indexSource->indices[GX_VA_NRM] = lists[list];
+        indexSource->indices[GX_VA_NRM] = lists[list].indices;
         list = 2;
     }
     if (flags & rpGEOMETRYPRELIT) {
-        indexSource->indices[GX_VA_CLR0] = lists[list];
+        indexSource->indices[GX_VA_CLR0] = lists[list].indices;
         list++;
     }
     if (flags & (rpGEOMETRYTEXTURED | rpGEOMETRYTEXTURED2)) {
         for (i = 0; i < numTexCoordSets; i++) {
-            indexSource->indices[GX_VA_TEX0 + i] = lists[list];
+            indexSource->indices[GX_VA_TEX0 + i] = lists[list].indices;
             list++;
         }
     }
@@ -562,7 +562,7 @@ RwResEntry *fn_8044F9E4(RpGeometry *geometry, void *owner, RwResEntry **ownerRef
     RpGameCubeIndexSource indexSource;
     RpGameCubeVertexSource vertexSource;
     RpGameCubeBuiltStream *builtStreams;
-    RxVertexIndex ***meshIndexLists;
+    rwGCNIndexDataRemapped **meshIndexLists;
     RwUInt32 numStrips;
     RwUInt32 numStripIndices;
     RpGameCubeVertexDescBuilder *builder;
@@ -627,8 +627,8 @@ RwResEntry *fn_8044F9E4(RpGeometry *geometry, void *owner, RwResEntry **ownerRef
             RwUInt32 meshStrips;
             RwUInt32 meshStripIndices;
 
-            fn_8046D8C8(meshIndexLists[i][0], GEOMETRYMESH(geometry, i)->numIndices, &meshStrips,
-                        &meshStripIndices, 1);
+            fn_8046D8C8(meshIndexLists[i][0].indices, GEOMETRYMESH(geometry, i)->numIndices,
+                        &meshStrips, &meshStripIndices, 1);
             size += fn_8046B094(builder, meshStrips, meshStripIndices);
         } else {
             size += fn_8046B094(builder, 1, GEOMETRYMESH(geometry, i)->numIndices);
@@ -677,8 +677,8 @@ RwResEntry *fn_8044F9E4(RpGeometry *geometry, void *owner, RwResEntry **ownerRef
         RwUInt32 displayListSize;
 
         if (geometry->flags & rpGEOMETRYTRISTRIP) {
-            fn_8046D8C8(meshIndexLists[i][0], GEOMETRYMESH(geometry, i)->numIndices, &numStrips,
-                        &numStripIndices, 1);
+            fn_8046D8C8(meshIndexLists[i][0].indices, GEOMETRYMESH(geometry, i)->numIndices,
+                        &numStrips, &numStripIndices, 1);
         } else {
             numStripIndices = GEOMETRYMESH(geometry, i)->numIndices;
             numStrips = 1;
@@ -689,7 +689,7 @@ RwResEntry *fn_8044F9E4(RpGeometry *geometry, void *owner, RwResEntry **ownerRef
         if (skin->maxNumWeightsForVertex > 1) {
             SkinSetMeshIndices(&indexSource, geometry, meshIndexLists[i], NULL);
         } else {
-            slots = fn_8044F740(skin, meshIndexLists[i][0],
+            slots = fn_8044F740(skin, meshIndexLists[i][0].indices,
                                 builtStreams[SkinNumVertexStreams(geometry)].data,
                                 GEOMETRYMESH(geometry, i)->numIndices, i);
             SkinSetMeshIndices(&indexSource, geometry, meshIndexLists[i], slots);

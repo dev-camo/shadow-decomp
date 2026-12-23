@@ -811,9 +811,21 @@ RpGameCubeStreamRemap *fn_80466194(RpGameCubeStreamSource *streams, RwUInt32 num
                                    RwUInt32 numVertices);
 RpGameCubeBuiltStream *fn_80465ED4(RpGameCubeStreamRemap *remaps, RpGameCubeStreamSource *streams,
                                    RwUInt32 numStreams, RwUInt32 numVertices);
+/* a stream's indices of a mesh, before and after they are remapped. A debug build of another
+ * GameCube game with this version of the library has both records */
+typedef struct rwGCNIndexData {
+    /* 0x0 */ RxVertexIndex *indices;
+} rwGCNIndexData;
+CHECK_SIZEOF(rwGCNIndexData, 0x4);
+
+typedef struct rwGCNIndexDataRemapped {
+    /* 0x0 */ RxVertexIndex *indices;
+} rwGCNIndexDataRemapped;
+CHECK_SIZEOF(rwGCNIndexDataRemapped, 0x4);
+
 /* each stream's indices into its built values for a mesh */
-RxVertexIndex **fn_80465CDC(RpGameCubeStreamRemap *remaps, RxVertexIndex **indices,
-                            RwUInt32 numStreams, RwUInt32 numIndices);
+rwGCNIndexDataRemapped *fn_80465CDC(RpGameCubeStreamRemap *remaps, rwGCNIndexData *indices,
+                                    RwUInt32 numStreams, RwUInt32 numIndices);
 /* counts the strips that a triangle strip is split into at its degenerate triangles, and the
  * indices in them; with preserveWindingOrder some degenerate triangles stay, so that every strip
  * keeps its winding */
@@ -1009,14 +1021,12 @@ RxPipeline *fn_80463D28(RwUInt32 pluginID, RwUInt32 pluginData,
 RpWorldSector *fn_80463DF4(RpWorldSector *sector, RpGameCubeRenderMesh *renderMesh); /* lighting */
 RpWorldSector *fn_80463F10(RpWorldSector *sector, RpGameCubeRenderMesh *renderMesh); /* instance */
 RxNodeDefinition *fn_804641C0(void); /* the world sector all-in-one node definition */
-/* building the instanced data of a world sector (inferred): its built streams and mesh indices, its
- * vertex descriptors, and the resource entry that holds it for its owner */
-RwBool fn_8046C4D0(RpWorld *world, RpWorldSector *sector, RpGameCubeBuiltStream **builtStreams,
-                   RxVertexIndex ****meshIndexLists);
-RpGameCubeVertexDescBuilder *fn_8046C94C(RpWorld *world, RpGameCubeBuiltStream *counts);
-RpGameCubeVertexDescBuilder *fn_8046D2B8(RpWorld *world, RpWorldSector *sector);
-RwResEntry *fn_8046CB94(RpWorld *world, RpWorldSector *sector, void *owner, RwResEntry **ownerRef);
-RwResEntry *fn_8046D4C8(RpWorld *world, RpWorldSector *sector, void *owner, RwResEntry **ownerRef);
+/* build the instanced data of a world sector in a resource entry: with each stream's distinct
+ * values (the two last parameters are not used), or with every stream indexed by vertex */
+RwResEntry *fn_8046CB94(RpWorld *world, RpWorldSector *sector, void *owner,
+                        RwResEntry **resEntryOwner);
+RwResEntry *fn_8046D4C8(RpWorld *world, RpWorldSector *sector, void *owner,
+                        RwResEntry **resEntryOwner);
 void *fn_804639AC(void *object, RpGameCubeRenderMesh *renderMesh); /* atomic instance */
 RwBool fn_804647C8(void); /* the light plugin attachment (inferred) */
 
@@ -1039,15 +1049,10 @@ void fn_804641CC(RwUInt32 lightFlags, RpGameCubeRenderMesh *renderMesh);
 void fn_804643E8(RpLight *light, RpGameCubeRenderMesh *renderMesh); /* adds a light */
 
 /* GameCube instanced data (inferred from their use) */
-/* building the instanced data of a geometry (inferred): its built streams and mesh indices, its
- * vertex descriptors indexed into the built streams or by vertex, and the resource entry that holds
- * it for its owner, the atomic or the geometry itself */
-RwBool fn_8046B110(RpGeometry *geometry, RpGameCubeBuiltStream **builtStreams,
-                   RxVertexIndex ****meshIndexLists);
-RpGameCubeVertexDescBuilder *fn_8046B554(RpGeometry *geometry, RpGameCubeBuiltStream *counts);
-RpGameCubeVertexDescBuilder *fn_8046BEC4(RpGeometry *geometry);
-RwResEntry *fn_8046B79C(RpGeometry *geometry, void *owner, RwResEntry **ownerRef);
-RwResEntry *fn_8046C0D4(RpGeometry *geometry, void *owner, RwResEntry **ownerRef);
+/* build the instanced data of a geometry in a resource entry of its owner, the atomic or the
+ * geometry itself: with each stream's distinct values, or with every stream indexed by vertex */
+RwResEntry *fn_8046B79C(RpGeometry *geometry, void *owner, RwResEntry **resEntryOwner);
+RwResEntry *fn_8046C0D4(RpGeometry *geometry, void *owner, RwResEntry **resEntryOwner);
 /* writes an atomic's interpolated morph targets into its instanced data */
 void fn_80464814(RpGeometry *geometry, RpGameCubeInstanceData *instance,
                  RpInterpolator *interpolator);

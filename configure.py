@@ -590,10 +590,8 @@ config.libs = [
             Object(NonMatching, "rw/fn_8044E6BC.c", cflags=cflags_game),
             Object(NonMatching, "rw/fn_8045CA38.c", cflags=cflags_game),
             Object(Matching, "rw/fn_80465CDC.c", cflags=cflags_game),
-            # 6 of 10 functions match in all three regions.
-            # The instancing functions fn_8046B79C, fn_8046C0D4, fn_8046CB94 and fn_8046D4C8
-            # differ in length by 5 or 6 words, with scheduling and register differences.
-            Object(NonMatching, "rw/fn_8046B110.c", cflags=cflags_game),
+            Object(Matching, "rw/fn_8046B110.c", cflags=cflags_game),
+            Object(Matching, "rw/fn_8046C4D0.c", cflags=cflags_game),
             Object(Matching, "rw/fn_8046D8C8.c", cflags=cflags_game),
             Object(Matching, "rw/fn_80470AC4.c", cflags=cflags_game),
             Object(Matching, "Game/CameraAdjust.cpp", cflags=cflags_game_cpp),

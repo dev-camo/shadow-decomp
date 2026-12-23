@@ -8979,8 +8979,12 @@ rw/fn_8046ACBC.c:
 	.data       start:0x8056DAF8 end:0x8056DB50
 
 rw/fn_8046B110.c:
-	.text       start:0x8046B110 end:0x8046D8C8
-	.bss        start:0x805E18A0 end:0x805E18E0
+	.text       start:0x8046B110 end:0x8046C4D0
+	.bss        start:0x805E18A0 end:0x805E18C0
+
+rw/fn_8046C4D0.c:
+	.text       start:0x8046C4D0 end:0x8046D8C8
+	.bss        start:0x805E18C0 end:0x805E18E0
 
 rw/fn_8046D8C8.c:
 	.text       start:0x8046D8C8 end:0x8046EE8C
