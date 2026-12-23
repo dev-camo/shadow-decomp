@@ -947,7 +947,9 @@ config.libs = [
             # 11 of 13 functions match: fn_80172930 differs in code, fn_801726A0 in registers.
             Object(NonMatching, "Game/fn_80172560.cpp", cflags=cflags_game_noauto),
             Object(Matching, "Game/TPjsEventActionData.cpp", cflags=cflags_game_cpp),
-            Object(NonMatching, "Game/TPjsEventActionManager.cpp", cflags=cflags_game_noauto),
+            # 18 of 19 functions match: Update differs only in four offsets of its texts (see the
+            # source).
+            Object(NonMatching, "Game/TPjsEventActionManager.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_80174234.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/TPjsEventFolder.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/GadgetPickup.cpp", cflags=cflags_game_cpp),

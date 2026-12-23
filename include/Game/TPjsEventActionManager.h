@@ -17,6 +17,33 @@
  * 0x80173B10. */
 class TPjsEventActionManager : public TPjsEventActionData, public Task {
   public:
+    /* What Update does. INIT, INIT_WAIT and FINISH are named after texts in the code of these
+     * states in the North American Xbox release: the first two print "Init" and "Init Wait" as
+     * debug text, and the last passes "EVENT FINISH" to an empty function. The other names are
+     * inferred from the code. Nothing sets 6. */
+    enum State {
+        /* Creates the first scene. */
+        STATE_INIT = 0,
+        /* Waits until the scene has loaded, and for one update more. */
+        STATE_INIT_WAIT = 1,
+        /* Waits for two updates and for the stage's blocks (TBlockManage), then starts the song. */
+        STATE_START_SONG = 2,
+        /* Waits for the song, for at most 100 updates, then shows the scene. */
+        STATE_WAIT_FOR_SONG = 3,
+        /* Creates the next scene, if there is one, in the other slot. */
+        STATE_CREATE_NEXT_SCENE = 4,
+        /* Plays the scene. When it has ended, changes to the next one as soon as that has loaded;
+         * without a next one, goes on with STATE_FINISH. */
+        STATE_PLAY = 5,
+        /* Waits until the running scene has loaded. It is not reached: STATE_PLAY, which would set
+         * it, already waits for that before the change. Where the Xbox release sets it (0x228D31),
+         * it passes a text to that empty function, too: the loading was not in time, and the sound
+         * will be out of step. */
+        STATE_WAIT_FOR_NEXT_SCENE = 7,
+        /* Ends the task. */
+        STATE_FINISH = 8
+    };
+
     /* Starts event eventId under parent: lists its scenes, queues its script, starts the frame
      * effects and registers the task as "EventManager". */
     TPjsEventActionManager(Task *parent, int eventId);
@@ -25,6 +52,15 @@ class TPjsEventActionManager : public TPjsEventActionData, public Task {
     /* Steps the event: the skip check, scene loading and switching, the song and the end. The body
      * does not use dt. */
     virtual void Update(float dt);
+
+    /* The slot of the running scene. Matching workaround: an inferred inline function (name and
+     * const inferred, no copy known). fn_80172F80, which uses it, stays a call in Update (USA
+     * (GUPE8P) 0x80173118 and 0x801731C8), where this compiler expands a function of that size
+     * unless it contains a call that could be expanded as well. The PS2 release (SLUS-21261) has
+     * the same two calls (0x380248, 0x3802F4). Revisit when a copy of the function is found. */
+    int GetSlot() const {
+        return m_slot;
+    }
 
     /* Stores the player, 0 or 1, that the event presents. Matching workaround: an inferred inline
      * function (name inferred, no copy known). In StageAction::ShowAction the original calls the
@@ -62,14 +98,19 @@ class TPjsEventActionManager : public TPjsEventActionData, public Task {
     /* Releases every pack that UnkPackList_801702E4 registered (USA 0x801738E4). */
     void fn_801738E4();
     /* Resets the scene list and the state, then lists which of the scene files A to L of the event
-     * exist; with none, field_0x28 becomes 8 (USA 0x80173908). */
+     * exist; with none, the state becomes STATE_FINISH (USA 0x80173908). */
     void fn_80173908();
+    /* Whether the event plays sng_Battle1.adx or sng_Battle2.adx, by player, and not a song of its
+     * own (name inferred from these songs): 950 and the even numbers from 970 to 978, with which
+     * StageAction::ShowAction presents the two players of a battle, and 951. The North American
+     * Xbox release has it as a member function without parameters (0x2285E0). Here Update, its only
+     * caller, expands it, and the linker drops the copy. */
+    bool IsBattleEvent();
 
-    /* Event state polled by StageAction::GoalAction (5 = ready/playing; meaning inferred). */
-    /* 0x28 */ s32 field_0x28;
+    /* 0x28 */ State m_state;
     /* The slot (0 or 1) of s_scenes that holds the running scene. */
     /* 0x2C */ s32 m_slot;
-    /* Cleared by fn_80173908 (meaning unknown). */
+    /* The frame (of s_frame) at which the running scene ends and the next one starts. */
     /* 0x30 */ float field_0x30;
     /* Set by fn_801738C4 when lbl_8057D6A0.field_0xCC.field_0x5 is set; StageTriggerEventTask's
      * Update starts its fade only while it is clear (meaning unknown). */
@@ -78,13 +119,14 @@ class TPjsEventActionManager : public TPjsEventActionData, public Task {
     /* lbl_8057D6A0.field_0xC.field_0x4 when the manager started, put back when it ends. */
     /* 0x38 */ s32 field_0x38;
     /* 0x3C */ u8 field_0x3C[0x40 - 0x3C];
-    /* Frame countdown used by states 1 and 2 of Update. */
+    /* The updates left to wait in STATE_INIT_WAIT and STATE_START_SONG. */
     /* 0x40 */ s32 field_0x40;
-    /* Cleared by the constructor (meaning unknown). */
+    /* The updates in which the last scene had less than 50 frames left; at the third one Update
+     * sets field_0x50. */
     /* 0x44 */ s32 field_0x44;
-    /* Frames state 3 has waited for the song to start. */
+    /* The updates that STATE_WAIT_FOR_SONG has waited. */
     /* 0x48 */ s32 field_0x48;
-    /* Player index (0 or 1) stored by StageAction::ShowAction (meaning inferred). */
+    /* The player that the event presents (SetPlayer), which picks the song of a battle event. */
     /* 0x4C */ s32 m_player;
     /* Cleared by the constructor; when set, the destructor leaves the sound alone while
      * lbl_8057D6A0.field_0xCC.field_0x58 is set (meaning unknown). */
@@ -93,7 +135,7 @@ class TPjsEventActionManager : public TPjsEventActionData, public Task {
     /* The letters (0 = A) of the event's scene files that exist, in order; field_0x84 counts them. */
     /* 0x54 */ s32 field_0x54[12];
     /* 0x84 */ s32 field_0x84;
-    /* Cleared by fn_80173908 (meaning unknown). */
+    /* The index in field_0x54 of the next scene to create. */
     /* 0x88 */ s32 field_0x88;
     /* 0x8C */ u8 field_0x8C[0x90 - 0x8C];
 };

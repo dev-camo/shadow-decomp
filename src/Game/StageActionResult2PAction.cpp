@@ -239,7 +239,7 @@ void Result2PAction::fn_8017458C() {
     case 6: {
         TPjsEventActionManager *ev = UnkObject_801723E0::Instance()->GetManager();
         if (ev != 0) {
-            if (ev->field_0x28 != 5) {
+            if (ev->m_state != TPjsEventActionManager::STATE_PLAY) {
                 break;
             }
             ev->fn_80172F48(true);
