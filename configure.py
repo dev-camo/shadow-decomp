@@ -2736,9 +2736,7 @@ config.libs = [
             Object(Matching, "Game/EffectShimmer.cpp", cflags=cflags_effect),
             Object(Matching, "Game/EffectLocus.cpp", cflags=cflags_effect),
             Object(Matching, "Game/EffectRayRW3.cpp", cflags=cflags_effect),
-            # The compositor lacks three address-add instructions and retains register/scheduling
-            # differences (4232 source bytes versus 4244 original bytes); the other 14 bodies match.
-            Object(NonMatching, "Game/fn_8042E208.cpp", cflags=cflags_effect),
+            Object(Matching, "Game/fn_8042E208.cpp", cflags=cflags_effect),
             Object(Matching, "Game/fn_8042D204.cpp", cflags=[*cflags_effect, "-inline noauto"]),
             # The vertex builder retains address-materialization, stack and instruction-layout
             # differences (2564 source bytes versus 2568 original bytes). Its exception
