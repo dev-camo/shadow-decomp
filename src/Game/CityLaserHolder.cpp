@@ -437,7 +437,7 @@ void CityLaserHolder::UpdateBody(float dt) {
         m_laser->Update(dt);
         if (m_laser->m_state == 4) {
             fn_8015A794(this);
-            m_flags |= 1;
+            Finish();
         }
     }
 }

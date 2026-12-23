@@ -133,7 +133,7 @@ Bomb::~Bomb() {
 void Bomb::Update(float dt) {
     m_time += dt;
     if (m_time >= s_types[m_type].duration) {
-        m_flags |= 1;
+        Finish();
     }
     UpdateProbeSize();
 }

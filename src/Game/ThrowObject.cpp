@@ -248,12 +248,12 @@ void ThrowObject::Update(float dt) {
 
     if (m_impl->Sweep(dt)) {
         OnHit();
-        m_flags |= 1;
+        Finish();
     }
 
     if (m_impl->m_distance > m_impl->m_range) {
         OnRangeOver();
-        m_flags |= 1;
+        Finish();
     }
 
     m_impl->m_prevPosition = m_impl->m_position;

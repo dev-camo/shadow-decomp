@@ -22,7 +22,7 @@ const char *RenderStop::s_name = "RenderStop";
 
 CameraRender::CameraRender(Task *parent, u32 flags) : Task(parent) {
     m_name = s_name;
-    m_flags |= 0x100;
+    SetUpdateWhilePaused();
     fn_80045A64(*this);
     field_0x30 = flags;
 }
@@ -53,7 +53,7 @@ void CameraRender::Update(float dt) {
 
 CameraRenderClose::CameraRenderClose(Task *parent) : Task(parent) {
     m_name = s_name;
-    m_flags |= 0x100;
+    SetUpdateWhilePaused();
     fn_80045A64(*this);
 }
 
@@ -71,7 +71,7 @@ void CameraRenderClose::Update(float dt) {
 
 RenderStart::RenderStart(Task *parent) : Task(parent) {
     m_name = s_name;
-    m_flags |= 0x100;
+    SetUpdateWhilePaused();
     lbl_805EF948 = 0;
 }
 
@@ -96,7 +96,7 @@ void RenderStart::Update(float dt) {
 
 RenderStop::RenderStop(Task *parent) : Task(parent) {
     m_name = s_name;
-    m_flags |= 0x100;
+    SetUpdateWhilePaused();
 }
 
 extern "C" void fn_801CFEEC(int index) {
@@ -113,7 +113,7 @@ void RenderStop::Update(float dt) {
 }
 
 CameraMatrixChangeFor2D::CameraMatrixChangeFor2D(Task *parent, bool set2D) : Task(parent) {
-    m_flags |= 0x100;
+    SetUpdateWhilePaused();
     m_set2D = set2D;
     if (m_set2D) {
         m_name = "CameraMatrix->Set2D";

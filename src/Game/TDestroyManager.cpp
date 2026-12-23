@@ -20,7 +20,7 @@ bool fn_80043A40(RwTexDictionary *txd, const char *file, int line) {
 TDestroyManager::TDestroyManager(Task *parent) : Task(parent) {
     m_name = "TDestoryManager";
     s_instance = this;
-    m_flags |= 0x100;
+    SetUpdateWhilePaused();
 }
 
 TDestroyManager::~TDestroyManager() {

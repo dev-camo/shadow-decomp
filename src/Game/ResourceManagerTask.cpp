@@ -122,7 +122,7 @@ const char *ResourceManagerTask::s_name = "ResourceManagerTask";
 
 ResourceManagerTask::ResourceManagerTask(Task *parent) : Task(parent) {
     m_name = s_name;
-    m_flags |= 0x100;
+    SetUpdateWhilePaused();
 }
 
 ResourceManagerTask::~ResourceManagerTask() {}

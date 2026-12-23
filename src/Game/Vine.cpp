@@ -653,7 +653,7 @@ void FireBall::Update(float dt) {
         m_state = 3;
         break;
     case 3:
-        m_flags |= 1;
+        Finish();
         break;
     }
 
@@ -753,7 +753,7 @@ void FireBallBlast::Update(float dt) {
         }
         break;
     case 3:
-        m_flags |= 1;
+        Finish();
         break;
     }
 

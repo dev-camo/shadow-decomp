@@ -123,7 +123,7 @@ void ElecFireWall::UpdateBody(float dt) {
     case 4:
         ShowBreakEffect();
         fn_8015A794(this);
-        m_flags |= 1;
+        Finish();
         return;
     }
 

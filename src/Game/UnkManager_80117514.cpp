@@ -208,7 +208,7 @@ UnkManager_80117514::UnkManager_80117514() {
 
 UnkObject_802E5B74::~UnkObject_802E5B74() {
     if (field_0x28 != NULL) {
-        field_0x28->m_flags |= 1;
+        field_0x28->Finish();
         field_0x28 = NULL;
     }
 }
@@ -222,7 +222,7 @@ UnkManager_80117514::~UnkManager_80117514() {
 
 SaveCycle::MessageDrawTask::MessageDrawTask(Task *parent) : Task(parent) {
     m_name = "SaveMessageDrawTask";
-    m_flags |= 0x100;
+    SetUpdateWhilePaused();
 }
 
 extern "C" void fn_802E59A0(UnkManager_80117514 *manager) {

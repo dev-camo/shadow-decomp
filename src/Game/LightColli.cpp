@@ -150,7 +150,7 @@ void LightColli::CopyFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
 bool LightColli::IsFinished() {
     if (m_owner != 0) {
         if (fn_800C9A64(m_owner)) {
-            m_flags |= 1;
+            Finish();
             return true;
         }
 
@@ -159,7 +159,7 @@ bool LightColli::IsFinished() {
         }
 
         if (fn_800C996C(m_owner)) {
-            m_flags |= 1;
+            Finish();
             return true;
         }
     }
@@ -180,7 +180,7 @@ extern "C" void fn_801EF034(void) {
 /* The type's second hook: marks the master task finished when there is one. */
 extern "C" void fn_801EEFF4(void) {
     if (LightColliManager::Instance()->m_masterTask != 0) {
-        LightColliManager::Instance()->m_masterTask->m_flags |= 1;
+        LightColliManager::Instance()->m_masterTask->Finish();
     }
 }
 

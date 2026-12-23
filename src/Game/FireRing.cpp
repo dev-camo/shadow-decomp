@@ -157,7 +157,7 @@ void FireRing::UpdateBody(float dt) {
 
         if (m_timer <= 0.0f) {
             fn_8015A794(this);
-            m_flags |= 1;
+            Finish();
         }
         break;
     }

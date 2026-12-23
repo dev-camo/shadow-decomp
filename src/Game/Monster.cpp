@@ -262,13 +262,13 @@ void Monster::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
 bool Monster::IsFinished() {
     if (m_owner != 0) {
         if (fn_800C9A64(m_owner)) {
-            m_flags |= 1;
+            Finish();
             return true;
         }
 
         if (m_state == 0) {
             if (fn_800C996C(m_owner)) {
-                m_flags |= 1;
+                Finish();
                 return true;
             }
         } else {
@@ -278,7 +278,7 @@ bool Monster::IsFinished() {
             if (character.get() != 0) {
                 Vector3 distance = character->m_position - m_charInfo->m_position;
                 if (distance.Length() > fn_800C9938(m_owner)) {
-                    m_flags |= 1;
+                    Finish();
                     return true;
                 }
             }
@@ -335,7 +335,7 @@ void Monster::OnControl(int kind) {
         m_target->fn_80166F88();
         fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), s_actionSound,
                     &m_charInfo->m_position, 0, 1);
-        m_flags |= 1;
+        Finish();
         break;
     }
 }
@@ -355,7 +355,7 @@ void Monster::OnAttack(AttackCallbackParam &param) {
 
             fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), s_actionSound,
                         &m_charInfo->m_position, 0, 1);
-            m_flags |= 1;
+            Finish();
             return;
         }
     }

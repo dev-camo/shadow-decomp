@@ -150,7 +150,7 @@ void DefenseSystem::UpdateBody(float dt) {
         ChangeState(m_setState->m_state, DefenseSystemSetState::STATE_DESTROYED);
         m_attackFlags.Reset(1);
         m_attackFlags.Reset(0);
-        m_flags |= 1;
+        Finish();
         return;
     }
 

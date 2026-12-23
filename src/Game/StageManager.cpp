@@ -289,7 +289,7 @@ bool StageManager::fn_80177FC8() {
 
 extern "C" void fn_80177FA4(UnkManager_80117578 *manager) {
     if (manager->field_0x0 != 0) {
-        manager->field_0x0->m_flags |= 1;
+        manager->field_0x0->Finish();
         manager->field_0x0 = 0;
     }
 }

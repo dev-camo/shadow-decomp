@@ -56,7 +56,7 @@ void BlastBreak::UpdateBody(float dt) {
         break;
     case STATE_HIT:
         fn_8015A794(this);
-        m_flags |= 1;
+        Finish();
         break;
     }
 }

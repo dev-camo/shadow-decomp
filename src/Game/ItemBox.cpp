@@ -356,9 +356,9 @@ void ItemBoxTask::Update(float dt) {
          * flag store for each (0x8010BFE8 and 0x8010C014); one condition joined with || gives a
          * single store. SetWeapon's WeaponTask has the same shape. */
         if (m_box->IsFarFromPlayers(1000000.0f)) {
-            m_flags |= 1;
+            Finish();
         } else if (m_box->IsTaken()) {
-            m_flags |= 1;
+            Finish();
         } else {
             m_box->Update(dt);
         }
@@ -382,7 +382,7 @@ void SetItemBoxTask::UpdateBody(float dt) {
             if (m_owner != 0) {
                 fn_800C9B34(m_owner);
             }
-            m_flags |= 1;
+            Finish();
         } else {
             m_box->Update(dt);
         }

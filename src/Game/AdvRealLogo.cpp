@@ -83,7 +83,7 @@ bool Phase::phaseImpl::UnkSlot1() {
             Singleton<UnkObject_802B7534, CreateStatic<UnkObject_802B7534> >::Instance()
                 ->fn_802B7528(1);
             if (lbl_805EE0B0 != NULL) {
-                lbl_805EE0B0->m_flags |= 1;
+                lbl_805EE0B0->Finish();
             }
         }
         break;

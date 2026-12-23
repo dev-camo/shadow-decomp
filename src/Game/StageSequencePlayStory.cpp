@@ -382,7 +382,7 @@ void Phase::Impl::UpdateStaffroll() {
 bool Phase::Impl::UpdateSave() {
     if (m_saveTask != 0) {
         if (fn_802B8DF0(m_saveTask)) {
-            m_saveTask->m_flags |= 1;
+            m_saveTask->Finish();
             m_saveTask = 0;
         }
     } else if (fn_802E5810(Sonicteam::System::Singleton<

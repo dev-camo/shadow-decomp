@@ -136,7 +136,7 @@ void ManagerTask::Init() {
 
 void ManagerTask::Release() {
     if (s_instance != 0) {
-        s_instance->m_flags |= 1;
+        s_instance->Finish();
         s_instance = 0;
     }
 

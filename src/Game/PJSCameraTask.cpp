@@ -25,11 +25,11 @@ UnkTaskGroup_801D0A78::UnkTaskGroup_801D0A78() {
 
 UnkTaskGroup_801D0A78::~UnkTaskGroup_801D0A78() {
     if (field_0x0 != 0) {
-        field_0x0->m_flags |= 1;
+        field_0x0->Finish();
         field_0x0 = 0;
     }
     if (field_0x4 != 0) {
-        field_0x4->m_flags |= 1;
+        field_0x4->Finish();
         field_0x4 = 0;
     }
 }
@@ -48,7 +48,7 @@ namespace PJSCamera {
 
 PJSCameraPreTask::PJSCameraPreTask(Task *parent) : Task(parent) {
     m_name = s_name;
-    m_flags |= 0x100;
+    SetUpdateWhilePaused();
 }
 
 PJSCameraPreTask::~PJSCameraPreTask() {
@@ -63,7 +63,7 @@ void PJSCameraPreTask::Update(float dt) {}
 
 PJSCameraPostTask::PJSCameraPostTask(Task *parent) : Task(parent) {
     m_name = s_name;
-    m_flags |= 0x100;
+    SetUpdateWhilePaused();
 }
 
 PJSCameraPostTask::~PJSCameraPostTask() {

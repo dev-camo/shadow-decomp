@@ -137,7 +137,7 @@ void Phase::Impl::UpdateStaffroll() {
 void Phase::Impl::UpdateSave() {
     if (m_saveTask != 0) {
         if (fn_802B8DF0(m_saveTask)) {
-            m_saveTask->m_flags |= 1;
+            m_saveTask->Finish();
             m_saveTask = 0;
             fn_802E5958(Sonicteam::System::Singleton<
                         UnkManager_80117514,

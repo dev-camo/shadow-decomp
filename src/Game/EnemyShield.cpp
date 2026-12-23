@@ -179,7 +179,7 @@ EnemyShieldTask::~EnemyShieldTask() {}
  * m_shield is non-null). */
 void EnemyShieldTask::Update(float dt) {
     if (!m_shield || m_shield->m_impl->m_state >= 2) {
-        m_flags |= 1;
+        Finish();
     } else {
         m_shield->m_impl->fn_801A7CD8(dt);
     }

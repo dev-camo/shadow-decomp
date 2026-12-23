@@ -134,7 +134,7 @@ void ElecCoreProgram::UpdateBody(float dt) {
 
             fn_8034DE08(9, &m_charInfo->m_position, -2);
             fn_8015A794(this);
-            m_flags |= 1;
+            Finish();
         } else {
             UpdateBreakColors(dt);
             UpdateBreakScale();

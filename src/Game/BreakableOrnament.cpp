@@ -46,7 +46,7 @@ BreakableOrnament::BreakableOrnament(Task *parent, UnkGadgetOwner_800C9CD0 *owne
     if (!GadgetBuilder::fn_80208BB8(m_resource, m_modelIndex)) {
         fn_8015A7EC(this);
         fn_8015A794(this);
-        m_flags |= 1;
+        Finish();
         return;
     }
 
@@ -173,7 +173,7 @@ void BreakableOrnament::UpdateBody(float dt) {
         m_sound.fn_801D455C();
         if (!ShowBrokenModel()) {
             fn_8015A794(this);
-            m_flags |= 1;
+            Finish();
         }
         break;
 
@@ -441,7 +441,7 @@ bool BreakableOrnament::ShowBrokenModel() {
 
 bool BreakableOrnament::IsFinished() {
     if (fn_8015A858(this)) {
-        m_flags |= 1;
+        Finish();
         return true;
     }
 
@@ -453,7 +453,7 @@ bool BreakableOrnament::IsFinished() {
             }
         }
     } else if (m_model.get() != 0 && m_model->fn_8015FBF8()) {
-        m_flags |= 1;
+        Finish();
         return true;
     }
     return false;

@@ -114,7 +114,7 @@ StageMovie::StageMovie(const char *path)
 
 StageMovie::~StageMovie() {
     if (lbl_805EE0B0 != 0) {
-        GetMovieManager()->m_flags |= 1;
+        GetMovieManager()->Finish();
     }
     UnkManager_80109D64 *msg = UnkManager_80109D64::Instance();
     msg->field_0x2D = 0;
@@ -154,7 +154,7 @@ int StageMovie::UnkSlot1() {
                  (UnkObjectSingleton_80051734::Instance()->field_0x28[4].field_0x8 & 0x400) ==
                      0x400) ||
                 m_forceStop) {
-                GetMovieManager()->m_flags |= 1;
+                GetMovieManager()->Finish();
             }
             return 1;
         }

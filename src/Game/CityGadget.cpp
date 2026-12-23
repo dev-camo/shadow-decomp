@@ -85,7 +85,7 @@ void CityGadget::UpdateBody(float dt) {
             m_model->fn_80162790();
             m_model->fn_80161880();
             fn_800C9B04(m_owner);
-            m_flags |= 1;
+            Finish();
         } else {
             m_model->fn_80162804();
             m_model->fn_80161880();

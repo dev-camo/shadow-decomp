@@ -100,7 +100,7 @@ CameraControl::~CameraControl() {
     if (m_task != 0) {
         m_task->m_camera = 0;
         m_task->m_owner = 0;
-        m_task->m_flags |= 1;
+        m_task->Finish();
     }
 }
 

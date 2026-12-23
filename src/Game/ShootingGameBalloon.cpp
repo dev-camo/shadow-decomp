@@ -127,7 +127,7 @@ void Balloon::Update(float dt) {
     }
 
     case 3:
-        m_flags |= 1;
+        Finish();
         break;
     }
 
@@ -214,7 +214,7 @@ void BalloonGenerator::UpdateBody(float dt) {
 
     case 3:
         fn_8015A794(this);
-        m_flags |= 1;
+        Finish();
         break;
     }
 }

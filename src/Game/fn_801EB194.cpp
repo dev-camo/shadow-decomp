@@ -64,7 +64,7 @@ void UnkTaskManager_8001C4F8::CreateRootLayers() {
     for (int i = 0; i < 6; i++) {
         s32 layer = s_rootLayers[i];
         m_layers[layer] = new Task(m_root);
-        m_layers[layer]->m_flags |= 0x100;
+        m_layers[layer]->SetUpdateWhilePaused();
         m_layers[layer]->m_name = s_layerNames[layer];
     }
 }
@@ -74,7 +74,7 @@ void UnkTaskManager_8001C4F8::CreateSceneLayers() {
     for (int i = 0; i < 13; i++) {
         s32 layer = s_sceneLayers[i];
         m_layers[layer] = new Task(m_layers[3]);
-        m_layers[layer]->m_flags |= 0x100;
+        m_layers[layer]->SetUpdateWhilePaused();
         m_layers[layer]->m_name = s_layerNames[layer];
     }
 }

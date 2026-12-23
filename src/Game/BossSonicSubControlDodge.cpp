@@ -93,7 +93,7 @@ SubControlDodge::SubControlDodge(SubControlDodge **slot,
         *m_slot = this;
     }
     if (!fn_800B7AD0(npc)) {
-        m_flags |= 1;
+        Finish();
         return;
     }
     m_work->field_0x4.SetField0x0(true);
@@ -118,7 +118,7 @@ void SubControlDodge::Update(float dt) {
         break;
     default:
         if (fn_800B7AD0(npc)) {
-            m_flags |= 1;
+            Finish();
         }
         break;
     }

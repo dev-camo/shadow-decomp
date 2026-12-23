@@ -65,7 +65,7 @@ void SetSeOneShot::UpdateBody(float dt) {
                         fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), m_params.seId,
                                     &m_charInfo->m_position, 0, 1);
                         fn_800C9B34(m_owner);
-                        m_flags |= 1;
+                        Finish();
                         return;
                     }
                 }

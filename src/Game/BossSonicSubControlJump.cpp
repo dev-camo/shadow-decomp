@@ -76,12 +76,12 @@ void SubControlJump::Update(float dt) {
         break;
     default:
         if (fn_8006CD78(npc->field_0xA8.field_0x0, 2)) {
-            m_flags |= 1;
+            Finish();
             return;
         }
         if (!m_target.expired() && fn_800B7B58(npc)) {
             npc->fn_801DC980(new HomingAttackCommand(m_target, 4));
-            m_flags |= 1;
+            Finish();
             return;
         }
         break;
@@ -102,7 +102,7 @@ void SubControlJump::Start() {
         if (npc->field_0xA0.Test(1)) {
             npc->fn_801DC980(new StartJumpCommand(4));
         } else {
-            m_flags |= 1;
+            Finish();
         }
     }
 }

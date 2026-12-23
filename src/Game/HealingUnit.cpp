@@ -336,7 +336,7 @@ void HealingBlast::Update(float dt) {
         }
         break;
     case STATE_FINISHED:
-        m_flags |= 1;
+        Finish();
         break;
     }
 

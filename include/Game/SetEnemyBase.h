@@ -40,11 +40,11 @@ class SetEnemyBase : public Task {
     virtual void Update(float dt) {
         if (m_owner != 0) {
             if (fn_800C9A64(m_owner)) {
-                m_flags |= 1;
+                Finish();
                 return;
             }
             if (fn_800C996C(m_owner)) {
-                m_flags |= 1;
+                Finish();
                 return;
             }
         }

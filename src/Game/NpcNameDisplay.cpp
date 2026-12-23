@@ -134,7 +134,7 @@ void NpcNameDisplay::Update(f32) {
     switch (m_state) {
     case 2:
         if (m_closing) {
-            m_flags |= 1;
+            Finish();
         } else {
             fn_8003FE2C();
         }

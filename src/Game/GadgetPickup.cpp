@@ -40,11 +40,11 @@ void PickupBaseTask::Update(float dt) {
     UnkBitFlags_80014E04 flags;
     flags.Set(1);
     if (m_unit->TestFlags(flags)) {
-        m_flags |= 1;
+        Finish();
     }
 
     if (m_radiusSq > 0.0f && fn_80169BE4(&m_unit->m_position, m_radiusSq)) {
-        m_flags |= 1;
+        Finish();
     }
 }
 
@@ -75,7 +75,7 @@ SetPickupBaseTask::~SetPickupBaseTask() {
     if (m_task != 0) {
         Task *parent = UnkTaskManager_8001C4F8::Instance()->GetLayer(15);
         fn_8004EB80(m_task, parent);
-        m_task->m_flags |= 1;
+        m_task->Finish();
     }
 }
 
@@ -87,7 +87,7 @@ void SetPickupBaseTask::UpdateBody(float dt) {
             fn_8004EB80(m_task, parent);
             m_task = 0;
             fn_8015A794(this);
-            m_flags |= 1;
+            Finish();
         }
     }
 }

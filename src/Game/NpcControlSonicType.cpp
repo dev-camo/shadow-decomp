@@ -129,7 +129,7 @@ void WatchJump::Update(float dt) {
                 m_npc->fn_801DC980(new StartJumpCommand(4));
                 m_state++;
             } else {
-                m_flags |= 1;
+                Finish();
             }
         }
         break;
@@ -138,10 +138,10 @@ void WatchJump::Update(float dt) {
         if (m_holdTime <= 0.0f) {
             m_holdTime = 0.0f;
             m_npc->fn_801DC980(new EndJumpCommand(4));
-            m_flags |= 1;
+            Finish();
         }
         if (fn_8006CD78(m_npc->field_0xA8.field_0x0, 2)) {
-            m_flags |= 1;
+            Finish();
         }
         break;
     }
@@ -179,7 +179,7 @@ AttackJump::AttackJump(AttackJump **ownerSlot, const boost::shared_ptr<Npc> &npc
         if (m_npc->field_0xA0.Test(1)) {
             m_npc->fn_801DC980(new StartJumpCommand(4));
         } else {
-            m_flags |= 1;
+            Finish();
         }
     }
 }
@@ -192,14 +192,14 @@ AttackJump::~AttackJump() {
 
 void AttackJump::Update(float dt) {
     if (!fn_801E7094(m_target)) {
-        m_flags |= 1;
+        Finish();
         return;
     }
     if (m_timer >= 0.0f) {
         m_timer -= dt;
         if (m_timer <= 0.0f) {
             m_npc->fn_801DC980(new EndJumpCommand(4));
-            m_flags |= 1;
+            Finish();
             return;
         }
     }
@@ -207,7 +207,7 @@ void AttackJump::Update(float dt) {
         if (m_homing) {
             m_npc->fn_801DC980(new HomingAttackCommand(m_target, 4));
         }
-        m_flags |= 1;
+        Finish();
     }
 }
 
@@ -268,7 +268,7 @@ NpcSonicType::NpcSonicType(const boost::shared_ptr<PlayerBase> &player)
 NpcSonicType::~NpcSonicType() {
     if (m_attackJump != NULL) {
         m_attackJump->m_ownerSlot = NULL;
-        m_attackJump->m_flags |= 1;
+        m_attackJump->Finish();
     }
 }
 

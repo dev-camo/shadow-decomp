@@ -71,7 +71,7 @@ bool Phase::phaseImpl::UnkSlot2() {
         TMovieManager *mgr = lbl_805EE0B0;
         if (mgr != 0) {
             if (fn_802B7D5C(0, 4)) {
-                mgr->m_flags |= 1;
+                mgr->Finish();
                 m_state = 2;
             } else {
                 fn_80036570(0, 0, 1.0f, 1.0f);

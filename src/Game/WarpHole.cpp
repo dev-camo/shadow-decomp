@@ -137,7 +137,7 @@ void SetWarpHole::UpdateBody(float dt) {
     }
     case 5:
         fn_8015A794(this);
-        m_flags |= 1;
+        Finish();
         break;
     }
 }
@@ -322,14 +322,14 @@ void ManagerTask::Update(float dt) {
     }
     case 5:
         if (!m_warpFlags.Test(0)) {
-            m_flags |= 1;
+            Finish();
         }
         break;
     }
 
     if (m_warpFlags.Test(1) && m_warpFlags.Test(0) && !m_user.expired()) {
         if (fn_800B7AD0(m_user.lock())) {
-            m_flags |= 1;
+            Finish();
         }
     }
 }

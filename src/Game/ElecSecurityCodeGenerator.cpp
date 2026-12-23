@@ -77,7 +77,7 @@ void ElecSecurityCodeGenerator::UpdateBody(float dt) {
             }
 
             fn_8015A794(this);
-            m_flags |= 1;
+            Finish();
         } else {
             std::list<ElecSecurityCode *>::iterator it;
 

@@ -530,7 +530,7 @@ void Phase::phaseImpl::fn_802B8F78() {
         break;
     case 1:
         if (fn_802B8DF0(m_saveTask)) {
-            m_saveTask->m_flags |= 1;
+            m_saveTask->Finish();
             Singleton<UnkBgmSelector_802C8460, CreateStatic<UnkBgmSelector_802C8460> >::Instance()
                 ->fn_802C839C(3);
             s_settings.fn_802B9084(m_languageOffset);
@@ -567,7 +567,7 @@ void Phase::phaseImpl::fn_802B8E14() {
         break;
     case 2:
         if (fn_802B8DF0(m_saveTask)) {
-            m_saveTask->m_flags |= 1;
+            m_saveTask->Finish();
             fn_80173834(0.0f, 1);
             m_step = 3;
         }
@@ -614,7 +614,7 @@ void Phase::phaseImpl::fn_802B8C94() {
         break;
     case 2:
         if (fn_802B8DF0(m_saveTask)) {
-            m_saveTask->m_flags |= 1;
+            m_saveTask->Finish();
             fn_80173834(0.0f, 1);
             m_step = 3;
         }

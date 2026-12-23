@@ -423,14 +423,14 @@ void CameraDemo::Update(float dt) {
                 fn_800A5C74();
                 m_state++;
             } else {
-                m_flags |= 1;
+                Finish();
             }
         }
         break;
     }
     if (!fn_8006CD78(m_player->field_0xA8.field_0x0, 0x16) &&
         !fn_8006CD78(m_player->field_0xA8.field_0x0, 0x14)) {
-        m_flags |= 1;
+        Finish();
     }
 }
 
@@ -546,7 +546,7 @@ Belt::Belt(Task *parent, const boost::shared_ptr<PlayerBase> &player, float arg2
 
 Belt::~Belt() {
     if (m_belt != 0) {
-        m_belt->m_flags |= 1;
+        m_belt->Finish();
     }
     PlayerMotion *motion = m_player->field_0x230;
     if (motion != 0) {
@@ -559,7 +559,7 @@ Belt::~Belt() {
 
 void Belt::Update(float) {
     if (m_belt == 0 || !fn_8004EAC0(m_belt)) {
-        m_flags |= 1;
+        Finish();
     } else {
         m_belt->AddPoint(m_player->m_position);
     }
@@ -639,7 +639,7 @@ void Jet::Update(float) {
         m_level -= 4.0f * speed;
         if (m_level <= 0.0f) {
             m_level = 0.0f;
-            m_flags |= 1;
+            Finish();
             if (m_slot != 0) {
                 *m_slot = 0;
             }
@@ -706,7 +706,7 @@ void Grind::fn_800A519C() {
         m_sound.fn_801D455C();
         m_playing = false;
     }
-    m_flags |= 1;
+    Finish();
 }
 
 void Grind::fn_800A5148(bool start) {
@@ -865,7 +865,7 @@ void Awake::Update(float) {
         m_level -= 2.0f * speed;
         if (m_level <= 0.0f) {
             m_level = 0.0f;
-            m_flags |= 1;
+            Finish();
         }
         break;
     }
@@ -972,7 +972,7 @@ void Slow::Update(float dt) {
     fn_800A43C8();
     fn_8016F0CC(&UnkManager_80079808::Instance()->field_0x70C, 0, -2000.0f * *m_player->field_0x60);
     if (m_level <= 0.0f) {
-        m_flags |= 1;
+        Finish();
     }
 }
 
@@ -1125,13 +1125,13 @@ EffectImpl::EffectImpl(const boost::shared_ptr<PlayerBase> &player)
 #pragma auto_inline on
 EffectImpl::~EffectImpl() {
     if (m_jet1 != 0) {
-        m_jet1->m_flags |= 1;
+        m_jet1->Finish();
     }
     if (m_belt != 0) {
-        m_belt->m_flags |= 1;
+        m_belt->Finish();
     }
     if (m_footmark != 0) {
-        m_footmark->m_flags |= 1;
+        m_footmark->Finish();
     }
     if (m_awake != 0) {
         m_awake->End();

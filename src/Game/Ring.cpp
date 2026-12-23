@@ -176,7 +176,7 @@ void Ring::UpdateBody(float dt) {
                     fn_8015A794(this);
                 }
 
-                Task::m_flags |= 1;
+                Finish();
             } else {
                 CollectTouchedRings();
             }

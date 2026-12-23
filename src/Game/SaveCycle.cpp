@@ -39,7 +39,7 @@ bool UnkObject_802E4908::fn_802E483C() {
         return false;
     }
 
-    m_task->m_flags |= 1;
+    m_task->Finish();
     m_task = 0;
     fn_80299F5C();
     return true;
@@ -134,7 +134,7 @@ namespace SaveCycle {
 
 CycleTask::CycleTask(Task *parent, int mode) : Task(parent), m_cycle(new UnkObject_802E472C(mode)) {
     m_name = "CycleTask";
-    m_flags |= 0x100;
+    SetUpdateWhilePaused();
 }
 
 CycleTask::~CycleTask() {}

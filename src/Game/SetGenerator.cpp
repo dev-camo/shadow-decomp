@@ -313,7 +313,7 @@ void SetGenerator::UpdateBody(float dt) {
                 }
             }
             fn_8015A794(this);
-            m_flags |= 1;
+            Finish();
         }
         break;
     case 6:

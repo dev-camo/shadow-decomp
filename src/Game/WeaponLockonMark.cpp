@@ -291,7 +291,7 @@ LockonMark::LockonMark(LockonMark **ownerSlot, const boost::weak_ptr<Target> &ta
     : Task(UnkTaskManager_8001C4F8::Instance()->GetLayer(15)), m_impl(new LockonMarkImpl(target)),
       m_ownerSlot(ownerSlot) {
     m_name = "LockonMark";
-    m_flags |= 0x100;
+    SetUpdateWhilePaused();
     if (m_ownerSlot != NULL) {
         *m_ownerSlot = this;
     }
@@ -305,7 +305,7 @@ LockonMark::~LockonMark() {
 
 void LockonMark::Update(float dt) {
     if (!m_impl->Update(dt)) {
-        m_flags |= 1;
+        Finish();
     }
 }
 

@@ -59,12 +59,12 @@ WaitTask::~WaitTask() {
 void WaitTask::Update(float) {
     boost::shared_ptr<Player::PlayerBase> player = m_player.lock();
     if (player.get() == 0) {
-        m_flags |= 1;
+        Finish();
         return;
     }
     if (fn_8006CD78(player->field_0xA8.field_0x0, 0x46) &&
         fn_8006CD78(player->field_0xA8.field_0x0, 0x47)) {
-        m_flags |= 1;
+        Finish();
     }
 }
 

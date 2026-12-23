@@ -229,7 +229,7 @@ void TObjEffCrash3D::Update(float) {
     int count = 0;
     fn_8004EAEC(this, &count);
     if (count == 0) {
-        m_flags |= 1;
+        Finish();
     }
 }
 
@@ -309,7 +309,7 @@ TObjEffCrash3DChildObj::TObjEffCrash3DChildObj(Task *parent, const Vector3 *orig
 
     m_clump = fn_80457090(clump);
     if (m_clump == 0) {
-        m_flags |= 1;
+        Finish();
         return;
     }
     int index = fn_80169350(fn_80169364(m_clump));
@@ -402,7 +402,7 @@ void TObjEffCrash3DChildObj::Update(float) {
         fn_8015E734();
         break;
     case 3:
-        m_flags |= 1;
+        Finish();
         break;
     }
 }
@@ -420,7 +420,7 @@ TObjEffCrash3DR::TObjEffCrash3DR(UnkEffectParams_8015F0B8 *params) : Task(params
     field_0x48 = params->field_0x50;
     m_clump = fn_80457090(params->field_0x44);
     if (m_clump == 0) {
-        m_flags |= 1;
+        Finish();
         return;
     }
     RwFrame *clumpFrame = static_cast<RwFrame *>(m_clump->object.parent);
@@ -495,7 +495,7 @@ void TObjEffCrash3DR::Update(float) {
     int count = 0;
     fn_8004EAEC(this, &count);
     if (count == 0) {
-        m_flags |= 1;
+        Finish();
     }
 }
 
@@ -676,7 +676,7 @@ void TObjEffCrash3DRChildObj::Update(float) {
         fn_8015DC68();
         break;
     case 3:
-        m_flags |= 1;
+        Finish();
         break;
     }
 }

@@ -93,7 +93,7 @@ void MissionClearCollision::UpdateBody(float dt) {
             if (mission.get() != 0 && !mission->Field0xCEquals(2) && !mission->Field0xCEquals(1)) {
                 mission->fn_8016B2A4();
                 fn_800C9B34(m_owner);
-                m_flags |= 1;
+                Finish();
                 /* The original returns here: falling through instead shares the destructor calls
                  * with the other path (0x150 bytes instead of 0x16C). */
                 return;

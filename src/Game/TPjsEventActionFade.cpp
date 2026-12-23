@@ -76,7 +76,7 @@ TPjsEventActionFade::~TPjsEventActionFade() {
 
 void TPjsEventActionFade::Update(float dt) {
     if (m_kind != 3 && s_stopped) {
-        m_flags |= 1;
+        Finish();
         return;
     }
 
@@ -88,13 +88,13 @@ void TPjsEventActionFade::Update(float dt) {
                 fn_80173834(0.0f, 1);
             }
         } else if (fn_80044E10() == 0) {
-            m_flags |= 1;
+            Finish();
         }
         break;
     case 3:
         break;
     default:
-        m_flags |= 1;
+        Finish();
         break;
     }
 }

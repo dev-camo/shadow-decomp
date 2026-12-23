@@ -107,7 +107,7 @@ void ArkCannon::UpdateBody(float dt) {
         m_state = 4;
         m_attackFlags.Reset(1);
         fn_800C9B04(m_owner);
-        m_flags |= 1;
+        Finish();
         return;
     }
 

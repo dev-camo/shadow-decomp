@@ -325,7 +325,7 @@ void RollCircle::BreakQueued() {
 
         if (m_objs.empty()) {
             fn_800C9B34(m_owner);
-            m_flags |= 1;
+            Finish();
         }
     }
 }

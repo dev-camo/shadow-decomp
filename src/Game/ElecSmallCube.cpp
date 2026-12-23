@@ -70,7 +70,7 @@ void ElecSmallCube::UpdateBody(float dt) {
     case 1:
         fn_8021ADC0();
         fn_8015A794(this);
-        m_flags |= 1;
+        Finish();
         return;
     }
     UpdateModelMatrix();

@@ -42,7 +42,7 @@ void SetVehicleTask::UpdateBody(float dt) {
     } else {
         CheckVehicle();
         if (m_vehicle == 0) {
-            m_flags |= 1;
+            Finish();
         }
     }
 }
@@ -95,7 +95,7 @@ void SetVehicleTask::CreateVehicle() {
 
 void SetVehicleTask::ReleaseVehicle() {
     if (m_vehicle != 0) {
-        m_vehicle->m_flags |= 1;
+        m_vehicle->Finish();
         m_vehicle = 0;
     }
 }

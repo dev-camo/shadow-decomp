@@ -366,7 +366,7 @@ void ThreatObjHolder::UpdateBody(float dt) {
         if (m_threatObj->m_state == 2) {
             m_threatObj.reset();
             fn_800C9B34(m_owner);
-            m_flags |= 1;
+            Finish();
         } else {
             m_threatObj->Update(dt);
         }

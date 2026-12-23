@@ -65,9 +65,9 @@ void TestNakazawa::Update(float dt) {
     /* Flag 0x01 marks the task finished (inferred), as Gadget::IsFinished does for these two owner
      * queries. */
     if (fn_800C9A64(m_owner)) {
-        m_flags |= 1;
+        Finish();
     } else if (fn_800C996C(m_owner)) {
-        m_flags |= 1;
+        Finish();
     } else {
         /* Probes 1000 units straight down from the character info for objects whose weak pointer
          * is still alive. The hit point copied out of the first such object is not used. */

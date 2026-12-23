@@ -63,9 +63,9 @@ void Sample::Update(float dt) {
             fn_800C9CF8(m_owner);
         }
         if (fn_800C9A64(m_owner)) {
-            m_flags |= 1;
+            Finish();
         } else if (fn_800C996C(m_owner)) {
-            m_flags |= 1;
+            Finish();
         }
     }
 }

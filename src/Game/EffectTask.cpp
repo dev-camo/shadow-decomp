@@ -92,7 +92,7 @@ class EffectDrawBlurTask : public Task {
     EffectDrawBlurTask();
     virtual ~EffectDrawBlurTask() {
         if (m_saveScreenTask != 0) {
-            m_saveScreenTask->m_flags |= 1;
+            m_saveScreenTask->Finish();
         }
     }
     virtual void Update(float dt) {
@@ -123,7 +123,7 @@ class EffectDrawGlobalLensFlareTask : public Task {
             UnkResourceManager_800122D4::Instance()->Remove(m_resourceKey);
         }
         if (m_anotherTask != 0) {
-            m_anotherTask->m_flags |= 1;
+            m_anotherTask->Finish();
         }
     }
     virtual void Update(float dt);
@@ -140,7 +140,7 @@ class EffectDrawGlobalLensFlareAnotherTask : public Task {
     EffectDrawGlobalLensFlareAnotherTask()
         : Task(UnkLayerManager_80046178::Instance()->GetLevel(9)) {
         m_name = "DrawGlobalLensFlare(another)";
-        m_flags |= 0x100;
+        SetUpdateWhilePaused();
     }
     virtual ~EffectDrawGlobalLensFlareAnotherTask() {}
     virtual void Update(float dt) {
@@ -289,7 +289,7 @@ EffectDrawFullScreenShimmerSubTask::EffectDrawFullScreenShimmerSubTask()
 
 EffectDrawFullScreenShimmerTask::EffectDrawFullScreenShimmerTask(Task *parent) : Task(parent) {
     m_name = "FullScreenShimmerDraw";
-    m_flags |= 0x100;
+    SetUpdateWhilePaused();
     m_subTask = new EffectDrawFullScreenShimmerSubTask();
 }
 
@@ -299,38 +299,38 @@ extern "C" EffectDrawFullScreenShimmerTask *fn_801D1E64(Task *parent) {
 
 EffectPreGlareTask::EffectPreGlareTask() : Task(UnkLayerManager_80046178::Instance()->GetLevel(9)) {
     m_name = "PreGlare";
-    m_flags |= 0x100;
+    SetUpdateWhilePaused();
 }
 
 EffectPostGlareTask::EffectPostGlareTask()
     : Task(UnkLayerManager_80046178::Instance()->GetLevel(11)) {
     m_name = "PostGlare";
-    m_flags |= 0x100;
+    SetUpdateWhilePaused();
 }
 
 EffectSaveScreenTask::EffectSaveScreenTask()
     : Task(UnkLayerManager_80046178::Instance()->GetLevel(22)) {
     m_name = "SaveScreen";
-    m_flags |= 0x100;
+    SetUpdateWhilePaused();
 }
 
 EffectDrawBlurTask::EffectDrawBlurTask()
     : Task(UnkLayerManager_80046178::Instance()->GetLevel(11)) {
     m_name = "DrawBlur";
-    m_flags |= 0x100;
+    SetUpdateWhilePaused();
     m_saveScreenTask = new EffectSaveScreenTask();
 }
 
 EffectDrawScreenColorTask::EffectDrawScreenColorTask()
     : Task(UnkLayerManager_80046178::Instance()->GetLevel(22)) {
     m_name = "DrawScreenColor";
-    m_flags |= 0x100;
+    SetUpdateWhilePaused();
 }
 
 EffectDrawGlobalLensFlareTask::EffectDrawGlobalLensFlareTask()
     : Task(UnkLayerManager_80046178::Instance()->GetLevel(9)) {
     m_name = "DrawGlobalLensFlare";
-    m_flags |= 0x100;
+    SetUpdateWhilePaused();
     m_txd = 0;
     m_resource = new ResourceOneFile("common/LensFlare.one", false);
     m_resourceKey = UnkResourceManager_800122D4::Instance()->Register(m_resource);
@@ -338,47 +338,47 @@ EffectDrawGlobalLensFlareTask::EffectDrawGlobalLensFlareTask()
 
 EffectDrawOpaqTask::EffectDrawOpaqTask() : Task(UnkLayerManager_80046178::Instance()->GetLevel(2)) {
     m_name = "EffectDrawOpaq";
-    m_flags |= 0x100;
+    SetUpdateWhilePaused();
 }
 
 EffectDrawPunchTask::EffectDrawPunchTask()
     : Task(UnkLayerManager_80046178::Instance()->GetLevel(4)) {
     m_name = "EffectDrawPunch";
-    m_flags |= 0x100;
+    SetUpdateWhilePaused();
 }
 
 EffectDrawTransTask::EffectDrawTransTask()
     : Task(UnkLayerManager_80046178::Instance()->GetLevel(6)) {
     m_name = "EffectDrawTrans";
-    m_flags |= 0x100;
+    SetUpdateWhilePaused();
 }
 
 EffectDrawAddTask::EffectDrawAddTask() : Task(UnkLayerManager_80046178::Instance()->GetLevel(8)) {
     m_name = "EffectDrawAdd";
-    m_flags |= 0x100;
+    SetUpdateWhilePaused();
 }
 
 EffectDrawSubTask::EffectDrawSubTask() : Task(UnkLayerManager_80046178::Instance()->GetLevel(8)) {
     m_name = "EffectDrawSub";
-    m_flags |= 0x100;
+    SetUpdateWhilePaused();
 }
 
 EffectDrawGlareTask::EffectDrawGlareTask()
     : Task(UnkLayerManager_80046178::Instance()->GetLevel(9)) {
     m_name = "EffectDrawGlare";
-    m_flags |= 0x100;
+    SetUpdateWhilePaused();
 }
 
 EffectDrawShimmerTask::EffectDrawShimmerTask()
     : Task(UnkLayerManager_80046178::Instance()->GetLevel(11)) {
     m_name = "EffectDrawShimmer";
-    m_flags |= 0x100;
+    SetUpdateWhilePaused();
 }
 
 EffectDeleteResourceTask::EffectDeleteResourceTask()
     : Task(UnkLayerManager_80046178::Instance()->GetLevel(0)) {
     m_name = "EffectDeleteResourceTask";
-    m_flags |= 0x100;
+    SetUpdateWhilePaused();
 }
 
 EffectTask::Impl::Impl(Task *parent, u32 poolSize) {
@@ -418,19 +418,19 @@ EffectTask::Impl::Impl(Task *parent, u32 poolSize) {
 #pragma auto_inline on
 EffectTask::Impl::~Impl() {
     fn_803566B0();
-    m_opaqTask->m_flags |= 1;
-    m_punchTask->m_flags |= 1;
-    m_transTask->m_flags |= 1;
-    m_addTask->m_flags |= 1;
-    m_subTask->m_flags |= 1;
-    m_glareTask->m_flags |= 1;
-    m_shimmerTask->m_flags |= 1;
-    m_preGlareTask->m_flags |= 1;
-    m_postGlareTask->m_flags |= 1;
-    m_blurTask->m_flags |= 1;
-    m_screenColorTask->m_flags |= 1;
-    m_lensFlareTask->m_flags |= 1;
-    m_deleteResourceTask->m_flags |= 1;
+    m_opaqTask->Finish();
+    m_punchTask->Finish();
+    m_transTask->Finish();
+    m_addTask->Finish();
+    m_subTask->Finish();
+    m_glareTask->Finish();
+    m_shimmerTask->Finish();
+    m_preGlareTask->Finish();
+    m_postGlareTask->Finish();
+    m_blurTask->Finish();
+    m_screenColorTask->Finish();
+    m_lensFlareTask->Finish();
+    m_deleteResourceTask->Finish();
     EffectManagerPJS::Instance()->Clear();
     EffectManagerPJS::Instance()->fn_8043237C();
     EffectManagerPJS::Instance()->fn_80430944();

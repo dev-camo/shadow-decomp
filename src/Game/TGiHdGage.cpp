@@ -26,7 +26,7 @@ static const struct {
 
 TGiHdGage::TGiHdGage(Task *parent) : Task(parent) {
     m_name = "TGiHdGage";
-    m_flags |= 0x100;
+    SetUpdateWhilePaused();
 
     /* Matching workaround: the original leaves the two values unset. Update reads each
      * previous value on its first visit with a scene (USA (GUPE8P) 0x800BD18C). Start at

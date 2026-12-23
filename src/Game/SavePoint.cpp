@@ -75,7 +75,7 @@ const char *PauseWatch::s_name = "PauseWatch::PauseWatch";
 PauseWatch::PauseWatch(Task *parent, UnkBitFlags_80014E04 *flags) : Task(parent) {
     m_name = s_name;
     m_gadgetFlags = flags;
-    m_flags |= 0x100;
+    SetUpdateWhilePaused();
 }
 
 PauseWatch::~PauseWatch() {

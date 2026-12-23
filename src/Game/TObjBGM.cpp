@@ -643,14 +643,14 @@ void fn_801D7500(void) {
 
 TObjBGM::TObjBGM(Task *parent, s8 index, void *work) : Task(parent) {
     m_name = s_name;
-    m_flags |= 0x100;
+    SetUpdateWhilePaused();
     m_work = work;
     field_0x4C = 0;
     m_adxt = ADXT_Create(2, m_work, BGM_WORK_SIZE);
     /* On failure the task only sets flag 0x01 (which fn_8004EAC0 tests): field_0x28 and the
      * state that fn_801D7394 sets stay unset. */
     if (m_adxt == 0) {
-        m_flags |= 1;
+        Finish();
         return;
     }
     field_0x28 = index;
@@ -900,14 +900,14 @@ void TObjBGM::Update(float) {
 
 TObjSERIF::TObjSERIF(Task *parent, s8 index, void *work, void *arg4) : Task(parent) {
     m_name = s_name;
-    m_flags |= 0x100;
+    SetUpdateWhilePaused();
     m_work = work;
     field_0x44 = arg4;
     m_adxt = ADXT_Create(1, m_work, SERIF_WORK_SIZE);
     /* On failure the task only sets flag 0x01 (which fn_8004EAC0 tests): field_0x28 and the
      * state that fn_801D6BC0 sets stay unset. */
     if (m_adxt == 0) {
-        m_flags |= 1;
+        Finish();
         return;
     }
     field_0x28 = index;

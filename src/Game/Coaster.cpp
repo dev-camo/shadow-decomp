@@ -359,7 +359,7 @@ void Coaster::UpdateBody(float dt) {
                     fn_8015D93C(&effect);
                 }
                 fn_800C9AD4(m_owner);
-                m_flags |= 1;
+                Finish();
                 return;
             }
         } else {
@@ -420,7 +420,7 @@ void Coaster::UpdateBody(float dt) {
                     fn_8015D93C(&effect);
                 }
                 fn_800C9AD4(m_owner);
-                m_flags |= 1;
+                Finish();
                 return;
             }
         }
@@ -472,7 +472,7 @@ void Coaster::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
 bool Coaster::IsFinished() {
     if (m_owner != 0) {
         if (fn_800C9A64(m_owner)) {
-            m_flags |= 1;
+            Finish();
             return true;
         }
 
@@ -483,13 +483,13 @@ bool Coaster::IsFinished() {
             if (character.get() != 0) {
                 Vector3 distance = character->m_position - m_charInfo->m_position;
                 if (distance.Length() > fn_800C9938(m_owner)) {
-                    m_flags |= 1;
+                    Finish();
                     return true;
                 }
             }
         } else if (m_state == 0) {
             if (fn_800C996C(m_owner)) {
-                m_flags |= 1;
+                Finish();
                 return true;
             }
         }

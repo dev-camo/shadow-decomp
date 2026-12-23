@@ -20,24 +20,18 @@ class Task {
     virtual ~Task();
     /* Per-frame entry point (name inferred). */
     virtual void Update(float dt);
-    /* Sets flag 0x01, which marks the task finished (name inferred).
-     * Matching workaround: an inline member. The destructor of Vehicle::VehicleTask (0x801B5D54)
-     * and the functions at 0x802D8CAC (twice) and 0x80339300 (USA) call a smart pointer's
-     * operator-> out of line where they set this flag on a task that the pointed-to object holds
-     * (a Vehicle::TVehicleBase, a Boss::Diablon::Diablon and a Player::Npc::Npc), which this
-     * compiler does only for the arguments of an inline call that is a whole statement; a plain
-     * flag update expands operator-> in place. Revisit if the original accessor is identified. */
+    /* Sets flag 0x01, which marks the task finished (name inferred). An inline member in the
+     * original too: the PS2 release (SLUS-21261) has its copy at 0x2FB030. Where the task is reached
+     * through a smart pointer, as in the destructor of Vehicle::VehicleTask (USA (GUPE8P)
+     * 0x801B5D54), this compiler leaves the pointer's operator-> out of line, which it does only in
+     * the arguments of an inline call that is a whole statement. */
     void Finish() {
         m_flags |= 1;
     }
     /* Sets flag 0x100, with which fn_8004EC68 keeps updating the task while lbl_805EE1DC pauses
-     * the task tree (name inferred).
-     * Matching workaround: an inline member. The inline constructors of
-     * SonicteamUSA::System::Fade::FadeTask and FadeDrawTask (USA 0x80044200 and 0x800441AC) stay
-     * out of line in fn_8004414C, which this compiler (-inline level=1) does only to an inline
-     * function that itself calls an inline function; with a plain flag update they are inlined.
-     * Their name store is the other candidate for that call. Revisit if the original accessor is
-     * identified. */
+     * the task tree (name inferred). Inline as well, with a copy at 0x3F0D10 in the PS2 release. The
+     * inline constructors of SonicteamUSA::System::Fade::FadeTask and FadeDrawTask (USA 0x80044200
+     * and 0x800441AC) call it, so this compiler does not expand them in fn_8004414C. */
     void SetUpdateWhilePaused() {
         m_flags |= 0x100;
     }

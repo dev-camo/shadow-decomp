@@ -64,7 +64,7 @@ BreakWall::BreakWall(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
         UnkResourceManager_800122D4::Instance()->GetData(RESOURCE_STAGE_GADGET, s_modelFile));
     if (!GadgetBuilder::fn_80208BB8(m_resource, m_modelIndex)) {
         fn_8015A794(this);
-        m_flags |= 1;
+        Finish();
         return;
     } else {
         /* The original destroys weakAttack and attack before it calls ReadOwner: they live in
@@ -120,7 +120,7 @@ void BreakWall::UpdateBody(float dt) {
         }
         if (!ShowBrokenModel()) {
             fn_8015A794(this);
-            m_flags |= 1;
+            Finish();
         }
         break;
     }

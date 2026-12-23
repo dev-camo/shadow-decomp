@@ -187,7 +187,7 @@ void Score::UpdateBody(float dt) {
             ManagerTask::s_table->Finish(m_id, m_attacker);
         }
         fn_8015A794(this);
-        m_flags |= 1;
+        Finish();
         break;
     }
 
@@ -297,7 +297,7 @@ void Score::ClearModel() {
 bool Score::IsFinished() {
     if (m_owner != 0) {
         if (fn_800C9A64(m_owner)) {
-            m_flags |= 1;
+            Finish();
             return true;
         }
 
@@ -309,7 +309,7 @@ bool Score::IsFinished() {
         }
 
         if (fn_800C996C(m_owner)) {
-            m_flags |= 1;
+            Finish();
             return true;
         }
     }

@@ -192,7 +192,7 @@ void UnkBarrierObject_8033E5F8::EndBarrier() {
     }
 
     if (m_barrierTask != 0) {
-        m_barrierTask->m_flags |= 1;
+        m_barrierTask->Finish();
         m_barrierTask = 0;
     }
 

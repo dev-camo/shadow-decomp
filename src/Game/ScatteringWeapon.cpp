@@ -74,7 +74,7 @@ Impl::Impl(Task *parent, const Vector3 &position, const UnkRotation3 &rotation,
     m_time = 0.0f;
     m_item = fn_8005B9D4(itemType, arg4);
     if (!m_item) {
-        m_flags |= 1;
+        Finish();
         return;
     }
 
@@ -113,15 +113,15 @@ void Impl::Update(float dt) {
             m_item->fn_8005F09C();
         }
         if (m_sweepFlags.Test(0) || m_time > 0.8f) {
-            m_flags |= 1;
+            Finish();
         }
     } else if (m_sweepFlags.Test(0)) {
         PutDown();
-        m_flags |= 1;
+        Finish();
     }
 
     if (m_time > 10.0f) {
-        m_flags |= 1;
+        Finish();
     }
 
     if (m_item) {

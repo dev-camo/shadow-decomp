@@ -91,11 +91,11 @@ void TornadoCollision::Update(float dt) {
         /* Flag 0x01 marks the task finished (inferred), as Gadget::IsFinished does for these two
          * owner queries. */
         if (fn_800C9A64(m_owner)) {
-            m_flags |= 1;
+            Finish();
             return;
         }
         if (fn_800C996C(m_owner)) {
-            m_flags |= 1;
+            Finish();
             return;
         }
     }

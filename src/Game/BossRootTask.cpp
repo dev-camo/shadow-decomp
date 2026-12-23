@@ -62,7 +62,7 @@ void BossRootTask::Update(float dt) {
         }
 
         if (fn_800C9A64(m_owner)) {
-            m_flags |= 1;
+            Finish();
         }
     }
 }

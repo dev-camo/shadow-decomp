@@ -79,7 +79,7 @@ void CommandCollision::UpdateBody(float dt) {
         break;
     case 2:
         fn_8015A794(this);
-        Task::m_flags |= 1;
+        Finish();
         break;
     }
 }
