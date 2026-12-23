@@ -42,12 +42,23 @@ class CharCommand {
     virtual std::string fn_801D9CB0() const;
     virtual const char *fn_801D9CA8() const;
 
+    /* Sets bit 1 of m_flags: the command is received (name inferred from the text "Command isn't
+     * Received !", which the EggLastMech boss's handler prints while the bit is clear).
+     * Matching workaround: an inferred inline member (name inferred), of which no copy is known.
+     * fn_8007C810, which only sets this bit for some of the types, stays a call in the same file's
+     * Player::Behavior::ChaosControl::fn_80072420 (USA (GUPE8P) 0x8007BF2C), which the compiler
+     * does only to a function that contains a call that could be expanded as well. Revisit when a
+     * release with a copy turns up. */
+    void SetReceived() {
+        m_flags |= 2;
+    }
+
     static void *operator new(size_t size);
     static void operator delete(void *command, size_t size);
 
     /* 0x04 */ u16 m_type; /* the id (handlers switch on it) */
     /* 0x06 */ u8 field_0x6;
-    /* 0x07 */ u8 m_flags; /* handlers set bit 1 (meaning unknown) */
+    /* 0x07 */ u8 m_flags; /* handlers set bit 1 (SetReceived) */
     /* The constructor's second argument. The command manager's fn_801D9F3C uses it as the index
      * of the vector of commands that it appends the command to; fn_801DA204 goes through seven
      * such vectors. */

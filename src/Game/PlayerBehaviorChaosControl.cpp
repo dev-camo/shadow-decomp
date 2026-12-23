@@ -45,7 +45,7 @@ extern "C" void fn_8007C810(CharCommand *command) {
     case 0x12E:
     case 0x131:
     case 0x134:
-        command->m_flags |= 2;
+        command->SetReceived();
         break;
     }
 }
@@ -129,7 +129,7 @@ void ChaosControl::fn_80072420(CharCommand *command) {
         switch (command->m_type) {
         case 0x106:
             m_flags.Set(1);
-            command->m_flags |= 2;
+            command->SetReceived();
             break;
         }
     }
