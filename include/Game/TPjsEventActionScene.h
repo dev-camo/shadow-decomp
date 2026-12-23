@@ -246,7 +246,7 @@ extern float lbl_805E6838[2];
  * null pointer (defined in Game/fn_80172560.cpp). */
 extern const char *lbl_805E6830[2];
 
-/* The archive read callback of fn_801717BC: sets the scene's (user's) state to 3. */
+/* The archive read callback of fn_801717BC: gives the scene (user) LOAD_STATE_LOAD_ONE_FINISH. */
 void fn_801716E0(void *user);
 
 /* The archive callback of the scene track (user): stores the .SNB file (data) and its camera

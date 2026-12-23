@@ -936,8 +936,8 @@ config.libs = [
             # 29 of 33 functions match: fn_8017066C, fn_8016F88C and the actor's destructor differ in
             # code, fn_8016FAAC in registers.
             Object(NonMatching, "Game/fn_8016F67C.cpp", cflags=cflags_game_cpp),
-            # 17 of 20 functions match: fn_801717BC differs in code, fn_801715C8 and fn_80171378 in
-            # registers.
+            # 19 of 20 functions match: fn_801717BC differs only in five offsets of its texts (see
+            # the source).
             Object(NonMatching, "Game/TPjsEventActionScene.cpp", cflags=cflags_guarded),
             # 10 of 13 functions match: fn_80171BA0 differs in four stack offsets, and the original
             # calls an out-of-line HasExtension from fn_80171DEC (see the source).

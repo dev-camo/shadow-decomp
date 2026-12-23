@@ -1,7 +1,16 @@
 /* TPjsEventActionScene (class name from RTTI): one scene of an event, with its file loading (USA
  * (GUPE8P) 0x80170C58..0x80171B38). File name inferred from the class. Definitions are in reverse
  * address order (deferred inlining emits functions last-defined first). Function names are
- * placeholders unless stated. */
+ * placeholders unless stated.
+ *
+ * Matching workaround: FrameRotationAxes.h comes first, for its axes alone: .rodata starts with
+ * them, in front of the texts. Not matching, only in fn_801717BC: the original also has 0x1C zero
+ * bytes in front of the axes and 0xC behind them (USA 0x804C3668 and 0x804C36A8), which no code
+ * reads and whose source is unknown. Without them the texts stand 0x28 bytes lower, which changes
+ * the five instructions that address one. Revisit when the source of the zero bytes is known.
+ * Besides, the copy of UnkManagerSingleton_80170D8C::Instance and the strings "ASOBI", ".TXD" and
+ * ".ADB" of .sdata2 do not stand in the original's places yet. */
+#include "Game/FrameRotationAxes.h"
 #include "Game/TPjsEventActionScene.h"
 #include "Game/FrameEffectPool.h"
 #include "Game/SetClumpWorld.h"
@@ -22,12 +31,17 @@
 using Sonicteam::System::CreateStatic;
 using Sonicteam::System::Singleton;
 
+const char *TPjsEventActionScene::s_loadStateNames[LOAD_STATE_ERROR + 1] = {
+    "None",          "Loading One",       "Load One Finish",       "Loading Txd", "Load Txd Finish",
+    "Loading Scene", "Load Scene Finish", "Error(File not found)",
+};
+
 const char *TPjsEventActionScene::s_name = "TPjsEventActionScene";
 
 TPjsEventActionScene::TPjsEventActionScene(Task *parent, int scene)
     : Task(parent), field_0x28(scene), field_0x2C(0.0f), field_0x30(0.0f), field_0x34(0.0f),
-      field_0x38(0.0f), field_0x3C(-1.0f), field_0x60(1), field_0x64(0), field_0x69(false),
-      field_0x6C(0), field_0x70(0), field_0x74(0), field_0x1C58(0) {
+      field_0x38(0.0f), field_0x3C(-1.0f), m_loadState(LOAD_STATE_START), field_0x64(0),
+      field_0x69(false), field_0x6C(0), field_0x70(0), field_0x74(0), field_0x1C58(0) {
     m_name = s_name;
     field_0x68 = true;
     field_0x234.field_0xE08 = this;
@@ -53,7 +67,7 @@ TPjsEventActionScene::~TPjsEventActionScene() {
 }
 
 bool TPjsEventActionScene::fn_801717BC() {
-    if (field_0x60 != 1) {
+    if (m_loadState != LOAD_STATE_START) {
         return false;
     }
     char sceneLetter = field_0x28 + 'A';
@@ -93,7 +107,7 @@ bool TPjsEventActionScene::fn_801717BC() {
     }
     field_0x64 = new UnkFile_8004CFB0(0, 0);
     fn_8004CC6C(field_0x64, field_0x40, fn_801716E0, this, buffer, field_0x6C);
-    field_0x60 = 2;
+    m_loadState = LOAD_STATE_LOADING_ONE;
     return true;
 }
 
@@ -114,17 +128,19 @@ void TPjsEventActionScene::fn_801716EC() {
 }
 
 void fn_801716E0(void *user) {
-    static_cast<TPjsEventActionScene *>(user)->field_0x60 = 3;
+    static_cast<TPjsEventActionScene *>(user)->m_loadState =
+        TPjsEventActionScene::LOAD_STATE_LOAD_ONE_FINISH;
 }
 
 bool TPjsEventActionScene::fn_801715C8() {
-    if (field_0x60 != 3 || !fn_8004CAF8(field_0x64)) {
-        field_0x60 = 8;
+    if (m_loadState != LOAD_STATE_LOAD_ONE_FINISH || !fn_8004CAF8(field_0x64)) {
+        m_loadState = LOAD_STATE_ERROR;
         return false;
     }
+    int i;
     bool hasTextures = false;
-    int end = field_0x64->m_header->m_entryCount + 2;
-    for (int i = 2; i < end; i++) {
+    int entryCount = field_0x64->m_header->m_entryCount;
+    for (i = 2; i < entryCount + 2; i++) {
         if (fn_80170F94(fn_8004CA28(field_0x64, i)->name)) {
             fn_8004BF40(field_0x64, i, fn_80171580, this);
             hasTextures = true;
@@ -133,10 +149,10 @@ bool TPjsEventActionScene::fn_801715C8() {
         }
     }
     if (!hasTextures) {
-        field_0x60 = 5;
+        m_loadState = LOAD_STATE_LOAD_TXD_FINISH;
         return true;
     }
-    field_0x60 = 4;
+    m_loadState = LOAD_STATE_LOADING_TXD;
     return true;
 }
 
@@ -144,7 +160,7 @@ void fn_80171580(void *data, void *user) {
     RwTexDictionary *dictionary = static_cast<RwTexDictionary *>(data);
     TPjsEventActionScene *scene = static_cast<TPjsEventActionScene *>(user);
     scene->field_0x74 = dictionary;
-    scene->field_0x60 = 5;
+    scene->m_loadState = TPjsEventActionScene::LOAD_STATE_LOAD_TXD_FINISH;
     if (dictionary != 0) {
         fn_80039618(Singleton<UnkObject_80014534, CreateStatic<UnkObject_80014534> >::Instance(),
                     dictionary, 6);
@@ -157,15 +173,16 @@ void fn_80171544(void *data, void *user) {
 }
 
 bool TPjsEventActionScene::fn_80171378() {
-    if (field_0x60 != 5 || !fn_8004CAF8(field_0x64)) {
-        field_0x60 = 8;
+    if (m_loadState != LOAD_STATE_LOAD_TXD_FINISH || !fn_8004CAF8(field_0x64)) {
+        m_loadState = LOAD_STATE_ERROR;
         return false;
     }
+    int i;
     int entryCount = field_0x64->m_header->m_entryCount;
     if (field_0x74 != 0) {
         RwTexDictionarySetCurrent(field_0x74);
     }
-    for (int i = 2; i < entryCount + 2; i++) {
+    for (i = 2; i < entryCount + 2; i++) {
         if (fn_80170F94(fn_8004CA28(field_0x64, i)->name)) {
             continue;
         }
@@ -187,7 +204,7 @@ bool TPjsEventActionScene::fn_80171378() {
         }
     }
     field_0x234.fn_80172930();
-    field_0x60 = 6;
+    m_loadState = LOAD_STATE_LOADING_SCENE;
     return true;
 }
 
@@ -205,7 +222,7 @@ void TPjsEventActionScene::fn_801712F4(bool visible) {
 }
 
 void TPjsEventActionScene::Update(float dt) {
-    if (field_0x60 == 7) {
+    if (m_loadState == LOAD_STATE_LOAD_SCENE_FINISH) {
         if (field_0x68) {
             return;
         }
@@ -247,7 +264,7 @@ void TPjsEventActionScene::Update(float dt) {
 }
 
 bool TPjsEventActionScene::fn_80171124() {
-    if (field_0x60 == 7) {
+    if (m_loadState == LOAD_STATE_LOAD_SCENE_FINISH) {
         if (field_0x68) {
             return false;
         }
@@ -259,19 +276,19 @@ bool TPjsEventActionScene::fn_80171124() {
 }
 
 void TPjsEventActionScene::fn_80170FF8() {
-    switch (field_0x60) {
-    case 1:
+    switch (m_loadState) {
+    case LOAD_STATE_START:
         if (!s_isLoading && fn_801717BC()) {
             s_isLoading = true;
         }
         break;
-    case 3:
+    case LOAD_STATE_LOAD_ONE_FINISH:
         fn_801715C8();
         break;
-    case 5:
+    case LOAD_STATE_LOAD_TXD_FINISH:
         fn_80171378();
         break;
-    case 6:
+    case LOAD_STATE_LOADING_SCENE:
         /* Wait until the .CEN file, both part tables, the track, the .SNN file, the actor table
          * and the script have loaded. */
         if (field_0x78.m_state == 1 || field_0x1040.fn_80172400() || field_0x180.fn_80171DDC() ||
@@ -288,13 +305,13 @@ void TPjsEventActionScene::fn_80170FF8() {
             field_0x64 = 0;
             s_isLoading = false;
         }
-        field_0x60 = 7;
+        m_loadState = LOAD_STATE_LOAD_SCENE_FINISH;
         field_0x30 = field_0x180.fn_80171B38();
         break;
-    case 0:
-    case 2:
-    case 4:
-    case 7:
+    case LOAD_STATE_NONE:
+    case LOAD_STATE_LOADING_ONE:
+    case LOAD_STATE_LOADING_TXD:
+    case LOAD_STATE_LOAD_SCENE_FINISH:
         break;
     }
 }
