@@ -168,11 +168,17 @@ void UnkCipher_80297FBC::fn_80297AB0(const char *in, char *out, int encrypt) {
             mixed[j] = expanded[j] ^ roundKey[j];
         }
         for (int j = 0; j < 8; j++) {
-            const char *bits = &mixed[j * 6];
-            int row = (bits[0] << 1) | bits[5];
-            int column = (bits[1] << 3) | (bits[2] << 2) | (bits[3] << 1) | bits[4];
-            char value = s_sBoxes[j][row][column];
+            int row = 0;
+            int column = 0;
 
+            row |= mixed[j * 6 + 0] << 1;
+            row |= mixed[j * 6 + 5];
+            column |= mixed[j * 6 + 1] << 3;
+            column |= mixed[j * 6 + 2] << 2;
+            column |= mixed[j * 6 + 3] << 1;
+            column |= mixed[j * 6 + 4];
+
+            char value = s_sBoxes[j][row][column];
             substituted[j * 4 + 0] = (value >> 3) & 1;
             substituted[j * 4 + 1] = (value >> 2) & 1;
             substituted[j * 4 + 2] = (value >> 1) & 1;
