@@ -209,9 +209,7 @@ bool fn_801E2234(void) {
         fn_8003727C(UnkTaskManager_8001C4F8::Instance()->GetLayer(3), 0);
     }
 
-    Sonicteam::System::Singleton<UnkObject_801E59B8,
-                                 Sonicteam::System::CreateStatic<UnkObject_801E59B8> >::Instance()
-        ->fn_801E590C(1);
+    UnkObject_801E59B8::Instance()->fn_801E590C(1);
     TCsdSystem::Instance();
     Sonicteam::System::Singleton<UnkObject_802BE4C0,
                                  Sonicteam::System::CreateStatic<UnkObject_802BE4C0> >::Instance()
@@ -318,9 +316,7 @@ bool fn_801E1EB8(void) {
         UnkTaskManager_8001C4F8::Instance()->Update(l_frameTime);
         UnkTaskManager_8001C4F8::Instance()->Update(l_frameTime);
         TDestroyManager::DestroyAll();
-        Sonicteam::System::Singleton<
-            UnkObject_801E59B8, Sonicteam::System::CreateStatic<UnkObject_801E59B8> >::Instance()
-            ->fn_801E5860();
+        UnkObject_801E59B8::Instance()->fn_801E5860();
 
         TPauseManager::Instance()->Disable();
         return true;

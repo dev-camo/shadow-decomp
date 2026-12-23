@@ -28,7 +28,7 @@ class Manager : public GameSystem {
      * 1. */
     virtual int UnkSlot2();
     /* Resets s_nextMode to -1, requests GameSystem kind 4 (Advertise) via
-     * Singleton<UnkObject_801E59B8>::Instance()->fn_801E5840(), and returns true. */
+     * UnkObject_801E59B8::Instance()->fn_801E5840(), and returns true. */
     virtual bool UnkSlot3();
     /* Calls m_phase->UnkSlot2() when m_phase is non-null. */
     virtual void UnkSlot4();

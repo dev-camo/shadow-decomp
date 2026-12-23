@@ -205,7 +205,7 @@ extern "C" void fn_801E59C4(void) {
     Singleton<UnkBuildDate_801E4700, CreateStatic<UnkBuildDate_801E4700> >::Instance();
     UnkLayerManager_80046178::Instance();
     UnkObject_800BB74C::Instance();
-    Singleton<UnkObject_801E59B8, CreateStatic<UnkObject_801E59B8> >::Instance();
+    UnkObject_801E59B8::Instance();
     UnkTargetManagerSingleton_80060058::Instance();
     UnkTaskManager_8001C4F8::Instance();
     UnkRegistry_8010A458::Instance();

@@ -8,8 +8,7 @@
  *
  * Not matching: the missing 0x28 bytes shift the string offsets in fn_801774B4 and fn_801775B0.
  * The latter also computes the entry address in a different order and swaps r26 and r27.
- * fn_80178020 differs in the fog allocation. The original also has the keyboard accessor
- * fn_80177D1C here, though its only two direct callers are in other files.
+ * fn_80178020 differs in the fog allocation.
  * Definitions are in reverse address order (deferred inlining emits functions last-defined
  * first). */
 #include "Game/CharaColliBaseCharInfo.h"
@@ -58,7 +57,13 @@
 #include "Game/fn_801A1FA0.h"
 #include "Game/fn_802062FC.h"
 #include "Game/fn_8003A840.h"
+#include "Game/fn_8040D608.h"
 #include "Game/fn_80411714_resource_groups.h"
+/* Matching workaround: nothing in this file uses the next header. The file's .sbss has the first
+ * copy of its class's instance pointer (USA (GUPE8P) 0x805EF338), behind that of Vibration::Manager
+ * (0x805EF334); the compiler lays them out in the reverse of the order in which the headers bring
+ * them. Revisit if a header that brings it is found. */
+#include "Game/UnkObject_801E59B8.h"
 #include "Game/Vibration.h"
 #include "Game/Singleton.h"
 #include "Game/UnkManager_80117578.h"
@@ -348,6 +353,15 @@ bool StageManager::fn_80177D88() {
         }
     }
     return true;
+}
+
+/* Matching workaround: stands in for a function that the linker removed. The file has the first
+ * copy of the keyboard manager's accessor (USA (GUPE8P) 0x80177D1C, between fn_80177D14 and
+ * fn_80177D88) and of the object that it creates (0x80580290), but nothing in the file calls the
+ * accessor: its callers are in later files. The PS2 release has neither the function nor the
+ * accessor there. Revisit if a build that keeps the function turns up. */
+Fn8040D608Object *UnkDeadStripped_80177D1C() {
+    return fn_80177D1C()->fn_8040D4AC(0);
 }
 
 extern "C" StageManager *fn_80177D14(void) {

@@ -526,7 +526,7 @@ void Phase::phaseImpl::fn_802BB5EC() {
 /* Starts the story stage sequence with "continue" (field_0x04 of lbl_80584720 = 0) and resets the
  * stage records. */
 void Phase::phaseImpl::fn_802BB584() {
-    Singleton<UnkObject_801E59B8, CreateStatic<UnkObject_801E59B8> >::Instance()->fn_801E5858(5);
+    UnkObject_801E59B8::Instance()->fn_801E5858(5);
     StageSequence::Manager::SetNextMode(1);
     lbl_80584720.field_0x04 = 0;
     fn_802062FC(&lbl_8057D6A0.field_0xCC);
@@ -536,7 +536,7 @@ void Phase::phaseImpl::fn_802BB584() {
 /* Starts the library stage sequence (mode 7) for the selected entry: field_0x228 of lbl_80584720
  * gets the index of entry m_entry of page m_page (0x146 when it is not found). */
 void Phase::phaseImpl::fn_802BB4C4() {
-    Singleton<UnkObject_801E59B8, CreateStatic<UnkObject_801E59B8> >::Instance()->fn_801E5858(5);
+    UnkObject_801E59B8::Instance()->fn_801E5858(5);
     StageSequence::Manager::SetNextMode(7);
     int count = 0;
     int page = 1;
@@ -563,7 +563,7 @@ void Phase::phaseImpl::fn_802BB4C4() {
 /* Starts the story stage sequence with "new" (field_0x04 of lbl_80584720 = 2) and resets the
  * stage records. */
 void Phase::phaseImpl::fn_802BB45C() {
-    Singleton<UnkObject_801E59B8, CreateStatic<UnkObject_801E59B8> >::Instance()->fn_801E5858(5);
+    UnkObject_801E59B8::Instance()->fn_801E5858(5);
     StageSequence::Manager::SetNextMode(1);
     lbl_80584720.field_0x04 = 2;
     fn_802062FC(&lbl_8057D6A0.field_0xCC);

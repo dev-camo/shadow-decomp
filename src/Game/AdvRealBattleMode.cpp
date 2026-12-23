@@ -719,7 +719,7 @@ void Phase::phaseImpl::fn_802C1028() {
 
 /* Starts the one-stage battle sequence (mode 3) with the selected value. */
 void Phase::phaseImpl::fn_802C0F94() {
-    Singleton<UnkObject_801E59B8, CreateStatic<UnkObject_801E59B8> >::Instance()->fn_801E5858(5);
+    UnkObject_801E59B8::Instance()->fn_801E5858(5);
     StageSequence::Manager::SetNextMode(3);
     lbl_80584720.SetField0x0C(s_values[m_settings.Get().field_0x8 - 1]);
     fn_802062FC(&lbl_8057D6A0.field_0xCC);
@@ -728,7 +728,7 @@ void Phase::phaseImpl::fn_802C0F94() {
 
 /* Starts the battle sequence (mode 4) with all three values. */
 void Phase::phaseImpl::fn_802C0F0C() {
-    Singleton<UnkObject_801E59B8, CreateStatic<UnkObject_801E59B8> >::Instance()->fn_801E5858(5);
+    UnkObject_801E59B8::Instance()->fn_801E5858(5);
     StageSequence::Manager::SetNextMode(4);
     for (int i = 0; i < 3; i++) {
         lbl_80584720.field_0x10[i] = s_values[i];
