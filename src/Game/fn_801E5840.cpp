@@ -50,7 +50,7 @@
 #include "Game/UnkFileManager_800371D8.h"
 #include "Game/UnkFollowerManager_80099954.h"
 #include "Game/UnkHandleTable_80045E58.h"
-#include "Game/UnkItemDisplay_8009B6A0.h"
+#include "Game/ItemIcon.h"
 #include "Game/UnkMotionSystem_800151EC.h"
 #include "Game/UnkNodePool_8005A91C.h"
 #include "Game/UnkObject_80014534.h"
@@ -226,7 +226,7 @@ extern "C" void fn_801E59C4(void) {
     Singleton<UnkPackList_801702E4, CreateStatic<UnkPackList_801702E4> >::Instance();
     Singleton<UnkFrameEffectPool_803284B4, CreateStatic<UnkFrameEffectPool_803284B4> >::Instance();
     UnkManagerSingleton_80170D8C::Instance();
-    UnkItemDisplaySingleton_8009B6A0::Instance();
+    ItemIcon::ManagerSingleton::Instance();
     UnkFogData_8016A4C8::Instance();
     GadgetMultiTrigerManagerSingleton::Instance();
     UnkLightColliManager_801EEA70::Instance();

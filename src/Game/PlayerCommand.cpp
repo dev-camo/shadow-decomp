@@ -39,7 +39,7 @@
 #include "Game/Target.h"
 #include "Game/CharCommandManager.h"
 #include "Game/UnkFollowerManager_80099954.h"
-#include "Game/UnkItemDisplay_8009B6A0.h"
+#include "Game/ItemIcon.h"
 #include "Game/UnkManager_80079808.h"
 #include "Game/fn_80169BB0.h"
 #include "Game/UnkSoundManager_80053164.h"
@@ -396,8 +396,7 @@ void GetItemCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver) {
                 break;
             }
             if (field_0x1C != 0) {
-                UnkItemDisplaySingleton_8009B6A0::Instance()->fn_80344E78(playerIdx, m_item,
-                                                                          m_count);
+                ItemIcon::ManagerSingleton::Instance()->fn_80344E78(playerIdx, m_item, m_count);
             }
             fn_800A2920(player->field_0x23C, m_item);
         }
