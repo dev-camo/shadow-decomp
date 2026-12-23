@@ -190,8 +190,12 @@ Game/fn_8001E858.cpp:
 	.sdata2     start:0x805F29A8 end:0x805F29C8
 
 Game/fn_800221A8.cpp:
-	.text       start:0x800221A8 end:0x80026430
-	.sdata2     start:0x805F29C8 end:0x805F2A00
+	.text       start:0x800221A8 end:0x8002483C
+	.sdata2     start:0x805F29C8 end:0x805F29E8
+
+Game/fn_8002483C.cpp:
+	.text       start:0x8002483C end:0x80026430
+	.sdata2     start:0x805F29E8 end:0x805F2A00
 
 Game/CollisionResult.cpp:
 	.text       start:0x80026430 end:0x800266D4

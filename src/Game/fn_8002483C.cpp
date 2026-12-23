@@ -1,0 +1,583 @@
+/* The tests of a resting sphere against a triangle and of a moving point against a segment
+ * (behaviour from the bodies; the original file name is unknown). Addresses in comments are USA
+ * (GUPE8P) ones. */
+#include "Game/RangeCapsule.h"
+#include "Game/RangeTriangle.h"
+#include "Game/UnkWorld_80021B08.h"
+#include "Game/fn_8002483C.h"
+#include "rw/rwmath.h"
+#include <algorithm>
+
+/* Definitions are in reverse address order (deferred inlining emits functions last-defined
+ * first), so these are used before they are defined. */
+extern "C" bool fn_8002483C(const Vector3 *point, const Vector3 *direction, const Vector3 *origin,
+                            const Vector3 *normal);
+extern "C" float fn_80024968(const RwV3d *point, const RwV3d *end, RwV3d *nearest);
+float SegmentDistanceSq(const RwV3d *point, const RwV3d *end);
+
+/* The RwV3d counterpart of fn_800259C0, with RenderWare's vector macros: moves point along motion
+ * and stores in result where it meets the segment from the origin to axis, returning whether it
+ * does (behaviour from its body; roles as in fn_800259C0). */
+bool fn_80025E2C(const RwV3d *point, const RwV3d *motion, const RwV3d *axis, RwV3d *result) {
+    RwV3d end;
+    RwV3d cross;
+    RwV3d normal;
+    RwV3d toAxis;
+    /* Matching workaround: tolerance is declared before the three scales and assigned after them.
+     * Declared where it gets its value, or as one variable for each of the two tests, it exchanges
+     * f26 and f27 with axis->x (7 of 385 words differ, the first at USA 0x80026040). Revisit if a
+     * plain form gives these registers. */
+    float tolerance;
+    RwV3dAdd(&end, point, motion);
+    float pointScale =
+        std::max(std::max(RwRealAbs(point->x), RwRealAbs(point->y)), RwRealAbs(point->z));
+    float motionScale =
+        std::max(std::max(RwRealAbs(motion->x), RwRealAbs(motion->y)), RwRealAbs(motion->z));
+    float axisScale =
+        std::max(std::max(RwRealAbs(axis->x), RwRealAbs(axis->y)), RwRealAbs(axis->z));
+
+    RwV3dCrossProduct(&cross, axis, motion);
+    tolerance = 0.0001f * (axisScale * motionScale);
+    if (RwRealAbs(cross.x) <= tolerance && RwRealAbs(cross.y) <= tolerance &&
+        RwRealAbs(cross.z) <= tolerance) {
+        /* The motion runs along the axis (see fn_800259C0). */
+        RwV3dCrossProduct(&cross, axis, point);
+        tolerance = 0.0001f * (axisScale * pointScale);
+        if (RwRealAbs(cross.x) <= tolerance && RwRealAbs(cross.y) <= tolerance &&
+            RwRealAbs(cross.z) <= tolerance) {
+            float startAlong = RwV3dDotProduct(axis, point);
+            float endAlong = RwV3dDotProduct(axis, &end);
+            float axisLengthSq = RwV3dDotProduct(axis, axis);
+            if ((startAlong < 0.0f && endAlong < 0.0f) ||
+                (axisLengthSq < startAlong && axisLengthSq < endAlong)) {
+                return false;
+            }
+            if (0.0f <= startAlong && startAlong <= axisLengthSq) {
+                if (result != 0) {
+                    *result = *point;
+                }
+                return true;
+            }
+            if (0.0f <= endAlong && endAlong <= axisLengthSq) {
+                if (startAlong < 0.0f) {
+                    if (result != 0) {
+                        result->x = 0.0f;
+                        result->y = 0.0f;
+                        result->z = 0.0f;
+                    }
+                    return true;
+                }
+                if (result != 0) {
+                    *result = *axis;
+                }
+                return true;
+            }
+            if (startAlong < 0.0f) {
+                if (result != 0) {
+                    result->x = result->y = result->z = 0.0f;
+                }
+            } else if (result != 0) {
+                *result = *axis;
+            }
+            return true;
+        }
+    }
+
+    RwV3dCrossProduct(&normal, axis, &cross);
+    float side = RwV3dDotProduct(point, &normal);
+    if (side * RwV3dDotProduct(&end, &normal) > 0.0f) {
+        return false;
+    }
+    RwV3dCrossProduct(&normal, motion, &cross);
+    RwV3dSub(&toAxis, axis, point);
+    side = -RwV3dDotProduct(point, &normal);
+    float after = RwV3dDotProduct(&toAxis, &normal);
+    if (side * after > 0.0f) {
+        return false;
+    }
+    if (result != 0) {
+        RwV3dScale(result, axis, RwRealAbs(side / (side - after)));
+    }
+    return true;
+}
+
+bool fn_800259C0(const Vector3 *point, const Vector3 *motion, const Vector3 *axis,
+                 Vector3 *result) {
+    Vector3 end = *point + *motion;
+    /* Matching workaround: motionScale is declared before pointScale and assigned after it. When
+     * the two are declared with their values in this order, they exchange f30 and f31 (8 of 283
+     * words differ, the first at USA (GUPE8P) 0x80025A68); with motionScale first, 8 words differ
+     * as well. fn_80025E2C, which does the same for RwV3d, has the plain form. Revisit if a plain
+     * form gives these registers. */
+    float motionScale;
+    float pointScale;
+    pointScale =
+        std::max(std::max(fn_8000A980(point->x), fn_8000A980(point->y)), fn_8000A980(point->z));
+    motionScale =
+        std::max(std::max(fn_8000A980(motion->x), fn_8000A980(motion->y)), fn_8000A980(motion->z));
+    float axisScale =
+        std::max(std::max(fn_8000A980(axis->x), fn_8000A980(axis->y)), fn_8000A980(axis->z));
+    Vector3 cross = axis->Cross(*motion);
+
+    float tolerance = 0.0001f * (axisScale * motionScale);
+    if (fn_8000A980(cross.x) <= tolerance && fn_8000A980(cross.y) <= tolerance &&
+        fn_8000A980(cross.z) <= tolerance) {
+        /* The motion runs along the axis: it meets the segment only when the point lies on the
+         * axis line, and then the segment's part it reaches decides the result. */
+        cross = axis->Cross(*point);
+        tolerance = 0.0001f * (axisScale * pointScale);
+        if (fn_8000A980(cross.x) <= tolerance && fn_8000A980(cross.y) <= tolerance &&
+            fn_8000A980(cross.z) <= tolerance) {
+            float startAlong = axis->Dot(*point);
+            float endAlong = axis->Dot(end);
+            float axisLengthSq = axis->LengthSquared();
+            if ((startAlong < 0.0f && endAlong < 0.0f) ||
+                (axisLengthSq < startAlong && axisLengthSq < endAlong)) {
+                return false;
+            }
+            if (0.0f <= startAlong && startAlong <= axisLengthSq) {
+                if (result != 0) {
+                    *result = *point;
+                }
+                return true;
+            }
+            if (0.0f <= endAlong && endAlong <= axisLengthSq) {
+                if (startAlong < 0.0f) {
+                    if (result != 0) {
+                        *result = lbl_805E07A0;
+                    }
+                    return true;
+                }
+                if (result != 0) {
+                    *result = *axis;
+                }
+                return true;
+            }
+            if (startAlong < 0.0f) {
+                if (result != 0) {
+                    *result = lbl_805E07A0;
+                }
+            } else if (result != 0) {
+                *result = *axis;
+            }
+            return true;
+        }
+    }
+
+    Vector3 normal = axis->Cross(cross);
+    float side = point->Dot(normal);
+    if (side * end.Dot(normal) > 0.0f) {
+        return false;
+    }
+    normal = motion->Cross(cross);
+    Vector3 toAxis = *axis - *point;
+    side = -point->Dot(normal);
+    float after = toAxis.Dot(normal);
+    if (side * after > 0.0f) {
+        return false;
+    }
+    if (result != 0) {
+        *result = *axis * fn_8000A980(side / (side - after));
+    }
+    return true;
+}
+
+/* Tests the sphere, resting with the motion it started with, against the triangle with corners
+ * corners[0..2] (behaviour from its body; see the declaration). It returns false when the
+ * triangle lies behind a plane of list (or, without a list, a hit of previous), when motion does
+ * not point towards its front, when the centre lies behind it, or when the sphere does not reach
+ * it. With arg10 the centre may lie behind it, and a plane excludes the triangle only when the
+ * triangle lies in it (fn_8002483C). A hit of previous whose range has another word than -1 at 0x14
+ * is tested only with arg9 or arg10. Otherwise it stores, each when not null, the nearest point of
+ * the triangle in contact, that point's distance from the centre in distance, and in kind and
+ * index where it lies: 0 on the face (index 0), 1 on an edge (0 from corner 0 to 1, 1 from 0 to 2,
+ * 2 from 1 to 2), 2 at the corner index. */
+bool fn_80024AC8(const RwSphere *sphere, RwV3d **corners, RwV3d *contact, float *distance,
+                 int *kind, int *index, UnkProbeList_80023AF0 *list,
+                 SonicteamUSA::System::Collision::CollisionResultList *previous, float radius,
+                 RwV3d *motion, bool arg9, bool arg10) {
+    RwV3d rel;
+    RwV3d edge1;
+    RwV3d edge2;
+    RwV3d normal;
+    RwV3d nearest;
+    RwV3d inPlane;
+    RwV3d onEdge;
+
+    RwV3dSub(&edge1, corners[1], corners[0]);
+    RwV3dSub(&edge2, corners[2], corners[0]);
+    RwV3dSub(&rel, &sphere->center, corners[0]);
+    RwV3dCrossProduct(&normal, &edge1, &edge2);
+
+    if (list != 0) {
+        for (UnkProbeList_80023AF0::iterator it = list->begin(); it != list->end(); it++) {
+            if (!arg10) {
+                if (PlaneDistance(corners[0], it->point, it->normal) < 0.0001f &&
+                    PlaneDistance(corners[1], it->point, it->normal) < 0.0001f &&
+                    PlaneDistance(corners[2], it->point, it->normal) < 0.0001f) {
+                    return false;
+                }
+            } else if (fn_8002483C(reinterpret_cast<const Vector3 *>(corners[0]),
+                                   reinterpret_cast<const Vector3 *>(&normal), &it->point,
+                                   &it->normal)) {
+                return false;
+            }
+        }
+    } else if (previous != 0) {
+        UnkProbeIterator_80027374 it;
+        for (it = previous->Begin(); it != previous->End(); it++) {
+            SonicteamUSA::System::Collision::CollisionResult *node = it.node;
+            SonicteamUSA::System::Range::RangeBase *range = node->field_0xC;
+            if (range->field_0x14 == -1) {
+                if (!arg10) {
+                    UnkProbeHit_8001E9BC *hit = node->hit;
+                    if (hit != 0) {
+                        const Vector3 *point = &hit->GetPoint();
+                        SonicteamUSA::System::Range::RangeTriangle *triangle =
+                            static_cast<SonicteamUSA::System::Range::RangeTriangle *>(range);
+                        if (PlaneDistance(corners[0], *point, *triangle->fn_80035E2C()) < 0.0001f &&
+                            PlaneDistance(corners[1], *point, *triangle->fn_80035E2C()) < 0.0001f &&
+                            PlaneDistance(corners[2], *point, *triangle->fn_80035E2C()) < 0.0001f) {
+                            return false;
+                        }
+                    }
+                } else {
+                    UnkProbeHit_8001E9BC *hit = node->hit;
+                    if (hit != 0) {
+                        const Vector3 *point = &hit->GetPoint();
+                        if (fn_8002483C(reinterpret_cast<const Vector3 *>(corners[0]),
+                                        reinterpret_cast<const Vector3 *>(&normal), point,
+                                        &hit->GetNormal())) {
+                            return false;
+                        }
+                    }
+                }
+            } else if (!arg10) {
+                if (arg9) {
+                    UnkProbeHit_8001E9BC *hit = node->hit;
+                    if (hit != 0) {
+                        const Vector3 *point = &hit->GetPoint();
+                        const Vector3 *hitNormal = &hit->GetNormal();
+                        if (PlaneDistance(corners[0], *point, *hitNormal) < 0.0001f &&
+                            PlaneDistance(corners[1], *point, *hitNormal) < 0.0001f &&
+                            PlaneDistance(corners[2], *point, *hitNormal) < 0.0001f) {
+                            return false;
+                        }
+                    }
+                }
+            } else {
+                UnkProbeHit_8001E9BC *hit = node->hit;
+                if (hit != 0) {
+                    const Vector3 *point = &hit->GetPoint();
+                    const Vector3 *hitNormal = &hit->GetNormal();
+                    if (fn_8002483C(reinterpret_cast<const Vector3 *>(corners[0]),
+                                    reinterpret_cast<const Vector3 *>(&normal), point, hitNormal)) {
+                        return false;
+                    }
+                }
+            }
+        }
+    }
+
+    if (motion != 0 && RwV3dDotProduct(motion, &normal) >= -0.0001f) {
+        return false;
+    }
+    float centerAlong = RwV3dDotProduct(&rel, &normal);
+    if (!arg10 && centerAlong < 0.0f) {
+        return false;
+    }
+
+    /* The centre's offset from the plane and its projection onto it. */
+    RwV3d proj;
+    float projSq;
+    float normalSq = RwV3dDotProduct(&normal, &normal);
+    if (normalSq > 0.001f) {
+        float s = centerAlong / normalSq;
+        RwV3dScale(&proj, &normal, s);
+        projSq = RwV3dDotProduct(&proj, &proj);
+        RwV3dSub(&inPlane, &rel, &proj);
+    } else {
+        proj.x = proj.y = proj.z = 0.0f;
+        projSq = 0.0f;
+        inPlane = rel;
+    }
+    if (0.001f + radius * radius < projSq) {
+        return false;
+    }
+    float radiusSq = radius * radius;
+
+    /* Which part of the triangle is nearest: 1 the face, 2, 4 and 8 the edges from corner 0 to
+     * 1, from 0 to 2 and from 1 to 2, 0x10, 0x20 and 0x40 the corners. */
+    float u;
+    float v;
+    fn_80020F48(reinterpret_cast<const Vector3 *>(&edge1),
+                reinterpret_cast<const Vector3 *>(&edge2),
+                reinterpret_cast<const Vector3 *>(&inPlane),
+                reinterpret_cast<const Vector3 *>(&normal), &u, &v);
+    int region;
+    if (u < 0.0f) {
+        if (v < 0.0f) {
+            if (RwV3dDotProduct(&edge1, &edge2) < 0.0f) {
+                if (RwV3dDotProduct(&edge1, &rel) > 0.0f) {
+                    region = 2;
+                } else if (RwV3dDotProduct(&edge2, &rel) > 0.0f) {
+                    region = 4;
+                } else {
+                    region = 0x10;
+                }
+            } else {
+                region = 0x10;
+            }
+        } else if (u + v > 1.0f) {
+            RwV3d side;
+            RwV3dSub(&side, &edge1, &edge2);
+            if (RwV3dDotProduct(&edge2, &side) > 0.0f) {
+                RwV3d to;
+                RwV3dSub(&to, &rel, &edge2);
+                if (RwV3dDotProduct(&edge2, &to) < 0.0f) {
+                    region = 4;
+                } else if (RwV3dDotProduct(&side, &to) > 0.0f) {
+                    region = 8;
+                } else {
+                    region = 0x40;
+                }
+            } else {
+                region = 0x40;
+            }
+        } else {
+            region = 4;
+        }
+    } else if (v < 0.0f) {
+        if (u + v > 1.0f) {
+            RwV3d side;
+            RwV3dSub(&side, &edge2, &edge1);
+            if (RwV3dDotProduct(&edge1, &side) > 0.0f) {
+                RwV3d to;
+                RwV3dSub(&to, &rel, &edge1);
+                if (RwV3dDotProduct(&edge1, &to) < 0.0f) {
+                    region = 2;
+                } else if (RwV3dDotProduct(&side, &to) > 0.0f) {
+                    region = 8;
+                } else {
+                    region = 0x20;
+                }
+            } else {
+                region = 0x20;
+            }
+        } else {
+            region = 2;
+        }
+    } else if (u + v > 1.0f) {
+        region = 8;
+    } else {
+        region = 1;
+    }
+
+    switch (region) {
+    case 1:
+        RwV3dSub(&nearest, &sphere->center, &proj);
+        if (kind != 0) {
+            *kind = 0;
+            if (index != 0) {
+                *index = 0;
+            }
+        }
+        break;
+    case 0x10:
+        if (0.001f + radiusSq < RwV3dDotProduct(&rel, &rel)) {
+            return false;
+        }
+        RwV3dSub(&nearest, &sphere->center, &rel);
+        if (kind != 0) {
+            *kind = 2;
+            if (index != 0) {
+                *index = 0;
+            }
+        }
+        break;
+    case 0x20:
+        RwV3dSub(&rel, &rel, &edge1);
+        if (0.001f + radiusSq < RwV3dDotProduct(&rel, &rel)) {
+            return false;
+        }
+        RwV3dSub(&nearest, &sphere->center, &rel);
+        if (kind != 0) {
+            *kind = 2;
+            if (index != 0) {
+                *index = 1;
+            }
+        }
+        break;
+    case 0x40:
+        RwV3dSub(&rel, &rel, &edge2);
+        if (0.001f + radiusSq < RwV3dDotProduct(&rel, &rel)) {
+            return false;
+        }
+        RwV3dSub(&nearest, &sphere->center, &rel);
+        if (kind != 0) {
+            *kind = 2;
+            if (index != 0) {
+                *index = 2;
+            }
+        }
+        break;
+    case 2: {
+        if (0.001f + radiusSq < SegmentDistanceSq(&rel, &edge1)) {
+            return false;
+        }
+        RwV3d onPlane;
+        RwV3dSub(&onPlane, &rel, &proj);
+        fn_80024968(&onPlane, &edge1, &onEdge);
+        RwV3dSub(&nearest, &onEdge, &rel);
+        RwV3dAdd(&nearest, &nearest, &sphere->center);
+        if (kind != 0) {
+            *kind = 1;
+            if (index != 0) {
+                *index = 0;
+            }
+        }
+        break;
+    }
+    case 4: {
+        if (0.001f + radiusSq < SegmentDistanceSq(&rel, &edge2)) {
+            return false;
+        }
+        RwV3d onPlane;
+        RwV3dSub(&onPlane, &rel, &proj);
+        fn_80024968(&onPlane, &edge2, &onEdge);
+        RwV3dSub(&nearest, &onEdge, &rel);
+        RwV3dAdd(&nearest, &nearest, &sphere->center);
+        if (kind != 0) {
+            *kind = 1;
+            if (index != 0) {
+                *index = 1;
+            }
+        }
+        break;
+    }
+    case 8: {
+        RwV3dSub(&edge2, &edge2, &edge1);
+        RwV3dSub(&rel, &rel, &edge1);
+        if (0.001f + radiusSq < SegmentDistanceSq(&rel, &edge2)) {
+            return false;
+        }
+        RwV3d onPlane;
+        RwV3dSub(&onPlane, &rel, &proj);
+        fn_80024968(&onPlane, &edge2, &onEdge);
+        RwV3dSub(&nearest, &onEdge, &rel);
+        RwV3dAdd(&nearest, &nearest, &sphere->center);
+        if (kind != 0) {
+            *kind = 1;
+            if (index != 0) {
+                *index = 2;
+            }
+        }
+        break;
+    }
+    }
+
+    if (contact != 0) {
+        *contact = nearest;
+    }
+    if (distance != 0) {
+        *distance = fn_80024570(&sphere->center, &nearest);
+    }
+    return true;
+}
+
+/* Solves for the triangle coordinates of point: takes RenderWare vectors and passes them to
+ * fn_80020F48. */
+extern "C" void fn_80024AA8(const RwV3d *edge1, const RwV3d *edge2, const RwV3d *point,
+                            const RwV3d *normal, float *u, float *v) {
+    fn_80020F48(reinterpret_cast<const Vector3 *>(edge1), reinterpret_cast<const Vector3 *>(edge2),
+                reinterpret_cast<const Vector3 *>(point), reinterpret_cast<const Vector3 *>(normal),
+                u, v);
+}
+
+/* Returns the squared distance from point to the segment from the origin to end (name inferred).
+ * The PS2 release (SLUS-21261) has it as a function of its own at 0x2BE700, between its versions of
+ * fn_80024968 and fn_80024AA8, and the North American Xbox release at 0x33F40; both call it three
+ * times in fn_80024AC8. This compiler expands it there, in its only caller, and the linker drops
+ * the copy. */
+float SegmentDistanceSq(const RwV3d *point, const RwV3d *end) {
+    float along = RwV3dDotProduct(point, end);
+    if (along > 0.0f) {
+        float lengthSq = RwV3dDotProduct(end, end);
+        if (lengthSq < 0.001f) {
+            return RwV3dDotProduct(point, point);
+        }
+        if (along >= lengthSq) {
+            RwV3d fromEnd;
+            RwV3dSub(&fromEnd, point, end);
+            return RwV3dDotProduct(&fromEnd, &fromEnd);
+        }
+        float t = along / lengthSq;
+        RwV3d fromSegment;
+        fromSegment.x = point->x - t * end->x;
+        fromSegment.y = point->y - t * end->y;
+        fromSegment.z = point->z - t * end->z;
+        return RwV3dDotProduct(&fromSegment, &fromSegment);
+    }
+    return RwV3dDotProduct(point, point);
+}
+
+/* Returns the squared distance from point to the segment from the origin to end and stores the
+ * nearest point of the segment in nearest when it is not null (behaviour from its body). */
+extern "C" float fn_80024968(const RwV3d *point, const RwV3d *end, RwV3d *nearest) {
+    float along = point->x * end->x + point->y * end->y + point->z * end->z;
+
+    if (along > 0.0f) {
+        float lengthSq = end->x * end->x + end->y * end->y + end->z * end->z;
+        if (lengthSq < 0.001f) {
+            if (nearest != 0) {
+                nearest->x = nearest->y = nearest->z = 0.0f;
+            }
+            return point->x * point->x + point->y * point->y + point->z * point->z;
+        }
+        if (along >= lengthSq) {
+            float dx = point->x - end->x;
+            float dy = point->y - end->y;
+            float dz = point->z - end->z;
+            if (nearest != 0) {
+                *nearest = *end;
+            }
+            return dx * dx + dy * dy + dz * dz;
+        }
+        float t = along / lengthSq;
+        float x = t * end->x;
+        float y = t * end->y;
+        float z = t * end->z;
+        if (nearest != 0) {
+            nearest->x = x;
+            nearest->y = y;
+            nearest->z = z;
+        }
+        float dx = point->x - x;
+        float dy = point->y - y;
+        float dz = point->z - z;
+        return dx * dx + dy * dy + dz * dz;
+    }
+    if (nearest != 0) {
+        nearest->x = nearest->y = nearest->z = 0.0f;
+    }
+    return point->x * point->x + point->y * point->y + point->z * point->z;
+}
+
+/* Returns whether direction is nearly parallel to normal ((direction . normal)^2 above 0.9999 of
+ * direction . direction, so normal is taken to be of unit length) and point lies within the plane
+ * through origin with that normal, up to 0.0001 of the largest coordinate of their difference
+ * (behaviour from its body; names are placeholders). */
+extern "C" bool fn_8002483C(const Vector3 *point, const Vector3 *direction, const Vector3 *origin,
+                            const Vector3 *normal) {
+    float lengthSq =
+        direction->x * direction->x + direction->y * direction->y + direction->z * direction->z;
+    float along = direction->x * normal->x + direction->y * normal->y + direction->z * normal->z;
+
+    if (along * along > 0.9999f * lengthSq) {
+        Vector3 offset(point->x - origin->x, point->y - origin->y, point->z - origin->z);
+        float tolerance = 0.0001f * std::max(std::max(fn_8000A980(offset.x), fn_8000A980(offset.y)),
+                                             fn_8000A980(offset.z));
+        return fn_8000A980(Dot(*normal, offset)) < tolerance;
+    }
+    return false;
+}

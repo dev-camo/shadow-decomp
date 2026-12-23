@@ -1,46 +1,14 @@
-/* Sweeps of spheres against triangles, edges and points (behaviour from the bodies; the original
- * file name is unknown). Addresses in comments are USA (GUPE8P) ones.
- *
- * NonMatching in all three regions: 11 of the original object's 15 functions are identical.
- * fn_800221A8 has the original's size and saves the same registers, but its frame is 0x170 bytes
- * against the original's 0x180. Apart from the stack offsets that follow from that, its first 150
- * instructions (the box tests and edge setup) differ only in register numbers, and later code
- * differs in register allocation and instruction order. fn_80023B28 (0xA10 bytes against the
- * original's 0xA28) and fn_80024AC8 (0xEC0 against 0xEF8) differ in register allocation and size,
- * and fn_80025E2C in register numbers and one register copy (see its comment). In fn_80023B28 only
- * the start differs: the original keeps the normal in a stack slot (its frame is 16 bytes larger),
- * stores it there and loads the edge's components again for it after the degenerate-edge test,
- * where this build keeps the normal and the components from the edge's length in registers. Most
- * of fn_80024AC8's size difference is 0.001 + radiusSq: this build computes it once for the test
- * before the region switch and keeps it in a register, while the original computes it again in
- * each of the six cases that test it, loading the constant and adding each time. The build also
- * emits weak copies the original keeps in other files (sqrtf, std::sqrt, Vector3's copy
- * constructor and assignment, CollisionResultList::End and UnkProbeIterator_80027374's
- * constructor). */
-#include "Game/RangeCapsule.h"
+/* The sweeps of a sphere against a triangle, an edge and a point (behaviour from the bodies; the
+ * original file name is unknown). Addresses in comments are USA (GUPE8P) ones. The file ends at
+ * 0x8002483C: from there on the code uses constants of its own (from 0x805F1948), five of which are
+ * among this file's. The North American Xbox release has two copies of 0.0001f as well: this
+ * file's functions use the one at 0x42B500, the next file's the one at 0x42B530. */
 #include "Game/RangeTriangle.h"
 #include "Game/UnkWorld_80021B08.h"
+#include "Game/fn_8002483C.h"
 #include "rw/rwmath.h"
 #include <algorithm>
 #include <cmath>
-
-/* Definitions are in reverse address order (deferred inlining emits functions last-defined
- * first), so these are used before they are defined. */
-extern "C" bool fn_80023B28(const RwV3d *center, RwV3d *motion, const RwV3d *edge, RwV3d *contact,
-                            float *distance, int *kind, int *end, float radius);
-extern "C" bool fn_8002483C(const Vector3 *point, const Vector3 *direction, const Vector3 *origin,
-                            const Vector3 *normal);
-extern "C" float fn_80024968(const RwV3d *point, const RwV3d *end, RwV3d *nearest);
-extern "C" void fn_80024AA8(const RwV3d *edge1, const RwV3d *edge2, const RwV3d *point,
-                            const RwV3d *normal, float *u, float *v);
-
-/* The distance between two points (placeholder name). The original calls an out-of-line copy of
- * it (USA (GUPE8P) 0x80024570), placed after fn_80023B28 and fn_80024550, which is consistent with
- * an inline function first used in fn_80023B28. */
-extern "C" inline float fn_80024570(const RwV3d *a, const RwV3d *b) {
-    return std::sqrt((a->x - b->x) * (a->x - b->x) + (a->y - b->y) * (a->y - b->y) +
-                     (a->z - b->z) * (a->z - b->z));
-}
 
 /* The square root of x (placeholder name). The original calls an out-of-line copy of it at
  * 0x80024550, right after fn_80023B28, its only caller, which is consistent with an inline function.
@@ -48,671 +16,6 @@ extern "C" inline float fn_80024570(const RwV3d *a, const RwV3d *b) {
  * 0x8000FEE4, called from fn_80024570 and fn_800245C8. Its real name is unknown. */
 extern "C" inline float fn_80024550(float x) {
     return sqrtf(x);
-}
-
-/* Returns whether corner lies within 0.0001 in front of the plane through point with normal.
- * An inferred helper: fn_800221A8 and fn_80024AC8 make this test for each corner against each
- * plane, and the inline form gives their code more closely than the test written out. The corner
- * comes first: arguments are evaluated right to left, and in both the original loads each corner
- * after the call that returns the plane's normal. */
-static inline bool IsBehind(const RwV3d *corner, const Vector3 &normal, const Vector3 &point) {
-    return normal.x * (corner->x - point.x) + normal.y * (corner->y - point.y) +
-               normal.z * (corner->z - point.z) <
-           0.0001f;
-}
-
-/* Adds corner to contact when contact is not null. */
-static inline void AddCorner(RwV3d *contact, RwV3d **corners, int corner) {
-    if (contact != 0) {
-        contact->x += corners[corner]->x;
-        contact->y += corners[corner]->y;
-        contact->z += corners[corner]->z;
-    }
-}
-
-/* The RwV3d counterpart of fn_800259C0 with the vector arithmetic written out: moves point along
- * motion and stores in result where it meets the segment from the origin to axis, returning
- * whether it does (behaviour from its body; roles as in fn_800259C0).
- * Not matching: 0x608 bytes against the original's 0x604. The instructions differ only in
- * register numbers, except that this build copies t to another register before negating it for
- * result->z, where the original negates it in place (t is not used afterwards). Writing the
- * division out in each of the three products instead of t gives the original's instructions,
- * at the cost of writing the same division three times. */
-bool fn_80025E2C(const RwV3d *point, const RwV3d *motion, const RwV3d *axis, RwV3d *result) {
-    RwV3d end;
-    end.x = point->x + motion->x;
-    end.y = point->y + motion->y;
-    end.z = point->z + motion->z;
-    float pointScale =
-        std::max(std::max(RwRealAbs(point->x), RwRealAbs(point->y)), RwRealAbs(point->z));
-    float motionScale =
-        std::max(std::max(RwRealAbs(motion->x), RwRealAbs(motion->y)), RwRealAbs(motion->z));
-    float axisScale =
-        std::max(std::max(RwRealAbs(axis->x), RwRealAbs(axis->y)), RwRealAbs(axis->z));
-
-    RwV3d cross;
-    cross.x = axis->y * motion->z - axis->z * motion->y;
-    cross.y = axis->z * motion->x - axis->x * motion->z;
-    cross.z = axis->x * motion->y - axis->y * motion->x;
-    float tolerance = 0.0001f * (axisScale * motionScale);
-    if (RwRealAbs(cross.x) <= tolerance && RwRealAbs(cross.y) <= tolerance &&
-        RwRealAbs(cross.z) <= tolerance) {
-        /* The motion runs along the axis (see fn_800259C0). */
-        cross.x = axis->y * point->z - axis->z * point->y;
-        cross.y = axis->z * point->x - axis->x * point->z;
-        cross.z = axis->x * point->y - axis->y * point->x;
-        tolerance = 0.0001f * (axisScale * pointScale);
-        if (RwRealAbs(cross.x) <= tolerance && RwRealAbs(cross.y) <= tolerance &&
-            RwRealAbs(cross.z) <= tolerance) {
-            float startAlong = axis->x * point->x + axis->y * point->y + axis->z * point->z;
-            float endAlong = axis->x * end.x + axis->y * end.y + axis->z * end.z;
-            float axisLengthSq = axis->x * axis->x + axis->y * axis->y + axis->z * axis->z;
-            if ((startAlong < 0.0f && endAlong < 0.0f) ||
-                (axisLengthSq < startAlong && axisLengthSq < endAlong)) {
-                return false;
-            }
-            if (0.0f <= startAlong && startAlong <= axisLengthSq) {
-                if (result != 0) {
-                    *result = *point;
-                }
-                return true;
-            }
-            if (0.0f <= endAlong && endAlong <= axisLengthSq) {
-                if (startAlong < 0.0f) {
-                    if (result != 0) {
-                        result->x = 0.0f;
-                        result->y = 0.0f;
-                        result->z = 0.0f;
-                    }
-                    return true;
-                }
-                if (result != 0) {
-                    *result = *axis;
-                }
-                return true;
-            }
-            if (startAlong < 0.0f) {
-                if (result != 0) {
-                    result->x = result->y = result->z = 0.0f;
-                }
-            } else if (result != 0) {
-                *result = *axis;
-            }
-            return true;
-        }
-    }
-
-    RwV3d normal;
-    normal.x = axis->y * cross.z - axis->z * cross.y;
-    normal.y = axis->z * cross.x - axis->x * cross.z;
-    normal.z = axis->x * cross.y - axis->y * cross.x;
-    if ((point->x * normal.x + point->y * normal.y + point->z * normal.z) *
-            (end.x * normal.x + end.y * normal.y + end.z * normal.z) >
-        0.0f) {
-        return false;
-    }
-    normal.x = motion->y * cross.z - motion->z * cross.y;
-    normal.y = motion->z * cross.x - motion->x * cross.z;
-    normal.z = motion->x * cross.y - motion->y * cross.x;
-    float before = -(point->x * normal.x + point->y * normal.y + point->z * normal.z);
-    float after = (axis->x - point->x) * normal.x + (axis->y - point->y) * normal.y +
-                  (axis->z - point->z) * normal.z;
-    if (before * after > 0.0f) {
-        return false;
-    }
-    if (result != 0) {
-        float t = before / (before - after);
-        result->x = axis->x * RwRealAbs(t);
-        result->y = axis->y * RwRealAbs(t);
-        result->z = axis->z * RwRealAbs(t);
-    }
-    return true;
-}
-
-bool fn_800259C0(const Vector3 *point, const Vector3 *motion, const Vector3 *axis,
-                 Vector3 *result) {
-    Vector3 end = *point + *motion;
-    float motionScale;
-    float pointScale =
-        std::max(std::max(fn_8000A980(point->x), fn_8000A980(point->y)), fn_8000A980(point->z));
-    motionScale =
-        std::max(std::max(fn_8000A980(motion->x), fn_8000A980(motion->y)), fn_8000A980(motion->z));
-    float axisScale =
-        std::max(std::max(fn_8000A980(axis->x), fn_8000A980(axis->y)), fn_8000A980(axis->z));
-    Vector3 cross = axis->Cross(*motion);
-
-    float tolerance = 0.0001f * (axisScale * motionScale);
-    if (fn_8000A980(cross.x) <= tolerance && fn_8000A980(cross.y) <= tolerance &&
-        fn_8000A980(cross.z) <= tolerance) {
-        /* The motion runs along the axis: it meets the segment only when the point lies on the
-         * axis line, and then the segment's part it reaches decides the result. */
-        cross = axis->Cross(*point);
-        tolerance = 0.0001f * (axisScale * pointScale);
-        if (fn_8000A980(cross.x) <= tolerance && fn_8000A980(cross.y) <= tolerance &&
-            fn_8000A980(cross.z) <= tolerance) {
-            float startAlong = axis->Dot(*point);
-            float endAlong = axis->Dot(end);
-            float axisLengthSq = axis->LengthSquared();
-            if ((startAlong < 0.0f && endAlong < 0.0f) ||
-                (axisLengthSq < startAlong && axisLengthSq < endAlong)) {
-                return false;
-            }
-            if (0.0f <= startAlong && startAlong <= axisLengthSq) {
-                if (result != 0) {
-                    *result = *point;
-                }
-                return true;
-            }
-            if (0.0f <= endAlong && endAlong <= axisLengthSq) {
-                if (startAlong < 0.0f) {
-                    if (result != 0) {
-                        *result = lbl_805E07A0;
-                    }
-                    return true;
-                }
-                if (result != 0) {
-                    *result = *axis;
-                }
-                return true;
-            }
-            if (startAlong < 0.0f) {
-                if (result != 0) {
-                    *result = lbl_805E07A0;
-                }
-            } else if (result != 0) {
-                *result = *axis;
-            }
-            return true;
-        }
-    }
-
-    Vector3 normal = axis->Cross(cross);
-    float side = point->Dot(normal);
-    if (side * end.Dot(normal) > 0.0f) {
-        return false;
-    }
-    normal = motion->Cross(cross);
-    Vector3 toAxis = *axis - *point;
-    side = -point->Dot(normal);
-    float after = toAxis.Dot(normal);
-    if (side * after > 0.0f) {
-        return false;
-    }
-    if (result != 0) {
-        *result = *axis * fn_8000A980(side / (side - after));
-    }
-    return true;
-}
-
-/* Tests the sphere, resting with the motion it started with, against the triangle with corners
- * corners[0..2] (behaviour from its body; see the declaration). It returns false when the
- * triangle lies behind a plane of list or a hit of previous, when motion points away from the
- * triangle's front, or when the sphere does not reach the triangle. Otherwise it stores the
- * nearest point of the triangle in contact and its distance from the centre in distance (each
- * when not null), and in kind and index how the sphere touches it: 0 on the face, 1 on the edge
- * from corner index, 2 at corner index. */
-bool fn_80024AC8(RwSphere *sphere, RwV3d **corners, RwV3d *contact, float *distance, int *kind,
-                 int *index, UnkProbeList_80023AF0 *list,
-                 SonicteamUSA::System::Collision::CollisionResultList *previous, float radius,
-                 RwV3d *motion, bool arg9, bool arg10) {
-    Vector3 edge1;
-    edge1.x = corners[1]->x - corners[0]->x;
-    float relX = sphere->center.x - corners[0]->x;
-    edge1.y = corners[1]->y - corners[0]->y;
-    float relY = sphere->center.y - corners[0]->y;
-    edge1.z = corners[1]->z - corners[0]->z;
-    float relZ = sphere->center.z - corners[0]->z;
-    Vector3 edge2;
-    edge2.x = corners[2]->x - corners[0]->x;
-    edge2.y = corners[2]->y - corners[0]->y;
-    edge2.z = corners[2]->z - corners[0]->z;
-    Vector3 normal;
-    normal.x = edge1.y * edge2.z - edge1.z * edge2.y;
-    normal.y = edge1.z * edge2.x - edge1.x * edge2.z;
-    normal.z = edge1.x * edge2.y - edge1.y * edge2.x;
-
-    if (list != 0) {
-        for (UnkProbeList_80023AF0::iterator it = list->begin(); it != list->end(); it++) {
-            const UnkProbePlane_80023AF0 &plane = *it;
-            if (!arg10) {
-                if (IsBehind(corners[0], plane.normal, plane.point) &&
-                    IsBehind(corners[1], plane.normal, plane.point) &&
-                    IsBehind(corners[2], plane.normal, plane.point)) {
-                    return false;
-                }
-            } else if (fn_8002483C(reinterpret_cast<const Vector3 *>(corners[0]), &normal,
-                                   &plane.point, &plane.normal)) {
-                return false;
-            }
-        }
-    }
-
-    if (previous != 0) {
-        UnkProbeIterator_80027374 it;
-        for (it = previous->Begin(); it != previous->End(); it++) {
-            SonicteamUSA::System::Collision::CollisionResult *node = it.node;
-            SonicteamUSA::System::Range::RangeBase *range = node->field_0xC;
-            if (range->field_0x14 == -1) {
-                if (!arg10) {
-                    UnkProbeHit_8001E9BC *hit = node->GetHit();
-                    if (hit != 0) {
-                        const Vector3 *point = &hit->GetPoint();
-                        SonicteamUSA::System::Range::RangeTriangle *triangle =
-                            static_cast<SonicteamUSA::System::Range::RangeTriangle *>(range);
-                        if (IsBehind(corners[0], *triangle->fn_80035E2C(), *point) &&
-                            IsBehind(corners[1], *triangle->fn_80035E2C(), *point) &&
-                            IsBehind(corners[2], *triangle->fn_80035E2C(), *point)) {
-                            return false;
-                        }
-                    }
-                } else {
-                    UnkProbeHit_8001E9BC *hit = node->GetHit();
-                    if (hit != 0) {
-                        const Vector3 *point = &hit->GetPoint();
-                        if (fn_8002483C(reinterpret_cast<const Vector3 *>(corners[0]), &normal,
-                                        point, &hit->GetNormal())) {
-                            return false;
-                        }
-                    }
-                }
-            } else if (!arg10) {
-                if (arg9) {
-                    UnkProbeHit_8001E9BC *hit = node->GetHit();
-                    if (hit != 0) {
-                        const Vector3 *point = &hit->GetPoint();
-                        const Vector3 *hitNormal = &hit->GetNormal();
-                        if (IsBehind(corners[0], *hitNormal, *point) &&
-                            IsBehind(corners[1], *hitNormal, *point) &&
-                            IsBehind(corners[2], *hitNormal, *point)) {
-                            return false;
-                        }
-                    }
-                }
-            } else {
-                UnkProbeHit_8001E9BC *hit = node->GetHit();
-                if (hit != 0) {
-                    const Vector3 *point = &hit->GetPoint();
-                    if (fn_8002483C(reinterpret_cast<const Vector3 *>(corners[0]), &normal, point,
-                                    &hit->GetNormal())) {
-                        return false;
-                    }
-                }
-            }
-        }
-    }
-
-    if (motion != 0 &&
-        motion->x * normal.x + motion->y * normal.y + motion->z * normal.z >= -0.0001f) {
-        return false;
-    }
-    float centerAlong = relX * normal.x + relY * normal.y + relZ * normal.z;
-    if (!arg10 && centerAlong < 0.0f) {
-        return false;
-    }
-
-    /* The centre's offset from the plane and its projection onto it. */
-    float projX;
-    float projY;
-    float projZ;
-    Vector3 inPlane;
-    float projSq;
-    float normalSq = normal.x * normal.x + normal.y * normal.y + normal.z * normal.z;
-    if (normalSq > 0.001f) {
-        float s = centerAlong / normalSq;
-        projY = normal.y * s;
-        projX = normal.x * s;
-        projZ = normal.z * s;
-        inPlane.x = relX - projX;
-        inPlane.y = relY - projY;
-        inPlane.z = relZ - projZ;
-        projSq = projX * projX + projY * projY + projZ * projZ;
-    } else {
-        projZ = 0.0f;
-        projY = projZ;
-        projX = projZ;
-        inPlane.x = relX;
-        inPlane.y = relY;
-        inPlane.z = relZ;
-        projSq = projZ;
-    }
-    float radiusSq = radius * radius;
-    if (0.001f + radiusSq < projSq) {
-        return false;
-    }
-
-    /* Which part of the triangle is nearest: 1 the face, 2, 4 and 8 the edges from corner 0 to
-     * 1, from 0 to 2 and from 1 to 2, 0x10, 0x20 and 0x40 the corners. */
-    float u;
-    float v;
-    fn_80020F48(&edge1, &edge2, &inPlane, &normal, &u, &v);
-    int region;
-    if (u < 0.0f) {
-        if (v < 0.0f) {
-            if (edge1.x * edge2.x + edge1.y * edge2.y + edge1.z * edge2.z < 0.0f) {
-                if (edge1.x * relX + edge1.y * relY + edge1.z * relZ > 0.0f) {
-                    region = 2;
-                } else if (edge2.x * relX + edge2.y * relY + edge2.z * relZ > 0.0f) {
-                    region = 4;
-                } else {
-                    region = 0x10;
-                }
-            } else {
-                region = 0x10;
-            }
-        } else if (u + v > 1.0f) {
-            float sideX = edge1.x - edge2.x;
-            float sideY = edge1.y - edge2.y;
-            float sideZ = edge1.z - edge2.z;
-            if (edge2.x * sideX + edge2.y * sideY + edge2.z * sideZ > 0.0f) {
-                float toX = relX - edge2.x;
-                float toY = relY - edge2.y;
-                float toZ = relZ - edge2.z;
-                if (edge2.x * toX + edge2.y * toY + edge2.z * toZ < 0.0f) {
-                    region = 4;
-                } else if (sideX * toX + sideY * toY + sideZ * toZ > 0.0f) {
-                    region = 8;
-                } else {
-                    region = 0x40;
-                }
-            } else {
-                region = 0x40;
-            }
-        } else {
-            region = 4;
-        }
-    } else if (v < 0.0f) {
-        if (u + v > 1.0f) {
-            float sideX = edge2.x - edge1.x;
-            float sideY = edge2.y - edge1.y;
-            float sideZ = edge2.z - edge1.z;
-            if (edge1.x * sideX + edge1.y * sideY + edge1.z * sideZ > 0.0f) {
-                float toX = relX - edge1.x;
-                float toY = relY - edge1.y;
-                float toZ = relZ - edge1.z;
-                if (edge1.x * toX + edge1.y * toY + edge1.z * toZ < 0.0f) {
-                    region = 2;
-                } else if (sideX * toX + sideY * toY + sideZ * toZ > 0.0f) {
-                    region = 8;
-                } else {
-                    region = 0x20;
-                }
-            } else {
-                region = 0x20;
-            }
-        } else {
-            region = 2;
-        }
-    } else if (u + v > 1.0f) {
-        region = 8;
-    } else {
-        region = 1;
-    }
-
-    Vector3 nearest;
-    RwV3d onEdge;
-    switch (region) {
-    case 1:
-        nearest.Set(sphere->center.x - projX, sphere->center.y - projY, sphere->center.z - projZ);
-        if (kind != 0) {
-            *kind = 0;
-            if (index != 0) {
-                *index = 0;
-            }
-        }
-        break;
-    case 0x10:
-        if (0.001f + radiusSq < relX * relX + relY * relY + relZ * relZ) {
-            return false;
-        }
-        nearest.Set(sphere->center.x - relX, sphere->center.y - relY, sphere->center.z - relZ);
-        if (kind != 0) {
-            *kind = 2;
-            if (index != 0) {
-                *index = 0;
-            }
-        }
-        break;
-    case 0x20:
-        relY -= edge1.y;
-        relX -= edge1.x;
-        relZ -= edge1.z;
-        if (0.001f + radiusSq < relX * relX + relY * relY + relZ * relZ) {
-            return false;
-        }
-        nearest.Set(sphere->center.x - relX, sphere->center.y - relY, sphere->center.z - relZ);
-        if (kind != 0) {
-            *kind = 2;
-            if (index != 0) {
-                *index = 1;
-            }
-        }
-        break;
-    case 0x40:
-        relY -= edge2.y;
-        relX -= edge2.x;
-        relZ -= edge2.z;
-        if (0.001f + radiusSq < relX * relX + relY * relY + relZ * relZ) {
-            return false;
-        }
-        nearest.Set(sphere->center.x - relX, sphere->center.y - relY, sphere->center.z - relZ);
-        if (kind != 0) {
-            *kind = 2;
-            if (index != 0) {
-                *index = 2;
-            }
-        }
-        break;
-    case 2: {
-        float along = relX * edge1.x + relY * edge1.y + relZ * edge1.z;
-        float distanceSq;
-        if (along > 0.0f) {
-            float edgeSq = edge1.x * edge1.x + edge1.y * edge1.y + edge1.z * edge1.z;
-            if (edgeSq < 0.001f) {
-                distanceSq = relX * relX + relY * relY + relZ * relZ;
-            } else if (along >= edgeSq) {
-                float dx = relX - edge1.x;
-                float dy = relY - edge1.y;
-                float dz = relZ - edge1.z;
-                distanceSq = dx * dx + dy * dy + dz * dz;
-            } else {
-                float t = along / edgeSq;
-                float dx = relX - t * edge1.x;
-                float dy = relY - t * edge1.y;
-                float dz = relZ - t * edge1.z;
-                distanceSq = dx * dx + dy * dy + dz * dz;
-            }
-        } else {
-            distanceSq = relX * relX + relY * relY + relZ * relZ;
-        }
-        if (0.001f + radiusSq < distanceSq) {
-            return false;
-        }
-        RwV3d onPlane;
-        onPlane.x = relX - projX;
-        onPlane.y = relY - projY;
-        onPlane.z = relZ - projZ;
-        fn_80024968(&onPlane, reinterpret_cast<const RwV3d *>(&edge1), &onEdge);
-        nearest.Set(onEdge.x - relX, onEdge.y - relY, onEdge.z - relZ);
-        nearest.Set(nearest.x + sphere->center.x, nearest.y + sphere->center.y,
-                    nearest.z + sphere->center.z);
-        if (kind != 0) {
-            *kind = 1;
-            if (index != 0) {
-                *index = 0;
-            }
-        }
-        break;
-    }
-    case 4: {
-        float along = relX * edge2.x + relY * edge2.y + relZ * edge2.z;
-        float distanceSq;
-        if (along > 0.0f) {
-            float edgeSq = edge2.x * edge2.x + edge2.y * edge2.y + edge2.z * edge2.z;
-            if (edgeSq < 0.001f) {
-                distanceSq = relX * relX + relY * relY + relZ * relZ;
-            } else if (along >= edgeSq) {
-                float dx = relX - edge2.x;
-                float dy = relY - edge2.y;
-                float dz = relZ - edge2.z;
-                distanceSq = dx * dx + dy * dy + dz * dz;
-            } else {
-                float t = along / edgeSq;
-                float dx = relX - t * edge2.x;
-                float dy = relY - t * edge2.y;
-                float dz = relZ - t * edge2.z;
-                distanceSq = dx * dx + dy * dy + dz * dz;
-            }
-        } else {
-            distanceSq = relX * relX + relY * relY + relZ * relZ;
-        }
-        if (0.001f + radiusSq < distanceSq) {
-            return false;
-        }
-        RwV3d onPlane;
-        onPlane.x = relX - projX;
-        onPlane.y = relY - projY;
-        onPlane.z = relZ - projZ;
-        fn_80024968(&onPlane, reinterpret_cast<const RwV3d *>(&edge2), &onEdge);
-        nearest.Set(onEdge.x - relX, onEdge.y - relY, onEdge.z - relZ);
-        nearest.Set(nearest.x + sphere->center.x, nearest.y + sphere->center.y,
-                    nearest.z + sphere->center.z);
-        if (kind != 0) {
-            *kind = 1;
-            if (index != 0) {
-                *index = 1;
-            }
-        }
-        break;
-    }
-    case 8: {
-        relY -= edge1.y;
-        edge2.y -= edge1.y;
-        relX -= edge1.x;
-        edge2.x -= edge1.x;
-        edge2.z -= edge1.z;
-        relZ -= edge1.z;
-        float along = relX * edge2.x + relY * edge2.y + relZ * edge2.z;
-        float distanceSq;
-        if (along > 0.0f) {
-            float edgeSq = edge2.x * edge2.x + edge2.y * edge2.y + edge2.z * edge2.z;
-            if (edgeSq < 0.001f) {
-                distanceSq = relX * relX + relY * relY + relZ * relZ;
-            } else if (along >= edgeSq) {
-                float dx = relX - edge2.x;
-                float dy = relY - edge2.y;
-                float dz = relZ - edge2.z;
-                distanceSq = dx * dx + dy * dy + dz * dz;
-            } else {
-                float t = along / edgeSq;
-                float dx = relX - t * edge2.x;
-                float dy = relY - t * edge2.y;
-                float dz = relZ - t * edge2.z;
-                distanceSq = dx * dx + dy * dy + dz * dz;
-            }
-        } else {
-            distanceSq = relX * relX + relY * relY + relZ * relZ;
-        }
-        if (0.001f + radiusSq < distanceSq) {
-            return false;
-        }
-        RwV3d onPlane;
-        onPlane.x = relX - projX;
-        onPlane.y = relY - projY;
-        onPlane.z = relZ - projZ;
-        fn_80024968(&onPlane, reinterpret_cast<const RwV3d *>(&edge2), &onEdge);
-        nearest.Set(onEdge.x - relX, onEdge.y - relY, onEdge.z - relZ);
-        nearest.Set(nearest.x + sphere->center.x, nearest.y + sphere->center.y,
-                    nearest.z + sphere->center.z);
-        if (kind != 0) {
-            *kind = 1;
-            if (index != 0) {
-                *index = 2;
-            }
-        }
-        break;
-    }
-    }
-
-    if (contact != 0) {
-        contact->x = nearest.x;
-        contact->y = nearest.y;
-        contact->z = nearest.z;
-    }
-    if (distance != 0) {
-        *distance = fn_80024570(&sphere->center, reinterpret_cast<const RwV3d *>(&nearest));
-    }
-    return true;
-}
-
-/* Solves for the triangle coordinates of point: takes RenderWare vectors and passes them to
- * fn_80020F48. Not inline: fn_800221A8 calls it, and it sits between fn_80024AC8 and fn_80024968
- * in address order, where a function defined at this point is placed. */
-extern "C" void fn_80024AA8(const RwV3d *edge1, const RwV3d *edge2, const RwV3d *point,
-                            const RwV3d *normal, float *u, float *v) {
-    fn_80020F48(reinterpret_cast<const Vector3 *>(edge1), reinterpret_cast<const Vector3 *>(edge2),
-                reinterpret_cast<const Vector3 *>(point), reinterpret_cast<const Vector3 *>(normal),
-                u, v);
-}
-
-/* Returns the squared distance from point to the segment from the origin to end and stores the
- * nearest point of the segment in nearest when it is not null (behaviour from its body). */
-extern "C" float fn_80024968(const RwV3d *point, const RwV3d *end, RwV3d *nearest) {
-    float along = point->x * end->x + point->y * end->y + point->z * end->z;
-
-    if (along > 0.0f) {
-        float lengthSq = end->x * end->x + end->y * end->y + end->z * end->z;
-        if (lengthSq < 0.001f) {
-            if (nearest != 0) {
-                nearest->x = nearest->y = nearest->z = 0.0f;
-            }
-            return point->x * point->x + point->y * point->y + point->z * point->z;
-        }
-        if (along >= lengthSq) {
-            float dx = point->x - end->x;
-            float dy = point->y - end->y;
-            float dz = point->z - end->z;
-            if (nearest != 0) {
-                *nearest = *end;
-            }
-            return dx * dx + dy * dy + dz * dz;
-        }
-        float t = along / lengthSq;
-        float x = t * end->x;
-        float y = t * end->y;
-        float z = t * end->z;
-        if (nearest != 0) {
-            nearest->x = x;
-            nearest->y = y;
-            nearest->z = z;
-        }
-        float dx = point->x - x;
-        float dy = point->y - y;
-        float dz = point->z - z;
-        return dx * dx + dy * dy + dz * dz;
-    }
-    if (nearest != 0) {
-        nearest->x = nearest->y = nearest->z = 0.0f;
-    }
-    return point->x * point->x + point->y * point->y + point->z * point->z;
-}
-
-/* Returns whether direction is nearly parallel to normal ((direction . normal)^2 above 0.9999 of
- * direction . direction, so normal is taken to be of unit length) and point lies within the plane
- * through origin with that normal, up to 0.0001 of the largest coordinate of their difference
- * (behaviour from its body; names are placeholders). */
-extern "C" bool fn_8002483C(const Vector3 *point, const Vector3 *direction, const Vector3 *origin,
-                            const Vector3 *normal) {
-    float lengthSq =
-        direction->x * direction->x + direction->y * direction->y + direction->z * direction->z;
-    float along = direction->x * normal->x + direction->y * normal->y + direction->z * normal->z;
-
-    if (along * along > 0.9999f * lengthSq) {
-        Vector3 offset(point->x - origin->x, point->y - origin->y, point->z - origin->z);
-        float tolerance = 0.0001f * std::max(std::max(fn_8000A980(offset.x), fn_8000A980(offset.y)),
-                                             fn_8000A980(offset.z));
-        return fn_8000A980(Dot(*normal, offset)) < tolerance;
-    }
-    return false;
 }
 
 bool fn_800245C8(const RwV3d *offset, RwV3d *motion, float *distance, float radius) {
@@ -781,8 +84,13 @@ bool fn_800245C8(const RwV3d *offset, RwV3d *motion, float *distance, float radi
  * edge). */
 extern "C" bool fn_80023B28(const RwV3d *center, RwV3d *motion, const RwV3d *edge, RwV3d *contact,
                             float *distance, int *kind, int *end, float radius) {
-    /* Declared together: the original gives the vectors stack slots in this order. */
-    RwV3d normal;
+    /* Declared together: the original gives the vectors stack slots in this order.
+     *
+     * Matching workaround: radiusSq is declared with them and assigned behind the test of the
+     * degenerate edge. Declared where it gets its value, it exchanges f10 and f11 with the length
+     * test's sum (19 of 650 words differ, the first at USA (GUPE8P) 0x80023B9C); computed in front
+     * of that test, 38 words differ. Revisit if a plain form gives these registers. */
+    Vector3 normal;
     RwV3d inPlane;
     RwV3d hit;
     RwV3d offset;
@@ -790,8 +98,9 @@ extern "C" bool fn_80023B28(const RwV3d *center, RwV3d *motion, const RwV3d *edg
     RwV3d nearest;
     RwV3d touch;
     RwV3d moved;
+    float radiusSq;
     bool inside = false;
-    float edgeLengthSq = edge->x * edge->x + edge->y * edge->y + edge->z * edge->z;
+    float edgeLengthSq = RwV3dDotProduct(edge, edge);
 
     if (edgeLengthSq < 0.001f) {
         /* A degenerate edge is a point. */
@@ -810,25 +119,23 @@ extern "C" bool fn_80023B28(const RwV3d *center, RwV3d *motion, const RwV3d *edg
         return false;
     }
 
-    float radiusSq = radius * radius;
-    normal.x = edge->y * motion->z - edge->z * motion->y;
-    normal.y = edge->z * motion->x - edge->x * motion->z;
-    normal.z = edge->x * motion->y - edge->y * motion->x;
-    float normalLengthSq = normal.x * normal.x + normal.y * normal.y + normal.z * normal.z;
-    float centerAlongNormal = normal.x * center->x + normal.y * center->y + normal.z * center->z;
+    radiusSq = radius * radius;
+    /* Matching workaround: the casts of normal and edge. The original stores normal at 0x90(r1)
+     * (0x80023C40-0x80023C58) without reading it back, and loads edge's components a second time
+     * (0x80023C08-0x80023C20) although they are still in registers. The compiler does so when
+     * normal's address is converted to another type and edge is read through a pointer that is not
+     * const; normal's type is inferred from that. Revisit if the original's types are found. */
+    RwV3dCrossProduct((RwV3d *)&normal, (RwV3d *)edge, motion);
+    float centerAlongNormal = RwV3dDotProduct(&normal, center);
+    float normalLengthSq = RwV3dDotProduct(&normal, &normal);
 
     if (normalLengthSq < 0.001f) {
         /* The motion runs along the edge. */
-        float t = (edge->x * center->x + edge->y * center->y + edge->z * center->z) / edgeLengthSq;
-        /* The point on the edge first, then the offset: the original subtracts the products
-         * instead of fusing the multiply and subtract. */
-        float alongX = edge->x * t;
-        float alongY = edge->y * t;
-        float alongZ = edge->z * t;
-        offset.x = center->x - alongX;
-        offset.y = center->y - alongY;
-        offset.z = center->z - alongZ;
-        float offsetSq = offset.x * offset.x + offset.y * offset.y + offset.z * offset.z;
+        float t = RwV3dDotProduct(edge, center) / edgeLengthSq;
+        RwV3d along;
+        RwV3dScale(&along, edge, t);
+        RwV3dSub(&offset, center, &along);
+        float offsetSq = RwV3dDotProduct(&offset, &offset);
         if (offsetSq > radiusSq) {
             return false;
         }
@@ -849,9 +156,7 @@ extern "C" bool fn_80023B28(const RwV3d *center, RwV3d *motion, const RwV3d *edg
                 }
             } else {
                 if (contact != 0) {
-                    contact->x = center->x - offset.x;
-                    contact->y = center->y - offset.y;
-                    contact->z = center->z - offset.z;
+                    RwV3dSub(contact, center, &offset);
                 }
                 if (distance != 0) {
                     *distance = RwV3dLength(&offset);
@@ -885,9 +190,7 @@ extern "C" bool fn_80023B28(const RwV3d *center, RwV3d *motion, const RwV3d *edg
             }
             return false;
         } else if (t > 0.0f) {
-            fromEnd.x = center->x - edge->x;
-            fromEnd.y = center->y - edge->y;
-            fromEnd.z = center->z - edge->z;
+            RwV3dSub(&fromEnd, center, edge);
             float hitDistance;
             if (fn_800245C8(&fromEnd, motion, &hitDistance, radius)) {
                 if (kind != 0) {
@@ -938,19 +241,14 @@ extern "C" bool fn_80023B28(const RwV3d *center, RwV3d *motion, const RwV3d *edg
     }
 
     float remainingSq = radiusSq - planeDistanceSq;
-    float along = edge->x * inPlane.x + edge->y * inPlane.y + edge->z * inPlane.z;
+    float along = RwV3dDotProduct(edge, &inPlane);
     float u = along / edgeLengthSq;
-    nearest.x = edge->x * u;
-    nearest.y = edge->y * u;
-    nearest.z = edge->z * u;
+    RwV3dScale(&nearest, edge, u);
     RwV3d toEdge;
-    toEdge.x = nearest.x - inPlane.x;
-    toEdge.y = nearest.y - inPlane.y;
-    toEdge.z = nearest.z - inPlane.z;
-    float toEdgeSq = toEdge.x * toEdge.x + toEdge.y * toEdge.y + toEdge.z * toEdge.z;
+    RwV3dSub(&toEdge, &nearest, &inPlane);
+    float toEdgeSq = RwV3dDotProduct(&toEdge, &toEdge);
     if (along <= 0.0f) {
-        if (inPlane.x * inPlane.x + inPlane.y * inPlane.y + inPlane.z * inPlane.z <=
-            0.001f + remainingSq) {
+        if (RwV3dDotProduct(&inPlane, &inPlane) <= 0.001f + remainingSq) {
             if (contact != 0) {
                 contact->x = contact->y = contact->z = 0.0f;
             }
@@ -971,15 +269,13 @@ extern "C" bool fn_80023B28(const RwV3d *center, RwV3d *motion, const RwV3d *edg
             motion->x = motion->y = motion->z = 0.0f;
             return true;
         }
-        if (inPlane.x * motion->x + inPlane.y * motion->y + inPlane.z * motion->z > 0.0f) {
+        if (RwV3dDotProduct(&inPlane, motion) > 0.0f) {
             return false;
         }
     } else if (u >= 1.0f) {
         RwV3d toEnd;
-        toEnd.x = edge->x - inPlane.x;
-        toEnd.y = edge->y - inPlane.y;
-        toEnd.z = edge->z - inPlane.z;
-        if (toEnd.x * toEnd.x + toEnd.y * toEnd.y + toEnd.z * toEnd.z <= 0.001f + remainingSq) {
+        RwV3dSub(&toEnd, edge, &inPlane);
+        if (RwV3dDotProduct(&toEnd, &toEnd) <= 0.001f + remainingSq) {
             if (contact != 0) {
                 *contact = *edge;
             }
@@ -1000,7 +296,7 @@ extern "C" bool fn_80023B28(const RwV3d *center, RwV3d *motion, const RwV3d *edg
             motion->x = motion->y = motion->z = 0.0f;
             return true;
         }
-        if (toEnd.x * motion->x + toEnd.y * motion->y + toEnd.z * motion->z < 0.0f) {
+        if (RwV3dDotProduct(&toEnd, motion) < 0.0f) {
             return false;
         }
     } else {
@@ -1022,7 +318,7 @@ extern "C" bool fn_80023B28(const RwV3d *center, RwV3d *motion, const RwV3d *edg
             motion->x = motion->y = motion->z = 0.0f;
             return true;
         }
-        if (toEdge.x * motion->x + toEdge.y * motion->y + toEdge.z * motion->z < 0.0f) {
+        if (RwV3dDotProduct(&toEdge, motion) < 0.0f) {
             return false;
         }
     }
@@ -1032,23 +328,15 @@ extern "C" bool fn_80023B28(const RwV3d *center, RwV3d *motion, const RwV3d *edg
         inside = true;
     }
     float scale = fn_80024550(remainingSq / toEdgeSq);
-    toEdge.x *= scale;
-    toEdge.y *= scale;
-    toEdge.z *= scale;
-    touch.x = inPlane.x + toEdge.x;
-    touch.y = inPlane.y + toEdge.y;
-    touch.z = inPlane.z + toEdge.z;
+    RwV3dScale(&toEdge, &toEdge, scale);
+    RwV3dAdd(&touch, &inPlane, &toEdge);
     if (!inside && fn_80025E2C(&touch, motion, edge, &hit)) {
         if (contact != 0) {
             *contact = hit;
         }
-        motion->x = hit.x - touch.x;
-        motion->y = hit.y - touch.y;
-        motion->z = hit.z - touch.z;
+        RwV3dSub(motion, &hit, &touch);
         if (distance != 0) {
-            moved.x = center->x + motion->x;
-            moved.y = center->y + motion->y;
-            moved.z = center->z + motion->z;
+            RwV3dAdd(&moved, center, motion);
             *distance = fn_80024570(&moved, &hit);
         }
         if (kind != 0) {
@@ -1066,9 +354,7 @@ extern "C" bool fn_80023B28(const RwV3d *center, RwV3d *motion, const RwV3d *edg
     float startDistance;
     float endDistance;
     bool hitStart = fn_800245C8(center, &startMotion, &startDistance, radius);
-    endOffset.x = center->x - edge->x;
-    endOffset.y = center->y - edge->y;
-    endOffset.z = center->z - edge->z;
+    RwV3dSub(&endOffset, center, edge);
     bool hitEnd = fn_800245C8(&endOffset, &endMotion, &endDistance, radius);
     if (hitStart && hitEnd) {
         if (startDistance < endDistance) {
@@ -1114,146 +400,160 @@ extern "C" bool fn_80023B28(const RwV3d *center, RwV3d *motion, const RwV3d *edg
 
 /* Moves the sphere along motion against the triangle with corners corners[0..2] (behaviour from
  * its body; see the declaration). It returns false early when the triangle lies outside the box
- * the moving sphere sweeps, behind a plane of list (or, without a list, a hit of previous), or
- * when motion does not point towards its front. A sphere that meets the face stops there
+ * the moving sphere sweeps, behind a plane of list (or, without a list, a hit of previous; one
+ * whose range has another word than -1 at 0x14 only with arg10), or when motion does not point
+ * towards its front. A sphere that meets the face stops there
  * (kind 0); otherwise the edges and corners nearest the point where it meets the plane are swept
  * with fn_80023B28, and the hit with the shorter remaining motion is kept. */
-bool fn_800221A8(RwSphere *sphere, RwV3d *motion, RwV3d **corners, RwV3d *contact, float *distance,
-                 int *kind, int *index, UnkProbeList_80023AF0 *list, float radius,
+bool fn_800221A8(const RwSphere *sphere, RwV3d *motion, RwV3d **corners, RwV3d *contact,
+                 float *distance, int *kind, int *index, UnkProbeList_80023AF0 *list, float radius,
                  SonicteamUSA::System::Collision::CollisionResultList *previous, bool arg10) {
-    float reach = 0.001f + radius;
+    RwV3d rel;
+    RwV3d edge1;
+    RwV3d edge2;
+    RwV3d toPlane;
+    RwV3d touch;
+    RwV3d normal;
+    RwV3d onPlane;
+    float u;
+    float v;
+
     /* The box test on each axis: false when all three corners lie below low or all lie above high.
      * The original loads each corner only once the previous ones leave the test undecided, and
      * leaves for the next axis with a direct branch; measured, a helper taking the three
-     * coordinates loads them all first, and a loop, a second flag or nested conditions add tests. */
-    float low = sphere->center.y - reach;
-    float high = sphere->center.y + reach;
-    bool below = false;
-    bool backwards = motion->y < 0.0f;
-    if (backwards) {
-        low += motion->y;
-    }
-    if (!backwards) {
-        high += motion->y;
-    }
-    if (corners[0]->y < low) {
-        below = true;
-    } else if (corners[0]->y <= high) {
-        goto checkX;
-    }
-    if (corners[1]->y < low) {
-        if (!below) {
+     * coordinates loads them all first, and a loop, a second flag or nested conditions add
+     * tests. */
+    {
+        float low = sphere->center.y - (0.001f + radius);
+        float high = sphere->center.y + (0.001f + radius);
+        bool below = false;
+        bool backwards = motion->y < 0.0f;
+        if (backwards) {
+            low += motion->y;
+        }
+        if (!backwards) {
+            high += motion->y;
+        }
+        if (corners[0]->y < low) {
+            below = true;
+        } else if (corners[0]->y <= high) {
             goto checkX;
         }
-    } else if (corners[1]->y > high) {
-        if (below) {
+        if (corners[1]->y < low) {
+            if (!below) {
+                goto checkX;
+            }
+        } else if (corners[1]->y > high) {
+            if (below) {
+                goto checkX;
+            }
+        } else {
             goto checkX;
         }
-    } else {
-        goto checkX;
-    }
-    if (corners[2]->y < low) {
-        if (below) {
-            return false;
-        }
-    } else if (corners[2]->y > high) {
-        if (!below) {
-            return false;
+        if (corners[2]->y < low) {
+            if (below) {
+                return false;
+            }
+        } else if (corners[2]->y > high) {
+            if (!below) {
+                return false;
+            }
         }
     }
 checkX:
-    low = sphere->center.x - reach;
-    high = sphere->center.x + reach;
-    below = false;
-    backwards = motion->x < 0.0f;
-    if (backwards) {
-        low += motion->x;
-    }
-    if (!backwards) {
-        high += motion->x;
-    }
-    if (corners[0]->x < low) {
-        below = true;
-    } else if (corners[0]->x <= high) {
-        goto checkZ;
-    }
-    if (corners[1]->x < low) {
-        if (!below) {
+    {
+        /* Matching workaround: on this axis high is declared before low and assigned after it.
+         * Declared with their values as on the other two axes, they exchange f3 and f4 (10 of 1598
+         * words differ, the first at USA (GUPE8P) 0x80022300; 22 words with high first), and one
+         * pair for all three axes gives the same 10 words. Revisit if a plain form gives these
+         * registers. */
+        float high;
+        float low;
+
+        low = sphere->center.x - (0.001f + radius);
+        high = sphere->center.x + (0.001f + radius);
+        bool below = false;
+        bool backwards = motion->x < 0.0f;
+        if (backwards) {
+            low += motion->x;
+        }
+        if (!backwards) {
+            high += motion->x;
+        }
+        if (corners[0]->x < low) {
+            below = true;
+        } else if (corners[0]->x <= high) {
             goto checkZ;
         }
-    } else if (corners[1]->x > high) {
-        if (below) {
+        if (corners[1]->x < low) {
+            if (!below) {
+                goto checkZ;
+            }
+        } else if (corners[1]->x > high) {
+            if (below) {
+                goto checkZ;
+            }
+        } else {
             goto checkZ;
         }
-    } else {
-        goto checkZ;
-    }
-    if (corners[2]->x < low) {
-        if (below) {
-            return false;
-        }
-    } else if (corners[2]->x > high) {
-        if (!below) {
-            return false;
+        if (corners[2]->x < low) {
+            if (below) {
+                return false;
+            }
+        } else if (corners[2]->x > high) {
+            if (!below) {
+                return false;
+            }
         }
     }
 checkZ:
-    low = sphere->center.z - reach;
-    high = sphere->center.z + reach;
-    below = false;
-    backwards = motion->z < 0.0f;
-    if (backwards) {
-        low += motion->z;
-    }
-    if (!backwards) {
-        high += motion->z;
-    }
-    if (corners[0]->z < low) {
-        below = true;
-    } else if (corners[0]->z <= high) {
-        goto checked;
-    }
-    if (corners[1]->z < low) {
-        if (!below) {
+    {
+        float low = sphere->center.z - (0.001f + radius);
+        float high = sphere->center.z + (0.001f + radius);
+        bool below = false;
+        bool backwards = motion->z < 0.0f;
+        if (backwards) {
+            low += motion->z;
+        }
+        if (!backwards) {
+            high += motion->z;
+        }
+        if (corners[0]->z < low) {
+            below = true;
+        } else if (corners[0]->z <= high) {
             goto checked;
         }
-    } else if (corners[1]->z > high) {
-        if (below) {
+        if (corners[1]->z < low) {
+            if (!below) {
+                goto checked;
+            }
+        } else if (corners[1]->z > high) {
+            if (below) {
+                goto checked;
+            }
+        } else {
             goto checked;
         }
-    } else {
-        goto checked;
-    }
-    if (corners[2]->z < low) {
-        if (below) {
-            return false;
-        }
-    } else if (corners[2]->z > high) {
-        if (!below) {
-            return false;
+        if (corners[2]->z < low) {
+            if (below) {
+                return false;
+            }
+        } else if (corners[2]->z > high) {
+            if (!below) {
+                return false;
+            }
         }
     }
-checked:;
-
-    RwV3d edge1;
-    edge1.x = corners[1]->x - corners[0]->x;
-    edge1.y = corners[1]->y - corners[0]->y;
-    edge1.z = corners[1]->z - corners[0]->z;
-    RwV3d edge2;
-    edge2.x = corners[2]->x - corners[0]->x;
-    edge2.y = corners[2]->y - corners[0]->y;
-    edge2.z = corners[2]->z - corners[0]->z;
-    RwV3d normal;
-    normal.x = edge1.y * edge2.z - edge1.z * edge2.y;
-    normal.y = edge1.z * edge2.x - edge1.x * edge2.z;
-    normal.z = edge1.x * edge2.y - edge1.y * edge2.x;
+checked:
+    RwV3dSub(&edge1, corners[1], corners[0]);
+    RwV3dSub(&edge2, corners[2], corners[0]);
+    RwV3dCrossProduct(&normal, &edge1, &edge2);
 
     if (list != 0) {
         for (UnkProbeList_80023AF0::iterator it = list->begin(); it != list->end(); it++) {
-            const UnkProbePlane_80023AF0 &plane = *it;
-            if (IsBehind(corners[0], plane.normal, plane.point) &&
-                IsBehind(corners[1], plane.normal, plane.point) &&
-                IsBehind(corners[2], plane.normal, plane.point)) {
+            if (PlaneDistance(corners[0], it->point, it->normal) < 0.0001f &&
+                PlaneDistance(corners[1], it->point, it->normal) < 0.0001f &&
+                PlaneDistance(corners[2], it->point, it->normal) < 0.0001f) {
                 return false;
             }
         }
@@ -1263,25 +563,25 @@ checked:;
             SonicteamUSA::System::Collision::CollisionResult *node = it.node;
             SonicteamUSA::System::Range::RangeBase *range = node->field_0xC;
             if (range->field_0x14 == -1) {
-                UnkProbeHit_8001E9BC *hit = node->GetHit();
+                UnkProbeHit_8001E9BC *hit = node->hit;
                 if (hit != 0) {
                     const Vector3 *point = &hit->GetPoint();
                     SonicteamUSA::System::Range::RangeTriangle *triangle =
                         static_cast<SonicteamUSA::System::Range::RangeTriangle *>(range);
-                    if (IsBehind(corners[0], *triangle->fn_80035E2C(), *point) &&
-                        IsBehind(corners[1], *triangle->fn_80035E2C(), *point) &&
-                        IsBehind(corners[2], *triangle->fn_80035E2C(), *point)) {
+                    if (PlaneDistance(corners[0], *point, *triangle->fn_80035E2C()) < 0.0001f &&
+                        PlaneDistance(corners[1], *point, *triangle->fn_80035E2C()) < 0.0001f &&
+                        PlaneDistance(corners[2], *point, *triangle->fn_80035E2C()) < 0.0001f) {
                         return false;
                     }
                 }
             } else if (arg10) {
-                UnkProbeHit_8001E9BC *hit = node->GetHit();
+                UnkProbeHit_8001E9BC *hit = node->hit;
                 if (hit != 0) {
                     const Vector3 *point = &hit->GetPoint();
                     const Vector3 *hitNormal = &hit->GetNormal();
-                    if (IsBehind(corners[0], *hitNormal, *point) &&
-                        IsBehind(corners[1], *hitNormal, *point) &&
-                        IsBehind(corners[2], *hitNormal, *point)) {
+                    if (PlaneDistance(corners[0], *point, *hitNormal) < 0.0001f &&
+                        PlaneDistance(corners[1], *point, *hitNormal) < 0.0001f &&
+                        PlaneDistance(corners[2], *point, *hitNormal) < 0.0001f) {
                         return false;
                     }
                 }
@@ -1289,43 +589,27 @@ checked:;
         }
     }
 
-    if (motion->x * normal.x + motion->y * normal.y + motion->z * normal.z >= -0.0001f) {
+    if (RwV3dDotProduct(motion, &normal) >= -0.0001f) {
         return false;
     }
 
-    RwV3d rel;
-    rel.x = sphere->center.x - corners[0]->x;
-    rel.y = sphere->center.y - corners[0]->y;
-    rel.z = sphere->center.z - corners[0]->z;
-    float along = rel.x * normal.x + rel.y * normal.y + rel.z * normal.z;
-    float inverseLength =
-        _rwInvSqrt(normal.x * normal.x + normal.y * normal.y + normal.z * normal.z);
-    float planeDistance = along * inverseLength;
-    if (planeDistance <= -radius) {
+    RwV3dSub(&rel, &sphere->center, corners[0]);
+    float along = RwV3dDotProduct(&rel, &normal);
+    float inverseLength = _rwInvSqrt(RwV3dDotProduct(&normal, &normal));
+    if (along * inverseLength <= -radius) {
         return false;
     }
     /* From the centre to the plane. */
-    RwV3d toPlane;
-    float scale = -(inverseLength * planeDistance);
-    toPlane.x = normal.x * scale;
-    toPlane.y = normal.y * scale;
-    toPlane.z = normal.z * scale;
+    RwV3dScale(&toPlane, &normal, -(along * inverseLength * inverseLength));
 
-    float u;
-    float v;
-    float absDistance = RwRealAbs(planeDistance);
-    if (absDistance <= reach) {
+    float absDistance = RwRealAbs(along * inverseLength);
+    if (absDistance <= 0.001f + radius) {
         /* The sphere already touches the plane. */
-        RwV3d onPlane;
-        onPlane.x = rel.x + toPlane.x;
-        onPlane.y = rel.y + toPlane.y;
-        onPlane.z = rel.z + toPlane.z;
+        RwV3dAdd(&onPlane, &rel, &toPlane);
         fn_80024AA8(&edge1, &edge2, &onPlane, &normal, &u, &v);
         if (u >= 0.0f && v >= 0.0f && u + v <= 1.0f) {
             if (contact != 0) {
-                contact->x = corners[0]->x + onPlane.x;
-                contact->y = corners[0]->y + onPlane.y;
-                contact->z = corners[0]->z + onPlane.z;
+                RwV3dAdd(contact, corners[0], &onPlane);
             }
             if (distance != 0) {
                 *distance = RwV3dLength(&toPlane);
@@ -1345,36 +629,29 @@ checked:;
         }
         /* Where along motion the sphere first touches the plane. */
         float k = (absDistance - radius) / absDistance;
-        float stepX = toPlane.x * k;
-        float stepY = toPlane.y * k;
-        float stepZ = toPlane.z * k;
-        float stepSq = stepX * stepX + stepY * stepY + stepZ * stepZ;
-        float stepAlong = stepX * motion->x + stepY * motion->y + stepZ * motion->z;
+        RwV3d step;
+        RwV3dScale(&step, &toPlane, k);
+        float stepAlong = RwV3dDotProduct(&step, motion);
+        float stepSq = RwV3dDotProduct(&step, &step);
         if (stepSq >= 1.0001f * stepAlong) {
             return false;
         }
         float t = stepSq / stepAlong;
-        float movedX = motion->x * t;
-        float movedY = motion->y * t;
-        float movedZ = motion->z * t;
-        RwV3d touch;
-        touch.x = rel.x + movedX + (toPlane.x - stepX);
-        touch.y = rel.y + movedY + (toPlane.y - stepY);
-        touch.z = rel.z + movedZ + (toPlane.z - stepZ);
+        RwV3d moved;
+        RwV3dScale(&moved, motion, t);
+        touch.x = rel.x + moved.x + (toPlane.x - step.x);
+        touch.y = rel.y + moved.y + (toPlane.y - step.y);
+        touch.z = rel.z + moved.z + (toPlane.z - step.z);
         fn_80024AA8(&edge1, &edge2, &touch, &normal, &u, &v);
         if (u >= 0.0f && v >= 0.0f && u + v <= 1.0f) {
             if (contact != 0) {
-                contact->x = corners[0]->x + touch.x;
-                contact->y = corners[0]->y + touch.y;
-                contact->z = corners[0]->z + touch.z;
+                RwV3dAdd(contact, corners[0], &touch);
             }
             if (distance != 0) {
                 *distance = radius;
             }
             if (t < 1.0f) {
-                motion->x = movedX;
-                motion->y = movedY;
-                motion->z = movedZ;
+                *motion = moved;
             }
             if (kind != 0) {
                 *kind = 0;
@@ -1387,35 +664,32 @@ checked:;
     }
 
     /* The sphere meets the plane outside the triangle: sweep it against the nearest edges. */
-    float savedX;
-    float savedY;
-    float savedZ;
-    int savedKind;
-    int end;
     if (u < 0.0f) {
         if (v < 0.0f) {
             /* Corner 0: its two edges. */
-            RwV3d firstMotion = *motion;
+            RwV3d savedMotion = *motion;
+            RwV3d savedContact;
             float firstDistance;
             float secondDistance;
+            int savedKind;
             bool hitFirst =
-                fn_80023B28(&rel, &firstMotion, &edge1, contact, &firstDistance, kind, 0, radius);
+                fn_80023B28(&rel, &savedMotion, &edge1, contact, &firstDistance, kind, 0, radius);
             if (hitFirst == true) {
                 if (index != 0) {
                     *index = 0;
                 }
                 if (firstDistance < radius - 0.001f) {
-                    AddCorner(contact, corners, 0);
+                    if (contact != 0) {
+                        RwV3dAdd(contact, contact, corners[0]);
+                    }
                     if (distance != 0) {
                         *distance = firstDistance;
                     }
-                    *motion = firstMotion;
+                    *motion = savedMotion;
                     return true;
                 }
                 if (contact != 0) {
-                    savedX = contact->x;
-                    savedY = contact->y;
-                    savedZ = contact->z;
+                    savedContact = *contact;
                 }
                 if (kind != 0) {
                     savedKind = *kind;
@@ -1424,7 +698,9 @@ checked:;
             bool hitSecond =
                 fn_80023B28(&rel, motion, &edge2, contact, &secondDistance, kind, 0, radius);
             if ((hitSecond && secondDistance < radius - 0.001f) || (!hitFirst && hitSecond)) {
-                AddCorner(contact, corners, 0);
+                if (contact != 0) {
+                    RwV3dAdd(contact, contact, corners[0]);
+                }
                 if (distance != 0) {
                     *distance = secondDistance;
                 }
@@ -1437,21 +713,19 @@ checked:;
                 return false;
             }
             if (hitFirst && !hitSecond) {
-                AddCorner(contact, corners, 0);
+                if (contact != 0) {
+                    RwV3dAdd(contact, contact, corners[0]);
+                }
                 if (distance != 0) {
                     *distance = firstDistance;
                 }
-                *motion = firstMotion;
+                *motion = savedMotion;
                 return true;
             }
-            if (firstMotion.x * firstMotion.x + firstMotion.y * firstMotion.y +
-                    firstMotion.z * firstMotion.z <=
-                motion->x * motion->x + motion->y * motion->y + motion->z * motion->z) {
-                *motion = firstMotion;
+            if (RwV3dDotProduct(&savedMotion, &savedMotion) <= RwV3dDotProduct(motion, motion)) {
+                *motion = savedMotion;
                 if (contact != 0) {
-                    contact->x = savedX + corners[0]->x;
-                    contact->y = savedY + corners[0]->y;
-                    contact->z = savedZ + corners[0]->z;
+                    RwV3dAdd(contact, &savedContact, corners[0]);
                 }
                 if (distance != 0) {
                     *distance = firstDistance;
@@ -1463,54 +737,53 @@ checked:;
                 if (distance != 0) {
                     *distance = secondDistance;
                 }
-                AddCorner(contact, corners, 0);
+                if (contact != 0) {
+                    RwV3dAdd(contact, contact, corners[0]);
+                }
                 if (index != 0) {
                     *index = 1;
                 }
             }
             return true;
-        }
-        if (u + v > 1.0f) {
+        } else if (u + v > 1.0f) {
             /* Corner 2: the edges to corners 1 and 0. */
-            edge1.x -= edge2.x;
-            edge1.y -= edge2.y;
-            edge1.z -= edge2.z;
-            rel.x -= edge2.x;
-            rel.y -= edge2.y;
-            rel.z -= edge2.z;
-            RwV3d firstMotion = *motion;
+            RwV3d savedMotion = *motion;
+            RwV3d savedContact;
             float firstDistance;
             float secondDistance;
+            int savedKind;
+            RwV3dSub(&edge1, &edge1, &edge2);
+            RwV3dSub(&rel, &rel, &edge2);
             bool hitFirst =
-                fn_80023B28(&rel, &firstMotion, &edge1, contact, &firstDistance, kind, 0, radius);
+                fn_80023B28(&rel, &savedMotion, &edge1, contact, &firstDistance, kind, 0, radius);
             if (hitFirst == true) {
                 if (index != 0) {
                     *index = 2;
                 }
                 if (firstDistance < radius - 0.001f) {
-                    AddCorner(contact, corners, 2);
+                    if (contact != 0) {
+                        RwV3dAdd(contact, contact, corners[2]);
+                    }
                     if (distance != 0) {
                         *distance = firstDistance;
                     }
-                    *motion = firstMotion;
+                    *motion = savedMotion;
                     return true;
                 }
                 if (contact != 0) {
-                    savedX = contact->x;
-                    savedY = contact->y;
-                    savedZ = contact->z;
+                    savedContact = *contact;
                 }
                 if (kind != 0) {
                     savedKind = *kind;
                 }
             }
-            edge2.x = -edge2.x;
-            edge2.y = -edge2.y;
-            edge2.z = -edge2.z;
+            RwV3dNegate(&edge2, &edge2);
             bool hitSecond =
                 fn_80023B28(&rel, motion, &edge2, contact, &secondDistance, kind, 0, radius);
             if ((hitSecond && secondDistance < radius - 0.001f) || (!hitFirst && hitSecond)) {
-                AddCorner(contact, corners, 2);
+                if (contact != 0) {
+                    RwV3dAdd(contact, contact, corners[2]);
+                }
                 if (distance != 0) {
                     *distance = secondDistance;
                 }
@@ -1523,21 +796,19 @@ checked:;
                 return false;
             }
             if (hitFirst && !hitSecond) {
-                AddCorner(contact, corners, 2);
+                if (contact != 0) {
+                    RwV3dAdd(contact, contact, corners[2]);
+                }
                 if (distance != 0) {
                     *distance = firstDistance;
                 }
-                *motion = firstMotion;
+                *motion = savedMotion;
                 return true;
             }
-            if (firstMotion.x * firstMotion.x + firstMotion.y * firstMotion.y +
-                    firstMotion.z * firstMotion.z <=
-                motion->x * motion->x + motion->y * motion->y + motion->z * motion->z) {
-                *motion = firstMotion;
+            if (RwV3dDotProduct(&savedMotion, &savedMotion) <= RwV3dDotProduct(motion, motion)) {
+                *motion = savedMotion;
                 if (contact != 0) {
-                    contact->x = savedX + corners[2]->x;
-                    contact->y = savedY + corners[2]->y;
-                    contact->z = savedZ + corners[2]->z;
+                    RwV3dAdd(contact, &savedContact, corners[2]);
                 }
                 if (distance != 0) {
                     *distance = firstDistance;
@@ -1549,69 +820,72 @@ checked:;
                 if (distance != 0) {
                     *distance = secondDistance;
                 }
-                AddCorner(contact, corners, 2);
+                if (contact != 0) {
+                    RwV3dAdd(contact, contact, corners[2]);
+                }
                 if (index != 0) {
                     *index = 1;
                 }
             }
             return true;
-        }
-        /* The edge from corner 0 to corner 2. */
-        if (!fn_80023B28(&rel, motion, &edge2, contact, distance, kind, &end, radius)) {
+        } else {
+            /* The edge from corner 0 to corner 2. */
+            int end;
+            if (fn_80023B28(&rel, motion, &edge2, contact, distance, kind, &end, radius)) {
+                if (contact != 0) {
+                    RwV3dAdd(contact, contact, corners[0]);
+                }
+                if (kind != 0 && index != 0) {
+                    if (*kind == 2) {
+                        *index = end != 0 ? 0 : 2;
+                    } else {
+                        *index = 1;
+                    }
+                }
+                return true;
+            }
             return false;
         }
-        AddCorner(contact, corners, 0);
-        if (kind != 0 && index != 0) {
-            if (*kind == 2) {
-                *index = end != 0 ? 0 : 2;
-            } else {
-                *index = 1;
-            }
-        }
-        return true;
-    }
-    if (v < 0.0f) {
+    } else if (v < 0.0f) {
         if (u + v > 1.0f) {
             /* Corner 1: the edges to corners 2 and 0. */
-            edge2.x -= edge1.x;
-            edge2.y -= edge1.y;
-            edge2.z -= edge1.z;
-            rel.x -= edge1.x;
-            rel.y -= edge1.y;
-            rel.z -= edge1.z;
-            RwV3d firstMotion = *motion;
+            RwV3d savedMotion = *motion;
+            RwV3d savedContact;
             float firstDistance;
             float secondDistance;
+            int savedKind;
+            RwV3dSub(&edge2, &edge2, &edge1);
+            RwV3dSub(&rel, &rel, &edge1);
             bool hitFirst =
-                fn_80023B28(&rel, &firstMotion, &edge2, contact, &firstDistance, kind, 0, radius);
+                fn_80023B28(&rel, &savedMotion, &edge2, contact, &firstDistance, kind, 0, radius);
             if (hitFirst == true) {
                 if (index != 0) {
                     *index = 1;
                 }
                 if (firstDistance < radius - 0.001f) {
-                    AddCorner(contact, corners, 1);
+                    if (contact != 0) {
+                        RwV3dAdd(contact, contact, corners[1]);
+                    }
                     if (distance != 0) {
                         *distance = firstDistance;
                     }
-                    *motion = firstMotion;
+                    *motion = savedMotion;
                     return true;
                 }
                 if (contact != 0) {
-                    savedX = contact->x;
-                    savedY = contact->y;
-                    savedZ = contact->z;
+                    savedContact = *contact;
                 }
                 if (kind != 0) {
                     savedKind = *kind;
                 }
             }
-            edge1.x = -edge1.x;
-            edge1.y = -edge1.y;
-            edge1.z = -edge1.z;
+            RwV3dNegate(&edge1, &edge1);
             bool hitSecond =
                 fn_80023B28(&rel, motion, &edge1, contact, &secondDistance, kind, 0, radius);
             if ((hitSecond && secondDistance < radius - 0.001f) || (!hitFirst && hitSecond)) {
-                AddCorner(contact, corners, 1);
+                if (contact != 0) {
+                    RwV3dAdd(contact, contact, corners[1]);
+                }
                 if (distance != 0) {
                     *distance = secondDistance;
                 }
@@ -1624,21 +898,19 @@ checked:;
                 return false;
             }
             if (hitFirst && !hitSecond) {
-                AddCorner(contact, corners, 1);
+                if (contact != 0) {
+                    RwV3dAdd(contact, contact, corners[1]);
+                }
                 if (distance != 0) {
                     *distance = firstDistance;
                 }
-                *motion = firstMotion;
+                *motion = savedMotion;
                 return true;
             }
-            if (firstMotion.x * firstMotion.x + firstMotion.y * firstMotion.y +
-                    firstMotion.z * firstMotion.z <=
-                motion->x * motion->x + motion->y * motion->y + motion->z * motion->z) {
-                *motion = firstMotion;
+            if (RwV3dDotProduct(&savedMotion, &savedMotion) <= RwV3dDotProduct(motion, motion)) {
+                *motion = savedMotion;
                 if (contact != 0) {
-                    contact->x = savedX + corners[1]->x;
-                    contact->y = savedY + corners[1]->y;
-                    contact->z = savedZ + corners[1]->z;
+                    RwV3dAdd(contact, &savedContact, corners[1]);
                 }
                 if (distance != 0) {
                     *distance = firstDistance;
@@ -1650,47 +922,51 @@ checked:;
                 if (distance != 0) {
                     *distance = secondDistance;
                 }
-                AddCorner(contact, corners, 1);
+                if (contact != 0) {
+                    RwV3dAdd(contact, contact, corners[1]);
+                }
                 if (index != 0) {
                     *index = 0;
                 }
             }
             return true;
-        }
-        /* The edge from corner 0 to corner 1. */
-        if (!fn_80023B28(&rel, motion, &edge1, contact, distance, kind, &end, radius)) {
+        } else {
+            /* The edge from corner 0 to corner 1. */
+            int end;
+            if (fn_80023B28(&rel, motion, &edge1, contact, distance, kind, &end, radius)) {
+                if (contact != 0) {
+                    RwV3dAdd(contact, contact, corners[0]);
+                }
+                if (kind != 0 && index != 0) {
+                    if (*kind == 2) {
+                        *index = end != 0 ? 0 : 1;
+                    } else {
+                        *index = 0;
+                    }
+                }
+                return true;
+            }
             return false;
         }
-        AddCorner(contact, corners, 0);
-        if (kind != 0 && index != 0) {
-            if (*kind == 2) {
-                *index = end == 0;
-            } else {
-                *index = 0;
-            }
-        }
-        return true;
-    }
-    if (u + v > 1.0f) {
+    } else if (u + v > 1.0f) {
         /* The edge from corner 1 to corner 2. */
-        edge2.x -= edge1.x;
-        edge2.y -= edge1.y;
-        edge2.z -= edge1.z;
-        rel.x -= edge1.x;
-        rel.y -= edge1.y;
-        rel.z -= edge1.z;
-        if (!fn_80023B28(&rel, motion, &edge2, contact, distance, kind, &end, radius)) {
-            return false;
-        }
-        AddCorner(contact, corners, 1);
-        if (kind != 0 && index != 0) {
-            if (*kind == 2) {
-                *index = end != 0 ? 1 : 2;
-            } else {
-                *index = 2;
+        int end;
+        RwV3dSub(&edge2, &edge2, &edge1);
+        RwV3dSub(&rel, &rel, &edge1);
+        if (fn_80023B28(&rel, motion, &edge2, contact, distance, kind, &end, radius)) {
+            if (contact != 0) {
+                RwV3dAdd(contact, contact, corners[1]);
             }
+            if (kind != 0 && index != 0) {
+                if (*kind == 2) {
+                    *index = end != 0 ? 1 : 2;
+                } else {
+                    *index = 2;
+                }
+            }
+            return true;
         }
-        return true;
+        return false;
     }
     return false;
 }

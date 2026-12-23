@@ -640,7 +640,8 @@ config.libs = [
             Object(Matching, "Game/UnkJointPathList_80019910.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/UnkPathManager_8001B494.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_8001E858.cpp", cflags=cflags_game_cpp),
-            Object(NonMatching, "Game/fn_800221A8.cpp", cflags=cflags_game_noauto),
+            Object(Matching, "Game/fn_800221A8.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/fn_8002483C.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/CSD/csdTexList.cpp", cflags=cflags_csd),
             Object(Matching, "Game/CSD/csdFileSystemRW.cpp", cflags=cflags_csd),
             # Keep the original unset blend factors only in matching builds.
