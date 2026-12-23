@@ -29,8 +29,9 @@ CameraModeTestPlayer::~CameraModeTestPlayer() {}
  *   distance from the target to at most 12 metres; a nonzero distance below 1.5 metres is scaled
  *   up to that (the scale divides by the distance with no check for 0); while that distance is
  *   below 2.5 metres, the height is also at most 1 metre plus what the distance has over 1.5;
- * - passes to fn_8000A5D4 the start point and the start point minus its horizontal offset and
- *   height, which for a nonzero horizontal distance is the target's position up to rounding. */
+ * - stores in the mode the start point and, as the end point, the start point minus its horizontal
+ *   offset and height, which for a nonzero horizontal distance is the target's position up to
+ *   rounding. */
 void CameraModeTestPlayer::UnkSlot1(SonicteamUSA::System::Camera::CameraRequest *, float) {
     boost::shared_ptr<CharInfo> character;
 
@@ -97,15 +98,15 @@ void CameraModeTestPlayer::UnkSlot1(SonicteamUSA::System::Camera::CameraRequest 
 
         const Vector3 &end = start - flat;
 
-        fn_8000A5D4(&m_points, &start, &end);
+        m_points.SetPoints(start, end);
     }
 }
 
-/* When the word at 0xC of entry is not 0, copies the points that fn_80009370 returns for entry 0
- * of the camera manager into the mode's points (fn_8000A544). */
+/* When the word at 0xC of entry is not 0, copies the points and the roll that fn_80009370 returns
+ * for entry 0 of the camera manager into the mode's. */
 void CameraModeTestPlayer::UnkSlot2(SonicteamUSA::System::Camera::CameraRequest *entry) {
     if (entry->field_0xC != 0) {
-        fn_8000A544(&m_points, fn_80009370(UnkManager_80009548::Instance(), 0));
+        m_points.SetPoints(*fn_80009370(UnkManager_80009548::Instance(), 0));
     }
 }
 

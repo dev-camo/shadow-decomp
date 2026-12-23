@@ -26,8 +26,8 @@ CameraModeFixLook::~CameraModeFixLook() {}
  * that object's vector at 0x30 times field_0xB0; the start point is the target point plus
  * field_0xAC times the unit direction from the end point to the target point. When the target
  * point is less than 1e-6 from the end point, Vector3::Normalize sets the direction to the zero
- * vector and the start point is the target point (for a finite field_0xAC). Then passes the
- * object's vector at 0x30 to fn_8000ACE4 and, when the shared pointer to the collision process is
+ * vector and the start point is the target point (for a finite field_0xAC). Then sets the up
+ * direction to the object's vector at 0x30 and, when the shared pointer to the collision process is
  * not null, runs the process with the target point and the object's vector at 0x0. */
 void CameraModeFixLook::UnkSlot1(SonicteamUSA::System::Camera::CameraRequest *, float) {
     SetPoints(m_points.m_start, fn_8000B37C(&m_params));
@@ -40,7 +40,7 @@ void CameraModeFixLook::UnkSlot1(SonicteamUSA::System::Camera::CameraRequest *, 
     offset.Normalize();
     offset *= field_0xAC;
     SetPoints(offset + point, m_points.m_end);
-    fn_8000ACE4(&m_points, target->field_0x30);
+    m_points.SetUp(target->field_0x30);
 
     if (m_process) {
         m_process->UnkSlot1(this, &point, &target->field_0x0);

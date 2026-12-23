@@ -80,10 +80,9 @@ class LamborghiniImpl {
     void OnSwitchOn(CameraModeUser::SwitchEventArgs &args);
     /* The camera mode's switch-off callback; it does nothing. */
     void OnSwitchOff(CameraModeUser::SwitchEventArgs &args);
-    /* The camera mode's update callback: passes the follow point plus m_distance times the unit
-     * direction away from the look point (no distance when the points are too close to
-     * normalise), plus m_cameraOffset, as the start and the look point as the end
-     * (fn_8000A5D4). */
+    /* The camera mode's update callback: sets its start point to the follow point plus m_distance
+     * times the unit direction away from the look point (no distance when the points are too close
+     * to normalise), plus m_cameraOffset, and its end point to the look point. */
     void OnCameraUpdate(CameraUpdateEventArgs &args);
 
     void SetPitchLimits(float low, float high) {

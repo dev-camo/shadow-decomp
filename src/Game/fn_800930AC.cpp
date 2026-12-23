@@ -50,7 +50,7 @@ Vector3 fn_80093FC0(const boost::shared_ptr<Player::PlayerBase> &player) {
 }
 
 Vector3 fn_80093F74(UnkManager_80009548 *manager, int index) {
-    return fn_8000A3BC(&fn_8000D0F0(manager, index)->field_0x9C);
+    return fn_8000D0F0(manager, index)->field_0x9C.GetDirection();
 }
 
 Vector3 fn_80093DD0(const boost::shared_ptr<Player::PlayerBase> &player, const Vector3 &vector) {

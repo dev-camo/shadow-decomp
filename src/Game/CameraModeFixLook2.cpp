@@ -53,7 +53,7 @@ CameraModeFixLook2::~CameraModeFixLook2() {}
  * is the target point plus the distance times the unit direction from the end point to the target
  * point. When the target point is less than 1e-6 from the end point, Vector3::Normalize sets the
  * direction to the zero vector and the start point is the target point (for a finite distance).
- * Then passes the object's vector at 0x30 to fn_8000ACE4, runs the collision process, when the
+ * Then sets the up direction to the object's vector at 0x30, runs the collision process, when the
  * shared pointer to it is not null, with the target point and the object's vector at 0x0, and
  * stores the fraction in the state's field_0x28. */
 void CameraModeFixLook2::UnkSlot1(SonicteamUSA::System::Camera::CameraRequest *, float) {
@@ -75,7 +75,7 @@ void CameraModeFixLook2::UnkSlot1(SonicteamUSA::System::Camera::CameraRequest *,
 
     Vector3 end((endTo - endFrom) * fraction + endFrom);
 
-    fn_8000A5D4(&m_points, &m_points.m_start, &end);
+    m_points.SetEnd(end);
 
     float height =
         field_0xB4->field_0x4 + (field_0xB4->field_0xC - field_0xB4->field_0x4) * fraction;
@@ -87,7 +87,7 @@ void CameraModeFixLook2::UnkSlot1(SonicteamUSA::System::Camera::CameraRequest *,
     offset.Normalize();
     offset *= distance;
     SetPoints(point + offset, m_points.m_end);
-    fn_8000ACE4(&m_points, target->field_0x30);
+    m_points.SetUp(target->field_0x30);
 
     if (m_process) {
         m_process->UnkSlot1(this, &point, &target->field_0x0);

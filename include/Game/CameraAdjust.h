@@ -12,8 +12,8 @@ namespace Camera {
 /* SonicteamUSA::System::Camera::CameraAdjust (class name from RTTI): the base class of the
  * PJSCamera camera adjusters, whose type infos list it as their base at offset 0. Its constructor
  * (0x8000B158) clears the word at 0x0, copies its parameter block into 0x4, constructs the two
- * points records at 0x30 and 0x64, stores 0.0f in the three floats at 0x98 and clears the words at
- * 0xA4 and 0xA8; it stores this class's vtable (0x8051C4F8) at 0xAC, as the destructor (0x8000B0E4)
+ * views at 0x30 and 0x64, stores 0.0f in the three floats at 0x98 and clears the words at 0xA4 and
+ * 0xA8; it stores this class's vtable (0x8051C4F8) at 0xAC, as the destructor (0x8000B0E4)
  * does before it destroys those three members. The adjusters' create functions allocate 0xB0 bytes
  * for an adjuster that adds no members.
  *
@@ -29,19 +29,20 @@ class CameraAdjust {
     /* 0x8000B158. */
     CameraAdjust(const UnkCameraParams_8000B31C &params);
 
-    /* Starts an adjustment towards points: copies them into both records, resets the elapsed time,
+    /* Starts an adjustment towards points: copies them into both views, resets the elapsed time,
      * sets the state and both phases to 1 (a phase whose duration in m_params is near zero or not
      * positive starts at 2) and calls UnkSlot1 (behaviour from its body; placeholder name). */
     void fn_8000AF74(const UnkCameraModePoints_8000AA70 *points, CameraMode *mode);
-    /* Advances the adjustment by delta and returns the record to use: the mode's own record unless
-     * the state is 1, otherwise the adjusted record at 0x64, which follows the mode's points and
-     * pair directly once each phase has reached 2 (behaviour from its body; placeholder name). */
+    /* Advances the adjustment by delta and returns the view to use: the mode's own view unless the
+     * state is 1, otherwise the adjusted view at 0x64, which takes over the mode's points and roll
+     * once the first phase has reached 2 and its view angles once the second one has (behaviour
+     * from its body; placeholder name). */
     UnkCameraModePoints_8000AA70 *fn_8000ADD0(CameraMode *mode, float delta);
-    /* Sets the pair at 0x1C of the adjusted record between the start record's pair and the mode's,
-     * by the progress at 0xA0 (behaviour from its body; placeholder name). */
+    /* Sets the view angles of the adjusted view between the start view's and the mode's, by the
+     * progress at 0xA0 (behaviour from its body; placeholder name). */
     void fn_8000AD90(CameraMode *mode);
-    /* Turns the start record's up vector towards the mode's by the progress at 0x9C and stores it
-     * in the adjusted record; does nothing while the two are already close (behaviour from its
+    /* Turns the start view's up vector towards the mode's by the progress at 0x9C and stores it
+     * in the adjusted view; does nothing while the two are already close (behaviour from its
      * body; placeholder name). */
     void fn_8000ABA8(CameraMode *mode);
 
@@ -51,9 +52,9 @@ class CameraAdjust {
     /* A copy of the constructor's parameter block. fn_8000ADD0 passes its first float to UnkSlot3
      * and its second to UnkSlot4. */
     /* 0x04 */ UnkCameraParams_8000B31C m_params;
-    /* fn_8000AF74 assigns the record it is given to field_0x64 and then field_0x64 to this one. */
+    /* fn_8000AF74 assigns the view it is given to field_0x64 and then field_0x64 to this one. */
     /* 0x30 */ UnkCameraModePoints_8000AA70 field_0x30;
-    /* The record that fn_8000ADD0 returns while it adjusts the points. */
+    /* The view that fn_8000ADD0 returns while it adjusts the points. */
     /* 0x64 */ UnkCameraModePoints_8000AA70 field_0x64;
     /* fn_8000AF74 resets it to 0.0f; while field_0x0 is 1, fn_8000ADD0 adds its float argument to
      * it. */
@@ -72,7 +73,7 @@ class CameraAdjust {
 
     /* The PJSCamera adjusters return the id that PJSCameraFactory registers them with (1-4). */
     virtual int UnkSlot0() = 0;
-    /* fn_8000AF74 calls this with the points record it was given and a camera mode. */
+    /* fn_8000AF74 calls this with the view it was given and a camera mode. */
     virtual void UnkSlot1(const UnkCameraModePoints_8000AA70 *points, CameraMode *mode) = 0;
     /* fn_8000ADD0 calls this with its camera mode and float arguments. */
     virtual void UnkSlot2(CameraMode *mode, float arg1) = 0;

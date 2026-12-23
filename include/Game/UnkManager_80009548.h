@@ -34,6 +34,23 @@ class UnkManager_80009548
     UnkManager_80009548();
     ~UnkManager_80009548();
 
+    /* Each looks up the unit with the given index (fn_8000D0F0) and, when it has a camera mode,
+     * calls the mode's function of the same name (names inferred). The camera motion functions
+     * call SetPoints, SetRoll and SetViewAngle; the linker removed the other four. The E3 2005
+     * prototype (G9SJ8P), where the functions have no index, still has SetStart at 0x8001CE60,
+     * SetAngles at 0x8001CAC4 and SetViewAngles at 0x8001C858, among the others in the order given
+     * here. SetEnd is inferred from the copies of the camera mode's functions, which each follow
+     * the first function that calls them: those of SetEnd and SetStart stand behind SetPoints (USA
+     * (GUPE8P) 0x8000DB50 and 0x8000DB78) and that of SetViewAngles in front of SetViewAngle
+     * (0x8000D968), where the removed functions were. */
+    void SetStart(const Vector3 &start, int index);
+    void SetEnd(const Vector3 &end, int index);
+    void SetPoints(const Vector3 &start, const Vector3 &end, int index);
+    void SetRoll(float roll, int index);
+    void SetAngles(const UnkRotation3 &angles, int index);
+    void SetViewAngle(float angle, int index);
+    void SetViewAngles(const Vector2 &angles, int index);
+
     /* The camera factory: fn_8000D1E0 stores the factory it is given here while the word is null,
      * and SonicteamUSA::System::Camera::CameraRequest's constructor and fn_8000EC44 create their
      * adjusters with it (USA (GUPE8P) 0x8000ED90, 0x8000ECAC). */
@@ -111,13 +128,13 @@ class CameraManagerUnit {
     /* 0x01 */ u8 field_0x1[0x4 - 0x1];
     /* Index stored by the constructor (USA (GUPE8P) 0x8026FCFC). */
     /* 0x04 */ s32 field_0x4;
-    /* The record that fn_80009370 returns and fn_80109B80 passes to fn_8000A610. */
+    /* The view that fn_80009370 returns and whose angles fn_80109B80 returns. */
     /* 0x08 */ UnkCameraModePoints_8000AA70 field_0x8;
     /* The matrix that fn_8000F654 transforms positions with before projecting them (fn_8000F808
      * returns its address). */
     /* 0x3C */ Matrix34 field_0x3C;
     /* 0x6C */ Matrix34 field_0x6C;
-    /* Passed to fn_8000A3BC by fn_80093F74. */
+    /* fn_80093F74 returns its direction. */
     /* 0x9C */ UnkCameraModePoints_8000AA70 field_0x9C;
     /* Cleared by the constructor; while it is 0, fn_80270618 also copies the new points to
      * field_0x9C (compared unsigned). */
@@ -157,13 +174,6 @@ extern "C" {
  * whose result it hands to the entry's member at 0xEC (behaviour inferred from its body). BkWorm
  * passes 0.5, 0 and 0; the position of the float among the integer parameters is inferred. */
 void fn_8000D8EC(UnkManager_80009548 *manager, float value, int arg2, int index);
-/* Look up the entry with the given index (fn_8000D0F0) and, when it has a camera mode, set the
- * mode's start and end points (fn_8000DAB8, through fn_8000A5D4), pass value to fn_8000DAB0
- * (fn_8000DA24) or set its view angle (fn_8000D988, through fn_8000A3F0) (behaviour from their
- * bodies). */
-void fn_8000DAB8(UnkManager_80009548 *manager, const Vector3 *start, const Vector3 *end, int index);
-void fn_8000DA24(UnkManager_80009548 *manager, int index, float value);
-void fn_8000D988(UnkManager_80009548 *manager, int index, float angle);
 /* Replace the shake on the live entry at index with one created by CameraShake::fn_8000D728. */
 void fn_8000D664(UnkManager_80009548 *manager, int index, float duration, float amplitude,
                  float frequency);
@@ -173,9 +183,9 @@ boost::shared_ptr<SonicteamUSA::System::Camera::CameraManagerUnit>
 fn_8000D0F0(UnkManager_80009548 *manager, int index);
 /* Returns the address of the points record 0x8 bytes into the entry with the given index
  * (behaviour inferred from its body, which looks the entry up with fn_8000D0F0). The record type
- * is inferred from PJSCamera::CameraModeGeneral's fn_801C4344, which passes the result's vectors
- * at 0x0 and 0xC to fn_8000A5D4 and compares its float at 0x18 and its vector at 0x24 with those
- * of its own record (USA (GUPE8P) 0x801C43F0-0x801C4508).
+ * is inferred from PJSCamera::CameraModeGeneral's fn_801C4344, which passes the result's points to
+ * SetPoints and compares its roll and its up direction with those of its own record (USA (GUPE8P)
+ * 0x801C43F0-0x801C4508).
  * Matching workaround: inline is inferred from the order in CameraModeStop. An out-of-line
  * definition puts Instance before this lookup instead of after its shared pointer helpers.
  * Revisit if the original manager interface is recovered. */
@@ -193,18 +203,13 @@ inline UnkCameraModePoints_8000AA70 *fn_80009370(UnkManager_80009548 *manager, i
  * the scale must be nonzero. EnemyBaseAI's slot 0x1C tests whether a result lies within -1 to 1
  * in x and y and not above 0 in z. */
 Vector3 fn_8000F57C(const UnkCameraModePoints_8000AA70 *view, const Vector3 *position, int arg2);
-/* Returns the angles that fn_8000A610 computes from the entry with the given index (behaviour
- * inferred). The BDTrue and HINTRING gadgets use them as rotation angles. */
+/* Returns the angles of the view of the entry with the given index (behaviour inferred). The BDTrue
+ * and HINTRING gadgets use them as rotation angles. */
 UnkRotation3 fn_80109B80(UnkManager_80009548 *manager, int index);
 /* Returns the address of the start point of the entry's points record, 0x8 bytes into the entry
  * with the given index (behaviour inferred from its body). BDHologram and RainEffect pass 0 for
  * index. */
 Vector3 *fn_80010244(UnkManager_80009548 *manager, int index);
-/* Returns angles whose x and y come from the direction of the difference of the record's start and
- * end points, and whose z is its float at 0x18, copied unchanged (behaviour inferred from its body).
- * The record type is inferred: the function reads exactly those three members, and every caller
- * passes a record (a camera mode's, a camera adjuster's or, through fn_80109B80, an entry's). */
-UnkRotation3 fn_8000A610(const UnkCameraModePoints_8000AA70 *points);
 /* Returns the address of the end point of the entry's points record, 0x14 bytes into the entry
  * with the given index (behaviour inferred from its body). RainEffect passes 0 for index and subtracts the translation of the
  * entry's matrix at 0x6C from the vector. */

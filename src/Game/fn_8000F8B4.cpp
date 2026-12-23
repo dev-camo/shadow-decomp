@@ -45,15 +45,13 @@ void fn_80010010(const UnkCameraMotion_80012510 *motion, float time, const Vecto
     if (sample.m_flags & 0x20) {
         end.z = sample.m_end.z + origin.z;
     }
-    fn_8000DAB8(UnkManager_80009548::Instance(), &start, &end, 0);
-    /* The original fetches the manager before it converts each angle. */
+    UnkManager_80009548::Instance()->SetPoints(start, end, 0);
     if (sample.m_flags & 0x40) {
-        UnkManager_80009548 *manager = UnkManager_80009548::Instance();
-        fn_8000DA24(manager, 0, sample.field_0x18 * lbl_805FAD38 / 32768.0f);
+        UnkManager_80009548::Instance()->SetRoll(sample.field_0x18 * lbl_805FAD38 / 32768.0f, 0);
     }
     if (sample.m_flags & 0x80) {
-        UnkManager_80009548 *manager = UnkManager_80009548::Instance();
-        fn_8000D988(manager, 0, sample.field_0x1C * lbl_805FAD38 / 32768.0f);
+        UnkManager_80009548::Instance()->SetViewAngle(sample.field_0x1C * lbl_805FAD38 / 32768.0f,
+                                                      0);
     }
 }
 }

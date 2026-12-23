@@ -85,36 +85,26 @@ void AdjustCosRot::UnkSlot2(CameraMode *mode, float) {
     Vector3 start;
     Vector3 direction;
     const Vector3 &modeStart = mode->m_points.m_start;
-    float value =
-        field_0x30.field_0x18 + (mode->m_points.field_0x18 - field_0x30.field_0x18) * field_0x9C;
+    float value = field_0x30.m_roll + (mode->m_points.m_roll - field_0x30.m_roll) * field_0x9C;
     boost::shared_ptr<CharInfo> character =
         fn_800A8C54(UnkManager_80074194::Instance(), mode->field_0xA0).lock();
 
     if (character) {
-        /* Matching workaround: declare up as a pointer above target and assign it after offset so
-         * the allocator assigns r31 to up and r30 to target while keeping addi after fn_801C0B98.
-         * Tried binding const Vector3 &up = field_0x64.field_0x24 before target (or at the
-         * top of UnkSlot2), which fixes r30/r31 but moves addi before fn_801C0B98 (2 words);
-         * binding up between target and offset keeps r30/r31 swapped (8 words); passing
-         * field_0x64.field_0x24 directly to both RotateLerp calls drops one instruction (27 words).
-         * Revisit if the original declaration order or helper form is recovered. */
-        const Vector3 *up;
         PJSCamera::PJSCameraTargetInfo *target =
             fn_801C0B98(UnkManager_80009548::Instance(), mode->field_0xA0);
         Vector3 offset(modeStart - target->field_0x0);
-        up = &field_0x64.field_0x24;
 
-        start = RotateLerp(field_0xB0, offset, field_0x9C, *up) + target->field_0x0;
+        start = RotateLerp(field_0xB0, offset, field_0x9C, field_0x64.GetUp()) + target->field_0x0;
         Vector3 span(mode->m_points.m_end - modeStart);
         float spanLength = span.Length();
         float length = field_0xC8 + (spanLength - field_0xC8) * field_0x9C;
         span.Normalize();
-        direction = RotateLerp(field_0xBC, span, field_0x9C, *up);
+        direction = RotateLerp(field_0xBC, span, field_0x9C, field_0x64.GetUp());
         direction.Normalize();
         direction *= length;
-        fn_8000A588(&field_0x64, start, start + direction, value);
+        field_0x64.SetPoints(start, start + direction, value);
     } else {
-        fn_8000A588(&field_0x64, modeStart, mode->m_points.m_end, value);
+        field_0x64.SetPoints(modeStart, mode->m_points.m_end, value);
     }
 }
 

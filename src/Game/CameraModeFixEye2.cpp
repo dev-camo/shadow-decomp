@@ -28,8 +28,8 @@ CameraModeFixEye2::CameraModeFixEye2(const UnkCameraModeParams_8000EBB0 *params,
 CameraModeFixEye2::~CameraModeFixEye2() {}
 
 /* Sets the start point to the point of the segment closest to the vector at 0x0 of the object
- * that fn_801C0B98 returns for the index at 0xA0, and the end point to that vector; passes that
- * object's vector at 0x30 to fn_8000ACE4 and stores the point's fraction along the segment,
+ * that fn_801C0B98 returns for the index at 0xA0, and the end point to that vector; sets the up
+ * direction to that object's vector at 0x30 and stores the point's fraction along the segment,
  * clamped to [0, 1]. When the segment's squared length is below 0.0001, fn_8040FC78 sets the
  * fraction to 1 (USA 0x8040FCEC-0x8040FCF4) and returns the first end plus the whole segment, so
  * the start point is the second end (the one the constructor takes from the parameter block's
@@ -48,8 +48,8 @@ void CameraModeFixEye2::UnkSlot1(SonicteamUSA::System::Camera::CameraRequest *, 
         fraction = 1.0f;
     }
 
-    fn_8000A5D4(&m_points, &start, &target->field_0x0);
-    fn_8000ACE4(&m_points, target->field_0x30);
+    m_points.SetPoints(start, target->field_0x0);
+    m_points.SetUp(target->field_0x30);
     field_0xAC->field_0x18 = fraction;
 }
 

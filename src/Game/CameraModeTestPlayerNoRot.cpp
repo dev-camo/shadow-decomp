@@ -29,9 +29,9 @@ CameraModeTestPlayerNoRot::~CameraModeTestPlayerNoRot() {}
  *   minus the target (fn_8003B9E8) plus twice element.field_0x20 and element.field_0x1C, as
  *   degrees, with the pitch at least -89.9 degrees;
  * - clamps its height over the target to 0 to 60;
- * - passes to fn_8000A5D4 the start point and the start point minus its horizontal offset and
- *   height, which is the target's position up to rounding, and keeps the start point minus the
- *   target in field_0xAC.
+ * - stores in the mode the start point and, as the end point, the start point minus its horizontal
+ *   offset and height, which is the target's position up to rounding, and keeps the start point
+ *   minus the target in field_0xAC.
  * The update assumes that field_0xAC was initialised. The constructor (USA 0x801C68AC) leaves it
  * untouched, and UnkSlot2 stores it (0x801C6594-0x801C659C) only when its lookup by lbl_805EE588
  * locks; a failed lookup there leaves it unchanged. This function uses a different lookup and,
@@ -88,21 +88,20 @@ void CameraModeTestPlayerNoRot::UnkSlot1(SonicteamUSA::System::Camera::CameraReq
 
         const Vector3 &end = start - flat;
 
-        fn_8000A5D4(&m_points, &start, &end);
+        m_points.SetPoints(start, end);
         field_0xAC = start - target;
     }
 }
 
 /* When the character info that fn_800A8B74 returns for lbl_805EE588 locks to a non-null pointer,
- * copies the points that fn_80009370 returns for entry 0 of the camera manager into the mode's
- * points (fn_8000A544) and keeps the new start point minus the character info's position in
- * field_0xAC. */
+ * copies the points and the roll that fn_80009370 returns for entry 0 of the camera manager into
+ * the mode's and keeps the new start point minus the character info's position in field_0xAC. */
 void CameraModeTestPlayerNoRot::UnkSlot2(SonicteamUSA::System::Camera::CameraRequest *) {
     boost::shared_ptr<CharInfo> character =
         fn_800A8B74(UnkManager_80074194::Instance(), lbl_805EE588).lock();
 
     if (character) {
-        fn_8000A544(&m_points, fn_80009370(UnkManager_80009548::Instance(), 0));
+        m_points.SetPoints(*fn_80009370(UnkManager_80009548::Instance(), 0));
         field_0xAC = m_points.m_start - character->m_position;
     }
 }

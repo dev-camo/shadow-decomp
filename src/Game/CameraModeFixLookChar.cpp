@@ -43,7 +43,7 @@ void CameraModeFixLookChar::UnkSlot1(SonicteamUSA::System::Camera::CameraRequest
         Vector3 end(owner->m_position +
                     fn_80410098(field_0xBC, &owner->m_rotation, owner->field_0x30));
 
-        fn_8000A5D4(&m_points, &m_points.m_start, &end);
+        m_points.SetEnd(end);
 
         boost::shared_ptr<CharInfo> character(
             fn_800A8C54(UnkManager_80074194::Instance(), field_0xA0).lock());

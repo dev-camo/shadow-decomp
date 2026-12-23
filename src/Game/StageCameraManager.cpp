@@ -108,8 +108,8 @@ class UnkStageCameraImpl_801CBB30 {
      * (fn_8000EC44). Otherwise releases the slot when bit 5 of m_flags is set. Releasing clears
      * m_timer and sets bit 0 of m_flags. Unchecked preconditions: on the movement test, charInfo
      * must not be empty (its pointer is read at 0x801CAA5C); on the direction test, m_slot's camera
-     * mode must be live (passed to fn_8000A3BC at 0x801CAA90), as must m_entry (passed to its
-     * GetMode at 0x801CAAA8) and m_entry's camera mode (passed to fn_8000A3BC at 0x801CAAB4). */
+     * mode must be live (its direction is read at 0x801CAA90), as must m_entry (passed to its
+     * GetMode at 0x801CAAA8) and m_entry's camera mode (its direction is read at 0x801CAAB4). */
     void UpdateSlotTimer(boost::shared_ptr<CharInfo> charInfo, float dt);
     /* 0x801CABEC: when bit 1 of m_flags is set: while m_slot is not active, compares the kind of
      * the slot's camera mode with the camera of the current state and marks the slot active when
@@ -450,8 +450,8 @@ void UnkStageCameraImpl_801CBB30::UpdateSlotTimer(boost::shared_ptr<CharInfo> ch
     if (m_slot.HasEntry() && !m_flags.Test(0)) {
         if (m_timer > 2.0f) {
             if (!IsNearZero(charInfo->field_0x18)) {
-                Vector3 slotDirection = fn_8000A3BC(&m_slot.m_mode->m_points);
-                Vector3 entryDirection = fn_8000A3BC(&m_entry->GetMode()->m_points);
+                Vector3 slotDirection = m_slot.m_mode->m_points.GetDirection();
+                Vector3 entryDirection = m_entry->GetMode()->m_points.GetDirection();
                 Vector3 a;
                 Vector3 b;
 

@@ -42,7 +42,7 @@ void CameraShake::fn_8000EFC0(UnkCameraModePoints_8000AA70 *points, float dt) {
         m_stepMode = 0;
     }
 
-    const Vector3 &up = points->field_0x24;
+    const Vector3 &up = points->m_up;
     Vector3 offset(lbl_805E07A0);
     switch (m_stepMode) {
     case 2:
@@ -102,7 +102,7 @@ void CameraShake::fn_8000EFC0(UnkCameraModePoints_8000AA70 *points, float dt) {
         break;
     }
     }
-    fn_8000A508(points, &offset);
+    points->Move(offset);
 }
 
 bool CameraShake::fn_8000EF58() {

@@ -411,7 +411,7 @@ void BatteryBlackKiller::OnCameraUpdate(CameraUpdateEventArgs &args) {
         RwMatrix *ltm = RwFrameGetLTM(m_cameraFrame);
         Vector3 eye(ltm->pos.x, ltm->pos.y, ltm->pos.z);
 
-        fn_8000DB78(m_camera.get(), &eye);
+        m_camera->SetStart(eye);
 
         RwMatrix *aim = RwFrameGetLTM(m_frames[2]);
         RwV3d forward = {0.0f, 0.0f, 1.0f};
@@ -426,7 +426,7 @@ void BatteryBlackKiller::OnCameraUpdate(CameraUpdateEventArgs &args) {
 
         Vector3 target(forward.x, forward.y, forward.z);
 
-        fn_8000DB50(m_camera.get(), &target);
+        m_camera->SetEnd(target);
         UpdateAimEffect();
     }
 }

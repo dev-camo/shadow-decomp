@@ -49,8 +49,7 @@ void AdjustLinerLocal::UnkSlot2(CameraMode *mode, float) {
     Vector3 direction;
     const Vector3 &modeStart = mode->m_points.m_start;
     const Vector3 &modeEnd = mode->m_points.m_end;
-    float value =
-        field_0x30.field_0x18 + (mode->m_points.field_0x18 - field_0x30.field_0x18) * field_0x9C;
+    float value = field_0x30.m_roll + (mode->m_points.m_roll - field_0x30.m_roll) * field_0x9C;
     boost::shared_ptr<CharInfo> character =
         fn_800A8C54(UnkManager_80074194::Instance(), mode->field_0xA0).lock();
 
@@ -67,10 +66,10 @@ void AdjustLinerLocal::UnkSlot2(CameraMode *mode, float) {
         direction = field_0xBC * (1.0f - field_0x9C) + span * field_0x9C;
         direction.Normalize();
         direction *= length;
-        fn_8000A588(&field_0x64, start, start + direction, value);
+        field_0x64.SetPoints(start, start + direction, value);
         return;
     }
-    fn_8000A588(&field_0x64, modeStart, modeEnd, value);
+    field_0x64.SetPoints(modeStart, modeEnd, value);
 }
 
 CameraAdjust *AdjustLinerLocal::Create(const UnkCameraParams_8000B31C &params) {

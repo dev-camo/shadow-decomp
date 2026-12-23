@@ -122,7 +122,7 @@ void fn_80271BA8(UnkSingleton_8000DCC0 *singleton, s32 mode) {
     UnkCameraModePoints_8000AA70 *points = fn_80009370(manager, mode);
     Vector2 scale;
     fn_80272DB0(&scale, fn_80272EC0(singleton->field_0x20, mode));
-    Vector2 angles = points->fn_801C2508();
+    Vector2 angles = points->GetViewAngles();
     angles.x = angles.x * scale.x;
     angles.y = angles.y * scale.y;
     if (!fn_801C455C(singleton->field_0x24.x, angles.x) ||

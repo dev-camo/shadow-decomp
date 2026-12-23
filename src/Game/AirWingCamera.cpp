@@ -17,21 +17,6 @@
 #include "boost/weak_ptr.hpp"
 #include "layout_check.h"
 
-namespace {
-
-/* Matching workaround: calling fn_8000A304 through a file-local inline helper leaves
- * boost::shared_ptr<CameraModeUser>::operator->() out of line under -inline level=1 (matching
- * USA (GUPE8P) 0x801B3300 and 0x801B347C; calling fn_8000A304(m_camera.operator->(), &camRot)
- * directly inlines operator->() at both sites and shrinks UpdateCamera from 0x2C8 to 0x2C0 bytes),
- * without adding an inline member to CameraModeUser.h that could shift anonymous symbol numbering
- * in other Matching consumers. Revisit when the original helper on CameraMode is identified. */
-inline void SetCameraAngles(SonicteamUSA::System::Camera::CameraMode *mode,
-                            const UnkRotation3 &angles) {
-    fn_8000A304(mode, &angles);
-}
-
-} // namespace
-
 namespace Vehicle {
 
 /* Vehicle::AirWingCameraImpl (class name from RTTI): 0x18-byte implementation owned by
@@ -95,8 +80,8 @@ void AirWingCameraImpl::UpdateCamera() {
     offset = RotateY(offset, camRot.y);
 
     Vector3 camPos = pathPos + offset;
-    fn_8000DB78(m_camera.get(), &camPos);
-    SetCameraAngles(m_camera.operator->(), camRot);
+    m_camera->SetStart(camPos);
+    m_camera->SetAngles(camRot);
 
     Vector3 screenPos = fn_8000F57C(&m_camera.get()->m_points, m_targetPosition, 0);
 
@@ -130,8 +115,8 @@ void AirWingCameraImpl::UpdateCamera() {
     }
 
     camPos += perpendicular + parallel;
-    fn_8000DB78(m_camera.get(), &camPos);
-    SetCameraAngles(m_camera.operator->(), camRot);
+    m_camera->SetStart(camPos);
+    m_camera->SetAngles(camRot);
 }
 
 void AirWingCameraImpl::OnEnter(
