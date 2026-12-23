@@ -136,7 +136,7 @@ bool RangeBox::fn_8002CFAC(const Line *segment, UnkProbeHitPart_8001E9E8 *info) 
             info->m_distance = 0.0f;
             info->SetSeparation(info->GetDistance());
             info->SetNormal(-direction.Normalized());
-            info->m_kind = 3;
+            info->m_kind = PROBE_HIT_INSIDE;
         }
         return true;
     }
@@ -176,7 +176,7 @@ bool RangeBox::fn_8002CFAC(const Line *segment, UnkProbeHitPart_8001E9E8 *info) 
             info->SetPoint(segment->start + direction * t);
             info->m_distance = t * direction.Length();
             info->SetSeparation(info->GetDistance());
-            info->m_kind = 0;
+            info->m_kind = PROBE_HIT_FACE;
         }
         return true;
     }
@@ -190,7 +190,7 @@ bool RangeBox::fn_8002CFAC(const Line *segment, UnkProbeHitPart_8001E9E8 *info) 
             info->SetPoint(hit);
             info->m_distance = t * direction.Length();
             info->SetSeparation(info->GetDistance());
-            info->m_kind = 0;
+            info->m_kind = PROBE_HIT_FACE;
             if (startX == 0) {
                 info->SetNormal(Vector3(-1.0f, 0.0f, 0.0f));
             }
@@ -207,7 +207,7 @@ bool RangeBox::fn_8002CFAC(const Line *segment, UnkProbeHitPart_8001E9E8 *info) 
             info->SetPoint(hit);
             info->m_distance = t * direction.Length();
             info->SetSeparation(info->GetDistance());
-            info->m_kind = 0;
+            info->m_kind = PROBE_HIT_FACE;
             if (startY == 0) {
                 info->SetNormal(Vector3(0.0f, -1.0f, 0.0f));
             }
@@ -224,7 +224,7 @@ bool RangeBox::fn_8002CFAC(const Line *segment, UnkProbeHitPart_8001E9E8 *info) 
             info->SetPoint(hit);
             info->m_distance = t * direction.Length();
             info->SetSeparation(info->GetDistance());
-            info->m_kind = 0;
+            info->m_kind = PROBE_HIT_FACE;
             if (startZ == 0) {
                 info->SetNormal(Vector3(0.0f, 0.0f, -1.0f));
             }
@@ -308,7 +308,7 @@ bool RangeBox::UnkSlot13(const UnkSphere_80021C04 *sphere, Vector3 *motion,
             Vector3 point = UnkSlot23(featureIndex);
             if (fn_80034C1C(point, sphere, motion, info, 0.0f)) {
                 if (info != NULL) {
-                    info->m_kind = 2;
+                    info->m_kind = PROBE_HIT_CORNER;
                     info->m_index = featureIndex;
                 }
                 return true;
@@ -329,7 +329,7 @@ bool RangeBox::UnkSlot13(const UnkSphere_80021C04 *sphere, Vector3 *motion,
         Line edge = UnkSlot22(featureIndex);
         if (fn_8002DFB4(&edge, sphere, motion, info, 0.0f, length)) {
             if (info != NULL) {
-                info->m_kind = 1;
+                info->m_kind = PROBE_HIT_EDGE;
                 info->m_index = featureIndex;
                 info->SetFaceNormal(m_world.TransformDirection(fn_8002CD30(&center, &halfSize)));
             }
@@ -366,7 +366,7 @@ bool RangeBox::UnkSlot13(const UnkSphere_80021C04 *sphere, Vector3 *motion,
                     }
                     info->m_distance = sphere->m_radius;
                     info->SetSeparation(0.0f);
-                    info->m_kind = 0;
+                    info->m_kind = PROBE_HIT_FACE;
                     info->m_index = (x == 0) ? 0 : 1;
                     info->field_0x34 = 0;
                 }
@@ -379,7 +379,7 @@ bool RangeBox::UnkSlot13(const UnkSphere_80021C04 *sphere, Vector3 *motion,
                 edge = UnkSlot22(index);
                 if (fn_8002DFB4(&edge, sphere, motion, info, 0.0f, halfSize.z)) {
                     if (info != NULL) {
-                        info->m_kind = 1;
+                        info->m_kind = PROBE_HIT_EDGE;
                         info->m_index = index;
                         info->SetFaceNormal(
                             m_world.TransformDirection(fn_8002CD30(&center, &halfSize)));
@@ -394,7 +394,7 @@ bool RangeBox::UnkSlot13(const UnkSphere_80021C04 *sphere, Vector3 *motion,
                 edge = UnkSlot22(index);
                 if (fn_8002DFB4(&edge, sphere, motion, info, 0.0f, halfSize.y)) {
                     if (info != NULL) {
-                        info->m_kind = 1;
+                        info->m_kind = PROBE_HIT_EDGE;
                         info->m_index = index;
                         info->SetFaceNormal(
                             m_world.TransformDirection(fn_8002CD30(&center, &halfSize)));
@@ -411,7 +411,7 @@ bool RangeBox::UnkSlot13(const UnkSphere_80021C04 *sphere, Vector3 *motion,
                 Vector3 point = UnkSlot23(corner);
                 if (fn_80034C1C(point, sphere, motion, info, 0.0f)) {
                     if (info != NULL) {
-                        info->m_kind = 2;
+                        info->m_kind = PROBE_HIT_CORNER;
                         info->m_index = corner;
                     }
                     return true;
@@ -446,7 +446,7 @@ bool RangeBox::UnkSlot13(const UnkSphere_80021C04 *sphere, Vector3 *motion,
                     }
                     info->m_distance = sphere->m_radius;
                     info->SetSeparation(0.0f);
-                    info->m_kind = 0;
+                    info->m_kind = PROBE_HIT_FACE;
                     int face = 3;
                     if (y == 0) {
                         face = 2;
@@ -463,7 +463,7 @@ bool RangeBox::UnkSlot13(const UnkSphere_80021C04 *sphere, Vector3 *motion,
                 edge = UnkSlot22(index);
                 if (fn_8002DFB4(&edge, sphere, motion, info, 0.0f, halfSize.z)) {
                     if (info != NULL) {
-                        info->m_kind = 1;
+                        info->m_kind = PROBE_HIT_EDGE;
                         info->m_index = index;
                         info->SetFaceNormal(
                             m_world.TransformDirection(fn_8002CD30(&center, &halfSize)));
@@ -478,7 +478,7 @@ bool RangeBox::UnkSlot13(const UnkSphere_80021C04 *sphere, Vector3 *motion,
                 edge = UnkSlot22(index);
                 if (fn_8002DFB4(&edge, sphere, motion, info, 0.0f, halfSize.x)) {
                     if (info != NULL) {
-                        info->m_kind = 1;
+                        info->m_kind = PROBE_HIT_EDGE;
                         info->m_index = index;
                         info->SetFaceNormal(
                             m_world.TransformDirection(fn_8002CD30(&center, &halfSize)));
@@ -495,7 +495,7 @@ bool RangeBox::UnkSlot13(const UnkSphere_80021C04 *sphere, Vector3 *motion,
                 Vector3 point = UnkSlot23(corner);
                 if (fn_80034C1C(point, sphere, motion, info, 0.0f)) {
                     if (info != NULL) {
-                        info->m_kind = 2;
+                        info->m_kind = PROBE_HIT_CORNER;
                         info->m_index = corner;
                     }
                     return true;
@@ -530,7 +530,7 @@ bool RangeBox::UnkSlot13(const UnkSphere_80021C04 *sphere, Vector3 *motion,
                     }
                     info->m_distance = sphere->m_radius;
                     info->SetSeparation(0.0f);
-                    info->m_kind = 0;
+                    info->m_kind = PROBE_HIT_FACE;
                     int face = 5;
                     if (z == 0) {
                         face = 4;
@@ -547,7 +547,7 @@ bool RangeBox::UnkSlot13(const UnkSphere_80021C04 *sphere, Vector3 *motion,
                 edge = UnkSlot22(index);
                 if (fn_8002DFB4(&edge, sphere, motion, info, 0.0f, halfSize.y)) {
                     if (info != NULL) {
-                        info->m_kind = 1;
+                        info->m_kind = PROBE_HIT_EDGE;
                         info->m_index = index;
                         info->SetFaceNormal(
                             m_world.TransformDirection(fn_8002CD30(&center, &halfSize)));
@@ -562,7 +562,7 @@ bool RangeBox::UnkSlot13(const UnkSphere_80021C04 *sphere, Vector3 *motion,
                 edge = UnkSlot22(index);
                 if (fn_8002DFB4(&edge, sphere, motion, info, 0.0f, halfSize.x)) {
                     if (info != NULL) {
-                        info->m_kind = 1;
+                        info->m_kind = PROBE_HIT_EDGE;
                         info->m_index = index;
                         info->SetFaceNormal(
                             m_world.TransformDirection(fn_8002CD30(&center, &halfSize)));
@@ -579,7 +579,7 @@ bool RangeBox::UnkSlot13(const UnkSphere_80021C04 *sphere, Vector3 *motion,
                 Vector3 point = UnkSlot23(corner);
                 if (fn_80034C1C(point, sphere, motion, info, 0.0f)) {
                     if (info != NULL) {
-                        info->m_kind = 2;
+                        info->m_kind = PROBE_HIT_CORNER;
                         info->m_index = corner;
                     }
                     return true;
@@ -672,7 +672,7 @@ bool RangeBox::fn_8002A704(const Vector3 *center, UnkProbeHitPart_8001E9E8 *info
             info->SetPoint(*center);
             info->m_distance = 0.0f;
             if (field_0x4 == *center) {
-                info->m_kind = 4;
+                info->m_kind = PROBE_HIT_COINCIDENT;
                 switch (SmallestAxis(halfSize.x, halfSize.y, halfSize.z)) {
                 case 0:
                     info->SetNormal(Vector3(1.0f, 0.0f, 0.0f));
@@ -688,7 +688,7 @@ bool RangeBox::fn_8002A704(const Vector3 *center, UnkProbeHitPart_8001E9E8 *info
                     break;
                 }
             } else {
-                info->m_kind = 3;
+                info->m_kind = PROBE_HIT_INSIDE;
                 float dx = halfSize.x - fn_8000A980(center->x);
                 float dy = halfSize.y - fn_8000A980(center->y);
                 float dz = halfSize.z - fn_8000A980(center->z);
@@ -717,7 +717,7 @@ bool RangeBox::fn_8002A704(const Vector3 *center, UnkProbeHitPart_8001E9E8 *info
                 info->SetPoint(*center - offset);
                 info->m_distance = fn_8000A980(distance);
                 info->SetSeparation(info->GetDistance() - radius);
-                info->m_kind = 0;
+                info->m_kind = PROBE_HIT_FACE;
                 info->SetNormal(Vector3(0.0f, 0.0f, distance < 0.0f ? -1.0f : 1.0f));
             }
             return true;
@@ -731,7 +731,7 @@ bool RangeBox::fn_8002A704(const Vector3 *center, UnkProbeHitPart_8001E9E8 *info
                 info->SetPoint(*center - offset);
                 info->m_distance = fn_8000A980(distance);
                 info->SetSeparation(info->GetDistance() - radius);
-                info->m_kind = 0;
+                info->m_kind = PROBE_HIT_FACE;
                 info->SetNormal(Vector3(0.0f, distance < 0.0f ? -1.0f : 1.0f, 0.0f));
             }
             return true;
@@ -745,7 +745,7 @@ bool RangeBox::fn_8002A704(const Vector3 *center, UnkProbeHitPart_8001E9E8 *info
                 info->SetPoint(*center - offset);
                 info->m_distance = fn_8000A980(distance);
                 info->SetSeparation(info->GetDistance() - radius);
-                info->m_kind = 0;
+                info->m_kind = PROBE_HIT_FACE;
                 info->SetNormal(Vector3(distance < 0.0f ? -1.0f : 1.0f, 0.0f, 0.0f));
             }
             return true;
@@ -766,7 +766,7 @@ bool RangeBox::fn_8002A704(const Vector3 *center, UnkProbeHitPart_8001E9E8 *info
                 info->SetPoint(corner);
                 info->m_distance = std::sqrt(distanceSq);
                 info->SetSeparation(info->GetDistance() - radius);
-                info->m_kind = 2;
+                info->m_kind = PROBE_HIT_CORNER;
                 info->SetNormal((*center - corner).Normalized());
                 info->SetFaceNormal(fn_8002CD30(center, &halfSize));
             }
@@ -829,7 +829,7 @@ bool RangeBox::fn_8002A704(const Vector3 *center, UnkProbeHitPart_8001E9E8 *info
                 info->SetPoint(nearest);
                 info->m_distance = std::sqrt(distanceSq);
                 info->SetSeparation(info->GetDistance() - radius);
-                info->m_kind = 1;
+                info->m_kind = PROBE_HIT_EDGE;
                 info->SetNormal((*center - nearest).Normalized());
                 float dx = fn_8000A980(center->x) - halfSize.x;
                 float dy = fn_8000A980(center->y) - halfSize.y;

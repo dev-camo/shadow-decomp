@@ -28,7 +28,7 @@ unsigned int fn_801A609C(const Vector3 *position, float *height, Vector3 *normal
     if (hits != 0 && hits->Size() > 0) {
         for (UnkProbeIterator_80027374 it(hits->Begin()); it != hits->End(); ++it) {
             UnkProbeHit_8001E9BC *hit = it.node->GetHit();
-            if (hit != 0 && hit->GetKind() != 3) {
+            if (hit != 0 && hit->GetKind() != PROBE_HIT_INSIDE) {
                 if (height != 0) {
                     *height = hit->GetPoint().y;
                 }

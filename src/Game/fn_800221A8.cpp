@@ -79,11 +79,12 @@ bool fn_800245C8(const RwV3d *offset, RwV3d *motion, float *distance, float radi
  * against the edge from the origin to edge, the sphere counterpart of fn_800245C8 (behaviour from
  * its body). On a hit it returns true, shortens motion to the point of contact (or zeroes it when
  * the sphere already touches the edge) and stores, each when not null, the contact point, the
- * distance from the centre to it, a kind (1 on the edge, 2 at an end, 4 when the centre is on the
- * edge) and the end it touched (1 for the start, 0 for edge; left alone for a contact on the
- * edge). */
+ * distance from the centre to it, a kind (PROBE_HIT_EDGE, PROBE_HIT_CORNER at an end or
+ * PROBE_HIT_COINCIDENT when the centre is on the edge) and the end it touched (1 for the start, 0
+ * for edge; left alone for a contact on the edge). */
 extern "C" bool fn_80023B28(const RwV3d *center, RwV3d *motion, const RwV3d *edge, RwV3d *contact,
-                            float *distance, int *kind, int *end, float radius) {
+                            float *distance, UnkProbeHitKind_8001E9E8 *kind, int *end,
+                            float radius) {
     /* Declared together: the original gives the vectors stack slots in this order.
      *
      * Matching workaround: radiusSq is declared with them and assigned behind the test of the
@@ -109,7 +110,7 @@ extern "C" bool fn_80023B28(const RwV3d *center, RwV3d *motion, const RwV3d *edg
                 contact->x = contact->y = contact->z = 0.0f;
             }
             if (kind != 0) {
-                *kind = 2;
+                *kind = PROBE_HIT_CORNER;
             }
             if (end != 0) {
                 *end = 1;
@@ -149,7 +150,7 @@ extern "C" bool fn_80023B28(const RwV3d *center, RwV3d *motion, const RwV3d *edg
                     *distance = 0.0f;
                 }
                 if (kind != 0) {
-                    *kind = 4;
+                    *kind = PROBE_HIT_COINCIDENT;
                 }
                 if (end != 0) {
                     *end = 1;
@@ -162,7 +163,7 @@ extern "C" bool fn_80023B28(const RwV3d *center, RwV3d *motion, const RwV3d *edg
                     *distance = RwV3dLength(&offset);
                 }
                 if (kind != 0) {
-                    *kind = 1;
+                    *kind = PROBE_HIT_EDGE;
                 }
             }
             return true;
@@ -172,9 +173,9 @@ extern "C" bool fn_80023B28(const RwV3d *center, RwV3d *motion, const RwV3d *edg
             if (fn_800245C8(center, motion, &hitDistance, radius)) {
                 if (kind != 0) {
                     if (hitDistance < 0.001f) {
-                        *kind = 4;
+                        *kind = PROBE_HIT_COINCIDENT;
                     } else {
-                        *kind = 2;
+                        *kind = PROBE_HIT_CORNER;
                     }
                 }
                 if (distance != 0) {
@@ -195,9 +196,9 @@ extern "C" bool fn_80023B28(const RwV3d *center, RwV3d *motion, const RwV3d *edg
             if (fn_800245C8(&fromEnd, motion, &hitDistance, radius)) {
                 if (kind != 0) {
                     if (hitDistance < 0.001f) {
-                        *kind = 4;
+                        *kind = PROBE_HIT_COINCIDENT;
                     } else {
-                        *kind = 2;
+                        *kind = PROBE_HIT_CORNER;
                     }
                 }
                 if (distance != 0) {
@@ -233,7 +234,7 @@ extern "C" bool fn_80023B28(const RwV3d *center, RwV3d *motion, const RwV3d *edg
                 *distance = fn_80024570(center, &hit);
             }
             if (kind != 0) {
-                *kind = 1;
+                *kind = PROBE_HIT_EDGE;
             }
             return true;
         }
@@ -258,9 +259,9 @@ extern "C" bool fn_80023B28(const RwV3d *center, RwV3d *motion, const RwV3d *edg
             }
             if (kind != 0) {
                 if (startDistance < 0.001f) {
-                    *kind = 4;
+                    *kind = PROBE_HIT_COINCIDENT;
                 } else {
-                    *kind = 2;
+                    *kind = PROBE_HIT_CORNER;
                 }
             }
             if (end != 0) {
@@ -285,9 +286,9 @@ extern "C" bool fn_80023B28(const RwV3d *center, RwV3d *motion, const RwV3d *edg
             }
             if (kind != 0) {
                 if (endDistance < 0.001f) {
-                    *kind = 4;
+                    *kind = PROBE_HIT_COINCIDENT;
                 } else {
-                    *kind = 2;
+                    *kind = PROBE_HIT_CORNER;
                 }
             }
             if (end != 0) {
@@ -310,9 +311,9 @@ extern "C" bool fn_80023B28(const RwV3d *center, RwV3d *motion, const RwV3d *edg
             }
             if (kind != 0) {
                 if (edgeDistance < 0.001f) {
-                    *kind = 4;
+                    *kind = PROBE_HIT_COINCIDENT;
                 } else {
-                    *kind = 1;
+                    *kind = PROBE_HIT_EDGE;
                 }
             }
             motion->x = motion->y = motion->z = 0.0f;
@@ -340,7 +341,7 @@ extern "C" bool fn_80023B28(const RwV3d *center, RwV3d *motion, const RwV3d *edg
             *distance = fn_80024570(&moved, &hit);
         }
         if (kind != 0) {
-            *kind = 1;
+            *kind = PROBE_HIT_EDGE;
         }
         return true;
     }
@@ -372,7 +373,7 @@ extern "C" bool fn_80023B28(const RwV3d *center, RwV3d *motion, const RwV3d *edg
             *distance = startDistance;
         }
         if (kind != 0) {
-            *kind = 2;
+            *kind = PROBE_HIT_CORNER;
         }
         if (end != 0) {
             *end = 1;
@@ -388,7 +389,7 @@ extern "C" bool fn_80023B28(const RwV3d *center, RwV3d *motion, const RwV3d *edg
             *distance = endDistance;
         }
         if (kind != 0) {
-            *kind = 2;
+            *kind = PROBE_HIT_CORNER;
         }
         if (end != 0) {
             *end = 0;
@@ -402,11 +403,12 @@ extern "C" bool fn_80023B28(const RwV3d *center, RwV3d *motion, const RwV3d *edg
  * its body; see the declaration). It returns false early when the triangle lies outside the box
  * the moving sphere sweeps, behind a plane of list (or, without a list, a hit of previous; one
  * whose range has another word than -1 at 0x14 only with arg10), or when motion does not point
- * towards its front. A sphere that meets the face stops there
- * (kind 0); otherwise the edges and corners nearest the point where it meets the plane are swept
- * with fn_80023B28, and the hit with the shorter remaining motion is kept. */
+ * towards its front. A sphere that meets the face stops there (PROBE_HIT_FACE); otherwise the edges
+ * and corners nearest the point where it meets the plane are swept with fn_80023B28, and the hit
+ * with the shorter remaining motion is kept. */
 bool fn_800221A8(const RwSphere *sphere, RwV3d *motion, RwV3d **corners, RwV3d *contact,
-                 float *distance, int *kind, int *index, UnkProbeList_80023AF0 *list, float radius,
+                 float *distance, UnkProbeHitKind_8001E9E8 *kind, int *index,
+                 UnkProbeList_80023AF0 *list, float radius,
                  SonicteamUSA::System::Collision::CollisionResultList *previous, bool arg10) {
     RwV3d rel;
     RwV3d edge1;
@@ -615,7 +617,7 @@ checked:
                 *distance = RwV3dLength(&toPlane);
             }
             if (kind != 0) {
-                *kind = 0;
+                *kind = PROBE_HIT_FACE;
             }
             if (index != 0) {
                 *index = 0;
@@ -654,7 +656,7 @@ checked:
                 *motion = moved;
             }
             if (kind != 0) {
-                *kind = 0;
+                *kind = PROBE_HIT_FACE;
             }
             if (index != 0) {
                 *index = 0;
@@ -671,7 +673,7 @@ checked:
             RwV3d savedContact;
             float firstDistance;
             float secondDistance;
-            int savedKind;
+            UnkProbeHitKind_8001E9E8 savedKind;
             bool hitFirst =
                 fn_80023B28(&rel, &savedMotion, &edge1, contact, &firstDistance, kind, 0, radius);
             if (hitFirst == true) {
@@ -751,7 +753,7 @@ checked:
             RwV3d savedContact;
             float firstDistance;
             float secondDistance;
-            int savedKind;
+            UnkProbeHitKind_8001E9E8 savedKind;
             RwV3dSub(&edge1, &edge1, &edge2);
             RwV3dSub(&rel, &rel, &edge2);
             bool hitFirst =
@@ -836,7 +838,7 @@ checked:
                     RwV3dAdd(contact, contact, corners[0]);
                 }
                 if (kind != 0 && index != 0) {
-                    if (*kind == 2) {
+                    if (*kind == PROBE_HIT_CORNER) {
                         *index = end != 0 ? 0 : 2;
                     } else {
                         *index = 1;
@@ -853,7 +855,7 @@ checked:
             RwV3d savedContact;
             float firstDistance;
             float secondDistance;
-            int savedKind;
+            UnkProbeHitKind_8001E9E8 savedKind;
             RwV3dSub(&edge2, &edge2, &edge1);
             RwV3dSub(&rel, &rel, &edge1);
             bool hitFirst =
@@ -938,7 +940,7 @@ checked:
                     RwV3dAdd(contact, contact, corners[0]);
                 }
                 if (kind != 0 && index != 0) {
-                    if (*kind == 2) {
+                    if (*kind == PROBE_HIT_CORNER) {
                         *index = end != 0 ? 0 : 1;
                     } else {
                         *index = 0;
@@ -958,7 +960,7 @@ checked:
                 RwV3dAdd(contact, contact, corners[1]);
             }
             if (kind != 0 && index != 0) {
-                if (*kind == 2) {
+                if (*kind == PROBE_HIT_CORNER) {
                     *index = end != 0 ? 1 : 2;
                 } else {
                     *index = 2;
