@@ -1169,8 +1169,7 @@ config.libs = [
             Object(Matching, "Game/PlayerBehaviorPickupWeapon.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerBehaviorSliding.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerBehaviorSomethingHang.cpp", cflags=cflags_game_cpp),
-            # Only Jump::fn_802EB4B8 still differs.
-            Object(NonMatching, "Game/PlayerBehaviorJump.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/PlayerBehaviorJump.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerBehaviorJumpDash.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerBehaviorLanding.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerBehaviorLaunch.cpp", cflags=cflags_game_cpp),
