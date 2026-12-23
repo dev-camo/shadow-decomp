@@ -52,9 +52,9 @@ class SetDataControl {
      * kind, or -1. Unchecked: m_types must be set (the North American Xbox release has a check
      * here). */
     void SetUpSetAdapter();
-    /* For each type up to the null entry that has bit 0 of field_0x1B set, call its hookB
-     * (fn_800CA338) or hookA (fn_800CA398) when set; fn_800CA398 also stores the number of types in
-     * m_typeCount. */
+    /* For each type up to the null entry that has bit 0 of field_0x1B set, call its finalize
+     * (fn_800CA338) or initialize (fn_800CA398) when set; fn_800CA398 also stores the number of
+     * types in m_typeCount. */
     void fn_800CA338(GadgetTypeInfo **types);
     void fn_800CA398(GadgetTypeInfo **types);
     /* Returns false when setid.bin is not loaded. Otherwise clears bit 0 of field_0x1B of every

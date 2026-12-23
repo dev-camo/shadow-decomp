@@ -13,10 +13,11 @@ class UnkGravityState_805F0340;
 
 extern "C" {
 extern UnkGravityState_805F0340 *lbl_UnkGravityState_805F0340;
-/* Creates the state object with index 0 unless it exists (the gravity gadgets' hookA calls it:
+/* Creates the state object with index 0 unless it exists (the gravity gadgets' initialize hook
+ * calls it:
  * GravityChangeCollision, GravitySignBoard). */
 void fn_80293B1C(void);
-/* Deletes the state object (called from the same gadgets' hookB). */
+/* Deletes the state object (called from the same gadgets' finalize hook). */
 void fn_80293AE4(void);
 /* The current index, or 0 when the state object does not exist. */
 int fn_80293AC8(void);

@@ -31,11 +31,14 @@ extern "C" const char *fn_800CBC20(UnkParamCursor_800CBC20 *cursor);
 
 /* Per-gadget-type descriptor (name inferred). Each gadget unit defines one, and a central table
  * lists them all. The layout comes from the descriptors in the data; field meanings beyond the
- * name and the factory are unknown, as are the two hooks' parameters. */
+ * name, the two hooks and the factory are unknown, as are the hooks' parameters. */
 struct GadgetTypeInfo {
     /* 0x00 */ const char *name; /* registered type name, e.g. "ELEC_EXIT" */
-    /* 0x04 */ void (*hookA)(void);
-    /* 0x08 */ void (*hookB)(void);
+    /* The two hooks: the first loads what the gadgets of the type need, the second frees it. The
+     * hooks that print their own name, those of the weapons and vehicles, print "%s::Initialize"
+     * and "%s::Finalize" (names inferred from them). */
+    /* 0x04 */ void (*initialize)(void);
+    /* 0x08 */ void (*finalize)(void);
     /* 0x0C */ void (*create)(SetAdapter *owner);
     /* Null, or an empty function in the descriptors of the BLACK_BULL, HEAVY_DOG, BLACK_DOOM,
      * EGG_MECA and DEVIL_DOOM bosses. The signature is inferred: the targets are empty and no

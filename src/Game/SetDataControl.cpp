@@ -400,8 +400,8 @@ bool SetDataControl::fn_800CA408(GadgetTypeInfo **types, int stage) {
 void SetDataControl::fn_800CA398(GadgetTypeInfo **types) {
     int count = 0;
     for (; types[count] != 0; count++) {
-        if ((types[count]->field_0x1B & 1) && types[count]->hookA != 0) {
-            types[count]->hookA();
+        if ((types[count]->field_0x1B & 1) && types[count]->initialize != 0) {
+            types[count]->initialize();
         }
     }
     m_typeCount = count;
@@ -409,8 +409,8 @@ void SetDataControl::fn_800CA398(GadgetTypeInfo **types) {
 
 void SetDataControl::fn_800CA338(GadgetTypeInfo **types) {
     for (int i = 0; types[i] != 0; i++) {
-        if ((types[i]->field_0x1B & 1) && types[i]->hookB != 0) {
-            types[i]->hookB();
+        if ((types[i]->field_0x1B & 1) && types[i]->finalize != 0) {
+            types[i]->finalize();
         }
     }
 }

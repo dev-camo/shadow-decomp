@@ -107,6 +107,8 @@ class Coaster : public Gadget {
     /* The first hook of the set-object type. The North American Xbox release names it in its check
      * (0x1E78D0). */
     static void Initialize();
+    /* The second hook: clears the pointer to the row (name inferred from Initialize). */
+    static void Finalize();
     /* Creates the gadget under task root 11 (name inferred). */
     static void Create(SetAdapter *owner);
 
@@ -235,7 +237,7 @@ void Coaster::Initialize() {
     }
 }
 
-extern "C" void fn_80132BBC(void) {
+void Coaster::Finalize() {
     s_stage = 0;
 }
 
@@ -743,6 +745,6 @@ static GadgetParamInfo s_paramInfo[] = {
 };
 
 GadgetTypeInfo lbl_805289AC = {
-    "Coaster", Coaster::Initialize, fn_80132BBC, Coaster::Create, 0, 0, 0xC88, 1, 0,
+    "Coaster", Coaster::Initialize, Coaster::Finalize, Coaster::Create, 0, 0, 0xC88, 1, 0,
     10,        s_paramInfo,
 };

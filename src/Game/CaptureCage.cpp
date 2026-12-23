@@ -254,12 +254,12 @@ void CaptureCage::OnCollision(ColliDetectArgs &args) {
 
 } // namespace CaptureCage
 
-/* The descriptor's hookA: lists the model file that the constructor loads. */
+/* The descriptor's initialize hook: lists the model file that the constructor loads. */
 extern "C" void fn_800F34E0(void) {
     fn_8006B474(s_modelFile, 1);
 }
 
-/* The descriptor's hookB; empty. */
+/* The descriptor's finalize hook; empty. */
 extern "C" void fn_800F34DC(void) {}
 
 void CaptureCage::CaptureCage::Create(SetAdapter *owner) {

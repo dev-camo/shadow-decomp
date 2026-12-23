@@ -1,6 +1,6 @@
 /* GrindGadget (class name from RTTI): a gadget that shows the GRINDGADGET.BIN model and, from the
- * first update, sets up a PathCtrl for its character info with one of two PTB files that the
- * gadget type's hookA (fn_80228348) selects by the word at 0xAC of lbl_8057D6A0, probably the
+ * first update, sets up a PathCtrl for its character info with one of two PTB files that the gadget
+ * type's initialize hook (fn_80228348) selects by the word at 0xAC of lbl_8057D6A0, probably the
  * stage (behaviour inferred). File name inferred from the class. Method names marked "(name
  * inferred)" are not original. Definitions are in reverse address order (deferred inlining emits
  * functions last-defined first). */
@@ -46,8 +46,8 @@ class GrindGadget : public Gadget {
 };
 CHECK_SIZEOF(GrindGadget, 0xA0);
 
-/* The PTB files that hookA chooses between by the word at 0xAC of lbl_8057D6A0 (names of
- * the pointers inferred). */
+/* The PTB files that the initialize hook chooses between by the word at 0xAC of lbl_8057D6A0 (names
+ * of the pointers inferred). */
 static const char *const s_fileA = "A10000GRINDOBJ_GR.PTB";
 static const char *const s_fileB = "A20401GRINDOBJ_GR.PTB";
 static const char *const *s_file = &s_fileA;
