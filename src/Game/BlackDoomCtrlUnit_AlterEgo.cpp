@@ -27,8 +27,8 @@
 using Effect::System::EffectElement;
 using Effect::System::EffectLaunchInfo;
 
-/* The stage record numbers of the story's six rows of up to five stages, -1 where a row has no
- * stage in that column (layout of the story route; names inferred). */
+/* The stage record numbers of the story's six steps, which are the columns of the select menu, with
+ * up to five stages each; -1 where a column has no stage in that row (names inferred). */
 static const s32 s_routeStages[6][5] = {
     {-1, -1, 0x05, -1, -1},         {-1, 0x06, 0x07, 0x08, -1},     {-1, 0x09, 0x0A, 0x0B, -1},
     {0x0C, 0x0D, 0x0E, 0x0F, 0x10}, {0x11, 0x12, 0x13, 0x14, 0x15}, {0x16, 0x17, 0x18, 0x19, 0x1A},
@@ -488,48 +488,48 @@ void BlackDoomCtrlUnit_AlterEgo::fn_802BF494() {
     }
 }
 
-/* Returns the record number at row and column of s_routeStages, or -1 when either is out of
- * range. With cleared set, it returns -1 unless one of the record's three parts has field_0x0 set
- * (behaviour from its body; name inferred). The value -1 in the table is not checked before
- * indexing the records with it. */
-s32 fn_802BF3C0(s32 row, s32 column, bool cleared) {
-    if (row < 0 || row >= 6) {
+/* Returns the record number at column and row of the select menu's grid (s_routeStages), or -1 when
+ * either is out of range. With cleared set, it returns -1 unless one of the record's three parts
+ * has field_0x0 set (behaviour from its body; name inferred). The value -1 in the table is not
+ * checked before indexing the records with it. */
+int fn_802BF3C0(int column, int row, bool cleared) {
+    if (column < 0 || column >= 6) {
         return -1;
     }
-    if (column < 0 || column >= 5) {
+    if (row < 0 || row >= 5) {
         return -1;
     }
     UnkObject_800BB74C *save = UnkObject_800BB74C::Instance();
     if (!cleared) {
-        return s_routeStages[row][column];
+        return s_routeStages[column][row];
     }
     for (int i = 0; i < 3; i++) {
-        if (save->field_0x0.field_0x30.field_0x78[s_routeStages[row][column]]
+        if (save->field_0x0.field_0x30.field_0x78[s_routeStages[column][row]]
                 .field_0x4[i]
                 .field_0x0 != 0) {
-            return s_routeStages[row][column];
+            return s_routeStages[column][row];
         }
     }
     return -1;
 }
 
 /* Like fn_802BF3C0 for s_routeBosses (behaviour from its body; name inferred). */
-s32 fn_802BF2EC(s32 row, s32 column, bool cleared) {
-    if (row < 0 || row >= 6) {
+int fn_802BF2EC(int column, int row, bool cleared) {
+    if (column < 0 || column >= 6) {
         return -1;
     }
-    if (column < 0 || column >= 5) {
+    if (row < 0 || row >= 5) {
         return -1;
     }
     UnkObject_800BB74C *save = UnkObject_800BB74C::Instance();
     if (!cleared) {
-        return s_routeBosses[row][column];
+        return s_routeBosses[column][row];
     }
     for (int i = 0; i < 3; i++) {
-        if (save->field_0x0.field_0x30.field_0x78[s_routeBosses[row][column]]
+        if (save->field_0x0.field_0x30.field_0x78[s_routeBosses[column][row]]
                 .field_0x4[i]
                 .field_0x0 != 0) {
-            return s_routeBosses[row][column];
+            return s_routeBosses[column][row];
         }
     }
     return -1;
@@ -538,7 +538,7 @@ s32 fn_802BF2EC(s32 row, s32 column, bool cleared) {
 /* Returns the record number of final stage index, or -1 when index is out of range. With cleared
  * set, it returns -1 unless one of the record's three parts has field_0x0 set (behaviour from
  * its body; name inferred). The range check accepts 10, one past the table (original code). */
-s32 fn_802BF244(s32 index, bool cleared) {
+int fn_802BF244(int index, bool cleared) {
     if (index < 0 || index > 10) {
         return -1;
     }

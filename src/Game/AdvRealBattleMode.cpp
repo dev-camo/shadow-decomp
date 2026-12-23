@@ -12,6 +12,7 @@
 #include "Game/UnkCharacterId.h"
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/UnkManager_80044254.h"
+#include "Game/UnkMenuSettings_802B9EBC.h"
 #include "Game/UnkObject_801E59B8.h"
 #include "Game/UnkObject_80051734.h"
 #include "Game/UnkObject_802B585C.h"
@@ -21,7 +22,6 @@
 #include "Game/fn_802062FC.h"
 #include "Game/fn_802B7CC0.h"
 #include "Game/fn_802C8308.h"
-#include <cstring>
 #include <dolphin/types.h>
 #include "layout_check.h"
 
@@ -35,43 +35,16 @@ using Sonicteam::System::Singleton;
 namespace AdvReal {
 namespace BattleMode {
 
-/* The menu selections (placeholder name after its reset at USA (GUPE8P) 0x802C4154; member names
- * inferred): the values being edited and the values last shown. */
-class UnkBattleSettings_802C4154 {
-  public:
-    struct Values {
-        /* The character box (0 to 5, s_boxNames) under each player's cursor (name inferred). */
-        /* 0x0 */ int cursor[2];
-        /* 0 for three matches, 1 to 3 for one match on that stage (meaning inferred). */
-        /* 0x8 */ int field_0x8;
-    };
-
-    UnkBattleSettings_802C4154() {
-        fn_802C4154();
-    }
-
-    /* Clears the values, commits them and sets field_0x1C to -1. */
-    void fn_802C4154() {
-        memset(&m_current, 0, sizeof(m_current));
-        fn_802C4198();
-        field_0x1C = -1;
-    }
-
-    /* Commits the values (behaviour from the body). */
-    void fn_802C4198() {
-        m_committed = m_current;
-        m_redraw = false;
-    }
-
-    Values &fn_802C1024();
-
-    /* 0x00 */ Values m_current;
-    /* 0x0C */ Values m_committed;
-    /* 0x18 */ bool m_redraw; /* set when the phase changes state, cleared on commit */
-    /* 0x1C */ int field_0x1C;
+/* The menu selections (placeholder name after the settings' Reset at USA (GUPE8P) 0x802C4154;
+ * member names inferred). */
+struct UnkBattleValues_802C4154 {
+    /* The character box (0 to 5, s_boxNames) under each player's cursor (name inferred). */
+    /* 0x0 */ int cursor[2];
+    /* 0 for three matches, 1 to 3 for one match on that stage (meaning inferred). */
+    /* 0x8 */ int field_0x8;
 };
-CHECK_SIZEOF(UnkBattleSettings_802C4154::Values, 0xC);
-CHECK_SIZEOF(UnkBattleSettings_802C4154, 0x20);
+CHECK_SIZEOF(UnkBattleValues_802C4154, 0xC);
+CHECK_SIZEOF(UnkMenuSettings_802B9EBC<UnkBattleValues_802C4154>, 0x20);
 
 class Phase::phaseImpl {
   public:
@@ -94,7 +67,7 @@ class Phase::phaseImpl {
     /* 0x00 */ int m_state;
     /* 0x04 */ int field_0x4;
     /* 0x08 */ int m_step;
-    /* 0x0C */ UnkBattleSettings_802C4154 m_settings;
+    /* 0x0C */ UnkMenuSettings_802B9EBC<UnkBattleValues_802C4154> m_settings;
     /* 0x2C */ Chao::CSD::CProject *m_project;
     /* 0x30 */ u8 field_0x30[0x34 - 0x30];
     /* The phase UnkObject_802B7534 switches to when the menu is left (name inferred). */
@@ -179,7 +152,7 @@ void Phase::phaseImpl::fn_802C3F3C(int state, bool restart) {
     } else {
         m_step = 1;
     }
-    m_settings.m_redraw = true;
+    m_settings.RequestRedraw();
 }
 
 /* Loads the project; false when it is not loaded. The scene list it fetches is released unused. */
@@ -200,10 +173,10 @@ bool Phase::phaseImpl::fn_802C3EBC() {
  * succeeds), and both characters are in CHARACTER_SHADOW to CHARACTER_2P_CANNON_GREEN (the 2P stage
  * starters store the first two), so that the cursors index s_boxNames in fn_802C1028. */
 void Phase::phaseImpl::fn_802C3754() {
-    m_settings.field_0x1C = -1;
-    m_settings.m_current.cursor[0] = lbl_8057D6A0.field_0xCC.characters[0] - CHARACTER_SHADOW;
-    m_settings.m_current.cursor[1] = lbl_8057D6A0.field_0xCC.characters[1] - CHARACTER_SHADOW;
-    m_settings.m_current.field_0x8 = 0;
+    m_settings.m_returnState = -1;
+    m_settings.Get().cursor[0] = lbl_8057D6A0.field_0xCC.characters[0] - CHARACTER_SHADOW;
+    m_settings.Get().cursor[1] = lbl_8057D6A0.field_0xCC.characters[1] - CHARACTER_SHADOW;
+    m_settings.Get().field_0x8 = 0;
 
     RCPtr<CScene> scene = m_project->GetScene("Kazari");
     scene.Get()->SetMotion("CharaOpen");
@@ -344,7 +317,7 @@ bool Phase::phaseImpl::fn_802C2238() {
                                   CreateStatic<UnkSoundManager_80053164> >::Instance(),
                         0xE003, 0, NULL);
             lbl_8057D6A0.field_0xCC.characters[0] =
-                static_cast<UnkCharacterId>(m_settings.m_current.cursor[0] + CHARACTER_SHADOW);
+                static_cast<UnkCharacterId>(m_settings.Get().cursor[0] + CHARACTER_SHADOW);
 #if defined(VERSION_GUPE8P)
             Singleton<UnkObject_80051734, CreateStatic<UnkObject_80051734> >::Instance()
                 ->field_0x11C[0] = fn_802B7CE0();
@@ -369,7 +342,7 @@ bool Phase::phaseImpl::fn_802C2238() {
                         0xE004, 0, NULL);
             field_0x34 = 1;
             fn_802C3F3C(3, true);
-        } else if (fn_802C1A14(&m_settings.m_current.cursor[0], 4)) {
+        } else if (fn_802C1A14(&m_settings.Get().cursor[0], 4)) {
             fn_801D560C(Singleton<UnkSoundManager_80053164,
                                   CreateStatic<UnkSoundManager_80053164> >::Instance(),
                         0xE002, 0, NULL);
@@ -416,7 +389,7 @@ bool Phase::phaseImpl::fn_802C2238() {
                                   CreateStatic<UnkSoundManager_80053164> >::Instance(),
                         0xE003, 0, NULL);
             lbl_8057D6A0.field_0xCC.characters[1] =
-                static_cast<UnkCharacterId>(m_settings.m_current.cursor[1] + CHARACTER_SHADOW);
+                static_cast<UnkCharacterId>(m_settings.Get().cursor[1] + CHARACTER_SHADOW);
 #if defined(VERSION_GUPE8P)
             Singleton<UnkObject_80051734, CreateStatic<UnkObject_80051734> >::Instance()
                 ->field_0x11C[1] = fn_802B7CE0();
@@ -458,7 +431,7 @@ bool Phase::phaseImpl::fn_802C2238() {
             node = scene.Get()->fn_803666B4("shadow_2p");
             node.Get()->SetTint(s_p1Shadow2pTint);
             m_step = 1;
-        } else if (fn_802C1A14(&m_settings.m_current.cursor[1], 5)) {
+        } else if (fn_802C1A14(&m_settings.Get().cursor[1], 5)) {
             fn_801D560C(Singleton<UnkSoundManager_80053164,
                                   CreateStatic<UnkSoundManager_80053164> >::Instance(),
                         0xE002, 0, NULL);
@@ -551,7 +524,7 @@ bool Phase::phaseImpl::fn_802C1BA0() {
             m_selectShown = true;
         } else {
             scene = m_project->GetScene("Arena");
-            if (m_settings.m_current.field_0x8 == 0) {
+            if (m_settings.Get().field_0x8 == 0) {
                 scene.Get()->fn_803666B4("tx_3match").Get()->ClearTint();
                 scene.Get()->fn_803666B4("tx_1match").Get()->SetTint(s_oneMatchTint);
             } else {
@@ -563,12 +536,12 @@ bool Phase::phaseImpl::fn_802C1BA0() {
             fn_801D560C(Singleton<UnkSoundManager_80053164,
                                   CreateStatic<UnkSoundManager_80053164> >::Instance(),
                         0xE003, 0, NULL);
-            if (m_settings.m_current.field_0x8 == 0) {
+            if (m_settings.Get().field_0x8 == 0) {
                 fn_802C0F0C();
             } else {
                 fn_802C0F94();
             }
-            m_settings.field_0x1C = m_state;
+            m_settings.m_returnState = m_state;
             field_0x34 = 0;
             fn_802C3F3C(3, true);
         } else if (fn_802B7D5C(2, 4) || fn_802B7D5C(2, 5)) {
@@ -586,15 +559,15 @@ bool Phase::phaseImpl::fn_802C1BA0() {
             scene.Get()->Resume();
             fn_802C3F3C(1, true);
         } else if (fn_802B7D5C(3, 4) || fn_802B7D5C(3, 5)) {
-            if (m_settings.m_current.field_0x8 != 0) {
-                m_settings.m_current.field_0x8--;
+            if (m_settings.Get().field_0x8 != 0) {
+                m_settings.Get().field_0x8--;
                 fn_801D560C(Singleton<UnkSoundManager_80053164,
                                       CreateStatic<UnkSoundManager_80053164> >::Instance(),
                             0xE002, 0, NULL);
             }
         } else if (fn_802B7D5C(4, 4) || fn_802B7D5C(4, 5)) {
-            if (m_settings.m_current.field_0x8 < 3) {
-                m_settings.m_current.field_0x8++;
+            if (m_settings.Get().field_0x8 < 3) {
+                m_settings.Get().field_0x8++;
                 fn_801D560C(Singleton<UnkSoundManager_80053164,
                                       CreateStatic<UnkSoundManager_80053164> >::Instance(),
                             0xE002, 0, NULL);
@@ -630,25 +603,29 @@ bool Phase::phaseImpl::fn_802C1A14(int *cursor, u32 pad) {
     int row = *cursor / 2;
     bool moved = false;
     if (fn_802B7D5C(3, pad)) {
-        if (--row < 0) {
+        row--;
+        if (row < 0) {
             row = 0;
         } else {
             moved = true;
         }
     } else if (fn_802B7D5C(4, pad)) {
-        if (++row > 2) {
+        row++;
+        if (row > 2) {
             row = 2;
         } else {
             moved = true;
         }
     } else if (fn_802B7D5C(5, pad)) {
-        if (--column < 0) {
+        column--;
+        if (column < 0) {
             column = 0;
         } else {
             moved = true;
         }
     } else if (fn_802B7D5C(6, pad)) {
-        if (++column > 1) {
+        column++;
+        if (column > 1) {
             column = 1;
         } else {
             moved = true;
@@ -704,7 +681,7 @@ void Phase::phaseImpl::fn_802C1028() {
             cursorScene = m_project->GetScene("Cursor2P");
             charaScene = m_project->GetScene("2PCharaSelect");
         }
-        box = m_settings.m_current.cursor[player];
+        box = m_settings.Get().cursor[player];
         if (player <= field_0x38) {
             node = kazari.Get()->fn_803666B4(s_boxNames[box]);
             node.Get()->SetHidden(1);
@@ -722,7 +699,7 @@ void Phase::phaseImpl::fn_802C1028() {
     }
 
     RCPtr<CScene> arena = m_project->GetScene("Arena");
-    if (m_settings.m_current.field_0x8 == 0) {
+    if (m_settings.Get().field_0x8 == 0) {
         for (int corner = 0; corner < 4; corner++) {
             arena.Get()->fn_803666B4("tx_3match").Get()->SetColor(corner, s_threeMatchOnColor);
             arena.Get()->fn_803666B4("tx_1match").Get()->SetColor(corner, s_oneMatchOffColor);
@@ -741,22 +718,17 @@ void Phase::phaseImpl::fn_802C1028() {
         arena.Get()->fn_803666B4("pic1").Get()->SetPattern(0);
         arena.Get()->fn_803666B4("pic2").Get()->SetPattern(0);
         arena.Get()->fn_803666B4("pic3").Get()->SetPattern(0);
-        arena.Get()->fn_803666B4("pic1_on").Get()->SetHidden(m_settings.m_current.field_0x8 != 1);
-        arena.Get()->fn_803666B4("pic2_on").Get()->SetHidden(m_settings.m_current.field_0x8 != 2);
-        arena.Get()->fn_803666B4("pic3_on").Get()->SetHidden(m_settings.m_current.field_0x8 != 3);
+        arena.Get()->fn_803666B4("pic1_on").Get()->SetHidden(m_settings.Get().field_0x8 != 1);
+        arena.Get()->fn_803666B4("pic2_on").Get()->SetHidden(m_settings.Get().field_0x8 != 2);
+        arena.Get()->fn_803666B4("pic3_on").Get()->SetHidden(m_settings.Get().field_0x8 != 3);
     }
-}
-
-/* Returns the values being edited (out of line in the original). */
-UnkBattleSettings_802C4154::Values &UnkBattleSettings_802C4154::fn_802C1024() {
-    return m_current;
 }
 
 /* Starts the one-stage battle sequence (mode 3) with the selected value. */
 void Phase::phaseImpl::fn_802C0F94() {
     Singleton<UnkObject_801E59B8, CreateStatic<UnkObject_801E59B8> >::Instance()->fn_801E5858(5);
     StageSequence::Manager::SetNextMode(3);
-    lbl_80584720.field_0x0C = s_values[m_settings.fn_802C1024().field_0x8 - 1];
+    lbl_80584720.SetField0x0C(s_values[m_settings.Get().field_0x8 - 1]);
     fn_802062FC(&lbl_8057D6A0.field_0xCC);
     Fill<u8>(lbl_8057D6A0.field_0x148.field_0x0, 1, 3);
 }

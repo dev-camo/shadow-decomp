@@ -133,6 +133,13 @@ CHECK_SIZEOF(FlashbackQueue, 0x204);
  * StageSequence::PlayHard switches on field_0x20 (0 = new run, 1 = continue), and
  * StageSequence::PlayFlashback uses m_flashbackQueue (0x24) and route index field_0x228. */
 struct UnkGlobal_80584720 {
+    /* Matching workaround: an inferred inline member (name inferred). The battle menu's getter in
+     * the argument stays a call (USA (GUPE8P) 0x802C0FC0), as the compiler leaves it when the whole
+     * statement is one inline call. Revisit when a release with a copy turns up. */
+    void SetField0x0C(s32 value) {
+        field_0x0C = value;
+    }
+
     /* 0x000 */ s32 field_0x00;
     /* Story-mode selection read by StageSequence::PlayStory (0 = new, 1 = continue, 2 = last
      * story; meaning inferred). */
