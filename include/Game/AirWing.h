@@ -37,7 +37,7 @@ class AirWing : public BirdBase {
     /* Delegates to BirdBase::OnCommand. */
     virtual void OnCommand(CharCommand *command);
 
-    /* Replaces m_model with a new AirWingModel, initializes it via m_model->fn_802C9044(0), and
+    /* Replaces m_model with a new AirWingModel, initializes it to STATE_IDLE via fn_802C9044, and
      * passes its index-0 matrix to field_0x74 via fn_8034F250 when field_0x74 is non-null (name
      * inferred). Model allocation and its inner Impl allocation must succeed (fn_802C9044
      * dereferences m_model and m_impl without a null check). When field_0x74 is non-null, it must

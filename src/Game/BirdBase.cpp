@@ -46,7 +46,7 @@ BirdBase::BirdBase(int type, const UnkBirdBaseParams_8053B5E8 *params)
     field_0xD4.Clear();
     field_0x11C = 0.0f;
     field_0x118 = 0.0f;
-    field_0xFC = 0;
+    field_0xFC = STATE_IDLE;
     field_0xF8 = 0;
 }
 
@@ -143,19 +143,19 @@ void BirdBase::Update(float dt) {
     }
 
     switch (field_0xFC) {
-    case 0:
+    case STATE_IDLE:
         field_0x9C.Reset(7);
         break;
-    case 1:
+    case STATE_JOIN_PATH:
         fn_802CB3F4(dt);
         break;
-    case 2:
+    case STATE_FLY:
         fn_802CB210(dt);
         break;
-    case 3:
+    case STATE_STOP:
         fn_802CB190(dt);
         break;
-    case 4:
+    case STATE_DESTROYED:
         switch (field_0xF8) {
         case 0:
             if (field_0x74 != 0) {
@@ -197,7 +197,7 @@ void BirdBase::Update(float dt) {
                 fn_802CA378();
             }
             if (field_0x9C.Test(8)) {
-                field_0xFC = 4;
+                field_0xFC = STATE_DESTROYED;
                 field_0xF8 = 0;
             }
         } else {
@@ -218,7 +218,7 @@ void BirdBase::Update(float dt) {
 
 void BirdBase::fn_801B62C4(const boost::weak_ptr<CharInfo> &character) {
     TVehicleBase::fn_801B62C4(character);
-    field_0xFC = 1;
+    field_0xFC = STATE_JOIN_PATH;
     field_0xF8 = 0;
     field_0x9C.Set(6);
     field_0x9C.Set(0);
@@ -238,8 +238,8 @@ void BirdBase::fn_801B6254() {
     field_0x9C.Reset(3);
     field_0x9C.Reset(4);
     field_0x9C.Reset(6);
-    if (field_0xFC == 1 || field_0xFC == 2) {
-        field_0xFC = 3;
+    if (field_0xFC == STATE_JOIN_PATH || field_0xFC == STATE_FLY) {
+        field_0xFC = STATE_STOP;
         field_0xF8 = 0;
     }
     if (field_0x100 != 0) {
@@ -275,7 +275,7 @@ void BirdBase::fn_802CB3F4(float dt) {
         field_0x9C.Reset(8);
         field_0xF0 = m_params->field_0x0C;
         if (field_0x104.AttachNearest(m_position)) {
-            m_model->fn_802C9044(1);
+            m_model->fn_802C9044(BirdModelBase::STATE_FLY);
             field_0x9C.Set(5);
             NextStep();
         }
@@ -294,7 +294,7 @@ void BirdBase::fn_802CB3F4(float dt) {
         field_0x9C.Set(3);
         field_0x9C.Set(4);
         field_0x9C.Reset(5);
-        field_0xFC = 2;
+        field_0xFC = STATE_FLY;
         field_0xF8 = 0;
         break;
     }
@@ -329,7 +329,7 @@ void BirdBase::fn_802CB210(float dt) {
     if (fn_801B64F8() <= 0.0f) {
         fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x205B, &m_position, 0, 1);
         fn_801B6030(0);
-        field_0xFC = 4;
+        field_0xFC = STATE_DESTROYED;
         field_0xF8 = 0;
     }
 }
@@ -363,7 +363,7 @@ void BirdBase::fn_802CAC14(float damage, const Vector3 *position, const Vector3 
          * reference. */
         fn_801D2AFC(0, *position, direction, 0x17, 0);
         if (field_0x118 <= 0.0f) {
-            m_model->fn_802C9044(3);
+            m_model->fn_802C9044(BirdModelBase::STATE_DAMAGE);
             fn_801B6510(-std::floor(damage));
             field_0x118 = m_params->field_0x54;
             fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x205A, &m_position, 0, 1);

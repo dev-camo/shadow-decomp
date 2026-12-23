@@ -63,6 +63,15 @@ class BirdModelBase {
   public:
     struct Impl;
 
+    /* What the model plays (names inferred). An enum: the state takes four bytes here and one byte
+     * in the PS2 release (SLUS-21261), where fn_802C9500 stores it at 0x5B3740. */
+    enum State {
+        STATE_IDLE = 0,   /* motion 0 */
+        STATE_FLY = 1,    /* motion 1, 2 or 3, by the climb of the owner's velocity */
+        STATE_CLIMB = 2,  /* motion 2, the one for a climb; no caller sets this state */
+        STATE_DAMAGE = 3, /* motion 4, then STATE_FLY */
+    };
+
     /* Allocates the 0x14-byte Impl and stores it in m_impl (null if allocation fails). Impl's
      * constructor allocates a 0x4-byte inner model wrapper (USA 0x8022F058), which separately
      * allocates a 0x6C-byte underlying state object (storing null on allocation failure), using
@@ -98,9 +107,9 @@ class BirdModelBase {
     void fn_802C9000(const Vector3 *position, const UnkRotation3 *rotation);
     /* Sets Impl's state to state and resets its substate to 0 (state-only; requires only m_impl to
      * be non-null). */
-    void fn_802C9044(int state);
+    void fn_802C9044(State state);
     /* Advances Impl's state machine and updates its inner model wrapper by dt (requires m_impl,
-     * the wrapper, and its underlying 0x6C-byte state to be non-null; state 1 also reads
+     * the wrapper, and its underlying 0x6C-byte state to be non-null; STATE_FLY also reads
      * owner->field_0x18). */
     void fn_802C9068(float dt);
 
@@ -113,6 +122,16 @@ CHECK_SIZEOF(Vehicle::BirdBase::BirdModelBase, 0x8);
  * constructor (0x802CC0E8) and AirWing's member accesses. */
 class BirdBase : public TVehicleBase {
   public:
+    /* What the vehicle does (names inferred). An enum, as for the model: the PS2 release
+     * (SLUS-21261) reads one byte in Update (0x5B2878). */
+    enum State {
+        STATE_IDLE = 0,
+        STATE_JOIN_PATH = 1, /* a character has got in: flies to the path */
+        STATE_FLY = 2,       /* flies along the path */
+        STATE_STOP = 3,      /* the character has left */
+        STATE_DESTROYED = 4,
+    };
+
     BirdBase(int type, const UnkBirdBaseParams_8053B5E8 *params);
     virtual ~BirdBase();
     virtual void SetPosition(const Vector3 *position, const UnkRotation3 *rotation);
@@ -164,7 +183,7 @@ class BirdBase : public TVehicleBase {
     void NextStep() {
         field_0xF8++;
     }
-    /* States of field_0xFC (substate field_0xF8): 1 joins the path, 2 flies it, 3 stops. */
+    /* The functions of STATE_STOP, STATE_FLY and STATE_JOIN_PATH. */
     void fn_802CB190(float dt);
     void fn_802CB210(float dt);
     void fn_802CB3F4(float dt);
@@ -181,9 +200,9 @@ class BirdBase : public TVehicleBase {
     /* 0x0EC */ float field_0xEC;   /* forward acceleration */
     /* 0x0F0 */ float field_0xF0;
     /* 0x0F4 */ const UnkBirdBaseParams_8053B5E8 *m_params; /* name inferred */
+    /* The step within the state field_0xFC. */
     /* 0x0F8 */ int field_0xF8;
-    /* State: 0 idle, 1 joining the path, 2 flying, 3 stopped, 4 destroyed. */
-    /* 0x0FC */ int field_0xFC;
+    /* 0x0FC */ State field_0xFC;
     /* 0x100 */ AirWingCamera *field_0x100;
     /* 0x104 */ UnkPathFollower_801B42E0 field_0x104;
     /* 0x108 */ UnkVehicleAttack_801B4EBC field_0x108;
