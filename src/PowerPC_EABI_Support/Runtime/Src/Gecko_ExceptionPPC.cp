@@ -600,6 +600,7 @@ static char *ExPPC_PopStackFrame(ThrowContext *context, ExceptionInfo *info) {
     }
 
     savedGPRs = *info->exception_record >> 11;
+    /* In one expression, the compiler would use other registers. */
     gprArea = (long *)fprArea;
     gprArea -= savedGPRs;
     for (i = 32 - savedGPRs, j = 0; i < 32; i++, j++) {
