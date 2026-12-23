@@ -17,14 +17,15 @@
  * long as the effect is updated (behaviour inferred from the bodies; the GunBattery and BKBattery
  * descriptions call it). */
 extern "C" {
-/* Resource setup/teardown hooks for WeaponDataStart/WeaponDataEnd (USA 0x8005E26C-0x8005E300,
- * 0x8005E524-0x8005E528). */
+/* Resource setup/teardown hooks for WeaponDataStart/WeaponDataEnd (USA 0x8005E26C-0x8005E300). */
 void fn_8005E26C(void);
 void fn_8005E2A0(void);
 void fn_8005E2FC(void);
 void fn_8005E300(void);
-void fn_8005E524(void);
+/* The effect helpers' own setup and teardown, which fn_8005E300 and fn_8005E26C call; both do
+ * nothing (USA 0x8005E528, 0x8005E524). */
 void fn_8005E528(void);
+void fn_8005E524(void);
 /* Creates effect id at position/direction through fn_801D2AFC with arg0 (fn_8005E374) or 0
  * (fn_8005E32C) and fn_8005E4B8(owner) as the time-scale source (USA 0x8005E32C, 0x8005E374).
  * fn_801D2AFC indexes the four-entry s_launchers array directly with arg0 without a range check,
