@@ -1,14 +1,6 @@
 /* Player::Attack and Player::AttackImpl (USA (GUPE8P) 0x800778B8..0x80078B2C). Class names from
  * RTTI (Player::Attack at 0x804AF648; Player::AttackImpl from the bound callback RTTI at
- * 0x804AF57C). Method names and AttackParam / AttackCallbackHolder field names are inferred.
- *
- * NonMatching (all three regions): all 56/56 functions have 100.00% matching instructions across
- * USA (GUPE8P), Japan (GUPJ8P) and PAL (GUPP8P). The sole residual is function order: the 8-byte
- * weak copy of boost::scoped_ptr<Player::AttackImpl>::operator->() (USA 0x80077900) sits between
- * fn_800778DC and fn_80077908 in the original, whereas MWCC emits it after fn_80077974 here (the
- * only surviving function that calls operator->() out of line). An unreferenced, linker-stripped
- * Player::Attack method defined between fn_80077908 and fn_800778DC (such as a setter for the
- * otherwise unwritten m_effect member) likely triggered its earlier emission. */
+ * 0x804AF57C). Method names and AttackParam / AttackCallbackHolder field names are inferred. */
 #include "Game/PlayerAttack.h"
 #include "Game/CharaColliAttack.h"
 #include "Game/MetersToUnits.h"
@@ -314,6 +306,16 @@ void fn_8007792C(Player::Attack *attack) {
 
 void fn_80077908(Player::Attack *attack, float arg0) {
     attack->field_0x28->SetRadius(arg0);
+}
+
+/* Matching workaround: stands in for a function that the linker removed. The copy of
+ * scoped_ptr<AttackImpl>'s operator-> (USA (GUPE8P) 0x80077900) stands behind fn_800778DC, but the
+ * first remaining function that calls it is fn_80077974. The compiler puts such a copy behind the
+ * first function that calls it, so there was one here; what else it did is not known. The PS2
+ * release (SLUS-21261) has the copy at the same place (0x3816C0). Revisit if a build that keeps the
+ * function turns up. */
+void UnkDeadStripped_80077900(Player::Attack *attack, float power) {
+    attack->field_0x28->SetPower(power);
 }
 
 void fn_800778DC(Player::Attack *attack, const AttackCallback &callback) {
