@@ -148,8 +148,7 @@ static inline void MatFXSetupTev(RpGameCubeRenderMesh *renderMesh) {
         GXSetNumTevStages(1);
         if (renderMesh->geometryFlags & (rpGEOMETRYTEXTURED | rpGEOMETRYTEXTURED2)) {
             GXSetNumTexGens(1);
-            GXSetTexCoordGen2(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY, GX_FALSE,
-                              GX_PTIDENTITY);
+            GXSetTexCoordGen(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY);
             GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR0A0);
             GXSetTevOp(GX_TEVSTAGE0, GX_MODULATE);
         } else {
@@ -197,10 +196,10 @@ static inline RwMatrix *MatFXEnvMapMatrix(RwFrame *frame, RwMatrix *ltm, RwMatri
 }
 
 /* Loads a texture matrix that maps normals into an environment map projected from a frame (or the
- * camera) (name inferred). An ordinary static function: both calls are expanded under the unit's
- * inline_max_size(400) setting, and the unused body the compiler still emits comes first in the
- * unit, so its literals come first in .sdata2, as in the original. Declared inline, the body is not
- * emitted and the literal order and four local relocation targets change. */
+ * camera) (name inferred). An ordinary static function: both calls are expanded, and the unused
+ * body the compiler still emits comes first in the unit, so its literals come first in .sdata2, as
+ * in the original. Declared inline, the body is not emitted and the literal order and four local
+ * relocation targets change. */
 static void MatFXLoadEnvMapMatrix(Mtx texMatrix, RwFrame *frame, RwMatrix *ltm, u32 id) {
     RwMatrix objectMatrix;
     RwMatrix frameMatrix;
@@ -267,8 +266,7 @@ void fn_804A2F24(RpMesh *mesh, RpGameCubeDisplayList *displayList,
     RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)dual->srcBlendMode);
     RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)dual->dstBlendMode);
     if (renderMesh->geometryFlags & rpGEOMETRYTEXTURED2) {
-        GXSetTexCoordGen2(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX1, GX_IDENTITY, GX_FALSE,
-                          GX_PTIDENTITY);
+        GXSetTexCoordGen(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX1, GX_IDENTITY);
         lbl_805E32C8.tevSet = FALSE;
     }
     MatFXSetTexture(dual->texture);
@@ -293,8 +291,7 @@ void fn_804A3308(RpMesh *mesh, RpGameCubeDisplayList *displayList,
     MatFXSetupTev(renderMesh);
     if (uvAnim->baseTransform != NULL) {
         MatFXLoadUVTransform(texMatrix, uvAnim->baseTransform);
-        GXSetTexCoordGen2(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_TEXMTX0, GX_FALSE,
-                          GX_PTIDENTITY);
+        GXSetTexCoordGen(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_TEXMTX0);
     }
     MatFXSetTexture(mesh->material->texture);
     GXCallDisplayList(displayList->data, displayList->size);
@@ -303,22 +300,18 @@ void fn_804A3308(RpMesh *mesh, RpGameCubeDisplayList *displayList,
     if (renderMesh->geometryFlags & rpGEOMETRYTEXTURED2) {
         if (uvAnim->dualTransform != NULL) {
             MatFXLoadUVTransform(texMatrix, uvAnim->dualTransform);
-            GXSetTexCoordGen2(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX1, GX_TEXMTX0, GX_FALSE,
-                              GX_PTIDENTITY);
+            GXSetTexCoordGen(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX1, GX_TEXMTX0);
             lbl_805E32C8.tevSet = FALSE;
         } else {
-            GXSetTexCoordGen2(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX1, GX_IDENTITY, GX_FALSE,
-                              GX_PTIDENTITY);
+            GXSetTexCoordGen(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX1, GX_IDENTITY);
             lbl_805E32C8.tevSet = FALSE;
         }
     } else if (uvAnim->dualTransform != NULL) {
         MatFXLoadUVTransform(texMatrix, uvAnim->dualTransform);
-        GXSetTexCoordGen2(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_TEXMTX0, GX_FALSE,
-                          GX_PTIDENTITY);
+        GXSetTexCoordGen(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_TEXMTX0);
         lbl_805E32C8.tevSet = FALSE;
     } else if (uvAnim->baseTransform != NULL) {
-        GXSetTexCoordGen2(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY, GX_FALSE,
-                          GX_PTIDENTITY);
+        GXSetTexCoordGen(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY);
     }
 
     RwRenderStateGet(rwRENDERSTATESRCBLEND, &srcBlend);
@@ -375,7 +368,7 @@ void fn_804A388C(RpMesh *mesh, RpGameCubeDisplayList *displayList, RwMatrix *ltm
     }
     GXSetChanMatColor(GX_COLOR0A0, color);
     GXSetNumTexGens(1);
-    GXSetTexCoordGen2(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_NRM, GX_TEXMTX0, GX_FALSE, GX_PTIDENTITY);
+    GXSetTexCoordGen(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_NRM, GX_TEXMTX0);
     GXSetNumTevStages(1);
     GXSetTevOp(GX_TEVSTAGE0, GX_MODULATE);
     GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR0A0);
@@ -418,18 +411,13 @@ void fn_804A3DB0(RpMesh *mesh, RpGameCubeDisplayList *displayList, RwMatrix *ltm
         fn_80499C38(envMap->texture, 1);
         MatFXLoadEnvMapMatrix(envTexMatrix, envMap->frame, ltm, GX_TEXMTX1);
         GXSetNumTexGens(3);
-        GXSetTexCoordGen2(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY, GX_FALSE,
-                          GX_PTIDENTITY);
-        GXSetTexCoordGen2(GX_TEXCOORD1, GX_TG_MTX2x4, GX_TG_NRM, GX_TEXMTX0, GX_FALSE,
-                          GX_PTIDENTITY);
-        GXSetTexCoordGen2(GX_TEXCOORD2, GX_TG_MTX2x4, GX_TG_NRM, GX_TEXMTX1, GX_FALSE,
-                          GX_PTIDENTITY);
+        GXSetTexCoordGen(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY);
+        GXSetTexCoordGen(GX_TEXCOORD1, GX_TG_MTX2x4, GX_TG_NRM, GX_TEXMTX0);
+        GXSetTexCoordGen(GX_TEXCOORD2, GX_TG_MTX2x4, GX_TG_NRM, GX_TEXMTX1);
     } else {
         GXSetNumTexGens(2);
-        GXSetTexCoordGen2(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY, GX_FALSE,
-                          GX_PTIDENTITY);
-        GXSetTexCoordGen2(GX_TEXCOORD1, GX_TG_MTX2x4, GX_TG_NRM, GX_TEXMTX0, GX_FALSE,
-                          GX_PTIDENTITY);
+        GXSetTexCoordGen(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY);
+        GXSetTexCoordGen(GX_TEXCOORD1, GX_TG_MTX2x4, GX_TG_NRM, GX_TEXMTX0);
     }
 
     /* stage 0: the lit texture into register 0; the alpha is 1 minus the bump alpha */
@@ -541,8 +529,7 @@ void fn_804A457C(RpMesh *mesh, RpGameCubeDisplayList *displayList, RpAtomic *ato
             MatFXSetupTev(renderMesh);
             if (uvAnim->baseTransform != NULL) {
                 MatFXLoadUVTransform(texMatrix, uvAnim->baseTransform);
-                GXSetTexCoordGen2(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_TEXMTX0, GX_FALSE,
-                                  GX_PTIDENTITY);
+                GXSetTexCoordGen(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_TEXMTX0);
                 lbl_805E32C8.tevSet = FALSE;
             }
             MatFXSetTexture(mesh->material->texture);
