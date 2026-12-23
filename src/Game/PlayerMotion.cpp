@@ -10,6 +10,7 @@
 #include "Game/PlayerMotionEventArgs.h"
 #include "Game/PlayerWeaponBase.h"
 #include "Game/SoundBase.h"
+#include "Game/WeaponBase.h"
 #include "Game/fn_8000A950_near_zero.h"
 #include "Game/fn_80411714_resource_groups.h"
 #include "Game/fn_804157E8_motion_control.h"
@@ -295,7 +296,7 @@ void PlayerMotion::fn_800AA0D4() {
             fn_8007792C(m_owner->field_0x234);
         }
     }
-    if (m_owner->field_0xA8.Test(0x1F) && m_owner->field_0x238->UnkSlot6() == 5) {
+    if (m_owner->field_0xA8.Test(0x1F) && m_owner->field_0x238->UnkSlot6() == Weapon::Type::Stick) {
         if (eventD001) {
             m_owner->field_0x238->UnkSlot8();
         } else {

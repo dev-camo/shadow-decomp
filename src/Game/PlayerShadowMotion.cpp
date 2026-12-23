@@ -20,6 +20,7 @@
 #include "Game/SetClumpWorld.h"
 #include "Game/SharedConstants.h"
 #include "Game/UnkResource_80012700.h"
+#include "Game/WeaponBase.h"
 #include "Game/WeaponItem.h"
 #include "Game/fn_80015A7C.h"
 #include "Game/fn_80015B60.h"
@@ -581,7 +582,7 @@ void ShadowMotion::fn_800B3AAC() {
         int motion = 0x67;
         if (m_owner->field_0xA8.Test(0x1F)) {
             switch (m_owner->field_0x238->UnkSlot6()) {
-            case 5:
+            case Weapon::Type::Stick:
                 motion = 0x69;
                 break;
             default:

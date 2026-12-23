@@ -1,4 +1,4 @@
-/* Weapon type table and Weapon::Item / Weapon::WeaponBase factories (USA (GUPE8P)
+/* Weapon table and Weapon::Item / Weapon::WeaponBase factories (USA (GUPE8P)
  * 0x8005B760..0x8005C0CC; original file name unknown). Definitions are in reverse address order
  * for MWCC's -inline deferred emission. */
 
@@ -92,12 +92,12 @@ UnkWeaponTableEntry_8051DF38 lbl_8051DF38[0x48] = {
 
 int lbl_8051E3B8[4] = {0x44, 0x45, 0x46, 0x47};
 
-extern "C" bool fn_8005BF14(int type) {
-    return lbl_8051DF38[type].available;
+extern "C" bool fn_8005BF14(int kind) {
+    return lbl_8051DF38[kind].available;
 }
 
-extern "C" const char *fn_8005BEEC(int type) {
-    const UnkWeaponDescription_8005B9D4 *desc = lbl_8051DF38[type].desc;
+extern "C" const char *fn_8005BEEC(int kind) {
+    const UnkWeaponDescription_8005B9D4 *desc = lbl_8051DF38[kind].desc;
     if (desc != 0) {
         return desc->name;
     }
@@ -105,11 +105,11 @@ extern "C" const char *fn_8005BEEC(int type) {
 }
 
 extern "C" boost::shared_ptr<Weapon::WeaponBase> fn_8005BBF4(const boost::weak_ptr<CharInfo> &owner,
-                                                             int type) {
-    if (!lbl_8051DF38[type].available) {
+                                                             int kind) {
+    if (!lbl_8051DF38[kind].available) {
         return boost::shared_ptr<Weapon::WeaponBase>();
     }
-    const UnkWeaponDescription_8005B9D4 *desc = lbl_8051DF38[type].desc;
+    const UnkWeaponDescription_8005B9D4 *desc = lbl_8051DF38[kind].desc;
     if (desc != 0 && desc->field_0x4 != 0) {
         boost::shared_ptr<Weapon::WeaponBase> weapon(desc->field_0x4(owner));
         weapon->field_0x4 = weapon;
@@ -122,12 +122,12 @@ void Weapon::Item::fn_8005BBEC(int value) {
     field_0xC = value;
 }
 
-extern "C" boost::shared_ptr<Weapon::Item> fn_8005B9D4(int type, int arg1) {
-    if (lbl_8051DF38[type].available) {
-        const UnkWeaponDescription_8005B9D4 *desc = lbl_8051DF38[type].desc;
+extern "C" boost::shared_ptr<Weapon::Item> fn_8005B9D4(int kind, int arg1) {
+    if (lbl_8051DF38[kind].available) {
+        const UnkWeaponDescription_8005B9D4 *desc = lbl_8051DF38[kind].desc;
         if (desc != 0 && desc->createItem != 0) {
             Weapon::Item *item = desc->createItem();
-            item->m_type = type;
+            item->m_kind = kind;
             item->fn_8005BBEC(arg1);
             return boost::shared_ptr<Weapon::Item>(item);
         }
@@ -135,75 +135,75 @@ extern "C" boost::shared_ptr<Weapon::Item> fn_8005B9D4(int type, int arg1) {
     return boost::shared_ptr<Weapon::Item>();
 }
 
-extern "C" int fn_8005B9AC(int type) {
-    const UnkWeaponDescription_8005B9D4 *desc = lbl_8051DF38[type].desc;
+extern "C" int fn_8005B9AC(int kind) {
+    const UnkWeaponDescription_8005B9D4 *desc = lbl_8051DF38[kind].desc;
     if (desc != 0) {
         return desc->field_0x18;
     }
     return 0;
 }
 
-extern "C" int fn_8005B984(int type) {
-    const UnkWeaponDescription_8005B9D4 *desc = lbl_8051DF38[type].desc;
+extern "C" int fn_8005B984(int kind) {
+    const UnkWeaponDescription_8005B9D4 *desc = lbl_8051DF38[kind].desc;
     if (desc != 0) {
         return desc->field_0x1C;
     }
     return 0;
 }
 
-extern "C" unsigned short fn_8005B954(int type) {
-    const UnkWeaponDescription_8005B9D4 *desc = lbl_8051DF38[type].desc;
+extern "C" unsigned short fn_8005B954(int kind) {
+    const UnkWeaponDescription_8005B9D4 *desc = lbl_8051DF38[kind].desc;
     if (desc != 0) {
         return static_cast<unsigned short>(desc->field_0x20);
     }
     return 0xFFFF;
 }
 
-extern "C" float fn_8005B92C(int type) {
-    const UnkWeaponDescription_8005B9D4 *desc = lbl_8051DF38[type].desc;
+extern "C" float fn_8005B92C(int kind) {
+    const UnkWeaponDescription_8005B9D4 *desc = lbl_8051DF38[kind].desc;
     if (desc != 0) {
         return desc->field_0x24;
     }
     return 0.0f;
 }
 
-extern "C" float fn_8005B904(int type) {
-    const UnkWeaponDescription_8005B9D4 *desc = lbl_8051DF38[type].desc;
+extern "C" float fn_8005B904(int kind) {
+    const UnkWeaponDescription_8005B9D4 *desc = lbl_8051DF38[kind].desc;
     if (desc != 0) {
         return desc->shootReaction;
     }
     return 0.0f;
 }
 
-extern "C" float fn_8005B8DC(int type) {
-    const UnkWeaponDescription_8005B9D4 *desc = lbl_8051DF38[type].desc;
+extern "C" float fn_8005B8DC(int kind) {
+    const UnkWeaponDescription_8005B9D4 *desc = lbl_8051DF38[kind].desc;
     if (desc != 0) {
         return desc->field_0x2C;
     }
     return 0.0f;
 }
 
-extern "C" Vector2 fn_8005B898(int type) {
-    const UnkWeaponDescription_8005B9D4 *desc = lbl_8051DF38[type].desc;
+extern "C" Vector2 fn_8005B898(int kind) {
+    const UnkWeaponDescription_8005B9D4 *desc = lbl_8051DF38[kind].desc;
     if (desc != 0) {
         return Vector2(desc->field_0x10, desc->field_0x14);
     }
     return lbl_805F1358;
 }
 
-extern "C" void fn_8005B84C(int type, const Matrix34 &matrix) {
-    const UnkWeaponDescription_8005B9D4 *desc = lbl_8051DF38[type].desc;
+extern "C" void fn_8005B84C(int kind, const Matrix34 &matrix) {
+    const UnkWeaponDescription_8005B9D4 *desc = lbl_8051DF38[kind].desc;
     if (desc != 0 && desc->shootEffect != 0) {
         desc->shootEffect(&matrix);
     }
 }
 
-extern "C" int fn_8005B834(int type) {
-    return lbl_8051DF38[type].field_0x8;
+extern "C" int fn_8005B834(int kind) {
+    return lbl_8051DF38[kind].field_0x8;
 }
 
-extern "C" bool fn_8005B81C(int type) {
-    return lbl_8051DF38[type].field_0xC;
+extern "C" bool fn_8005B81C(int kind) {
+    return lbl_8051DF38[kind].field_0xC;
 }
 
 extern "C" int fn_8005B7FC(void) {
@@ -222,6 +222,6 @@ extern "C" void fn_8005B77C(void) {
     }
 }
 
-extern "C" void fn_8005B760(int type) {
-    lbl_8051DF38[type].available = true;
+extern "C" void fn_8005B760(int kind) {
+    lbl_8051DF38[kind].available = true;
 }

@@ -66,10 +66,10 @@ class UnkEntry_80178B5C {
     /* 0x04 */ s32 m_commandA; /* always 0 */
     /* 0x08 */ s32 m_commandB;
     /* 0x0C */ s32 m_commandY; /* signed because TGiHissatu compares it as a signed word */
-    /* The class kind of the weapon that the player holds (Weapon::WeaponBase::GetField0x18), or 0.
+    /* The type of the weapon that the player holds (Weapon::WeaponBase::GetType), or 0.
      * TGiCommandWindowImpl picks the weapon icon from it while X uses the weapon. */
     /* 0x10 */ s32 field_0x10;
-    /* The type of that weapon (Weapon::WeaponBase::GetType), or 0; fn_8016EEE0 sets it. */
+    /* The kind of that weapon (Weapon::WeaponBase::GetKind), or 0; fn_8016EEE0 sets it. */
     /* 0x14 */ s32 field_0x14;
     /* The type of the vehicle that the player drives or can get on
      * (Vehicle::TVehicleBase::fn_801B6938). TGiCommandWindowImpl picks the vehicle icon from it
@@ -223,7 +223,7 @@ void fn_8016EEF8(UnkEntry_80178B5C *entry, int value);
 void fn_8016EF00(UnkEntry_80178B5C *entry, int value);
 void fn_8016EF08(UnkEntry_80178B5C *entry, int value);
 /* Set the entry's words at 0x14 (fn_8016EEE0) and 0x10 (fn_8016EEE8) (behaviour from their
- * bodies). Player::Shadow::ShadowWeapon stores the held weapon's two type words there. */
+ * bodies). Player::Shadow::ShadowWeapon stores the held weapon's kind and type there. */
 void fn_8016EEE0(UnkEntry_80178B5C *entry, int value);
 void fn_8016EEE8(UnkEntry_80178B5C *entry, int value);
 /* Return (fn_8016EF30), add to (fn_8016EF38) and set (fn_8016EF74) the count at

@@ -8,7 +8,7 @@
 namespace {
 
 /* ControlVacuum (class name from RTTI, @unnamed@PlayerShadowWeaponVacuum_cpp@::ControlVacuum):
- * the control object of a held vacuum weapon (kind 4). Member names are inferred. */
+ * the control object of a held vacuum weapon (type Vacuum). Member names are inferred. */
 class ControlVacuum : public Player::Shadow::ControlWeaponBase {
   public:
     ControlVacuum(Player::Shadow::ShadowWeapon *owner,

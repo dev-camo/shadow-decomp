@@ -1,5 +1,5 @@
 /* Weapon::Bazooka (class name from RTTI, with Weapon::WeaponCannonBase as its only direct base):
- * a cannon weapon of type 0xD. File name inferred from the class. The names of the static and
+ * a cannon weapon of kind 0xD. File name inferred from the class. The names of the static and
  * non-virtual methods are inferred from the code. Definitions are in reverse address order
  * (deferred inlining emits functions last-defined first). */
 #include <cstdio>
@@ -18,8 +18,8 @@
 
 namespace Weapon {
 
-/* The weapon type and bullet kind of the Bazooka. */
-static const int kBazookaType = 0xD;
+/* The weapon kind and bullet kind of the Bazooka. */
+static const int kBazookaKind = 0xD;
 static const int kBazookaBulletKind = 0xD;
 
 class Bazooka : public WeaponCannonBase {
@@ -71,7 +71,7 @@ static const UnkWeaponModelDesc_8006465C s_itemModel = {s_itemParts, 2, s_itemNu
 
 /* inline: the original has no out-of-line constructor; Create expands it. */
 inline Bazooka::Bazooka(const boost::weak_ptr<CharInfo> &owner)
-    : WeaponCannonBase(owner, kBazookaType, &s_weaponModel) {}
+    : WeaponCannonBase(owner, kBazookaKind, &s_weaponModel) {}
 
 void Bazooka::PlayShotEffects() {
     field_0x1C->fn_80063258(1);
@@ -91,7 +91,7 @@ void Bazooka::Initialize() {
     fn_8006B50C(0x36, 0);
     fn_8006B50C(0x37, 0);
     fn_80051CC8(kBazookaBulletKind);
-    fn_8005B760(kBazookaType);
+    fn_8005B760(kBazookaKind);
 }
 
 void Bazooka::Finalize() {

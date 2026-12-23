@@ -1,5 +1,5 @@
 /* HealCannon (class name from RTTI, with Weapon::WeaponCannonBase as its only direct base): the
- * cannon of the two weapon types 0x41 and 0x42, "HealCannon01" and "HealCannon02". The file name
+ * cannon of the two weapon kinds 0x41 and 0x42, "HealCannon01" and "HealCannon02". The file name
  * and the class's unnamed namespace come from the RTTI name
  * "@unnamed@WeaponSpecialHealCannon_cpp@::HealCannon". The names of the static methods and of
  * the static members are inferred from the code. Definitions are in reverse address order
@@ -18,13 +18,13 @@
 
 namespace {
 
-/* The two weapon types of the heal cannon, passed to WeaponCannonBase and fn_8005B760. */
-const int kHealCannon01Type = 0x41;
-const int kHealCannon02Type = 0x42;
+/* The two weapon kinds of the heal cannon, passed to WeaponCannonBase and fn_8005B760. */
+const int kHealCannon01Kind = 0x41;
+const int kHealCannon02Kind = 0x42;
 
 class HealCannon : public Weapon::WeaponCannonBase {
   public:
-    HealCannon(const boost::weak_ptr<CharInfo> &owner, int type);
+    HealCannon(const boost::weak_ptr<CharInfo> &owner, int kind);
     /* Defined out of class although it is empty: the original's destructor is the last function
      * before the start-up function, and an implicit or in-class one is emitted before
      * fn_8005C0DC instead. */
@@ -36,13 +36,13 @@ class HealCannon : public Weapon::WeaponCannonBase {
     /* Passes sound 0xE02D at the position of the model's frame 0 to AudioManager::Play. */
     virtual void PlayShotEffects();
 
-    /* The functions of the two weapon types' descriptions. */
+    /* The functions of the two weapon kinds' descriptions. */
     static Weapon::WeaponBase *Create01(const boost::weak_ptr<CharInfo> &owner);
     static Weapon::Item *CreateItem01();
     static Weapon::WeaponBase *Create02(const boost::weak_ptr<CharInfo> &owner);
     static Weapon::Item *CreateItem02();
 
-    /* The names of the two weapon types; the start-up function copies them into the
+    /* The names of the two weapon kinds; the start-up function copies them into the
      * descriptions. */
     static const char *s_name01;
     static const char *s_name02;
@@ -50,7 +50,7 @@ class HealCannon : public Weapon::WeaponCannonBase {
 CHECK_SIZEOF(HealCannon, 0x3C);
 
 /* The model descriptions of the weapon and of its item (placeholder names, see
- * WeaponModel.h); both weapon types use them. */
+ * WeaponModel.h); both weapon kinds use them. */
 const UnkWeaponModelPart_8006465C s_weaponParts[3] = {
     {-1, 0x2328, 0x48, -1, 0, 0},
     {0x2328, -1, 0x4A, -1, 0, 0},
@@ -75,10 +75,10 @@ const char *HealCannon::s_name01 = "HealCannon01";
 const char *HealCannon::s_name02 = "HealCannon02";
 
 /* inline: the original has no out-of-line constructor; Create01 and Create02 expand it. That the
- * weapon type is a constructor parameter is inferred from the two factories, which differ only in
- * the type they pass to WeaponCannonBase. */
-inline HealCannon::HealCannon(const boost::weak_ptr<CharInfo> &owner, int type)
-    : Weapon::WeaponCannonBase(owner, type, &s_weaponModel) {}
+ * weapon kind is a constructor parameter is inferred from the two factories, which differ only in
+ * the kind they pass to WeaponCannonBase. */
+inline HealCannon::HealCannon(const boost::weak_ptr<CharInfo> &owner, int kind)
+    : Weapon::WeaponCannonBase(owner, kind, &s_weaponModel) {}
 
 HealCannon::~HealCannon() {}
 
@@ -98,16 +98,16 @@ void HealCannon::PlayShotEffects() {
 } // namespace
 
 /* Passes the three numbers of the model descriptions' parts (field_0x8 of each part) to
- * fn_8006B50C and the two weapon types to fn_8005B760. Apart from the name it prints first and its
- * fn_80051CC8 call, Weapon::HeavyShot::Initialize makes the same calls for its numbers and type;
+ * fn_8006B50C and the two weapon kinds to fn_8005B760. Apart from the name it prints first and its
+ * fn_80051CC8 call, Weapon::HeavyShot::Initialize makes the same calls for its numbers and kind;
  * that this is the heal cannon's load hook is inferred from that. fn_80275AF8 calls it after
  * four other functions. */
 extern "C" void fn_80275988(void) {
     fn_8006B50C(0x48, 0);
     fn_8006B50C(0x49, 0);
     fn_8006B50C(0x4A, 0);
-    fn_8005B760(kHealCannon01Type);
-    fn_8005B760(kHealCannon02Type);
+    fn_8005B760(kHealCannon01Kind);
+    fn_8005B760(kHealCannon02Kind);
 }
 
 /* Does nothing. fn_80275AC4 calls it after four other functions. */
@@ -116,7 +116,7 @@ extern "C" void fn_80275984(void) {}
 namespace {
 
 Weapon::WeaponBase *HealCannon::Create01(const boost::weak_ptr<CharInfo> &owner) {
-    return new HealCannon(owner, kHealCannon01Type);
+    return new HealCannon(owner, kHealCannon01Kind);
 }
 
 Weapon::Item *HealCannon::CreateItem01() {
@@ -124,7 +124,7 @@ Weapon::Item *HealCannon::CreateItem01() {
 }
 
 Weapon::WeaponBase *HealCannon::Create02(const boost::weak_ptr<CharInfo> &owner) {
-    return new HealCannon(owner, kHealCannon02Type);
+    return new HealCannon(owner, kHealCannon02Kind);
 }
 
 Weapon::Item *HealCannon::CreateItem02() {
@@ -133,8 +133,8 @@ Weapon::Item *HealCannon::CreateItem02() {
 
 } // namespace
 
-/* The descriptions of the two weapon types (layout in WeaponItem.h). The first words of the records
- * of weapon types 0x41 and 0x42 in the weapon type table at 0x8051DF38 (the words at 0x8051E348 and
+/* The descriptions of the two weapon kinds (layout in WeaponItem.h). The first words of the records
+ * of weapon kinds 0x41 and 0x42 in the weapon table at 0x8051DF38 (the words at 0x8051E348 and
  * 0x8051E358, USA (GUPE8P)) point to them. They differ in the name, the two creators and
  * field_0x18. */
 UnkWeaponDescription_8005B9D4 lbl_8054D200 = {

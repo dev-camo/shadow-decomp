@@ -1,5 +1,5 @@
 /* Weapon::EggBazooka (class name from RTTI, with Weapon::WeaponCannonBase as its only direct
- * base): a cannon weapon of type 0x11. File name inferred from the class. The names of the static
+ * base): a cannon weapon of kind 0x11. File name inferred from the class. The names of the static
  * and non-virtual methods are inferred from the code. Definitions are in reverse address order
  * (deferred inlining emits functions last-defined first). */
 #include <cstdio>
@@ -18,8 +18,8 @@
 
 namespace Weapon {
 
-/* The weapon type and bullet kind of the EggBazooka. */
-static const int kEggBazookaType = 0x11;
+/* The weapon kind and bullet kind of the EggBazooka. */
+static const int kEggBazookaKind = 0x11;
 static const int kEggBazookaBulletKind = 0x11;
 
 class EggBazooka : public WeaponCannonBase {
@@ -63,7 +63,7 @@ static const UnkWeaponModelDesc_8006465C s_itemModel = {s_itemParts, 2, s_itemNu
 
 /* inline: the original has no out-of-line constructor; Create expands it. */
 inline EggBazooka::EggBazooka(const boost::weak_ptr<CharInfo> &owner)
-    : WeaponCannonBase(owner, kEggBazookaType, &s_weaponModel) {}
+    : WeaponCannonBase(owner, kEggBazookaKind, &s_weaponModel) {}
 
 void EggBazooka::PlayShotEffects() {
     field_0x1C->fn_80063258(1);
@@ -84,7 +84,7 @@ void EggBazooka::Initialize() {
     fn_8006B50C(0x30, 0);
     fn_8006B50C(0x31, 0);
     fn_80051CC8(kEggBazookaBulletKind);
-    fn_8005B760(kEggBazookaType);
+    fn_8005B760(kEggBazookaKind);
 }
 
 void EggBazooka::Finalize() {
@@ -118,7 +118,7 @@ GadgetTypeInfo lbl_80541DA8 = {
     0,
 };
 
-/* The weapon type description (layout in WeaponItem.h). */
+/* The weapon kind description (layout in WeaponItem.h). */
 UnkWeaponDescription_8005B9D4 lbl_80541DCC = {
     Weapon::EggBazooka::s_name,
     Weapon::EggBazooka::Create,

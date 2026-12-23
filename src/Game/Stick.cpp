@@ -177,10 +177,10 @@ void Stick::UpdateBody(float dt) {
     case STATE_DROP_WAIT:
         m_timer -= dt;
         if (m_timer <= 0.0f) {
-            const s32 weaponType = m_params.weapon;
+            const s32 weaponKind = m_params.weapon;
             Vector3 position = m_charInfo->m_position;
             position.y += s_weaponHeight;
-            fn_8011E938(weaponType, &position, &m_charInfo->m_rotation);
+            fn_8011E938(weaponKind, &position, &m_charInfo->m_rotation);
             m_state = STATE_DROPPED;
         }
         break;
@@ -189,10 +189,10 @@ void Stick::UpdateBody(float dt) {
         if (m_timer <= 0.0f) {
             Finish();
 
-            const s32 weaponType = m_params.weapon;
+            const s32 weaponKind = m_params.weapon;
             Vector3 position = m_charInfo->m_position;
             position.y += s_weaponHeight;
-            fn_8011E938(weaponType, &position, &m_charInfo->m_rotation);
+            fn_8011E938(weaponKind, &position, &m_charInfo->m_rotation);
         }
         break;
     }

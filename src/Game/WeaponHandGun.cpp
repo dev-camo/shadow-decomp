@@ -1,5 +1,5 @@
 /* Weapon::HandGun (class name from RTTI, with Weapon::WeaponGunBase as its only direct base): a
- * gun weapon of type 1. File name inferred from the class. The names of the static and non-virtual
+ * gun weapon of kind 1. File name inferred from the class. The names of the static and non-virtual
  * methods are inferred from the code. Definitions are in reverse address order (deferred inlining
  * emits functions last-defined first). */
 #include <cstdio>
@@ -18,8 +18,8 @@
 
 namespace Weapon {
 
-/* The weapon type and bullet kind of the HandGun. */
-static const int kHandGunType = 1;
+/* The weapon kind and bullet kind of the HandGun. */
+static const int kHandGunKind = 1;
 static const int kHandGunBulletKind = 1;
 
 class HandGun : public WeaponGunBase {
@@ -83,7 +83,7 @@ static const UnkWeaponModelDesc_8006465C s_itemModel = {s_itemParts, 1, s_itemNu
 
 /* inline: the original has no out-of-line constructor; Create expands it. */
 inline HandGun::HandGun(const boost::weak_ptr<CharInfo> &owner)
-    : WeaponGunBase(owner, kHandGunType) {
+    : WeaponGunBase(owner, kHandGunKind) {
     field_0x1C = new WeaponModel(owner, &s_weaponModel);
 }
 
@@ -93,7 +93,7 @@ void HandGun::Initialize() {
     fn_8006B50C(0x63, 0);
     fn_8006B50C(0x74, 0);
     fn_80051CC8(kHandGunBulletKind);
-    fn_8005B760(kHandGunType);
+    fn_8005B760(kHandGunKind);
 }
 
 void HandGun::Finalize() {
@@ -116,14 +116,14 @@ void HandGun::Update(float dt) {
 }
 
 float HandGun::Shoot(const Vector3 &arg) {
-    fn_80051C34(field_0x14, fn_80069424(this, field_0x1C->GetFrameMatrix(0), arg));
+    fn_80051C34(m_kind, fn_80069424(this, field_0x1C->GetFrameMatrix(0), arg));
     PlayShotEffects();
     fn_8005EB94(1);
     return -1.0f;
 }
 
 float HandGun::ShootAt(const Vector3 &arg, const Vector3 &target) {
-    fn_80051C34(field_0x14, fn_80069298(this, field_0x1C->GetFrameMatrix(0), arg, target));
+    fn_80051C34(m_kind, fn_80069298(this, field_0x1C->GetFrameMatrix(0), arg, target));
     PlayShotEffects();
     fn_8005EB94(1);
     return -1.0f;

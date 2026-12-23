@@ -15,8 +15,8 @@ namespace Weapon {
 class WeaponBase;
 
 /* Weapon::Item (class name from RTTI, with no bases): a weapon as an object of the stage, which the
- * weapon type table's records create. Its constructors (USA 0x8005F318, 0x8005F384) store the
- * vtable, allocate the 4-byte model object at 0x4 (owned and deleted by ~Item), leave m_type at
+ * weapon table's records create. Its constructors (USA 0x8005F318, 0x8005F384) store the
+ * vtable, allocate the 4-byte model object at 0x4 (owned and deleted by ~Item), leave m_kind at
  * 0x8 uninitialized (stored by fn_8005B9D4), and set field_0xC to -1. Method names are placeholders
  * or inferred from the bodies. */
 class Item {
@@ -30,15 +30,15 @@ class Item {
      * CharInfo weak_ptr to fn_8006465C). */
     Item(int resourceKey, const UnkWeaponModelDesc_8006465C *desc);
     virtual ~Item();
-    /* Stores value at 0xC (the type table's creator passes its second argument here). */
+    /* Stores value at 0xC (the table's creator passes its second argument here). */
     virtual void fn_8005BBEC(int value);
     /* Passes dt to fn_800632A0 of the model (name inferred). */
     virtual void Update(float dt);
 
-    /* The weapon type (name inferred from the creator, which stores the type it was asked for).
+    /* The weapon kind (name inferred from the creator, which stores the kind it was asked for).
      * The SET_WEAPON gadget's file has the copy of this getter that the linker kept. */
-    int GetType() const {
-        return m_type;
+    int GetKind() const {
+        return m_kind;
     }
 
     /* Passes the model to fn_800631D0, which sets bit 1 of a flag word of the object it refers to
@@ -57,71 +57,71 @@ class Item {
     /* The weapon model object that the functions at 0x800631D0-0x80063484 work on, as at 0x1C of
      * Weapon::WeaponBase (type inferred from those functions; it is null when not created). */
     /* 0x04 */ WeaponModel *m_model;
-    /* 0x08 */ int m_type;
+    /* 0x08 */ int m_kind; /* a WeaponBase::m_kind */
     /* 0x0C */ int field_0xC;
 };
 CHECK_SIZEOF(Weapon::Item, 0x10);
 
 } // namespace Weapon
 
-/* The weapon type table: sixteen-byte records whose first word points to the type's description
+/* The weapon table: sixteen-byte records whose first word points to the kind's description
  * and whose byte at 0x4 is a flag (placeholder names; behaviour inferred from the bodies). */
 extern "C" {
-/* Creates the weapon item of the type with the description's factory, stores the type in it, passes
- * arg1 to its fn_8005BBEC and returns it, or an empty pointer when the type is not available. */
-boost::shared_ptr<Weapon::Item> fn_8005B9D4(int type, int arg1);
-/* Reads the type's entry of the 0x48-entry description table without a range check (type must be
+/* Creates the weapon item of the kind with the description's factory, stores the kind in it, passes
+ * arg1 to its fn_8005BBEC and returns it, or an empty pointer when the kind is not available. */
+boost::shared_ptr<Weapon::Item> fn_8005B9D4(int kind, int arg1);
+/* Reads the kind's entry of the 0x48-entry description table without a range check (kind must be
  * 0 to 0x47), then passes matrix to shootEffect of the description when the description and that
  * function are set (behaviour from its body). The reference is inferred: the BatteryArmy
  * vehicle passes the matrix that fn_800635A4 returns straight to it (USA (GUPE8P)
  * 0x800E9034-0x800E9040). Storing that result in a named matrix variable first adds a copy
  * (Matrix34::Copy) and 0x30 bytes of stack frame that the original does not have (measured with
  * that named variable). */
-void fn_8005B84C(int type, const Matrix34 &matrix);
-/* Creates the weapon of the type for owner with the description's function at 0x4 and returns
- * it, or an empty pointer when the type's flag byte is clear or the type has no description or no
+void fn_8005B84C(int kind, const Matrix34 &matrix);
+/* Creates the weapon of the kind for owner with the description's function at 0x4 and returns
+ * it, or an empty pointer when the kind's flag byte is clear or the kind has no description or no
  * such function (behaviour from its body; the owner's const reference is inferred, the body passes
  * its address on). It indexes the table without a range check. */
-boost::shared_ptr<Weapon::WeaponBase> fn_8005BBF4(const boost::weak_ptr<CharInfo> &owner, int type);
-/* Returns the type's flag byte. */
-bool fn_8005BF14(int type);
-/* Returns the byte at 0xC of the type's record (behaviour from its body; the meaning and the bool
+boost::shared_ptr<Weapon::WeaponBase> fn_8005BBF4(const boost::weak_ptr<CharInfo> &owner, int kind);
+/* Returns the kind's flag byte. */
+bool fn_8005BF14(int kind);
+/* Returns the byte at 0xC of the kind's record (behaviour from its body; the meaning and the bool
  * result are inferred). It indexes the 0x48-entry table of 0x10-byte records without a range check,
- * so valid types are 0 through 0x47. */
-bool fn_8005B81C(int type);
-/* Sets the type's flag byte to 1 (behaviour from its body); the weapon files' load hooks call it
- * for their type. */
-void fn_8005B760(int type);
-/* Resets every type's availability flag byte to 0 after calling fn_800690E0. */
+ * so valid kinds are 0 through 0x47. */
+bool fn_8005B81C(int kind);
+/* Sets the kind's flag byte to 1 (behaviour from its body); the weapon files' load hooks call it
+ * for their kind. */
+void fn_8005B760(int kind);
+/* Resets every kind's availability flag byte to 0 after calling fn_800690E0. */
 void fn_8005B77C(void);
 /* Returns fn_800690D8(). */
 int fn_8005B7FC(void);
-/* Returns the int at 0x8 of the type's record (behaviour from its body). */
-int fn_8005B834(int type);
-/* Returns the float at 0x24 of the type's description, or 0.0f when the type has none. */
-float fn_8005B92C(int type);
-/* Returns the low 16 bits of the int at 0x20 of the type's description, or 0xFFFF when none. */
-unsigned short fn_8005B954(int type);
-/* Returns the int at 0x1C of the type's description, or 0 when the type has none. */
-int fn_8005B984(int type);
-/* Returns the int at 0x18 of the type's description, or 0 when the type has none. */
-int fn_8005B9AC(int type);
-/* Returns the name at the start of the type's description, or an empty string when the type has
+/* Returns the int at 0x8 of the kind's record (behaviour from its body). */
+int fn_8005B834(int kind);
+/* Returns the float at 0x24 of the kind's description, or 0.0f when the kind has none. */
+float fn_8005B92C(int kind);
+/* Returns the low 16 bits of the int at 0x20 of the kind's description, or 0xFFFF when none. */
+unsigned short fn_8005B954(int kind);
+/* Returns the int at 0x1C of the kind's description, or 0 when the kind has none. */
+int fn_8005B984(int kind);
+/* Returns the int at 0x18 of the kind's description, or 0 when the kind has none. */
+int fn_8005B9AC(int kind);
+/* Returns the name at the start of the kind's description, or an empty string when the kind has
  * none. */
-const char *fn_8005BEEC(int type);
-/* Returns the two floats at 0x10 and 0x14 of the type's description, or lbl_805F1358 when the type
+const char *fn_8005BEEC(int kind);
+/* Returns the two floats at 0x10 and 0x14 of the kind's description, or lbl_805F1358 when the kind
  * has none (the SET_WEAPON gadget sizes the weapon's probe with them). */
-Vector2 fn_8005B898(int type);
-/* Returns the float at 0x28 of the type's description, or the float at USA (GUPE8P) 0x805F1E38
- * when the type has none (behaviour from its body). */
-float fn_8005B904(int type);
-/* Returns the float at 0x2C of the type's description, or the float at USA (GUPE8P) 0x805F1E38
- * when the type has none (behaviour from its body). Indexes the 0x48-entry table without a range
- * check, so valid types are 0 through 0x47. */
-float fn_8005B8DC(int type);
+Vector2 fn_8005B898(int kind);
+/* Returns the float at 0x28 of the kind's description, or the float at USA (GUPE8P) 0x805F1E38
+ * when the kind has none (behaviour from its body). */
+float fn_8005B904(int kind);
+/* Returns the float at 0x2C of the kind's description, or the float at USA (GUPE8P) 0x805F1E38
+ * when the kind has none (behaviour from its body). Indexes the 0x48-entry table without a range
+ * check, so valid kinds are 0 through 0x47. */
+float fn_8005B8DC(int kind);
 }
 
-/* A weapon type's description, which the type table's records point to (placeholder name; the
+/* A weapon kind's description, which the table's records point to (placeholder name; the
  * accessors at 0x8005B84C-0x8005B9D4 and fn_8005BEEC read its members, behaviour inferred from
  * their bodies). */
 struct UnkWeaponDescription_8005B9D4 {
@@ -130,7 +130,7 @@ struct UnkWeaponDescription_8005B9D4 {
      * pointer and uses the returned weapon. The gun description at 0x80541E7C has fn_801F3F58
      * here, which constructs its weapon with that owner (behaviour inferred). */
     /* 0x04 */ Weapon::WeaponBase *(*field_0x4)(const boost::weak_ptr<CharInfo> &owner);
-    /* 0x08 */ Weapon::Item *(*createItem)(void); /* fn_8005B9D4 creates the type's item with it */
+    /* 0x08 */ Weapon::Item *(*createItem)(void); /* fn_8005B9D4 creates the kind's item with it */
     /* fn_8005B84C passes its second argument to it; the callers pass a matrix (inferred from the
      * matrix rotation one of them applies to it first). The North American Xbox release says there
      * that a weapon has no ShootEffect, in Japanese (0x2615F0). */

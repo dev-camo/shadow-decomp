@@ -372,18 +372,18 @@ void Container::ContainerWeapon::Create(SetAdapter *owner) {
 }
 
 /* The label callback of the "weapon" parameter, the table's entry 1 (behaviour inferred): the
- * weapon type's name when fn_8005BF14 accepts the type and the name is neither null nor empty,
+ * weapon kind's name when fn_8005BF14 accepts the kind and the name is neither null nor empty,
  * otherwise "Not Used". Returns null for any other entry. The original returns "Not Used" in two
- * places, one for a type without a name (USA (GUPE8P) 0x800FCA60) and one for a rejected type
+ * places, one for a kind without a name (USA (GUPE8P) 0x800FCA60) and one for a rejected kind
  * (0x800FCA68), so each case has its own return. */
 static const char *fn_800FC9E8(UnkParamCursor_800CBC20 *cursor) {
     static const char *s_notUsed = "Not Used";
 
     if (cursor->m_index == 1) {
-        int type = cursor->m_value;
+        int kind = cursor->m_value;
 
-        if (fn_8005BF14(type)) {
-            const char *name = fn_8005BEEC(type);
+        if (fn_8005BF14(kind)) {
+            const char *name = fn_8005BEEC(kind);
 
             if (name != 0 && strcmp(name, "") != 0) {
                 return name;

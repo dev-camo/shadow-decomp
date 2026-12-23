@@ -157,7 +157,7 @@ class ContainerSecret : public GadgetPickup::PickupBase {
     /* Only the constructor and the destructor touch it; nothing in this file assigns it. */
     /* 0x88 */ boost::shared_ptr<Target> field_0x88;
     /* 0x90 */ s32 m_state; /* a State */
-    /* The gadget's one parameter, "weapon" (name from its parameter table): a weapon type, which
+    /* The gadget's one parameter, "weapon" (name from its parameter table): a weapon kind, which
      * the table's label callback names with fn_8005BEEC when fn_8005BF14 accepts it. The table
      * entry's field_0x10, an integer limit by inference (see Game/GadgetTypeInfo.h), is 0x47. */
     /* 0x94 */ s32 m_weapon;

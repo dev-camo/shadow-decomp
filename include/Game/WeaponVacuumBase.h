@@ -18,7 +18,7 @@ namespace Weapon {
  * constructor (0x80239F34) and destructor (0x8022683C). */
 class WeaponVacuumBase : public WeaponBase {
   public:
-    WeaponVacuumBase(const boost::weak_ptr<CharInfo> &owner, int weaponType);
+    WeaponVacuumBase(const boost::weak_ptr<CharInfo> &owner, int kind);
     virtual ~WeaponVacuumBase() {}
     virtual void fn_8005CFF0(const Vector3 *position, const UnkRotation3 *rotation);
     virtual void Update(float dt);

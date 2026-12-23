@@ -14,12 +14,11 @@ class LockonBaseImpl;
 class LockonTarget;
 
 /* Weapon::WeaponLockonBase (class name from RTTI, with Weapon::WeaponBase as its direct base).
- * Constructor (USA (GUPE8P) 0x8005FBEC) passes owner, weaponType and 3 to WeaponBase and allocates
- * the 0x58-byte lock-on helper owned by m_impl; destructor (USA (GUPE8P) 0x8005FB14) releases it
- * through boost::scoped_ptr. */
+ * Constructor (USA (GUPE8P) 0x8005FBEC) allocates the 0x58-byte lock-on helper owned by m_impl;
+ * destructor (USA (GUPE8P) 0x8005FB14) releases it through boost::scoped_ptr. */
 class WeaponLockonBase : public WeaponBase {
   public:
-    WeaponLockonBase(const boost::weak_ptr<CharInfo> &owner, int lockonType, int weaponType);
+    WeaponLockonBase(const boost::weak_ptr<CharInfo> &owner, int lockonType, int kind);
     virtual ~WeaponLockonBase();
     virtual void fn_80276BB4() = 0;
     virtual float fn_80276BE4(const boost::shared_ptr<LockonTarget> &target, int frameIndex) = 0;

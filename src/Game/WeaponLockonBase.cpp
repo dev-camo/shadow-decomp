@@ -396,9 +396,8 @@ void LockonBaseImpl::DefaultSearch() {
 
 /* --- Weapon::WeaponLockonBase --- */
 
-WeaponLockonBase::WeaponLockonBase(const boost::weak_ptr<CharInfo> &owner, int lockonType,
-                                   int weaponType)
-    : WeaponBase(owner, weaponType, 3), m_impl(new LockonBaseImpl(lockonType)) {
+WeaponLockonBase::WeaponLockonBase(const boost::weak_ptr<CharInfo> &owner, int lockonType, int kind)
+    : WeaponBase(owner, kind, Type::Lockon), m_impl(new LockonBaseImpl(lockonType)) {
     m_impl->SetOwner(this);
 }
 

@@ -22,8 +22,8 @@ namespace Weapon {
 /* fn_8005CFF0, Update, fn_80239A34 and fn_80239604 use the model at field_0x1C without a null
  * test: the subclass must have created it (WeaponBase's constructor clears it). */
 
-WeaponVacuumBase::WeaponVacuumBase(const boost::weak_ptr<CharInfo> &owner, int weaponType)
-    : WeaponBase(owner, weaponType, 4) {
+WeaponVacuumBase::WeaponVacuumBase(const boost::weak_ptr<CharInfo> &owner, int kind)
+    : WeaponBase(owner, kind, Type::Vacuum) {
     field_0x38.Clear();
     m_vacuumingObjectCount = 0;
     field_0x48 = 0;

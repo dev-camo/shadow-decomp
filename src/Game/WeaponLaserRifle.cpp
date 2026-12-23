@@ -19,7 +19,7 @@
 
 namespace {
 
-const int kLaserRifleType = 0x19;
+const int kLaserRifleKind = 0x19;
 
 class LaserRifle : public Weapon::WeaponLaserBase {
   public:
@@ -67,8 +67,8 @@ const UnkWeaponModelDesc_8006465C s_itemModel = {s_itemParts, 3, s_itemNumbers, 
 
 LaserRifle::LaserRifle(const boost::weak_ptr<CharInfo> &owner,
                        const UnkWeaponModelDesc_8006465C *modelDesc)
-    : Weapon::WeaponLaserBase(owner, kLaserRifleType) {
-    field_0x18 = 6;
+    : Weapon::WeaponLaserBase(owner, kLaserRifleKind) {
+    m_type = Weapon::Type::Laser;
     field_0x1C = new WeaponModel(owner, modelDesc);
 }
 
@@ -91,7 +91,7 @@ void LaserRifle::Update(float dt) {
 
 /* Shoot and ShootAt build the shot's parameters, copy field_0x3C into them and pass them to Fire.
  * Fire passes them to fn_80051C34, which calls the bullet factory only when the table entry for
- * type 0x19 and its creation function exist; whatever happens there, Fire then requests the sound
+ * kind 0x19 and its creation function exist; whatever happens there, Fire then requests the sound
  * and the effect (PlayShotEffects), calls fn_8005EB94(1) and returns -1.0f. All four require a
  * non-null field_0x1C with usable frame 0 storage (field_0x1C->GetFrameMatrix(0)) and a live audio
  * manager (AudioManager::Play). The
@@ -112,7 +112,7 @@ float LaserRifle::ShootAt(const Vector3 &arg, const Vector3 &target) {
 }
 
 float LaserRifle::Fire(const UnkParams_80051D10 &params) {
-    fn_80051C34(kLaserRifleType, params);
+    fn_80051C34(kLaserRifleKind, params);
     PlayShotEffects();
     fn_8005EB94(1);
     return -1.0f;
@@ -133,13 +133,13 @@ void LaserRifle::Initialize() {
     fn_8006B50C(0x3E, 0);
     fn_8006B50C(0x3F, 0);
     fn_8006B50C(0x40, 0);
-    fn_80051CC8(kLaserRifleType);
-    fn_8005B760(kLaserRifleType);
+    fn_80051CC8(kLaserRifleKind);
+    fn_8005B760(kLaserRifleKind);
 }
 
 void LaserRifle::Finalize() {
     std::printf("%s::Finalize\n", s_name);
-    fn_80051C80(kLaserRifleType);
+    fn_80051C80(kLaserRifleKind);
 }
 
 Weapon::WeaponBase *LaserRifle::Create(const boost::weak_ptr<CharInfo> &owner) {
@@ -166,7 +166,7 @@ GadgetTypeInfo g_laserRifleGadgetTypeInfo = {
     0,
 };
 
-/* The weapon type description (layout in WeaponItem.h). */
+/* The weapon kind description (layout in WeaponItem.h). */
 UnkWeaponDescription_8005B9D4 g_laserRifleDescription = {
     LaserRifle::s_name,
     LaserRifle::Create,

@@ -1,5 +1,5 @@
 /* Weapon::AntiAircraftRifle (class name from RTTI, with Weapon::WeaponGunBase as its only direct
- * base): a gun weapon of type 4. File name inferred from the class. The names of the static and
+ * base): a gun weapon of kind 4. File name inferred from the class. The names of the static and
  * non-virtual methods are inferred from the code. Definitions are in reverse address order
  * (deferred inlining emits functions last-defined first). */
 #include <cstdio>
@@ -19,8 +19,8 @@
 
 namespace Weapon {
 
-/* The weapon type and bullet kind of the AntiAircraftRifle. */
-static const int kAntiAircraftRifleType = 4;
+/* The weapon kind and bullet kind of the AntiAircraftRifle. */
+static const int kAntiAircraftRifleKind = 4;
 static const int kAntiAircraftRifleBulletKind = 4;
 
 class AntiAircraftRifle : public WeaponGunBase {
@@ -31,7 +31,7 @@ class AntiAircraftRifle : public WeaponGunBase {
     virtual void fn_8005CFF0(const Vector3 *position, const UnkRotation3 *rotation);
     /* Forwards field_0x1C unchecked after construction; requires a live model. */
     virtual void Update(float dt);
-    /* Fires a bullet of kind field_0x14 from frame 0, plays shot effects at frame 0 (with
+    /* Fires a bullet of the kind m_kind from frame 0, plays shot effects at frame 0 (with
      * lbl_805EF980) and effect 0xDE at frame 1 (falling back to frame 0 when index 1 is out of
      * range), and advances shot state. Requires a live field_0x1C model with usable frame-0
      * storage and the PlayShotEffects preconditions. When m_owner is live, fn_8005E418 derives
@@ -39,7 +39,7 @@ class AntiAircraftRifle : public WeaponGunBase {
      * and releases the owner lock before returning; that float storage must remain valid while the
      * effect is updated (an expired owner falls back to global storage). */
     virtual float Shoot(const Vector3 &arg);
-    /* Fires a targeted bullet of kind field_0x14 from frame 0, plays shot effects at frame 0 (with
+    /* Fires a targeted bullet of the kind m_kind from frame 0, plays shot effects at frame 0 (with
      * lbl_805EF980) and effect 0xDE at frame 1 (falling back to frame 0 when index 1 is out of
      * range), and advances shot state. Requires a live field_0x1C model with usable frame-0
      * storage and the PlayShotEffects preconditions. When m_owner is live, fn_8005E418 derives
@@ -88,7 +88,7 @@ static const UnkWeaponModelDesc_8006465C s_itemModel = {s_itemParts, 1, s_itemNu
 
 /* inline: the original has no out-of-line constructor; Create expands it. */
 inline AntiAircraftRifle::AntiAircraftRifle(const boost::weak_ptr<CharInfo> &owner)
-    : WeaponGunBase(owner, kAntiAircraftRifleType) {
+    : WeaponGunBase(owner, kAntiAircraftRifleKind) {
     field_0x1C = new WeaponModel(owner, &s_weaponModel);
 }
 
@@ -107,7 +107,7 @@ void AntiAircraftRifle::Update(float dt) {
 }
 
 float AntiAircraftRifle::Shoot(const Vector3 &arg) {
-    fn_80051C34(field_0x14, fn_80069424(this, field_0x1C->GetFrameMatrix(0), arg));
+    fn_80051C34(m_kind, fn_80069424(this, field_0x1C->GetFrameMatrix(0), arg));
     PlayShotEffects(field_0x1C->GetFrameMatrix(0), lbl_805EF980);
     fn_8005E418(field_0x1C->GetFrameMatrix(1), 0xDE, m_owner);
     fn_8005EB94(1);
@@ -115,7 +115,7 @@ float AntiAircraftRifle::Shoot(const Vector3 &arg) {
 }
 
 float AntiAircraftRifle::ShootAt(const Vector3 &arg, const Vector3 &target) {
-    fn_80051C34(field_0x14, fn_80069298(this, field_0x1C->GetFrameMatrix(0), arg, target));
+    fn_80051C34(m_kind, fn_80069298(this, field_0x1C->GetFrameMatrix(0), arg, target));
     PlayShotEffects(field_0x1C->GetFrameMatrix(0), lbl_805EF980);
     fn_8005E418(field_0x1C->GetFrameMatrix(1), 0xDE, m_owner);
     fn_8005EB94(1);
@@ -134,7 +134,7 @@ void AntiAircraftRifle::Initialize() {
     printf("%s::Initialize\n", s_name);
     fn_8006B50C(0x3C, 0);
     fn_80051CC8(kAntiAircraftRifleBulletKind);
-    fn_8005B760(kAntiAircraftRifleType);
+    fn_8005B760(kAntiAircraftRifleKind);
 }
 
 void AntiAircraftRifle::Finalize() {

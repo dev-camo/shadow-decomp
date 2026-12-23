@@ -1,5 +1,5 @@
 /* Weapon::FlashShot (class name from RTTI, with Weapon::WeaponGunBase as its only direct base):
- * a gun weapon of type 9. File name inferred from the class. The names of the static and
+ * a gun weapon of kind 9. File name inferred from the class. The names of the static and
  * non-virtual methods are inferred from the code. Definitions are in reverse address order
  * (deferred inlining emits functions last-defined first). */
 #include <cstdio>
@@ -18,8 +18,8 @@
 
 namespace Weapon {
 
-/* The weapon type and bullet kind of the FlashShot. */
-static const int kFlashShotType = 9;
+/* The weapon kind and bullet kind of the FlashShot. */
+static const int kFlashShotKind = 9;
 static const int kFlashShotBulletKind = 9;
 
 class FlashShot : public WeaponGunBase {
@@ -83,7 +83,7 @@ static const UnkWeaponModelDesc_8006465C s_itemModel = {s_itemParts, 3, s_itemNu
 
 /* inline: the original has no out-of-line constructor; Create expands it. */
 inline FlashShot::FlashShot(const boost::weak_ptr<CharInfo> &owner)
-    : WeaponGunBase(owner, kFlashShotType) {
+    : WeaponGunBase(owner, kFlashShotKind) {
     field_0x1C = new WeaponModel(owner, &s_weaponModel);
 }
 
@@ -135,7 +135,7 @@ void FlashShot::Initialize() {
     fn_8006B50C(0x5A, 0);
     fn_8006B50C(0x69, 0);
     fn_80051CC8(kFlashShotBulletKind);
-    fn_8005B760(kFlashShotType);
+    fn_8005B760(kFlashShotKind);
 }
 
 void FlashShot::Finalize() {

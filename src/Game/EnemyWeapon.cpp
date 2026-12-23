@@ -28,11 +28,11 @@ EnemyWeapon::~EnemyWeapon() {
     }
 }
 
-void EnemyWeapon::fn_801AB754(int weaponType) {
+void EnemyWeapon::fn_801AB754(int weaponKind) {
     if (m_weapon) {
         m_weapon.reset();
     }
-    m_weapon = fn_8005BBF4(m_owner, weaponType);
+    m_weapon = fn_8005BBF4(m_owner, weaponKind);
     if (m_weapon && m_weapon->field_0x1C != 0) {
         m_weapon->field_0x1C->fn_8006310C(&m_parameters);
     }
@@ -71,8 +71,8 @@ void EnemyWeapon::fn_801AB4F4(float dt) {
     if (!m_weapon) {
         return;
     }
-    switch (m_weapon->GetField0x18()) {
-    case 4:
+    switch (m_weapon->GetType()) {
+    case Weapon::Type::Vacuum:
         fn_801AB48C(dt);
         break;
     default:
@@ -91,17 +91,17 @@ void EnemyWeapon::fn_801AB3F0() {
     if (!m_weapon) {
         return;
     }
-    switch (m_weapon->GetField0x18()) {
-    case 1:
+    switch (m_weapon->GetType()) {
+    case Weapon::Type::Gun:
         fn_801AB310();
         break;
-    case 2:
+    case Weapon::Type::Cannon:
         fn_801AB244();
         break;
-    case 3:
+    case Weapon::Type::Lockon:
         fn_801AADC0();
         break;
-    case 6:
+    case Weapon::Type::Laser:
         fn_801AAC90();
         break;
     }
@@ -196,14 +196,14 @@ void EnemyWeapon::fn_801AAC90() {
 }
 
 bool EnemyWeapon::fn_801AAC68() {
-    if (m_weapon && m_weapon->field_0x18 == 5) {
+    if (m_weapon && m_weapon->m_type == Weapon::Type::Stick) {
         return true;
     }
     return false;
 }
 
 bool EnemyWeapon::fn_801AAC40() {
-    if (m_weapon && m_weapon->field_0x18 == 4) {
+    if (m_weapon && m_weapon->m_type == Weapon::Type::Vacuum) {
         return true;
     }
     return false;
@@ -256,7 +256,7 @@ void EnemyWeapon::fn_801AA8E4(float value) {
 
 void EnemyWeapon::fn_801AA8A0(const Vector3 &offset) {
     if (m_weapon) {
-        fn_80221BA8(m_position, m_rotation, offset, m_weapon->field_0x14, -1);
+        fn_80221BA8(m_position, m_rotation, offset, m_weapon->m_kind, -1);
     }
 }
 

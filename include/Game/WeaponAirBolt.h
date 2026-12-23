@@ -12,12 +12,12 @@ namespace Weapon {
 namespace AirBolt {
 
 /* Weapon::AirBolt::AirBolt (class and namespace names from RTTI, with Weapon::WeaponLockonBase as
- * its direct base): 0x78-byte lock-on weapon of type 0x44 (lock-on type 6) used by the AirBolt
+ * its direct base): 0x78-byte lock-on weapon of kind 0x44 (lock-on type 6) used by the AirBolt
  * vehicle. Borrows a 7-entry array of Matrix34 muzzle/lock-on matrices at 0x3C (entry 6 is
  * used for lock-on tracking and effect placement; entries 0..frameIndex are used when firing). */
 class AirBolt : public WeaponLockonBase {
   public:
-    /* Constructs the weapon with lock-on type 6, weapon type 0x44, and borrowed muzzle matrix
+    /* Constructs the weapon with lock-on type 6, weapon kind 0x44, and borrowed muzzle matrix
      * array matrices (must remain valid for the lifetime of this weapon and have at least 7
      * entries). Calls fn_8005F830 with the unit's lock-on color. */
     AirBolt(const boost::weak_ptr<CharInfo> &owner, Matrix34 *matrices);

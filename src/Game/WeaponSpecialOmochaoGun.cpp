@@ -19,12 +19,12 @@
 
 namespace {
 
-const int kOmochaoGun01Type = 0x3F;
-const int kOmochaoGun02Type = 0x40;
+const int kOmochaoGun01Kind = 0x3F;
+const int kOmochaoGun02Kind = 0x40;
 
 class OmochaoGun : public Weapon::WeaponLaserBase {
   public:
-    OmochaoGun(const boost::weak_ptr<CharInfo> &owner, int weaponType,
+    OmochaoGun(const boost::weak_ptr<CharInfo> &owner, int kind,
                const UnkWeaponModelDesc_8006465C *modelDesc);
     virtual ~OmochaoGun();
     virtual void fn_8005CFF0(const Vector3 *position, const UnkRotation3 *rotation);
@@ -72,10 +72,10 @@ const char *OmochaoGun::s_name02 = "OmochaoGun02";
 
 /* Calls RefreshEffect immediately after allocating field_0x1C; requires successful model
  * allocation (field_0x1C != 0) and usable frame 0 storage (field_0x1C->GetFrameMatrix(0)). */
-OmochaoGun::OmochaoGun(const boost::weak_ptr<CharInfo> &owner, int weaponType,
+OmochaoGun::OmochaoGun(const boost::weak_ptr<CharInfo> &owner, int kind,
                        const UnkWeaponModelDesc_8006465C *modelDesc)
-    : Weapon::WeaponLaserBase(owner, weaponType) {
-    field_0x18 = 6;
+    : Weapon::WeaponLaserBase(owner, kind) {
+    m_type = Weapon::Type::Laser;
     field_0x48 = false;
     field_0x1C = new WeaponModel(owner, modelDesc);
     RefreshEffect();
@@ -153,7 +153,7 @@ void OmochaoGun::RefreshEffect() {
 }
 
 float OmochaoGun::Fire(const UnkParams_80051D10 &params) {
-    fn_80051C34(field_0x14, params);
+    fn_80051C34(m_kind, params);
     PlayShotSound();
     fn_8005EB94(1);
     return -1.0f;
@@ -172,10 +172,10 @@ void OmochaoGun::PlayShotSound() {
 
 extern "C" void fn_802763B0(void) {
     fn_8006B50C(0x4F, 0);
-    fn_80051CC8(kOmochaoGun01Type);
-    fn_80051CC8(kOmochaoGun02Type);
-    fn_8005B760(kOmochaoGun01Type);
-    fn_8005B760(kOmochaoGun02Type);
+    fn_80051CC8(kOmochaoGun01Kind);
+    fn_80051CC8(kOmochaoGun02Kind);
+    fn_8005B760(kOmochaoGun01Kind);
+    fn_8005B760(kOmochaoGun02Kind);
 }
 
 extern "C" void fn_802763AC(void) {}
@@ -183,7 +183,7 @@ extern "C" void fn_802763AC(void) {}
 namespace {
 
 Weapon::WeaponBase *OmochaoGun::Create01(const boost::weak_ptr<CharInfo> &owner) {
-    return new OmochaoGun(owner, kOmochaoGun01Type, &s_weaponModel);
+    return new OmochaoGun(owner, kOmochaoGun01Kind, &s_weaponModel);
 }
 
 Weapon::Item *OmochaoGun::CreateItem01() {
@@ -191,7 +191,7 @@ Weapon::Item *OmochaoGun::CreateItem01() {
 }
 
 Weapon::WeaponBase *OmochaoGun::Create02(const boost::weak_ptr<CharInfo> &owner) {
-    return new OmochaoGun(owner, kOmochaoGun02Type, &s_weaponModel);
+    return new OmochaoGun(owner, kOmochaoGun02Kind, &s_weaponModel);
 }
 
 Weapon::Item *OmochaoGun::CreateItem02() {
@@ -200,7 +200,7 @@ Weapon::Item *OmochaoGun::CreateItem02() {
 
 } // namespace
 
-/* The descriptions of the two weapon types (layout in WeaponItem.h). */
+/* The descriptions of the two weapon kinds (layout in WeaponItem.h). */
 UnkWeaponDescription_8005B9D4 lbl_8054D380 = {
     OmochaoGun::s_name01,
     OmochaoGun::Create01,

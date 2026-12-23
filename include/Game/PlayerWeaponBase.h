@@ -3,7 +3,7 @@
 
 #include "Game/PlayerBase.h"
 #include "Game/Task.h"
-#include "Game/WeaponType.h"
+#include "Game/WeaponKind.h"
 #include "boost/shared_ptr.hpp"
 #include "layout_check.h"
 
@@ -52,10 +52,10 @@ class WeaponBase : public Task {
     virtual boost::shared_ptr<Weapon::WeaponBase> fn_800813B8() {
         return boost::shared_ptr<Weapon::WeaponBase>();
     }
-    /* The overrides (0x8023B1B4, 0x8023B178) return the word at 0x14 or 0x18 of the object that
-     * the member at 0x34 points to, or 0 without one; the callers compare the results as signed
+    /* The overrides (0x8023B1B4, 0x8023B178) return the kind or the type of the weapon that the
+     * member at 0x34 points to, or 0 without one; the callers compare the results as signed
      * words (0x8009B77C, 0x8008D670; 0x80081BF8 compares slot 6's with 5). */
-    virtual Weapon::WeaponType UnkSlot5() = 0;
+    virtual Weapon::WeaponKind UnkSlot5() = 0;
     virtual int UnkSlot6() = 0;
     /* The override (0x8023B138) returns a float in f1: the result of a virtual function of the
      * object at 0x34, or the constant at 0x805F7318 without one. */

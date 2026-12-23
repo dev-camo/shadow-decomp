@@ -15,10 +15,11 @@ namespace Player {
 namespace Shadow {
 
 /* Player::Shadow::ControlWeaponBase (class name from RTTI): the control object ShadowWeapon makes
- * for the kind of the held weapon (vtable USA (GUPE8P) 0x80547B90; its deleting destructor is
+ * for the type of the held weapon (vtable USA (GUPE8P) 0x80547B90; its deleting destructor is
  * emitted in PlayerShadowWeapon.cpp). Update's name is inferred from ShadowWeapon::Update, which
  * calls it with its time step. The derived constructors (Lockon at 0x8023D488, Stick at 0x8023D708)
- * store the owner between the base and the derived vtable pointer, so the owner is a base member. */
+ * store the owner between the base and the derived vtable pointer, so the owner is a base
+ * member. */
 class ShadowWeapon;
 class ControlWeaponBase {
   public:
@@ -34,7 +35,7 @@ struct IKEventArgs;
 namespace Shadow {
 
 /* Player::Shadow::ShadowWeapon (class name from RTTI): the weapon a Shadow player holds. It keeps
- * the held Weapon::WeaponBase at 0x34 and the control object made for its kind at 0x3C. Method
+ * the held Weapon::WeaponBase at 0x34 and the control object made for its type at 0x3C. Method
  * names are inferred unless noted; the vtable is at USA (GUPE8P) 0x80547B3C. */
 class ShadowWeapon : public WeaponBase {
   public:
@@ -44,7 +45,7 @@ class ShadowWeapon : public WeaponBase {
     virtual void UnkSlot2(int arg0, int arg1);
     virtual void fn_800ADDD8(const boost::shared_ptr<Weapon::WeaponBase> &arg0, int arg1);
     virtual boost::shared_ptr<Weapon::WeaponBase> fn_800813B8();
-    virtual Weapon::WeaponType UnkSlot5();
+    virtual Weapon::WeaponKind UnkSlot5();
     virtual int UnkSlot6();
     virtual float UnkSlot7();
     virtual void UnkSlot8();
@@ -62,7 +63,7 @@ class ShadowWeapon : public WeaponBase {
     /* Non-virtual helpers (names inferred). */
     void fn_8023A000(IKEventArgs &args);
     void ReleaseWeapon();
-    void fn_8023A248(int type, int ammo);
+    void fn_8023A248(int kind, int ammo);
     void SetWeapon(const boost::shared_ptr<Weapon::WeaponBase> &weapon, int ammo);
     void fn_8023AA28();
     bool fn_8023AAB4();
@@ -78,7 +79,7 @@ class ShadowWeapon : public WeaponBase {
     /* 0x3C */ ControlWeaponBase *m_control;
     /* 0x40 */ Vector3 m_recoil;
     /* 0x4C */ Vector3 m_gripOffset;
-    /* 0x58 */ float m_gripAngle; /* degrees: 90 times fn_8005B92C of the weapon type */
+    /* 0x58 */ float m_gripAngle; /* degrees: 90 times fn_8005B92C of the weapon kind */
     /* 0x5C */ u32 field_0x5C;    /* not touched by the constructor; size from fn_80239FB0 */
 };
 CHECK_SIZEOF(ShadowWeapon, 0x60);
@@ -86,9 +87,9 @@ CHECK_SIZEOF(ShadowWeapon, 0x60);
 } // namespace Shadow
 } // namespace Player
 
-/* Make the control object for the kinds of held weapon; each is defined with its class in one of
- * the files that follow (placeholder names, C linkage until those files are decompiled; the kind
- * is the weapon's field_0x18: 1 and 6, 2, 3, 5 and 4). */
+/* Make the control object for the types of held weapon (Gun and Laser, Cannon, Lockon, Stick and
+ * Vacuum); each is defined with its class in one of the files that follow (placeholder names, C
+ * linkage until those files are decompiled). */
 extern "C" {
 Player::Shadow::ControlWeaponBase *fn_8023BEDC(Player::Shadow::ShadowWeapon *owner,
                                                const boost::shared_ptr<Weapon::WeaponBase> &weapon);

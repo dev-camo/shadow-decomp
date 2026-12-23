@@ -1,5 +1,5 @@
 /* Weapon::SubMachineGun (class name from RTTI, with Weapon::WeaponGunBase as its only direct base):
- * a gun weapon of type 2. File name inferred from the class. The names of the static and
+ * a gun weapon of kind 2. File name inferred from the class. The names of the static and
  * non-virtual methods are inferred from the code. Definitions are in reverse address order
  * (deferred inlining emits functions last-defined first). */
 #include <cstdio>
@@ -18,8 +18,8 @@
 
 namespace Weapon {
 
-/* The weapon type and bullet kind of the SubMachineGun. */
-static const int kSubMachineGunType = 2;
+/* The weapon kind and bullet kind of the SubMachineGun. */
+static const int kSubMachineGunKind = 2;
 static const int kSubMachineGunBulletKind = 2;
 
 class SubMachineGun : public WeaponGunBase {
@@ -77,7 +77,7 @@ static const UnkWeaponModelDesc_8006465C s_itemModel = {s_itemParts, 1, s_itemNu
 
 /* inline: the original has no out-of-line constructor; Create expands it. */
 inline SubMachineGun::SubMachineGun(const boost::weak_ptr<CharInfo> &owner)
-    : WeaponGunBase(owner, kSubMachineGunType) {
+    : WeaponGunBase(owner, kSubMachineGunKind) {
     field_0x1C = new WeaponModel(owner, &s_weaponModel);
 }
 
@@ -85,7 +85,7 @@ void SubMachineGun::Initialize() {
     printf("%s::Initialize\n", s_name);
     fn_8006B50C(0x3A, 0);
     fn_80051CC8(kSubMachineGunBulletKind);
-    fn_8005B760(kSubMachineGunType);
+    fn_8005B760(kSubMachineGunKind);
 }
 
 void SubMachineGun::Finalize() {

@@ -8,8 +8,8 @@
 
 namespace Weapon {
 
-WeaponBase::WeaponBase(const boost::weak_ptr<CharInfo> &owner, int arg1, int arg2)
-    : m_owner(owner), field_0x14(static_cast<WeaponType>(arg1)), field_0x18(arg2), field_0x1C(0) {
+WeaponBase::WeaponBase(const boost::weak_ptr<CharInfo> &owner, int kind, int type)
+    : m_owner(owner), m_kind(static_cast<WeaponKind>(kind)), m_type(type), field_0x1C(0) {
     field_0x2C = 0.0f;
     field_0x30 = 0.0f;
     field_0x34 = 0.0f;
@@ -48,7 +48,7 @@ void WeaponBase::fn_8005CF38() {
 }
 
 float WeaponBase::fn_8005CF14() {
-    return fn_80051AC8(field_0x14);
+    return fn_80051AC8(m_kind);
 }
 
 Vector3 WeaponBase::fn_8005CEF8() {
@@ -56,11 +56,11 @@ Vector3 WeaponBase::fn_8005CEF8() {
 }
 
 float WeaponBase::fn_8005CED4() {
-    return fn_8005B904(field_0x14);
+    return fn_8005B904(m_kind);
 }
 
 float WeaponBase::fn_8005CEB0() {
-    return fn_8005B8DC(field_0x14);
+    return fn_8005B8DC(m_kind);
 }
 
 void WeaponBase::Update(float dt) {}

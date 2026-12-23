@@ -37,8 +37,8 @@ static const float s_flameRadius = MetersToUnits(1.0f);
 
 namespace {
 
-/* The weapon type of Torch0300. */
-const int kTorchType = 0x26;
+/* The weapon kind of Torch0300. */
+const int kTorchKind = 0x26;
 
 /* The flame effect of the torch and its item. */
 const int kFlameEffect = 0x19;
@@ -49,7 +49,7 @@ const int kFlameEffect = 0x19;
  * Weapon::Stick. */
 class Torch : public Weapon::WeaponStickBase {
   public:
-    Torch(const boost::weak_ptr<CharInfo> &owner, int type, int resourceKey,
+    Torch(const boost::weak_ptr<CharInfo> &owner, int kind, int resourceKey,
           const UnkWeaponModelDesc_8006465C *desc, float arg2);
     virtual ~Torch();
     virtual void fn_8005CFF0(const Vector3 *position, const UnkRotation3 *rotation);
@@ -103,9 +103,9 @@ class TorchItem : public Weapon::Item {
 CHECK_OFFSETOF(TorchItem, m_flamePosition, 0x10);
 CHECK_SIZEOF(TorchItem, 0x24);
 
-Torch::Torch(const boost::weak_ptr<CharInfo> &owner, int type, int resourceKey,
+Torch::Torch(const boost::weak_ptr<CharInfo> &owner, int kind, int resourceKey,
              const UnkWeaponModelDesc_8006465C *desc, float arg2)
-    : WeaponStickBase(owner, type, arg2) {
+    : WeaponStickBase(owner, kind, arg2) {
     m_hidden = false;
     field_0x1C = new WeaponModel(m_owner, resourceKey, desc);
     //! @bug m_flamePosition is unset here (Vector3's default constructor leaves it), yet
@@ -362,7 +362,7 @@ const UnkWeaponModelDesc_8006465C s_itemModel = {s_itemParts, 1, s_itemNumbers, 
 void Initialize() {
     printf("%s::Initialize\n", s_name);
     fn_8006B50C(0x26, 0);
-    fn_8005B760(kTorchType);
+    fn_8005B760(kTorchKind);
 }
 
 void Finalize() {
@@ -370,7 +370,7 @@ void Finalize() {
 }
 
 Weapon::WeaponBase *Create(const boost::weak_ptr<CharInfo> &owner) {
-    return new Torch(owner, kTorchType, RESOURCE_STAGE_GADGET, &s_weaponModel, 1.0f);
+    return new Torch(owner, kTorchKind, RESOURCE_STAGE_GADGET, &s_weaponModel, 1.0f);
 }
 
 Weapon::Item *CreateItem() {

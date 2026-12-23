@@ -1,5 +1,5 @@
 /* Weapon::BlackSword (class name from RTTI, with Weapon::WeaponStickBase as its only direct base):
- * a weapon stick of type 0x1F that strikes along the line between the positions of its model's
+ * a weapon stick of kind 0x1F that strikes along the line between the positions of its model's
  * frames 0 and 1 and keeps a 7-point Test::EffLocusMultiVtx trail on the blade. File name inferred
  * from the class. Member names and the names of the static and non-virtual methods are inferred
  * from the code. Definitions are in reverse address order (deferred inlining emits functions
@@ -20,8 +20,8 @@
 
 namespace Weapon {
 
-/* The weapon type of the BlackSword (passed to WeaponStickBase as its type). */
-static const int kBlackSwordType = 0x1F;
+/* The weapon kind of the BlackSword (passed to WeaponStickBase as its kind). */
+static const int kBlackSwordKind = 0x1F;
 
 class BlackSword : public WeaponStickBase {
   public:
@@ -105,7 +105,7 @@ void BlackSword::Initialize() {
     fn_8006B50C(0x1A, 0);
     fn_8006B50C(0x2, 0);
     fn_8006B50C(0x1B, 0);
-    fn_8005B760(kBlackSwordType);
+    fn_8005B760(kBlackSwordKind);
 }
 
 void BlackSword::Finalize() {
@@ -113,7 +113,7 @@ void BlackSword::Finalize() {
 }
 
 BlackSword::BlackSword(const boost::weak_ptr<CharInfo> &owner)
-    : WeaponStickBase(owner, kBlackSwordType, 4.0f) {
+    : WeaponStickBase(owner, kBlackSwordKind, 4.0f) {
     field_0x1C = new WeaponModel(owner, &s_weaponModel);
     field_0x3C = false;
     m_trail = 0;

@@ -8,7 +8,7 @@
 namespace {
 
 /* ControlLockon (class name from RTTI, @unnamed@PlayerShadowWeaponLockon_cpp@::ControlLockon):
- * the control object of a held lock-on weapon (kind 3). Member names are inferred. */
+ * the control object of a held lock-on weapon (type Lockon). Member names are inferred. */
 class ControlLockon : public Player::Shadow::ControlWeaponBase {
   public:
     ControlLockon(Player::Shadow::ShadowWeapon *owner,

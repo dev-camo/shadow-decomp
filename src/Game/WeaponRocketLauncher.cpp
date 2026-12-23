@@ -1,6 +1,6 @@
 /* Weapon::RocketLauncher (class name from RTTI, with Weapon::WeaponLockonBase as its only direct
- * base): lock-on rocket launcher shared by RocketLauncher4 (lock-on 4, type 0x13) and
- * RocketLauncher8 (lock-on 8, type 0x14). File name inferred from the class. The names of the
+ * base): lock-on rocket launcher shared by RocketLauncher4 (lock-on 4, kind 0x13) and
+ * RocketLauncher8 (lock-on 8, kind 0x14). File name inferred from the class. The names of the
  * static and non-virtual methods are inferred from the code. Definitions are in reverse address
  * order (deferred inlining emits functions last-defined first). */
 #include <cstdio>
@@ -24,13 +24,13 @@
 
 namespace Weapon {
 
-/* Lock-on counts, weapon types, and bullet kinds for RocketLauncher4 and RocketLauncher8. */
+/* Lock-on counts, weapon kinds, and bullet kinds for RocketLauncher4 and RocketLauncher8. */
 static const int kRocketLauncher4LockonType = 4;
-static const int kRocketLauncher4Type = 0x13;
+static const int kRocketLauncher4Kind = 0x13;
 static const int kRocketLauncher4BulletKind = 0x13;
 
 static const int kRocketLauncher8LockonType = 8;
-static const int kRocketLauncher8Type = 0x14;
+static const int kRocketLauncher8Kind = 0x14;
 static const int kRocketLauncher8BulletKind = 0x14;
 
 /* Non-const static shot interval stored in .sdata (0.25f; name inferred). */
@@ -38,14 +38,14 @@ static float s_shotInterval = 0.25f;
 
 class RocketLauncher : public WeaponLockonBase {
   public:
-    RocketLauncher(const boost::weak_ptr<CharInfo> &owner, int lockonType, int weaponType,
+    RocketLauncher(const boost::weak_ptr<CharInfo> &owner, int lockonType, int kind,
                    const UnkWeaponModelDesc_8006465C *modelDesc);
     virtual ~RocketLauncher();
     /* Forwards field_0x1C unchecked after construction; requires a live model. */
     virtual void fn_8005CFF0(const Vector3 *position, const UnkRotation3 *rotation);
     /* Advances the base lock-on weapon and field_0x1C model by dt, updates lock-on tracking from
      * frame 1 (WeaponModel::GetFrameMatrix falls back to frame 0 when index 1 is out of range) with
-     * range fn_80051AC8(field_0x14), and advances the lock-on timer. Requires a live field_0x1C
+     * range fn_80051AC8(m_kind), and advances the lock-on timer. Requires a live field_0x1C
      * model with usable frame-0 storage. */
     virtual void Update(float dt);
     /* Overrides WeaponBase::fn_8005C0DC (which returns false) to return true. */
@@ -78,7 +78,7 @@ class RocketLauncher : public WeaponLockonBase {
      * expired owner falls back to global storage). */
     static void PlayShotEffects(int kind, const Matrix34 *matrix,
                                 const boost::weak_ptr<CharInfo> &owner);
-    /* Forwards kRocketLauncher4Type, matrix, and lbl_805EF980 to PlayShotEffects (same matrix and
+    /* Forwards kRocketLauncher4Kind, matrix, and lbl_805EF980 to PlayShotEffects (same matrix and
      * sound-manager preconditions). */
     static void PlayShotEffectsAt(const Matrix34 *matrix);
 
@@ -142,8 +142,8 @@ static const UnkWeaponModelDesc_8006465C s_itemModel8 = {s_itemParts8, 2, s_item
 
 /* inline: the original has no out-of-line constructor; Create4 and Create8 expand it. */
 inline RocketLauncher::RocketLauncher(const boost::weak_ptr<CharInfo> &owner, int lockonType,
-                                      int weaponType, const UnkWeaponModelDesc_8006465C *modelDesc)
-    : WeaponLockonBase(owner, lockonType, weaponType) {
+                                      int kind, const UnkWeaponModelDesc_8006465C *modelDesc)
+    : WeaponLockonBase(owner, lockonType, kind) {
     field_0x1C = new WeaponModel(owner, modelDesc);
 }
 
@@ -159,15 +159,15 @@ void RocketLauncher::fn_8005CFF0(const Vector3 *position, const UnkRotation3 *ro
 void RocketLauncher::Update(float dt) {
     WeaponLockonBase::fn_8005FAF0(dt);
     field_0x1C->fn_800632A0(dt);
-    fn_8005F854(field_0x1C->GetFrameMatrix(1), fn_80051AC8(field_0x14));
+    fn_8005F854(field_0x1C->GetFrameMatrix(1), fn_80051AC8(m_kind));
     fn_8005FACC(dt);
 }
 
 float RocketLauncher::fn_80276BE4(const boost::shared_ptr<LockonTarget> &target, int frameIndex) {
     Matrix34 *matrix = field_0x1C->GetFrameMatrix(frameIndex + 2);
-    fn_80051C34(field_0x14, fn_800690E4(this, matrix, target));
+    fn_80051C34(m_kind, fn_800690E4(this, matrix, target));
     PlayBackblastEffects();
-    PlayShotEffects(field_0x14, matrix, GetOwner());
+    PlayShotEffects(m_kind, matrix, GetOwner());
     fn_8005F878(1);
     return s_shotInterval;
 }
@@ -195,7 +195,7 @@ void RocketLauncher::Initialize4() {
     fn_8006B50C(0x43, 0);
     fn_8006B50C(0x44, 0);
     fn_80051CC8(kRocketLauncher4BulletKind);
-    fn_8005B760(kRocketLauncher4Type);
+    fn_8005B760(kRocketLauncher4Kind);
 }
 
 void RocketLauncher::Finalize4() {
@@ -204,7 +204,7 @@ void RocketLauncher::Finalize4() {
 }
 
 WeaponBase *RocketLauncher::Create4(const boost::weak_ptr<CharInfo> &owner) {
-    return new RocketLauncher(owner, kRocketLauncher4LockonType, kRocketLauncher4Type,
+    return new RocketLauncher(owner, kRocketLauncher4LockonType, kRocketLauncher4Kind,
                               &s_weaponModel4);
 }
 
@@ -213,7 +213,7 @@ Item *RocketLauncher::CreateItem4() {
 }
 
 void RocketLauncher::PlayShotEffectsAt(const Matrix34 *matrix) {
-    PlayShotEffects(kRocketLauncher4Type, matrix, lbl_805EF980);
+    PlayShotEffects(kRocketLauncher4Kind, matrix, lbl_805EF980);
 }
 
 void RocketLauncher::Initialize8() {
@@ -221,7 +221,7 @@ void RocketLauncher::Initialize8() {
     fn_8006B50C(0x45, 0);
     fn_8006B50C(0x46, 0);
     fn_80051CC8(kRocketLauncher8BulletKind);
-    fn_8005B760(kRocketLauncher8Type);
+    fn_8005B760(kRocketLauncher8Kind);
 }
 
 void RocketLauncher::Finalize8() {
@@ -230,7 +230,7 @@ void RocketLauncher::Finalize8() {
 }
 
 WeaponBase *RocketLauncher::Create8(const boost::weak_ptr<CharInfo> &owner) {
-    return new RocketLauncher(owner, kRocketLauncher8LockonType, kRocketLauncher8Type,
+    return new RocketLauncher(owner, kRocketLauncher8LockonType, kRocketLauncher8Kind,
                               &s_weaponModel8);
 }
 

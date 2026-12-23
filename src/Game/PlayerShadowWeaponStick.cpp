@@ -7,7 +7,7 @@
 namespace {
 
 /* ControlStick (class name from RTTI, @unnamed@PlayerShadowWeaponStick_cpp@::ControlStick): the
- * control object of a held stick weapon (kind 5). */
+ * control object of a held stick weapon (type Stick). */
 class ControlStick : public Player::Shadow::ControlWeaponBase {
   public:
     ControlStick(Player::Shadow::ShadowWeapon *owner,

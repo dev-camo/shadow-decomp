@@ -30,10 +30,10 @@ static const float s_gravity = MetersToUnits(-6.0f);
 class Impl : public Task {
   public:
     /* Requires a live task manager from TaskManager::Instance() when called through the
-     * creation functions below. When fn_8005B9D4 creates no item for itemType and arg4, the task
+     * creation functions below. When fn_8005B9D4 creates no item for weaponKind and arg4, the task
      * finishes at once. */
     Impl(Task *parent, const Vector3 &position, const UnkRotation3 &rotation,
-         const Vector3 &velocity, int itemType, int arg4);
+         const Vector3 &velocity, int weaponKind, int arg4);
     virtual ~Impl();
     /* Requires m_item to be set (the first test reads its field_0xC without a null check). The
      * constructor sets the finished flag when it gets no item; that Update is then not called for
@@ -61,14 +61,14 @@ class Impl : public Task {
 CHECK_SIZEOF(Impl, 0x80);
 
 Impl::Impl(Task *parent, const Vector3 &position, const UnkRotation3 &rotation,
-           const Vector3 &velocity, int itemType, int arg4)
+           const Vector3 &velocity, int weaponKind, int arg4)
     : Task(parent) {
     m_name = "ScatteringWeapon";
     /* As in the original, bit 1 is tested and the result discarded. */
     m_sweepFlags.Test(1);
     m_velocity = velocity;
     m_time = 0.0f;
-    m_item = fn_8005B9D4(itemType, arg4);
+    m_item = fn_8005B9D4(weaponKind, arg4);
     if (!m_item) {
         Finish();
         return;
@@ -186,17 +186,17 @@ void ClipToSurface(Vector3 *position, Vector3 *velocity, const Vector3 &origin) 
 
 /* See fn_80221BA8.h. */
 void fn_80221BA8(const Vector3 &position, const UnkRotation3 &rotation, const Vector3 &arg2,
-                 int itemType, int arg4) {
+                 int weaponKind, int arg4) {
     Task *parent = TaskManager::Instance()->GetTaskRoot(11);
-    new Impl(parent, position, rotation, arg2, itemType, arg4);
+    new Impl(parent, position, rotation, arg2, weaponKind, arg4);
 }
 
 /* See fn_80221BA8.h. */
 void fn_80221B08(const Vector3 &origin, const Vector3 &position, const UnkRotation3 &rotation,
-                 const Vector3 &velocity, int itemType, int arg4) {
+                 const Vector3 &velocity, int weaponKind, int arg4) {
     Task *parent = TaskManager::Instance()->GetTaskRoot(11);
     Vector3 start(position);
     Vector3 speed(velocity);
     ClipToSurface(&start, &speed, origin);
-    new Impl(parent, start, rotation, speed, itemType, arg4);
+    new Impl(parent, start, rotation, speed, weaponKind, arg4);
 }

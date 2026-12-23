@@ -15,8 +15,8 @@
 namespace {
 
 /* ControlCannon (class name from RTTI, @unnamed@PlayerShadowWeaponCannon_cpp@::ControlCannon):
- * the control object of a held cannon (kind 2). It also keeps an aiming effect that follows the
- * point the cannon would hit. Member and method names are inferred. */
+ * the control object of a held cannon (type Cannon). It also keeps an aiming effect that follows
+ * the point the cannon would hit. Member and method names are inferred. */
 class ControlCannon : public Player::Shadow::ControlWeaponBase {
   public:
     ControlCannon(Player::Shadow::ShadowWeapon *owner,
@@ -107,12 +107,12 @@ void ControlCannon::Update(float dt) {
     }
 }
 
-/* Creates the aiming effect (0x17B for weapon types 15 and 16, 0x177 otherwise) for the
+/* Creates the aiming effect (0x17B for weapon kinds 15 and 16, 0x177 otherwise) for the
  * character info at lbl_805EF980 and hides it (flag 8). */
 void ControlCannon::CreateAimEffect() {
     if (m_aimEffect.expired()) {
         int id;
-        switch (m_weapon->GetType()) {
+        switch (m_weapon->GetKind()) {
         case 15:
         case 16:
             id = 0x17B;

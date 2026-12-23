@@ -44,6 +44,7 @@
 #include "Game/fn_80169BB0.h"
 #include "Game/AudioManager.h"
 #include "Game/UnkString_8004F888.h"
+#include "Game/WeaponBase.h"
 #include "layout_check.h"
 #include <cstdio>
 
@@ -160,12 +161,12 @@ void StartAttackCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver) {
         if (player->field_0xA8.Test(2)) {
             if (player->field_0xA8.Test(0x1F)) {
                 switch (player->field_0x238->UnkSlot6()) {
-                case 1:
-                case 3:
-                case 6:
+                case Weapon::Type::Gun:
+                case Weapon::Type::Lockon:
+                case Weapon::Type::Laser:
                     player->field_0x238->UnkSlot8();
                     break;
-                case 5:
+                case Weapon::Type::Stick:
                     player->field_0x22C->fn_800A7F14(Behavior::InitializeArgs(0x19));
                     break;
                 }
@@ -348,11 +349,11 @@ void AddWeaponCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver) {
     boost::shared_ptr<PlayerBase> player = fn_8009CC30(receiver);
     if (player) {
         if (player->field_0xA8.Test(0x1F)) {
-            if (m_weaponType != player->field_0x238->UnkSlot5()) {
+            if (m_weaponKind != player->field_0x238->UnkSlot5()) {
                 player->field_0x238->UnkSlot11();
             }
         }
-        player->field_0x238->UnkSlot2(m_weaponType, field_0x18);
+        player->field_0x238->UnkSlot2(m_weaponKind, field_0x18);
         fn_8034DF48(6, player->field_0x54);
         m_flags |= FLAG_RECEIVED;
     }
