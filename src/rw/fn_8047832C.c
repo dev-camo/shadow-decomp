@@ -24,7 +24,7 @@
         fn_8047DB84(&error_);                                                                      \
     } while (0)
 
-rtCharsetGlobals lbl_8056DD68 = {0};
+RtCharsetBuffer lbl_8056DD68 = {0};
 
 /* the character that is not drawn: a space, until a string is printed without hiding spaces */
 RwChar lbl_805EDE70 = ' ';
@@ -40,121 +40,116 @@ RwInt32 fn_8047832C(const RwChar *string, RwUInt32 count, RtCharset *charSet, Rw
      * into the stack slot that fn_80478AE8 wrote the font raster size to: first that size
      * (discarded), then the camera raster height */
     RwInt32 screenHeight;
+    RwCamera *camera;
     RwRaster *cameraRaster;
     RwInt32 screenWidth;
     RwReal recipHeight;
-    RwReal halfTexelV;
     RwReal recipWidth;
-    RwReal halfTexelU;
+    RwReal recipZ;
     RwReal nearZ;
-    RwIm2DVertex *vertex;
+    RwReal halfTexelU;
+    RwReal halfTexelV;
     RwInt32 numQuads;
-    RwInt32 nextIndex;
-    RwImVertexIndex *index;
-    const RwChar *character;
-    RwInt32 numVertices;
     RwUInt32 i;
 
     fn_80478AE8(&desc, &screenHeight);
     recipHeight = 1.0f / (RwReal)charSet->height;
     recipWidth = 1.0f / (RwReal)charSet->width;
-    cameraRaster = lbl_805F15B4->curCamera->frameBuffer;
+    halfTexelV = recipHeight / 2.0f;
+    /* Matching workaround: the reciprocal width is written out again instead of using its variable.
+     * The original keeps it in f8 (0x804783D8), a register given out after those of the loop's
+     * intermediate values; with recipWidth / 2.0f it is f1. Revisit if another form gives f8. */
+    halfTexelU = 1.0f / (RwReal)charSet->width / 2.0f;
+    camera = lbl_805F15B4->curCamera;
+    cameraRaster = camera->frameBuffer;
     screenHeight = cameraRaster->height;
     screenWidth = cameraRaster->width;
+    recipZ = 1.0f / camera->nearPlane;
     nearZ = RwIm2DGetNearScreenZ();
-    halfTexelV = recipHeight * 0.5f;
-    halfTexelU = recipWidth * 0.5f;
     if (!hideSpaces) {
         lbl_805EDE70 = '\0';
     }
 
-    vertex = vertices;
-    index = indices;
-    character = string;
-    nextIndex = baseIndex;
     numQuads = 0;
-    for (i = 0, numVertices = 0; i < count; i++, character++) {
-        RwInt32 left;
-        RwInt32 top;
-        RwInt32 right;
-        RwInt32 bottom;
+    for (i = 0; i < count; i++) {
+        /* The character on the screen and in the character set. w and h hold the right and the
+         * bottom edge, not a size. */
+        RwRect screen;
 
-        if (lbl_805EDE70 == *character) {
+        if (string[i] == lbl_805EDE70) {
             continue;
         }
-        top = y;
-        bottom = y + desc.height;
-        left = x + desc.width * i;
-        right = left + desc.width;
-        if (y < screenHeight && bottom > 0 && left < screenWidth && right > 0) {
-            RwUInt32 code = *character - ' ';
-            RwInt32 u0 = (code % desc.tile_width) * desc.width_internal;
-            RwInt32 v0 = (code / desc.tile_width) * desc.height_internal;
-            RwInt32 u1 = u0 + desc.width;
-            RwInt32 v1 = v0 + desc.height;
-            RwReal uLeft;
-            RwReal vTop;
-            RwReal vBottom;
-            RwReal uRight;
+        screen.x = x + desc.width * i;
+        screen.y = y;
+        screen.w = screen.x + desc.width;
+        screen.h = y + desc.height;
+        if (screen.y < screenHeight && screen.h > 0 && screen.x < screenWidth && screen.w > 0) {
+            RwUInt32 code = string[i] - ' ';
+            RwRect source;
+            RwIm2DVertex *vertex;
+            RwImVertexIndex *index;
+            RwInt32 firstIndex;
             RwInt32 k;
 
-            if (y < 0) {
-                v0 -= y;
-                top = 0;
+            source.y = code / desc.tilewidth;
+            source.x = code % desc.tilewidth;
+            source.x *= desc.width_internal;
+            source.y *= desc.height_internal;
+            source.w = source.x + desc.width;
+            source.h = source.y + desc.height;
+
+            if (screen.y < 0) {
+                source.y -= screen.y;
+                screen.y = 0;
             }
-            if (bottom > screenHeight - 1) {
-                bottom = screenHeight - 1;
-                v1 = v0 + (bottom - top);
+            if (screen.h > screenHeight - 1) {
+                screen.h = screenHeight - 1;
+                source.h = source.y + (screen.h - screen.y);
             }
-            if (left < 0) {
-                u0 -= left;
-                left = 0;
+            if (screen.x < 0) {
+                source.x -= screen.x;
+                screen.x = 0;
             }
-            if (right > screenWidth - 1) {
-                right = screenWidth - 1;
-                u1 = u0 + (right - left);
+            if (screen.w > screenWidth - 1) {
+                screen.w = screenWidth - 1;
+                source.w = source.x + (screen.w - screen.x);
             }
 
-            uLeft = recipWidth * (RwReal)u0 + halfTexelU;
-            vTop = recipHeight * (RwReal)v0 + halfTexelV;
-            vertex[0].u = uLeft;
-            vertex[0].v = vTop;
-            vBottom = recipHeight * (RwReal)v1 + halfTexelV;
-            vertex[1].u = uLeft;
-            vertex[1].v = vBottom;
-            uRight = recipWidth * (RwReal)u1 + halfTexelU;
-            vertex[2].u = uRight;
-            vertex[2].v = vBottom;
-            vertex[3].u = uRight;
-            vertex[3].v = vTop;
-            vertex[0].x = (RwReal)left;
-            vertex[0].y = (RwReal)top;
-            vertex[1].x = (RwReal)left;
-            vertex[1].y = (RwReal)bottom;
-            vertex[2].x = (RwReal)right;
-            vertex[2].y = (RwReal)bottom;
-            vertex[3].x = (RwReal)right;
-            vertex[3].y = (RwReal)top;
-
+            vertex = &vertices[numQuads * 4];
+            vertex[0].u = recipWidth * (RwReal)source.x + halfTexelU;
+            vertex[0].v = recipHeight * (RwReal)source.y + halfTexelV;
+            vertex[1].u = recipWidth * (RwReal)source.x + halfTexelU;
+            vertex[1].v = recipHeight * (RwReal)source.h + halfTexelV;
+            vertex[2].u = recipWidth * (RwReal)source.w + halfTexelU;
+            vertex[2].v = recipHeight * (RwReal)source.h + halfTexelV;
+            vertex[3].u = recipWidth * (RwReal)source.w + halfTexelU;
+            vertex[3].v = recipHeight * (RwReal)source.y + halfTexelV;
+            vertex[0].x = (RwReal)screen.x;
+            vertex[0].y = (RwReal)screen.y;
+            vertex[1].x = (RwReal)screen.x;
+            vertex[1].y = (RwReal)screen.h;
+            vertex[2].x = (RwReal)screen.w;
+            vertex[2].y = (RwReal)screen.h;
+            vertex[3].x = (RwReal)screen.w;
+            vertex[3].y = (RwReal)screen.y;
             for (k = 0; k < 4; k++) {
-                vertices[numVertices + k].z = nearZ;
-                vertices[numVertices + k].emissiveColor.red = 255;
-                vertices[numVertices + k].emissiveColor.green = 255;
-                vertices[numVertices + k].emissiveColor.blue = 255;
-                vertices[numVertices + k].emissiveColor.alpha = 255;
+                RwIm2DVertexSetRecipCameraZ(&vertices[numQuads * 4 + k], recipZ);
+                vertices[numQuads * 4 + k].z = nearZ;
+                vertices[numQuads * 4 + k].emissiveColor.red = 255;
+                vertices[numQuads * 4 + k].emissiveColor.green = 255;
+                vertices[numQuads * 4 + k].emissiveColor.blue = 255;
+                vertices[numQuads * 4 + k].emissiveColor.alpha = 255;
             }
-            vertex += 4;
-            numVertices += 4;
-            numQuads++;
 
-            index[0] = nextIndex;
-            index[1] = nextIndex + 1;
-            index[2] = nextIndex + 2;
-            index[3] = nextIndex;
-            index[4] = nextIndex + 2;
-            index[5] = nextIndex + 3;
-            index += 6;
-            nextIndex += 4;
+            firstIndex = baseIndex + numQuads * 4;
+            index = &indices[numQuads * 6];
+            index[0] = firstIndex;
+            index[1] = firstIndex + 1;
+            index[2] = firstIndex + 2;
+            index[3] = firstIndex;
+            index[4] = firstIndex + 2;
+            index[5] = firstIndex + 3;
+            numQuads++;
         }
     }
     return numQuads;
@@ -351,8 +346,8 @@ const RwUInt8 *fn_80478AE8(RtCharsetDesc *desc, RwInt32 *rasterSize) {
         tileHeight = (tileWidth + rtCHARSETFONTCOUNT - 1) / tileWidth;
     } while (size < tileHeight * desc->height_internal);
     desc->count = rtCHARSETFONTCOUNT;
-    desc->tile_width = tileWidth;
-    desc->tile_height = tileHeight;
+    desc->tilewidth = tileWidth;
+    desc->tileheight = tileHeight;
     *rasterSize = size;
     return lbl_8051BD68;
 }
@@ -368,6 +363,60 @@ RtCharset *fn_80478B5C(RtCharset *charSet, RtCharsetDesc *desc) {
     return NULL;
 }
 
+/* Draws one character of the font as palette indices: 1 for its pixels, 0 for the rest of its cell.
+ * Returns the font's rows for the next character.
+ *
+ * The compiler expanded this function in the next one, and that one in fn_80478C14. A debug build
+ * of another GameCube game with this version of the library has both as functions of their own,
+ * with these names, parameters and variables. */
+static inline const RwUInt8 *CharsetGlyphSet(const RwUInt8 *charBitsIn, RtCharsetDesc *desc,
+                                             RwUInt8 *charRow, RwInt32 stride) {
+    RwUInt8 charPixels;
+    RwUInt8 *target;
+    RwInt32 i;
+    RwInt32 height_internal = desc->height_internal;
+    RwInt32 width_internal = desc->width_internal;
+
+    for (i = 0; i < height_internal; i++) {
+        target = charRow;
+        charRow += stride;
+        memset(target, 0, width_internal);
+        for (charPixels = *charBitsIn; charPixels != 0; charPixels >>= 1) {
+            *target++ = charPixels & 1;
+        }
+        charBitsIn++;
+    }
+    return charBitsIn;
+}
+
+/* Draws the font into an image of 8 bits per pixel */
+static inline RwImage *CharsetImageSet(RwImage *image) {
+    RwUInt8 *const charBase = image->cpPixels;
+    RwUInt32 stride = image->stride;
+    RtCharsetDesc desc;
+    RwInt32 i;
+    RwInt32 j;
+    const RwUInt8 *charBitsIn;
+    RwInt32 row;
+    RwInt32 column;
+    RwUInt8 *charRow;
+
+    charBitsIn = fn_80478AE8(&desc, &i);
+    row = 0;
+    column = 0;
+    j = 0;
+    while (j++ < desc.count) {
+        charRow = &charBase[stride * row * desc.height_internal + column * desc.width_internal];
+        charBitsIn = CharsetGlyphSet(charBitsIn, &desc, charRow, stride);
+        column++;
+        if (desc.tilewidth == column) {
+            column = 0;
+            row++;
+        }
+    }
+    return image;
+}
+
 RtCharset *fn_80478C14(RtCharset *charSet, const RwRGBA *foreground, const RwRGBA *background) {
     RtCharset *result = NULL;
 
@@ -380,46 +429,11 @@ RtCharset *fn_80478C14(RtCharset *charSet, const RwRGBA *foreground, const RwRGB
         image = fn_80487D08(rasterSize, rasterSize, 8);
         if (image != NULL) {
             if (fn_80487E18(image) != NULL) {
-                RwRGBA *palette;
-                const RwUInt8 *font;
-                RwUInt8 *pixels;
-                RwInt32 stride;
-                RwInt32 column;
-                RwInt32 row;
-                RwInt32 i;
+                RwRGBA *palette = image->palette;
 
-                palette = image->palette;
                 palette[0] = *background;
                 palette[1] = *foreground;
-                pixels = image->cpPixels;
-                stride = image->stride;
-                font = fn_80478AE8(&desc, &rasterSize);
-                column = 0;
-                row = 0;
-                i = 1;
-                do {
-                    RwUInt8 *line =
-                        pixels + stride * row * desc.height_internal + column * desc.width_internal;
-                    RwInt32 j;
-
-                    for (j = 0; j < desc.height_internal; j++) {
-                        RwUInt8 *pixel = line;
-                        RwUInt8 bits;
-
-                        line += stride;
-                        memset(pixel, 0, desc.width_internal);
-                        for (bits = *font; bits != 0; bits >>= 1) {
-                            *pixel++ = bits & 1;
-                        }
-                        font++;
-                    }
-                    column++;
-                    if (column == desc.tile_width) {
-                        column = 0;
-                        row++;
-                    }
-                } while (i++ < desc.count);
-                fn_80489A1C(charSet, image);
+                fn_80489A1C(charSet, CharsetImageSet(image));
                 result = charSet;
             }
             fn_80487DB0(image);
@@ -467,7 +481,7 @@ void fn_80478F00(void) {
     lbl_8056DD68.vertices = NULL;
     RwFree(lbl_8056DD68.indices);
     lbl_8056DD68.indices = NULL;
-    lbl_8056DD68.open = FALSE;
+    lbl_8056DD68.initialised = FALSE;
 }
 
 RwBool fn_80478F74(void) {
@@ -483,8 +497,8 @@ RwBool fn_80478F74(void) {
         lbl_8056DD68.vertices = NULL;
         return FALSE;
     }
-    lbl_8056DD68.field_0x8 = 0;
-    lbl_8056DD68.field_0x4 = 0;
-    lbl_8056DD68.open = TRUE;
+    lbl_8056DD68.numChars = 0;
+    lbl_8056DD68.charSet = NULL;
+    lbl_8056DD68.initialised = TRUE;
     return TRUE;
 }

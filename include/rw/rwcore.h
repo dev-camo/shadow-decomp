@@ -482,6 +482,10 @@ extern RwGlobals *lbl_805F15B4; /* the engine instance */
 #define RwRenderStateGet(state, value)                                                             \
     (lbl_805F15B4->dOpenDevice.fpRenderStateGet((state), (value)))
 #define RwIm2DGetNearScreenZ() (lbl_805F15B4->dOpenDevice.zBufferNear)
+/* This platform's 2D vertex has no member for the reciprocal of the camera space depth, so the
+ * value is dropped. Inferred from fn_8047832C, whose PlayStation 2 version computes it
+ * (0x0021D30C) and stores it in each vertex (0x0021D53C). */
+#define RwIm2DVertexSetRecipCameraZ(vert, recipz)
 #define RwIm2DRenderPrimitive(primType, vertices, numVertices)                                     \
     (lbl_805F15B4->dOpenDevice.fpIm2DRenderPrimitive((primType), (vertices), (numVertices)))
 #define RwIm2DRenderIndexedPrimitive(primType, vertices, numVertices, indices, numIndices)         \

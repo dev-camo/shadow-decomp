@@ -5,8 +5,8 @@
 #include "layout_check.h"
 
 /* RenderWare character set toolkit: a raster holding a built-in bitmap font, and printing strings
- * with it as 2D immediate mode quads. The type and field names follow the RenderWare 3 RtCharset
- * toolkit, whose layout and behaviour the code matches (inferred). */
+ * with it as 2D immediate mode quads. The two records below and their members have the names of a
+ * debug build of another GameCube game with this version of the library. */
 
 #ifdef __cplusplus
 extern "C" {
@@ -22,23 +22,22 @@ typedef struct RtCharsetDesc {
     /* 0x08 */ RwInt32 width_internal;  /* of a character's cell in the raster */
     /* 0x0C */ RwInt32 height_internal; /* of a character's cell in the raster */
     /* 0x10 */ RwInt32 count;           /* the characters, from the space up */
-    /* 0x14 */ RwInt32 tile_width;      /* the cells across the raster */
-    /* 0x18 */ RwInt32 tile_height;     /* the rows of cells in the raster */
+    /* 0x14 */ RwInt32 tilewidth;       /* the cells across the raster */
+    /* 0x18 */ RwInt32 tileheight;      /* the rows of cells in the raster */
 } RtCharsetDesc;
 CHECK_SIZEOF(RtCharsetDesc, 0x1C);
 
-/* The buffered printing state, held between opening and closing the toolkit (0x18 bytes) */
-typedef struct rtCharsetGlobals {
-    /* 0x00 */ RwBool open;
-    /* 0x04 */ RwInt32 field_0x4;
-    /* 0x08 */ RwInt32 field_0x8;
+/* The buffered printing state, held between opening and closing the toolkit (0x14 bytes) */
+typedef struct RtCharsetBuffer {
+    /* 0x00 */ RwBool initialised;
+    /* 0x04 */ RtCharset *charSet;
+    /* 0x08 */ RwUInt32 numChars;
     /* 0x0C */ RwIm2DVertex *vertices;
     /* 0x10 */ RwImVertexIndex *indices;
-    /* 0x14 */ RwInt32 field_0x14;
-} rtCharsetGlobals;
-CHECK_SIZEOF(rtCharsetGlobals, 0x18);
+} RtCharsetBuffer;
+CHECK_SIZEOF(RtCharsetBuffer, 0x14);
 
-extern rtCharsetGlobals lbl_8056DD68;
+extern RtCharsetBuffer lbl_8056DD68;
 
 /* the toolkit (inferred) */
 RwInt32 fn_8047832C(const RwChar *string, RwUInt32 count, RtCharset *charSet, RwInt32 x, RwInt32 y,
