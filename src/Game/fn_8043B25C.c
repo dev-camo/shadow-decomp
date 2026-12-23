@@ -13,7 +13,9 @@ typedef struct GcaxCurvePoint {
 } GcaxCurvePoint;
 CHECK_SIZEOF(GcaxCurvePoint, 0x8);
 
-static GcaxCurvePoint lbl_8056B090[1025] = {
+#define GCAX_CURVE_POINTS 1025
+
+static GcaxCurvePoint lbl_8056B090[GCAX_CURVE_POINTS] = {
     {0.0f, -96.0f},
     {0.000977f, -60.205997f},
     {0.001953f, -54.1854f},
@@ -1044,8 +1046,9 @@ static GcaxCurvePoint lbl_8056B090[1025] = {
 /* Appends a zeroed node of size bytes to list and calls init on it; NULL when out of memory. */
 GcaxNode *fn_8043B560(u32 size, GcaxList *list, GcaxNodeFunc init) {
     GcaxNode *tail = list->head;
-    GcaxNode *node = gcaxSndMalloc(size);
+    GcaxNode *node = NULL;
 
+    node = gcaxSndMalloc(size);
     if (node == NULL) {
         return NULL;
     }
@@ -1095,17 +1098,8 @@ void fn_8043B4B0(GcaxNode *target, GcaxList *list, GcaxNodeFunc destroy) {
 
 /* Frees every node of list, calling destroy on each first. */
 void fn_8043B44C(GcaxList *list, GcaxNodeFunc destroy) {
-    GcaxNode *next;
-    GcaxNode *node;
-
-    while ((node = list->head) != NULL) {
-        next = node->next;
-
-        if (destroy != NULL) {
-            destroy(node);
-        }
-        fn_8043ACE8(node);
-        list->head = next;
+    while (list->head != NULL) {
+        fn_8043B4B0(list->head, list, destroy);
     }
 }
 
@@ -1133,7 +1127,7 @@ GcaxNode *fn_8043B3DC(GcaxList *list, GcaxNode *node) {
 f32 fn_8043B3A0(f32 db) {
     int i;
 
-    for (i = 0; i < sizeof(lbl_8056B090) / sizeof(lbl_8056B090[0]); i++) {
+    for (i = 0; i < GCAX_CURVE_POINTS; i++) {
         if (lbl_8056B090[i].threshold > db) {
             return lbl_8056B090[i].value;
         }
