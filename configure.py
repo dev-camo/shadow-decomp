@@ -1628,9 +1628,7 @@ config.libs = [
             Object(Matching, "Game/PlayerExecuter.cpp", cflags=cflags_game_cpp),
             # The split covers the whole original file: USA (GUPE8P) .text 0x800CBC1C-0x800D216C
             # (255 functions) with its .ctors, .rodata, .data, .bss, .sdata, .sbss and .sdata2.
-            # The functions match. The first comment of the source says what keeps the file from
-            # linking: the places of three functions, one string and one constant.
-            Object(NonMatching, "Game/FleetHolder.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/FleetHolder.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PowerDeviceCage.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PowerDeviceNaked.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/RainEffect.cpp", cflags=cflags_game_cpp),
