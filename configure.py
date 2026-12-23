@@ -2066,7 +2066,7 @@ config.libs = [
             Object(Matching, "Game/fn_80254E90.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/EscapePlane.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/EscapePlaneRail.cpp", cflags=cflags_game_cpp),
-            Object(NonMatching, "Game/BkNinja.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/BkNinja.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BkNinjaAI.cpp", cflags=cflags_game_cpp),
             # Every function matches, and the image is identical in all three versions with this file
             # linked from source. It is not linked yet: seven weak vtables that the linker takes from

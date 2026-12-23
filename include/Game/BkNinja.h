@@ -72,6 +72,11 @@ struct UnkBkNinjaSetData_802AD968 : public UnkEnemySetDataCommon {
 };
 CHECK_SIZEOF(UnkBkNinjaSetData_802AD968, 0x5C);
 
+/* The placement point that the ninja stands at or warps to (names inferred from the parameters'
+ * names Pos0_* and Pos1_*). It is an enum because the PS2 release stores it in one byte
+ * (SLUS-21261 0x593550), where the GameCube uses four. */
+enum UnkPos_802AD778 { POS_0, POS_1 };
+
 /* BkNinja::BkNinja (class name from RTTI, with EnemyWalkerCommon as its only base). It declares
  * no virtual functions of its own: the overrides reached through secondary bases are declared in
  * the order of their entries appended to the primary vtable (0x238-0x29C of the USA (GUPE8P)
@@ -122,20 +127,20 @@ class BkNinja : public EnemyWalkerCommon {
     /* A random point on the ground within the move range around center (fn_802AD404, behaviour
      * inferred); the enemy's home after ten misses. */
     Vector3 fn_802AD404(const Vector3 &center, float radius);
-    /* Switches between the two placement points (0 and 1). */
+    /* Switches to the other placement point. */
     void fn_802AD778();
     float fn_802AD798();
     float fn_802AD7B4() const;
-    float fn_802AD7D8(int index) const;
+    float fn_802AD7D8(UnkPos_802AD778 pos) const;
     Vector3 fn_802AD810() const;
-    Vector3 fn_802AD840(int index) const;
+    Vector3 fn_802AD840(UnkPos_802AD778 pos) const;
     /* Returns the set data's waitInterval (behaviour from its body). Defined in BkNinjaAI's file,
      * where WaitWarp's Update calls it (0x802AEB94 in USA (GUPE8P)). */
     float fn_802AEB94();
 
     /* 0x270 */ UnkBkNinjaSetData_802AD968 m_setData;
     /* 0x2CC */ EnemyWeapon *field_0x2CC;
-    /* 0x2D0 */ int field_0x2D0;
+    /* 0x2D0 */ UnkPos_802AD778 field_0x2D0;
     /* fn_8017B748 and fn_8017B770 return 0 while it is set. */
     /* 0x2D4 */ bool field_0x2D4;
     /* The vehicle the enemy rides (set by fn_8019B3A0 for appear type 3). */
