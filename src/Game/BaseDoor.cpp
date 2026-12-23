@@ -305,7 +305,7 @@ static const char *fn_802566F8(UnkParamCursor_800CBC20 *cursor) {
 }
 
 /* The descriptor's first hook: passes "BASEDOOR.BIN" and 1 to fn_8006B474. Its signature is
- * inferred from the descriptor's hook type (GadgetTypeInfo::hookA). */
+ * inferred from the descriptor's hook type (GadgetTypeInfo::initialize). */
 extern "C" void fn_802566CC(void) {
     fn_8006B474("BASEDOOR.BIN", 1);
 }

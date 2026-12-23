@@ -92,7 +92,7 @@ void HintController::ReadOwner(SetAdapter *owner) {
 /* The descriptor's first hook: loads stg<stage>/stg<stage>_hint.bin (the stage number is the word
  * at 0xA8 of lbl_8057D6A0) and, when the file is found, builds the table from it and keeps its
  * first array as the entries. Its signature is inferred from the descriptor's hook type
- * (GadgetTypeInfo::hookA). */
+ * (GadgetTypeInfo::initialize). */
 extern "C" void fn_802F2E44(void) {
     /* A function-local static: the original has s_format$132 and its guard init$133 in .sbss. */
     static const char *s_format = "stg%04d/stg%04d_hint.bin";
@@ -113,7 +113,7 @@ extern "C" void fn_802F2E44(void) {
 
 /* The descriptor's second hook: deletes the table and frees the file when they exist, and clears
  * the entries. Its signature is inferred from the descriptor's hook type
- * (GadgetTypeInfo::hookB). */
+ * (GadgetTypeInfo::finalize). */
 extern "C" void fn_802F2DEC(void) {
     if (s_table != 0) {
         delete s_table;

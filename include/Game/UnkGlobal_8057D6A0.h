@@ -95,9 +95,9 @@ struct UnkRecord_802039C8 {
     /* The stage's number (see GetStageId): Fan compares it with 501, BkWorm with 601 and
      * NpcEggMonitor's constructor with 402. */
     /* 0x00 */ s32 field_0x0;
-    /* ThreatObjHolder compares it with 9 to pick its model table, FallBuildingHolder's hookA
-     * with 12 and 5 to limit the building type, and GrindGadget's hookA with 13 to pick
-     * its PTB file. */
+    /* ThreatObjHolder compares it with 9 to pick its model table, FallBuildingHolder's initialize
+     * hook with 12 and 5 to limit the building type, and GrindGadget's initialize hook with 13 to
+     * pick its PTB file. */
     /* 0x04 */ s32 field_0x4;
     /* 0x08 */ u8 field_0x8;
     /* When the SET_CHARACTOR gadget places a character whose fn_80073708 returns false, it also

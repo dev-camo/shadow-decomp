@@ -248,12 +248,12 @@ void Cage::ScaleBoundingSpheres() {
 
 } // namespace Cage
 
-/* The descriptor's hookA: lists the model file that the constructor loads. */
+/* The descriptor's initialize hook: lists the model file that the constructor loads. */
 extern "C" void fn_800F2228(void) {
     fn_8006B474("CASE.BIN", 1);
 }
 
-/* The descriptor's hookB; empty. */
+/* The descriptor's finalize hook; empty. */
 extern "C" void fn_800F2224(void) {}
 
 void Cage::Cage::Create(SetAdapter *owner) {
