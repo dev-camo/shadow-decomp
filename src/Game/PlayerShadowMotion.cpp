@@ -195,8 +195,7 @@ void ShadowMotion::fn_8006CB7C(int arg0, float arg1) {
 
 void ShadowMotion::UnkSlot3(std::vector<void *> &objects) {
     if (field_0x60.Test(2)) {
-        RpClump *clump = field_0x45C->field_0x0;
-        objects.push_back(clump);
+        objects.push_back(field_0x45C->fn_8027E4D8());
         field_0x7E0->fn_800B01C0(objects);
         field_0x7E4->fn_800B5C0C(objects);
         if (field_0x7E8 != 0) {
@@ -209,7 +208,7 @@ void ShadowMotion::UnkSlot13() {
     if (field_0x60.Test(3)) {
         field_0x60.Reset(3);
         if (field_0x45C != 0) {
-            fn_80038F94(field_0x45C->field_0x0);
+            fn_80038F94(field_0x45C->fn_8027E4D8());
         }
         if (field_0x7E0 != 0) {
             field_0x7E0->fn_800B0014();
@@ -230,7 +229,7 @@ void ShadowMotion::UnkSlot14() {
     if (!field_0x60.Test(3)) {
         field_0x60.Set(3);
         if (field_0x45C != 0) {
-            fn_80038FC0(field_0x45C->field_0x0);
+            fn_80038FC0(field_0x45C->fn_8027E4D8());
         }
         if (field_0x7E0 != 0) {
             field_0x7E0->fn_800AFFF0();
@@ -465,7 +464,7 @@ void ShadowMotion::fn_800B44B4() {
 void ShadowMotion::fn_800B442C() {
     RpClump *clump = 0;
     if (field_0x45C != 0) {
-        clump = field_0x45C->field_0x0;
+        clump = field_0x45C->fn_8027E4D8();
         delete field_0x45C;
     }
     if (field_0x3E8 != 0) {
