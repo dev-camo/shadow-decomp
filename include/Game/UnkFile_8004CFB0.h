@@ -48,6 +48,14 @@ class UnkFile_8004CFB0 {
     UnkFile_8004CFB0(const char *name, Sonicteam::System::IHeap *heap);
     /* Releases the file (fn_8004CB20). */
     ~UnkFile_8004CFB0();
+    /* Creates the clump stored in the entry called name and returns it, or returns null when there
+     * is no such entry.
+     * Matching workaround: an inferred inline member (name inferred), of which no copy is known.
+     * DebugDisp's LoadModels (USA (GUPE8P) 0x802E0F60) does this five times. It stays a call in the
+     * constructor of its own file (0x802E1524), which the compiler does only to a function that
+     * contains a call that could be expanded as well. Revisit when a release with a
+     * copy turns up. */
+    RpClump *LoadClump(const char *name);
 
     /* The constructor clears the first byte; fn_8004C910 treats the file as loaded when this
      * string is not empty or m_asyncBuf.ptr is not null (inferred). */
@@ -123,6 +131,11 @@ bool fn_8004CDF4(UnkFile_8004CFB0 *file, const char *name);
  * queue refused it (behaviour from its body). */
 bool fn_8004CC6C(UnkFile_8004CFB0 *file, const char *name, void (*callback)(void *), void *user,
                  void *buffer, u32 size);
+}
+
+inline RpClump *UnkFile_8004CFB0::LoadClump(const char *name) {
+    int index = fn_8004C910(this, name);
+    return index != -1 ? fn_8004BB24(this, index, 0, 0) : 0;
 }
 
 /* The task of layer 0, stored by GameSystem's fn_801E2234 and used as parent for TOneFileNotice
