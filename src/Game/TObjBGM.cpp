@@ -28,6 +28,25 @@ struct UnkBgmList_801D6914 {
     void fn_801D6914();
     void fn_801D69B4();
 
+    /* The names of the inline members below are inferred. The North American Xbox release has a
+     * copy of UpdateSampleCount (0x25C530).
+     *
+     * Matching workaround: the destructor and Reset are inferred inline members, of which no copy
+     * is known. fn_801D6A4C uses the one, TObjBGM's fn_801D7128 the other, and both stay calls in
+     * this file (USA (GUPE8P) 0x801D7334 and 0x801D7238), as fn_801D6914 and fn_801D69B4 do, which
+     * use UpdateSampleCount: the compiler leaves functions of their size only if they contain a
+     * call that could be expanded as well. Revisit when a release with copies turns up. */
+    ~UnkBgmList_801D6914() {}
+
+    void Reset() {
+        ADXT_ResetEntry(field_0x8);
+        field_0x0 = -1;
+    }
+
+    void UpdateSampleCount() {
+        field_0x4 = ADXT_GetNumSmpl(field_0x8);
+    }
+
     /* 0x00 */ s8 field_0x0;  /* the index of the entered name, -1 for none */
     /* 0x01 */ s8 field_0x1;  /* the index of the next name */
     /* 0x04 */ s32 field_0x4; /* ADXT_GetNumSmpl's last result */
@@ -116,6 +135,12 @@ class TObjBGM : public Task {
      * at most 31 characters: after clearing the 0x20-byte m_fileName, the strcpy at USA
      * 0x801D71D0 copies it there. */
     bool fn_801D7194(const char *name);
+    /* Empties m_fileName. Matching workaround: an inferred inline member (name inferred), like
+     * those of the list: fn_801D7194, which uses it, stays a call in this file (USA 0x801D7604, for
+     * example). Revisit when a release with a copy turns up. */
+    void ClearFileName() {
+        memset(m_fileName, 0, sizeof(m_fileName));
+    }
     void fn_801D71EC();
     void fn_801D7394();
 
@@ -677,7 +702,7 @@ void TObjBGM::fn_801D7394() {
         field_0x38 = -100;
     }
     field_0x3C = -1;
-    memset(m_fileName, 0, sizeof(m_fileName));
+    ClearFileName();
     memset(field_0x70, 0, sizeof(field_0x70));
     ADXT_SetOutVol(m_adxt, field_0x38);
 }
@@ -738,7 +763,7 @@ bool TObjBGM::fn_801D7194(const char *name) {
     if (!name) {
         return false;
     }
-    memset(m_fileName, 0, sizeof(m_fileName));
+    ClearFileName();
     strcpy(m_fileName, name);
     return true;
 }
@@ -746,10 +771,8 @@ bool TObjBGM::fn_801D7194(const char *name) {
 void TObjBGM::fn_801D7128() {
     ADXT_Stop(m_adxt);
     ADXT_Pause(m_adxt, 0);
-    UnkBgmList_801D6914 *list = field_0x4C;
-    if (list) {
-        ADXT_ResetEntry(list->field_0x8);
-        list->field_0x0 = -1;
+    if (field_0x4C) {
+        field_0x4C->Reset();
     }
     field_0x29 = 0;
     field_0x2B &= ~1;
@@ -782,9 +805,8 @@ void TObjBGM::Update(float) {
             if (field_0x2C-- <= 0) {
                 ADXT_Pause(adxt, 0);
                 if (field_0x2A == 2) {
-                    UnkBgmList_801D6914 *list = field_0x4C;
-                    if (list) {
-                        list->field_0x4 = ADXT_GetNumSmpl(list->field_0x8);
+                    if (field_0x4C) {
+                        field_0x4C->UpdateSampleCount();
                     }
                 }
                 field_0x29 = 2;
@@ -955,9 +977,7 @@ void TObjSERIF::Update(float) {
 }
 
 void fn_801D6A4C(UnkBgmList_801D6914 *list) {
-    if (list != 0) {
-        delete list;
-    }
+    delete list;
 }
 
 void UnkBgmList_801D6914::fn_801D69B4() {
@@ -975,14 +995,14 @@ void UnkBgmList_801D6914::fn_801D69B4() {
         ADXT_EntryFname(field_0x8, field_0xC[field_0x0]);
         ADXT_SetSeamlessLp(field_0x8, 0);
         ADXT_StartSeamless(field_0x8);
-        field_0x4 = ADXT_GetNumSmpl(field_0x8);
+        UpdateSampleCount();
     }
 }
 
 void UnkBgmList_801D6914::fn_801D6914() {
     if (ADXT_GetNumFiles(field_0x8) == 0) {
         Sint32 decoded = ADXT_GetDecNumSmpl(field_0x8);
-        field_0x4 = ADXT_GetNumSmpl(field_0x8);
+        UpdateSampleCount();
         if (field_0x4 - decoded < 32000) {
             if (field_0x0 != field_0x1) {
                 field_0x0 = field_0x1;
