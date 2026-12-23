@@ -27,7 +27,7 @@ struct SetHintCollisionParams {
     /* "Brunch": the branch passed with the message, labelled "Brunch Id"; a negative value is
      * labelled "Brunch Id -> Auto" and takes the branch from the mission manager */
     /* 0x14 */ s32 brunch;
-    /* 0x18 */ float range; /* "range", in metres: converted for the Target's field_0x20 */
+    /* 0x18 */ float range; /* "range", in metres: converted for the Target's m_range */
     /* 0x1C */ float sec;   /* "sec": not read by this file */
     /* "flag": 0 "H", 1 "D", 2 "E", 3 "H+D", 4 "H+E", 5 "D+E", 6 "H+D+E", 7 "None" (see
      * CreateTarget) */
@@ -80,7 +80,7 @@ class SetHintCollision : public Gadget {
      * flags have "H" as 0x200000 and "D" as 0x400000: 0x200000 for "flag" 0 and 4, 0x400000 for
      * 1 and 5, 0x600000 for 3 and 6, none for 2; for 7 and values outside 0-7 it creates none
      * and clears bit 0 of m_hintFlags ("E" changes nothing here). When there is a Target, its
-     * field_0x20 is set to "range", converted from metres. */
+     * m_range is set to "range", converted from metres. */
     void CreateTarget();
     /* Moves the Target, when there is one, to the character info's position (the character info
      * must exist). */

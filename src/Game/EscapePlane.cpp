@@ -43,9 +43,9 @@ static s32 s_frameIds[3] = {111, 222, 333};
  * file's start-up function initialises it. */
 static Vector3 s_modelOffset(0.186f, -59.141f, 6.969f);
 
-/* The value that FindFrames stores in each Target's float at 0x20, and what UpdateModelMatrix adds
- * to the y of the character info's position for field_0x24 (names inferred). */
-static const float s_targetField20 = MetersToUnits(100.0f);
+/* The range that FindFrames gives each target, and what UpdateModelMatrix adds to the y of the
+ * character info's position for field_0x24 (names inferred). */
+static const float s_targetRange = MetersToUnits(100.0f);
 static const float s_objectHeight = MetersToUnits(-5.0f);
 
 namespace EscapePlane {
@@ -355,7 +355,7 @@ void SetEscapePlane::FindFrames() {
         m_frames[i] = search.frame;
 
         m_targets[i] = fn_801E72DC(0x800);
-        m_targets[i]->SetField20(s_targetField20);
+        m_targets[i]->SetRange(s_targetRange);
     }
 }
 

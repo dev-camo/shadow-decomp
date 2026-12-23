@@ -30,8 +30,8 @@ using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
 using SonicteamUSA::System::CharaColli::CharaColliBase;
 
-/* The value that UpdateLineTarget stores in the line target's float at 0x20 (name inferred). */
-static const float s_lineTargetField20 = MetersToUnits(2.0f);
+/* The range that UpdateLineTarget gives the line target (name inferred). */
+static const float s_lineTargetRange = MetersToUnits(2.0f);
 
 namespace TurnOver {
 
@@ -289,7 +289,7 @@ void TurnOverTask::UpdatePositions() {
 
 void TurnOverTask::UpdateLineTarget() {
     if (m_lineTarget.get() != 0) {
-        m_lineTarget->SetField20(s_lineTargetField20);
+        m_lineTarget->SetRange(s_lineTargetRange);
 
         Vector3 axis(0.0f, 0.0f, 1.0f);
         Matrix34 matrix;

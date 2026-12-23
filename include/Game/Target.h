@@ -13,7 +13,7 @@ class UnkTargetManager_80060058;
 /* Target (class name from the RTTI record at 0x805E8D78, with no bases): the 0x38-byte object that
  * fn_801E72DC creates. Gadgets keep it in a shared_ptr and move it with their position. Its
  * constructors (0x801E7490, 0x801E752C) set the vtable at 0x8053DBA8 and initialise the position,
- * field_0x14, field_0x20, m_facingLimit, the character pointer and the flag word. */
+ * m_direction, m_range, m_facingLimit, the character pointer and the flag word. */
 class Target {
   public:
     Target(int flags);
@@ -48,12 +48,12 @@ class Target {
     u32 GetFlags() const {
         return m_flags;
     }
-    /* Matching workaround: the same kind of stand-in for the float at 0x20, which SuctionPillar's
+    /* Matching workaround: the same kind of stand-in for m_range, which SuctionPillar's
      * constructor and the code at 0x80104E20 store through an out-of-line operator->; a direct
      * store to the member expands the operator in place and changes SuctionPillar's constructor.
      * Revisit with the accessors above. Name inferred from what it does. */
-    void SetField20(float value) {
-        field_0x20 = value;
+    void SetRange(float value) {
+        m_range = value;
     }
     /* Matching workaround: SlotSwitch sets the limit through an out-of-line operator->
      * (USA 0x8032F848). In IsNotFacing (0x801E9014), reading the field directly makes MWCC
@@ -73,10 +73,14 @@ class Target {
         m_flags = flags;
     }
 
-    /* 0x04 */ float field_0x4;                  /* Squared distance (see TargetSearchList) */
-    /* 0x08 */ Vector3 m_position;               /* fn_800CCE38 sets it (name inferred) */
-    /* 0x14 */ Vector3 field_0x14;               /* (0, 0, -1) from ctors; set by fn_801E73B0 */
-    /* 0x20 */ float field_0x20;                 /* -1.0f from the constructors (meaning unknown) */
+    /* The target monitor of the E3 2005 prototype (G9SJ8P, 0x80242744) prints the members from 0x08
+     * to 0x24 as "Pos", "Dir", "Range" and "DirRang" and m_flags as "Status"; the names m_direction
+     * and m_range are inferred from these labels. */
+    /* 0x04 */ float field_0x4;     /* Squared distance (see TargetSearchList) */
+    /* 0x08 */ Vector3 m_position;  /* fn_800CCE38 sets it (name inferred) */
+    /* 0x14 */ Vector3 m_direction; /* (0, 0, -1) from ctors; set by fn_801E73B0 */
+    /* The distance within which the player can use the target; no limit when it is negative. */
+    /* 0x20 */ float m_range;                    /* -1.0f from the constructors */
     /* 0x24 */ float m_facingLimit;              /* Minimum dot product when bit 1 is set */
     /* 0x28 */ boost::weak_ptr<CharInfo> m_info; /* Set by 0x801E7490 (name inferred). */
     /* 0x30 */ u32 m_flags;                      /* Bit flags (name inferred). */
@@ -84,8 +88,8 @@ class Target {
 };
 CHECK_SIZEOF(Target, 0x38);
 CHECK_OFFSETOF(Target, m_position, 0x8);
-CHECK_OFFSETOF(Target, field_0x14, 0x14);
-CHECK_OFFSETOF(Target, field_0x20, 0x20);
+CHECK_OFFSETOF(Target, m_direction, 0x14);
+CHECK_OFFSETOF(Target, m_range, 0x20);
 CHECK_OFFSETOF(Target, m_facingLimit, 0x24);
 CHECK_OFFSETOF(Target, m_info, 0x28);
 CHECK_OFFSETOF(Target, m_flags, 0x30);

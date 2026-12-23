@@ -200,7 +200,7 @@ void SetHintCollision::CreateTarget() {
     }
 
     if (m_target.get() != 0) {
-        m_target->SetField20(MetersToUnits(m_params.range));
+        m_target->SetRange(MetersToUnits(m_params.range));
     }
 }
 

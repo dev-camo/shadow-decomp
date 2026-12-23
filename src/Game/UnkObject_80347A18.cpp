@@ -148,7 +148,7 @@ static Vector3 fn_803484BC(Matrix34 *matrix) {
     if (!nearest.expired()) {
         /* Locked after the expiry check and used without a null check. */
         boost::shared_ptr<Target> target = nearest.lock();
-        float radius = target->field_0x20;
+        float radius = target->m_range;
         Vector3 point = target->fn_801E73EC(&position);
         float distanceSq = DistanceSquared(point, position);
         if (radius < 0.0f || distanceSq < radius * radius) {

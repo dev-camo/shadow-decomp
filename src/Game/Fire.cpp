@@ -29,8 +29,8 @@ namespace Fire {
 
 const char *Fire::s_name = "Fire";
 
-/* The value that the constructor stores in the Target's float at 0x20 (name inferred). */
-static const float s_targetField20 = MetersToUnits(4.0f);
+/* The range of the target (name inferred). */
+static const float s_targetRange = MetersToUnits(4.0f);
 
 Fire::Fire(Task *parent, SetAdapter *owner) : Gadget(parent, owner), m_scale(1.0f, 1.0f, 1.0f) {
     m_name = s_name;
@@ -61,7 +61,7 @@ Fire::Fire(Task *parent, SetAdapter *owner) : Gadget(parent, owner), m_scale(1.0
     }
 
     m_target = fn_801E7128(boost::weak_ptr<CharInfo>(m_charInfo), 0x80);
-    m_target->SetField20(s_targetField20);
+    m_target->SetRange(s_targetRange);
     UpdatePositions();
 }
 

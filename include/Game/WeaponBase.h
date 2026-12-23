@@ -47,7 +47,7 @@ class WeaponBase {
     virtual float fn_8005CF14();
     /* Returns three constants (0, -1, -2.703125) as a vector. */
     virtual Vector3 fn_8005CEF8();
-    /* Return fn_8005B904 and fn_8005B8DC of m_kind (the floats at 0x28 and 0x2C of the weapon
+    /* Return fn_8005B904 and fn_8005B8DC of m_kind (shootReaction and the float at 0x2C of the
      * kind's description). */
     virtual float fn_8005CED4();
     virtual float fn_8005CEB0();
