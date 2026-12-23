@@ -62,7 +62,7 @@ void cnvStaticYcc420plnToA256V(const CFT_YCC420PLN *src, const CFT_ARGBDST *dst)
             d += 16;
         }
         /* As in the original, the step to the next tile row does not add ywidth - width (the table
-         * converter's yskip does), so it is only correct when width equals ywidth. */
+         * converter does), so it is only correct when width equals ywidth. */
         y += ystep * 3;
         d += dskip;
     }
@@ -71,11 +71,10 @@ void cnvStaticYcc420plnToA256V(const CFT_YCC420PLN *src, const CFT_ARGBDST *dst)
 /* One row of a 4x4 RGBA8 tile's AR half: the alpha bytes ANDed with the table values of the four
  * luma samples, built in v0 and v1. y advances past the four samples. */
 #define CFT_A256_ROW(dst, y, tbl, v0, v1)                                                          \
-    (v0) = (Uint32)(tbl)[(y)[0]] << 24;                                                            \
-    (v0) |= (Uint32)(tbl)[(y)[1]] << 8;                                                            \
-    (v1) = (Uint32)(tbl)[(y)[2]] << 24;                                                            \
-    (v1) |= (Uint32)(tbl)[(y)[3]] << 8;                                                            \
-    (y) += 4;                                                                                      \
+    (v0) = (Uint32)(tbl)[*(y)++] << 24;                                                            \
+    (v0) |= (Uint32)(tbl)[*(y)++] << 8;                                                            \
+    (v1) = (Uint32)(tbl)[*(y)++] << 24;                                                            \
+    (v1) |= (Uint32)(tbl)[*(y)++] << 8;                                                            \
     (dst)[0] &= (v0) | 0x00FF00FF;                                                                 \
     (dst)[1] &= (v1) | 0x00FF00FF
 
@@ -88,27 +87,28 @@ void cnvDynamicYcc420plnToA256UserTable(const CFT_YCC420PLN *src, const CFT_ARGB
     Sint32 wblk = dst->width / 4;
     Sint32 hblk = dst->height / 4;
     Sint32 ywidth = src->ywidth;
-    Sint32 yskip = ywidth * 3 + (ywidth - dst->width);
     Sint32 dskip = (dst->pitch - dst->width) / 4 * 16;
-    const Uint8 *y = src->y;
-    Uint32 *d = dst->buf;
+    Uint32 *d;
+    const Uint8 *y;
     Uint32 v0;
     Uint32 v1;
 
+    y = src->y;
+    d = dst->buf;
     for (i = 0; i < hblk; i++) {
         for (j = 0; j < wblk; j++) {
             CFT_A256_ROW(d, y, tbl, v0, v1);
-            y += ywidth - 4;
+            y = y + ywidth - 4;
             CFT_A256_ROW(d + 2, y, tbl, v0, v1);
-            y += ywidth - 4;
+            y = y + ywidth - 4;
             CFT_A256_ROW(d + 4, y, tbl, v0, v1);
-            y += ywidth - 4;
+            y = y + ywidth - 4;
             CFT_A256_ROW(d + 6, y, tbl, v0, v1);
-            y += ywidth - 4;
+            y = y + ywidth - 4;
             y = y - ywidth * 4 + 4;
             d += 16;
         }
-        y += yskip;
+        y = y + ywidth * 3 + (ywidth - dst->width);
         d += dskip;
     }
 }
