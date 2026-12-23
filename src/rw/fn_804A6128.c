@@ -13,6 +13,15 @@
 #define rpMTGCNSOURCECAMERA 3
 #define rpMTGCNSOURCEFRAME0 16
 
+/* The colour channel of a TEV stage whose channel is one of the colour channels. The original loads
+ * one of the two values after a branch (0x804A667C to 0x804A6688); for two integers the compiler
+ * would compute 1 or 2 from the effect's flag. */
+typedef enum _TevRasSrc {
+    NATevRasSrc = 0,
+    TEVRAS_NORM = 1, /* the stage's own */
+    TEVRAS_CH0A0 = 2 /* channel 0 */
+} _TevRasSrc;
+
 /* The GameCube engine plugin's globals: frames that texture matrices can project from (name
  * inferred) */
 typedef struct MTGameCubeGlobals {
@@ -34,6 +43,42 @@ void *fn_804A6128(void *instance, RwInt32 offset, RwInt32 size) {
 
 void *fn_804A616C(void *instance, RwInt32 offset, RwInt32 size) {
     return instance;
+}
+
+/* Sets up a TEV stage. The casts of the byte flags to GXBool are the original's: with them the
+ * compiler loads the flag before the other arguments (0x804A67E8, 0x804A6884 and 0x804A68A0),
+ * without them in argument order. */
+static inline RwBool GameCubeMTEffectSetupTevStage(RwUInt32 index, MTEffectGameCubeTevStage *stage,
+                                                   _TevRasSrc rasSrc) {
+    GXTevStageID tevStageID = (GXTevStageID)index;
+    GXChannelID channelID;
+
+    if (stage->indirect != 0) {
+        MTEffectGameCubeIndirect ind;
+
+        fn_804A60D8(&ind, &stage->indirect);
+        GXSetTevIndirect(tevStageID, ind.indStage, ind.format, ind.biasSel, ind.matrixSel,
+                         ind.wrapS, ind.wrapT, (GXBool)ind.addPrev, (GXBool)ind.utcLod,
+                         ind.alphaSel);
+    } else {
+        GXSetTevDirect(tevStageID);
+    }
+    GXSetTevColorIn(tevStageID, stage->colorIn[0], stage->colorIn[1], stage->colorIn[2],
+                    stage->colorIn[3]);
+    GXSetTevAlphaIn(tevStageID, stage->alphaIn[0], stage->alphaIn[1], stage->alphaIn[2],
+                    stage->alphaIn[3]);
+    channelID = stage->color;
+    if (channelID <= GX_COLOR1A1 && rasSrc == TEVRAS_CH0A0) {
+        channelID = GX_COLOR0A0;
+    }
+    GXSetTevOrder(tevStageID, stage->texCoord, stage->texMap, channelID);
+    GXSetTevKColorSel(tevStageID, stage->kColorSel);
+    GXSetTevKAlphaSel(tevStageID, stage->kAlphaSel);
+    GXSetTevColorOp(tevStageID, stage->colorOp, stage->colorBias, stage->colorScale,
+                    (GXBool)stage->colorClamp, stage->colorOut);
+    GXSetTevAlphaOp(tevStageID, stage->alphaOp, stage->alphaBias, stage->alphaScale,
+                    (GXBool)stage->alphaClamp, stage->alphaOut);
+    return TRUE;
 }
 
 /* The matrix a texture matrix source projects from, combined with the object's LTM: a projection
@@ -82,11 +127,11 @@ RwMatrix *fn_804A6170(RwInt32 source, RwMatrix *ltm, RwMatrix *result) {
 
 /* Sets up the GX state of a GameCube effect for a material's texture set: the TEV colours, the
  * texture and indirect matrices, the indirect and TEV stages, the texture coordinate generators
- * (whose texture coordinates follow the material's coordinate sets), alpha testing and blending */
+ * (whose texture coordinates follow the material's coordinate sets), alpha testing and blending. */
 RpMTEffect *fn_804A62E4(RpMTEffect *effect, RwUInt32 numTextures, const RwUInt8 *coords,
                         RwMatrix *ltm) {
     MTEffectGameCube *data = fn_804A60D0(effect);
-    RwInt32 colorMode;
+    _TevRasSrc rasSrc;
     RwInt8 texMapOfTexCoord[GX_MAX_TEXCOORD];
     RwInt32 i;
 
@@ -151,9 +196,11 @@ RpMTEffect *fn_804A62E4(RpMTEffect *effect, RwUInt32 numTextures, const RwUInt8 
                 sourceMtx[2][3] = 0.0f;
             }
             PSMTXConcat(texMtx->matrix, sourceMtx, result);
-            GXLoadTexMtxImm(result, texMtx->id, texMtx->flags & rpMTGCNTEXMTX2X4);
+            GXLoadTexMtxImm(result, texMtx->id,
+                            (texMtx->flags & rpMTGCNTEXMTX2X4) ? GX_MTX2x4 : GX_MTX3x4);
         } else {
-            GXLoadTexMtxImm(texMtx->matrix, texMtx->id, texMtx->flags & rpMTGCNTEXMTX2X4);
+            GXLoadTexMtxImm(texMtx->matrix, texMtx->id,
+                            (texMtx->flags & rpMTGCNTEXMTX2X4) ? GX_MTX2x4 : GX_MTX3x4);
         }
     }
 
@@ -190,11 +237,7 @@ RpMTEffect *fn_804A62E4(RpMTEffect *effect, RwUInt32 numTextures, const RwUInt8 
         GXSetIndTexMtx(indMtx->id, offset, (RwInt8)indMtx->scaleExp);
     }
 
-    /* 2: the stages' colour channels are all channel 0 */
-    colorMode = 1;
-    if (data->flags & rpMTGCNEFFECTCOLOR0) {
-        colorMode = 2;
-    }
+    rasSrc = (data->flags & rpMTGCNEFFECTCOLOR0) ? TEVRAS_CH0A0 : TEVRAS_NORM;
     for (i = 0; i < data->numTexGens; i++) {
         texMapOfTexCoord[i] = -1;
     }
@@ -216,34 +259,11 @@ RpMTEffect *fn_804A62E4(RpMTEffect *effect, RwUInt32 numTextures, const RwUInt8 
         GXSetNumTevStages(data->numTevStages);
         for (i = 0; i < data->numTevStages; i++) {
             MTEffectGameCubeTevStage *tev = &data->tevStages[i];
-            GXChannelID color;
 
             if (tev->flags & rpMTGCNDISABLED) {
                 continue;
             }
-            if (tev->indirect != 0) {
-                MTEffectGameCubeIndirect indirect;
-
-                fn_804A60D8(&indirect, &tev->indirect);
-                GXSetTevIndirect(i, indirect.indStage, indirect.format, indirect.biasSel,
-                                 indirect.matrixSel, indirect.wrapS, indirect.wrapT,
-                                 indirect.addPrev, indirect.utcLod, indirect.alphaSel);
-            } else {
-                GXSetTevDirect(i);
-            }
-            GXSetTevColorIn(i, tev->colorIn[0], tev->colorIn[1], tev->colorIn[2], tev->colorIn[3]);
-            GXSetTevAlphaIn(i, tev->alphaIn[0], tev->alphaIn[1], tev->alphaIn[2], tev->alphaIn[3]);
-            color = tev->color;
-            if (color <= GX_COLOR1A1 && colorMode == 2) {
-                color = GX_COLOR0A0;
-            }
-            GXSetTevOrder(i, tev->texCoord, tev->texMap, color);
-            GXSetTevKColorSel(i, tev->kColorSel);
-            GXSetTevKAlphaSel(i, tev->kAlphaSel);
-            GXSetTevColorOp(i, tev->colorOp, tev->colorBias, tev->colorScale, tev->colorClamp,
-                            tev->colorOut);
-            GXSetTevAlphaOp(i, tev->alphaOp, tev->alphaBias, tev->alphaScale, tev->alphaClamp,
-                            tev->alphaOut);
+            GameCubeMTEffectSetupTevStage(i, tev, rasSrc);
             texMapOfTexCoord[tev->texCoord] = tev->texMap;
         }
     }
@@ -261,7 +281,7 @@ RpMTEffect *fn_804A62E4(RpMTEffect *effect, RwUInt32 numTextures, const RwUInt8 
             src = coords[texMapOfTexCoord[i]] + GX_TG_TEX0;
         }
         GXSetTexCoordGen2(i, texGen->func, src, texGen->mtx,
-                          (texGen->flags & rpMTGCNTEXGENNORMALIZE) >> 1, texGen->postMtx);
+                          (texGen->flags & rpMTGCNTEXGENNORMALIZE) != 0, texGen->postMtx);
         if (texGen->flags & rpMTGCNTEXGENSCALEMANUALLY) {
             GXSetTexCoordScaleManually(i, GX_TRUE, texGen->scaleS, texGen->scaleT);
         }
