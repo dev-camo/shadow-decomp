@@ -95,8 +95,8 @@ static inline void *gcaxSndBankData(GcaxBankHeader *header, u32 word) {
 }
 
 /* Takes the next usable voice round-robin: a dropped voice that gets its AX voice back, or an idle
- * voice that still has one. NULL if there is none. A separate function in the E3 2005 prototype
- * (G9SJ8P) at 0x8037E0D0, called from fn_8043D4D8's counterpart 0x8037DFC0. */
+ * voice that still has one. NULL if there is none. A separate function in the RC1 prototype
+ * (disc ID GUPP8P) at 0x8043A790, called from fn_8043D4D8's counterpart 0x8043A680. */
 static inline GcaxVoice *gcaxSndGetFreeVoice(void) {
     int i;
 
@@ -577,33 +577,34 @@ void fn_8043CA7C(s32 bank, GcaxVoice *voice, GcaxLayer *layer, GcaxBankHeader *h
 
 /* The number of regions of program in bank whose key range holds key (voices a note needs). */
 int fn_8043C9D0(s32 bank, s32 program, s32 key) {
-    int count;
+    int count = 0;
+    GcaxBankHeader *header;
+    u32 *programs;
     GcaxLayer *layers;
     GcaxRegion *regions;
-    GcaxBankHeader *header;
+    u8 *base;
     int numLayers;
     int i;
-    u32 *programs;
-    u32 entry;
     int numRegions;
     int j;
 
-    count = 0;
-    header = (GcaxBankHeader *)lbl_805F1404->bankData[bank].addr;
-    if (header != NULL && GCAX_COUNT(header->programs) > program) {
-        programs = (u32 *)gcaxSndBankData(header, header->programs);
-        programs += program;
-        entry = *programs;
-        numLayers = GCAX_COUNT(entry);
-        layers = (GcaxLayer *)gcaxSndBankData(header, entry);
+    base = (u8 *)lbl_805F1404->bankData[bank].addr;
+    if (base != NULL) {
+        header = (GcaxBankHeader *)base;
+        if (GCAX_COUNT(header->programs) > program) {
+            programs = (u32 *)(base + GCAX_OFFSET(header->programs));
+            programs += program;
+            numLayers = GCAX_COUNT(*programs);
+            layers = (GcaxLayer *)(base + GCAX_OFFSET(*programs));
 
-        for (i = 0; i < numLayers; i++) {
-            numRegions = GCAX_COUNT(layers[i].regions);
-            regions = (GcaxRegion *)gcaxSndBankData(header, layers[i].regions);
+            for (i = 0; i < numLayers; i++) {
+                numRegions = GCAX_COUNT(layers[i].regions);
+                regions = (GcaxRegion *)(base + GCAX_OFFSET(layers[i].regions));
 
-            for (j = 0; j < numRegions; j++) {
-                if (regions[j].keyMin <= key && key <= regions[j].keyMax) {
-                    count++;
+                for (j = 0; j < numRegions; j++) {
+                    if (regions[j].keyMin <= key && key <= regions[j].keyMax) {
+                        count++;
+                    }
                 }
             }
         }
@@ -611,41 +612,41 @@ int fn_8043C9D0(s32 bank, s32 program, s32 key) {
     return count;
 }
 
-/* Starts the note's voices, one per region of program in bank whose key range holds key.
- *
- * Not matching yet (the unit stays NonMatching): 9 of the function's 77 words differ, only in
- * registers (r15-r18: the layer and region pointers and ref, including the li of ref = NULL); the
- * opcodes are identical. */
+/* Starts the note's voices, one per region of program in bank whose key range holds key. */
 void fn_8043C89C(GcaxList *voices, s32 bank, s32 program, s32 key, s32 velocity) {
-    GcaxRegion *region;
-    GcaxBankHeader *header = (GcaxBankHeader *)lbl_805F1404->bankData[bank].addr;
     GcaxNode *ref = NULL;
+    GcaxBankHeader *header;
+    u32 *programs;
+    GcaxLayer *layers;
+    GcaxRegion *regions;
+    u8 *base;
+    u8 *curves;
+    int numLayers;
+    int i;
+    int numRegions;
+    int j;
 
-    if (header != NULL && GCAX_COUNT(header->programs) > program) {
-        u32 *programs = (u32 *)gcaxSndBankData(header, header->programs);
-        u32 entry;
-        u8 *curves;
-        int numLayers;
-        int i;
+    base = (u8 *)lbl_805F1404->bankData[bank].addr;
+    if (base != NULL) {
+        header = (GcaxBankHeader *)base;
+        if (GCAX_COUNT(header->programs) > program) {
+            programs = (u32 *)(base + GCAX_OFFSET(header->programs));
+            programs += program;
+            numLayers = GCAX_COUNT(*programs);
+            layers = (GcaxLayer *)(base + GCAX_OFFSET(*programs));
+            curves = base + GCAX_OFFSET(header->velocityCurves);
 
-        programs += program;
-        entry = *programs;
-        curves = gcaxSndBankData(header, header->velocityCurves);
-        numLayers = GCAX_COUNT(entry);
+            for (i = 0; i < numLayers; i++) {
+                numRegions = GCAX_COUNT(layers[i].regions);
+                regions = (GcaxRegion *)(base + GCAX_OFFSET(layers[i].regions));
 
-        for (i = 0; i < numLayers; i++) {
-            GcaxLayer *layers = (GcaxLayer *)gcaxSndBankData(header, entry);
-            GcaxRegion *regions = (GcaxRegion *)gcaxSndBankData(header, layers[i].regions);
-            int numRegions = GCAX_COUNT(layers[i].regions);
-            int j;
-
-            for (j = 0; j < numRegions; j++) {
-                region = &regions[j];
-                if (region->keyMin <= key && key <= region->keyMax) {
-                    ref = fn_8043C10C(voices, ref);
-                    if (ref != NULL && ref->data != NULL) {
-                        fn_8043CA7C(bank, ref->data, &layers[i], header, region, key, curves,
-                                    velocity);
+                for (j = 0; j < numRegions; j++) {
+                    if (regions[j].keyMin <= key && key <= regions[j].keyMax) {
+                        ref = fn_8043C10C(voices, ref);
+                        if (ref != NULL && ref->data != NULL) {
+                            fn_8043CA7C(bank, ref->data, &layers[i], header, &regions[j], key,
+                                        curves, velocity);
+                        }
                     }
                 }
             }
@@ -695,8 +696,8 @@ void fn_8043C2A4(GcaxVoice *voice, GcaxPlayer *player) {
     voice->mix.vDeltaS = 0;
     voice->mix.vDeltaAuxAS = 0;
 
-    /* channel volume and expression, voice velocity and level, player volume: an attenuation in
-     * 0.375 dB steps */
+    /* channel volume and expression, voice velocity and level, player volume: an attenuation
+         * in 0.375 dB steps */
     volume =
         (player->channels[channel].volume + 1) * (player->channels[channel].expression + 1) - 1;
     volume /= 128;
@@ -904,7 +905,7 @@ GcaxNode *fn_8043C12C(GcaxList *voices, GcaxVoice *voice) {
 }
 
 /* The next voice reference of a note's voice list (see fn_8043B3DC). fn_8043C89C calls it directly:
- * the E3 prototype makes that call out of line (0x8037D0F4); retail expands it there and keeps this
+ * the E3 prototype makes that call out of line (0x804397B4); retail expands it there and keeps this
  * copy. */
 GcaxNode *fn_8043C10C(GcaxList *voices, GcaxNode *ref) {
     return fn_8043B3DC(voices, ref);
