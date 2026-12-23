@@ -1156,14 +1156,7 @@ config.libs = [
             Object(Matching, "Game/fn_801CF520.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PJSCameraMode.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PJSCameraTask.cpp", cflags=cflags_game_cpp),
-            # NonMatching: all 46 retained instruction bodies match across all three regions after
-            # accounting for relocations; the original places weak std::vector::end and
-            # std::vector::begin wrappers before RemoveStageCameraManager (provenance inferred as an
-            # unrecovered dead-stripped caller). The candidate emits 53 extra functions (99 total)
-            # including the camera manager's EnableUnit and the accessors of four singletons. Raw
-            # sizes are .rodata 0x186 vs 0x100, .data 0x84 vs 0x28, .bss 0x54 vs none, .sdata 0x30
-            # vs 0x18 and .sbss 0x18 vs 0x8. Normal links use the original object.
-            Object(NonMatching, "Game/ExternalCameraRequest.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/ExternalCameraRequest.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_801CF36C.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/StageCameraPostProcess.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/EffectLauncher.cpp", cflags=cflags_game_cpp),

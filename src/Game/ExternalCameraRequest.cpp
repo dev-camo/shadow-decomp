@@ -113,6 +113,20 @@ void UnkFollowerManager_80099954::RemoveStageCameraManager(PJSCamera::StageCamer
     }
 }
 
+/* Matching workaround: stands in for a function that the linker removed. The vector's end() and
+ * begin() (USA (GUPE8P) 0x801CE6E0 and 0x801CE720) stand before RemoveStageCameraManager, the only
+ * remaining function that calls them. The compiler puts an inline function's copy behind the first
+ * function that calls it, and it generates a file's last function first, so there was a function
+ * here that called begin() and then end(). The PS2 release (SLUS-21261) has end() (0x432150) and
+ * the iterator's increment (0x4321A0) and dereference (0x4321E0) at the same place, so the function
+ * had a loop over the vector. What the loop did is not known. Revisit if a build that keeps the
+ * function turns up. */
+void UnkDeadStripped_801CE6E0(UnkFollowerManager_80099954 *managers) {
+    std::vector<PJSCamera::StageCameraManager *>::iterator it;
+    for (it = managers->m_managers.begin(); it != managers->m_managers.end(); it++) {
+    }
+}
+
 PJSCamera::StageCameraManager *UnkFollowerManager_80099954::GetStageCameraManager(u32 index) {
     if (m_managers.size() > index) {
         return m_managers.at(index);
