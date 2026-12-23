@@ -68,6 +68,18 @@ struct UnkRecord_802039C8 {
         return field_0x0;
     }
 
+    /* The index of the stage's record, which fn_802038B4 stores.
+     * Matching workaround: an inferred inline member (name inferred), of which no copy is known.
+     * The lookup of a stage's messages, fn_802FAAB8, switches on it and stays a call (USA (GUPE8P)
+     * 0x802FAA68), which the compiler does only to a function that contains a call that could be
+     * expanded as well. Its only caller is in the same file: in the North American Xbox release
+     * (0x14D120) it takes its argument in eax, which only a static function does. The stage
+     * manager's fn_80178020 loads the index before it calls Instance (0x801781EC), as it does with
+     * the number. Revisit when a release with a copy turns up. */
+    s32 GetStageIndex() const {
+        return field_0x4;
+    }
+
     /* The stage's number: Fan compares it with 501, BkWorm with 601 and NpcEggMonitor's constructor
      * with 402. */
     /* 0x00 */ s32 field_0x0;

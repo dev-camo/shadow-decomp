@@ -61,7 +61,7 @@ static const UnkMessageChoice_802FAAB8 s_messages8[5] = {
 /* The message choice of slot index for the current stage (the word at 0x4 of lbl_8057D6A0's
  * record at 0xA8), or null for a stage without messages. */
 static const UnkMessageChoice_802FAAB8 *fn_802FAAB8(int index) {
-    switch (lbl_8057D6A0.field_0xA8.field_0x4) {
+    switch (lbl_8057D6A0.field_0xA8.GetStageIndex()) {
     case 5:
         return &s_messages0[index];
     case 7:
