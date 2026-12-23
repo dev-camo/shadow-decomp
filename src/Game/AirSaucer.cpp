@@ -4,14 +4,7 @@
  *
  * The callbacks it hands to the attack object, to its attack part and to the CharaColliMove task
  * are boost::function objects built with boost::bind(&AirSaucer::method, this, _1); their
- * manager, invoker and copy functions come from the boost headers.
- *
- * Residuals (the unit is NonMatching for them): the compare tree of fn_801AF8E8 (see the
- * function) and one .sdata2 literal: the original pools -1.0f, which only Update uses, between
- * fn_801B04AC's 7.5f and fn_801B05FC's 5.0f (USA (GUPE8P) 0x805F5974), as a literal of a
- * function defined between those two and since dead-stripped would be; here it follows Update's
- * other literals. The other 79 functions have the original's instructions (Update's two loads of
- * -1.0f refer to that literal's other position), and the rest of the data matches. */
+ * manager, invoker and copy functions come from the boost headers. */
 #include <cmath>
 #include <cstdio>
 #include "Game/AirSaucer.h"
@@ -790,17 +783,18 @@ void AirSaucer::fn_801AF940(AttackCallbackParam &param) {
     param.field_0x50 = std::floor(param.field_0x50);
 }
 
-/* Residual (NonMatching): the original (USA (GUPE8P) 0x801AF8E8, 0x58 bytes) tests field_0x54
- * with a compare tree that also branches on 2 (cmpwi 2, beq, bge, cmpwi 1, bge, b, b), as a
- * switch with a second case label whose body only breaks compiles; this one-case switch compiles
- * to a single compare (0x48 bytes). Nothing here shows what a case 2 would be, so it is not
- * written. */
+/* Case 3, which fn_801AF750 stores when fn_801B64F8 returns 0 or less, changes nothing. The
+ * compiler tests the value between the two cases first (USA (GUPE8P) 0x801AF8FC) and leaves a jump
+ * for the values from 3 upwards that nothing reaches (0x801AF914). The PS2 release (SLUS-21261)
+ * compares with 3 and with 1 (0x419764, 0x419770). */
 void AirSaucer::fn_801AF8E8(AttackCallbackParam &param) {
     float damage = 1.0f;
 
     switch (param.field_0x54) {
     case 1:
         damage = 2.0f;
+        break;
+    case 3:
         break;
     }
     /* The payload is the hit normal that fn_801B6348 passes. */
