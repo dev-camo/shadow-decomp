@@ -329,12 +329,20 @@ void fn_8041FD0C(void *data) {
     }
 }
 
+/* Reads the pointer with the given number from an array whose pointers have different types.
+ * Matching workaround: the number is made unsigned. The original counts the pointers (index * 2 for
+ * the track of a player and index * 2 + 1 for its blend, as in the PS2 and Xbox releases) and
+ * scales the number afterwards (0x8041D7B0 in the USA release: addi, slwi, lwzx). With a signed
+ * number the compiler adds the 1 to the offset of the load instead. Revisit if the original type of
+ * the index is found. */
+#define MOTION_POINTER(type, pointers, number) (((type **)(pointers))[(unsigned int)(number)])
+
 void fn_8041FCC0(void *data) {
     MotionPlayerList *players = *(MotionPlayerList **)data;
     data = (MotionPlayerList **)data + 1;
+    MotionTransformState *state = *(MotionTransformState **)data;
     data = (MotionTransformState **)data + 1;
-    MotionStepTrack *tracks = (MotionStepTrack *)data;
-    Vector3 *offset = &tracks[players->listedIndices[0]].data.scaled->value;
+    Vector3 *offset = MOTION_POINTER(Vector3, data, players->listedIndices[0] * 2);
 
     lbl_805F13A8->GetTop()->Translate(*offset);
 }
@@ -342,9 +350,9 @@ void fn_8041FCC0(void *data) {
 void fn_8041FB4C(void *data) {
     MotionPlayerList *players = *(MotionPlayerList **)data;
     data = (MotionPlayerList **)data + 1;
+    MotionTransformState *state = *(MotionTransformState **)data;
     data = (MotionTransformState **)data + 1;
-    MotionStepTrack *tracks = (MotionStepTrack *)data;
-    Vector3 *rotation = &tracks[players->listedIndices[0]].data.reflected->value;
+    Vector3 *rotation = MOTION_POINTER(Vector3, data, players->listedIndices[0] * 2);
     MotionAngles units;
     units.x = MOTION_RADIANS_TO_UNITS(rotation->x);
     units.y = MOTION_RADIANS_TO_UNITS(rotation->y);
@@ -364,9 +372,9 @@ void fn_8041FB4C(void *data) {
 void fn_8041FAD8(void *data) {
     MotionPlayerList *players = *(MotionPlayerList **)data;
     data = (MotionPlayerList **)data + 1;
+    MotionTransformState *state = *(MotionTransformState **)data;
     data = (MotionTransformState **)data + 1;
-    MotionStepTrack *tracks = (MotionStepTrack *)data;
-    Vector3 *scale = &tracks[players->listedIndices[0]].data.vector->value;
+    Vector3 *scale = MOTION_POINTER(Vector3, data, players->listedIndices[0] * 2);
 
     if (scale->x != 1.0f || scale->y != 1.0f || scale->z != 1.0f) {
         lbl_805F13A8->GetTop()->Scale(*scale);
@@ -435,15 +443,6 @@ void fn_8041F6F0(void *data) {
     }
 }
 
-/* Reads the pointer with the given number from an array whose pointers have different types.
- * Matching workaround: the byte offset is written out. The original counts the pointers (index * 2
- * for the track of a player and index * 2 + 1 for its blend, as in the PS2 and Xbox releases) and
- * scales the number afterwards (0x8041D7B0 in the USA release: addi, slwi, lwzx). With an index
- * into an array the compiler adds the 1 to the offset of the load instead. Revisit if a form
- * without the byte offset gives these instructions. */
-#define MOTION_POINTER(type, pointers, number)                                                     \
-    (*(type **)((char *)(pointers) + (number) * sizeof(void *)))
-
 /* The callbacks from here to fn_8041D580, which fn_804194B8 installs for steps with tracks, combine
  * the values that the listed players have for the step and apply the result to the matrix on the
  * stack (behaviour inferred). fn_8041D580 and fn_8041D89C do so with a scale, fn_8041DBD4 with a
@@ -463,13 +462,16 @@ void fn_8041F6F0(void *data) {
  * s_blendedMatrices). */
 void fn_8041F290(void *data) {
     int i;
+    int j;
     int index;
+    int otherIndex;
     int pending;
     MotionPlayerList *players = *(MotionPlayerList **)data;
     data = (MotionPlayerList **)data + 1;
     MotionTransformState *state = *(MotionTransformState **)data;
     data = (MotionTransformState **)data + 1;
     Matrix34 matrix;
+    Vector3 *source;
     Vector3 result;
     Vector3 current;
     Vector3 parent;
@@ -493,7 +495,7 @@ void fn_8041F290(void *data) {
         if (index == -1) {
             break;
         }
-        Vector3 *offset = MOTION_POINTER(Vector3, data, index * 2);
+        source = MOTION_POINTER(Vector3, data, index * 2);
         MotionBlend *blend = MOTION_POINTER(MotionBlend, data, index * 2 + 1);
         if ((blend->flags & MOTION_BLEND_FLAG_1) && i == 0) {
             Vector3 translation;
@@ -505,7 +507,7 @@ void fn_8041F290(void *data) {
             s_matrices[4] = *lbl_805F13A8->GetTop();
         }
         *lbl_805F13A8->GetTop() = s_matrices[i];
-        lbl_805F13A8->GetTop()->Translate(*offset);
+        lbl_805F13A8->GetTop()->Translate(*source);
         s_matrices[i] = *lbl_805F13A8->GetTop();
     }
     do {
@@ -518,13 +520,15 @@ void fn_8041F290(void *data) {
                 s_isWaiting[index] = 1;
                 continue;
             }
-            s_isWaiting[index] = 0;
-            for (int j = i + 1; j < players->count; j++) {
-                int otherIndex = players->listedIndices[j];
+            for (j = i + 1, s_isWaiting[index] = 0; j < players->count; j++) {
+                otherIndex = players->listedIndices[j];
                 if (otherIndex == -1) {
                     break;
                 }
-                if (s_isDone[otherIndex] == 0 && players->unknown0C[otherIndex] == index) {
+                if (s_isDone[otherIndex] != 0) {
+                    continue;
+                }
+                if (players->unknown0C[otherIndex] == index) {
                     s_isWaiting[index] = 1;
                     pending = 1;
                     break;
@@ -542,7 +546,7 @@ void fn_8041F290(void *data) {
             current.x = s_matrices[i].values[0][3];
             current.y = s_matrices[i].values[1][3];
             current.z = s_matrices[i].values[2][3];
-            Vector3 *source = &current;
+            source = &current;
             if (s_isWaiting[index] != 0) {
                 if (s_hasBlended[index] == 0) {
                     s_blendedVectors[index] = *source;
@@ -554,7 +558,7 @@ void fn_8041F290(void *data) {
             Vector3 *value;
             Vector3 *destination;
             Vector3 *previous;
-            int otherIndex = players->unknown0C[index];
+            otherIndex = players->unknown0C[index];
             if (otherIndex == -1) {
                 destination = previous = &result;
             } else {
@@ -590,7 +594,9 @@ void fn_8041F290(void *data) {
 
 void fn_8041ED8C(void *data) {
     int i;
+    int j;
     int index;
+    int otherIndex;
     int pending;
     MotionPlayerList *players = *(MotionPlayerList **)data;
     data = (MotionPlayerList **)data + 1;
@@ -653,13 +659,15 @@ void fn_8041ED8C(void *data) {
                 s_isWaiting[index] = 1;
                 continue;
             }
-            s_isWaiting[index] = 0;
-            for (int j = i + 1; j < players->count; j++) {
-                int otherIndex = players->listedIndices[j];
+            for (j = i + 1, s_isWaiting[index] = 0; j < players->count; j++) {
+                otherIndex = players->listedIndices[j];
                 if (otherIndex == -1) {
                     break;
                 }
-                if (s_isDone[otherIndex] == 0 && players->unknown0C[otherIndex] == index) {
+                if (s_isDone[otherIndex] != 0) {
+                    continue;
+                }
+                if (players->unknown0C[otherIndex] == index) {
                     s_isWaiting[index] = 1;
                     pending = 1;
                     break;
@@ -685,7 +693,7 @@ void fn_8041ED8C(void *data) {
             Matrix34 *value;
             Matrix34 *destination;
             Matrix34 *previous;
-            int otherIndex = players->unknown0C[index];
+            otherIndex = players->unknown0C[index];
             if (otherIndex == -1) {
                 destination = previous = &result;
             } else {
@@ -714,7 +722,9 @@ void fn_8041ED8C(void *data) {
 
 void fn_8041E9C4(void *data) {
     int i;
+    int j;
     int index;
+    int otherIndex;
     int pending;
     MotionPlayerList *players = *(MotionPlayerList **)data;
     data = (MotionPlayerList **)data + 1;
@@ -741,13 +751,15 @@ void fn_8041E9C4(void *data) {
                 s_isWaiting[index] = 1;
                 continue;
             }
-            s_isWaiting[index] = 0;
-            for (int j = i + 1; j < players->count; j++) {
-                int otherIndex = players->listedIndices[j];
+            for (j = i + 1, s_isWaiting[index] = 0; j < players->count; j++) {
+                otherIndex = players->listedIndices[j];
                 if (otherIndex == -1) {
                     break;
                 }
-                if (s_isDone[otherIndex] == 0 && players->unknown0C[otherIndex] == index) {
+                if (s_isDone[otherIndex] != 0) {
+                    continue;
+                }
+                if (players->unknown0C[otherIndex] == index) {
                     s_isWaiting[index] = 1;
                     pending = 1;
                     break;
@@ -774,7 +786,7 @@ void fn_8041E9C4(void *data) {
             Vector3 *value;
             Vector3 *destination;
             Vector3 *previous;
-            int otherIndex = players->unknown0C[index];
+            otherIndex = players->unknown0C[index];
             if (otherIndex == -1) {
                 destination = previous = &result;
             } else {
@@ -816,7 +828,9 @@ void fn_8041E9C4(void *data) {
 
 void fn_8041E618(void *data) {
     int i;
+    int j;
     int index;
+    int otherIndex;
     int pending;
     MotionPlayerList *players = *(MotionPlayerList **)data;
     data = (MotionPlayerList **)data + 1;
@@ -843,13 +857,15 @@ void fn_8041E618(void *data) {
                 s_isWaiting[index] = 1;
                 continue;
             }
-            s_isWaiting[index] = 0;
-            for (int j = i + 1; j < players->count; j++) {
-                int otherIndex = players->listedIndices[j];
+            for (j = i + 1, s_isWaiting[index] = 0; j < players->count; j++) {
+                otherIndex = players->listedIndices[j];
                 if (otherIndex == -1) {
                     break;
                 }
-                if (s_isDone[otherIndex] == 0 && players->unknown0C[otherIndex] == index) {
+                if (s_isDone[otherIndex] != 0) {
+                    continue;
+                }
+                if (players->unknown0C[otherIndex] == index) {
                     s_isWaiting[index] = 1;
                     pending = 1;
                     break;
@@ -876,7 +892,7 @@ void fn_8041E618(void *data) {
             Vector3 *value;
             Vector3 *destination;
             Vector3 *previous;
-            int otherIndex = players->unknown0C[index];
+            otherIndex = players->unknown0C[index];
             if (otherIndex == -1) {
                 destination = previous = &result;
             } else {
@@ -952,7 +968,9 @@ void fn_8041E420(void *data) {
 
 void fn_8041E124(void *data) {
     int i;
+    int j;
     int index;
+    int otherIndex;
     int pending;
     MotionPlayerList *players = *(MotionPlayerList **)data;
     data = (MotionPlayerList **)data + 1;
@@ -984,13 +1002,15 @@ void fn_8041E124(void *data) {
                 s_isWaiting[index] = 1;
                 continue;
             }
-            s_isWaiting[index] = 0;
-            for (int j = i + 1; j < players->count; j++) {
-                int otherIndex = players->listedIndices[j];
+            for (j = i + 1, s_isWaiting[index] = 0; j < players->count; j++) {
+                otherIndex = players->listedIndices[j];
                 if (otherIndex == -1) {
                     break;
                 }
-                if (s_isDone[otherIndex] == 0 && players->unknown0C[otherIndex] == index) {
+                if (s_isDone[otherIndex] != 0) {
+                    continue;
+                }
+                if (players->unknown0C[otherIndex] == index) {
                     s_isWaiting[index] = 1;
                     pending = 1;
                     break;
@@ -1017,7 +1037,7 @@ void fn_8041E124(void *data) {
             Vector3 *value;
             Vector3 *destination;
             Vector3 *previous;
-            int otherIndex = players->unknown0C[index];
+            otherIndex = players->unknown0C[index];
             if (otherIndex == -1) {
                 destination = previous = &result;
             } else {
@@ -1048,7 +1068,9 @@ void fn_8041E124(void *data) {
 
 void fn_8041DBD4(void *data) {
     int i;
+    int j;
     int index;
+    int otherIndex;
     int pending;
     MotionPlayerList *players = *(MotionPlayerList **)data;
     data = (MotionPlayerList **)data + 1;
@@ -1084,13 +1106,15 @@ void fn_8041DBD4(void *data) {
                 s_isWaiting[index] = 1;
                 continue;
             }
-            s_isWaiting[index] = 0;
-            for (int j = i + 1; j < players->count; j++) {
-                int otherIndex = players->listedIndices[j];
+            for (j = i + 1, s_isWaiting[index] = 0; j < players->count; j++) {
+                otherIndex = players->listedIndices[j];
                 if (otherIndex == -1) {
                     break;
                 }
-                if (s_isDone[otherIndex] == 0 && players->unknown0C[otherIndex] == index) {
+                if (s_isDone[otherIndex] != 0) {
+                    continue;
+                }
+                if (players->unknown0C[otherIndex] == index) {
                     s_isWaiting[index] = 1;
                     pending = 1;
                     break;
@@ -1131,7 +1155,7 @@ void fn_8041DBD4(void *data) {
             Matrix34 *value;
             Matrix34 *destination;
             Matrix34 *previous;
-            int otherIndex = players->unknown0C[index];
+            otherIndex = players->unknown0C[index];
             if (otherIndex == -1) {
                 destination = previous = &result;
             } else {
@@ -1171,7 +1195,9 @@ void fn_8041DBD4(void *data) {
 
 void fn_8041D89C(void *data) {
     int i;
+    int j;
     int index;
+    int otherIndex;
     int pending;
     MotionPlayerList *players = *(MotionPlayerList **)data;
     data = (MotionPlayerList **)data + 1;
@@ -1198,13 +1224,15 @@ void fn_8041D89C(void *data) {
                 s_isWaiting[index] = 1;
                 continue;
             }
-            s_isWaiting[index] = 0;
-            for (int j = i + 1; j < players->count; j++) {
-                int otherIndex = players->listedIndices[j];
+            for (j = i + 1, s_isWaiting[index] = 0; j < players->count; j++) {
+                otherIndex = players->listedIndices[j];
                 if (otherIndex == -1) {
                     break;
                 }
-                if (s_isDone[otherIndex] == 0 && players->unknown0C[otherIndex] == index) {
+                if (s_isDone[otherIndex] != 0) {
+                    continue;
+                }
+                if (players->unknown0C[otherIndex] == index) {
                     s_isWaiting[index] = 1;
                     pending = 1;
                     break;
@@ -1231,7 +1259,7 @@ void fn_8041D89C(void *data) {
             Vector3 *value;
             Vector3 *destination;
             Vector3 *previous;
-            int otherIndex = players->unknown0C[index];
+            otherIndex = players->unknown0C[index];
             if (otherIndex == -1) {
                 destination = previous = &result;
             } else {
@@ -1262,7 +1290,9 @@ void fn_8041D89C(void *data) {
 
 void fn_8041D580(void *data) {
     int i;
+    int j;
     int index;
+    int otherIndex;
     int pending;
     MotionPlayerList *players = *(MotionPlayerList **)data;
     data = (MotionPlayerList **)data + 1;
@@ -1289,13 +1319,15 @@ void fn_8041D580(void *data) {
                 s_isWaiting[index] = 1;
                 continue;
             }
-            s_isWaiting[index] = 0;
-            for (int j = i + 1; j < players->count; j++) {
-                int otherIndex = players->listedIndices[j];
+            for (j = i + 1, s_isWaiting[index] = 0; j < players->count; j++) {
+                otherIndex = players->listedIndices[j];
                 if (otherIndex == -1) {
                     break;
                 }
-                if (s_isDone[otherIndex] == 0 && players->unknown0C[otherIndex] == index) {
+                if (s_isDone[otherIndex] != 0) {
+                    continue;
+                }
+                if (players->unknown0C[otherIndex] == index) {
                     s_isWaiting[index] = 1;
                     pending = 1;
                     break;
@@ -1322,7 +1354,7 @@ void fn_8041D580(void *data) {
             Vector3 *value;
             Vector3 *destination;
             Vector3 *previous;
-            int otherIndex = players->unknown0C[index];
+            otherIndex = players->unknown0C[index];
             if (otherIndex == -1) {
                 destination = previous = &result;
             } else {
@@ -1760,11 +1792,12 @@ static void CreateTracks(MotionTrackNode *tracks, PackNode *root) {
     MotionTrackNode *last = 0;
     MotionTrackNode *first = tracks;
 
-    if (tracks != 0) {
-        fn_8041C854(&tracks, &last, root);
-        tracks = first;
-        fn_8041C2E0(root, root, &tracks, first);
+    if (tracks == 0) {
+        return;
     }
+    fn_8041C854(&tracks, &last, root);
+    tracks = first;
+    fn_8041C2E0(root, root, &tracks, first);
 }
 
 void fn_8041BE30(_stMtnPlayWork *control, MotionNode **nextNode, MotionBlend *blends,
@@ -2054,6 +2087,7 @@ _stMtnPlayWork *fn_8041B980(PackEntryInfo *info, int playerCount) {
  * or is not of bone type 0xFF. */
 _stMtnPlayWork *fn_8041B908(unsigned int id, int playerCount) {
     PackEntryInfo *info = fn_804106FC(id);
+    _stMtnPlayWork *control;
     int boneType;
 
     if (info == 0) {
@@ -2065,7 +2099,8 @@ _stMtnPlayWork *fn_8041B908(unsigned int id, int playerCount) {
         printf("Illegal bonetype.\n");
         return 0;
     }
-    return fn_8041B980(info, playerCount);
+    control = fn_8041B980(info, playerCount);
+    return control;
 }
 
 /* Gives the motions of the active players back and frees a control. */
@@ -2675,7 +2710,9 @@ void fn_8041A83C(_stMtnPlayWork *control, MotionNode *node) {
 void fn_8041A440(_stMtnPlayWork *control) {
     int playerCount = control->playerList.count;
     int i;
+    int j;
     int index;
+    int otherIndex;
     int pending;
 
     for (i = 1; i < control->playerList.count * 2; i++) {
@@ -2718,14 +2755,15 @@ void fn_8041A440(_stMtnPlayWork *control) {
                 s_isWaiting[index] = 1;
                 continue;
             }
-            s_isWaiting[index] = 0;
-            for (int j = i + 1; j < control->playerList.count; j++) {
-                int otherIndex = control->playerList.listedIndices[j];
+            for (j = i + 1, s_isWaiting[index] = 0; j < control->playerList.count; j++) {
+                otherIndex = control->playerList.listedIndices[j];
                 if (otherIndex == -1) {
                     break;
                 }
-                if (s_isDone[otherIndex] == 0 &&
-                    control->playerList.unknown0C[otherIndex] == index) {
+                if (s_isDone[otherIndex] != 0) {
+                    continue;
+                }
+                if (control->playerList.unknown0C[otherIndex] == index) {
                     s_isWaiting[index] = 1;
                     pending = 1;
                     break;
@@ -2752,7 +2790,7 @@ void fn_8041A440(_stMtnPlayWork *control) {
             Matrix34 *value;
             Matrix34 *destination;
             Matrix34 *previous;
-            int otherIndex = control->playerList.unknown0C[index];
+            otherIndex = control->playerList.unknown0C[index];
             if (otherIndex == -1) {
                 destination = previous = &control->unknown30;
             } else {
@@ -2958,9 +2996,10 @@ static void UpdatePlayers(_stMtnPlayWork *control) {
         MotionPlayer *player = &control->players[index];
         player->flags &= 0xFFFF;
         fn_8041AB3C(control, index);
-        if (player->flags & MOTION_PLAYER_ACTIVE) {
-            player->unknown12C = player->range.currentFrame;
+        if (!(player->flags & MOTION_PLAYER_ACTIVE)) {
+            continue;
         }
+        player->unknown12C = player->range.currentFrame;
     }
     fn_80419F5C(control);
 }
@@ -3918,6 +3957,7 @@ void fn_804175C8(_stMtnPlayWork *control) {
         }
     }
     if (combineOffsets) {
+        int j;
         int index;
         int otherIndex;
         int pending;
@@ -3953,13 +3993,15 @@ void fn_804175C8(_stMtnPlayWork *control) {
                     s_isWaiting[index] = 1;
                     continue;
                 }
-                s_isWaiting[index] = 0;
-                for (int j = i + 1; j < players->count; j++) {
+                for (j = i + 1, s_isWaiting[index] = 0; j < players->count; j++) {
                     otherIndex = players->listedIndices[j];
                     if (otherIndex == -1) {
                         break;
                     }
-                    if (s_isDone[otherIndex] == 0 && players->unknown0C[otherIndex] == index) {
+                    if (s_isDone[otherIndex] != 0) {
+                        continue;
+                    }
+                    if (players->unknown0C[otherIndex] == index) {
                         s_isWaiting[index] = 1;
                         pending = 1;
                         break;
@@ -4466,12 +4508,13 @@ int stMtnPrepareBlendWithTarget(_stMtnPlayWork *control, MotionBlendKind kind, i
                     if (player->stateFlags & MOTION_PLAYER_BLEND_FIRST) {
                         break;
                     }
-                    /* The original tests the flag again behind the || (two branches on one
-                     * comparison at 0x80416814 and 0x80416818), here and in three places below; the
-                     * Xbox release has the second test too (0x36CF70). */
-                    if (!(player->blend->flags & MOTION_BLEND_FLAG_1) ||
-                        ((player->blend->flags & MOTION_BLEND_FLAG_1) &&
-                         player->blend->kindSecond == MOTION_BLEND_TIMED)) {
+                    if (!(player->blend->flags & MOTION_BLEND_FLAG_1)) {
+                        break;
+                    }
+                    /* The original tests the flag again, here and in three places below: the Xbox
+                     * release has both tests (0x36CF5B and 0x36CF70). */
+                    if ((player->blend->flags & MOTION_BLEND_FLAG_1) &&
+                        player->blend->kindSecond == MOTION_BLEND_TIMED) {
                         break;
                     }
                 }
@@ -4514,11 +4557,14 @@ int stMtnPrepareBlendWithTarget(_stMtnPlayWork *control, MotionBlendKind kind, i
                 if (player->stateFlags & MOTION_PLAYER_BLEND_FIRST) {
                     break;
                 }
-                if (!(control->flags & 0x1000000) &&
-                    (!(player->blend->flags & MOTION_BLEND_FLAG_1) ||
-                     ((player->blend->flags & MOTION_BLEND_FLAG_1) &&
-                      player->blend->kindSecond == MOTION_BLEND_TIMED))) {
-                    break;
+                if (!(control->flags & 0x1000000)) {
+                    if (!(player->blend->flags & MOTION_BLEND_FLAG_1)) {
+                        break;
+                    }
+                    if ((player->blend->flags & MOTION_BLEND_FLAG_1) &&
+                        player->blend->kindSecond == MOTION_BLEND_TIMED) {
+                        break;
+                    }
                 }
             }
             if (player->blend->flags & MOTION_BLEND_FLAG_2) {
