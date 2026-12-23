@@ -238,16 +238,11 @@ void EggShadowAndroid::fn_801A7FA0() {
 
 void EggShadowAndroid::fn_801919C0() {
     UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();
-    /* Matching workaround: the first call takes the key from a local. Reading the member in both
-     * calls gives this, resources and packId each other's registers (eight words). A getter that
-     * returns the enum gives the original's code at both uses, but no copy of one is known. Revisit
-     * if one is found. */
-    const UnkResourceKey key = m_enemy->m_resourceKey;
-    unsigned int packId = resources->GetPackId(key, 5);
+    unsigned int packId = resources->GetPackId(m_enemy->GetResourceKey(), 5);
     int shadowKey = UnkManager_80078C88Singleton::Instance()->GetResourceKey(12);
     unsigned int motionId = resources->GetMotionId(shadowKey, "SHADOW.MTP");
     EnemyDispCommon::field_0x14 = fn_802CDB08(
-        m_enemy->m_resourceKey, Unk801A35ACDescriptor(lbl_805F8670, 1), packId, motionId);
+        m_enemy->GetResourceKey(), Unk801A35ACDescriptor(lbl_805F8670, 1), packId, motionId);
 }
 
 void EggShadowAndroid::fn_8019B3A0() {

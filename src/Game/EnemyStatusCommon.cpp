@@ -52,7 +52,7 @@ void EnemyCharaColliModule::fn_801A9C70() {
 
     int index = m_enemy->m_parameter->fn_8019B4B4();
     if (index >= 0) {
-        void *data = fn_8019A890(m_enemy->m_resourceKey, index);
+        void *data = fn_8019A890(m_enemy->GetResourceKey(), index);
         if (data != 0) {
             collision = WorldSingleton::Instance()->fn_800C7F7C(
                 fn_8017D014(m_enemy), data, m_enemy->m_display->fn_8017CC74()->m_control, arg5, 0);

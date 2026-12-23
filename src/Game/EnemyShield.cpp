@@ -73,8 +73,7 @@ UnkEnemyShieldState_801A7478::UnkEnemyShieldState_801A7478(Enemy *owner)
  * m_owner->m_display when m_owner is non-null). */
 void UnkEnemyShieldState_801A7478::fn_801A7D90(const Unk801A35ACDescriptor &parts, int id) {
     if (m_owner != 0) {
-        UnkResourceKey resourceKey = m_owner->m_resourceKey;
-        m_model.fn_801A3CE4(resourceKey, parts, 0);
+        m_model.fn_801A3CE4(m_owner->GetResourceKey(), parts, 0);
         Unk801A35AC *dispModel = m_owner->m_display->fn_8019B3B4();
         if (dispModel != 0) {
             RwFrame *frame = dispModel->fn_801A3704(id);
@@ -187,14 +186,7 @@ void EnemyShieldTask::Update(float dt) {
 
 EnemyShield::EnemyShield(Enemy *owner) : m_impl(new UnkEnemyShieldState_801A7478(owner)) {}
 
-/* Matching workaround: auto_inline around this destructor. The original keeps
- * boost::checked_delete<EnemyShield> (0x801A7758, USA) out of line and emits ~EnemyShield at its
- * definition; with the stock GC/2.7 compiler and -inline noauto, auto_inline is needed here to
- * prevent checked_deleter<EnemyShield>::operator() from inlining checked_delete<EnemyShield>.
- * Revisit if compiler inlining behavior or flags change. */
-#pragma auto_inline on
 EnemyShield::~EnemyShield() {}
-#pragma auto_inline reset
 
 boost::weak_ptr<EnemyShield> fn_801A752C(Enemy *owner, const Unk801A35ACDescriptor &parts, int id) {
     boost::shared_ptr<EnemyShield> shield = boost::shared_ptr<EnemyShield>(new EnemyShield(owner));
