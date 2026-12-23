@@ -1,15 +1,6 @@
 /* EnemyRender and EnemyRender::Impl (class names from RTTI in .rodata; file name inferred from
  * the class; USA (GUPE8P) .text 0x802CD21C..0x802CE0F4, 57 functions). Definitions are in reverse
- * address order (-inline deferred).
- *
- * NonMatching in all three regions (GUPE8P, GUPJ8P, GUPP8P):
- * - 56 of 57 functions match 100%; EnemyRender::Impl::fn_802CDF28 (USA 0x802CDF28) is 8/11
- *   instructions (the original saves r3 into r31 across Unk801A35AC::fn_801A3CE4 without reading
- *   r31 afterwards; the reason for the dead save is not recovered).
- * - The compiled object also carries linker-discarded weak template copies absent from the
- *   original object: boost::shared_ptr<EnemyRender> ctors/dtor, boost::detail::shared_count/
- *   sp_counted_base, boost::function1::clear/dtor, std::swap, std::bad_alloc/std::exception
- *   (and their vtables/RTTI), plus Vector3 copy ctor. */
+ * address order (-inline deferred). */
 #include "Game/EnemyRender.h"
 
 #include "Game/UnkGlobal_8057D6A0.h"
@@ -25,23 +16,17 @@ class EnemyRender::Impl {
         m_model.fn_801A3B58();
     }
 
-    Unk801A4430 *fn_802CDE74();
+    /* A member function of the original (USA 0x802CDE74, name inferred). fn_802CD588 expands it,
+     * and fn_802CD420, which asks its result for the control at once, calls it. */
+    Unk801A4430 *GetMotion();
     void fn_802CDE7C(const Vector3 &offset);
     void fn_802CDEDC(float dt);
     void fn_802CDF28(int key, const Unk801A35ACDescriptor &parts, _stMtnPlayWork *control);
 
     /* Matching workaround: inferred inline functions (names inferred). Calling these through
      * boost::shared_ptr<Impl>::operator->() leaves operator->() out of line at -inline level=1
-     * (USA 0x802CD448), matching all 12 call sites in EnemyRender. Revisit if the original Impl
+     * (USA 0x802CD448), as in the original's calls from EnemyRender. Revisit if the original Impl
      * method names or definitions are recovered. */
-    _stMtnPlayWork *GetMotionControl() {
-        return fn_802CDE74()->m_control;
-    }
-
-    Unk801A4430 *GetMotion() {
-        return &m_motion;
-    }
-
     Unk801A35AC *GetModel() {
         return &m_model;
     }
@@ -93,39 +78,34 @@ class EnemyRender::Impl {
 };
 CHECK_SIZEOF(EnemyRender::Impl, 0x3C);
 
-/* Residual (NonMatching): 8/11 instructions. The original (USA 0x802CDF28) saves r3 into r31
- * across Unk801A35AC::fn_801A3CE4 without using r31 afterwards; the source construct that kept
- * this live across the call is not recovered. */
+/* Setting m_field34 to its own value changes nothing. The PS2 release (SLUS-21261) has the load and
+ * the store (0x5B4B84); on the GameCube only the object pointer saved for them is left. */
 void EnemyRender::Impl::fn_802CDF28(int key, const Unk801A35ACDescriptor &parts,
                                     _stMtnPlayWork *control) {
     m_model.fn_801A3CE4(key, parts, control);
+    SetField34(m_field34);
 }
 
 void EnemyRender::Impl::fn_802CDEDC(float dt) {
     (void)dt;
-    m_motion.fn_801A4848(lbl_8057D6A0.field_0xC.field_0x18 * m_speedScale);
-    m_motion.fn_801A4934();
+    GetMotion()->fn_801A4848(lbl_8057D6A0.field_0xC.field_0x18 * m_speedScale);
+    GetMotion()->fn_801A4934();
 }
 
 void EnemyRender::Impl::fn_802CDE7C(const Vector3 &offset) {
     Vector3 pos;
-    m_motion.fn_801A46C0(&pos);
+    GetMotion()->fn_801A46C0(&pos);
     Vector3 next = offset - pos;
-    m_motion.fn_801A45E0(&next);
+    GetMotion()->fn_801A45E0(&next);
 }
 
-Unk801A4430 *EnemyRender::Impl::fn_802CDE74() {
+Unk801A4430 *EnemyRender::Impl::GetMotion() {
     return &m_motion;
 }
 
 EnemyRender::EnemyRender() : field_0x0(new Impl()) {}
 
-/* Matching workaround: auto_inline keeps boost::checked_delete<EnemyRender> (USA 0x802CDAB0)
- * out-of-line under boost::checked_deleter<EnemyRender>::operator() (USA 0x802CDA8C); without it
- * checked_delete<EnemyRender> is expanded inline into operator(). */
-#pragma auto_inline on
 EnemyRender::~EnemyRender() {}
-#pragma auto_inline reset
 
 extern "C" boost::shared_ptr<EnemyRender> fn_802CDB08(int key, const Unk801A35ACDescriptor &parts,
                                                       unsigned int resourceId,
@@ -150,10 +130,10 @@ extern "C" boost::shared_ptr<EnemyRender> fn_802CD8E4(int key, const Unk801A35AC
 void EnemyRender::fn_802CD870(int key, const Unk801A35ACDescriptor &parts, unsigned int resourceId,
                               unsigned int firstMotionId) {
     field_0x0->InitMotion(resourceId, firstMotionId);
-    /* The original tests &field_0x0->m_motion against NULL here (USA 0x802CD8B8). */
-    Unk801A4430 *motion = &field_0x0->m_motion;
+    /* The original tests the motion against NULL here (USA 0x802CD8B8). */
+    Unk801A4430 *motion = field_0x0->GetMotion();
     if (motion != NULL) {
-        field_0x0->fn_802CDF28(key, parts, motion->m_control);
+        field_0x0->fn_802CDF28(key, parts, motion->GetControl());
     }
 }
 
@@ -190,7 +170,7 @@ void EnemyRender::fn_802CD6B8(const UnkRotation3 &rotation) {
 }
 
 void EnemyRender::fn_802CD68C(unsigned short motionId, float blendFrames) {
-    field_0x0->m_motion.fn_801A4898(motionId, MOTION_BLEND_TIMED, blendFrames);
+    field_0x0->GetMotion()->fn_801A4898(motionId, MOTION_BLEND_TIMED, blendFrames);
 }
 
 void EnemyRender::fn_802CD668(const Vector3 &offset) {
@@ -222,7 +202,7 @@ Unk801A4430 *EnemyRender::fn_802CD588() {
 }
 
 Matrix34 *EnemyRender::fn_802CD560(int frameId) {
-    return field_0x0->m_motion.fn_801A46E4(frameId);
+    return field_0x0->GetMotion()->fn_801A46E4(frameId);
 }
 
 Vector3 EnemyRender::fn_802CD508(int frameId) {
@@ -235,26 +215,26 @@ Vector3 EnemyRender::fn_802CD508(int frameId) {
 
 Vector3 EnemyRender::fn_802CD4AC() {
     Vector3 v(lbl_805E07A0);
-    field_0x0->m_motion.fn_801A469C(&v);
+    field_0x0->GetMotion()->fn_801A469C(&v);
     return v;
 }
 
 Vector3 EnemyRender::fn_802CD450() {
     Vector3 v(lbl_805E07A0);
-    field_0x0->m_motion.fn_801A46C0(&v);
+    field_0x0->GetMotion()->fn_801A46C0(&v);
     return v;
 }
 
 _stMtnPlayWork *EnemyRender::fn_802CD420() {
-    return field_0x0->GetMotionControl();
+    return field_0x0->GetMotion()->GetControl();
 }
 
 void EnemyRender::fn_802CD270(const boost::function1<void, EnemyMotionEventArg &> &callback) {
-    field_0x0->m_motion.m_callback = callback;
+    field_0x0->GetMotion()->m_callback = callback;
 }
 
 void EnemyRender::fn_802CD228() {
-    field_0x0->m_motion.m_callback.Clear();
+    field_0x0->GetMotion()->m_callback.Clear();
 }
 
 void EnemyRender::fn_802CD21C(float value) {
