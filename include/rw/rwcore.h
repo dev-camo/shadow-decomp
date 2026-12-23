@@ -2131,7 +2131,7 @@ RwBool fn_804864F8(const RwMemoryFunctions *memFuncs, RwUInt32 initFlags,
  * frame is copied to (src/rw/driver/gcn/dldevice.c). */
 void fn_804953C0(void **shownFrameBuffer, void **nextFrameBuffer);
 
-/* The records of the dependency pass of unlocking a pipeline (the unit fn_8049D408.c); fn_8049C1E0
+/* The records of the dependency pass of unlocking a pipeline (the unit p2dep.c); fn_8049C1E0
  * reserves their scratch in the pipeline's superblock */
 typedef struct rxReqEntry rxReqEntry;
 typedef struct rxScopeTrace rxScopeTrace;

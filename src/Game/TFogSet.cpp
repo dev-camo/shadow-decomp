@@ -121,10 +121,10 @@ void TFogSet::Update(float) {
         fogColor.alpha = 0;
         RwCameraSetFogDistance(UnkSingleton_8000DCC0::Instance()->field_0x0, fogPlane);
         /* The render state takes the colour's four bytes as one word. The GameCube driver's fog
-         * colour setter (rw/fn_80497198.c) reads that word as alpha, red, green and blue from the
-         * top byte down, so these red, green, blue and alpha bytes reach it as alpha, red, green
-         * and blue (blue always 0), as in the original. See the workaround at RwRenderStateGet
-         * above for the native word access. */
+         * colour setter (rw/driver/gcn/dlrendst.c) reads that word as alpha, red, green and blue
+         * from the top byte down, so these red, green, blue and alpha bytes reach it as alpha, red,
+         * green and blue (blue always 0), as in the original. See the workaround at
+         * RwRenderStateGet above for the native word access. */
 #ifdef SHADOW_MATCHING
         RwUInt32 encoded = *reinterpret_cast<const RwUInt32 *>(&fogColor);
 #else

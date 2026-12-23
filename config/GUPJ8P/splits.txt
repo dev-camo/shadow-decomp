@@ -8754,30 +8754,30 @@ Game/fn_8043FB58.c:
 	.text       start:0x80440198 end:0x80440A50
 	.sdata2     start:0x805FB590 end:0x805FB5B0
 
-rw/fn_80440410.c:
+rw/plugin/collis/ctdata.c:
 	.text       start:0x80440A50 end:0x80441368
 
-rw/fn_80440D28.c:
+rw/plugin/collis/colldata.c:
 	.text       start:0x80441368 end:0x804417C8
 	.sbss       start:0x805F1A20 end:0x805F1A38
 
-rw/fn_80441188.c:
+rw/plugin/collis/collquery.c:
 	.text       start:0x804417C8 end:0x804431D8
 	.sdata2     start:0x805FB5B0 end:0x805FB5C8
 
-rw/fn_80442B98.c:
+rw/plugin/dmorph/dmphanim.c:
 	.text       start:0x804431D8 end:0x80443684
 
-rw/fn_80443044.c:
+rw/plugin/dmorph/dmphgeom.c:
 	.text       start:0x80443684 end:0x804440B4
 	.sbss       start:0x805F1A38 end:0x805F1A40
 
-rw/fn_80443A74.c:
+rw/plugin/dmorph/dmphintp.c:
 	.text       start:0x804440B4 end:0x80444DF0
 	.sbss       start:0x805F1A40 end:0x805F1A48
 	.sdata2     start:0x805FB5C8 end:0x805FB5D8
 
-rw/fn_804447B0.c:
+rw/plugin/dmorph/rpdmorph.c:
 	.text       start:0x80444DF0 end:0x80444EF8
 	.sdata      start:0x805EE378 end:0x805EE380
 
@@ -8786,17 +8786,17 @@ rw/fn_804448B8.c:
 	.sbss       start:0x805F1A48 end:0x805F1A50
 	.sdata2     start:0x805FB5D8 end:0x805FB610
 
-rw/fn_80445CF4.c:
+rw/plugin/hanim/stdkey.c:
 	.text       start:0x80446334 end:0x80447044
 	.sdata2     start:0x805FB610 end:0x805FB678
 
-rw/fn_80446A04.c:
+rw/plugin/hanim/rphanim.c:
 	.text       start:0x80447044 end:0x80447BD8
 	.bss        start:0x805E1B30 end:0x805E1B58
 	.sdata      start:0x805EE380 end:0x805EE388
 	.sbss       start:0x805F1A50 end:0x805F1A58
 
-rw/fn_80447598.c:
+rw/plugin/ptank/rpptank.c:
 	.text       start:0x80447BD8 end:0x80448BFC
 	.rodata     start:0x8051C348 end:0x8051C390
 	.sbss       start:0x805F1A58 end:0x805F1A60
@@ -8812,7 +8812,7 @@ rw/plugin/ptank/gcn/ptankgcncallbacks.c:
 	.data       start:0x8056DD78 end:0x8056DD88
 	.sdata2     start:0x805FB690 end:0x805FB6A0
 
-rw/fn_80448CB0.c:
+rw/plugin/ptank/gcn/ptankgcnrender.c:
 	.text       start:0x804492F0 end:0x8044984C
 	.sdata2     start:0x805FB6A0 end:0x805FB6C0
 
@@ -8851,10 +8851,10 @@ rw/plugin/ptank/gcn/ptankgcn_nc_pps_ppr.c:
 rw/plugin/ptank/gcn/ptankgcn_cc_pps_ppr.c:
 	.text       start:0x8044BC94 end:0x8044C0F4
 
-rw/fn_8044BAB4.c:
+rw/plugin/skin2/bsplit.c:
 	.text       start:0x8044C0F4 end:0x8044C430
 
-rw/fn_8044BDF0.c:
+rw/plugin/skin2/rpskin.c:
 	.text       start:0x8044C430 end:0x8044D404
 	.bss        start:0x805E1B58 end:0x805E1B80
 	.sdata      start:0x805EE390 end:0x805EE398
@@ -8884,7 +8884,7 @@ rw/plugin/skin2/gcn/skinmatfxgcn.c:
 rw/plugin/skin2/gcn/skingcnm.c:
 	.text       start:0x804523A0 end:0x80452588
 
-rw/fn_80451F48.c:
+rw/plugin/userdata/rpusrdat.c:
 	.text       start:0x80452588 end:0x80453658
 	.sbss       start:0x805F1A68 end:0x805F1AA8
 
@@ -8895,12 +8895,12 @@ rw/plugin/uvanim/linear.c:
 	.text       start:0x80453924 end:0x80453C08
 	.sdata2     start:0x805FB700 end:0x805FB708
 
-rw/fn_804535C8.c:
+rw/plugin/uvanim/param.c:
 	.text       start:0x80453C08 end:0x80453FC0
 	.rodata     start:0x8051C3C8 end:0x8051C3E0
 	.sdata2     start:0x805FB708 end:0x805FB720
 
-rw/fn_80453980.c:
+rw/plugin/uvanim/rpuvanim.c:
 	.text       start:0x80453FC0 end:0x804550E4
 	.rodata     start:0x8051C3E0 end:0x8051C408
 	.data       start:0x8056DDC8 end:0x8056DE60
@@ -8909,12 +8909,12 @@ rw/fn_80453980.c:
 	.sdata2     start:0x805FB720 end:0x805FB730
 	.sbss2      start:0x805FBB98 end:0x805FBBA0
 
-rw/fn_80454AA4.c:
+rw/world/babinwor.c:
 	.text       start:0x804550E4 end:0x8045634C
 	.sbss       start:0x805F1AB0 end:0x805F1AC8
 	.sdata2     start:0x805FB730 end:0x805FB738
 
-rw/fn_80455D0C.c:
+rw/world/baclump.c:
 	.text       start:0x8045634C end:0x80459338
 	.data       start:0x8056DE60 end:0x8056DE90
 	.bss        start:0x805E1BA0 end:0x805E1BE8
@@ -8922,13 +8922,13 @@ rw/fn_80455D0C.c:
 	.sbss       start:0x805F1AC8 end:0x805F1AE0
 	.sdata2     start:0x805FB738 end:0x805FB740
 
-rw/fn_80458CF8.c:
+rw/world/bageomet.c:
 	.text       start:0x80459338 end:0x8045ADA0
 	.data       start:0x8056DE90 end:0x8056DEA8
 	.sbss       start:0x805F1AE0 end:0x805F1AE8
 	.sdata2     start:0x805FB740 end:0x805FB748
 
-rw/fn_8045A760.c:
+rw/world/balight.c:
 	.text       start:0x8045ADA0 end:0x8045B568
 	.data       start:0x8056DEA8 end:0x8056DEC0
 	.bss        start:0x805E1BE8 end:0x805E1C10
@@ -8936,85 +8936,85 @@ rw/fn_8045A760.c:
 	.sbss       start:0x805F1AE8 end:0x805F1AF0
 	.sdata2     start:0x805FB748 end:0x805FB798
 
-rw/fn_8045AF28.c:
+rw/world/bamateri.c:
 	.text       start:0x8045B568 end:0x8045BD30
 	.data       start:0x8056DEC0 end:0x8056DEE8
 	.bss        start:0x805E1C10 end:0x805E1C38
 	.sdata      start:0x805EE3C8 end:0x805EE3D0
 	.sbss       start:0x805F1AF0 end:0x805F1B00
 
-rw/fn_8045B6F0.c:
+rw/world/bamatlst.c:
 	.text       start:0x8045BD30 end:0x8045C570
 
-rw/fn_8045BF30.c:
+rw/world/bamesh.c:
 	.text       start:0x8045C570 end:0x8045D078
 	.sdata      start:0x805EE3D0 end:0x805EE3D8
 	.sbss       start:0x805F1B00 end:0x805F1B08
 
-rw/fn_8045CA38.c:
+rw/world/bameshop.c:
 	.text       start:0x8045D078 end:0x8045F8E0
 	.data       start:0x8056DEE8 end:0x8056DF00
 	.sdata2     start:0x805FB798 end:0x805FB7A0
 
-rw/fn_8045F2A0.c:
+rw/world/basector.c:
 	.text       start:0x8045F8E0 end:0x8045F9B4
 	.data       start:0x8056DF00 end:0x8056DF18
 	.sbss       start:0x805F1B08 end:0x805F1B10
 
-rw/fn_8045F374.c:
+rw/world/baworld.c:
 	.text       start:0x8045F9B4 end:0x80460FB4
 	.data       start:0x8056DF18 end:0x8056DF30
 	.bss        start:0x805E1C38 end:0x805E1C60
 	.sbss       start:0x805F1B10 end:0x805F1B18
 	.sdata2     start:0x805FB7A0 end:0x805FB7A8
 
-rw/fn_80460974.c:
+rw/world/baworobj.c:
 	.text       start:0x80460FB4 end:0x80462D38
 	.bss        start:0x805E1C60 end:0x805E1CA8
 	.sdata      start:0x805EE3D8 end:0x805EE3E8
 	.sbss       start:0x805F1B18 end:0x805F1B30
 
-rw/fn_804626F8.c:
+rw/world/pipe/p2/bapipew.c:
 	.text       start:0x80462D38 end:0x80462ECC
 
-rw/fn_8046288C.c:
+rw/world/pipe/p2/gcn/gcpipe.c:
 	.text       start:0x80462ECC end:0x80463270
 	.sdata      start:0x805EE3E8 end:0x805EE3F0
 	.sdata2     start:0x805FB7A8 end:0x805FB7B8
 
-rw/fn_80462C30.c:
+rw/world/pipe/p2/gcn/vtxfmt.c:
 	.text       start:0x80463270 end:0x804637CC
 	.bss        start:0x805E1CA8 end:0x805E1CC0
 	.sbss       start:0x805F1B30 end:0x805F1B40
 
-rw/fn_8046318C.c:
+rw/world/pipe/p2/gcn/wrldpipe.c:
 	.text       start:0x804637CC end:0x8046399C
 
-rw/fn_8046335C.c:
+rw/world/pipe/p2/gcn/nodeGameCubeAtomicAllInOne.c:
 	.text       start:0x8046399C end:0x80464368
 	.data       start:0x8056DF30 end:0x8056DF90
 	.sdata2     start:0x805FB7B8 end:0x805FB7C8
 
-rw/fn_80463D28.c:
+rw/world/pipe/p2/gcn/nodeGameCubeWorldSectorAllInOne.c:
 	.text       start:0x80464368 end:0x8046480C
 	.data       start:0x8056DF90 end:0x8056DFF8
 	.sdata2     start:0x805FB7C8 end:0x805FB7D0
 
-rw/fn_804641CC.c:
+rw/world/pipe/p2/gcn/gclights.c:
 	.text       start:0x8046480C end:0x80464E54
 	.bss        start:0x805E1CC0 end:0x805E1EC0
 	.sbss       start:0x805F1B40 end:0x805F1B48
 	.sdata2     start:0x805FB7D0 end:0x805FB7E8
 
-rw/fn_80464814.c:
+rw/world/pipe/p2/gcn/gcmorph.c:
 	.text       start:0x80464E54 end:0x804650D4
 	.sdata      start:0x805EE3F0 end:0x805EE400
 	.sdata2     start:0x805FB7E8 end:0x805FB800
 
-rw/fn_80464A94.c:
+rw/world/pipe/p2/gcn/native.c:
 	.text       start:0x804650D4 end:0x804658CC
 
-rw/fn_8046528C.c:
+rw/world/pipe/p2/gcn/setup.c:
 	.text       start:0x804658CC end:0x8046631C
 	.sdata2     start:0x805FB800 end:0x805FB818
 
@@ -9027,19 +9027,19 @@ rw/world/pipe/p2/gcn/instance/geominst.c:
 	.data       start:0x8056E158 end:0x8056E178
 	.sdata2     start:0x805FB818 end:0x805FB838
 
-rw/fn_8046ACBC.c:
+rw/world/pipe/p2/gcn/instance/ibuffer.c:
 	.text       start:0x8046B2FC end:0x8046B750
 	.data       start:0x8056E178 end:0x8056E1D0
 
-rw/fn_8046B110.c:
+rw/world/pipe/p2/gcn/instance/instancegeom.c:
 	.text       start:0x8046B750 end:0x8046CB10
 	.bss        start:0x805E1EC0 end:0x805E1EE0
 
-rw/fn_8046C4D0.c:
+rw/world/pipe/p2/gcn/instance/instanceworld.c:
 	.text       start:0x8046CB10 end:0x8046DF08
 	.bss        start:0x805E1EE0 end:0x805E1F00
 
-rw/fn_8046D8C8.c:
+rw/world/pipe/p2/gcn/instance/itools.c:
 	.text       start:0x8046DF08 end:0x8046F4CC
 	.data       start:0x8056E1D0 end:0x8056E228
 	.sdata2     start:0x805FB838 end:0x805FB840
@@ -9053,17 +9053,17 @@ rw/world/pipe/p2/gcn/instance/vtools.c:
 	.data       start:0x8056E288 end:0x8056E2B8
 	.sdata2     start:0x805FB840 end:0x805FB848
 
-rw/fn_8046FC1C.c:
+rw/world/pipe/p2/gcn/instance/vtxdesc.c:
 	.text       start:0x8047025C end:0x80470AB4
 	.data       start:0x8056E2B8 end:0x8056E368
 
-rw/fn_80470474.c:
+rw/tool/2d/brush.c:
 	.text       start:0x80470AB4 end:0x80471104
 	.bss        start:0x805E1F00 end:0x805E1F28
 	.sdata      start:0x805EE400 end:0x805EE408
 	.sdata2     start:0x805FB848 end:0x805FB858
 
-rw/fn_80470AC4.c:
+rw/tool/2d/font.c:
 	.text       start:0x80471104 end:0x804744DC
 	.data       start:0x8056E368 end:0x8056E3E8
 	.bss        start:0x805E1F28 end:0x805E1F70
@@ -9071,7 +9071,7 @@ rw/fn_80470AC4.c:
 	.sbss       start:0x805F1B48 end:0x805F1B50
 	.sdata2     start:0x805FB858 end:0x805FB878
 
-rw/fn_80473E9C.c:
+rw/tool/2d/gstate.c:
 	.text       start:0x804744DC end:0x8047522C
 	.bss        start:0x805E1F70 end:0x805E2CC8
 	.sdata2     start:0x805FB878 end:0x805FB890
@@ -9086,17 +9086,17 @@ rw/tool/2d/stroke.c:
 	.text       start:0x80477338 end:0x80477820
 	.sdata2     start:0x805FB8A0 end:0x805FB8A8
 
-rw/fn_804771E0.c:
+rw/tool/2d/object.c:
 	.text       start:0x80477820 end:0x804778AC
 	.bss        start:0x805E2CF0 end:0x805E2D18
 	.sdata      start:0x805EE468 end:0x805EE470
 
-rw/fn_8047726C.c:
+rw/tool/2d/tri.c:
 	.text       start:0x804778AC end:0x80477984
 	.bss        start:0x805E2D18 end:0x805E2D60
 	.sdata      start:0x805EE470 end:0x805EE480
 
-rw/fn_80477344.c:
+rw/tool/anim/rtanim.c:
 	.text       start:0x80477984 end:0x8047896C
 	.bss        start:0x805E2D60 end:0x805E3060
 	.sbss       start:0x805F1B50 end:0x805F1B58
@@ -9112,13 +9112,13 @@ rw/tool/charse/rtcharse.c:
 	.text       start:0x80479128 end:0x80479680
 	.rodata     start:0x8051C408 end:0x8051C960
 
-rw/fn_80479040.c:
+rw/tool/dict/rtdict.c:
 	.text       start:0x80479680 end:0x80479BD8
 
-rw/fn_80479598.c:
+rw/tool/fsyst/rtfsyst.c:
 	.text       start:0x80479BD8 end:0x8047A090
 
-rw/fn_80479A50.c:
+rw/tool/fsyst/rtfsmgr.c:
 	.text       start:0x8047A090 end:0x8047AE08
 	.bss        start:0x805E3060 end:0x805E3078
 	.sdata      start:0x805EE488 end:0x805EE4A0
@@ -9129,11 +9129,11 @@ rw/fn_8047A7C8.c:
 	.data       start:0x8056E400 end:0x8056E560
 	.sdata      start:0x805EE4A0 end:0x805EE4A8
 
-rw/fn_8047B720.c:
+rw/tool/intsec/rtintsec.c:
 	.text       start:0x8047BD60 end:0x8047D338
 	.sdata2     start:0x805FB8C0 end:0x805FB8C8
 
-rw/fn_8047CCF8.c:
+rw/src/plcore/babinary.c:
 	.text       start:0x8047D338 end:0x8047E150
 	.data       start:0x8056E560 end:0x8056E5D0
 
@@ -9145,10 +9145,10 @@ rw/src/plcore/baerr.c:
 	.text       start:0x8047E178 end:0x8047E2D0
 	.sbss       start:0x805F1B68 end:0x805F1B70
 
-rw/fn_8047DC90.c:
+rw/src/plcore/balist.c:
 	.text       start:0x8047E2D0 end:0x8047E740
 
-rw/fn_8047E100.c:
+rw/src/plcore/bamatrix.c:
 	.text       start:0x8047E740 end:0x80480068
 	.rodata     start:0x8051C960 end:0x8051C970
 	.data       start:0x8056E5D0 end:0x8056E5F0
@@ -9157,17 +9157,17 @@ rw/fn_8047E100.c:
 	.sbss       start:0x805F1B70 end:0x805F1B78
 	.sdata2     start:0x805FB8C8 end:0x805FB8D8
 
-rw/fn_8047FA28.c:
+rw/src/plcore/bamemory.c:
 	.text       start:0x80480068 end:0x80480B7C
 	.bss        start:0x805E30A0 end:0x805E30C8
 	.sdata      start:0x805EE4B0 end:0x805EE4B8
 	.sbss       start:0x805F1B78 end:0x805F1B88
 
-rw/fn_8048053C.c:
+rw/src/plcore/baresour.c:
 	.text       start:0x80480B7C end:0x804812AC
 	.sbss       start:0x805F1B88 end:0x805F1B90
 
-rw/fn_80480C6C.c:
+rw/src/plcore/bastream.c:
 	.text       start:0x804812AC end:0x80481C30
 	.bss        start:0x805E30C8 end:0x805E30F0
 	.sdata      start:0x805EE4B8 end:0x805EE4D0
@@ -9182,12 +9182,12 @@ rw/src/plcore/batkreg.c:
 	.sdata      start:0x805EE4D0 end:0x805EE4D8
 	.sbss       start:0x805F1B98 end:0x805F1BA8
 
-rw/fn_8048222C.c:
+rw/src/plcore/bavector.c:
 	.text       start:0x8048286C end:0x80482FC4
 	.sbss       start:0x805F1BA8 end:0x805F1BB0
 	.sdata2     start:0x805FB8D8 end:0x805FB8F8
 
-rw/fn_80482984.c:
+rw/src/plcore/resmem.c:
 	.text       start:0x80482FC4 end:0x80483204
 
 rw/src/plcore/rwgrp.c:
@@ -9200,24 +9200,24 @@ rw/src/plcore/rwstring.c:
 	.text       start:0x804832E4 end:0x80483A84
 	.sdata2     start:0x805FB8F8 end:0x805FB900
 
-rw/fn_80483444.c:
+rw/os/gcn/osintf.c:
 	.text       start:0x80483A84 end:0x80483ADC
 
-rw/fn_8048349C.c:
+rw/src/babbox.c:
 	.text       start:0x80483ADC end:0x80483B94
 
-rw/fn_80483554.c:
+rw/src/babincam.c:
 	.text       start:0x80483B94 end:0x80483D2C
 
-rw/fn_804836EC.c:
+rw/src/babinfrm.c:
 	.text       start:0x80483D2C end:0x8048413C
 	.sdata      start:0x805EE4E0 end:0x805EE4E8
 	.sdata2     start:0x805FB900 end:0x805FB908
 
-rw/fn_80483AFC.c:
+rw/src/babintex.c:
 	.text       start:0x8048413C end:0x80484908
 
-rw/fn_804842C8.c:
+rw/src/bacamera.c:
 	.text       start:0x80484908 end:0x8048620C
 	.data       start:0x8056E5F0 end:0x8056E630
 	.bss        start:0x805E3140 end:0x805E3168
@@ -9225,13 +9225,13 @@ rw/fn_804842C8.c:
 	.sbss       start:0x805F1BB8 end:0x805F1BC0
 	.sdata2     start:0x805FB908 end:0x805FB930
 
-rw/fn_80485BCC.c:
+rw/src/badevice.c:
 	.text       start:0x8048620C end:0x80486EC8
 	.data       start:0x8056E630 end:0x8056E668
 	.bss        start:0x805E3168 end:0x805E3298
 	.sbss       start:0x805F1BC0 end:0x805F1BC8
 
-rw/fn_80486888.c:
+rw/src/baframe.c:
 	.text       start:0x80486EC8 end:0x80487F54
 	.data       start:0x8056E668 end:0x8056E680
 	.bss        start:0x805E3298 end:0x805E32C0
@@ -9250,21 +9250,21 @@ rw/src/baimage.c:
 rw/src/baimras.c:
 	.text       start:0x80489FE8 end:0x8048A16C
 
-rw/fn_80489B2C.c:
+rw/src/baraster.c:
 	.text       start:0x8048A16C end:0x8048A7B8
 	.data       start:0x8056E698 end:0x8056E6B0
 	.bss        start:0x805E3308 end:0x805E3330
 	.sdata      start:0x805EE508 end:0x805EE510
 	.sbss       start:0x805F1BD8 end:0x805F1BE0
 
-rw/fn_8048A178.c:
+rw/src/baresamp.c:
 	.text       start:0x8048A7B8 end:0x8048B420
 	.sdata2     start:0x805FB950 end:0x805FB980
 
-rw/fn_8048ADE0.c:
+rw/src/basync.c:
 	.text       start:0x8048B420 end:0x8048BCEC
 
-rw/fn_8048B6AC.c:
+rw/src/batextur.c:
 	.text       start:0x8048BCEC end:0x8048DE00
 	.rodata     start:0x8051C970 end:0x8051C988
 	.data       start:0x8056E6B0 end:0x8056E6E0
@@ -9273,23 +9273,23 @@ rw/fn_8048B6AC.c:
 	.sbss       start:0x805F1BE0 end:0x805F1BF0
 	.sdata2     start:0x805FB980 end:0x805FB988
 
-rw/fn_8048D7C0.c:
+rw/src/batypehf.c:
 	.text       start:0x8048DE00 end:0x8048DE9C
 
-rw/fn_8048D85C.c:
+rw/driver/common/palquant.c:
 	.text       start:0x8048DE9C end:0x80490A7C
 	.bss        start:0x805E3378 end:0x805E3778
 	.sdata      start:0x805EE530 end:0x805EE538
 	.sdata2     start:0x805FB988 end:0x805FB9A8
 	.sbss2      start:0x805FBBA0 end:0x805FBBA4
 
-rw/fn_8049043C.c:
+rw/driver/gcn/dl2drend.c:
 	.text       start:0x80490A7C end:0x804920F4
 	.data       start:0x8056E6E0 end:0x8056E748
 	.bss        start:0x805E3778 end:0x805E3798
 	.sdata2     start:0x805FB9A8 end:0x805FB9D0
 
-rw/fn_80491AB4.c:
+rw/driver/gcn/dlconvrt.c:
 	.text       start:0x804920F4 end:0x8049401C
 	.data       start:0x8056E748 end:0x8056E9C8
 	.sdata2     start:0x805FB9D0 end:0x805FB9D8
@@ -9308,78 +9308,78 @@ rw/driver/gcn/dlraster.c:
 	.data       start:0x8056EB78 end:0x8056EFD8
 	.sbss       start:0x805F1C68 end:0x805F1C70
 
-rw/fn_80497198.c:
+rw/driver/gcn/dlrendst.c:
 	.text       start:0x804977D8 end:0x804985F4
 	.data       start:0x8056EFD8 end:0x8056F110
 	.bss        start:0x805E3830 end:0x805E3880
 	.sbss       start:0x805F1C70 end:0x805F1C78
 	.sdata2     start:0x805FB9F8 end:0x805FBA08
 
-rw/fn_80497FB4.c:
+rw/driver/gcn/dlsprite.c:
 	.text       start:0x804985F4 end:0x80499B6C
 	.data       start:0x8056F110 end:0x8056F250
 	.sbss       start:0x805F1C78 end:0x805F1C80
 	.sdata2     start:0x805FBA08 end:0x805FBA40
 
-rw/fn_8049952C.c:
+rw/driver/gcn/dltexdic.c:
 	.text       start:0x80499B6C end:0x8049A164
 	.sdata2     start:0x805FBA40 end:0x805FBA48
 
-rw/fn_80499B24.c:
+rw/driver/gcn/dltextur.c:
 	.text       start:0x8049A164 end:0x8049ADCC
 	.data       start:0x8056F250 end:0x8056F2C0
 	.sbss       start:0x805F1C80 end:0x805F1C88
 	.sdata2     start:0x805FBA48 end:0x805FBA58
 
-rw/fn_8049A78C.c:
+rw/driver/gcn/dltoken.c:
 	.text       start:0x8049ADCC end:0x8049AE6C
 	.sdata      start:0x805EE550 end:0x805EE558
 	.sbss       start:0x805F1C88 end:0x805F1C90
 
-rw/fn_8049A82C.c:
+rw/src/pipe/p2/baim3d.c:
 	.text       start:0x8049AE6C end:0x8049B70C
 	.sbss       start:0x805F1C90 end:0x805F1CA0
 
-rw/fn_8049B0CC.c:
+rw/src/pipe/p2/bapipe.c:
 	.text       start:0x8049B70C end:0x8049B78C
 	.sbss       start:0x805F1CA0 end:0x805F1CA8
 
-rw/fn_8049B14C.c:
+rw/src/pipe/p2/p2altmdl.c:
 	.text       start:0x8049B78C end:0x8049B838
 	.bss        start:0x805E3880 end:0x805E3898
 
-rw/fn_8049B1F8.c:
+rw/src/pipe/p2/p2core.c:
 	.text       start:0x8049B838 end:0x8049BEFC
 	.bss        start:0x805E3898 end:0x805E38C0
 	.sdata      start:0x805EE558 end:0x805EE568
 	.sbss       start:0x805F1CA8 end:0x805F1CB0
 
-rw/fn_8049B8BC.c:
+rw/src/pipe/p2/p2define.c:
 	.text       start:0x8049BEFC end:0x8049DA48
 	.sdata      start:0x805EE568 end:0x805EE570
 
-rw/fn_8049D408.c:
+rw/src/pipe/p2/p2dep.c:
 	.text       start:0x8049DA48 end:0x8049F06C
 
-rw/fn_8049EA2C.c:
+rw/src/pipe/p2/p2heap.c:
 	.text       start:0x8049F06C end:0x8049F8E4
 
-rw/fn_8049F2A4.c:
+rw/src/pipe/p2/p2renderstate.c:
 	.text       start:0x8049F8E4 end:0x8049FA38
 	.sdata2     start:0x805FBA58 end:0x805FBA60
 
-rw/fn_8049F3F8.c:
+rw/src/pipe/p2/p2resort.c:
 	.text       start:0x8049FA38 end:0x8049FEEC
 
-rw/fn_8049F8AC.c:
+rw/src/pipe/p2/gcn/im3dpipe.c:
 	.text       start:0x8049FEEC end:0x804A013C
 
-rw/fn_8049FAFC.c:
+rw/src/pipe/p2/gcn/nodeDolphinSubmitNoLight.c:
 	.text       start:0x804A013C end:0x804A0DAC
 	.data       start:0x8056F2C0 end:0x8056F380
 	.sbss       start:0x805F1CB0 end:0x805F1CB8
 
-rw/fn_804A076C.c:
+rw/plugin/matfx/rpmatfx.c:
 	.text       start:0x804A0DAC end:0x804A32D0
 	.rodata     start:0x8051CA60 end:0x8051CAA0
 	.data       start:0x8056F380 end:0x8056F3A8
@@ -9388,32 +9388,32 @@ rw/fn_804A076C.c:
 	.sbss       start:0x805F1CB8 end:0x805F1CC8
 	.sdata2     start:0x805FBA60 end:0x805FBA78
 
-rw/fn_804A2C90.c:
+rw/plugin/matfx/gcn/effectPipesGcn.c:
 	.text       start:0x804A32D0 end:0x804A5C0C
 	.bss        start:0x805E38E8 end:0x805E38F8
 	.sbss       start:0x805F1CC8 end:0x805F1CD8
 	.sdata2     start:0x805FBA78 end:0x805FBAB0
 
-rw/fn_804A55CC.c:
+rw/plugin/matfx/gcn/multiTexGcnData.c:
 	.text       start:0x804A5C0C end:0x804A6768
 
-rw/fn_804A6128.c:
+rw/plugin/matfx/gcn/multiTexGcnPipe.c:
 	.text       start:0x804A6768 end:0x804A72B4
 	.sbss       start:0x805F1CD8 end:0x805F1CE0
 	.sdata2     start:0x805FBAB0 end:0x805FBAC0
 
-rw/fn_804A6C74.c:
+rw/plugin/matfx/gcn/multiTexGcn.c:
 	.text       start:0x804A72B4 end:0x804A731C
 
-rw/fn_804A6CDC.c:
+rw/plugin/matfx/gcn/nbtGen.c:
 	.text       start:0x804A731C end:0x804A8CDC
 	.sdata2     start:0x805FBAC0 end:0x805FBAE8
 
-rw/fn_804A869C.c:
+rw/plugin/matfx/multiTex.c:
 	.text       start:0x804A8CDC end:0x804A9738
 	.bss        start:0x805E38F8 end:0x805E3998
 	.sdata      start:0x805EE578 end:0x805EE580
-rw/fn_804A90F8.c:
+rw/plugin/matfx/multiTexEffect.c:
 	.text       start:0x804A9738 end:0x804AA238
 	.bss        start:0x805E3998 end:0x805E3A60
 	.sbss       start:0x805F1CE0 end:0x805F1CE4
