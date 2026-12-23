@@ -238,11 +238,6 @@ CHECK_OFFSETOF(EnemyBaseAI, field_0x20, 0x20);
 CHECK_OFFSETOF(EnemyBaseAI, field_0x70, 0x70);
 CHECK_SIZEOF(EnemyBaseAI, 0x78);
 
-/* Placeholder record type for unidentified twelve-byte .bss slots (see EggPawnAI.cpp): the size
- * (12 bytes) and alignment (4) of the destructor records around them. */
-typedef void *UnkEnemyAIRecord[3];
-CHECK_SIZEOF(UnkEnemyAIRecord, 0xC);
-
 /* Original RTTI names: states that the enemy AI classes share, in the order of their instance
  * statics in the DOL's .sbss (USA (GUPE8P) 0x805EF348-0x805EF3D8). Each has one instance,
  * constructed on first use by its accessor (name inferred; the DOL keeps out-of-line copies of the

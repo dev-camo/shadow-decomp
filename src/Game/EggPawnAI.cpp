@@ -1,5 +1,9 @@
 /* EggPawnAI, the AI of the EGG_PAWN enemy, and its three attack states (class names from RTTI);
  * original filename unknown. */
+
+/* First, because the order of the placeholders among the AI states matters. */
+#include "Game/UnkEnemyAIRecords.h"
+
 #include "Game/EggPawnAI.h"
 #include "Game/EggPawn.h"
 #include "Game/Enemy.h"
@@ -261,12 +265,3 @@ void EnemyAIState_EggPawnAI_WeaponAttack::Update() {
 }
 
 void EnemyAIState_EggPawnAI_WeaponAttack::Exit() {}
-
-/* Matching workaround: placeholder storage for the last 12 twelve-byte slots of this file's .bss
- * (USA (GUPE8P) 0x80580530-0x805805C0). The .bss holds the destructor records of the state
- * accessors' instance statics, and the linker keeps it whole because fn_8019D4D8 forms the address
- * of its start (0x805803F8) as a base. The three attack states' records, which their accessors
- * register, are the last identified ones (DashAttack's at 0x8058050C, then TukiAttack's and
- * WeaponAttack's), and the .bss ends 12 slots after them; nothing in the DOL reads or writes those
- * slots or identifies what they hold. Revisit when the objects they belong to are identified. */
-static UnkEnemyAIRecord s_unkRecordsTail[12];

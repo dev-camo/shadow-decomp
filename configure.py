@@ -1618,22 +1618,7 @@ config.libs = [
             # produces (type unknown, no code reads them), so every string and table is 0x28 lower
             # in this build. The other relocation differences follow from the discarded data above.
             Object(NonMatching, "Game/EggPawn.cpp", cflags=cflags_game_cpp),
-            # Normal builds link the original object. Compared with it, setting aside the
-            # definitions only this build has (the weak Vector3::operator= copy, the weak copy
-            # of EnemyBaseAI's fn_8017C680, the shared states' weak instance statics and the weak
-            # guard and flags of EnemyStatFunc's fn_8017B83C): 35 of the 36 functions have identical
-            # instructions (four of them refer to .bss records at other offsets, see below);
-            # .rodata, .data and .sdata have the original's bytes and relocations up to the
-            # original's trailing alignment padding, and .sdata2 too, apart from its flags (writable
-            # here, read-only in the original) and 7 bytes of padding. fn_8019D4D8 differs only in
-            # .bss offsets. The .bss (destructor records) is 0x180 bytes (original 0x1C8): only the
-            # 12 slots at its end are filled with placeholders, so the 5 unidentified slots before
-            # ReturnHome's record and the 1 before the three attack states' records are missing. The
-            # four walker states' records sit 0x3C lower (ReturnHome's at 0x90, original 0xCC), so
-            # fn_8019D4D8 adds other offsets to its .bss base (5 words) and fn_8019D428 addresses
-            # other records; the three attack states' records sit 0x48 lower (from 0xCC, original
-            # 0x114), which their accessors address. The same holds in Japan and PAL.
-            Object(NonMatching, "Game/EggPawnAI.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/EggPawnAI.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BkWingLargeAI.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BkWingSmallAI.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BkWormAI.cpp", cflags=cflags_game_cpp),
@@ -1693,29 +1678,7 @@ config.libs = [
             Object(NonMatching, "Game/FlyerCommonAI.cpp", cflags=cflags_game_noauto),
             Object(Matching, "Game/GunBeetleAI.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/GunBigfootAI.cpp", cflags=cflags_game_cpp),
-            # Normal builds link the original object. Compared with it, setting aside the
-            # definitions only this build has (weak copies of the shared states' instance statics
-            # and of three of their destructors, TEnemyAIState's destructor, vtable and slot 0x1C
-            # function, Vector3::operator=, three Enemy and EnemyStatFunc members,
-            # EnemySetFunc's fn_80180BE4, EnemyDispFunc's fn_801834D4,
-            # EnemyBaseAI's fn_8017C680 and the guard and flags of EnemyStatFunc's fn_8017B83C): 14
-            # of the 15 functions have identical instructions (three of them refer to records at
-            # other offsets, see below); .rodata, .data and .sdata have the original's bytes and
-            # relocations up to the original's trailing alignment padding, and .sdata2 too, apart
-            # from its flags (writable here, read-only in the original) and its end: where the
-            # original has 4 bytes of padding, this build places the excluded slot function's 5-byte
-            # "none" literal. The .bss (destructor records) is 0x168 bytes (original 0x1B0): only
-            # the 12 slots at its end are filled with placeholders, so 3 unidentified slots before
-            # EnemyBaseAI Caution's record, 2 between it and ReturnHome's and 1 between Moving's and
-            # WeaponAttack's are missing. Caution's record sits 0x24 lower (0x48, original 0x6C),
-            # which fn_8019D278 addresses; ReturnHome's, Standing's and Moving's records sit 0x3C
-            # lower (ReturnHome's at 0x90, original 0xCC), so fn_8019D4D8 adds other offsets to its
-            # .bss base (4 words) and fn_8019D428 addresses Standing's and Moving's records at 0xA8
-            # and 0xB4 (original 0xE4 and 0xF0); WeaponAttack's record sits 0x48 lower (0xCC,
-            # original 0x114), and its guard and instance sit at 0xD4 and 0xD8 of .sbss (original
-            # 0x0 and 0x4) after the shared states' weak statics, which its accessor addresses. The
-            # same holds in Japan and PAL.
-            Object(NonMatching, "Game/GunRobotAI.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/GunRobotAI.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/GunSoldierAI.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/SoldierCommonAI.cpp", cflags=cflags_game_cpp),
             # Two functions differ, both in how they address data. The larva constructor (USA
