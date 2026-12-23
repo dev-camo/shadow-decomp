@@ -63,8 +63,33 @@ static inline RwBool TypeCheckEqual(rwDataType type, void *a, void *b) {
     }
 }
 
-/* Remaps each stream's mesh indices into the stream's distinct values: an index is replaced by
- * the earlier vertex it duplicates, less the duplicates before that vertex */
+/* Remaps mesh indices into a stream's distinct values: an index is replaced by the earlier vertex it
+ * duplicates, less the duplicates before that vertex.
+ * The compiler expanded this function in fn_80465CDC. A debug build of another GameCube game with
+ * this version of the library has it as a function of its own, with this name, these parameters
+ * and these variables. */
+static inline void IndicesRemap(RxVertexIndex *dstIndexList, RxVertexIndex *srcIndexList,
+                                RwInt32 *map, RwUInt32 numIndices) {
+    RwUInt32 i;
+
+    for (i = 0; i < numIndices; i++) {
+        RwInt32 numHoles = 0;
+        RxVertexIndex index = srcIndexList[i];
+        RxVertexIndex j;
+
+        if (map[srcIndexList[i]] != -1) {
+            index = map[srcIndexList[i]];
+        }
+        for (j = 0; j < index; j++) {
+            if (map[j] != -1) {
+                numHoles++;
+            }
+        }
+        dstIndexList[i] = index - numHoles;
+    }
+}
+
+/* Remaps a mesh's indices into each stream's distinct values */
 RxVertexIndex **fn_80465CDC(RpGameCubeStreamRemap *remaps, RxVertexIndex **indices,
                             RwInt32 numStreams, RwUInt32 numIndices) {
     RwUInt32 indicesSize = numIndices * sizeof(RxVertexIndex);
@@ -85,28 +110,7 @@ RxVertexIndex **fn_80465CDC(RpGameCubeStreamRemap *remaps, RxVertexIndex **indic
     }
 
     for (i = 0; i < numStreams; i++) {
-        RwInt32 *remap = remaps[i].remap;
-        RxVertexIndex *source = indices[i];
-        RxVertexIndex *destination = remapped[i];
-        RwUInt32 j;
-
-        for (j = 0; j < numIndices; j++) {
-            RxVertexIndex index = *source;
-            RwUInt32 numDuplicates = 0;
-            RxVertexIndex k;
-
-            if (remap[index] != -1) {
-                index = remap[index];
-            }
-            for (k = 0; k < index; k++) {
-                if (remap[k] != -1) {
-                    numDuplicates++;
-                }
-            }
-            source++;
-            *destination = index - numDuplicates;
-            destination++;
-        }
+        IndicesRemap(remapped[i], indices[i], remaps[i].remap, numIndices);
     }
     return remapped;
 }

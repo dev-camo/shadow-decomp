@@ -600,12 +600,7 @@ config.libs = [
             Object(NonMatching, "rw/fn_8044CDC4.c", cflags=cflags_game),
             Object(NonMatching, "rw/fn_8044E6BC.c", cflags=cflags_game),
             Object(NonMatching, "rw/fn_8045CA38.c", cflags=cflags_game),
-            # 6 of 7 functions match. fn_80465CDC 28 words: in the loops that remap the indices the
-            # original gives registers to k and numDuplicates first (r4, r5) and to i last (r25);
-            # ours starts with the pointers into the three arrays (r4 to r6). At USA (GUPE8P)
-            # 0x80465E8C the original subtracts from the register of index (r12), ours from the
-            # masked copy that the inner loop compares with (r0).
-            Object(NonMatching, "rw/fn_80465CDC.c", cflags=cflags_game),
+            Object(Matching, "rw/fn_80465CDC.c", cflags=cflags_game),
             # 6 of 10 functions match in all three regions.
             # The instancing functions fn_8046B79C, fn_8046C0D4, fn_8046CB94 and fn_8046D4C8
             # differ in length by 5 or 6 words, with scheduling and register differences.
