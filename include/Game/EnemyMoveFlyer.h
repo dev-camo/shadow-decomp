@@ -13,7 +13,12 @@ class EnemyMoveFlyer : public EnemyMoveCommon, public virtual EnemyReferer {
     EnemyMoveFlyer() {
         field_0x5C = 0;
     }
-    virtual bool fn_8019B450();
+    /* Defined in the class: the DOL keeps BkWingLarge.cpp's copy (USA (GUPE8P) 0x8018FBD0) among
+     * the copies that the vtables of that file bring, and this class's vtable (0x80532FC0) with
+     * them. */
+    virtual bool fn_8019B450() {
+        return true;
+    }
 };
 CHECK_SIZEOF(EnemyMoveFlyer, 0x6C);
 

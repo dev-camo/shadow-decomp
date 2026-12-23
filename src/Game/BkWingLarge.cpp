@@ -1,6 +1,7 @@
 /* BkWingLarge, the BK_WINGLARGE enemy (class names from RTTI); original filename unknown.
  * Definitions are in reverse address order (deferred inlining emits functions last-defined
  * first). */
+#include "Game/UnkEnemyBaseAIRecords.h"
 #include "Game/BkWingLarge.h"
 #include "Game/AttackObject.h"
 #include "Game/EffectElement.h"
@@ -90,8 +91,8 @@ struct UnkCollisionRecord_80190EC8 {
 };
 CHECK_SIZEOF(UnkCollisionRecord_80190EC8, 0x10);
 
-/* The constant flight parameters and the launch parameters that fn_80190EC8 fills in. */
-const FlyingObjectParams lbl_80532428 = {80.0f, {0}, 0.0f, 1, -1};
+/* The flight parameters and the launch parameters that fn_80190EC8 fills in. */
+FlyingObjectParams lbl_80532428 = {80.0f, {0}, 0.0f, 1, -1};
 static Vector3 lbl_80580C28(0.0f, 0.0f, 0.0f);
 static UnkRotation3 lbl_80580C34;
 static AttackObjectParams lbl_80580C40(5.0f, 0, 2, 6, 1.0f, 4, 0x40, 6, lbl_80580C28, lbl_80580C34);
@@ -237,11 +238,11 @@ int BkWingLargeBase::fn_8019B4C8() {
     return fn_8017E14C();
 }
 
-int BkWingLargeBase::fn_8017FA78() {
+int BkWingLargeBase::fn_8018019C() const {
     return fn_8017E14C();
 }
 
-int BkWingLargeBase::fn_8018019C() const {
+int BkWingLargeBase::fn_8017FA78() {
     return 1;
 }
 
@@ -257,7 +258,7 @@ int BkWingLargeBase::fn_80180C58() const {
 }
 
 void BkWingLargeBase::fn_80183AD4() {
-    m_status->fn_8017B61C(fn_8018019C(), true);
+    m_status->fn_8017B61C(fn_8017FA78(), true);
 }
 
 void BkWingLargeBase::fn_80183A58() {
@@ -311,16 +312,35 @@ void BkWingLarge::Create(UnkGadgetOwner_800C9CD0 *owner) {
     new BkWingLarge(UnkTaskManager_8001C4F8::Instance()->GetLayer(14), owner);
 }
 
+GadgetParamInfo lbl_80532440[] = {
+    {4, "MoveRange", 0, 0, 0, 200.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
+    {4, "SearchRange", 0, 0, 0, 0.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
+    {4, "SearchAngle", 0, 0, 0, 0.0f, -360.0f, 360.0f, fn_800CBC20, 0},
+    {4, "SearchWidth", 0, 0, 0, 100.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
+    {4, "SearchHeight", 0, 0, 0, 100.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
+    {4, "SearchHeightOffset", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, fn_800CBC20, 0},
+    {4, "MoveSpeedRatio", 0, 0, 0, 1.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
+    {1, "AppearType", 0, 0, 1, 0.0f, 0.0f, 0.0f, fn_80190068, 0},
+    {1, "ActionType", 0, 0, 1, 0.0f, 0.0f, 0.0f, fn_80190068, 0},
+    {1, "", 0, 0, 8, 0.0f, 0.0f, 0.0f, fn_80190068, 0},
+    {4, "FloatWidth", 0, 0, 0, 0.0f, 0.0f, 65536.0f, fn_80190068, 0},
+    {4, "AttackStart", 0, 0, 0, 0.4f, 0.0f, 1.0f, fn_80190068, 0},
+    {4, "AttackEnd", 0, 0, 0, 0.6f, 0.0f, 1.0f, fn_80190068, 0},
+    {1, "PathMirror", 0, 0, 1, 0.0f, 0.0f, 0.0f, fn_800CBC20, 0},
+    {3, "Type", 0, 0, 17, 0.0f, 0.0f, 0.0f, fn_80190068, 0},
+    {0, 0, 0, 0, 0, 0.0f, 0.0f, 0.0f, 0, 0},
+};
+
+GadgetTypeInfo lbl_805326C0 = {
+    "BK_WINGLARGE", fn_8018FCBC, fn_8018FC94, BkWingLarge::Create, 0, 0, 0x8E, 2, 0, 5,
+    lbl_80532440,
+};
+
+const char *BkWingLarge::s_name = "BkWingLarge";
+
 float BkWingLargeBase::fn_8019B4E0() const {
     if (m_enemy->m_status->fn_8017B750() && (m_setData.field_0x38 & 0xF)) {
         return 10.0f;
     }
     return 0.0f;
-}
-
-/* EnemyMoveFlyer's override is defined at the end of this file: the original emits it first, ahead
- * of BkWingLargeBase::fn_8019B4E0 (USA (GUPE8P) 0x8018FBD0), and BkWingSmall's vtable refers to
- * the same copy. */
-bool EnemyMoveFlyer::fn_8019B450() {
-    return true;
 }
