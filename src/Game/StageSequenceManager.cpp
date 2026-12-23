@@ -1,92 +1,19 @@
 /* StageSequence::Manager (file name inferred from the class name). Definitions are in reverse
  * address order (deferred inlining emits functions last-defined first). */
 #include "Game/StageSequenceManager.h"
+#include "Game/StageSequenceMovieTest.h"
+#include "Game/StageSequencePlay2POnce.h"
+#include "Game/StageSequencePlay2PThree.h"
+#include "Game/StageSequencePlayEvent.h"
+#include "Game/StageSequencePlayFlashback.h"
+#include "Game/StageSequencePlayHard.h"
+#include "Game/StageSequencePlayOnce.h"
+#include "Game/StageSequencePlayStory.h"
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/UnkObject_801E59B8.h"
 #include "Game/Singleton.h"
-#include "layout_check.h"
 
 namespace StageSequence {
-
-namespace PlayOnce {
-class Phase : public StageSequenceBase {
-  public:
-    Phase();
-    virtual ~Phase();
-    /* 0x4 */ void *field_0x4;
-};
-CHECK_SIZEOF(Phase, 0x8);
-} // namespace PlayOnce
-
-namespace PlayStory {
-class Phase : public StageSequenceBase {
-  public:
-    Phase();
-    virtual ~Phase();
-    /* 0x4 */ void *field_0x4;
-};
-CHECK_SIZEOF(Phase, 0x8);
-} // namespace PlayStory
-
-namespace PlayEvent {
-class Phase : public StageSequenceBase {
-  public:
-    Phase();
-    virtual ~Phase();
-    /* 0x4 */ void *field_0x4;
-};
-CHECK_SIZEOF(Phase, 0x8);
-} // namespace PlayEvent
-
-namespace Play2POnce {
-class Phase : public StageSequenceBase {
-  public:
-    Phase();
-    virtual ~Phase();
-    /* 0x4 */ void *field_0x4;
-};
-CHECK_SIZEOF(Phase, 0x8);
-} // namespace Play2POnce
-
-namespace Play2PThree {
-class Phase : public StageSequenceBase {
-  public:
-    Phase();
-    virtual ~Phase();
-    /* 0x4 */ void *field_0x4;
-};
-CHECK_SIZEOF(Phase, 0x8);
-} // namespace Play2PThree
-
-namespace MovieTest {
-class Phase : public StageSequenceBase {
-  public:
-    Phase();
-    virtual ~Phase();
-    /* 0x4 */ void *field_0x4;
-};
-CHECK_SIZEOF(Phase, 0x8);
-} // namespace MovieTest
-
-namespace PlayHard {
-class Phase : public StageSequenceBase {
-  public:
-    Phase();
-    virtual ~Phase();
-    /* 0x4 */ void *field_0x4;
-};
-CHECK_SIZEOF(Phase, 0x8);
-} // namespace PlayHard
-
-namespace PlayFlashback {
-class Phase : public StageSequenceBase {
-  public:
-    Phase();
-    virtual ~Phase();
-    /* 0x4 */ void *field_0x4;
-};
-CHECK_SIZEOF(Phase, 0x8);
-} // namespace PlayFlashback
 
 s32 Manager::s_nextMode = -1;
 s32 Manager::s_currentMode = -1;
