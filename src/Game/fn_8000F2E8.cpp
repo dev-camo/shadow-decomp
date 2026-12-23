@@ -19,7 +19,7 @@ Matrix34 *fn_8000F808(UnkManager_80009548 *manager, int index) {
 }
 
 Vector2 *fn_8000F7BC(UnkManager_80009548 *manager, int index) {
-    Vector2 *viewAngles = &fn_8000D0F0(manager, index).get()->field_0x8.field_0x1C;
+    Vector2 *viewAngles = &fn_8000D0F0(manager, index).get()->field_0x8.m_viewAngles;
 
     return viewAngles;
 }
@@ -48,15 +48,16 @@ Vector3 fn_8000F654(const Vector3 &position, int index) {
 }
 
 Vector3 fn_8000F57C(const UnkCameraModePoints_8000AA70 *view, const Vector3 *position, int arg2) {
-    Matrix34 matrix = fn_8000A67C(view);
+    Matrix34 matrix = view->GetViewMatrix();
 
     Vector2 screenScale;
     fn_80272DB0(&screenScale, arg2);
 
     Vector3 projected = matrix * *position;
     projected.x =
-        projected.x / -(projected.z * std::tan(0.5f * view->field_0x1C.x)) / screenScale.x;
-    projected.y = projected.y / (projected.z * std::tan(0.5f * view->field_0x1C.y)) / screenScale.y;
+        projected.x / -(projected.z * std::tan(0.5f * view->m_viewAngles.x)) / screenScale.x;
+    projected.y =
+        projected.y / (projected.z * std::tan(0.5f * view->m_viewAngles.y)) / screenScale.y;
     return projected;
 }
 

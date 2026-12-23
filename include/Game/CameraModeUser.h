@@ -104,7 +104,7 @@ CHECK_SIZEOF(UnkVector3_801C0F74, 0xC);
  * destroys it as a member (with -1, where a base class gets 0). */
 class UnkCameraModePart_8000B4AC {
   public:
-    /* Copies the record's default points, 0.0 and the default pair (0x8000B4AC). */
+    /* Copies the view's default points, 0.0 and the default pair (0x8000B4AC). */
     UnkCameraModePart_8000B4AC();
     /* Copies its arguments (0x8000B464). */
     UnkCameraModePart_8000B4AC(const Vector3 &start, const Vector3 &end, float value,
@@ -198,66 +198,146 @@ CHECK_OFFSETOF(UnkCameraModeParams_8000EBB0, field_0x28, 0x28);
 CHECK_OFFSETOF(UnkCameraModeParams_8000EBB0, field_0x34, 0x34);
 CHECK_OFFSETOF(UnkCameraModeParams_8000EBB0, field_0x40, 0x40);
 
-/* The record's default start point (0, 20, 20), set by the static initializer of
- * Game/fn_8000A2D4.cpp. The record's default constructor (0x8000AA70, which also reads the two
+/* The view's default start point (0, 20, 20), set by the static initializer of
+ * Game/fn_8000A2D4.cpp. The view's default constructor (0x8000AA70, which also reads the two
  * vectors after it from the same base) and the constructor at 0x801C0F90 in
  * PJSCamera::CameraModeFixEye2's file copy it (placeholder name). */
 extern Vector3 lbl_8056EE28;
-/* The default end point (0, 0, 0), which the record's default constructor copies through the
+/* The default end point (0, 0, 0), which the view's default constructor copies through the
  * address of lbl_8056EE28 plus 0xC and the constructor at 0x801C1804 in
  * PJSCamera::CameraModeFixLook2's file copies through its own address (placeholder name). */
 extern Vector3 lbl_8056EE34;
 /* The default view angles, 63.25015 and 53.130096 degrees in radians (placeholder name). */
 extern Vector2 g_unk805EDFA8;
-/* The up direction (0, 1, 0) that the record's constructors copy into it (placeholder name). */
+/* The up direction (0, 1, 0) that the view's constructors copy into it (placeholder name). */
 extern Vector3 lbl_8056EE40;
-/* The default float at 0x18 of the record, 0.0 (placeholder name). */
+/* The default roll, 0.0 (placeholder name). */
 extern const float g_unk805F1708;
 extern const UnkCameraModeParams_8000EBB0 lbl_805812E4;
 
-/* The record at the start of every camera mode (placeholder name after its default constructor at
- * 0x8000AA70; the original class is unknown). The default constructor copies the three vectors and
- * the pair of floats at 0x1C from static objects (0x8056EE28, 0x805EDFA8), stores a constant float
- * at 0x18 and constructs the flags at 0x30 with 0; the constructor at 0x8000A9E8 builds it from two points, a pair of
- * floats and the float (the vector at 0x24 from the static at 0x8056EE40). Records of this class
- * also live on the stack (for example the one assigned at 0x802707B4). */
+/* The view of a camera: the point it is at and the point it looks at, its roll, its view angles and
+ * its up direction (placeholder name after its default constructor at 0x8000AA70; the original
+ * class is unknown). Every camera mode starts with one, the camera manager's units, the camera
+ * adjusters and PJSCamera::CameraModeGeneral's state hold more of them, and some live on the stack
+ * (for example the one assigned at 0x802707B4).
+ *
+ * The functions' names are inferred from their bodies. That they are members follows from the North
+ * American Xbox release, whose functions take the view in ecx and remove their other arguments from
+ * the stack themselves: SetViewAngle at 0x274A0 and GetAxes to SetDistance at 0x27670 to 0x27CDD
+ * (GetDirection, Move and GetRollMatrix are expanded there).
+ *
+ * The functions defined here are inline in the original too. Their copies stand behind the first
+ * function that calls each: the game has those of SetEnd (USA (GUPE8P) 0x8000A4E0), SetUp
+ * (0x8000ACE4), SetViewAngles (0x8000AF60) and GetViewAngles (0x801C2508), the PS2 release
+ * (SLUS-21261) those of GetStart (0x2B2530), GetEnd (0x2D84C0), GetRoll (0x2B29C0) and GetUp
+ * (0x31AFA0).
+ *
+ * Matching workaround: SetStart and SetRoll are inferred inline functions, of which no copy is
+ * known. CameraMode's SetRoll (USA 0x8000DAB0) is a single store and nevertheless stays a call, so
+ * it contains a call that could be expanded as well. SetStart is inferred as the counterpart of
+ * SetEnd from CameraModeMtnViewer's UnkSlot2, which sets one point after the other. For the new
+ * start point it calls the vector's constructor (0x80008DD0), as this compiler does in the
+ * arguments of an inline call that is a whole statement. A call of GetEnd would stay there as well,
+ * so the inline function takes the end point from the view itself. Revisit if a build with a copy
+ * turns up. */
 class UnkCameraModePoints_8000AA70 {
   public:
+    /* The default view: the default values above and no flags. */
     UnkCameraModePoints_8000AA70();
-    /* Builds the record from the two points, the float at 0x18 and the pair at 0x1C, with the up
-     * direction lbl_8056EE40 (0x8000A9E8). */
-    UnkCameraModePoints_8000AA70(const Vector3 &start, const Vector3 &end, float value,
-                                 const Vector2 &pair);
+    /* A view with the default up direction and no flags (0x8000A9E8). */
+    UnkCameraModePoints_8000AA70(const Vector3 &start, const Vector3 &end, float roll,
+                                 const Vector2 &viewAngles);
     /* Empty (0x8000A9AC). */
     ~UnkCameraModePoints_8000AA70();
     /* The assignment is the implicit one: the copy the link kept, CameraAdjust's (0x8000B074),
      * assigns the three vectors and the flags through their assignments, copies the float and
      * copies the pair at 0x1C as two words, as a compiler-generated assignment does. */
-    /* Returns the pair at 0x1C (placeholder name after its copy at USA (GUPE8P) 0x801C2508). It is
-     * an inline function: the copy stands behind CameraModeGeneral's fn_801C21D8, the first
-     * function that calls it, while the PS2 release (SLUS-21261) has it at 0x2B2F50, behind the
-     * first one there, CameraAdjust's fn_8000ADD0. */
-    const Vector2 &fn_801C2508() const {
-        return field_0x1C;
+
+    /* Set the points, and the roll too in the second and the third function; the third takes all of
+     * them over from view. start may be the view's own start point and end its own end point. */
+    void SetPoints(const Vector3 &start, const Vector3 &end);
+    void SetPoints(const Vector3 &start, const Vector3 &end, float roll);
+    void SetPoints(const UnkCameraModePoints_8000AA70 &view);
+    const Vector3 &GetStart() const {
+        return m_start;
+    }
+    void SetStart(const Vector3 &start) {
+        SetPoints(start, m_end);
+    }
+    const Vector3 &GetEnd() const {
+        return m_end;
+    }
+    void SetEnd(const Vector3 &end) {
+        SetPoints(m_start, end);
+    }
+    /* Adds offset to both points. */
+    void Move(const Vector3 &offset);
+
+    /* These keep the start point and move the end point: to direction from the start point; to
+     * distance from it in the present direction; and to the present distance from it in the
+     * direction (0, 0, -1) rotated about the x axis by angles.x and then about the y axis by
+     * angles.y, which also sets the roll to angles.z. */
+    void SetDirection(const Vector3 &direction);
+    void SetDistance(float distance);
+    void SetAngles(const UnkRotation3 &angles);
+
+    /* The end point minus the start point. */
+    Vector3 GetDirection() const;
+    /* The angles of the direction and the roll. */
+    UnkRotation3 GetAngles() const;
+
+    float GetRoll() const {
+        return m_roll;
+    }
+    void SetRoll(float roll) {
+        m_roll = roll;
+    }
+    const Vector3 &GetUp() const {
+        return m_up;
+    }
+    void SetUp(const Vector3 &up) {
+        m_up = up;
     }
 
-    /* The two points that fn_8000A5D4 sets (names inferred). */
+    /* The horizontal and the vertical view angle, in radians. SetViewAngle takes the horizontal one
+     * and computes the other (fn_8000F41C). */
+    const Vector2 &GetViewAngles() const {
+        return m_viewAngles;
+    }
+    void SetViewAngles(const Vector2 &angles) {
+        m_viewAngles = angles;
+    }
+    void SetViewAngle(float angle);
+
+    /* The view's side (up x viewing direction, so the left), up and viewing directions, from m_up
+     * and the direction to the end point, turned about the viewing direction by the negated roll
+     * when the roll is not near zero; each output pointer may be null. The directions are defined
+     * only when the points differ and m_up is not parallel to the viewing direction:
+     * Vector3::Normalize turns vectors shorter than 1e-6 into zero. */
+    void GetAxes(Vector3 *side, Vector3 *up, Vector3 *forward) const;
+    Vector3 GetSideAxis() const;
+    Vector3 GetUpAxis() const;
+    /* The matrix whose columns are the three axes and the start point. */
+    Matrix34 GetMatrix() const;
+    /* The matrix that looks from the start point to the end point. */
+    Matrix34 GetViewMatrix() const;
+    /* Stores the rotation about axis by the negated roll in matrix. */
+    void GetRollMatrix(Matrix34 *matrix, const Vector3 &axis) const;
+
+    /* The two points that SetPoints sets (names inferred). */
     /* 0x00 */ Vector3 m_start;
     /* 0x0C */ Vector3 m_end;
-    /* CameraModeMtnViewer's UnkSlot2 stores 0 (0x80008DCC), fn_8000A588 and fn_8000A544 set it,
-     * and AdjustLinerLocal's UnkSlot2 interpolates it. */
-    /* 0x18 */ float field_0x18;
-    /* The pair that fn_8000AF60 sets. fn_8000F57C divides the projected x and y by the tangents
-     * of its two floats times a constant, and PJSCamera::CameraModeGeneral's fn_801C21D8 the
-     * tangents of half of each (meaning inferred: the view angles). */
-    /* 0x1C */ Vector2 field_0x1C;
-    /* The up direction that fn_8000ACE4 sets (name inferred from its callers). */
-    /* 0x24 */ Vector3 field_0x24;
+    /* The names of the next three members are inferred from GetAxes and from fn_8000F57C, which
+     * divides the projected x and y by the tangents of half the view angles, as
+     * PJSCamera::CameraModeGeneral's fn_801C21D8 does. */
+    /* 0x18 */ float m_roll;
+    /* 0x1C */ Vector2 m_viewAngles;
+    /* 0x24 */ Vector3 m_up;
     /* Both constructors build it with no bits set; what uses it is not mapped. */
     /* 0x30 */ UnkBitFlags_80014E04 field_0x30;
 };
-CHECK_OFFSETOF(UnkCameraModePoints_8000AA70, field_0x1C, 0x1C);
-CHECK_OFFSETOF(UnkCameraModePoints_8000AA70, field_0x24, 0x24);
+CHECK_OFFSETOF(UnkCameraModePoints_8000AA70, m_viewAngles, 0x1C);
+CHECK_OFFSETOF(UnkCameraModePoints_8000AA70, m_up, 0x24);
 CHECK_SIZEOF(UnkCameraModePoints_8000AA70, 0x34);
 
 namespace SonicteamUSA {
@@ -331,37 +411,40 @@ class CameraMode {
     /* Calls UnkSlot1 with its arguments (placeholder name). */
     void fn_8000E928(CameraRequest *entry, float arg1);
 
-    /* Passes start and end to fn_8000A5D4 (name inferred).
-     * Matching workaround: this inline member stands for an unknown original helper. The calls in
-     * its arguments stay calls, as those of Vector3's operators do and as in the original.
-     * CameraModeMtnViewer's UnkSlot2 constructs each new point with the out-of-line copy of the
-     * vector's three-float constructor before it calls fn_8000A5D4 (USA (GUPE8P) 0x80008DD0 and
-     * 0x80008DF4); with the point declared as a local and fn_8000A5D4 called directly, the
-     * components are stored in place (measured). Called through a smart pointer, it leaves the
-     * smart pointer's operator-> out of line, as LamborghiniImpl::OnCameraUpdate does
-     * (0x8031A344) and as the unrecovered caller at 0x801B78F0 does before its fn_8000A5D4 call;
-     * a direct call to fn_8000A5D4 expands the operator in place (OnCameraUpdate 0xA4 bytes
-     * instead of 0xA8). It is a member of this class because CameraModeMtnViewer derives from it
-     * and not from CameraModeUser.
-     * Coaster::OnPathCallback does not use it: the original passes its mode pointer to
-     * fn_8000A5D4 with the operator expanded in place (through this member the function is one
-     * instruction longer: measured). Revisit when the original helper is identified. Defined
-     * after fn_8000A5D4's declaration below. */
-    inline void SetPoints(const Vector3 &start, const Vector3 &end);
-    /* Set the view angle (fn_8000A3F0) and turn the mode to angles (fn_8000A304) (names inferred).
-     * Matching workaround: like SetPoints, these keep a smart pointer's operator-> out of line.
-     * fn_8000FBFC calls it (USA (GUPE8P) 0x8000DA1C) before fn_8000A3F0 and fn_8000A304 (calls
-     * at 0x8000FD58 and 0x8000FEAC); calling those directly expands the operator in place
-     * (measured). AirWingCamera.cpp uses a file-local helper for the same fn_8000A304 call.
-     * Revisit when the original helpers are identified. Defined after the declarations below. */
-    inline void SetViewAngle(float angle);
-    inline void SetAngles(const UnkRotation3 &angles);
-    /* Set the pair of view angles (fn_8000D968; name inferred). Matching workaround: like
-     * SetViewAngle, it keeps the smart pointer's operator-> and the pair's constructor out of line:
-     * the camera track's fn_80171BA0 calls both (USA (GUPE8P) 0x80171D64 and 0x80171D6C) before
-     * fn_8000D968, while a direct fn_8000D968 call expands them (measured). Defined after
-     * fn_8000D968's declaration below. */
-    inline void SetViewAngles(const Vector2 &angles);
+    /* Set parts of the view through the function of the same name of m_points (names inferred).
+     * SetStart, SetEnd, SetRoll and SetViewAngles call an inline function of the view, so this
+     * compiler does not expand them. The game has their copies behind the camera manager's
+     * functions of the same names, of which the linker removed all but SetRoll: SetEnd at USA
+     * (GUPE8P) 0x8000DB50, SetStart at 0x8000DB78, SetRoll at 0x8000DAB0, SetViewAngles at
+     * 0x8000D968.
+     *
+     * Matching workaround: SetPoints, SetAngles and SetViewAngle are inferred inline functions, of
+     * which no copy is known. Where they are used, the smart pointer's operator-> in front of the
+     * view's function stays a call (0x8000DA1C, called by fn_8000FBFC for example): this compiler
+     * does not expand the calls in the object expression and the arguments of an inline call that
+     * is a whole statement. A direct call of the view's function expands operator->. Revisit if a
+     * build with a copy turns up. */
+    void SetPoints(const Vector3 &start, const Vector3 &end) {
+        m_points.SetPoints(start, end);
+    }
+    void SetStart(const Vector3 &start) {
+        m_points.SetStart(start);
+    }
+    void SetEnd(const Vector3 &end) {
+        m_points.SetEnd(end);
+    }
+    void SetAngles(const UnkRotation3 &angles) {
+        m_points.SetAngles(angles);
+    }
+    void SetRoll(float roll) {
+        m_points.SetRoll(roll);
+    }
+    void SetViewAngle(float angle) {
+        m_points.SetViewAngle(angle);
+    }
+    void SetViewAngles(const Vector2 &angles) {
+        m_points.SetViewAngles(angles);
+    }
     u32 GetFieldA0() const {
         return field_0xA0;
     }
@@ -518,80 +601,9 @@ boost::shared_ptr<SonicteamUSA::System::Camera::CameraModeUser>
 fn_80009704(const UnkCameraModeParams_8000EBB0 *params, int arg1);
 /* Resets a CameraModeUser shared_ptr (behaviour from its body: calls mode.reset()). */
 void fn_80009618(boost::shared_ptr<SonicteamUSA::System::Camera::CameraModeUser> &mode);
-/* Pass the camera mode to fn_8000A5D4 with a new first point and the mode's own vector at 0xC as
- * the second (fn_8000DB78), or with the mode's own vector at 0x0 as the first point and a new
- * second (fn_8000DB50) (behaviour from their bodies; the const pointer spellings are inferred).
- * The WATCH CAMERA gadget passes its position to the first and the point it looks at to the
- * second. */
-void fn_8000DB78(SonicteamUSA::System::Camera::CameraModeUser *mode, const Vector3 *start);
-void fn_8000DB50(SonicteamUSA::System::Camera::CameraModeUser *mode, const Vector3 *end);
-/* Sets the record's start and end points, the vectors at 0x0 and 0xC (behaviour from its body).
- * It takes the record, not the mode: the camera modes pass the record at the start of their own
- * object (CameraModeMtnViewer at 0x80008DE0 and 0x80009174), and PJSCamera::CameraModeGeneral's
- * functions pass the record at 0x74 of the object that the mode allocates separately (for
- * example 0x801C2284 in USA (GUPE8P)), sometimes with that record's own start point as start. */
-void fn_8000A5D4(UnkCameraModePoints_8000AA70 *points, const Vector3 *start, const Vector3 *end);
-/* Copies the vectors at 0x0 and 0xC and the float at 0x18 of view into the record's start and end
- * points and the float after them (behaviour from its body). It takes two records, not modes:
- * PJSCamera::AdjustOnlyAov passes the record at 0x64 of its CameraAdjust base (0x801CFD2C) and its
- * camera mode's record as view, and PJSCamera::CameraModeFree, CameraModeTestPlayer and
- * CameraModeTestPlayerNoRot pass their own record and the record that fn_80009370 returns for
- * entry 0. */
-void fn_8000A544(UnkCameraModePoints_8000AA70 *points, const UnkCameraModePoints_8000AA70 *view);
-/* Passes points and pair on to fn_8000AF60 (Game/CameraManager.cpp). */
-void fn_8000D968(UnkCameraModePoints_8000AA70 *points, const Vector2 &pair);
-/* Sets the record's start and end points and the float after them, the vectors at 0x0 and 0xC and
- * the float at 0x18 (behaviour from its body). CameraAdjust's fn_8000ADD0 and the adjusters
- * PJSCamera::AdjustLinerWorld, AdjustLinerLocal and AdjustCosRot pass the record at 0x64 of their
- * CameraAdjust base; fn_8000A304 passes its camera mode and that mode's own start point
- * (0x8000A3A4), so the two arguments can alias. The references are inferred from the code, which
- * is that of pointer parameters: AdjustLinerWorld's UnkSlot2 builds the end point first, in the
- * lower stack slot (USA (GUPE8P) 0x801CFC20), and two temporaries built in the call reproduce
- * that order. */
-void fn_8000A588(UnkCameraModePoints_8000AA70 *points, const Vector3 &start, const Vector3 &end,
-                 float value);
-/* Adds offset to both points of the record (behaviour from its body, two calls of Vector3::Add).
- * In USA (GUPE8P), CameraModeFree passes its own record (0x801C1BD0), fn_8000EFC0 a local copy
- * of a record (0x8000F268), and three calls (0x801C2918, 0x801C29DC, 0x801C4018) the points
- * record at 0x74 of the object that PJSCamera::CameraModeGeneral allocates separately; that
- * object's constructor (0x801C4594) constructs points records at 0x74 and 0xA8. */
-void fn_8000A508(UnkCameraModePoints_8000AA70 *points, const Vector3 *offset);
-/* Sets the record's end point to its start point plus direction (behaviour from its body, which
- * passes the sum to fn_8000A4E0; that function passes the record, its start point and the new end
- * point to fn_8000A5D4). */
-void fn_8000A49C(UnkCameraModePoints_8000AA70 *points, const Vector3 *direction);
-/* Moves the record's end point to distance from its start point, keeping its direction (behaviour
- * from its body: fn_8000A3BC's difference normalised, scaled and passed to fn_8000A49C). */
-void fn_8000A430(UnkCameraModePoints_8000AA70 *points, float distance);
-/* Return the first and the second vector that fn_8000A800 computes for the record (behaviour from
- * their bodies; fn_801C21D8 uses them as the axes of its two turns). */
-Vector3 fn_8000A770(const UnkCameraModePoints_8000AA70 *points);
-Vector3 fn_8000A7B8(const UnkCameraModePoints_8000AA70 *points);
-/* Keeps the camera mode's start point and the distance of its end point from it, turns the
- * direction to the end point to (0, 0, -1) rotated about the x axis by angles->x and then about
- * the y axis by angles->y, and stores angles->z in the float after the points (behaviour from
- * its body, which passes the points and the float to fn_8000A588). */
-void fn_8000A304(SonicteamUSA::System::Camera::CameraMode *mode, const UnkRotation3 *angles);
-/* Returns the record's end point minus its start point, the vector at 0xC minus the vector at 0x0
- * (behaviour from its body, which calls Vector3::Difference). The record type is inferred from the
- * callers, for example in USA (GUPE8P): PJSCamera::CameraModeSetCamEdit passes its own record
- * (0x801C5824, 0x801C59D4), fn_8000A304 its camera mode argument (0x8000A324) and fn_801C21D8
- * the record at 0x74 of its first argument (0x801C2300), and fn_8000A610 passes on the record it
- * receives (0x8000A62C). The caller at 0x80093F9C passes the address 0x9C bytes into the entry
- * that fn_8000D0F0 returns. */
-Vector3 fn_8000A3BC(const UnkCameraModePoints_8000AA70 *points);
-/* Copies up into the vector at 0x24 of the record (behaviour from its body). A header inline
- * (inferred): its body calls the vector's assignment, which is not expanded, so callers branch to
- * the copy the link kept, CameraAdjust's (0x8000ACE4), which follows fn_8000ABA8. It takes the record,
- * not the mode: PJSCamera::CameraModeGeneral's fn_801C4070 passes the record at 0x74 of the object
- * that the mode allocates separately (0x801C4088 in USA (GUPE8P)). The Coaster gadget passes the
- * up direction of the path that its follower moves along (inferred). */
-inline void fn_8000ACE4(UnkCameraModePoints_8000AA70 *points, const Vector3 &up) {
-    points->field_0x24 = up;
-}
-/* Builds a record from the two points, the float and the pair of floats at the start of params
+/* Builds a view from the two points, the float and the pair of floats at the start of params
  * (0x8000B3B4, through the constructor at 0x8000A9E8; behaviour from its body, name unknown). It
- * passes its return slot on to that constructor, so it returns the record by value rather than
+ * passes its return slot on to that constructor, so it returns the view by value rather than
  * being a constructor itself. */
 UnkCameraModePoints_8000AA70 fn_8000B3B4(const UnkCameraModeParams_8000EBB0 &params);
 /* Returns the vector at 0x0 of params (behaviour from its body; the parameter type is inferred:
@@ -600,15 +612,6 @@ Vector3 fn_8000B398(const UnkCameraModeParams_8000EBB0 *params);
 /* Returns the vector at 0xC of params (behaviour from its body; the parameter type is inferred
  * as for fn_8000B398). */
 Vector3 fn_8000B37C(const UnkCameraModeParams_8000EBB0 *params);
-/* Copies pair into the two floats at 0x1C of record (behaviour from its body). It takes the
- * record, not the mode: the caller at 0x8000AF1C passes the record at 0x64 of its own object and
- * the pair at 0x1C of its second argument, and PJSCamera::CameraModeLookFront's constructor
- * passes its own record and the pair at 0x1C of its parameter block, returned by value
- * (fn_8000D968 also calls it, passing its own two arguments on). The const
- * reference is inferred (the code is that of a pointer parameter): declared with a pointer
- * parameter and called with the address of a named const reference bound to the result,
- * CameraModeLookFront's constructor sets up the two arguments in the other order (measured). */
-void fn_8000AF60(UnkCameraModePoints_8000AA70 *record, const Vector2 &pair);
 /* Creates a camera mode from the parameter block (behaviour inferred; arg0 and arg2 are not
  * understood: the camera demo of Game/PlayerEffect.cpp passes 0xB and 0 for them, and
  * Player::Control::Bukuu passes 3 and the player's word at 0x54 with no parameter block). The new
@@ -616,8 +619,9 @@ void fn_8000AF60(UnkCameraModePoints_8000AA70 *record, const Vector2 &pair);
 boost::shared_ptr<SonicteamUSA::System::Camera::CameraMode>
 fn_8026F6A4(int arg0, const UnkCameraModeParams_8000EBB0 *params, int arg2);
 void fn_8026F684(boost::shared_ptr<SonicteamUSA::System::Camera::CameraMode> &mode);
-/* Returns two floats computed from angle (through std::atan, std::tan and std::cos; meaning
- * unknown). */
+/* Returns the horizontal and the vertical view angle that belong to angle, the diagonal one, at the
+ * aspect ratio lbl_805EA980 (behaviour from its body). All are in radians; more than 180 degrees
+ * count as 179. */
 Vector2 fn_8000F2E8(float angle);
 /* Stores the tangents of half of each of the two angles (behaviour from its body; its caller at
  * USA (GUPE8P) 0x80271CF4 passes the result on to RwCameraSetViewWindow). */
@@ -700,46 +704,10 @@ bool fn_8000EC28(const SonicteamUSA::System::Camera::CameraRequest *a,
  * it with an empty shared pointer and destroys that one (behaviour from its body; the reference
  * spelling is inferred, as for fn_8026F444). */
 void fn_8026F684(boost::shared_ptr<SonicteamUSA::System::Camera::CameraMode> &mode);
-/* Passes the record, its start point and end to fn_8000A5D4 (behaviour from its body; the
- * reference is inferred: fn_8000A49C passes the returned sum without copying it). */
-void fn_8000A4E0(UnkCameraModePoints_8000AA70 *points, const Vector3 &end);
-/* Builds the rotation about axis by the negated float at 0x18 of the record (behaviour from its
- * body, which passes them to fn_800498A0). */
-void fn_8000A2D4(const UnkCameraModePoints_8000AA70 *points, Matrix34 *matrix, const Vector3 *axis);
-/* Stores the pair that fn_8000F41C computes for angle in the pair at 0x1C of the record
- * (behaviour from its body). */
-void fn_8000A3F0(UnkCameraModePoints_8000AA70 *points, float angle);
-/* Returns two floats computed from angle (0x8000F41C; meaning unknown). */
+/* Returns angle, the horizontal view angle, and the vertical one that belongs to it at the aspect
+ * ratio lbl_805EA980 (0x8000F41C; behaviour from its body). Both are in radians; more than 180
+ * degrees count as 179. */
 Vector2 fn_8000F41C(float angle);
-/* Returns the matrix that looks from the record's start point to its end point, with the up
- * vector of fn_8000A7B8 (behaviour from its body). */
-Matrix34 fn_8000A67C(const UnkCameraModePoints_8000AA70 *points);
-/* Builds the matrix whose columns are the three vectors of fn_8000A800 and the start point
- * (behaviour from its body). */
-void fn_8000A6C4(Matrix34 *matrix, const UnkCameraModePoints_8000AA70 *points);
-/* Computes the record's side, up and viewing directions from its up vector at 0x24 and the
- * direction from the start point to the end point, rolled about the viewing direction by the
- * float at 0x18 when that is not near zero; each output pointer may be null (behaviour from its
- * body). The directions are defined only when the record's points differ and the up vector is not
- * parallel to the viewing direction: the normalizer turns vectors shorter than 1e-6 into zero. */
-void fn_8000A800(const UnkCameraModePoints_8000AA70 *points, Vector3 *side, Vector3 *up,
-                 Vector3 *forward);
-}
-
-inline void SonicteamUSA::System::Camera::CameraMode::SetPoints(const Vector3 &start,
-                                                                const Vector3 &end) {
-    fn_8000A5D4(&m_points, &start, &end);
-}
-
-inline void SonicteamUSA::System::Camera::CameraMode::SetViewAngle(float angle) {
-    fn_8000A3F0(&m_points, angle);
-}
-inline void SonicteamUSA::System::Camera::CameraMode::SetAngles(const UnkRotation3 &angles) {
-    fn_8000A304(this, &angles);
-}
-
-inline void SonicteamUSA::System::Camera::CameraMode::SetViewAngles(const Vector2 &angles) {
-    fn_8000D968(&m_points, angles);
 }
 
 #endif

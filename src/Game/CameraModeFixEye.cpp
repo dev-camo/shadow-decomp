@@ -24,15 +24,14 @@ PJSCamera::PJSCameraTargetInfo *fn_801C0B98(UnkManager_80009548 *manager, int in
     return static_cast<PJSCamera::PJSCameraTargetInfo *>(fn_8000D0F0(manager, index)->field_0xF4);
 }
 
-/* Passes the start point and the vector at 0x0 of the object that fn_801C0B98 returns for the
- * index at 0xA0 to fn_8000A5D4 (the start point stays), then that object's vector at 0x30 to
- * fn_8000ACE4. */
+/* Sets the end point to the vector at 0x0 of the object that fn_801C0B98 returns for the index at
+ * 0xA0, and the up direction to that object's vector at 0x30. */
 void CameraModeFixEye::UnkSlot1(SonicteamUSA::System::Camera::CameraRequest *, float) {
     PJSCamera::PJSCameraTargetInfo *target =
         fn_801C0B98(UnkManager_80009548::Instance(), field_0xA0);
 
-    fn_8000A5D4(&m_points, &m_points.m_start, &target->field_0x0);
-    fn_8000ACE4(&m_points, target->field_0x30);
+    m_points.SetEnd(target->field_0x0);
+    m_points.SetUp(target->field_0x30);
 }
 
 void CameraModeFixEye::UnkSlot2(SonicteamUSA::System::Camera::CameraRequest *) {}

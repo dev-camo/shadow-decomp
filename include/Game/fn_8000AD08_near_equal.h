@@ -24,8 +24,8 @@ inline bool IsNearZero(const Vector2 &v) {
 /* Whether a - b is close to zero (behaviour from its body; name unknown). A header inline
  * (inferred), kept in its own header so that only its users compile the 0.0001 literal: it calls
  * other inlines, so the game C++ flags do not expand it, and callers branch to the copy the link
- * kept, CameraAdjust's (0x8000AD08), which follows that file's fn_8000ACE4 copy and is followed
- * by its operator- copy (0x8000AD64). */
+ * kept, CameraAdjust's (0x8000AD08), which follows that file's copy of
+ * UnkCameraModePoints_8000AA70::SetUp and is followed by its operator- copy (0x8000AD64). */
 extern "C" inline bool fn_8000AD08(const Vector3 *a, const Vector3 *b) {
     return IsNearZero(*a - *b);
 }

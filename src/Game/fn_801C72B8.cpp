@@ -66,7 +66,7 @@ bool fn_801C7A20(CameraMode *mode, const Vector3 *first, const Vector3 *second, 
             newStart = secondHit.get()->GetHit()->GetPoint();
         }
     }
-    fn_8000A5D4(&mode->m_points, &newStart, &mode->m_points.m_end);
+    mode->m_points.SetStart(newStart);
     return true;
 }
 

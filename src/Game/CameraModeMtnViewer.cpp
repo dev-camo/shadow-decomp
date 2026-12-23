@@ -78,7 +78,7 @@ namespace Camera {
  * - takes a factor of 1, plus 0.03 when bit 0x1000 is set, minus 0.03 when bit 0x2000 is set,
  *   and, when the offset is longer than 0.1 or the factor is above 1, sets the start point to
  *   the end point plus the offset times the factor.
- * It then passes both points to fn_8000A5D4.
+ * It then stores both points in the mode.
  * Each bit test compares the masked flags with the mask, as the original does (rlwinm and
  * cmplwi at 0x80008E70); testing the masked flags alone gives 216 instructions instead of 222
  * (measured). */
@@ -148,17 +148,17 @@ void CameraModeMtnViewer::UnkSlot1(CameraRequest *, float) {
         start = (start - end) * factor + end;
     }
 
-    fn_8000A5D4(&m_points, &start, &end);
+    m_points.SetPoints(start, end);
 }
 
-/* Clears field_0x18 and sets the points: the start to (0, 10, 20), then the end to the origin.
- * Each new point is constructed in the argument of SetPoints, where the original calls the
+/* Clears the roll and sets the points: the start to (0, 10, 20), then the end to the origin. Each
+ * new point is constructed in the argument of SetStart and SetEnd, where the original calls the
  * out-of-line copy of the vector's constructor (0x80008DD0, 0x80008DF4). */
 void CameraModeMtnViewer::UnkSlot2(CameraRequest *) {
-    m_points.field_0x18 = 0.0f;
+    m_points.SetRoll(0.0f);
 
-    SetPoints(Vector3(0.0f, 10.0f, 20.0f), m_points.m_end);
-    SetPoints(m_points.m_start, Vector3(0.0f, 0.0f, 0.0f));
+    m_points.SetStart(Vector3(0.0f, 10.0f, 20.0f));
+    m_points.SetEnd(Vector3(0.0f, 0.0f, 0.0f));
 }
 
 void CameraModeMtnViewer::UnkSlot3(CameraRequest *) {}

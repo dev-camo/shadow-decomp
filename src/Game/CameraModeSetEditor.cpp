@@ -30,8 +30,8 @@ CameraModeSetEditor::~CameraModeSetEditor() {}
  * - adds field_0x1C and field_0x20, as degrees, to the y and x of field_0xAC;
  * - when bit 0x10 of the element's first word is set, adds twice field_0x14 to field_0xBC, and
  *   when its bit 0x8 is set, adds -10 times field_0x14 to the end point's y.
- * It then passes to fn_8000A5D4 the end point plus (0, 0, field_0xBC) rotated about the x axis by
- * field_0xAC.x and about the y axis by field_0xAC.y as the start point, and the end point.
+ * It then stores the end point in the mode, and as the start point the end point plus (0, 0,
+ * field_0xBC) rotated about the x axis by field_0xAC.x and about the y axis by field_0xAC.y.
  * The end point's z is updated before its x, as in the original (stores at 0x801C5E88 and
  * 0x801C5E8C).
  * Matching workaround: after the last two bit tests field_0x14 is read through a local
@@ -85,7 +85,7 @@ void CameraModeSetEditor::UnkSlot1(SonicteamUSA::System::Camera::CameraRequest *
 
     const Vector3 &start = offset + end;
 
-    fn_8000A5D4(&m_points, &start, &end);
+    m_points.SetPoints(start, end);
 }
 
 void CameraModeSetEditor::UnkSlot2(SonicteamUSA::System::Camera::CameraRequest *) {}

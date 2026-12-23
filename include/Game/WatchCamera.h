@@ -166,9 +166,8 @@ class SetWatchCamera : public Gadget {
     /* Passes the request to fn_801CEAD4, releases the camera mode when there is one and hides the
      * monitor and the sight when they exist. */
     void StopCamera();
-    /* The camera mode's callback: when there is a camera mode, passes the gadget's position to
-     * fn_8000DB78 and the look position to fn_8000DB50 (inferred: where the camera is and the
-     * point it looks at). */
+    /* The camera mode's callback: when there is a camera mode, sets its start point to the gadget's
+     * position and its end point to the look position. */
     void OnCameraUpdate(CameraUpdateEventArgs &args);
     /* When the character info that fn_800A8B74 finds for lbl_805EE588 still exists (its weak
      * pointer locks), copies its position to m_targetPosition and returns false when fn_80021E24

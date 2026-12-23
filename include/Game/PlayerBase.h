@@ -530,8 +530,8 @@ int fn_80078C4C(Player::PlayerBase *player);
  * (0x8006D754 in USA (GUPE8P)) makes from the weak pointer at 0x260 of player and with the float
  * that CharInfo's pointer at 0x60 refers to. */
 void fn_80079720(Player::PlayerBase *player);
-/* Returns fn_8000A3BC's vector for the points record at 0x9C of manager's entry at index (USA
- * (GUPE8P) 0x80093F74; manager and entry must be non-null, unchecked). */
+/* Returns the direction of the view at 0x9C of manager's entry at index (USA (GUPE8P) 0x80093F74;
+ * manager and entry must be non-null, unchecked). */
 Vector3 fn_80093F74(UnkManager_80009548 *manager, int index);
 /* Returns fn_800796DC's vector when the word at 0x54 of the player is -1. Otherwise it takes a
  * vector from fn_80093F74 for that word, normalises it (Vector3::Normalize), crosses the vector at

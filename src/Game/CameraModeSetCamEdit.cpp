@@ -44,16 +44,16 @@ void CameraModeSetCamEdit::UnkSlot3(SonicteamUSA::System::Camera::CameraRequest 
  *   0.4 * field_0xB8 * element.field_0x10.y to field_0xBC;
  * - when field_0xC0 is not 0 and bit 0x8 of the element's first word is set, adds -field_0xB8 *
  *   element.field_0x10.y to the end point's y.
- * When field_0xC4 is not 0 it then passes to fn_8000A5D4 the end point plus (0, 0, field_0xBC)
- * rotated about the x axis by field_0xAC.x and about the y axis by field_0xAC.y as the start point,
- * and the end point. Otherwise it stores the distance from the end point to the start point in
+ * When field_0xC4 is not 0 it then stores the end point in the mode, and as the start point the end
+ * point plus (0, 0, field_0xBC) rotated about the x axis by field_0xAC.x and about the y axis by
+ * field_0xAC.y. Otherwise it stores the distance from the end point to the start point in
  * field_0xBC and the pitch and yaw of that direction, normalised by Vector3::Normalize
- * (fn_8003B9E8), in field_0xAC.x and field_0xAC.y, and passes the start point and the moved end
- * point to fn_8000A5D4. Matching workaround: in the third and fourth tests' bodies
- * element.field_0x10.y is read through a local reference to the element: read straight from
- * fn_80051734's result it is loaded before field_0xB8, while the original loads field_0xB8 first
- * (0x801C5B00, 0x801C5B40; measured). How the original source held the value is not known. Revisit
- * when the original form of these reads is found. */
+ * (fn_8003B9E8), in field_0xAC.x and field_0xAC.y, and stores only the moved end point in the mode.
+ * Matching workaround: in the third and fourth tests' bodies element.field_0x10.y is read through a
+ * local reference to the element: read straight from fn_80051734's result it is loaded before
+ * field_0xB8, while the original loads field_0xB8 first (0x801C5B00, 0x801C5B40; measured). How the
+ * original source held the value is not known. Revisit when the original form of these reads is
+ * found. */
 void CameraModeSetCamEdit::fn_801C593C() {
     Vector3 end(m_points.m_end);
 
@@ -64,7 +64,7 @@ void CameraModeSetCamEdit::fn_801C593C() {
         float moveX = UnkObjectSingleton_80051734::Instance()->field_0x28[0].field_0x10.x;
         float moveZ = UnkObjectSingleton_80051734::Instance()->field_0x28[0].field_0x10.y;
         Vector3 move(moveX, 0.0f, moveZ);
-        Vector3 view = fn_8000A3BC(&m_points);
+        Vector3 view = m_points.GetDirection();
 
         const float halfTurn = 180.0f * (lbl_805FAD38 / 180.0f);
         move = RotateY(move, std::atan2(view.x, view.z) - halfTurn);
@@ -105,14 +105,14 @@ void CameraModeSetCamEdit::fn_801C593C() {
 
         const Vector3 &start = offset + end;
 
-        fn_8000A5D4(&m_points, &start, &end);
+        m_points.SetPoints(start, end);
     } else {
         Vector3 direction = m_points.m_start - end;
 
         field_0xBC = direction.Length();
         direction.Normalize();
         fn_8003B9E8(direction, &field_0xAC.x, &field_0xAC.y);
-        fn_8000A5D4(&m_points, &m_points.m_start, &end);
+        m_points.SetEnd(end);
     }
 }
 
@@ -162,13 +162,13 @@ void CameraModeSetCamEdit::fn_801C562C() {
 
         const Vector3 &start = offset + end;
 
-        fn_8000A5D4(&m_points, &start, &end);
+        m_points.SetPoints(start, end);
     } else {
         if ((UnkObjectSingleton_80051734::Instance()->field_0x28[0].field_0x4 & 0x10) == 0x10 &&
             (UnkObjectSingleton_80051734::Instance()->field_0x28[0].field_0x4 & 0x8) == 0x8 &&
             (UnkObjectSingleton_80051734::Instance()->field_0x28[0].field_0x4 & 0x8000) == 0x8000) {
             Vector3 move(moveX, 0.0f, moveZ);
-            Vector3 view = fn_8000A3BC(&m_points);
+            Vector3 view = m_points.GetDirection();
 
             const float halfTurn = 180.0f * (lbl_805FAD38 / 180.0f);
             move = RotateY(move, std::atan2(view.x, view.z) - halfTurn);
@@ -185,7 +185,7 @@ void CameraModeSetCamEdit::fn_801C562C() {
         field_0xBC = direction.Length();
         direction.Normalize();
         fn_8003B9E8(direction, &field_0xAC.x, &field_0xAC.y);
-        fn_8000A5D4(&m_points, &m_points.m_start, &end);
+        m_points.SetEnd(end);
     }
 }
 

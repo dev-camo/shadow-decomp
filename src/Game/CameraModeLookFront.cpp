@@ -101,10 +101,10 @@ void UnkLookFrontState_801C557C::fn_801C5330(const Vector3 *target, float maxYaw
 }
 
 /* When the length of the player's vector at 0x18 is above s_minTurnSpeed, turns field_0x18 towards
- * it by at most arg2 times field_0xC and field_0x10 degrees (fn_801C5330). It then passes to
- * fn_8000A5D4, as the end point, the player's position plus field_0x18 times field_0x0, and as
- * the start point the raised point (the player's position plus fn_80079698's vector, normalised,
- * times field_0x8) moved by field_0x4 away from the end point. */
+ * it by at most arg2 times field_0xC and field_0x10 degrees (fn_801C5330). It then sets the mode's
+ * end point to the player's position plus field_0x18 times field_0x0, and its start point to the
+ * raised point (the player's position plus fn_80079698's vector, normalised, times field_0x8) moved
+ * by field_0x4 away from the end point. */
 void UnkLookFrontState_801C557C::fn_801C51D4(CameraModeLookFront *mode,
                                              boost::shared_ptr<Player::Player> player, float arg2) {
     if (player->field_0x18.Length() > s_minTurnSpeed) {
@@ -130,15 +130,15 @@ void UnkLookFrontState_801C557C::fn_801C51D4(CameraModeLookFront *mode,
 
     const Vector3 &start = back + raised;
 
-    fn_8000A5D4(&mode->m_points, &start, &end);
+    mode->m_points.SetPoints(start, end);
 }
 
-/* When params is not null, copies its pair at 0x1C into the mode's record (fn_8000AF60) and its
- * six floats at 0x4C into the state's parameters. */
+/* When params is not null, copies its pair at 0x1C into the mode's view angles and its six floats
+ * at 0x4C into the state's parameters. */
 CameraModeLookFront::CameraModeLookFront(const UnkCameraModeParams_8000EBB0 *params, int arg1)
     : PJSCameraMode(params, arg1), field_0xAC(new UnkLookFrontState_801C557C) {
     if (params != NULL) {
-        fn_8000AF60(&m_points, params->fn_801C5194());
+        m_points.SetViewAngles(params->fn_801C5194());
         field_0xAC->field_0x0 = params->field_0x4C[0];
         field_0xAC->field_0x4 = params->field_0x4C[1];
         field_0xAC->field_0x8 = params->field_0x4C[2];

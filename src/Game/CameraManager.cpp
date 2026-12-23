@@ -6,9 +6,10 @@
  * NonMatching in USA (GUPE8P), Japan (GUPJ8P) and PAL (GUPP8P). All 85 function bodies
  * (6,136 bytes) match after accounting for relocations. The four vector end/begin functions (0x5C
  * bytes) follow fn_8000D170, the only caller of the outer wrappers. The original places them
- * before fn_8000D0F0. The object has 12 extra functions, the "exception" string, two extra vtables
- * and the instance pointer of UnkManager_80009548, which an earlier file provides. Normal links
- * use the original object.
+ * before fn_8000D0F0. The object has 17 extra functions: the four setters that the linker removed,
+ * the view's SetViewAngles, and 12 members of the shared pointer, vector and exception classes. It
+ * also has the "exception" string, two extra vtables and the instance pointer of
+ * UnkManager_80009548, which an earlier file provides. Normal links use the original object.
  *
  * The 20 .sbss bytes following this split (USA (GUPE8P) 0x805EDFBC..0x805EDFD0) hold the instance
  * pointers of UnkManager_8003A840, UnkLayerManager_80046178, UnkFileManager_800371D8 and
@@ -43,44 +44,53 @@ UnkManager_80009548::~UnkManager_80009548() {
     }
 }
 
-extern "C" void fn_8000DB78(SonicteamUSA::System::Camera::CameraModeUser *mode,
-                            const Vector3 *start) {
-    fn_8000A5D4(&mode->m_points, start, &mode->m_points.m_end);
-}
-
-extern "C" void fn_8000DB50(SonicteamUSA::System::Camera::CameraModeUser *mode,
-                            const Vector3 *end) {
-    fn_8000A5D4(&mode->m_points, &mode->m_points.m_start, end);
-}
-
-extern "C" void fn_8000DAB8(UnkManager_80009548 *manager, const Vector3 *start, const Vector3 *end,
-                            int index) {
-    boost::shared_ptr<CameraMode> mode = fn_8000D0F0(manager, index)->fn_802709D8();
+void UnkManager_80009548::SetStart(const Vector3 &start, int index) {
+    boost::shared_ptr<CameraMode> mode = fn_8000D0F0(this, index)->fn_802709D8();
     if (mode) {
-        mode->SetPoints(*start, *end);
+        mode->SetStart(start);
     }
 }
 
-extern "C" void fn_8000DAB0(UnkCameraModePoints_8000AA70 *points, float value) {
-    points->field_0x18 = value;
-}
-
-extern "C" void fn_8000DA24(UnkManager_80009548 *manager, int index, float value) {
-    boost::shared_ptr<CameraMode> mode = fn_8000D0F0(manager, index)->fn_802709D8();
-    if (mode.get() != NULL) {
-        fn_8000DAB0(&mode->m_points, value);
+void UnkManager_80009548::SetEnd(const Vector3 &end, int index) {
+    boost::shared_ptr<CameraMode> mode = fn_8000D0F0(this, index)->fn_802709D8();
+    if (mode) {
+        mode->SetEnd(end);
     }
 }
 
-extern "C" void fn_8000D988(UnkManager_80009548 *manager, int index, float angle) {
-    boost::shared_ptr<CameraMode> mode = fn_8000D0F0(manager, index)->fn_802709D8();
+void UnkManager_80009548::SetPoints(const Vector3 &start, const Vector3 &end, int index) {
+    boost::shared_ptr<CameraMode> mode = fn_8000D0F0(this, index)->fn_802709D8();
+    if (mode) {
+        mode->SetPoints(start, end);
+    }
+}
+
+void UnkManager_80009548::SetRoll(float roll, int index) {
+    boost::shared_ptr<CameraMode> mode = fn_8000D0F0(this, index)->fn_802709D8();
+    if (mode) {
+        mode->SetRoll(roll);
+    }
+}
+
+void UnkManager_80009548::SetAngles(const UnkRotation3 &angles, int index) {
+    boost::shared_ptr<CameraMode> mode = fn_8000D0F0(this, index)->fn_802709D8();
+    if (mode) {
+        mode->SetAngles(angles);
+    }
+}
+
+void UnkManager_80009548::SetViewAngle(float angle, int index) {
+    boost::shared_ptr<CameraMode> mode = fn_8000D0F0(this, index)->fn_802709D8();
     if (mode) {
         mode->SetViewAngle(angle);
     }
 }
 
-extern "C" void fn_8000D968(UnkCameraModePoints_8000AA70 *points, const Vector2 &pair) {
-    fn_8000AF60(points, pair);
+void UnkManager_80009548::SetViewAngles(const Vector2 &angles, int index) {
+    boost::shared_ptr<CameraMode> mode = fn_8000D0F0(this, index)->fn_802709D8();
+    if (mode) {
+        mode->SetViewAngles(angles);
+    }
 }
 
 /* Matching workaround: the factory in CameraShake.h emits the shake deleter byte.

@@ -26,12 +26,11 @@ CameraModeFree::~CameraModeFree() {}
  *   0.1 when the product is above 62.5;
  * - when element.field_0x10 (x) or element.field_0x14 (z) is not 0, the x and z of the movement
  *   are field_0xAC * (c * x - s * z) and field_0xAC * (s * x + c * z), with c and s the cosine and
- *   sine of minus the y angle that fn_8000A610 gives for the mode's points;
+ *   sine of minus the y angle that GetAngles gives for the mode's points;
  * - when bit 0x1000 of the element's first word is set the y of the movement is field_0xAC,
- *   otherwise, when its bit 0x2000 is set, minus field_0xAC; fn_8000A508 adds the movement to
- *   both points;
- * - turns the end point about the start point with fn_8000A304 to the angles that fn_8000A610
- *   then gives, minus twice element.field_0x20 and element.field_0x1C, as degrees, for x and y;
+ *   otherwise, when its bit 0x2000 is set, minus field_0xAC; the movement is added to both points;
+ * - turns the end point about the start point with SetAngles to the angles that GetAngles then
+ *   gives, minus twice element.field_0x20 and element.field_0x1C, as degrees, for x and y;
  *   z is set to 0 when bits 0x10000 and 0x20000 of the element's first word are both set,
  *   otherwise decreased (bit 0x10000) or increased (bit 0x20000) by 0.25 degrees, and kept when
  *   neither is set.
@@ -52,7 +51,7 @@ void CameraModeFree::UnkSlot1(SonicteamUSA::System::Camera::CameraRequest *, flo
         }
     }
 
-    float yaw = fn_8000A610(&m_points).y;
+    float yaw = m_points.GetAngles().y;
     Vector3 move;
     float cosine;
     float sine;
@@ -74,9 +73,9 @@ void CameraModeFree::UnkSlot1(SonicteamUSA::System::Camera::CameraRequest *, flo
         move.y -= field_0xAC;
     }
 
-    fn_8000A508(&m_points, &move);
+    m_points.Move(move);
 
-    UnkRotation3 angles = fn_8000A610(&m_points);
+    UnkRotation3 angles = m_points.GetAngles();
 
     if ((UnkObjectSingleton_80051734::Instance()->field_0x28[0].flags & 0x10000) == 0x10000 &&
         (UnkObjectSingleton_80051734::Instance()->field_0x28[0].flags & 0x20000) == 0x20000) {
@@ -91,7 +90,7 @@ void CameraModeFree::UnkSlot1(SonicteamUSA::System::Camera::CameraRequest *, flo
 
     angles.x -= DegreesToRadians(2.0f * turnX);
     angles.y -= DegreesToRadians(2.0f * turnY);
-    fn_8000A304(this, &angles);
+    m_points.SetAngles(angles);
 }
 
 void CameraModeFree::UnkSlot2(SonicteamUSA::System::Camera::CameraRequest *) {
@@ -102,7 +101,7 @@ void CameraModeFree::UnkSlot2(SonicteamUSA::System::Camera::CameraRequest *) {
         character->fn_801DC980(new Player::IgnoreInputCommand(2, 0));
     }
 
-    fn_8000A544(&m_points, fn_80009370(UnkManager_80009548::Instance(), 0));
+    m_points.SetPoints(*fn_80009370(UnkManager_80009548::Instance(), 0));
 }
 
 void CameraModeFree::UnkSlot3(SonicteamUSA::System::Camera::CameraRequest *) {

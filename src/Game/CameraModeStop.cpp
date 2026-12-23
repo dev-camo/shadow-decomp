@@ -13,7 +13,7 @@ CameraModeStop::~CameraModeStop() {}
 void CameraModeStop::UnkSlot1(CameraRequest *, float) {}
 
 void CameraModeStop::UnkSlot2(CameraRequest *) {
-    fn_8000A544(&m_points, fn_80009370(UnkManager_80009548::Instance(), 0));
+    m_points.SetPoints(*fn_80009370(UnkManager_80009548::Instance(), 0));
 }
 
 void CameraModeStop::UnkSlot3(CameraRequest *) {}

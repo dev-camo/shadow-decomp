@@ -79,10 +79,9 @@ class BatteryBlackKiller : public TVehicleBase {
      * (name inferred). */
     static TVehicleBase *Create(int type);
 
-    /* The update callback of m_camera (name inferred). When m_camera exists, passes the
-     * translation of the world matrix of m_cameraFrame as the camera's start (fn_8000DB78) and
-     * the point 55 units along the z axis of the world matrix of m_frames[2] as its end
-     * (fn_8000DB50), then calls UpdateAimEffect. */
+    /* The update callback of m_camera (name inferred). When m_camera exists, sets its start point
+     * to the translation of the world matrix of m_cameraFrame and its end point to the point 55
+     * units along the z axis of the world matrix of m_frames[2], then calls UpdateAimEffect. */
     void OnCameraUpdate(CameraUpdateEventArgs &args);
     /* The second callback of the probe's attack object (name inferred). Its result
      * (param.field_0x54) is 5 unless m_state is 1, m_damageTimer is not above 0 and the attack

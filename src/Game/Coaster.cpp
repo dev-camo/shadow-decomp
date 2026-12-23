@@ -607,11 +607,11 @@ void Coaster::OnPathCallback(CameraUpdateEventArgs &args) {
     Vector3 end(0.0f, s_stage->field_0x4, 0.0f);
     end.y += s_stage->field_0x20;
     end = matrix * end + m_charInfo->m_position;
-    fn_8000A5D4(&m_follower.get()->m_points, &start, &end);
+    m_follower.get()->m_points.SetPoints(start, end);
 
     Vector3 up(0.0f, 1.0f, 0.0f);
     up = matrix * up;
-    fn_8000ACE4(&m_follower.get()->m_points, up);
+    m_follower.get()->m_points.SetUp(up);
 }
 
 void Coaster::SendCommand(boost::shared_ptr<CharInfo> hit) {

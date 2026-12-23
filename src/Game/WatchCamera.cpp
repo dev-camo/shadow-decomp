@@ -296,12 +296,12 @@ void SetWatchCamera::StopCamera() {
 
 void SetWatchCamera::OnCameraUpdate(CameraUpdateEventArgs &args) {
     if (m_cameraMode.get() != 0) {
-        fn_8000DB78(m_cameraMode.get(), &m_charInfo->m_position);
+        m_cameraMode->SetStart(m_charInfo->m_position);
 
         Vector3 lookPosition(m_params.lookPosX, m_params.lookPosY, m_params.lookPosZ);
 
         lookPosition += m_charInfo->m_position;
-        fn_8000DB50(m_cameraMode.get(), &lookPosition);
+        m_cameraMode->SetEnd(lookPosition);
     }
 }
 

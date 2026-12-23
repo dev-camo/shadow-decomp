@@ -518,7 +518,7 @@ void GunLift::OnCameraUpdate(CameraUpdateEventArgs &args) {
         Vector3 eye;
 
         eye = m_gunMatrix * s_cameraOffset;
-        fn_8000DB78(m_camera.get(), &eye);
+        m_camera->SetStart(eye);
 
         Vector3 target;
 
@@ -528,7 +528,7 @@ void GunLift::OnCameraUpdate(CameraUpdateEventArgs &args) {
 
         up = m_gunMatrix.TransformDirection(up);
         target += up;
-        fn_8000DB50(m_camera.get(), &target);
+        m_camera->SetEnd(target);
     }
 }
 

@@ -32,7 +32,7 @@ extern "C" {
  * c minus the mode's end point in place (Vector3::Normalize) and sets the new start point to c plus
  * that direction times |near - first|. It tests the segment from near to the new start point with
  * fn_801C7C70, replaces the new start point with the hit vector of the node it returns, if any,
- * passes the new start point and the mode's end point to fn_8000A5D4 and returns 1. */
+ * stores it in the mode and returns 1. */
 bool fn_801C7A20(SonicteamUSA::System::Camera::CameraMode *mode, const Vector3 *first,
                  const Vector3 *second, float margin);
 SonicteamUSA::System::Collision::CollisionResult *fn_801C7C70(const Vector3 *from,

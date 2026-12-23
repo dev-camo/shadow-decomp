@@ -1,7 +1,7 @@
 /* SonicteamUSA::System::Camera::CameraAdjust (described in Game/CameraAdjust.h), USA (GUPE8P)
  * 0x8000ABA4-0x8000B228. File name inferred from the class. Definitions are in reverse address
  * order (deferred inlining emits functions last-defined first). The file also holds the copies the
- * link kept of the points record's assignment and the flag word's assignment. */
+ * link kept of the view's assignment and the flag word's assignment. */
 #include "Game/CameraAdjust.h"
 #include "Game/UnkBitFlags_80014E04.h"
 #include "Game/fn_8000A950_near_zero.h"
@@ -32,10 +32,6 @@ void CameraAdjust::fn_8000AF74(const UnkCameraModePoints_8000AA70 *points, Camer
     UnkSlot1(points, mode);
 }
 
-void fn_8000AF60(UnkCameraModePoints_8000AA70 *record, const Vector2 &pair) {
-    record->field_0x1C = pair;
-}
-
 UnkCameraModePoints_8000AA70 *CameraAdjust::fn_8000ADD0(CameraMode *mode, float delta) {
     if (field_0x0 != 1) {
         return &mode->m_points;
@@ -57,8 +53,8 @@ UnkCameraModePoints_8000AA70 *CameraAdjust::fn_8000ADD0(CameraMode *mode, float 
             field_0xA4 = 2;
         }
     } else {
-        fn_8000A588(&field_0x64, mode->m_points.m_start, mode->m_points.m_end,
-                    mode->m_points.field_0x18);
+        field_0x64.SetPoints(mode->m_points.m_start, mode->m_points.m_end,
+                             mode->m_points.GetRoll());
     }
 
     if (field_0xA8 == 1) {
@@ -72,7 +68,7 @@ UnkCameraModePoints_8000AA70 *CameraAdjust::fn_8000ADD0(CameraMode *mode, float 
             field_0xA8 = 2;
         }
     } else {
-        fn_8000AF60(&field_0x64, mode->m_points.field_0x1C);
+        field_0x64.SetViewAngles(mode->m_points.GetViewAngles());
     }
 
     if (field_0xA4 == 2 && field_0xA8 == 2) {
@@ -90,17 +86,17 @@ float CameraAdjust::UnkSlot4(float arg0, float arg1) {
 }
 
 void CameraAdjust::fn_8000AD90(CameraMode *mode) {
-    const Vector2 &from = field_0x30.field_0x1C;
-    const Vector2 &to = mode->m_points.field_0x1C;
+    const Vector2 &from = field_0x30.m_viewAngles;
+    const Vector2 &to = mode->m_points.m_viewAngles;
     float x = from.x + field_0xA0 * (to.x - from.x);
     float y = from.y + field_0xA0 * (to.y - from.y);
-    field_0x64.field_0x1C.x = x;
-    field_0x64.field_0x1C.y = y;
+    field_0x64.m_viewAngles.x = x;
+    field_0x64.m_viewAngles.y = y;
 }
 
 void CameraAdjust::fn_8000ABA8(CameraMode *mode) {
-    const Vector3 &from = field_0x30.field_0x24;
-    const Vector3 &to = mode->m_points.field_0x24;
+    const Vector3 &from = field_0x30.m_up;
+    const Vector3 &to = mode->m_points.m_up;
     if (fn_8000AD08(&from, &to)) {
         return;
     }
@@ -109,7 +105,7 @@ void CameraAdjust::fn_8000ABA8(CameraMode *mode) {
     float angle = fn_8040F8FC(&from, &to);
     if (IsNearZero(axis)) {
         /* The cross product's squared length is below 0.0001, so the up vectors are close to
-         * parallel: turn about the z axis instead, or about the y axis when the start record's
+         * parallel: turn about the z axis instead, or about the y axis when the start view's
          * up vector is within the same tolerance of +z. */
         axis = Vector3(0.0f, 0.0f, 1.0f);
         if (fn_8000AD08(&axis, &from)) {
@@ -118,7 +114,7 @@ void CameraAdjust::fn_8000ABA8(CameraMode *mode) {
     }
 
     Matrix34 rotation(fn_8040FD8C(axis, angle * field_0x9C));
-    fn_8000ACE4(&field_0x64, rotation * from);
+    field_0x64.SetUp(rotation * from);
 }
 
 void CameraAdjust::UnkSlot6() {}

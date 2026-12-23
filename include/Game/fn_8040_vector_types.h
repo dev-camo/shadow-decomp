@@ -176,10 +176,10 @@ extern "C" Matrix34 fn_800635A4(const RwMatrix *matrix);
  * matrix, and copies the result into a frame's modelling matrix. */
 extern "C" RwMatrix fn_800591F0(const Matrix34 &matrix);
 /* Builds the matrix that rotates by angle about axis. Requires non-null matrix; assumes axis is
- * unit-length (does not normalize axis) for callers expecting a rotation matrix. The const reference
- * is inferred (the code is that of a pointer parameter): CameraModeGeneral passes the axis that
- * fn_8000A7B8 and fn_8000A770 return by value straight to it, setting the matrix argument before the
- * temporary's address (USA (GUPE8P) 0x801C2414 and 0x801C2488). */
+ * unit-length (does not normalize axis) for callers expecting a rotation matrix. The const
+ * reference is inferred (the code is that of a pointer parameter): CameraModeGeneral passes the
+ * axis that its view's GetUpAxis and GetSideAxis return by value straight to it, setting the matrix
+ * argument before the temporary's address (USA (GUPE8P) 0x801C2414 and 0x801C2488). */
 extern "C" void fn_800498A0(Matrix34 *matrix, const Vector3 &axis, float angle);
 
 /* Returns the matrix's translation, read element by element with Matrix34::At (behaviour from its

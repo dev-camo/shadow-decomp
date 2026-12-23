@@ -716,7 +716,7 @@ config.libs = [
             # file also emits (the original's copies precede it).
             Object(Matching, "Game/ResourceOneFile.cpp", cflags=cflags_game_cpp),
 
-            Object(Matching, "Game/fn_8000A2D4.cpp", cflags=cflags_game_noauto),
+            Object(Matching, "Game/fn_8000A2D4.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/CollisionResultList.cpp", cflags=cflags_guarded_noauto),
             Object(Matching, "Game/EffectArrangerUSA.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/EffectManagerUSACreate.cpp", cflags=cflags_game_cpp),
@@ -939,8 +939,10 @@ config.libs = [
             # 19 of 20 functions match: fn_801717BC differs only in five offsets of its texts (see
             # the source).
             Object(NonMatching, "Game/TPjsEventActionScene.cpp", cflags=cflags_guarded),
-            # Every function matches. The object also holds a copy of CameraMode's SetViewAngles,
-            # which the original has in the camera manager's file (USA (GUPE8P) 0x8000D968).
+            # Every function matches. The object also holds a copy of Vector2's assignment operator,
+            # which the original has behind a function of CameraModeGeneral.cpp (USA (GUPE8P)
+            # 0x801C4580). The view angles may have a type of their own: the image has the
+            # constructor twice as well (0x80171D6C and 0x80272E70).
             Object(NonMatching, "Game/fn_80171B38.cpp", cflags=cflags_game_cpp),
             # 8 of 9 functions match: fn_801720D8 differs in registers.
             Object(NonMatching, "Game/fn_80171FE0.cpp", cflags=cflags_game_noauto),
