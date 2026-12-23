@@ -27,7 +27,7 @@ float Unk8040CB2C::fn_8040CB58() {
     return (float)(next >> 1) * (1.0f / 2147483648.0f);
 }
 
-Unk8040CB2C::Unk8040CB2C(unsigned int value) {
+void Unk8040CB2C::fn_8040CB2C(unsigned int value) {
     m_words[0] = value;
     m_words[1] = value ^ 0x3CC19185;
     m_words[2] = value ^ 0x01C9C2D0;
