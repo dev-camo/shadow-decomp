@@ -1,5 +1,9 @@
 /* CRI Sofdec MPEG system stream demultiplexer: handle management (mps_lib.c).
  * Bodies from the RE4 GameCube decompilation of the same file.
+ *
+ * The name of mpslib_SearchFreeHn is from an unstripped PS2 binary of Sonic Heroes. The function
+ * exists only as an inline expansion here; the PlayStation 2 release of this game (SLUS-21261) has
+ * it out of line (0x195978).
  */
 #include "CRI/cri_xpt.h"
 #include "CRI/mps.h"
@@ -78,7 +82,7 @@ Sint32 MPS_Destroy(MPS mps) {
 }
 
 /* First free handle of the library work, 0 when all are used. */
-static MPS mpslib_GetFreeHn(void) {
+static MPS mpslib_SearchFreeHn(void) {
     MPSLIB_WORK *lw;
     MPS mps;
     Sint32 i;
@@ -99,7 +103,7 @@ MPS MPS_Create(void) {
     MPS mps;
     Sint32 i;
 
-    mps = mpslib_GetFreeHn();
+    mps = mpslib_SearchFreeHn();
     if (mps == 0) {
         return 0;
     }

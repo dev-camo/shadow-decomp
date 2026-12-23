@@ -184,11 +184,11 @@ void sfxcnv_MakeCftSrcBuf(SFX_OBJ *sfx, SFX_SRCFRM *frm, SFX_FRM *out) {
 static Bool sfxcnv_IsDivField(SFX_OBJ *sfx, SFX_SRCFRM *frm) {
     Bool divfield;
 
-    switch (SFX_GetDivMode(sfx)) {
+    switch (SFX_GetSplitField(sfx)) {
     case -1:
         divfield = FALSE;
         if (frm->usrdat != NULL && SUD_AnalyTypeDivField(frm->usrdat, frm->usrsiz) == TRUE &&
-            SFX_GetField0x5C(sfx) == 0) {
+            SFX_GetProgOut(sfx) == 0) {
             divfield = TRUE;
         }
         break;

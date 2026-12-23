@@ -134,7 +134,7 @@ void SFX_SetErrFn(SFX_ERRFN fn, void *obj) {
     sfx_libwork.errobj = obj;
 }
 
-/* Stops the modules started by SFX_Init. The name is inferred: the counterpart of SFX_Init. */
+/* Stops the modules started by SFX_Init. */
 void SFX_Finish(void) {
     if (sfx_init_cnt > 0) {
         SFXZ_Finish();

@@ -5,7 +5,6 @@
 #include "CRI/sfx.h"
 #include "CRI/sud.h"
 
-/* Name inferred: the counterpart of SFXSUD_Init. */
 void SFXSUD_Finish(void) {
     SUD_Finish();
 }
