@@ -264,7 +264,8 @@ class HeavyDog0510ModeCtrlUnit_START : public HeavyDog0510CtrlUnit {
     }
 
     virtual ~HeavyDog0510ModeCtrlUnit_START() {
-        stMtnPrepareBlendWithTarget(m_heavyDog0510Param->field_0x3C, MOTION_BLEND_TIMED, -1, -1);
+        stMtnPrepareBlendWithTarget(m_heavyDog0510Param->field_0x3C, ST_MTN_BLEND_TYPE_TRANS, -1,
+                                    -1);
         stMtnRequestBlendFrame(m_heavyDog0510Param->field_0x3C, 0, 20.0f);
         fn_80417568(m_heavyDog0510Param->field_0x3C, m_heavyDog0510Param->field_0x44 + 1);
         m_heavyDog0510Param->field_0x18 = 0;
@@ -272,7 +273,7 @@ class HeavyDog0510ModeCtrlUnit_START : public HeavyDog0510CtrlUnit {
     }
 
     virtual bool Update(float arg) {
-        if (stMtnControlWorkFlag(m_heavyDog0510Param->field_0x3C, 0, 3, 1)) {
+        if (stMtnControlWorkFlag(m_heavyDog0510Param->field_0x3C, 0, 3, ST_MTN_FLAG_CTRL_READ)) {
             m_heavyDog0510Param->field_0x14 = 2;
         }
         return false;
@@ -296,7 +297,8 @@ class HeavyDog0510ModeCtrlUnit_BELOW_HALF : public HeavyDog0510CtrlUnit {
     }
 
     virtual ~HeavyDog0510ModeCtrlUnit_BELOW_HALF() {
-        stMtnPrepareBlendWithTarget(m_heavyDog0510Param->field_0x3C, MOTION_BLEND_TIMED, -1, -1);
+        stMtnPrepareBlendWithTarget(m_heavyDog0510Param->field_0x3C, ST_MTN_BLEND_TYPE_TRANS, -1,
+                                    -1);
         stMtnRequestBlendFrame(m_heavyDog0510Param->field_0x3C, 0, 40.0f);
         fn_80417568(m_heavyDog0510Param->field_0x3C, m_heavyDog0510Param->field_0x44 + 1);
         m_heavyDog0510Param->field_0x18 = 0;
@@ -304,7 +306,7 @@ class HeavyDog0510ModeCtrlUnit_BELOW_HALF : public HeavyDog0510CtrlUnit {
     }
 
     virtual bool Update(float arg) {
-        if (stMtnControlWorkFlag(m_heavyDog0510Param->field_0x3C, 0, 3, 1)) {
+        if (stMtnControlWorkFlag(m_heavyDog0510Param->field_0x3C, 0, 3, ST_MTN_FLAG_CTRL_READ)) {
             m_heavyDog0510Param->field_0x14 = 2;
         }
         return false;

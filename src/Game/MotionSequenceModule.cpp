@@ -27,8 +27,8 @@ bool MotionSequenceModule::fn_800C961C(const UnkEnemyParaGroup_800C961C *group) 
 
 void MotionSequenceModule::fn_800C9554(_stMtnPlayWork *motion) {
     if (motion != 0) {
-        field_0x1B =
-            stMtnControlWorkFlag(motion, 0, 3, 1) && !stMtnControlWorkFlag(motion, 0, 5, 1);
+        field_0x1B = stMtnControlWorkFlag(motion, 0, 3, ST_MTN_FLAG_CTRL_READ) &&
+                     !stMtnControlWorkFlag(motion, 0, 5, ST_MTN_FLAG_CTRL_READ);
         if (field_0x1B) {
             if (m_loop) {
                 field_0x30++;
@@ -104,7 +104,7 @@ void MotionSequenceModule::fn_800C9178(_stMtnPlayWork *motion, int motionBase, f
             m_motion = m_data->groups[field_0x24].entries->field_0x0;
         }
         if (entry->field_0x6 > 0 && !field_0x1D) {
-            stMtnPrepareBlendWithTarget(motion, MOTION_BLEND_TIMED, -1, -1);
+            stMtnPrepareBlendWithTarget(motion, ST_MTN_BLEND_TYPE_TRANS, -1, -1);
             stMtnRequestBlendFrame(motion, 0, entry->field_0x6);
         } else {
             stMtnAbortBlend(motion, 0);
@@ -114,7 +114,7 @@ void MotionSequenceModule::fn_800C9178(_stMtnPlayWork *motion, int motionBase, f
         stMtnRequestEndFrame(motion, 0, entry->field_0x4);
         if (entry->field_0x7 & 3) {
             m_loop = 1;
-            stMtnControlWorkFlag(motion, 0, 1, 0);
+            stMtnControlWorkFlag(motion, 0, ST_MTN_FLG_LOOP, ST_MTN_FLAG_CTRL_SET);
         } else {
             m_loop = 0;
         }

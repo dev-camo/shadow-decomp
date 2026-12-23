@@ -103,8 +103,8 @@ class WeaponModel {
     /* fn_80064178, with arg1 (Weapon::EggBazooka and Weapon::EggGun pass 1 before playing shot
      * effects). */
     void fn_80063258(int arg1);
-    /* fn_800642B4: calls stMtnControlWorkFlag(playWork, 0, 1, 0) on the play work of each of the
-     * object's parts that has one (Player::Npc::Tails::Tail calls it after fn_80063258). */
+    /* fn_800642B4: sets ST_MTN_FLG_LOOP in the play work of each of the object's parts that has one
+     * (Player::Npc::Tails::Tail calls it after fn_80063258). */
     void fn_8006327C();
     /* fn_80064320: advances the model by dt (inferred). */
     void fn_800632A0(float dt);

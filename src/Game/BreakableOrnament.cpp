@@ -195,8 +195,8 @@ void BreakableOrnament::UpdateBody(float dt) {
                 control = 0;
             }
 
-            if (!stMtnControlWorkFlag(motion.get(), 0, 1, 1) &&
-                stMtnControlWorkFlag(motion.get(), 0, 3, 1)) {
+            if (!stMtnControlWorkFlag(motion.get(), 0, ST_MTN_FLG_LOOP, ST_MTN_FLAG_CTRL_READ) &&
+                stMtnControlWorkFlag(motion.get(), 0, 3, ST_MTN_FLAG_CTRL_READ)) {
                 m_model->fn_80160400(m_crashInfo->fn_802087A0());
                 m_state = 4;
             }

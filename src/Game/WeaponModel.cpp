@@ -201,7 +201,7 @@ void UnkModel_8006465C::Update(float dt) {
 void UnkModel_8006465C::StopMotion() {
     for (int i = 0; i < m_partCount; ++i) {
         if (m_parts[i].m_playWork != 0) {
-            stMtnControlWorkFlag(m_parts[i].m_playWork, 0, 1, 0);
+            stMtnControlWorkFlag(m_parts[i].m_playWork, 0, ST_MTN_FLG_LOOP, ST_MTN_FLAG_CTRL_SET);
         }
     }
 }
@@ -214,10 +214,11 @@ void UnkModel_8006465C::RequestMotion(int motionIndex) {
             if (part->m_playWork != 0) {
                 fn_80417568(part->m_playWork,
                             static_cast<unsigned short>(part->m_motions[m_motionIndex].m_motionId));
-                stMtnControlWorkFlag(part->m_playWork, 0, 11, 0);
+                stMtnControlWorkFlag(part->m_playWork, 0, ST_MTN_FLG_Y_MOVE, ST_MTN_FLAG_CTRL_SET);
                 part->m_currentMotionParam = part->m_motions[m_motionIndex].m_param;
                 if (m_motionIndex == 0) {
-                    stMtnControlWorkFlag(part->m_playWork, 0, 1, 0);
+                    stMtnControlWorkFlag(part->m_playWork, 0, ST_MTN_FLG_LOOP,
+                                         ST_MTN_FLAG_CTRL_SET);
                 }
             }
         }

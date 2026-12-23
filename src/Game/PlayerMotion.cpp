@@ -190,7 +190,7 @@ void PlayerMotion::fn_800AA404() {
             field_0x440[0] = field_0x420[0];
             stMtnRequestFrameSpeed(field_0x3E8, 0, 0.0f);
             if (field_0x430 > 1.0f) {
-                stMtnPrepareBlendWithTarget(field_0x3E8, MOTION_BLEND_TIMED, -1, -1);
+                stMtnPrepareBlendWithTarget(field_0x3E8, ST_MTN_BLEND_TYPE_TRANS, -1, -1);
                 stMtnRequestBlendFrame(field_0x3E8, 0, field_0x430);
             } else {
                 stMtnAbortBlend(field_0x3E8, 0);
@@ -198,11 +198,11 @@ void PlayerMotion::fn_800AA404() {
             if (field_0x440[0] >= 0) {
                 fn_80417568(field_0x3E8, static_cast<unsigned short>(field_0x440[0]));
             }
-            stMtnControlWorkFlag(field_0x3E8, 0, 11, 0);
+            stMtnControlWorkFlag(field_0x3E8, 0, ST_MTN_FLG_Y_MOVE, ST_MTN_FLAG_CTRL_SET);
             stMtnRequestBlendRatio(field_0x3E8, 0, 1.0f);
         }
         if (field_0x440[1] != field_0x420[1] &&
-            stMtnPrepareBlendWithTarget(field_0x3E8, MOTION_BLEND_SYNCHRONIZED, -1, -1)) {
+            stMtnPrepareBlendWithTarget(field_0x3E8, ST_MTN_BLEND_TYPE_SYNC, -1, -1)) {
             field_0x440[1] = field_0x420[1];
             if (field_0x440[1] >= 0) {
                 fn_80417568(field_0x3E8, static_cast<unsigned short>(field_0x440[1]));
@@ -303,7 +303,7 @@ void PlayerMotion::fn_800AA0D4() {
         }
     }
     for (int i = 0; i < 16; ++i) {
-        if (stMtnControlWorkFlag(field_0x3E8, 0, i, 1)) {
+        if (stMtnControlWorkFlag(field_0x3E8, 0, i, ST_MTN_FLAG_CTRL_READ)) {
             m_owner->field_0xB4.Set(i);
         } else {
             m_owner->field_0xB4.Reset(i);

@@ -316,7 +316,7 @@ StonePole::StonePole(PoleHolder *holder, SetAdapter *owner)
     boost::shared_ptr<_stMtnPlayWork> motion = m_motion.lock();
 
     if (m_holder->GetParams()->fall != 0) {
-        stMtnControlWorkFlag(motion.get(), 0, 7, 0);
+        stMtnControlWorkFlag(motion.get(), 0, ST_MTN_FLG_MIRROR, ST_MTN_FLAG_CTRL_SET);
     }
     stMtnRequestFrameSpeed(motion.get(), 0, 0.0f);
 
@@ -405,7 +405,7 @@ void StonePole::Update(float dt) {
         }
 
         if (m_state == 1) {
-            if (stMtnControlWorkFlag(m_motion.lock().get(), 0, 3, 1)) {
+            if (stMtnControlWorkFlag(m_motion.lock().get(), 0, 3, ST_MTN_FLAG_CTRL_READ)) {
                 m_state = 3;
                 m_model->fn_80160480(m_holder->GetParams()->type);
                 m_motionFlagSet = true;

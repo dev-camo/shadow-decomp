@@ -128,8 +128,8 @@ class GadgetModelInfo {
     /* Finds the motion entry by its resource record's word at +0x18 and requests the motion
      * identified by the low 16 bits of arg1 + payload word at +0x14 - 1 (behaviour inferred). */
     bool fn_80160A84(int arg0, int arg1);
-    /* Sets a motion control work flag of each entry of the list at 0x58 (behaviour inferred from
-     * its call of stMtnControlWorkFlag with 0, 11, 0). */
+    /* Sets ST_MTN_FLG_Y_MOVE for each entry of the list at 0x58 (behaviour inferred from its
+     * body). */
     void fn_8015FF60();
     /* Calls callback(part, userData) for each entry of the list at 0x4C until it returns zero
      * (behaviour inferred). */
@@ -193,9 +193,8 @@ class GadgetModelInfo {
      * object that the node's word at 0x14 points to equals arg0, or an empty pointer (behaviour
      * inferred from its body). */
     boost::weak_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> fn_80161614(int arg0);
-    /* Sets a motion control work flag (stMtnControlWorkFlag with 0, 1, 0) of each entry of the
-     * list at 0x58 whose resource record has the word arg0 at 0x18 (behaviour inferred from its
-     * body). */
+    /* Sets ST_MTN_FLG_LOOP for each entry of the list at 0x58 whose resource record has the word
+     * arg0 at 0x18 (behaviour inferred from its body). */
     void fn_8016082C(int arg0);
     /* As fn_8016082C, for each entry of the list at 0x58 whose name (the string at 0x8 of the
      * entry) equals name (behaviour inferred from its body). */
@@ -244,8 +243,9 @@ class GadgetModelInfo {
      * bit 5 instead (behaviour inferred from its body). */
     void fn_8016268C(float arg0);
     /* Returns whether the motion control of the part with id arg0 is alive and
-     * stMtnControlWorkFlag(control, 0, 3, 1) is nonzero for it (behaviour inferred from its body;
-     * the DOOR gadget waits on it for the end of its open and close motions). */
+     * stMtnControlWorkFlag(control, 0, 3, ST_MTN_FLAG_CTRL_READ) is nonzero for it (behaviour
+     * inferred from its body; the DOOR gadget waits on it for the end of its open and close
+     * motions). */
     bool fn_80160040(int arg0);
     /* Returns the word at 0x1C of the first entry of the list at 0x58 whose name equals name, or 0
      * (behaviour inferred from its body). */

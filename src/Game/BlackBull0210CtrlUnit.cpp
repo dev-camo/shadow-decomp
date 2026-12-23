@@ -41,7 +41,8 @@ bool BlackBull0210CtrlUnit_MoveMotion::Update(float arg) {
                    current != static_cast<u16>(m_blackBull0210Param->field_0x44 + 5)) {
             targetOffset = 5;
         }
-    } else if (stMtnControlWorkFlag(m_blackBull0210Param->field_0x3C, 0, 3, 1) != 0) {
+    } else if (stMtnControlWorkFlag(m_blackBull0210Param->field_0x3C, 0, 3,
+                                    ST_MTN_FLAG_CTRL_READ) != 0) {
         int roll = static_cast<int>(6.0f * fn_8040EE90());
         switch (roll) {
         case 0:
@@ -61,7 +62,8 @@ bool BlackBull0210CtrlUnit_MoveMotion::Update(float arg) {
 
     if (targetOffset != 0 &&
         current != static_cast<u16>(m_blackBull0210Param->field_0x44 + targetOffset)) {
-        stMtnPrepareBlendWithTarget(m_blackBull0210Param->field_0x3C, MOTION_BLEND_TIMED, -1, -1);
+        stMtnPrepareBlendWithTarget(m_blackBull0210Param->field_0x3C, ST_MTN_BLEND_TYPE_TRANS, -1,
+                                    -1);
         fn_80417568(m_blackBull0210Param->field_0x3C,
                     m_blackBull0210Param->field_0x44 + targetOffset);
         if (targetOffset == 7 || IsMotionPlaying(m_blackBull0210Param->field_0x3C,

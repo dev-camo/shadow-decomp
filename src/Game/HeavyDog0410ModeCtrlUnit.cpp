@@ -110,7 +110,7 @@ HeavyDog0410ModeCtrlUnit_BELOW_HALF::~HeavyDog0410ModeCtrlUnit_BELOW_HALF() {
 }
 
 bool HeavyDog0410ModeCtrlUnit_BELOW_HALF::Update(float arg) {
-    if (stMtnControlWorkFlag(m_heavyDog0410Param->field_0x3C, 0, 3, 1) != 0) {
+    if (stMtnControlWorkFlag(m_heavyDog0410Param->field_0x3C, 0, 3, ST_MTN_FLAG_CTRL_READ) != 0) {
         m_heavyDog0410Param->field_0x14 = 2; /* mode 2: WAIT */
     }
     return false;
@@ -123,7 +123,7 @@ HeavyDog0410ModeCtrlUnit_START::~HeavyDog0410ModeCtrlUnit_START() {
 }
 
 bool HeavyDog0410ModeCtrlUnit_START::Update(float arg) {
-    if (stMtnControlWorkFlag(m_heavyDog0410Param->field_0x3C, 0, 3, 1) != 0) {
+    if (stMtnControlWorkFlag(m_heavyDog0410Param->field_0x3C, 0, 3, ST_MTN_FLAG_CTRL_READ) != 0) {
         m_heavyDog0410Param->field_0x14 = 2; /* mode 2: WAIT */
     }
     return false;

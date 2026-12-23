@@ -1160,7 +1160,7 @@ void GadgetModelInfo::fn_8016082C(int arg0) {
     for (std::list<UnkModelMotionData>::iterator it = field_0x58.begin(); it != field_0x58.end();
          ++it) {
         if (arg0 == it->field_0x18->field_0x18) {
-            stMtnControlWorkFlag(it->field_0x4.get(), 0, 1, 0);
+            stMtnControlWorkFlag(it->field_0x4.get(), 0, ST_MTN_FLG_LOOP, ST_MTN_FLAG_CTRL_SET);
         }
     }
 }
@@ -1169,7 +1169,7 @@ void GadgetModelInfo::fn_801607A8(const char *name) {
     for (std::list<UnkModelMotionData>::iterator it = field_0x58.begin(); it != field_0x58.end();
          ++it) {
         if (strcmp(it->field_0x0, name) == 0) {
-            stMtnControlWorkFlag(it->field_0x4.get(), 0, 1, 0);
+            stMtnControlWorkFlag(it->field_0x4.get(), 0, ST_MTN_FLG_LOOP, ST_MTN_FLAG_CTRL_SET);
         }
     }
 }
@@ -1297,7 +1297,7 @@ bool GadgetModelInfo::fn_80160040(int arg0) {
     if (!control.expired()) {
         boost::shared_ptr<_stMtnPlayWork> locked = control.lock();
         if (locked.get() != 0) {
-            return stMtnControlWorkFlag(locked.get(), 0, 3, 1);
+            return stMtnControlWorkFlag(locked.get(), 0, 3, ST_MTN_FLAG_CTRL_READ);
         }
     }
     return false;
@@ -1306,7 +1306,7 @@ bool GadgetModelInfo::fn_80160040(int arg0) {
 void GadgetModelInfo::fn_8015FF60() {
     for (std::list<UnkModelMotionData>::iterator it = field_0x58.begin(); it != field_0x58.end();
          ++it) {
-        stMtnControlWorkFlag(it->field_0x4.get(), 0, 11, 0);
+        stMtnControlWorkFlag(it->field_0x4.get(), 0, ST_MTN_FLG_Y_MOVE, ST_MTN_FLAG_CTRL_SET);
     }
 }
 

@@ -31,14 +31,14 @@ CHECK_SIZEOF(ArkLaserParams, 0xC);
  * inferred)" and the member names are not original, and the pointer and reference spellings of
  * the parameters are inferred.
  *
- * UpdateBody steps the states (m_state) and then passes dt to the model's fn_80162FB0. State 1
- * ends after one second; state 2 ends when stMtnControlWorkFlag(work, 0, 3, 1) returns non-zero,
- * where work is the motion control of the model's part 0 (fn_801602B4(0), locked and passed on
- * without a null test); state 3 ends when the timer reaches shotSeconds; state 4 ends on the same
- * motion test as state 2; state 5 ends when the timer reaches waitSeconds and leads back to
- * state 1. State 6, which ResetFromOwner sets, leads to state 1 on the next update. The three
- * timed tests add dt to the timer first and are ordered comparisons (timer >= limit), so they are
- * false while either value is a NaN. SetState describes what each change does. */
+ * UpdateBody steps the states (m_state) and then passes dt to the model's fn_80162FB0. State 1 ends
+ * after one second; state 2 ends when stMtnControlWorkFlag(work, 0, 3, ST_MTN_FLAG_CTRL_READ)
+ * returns non-zero, where work is the motion control of the model's part 0 (fn_801602B4(0), locked
+ * and passed on without a null test); state 3 ends when the timer reaches shotSeconds; state 4 ends
+ * on the same motion test as state 2; state 5 ends when the timer reaches waitSeconds and leads
+ * back to state 1. State 6, which ResetFromOwner sets, leads to state 1 on the next update. The
+ * three timed tests add dt to the timer first and are ordered comparisons (timer >= limit), so they
+ * are false while either value is a NaN. SetState describes what each change does. */
 class ArkLaser : public Gadget {
   public:
     /* Clears m_state, stores the class name, resets m_effect, creates the character info

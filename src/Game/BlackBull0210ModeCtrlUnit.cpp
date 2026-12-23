@@ -50,7 +50,7 @@ bool BlackBull0210ModeCtrlUnit_START::Update(float arg) {
         fn_8034DF48(12, -2);
         m_blackBull0210Param->field_0x184 = 0;
     }
-    if (stMtnControlWorkFlag(m_blackBull0210Param->field_0x3C, 0, 3, 1) != 0) {
+    if (stMtnControlWorkFlag(m_blackBull0210Param->field_0x3C, 0, 3, ST_MTN_FLAG_CTRL_READ) != 0) {
         m_blackBull0210Param->field_0x14 = 2; /* mode 2: WAIT */
         m_blackBull0210Param->field_0x172 = 1;
     }
@@ -77,7 +77,7 @@ bool BlackBull0210ModeCtrlUnit_ATK_CLOSERANGE::Update(float arg) {
             new BlackBullCtrlUnit_FireBall(m_blackBull0210Param, &position, &velocity, 1));
         m_blackBull0210Param->field_0x184 = 0;
     }
-    if (stMtnControlWorkFlag(m_blackBull0210Param->field_0x3C, 0, 3, 1) != 0) {
+    if (stMtnControlWorkFlag(m_blackBull0210Param->field_0x3C, 0, 3, ST_MTN_FLAG_CTRL_READ) != 0) {
         m_blackBull0210Param->field_0x14 = 2; /* mode 2: WAIT */
     }
     return false;
@@ -110,8 +110,8 @@ bool BlackBull0210ModeCtrlUnit_ATK_WAVERING::Update(float arg) {
         if (field_0x10 < m_blackBull0210Param->m_params.field_0x50) {
             MotionRange range;
             fn_80415D40(m_blackBull0210Param->field_0x3C, 0, &range);
-            stMtnPrepareBlendWithTarget(m_blackBull0210Param->field_0x3C, MOTION_BLEND_TIMED, -1,
-                                        -1);
+            stMtnPrepareBlendWithTarget(m_blackBull0210Param->field_0x3C, ST_MTN_BLEND_TYPE_TRANS,
+                                        -1, -1);
             stMtnRequestBlendFrame(m_blackBull0210Param->field_0x3C, 0,
                                    m_blackBull0210Param->m_params.field_0x54);
             fn_80417568(m_blackBull0210Param->field_0x3C, m_blackBull0210Param->field_0x44 + 4);
@@ -121,7 +121,7 @@ bool BlackBull0210ModeCtrlUnit_ATK_WAVERING::Update(float arg) {
             return false;
         }
     }
-    if (stMtnControlWorkFlag(m_blackBull0210Param->field_0x3C, 0, 3, 1) != 0) {
+    if (stMtnControlWorkFlag(m_blackBull0210Param->field_0x3C, 0, 3, ST_MTN_FLAG_CTRL_READ) != 0) {
         m_blackBull0210Param->field_0x14 = 2; /* mode 2: WAIT */
     }
     return false;
@@ -148,7 +148,7 @@ bool BlackBull0210ModeCtrlUnit_ATK_BREATH::Update(float arg) {
             new BlackBullCtrlUnit_FireBall(m_blackBull0210Param, &position, &velocity, 0));
         m_blackBull0210Param->field_0x184 = 0;
     }
-    if (stMtnControlWorkFlag(m_blackBull0210Param->field_0x3C, 0, 3, 1) != 0) {
+    if (stMtnControlWorkFlag(m_blackBull0210Param->field_0x3C, 0, 3, ST_MTN_FLAG_CTRL_READ) != 0) {
         m_blackBull0210Param->field_0x14 = 2; /* mode 2: WAIT */
     }
     return false;
@@ -204,17 +204,18 @@ bool BlackBull0210ModeCtrlUnit_BELOW_HALF::Update(float arg) {
     u16 motionId = m_blackBull0210Param->field_0x44 + 1;
     u16 current = fn_80415CDC(m_blackBull0210Param->field_0x3C, 0);
     if (motionId == current) {
-        if (stMtnControlWorkFlag(m_blackBull0210Param->field_0x3C, 0, 3, 1) != 0) {
-            stMtnPrepareBlendWithTarget(m_blackBull0210Param->field_0x3C, MOTION_BLEND_TIMED, -1,
-                                        -1);
+        if (stMtnControlWorkFlag(m_blackBull0210Param->field_0x3C, 0, 3, ST_MTN_FLAG_CTRL_READ) !=
+            0) {
+            stMtnPrepareBlendWithTarget(m_blackBull0210Param->field_0x3C, ST_MTN_BLEND_TYPE_TRANS,
+                                        -1, -1);
             stMtnRequestBlendFrame(m_blackBull0210Param->field_0x3C, 0, 20.0f);
             fn_80417568(m_blackBull0210Param->field_0x3C, m_blackBull0210Param->field_0x44 + 5);
         }
     } else {
         motionId = m_blackBull0210Param->field_0x44 + 5;
         current = fn_80415CDC(m_blackBull0210Param->field_0x3C, 0);
-        if (motionId == current &&
-            stMtnControlWorkFlag(m_blackBull0210Param->field_0x3C, 0, 6, 1) != 0) {
+        if (motionId == current && stMtnControlWorkFlag(m_blackBull0210Param->field_0x3C, 0, 6,
+                                                        ST_MTN_FLAG_CTRL_READ) != 0) {
             m_blackBull0210Param->field_0x14 = 4; /* mode 4: ESCAPE */
         }
     }
@@ -258,7 +259,7 @@ bool BlackBull0210ModeCtrlUnit_GET_ATK::Update(float arg) {
             }
         }
     }
-    if (stMtnControlWorkFlag(m_blackBull0210Param->field_0x3C, 0, 3, 1) != 0) {
+    if (stMtnControlWorkFlag(m_blackBull0210Param->field_0x3C, 0, 3, ST_MTN_FLAG_CTRL_READ) != 0) {
         stMtnAbortBlend(m_blackBull0210Param->field_0x3C, 0);
         if (m_blackBull0210Param->field_0x17C >= m_blackBull0210Param->m_params.field_0x24) {
             m_blackBull0210Param->field_0x14 = 5; /* mode 5: DIZZY */

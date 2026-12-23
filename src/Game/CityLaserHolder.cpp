@@ -182,7 +182,7 @@ void CityLaser::Update(float dt) {
         boost::shared_ptr<_stMtnPlayWork> motion = m_model->fn_801602B4(0).lock();
 
         if (motion.get() != 0) {
-            if (stMtnControlWorkFlag(motion.get(), 0, 3, 1)) {
+            if (stMtnControlWorkFlag(motion.get(), 0, 3, ST_MTN_FLAG_CTRL_READ)) {
                 SetState(3);
             }
         }
@@ -192,7 +192,7 @@ void CityLaser::Update(float dt) {
         boost::shared_ptr<_stMtnPlayWork> motion = m_model->fn_801602B4(1).lock();
 
         if (motion.get() != 0) {
-            if (stMtnControlWorkFlag(motion.get(), 0, 3, 1)) {
+            if (stMtnControlWorkFlag(motion.get(), 0, 3, ST_MTN_FLAG_CTRL_READ)) {
                 SetState(4);
             } else if (m_probe.get() != 0) {
                 CollisionResultList *hits = m_probe->GetHits();

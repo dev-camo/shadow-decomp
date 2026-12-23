@@ -194,14 +194,16 @@ void Cream::UpdateBody(float dt) {
 
     switch (m_state) {
     case 3:
-        if (stMtnControlWorkFlag(m_model->fn_801602B4(0).lock().get(), 0, 3, 1)) {
+        if (stMtnControlWorkFlag(m_model->fn_801602B4(0).lock().get(), 0, 3,
+                                 ST_MTN_FLAG_CTRL_READ)) {
             SetMotion(3);
             m_state = 4;
         }
         break;
 
     case 1:
-        if (stMtnControlWorkFlag(m_model->fn_801602B4(0).lock().get(), 0, 3, 1)) {
+        if (stMtnControlWorkFlag(m_model->fn_801602B4(0).lock().get(), 0, 3,
+                                 ST_MTN_FLAG_CTRL_READ)) {
             SetMotion(1);
             m_state = 2;
         }
@@ -248,7 +250,7 @@ void Cream::SetMotion(int motion) {
     boost::shared_ptr<_stMtnPlayWork> control = m_model->fn_801602B4(0).lock();
 
     if (control.get() != 0) {
-        stMtnPrepareBlendWithTarget(control.get(), MOTION_BLEND_TIMED, -1, -1);
+        stMtnPrepareBlendWithTarget(control.get(), ST_MTN_BLEND_TYPE_TRANS, -1, -1);
         stMtnRequestBlendFrame(control.get(), 0, 15.0f);
     }
 

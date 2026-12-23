@@ -49,37 +49,38 @@ enum {
  * stMtnRequestMotion also sets MOTION_PLAYER_STATE_8000 (meaning unknown). */
 #define MOTION_PLAYER_REQUEST_MOTION 0x100
 /* Makes stMtnRequestBlendRatio try the first ratio of the blend (it falls back to the second when
- * the first kind is neither MOTION_BLEND_SYNCHRONIZED nor MOTION_BLEND_RATIO). */
+ * the first type is neither ST_MTN_BLEND_TYPE_SYNC nor ST_MTN_BLEND_TYPE_PARA). */
 #define MOTION_PLAYER_BLEND_FIRST 0x200
 /* Additional state bits used by the request handlers (original names unknown). */
 #define MOTION_PLAYER_STATE_2 0x2
 #define MOTION_PLAYER_STATE_4 0x4
 
-/* The bits that stMtnControlWorkFlag reads or changes (meaning unknown): 0x400 is its flag 2, 0x800
- * is changed by its flag 7, and 0x1000 and 0x4000 are set when its flags 1 and 0 change a bit of
- * MotionPlayer.flags. */
-#define MOTION_PLAYER_STATE_400 0x400
-#define MOTION_PLAYER_STATE_800 0x800
-#define MOTION_PLAYER_STATE_1000 0x1000
-#define MOTION_PLAYER_STATE_4000 0x4000
+/* The bits that stMtnControlWorkFlag sets for the flags PLACE, MIRROR, LOOP and NOTMOVE. They last
+ * until fn_804175C8 clears the state at the end of the step. */
+/* The same as MOTION_PLAYER_NOTMOVE (fn_80418044). */
+#define MOTION_PLAYER_PLACE 0x400
+/* A motion that starts is mirrored unless it is a mirrored one by itself (fn_80419D5C). */
+#define MOTION_PLAYER_REQUEST_MIRROR 0x800
+/* The player keeps its MOTION_PLAYER_LOOP or MOTION_PLAYER_NOTMOVE when its motion changes. */
+#define MOTION_PLAYER_LOOP_CHANGED 0x1000
+#define MOTION_PLAYER_NOTMOVE_CHANGED 0x4000
 /* Set by fn_80415F98 together with MOTION_PLAYER_REQUESTED after fn_8041CFB0 (meaning unknown). */
 #define MOTION_PLAYER_STATE_2000 0x2000
 /* Set by stMtnRequestMotion (see MOTION_PLAYER_REQUEST_MOTION). */
 #define MOTION_PLAYER_STATE_8000 0x8000
 
 /* Bits of MotionPlayer.flags (fn_80415854 and fn_80415A18 read them to prepare a range). */
-/* With MOTION_PLAYER_FLAG_400000: when MotionPlayer.unknown12C is within MOTION_LIMIT_EPSILON of
- * the limit the speed moves towards (endFrame for a non-negative speed, startFrame otherwise), the
- * speed grows by that epsilon in its own direction. */
-#define MOTION_PLAYER_NUDGE_AT_LIMIT 0x2
+/* The movement of the motion's root is taken out again (fn_80418044). */
+#define MOTION_PLAYER_NOTMOVE 0x1
+/* The motion starts again when it reaches its end (fn_80418A4C). */
+#define MOTION_PLAYER_LOOP 0x2
 /* fn_80415854, fn_80415A18, fn_80415CDC and fn_80415D40 use a player only when this bit is set,
  * and UpdatePlayers copies the current frame of the range to MotionPlayer.unknown12C only when it
  * is still set after fn_8041AB3C (meaning inferred). fn_8041B884 gives the motion of every listed
  * player that has it back to the resource functions. */
 #define MOTION_PLAYER_ACTIVE 0x4
-/* With this bit fn_804188A0 also runs the second callback of each track of the player (the meaning
- * of the bit is not known). */
-#define MOTION_PLAYER_FLAG_8 0x8
+/* The motion is mirrored: fn_804188A0 also runs the second callback of each track of the player. */
+#define MOTION_PLAYER_MIRROR 0x8
 /* Additional player flag bits (original names unknown). */
 #define MOTION_PLAYER_FLAG_10 0x10
 #define MOTION_PLAYER_FLAG_10000 0x10000
@@ -91,14 +92,25 @@ enum {
 #define MOTION_PLAYER_FLAG_1000000 0x1000000
 /* The speed of the range is replaced by 0. */
 #define MOTION_PLAYER_ZERO_SPEED 0x20000
-/* Unless MOTION_PLAYER_ZERO_SPEED is set, this bit makes the speed of the range
- * currentFrame - unknown12C, or with MOTION_PLAYER_NUDGE_AT_LIMIT enables that nudge instead (the
- * meaning of the bit is not known). */
+/* The current frame reached the limit that the speed moves towards (endFrame for a non-negative
+ * speed, startFrame otherwise), also when a looping motion starts again there (fn_80418A4C). Unless
+ * MOTION_PLAYER_ZERO_SPEED is set, the speed of the range then becomes currentFrame - unknown12C;
+ * with MOTION_PLAYER_LOOP it grows by MOTION_LIMIT_EPSILON in its own direction instead, when
+ * MotionPlayer.unknown12C is within that distance of the limit. */
 #define MOTION_PLAYER_FLAG_400000 0x400000
 
-/* Bit of _stMtnPlayWork.flags that makes fn_804188A0 truncate the current frame of the range it
- * hands to fn_8041575C to a whole number. */
+/* Bits of _stMtnPlayWork.flags. */
+/* The root of the motion moves in y as well (fn_80418A4C, fn_80418044, fn_804175C8). */
+#define MOTION_CONTROL_Y_MOVE 0x1
+/* fn_804186A0 calculates the matrix of the root node only. */
+#define MOTION_CONTROL_CALCMAT_SKIP 0x2
+/* fn_804175C8 combines the movements of the motions in a blend of the type TRANS. */
+#define MOTION_CONTROL_REFLECT_LASTMOVED 0x4
+/* Makes fn_804188A0 truncate the current frame of the range it hands to fn_8041575C to a whole
+ * number. */
 #define MOTION_CONTROL_WHOLE_FRAMES 0x8
+/* Changes the player that stMtnPrepareBlendWithTarget takes (described there). */
+#define MOTION_CONTROL_PUSH_ALL 0x1000000
 
 /* The distance within which fn_80415854 and fn_80415A18 treat unknown12C as being at a limit, and
  * the amount by which they then grow the speed (one .sdata2 constant, 0.0001f, serves both).
@@ -184,26 +196,27 @@ CHECK_SIZEOF(MotionNode, 0x34);
 #define MOTION_BLEND_FLAG_1 0x1
 #define MOTION_BLEND_FLAG_2 0x2
 
-/* How the ratio of a blend changes (names inferred). The PS2 release (SLUS-21261) keeps a kind in
- * one byte, as it does its other enums (0x1868D0). */
-typedef enum MotionBlendKind {
+/* How the ratio of a blend changes. The motion viewer of the E3 2005 prototype prints the first
+ * three enumerators (0x800FBA84 to 0x800FBAFC there); the name of the type is inferred. The PS2
+ * release (SLUS-21261) keeps a type in one byte, as it does its other enums (0x1868D0). */
+typedef enum MotionBlendType {
     /* The ratio grows from 0 to 1 within the frames of the blend (stMtnRequestBlendFrame), then the
      * motions before it end. */
-    MOTION_BLEND_TIMED = 0,
+    ST_MTN_BLEND_TYPE_TRANS = 0,
     /* The caller sets the ratio (stMtnRequestBlendRatio), and the motion runs at the speed at which
      * it lasts as long as the one that it is blended into. */
-    MOTION_BLEND_SYNCHRONIZED = 1,
+    ST_MTN_BLEND_TYPE_SYNC = 1,
     /* The caller sets the ratio. */
-    MOTION_BLEND_RATIO = 2,
-    /* The player has no blend (only in local variables). */
-    MOTION_BLEND_NONE = 3
-} MotionBlendKind;
+    ST_MTN_BLEND_TYPE_PARA = 2,
+    /* The player has no blend (only in local variables; name inferred). */
+    ST_MTN_BLEND_TYPE_NONE = 3
+} MotionBlendType;
 
 /* The values of a blend that a player keeps. fn_8041B980 allocates 0x2C bytes for each player. */
 typedef struct MotionBlend {
     /* 0x00 */ unsigned int flags;
-    /* 0x04 */ MotionBlendKind kindFirst;
-    /* 0x08 */ MotionBlendKind kindSecond;
+    /* 0x04 */ MotionBlendType typeFirst;
+    /* 0x08 */ MotionBlendType typeSecond;
     /* 0x0C */ float ratioFirst;
     /* 0x10 */ float ratioSecond;
     /* 0x14 */ unsigned char unknown14[4];
@@ -217,7 +230,7 @@ CHECK_SIZEOF(MotionBlend, 0x2C);
 
 /* A node of the chain of tracks of a player: two callbacks, the link to the next node, and the
  * data of the track, which follows the node. fn_804188A0 runs the first callback of every node,
- * and the second one as well when the player has MOTION_PLAYER_FLAG_8. */
+ * and the second one as well when the player has MOTION_PLAYER_MIRROR. */
 typedef struct MotionTrackNode {
     /* 0x00 */ void (*first)(void *data);
     /* 0x04 */ void (*second)(void *data);
@@ -516,7 +529,7 @@ int fn_80420724(Quat *result, const Quat *a, const Quat *b, float t);
 void fn_80420B60(Matrix34 *matrix, const Quat *quaternion);
 
 int stMtnControlWorkFlag(_stMtnPlayWork *control, int id, int flag, int action);
-int stMtnPrepareBlendWithTarget(_stMtnPlayWork *control, MotionBlendKind kind, int target,
+int stMtnPrepareBlendWithTarget(_stMtnPlayWork *control, MotionBlendType type, int target,
                                 int last);
 int stMtnAbortBlend(_stMtnPlayWork *control, int id);
 void stMtnRequestMotion(_stMtnPlayWork *control, int id, unsigned short motionId);

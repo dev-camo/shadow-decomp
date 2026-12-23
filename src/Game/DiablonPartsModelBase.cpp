@@ -76,7 +76,7 @@ class Boss::Diablon::Parts::UnkDiablonModel_802DB4D0 {
             if (m_motion != motion) {
                 m_motion = motion;
                 if (frames > 1.0f) {
-                    stMtnPrepareBlendWithTarget(m_player, MOTION_BLEND_TIMED, -1, -1);
+                    stMtnPrepareBlendWithTarget(m_player, ST_MTN_BLEND_TYPE_TRANS, -1, -1);
                     stMtnRequestBlendFrame(m_player, 0, frames);
                 }
                 stMtnRequestBlendRatio(m_player, 0, 0.0f);
@@ -85,7 +85,7 @@ class Boss::Diablon::Parts::UnkDiablonModel_802DB4D0 {
                 } else {
                     fn_80417568(m_player, m_motionBase + m_motions[m_motion].motion);
                 }
-                stMtnControlWorkFlag(m_player, 0, 0xB, 0);
+                stMtnControlWorkFlag(m_player, 0, ST_MTN_FLG_Y_MOVE, ST_MTN_FLAG_CTRL_SET);
                 field_0x1C = m_motions[m_motion].field_0x4;
             }
         }
@@ -101,7 +101,7 @@ class Boss::Diablon::Parts::UnkDiablonModel_802DB4D0 {
     void CopyWorkFlags() {
         int playerId = m_flags.Test(17) ? 1 : 0;
         for (int i = 0; i < 16; i++) {
-            if (stMtnControlWorkFlag(m_player, playerId, i, 1) != 0) {
+            if (stMtnControlWorkFlag(m_player, playerId, i, ST_MTN_FLAG_CTRL_READ) != 0) {
                 m_flags.Set(i);
             } else {
                 m_flags.Reset(i);
@@ -219,9 +219,9 @@ void UnkDiablonModel_802DB4D0::fn_802DB204(int motion, int arg) {
         if (m_flags.Test(17)) {
             stMtnAbortBlend(m_player, 0);
         }
-        stMtnPrepareBlendWithTarget(m_player, MOTION_BLEND_RATIO, -1, -1);
+        stMtnPrepareBlendWithTarget(m_player, ST_MTN_BLEND_TYPE_PARA, -1, -1);
         fn_80417568(m_player, m_motionBase + m_motions[motion].motion);
-        stMtnControlWorkFlag(m_player, 0, 0xB, 0);
+        stMtnControlWorkFlag(m_player, 0, ST_MTN_FLG_Y_MOVE, ST_MTN_FLAG_CTRL_SET);
         stMtnRequestBlendRatio(m_player, 0, 0.0f);
         fn_80415F98(m_player, 0, arg, 0.0f, 1.0f);
         stMtnRequestFrameSpeed(m_player, 0, m_diablon->field_0x60[1]);
@@ -235,9 +235,9 @@ void UnkDiablonModel_802DB4D0::fn_802DB204(int motion, int arg) {
  * [0, m_motionCount). */
 void UnkDiablonModel_802DB4D0::PlayBlend(int motion, int blendMotion, float frames) {
     PlayMotion(motion, frames);
-    if (stMtnPrepareBlendWithTarget(m_player, MOTION_BLEND_SYNCHRONIZED, -1, -1) != 0) {
+    if (stMtnPrepareBlendWithTarget(m_player, ST_MTN_BLEND_TYPE_SYNC, -1, -1) != 0) {
         fn_80417568(m_player, m_motionBase + m_motions[blendMotion].motion);
-        stMtnControlWorkFlag(m_player, 0, 0xB, 0);
+        stMtnControlWorkFlag(m_player, 0, ST_MTN_FLG_Y_MOVE, ST_MTN_FLAG_CTRL_SET);
         m_flags.Set(18);
     }
 }

@@ -197,7 +197,7 @@ bool BlackDoomCtrlUnit_AlterEgo::Update(float arg) {
     }
     case 5: {
         if (!IsMotionPlaying(field_0x1C, m_blackDoomParam->field_0x44 + 1)) {
-            stMtnPrepareBlendWithTarget(field_0x1C, MOTION_BLEND_TIMED, -1, -1);
+            stMtnPrepareBlendWithTarget(field_0x1C, ST_MTN_BLEND_TYPE_TRANS, -1, -1);
             fn_80417568(field_0x1C, m_blackDoomParam->field_0x44 + 1);
             stMtnRequestBlendFrame(field_0x1C, 0, 10.0f);
             boost::shared_ptr<EffectElement> effect;
@@ -243,7 +243,7 @@ bool BlackDoomCtrlUnit_AlterEgo::Update(float arg) {
                     blend = m_blackDoomParam->m_params.field_0x44;
                 }
                 float start = range.currentFrame - m_blackDoomParam->m_params.field_0x40;
-                stMtnPrepareBlendWithTarget(field_0x1C, MOTION_BLEND_TIMED, -1, -1);
+                stMtnPrepareBlendWithTarget(field_0x1C, ST_MTN_BLEND_TYPE_TRANS, -1, -1);
                 stMtnRequestBlendFrame(field_0x1C, 0, blend);
                 fn_80417568(field_0x1C, m_blackDoomParam->field_0x44 + 1);
                 if (start > 0.0f) {
@@ -253,7 +253,7 @@ bool BlackDoomCtrlUnit_AlterEgo::Update(float arg) {
         }
         fn_802BF7E8(arg);
         fn_802BF6E4(arg);
-        if (stMtnControlWorkFlag(field_0x1C, 0, 3, 1) != 0) {
+        if (stMtnControlWorkFlag(field_0x1C, 0, 3, ST_MTN_FLAG_CTRL_READ) != 0) {
             boost::shared_ptr<EffectElement> effect;
             for (int i = 0; i < 2; i++) {
                 effect = field_0x64[i].lock();
@@ -268,7 +268,7 @@ bool BlackDoomCtrlUnit_AlterEgo::Update(float arg) {
     }
     case 6: {
         if (!IsMotionPlaying(field_0x1C, m_blackDoomParam->field_0x44 + 3)) {
-            stMtnPrepareBlendWithTarget(field_0x1C, MOTION_BLEND_TIMED, -1, -1);
+            stMtnPrepareBlendWithTarget(field_0x1C, ST_MTN_BLEND_TYPE_TRANS, -1, -1);
             fn_80417568(field_0x1C, m_blackDoomParam->field_0x44 + 3);
             stMtnRequestBlendFrame(field_0x1C, 0, 10.0f);
             field_0x24 = 0;
@@ -346,7 +346,7 @@ bool BlackDoomCtrlUnit_AlterEgo::Update(float arg) {
     }
     case 7: {
         if (!IsMotionPlaying(field_0x1C, m_blackDoomParam->field_0x44 + 2)) {
-            stMtnPrepareBlendWithTarget(field_0x1C, MOTION_BLEND_TIMED, -1, -1);
+            stMtnPrepareBlendWithTarget(field_0x1C, ST_MTN_BLEND_TYPE_TRANS, -1, -1);
             fn_80417568(field_0x1C, m_blackDoomParam->field_0x44 + 2);
             stMtnRequestBlendFrame(field_0x1C, 0, 10.0f);
             field_0x64[0] = Effect::PJS::EffectManagerPJS::Instance()->Create(
@@ -380,7 +380,7 @@ bool BlackDoomCtrlUnit_AlterEgo::Update(float arg) {
         }
         fn_802BF7E8(arg);
         fn_802BF6E4(arg);
-        if (stMtnControlWorkFlag(field_0x1C, 0, 3, 1) != 0) {
+        if (stMtnControlWorkFlag(field_0x1C, 0, 3, ST_MTN_FLAG_CTRL_READ) != 0) {
             m_blackDoomParam->m_alterEgos[m_slot].field_0x0 = 8;
         }
         break;

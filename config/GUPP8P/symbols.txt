@@ -15355,7 +15355,7 @@ end__Q23std189__tree<Ui,Q23std19pair<CUi,8Matrix34>,Q33std80map<Ui,8Matrix34,Q23
 end_node__Q23std189__tree<Ui,Q23std19pair<CUi,8Matrix34>,Q33std80map<Ui,8Matrix34,Q23std8less<Ui>,Q23std38allocator<Q23std19pair<CUi,8Matrix34>>>13value_compare,Q23std38allocator<Q23std19pair<CUi,8Matrix34>>>Fv = .text:0x801A4BC4; // type:function size:0x8 scope:weak
 fn_801A4810__11Unk801A4430Fv = .text:0x801A4BCC; // type:function size:0x38
 fn_801A4848__11Unk801A4430Ff = .text:0x801A4C04; // type:function size:0x50
-fn_801A4898__11Unk801A4430FUs15MotionBlendKindf = .text:0x801A4C54; // type:function size:0x9C
+fn_801A4898__11Unk801A4430FUs15MotionBlendTypef = .text:0x801A4C54; // type:function size:0x9C
 fn_801A4934__11Unk801A4430Fv = .text:0x801A4CF0; // type:function size:0x114
 fn_801A4A48__19Unk801A4430CallbackFR19EnemyMotionEventArg = .text:0x801A4E04; // type:function size:0x2C scope:weak
 fn_801A4A74__19Unk801A4430CallbackCFv = .text:0x801A4E30; // type:function size:0x10 scope:weak

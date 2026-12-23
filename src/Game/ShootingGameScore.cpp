@@ -106,7 +106,7 @@ void Score::UpdateBody(float dt) {
         if (!weakMotion.expired()) {
             boost::shared_ptr<_stMtnPlayWork> motion = weakMotion.lock();
 
-            if (stMtnControlWorkFlag(motion.get(), 0, 3, 1)) {
+            if (stMtnControlWorkFlag(motion.get(), 0, 3, ST_MTN_FLAG_CTRL_READ)) {
                 m_state = 3;
                 ClearModel();
                 SetupModel(2);
@@ -137,7 +137,7 @@ void Score::UpdateBody(float dt) {
         if (!weakMotion.expired()) {
             boost::shared_ptr<_stMtnPlayWork> motion = weakMotion.lock();
 
-            if (stMtnControlWorkFlag(motion.get(), 0, 3, 1)) {
+            if (stMtnControlWorkFlag(motion.get(), 0, 3, ST_MTN_FLAG_CTRL_READ)) {
                 m_state = 5;
                 m_timer = 2.0f;
                 m_model->fn_8016268C(-1.0f);

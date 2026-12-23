@@ -170,7 +170,7 @@ void EnemyRender::fn_802CD6B8(const UnkRotation3 &rotation) {
 }
 
 void EnemyRender::fn_802CD68C(unsigned short motionId, float blendFrames) {
-    field_0x0->GetMotion()->fn_801A4898(motionId, MOTION_BLEND_TIMED, blendFrames);
+    field_0x0->GetMotion()->fn_801A4898(motionId, ST_MTN_BLEND_TYPE_TRANS, blendFrames);
 }
 
 void EnemyRender::fn_802CD668(const Vector3 &offset) {

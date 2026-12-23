@@ -615,7 +615,7 @@ void EggFleet::fn_800CCF30(float dt) {
     case 2:
         if (field_0x4->m_params.kind == 0) {
             boost::shared_ptr<_stMtnPlayWork> work = field_0x14->fn_801602B4(0).lock();
-            if (work && stMtnControlWorkFlag(work.get(), 0, 3, 1)) {
+            if (work && stMtnControlWorkFlag(work.get(), 0, 3, ST_MTN_FLAG_CTRL_READ)) {
                 field_0x4->Finish();
             }
         }
