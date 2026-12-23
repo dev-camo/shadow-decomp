@@ -93,7 +93,7 @@ TornadoTowing::TornadoTowing(Task *parent, Tornado *tornado, boost::shared_ptr<C
     m_direction = m_start - m_position;
     m_direction.Normalize();
 
-    fn_8000D664(UnkManager_80009548::Instance(), 0, -1.0f, 12.0f, 10.0f);
+    UnkManager_80009548::Instance()->StartShake(-1.0f, 12.0f, 10.0f, 0);
 
     if (charInfo->fn_80078B44()) {
         m_effect = fn_8034DEE4(7, -2);
@@ -112,7 +112,7 @@ TornadoTowing::~TornadoTowing() {
         }
     }
 
-    fn_8000D534(UnkManager_80009548::Instance(), 0);
+    UnkManager_80009548::Instance()->StopShake(0);
     fn_8034DB60(m_effect);
     m_tornado->RemoveTowing(this);
 }
@@ -327,8 +327,8 @@ void Tornado::UpdateModelMatrix() {
         Vector3 position = m_charInfo->m_position;
         position.y -= m_params.cylinderOffsetY;
 
-        Vector3 *pointPosition = fn_80010244(UnkManager_80009548::Instance(), 0);
-        Vector3 toPoint = *pointPosition - position;
+        const Vector3 &camera = UnkManager_80009548::Instance()->GetStart(0);
+        Vector3 toPoint = camera - position;
         UnkRotation3 angles;
         toPoint.y = 0.0f;
         toPoint.Normalize();

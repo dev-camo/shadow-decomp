@@ -526,9 +526,9 @@ float EnemyBaseAI::fn_8019B430() {
 
 /* When the character info nearest to the enemy (fn_800A8A7C) has not expired and its field_0x54
  * is not -1: returns its position, moved sideways by 30 or 50 when the enemy's position projected
- * for that index's view (fn_80009370, fn_8000F57C) lies outside -1 to 1 in x or y or above 0 in z
- * (30 when its own projection lies inside), then by radius in a random direction about the y axis
- * when radius is above 0. Otherwise returns the enemy's position. The original casts the
+ * for the view of the camera unit with that index (fn_8000F57C) lies outside -1 to 1 in x or y or
+ * above 0 in z (30 when its own projection lies inside), then by radius in a random direction about
+ * the y axis when radius is above 0. Otherwise returns the enemy's position. The original casts the
  * character info to Player::PlayerBase and uses the result without testing it. */
 Vector3 EnemyBaseAI::fn_80196628(float radius) {
     boost::weak_ptr<CharInfo> target =
@@ -537,17 +537,17 @@ Vector3 EnemyBaseAI::fn_80196628(float radius) {
         boost::shared_ptr<Player::PlayerBase> player =
             boost::dynamic_pointer_cast<Player::PlayerBase>(target.lock());
         if (player->field_0x54 != -1) {
-            const UnkCameraModePoints_8000AA70 *view =
-                fn_80009370(UnkManager_80009548::Instance(), player->field_0x54);
+            const UnkCameraModePoints_8000AA70 &view =
+                UnkManager_80009548::Instance()->GetView(player->field_0x54);
 
-            Vector3 enemyScreen(fn_8000F57C(view, fn_8017C690(m_enemy), 0));
+            Vector3 enemyScreen(fn_8000F57C(&view, fn_8017C690(m_enemy), 0));
             bool enemyVisible = true;
             if (enemyScreen.x < -1.0f || enemyScreen.x > 1.0f || enemyScreen.y < -1.0f ||
                 enemyScreen.y > 1.0f || enemyScreen.z > 0.0f) {
                 enemyVisible = false;
             }
 
-            Vector3 playerScreen(fn_8000F57C(view, &player->m_position, 0));
+            Vector3 playerScreen(fn_8000F57C(&view, &player->m_position, 0));
             bool playerVisible = true;
             if (playerScreen.x < -1.0f || playerScreen.x > 1.0f || playerScreen.y < -1.0f ||
                 playerScreen.y > 1.0f || playerScreen.z > 0.0f) {

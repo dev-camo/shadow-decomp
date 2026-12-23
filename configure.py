@@ -611,14 +611,14 @@ config.libs = [
             Object(Matching, "Game/CameraAdjust.cpp", cflags=cflags_game_noauto),
             Object(Matching, "Game/UnkCameraParams_8000B31C.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/CameraFactory.cpp", cflags=cflags_game_cpp),
-            Object(NonMatching, "Game/CameraManager.cpp", cflags=cflags_game_noauto),
+            Object(NonMatching, "Game/CameraManager.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/CameraMode.cpp", cflags=cflags_game_noauto),
             Object(Matching, "Game/CameraRequest.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/CameraShake.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_8000F2E8.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_8000F860.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_8000F8B4.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/fn_800101F8.cpp", cflags=cflags_guarded),
+            Object(Matching, "Game/fn_80010290.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/fn_8001102C.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_800115DC.cpp", cflags=cflags_game_noauto),
             Object(Matching, "Game/fn_80015B60.cpp", cflags=cflags_game_cpp),
@@ -1292,9 +1292,9 @@ config.libs = [
             # accounting for relocations; the original places weak std::vector::end and
             # std::vector::begin wrappers before RemoveStageCameraManager (provenance inferred as an
             # unrecovered dead-stripped caller). The candidate emits 53 extra functions (99 total)
-            # including fn_8000D270 and the accessors of four singletons. Raw sizes are .rodata
-            # 0x186 vs 0x100, .data 0x84 vs 0x28, .bss 0x54 vs none, .sdata 0x30 vs 0x18 and .sbss
-            # 0x18 vs 0x8. Normal links use the original object.
+            # including the camera manager's EnableUnit and the accessors of four singletons. Raw
+            # sizes are .rodata 0x186 vs 0x100, .data 0x84 vs 0x28, .bss 0x54 vs none, .sdata 0x30
+            # vs 0x18 and .sbss 0x18 vs 0x8. Normal links use the original object.
             Object(NonMatching, "Game/ExternalCameraRequest.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_801CF36C.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/StageCameraPostProcess.cpp", cflags=cflags_game_cpp),

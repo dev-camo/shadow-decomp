@@ -209,7 +209,7 @@ void PowerDeviceNaked::UpdateBody(float dt) {
             effect.field_0x54 = 1;
             fn_8015D93C(&effect);
 
-            fn_8000D664(UnkManager_80009548::Instance(), 0, 4.0f, 1.0f, 20.0f);
+            UnkManager_80009548::Instance()->StartShake(4.0f, 1.0f, 20.0f, 0);
             m_state = 1;
             EnterState(m_state);
 

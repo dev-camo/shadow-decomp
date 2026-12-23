@@ -530,13 +530,9 @@ int fn_80078C4C(Player::PlayerBase *player);
  * (0x8006D754 in USA (GUPE8P)) makes from the weak pointer at 0x260 of player and with the float
  * that CharInfo's pointer at 0x60 refers to. */
 void fn_80079720(Player::PlayerBase *player);
-/* Returns the direction of the view at 0x9C of manager's entry at index (USA (GUPE8P) 0x80093F74;
- * manager and entry must be non-null, unchecked). */
-Vector3 fn_80093F74(UnkManager_80009548 *manager, int index);
-/* Returns fn_800796DC's vector when the word at 0x54 of the player is -1. Otherwise it takes a
- * vector from fn_80093F74 for that word, normalises it (Vector3::Normalize), crosses the vector at
- * 0x1C8 with it, crosses that result with the vector at 0x1C8 again and returns the normalised
- * result (Vector3::Normalized). */
+/* Returns fn_800796DC's vector when the word at 0x54 of the player is -1. Otherwise it takes the
+ * camera manager's GetDirection for that word, normalises it, crosses the vector at 0x1C8 with it,
+ * crosses that result with the vector at 0x1C8 again and returns the normalised result. */
 Vector3 fn_80093FC0(const boost::shared_ptr<Player::PlayerBase> &player);
 /* Stores in the player's float at 0x10 (the y component of CharInfo::m_rotation) what
  * fn_8040F314 returns for it, for an angle that it derives from direction through the matrix at

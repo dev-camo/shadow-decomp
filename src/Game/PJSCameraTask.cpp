@@ -20,7 +20,7 @@ UnkTaskGroup_801D0A78::UnkTaskGroup_801D0A78() {
     field_0x0 = 0;
     field_0x4 = 0;
     field_0x8 = 0;
-    fn_8000D1E0(UnkManager_80009548::Instance(), new PJSCamera::PJSCameraFactory());
+    UnkManager_80009548::Instance()->Initialize(new PJSCamera::PJSCameraFactory());
 }
 
 UnkTaskGroup_801D0A78::~UnkTaskGroup_801D0A78() {
@@ -73,11 +73,11 @@ PJSCameraPostTask::~PJSCameraPostTask() {
         group->field_0x4 = 0;
     }
     group->field_0x8 = 0;
-    fn_8000D534(UnkManager_80009548::Instance(), 0);
+    UnkManager_80009548::Instance()->StopShake(0);
 }
 
 void PJSCameraPostTask::Update(float dt) {
-    fn_8000D170(UnkManager_80009548::Instance(), dt);
+    UnkManager_80009548::Instance()->Update(dt);
 }
 
 } // namespace PJSCamera

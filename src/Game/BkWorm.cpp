@@ -194,7 +194,8 @@ bool BkWormBase::fn_8019B40C(UnkEnemyDispEvent_8019B40C *event) {
     }
     switch (event->field_0x0) {
     case 5:
-        fn_8000D8EC(UnkManager_80009548::Instance(), 0.5f, 0, 0);
+        UnkManager_80009548::Instance()->StartShake(
+            0.5f, SonicteamUSA::System::Camera::CAMERA_SHAKE_WEAK, 0);
         fn_8034DE08(8, fn_8017C690(this), -2);
         fn_8019AA40(this, 0x6023, true);
         if (lbl_8057D6A0.field_0xA8.field_0x0 == 0x259) {
@@ -214,7 +215,8 @@ bool BkWormBase::fn_8019B40C(UnkEnemyDispEvent_8019B40C *event) {
         fn_80192268();
         break;
     case 10:
-        fn_8000D8EC(UnkManager_80009548::Instance(), 0.5f, 0, 0);
+        UnkManager_80009548::Instance()->StartShake(
+            0.5f, SonicteamUSA::System::Camera::CAMERA_SHAKE_WEAK, 0);
         fn_8034DE08(8, fn_8017C690(this), -2);
         fn_80192744(1);
         fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x6023, &m_enemy->field_0x6C, 0,

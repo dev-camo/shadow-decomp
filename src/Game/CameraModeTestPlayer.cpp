@@ -102,11 +102,11 @@ void CameraModeTestPlayer::UnkSlot1(SonicteamUSA::System::Camera::CameraRequest 
     }
 }
 
-/* When the word at 0xC of entry is not 0, copies the points and the roll that fn_80009370 returns
- * for entry 0 of the camera manager into the mode's. */
+/* When the word at 0xC of entry is not 0, copies the points and the roll of camera unit 0's view
+ * into the mode's. */
 void CameraModeTestPlayer::UnkSlot2(SonicteamUSA::System::Camera::CameraRequest *entry) {
     if (entry->field_0xC != 0) {
-        m_points.SetPoints(*fn_80009370(UnkManager_80009548::Instance(), 0));
+        m_points.SetPoints(UnkManager_80009548::Instance()->GetView(0));
     }
 }
 

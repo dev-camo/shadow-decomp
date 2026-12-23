@@ -247,8 +247,8 @@ s8 UnkSound_801D9888::fn_801D9214(s8 *rear) {
 
     Vector3 camera;
     Vector3 offset(0.0f, 0.0f, 0.0f);
-    camera = *fn_80010244(UnkManager_80009548::Instance(), 0);
-    float yaw = fn_80109B80(UnkManager_80009548::Instance(), 0).y;
+    camera = UnkManager_80009548::Instance()->GetStart(0);
+    float yaw = UnkManager_80009548::Instance()->GetAngles(0).y;
     offset = m_position - camera;
     offset.y = 0.0f;
     float distance = offset.Length();

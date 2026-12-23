@@ -19,7 +19,7 @@ CameraRequest::CameraRequest(boost::shared_ptr<CameraMode> mode, int arg1, int a
                              const UnkCameraParams_8000B31C *params, int arg4)
     : m_mode(mode), field_0x8(arg1), field_0xC(arg2), field_0x14(arg4) {
     int id = field_0xC;
-    CameraFactory *factory = UnkManager_80009548::Instance()->field_0x0;
+    CameraFactory *factory = UnkManager_80009548::Instance()->m_factory;
     m_adjust = factory->fn_8000BAB4(id, params);
 }
 
@@ -41,7 +41,7 @@ int CameraRequest::fn_8000EC44(int arg1, const UnkCameraParams_8000B31C *params)
     }
     field_0xC = arg1;
     int id = field_0xC;
-    CameraFactory *factory = UnkManager_80009548::Instance()->field_0x0;
+    CameraFactory *factory = UnkManager_80009548::Instance()->m_factory;
     m_adjust = factory->fn_8000BAB4(id, params);
     return 1;
 }

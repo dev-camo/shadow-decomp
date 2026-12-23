@@ -215,23 +215,23 @@ void TBlockManage::fn_8003A6B4() {
 
 bool TBlockManage::fn_8003A550(const Vector3 *min, const Vector3 *max, const Vector3 *position) {
     if (position == NULL) {
-        const Vector3 *player = fn_80010244(UnkManager_80009548::Instance(), 0);
-        if (player->x < min->x) {
+        const Vector3 &camera = UnkManager_80009548::Instance()->GetStart(0);
+        if (camera.x < min->x) {
             return false;
         }
-        if (player->x >= max->x) {
+        if (camera.x >= max->x) {
             return false;
         }
-        if (player->y < min->y) {
+        if (camera.y < min->y) {
             return false;
         }
-        if (player->y >= max->y) {
+        if (camera.y >= max->y) {
             return false;
         }
-        if (player->z < min->z) {
+        if (camera.z < min->z) {
             return false;
         }
-        if (player->z >= max->z) {
+        if (camera.z >= max->z) {
             return false;
         }
     } else {

@@ -159,8 +159,7 @@ class UnkStageCameraImpl_801CBB30 {
     void RemoveRequest(boost::shared_ptr<ExternalCameraRequest> request);
     /* 0x801CB804: adds request in front of m_requests and enters state 3. */
     void AddRequest(boost::shared_ptr<ExternalCameraRequest> request);
-    /* 0x801CB894: unless the state is 3, passes the camera manager and 0 to fn_8000D534 and
-     * enters state 0. */
+    /* 0x801CB894: unless the state is 3, stops the shake of camera unit 0 and enters state 0. */
     void fn_801CB894();
     /* Clears m_flags, the flags of one update (name inferred).
      * Matching workaround: an inline member inferred from the call site. The original calls
@@ -177,7 +176,7 @@ class UnkStageCameraImpl_801CBB30 {
     /* The index of the player and camera. */
     /* 0x00 */ int m_index;
     /* 0x04 */ StageCameraManager *m_owner;
-    /* fn_801C0B98's object for m_index. */
+    /* The target information of the camera unit m_index. */
     /* 0x08 */ PJSCamera::PJSCameraTargetInfo *m_target;
     /* 0x0C */ StageCameraPostProcess *m_postProcess;
     /* The camera mode of the default camera source. */
@@ -239,7 +238,7 @@ UnkStageCameraImpl_801CBB30::~UnkStageCameraImpl_801CBB30() {
 
 void UnkStageCameraImpl_801CBB30::fn_801CB894() {
     if (m_state != 3) {
-        fn_8000D534(UnkManager_80009548::Instance(), 0);
+        UnkManager_80009548::Instance()->StopShake(0);
         SetState(0, 0, 0);
     }
 }
@@ -530,7 +529,7 @@ void UnkStageCameraImpl_801CBB30::SetState(int state, UnkCameraTrigger_801C8AD0 
         }
         {
             UnkCameraModeParams_8000EBB0 modeParams(
-                *fn_80010244(UnkManager_80009548::Instance(), m_index), m_target->field_0x0,
+                UnkManager_80009548::Instance()->GetStart(m_index), m_target->field_0x0,
                 g_unk805F1708, g_unk805EDFA8, 0);
             UnkCameraParams_8000B31C params(m_target->field_0x40.Test(2) ? 1.0f : 0.2f);
             boost::shared_ptr<CameraMode> mode = fn_8026F6A4(7, &modeParams, m_index);
@@ -779,7 +778,8 @@ StageCameraManager::StageCameraManager(Task *parent, int index)
     m_impl->m_postProcess =
         new StageCameraPostProcess(UnkTaskGroup_801D0A78::Instance()->field_0x4, this);
     m_impl->m_postProcess->ResetTransparency();
-    m_impl->m_target = fn_801C0B98(UnkManager_80009548::Instance(), index);
+    m_impl->m_target =
+        static_cast<PJSCameraTargetInfo *>(UnkManager_80009548::Instance()->GetTargetInfo(index));
     m_impl->BuildTriggers();
     m_impl->m_sources.SetDefault(m_impl->m_defaultMode.GetMode(), g_unk805E87D8, &lbl_8058135C, 0);
 }

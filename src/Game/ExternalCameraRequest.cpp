@@ -11,20 +11,11 @@
 #include "Game/Task.h"
 #include "Game/UnkFollowerManager_80099954.h"
 #include "Game/UnkManager_80009548.h"
-#include "Game/fn_8000D270.h"
 #include "Game/UnkObject_800B74B4.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 #include "layout_check.h"
 #include <algorithm>
-
-namespace {
-
-inline void DisableManagerEntry(UnkManager_80009548 *manager, int index) {
-    fn_8000D0F0(manager, index)->field_0x0 = 0;
-}
-
-} // namespace
 
 UnkFollowerManager_80099954::UnkFollowerManager_80099954() : m_count(-1), m_setData(0) {
     m_managers.clear();
@@ -89,7 +80,7 @@ void UnkFollowerManager_80099954::InitStage(int stageId) {
     Task *parent = UnkTaskGroup_801D0A78::Instance()->field_0x0;
     if (UnkObject_800B74B4::Instance()->FindRecord(-1)->field_0x8 & 4) {
         m_count = 2;
-        fn_8000D270(UnkManager_80009548::Instance(), 1);
+        UnkManager_80009548::Instance()->EnableUnit(1);
     } else {
         m_count = 1;
     }
@@ -114,7 +105,7 @@ void UnkFollowerManager_80099954::RemoveStageCameraManager(PJSCamera::StageCamer
                 }
                 m_setData = 0;
                 if (m_count == 2) {
-                    DisableManagerEntry(UnkManager_80009548::Instance(), 1);
+                    UnkManager_80009548::Instance()->DisableUnit(1);
                 }
                 m_count = -1;
             }

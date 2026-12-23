@@ -95,20 +95,20 @@ void fn_80271D28(UnkSingleton_8000DCC0 *singleton, s32 index) {
 
 void fn_80271BA8(UnkSingleton_8000DCC0 *singleton, s32 mode) {
     UnkManager_80009548 *manager = UnkManager_80009548::Instance();
-    Matrix34 *matrix = GetEntryMatrix(manager, mode);
+    const Matrix34 &matrix = manager->GetMatrix(mode);
     RwMatrix transform;
-    transform.right.x = matrix->values[0][0];
-    transform.right.y = matrix->values[1][0];
-    transform.right.z = matrix->values[2][0];
-    transform.up.x = matrix->values[0][1];
-    transform.up.y = matrix->values[1][1];
-    transform.up.z = matrix->values[2][1];
-    transform.at.x = matrix->values[0][2];
-    transform.at.y = matrix->values[1][2];
-    transform.at.z = matrix->values[2][2];
-    transform.pos.x = matrix->values[0][3];
-    transform.pos.y = matrix->values[1][3];
-    transform.pos.z = matrix->values[2][3];
+    transform.right.x = matrix.values[0][0];
+    transform.right.y = matrix.values[1][0];
+    transform.right.z = matrix.values[2][0];
+    transform.up.x = matrix.values[0][1];
+    transform.up.y = matrix.values[1][1];
+    transform.up.z = matrix.values[2][1];
+    transform.at.x = matrix.values[0][2];
+    transform.at.y = matrix.values[1][2];
+    transform.at.z = matrix.values[2][2];
+    transform.pos.x = matrix.values[0][3];
+    transform.pos.y = matrix.values[1][3];
+    transform.pos.z = matrix.values[2][3];
     transform.pad3 = 0;
     transform.pad2 = 0;
     transform.pad1 = 0;
@@ -119,10 +119,10 @@ void fn_80271BA8(UnkSingleton_8000DCC0 *singleton, s32 mode) {
     RwFrameSetIdentity(frame);
     RwFrameTransform(frame, &transform, rwCOMBINEPOSTCONCAT);
 
-    UnkCameraModePoints_8000AA70 *points = fn_80009370(manager, mode);
+    const UnkCameraModePoints_8000AA70 &view = manager->GetView(mode);
     Vector2 scale;
     fn_80272DB0(&scale, fn_80272EC0(singleton->field_0x20, mode));
-    Vector2 angles = points->GetViewAngles();
+    Vector2 angles = view.GetViewAngles();
     angles.x = angles.x * scale.x;
     angles.y = angles.y * scale.y;
     if (!fn_801C455C(singleton->field_0x24.x, angles.x) ||

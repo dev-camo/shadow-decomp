@@ -420,9 +420,9 @@ void Monitor::Update(float dt) {
         Matrix34 matrix;
         Vector3 matrixPosition;
 
-        matrix = *GetEntryMatrix(UnkManager_80009548::Instance(), 0);
+        matrix = UnkManager_80009548::Instance()->GetMatrix(0);
         fn_8040FAA0(&matrixPosition, &matrix);
-        Vector3 direction = *(fn_800101F8(UnkManager_80009548::Instance(), 0)) - matrixPosition;
+        Vector3 direction = UnkManager_80009548::Instance()->GetEnd(0) - matrixPosition;
         direction.Normalize();
         direction *= distance;
         const Vector3 &modelPosition = matrixPosition + direction;

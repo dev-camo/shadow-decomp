@@ -370,8 +370,9 @@ class CameraMode {
     /* The constructor copies its parameter block argument into this member when the argument is
      * not null (name inferred). */
     /* 0x34 */ UnkCameraModeParams_8000EBB0 m_params;
-    /* The constructor's int argument. PJSCamera::CameraModeFixEye passes it to fn_801C0B98 as the
-     * index of the manager's entry (0x801C0B58). */
+    /* The constructor's int argument: the index of the mode's camera unit. fn_8026F6A4's deleter
+     * passes it to the camera manager's GetUnit (0x8026F900) and PJSCamera::CameraModeFixEye to
+     * GetTargetInfo (0x801C0B5C). */
     /* 0xA0 */ int field_0xA0;
     /* Cleared by the constructor; fn_8000E8D8 and fn_8000E88C count with it (see UnkSlot2 and
      * UnkSlot3). */
@@ -404,7 +405,7 @@ class CameraMode {
     virtual ~CameraMode();
 
     /* Decrements field_0xA4 when it is positive and calls UnkSlot3 when it reaches 0
-     * (placeholder name; its callers, from 0x8026F444 on, are not recovered). */
+     * (placeholder name; called by CameraManagerUnit's AddRequest and RemoveRequest). */
     void fn_8000E88C(CameraRequest *entry);
     /* Calls UnkSlot2 when field_0xA4 is 0, then increments it (placeholder name). */
     void fn_8000E8D8(CameraRequest *entry);
@@ -484,8 +485,8 @@ template <class T> class UnkCameraCallback_80009D58 {
 class CameraModeUser : public CameraMode {
   public:
     /* The arguments of the camera's update event (class name from RTTI; member names inferred:
-     * m_request from CameraModeUser::UnkSlot1 at 0x800099B8, m_dt from the call chain
-     * fn_8000D170(manager, dt) -> fn_80270618 -> fn_8000E928 at 0x802706D4 -> UnkSlot1). */
+     * m_request from CameraModeUser::UnkSlot1 at 0x800099B8, m_dt from the call chain: the camera
+     * manager's Update, CameraManagerUnit::Update, fn_8000E928 at 0x802706D4, UnkSlot1). */
     class UpdateEventArgs {
       public:
         /* 0x0 */ float m_dt;
@@ -612,10 +613,11 @@ Vector3 fn_8000B398(const UnkCameraModeParams_8000EBB0 *params);
 /* Returns the vector at 0xC of params (behaviour from its body; the parameter type is inferred
  * as for fn_8000B398). */
 Vector3 fn_8000B37C(const UnkCameraModeParams_8000EBB0 *params);
-/* Creates a camera mode from the parameter block (behaviour inferred; arg0 and arg2 are not
- * understood: the camera demo of Game/PlayerEffect.cpp passes 0xB and 0 for them, and
- * Player::Control::Bukuu passes 3 and the player's word at 0x54 with no parameter block). The new
- * mode is passed to fn_802704F4 of the object that fn_8000D0F0 returns for arg2. */
+/* Creates a camera mode for camera unit arg2 with the create function that the camera manager's
+ * factory has under the id arg0 (CameraFactory::fn_8000BB00), and registers it with that unit
+ * (CameraManagerUnit::AddMode) (behaviour from its body). The camera demo of Game/PlayerEffect.cpp
+ * passes 0xB ("LookFront" in PJSCameraFactory) and unit 0; Player::Control::Bukuu passes 3
+ * ("TestPlayerNoRot"), no parameter block and the player's word at 0x54 as the unit. */
 boost::shared_ptr<SonicteamUSA::System::Camera::CameraMode>
 fn_8026F6A4(int arg0, const UnkCameraModeParams_8000EBB0 *params, int arg2);
 void fn_8026F684(boost::shared_ptr<SonicteamUSA::System::Camera::CameraMode> &mode);
@@ -678,16 +680,16 @@ void fn_8000F9E8(UnkCameraMotionSample_8000F9E8 *sample, const UnkCameraMotion_8
  * (0, 0, -1), end (0, 0, 0). */
 void fn_8000FBFC(boost::shared_ptr<SonicteamUSA::System::Camera::CameraMode> mode,
                  const UnkCameraMotion_80012510 *motion, const Matrix34 *matrix, float time);
-/* Applies the camera motion at time to the camera manager's entry 0 (behaviour from its body).
+/* Applies the camera motion at time to the mode of camera unit 0 (behaviour from its body).
  * motion must not be null; it is skipped unless the low halfword of its flags is 2. offset, when
  * not null, is added only to the coordinates whose flags are set: the others keep their defaults,
  * start (0, 0, -1) and end (0, 0, 0), so a missing start z stays -1 whatever the offset. */
 void fn_80010010(const UnkCameraMotion_80012510 *motion, float time, const Vector3 *offset);
-/* Functions that create and reset camera mode entries (behaviour from their bodies; names and
+/* Functions that create and reset camera requests (behaviour from their bodies; names and
  * argument meanings unknown, parameter types inferred). fn_8026F464 allocates a 0x18-byte record
  * (constructor fn_8000ED58) that holds a copy of mode, arg1 at 0x8, arg2 at 0xC, fn_8000BAB4's
- * result for arg2 and arg3 at 0x10 and arg4 at 0x14, passes it to fn_802701A4 of the object that
- * fn_8000D0F0 returns for the mode's word at 0xA0 and returns the shared pointer that holds it.
+ * result for arg2 and arg3 at 0x10 and arg4 at 0x14, adds it to the requests of the mode's camera
+ * unit (CameraManagerUnit::AddRequest) and returns the shared pointer that holds it.
  * Precondition: mode must hold a live CameraMode pointer (fn_8026F464 loads mode's pointer and
  * reads its word at 0xA0 without a null check).
  * fn_8026F444 resets entry: fn_801CF6E4 swaps it with an empty shared pointer (fn_801CF72C) and

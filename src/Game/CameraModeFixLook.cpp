@@ -22,18 +22,18 @@ CameraModeFixLook::CameraModeFixLook(const UnkCameraModeParams_8000EBB0 *params,
 CameraModeFixLook::~CameraModeFixLook() {}
 
 /* Sets the end point to the vector at 0xC of the mode's copy of the parameter block. The target
- * point is the vector at 0x0 of the object that fn_801C0B98 returns for the index at 0xA0 plus
- * that object's vector at 0x30 times field_0xB0; the start point is the target point plus
- * field_0xAC times the unit direction from the end point to the target point. When the target
- * point is less than 1e-6 from the end point, Vector3::Normalize sets the direction to the zero
- * vector and the start point is the target point (for a finite field_0xAC). Then sets the up
- * direction to the object's vector at 0x30 and, when the shared pointer to the collision process is
- * not null, runs the process with the target point and the object's vector at 0x0. */
+ * point is the vector at 0x0 of the target information of the unit with the index at 0xA0 plus its
+ * vector at 0x30 times field_0xB0; the start point is the target point plus field_0xAC times the
+ * unit direction from the end point to the target point. When the target point is less than 1e-6
+ * from the end point, Vector3::Normalize sets the direction to the zero vector and the start point
+ * is the target point (for a finite field_0xAC). Then sets the up direction to the information's
+ * vector at 0x30 and, when the shared pointer to the collision process is not null, runs the
+ * process with the target point and the information's vector at 0x0. */
 void CameraModeFixLook::UnkSlot1(SonicteamUSA::System::Camera::CameraRequest *, float) {
     SetPoints(m_points.m_start, fn_8000B37C(&m_params));
 
-    PJSCamera::PJSCameraTargetInfo *target =
-        fn_801C0B98(UnkManager_80009548::Instance(), field_0xA0);
+    const SonicteamUSA::System::Camera::CameraTargetInfo *target =
+        UnkManager_80009548::Instance()->GetTargetInfo(field_0xA0);
     Vector3 point(target->field_0x0 + target->field_0x30 * field_0xB0);
     Vector3 offset(point - m_points.m_end);
 

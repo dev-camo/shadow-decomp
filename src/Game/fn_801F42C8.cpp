@@ -27,7 +27,7 @@ extern "C" bool fn_801F42C8(const boost::weak_ptr<PlayerBase> &player, const Vec
                 npc->field_0x224->fn_8009EBA4(InitializeArgs(4));
                 return true;
             }
-        } else if (DistanceSquared(position, *fn_80010244(UnkManager_80009548::Instance(), 0)) >
+        } else if (DistanceSquared(position, UnkManager_80009548::Instance()->GetStart(0)) >
                    range * range) {
             npc->fn_80073964();
             return true;

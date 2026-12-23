@@ -1,6 +1,6 @@
 /* Motion chunk byte-order conversion for the camera data file (placeholder file name after its
  * first function): converting motion track headers and keys from little-endian to big-endian.
- * Split from Game/fn_800101F8.cpp because its .data jump table (USA 0x8051C600) starts on an
+ * Split from Game/fn_80010290.cpp because its .data jump table (USA 0x8051C600) starts on an
  * 8-byte section boundary four bytes after fn_800106B4's jump table (0x8051C5B8, size 0x44).
  * Definitions are in reverse address order (deferred inlining emits functions last-defined
  * first). */

@@ -1,9 +1,9 @@
 /* RainEffect (class name from RTTI): a gadget with a box probe whose size the parameters
  * COLLI_WIDTH m, COLLI_HEIGHT m and COLLI_DEPTH m give. The probe is tested against a sphere of
- * radius 0 at the position of entry 0 of the camera manager. On contact the
- * gadget starts the model RAINEFFECT.BIN and sound 0x733E. During contact it places the model
- * relative to the entry and chooses another sound when a timer set to 3 to 6 seconds drops
- * below zero. When contact ends it stops the model and sound 0x733E (behaviour inferred).
+ * radius 0 at the camera's position (the start point of camera unit 0's view). On contact the
+ * gadget starts the model RAINEFFECT.BIN and sound 0x733E. During contact it places the model in
+ * front of the camera and chooses another sound when a timer set to 3 to 6 seconds drops below
+ * zero. When contact ends it stops the model and sound 0x733E (behaviour inferred).
  * File name inferred from the class. Method names marked "(name inferred)" are provisional.
  * Deferred inlining emits the functions in reverse definition order. */
 #include "Game/CharInfo.h"
@@ -28,7 +28,7 @@
 
 using SonicteamUSA::System::CharaColli::CharaColliBase;
 
-/* The sounds that the gadget plays at random while the probe touches the entry's position. */
+/* The sounds that the gadget plays at random while the probe touches the camera's position. */
 static const u16 s_sounds[2] = {0x7340, 0x7341};
 
 /* The gadget parameters in the order of the descriptor's table below. ReadOwner converts the three
@@ -56,7 +56,7 @@ class RainEffect : public Gadget {
     void ReadOwner(UnkGadgetOwner_800C9CD0 *owner);
     /* Gives the probe the gadget's position, rotation and half extents (name inferred). */
     void UpdateProbe();
-    /* Places the model relative to entry 0 of the manager (name inferred). */
+    /* Places the model in front of the camera (name inferred). */
     void UpdateModelMatrix();
 
     static const char *s_name;
@@ -66,7 +66,7 @@ class RainEffect : public Gadget {
     /* 0x48 */ boost::shared_ptr<CharaColliBase> m_probe;
     /* 0x50 */ boost::shared_ptr<GadgetModelInfo> m_model;
     /* The names of the members below are inferred. */
-    /* 0x58 */ s32 m_state; /* 1 while the probe touches the entry's position, otherwise 0 */
+    /* 0x58 */ s32 m_state; /* 1 while the probe touches the camera's position, otherwise 0 */
     /* 0x5C */ RainEffectParams m_params;
     /* 0x68 */ float m_timer; /* seconds until the next sound (inferred) */
     /* 0x6C */ UnkSoundHandle_801D3DC8 m_sound;
@@ -107,7 +107,7 @@ void RainEffect::Create(UnkGadgetOwner_800C9CD0 *owner) {
 }
 
 void RainEffect::UpdateBody(float dt) {
-    UnkSphere_80021C04 sphere(fn_80010244(UnkManager_80009548::Instance(), 0), 0.0f);
+    UnkSphere_80021C04 sphere(&UnkManager_80009548::Instance()->GetStart(0), 0.0f);
 
     if (WorldSingleton::Instance()->fn_800C5878(&sphere, m_probe, 0)) {
         if (m_state == 0) {
@@ -163,18 +163,18 @@ void RainEffect::UpdateProbe() {
 }
 
 void RainEffect::UpdateModelMatrix() {
-    /* Entry 0 must stay live while its matrix and end point are borrowed. The model takes
-     * that matrix with its translation offset by 1.1 times the direction to the end point
-     * (normalized, or zero if too short). Each of the first two axes is scaled by twice the
-     * corresponding camera view window component times the distance. The camera must be live
-     * (behaviour inferred). */
+    /* The camera manager must be initialized: the matrix and the end point are read from its unit
+     * 0. The model takes that matrix with its translation offset by 1.1 times the direction to the
+     * end point (normalized, or zero if too short). Each of the first two axes is scaled by twice
+     * the corresponding component of the RenderWare camera's view window times the distance. That
+     * camera must be live (behaviour inferred). */
     float distance = 1.1f;
     Matrix34 matrix;
     Vector3 matrixPosition;
 
-    matrix = *GetEntryMatrix(UnkManager_80009548::Instance(), 0);
+    matrix = UnkManager_80009548::Instance()->GetMatrix(0);
     fn_8040FAA0(&matrixPosition, &matrix);
-    Vector3 direction = *fn_800101F8(UnkManager_80009548::Instance(), 0) - matrixPosition;
+    Vector3 direction = UnkManager_80009548::Instance()->GetEnd(0) - matrixPosition;
     direction.Normalize();
     direction *= distance;
     const Vector3 &modelPosition = matrixPosition + direction;

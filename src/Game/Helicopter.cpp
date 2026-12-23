@@ -155,7 +155,7 @@ void Helicopter::UpdateBody(float dt) {
         effect.field_0x54 = 1;
         fn_8015D93C(&effect);
 
-        fn_8000D664(UnkManager_80009548::Instance(), 0, 0.7f, 1.6f, 8.0f);
+        UnkManager_80009548::Instance()->StartShake(0.7f, 1.6f, 8.0f, 0);
         ReleaseRider();
         m_sound.fn_801D455C();
         fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x713C, &m_charInfo->m_position,

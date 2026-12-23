@@ -432,8 +432,8 @@ BossCtrlUnit_StageObject::~BossCtrlUnit_StageObject() {
 
 bool BossCtrlUnit_StageObject::Update(float arg) {
     bool blocking = false;
-    Vector3 camera(*fn_80010244(UnkManager_80009548::Instance(),
-                                UnkSingleton_8000DCC0::Instance()->fn_800623A8()));
+    Vector3 camera(UnkManager_80009548::Instance()->GetStart(
+        UnkSingleton_8000DCC0::Instance()->fn_800623A8()));
     boost::weak_ptr<CharInfo> player = fn_800A8B74(UnkManager_80074194::Instance(), lbl_805EE588);
     boost::shared_ptr<CharInfo> playerInfo = player.lock();
     Vector3 playerPosition;

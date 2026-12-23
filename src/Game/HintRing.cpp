@@ -256,17 +256,6 @@ void HintRing::SetHintRing::OnCollision(ColliDetectArgs &args) {
     }
 }
 
-/* Returns the angles of the view of the entry with the given index of the manager (behaviour
- * inferred). The BDTrue gadget and OnDraw use them as rotation angles.
- * Matching workaround: this is an ordinary function, at the address of the original's copy. Every
- * call to it from other files comes from a higher address, as if it were the out-of-line copy of an
- * inline function that the linker kept from the first file that uses it; UnkManager_80009548.h
- * keeps the plain declaration that its other callers use. Revisit when the original's header is
- * recovered. */
-extern "C" UnkRotation3 fn_80109B80(UnkManager_80009548 *manager, int index) {
-    return fn_8000D0F0(manager, index)->field_0x8.GetAngles();
-}
-
 void HintRing::SetHintRing::OnDraw(RednerDrawArgs &args) {
     if (!m_flags.Test(2)) {
         RwSphere sphere;
@@ -278,7 +267,7 @@ void HintRing::SetHintRing::OnDraw(RednerDrawArgs &args) {
 
         if (RwCameraFrustumTestSphere(RwEngineInstance->curCamera, &sphere)) {
             RwFrame *frame = static_cast<RwFrame *>(m_clump->object.parent);
-            UnkRotation3 angles = fn_80109B80(UnkManager_80009548::Instance(), 0);
+            UnkRotation3 angles = UnkManager_80009548::Instance()->GetAngles(0);
 
             fn_80109AF8(frame, rwCOMBINEREPLACE, angles.z);
             fn_800E9C64(frame, rwCOMBINEPOSTCONCAT, angles.x);

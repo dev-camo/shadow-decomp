@@ -1,6 +1,6 @@
 /* Camera motions: the byte order of a camera motion chunk, the values of a motion's tracks at a
- * time, and their application to a camera mode or to the camera manager's first entry. USA
- * (GUPE8P), Japan (GUPJ8P) and PAL (GUPP8P) 0x8000F8B4-0x800101F8. The file name is a placeholder
+ * time, and their application to a camera mode or to the mode of camera unit 0. USA
+ * (GUPE8P), Japan (GUPJ8P) and PAL (GUPP8P) 0x8000F8B4-0x80010290. The file name is a placeholder
  * after its first function. Definitions are in reverse address order (deferred inlining emits
  * functions last-defined first). */
 #include "Game/CameraModeUser.h"
@@ -8,6 +8,20 @@
 #include "Game/UnkManager_80009548.h"
 #include "Game/fn_8040_vector_types.h"
 #include <cmath>
+
+/* Matching workaround: stands in for a function that the linker removed. A copy of an inline
+ * function stands behind the first function that calls it; those of the camera manager's GetEnd and
+ * GetStart (USA (GUPE8P) 0x800101F8 and 0x80010244) stand behind fn_80010010, but no function of
+ * this file calls them. That the function was in this file, and not at the start of the next one,
+ * follows from the North American Xbox release: there the copies of GetEnd (0x23C60) and
+ * GetViewAngles (0x23C90) stand between fn_8000FBFC (0x23950) and fn_80010010 (0x23CC0), which do
+ * not call them either. So it also read the view angles. The PS2 release (SLUS-21261) has GetEnd's
+ * copy behind fn_80010010 as well (0x3CB380). What the function did with the values is not known.
+ * Revisit if a build that keeps it turns up. */
+void UnkDeadStripped_800101F8(Vector3 *start, Vector3 *end) {
+    *start = UnkManager_80009548::Instance()->GetStart(0);
+    *end = UnkManager_80009548::Instance()->GetEnd(0);
+}
 
 extern "C" {
 

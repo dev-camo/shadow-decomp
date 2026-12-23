@@ -27,11 +27,6 @@ const char *s_taskName = "StageCameraPostProcess";
 const float s_fadeStartDist = MetersToUnits(1.5f);
 const float s_fadeEndDist = MetersToUnits(0.6f);
 
-inline boost::shared_ptr<SonicteamUSA::System::Camera::CameraRequest>
-GetActiveModeEntry(UnkManager_80009548 *manager, int index) {
-    return fn_8000D0F0(manager, index)->fn_80270950();
-}
-
 } // namespace
 
 namespace PJSCamera {
@@ -77,11 +72,11 @@ void StageCameraPostProcess::Update(float) {
     int index = m_manager->GetIndex();
     boost::shared_ptr<CharInfo> player(fn_800A8C54(UnkManager_80074194::Instance(), index).lock());
     if (player.get() != 0) {
-        boost::shared_ptr<SonicteamUSA::System::Camera::CameraRequest> entry(
-            GetActiveModeEntry(UnkManager_80009548::Instance(), index));
-        if (entry.get() != 0 && entry->field_0x8 >= 0 && entry->field_0x8 <= 0x400) {
-            Vector3 *camPos = fn_80010244(UnkManager_80009548::Instance(), index);
-            float dist = (player->m_position - *camPos).Length();
+        boost::shared_ptr<SonicteamUSA::System::Camera::CameraRequest> request(
+            UnkManager_80009548::Instance()->GetRequest(index));
+        if (request.get() != 0 && request->field_0x8 >= 0 && request->field_0x8 <= 0x400) {
+            const Vector3 &cameraPosition = UnkManager_80009548::Instance()->GetStart(index);
+            float dist = (player->m_position - cameraPosition).Length();
             if (dist < s_fadeStartDist) {
                 float alpha;
                 if (dist < s_fadeEndDist) {
@@ -97,7 +92,7 @@ void StageCameraPostProcess::Update(float) {
             }
 
             {
-                Line segment(player->m_position, *camPos);
+                Line segment(player->m_position, cameraPosition);
                 boost::shared_ptr<SonicteamUSA::System::Collision::CollisionResultList> hits(
                     ProbeWorldSingleton::Instance()->fn_80021FE4(&segment, 2, 0xD, fn_801C7D04, 0));
                 if (hits.get() != 0) {

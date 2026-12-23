@@ -6,8 +6,8 @@
  * Preconditions:
  * - fn_801697CC, fn_801697F0: both object and its owned m_impl must be non-null (dereferenced
  *   unchecked); fn_801695B8's Watcher ctor stores new WatcherImpl() in m_impl without checking it.
- * - fn_80169BE4: position must be non-null, and fn_80010244 for camera 0 (also camera 1 when
- *   lbl_8057D6A0.field_0xA8.field_0xA is non-zero) must return non-null.
+ * - fn_80169BE4: position must be non-null, and the camera manager must have unit 0 (also unit 1
+ *   when lbl_8057D6A0.field_0xA8.field_0xA is non-zero).
  * - fn_80169CD0: UnkManager_80074470::Instance() must return non-null.
  * - fn_80169D00, fn_80169E8C, fn_80169F5C: part must be non-null (as supplied by
  *   GadgetModelInfo::fn_8015FA78); fn_80169F5C also requires non-null userData.
@@ -156,17 +156,17 @@ extern "C" bool fn_80169CD0(void) {
 extern "C" bool fn_80169BE4(const Vector3 *position, float squaredDistance) {
     if (lbl_8057D6A0.field_0xA8.field_0xA != 0) {
         bool outOfRange = true;
-        if ((*fn_80010244(UnkManager_80009548::Instance(), 0) - *position).LengthSquared() <
+        if ((UnkManager_80009548::Instance()->GetStart(0) - *position).LengthSquared() <
             squaredDistance) {
             outOfRange = false;
         }
-        if ((*fn_80010244(UnkManager_80009548::Instance(), 1) - *position).LengthSquared() <
+        if ((UnkManager_80009548::Instance()->GetStart(1) - *position).LengthSquared() <
             squaredDistance) {
             outOfRange = false;
         }
         return outOfRange;
     }
-    return !((*fn_80010244(UnkManager_80009548::Instance(), 0) - *position).LengthSquared() <
+    return !((UnkManager_80009548::Instance()->GetStart(0) - *position).LengthSquared() <
              squaredDistance);
 }
 

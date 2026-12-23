@@ -350,7 +350,11 @@ void PierrotBall::fn_8028B268() {
     }
     const Vector3 &center = *fn_8017C690(m_owner) + Vector3(0.0f, field_0x2C, 0.0f);
     fn_801DD0BC(&center, level, 3, 1.0f);
-    fn_8000D8EC(UnkManager_80009548::Instance(), 0.5f, level == 2 ? 1 : 0, 0);
+    UnkManager_80009548::Instance()->StartShake(
+        0.5f,
+        level == 2 ? SonicteamUSA::System::Camera::CAMERA_SHAKE_MEDIUM
+                   : SonicteamUSA::System::Camera::CAMERA_SHAKE_WEAK,
+        0);
     vibration = 8;
     if (level == 2) {
         vibration = 7;
