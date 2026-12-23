@@ -7,6 +7,7 @@
 #include "Game/SecretKey.h"
 #include "Game/Singleton.h"
 #include "Game/StageAction.h"
+#include "Game/StageSequenceManager.h"
 #include "Game/TGameInfomation.h"
 #include "Game/TPjsEventActionManager.h"
 #include "Game/UnkActor_800740E4.h"
@@ -356,7 +357,7 @@ void GoalAction::fn_8017458C() {
                 case 0x2A:
                 case 0x2B:
                 case 0x2C:
-                    if (lbl_8057D6A0.field_0xCC.field_0x0 == 1) {
+                    if (lbl_8057D6A0.field_0xCC.field_0x0 == StageSequence::Manager::MODE_STORY) {
                         UnkManager_80074470::Instance()->fn_80175EEC(StageAction::End, true);
                     } else {
                         UnkManager_80074470::Instance()->fn_80175EEC(StageAction::Save, true);
@@ -422,7 +423,7 @@ void GoalAction::fn_80204D00() {
         return;
     }
     UnkProgress_801E5040 *data = &save->field_0x0.field_0x30.progress;
-    if (lbl_8057D6A0.field_0xCC.field_0x0 == 1) {
+    if (lbl_8057D6A0.field_0xCC.field_0x0 == StageSequence::Manager::MODE_STORY) {
         if ((UnkObject_800B74B4::Instance()->FindRecord(-1)->field_0x8 & 0x10) != 0) {
             lbl_8057D6A0.field_0xCC.field_0x5C =
                 fn_80178B5C(UnkManager_80079808::Instance(), 0)->field_0x20.field_0x0;

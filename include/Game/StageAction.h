@@ -163,11 +163,11 @@ class GoalAction : public IAction {
      * lbl_8057D6A0.field_0xA8.clearedMission. */
     void fn_802050A0(); /* 0x802050A0 */
     /* Commits stage completion, route progression, rank/score/time records, secret keys, and A-rank
-     * count to UnkObject_800BB74C::Instance(). Preconditions: when field_0xCC == 1 and stage record
-     * bit 0x10 is clear, incoming signed data->field_0x0 must be in 0..0x16 (writes
-     * field_0x4[index] and field_0x4[index + 1] unchecked); on the stage-record path (field_0x125
-     * == 0), lbl_8057D6A0.field_0xA8.field_0x4 must be in 0..0x3A (indexes 59 rows unchecked),
-     * m_missionType must be in 0..2 when field_0xA8.field_0x9 == 0, and
+     * count to UnkObject_800BB74C::Instance(). Preconditions: when the stage sequence mode is
+     * MODE_STORY and stage record bit 0x10 is clear, incoming signed data->field_0x0 must be in
+     * 0..0x16 (writes field_0x4[index] and field_0x4[index + 1] unchecked); on the stage-record
+     * path (field_0x125 == 0), lbl_8057D6A0.field_0xA8.field_0x4 must be in 0..0x3A (indexes 59
+     * rows unchecked), m_missionType must be in 0..2 when field_0xA8.field_0x9 == 0, and
      * lbl_8057D6A0.field_0x88.field_0xC must be finite with a truncated value fitting in s32 for
      * UnkGameTime_801E45A4(float); paths reading fn_80178B5C(UnkManager_80079808::Instance(),
      * 0)->field_0x20.field_0x0 require a non-null entry 0. */

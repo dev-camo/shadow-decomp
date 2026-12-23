@@ -1,3 +1,4 @@
+#include "Game/StageSequenceManager.h"
 #include "Game/UnkManager_80014B90.h"
 #include "Game/UnkManager_801D3140.h"
 #include "Game/UnkGlobal_8057D6A0.h"
@@ -276,7 +277,8 @@ void fn_8025D504(UnkManager_801D3140 *manager, s32 prevStage, s32 nextStage) {
     if (lbl_8057D6A0.field_0xCC.field_0x4) {
         return;
     }
-    if (lbl_8057D6A0.field_0xCC.field_0x0 != 1 && lbl_8057D6A0.field_0xCC.field_0x0 != 7) {
+    if (lbl_8057D6A0.field_0xCC.field_0x0 != StageSequence::Manager::MODE_STORY &&
+        lbl_8057D6A0.field_0xCC.field_0x0 != StageSequence::Manager::MODE_FLASHBACK) {
         return;
     }
     u32 index;
@@ -325,7 +327,8 @@ bool fn_8025D41C(UnkManager_801D3140 *manager, UnkEntry_801D3140 *outEntry, int 
     if (lbl_8057D6A0.field_0xCC.field_0x4) {
         return false;
     }
-    if (lbl_8057D6A0.field_0xCC.field_0x0 == 1 || lbl_8057D6A0.field_0xCC.field_0x0 == 7) {
+    if (lbl_8057D6A0.field_0xCC.field_0x0 == StageSequence::Manager::MODE_STORY ||
+        lbl_8057D6A0.field_0xCC.field_0x0 == StageSequence::Manager::MODE_FLASHBACK) {
         if (manager->m_entries.empty()) {
             return false;
         }

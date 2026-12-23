@@ -70,7 +70,7 @@ struct UnkProgress_801E5040 {
      * copies each number as a byte (0x2D1B74). */
     /* 0x04 */ s32 field_0x4[0x18];
     /* fn_80204D00 stores the word at 0x20 of entry 0 of UnkManager_80079808 here (0x80204E40), in
-     * the branch where it also extends field_0x4: the word at 0xCC of lbl_8057D6A0 is 1 and bit
+     * the branch where it also extends field_0x4: the stage sequence mode is MODE_STORY and bit
      * 0x10 of the word at 0x8 of the current stage record is clear (meaning unknown). */
     /* 0x64 */ s32 field_0x64;
     /* In the same branch, fn_80204D00 stores the word at 0x10 of UnkManager_80074470 here when the

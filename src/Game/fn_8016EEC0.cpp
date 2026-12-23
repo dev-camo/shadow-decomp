@@ -1,5 +1,6 @@
 /* Gauges and counts that UnkManager_80079808 keeps for a stage. The file name is unknown. */
 #include "Game/MinMax.h"
+#include "Game/StageSequenceManager.h"
 #include "Game/UnkManager_80079808.h"
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/UnkObject_800B74B4.h"
@@ -64,7 +65,7 @@ void fn_8016F094(UnkState_8016F0CC *state, int index) {
 void fn_8016EFE8(UnkCount_8016EF8C *count) {
     if (lbl_8057D6A0.field_0xCC.field_0x59 != 0) {
         count->field_0x0 = UnkObject_800BB74C::Instance()->field_0x0.field_0x30.progress.field_0x70;
-    } else if (lbl_8057D6A0.field_0xCC.field_0x0 == 1) {
+    } else if (lbl_8057D6A0.field_0xCC.field_0x0 == StageSequence::Manager::MODE_STORY) {
         if (UnkObject_800B74B4::Instance()->FindRecord(-1)->field_0x0 == 0x2C6) {
             count->field_0x0 = lbl_8057D6A0.field_0xCC.field_0x5C;
         } else {

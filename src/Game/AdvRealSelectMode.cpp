@@ -1027,7 +1027,7 @@ void Phase::phaseImpl::fn_802C4334() {
      * (SLUS-21261) does the same, 0x5A3E44 and 0x5A3E68). */
     const UnkSelectValues_802C7FC0 &settings = s_settings.Get();
     UnkObject_801E59B8::Instance()->fn_801E5858(UnkObject_801E59B8::MODE_STAGESEQUENCE);
-    StageSequence::Manager::SetNextMode(0);
+    StageSequence::Manager::SetNextMode(StageSequence::Manager::MODE_ONCE);
     const UnkRecord_80176C3C *stage;
     if (s_settings.Get().expert) {
         stage = UnkObject_800B74B4::Instance()->GetRecord(

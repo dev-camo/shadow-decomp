@@ -614,7 +614,7 @@ bool Phase::phaseImpl::fn_8034172C() {
  * lbl_80584720 = 1) and resets the stage records. */
 void Phase::phaseImpl::fn_803416C4() {
     UnkObject_801E59B8::Instance()->fn_801E5858(UnkObject_801E59B8::MODE_STAGESEQUENCE);
-    StageSequence::Manager::SetNextMode(1);
+    StageSequence::Manager::SetNextMode(StageSequence::Manager::MODE_STORY);
     lbl_80584720.field_0x04 = 1;
     fn_802062FC(&lbl_8057D6A0.field_0xCC);
     Fill<u8>(lbl_8057D6A0.field_0x148.field_0x0, 1, 3);
