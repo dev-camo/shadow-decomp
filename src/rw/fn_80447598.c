@@ -375,9 +375,6 @@ RpAtomic *fn_80447FC0(RpAtomic *atomic) {
     return atomic;
 }
 
-/* The default callbacks */
-RpPTankCallBacks lbl_8056D6F8 = {NULL, fn_80448850, fn_80448A1C, fn_80448A24};
-
 /* Creates a tank atomic with the default callbacks */
 RpAtomic *fn_80448074(RwInt32 maxPCount, RwUInt32 dataFlags, RwUInt32 platFlags) {
     return fn_804480C8(maxPCount, fn_80447EB4(dataFlags), platFlags, &lbl_8056D6F8);

@@ -903,6 +903,9 @@ typedef struct RpGameCubeDisplayList {
 } RpGameCubeDisplayList;
 CHECK_SIZEOF(RpGameCubeDisplayList, 0x8);
 
+/* Whether an attribute is sent as an index into an array */
+#define GAMECUBEATTRIBUTEINDEXED(type) ((type) == GX_INDEX8 || (type) == GX_INDEX16)
+
 /* building GameCube instanced data and display lists (inferred) */
 RwUInt32 fn_8046EE8C(RpGameCubeVertexDescBuilder *builder); /* the vertex data header size */
 RwUInt32 fn_8046B094(const RpGameCubeVertexDescBuilder *builder, RwUInt32 numStrips,
