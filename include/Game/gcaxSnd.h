@@ -440,7 +440,7 @@ void fn_8043B868(GcaxList *notes, GcaxNode *ref);
 void fn_8043B89C(GcaxNode *ref);
 GcaxNode *fn_8043B8F0(GcaxList *notes, GcaxNode *ref);
 GcaxNode *fn_8043B910(GcaxList *notes, GcaxNote *note);
-GcaxNote *fn_8043B954(GcaxPlayer *player, int channel, s32 key, int velocity, int priority);
+GcaxNote *fn_8043B954(void *player, int channel, s32 key, int velocity, int priority);
 int fn_8043BB18(void);
 void fn_8043BB54(GcaxNote *note);
 GcaxNote *fn_8043BBC8(int priority, int count);
