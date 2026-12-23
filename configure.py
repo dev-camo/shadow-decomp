@@ -1047,10 +1047,7 @@ config.libs = [
             Object(Matching, "rw/fn_80443044.c", cflags=cflags_game),
             Object(Matching, "rw/fn_80443A74.c", cflags=cflags_game),
             Object(Matching, "rw/fn_804447B0.c", cflags=cflags_game),
-            # 10 of 11 functions match. In fn_80444E7C, 134 of 686 words differ in
-            # register allocation, the order of the first load and move, and stack slots
-            # for the position and normal quantization tables. The table bytes match.
-            Object(NonMatching, "rw/fn_804448B8.c", cflags=cflags_game_guarded),
+            Object(Matching, "rw/fn_804448B8.c", cflags=cflags_game_guarded),
             Object(Matching, "rw/fn_80445CF4.c", cflags=cflags_game_guarded),
             Object(Matching, "rw/fn_80446A04.c", cflags=cflags_game),
             Object(Matching, "rw/fn_80447598.c", cflags=cflags_game),

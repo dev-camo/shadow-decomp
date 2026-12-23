@@ -203,22 +203,77 @@ RwBool fn_80444A2C(RpAtomic *atomic, RpGameCubeInstanceData *instance,
     return TRUE;
 }
 
+/* Sets GQR6 to the positions of a vertex format, for loading and storing, and hands back the bytes
+ * of a component. The morph file rw/fn_80464814.c has a similar pair of functions, which take the
+ * vertex format as well.
+ * Matching workaround: this inline function and the next one are inferred, with their names. The
+ * stack copies of their tables lie in the order of their declaration, which MWCC gives the locals
+ * of an expanded function. With both written out in fn_80444E7C, or only the normals, it is one
+ * instruction longer than the original; with only the positions written out 27 words or more
+ * differ. The size goes through a local here: stored in both branches, as below, 40 words of
+ * fn_80444E7C differ. Revisit if a build with these functions as code of their own turns up. */
+static inline void PositionQuantization(RpGameCubeVertexFormat *format, RwInt32 *size) {
+    register RwUInt32 gqr6 = 0; /* asm operands need registers */
+    RwInt32 componentSize;
+
+    if (format != NULL) {
+        /* GX component type to quantization type, and the component sizes */
+        RwUInt8 quantizeType[5] = {4, 6, 5, 7, 0};
+        RwUInt8 typeSize[5] = {1, 1, 2, 2, 4};
+
+        gqr6 = (format->posFrac << 8) | quantizeType[format->posType];
+        gqr6 |= gqr6 << 16;
+        componentSize = typeSize[format->posType];
+    } else {
+        componentSize = 4;
+    }
+    asm { mtspr GQR6, gqr6 }
+    *size = componentSize;
+}
+
+/* Sets GQR6 to the normals of a vertex format and hands back the bytes of a component and the bytes
+ * that follow each normal, its binormal and tangent.
+ * Matching workaround: inferred, see PositionQuantization. */
+static inline void NormalQuantization(RpGameCubeVertexFormat *format, RwInt32 *size,
+                                      RwInt32 *padding) {
+    register RwUInt32 gqr6 = 0;
+
+    if (format != NULL) {
+        /* the scale of normals depends on their component type */
+        RwUInt8 quantizeType[5] = {4, 6, 5, 7, 0};
+        RwUInt8 typeSize[5] = {1, 1, 2, 2, 4};
+        RwUInt8 normalScale[5] = {0, 6, 0, 14, 0};
+
+        gqr6 = (normalScale[format->normalType] << 8) | quantizeType[format->normalType];
+        gqr6 |= gqr6 << 16;
+        *size = typeSize[format->normalType];
+        *padding = format->normalNbt ? *size * 6 : 0;
+    } else {
+        *size = 4;
+        *padding = 0;
+    }
+    asm { mtspr GQR6, gqr6 }
+}
+
 /* Reinstance callback: writes the atomic's morphed vertices into its vertex buffer. Each stream
  * that some target morphs starts from the geometry's base stream; the first target with a nonzero
  * weight writes base + weight * delta, the others add their weighted deltas in place, and with no
  * such target the base stream is copied. */
-RpAtomic *fn_80444E7C(RpAtomic *atomic, RpGameCubeRenderMesh *renderMesh) {
+void *fn_80444E7C(void *object, RpGameCubeRenderMesh *renderMesh) {
     RwInt32 atomicOffset; /* the atomic plugin offset, read once on entry */
-    RwUInt32 targetFlags;
+    RpAtomic *atomic = object;
     RpDMorphGeometry *dmorphGeometry;
     RpGameCubeInstanceData *instance;
     RwInt32 numVertices;
+    RwUInt32 targetFlags;
     RwReal weight;
-    RwInt32 size;
-    RwInt32 padding;
     RwInt32 index;
     RwUInt32 i;
-    RpGameCubeVertexFormat *format;
+    RwBool first;
+    RwUInt32 run;
+    RwUInt32 j;
+    RwInt32 size;
+    RwInt32 padding;
     RwResEntry *buffer;
     RwUInt32 geometryFlags;
     RpGeometry *geometry;
@@ -227,7 +282,7 @@ RpAtomic *fn_80444E7C(RpAtomic *atomic, RpGameCubeRenderMesh *renderMesh) {
     atomicOffset = lbl_805F1430;
     dmorphGeometry = DMORPHGEOMETRY(geometry);
     if (dmorphGeometry == NULL) {
-        return atomic;
+        return object;
     }
 
     /* the streams some target morphs; every target has positions */
@@ -246,23 +301,9 @@ RpAtomic *fn_80444E7C(RpAtomic *atomic, RpGameCubeRenderMesh *renderMesh) {
 
     index = 0;
     if (targetFlags & rpGEOMETRYPOSITIONS) {
-        register RwUInt32 gqr6 = 0; /* asm operands need registers */
-        RwBool first;
         void *base;
 
-        format = GAMECUBEVERTEXFORMAT(geometry);
-        if (format != NULL) {
-            /* GX component type to quantization type, and the component sizes */
-            RwUInt8 quantizeType[5] = {4, 6, 5, 7, 0};
-            RwUInt8 typeSize[5] = {1, 1, 2, 2, 4};
-
-            gqr6 = (format->posFrac << 8) | quantizeType[format->posType];
-            gqr6 |= gqr6 << 16;
-            size = typeSize[format->posType];
-        } else {
-            size = 4;
-        }
-        asm { mtspr GQR6, gqr6 }
+        PositionQuantization(GAMECUBEVERTEXFORMAT(geometry), &size);
 
         first = TRUE;
         base = dmorphGeometry->baseStreams[index];
@@ -298,27 +339,9 @@ RpAtomic *fn_80444E7C(RpAtomic *atomic, RpGameCubeRenderMesh *renderMesh) {
     index++;
 
     if (targetFlags & rpGEOMETRYNORMALS) {
-        register RwUInt32 gqr6 = 0;
-        RwBool first;
         void *base;
 
-        format = GAMECUBEVERTEXFORMAT(geometry);
-        if (format != NULL) {
-            /* GX component type to quantization type, component size, and the scale of normals;
-             * binormals and tangents follow each normal */
-            RwUInt8 quantizeType[5] = {4, 6, 5, 7, 0};
-            RwUInt8 typeSize[5] = {1, 1, 2, 2, 4};
-            RwUInt8 normalScale[5] = {0, 6, 0, 14, 0};
-
-            size = typeSize[format->normalType];
-            padding = format->normalNbt ? size * 6 : 0;
-            gqr6 = (normalScale[format->normalType] << 8) | quantizeType[format->normalType];
-            gqr6 |= gqr6 << 16;
-        } else {
-            size = 4;
-            padding = 0;
-        }
-        asm { mtspr GQR6, gqr6 }
+        NormalQuantization(GAMECUBEVERTEXFORMAT(geometry), &size, &padding);
 
         first = TRUE;
         base = dmorphGeometry->baseStreams[index];
@@ -355,7 +378,6 @@ RpAtomic *fn_80444E7C(RpAtomic *atomic, RpGameCubeRenderMesh *renderMesh) {
     }
 
     if (targetFlags & rpGEOMETRYPRELIT) {
-        RwBool first;
         RwRGBA *base = dmorphGeometry->baseStreams[index];
 
         first = TRUE;
@@ -368,8 +390,6 @@ RpAtomic *fn_80444E7C(RpAtomic *atomic, RpGameCubeRenderMesh *renderMesh) {
                 if (value != 0.0f) {
                     RwRGBA *delta;
                     RwRGBA *dst;
-                    RwUInt32 run;
-                    RwUInt32 j;
 
                     weight = value;
                     delta = target->preLitLum;
@@ -430,7 +450,6 @@ RpAtomic *fn_80444E7C(RpAtomic *atomic, RpGameCubeRenderMesh *renderMesh) {
     }
 
     if (targetFlags & rpGEOMETRYTEXTURED) {
-        RwBool first;
         RwTexCoords *base = dmorphGeometry->baseStreams[index];
 
         first = TRUE;
@@ -443,8 +462,6 @@ RpAtomic *fn_80444E7C(RpAtomic *atomic, RpGameCubeRenderMesh *renderMesh) {
                 if (value != 0.0f) {
                     RwTexCoords *delta;
                     RwTexCoords *dst;
-                    RwUInt32 run;
-                    RwUInt32 j;
 
                     weight = value;
                     delta = target->texCoords;
@@ -498,7 +515,7 @@ RpAtomic *fn_80444E7C(RpAtomic *atomic, RpGameCubeRenderMesh *renderMesh) {
     buffer = DMORPHVERTEXBUFFERENTRY(instance->vertexDescriptors[0].data);
     DCStoreRange(buffer + 1, buffer->size - 6);
     GXInvalidateVtxCache();
-    return atomic;
+    return object;
 }
 
 /* Instance callback: instances the atomic with the optimised instancing mode turned off for
@@ -745,9 +762,11 @@ vertex:
 
 /* Creates the delta morph pipeline */
 RwBool fn_80445C38(RwInt32 pluginData) {
-    /* fn_80462914 renders both atomics and sectors, so its type is cast to the callback's */
-    RxPipeline *pipeline = fn_8046335C(rpID_DMORPHPLUGIN, pluginData, fn_80445934, fn_80444E7C,
-                                       fn_80463428, (RpGameCubeRenderCallBack)fn_80462914);
+    /* fn_80444E7C and fn_80462914 take an untyped object, so their types are cast to the
+     * callbacks' */
+    RxPipeline *pipeline = fn_8046335C(rpID_DMORPHPLUGIN, pluginData, fn_80445934,
+                                       (RpGameCubeInstanceCallBack)fn_80444E7C, fn_80463428,
+                                       (RpGameCubeRenderCallBack)fn_80462914);
 
     if (pipeline == NULL) {
         return FALSE;
