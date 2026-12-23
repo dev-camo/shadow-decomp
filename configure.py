@@ -2108,14 +2108,9 @@ config.libs = [
             Object(Matching, "Game/CharaColliManageTask.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/MotionSequenceModule.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_800C9690.cpp", cflags=cflags_game_cpp),
-            # The set objects of a stage (files setid.bin and stg%04d/stg%04d_*.dat): USA (GUPE8P)
-            # .text 0x800C9F68-0x800CB3AC. Not matching; the normal link uses the original object.
-            # 35 of the 37 functions match: fn_800CA408 and fn_800CAC5C differ only in register
-            # numbering (11 and 2 words). The original has the tag "sky2" behind the other
-            # constants, at a multiple of 8, and the format of fn_800CADBC before that of
-            # fn_800CB368. Both are the other way round here, so the functions from 0x800CB244 on
-            # may be a file of their own.
-            Object(NonMatching, "Game/fn_800C9F68.cpp", cflags=cflags_game_noauto),
+            Object(Matching, "Game/fn_800C9F68.cpp", cflags=cflags_game_noauto),
+            Object(Matching, "Game/fn_800CB244.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/fn_800CB304.cpp", cflags=cflags_game_cpp),
             Object(NonMatching, "Game/SetManagerTask.cpp", cflags=cflags_game_cpp),
             Object(NonMatching, "Game/fn_800CBA58.cpp", cflags=cflags_game_cpp),
             Object(NonMatching, "Game/fn_800CBB10.cpp", cflags=cflags_game_noauto),

@@ -1413,10 +1413,19 @@ Game/fn_800C9690.cpp:
 	.sdata2     start:0x805F4148 end:0x805F4160
 
 Game/fn_800C9F68.cpp:
-	.text       start:0x800CA350 end:0x800CB794
-	.rodata     start:0x804B7768 end:0x804B77D8
-	.sbss       start:0x805EF788 end:0x805EF798
-	.sdata2     start:0x805F4160 end:0x805F4190
+	.text       start:0x800CA350 end:0x800CB62C
+	.rodata     start:0x804B7768 end:0x804B7778
+	.sbss       start:0x805EF788 end:0x805EF790
+	.sdata2     start:0x805F4160 end:0x805F4178
+
+Game/fn_800CB244.cpp:
+	.text       start:0x800CB62C end:0x800CB6EC
+	.rodata     start:0x804B7778 end:0x804B77D8
+
+Game/fn_800CB304.cpp:
+	.text       start:0x800CB6EC end:0x800CB794
+	.sbss       start:0x805EF790 end:0x805EF798
+	.sdata2     start:0x805F4178 end:0x805F4190
 
 Game/SetManagerTask.cpp:
 	.text       start:0x800CB794 end:0x800CBE40
