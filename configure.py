@@ -2861,6 +2861,7 @@ config.libs = [
             Object(Matching, "Game/EffectRay.cpp", cflags=cflags_effect_guarded),
             Object(Matching, "Game/gcaxSndMemory.c", cflags=cflags_game_gcax),
             Object(Matching, "Game/fn_8043B25C.c", cflags=cflags_game_gcax),
+            Object(Matching, "Game/fn_8043B5FC.c", cflags=cflags_game_gcax),
             # Matching workaround: retail expands fn_8043C10C in fn_8043C89C and keeps
             # its standalone copy. With noauto the call stays. Revisit if the original
             # wrapper declaration or library flags are recovered.

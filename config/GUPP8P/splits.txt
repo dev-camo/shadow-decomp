@@ -8710,9 +8710,13 @@ Game/gcaxSndMemory.c:
 	.rodata     start:0x8051CC40 end:0x8051CD20
 
 Game/fn_8043B25C.c:
-	.text       start:0x8043C2AC end:0x8043CDD0
+	.text       start:0x8043C2AC end:0x8043C64C
 	.data       start:0x8056C150 end:0x8056E158
-	.sdata2     start:0x805FBEC0 end:0x805FBEE8
+	.sdata2     start:0x805FBEC0 end:0x805FBED8
+
+Game/fn_8043B5FC.c:
+	.text       start:0x8043C64C end:0x8043CDD0
+	.sdata2     start:0x805FBED8 end:0x805FBEE8
 
 Game/fn_8043BD80.c:
 	.text       start:0x8043CDD0 end:0x8043E804
