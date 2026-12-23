@@ -10,11 +10,6 @@ struct Vector2 {
     Vector2() {}
     Vector2(float x_, float y_) : x(x_), y(y_) {}
 
-    Vector2 &operator+=(const Vector2 &other) {
-        Add(other);
-        return *this;
-    }
-
     void Clear();
     void Add(const Vector2 &other);
     /* Scales the vector to length 1. A vector shorter than 1e-6 becomes zero. */

@@ -24,6 +24,8 @@ struct Quat {
         Copy(other);
         return *this;
     }
+    /* Inferred: ThrowBombImpl::UpdateFlying calls the copies of operator* in the operand (USA
+     * (GUPE8P) 0x8020B9C8 and 0x8020B9F4); with Add called directly it calls Product instead. */
     Quat &operator+=(const Quat &other) {
         Add(other);
         return *this;
@@ -41,8 +43,11 @@ struct Quat {
     void Normalize();
 
     float LengthSquared() const;
-    /* Inferred: Slerp, its only user, contains the inlined function (with the product written out
-     * there, 13 words differ), and the linker drops the unused original. */
+    /* Matching workaround: an inferred function that no release has a copy of. Slerp is its only
+     * user, and 13 words differ there with the product written out. In the PS2 release (SLUS-21261)
+     * Slerp has the vector-unit instructions of LengthSquared (0x66C040) in the middle of its
+     * compiled code (0x66B9A4), which fits an expanded function. Revisit when a copy is found or
+     * another form of the product matches. */
     float Dot(const Quat &other) const;
 
     /* Applies right first. */

@@ -817,7 +817,7 @@ bool EggMecaCtrlUnit_IronBall::fn_802A3490(const Vector3 *start, const Vector3 *
         }
         Vector2 targetXZ(target->x, target->z);
         Vector2 startXZ(start->x, start->z);
-        Vector2 distance = startXZ - targetXZ;
+        Vector2 distance = Vector2::Difference(startXZ, targetXZ);
         float speed = distance.Length() / time;
         fn_801F8040(&velocity->x, &velocity->z,
                     std::atan2(start->x - target->x, start->z - target->z), -speed);
