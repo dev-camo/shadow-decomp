@@ -660,11 +660,7 @@ config.libs = [
             # 13 of 16 functions match in all regions. Load, the TexArray constructor (both 70 in
             # the original) and Assign (410) differ only in the line of their allocation.
             Object(NonMatching, "Game/CSD/csdTexListRW.cpp", cflags=cflags_csd),
-            # All 13 functions are in order. InitLibraryRW differs in 25 offsets into
-            # .bss. The first registration record starts at +0x8 in the original pool
-            # and at +0 here. The first eight bytes have no identified owner.
-            # Normal builds link the original startup and texture objects.
-            Object(NonMatching, "Game/CSD/csdInitRW.cpp", cflags=cflags_csd),
+            Object(Matching, "Game/CSD/csdInitRW.cpp", cflags=cflags_csd),
             # CTexListRW2 uses an existing texture dictionary. Six of seven functions match in all
             # regions. Assign differs only in the line of its allocation (410 in the original).
             Object(NonMatching, "Game/CSD/fn_80364058.cpp", cflags=cflags_csd),
