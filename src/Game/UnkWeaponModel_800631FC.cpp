@@ -3,6 +3,7 @@
 #include "Game/CharInfo.h"
 #include "Game/SetClumpWorld.h"
 #include "Game/Task.h"
+#include "Game/ToRwMatrix.h"
 #include "Game/UnkBitFlags_80014E04.h"
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/UnkResource_80012700.h"
@@ -166,14 +167,14 @@ void UnkModel_8006465C::SetTransform(const Vector3 *position, const UnkRotation3
     matrix.RotateY(rotation->y);
     matrix.RotateX(rotation->x);
     matrix.RotateZ(rotation->z);
-    frame->modelling = fn_800591F0(matrix);
+    frame->modelling = ToRwMatrix(matrix);
     RwFrameUpdateObjects(m_rootFrame);
     UpdateParts(0.0f, 0.0f);
 }
 
 void UnkModel_8006465C::SetMatrix(const Matrix34 *matrix) {
     RwFrame *frame = m_rootFrame;
-    frame->modelling = fn_800591F0(*matrix);
+    frame->modelling = ToRwMatrix(*matrix);
     RwFrameUpdateObjects(m_rootFrame);
     UpdateParts(0.0f, 0.0f);
 }

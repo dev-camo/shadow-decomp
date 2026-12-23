@@ -11,6 +11,7 @@
 
 #include "Game/UnkSingleton_8000DCC0.h"
 #include "Game/CameraModeUser.h"
+#include "Game/ToRwMatrix.h"
 #include "Game/UnkManager_80009548.h"
 #include "Game/UnkScreen_80272E94.h"
 #include "Game/fn_8000A950_near_zero.h"
@@ -99,22 +100,7 @@ void fn_80271BA8(UnkSingleton_8000DCC0 *singleton, s32 mode) {
     UnkManager_80009548 *manager = UnkManager_80009548::Instance();
     const Matrix34 &matrix = manager->GetMatrix(mode);
     RwMatrix transform;
-    transform.right.x = matrix.values[0][0];
-    transform.right.y = matrix.values[1][0];
-    transform.right.z = matrix.values[2][0];
-    transform.up.x = matrix.values[0][1];
-    transform.up.y = matrix.values[1][1];
-    transform.up.z = matrix.values[2][1];
-    transform.at.x = matrix.values[0][2];
-    transform.at.y = matrix.values[1][2];
-    transform.at.z = matrix.values[2][2];
-    transform.pos.x = matrix.values[0][3];
-    transform.pos.y = matrix.values[1][3];
-    transform.pos.z = matrix.values[2][3];
-    transform.pad3 = 0;
-    transform.pad2 = 0;
-    transform.pad1 = 0;
-    transform.flags = 0;
+    ToRwMatrix(&transform, matrix);
     RwMatrixUpdate(&transform);
 
     RwFrame *frame = (RwFrame *)singleton->field_0x0->object.parent;
@@ -176,22 +162,7 @@ void UnkSingleton_8000DCC0::fn_80271A68() {
 
 void UnkSingleton_8000DCC0::fn_8027195C() {
     RwMatrix transform;
-    transform.right.x = field_0x38.values[0][0];
-    transform.right.y = field_0x38.values[1][0];
-    transform.right.z = field_0x38.values[2][0];
-    transform.up.x = field_0x38.values[0][1];
-    transform.up.y = field_0x38.values[1][1];
-    transform.up.z = field_0x38.values[2][1];
-    transform.at.x = field_0x38.values[0][2];
-    transform.at.y = field_0x38.values[1][2];
-    transform.at.z = field_0x38.values[2][2];
-    transform.pos.x = field_0x38.values[0][3];
-    transform.pos.y = field_0x38.values[1][3];
-    transform.pos.z = field_0x38.values[2][3];
-    transform.pad3 = 0;
-    transform.pad2 = 0;
-    transform.pad1 = 0;
-    transform.flags = 0;
+    ToRwMatrix(&transform, field_0x38);
     RwMatrixUpdate(&transform);
 
     RwFrame *frame = (RwFrame *)field_0x0->object.parent;

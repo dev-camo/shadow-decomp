@@ -4,6 +4,7 @@
 #include "Game/PlayerMotion.h"
 #include "Game/PlayerShadowMotion.h"
 #include "Game/SetClumpWorld.h"
+#include "Game/ToRwMatrix.h"
 #include "Game/UnkResource_80012700.h"
 #include "Game/fn_80038198.h"
 #include "Game/fn_80038E84.h"
@@ -180,7 +181,7 @@ void UnkMotionEyeBlink_800B6550::Update(float dt) {
     }
     if (m_clumps[m_frame] != 0) {
         RwFrame *frame = static_cast<RwFrame *>(m_clumps[m_frame]->object.parent);
-        frame->modelling = fn_800591F0(*m_headRecord->field_0x0);
+        frame->modelling = ToRwMatrix(*m_headRecord->field_0x0);
         RwFrameUpdateObjects(frame);
     }
 }
@@ -214,7 +215,7 @@ void UnkMotionEyeImpl_800B623C::Update() {
     for (int i = 0; i < 2; i++) {
         if (m_eyeClumps[i] != 0) {
             RwFrame *frame = static_cast<RwFrame *>(m_eyeClumps[i]->object.parent);
-            frame->modelling = fn_800591F0(*m_headRecord->field_0x0);
+            frame->modelling = ToRwMatrix(*m_headRecord->field_0x0);
             RwFrameUpdateObjects(frame);
         }
     }

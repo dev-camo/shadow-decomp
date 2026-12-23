@@ -117,10 +117,9 @@ void fn_80063258(UnkWeaponModel_800631FC *model, int arg1);
 void fn_8006327C(UnkWeaponModel_800631FC *model);
 /* fn_80064320: advances the model by dt (inferred). */
 void fn_800632A0(UnkWeaponModel_800631FC *model, float dt);
-/* fn_80064410: places the model at matrix: it stores fn_800591F0's conversion of matrix into the
- * modelling matrix of the frame at 0x18 of the owned object, updates that frame
- * (RwFrameUpdateObjects) and calls fn_80063DAC. The const qualifier of matrix is inferred
- * (fn_80064410 only reads it through fn_800591F0). */
+/* fn_80064410: places the model at matrix: it converts matrix with ToRwMatrix into the modelling
+ * matrix of the frame at 0x18 of the owned object, updates that frame (RwFrameUpdateObjects) and
+ * calls fn_80063DAC. The const qualifier of matrix is inferred (fn_80064410 only reads it). */
 void fn_800632C4(UnkWeaponModel_800631FC *model, const Matrix34 *matrix);
 /* fn_800644DC: places the model (Weapon::Item passes a position and a rotation). */
 void fn_800632E8(UnkWeaponModel_800631FC *model, const Vector3 *position,

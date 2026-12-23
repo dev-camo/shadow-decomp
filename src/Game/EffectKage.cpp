@@ -9,6 +9,7 @@
 #include "Game/PlayerBase.h"
 #include "Game/Render.h"
 #include "Game/Task.h"
+#include "Game/ToRwMatrix.h"
 #include "Game/UnkManager_80078C88.h"
 #include "Game/UnkResource_80012700.h"
 #include "Game/fn_80015D68.h"
@@ -101,7 +102,7 @@ void KageTask::Add(const KageEntry &shadow) {
 void KageTask::Draw(RednerDrawArgs &) {
     RwFrame *frame = static_cast<RwFrame *>(m_clump->object.parent);
     for (std::list<KageEntry>::iterator it = m_shadows.begin(); it != m_shadows.end(); it++) {
-        frame->modelling = fn_800591F0(it->matrix);
+        frame->modelling = ToRwMatrix(it->matrix);
         RwFrameUpdateObjects(frame);
         RpClumpRender(m_clump);
     }

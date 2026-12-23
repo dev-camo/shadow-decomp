@@ -2,6 +2,7 @@
  * the class. Definitions are in reverse address order (the compiler emits functions last-defined
  * first). */
 #include "Game/DebugDispCylinder.h"
+#include "Game/ToRwMatrix.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/fn_80037A80.h"
 #include <rw/rpworld.h>
@@ -31,7 +32,7 @@ void DebugDispCylinder::Render(const Vector3 &center, float halfLength, float ra
      * DebugDispBox). */
     RpClump *const clump = lbl_805F06E4;
     RwFrame *frame = static_cast<RwFrame *>(clump->object.parent);
-    frame->modelling = fn_800591F0(matrix);
+    frame->modelling = ToRwMatrix(matrix);
     RwFrameUpdateObjects(frame);
 
     RwRGBA rgba = ToRwRGBA(color);

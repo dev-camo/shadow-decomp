@@ -20,6 +20,7 @@
 #include "Game/AngleConversion.h"
 #include "Game/SoundBase.h"
 #include "Game/TestEffBelt.h"
+#include "Game/ToRwMatrix.h"
 #include "Game/UnkEffectFileData.h"
 #include "Game/UnkEffectRW3Parameters.h"
 #include "Game/UnkGlobal_8057D6A0.h"
@@ -685,7 +686,7 @@ void Jet::fn_800A53D0() {
              * point to live objects so *record->field_0x0 binds a valid matrix reference. */
             UnkMotionRecord_800AAB74 *record = m_player->field_0x230->fn_800AA760(s_jetRecords[i]);
             RwMatrix &matrix = m_frames[i]->modelling;
-            matrix = fn_800591F0(*record->field_0x0 * Matrix34::RotationY(m_angles[i]));
+            matrix = ToRwMatrix(*record->field_0x0 * Matrix34::RotationY(m_angles[i]));
             RwFrameUpdateObjects(m_frames[i]);
         }
     }

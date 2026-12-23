@@ -10,6 +10,7 @@
 #include "Game/PlayerWeaponBase.h"
 #include "Game/PJSLauncher.h"
 #include "Game/SetClumpWorld.h"
+#include "Game/ToRwMatrix.h"
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/UnkManager_80078C88.h"
 #include "Game/UnkResource_80012700.h"
@@ -46,27 +47,6 @@ namespace Shadow {
  * motion switches between (-1: none). */
 static const int s_motionModelIds[4] = {3, 4, 5, 6};
 static const int s_switchModelIds[5] = {-1, 9, 10, 11, 12};
-
-/* An inline with fn_800591F0's body (name inferred): UpdateModels (USA (GUPE8P) 0x8027E70C) has
- * this conversion in its own code, followed by a copy of the result, which a call to fn_800591F0
- * does not give. */
-inline RwMatrix ToRwMatrix(const Matrix34 &matrix) {
-    RwMatrix result;
-    result.right.x = matrix.values[0][0];
-    result.right.y = matrix.values[1][0];
-    result.right.z = matrix.values[2][0];
-    result.up.x = matrix.values[0][1];
-    result.up.y = matrix.values[1][1];
-    result.up.z = matrix.values[2][1];
-    result.at.x = matrix.values[0][2];
-    result.at.y = matrix.values[1][2];
-    result.at.z = matrix.values[2][2];
-    result.pos.x = matrix.values[0][3];
-    result.pos.y = matrix.values[1][3];
-    result.pos.z = matrix.values[2][3];
-    result.flags = result.pad1 = result.pad2 = result.pad3 = 0;
-    return result;
-}
 
 /* Takes clump out of its world, if it is in one. */
 inline void RemoveClumpFromWorld(RpClump *clump) {

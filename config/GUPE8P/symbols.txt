@@ -3442,7 +3442,7 @@ __dt__Q23std84list<PQ36Weapon6Bullet10BulletBase,Q23std40allocator<PQ36Weapon6Bu
 __ct__Q36Weapon6Bullet22UnkBulletList_80058C60Fv = .text:0x80059098; // type:function size:0x30
 __ct__Q23std84list<PQ36Weapon6Bullet10BulletBase,Q23std40allocator<PQ36Weapon6Bullet10BulletBase>>Fv = .text:0x800590C8; // type:function size:0x30 scope:weak
 UpdateTransform__23UnkBulletModel_8005930CFRCQ36Weapon6Bullet14BulletPosition = .text:0x800590F8; // type:function size:0xF8
-fn_800591F0 = .text:0x800591F0; // type:function size:0xA4
+ToRwMatrix__FRC8Matrix34 = .text:0x800591F0; // type:function size:0xA4 scope:weak
 __dt__23UnkBulletModel_8005930CFv = .text:0x80059294; // type:function size:0x78
 __ct__23UnkBulletModel_8005930CFii = .text:0x8005930C; // type:function size:0xC4
 GetWorld__19UnkManager_8003A840Fi = .text:0x800593D0; // type:function size:0x18 scope:weak
