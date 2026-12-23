@@ -248,7 +248,7 @@ void StaffRollTask::fn_80341CD4(UnkFileRequest_80045044 *request) {
             RwMemNative32(&line->kind, sizeof(line->kind));
             RwMemNative16(&line->x, sizeof(line->x) + sizeof(line->y));
             RwMemNative32(&line->text, sizeof(line->text));
-            line->text = (const char *)((std::uintptr_t)data + (std::uintptr_t)line->text);
+            line->text = (char *)((std::uintptr_t)data + (std::uintptr_t)line->text);
         }
     }
 

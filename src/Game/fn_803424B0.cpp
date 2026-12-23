@@ -15,25 +15,6 @@ static inline const UnkStaffRollGlyph_80341CD4 *GetGlyph(const UnkStaffRollFont_
     return NULL;
 }
 
-/* Reads the hex digit pair at text for a colour escape (name inferred; an inline helper, see
- * fn_803424B0).
- * @bug Both iterations read text[1], and the high digit is shifted by 8 instead of 4, so the
- * result is the value of the digit text[1] alone (0 to 15). A character that is not a hex digit
- * counts as 0. */
-static inline u8 ReadHexPair(const char *text) {
-    int digits[2] = {0, 0};
-    for (int i = 0; i < 2; i++) {
-        if (text[1] >= '0' && text[1] <= '9') {
-            digits[i] = text[1] - '0';
-        } else if (text[1] >= 'a' && text[1] <= 'f') {
-            digits[i] = text[1] - 'a' + 10;
-        } else if (text[1] >= 'A' && text[1] <= 'F') {
-            digits[i] = text[1] - 'A' + 10;
-        }
-    }
-    return digits[0] << 8 | digits[1];
-}
-
 UnkStaffRollFont_80342E00::UnkStaffRollFont_80342E00(const UnkStaffRollState_80342244 *roll,
                                                      RwTexDictionary *dict) {
     const UnkStaffRollData_80341CD4 *data = roll->data;
@@ -45,7 +26,7 @@ UnkStaffRollFont_80342E00::UnkStaffRollFont_80342E00(const UnkStaffRollState_803
     m_dict = dict;
     m_texelU = 0.0f;
     m_texelV = 0.0f;
-    for (int i = 0; i < 4; i++) {
+    for (u32 i = 0; i < 4; i++) {
         m_vertices[i].z = 0.1f;
         m_vertices[i].emissiveColor.red = s_white.red;
         m_vertices[i].emissiveColor.green = s_white.green;
@@ -64,7 +45,7 @@ void UnkStaffRollFont_80342E00::fn_80342DB8(int x, int y) {
 }
 
 void UnkStaffRollFont_80342E00::fn_80342D7C(const RwRGBA *color) {
-    for (int i = 0; i < 4; i++) {
+    for (u32 i = 0; i < 4; i++) {
         m_vertices[i].emissiveColor.red = color->red;
         m_vertices[i].emissiveColor.green = color->green;
         m_vertices[i].emissiveColor.blue = color->blue;
@@ -82,14 +63,14 @@ void UnkStaffRollFont_80342E00::fn_80342CDC() {
     }
 }
 
-/* The text of a line may contain escapes: "%%" draws '%', "%C" followed by three digit pairs sets
- * the colour (see ReadHexPair) and "%S" followed by a sign and a digit sets the scale. "%C" skips
- * seven bytes after the letter, one more than the digits, so the text must hold all seven. */
+/* The text of a line may contain escapes: "%%" draws '%', "%C" followed by one byte that is not
+ * checked and three digit pairs sets the colour (see ReadHexPair) and "%S" followed by a sign and
+ * a digit sets the scale. "%C" always skips its seven bytes, so the text must hold all of them. */
 void UnkStaffRollFont_80342E00::fn_80342B94(const UnkStaffRollLine_80341CD4 *line) {
     m_scale = m_baseScale;
     int x = line->x + m_x;
     if (line->kind != 2) {
-        const char *text = line->text;
+        char *text = line->text;
         int y;
         /* A space advances by the width of the ' ' glyph, which must exist (unchecked). */
         int space = m_spacing + (int)(m_scale * GetGlyph(this, ' ')->width);
@@ -187,16 +168,15 @@ void UnkStaffRollFont_80342E00::fn_80342794(int x, int y, const char *text) {
     }
 }
 
-const char *UnkStaffRollFont_80342E00::fn_803424B0(const char *text) {
-    const char *p = text + 1;
-    switch (*text) {
+char *UnkStaffRollFont_80342E00::fn_803424B0(char *text) {
+    switch (*text++) {
     case 'C': {
-        u8 alpha = m_vertices[0].emissiveColor.alpha;
-        u8 red = ReadHexPair(p);
-        u8 green = ReadHexPair(p + 2);
-        u8 blue = ReadHexPair(p + 4);
-        p += 7;
-        for (int i = 0; i < 4; i++) {
+        u32 alpha = m_vertices[0].emissiveColor.alpha;
+        u8 red = ReadHexPair(text + 1);
+        u8 green = ReadHexPair(text + 3);
+        u8 blue = ReadHexPair(text + 5);
+        text += 7;
+        for (u32 i = 0; i < 4; i++) {
             m_vertices[i].emissiveColor.red = red;
             m_vertices[i].emissiveColor.green = green;
             m_vertices[i].emissiveColor.blue = blue;
@@ -205,19 +185,38 @@ const char *UnkStaffRollFont_80342E00::fn_803424B0(const char *text) {
         break;
     }
     case 'S':
-        if (*p == '+' || *p == '-') {
+        if (*text == '+' || *text == '-') {
             float sign;
-            if (*p == '+') {
+            if (*text == '+') {
                 sign = 1.0f;
             } else {
                 sign = -1.0f;
             }
-            if (p[1] >= '0' && p[1] <= '9') {
-                m_scale = m_baseScale * (1.0f + 0.1f * (sign * (p[1] - '0')));
+            if (text[1] >= '0' && text[1] <= '9') {
+                m_scale = m_baseScale * (1.0f + 0.1f * (sign * (text[1] - '0')));
             }
-            p += 2;
+            text += 2;
         }
         break;
     }
-    return p;
+    return text;
+}
+
+/* The function has no copy in the GameCube releases; fn_803424B0 expands it three times. The PS2
+ * release (SLUS-21261) has it at 0x64D8E0.
+ * @bug Both iterations read the first digit, and the high one is shifted by 8 instead of 4. The
+ * callers keep the low byte, so a pair counts as its first digit alone (0 to 15). A character
+ * that is not a hex digit counts as 0. */
+int UnkStaffRollFont_80342E00::ReadHexPair(char *text) {
+    int digits[2] = {0, 0};
+    for (u32 i = 0; i < 2; i++) {
+        if (*text >= '0' && *text <= '9') {
+            digits[i] = *text - '0';
+        } else if (*text >= 'a' && *text <= 'f') {
+            digits[i] = *text - 'a' + 10;
+        } else if (*text >= 'A' && *text <= 'F') {
+            digits[i] = *text - 'A' + 10;
+        }
+    }
+    return digits[0] << 8 | digits[1];
 }

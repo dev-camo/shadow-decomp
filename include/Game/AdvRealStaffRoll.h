@@ -15,12 +15,14 @@ class UnkStaffRollText_80343DA4;
  * the loader. */
 
 /* One line of a page: kind 1 draws the line in the second colour, kind 2 draws the SEGA logo
- * instead of text; (x, y) is relative to the page's text origin. */
+ * instead of text; (x, y) is relative to the page's text origin. text is not const: the original
+ * loads the character in every pass of ReadHexPair's loop (USA (GUPE8P) 0x80342500), and through a
+ * pointer to const the compiler loads it in front of the loop. */
 struct UnkStaffRollLine_80341CD4 {
     /* 0x0 */ s32 kind;
     /* 0x4 */ s16 x;
     /* 0x6 */ s16 y;
-    /* 0x8 */ const char *text;
+    /* 0x8 */ char *text;
 };
 CHECK_SIZEOF(UnkStaffRollLine_80341CD4, 0xC);
 

@@ -1647,9 +1647,7 @@ config.libs = [
             Object(Matching, "Game/StageActionSaveAction.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/AdvRealSynopsis.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/AdvRealStaffRoll.cpp", cflags=cflags_guarded),
-            # fn_803424B0 keeps text[1] in a register in the colour loop, where the original
-            # reloads it on each iteration.
-            Object(NonMatching, "Game/fn_803424B0.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/fn_803424B0.cpp", cflags=cflags_game_cpp),
             # The movie list constructor zeroes m_head and m_current with its own register; the
             # original reuses the register of the movie counter.
             Object(NonMatching, "Game/fn_80342E90.cpp", cflags=cflags_game_cpp),
