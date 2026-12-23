@@ -21,7 +21,7 @@ extern "C" {
 boost::weak_ptr<Vibration::RequestHandle> fn_80169BB0(const boost::weak_ptr<CharInfo> &target,
                                                       int kind);
 /* Requests a vibration of the given kind on pad (-2 for every active pad) at position and returns a
- * weak pointer to its handle (behaviour inferred: the kind also selects the value that fn_8034DAF0
+ * weak pointer to its handle (behaviour inferred: the kind also selects the pattern that GetPreset
  * returns for it, and both are passed on to fn_8034AF24 with arg1, position and pad; arg1 is not
  * understood). FallRoad passes the position of its character info. The kind comes first, as in
  * fn_8034DF48, which fn_80169BB0 calls with its kind and 0; FallRoad's call evaluates the float

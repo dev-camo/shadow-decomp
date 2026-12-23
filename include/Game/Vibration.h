@@ -36,8 +36,9 @@ struct Params {
 CHECK_SIZEOF(Params, 0x14);
 
 /* Returns the pattern of the given kind from the table at USA 0x8055F218 (kind 0 to 12; the
- * kind is not checked). */
-extern "C" const Params &fn_8034DAF0(int kind);
+ * kind is not checked). The name comes from an assertion of the North American Xbox release
+ * (0x2A9D20), "Vibratin::GetPreset() Invalid PresetType:[%d]", which misspells the namespace. */
+const Params &GetPreset(int kind);
 
 /* The handle returned for a request: it keeps weak pointers to the requests made for it (one
  * per pad when the request goes to every pad). Its constructor is USA 0x8034E464; the rest of

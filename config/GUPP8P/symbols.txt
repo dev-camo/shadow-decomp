@@ -29467,7 +29467,7 @@ __ct__Q23std130__compressed_pair_imp<Q23std16__list_node_base,Q23std74allocator<
 __ct__Q23std83__compressed_pair<Ul,Q23std53allocator<Q25boost32shared_ptr<Q29Vibration7Request>>>FUl = .text:0x8034E8AC; // type:function size:0x30 scope:weak
 __ct__Q23std87__compressed_pair_imp<Ul,Q23std53allocator<Q25boost32shared_ptr<Q29Vibration7Request>>>FUl = .text:0x8034E8DC; // type:function size:0x8 scope:weak
 __sinit_VibrationManagerUnit_cpp = .text:0x8034E8E4; // type:function size:0x14 scope:local
-fn_8034DAF0 = .text:0x8034E8F8; // type:function size:0x14
+GetPreset__9VibrationFi = .text:0x8034E8F8; // type:function size:0x14
 __sinit_VibrationParams_cpp = .text:0x8034E90C; // type:function size:0x5C scope:local
 fn_8034DB60 = .text:0x8034E968; // type:function size:0x78
 reset__Q25boost37weak_ptr<Q29Vibration13RequestHandle>Fv = .text:0x8034E9E0; // type:function size:0x48 scope:weak
