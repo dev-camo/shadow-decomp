@@ -2478,12 +2478,19 @@ Game/CountMission.cpp:
 	.sdata      start:0x805E6D50 end:0x805E6D60
 
 Game/Mission.cpp:
-	.text       start:0x8016B2E0 end:0x8016DC44
-	.rodata     start:0x804C36B0 end:0x804C3C28
-	.data       start:0x8052BE68 end:0x8052BFF0
-	.sdata      start:0x805E6D60 end:0x805E6DF8
+	.text       start:0x8016B2E0 end:0x8016B72C
+	.rodata     start:0x804C36B0 end:0x804C36E0
+	.data       start:0x8052BE68 end:0x8052BEB0
+	.sdata      start:0x805E6D60 end:0x805E6D68
+	.sdata2     start:0x805F51E8 end:0x805F5200
+
+Game/UnkTable_8016C764.cpp:
+	.text       start:0x8016B72C end:0x8016DC44
+	.rodata     start:0x804C36E0 end:0x804C3C28
+	.data       start:0x8052BEB0 end:0x8052BFF0
+	.sdata      start:0x805E6D68 end:0x805E6DF8
 	.sbss       start:0x805EF868 end:0x805EF888
-	.sdata2     start:0x805F51E8 end:0x805F5208
+	.sdata2     start:0x805F5200 end:0x805F5208
 
 Game/MissionManagerTask.cpp:
 	.text       start:0x8016DC44 end:0x8016F098
