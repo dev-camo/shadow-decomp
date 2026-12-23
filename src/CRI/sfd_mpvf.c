@@ -3,6 +3,17 @@
 
 #define SFMPVF_MPV(sfd) ((SFMPV_WORK *)(sfd)->tr[SFMPV_TR].hn)
 
+/* Next frame id: returns sfd->x5c and counts it up, back to 0 after an overflow. A frame gets the
+ * id when frames are handed out with an id (inferred from SFMPV_GetRead, its only caller). */
+Sint32 fn_803F894C(SFD sfd) {
+    Sint32 id = sfd->x5c++;
+
+    if (sfd->x5c < 0) {
+        sfd->x5c = 0;
+    }
+    return id;
+}
+
 /* frame `a` is displayed before frame `b` (a 0 `b` always loses) */
 static Bool sfmpvf_IsPrior(SFMPV_FRM *a, SFMPV_FRM *b) {
     if (b == 0) {
