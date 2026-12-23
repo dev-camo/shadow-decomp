@@ -652,7 +652,7 @@ static u32 s_reachedEndingColor = 0xFFFFFFFF;
 void Phase::phaseImpl::fn_802BABD4() {
     for (int line = 0; line < 55; line++) {
         for (int corner = 0; corner < 4; corner++) {
-            if (m_nodes[line].Get() != NULL) {
+            if (m_nodes[line] != NULL) {
                 m_nodes[line]->SetColor(corner, s_lineColor);
             }
         }
@@ -781,7 +781,7 @@ void Phase::phaseImpl::fn_802BAA2C() {
         char name[8];
         sprintf(name, "%04d", UnkObject_800B74B4::Instance()->GetRecord(number)->field_0x0);
         node = m_tours.fn_8003CEAC(s_sceneNames[2])->fn_8003CBEC()->fn_803666B4(name);
-        if (node.Get() != NULL) {
+        if (node != NULL) {
             node->SetPattern(1);
         }
         index++;
@@ -867,7 +867,7 @@ void Phase::phaseImpl::fn_802BA1CC() {
     RCPtr<CNode> left;
     left = m_tours.fn_8003CEAC(s_sceneNames[4])->fn_8003CBEC()->fn_803666B4("arrow_left");
     right = m_tours.fn_8003CEAC(s_sceneNames[4])->fn_8003CBEC()->fn_803666B4("arrow_right");
-    if (left.Get() != NULL && right.Get() != NULL) {
+    if (left != NULL && right != NULL) {
         /* Matching workaround: the page count read once into a local gives the original's
          * register use in the last comparison (USA 0x802BA624); reading m_pageCount twice
          * swaps its operands. Revisit if another form gives the same code. */

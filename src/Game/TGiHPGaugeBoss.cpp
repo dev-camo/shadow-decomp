@@ -60,7 +60,7 @@ void TGiHPGaugeBossImpl::Update() {
     if (m_project != 0 && s_enabled) {
         RCPtr<CScene> scene = m_project->GetScene("Scene_0000");
 
-        if (scene.Get() != 0) {
+        if (scene != NULL) {
             float frame = scene->GetMotionEnd() - 1.0f;
 
             frame *= 1.0f - s_value;

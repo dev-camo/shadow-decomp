@@ -172,61 +172,61 @@ void Phase::phaseImpl::fn_802C3754() {
     m_settings.Get().field_0x8 = 0;
 
     RCPtr<CScene> scene = m_project->GetScene("Kazari");
-    scene.Get()->SetMotion("CharaOpen");
-    scene.Get()->SetFrame(scene.Get()->GetMotionStart("CharaOpen"));
-    scene.Get()->SetSpeed(1.0f);
-    scene.Get()->SetEndRepeatType(Chao::CSD::MOTION_REPEAT_ONCE);
-    scene.Get()->SetStartRepeatType(Chao::CSD::MOTION_REPEAT_ONCE);
-    scene.Get()->Resume();
+    scene->SetMotion("CharaOpen");
+    scene->SetFrame(scene->GetMotionStart("CharaOpen"));
+    scene->SetSpeed(1.0f);
+    scene->SetEndRepeatType(Chao::CSD::MOTION_REPEAT_ONCE);
+    scene->SetStartRepeatType(Chao::CSD::MOTION_REPEAT_ONCE);
+    scene->Resume();
 
     scene = m_project->GetScene("Buttons");
     if (fn_802B7CC0()) {
         RCPtr<CNode> node;
-        node = scene.Get()->fn_803666B4("select_button");
-        node.Get()->SetPattern(3);
-        node = scene.Get()->fn_803666B4("back_button");
-        node.Get()->SetPattern(3);
+        node = scene->fn_803666B4("select_button");
+        node->SetPattern(3);
+        node = scene->fn_803666B4("back_button");
+        node->SetPattern(3);
     }
-    scene.Get()->SetMotion("ButtonsOpen");
+    scene->SetMotion("ButtonsOpen");
     //! @bug The start frame is read from "ButtonOpen", not the "ButtonsOpen" motion just set.
-    scene.Get()->SetFrame(scene.Get()->GetMotionStart("ButtonOpen"));
-    scene.Get()->SetSpeed(1.0f);
-    scene.Get()->SetEndRepeatType(Chao::CSD::MOTION_REPEAT_ONCE);
-    scene.Get()->Resume();
+    scene->SetFrame(scene->GetMotionStart("ButtonOpen"));
+    scene->SetSpeed(1.0f);
+    scene->SetEndRepeatType(Chao::CSD::MOTION_REPEAT_ONCE);
+    scene->Resume();
 
     scene = m_project->GetScene("Arena");
-    scene.Get()->SetMotion("ArenaOpen");
-    scene.Get()->SetFrame(scene.Get()->GetMotionStart("ArenaOpen"));
-    scene.Get()->SetSpeed(-1.0f);
-    scene.Get()->SetStartRepeatType(Chao::CSD::MOTION_REPEAT_ONCE);
+    scene->SetMotion("ArenaOpen");
+    scene->SetFrame(scene->GetMotionStart("ArenaOpen"));
+    scene->SetSpeed(-1.0f);
+    scene->SetStartRepeatType(Chao::CSD::MOTION_REPEAT_ONCE);
 
     scene = m_project->GetScene("1PCharaSelect");
-    scene.Get()->SetMotion("1PClose");
-    scene.Get()->SetFrame(scene.Get()->GetMotionEnd("1PClose"));
-    scene.Get()->SetSpeed(1.0f);
-    scene.Get()->SetEndRepeatType(Chao::CSD::MOTION_REPEAT_ONCE);
-    scene.Get()->Resume();
+    scene->SetMotion("1PClose");
+    scene->SetFrame(scene->GetMotionEnd("1PClose"));
+    scene->SetSpeed(1.0f);
+    scene->SetEndRepeatType(Chao::CSD::MOTION_REPEAT_ONCE);
+    scene->Resume();
 
     scene = m_project->GetScene("2PCharaSelect");
-    scene.Get()->SetMotion("2PClose");
-    scene.Get()->SetFrame(scene.Get()->GetMotionEnd("2PClose"));
-    scene.Get()->SetSpeed(1.0f);
-    scene.Get()->SetEndRepeatType(Chao::CSD::MOTION_REPEAT_ONCE);
-    scene.Get()->Resume();
+    scene->SetMotion("2PClose");
+    scene->SetFrame(scene->GetMotionEnd("2PClose"));
+    scene->SetSpeed(1.0f);
+    scene->SetEndRepeatType(Chao::CSD::MOTION_REPEAT_ONCE);
+    scene->Resume();
 
     scene = m_project->GetScene("Cursor1P");
-    scene.Get()->SetMotion("Close");
-    scene.Get()->SetFrame(scene.Get()->GetMotionEnd("Close"));
-    scene.Get()->SetSpeed(1.0f);
-    scene.Get()->SetEndRepeatType(Chao::CSD::MOTION_REPEAT_ONCE);
-    scene.Get()->Resume();
+    scene->SetMotion("Close");
+    scene->SetFrame(scene->GetMotionEnd("Close"));
+    scene->SetSpeed(1.0f);
+    scene->SetEndRepeatType(Chao::CSD::MOTION_REPEAT_ONCE);
+    scene->Resume();
 
     scene = m_project->GetScene("Cursor2P");
-    scene.Get()->SetMotion("Close");
-    scene.Get()->SetFrame(scene.Get()->GetMotionEnd("Close"));
-    scene.Get()->SetSpeed(1.0f);
-    scene.Get()->SetEndRepeatType(Chao::CSD::MOTION_REPEAT_ONCE);
-    scene.Get()->Resume();
+    scene->SetMotion("Close");
+    scene->SetFrame(scene->GetMotionEnd("Close"));
+    scene->SetSpeed(1.0f);
+    scene->SetEndRepeatType(Chao::CSD::MOTION_REPEAT_ONCE);
+    scene->Resume();
 }
 
 /* State 0: loads the project and opens the menu (state 1, battle music 5), otherwise enters
@@ -271,37 +271,37 @@ bool Phase::phaseImpl::fn_802C2238() {
     switch (m_step) {
     case 0:
         scene = m_project->GetScene("Kazari");
-        node = scene.Get()->fn_803666B4("tx_2p");
-        node.Get()->SetTint(s_waitTx2pTint);
+        node = scene->fn_803666B4("tx_2p");
+        node->SetTint(s_waitTx2pTint);
         scene = m_project->GetScene("1PCharaSelect");
-        scene.Get()->SetMotion("1POpen");
-        scene.Get()->SetFrame(scene.Get()->GetMotionStart("1POpen"));
-        scene.Get()->Resume();
+        scene->SetMotion("1POpen");
+        scene->SetFrame(scene->GetMotionStart("1POpen"));
+        scene->Resume();
         scene = m_project->GetScene("Cursor1P");
-        scene.Get()->SetMotion("Open");
-        scene.Get()->SetFrame(scene.Get()->GetMotionStart("Open"));
-        scene.Get()->Resume();
+        scene->SetMotion("Open");
+        scene->SetFrame(scene->GetMotionStart("Open"));
+        scene->Resume();
         scene = m_project->GetScene("2PCharaSelect");
-        scene.Get()->SetMotion("2POpen");
-        scene.Get()->SetFrame(scene.Get()->GetMotionStart("2POpen"));
-        scene.Get()->Resume();
-        node = scene.Get()->fn_803666B4("shadow_2p");
-        node.Get()->SetTint(s_waitShadow2pTint);
+        scene->SetMotion("2POpen");
+        scene->SetFrame(scene->GetMotionStart("2POpen"));
+        scene->Resume();
+        node = scene->fn_803666B4("shadow_2p");
+        node->SetTint(s_waitShadow2pTint);
         field_0x38 = 0;
         m_selectShown = false;
         m_step = 1;
         break;
     case 1:
-        if (!m_project->GetScene("Kazari").Get()->IsPaused()) {
+        if (!m_project->GetScene("Kazari")->IsPaused()) {
             break;
         }
         if (!m_selectShown) {
             scene = m_project->GetScene("Cursor1P");
             if (scene->IsPaused()) {
-                scene.Get()->SetMotion("Select");
-                scene.Get()->SetFrame(scene.Get()->GetMotionStart("Select"));
-                scene.Get()->SetEndRepeatType(Chao::CSD::MOTION_REPEAT_LOOP);
-                scene.Get()->Resume();
+                scene->SetMotion("Select");
+                scene->SetFrame(scene->GetMotionStart("Select"));
+                scene->SetEndRepeatType(Chao::CSD::MOTION_REPEAT_LOOP);
+                scene->Resume();
                 m_selectShown = true;
             }
         }
@@ -316,10 +316,10 @@ bool Phase::phaseImpl::fn_802C2238() {
                 ->field_0x11C[0] = fn_802B7CE0();
 #endif
             scene = m_project->GetScene("Cursor1P");
-            scene.Get()->SetMotion("On");
-            scene.Get()->SetFrame(scene.Get()->GetMotionStart("On"));
-            scene.Get()->SetEndRepeatType(Chao::CSD::MOTION_REPEAT_ONCE);
-            scene.Get()->Resume();
+            scene->SetMotion("On");
+            scene->SetFrame(scene->GetMotionStart("On"));
+            scene->SetEndRepeatType(Chao::CSD::MOTION_REPEAT_ONCE);
+            scene->Resume();
             fn_801D51A0(Singleton<UnkSoundManager_80053164,
                                   CreateStatic<UnkSoundManager_80053164> >::Instance(),
                         0x18, -1, -1);
@@ -347,21 +347,21 @@ bool Phase::phaseImpl::fn_802C2238() {
             break;
         }
         scene = m_project->GetScene("Cursor2P");
-        scene.Get()->SetMotion("Open");
-        scene.Get()->SetFrame(scene.Get()->GetMotionStart("Open"));
-        scene.Get()->SetEndRepeatType(Chao::CSD::MOTION_REPEAT_ONCE);
-        scene.Get()->Resume();
+        scene->SetMotion("Open");
+        scene->SetFrame(scene->GetMotionStart("Open"));
+        scene->SetEndRepeatType(Chao::CSD::MOTION_REPEAT_ONCE);
+        scene->Resume();
         scene = m_project->GetScene("Kazari");
-        node = scene.Get()->fn_803666B4("tx_1p");
-        node.Get()->SetTint(s_p2Tx1pTint);
-        node = scene.Get()->fn_803666B4("tx_2p");
-        node.Get()->SetTint(s_p2Tx2pTint);
+        node = scene->fn_803666B4("tx_1p");
+        node->SetTint(s_p2Tx1pTint);
+        node = scene->fn_803666B4("tx_2p");
+        node->SetTint(s_p2Tx2pTint);
         scene = m_project->GetScene("1PCharaSelect");
-        node = scene.Get()->fn_803666B4("shadow_1p");
-        node.Get()->SetTint(s_p2Shadow1pTint);
+        node = scene->fn_803666B4("shadow_1p");
+        node->SetTint(s_p2Shadow1pTint);
         scene = m_project->GetScene("2PCharaSelect");
-        node = scene.Get()->fn_803666B4("shadow_2p");
-        node.Get()->SetTint(s_p2Shadow2pTint);
+        node = scene->fn_803666B4("shadow_2p");
+        node->SetTint(s_p2Shadow2pTint);
         field_0x38 = 1;
         m_step = 3;
         m_selectShown = false;
@@ -370,10 +370,10 @@ bool Phase::phaseImpl::fn_802C2238() {
         if (!m_selectShown) {
             scene = m_project->GetScene("Cursor2P");
             if (scene->IsPaused()) {
-                scene.Get()->SetMotion("Select");
-                scene.Get()->SetFrame(scene.Get()->GetMotionStart("Select"));
-                scene.Get()->SetEndRepeatType(Chao::CSD::MOTION_REPEAT_LOOP);
-                scene.Get()->Resume();
+                scene->SetMotion("Select");
+                scene->SetFrame(scene->GetMotionStart("Select"));
+                scene->SetEndRepeatType(Chao::CSD::MOTION_REPEAT_LOOP);
+                scene->Resume();
                 m_selectShown = true;
             }
         }
@@ -388,10 +388,10 @@ bool Phase::phaseImpl::fn_802C2238() {
                 ->field_0x11C[1] = fn_802B7CE0();
 #endif
             scene = m_project->GetScene("Cursor2P");
-            scene.Get()->SetMotion("On");
-            scene.Get()->SetFrame(scene.Get()->GetMotionStart("On"));
-            scene.Get()->SetEndRepeatType(Chao::CSD::MOTION_REPEAT_ONCE);
-            scene.Get()->Resume();
+            scene->SetMotion("On");
+            scene->SetFrame(scene->GetMotionStart("On"));
+            scene->SetEndRepeatType(Chao::CSD::MOTION_REPEAT_ONCE);
+            scene->Resume();
             fn_801D51A0(Singleton<UnkSoundManager_80053164,
                                   CreateStatic<UnkSoundManager_80053164> >::Instance(),
                         0x1A, -1, -1);
@@ -408,21 +408,21 @@ bool Phase::phaseImpl::fn_802C2238() {
                                   CreateStatic<UnkSoundManager_80053164> >::Instance(),
                         0xE004, 0, NULL);
             scene = m_project->GetScene("Cursor2P");
-            scene.Get()->SetMotion("Close");
-            scene.Get()->SetFrame(scene.Get()->GetMotionStart("Close"));
-            scene.Get()->SetEndRepeatType(Chao::CSD::MOTION_REPEAT_ONCE);
-            scene.Get()->Resume();
+            scene->SetMotion("Close");
+            scene->SetFrame(scene->GetMotionStart("Close"));
+            scene->SetEndRepeatType(Chao::CSD::MOTION_REPEAT_ONCE);
+            scene->Resume();
             scene = m_project->GetScene("Kazari");
-            node = scene.Get()->fn_803666B4("tx_1p");
-            node.Get()->SetTint(s_p1Tx1pTint);
-            node = scene.Get()->fn_803666B4("tx_2p");
-            node.Get()->SetTint(s_p1Tx2pTint);
+            node = scene->fn_803666B4("tx_1p");
+            node->SetTint(s_p1Tx1pTint);
+            node = scene->fn_803666B4("tx_2p");
+            node->SetTint(s_p1Tx2pTint);
             scene = m_project->GetScene("1PCharaSelect");
-            node = scene.Get()->fn_803666B4("shadow_1p");
-            node.Get()->SetTint(s_p1Shadow1pTint);
+            node = scene->fn_803666B4("shadow_1p");
+            node->SetTint(s_p1Shadow1pTint);
             scene = m_project->GetScene("2PCharaSelect");
-            node = scene.Get()->fn_803666B4("shadow_2p");
-            node.Get()->SetTint(s_p1Shadow2pTint);
+            node = scene->fn_803666B4("shadow_2p");
+            node->SetTint(s_p1Shadow2pTint);
             m_step = 1;
         } else if (fn_802C1A14(&m_settings.Get().cursor[1], 5)) {
             fn_801D560C(Singleton<UnkSoundManager_80053164,
@@ -436,44 +436,44 @@ bool Phase::phaseImpl::fn_802C2238() {
             break;
         }
         scene = m_project->GetScene("Kazari");
-        node = scene.Get()->fn_803666B4("tx_1p");
-        node.Get()->SetTint(s_doneTx1pTint);
-        node = scene.Get()->fn_803666B4("tx_2p");
-        node.Get()->SetTint(s_doneTx2pTint);
+        node = scene->fn_803666B4("tx_1p");
+        node->SetTint(s_doneTx1pTint);
+        node = scene->fn_803666B4("tx_2p");
+        node->SetTint(s_doneTx2pTint);
         scene = m_project->GetScene("1PCharaSelect");
-        node = scene.Get()->fn_803666B4("shadow_1p");
-        node.Get()->SetTint(s_doneShadow1pTint);
+        node = scene->fn_803666B4("shadow_1p");
+        node->SetTint(s_doneShadow1pTint);
         scene = m_project->GetScene("2PCharaSelect");
-        node = scene.Get()->fn_803666B4("shadow_2p");
-        node.Get()->SetTint(s_doneShadow2pTint);
+        node = scene->fn_803666B4("shadow_2p");
+        node->SetTint(s_doneShadow2pTint);
         field_0x38 = 0;
         m_selectShown = false;
         m_step = 5;
         break;
     case 5:
         scene = m_project->GetScene("Kazari");
-        scene.Get()->SetMotion("ArenaOpen");
-        scene.Get()->SetFrame(scene.Get()->GetMotionStart("ArenaOpen"));
-        scene.Get()->SetSpeed(1.0f);
-        scene.Get()->Resume();
+        scene->SetMotion("ArenaOpen");
+        scene->SetFrame(scene->GetMotionStart("ArenaOpen"));
+        scene->SetSpeed(1.0f);
+        scene->Resume();
         scene = m_project->GetScene("1PCharaSelect");
-        scene.Get()->SetMotion("1PClose");
-        scene.Get()->SetFrame(scene.Get()->GetMotionStart("1PClose"));
-        scene.Get()->Resume();
+        scene->SetMotion("1PClose");
+        scene->SetFrame(scene->GetMotionStart("1PClose"));
+        scene->Resume();
         scene = m_project->GetScene("Cursor1P");
-        scene.Get()->SetMotion("Close");
-        scene.Get()->SetFrame(scene.Get()->GetMotionStart("Close"));
-        scene.Get()->SetEndRepeatType(Chao::CSD::MOTION_REPEAT_ONCE);
-        scene.Get()->Resume();
+        scene->SetMotion("Close");
+        scene->SetFrame(scene->GetMotionStart("Close"));
+        scene->SetEndRepeatType(Chao::CSD::MOTION_REPEAT_ONCE);
+        scene->Resume();
         scene = m_project->GetScene("2PCharaSelect");
-        scene.Get()->SetMotion("2PClose");
-        scene.Get()->SetFrame(scene.Get()->GetMotionStart("2PClose"));
-        scene.Get()->Resume();
+        scene->SetMotion("2PClose");
+        scene->SetFrame(scene->GetMotionStart("2PClose"));
+        scene->Resume();
         scene = m_project->GetScene("Cursor2P");
-        scene.Get()->SetMotion("Close");
-        scene.Get()->SetFrame(scene.Get()->GetMotionStart("Close"));
-        scene.Get()->SetEndRepeatType(Chao::CSD::MOTION_REPEAT_ONCE);
-        scene.Get()->Resume();
+        scene->SetMotion("Close");
+        scene->SetFrame(scene->GetMotionStart("Close"));
+        scene->SetEndRepeatType(Chao::CSD::MOTION_REPEAT_ONCE);
+        scene->Resume();
         fn_802C3F3C(2, true);
         break;
     }
@@ -496,11 +496,11 @@ bool Phase::phaseImpl::fn_802C1BA0() {
     switch (m_step) {
     case 0:
         scene = m_project->GetScene("Arena");
-        scene.Get()->SetMotion("ArenaOpen");
-        scene.Get()->SetFrame(scene.Get()->GetMotionStart("ArenaOpen"));
-        scene.Get()->SetSpeed(1.0f);
-        scene.Get()->SetEndRepeatType(Chao::CSD::MOTION_REPEAT_ONCE);
-        scene.Get()->Resume();
+        scene->SetMotion("ArenaOpen");
+        scene->SetFrame(scene->GetMotionStart("ArenaOpen"));
+        scene->SetSpeed(1.0f);
+        scene->SetEndRepeatType(Chao::CSD::MOTION_REPEAT_ONCE);
+        scene->Resume();
         m_selectShown = false;
         m_step = 1;
         break;
@@ -510,19 +510,19 @@ bool Phase::phaseImpl::fn_802C1BA0() {
             if (!scene->IsPaused()) {
                 break;
             }
-            scene.Get()->SetMotion("Select");
-            scene.Get()->SetFrame(scene.Get()->GetMotionStart("Select"));
-            scene.Get()->SetEndRepeatType(Chao::CSD::MOTION_REPEAT_LOOP);
-            scene.Get()->Resume();
+            scene->SetMotion("Select");
+            scene->SetFrame(scene->GetMotionStart("Select"));
+            scene->SetEndRepeatType(Chao::CSD::MOTION_REPEAT_LOOP);
+            scene->Resume();
             m_selectShown = true;
         } else {
             scene = m_project->GetScene("Arena");
             if (m_settings.Get().field_0x8 == 0) {
-                scene.Get()->fn_803666B4("tx_3match").Get()->ClearTint();
-                scene.Get()->fn_803666B4("tx_1match").Get()->SetTint(s_oneMatchTint);
+                scene->fn_803666B4("tx_3match")->ClearTint();
+                scene->fn_803666B4("tx_1match")->SetTint(s_oneMatchTint);
             } else {
-                scene.Get()->fn_803666B4("tx_3match").Get()->SetTint(s_threeMatchTint);
-                scene.Get()->fn_803666B4("tx_1match").Get()->ClearTint();
+                scene->fn_803666B4("tx_3match")->SetTint(s_threeMatchTint);
+                scene->fn_803666B4("tx_1match")->ClearTint();
             }
         }
         if (fn_802B7D5C(1, 4) || fn_802B7D5C(1, 5)) {
@@ -542,14 +542,14 @@ bool Phase::phaseImpl::fn_802C1BA0() {
                                   CreateStatic<UnkSoundManager_80053164> >::Instance(),
                         0xE004, 0, NULL);
             scene = m_project->GetScene("Arena");
-            scene.Get()->SetMotion("ArenaOpen");
-            scene.Get()->SetFrame(scene.Get()->GetMotionEnd("ArenaOpen"));
-            scene.Get()->SetSpeed(-1.0f);
-            scene.Get()->SetStartRepeatType(Chao::CSD::MOTION_REPEAT_ONCE);
-            scene.Get()->Resume();
+            scene->SetMotion("ArenaOpen");
+            scene->SetFrame(scene->GetMotionEnd("ArenaOpen"));
+            scene->SetSpeed(-1.0f);
+            scene->SetStartRepeatType(Chao::CSD::MOTION_REPEAT_ONCE);
+            scene->Resume();
             scene = m_project->GetScene("Kazari");
-            scene.Get()->SetSpeed(-1.0f);
-            scene.Get()->Resume();
+            scene->SetSpeed(-1.0f);
+            scene->Resume();
             fn_802C3F3C(1, true);
         } else if (fn_802B7D5C(3, 4) || fn_802B7D5C(3, 5)) {
             if (m_settings.Get().field_0x8 != 0) {
@@ -654,15 +654,15 @@ void Phase::phaseImpl::fn_802C1028() {
     Chao::CSD::Vector2 position;
 
     kazari = m_project->GetScene("Kazari");
-    node = kazari.Get()->fn_803666B4("Null_box");
+    node = kazari->fn_803666B4("Null_box");
     origin = node->GetTranslation();
-    node = kazari.Get()->fn_803666B4("box_chara");
+    node = kazari->fn_803666B4("box_chara");
     position = node->GetTranslation();
     origin.x += position.x;
     origin.y += position.y;
 
     for (int i = 0; i < 6; i++) {
-        kazari.Get()->fn_803666B4(s_boxNames[i]).Get()->SetHidden(0);
+        kazari->fn_803666B4(s_boxNames[i])->SetHidden(0);
     }
 
     int box;
@@ -676,8 +676,8 @@ void Phase::phaseImpl::fn_802C1028() {
         }
         box = m_settings.Get().cursor[player];
         if (player <= field_0x38) {
-            node = kazari.Get()->fn_803666B4(s_boxNames[box]);
-            node.Get()->SetHidden(1);
+            node = kazari->fn_803666B4(s_boxNames[box]);
+            node->SetHidden(1);
         }
         //! @bug field_0x38 is only ever set to 0 or 1, so player 0 always looks up its box. When it
         //! is 0, player 1 skips the lookup and reads the node left by player 0's iteration, its
@@ -685,35 +685,35 @@ void Phase::phaseImpl::fn_802C1028() {
         position = node->GetTranslation();
         position.x += origin.x;
         position.y += origin.y;
-        node = cursorScene.Get()->fn_803666B4(s_cursorNodes[player]);
-        node.Get()->SetTranslation(position);
-        node = charaScene.Get()->fn_803666B4(s_charaNodes[player]);
-        node.Get()->SetPattern(box);
+        node = cursorScene->fn_803666B4(s_cursorNodes[player]);
+        node->SetTranslation(position);
+        node = charaScene->fn_803666B4(s_charaNodes[player]);
+        node->SetPattern(box);
     }
 
     RCPtr<CScene> arena = m_project->GetScene("Arena");
     if (m_settings.Get().field_0x8 == 0) {
         for (int corner = 0; corner < 4; corner++) {
-            arena.Get()->fn_803666B4("tx_3match").Get()->SetColor(corner, s_threeMatchOnColor);
-            arena.Get()->fn_803666B4("tx_1match").Get()->SetColor(corner, s_oneMatchOffColor);
+            arena->fn_803666B4("tx_3match")->SetColor(corner, s_threeMatchOnColor);
+            arena->fn_803666B4("tx_1match")->SetColor(corner, s_oneMatchOffColor);
         }
-        arena.Get()->fn_803666B4("pic1").Get()->SetPattern(1);
-        arena.Get()->fn_803666B4("pic2").Get()->SetPattern(1);
-        arena.Get()->fn_803666B4("pic3").Get()->SetPattern(1);
-        arena.Get()->fn_803666B4("pic1_on").Get()->SetHidden(1);
-        arena.Get()->fn_803666B4("pic2_on").Get()->SetHidden(1);
-        arena.Get()->fn_803666B4("pic3_on").Get()->SetHidden(1);
+        arena->fn_803666B4("pic1")->SetPattern(1);
+        arena->fn_803666B4("pic2")->SetPattern(1);
+        arena->fn_803666B4("pic3")->SetPattern(1);
+        arena->fn_803666B4("pic1_on")->SetHidden(1);
+        arena->fn_803666B4("pic2_on")->SetHidden(1);
+        arena->fn_803666B4("pic3_on")->SetHidden(1);
     } else {
         for (int corner = 0; corner < 4; corner++) {
-            arena.Get()->fn_803666B4("tx_3match").Get()->SetColor(corner, s_threeMatchOffColor);
-            arena.Get()->fn_803666B4("tx_1match").Get()->SetColor(corner, s_oneMatchOnColor);
+            arena->fn_803666B4("tx_3match")->SetColor(corner, s_threeMatchOffColor);
+            arena->fn_803666B4("tx_1match")->SetColor(corner, s_oneMatchOnColor);
         }
-        arena.Get()->fn_803666B4("pic1").Get()->SetPattern(0);
-        arena.Get()->fn_803666B4("pic2").Get()->SetPattern(0);
-        arena.Get()->fn_803666B4("pic3").Get()->SetPattern(0);
-        arena.Get()->fn_803666B4("pic1_on").Get()->SetHidden(m_settings.Get().field_0x8 != 1);
-        arena.Get()->fn_803666B4("pic2_on").Get()->SetHidden(m_settings.Get().field_0x8 != 2);
-        arena.Get()->fn_803666B4("pic3_on").Get()->SetHidden(m_settings.Get().field_0x8 != 3);
+        arena->fn_803666B4("pic1")->SetPattern(0);
+        arena->fn_803666B4("pic2")->SetPattern(0);
+        arena->fn_803666B4("pic3")->SetPattern(0);
+        arena->fn_803666B4("pic1_on")->SetHidden(m_settings.Get().field_0x8 != 1);
+        arena->fn_803666B4("pic2_on")->SetHidden(m_settings.Get().field_0x8 != 2);
+        arena->fn_803666B4("pic3_on")->SetHidden(m_settings.Get().field_0x8 != 3);
     }
 }
 

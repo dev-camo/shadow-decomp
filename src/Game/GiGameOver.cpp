@@ -75,21 +75,21 @@ GiGameOver::GiGameOver(Task *parent) : Task(parent) {
         m_project->fn_8036D598(0);
 
         RCPtr<CScene> scene = m_project->GetScene("GameOver");
-        if (scene.Get() != 0) {
+        if (scene != NULL) {
             if (lbl_8057D6A0.field_0xA8.field_0xA) {
-                scene.Get()->SetMotion("ContinueOpen");
+                scene->SetMotion("ContinueOpen");
                 m_state = 1;
             } else {
-                scene.Get()->SetMotion("GameoverOpen");
+                scene->SetMotion("GameoverOpen");
                 m_state = 0;
             }
-            scene.Get()->SetEndRepeatType(Chao::CSD::MOTION_REPEAT_ONCE);
+            scene->SetEndRepeatType(Chao::CSD::MOTION_REPEAT_ONCE);
         }
 
         scene = m_project->GetScene("Loop");
-        if (scene.Get() != 0) {
-            scene.Get()->SetMotion("Loop");
-            scene.Get()->SetEndRepeatType(Chao::CSD::MOTION_REPEAT_LOOP);
+        if (scene != NULL) {
+            scene->SetMotion("Loop");
+            scene->SetEndRepeatType(Chao::CSD::MOTION_REPEAT_LOOP);
         }
     }
 
@@ -125,29 +125,29 @@ void GiGameOver::Update(float dt) {
     switch (m_state) {
     case 0:
         if (scene->IsPaused()) {
-            scene.Get()->SetMotion("ContinueOpen");
-            scene.Get()->SetFrame(scene.Get()->GetMotionStart("ContinueOpen"));
-            scene.Get()->SetEndRepeatType(Chao::CSD::MOTION_REPEAT_ONCE);
-            scene.Get()->Resume();
+            scene->SetMotion("ContinueOpen");
+            scene->SetFrame(scene->GetMotionStart("ContinueOpen"));
+            scene->SetEndRepeatType(Chao::CSD::MOTION_REPEAT_ONCE);
+            scene->Resume();
             m_state++;
         }
         break;
     case 1:
         if (scene->IsPaused()) {
-            scene.Get()->SetMotion("Select");
-            scene.Get()->SetFrame(scene.Get()->GetMotionStart("Select"));
-            scene.Get()->SetEndRepeatType(Chao::CSD::MOTION_REPEAT_LOOP);
-            scene.Get()->Resume();
+            scene->SetMotion("Select");
+            scene->SetFrame(scene->GetMotionStart("Select"));
+            scene->SetEndRepeatType(Chao::CSD::MOTION_REPEAT_LOOP);
+            scene->Resume();
             m_busy = false;
             m_state++;
         }
         break;
     case 2:
         if (m_confirmed) {
-            scene.Get()->SetMotion("On");
-            scene.Get()->SetFrame(scene.Get()->GetMotionStart("On"));
-            scene.Get()->SetEndRepeatType(Chao::CSD::MOTION_REPEAT_ONCE);
-            scene.Get()->Resume();
+            scene->SetMotion("On");
+            scene->SetFrame(scene->GetMotionStart("On"));
+            scene->SetEndRepeatType(Chao::CSD::MOTION_REPEAT_ONCE);
+            scene->Resume();
             if (m_yes) {
                 if (!lbl_8057D6A0.field_0xA8.field_0xA) {
                     fn_801D51A0(UnkSoundManagerSingleton_80053164::Instance(), 0x2A, -1, -1);
@@ -166,11 +166,11 @@ void GiGameOver::Update(float dt) {
     case 3:
         m_wait -= dt;
         if (m_wait < 0.0f) {
-            scene.Get()->SetMotion("ContinueOpen");
-            scene.Get()->SetFrame(scene.Get()->GetMotionEnd("ContinueOpen"));
-            scene.Get()->SetSpeed(-1.0f);
-            scene.Get()->SetStartRepeatType(Chao::CSD::MOTION_REPEAT_ONCE);
-            scene.Get()->Resume();
+            scene->SetMotion("ContinueOpen");
+            scene->SetFrame(scene->GetMotionEnd("ContinueOpen"));
+            scene->SetSpeed(-1.0f);
+            scene->SetStartRepeatType(Chao::CSD::MOTION_REPEAT_ONCE);
+            scene->Resume();
             m_state++;
         }
         break;
@@ -183,21 +183,21 @@ void GiGameOver::Update(float dt) {
 
     for (int corner = 0; corner < 4; corner++) {
         if (m_yes) {
-            scene.Get()->fn_803666B4("yes").Get()->SetColor(corner, s_yesChosen);
-            scene.Get()->fn_803666B4("no").Get()->SetColor(corner, s_noUnchosen);
+            scene->fn_803666B4("yes")->SetColor(corner, s_yesChosen);
+            scene->fn_803666B4("no")->SetColor(corner, s_noUnchosen);
         } else {
-            scene.Get()->fn_803666B4("yes").Get()->SetColor(corner, s_yesUnchosen);
-            scene.Get()->fn_803666B4("no").Get()->SetColor(corner, s_noChosen);
+            scene->fn_803666B4("yes")->SetColor(corner, s_yesUnchosen);
+            scene->fn_803666B4("no")->SetColor(corner, s_noChosen);
         }
     }
 
     if (m_state == 2) {
         if (m_yes) {
-            scene.Get()->fn_803666B4("yes").Get()->ClearTint();
-            scene.Get()->fn_803666B4("no").Get()->SetTint(s_noTint);
+            scene->fn_803666B4("yes")->ClearTint();
+            scene->fn_803666B4("no")->SetTint(s_noTint);
         } else {
-            scene.Get()->fn_803666B4("yes").Get()->SetTint(s_yesTint);
-            scene.Get()->fn_803666B4("no").Get()->ClearTint();
+            scene->fn_803666B4("yes")->SetTint(s_yesTint);
+            scene->fn_803666B4("no")->ClearTint();
         }
     }
 

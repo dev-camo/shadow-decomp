@@ -86,7 +86,7 @@ void folderPause::fn_800BA734(CProject *project) {
                     break;
                 }
 
-                if (node.Get() != lbl_805EE11C.Get()) {
+                if (node != lbl_805EE11C) {
                     node->SetPattern(0);
                 }
             }

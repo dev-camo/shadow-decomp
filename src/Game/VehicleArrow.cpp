@@ -153,7 +153,7 @@ void VehicleArrowImpl::OnDraw(RednerDrawArgs &args) {
     if (lbl_8057D6A0.field_0x148.field_0x0[0] && m_visible && m_project != 0) {
         RCPtr<CScene> scene = m_project->GetScene("VHArrow");
 
-        if (scene.Get() != 0) {
+        if (scene != NULL) {
             int screen = UnkSingleton_8000DCC0::Instance()->fn_800623A0();
 
             if (screen == 0) {

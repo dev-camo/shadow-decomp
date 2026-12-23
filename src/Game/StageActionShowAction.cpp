@@ -90,11 +90,11 @@ void ShowAction::fn_8017458C() {
                 break;
             }
             scene = m_project->GetScene("Start");
-            if (scene.Get() != 0) {
-                scene.Get()->SetMotion("1P");
-                scene.Get()->SetEndRepeatType(Chao::CSD::MOTION_REPEAT_ONCE);
-                scene.Get()->SetFrame(scene.Get()->GetMotionStart("1P"));
-                scene.Get()->Resume();
+            if (scene != NULL) {
+                scene->SetMotion("1P");
+                scene->SetEndRepeatType(Chao::CSD::MOTION_REPEAT_ONCE);
+                scene->SetFrame(scene->GetMotionStart("1P"));
+                scene->Resume();
             }
             m_sceneStarted = true;
         } else if (UnkObject_801723E0::Instance()->field_0x0 == 0) {
@@ -136,11 +136,11 @@ void ShowAction::fn_8017458C() {
                 break;
             }
             scene = m_project->GetScene("Start");
-            if (scene.Get() != 0) {
-                scene.Get()->SetMotion("2P");
-                scene.Get()->SetEndRepeatType(Chao::CSD::MOTION_REPEAT_ONCE);
-                scene.Get()->SetFrame(scene.Get()->GetMotionStart("2P"));
-                scene.Get()->Resume();
+            if (scene != NULL) {
+                scene->SetMotion("2P");
+                scene->SetEndRepeatType(Chao::CSD::MOTION_REPEAT_ONCE);
+                scene->SetFrame(scene->GetMotionStart("2P"));
+                scene->Resume();
             }
             m_sceneStarted = true;
         } else if (UnkObject_801723E0::Instance()->field_0x0 == 0) {
@@ -161,11 +161,11 @@ void ShowAction::fn_8017458C() {
                 break;
             }
             scene = m_project->GetScene("Start");
-            if (scene.Get() != 0) {
-                scene.Get()->SetMotion("Start");
-                scene.Get()->SetEndRepeatType(Chao::CSD::MOTION_REPEAT_ONCE);
-                scene.Get()->SetFrame(scene.Get()->GetMotionStart("Start"));
-                scene.Get()->Resume();
+            if (scene != NULL) {
+                scene->SetMotion("Start");
+                scene->SetEndRepeatType(Chao::CSD::MOTION_REPEAT_ONCE);
+                scene->SetFrame(scene->GetMotionStart("Start"));
+                scene->Resume();
             }
             m_sceneStarted = true;
         } else if (scene->IsPaused()) {

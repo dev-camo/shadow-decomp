@@ -133,17 +133,17 @@ GiHPGaugeEnemyImpl::GiHPGaugeEnemyImpl() {
             RCPtr<CNode> node;
 
             node = scene->fn_803666B4("outline");
-            if (node.Get() != 0) {
+            if (node != NULL) {
                 m_outlineX = node->GetTranslateX();
             }
 
             node = scene->fn_803666B4("outlinel");
-            if (node.Get() != 0) {
+            if (node != NULL) {
                 m_outlineLeftX = node->GetTranslateX();
             }
 
             node = scene->fn_803666B4("outliner");
-            if (node.Get() != 0) {
+            if (node != NULL) {
                 m_outlineRightX = node->GetTranslateX();
             }
         }
@@ -203,7 +203,7 @@ void GiHPGaugeEnemyImpl::UpdateOutline(RCPtr<CScene> scene) {
     RCPtr<CNode> left = scene->fn_803666B4("outlinel");
     RCPtr<CNode> right = scene->fn_803666B4("outliner");
 
-    if (outline.Get() == 0 || left.Get() == 0 || right.Get() == 0) {
+    if (!outline || !left || !right) {
         return;
     }
 
@@ -219,7 +219,7 @@ void GiHPGaugeEnemyImpl::OnDraw(RednerDrawArgs &args) {
     if (lbl_8057D6A0.field_0x148.field_0x0[0] && m_enabled && m_project != 0) {
         RCPtr<CScene> scene = m_project->GetScene("HPBar");
 
-        if (scene.Get() != 0) {
+        if (scene != NULL) {
             int screen = UnkSingleton_8000DCC0::Instance()->fn_800623A0();
 
             if (!PlaceScene(scene, screen)) {

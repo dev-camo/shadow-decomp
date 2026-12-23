@@ -795,7 +795,7 @@ void ResultTask::ShowRank() {
             }
         }
     }
-    node.Get()->SetPattern(rank);
+    node->SetPattern(rank);
     m_rank.fn_8003DA58("RankOpen", 1);
     lbl_8057D6A0.field_0xA8.rank = static_cast<UnkRank>(rank);
 }

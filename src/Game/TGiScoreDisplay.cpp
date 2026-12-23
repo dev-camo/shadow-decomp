@@ -128,19 +128,19 @@ TGiScoreDisplayImpl::TGiScoreDisplayImpl() {
 
         RCPtr<CScene> scene;
         scene = m_project->GetScene("Star");
-        if (scene.Get() != 0) {
+        if (scene != NULL) {
             RCPtr<CNode> node;
-            if ((node = scene.Get()->fn_803666B4("star1P_1")).Get() != 0) {
-                node.Get()->SetHidden(1);
+            if ((node = scene->fn_803666B4("star1P_1"))) {
+                node->SetHidden(1);
             }
-            if ((node = scene.Get()->fn_803666B4("star1P_2")).Get() != 0) {
-                node.Get()->SetHidden(1);
+            if ((node = scene->fn_803666B4("star1P_2"))) {
+                node->SetHidden(1);
             }
-            if ((node = scene.Get()->fn_803666B4("star2P_1")).Get() != 0) {
-                node.Get()->SetHidden(1);
+            if ((node = scene->fn_803666B4("star2P_1"))) {
+                node->SetHidden(1);
             }
-            if ((node = scene.Get()->fn_803666B4("star2P_2")).Get() != 0) {
-                node.Get()->SetHidden(1);
+            if ((node = scene->fn_803666B4("star2P_2"))) {
+                node->SetHidden(1);
             }
         }
     } else {
@@ -197,34 +197,34 @@ void TGiScoreDisplayImpl::OnDraw(RednerDrawArgs &args) {
 
         /* Each player's two stars show the rounds that player has won. */
         RCPtr<CScene> scene = m_project->GetScene("Star");
-        if (scene.Get() != 0) {
+        if (scene != NULL) {
             RCPtr<CNode> node;
-            if ((node = scene.Get()->fn_803666B4("star1P_1")).Get() != 0) {
+            if ((node = scene->fn_803666B4("star1P_1"))) {
                 if (lbl_8057D6A0.field_0xCC.field_0x68 > 0) {
-                    node.Get()->SetHidden(0);
+                    node->SetHidden(0);
                 } else {
-                    node.Get()->SetHidden(1);
+                    node->SetHidden(1);
                 }
             }
-            if ((node = scene.Get()->fn_803666B4("star1P_2")).Get() != 0) {
+            if ((node = scene->fn_803666B4("star1P_2"))) {
                 if (lbl_8057D6A0.field_0xCC.field_0x68 > 1) {
-                    node.Get()->SetHidden(0);
+                    node->SetHidden(0);
                 } else {
-                    node.Get()->SetHidden(1);
+                    node->SetHidden(1);
                 }
             }
-            if ((node = scene.Get()->fn_803666B4("star2P_1")).Get() != 0) {
+            if ((node = scene->fn_803666B4("star2P_1"))) {
                 if (lbl_8057D6A0.field_0xCC.field_0x6C > 0) {
-                    node.Get()->SetHidden(0);
+                    node->SetHidden(0);
                 } else {
-                    node.Get()->SetHidden(1);
+                    node->SetHidden(1);
                 }
             }
-            if ((node = scene.Get()->fn_803666B4("star2P_2")).Get() != 0) {
+            if ((node = scene->fn_803666B4("star2P_2"))) {
                 if (lbl_8057D6A0.field_0xCC.field_0x6C > 1) {
-                    node.Get()->SetHidden(0);
+                    node->SetHidden(0);
                 } else {
-                    node.Get()->SetHidden(1);
+                    node->SetHidden(1);
                 }
             }
         }
