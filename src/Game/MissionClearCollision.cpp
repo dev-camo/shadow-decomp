@@ -39,7 +39,7 @@ MissionClearCollision::MissionClearCollision(Task *parent, UnkGadgetOwner_800C9C
     m_charInfo = fn_8015CD90(0x85, 4);
     CopyFromOwner(owner);
 
-    if (m_params.type != 1) {
+    if (m_params.type != MISSION_NORMAL) {
         m_object = fn_802B4254(m_params.type, 0);
         fn_802B4510(m_object.get(), 1);
 

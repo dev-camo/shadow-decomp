@@ -118,7 +118,7 @@ Meteors::Meteors(Task *task, const Fn8040Vector3 &position, const UnkRotation3 &
     m_charInfo->m_position = position;
     m_charInfo->m_rotation = rotation;
     m_object = fn_801E72DC(0xA800);
-    m_model = fn_8015F800(1, "METEORS.BIN");
+    m_model = fn_8015F800(RESOURCE_STAGE_GADGET, "METEORS.BIN");
     m_model->fn_80162A68(0, 0);
     m_model->fn_80162424(0);
     UnkModelAtomicState *atomicState = m_model->fn_80162298(0);

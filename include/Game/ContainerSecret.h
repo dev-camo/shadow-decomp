@@ -95,11 +95,12 @@ class ContainerSecret : public GadgetPickup::PickupBase {
      * installs OnCommand as its command unit's handler, creates its target (fn_801E4160 with 0x80
      * and 30), calls its fn_801DC984 with "ContainerSecret", stores 4 in its word at 0x5C and
      * installs OnSetGrabPosition as its grab position handler. Then it loads the model from
-     * CONTAINERSECRET.BIN (fn_8015F800 with 0), calls its fn_80162A68 with MODEL_INDEX and 1 and
-     * its fn_80161FC8 with 0 and m_charInfo and, when the attack object of the model's part 0
-     * locks, clears its byte at 0x54, sets its byte at 0x55 and installs OnAttack as its second
-     * callback. Last it enters STATE_START and calls SetTransform with m_charInfo's position and
-     * rotation. It does not use owner, and it does not test the model or m_charInfo for null. */
+     * CONTAINERSECRET.BIN (fn_8015F800 with RESOURCE_COMMON_GADGET), calls its fn_80162A68 with
+     * MODEL_INDEX and 1 and its fn_80161FC8 with 0 and m_charInfo and, when the attack object of
+     * the model's part 0 locks, clears its byte at 0x54, sets its byte at 0x55 and installs
+     * OnAttack as its second callback. Last it enters STATE_START and calls SetTransform with
+     * m_charInfo's position and rotation. It does not use owner, and it does not test the model or
+     * m_charInfo for null. */
     virtual void Initialize(UnkGadgetOwner_800C9CD0 *owner);
     /* As ContainerNormal::Update, except STATE_BROKEN: it calls the model's fn_80161880 (without
      * testing the model pointer) and SpawnDebris, passes SELECT_SECRET, m_weapon and m_charInfo's

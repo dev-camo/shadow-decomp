@@ -80,7 +80,7 @@ GravitySignBoard::GravitySignBoard(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
     m_charInfo = fn_8015CD90(0x69, 4);
     ReadOwner(owner);
 
-    m_model = fn_8015F800(1, "GRAVITYSIGNBOARD.BIN");
+    m_model = fn_8015F800(RESOURCE_STAGE_GADGET, "GRAVITYSIGNBOARD.BIN");
     m_model->fn_80162A68(0, 0);
     m_model->fn_80161FC8(0, boost::weak_ptr<CharInfo>(m_charInfo));
 

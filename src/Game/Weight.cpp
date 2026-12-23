@@ -99,7 +99,7 @@ Weight::Weight(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(parent, ow
     m_charInfo = fn_8015CD90(0x27, 4);
     ReadOwner(m_owner);
 
-    m_model = fn_8015F800(0, "WEIGHT.BIN");
+    m_model = fn_8015F800(RESOURCE_COMMON_GADGET, "WEIGHT.BIN");
     m_model->fn_80162A68(0, 0);
     m_model->fn_80161F08("col", boost::weak_ptr<CharInfo>(m_charInfo));
 

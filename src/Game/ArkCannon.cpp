@@ -58,7 +58,7 @@ ArkCannon::ArkCannon(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
     for (u32 i = 0; i < kObjectCount; i++) {
         m_objects.push_back(fn_801E7128(boost::weak_ptr<CharInfo>(m_charInfo), 0x8800));
     }
-    m_model = fn_8015F800(1, "ARKCANNON.BIN");
+    m_model = fn_8015F800(RESOURCE_STAGE_GADGET, "ARKCANNON.BIN");
     SetupModel();
     UpdateModelMatrix();
 }

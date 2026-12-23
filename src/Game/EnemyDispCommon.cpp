@@ -69,11 +69,11 @@ void EnemyDispCommon::fn_8019B3A0() {
     }
     if (m_enemy->m_parameter->fn_8019B464() == 0) {
         if (fn_8020D1E8() & 1) {
-            field_0x2C = fn_802B4254(0, 0);
+            field_0x2C = fn_802B4254(MISSION_DARK, 0);
         }
     } else if (m_enemy->m_parameter->fn_8019B464() == 2) {
         if (fn_8020D1E8() & 4) {
-            field_0x2C = fn_802B4254(2, 0);
+            field_0x2C = fn_802B4254(MISSION_HERO, 0);
         }
     }
     if (field_0x2C) {

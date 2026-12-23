@@ -30,7 +30,7 @@ const char *TargetSwitch::s_name = "TargetSwitch";
 TargetSwitch::TargetSwitch(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(parent, owner) {
     m_name = s_name;
     m_charInfo = fn_8015CD90(4, 4);
-    m_model = fn_8015F800(0, "TARGETSWITCH.BIN");
+    m_model = fn_8015F800(RESOURCE_COMMON_GADGET, "TARGETSWITCH.BIN");
     m_model->fn_80162A68(0, 0);
     m_model->fn_80161F08("col", boost::weak_ptr<CharInfo>(m_charInfo));
 

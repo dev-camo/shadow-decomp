@@ -96,7 +96,7 @@ GiantLantern::GiantLantern(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
             attack->field_0x55 = 0;
         }
     } else {
-        m_object = fn_802B4254(0, 0);
+        m_object = fn_802B4254(MISSION_DARK, 0);
         fn_802B4498(m_object.get(), s_objectValue.value);
         fn_802B4510(m_object.get(), 1);
 

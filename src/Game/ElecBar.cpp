@@ -212,7 +212,7 @@ ElecBarSub::ElecBarSub(ElecBar *parent) : m_parent(parent) {
     m_charInfo->m_commandUnit->m_handler =
         CharCommandHandler(boost::bind(&ElecBarSub::OnCommand, this, _1));
 
-    m_model = new GadgetModelInfo(1, "BAR.BIN");
+    m_model = new GadgetModelInfo(RESOURCE_STAGE_GADGET, "BAR.BIN");
     m_model->fn_80162A68(0, 0);
     m_model->fn_8016239C("mat1");
     m_model->fn_8016239C("mat2");

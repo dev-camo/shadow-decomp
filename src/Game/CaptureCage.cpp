@@ -74,7 +74,7 @@ CaptureCage::CaptureCage(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(
     m_name = s_name;
     m_charInfo = fn_8015CB88(0x16, 4, "CaptureCage");
     CopyFromOwner(owner);
-    m_model = fn_8015F800(0, s_modelFile);
+    m_model = fn_8015F800(RESOURCE_COMMON_GADGET, s_modelFile);
     m_model->fn_80162A68(0, 0);
 
     if (m_model->fn_80161FC8(0, boost::weak_ptr<CharInfo>(m_charInfo))) {

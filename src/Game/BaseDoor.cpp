@@ -240,7 +240,7 @@ void SetBaseDoor::OnCollision(ColliDetectArgs &args) {
 }
 
 void SetBaseDoor::LoadModels(int index) {
-    m_model = fn_8015F800(1, s_modelFile);
+    m_model = fn_8015F800(RESOURCE_STAGE_GADGET, s_modelFile);
     m_model->fn_80162A68(index, 0);
     if (m_model->fn_80160C28(index)) {
         m_model->fn_8015FF60();
@@ -250,7 +250,7 @@ void SetBaseDoor::LoadModels(int index) {
 
     int motionIndex = index + MOTION_MODEL_OFFSET;
 
-    m_motionModel = fn_8015F800(1, s_modelFile);
+    m_motionModel = fn_8015F800(RESOURCE_STAGE_GADGET, s_modelFile);
     m_motionModel->fn_80162A68(motionIndex, 0);
     m_motionModel->fn_80160C28(motionIndex);
     m_model->fn_8015FF60();

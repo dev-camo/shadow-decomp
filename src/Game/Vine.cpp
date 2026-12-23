@@ -92,9 +92,9 @@ Vine::Vine(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(parent, owner)
     m_charInfo = fn_8015CB88(0x29, 4, "Vine");
     ReadOwner(owner);
 
-    m_models[0] = fn_8015F800(1, s_modelFile);
+    m_models[0] = fn_8015F800(RESOURCE_STAGE_GADGET, s_modelFile);
     m_models[0]->fn_801629D8(s_vine, 0);
-    m_models[1] = fn_8015F800(1, s_modelFile);
+    m_models[1] = fn_8015F800(RESOURCE_STAGE_GADGET, s_modelFile);
     m_models[1]->fn_801629D8(s_seed, 0);
     m_models[1]->fn_80162790();
     m_models[0]->fn_80160BA0(s_vine);

@@ -32,7 +32,7 @@ FootingRoll::FootingRoll(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
         CharCommandHandler(boost::bind(&FootingRoll::OnCommand, this, _1));
 
     ReadOwner(owner);
-    m_model = fn_8015F800(1, "FOOTINGROLL.BIN");
+    m_model = fn_8015F800(RESOURCE_STAGE_GADGET, "FOOTINGROLL.BIN");
     m_model->fn_80162A68(m_params.model, 1);
     m_model->fn_80161FC8(m_params.model * 2, m_charInfo);
     m_model->fn_80161FC8(m_params.model * 2 + 1, m_charInfo);

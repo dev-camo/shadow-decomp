@@ -100,7 +100,7 @@ Catapult::Catapult(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(parent
         CharCommandHandler(boost::bind(&Catapult::OnCommand, this, _1));
 
     m_modelIndex = m_params.model;
-    m_model = fn_8015F800(1, "CATAPULT.BIN");
+    m_model = fn_8015F800(RESOURCE_STAGE_GADGET, "CATAPULT.BIN");
     m_model->fn_80162A68(m_modelIndex, 0);
     m_model->fn_80160C28(m_modelIndex);
     m_model->fn_8015FF60();

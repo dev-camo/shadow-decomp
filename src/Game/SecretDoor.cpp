@@ -101,7 +101,7 @@ SecretDoor::SecretDoor(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(pa
     m_charInfo = fn_8015CD90(0x14, 4);
     ReadOwner(owner);
 
-    m_model = fn_8015F800(0, s_modelFile);
+    m_model = fn_8015F800(RESOURCE_COMMON_GADGET, s_modelFile);
     m_model->fn_80162A68(0, 0);
     m_model->fn_80161F08("col0", boost::weak_ptr<CharInfo>(m_charInfo));
     m_model->fn_80161F08("col1", boost::weak_ptr<CharInfo>(m_charInfo));

@@ -153,7 +153,7 @@ void DiablonSet::CreateDiablon() {
         /* Declared and then assigned: the original default-constructs the pointer and assigns
          * the factory's result to it, which initializing it with the result does not do. */
         boost::shared_ptr<Boss::Diablon::Diablon> diablon;
-        diablon = fn_802D9B18(this, 0x16, params);
+        diablon = fn_802D9B18(this, RESOURCE_BOSS, params);
         diablon->fn_801DC984(lbl_805EC460);
         m_diablon = diablon;
 

@@ -46,7 +46,7 @@ CityGadget::CityGadget(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
     m_data = static_cast<CityGadgetState *>(owner->m_adapterState);
     m_charInfo = fn_8015CD90(0x52, 4);
     ReadOwner(owner);
-    m_model = fn_8015F800(1, "CITYGADGET.BIN");
+    m_model = fn_8015F800(RESOURCE_STAGE_GADGET, "CITYGADGET.BIN");
     SetupModel();
     UpdateModelMatrix();
     ApplyScale();

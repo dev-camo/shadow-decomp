@@ -436,16 +436,18 @@ void UnkModel_8006465C::UpdateMotionNodeCallback(_stMtnCallbackParam *args) {
     fn_800163F4(args->matrix, &matrix);
 }
 
-UnkWeaponModel_800631FC::UnkWeaponModel_800631FC(int kind, const UnkWeaponModelDesc_8006465C *desc)
-    : field_0x0(new UnkModel_8006465C(kind, boost::weak_ptr<CharInfo>(), desc)) {}
+UnkWeaponModel_800631FC::UnkWeaponModel_800631FC(int resourceKey,
+                                                 const UnkWeaponModelDesc_8006465C *desc)
+    : field_0x0(new UnkModel_8006465C(resourceKey, boost::weak_ptr<CharInfo>(), desc)) {}
 
 UnkWeaponModel_800631FC::UnkWeaponModel_800631FC(const boost::weak_ptr<CharInfo> &owner,
                                                  const UnkWeaponModelDesc_8006465C *desc)
-    : field_0x0(new UnkModel_8006465C(2, owner, desc)) {}
+    : field_0x0(new UnkModel_8006465C(RESOURCE_WEAPON, owner, desc)) {}
 
-UnkWeaponModel_800631FC::UnkWeaponModel_800631FC(const boost::weak_ptr<CharInfo> &owner, int kind,
+UnkWeaponModel_800631FC::UnkWeaponModel_800631FC(const boost::weak_ptr<CharInfo> &owner,
+                                                 int resourceKey,
                                                  const UnkWeaponModelDesc_8006465C *desc)
-    : field_0x0(new UnkModel_8006465C(kind, owner, desc)) {}
+    : field_0x0(new UnkModel_8006465C(resourceKey, owner, desc)) {}
 
 UnkWeaponModel_800631FC::~UnkWeaponModel_800631FC() {}
 

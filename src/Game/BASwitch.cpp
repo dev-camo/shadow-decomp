@@ -55,7 +55,7 @@ BASwitch::BASwitch(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(parent
     CopyFromOwner(owner);
     SetupModels();
 
-    m_object2 = fn_802B4254(0, 0);
+    m_object2 = fn_802B4254(MISSION_DARK, 0);
     fn_802B4510(m_object2.get(), 1);
     m_object = fn_801E7128(boost::weak_ptr<CharInfo>(m_charInfo), 0x80);
 
@@ -207,11 +207,11 @@ void BASwitch::Toggle() {
 }
 
 void BASwitch::SetupModels() {
-    m_models[0] = fn_8015F800(1, s_modelFile);
+    m_models[0] = fn_8015F800(RESOURCE_STAGE_GADGET, s_modelFile);
     m_models[0]->fn_80162A68(0, 0);
-    m_models[1] = fn_8015F800(1, s_modelFile);
+    m_models[1] = fn_8015F800(RESOURCE_STAGE_GADGET, s_modelFile);
     m_models[1]->fn_801629D8("blue", 0);
-    m_models[2] = fn_8015F800(1, s_modelFile);
+    m_models[2] = fn_8015F800(RESOURCE_STAGE_GADGET, s_modelFile);
     m_models[2]->fn_801629D8("red", 0);
     m_models[0]->fn_80160C28(0);
     m_models[0]->fn_8015FF60();

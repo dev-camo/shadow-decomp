@@ -5,6 +5,7 @@
 #include "Game/GadgetModelInfoStorage.h"
 #include "Game/UnkBitFlags_80014E04.h"
 #include "Game/UnkResource_80012700.h"
+#include "Game/UnkResourceKey.h"
 #include "Game/GadgetCharCollision.h"
 #include "Game/fn_804157E8_motion_range.h"
 #include "boost/shared_ptr.hpp"
@@ -49,10 +50,10 @@ CHECK_SIZEOF(UnkModelPart_8015FA78, 0xC);
  * - Probe and callback members may be empty; the per-frame update checks them before use. */
 class GadgetModelInfo {
   public:
-    GadgetModelInfo(int arg0, const char *fileName);
+    GadgetModelInfo(UnkResourceKey key, const char *fileName);
     /* The constructor that takes the model from the resource with the number id (USA (GUPE8P)
      * 0x80163F7C; behaviour and parameter types inferred, see fn_8015F9D8 below). */
-    GadgetModelInfo(int arg0, int id);
+    GadgetModelInfo(UnkResourceKey key, int id);
     virtual ~GadgetModelInfo();
 
     /* Finds a model entry by name and forwards its index and arg1 to fn_80162AD0
@@ -302,22 +303,22 @@ class GadgetModelInfo {
     /* 0x4C */ std::list<UnkModelPartData> field_0x4C;
     /* 0x58 */ std::list<UnkModelMotionData> field_0x58;
     /* 0x64 */ std::list<UnkModelProbeData> field_0x64;
-    /* The number of the resource group the model's data is taken from (both constructors pass it
-     * to UnkResourceManager_800122D4::GetData). */
-    /* 0x70 */ int field_0x70;
+    /* The resource file that the model's data is taken from (both constructors pass it to
+     * UnkResourceManager_800122D4::GetData). */
+    /* 0x70 */ UnkResourceKey field_0x70;
 };
 CHECK_SIZEOF(GadgetModelInfo, 0x74);
 
 /* Loads the model file fileName into a new GadgetModelInfo owned by the returned pointer (behaviour
- * inferred; arg0 is the first argument of the GadgetModelInfo constructor: most callers pass 1,
- * GoalRing passes 0 and Fan passes 0 or 1 depending on its form). */
-extern "C" boost::shared_ptr<GadgetModelInfo> fn_8015F800(int arg0, const char *fileName);
+ * inferred). key is the resource file that has it: the stage's own gadget file for most callers,
+ * the common one for GoalRing and others, and either for Fan and TurnOver, depending on their
+ * form. */
+extern "C" boost::shared_ptr<GadgetModelInfo> fn_8015F800(UnkResourceKey key, const char *fileName);
 /* As fn_8015F800, but the model comes from the resource with the number id (behaviour inferred: a
- * second GadgetModelInfo constructor at 0x80163F7C builds the model and passes arg0 and id to
- * UnkResourceManager_800122D4::GetData where the file-name constructor passes arg0 and the name to
- * UnkResourceManager_800122D4::GetData). The callers pass 0 and a model number (0xDF for the
- * SET_WEAPON gadget). */
-extern "C" boost::shared_ptr<GadgetModelInfo> fn_8015F9D8(int arg0, int id);
+ * second GadgetModelInfo constructor at 0x80163F7C builds the model and passes key and id to
+ * UnkResourceManager_800122D4::GetData where the file-name constructor passes key and the name).
+ * The callers pass RESOURCE_COMMON_GADGET and a model number (0xDF for the SET_WEAPON gadget). */
+extern "C" boost::shared_ptr<GadgetModelInfo> fn_8015F9D8(UnkResourceKey key, int id);
 
 /* Returns the word at 0x0 of the object at 0x34 of the model, or null when there is none: a name
  * (behaviour inferred from the ball, which looks it up with fn_80208888). */

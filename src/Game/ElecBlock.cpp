@@ -27,7 +27,7 @@ ElecBlock::ElecBlock(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(pare
     m_name = s_name;
     fn_800C9DBC(owner, &m_params, sizeof(m_params));
     m_charInfo = fn_8015CB88(0x56, 4, "ElecBlock");
-    m_model = new GadgetModelInfo(1, "BIGBLOCK.BIN");
+    m_model = new GadgetModelInfo(RESOURCE_STAGE_GADGET, "BIGBLOCK.BIN");
     m_loadedBlockType = m_params.blockType;
     m_model->fn_80162A68(m_loadedBlockType, 0);
     CopyFromOwner(m_owner);

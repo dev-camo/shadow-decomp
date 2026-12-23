@@ -63,9 +63,9 @@ SetEscapePlane::~SetEscapePlane() {
 void SetEscapePlane::Initialize() {
     m_charInfo = fn_8015CD90(0x7F, 4);
 
-    m_model = fn_8015F800(1, s_fileName);
+    m_model = fn_8015F800(RESOURCE_STAGE_GADGET, s_fileName);
     m_model->fn_80162A68(0, 0);
-    field_0x14 = fn_8015F800(1, s_fileName);
+    field_0x14 = fn_8015F800(RESOURCE_STAGE_GADGET, s_fileName);
     field_0x14->fn_80162A68(2, 0);
     m_model->fn_80161FC8(0, boost::weak_ptr<CharInfo>(m_charInfo));
 
@@ -79,7 +79,7 @@ void SetEscapePlane::Initialize() {
 
     FindFrames();
 
-    field_0x24 = fn_802B4254(0, 1);
+    field_0x24 = fn_802B4254(MISSION_DARK, 1);
     fn_802B4510(field_0x24.get(), 1);
 
     UpdateModelMatrix();

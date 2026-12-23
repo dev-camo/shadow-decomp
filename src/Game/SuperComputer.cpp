@@ -44,7 +44,7 @@ SetSuperComputer::SetSuperComputer(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
     m_name = s_name;
     m_charInfo = fn_8015CD90(0x79, 4);
     CopyFromOwner(owner);
-    m_model = fn_8015F800(1, s_modelFile);
+    m_model = fn_8015F800(RESOURCE_STAGE_GADGET, s_modelFile);
     m_resource = static_cast<UnkResource_80012700 *>(
         UnkResourceManager_800122D4::Instance()->GetData(RESOURCE_STAGE_GADGET, s_modelFile));
     m_crashInfo = GadgetBuilder::fn_80208978(m_resource, 0);
@@ -58,7 +58,7 @@ SetSuperComputer::SetSuperComputer(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
         attack->field_0x1C = AttackCallback(boost::bind(&SetSuperComputer::OnAttack, this, _1));
     }
 
-    m_object2 = fn_802B4254(0, 0);
+    m_object2 = fn_802B4254(MISSION_DARK, 0);
     fn_802B4510(m_object2.get(), 1);
     m_object = fn_801E72DC(0x800);
     UpdateModelMatrix();

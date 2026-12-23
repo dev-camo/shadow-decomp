@@ -117,7 +117,7 @@ ItemBox::ItemBox(int type, float delay) {
     m_charInfo->m_commandUnit->m_handler =
         CharCommandHandler(boost::bind(&ItemBox::OnCommand, this, _1));
 
-    m_model = fn_8015F9D8(0, kItemBoxModelId);
+    m_model = fn_8015F9D8(RESOURCE_COMMON_GADGET, kItemBoxModelId);
     m_model->fn_80162A68(1000, 0);
     m_model->fn_80161F08("col", boost::weak_ptr<CharInfo>(m_charInfo));
 
@@ -472,7 +472,7 @@ namespace SetItem {
 
 VacuumItemBox::VacuumItemBox(VacuumCommand *command, int item)
     : VacuumObject(fn_80237EDC(command), command), m_item(item) {
-    m_model = fn_8015F9D8(0, kItemBoxModelId);
+    m_model = fn_8015F9D8(RESOURCE_COMMON_GADGET, kItemBoxModelId);
     m_model->fn_80162A68(m_item, 0);
 }
 

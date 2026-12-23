@@ -78,11 +78,11 @@ UpDownReel::UpDownReel(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
     m_charInfo->m_commandUnit->m_handler =
         CharCommandHandler(boost::bind(&UpDownReel::OnCommand, this, _1));
 
-    m_models[0] = new GadgetModelInfo(0, s_resourceId);
+    m_models[0] = new GadgetModelInfo(RESOURCE_COMMON_GADGET, s_resourceId);
     m_models[0]->fn_80162A68(0, 0);
-    m_models[2] = new GadgetModelInfo(0, s_resourceId);
+    m_models[2] = new GadgetModelInfo(RESOURCE_COMMON_GADGET, s_resourceId);
     m_models[2]->fn_80162A68(2, 0);
-    m_models[1] = new GadgetModelInfo(0, s_resourceId);
+    m_models[1] = new GadgetModelInfo(RESOURCE_COMMON_GADGET, s_resourceId);
     m_models[1]->fn_80162A68(1, 0);
     m_state = STATE_WAITING;
 

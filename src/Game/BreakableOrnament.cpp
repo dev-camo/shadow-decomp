@@ -40,7 +40,7 @@ BreakableOrnament::BreakableOrnament(Task *parent, UnkGadgetOwner_800C9CD0 *owne
     fn_800C9DBC(owner, &m_modelIndex, sizeof(m_modelIndex));
     m_charInfo = fn_8015CD90(0x76, 4);
     m_loadedModelIndex = m_modelIndex;
-    m_model = fn_8015F800(1, fileName);
+    m_model = fn_8015F800(RESOURCE_STAGE_GADGET, fileName);
     m_resource = static_cast<UnkResource_80012700 *>(
         UnkResourceManager_800122D4::Instance()->GetData(RESOURCE_STAGE_GADGET, fileName));
     if (!GadgetBuilder::fn_80208BB8(m_resource, m_modelIndex)) {

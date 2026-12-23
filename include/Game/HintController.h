@@ -86,7 +86,7 @@ void fn_802F28A8(const boost::shared_ptr<Player::Npc::Npc> &npc, int kind, int c
 /* Unless the weak pointer has expired: requests message 441 when fn_8040EE90's random value is at
  * most chance, otherwise the id at 0xC of the row with the index that fn_8040EA90(4) returns. */
 void fn_802F299C(const boost::weak_ptr<Player::PlayerBase> &player, float chance);
-/* As fn_802F299C without a player: the branch is fn_801FAAC4(1), and the random index
+/* As fn_802F299C without a player: the branch is fn_801FAAC4(MISSION_NORMAL), and the random index
  * comes from fn_8040EA90(2) instead of fn_8040EA90(4) when the byte at 0xB1 of lbl_8057D6A0 is
  * set. */
 void fn_802F2A9C(float chance);

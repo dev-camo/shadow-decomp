@@ -82,7 +82,7 @@ DefenseSystem::DefenseSystem(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
         m_objects.push_back(fn_801E7128(m_charInfo, 0x8800));
     }
 
-    m_object2 = fn_802B4254(0, 0);
+    m_object2 = fn_802B4254(MISSION_DARK, 0);
     fn_802B4498(m_object2.get(), s_object2Value);
     fn_802B4510(m_object2.get(), 1);
 
@@ -91,7 +91,7 @@ DefenseSystem::DefenseSystem(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
     const Fn8040Vector3 &object2Position = above + m_charInfo->m_position;
     fn_802B44C8(m_object2.get(), &object2Position);
 
-    m_model = fn_8015F800(1, "DEFENSESYSTEM.BIN");
+    m_model = fn_8015F800(RESOURCE_STAGE_GADGET, "DEFENSESYSTEM.BIN");
 
     if (owner->m_adapterState == 0) {
         fn_800C9930(owner, new DefenseSystemSetState);

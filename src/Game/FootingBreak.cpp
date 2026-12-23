@@ -80,8 +80,8 @@ FootingBreak::FootingBreak(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
         CharCommandHandler(boost::bind(&FootingBreak::OnCommand2, this, _1));
 
     ReadOwner(owner);
-    m_model = fn_8015F800(1, "FOOTINGBREAK.BIN");
-    m_model2 = fn_8015F800(1, "FOOTINGBREAK.BIN");
+    m_model = fn_8015F800(RESOURCE_STAGE_GADGET, "FOOTINGBREAK.BIN");
+    m_model2 = fn_8015F800(RESOURCE_STAGE_GADGET, "FOOTINGBREAK.BIN");
     SetState(1);
 }
 

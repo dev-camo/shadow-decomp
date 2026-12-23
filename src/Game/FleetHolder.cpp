@@ -193,7 +193,7 @@ EggFleet::EggFleet(FleetHolder *holder, UnkGadgetOwner_800C9CD0 *owner)
         }
     }
 
-    field_0x14 = fn_8015F800(1, "EGGFLEET.BIN");
+    field_0x14 = fn_8015F800(RESOURCE_STAGE_GADGET, "EGGFLEET.BIN");
     field_0x14->fn_80162A68(field_0x4->m_params.kind, 0);
     field_0x14->fn_80161FC8(field_0x4->m_params.kind, boost::weak_ptr<CharInfo>(field_0xC));
     {
@@ -208,7 +208,7 @@ EggFleet::EggFleet(FleetHolder *holder, UnkGadgetOwner_800C9CD0 *owner)
 
     field_0x24 = fn_801E72DC(0x800);
     field_0x24->SetFlags(1);
-    field_0x2C = fn_802B4254(0, field_0x0->m_targetUpsideDown);
+    field_0x2C = fn_802B4254(MISSION_DARK, field_0x0->m_targetUpsideDown);
     fn_802B4498(field_0x2C.get(), field_0x0->m_targetFarDistance);
     fn_802B4510(field_0x2C.get(), 1);
     fn_800CCCF8();
@@ -256,9 +256,9 @@ EggCannon::EggCannon(u32 index, EggFleet *fleet)
     m_barrelInfo = fn_8015CD90(49, 4);
     m_barrelInfo->field_0x30 = 1;
 
-    m_baseModel = fn_8015F800(1, "EGGFLEET.BIN");
+    m_baseModel = fn_8015F800(RESOURCE_STAGE_GADGET, "EGGFLEET.BIN");
     m_baseModel->fn_801629D8("CannonBase", 0);
-    m_barrelModel = fn_8015F800(1, "EGGFLEET.BIN");
+    m_barrelModel = fn_8015F800(RESOURCE_STAGE_GADGET, "EGGFLEET.BIN");
     m_barrelModel->fn_801629D8("CannonBarrel", 0);
 
     m_baseModel->fn_80161F08("CannonBaseColli", boost::weak_ptr<CharInfo>(m_baseInfo));
@@ -320,7 +320,7 @@ EggCannonBullet::EggCannonBullet(Task *parent, const Fn8040Vector3 &start,
     m_charInfo->m_position = start;
     m_charInfo->m_rotation = fn_800576CC(fn_8040F760(m_direction));
 
-    m_model = fn_8015F800(1, "EGGFLEET.BIN");
+    m_model = fn_8015F800(RESOURCE_STAGE_GADGET, "EGGFLEET.BIN");
     m_model->fn_801629D8("CannonBullet", 0);
     m_model->fn_80161F08("CannonBulletColli", boost::weak_ptr<CharInfo>(m_charInfo));
     m_model->m_collisionCallback =

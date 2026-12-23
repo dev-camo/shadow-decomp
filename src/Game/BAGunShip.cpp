@@ -57,7 +57,7 @@ BAGunShip::BAGunShip(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(pare
     m_charInfo = fn_8015CD90(0x8D, 4);
     ReadOwner(owner);
 
-    m_model = fn_8015F800(1, s_modelFile);
+    m_model = fn_8015F800(RESOURCE_STAGE_GADGET, s_modelFile);
     m_model->fn_80162A68(0, 0);
     m_model->fn_80160C28(0);
     m_model->fn_8015FF60();

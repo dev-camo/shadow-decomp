@@ -157,7 +157,7 @@ ThreatObj::ThreatObj(ThreatObjHolder *holder, UnkGadgetOwner_800C9CD0 *owner) : 
     m_recordValue = -1;
     m_modelEntry = &ThreatObjHolder::s_modelTable->models[m_holder->GetParams()->modelType];
     m_charInfo = fn_8015CD90(0x44, 4);
-    m_model = fn_8015F800(1, "THREATOBJ.BIN");
+    m_model = fn_8015F800(RESOURCE_STAGE_GADGET, "THREATOBJ.BIN");
     m_model->fn_80162A68(m_holder->GetParams()->modelType, 0);
     m_model->fn_80162790();
 

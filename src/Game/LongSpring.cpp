@@ -115,7 +115,7 @@ LongSpring::LongSpring(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(pa
     m_name = s_name;
     fn_800C9DBC(owner, &m_params, sizeof(m_params));
     m_charInfo = fn_8015CB88(5, 4, "LongSpring");
-    m_model = fn_8015F9D8(0, 0xD9);
+    m_model = fn_8015F9D8(RESOURCE_COMMON_GADGET, 0xD9);
     m_model->fn_80162A68(0, 0);
     m_model->fn_80161F08("col", boost::weak_ptr<CharInfo>(m_charInfo));
     m_model->m_collisionCallback =

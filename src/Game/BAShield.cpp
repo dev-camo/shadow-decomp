@@ -19,7 +19,7 @@ BAShield::BAShield(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
     m_charInfo = fn_8015CD90(0x8A, 4);
     CopyFromOwner(owner);
     m_modelType = m_type;
-    m_model = fn_8015F800(1, s_modelFile);
+    m_model = fn_8015F800(RESOURCE_STAGE_GADGET, s_modelFile);
     m_model->fn_80162A68(m_modelType, 0);
     m_model->fn_80161FC8(m_modelType, m_charInfo);
     CreateTarget();

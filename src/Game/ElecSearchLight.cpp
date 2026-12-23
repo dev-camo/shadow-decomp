@@ -77,7 +77,7 @@ ElecSearchLight::ElecSearchLight(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
     m_charInfo->m_commandUnit->m_handler =
         CharCommandHandler(boost::bind(&ElecSearchLight::OnCommand, this, _1));
 
-    m_model = new GadgetModelInfo(1, "LIGHT.BIN");
+    m_model = new GadgetModelInfo(RESOURCE_STAGE_GADGET, "LIGHT.BIN");
     m_model->fn_80162A68(0, 0);
     m_model->fn_8016239C("mat1");
     m_model->fn_8016239C("mat2");

@@ -35,8 +35,8 @@
 #include "rw/rpworld.h"
 #include "rw/rwcore.h"
 
-/* The shared models of missions 0 and 2, which every target copies; fn_802B4194 loads them and
- * fn_802B4124 releases them. */
+/* The shared models of the dark and the hero mission, which every target copies; fn_802B4194 loads
+ * them and fn_802B4124 releases them. */
 static RpClump *s_models[2] = {0, 0};
 
 /* The marker itself: a copy of its mission's shared model, drawn facing the camera through a draw
@@ -230,11 +230,11 @@ extern "C" boost::shared_ptr<GiMissionTarget> fn_802B4254(int mission, int upsid
 /* The files of the shared models, in the order of s_models. */
 static const char *s_modelFiles[2] = {"common/mtargetr.dff", "common/mtargetb.dff"};
 
-extern "C" void fn_802B4194(int missionId) {
+extern "C" void fn_802B4194(int mission) {
     int index;
-    if (missionId == 0) {
+    if (mission == MISSION_DARK) {
         index = 0;
-    } else if (missionId == 2) {
+    } else if (mission == MISSION_HERO) {
         index = 1;
     } else {
         return;

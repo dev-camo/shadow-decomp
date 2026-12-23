@@ -35,10 +35,11 @@ class ContainerUnbreak : public Gadget {
     /* Zeroes m_kind and copies the owner's parameter block into it (fn_800C9DBC with 4 bytes, which
      * copies only when the block has that size); builds m_charInfo (fn_8015CD90 with 4 and 4) and
      * its command unit, installs OnCommand as the command unit's handler, loads the model from the
-     * resource 0xCD (fn_8015F9D8 with 0), copies m_kind to m_modelKind and passes it with 1 to the
-     * model's fn_80162A68, tries to attach m_charInfo to the model's "col" node (fn_80161F08; its
-     * result, false for example when the weak pointer has expired or no node has that name, is
-     * ignored), enters STATE_START and calls ReadOwner with m_owner and UpdateModelMatrix. */
+     * resource 0xCD (fn_8015F9D8 with RESOURCE_COMMON_GADGET), copies m_kind to m_modelKind and
+     * passes it with 1 to the model's fn_80162A68, tries to attach m_charInfo to the model's "col"
+     * node (fn_80161F08; its result, false for example when the weak pointer has expired or no node
+     * has that name, is ignored), enters STATE_START and calls ReadOwner with m_owner and
+     * UpdateModelMatrix. */
     ContainerUnbreak(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
     virtual ~ContainerUnbreak();
     /* Advances the model when there is one, then by state: STATE_START, when m_behavior is null,

@@ -170,8 +170,8 @@ PowerDeviceNaked::PowerDeviceNaked(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
     }
 
     ReadOwner(owner);
-    m_model = fn_8015F800(1, "POWERDEVICENAKED.BIN");
-    m_coreModel = fn_8015F800(1, "POWERDEVICENAKED.BIN");
+    m_model = fn_8015F800(RESOURCE_STAGE_GADGET, "POWERDEVICENAKED.BIN");
+    m_coreModel = fn_8015F800(RESOURCE_STAGE_GADGET, "POWERDEVICENAKED.BIN");
     m_model->fn_80162A68(m_params.model, 0);
     m_coreModel->fn_801629D8("Core", 0);
     m_model->fn_80161F08("BaseColli", boost::weak_ptr<CharInfo>(m_charInfo));
@@ -304,7 +304,7 @@ void PowerDeviceNaked::EnterState(int state) {
 
         m_coreModel->fn_80160B18(0);
         m_object->SetFlags(1);
-        m_object2 = fn_802B4254(2, 0);
+        m_object2 = fn_802B4254(MISSION_HERO, 0);
         fn_802B4498(m_object2.get(), s_object2Value.value);
         fn_802B4510(m_object2.get(), 1);
         UpdateModelMatrix();

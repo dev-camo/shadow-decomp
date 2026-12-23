@@ -130,7 +130,7 @@ SpringPanel::SpringPanel(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(
     m_charInfo->m_commandUnit->m_handler =
         CharCommandHandler(boost::bind(&SpringPanel::OnCommand, this, _1));
 
-    m_model = new GadgetModelInfo(1, "SPRINGPANEL.BIN");
+    m_model = new GadgetModelInfo(RESOURCE_STAGE_GADGET, "SPRINGPANEL.BIN");
     m_model->fn_80162A68(0, 0);
     m_model->fn_8016239C("mat");
     m_model->fn_80161F08("col", boost::weak_ptr<CharInfo>(m_charInfo));

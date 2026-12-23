@@ -37,7 +37,7 @@ GravityChangeSwitch::GravityChangeSwitch(Task *parent, UnkGadgetOwner_800C9CD0 *
 
     m_target = fn_801E7128(boost::weak_ptr<CharInfo>(m_charInfo), 0xA400);
 
-    m_model = fn_8015F800(1, "GRAVITYCHANGESWITCH.BIN");
+    m_model = fn_8015F800(RESOURCE_STAGE_GADGET, "GRAVITYCHANGESWITCH.BIN");
     m_model->fn_80161FC8(0, boost::weak_ptr<CharInfo>(m_charInfo));
 
     m_model->m_collisionCallback =

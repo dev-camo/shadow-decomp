@@ -26,8 +26,8 @@ Item::Item(const UnkWeaponModelDesc_8006465C *desc) {
     field_0xC = -1;
 }
 
-Item::Item(int kind, const UnkWeaponModelDesc_8006465C *desc) {
-    m_model = new UnkWeaponModel_800631FC(kind, desc);
+Item::Item(int resourceKey, const UnkWeaponModelDesc_8006465C *desc) {
+    m_model = new UnkWeaponModel_800631FC(resourceKey, desc);
     field_0xC = -1;
 }
 

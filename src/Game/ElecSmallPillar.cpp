@@ -39,7 +39,7 @@ ElecSmallPillar::ElecSmallPillar(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
     : Gadget(parent, owner) {
     m_name = s_name;
     m_charInfo = fn_8015CB88(0x58, 4, "ElecSmallPillar");
-    m_model = new GadgetModelInfo(1, "SMALLPILLAR.BIN");
+    m_model = new GadgetModelInfo(RESOURCE_STAGE_GADGET, "SMALLPILLAR.BIN");
     m_model->fn_80162A68(0, 0);
     m_model->fn_80161F08("col", m_charInfo);
     CopyFromOwner(m_owner);

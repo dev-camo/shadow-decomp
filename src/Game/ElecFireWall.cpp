@@ -53,7 +53,7 @@ ElecFireWall::ElecFireWall(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadge
     m_name = s_name;
     fn_800C9DBC(owner, &m_params, sizeof(m_params));
     m_charInfo = fn_8015CB88(0x56, 4, "ElecFireWall");
-    m_model = new GadgetModelInfo(1, "FIREWALL.BIN");
+    m_model = new GadgetModelInfo(RESOURCE_STAGE_GADGET, "FIREWALL.BIN");
     m_model->fn_80162A68(0, 0);
     m_model->fn_80161F08("col", m_charInfo);
     m_attack = m_model->fn_80161428(0);

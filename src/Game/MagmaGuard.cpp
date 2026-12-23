@@ -41,7 +41,7 @@ SetMagmaGuard::SetMagmaGuard(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gad
     m_name = s_name;
     m_charInfo = fn_8015CD90(0x7D, 4);
     CopyFromOwner(owner);
-    m_model = fn_8015F800(1, "MAGMAGUARD.BIN");
+    m_model = fn_8015F800(RESOURCE_STAGE_GADGET, "MAGMAGUARD.BIN");
     m_model->fn_80162A68(0, 0);
     m_model->fn_80160C28(0);
     m_model->fn_8015FF60();
@@ -54,7 +54,7 @@ SetMagmaGuard::SetMagmaGuard(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gad
         attack->field_0x1C = AttackCallback(boost::bind(&SetMagmaGuard::OnAttack, this, _1));
     }
 
-    m_object2 = fn_802B4254(0, 0);
+    m_object2 = fn_802B4254(MISSION_DARK, 0);
     fn_802B4510(m_object2.get(), 1);
     UpdateModelMatrix();
 }

@@ -165,7 +165,7 @@ FallBuilding::FallBuilding(FallBuildingHolder *holder, UnkGadgetOwner_800C9CD0 *
         m_state = 1;
     }
 
-    m_model = fn_8015F800(1, "FALLBUILDING.BIN");
+    m_model = fn_8015F800(RESOURCE_STAGE_GADGET, "FALLBUILDING.BIN");
 
     if (m_data->m_fallen == 0) {
         m_model->fn_80162A68(m_config->field_0x0, 0);

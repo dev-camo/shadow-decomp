@@ -31,7 +31,7 @@ BreakRoad::BreakRoad(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(pare
      * owner, skips the copy and m_roadType stays unset. */
     fn_800C9DBC(owner, &m_roadType, sizeof(m_roadType));
     m_charInfo = fn_8015CB88(0x94, 4, "BreakRoad");
-    m_model = new GadgetModelInfo(1, "BREAKROAD.BIN");
+    m_model = new GadgetModelInfo(RESOURCE_STAGE_GADGET, "BREAKROAD.BIN");
 
     m_modelType = m_roadType;
     m_model->fn_80162A68(m_modelType + 2, 0);

@@ -107,12 +107,13 @@ static void fn_80103C4C(boost::shared_ptr<CharInfo> hit, void *arg) {
     }
 }
 
-Fan::Fan(Task *parent, UnkGadgetOwner_800C9CD0 *owner, int modelArg) : Gadget(parent, owner) {
+Fan::Fan(Task *parent, UnkGadgetOwner_800C9CD0 *owner, UnkResourceKey modelKey)
+    : Gadget(parent, owner) {
     m_name = s_name;
     m_charInfo = fn_8015CD90(0x10, 4);
     CopyFromOwner(owner);
 
-    m_model = fn_8015F800(modelArg, s_modelFileName);
+    m_model = fn_8015F800(modelKey, s_modelFileName);
     m_model->fn_80162A68(0, 0);
     m_model->fn_80160C28(0);
     m_model->fn_8015FF60();
@@ -532,7 +533,7 @@ extern "C" void fn_801022FC(void) {}
 void Fan::Fan::Create(UnkGadgetOwner_800C9CD0 *owner) {
     Task *parent = UnkTaskManager_8001C4F8::Instance()->GetLayer(11);
 
-    new Fan(parent, owner, 0);
+    new Fan(parent, owner, RESOURCE_COMMON_GADGET);
 }
 
 extern "C" void fn_80102278(void) {
@@ -544,7 +545,7 @@ extern "C" void fn_80102274(void) {}
 void Fan::Fan::CreateStage(UnkGadgetOwner_800C9CD0 *owner) {
     Task *parent = UnkTaskManager_8001C4F8::Instance()->GetLayer(11);
 
-    new Fan(parent, owner, 1);
+    new Fan(parent, owner, RESOURCE_STAGE_GADGET);
 }
 
 static GadgetParamInfo s_paramInfo[] = {

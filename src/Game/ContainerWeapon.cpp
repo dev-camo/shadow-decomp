@@ -330,7 +330,7 @@ void ContainerWeapon::UpdateMotion(float dt) {
 }
 
 void ContainerWeapon::LoadModel(int index) {
-    m_model = fn_8015F9D8(0, 0xCE);
+    m_model = fn_8015F9D8(RESOURCE_COMMON_GADGET, 0xCE);
     m_model->fn_80162A68(index, 1);
     m_model->fn_80161F08("col", boost::weak_ptr<CharInfo>(m_charInfo));
 

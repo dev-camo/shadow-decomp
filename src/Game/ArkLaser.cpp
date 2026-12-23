@@ -72,7 +72,7 @@ ArkLaser::ArkLaser(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
 
     m_charInfo = fn_8015CD90(0x6E, 4);
     CopyFromOwner(owner);
-    m_model = fn_8015F800(1, "ARKLASER.BIN");
+    m_model = fn_8015F800(RESOURCE_STAGE_GADGET, "ARKLASER.BIN");
 
     UnkRotation3 rotation(fn_8000AB90(90.0f), 0.0f, 0.0f);
 

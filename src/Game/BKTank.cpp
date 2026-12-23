@@ -65,7 +65,7 @@ void SetBKTank::Initialize() {
     fn_801DCD8C(CharInfoTableSingleton::Instance(), m_charInfo);
     m_charInfo->field_0x30 = 1;
 
-    m_model = fn_8015F800(1, s_fileName);
+    m_model = fn_8015F800(RESOURCE_STAGE_GADGET, s_fileName);
     m_model->fn_80162A68(0, 0);
     m_model->fn_80160C28(0);
     m_model->fn_8016082C(0);

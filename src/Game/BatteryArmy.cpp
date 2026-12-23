@@ -74,7 +74,7 @@ void BatteryArmy::fn_801B634C() {
     fn_8040E970(&m_angles);
     m_flags.Clear();
 
-    m_model = fn_8015F9D8(0, 0xC3);
+    m_model = fn_8015F9D8(RESOURCE_COMMON_GADGET, 0xC3);
     m_model->fn_80162A68(0, 0);
     UpdateModel();
 

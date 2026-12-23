@@ -43,9 +43,9 @@ CHECK_SIZEOF(FanParams, 0x28);
  * inferred). Member and method names are inferred. */
 class Fan : public Gadget {
   public:
-    /* modelArg is passed to fn_8015F800 with the model's file name: 1 for "FAN STAGE", 0 for
-     * "FAN". */
-    Fan(Task *parent, UnkGadgetOwner_800C9CD0 *owner, int modelArg);
+    /* modelKey is passed to fn_8015F800 with the model's file name: the stage's gadget file for
+     * "FAN STAGE", the common one for "FAN". */
+    Fan(Task *parent, UnkGadgetOwner_800C9CD0 *owner, UnkResourceKey modelKey);
     virtual ~Fan();
     virtual void UpdateBody(float dt);
     /* Calls fn_8015BE64 on the handle target when there is one (purpose unknown). */

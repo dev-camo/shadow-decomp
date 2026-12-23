@@ -125,7 +125,7 @@ CandleStick::CandleStick(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(
     m_data = dynamic_cast<CandleStickSetState *>(owner->m_adapterState);
     m_charInfo = fn_8015CD90(0x4C, 4);
     ReadOwner(owner);
-    m_model = fn_8015F800(1, "CANDLESTICK.BIN");
+    m_model = fn_8015F800(RESOURCE_STAGE_GADGET, "CANDLESTICK.BIN");
     ApplyState();
     UpdateModelMatrix();
 }

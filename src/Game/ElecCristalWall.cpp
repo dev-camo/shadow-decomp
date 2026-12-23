@@ -53,7 +53,7 @@ ElecCristalWall::ElecCristalWall(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
     m_name = s_name;
     fn_800C9DBC(owner, &m_params, sizeof(m_params));
     m_charInfo = fn_8015CB88(0x58, 4, "ElecCristalWall");
-    m_model = new GadgetModelInfo(1, "WALL.BIN");
+    m_model = new GadgetModelInfo(RESOURCE_STAGE_GADGET, "WALL.BIN");
     m_model->fn_80162A68(0, 0);
     m_model->fn_8016239C("mat");
     m_model->fn_80161F08("col", m_charInfo);

@@ -45,7 +45,7 @@ SetWatchCamera::SetWatchCamera(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
     m_charInfo = fn_8015CD90(0x87, 4);
     ReadOwner(owner);
 
-    m_model = fn_8015F800(1, "WATCHCAMERA.BIN");
+    m_model = fn_8015F800(RESOURCE_STAGE_GADGET, "WATCHCAMERA.BIN");
     m_model->fn_80162A68(0, 0);
     m_model->fn_80160C28(0);
     m_model->fn_8015FF60();
@@ -409,7 +409,7 @@ void SetWatchCamera::MoveSightToTarget() {
 }
 
 Monitor::Monitor() {
-    m_model = fn_8015F800(1, "WATCHCAMERA.BIN");
+    m_model = fn_8015F800(RESOURCE_STAGE_GADGET, "WATCHCAMERA.BIN");
     m_model->fn_80162A68(1, 0);
 }
 

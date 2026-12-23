@@ -38,8 +38,8 @@ GravityChangeZone::GravityChangeZone(Task *parent, UnkGadgetOwner_800C9CD0 *owne
     m_charInfo = fn_8015CD90(0x67, 4);
     CopyFromOwner(owner);
 
-    m_switchModel = fn_8015F800(1, "GRAVITYCHANGESWITCH.BIN");
-    m_zoneModel = fn_8015F800(1, "GRAVITYCHANGEZONE.BIN");
+    m_switchModel = fn_8015F800(RESOURCE_STAGE_GADGET, "GRAVITYCHANGESWITCH.BIN");
+    m_zoneModel = fn_8015F800(RESOURCE_STAGE_GADGET, "GRAVITYCHANGEZONE.BIN");
     m_zoneModel->fn_80162A68(0, 0);
     m_zoneModel->fn_80161FC8(0, boost::weak_ptr<CharInfo>(m_charInfo));
 

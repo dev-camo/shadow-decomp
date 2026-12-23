@@ -121,7 +121,7 @@ BkChibiChaos::BkChibiChaos(BkChaos *owner) : m_owner(owner), field_0x2C(0) {
      * field_0xC first or copy through a temporary. Revisit if boost::shared_ptr::operator-> or an
      * original position accessor produces that load order directly. */
     field_0xC.get()->m_position = m_owner->Enemy::field_0x48;
-    field_0x1C = fn_802CD8E4(0x11, Unk801A35ACDescriptor(lbl_804FD578, 3));
+    field_0x1C = fn_802CD8E4(RESOURCE_BK_CHAOS, Unk801A35ACDescriptor(lbl_804FD578, 3));
     if (field_0x1C) {
         field_0x1C->fn_802CD768(field_0xC->m_position, field_0xC->m_rotation);
         field_0x1C->fn_802CD7E8();

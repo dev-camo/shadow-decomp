@@ -65,7 +65,7 @@ FootingMovable::FootingMovable(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
         CharCommandHandler(boost::bind(&FootingMovable::OnCommand, this, _1));
 
     ReadOwner(owner);
-    m_model = fn_8015F800(1, "FOOTINGMOVABLE.BIN");
+    m_model = fn_8015F800(RESOURCE_STAGE_GADGET, "FOOTINGMOVABLE.BIN");
     m_modelIndex = m_params.model;
     m_model->fn_80162A68(m_modelIndex, 1);
     m_model->fn_80161FC8(m_modelIndex, boost::weak_ptr<CharInfo>(m_charInfo));

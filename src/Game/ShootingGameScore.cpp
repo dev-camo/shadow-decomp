@@ -31,7 +31,7 @@ Score::Score(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(parent, owne
     m_name = s_name;
     m_charInfo = fn_8015CB88(0x49, 4, "Score");
     CopyFromOwner(owner);
-    m_model = fn_8015F800(1, s_modelFile);
+    m_model = fn_8015F800(RESOURCE_STAGE_GADGET, s_modelFile);
 
     if (ManagerTask::s_table != 0 && ManagerTask::s_table->IsState(m_id, kShootingGameStarted)) {
         if (!ManagerTask::s_table->TestFlag(m_id)) {

@@ -60,11 +60,11 @@ class UnkWeaponModel_800631FC {
      * owner and desc are inferred. */
     UnkWeaponModel_800631FC(const boost::weak_ptr<CharInfo> &owner,
                             const UnkWeaponModelDesc_8006465C *desc);
-    /* Builds the object from kind and desc for owner (USA 0x800633C8). */
-    UnkWeaponModel_800631FC(const boost::weak_ptr<CharInfo> &owner, int kind,
+    /* As above, with the models of the resource file resourceKey (USA 0x800633C8). */
+    UnkWeaponModel_800631FC(const boost::weak_ptr<CharInfo> &owner, int resourceKey,
                             const UnkWeaponModelDesc_8006465C *desc);
-    /* Builds the object from kind and desc for an empty owner (USA 0x80063484). */
-    UnkWeaponModel_800631FC(int kind, const UnkWeaponModelDesc_8006465C *desc);
+    /* As above for an empty owner (USA 0x80063484). */
+    UnkWeaponModel_800631FC(int resourceKey, const UnkWeaponModelDesc_8006465C *desc);
     /* Destroys the object at 0x0 (0x8006330C, through 0x80063358 and 0x800633A4). */
     ~UnkWeaponModel_800631FC();
 
