@@ -48,7 +48,7 @@ int ddh_cc_read(u8 *data, int size) {
     MWTRACE(1, "Expected packet size : 0x%08x (%ld)\n", size, size);
 
     originalDataSize = expectedDataSize = size;
-    while ((u32)CBGetBytesAvailableForRead(&gRecvCB) < expectedDataSize) {
+    while (CBGetBytesAvailableForRead(&gRecvCB) < expectedDataSize) {
         result = 0;
 
         poll = EXI2_Poll();
