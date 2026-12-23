@@ -100,19 +100,19 @@ struct Node {
 /* Only the members up to 0x50 are known. */
 CHECK_SIZEOF(Chao::CSD::Node, 0x50);
 
-/* Fields of an element's packed word (fn_803616E4.cpp; placeholder names). DrawQuadElement and
- * DrawTextElement pass fn_803616F0 and fn_803616E4 to RenderState::SetAddressing, fn_80361714 to
- * SetFilter, and choose the arguments of SetBlendMode and SetField0x24 by fn_8036172C and
- * fn_80361720. SetEntryPattern swaps the u corners of a pattern when fn_80361708 is set and the v
- * corners when fn_803616FC is set (a horizontal and a vertical flip, inferred). They are functions
- * and not members: the Xbox version passes the element on the stack. */
-int fn_803616E4(const Node *element);
-int fn_803616F0(const Node *element);
-int fn_803616FC(const Node *element);
-int fn_80361708(const Node *element);
-int fn_80361714(const Node *element);
+/* Fields of an element's packed word (fn_803616E4.cpp). The names are inferred from what
+ * DrawQuadElement and DrawTextElement pass on to RenderState, and from SetEntryPattern, which swaps
+ * the u or the v corners of a pattern when the flip is set. GetBlendMode is 0 for normal and 1 for
+ * additive blending; RenderState numbers them the other way round. fn_80361720 chooses the argument
+ * of SetField0x24. They are functions and not members: the North American Xbox release passes the
+ * element on the stack. */
+int GetAddressV(const Node *element);
+int GetAddressU(const Node *element);
+int GetFlipV(const Node *element);
+int GetFlipU(const Node *element);
+int GetFilter(const Node *element);
 int fn_80361720(const Node *element);
-int fn_8036172C(const Node *element);
+int GetBlendMode(const Node *element);
 
 /* Bits of Node::flags that UpdateEntryTransform and csdLoader.cpp test (names inferred;
  * meanings that are not clear keep the value). The translation bits select which coordinates of

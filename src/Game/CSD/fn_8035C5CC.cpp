@@ -649,12 +649,12 @@ void SetEntryPattern(MotionPattern *entry, const Node *element, const Scene *sce
         }
     }
     if (glyph != NULL) {
-        if (fn_80361708(element)) {
+        if (GetFlipU(element)) {
             f32 swap = texCoords[0].u;
             texCoords[0].u = texCoords[1].u;
             texCoords[1].u = swap;
         }
-        if (fn_803616FC(element)) {
+        if (GetFlipV(element)) {
             f32 swap = texCoords[0].v;
             texCoords[0].v = texCoords[1].v;
             texCoords[1].v = swap;

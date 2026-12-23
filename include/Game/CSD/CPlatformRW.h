@@ -15,7 +15,7 @@ class CPlatformRW : public CPlatform {
     enum { VERTEX_BUFFER_SIZE = 4 };
 
     virtual ~CPlatformRW() {}
-    virtual void fn_803632E4(int blendMode, const std::int32_t *values, int valueCount);
+    virtual void SetBlendMode(int blendMode, const std::int32_t *values, int valueCount);
     virtual void fn_803632A0(int mode, const std::int32_t *values, int valueCount);
     virtual void DrawPrimitive2D(const Vertex *vertices, int vertexCount,
                                  const std::int32_t *values, int valueCount);

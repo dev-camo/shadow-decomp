@@ -13,8 +13,8 @@ namespace CSD {
 /* A loader of a scene's texture list (class name from the game's RTTI, which names
  * RCPtr<Chao::CSD::CTexList>). Its RenderWare implementation, in csdTexListRW.cpp, has the vtable
  * 0x8055FC48 (class name CTexListRW inferred from that file name). Every virtual slot is pure, the
- * destructor included (it still has a body). Slot names are inferred from CTexListRW's
- * implementations; the last three are unknown and keep the implementations' addresses. */
+ * destructor included (it still has a body). The names of the functions are inferred from
+ * CTexListRW's implementations. */
 class CTexList : public CBase {
   public:
     virtual ~CTexList() = 0;
@@ -25,14 +25,13 @@ class CTexList : public CBase {
     virtual RCPtr<CTexList> Create() = 0;
     /* Loads the texture list from file data in memory. */
     virtual int Load(const void *data, u32 size) = 0;
-    /* The next three set the texture, its filter and its addressing in the renderer (each
-     * RenderWare implementation reads only the texture, the filter, or the two addressing modes;
-     * the callers also pass the three words of RenderState at 0x30 and their count). */
-    virtual void fn_803637CC(int texture, const std::int32_t *values, int valueCount) = 0;
-    virtual void fn_803636C8(int texture, int filter, const std::int32_t *values,
-                             int valueCount) = 0;
-    virtual void fn_80363724(int addressU, int addressV, const std::int32_t *values,
-                             int valueCount) = 0;
+    /* RenderState passes its settings on through these three, each with its three words at 0x30
+     * and their count. The RenderWare implementations read only the texture, the filter, and the
+     * two addressing modes. */
+    virtual void SetTexture(int texture, const std::int32_t *values, int valueCount) = 0;
+    virtual void SetFilter(int texture, int filter, const std::int32_t *values, int valueCount) = 0;
+    virtual void SetAddressing(int addressU, int addressV, const std::int32_t *values,
+                               int valueCount) = 0;
 
     /* Load with the current directory set to directory, when given (name inferred). */
     int LoadInDirectory(const void *data, u32 size, const char *directory);
