@@ -4627,7 +4627,7 @@ CRI_ADDRESS_RANGE = (0x803B61F0, 0x8040ABC8)
 # library (EffectManager, EffectParticle, EffectRay, EffectLocus, the EffCmd*Exec
 # commands and their RW3 renderers):
 STLIB_ADDRESS_RANGE = (0x8040ABC8, 0x8043AA7C)
-# Sega's GameCube AX sound library (gcaxSndMemory.c and the gcax* units after it):
+# Sega's GameCube AX sound library (gcaxSndMemory.c and the units after it):
 GCAX_ADDRESS_RANGE = (0x8043AA7C, 0x80440410)
 
 
