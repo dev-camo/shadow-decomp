@@ -1,6 +1,7 @@
 #ifndef GAME_TGAMEDEFAULTPARAM_H
 #define GAME_TGAMEDEFAULTPARAM_H
 
+#include <cstring>
 #include <dolphin/types.h>
 #include "rw/rwcore.h"
 #include "Game/Singleton.h"
@@ -109,6 +110,14 @@ class TGameDefaultParam : public Sonicteam::System::Singleton<TGameDefaultParam>
     void fn_801E0258();
     void fn_801E02BC(int index, const char *name, const UnkHandler_801E19E0::Function &function);
     char *fn_801DFFB4();
+    /* Returns the first ':' of the current line, or null. Matching workaround: an inferred inline
+     * member (name inferred). fn_801DFDEC stays a call in all 13 functions of its file that use it
+     * (USA (GUPE8P) 0x801DEF74, for example), as the compiler leaves a function of this size only
+     * if it contains a call that could be expanded as well. Revisit when a release with a
+     * copy turns up. */
+    const char *FindColon() const {
+        return strstr(field_0x2E04, ":");
+    }
     bool fn_801DFDEC(int *values, int count);
     const char *fn_801DFE78(int *value, const char *text);
 
