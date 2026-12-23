@@ -71,8 +71,7 @@ static void fn_801291F0(boost::shared_ptr<CharInfo> hit, void *arg) {
     context->m_found = true;
 }
 
-UpDownReel::UpDownReel(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
-    : Gadget(parent, owner), m_handleRotation(0.0f, 0.0f, 0.0f), m_hangAngles(0.0f, 0.0f, 0.0f) {
+UpDownReel::UpDownReel(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(parent, owner) {
     m_name = s_name;
     m_charInfo = fn_8015CD90(0x18, 4);
     m_charInfo->m_commandUnit = boost::shared_ptr<CharCommandUnit>(new CharCommandUnit);

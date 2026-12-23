@@ -415,7 +415,7 @@ void ElecSearchLight::Search() {
 }
 
 void ElecSearchLight::Catch(const Vector3 *position) {
-    UnkRotation3 angles(0.0f, 0.0f, 0.0f);
+    UnkRotation3 angles;
 
     GetBeamAngles(&angles);
     m_target->fn_801DC980(new ClrVelocityCommand(4));

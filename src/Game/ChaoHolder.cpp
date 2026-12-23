@@ -182,8 +182,8 @@ CHECK_SIZEOF(ChaoHolder, 0x48);
 static const u16 s_idleSounds[2] = {0x7447, 0x745D};
 
 Chao::Chao(ChaoHolder *holder, UnkGadgetOwner_800C9CD0 *owner)
-    : m_holder(holder), m_entry(&s_modelEntries[m_holder->GetParams()->type]),
-      m_rotation(0.0f, 0.0f, 0.0f), m_touched(false), m_motion(0) {
+    : m_holder(holder), m_entry(&s_modelEntries[m_holder->GetParams()->type]), m_touched(false),
+      m_motion(0) {
     m_charInfo = fn_8015CD90(0x3C, 4);
     fn_800C9F14(owner, &m_center);
     fn_800C9ED4(owner, &m_rotation);

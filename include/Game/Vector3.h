@@ -136,7 +136,10 @@ extern Vector3 lbl_805E07A0; /* zero */
  * does both one after the other. This is not universal: fn_804173A8 copies the angles it stores
  * through the assignment (0x800091D0 at 0x804173E8). */
 struct UnkRotation3 {
-    UnkRotation3() {}
+    /* Unlike Vector3's, this default constructor sets the components to zero. Its copy is at
+     * 0x80147830 in USA (GUPE8P), where EggBalloon and BkChaos pass it to __construct_array, and at
+     * 0x291AE0 in the PS2 release (SLUS-21261). */
+    UnkRotation3() : x(0.0f), y(0.0f), z(0.0f) {}
     UnkRotation3(float x_, float y_, float z_) : x(x_), y(y_), z(z_) {}
     UnkRotation3(const Vector2 &angles, float z_) : x(angles.x), y(angles.y), z(z_) {}
     /* Stores the three components (name inferred), as Vector3::Set does. */

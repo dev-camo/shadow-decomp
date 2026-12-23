@@ -41,7 +41,7 @@ void CameraModeTestPlayer::UnkSlot1(SonicteamUSA::System::Camera::CameraRequest 
         float turnY = UnkObjectSingleton_80051734::Instance()->field_0x28[0].field_0x1C.x;
         float turnX = UnkObjectSingleton_80051734::Instance()->field_0x28[0].field_0x1C.y;
         Vector3 offset(start - target);
-        UnkRotation3 angles(0.0f, 0.0f, 0.0f);
+        UnkRotation3 angles;
 
         fn_8003B9E8(offset, &angles.x, &angles.y);
 

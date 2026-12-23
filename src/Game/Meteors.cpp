@@ -72,9 +72,7 @@ static bool fn_8021FE5C(const UnkProbeFilterRecord *record) {
     return true;
 }
 
-/* The original stores zero to the three rotation speeds before it stores the converted values. */
-UnkMeteorsParams_8021FCE4::UnkMeteorsParams_8021FCE4(const MeteorParams &params)
-    : m_rotateSpeed(0.0f, 0.0f, 0.0f) {
+UnkMeteorsParams_8021FCE4::UnkMeteorsParams_8021FCE4(const MeteorParams &params) {
     m_range = MetersToUnits(params.range);
     m_moveSpeed = MetersToUnits(params.moveSpeed);
     m_rotateSpeed.x = DegreesToRadians(params.rotateSpeedX);
@@ -93,16 +91,8 @@ UnkMeteorsParams_8021FCE4::UnkMeteorsParams_8021FCE4(const MeteorParams &params)
 UnkMeteorsParams_8021FCE4::UnkMeteorsParams_8021FCE4(float range, float moveSpeed,
                                                      const Vector3 &direction,
                                                      UnkRotation3 rotateSpeed, float lifetime)
-    : m_range(range), m_moveSpeed(moveSpeed), m_direction(direction) {
-    m_rotateSpeed = rotateSpeed;
-    m_lifetime = lifetime;
-}
-
-UnkMeteorsParams_8021FCE4::UnkMeteorsParams_8021FCE4(const UnkMeteorsParams_8021FCE4 &other)
-    : m_range(other.m_range), m_moveSpeed(other.m_moveSpeed), m_direction(other.m_direction) {
-    m_rotateSpeed = other.m_rotateSpeed;
-    m_lifetime = other.m_lifetime;
-}
+    : m_range(range), m_moveSpeed(moveSpeed), m_direction(direction), m_rotateSpeed(rotateSpeed),
+      m_lifetime(lifetime) {}
 
 Meteors::Meteors(Task *task, const Vector3 &position, const UnkRotation3 &rotation,
                  const UnkMeteorsParams_8021FCE4 &params, int state)
@@ -413,7 +403,7 @@ void MeteorsHolder::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
 
 void MeteorsHolder::CreateMeteors(UnkGadgetOwner_800C9CD0 *owner) {
     Vector3 position;
-    UnkRotation3 rotation(0.0f, 0.0f, 0.0f);
+    UnkRotation3 rotation;
 
     fn_800C9F14(owner, &position);
     fn_800C9ED4(owner, &rotation);

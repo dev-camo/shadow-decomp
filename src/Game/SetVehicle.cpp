@@ -17,7 +17,7 @@ using Vehicle::VehicleTask;
 namespace SetVehicle {
 
 SetVehicleTask::SetVehicleTask(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
-    : Gadget(parent, owner), m_vehicle(0), m_rotation(0.0f, 0.0f, 0.0f), m_vehicleCreated(0) {
+    : Gadget(parent, owner), m_vehicle(0), m_vehicleCreated(0) {
     m_name = "SetVehicle";
     ReadOwner(owner);
     m_idList = fn_8003A154(&m_position);

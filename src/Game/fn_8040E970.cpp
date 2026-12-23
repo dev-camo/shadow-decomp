@@ -4,7 +4,7 @@
 #include <cmath>
 
 Vector2 lbl_805E07B0(0.0f, 0.0f);
-UnkRotation3 lbl_805E07B8(0.0f, 0.0f, 0.0f);
+UnkRotation3 lbl_805E07B8;
 
 extern "C" float fn_8040EA40(float value) {
     float integral;

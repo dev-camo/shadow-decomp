@@ -171,7 +171,7 @@ void AirBolt::fn_802CC588(float dt) {
 }
 
 void AirBolt::fn_802CC464() {
-    UnkRotation3 rotation(0.0f, 0.0f, 0.0f);
+    UnkRotation3 rotation;
 
     fn_801B65DC(0, &rotation);
 

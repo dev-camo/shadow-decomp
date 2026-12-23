@@ -156,7 +156,7 @@ void HomingAttack::fn_80084EB0(float dt) {
     Vector3 curUp(Cross(curRight, forward).Normalized());
     UnkRotation3 curRot = fn_8040F364(forward, curUp);
 
-    UnkRotation3 newRot(0.0f, 0.0f, 0.0f);
+    UnkRotation3 newRot;
     newRot.x = StepAngle(curRot.x, targetRot.x, m_turnRate * dt);
     newRot.y = StepAngle(curRot.y, targetRot.y, m_turnRate * dt);
     newRot.z = StepAngle(curRot.z, targetRot.z, m_turnRate * dt);

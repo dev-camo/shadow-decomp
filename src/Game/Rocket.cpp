@@ -53,7 +53,7 @@ static void fn_80116FEC(boost::shared_ptr<CharInfo> hit, void *arg) {
     }
 }
 
-Rocket::Rocket(const boost::weak_ptr<CharInfo> &owner) : m_hangAngles(0.0f, 0.0f, 0.0f) {
+Rocket::Rocket(const boost::weak_ptr<CharInfo> &owner) {
     m_owner = owner;
     m_state = STATE_WAITING;
     m_timer = 0.0f;
@@ -357,7 +357,7 @@ void RocketBase::UpdateModelMatrix() {
 
     if (m_mountMatrix != 0 && m_rocket.get() != 0) {
         Vector3 position(m_mountMatrix->pos.x, m_mountMatrix->pos.y, m_mountMatrix->pos.z);
-        UnkRotation3 rotation(0.0f, 0.0f, 0.0f);
+        UnkRotation3 rotation;
 
         rotation.x = DegreesToRadians(-m_params.angle);
         rotation.y = m_charInfo->m_rotation.y;

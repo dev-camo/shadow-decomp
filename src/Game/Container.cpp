@@ -216,7 +216,7 @@ void ContainerNormal::OnCommand(CharCommand &command) {
                 Vector3(0.0f, MetersToUnits(10.0f), MetersToUnits(-15.0f)));
             m_model->fn_80161880();
 
-            UnkRotation3 angles(0.0f, 0.0f, 0.0f);
+            UnkRotation3 angles;
             fn_800494F8(&angles, &m_grabMatrix);
 
             Vector3 acceleration = field_0xAC * field_0xA8;

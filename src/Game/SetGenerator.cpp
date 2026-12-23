@@ -129,7 +129,7 @@ void UnkObjectInner_8027CB14::Update(float dt) {
     case 3:
         if (m_targetOwner != 0) {
             Vector3 pos;
-            UnkRotation3 rot(0.0f, 0.0f, 0.0f);
+            UnkRotation3 rot;
             fn_800C9F14(m_targetOwner, &pos);
             fn_800C9ED4(m_targetOwner, &rot);
             fn_800C973C(m_targetOwner, new GenerateCommand(pos, rot));

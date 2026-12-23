@@ -27,7 +27,6 @@ struct UnkMeteorsParams_8021FCE4 {
     explicit UnkMeteorsParams_8021FCE4(const MeteorParams &params);
     UnkMeteorsParams_8021FCE4(float range, float moveSpeed, const Vector3 &direction,
                               UnkRotation3 rotateSpeed, float lifetime);
-    UnkMeteorsParams_8021FCE4(const UnkMeteorsParams_8021FCE4 &other);
 
     /* 0x00 */ float m_range;     /* a character within it starts a waiting Meteors moving */
     /* 0x04 */ float m_moveSpeed; /* per second along m_direction */

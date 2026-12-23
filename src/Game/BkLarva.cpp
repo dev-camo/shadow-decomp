@@ -146,8 +146,7 @@ BkLarvaGenerator::~BkLarvaGenerator() {
 }
 
 BkLarvaGenerator::BkLarvaGenerator(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
-    : SetEnemyBase(parent, owner), m_rotation(0.0f, 0.0f, 0.0f), field_0x13C(20.0f), field_0x140(0),
-      m_soundCount(0) {
+    : SetEnemyBase(parent, owner), field_0x13C(20.0f), field_0x140(0), m_soundCount(0) {
     m_name = s_name;
     m_charInfo = fn_801A0030(0xA2);
     fn_800C97F8(m_owner, m_charInfo);

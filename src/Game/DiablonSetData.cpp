@@ -159,7 +159,7 @@ void DiablonSet::CreateDiablon() {
 
         if (m_owner != 0) {
             Vector3 position;
-            UnkRotation3 rotation(0.0f, 0.0f, 0.0f);
+            UnkRotation3 rotation;
             fn_800C9F14(m_owner, &position);
             fn_800C9ED4(m_owner, &rotation);
             diablon->m_position = position;

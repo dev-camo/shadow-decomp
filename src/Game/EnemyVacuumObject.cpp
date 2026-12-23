@@ -74,7 +74,7 @@ void fn_8028D520(VacuumCommand *command, const boost::shared_ptr<EnemyRender> &m
 CEnemyVacuumObject::CEnemyVacuumObject(VacuumCommand *command,
                                        const boost::shared_ptr<EnemyRender> &model, bool flag)
     : VacuumObject(flag ? 1 : fn_80237E34(command), command), m_forward(0.0f, 0.0f, -1.0f),
-      m_up(0.0f, -1.0f, 0.0f), m_rotation(0.0f, 0.0f, 0.0f) {
+      m_up(0.0f, -1.0f, 0.0f) {
     m_model = model;
     m_spinX = 0.0f;
     m_spinZ = 0.0f;
@@ -94,7 +94,7 @@ void CEnemyVacuumObject::Update(float dt) {
     Matrix34 *matrix = fn_80238000();
     UnkRotation3 targetRotation =
         fn_8040F364(matrix->TransformDirection(m_forward), matrix->TransformDirection(m_up));
-    UnkRotation3 rotation(0.0f, 0.0f, 0.0f);
+    UnkRotation3 rotation;
 
     /* As in Container, the first test is not chained to the second, so the rotation it stores is
      * always replaced. */

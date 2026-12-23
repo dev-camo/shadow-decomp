@@ -176,7 +176,7 @@ CHECK_SIZEOF(RangeBase, 0x2C);
  * the copy is kept in RangeBox's object (USA (GUPE8P) 0x80029418) and RangeCapsule (0x8002DCF0)
  * and the range after it (0x80030B44) call it too. matrix must be non-null, unchecked. */
 inline UnkRotation3 fn_80029418(const Matrix34 *matrix, int order) {
-    UnkRotation3 angles(0.0f, 0.0f, 0.0f);
+    UnkRotation3 angles;
     switch (order) {
     case 0:
         fn_80049290(&angles, matrix);

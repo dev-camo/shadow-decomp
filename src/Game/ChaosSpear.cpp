@@ -66,7 +66,7 @@ float ChaosSpear::ShootAt(const Vector3 &arg, const Vector3 &target) {
 
 float ChaosSpear::fn_8005C0CC(const Vector3 &arg) {
     Vector3 position;
-    UnkRotation3 rotation(0.0f, 0.0f, 0.0f);
+    UnkRotation3 rotation;
 
     fn_8005CF90(&position, &rotation);
 

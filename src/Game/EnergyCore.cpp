@@ -163,7 +163,7 @@ void EnergyCore::OnCollision(ColliDetectArgs &args) {
 }
 
 SetEnergyCoreTask::SetEnergyCoreTask(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
-    : Gadget(parent, owner), m_core(new EnergyCore), m_rotation(0.0f, 0.0f, 0.0f), m_type(0) {
+    : Gadget(parent, owner), m_core(new EnergyCore), m_type(0) {
     m_name = s_name;
     CopyFromOwner(owner);
     m_core->SetType(m_type);
@@ -209,7 +209,7 @@ void SetEnergyCoreTask::UpdateTransform() {
 
 EnergyCoreTask::EnergyCoreTask(int type, Task *parent, Vector3 *position, UnkRotation3 *rotation,
                                float range)
-    : Task(parent), m_core(new EnergyCore), m_rotation(0.0f, 0.0f, 0.0f) {
+    : Task(parent), m_core(new EnergyCore) {
     m_name = s_name;
     m_position = *position;
     m_rotation = *rotation;

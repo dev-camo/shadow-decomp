@@ -24,8 +24,7 @@ using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
 using SonicteamUSA::System::Collision::CollisionResult;
 
-AttackObject::AttackObject(const AttackObjectParams &params)
-    : m_rotation(0.0f, 0.0f, 0.0f), field_0x28(0.0f, 0.0f, 0.0f), m_params(params) {
+AttackObject::AttackObject(const AttackObjectParams &params) : m_params(params) {
     if (m_params.field_0x0 < 0.0f) {
         m_params.field_0x0 = 1.0f / 60.0f;
     }

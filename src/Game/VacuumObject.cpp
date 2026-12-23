@@ -67,8 +67,7 @@ const float lbl_805EFEE8 = DegreesToRadians(-1080.0f);
 static const float lbl_805EFEEC = MetersToUnits(150.0f);
 static const float lbl_805EFEF0 = MetersToUnits(600.0f);
 
-UnkVacuumState_802389BC::UnkVacuumState_802389BC(int kind)
-    : m_kind(kind), field_0x6C(0.0f, 0.0f, 0.0f) {
+UnkVacuumState_802389BC::UnkVacuumState_802389BC(int kind) : m_kind(kind) {
     //! @bug The direction of the spin is chosen from field_0x48.x before anything has written
     //! field_0x48; fn_802388B8 sets the offset and chooses again before the spin is used.
 #ifndef SHADOW_MATCHING

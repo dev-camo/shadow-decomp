@@ -33,8 +33,7 @@ using SonicteamUSA::System::CharaColli::CharaColliBase;
 
 const char *ElecBar::s_name = "ElecBar";
 
-ElecBar::ElecBar(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
-    : Gadget(parent, owner), m_rotation(0.0f, 0.0f, 0.0f) {
+ElecBar::ElecBar(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(parent, owner) {
     m_name = s_name;
     ReadOwner(owner);
     m_barCount = m_params.numberOfBars;

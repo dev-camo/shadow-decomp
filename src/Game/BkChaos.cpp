@@ -644,7 +644,7 @@ void BkChaos::fn_8019B408(EnemyMotionEventArg &event) {
         }
         case 0: {
             field_0x300 = true;
-            UnkRotation3 rotation(0.0f, 0.0f, 0.0f);
+            UnkRotation3 rotation;
             rotation.x = DegreesToRadians(90.0f);
             UnkCylinder_80034854 cylinder(lbl_805E07A0, rotation, 0,
                                           field_0x2A4 * MetersToUnits(0.5f),

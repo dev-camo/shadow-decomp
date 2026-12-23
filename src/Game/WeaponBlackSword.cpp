@@ -113,7 +113,7 @@ void BlackSword::Finalize() {
 }
 
 BlackSword::BlackSword(const boost::weak_ptr<CharInfo> &owner)
-    : WeaponStickBase(owner, kBlackSwordType, 4.0f), field_0x4C(0.0f, 0.0f, 0.0f) {
+    : WeaponStickBase(owner, kBlackSwordType, 4.0f) {
     field_0x1C = new UnkWeaponModel_800631FC(owner, &s_weaponModel);
     field_0x3C = false;
     m_trail = 0;

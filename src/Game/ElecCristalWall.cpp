@@ -49,7 +49,7 @@ static inline void BlendColor(UnkDebugColor_802E0E84 &color, const UnkDebugColor
 const char *ElecCristalWall::s_name = "ElecCristalWall";
 
 ElecCristalWall::ElecCristalWall(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
-    : Gadget(parent, owner), m_appearRotation(0.0f, 0.0f, 0.0f), m_rotation(0.0f, 0.0f, 0.0f) {
+    : Gadget(parent, owner) {
     m_name = s_name;
     fn_800C9DBC(owner, &m_params, sizeof(m_params));
     m_charInfo = fn_8015CB88(0x58, 4, "ElecCristalWall");

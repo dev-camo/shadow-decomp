@@ -43,9 +43,6 @@ bool UnkPathFollower_801B42E0::Impl::AttachAtPosition(const Vector3 *position) {
 bool UnkPathFollower_801B42E0::Impl::Advance(float distance) {
     UnkPathManager_8001B494 *pathManager = UnkPathManager_8001B494::Instance();
     UnkRotation3 rot;
-    rot.x = 0.0f;
-    rot.y = 0.0f;
-    rot.z = 0.0f;
     bool finished = false;
     if (fn_800ABDCC(&m_path)) {
         finished = !pathManager->fn_8001C91C(&m_path, 0, &m_position, distance, &rot, 1);

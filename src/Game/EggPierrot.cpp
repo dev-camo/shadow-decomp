@@ -252,8 +252,7 @@ void PierrotBall::fn_8028C00C(AttackCallbackParam &param) {}
 /* Not matching: for the probe, the original loads field_0x2C into f31 before the calls to
  * fn_8017C690 and UnkWorld_80021B08's Instance() and saves f31 in the frame (16 bytes more);
  * this build loads it after them. */
-PierrotBall::PierrotBall(EggPierrot *owner)
-    : m_owner(owner), field_0x4(0.0f, 0.0f, 0.0f), field_0x2C(12.0f), field_0x38(1.0f) {
+PierrotBall::PierrotBall(EggPierrot *owner) : m_owner(owner), field_0x2C(12.0f), field_0x38(1.0f) {
     field_0x34 = 0;
     field_0x28 = 6.0f;
     field_0x58.Clear();

@@ -16,7 +16,7 @@
 #include "Game/UnkManager_80074194.h"
 
 EnemyWeapon::EnemyWeapon(const boost::weak_ptr<CharInfo> &owner, int weaponType)
-    : field_0x0(0), m_owner(owner), m_rotation(0.0f, 0.0f, 0.0f), field_0x30(0), field_0x34(0.0f) {
+    : field_0x0(0), m_owner(owner), field_0x30(0), field_0x34(0.0f) {
     fn_801AB754(weaponType);
     field_0x2C = 0;
     m_parameters.field_0x24 = 8;

@@ -186,10 +186,7 @@ bool PathImpl::fn_800AC8D4(float distance) {
     UnkPathManager_8001B494 *pathManager = UnkPathManager_8001B494::Instance();
     bool moved = false;
     Vector3 pos;
-    UnkRotation3 rot;
-    rot.x = s_zero;
-    rot.y = s_zero;
-    rot.z = s_zero;
+    UnkRotation3 rot(s_zero, s_zero, s_zero);
     if (fn_800ABDCC(&m_path)) {
         moved = !pathManager->fn_8001C91C(&m_path, m_direction, &pos, distance, &rot, field_0x30);
         fn_800AC724(pos, rot);

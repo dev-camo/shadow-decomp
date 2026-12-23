@@ -21,7 +21,9 @@ namespace Bullet {
  * copy constructor and rotation member by member, as UnkRotation3 is copied. */
 class BulletPosition {
   public:
-    BulletPosition();
+    /* An inline function: the PS2 release (SLUS-21261) expands it in
+     * UnkMotionCallback_80051EB4::Call (0x4E8470). */
+    BulletPosition() {}
     BulletPosition(const Vector3 &pos, const Vector3 &vel, const UnkRotation3 &rot);
     /* Copy constructor (USA (GUPE8P) 0x80052914) and operator= (0x8005246C) are implicit. */
 

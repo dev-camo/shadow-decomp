@@ -177,8 +177,7 @@ const char *Coaster::s_name = "Coaster";
 /* Construction assumes a live owner and successful creation of the follower, character info,
  * command unit, model, handle and probe. The three callbacks must not outlive this object. */
 Coaster::Coaster(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
-    : Gadget(parent, owner), m_state(0), m_reversed(0), m_rotation(0.0f, 0.0f, 0.0f),
-      m_angles(0.0f, 0.0f, 0.0f) {
+    : Gadget(parent, owner), m_state(0), m_reversed(0) {
     m_name = s_name;
     m_follower = fn_80009704(0, 0);
     m_follower->m_callback = CameraUpdateCallback(boost::bind(&Coaster::OnPathCallback, this, _1));
@@ -546,7 +545,7 @@ void Coaster::BuildMatrices() {
     m_matrix.RotateX(m_rotation.x);
     m_matrix.RotateY(m_rotation.y);
     if (s_stage->field_0x10) {
-        UnkRotation3 angles(0.0f, 0.0f, 0.0f);
+        UnkRotation3 angles;
         fn_800494F8(&angles, &m_matrix);
         m_matrix = lbl_805E0720;
         m_matrix.RotateY(angles.y);
@@ -591,7 +590,7 @@ void Coaster::OnPathCallback(CameraUpdateEventArgs &args) {
     matrix.RotateX(m_rotation.x);
     matrix.RotateY(m_rotation.y);
     if (s_stage->field_0x10) {
-        UnkRotation3 angles(0.0f, 0.0f, 0.0f);
+        UnkRotation3 angles;
         fn_800494F8(&angles, &matrix);
         matrix = lbl_805E0720;
         matrix.RotateY(angles.y);
@@ -705,7 +704,7 @@ void Coaster::OnCommand(CharCommand &command) {
             matrix.RotateX(m_rotation.x);
             matrix.RotateY(m_rotation.y);
             if (s_stage->field_0x10) {
-                UnkRotation3 angles(0.0f, 0.0f, 0.0f);
+                UnkRotation3 angles;
                 fn_800494F8(&angles, &matrix);
                 matrix = lbl_805E0720;
                 matrix.RotateY(angles.y);

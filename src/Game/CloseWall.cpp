@@ -30,8 +30,7 @@ namespace CloseWall {
 
 const char *SetCloseWall::s_name = "SetCloseWall";
 
-SetCloseWall::SetCloseWall(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
-    : Gadget(parent, owner), m_rotation(0.0f, 0.0f, 0.0f) {
+SetCloseWall::SetCloseWall(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(parent, owner) {
     m_name = s_name;
 
     m_charInfo[0] = fn_8015CD90(0x7B, 4);

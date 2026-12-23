@@ -167,7 +167,7 @@ namespace StretchGrass {
 
 SetStretchGrass::SetStretchGrass(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
     : Gadget(parent, owner), m_clump(0), m_clumpOne(0), m_morphData(0), m_drawStretch(0.0f),
-      m_drawState(0), m_launchAngles(0.0f, 0.0f, 0.0f) {
+      m_drawState(0) {
     m_name = s_name;
 
     m_charInfo = fn_8015CD90(0x28, 4);

@@ -240,7 +240,7 @@ void SetWatchCamera::UpdateProbe() {
 
         position += m_charInfo->m_position;
 
-        UnkRotation3 rotation(0.0f, 0.0f, 0.0f);
+        UnkRotation3 rotation;
 
         rotation.x = DegreesToRadians(m_params.angX);
         rotation.y = DegreesToRadians(m_params.angY);

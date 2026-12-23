@@ -48,7 +48,7 @@ TEnemyVacuumBullet::TEnemyVacuumBullet(const boost::weak_ptr<CharInfo> &owner,
                                        const Vector3 &position, const Vector3 &velocity,
                                        const UnkRotation3 *angles)
     : ThrowObject(owner, position, velocity, Vector3(0.0f, 0.0f, 0.0f), s_radius, s_range),
-      m_model(model), m_rotation(0.0f, 0.0f, 0.0f) {
+      m_model(model) {
     m_name = "EnemyVacuumBullet";
     m_rotation = *angles;
     StartEffect(0x254);

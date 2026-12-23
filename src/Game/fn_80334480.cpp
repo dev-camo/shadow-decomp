@@ -50,9 +50,6 @@ bool UnkObject_803345C4::Impl::Advance(float distance) {
     if (fn_800ABDCC(&m_path)) {
         UnkPathManager_8001B494 *pathManager = UnkPathManager_8001B494::Instance();
         UnkRotation3 rot;
-        rot.x = 0.0f;
-        rot.y = 0.0f;
-        rot.z = 0.0f;
         onPath = !pathManager->fn_8001C91C(&m_path, m_reversed, &m_position, distance, &rot, 1);
         UpdateBasis(rot);
     }

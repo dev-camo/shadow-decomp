@@ -49,7 +49,7 @@ namespace Behavior {
 static const char *s_name = "DriveVehicle";
 
 DriveVehicle::DriveVehicle(const boost::shared_ptr<PlayerBase> &player)
-    : Behavior(player, s_name, 0x1B), m_startRot(0.0f, 0.0f, 0.0f) {}
+    : Behavior(player, s_name, 0x1B) {}
 
 DriveVehicle::~DriveVehicle() {}
 
@@ -195,9 +195,6 @@ void DriveVehicle::Update(float dt) {
 void DriveVehicle::fn_8007E51C() {
     Vector3 pos;
     UnkRotation3 rot;
-    rot.x = 0.0f;
-    rot.y = 0.0f;
-    rot.z = 0.0f;
     fn_8007E28C(&pos, &rot);
     m_player->m_position = pos;
     m_player->m_rotation = rot;
@@ -280,9 +277,6 @@ void DriveVehicle::fn_8007DDA4() {
 void DriveVehicle::fn_8007DC60() {
     Vector3 targetPos;
     UnkRotation3 targetRot;
-    targetRot.x = 0.0f;
-    targetRot.y = 0.0f;
-    targetRot.z = 0.0f;
     fn_8007E28C(&targetPos, &targetRot);
     if (m_timer >= 0.5f) {
         m_timer = 0.0f;

@@ -655,7 +655,7 @@ bool DevilDoomCtrlUnit_FireBreath::Update(float arg) {
     Vector3 center = (field_0x14 + m_position) * 0.5f;
     /* The original does not test the probe here; the constructor must have created it. */
     m_probe->SetPosition(center);
-    UnkRotation3 angles(0.0f, 0.0f, 0.0f);
+    UnkRotation3 angles;
     fn_80049290(&angles, &m_matrix);
     m_probe->SetRotation(angles);
     m_probe->SetSize(18.0f, -2, 0.0f, 0.5f * length);

@@ -283,11 +283,7 @@ extern "C" void *fn_8019A890(int key, int index) {
  * units that include those headers. Distinct from ordinary header-defined inlines: other units
  * that call them rely on MWCC emitting and the linker resolving the linked weak copies. Revisit
  * when those headers are refactored to inline defaults. */
-inline EnemyCtrlFunc::EnemyCtrlFunc() {
-    field_0xC.x = 0.0f;
-    field_0xC.y = 0.0f;
-    field_0xC.z = 0.0f;
-}
+inline EnemyCtrlFunc::EnemyCtrlFunc() {}
 
 inline void EnemyDispFunc::fn_8019B3A0() {}
 inline void EnemyDispFunc::fn_8019B3A4(float) {}

@@ -24,13 +24,7 @@ inline void UnkObject_800CB08C::ResetOwners() {
 UnkGadgetOwner_800C9CD0::UnkGadgetOwner_800C9CD0()
     : m_record(0), m_prev(0), m_next(0), m_task(0), field_0x10(-1), m_adapterState(0) {}
 
-UnkOwnerRecord_800C9D24::UnkOwnerRecord_800C9D24() {
-    position.x = 0.0f;
-    position.y = 0.0f;
-    position.z = 0.0f;
-    rotation.x = 0.0f;
-    rotation.y = 0.0f;
-    rotation.z = 0.0f;
+UnkOwnerRecord_800C9D24::UnkOwnerRecord_800C9D24() : position(0.0f, 0.0f, 0.0f) {
     flags = 0;
     field_0x1C = 0;
     kind = 0;

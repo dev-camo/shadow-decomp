@@ -23,9 +23,7 @@ namespace SetItem {
 /* What an item box draws inside itself (placeholder name: the binary does not name it). Its
  * constructor (0x8010DE30) clears every member except field_0x4. */
 struct ItemBoxIcon {
-    ItemBoxIcon()
-        : m_clump(0), m_position(0.0f, 0.0f, 0.0f), m_rotation(0.0f, 0.0f, 0.0f), m_item(0),
-          m_timer(0.0f) {}
+    ItemBoxIcon() : m_clump(0), m_position(0.0f, 0.0f, 0.0f), m_item(0), m_timer(0.0f) {}
 
     /* The model of the item shown, or null for none (ItemBox::LoadIcon). */
     /* 0x00 */ RpClump *m_clump;

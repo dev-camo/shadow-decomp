@@ -102,7 +102,7 @@ void Container::OnRangeOver() {
 
 void Container::OnHit() {
     Vector3 position = GetPosition();
-    UnkRotation3 angles(0.0f, 0.0f, 0.0f);
+    UnkRotation3 angles;
 
     fn_800494F8(&angles, &m_rotation);
 

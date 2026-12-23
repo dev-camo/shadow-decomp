@@ -190,7 +190,7 @@ void ElecFootingRotate::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
 
 void ElecFootingRotate::ReadOwner(UnkGadgetOwner_800C9CD0 *owner) {
     fn_800C9F14(owner, &m_position);
-    UnkRotation3 rotation(0.0f, 0.0f, 0.0f);
+    UnkRotation3 rotation;
     fn_800C9ED4(owner, &rotation);
     m_angle = rotation.y;
     fn_800C9DBC(owner, &m_params, sizeof(m_params));

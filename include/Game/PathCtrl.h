@@ -101,7 +101,7 @@ struct JointPathData {
     /* 0x14 */ u8 field_0x14;
     /* 0x15 */ u8 field_0x15;
 
-    JointPathData() : rot(0.0f, 0.0f, 0.0f), field_0x14(0), field_0x15(0) {}
+    JointPathData() : field_0x14(0), field_0x15(0) {}
 
     /* The flags word of the joint's path, 0 when it has expired (placeholder name). */
     u32 fn_80019320() const;

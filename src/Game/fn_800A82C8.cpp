@@ -20,8 +20,6 @@ void UnkPlayerRecord_80078CEC::fn_800A849C(Player::PlayerBase *player) {
     field_0x6C = *player->field_0x60;
 }
 
-UnkPlayerRecord_80078CEC::UnkPlayerRecord_80078CEC() : field_0x48(0.0f, 0.0f, 0.0f) {}
-
 UnkPlayerHistory_800A83D0::UnkPlayerHistory_800A83D0(Player::PlayerBase *player)
     : field_0x0(player), field_0x8(0), field_0xC(0), field_0x10(0.0f), field_0x14(0),
       field_0x18(120) {

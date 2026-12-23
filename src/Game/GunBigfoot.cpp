@@ -173,8 +173,7 @@ static void fn_8028821C(_stMtnCallbackParam *data) {
     fn_800163F4(data->matrix, &node);
 }
 
-GunBigfoot::GunBigfoot()
-    : EnemyWalkerCommon(ENEMY_GUN_BIGFOOT), field_0x298(NULL), field_0x2A4(0.0f, 0.0f, 0.0f) {
+GunBigfoot::GunBigfoot() : EnemyWalkerCommon(ENEMY_GUN_BIGFOOT), field_0x298(NULL) {
     m_enemy = this;
     fn_8019B4BC(&lbl_805F8300);
     field_0x29C = 0;

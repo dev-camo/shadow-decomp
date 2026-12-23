@@ -251,7 +251,7 @@ void Balloon::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
         m_model->fn_8016108C();
 
         if (m_params.type == TYPE_CIRCLE) {
-            UnkRotation3 rotation(0.0f, 0.0f, 0.0f);
+            UnkRotation3 rotation;
 
             rotation.x = DegreesToRadians(90.0f);
             fn_802E0C60(m_charInfo->m_position, rotation, 0, 5.0f, m_params.radius);

@@ -215,9 +215,6 @@ void ShadowWeapon::DropWeapon() {
         Vector3 position;
         Vector3 velocity;
         UnkRotation3 rotation;
-        rotation.x = 0.0f;
-        rotation.y = 0.0f;
-        rotation.z = 0.0f;
         m_weapon->fn_8005CF90(&position, &rotation);
 
         if (m_owner->field_0xA8.Test(0x10)) {

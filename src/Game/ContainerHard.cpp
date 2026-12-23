@@ -204,7 +204,7 @@ void ContainerHard::OnCommand(CharCommand &command) {
             m_charInfo->field_0x18 = m_grabMatrix.TransformDirection(
                 Vector3(0.0f, MetersToUnits(10.0f), MetersToUnits(-15.0f)));
 
-            UnkRotation3 angles(0.0f, 0.0f, 0.0f);
+            UnkRotation3 angles;
             fn_800494F8(&angles, &m_grabMatrix);
 
             Vector3 acceleration = field_0xB8 * field_0xB4;

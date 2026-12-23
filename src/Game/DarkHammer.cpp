@@ -100,7 +100,7 @@ static const int s_itemNumbers[2] = {0x2328, 0x801};
 static const UnkWeaponModelDesc_8006465C s_itemModel = {s_itemParts, 2, s_itemNumbers, 2};
 
 DarkHammer::DarkHammer(const boost::weak_ptr<CharInfo> &owner)
-    : WeaponStickBase(owner, kDarkHammerType, 6.0f), field_0x48(0.0f, 0.0f, 0.0f) {
+    : WeaponStickBase(owner, kDarkHammerType, 6.0f) {
     field_0x54 = false;
     field_0x1C = new UnkWeaponModel_800631FC(owner, &s_weaponModel);
     m_trail = 0;
