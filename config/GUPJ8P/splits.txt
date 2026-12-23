@@ -2400,6 +2400,12 @@ Game/fn_8015F5D8.cpp:
 
 Game/GadgetModelInfo.cpp:
 	.text       start:0x8015FB64 end:0x80165B18
+	.ctors      start:0x804AA3C4 end:0x804AA3C8
+	.rodata     start:0x804C2E50 end:0x804C31F0
+	.data       start:0x8052BBA0 end:0x8052BBF8
+	.sdata      start:0x805E6C68 end:0x805E6CA0
+	.sbss       start:0x805EF818 end:0x805EF830
+	.sdata2     start:0x805F5138 end:0x805F5160
 
 Game/fn_80165770.cpp:
 	.text       start:0x80165B18 end:0x80166CB4

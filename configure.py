@@ -1028,8 +1028,8 @@ config.libs = [
             # the task's creation guard also start at separate eight-byte boundaries.
             Object(Matching, "Game/fn_8016A108.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/TFogSet.cpp", cflags=cflags_guarded),
-            # 236 of 237 functions match; the comment on GadgetModelInfo::fn_80162AD0 describes what
-            # differs there.
+            # 236 of 237 functions match, all in the original's order; the comment on
+            # GadgetModelInfo::fn_80162AD0 describes what differs there and in .rodata.
             Object(NonMatching, "Game/GadgetModelInfo.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/BreakableOrnament.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_800E59F8.cpp", cflags=cflags_game_cpp),
