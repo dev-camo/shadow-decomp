@@ -2,6 +2,7 @@
 #define GAME_UNKFILE_8004CFB0_H
 
 #include <dolphin/types.h>
+#include <cstdint>
 #include "layout_check.h"
 
 class Task;
@@ -16,14 +17,29 @@ class IHeap;
 }
 } // namespace Sonicteam
 
-/* The header of a loaded .one archive (placeholder name): the word at 0x10 is the number of
- * entries (fn_8004CA28 bounds the index with it). Only that word is mapped. */
+/* An entry of the archive (placeholder name). fn_8004CA28 steps over the entries in units of 0x38
+ * bytes. Callers read a file name from the start of the entry, and TOneFileAsync<void>::Step sizes
+ * the buffer it allocates for the entry from the word at 0x2C; the name's own length is not known,
+ * 0x2C is only the room in front of that word. The three on-disc words are little-endian.
+ * The game replaces the offset at 0x30 with an address. Portable builds keep the offset
+ * because a pointer may be wider than the word. */
+struct UnkArchiveEntry_8004CA28 {
+    /* 0x00 */ char name[0x2C];
+    /* 0x2C */ std::uint32_t field_0x2C;
+    /* 0x30 */ std::uint32_t field_0x30;
+    /* 0x34 */ std::uint32_t field_0x34;
+};
+CHECK_SIZEOF(UnkArchiveEntry_8004CA28, 0x38);
+
+/* The header of a loaded .one archive (placeholder name), followed by its entries. m_entryCount
+ * does not count the first two, which fn_8004CA28 never returns. */
 struct UnkArchiveHeader_8004CFB0 {
     /* 0x00 */ u8 field_0x0[0x10];
     /* 0x10 */ int m_entryCount;
+    /* 0x14 */ u8 field_0x14[0x34 - 0x14];
+    /* 0x34 */ UnkArchiveEntry_8004CA28 m_entries[1];
 };
-/* Checks only the mapped prefix. */
-CHECK_SIZEOF(UnkArchiveHeader_8004CFB0, 0x14);
+CHECK_OFFSETOF(UnkArchiveHeader_8004CFB0, m_entries, 0x34);
 
 /* Buffer pointer + size pair inside UnkFile_8004CFB0 (placeholder name). */
 struct UnkFileBuffer_8004CFB0 {
@@ -56,6 +72,15 @@ class UnkFile_8004CFB0 {
      * contains a call that could be expanded as well. Revisit when a release with a
      * copy turns up. */
     RpClump *LoadClump(const char *name);
+
+    /* The archive's header, for the readers outside this class's file.
+     * Matching workaround: the accessor and its name are inferred; no release has a copy. The stage
+     * manager's fn_801775B0 keeps the header in r27 (USA (GUPE8P) 0x801775E4), and with a direct
+     * read of m_header the compiler keeps it in r26. Revisit if a copy is found or a direct read
+     * gives r27. */
+    UnkArchiveHeader_8004CFB0 *GetHeader() const {
+        return m_header;
+    }
 
     /* The constructor clears the first byte; fn_8004C910 treats the file as loaded when this
      * string is not empty or m_asyncBuf.ptr is not null (inferred). */

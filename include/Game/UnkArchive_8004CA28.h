@@ -8,20 +8,6 @@
 #include "Game/UnkFile_8004CFB0.h"
 #include "layout_check.h"
 
-/* An entry of the archive (placeholder name). fn_8004CA28 steps over the entries in units of 0x38
- * bytes. Callers read a file name from the start of the entry, and TOneFileAsync<void>::Step sizes
- * the buffer it allocates for the entry from the word at 0x2C; the name's own length is not known,
- * 0x2C is only the room in front of that word. The three on-disc words are little-endian.
- * The game replaces the offset at 0x30 with an address. Portable builds keep the offset
- * because a pointer may be wider than the word. */
-struct UnkArchiveEntry_8004CA28 {
-    /* 0x00 */ char name[0x2C];
-    /* 0x2C */ std::uint32_t field_0x2C;
-    /* 0x30 */ std::uint32_t field_0x30;
-    /* 0x34 */ std::uint32_t field_0x34;
-};
-CHECK_SIZEOF(UnkArchiveEntry_8004CA28, 0x38);
-
 /* Pre-0.60 archive entry layout (placeholder name): in archives up to version 0.59, the three
  * metadata words sit at 0x20..0x2B and fn_8004CD10 shifts them in place to 0x2C..0x37. */
 struct UnkArchiveEntryOld_8004CA28 {

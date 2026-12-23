@@ -253,7 +253,7 @@ void ResourceOneFileReq::UnkSlot1() {
     case 0:
         file = new UnkFile_8004CFB0(field_0x8.c_str(), NULL);
         if (file != NULL && fn_8004CAF8(file)) {
-            field_0x18 = file->m_header->m_entryCount;
+            field_0x18 = file->GetHeader()->m_entryCount;
             if (field_0x18 <= 0) {
                 return;
             }

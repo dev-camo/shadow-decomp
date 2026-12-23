@@ -6,9 +6,8 @@
  * so the later .rodata offsets sit lower than the original's. Revisit when the source of the zero
  * bytes is known.
  *
- * Not matching: the missing 0x28 bytes shift the string offsets in fn_801774B4 and fn_801775B0.
- * The latter also computes the entry address in a different order and swaps r26 and r27.
- * fn_80178020 differs in the fog allocation.
+ * Not matching: the missing 0x28 bytes shift the string offsets in fn_801774B4 (three words) and
+ * fn_801775B0 (eight words).
  * Definitions are in reverse address order (deferred inlining emits functions last-defined
  * first). */
 #include "Game/CharaColliBaseCharInfo.h"
@@ -109,7 +108,7 @@ StageManager::StageManager(s32 stageId, bool arg1)
     if (lbl_8057D6A0.field_0xCC.field_0x5A || arg1) {
         fn_802BEBE0(-1);
     } else {
-        fn_802BEBE0(lbl_8057D6A0.field_0xA8.field_0x0);
+        fn_802BEBE0(lbl_8057D6A0.field_0xA8.GetStageId());
     }
     UnkManager_80074470::Instance()->fn_80175F18();
     field_0x08 = 0;
@@ -169,13 +168,8 @@ int StageManager::UnkSlot1() {
 
 /* The second start step of UnkSlot1: creates the stage's tasks, sets up its systems, the stage
  * message data and the fog, then starts loading the stage data like fn_80177FC8 (behaviour from
- * its body). Returns whether loading started.
- * Not matching: 4 of 280 words differ in USA (GUPE8P), Japan (GUPJ8P) and PAL (GUPP8P) (r29 vs
- * r28 for the new TFogSet temporary at +0x3BC..+0x3E0). */
+ * its body). Returns whether loading started. */
 bool StageManager::fn_80178020() {
-    int act;
-    int stage;
-
     fn_80178C54(UnkManager_80079808::Instance(), true);
 
     Task *setParent = UnkTaskManager_8001C4F8::Instance()->GetLayer(6);
@@ -189,7 +183,7 @@ bool StageManager::fn_80178020() {
     }
     if (!field_0x29 && !lbl_8057D6A0.field_0xCC.field_0x5A &&
         !(UnkObject_800B74B4::Instance()->FindRecord(-1)->field_0x8 & 4)) {
-        fn_801D3980(setParent, lbl_8057D6A0.field_0xA8.field_0x0);
+        fn_801D3980(setParent, lbl_8057D6A0.field_0xA8.GetStageId());
     }
 
     Task *commandParent = UnkTaskManager_8001C4F8::Instance()->GetLayer(8);
@@ -211,8 +205,9 @@ bool StageManager::fn_80178020() {
     UnkTaskManager_8001C4F8::Instance()->GetLayer(10);
     LandDispManager::CreateAll();
 
-    act = lbl_8057D6A0.field_0xA8.field_0x4;
-    float mipmapK = TGameDefaultParam::Instance()->field_0x10[act].field_0xA4;
+    float mipmapK = TGameDefaultParam::Instance()
+                        ->field_0x10[lbl_8057D6A0.field_0xA8.GetStageIndex()]
+                        .field_0xA4;
     lbl_8057D6A0.field_0x60.field_0x14 = mipmapK;
     UnkManager_8003A840::Instance()->field_0x180C = mipmapK;
     fn_801D1E64(UnkManager_8003A840::Instance()->s_worldTable[0].disp);
@@ -220,33 +215,34 @@ bool StageManager::fn_80178020() {
     Task *stageParent = UnkTaskManager_8001C4F8::Instance()->GetLayer(15);
     fn_801E769C(stageParent);
     fn_80058A04(stageParent);
-    UnkManager_8006D6A8::Instance()->fn_8016E108(stageParent, lbl_8057D6A0.field_0xA8.field_0x4);
+    UnkManager_8006D6A8::Instance()->fn_8016E108(stageParent,
+                                                 lbl_8057D6A0.field_0xA8.GetStageIndex());
     fn_8029773C(stageParent);
     UnkTaskManager_8001C4F8::Instance()->GetLayer(3);
     field_0x14 = 0;
 
-    stage = lbl_8057D6A0.field_0xA8.field_0x0;
     fn_801D6340(
         Singleton<UnkSoundManager_80053164, CreateStatic<UnkSoundManager_80053164> >::Instance(),
-        lbl_8057D6A0.field_0xA8.field_0x4, stage, lbl_8057D6A0.field_0xCC.field_0x58);
+        lbl_8057D6A0.field_0xA8.GetStageIndex(), lbl_8057D6A0.field_0xA8.GetStageId(),
+        lbl_8057D6A0.field_0xCC.field_0x58);
     if (field_0x29 || lbl_8057D6A0.field_0xCC.field_0x5A) {
         fn_801D4E78(Singleton<UnkSoundManager_80053164,
                               CreateStatic<UnkSoundManager_80053164> >::Instance());
     }
 
     char stageName[32];
-    sprintf(stageName, "stg%04d", lbl_8057D6A0.field_0xA8.field_0x0);
+    sprintf(stageName, "stg%04d", lbl_8057D6A0.field_0xA8.GetStageId());
     field_0x20 = boost::shared_ptr<TMessageDisp>(new TMessageDisp(stageName, true));
     fn_801FB0BC(UnkManager_80109D64::Instance(), boost::weak_ptr<TMessageDisp>(field_0x20));
     fn_802E597C(Singleton<UnkManager_80117514, CreateStatic<UnkManager_80117514> >::Instance(),
                 boost::weak_ptr<TMessageDisp>(field_0x20));
 
-    fn_800CB86C(UnkOwnerManager_800C9B84::Instance(), lbl_8057D6A0.field_0xA8.field_0x0,
-                lbl_8057D6A0.field_0xA8.field_0x4);
+    fn_800CB86C(UnkOwnerManager_800C9B84::Instance(), lbl_8057D6A0.field_0xA8.GetStageId(),
+                lbl_8057D6A0.field_0xA8.GetStageIndex());
     Singleton<Unk801A2AF4, CreateStatic<Unk801A2AF4> >::Instance()->fn_801A2940();
     UnkTaskGroup_801D0A78::Instance()->fn_801D0940();
     Singleton<UnkFollowerManager_80099954, CreateStatic<UnkFollowerManager_80099954> >::Instance()
-        ->InitStage(lbl_8057D6A0.field_0xA8.field_0x0);
+        ->InitStage(lbl_8057D6A0.field_0xA8.GetStageId());
     UnkObject_801723E0::Instance();
     fn_801773E4();
     Vibration::Manager::Instance()->Start();
@@ -254,7 +250,7 @@ bool StageManager::fn_80178020() {
     fn_800C03AC();
 
     const UnkRecord_80176C3C *record =
-        UnkObject_800B74B4::Instance()->FindRecord(lbl_8057D6A0.field_0xA8.field_0x0);
+        UnkObject_800B74B4::Instance()->FindRecord(lbl_8057D6A0.field_0xA8.GetStageId());
     if (record != 0 && record->field_0xC != 0) {
         record->field_0xC();
     }
@@ -293,8 +289,8 @@ extern "C" void fn_80177FA4(UnkManager_80117578 *manager) {
  * systems, releases the stage data and the stage archive and resets the action manager (behaviour
  * from its body). Always returns true. */
 bool StageManager::fn_80177E04() {
-    int stage = lbl_8057D6A0.field_0xA8.field_0x0;
-    const UnkRecord_80176C3C *record = UnkObject_800B74B4::Instance()->FindRecord(stage);
+    const UnkRecord_80176C3C *record =
+        UnkObject_800B74B4::Instance()->FindRecord(lbl_8057D6A0.field_0xA8.GetStageId());
 
     if (record != 0 && record->field_0x18 != 0) {
         record->field_0x18();
@@ -403,7 +399,7 @@ extern "C" boost::shared_ptr<TMessageDisp> fn_8017792C(const char *name) {
         } else {
             char stageName[32];
 
-            sprintf(stageName, "stg%04d", lbl_8057D6A0.field_0xA8.field_0x0);
+            sprintf(stageName, "stg%04d", lbl_8057D6A0.field_0xA8.GetStageId());
             s_currentStage->field_0x20 =
                 boost::shared_ptr<TMessageDisp>(new TMessageDisp(stageName, true));
         }
@@ -448,7 +444,7 @@ extern "C" void fn_8017777C(int size, void *arg) {
     s_pathTable = new UnkTable_8040E61C(s_pathData);
     paths = static_cast<SonicteamUSA::System::UnkPathPoints_80016AAC **>(s_pathTable->field_0x14);
     UnkPathManager_8001B494::Instance()->fn_8001E20C(paths);
-    if (lbl_8057D6A0.field_0xA8.field_0x0 == 403) {
+    if (lbl_8057D6A0.field_0xA8.GetStageId() == 403) {
         Plane mirror(lbl_805E07A0, Vector3(1.0f, 0.0f, 0.0f));
 
         UnkPathManager_8001B494::Instance()->fn_8001D9C0(paths, &lbl_805E07A0, lbl_805E07B8, 0, 0,
@@ -464,11 +460,15 @@ extern "C" void fn_801775B0(void *manager) {
     UnkArchiveHeader_8004CFB0 *header;
 
     printf("ステージデータコールバック\n");
-    header = s_stageArchive->m_header;
+    header = s_stageArchive->GetHeader();
     for (int index = 2; index < header->m_entryCount + 2; index++) {
-        /* Entries are indexed from 0x34 into the header, as fn_8004CA28 does. */
-        UnkArchiveEntry_8004CA28 *entry = reinterpret_cast<UnkArchiveEntry_8004CA28 *>(
-            reinterpret_cast<u8 *>(header) + index * sizeof(UnkArchiveEntry_8004CA28) + 0x34);
+        /* Matching workaround: a pointer to the entries for the next line alone. The original adds
+         * the offset of m_entries last (USA (GUPE8P) 0x801775F4), as for an index into a pointer.
+         * For &header->m_entries[index] and header->m_entries + index the compiler adds it to the
+         * index's offset first, as in fn_8004CA28 (0x8004CA8C), and 2 of 115 words differ; with the
+         * pointer set in front of the loop 43 differ. Revisit if a plain form gives this order. */
+        UnkArchiveEntry_8004CA28 *entries = header->m_entries;
+        UnkArchiveEntry_8004CA28 *entry = &entries[index];
 
         if (strcmp(entry->name, "PATH.PTP") == 0) {
             if (static_cast<StageManager *>(manager)->field_0x28) {
@@ -506,8 +506,8 @@ bool StageManager::fn_801774B4(bool background) {
     s_pathData = 0;
     s_pathTable = 0;
     s_stageArchive = 0;
-    sprintf(path, "stg%04d/stg%04d_dat.one", lbl_8057D6A0.field_0xA8.field_0x0,
-            lbl_8057D6A0.field_0xA8.field_0x0);
+    sprintf(path, "stg%04d/stg%04d_dat.one", lbl_8057D6A0.field_0xA8.GetStageId(),
+            lbl_8057D6A0.field_0xA8.GetStageId());
     s_stageArchive = new UnkFile_8004CFB0(0, 0);
     if (s_stageArchive == 0) {
         return false;
@@ -542,12 +542,10 @@ extern "C" void fn_8017743C(StageManager *manager) {
 
 /* Reloads the render manager's lights for the current stage (behaviour from its body). */
 void StageManager::fn_801773E4() {
-    int stage;
-
     UnkRenderManagerSingleton_800289B0::Instance()->m_appliedEntry = -1;
     UnkRenderManagerSingleton_800289B0::Instance()->ResetEntries();
-    stage = lbl_8057D6A0.field_0xA8.field_0x0;
-    UnkRenderManagerSingleton_800289B0::Instance()->LoadStageLights(stage);
+    UnkRenderManagerSingleton_800289B0::Instance()->LoadStageLights(
+        lbl_8057D6A0.field_0xA8.GetStageId());
     UnkRenderManagerSingleton_800289B0::Instance()->CreateLights();
 }
 
