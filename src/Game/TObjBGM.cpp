@@ -219,7 +219,7 @@ void fn_801D80AC(void) {
     lbl_805EF978 = 0;
     lbl_805EF979 = 0;
     if (s_loadedVoiceArchive != lbl_8057D6A0.field_0x58.field_0x4) {
-        if (lbl_8057D6A0.field_0x38.area == 0) {
+        if (lbl_8057D6A0.field_0x38.area == AREA_JP) {
             ADXF_LoadPartitionNw(0, s_voiceFileJ, 0, s_voicePartition);
         } else {
             ADXF_LoadPartitionNw(0, s_voiceFileE, 0, s_voicePartition);

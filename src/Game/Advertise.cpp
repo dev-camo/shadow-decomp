@@ -22,9 +22,9 @@ bool Advertise::UnkSlot1() {
     m_finished = 0;
     fn_801D6340(UnkSoundManagerSingleton_80053164::Instance(), -1, 0, 0);
     switch (lbl_8057D6A0.field_0x38.rom) {
-    case 6:
-    case 7:
-    case 8:
+    case ROM_ALPHA:
+    case ROM_BETA:
+    case ROM_FINAL:
         m_task = new AdvReal::AdvFolder(UnkLayerManager_80046178::Instance()->GetLevel(14));
         fn_802062FC(&lbl_8057D6A0.field_0xCC);
         break;
@@ -40,10 +40,10 @@ int Advertise::UnkSlot2() {
 }
 
 /* Lifecycle prerequisite (unresolved): the original loads m_task unconditionally at USA 0x801D3044
- * even though the constructor leaves m_task uninitialized and UnkSlot1 writes it only when
- * lbl_8057D6A0.field_0x38.rom is 6..8. What guarantees a valid pointer or null before UnkSlot3 runs
- * (e.g. caller zero-initialization or restricting entry to modes 6..8) is unresolved; native
- * behavior is preserved. */
+ * even though the constructor leaves m_task uninitialized and UnkSlot1 writes it only when the ROM
+ * kind is ALPHA, BETA or FINAL. What guarantees a valid pointer or null before UnkSlot3 runs (e.g.
+ * caller zero-initialization or restricting entry to those kinds) is unresolved; native behavior
+ * is preserved. */
 bool Advertise::UnkSlot3() {
     if (m_task != 0) {
         m_task->Finish();

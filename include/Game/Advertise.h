@@ -9,7 +9,7 @@ class Task;
 
 /* Class name and GameSystem base from RTTI; member names are inferred. Note that the constructor
  * leaves m_task and m_finished uninitialized; UnkSlot1 clears m_finished and assigns m_task only
- * when lbl_8057D6A0.field_0x38.rom is in 6..8. */
+ * when the ROM kind is ALPHA, BETA or FINAL. */
 class Advertise : public GameSystem {
   public:
     Advertise();

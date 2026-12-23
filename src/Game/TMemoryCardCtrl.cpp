@@ -77,15 +77,14 @@ TMemoryCardCtrl::TMemoryCardCtrl(Task *parent) : Task(parent) {
     field_0x28 = UnkMemoryCard_8029BCC8::fn_8029BDB4(0);
     CreateImage("GAMENAME", "FILEINFO");
     if (field_0x28 != 0) {
-        /* The game code follows the language: 1 English (USA), 2 PAL, otherwise Japanese. */
         switch (lbl_8057D6A0.field_0x38.area) {
-        case 1:
+        case AREA_US:
             field_0x28->fn_8029A228(s_makerCode, s_gameCodeE);
             break;
-        case 2:
+        case AREA_EU:
             field_0x28->fn_8029A228(s_makerCode, s_gameCodeP);
             break;
-        case 0:
+        case AREA_JP:
         default:
             field_0x28->fn_8029A228(s_makerCode, s_gameCodeJ);
             break;
@@ -581,8 +580,7 @@ void TMemoryCardCtrl::fn_80298D88() {
     if (field_0x2C != 0) {
         delete field_0x2C;
     }
-    /* Language 0 is Japanese. */
-    if (lbl_8057D6A0.field_0x38.area == 0) {
+    if (lbl_8057D6A0.field_0x38.area == AREA_JP) {
         sprintf(title, "シャドウ・ザ・ヘッジホッグ");
         sprintf(comment, "ゲームデータ");
     } else {

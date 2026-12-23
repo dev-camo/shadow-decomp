@@ -18,10 +18,10 @@ void fn_801D83AC(void);
 void fn_801D830C(void);
 /* Calls ADXM_ExecMain. */
 void fn_801D82EC(void);
-/* Loads the voice archive (PRS_VOICE_J.afs when lbl_8057D6A0.field_0x38.area is 0, PRS_VOICE_E.afs
- * otherwise) when lbl_8057D6A0.field_0x58.field_0x4 differs from the value of the last load, then
- * deletes and recreates the BGM and the voice tasks under
- * UnkTaskManager_8001C4F8::Instance()->GetLayer(1). It waits for the load in a busy loop. */
+/* Loads the voice archive (PRS_VOICE_J.afs in the JP area, PRS_VOICE_E.afs otherwise) when
+ * lbl_8057D6A0.field_0x58.field_0x4 differs from the value of the last load, then deletes and
+ * recreates the BGM and the voice tasks under UnkTaskManager_8001C4F8::Instance()->GetLayer(1).
+ * It waits for the load in a busy loop. */
 void fn_801D80AC(void);
 /* Deletes the BGM and the voice tasks. */
 void fn_801D7FF0(void);

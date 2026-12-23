@@ -1,6 +1,7 @@
 #ifndef GAME_UNKGLOBAL_8057D6A0_H
 #define GAME_UNKGLOBAL_8057D6A0_H
 
+#include "Game/UnkBuildSettings_800CBA58.h"
 #include "Game/UnkCharacterId.h"
 #include "Game/UnkMissionType.h"
 #include "Game/fn_80305AD8.h"
@@ -173,21 +174,6 @@ struct UnkRecord_80203A10 {
     /* 0x28 */ s32 field_0x28;
 };
 CHECK_SIZEOF(UnkRecord_80203A10, 0x2C);
-
-/* The build settings at 0x38 of lbl_8057D6A0 (placeholder name): fn_800CBA58 copies the first
- * three words of TGameDefaultParam into them, which the ROM, REGION and AREA keys of the default
- * parameter file set (member names from those keys). */
-struct UnkBuildSettings_800CBA58 {
-    /* ROM: 0 to 8 for DEVELOP, TEST, 1ST, E3Media, E3Title, TGS, ALPHA, BETA and FINAL. Advertise
-     * creates its AdvReal::AdvFolder task only when it is in [6, 9). */
-    /* 0x0 */ s32 rom;
-    /* REGION: 0 to 2 for NTSC, PAL60 and PAL50. */
-    /* 0x4 */ s32 region;
-    /* AREA: 0 to 2 for JP, US and EU. ActStageController's fn_801D3888 takes the "_j" jingle file
-     * names when it is 0, otherwise the "_e" ones. */
-    /* 0x8 */ s32 area;
-};
-CHECK_SIZEOF(UnkBuildSettings_800CBA58, 0xC);
 
 /* Stores value in count elements (name inferred). Its copy for bytes (USA (GUPE8P) 0x800CBBFC)
  * stands in fn_800CBB10.cpp here, but in another file in the PS2 release (SLUS-21261, 0x31FFC0), so

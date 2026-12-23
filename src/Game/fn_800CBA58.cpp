@@ -8,7 +8,7 @@
 #include "Game/UnkGlobal_8057D6A0.h"
 
 extern "C" void fn_800CBA58(UnkBuildSettings_800CBA58 *settings) {
-    settings->rom = TGameDefaultParam::Instance()->field_0x0;
-    settings->region = TGameDefaultParam::Instance()->field_0x4;
-    settings->area = TGameDefaultParam::Instance()->field_0x8;
+    settings->rom = TGameDefaultParam::Instance()->m_rom;
+    settings->region = TGameDefaultParam::Instance()->m_region;
+    settings->area = TGameDefaultParam::Instance()->m_area;
 }

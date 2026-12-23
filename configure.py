@@ -1397,22 +1397,21 @@ config.libs = [
             Object(Matching, "Game/fn_801DDDD4.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/DeltaMorphAnimManagerTask.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PickupCharInfo.cpp", cflags=cflags_game_cpp),
-            # TGameDefaultParam. 72 of the 74 functions are identical. The others differ in USA,
-            # Japan and PAL alike (paired-differing words + unpaired words): fn_801DFDEC 1 + 1
-            # original-only (null test: cmplwi and mr against mr.) and fn_801E0194 2 + 2
-            # original-only (the switch's branches). Raw object (the same in all three regions): the
-            # candidate defines 93 function bodies against the original's 74; the 19 extra are weak
-            # copies of functions that the original calls elsewhere (std::exception,
-            # std::runtime_error, the MSL string and _RefCountedPtr members,
-            # boost::bad_function_call, the boost::function helpers, std::swap of boost's
-            # any_pointer and the accessors of four singletons). .sbss is 0x50 bytes against 0x10:
-            # eight unreferenced boost placeholders _2 to _9, 0x20 bytes, come first, so the three
-            # guard bytes sit at 0x24-0x2C instead of 0x4-0xC, and the singletons' statics follow,
-            # with another 0x80 bytes in .bss. .sdata is 32 against 24 (the bad_function_call RTTI
-            # at its end), and .sdata2 is writable where the original's is read-only. In the
-            # original the three weak vtables in .data are zero-filled (no relocations), and .rodata
-            # and .data end with padding. With relocated fields masked, the retained bytes of
-            # .rodata, .data, .sdata and .sdata2 are the original's.
+            # TGameDefaultParam. 73 of the 74 functions are identical. fn_801DFDEC differs in USA,
+            # Japan and PAL alike: one paired-differing word and one original-only word (null test:
+            # cmplwi and mr against mr.). Raw object (the same in all three regions): the candidate
+            # defines 93 function bodies against the original's 74; the 19 extra are weak copies of
+            # functions that the original calls elsewhere (std::exception, std::runtime_error, the
+            # MSL string and _RefCountedPtr members, boost::bad_function_call, the boost::function
+            # helpers, std::swap of boost's any_pointer and the accessors of four singletons). .sbss
+            # is 0x50 bytes against 0x10: eight unreferenced boost placeholders _2 to _9, 0x20
+            # bytes, come first, so the three guard bytes sit at 0x24-0x2C instead of 0x4-0xC, and
+            # the singletons' statics follow, with another 0x80 bytes in .bss. .sdata is 32 against
+            # 24 (the bad_function_call RTTI at its end), and .sdata2 is writable where the
+            # original's is read-only. In the original the three weak vtables in .data are
+            # zero-filled (no relocations), and .rodata and .data end with padding. With relocated
+            # fields masked, the retained bytes of .rodata, .data, .sdata and .sdata2 are the
+            # original's.
             Object(NonMatching, "Game/fn_801DED34.cpp", cflags=cflags_game_noauto),
             Object(Matching, "Game/TObjBGM.cpp", cflags=cflags_game_noauto),
             # Game/fn_801D844C.cpp, Game/fn_801D88EC.cpp and Game/fn_801D9964.cpp are three files,
