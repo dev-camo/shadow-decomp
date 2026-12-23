@@ -271,15 +271,6 @@ SoldierCommonBase::SoldierCommonBase(UnkEnemyKind kind) : EnemyWalkerCommon(kind
     field_0x284 = 0.0f;
 }
 
-UnkParameters_8018ED00::UnkParameters_8018ED00()
-    : field_0x0(200.0f), field_0x4(0.0f), field_0x8(0.0f), field_0xC(100.0f), field_0x10(100.0f),
-      field_0x14(0.0f), field_0x18(1.0f), field_0x1C(0), field_0x20(0), field_0x24(0),
-      field_0x28(0), field_0x2C(1.0f), field_0x30(1.0f), field_0x34(0.0f), field_0x38(0.0f),
-      field_0x3C(0), field_0x40(0.0f), field_0x44(1.0f), field_0x48(0.0f), field_0x4C(0.0f),
-      field_0x50(0), field_0x54(0.0f), field_0x58(1.0f) {}
-
-UnkBkSoldierSetData_8018E264::UnkBkSoldierSetData_8018E264() : rideAirSaucer(0) {}
-
 BkSoldierBase::BkSoldierBase()
     : SoldierCommonBase(ENEMY_BK_SOLDIER), field_0x354(0), field_0x35C(fn_8040EC80(8.0f, 12.0f)),
       field_0x370(0.0f, 0.0f, 0.0f) {
@@ -334,7 +325,7 @@ static char s_label[0x80];
 
 int BkSoldierBase::fn_80191A58() {
     int value = 0x58;
-    if (m_setData.field_0x1C != 0) {
+    if (m_setData.haveShield != 0) {
         value = 0x59;
     }
     return value;
@@ -350,107 +341,107 @@ void BkSoldierBase::fn_8019B360(UnkGadgetOwner_800C9CD0 *owner) {
     TEnemySetBase::fn_8019B360(owner);
     fn_800C9DBC(owner, &m_setData, sizeof(m_setData));
     // Keep each parameter inside its table range.
-    if (m_setData.field_0x1C < 0) {
-        m_setData.field_0x1C = 0;
+    if (m_setData.haveShield < 0) {
+        m_setData.haveShield = 0;
     }
-    if (m_setData.field_0x1C > 1) {
-        m_setData.field_0x1C = 1;
+    if (m_setData.haveShield > 1) {
+        m_setData.haveShield = 1;
     }
-    if (m_setData.field_0x20 < 0) {
-        m_setData.field_0x20 = 0;
+    if (m_setData.weaponType < 0) {
+        m_setData.weaponType = 0;
     }
-    if (m_setData.field_0x20 > 8) {
-        m_setData.field_0x20 = 8;
+    if (m_setData.weaponType > 8) {
+        m_setData.weaponType = 8;
     }
-    if (m_setData.field_0x24 < 0) {
-        m_setData.field_0x24 = 0;
+    if (m_setData.appearType < 0) {
+        m_setData.appearType = 0;
     }
-    if (m_setData.field_0x24 > 5) {
-        m_setData.field_0x24 = 5;
+    if (m_setData.appearType > 5) {
+        m_setData.appearType = 5;
     }
-    if (m_setData.field_0x2C < 0.0f) {
-        m_setData.field_0x2C = 0.0f;
+    if (m_setData.pos0WaitSec < 0.0f) {
+        m_setData.pos0WaitSec = 0.0f;
     }
-    if (m_setData.field_0x2C > 65536.0f) {
-        m_setData.field_0x2C = 65536.0f;
+    if (m_setData.pos0WaitSec > 65536.0f) {
+        m_setData.pos0WaitSec = 65536.0f;
     }
-    if (m_setData.field_0x30 < 0.0f) {
-        m_setData.field_0x30 = 0.0f;
+    if (m_setData.pos0MoveSpeedRatio < 0.0f) {
+        m_setData.pos0MoveSpeedRatio = 0.0f;
     }
-    if (m_setData.field_0x30 > 65536.0f) {
-        m_setData.field_0x30 = 65536.0f;
+    if (m_setData.pos0MoveSpeedRatio > 65536.0f) {
+        m_setData.pos0MoveSpeedRatio = 65536.0f;
     }
-    if (m_setData.field_0x28 < 0) {
-        m_setData.field_0x28 = 0;
+    if (m_setData.pos0WaitType < 0) {
+        m_setData.pos0WaitType = 0;
     }
-    if (m_setData.field_0x28 > 2) {
-        m_setData.field_0x28 = 2;
+    if (m_setData.pos0WaitType > 2) {
+        m_setData.pos0WaitType = 2;
     }
-    if (m_setData.field_0x34 < -65536.0f) {
-        m_setData.field_0x34 = -65536.0f;
+    if (m_setData.pos1X < -65536.0f) {
+        m_setData.pos1X = -65536.0f;
     }
-    if (m_setData.field_0x34 > 65536.0f) {
-        m_setData.field_0x34 = 65536.0f;
+    if (m_setData.pos1X > 65536.0f) {
+        m_setData.pos1X = 65536.0f;
     }
-    if (m_setData.field_0x38 < -65536.0f) {
-        m_setData.field_0x38 = -65536.0f;
+    if (m_setData.pos1Z < -65536.0f) {
+        m_setData.pos1Z = -65536.0f;
     }
-    if (m_setData.field_0x38 > 65536.0f) {
-        m_setData.field_0x38 = 65536.0f;
+    if (m_setData.pos1Z > 65536.0f) {
+        m_setData.pos1Z = 65536.0f;
     }
-    if (m_setData.field_0x40 < 0.0f) {
-        m_setData.field_0x40 = 0.0f;
+    if (m_setData.pos1WaitSec < 0.0f) {
+        m_setData.pos1WaitSec = 0.0f;
     }
-    if (m_setData.field_0x40 > 65536.0f) {
-        m_setData.field_0x40 = 65536.0f;
+    if (m_setData.pos1WaitSec > 65536.0f) {
+        m_setData.pos1WaitSec = 65536.0f;
     }
-    if (m_setData.field_0x44 < 0.0f) {
-        m_setData.field_0x44 = 0.0f;
+    if (m_setData.pos1MoveSpeedRatio < 0.0f) {
+        m_setData.pos1MoveSpeedRatio = 0.0f;
     }
-    if (m_setData.field_0x44 > 65536.0f) {
-        m_setData.field_0x44 = 65536.0f;
+    if (m_setData.pos1MoveSpeedRatio > 65536.0f) {
+        m_setData.pos1MoveSpeedRatio = 65536.0f;
     }
-    if (m_setData.field_0x3C < 0) {
-        m_setData.field_0x3C = 0;
+    if (m_setData.pos1WaitType < 0) {
+        m_setData.pos1WaitType = 0;
     }
-    if (m_setData.field_0x3C > 2) {
-        m_setData.field_0x3C = 2;
+    if (m_setData.pos1WaitType > 2) {
+        m_setData.pos1WaitType = 2;
     }
-    if (m_setData.field_0x48 < -65536.0f) {
-        m_setData.field_0x48 = -65536.0f;
+    if (m_setData.pos2X < -65536.0f) {
+        m_setData.pos2X = -65536.0f;
     }
-    if (m_setData.field_0x48 > 65536.0f) {
-        m_setData.field_0x48 = 65536.0f;
+    if (m_setData.pos2X > 65536.0f) {
+        m_setData.pos2X = 65536.0f;
     }
-    if (m_setData.field_0x4C < -65536.0f) {
-        m_setData.field_0x4C = -65536.0f;
+    if (m_setData.pos2Z < -65536.0f) {
+        m_setData.pos2Z = -65536.0f;
     }
-    if (m_setData.field_0x4C > 65536.0f) {
-        m_setData.field_0x4C = 65536.0f;
+    if (m_setData.pos2Z > 65536.0f) {
+        m_setData.pos2Z = 65536.0f;
     }
-    if (m_setData.field_0x54 < 0.0f) {
-        m_setData.field_0x54 = 0.0f;
+    if (m_setData.pos2WaitSec < 0.0f) {
+        m_setData.pos2WaitSec = 0.0f;
     }
-    if (m_setData.field_0x54 > 65536.0f) {
-        m_setData.field_0x54 = 65536.0f;
+    if (m_setData.pos2WaitSec > 65536.0f) {
+        m_setData.pos2WaitSec = 65536.0f;
     }
-    if (m_setData.field_0x58 < 0.0f) {
-        m_setData.field_0x58 = 0.0f;
+    if (m_setData.pos2MoveSpeedRatio < 0.0f) {
+        m_setData.pos2MoveSpeedRatio = 0.0f;
     }
-    if (m_setData.field_0x58 > 65536.0f) {
-        m_setData.field_0x58 = 65536.0f;
+    if (m_setData.pos2MoveSpeedRatio > 65536.0f) {
+        m_setData.pos2MoveSpeedRatio = 65536.0f;
     }
-    if (m_setData.field_0x50 < 0) {
-        m_setData.field_0x50 = 0;
+    if (m_setData.pos2WaitType < 0) {
+        m_setData.pos2WaitType = 0;
     }
-    if (m_setData.field_0x50 > 2) {
-        m_setData.field_0x50 = 2;
+    if (m_setData.pos2WaitType > 2) {
+        m_setData.pos2WaitType = 2;
     }
     fn_801989D4(m_setData, m_enemy->field_0x48);
     if (field_0x274 == 4 || field_0x274 == 5) {
-        fn_8017C690(this)->x += m_setData.field_0x34;
-        fn_8017C690(this)->y += m_setData.field_0x40;
-        fn_8017C690(this)->z += m_setData.field_0x38;
+        fn_8017C690(this)->x += m_setData.pos1X;
+        fn_8017C690(this)->y += m_setData.pos1WaitSec;
+        fn_8017C690(this)->z += m_setData.pos1Z;
     }
     if (field_0x274 == 5) {
         field_0x360 = 1.0f;
@@ -802,7 +793,7 @@ void BkSoldierBase::fn_801A84DC() {
         field_0x354->fn_801AA8A0(offset);
         delete field_0x354;
         field_0x354 = 0;
-        m_setData.field_0x20 = 0;
+        m_setData.weaponType = 0;
     }
 }
 
@@ -827,11 +818,12 @@ void BkSoldierBase::fn_8019B43C(float dt) {
 
 /* Label callback of the WeaponType (8) to Pos2_MoveSpeedRatio (22) entries. AppearType's label
  * records its value; the position entries then get labels for that appear type: RANDOM_MOVE
- * renames position 0's entries (Rand_...) and Pos1_X (RandomMoveRange), OFFSETPOS and WARP use
- * Pos1_X and Pos1_Z as an offset (Pos1_Z is labelled Pos1_Y), LINEAR_MOVE and TRIANGLE_MOVE keep
- * the names of the entries they use (position 2's only for TRIANGLE_MOVE), STAND names position
- * 0's wait type Stnd_..., and the entries an appear type does not use get an empty label. The
- * move speed labels pass the entry's raw integer value to a %f conversion, as the original does. */
+ * renames position 0's entries (Rand_...) and Pos1_WaitSec (RandomMoveRange), OFFSETPOS and WARP
+ * use Pos1_X, Pos1_Z and Pos1_WaitSec as an offset (Pos1_WaitSec is labelled Pos1_Y), LINEAR_MOVE
+ * and TRIANGLE_MOVE keep the names of the entries they use (position 2's only for TRIANGLE_MOVE),
+ * STAND names position 0's wait type Stnd_..., and the entries an appear type does not use get an
+ * empty label. The move speed labels pass the entry's raw integer value to a %f conversion, as the
+ * original does. */
 extern "C" const char *fn_8018CAF4(UnkParamCursor_800CBC20 *cursor) {
     static int s_appearType = 0;
     switch (cursor->m_index) {

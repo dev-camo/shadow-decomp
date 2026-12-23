@@ -286,22 +286,22 @@ static const Unk801A35ACEntry s_shieldParts[1] = {{2, -1}};
 void GunSoldierBase::fn_8019B360(UnkGadgetOwner_800C9CD0 *owner) {
     TEnemySetBase::fn_8019B360(owner);
     fn_800C9DBC(owner, &m_parameters, sizeof(m_parameters));
-    Clamp(m_parameters.field_0x1C, 0, 1);
-    Clamp(m_parameters.field_0x20, 0, 6);
-    Clamp(m_parameters.field_0x24, 0, 5);
-    Clamp(m_parameters.field_0x2C, 0.0f, 65536.0f);
-    Clamp(m_parameters.field_0x30, 0.0f, 65536.0f);
-    Clamp(m_parameters.field_0x28, 0, 3);
-    Clamp(m_parameters.field_0x34, -65536.0f, 65536.0f);
-    Clamp(m_parameters.field_0x38, -65536.0f, 65536.0f);
-    Clamp(m_parameters.field_0x40, 0.0f, 65536.0f);
-    Clamp(m_parameters.field_0x44, 0.0f, 65536.0f);
-    Clamp(m_parameters.field_0x3C, 0, 3);
-    Clamp(m_parameters.field_0x48, -65536.0f, 65536.0f);
-    Clamp(m_parameters.field_0x4C, -65536.0f, 65536.0f);
-    Clamp(m_parameters.field_0x54, 0.0f, 65536.0f);
-    Clamp(m_parameters.field_0x58, 0.0f, 65536.0f);
-    Clamp(m_parameters.field_0x50, 0, 3);
+    Clamp(m_parameters.haveShield, 0, 1);
+    Clamp(m_parameters.weaponType, 0, 6);
+    Clamp(m_parameters.appearType, 0, 5);
+    Clamp(m_parameters.pos0WaitSec, 0.0f, 65536.0f);
+    Clamp(m_parameters.pos0MoveSpeedRatio, 0.0f, 65536.0f);
+    Clamp(m_parameters.pos0WaitType, 0, 3);
+    Clamp(m_parameters.pos1X, -65536.0f, 65536.0f);
+    Clamp(m_parameters.pos1Z, -65536.0f, 65536.0f);
+    Clamp(m_parameters.pos1WaitSec, 0.0f, 65536.0f);
+    Clamp(m_parameters.pos1MoveSpeedRatio, 0.0f, 65536.0f);
+    Clamp(m_parameters.pos1WaitType, 0, 3);
+    Clamp(m_parameters.pos2X, -65536.0f, 65536.0f);
+    Clamp(m_parameters.pos2Z, -65536.0f, 65536.0f);
+    Clamp(m_parameters.pos2WaitSec, 0.0f, 65536.0f);
+    Clamp(m_parameters.pos2MoveSpeedRatio, 0.0f, 65536.0f);
+    Clamp(m_parameters.pos2WaitType, 0, 3);
     fn_801989D4(m_parameters, field_0x48);
 
     if (owner->m_adapterState != 0) {
@@ -335,12 +335,12 @@ void GunSoldierBase::fn_8019B360(UnkGadgetOwner_800C9CD0 *owner) {
         field_0x357 = field_0x270 != false;
         field_0x270 = false;
         field_0x278 = 0;
-        m_parameters.field_0x20 = 0;
+        m_parameters.weaponType = 0;
     }
     if (field_0x274 == 4) {
-        fn_8017C690(this)->x += m_parameters.field_0x34;
-        fn_8017C690(this)->y += m_parameters.field_0x40;
-        fn_8017C690(this)->z += m_parameters.field_0x38;
+        fn_8017C690(this)->x += m_parameters.pos1X;
+        fn_8017C690(this)->y += m_parameters.pos1WaitSec;
+        fn_8017C690(this)->z += m_parameters.pos1Z;
     }
 }
 
@@ -395,7 +395,7 @@ void GunSoldierBase::fn_801A86A8(float dt) {
 
 int GunSoldierBase::fn_80191A58() {
     int result = 0x4F;
-    if (m_parameters.field_0x1C != 0) {
+    if (m_parameters.haveShield != 0) {
         result = 0x50;
     }
     return result;
