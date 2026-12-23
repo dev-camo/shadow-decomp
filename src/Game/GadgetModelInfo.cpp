@@ -2,8 +2,15 @@
  * collision probes. File name inferred from the class. Definitions are in reverse address order
  * (deferred inlining emits functions last-defined first). Function names are placeholders unless
  * stated. */
+/* Matching workaround: <string> comes ahead of GadgetModelInfo.h, which includes <list>. The
+ * compiler generates the members of class templates in the order in which the templates are
+ * declared, and the original has the message of std::string's constructor (USA (GUPE8P) 0x804C2AA8)
+ * ahead of the one of the lists' allocators (0x804C2ACC). Revisit if the original include order is
+ * found. */
+#include <string>
+
 #include "Game/GadgetModelInfo.h"
-#include "Game/CharaColliBase.h"
+#include "Game/CharaColliBaseCharInfo.h"
 #include "Game/fn_80038E84.h"
 #include "Game/fn_80015A7C.h"
 #include "Game/fn_80015B60.h"
@@ -198,54 +205,6 @@ static RpAtomic *fn_80164014(RpAtomic *atomic, void *data) {
     return atomic;
 }
 
-void GadgetModelInfo::fn_80163770(int worldIndex) {
-    RpWorld *world = UnkManager_8003A840::Instance()->GetWorld(worldIndex);
-    for (std::list<UnkModelPartData>::iterator it = field_0x4C.begin(); it != field_0x4C.end();
-         it++) {
-        SetClumpWorld(world, (*it).field_0x0);
-    }
-}
-
-/* Attaches each part whose entry has bit 0 of the word at 0x38 set to its parent: the frame with
- * the entry's parent frame id under a part whose entry's name equals the entry's parent name. The
- * first such part that has the frame is taken (behaviour from its body). */
-void GadgetModelInfo::fn_80163660() {
-    for (std::list<UnkModelPartData>::iterator child = field_0x4C.begin();
-         child != field_0x4C.end(); child++) {
-        if (child->field_0x10->field_0x38 & 1) {
-            for (std::list<UnkModelPartData>::iterator parent = field_0x4C.begin();
-                 parent != field_0x4C.end(); parent++) {
-                if (strcmp(parent->field_0x10->name, child->field_0x10->parentName) == 0) {
-                    RwFrame *frame =
-                        fn_80038E84(parent->field_0x4, child->field_0x10->parentFrameId);
-                    if (frame != 0) {
-                        RwFrameAddChild(frame, child->field_0x4);
-                        break;
-                    }
-                }
-            }
-        }
-    }
-}
-
-/* Puts the clump of each part in its world: the world the clump's own data selects when bit 1 of
- * the word at 0x38 of its entry is set, otherwise the world of the entry's group (behaviour from
- * its body). */
-void GadgetModelInfo::fn_80163830() {
-    for (std::list<UnkModelPartData>::iterator it = field_0x4C.begin(); it != field_0x4C.end();
-         it++) {
-        if (it->field_0x10->field_0x38 & 2) {
-            RpWorld *world =
-                UnkManager_8003A840::Instance()->GetWorld(fn_80169350(fn_80169364(it->field_0x0)));
-            SetClumpWorld(world, (*it).field_0x0);
-        } else {
-            RpWorld *world = UnkManager_8003A840::Instance()->GetWorld(
-                s_groupWorlds[it->field_0x10->field_0x30]);
-            SetClumpWorld(world, (*it).field_0x0);
-        }
-    }
-}
-
 GadgetModelInfo::GadgetModelInfo(UnkResourceKey key, int id) {
     field_0x70 = key;
     field_0x30 = static_cast<UnkResource_80012700 *>(
@@ -282,6 +241,54 @@ GadgetModelInfo::~GadgetModelInfo() {
     fn_80161880();
     fn_801604FC();
     fn_80162804();
+}
+
+/* Puts the clump of each part in its world: the world the clump's own data selects when bit 1 of
+ * the word at 0x38 of its entry is set, otherwise the world of the entry's group (behaviour from
+ * its body). */
+void GadgetModelInfo::fn_80163830() {
+    for (std::list<UnkModelPartData>::iterator it = field_0x4C.begin(); it != field_0x4C.end();
+         it++) {
+        if (it->field_0x10->field_0x38 & 2) {
+            RpWorld *world =
+                UnkManager_8003A840::Instance()->GetWorld(fn_80169350(fn_80169364(it->field_0x0)));
+            SetClumpWorld(world, (*it).field_0x0);
+        } else {
+            RpWorld *world = UnkManager_8003A840::Instance()->GetWorld(
+                s_groupWorlds[it->field_0x10->field_0x30]);
+            SetClumpWorld(world, (*it).field_0x0);
+        }
+    }
+}
+
+void GadgetModelInfo::fn_80163770(int worldIndex) {
+    RpWorld *world = UnkManager_8003A840::Instance()->GetWorld(worldIndex);
+    for (std::list<UnkModelPartData>::iterator it = field_0x4C.begin(); it != field_0x4C.end();
+         it++) {
+        SetClumpWorld(world, (*it).field_0x0);
+    }
+}
+
+/* Attaches each part whose entry has bit 0 of the word at 0x38 set to its parent: the frame with
+ * the entry's parent frame id under a part whose entry's name equals the entry's parent name. The
+ * first such part that has the frame is taken (behaviour from its body). */
+void GadgetModelInfo::fn_80163660() {
+    for (std::list<UnkModelPartData>::iterator child = field_0x4C.begin();
+         child != field_0x4C.end(); child++) {
+        if (child->field_0x10->field_0x38 & 1) {
+            for (std::list<UnkModelPartData>::iterator parent = field_0x4C.begin();
+                 parent != field_0x4C.end(); parent++) {
+                if (strcmp(parent->field_0x10->name, child->field_0x10->parentName) == 0) {
+                    RwFrame *frame =
+                        fn_80038E84(parent->field_0x4, child->field_0x10->parentFrameId);
+                    if (frame != 0) {
+                        RwFrameAddChild(frame, child->field_0x4);
+                        break;
+                    }
+                }
+            }
+        }
+    }
 }
 
 /* Removes each part's clump from the world it is in. */
@@ -464,9 +471,9 @@ UnkModelPartData::UnkModelPartData()
       field_0x1C(0), field_0x20(0) {}
 
 /* Not matching. The original has UnkModelAtomicState's constructor expanded here (see there). The
- * only other difference is in the file's read-only data: the original starts it with a 0x1C-byte
- * zero block and the type names of two CharaColli classes (USA (GUPE8P) 0x804C27B8), so its offsets
- * to the three rotation axes and to s_partRenderEntries are 0x8C bytes larger. */
+ * only other difference is in the file's read-only data: the original starts it with 0x1C zero
+ * bytes that belong to no known object (USA (GUPE8P) 0x804C27B8 to 0x804C27D4), so its offsets to
+ * the three rotation axes and to s_partRenderEntries are 0x1C bytes larger. */
 bool GadgetModelInfo::fn_80162AD0(int index, bool arg1) {
     if (index > field_0x30->m_entryCount - 1) {
         return false;
@@ -613,6 +620,13 @@ void GadgetModelInfo::fn_8016271C() {
 
 bool GadgetModelInfo::fn_801626F4() {
     return field_0x3C.Test(2);
+}
+
+const char *fn_801626D8(GadgetModelInfo *model) {
+    if (model->field_0x34 != 0) {
+        return model->field_0x34->name;
+    }
+    return 0;
 }
 
 void GadgetModelInfo::fn_8016268C(float arg0) {
@@ -897,6 +911,17 @@ void GadgetModelInfo::fn_80161740(int arg0, const Vector3 *vector, int selector)
             it->probe->UnkSlot17(vector, selector);
         }
     }
+}
+
+void *fn_801616CC(GadgetModelInfo *model, int id) {
+    for (int i = 0; i < model->field_0x30->m_probeCount; i++) {
+        const UnkModelProbeResource *entry = &model->field_0x30->m_probes[i];
+        if (id == entry->id) {
+            return UnkResourceManager_800122D4::Instance()->GetData(model->field_0x70,
+                                                                    entry->fileName);
+        }
+    }
+    return 0;
 }
 
 boost::weak_ptr<SonicteamUSA::System::CharaColli::CharaColliBase>
@@ -1289,74 +1314,6 @@ void GadgetModelInfo::fn_8015FF60() {
     }
 }
 
-void GadgetModelInfo::fn_8015FC94(float arg0) {
-    field_0x3C.Set(7);
-    field_0x3C.Set(8);
-    field_0x3C.Reset(10);
-    if (arg0 > 0.0f) {
-        field_0x48 = arg0;
-    } else {
-        field_0x48 = 0.15f;
-    }
-}
-
-void GadgetModelInfo::fn_8015FC20(float arg0) {
-    field_0x3C.Set(7);
-    field_0x3C.Set(9);
-    field_0x44 = 0.0f;
-    if (arg0 > 0.0f) {
-        field_0x48 = arg0;
-    } else {
-        field_0x48 = 0.15f;
-    }
-}
-
-bool GadgetModelInfo::fn_8015FBF8() {
-    return field_0x3C.Test(10);
-}
-
-void GadgetModelInfo::fn_8015FA78(UnkModelPart_8015FA78 *(*callback)(UnkModelPart_8015FA78 *part,
-                                                                     void *userData),
-                                  void *userData) {
-    for (std::list<UnkModelPartData>::iterator it = field_0x4C.begin(); it != field_0x4C.end();
-         ++it) {
-        UnkModelPart_8015FA78 part;
-        part.clump = it->field_0x0;
-        part.name = it->field_0x10->name;
-        part.field_0x8 = it->field_0x10->id;
-        if (callback(&part, userData) == 0) {
-            break;
-        }
-    }
-}
-
-UnkCrashEntry_802086C0 *GadgetModelInfo::fn_8015F7BC(int arg0) {
-    UnkResource_80012700 *resource = field_0x30;
-    if (resource != 0) {
-        for (int i = 0; i < resource->m_crashEntryCount; i++) {
-            if (arg0 == resource->m_crashEntries[i].id) {
-                return &resource->m_crashEntries[i];
-            }
-        }
-    }
-    return 0;
-}
-
-void fn_8015FA48(void) {
-    lbl_805EF210.Clear();
-    lbl_805EF210.Set(3);
-}
-
-boost::shared_ptr<GadgetModelInfo> fn_8015F9D8(UnkResourceKey key, int id) {
-    boost::shared_ptr<GadgetModelInfo> model(new GadgetModelInfo(key, id));
-    return model;
-}
-
-boost::shared_ptr<GadgetModelInfo> fn_8015F800(UnkResourceKey key, const char *fileName) {
-    boost::shared_ptr<GadgetModelInfo> model(new GadgetModelInfo(key, fileName));
-    return model;
-}
-
 int fn_8015FF44(GadgetModelInfo *model) {
     if (model->field_0x30 != 0) {
         return model->field_0x30->m_entryCount;
@@ -1407,19 +1364,82 @@ void fn_8015FD10(GadgetModelInfo *model) {
     }
 }
 
-const char *fn_801626D8(GadgetModelInfo *model) {
-    if (model->field_0x34 != 0) {
-        return model->field_0x34->name;
+void GadgetModelInfo::fn_8015FC94(float arg0) {
+    field_0x3C.Set(7);
+    field_0x3C.Set(8);
+    field_0x3C.Reset(10);
+    if (arg0 > 0.0f) {
+        field_0x48 = arg0;
+    } else {
+        field_0x48 = 0.15f;
     }
-    return 0;
 }
 
-void *fn_801616CC(GadgetModelInfo *model, int id) {
-    for (int i = 0; i < model->field_0x30->m_probeCount; i++) {
-        const UnkModelProbeResource *entry = &model->field_0x30->m_probes[i];
-        if (id == entry->id) {
-            return UnkResourceManager_800122D4::Instance()->GetData(model->field_0x70,
-                                                                    entry->fileName);
+void GadgetModelInfo::fn_8015FC20(float arg0) {
+    field_0x3C.Set(7);
+    field_0x3C.Set(9);
+    field_0x44 = 0.0f;
+    if (arg0 > 0.0f) {
+        field_0x48 = arg0;
+    } else {
+        field_0x48 = 0.15f;
+    }
+}
+
+bool GadgetModelInfo::fn_8015FBF8() {
+    return field_0x3C.Test(10);
+}
+
+/* Matching workaround: stands in for a function that the linker removed. The copies of end and
+ * begin of the probe list (USA (GUPE8P) 0x8015FB84 to 0x8015FBF7) stand behind fn_8015FA78's copies
+ * of the same functions of the part list, and fn_8015FA78 does not use the probe list. The compiler
+ * puts an inline function's copy behind the first function that calls it, and it generates a file's
+ * last function first, so there was a function here that walked the probes. The PS2 release
+ * (SLUS-21261) has the copies at the same place (0x2E1960 to 0x2E19B7). What the function did with
+ * a probe is not known. Revisit if a build that keeps it turns up. */
+void UnkDeadStripped_8015FB84(GadgetModelInfo *model) {
+    for (std::list<UnkModelProbeData>::iterator it = model->field_0x64.begin();
+         it != model->field_0x64.end(); ++it) {
+    }
+}
+
+void GadgetModelInfo::fn_8015FA78(UnkModelPart_8015FA78 *(*callback)(UnkModelPart_8015FA78 *part,
+                                                                     void *userData),
+                                  void *userData) {
+    for (std::list<UnkModelPartData>::iterator it = field_0x4C.begin(); it != field_0x4C.end();
+         ++it) {
+        UnkModelPart_8015FA78 part;
+        part.clump = it->field_0x0;
+        part.name = it->field_0x10->name;
+        part.field_0x8 = it->field_0x10->id;
+        if (callback(&part, userData) == 0) {
+            break;
+        }
+    }
+}
+
+void fn_8015FA48(void) {
+    lbl_805EF210.Clear();
+    lbl_805EF210.Set(3);
+}
+
+boost::shared_ptr<GadgetModelInfo> fn_8015F9D8(UnkResourceKey key, int id) {
+    boost::shared_ptr<GadgetModelInfo> model(new GadgetModelInfo(key, id));
+    return model;
+}
+
+boost::shared_ptr<GadgetModelInfo> fn_8015F800(UnkResourceKey key, const char *fileName) {
+    boost::shared_ptr<GadgetModelInfo> model(new GadgetModelInfo(key, fileName));
+    return model;
+}
+
+UnkCrashEntry_802086C0 *GadgetModelInfo::fn_8015F7BC(int arg0) {
+    UnkResource_80012700 *resource = field_0x30;
+    if (resource != 0) {
+        for (int i = 0; i < resource->m_crashEntryCount; i++) {
+            if (arg0 == resource->m_crashEntries[i].id) {
+                return &resource->m_crashEntries[i];
+            }
         }
     }
     return 0;
