@@ -24,7 +24,10 @@ class EffectManager {
     void Update(float deltaTime);
     void Remove(boost::shared_ptr<EffectElement> element);
     void Clear();
-    bool fn_80425860(UnkEffectFileData *file);
+    /* Checks an effect file and turns its offsets into pointers the first time. The parameter is
+     * not a pointer to the file's record: with that type the compiler keeps data and the record in
+     * one variable and sets up strncmp's arguments in another order (USA (GUPE8P) 0x80425884). */
+    bool fn_80425860(void *data);
 
     /* 0x04 */ boost::shared_ptr<EffectElement> m_updateHead;
     /* 0x0C */ boost::shared_ptr<EffectElement> m_updateTail;

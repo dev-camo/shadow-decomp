@@ -8580,17 +8580,12 @@ Game/fn_804220CC.cpp:
 	.data       start:0x8056A0A0 end:0x8056A350
 
 Game/EffectManager.cpp:
-	extab       start:0x80006464 end:0x80006584
-	extabindex  start:0x80008498 end:0x800084E0
-	.text       start:0x80425170 end:0x80425858
-
-Game/fn_80425858.cpp:
-	.text       start:0x80425858 end:0x80425860
-
-Game/fn_80425860.cpp:
-	extab       start:0x80006584 end:0x800066D0
-	extabindex  start:0x800084E0 end:0x80008594
-	.text       start:0x80425860 end:0x8042631C
+	extab       start:0x80006464 end:0x800066D0
+	extabindex  start:0x80008498 end:0x80008594
+	.text       start:0x80425170 end:0x8042631C
+	.rodata     start:0x8051A908 end:0x8051AA30
+	.data       start:0x8056A350 end:0x8056A3F8
+	.bss        start:0x805E1500 end:0x805E1508
 
 Game/EffectArranger.cpp:
 	extab       start:0x800066D0 end:0x800067F8
