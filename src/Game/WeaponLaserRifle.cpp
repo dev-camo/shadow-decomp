@@ -36,6 +36,8 @@ class LaserRifle : public Weapon::WeaponLaserBase {
 
     static Weapon::WeaponBase *Create(const boost::weak_ptr<CharInfo> &owner);
     static Weapon::Item *CreateItem();
+    static void Finalize();
+    static void Initialize();
 
     static const char *s_name;
 };
@@ -126,10 +128,8 @@ void LaserRifle::PlayShotEffects() {
     fn_8005E418(field_0x1C->GetFrameMatrix(0), 0x1A0, m_owner);
 }
 
-} // namespace
-
-extern "C" void fn_802215A8(void) {
-    std::printf("%s::Initialize\n", LaserRifle::s_name);
+void LaserRifle::Initialize() {
+    std::printf("%s::Initialize\n", s_name);
     fn_8006B50C(0x3E, 0);
     fn_8006B50C(0x3F, 0);
     fn_8006B50C(0x40, 0);
@@ -137,12 +137,10 @@ extern "C" void fn_802215A8(void) {
     fn_8005B760(kLaserRifleType);
 }
 
-extern "C" void fn_80221570(void) {
-    std::printf("%s::Finalize\n", LaserRifle::s_name);
+void LaserRifle::Finalize() {
+    std::printf("%s::Finalize\n", s_name);
     fn_80051C80(kLaserRifleType);
 }
-
-namespace {
 
 Weapon::WeaponBase *LaserRifle::Create(const boost::weak_ptr<CharInfo> &owner) {
     return new LaserRifle(owner, &s_weaponModel);
@@ -155,7 +153,17 @@ Weapon::Item *LaserRifle::CreateItem() {
 } // namespace
 
 GadgetTypeInfo g_laserRifleGadgetTypeInfo = {
-    LaserRifle::s_name, fn_802215A8, fn_80221570, 0, 0, 0x80, 0x00F1, 4, 0, 0, 0,
+    LaserRifle::s_name,
+    LaserRifle::Initialize,
+    LaserRifle::Finalize,
+    0,
+    0,
+    0x80,
+    0x00F1,
+    4,
+    0,
+    0,
+    0,
 };
 
 /* The weapon type description (layout in WeaponItem.h). */

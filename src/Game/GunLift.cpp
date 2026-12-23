@@ -548,17 +548,13 @@ void GunLift::OnAttack(AttackCallbackParam &param) {
     }
 }
 
-} // namespace Vehicle
-
-extern "C" void fn_803160B8(void) {
+void GunLift::Initialize() {
     fn_801B4850(12);
     fn_801B4850(13);
     fn_8006B474("GUNLIFT.BIN", 1);
 }
 
-extern "C" void fn_803160B4(void) {}
-
-namespace Vehicle {
+void GunLift::Finalize() {}
 
 TVehicleBase *GunLift::CreateExpress(int type) {
     return new GunLift(0, type);
@@ -578,10 +574,20 @@ bool GunLift::fn_801B624C() {
 
 } // namespace Vehicle
 
-/* The descriptor named "GunLift" has no create function: fn_803160B8 sets the flag bytes of the
+/* The descriptor named "GunLift" has no create function: Initialize sets the flag bytes of the
  * vehicle types 12 and 13, whose entries in the vehicle type table point to the two records
  * below, and adds GUNLIFT.BIN to the resource list (fn_8006B474). */
-GadgetTypeInfo lbl_8055C06C = {"GunLift", fn_803160B8, fn_803160B4, 0, 0, 0x80, 0x1518, 4, 0, 0, 0};
+GadgetTypeInfo lbl_8055C06C = {"GunLift",
+                               Vehicle::GunLift::Initialize,
+                               Vehicle::GunLift::Finalize,
+                               0,
+                               0,
+                               0x80,
+                               0x1518,
+                               4,
+                               0,
+                               0,
+                               0};
 
 /* The records of the vehicle types "GunLiftExpress" (12) and "GunLiftLocal" (13). The names are
  * copied in by the static initialiser. */
