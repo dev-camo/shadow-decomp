@@ -41,24 +41,15 @@ typedef struct RwMatrixWeights {
 } RwMatrixWeights;
 CHECK_SIZEOF(RwMatrixWeights, 0x10);
 
-/* A two-byte record of the split data: a mesh's first run (its low seven bits index meshRLE) and
- * number of runs, or a run's first bone and number of bones (inferred) */
-typedef struct SkinRLE {
-    /* 0x0 */ RwUInt8 start;
-    /* 0x1 */ RwUInt8 length;
-} SkinRLE;
-CHECK_SIZEOF(SkinRLE, 0x2);
-
 /* How the skin's meshes are split so that each batch uses at most boneLimit bones: the bone
- * remap table, then each mesh's runs, then the runs; the records follow numBones bytes, so they are
- * byte pairs */
+ * remap table, then a byte pair per mesh, then a byte pair per run of bones (meanings inferred) */
 typedef struct SkinSplitData {
     /* 0x00 */ RwUInt32 boneLimit;
     /* 0x04 */ RwUInt32 numMeshes;
     /* 0x08 */ RwUInt32 numRLE;
     /* 0x0C */ RwUInt8 *matrixRemapIndices; /* numBones entries; the block's allocation */
-    /* 0x10 */ SkinRLE *meshRLECount;       /* numMeshes entries */
-    /* 0x14 */ SkinRLE *meshRLE;            /* numRLE entries */
+    /* 0x10 */ RwUInt8 *meshRLECount;       /* first run and number of runs of each mesh */
+    /* 0x14 */ RwUInt8 *meshRLE;            /* first bone and number of bones of each run */
 } SkinSplitData;
 CHECK_SIZEOF(SkinSplitData, 0x18);
 
@@ -161,7 +152,7 @@ RpAtomic *fn_8044DE74(RpAtomic *atomic, RpGameCubeRenderMesh *pipeData); /* rend
 /* loads a bone matrix into the GX position (and normal) matrix at index */
 void fn_8044DC4C(RwMatrix *matrix, RwUInt32 index, RwBool normals);
 /* loads the bone matrices of a split mesh */
-void fn_8044DD1C(RpSkin *skin, RwInt32 mesh, RwBool normals);
+void fn_8044DD1C(RpSkin *skin, RwUInt32 mesh, RwBool normals);
 RpGeometry *fn_8044E6BC(RpGeometry *geometry);                 /* instances a skinned geometry */
 RpGeometry *fn_8044E758(RpGeometry *geometry);                 /* releases a skin's instance data */
 RwInt32 fn_8044E7D0(RpGeometry *geometry);                     /* native stream size */
