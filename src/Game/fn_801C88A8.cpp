@@ -177,7 +177,8 @@ bool UnkCameraTrigger_801C8AD0::CheckHit(boost::shared_ptr<CharInfo> charInfo,
         return false;
     }
     if (m_data->field_0x10.Test(6) &&
-        !fn_8000AD08(fn_80293B60(m_data->m_modeParams.field_0x28), &target->field_0x30)) {
+        !fn_8000AD08(Gravity::Utility::GetVector(m_data->m_modeParams.field_0x28),
+                     &target->field_0x30)) {
         return false;
     }
 
