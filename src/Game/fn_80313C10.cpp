@@ -3,19 +3,7 @@
  * file starts at USA (GUPE8P) 0x80313C10: the function before it, 0x80313B34, is the static
  * initializer of the file before (it is listed in .ctors), which MWCC places at the end of that
  * file's code. Definitions are in reverse address order (deferred inlining emits functions
- * last-defined first).
- *
- * NonMatching: fn_80313CC0 differs in 21 words across USA (GUPE8P), Japan (GUPJ8P), and PAL
- * (GUPP8P). In the original the 20-byte candidates[5] array of case 1's choice loop is at r1+0x8,
- * below case 2's 28-byte UnkSoundHandle temporary at r1+0x1C; here it follows the temporary
- * (r1+0x24) and the temporary moves to r1+0x8. Because MWCC prepends parsed locals and assigns
- * stack slots by power-of-two size bucket (both 20 B and 28 B share the 32-byte bucket), and case
- * 1 falls directly into case 2, candidates[5] lands below case 2's temporary only when created
- * after case 2 is parsed (during deferred inline expansion). Extracting case 1's candidate-selection
- * loop into an inline helper reproduces all 21 differing words (stack layout, the r27/r28 swaps in
- * both outer loops, and the inner loop counter setup) in all three regions, but no out-of-line copy
- * or second expansion has been found in any region, so the loop stays inline here and the unit
- * remains NonMatching. */
+ * last-defined first). */
 #include "Game/EggLastMech.h"
 #include "Game/fn_8040_random.h"
 
@@ -62,6 +50,40 @@ bool Unk803141C4::fn_80314190() const {
         return true;
     }
     return false;
+}
+
+/* An ordinary member function: the PS2 release (SLUS-21261) calls it (0x611140, between fn_80314004
+ * and fn_80314190 there), and this compiler expands it in fn_80313CC0, its only caller. */
+void Unk803142C0::ChooseSlots() {
+    for (int i = 0; i < 2; i++) {
+        /* Picks one of the kind's choices that is still unused, or any of the kind's choices when
+         * all of them were used. bits is never 0: when fn_80314004 empties a kind's mask it refills
+         * it from s_initialMasks without the choice just used, which leaves at least two bits. */
+        u32 bits = field_0x58 & field_0x5C[i];
+        if (bits == 0) {
+            bits = field_0x5C[i];
+        }
+        UnkChoice_803142C0 candidates[5];
+        int count = 0;
+        for (int bit = 0; bit < 5; bit++) {
+            if (bits & (1 << bit)) {
+                candidates[count] = static_cast<UnkChoice_803142C0>(bit);
+                count++;
+            }
+        }
+        u32 index = fn_8040EA90(count);
+        //! @bug fn_8040EA90 can return count itself (its float rounds up to 1), and the
+        //! original then reads candidates[count], a slot this loop never set (USA (GUPE8P)
+        //! 0x80313D90, Japan (GUPJ8P) 0x80314338, PAL (GUPP8P) 0x803153E0). The value can
+        //! later become a shift count or a table index. Portable builds take the last
+        //! candidate instead; count is at least 1 because bits is never 0.
+#ifndef SHADOW_MATCHING
+        if (index >= static_cast<u32>(count)) {
+            index = count - 1;
+        }
+#endif
+        field_0x64[i] = candidates[index];
+    }
 }
 
 void Unk803142C0::fn_80314004(int arg0, int arg1, UnkChoice_803142C0 arg2) {
@@ -113,44 +135,13 @@ void Unk803142C0::fn_80313CC0() {
         field_0x4 = -2;
         field_0x20 = 1;
         break;
-    case 1: {
+    case 1:
         field_0x38.fn_801D455C();
         fn_80313F80();
-        for (int i = 0; i < 2; i++) {
-            /* Picks one of the kind's choices that is still unused, or any of the kind's
-             * choices when all of them were used. bits is never 0: when fn_80314004 empties a
-             * kind's mask it refills it from s_initialMasks without the choice just used, which
-             * leaves at least two bits. */
-            int bit;
-            u32 bits = field_0x58 & field_0x5C[i];
-            if (bits == 0) {
-                bits = field_0x5C[i];
-            }
-            int candidates[5];
-            int count = 0;
-            for (bit = 0; bit < 5; bit++) {
-                if (bits & (1 << bit)) {
-                    candidates[count] = bit;
-                    count++;
-                }
-            }
-            u32 index = fn_8040EA90(count);
-            //! @bug fn_8040EA90 can return count itself (its float rounds up to 1), and the
-            //! original then reads candidates[count], a slot this loop never set (USA (GUPE8P)
-            //! 0x80313D90, Japan (GUPJ8P) 0x80314338, PAL (GUPP8P) 0x803153E0). The value can
-            //! later become a shift count or a table index. Portable builds take the last
-            //! candidate instead; count is at least 1 because bits is never 0.
-#ifndef SHADOW_MATCHING
-            if (index >= static_cast<u32>(count)) {
-                index = count - 1;
-            }
-#endif
-            field_0x64[i] = static_cast<UnkChoice_803142C0>(candidates[index]);
-        }
+        ChooseSlots();
         fn_80313C34();
         field_0x4 = -1;
         field_0x20 = 2;
-    }
         /* Falls through to case 2 in the same call (the original has no break here). */
     case 2:
         if (field_0x38.field_0x0 == 0) {

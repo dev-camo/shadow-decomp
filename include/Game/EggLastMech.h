@@ -293,6 +293,9 @@ class Unk803142C0 {
      * choice to object arg0 (behaviour from its body). arg0 is 0 to 2 and arg1 is 0 or 1; neither
      * is checked. */
     void fn_80314004(int arg0, int arg1, UnkChoice_803142C0 arg2);
+    /* Stores a random choice for each kind in field_0x64: one of its choices that is still unused,
+     * or any of them when all were used (name inferred). */
+    void ChooseSlots();
 
     /* Matching workaround: the two inline helpers below are inferred (names too). The boss's Flee
      * state reads field_0x8's fn_80314190 and field_0x54 through the boss's out-of-line accessor
