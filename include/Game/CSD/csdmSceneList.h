@@ -2,10 +2,11 @@
 #define GAME_CSD_CSDMSCENELIST_H
 
 #include <cstring>
-#include <map>
 #include "Game/CSD/csdBase.h"
 #include "Game/CSD/csdRCObject.h"
 #include "Game/CSD/csdmScene.h"
+/* After the library's headers (see the note on <map> in csdm.h). */
+#include <map>
 #include "layout_check.h"
 
 namespace Chao {

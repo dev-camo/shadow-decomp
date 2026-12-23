@@ -1,13 +1,14 @@
 #ifndef GAME_CSD_CSDMPROJECT_H
 #define GAME_CSD_CSDMPROJECT_H
 
-#include <list>
-#include <map>
 #include "Game/CSD/csdmSceneList.h"
 #include "Game/CSD/CTexList.h"
 #include "Game/CSD/csdAccess.h"
 #include "Game/CSD/csdLoader.h"
 #include "Game/CSD/csdmScene.h"
+/* After the library's headers (see the note on <map> in csdm.h). */
+#include <list>
+#include <map>
 
 /* The project object of the library (csdmProject.h/.cpp, the original names from the library's
  * allocation calls): the file data of a CSD project, the scenes created from it and the texture
