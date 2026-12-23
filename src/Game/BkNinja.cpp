@@ -22,6 +22,7 @@
 #include "Game/fn_804157E8_motion_control.h"
 #include "Game/fn_8040_random.h"
 #include "Game/UnkTaskManager_8001C4F8.h"
+#include <cmath>
 
 using Sonicteam::System::Geometry::Line;
 using SonicteamUSA::System::CharaColli::AttackCallbackParam;
@@ -335,11 +336,14 @@ void BkNinja::fn_8019B3A0() {
     }
 }
 
-/* Matching workaround: inferred inline helper (name inferred). Moves current towards target by step
- * without passing it. fn_8019B3A8 expands it twice, dividing dt in each branch; open-coding that
- * changes the registers and the step computation. fn_802B0DC8 and fn_8028B0C8 (USA (GUPE8P)) expand
- * the same three-way clamp with a precomputed step. Neither is decompiled yet, so the helper stays in
- * this file; revisit when they are, or when the original helper is identified. */
+/* Moves current towards target by step without passing it.
+ * Matching workaround: the function and its name are inferred; no release has a copy. fn_8019B3A8
+ * contains this clamp twice. The North American Xbox release computes the step once in front of the
+ * branches (0x139A64), so the source has one expression for it. This compiler divides in each
+ * branch (USA (GUPE8P) 0x802ACC20 and 0x802ACC40), as it does for the argument of an expanded
+ * function and not for a local in front of the branches. BkChaos's fn_802B0DC8 (0x802B1004) and
+ * PierrotBall::fn_8028B0C8 (0x8028B14C) contain the same clamp. Revisit if a copy or the original's
+ * name is found. */
 static inline float Approach(float current, float target, float step) {
     float next;
     if (target > current) {
@@ -365,8 +369,6 @@ const Matrix34 *BkNinja::fn_8019B3AC() {
     return &field_0x2E4;
 }
 
-/* Not matching (registers): three floats of the Scale call are in other registers, and the
- * original copies fn_801A46E4's result through r0 before passing it on. */
 void BkNinja::fn_8019B3A8(float dt) {
     if (field_0x2E0) {
         field_0x314 = Approach(field_0x314, 1.0f, dt / 0.1f);
@@ -386,8 +388,8 @@ void BkNinja::fn_8019B3A8(float dt) {
         Matrix34 *frame = fn_8019448C(fn_80192B58());
         Vector3 position(fn_8040FB08(frame));
         field_0x2E4 = Matrix34::Translation(position);
-        float height = 1.0f - (float)pow(field_0x314, 0.4f);
-        field_0x2E4.Scale(1.5f * field_0x314 + 1.0f, height, 1.5f * field_0x314 + 1.0f);
+        field_0x2E4.Scale(1.5f * field_0x314 + 1.0f, 1.0f - std::pow(field_0x314, 0.4f),
+                          1.5f * field_0x314 + 1.0f);
         field_0x2E4.Translate(-position);
     }
     EnemyWalkerCommon::fn_8019B3A8(dt);
@@ -403,7 +405,8 @@ void BkNinja::fn_8019B3A8(float dt) {
         }
     }
     if (field_0x2CC != 0) {
-        field_0x2CC->fn_801AB650(fn_8017CC74()->fn_801A46E4(0x18));
+        Matrix34 *matrix = fn_8017CC74()->fn_801A46E4(0x18);
+        field_0x2CC->fn_801AB650(matrix);
         field_0x2CC->fn_801AA8E4((1.0f - field_0x314) * field_0xEC);
         field_0x2CC->fn_801AB4F4(dt);
     }
