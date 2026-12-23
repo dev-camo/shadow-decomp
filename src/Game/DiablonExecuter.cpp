@@ -34,6 +34,8 @@ struct UnkExecuterState_802DA530 {
     bool ChangeBehavior(const Behavior::InitializeArgs &args);        // name inferred
     void UpdateMatrix();                                              // name inferred
     boost::shared_ptr<Behavior::BehaviorBase> CreateBehavior(s32 id); // name inferred
+    void CallConstructionHooks();                                     // inferred, see below
+    void CallDestructionHooks();                                      // inferred, see below
 
     /* 0x00 */ boost::shared_ptr<Diablon> m_diablon;
     /* 0x08 */ Matrix34 m_matrix;
@@ -52,21 +54,15 @@ boost::shared_ptr<Behavior::BehaviorBase> UnkExecuterState_802DA530::CreateBehav
     return boost::shared_ptr<Behavior::BehaviorBase>();
 }
 
-/* Requires a live diablon. The "Root" part's allocation is stored without a check, and the parts
- * tree is reached through it from then on.
- *
- * Not matching: the hook loops here and in the destructor. The original copies the counter's zero
- * into the table offset (mr r31,r29) where this build loads its own zero (li r31,0), and places
- * the counter's li r29,0 earlier, so the same five words differ here (USA (GUPE8P)
- * 0x802DA578-0x802DA588) and four in the destructor (0x802DA3FC-0x802DA408), at equal sizes and
- * offsets, in USA, Japan (GUPJ8P) and PAL (GUPP8P); the other 20 functions match. Counter types
- * (u32, int, unsigned int, size_t, u8, u16), while and do-while forms, a sizeof bound, nested
- * tests and an inline table getter keep the residual. The same code is produced when the loop is
- * expanded from an inline function, which this file does not assume without evidence of one.
- * Revisit when the original header or another expansion of this loop is found. */
-UnkExecuterState_802DA530::UnkExecuterState_802DA530(const boost::shared_ptr<Diablon> &diablon)
-    : m_diablon(diablon) {
-    m_diablon->m_partsRoot = new Parts::PartsBase(0, "Root", m_diablon);
+/* Calls the first hook of every behaviour that has one.
+ * Matching workaround: this function and the next one are inferred, names included; every release
+ * expands them and none has a copy. The original copies the counter's zero into the table offset
+ * (mr r31,r29 at 0x802DA584 in the constructor and at 0x802DA404 in the destructor, USA (GUPE8P)).
+ * With the loops written out there, the compiler loads the zero twice. That does not change with
+ * the counter's type (u32, int, unsigned int, size_t, u8, u16), while and do-while loops, a sizeof
+ * bound, nested tests or an inline getter for the table. Revisit if a build with a copy turns
+ * up. */
+inline void UnkExecuterState_802DA530::CallConstructionHooks() {
     for (u32 i = 0; i < 7; i++) {
         const UnkDiablonBehaviorDesc_80501798 *desc = lbl_80558CA8[i];
         if (desc != 0 && desc->fn1 != 0) {
@@ -75,17 +71,30 @@ UnkExecuterState_802DA530::UnkExecuterState_802DA530(const boost::shared_ptr<Dia
     }
 }
 
-UnkExecuterState_802DA530::~UnkExecuterState_802DA530() {
-    if (m_behavior) {
-        m_behavior->Exit(7);
-        m_behavior.reset();
-    }
+/* Calls the second hook of every behaviour that has one. */
+inline void UnkExecuterState_802DA530::CallDestructionHooks() {
     for (u32 i = 0; i < 7; i++) {
         const UnkDiablonBehaviorDesc_80501798 *desc = lbl_80558CA8[i];
         if (desc != 0 && desc->fn2 != 0) {
             desc->fn2(this);
         }
     }
+}
+
+/* Requires a live diablon. The "Root" part's allocation is stored without a check, and the parts
+ * tree is reached through it from then on. */
+UnkExecuterState_802DA530::UnkExecuterState_802DA530(const boost::shared_ptr<Diablon> &diablon)
+    : m_diablon(diablon) {
+    m_diablon->m_partsRoot = new Parts::PartsBase(0, "Root", m_diablon);
+    CallConstructionHooks();
+}
+
+UnkExecuterState_802DA530::~UnkExecuterState_802DA530() {
+    if (m_behavior) {
+        m_behavior->Exit(7);
+        m_behavior.reset();
+    }
+    CallDestructionHooks();
     if (m_diablon->m_partsRoot != 0) {
         delete m_diablon->m_partsRoot;
     }
