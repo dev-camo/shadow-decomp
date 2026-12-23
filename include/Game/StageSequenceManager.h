@@ -75,24 +75,38 @@ namespace StageSequence {
 
 /* StageSequence::Manager (class name from RTTI, base GameSystem): 0x10-byte GameSystem that
  * UnkObject_801E59B8::fn_801E5860 and fn_801E590C create for MODE_STAGESEQUENCE. Tracks the active
- * sequence mode in field_0x4 (initialized to -1) and owns the active StageSequenceBase phase in
- * m_phase. */
+ * sequence mode in field_0x4 (initialized to MODE_NONE) and owns the active StageSequenceBase phase
+ * in m_phase. */
 class Manager : public GameSystem {
   public:
+    /* The sequence modes. The North American Xbox release prints each change as "StageSequenceMode
+     * Change -> " with None, Once, Story, Event, 2POnce, 2PThree, MovieTest, Hard or Flashback
+     * (0x173550); the enumerators are named after these texts. The name of the type is inferred. */
+    enum Mode {
+        MODE_NONE = -1,
+        MODE_ONCE,
+        MODE_STORY,
+        MODE_EVENT,
+        MODE_2P_ONCE,
+        MODE_2P_THREE,
+        MODE_MOVIE_TEST,
+        MODE_HARD,
+        MODE_FLASHBACK
+    };
     Manager();
     virtual ~Manager();
-    /* Dispatches on s_nextMode and always returns true. For s_nextMode == -1, clears m_phase only
-     * and leaves field_0x4 and s_currentMode unchanged. For s_nextMode in 0..7, clears m_phase,
-     * records field_0x4 / s_currentMode / lbl_8057D6A0.field_0xCC, and replaces m_phase with a
-     * newly allocated StageSequence::*::Phase; if that allocation fails, m_phase remains empty
-     * even though the mode was recorded and this slot returns true, causing UnkSlot2 to return 1
-     * and end this GameSystem on the frame-loop path. Any other s_nextMode value leaves m_phase
-     * and the recorded modes unchanged. */
+    /* Dispatches on s_nextMode and always returns true. For MODE_NONE, clears m_phase only and
+     * leaves field_0x4 and s_currentMode unchanged. For the modes MODE_ONCE to MODE_FLASHBACK,
+     * clears m_phase, records field_0x4 / s_currentMode / lbl_8057D6A0.field_0xCC, and replaces
+     * m_phase with a newly allocated StageSequence::*::Phase; if that allocation fails, m_phase
+     * remains empty even though the mode was recorded and this slot returns true, causing UnkSlot2
+     * to return 1 and end this GameSystem on the frame-loop path. Any other s_nextMode value leaves
+     * m_phase and the recorded modes unchanged. */
     virtual bool UnkSlot1();
     /* Returns 0 when m_phase is non-null and m_phase->UnkSlot1() returns true; otherwise returns
      * 1. */
     virtual int UnkSlot2();
-    /* Resets s_nextMode to -1, requests MODE_ADVERTISE via
+    /* Resets s_nextMode to MODE_NONE, requests MODE_ADVERTISE via
      * UnkObject_801E59B8::Instance()->fn_801E5840(), and returns true. */
     virtual bool UnkSlot3();
     /* Calls m_phase->UnkSlot2() when m_phase is non-null. */
@@ -103,8 +117,8 @@ class Manager : public GameSystem {
     /* Returns s_currentMode (USA 0x802CF1D4; name inferred). */
     static s32 GetCurrentMode();
 
-    static s32 s_nextMode;    /* name inferred; initialized to -1 */
-    static s32 s_currentMode; /* name inferred; initialized to -1 */
+    static s32 s_nextMode;    /* name inferred; initialized to MODE_NONE */
+    static s32 s_currentMode; /* name inferred; initialized to MODE_NONE */
 
     /* 0x4 */ s32 field_0x4;
     /* 0x8 */ boost::shared_ptr<StageSequenceBase> m_phase; /* name inferred */

@@ -503,17 +503,17 @@ void Phase::phaseImpl::fn_802BB5EC() {
  * stage records. */
 void Phase::phaseImpl::fn_802BB584() {
     UnkObject_801E59B8::Instance()->fn_801E5858(UnkObject_801E59B8::MODE_STAGESEQUENCE);
-    StageSequence::Manager::SetNextMode(1);
+    StageSequence::Manager::SetNextMode(StageSequence::Manager::MODE_STORY);
     lbl_80584720.field_0x04 = 0;
     fn_802062FC(&lbl_8057D6A0.field_0xCC);
     Fill<u8>(lbl_8057D6A0.field_0x148.field_0x0, 1, 3);
 }
 
-/* Starts the library stage sequence (mode 7) for the selected entry: field_0x228 of lbl_80584720
- * gets the index of entry m_entry of page m_page (0x146 when it is not found). */
+/* Starts the library stage sequence (MODE_FLASHBACK) for the selected entry: field_0x228 of
+ * lbl_80584720 gets the index of entry m_entry of page m_page (0x146 when it is not found). */
 void Phase::phaseImpl::fn_802BB4C4() {
     UnkObject_801E59B8::Instance()->fn_801E5858(UnkObject_801E59B8::MODE_STAGESEQUENCE);
-    StageSequence::Manager::SetNextMode(7);
+    StageSequence::Manager::SetNextMode(StageSequence::Manager::MODE_FLASHBACK);
     int count = 0;
     int page = 1;
     int row = 0;
@@ -540,7 +540,7 @@ void Phase::phaseImpl::fn_802BB4C4() {
  * stage records. */
 void Phase::phaseImpl::fn_802BB45C() {
     UnkObject_801E59B8::Instance()->fn_801E5858(UnkObject_801E59B8::MODE_STAGESEQUENCE);
-    StageSequence::Manager::SetNextMode(1);
+    StageSequence::Manager::SetNextMode(StageSequence::Manager::MODE_STORY);
     lbl_80584720.field_0x04 = 2;
     fn_802062FC(&lbl_8057D6A0.field_0xCC);
     Fill<u8>(lbl_8057D6A0.field_0x148.field_0x0, 1, 3);

@@ -280,9 +280,10 @@ CHECK_SIZEOF(UnkColor_8057D6A0, 0x4);
  * passes &lbl_8057D6A0.field_0xCC to fn_802062FC (which resets offsets 0x05..0x5F), and
  * fn_80206354 performs the same reset and gives the two players their first characters. */
 struct UnkRecord_802062FC {
-    /* folderPause's scene setup lets it queue the "SROpen" and "SRClose" motions of its "SRText"
-     * scene only when this is 1 and bit 0x10 of the current record's
-     * UnkRecord_80176C3C::field_0x8 is clear (meaning unknown). */
+    /* The stage sequence mode (StageSequence::Manager::Mode), which the manager stores here.
+     * folderPause's scene setup lets it queue the "SROpen" and "SRClose" motions of its "SRText"
+     * scene only when this is MODE_STORY and bit 0x10 of the current record's
+     * UnkRecord_80176C3C::field_0x8 is clear. */
     /* 0x00 */ s32 field_0x0;
     /* 0x04 */ u8 field_0x4;
     /* Saved and cleared by StageAction::GoalAction::GoalAction, set before events/exit, and
@@ -308,8 +309,8 @@ struct UnkRecord_802062FC {
      * unknown). */
     /* 0x5A */ u8 field_0x5A;
     /* 0x5B */ u8 field_0x5B;
-    /* Stored from entry 0 of UnkManager_80079808 (+0x20) on stage goal when field_0x0 == 1 and bit
-     * 0x10 of the current stage record's field_0x8 is set (meaning unknown). */
+    /* Stored from entry 0 of UnkManager_80079808 (+0x20) on stage goal when field_0x0 is MODE_STORY
+     * and bit 0x10 of the current stage record's field_0x8 is set (meaning unknown). */
     /* 0x5C */ s32 field_0x5C;
     /* 2P match configuration/progress words initialized by StageSequence::Play2POnce and
      * Play2PThree (1 or 3 rounds in field_0x60, current round index in field_0x64, zeroed

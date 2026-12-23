@@ -200,9 +200,10 @@ void fn_8016F2DC(s32 *word);
 void fn_8016F62C(UnkCounters_8016F5B8 *counters);
 void fn_8016F1C8(UnkState_8016F0CC *state, int bound);
 /* Resets count: its value from the save data (the member at 0x70 of the save's game record when
- * lbl_8057D6A0.field_0xCC.field_0x59 is set, otherwise, in mode 1, the global's member at 0x5C of
- * field_0xCC for stage 0x2C6 and the record's member at 0x64 for other stages, and 5 in other
- * modes) and its frame from the global frame count (behaviour from its body). */
+ * lbl_8057D6A0.field_0xCC.field_0x59 is set, otherwise, in the stage sequence mode MODE_STORY, the
+ * global's member at 0x5C of field_0xCC for stage 0x2C6 and the record's member at 0x64 for other
+ * stages, and 5 in other modes) and its frame from the global frame count (behaviour from its
+ * body). */
 void fn_8016EFE8(UnkCount_8016EF8C *count);
 s32 fn_8016EF8C(UnkCount_8016EF8C *count, int amount);
 /* Returns the entry's m_commandY (behaviour from its body; the parameter type is inferred from

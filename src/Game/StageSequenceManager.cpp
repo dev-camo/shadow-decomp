@@ -16,10 +16,10 @@ UnkGlobal_80584720 lbl_80584720;
 
 namespace StageSequence {
 
-s32 Manager::s_nextMode = -1;
-s32 Manager::s_currentMode = -1;
+s32 Manager::s_nextMode = MODE_NONE;
+s32 Manager::s_currentMode = MODE_NONE;
 
-Manager::Manager() : field_0x4(-1), m_phase() {}
+Manager::Manager() : field_0x4(MODE_NONE), m_phase() {}
 
 Manager::~Manager() {}
 
@@ -33,59 +33,59 @@ s32 Manager::GetCurrentMode() {
 
 bool Manager::UnkSlot1() {
     switch (s_nextMode) {
-    case -1:
+    case MODE_NONE:
         m_phase.reset();
         break;
-    case 0:
+    case MODE_ONCE:
         m_phase.reset();
         field_0x4 = s_nextMode;
         s_currentMode = field_0x4;
         lbl_8057D6A0.field_0xCC.field_0x0 = field_0x4;
         m_phase = boost::shared_ptr<StageSequenceBase>(new PlayOnce::Phase());
         break;
-    case 1:
+    case MODE_STORY:
         m_phase.reset();
         field_0x4 = s_nextMode;
         s_currentMode = field_0x4;
         lbl_8057D6A0.field_0xCC.field_0x0 = field_0x4;
         m_phase = boost::shared_ptr<StageSequenceBase>(new PlayStory::Phase());
         break;
-    case 2:
+    case MODE_EVENT:
         m_phase.reset();
         field_0x4 = s_nextMode;
         s_currentMode = field_0x4;
         lbl_8057D6A0.field_0xCC.field_0x0 = field_0x4;
         m_phase = boost::shared_ptr<StageSequenceBase>(new PlayEvent::Phase());
         break;
-    case 3:
+    case MODE_2P_ONCE:
         m_phase.reset();
         field_0x4 = s_nextMode;
         s_currentMode = field_0x4;
         lbl_8057D6A0.field_0xCC.field_0x0 = field_0x4;
         m_phase = boost::shared_ptr<StageSequenceBase>(new Play2POnce::Phase());
         break;
-    case 4:
+    case MODE_2P_THREE:
         m_phase.reset();
         field_0x4 = s_nextMode;
         s_currentMode = field_0x4;
         lbl_8057D6A0.field_0xCC.field_0x0 = field_0x4;
         m_phase = boost::shared_ptr<StageSequenceBase>(new Play2PThree::Phase());
         break;
-    case 5:
+    case MODE_MOVIE_TEST:
         m_phase.reset();
         field_0x4 = s_nextMode;
         s_currentMode = field_0x4;
         lbl_8057D6A0.field_0xCC.field_0x0 = field_0x4;
         m_phase = boost::shared_ptr<StageSequenceBase>(new MovieTest::Phase());
         break;
-    case 6:
+    case MODE_HARD:
         m_phase.reset();
         field_0x4 = s_nextMode;
         s_currentMode = field_0x4;
         lbl_8057D6A0.field_0xCC.field_0x0 = field_0x4;
         m_phase = boost::shared_ptr<StageSequenceBase>(new PlayHard::Phase());
         break;
-    case 7:
+    case MODE_FLASHBACK:
         m_phase.reset();
         field_0x4 = s_nextMode;
         s_currentMode = field_0x4;
@@ -104,7 +104,7 @@ int Manager::UnkSlot2() {
 }
 
 bool Manager::UnkSlot3() {
-    s_nextMode = -1;
+    s_nextMode = MODE_NONE;
     UnkObject_801E59B8::Instance()->fn_801E5840();
     return true;
 }

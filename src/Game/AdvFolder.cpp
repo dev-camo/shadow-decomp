@@ -46,24 +46,24 @@ void AdvFolder::fn_802B62AC() {
         ->fn_80353A90();
 
     switch (StageSequence::Manager::GetCurrentMode()) {
-    case -1:
+    case StageSequence::Manager::MODE_NONE:
         Singleton<UnkObject_802B7534, CreateStatic<UnkObject_802B7534> >::Instance()->fn_802B7528(
             9);
         break;
-    case 3:
-    case 4:
+    case StageSequence::Manager::MODE_2P_ONCE:
+    case StageSequence::Manager::MODE_2P_THREE:
         Singleton<UnkObject_802B7534, CreateStatic<UnkObject_802B7534> >::Instance()->fn_802B7528(
             7);
         break;
-    case 1:
+    case StageSequence::Manager::MODE_STORY:
         Singleton<UnkObject_802B7534, CreateStatic<UnkObject_802B7534> >::Instance()->fn_802B7528(
             3);
         break;
-    case 0:
+    case StageSequence::Manager::MODE_ONCE:
         Singleton<UnkObject_802B7534, CreateStatic<UnkObject_802B7534> >::Instance()->fn_802B7528(
             6);
         break;
-    case 7:
+    case StageSequence::Manager::MODE_FLASHBACK:
         Singleton<UnkObject_802B7534, CreateStatic<UnkObject_802B7534> >::Instance()->fn_802B7528(
             4);
         break;

@@ -4,6 +4,7 @@
 #include "Game/TPauseManager.h"
 #include "Game/Mission.h"
 #include "Game/Singleton.h"
+#include "Game/StageSequenceManager.h"
 #include "Game/UnkActor_800740E4.h"
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/MissionManager.h"
@@ -406,8 +407,8 @@ int TPauseManager::fn_801E3404() {
         }
     }
 
-    if (lbl_8057D6A0.field_0xCC.field_0x0 == 1 && lbl_8057D6A0.field_0xA8.field_0x9 == 0 &&
-        lbl_8057D6A0.field_0xCC.field_0x59 == 0 &&
+    if (lbl_8057D6A0.field_0xCC.field_0x0 == StageSequence::Manager::MODE_STORY &&
+        lbl_8057D6A0.field_0xA8.field_0x9 == 0 && lbl_8057D6A0.field_0xCC.field_0x59 == 0 &&
         (UnkObject_800B74B4::Instance()->FindRecord(-1)->field_0x8 & 0x10) == 0 &&
         (UnkObject_800B74B4::Instance()->FindRecord(-1)->field_0x8 & 0x4) == 0 &&
         HasButtons(*UnkObjectSingleton_80051734::Instance(), pad, 0x10)) {

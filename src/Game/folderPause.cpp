@@ -7,6 +7,7 @@
 #include "Game/TMessageDisp.h"
 #include "Game/TCsdSystem.h"
 #include "Game/UnkObject_800B74B4.h"
+#include "Game/StageSequenceManager.h"
 #include "Game/TPauseManager.h"
 #include "Game/fn_80305BE8.h"
 
@@ -38,13 +39,13 @@ folderPause::folderPause(CProject *project) {
 
 folderPause::~folderPause() {}
 
-/* Creates the "Root/Pause" scenes and, when that gives a scene list, takes the nine scenes from
- * it, "SRText" among them whatever field_0x4 becomes. field_0x4 becomes true only when
- * lbl_8057D6A0.field_0xCC.field_0x0 is 1 and bit 0x10 of the current record's field_0x8 is clear; when the
- * word is 1 the record is read without a check that the lookup found it. Then the record is looked
- * up again and, when it is found, for each of its three entries whose second word is -1 the
- * "dark", "normal" or "hero" node of that entry's icon scene is looked up and its pattern set to 0
- * when the scene has the node. */
+/* Creates the "Root/Pause" scenes and, when that gives a scene list, takes the nine scenes from it,
+ * "SRText" among them whatever field_0x4 becomes. field_0x4 becomes true only when the stage
+ * sequence mode is MODE_STORY and bit 0x10 of the current record's field_0x8 is clear; in that mode
+ * the record is read without a check that the lookup found it. Then the record is looked up again
+ * and, when it is found, for each of its three entries whose second word is -1 the "dark", "normal"
+ * or "hero" node of that entry's icon scene is looked up and its pattern set to 0 when the scene
+ * has the node. */
 void folderPause::fn_800BA734(CProject *project) {
     m_scenes = project->CreateScenes("Root/Pause", 0);
 
@@ -60,7 +61,7 @@ void folderPause::fn_800BA734(CProject *project) {
         m_srText.fn_800BAC10(m_scenes->GetScene("SRText"));
     }
 
-    if (lbl_8057D6A0.field_0xCC.field_0x0 != 1 ||
+    if (lbl_8057D6A0.field_0xCC.field_0x0 != StageSequence::Manager::MODE_STORY ||
         (UnkObject_800B74B4::Instance()->FindRecord(-1)->field_0x8 & 0x10)) {
         field_0x4 = false;
     } else {
