@@ -2316,12 +2316,9 @@ void fn_8041AB3C(_stMtnPlayWork *control, int index) {
 }
 
 void fn_8041A83C(_stMtnPlayWork *control, MotionNode *node) {
-    // Matching workaround: declaring entry at its first use swaps r8 and r9 in seven
-    // instructions. Recheck when the motion fragments are compiled together.
-    MotionNodeEntry *entry;
+    MotionNodeStep *step = node->steps;
     int changedRatios = 0;
     int useInverse = 0;
-    MotionNodeStep *step = node->steps;
     Matrix34 inverse;
     Matrix34 scaleMatrix;
     Matrix34 matrix;
@@ -2346,13 +2343,10 @@ void fn_8041A83C(_stMtnPlayWork *control, MotionNode *node) {
         if (index == -1) {
             break;
         }
-        entry = &node->entries[index];
-        if (entry->unknown00 != 0) {
-            float factor = entry->unknown08;
-            float offset = entry->unknown0C;
-            float ratio = node->blends[index].ratioSecond;
+        if (node->entries[index].unknown00 != 0) {
             ratios[index] = lbl_805E14F0[index];
-            lbl_805E14F0[index] = ratio * factor + offset;
+            lbl_805E14F0[index] = node->blends[index].ratioSecond * node->entries[index].unknown08 +
+                                  node->entries[index].unknown0C;
             changedRatios = 1;
         }
     }
@@ -3286,9 +3280,6 @@ void fn_804188A0(_stMtnPlayWork *control) {
 }
 
 void fn_804186A0(_stMtnPlayWork *control, MotionNode *node) {
-    // Matching workaround: declaring entry at its first use swaps r8 and r9 in seven
-    // instructions. Recheck when the motion fragments are compiled together.
-    MotionNodeEntry *entry;
     int changedRatios = 0;
     MotionNodeStep *step = node->steps;
     float ratios[4];
@@ -3307,13 +3298,10 @@ void fn_804186A0(_stMtnPlayWork *control, MotionNode *node) {
         if (index == -1) {
             break;
         }
-        entry = &node->entries[index];
-        if (entry->unknown00 != 0) {
-            float factor = entry->unknown08;
-            float offset = entry->unknown0C;
-            float ratio = node->blends[index].ratioSecond;
+        if (node->entries[index].unknown00 != 0) {
             ratios[index] = lbl_805E14F0[index];
-            lbl_805E14F0[index] = ratio * factor + offset;
+            lbl_805E14F0[index] = node->blends[index].ratioSecond * node->entries[index].unknown08 +
+                                  node->entries[index].unknown0C;
             changedRatios = 1;
         }
     }
