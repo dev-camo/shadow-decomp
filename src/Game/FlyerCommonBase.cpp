@@ -59,7 +59,7 @@ void FlyerCommonBase::fn_80193460(float dt) {
     float step = field_0x2E0 * dt;
     field_0x2E4 += step;
     Vector3 position;
-    UnkRotation3 rotation(0.0f, 0.0f, 0.0f);
+    UnkRotation3 rotation;
     switch (field_0x2F4) {
     case 0:
         if (!field_0x268.fn_801A6588(field_0x2E4, &position, &rotation)) {
@@ -70,10 +70,11 @@ void FlyerCommonBase::fn_80193460(float dt) {
             *fn_80181F0C(m_enemy) += field_0x300;
             if (!fn_80193720()) {
                 if ((field_0x2F8 -= dt * field_0x2FC) > 0.0f) {
-                    /* The original stores zeros in both rotations before it copies into them. */
-                    UnkRotation3 from(0.0f, 0.0f, 0.0f);
+                    /* The original constructs both rotations, which zeroes them, before it copies
+                     * into them. */
+                    UnkRotation3 from;
                     from = rotation;
-                    UnkRotation3 to(0.0f, 0.0f, 0.0f);
+                    UnkRotation3 to;
                     to = *fn_8017C684(m_enemy);
                     rotation = fn_8040F16C(&from, &to, *fn_80193714(m_enemy), field_0x2F8);
                 }

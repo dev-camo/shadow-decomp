@@ -62,7 +62,7 @@ CHECK_SIZEOF(Impl, 0x80);
 
 Impl::Impl(Task *parent, const Vector3 &position, const UnkRotation3 &rotation,
            const Vector3 &velocity, int itemType, int arg4)
-    : Task(parent), m_rotation(0.0f, 0.0f, 0.0f), m_targetRotation(0.0f, 0.0f, 0.0f) {
+    : Task(parent) {
     m_name = "ScatteringWeapon";
     /* As in the original, bit 1 is tested and the result discarded. */
     m_sweepFlags.Test(1);

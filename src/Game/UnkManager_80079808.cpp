@@ -5,8 +5,6 @@
 #include "Game/SharedConstants.h"
 #include "Game/UnkGlobal_8057D6A0.h"
 
-UnkCheckpointEntry_8016F344::UnkCheckpointEntry_8016F344() : m_rotation(0.0f, 0.0f, 0.0f) {}
-
 UnkCheckpoints_80178D9C::UnkCheckpoints_80178D9C() {}
 
 UnkManager_80079808::UnkManager_80079808() {

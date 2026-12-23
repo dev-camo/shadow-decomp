@@ -184,8 +184,7 @@ inline Enemy::Enemy(UnkEnemyKind kind)
       EnemyDispObjBase(&lbl_80580F78), EnemyMoveObjBase(&lbl_805EF6F0),
       EnemyCtrlObjBase(&lbl_80580F88), EnemySetObjBase(&lbl_805EF6F4), field_0x1C(kind + 0x99),
       m_kind(kind), m_resourceKey(static_cast<UnkResourceKey>(RESOURCE_GUN_SOLDIER + kind)),
-      field_0x2C(lbl_8057D6A0.field_0x88.field_0x8), field_0x60(0.0f, 0.0f, 0.0f),
-      field_0x84(0.0f, 0.0f, 0.0f), field_0x9C(0.0f, 0.0f, 0.0f) {
+      field_0x2C(lbl_8057D6A0.field_0x88.field_0x8), field_0x9C(0.0f, 0.0f, 0.0f) {
     field_0x28 =
         Sonicteam::System::Singleton<Unk801A2AF4,
                                      Sonicteam::System::CreateStatic<Unk801A2AF4> >::Instance()
@@ -272,8 +271,7 @@ SoldierCommonBase::SoldierCommonBase(UnkEnemyKind kind) : EnemyWalkerCommon(kind
 }
 
 BkSoldierBase::BkSoldierBase()
-    : SoldierCommonBase(ENEMY_BK_SOLDIER), field_0x354(0), field_0x35C(fn_8040EC80(8.0f, 12.0f)),
-      field_0x370(0.0f, 0.0f, 0.0f) {
+    : SoldierCommonBase(ENEMY_BK_SOLDIER), field_0x354(0), field_0x35C(fn_8040EC80(8.0f, 12.0f)) {
     m_enemy = this;
     fn_8019B4BC(&lbl_805F5248);
     field_0x348 = 0;

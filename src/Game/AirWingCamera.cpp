@@ -85,7 +85,7 @@ void AirWingCameraImpl::UpdateCamera() {
     Vector3 pathPos;
     Vector3 pathForward;
     Vector3 pathUp;
-    UnkRotation3 camRot(0.0f, 0.0f, 0.0f);
+    UnkRotation3 camRot;
     m_pathFollower->GetPose(&pathPos, &pathForward, &pathUp);
     camRot = fn_8040F364(pathForward, pathUp);
 

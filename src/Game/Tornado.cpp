@@ -329,7 +329,7 @@ void Tornado::UpdateModelMatrix() {
 
         Vector3 *pointPosition = fn_80010244(UnkManager_80009548::Instance(), 0);
         Vector3 toPoint = *pointPosition - position;
-        UnkRotation3 angles(0.0f, 0.0f, 0.0f);
+        UnkRotation3 angles;
         toPoint.y = 0.0f;
         toPoint.Normalize();
         fn_8003B9E8(toPoint, &angles.x, &angles.y);

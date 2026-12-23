@@ -199,8 +199,7 @@ void RollCircle::Create(UnkGadgetOwner_800C9CD0 *owner) {
     new RollCircle(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), owner);
 }
 
-RollCircle::RollCircle(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
-    : Gadget(parent, owner), m_rotation(0.0f, 0.0f, 0.0f), m_objRotation(0.0f, 0.0f, 0.0f) {
+RollCircle::RollCircle(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(parent, owner) {
     m_name = s_name;
     m_objs.clear();
     m_queued.clear();

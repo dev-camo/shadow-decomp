@@ -440,7 +440,6 @@ CHECK_OFFSETOF(PlayerBase, field_0x278, 0x278);
 /* One record of the player's 120-entry history (placeholder name; signatures inferred). Several
  * vectors are copied from PlayerBase; field_0x3C is the derived result of fn_800796DC. */
 struct UnkPlayerRecord_80078CEC {
-    UnkPlayerRecord_80078CEC();
     ~UnkPlayerRecord_80078CEC();
     void fn_800A849C(Player::PlayerBase *player);
 

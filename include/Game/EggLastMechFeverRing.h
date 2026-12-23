@@ -18,11 +18,9 @@ class ColliDetectArgs;
 namespace EggLastMechFeverRing {
 
 /* The state of one ring, which the generator fills in and the ring's constructor copies
- * (placeholder name; constructor 0x80357B10, assignment 0x803586B4). It has the members of
- * ScatteringRing's ring state up to the clump. */
+ * (placeholder name; the copies of its implicit constructor and assignment are at 0x80357B10 and
+ * 0x803586B4, USA (GUPE8P)). It has the members of ScatteringRing's ring state up to the clump. */
 struct UnkRingParams_80357B10 {
-    UnkRingParams_80357B10() : rotation(0.0f, 0.0f, 0.0f) {}
-
     /* 0x00 */ Vector3 position;
     /* 0x0C */ Vector3 velocity;
     /* y is the angle the ring is drawn at (Update adds to it); the generator zeroes all three. */

@@ -4,7 +4,6 @@
 #include "Game/EnemyFlyerCommon.h"
 #include "Game/BkChaosAI.h"
 #include "Game/EnemyTemplate.h"
-#include "Game/EggBalloon.h"
 #include "Game/EnemyAttack.h"
 #include "Game/UnkEnemySetData.h"
 #include "Game/UnkSoundHandle_801D3DC8.h"
@@ -132,7 +131,7 @@ class BkChaos : public EnemyFlyerCommon {
     /* 0x2D0 */ int field_0x2D0;
     /* 0x2D4 */ float field_0x2D4;
     /* 0x2D8 */ int field_0x2D8;
-    /* 0x2DC */ UnkAngles_80147830 field_0x2DC[2];
+    /* 0x2DC */ UnkRotation3 field_0x2DC[2];
     /* The scale of the two eye nodes along z, eased towards the target's closeness (behaviour
      * inferred); indexed like field_0x2DC. */
     /* 0x2F4 */ float field_0x2F4[2];

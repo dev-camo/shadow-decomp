@@ -78,7 +78,7 @@ const char *RainEffect::s_name = "RainEffect";
 /* The owner must provide the pose and parameters. The model is used immediately and the
  * probe must be live when ResetFromOwner updates it. */
 RainEffect::RainEffect(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
-    : Gadget(parent, owner), m_rotation(0.0f, 0.0f, 0.0f), m_state(0) {
+    : Gadget(parent, owner), m_state(0) {
     m_name = s_name;
     m_model = fn_8015F800(RESOURCE_STAGE_GADGET, "RAINEFFECT.BIN");
     m_model->fn_80162A68(0, 0);

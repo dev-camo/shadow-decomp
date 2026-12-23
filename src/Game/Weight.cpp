@@ -304,7 +304,7 @@ void Weight::UpdateModelMatrix() {
 
     if (m_triggerHandle.get() != 0) {
         Vector3 position;
-        UnkRotation3 rotation(0.0f, 0.0f, 0.0f);
+        UnkRotation3 rotation;
 
         if (m_owner != 0) {
             fn_800C9F14(m_owner, &position);

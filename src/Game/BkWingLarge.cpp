@@ -93,7 +93,7 @@ CHECK_SIZEOF(UnkCollisionRecord_80190EC8, 0x10);
 /* The constant flight parameters and the launch parameters that fn_80190EC8 fills in. */
 const FlyingObjectParams lbl_80532428 = {80.0f, {0}, 0.0f, 1, -1};
 static Vector3 lbl_80580C28(0.0f, 0.0f, 0.0f);
-static UnkRotation3 lbl_80580C34(0.0f, 0.0f, 0.0f);
+static UnkRotation3 lbl_80580C34;
 static AttackObjectParams lbl_80580C40(5.0f, 0, 2, 6, 1.0f, 4, 0x40, 6, lbl_80580C28, lbl_80580C34);
 
 BkWingLargeAirCutter *fn_80190EC8(const Vector3 &position, const UnkRotation3 &rotation) {
@@ -111,10 +111,6 @@ BkWingLargeAirCutter *fn_80190EC8(const Vector3 &position, const UnkRotation3 &r
 
     return new BkWingLargeAirCutter(lbl_80532428, lbl_80580C40);
 }
-
-FlyingObject::FlyingObject(const FlyingObjectParams &params, const AttackObjectParams &attack)
-    : AttackObject(attack), field_0x80(0.0f), field_0x84(0.0f), field_0x88(0.0f),
-      field_0x8C(params) {}
 
 BkWingLargeAirCutter::BkWingLargeAirCutter(const FlyingObjectParams &params,
                                            const AttackObjectParams &attack)

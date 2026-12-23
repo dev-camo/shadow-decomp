@@ -984,7 +984,7 @@ bool DevilDoomCtrlUnit_BitLaser::Update(float arg) {
     m_beamMatrix.Scale(m_width, m_width, length / 100.0f);
     Vector3 position(0.0f, 0.0f, 50.0f);
     position = m_beamMatrix * position;
-    UnkRotation3 angles(0.0f, 0.0f, 0.0f);
+    UnkRotation3 angles;
     fn_80049290(&angles, &m_matrix);
     /* The original does not test the probe here; Init must have created it. */
     m_probe->SetPosition(position);

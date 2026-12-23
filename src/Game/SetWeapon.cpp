@@ -309,7 +309,7 @@ extern "C" void fn_8011E938(int type, const Vector3 *position, UnkRotation3 *rot
 
 extern "C" void fn_8011E630(const boost::shared_ptr<Weapon::Item> &item, const Vector3 *position,
                             const Vector3 *direction) {
-    UnkRotation3 rotation(0.0f, 0.0f, 0.0f);
+    UnkRotation3 rotation;
 
     fn_8003B8F4(direction, &rotation.x, &rotation.z);
 

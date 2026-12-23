@@ -52,8 +52,8 @@ struct UnkRingHitContext_80113AE8 {
 CHECK_SIZEOF(UnkRingHitContext_80113AE8, 0x2);
 
 UnkRingElement_8011464C::UnkRingElement_8011464C()
-    : m_rotation(0.0f, 0.0f, 0.0f), m_phase(0.0f), field_0x28(0.0f), field_0x2C(0.0f), m_clump(0),
-      m_ghostClump(0), m_suspendTime(0.0f) {
+    : m_phase(0.0f), field_0x28(0.0f), field_0x2C(0.0f), m_clump(0), m_ghostClump(0),
+      m_suspendTime(0.0f) {
     m_flags.Set(1);
 }
 

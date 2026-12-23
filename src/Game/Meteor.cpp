@@ -177,7 +177,7 @@ void Meteor::UpdateBody(float dt) {
 
                 direction.Normalize();
 
-                UnkRotation3 angles(0.0f, 0.0f, 0.0f);
+                UnkRotation3 angles;
                 fn_800494F8(&angles, &matrix);
 
                 UnkRotation3 rotateSpeed(m_params.rotateSpeedX, m_params.rotateSpeedY,

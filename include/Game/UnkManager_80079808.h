@@ -75,12 +75,10 @@ class UnkEntry_80178B5C {
 CHECK_OFFSETOF(UnkEntry_80178B5C, field_0x20, 0x20);
 CHECK_SIZEOF(UnkEntry_80178B5C, 0x4C);
 
-/* The selection screen reads the saved flag from player 0. */
+/* The selection screen reads the saved flag from player 0. The implicit constructor, whose copy is
+ * at USA (GUPE8P) 0x80178DE4, sets only the rotation. */
 class UnkCheckpointEntry_8016F344 {
   public:
-    /* Only the rotation is initialized here. */
-    UnkCheckpointEntry_8016F344();
-
     /* 0x00 */ Vector3 m_position;
     /* 0x0C */ UnkRotation3 m_rotation;
     /* 0x18 */ bool m_saved;

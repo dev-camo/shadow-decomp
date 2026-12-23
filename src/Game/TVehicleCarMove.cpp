@@ -390,7 +390,7 @@ void TVehicleCarMove::fn_801BDFA8() {
                 partPosition.x = body->field_0x8C.field_0x10.x;
                 partPosition.y = body->field_0x8C.field_0x10.y;
                 partPosition.z = body->field_0x8C.field_0x10.z;
-                UnkRotation3 angles(0.0f, 0.0f, 0.0f);
+                UnkRotation3 angles;
                 Matrix34 matrix = Matrix34::RotationZ(body->field_0x8C.field_0x1C.z);
                 matrix.RotateX(body->field_0x8C.field_0x1C.x);
                 matrix.RotateY(body->field_0x8C.field_0x1C.y);
@@ -532,7 +532,7 @@ void TVehicleCarMove::fn_801BDD84(CharCommand *command) {
             Matrix34 matrix = Matrix34::RotationX(-m_bodies[0].m_rotation.x);
             matrix.RotateZ(-m_bodies[0].m_rotation.z);
             Vector3 local(matrix.TransformDirection(velocity->m_velocity));
-            UnkRotation3 angles(0.0f, 0.0f, 0.0f);
+            UnkRotation3 angles;
             fn_8003B9E8(-local, &angles.x, &angles.y);
             m_bodies[0].m_rotation.y = angles.y;
             fn_801BA770();
@@ -1256,7 +1256,7 @@ void TVehicleCarMove::fn_801BB834(float dt) {
         fn_801BC0E0(&body->m_wheels[0], &wheelPositions[0], dt);
     }
 
-    UnkRotation3 angles(0.0f, 0.0f, 0.0f);
+    UnkRotation3 angles;
     Vector3 axis = wheelPositions[0] - wheelPositions[1];
     fn_8003B9E8(-axis, &angles.x, &angles.y);
 
@@ -1372,7 +1372,7 @@ void TVehicleCarMove::fn_801BB750() {
 
     Vector3 direction(0.0f, body->m_wheels[0].field_0x28 - body->m_wheels[1].field_0x28,
                       2.0f * -param->field_0x94);
-    UnkRotation3 angles(0.0f, 0.0f, 0.0f);
+    UnkRotation3 angles;
     fn_8003B9E8(direction, &angles.x, &angles.y);
     body->field_0x44 = angles.x;
 }

@@ -838,10 +838,7 @@ void PlayerCharaColliImpl::fn_80096008() {
     Vector3 midPos((m_player->m_position + m_player->field_0xD0) * 0.5f);
     Vector3 delta(m_player->m_position - m_player->field_0xD0);
     Vector2 angles = fn_8040F760(delta);
-    UnkRotation3 rot;
-    rot.x = angles.x;
-    rot.y = angles.y;
-    rot.z = 0.0f;
+    UnkRotation3 rot(angles, 0.0f);
     field_0x18->SetPosition(midPos);
     field_0x18->SetRotation(rot);
     radius = m_player->m_radius;

@@ -338,7 +338,7 @@ void DevilDoomCtrlUnit_PsychoObjectControl::ArrangeObjects() {
 DevilDoomCtrlUnit_PsychoObject::DevilDoomCtrlUnit_PsychoObject(DevilDoomVarParam *param,
                                                                UnkPsychoObjectLink_80323BDC **list,
                                                                int kind)
-    : BossCtrlUnit(param), DevilDoomCtrlUnit(param), m_rotation(0.0f, 0.0f, 0.0f) {
+    : BossCtrlUnit(param), DevilDoomCtrlUnit(param) {
     field_0x4 = 2;
     m_link.m_kind = kind;
     m_link.m_state = 0;

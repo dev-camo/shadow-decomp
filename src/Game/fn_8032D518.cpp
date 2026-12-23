@@ -32,7 +32,7 @@ void Unk8032D6FC::fn_8032D518(Vector3 *arg0, Vector3 *arg1) {
     }
     Vector3 pathPosition = m_path.fn_80018634();
     float toPath = (pathPosition - m_mech->m_position).Length();
-    UnkRotation3 rotation(0.0f, 0.0f, 0.0f);
+    UnkRotation3 rotation;
     UnkPathManager_8001B494::Instance()->fn_8001C91C(
         &m_path, field_0x5C, arg0, toPath + m_mech->field_0x18.Length() * m_mech->fn_8019FFE0(),
         &rotation, 1);

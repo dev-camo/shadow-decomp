@@ -21,8 +21,8 @@ namespace VacuumContainer {
 
 Container::Container(VacuumCommand *command, const boost::shared_ptr<GadgetModelInfo> &model,
                      int modelIndex, int select, int value, int eventId)
-    : VacuumObject(fn_80237E34(command), command), m_rotation(0.0f, 0.0f, 0.0f),
-      m_modelIndex(modelIndex), m_select(select), m_value(value), m_spin(0.0f), m_eventId(eventId) {
+    : VacuumObject(fn_80237E34(command), command), m_modelIndex(modelIndex), m_select(select),
+      m_value(value), m_spin(0.0f), m_eventId(eventId) {
     m_model = model;
 }
 
@@ -40,7 +40,7 @@ void Container::Update(float dt) {
     Matrix34 *matrix = fn_80238000();
     UnkRotation3 targetRotation =
         fn_8040F364(matrix->TransformDirection(m_forward), matrix->TransformDirection(m_up));
-    UnkRotation3 rotation(0.0f, 0.0f, 0.0f);
+    UnkRotation3 rotation;
 
     /* As in the original, the first test is not chained to the second, so the rotation it
      * stores is always replaced. */
@@ -74,7 +74,7 @@ void Container::fn_80238184(const Vector3 *target) {
     matrix = lbl_805E0720;
     ApplyRotation(&matrix);
 
-    UnkRotation3 angles(0.0f, 0.0f, 0.0f);
+    UnkRotation3 angles;
 
     fn_800494F8(&angles, &matrix);
 

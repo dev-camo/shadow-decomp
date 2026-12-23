@@ -34,7 +34,7 @@ CHECK_SIZEOF(StretchGrassParams, 0x14);
 struct StretchGrassState {
     StretchGrassState()
         : m_mode(MODE_NEW), m_stretch(0.0f), m_speed(0.0f), m_position(0.0f, 0.0f, 0.0f),
-          m_rotation(0.0f, 0.0f, 0.0f), m_timer(0.0f), field_0x28(0) {}
+          m_timer(0.0f), field_0x28(0) {}
 
     /* The values of m_mode (names inferred from the code that sets each value): MODE_NEW after
      * construction, MODE_WAITING for a character, MODE_STRETCHING with a character on it,

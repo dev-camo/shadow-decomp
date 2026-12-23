@@ -63,7 +63,7 @@ static Line s_barB(s_barCenterB + Vector3(0.0f, 0.0f, s_barHalfLength),
 const char *Helicopter::s_name = "Helicopter";
 
 Helicopter::Helicopter(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
-    : Gadget(parent, owner), m_states(0), m_hangAngles(0.0f, 0.0f, 0.0f) {
+    : Gadget(parent, owner), m_states(0) {
     m_name = s_name;
     m_charInfo = fn_8015CD90(0x53, 4);
     fn_8015CF7C(m_charInfo.get());

@@ -15,8 +15,7 @@ using PJSCamera::CameraModeSetEditor;
 using SonicteamUSA::System::Camera::CameraMode;
 
 CameraModeSetEditor::CameraModeSetEditor(const UnkCameraModeParams_8000EBB0 *params, int arg1)
-    : PJSCameraMode(params, arg1), field_0xAC(0.0f, 0.0f, 0.0f), field_0xB8(10.0f),
-      field_0xBC(100.0f) {
+    : PJSCameraMode(params, arg1), field_0xB8(10.0f), field_0xBC(100.0f) {
     fn_8040E970(&field_0xAC);
 }
 

@@ -34,8 +34,6 @@ class TVehicleCamera;
  * its constructor, which zeroes the rotation, has an out-of-line copy at USA (GUPE8P)
  * 0x801BF6F4. */
 struct UnkCarMoveTransform_801B92D8 {
-    UnkCarMoveTransform_801B92D8() : m_rotation(0.0f, 0.0f, 0.0f) {}
-
     /* 0x0 */ Vector3 m_position;
     /* 0xC */ UnkRotation3 m_rotation;
 };
@@ -72,8 +70,6 @@ CHECK_SIZEOF(Vehicle::UnkCarMoveSub_801BF7BC, 0x20);
 /* The 0x28-byte object at 0x8C of each body (placeholder name; its constructor, which zeroes the
  * rotation at 0x1C, has an out-of-line copy at USA (GUPE8P) 0x801BF7A8). */
 struct UnkCarMoveSub_801BF7A8 {
-    UnkCarMoveSub_801BF7A8() : field_0x1C(0.0f, 0.0f, 0.0f) {}
-
     /* fn_801BDFA8 indexes it with the four parts it turns. */
     /* 0x00 */ float field_0x0[4];
     /* 0x10 */ Vector3 field_0x10;
@@ -104,8 +100,6 @@ CHECK_SIZEOF(Vehicle::UnkCarMoveBlock_54, 0x18);
 /* One of the two 0x11C-byte bodies at 0x4 of Vehicle::TVehicleCarMove (placeholder name; the
  * out-of-line copy of its constructor is at USA (GUPE8P) 0x801BF70C). */
 struct UnkCarMoveBody_801BF70C {
-    UnkCarMoveBody_801BF70C() : m_rotation(0.0f, 0.0f, 0.0f) {}
-
     /* The car move's state in the first body (fn_801BEE58 changes it). */
     /* 0x000 */ int field_0x0;
     /* Vehicle::TVehicleCar::Update stores these as its position and rotation. */

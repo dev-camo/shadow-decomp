@@ -232,7 +232,7 @@ EggFleet::EggFleet(FleetHolder *holder, UnkGadgetOwner_800C9CD0 *owner)
 
 void EggFleet::fn_800CC130() {
     Vector3 position;
-    UnkRotation3 rotation(0.0f, 0.0f, 0.0f);
+    UnkRotation3 rotation;
     fn_800C9F14(field_0x8, &position);
     fn_800C9ED4(field_0x8, &rotation);
     fn_802E0C60(position, UnkRotation3(0.5f * lbl_805FAD38, 0.0f, 0.0f), 0,

@@ -51,12 +51,6 @@ CHECK_SIZEOF(ElecCube, 0x60);
 const char *ElecCube::s_name = "ElecCube";
 
 ElecCube::ElecCube(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(parent, owner) {
-    m_rotationFrom.x = 0.0f;
-    m_rotationFrom.y = 0.0f;
-    m_rotationFrom.z = 0.0f;
-    m_rotationTo.x = 0.0f;
-    m_rotationTo.y = 0.0f;
-    m_rotationTo.z = 0.0f;
     m_name = s_name;
     fn_800C9DBC(owner, &m_scale, sizeof(m_scale));
     m_charInfo = fn_8015CB88(0x58, 4, "ElecCube");

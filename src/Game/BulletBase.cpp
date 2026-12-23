@@ -17,18 +17,6 @@ BulletBase::BulletBase(const BulletBase &other) {
     m_distance = 0.0f;
 }
 
-} // namespace Bullet
-} // namespace Weapon
-
-Weapon::Bullet::BulletPosition::BulletPosition() {
-    rotation.x = 0.0f;
-    rotation.y = 0.0f;
-    rotation.z = 0.0f;
-}
-
-namespace Weapon {
-namespace Bullet {
-
 BulletBase::BulletBase(const UnkParams_80051D10 &params)
     : field_0x28(params.field_0x34), m_owner(params.m_owner) {
     fn_80058B80(UnkManagerSingleton_800522A8::Instance(), this);

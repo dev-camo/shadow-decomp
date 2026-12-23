@@ -42,8 +42,7 @@ static const int s_frameIds[4] = {0x7D2, 0x7D1, 0x7D0, 0x7D3};
 
 namespace Vehicle {
 
-BatteryArmy::BatteryArmy(int type)
-    : TVehicleBase(type), m_angles(0.0f, 0.0f, 0.0f), m_state(0), m_shotTimer(0.0f) {
+BatteryArmy::BatteryArmy(int type) : TVehicleBase(type), m_state(0), m_shotTimer(0.0f) {
     field_0x5C = 4;
     m_damageTimer = 0.0f;
     field_0x1D4 = 0;

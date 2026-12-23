@@ -14,8 +14,8 @@
  * which read it; slot 0x18 returns a float in f1. */
 class EnemyCtrlFunc {
   public:
-    /* The original (0x8019B370) sets the three angles at 0xC to the float slot 0x18's base returns
-     * and leaves the vector at 0x0 uninitialised. */
+    /* Its copy (0x8019B370, USA (GUPE8P)) stores the vtable and UnkRotation3's three zeros at 0xC;
+     * the vector at 0x0 stays uninitialised. */
     EnemyCtrlFunc();
 
     /* 0x00 */ Vector3 field_0x0;

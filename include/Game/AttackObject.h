@@ -18,8 +18,7 @@ struct AttackObjectParams {
      * initializer. The parameters follow the fields in order; the position and rotation are taken
      * by value (the caller copies both). */
     AttackObjectParams(float time, void *collision, int arg8, int argC, float arg10, int arg14,
-                       int arg18, int arg1C, Vector3 position, UnkRotation3 rotation)
-        : field_0x2C(0.0f, 0.0f, 0.0f) {
+                       int arg18, int arg1C, Vector3 position, UnkRotation3 rotation) {
         field_0x0 = time;
         field_0x4 = collision;
         field_0x8 = arg8;
@@ -164,6 +163,12 @@ CHECK_SIZEOF(FlyingObjectParams, 0x18);
  * copy of the block ends at 0xA4; whether members follow is unknown. */
 class FlyingObject : public AttackObject {
   public:
+    /* BkWingLargeAirCutter's constructor calls the copy of this one (0x80190E50, USA (GUPE8P)). In
+     * the PS2 release (SLUS-21261) it contains this code and calls UnkRotation3's constructor for
+     * field_0x80 (0x420FCC). */
+    FlyingObject(const FlyingObjectParams &params, const AttackObjectParams &attack)
+        : AttackObject(attack), field_0x8C(params) {}
+
     /* dt is inferred to be the frame time: it scales the move. Calls fn_80198D84, and
      * fn_80190F88 when field_0x8C.field_0x14 is not negative, then copies m_position to field_0x10
      * and moves m_position by (0, 0, -dt * fn_80190F8C()) turned about z, x and y by m_rotation
@@ -176,15 +181,8 @@ class FlyingObject : public AttackObject {
         return field_0x8C.field_0x0;
     }
 
-    /* The constructor stores the same constant in the three floats (0x80190E8C-0x80190E94). */
-    /* 0x80 */ float field_0x80;
-    /* 0x84 */ float field_0x84;
-    /* 0x88 */ float field_0x88;
+    /* 0x80 */ UnkRotation3 field_0x80; /* not read in the known code */
     /* 0x8C */ FlyingObjectParams field_0x8C;
-
-    /* Defined in Game/BkWingLarge.cpp (0x80190E50, USA), next to BkWingLargeAirCutter's
-     * constructor, which calls it out of line. */
-    FlyingObject(const FlyingObjectParams &params, const AttackObjectParams &attack);
 
   private:
     /* Copying is not recovered: declared private and left undefined. */

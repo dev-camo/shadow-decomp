@@ -52,7 +52,7 @@ static const EventInfo s_events[] = {
 
 /* The boss's position and rotation before an event that moves it (names inferred). */
 static Vector3 s_savedPosition(0.0f, 0.0f, 0.0f);
-static UnkRotation3 s_savedRotation(0.0f, 0.0f, 0.0f);
+static UnkRotation3 s_savedRotation;
 /* Nothing in this file reads this value; that it is a length is inferred. */
 static const float s_unusedValue = MetersToUnits(30.0f);
 /* The distance from the player within which FeverPawn wakes objects (name inferred). */

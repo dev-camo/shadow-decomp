@@ -23,15 +23,6 @@ class AttackCallbackParam;
 } // namespace System
 } // namespace SonicteamUSA
 
-/* The angles that SetEggBalloon turns each of its six aim frames by (placeholder name). The
- * original builds the array with __construct_array and a default constructor (0x80147830) that
- * zeroes the three angles, so the element type has a constructor of its own; fn_8040E970 takes it
- * as an UnkRotation3. Its original name is unknown. */
-struct UnkAngles_80147830 : public UnkRotation3 {
-    UnkAngles_80147830() : UnkRotation3(0.0f, 0.0f, 0.0f) {}
-};
-CHECK_SIZEOF(UnkAngles_80147830, 0xC);
-
 namespace EggBalloon {
 
 /* EggBalloon::SetEggBalloon (class name from RTTI, with PathObject as its only base): the object
@@ -208,7 +199,7 @@ class SetEggBalloon : public PathObject {
     /* 0x06C */ RwFrame *m_aimFrames[6];   /* turned by m_angles */
     /* 0x084 */ RwFrame *m_sightFrames[6]; /* aimed from */
     /* 0x09C */ RwMatrix m_aimMatrices[6]; /* the modelling matrices of m_aimFrames */
-    /* 0x21C */ UnkAngles_80147830 m_angles[6];
+    /* 0x21C */ UnkRotation3 m_angles[6];
     /* 0x264 */ boost::shared_ptr<Target> m_targets[6];
 };
 CHECK_SIZEOF(SetEggBalloon, 0x294);

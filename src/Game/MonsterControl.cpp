@@ -18,7 +18,7 @@ using SonicteamUSA::System::CharaColli::CharaColliBase;
 const char *MonsterControl::s_name = "MonsterControl";
 
 MonsterControl::MonsterControl(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
-    : Gadget(parent, owner), m_rotation(0.0f, 0.0f, 0.0f) {
+    : Gadget(parent, owner) {
     m_name = s_name;
     ReadOwner(owner);
 

@@ -61,7 +61,7 @@ class EnemyShieldTask : public Task {
 CHECK_SIZEOF(EnemyShieldTask, 0x30);
 
 UnkEnemyShieldState_801A7478::UnkEnemyShieldState_801A7478(Enemy *owner)
-    : m_owner(owner), m_model(), m_state(0), m_rot(0.0f, 0.0f, 0.0f) {
+    : m_owner(owner), m_model(), m_state(0) {
     m_hp = 4.0f;
     m_timer = 1.5f;
     m_pos.Clear();

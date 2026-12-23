@@ -36,7 +36,7 @@ namespace Vehicle {
 namespace BirdBase {
 
 BirdBase::BirdBase(int type, const UnkBirdBaseParams_8053B5E8 *params)
-    : TVehicleBase(type), field_0xB0(0.0f, 0.0f, 0.0f), m_params(params) {
+    : TVehicleBase(type), m_params(params) {
     m_model = 0;
     field_0x100 = 0;
     field_0x108.fn_801B4DD0(this);
@@ -595,7 +595,7 @@ void BirdBase::fn_802C98F4(float dt) {
         }
 
         if (field_0x9C.Test(7)) {
-            UnkRotation3 level(0.0f, 0.0f, 0.0f);
+            UnkRotation3 level;
             fn_8040E970(&level);
             Vector3 heading(0.0f, 0.0f, -1.0f);
             heading = RotateX(heading, field_0xB0.x);
@@ -644,7 +644,7 @@ void BirdBase::fn_802C98F4(float dt) {
         local.RotateY(m_rotation.y);
         local.RotateX(m_rotation.x);
         local.RotateZ(m_rotation.z);
-        UnkRotation3 rotation(0.0f, 0.0f, 0.0f);
+        UnkRotation3 rotation;
         rotation =
             fn_8040F364(local * Vector3(0.0f, 0.0f, -1.0f), local * Vector3(0.0f, 1.0f, 0.0f));
 
@@ -668,7 +668,7 @@ void BirdBase::fn_802C98F4(float dt) {
         }
 
         if (field_0x9C.Test(7)) {
-            UnkRotation3 level(0.0f, 0.0f, 0.0f);
+            UnkRotation3 level;
             fn_8040E970(&level);
             Vector3 heading(local * Vector3(0.0f, 0.0f, -1.0f));
             float angle = fn_80015D68(Dot(heading, Vector3(0.0f, 0.0f, -1.0f)));

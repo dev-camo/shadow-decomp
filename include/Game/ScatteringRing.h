@@ -44,10 +44,9 @@ struct UnkScatterRecord_800B7E40 {
 CHECK_SIZEOF(UnkScatterRecord_800B7E40, 0x10);
 
 /* The state of one scattered ring, which Create fills in and the constructor copies (placeholder
- * name; constructor 0x8011B170, assignment 0x8011B0F0). */
+ * name; the copies of its implicit constructor and assignment are at 0x8011B170 and 0x8011B0F0,
+ * USA (GUPE8P)). */
 struct UnkRingParams_8011B170 {
-    UnkRingParams_8011B170() : rotation(0.0f, 0.0f, 0.0f) {}
-
     /* 0x00 */ Vector3 position;
     /* Added to the position in each update that gets past the hit and time checks (see Update). */
     /* 0x0C */ Vector3 velocity;

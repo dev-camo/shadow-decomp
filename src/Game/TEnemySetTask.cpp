@@ -44,9 +44,6 @@ void fn_801A7340(Enemy *enemy, const UnkRotation3 &rot) {
 void TEnemySetBase::fn_801A724C(UnkGadgetOwner_800C9CD0 *owner) {
     Vector3 pos;
     UnkRotation3 rot;
-    rot.x = 0.0f;
-    rot.y = 0.0f;
-    rot.z = 0.0f;
     fn_800C9F14(owner, &pos);
     fn_800C9ED4(owner, &rot);
     rot.x = fn_8040E99C(rot.x);

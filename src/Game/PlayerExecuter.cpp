@@ -286,7 +286,7 @@ void Executer::fn_800A7700() {
  * the three angles into the range -pi to pi (fn_8040E99C). */
 void Executer::fn_800A750C(float dt) {
     if (!m_player->field_0xA8.Test(0x38)) {
-        UnkRotation3 target(0.0f, 0.0f, 0.0f);
+        UnkRotation3 target;
         const Vector3 &direction = fn_800796DC(m_player.get());
         float dot = Dot(m_player->field_0xF4, direction);
         if (fn_8000A980(dot) > 0.985f) {

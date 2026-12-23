@@ -89,7 +89,7 @@ static Vector3 fn_801B29C4(const Vector3 &from, const Vector3 &to, float maxAngl
 
 namespace Vehicle {
 
-AirSaucer::AirSaucer(int type) : TVehicleBase(type), m_model(0), field_0x118(0.0f, 0.0f, 0.0f) {
+AirSaucer::AirSaucer(int type) : TVehicleBase(type), m_model(0) {
     field_0xD0.fn_801B4DD0(this);
     field_0x18.Clear();
     fn_8040E970(&field_0x118);

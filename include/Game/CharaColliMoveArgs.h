@@ -16,12 +16,6 @@ class UnkCharaColliMoveRecord_803334A4;
  * fn_80333098 (placeholder name after its constructor at USA (GUPE8P) 0x80094F50; assignment at
  * 0x80094CC0). */
 struct UnkPose_80094F50 {
-    UnkPose_80094F50() {
-        field_0xC.x = 0.0f;
-        field_0xC.y = 0.0f;
-        field_0xC.z = 0.0f;
-    }
-
     /* 0x00 */ Vector3 field_0x0;
     /* 0x0C */ UnkRotation3 field_0xC;
     /* 0x18 */ int field_0x18;

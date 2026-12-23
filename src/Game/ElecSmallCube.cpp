@@ -14,12 +14,6 @@ using SonicteamUSA::System::CharaColli::CharaColliAttack;
 const char *ElecSmallCube::s_name = "ElecSmallCube";
 
 ElecSmallCube::ElecSmallCube(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(parent, owner) {
-    m_rotationFrom.x = 0.0f;
-    m_rotationFrom.y = 0.0f;
-    m_rotationFrom.z = 0.0f;
-    m_rotationTo.x = 0.0f;
-    m_rotationTo.y = 0.0f;
-    m_rotationTo.z = 0.0f;
     m_name = s_name;
     m_charInfo = fn_8015CB88(0x58, 4, "ElecSmallCube");
     m_model = new GadgetModelInfo(RESOURCE_STAGE_GADGET, "SMALLROLLCUBE.BIN");

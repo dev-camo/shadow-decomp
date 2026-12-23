@@ -50,8 +50,7 @@ class UnkPlayerShadowTargetImpl_800B7538 {
 };
 CHECK_SIZEOF(UnkPlayerShadowTargetImpl_800B7538, 0x64);
 
-UnkPlayerShadowTargetImpl_800B7538::UnkPlayerShadowTargetImpl_800B7538()
-    : m_aimRotation(0.0f, 0.0f, 0.0f) {
+UnkPlayerShadowTargetImpl_800B7538::UnkPlayerShadowTargetImpl_800B7538() {
     m_flags.Clear();
     m_overrideTimer = 0.0f;
     m_weaponAimTimer = 0.0f;

@@ -548,7 +548,7 @@ void BkNinja::fn_8019B43C(float deltaTime) {
     if (!field_0x2D8.expired()) {
         if (boost::shared_ptr<Vehicle::TVehicleBase> vehicle = field_0x2D8.lock()) {
             Vector3 position;
-            UnkRotation3 rotation(0.0f, 0.0f, 0.0f);
+            UnkRotation3 rotation;
             vehicle->fn_801B65DC(&position, &rotation);
             fn_8017C690(this)->y = position.y;
             vehicle->SetPosition(fn_8017C690(this), fn_8017C684(this));

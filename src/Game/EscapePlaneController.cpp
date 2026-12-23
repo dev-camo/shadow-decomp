@@ -114,7 +114,7 @@ bool UnkPathCtrl_8025FE00::SetupPath() {
         m_distance = 0.0f;
         m_path.fn_80018304();
         Vector3 position;
-        UnkRotation3 rotation(0.0f, 0.0f, 0.0f);
+        UnkRotation3 rotation;
         UnkPathManager_8001B494::Instance()->fn_8001C91C(&m_path, 0, &position, m_distance,
                                                          &rotation, 0);
         m_targetYaw = rotation.y + s_yawOffset;
@@ -138,7 +138,7 @@ bool UnkPathCtrl_8025FE00::Update(const boost::weak_ptr<CharInfo> &charInfo) {
             if (m_targetYaw == info->m_rotation.y) {
                 m_flags.Reset(1);
             }
-            UnkRotation3 rotation(0.0f, 0.0f, 0.0f);
+            UnkRotation3 rotation;
             return UnkPathManager_8001B494::Instance()->fn_8001C91C(&m_path, 0, &info->m_position,
                                                                     0.0f, &rotation, 0);
         } else {
@@ -157,7 +157,7 @@ bool UnkPathCtrl_8025FE00::Update(const boost::weak_ptr<CharInfo> &charInfo) {
                 m_distance += lbl_8057D6A0.field_0xC.field_0x14 * MetersToUnits(m_speed);
             }
             m_path.fn_80018304();
-            UnkRotation3 rotation(0.0f, 0.0f, 0.0f);
+            UnkRotation3 rotation;
             bool ended = UnkPathManager_8001B494::Instance()->fn_8001C91C(
                 &m_path, 0, &info->m_position, m_distance, &rotation, 0);
             rotation.y += s_yawOffset;

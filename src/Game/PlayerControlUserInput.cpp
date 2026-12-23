@@ -472,9 +472,6 @@ void UserInput::fn_8009FD64(const UnkObject_80079F8C *input, const Vector3 &move
                     if (m_indicator) {
                         Vector3 pos;
                         UnkRotation3 rot;
-                        rot.x = 0.0f;
-                        rot.y = 0.0f;
-                        rot.z = 0.0f;
                         vehicle->GetPosition(&pos, &rot);
                         m_indicator->SetVisible(true);
                         m_indicator->SetPosition(pos);

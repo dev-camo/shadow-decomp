@@ -101,7 +101,7 @@ void fn_8000FBFC(boost::shared_ptr<SonicteamUSA::System::Camera::CameraMode> mod
 
     Vector3 up(0.0f, 1.0f, 0.0f);
     Vector3 direction;
-    UnkRotation3 angles(0.0f, 0.0f, 0.0f);
+    UnkRotation3 angles;
     start = *matrix * start;
     end = *matrix * end;
     if (roll != 0.0f) {

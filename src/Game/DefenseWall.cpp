@@ -34,7 +34,7 @@ namespace DefenseWall {
 const char *SetDefenseWall::s_name = "SetDefenseWall";
 
 SetDefenseWall::SetDefenseWall(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
-    : Gadget(parent, owner), m_probeRotation(0.0f, 0.0f, 0.0f) {
+    : Gadget(parent, owner) {
     m_name = s_name;
     m_charInfo = fn_8015CD90(0x7E, 4);
     ReadOwner(owner);
