@@ -5,7 +5,7 @@
 
 RwPluginRegistry lbl_8056D880 = {sizeof(RpWorldSector), sizeof(RpWorldSector), 0, 0, NULL, NULL};
 
-RwModuleInfo lbl_805F14F8;
+static RwModuleInfo lbl_805F14F8;
 
 /* engine plugin constructor */
 void *fn_8045F2A0(void *instance, RwInt32 offset, RwInt32 size) {

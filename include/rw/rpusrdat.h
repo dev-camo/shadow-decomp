@@ -37,11 +37,6 @@ typedef struct RpUserDataList {
 } RpUserDataList;
 CHECK_SIZEOF(RpUserDataList, 0x8);
 
-/* the plugin offsets of the user data list in each object type, followed by the stream extension
- * offsets (inferred from the attach order) */
-extern RwInt32 lbl_805F1458; /* geometry */
-extern RwInt32 lbl_805F1460; /* world sector */
-
 /* object accessors (inferred) */
 RwInt32 fn_80452B90(const RpGeometry *geometry); /* the number of arrays with data */
 RpUserDataArray *fn_80452BD8(const RpGeometry *geometry, RwInt32 index);

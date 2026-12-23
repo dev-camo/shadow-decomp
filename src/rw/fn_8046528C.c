@@ -13,7 +13,7 @@ static const GXColor lbl_805FB1DC = {0, 0, 0, 255};
 
 /* the material colour in TEV register 0, and the material colour scaled by the ambient light in
  * TEV register 1 */
-void fn_8046528C(RwRGBAReal *ambient, RwRGBA *color, RwReal ambientCoef) {
+static void fn_8046528C(RwRGBAReal *ambient, RwRGBA *color, RwReal ambientCoef) {
     GXColor ambientColor;
 
     ambientColor.r = color->red * (ambient->red * ambientCoef);
@@ -25,7 +25,7 @@ void fn_8046528C(RwRGBAReal *ambient, RwRGBA *color, RwReal ambientCoef) {
 }
 
 /* the ambient light in TEV register 1 */
-void fn_80465370(RwRGBAReal *ambient, RwRGBA *color, RwReal ambientCoef) {
+static void fn_80465370(RwRGBAReal *ambient, RwRGBA *color, RwReal ambientCoef) {
     GXColor ambientColor;
     RwReal scale = 255.0f * ambientCoef;
 
@@ -37,7 +37,7 @@ void fn_80465370(RwRGBAReal *ambient, RwRGBA *color, RwReal ambientCoef) {
 }
 
 /* the ambient light as the channel ambient colour */
-void fn_804653F8(RwRGBAReal *ambient, RwRGBA *color, RwReal ambientCoef) {
+static void fn_804653F8(RwRGBAReal *ambient, RwRGBA *color, RwReal ambientCoef) {
     GXColor ambientColor;
     RwReal scale = 255.0f * ambientCoef;
 
@@ -50,7 +50,7 @@ void fn_804653F8(RwRGBAReal *ambient, RwRGBA *color, RwReal ambientCoef) {
 
 /* the material colour as the channel material colour, and the ambient light as the channel
  * ambient colour */
-void fn_80465480(RwRGBAReal *ambient, RwRGBA *color, RwReal ambientCoef) {
+static void fn_80465480(RwRGBAReal *ambient, RwRGBA *color, RwReal ambientCoef) {
     GXColor ambientColor;
     RwReal scale = 255.0f * ambientCoef;
 
@@ -63,12 +63,12 @@ void fn_80465480(RwRGBAReal *ambient, RwRGBA *color, RwReal ambientCoef) {
 }
 
 /* the material colour as the channel material colour */
-void fn_8046551C(RwRGBAReal *ambient, RwRGBA *color, RwReal ambientCoef) {
+static void fn_8046551C(RwRGBAReal *ambient, RwRGBA *color, RwReal ambientCoef) {
     GXSetChanMatColor(GX_COLOR0A0, *(GXColor *)color);
 }
 
 /* the ambient light as the channel material colour */
-void fn_8046554C(RwRGBAReal *ambient, RwRGBA *color, RwReal ambientCoef) {
+static void fn_8046554C(RwRGBAReal *ambient, RwRGBA *color, RwReal ambientCoef) {
     GXColor ambientColor;
     RwReal scale = 255.0f * ambientCoef;
 

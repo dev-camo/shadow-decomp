@@ -29,22 +29,22 @@ CHECK_SIZEOF(LightGlobals, 0x4);
 #define LIGHTGLOBALS() RWPLUGINOFFSET(LightGlobals, lbl_805F15B4, lbl_805F14D8.globalsOffset)
 #define LIGHTGLOBAL(var) (LIGHTGLOBALS()->var)
 
-RwPluginRegistry lbl_8056D828 = {sizeof(RpLight), sizeof(RpLight), 0, 0, NULL, NULL};
+static RwPluginRegistry lbl_8056D828 = {sizeof(RpLight), sizeof(RpLight), 0, 0, NULL, NULL};
 
-RwFreeList lbl_805E15C8; /* the light free list */
+static RwFreeList lbl_805E15C8; /* the light free list */
 
-RwInt32 lbl_805EDDB0 = 32; /* light free list entries per block */
-RwInt32 lbl_805EDDB4 = 1;  /* light free list blocks to preallocate */
+static RwInt32 lbl_805EDDB0 = 32; /* light free list entries per block */
+static RwInt32 lbl_805EDDB4 = 1;  /* light free list blocks to preallocate */
 
-RwModuleInfo lbl_805F14D8;
+static RwModuleInfo lbl_805F14D8;
 
 /* the free list callback that destroys the lights still in use when the module closes */
-void fn_8045A760(void *light, void *data) {
+static void fn_8045A760(void *light, void *data) {
     fn_8045ACD4(light);
 }
 
 /* the light's frame sync: nothing to do */
-void *fn_8045A780(void *object) {
+static void *fn_8045A780(void *object) {
     return object;
 }
 

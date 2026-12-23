@@ -20,7 +20,7 @@ typedef struct PipelineScratch {
 } PipelineScratch;
 CHECK_SIZEOF(PipelineScratch, 0x8);
 
-PipelineScratch lbl_805EDF58 = {NULL, NULL};
+static PipelineScratch lbl_805EDF58 = {NULL, NULL};
 
 /* The state of the topological sort of an unlocking pipeline's nodes */
 typedef struct PipelineTopSortState {
@@ -141,7 +141,7 @@ static inline RwBool PipelineSuperBlockRealloc(RxPipeline *pipeline, RwUInt32 ne
 
 /* Gives the nodes of a locked pipeline their output array and top-sort slots, copying the nodes
  * of source first when it is another pipeline; FALSE if an initialisation data copy fails */
-RwBool fn_8049BA30(RxPipeline *pipeline, RxPipeline *source) {
+static RwBool fn_8049BA30(RxPipeline *pipeline, RxPipeline *source) {
     RxPipelineNodeTopSortData *topSortData;
     RwUInt32 *outputs;
     RwInt32 i;
@@ -190,7 +190,7 @@ RwBool fn_8049BA30(RxPipeline *pipeline, RxPipeline *source) {
 
 /* Creates a node of nodeDef in the next node slot of a locked pipeline; FALSE if the definition
  * has too many outputs or clusters of interest */
-RwBool fn_8049BC4C(RxPipeline *pipeline, RxPipelineNode *node, RxNodeDefinition *nodeDef) {
+static RwBool fn_8049BC4C(RxPipeline *pipeline, RxPipelineNode *node, RxNodeDefinition *nodeDef) {
     RwBool result;
     RwUInt32 numOutputs = nodeDef->io.numOutputs;
 
@@ -247,7 +247,7 @@ RwBool fn_8049BC4C(RxPipeline *pipeline, RxPipelineNode *node, RxNodeDefinition 
 
 /* Moves node nodeIndex into the next sorted slot, then sorts each node it leads to once all of
  * that node's inputs have been sorted */
-void fn_8049BDF0(PipelineTopSortState *state, RwUInt32 nodeIndex) {
+static void fn_8049BDF0(PipelineTopSortState *state, RwUInt32 nodeIndex) {
     RwUInt32 i = state->numSorted; /* the slot to fill, then the output being followed */
     RxPipelineNode *node;
 

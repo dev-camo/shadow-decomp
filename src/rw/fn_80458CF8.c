@@ -36,9 +36,9 @@ typedef union StreamTriangle {
 } StreamTriangle;
 CHECK_SIZEOF(StreamTriangle, 0x8);
 
-RwPluginRegistry lbl_8056D810 = {sizeof(RpGeometry), sizeof(RpGeometry), 0, 0, NULL, NULL};
+static RwPluginRegistry lbl_8056D810 = {sizeof(RpGeometry), sizeof(RpGeometry), 0, 0, NULL, NULL};
 
-RwModuleInfo lbl_805F14D0;
+static RwModuleInfo lbl_805F14D0;
 
 /* engine plugin constructor */
 void *fn_80458CF8(void *instance, RwInt32 offset, RwInt32 size) {

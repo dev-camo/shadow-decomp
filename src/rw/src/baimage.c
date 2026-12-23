@@ -48,16 +48,16 @@ typedef struct ImageReadData {
 CHECK_SIZEOF(ImageReadData, 0x8);
 
 /* The image plugin registry */
-RwPluginRegistry lbl_8056E000 = {sizeof(RwImage), sizeof(RwImage), 0, 0, NULL, NULL};
+static RwPluginRegistry lbl_8056E000 = {sizeof(RwImage), sizeof(RwImage), 0, 0, NULL, NULL};
 
-RwFreeList lbl_805E2CA0; /* the image free list */
-RwFreeList lbl_805E2CC4; /* the image format free list */
+static RwFreeList lbl_805E2CA0; /* the image free list */
+static RwFreeList lbl_805E2CC4; /* the image format free list */
 
-RwInt32 lbl_805EDEE8 = 128; /* images, and image formats, per free list block */
-RwInt32 lbl_805EDEEC = 1;   /* image free list blocks to preallocate */
-RwInt32 lbl_805EDEF0 = 1;   /* image format free list blocks to preallocate */
+static RwInt32 lbl_805EDEE8 = 128; /* images, and image formats, per free list block */
+static RwInt32 lbl_805EDEEC = 1;   /* image free list blocks to preallocate */
+static RwInt32 lbl_805EDEF0 = 1;   /* image format free list blocks to preallocate */
 
-RwModuleInfo lbl_805F15C0; /* the image module */
+static RwModuleInfo lbl_805F15C0; /* the image module */
 
 /* Opens the image module: its free lists, the empty image path, a gamma of 1 and the scratch
  * memory paths are built in */
@@ -395,8 +395,8 @@ const RwChar *fn_804885DC(const RwChar *path) {
 /* Calls a function with the paths of a file name: the name itself when it is absolute or there is
  * no image path, else the name in each directory of the image path until the function returns
  * NULL. extraLength is room left after the name. Returns NULL when out of memory, else the name. */
-const RwChar *fn_804886CC(const RwChar *name, RwInt32 extraLength, ImagePathCallBack callBack,
-                          void *data) {
+static const RwChar *fn_804886CC(const RwChar *name, RwInt32 extraLength,
+                                 ImagePathCallBack callBack, void *data) {
     RwInt32 scratchSize;
     const RwChar *directory = RWIMAGEGLOBAL(imagePath);
 
@@ -442,7 +442,7 @@ const RwChar *fn_804886CC(const RwChar *name, RwInt32 extraLength, ImagePathCall
 }
 
 /* Reads the image at a path that exists; stops when it is read */
-RwChar *fn_80488A04(RwChar *path, void *data) {
+static RwChar *fn_80488A04(RwChar *path, void *data) {
     ImageReadData *readData = (ImageReadData *)data;
 
     if (fn_8047A67C(path)) {
@@ -456,7 +456,7 @@ RwChar *fn_80488A04(RwChar *path, void *data) {
 
 /* Looks for a file at a path with each registered extension; stops at the first that exists and
  * returns that extension through data */
-RwChar *fn_80488A70(RwChar *path, void *data) {
+static RwChar *fn_80488A70(RwChar *path, void *data) {
     rwImageFormat *format;
     const RwChar **extension = (const RwChar **)data;
     RwChar *pathEnd = path + rwstrlen(path);
@@ -616,7 +616,7 @@ RwRGBA *fn_80489118(RwRGBA *rgbOut, RwUInt32 pixelValue, RwInt32 rasterFormat) {
 
 /* Copies an image's pixels to an image of another depth: 4-bit indices to 8-bit, or a 4 or 8-bit
  * image's colors to 32-bit */
-RwBool fn_8048915C(RwImage *destImage, const RwImage *sourceImage) {
+static RwBool fn_8048915C(RwImage *destImage, const RwImage *sourceImage) {
     RwBool result;
     RwInt32 y;
     RwInt32 x;

@@ -18,7 +18,7 @@ static const GXColor lbl_805FB450 = {255, 255, 255, 255};
 static const GXColor lbl_805FB454 = {0, 0, 0, 255};
 
 /* The GX state that the material effects renderers share between the meshes of an object */
-struct {
+static struct {
     /* 0x0 */ RwBool channelDefault;       /* the colour channel is set up */
     /* 0x4 */ RpMaterial *channelMaterial; /* whose colours are set */
     /* 0x8 */ RwBool tevDefault;           /* a single texture stage is set up */
@@ -26,8 +26,8 @@ struct {
 CHECK_SIZEOF(lbl_805E32C8, 0xC);
 
 /* declared in reverse address order (the compiler places them in .sbss last first) */
-RxPipeline *lbl_805F16C0; /* the world sector pipeline */
-RxPipeline *lbl_805F16BC; /* the atomic pipeline */
+static RxPipeline *lbl_805F16C0; /* the world sector pipeline */
+static RxPipeline *lbl_805F16BC; /* the atomic pipeline */
 RpGameCubeVertexFormat *lbl_805F16B8;
 
 /* The compiler expanded the static inline functions of this file. A debug build of another GameCube
@@ -78,7 +78,7 @@ static inline void _rxGCChannelLightingSetup(RpGameCubeRenderMesh *pipeData) {
 /* Sets the GX channel colours of a mesh for a material: with lights, the ambient light scaled by
  * the material's ambient coefficient and the material colour; without, the material colour lit by
  * the ambient light */
-void fn_804A2C90(RpGameCubeRenderMesh *pipeData, RpMaterial *material) {
+static void fn_804A2C90(RpGameCubeRenderMesh *pipeData, RpMaterial *material) {
     GXColor color;
     RwReal ambCoeff;
     RwRGBAReal *ambColor = &pipeData->ambientColor;
@@ -271,7 +271,8 @@ static inline void MeshRenderUVAnim(RpMesh *mesh, RpGameCubeDisplayList *dList,
  * compiler counts it: with it the function has 519 statements and expressions, without it 509, and
  * up to 512 the compiler would expand the function in fn_804A457C, which calls it (0x804A47C4).
  * Revisit if the function turns out to be longer for another reason. */
-void fn_804A2F24(RpMesh *mesh, RpGameCubeDisplayList *dList, RpGameCubeRenderMesh *pipeData) {
+static void fn_804A2F24(RpMesh *mesh, RpGameCubeDisplayList *dList,
+                        RpGameCubeRenderMesh *pipeData) {
     RwInt32 srcBlend;
     RwInt32 dstBlend;
     RpGameCubeInstanceData *vbHeader = (RpGameCubeInstanceData *)(pipeData->repEntry + 1);
@@ -308,7 +309,8 @@ void fn_804A2F24(RpMesh *mesh, RpGameCubeDisplayList *dList, RpGameCubeRenderMes
 
 /* Renders a mesh with its base texture coordinates transformed, then a second texture pass with
  * its own transform */
-void fn_804A3308(RpMesh *mesh, RpGameCubeDisplayList *dList, RpGameCubeRenderMesh *pipeData) {
+static void fn_804A3308(RpMesh *mesh, RpGameCubeDisplayList *dList,
+                        RpGameCubeRenderMesh *pipeData) {
     RwInt32 srcBlend;
     RwInt32 dstBlend;
     /* not used, as in fn_804A2F24 */
@@ -367,8 +369,8 @@ void fn_804A3308(RpMesh *mesh, RpGameCubeDisplayList *dList, RpGameCubeRenderMes
 /* Renders a mesh, then its environment map added over it: the map is looked up by the vertex
  * normals in the space of the map's frame, scaled by its coefficient, and weighted by the frame
  * buffer alpha if the material asks for it */
-void fn_804A388C(RpMesh *mesh, RpGameCubeDisplayList *dList, RwMatrix *objectLTM,
-                 RpGameCubeRenderMesh *pipeData) {
+static void fn_804A388C(RpMesh *mesh, RpGameCubeDisplayList *dList, RwMatrix *objectLTM,
+                        RpGameCubeRenderMesh *pipeData) {
     MatFXEnvMapData *envMapData = &(*MATFXMATERIALGETDATA(mesh->material))->data[0].data.envMap;
     RwInt32 srcBlend;
     RwInt32 dstBlend;
@@ -435,8 +437,8 @@ void fn_804A388C(RpMesh *mesh, RpGameCubeDisplayList *dList, RwMatrix *objectLTM
  * the bumped texture's alpha is looked up again with texture coordinates offset along the light
  * direction (an indirect stage) to shade the bumps, and the environment map is added weighted by
  * its coefficient or the frame buffer alpha */
-void fn_804A3DB0(RpMesh *mesh, RpGameCubeDisplayList *dList, RwMatrix *objectLTM,
-                 RpGameCubeRenderMesh *pipeData, RwBool envMap) {
+static void fn_804A3DB0(RpMesh *mesh, RpGameCubeDisplayList *dList, RwMatrix *objectLTM,
+                        RpGameCubeRenderMesh *pipeData, RwBool envMap) {
     MatFXBumpMapData *bumpData = &(*MATFXMATERIALGETDATA(mesh->material))->data[0].data.bumpMap;
     Mtx bumpMtx;
     GXTevStageID i;

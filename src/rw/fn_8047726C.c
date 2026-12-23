@@ -1,12 +1,12 @@
 /* RenderWare 2D plugin free list management. The original file name is unknown. */
 #include "rw/rt2d.h"
 
-RwFreeList lbl_805E26F8;   /* the free list of 8-byte objects */
-RwFreeList lbl_805E271C;   /* the free list of 0x14-byte objects */
-RwInt32 lbl_805EDE60 = 32; /* entries per block of the 0x14-byte objects */
-RwInt32 lbl_805EDE64 = 1;  /* blocks to preallocate of the 0x14-byte objects */
-RwInt32 lbl_805EDE68 = 32; /* entries per block of the 8-byte objects */
-RwInt32 lbl_805EDE6C = 1;  /* blocks to preallocate of the 8-byte objects */
+static RwFreeList lbl_805E26F8;   /* the free list of 8-byte objects */
+static RwFreeList lbl_805E271C;   /* the free list of 0x14-byte objects */
+static RwInt32 lbl_805EDE60 = 32; /* entries per block of the 0x14-byte objects */
+static RwInt32 lbl_805EDE64 = 1;  /* blocks to preallocate of the 0x14-byte objects */
+static RwInt32 lbl_805EDE68 = 32; /* entries per block of the 8-byte objects */
+static RwInt32 lbl_805EDE6C = 1;  /* blocks to preallocate of the 8-byte objects */
 
 void fn_8047726C(void) {
     fn_8047FCDC(lbl_805E1950.field_0x174);

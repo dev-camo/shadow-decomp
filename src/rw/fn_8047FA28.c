@@ -26,22 +26,25 @@
 /* The free list a link in the list of all free lists belongs to */
 #define FREELISTFROMLINK(link) ((RwFreeList *)((RwUInt8 *)(link) - offsetof(RwFreeList, link)))
 
-RwFreeList lbl_805E2A80; /* the free list of free lists */
+static RwFreeList lbl_805E2A80; /* the free list of free lists */
 
-RwBool lbl_805EDEA0 = TRUE; /* whether free lists preallocate blocks (inferred) */
+static RwBool lbl_805EDEA0 = TRUE; /* whether free lists preallocate blocks (inferred) */
 
-RwLinkList lbl_805F1570;  /* all free lists */
-RwFreeList *lbl_805F156C; /* the free list of free lists, while it is open */
-RwBool lbl_805F1568;      /* whether free lists are open (inferred) */
+static RwLinkList lbl_805F1570;  /* all free lists */
+static RwFreeList *lbl_805F156C; /* the free list of free lists, while it is open */
+static RwBool lbl_805F1568;      /* whether free lists are open (inferred) */
 
 void fn_8047FA28(RwBool preallocate) {
     lbl_805EDEA0 = preallocate;
 }
 
+static void fn_8047FC24(RwFreeList *freeList);
+
 /* Creates a free list, or initializes freeList when it is not NULL, with numBlocksToPreallocate
  * blocks */
-RwFreeList *fn_8047FA30(RwUInt32 entrySize, RwUInt32 entriesPerBlock, RwUInt32 alignment,
-                        RwUInt32 numBlocksToPreallocate, RwFreeList *freeList, RwUInt32 hint) {
+static RwFreeList *fn_8047FA30(RwUInt32 entrySize, RwUInt32 entriesPerBlock, RwUInt32 alignment,
+                               RwUInt32 numBlocksToPreallocate, RwFreeList *freeList,
+                               RwUInt32 hint) {
     RwUInt32 heapSize;
     RwUInt32 alignedSize;
 
@@ -107,7 +110,7 @@ RwFreeList *fn_8047FC04(RwInt32 entrySize, RwInt32 entriesPerBlock, RwInt32 alig
 }
 
 /* Frees a free list's blocks, and the free list unless it is static */
-void fn_8047FC24(RwFreeList *freeList) {
+static void fn_8047FC24(RwFreeList *freeList) {
     RwLLLink *block = freeList->blockList.link.next;
     RwLLLink *end = &freeList->blockList.link;
 
@@ -311,15 +314,15 @@ RwFreeList *fn_804800DC(RwFreeList *freeList, void (*callBack)(void *mem, void *
     return freeList;
 }
 
-void *fn_80480214(size_t size, RwUInt32 hint) {
+static void *fn_80480214(size_t size, RwUInt32 hint) {
     return malloc(size);
 }
 
-void *fn_80480234(void *mem, size_t newSize, RwUInt32 hint) {
+static void *fn_80480234(void *mem, size_t newSize, RwUInt32 hint) {
     return realloc(mem, newSize);
 }
 
-void *fn_80480254(size_t numObj, size_t sizeObj, RwUInt32 hint) {
+static void *fn_80480254(size_t numObj, size_t sizeObj, RwUInt32 hint) {
     return calloc(numObj, sizeObj);
 }
 

@@ -13,20 +13,20 @@ RwInt32 lbl_805F1414;
 RwInt32 lbl_805F1410;
 
 /* engine plugin constructor */
-void *fn_80440D28(void *instance, RwInt32 offset, RwInt32 size) {
+static void *fn_80440D28(void *instance, RwInt32 offset, RwInt32 size) {
     lbl_805F1410++;
     *RWPLUGINOFFSET(void *, lbl_805F15B4, lbl_805F1414) = NULL;
     return instance;
 }
 
 /* engine plugin destructor */
-void *fn_80440D48(void *instance, RwInt32 offset, RwInt32 size) {
+static void *fn_80440D48(void *instance, RwInt32 offset, RwInt32 size) {
     lbl_805F1410--;
     return instance;
 }
 
 /* object plugin destructor: frees the object's tree */
-void *fn_80440D58(void *object, RwInt32 offset, RwInt32 size) {
+static void *fn_80440D58(void *object, RwInt32 offset, RwInt32 size) {
     RpCollisionData *collData = RWPLUGINOFFSET(RpCollisionData, object, offset);
 
     if (collData->tree != NULL) {
@@ -37,7 +37,7 @@ void *fn_80440D58(void *object, RwInt32 offset, RwInt32 size) {
 }
 
 /* object plugin constructor */
-void *fn_80440DA8(void *object, RwInt32 offset, RwInt32 size) {
+static void *fn_80440DA8(void *object, RwInt32 offset, RwInt32 size) {
     RpCollisionData *collData = RWPLUGINOFFSET(RpCollisionData, object, offset);
 
     collData->tree = NULL;
@@ -45,7 +45,7 @@ void *fn_80440DA8(void *object, RwInt32 offset, RwInt32 size) {
 }
 
 /* object plugin stream size */
-RwInt32 fn_80440DB4(const void *object, RwInt32 offsetInObject, RwInt32 size) {
+static RwInt32 fn_80440DB4(const void *object, RwInt32 offsetInObject, RwInt32 size) {
     const RpCollisionData *collData = RWPLUGINOFFSET(RpCollisionData, object, offsetInObject);
     RwUInt32 binarySize;
 
@@ -58,8 +58,8 @@ RwInt32 fn_80440DB4(const void *object, RwInt32 offsetInObject, RwInt32 size) {
 }
 
 /* object plugin stream write: the engine version, then the tree */
-RwStream *fn_80440DEC(RwStream *stream, RwInt32 length, const void *object, RwInt32 offset,
-                      RwInt32 size) {
+static RwStream *fn_80440DEC(RwStream *stream, RwInt32 length, const void *object, RwInt32 offset,
+                             RwInt32 size) {
     const RpCollisionData *collData = RWPLUGINOFFSET(RpCollisionData, object, offset);
 
     if (collData->tree != NULL) {
@@ -77,8 +77,8 @@ RwStream *fn_80440DEC(RwStream *stream, RwInt32 length, const void *object, RwIn
 
 /* object plugin stream read: the version (new format) or the number of splits plus one (old format)
  * comes first */
-RwStream *fn_80440E80(RwStream *stream, RwInt32 length, void *object, RwInt32 offset,
-                      RwInt32 size) {
+static RwStream *fn_80440E80(RwStream *stream, RwInt32 length, void *object, RwInt32 offset,
+                             RwInt32 size) {
     RwUInt32 version;
     RpCollisionData *collData = RWPLUGINOFFSET(RpCollisionData, object, offset);
 
@@ -161,7 +161,7 @@ static inline RwBool CollisionWorldSectorPluginAttach(void) {
 }
 
 /* atomic plugin constructor */
-void *fn_80441018(void *object, RwInt32 offset, RwInt32 size) {
+static void *fn_80441018(void *object, RwInt32 offset, RwInt32 size) {
     *RWPLUGINOFFSET(void *, object, lbl_805F1418) = NULL;
     return object;
 }

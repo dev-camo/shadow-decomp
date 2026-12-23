@@ -93,7 +93,7 @@ typedef struct MTEffectGameCubeStreamTevStage {
 CHECK_SIZEOF(MTEffectGameCubeStreamTevStage, 0x1C);
 
 /* The bytes of a GameCube effect's data in a stream */
-RwInt32 fn_804A55CC(const RpMTEffect *effect) {
+static RwInt32 fn_804A55CC(const RpMTEffect *effect) {
     const MTEffectGameCube *data = &((const RpMTEffectGameCube *)effect)->data;
     RwUInt32 size = sizeof(MTEffectGameCubeStreamHeader);
 
@@ -105,7 +105,7 @@ RwInt32 fn_804A55CC(const RpMTEffect *effect) {
     return size;
 }
 
-const RpMTEffect *fn_804A560C(const RpMTEffect *effect, RwStream *stream) {
+static const RpMTEffect *fn_804A560C(const RpMTEffect *effect, RwStream *stream) {
     const MTEffectGameCube *data = &((const RpMTEffectGameCube *)effect)->data;
     MTEffectGameCubeStreamHeader header;
     MTEffectGameCubeStreamTevStage tevRecord;
@@ -234,8 +234,8 @@ const RpMTEffect *fn_804A560C(const RpMTEffect *effect, RwStream *stream) {
     return effect;
 }
 
-RpMTEffect *fn_804A5A94(RwStream *stream, RwPlatformID platformID, RwUInt32 version,
-                        RwUInt32 length) {
+static RpMTEffect *fn_804A5A94(RwStream *stream, RwPlatformID platformID, RwUInt32 version,
+                               RwUInt32 length) {
     MTEffectGameCubeStreamHeader header;
     MTEffectGameCubeStreamTevStage tevRecord;
     MTEffectGameCubeStreamTexGen texGenRecord;

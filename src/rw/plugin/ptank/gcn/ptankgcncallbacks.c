@@ -8,7 +8,7 @@
 RpPTankCallBacks lbl_8056D6F8 = {NULL, fn_80448850, fn_80448A1C, fn_80448A24};
 
 /* Chooses the particle kernel and the platform flags for the tank's data flags */
-void fn_80448658(RpAtomic *atomic) {
+static void fn_80448658(RpAtomic *atomic) {
     RpPTankAtomicExtPrv *ptank = PTANKEXT(atomic);
     RwUInt32 platFlags = 0;
 

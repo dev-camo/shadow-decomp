@@ -125,8 +125,8 @@ static inline void CollWorldLineItNext(CollWorldLineIt *it) {
 
 /* Calls callback for the triangles of a world that a line meets, with the distance along the line
  * (0 at its start, 1 at its end); stops when callback returns NULL */
-void fn_80441188(RpWorld *world, RpIntersection *intersection,
-                 RpIntersectionCallBackWorldTriangle callback, void *data) {
+static void fn_80441188(RpWorld *world, RpIntersection *intersection,
+                        RpIntersectionCallBackWorldTriangle callback, void *data) {
     CollWorldLineIt worldIt;
     RpCollSectorLineIt treeIt;
     RpCollisionTriangle collTri;
@@ -360,8 +360,8 @@ void fn_80441188(RpWorld *world, RpIntersection *intersection,
 
 /* Calls callback for the triangles of a world that meet a box, with distance 0; stops when callback
  * returns NULL */
-void fn_80441BF8(RpWorld *world, RpIntersection *intersection,
-                 RpIntersectionCallBackWorldTriangle callback, void *data) {
+static void fn_80441BF8(RpWorld *world, RpIntersection *intersection,
+                        RpIntersectionCallBackWorldTriangle callback, void *data) {
     CollWorldBoxIt worldIt;
     CollTreeBoxIt treeIt;
     RpCollisionTriangle collTri;
@@ -453,8 +453,8 @@ static inline void CollBBoxAround(RwBBox *box, const RwV3d *center, RwReal radiu
 
 /* Calls callback for the triangles of a world that meet a sphere, with the distance of the sphere's
  * center from the triangle's plane in units of the radius; stops when callback returns NULL */
-void fn_80442210(RpWorld *world, const RwSphere *sphere, RpIntersection *intersection,
-                 RpIntersectionCallBackWorldTriangle callback, void *data) {
+static void fn_80442210(RpWorld *world, const RwSphere *sphere, RpIntersection *intersection,
+                        RpIntersectionCallBackWorldTriangle callback, void *data) {
     CollWorldBoxIt worldIt;
     CollTreeBoxIt treeIt;
     RpCollisionTriangle collTri;

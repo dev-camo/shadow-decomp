@@ -16,12 +16,12 @@ typedef struct rwStreamGlobals {
 } rwStreamGlobals;
 CHECK_SIZEOF(rwStreamGlobals, 0x4);
 
-RwFreeList lbl_805E2AA8; /* the stream free list */
+static RwFreeList lbl_805E2AA8; /* the stream free list */
 
-RwInt32 lbl_805EDEA8 = 16; /* streams per free list block */
-RwInt32 lbl_805EDEAC = 1;  /* free list blocks to preallocate */
+static RwInt32 lbl_805EDEA8 = 16; /* streams per free list block */
+static RwInt32 lbl_805EDEAC = 1;  /* free list blocks to preallocate */
 
-RwModuleInfo lbl_805F1580; /* the stream module */
+static RwModuleInfo lbl_805F1580; /* the stream module */
 
 void *fn_80480C6C(void *instance, RwInt32 offset, RwInt32 size) {
     lbl_805F1580.globalsOffset = offset;

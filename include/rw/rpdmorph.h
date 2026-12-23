@@ -135,7 +135,6 @@ RpGeometry *fn_804439A8(RpGeometry *geometry, RwUInt32 index);
 RwUInt32 fn_80443A54(const RpGeometry *geometry);
 
 /* atomics */
-RpAtomic *fn_80443A74(RpAtomic *atomic);
 RpAtomic *fn_80444284(RpAtomic *atomic);
 RpAtomic *fn_804442A4(RpAtomic *atomic, RwInt32 pipelineIndex);
 /* the weight of each target, allocated on first use; NULL if the allocation fails */

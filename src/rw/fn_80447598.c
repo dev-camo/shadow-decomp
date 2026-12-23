@@ -17,13 +17,13 @@ const RwInt32 lbl_8051BCA8[9] = {
 };
 
 /* Atomic plugin constructor */
-void *fn_80447598(void *object, RwInt32 offset, RwInt32 size) {
+static void *fn_80447598(void *object, RwInt32 offset, RwInt32 size) {
     PTANKEXT(object) = NULL;
     return object;
 }
 
 /* Atomic plugin destructor */
-void *fn_804475A8(void *object, RwInt32 offset, RwInt32 size) {
+static void *fn_804475A8(void *object, RwInt32 offset, RwInt32 size) {
     RpAtomic *atomic = object;
 
     if (PTANKEXT(atomic) != NULL) {
@@ -49,7 +49,7 @@ RwBool fn_80447640(void) {
 }
 
 /* Allocates the streams of a tank as one array each */
-RwBool fn_804476B8(RpPTankAtomicExtPrv *ptank, RwUInt32 dataFlags, RwUInt32 platFlags) {
+static RwBool fn_804476B8(RpPTankAtomicExtPrv *ptank, RwUInt32 dataFlags, RwUInt32 platFlags) {
     RwInt32 hasPosition = (dataFlags & rpPTANKDFLAGPOSITION) != 0;
     RwBool result = FALSE;
     RwInt32 hasColor = (dataFlags & rpPTANKDFLAGCOLOR) != 0;
@@ -175,7 +175,7 @@ RwBool fn_804476B8(RpPTankAtomicExtPrv *ptank, RwUInt32 dataFlags, RwUInt32 plat
 }
 
 /* Allocates the streams of a tank interleaved in one structure per particle */
-RwBool fn_80447AF8(RpPTankAtomicExtPrv *ptank, RwUInt32 dataFlags, RwUInt32 platFlags) {
+static RwBool fn_80447AF8(RpPTankAtomicExtPrv *ptank, RwUInt32 dataFlags, RwUInt32 platFlags) {
     RwInt32 hasPosition = (dataFlags & rpPTANKDFLAGPOSITION) != 0;
     RwBool result = FALSE;
     RwInt32 hasColor = (dataFlags & rpPTANKDFLAGCOLOR) != 0;
@@ -307,7 +307,7 @@ RwBool fn_80447AF8(RpPTankAtomicExtPrv *ptank, RwUInt32 dataFlags, RwUInt32 plat
 /* Resolves conflicting data flags: a matrix replaces the position, size and rotation, and the layout
  * defaults to interleaved. A stream with its constant also set leaves only that constant flag: the
  * mask keeps the flag rather than clearing it. */
-RwUInt32 fn_80447EB4(RwUInt32 dataFlags) {
+static RwUInt32 fn_80447EB4(RwUInt32 dataFlags) {
     RwInt32 hasPosition = (dataFlags & rpPTANKDFLAGPOSITION) != 0;
     RwInt32 hasSize = (dataFlags & rpPTANKDFLAGSIZE) != 0;
     RwInt32 hasMatrix = (dataFlags & rpPTANKDFLAGMATRIX) != 0;
@@ -355,7 +355,7 @@ RwUInt32 fn_80447EB4(RwUInt32 dataFlags) {
 }
 
 /* The render callback of a tank atomic: instances and renders its active particles */
-RpAtomic *fn_80447FC0(RpAtomic *atomic) {
+static RpAtomic *fn_80447FC0(RpAtomic *atomic) {
     RwBool render = TRUE;
     RpPTankAtomicExtPrv *ptank = PTANKEXT(atomic);
 

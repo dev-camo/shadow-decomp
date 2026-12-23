@@ -15,12 +15,12 @@ CHECK_SIZEOF(rwChunkGroupGlobals, 0x4);
 #define RWCHUNKGROUPGLOBAL(var)                                                                    \
     (RWPLUGINOFFSET(rwChunkGroupGlobals, lbl_805F15B4, lbl_805F15A0.globalsOffset)->var)
 
-RwFreeList lbl_805E2AF8; /* the chunk group free list */
+static RwFreeList lbl_805E2AF8; /* the chunk group free list */
 
-RwInt32 lbl_805EDEC8 = 16; /* entries per free list block */
-RwInt32 lbl_805EDECC = 1;  /* free list blocks to preallocate */
+static RwInt32 lbl_805EDEC8 = 16; /* entries per free list block */
+static RwInt32 lbl_805EDECC = 1;  /* free list blocks to preallocate */
 
-RwModuleInfo lbl_805F15A0; /* the chunk group module */
+static RwModuleInfo lbl_805F15A0; /* the chunk group module */
 
 void *fn_80482BC4(void *instance, RwInt32 offset, RwInt32 size) {
     lbl_805F15A0.globalsOffset = offset;

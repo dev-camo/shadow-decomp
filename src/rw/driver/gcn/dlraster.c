@@ -23,7 +23,7 @@ RwInt32 fn_804953F0(void) {
 
 /* The size of a raster's mip level in GX tiles, 32-byte aligned; the whole raster's size while it
  * is locked */
-RwInt32 fn_80495428(RwRaster *raster, RwUInt8 level) {
+static RwInt32 fn_80495428(RwRaster *raster, RwUInt8 level) {
     RwInt32 width;
     RwUInt32 height;
     RwUInt32 size;
@@ -135,8 +135,8 @@ RwBool fn_80495688(void *out, void *inOut, RwInt32 numIn) {
 
 /* Copies linear pixels into GX texture tiles: 8x8 texel tiles of 4 bits, 8x4 of 8 bits, and 4x4 of
  * 16 bits or 32 bits (the alpha and red, then green and blue halves) */
-void fn_8049572C(RwUInt8 *tiles, RwUInt8 *pixels, RwInt32 width, RwInt32 height, RwInt32 depth,
-                 RwInt32 stride) {
+static void fn_8049572C(RwUInt8 *tiles, RwUInt8 *pixels, RwInt32 width, RwInt32 height,
+                        RwInt32 depth, RwInt32 stride) {
     switch (depth) {
     case 4: {
         RwInt32 tilesWide = ((width + 7) & ~7) >> 3;
@@ -220,8 +220,8 @@ void fn_8049572C(RwUInt8 *tiles, RwUInt8 *pixels, RwInt32 width, RwInt32 height,
 }
 
 /* Copies GX texture tiles into linear pixels: the inverse of fn_8049572C */
-void fn_804959C0(RwUInt8 *pixels, RwUInt8 *tiles, RwInt32 width, RwInt32 height, RwInt32 depth,
-                 RwInt32 stride) {
+static void fn_804959C0(RwUInt8 *pixels, RwUInt8 *tiles, RwInt32 width, RwInt32 height,
+                        RwInt32 depth, RwInt32 stride) {
     switch (depth) {
     case 4: {
         RwInt32 tilesWide = ((width + 7) & ~7) >> 3;
@@ -533,7 +533,7 @@ RwBool fn_80496338(void *out, void *inOut, RwInt32 numIn) {
 /* Sets up a raster's type, flags, depth and GX formats from the flags it is created with: the
  * raster format's pixel format chooses the GX texture format, or the depth does when it has
  * none */
-RwBool fn_80496408(RwRaster *raster, RwInt32 flags) {
+static RwBool fn_80496408(RwRaster *raster, RwInt32 flags) {
     RwGameCubeRasterExt *rasterExt = RASTEREXT(raster);
     RwUInt32 format = flags & rwRASTERFORMATMASK;
 

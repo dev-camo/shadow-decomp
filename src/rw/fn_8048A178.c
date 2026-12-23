@@ -5,7 +5,8 @@
 
 /* The average color of row y (16.16) from x0 to x1 (16.16), weighing the edge pixels by how much
  * of them the span covers */
-void fn_8048A178(const RwImage *image, RwFixed x0, RwFixed x1, RwFixed y, RwRGBAReal *result) {
+static void fn_8048A178(const RwImage *image, RwFixed x0, RwFixed x1, RwFixed y,
+                        RwRGBAReal *result) {
     RwReal width = (RwReal)(x1 - x0) * (1.0f / 65536.0f);
     const RwRGBA *row = (const RwRGBA *)(image->cpPixels + (y >> 16) * image->stride);
     const RwRGBA *pixel = row + (x0 >> 16);
@@ -50,8 +51,8 @@ void fn_8048A178(const RwImage *image, RwFixed x0, RwFixed x1, RwFixed y, RwRGBA
 
 /* The average color of the rectangle from x0 to x1 and y0 to y1 (16.16), weighing the edge rows by
  * how much of them it covers */
-void fn_8048A50C(const RwImage *image, RwFixed x0, RwFixed x1, RwFixed y0, RwFixed y1,
-                 RwRGBAReal *result) {
+static void fn_8048A50C(const RwImage *image, RwFixed x0, RwFixed x1, RwFixed y0, RwFixed y1,
+                        RwRGBAReal *result) {
     RwReal height = (RwReal)(y1 - y0) * (1.0f / 65536.0f);
     RwInt32 row = y0 >> 16; /* the first row, then each row covered completely */
     RwInt32 endY = y1 >> 16;

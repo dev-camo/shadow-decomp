@@ -46,8 +46,8 @@ typedef struct BinaryEffect {
 } BinaryEffect;
 CHECK_SIZEOF(BinaryEffect, 0x4);
 
-EffectRegEntry lbl_805E3378[rpMTNUMPLATFORMS]; /* each platform's callbacks */
-static RpMTEffectDict *DummyDict;              /* dictionary created on open */
+static EffectRegEntry lbl_805E3378[rpMTNUMPLATFORMS]; /* each platform's callbacks */
+static RpMTEffectDict *DummyDict;                     /* dictionary created on open */
 
 /* Takes an effect out of its dictionary, if it is in one, releasing the dictionary's reference
  * (name inferred) */

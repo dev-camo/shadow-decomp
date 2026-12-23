@@ -63,12 +63,12 @@ CHECK_SIZEOF(rwCameraGlobals, 0x4);
 /* The camera plugin registry */
 RwPluginRegistry lbl_8056DF70 = {sizeof(RwCamera), sizeof(RwCamera), 0, 0, NULL, NULL};
 
-RwFreeList lbl_805E2B20; /* the camera free list */
+static RwFreeList lbl_805E2B20; /* the camera free list */
 
-RwInt32 lbl_805EDED8 = 4; /* cameras per free list block */
-RwInt32 lbl_805EDEDC = 1; /* free list blocks to preallocate */
+static RwInt32 lbl_805EDED8 = 4; /* cameras per free list block */
+static RwInt32 lbl_805EDEDC = 1; /* free list blocks to preallocate */
 
-RwModuleInfo lbl_805F15A8; /* the camera module */
+static RwModuleInfo lbl_805F15A8; /* the camera module */
 
 /* Sets the depth scale and shift that map a camera's reciprocal depth (or depth, for a parallel
  * camera) into the device's depth range, just inside it */
@@ -102,7 +102,7 @@ static void CameraUpdateZShiftScale(RwCamera *camera) {
 
 /* The perspective frustum's corners in the world, near then far, and its planes: far, near, then
  * the four sides */
-void fn_804842C8(RwCamera *camera) {
+static void fn_804842C8(RwCamera *camera) {
     RwV3d temp;
     RwV3d edge;
     RwV3d right;
@@ -219,7 +219,7 @@ void fn_804842C8(RwCamera *camera) {
 
 /* The perspective view matrix: from the world into the camera's view, with the view window and
  * offset mapped into [0, 1] */
-RwCamera *fn_80484AAC(RwCamera *camera) {
+static RwCamera *fn_80484AAC(RwCamera *camera) {
     RwReal scale;
     RwV3d row;
     RwMatrix *ltm = &CAMERAFRAME(camera)->ltm;
@@ -265,7 +265,7 @@ RwCamera *fn_80484AAC(RwCamera *camera) {
 
 /* The parallel frustum's corners in the world, near then far, and its planes: far, near, then
  * the four sides */
-void fn_80484C10(RwCamera *camera) {
+static void fn_80484C10(RwCamera *camera) {
     RwReal width;
     RwReal height;
     RwReal nearPlane;
@@ -336,7 +336,7 @@ void fn_80484C10(RwCamera *camera) {
 
 /* The parallel view matrix: from the world into the camera's view, with the view window and
  * offset mapped into [0, 1] */
-RwCamera *fn_80485124(RwCamera *camera) {
+static RwCamera *fn_80485124(RwCamera *camera) {
     RwReal scale;
     RwV3d row;
     RwMatrix *ltm = &CAMERAFRAME(camera)->ltm;
@@ -381,7 +381,7 @@ RwCamera *fn_80485124(RwCamera *camera) {
 }
 
 /* Updates a camera when its frame moves: its view matrix, frustum and the frustum's bounding box */
-void *fn_8048528C(void *object) {
+static void *fn_8048528C(void *object) {
     RwCamera *camera = (RwCamera *)object;
 
     if (camera->projectionType == rwPERSPECTIVE) {
@@ -396,7 +396,7 @@ void *fn_8048528C(void *object) {
 }
 
 /* The default end of a camera update: the device's, after which no camera is current */
-RwCamera *fn_804852F0(RwCamera *camera) {
+static RwCamera *fn_804852F0(RwCamera *camera) {
     if (lbl_805F15B4->stdFunc[rwSTANDARDCAMERAENDUPDATE](NULL, camera, 0)) {
         lbl_805F15B4->curCamera = NULL;
         return camera;
@@ -406,7 +406,7 @@ RwCamera *fn_804852F0(RwCamera *camera) {
 
 /* The default start of a camera update: the camera is current, dirty frames are synchronized,
  * then the device's */
-RwCamera *fn_80485354(RwCamera *camera) {
+static RwCamera *fn_80485354(RwCamera *camera) {
     lbl_805F15B4->curCamera = camera;
     fn_8048B354();
     if (lbl_805F15B4->stdFunc[rwSTANDARDCAMERABEGINUPDATE](NULL, camera, 0)) {

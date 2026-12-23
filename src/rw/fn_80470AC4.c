@@ -4,8 +4,8 @@
 #include "rw/rt2d.h"
 #include <string.h>
 
-RwFreeList lbl_805E1908; /* the font free list */
-RwFreeList lbl_805E192C; /* the font dictionary node free list */
+static RwFreeList lbl_805E1908; /* the font free list */
+static RwFreeList lbl_805E192C; /* the font dictionary node free list */
 
 RwInt32 lbl_805F1538;
 
@@ -47,8 +47,8 @@ RwInt32 lbl_805F1538;
 
 /* Shows a string with outline characters: each character's path is stroked with the brush in
  * turn */
-Rt2dFont *fn_80470AC4(Rt2dFont *font, const RwChar *string, RwReal height, RwV2d *anchor,
-                      Rt2dBrush *brush) {
+static Rt2dFont *fn_80470AC4(Rt2dFont *font, const RwChar *string, RwReal height, RwV2d *anchor,
+                             Rt2dBrush *brush) {
     const RwUInt8 *text;
 
     if (font != NULL) {
@@ -115,8 +115,8 @@ Rt2dFont *fn_80470AC4(Rt2dFont *font, const RwChar *string, RwReal height, RwV2d
 
 /* Shows a string with texture characters: a quad per character, batched while the texture stays
  * the same, coloured across the string by the brush */
-Rt2dFont *fn_80470C54(Rt2dFont *font, const RwChar *string, RwReal height, RwV2d *anchor,
-                      Rt2dBrush *brush) {
+static Rt2dFont *fn_80470C54(Rt2dFont *font, const RwChar *string, RwReal height, RwV2d *anchor,
+                             Rt2dBrush *brush) {
     RwReal t;
     RwReal x;
     RwReal y;
@@ -216,7 +216,7 @@ Rt2dFont *fn_80470C54(Rt2dFont *font, const RwChar *string, RwReal height, RwV2d
 }
 
 /* Builds a font's extended map from the codes of its characters at and above 0x80 */
-Rt2dFont *fn_80471300(Rt2dFont *font) {
+static Rt2dFont *fn_80471300(Rt2dFont *font) {
     RwInt32 minCode = 0xFFFF;
     RwInt32 maxCode = 0;
     RwInt32 found = 0;
@@ -294,7 +294,7 @@ Rt2dFont *fn_80471300(Rt2dFont *font) {
 
 /* Reads the characters of a metrics file of the first version: a texture with an optional mask,
  * the baseline, then a rectangle of the texture per character */
-Rt2dFont *fn_8047149C(Rt2dFont *font, RwChar *textureName, void *fp, RwChar *line) {
+static Rt2dFont *fn_8047149C(Rt2dFont *font, RwChar *textureName, void *fp, RwChar *line) {
     RwTexDictionary *oldDict = fn_8048D0D8();
     RwInt32 maxChars;
     RwInt32 numChars;
@@ -452,7 +452,7 @@ Rt2dFont *fn_8047149C(Rt2dFont *font, RwChar *textureName, void *fp, RwChar *lin
 
 /* Reads the characters of a metrics file of the second version: up to four textures, each with
  * its characters in rows of cells separated by marker pixels, named by UTF-8 text */
-Rt2dFont *fn_80471A54(Rt2dFont *font, RwChar *textureName, void *fp, RwChar *line) {
+static Rt2dFont *fn_80471A54(Rt2dFont *font, RwChar *textureName, void *fp, RwChar *line) {
     RwImage *image;
     RwInt32 imageWidth;
     RwInt32 imageHeight;
@@ -645,7 +645,7 @@ Rt2dFont *fn_80471A54(Rt2dFont *font, RwChar *textureName, void *fp, RwChar *lin
 
 /* Reads the characters of a metrics file of the third version: each named by a UTF-8 line and
  * outlined by path commands between "begin" and "end" */
-Rt2dFont *fn_804724AC(Rt2dFont *font, RwChar *textureName, void *fp, RwChar *line) {
+static Rt2dFont *fn_804724AC(Rt2dFont *font, RwChar *textureName, void *fp, RwChar *line) {
     Rt2dFont *result;
     Rt2dPath *path;
     RwInt32 code;
@@ -967,10 +967,12 @@ void fn_80473118(void) {
     lbl_805F1538 = FALSE;
 }
 
-RwInt32 lbl_805EDE28 = 8;  /* font free list entries per block */
-RwInt32 lbl_805EDE2C = 1;  /* font free list blocks to preallocate */
-RwInt32 lbl_805EDE30 = 16; /* font dictionary node free list entries per block */
-RwInt32 lbl_805EDE34 = 1;  /* font dictionary node free list blocks to preallocate */
+static RwInt32 lbl_805EDE28 = 8;  /* font free list entries per block */
+static RwInt32 lbl_805EDE2C = 1;  /* font free list blocks to preallocate */
+static RwInt32 lbl_805EDE30 = 16; /* font dictionary node free list entries per block */
+static RwInt32 lbl_805EDE34 = 1;  /* font dictionary node free list blocks to preallocate */
+
+static Rt2dFont *fn_804737E4(const RwChar *name);
 
 RwBool fn_80473260(void) {
     RwImVertexIndex *index;
@@ -1139,7 +1141,7 @@ static inline void *FontOpenMetrics(const RwChar *name, RwChar *fileName) {
 }
 
 /* Reads a font's metrics file */
-Rt2dFont *fn_804737E4(const RwChar *name) {
+static Rt2dFont *fn_804737E4(const RwChar *name) {
     Rt2dFont *font = FontCreate();
     RwInt32 pathLength;
     RwChar *fileName;

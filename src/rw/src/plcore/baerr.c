@@ -13,7 +13,7 @@ CHECK_SIZEOF(rwErrorGlobals, 0x8);
 #define RWERRORGLOBAL(var)                                                                         \
     (RWPLUGINOFFSET(rwErrorGlobals, lbl_805F15B4, lbl_805F1558.globalsOffset)->var)
 
-RwModuleInfo lbl_805F1558; /* the error module */
+static RwModuleInfo lbl_805F1558; /* the error module */
 
 /* Opens the error module with its globals at offset, with no error pending */
 void *fn_8047DB38(void *instance, RwInt32 offset, RwInt32 size) {

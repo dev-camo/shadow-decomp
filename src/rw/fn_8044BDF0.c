@@ -7,9 +7,9 @@
 
 #define rpID_TOONPLUGIN 0x12E /* (inferred) */
 
-RwFreeList lbl_805E1538;   /* the skin free list */
-RwInt32 lbl_805EDD80 = 20; /* skins per free list block */
-RwInt32 lbl_805EDD84 = 1;  /* free list blocks allocated up front */
+static RwFreeList lbl_805E1538;   /* the skin free list */
+static RwInt32 lbl_805EDD80 = 20; /* skins per free list block */
+static RwInt32 lbl_805EDD84 = 1;  /* free list blocks allocated up front */
 
 /* The compiler expanded the static inline functions of this file in their callers. A debug build of
  * another GameCube game with this version of the library has each of them as a function of its own,
@@ -148,9 +148,9 @@ static inline RwBool SkinCreateSkinData(RpSkin *skin, RwUInt32 numBones, RwUInt3
 
 /* Creates a skin. Without numBonesUsed the bones that the vertices use are collected; without
  * maxWeights the most weights any vertex uses (up to four) is counted. */
-RpSkin *fn_8044BDF0(RwUInt32 numVertices, RwUInt32 numBones, RwUInt32 numBonesUsed,
-                    RwUInt32 maxWeights, RwMatrixWeights *vertexWeights, RwUInt32 *vertexIndices,
-                    RwMatrix *inverseMatrices) {
+static RpSkin *fn_8044BDF0(RwUInt32 numVertices, RwUInt32 numBones, RwUInt32 numBonesUsed,
+                           RwUInt32 maxWeights, RwMatrixWeights *vertexWeights,
+                           RwUInt32 *vertexIndices, RwMatrix *inverseMatrices) {
     RwUInt8 usedBoneList[256];
     RpSkin *skin;
 
@@ -174,7 +174,7 @@ RpSkin *fn_8044BDF0(RwUInt32 numVertices, RwUInt32 numBones, RwUInt32 numBonesUs
 
 /* Engine plugin constructor: on first use, opens the pipelines for the plugins present and creates
  * the skin free list and the matrix cache */
-void *fn_8044C174(void *instance, RwInt32 offsetInObject, RwInt32 sizeInObject) {
+static void *fn_8044C174(void *instance, RwInt32 offsetInObject, RwInt32 sizeInObject) {
     RwUInt32 pipes;
     RwUInt32 size;
 
@@ -202,7 +202,7 @@ void *fn_8044C174(void *instance, RwInt32 offsetInObject, RwInt32 sizeInObject) 
 
 /* Engine plugin destructor: on last use, closes the pipelines and frees the free list and the
  * matrix cache */
-void *fn_8044C280(void *instance, RwInt32 offset, RwInt32 size) {
+static void *fn_8044C280(void *instance, RwInt32 offset, RwInt32 size) {
     if (--lbl_8056D708.numInstances == 0) {
         fn_80451E0C();
         fn_8047FCDC(lbl_8056D708.freeList);
@@ -214,13 +214,13 @@ void *fn_8044C280(void *instance, RwInt32 offset, RwInt32 size) {
 }
 
 /* Geometry plugin constructor */
-void *fn_8044C30C(void *object, RwInt32 offset, RwInt32 size) {
+static void *fn_8044C30C(void *object, RwInt32 offset, RwInt32 size) {
     RPSKINGEOMETRYGETDATA(object) = NULL;
     return object;
 }
 
 /* Geometry plugin destructor */
-void *fn_8044C324(void *object, RwInt32 offset, RwInt32 size) {
+static void *fn_8044C324(void *object, RwInt32 offset, RwInt32 size) {
     RpGeometry *geometry = object;
     RpSkin *skin = RPSKINGEOMETRYGETDATA(geometry);
 
@@ -232,12 +232,12 @@ void *fn_8044C324(void *object, RwInt32 offset, RwInt32 size) {
 }
 
 /* Geometry plugin copy: skins are not copied */
-void *fn_8044C38C(void *dstObject, const void *srcObject, RwInt32 offset, RwInt32 size) {
+static void *fn_8044C38C(void *dstObject, const void *srcObject, RwInt32 offset, RwInt32 size) {
     return dstObject;
 }
 
 /* Atomic plugin constructor */
-void *fn_8044C390(void *object, RwInt32 offset, RwInt32 size) {
+static void *fn_8044C390(void *object, RwInt32 offset, RwInt32 size) {
     RpAtomic *atomic = object;
     SkinAtomicData *atomicData = RPSKINATOMICGETDATA(atomic);
 
@@ -246,7 +246,7 @@ void *fn_8044C390(void *object, RwInt32 offset, RwInt32 size) {
 }
 
 /* Atomic plugin destructor */
-void *fn_8044C3D8(void *object, RwInt32 offset, RwInt32 size) {
+static void *fn_8044C3D8(void *object, RwInt32 offset, RwInt32 size) {
     RpAtomic *atomic = object;
     SkinAtomicData *atomicData = RPSKINATOMICGETDATA(atomic);
 
@@ -257,7 +257,7 @@ void *fn_8044C3D8(void *object, RwInt32 offset, RwInt32 size) {
 }
 
 /* Atomic plugin copy: shares the hierarchy */
-void *fn_8044C3FC(void *dstObject, const void *srcObject, RwInt32 offset, RwInt32 size) {
+static void *fn_8044C3FC(void *dstObject, const void *srcObject, RwInt32 offset, RwInt32 size) {
     const RpAtomic *srcAtomic = srcObject;
     const SkinAtomicData *srcAtomicData = RPSKINATOMICGETDATA(srcAtomic);
     RpAtomic *dstAtomic = dstObject;
@@ -268,7 +268,7 @@ void *fn_8044C3FC(void *dstObject, const void *srcObject, RwInt32 offset, RwInt3
 }
 
 /* Puts a loaded skinned atomic in the skin pipeline that suits its other plugins */
-RwBool fn_8044C414(void *object, RwInt32 offset, RwInt32 size) {
+static RwBool fn_8044C414(void *object, RwInt32 offset, RwInt32 size) {
     RwInt32 type = SKINPIPELINEGENERIC;
     RpAtomic *atomic = object;
 
@@ -281,7 +281,7 @@ RwBool fn_8044C414(void *object, RwInt32 offset, RwInt32 size) {
 }
 
 /* Puts a loaded skinned atomic in the skin pipeline given by its rights */
-RwBool fn_8044C4D4(void *object, RwInt32 offset, RwInt32 size, RwUInt32 extraData) {
+static RwBool fn_8044C4D4(void *object, RwInt32 offset, RwInt32 size, RwUInt32 extraData) {
     RpAtomic *atomic = object;
     RwInt32 type = extraData;
 
@@ -290,7 +290,7 @@ RwBool fn_8044C4D4(void *object, RwInt32 offset, RwInt32 size, RwUInt32 extraDat
 }
 
 /* The size of a geometry's skin in the stream */
-RwInt32 fn_8044C56C(const void *object, RwInt32 offset, RwInt32 sizeInObject) {
+static RwInt32 fn_8044C56C(const void *object, RwInt32 offset, RwInt32 sizeInObject) {
     const RpGeometry *geometry = object;
     const RpSkin *skin = RPSKINGEOMETRYGETDATA(geometry);
     RwInt32 size = 0;
@@ -314,8 +314,8 @@ RwInt32 fn_8044C56C(const void *object, RwInt32 offset, RwInt32 sizeInObject) {
 
 /* Writes a geometry's skin: the bone counts, the used bones, the vertex indices and weights, the
  * matrices and the split data */
-RwStream *fn_8044C5FC(RwStream *stream, RwInt32 length, const void *object, RwInt32 offset,
-                      RwInt32 size) {
+static RwStream *fn_8044C5FC(RwStream *stream, RwInt32 length, const void *object, RwInt32 offset,
+                             RwInt32 size) {
     const RpGeometry *geometry = object;
     const RpSkin *skin = RPSKINGEOMETRYGETDATA(geometry);
     RwUInt32 skinInfo;
@@ -355,8 +355,8 @@ RwStream *fn_8044C5FC(RwStream *stream, RwInt32 length, const void *object, RwIn
 }
 
 /* Reads a geometry's skin */
-RwStream *fn_8044C754(RwStream *stream, RwInt32 length, void *object, RwInt32 offset,
-                      RwInt32 size) {
+static RwStream *fn_8044C754(RwStream *stream, RwInt32 length, void *object, RwInt32 offset,
+                             RwInt32 size) {
     RpGeometry *geometry = object;
     RwUInt32 skinInfo;
     RwUInt32 maxWeights;
@@ -405,8 +405,8 @@ RwStream *fn_8044C754(RwStream *stream, RwInt32 length, void *object, RwInt32 of
 
 /* Reads an atomic's skin chunk. Old files stored the skin with the atomic: it is read into the
  * geometry when that has no skin yet, otherwise the chunk is skipped. */
-RwStream *fn_8044C8C0(RwStream *stream, RwInt32 length, void *object, RwInt32 offset,
-                      RwInt32 sizeInObject) {
+static RwStream *fn_8044C8C0(RwStream *stream, RwInt32 length, void *object, RwInt32 offset,
+                             RwInt32 sizeInObject) {
     RpAtomic *atomic = object;
     RpGeometry *geometry = atomic->geometry;
     RpSkin *skin;
@@ -454,13 +454,13 @@ RwStream *fn_8044C8C0(RwStream *stream, RwInt32 length, void *object, RwInt32 of
 }
 
 /* Writes an atomic's skin chunk: skins are written with their geometry */
-RwStream *fn_8044CB6C(RwStream *stream, RwInt32 length, const void *object, RwInt32 offset,
-                      RwInt32 size) {
+static RwStream *fn_8044CB6C(RwStream *stream, RwInt32 length, const void *object, RwInt32 offset,
+                             RwInt32 size) {
     return stream;
 }
 
 /* The size of an atomic's skin chunk */
-RwInt32 fn_8044CB70(const void *object, RwInt32 offset, RwInt32 size) {
+static RwInt32 fn_8044CB70(const void *object, RwInt32 offset, RwInt32 size) {
     return fn_8044EE3C(object);
 }
 

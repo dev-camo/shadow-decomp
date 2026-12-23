@@ -25,31 +25,31 @@
  * last first): the user data module's registration, then the plugin offsets of the user data list
  * and its stream extension per object type (inferred from the attach order) */
 RwModuleInfo lbl_805F1490;
-RwInt32 lbl_805F148C;
-RwInt32 lbl_805F1488; /* texture */
-RwInt32 lbl_805F1484;
-RwInt32 lbl_805F1480; /* material */
-RwInt32 lbl_805F147C;
-RwInt32 lbl_805F1478; /* light */
-RwInt32 lbl_805F1474;
-RwInt32 lbl_805F1470; /* camera */
-RwInt32 lbl_805F146C;
-RwInt32 lbl_805F1468; /* frame */
-RwInt32 lbl_805F1464;
-RwInt32 lbl_805F1460; /* world sector */
-RwInt32 lbl_805F145C;
-RwInt32 lbl_805F1458; /* geometry */
+static RwInt32 lbl_805F148C;
+static RwInt32 lbl_805F1488; /* texture */
+static RwInt32 lbl_805F1484;
+static RwInt32 lbl_805F1480; /* material */
+static RwInt32 lbl_805F147C;
+static RwInt32 lbl_805F1478; /* light */
+static RwInt32 lbl_805F1474;
+static RwInt32 lbl_805F1470; /* camera */
+static RwInt32 lbl_805F146C;
+static RwInt32 lbl_805F1468; /* frame */
+static RwInt32 lbl_805F1464;
+static RwInt32 lbl_805F1460; /* world sector */
+static RwInt32 lbl_805F145C;
+static RwInt32 lbl_805F1458; /* geometry */
 
 #define USERDATALIST(object, offset) RWPLUGINOFFSET(RpUserDataList, object, offset)
 
 /* engine plugin constructor */
-void *fn_80451F48(void *instance, RwInt32 offset, RwInt32 size) {
+static void *fn_80451F48(void *instance, RwInt32 offset, RwInt32 size) {
     lbl_805F1490.numInstances++;
     return instance;
 }
 
 /* engine plugin destructor */
-void *fn_80451F5C(void *instance, RwInt32 offset, RwInt32 size) {
+static void *fn_80451F5C(void *instance, RwInt32 offset, RwInt32 size) {
     lbl_805F1490.numInstances--;
     return instance;
 }
@@ -120,7 +120,7 @@ static inline void UserDataCopy(RpUserDataArray *dstUserData, RpUserDataArray *s
 }
 
 /* Reads a user data array from a stream */
-RwStream *fn_80451F70(RpUserDataArray *userData, RwStream *stream) {
+static RwStream *fn_80451F70(RpUserDataArray *userData, RwStream *stream) {
     RwInt32 i;
     RwInt32 length;
     RwChar **charData;
@@ -197,7 +197,7 @@ RwStream *fn_80451F70(RpUserDataArray *userData, RwStream *stream) {
 }
 
 /* Writes a user data array to a stream */
-RwStream *fn_80452228(RpUserDataArray *userData, RwStream *stream) {
+static RwStream *fn_80452228(RpUserDataArray *userData, RwStream *stream) {
     RwInt32 i;
     RwInt32 length;
     RwChar **charData;
@@ -305,7 +305,7 @@ static inline void UserDataListDestruct(RpUserDataList *userDataList) {
 }
 
 /* Copies a user data list over another */
-void fn_80452434(RpUserDataList *dstList, const RpUserDataList *srcList) {
+static void fn_80452434(RpUserDataList *dstList, const RpUserDataList *srcList) {
     RwInt32 i;
 
     UserDataListDestruct(dstList);
@@ -391,7 +391,7 @@ static inline RwInt32 UserDataListGetNumElements(const RpUserDataList *list) {
 }
 
 /* object plugin constructor: an empty list */
-void *fn_80452730(void *object, RwInt32 offset, RwInt32 size) {
+static void *fn_80452730(void *object, RwInt32 offset, RwInt32 size) {
     RpUserDataList *userDataList = USERDATALIST(object, offset);
 
     UserDataListConstruct(userDataList);
@@ -399,7 +399,7 @@ void *fn_80452730(void *object, RwInt32 offset, RwInt32 size) {
 }
 
 /* object plugin destructor */
-void *fn_80452744(void *object, RwInt32 offset, RwInt32 size) {
+static void *fn_80452744(void *object, RwInt32 offset, RwInt32 size) {
     RpUserDataList *userDataList = USERDATALIST(object, offset);
 
     UserDataListDestruct(userDataList);
@@ -407,7 +407,8 @@ void *fn_80452744(void *object, RwInt32 offset, RwInt32 size) {
 }
 
 /* object plugin copy */
-void *fn_80452860(void *destinationObject, const void *sourceObject, RwInt32 offset, RwInt32 size) {
+static void *fn_80452860(void *destinationObject, const void *sourceObject, RwInt32 offset,
+                         RwInt32 size) {
     RpUserDataList *dstUserDataList = USERDATALIST(destinationObject, offset);
     const RpUserDataList *srcUserDataList = USERDATALIST(sourceObject, offset);
 
@@ -416,8 +417,8 @@ void *fn_80452860(void *destinationObject, const void *sourceObject, RwInt32 off
 }
 
 /* object stream read */
-RwStream *fn_80452898(RwStream *stream, RwInt32 length, void *object, RwInt32 offset,
-                      RwInt32 size) {
+static RwStream *fn_80452898(RwStream *stream, RwInt32 length, void *object, RwInt32 offset,
+                             RwInt32 size) {
     RpUserDataList *userDataList = USERDATALIST(object, offset);
 
     UserDataListStreamRead(userDataList, stream);
@@ -425,8 +426,8 @@ RwStream *fn_80452898(RwStream *stream, RwInt32 length, void *object, RwInt32 of
 }
 
 /* object stream write */
-RwStream *fn_8045294C(RwStream *stream, RwInt32 length, const void *object, RwInt32 offset,
-                      RwInt32 size) {
+static RwStream *fn_8045294C(RwStream *stream, RwInt32 length, const void *object, RwInt32 offset,
+                             RwInt32 size) {
     const RpUserDataList *userDataList = USERDATALIST(object, offset);
 
     UserDataListStreamWrite(userDataList, stream);
@@ -434,7 +435,7 @@ RwStream *fn_8045294C(RwStream *stream, RwInt32 length, const void *object, RwIn
 }
 
 /* object stream size */
-RwInt32 fn_80452A40(const void *object, RwInt32 offsetInObject, RwInt32 sizeInObject) {
+static RwInt32 fn_80452A40(const void *object, RwInt32 offsetInObject, RwInt32 sizeInObject) {
     const RpUserDataList *userDataList = USERDATALIST(object, offsetInObject);
 
     return UserDataListGetSize(userDataList);

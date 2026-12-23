@@ -34,7 +34,7 @@ CHECK_SIZEOF(LightModule, 0x8);
 /* The light of a link in the world's directional light list */
 #define LIGHTFROMWORLDLINK(link) ((RpLight *)((RwUInt8 *)(link) - offsetof(RpLight, inWorld)))
 
-GXLightObj lbl_805E16A0[rwGAMECUBEMAXLIGHTS];
+static GXLightObj lbl_805E16A0[rwGAMECUBEMAXLIGHTS];
 
 LightModule lbl_805F1530;
 
@@ -183,16 +183,16 @@ void fn_804643E8(RpLight *light, RpGameCubeRenderMesh *renderMesh) {
 }
 
 /* light plugin constructor, destructor and copy */
-void *fn_804647B0(void *object, RwInt32 offset, RwInt32 size) {
+static void *fn_804647B0(void *object, RwInt32 offset, RwInt32 size) {
     LIGHTATTENUATION(object)->enabled = FALSE;
     return object;
 }
 
-void *fn_804647C0(void *object, RwInt32 offset, RwInt32 size) {
+static void *fn_804647C0(void *object, RwInt32 offset, RwInt32 size) {
     return object;
 }
 
-void *fn_804647C4(void *dstObject, const void *srcObject, RwInt32 offset, RwInt32 size) {
+static void *fn_804647C4(void *dstObject, const void *srcObject, RwInt32 offset, RwInt32 size) {
     return dstObject;
 }
 

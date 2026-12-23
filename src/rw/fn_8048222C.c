@@ -24,7 +24,7 @@ CHECK_SIZEOF(rwVectorGlobals, 0x8);
 #define RWVECTORGLOBAL(var)                                                                        \
     (RWPLUGINOFFSET(rwVectorGlobals, lbl_805F15B4, lbl_805F1598.globalsOffset)->var)
 
-RwModuleInfo lbl_805F1598; /* the vector module */
+static RwModuleInfo lbl_805F1598; /* the vector module */
 
 /* Normalizes a vector, returning its length; a zero length reports an error */
 RwReal fn_8048222C(RwV3d *out, const RwV3d *in) {

@@ -4,10 +4,10 @@
 #include "rw/rt2d.h"
 #include <string.h>
 
-RwFreeList lbl_805E26A8; /* the path free list */
+static RwFreeList lbl_805E26A8; /* the path free list */
 
-RwInt32 lbl_805EDE50 = 32; /* path free list entries per block */
-RwInt32 lbl_805EDE54 = 1;  /* path free list blocks to preallocate */
+static RwInt32 lbl_805EDE50 = 32; /* path free list entries per block */
+static RwInt32 lbl_805EDE54 = 1;  /* path free list blocks to preallocate */
 
 /* The stream path flags */
 #define rt2dSTREAMPATHCLOSED 0x1
@@ -15,7 +15,7 @@ RwInt32 lbl_805EDE54 = 1;  /* path free list blocks to preallocate */
 #define rt2dSTREAMPATHNEXT 0x4
 
 /* Destroys one subpath and returns the next */
-Rt2dPath *fn_80474BEC(Rt2dPath *path) {
+static Rt2dPath *fn_80474BEC(Rt2dPath *path) {
     Rt2dPath *next = path->next;
 
     if (path->points != NULL) {
@@ -221,7 +221,7 @@ static inline void CurveSplit(const RwV2d *bezier, RwV2d *left, RwV2d *right) {
 
 /* Adds a cubic curve as lines, halving it until both control points are within a pixel of the
  * chord or the depth is used up */
-void fn_804754F4(Rt2dPath *path, const RwV2d *bezier, RwInt32 depth) {
+static void fn_804754F4(Rt2dPath *path, const RwV2d *bezier, RwInt32 depth) {
     RwBool flat = --depth < 0;
 
     if (flat) {
@@ -322,7 +322,7 @@ RwBool fn_80475E2C(Rt2dPath *path) {
 }
 
 /* Frees a path's points and destroys the subpaths after it, leaving the path empty */
-void fn_804760C8(Rt2dPath *path) {
+static void fn_804760C8(Rt2dPath *path) {
     if (path->numPoints == rt2dPATHLOCKED) {
         fn_8047DFC8(path->points);
     } else if (path->points != NULL) {
@@ -420,7 +420,7 @@ RwBool fn_80476A58(void) {
 }
 
 /* Reads a subpath's points after its stream header, then the subpaths that follow it */
-Rt2dPath *fn_80476ABC(Rt2dPath *path, rt2dStreamPath *header, RwStream *stream) {
+static Rt2dPath *fn_80476ABC(Rt2dPath *path, rt2dStreamPath *header, RwStream *stream) {
     rt2dPathNode *points;
     RwInt32 i;
     Rt2dPath *subpath;

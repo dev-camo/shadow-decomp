@@ -111,8 +111,8 @@ void *fn_80463428(void *object, RpGameCubeRenderMesh *renderMesh) {
 /* Writes the locked vertex streams of a geometry's first morph target into its instanced data, in
  * the order of the vertex descriptors: positions, normals, prelit colours, then texture
  * coordinates. The node data is not used. */
-void fn_804635D4(RpGeometry *geometry, RpGameCubeInstanceData *instance,
-                 struct RxGameCubeAllInOneData *nodeData) {
+static void fn_804635D4(RpGeometry *geometry, RpGameCubeInstanceData *instance,
+                        struct RxGameCubeAllInOneData *nodeData) {
     RwUInt32 numVertices;
     RwUInt32 flags;
     RwUInt32 size;
@@ -243,7 +243,7 @@ void *fn_804639AC(void *object, RpGameCubeRenderMesh *renderMesh) {
 
 /* The atomic all-in-one node body: instances the atomic's geometry, or reinstances and reuses its
  * existing instanced data, then lights and renders it */
-RwBool fn_80463A5C(RxPipelineNode *self, const RxPipelineNodeParam *params) {
+static RwBool fn_80463A5C(RxPipelineNode *self, const RxPipelineNodeParam *params) {
     RpAtomic *atomic = params->dataParam;
     RxGameCubeAllInOneData *nodeData = self->privateData;
     RpGeometry *geometry;
@@ -312,7 +312,7 @@ RwBool fn_80463A5C(RxPipelineNode *self, const RxPipelineNodeParam *params) {
 }
 
 /* Installs the default callbacks in a new atomic all-in-one node */
-RwBool fn_80463CE0(RxPipelineNode *self) {
+static RwBool fn_80463CE0(RxPipelineNode *self) {
     RxGameCubeAllInOneData *nodeData = self->privateData;
 
     nodeData->instanceCallBack = fn_804639AC;
@@ -324,7 +324,7 @@ RwBool fn_80463CE0(RxPipelineNode *self) {
 
 RwChar lbl_8056D8B0[] = "GameCubeAtomicAllInOne.csl";
 
-RxNodeDefinition lbl_8056D8CC = {
+static RxNodeDefinition lbl_8056D8CC = {
     lbl_8056D8B0,
     {fn_80463A5C, NULL, NULL, fn_80463CE0, NULL, NULL, NULL},
     {0, NULL, NULL, 0, NULL},

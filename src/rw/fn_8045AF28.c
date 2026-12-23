@@ -24,20 +24,20 @@ CHECK_SIZEOF(MaterialGlobals, 0x4);
 #define MATERIALGLOBALS() RWPLUGINOFFSET(MaterialGlobals, lbl_805F15B4, lbl_805F14E8.globalsOffset)
 #define MATERIALGLOBAL(var) (MATERIALGLOBALS()->var)
 
-RwPluginRegistry lbl_8056D840 = {sizeof(RpMaterial), sizeof(RpMaterial), 0, 0, NULL, NULL};
+static RwPluginRegistry lbl_8056D840 = {sizeof(RpMaterial), sizeof(RpMaterial), 0, 0, NULL, NULL};
 
 /* the surface properties of a new material */
-RwSurfaceProperties lbl_8056D858 = {1.0f, 1.0f, 1.0f};
+static RwSurfaceProperties lbl_8056D858 = {1.0f, 1.0f, 1.0f};
 
-RwFreeList lbl_805E15F0; /* the material free list */
+static RwFreeList lbl_805E15F0; /* the material free list */
 
-RwInt32 lbl_805EDDB8 = 256; /* material free list entries per block */
-RwInt32 lbl_805EDDBC = 1;   /* material free list blocks to preallocate */
+static RwInt32 lbl_805EDDB8 = 256; /* material free list entries per block */
+static RwInt32 lbl_805EDDBC = 1;   /* material free list blocks to preallocate */
 
 /* declared in reverse address order (the compiler places them in .sbss last first) */
-RwModuleInfo lbl_805F14E8;
-RwUInt32 lbl_805F14E4; /* material pipeline plugin, from the last material stream's rights */
-RwUInt32 lbl_805F14E0; /* material pipeline plugin data */
+static RwModuleInfo lbl_805F14E8;
+static RwUInt32 lbl_805F14E4; /* material pipeline plugin, from the last material stream's rights */
+static RwUInt32 lbl_805F14E0; /* material pipeline plugin data */
 
 /* material rights stream read */
 RwStream *fn_8045AF28(RwStream *stream, RwInt32 length, void *object, RwInt32 offset,

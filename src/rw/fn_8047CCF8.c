@@ -19,7 +19,7 @@ CHECK_SIZEOF(rwChunkHeader, 0xC);
 /* Whether a chunk of this type holds other chunks. The result is set in each case and returned
  * once: with a return in each case the compiler inlines this function into its callers, which
  * call it out of line in the original. */
-RwBool fn_8047CCF8(const RwChunkHeaderInfo *chunkHeaderInfo) {
+static RwBool fn_8047CCF8(const RwChunkHeaderInfo *chunkHeaderInfo) {
     RwBool result = FALSE;
 
     switch (chunkHeaderInfo->type) {

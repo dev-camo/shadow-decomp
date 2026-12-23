@@ -15,13 +15,13 @@ static inline RwUInt32 DMorphTargetVertexSize(RwUInt32 flags) {
 }
 
 /* geometry plugin constructor */
-void *fn_80443044(void *object, RwInt32 offset, RwInt32 size) {
+static void *fn_80443044(void *object, RwInt32 offset, RwInt32 size) {
     DMORPHGEOMETRY(object) = NULL;
     return object;
 }
 
 /* geometry plugin destructor */
-void *fn_80443054(void *object, RwInt32 offset, RwInt32 size) {
+static void *fn_80443054(void *object, RwInt32 offset, RwInt32 size) {
     if (DMORPHGEOMETRY(object) != NULL && DMORPHGEOMETRY(object)->numDMorphTargets != 0) {
         fn_80443908(object);
     }
@@ -30,13 +30,13 @@ void *fn_80443054(void *object, RwInt32 offset, RwInt32 size) {
 }
 
 /* geometry plugin copy: the targets are not copied */
-void *fn_804430AC(void *dst, const void *src, RwInt32 offset, RwInt32 size) {
+static void *fn_804430AC(void *dst, const void *src, RwInt32 offset, RwInt32 size) {
     return dst;
 }
 
 /* geometry plugin stream read */
-RwStream *fn_804430B0(RwStream *stream, RwInt32 length, void *object, RwInt32 offset,
-                      RwInt32 size) {
+static RwStream *fn_804430B0(RwStream *stream, RwInt32 length, void *object, RwInt32 offset,
+                             RwInt32 size) {
     RwUInt32 numDMorphTargets;
     RpDMorphGeometry *dmorphGeometry;
     RpGeometry *geometry = object;
@@ -142,8 +142,8 @@ RwStream *fn_804430B0(RwStream *stream, RwInt32 length, void *object, RwInt32 of
 }
 
 /* geometry plugin stream write */
-RwStream *fn_80443474(RwStream *stream, RwInt32 length, const void *object, RwInt32 offset,
-                      RwInt32 size) {
+static RwStream *fn_80443474(RwStream *stream, RwInt32 length, const void *object, RwInt32 offset,
+                             RwInt32 size) {
     RpDMorphGeometry *dmorphGeometry = DMORPHGEOMETRY(object);
     RwUInt32 i;
 
@@ -216,7 +216,7 @@ RwStream *fn_80443474(RwStream *stream, RwInt32 length, const void *object, RwIn
 }
 
 /* geometry plugin stream size */
-RwInt32 fn_804436B0(const void *object, RwInt32 offset, RwInt32 size) {
+static RwInt32 fn_804436B0(const void *object, RwInt32 offset, RwInt32 size) {
     RpDMorphGeometry *dmorphGeometry = DMORPHGEOMETRY(object);
     RwInt32 streamSize = 0;
 

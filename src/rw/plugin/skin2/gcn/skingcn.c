@@ -12,7 +12,7 @@ SkinGlobals lbl_8056D708 = {0};
 /* Destroy callback of a skinned geometry's instance data, run before its resource entry is freed:
  * frees the separate entry the skinned vertices are computed into, restores the borrowed bind-pose
  * buffers to the vertex descriptors and clears the skin's or atomic's pointers to them */
-void fn_8044CDC4(RwResEntry *resEntry) {
+static void fn_8044CDC4(RwResEntry *resEntry) {
     RpGameCubeInstanceData *vbHeader = (RpGameCubeInstanceData *)(resEntry + 1);
     RpGeometry *geom;
     RwUInt32 flags;
@@ -47,7 +47,7 @@ void fn_8044CDC4(RwResEntry *resEntry) {
 }
 
 /* Destroys an instanced vertex buffer once the GPU is done with it */
-void fn_8044CEE0(RwResEntry *resEntry) {
+static void fn_8044CEE0(RwResEntry *resEntry) {
     SkinVertexBuffer *buffer = (SkinVertexBuffer *)(resEntry + 1);
 
     RPGAMECUBEWAITDRAWSYNC(buffer->syncToken);
@@ -624,7 +624,7 @@ void *fn_8044DE74(void *object, RpGameCubeRenderMesh *pipeData) {
 /* Prepares a skin's weights for the kernels: each vertex's weights are sorted heaviest first with
  * their bone indices, and for skins with more than one weight per vertex they are stored as bytes
  * (1.0 is 128) that add up to at least 128, with the bone indices as bytes in the same order */
-RpSkin *fn_8044E408(RpSkin *skin, RwUInt32 numVertices) {
+static RpSkin *fn_8044E408(RpSkin *skin, RwUInt32 numVertices) {
     RwUInt32 i;
 
     skin->positions = NULL;

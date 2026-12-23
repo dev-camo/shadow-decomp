@@ -20,14 +20,14 @@ CHECK_SIZEOF(rwRasterGlobals, 0x64);
     (RWPLUGINOFFSET(rwRasterGlobals, lbl_805F15B4, lbl_805F15C8.globalsOffset)->var)
 
 /* The raster plugin registry */
-RwPluginRegistry lbl_8056E018 = {sizeof(RwRaster), sizeof(RwRaster), 0, 0, NULL, NULL};
+static RwPluginRegistry lbl_8056E018 = {sizeof(RwRaster), sizeof(RwRaster), 0, 0, NULL, NULL};
 
-RwFreeList lbl_805E2CE8; /* the raster free list */
+static RwFreeList lbl_805E2CE8; /* the raster free list */
 
-RwInt32 lbl_805EDEF8 = 128; /* rasters per free list block */
-RwInt32 lbl_805EDEFC = 1;   /* free list blocks to preallocate */
+static RwInt32 lbl_805EDEF8 = 128; /* rasters per free list block */
+static RwInt32 lbl_805EDEFC = 1;   /* free list blocks to preallocate */
 
-RwModuleInfo lbl_805F15C8; /* the raster module */
+static RwModuleInfo lbl_805F15C8; /* the raster module */
 
 RwRaster *fn_80489B2C(RwRaster *raster, RwInt16 *xOffset, RwInt16 *yOffset) {
     *xOffset = raster->nOffsetX;

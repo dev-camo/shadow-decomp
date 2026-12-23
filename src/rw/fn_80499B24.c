@@ -8,7 +8,7 @@
 #define NUMTEXTUREMAPS 8
 
 /* The GX minification and magnification filters of each RenderWare filter mode */
-GXTexFilter lbl_8056EBD0[7][2] = {
+static GXTexFilter lbl_8056EBD0[7][2] = {
     {GX_NEAR, GX_NEAR},           /* none */
     {GX_NEAR, GX_NEAR},           /* rwFILTERNEAREST */
     {GX_LINEAR, GX_LINEAR},       /* rwFILTERLINEAR */
@@ -19,7 +19,7 @@ GXTexFilter lbl_8056EBD0[7][2] = {
 };
 
 /* The GX wrap mode of each RenderWare texture addressing mode */
-GXTexWrapMode lbl_8056EC08[5] = {
+static GXTexWrapMode lbl_8056EC08[5] = {
     GX_CLAMP,  /* none */
     GX_REPEAT, /* rwTEXTUREADDRESSWRAP */
     GX_MIRROR, /* rwTEXTUREADDRESSMIRROR */
@@ -28,7 +28,7 @@ GXTexWrapMode lbl_8056EC08[5] = {
 };
 
 /* The texture last set on each GX texture map */
-RwTexture *lbl_8056EC1C[NUMTEXTUREMAPS] = {NULL};
+static RwTexture *lbl_8056EC1C[NUMTEXTUREMAPS] = {NULL};
 
 /* The texture plugin's offset */
 RwInt32 lbl_805F1670;
@@ -37,13 +37,13 @@ RwInt32 lbl_805F1670;
 #define TEXTUREEXT(texture) RWPLUGINOFFSET(RwGameCubeTextureExt, (texture), lbl_805F1670)
 
 /* The texture plugin constructor: the texture object is built when the texture is first set */
-void *fn_80499B24(void *object, RwInt32 offset, RwInt32 size) {
+static void *fn_80499B24(void *object, RwInt32 offset, RwInt32 size) {
     TEXTUREEXT((RwTexture *)object)->flags = rwGAMECUBETEXTURENOTBUILT;
     return object;
 }
 
 /* The texture plugin destructor: forgets the texture on the texture maps it was set on */
-void *fn_80499B38(void *object, RwInt32 offset, RwInt32 size) {
+static void *fn_80499B38(void *object, RwInt32 offset, RwInt32 size) {
     RwInt32 i;
 
     for (i = 0; i < NUMTEXTUREMAPS; i++) {

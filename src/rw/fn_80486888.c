@@ -16,12 +16,12 @@ CHECK_SIZEOF(rwFrameGlobals, 0x4);
 /* The frame plugin registry */
 RwPluginRegistry lbl_8056DFE8 = {sizeof(RwFrame), sizeof(RwFrame), 0, 0, NULL, NULL};
 
-RwFreeList lbl_805E2C78; /* the frame free list */
+static RwFreeList lbl_805E2C78; /* the frame free list */
 
-RwInt32 lbl_805EDEE0 = 50; /* frames per free list block */
-RwInt32 lbl_805EDEE4 = 1;  /* free list blocks to preallocate */
+static RwInt32 lbl_805EDEE0 = 50; /* frames per free list block */
+static RwInt32 lbl_805EDEE4 = 1;  /* free list blocks to preallocate */
 
-RwModuleInfo lbl_805F15B8; /* the frame module */
+static RwModuleInfo lbl_805F15B8; /* the frame module */
 
 /* Opens the frame module: its free list of frames with their plugins' data, and the dirty frame
  * list */
@@ -48,7 +48,7 @@ void *fn_8048692C(void *instance, RwInt32 offset, RwInt32 size) {
 }
 
 /* Sets the root of a frame and its descendants */
-void fn_80486990(RwFrame *frame, RwFrame *root) {
+static void fn_80486990(RwFrame *frame, RwFrame *root) {
     frame->root = root;
     frame = frame->child;
     while (frame != NULL) {
@@ -59,7 +59,7 @@ void fn_80486990(RwFrame *frame, RwFrame *root) {
 
 /* Clones a frame and its descendants into the hierarchy under root (or a new hierarchy when root
  * is NULL). Each original frame's root is left pointing at its clone, which fn_80486CA4 undoes. */
-RwFrame *fn_80486AA4(RwFrame *oldFrame, RwFrame *root) {
+static RwFrame *fn_80486AA4(RwFrame *oldFrame, RwFrame *root) {
     RwFrame *newFrame;
     RwFrame *child;
 
@@ -177,7 +177,7 @@ RwBool fn_80486E2C(RwFrame *frame) {
 }
 
 /* Deinitializes a frame of a hierarchy being destroyed */
-void fn_80486ED8(RwFrame *frame) {
+static void fn_80486ED8(RwFrame *frame) {
     fn_80482144(&lbl_8056DFE8, frame);
     if (frame->object.privateFlags &
         (rwFRAMEPRIVATEHIERARCHYSYNCLTM | rwFRAMEPRIVATEHIERARCHYSYNCOBJ)) {
@@ -186,13 +186,13 @@ void fn_80486ED8(RwFrame *frame) {
 }
 
 /* Deinitializes and frees a frame of a hierarchy being destroyed */
-void fn_80486F34(RwFrame *frame) {
+static void fn_80486F34(RwFrame *frame) {
     fn_80486ED8(frame);
     RwFreeListFree(RWFRAMEGLOBAL(frameFreeList), frame);
 }
 
 /* Destroys a frame and its descendants */
-void fn_80486FAC(RwFrame *frame) {
+static void fn_80486FAC(RwFrame *frame) {
     if (frame != NULL) {
         RwFrame *child = frame->child;
 

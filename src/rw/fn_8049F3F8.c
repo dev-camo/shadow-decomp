@@ -42,7 +42,8 @@ CHECK_SIZEOF(SortRange, 0xC);
 /* Radix exchange sort of the records from first to last (inclusive) on the key bits from bit
  * down: records with the bit clear move before those with it set, then both halves are sorted
  * on the next bit. Ranges smaller than SORTMINRANGE records are left unsorted. */
-void fn_8049F3F8(RwUInt8 *first, RwUInt8 *last, RwUInt32 size, RwUInt32 keyOffset, RwUInt32 bit) {
+static void fn_8049F3F8(RwUInt8 *first, RwUInt8 *last, RwUInt32 size, RwUInt32 keyOffset,
+                        RwUInt32 bit) {
     RwUInt32 minRange = size * SORTMINRANGE;
     SortRange stack[SORTMAXRANGES];
     SortRange *top;

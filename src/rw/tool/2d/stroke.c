@@ -46,7 +46,7 @@
 
 /* Strokes each subpath with the brush as a triangle strip along it, the brush's half width out
  * from the path's inset on each side, coloured and textured along the path length */
-Rt2dPath *fn_80476CF8(Rt2dPath *path, Rt2dBrush *brush) {
+static Rt2dPath *fn_80476CF8(Rt2dPath *path, Rt2dBrush *brush) {
     if (path != NULL) {
         RwInt32 numPoints;
         rt2dPathNode *node;

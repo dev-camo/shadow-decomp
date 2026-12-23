@@ -57,24 +57,24 @@ static inline void MultiTextureDestroy(RpMultiTexture *multiTexture) {
     RwFree(multiTexture);
 }
 
-void *fn_804A869C(void *instance, RwInt32 offset, RwInt32 size) {
+static void *fn_804A869C(void *instance, RwInt32 offset, RwInt32 size) {
     lbl_805EDF68.numInstances++;
     fn_804A9158();
     return instance;
 }
 
-void *fn_804A86DC(void *instance, RwInt32 offset, RwInt32 size) {
+static void *fn_804A86DC(void *instance, RwInt32 offset, RwInt32 size) {
     fn_804A9274();
     lbl_805EDF68.numInstances--;
     return instance;
 }
 
-void *fn_804A871C(void *object, RwInt32 offset, RwInt32 size) {
+static void *fn_804A871C(void *object, RwInt32 offset, RwInt32 size) {
     *RWPLUGINOFFSET(RpMultiTexture *, object, offset) = NULL;
     return object;
 }
 
-void *fn_804A8728(void *object, RwInt32 offset, RwInt32 size) {
+static void *fn_804A8728(void *object, RwInt32 offset, RwInt32 size) {
     RpMultiTexture *multiTexture = *RWPLUGINOFFSET(RpMultiTexture *, object, offset);
 
     if (multiTexture != NULL) {
@@ -84,7 +84,7 @@ void *fn_804A8728(void *object, RwInt32 offset, RwInt32 size) {
     return object;
 }
 
-void *fn_804A87D8(void *dstObject, const void *srcObject, RwInt32 offset, RwInt32 size) {
+static void *fn_804A87D8(void *dstObject, const void *srcObject, RwInt32 offset, RwInt32 size) {
     const RpMultiTexture *src = *RWPLUGINOFFSET(RpMultiTexture *, srcObject, offset);
     RpMultiTexture *dst;
     RwUInt32 i;
@@ -106,7 +106,7 @@ void *fn_804A87D8(void *dstObject, const void *srcObject, RwInt32 offset, RwInt3
     return dstObject;
 }
 
-RwInt32 fn_804A8924(const void *object, RwInt32 offset, RwInt32 size) {
+static RwInt32 fn_804A8924(const void *object, RwInt32 offset, RwInt32 size) {
     const RpMultiTexture *multiTexture = *RWPLUGINOFFSET(RpMultiTexture *, object, offset);
     RwInt32 streamSize = 0;
     RwUInt32 i;
@@ -124,8 +124,8 @@ RwInt32 fn_804A8924(const void *object, RwInt32 offset, RwInt32 size) {
     return streamSize;
 }
 
-RwStream *fn_804A89C4(RwStream *stream, RwInt32 length, const void *object, RwInt32 offset,
-                      RwInt32 size) {
+static RwStream *fn_804A89C4(RwStream *stream, RwInt32 length, const void *object, RwInt32 offset,
+                             RwInt32 size) {
     const RpMultiTexture *multiTexture = *RWPLUGINOFFSET(RpMultiTexture *, object, offset);
     RwInt32 version;
     MultiTextureStreamHeader header;
@@ -163,8 +163,8 @@ RwStream *fn_804A89C4(RwStream *stream, RwInt32 length, const void *object, RwIn
     return stream;
 }
 
-RwStream *fn_804A8B08(RwStream *stream, RwInt32 length, void *object, RwInt32 offset,
-                      RwInt32 size) {
+static RwStream *fn_804A8B08(RwStream *stream, RwInt32 length, void *object, RwInt32 offset,
+                             RwInt32 size) {
     RpMultiTexture *multiTexture;
     rpMultiTexturePlatform *platform;
     RwInt32 version;

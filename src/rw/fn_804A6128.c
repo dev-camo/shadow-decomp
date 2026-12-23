@@ -36,12 +36,12 @@ RwInt32 g_mtGameCubePluginOffset; /* engine plugin offset (name inferred) */
 #define MTGAMECUBEGLOBALS()                                                                        \
     RWPLUGINOFFSET(MTGameCubeGlobals, lbl_805F15B4, g_mtGameCubePluginOffset)
 
-void *fn_804A6128(void *instance, RwInt32 offset, RwInt32 size) {
+static void *fn_804A6128(void *instance, RwInt32 offset, RwInt32 size) {
     memset(MTGAMECUBEGLOBALS(), 0, sizeof(MTGameCubeGlobals));
     return instance;
 }
 
-void *fn_804A616C(void *instance, RwInt32 offset, RwInt32 size) {
+static void *fn_804A616C(void *instance, RwInt32 offset, RwInt32 size) {
     return instance;
 }
 
@@ -83,7 +83,7 @@ static inline RwBool GameCubeMTEffectSetupTevStage(RwUInt32 index, MTEffectGameC
 
 /* The matrix a texture matrix source projects from, combined with the object's LTM: a projection
  * frame's inverse LTM, the camera's view or the LTM itself; NULL for an unknown source */
-RwMatrix *fn_804A6170(RwInt32 source, RwMatrix *ltm, RwMatrix *result) {
+static RwMatrix *fn_804A6170(RwInt32 source, RwMatrix *ltm, RwMatrix *result) {
     if (source >= rpMTGCNSOURCEFRAME0) {
         MTGameCubeGlobals *globals = MTGAMECUBEGLOBALS();
         RwUInt32 index = source - rpMTGCNSOURCEFRAME0;

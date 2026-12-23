@@ -15,7 +15,7 @@ CHECK_SIZEOF(rwStreamFrame, 0x38);
 
 /* Whether frames read are added to their parents with fn_80487348, then updated from each root
  * (inferred); otherwise fn_804872E0 adds them */
-RwInt32 lbl_805EDED0 = 1;
+static RwInt32 lbl_805EDED0 = 1;
 
 /* Registers a frame plugin's stream chunk callbacks */
 RwInt32 fn_804836EC(RwUInt32 pluginID, RwPluginDataChunkReadCallBack readCB,

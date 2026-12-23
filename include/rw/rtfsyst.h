@@ -160,9 +160,6 @@ typedef struct RtFSManager {
 } RtFSManager;
 CHECK_SIZEOF(RtFSManager, 0x18);
 
-extern RtFSManager lbl_805E2A40;
-extern RtFileSystem *g_rtDefaultFileSystem; /* the default file system (name inferred) */
-
 /* the file system manager (inferred) */
 RwBool fn_80479A50(RwInt32 maxNbFS);           /* opens */
 void fn_80479A80(void);                        /* closes, unregistering every file system */
