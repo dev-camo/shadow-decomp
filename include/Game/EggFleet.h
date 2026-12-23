@@ -93,8 +93,6 @@ CHECK_SIZEOF(EggCannonBullet, 0x70);
  * are inferred. */
 class EggFleetData : public SetAdapterState {
   public:
-    EggFleetData();
-
     /* 0x04 */ float m_health;
     /* 0x08 */ float m_cannonHealth[8];
 };
@@ -175,6 +173,7 @@ CHECK_SIZEOF(EggFleet, 0x7C);
 class EggCannon {
   public:
     EggCannon(u32 index, EggFleet *fleet);
+    ~EggCannon();
     /* Places the base at its frame of the fleet's model (the frame id is the cannon's entry in the
      * fleet configuration's table at 0xC). */
     void fn_800CEBE8();

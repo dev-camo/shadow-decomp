@@ -1,14 +1,15 @@
 /* FleetHolder (class name from RTTI); original filename unknown. The definitions are in the
  * original's order: this compiler writes a file's functions last to first, and the strings at USA
- * (GUPE8P) 0x804B684C-0x804B6BC4 follow the source.
- * Not matching: the functions match, but three stand in another place than here: the constructor
- * of EggFleetData (0x800CE430), the destructor of EggCannon (0x800CEF6C) and at() of the vector of
- * cannons (0x800D11C4). The last one's text "vector::at index out of range" (0x804B6EE8) therefore
- * comes here in front of the names of the three boost::checked_deleter types. The constant 100.0f
- * is also created earlier than here (0x805F3140), by code that the linker removed. */
+ * (GUPE8P) 0x804B684C-0x804B6BC4 follow the source. */
+/* Matching workaround: <vector> is included first. Behind the Boost headers it would make the
+ * compiler write at() of the vector of cannons (USA (GUPE8P) 0x800D11C4) and its text (0x804B6EE8)
+ * in front of the dispose and get_deleter functions of the shared pointers' counters
+ * (0x800D1068-0x800D11C4) and the type names of their deleters (0x804B6E50-0x804B6EE8), not behind
+ * them. Revisit when the original's include order is known. */
+#include <vector>
 /* Matching workaround: CharaColliBaseCharInfo.h and TNumEdit.h are included for the RTTI data that
  * their never-called stand-in functions emit (see TNumEdit.h). CharaColliBaseCharInfo.h comes
- * first, in the order the names appear at the start of the unit's .rodata (USA (GUPE8P)
+ * before TNumEdit.h, as the names do at the start of the unit's .rodata (USA (GUPE8P)
  * 0x804B6744 SonicteamUSA::System::CharaColli::CharaColliBaseCharInfo, then CharaColliBase, then
  * the TNumEdit names at 0x804B67B4). The zero bytes in front of the names and behind them
  * (0x804B6728 and 0x804B67E8) are the templates of ToRwV3d.h, which CharaColliBaseCharInfo.h
@@ -265,6 +266,18 @@ void EggCannonBullet::OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackP
     }
 }
 
+/* Matching workaround: stands in for a function that the linker removed. The compiler creates a
+ * function's constants when it generates the function, and it generates a file's last function
+ * first. 100.0f (USA (GUPE8P) 0x805F3140) stands between the 180.0f of EggCannon::fn_800CE900 and
+ * the 150.0f of EggCannonBullet::Update, but the only code left that reads it is the static
+ * initialiser (s_muzzleDistance), which is generated last. So a function between those two used it.
+ * The E3 2005 prototype (G9SJ8P) has the constant at the same place (0x805BD490) and lacks the
+ * function as well. Whose function it was and what it did is not known. Revisit if a build that
+ * keeps it turns up. */
+float UnkDeadStripped_800CF83C() {
+    return 100.0f;
+}
+
 EggCannon::EggCannon(u32 index, EggFleet *fleet)
     : m_index(index), m_fleet(fleet), m_yaw(0.0f), m_pitch(0.0f) {
     m_baseInfo = fn_8015CD90(49, 4);
@@ -306,6 +319,8 @@ EggCannon::EggCannon(u32 index, EggFleet *fleet)
     fn_800CE9E8();
     fn_800CE858();
 }
+
+EggCannon::~EggCannon() {}
 
 void EggCannon::fn_800CECCC(float dt) {
     boost::shared_ptr<CharInfo> player =
@@ -467,8 +482,6 @@ void EggCannon::fn_800CE5E4(SonicteamUSA::System::CharaColli::AttackCallbackPara
         param.field_0x54 = 3;
     }
 }
-
-EggFleetData::EggFleetData() {}
 
 EggFleet::EggFleet(FleetHolder *holder, UnkGadgetOwner_800C9CD0 *owner)
     : field_0x4(holder), field_0x8(owner), field_0x34(0), field_0x3C(0.0f), field_0x44(0.0f) {
