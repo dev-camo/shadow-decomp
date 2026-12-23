@@ -208,7 +208,7 @@ char *TGameDefaultParam::fn_801DFFB4() {
 
         /* The result is not used. */
         if (field_0x2E04[0] != '#') {
-            strstr(field_0x2E04, ":");
+            FindColon();
         }
     }
 
@@ -273,7 +273,7 @@ const char *TGameDefaultParam::fn_801DFE78(int *value, const char *text) {
 /* Reads count numbers after the first ':' of the current line into values; returns false when the
  * line has no ':' or fewer numbers (values then holds the ones read). */
 bool TGameDefaultParam::fn_801DFDEC(int *values, int count) {
-    const char *text = strstr(field_0x2E04, ":");
+    const char *text = FindColon();
 
     if (text == 0) {
         return false;
