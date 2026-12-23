@@ -411,7 +411,7 @@ void fn_8043ACE8(void *ptr);
 void fn_8043AB6C(u32 source, u32 dest, u32 length, GcaxCallback callback, void *arg);
 int fn_8043AA7C(u32 source, u32 dest, u32 length, GcaxCallback callback, void *arg, int async);
 
-/* fn_8043B25C.c: voices, notes and instruments */
+/* settings, gain conversion and lists (Game/fn_8043B25C.c) */
 void fn_8043B25C(void);
 f32 fn_8043B3A0(f32 db);
 GcaxNode *fn_8043B3DC(GcaxList *list, GcaxNode *node);
@@ -419,6 +419,8 @@ GcaxNode *fn_8043B3F4(GcaxList *list, GcaxNodePredicate predicate);
 void fn_8043B44C(GcaxList *list, GcaxNodeFunc destroy);
 void fn_8043B4B0(GcaxNode *target, GcaxList *list, GcaxNodeFunc destroy);
 GcaxNode *fn_8043B560(u32 size, GcaxList *list, GcaxNodeFunc init);
+
+/* notes (Game/fn_8043B5FC.c) */
 void fn_8043B5FC(GcaxList *notes);
 void fn_8043B6D0(GcaxList *notes);
 void fn_8043B794(GcaxList *notes);
@@ -433,6 +435,8 @@ int fn_8043BB18(void);
 void fn_8043BB54(GcaxNote *note);
 GcaxNote *fn_8043BBC8(int priority, int count);
 GcaxNote *fn_8043BCDC(int priority);
+
+/* voices and instruments (Game/fn_8043BD80.c) */
 void fn_8043BD80(GcaxVoice *voice);
 void fn_8043BE04(GcaxVoice *voice);
 void fn_8043BE6C(GcaxVoice *voice);
