@@ -55,6 +55,19 @@ CHECK_SIZEOF(UnkLanguage_801DF6A0, 0x8);
  * and fn_802039E8 passes the address of lbl_8057D6A0 plus 0xA8. Its size is not known: 0x24 only
  * covers the bytes up to 0x23 that fn_802039C8 and fn_802039E8 read. */
 struct UnkRecord_802039C8 {
+    /* The number of the stage, as in the names of its files ("stg0402").
+     * Matching workaround: an inferred inline member (name inferred), of which no copy is known.
+     * The fog file loader's FormatPath, which reads only this number, stays a call in its own file
+     * (USA (GUPE8P) 0x8016A2D8), which the compiler does with a short function only when it
+     * contains a call that could be expanded as well. Four functions load the number before they
+     * call Instance, as the compiler does with a getter's result: ResetCheckpoints (0x8016F518) and
+     * the stage manager's fn_801773E4 (0x80177410), fn_80177E04 (0x80177E20) and fn_80178020
+     * (0x80178278). Where it is loaded after that call, as at 0x800B7464 and 0x8017707C, the
+     * functions read field_0x0 themselves. Revisit when a release with a copy turns up. */
+    s32 GetStageId() const {
+        return field_0x0;
+    }
+
     /* Fan compares it with 0x1F5, BkWorm with 0x259 and NpcEggMonitor's constructor with 402
      * (meanings unknown). */
     /* 0x00 */ s32 field_0x0;
