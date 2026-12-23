@@ -4572,12 +4572,19 @@ Game/GravitySignBoard.cpp:
 	.sdata2     start:0x805F8810 end:0x805F8830
 
 Game/ElecPanel.cpp:
-	.text       start:0x80259734 end:0x8025D488
-	.rodata     start:0x804F5F40 end:0x804F6230
-	.data       start:0x8054B0B0 end:0x8054B338
-	.sdata      start:0x805EB5D0 end:0x805EB658
+	.text       start:0x80259734 end:0x8025B798
+	.rodata     start:0x804F5F40 end:0x804F61E0
+	.data       start:0x8054B0B0 end:0x8054B318
+	.sdata      start:0x805EB5D0 end:0x805EB640
 	.sbss       start:0x805F10B0 end:0x805F10D0
-	.sdata2     start:0x805F8830 end:0x805F8880
+	.sdata2     start:0x805F8830 end:0x805F8878
+
+Game/ElecPanelManagerTask.cpp:
+	.text       start:0x8025B798 end:0x8025D488
+	.rodata     start:0x804F61E0 end:0x804F6230
+	.data       start:0x8054B318 end:0x8054B338
+	.sdata      start:0x805EB640 end:0x805EB658
+	.sdata2     start:0x805F8878 end:0x805F8880
 
 Game/fn_8025D104.cpp:
 	.text       start:0x8025D488 end:0x8025DFB4

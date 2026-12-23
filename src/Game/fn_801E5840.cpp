@@ -21,11 +21,11 @@
 #include "Game/FrameEffectPool.h"
 #include "Game/UnkTaskGroup_801D0A78.h"
 #include "Game/LightColli.h"
-/* Matching workaround: ElecPanel.h follows LightColli.h because the compiler emits the container
- * functions in the order the container types are first declared, and the original places the
- * light-collision containers' copies before the ElecPanel manager's (0x801E6948-0x801E6EE0).
+/* Matching workaround: ElecPanelManagerTask.h follows LightColli.h because the compiler emits the
+ * container functions in the order the container types are first declared, and the original places
+ * the light-collision containers' copies before the ElecPanel manager's (0x801E6948-0x801E6EE0).
  * Revisit if the original header layout becomes known. */
-#include "Game/ElecPanel.h"
+#include "Game/ElecPanelManagerTask.h"
 #include "Game/NowLoading.h"
 #include "Game/PathCtrl.h"
 #include "Game/PlayerEffect.h"

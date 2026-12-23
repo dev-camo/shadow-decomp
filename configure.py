@@ -331,9 +331,6 @@ cflags_guarded = (
     cflags_game_cpp if config.non_matching else [*cflags_game_cpp, "-DSHADOW_MATCHING"]
 )
 
-# The cflags_guarded counterpart of cflags_game_noauto.
-cflags_guarded_noauto = [*cflags_guarded, "-inline noauto"]
-
 # Matching workaround: the cflags_library counterpart of cflags_guarded. The matrix functions index
 # each row on its own in portable builds. The control of motions saves all ratios before it
 # overrides any of them, and gives its blended values a start value.
@@ -2057,7 +2054,8 @@ config.libs = [
             Object(Matching, "Game/GravityChangeCollision.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/GravityChangeZone.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/GravitySignBoard.cpp", cflags=cflags_game_cpp),
-            Object(NonMatching, "Game/ElecPanel.cpp", cflags=cflags_guarded_noauto),
+            Object(Matching, "Game/ElecPanel.cpp", cflags=cflags_guarded),
+            Object(Matching, "Game/ElecPanelManagerTask.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_8025D104.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/StageTriggerEventTask.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_8025DED4.cpp", cflags=cflags_game_cpp),
