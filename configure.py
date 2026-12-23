@@ -1177,9 +1177,7 @@ config.libs = [
             # register allocation through the display list loops.
             Object(NonMatching, "rw/fn_804A6CDC.c", cflags=cflags_game_guarded),
             Object(Matching, "rw/fn_804A869C.c", cflags=cflags_game),
-            # 13 of 14 functions match. In fn_804A9914 the dictionary searches and file read use
-            # different registers in 32 words in each region.
-            Object(NonMatching, "rw/fn_804A90F8.c", cflags=cflags_game),
+            Object(Matching, "rw/fn_804A90F8.c", cflags=cflags_game),
             Object(Matching, "Game/fn_800150FC.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_80015344.cpp", cflags=cflags_game_cpp),
             # The loader and the task each have a 1.0f literal. The loader's pointer and

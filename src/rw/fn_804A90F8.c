@@ -1,6 +1,7 @@
 /* RenderWare multi-texture effects (part of the material effects plugin, plugin ID 0x120): the
- * platforms' effect callbacks, the effect dictionaries, and creating, finding, naming and
- * releasing effects. The original file name is unknown. */
+ * platforms' effect callbacks, the effect dictionaries, and creating, finding, naming and releasing
+ * effects. A debug build of another GameCube game with this version of the library has these
+ * functions in multiTexEffect.c. */
 #include "rw/rpmatfx.h"
 #include <string.h>
 
@@ -9,11 +10,44 @@
 /* the chunk an effect file holds an effect in (inferred) */
 #define rwID_MTEFFECT 0x20
 
-/* The effect path buffer: the path, then the path with an effect's name */
-#define PATHBUFFERSIZE (rpMTEFFECTPATHLENGTH + rpMTEFFECTPATHLENGTH + rpMTEFFECTNAMELENGTH)
+/* The names and members of this file's records are those of a debug build of another GameCube game
+ * with this version of the library. */
 
-rpMTEffectPlatform lbl_805E3378[rpMTNUMPLATFORMS]; /* each platform's callbacks */
-RpMTEffectDict *g_mtDefaultDict;                   /* dictionary created on open (name inferred) */
+/* The multi-texture effect callbacks registered for a platform */
+typedef struct EffectRegEntry {
+    /* 0x00 */ RwPlatformID platformID;
+    /* 0x04 */ rpMTEffectDestroyCallBack destroy; /* NULL frees the effect */
+    /* 0x08 */ rpMTEffectStreamReadCallBack streamRead;
+    /* 0x0C */ rpMTEffectStreamWriteCallBack streamWrite;
+    /* 0x10 */ rpMTEffectStreamGetSizeCallBack streamGetSize;
+} EffectRegEntry;
+CHECK_SIZEOF(EffectRegEntry, 0x14);
+
+/* A walk through a list: the element that it has reached, and the end. Here both are links of a
+ * linked list, which ends at the list's own link. */
+typedef struct Iterator {
+    /* 0x0 */ void *cur;
+    /* 0x4 */ void *end;
+} Iterator;
+CHECK_SIZEOF(Iterator, 0x8);
+
+/* An effect that is found through a const link but is not const itself. With a plain pointer in
+ * place of this union, or of the Iterator that walks the dictionaries in fn_804A9914, the compiler
+ * leaves out the copy of the found effect at USA (GUPE8P) 0x804A9988. */
+typedef union RpPtrMTEffect {
+    RpMTEffect *ptrMTEffect;
+    const RpMTEffect *constptrMTEffect;
+} RpPtrMTEffect;
+CHECK_SIZEOF(RpPtrMTEffect, 0x4);
+
+/* The struct chunk of an effect in a stream */
+typedef struct BinaryEffect {
+    /* 0x0 */ RwUInt32 platformID;
+} BinaryEffect;
+CHECK_SIZEOF(BinaryEffect, 0x4);
+
+EffectRegEntry lbl_805E3378[rpMTNUMPLATFORMS]; /* each platform's callbacks */
+RpMTEffectDict *g_mtDefaultDict;               /* dictionary created on open (name inferred) */
 
 /* Takes an effect out of its dictionary, if it is in one, releasing the dictionary's reference
  * (name inferred) */
@@ -35,18 +69,20 @@ RwBool fn_804A912C(RwPlatformID platformID, rpMTEffectStreamReadCallBack streamR
                    rpMTEffectStreamWriteCallBack streamWrite,
                    rpMTEffectStreamGetSizeCallBack streamGetSize,
                    rpMTEffectDestroyCallBack destroy) {
-    rpMTEffectPlatform *platform = &lbl_805E3378[platformID];
+    EffectRegEntry *regEntry = &lbl_805E3378[platformID];
 
-    platform->platformID = platformID;
-    platform->streamRead = streamRead;
-    platform->streamWrite = streamWrite;
-    platform->streamGetSize = streamGetSize;
-    platform->destroy = destroy;
+    regEntry->platformID = platformID;
+    regEntry->streamRead = streamRead;
+    regEntry->streamWrite = streamWrite;
+    regEntry->streamGetSize = streamGetSize;
+    regEntry->destroy = destroy;
     return TRUE;
 }
 
 /* Starts the list of dictionaries with a current one, and allocates the effect path buffers */
 RwBool fn_804A9158(void) {
+    RwUInt32 pathSize;
+    RwUInt32 totalSize;
     RwChar *path;
 
     rwLinkListInitialize(&MULTITEXTUREGLOBAL(dictList));
@@ -57,23 +93,25 @@ RwBool fn_804A9158(void) {
     }
     MULTITEXTUREGLOBAL(currentDict) = g_mtDefaultDict;
 
-    path = RwMalloc(PATHBUFFERSIZE, rwMEMHINTDUR_GLOBAL | rpID_MULTITEXPLUGIN);
+    /* the path, then the path with an effect's name */
+    pathSize = rpMTEFFECTPATHLENGTH;
+    totalSize = pathSize + pathSize + rpMTEFFECTNAMELENGTH;
+    path = RwMalloc(totalSize, rwMEMHINTDUR_GLOBAL | rpID_MULTITEXPLUGIN);
     if (path == NULL) {
         fn_804A9468(MULTITEXTUREGLOBAL(currentDict));
-        RWERRORPLUGIN(rpID_MATFXPLUGIN, (E_RW_NOMEM, PATHBUFFERSIZE));
+        RWERRORPLUGIN(rpID_MATFXPLUGIN, (E_RW_NOMEM, totalSize));
         return FALSE;
     }
-    memset(path, 0, PATHBUFFERSIZE);
+    memset(path, 0, totalSize);
     MULTITEXTUREGLOBAL(path) = path;
-    MULTITEXTUREGLOBAL(fileName) = path + rpMTEFFECTPATHLENGTH;
-    MULTITEXTUREGLOBAL(pathSize) = rpMTEFFECTPATHLENGTH;
+    MULTITEXTUREGLOBAL(fileName) = path + pathSize;
+    MULTITEXTUREGLOBAL(pathSize) = pathSize;
     return TRUE;
 }
 
 /* Frees the effect path buffers and destroys the dictionary made when opening */
 RwBool fn_804A9274(void) {
-    RwLLLink *link;
-    RwLinkList *list;
+    Iterator iter;
 
     if (MULTITEXTUREGLOBAL(path) != NULL) {
         RwFree(MULTITEXTUREGLOBAL(path));
@@ -82,13 +120,17 @@ RwBool fn_804A9274(void) {
         MULTITEXTUREGLOBAL(pathSize) = 0;
     }
 
-    list = &MULTITEXTUREGLOBAL(dictList);
-    for (link = list->link.next; link != &list->link; link = link->next) {
-        if (MTEFFECTDICTFROMLINK(link) == g_mtDefaultDict) {
+    iter.cur = MULTITEXTUREGLOBAL(dictList).link.next;
+    iter.end = &MULTITEXTUREGLOBAL(dictList).link;
+    while (iter.cur != iter.end) {
+        const RpMTEffectDict *dict = MTEFFECTDICTFROMLINK(iter.cur);
+
+        if (dict == g_mtDefaultDict) {
             fn_804A9468(g_mtDefaultDict);
             g_mtDefaultDict = NULL;
             break;
         }
+        iter.cur = ((RwLLLink *)iter.cur)->next;
     }
     return TRUE;
 }
@@ -105,34 +147,37 @@ RpMTEffect *fn_804A932C(RpMTEffect *effect, RwPlatformID platformID) {
 }
 
 RpMTEffectDict *fn_804A93B0(void) {
-    RpMTEffectDict *dict = RwMalloc(sizeof(RpMTEffectDict), rwMEMHINT_MTEFFECT);
+    RpMTEffectDict *dict;
+    RwUInt32 size = sizeof(RpMTEffectDict);
 
+    dict = RwMalloc(size, rwMEMHINT_MTEFFECT);
     if (dict == NULL) {
-        RWERRORPLUGIN(rpID_MATFXPLUGIN, (E_RW_NOMEM, sizeof(RpMTEffectDict)));
+        RWERRORPLUGIN(rpID_MATFXPLUGIN, (E_RW_NOMEM, size));
         return NULL;
     }
     rwLinkListInitialize(&dict->effectList);
-    rwLinkListAddLLLink(&MULTITEXTUREGLOBAL(dictList), &dict->dictLink);
+    rwLinkListAddLLLink(&MULTITEXTUREGLOBAL(dictList), &dict->dictListLink);
     return dict;
 }
 
 /* Removes the dictionary's effects from it and frees it */
 void fn_804A9468(RpMTEffectDict *dict) {
-    RwLLLink *link;
+    Iterator iter;
+    RpPtrMTEffect PtrMTEffect;
 
     if (dict == MULTITEXTUREGLOBAL(currentDict)) {
         MULTITEXTUREGLOBAL(currentDict) = NULL;
     }
 
-    link = dict->effectList.link.next;
-    while (link != &dict->effectList.link) {
-        RpMTEffect *effect = MTEFFECTFROMDICTLINK(link);
-
-        link = link->next;
-        fn_804A9584(effect);
+    iter.cur = dict->effectList.link.next;
+    iter.end = &dict->effectList.link;
+    while (iter.cur != iter.end) {
+        PtrMTEffect.constptrMTEffect = MTEFFECTFROMDICTLINK(iter.cur);
+        iter.cur = ((RwLLLink *)iter.cur)->next;
+        fn_804A9584(PtrMTEffect.ptrMTEffect);
     }
 
-    rwLinkListRemoveLLLink(&dict->dictLink);
+    rwLinkListRemoveLLLink(&dict->dictListLink);
     RwFree(dict);
 }
 
@@ -151,10 +196,12 @@ RpMTEffect *fn_804A9584(RpMTEffect *effect) {
 }
 
 RpMTEffect *fn_804A95D4(void) {
-    RpMTEffect *effect = RwMalloc(sizeof(RpMTEffect), rwMEMHINT_MTEFFECT);
+    RpMTEffect *effect;
+    RwUInt32 size = sizeof(RpMTEffect);
 
+    effect = RwMalloc(size, rwMEMHINT_MTEFFECT);
     if (effect == NULL) {
-        RWERRORPLUGIN(rpID_MATFXPLUGIN, (E_RW_NOMEM, sizeof(RpMTEffect)));
+        RWERRORPLUGIN(rpID_MATFXPLUGIN, (E_RW_NOMEM, size));
         return NULL;
     }
     return fn_804A932C(effect, 0);
@@ -165,10 +212,10 @@ void fn_804A9674(RpMTEffect *effect) {
     if (effect->refCount == 0) {
         fn_804A9584(effect);
         if (effect->platformID != 0) {
-            rpMTEffectPlatform *platform = &lbl_805E3378[effect->platformID];
+            EffectRegEntry *regEntry = &lbl_805E3378[effect->platformID];
 
-            if (platform->destroy != NULL) {
-                platform->destroy(effect);
+            if (regEntry->destroy != NULL) {
+                regEntry->destroy(effect);
                 return;
             }
         }
@@ -176,38 +223,44 @@ void fn_804A9674(RpMTEffect *effect) {
     }
 }
 
-/* Finds an effect in a dictionary by name (name inferred) */
-static inline RpMTEffect *MTEffectDictFindNamedEffect(const RpMTEffectDict *dict,
-                                                      const RwChar *name) {
-    RpMTEffect *effect;
-    const RwLLLink *link;
+/* Finds an effect in a dictionary by name.
+ * The compiler expanded this function and the next one in fn_804A9914. The debug build has both as
+ * functions of their own, with these names, parameters and variables. They are not static there;
+ * this game has no copy of them. */
+static inline RpMTEffect *RpMTEffectDictFindNamedEffect(const RpMTEffectDict *dict,
+                                                        const RwChar *name) {
+    Iterator iter;
+    RpPtrMTEffect PtrMTEffect;
 
-    for (link = dict->effectList.link.next; link != &dict->effectList.link; link = link->next) {
-        effect = MTEFFECTFROMDICTLINK(link);
-        if (rwstrcmp(effect->name, name) == 0) {
-            return effect;
+    iter.cur = dict->effectList.link.next;
+    iter.end = (void *)&dict->effectList.link;
+    while (iter.cur != iter.end) {
+        PtrMTEffect.constptrMTEffect = MTEFFECTFROMDICTLINK(iter.cur);
+        if (rwstrcmp(PtrMTEffect.constptrMTEffect->name, name) == 0) {
+            return PtrMTEffect.ptrMTEffect;
         }
+        iter.cur = ((RwLLLink *)iter.cur)->next;
     }
     return NULL;
 }
 
-/* Reads an effect from a stream: its platform, its name and the platform's data (name inferred) */
-static inline RpMTEffect *MTEffectStreamRead(RwStream *stream) {
-    RwPlatformID platformID;
+/* Reads an effect from a stream: its platform, its name and the platform's data */
+static inline RpMTEffect *RpMTEffectStreamRead(RwStream *stream) {
+    BinaryEffect binEffect;
+    EffectRegEntry *regEntry;
+    RpMTEffect *effect;
+    RwChar name[rpMTEFFECTNAMELENGTH];
     RwUInt32 version;
     RwUInt32 length;
-    RwChar name[rpMTEFFECTNAMELENGTH];
-    rpMTEffectPlatform *platform;
-    RpMTEffect *effect;
 
     if (!fn_8047CF50(stream, rwID_STRUCT, NULL, NULL) ||
-        fn_80480D4C(stream, &platformID, sizeof(platformID)) == 0) {
+        fn_80480D4C(stream, &binEffect, sizeof(binEffect)) == 0) {
         return NULL;
     }
-    fn_8047D254(&platformID, sizeof(platformID));
+    fn_8047D254(&binEffect, sizeof(binEffect));
 
-    platform = &lbl_805E3378[platformID];
-    if (platform->streamRead == NULL) {
+    regEntry = &lbl_805E3378[binEffect.platformID];
+    if (regEntry->streamRead == NULL) {
         return NULL;
     }
     if (fn_80483060(name, stream) == NULL) {
@@ -216,7 +269,7 @@ static inline RpMTEffect *MTEffectStreamRead(RwStream *stream) {
     if (!fn_8047CF50(stream, rwID_EXTENSION, &length, &version)) {
         return NULL;
     }
-    effect = platform->streamRead(stream, platformID, version, length);
+    effect = regEntry->streamRead(stream, binEffect.platformID, version, length);
     if (effect == NULL) {
         return NULL;
     }
@@ -226,22 +279,24 @@ static inline RpMTEffect *MTEffectStreamRead(RwStream *stream) {
 
 RpMTEffect *fn_804A9914(RwChar *name) {
     RpMTEffect *effect = NULL;
-    RwChar *fileName;
     RwStream *stream;
-    RpMTEffectDict *dict;
-    RwLLLink *link;
-    RwLinkList *list;
+    RwChar *scratch;
 
-    dict = MULTITEXTUREGLOBAL(currentDict);
-    if (dict != NULL) {
-        effect = MTEffectDictFindNamedEffect(dict, name);
+    if (MULTITEXTUREGLOBAL(currentDict) != NULL) {
+        effect = RpMTEffectDictFindNamedEffect(MULTITEXTUREGLOBAL(currentDict), name);
     } else {
-        list = &MULTITEXTUREGLOBAL(dictList);
-        for (link = list->link.next; link != &list->link; link = link->next) {
-            effect = MTEffectDictFindNamedEffect(MTEFFECTDICTFROMLINK(link), name);
+        Iterator iter;
+
+        iter.cur = MULTITEXTUREGLOBAL(dictList).link.next;
+        iter.end = &MULTITEXTUREGLOBAL(dictList).link;
+        while (iter.cur != iter.end) {
+            const RpMTEffectDict *dict = MTEFFECTDICTFROMLINK(iter.cur);
+
+            effect = RpMTEffectDictFindNamedEffect(dict, name);
             if (effect != NULL) {
                 break;
             }
+            iter.cur = ((RwLLLink *)iter.cur)->next;
         }
     }
     if (effect != NULL) {
@@ -250,10 +305,10 @@ RpMTEffect *fn_804A9914(RwChar *name) {
     }
 
     /* read the effect from the file of its name in the effect path */
-    fileName = MULTITEXTUREGLOBAL(fileName);
-    rwstrcpy(fileName, MULTITEXTUREGLOBAL(path));
-    rwstrncat(fileName, name, rpMTEFFECTNAMELENGTH - 1);
-    stream = fn_80481368(rwSTREAMFILENAME, rwSTREAMREAD, fileName);
+    scratch = MULTITEXTUREGLOBAL(fileName);
+    rwstrcpy(scratch, MULTITEXTUREGLOBAL(path));
+    rwstrncat(scratch, name, rpMTEFFECTNAMELENGTH - 1);
+    stream = fn_80481368(rwSTREAMFILENAME, rwSTREAMREAD, scratch);
     if (stream == NULL) {
         return NULL;
     }
@@ -261,7 +316,7 @@ RpMTEffect *fn_804A9914(RwChar *name) {
         fn_8048124C(stream, NULL);
         return NULL;
     }
-    effect = MTEffectStreamRead(stream);
+    effect = RpMTEffectStreamRead(stream);
     fn_8048124C(stream, NULL);
     return effect;
 }
