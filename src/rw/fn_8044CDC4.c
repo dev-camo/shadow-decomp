@@ -11,34 +11,34 @@
 /* Destroy callback of a skinned geometry's instance data, run before its resource entry is freed:
  * frees the separate entry the skinned vertices are computed into, restores the borrowed bind-pose
  * buffers to the vertex descriptors and clears the skin's or atomic's pointers to them */
-void fn_8044CDC4(RwResEntry *repEntry) {
-    RpGameCubeInstanceData *instance = (RpGameCubeInstanceData *)(repEntry + 1);
-    void *owner;
+void fn_8044CDC4(RwResEntry *resEntry) {
+    RpGameCubeInstanceData *vbHeader = (RpGameCubeInstanceData *)(resEntry + 1);
+    RpGeometry *geom;
     RwUInt32 flags;
 
-    RPGAMECUBEWAITDRAWSYNC(instance->syncToken);
-    if (instance->vertexDescriptors[0].data != NULL) {
-        fn_8048071C(SKINVERTEXBUFFERENTRY(instance->vertexDescriptors[0].data));
+    RPGAMECUBEWAITDRAWSYNC(vbHeader->syncToken);
+    if (vbHeader->vertexDescriptors[0].data != NULL) {
+        fn_8048071C(SKINVERTEXBUFFERENTRY(vbHeader->vertexDescriptors[0].data));
     }
 
-    owner = repEntry->owner;
-    /* for an atomic owner this reads its frame link (offset 8), not geometry flags */
-    flags = ((RpGeometry *)owner)->flags;
-    if (((RwObject *)owner)->type == rpATOMIC) {
-        SkinAtomicData *atomicData = RPSKINATOMICGETDATA(owner);
+    geom = resEntry->owner;
+    /* the owner may be an atomic: then this reads its frame link (offset 8), not flags */
+    flags = geom->flags;
+    if (geom->object.type == rpATOMIC) {
+        SkinAtomicData *atomicData = RPSKINATOMICGETDATA(geom);
 
-        instance->vertexDescriptors[0].data = atomicData->positions;
+        vbHeader->vertexDescriptors[0].data = atomicData->positions;
         if (flags & rpGEOMETRYNORMALS) {
-            instance->vertexDescriptors[1].data = atomicData->normals;
+            vbHeader->vertexDescriptors[1].data = atomicData->normals;
         }
         atomicData->positions = NULL;
         atomicData->normals = NULL;
     } else {
-        RpSkin *skin = RPSKINGEOMETRYGETDATA(owner);
+        RpSkin *skin = RPSKINGEOMETRYGETDATA(geom);
 
-        instance->vertexDescriptors[0].data = skin->positions;
+        vbHeader->vertexDescriptors[0].data = skin->positions;
         if (flags & rpGEOMETRYNORMALS) {
-            instance->vertexDescriptors[1].data = skin->normals;
+            vbHeader->vertexDescriptors[1].data = skin->normals;
         }
         skin->positions = NULL;
         skin->normals = NULL;
@@ -46,8 +46,8 @@ void fn_8044CDC4(RwResEntry *repEntry) {
 }
 
 /* Destroys an instanced vertex buffer once the GPU is done with it */
-void fn_8044CEE0(RwResEntry *repEntry) {
-    SkinVertexBuffer *buffer = (SkinVertexBuffer *)(repEntry + 1);
+void fn_8044CEE0(RwResEntry *resEntry) {
+    SkinVertexBuffer *buffer = (SkinVertexBuffer *)(resEntry + 1);
 
     RPGAMECUBEWAITDRAWSYNC(buffer->syncToken);
 }
@@ -55,101 +55,100 @@ void fn_8044CEE0(RwResEntry *repEntry) {
 /* Prepares the vertex buffers that the skin is computed into: the bind-pose buffers move to the
  * owner the first time, a buffer the GPU is still reading is replaced, and a new buffer is
  * allocated as a resource entry when there is none */
-RwBool fn_8044CF68(RpSkin *skin, RpAtomic *atomic, RpGameCubeInstanceData *instance,
-                   RpGameCubeRenderMesh *renderMesh) {
+RwBool fn_8044CF68(RpSkin *skin, RpAtomic *atomic, RpGameCubeInstanceData *vbHeader,
+                   RpGameCubeRenderMesh *pipeData) {
+    RwResEntry *childResEntry;
+    RwResEntry *parentResEntry;
     RpGeometry *geometry = atomic->geometry;
-    void *owner;
-    RwResEntry *buffer;
-    RwResEntry *ownerEntry;
-    RwUInt32 size;
 
-    RwResourcesUseResEntry(renderMesh->repEntry);
-    renderMesh->repEntry->destroyNotify = fn_8044CDC4;
+    RwResourcesUseResEntry(pipeData->repEntry);
+    pipeData->repEntry->destroyNotify = fn_8044CDC4;
 
-    owner = renderMesh->repEntry->owner;
-    if (((RwObject *)owner)->type == rpATOMIC) {
-        SkinAtomicData *atomicData = RPSKINATOMICGETDATA(owner);
+    if (((RwObject *)pipeData->repEntry->owner)->type == rpATOMIC) {
+        SkinAtomicData *atomicData = RPSKINATOMICGETDATA(pipeData->repEntry->owner);
 
         if (atomicData->positions == NULL) {
-            atomicData->positions = instance->vertexDescriptors[0].data;
-            instance->vertexDescriptors[0].data = NULL;
+            atomicData->positions = vbHeader->vertexDescriptors[0].data;
+            vbHeader->vertexDescriptors[0].data = NULL;
             if (geometry->flags & rpGEOMETRYNORMALS) {
-                atomicData->normals = instance->vertexDescriptors[1].data;
-                instance->vertexDescriptors[1].data = NULL;
+                atomicData->normals = vbHeader->vertexDescriptors[1].data;
+                vbHeader->vertexDescriptors[1].data = NULL;
             }
         }
     } else if (skin->positions == NULL) {
-        skin->positions = instance->vertexDescriptors[0].data;
-        instance->vertexDescriptors[0].data = NULL;
+        skin->positions = vbHeader->vertexDescriptors[0].data;
+        vbHeader->vertexDescriptors[0].data = NULL;
         if (geometry->flags & rpGEOMETRYNORMALS) {
-            skin->normals = instance->vertexDescriptors[1].data;
-            instance->vertexDescriptors[1].data = NULL;
+            skin->normals = vbHeader->vertexDescriptors[1].data;
+            vbHeader->vertexDescriptors[1].data = NULL;
         }
     }
 
     /* a buffer the GPU may still read is left to its entry */
-    if (instance->vertexDescriptors[0].data != NULL &&
-        !fn_8049A78C(SKINVERTEXBUFFER(instance->vertexDescriptors[0].data)->syncToken)) {
-        SKINVERTEXBUFFERENTRY(instance->vertexDescriptors[0].data)->ownerRef = NULL;
-        instance->vertexDescriptors[0].data = NULL;
-        if (geometry->flags & rpGEOMETRYNORMALS) {
-            instance->vertexDescriptors[1].data = NULL;
+    if (vbHeader->vertexDescriptors[0].data != NULL) {
+        RwUInt16 token = SKINVERTEXBUFFER(vbHeader->vertexDescriptors[0].data)->syncToken;
+
+        if (!fn_8049A78C(token)) {
+            SKINVERTEXBUFFERENTRY(vbHeader->vertexDescriptors[0].data)->ownerRef = NULL;
+            vbHeader->vertexDescriptors[0].data = NULL;
+            if (geometry->flags & rpGEOMETRYNORMALS) {
+                vbHeader->vertexDescriptors[1].data = NULL;
+            }
         }
     }
 
-    if (instance->vertexDescriptors[0].data == NULL) {
-        RpGameCubeVertexFormat *format = GAMECUBEVERTEXFORMAT(geometry);
+    if (vbHeader->vertexDescriptors[0].data == NULL) {
+        RwUInt32 size;
+        RpGameCubeVertexFormat *vtxFmt = GAMECUBEVERTEXFORMAT(geometry);
 
         /* the buffer header, then 32-byte aligned positions and normals */
-        if (format != NULL) {
+        if (vtxFmt != NULL) {
             /* the bytes of an xyz vector of each GX component type (u8, s8, u16, s16, f32) */
-            RwInt32 componentSizes[5] = {3, 3, 6, 6, 12};
+            RwUInt32 vtxSizeConvTable[5] = {3, 3, 6, 6, 12};
 
-            size = ((geometry->numVertices * componentSizes[format->posType] + 31) & ~31) + 6;
+            size = ((geometry->numVertices * vtxSizeConvTable[vtxFmt->posType] + 31) & ~31) + 6;
             if (geometry->flags & rpGEOMETRYNORMALS) {
                 /* binormals and tangents, when present, follow each normal */
                 RwInt32 normalSize =
-                    componentSizes[format->normalType] * (format->normalNbt != 0 ? 3 : 1);
+                    vtxSizeConvTable[vtxFmt->normalType] * (vtxFmt->normalNbt != 0 ? 3 : 1);
 
                 size += (geometry->numVertices * normalSize + 31) & ~31;
             }
         } else {
-            RwUInt32 streamSize = (geometry->numVertices * sizeof(RwV3d) + 31) & ~31;
-
-            size = streamSize + 6;
+            size = ((geometry->numVertices * sizeof(RwV3d) + 31) & ~31) + 6;
             if (geometry->flags & rpGEOMETRYNORMALS) {
-                size += streamSize;
+                size += (geometry->numVertices * sizeof(RwV3d) + 31) & ~31;
             }
         }
 
-        buffer = fn_80480878(atomic, (RwResEntry **)&instance->vertexDescriptors[0].data, size,
-                             fn_8044CEE0);
+        childResEntry = fn_80480878(atomic, (RwResEntry **)&vbHeader->vertexDescriptors[0].data,
+                                    size, fn_8044CEE0);
         if (geometry->numMorphTargets == 1) {
-            ownerEntry = geometry->repEntry;
+            parentResEntry = geometry->repEntry;
         } else {
-            ownerEntry = atomic->repEntry;
+            parentResEntry = atomic->repEntry;
         }
-        if (buffer == NULL || ownerEntry == NULL) {
-            if (buffer != NULL) {
-                fn_8048071C(buffer);
+        if (childResEntry == NULL || parentResEntry == NULL) {
+            if (childResEntry != NULL) {
+                fn_8048071C(childResEntry);
             }
             return FALSE;
         }
 
-        instance->vertexDescriptors[0].data =
-            (void *)(((RwUInt32)instance->vertexDescriptors[0].data + sizeof(RwResEntry) + 6 + 31) &
+        vbHeader->vertexDescriptors[0].data =
+            (void *)(((RwUInt32)vbHeader->vertexDescriptors[0].data + sizeof(RwResEntry) + 6 + 31) &
                      ~31);
         if (geometry->flags & rpGEOMETRYNORMALS) {
-            instance->vertexDescriptors[1].data =
-                (RwUInt8 *)instance->vertexDescriptors[0].data +
-                ((geometry->numVertices * instance->vertexDescriptors[0].stride + 31) & ~31);
+            vbHeader->vertexDescriptors[1].data =
+                (RwUInt8 *)vbHeader->vertexDescriptors[0].data +
+                ((geometry->numVertices * vbHeader->vertexDescriptors[0].stride + 31) & ~31);
         }
-        SKINVERTEXBUFFERENTRY(instance->vertexDescriptors[0].data) = buffer;
+        SKINVERTEXBUFFERENTRY(vbHeader->vertexDescriptors[0].data) = childResEntry;
     } else {
-        RwResourcesUseResEntry(SKINVERTEXBUFFERENTRY(instance->vertexDescriptors[0].data));
+        RwResourcesUseResEntry(SKINVERTEXBUFFERENTRY(vbHeader->vertexDescriptors[0].data));
     }
 
-    SKINVERTEXBUFFER(instance->vertexDescriptors[0].data)->syncToken = lbl_805EDF40;
+    SKINVERTEXBUFFER(vbHeader->vertexDescriptors[0].data)->syncToken = lbl_805EDF40;
     return TRUE;
 }
 
@@ -223,189 +222,198 @@ void fn_8044D344(RwMatrix *matrices, RpSkin *skin, RwMatrix *ltm, RpHAnimHierarc
     }
 }
 
-/* Skins the positions of a geometry into dstPositions */
-void fn_8044D554(RpSkin *skin, RwMatrix *matrices, void *srcPositions, void *dstPositions,
-                 RpGameCubeVertexFormat *format, RwInt32 numVertices) {
-    SkinKernelParams params;
+/* Skins the positions of a geometry into dstVertices */
+void fn_8044D554(RpSkin *skin, RwMatrix *matrixCache, void *srcVertices, void *dstVertices,
+                 RpGameCubeVertexFormat *vtxFmt, RwInt32 numVertices) {
+    RwUInt32 gqr5value; /* GQR5 is restored after the kernels */
+    /* GQR5 passes through this register to and from gqr5value */
+    register RwUInt32 tmp;
     /* GQR5 loads the byte weights as unsigned bytes scaled by 2^-7 */
-    register RwUInt32 gqr5 = 0x07040000;
-    register RwUInt32 gqr6 = 0;
-    /* GQR5 passes through this register to and from savedGqr5 */
-    register RwUInt32 oldGqr5;
-    RwUInt32 savedGqr5; /* GQR5 is restored after the kernels */
-    RwInt32 i;
+    register RwUInt32 weightGQR = 0x07040000;
+    register RwUInt32 posGQR = 0;
+    RwUInt32 size;
+    SkinKernelParams asmData;
 
-    params.dstPositions = dstPositions;
-    params.srcPositions = srcPositions;
-    params.numVertices = numVertices;
-    if (format != NULL) {
-        RwUInt8 quantizeType[5] = {4, 6, 5, 7, 0};
-        RwUInt8 typeSize[5] = {1, 1, 2, 2, 4};
+    asmData.dstPositions = dstVertices;
+    asmData.srcPositions = srcVertices;
+    asmData.numVertices = numVertices;
+    if (vtxFmt != NULL) {
+        RwUInt8 vtxFmtTypeConvTable[5] = {4, 6, 5, 7, 0};
+        RwUInt8 vtxFmtSizeConvTable[5] = {1, 1, 2, 2, 4};
 
-        gqr6 = (format->posFrac << 8) | quantizeType[format->posType];
-        gqr6 |= gqr6 << 16;
-        params.positionSize = typeSize[format->posType];
+        posGQR = (vtxFmt->posFrac << 8) | vtxFmtTypeConvTable[vtxFmt->posType];
+        posGQR |= posGQR << 16;
+        asmData.positionSize = vtxFmtSizeConvTable[vtxFmt->posType];
     } else {
-        params.positionSize = 4;
+        asmData.positionSize = 4;
     }
 
     // clang-format off
     asm {
-        mfspr oldGqr5, GQR5
-        stw oldGqr5, savedGqr5
-        mtspr GQR5, gqr5
-        mtspr GQR6, gqr6
+        mfspr tmp, GQR5
+        stw tmp, gqr5value
+        mtspr GQR5, weightGQR
+        mtspr GQR6, posGQR
     }
     // clang-format on
 
     switch (skin->maxNumWeightsForVertex) {
-    case 1:
+    case 1: {
+        RwInt32 i;
+
         for (i = 0; i < numVertices; i++) {
-            /* (sic) transforms the skin's bind-pose positions rather than srcPositions, as the
+            RwInt32 index = skin->vertexBoneIndices[i] & 0xFF;
+
+            /* (sic) transforms the skin's bind-pose positions rather than srcVertices, as the
              * original does */
-            fn_80482458((RwV3d *)dstPositions + i, (RwV3d *)skin->positions + i,
-                        &matrices[skin->vertexBoneIndices[i] & 0xFF]);
+            fn_80482458((RwV3d *)dstVertices + i, (RwV3d *)skin->positions + i,
+                        &matrixCache[index]);
         }
         break;
+    }
     case 2:
-        fn_80450F68(matrices, skin, &params);
+        fn_80450F68(matrixCache, skin, &asmData);
         break;
     case 3:
-        fn_80451254(matrices, skin, &params);
+        fn_80451254(matrixCache, skin, &asmData);
         break;
     case 4:
-        fn_80451618(matrices, skin, &params);
+        fn_80451618(matrixCache, skin, &asmData);
         break;
     }
 
     // clang-format off
     asm {
-        lwz oldGqr5, savedGqr5
-        mtspr GQR5, oldGqr5
+        lwz tmp, gqr5value
+        mtspr GQR5, tmp
     }
     // clang-format on
 
-    DCFlushRange(dstPositions, (numVertices * (params.positionSize * 3) + 31) & ~31);
+    size = (numVertices * (asmData.positionSize * 3) + 31) & ~31;
+    DCFlushRange(dstVertices, size);
     GXInvalidateVtxCache();
 }
 
 /* Skins the positions and normals of a geometry */
-void fn_8044D6E8(RpSkin *skin, RwMatrix *matrices, void *srcPositions, void *srcNormals,
-                 void *dstPositions, void *dstNormals, RpGameCubeVertexFormat *format,
+void fn_8044D6E8(RpSkin *skin, RwMatrix *matrixCache, void *srcVertices, void *srcNormals,
+                 void *dstVertices, void *dstNormals, RpGameCubeVertexFormat *vtxFmt,
                  RwInt32 numVertices) {
-    SkinKernelParams params;
+    RwUInt32 gqr5value; /* GQR5 is restored after the kernels */
+    /* GQR5 passes through this register to and from gqr5value */
+    register RwUInt32 tmp;
     /* GQR5 loads the byte weights as unsigned bytes scaled by 2^-7 */
-    register RwUInt32 gqr5 = 0x07040000;
-    register RwUInt32 gqr6 = 0;
-    register RwUInt32 gqr7 = 0;
-    /* GQR5 passes through this register to and from savedGqr5 */
-    register RwUInt32 oldGqr5;
-    RwUInt32 savedGqr5; /* GQR5 is restored after the kernels */
-    RwMatrix *matrix;
-    RwInt32 i;
+    register RwUInt32 weightGQR = 0x07040000;
+    register RwUInt32 posGQR = 0;
+    register RwUInt32 normGQR = 0;
     RwUInt32 size;
+    SkinKernelParams asmData;
 
-    params.dstPositions = dstPositions;
-    params.dstNormals = dstNormals;
-    params.srcPositions = srcPositions;
-    params.srcNormals = srcNormals;
-    params.numVertices = numVertices;
-    if (format != NULL) {
-        RwUInt8 quantizeType[5] = {4, 6, 5, 7, 0};
-        RwUInt8 typeSize[5] = {1, 1, 2, 2, 4};
-        RwUInt8 normalScale[5] = {0, 6, 0, 14, 0};
+    asmData.dstPositions = dstVertices;
+    asmData.dstNormals = dstNormals;
+    asmData.srcPositions = srcVertices;
+    asmData.srcNormals = srcNormals;
+    asmData.numVertices = numVertices;
+    if (vtxFmt != NULL) {
+        RwUInt8 vtxFmtTypeConvTable[5] = {4, 6, 5, 7, 0};
+        RwUInt8 vtxFmtSizeConvTable[5] = {1, 1, 2, 2, 4};
+        RwUInt8 vtxFmtNormConvTable[5] = {0, 6, 0, 14, 0};
 
-        gqr6 = (format->posFrac << 8) | quantizeType[format->posType];
-        gqr6 |= gqr6 << 16;
-        params.positionSize = typeSize[format->posType];
-        gqr7 = (normalScale[format->normalType] << 8) | quantizeType[format->normalType];
-        gqr7 |= gqr7 << 16;
-        params.normalSize = typeSize[format->normalType];
-        params.nbtSize = format->normalNbt != 0 ? params.normalSize * 6 : 0;
+        posGQR = (vtxFmt->posFrac << 8) | vtxFmtTypeConvTable[vtxFmt->posType];
+        posGQR |= posGQR << 16;
+        asmData.positionSize = vtxFmtSizeConvTable[vtxFmt->posType];
+        normGQR = (vtxFmtNormConvTable[vtxFmt->normalType] << 8) |
+                  vtxFmtTypeConvTable[vtxFmt->normalType];
+        normGQR |= normGQR << 16;
+        asmData.normalSize = vtxFmtSizeConvTable[vtxFmt->normalType];
+        asmData.nbtSize = vtxFmt->normalNbt != 0 ? asmData.normalSize * 6 : 0;
     } else {
-        params.positionSize = 4;
-        params.normalSize = 4;
-        params.nbtSize = 0;
+        asmData.positionSize = 4;
+        asmData.normalSize = 4;
+        asmData.nbtSize = 0;
     }
 
     // clang-format off
     asm {
-        mfspr oldGqr5, GQR5
-        stw oldGqr5, savedGqr5
-        mtspr GQR5, gqr5
-        mtspr GQR6, gqr6
-        mtspr GQR7, gqr7
+        mfspr tmp, GQR5
+        stw tmp, gqr5value
+        mtspr GQR5, weightGQR
+        mtspr GQR6, posGQR
+        mtspr GQR7, normGQR
     }
     // clang-format on
 
     switch (skin->maxNumWeightsForVertex) {
-    case 1:
+    case 1: {
+        RwInt32 i;
+
         for (i = 0; i < numVertices; i++) {
-            matrix = &matrices[skin->vertexBoneIndices[i] & 0xFF];
-            fn_80482458((RwV3d *)dstPositions + i, (RwV3d *)srcPositions + i, matrix);
-            fn_80482504((RwV3d *)dstNormals + i, (RwV3d *)srcNormals + i, matrix);
+            RwInt32 index = skin->vertexBoneIndices[i] & 0xFF;
+
+            fn_80482458((RwV3d *)dstVertices + i, (RwV3d *)srcVertices + i, &matrixCache[index]);
+            fn_80482504((RwV3d *)dstNormals + i, (RwV3d *)srcNormals + i, &matrixCache[index]);
         }
         break;
+    }
     case 2:
-        fn_80451080(matrices, skin, &params);
+        fn_80451080(matrixCache, skin, &asmData);
         break;
     case 3:
-        fn_804513C4(matrices, skin, &params);
+        fn_804513C4(matrixCache, skin, &asmData);
         break;
     case 4:
-        fn_804517C8(matrices, skin, &params);
+        fn_804517C8(matrixCache, skin, &asmData);
         break;
     }
 
     // clang-format off
     asm {
-        lwz oldGqr5, savedGqr5
-        mtspr GQR5, oldGqr5
+        lwz tmp, gqr5value
+        mtspr GQR5, tmp
     }
     // clang-format on
 
-    size = (numVertices * (params.positionSize * 3) + 31) & ~31;
-    size += numVertices * (params.nbtSize + params.normalSize * 3);
-    DCFlushRange(dstPositions, size);
+    size = (numVertices * (asmData.positionSize * 3) + 31) & ~31;
+    size += numVertices * (asmData.nbtSize + asmData.normalSize * 3);
+    DCFlushRange(dstVertices, size);
     GXInvalidateVtxCache();
 }
 
 /* Instances a skinned geometry: rigid skins and toon skins drawn with the frame use the skin
  * instancing, others the generic instancing; geometries with native data use the native skin
  * instancing in render mode 1 */
-void *fn_8044D924(void *object, RpGameCubeRenderMesh *renderMesh) {
+void *fn_8044D924(void *object, RpGameCubeRenderMesh *pipeData) {
+    void *owner;
     RpAtomic *atomic = object;
     RpGeometry *geometry = atomic->geometry;
+    RwResEntry **resEntryOwner;
     RpSkin *skin = fn_8044CCAC(geometry);
-    void *owner;
-    RwResEntry **ownerRef;
 
     if (geometry->numMorphTargets != 1) {
         owner = atomic;
-        ownerRef = &atomic->repEntry;
+        resEntryOwner = &atomic->repEntry;
     } else {
         owner = geometry;
-        ownerRef = &geometry->repEntry;
+        resEntryOwner = &geometry->repEntry;
     }
 
     if (skin->maxNumWeightsForVertex > 1 || skin->pipelineType == SKINPIPELINETOON) {
         if (geometry->flags & rpGEOMETRYNATIVEINSTANCE) {
             if (lbl_805EDDD8 == 1) {
-                renderMesh->repEntry = fn_8044F9E4(geometry, owner, ownerRef);
+                pipeData->repEntry = fn_8044F9E4(geometry, owner, resEntryOwner);
             } else {
-                renderMesh->repEntry = fn_8046C0D4(geometry, owner, ownerRef);
+                pipeData->repEntry = fn_8046C0D4(geometry, owner, resEntryOwner);
             }
         } else {
-            renderMesh->repEntry = fn_8046C0D4(geometry, owner, ownerRef);
+            pipeData->repEntry = fn_8046C0D4(geometry, owner, resEntryOwner);
         }
     } else if (geometry->flags & rpGEOMETRYNATIVEINSTANCE) {
         if (lbl_805EDDD8 == 1) {
-            renderMesh->repEntry = fn_8044F9E4(geometry, owner, ownerRef);
+            pipeData->repEntry = fn_8044F9E4(geometry, owner, resEntryOwner);
         } else {
-            renderMesh->repEntry = fn_80450938(geometry, owner, ownerRef);
+            pipeData->repEntry = fn_80450938(geometry, owner, resEntryOwner);
         }
     } else {
-        renderMesh->repEntry = fn_80450938(geometry, owner, ownerRef);
+        pipeData->repEntry = fn_80450938(geometry, owner, resEntryOwner);
     }
     geometry->lockedSinceLastInst = 0;
     return atomic;

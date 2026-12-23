@@ -127,40 +127,40 @@ RwStream *fn_8044E89C(RwStream *stream, RpGeometry *geometry) {
 /* Reads a native skin; its byte weights and indices, matrices and used bones share one block */
 RwStream *fn_8044EAD0(RwStream *stream, RpGeometry *geometry) {
     RwUInt32 version;
-    RwUInt32 length;
-    RwUInt32 counts;
-    RwInt32 platform;
+    RwUInt32 size;
+    RwUInt32 skinInfo;
     RwInt32 numVertices;
+    RwPlatformID id;
     RpSkin *skin;
 
-    if (!fn_8047CF50(stream, rwID_STRUCT, &length, &version)) {
+    if (!fn_8047CF50(stream, rwID_STRUCT, &size, &version)) {
         return NULL;
     }
     if (version < rwLIBRARYBASEVERSION || version > RW_STREAM_VERSION) {
         RWERRORPLUGIN(rpID_SKINPLUGIN, (E_RW_BADVERSION));
         return NULL;
     }
-    if (fn_8047D868(stream, &platform, sizeof(RwInt32)) == NULL) {
+    if (fn_8047D868(stream, &id, sizeof(RwInt32)) == NULL) {
         return NULL;
     }
-    if (platform != rwID_GAMECUBE) {
+    if (id != rwID_GAMECUBE) {
         return NULL;
     }
 
     skin = RwFreeListAlloc(lbl_8056D708.freeList, rwMEMHINT_SKIN);
     memset(skin, 0, sizeof(RpSkin));
-    if (fn_8047D868(stream, (RwInt32 *)&counts, sizeof(RwUInt32)) == NULL) {
+    if (fn_8047D868(stream, (RwInt32 *)&skinInfo, sizeof(RwUInt32)) == NULL) {
         return NULL;
     }
-    skin->numBones = counts & 0xFF;
-    skin->numBoneIds = (counts >> 8) & 0xFF;
-    skin->maxNumWeightsForVertex = (counts >> 16) & 0xFF;
+    skin->numBones = skinInfo & 0xFF;
+    skin->numBoneIds = (skinInfo >> 8) & 0xFF;
+    skin->maxNumWeightsForVertex = (skinInfo >> 16) & 0xFF;
     numVertices = geometry->numVertices;
 
     /* the rest of the chunk, after the platform and the counts */
-    length -= 8;
+    size -= 8;
     if (skin->maxNumWeightsForVertex > 1) {
-        skin->weights = RwMalloc(length + 5, rwMEMHINT_SKIN);
+        skin->weights = RwMalloc(size + 5, rwMEMHINT_SKIN);
         skin->indices = skin->weights + skin->maxNumWeightsForVertex * numVertices;
         skin->indices = (RwUInt8 *)(((RwUInt32)skin->indices + 3) & ~3);
         skin->skinToBoneMatrices =
@@ -168,34 +168,34 @@ RwStream *fn_8044EAD0(RwStream *stream, RpGeometry *geometry) {
         skin->skinToBoneMatrices = (RwMatrix *)(((RwUInt32)skin->skinToBoneMatrices + 3) & ~3);
         skin->boneIds = (RwUInt8 *)(skin->skinToBoneMatrices + skin->numBones);
 
-        length = skin->numBoneIds;
-        if (fn_80480D4C(stream, skin->boneIds, length) != length) {
+        size = skin->numBoneIds;
+        if (fn_80480D4C(stream, skin->boneIds, size) != size) {
             return NULL;
         }
-        length = skin->maxNumWeightsForVertex * numVertices;
-        if (fn_80480D4C(stream, skin->indices, length) != length) {
+        size = skin->maxNumWeightsForVertex * numVertices;
+        if (fn_80480D4C(stream, skin->indices, size) != size) {
             return NULL;
         }
-        length = skin->maxNumWeightsForVertex * numVertices;
-        if (fn_80480D4C(stream, skin->weights, length) != length) {
+        size = skin->maxNumWeightsForVertex * numVertices;
+        if (fn_80480D4C(stream, skin->weights, size) != size) {
             return NULL;
         }
-        length = skin->numBones * sizeof(RwMatrix);
-        if (fn_80480D4C(stream, skin->skinToBoneMatrices, length) != length) {
+        size = skin->numBones * sizeof(RwMatrix);
+        if (fn_80480D4C(stream, skin->skinToBoneMatrices, size) != size) {
             return NULL;
         }
     } else {
-        skin->weights = RwMalloc(length + 3, rwMEMHINT_SKIN);
+        skin->weights = RwMalloc(size + 3, rwMEMHINT_SKIN);
         skin->skinToBoneMatrices = (RwMatrix *)skin->weights;
         skin->skinToBoneMatrices = (RwMatrix *)(((RwUInt32)skin->skinToBoneMatrices + 3) & ~3);
         skin->boneIds = (RwUInt8 *)(skin->skinToBoneMatrices + skin->numBones);
 
-        length = skin->numBoneIds;
-        if (fn_80480D4C(stream, skin->boneIds, length) != length) {
+        size = skin->numBoneIds;
+        if (fn_80480D4C(stream, skin->boneIds, size) != size) {
             return NULL;
         }
-        length = skin->numBones * sizeof(RwMatrix);
-        if (fn_80480D4C(stream, skin->skinToBoneMatrices, length) != length) {
+        size = skin->numBones * sizeof(RwMatrix);
+        if (fn_80480D4C(stream, skin->skinToBoneMatrices, size) != size) {
             return NULL;
         }
     }
@@ -209,17 +209,16 @@ RwStream *fn_8044EAD0(RwStream *stream, RpGeometry *geometry) {
 
 /* The size of an atomic's skin chunk: none, but the atomic's bind-pose buffers are given back to
  * its instanced data first */
-RwInt32 fn_8044EE3C(const void *object, RwInt32 offset, RwInt32 size) {
-    RpAtomic *atomic = (RpAtomic *)object;
+RwInt32 fn_8044EE3C(const RpAtomic *atomic) {
     SkinAtomicData *atomicData = RPSKINATOMICGETDATA(atomic);
 
     if (atomicData->positions != NULL) {
-        RpGameCubeInstanceData *instance = (RpGameCubeInstanceData *)(atomic->repEntry + 1);
+        RpGameCubeInstanceData *vbHeader = (RpGameCubeInstanceData *)(atomic->repEntry + 1);
 
-        SKINVERTEXBUFFERENTRY(instance->vertexDescriptors[0].data)->ownerRef = NULL;
-        instance->vertexDescriptors[0].data = atomicData->positions;
+        SKINVERTEXBUFFERENTRY(vbHeader->vertexDescriptors[0].data)->ownerRef = NULL;
+        vbHeader->vertexDescriptors[0].data = atomicData->positions;
         if (atomic->geometry->flags & rpGEOMETRYNORMALS) {
-            instance->vertexDescriptors[1].data = atomicData->normals;
+            vbHeader->vertexDescriptors[1].data = atomicData->normals;
         }
         atomic->repEntry->destroyNotify = fn_8046288C;
         atomicData->positions = NULL;
@@ -402,14 +401,16 @@ RpGameCubeVertexDescBuilder lbl_805E1560;
 /* Describes a skinned geometry's vertices to GX: a matrix index for rigid skins, then indexed
  * positions, normals (or normals, binormals and tangents), prelit colors and texture coordinates
  * in the geometry's vertex format */
-RpGameCubeVertexDescBuilder *fn_8044F4D0(RpGeometry *geometry, RpGameCubeBuiltStream *counts) {
+RpGameCubeVertexDescBuilder *fn_8044F4D0(RpGeometry *geometry,
+                                         RpGameCubeBuiltStream *vertexDataRemapped) {
+    RwUInt32 numAttr;
+    RpGameCubeVertexFormat *vtxFmt;
     RpSkin *skin = fn_8044CCAC(geometry);
-    RpGameCubeVertexFormat *format = GAMECUBEVERTEXFORMAT(geometry);
-    RwInt32 numAttributes;
-    RwInt32 i;
+    RwInt32 j;
 
-    if (format == NULL) {
-        format = fn_80462E1C();
+    vtxFmt = GAMECUBEVERTEXFORMAT(geometry);
+    if (vtxFmt == NULL) {
+        vtxFmt = fn_80462E1C();
     }
 
     fn_8046FC1C(&lbl_805E1560);
@@ -417,40 +418,38 @@ RpGameCubeVertexDescBuilder *fn_8044F4D0(RpGeometry *geometry, RpGameCubeBuiltSt
     if (skin->maxNumWeightsForVertex == 1) {
         fn_8046FF34(&lbl_805E1560, GX_VA_PNMTXIDX, GX_DIRECT);
     }
-    fn_8046FC50(&lbl_805E1560, GX_VA_POS, GX_POS_XYZ, format->posType, format->posFrac);
-    numAttributes = 0;
-    fn_8046FF34(&lbl_805E1560, GX_VA_POS, SKININDEXTYPE(counts[numAttributes].count));
-    numAttributes++;
+    fn_8046FC50(&lbl_805E1560, GX_VA_POS, GX_POS_XYZ, vtxFmt->posType, vtxFmt->posFrac);
+    numAttr = 0;
+    fn_8046FF34(&lbl_805E1560, GX_VA_POS, SKININDEXTYPE(vertexDataRemapped[numAttr].count));
+    numAttr++;
 
     if (geometry->flags & rpGEOMETRYNORMALS) {
-        if (format->normalNbt != 0) {
-            fn_8046FC50(&lbl_805E1560, GX_VA_NBT, GX_NRM_NBT, format->normalType, 0);
-            fn_8046FF34(&lbl_805E1560, GX_VA_NBT, SKININDEXTYPE(counts[numAttributes].count));
+        if (vtxFmt->normalNbt != 0) {
+            fn_8046FC50(&lbl_805E1560, GX_VA_NBT, GX_NRM_NBT, vtxFmt->normalType, 0);
+            fn_8046FF34(&lbl_805E1560, GX_VA_NBT, SKININDEXTYPE(vertexDataRemapped[numAttr].count));
         } else {
-            fn_8046FC50(&lbl_805E1560, GX_VA_NRM, GX_NRM_XYZ, format->normalType, 0);
-            fn_8046FF34(&lbl_805E1560, GX_VA_NRM, SKININDEXTYPE(counts[numAttributes].count));
+            fn_8046FC50(&lbl_805E1560, GX_VA_NRM, GX_NRM_XYZ, vtxFmt->normalType, 0);
+            fn_8046FF34(&lbl_805E1560, GX_VA_NRM, SKININDEXTYPE(vertexDataRemapped[numAttr].count));
         }
-        numAttributes++;
+        numAttr++;
     }
     if (geometry->flags & rpGEOMETRYPRELIT) {
         fn_8046FC50(&lbl_805E1560, GX_VA_CLR0,
-                    format->colorType > GX_RGBX8 ? GX_CLR_RGBA : GX_CLR_RGB, format->colorType, 0);
-        fn_8046FF34(&lbl_805E1560, GX_VA_CLR0, SKININDEXTYPE(counts[numAttributes].count));
-        numAttributes++;
+                    vtxFmt->colorType > GX_RGBX8 ? GX_CLR_RGBA : GX_CLR_RGB, vtxFmt->colorType, 0);
+        fn_8046FF34(&lbl_805E1560, GX_VA_CLR0, SKININDEXTYPE(vertexDataRemapped[numAttr].count));
+        numAttr++;
     }
     if (geometry->flags & (rpGEOMETRYTEXTURED | rpGEOMETRYTEXTURED2)) {
-        RpGameCubeBuiltStream *count = &counts[numAttributes];
-
-        for (i = 0; i < geometry->numTexCoordSets; i++) {
-            fn_8046FC50(&lbl_805E1560, GX_VA_TEX0 + i, GX_TEX_ST, format->texCoordType[i],
-                        format->texCoordFrac[i]);
-            fn_8046FF34(&lbl_805E1560, GX_VA_TEX0 + i, SKININDEXTYPE(count->count));
-            count++;
-            numAttributes++;
+        for (j = 0; j < geometry->numTexCoordSets; j++) {
+            fn_8046FC50(&lbl_805E1560, GX_VA_TEX0 + j, GX_TEX_ST, vtxFmt->texCoordType[j],
+                        vtxFmt->texCoordFrac[j]);
+            fn_8046FF34(&lbl_805E1560, GX_VA_TEX0 + j,
+                        SKININDEXTYPE(vertexDataRemapped[numAttr].count));
+            numAttr++;
         }
     }
 
-    fn_8047046C(&lbl_805E1560, numAttributes);
+    fn_8047046C(&lbl_805E1560, numAttr);
     return &lbl_805E1560;
 }
 
@@ -726,48 +725,48 @@ RwResEntry *fn_8044F9E4(RpGeometry *geometry, void *owner, RwResEntry **ownerRef
 /* Describes a rigid skinned geometry's vertices to GX: a matrix index, then positions, normals
  * (or normals, binormals and tangents), prelit colors and texture coordinates indexed by vertex */
 RpGameCubeVertexDescBuilder *fn_80450448(RpGeometry *geometry) {
-    RpGameCubeVertexFormat *format = GAMECUBEVERTEXFORMAT(geometry);
-    RwUInt32 numVertices = geometry->numVertices; /* compared unsigned */
-    RwInt32 numAttributes;
-    RwInt32 i;
+    RwUInt32 numAttr;
+    RwUInt32 numVerts = geometry->numVertices;
+    RpGameCubeVertexFormat *vtxFmt = GAMECUBEVERTEXFORMAT(geometry);
+    RwInt32 j;
 
-    if (format == NULL) {
-        format = fn_80462E1C();
+    if (vtxFmt == NULL) {
+        vtxFmt = fn_80462E1C();
     }
 
     fn_8046FC1C(&lbl_805E1560);
     fn_8046FC48(&lbl_805E1560, 0);
     fn_8046FF34(&lbl_805E1560, GX_VA_PNMTXIDX, GX_DIRECT);
-    fn_8046FC50(&lbl_805E1560, GX_VA_POS, GX_POS_XYZ, format->posType, format->posFrac);
-    fn_8046FF34(&lbl_805E1560, GX_VA_POS, SKININDEXTYPE(numVertices));
-    numAttributes = 1;
+    fn_8046FC50(&lbl_805E1560, GX_VA_POS, GX_POS_XYZ, vtxFmt->posType, vtxFmt->posFrac);
+    fn_8046FF34(&lbl_805E1560, GX_VA_POS, SKININDEXTYPE(numVerts));
+    numAttr = 1;
 
     if (geometry->flags & rpGEOMETRYNORMALS) {
-        if (format->normalNbt != 0) {
-            fn_8046FC50(&lbl_805E1560, GX_VA_NBT, GX_NRM_NBT, format->normalType, 0);
-            fn_8046FF34(&lbl_805E1560, GX_VA_NBT, SKININDEXTYPE(numVertices));
+        if (vtxFmt->normalNbt != 0) {
+            fn_8046FC50(&lbl_805E1560, GX_VA_NBT, GX_NRM_NBT, vtxFmt->normalType, 0);
+            fn_8046FF34(&lbl_805E1560, GX_VA_NBT, SKININDEXTYPE(numVerts));
         } else {
-            fn_8046FC50(&lbl_805E1560, GX_VA_NRM, GX_NRM_XYZ, format->normalType, 0);
-            fn_8046FF34(&lbl_805E1560, GX_VA_NRM, SKININDEXTYPE(numVertices));
+            fn_8046FC50(&lbl_805E1560, GX_VA_NRM, GX_NRM_XYZ, vtxFmt->normalType, 0);
+            fn_8046FF34(&lbl_805E1560, GX_VA_NRM, SKININDEXTYPE(numVerts));
         }
-        numAttributes = 2;
+        numAttr = 2;
     }
     if (geometry->flags & rpGEOMETRYPRELIT) {
         fn_8046FC50(&lbl_805E1560, GX_VA_CLR0,
-                    format->colorType > GX_RGBX8 ? GX_CLR_RGBA : GX_CLR_RGB, format->colorType, 0);
-        fn_8046FF34(&lbl_805E1560, GX_VA_CLR0, SKININDEXTYPE(numVertices));
-        numAttributes++;
+                    vtxFmt->colorType > GX_RGBX8 ? GX_CLR_RGBA : GX_CLR_RGB, vtxFmt->colorType, 0);
+        fn_8046FF34(&lbl_805E1560, GX_VA_CLR0, SKININDEXTYPE(numVerts));
+        numAttr++;
     }
     if (geometry->flags & (rpGEOMETRYTEXTURED | rpGEOMETRYTEXTURED2)) {
-        for (i = 0; i < geometry->numTexCoordSets; i++) {
-            fn_8046FC50(&lbl_805E1560, GX_VA_TEX0 + i, GX_TEX_ST, format->texCoordType[i],
-                        format->texCoordFrac[i]);
-            fn_8046FF34(&lbl_805E1560, GX_VA_TEX0 + i, SKININDEXTYPE(numVertices));
-            numAttributes++;
+        for (j = 0; j < geometry->numTexCoordSets; j++) {
+            fn_8046FC50(&lbl_805E1560, GX_VA_TEX0 + j, GX_TEX_ST, vtxFmt->texCoordType[j],
+                        vtxFmt->texCoordFrac[j]);
+            fn_8046FF34(&lbl_805E1560, GX_VA_TEX0 + j, SKININDEXTYPE(numVerts));
+            numAttr++;
         }
     }
 
-    fn_8047046C(&lbl_805E1560, numAttributes);
+    fn_8047046C(&lbl_805E1560, numAttr);
     return &lbl_805E1560;
 }
 

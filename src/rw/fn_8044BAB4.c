@@ -33,16 +33,16 @@ RwBool fn_8044BAB4(RpSkin *skin) {
 }
 
 /* Writes the split data of a skin */
-RwStream *fn_8044BB18(RwStream *stream, RpSkin *skin) {
-    SkinSplitData *splitData = &skin->skinSplitData;
+RwStream *fn_8044BB18(RwStream *stream, const RpSkin *skin) {
+    const SkinSplitData *splitData = &skin->skinSplitData;
 
-    if (fn_8047D458(stream, (RwInt32 *)&splitData->boneLimit, sizeof(RwInt32)) == NULL) {
+    if (fn_8047D458(stream, (const RwInt32 *)&splitData->boneLimit, sizeof(RwInt32)) == NULL) {
         return NULL;
     }
-    if (fn_8047D458(stream, (RwInt32 *)&splitData->numMeshes, sizeof(RwInt32)) == NULL) {
+    if (fn_8047D458(stream, (const RwInt32 *)&splitData->numMeshes, sizeof(RwInt32)) == NULL) {
         return NULL;
     }
-    if (fn_8047D458(stream, (RwInt32 *)&splitData->numRLE, sizeof(RwInt32)) == NULL) {
+    if (fn_8047D458(stream, (const RwInt32 *)&splitData->numRLE, sizeof(RwInt32)) == NULL) {
         return NULL;
     }
     if (skin->skinSplitData.numMeshes != 0) {
@@ -110,7 +110,7 @@ RwStream *fn_8044BBFC(RwStream *stream, RpSkin *skin) {
 }
 
 /* The size of a skin's split data in the stream */
-RwInt32 fn_8044BDBC(RpSkin *skin) {
+RwInt32 fn_8044BDBC(const RpSkin *skin) {
     RwInt32 size = 3 * sizeof(RwInt32);
 
     if (skin->skinSplitData.numMeshes != 0) {
@@ -118,6 +118,47 @@ RwInt32 fn_8044BDBC(RpSkin *skin) {
                skin->skinSplitData.numRLE * sizeof(SkinRLE) + 3 * sizeof(RwInt32);
     }
     return size;
+}
+
+/* The compiler expanded the next four functions in their callers. A debug build of another GameCube
+ * game with this version of the library has each of them as a function of its own, with this name
+ * and these parameters. */
+
+/* Whether the material effects plugin is attached to the engine */
+static inline RwBool MatfxPluginIsAttached(void) {
+    return fn_80485DB8(rpID_MATFXPLUGIN) != -1;
+}
+
+/* Whether the toon plugin is attached to the engine */
+static inline RwBool ToonPluginIsAttached(void) {
+    return fn_80485DB8(rpID_TOONPLUGIN) != -1;
+}
+
+/* Puts a skinned atomic in the skin pipeline of a type, or in the generic one when the plugin that
+ * the type needs is not attached */
+static inline RpAtomic *SkinAtomicAttachBestPipeForAttachedPlugins(RpAtomic *atomic, RwInt32 type) {
+    if (!MatfxPluginIsAttached() && type == SKINPIPELINEMATFX) {
+        type = SKINPIPELINEGENERIC;
+    } else if (!ToonPluginIsAttached() && type == SKINPIPELINETOON) {
+        type = SKINPIPELINEGENERIC;
+    }
+    return fn_80451E6C(atomic, type);
+}
+
+/* Puts an atomic whose geometry has a skin in the skin pipeline of a type (no caller uses the
+ * result, so what an atomic without a skin gives is inferred) */
+static inline RpAtomic *SkinAtomicSetup(RpAtomic *atomic, RwInt32 type) {
+    RpGeometry *geometry = atomic->geometry;
+    RpSkin *skin;
+    RpAtomic *success = NULL;
+
+    if (geometry != NULL) {
+        skin = fn_8044CCAC(geometry);
+        if (skin != NULL) {
+            success = SkinAtomicAttachBestPipeForAttachedPlugins(atomic, type);
+        }
+    }
+    return success;
 }
 
 /* Counts the most weights (up to four) that any vertex uses (inferred) */
@@ -237,24 +278,25 @@ RpSkin *fn_8044BDF0(RwUInt32 numVertices, RwUInt32 numBones, RwUInt32 numBoneIds
 
 /* Engine plugin constructor: on first use, opens the pipelines for the plugins present and creates
  * the skin free list and the matrix cache */
-void *fn_8044C174(void *instance, RwInt32 offset, RwInt32 size) {
-    RwUInt32 flags;
+void *fn_8044C174(void *instance, RwInt32 offsetInObject, RwInt32 sizeInObject) {
+    RwUInt32 pipes;
+    RwUInt32 size;
 
     if (lbl_8056D708.numInstances == 0) {
-        flags = SKINPIPELINEOPENGENERIC;
-        if (fn_80485DB8(rpID_MATFXPLUGIN) != -1) {
-            flags |= SKINPIPELINEOPENMATFX;
+        pipes = SKINPIPELINEOPENGENERIC;
+        if (MatfxPluginIsAttached()) {
+            pipes |= SKINPIPELINEOPENMATFX;
         }
-        if (fn_80485DB8(rpID_TOONPLUGIN) != -1) {
-            flags |= SKINPIPELINEOPENTOON;
+        if (ToonPluginIsAttached()) {
+            pipes |= SKINPIPELINEOPENTOON;
         }
-        fn_80451D60(flags);
+        fn_80451D60(pipes);
 
         lbl_8056D708.freeList = fn_8047FC04(sizeof(RpSkin), lbl_805EDD80, 4, lbl_805EDD84,
                                             &lbl_805E1538, rwMEMHINTDUR_GLOBAL | rpID_SKINPLUGIN);
-        lbl_8056D708.matrixCacheUnaligned =
-            RwMalloc(256 * sizeof(RwMatrix) + 15, rwMEMHINTDUR_GLOBAL | rpID_SKINPLUGIN);
-        memset(lbl_8056D708.matrixCacheUnaligned, 0, 256 * sizeof(RwMatrix) + 15);
+        size = 256 * sizeof(RwMatrix) + 15;
+        lbl_8056D708.matrixCacheUnaligned = RwMalloc(size, rwMEMHINTDUR_GLOBAL | rpID_SKINPLUGIN);
+        memset(lbl_8056D708.matrixCacheUnaligned, 0, size);
         lbl_8056D708.matrixCache =
             (RwMatrix *)(((RwUInt32)lbl_8056D708.matrixCacheUnaligned + 15) & ~15);
     }
@@ -283,11 +325,12 @@ void *fn_8044C30C(void *object, RwInt32 offset, RwInt32 size) {
 
 /* Geometry plugin destructor */
 void *fn_8044C324(void *object, RwInt32 offset, RwInt32 size) {
-    RpSkin *skin = RPSKINGEOMETRYGETDATA(object);
+    RpGeometry *geometry = object;
+    RpSkin *skin = RPSKINGEOMETRYGETDATA(geometry);
 
     if (skin != NULL) {
-        fn_8044E758(object);
-        RPSKINGEOMETRYGETDATA(object) = fn_8044CD4C(skin);
+        fn_8044E758(geometry);
+        RPSKINGEOMETRYGETDATA(geometry) = fn_8044CD4C(skin);
     }
     return object;
 }
@@ -299,21 +342,32 @@ void *fn_8044C38C(void *dstObject, const void *srcObject, RwInt32 offset, RwInt3
 
 /* Atomic plugin constructor */
 void *fn_8044C390(void *object, RwInt32 offset, RwInt32 size) {
-    memset(RPSKINATOMICGETDATA(object), 0, sizeof(SkinAtomicData));
+    RpAtomic *atomic = object;
+    SkinAtomicData *atomicData = RPSKINATOMICGETDATA(atomic);
+
+    memset(atomicData, 0, sizeof(SkinAtomicData));
     return object;
 }
 
 /* Atomic plugin destructor */
 void *fn_8044C3D8(void *object, RwInt32 offset, RwInt32 size) {
-    if (RPSKINATOMICGETDATA(object)->hierarchy != NULL) {
-        RPSKINATOMICGETDATA(object)->hierarchy = NULL;
+    RpAtomic *atomic = object;
+    SkinAtomicData *atomicData = RPSKINATOMICGETDATA(atomic);
+
+    if (atomicData->hierarchy != NULL) {
+        atomicData->hierarchy = NULL;
     }
     return object;
 }
 
 /* Atomic plugin copy: shares the hierarchy */
 void *fn_8044C3FC(void *dstObject, const void *srcObject, RwInt32 offset, RwInt32 size) {
-    RPSKINATOMICGETDATA(dstObject)->hierarchy = RPSKINATOMICGETDATA(srcObject)->hierarchy;
+    const RpAtomic *srcAtomic = srcObject;
+    const SkinAtomicData *srcAtomicData = RPSKINATOMICGETDATA(srcAtomic);
+    RpAtomic *dstAtomic = dstObject;
+    SkinAtomicData *dstAtomicData = RPSKINATOMICGETDATA(dstAtomic);
+
+    dstAtomicData->hierarchy = srcAtomicData->hierarchy;
     return dstObject;
 }
 
@@ -322,34 +376,20 @@ RwBool fn_8044C414(void *object, RwInt32 offset, RwInt32 size) {
     RwInt32 type = SKINPIPELINEGENERIC;
     RpAtomic *atomic = object;
 
-    if (fn_80485DB8(rpID_MATFXPLUGIN) != -1 &&
+    if (MatfxPluginIsAttached() &&
         *RWPLUGINOFFSET(RwUInt8, atomic, fn_80458C90(rpID_MATFXPLUGIN)) != 0) {
         type = SKINPIPELINEMATFX;
     }
-    if (atomic->geometry != NULL && fn_8044CCAC(atomic->geometry) != NULL) {
-        if (fn_80485DB8(rpID_MATFXPLUGIN) == -1 && type == SKINPIPELINEMATFX) {
-            type = SKINPIPELINEGENERIC;
-        } else if (fn_80485DB8(rpID_TOONPLUGIN) == -1 && type == SKINPIPELINETOON) {
-            type = SKINPIPELINEGENERIC;
-        }
-        fn_80451E6C(atomic, type);
-    }
+    SkinAtomicSetup(atomic, type);
     return TRUE;
 }
 
 /* Puts a loaded skinned atomic in the skin pipeline given by its rights */
 RwBool fn_8044C4D4(void *object, RwInt32 offset, RwInt32 size, RwUInt32 extraData) {
-    RwInt32 type = extraData;
     RpAtomic *atomic = object;
+    RwInt32 type = extraData;
 
-    if (atomic->geometry != NULL && fn_8044CCAC(atomic->geometry) != NULL) {
-        if (fn_80485DB8(rpID_MATFXPLUGIN) == -1 && type == SKINPIPELINEMATFX) {
-            type = SKINPIPELINEGENERIC;
-        } else if (fn_80485DB8(rpID_TOONPLUGIN) == -1 && type == SKINPIPELINETOON) {
-            type = SKINPIPELINEGENERIC;
-        }
-        fn_80451E6C(atomic, type);
-    }
+    SkinAtomicSetup(atomic, type);
     return TRUE;
 }
 
@@ -420,24 +460,26 @@ RwStream *fn_8044C5FC(RwStream *stream, RwInt32 length, const void *object, RwIn
 RwStream *fn_8044C754(RwStream *stream, RwInt32 length, void *object, RwInt32 offset,
                       RwInt32 size) {
     RpGeometry *geometry = object;
-    RwUInt32 counts;
-    RwUInt32 maxNumWeights;
-    RwUInt32 numBoneIds;
-    RwInt32 numVertices;
+    RwUInt32 skinInfo;
+    RwUInt32 maxWeights;
+    RwUInt32 numBones;
+    RwUInt32 numUsedBones;
+    RwUInt32 numVertices;
     RpSkin *skin;
 
     if (!(geometry->flags & rpGEOMETRYNATIVE)) {
-        if (fn_8047D868(stream, (RwInt32 *)&counts, sizeof(RwUInt32)) == NULL) {
+        if (fn_8047D868(stream, (RwInt32 *)&skinInfo, sizeof(RwUInt32)) == NULL) {
             return NULL;
         }
         numVertices = geometry->numVertices;
-        numBoneIds = (counts >> 8) & 0xFF;
-        maxNumWeights = (counts >> 16) & 0xFF;
-        skin = fn_8044BDF0(numVertices, counts & 0xFF, numBoneIds, maxNumWeights, NULL, NULL, NULL);
+        numBones = skinInfo & 0xFF;
+        numUsedBones = (skinInfo >> 8) & 0xFF;
+        maxWeights = (skinInfo >> 16) & 0xFF;
+        skin = fn_8044BDF0(numVertices, numBones, numUsedBones, maxWeights, NULL, NULL, NULL);
         if (skin == NULL) {
             return NULL;
         }
-        if (numBoneIds != fn_80480D4C(stream, skin->boneIds, numBoneIds)) {
+        if (numUsedBones != fn_80480D4C(stream, skin->boneIds, numUsedBones)) {
             return NULL;
         }
         if (fn_8047D868(stream, (RwInt32 *)skin->vertexBoneIndices,
@@ -448,7 +490,7 @@ RwStream *fn_8044C754(RwStream *stream, RwInt32 length, void *object, RwInt32 of
                         numVertices * sizeof(RwMatrixWeights)) == NULL) {
             return NULL;
         }
-        skin->maxNumWeightsForVertex = maxNumWeights;
+        skin->maxNumWeightsForVertex = maxWeights;
         if (fn_8047D784(stream, &skin->skinToBoneMatrices->right.x,
                         skin->numBones * sizeof(RwMatrix)) == NULL) {
             return NULL;
@@ -552,7 +594,7 @@ RwStream *fn_8044CB6C(RwStream *stream, RwInt32 length, const void *object, RwIn
 
 /* The size of an atomic's skin chunk */
 RwInt32 fn_8044CB70(const void *object, RwInt32 offset, RwInt32 size) {
-    return fn_8044EE3C(object, offset, size);
+    return fn_8044EE3C(object);
 }
 
 /* Attaches the plugin to the engine, atomics and geometries */
@@ -571,7 +613,9 @@ RwBool fn_8044CB90(void) {
 
 /* Sets the hierarchy that animates a skinned atomic */
 RpAtomic *fn_8044CC98(RpAtomic *atomic, RpHAnimHierarchy *hierarchy) {
-    RPSKINATOMICGETDATA(atomic)->hierarchy = hierarchy;
+    SkinAtomicData *atomicData = RPSKINATOMICGETDATA(atomic);
+
+    atomicData->hierarchy = hierarchy;
     return atomic;
 }
 

@@ -139,11 +139,11 @@ CHECK_SIZEOF(SkinVertexBuffer, 0x2);
 
 /* skins */
 RwBool fn_8044BAB4(RpSkin *skin); /* destroys the split data */
-RwStream *fn_8044BB18(RwStream *stream, RpSkin *skin);
+RwStream *fn_8044BB18(RwStream *stream, const RpSkin *skin);
 RwStream *fn_8044BBFC(RwStream *stream, RpSkin *skin);
-RwInt32 fn_8044BDBC(RpSkin *skin);
-RpSkin *fn_8044BDF0(RwUInt32 numVertices, RwUInt32 numBones, RwUInt32 numBoneIds,
-                    RwUInt32 maxNumWeights, RwMatrixWeights *vertexWeights, RwUInt32 *vertexIndices,
+RwInt32 fn_8044BDBC(const RpSkin *skin);
+RpSkin *fn_8044BDF0(RwUInt32 numVertices, RwUInt32 numBones, RwUInt32 numBonesUsed,
+                    RwUInt32 maxWeights, RwMatrixWeights *vertexWeights, RwUInt32 *vertexIndices,
                     RwMatrix *inverseMatrices);
 RwBool fn_8044CB90(void); /* attaches the plugin */
 RpAtomic *fn_8044CC98(RpAtomic *atomic, RpHAnimHierarchy *hierarchy);
@@ -155,22 +155,22 @@ RwUInt32 *fn_8044CDBC(RpSkin *skin);
 /* GameCube (inferred from their use) */
 /* sorts the weights heaviest first and makes the byte weights and indices for the kernels */
 RpSkin *fn_8044E408(RpSkin *skin, RwUInt32 numVertices);
-void *fn_8044D924(void *object, RpGameCubeRenderMesh *renderMesh);         /* instance */
-void *fn_8044DA3C(void *object, RpGameCubeRenderMesh *renderMesh);         /* reinstance */
-RpAtomic *fn_8044DE74(RpAtomic *atomic, RpGameCubeRenderMesh *renderMesh); /* render */
+void *fn_8044D924(void *object, RpGameCubeRenderMesh *pipeData);         /* instance */
+void *fn_8044DA3C(void *object, RpGameCubeRenderMesh *pipeData);         /* reinstance */
+RpAtomic *fn_8044DE74(RpAtomic *atomic, RpGameCubeRenderMesh *pipeData); /* render */
 /* loads a bone matrix into the GX position (and normal) matrix at index */
 void fn_8044DC4C(RwMatrix *matrix, RwUInt32 index, RwBool normals);
 /* loads the bone matrices of a split mesh */
-void fn_8044DD1C(RpSkin *skin, RwInt32 meshIndex, RwBool normals);
+void fn_8044DD1C(RpSkin *skin, RwInt32 mesh, RwBool normals);
 RpGeometry *fn_8044E6BC(RpGeometry *geometry);                 /* instances a skinned geometry */
 RpGeometry *fn_8044E758(RpGeometry *geometry);                 /* releases a skin's instance data */
 RwInt32 fn_8044E7D0(RpGeometry *geometry);                     /* native stream size */
 RwStream *fn_8044E89C(RwStream *stream, RpGeometry *geometry); /* native stream write */
 RwStream *fn_8044EAD0(RwStream *stream, RpGeometry *geometry); /* native stream read */
-RwInt32 fn_8044EE3C(const void *object, RwInt32 offset, RwInt32 size); /* atomic stream size */
+RwInt32 fn_8044EE3C(const RpAtomic *atomic);                   /* atomic stream size */
 /* the instancing of the skin's geometry (inferred) */
-RwResEntry *fn_8044F9E4(RpGeometry *geometry, void *owner, RwResEntry **ownerRef);
-RwResEntry *fn_80450938(RpGeometry *geometry, void *owner, RwResEntry **ownerRef);
+RwResEntry *fn_8044F9E4(RpGeometry *geometry, void *owner, RwResEntry **resEntryOwner);
+RwResEntry *fn_80450938(RpGeometry *geometry, void *owner, RwResEntry **resEntryOwner);
 RwBool fn_80451D60(RwUInt32 flags);                    /* opens the pipelines */
 RwBool fn_80451E0C(void);                              /* closes the pipelines */
 RpAtomic *fn_80451E6C(RpAtomic *atomic, RwInt32 type); /* sets the skin pipeline */
