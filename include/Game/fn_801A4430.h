@@ -11,8 +11,6 @@
 /* Original name unknown; the wrapper invokes its callback only when nonempty. */
 class Unk801A4430Callback {
   public:
-    Unk801A4430Callback();
-    ~Unk801A4430Callback();
     /* Clears m_function (name inferred; out-of-line copy in Game/EnemyRender.cpp at USA
      * 0x802CD250). */
     void Clear() {
@@ -23,8 +21,14 @@ class Unk801A4430Callback {
         m_function = fn;
         return *this;
     }
-    bool fn_801A4A74() const;
-    void fn_801A4A48(EnemyMotionEventArg &event);
+    bool fn_801A4A74() const {
+        return m_function.empty();
+    }
+    void fn_801A4A48(EnemyMotionEventArg &event) {
+        if (!m_function.empty()) {
+            m_function(event);
+        }
+    }
 
     /* 0x00 */ boost::function1<void, EnemyMotionEventArg &> m_function;
 };

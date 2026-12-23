@@ -1,15 +1,9 @@
-/* Animation control, matrix map and event callback; original class and filename unknown.
- * NonMatching: fn_801A44DC and fn_801A4548 are longer than the original's and the matrix map's
- * __find_or_insert instance is shorter; see the note in configure.py. */
+/* Animation control, matrix map and event callback; original class and filename unknown. */
 #include "Game/fn_801A4430.h"
-
-Unk801A4430Callback::Unk801A4430Callback() {}
 
 Unk801A4430::Unk801A4430()
     : m_control(0), m_resourceId(0), m_firstMotionId(0), m_enabled(true), m_matrices(),
       m_callback() {}
-
-Unk801A4430Callback::~Unk801A4430Callback() {}
 
 Unk801A4430::~Unk801A4430() {
     if (m_control != 0) {
@@ -23,7 +17,7 @@ void Unk801A4430::fn_801A4B30(unsigned int resourceId, unsigned int firstMotionI
     m_firstMotionId = firstMotionId;
     if (m_control == 0) {
         m_control = fn_8041B908(resourceId, arg);
-        stMtnControlWorkFlag(m_control, 0, 11, 0);
+        stMtnControlWorkFlag(m_control, 0, ST_MTN_FLG_Y_MOVE, ST_MTN_FLAG_CTRL_SET);
     }
 }
 
@@ -31,16 +25,6 @@ void Unk801A4430::fn_801A4AF0() {
     if (m_control != 0) {
         fn_8041B884(m_control);
         m_control = 0;
-    }
-}
-
-bool Unk801A4430Callback::fn_801A4A74() const {
-    return m_function.empty();
-}
-
-void Unk801A4430Callback::fn_801A4A48(EnemyMotionEventArg &event) {
-    if (!m_function.empty()) {
-        m_function(event);
     }
 }
 
@@ -82,7 +66,7 @@ void Unk801A4430::fn_801A4848(float speed) {
 }
 
 bool Unk801A4430::fn_801A4810() {
-    return stMtnControlWorkFlag(m_control, 0, 3, 1) != 0;
+    return stMtnControlWorkFlag(m_control, 0, 3, ST_MTN_FLAG_CTRL_READ) != 0;
 }
 
 Matrix34 *Unk801A4430::fn_801A46E4(unsigned int nodeId) {
@@ -128,12 +112,15 @@ void Unk801A4430::fn_801A4584(const UnkRotation3 &rotation) {
 }
 
 void Unk801A4430::fn_801A4548(bool enabled) {
-    stMtnControlWorkFlag(m_control, 0, 1, enabled ? 0 : 2);
+    stMtnControlWorkFlag(m_control, 0, ST_MTN_FLG_LOOP,
+                         enabled ? ST_MTN_FLAG_CTRL_SET : ST_MTN_FLAG_CTRL_CLR);
 }
 
 void Unk801A4430::fn_801A44DC(bool enabled) {
-    stMtnControlWorkFlag(m_control, 0, 0, enabled ? 0 : 2);
-    stMtnControlWorkFlag(m_control, 1, 0, enabled ? 0 : 2);
+    stMtnControlWorkFlag(m_control, 0, ST_MTN_FLG_NOTMOVE,
+                         enabled ? ST_MTN_FLAG_CTRL_SET : ST_MTN_FLAG_CTRL_CLR);
+    stMtnControlWorkFlag(m_control, 1, ST_MTN_FLG_NOTMOVE,
+                         enabled ? ST_MTN_FLAG_CTRL_SET : ST_MTN_FLAG_CTRL_CLR);
 }
 
 unsigned short Unk801A4430::fn_801A4494() {
