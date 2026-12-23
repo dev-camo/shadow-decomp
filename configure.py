@@ -4709,16 +4709,13 @@ config.libs = [
                     "-use_lmw_stmw on",
                 ],
             ),
-            # NonMatching: all 39 functions are written and 38 are identical. The original SFMPV_Stop
-            # (4 words) loads the driver handle and compares it with zero without using the result;
-            # ours (2 words) does neither.
             # Matching workaround: -inline auto,deferred. The original .bss holds the variables in
             # the reverse of their declaration order (sfmpv_discard_wsiz first, sfmpv_work last), as
             # a deferred compile lays them out. Without it they come in the order of first use
             # (sfmpv_para first), and SFMPV_Init, SFMPV_Destroy, SFMPV_Create, SFD_SetMpvParaTbl and
             # sfmpv_InitInf differ. Revisit if the original unit's compiler flags are found.
             Object(
-                NonMatching,
+                Matching,
                 "CRI/sfd_mpv.c",
                 extra_cflags=[
                     "-sdata 0",
