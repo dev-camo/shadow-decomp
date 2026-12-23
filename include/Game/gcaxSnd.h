@@ -249,12 +249,12 @@ CHECK_SIZEOF(GcaxLoad, 0x14);
 
 #define GCAX_EVENTS 1024
 
-/* A linear fade of a player value from start to target; the times count down in 5 ms ticks. */
+/* A linear fade of a player value from start to target over time milliseconds. */
 typedef struct GcaxFade {
     /* 0x0 */ f32 target;
     /* 0x4 */ f32 start;
     /* 0x8 */ f32 time;
-    /* 0xC */ f32 remaining; /* negative when no fade runs */
+    /* 0xC */ f32 remaining; /* counts down in 5 ms ticks; negative when no fade runs */
 } GcaxFade;
 CHECK_SIZEOF(GcaxFade, 0x10);
 
