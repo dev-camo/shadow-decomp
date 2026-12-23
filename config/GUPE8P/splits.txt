@@ -1364,6 +1364,10 @@ Game/CharaColliBodyCharInfo.cpp:
 	.data       start:0x805227D8 end:0x805228A8
 	.sdata      start:0x805E4C98 end:0x805E4CB8
 
+Game/UnkObject_800C18AC.cpp:
+	.text       start:0x800C18AC end:0x800C18BC
+	.sbss       start:0x805EE6A8 end:0x805EE6B0
+
 Game/CharaColliGeneral.cpp:
 	.text       start:0x800C18BC end:0x800C384C
 	.rodata     start:0x804B5C70 end:0x804B5DB8

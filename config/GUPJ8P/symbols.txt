@@ -55116,7 +55116,7 @@ instance$localstatic3$Create__Q39Sonicteam6System37CreateStatic<21UnkBuildDate_8
 instance$localstatic3$Create__Q39Sonicteam6System34CreateStatic<18UnkObject_802B585C>Fv = .bss:0x805840E8; // type:object size:0xC scope:weak
 instance$localstatic3$Create__Q39Sonicteam6System34CreateStatic<18UnkObject_802B7534>Fv = .bss:0x805840F4; // type:object size:0x10 scope:weak
 instance$localstatic3$Create__Q39Sonicteam6System34CreateStatic<18UnkObject_802BF214>Fv = .bss:0x80584104; // type:object size:0xC scope:weak
-instance$localstatic3$Create__Q39Sonicteam6System34CreateStatic<18UnkObject_800C18AC>Fv = .bss:0x80584110; // type:object size:0x10 scope:weak
+instance$localstatic3$Create__Q39Sonicteam6System34CreateStatic<18UnkObject_800C18AC>Fv = .bss:0x80584110; // type:object size:0xC scope:weak
 g_firstPathByLetter = .bss:0x80584120; // type:object size:0x6C
 lbl_80583B68 = .bss:0x80584190; // type:object size:0xC scope:local align:4 data:float
 lbl_80583B78 = .bss:0x805841A0; // type:object size:0xC scope:local align:4 data:float
@@ -61985,7 +61985,7 @@ g_gameInfomationUnk_805EE690 = .sbss:0x805EEC98; // type:object size:0x4 data:4b
 g_giPause = .sbss:0x805EEC9C; // type:object size:0x4 data:4byte
 lbl_805EE698 = .sbss:0x805EECA0; // type:object size:0x8
 lbl_805EE6A0 = .sbss:0x805EECA8; // type:object size:0x8
-s_instance__Q39Sonicteam6System87Singleton<18UnkObject_800C18AC,Q39Sonicteam6System34CreateStatic<18UnkObject_800C18AC>> = .sbss:0x805EECB0; // type:object size:0x8 scope:weak data:4byte
+s_instance__Q39Sonicteam6System87Singleton<18UnkObject_800C18AC,Q39Sonicteam6System34CreateStatic<18UnkObject_800C18AC>> = .sbss:0x805EECB0; // type:object size:0x4 scope:weak data:4byte
 lbl_805EECB8 = .sbss:0x805EECB8; // type:object size:0x1 scope:local data:byte
 lbl_805EECBC = .sbss:0x805EECBC; // type:object size:0x1 scope:local data:byte
 lbl_805EECC0 = .sbss:0x805EECC0; // type:object size:0x1 scope:local data:byte

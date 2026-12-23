@@ -74,6 +74,7 @@
 #include "Game/UnkObject_80051734.h"
 #include "Game/UnkObject_800B74B4.h"
 #include "Game/UnkObject_800BB74C.h"
+#include "Game/UnkObject_800C18AC.h"
 #include "Game/UnkObject_801E29CC.h"
 #include "Game/UnkObject_801E59B8.h"
 #include "Game/UnkObject_801E68A4.h"
@@ -121,18 +122,6 @@ using Sonicteam::System::Singleton;
  * use. Their own functions are in files without source yet, so only what this file needs is
  * represented: the constructor (named after its address), the members that have destructors and
  * the size of the static object. The class names are placeholders. */
-
-/* The constructor (0x800C18AC) clears the word at 0x4 and the byte at 0x8. */
-class UnkObject_800C18AC {
-  public:
-    UnkObject_800C18AC();
-
-    /* 0x0 */ u8 field_0x0[0x4];
-    /* 0x4 */ u32 field_0x4;
-    /* 0x8 */ u8 field_0x8;
-    /* 0x9 */ u8 field_0x9[0x10 - 0x9];
-};
-CHECK_SIZEOF(UnkObject_800C18AC, 0x10);
 
 /* No constructor: the static object is zero-filled storage (placeholder name after its
  * accessor). */
@@ -242,7 +231,7 @@ extern "C" void fn_801E59C4(void) {
     UnkSoundManagerSingleton_80053164::Instance();
     UnkTaskGroup_801D0A78::Instance();
     UnkFollowerManagerSingleton_80099954::Instance();
-    Singleton<UnkObject_800C18AC, CreateStatic<UnkObject_800C18AC> >::Instance();
+    UnkObject_800C18AC::Instance();
     WorldSingleton::Instance();
     Singleton<Effect::PJS::EffectManagerPJS,
               CreateStatic<Effect::PJS::EffectManagerPJS> >::Instance();

@@ -2069,6 +2069,7 @@ config.libs = [
             Object(Matching, "Game/CharaColliBaseCharInfo.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/CharaColliBody.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/CharaColliBodyCharInfo.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/UnkObject_800C18AC.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/CharaColliGeneral.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/CharaColliGeneralBone.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/CharaColliGeneralCharInfo.cpp", cflags=cflags_game_cpp),
