@@ -773,13 +773,28 @@ typedef struct RpGameCubeBuiltStream {
 } RpGameCubeBuiltStream;
 CHECK_SIZEOF(RpGameCubeBuiltStream, 0x8);
 
-/* GameCube: a source vertex stream for building instanced data: its data, its kind, and the
- * other streams whose indices go with it (-1 ends the list) (inferred) */
+/* GameCube: the type of a source vertex stream's elements. The names are those of the debug build of
+ * another GameCube game with this version of the library. */
+typedef enum rwDataType {
+    rwNADATATYPE = 0,
+    rwDATATYPE_INT8 = 1,
+    rwDATATYPE_INT16 = 2,
+    rwDATATYPE_INT24 = 3,
+    rwDATATYPE_INT32 = 4,
+    rwDATATYPE_INT64 = 5,
+    rwDATATYPE_REAL = 6,
+    rwDATATYPE_V2D = 7,
+    rwDATATYPE_V3D = 8,
+    rwDATATYPE_V4D = 9,
+    rwDATATYPE_RGBA = 10
+} rwDataType;
+
+/* GameCube: a source vertex stream for building instanced data: its data, the type of its elements,
+ * and the other streams whose indices go with it (-1 ends the list) (inferred) */
 typedef struct RpGameCubeStreamSource {
     /* 0x00 */ void *data;
-    /* 0x04 */ RwInt32 kind;
-    /* 0x08 */ RwInt8 dependencies[4];
-    /* 0x0C */ RwUInt8 field_0xC[0xC];
+    /* 0x04 */ rwDataType type;
+    /* 0x08 */ RwInt8 dependencies[16];
 } RpGameCubeStreamSource;
 CHECK_SIZEOF(RpGameCubeStreamSource, 0x18);
 

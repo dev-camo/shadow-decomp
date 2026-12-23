@@ -251,25 +251,25 @@ RwBool fn_8044EEAC(RpGeometry *geometry, RpGameCubeBuiltStream **builtStreams,
     morphTarget = geometry->morphTarget;
     numStreams = 0;
     streams[numStreams].data = morphTarget->verts;
-    streams[numStreams].kind = 8;
+    streams[numStreams].type = rwDATATYPE_V3D;
     streams[numStreams].dependencies[0] = -1;
     numStreams++;
     if (geometry->flags & rpGEOMETRYNORMALS) {
         streams[numStreams].data = morphTarget->normals;
-        streams[numStreams].kind = 8;
+        streams[numStreams].type = rwDATATYPE_V3D;
         streams[numStreams].dependencies[0] = -1;
         numStreams++;
     }
     if (geometry->flags & rpGEOMETRYPRELIT) {
         streams[numStreams].data = geometry->preLitLum;
-        streams[numStreams].kind = 4;
+        streams[numStreams].type = rwDATATYPE_INT32;
         streams[numStreams].dependencies[0] = -1;
         numStreams++;
     }
     if (geometry->flags & (rpGEOMETRYTEXTURED | rpGEOMETRYTEXTURED2)) {
         for (i = 0; i < geometry->numTexCoordSets; i++) {
             streams[numStreams].data = geometry->texCoords[i];
-            streams[numStreams].kind = 7;
+            streams[numStreams].type = rwDATATYPE_V2D;
             streams[numStreams].dependencies[0] = -1;
             numStreams++;
         }
@@ -280,32 +280,32 @@ RwBool fn_8044EEAC(RpGeometry *geometry, RpGameCubeBuiltStream **builtStreams,
         streams[numStreams].data = skin->indices;
         switch (skin->maxNumWeightsForVertex) {
         case 1:
-            streams[numStreams].kind = 1;
+            streams[numStreams].type = rwDATATYPE_INT8;
             break;
         case 2:
-            streams[numStreams].kind = 2;
+            streams[numStreams].type = rwDATATYPE_INT16;
             break;
         case 3:
-            streams[numStreams].kind = 3;
+            streams[numStreams].type = rwDATATYPE_INT24;
             break;
         case 4:
-            streams[numStreams].kind = 4;
+            streams[numStreams].type = rwDATATYPE_INT32;
             break;
         }
     } else {
         streams[numStreams].data = skin->vertexBoneIndices;
-        streams[numStreams].kind = 4;
+        streams[numStreams].type = rwDATATYPE_INT32;
     }
     streams[numStreams].dependencies[0] = -1;
     numStreams++;
     if (skin->maxNumWeightsForVertex > 1) {
         streams[numStreams].data = skin->weights;
-        streams[numStreams].kind = streams[numStreams - 1].kind;
+        streams[numStreams].type = streams[numStreams - 1].type;
         streams[numStreams].dependencies[0] = -1;
         numStreams++;
     } else {
         streams[numStreams].data = skin->vertexBoneWeights;
-        streams[numStreams].kind = 9;
+        streams[numStreams].type = rwDATATYPE_V4D;
         streams[numStreams].dependencies[0] = -1;
         numStreams++;
     }
