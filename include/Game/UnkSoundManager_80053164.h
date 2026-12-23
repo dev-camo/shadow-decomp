@@ -98,10 +98,10 @@ bool fn_801D5300(UnkSoundManager_80053164 *manager);
  * and -1. */
 void fn_801D51A0(UnkSoundManager_80053164 *manager, int id, s8 arg2, int arg3);
 /* Calls fn_801D7DA0 and ignores manager (behaviour from its body; the return type is inferred).
- * ActStageController's fn_801D3838 calls it for its indices other than 3 and 4. */
+ * fn_801D3838 calls it for its indices other than 3 and 4. */
 void fn_801D5118(UnkSoundManager_80053164 *manager);
 /* Passes name to fn_801D7E10 and ignores manager (behaviour from its body; the return type is
- * inferred). ActStageController's fn_801D3888 passes it ADX file names. */
+ * inferred). fn_801D3888 passes it ADX file names. */
 void fn_801D5138(UnkSoundManager_80053164 *manager, const char *name);
 /* Passes name to fn_801D7F2C and then, with UnkObject_800BB74C, to fn_801E4F70; it ignores manager
  * (behaviour from its body; the return type is inferred). ActStageController passes it ADX file

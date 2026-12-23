@@ -5,7 +5,7 @@
  * PlayerBarrierMagnetEffect.cpp. Member and non-placeholder method names are inferred. Definitions
  * are in reverse address order (deferred inlining emits functions last-defined first). */
 #include "Game/PlayerBarrier.h"
-#include "Game/ActStageController.h"
+#include "Game/fn_801D3838.h"
 #include "Game/EffectElement.h"
 #include "Game/Player.h"
 #include "Game/PlayerBase.h"

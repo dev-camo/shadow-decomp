@@ -1,9 +1,9 @@
 #include "Game/BASwitch.h"
-#include "Game/BKTank.h"
-#include "Game/EscapePlane.h"
 #include "Game/FrameEffectPool.h"
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/UnkObject_800B74B4.h"
+#include "Game/fn_80254E90.h"
+#include "Game/fn_8031E960.h"
 
 const UnkRecord_80176C3C UnkObject_800B74B4::s_records[0x3B] = {
     {0,

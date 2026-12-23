@@ -577,26 +577,6 @@ boost::weak_ptr<CharInfo> SetBKTank::GetCharInfo() {
 
 } // namespace BKTank
 
-bool fn_8031E9CC(void) {
-    fn_8031EBEC();
-    return true;
-}
-
-bool fn_8031E9A8(void) {
-    fn_8031EBA0();
-    return true;
-}
-
-bool fn_8031E984(void) {
-    fn_8031EB54();
-    return true;
-}
-
-bool fn_8031E960(void) {
-    fn_8031EBA4();
-    return true;
-}
-
 GadgetTypeInfo lbl_8055C4F8 = {
     "BK_TANK", fn_8031EA58, fn_8031EA54, 0, 0, 0, 0x898, 1, 0x80, 10, 0,
 };

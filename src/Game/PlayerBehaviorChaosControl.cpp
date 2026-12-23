@@ -2,7 +2,7 @@
  * inferred from the class. Definitions are in reverse address order (deferred inlining emits
  * functions last-defined first). */
 #include "Game/PlayerBehaviorChaosControl.h"
-#include "Game/ActStageController.h"
+#include "Game/fn_801D3838.h"
 #include "Game/CharCommand.h"
 #include "Game/MetersToUnits.h"
 #include "Game/Player.h"

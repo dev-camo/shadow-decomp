@@ -3357,11 +3357,16 @@ Game/Advertise.cpp:
 	.sdata      start:0x805E8AB0 end:0x805E8AC0
 	.sbss       start:0x805EF950 end:0x805EF958
 
+Game/fn_801D3838.cpp:
+	.text       start:0x801D3838 end:0x801D3928
+	.rodata     start:0x804D0330 end:0x804D0400
+	.data       start:0x8053CD28 end:0x8053CD58
+
 Game/ActStageController.cpp:
-	.text       start:0x801D3838 end:0x801D3C38
+	.text       start:0x801D3928 end:0x801D3C38
 	.ctors      start:0x804A9DDC end:0x804A9DE0
-	.rodata     start:0x804D0330 end:0x804D04A8
-	.data       start:0x8053CD28 end:0x8053CDE0
+	.rodata     start:0x804D0400 end:0x804D04A8
+	.data       start:0x8053CD58 end:0x8053CDE0
 	.bss        start:0x805813D0 end:0x80581410
 	.sdata      start:0x805E8AC0 end:0x805E8AD8
 	.sbss       start:0x805EF958 end:0x805EF968
@@ -4482,8 +4487,11 @@ Game/VacuumContainer.cpp:
 	.sbss       start:0x805EFFB0 end:0x805EFFC0
 	.sdata2     start:0x805F7690 end:0x805F76B0
 
+Game/fn_80254E90.cpp:
+	.text       start:0x80254E90 end:0x80254F20
+
 Game/EscapePlane.cpp:
-	.text       start:0x80254E90 end:0x80256670
+	.text       start:0x80254F20 end:0x80256670
 	.ctors      start:0x804A9EF0 end:0x804A9EF4
 	.rodata     start:0x804F49B0 end:0x804F4BC0
 	.data       start:0x80549B10 end:0x80549BD0
@@ -6134,8 +6142,11 @@ Game/DiablonPartsBomb.cpp:
 	.sbss       start:0x805F0AF8 end:0x805F0B10
 	.sdata2     start:0x805F9B28 end:0x805F9B40
 
+Game/fn_8031E960.cpp:
+	.text       start:0x8031E960 end:0x8031E9F0
+
 Game/BKTank.cpp:
-	.text       start:0x8031E960 end:0x80320EE4
+	.text       start:0x8031E9F0 end:0x80320EE4
 	.ctors      start:0x804AA000 end:0x804AA004
 	.rodata     start:0x8050D1B8 end:0x8050D3D8
 	.data       start:0x8055C480 end:0x8055C630
