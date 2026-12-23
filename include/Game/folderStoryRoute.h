@@ -41,11 +41,9 @@ class folderStoryRoute {
     /* 0x008 */ TPjsSceneTour m_storyRoute;                       /* "StoryRoute" */
     /* 0x01C */ TPjsSceneTour m_iconsBG;                          /* "SRIconsBG" */
     /* 0x030 */ TPjsSceneTour m_icons;                            /* "SRIcons" */
-    /* The value of field_0x30 of the object of fn_800BADE8 that the folder last acted on, and
-     * the copy of its field_0x34 that the constructor takes (nothing in this file reads the
-     * copy). */
-    /* 0x044 */ s32 field_0x44;
-    /* 0x048 */ UnkPair_800BADE8 field_0x48;
+    /* The TPauseManager's status that the folder last acted on (nothing in this file reads the
+     * selections). */
+    /* 0x044 */ UnkPauseStatus_800BADE8 m_status;
     /* 0x050 */ SavedataAnalyzer::StoryCheck field_0x50;
 };
 CHECK_SIZEOF(folderStoryRoute, 0x150);

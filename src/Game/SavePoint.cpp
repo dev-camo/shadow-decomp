@@ -200,12 +200,6 @@ void SavePoint::UpdateBody(float dt) {
         if (m_flags.Test(1)) {
             if (CanSave()) {
                 if (fn_80330CB0() && UnkManager_80079808::Instance()->CountCheckpoints() > 0) {
-                    /* Matching workaround: object is declared before parent (here or at the top
-                     * of the function gives the same code) and assigned below. Declared where it
-                     * is assigned, it gets r29 instead of the original's r31, and 3 words differ
-                     * (the two mr and the stw at USA 0x80118000, 0x80118008 and 0x80118010).
-                     * Revisit with the original form of this block. */
-                    TPauseManager *object;
                     Task *parent = UnkTaskManager_8001C4F8::Instance()->GetLayer(11);
                     SavePointSelect::SavePointSelectTask *task =
                         new SavePointSelect::SavePointSelectTask(parent, m_priority);
@@ -218,10 +212,7 @@ void SavePoint::UpdateBody(float dt) {
                     fn_80203970(&lbl_8057D6A0.field_0xA8, true);
                     m_flags.Reset(1);
 
-                    object = fn_800BADE8();
-                    fn_801E2F28(object);
-                    fn_801E2EDC(object);
-                    object->field_0x30 = 0;
+                    TPauseManager::Instance()->Disable();
                 }
             } else {
                 m_flags.Reset(1);
@@ -326,8 +317,7 @@ void SavePoint::OnCancel(SavePointSelect::Args &args) {
         fn_80203970(&lbl_8057D6A0.field_0xA8, false);
     }
 
-    TPauseManager *pause = fn_800BADE8();
-    pause->field_0x30 = 1;
+    TPauseManager::Instance()->Enable();
 }
 
 void SavePoint::OnCommand(CharCommand &command) {

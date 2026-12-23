@@ -26,11 +26,9 @@ EventAction::EventAction() {
 
     lbl_8057D6A0.field_0xC.field_0x10 = 0.0f;
     lbl_8057D6A0.field_0x60.field_0x0 = 0;
-    if (lbl_805EF9F4 != 0) {
-        TPauseManager *pause = lbl_805EF9F4;
-        fn_801E2F28(pause);
-        fn_801E2EDC(pause);
-        pause->field_0x30 = 0;
+    TPauseManager *pause = TPauseManager::Instance();
+    if (pause != 0) {
+        pause->Disable();
     }
 
     s_soundMode = (UnkObject_801723E0::Instance()->field_0x0 == 0) ? 1 : 0;

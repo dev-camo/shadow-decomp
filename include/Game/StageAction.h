@@ -364,8 +364,8 @@ CHECK_SIZEOF(TimeupAction, 0xC);
 
 class EndAction : public IAction {
   public:
-    /* Starts fade-out (fn_80173878(1.0f, 0, 1)), locks stage action requests, closes pause via
-     * fn_800BADE8() (requires non-null TPauseManager), sets
+    /* Starts fade-out (fn_80173878(1.0f, 0, 1)), locks stage action requests, disables the pause
+     * menu (requires non-null TPauseManager), sets
      * UnkManager_8003A840::Instance()->field_0x1810 = 1, and restricts sound via
      * fn_801D4E78(UnkSoundManagerSingleton_80053164::Instance()) (requires live sound manager). */
     EndAction();

@@ -1428,7 +1428,7 @@ config.libs = [
             # name is unknown.
             Object(Matching, "Game/fn_801E29CC.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/LineTarget.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/fn_801E2E30.cpp", cflags=cflags_game_noauto),
+            Object(Matching, "Game/fn_801E2E30.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/Target.cpp", cflags=cflags_game_cpp),
             Object(NonMatching, "Game/TargetManageTask.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/CommandCollision.cpp", cflags=cflags_game_cpp),

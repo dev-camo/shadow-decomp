@@ -48,9 +48,8 @@ TGiPause::~TGiPause() {
 }
 
 /* Without loaded projects the task sets bit 0x1 of m_flags (a finished task, inferred). Otherwise
- * it updates the three folders and, when the object that lbl_805EF9F4 points to exists, sets its
- * byte at 0x4D to 0 when the folderPause or the folderStoryRoute update returned true, otherwise
- * to 1. */
+ * it updates the three folders and, when the pause manager exists, sets its byte at 0x4D to 0 when
+ * the folderPause or the folderStoryRoute update returned true, otherwise to 1. */
 void TGiPause::Update(float dt) {
     if (m_projects.loaded) {
         int count = m_pause->fn_800B9D04();
@@ -58,11 +57,11 @@ void TGiPause::Update(float dt) {
         count += m_storyRoute->fn_800BADF0();
         m_targetWindow->fn_800BC0C0();
 
-        if (lbl_805EF9F4 != 0) {
+        if (TPauseManager::Instance() != 0) {
             if (count != 0) {
-                lbl_805EF9F4->field_0x4D = 0;
+                TPauseManager::Instance()->field_0x4D = 0;
             } else {
-                lbl_805EF9F4->field_0x4D = 1;
+                TPauseManager::Instance()->field_0x4D = 1;
             }
         }
     } else {

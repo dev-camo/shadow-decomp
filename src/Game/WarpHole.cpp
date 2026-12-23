@@ -225,11 +225,7 @@ ManagerTask::ManagerTask(Task *parent, const Vector3 &position,
 
     fn_80203970(&lbl_8057D6A0.field_0xA8, true);
 
-    TPauseManager *object = fn_800BADE8();
-
-    fn_801E2F28(object);
-    fn_801E2EDC(object);
-    object->field_0x30 = 0;
+    TPauseManager::Instance()->Disable();
     m_warpFlags.Reset(1);
 }
 
@@ -251,15 +247,13 @@ ManagerTask::~ManagerTask() {
         }
     }
 
-    TPauseManager *object = fn_800BADE8();
-    object->field_0x30 = 1;
+    TPauseManager::Instance()->Enable();
 }
 
 void ManagerTask::Update(float dt) {
     if (!fn_802E5810(
             Singleton<UnkManager_80117514, CreateStatic<UnkManager_80117514> >::Instance())) {
-        TPauseManager *object = fn_800BADE8();
-        object->field_0x30 = 1;
+        TPauseManager::Instance()->Enable();
     }
 
     switch (m_state) {

@@ -101,10 +101,7 @@ StaffRollTask::StaffRollTask(Task *parent, s32 route, s32 noSkip)
     fn_802051F8(0.75f);
     fn_80204874(&s_fadeColor);
     Singleton<UnkManager_80044254, CreateStatic<UnkManager_80044254> >::Instance()->SetAlpha(1.0f);
-    TPauseManager *pause = fn_800BADE8();
-    fn_801E2F28(pause);
-    fn_801E2EDC(pause);
-    pause->field_0x30 = 0;
+    TPauseManager::Instance()->Disable();
 }
 
 StaffRollTask::~StaffRollTask() {
@@ -125,8 +122,7 @@ StaffRollTask::~StaffRollTask() {
         m_request.data = NULL;
     }
     s_instance = NULL;
-    TPauseManager *pause = fn_800BADE8();
-    pause->field_0x30 = 1;
+    TPauseManager::Instance()->Enable();
 }
 
 void StaffRollTask::Update(float dt) {
