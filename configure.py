@@ -1273,13 +1273,13 @@ config.libs = [
             # .rodata+0x230 in the original and .rodata+0x208 here) and the .rodata addends of four
             # data relocations (the descriptor name, two RTTI names and s_name).
             Object(NonMatching, "Game/ElecCoreWall.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/ElecSearchLight.cpp", cflags=cflags_game_noauto),
+            Object(Matching, "Game/ElecSearchLight.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/ElecSecurityCode.cpp", cflags=cflags_game_cpp),
             Object(
                 Matching, "Game/ElecSecurityCodeGenerator.cpp", cflags=cflags_guarded
             ),
             Object(Matching, "Game/ElecBlock.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/SpringPanel.cpp", cflags=cflags_game_noauto),
+            Object(Matching, "Game/SpringPanel.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/Gadget.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_8015AA84.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/GadgetCharCollision.cpp", cflags=cflags_game_cpp),

@@ -131,16 +131,6 @@ static UnkModelPart_8015FA78 *fn_80154DA0(UnkModelPart_8015FA78 *part, void *use
     return part;
 }
 
-extern "C" void fn_80154C6C(UnkModelAtomicState *state, float t, const UnkDebugColor_802E0E84 &from,
-                            const UnkDebugColor_802E0E84 &to, float t0, float t1) {
-    float ratio = (t - t0) / (t1 - t0);
-
-    state->color.field_0x0 = from.field_0x0 + ratio * (to.field_0x0 - from.field_0x0);
-    state->color.field_0x1 = from.field_0x1 + ratio * (to.field_0x1 - from.field_0x1);
-    state->color.field_0x2 = from.field_0x2 + ratio * (to.field_0x2 - from.field_0x2);
-    state->color.field_0x3 = from.field_0x3 + ratio * (to.field_0x3 - from.field_0x3);
-}
-
 void ElecSearchLight::FadeIn(float dt) {
     UnkModelAtomicState *material1 = m_model->fn_801621F0("mat1");
     UnkModelAtomicState *material2 = m_model->fn_801621F0("mat2");
@@ -159,13 +149,13 @@ void ElecSearchLight::FadeIn(float dt) {
     }
 
     if (m_timer < 0.666667f) {
-        fn_80154C6C(material4, m_timer, s_fadeColor0, s_fadeColor1, 0.0f, 0.666667f);
+        fn_80154C6C(material4, m_timer, 0.0f, 0.666667f, s_fadeColor0, s_fadeColor1);
     } else if (m_timer < 1.0f) {
-        fn_80154C6C(material4, m_timer, s_fadeColor1, s_fadeColor0, 0.666667f, 1.0f);
-        fn_80154C6C(material1, m_timer, s_fadeColor0, s_fadeColor2, 0.666667f, 1.0f);
+        fn_80154C6C(material4, m_timer, 0.666667f, 1.0f, s_fadeColor1, s_fadeColor0);
+        fn_80154C6C(material1, m_timer, 0.666667f, 1.0f, s_fadeColor0, s_fadeColor2);
     } else if (m_timer < 1.5f) {
-        fn_80154C6C(material2, m_timer, s_fadeColor0, s_fadeColor2, 1.0f, 1.5f);
-        fn_80154C6C(material3, m_timer, s_fadeColor0, s_fadeColor2, 1.0f, 1.5f);
+        fn_80154C6C(material2, m_timer, 1.0f, 1.5f, s_fadeColor0, s_fadeColor2);
+        fn_80154C6C(material3, m_timer, 1.0f, 1.5f, s_fadeColor0, s_fadeColor2);
         m_brightness = 1.0f - (1.5f - m_timer) / 0.5f;
     } else {
         m_state = 0;

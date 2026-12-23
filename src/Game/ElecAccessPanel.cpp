@@ -145,8 +145,8 @@ void ElecAccessPanel::UpdateBody(float dt) {
             m_object.reset();
             m_state = 3;
         }
-        fn_80154C6C(m_model->fn_801621F0("mat"), m_timer, s_fadeColorStart, s_fadeColorEnd, 0.0f,
-                    0.5f);
+        fn_80154C6C(m_model->fn_801621F0("mat"), m_timer, 0.0f, 0.5f, s_fadeColorStart,
+                    s_fadeColorEnd);
         break;
     case 3:
         fn_801D53C4(UnkSoundManagerSingleton_80053164::Instance(), 0x7249, &m_charInfo->m_position,

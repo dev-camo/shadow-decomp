@@ -93,9 +93,9 @@ void ElecBarrier::UpdateBody(float dt) {
 
         if (state != 0) {
             if (m_timer < 0.1f) {
-                fn_80154C6C(state, m_timer, s_fadeColorStart, s_fadeColorMiddle, 0.0f, 0.1f);
+                fn_80154C6C(state, m_timer, 0.0f, 0.1f, s_fadeColorStart, s_fadeColorMiddle);
             } else {
-                fn_80154C6C(state, m_timer, s_fadeColorMiddle, s_fadeColorEnd, 0.1f, 1.0f);
+                fn_80154C6C(state, m_timer, 0.1f, 1.0f, s_fadeColorMiddle, s_fadeColorEnd);
             }
         }
         break;

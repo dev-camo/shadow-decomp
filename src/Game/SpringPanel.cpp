@@ -196,11 +196,11 @@ void SpringPanel::UpdateColor() {
     float t = time - (int)time;
 
     if (t < 0.5f) {
-        fn_80154C6C(state, t, s_cycleColor0, s_cycleColor1, 0.0f, 0.5f);
+        fn_80154C6C(state, t, 0.0f, 0.5f, s_cycleColor0, s_cycleColor1);
     } else if (t < 0.8333333f) {
-        fn_80154C6C(state, t, s_cycleColor1, s_cycleColor2, 0.5f, 0.8333333f);
+        fn_80154C6C(state, t, 0.5f, 0.8333333f, s_cycleColor1, s_cycleColor2);
     } else if (t < 1.0f) {
-        fn_80154C6C(state, t, s_cycleColor2, s_cycleColor0, 0.8333333f, 1.0f);
+        fn_80154C6C(state, t, 0.8333333f, 1.0f, s_cycleColor2, s_cycleColor0);
     }
 }
 
