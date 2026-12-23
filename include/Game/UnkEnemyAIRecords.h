@@ -2,8 +2,7 @@
 #define GAME_UNKENEMYAIRECORDS_H
 
 /* Matching workaround: placeholders for two .bss records of EggPawnAI.cpp and GunRobotAI.cpp,
- * together with the shared AI states that both use. UnkEnemyBaseAIRecords.h describes such records
- * and has the one that BkWingLarge.cpp has as well.
+ * together with the shared AI states that both use. UnkEnemyBaseAIRecords.h describes such records.
  *
  * The records of UnkEnemyBaseAIRecords.h end at 0xC0, and that of ReturnHome's accessor, the first
  * state of EnemyWalkerAI.h, is at 0xCC in both files, so one more stands between them. Another one
@@ -16,6 +15,11 @@
  * identified. */
 
 #include "Game/UnkEnemyBaseAIRecords.h"
+#include "layout_check.h"
+
+/* The size and alignment of a destructor record. */
+typedef void *UnkEnemyAIRecord[3];
+CHECK_SIZEOF(UnkEnemyAIRecord, 0xC);
 
 static UnkEnemyAIRecord s_unkRecordBeforeWalkerAI;
 

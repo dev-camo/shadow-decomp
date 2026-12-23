@@ -2,7 +2,7 @@
 #define GAME_UNKENEMYBASEAIRECORDS_H
 
 /* Matching workaround: this header stands for the include list that the original's enemy files have
- * ahead of the AI states of EnemyBaseAI.h, and has a placeholder for one .bss record behind them.
+ * ahead of the AI states of EnemyBaseAI.h.
  *
  * An accessor with a static object that has a destructor puts a 12-byte record, which registers the
  * destructor, into the .bss of every file that sees the accessor's body. A singleton's accessor
@@ -22,10 +22,10 @@
  * UnkSoundManagerUser.h at this place, so including them here is inferred.
  *
  * BkWingLarge.cpp has 18 records before its first own static (at 0xD8), one more than these three,
- * the twelve states of EnemyBaseAI.h and the two of FlyerCommonAI.h give. The object that belongs
- * to it is in .sbss, as the states' are. Nothing in the DOL reads or writes this record, so the
- * class is not known; it may be a state that no enemy uses. Revisit when it or the header behind
- * UnkSoundManagerUser.h is identified. */
+ * the twelve states of EnemyBaseAI.h with known names and the two of FlyerCommonAI.h give. The
+ * object that belongs to it is in .sbss, as the states' are, and nothing in the DOL reads or writes
+ * the record. EnemyBaseAI.h gives it to a state that no enemy uses, UnkEnemyAIState_8019BC58.
+ * Revisit when the header behind UnkSoundManagerUser.h is identified. */
 
 #include "Game/Enemy.h"
 #include "Game/CharaColliAttack.h"
@@ -33,12 +33,5 @@
 
 #include "Game/EnemyBaseAI.h"
 #include "Game/TEnemyAIState.h"
-#include "layout_check.h"
-
-/* The size and alignment of a destructor record. */
-typedef void *UnkEnemyAIRecord[3];
-CHECK_SIZEOF(UnkEnemyAIRecord, 0xC);
-
-static UnkEnemyAIRecord s_unkRecordBehindBaseAI;
 
 #endif
