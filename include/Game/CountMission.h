@@ -17,7 +17,7 @@ class CountMission : public virtual Mission {
     /* Constructs the Mission part with id and index unless a derived class does, stores the other
      * four arguments at 0x8, 0xC, 0x10 and 0x14, constructs the message manager at 0x28 and then
      * makes the virtual call fn_8016AF48 (fn_8016AD9C; the parameter types are inferred). */
-    CountMission(int id, int index, int arg2, int arg3, int arg4, int arg5);
+    CountMission(int id, int index, int arg2, int failureCount, int arg4, int arg5);
     virtual ~CountMission();
     virtual int fn_8016AF38();
     virtual int fn_8016B240(int which);
@@ -31,7 +31,10 @@ class CountMission : public virtual Mission {
     virtual void fn_8016AF48();
 
     /* 0x08 */ int field_0x8;
-    /* 0x0C */ int field_0xC;
+    /* The value of the second counter at which the mission fails; with 0 it cannot fail that way.
+     * The North American Xbox release names the member: "m_FailureCount is 0, so Failure is
+     * disable." (0x22D730). */
+    /* 0x0C */ int m_FailureCount;
     /* 0x10 */ int field_0x10;
     /* 0x14 */ int field_0x14;
     /* 0x18 */ int field_0x18;
