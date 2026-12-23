@@ -94,6 +94,11 @@ static const Unk801A35ACEntry s_modelParts[2][2] = {
     {{4, -1}, {5, 0xC81}},
 };
 
+/* The files of the resource that hold the packs (GetPackId) for the two weapon types (names
+ * inferred). The PS2 release (SLUS-21261) cuts the choice between them to one byte (0x5604AC), the
+ * size that its compiler gives such an enum. */
+enum GunBigfootPack { PACK_VULCAN = 7, PACK_MISSILE = 8 };
+
 const char *GunBigfootTask::s_name = "GunBigfoot";
 
 static const char *s_weaponTypeLabels[2] = {
@@ -257,16 +262,11 @@ void GunBigfoot::fn_801A84DC() {
                 s_weaponKinds[weaponType], -1);
 }
 
-/* Not matching: the original copies the key to r4 before the branch on the weapon type; ours
- * copies it after the branch and adds a copy of the manager to r3 (58 words against 57). */
 void GunBigfoot::fn_801919C0() {
     UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();
     int key = m_resourceKey;
-    int pack = 7;
-    if (m_setData.weaponType != 0) {
-        pack = 8;
-    }
-    unsigned int packId = resources->GetPackId(key, pack);
+    unsigned int packId =
+        resources->GetPackId(key, m_setData.weaponType != 0 ? PACK_MISSILE : PACK_VULCAN);
     unsigned int motionId = resources->GetMotionId(key, 10);
     EnemyDispCommon::field_0x14 = fn_802CDB08(
         key, Unk801A35ACDescriptor(s_modelParts[m_setData.weaponType], 2), packId, motionId);
