@@ -1,6 +1,7 @@
 /* The functions of the matrix class (the original file name is unknown). Definitions are in reverse
  * address order, because deferred inlining emits the last one first. Copy is inlined into the copy
  * constructor and the assignment, which stay calls (see cflags_library in configure.py). */
+#include "Game/fn_80031568.h"
 #include "Game/fn_8040_vector_types.h"
 
 /* Matching workaround: the original indexes all twelve floats as a single array. Using two

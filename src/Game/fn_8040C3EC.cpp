@@ -1,5 +1,6 @@
 /* The functions of the quaternion (the original file name is unknown). Definitions are in reverse
  * address order, because deferred inlining emits the last one first. */
+#include "Game/fn_80031568.h"
 #include "Game/fn_8040_vector_types.h"
 #include <cmath>
 

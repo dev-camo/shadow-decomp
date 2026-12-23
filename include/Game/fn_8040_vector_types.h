@@ -48,10 +48,6 @@ extern "C" {
  * the GravityChangeCollision gadget passes it to the box probe factory fn_800C7C34. */
 extern UnkRotation3 lbl_805E07B8;
 
-/* Stores sin(angle) and cos(angle) through the two pointers. The E3 2005 prototype (G9SJ8P) calls
- * sin and cos directly in RotateZ, so this is probably an inline helper whose out-of-line copy
- * retail calls (inferred). */
-void fn_80031568(float *sine, float *cosine, float angle);
 /* Zeroes the vector (behaviour inferred). */
 void fn_8040E970(UnkRotation3 *vector);
 /* Sets both components to the float at USA (GUPE8P) 0x8051A4E8, 0.0f (behaviour from its body). */
