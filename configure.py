@@ -1775,19 +1775,7 @@ config.libs = [
             # padding and its .data and .sdata with 4; its .sdata2 is allocatable only (A) where
             # this build's is writable (WA).
             Object(Matching, "Game/BkWingSmall.cpp", cflags=cflags_game_cpp),
-            # The split covers the whole original file: USA (GUPE8P) .text 0x80191CF0-0x80193434 (67
-            # functions: the static initialiser at 0x80193314 and 29 adjustment thunks among them)
-            # with its .ctors, .rodata, .data, .bss, .sdata, .sbss and .sdata2. Relocatable
-            # comparison: all 67 functions have identical instructions and relocation targets. Data
-            # by contents, with the linker-discarded copies set aside: .rodata has the BkWormBase
-            # type name before the model tables, where this build places it among the other type
-            # names. The compiled .sdata2 section is writable (WA) where the original's is
-            # allocatable only (A). Linked from source as a diagnostic (normal builds link the
-            # original object), the USA (GUPE8P), Japan (GUPJ8P) and PAL (GUPP8P) DOLs differ in 203
-            # words each, all in this file's ranges: 2 in .text (the loads of two tables that the
-            # type name moves), 162 in .rodata (the type name and the tables and strings after it),
-            # 13 in .data and 26 in .sdata (pointers to those strings).
-            Object(NonMatching, "Game/BkWorm.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/BkWorm.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/FlyerCommonBase.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/GunBeetle.cpp", cflags=cflags_game_noauto),
             # GunRobot: 82 of 84 functions match in USA (GUPE8P), in the original's order. The
