@@ -2108,14 +2108,17 @@ config.libs = [
             Object(Matching, "Game/CharaColliManageTask.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/MotionSequenceModule.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_800C9690.cpp", cflags=cflags_game_cpp),
-            # The set object manager (task name "SetManagerTask", files setid.bin and
-            # stg%04d/stg%04d_*.dat): USA (GUPE8P) .text 0x800C9F68-0x800CBC1C. Not matching; the
-            # normal link uses the original object. 62 of the 65 functions match: fn_800CA408 and
-            # fn_800CAC5C differ only in register numbering (11 and 2 words), and the original's
-            # empty static initializer (0x800CBC18) is not emitted by this source, nor is its
-            # pointer in .ctors. The .sbss also holds the function-local statics in the reverse
-            # order of this object's (the functions' address order).
+            # The set objects of a stage (files setid.bin and stg%04d/stg%04d_*.dat): USA (GUPE8P)
+            # .text 0x800C9F68-0x800CB3AC. Not matching; the normal link uses the original object.
+            # 35 of the 37 functions match: fn_800CA408 and fn_800CAC5C differ only in register
+            # numbering (11 and 2 words). The original has the tag "sky2" behind the other
+            # constants, at a multiple of 8, and the format of fn_800CADBC before that of
+            # fn_800CB368. Both are the other way round here, so the functions from 0x800CB244 on
+            # may be a file of their own.
             Object(NonMatching, "Game/fn_800C9F68.cpp", cflags=cflags_game_noauto),
+            Object(NonMatching, "Game/SetManagerTask.cpp", cflags=cflags_game_cpp),
+            Object(NonMatching, "Game/fn_800CBA58.cpp", cflags=cflags_game_cpp),
+            Object(NonMatching, "Game/fn_800CBB10.cpp", cflags=cflags_game_noauto),
             # The split covers the whole original file: USA (GUPE8P) .text 0x800A25E0-0x800A72E4
             # (174 functions) with its .rodata, .data, .bss, .sdata, .sbss, .sdata2 and .sbss2.
             Object(Matching, "Game/PlayerEffect.cpp", cflags=cflags_game_noauto),
