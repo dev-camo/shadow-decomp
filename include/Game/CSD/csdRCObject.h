@@ -62,7 +62,8 @@ template <class T> class RCPtr : public CBase {
         return *this;
     }
 
-    /* The object, or null for a pointer that holds none. */
+    /* The object, or null for a pointer that holds none: the conversion to T * below under an
+     * invented name. */
     T *Get() const {
         if (m_holder != NULL) {
             return m_holder->m_pObject;
@@ -85,19 +86,16 @@ template <class T> class RCPtr : public CBase {
         return m_holder == other.m_holder;
     }
 
-    /* Signature and comparison inferred from fn_8036C8E0, which reads this pointer's object
-     * first and keeps the result as a bool while it destroys the temporary it compared with.
-     * Matching workaround: the conditional that returns true or false. With the same two locals
-     * and `return object != otherObject;`, or with the comparison in a named bool, GC/2.7 keeps
-     * both objects and compares them after the temporary's destructor (fn_8036C8E0 is then 400
-     * bytes, the original 412); the conditional, like an if and else that return true and false,
-     * gives the bool before the destructor call. Revisit when the form of the original operator
-     * is known. */
-    bool operator!=(const RCPtr &other) const {
-        T *object = m_holder != NULL ? m_holder->m_pObject : NULL;
-        T *otherObject = other.m_holder != NULL ? other.m_holder->m_pObject : NULL;
-
-        return object != otherObject ? true : false;
+    /* The object, or null for a pointer that holds none. A test against null and `!=` between two
+     * pointers go through this conversion; there is no operator!=. The Xbox release, which has the
+     * library's object layer without optimisation, shows it: the tests against null call copies of
+     * this function (0x171A70 for a scene, 0x2B6710 for a texture list), and fn_8036C8E0
+     * (0x2B5970) calls one for both sides of its comparison. */
+    operator T *() const {
+        if (m_holder != NULL) {
+            return m_holder->m_pObject;
+        }
+        return NULL;
     }
 
     /* Releases the held object and takes object, returning this pointer (names inferred; the

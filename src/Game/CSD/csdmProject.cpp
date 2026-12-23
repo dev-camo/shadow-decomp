@@ -106,7 +106,7 @@ int CProject::LoadFile(const char *path) {
         }
 
         RCPtr<CTexList> texList = CreateTexList(project->texListType);
-        if (texList.Get() != NULL) {
+        if (texList != NULL) {
             result = texList->Load(texturePart, textureSize);
             if (result > 0) {
                 SetTexList(texList);
@@ -148,7 +148,7 @@ int CProject::Load(void *file, u32 size, const char *directory) {
         }
 
         RCPtr<CTexList> texList = CreateTexList(project->texListType);
-        if (texList.Get() != NULL) {
+        if (texList != NULL) {
             result = texList->Load(texturePart, textureSize);
             if (result) {
                 SetTexList(texList);
@@ -193,7 +193,7 @@ void CProject::Update(f32 dt) {
 }
 
 void CProject::Draw() {
-    if (GetData() != NULL && m_texList.Get() != NULL) {
+    if (GetData() != NULL && m_texList != NULL) {
         GetRenderState().Enter();
         OrderMap::iterator scene;
         for (scene = m_drawOrder.begin(); scene != m_drawOrder.end(); ++scene) {
@@ -209,7 +209,7 @@ RCPtr<CScene> CProject::CreateScene(const char *name, int motion,
         return RCPtr<CScene>(NULL);
     }
     RCPtr<CScene> scene = fn_8036C0C4(name, creator);
-    if (scene.Get() != NULL) {
+    if (scene != NULL) {
         scene->SetMotion(motion);
     }
     return scene;
@@ -221,7 +221,7 @@ RCPtr<CScene> CProject::fn_8036D7D4(const char *name, const char *motion,
         return RCPtr<CScene>(NULL);
     }
     RCPtr<CScene> scene = fn_8036C0C4(name, creator);
-    if (scene.Get() != NULL) {
+    if (scene != NULL) {
         scene->SetMotion(motion);
     }
     return scene;
@@ -229,7 +229,7 @@ RCPtr<CScene> CProject::fn_8036D7D4(const char *name, const char *motion,
 
 void CProject::fn_8036D700(CScene *scene) {
     RCPtr<CScene> reference = fn_8036CCEC(scene);
-    if (reference.Get() != NULL) {
+    if (reference != NULL) {
         m_removals.push_back(reference);
     }
 }
@@ -396,7 +396,7 @@ void CProject::fn_8036C8E0(OrderChangeList::iterator &change) {
             break;
         }
     }
-    if (scene != NULL) {
+    if (scene != RCPtr<CScene>(NULL)) {
         m_drawOrder.insert(std::pair<f32, RCPtr<CScene> >(scene->fn_80365424(), scene));
     }
 }

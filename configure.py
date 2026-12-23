@@ -1477,12 +1477,8 @@ config.libs = [
             Object(Matching, "Game/BeeFeather.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_8032D518.cpp", cflags=cflags_guarded),
             # Every function matches except the CScene holder's Assign for the DeleteRelease policy
-            # (120 words at 0x8032E840 in USA (GUPE8P)), which passes allocation line 277 of
-            # csdRCObject.h versus native 410. The link discards the object's other 154 functions
-            # (152 weak and two local) and the data that only they use. The kept data match by
-            # contents, but the split's .rodata ends with five bytes of padding, its retained .sbss
-            # spans 21 bytes against the split's 24, and its .sdata2 is writable where the
-            # original's is read-only. Normal links use the original object.
+            # (120 words at 0x8032E840 in USA (GUPE8P)), which differs only in the line of its
+            # allocation (410 of csdRCObject.h in the original).
             Object(NonMatching, "Game/EggLastMechSlotDisp2D.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/EggLastMechSlotSwitch.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/NpcAmy.cpp", cflags=cflags_game_cpp),
