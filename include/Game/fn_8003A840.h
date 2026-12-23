@@ -4,6 +4,7 @@
 #include "Game/HandleUser.h"
 #include "Game/Singleton.h"
 #include "Game/Task.h"
+#include "Game/fn_80169350.h"
 #include <dolphin/types.h>
 #include "layout_check.h"
 
@@ -27,11 +28,24 @@ struct UnkBlockModel_800476D4 {
 };
 CHECK_SIZEOF(UnkBlockModel_800476D4, 0xC);
 
+/* The state of a block's part (names inferred). An enumeration: the PS2 release (SLUS-21261) keeps
+ * it in one byte (0x45DA04). LandALoadMananger moves it on while it loads the part. */
+enum UnkBlockPartState_8003A540 {
+    BLOCK_PART_FREE,
+    /* The loading task exists. */
+    BLOCK_PART_CREATED,
+    /* The archive and the models are loading. */
+    BLOCK_PART_LOADING_MODELS,
+    /* No recovered function stores it; TBlockManage::fn_8003A4C0 counts it as loading. */
+    BLOCK_PART_STATE_3,
+    /* The last model is loaded, the collision world is not. */
+    BLOCK_PART_LOADING_COLLISION,
+    BLOCK_PART_LOADED
+};
+
 /* A block's part as UnkManager_8003A840::CreatePart creates it (placeholder name). */
 struct UnkBlockPart_8003A540 {
-    /* 0 is free. LandALoadMananger sets 1 to 4 while it loads and 5 when the part is loaded (the
-     * land manager frees only parts in state 5; fn_8003A6B4 treats 1 to 4 as still loading). */
-    /* 0x00 */ s32 m_state;
+    /* 0x00 */ UnkBlockPartState_8003A540 m_state;
     /* By world table entry (member name inferred). */
     /* 0x04 */ UnkBlockModel_800476D4 m_models[15];
     /* The world of the archive entry whose name contains "_COLI" (the collision queries of
@@ -82,9 +96,9 @@ class UnkManager_8003A840 : public Sonicteam::System::Singleton<UnkManager_8003A
      * the value that it has converted for the array index (USA (GUPE8P) 0x8003A744); for an int
      * the compiler would convert the index again. */
     UnkBlockPart_8003A540 *CreatePart(UnkBlockFile_8003AB68 *data, s32 block);
-    /* Frees a loaded part (state 5): finishes the objects of its models' handles, destroys their
-     * worlds and the collision world, releases their texture dictionaries and frees the part.
-     * Parts in other states are left as they are. */
+    /* Frees a loaded part (BLOCK_PART_LOADED): finishes the objects of its models' handles,
+     * destroys their worlds and the collision world, releases their texture dictionaries and frees
+     * the part. Parts in other states are left as they are. */
     void FreePart(UnkBlockPart_8003A540 *part);
     /* Frees every part, then the block textures. */
     void FreeAll();
@@ -109,25 +123,30 @@ class UnkManager_8003A840 : public Sonicteam::System::Singleton<UnkManager_8003A
         return s_worldTable[index].world;
     }
 
-    /* Inline helpers, defined in Game/LandManager.cpp. Apart from FreeBlockDict they do not use
-     * the object. */
-    /* The first free part, or null. */
-    inline UnkBlockPart_8003A540 *FindFreePart();
-    /* The two digits after "_TEX" in name, or 0 when name does not contain it. */
-    inline int GetTexIndex(const char *name);
-    /* The cached dictionary index, or null when index is not in 1 to 9. */
-    inline RwTexDictionary *GetTexDict(int index);
-    /* The number of models that use cached dictionary index (index is not checked). */
-    inline s32 GetTexRefCount(int index);
-    /* Stores dict as cached dictionary index (index is not checked). */
-    inline void SetTexDict(int index, RwTexDictionary *dict);
-    /* Counts one more model that uses cached dictionary index (index is not checked). */
-    inline void AddTexRef(int index);
+    /* Small functions of Game/LandManager.cpp. The compiler expands them at every call, so the
+     * game has no copies of them (the PS2 release (SLUS-21261) has one of LoadTexDict, at
+     * 0x469050). */
+    /* Destroys the worlds of the world table. */
+    void DestroyWorlds();
+    /* Loads the dictionary that LoadBlockTextures describes and returns it, or null. */
+    RwTexDictionary *LoadTexDict(const char *path, const char *dictName);
+    /* Destroys the block textures, if any. */
+    void FreeBlockDict();
     /* Counts one model fewer that uses cached dictionary index and destroys the dictionary when
      * no model uses it any more (index is not checked). */
-    inline void ReleaseTexDict(int index);
-    /* Destroys the block textures, if any. */
-    inline void FreeBlockDict();
+    void ReleaseTexDict(int index);
+    /* The two digits after "_TEX" in name, or 0 when name does not contain it. */
+    int GetTexIndex(const char *name);
+    /* The cached dictionary index, or null when index is not in 1 to 9. */
+    RwTexDictionary *GetTexDict(int index);
+    /* The number of models that use cached dictionary index (index is not checked). */
+    s32 GetTexRefCount(int index);
+    /* Stores dict as cached dictionary index (index is not checked). */
+    void SetTexDict(int index, RwTexDictionary *dict);
+    /* Counts one more model that uses cached dictionary index (index is not checked). */
+    void AddTexRef(int index);
+    /* The first free part, or null. */
+    UnkBlockPart_8003A540 *FindFreePart();
 
     /* 0x0000 */ UnkBlockPart_8003A540 m_parts[32];
     /* Not accessed by any recovered function. */
@@ -180,7 +199,7 @@ CHECK_OFFSETOF(UnkManager_8003A840, field_0x1810, 0x1810);
 class LandDispManager : public Task, public HandleUser {
   public:
     /* Names the task after the entry, registers its handle and stores it in the entry. */
-    LandDispManager(Task *parent, int index);
+    LandDispManager(Task *parent, WorldIndex index);
     virtual ~LandDispManager();
     virtual void Update(float dt);
 
@@ -191,7 +210,7 @@ class LandDispManager : public Task, public HandleUser {
     static void FinishAll();
 
     /* The world table entry (member name inferred). */
-    /* 0x30 */ s32 m_index;
+    /* 0x30 */ WorldIndex m_index;
 };
 CHECK_SIZEOF(LandDispManager, 0x38);
 
@@ -201,6 +220,29 @@ CHECK_SIZEOF(LandDispManager, 0x38);
  * Member names are inferred. */
 class LandALoadMananger : public Task {
   public:
+    /* The states (names inferred). An enumeration: the PS2 release (SLUS-21261) keeps m_state in
+     * one byte (0x468A54). The three LOADING states wait for a callback. */
+    enum State {
+        STATE_FINISHED,
+        /* Goes on with READ_ARCHIVE at once. */
+        STATE_START,
+        /* Looks up the cached dictionary of each entry of the archive. */
+        STATE_CHECK_TEXTURES,
+        /* Waits for a dictionary's archive, then starts loading the dictionary. */
+        STATE_READING_TEXTURES,
+        STATE_LOADING_TEXTURES,
+        /* Frees the dictionary's archive and goes back to CHECK_TEXTURES. */
+        STATE_FREE_TEXTURE_FILE,
+        STATE_READ_ARCHIVE,
+        STATE_READING_ARCHIVE,
+        STATE_START_MODELS,
+        STATE_LOADING_MODELS,
+        STATE_START_COLLISION,
+        STATE_LOADING_COLLISION,
+        /* Finishes the task. */
+        STATE_DONE
+    };
+
     /* Registers the task with UnkManager_80014B90 under the name "LandALoadManager". */
     LandALoadMananger(Task *parent, const char *name, int block, UnkBlockPart_8003A540 *part);
     virtual ~LandALoadMananger();
@@ -211,8 +253,9 @@ class LandALoadMananger : public Task {
      * the part. */
     bool LoadModels(UnkBlockPart_8003A540 *part, UnkFile_8004CFB0 *file, int block);
     /* Starts loading the collision world of the first entry of file, from entry 2 on, whose name
-     * contains "_COLI" and returns true; without one, marks the part loaded and returns false. */
-    inline bool LoadCollision(UnkFile_8004CFB0 *file);
+     * contains "_COLI" and returns true; without one, marks the part loaded and returns false.
+     * The compiler expands it in Update. */
+    bool LoadCollision(UnkFile_8004CFB0 *file);
 
     /* The block's name, of which the archive names are made. */
     /* 0x28 */ char m_blockName[0x40];
@@ -222,7 +265,7 @@ class LandALoadMananger : public Task {
     /* 0xAC */ UnkFile_8004CFB0 *m_file;
     /* The archive of the cached dictionary being loaded. */
     /* 0xB0 */ UnkFile_8004CFB0 *m_texFile;
-    /* 0xB4 */ s32 m_state;
+    /* 0xB4 */ State m_state;
     /* The entry of m_file whose cached dictionary is checked next (from 2). */
     /* 0xB8 */ s32 m_entry;
     /* 0xBC */ s32 m_texIndex;

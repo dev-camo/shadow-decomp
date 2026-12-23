@@ -3,6 +3,7 @@
  * address order (deferred inlining emits functions last-defined first). The out-of-line copy of
  * ApplySelectedEntry (0x800477BC) follows RestoreDefaultEntry, the first function that calls it. */
 #include "Game/UnkRenderManager_800289B0.h"
+#include "Game/CreateEmptyWorld.h"
 #include "Game/UnkFileManager_800371D8.h"
 #include "Game/fn_80043C58.h"
 #include "rw/rpworld.h"
@@ -184,11 +185,7 @@ inline void UnkLight_80047D10::AddToWorld(RpWorld *world) {
 }
 
 UnkRenderManager_800289B0::UnkRenderManager_800289B0() {
-    RwBBox box;
-
-    box.inf.x = box.inf.y = box.inf.z = -10000000.0f;
-    box.sup.x = box.sup.y = box.sup.z = 10000000.0f;
-    m_world = RpWorldCreate(&box);
+    m_world = CreateEmptyWorld();
 }
 
 UnkRenderManager_800289B0::~UnkRenderManager_800289B0() {
