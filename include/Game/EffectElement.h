@@ -61,6 +61,9 @@ class EffectElement {
         m_translationSource = 0;
         m_rotationSource = 0;
     }
+    float GetTimeScale() const {
+        return m_timeScale;
+    }
     void SetTimeScale(float scale) {
         m_timeScale = scale;
     }
