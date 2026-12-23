@@ -42,7 +42,7 @@ bool UnkSceneTableB_80170C58::fn_80172400() {
     return false;
 }
 
-bool UnkSceneTableB_80170C58::fn_80172248(UnkFile_8004CFB0 *archive, int index) {
+bool UnkSceneTableB_80170C58::fn_80172248(TOneFile *archive, int index) {
     const char *name = fn_8004CA28(archive, index)->name;
     if (HasExtension(name, ".DFF")) {
         fn_801720D8(name)->field_0x2C->fn_80170730(archive, index);

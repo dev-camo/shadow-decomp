@@ -64,13 +64,13 @@
 #include "Game/Vibration.h"
 #include "Game/Singleton.h"
 #include "Game/UnkManager_80117578.h"
-#include "Game/UnkManager_80013BC4.h"
+#include "Game/TTextureChangeManager.h"
 #include "Game/UnkManager_80074470.h"
 #include "Game/UnkManager_80109D64.h"
 #include "Game/UnkManager_80117514.h"
 #include "Game/TMessageDisp.h"
 #include "boost/weak_ptr.hpp"
-#include "Game/UnkFile_8004CFB0.h"
+#include "Game/TOneFile.h"
 #include "Game/UnkFileManager_800371D8.h"
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/UnkManager_80178678.h"
@@ -87,7 +87,7 @@ using Sonicteam::System::Singleton;
 
 /* The stage archive holds the input for the PATH.PTP read. Its result buffer and the
  * table built from that buffer live until fn_8017743C. Names are inferred. */
-static UnkFile_8004CFB0 *s_stageArchive;
+static TOneFile *s_stageArchive;
 static void *s_pathData;
 static StageManager *s_currentStage;
 static UnkTable_8040E61C *s_pathTable;
@@ -294,7 +294,7 @@ bool StageManager::stageFinalize() {
     fn_80177FA4(Singleton<UnkManager_80117578, CreateStatic<UnkManager_80117578> >::Instance());
     fn_802E5958(Singleton<UnkManager_80117514, CreateStatic<UnkManager_80117514> >::Instance());
     fn_801FAFFC(UnkManager_80109D64::Instance());
-    fn_8004FF84(Singleton<UnkManager_80013BC4, CreateStatic<UnkManager_80013BC4> >::Instance());
+    fn_8004FF84(Singleton<TTextureChangeManager, CreateStatic<TTextureChangeManager> >::Instance());
     fn_800C0388();
     UnkObject_801723E0::Instance()->fn_801743B8();
     fn_801D615C(
@@ -447,7 +447,7 @@ extern "C" void fn_8017777C(int size, void *arg) {
 
 /* Called when the stage archive is loaded: loads the path data (PATH.PTP) in the background when
  * the manager's byte at 0x28 is set, and creates the block manager from each .BDT entry and
- * registers each .ADB entry (texture change data) with UnkManager_80013BC4 (behaviour from its
+ * registers each .ADB entry (texture change data) with TTextureChangeManager (behaviour from its
  * body). */
 extern "C" void fn_801775B0(void *manager) {
     UnkArchiveHeader_8004CFB0 *header;
@@ -483,7 +483,7 @@ extern "C" void fn_801775B0(void *manager) {
         } else if (strstr(entry->name, "ADB") != 0) {
             printf("テクスチャデータチェンジデータ%sの読み込み\n", entry->name);
             void *data = fn_8004C358(s_stageArchive, index, 0, 0);
-            fn_8004FE88(UnkManagerSingleton_80013BC4::Instance(), data);
+            fn_8004FE88(TTextureChangeManagerSingleton::Instance(), data);
             printf("テクスチャデータチェンジデータ%sの読み込み完了\n", entry->name);
         }
     }
@@ -501,7 +501,7 @@ bool StageManager::fn_801774B4(bool background) {
     s_stageArchive = 0;
     sprintf(path, "stg%04d/stg%04d_dat.one", lbl_8057D6A0.field_0xA8.GetStageId(),
             lbl_8057D6A0.field_0xA8.GetStageId());
-    s_stageArchive = new UnkFile_8004CFB0(0, 0);
+    s_stageArchive = new TOneFile(0, 0);
     if (s_stageArchive == 0) {
         return false;
     }

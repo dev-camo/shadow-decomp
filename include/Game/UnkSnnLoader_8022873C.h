@@ -6,7 +6,7 @@
 #include <dolphin/types.h>
 #include "layout_check.h"
 
-class UnkFile_8004CFB0;
+class TOneFile;
 
 /* Placeholder type for the .SNN loader object (original class name unknown; 0x54-byte extent
  * bounded by enclosing constructor fn_80171A68 placing this member at 0x1E0 and the next member at
@@ -46,7 +46,7 @@ extern const char UnkSnnExtension_805F6F80[];
  * Game/UnkLightAnim_80048A44.h). fn_802287C4 also requires non-zero lbl_8057D6A0.field_0x50 when
  * field_0xC >= 0. */
 void fn_8022890C(UnkSnnLoader_8022873C *self);
-bool fn_8022887C(UnkSnnLoader_8022873C *self, UnkFile_8004CFB0 *archive, int index);
+bool fn_8022887C(UnkSnnLoader_8022873C *self, TOneFile *archive, int index);
 u8 fn_80228874(UnkSnnLoader_8022873C *self);
 void fn_80228844(UnkSnnLoader_8022873C *self, float arg1);
 void fn_8022873C(void *data, void *user);

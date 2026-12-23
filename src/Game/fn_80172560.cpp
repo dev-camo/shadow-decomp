@@ -112,7 +112,7 @@ bool UnkSceneTableA_80170C58::fn_80172C30() {
     return false;
 }
 
-bool UnkSceneTableA_80170C58::fn_801729F0(UnkFile_8004CFB0 *archive, int index) {
+bool UnkSceneTableA_80170C58::fn_801729F0(TOneFile *archive, int index) {
     const char *name = fn_8004CA28(archive, index)->name;
     if (HasExtension(name, ".DFF")) {
         UnkSceneActorA_80170C58 *record = fn_801726A0(name);

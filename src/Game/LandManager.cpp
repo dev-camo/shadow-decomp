@@ -12,9 +12,9 @@
 #include "Game/TBlockManage.h"
 #include "Game/TDestroyManager.h"
 #include "Game/UnkArchive_8004CA28.h"
-#include "Game/UnkFile_8004CFB0.h"
+#include "Game/TOneFile.h"
 #include "Game/UnkGlobal_8057D6A0.h"
-#include "Game/UnkManager_80013BC4.h"
+#include "Game/TTextureChangeManager.h"
 #include "Game/UnkManager_80014B90.h"
 #include "Game/UnkObject_80014534.h"
 #include "Game/UnkRenderManager_800289B0.h"
@@ -95,7 +95,7 @@ void UnkManager_8003A840::FreePart(UnkBlockPart_8003A540 *part) {
         for (int i = 0; i < 15; i++) {
             UnkBlockModel_800476D4 *model = &part->m_models[i];
             if (fn_80045A98(model->handle) != NULL) {
-                fn_8004F99C(UnkManagerSingleton_80013BC4::Instance(), model->handle);
+                fn_8004F99C(TTextureChangeManagerSingleton::Instance(), model->handle);
             }
             if (model->world != NULL) {
                 fn_80043A64(model->world, __FILE__, 300);
@@ -270,7 +270,7 @@ bool UnkManager_8003A840::LoadBlockTextures(const char *path, const char *dictNa
 }
 
 RwTexDictionary *UnkManager_8003A840::LoadTexDict(const char *path, const char *dictName) {
-    UnkFile_8004CFB0 *file = new UnkFile_8004CFB0(path, NULL);
+    TOneFile *file = new TOneFile(path, NULL);
     if (file == NULL) {
         return NULL;
     }
@@ -376,7 +376,7 @@ void LandALoadMananger::Update(float dt) {
         m_state = STATE_READ_ARCHIVE;
     case STATE_READ_ARCHIVE:
         m_part->m_state = BLOCK_PART_LOADING_MODELS;
-        m_file = new UnkFile_8004CFB0(NULL, NULL);
+        m_file = new TOneFile(NULL, NULL);
         if (m_file != NULL) {
             if (fn_8004CC6C(m_file, m_path, NULL, NULL, 0, 0)) {
                 m_state = STATE_READING_ARCHIVE;
@@ -401,7 +401,7 @@ void LandALoadMananger::Update(float dt) {
             m_entry++;
             if (m_texIndex != 0) {
                 if (UnkManager_8003A840::Instance()->GetTexRefCount(m_texIndex) == 0) {
-                    m_texFile = new UnkFile_8004CFB0(NULL, NULL);
+                    m_texFile = new TOneFile(NULL, NULL);
                     if (m_texFile != NULL) {
                         char path[0x40];
                         //! @bug The format takes the block's name twice, but only one name is
@@ -457,7 +457,7 @@ void LandALoadMananger::Update(float dt) {
     }
 }
 
-bool LandALoadMananger::LoadModels(UnkBlockPart_8003A540 *part, UnkFile_8004CFB0 *file, int block) {
+bool LandALoadMananger::LoadModels(UnkBlockPart_8003A540 *part, TOneFile *file, int block) {
     bool started = false;
     memset(m_pending, 0, sizeof(m_pending));
     for (int i = 0; i < 15; i++) {
@@ -489,7 +489,7 @@ bool LandALoadMananger::LoadModels(UnkBlockPart_8003A540 *part, UnkFile_8004CFB0
  * 0x805F1C14) stands in front of "_TEX" (0x805F1C1C). The compiler emits a string for the first
  * function that uses it, last function of the file first, and of the functions the game kept,
  * LoadModels uses "_TEX" before Update uses "_COLI". */
-bool LandALoadMananger::LoadCollision(UnkFile_8004CFB0 *file) {
+bool LandALoadMananger::LoadCollision(TOneFile *file) {
     int index = fn_8004C850(file, "_COLI", 2);
     if (index > 0) {
         fn_8004B2F0(file, index, OnCollisionLoaded, this);
@@ -504,7 +504,7 @@ static void OnModelLoaded(void *result, void *user) {
     UnkBlockModel_800476D4 *model = &request->part->m_models[request->index];
     model->world = static_cast<RpWorld *>(result);
     if (model->world != NULL) {
-        model->handle = fn_8004FB78(UnkManagerSingleton_80013BC4::Instance(), model->world, NULL,
+        model->handle = fn_8004FB78(TTextureChangeManagerSingleton::Instance(), model->world, NULL,
                                     request->task->m_path, false, NULL);
         fn_80038120(model->world);
     }

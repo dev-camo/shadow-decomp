@@ -59,7 +59,7 @@
 #include "Game/Render.h"
 #include "Game/UnkLock_800379E4.h"
 #include "Game/UnkManager_80009548.h"
-#include "Game/UnkManager_80013BC4.h"
+#include "Game/TTextureChangeManager.h"
 #include "Game/UnkManager_80014B90.h"
 #include "Game/UnkManager_80044254.h"
 #include "Game/UnkManager_8006F754.h"
@@ -151,7 +151,7 @@ extern "C" void fn_801E59C4(void) {
     UnkCarResources::Instance();
     UnkRenderManagerSingleton_800289B0::Instance();
     UnkLightColliManager_801EEA70::Instance();
-    UnkManagerSingleton_80013BC4::Instance();
+    TTextureChangeManagerSingleton::Instance();
     fn_802E05A8();
     ProbeWorldSingleton::Instance();
     UnkProbeHitPool::Instance();

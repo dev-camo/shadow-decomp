@@ -1,7 +1,8 @@
-/* UnkManager_80013BC4 (placeholder name; USA .text 0x8004F930..0x8005097C). Manages registered
- * .ADB texture-animation assets and spawns TTextureChange tasks for clumps and worlds. Definitions
- * are in reverse address order because the compiler emits them in reverse definition order. */
-#include "Game/UnkManager_80013BC4.h"
+/* TTextureChangeManager (USA (GUPE8P) .text 0x8004F930..0x8005097C) manages registered .ADB
+ * texture-animation assets and spawns TTextureChange tasks for clumps and worlds. The file is named
+ * after its class. Definitions are in reverse address order because the compiler emits them in
+ * reverse definition order. */
+#include "Game/TTextureChangeManager.h"
 #include "Game/TTextureChange.h"
 #include "Game/UnkFileManager_800371D8.h"
 #include "Game/fn_80043C58.h"
@@ -14,16 +15,16 @@ float lbl_805E39A0 = -1.0f;
 static UnkTextureAnimDesc_8004F22C s_pendingDescs[32];
 static int s_pendingDescCount;
 
-UnkManager_80013BC4::UnkManager_80013BC4() {
+TTextureChangeManager::TTextureChangeManager() {
     m_first = NULL;
     m_seen.reserve(0x40);
 }
 
-UnkManager_80013BC4::~UnkManager_80013BC4() {}
+TTextureChangeManager::~TTextureChangeManager() {}
 
 /* Inferred inline helper (name inferred): unlinks and frees a node and its data. Inlining this
  * into fn_8004FF84 matches its linked-list search loop and r29/r30/r31 register allocation. */
-static inline bool RemoveNode(UnkManager_80013BC4 *manager, UnkManagerNode_80013BC4 *node) {
+static inline bool RemoveNode(TTextureChangeManager *manager, UnkManagerNode_80013BC4 *node) {
     UnkManagerNode_80013BC4 *cur = manager->m_first;
     UnkManagerNode_80013BC4 *prev = NULL;
     while (cur != NULL) {
@@ -43,7 +44,7 @@ static inline bool RemoveNode(UnkManager_80013BC4 *manager, UnkManagerNode_80013
     return false;
 }
 
-extern "C" void fn_8004FF84(UnkManager_80013BC4 *manager) {
+extern "C" void fn_8004FF84(TTextureChangeManager *manager) {
     while (manager->m_first != NULL) {
         RemoveNode(manager, manager->m_first);
     }
@@ -51,7 +52,7 @@ extern "C" void fn_8004FF84(UnkManager_80013BC4 *manager) {
     fn_8005001C();
 }
 
-UnkManagerNode_80013BC4 *fn_8004FE88(UnkManager_80013BC4 *manager, void *data) {
+UnkManagerNode_80013BC4 *fn_8004FE88(TTextureChangeManager *manager, void *data) {
     UnkManagerNode_80013BC4 *cur;
     UnkTextureAnimData_8004F0A4 *anim;
     int i;
@@ -91,7 +92,7 @@ UnkManagerNode_80013BC4 *fn_8004FE88(UnkManager_80013BC4 *manager, void *data) {
 
 /* Matching workaround: calling RemoveNode(manager, node) swaps r30 and r31, so the loop is kept
  * directly here. */
-bool fn_8004FE00(UnkManager_80013BC4 *manager, UnkManagerNode_80013BC4 *node) {
+bool fn_8004FE00(TTextureChangeManager *manager, UnkManagerNode_80013BC4 *node) {
     UnkManagerNode_80013BC4 *cur = manager->m_first;
     UnkManagerNode_80013BC4 *prev = NULL;
     while (cur != NULL) {
@@ -111,7 +112,7 @@ bool fn_8004FE00(UnkManager_80013BC4 *manager, UnkManagerNode_80013BC4 *node) {
     return false;
 }
 
-extern "C" bool fn_8004FCC8(UnkManager_80013BC4 *manager, void *target) {
+extern "C" bool fn_8004FCC8(TTextureChangeManager *manager, void *target) {
     for (std::vector<UnkSeenEntry_80013BC4>::iterator it = manager->m_seen.begin();
          it != manager->m_seen.end(); ++it) {
         if (it->m_object == target) {
@@ -141,7 +142,7 @@ extern "C" RpMaterial *fn_8004FC34(RpMaterial *material, void *data) {
     return material;
 }
 
-extern "C" UnkHandle_80039ED4 fn_8004FB78(UnkManager_80013BC4 *manager, RpWorld *world,
+extern "C" UnkHandle_80039ED4 fn_8004FB78(TTextureChangeManager *manager, RpWorld *world,
                                           UnkManagerNode_80013BC4 *node, const char *name,
                                           bool checkSeen, Task *parent) {
     s_pendingDescCount = 0;
@@ -185,7 +186,7 @@ extern "C" RpAtomic *fn_8004FAA4(RpAtomic *atomic, void *data) {
     return atomic;
 }
 
-extern "C" UnkHandle_80039ED4 fn_8004F9E8(UnkManager_80013BC4 *manager, RpClump *clump,
+extern "C" UnkHandle_80039ED4 fn_8004F9E8(TTextureChangeManager *manager, RpClump *clump,
                                           UnkManagerNode_80013BC4 *node, const char *name,
                                           bool checkSeen, Task *parent) {
     if (checkSeen && fn_8004FCC8(manager, clump)) {
@@ -200,7 +201,7 @@ extern "C" UnkHandle_80039ED4 fn_8004F9E8(UnkManager_80013BC4 *manager, RpClump 
     return fn_8004F930(manager, name, parent);
 }
 
-extern "C" void fn_8004F99C(UnkManager_80013BC4 *manager, UnkHandle_80039ED4 handle) {
+extern "C" void fn_8004F99C(TTextureChangeManager *manager, UnkHandle_80039ED4 handle) {
     (void)manager;
     HandleUser *user = fn_80045A98(handle);
     if (user != NULL) {
@@ -208,7 +209,7 @@ extern "C" void fn_8004F99C(UnkManager_80013BC4 *manager, UnkHandle_80039ED4 han
     }
 }
 
-extern "C" UnkHandle_80039ED4 fn_8004F930(UnkManager_80013BC4 *manager, const char *name,
+extern "C" UnkHandle_80039ED4 fn_8004F930(TTextureChangeManager *manager, const char *name,
                                           Task *parent) {
     (void)manager;
     if (s_pendingDescCount != 0) {

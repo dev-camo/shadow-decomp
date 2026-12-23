@@ -4,7 +4,7 @@
 #include "rw/rwcore.h"
 #include "layout_check.h"
 
-class UnkFile_8004CFB0;
+class TOneFile;
 
 /* ".CEN", the extension of the files that UnkCenFile_80329514 reads. TPjsEventActionScene tests
  * names against it too (fn_80170E5C). */
@@ -33,7 +33,7 @@ class UnkCenFile_80329514 {
      * true. Otherwise it returns false. Unchecked: the entry lookup must succeed, the name must
      * fit in m_name (0x40 bytes with its terminator), and the reader must stay alive until the
      * archive calls Parse. */
-    bool Load(UnkFile_8004CFB0 *archive, int index);
+    bool Load(TOneFile *archive, int index);
     /* Finds the first key, the last one excluded, whose time is at or before time while the
      * next key's time is after it, and stores its index in TPjsEventActionData::s_keyIndex and its
      * position in s_keyPosition; a file without keys gives index 0 and a zero position. When no

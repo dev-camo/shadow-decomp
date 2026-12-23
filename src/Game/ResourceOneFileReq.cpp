@@ -5,9 +5,9 @@
 #include "Game/CSD/csdmProject.h"
 #include "Game/Singleton.h"
 #include "Game/UnkArchive_8004CA28.h"
-#include "Game/UnkFile_8004CFB0.h"
+#include "Game/TOneFile.h"
 #include "Game/UnkFileManager_800371D8.h"
-#include "Game/UnkManager_80013BC4.h"
+#include "Game/TTextureChangeManager.h"
 #include "Game/UnkRasterCache_802E0514.h"
 #include "Game/UnkTable_8040E61C.h"
 #include "Game/UnkVertexFormats_800144C8.h"
@@ -245,13 +245,13 @@ static inline void DestroyTexList(UnkTexNode_8006B7C8 *texList) {
     delete texList;
 }
 
-/* Original leaks the 0x58-byte UnkFile_8004CFB0 when fn_8004CAF8 fails, and also when the archive
+/* Original leaks the 0x58-byte TOneFile when fn_8004CAF8 fails, and also when the archive
  * has no entries (returning early with field_0x4 still 0 so the next call reopens the archive). */
 void ResourceOneFileReq::UnkSlot1() {
-    UnkFile_8004CFB0 *file;
+    TOneFile *file;
     switch (field_0x4) {
     case 0:
-        file = new UnkFile_8004CFB0(field_0x8.c_str(), NULL);
+        file = new TOneFile(field_0x8.c_str(), NULL);
         if (file != NULL && fn_8004CAF8(file)) {
             field_0x18 = file->GetHeader()->m_entryCount;
             if (field_0x18 <= 0) {
@@ -370,7 +370,7 @@ u32 ResourceOneFileReq::UnkSlot14(const char *name) {
     return 0;
 }
 
-bool ResourceOneFileReq::LoadFiles(UnkFile_8004CFB0 *file) {
+bool ResourceOneFileReq::LoadFiles(TOneFile *file) {
     UnkTexNode_8006B7C8 *texList = NULL;
     int index;
     UnkArchiveEntry_8004CA28 *entry;
@@ -481,7 +481,7 @@ bool ResourceOneFileReq::LoadFiles(UnkFile_8004CFB0 *file) {
         } else if (HasExtension(entry->name, ".ADB")) {
             field_0x14[i].data = fn_8004C358(file, index, NULL, NULL);
             field_0x14[i].node =
-                fn_8004FE88(UnkManagerSingleton_80013BC4::Instance(), field_0x14[i].data);
+                fn_8004FE88(TTextureChangeManagerSingleton::Instance(), field_0x14[i].data);
             field_0x14[i].type = UnkResourceOneFileReqRecord::TYPE_ADB;
             field_0x14[i].size = entry->field_0x2C;
         }
@@ -498,7 +498,7 @@ bool ResourceOneFileReq::LoadFiles(UnkFile_8004CFB0 *file) {
     return true;
 }
 
-bool ResourceOneFileReq::LoadBinRequests(UnkFile_8004CFB0 *file) {
+bool ResourceOneFileReq::LoadBinRequests(TOneFile *file) {
     UnkArchiveEntry_8004CA28 *entry;
     for (UnkResourceRequestList_80575EE4::iterator it = field_0x1C.begin(); it != field_0x1C.end();
          ++it) {
@@ -580,7 +580,7 @@ bool ResourceOneFileReq::UnloadFiles() {
             }
             break;
         case UnkResourceOneFileReqRecord::TYPE_ADB:
-            fn_8004FE00(UnkManagerSingleton_80013BC4::Instance(), field_0x14[i].node);
+            fn_8004FE00(TTextureChangeManagerSingleton::Instance(), field_0x14[i].node);
             break;
         }
         field_0x14[i].data = NULL;
@@ -607,7 +607,7 @@ bool ResourceOneFileReq::UnloadFiles() {
     return true;
 }
 
-void ResourceOneFileReq::AddBinDependencies(UnkBinTable_80069C7C *table, UnkFile_8004CFB0 *file) {
+void ResourceOneFileReq::AddBinDependencies(UnkBinTable_80069C7C *table, TOneFile *file) {
     if (table == NULL || file == NULL) {
         return;
     }

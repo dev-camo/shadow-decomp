@@ -12,7 +12,7 @@ struct RpWorld;
 struct RwCamera;
 struct RwTexDictionary;
 struct UnkBlockFile_8003AB68;
-class UnkFile_8004CFB0;
+class TOneFile;
 class LandDispManager;
 
 /* One model of a block part (placeholder name; its implicit constructor, at USA (GUPE8P)
@@ -251,20 +251,20 @@ class LandALoadMananger : public Task {
     /* Starts loading model i of part from the first entry of file, from entry 2 on, whose name
      * contains the tag of world table entry i, and returns whether it started any. Stores block in
      * the part. */
-    bool LoadModels(UnkBlockPart_8003A540 *part, UnkFile_8004CFB0 *file, int block);
+    bool LoadModels(UnkBlockPart_8003A540 *part, TOneFile *file, int block);
     /* Starts loading the collision world of the first entry of file, from entry 2 on, whose name
      * contains "_COLI" and returns true; without one, marks the part loaded and returns false.
      * The compiler expands it in Update. */
-    bool LoadCollision(UnkFile_8004CFB0 *file);
+    bool LoadCollision(TOneFile *file);
 
     /* The block's name, of which the archive names are made. */
     /* 0x28 */ char m_blockName[0x40];
     /* The block's archive: "<name>/<name>_<block>.one". */
     /* 0x68 */ char m_path[0x40];
     /* 0xA8 */ UnkBlockPart_8003A540 *m_part;
-    /* 0xAC */ UnkFile_8004CFB0 *m_file;
+    /* 0xAC */ TOneFile *m_file;
     /* The archive of the cached dictionary being loaded. */
-    /* 0xB0 */ UnkFile_8004CFB0 *m_texFile;
+    /* 0xB0 */ TOneFile *m_texFile;
     /* 0xB4 */ State m_state;
     /* The entry of m_file whose cached dictionary is checked next (from 2). */
     /* 0xB8 */ s32 m_entry;

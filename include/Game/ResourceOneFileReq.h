@@ -8,7 +8,7 @@
 #include <vector>
 #include "layout_check.h"
 
-class UnkFile_8004CFB0;
+class TOneFile;
 struct UnkBinTable_80069C7C;
 
 /* Matching workaround: wrapping the 32-byte name buffer in a struct and writing an inline copy
@@ -113,10 +113,10 @@ class ResourceOneFileReq : public Resource {
     virtual u32 UnkSlot13(int index);
     virtual u32 UnkSlot14(const char *name);
 
-    bool LoadFiles(UnkFile_8004CFB0 *file);
-    bool LoadBinRequests(UnkFile_8004CFB0 *file);
+    bool LoadFiles(TOneFile *file);
+    bool LoadBinRequests(TOneFile *file);
     bool UnloadFiles();
-    void AddBinDependencies(UnkBinTable_80069C7C *table, UnkFile_8004CFB0 *file);
+    void AddBinDependencies(UnkBinTable_80069C7C *table, TOneFile *file);
     void AddIndexRequest(int index);
 
     /* 0x04 */ int field_0x4;

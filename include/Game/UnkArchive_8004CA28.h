@@ -5,7 +5,7 @@
 #include <cstdint>
 #include <cstring>
 #include "Game/TExpandBG.h"
-#include "Game/UnkFile_8004CFB0.h"
+#include "Game/TOneFile.h"
 #include "layout_check.h"
 
 /* Pre-0.60 archive entry layout (placeholder name): in archives up to version 0.59, the three
@@ -22,18 +22,17 @@ extern "C" {
 /* Returns entry index of the archive, or null when the archive has neither a non-zero word at
  * 0x2C nor a non-empty string at 0x0, when index is below 2, or when index is not below 2 plus
  * the count at 0x10 of the object that the archive's word at 0x34 points to. */
-UnkArchiveEntry_8004CA28 *fn_8004CA28(const UnkFile_8004CFB0 *archive, int index);
+UnkArchiveEntry_8004CA28 *fn_8004CA28(const TOneFile *archive, int index);
 /* Creates the 0x60-byte TOneFileAsync<void> task that loads entry index. With a callback it returns
  * null, and the task later passes its result pointer (null when the read failed) and user to
  * the callback. Without one it steps the task itself (TOneFileAsync<void>::Step) until the task
  * finishes and returns the result pointer. */
-void *fn_8004C358(UnkFile_8004CFB0 *archive, int index, UnkArchiveCallback_8004C358 callback,
-                  void *user);
+void *fn_8004C358(TOneFile *archive, int index, UnkArchiveCallback_8004C358 callback, void *user);
 /* Copies or decompresses entry index of archive into buffer and returns the byte count written
  * (0 when archive is not loaded, the entry is missing, or the read is queued with callback;
  * fn_80043FB8's result when bit 0 of the entry's word at 0x34 is set; otherwise the entry's word
  * at 0x2C) (behaviour from its body). */
-u32 fn_8004C748(const UnkFile_8004CFB0 *archive, int index, void *buffer, ExpandCallback callback,
+u32 fn_8004C748(const TOneFile *archive, int index, void *buffer, ExpandCallback callback,
                 void *user);
 }
 

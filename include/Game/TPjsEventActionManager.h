@@ -144,7 +144,7 @@ CHECK_SIZEOF(TPjsEventActionManager, 0x90);
 struct UnkManagerNode_80013BC4;
 struct UnkCameraMotion_80012510;
 struct RwTexDictionary;
-class UnkFile_8004CFB0;
+class TOneFile;
 class UnkActor_80170A9C;
 
 /* The event model that an actor belongs to, an index into lbl_804C39E0 (names inferred). The PS2
@@ -215,7 +215,7 @@ struct UnkSceneTrack_80171B38 {
     void fn_80171ECC();
     /* When archive entry index is a .SNB file, keeps its name, requests it (fn_80171B54) and
      * returns true. */
-    bool fn_80171DEC(UnkFile_8004CFB0 *archive, int index);
+    bool fn_80171DEC(TOneFile *archive, int index);
 };
 CHECK_SIZEOF(UnkSceneTrack_80171B38, 0x60);
 
@@ -252,7 +252,7 @@ struct UnkSceneTableA_80170C58 {
      * world index and opacity of its event model (fn_80170730), .MTN as a motion of the CLONE part
      * for the slot after "_CT" (fn_80170540), .BON (fn_801703EC), .DMA (fn_8017061C). Returns
      * false for other kinds. */
-    bool fn_801729F0(UnkFile_8004CFB0 *archive, int index);
+    bool fn_801729F0(TOneFile *archive, int index);
     /* Returns the record of the actor that fileName belongs to, creating the actor in the first
      * free record when none has its name; null when the table is full. */
     UnkSceneActorA_80170C58 *fn_801726A0(const char *fileName);
@@ -307,7 +307,7 @@ struct UnkSceneTableB_80170C58 {
     /* Gives archive entry index to the actor its name belongs to: .DFF as its model (fn_80170730),
      * .MTN as a motion for the slot after "_CT" (fn_80170540), .BON (fn_801703EC). Returns false
      * for other kinds. */
-    bool fn_80172248(UnkFile_8004CFB0 *archive, int index);
+    bool fn_80172248(TOneFile *archive, int index);
     /* Returns the record of the actor that fileName belongs to, creating the actor in the first
      * free record when none has its name; null when the table is full. */
     UnkSceneActorB_80170C58 *fn_801720D8(const char *fileName);
@@ -409,7 +409,7 @@ class TPjsEventActionScene : public TPjsEventActionData, public Task {
     /* 0x40 */ char field_0x40[0x20];
     /* 0x60 */ LoadState m_loadState;
     /* The event archive while it is open; released once it has no pending reads. */
-    /* 0x64 */ UnkFile_8004CFB0 *field_0x64;
+    /* 0x64 */ TOneFile *field_0x64;
     /* While it is set, Update does not advance the scene once it has loaded. The manager's
      * fn_80172F48 and Update set and clear it. */
     /* 0x68 */ bool field_0x68;

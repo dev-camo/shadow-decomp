@@ -12,7 +12,7 @@
 #include "Game/DebugDispCylinder.h"
 #include "Game/DebugDispLine.h"
 #include "Game/DebugDispSphere.h"
-#include "Game/UnkFile_8004CFB0.h"
+#include "Game/TOneFile.h"
 #include "Game/Render.h"
 #include "Game/UnkTaskManager_8001C4F8.h"
 #include "Game/UnkWorld_80021B08.h"
@@ -183,7 +183,7 @@ void DebugDisp::Update(float) {
 
 /* The allocation is not checked: a failed allocation passes null to the loader functions. */
 void DebugDisp::LoadModels() {
-    UnkFile_8004CFB0 *file = new UnkFile_8004CFB0("DebugModels.one", NULL);
+    TOneFile *file = new TOneFile("DebugModels.one", NULL);
 
     lbl_805F06DC = file->LoadClump("sphere_model.dff");
     lbl_805F06E0 = file->LoadClump("cube_model.dff");

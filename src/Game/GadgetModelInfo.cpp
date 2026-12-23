@@ -19,7 +19,7 @@
 #include "Game/ToRwMatrix.h"
 #include "Game/fn_80169350.h"
 #include "Game/HandleUser.h"
-#include "Game/UnkManager_80013BC4.h"
+#include "Game/TTextureChangeManager.h"
 #include "Game/FrameRotationAxes.h"
 #include "Game/UnkAtomicData_80037E0C.h"
 #include "Game/UnkModelAtomicState.h"
@@ -498,7 +498,7 @@ bool GadgetModelInfo::CreateModelSub(int index, bool arg1) {
             RwTexDictionarySetCurrent(textures);
             UnkManagerNode_80013BC4 *node = static_cast<UnkManagerNode_80013BC4 *>(
                 resources->GetData(field_0x70, part.field_0x10->motionName));
-            part.field_0xC = fn_8004F9E8(UnkManagerSingleton_80013BC4::Instance(), part.field_0x0,
+            part.field_0xC = fn_8004F9E8(TTextureChangeManagerSingleton::Instance(), part.field_0x0,
                                          node, part.field_0x10->motionName, true, 0);
         }
         part.field_0x0 = RpClumpClone(part.field_0x0);

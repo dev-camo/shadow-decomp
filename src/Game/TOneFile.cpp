@@ -1,7 +1,7 @@
-/* UnkFile_8004CFB0 (placeholder name, USA 0x8004AC50..0x8004D3FC) loads and releases .one
- * archives. TOneFileAsync<T> loads individual entries. TOneFileNotice delivers completion
- * callbacks for synchronous copies on the next task update. */
-#include "Game/UnkFile_8004CFB0.h"
+/* TOneFile (USA (GUPE8P) 0x8004AC50..0x8004D3FC) loads and releases .one archives. TOneFileAsync<T>
+ * loads individual entries. TOneFileNotice delivers completion callbacks for synchronous copies on
+ * the next task update. The file is named after its class. */
+#include "Game/TOneFile.h"
 #include "Game/Heap.h"
 #include "Game/Singleton.h"
 #include "Game/TExpandBG.h"
@@ -30,10 +30,10 @@ Task *lbl_805EE190;
 s32 lbl_805EE194;
 
 extern "C" {
-void fn_8004CD10(UnkFile_8004CFB0 *file);
+void fn_8004CD10(TOneFile *file);
 void fn_8004CC00(UnkFileRequest_80045044 *request);
-bool fn_8004CB20(UnkFile_8004CFB0 *file);
-bool fn_8004CA98(UnkFile_8004CFB0 *file, void *buffer, u32 size);
+bool fn_8004CB20(TOneFile *file);
+bool fn_8004CA98(TOneFile *file, void *buffer, u32 size);
 void fn_8004AD5C(ExpandCallback callback, int size, void *user);
 }
 
@@ -53,7 +53,7 @@ class TOneFileNotice : public Task {
 };
 CHECK_SIZEOF(TOneFileNotice, 0x38);
 
-/* Asynchronous (or synchronously stepped) loader task for one entry of an UnkFile_8004CFB0 archive
+/* Asynchronous (or synchronously stepped) loader task for one entry of a TOneFile archive
  * (class name from RTTI; member and method names Step, ReadStream and OnReadDone inferred). Step
  * assumes m_archive is non-null/loaded and fn_8004CA28(m_archive, m_index) is non-null; the
  * fallback heap-1 allocation in state 0 and RwStreamOpen result in state 2 are unchecked, matching
@@ -66,8 +66,7 @@ template <class T> class TOneFileAsync : public Task {
   public:
     typedef UnkArchiveCallback_8004C358 Callback;
 
-    TOneFileAsync(Task *parent, UnkFile_8004CFB0 *archive, int index, Callback callback,
-                  void *user);
+    TOneFileAsync(Task *parent, TOneFile *archive, int index, Callback callback, void *user);
     virtual ~TOneFileAsync() {}
     virtual void Update(float) {
         Step(NULL);
@@ -165,7 +164,7 @@ template <class T> class TOneFileAsync : public Task {
     /* 0x34 */ int m_index;
     /* 0x38 */ void *m_buf;
     /* 0x3C */ T *m_result;
-    /* 0x40 */ UnkFile_8004CFB0 *m_archive;
+    /* 0x40 */ TOneFile *m_archive;
     /* 0x44 */ RwMemory m_mem;
     /* 0x4C */ RwStream *m_stream;
     /* 0x50 */ bool m_reading;
@@ -219,7 +218,7 @@ template <> inline void TOneFileAsync<RpDMorphAnimation>::ReadStream(RwTexDictio
 }
 
 template <class T>
-inline TOneFileAsync<T>::TOneFileAsync(Task *parent, UnkFile_8004CFB0 *archive, int index,
+inline TOneFileAsync<T>::TOneFileAsync(Task *parent, TOneFile *archive, int index,
                                        Callback callback, void *user)
     : Task(parent) {
     m_name = TOneFileAsync<void>::s_name;
@@ -252,14 +251,14 @@ template <class T> inline void TOneFileAsync<T>::OnReadDone(int size, void *arg)
 /* Matching workaround: fn_8004CAF8 and six other tests in this file check the buffer
  * before the name. This inline helper and its name are inferred. Passing a pointer to const
  * adds an instruction to fn_8004CB20. Revisit if the original declaration is found. */
-static inline bool IsLoaded(const UnkFile_8004CFB0 &file) {
+static inline bool IsLoaded(const TOneFile &file) {
     if (file.m_asyncBuf.ptr != NULL) {
         return true;
     }
     return file.field_0x0[0] != '\0';
 }
 
-UnkFile_8004CFB0::UnkFile_8004CFB0(const char *name, Sonicteam::System::IHeap *heap) {
+TOneFile::TOneFile(const char *name, Sonicteam::System::IHeap *heap) {
     field_0x54 = 0;
     field_0x50 = 0;
     m_heap = heap;
@@ -273,11 +272,11 @@ UnkFile_8004CFB0::UnkFile_8004CFB0(const char *name, Sonicteam::System::IHeap *h
     }
 }
 
-UnkFile_8004CFB0::~UnkFile_8004CFB0() {
+TOneFile::~TOneFile() {
     fn_8004CB20(this);
 }
 
-extern "C" bool fn_8004CDF4(UnkFile_8004CFB0 *file, const char *name) {
+extern "C" bool fn_8004CDF4(TOneFile *file, const char *name) {
     if (file->m_loading) {
         return false;
     }
@@ -332,7 +331,7 @@ static std::uint32_t ReadArchiveWord(const void *address) {
 }
 #endif
 
-extern "C" void fn_8004CD10(UnkFile_8004CFB0 *file) {
+extern "C" void fn_8004CD10(TOneFile *file) {
     float version;
     /* The archive header must contain a version. The game ignores the conversion result. */
     sscanf(reinterpret_cast<const char *>(file->m_header), "One Ver %f", &version);
@@ -374,8 +373,8 @@ extern "C" void fn_8004CD10(UnkFile_8004CFB0 *file) {
     }
 }
 
-extern "C" bool fn_8004CC6C(UnkFile_8004CFB0 *file, const char *name, void (*callback)(void *),
-                            void *user, void *buffer, u32 size) {
+extern "C" bool fn_8004CC6C(TOneFile *file, const char *name, void (*callback)(void *), void *user,
+                            void *buffer, u32 size) {
     if (file->m_loading) {
         return false;
     }
@@ -402,7 +401,7 @@ extern "C" bool fn_8004CC6C(UnkFile_8004CFB0 *file, const char *name, void (*cal
 }
 
 extern "C" void fn_8004CC00(UnkFileRequest_80045044 *request) {
-    UnkFile_8004CFB0 *file = static_cast<UnkFile_8004CFB0 *>(request->userData);
+    TOneFile *file = static_cast<TOneFile *>(request->userData);
     if (request->data != NULL) {
         fn_8004CA98(file, request->data, request->field_0x8);
         if (file->m_callback != NULL) {
@@ -416,7 +415,7 @@ extern "C" void fn_8004CC00(UnkFileRequest_80045044 *request) {
     file->m_loading = false;
 }
 
-extern "C" bool fn_8004CB20(UnkFile_8004CFB0 *file) {
+extern "C" bool fn_8004CB20(TOneFile *file) {
     if (IsLoaded(*file)) {
         if (file->m_asyncBuf.ptr != NULL) {
             if (file->m_heap != NULL) {
@@ -441,11 +440,11 @@ extern "C" bool fn_8004CB20(UnkFile_8004CFB0 *file) {
     return false;
 }
 
-extern "C" bool fn_8004CAF8(const UnkFile_8004CFB0 *file) {
+extern "C" bool fn_8004CAF8(const TOneFile *file) {
     return IsLoaded(*file);
 }
 
-extern "C" bool fn_8004CA98(UnkFile_8004CFB0 *file, void *buffer, u32 size) {
+extern "C" bool fn_8004CA98(TOneFile *file, void *buffer, u32 size) {
     fn_8004CB20(file);
     file->m_asyncBuf.ptr = buffer;
     file->m_asyncBuf.size = size;
@@ -458,7 +457,7 @@ extern "C" bool fn_8004CA98(UnkFile_8004CFB0 *file, void *buffer, u32 size) {
     return true;
 }
 
-extern "C" UnkArchiveEntry_8004CA28 *fn_8004CA28(const UnkFile_8004CFB0 *archive, int index) {
+extern "C" UnkArchiveEntry_8004CA28 *fn_8004CA28(const TOneFile *archive, int index) {
     if (!IsLoaded(*archive)) {
         return NULL;
     }
@@ -471,7 +470,7 @@ extern "C" UnkArchiveEntry_8004CA28 *fn_8004CA28(const UnkFile_8004CFB0 *archive
     return &archive->m_header->m_entries[index];
 }
 
-extern "C" int fn_8004C910(const UnkFile_8004CFB0 *file, const char *name) {
+extern "C" int fn_8004C910(const TOneFile *file, const char *name) {
     if (!IsLoaded(*file)) {
         return -1;
     }
@@ -504,7 +503,7 @@ extern "C" int fn_8004C910(const UnkFile_8004CFB0 *file, const char *name) {
     return -1;
 }
 
-extern "C" int fn_8004C850(const UnkFile_8004CFB0 *file, const char *substring, int start) {
+extern "C" int fn_8004C850(const TOneFile *file, const char *substring, int start) {
     if (!IsLoaded(*file)) {
         return -1;
     }
@@ -527,8 +526,7 @@ extern "C" int fn_8004C850(const UnkFile_8004CFB0 *file, const char *substring, 
 /* Matching workaround: the game stores a pointer in the entry's 32-bit offset field.
  * Portable builds keep the offset and add the base here. A shared local in fn_8004C748
  * adds an instruction. Revisit if the original entry accessors are identified. */
-static inline const u8 *EntryData(const UnkFile_8004CFB0 *archive,
-                                  const UnkArchiveEntry_8004CA28 *entry) {
+static inline const u8 *EntryData(const TOneFile *archive, const UnkArchiveEntry_8004CA28 *entry) {
 #ifdef SHADOW_MATCHING
     return reinterpret_cast<const u8 *>(entry->field_0x30);
 #else
@@ -536,7 +534,7 @@ static inline const u8 *EntryData(const UnkFile_8004CFB0 *archive,
 #endif
 }
 
-extern "C" u32 fn_8004C748(const UnkFile_8004CFB0 *archive, int index, void *buffer,
+extern "C" u32 fn_8004C748(const TOneFile *archive, int index, void *buffer,
                            ExpandCallback callback, void *user) {
     u32 result = 0;
     if (!IsLoaded(*archive)) {
@@ -564,8 +562,7 @@ extern "C" u32 fn_8004C748(const UnkFile_8004CFB0 *archive, int index, void *buf
     return result;
 }
 
-void *fn_8004C358(UnkFile_8004CFB0 *archive, int index, UnkArchiveCallback_8004C358 callback,
-                  void *user) {
+void *fn_8004C358(TOneFile *archive, int index, UnkArchiveCallback_8004C358 callback, void *user) {
     TOneFileAsync<void> *task =
         new TOneFileAsync<void>(lbl_805EE190, archive, index, callback, user);
     if (callback != NULL) {
@@ -577,8 +574,8 @@ void *fn_8004C358(UnkFile_8004CFB0 *archive, int index, UnkArchiveCallback_8004C
     return result;
 }
 
-RwTexDictionary *fn_8004BF40(UnkFile_8004CFB0 *archive, int index,
-                             UnkArchiveCallback_8004C358 callback, void *user) {
+RwTexDictionary *fn_8004BF40(TOneFile *archive, int index, UnkArchiveCallback_8004C358 callback,
+                             void *user) {
     TOneFileAsync<RwTexDictionary> *task =
         new TOneFileAsync<RwTexDictionary>(lbl_805EE190, archive, index, callback, user);
     if (callback != NULL) {
@@ -590,7 +587,7 @@ RwTexDictionary *fn_8004BF40(UnkFile_8004CFB0 *archive, int index,
     return result;
 }
 
-RpClump *fn_8004BB24(UnkFile_8004CFB0 *archive, int index, UnkArchiveCallback_8004C358 callback,
+RpClump *fn_8004BB24(TOneFile *archive, int index, UnkArchiveCallback_8004C358 callback,
                      void *user) {
     TOneFileAsync<RpClump> *task =
         new TOneFileAsync<RpClump>(lbl_805EE190, archive, index, callback, user);
@@ -603,7 +600,7 @@ RpClump *fn_8004BB24(UnkFile_8004CFB0 *archive, int index, UnkArchiveCallback_80
     return result;
 }
 
-RtDict *fn_8004B70C(UnkFile_8004CFB0 *archive, int index, UnkArchiveCallback_8004C358 callback,
+RtDict *fn_8004B70C(TOneFile *archive, int index, UnkArchiveCallback_8004C358 callback,
                     void *user) {
     TOneFileAsync<RtDict> *task =
         new TOneFileAsync<RtDict>(lbl_805EE190, archive, index, callback, user);
@@ -616,7 +613,7 @@ RtDict *fn_8004B70C(UnkFile_8004CFB0 *archive, int index, UnkArchiveCallback_800
     return result;
 }
 
-RpWorld *fn_8004B2F0(UnkFile_8004CFB0 *archive, int index, UnkArchiveCallback_8004C358 callback,
+RpWorld *fn_8004B2F0(TOneFile *archive, int index, UnkArchiveCallback_8004C358 callback,
                      void *user) {
     TOneFileAsync<RpWorld> *task =
         new TOneFileAsync<RpWorld>(lbl_805EE190, archive, index, callback, user);
@@ -629,8 +626,8 @@ RpWorld *fn_8004B2F0(UnkFile_8004CFB0 *archive, int index, UnkArchiveCallback_80
     return result;
 }
 
-RpDMorphAnimation *fn_8004ADB0(UnkFile_8004CFB0 *archive, int index,
-                               UnkArchiveCallback_8004C358 callback, void *user) {
+RpDMorphAnimation *fn_8004ADB0(TOneFile *archive, int index, UnkArchiveCallback_8004C358 callback,
+                               void *user) {
     TOneFileAsync<RpDMorphAnimation> *task =
         new TOneFileAsync<RpDMorphAnimation>(lbl_805EE190, archive, index, callback, user);
     if (callback != NULL) {
