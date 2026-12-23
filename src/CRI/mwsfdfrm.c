@@ -10,6 +10,14 @@
  * in .rodata between the surviving functions' texts, which fixes the order of the definitions
  * below. mwPlyIsNextFrmReady and mwsffrm_DecideFrmType are real functions reconstructed from the
  * code inlined into their callers; the stand-ins are marked.
+ *
+ * Most static functions exist only as inline expansions here. The PlayStation 2 release
+ * (SLUS-21261) has the same Sofdec version compiled without automatic inlining and keeps them as
+ * functions of their own; "PS2" at the end of a comment gives the address there. The names of
+ * mwsffrm_AnalyTotalFrm and mwl_convBufFmtFromSFD are from an unstripped PS2 binary of Sonic
+ * Heroes. That game has an older version of this file with these functions in the same order.
+ * mwsffrm_AnalyFxType is an official symbol of the Resident Evil 4 build, at the same position. The
+ * name of mwsffrm_GetCcs is inferred.
  */
 #include <string.h>
 
@@ -33,12 +41,13 @@ static void mwsffrm_StrippedNumRemainFrm(void) {
     MWSFSVM_Error("E409171: mwPlyGetNumRemainFrm: handle is invalid.");
 }
 
-/* Matching workaround: the three query helpers and their names are inferred. In the flat
- * callback the player and analyser exchange r30 and r31, changing 17 of 118 words. Restoring
- * just the colour, count or layout block changes 15, 23 or 32 words respectively. Returning
- * the colour comparison directly leaves 88 differences in 117 words, querying the count into
- * maxfrm leaves 108 in 116, and returning from the switch cases changes 25 of 118.
- * Revisit if the original header queries are recovered. */
+/* The header callback's three queries. Without them the player and analyser exchange r30 and r31
+ * in the callback, changing 17 of 118 words. Restoring just the colour, count or layout block
+ * changes 15, 23 or 32 words respectively. Returning the colour comparison directly leaves 88
+ * differences in 117 words, querying the count into maxfrm leaves 108 in 116, and returning from
+ * the switch cases changes 25 of 118. */
+
+/* Whether the header gives the video stream colour type 3. (PS2 0x19D350) */
 static inline Bool mwsffrm_GetCcs(SFH sfh) {
     Sint32 exist;
     Sint32 coltype;
@@ -56,7 +65,8 @@ static inline Bool mwsffrm_GetCcs(SFH sfh) {
     return ccs;
 }
 
-static inline Sint32 mwsffrm_GetMaxFrm(SFH sfh) {
+/* The header's number of frames, -1 when the query fails. (PS2 0x19CEE8) */
+static inline Sint32 mwsffrm_AnalyTotalFrm(SFH sfh) {
     Sint32 num;
 
     if (SFH_AnlyMaxFrmNum(sfh, &num) != TRUE) {
@@ -65,8 +75,9 @@ static inline Sint32 mwsffrm_GetMaxFrm(SFH sfh) {
     return num;
 }
 
-/* Map the header's fxtype to a converter layout. Older headers can lack this field. */
-static inline Sint32 mwsffrm_GetFxType(SFH sfh) {
+/* Map the header's fxtype to a converter layout. Older headers can lack this field.
+ * (PS2 0x19D080) */
+static inline Sint32 mwsffrm_AnalyFxType(SFH sfh) {
     Sint32 type;
     Sint32 fxtype;
 
@@ -122,8 +133,8 @@ static void mwsffrm_AnalySofdecHeader(void *obj, Uint8 *data, Sint32 size) {
     }
 
     ccs = mwsffrm_GetCcs(sfh);
-    maxfrm = mwsffrm_GetMaxFrm(sfh);
-    fxtype = mwsffrm_GetFxType(sfh);
+    maxfrm = mwsffrm_AnalyTotalFrm(sfh);
+    fxtype = mwsffrm_AnalyFxType(sfh);
 
     wr = mwply->sfh_wr;
     mwply->sfhinf[wr].no = mwply->sfh_cnt - 1;
@@ -235,7 +246,8 @@ void mwPlyCalcYccPlane(void *buf, Sint32 width, Sint32 height, MWSFD_YCCPLN *out
 
 /* Frame type from the picture structure (SFD_VFRM_INF.x58): 2 for field pictures and for frame
  * pictures with x6c 0, else 0. Not declared inline: as a static inline function its error text is
- * pooled after mwl_convPtypeFromSFD's. */
+ * pooled after mwl_convPtypeFromSFD's. In the PlayStation 2 release this function returns the type
+ * and has the caller's test for field division, too. (PS2 0x19C8A8) */
 static void mwsffrm_DecideFrmType(SFD_VFRM_INF *vfrm, Sint32 *ftype) {
     *ftype = 0;
     switch (vfrm->x58) {
@@ -256,9 +268,8 @@ static void mwsffrm_DecideFrmType(SFD_VFRM_INF *vfrm, Sint32 *ftype) {
 }
 
 /* Buffer format (SFD_VFRM_INF.x1c to MWS_FRM.fmt, MwsfdBufFmt): 1, 2 or 3; everything else is 3.
- * Helper and name inferred, after the same helper in the RE4 decompilation and by analogy with
- * mwl_convPtypeFromSFD. */
-static inline Sint32 mwl_convFtypeFromSFD(Sint32 ftype) {
+ * (PS2 0x19C800) */
+static inline Sint32 mwl_convBufFmtFromSFD(Sint32 ftype) {
     Sint32 ret;
 
     switch (ftype) {
@@ -278,7 +289,8 @@ static inline Sint32 mwl_convFtypeFromSFD(Sint32 ftype) {
     return ret;
 }
 
-/* Picture type (SFD_VFRM_INF.pic_type to MWS_FRM.ptype): 1 to 4; others are reported and 1. */
+/* Picture type (SFD_VFRM_INF.pic_type to MWS_FRM.ptype): 1 to 4; others are reported and 1.
+ * (PS2 0x19C840) */
 static inline Sint32 mwl_convPtypeFromSFD(Sint32 ptype) {
     Sint32 ret;
 
@@ -337,7 +349,7 @@ static void mwl_convFrmInfFromSFD(MWPLY mwply, SFD_VFRM_INF *vfrm, MWS_FRM *frm)
 
     sfd = mwply->sfd;
     bufadr = vfrm->buf;
-    fmt = mwl_convFtypeFromSFD(vfrm->x1c);
+    fmt = mwl_convBufFmtFromSFD(vfrm->x1c);
     width = vfrm->width;
     height = vfrm->height;
     mb_width = vfrm->mb_width;

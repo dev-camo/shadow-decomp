@@ -3,8 +3,9 @@
  * (MWSFSVM_Error) to the SVM error callback.
  *
  * Names and structure follow the RE4 GameCube decompilation of the same file. This version has an
- * extra name argument on every registration and an unregistration function for each server type
- * and for the SVM itself.
+ * extra name argument on every registration and an unregistration function for each server type and
+ * for the SVM itself. The names of these four functions are from an unstripped PS2 binary of Sonic
+ * Heroes. That game has an older version of this file with these functions in the same order.
  */
 #include <stdarg.h>
 #include <stdio.h>
@@ -42,8 +43,8 @@ Sint32 MWSFSVM_TestAndSet(Sint32 *flag) {
     return SVM_TestAndSet(flag);
 }
 
-/* Unregisters the main-type server (inferred from the registration it undoes). */
-void fn_804031D4(void) {
+/* Unregisters the main-type server. */
+void MWSFSVM_DeleteMainFunc(void) {
     SVM_DelCbSvr(SVM_SVTYPE_MAIN, mwg_main_fid);
 }
 
@@ -52,8 +53,8 @@ void MWSFSVM_EntryMainFunc(Sint32 (*func)(void *obj), void *obj, const Char8 *na
     mwg_main_fid = SVM_SetCbSvr(SVM_SVTYPE_MAIN, func, obj, name);
 }
 
-/* Unregisters the idle-type server (inferred from the registration it undoes). */
-void fn_80403244(void) {
+/* Unregisters the idle-type server. */
+void MWSFSVM_DeleteIdleFunc(void) {
     SVM_DelCbSvr(SVM_SVTYPE_MWIDLE, mwg_idle_fid);
 }
 
@@ -62,8 +63,8 @@ void MWSFSVM_EntryIdleFunc(Sint32 (*func)(void *obj), void *obj, const Char8 *na
     mwg_idle_fid = SVM_SetCbSvr(SVM_SVTYPE_MWIDLE, func, obj, name);
 }
 
-/* Unregisters the vsync-type server (inferred from the registration it undoes). */
-void fn_804032B4(void) {
+/* Unregisters the vsync-type server. */
+void MWSFSVM_DeleteVfunc(void) {
     SVM_DelCbSvr(SVM_SVTYPE_VSYNC, mwg_vsync_fid);
 }
 
@@ -73,8 +74,8 @@ void MWSFSVM_EntryIdVfunc(Sint32 id, Sint32 (*func)(void *obj), void *obj, const
     mwg_vsync_fid = id;
 }
 
-/* Shuts the SVM down (inferred from SVM_Finish being the counterpart of SVM_Init). */
-void fn_80403334(void) {
+/* Shuts the SVM down. */
+void MWSFSVM_Finish(void) {
     SVM_Finish();
 }
 

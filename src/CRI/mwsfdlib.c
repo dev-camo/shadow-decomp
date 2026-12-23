@@ -5,9 +5,12 @@
  * holds the library work (eight player handles) and the SFD error callback that turns error codes
  * into the messages the game's error callback receives.
  *
- * Names follow the RE4 GameCube decompilation of the same file. The inlined static helpers
- * (mwPlySfdInit, mwsflib_SetLibPrm, mwsflib_EntrySvr) have no symbol in any build; their names are
- * inferred.
+ * Names follow the RE4 GameCube decompilation of the same file. The names of the static functions
+ * mwPlySfdInit and mwsflib_SetSvrFunc are from an unstripped PS2 binary of Sonic Heroes. That game
+ * has an older version of this file with these functions in the same order. This game has only
+ * inline expansions of them; its PlayStation 2 release (SLUS-21261) has them out of line (0x19DAD8
+ * and 0x19D748). The name of mwsflib_SetLibPrm is inferred: there its code is part of
+ * mwsflib_InitLibWork (0x19D7A8).
  */
 #include <stdio.h>
 #include <string.h>
@@ -149,8 +152,7 @@ Sint32 MWSFLIB_SetErrCode(Sint32 code) {
 }
 
 /* Library finish: destroys the handles still in use, waits for the idle border when there were
- * none, calls three unnamed functions (inferred to take the servers out of the SVM) and finishes
- * the modules. */
+ * none, takes the servers out of the SVM and finishes the modules. */
 void mwPlyFinishSfdFx(void) {
     MWSFD_LIBWORK *lw = &mwsfd_libwork;
     MWPLY mwply;
@@ -168,13 +170,13 @@ void mwPlyFinishSfdFx(void) {
             }
         }
         if (ndestroyed == 0) {
-            mwsfd_SetSleepBdr(0, 1);
+            MWSFD_SetReqSvrBdrHn(0, 1);
             MWSFSVM_GotoIdleBorder();
-            mwsfd_SetSleepBdr(0, 0);
+            MWSFD_SetReqSvrBdrHn(0, 0);
         }
-        fn_804032B4();
-        fn_804031D4();
-        fn_80403244();
+        MWSFSVM_DeleteVfunc();
+        MWSFSVM_DeleteMainFunc();
+        MWSFSVM_DeleteIdleFunc();
         MWSFSFX_Finish();
         LSC_Finish();
         SFD_Finish();
@@ -183,7 +185,7 @@ void mwPlyFinishSfdFx(void) {
         SJUNI_Finish();
         SJMEM_Finish();
         SJRBF_Finish();
-        fn_80403334();
+        MWSFSVM_Finish();
     }
 }
 
@@ -234,10 +236,10 @@ static void mwsflib_SetLibPrm(MWSFD_LIBWORK *lw, MWSFD_INIT_PRM *prm) {
     }
 }
 
-/* Registers the vsync, main and idle servers with the SVM (helper and name inferred). Its
- * out-of-line copy is emitted here, ahead of mwPlyInitSfdFx, which puts the server names ahead of
- * mwPlyInitSfdFx's messages in .rodata as in the original; the copy is not linked. */
-static void mwsflib_EntrySvr(void) {
+/* Registers the vsync, main and idle servers with the SVM. Its out-of-line copy is emitted here,
+ * ahead of mwPlyInitSfdFx, which puts the server names ahead of mwPlyInitSfdFx's messages in
+ * .rodata as in the original; the copy is not linked. */
+static void mwsflib_SetSvrFunc(void) {
     MWSFSVM_EntryIdVfunc(2, MWSFSVR_VsyncThrdProc, 0, "MWSFSVR_VsyncThrdProc");
     MWSFSVM_EntryMainFunc(MWSFSVR_MainThrdProc, 0, "MWSFSVR_MainThrdProc");
     MWSFSVM_EntryIdleFunc(MWSFSVR_IdleThrdProc, 0, "MWSFSVR_IdleThrdProc");
@@ -296,7 +298,7 @@ void mwPlyInitSfdFx(MWSFD_INIT_PRM *iprm) {
         LSC_Init();
         LSC_EntryErrFunc(mwsflib_LscErrFunc, 0);
         MWSFSFX_Init();
-        mwsflib_EntrySvr();
+        mwsflib_SetSvrFunc();
     }
     mwsfd_init_cnt++;
 }
