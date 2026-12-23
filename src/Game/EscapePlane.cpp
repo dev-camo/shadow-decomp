@@ -429,26 +429,6 @@ boost::weak_ptr<CharInfo> SetEscapePlane::GetCharInfo() {
 
 } // namespace EscapePlane
 
-bool fn_80254EFC(void) {
-    fn_80255074();
-    return true;
-}
-
-bool fn_80254ED8(void) {
-    fn_80255000();
-    return true;
-}
-
-bool fn_80254EB4(void) {
-    fn_80254FB4();
-    return true;
-}
-
-bool fn_80254E90(void) {
-    fn_8025502C();
-    return true;
-}
-
 GadgetTypeInfo lbl_80549B28 = {
     "ESCAPE_PLANE", fn_80254F88, fn_80254F84, 0, 0, 0, 0x13EC, 1, 0x80, 10, 0,
 };

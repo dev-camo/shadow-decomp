@@ -4,7 +4,7 @@
 #include "Game/PlayerBehaviorChaosBlast.h"
 #include "Game/MetersToUnits.h"
 #include "Game/PlayerBehaviorChaosControl.h"
-#include "Game/ActStageController.h"
+#include "Game/fn_801D3838.h"
 #include "Game/EffectElement.h"
 #include "Game/Player.h"
 #include "Game/PlayerAttack.h"

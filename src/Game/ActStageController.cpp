@@ -1,8 +1,7 @@
 /* Game/ActStageController.cpp (file name inferred from its class, whose type name is
- * AudioController::ActStageController): the task that starts the stage's song, the functions that
- * play and end the jingles, and the state they share. Names marked "(name inferred)" are not
- * original. Definitions are in reverse address order (deferred inlining emits functions
- * last-defined first). */
+ * AudioController::ActStageController): the task that starts the stage's song, and the functions
+ * that create it and set its flags. Names marked "(name inferred)" are not original. Definitions
+ * are in reverse address order (deferred inlining emits functions last-defined first). */
 #include "Game/ActStageController.h"
 #include "Game/Task.h"
 #include "Game/UnkBitFlags_80014E04.h"
@@ -39,17 +38,6 @@ struct StageSong {
     /* 0x4 */ const char *file;
 };
 CHECK_SIZEOF(StageSong, 0x8);
-
-/* The jingles of fn_801D3838 and fn_801D3888, by index, each with a "_j" and an "_e" file name;
- * the last three have one file for both (name inferred). */
-static const char *s_jingleFiles[6][2] = {
-    {"sng_jin_cblast_j.adx", "sng_jin_cblast_e.adx"},
-    {"sng_jin_cctrl_j.adx", "sng_jin_cctrl_e.adx"},
-    {"sng_jin_ccslow_j.adx", "sng_jin_ccslow_e.adx"},
-    {"sng_jin_awakedark.adx", "sng_jin_awakedark.adx"},
-    {"sng_jin_awakehero.adx", "sng_jin_awakehero.adx"},
-    {"sng_jin_invincible.adx", "sng_jin_invincible.adx"},
-};
 
 /* The songs that replace "sng_stg%04d.adx" for the stages whose record index is listed, ended by a
  * record index of -1 (name inferred). */
@@ -161,35 +149,5 @@ void fn_801D3950(void) {
 
 void fn_801D3928(void) {
     s_flags.Set(1);
-}
-
-void fn_801D3888(int index) {
-    if (index < 0 || index >= 6) {
-        return;
-    }
-
-    const char *file;
-    if (lbl_8057D6A0.field_0x38.area == AREA_JP) {
-        file = s_jingleFiles[index][0];
-    } else {
-        file = s_jingleFiles[index][1];
-    }
-    if (index == 3 || index == 4) {
-        fn_801D524C(UnkSoundManagerSingleton_80053164::Instance(), file);
-    } else {
-        fn_801D5138(UnkSoundManagerSingleton_80053164::Instance(), file);
-    }
-}
-
-void fn_801D3838(int index) {
-    if (index < 0 || index >= 6) {
-        return;
-    }
-
-    if (index == 3 || index == 4) {
-        fn_801D3950();
-    } else {
-        fn_801D5118(UnkSoundManagerSingleton_80053164::Instance());
-    }
 }
 }

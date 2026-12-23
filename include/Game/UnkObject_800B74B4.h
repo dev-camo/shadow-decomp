@@ -36,11 +36,11 @@ struct UnkRecord_80176C3C {
 CHECK_SIZEOF(UnkRecord_80176C3C, 0x50);
 
 /* The stage callbacks that the records' four callback slots point to, besides those that
- * BASwitch.h, BKTank.h, EscapePlane.h and FrameEffectPool.h declare. The eight fn_8016A* callbacks
- * are defined in fn_8016A9E0.cpp, the twelve fn_80286* callbacks in fn_80286D4C.cpp and the four
- * fn_802733* ones in EggBalloonColi.cpp. Every callback returns 1, and the four callers (one per
- * slot: USA (GUPE8P) 0x80177E04, 0x80178020 and the Continue and Restart actions) discard the
- * result, so the bool return type is inferred. */
+ * BASwitch.h, FrameEffectPool.h, fn_80254E90.h and fn_8031E960.h declare. The eight fn_8016A*
+ * callbacks are defined in fn_8016A9E0.cpp, the twelve fn_80286* callbacks in fn_80286D4C.cpp and
+ * the four fn_802733* ones in EggBalloonColi.cpp. Every callback returns 1, and the four callers
+ * (one per slot: USA (GUPE8P) 0x80177E04, 0x80178020 and the Continue and Restart actions) discard
+ * the result, so the bool return type is inferred. */
 extern "C" {
 bool fn_8016A9E0(void);
 bool fn_8016AA20(void);

@@ -1297,6 +1297,7 @@ config.libs = [
             Object(Matching, "Game/AdjustOnlyAov.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/AdjustCosRot.cpp", cflags=cflags_game_cpp),
             Object(NonMatching, "Game/PJSCameraFactory.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/fn_801D3838.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/ActStageController.cpp", cflags=cflags_game_noauto),
             # The 53 functions of the split have identical bodies; 14 of them are placed
             # differently. The original has the list's clear, end, __tail and begin copies between
@@ -2185,6 +2186,7 @@ config.libs = [
             # Data agrees by contents/references; .sdata2 lacks three trailing zero
             # bytes and has a writable flag.
             Object(NonMatching, "Game/DiablonPartsCameraControl.cpp", cflags=cflags_guarded),
+            Object(Matching, "Game/fn_8031E960.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BKTank.cpp", cflags=cflags_game_noauto),
             Object(Matching, "Game/BKTankColi.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BKTankController.cpp", cflags=cflags_game_cpp),
@@ -2551,6 +2553,7 @@ config.libs = [
             Object(Matching, "Game/PJSCameraTargetInfo.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BossCtrlUnit.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/Parachute.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/fn_80254E90.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/EscapePlane.cpp", cflags=cflags_game_noauto),
             Object(Matching, "Game/EscapePlaneRail.cpp", cflags=cflags_game_cpp),
             Object(NonMatching, "Game/BkNinja.cpp", cflags=cflags_game_noauto),
