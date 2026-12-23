@@ -48,9 +48,9 @@ PlayerBase::PlayerBase(int arg0, UnkCharacterId character, const char *name)
     field_0x30 = 2;
     field_0x80 = 0;
     field_0x84 = 0;
-    field_0x88 = 0;
+    m_ignoreInputCount = 0;
     field_0x8C = 0.0f;
-    field_0x90 = 0;
+    m_ignoreAccelCount = 0;
     field_0x94 = 0.0f;
     field_0x98 = 0.0f;
     field_0x9C = 0.0f;
@@ -257,21 +257,17 @@ void fn_80079284(Player::PlayerBase *player) {
 }
 
 void fn_8007922C(Player::PlayerBase *player) {
-    player->field_0x88++;
+    player->m_ignoreInputCount++;
     player->field_0xA8.Set(0x2A);
-    player->field_0x90++;
-    player->field_0xA8.Set(0x2E);
+    fn_800790B4(player);
 }
 
 void fn_800791BC(Player::PlayerBase *player) {
-    player->field_0x88--;
-    if (player->field_0x88 == 0) {
+    player->m_ignoreInputCount--;
+    if (player->m_ignoreInputCount == 0) {
         player->field_0xA8.Reset(0x2A);
     }
-    player->field_0x90--;
-    if (player->field_0x90 == 0) {
-        player->field_0xA8.Reset(0x2E);
-    }
+    fn_80079074(player);
 }
 
 void fn_8007914C(Player::PlayerBase *player, float duration) {
@@ -280,27 +276,25 @@ void fn_8007914C(Player::PlayerBase *player, float duration) {
     }
     if (!player->field_0xA8.Test(0x2F)) {
         player->field_0xA8.Set(0x2F);
-        player->field_0x90++;
-        player->field_0xA8.Set(0x2E);
+        fn_800790B4(player);
     }
 }
 
 void fn_800790EC(Player::PlayerBase *player) {
     if (!player->field_0xA8.Test(0x30)) {
         player->field_0xA8.Set(0x30);
-        player->field_0x90++;
-        player->field_0xA8.Set(0x2E);
+        fn_800790B4(player);
     }
 }
 
 void fn_800790B4(Player::PlayerBase *player) {
-    player->field_0x90++;
+    player->m_ignoreAccelCount++;
     player->field_0xA8.Set(0x2E);
 }
 
 void fn_80079074(Player::PlayerBase *player) {
-    player->field_0x90--;
-    if (player->field_0x90 == 0) {
+    player->m_ignoreAccelCount--;
+    if (player->m_ignoreAccelCount == 0) {
         player->field_0xA8.Reset(0x2E);
     }
 }
