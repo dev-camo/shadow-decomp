@@ -179,7 +179,7 @@ void UnkManager_80109D64::fn_801FB0BC(const boost::weak_ptr<TMessageDisp> &data)
     field_0x30 = new MessageTask(UnkLayerManager_80046178::Instance()->GetLevel(21));
     field_0x14 = -1;
     field_0x20 = -1;
-    field_0x24 = 0;
+    m_disableCount = 0;
     field_0x2D = 0;
     field_0x28 = -1;
 }
@@ -194,7 +194,7 @@ void UnkManager_80109D64::fn_801FAFFC() {
 }
 
 int UnkManager_80109D64::EntryMessage(int id, int branch, int arg3, int index) {
-    if (field_0x24 != 0) {
+    if (m_disableCount != 0) {
         return -1;
     }
 
@@ -223,7 +223,7 @@ int UnkManager_80109D64::EntryMessage(int id, int branch, int arg3, int index) {
 }
 
 int UnkManager_80109D64::EntryMessageRandom(int id, int arg2) {
-    if (field_0x24 != 0) {
+    if (m_disableCount != 0) {
         return -1;
     }
 
@@ -294,10 +294,10 @@ int fn_801FAAC4(int arg0) {
 }
 }
 
-void UnkManager_80109D64::fn_801FAAB4() {
-    field_0x24++;
+void UnkManager_80109D64::Disable() {
+    m_disableCount++;
 }
 
-void UnkManager_80109D64::fn_801FAAA4() {
-    field_0x24--;
+void UnkManager_80109D64::Enable() {
+    m_disableCount--;
 }

@@ -77,7 +77,7 @@ GoalAction::~GoalAction() {
     UnkManager_8003A840 *mgr = UnkManager_8003A840::Instance();
     mgr->field_0x1810 = 1;
     lbl_8057D6A0.field_0xA8.field_0xD = 0;
-    UnkManager_80109D64::Instance()->fn_801FAAA4();
+    UnkManager_80109D64::Instance()->Enable();
     AudioManager::Instance()->StopAll();
 }
 
@@ -106,7 +106,7 @@ void GoalAction::fn_8017458C() {
                 Effect::PJS::EffectManagerPJS,
                 Sonicteam::System::CreateStatic<Effect::PJS::EffectManagerPJS> >::Instance()
                 ->fn_8042E098(param);
-            UnkManager_80109D64::Instance()->fn_801FAAB4();
+            UnkManager_80109D64::Instance()->Disable();
             m_state = 1;
             int missionEvent = fn_800746E0(UnkManager_8006F754::Instance(), m_missionType);
             int bossEvent = fn_800747E0(UnkManager_8006F754::Instance());
@@ -293,7 +293,7 @@ void GoalAction::fn_8017458C() {
                 if (fn_8025DBC0(UnkManager_80178678::Instance(), 1)) {
                     m_state = 8;
                     fn_8017792C(0);
-                    UnkManager_80109D64::Instance()->fn_801FAAB4();
+                    UnkManager_80109D64::Instance()->Disable();
                 } else {
                     m_state = 10;
                 }

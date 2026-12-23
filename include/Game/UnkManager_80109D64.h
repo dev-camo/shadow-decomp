@@ -33,31 +33,36 @@ class UnkManager_80109D64 : public Sonicteam::System::Singleton<UnkManager_80109
      * times its word at 0x18, or the same sum of one of its queued records, and true otherwise. For
      * a negative id: true when fn_801FABD4 returns false (behaviour inferred from its body). */
     bool fn_801FAAC8(int id);
-    /* Calls on the manager that the EggLastMech boss makes around the messages it plays (behaviour
-     * not established; the void returns are inferred). */
-    void fn_801FAAA4();
-    void fn_801FAAB4();
+    /* Switch the messages off and on again: while Disable has been called more often than Enable,
+     * EntryMessageRandom and EntryMessage queue nothing. Bosses and events that are to speak all
+     * the same call Enable, EntryMessage and Disable in this order. The North American Xbox release
+     * prints "message Disable ... %d -> %d" and "message Enable ... %d -> %d", in Japanese, with
+     * the count (0x58790 and 0x587C0), and in Enable "the numbers do not fit" when the count is not
+     * above 0 (names inferred from these texts). */
+    void Enable();
+    void Disable();
+    /* Its behaviour is not established; the void return is inferred. */
     void fn_801FABE4();
     /* Queues a message with an index drawn at random. The North American Xbox release prints the
-     * function's name with the id (0x59140). Returns -1 at once when the manager's word at 0x24 is
-     * non-zero. Otherwise it locks the manager's weak pointer and returns -1 when that gives no
-     * object. It then passes the object, id, 0 and each index from 0 up to 35 to fn_80049E1C until
-     * one returns null, and returns -1 when none does or when fn_80049E1C with index 0 returns null
-     * or an entry whose word at 0x8 is less than the manager's word at 0x28. Otherwise it queues
-     * one record {id, 0, fn_8040EA90 of the first null index} through fn_801FAD90 and returns 1000
-     * times id. arg2 is not read (behaviour inferred from its body; the int return is inferred: its
-     * only caller, the message slots of Unk802FA9C0, passes 1 as arg2 and ignores the result). */
+     * function's name with the id (0x59140). Returns -1 at once while the messages are disabled.
+     * Otherwise it locks the manager's weak pointer and returns -1 when that gives no object. It
+     * then passes the object, id, 0 and each index from 0 up to 35 to fn_80049E1C until one returns
+     * null, and returns -1 when none does or when fn_80049E1C with index 0 returns null or an entry
+     * whose word at 0x8 is less than the manager's word at 0x28. Otherwise it queues one record
+     * {id, 0, fn_8040EA90 of the first null index} through fn_801FAD90 and returns 1000 times id.
+     * arg2 is not read (behaviour inferred from its body; the int return is inferred: its only
+     * caller, the message slots of Unk802FA9C0, passes 1 as arg2 and ignores the result). */
     int EntryMessageRandom(int id, int arg2);
     /* Queues a message. The North American Xbox release prints the function's name with the id and
-     * the branch (0x59010, where the branch is spelt "brunch"). Returns -1 at once when the
-     * manager's word at 0x24 is non-zero. Otherwise it locks the manager's weak pointer; when that
-     * gives an object, it passes the object, id, branch and 0 to fn_80049E1C and returns -1 without
-     * queueing when that returns null or the word at 0x8 of the entry it returns is less than the
-     * manager's word at 0x28. When it does not return -1 (also when the weak pointer gives no
-     * object), it calls fn_801FABE4, queues one record {id, branch, i} for each i from index up to
-     * 35 and returns 1000 times id plus 100 times branch. arg3 is not read (behaviour inferred from
-     * its body; the HINTRING gadget keeps the result and passes it to fn_801FAAC8, the other
-     * callers ignore it). */
+     * the branch (0x59010, where the branch is spelt "brunch"). Returns -1 at once while the
+     * messages are disabled. Otherwise it locks the manager's weak pointer; when that gives an
+     * object, it passes the object, id, branch and 0 to fn_80049E1C and returns -1 without queueing
+     * when that returns null or the word at 0x8 of the entry it returns is less than the manager's
+     * word at 0x28. When it does not return -1 (also when the weak pointer gives no object), it
+     * calls fn_801FABE4, queues one record {id, branch, i} for each i from index up to 35 and
+     * returns 1000 times id plus 100 times branch. arg3 is not read (behaviour inferred from its
+     * body; the HINTRING gadget keeps the result and passes it to fn_801FAAC8, the other callers
+     * ignore it). */
     int EntryMessage(int id, int branch, int arg3, int index);
     /* Marks the manager's MessageTask finished (flag 0x01) and forgets it when there is one, then
      * resets the manager's weak pointer (behaviour from its body). */
@@ -79,9 +84,9 @@ class UnkManager_80109D64 : public Sonicteam::System::Singleton<UnkManager_80109
     /* The id fn_801FABE4 and MessageTask pass to AudioManager::StopSerif, and MessageTask's last id
      * for AudioManager::PlaySerif (-1 after fn_801FB0BC). */
     /* 0x20 */ s32 field_0x20;
-    /* EntryMessageRandom and EntryMessage return -1 when this word is non-zero; fn_801FAAA4
-     * decrements it and fn_801FAAB4 increments it. */
-    /* 0x24 */ s32 field_0x24;
+    /* How often Disable has been called without an Enable; EntryMessageRandom and EntryMessage
+     * return -1 when it is not 0 (name inferred). */
+    /* 0x24 */ s32 m_disableCount;
     /* EntryMessage returns -1 when the found entry's word at 0x8 is less than this word. */
     /* 0x28 */ s32 field_0x28;
     /* MessageTask's constructor and StageAction::FlashbackAction::FlashbackAction set it to 1;
@@ -107,7 +112,7 @@ class UnkManager_80109D64 : public Sonicteam::System::Singleton<UnkManager_80109
 CHECK_SIZEOF(UnkManager_80109D64, 0x38);
 CHECK_OFFSETOF(UnkManager_80109D64, field_0x14, 0x14);
 CHECK_OFFSETOF(UnkManager_80109D64, field_0x18, 0x18);
-CHECK_OFFSETOF(UnkManager_80109D64, field_0x24, 0x24);
+CHECK_OFFSETOF(UnkManager_80109D64, m_disableCount, 0x24);
 CHECK_OFFSETOF(UnkManager_80109D64, field_0x28, 0x28);
 CHECK_OFFSETOF(UnkManager_80109D64, field_0x2C, 0x2C);
 CHECK_OFFSETOF(UnkManager_80109D64, field_0x2D, 0x2D);

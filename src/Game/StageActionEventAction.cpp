@@ -43,7 +43,7 @@ EventAction::EventAction() {
 
     UnkManager_80109D64 *msg = UnkManager_80109D64::Instance();
     msg->field_0x2C = 1;
-    UnkManager_80109D64::Instance()->fn_801FAAB4();
+    UnkManager_80109D64::Instance()->Disable();
     msg = UnkManager_80109D64::Instance();
     msg->field_0x2D = 1;
 
@@ -59,7 +59,7 @@ EventAction::~EventAction() {
     AudioManager::Instance()->ReleaseMuteForEvent(s_soundMode);
     lbl_8057D6A0.field_0xC.field_0x10 = 1.0f;
     fn_800A8DFC(UnkManager_80074194::Instance());
-    UnkManager_80109D64::Instance()->fn_801FAAA4();
+    UnkManager_80109D64::Instance()->Enable();
     UnkManager_80109D64 *msg = UnkManager_80109D64::Instance();
     msg->field_0x2D = 0;
     lbl_8057D6A0.field_0x148.field_0x0[0] = m_savedFlag;
