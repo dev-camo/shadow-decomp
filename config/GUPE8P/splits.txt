@@ -2428,7 +2428,7 @@ Game/Mission.cpp:
 	.sdata      start:0x805E6740 end:0x805E6748
 	.sdata2     start:0x805F4BC0 end:0x805F4BD8
 
-Game/UnkTable_8016C764.cpp:
+Game/MissionFactory.cpp:
 	.text       start:0x8016B384 end:0x8016D89C
 	.rodata     start:0x804C3048 end:0x804C3590
 	.data       start:0x8052B810 end:0x8052B950

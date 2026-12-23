@@ -12,8 +12,6 @@
 #include "Game/NpcManage.h"
 #include <vector>
 
-boost::shared_ptr<Mission::Mission> fn_8016B384(const UnkTable_8016C764 *table, int id, int index);
-
 namespace Mission {
 
 const char *MissionManagerTask::s_name = "MissionManagerTask";
@@ -40,13 +38,12 @@ void UnkManager_8006D6A8::fn_8016E108(Task *parent, int stageIndex) {
     fn_8016DE3C(m_selected);
 
     if (lbl_8057D6A0.field_0xCC.field_0x59 != 0) {
-        field_0x8[MISSION_NORMAL] = fn_8016B384(
-            &field_0x30, UnkObject_800B74B4::Instance()->GetRecord(stageIndex)->field_0x40,
-            MISSION_NORMAL);
+        field_0x8[MISSION_NORMAL] = field_0x30.fn_8016B384(
+            UnkObject_800B74B4::Instance()->GetRecord(stageIndex)->field_0x40, MISSION_NORMAL);
     } else {
         for (int i = 0; i < 3; i++) {
             s32 id = UnkObject_800B74B4::Instance()->GetMission(field_0x4, i);
-            field_0x8[i] = fn_8016B384(&field_0x30, id, i);
+            field_0x8[i] = field_0x30.fn_8016B384(id, i);
         }
     }
 

@@ -3,7 +3,7 @@
 
 #include "Game/Mission.h"
 #include "Game/Singleton.h"
-#include "Game/UnkTable_8016C764.h"
+#include "Game/MissionFactory.h"
 #include "boost/shared_ptr.hpp"
 #include <dolphin/types.h>
 #include "layout_check.h"
@@ -81,8 +81,8 @@ class UnkManager_8006D6A8 : public Sonicteam::System::Singleton<UnkManager_8006D
     /* 0x29 */ u8 field_0x29;
     /* 0x2A */ u8 field_0x2A[2];
     /* 0x2C */ float field_0x2C;
-    /* The mission table (TGameDefaultParam's MISSIONCOUNT keys replace entries in it). */
-    /* 0x30 */ UnkTable_8016C764 field_0x30;
+    /* Creates the missions (TGameDefaultParam's MISSIONCOUNT keys replace entries in it). */
+    /* 0x30 */ MissionFactory field_0x30;
 
   private:
     /* Copying is disabled in this reconstructed interface because the copy contract is
@@ -95,6 +95,6 @@ CHECK_OFFSETOF(UnkManager_8006D6A8, m_selected, 0x20);
 CHECK_OFFSETOF(UnkManager_8006D6A8, field_0x29, 0x29);
 CHECK_OFFSETOF(UnkManager_8006D6A8, field_0x2C, 0x2C);
 CHECK_OFFSETOF(UnkManager_8006D6A8, field_0x30, 0x30);
-CHECK_SIZEOF(UnkManager_8006D6A8, 0x30 + sizeof(UnkTable_8016C764));
+CHECK_SIZEOF(UnkManager_8006D6A8, 0x30 + sizeof(MissionFactory));
 
 #endif
