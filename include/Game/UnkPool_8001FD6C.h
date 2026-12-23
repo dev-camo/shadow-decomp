@@ -58,6 +58,17 @@ template <class T> class UnkPool_8001FD6C {
         }
     }
 
+    /* Links block at the head of the free list (name inferred). The GameCube releases expand it in
+     * the pooled classes' operator delete; the PS2 release (SLUS-21261) keeps the copies for the
+     * hits (0x3C73D0) and the triangles (0x2A0620). */
+    void Free(T *block) {
+        m_free->m_poolPrev = block;
+        block->m_poolNext = m_free;
+        block->m_poolPrev = 0;
+        m_free = block;
+        m_used--;
+    }
+
     /* 0x0 */ T *m_blocks;
     /* 0x4 */ T *m_free;
     /* 0x8 */ int m_count;

@@ -190,10 +190,16 @@ Game/fn_800221A8.cpp:
 	.text       start:0x800221A8 end:0x80026430
 	.sdata2     start:0x805F1928 end:0x805F1960
 
-Game/CollisionResultList.cpp:
-	.text       start:0x80026430 end:0x800273E4
+Game/CollisionResult.cpp:
+	.text       start:0x80026430 end:0x800266D4
 	.bss        start:0x80570CD0 end:0x80570CF0
 	.sbss       start:0x805EE088 end:0x805EE090
+
+Game/UnkProbeHit_8001E9BC.cpp:
+	.text       start:0x800266D4 end:0x800268B0
+
+Game/CollisionResultList.cpp:
+	.text       start:0x800268B0 end:0x800273E4
 	.sdata2     start:0x805F1960 end:0x805F1968
 
 Game/EffectArrangerUSA.cpp:

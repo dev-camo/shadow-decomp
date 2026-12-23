@@ -47,13 +47,7 @@ void RangeTriangle::operator delete(void *pointer) {
             block->m_poolNext->m_poolPrev = block->m_poolPrev;
         }
         if (!block->m_poolHeap) {
-            /* Push the block back on the head of the pool's free list. */
-            UnkPool_8001FD6C<RangeTriangle> *pool = RangeTrianglePool::Instance();
-            pool->m_free->m_poolPrev = block;
-            block->m_poolNext = pool->m_free;
-            block->m_poolPrev = 0;
-            pool->m_free = block;
-            pool->m_used--;
+            RangeTrianglePool::Instance()->Free(block);
         } else {
             fn_80049B34(block);
         }
