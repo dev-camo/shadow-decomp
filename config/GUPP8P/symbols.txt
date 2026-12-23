@@ -19769,7 +19769,7 @@ __ct__Q23std92__vector_obj<Q25boost19shared_ptr<6Target>,Q23std40allocator<Q25bo
 __ct__Q23std96__vector_obj_imp<Q25boost19shared_ptr<6Target>,Q23std40allocator<Q25boost19shared_ptr<6Target>>>Fv = .text:0x80224C34; // type:function size:0x40 scope:weak
 __ct__Q23std70__compressed_pair<Ul,Q23std40allocator<Q25boost19shared_ptr<6Target>>>FUl = .text:0x80224C74; // type:function size:0x30 scope:weak
 __ct__Q23std74__compressed_pair_imp<Ul,Q23std40allocator<Q25boost19shared_ptr<6Target>>>FUl = .text:0x80224CA4; // type:function size:0x8 scope:weak
-__ct__21DefenseSystemSetStateFv = .text:0x80224CAC; // type:function size:0x2C scope:weak
+__ct__21DefenseSystemSetStateFv = .text:0x80224CAC; // type:function size:0x2C
 __dt__21DefenseSystemSetStateFv = .text:0x80224CD8; // type:function size:0x5C scope:weak
 addressof<Q35boost3_bi180bind_t<v,Q35boost4_mfi80mf1<v,13DefenseSystem,RQ412SonicteamUSA6System10CharaColli19AttackCallbackParam>,Q35boost3_bi60list2<Q35boost3_bi23value<P13DefenseSystem>,Q25boost6arg<1>>>>__5boostFRQ35boost3_bi180bind_t<v,Q35boost4_mfi80mf1<v,13DefenseSystem,RQ412SonicteamUSA6System10CharaColli19AttackCallbackParam>,Q35boost3_bi60list2<Q35boost3_bi23value<P13DefenseSystem>,Q25boost6arg<1>>> = .text:0x80224D34; // type:function size:0x4 scope:weak
 bind<v,13DefenseSystem,RQ412SonicteamUSA6System10CharaColli19AttackCallbackParam,P13DefenseSystem,Q25boost6arg<1>>__5boostFM13DefenseSystemFPCvPvRQ412SonicteamUSA6System10CharaColli19AttackCallbackParam_vP13DefenseSystemQ25boost6arg<1> = .text:0x80224D38; // type:function size:0x7C scope:weak

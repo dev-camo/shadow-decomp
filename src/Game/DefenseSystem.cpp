@@ -63,6 +63,10 @@ static const float s_objectDistance = MetersToUnits(1.5f);
 static const float s_object2Height = MetersToUnits(6.0f);
 static const float s_object2FarDistance = MetersToUnits(80.0f);
 
+DefenseSystemSetState::DefenseSystemSetState() {
+    Reset();
+}
+
 DefenseSystem::DefenseSystem(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
     : Gadget(parent, owner), m_setState(0), m_attackFlags(0), m_comId(0), m_angle(0.0f) {
     m_name = s_name;

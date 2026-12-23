@@ -25,10 +25,7 @@ class DefenseSystemSetState : public SetAdapterState {
      * passes STATE_NONE as the state it leaves. */
     enum { STATE_NONE, STATE_INTACT, STATE_DAMAGED, STATE_DESTROYED };
 
-    DefenseSystemSetState() {
-        Reset();
-    }
-
+    DefenseSystemSetState();
     virtual ~DefenseSystemSetState() {}
 
     /* Restores the intact state and the full health (name inferred). */
