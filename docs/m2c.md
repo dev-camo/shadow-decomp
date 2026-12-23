@@ -29,13 +29,13 @@ If a file has no headers, classes, or declarations yet, recover that structure b
 Build the project once so the assembly exists, then pass a function name from `symbols.txt`:
 
 ```sh
-uv run --group decomp tools/decomp.py fn_80440410
+uv run --group decomp tools/decomp.py _rpCollTreeDestroy
 ```
 
 For C units (`src/rw/`, `src/CRI/`, `src/dolphin/`, `src/PowerPC_EABI_Support/`), pass `-t ppc-mwcc-c`:
 
 ```sh
-uv run --group decomp tools/decomp.py -t ppc-mwcc-c fn_80440410
+uv run --group decomp tools/decomp.py -t ppc-mwcc-c _rpCollTreeDestroy
 ```
 
 The script finds the `.s` file that defines the function and passes it to m2c with `-f`. m2c then prints the function along with declarations and initial values for the globals it uses (`--globals=used`, its default).
@@ -45,7 +45,7 @@ The script also adds the files that define the data the function refers to, so m
 Several functions can go in one call, which lets m2c share inferred struct layouts between them:
 
 ```sh
-uv run --group decomp tools/decomp.py fn_80440410 fn_80442B98 -o build/draft.c
+uv run --group decomp tools/decomp.py _rpCollTreeDestroy RpDMorphAnimationDestroy -o build/draft.c
 ```
 
 Mangled C++ names with `<` or `>` in them need quotes:
@@ -59,7 +59,7 @@ uv run --group decomp tools/decomp.py "Create__Q37Vehicle8BirdBase7AirBoltFi"
 `--unit` takes the path of an assembly file below `build/<VERSION>/asm`, without the extension, and decompiles every function in it:
 
 ```sh
-uv run --group decomp tools/decomp.py --unit rw/fn_80440410 -o build/file_draft.c
+uv run --group decomp tools/decomp.py --unit rw/plugin/collis/ctdata -o build/file_draft.c
 ```
 
 Write large drafts to a file under `build/` so they stay out of the repository.
@@ -78,8 +78,8 @@ Write large drafts to a file under `build/` so they stay out of the repository.
 Everything after `--` goes to m2c unchanged:
 
 ```sh
-uv run --group decomp tools/decomp.py fn_80440410 -- --gotos-only
-uv run --group decomp tools/decomp.py fn_80440410 -- --stack-structs
+uv run --group decomp tools/decomp.py _rpCollTreeDestroy -- --gotos-only
+uv run --group decomp tools/decomp.py _rpCollTreeDestroy -- --stack-structs
 ```
 
 `uv run --group decomp m2c --help` lists what m2c accepts. `uv run --group decomp m2c` also works directly for anything the wrapper does not cover.

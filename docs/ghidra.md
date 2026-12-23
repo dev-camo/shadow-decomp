@@ -94,8 +94,8 @@ Every other command works on the program called `main` unless `-p` says otherwis
 ## Decompiling
 
 ```sh
-uv run --group decomp tools/ghidra_dtk.py decompile fn_80440410
-uv run --group decomp tools/ghidra_dtk.py decompile 0x80440410 fn_80442B98 -o build/draft.c
+uv run --group decomp tools/ghidra_dtk.py decompile _rpCollTreeDestroy
+uv run --group decomp tools/ghidra_dtk.py decompile 0x80440410 RpDMorphAnimationDestroy -o build/draft.c
 ```
 
 A target is a symbol name or an address. An address inside a function selects that function.
@@ -111,7 +111,7 @@ Ghidra and [m2c](m2c.md) make different mistakes, so the two drafts are worth re
 ## Cross-references and strings
 
 ```sh
-uv run --group decomp tools/ghidra_dtk.py xrefs fn_80440410
+uv run --group decomp tools/ghidra_dtk.py xrefs _rpCollTreeDestroy
 ```
 
 For data, the list shows the reads, writes, and address-of references that Ghidra found. For functions, it also lists the callees.
