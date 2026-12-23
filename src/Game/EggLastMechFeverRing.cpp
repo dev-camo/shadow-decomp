@@ -30,19 +30,32 @@
 
 namespace EggLastMechFeverRing {
 
+/* What the hit callback needs to know (placeholder name): whether a call of the callback got as far
+ * as fn_8015F6EC.
+ * Matching workaround: the constructor is an inferred inline member, of which no copy is known.
+ * Like ScatteringRing's IsTouched, whose context has one, IsTouched stays a call in Update (USA
+ * (GUPE8P) 0x80357D80), which the compiler does only to a function that contains a call that could
+ * be expanded as well. Revisit when a release with a copy turns up. */
+struct UnkHitContext_80357CC4 {
+    UnkHitContext_80357CC4() : hit(false) {}
+
+    /* 0x0 */ bool hit;
+};
+CHECK_SIZEOF(UnkHitContext_80357CC4, 0x1);
+
 /* The callback that fn_8015B004 calls for each hit whose collision object and character info
  * still exist and whose character info's fn_80078B2C returns true. For a character info whose
- * fn_80078B34 also returns true, and only when a flag was passed and it is still clear (no
- * earlier call for the same probe got there first), it passes the character info to fn_8015F6EC
- * with 0, 1 and 0 and to fn_8020642C with 0, and sets the flag. arg is the flag that IsTouched
- * passes. */
+ * fn_80078B34 also returns true, and only when a context was passed and its hit flag is still
+ * clear (no earlier call for the same probe got there first), it passes the character info to
+ * fn_8015F6EC with 0, 1 and 0 and to fn_8020642C with 0, and sets the hit flag. arg is the hit
+ * context that IsTouched passes. */
 static void fn_8035872C(boost::shared_ptr<CharInfo> hit, void *arg) {
-    bool *touched = static_cast<bool *>(arg);
+    UnkHitContext_80357CC4 *context = static_cast<UnkHitContext_80357CC4 *>(arg);
 
-    if (hit->fn_80078B34() && touched != 0 && !*touched) {
+    if (hit->fn_80078B34() && context != 0 && !context->hit) {
         fn_8015F6EC(hit, 0, 1, 0);
         fn_8020642C(hit, 0);
-        *touched = true;
+        context->hit = true;
     }
 }
 
@@ -136,10 +149,10 @@ void EggLastMechFeverRing::Update(float dt) {
 }
 
 bool EggLastMechFeverRing::IsTouched(ColliDetectArgs &args) {
-    bool touched = false;
+    UnkHitContext_80357CC4 context;
 
-    fn_8015B004(&args, fn_8035872C, &touched);
-    return touched;
+    fn_8015B004(&args, fn_8035872C, &context);
+    return context.hit;
 }
 
 void EggLastMechFeverRing::OnDraw(RednerDrawArgs &args) {

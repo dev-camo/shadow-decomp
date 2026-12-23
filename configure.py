@@ -1534,7 +1534,7 @@ config.libs = [
                 cflags=cflags_game_cpp,
             ),
             Object(Matching, "Game/EffectKage.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/EggLastMechFeverRing.cpp", cflags=cflags_game_noauto),
+            Object(Matching, "Game/EggLastMechFeverRing.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/ManagerImpGc.cpp", cflags=cflags_game_noauto),
             Object(Matching, "Game/StageSequenceMovieTest.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/NpcControlFlyType.cpp", cflags=cflags_game_cpp),
