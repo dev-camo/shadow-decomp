@@ -12,15 +12,15 @@ using SonicteamUSA::System::Camera::CameraAdjust;
 using SonicteamUSA::System::Camera::CameraMode;
 
 CameraAdjust::CameraAdjust(const UnkCameraParams_8000B31C &params)
-    : field_0x0(0), m_params(params), field_0x98(0.0f), field_0x9C(0.0f), field_0xA0(0.0f),
+    : m_status(0), m_params(params), m_currentSec(0.0f), m_positionRate(0.0f), m_aovRate(0.0f),
       field_0xA4(0), field_0xA8(0) {}
 
 CameraAdjust::~CameraAdjust() {}
 
 void CameraAdjust::fn_8000AF74(const UnkCameraModePoints_8000AA70 *points, CameraMode *mode) {
     field_0x30 = field_0x64 = *points;
-    field_0x98 = 0.0f;
-    field_0x0 = field_0xA4 = field_0xA8 = 1;
+    m_currentSec = 0.0f;
+    m_status = field_0xA4 = field_0xA8 = 1;
 
     if (fn_8000B044(m_params.m_sec) || m_params.m_sec <= 0.0f) {
         field_0xA4 = 2;
@@ -33,18 +33,18 @@ void CameraAdjust::fn_8000AF74(const UnkCameraModePoints_8000AA70 *points, Camer
 }
 
 UnkCameraModePoints_8000AA70 *CameraAdjust::fn_8000ADD0(CameraMode *mode, float delta) {
-    if (field_0x0 != 1) {
+    if (m_status != 1) {
         return &mode->m_points;
     }
 
     int firstDone = 0;
     int secondDone = 0;
-    field_0x98 += delta;
+    m_currentSec += delta;
 
     if (field_0xA4 == 1) {
-        field_0x9C = UnkSlot3(field_0x98, m_params.m_sec);
-        if (field_0x98 > m_params.m_sec) {
-            field_0x9C = 1.0f;
+        m_positionRate = UnkSlot3(m_currentSec, m_params.m_sec);
+        if (m_currentSec > m_params.m_sec) {
+            m_positionRate = 1.0f;
             firstDone = 1;
         }
         fn_8000ABA8(mode);
@@ -58,9 +58,9 @@ UnkCameraModePoints_8000AA70 *CameraAdjust::fn_8000ADD0(CameraMode *mode, float 
     }
 
     if (field_0xA8 == 1) {
-        field_0xA0 = UnkSlot4(field_0x98, m_params.m_aovSec);
-        if (field_0x98 > m_params.m_aovSec) {
-            field_0xA0 = 1.0f;
+        m_aovRate = UnkSlot4(m_currentSec, m_params.m_aovSec);
+        if (m_currentSec > m_params.m_aovSec) {
+            m_aovRate = 1.0f;
             secondDone = 1;
         }
         fn_8000AD90(mode);
@@ -72,7 +72,7 @@ UnkCameraModePoints_8000AA70 *CameraAdjust::fn_8000ADD0(CameraMode *mode, float 
     }
 
     if (field_0xA4 == 2 && field_0xA8 == 2) {
-        field_0x0 = 2;
+        m_status = 2;
     }
     return &field_0x64;
 }
@@ -88,8 +88,8 @@ float CameraAdjust::UnkSlot4(float arg0, float arg1) {
 void CameraAdjust::fn_8000AD90(CameraMode *mode) {
     const UnkViewAngles_80171D6C &from = field_0x30.GetViewAngles();
     const UnkViewAngles_80171D6C &to = mode->m_points.GetViewAngles();
-    float x = from.x + field_0xA0 * (to.x - from.x);
-    float y = from.y + field_0xA0 * (to.y - from.y);
+    float x = from.x + m_aovRate * (to.x - from.x);
+    float y = from.y + m_aovRate * (to.y - from.y);
     field_0x64.m_viewAngles.x = x;
     field_0x64.m_viewAngles.y = y;
 }
@@ -113,7 +113,7 @@ void CameraAdjust::fn_8000ABA8(CameraMode *mode) {
         }
     }
 
-    Matrix34 rotation(fn_8040FD8C(axis, angle * field_0x9C));
+    Matrix34 rotation(fn_8040FD8C(axis, angle * m_positionRate));
     field_0x64.SetUp(rotation * from);
 }
 

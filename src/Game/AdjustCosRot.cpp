@@ -73,10 +73,10 @@ void AdjustCosRot::UnkSlot1(const UnkCameraModePoints_8000AA70 *, CameraMode *mo
     field_0xBC.Normalize();
 }
 
-/* With t the fraction field_0x9C. When the character info that fn_800A8C54 returns for the mode's
- * word at 0xA0 still exists, and with p the vector at 0x0 of the target information of the camera
- * unit with that index: the offset of the start point from p and the direction to the end point
- * are each interpolated with RotateLerp about the up direction of the record at 0x64, from
+/* With t the fraction m_positionRate. When the character info that fn_800A8C54 returns for the
+ * mode's word at 0xA0 still exists, and with p the vector at 0x0 of the target information of the
+ * camera unit with that index: the offset of the start point from p and the direction to the end
+ * point are each interpolated with RotateLerp about the up direction of the record at 0x64, from
  * field_0xB0 and field_0xBC to the mode's, and the direction is scaled to field_0xC8 interpolated
  * to the mode's distance. Otherwise the mode's points are used unchanged and the target information
  * is not read. In both cases the roll is interpolated by t from the record at 0x30 to the mode, and
@@ -86,7 +86,7 @@ void AdjustCosRot::UnkSlot2(CameraMode *mode, float) {
     Vector3 start;
     Vector3 direction;
     const Vector3 &modeStart = mode->m_points.m_start;
-    float value = field_0x30.m_roll + (mode->m_points.m_roll - field_0x30.m_roll) * field_0x9C;
+    float value = field_0x30.m_roll + (mode->m_points.m_roll - field_0x30.m_roll) * m_positionRate;
     boost::shared_ptr<CharInfo> character =
         fn_800A8C54(UnkManager_80074194::Instance(), mode->field_0xA0).lock();
 
@@ -95,13 +95,13 @@ void AdjustCosRot::UnkSlot2(CameraMode *mode, float) {
             UnkManager_80009548::Instance()->GetTargetInfo(mode->field_0xA0);
         Vector3 offset(modeStart - target->m_cameraTargetPos);
 
-        start = RotateLerp(field_0xB0, offset, field_0x9C, field_0x64.GetUp()) +
+        start = RotateLerp(field_0xB0, offset, m_positionRate, field_0x64.GetUp()) +
                 target->m_cameraTargetPos;
         Vector3 span(mode->m_points.m_end - modeStart);
         float spanLength = span.Length();
-        float length = field_0xC8 + (spanLength - field_0xC8) * field_0x9C;
+        float length = field_0xC8 + (spanLength - field_0xC8) * m_positionRate;
         span.Normalize();
-        direction = RotateLerp(field_0xBC, span, field_0x9C, field_0x64.GetUp());
+        direction = RotateLerp(field_0xBC, span, m_positionRate, field_0x64.GetUp());
         direction.Normalize();
         direction *= length;
         field_0x64.SetPoints(start, start + direction, value);
@@ -110,7 +110,7 @@ void AdjustCosRot::UnkSlot2(CameraMode *mode, float) {
     }
 }
 
-/* fn_8000ADD0 passes the accumulated field_0x98 as arg0 and the m_sec of m_params as arg1,
+/* fn_8000ADD0 passes the accumulated m_currentSec as arg0 and the m_sec of m_params as arg1,
  * and calls this only while field_0xA4 is 1. fn_8000AF74 sets field_0xA4 to 2 when that float is
  * less than or equal to 0.0f, so arg1 is positive here and the division is not by zero. */
 float AdjustCosRot::UnkSlot3(float arg0, float arg1) {

@@ -102,10 +102,10 @@ void CameraModeTestPlayer::UnkSlot1(SonicteamUSA::System::Camera::CameraRequest 
     }
 }
 
-/* When the word at 0xC of entry is not 0, copies the points and the roll of camera unit 0's view
- * into the mode's. */
+/* When the adjust id of entry is not 0, copies the points and the roll of camera unit 0's view into
+ * the mode's. */
 void CameraModeTestPlayer::UnkSlot2(SonicteamUSA::System::Camera::CameraRequest *entry) {
-    if (entry->field_0xC != 0) {
+    if (entry->m_adjustId != 0) {
         m_points.SetPoints(UnkManager_80009548::Instance()->GetView(0));
     }
 }

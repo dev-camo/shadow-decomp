@@ -22,9 +22,11 @@ struct UnkFixEye2Segment_801C0F90 {
      * pointer's destructor (measured). */
     ~UnkFixEye2Segment_801C0F90() {}
 
-    /* 0x00 */ Vector3 field_0x0;
-    /* 0x0C */ Vector3 field_0xC;
-    /* 0x18 */ float field_0x18;
+    /* The E3 2005 prototype (G9SJ8P) displays them as "Eye1", "Eye2" and "CurrentRate" (0x80218C60;
+     * names inferred from these labels). */
+    /* 0x00 */ Vector3 eye1;
+    /* 0x0C */ Vector3 eye2;
+    /* 0x18 */ float currentRate;
 };
 CHECK_SIZEOF(UnkFixEye2Segment_801C0F90, 0x1C);
 

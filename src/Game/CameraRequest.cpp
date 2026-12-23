@@ -20,10 +20,10 @@ boost::shared_ptr<CameraMode> UnkDeadStripped_8000EDC0() {
     return boost::shared_ptr<CameraMode>();
 }
 
-CameraRequest::CameraRequest(boost::shared_ptr<CameraMode> mode, int arg1, int arg2,
+CameraRequest::CameraRequest(boost::shared_ptr<CameraMode> mode, int priority, int adjustId,
                              const UnkCameraParams_8000B31C *params, int arg4)
-    : m_mode(mode), field_0x8(arg1), field_0xC(arg2), field_0x14(arg4) {
-    int id = field_0xC;
+    : m_mode(mode), m_priority(priority), m_adjustId(adjustId), field_0x14(arg4) {
+    int id = m_adjustId;
     CameraFactory *factory = UnkManager_80009548::Instance()->m_factory;
     m_adjust = factory->fn_8000BAB4(id, params);
 }
@@ -35,17 +35,17 @@ CameraRequest::~CameraRequest() {
     }
 }
 
-int CameraRequest::fn_8000EC44(int arg1, const UnkCameraParams_8000B31C *params) {
+int CameraRequest::fn_8000EC44(int adjustId, const UnkCameraParams_8000B31C *params) {
     if (m_adjust != 0) {
         /* The current adjuster is still running. */
-        if (m_adjust->field_0x0 == 1) {
+        if (m_adjust->m_status == 1) {
             return 0;
         }
         delete m_adjust;
         m_adjust = 0;
     }
-    field_0xC = arg1;
-    int id = field_0xC;
+    m_adjustId = adjustId;
+    int id = m_adjustId;
     CameraFactory *factory = UnkManager_80009548::Instance()->m_factory;
     m_adjust = factory->fn_8000BAB4(id, params);
     return 1;
@@ -58,5 +58,5 @@ int CameraRequest::fn_8000EC44(int arg1, const UnkCameraParams_8000B31C *params)
 using SonicteamUSA::System::Camera::CameraRequest;
 
 bool fn_8000EC28(const CameraRequest *a, const CameraRequest *b) {
-    return a->field_0x8 >= b->field_0x8;
+    return a->m_priority >= b->m_priority;
 }

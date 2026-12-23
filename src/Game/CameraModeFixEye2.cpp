@@ -14,15 +14,15 @@ using Sonicteam::System::Geometry::Line;
 using SonicteamUSA::System::Camera::CameraMode;
 
 UnkFixEye2Segment_801C0F90::UnkFixEye2Segment_801C0F90()
-    : field_0x0(lbl_8056EE28), field_0xC(lbl_8056EE28), field_0x18(0.0f) {}
+    : eye1(lbl_8056EE28), eye2(lbl_8056EE28), currentRate(0.0f) {}
 
 /* Replaces the record at 0x0 with one built from the mode's copy of the parameter block and sets
  * the segment's ends to that block's eye point and its m_extraEye. */
 CameraModeFixEye2::CameraModeFixEye2(const UnkCameraModeParams_8000EBB0 *params, int arg1)
     : PJSCameraMode(params, arg1), field_0xAC(new UnkFixEye2Segment_801C0F90) {
     m_points = fn_8000B3B4(m_params);
-    field_0xAC->field_0x0 = fn_8000B398(&m_params);
-    field_0xAC->field_0xC = m_params.fn_801C0F44();
+    field_0xAC->eye1 = fn_8000B398(&m_params);
+    field_0xAC->eye2 = m_params.fn_801C0F44();
 }
 
 CameraModeFixEye2::~CameraModeFixEye2() {}
@@ -37,7 +37,7 @@ CameraModeFixEye2::~CameraModeFixEye2() {}
 void CameraModeFixEye2::UnkSlot1(SonicteamUSA::System::Camera::CameraRequest *, float) {
     const SonicteamUSA::System::Camera::CameraTargetInfo *target =
         UnkManager_80009548::Instance()->GetTargetInfo(field_0xA0);
-    Line segment(field_0xAC->field_0x0, field_0xAC->field_0xC);
+    Line segment(field_0xAC->eye1, field_0xAC->eye2);
     float fraction;
     Vector3 start;
 
@@ -50,7 +50,7 @@ void CameraModeFixEye2::UnkSlot1(SonicteamUSA::System::Camera::CameraRequest *, 
 
     m_points.SetPoints(start, target->m_cameraTargetPos);
     m_points.SetUp(target->field_0x30);
-    field_0xAC->field_0x18 = fraction;
+    field_0xAC->currentRate = fraction;
 }
 
 void CameraModeFixEye2::UnkSlot2(SonicteamUSA::System::Camera::CameraRequest *) {}

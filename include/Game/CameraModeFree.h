@@ -15,7 +15,7 @@ class CameraModeFree : public PJSCameraMode {
     /* Defined in the class (inferred): Create constructs the mode in place (0x801C18BC-0x801C18D0)
      * and the file has no out-of-line copy. */
     CameraModeFree(const UnkCameraModeParams_8000EBB0 *params, int arg1)
-        : PJSCameraMode(params, arg1), field_0xAC(2.5f) {}
+        : PJSCameraMode(params, arg1), m_moveSpeed(2.5f) {}
     /* Creates a mode with new (0x801C188C; name inferred). PJSCameraFactory's constructor
      * registers it with the id 1 and the name "Free" (0x801D04E8). */
     static SonicteamUSA::System::Camera::CameraMode *
@@ -32,10 +32,11 @@ class CameraModeFree : public PJSCameraMode {
     /* 0x801C1D40. */
     virtual ~CameraModeFree();
 
-    /* The factor of UnkSlot1's movement (2.5 after construction). */
-    /* 0xAC */ float field_0xAC;
+    /* The factor of UnkSlot1's movement (2.5 after construction). The E3 2005 prototype (G9SJ8P)
+     * displays it as "Move Speed" (0x80219CB0; name inferred from this label). */
+    /* 0xAC */ float m_moveSpeed;
 };
-CHECK_OFFSETOF(CameraModeFree, field_0xAC, 0xAC);
+CHECK_OFFSETOF(CameraModeFree, m_moveSpeed, 0xAC);
 CHECK_SIZEOF(CameraModeFree, 0xB0);
 
 } // namespace PJSCamera

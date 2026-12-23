@@ -253,14 +253,14 @@ EggMecaCtrlUnit_FixLookCharCamera::EggMecaCtrlUnit_FixLookCharCamera(EggMecaVarP
  * Stages 310 and 511 change the camera only while the camera request is live and its mode is a
  * CameraModeFixLookChar.
  * - 310: while d is above 250, field_0x8 becomes m_params.field_0xF8 plus 60 at d of 350 or more,
- *   and plus 60 * (d - 250) / 100 below, and is copied to the camera mode's field_0xAC.
+ *   and plus 60 * (d - 250) / 100 below, and is copied to the camera mode's m_behindOffset.
  * - 411: returns false when field_0x1CC.y is at least m_params.field_0x118 and field_0x1CC lies
  *   within the horizontal radius m_params.field_0x11C of the origin; the camera mode is looked
  *   up but not changed.
  * - 511: field_0xC becomes m_params.field_0xFC at d of 250 or more or while the health is below
  *   half. Otherwise (health at half or above) it is m_params.field_0xFC plus 12 at d of 225 or
  *   less, and plus 12 * (1 - (d - 225) / 25) in between. It is copied to the camera mode's
- *   field_0xB0.
+ *   m_headOffset.
  * Every other stage, and every other case, returns true. */
 bool EggMecaCtrlUnit_FixLookCharCamera::fn_80291514() {
     s32 stage = lbl_8057D6A0.field_0xA8.field_0x0;
@@ -277,12 +277,12 @@ bool EggMecaCtrlUnit_FixLookCharCamera::fn_80291514() {
                         dynamic_cast<CameraModeFixLookChar *>(mode.get())) {
                     if (350.0f <= distance) {
                         field_0x8 = 60.0f + m_eggMecaParam->m_params.field_0xF8;
-                        fixLook->field_0xAC = field_0x8;
+                        fixLook->m_behindOffset = field_0x8;
                     } else if (250.0f < distance) {
                         float ratio = distance - 250.0f;
                         ratio /= 100.0f;
                         field_0x8 = 60.0f * ratio + m_eggMecaParam->m_params.field_0xF8;
-                        fixLook->field_0xAC = field_0x8;
+                        fixLook->m_behindOffset = field_0x8;
                     }
                 }
             }
@@ -315,15 +315,15 @@ bool EggMecaCtrlUnit_FixLookCharCamera::fn_80291514() {
                 if (distance >= 250.0f ||
                     m_eggMecaParam->field_0x24 < 0.5f * m_eggMecaParam->field_0x8) {
                     field_0xC = m_eggMecaParam->m_params.field_0xFC;
-                    fixLook->field_0xB0 = field_0xC;
+                    fixLook->m_headOffset = field_0xC;
                 } else if (distance <= 225.0f) {
                     field_0xC = 12.0f + m_eggMecaParam->m_params.field_0xFC;
-                    fixLook->field_0xB0 = field_0xC;
+                    fixLook->m_headOffset = field_0xC;
                 } else {
                     float ratio = distance - 225.0f;
                     ratio /= 25.0f;
                     field_0xC = 12.0f * (1.0f - ratio) + m_eggMecaParam->m_params.field_0xFC;
-                    fixLook->field_0xB0 = field_0xC;
+                    fixLook->m_headOffset = field_0xC;
                 }
             }
         }
